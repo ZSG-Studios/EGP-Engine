@@ -43,7 +43,7 @@ The Windows validation of engine commit `858acc2f07df` linked the Mono editor wi
 
 ## Repositories and attribution
 
-- [Enhanced Godot Project workspace](https://github.com/ZSG-Studios/EGP) has build tooling, addon integrations, and readiness scenes.
+- [Enhanced Godot Project workspace](https://github.com/ZSG-Studios/EnhancedGodotProject) has build tooling, addon integrations, and readiness scenes.
 - [Engine fork](https://github.com/ZSG-Studios/EGP-Engine), [documentation fork](https://github.com/ZSG-Studios/EGP-Docs), and [website fork](https://github.com/ZSG-Studios/EGP-Website) are separate GitHub repositories. Engine development uses `master`.
 - This engine derives from [Godot Engine](https://github.com/godotengine/godot) at upstream revision [`40be60ed71f4`](https://github.com/godotengine/godot/commit/40be60ed71f431c4907e4e3f82607fd2d62f4387). The upstream [MIT license](LICENSE.txt), [copyright notices](COPYRIGHT.txt), and [contributors](AUTHORS.md) are included.
 
