@@ -35,7 +35,6 @@
 #include "native_menu_windows.h"
 #include "os_windows.h"
 #include "tts_windows.h"
-#include "wgl_detect_version.h"
 #include "winrt_utils.h"
 
 #include "core/config/engine.h"
@@ -60,16 +59,10 @@
 #include "drivers/sdl/joypad_sdl.h"
 #endif
 
-#if defined(VULKAN_ENABLED)
-#include "rendering_context_driver_vulkan_windows.h"
-#endif
 #if defined(D3D12_ENABLED)
 #include "drivers/d3d12/rendering_context_driver_d3d12.h"
 
 #include <dxgi1_6.h>
-#endif
-#if defined(GLES3_ENABLED)
-#include "drivers/gles3/rasterizer_gles3.h"
 #endif
 
 #include <avrt.h>
@@ -1933,9 +1926,6 @@ DisplayServerEnums::WindowID DisplayServerWindows::create_sub_window(DisplayServ
 		_create_rendering_context_window(window_id, rendering_driver);
 	}
 #endif
-#ifdef GLES3_ENABLED
-	_create_gl_window(window_id);
-#endif
 
 	window_set_vsync_mode(p_vsync_mode, window_id);
 
@@ -2090,42 +2080,12 @@ void DisplayServerWindows::delete_sub_window(DisplayServerEnums::WindowID p_wind
 		rendering_context->window_destroy(p_window);
 	}
 #endif
-#ifdef GLES3_ENABLED
-#ifdef ANGLE_ENABLED
-	if (gl_manager_angle) {
-		gl_manager_angle->window_destroy(p_window);
-	}
-#endif
-	if (gl_manager_native) {
-		gl_manager_native->window_destroy(p_window);
-	}
-#endif
 
 	_destroy_window(p_window);
 
 	if (last_focused_window == p_window) {
 		last_focused_window = DisplayServerEnums::INVALID_WINDOW_ID;
 	}
-}
-
-void DisplayServerWindows::gl_window_make_current(DisplayServerEnums::WindowID p_window_id) {
-#if defined(GLES3_ENABLED)
-#if defined(ANGLE_ENABLED)
-	if (gl_manager_angle) {
-		gl_manager_angle->window_make_current(p_window_id);
-	}
-#endif
-	if (gl_manager_native) {
-		gl_manager_native->window_make_current(p_window_id);
-	}
-	if (windows.has(p_window_id)) {
-		WindowData &wd = windows[p_window_id];
-		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(window_get_current_screen(p_window_id)) : Vector2i();
-		RasterizerGLES3::set_screen_y_offset(off.y);
-	} else {
-		RasterizerGLES3::set_screen_y_offset(0);
-	}
-#endif
 }
 
 int64_t DisplayServerWindows::window_get_native_handle(DisplayServerEnums::HandleType p_handle_type, DisplayServerEnums::WindowID p_window) const {
@@ -2137,42 +2097,6 @@ int64_t DisplayServerWindows::window_get_native_handle(DisplayServerEnums::Handl
 		case DisplayServerEnums::WINDOW_HANDLE: {
 			return (int64_t)windows[p_window].hWnd;
 		}
-#if defined(GLES3_ENABLED)
-		case DisplayServerEnums::WINDOW_VIEW: {
-			if (gl_manager_native) {
-				return (int64_t)gl_manager_native->get_hdc(p_window);
-			} else {
-				return (int64_t)GetDC(windows[p_window].hWnd);
-			}
-		}
-		case DisplayServerEnums::OPENGL_CONTEXT: {
-			if (gl_manager_native) {
-				return (int64_t)gl_manager_native->get_hglrc(p_window);
-			}
-#if defined(ANGLE_ENABLED)
-			if (gl_manager_angle) {
-				return (int64_t)gl_manager_angle->get_context(p_window);
-			}
-#endif
-			return 0;
-		}
-		case DisplayServerEnums::EGL_DISPLAY: {
-#if defined(ANGLE_ENABLED)
-			if (gl_manager_angle) {
-				return (int64_t)gl_manager_angle->get_display(p_window);
-			}
-#endif
-			return 0;
-		}
-		case DisplayServerEnums::EGL_CONFIG: {
-#if defined(ANGLE_ENABLED)
-			if (gl_manager_angle) {
-				return (int64_t)gl_manager_angle->get_config(p_window);
-			}
-#endif
-			return 0;
-		}
-#endif
 		default: {
 			return 0;
 		}
@@ -4697,29 +4621,9 @@ void DisplayServerWindows::force_process_and_drop_events() {
 }
 
 void DisplayServerWindows::release_rendering_thread() {
-#if defined(GLES3_ENABLED)
-#if defined(ANGLE_ENABLED)
-	if (gl_manager_angle) {
-		gl_manager_angle->release_current();
-	}
-#endif
-	if (gl_manager_native) {
-		gl_manager_native->release_current();
-	}
-#endif
 }
 
 void DisplayServerWindows::swap_buffers() {
-#if defined(GLES3_ENABLED)
-#if defined(ANGLE_ENABLED)
-	if (gl_manager_angle) {
-		gl_manager_angle->swap_buffers();
-	}
-#endif
-	if (gl_manager_native) {
-		gl_manager_native->swap_buffers();
-	}
-#endif
 }
 
 void DisplayServerWindows::set_native_icon(const String &p_filename) {
@@ -5151,17 +5055,6 @@ void DisplayServerWindows::window_set_vsync_mode(DisplayServerEnums::VSyncMode p
 		rendering_context->window_set_vsync_mode(p_window, p_vsync_mode);
 	}
 #endif
-
-#if defined(GLES3_ENABLED)
-	if (gl_manager_native) {
-		gl_manager_native->set_use_vsync(p_window, p_vsync_mode != DisplayServerEnums::VSYNC_DISABLED);
-	}
-#if defined(ANGLE_ENABLED)
-	if (gl_manager_angle) {
-		gl_manager_angle->set_use_vsync(p_vsync_mode != DisplayServerEnums::VSYNC_DISABLED);
-	}
-#endif
-#endif
 }
 
 DisplayServerEnums::VSyncMode DisplayServerWindows::window_get_vsync_mode(DisplayServerEnums::WindowID p_window) const {
@@ -5170,17 +5063,6 @@ DisplayServerEnums::VSyncMode DisplayServerWindows::window_get_vsync_mode(Displa
 	if (rendering_context) {
 		return rendering_context->window_get_vsync_mode(p_window);
 	}
-#endif
-
-#if defined(GLES3_ENABLED)
-	if (gl_manager_native) {
-		return gl_manager_native->is_using_vsync(p_window) ? DisplayServerEnums::VSYNC_ENABLED : DisplayServerEnums::VSYNC_DISABLED;
-	}
-#ifdef ANGLE_ENABLED
-	if (gl_manager_angle) {
-		return gl_manager_angle->is_using_vsync() ? DisplayServerEnums::VSYNC_ENABLED : DisplayServerEnums::VSYNC_DISABLED;
-	}
-#endif
 #endif
 	return DisplayServerEnums::VSYNC_ENABLED;
 }
@@ -6888,16 +6770,6 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					rendering_context->window_set_size(window_id, window.width + off.x, window.height + off.y);
 				}
 #endif
-#if defined(GLES3_ENABLED)
-				if (window.create_completed && gl_manager_native && window.gl_native_window_created) {
-					gl_manager_native->window_resize(window_id, window.width + off.x, window.height + off.y);
-				}
-#if defined(ANGLE_ENABLED)
-				if (window.create_completed && gl_manager_angle && window.gl_angle_window_created) {
-					gl_manager_angle->window_resize(window_id, window.width + off.x, window.height + off.y);
-				}
-#endif
-#endif
 			}
 
 			if (!window.minimized && (!(window_pos_params->flags & SWP_NOMOVE) || window_pos_params->flags & SWP_FRAMECHANGED)) {
@@ -7677,19 +7549,10 @@ Error DisplayServerWindows::_create_rendering_context_window(DisplayServerEnums:
 	WindowData &wd = windows[p_window_id];
 
 	union {
-#ifdef VULKAN_ENABLED
-		RenderingContextDriverVulkanWindows::WindowPlatformData vulkan;
-#endif
 #ifdef D3D12_ENABLED
 		RenderingContextDriverD3D12::WindowPlatformData d3d12;
 #endif
 	} wpd;
-#ifdef VULKAN_ENABLED
-	if (p_rendering_driver == "vulkan") {
-		wpd.vulkan.window = wd.hWnd;
-		wpd.vulkan.instance = hInstance;
-	}
-#endif
 #ifdef D3D12_ENABLED
 	if (p_rendering_driver == "d3d12") {
 		wpd.d3d12.window = wd.hWnd;
@@ -7717,31 +7580,6 @@ void DisplayServerWindows::_destroy_rendering_context_window(DisplayServerEnums:
 }
 #endif
 
-#ifdef GLES3_ENABLED
-Error DisplayServerWindows::_create_gl_window(DisplayServerEnums::WindowID p_window_id) {
-	if (gl_manager_native) {
-		WindowData &wd = windows[p_window_id];
-
-		Error err = gl_manager_native->window_create(p_window_id, wd.hWnd, hInstance, wd.width, wd.height);
-		ERR_FAIL_COND_V_MSG(err != OK, err, "Failed to create native OpenGL window.");
-
-		wd.gl_native_window_created = true;
-	}
-#ifdef ANGLE_ENABLED
-	if (gl_manager_angle) {
-		WindowData &wd = windows[p_window_id];
-
-		Error err = gl_manager_angle->window_create(p_window_id, nullptr, wd.hWnd, wd.width, wd.height);
-		ERR_FAIL_COND_V_MSG(err != OK, err, "Failed to create ANGLE OpenGL window.");
-
-		wd.gl_angle_window_created = true;
-	}
-#endif
-
-	return OK;
-}
-#endif
-
 BitField<DisplayServerWindows::DriverID> DisplayServerWindows::tested_drivers = 0;
 
 // WinTab API.
@@ -7760,149 +7598,6 @@ ShouldAppsUseDarkModePtr DisplayServerWindows::ShouldAppsUseDarkMode = nullptr;
 GetImmersiveColorFromColorSetExPtr DisplayServerWindows::GetImmersiveColorFromColorSetEx = nullptr;
 GetImmersiveColorTypeFromNamePtr DisplayServerWindows::GetImmersiveColorTypeFromName = nullptr;
 GetImmersiveUserColorSetPreferencePtr DisplayServerWindows::GetImmersiveUserColorSetPreference = nullptr;
-
-Vector2i _get_device_ids_reg(const String &p_device_name) {
-	Vector2i out;
-
-	String subkey = "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
-	HKEY hkey = nullptr;
-	LSTATUS result = RegOpenKeyExW(HKEY_LOCAL_MACHINE, (LPCWSTR)subkey.utf16().get_data(), 0, KEY_READ, &hkey);
-	if (result != ERROR_SUCCESS) {
-		return Vector2i();
-	}
-
-	DWORD subkeys = 0;
-	result = RegQueryInfoKeyW(hkey, nullptr, nullptr, nullptr, &subkeys, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-	if (result != ERROR_SUCCESS) {
-		RegCloseKey(hkey);
-		return Vector2i();
-	}
-	for (DWORD i = 0; i < subkeys; i++) {
-		WCHAR key_name[MAX_PATH] = L"";
-		DWORD key_name_size = MAX_PATH;
-		result = RegEnumKeyExW(hkey, i, key_name, &key_name_size, nullptr, nullptr, nullptr, nullptr);
-		if (result != ERROR_SUCCESS) {
-			continue;
-		}
-		String id = String::utf16((const char16_t *)key_name, key_name_size);
-		if (!id.is_empty()) {
-			HKEY sub_hkey = nullptr;
-			result = RegOpenKeyExW(HKEY_LOCAL_MACHINE, (LPCWSTR)(subkey + "\\" + id).utf16().get_data(), 0, KEY_QUERY_VALUE, &sub_hkey);
-			if (result != ERROR_SUCCESS) {
-				continue;
-			}
-
-			WCHAR buffer[4096];
-			DWORD buffer_len = 4096;
-			DWORD vtype = REG_SZ;
-			if (RegQueryValueExW(sub_hkey, L"DriverDesc", nullptr, &vtype, (LPBYTE)buffer, &buffer_len) != ERROR_SUCCESS || buffer_len == 0) {
-				buffer_len = 4096;
-				if (RegQueryValueExW(sub_hkey, L"HardwareInformation.AdapterString", nullptr, &vtype, (LPBYTE)buffer, &buffer_len) != ERROR_SUCCESS || buffer_len == 0) {
-					RegCloseKey(sub_hkey);
-					continue;
-				}
-			}
-
-			String driver_name = String::utf16((const char16_t *)buffer, buffer_len).strip_edges();
-			if (driver_name == p_device_name) {
-				String driver_id;
-
-				buffer_len = 4096;
-				if (RegQueryValueExW(sub_hkey, L"MatchingDeviceId", nullptr, &vtype, (LPBYTE)buffer, &buffer_len) == ERROR_SUCCESS && buffer_len != 0) {
-					driver_id = String::utf16((const char16_t *)buffer, buffer_len).strip_edges();
-
-					Vector<String> id_parts = driver_id.to_lower().split("&");
-					for (const String &id_part : id_parts) {
-						int ven_off = id_part.find("ven_");
-						if (ven_off >= 0) {
-							out.x = id_part.substr(ven_off + 4).hex_to_int();
-						}
-						int dev_off = id_part.find("dev_");
-						if (dev_off >= 0) {
-							out.y = id_part.substr(dev_off + 4).hex_to_int();
-						}
-					}
-
-					RegCloseKey(sub_hkey);
-					break;
-				}
-			}
-			RegCloseKey(sub_hkey);
-		}
-	}
-	RegCloseKey(hkey);
-	return out;
-}
-
-Vector2i _get_device_ids_wmi(const String &p_device_name) {
-	if (p_device_name.is_empty()) {
-		return Vector2i();
-	}
-
-	REFCLSID clsid = CLSID_WbemLocator; // Unmarshaler CLSID
-	REFIID uuid = IID_IWbemLocator; // Interface UUID
-	IWbemLocator *wbemLocator = nullptr; // to get the services
-	IWbemServices *wbemServices = nullptr; // to get the class
-	IEnumWbemClassObject *iter = nullptr;
-	IWbemClassObject *pnpSDriverObject[1]; // contains driver name, version, etc.
-
-	HRESULT hr = CoCreateInstance(clsid, nullptr, CLSCTX_INPROC_SERVER, uuid, (LPVOID *)&wbemLocator);
-	if (hr != S_OK) {
-		return Vector2i();
-	}
-	BSTR resource_name = SysAllocString(L"root\\CIMV2");
-	hr = wbemLocator->ConnectServer(resource_name, nullptr, nullptr, nullptr, 0, nullptr, nullptr, &wbemServices);
-	SysFreeString(resource_name);
-
-	SAFE_RELEASE(wbemLocator) // from now on, use `wbemServices`
-	if (hr != S_OK) {
-		SAFE_RELEASE(wbemServices)
-		return Vector2i();
-	}
-
-	Vector2i ids;
-
-	const String gpu_device_class_query = vformat("SELECT * FROM Win32_PnPSignedDriver WHERE DeviceName = \"%s\"", p_device_name);
-	BSTR query = SysAllocString((const WCHAR *)gpu_device_class_query.utf16().get_data());
-	BSTR query_lang = SysAllocString(L"WQL");
-	hr = wbemServices->ExecQuery(query_lang, query, WBEM_FLAG_RETURN_IMMEDIATELY | WBEM_FLAG_FORWARD_ONLY, nullptr, &iter);
-	SysFreeString(query_lang);
-	SysFreeString(query);
-	if (hr == S_OK) {
-		ULONG resultCount;
-		hr = iter->Next(5000, 1, pnpSDriverObject, &resultCount); // Get exactly 1. Wait max 5 seconds.
-
-		if (hr == S_OK && resultCount > 0) {
-			VARIANT did;
-			VariantInit(&did);
-			BSTR object_name = SysAllocString(L"DeviceID");
-			hr = pnpSDriverObject[0]->Get(object_name, 0, &did, nullptr, nullptr);
-			SysFreeString(object_name);
-			if (hr == S_OK) {
-				String device_id = String(V_BSTR(&did));
-				ids.x = device_id.get_slicec('&', 0).lstrip("PCI\\VEN_").hex_to_int();
-				ids.y = device_id.get_slicec('&', 1).lstrip("DEV_").hex_to_int();
-			}
-
-			for (ULONG i = 0; i < resultCount; i++) {
-				SAFE_RELEASE(pnpSDriverObject[i])
-			}
-		}
-	}
-
-	SAFE_RELEASE(wbemServices)
-	SAFE_RELEASE(iter)
-
-	return ids;
-}
-
-Vector2i _get_device_ids(const String &p_device_name) {
-	Vector2i out = _get_device_ids_reg(p_device_name);
-	if (out == Vector2i()) {
-		out = _get_device_ids_wmi(p_device_name);
-	}
-	return out;
-}
 
 bool DisplayServerWindows::is_dark_mode_supported() const {
 	return ux_theme_available;
@@ -8015,16 +7710,9 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 	os_ver.dwOSVersionInfoSize = sizeof(OSVERSIONINFOW);
 
 	HMODULE nt_lib = LoadLibraryW(L"ntdll.dll");
-#if defined(ANGLE_ENABLED)
-	bool is_wine = false;
-#endif
 	if (nt_lib) {
 		WineGetVersionPtr wine_get_version = (WineGetVersionPtr)(void *)GetProcAddress(nt_lib, "wine_get_version"); // Do not read Windows build number under Wine, it can be set to arbitrary value.
-		if (wine_get_version) {
-#if defined(ANGLE_ENABLED)
-			is_wine = true;
-#endif
-		} else {
+		if (!wine_get_version) {
 			RtlGetVersionPtr RtlGetVersion = (RtlGetVersionPtr)(void *)GetProcAddress(nt_lib, "RtlGetVersion");
 			if (RtlGetVersion) {
 				RtlGetVersion(&os_ver);
@@ -8224,297 +7912,59 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 		RasterizerDummy::make_current();
 	}
 
-#ifdef RD_ENABLED
-	bool fallback_to_vulkan = GLOBAL_GET("rendering/rendering_device/fallback_to_vulkan");
-	bool fallback_to_d3d12 = GLOBAL_GET("rendering/rendering_device/fallback_to_d3d12");
-
-#ifndef VULKAN_ENABLED
-	fallback_to_d3d12 = true; // Always enable fallback if engine was built w/o other driver support.
-#endif
-#ifndef D3D12_ENABLED
-	fallback_to_vulkan = true; // Always enable fallback if engine was built w/o other driver support.
-#endif
-
-	String rendering_drivers[2];
-	uint32_t rendering_driver_count = 0;
-
-	if (rendering_driver == "d3d12") {
-		rendering_drivers[rendering_driver_count++] = rendering_driver;
-		if (fallback_to_vulkan) {
-			rendering_drivers[rendering_driver_count++] = "vulkan";
-		}
-	} else if (rendering_driver == "vulkan") {
-		rendering_drivers[rendering_driver_count++] = rendering_driver;
-		if (fallback_to_d3d12) {
-			rendering_drivers[rendering_driver_count++] = "d3d12";
-		}
-	}
-
 	bool main_window_created = false;
 	bool cur_no_redirection_bitmap_value = false;
 
-	for (uint32_t i = 0; i < rendering_driver_count; i++) {
-		const String &tested_rendering_driver = rendering_drivers[i];
-
-#ifdef VULKAN_ENABLED
-		if (tested_rendering_driver == "vulkan") {
-			rendering_context = memnew(RenderingContextDriverVulkanWindows);
-			tested_drivers.set_flag(DRIVER_ID_RD_VULKAN);
-		}
-#endif
+#ifdef RD_ENABLED
+	if (rendering_driver == "d3d12") {
 #ifdef D3D12_ENABLED
-		if (tested_rendering_driver == "d3d12") {
-			rendering_context = memnew(RenderingContextDriverD3D12);
-			tested_drivers.set_flag(DRIVER_ID_RD_D3D12);
-		}
+		rendering_context = memnew(RenderingContextDriverD3D12);
+		tested_drivers.set_flag(DRIVER_ID_RD_D3D12);
 #endif
 		if (rendering_context != nullptr) {
 			if (rendering_context->initialize() == OK) {
-				// The window needs to be recreated when this value differs, because it cannot be added or removed after creation.
 #ifdef DCOMP_ENABLED
-				bool new_no_redirection_bitmap_value = OS::get_singleton()->is_layered_allowed() && tested_rendering_driver == "d3d12";
-#else
-				bool new_no_redirection_bitmap_value = false;
+				cur_no_redirection_bitmap_value = OS::get_singleton()->is_layered_allowed();
 #endif
-				if (cur_no_redirection_bitmap_value != new_no_redirection_bitmap_value) {
-					if (main_window_created) {
-						_destroy_window(DisplayServerEnums::MAIN_WINDOW_ID);
-						main_window_created = false;
-					}
-					cur_no_redirection_bitmap_value = new_no_redirection_bitmap_value;
+				if (_create_window(DisplayServerEnums::MAIN_WINDOW_ID, p_mode, p_flags, Rect2i(window_position, p_resolution), false, DisplayServerEnums::INVALID_WINDOW_ID, parent_hwnd, cur_no_redirection_bitmap_value) != OK) {
+					r_error = ERR_UNAVAILABLE;
+					ERR_FAIL_MSG("Failed to create main window.");
 				}
+				main_window_created = true;
 
-				if (!main_window_created) {
-					if (_create_window(DisplayServerEnums::MAIN_WINDOW_ID, p_mode, p_flags, Rect2i(window_position, p_resolution), false, DisplayServerEnums::INVALID_WINDOW_ID, parent_hwnd, cur_no_redirection_bitmap_value) != OK) {
-						r_error = ERR_UNAVAILABLE;
-						ERR_FAIL_MSG("Failed to create main window.");
-					}
-					main_window_created = true;
-				}
-
-#ifdef RD_ENABLED
-				if (_create_rendering_context_window(DisplayServerEnums::MAIN_WINDOW_ID, tested_rendering_driver) == OK) {
+				if (_create_rendering_context_window(DisplayServerEnums::MAIN_WINDOW_ID, rendering_driver) == OK) {
 					rendering_device = memnew(RenderingDevice);
 					if (rendering_device->initialize(rendering_context, DisplayServerEnums::MAIN_WINDOW_ID) == OK) {
-#ifdef VULKAN_ENABLED
-						if (rendering_driver == "vulkan" && tested_rendering_driver == "d3d12") {
-							WARN_PRINT("Your video card drivers seem not to support Vulkan, switching to Direct3D 12.");
-						}
-#endif
-#ifdef D3D12_ENABLED
-						if (rendering_driver == "d3d12" && tested_rendering_driver == "vulkan") {
-							WARN_PRINT("Your video card drivers seem not to support Direct3D 12, switching to Vulkan.");
-						}
-#endif
-						rendering_driver = tested_rendering_driver;
-						OS::get_singleton()->set_current_rendering_driver_name(rendering_driver, i > 0 ? OS::RENDERING_SOURCE_FALLBACK : OS::get_singleton()->get_current_rendering_driver_name_source());
+						OS::get_singleton()->set_current_rendering_driver_name(rendering_driver, OS::get_singleton()->get_current_rendering_driver_name_source());
+					} else {
+						memdelete(rendering_device);
+						rendering_device = nullptr;
 
-						break;
-					}
-
-					memdelete(rendering_device);
-					rendering_device = nullptr;
-
-					_destroy_rendering_context_window(DisplayServerEnums::MAIN_WINDOW_ID);
-				}
-#endif // RD_ENABLED
-			}
-
-			memdelete(rendering_context);
-			rendering_context = nullptr;
-		}
-	}
-
-	bool rendering_driver_failed = rendering_driver_count != 0 && rendering_context == nullptr;
-
-#ifdef GLES3_ENABLED
-	if (rendering_driver_failed) {
-		bool fallback_to_opengl3 = GLOBAL_GET("rendering/rendering_device/fallback_to_opengl3");
-		if (fallback_to_opengl3) {
-			tested_drivers.set_flag(DRIVER_ID_COMPAT_OPENGL3);
-			WARN_PRINT("Your video card drivers seem not to support Direct3D 12 or Vulkan, switching to OpenGL 3.");
-			rendering_driver = "opengl3";
-			OS::get_singleton()->set_current_rendering_method("gl_compatibility", OS::RENDERING_SOURCE_FALLBACK);
-			OS::get_singleton()->set_current_rendering_driver_name(rendering_driver, OS::RENDERING_SOURCE_FALLBACK);
-			rendering_driver_failed = false;
-		}
-	}
-#endif
-
-	if (rendering_driver_failed) {
-		r_error = ERR_UNAVAILABLE;
-		return;
-	}
-#endif
-
-#if defined(GLES3_ENABLED)
-#if defined(ANGLE_ENABLED)
-	bool fallback = GLOBAL_GET("rendering/gl_compatibility/fallback_to_angle");
-	bool show_warning = true;
-#endif
-
-	if (rendering_driver == "opengl3") {
-		// There's no native OpenGL drivers on Windows for ARM, always enable fallback.
-#if defined(__arm__) || defined(__aarch64__) || defined(_M_ARM) || defined(_M_ARM64)
-#if defined(ANGLE_ENABLED)
-		fallback = true;
-		show_warning = false;
-#else
-		r_error = ERR_UNAVAILABLE;
-		ERR_FAIL_MSG("Could not initialize OpenGL.");
-#endif
-#else
-		typedef BOOL(WINAPI * IsWow64Process2Ptr)(HANDLE, USHORT *, USHORT *);
-
-		IsWow64Process2Ptr IsWow64Process2 = (IsWow64Process2Ptr)(void *)GetProcAddress(GetModuleHandle(TEXT("kernel32")), "IsWow64Process2");
-		if (IsWow64Process2) {
-			USHORT process_arch = 0;
-			USHORT machine_arch = 0;
-			if (!IsWow64Process2(GetCurrentProcess(), &process_arch, &machine_arch)) {
-				machine_arch = 0;
-			}
-			if (machine_arch == 0xAA64) {
-#if defined(ANGLE_ENABLED)
-				fallback = true;
-				show_warning = false;
-#else
-				r_error = ERR_UNAVAILABLE;
-				ERR_FAIL_MSG("Could not initialize OpenGL.");
-#endif
-			}
-		}
-#endif
-	}
-
-#if defined(ANGLE_ENABLED)
-	bool gl_supported = true;
-	if (fallback && !is_wine && (rendering_driver == "opengl3")) {
-		Dictionary gl_info = detect_wgl();
-
-		bool force_angle = false;
-		gl_supported = gl_info["version"].operator int() >= 30003;
-
-		Vector2i device_id = Vector2i(-1, -1);
-		Array device_list = GLOBAL_GET("rendering/gl_compatibility/force_angle_on_devices");
-		for (int i = 0; i < device_list.size(); i++) {
-			const Dictionary &device = device_list[i];
-			if (device.has("vendor") && device.has("name")) {
-				const String &vendor = device["vendor"];
-				const String &name = device["name"];
-				if (gl_info["vendor"].operator String().containsn(vendor) && (name == "*" || gl_info["name"].operator String().containsn(name))) {
-					// Check vendor/device names.
-					force_angle = true;
-					break;
-				} else if (vendor.begins_with("0x") && name.begins_with("0x")) {
-					if (device_id == Vector2i(-1, -1)) {
-						// Load device IDs.
-						device_id = _get_device_ids(gl_info["name"]);
-					}
-					if (device_id.x == vendor.lstrip("0x").hex_to_int() && device_id.y == name.lstrip("0x").hex_to_int()) {
-						// Check vendor/device IDs.
-						force_angle = true;
-						break;
+						_destroy_rendering_context_window(DisplayServerEnums::MAIN_WINDOW_ID);
 					}
 				}
 			}
-		}
 
-		if (force_angle || (gl_info["version"].operator int() < 30003)) {
-			tested_drivers.set_flag(DRIVER_ID_COMPAT_OPENGL3);
-			if (show_warning) {
-				if (gl_info["version"].operator int() < 30003) {
-					WARN_PRINT("Your video card drivers seem not to support the required OpenGL 3.3 version, switching to ANGLE.");
-				} else {
-					WARN_PRINT("Your video card drivers are known to have low quality OpenGL 3.3 support, switching to ANGLE.");
-				}
-			}
-			rendering_driver = "opengl3_angle";
-			OS::get_singleton()->set_current_rendering_driver_name(rendering_driver, OS::RENDERING_SOURCE_FALLBACK);
-		}
-	}
-
-	if (rendering_driver == "opengl3_angle") {
-		gl_manager_angle = memnew(GLManagerANGLE_Windows);
-		tested_drivers.set_flag(DRIVER_ID_COMPAT_ANGLE_D3D11);
-
-		if (gl_manager_angle->initialize() != OK) {
-			memdelete(gl_manager_angle);
-			gl_manager_angle = nullptr;
-			bool fallback_to_native = GLOBAL_GET("rendering/gl_compatibility/fallback_to_native");
-			if (fallback_to_native && gl_supported) {
-				WARN_PRINT("Your video card drivers seem not to support GLES3 / ANGLE, switching to native OpenGL.");
-				rendering_driver = "opengl3";
-			} else {
-				r_error = ERR_UNAVAILABLE;
-				ERR_FAIL_MSG("Could not initialize ANGLE OpenGL.");
+			if (rendering_device == nullptr) {
+				memdelete(rendering_context);
+				rendering_context = nullptr;
 			}
 		}
-	}
-#endif // ANGLE_ENABLED
-	if (rendering_driver == "opengl3") {
-		gl_manager_native = memnew(GLManagerNative_Windows);
-		tested_drivers.set_flag(DRIVER_ID_COMPAT_OPENGL3);
 
-		if (gl_manager_native->initialize() != OK) {
-			memdelete(gl_manager_native);
-			gl_manager_native = nullptr;
+		if (rendering_context == nullptr) {
 			r_error = ERR_UNAVAILABLE;
-			ERR_FAIL_MSG("Could not initialize native OpenGL.");
+			return;
 		}
 	}
 #endif
 
-	bool should_create_main_window = true;
-	bool no_redirection_bitmap = false;
-
-#ifdef RD_ENABLED
-#ifdef DCOMP_ENABLED
-	no_redirection_bitmap = OS::get_singleton()->is_layered_allowed() && rendering_driver == "d3d12";
-#endif
-
-	// The window may still need to be recreated when all RD backends fail and it falls back to OpenGL.
-	if (main_window_created) {
-		if (no_redirection_bitmap != cur_no_redirection_bitmap_value) {
-			DEV_ASSERT(rendering_context == nullptr);
-			_destroy_window(DisplayServerEnums::MAIN_WINDOW_ID);
-		} else {
-			should_create_main_window = false;
-		}
-	}
-#endif
-
-	if (should_create_main_window) {
-		if (_create_window(DisplayServerEnums::MAIN_WINDOW_ID, p_mode, p_flags, Rect2i(window_position, p_resolution), false, DisplayServerEnums::INVALID_WINDOW_ID, parent_hwnd, no_redirection_bitmap) != OK) {
+	if (!main_window_created) {
+		if (_create_window(DisplayServerEnums::MAIN_WINDOW_ID, p_mode, p_flags, Rect2i(window_position, p_resolution), false, DisplayServerEnums::INVALID_WINDOW_ID, parent_hwnd, false) != OK) {
 			r_error = ERR_UNAVAILABLE;
 			ERR_FAIL_MSG("Failed to create main window.");
 		}
 	}
 	++window_id_counter;
-
-#ifdef GLES3_ENABLED
-	if (rendering_driver == "opengl3") {
-		if (_create_gl_window(DisplayServerEnums::MAIN_WINDOW_ID) != OK) {
-			memdelete(gl_manager_native);
-			gl_manager_native = nullptr;
-			windows.erase(DisplayServerEnums::MAIN_WINDOW_ID);
-			r_error = ERR_UNAVAILABLE;
-			return;
-		}
-		RasterizerGLES3::make_current(true);
-	}
-#ifdef ANGLE_ENABLED
-	if (rendering_driver == "opengl3_angle") {
-		if (_create_gl_window(DisplayServerEnums::MAIN_WINDOW_ID) != OK) {
-			memdelete(gl_manager_angle);
-			gl_manager_angle = nullptr;
-			windows.erase(DisplayServerEnums::MAIN_WINDOW_ID);
-			r_error = ERR_UNAVAILABLE;
-			return;
-		}
-		RasterizerGLES3::make_current(false);
-	}
-#endif
-#endif
 
 	window_set_vsync_mode(p_vsync_mode, DisplayServerEnums::MAIN_WINDOW_ID);
 
@@ -8595,17 +8045,8 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 Vector<String> DisplayServerWindows::get_rendering_drivers_func() {
 	Vector<String> drivers;
 
-#ifdef VULKAN_ENABLED
-	drivers.push_back("vulkan");
-#endif
 #ifdef D3D12_ENABLED
 	drivers.push_back("d3d12");
-#endif
-#ifdef GLES3_ENABLED
-	drivers.push_back("opengl3");
-#ifdef ANGLE_ENABLED
-	drivers.push_back("opengl3_angle");
-#endif
 #endif
 	drivers.push_back("dummy");
 
@@ -8617,38 +8058,11 @@ DisplayServer *DisplayServerWindows::create_func(const String &p_rendering_drive
 	if (r_error != OK) {
 		if (tested_drivers == 0) {
 			OS::get_singleton()->alert("Failed to register the window class.", "Unable to initialize DisplayServer");
-		} else if (tested_drivers.has_flag(DRIVER_ID_RD_VULKAN) || tested_drivers.has_flag(DRIVER_ID_RD_D3D12)) {
-			Vector<String> drivers;
-			if (tested_drivers.has_flag(DRIVER_ID_RD_VULKAN)) {
-				drivers.push_back("Vulkan");
-			}
-			if (tested_drivers.has_flag(DRIVER_ID_RD_D3D12)) {
-				drivers.push_back("Direct3D 12");
-			}
-			String executable_name = OS::get_singleton()->get_executable_path().get_file();
+		} else if (tested_drivers.has_flag(DRIVER_ID_RD_D3D12)) {
 			OS::get_singleton()->alert(
-					vformat("Your video card drivers seem not to support the required %s version.\n\n"
-							"If possible, consider updating your video card drivers or using the OpenGL 3 driver.\n\n"
-							"You can enable the OpenGL 3 driver by starting the engine from the\n"
-							"command line with the command:\n\n    \"%s\" --rendering-driver opengl3\n\n"
-							"If you have recently updated your video card drivers, try rebooting.",
-							String(" or ").join(drivers),
-							executable_name),
-					"Unable to initialize video driver");
-		} else {
-			Vector<String> drivers;
-			if (tested_drivers.has_flag(DRIVER_ID_COMPAT_OPENGL3)) {
-				drivers.push_back("OpenGL 3.3");
-			}
-			if (tested_drivers.has_flag(DRIVER_ID_COMPAT_ANGLE_D3D11)) {
-				drivers.push_back("Direct3D 11");
-			}
-			OS::get_singleton()->alert(
-					vformat(
-							"Your video card drivers seem not to support the required %s version.\n\n"
-							"If possible, consider updating your video card drivers.\n\n"
-							"If you have recently updated your video card drivers, try rebooting.",
-							String(" or ").join(drivers)),
+					"Your video card drivers seem not to support the required Direct3D 12 version.\n\n"
+					"If possible, consider updating your video card drivers.\n\n"
+					"If you have recently updated your video card drivers, try rebooting.",
 					"Unable to initialize video driver");
 		}
 	}
@@ -8719,11 +8133,6 @@ DisplayServerWindows::~DisplayServerWindows() {
 		native_menu = nullptr;
 	}
 
-#ifdef GLES3_ENABLED
-	// destroy windows .. NYI?
-	// FIXME wglDeleteContext is never called
-#endif
-
 	if (windows.has(DisplayServerEnums::MAIN_WINDOW_ID)) {
 #ifdef RD_ENABLED
 		if (rendering_device) {
@@ -8752,18 +8161,6 @@ DisplayServerWindows::~DisplayServerWindows() {
 	if (restore_mouse_trails > 1) {
 		SystemParametersInfoA(SPI_SETMOUSETRAILS, restore_mouse_trails, nullptr, 0);
 	}
-#ifdef GLES3_ENABLED
-#ifdef ANGLE_ENABLED
-	if (gl_manager_angle) {
-		memdelete(gl_manager_angle);
-		gl_manager_angle = nullptr;
-	}
-#endif
-	if (gl_manager_native) {
-		memdelete(gl_manager_native);
-		gl_manager_native = nullptr;
-	}
-#endif
 	memdelete(tts);
 
 	OleUninitialize();

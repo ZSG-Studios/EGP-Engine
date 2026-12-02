@@ -760,7 +760,7 @@ FindInFilesSearchPanel::FindInFilesSearchPanel() {
 
 	excludes_line_edit = memnew(LineEdit);
 	excludes_line_edit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	excludes_line_edit->set_placeholder(TTRC("Example: res://addons,scenes/test/*.gd"));
+	excludes_line_edit->set_placeholder(TTRC("Example: res://addons,scenes/test/*.cs"));
 	excludes_line_edit->set_accessibility_name(TTRC("Excludes"));
 	excludes_line_edit->set_keep_editing_on_text_submit(true);
 	excludes_line_edit->connect(SceneStringName(text_changed), callable_mp(this, &FindInFilesSearchPanel::_on_search_modified).unbind(1));
@@ -775,7 +775,7 @@ FindInFilesSearchPanel::FindInFilesSearchPanel() {
 
 	includes_line_edit = memnew(LineEdit);
 	includes_line_edit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	includes_line_edit->set_placeholder(TTRC("Example: scripts,scenes/*/test.gd"));
+	includes_line_edit->set_placeholder(TTRC("Example: scripts,scenes/*/Test.cs"));
 	includes_line_edit->set_accessibility_name(TTRC("Includes"));
 	includes_line_edit->set_keep_editing_on_text_submit(true);
 	includes_line_edit->connect(SceneStringName(text_changed), callable_mp(this, &FindInFilesSearchPanel::_on_search_modified).unbind(1));

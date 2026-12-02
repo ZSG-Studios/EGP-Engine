@@ -221,12 +221,6 @@ def get_opts():
             "Path to the AccessKit C SDK",
             os.path.join(deps_folder, "accesskit"),
         ),
-        # OpenGL over Direct3D 11.
-        (
-            "angle_libs",
-            "Path to the ANGLE static libraries",
-            os.path.join(deps_folder, "angle"),
-        ),
         # Direct3D 12 support.
         (
             "mesa_libs",
@@ -270,6 +264,7 @@ def get_flags():
 
     return {
         "arch": arch,
+        "vulkan": False,
         "d3d12": True,
         "supported": ["d3d12", "dcomp", "library", "mono", "xaudio2"],
     }
@@ -481,12 +476,6 @@ def configure_msvc(env: "SConsEnvironment"):
             )
             env["accesskit"] = False
 
-    if env["vulkan"]:
-        env.AppendUnique(CPPDEFINES=["VULKAN_ENABLED"])
-
-        if not env["use_volk"]:
-            LIBS += ["vulkan"]
-
     if env["sdl"]:
         env.Append(CPPDEFINES=["SDL_ENABLED"])
 
@@ -513,32 +502,6 @@ def configure_msvc(env: "SConsEnvironment"):
         else:
             env.Append(LIBPATH=[env["mesa_libs"] + "/bin"])
         LIBS += ["libNIR.windows." + env["arch"] + prebuilt_lib_extra_suffix]
-
-    if env["opengl3"]:
-        env.AppendUnique(CPPDEFINES=["GLES3_ENABLED"])
-        if env["angle"]:
-            angle_path = env["angle_libs"] + "-" + env["arch"] + "-msvc"
-            if not os.path.exists(angle_path):
-                angle_path = env["angle_libs"]
-            if os.path.exists(angle_path):
-                env.Prepend(CPPPATH=["#thirdparty/angle/include"])
-                env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
-                env.Append(LIBPATH=[angle_path])
-                LIBS += [
-                    "libANGLE.windows." + env["arch"] + prebuilt_lib_extra_suffix,
-                    "libEGL.windows." + env["arch"] + prebuilt_lib_extra_suffix,
-                    "libGLES.windows." + env["arch"] + prebuilt_lib_extra_suffix,
-                ]
-                LIBS += ["dxgi", "d3d9", "d3d11"]
-            else:
-                print_warning(
-                    "The ANGLE rendering driver requires dependencies to be installed.\n"
-                    f"You can install them by running `python {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
-                    "See the documentation for more information:\n\t"
-                    "https://docs.godotengine.org/en/latest/engine_details/development/compiling/compiling_for_windows.html#compiling-with-angle-support"
-                    "\nAlternatively, disable this driver by compiling with `angle=no` explicitly."
-                )
-                env["angle"] = False
 
     if env["target"] in ["editor", "template_debug"]:
         LIBS += ["psapi", "dbghelp"]
@@ -899,12 +862,6 @@ def configure_mingw(env: "SConsEnvironment"):
     if env.debug_features:
         env.Append(LIBS=["psapi", "dbghelp"])
 
-    if env["vulkan"]:
-        env.Append(CPPDEFINES=["VULKAN_ENABLED"])
-
-        if not env["use_volk"]:
-            env.Append(LIBS=["vulkan"])
-
     if env["sdl"]:
         env.Append(CPPDEFINES=["SDL_ENABLED"])
 
@@ -936,34 +893,6 @@ def configure_mingw(env: "SConsEnvironment"):
             env.Append(LIBPATH=[env["mesa_libs"] + "/bin"])
         env.Append(LIBS=["libNIR.windows." + env["arch"]])
         env.Append(LIBS=["version"])  # Mesa dependency.
-
-    if env["opengl3"]:
-        env.Append(CPPDEFINES=["GLES3_ENABLED"])
-        if env["angle"]:
-            angle_path = env["angle_libs"] + "-" + env["arch"] + ("-llvm" if env["use_llvm"] else "-gcc")
-            if not os.path.exists(angle_path):
-                angle_path = env["angle_libs"]
-            if os.path.exists(angle_path):
-                env.Prepend(CPPPATH=["#thirdparty/angle/include"])
-                env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
-                env.Append(LIBPATH=[angle_path])
-                env.Append(
-                    LIBS=[
-                        "EGL.windows." + env["arch"],
-                        "GLES.windows." + env["arch"],
-                        "ANGLE.windows." + env["arch"],
-                    ]
-                )
-                env.Append(LIBS=["dxgi", "d3d9", "d3d11"])
-            else:
-                print_warning(
-                    "The ANGLE rendering driver requires dependencies to be installed.\n"
-                    f"You can install them by running `python {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
-                    "See the documentation for more information:\n\t"
-                    "https://docs.godotengine.org/en/latest/engine_details/development/compiling/compiling_for_windows.html#compiling-with-angle-support"
-                    "\nAlternatively, disable this driver by compiling with `angle=no` explicitly."
-                )
-                env["angle"] = False
 
     env.Append(CPPDEFINES=["MINGW_ENABLED", ("MINGW_HAS_SECURE_API", 1)])
 

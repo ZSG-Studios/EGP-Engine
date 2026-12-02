@@ -160,24 +160,6 @@
 #define SDL_FILESYSTEM_DUMMY 1
 #define SDL_FSOPS_DUMMY 1
 
-// iOS/visionOS defines.
-#elif defined(IOS_ENABLED) || defined(VISIONOS_ENABLED)
-
-#ifdef IOS_ENABLED
-#define SDL_PLATFORM_PRIVATE_NAME "iOS"
-#else
-#define SDL_PLATFORM_PRIVATE_NAME "visionOS"
-#endif
-
-#define SDL_JOYSTICK_MFI 1
-#define SDL_HAPTIC_DUMMY 1
-#define SDL_TIMER_UNIX 1
-#define SDL_THREAD_PTHREAD 1
-#define SDL_FILESYSTEM_DUMMY 1
-#define SDL_FSOPS_DUMMY 1
-
-#define SDL_MAIN_HANDLED 1
-
 // Other platforms are not supported (for now).
 #else
 #error "No SDL build config was found for this platform. Setup one before compiling the engine."

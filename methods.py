@@ -628,22 +628,6 @@ def detect_darwin_sdk_path(platform, env):
         sdk_name = "macosx"
         var_name = "MACOS_SDK_PATH"
 
-    elif platform == "ios":
-        sdk_name = "iphoneos"
-        var_name = "APPLE_SDK_PATH"
-
-    elif platform == "iossimulator":
-        sdk_name = "iphonesimulator"
-        var_name = "APPLE_SDK_PATH"
-
-    elif platform == "visionos":
-        sdk_name = "xros"
-        var_name = "APPLE_SDK_PATH"
-
-    elif platform == "visionossimulator":
-        sdk_name = "xrsimulator"
-        var_name = "APPLE_SDK_PATH"
-
     else:
         raise Exception("Invalid platform argument passed to detect_darwin_sdk_path")
 
@@ -660,7 +644,7 @@ def detect_darwin_sdk_path(platform, env):
 def is_apple_clang(env):
     import shlex
 
-    if env["platform"] not in ["macos", "ios"]:
+    if env["platform"] != "macos":
         return False
     if not using_clang(env):
         return False
@@ -805,10 +789,6 @@ def using_gcc(env):
 
 def using_clang(env):
     return "clang" in os.path.basename(env["CC"])
-
-
-def using_emcc(env):
-    return "emcc" in os.path.basename(env["CC"])
 
 
 def show_progress(env):

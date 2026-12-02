@@ -46,7 +46,7 @@ class AudioStreamPlayback;
 class AudioStreamPlayer;
 class InputEvent;
 class Material;
-class MultiplayerAPI;
+
 class Node;
 class PackedScene;
 class Tween;
@@ -220,12 +220,6 @@ private:
 
 	List<Ref<SceneTreeTimer>> timers;
 	List<Ref<Tween>> tweens;
-
-	///network///
-
-	Ref<MultiplayerAPI> multiplayer;
-	HashMap<NodePath, Ref<MultiplayerAPI>> custom_multiplayers;
-	bool multiplayer_poll = true;
 
 	static SceneTree *singleton;
 	friend class Node;
@@ -450,13 +444,6 @@ public:
 #ifdef TOOLS_ENABLED
 	void get_argument_options(const StringName &p_function, int p_idx, List<String> *r_options) const override;
 #endif
-
-	//network API
-
-	RequiredResult<MultiplayerAPI> get_multiplayer(const NodePath &p_for_path = NodePath()) const;
-	void set_multiplayer(Ref<MultiplayerAPI> p_multiplayer, const NodePath &p_root_path = NodePath());
-	void set_multiplayer_poll_enabled(bool p_enabled);
-	bool is_multiplayer_poll_enabled() const;
 
 	static void add_idle_callback(IdleCallback p_callback);
 

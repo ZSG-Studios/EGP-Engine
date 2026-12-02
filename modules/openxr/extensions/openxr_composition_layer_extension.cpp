@@ -37,7 +37,6 @@
 #include "servers/rendering/rendering_server_globals.h"
 #include "servers/xr/xr_server.h"
 
-#include "platform/android/api/java_class_wrapper.h"
 
 #ifdef ANDROID_ENABLED
 #include <openxr/openxr.h>
@@ -203,12 +202,14 @@ void OpenXRCompositionLayerExtension::composition_layer_unregister(RID p_layer) 
 	RenderingServer::get_singleton()->call_on_render_thread(callable_mp(this, &OpenXRCompositionLayerExtension::_composition_layer_unregister_rt).bind(p_layer));
 }
 
+#ifdef ANDROID_ENABLED
 Ref<JavaObject> OpenXRCompositionLayerExtension::composition_layer_get_android_surface(RID p_layer) {
 	MutexLock lock(composition_layer_mutex);
 	CompositionLayer *layer = composition_layer_owner.get_or_null(p_layer);
 	ERR_FAIL_NULL_V(layer, Ref<JavaObject>());
 	return layer->get_android_surface();
 }
+#endif // ANDROID_ENABLED
 
 void OpenXRCompositionLayerExtension::_composition_layer_free_rt(RID p_layer) {
 	_composition_layer_unregister_rt(p_layer);
@@ -529,6 +530,7 @@ void OpenXRCompositionLayerExtension::CompositionLayer::set_equirect_lower_verti
 	composition_layer_equirect.lowerVerticalAngle = p_angle;
 }
 
+#ifdef ANDROID_ENABLED
 Ref<JavaObject> OpenXRCompositionLayerExtension::CompositionLayer::get_android_surface() {
 #ifdef ANDROID_ENABLED
 	if (use_android_surface) {
@@ -541,6 +543,7 @@ Ref<JavaObject> OpenXRCompositionLayerExtension::CompositionLayer::get_android_s
 #endif
 	return Ref<JavaObject>();
 }
+#endif // ANDROID_ENABLED
 
 void OpenXRCompositionLayerExtension::CompositionLayer::on_pre_render() {
 #ifdef ANDROID_ENABLED

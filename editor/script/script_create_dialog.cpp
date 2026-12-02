@@ -116,16 +116,18 @@ static Vector<String> _get_hierarchy(const String &p_class_name) {
 void ScriptCreateDialog::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_ENTER_TREE: {
-			String last_language = EditorSettings::get_singleton()->get_project_metadata("script_setup", "last_selected_language", "");
-			if (!last_language.is_empty()) {
-				for (int i = 0; i < language_menu->get_item_count(); i++) {
-					if (language_menu->get_item_text(i) == last_language) {
-						language_menu->select(i);
-						break;
+			if (ScriptServer::get_language_count() > 0) {
+				String last_language = EditorSettings::get_singleton()->get_project_metadata("script_setup", "last_selected_language", "");
+				if (!last_language.is_empty()) {
+					for (int i = 0; i < language_menu->get_item_count(); i++) {
+						if (language_menu->get_item_text(i) == last_language) {
+							language_menu->select(i);
+							break;
+						}
 					}
+				} else if (default_language >= 0) {
+					language_menu->select(default_language);
 				}
-			} else {
-				language_menu->select(default_language);
 			}
 			is_using_templates = EDITOR_GET("_script_setup_use_script_templates");
 			use_templates->set_pressed(is_using_templates);
@@ -281,9 +283,12 @@ String ScriptCreateDialog::_validate_path(const String &p_path, bool p_file_must
 	}
 
 	// Check file extension.
+	if (ScriptServer::get_language_count() == 0) {
+		return TTRC("No scripting languages available.");
+	}
 	bool found = false;
 	bool match = false;
-	for (int l = 0; l < language_menu->get_item_count(); l++) {
+	for (int l = 0; l < ScriptServer::get_language_count(); l++) {
 		if (p.has_extension(ScriptServer::get_language(l)->get_extension())) {
 			found = true;
 			match = l == language_menu->get_selected();
@@ -299,7 +304,9 @@ String ScriptCreateDialog::_validate_path(const String &p_path, bool p_file_must
 	}
 
 	// Let ScriptLanguage do custom validation.
-	return ScriptServer::get_language(language_menu->get_selected())->validate_path(p);
+	ScriptLanguage *lang = ScriptServer::get_language(language_menu->get_selected());
+	ERR_FAIL_NULL_V(lang, TTRC("Invalid scripting language."));
+	return lang->validate_path(p);
 }
 
 void ScriptCreateDialog::_parent_name_changed(const String &p_parent) {
@@ -380,7 +387,9 @@ void ScriptCreateDialog::_create_new() {
 	}
 
 	String class_name = file_path->get_text().get_file().get_basename();
-	scr = ScriptServer::get_language(language_menu->get_selected())->make_template(sinfo.content, class_name, parent_class);
+	ScriptLanguage *lang = ScriptServer::get_language(language_menu->get_selected());
+	ERR_FAIL_NULL(lang);
+	scr = lang->make_template(sinfo.content, class_name, parent_class);
 
 	if (is_built_in) {
 		scr->set_name(built_in_name->get_text());
@@ -469,7 +478,12 @@ void ScriptCreateDialog::_browse_path(bool browse_parent, bool p_save) {
 	file_browse->set_customization_flag_enabled(FileDialog::CUSTOMIZATION_OVERWRITE_WARNING, false);
 
 	file_browse->clear_filters();
-	file_browse->add_filter("*." + ScriptServer::get_language(language_menu->get_selected())->get_extension());
+	if (ScriptServer::get_language_count() > 0) {
+		ScriptLanguage *lang = ScriptServer::get_language(language_menu->get_selected());
+		if (lang) {
+			file_browse->add_filter("*." + lang->get_extension());
+		}
+	}
 
 	file_browse->set_current_path(file_path->get_text());
 	file_browse->popup_file_dialog();
@@ -901,22 +915,16 @@ ScriptCreateDialog::ScriptCreateDialog() {
 	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
 		String lang = ScriptServer::get_language(i)->get_name();
 		language_menu->add_item(lang);
-		if (lang == "GDScript") {
-			default_language = i;
-		}
 	}
 	if (ScriptServer::get_language_count() == 0) {
-		// Edge Case 1: No scripting languages exist at all.
+		// No scripting languages exist at all.
 		get_ok_button()->set_disabled(true); // Explicitly disable the confirmation button to prevent downstream crashes.
 		language_menu->set_disabled(true);
 		language_menu->set_auto_translate_mode(AUTO_TRANSLATE_MODE_ALWAYS);
 		language_menu->add_item(TTR("No Scripting Languages Available"));
-	} else if (default_language >= 0) {
-		// Normal Case: GDScript is available, select it.
-		language_menu->select(default_language);
 	} else {
-		// Edge Case 2: Languages exist (like C#), but GDScript is disabled.
-		language_menu->select(0);
+		default_language = 0;
+		language_menu->select(default_language);
 	}
 
 	language_menu->connect(SceneStringName(item_selected), callable_mp(this, &ScriptCreateDialog::_language_changed));

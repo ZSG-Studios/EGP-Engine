@@ -48,11 +48,6 @@ __attribute__((visibility("default"))) int main(int argc, char **argv) {
 	// Registered defaults have the lowest priority, so users can still override with `defaults write`.
 	[[NSUserDefaults standardUserDefaults] registerDefaults:@{@"ApplePersistence" : @(-1)}];
 
-#if defined(VULKAN_ENABLED)
-	setenv("MVK_CONFIG_FULL_IMAGE_VIEW_SWIZZLE", "1", 1); // MoltenVK - enable full component swizzling support.
-	setenv("MVK_CONFIG_SWAPCHAIN_MIN_MAG_FILTER_USE_NEAREST", "0", 1); // MoltenVK - use linear surface scaling. TODO: remove when full DPI scaling is implemented.
-#endif
-
 #if defined(ASAN_ENABLED)
 	// Note: Set stack size to be at least 30 MB (vs 8 MB default) to avoid overflow, address sanitizer can increase stack usage up to 3 times.
 	struct rlimit stack_lim = { 0x1E00000, 0x1E00000 };

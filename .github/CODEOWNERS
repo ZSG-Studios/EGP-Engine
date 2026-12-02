@@ -56,22 +56,14 @@
 ## Rendering
 /drivers/d3d12/                               @godotengine/rendering
 /drivers/d3d12/**/SCsub                       @godotengine/rendering @godotengine/buildsystem
-/drivers/egl/                                 @godotengine/rendering
-/drivers/egl/**/SCsub                         @godotengine/rendering @godotengine/buildsystem
-/drivers/gl_context/                          @godotengine/rendering
-/drivers/gl_context/**/SCsub                  @godotengine/rendering @godotengine/buildsystem
-/drivers/gles3/                               @godotengine/rendering
-/drivers/gles3/**/SCsub                       @godotengine/rendering @godotengine/buildsystem
 /drivers/metal/                               @godotengine/rendering
 /drivers/metal/**/SCsub                       @godotengine/rendering @godotengine/buildsystem
 /drivers/vulkan/                              @godotengine/rendering
 /drivers/vulkan/**/SCsub                      @godotengine/rendering @godotengine/buildsystem
 
 ## OS
-/drivers/apple/                               @godotengine/macos @godotengine/ios
-/drivers/apple/**/SCsub                       @godotengine/macos @godotengine/ios @godotengine/buildsystem
-/drivers/apple_embedded/                      @godotengine/ios
-/drivers/apple_embedded/**/SCsub              @godotengine/ios @godotengine/buildsystem
+/drivers/apple/                               @godotengine/macos
+/drivers/apple/**/SCsub                       @godotengine/macos @godotengine/buildsystem
 /drivers/unix/                                @godotengine/linux-bsd
 /drivers/unix/**/SCsub                        @godotengine/linux-bsd @godotengine/buildsystem
 /drivers/windows/                             @godotengine/windows
@@ -221,45 +213,10 @@
 /modules/webp/**/SCsub                        @godotengine/asset-pipeline @godotengine/buildsystem
 
 ## Network
-/modules/enet/                                @godotengine/network
-/modules/enet/**/*.py                         @godotengine/network @godotengine/buildsystem
-/modules/enet/**/SCsub                        @godotengine/network @godotengine/buildsystem
-/modules/enet/doc_classes/                    @godotengine/network @godotengine/documentation
-/modules/enet/tests/                          @godotengine/network @godotengine/tests
-/modules/mbedtls/                             @godotengine/network
-/modules/mbedtls/**/*.py                      @godotengine/network @godotengine/buildsystem
+/modules/mbedtls/                                @godotengine/network
+/modules/mbedtls/**/*.py                         @godotengine/network @godotengine/buildsystem
 /modules/mbedtls/**/SCsub                     @godotengine/network @godotengine/buildsystem
-/modules/mbedtls/tests/                       @godotengine/network @godotengine/tests
-/modules/multiplayer/                         @godotengine/network
-/modules/multiplayer/**/*.py                  @godotengine/network @godotengine/buildsystem
-/modules/multiplayer/**/SCsub                 @godotengine/network @godotengine/buildsystem
-/modules/multiplayer/doc_classes/             @godotengine/network @godotengine/documentation
-/modules/multiplayer/editor/                  @godotengine/network @godotengine/editor
-/modules/multiplayer/tests/                   @godotengine/network @godotengine/tests
-/modules/upnp/                                @godotengine/network
-/modules/upnp/**/*.py                         @godotengine/network @godotengine/buildsystem
-/modules/upnp/**/SCsub                        @godotengine/network @godotengine/buildsystem
-/modules/upnp/doc_classes/                    @godotengine/network @godotengine/documentation
-/modules/webrtc/                              @godotengine/network
-/modules/webrtc/**/*.py                       @godotengine/network @godotengine/buildsystem
-/modules/webrtc/**/SCsub                      @godotengine/network @godotengine/buildsystem
-/modules/webrtc/doc_classes/                  @godotengine/network @godotengine/documentation
-/modules/websocket/                           @godotengine/network
-/modules/websocket/**/*.py                    @godotengine/network @godotengine/buildsystem
-/modules/websocket/**/SCsub                   @godotengine/network @godotengine/buildsystem
-/modules/websocket/doc_classes/               @godotengine/network @godotengine/documentation
-/modules/websocket/editor/                    @godotengine/network @godotengine/editor
-
-## Physics
-/modules/godot_physics_2d/                    @godotengine/physics
-/modules/godot_physics_2d/**/*.py             @godotengine/physics @godotengine/buildsystem
-/modules/godot_physics_2d/**/SCsub            @godotengine/physics @godotengine/buildsystem
-/modules/godot_physics_3d/                    @godotengine/physics
-/modules/godot_physics_3d/**/*.py             @godotengine/physics @godotengine/buildsystem
-/modules/godot_physics_3d/**/SCsub            @godotengine/physics @godotengine/buildsystem
-/modules/jolt_physics/                        @godotengine/physics @godotengine/jolt-physics
-/modules/jolt_physics/**/*.py                 @godotengine/physics @godotengine/jolt-physics @godotengine/buildsystem
-/modules/jolt_physics/**/SCsub                @godotengine/physics @godotengine/jolt-physics @godotengine/buildsystem
+/modules/mbedtls/tests/                          @godotengine/network @godotengine/tests
 
 ## Rendering
 /modules/glslang/                             @godotengine/rendering
@@ -291,17 +248,6 @@
 /modules/xatlas_unwrap/**/SCsub               @godotengine/rendering @godotengine/buildsystem
 
 ## Scripting
-/modules/gdscript/                            @godotengine/gdscript
-/modules/gdscript/**/*.py                     @godotengine/gdscript @godotengine/buildsystem
-/modules/gdscript/**/SCsub                    @godotengine/gdscript @godotengine/buildsystem
-/modules/gdscript/doc_classes/                @godotengine/gdscript @godotengine/documentation
-/modules/gdscript/editor/                     @godotengine/gdscript @godotengine/editor
-/modules/gdscript/editor/**/SCsub             @godotengine/gdscript @godotengine/editor @godotengine/buildsystem
-/modules/gdscript/tests/                      @godotengine/gdscript @godotengine/tests
-/modules/jsonrpc/                             @godotengine/gdscript @godotengine/network
-/modules/jsonrpc/**/*.py                      @godotengine/gdscript @godotengine/network @godotengine/buildsystem
-/modules/jsonrpc/**/SCsub                     @godotengine/gdscript @godotengine/network @godotengine/buildsystem
-/modules/jsonrpc/tests/                       @godotengine/gdscript @godotengine/network @godotengine/tests
 /modules/mono/                                @godotengine/dotnet
 /modules/mono/**/*.py                         @godotengine/dotnet @godotengine/buildsystem
 /modules/mono/**/SCsub                        @godotengine/dotnet @godotengine/buildsystem
@@ -316,33 +262,17 @@
 /modules/text_server_adv/**/*.py              @godotengine/gui-nodes @godotengine/buildsystem
 /modules/text_server_adv/**/SCsub             @godotengine/gui-nodes @godotengine/buildsystem
 /modules/text_server_adv/doc_classes/         @godotengine/gui-nodes @godotengine/documentation
-/modules/text_server_fb/                      @godotengine/gui-nodes
-/modules/text_server_fb/**/*.py               @godotengine/gui-nodes @godotengine/buildsystem
-/modules/text_server_fb/**/SCsub              @godotengine/gui-nodes @godotengine/buildsystem
-/modules/text_server_fb/doc_classes/          @godotengine/gui-nodes @godotengine/documentation
 
 ## XR
 /modules/camera/                              @godotengine/xr
 /modules/camera/**/*.py                       @godotengine/xr @godotengine/buildsystem
 /modules/camera/**/SCsub                      @godotengine/xr @godotengine/buildsystem
-/modules/mobile_vr/                           @godotengine/xr
-/modules/mobile_vr/**/*.py                    @godotengine/xr @godotengine/buildsystem
-/modules/mobile_vr/**/SCsub                   @godotengine/xr @godotengine/buildsystem
-/modules/mobile_vr/doc_classes/               @godotengine/xr @godotengine/documentation
 /modules/openxr/                              @godotengine/xr
 /modules/openxr/**/*.py                       @godotengine/xr @godotengine/buildsystem
 /modules/openxr/**/SCsub                      @godotengine/xr @godotengine/buildsystem
 /modules/openxr/doc_classes/                  @godotengine/xr @godotengine/documentation
 /modules/openxr/editor/                       @godotengine/xr @godotengine/editor
 /modules/openxr/editor/**/SCsub               @godotengine/xr @godotengine/editor @godotengine/buildsystem
-/modules/visionos_xr/                         @godotengine/xr
-/modules/visionos_xr/**/*.py                  @godotengine/xr @godotengine/buildsystem
-/modules/visionos_xr/**/SCsub                 @godotengine/xr @godotengine/buildsystem
-/modules/visionos_xr/doc_classes/             @godotengine/xr @godotengine/documentation
-/modules/webxr/                               @godotengine/xr
-/modules/webxr/**/*.py                        @godotengine/xr @godotengine/buildsystem
-/modules/webxr/**/SCsub                       @godotengine/xr @godotengine/buildsystem
-/modules/webxr/doc_classes/                   @godotengine/xr @godotengine/documentation
 
 ## Misc
 /modules/*.py                                 @godotengine/buildsystem
@@ -395,16 +325,6 @@
 /platform/*.py                                @godotengine/buildsystem
 /platform/register_platform_apis.*            @godotengine/buildsystem
 /platform/SCsub                               @godotengine/buildsystem
-/platform/android/                            @godotengine/android
-/platform/android/**/*.py                     @godotengine/android @godotengine/buildsystem
-/platform/android/**/SCsub                    @godotengine/android @godotengine/buildsystem
-/platform/android/doc_classes/                @godotengine/android @godotengine/documentation
-/platform/android/editor/                     @godotengine/android @godotengine/editor
-/platform/android/java/gradlew*               @godotengine/android @godotengine/buildsystem
-/platform/ios/                                @godotengine/ios
-/platform/ios/**/*.py                         @godotengine/ios @godotengine/buildsystem
-/platform/ios/**/SCsub                        @godotengine/ios @godotengine/buildsystem
-/platform/ios/doc_classes/                    @godotengine/ios @godotengine/documentation
 /platform/linuxbsd/                           @godotengine/linux-bsd
 /platform/linuxbsd/**/*.py                    @godotengine/linux-bsd @godotengine/buildsystem
 /platform/linuxbsd/**/SCsub                   @godotengine/linux-bsd @godotengine/buildsystem
@@ -414,15 +334,6 @@
 /platform/macos/**/SCsub                      @godotengine/macos @godotengine/buildsystem
 /platform/macos/doc_classes/                  @godotengine/macos @godotengine/documentation
 /platform/macos/editor/                       @godotengine/macos @godotengine/editor
-/platform/visionos/                           @godotengine/xr
-/platform/visionos/**/*.py                    @godotengine/xr @godotengine/buildsystem
-/platform/visionos/**/SCsub                   @godotengine/xr @godotengine/buildsystem
-/platform/visionos/doc_classes/               @godotengine/xr @godotengine/documentation
-/platform/web/                                @godotengine/web
-/platform/web/**/*.py                         @godotengine/web @godotengine/buildsystem
-/platform/web/**/SCsub                        @godotengine/web @godotengine/buildsystem
-/platform/web/doc_classes/                    @godotengine/web @godotengine/documentation
-/platform/web/editor/                         @godotengine/web @godotengine/editor
 /platform/windows/                            @godotengine/windows
 /platform/windows/**/*.py                     @godotengine/windows @godotengine/buildsystem
 /platform/windows/**/SCsub                    @godotengine/windows @godotengine/buildsystem
@@ -522,4 +433,3 @@
 # Thirdparty
 
 /thirdparty/                                  @godotengine/buildsystem
-/thirdparty/jolt_physics/                     @godotengine/buildsystem @godotengine/jolt-physics

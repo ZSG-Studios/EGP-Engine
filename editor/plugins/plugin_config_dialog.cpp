@@ -131,6 +131,10 @@ void PluginConfigDialog::_on_required_text_changed() {
 	}
 
 	// Language and script validation.
+	if (ScriptServer::get_language_count() == 0) {
+		validation_panel->set_message(MSG_ID_SCRIPT, TTRC("No scripting languages available."), EditorValidationPanel::MSG_ERROR);
+		return;
+	}
 	int lang_idx = script_option_edit->get_selected();
 	ScriptLanguage *language = ScriptServer::get_language(lang_idx);
 	if (language == nullptr) {
@@ -141,10 +145,6 @@ void PluginConfigDialog::_on_required_text_changed() {
 	String ext = language->get_extension();
 	if ((!script_name.get_extension().is_empty() && !script_name.has_extension(ext)) || script_name.ends_with(".")) {
 		validation_panel->set_message(MSG_ID_SCRIPT, vformat(TTR("Script extension must match chosen language extension (.%s)."), ext), EditorValidationPanel::MSG_ERROR);
-	}
-
-	if (language->get_name() == "GDScript") {
-		validation_panel->set_message(MSG_ID_ENABLE_WARNINGS, TTRC("Consider enabling GDScript warnings for this plugin by adding an entry for it to the project setting Debug > GDScript > Warnings > Directory Rules."), EditorValidationPanel::MSG_INFO);
 	}
 }
 
@@ -298,15 +298,16 @@ PluginConfigDialog::PluginConfigDialog() {
 	script_option_edit = memnew(OptionButton);
 	script_option_edit->set_tooltip_text(TTR("Required. The scripting language to use for the script.\nNote that a plugin may use several languages at once by adding more scripts to the plugin."));
 	script_option_edit->set_accessibility_name(TTRC("Language:"));
-	int default_lang = 0;
 	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
 		ScriptLanguage *lang = ScriptServer::get_language(i);
 		script_option_edit->add_item(lang->get_name());
-		if (lang->get_name() == "GDScript") {
-			default_lang = i;
-		}
 	}
-	script_option_edit->select(default_lang);
+	if (ScriptServer::get_language_count() > 0) {
+		script_option_edit->select(0);
+	} else {
+		script_option_edit->set_disabled(true);
+		script_option_edit->add_item(TTR("No Scripting Languages Available"));
+	}
 	grid->add_child(script_option_edit);
 
 	// Plugin Script Name
@@ -317,7 +318,8 @@ PluginConfigDialog::PluginConfigDialog() {
 
 	script_edit = memnew(LineEdit);
 	script_edit->set_tooltip_text(TTR("Optional. The name of the script file. If left empty, will default to the subfolder name."));
-	script_edit->set_placeholder(U"\"plugin.gd\" → res://addons/my_plugin/plugin.gd");
+	String default_ext = ScriptServer::get_language_count() > 0 ? ScriptServer::get_language(0)->get_extension() : "cs";
+	script_edit->set_placeholder(vformat(U"\"plugin.%s\" → res://addons/my_plugin/plugin.%s", default_ext, default_ext));
 	script_edit->set_accessibility_name(TTRC("Script Name:"));
 	script_edit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	grid->add_child(script_edit);

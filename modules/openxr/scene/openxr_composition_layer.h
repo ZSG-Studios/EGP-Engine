@@ -175,7 +175,9 @@ public:
 	void set_alpha_blend(bool p_alpha_blend);
 	bool get_alpha_blend() const;
 
+#ifdef ANDROID_ENABLED
 	Ref<JavaObject> get_android_surface();
+#endif // ANDROID_ENABLED
 	bool is_natively_supported() const;
 
 	void set_protected_content(bool p_protected_content);

@@ -26,14 +26,12 @@ if env["xaudio2"]:
     SConscript("xaudio2/SCsub")
 
 # Shared Apple platform drivers
-if env["platform"] in ["macos", "ios", "visionos"]:
+if env["platform"] in ["macos"]:
     SConscript("apple/SCsub")
     SConscript("coreaudio/SCsub")
-if env["platform"] in ["ios", "visionos"]:
-    SConscript("apple_embedded/SCsub")
 
 # Accessibility
-if env["accesskit"] and env["platform"] in ["macos", "windows", "linuxbsd", "android", "ios"]:
+if env["accesskit"] and env["platform"] in ["macos", "windows", "linuxbsd"]:
     SConscript("accesskit/SCsub")
 
 # Midi drivers
@@ -56,14 +54,9 @@ if env["rendering_device"]:
             print_error("Target platform '{}' does not support the Metal rendering driver".format(env["platform"]))
             Exit(255)
         SConscript("metal/SCsub")
-if env["opengl3"]:
-    SConscript("gl_context/SCsub")
-    SConscript("gles3/SCsub")
-    SConscript("egl/SCsub")
 
 # Input drivers
-if env["sdl"] and env["platform"] in ["linuxbsd", "macos", "windows", "ios", "visionos"]:
-    # TODO: Evaluate support for Android and Web.
+if env["sdl"] and env["platform"] in ["linuxbsd", "macos", "windows"]:
     SConscript("sdl/SCsub")
 
 # Core dependencies

@@ -82,7 +82,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 		// On Apple platforms, gl_HelperInvocation (simd_is_helper_thread()) is unreliable with MSAA, causing rendering artifacts.
 		// Disable the helper invocation check for the MSAA pipeline via specialization constant.
 		Vector<RD::PipelineSpecializationConstant> specialization_constants;
-#if defined(MACOS_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
+#ifdef MACOS_ENABLED
 		{
 			RD::PipelineSpecializationConstant sc;
 			sc.type = RD::PIPELINE_SPECIALIZATION_CONSTANT_TYPE_BOOL;

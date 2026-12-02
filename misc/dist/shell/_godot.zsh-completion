@@ -36,8 +36,7 @@ _arguments \
   '(-p --project-manager)'{-p,--project-manager}'[start the project manager, even if a project is auto-detected]' \
   '--recovery-mode[start the editor in recovery mode, which disables features that can typically cause startup crashes]' \
   '--debug-server[start the editor debug server]:editor debugger listen address' \
-  '--dap-port[use the specified port for the GDScript Debug Adapter Protocol]:port number' \
-  '--lsp-port[use the specified port for the GDScript Language Server Protocol]:port number' \
+  '--dap-port[use the specified port for the Debug Adapter Protocol]:port number' \
   '--quit[quit after the first iteration]' \
   '--quit-after[quit after the given number of iterations (0 to disable)]:number of iterations' \
   '(-l --language)'{-l,--language}'[use a specific locale (<locale> being a two-letter code)]:two-letter locale code' \
@@ -116,7 +115,6 @@ _arguments \
   '--doctool[dump the engine API reference to the given path (defaults to current directory) in XML format, merging if existing files are found]::path to base Godot build directory:_dirs' \
   '--no-docbase[disallow dumping the base types (used with --doctool)]' \
   '--gdextension-docs[generate API reference from all the GDExtensions loaded in the current project (used with --doctool)]' \
-  '--gdscript-docs[generate API reference from the inline documentation in the GDScript files found in the given path (used with --doctool)]:path to GDScript files:_dirs' \
   '--build-solutions[build the scripting solutions (e.g. for C# projects)]' \
   "--dump-gdextension-interface[generate GDExtension header file 'gdextension_interface.h' in the current folder. This file is the base file required to implement a GDExtension.]" \
   "--dump-gdextension-interface-json[generate JSON dump of the GDExtension interface named 'gdextension_interface.json' in the current folder]" \

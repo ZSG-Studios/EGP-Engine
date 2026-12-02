@@ -44,7 +44,6 @@ def _helper_module(name, path):
         setattr(parent_module, child_name, child_module)
 
 
-_helper_module("gles3_builders", "gles3_builders.py")
 _helper_module("glsl_builders", "glsl_builders.py")
 _helper_module("methods", "methods.py")
 _helper_module("platform_methods", "platform_methods.py")
@@ -54,7 +53,6 @@ _helper_module("main.main_builders", "main/main_builders.py")
 _helper_module("misc.utility.color", "misc/utility/color.py")
 
 # Local
-import gles3_builders
 import glsl_builders
 import methods
 import scu_builders
@@ -203,13 +201,11 @@ opts.Add(
 )
 opts.Add(BoolVariable("forward_plus_renderer", "Enable the Forward+ renderer (requires RenderingDevice)", True))
 opts.Add(BoolVariable("forward_mobile_renderer", "Enable the Mobile renderer (requires RenderingDevice)", True))
-opts.Add(BoolVariable("vulkan", "Enable the Vulkan rendering driver", True))
-opts.Add(BoolVariable("opengl3", "Enable the OpenGL/GLES3 rendering driver", True))
+opts.Add(BoolVariable("vulkan", "Enable the Vulkan rendering driver on supported platforms", False))
 opts.Add(BoolVariable("d3d12", "Enable the Direct3D 12 rendering driver on supported platforms", False))
 opts.Add(BoolVariable("metal", "Enable the Metal rendering driver on supported platforms (Apple arm64 only)", False))
 opts.Add(BoolVariable("use_volk", "Use the volk library to load the Vulkan loader dynamically", True))
 opts.Add(BoolVariable("accesskit", "Enable the AccessKit driver for screen reader support", True))
-opts.Add(BoolVariable("angle", "Enable the ANGLE rendering driver for OpenGL ES 3.0 on supported platforms", True))
 opts.Add(BoolVariable("sdl", "Enable the SDL3 input driver", True))
 opts.Add(
     EnumVariable(
@@ -335,7 +331,6 @@ opts.Add(BoolVariable("builtin_brotli", "Use the built-in Brotli library", True)
 opts.Add(BoolVariable("builtin_certs", "Use the built-in SSL certificates bundles", True))
 opts.Add(BoolVariable("builtin_clipper2", "Use the built-in Clipper2 library", True))
 opts.Add(BoolVariable("builtin_embree", "Use the built-in Embree library", True))
-opts.Add(BoolVariable("builtin_enet", "Use the built-in ENet library", True))
 opts.Add(BoolVariable("builtin_freetype", "Use the built-in FreeType library", True))
 opts.Add(BoolVariable("builtin_msdfgen", "Use the built-in MSDFgen library", True))
 opts.Add(BoolVariable("builtin_glslang", "Use the built-in glslang library", True))
@@ -349,9 +344,7 @@ opts.Add(BoolVariable("builtin_libpng", "Use the built-in libpng library", True)
 opts.Add(BoolVariable("builtin_libtheora", "Use the built-in libtheora library", True))
 opts.Add(BoolVariable("builtin_libvorbis", "Use the built-in libvorbis library", True))
 opts.Add(BoolVariable("builtin_libwebp", "Use the built-in libwebp library", True))
-opts.Add(BoolVariable("builtin_wslay", "Use the built-in wslay library", True))
 opts.Add(BoolVariable("builtin_mbedtls", "Use the built-in mbedTLS library", True))
-opts.Add(BoolVariable("builtin_miniupnpc", "Use the built-in miniupnpc library", True))
 opts.Add(BoolVariable("builtin_openxr", "Use the built-in OpenXR library", True))
 opts.Add(BoolVariable("builtin_pcre2", "Use the built-in PCRE2 library", True))
 opts.Add(BoolVariable("builtin_pcre2_with_jit", "Use JIT compiler for the built-in PCRE2 library", True))
@@ -450,6 +443,23 @@ flag_list = platform_flags[env["platform"]]
 for key, value in flag_list.items():
     if key not in ARGUMENTS or ARGUMENTS[key] == "auto":  # Allow command line to override platform flags
         env[key] = value
+
+# Enforce single native rendering driver per platform.
+if env["platform"] == "windows":
+    env["vulkan"] = False
+    env["metal"] = False
+    if "d3d12" not in ARGUMENTS:
+        env["d3d12"] = True
+elif env["platform"] == "linuxbsd":
+    env["d3d12"] = False
+    env["metal"] = False
+    if "vulkan" not in ARGUMENTS:
+        env["vulkan"] = True
+elif env["platform"] == "macos":
+    env["vulkan"] = False
+    env["d3d12"] = False
+    if "metal" not in ARGUMENTS:
+        env["metal"] = True
 
 # Update the environment to take platform-specific options into account.
 opts.Update(env, {**ARGUMENTS, **env.Dictionary()})
@@ -689,8 +699,6 @@ if env["dev_mode"]:
 if env["production"]:
     env["use_static_cpp"] = methods.get_cmdline_bool("use_static_cpp", True)
     env["debug_symbols"] = methods.get_cmdline_bool("debug_symbols", False)
-    if env["platform"] == "android":
-        env["swappy"] = methods.get_cmdline_bool("swappy", True)
     # LTO "auto" means we handle the preferred option in each platform detect.py.
     env["lto"] = ARGUMENTS.get("lto", "auto")
 
@@ -712,15 +720,11 @@ if env["scu_build"]:
     methods.set_scu_folders(scu_builders.generate_scu_files(max_includes_per_scu))
 
 if env["rendering_device"]:
-    if env["platform"] == "web":
-        # Not available in the web platform.
-        env["rendering_device"] = False
-    else:
-        env.Append(CPPDEFINES=["RD_ENABLED"])
-        if env["forward_mobile_renderer"]:
-            env.Append(CPPDEFINES=["MOBILE_RD_ENABLED"])
-        if env["forward_plus_renderer"]:
-            env.Append(CPPDEFINES=["FORWARD_RD_ENABLED"])
+    env.Append(CPPDEFINES=["RD_ENABLED"])
+    if env["forward_mobile_renderer"]:
+        env.Append(CPPDEFINES=["MOBILE_RD_ENABLED"])
+    if env["forward_plus_renderer"]:
+        env.Append(CPPDEFINES=["FORWARD_RD_ENABLED"])
 # These need to be set before platform detection.
 if not env["rendering_device"] or not (env["forward_mobile_renderer"] or env["forward_plus_renderer"]):
     env["d3d12"] = False
@@ -819,7 +823,7 @@ elif env["arch"] == "x86_32":
 # Explicitly specify colored output.
 if methods.using_gcc(env):
     env.AppendUnique(CCFLAGS=["-fdiagnostics-color" if is_stderr_color() else "-fno-diagnostics-color"])
-elif methods.using_clang(env) or methods.using_emcc(env):
+elif methods.using_clang(env):
     env.AppendUnique(CCFLAGS=["-fcolor-diagnostics" if is_stderr_color() else "-fno-color-diagnostics"])
     if sys.platform == "win32":
         env.AppendUnique(CCFLAGS=["-fansi-escape-codes"])
@@ -865,13 +869,7 @@ else:
             # Adding dwarf-4 explicitly makes stacktraces work with clang builds,
             # otherwise addr2line doesn't understand them
             env.AppendUnique(CCFLAGS=["-gdwarf-4"])
-        if methods.using_emcc(env):
-            # Emscripten only produces dwarf symbols when using "-g3".
-            env.AppendUnique(CCFLAGS=["-g3"])
-            # Emscripten linker needs debug symbols options too.
-            env.AppendUnique(LINKFLAGS=["-gdwarf-4"])
-            env.AppendUnique(LINKFLAGS=["-g3"])
-        elif env.dev_build:
+        if env.dev_build:
             env.AppendUnique(CCFLAGS=["-g3"])
         else:
             env.AppendUnique(CCFLAGS=["-g2"])
@@ -884,14 +882,10 @@ else:
         if methods.is_apple_clang(env):
             # Apple Clang, its linker doesn't like -s.
             env.AppendUnique(LINKFLAGS=["-Wl,-S", "-Wl,-x", "-Wl,-dead_strip"])
-        elif methods.using_emcc(env):
-            # Emscripten can use separate -s for build options, so pass the alias directly to the linker.
-            env.AppendUnique(LINKFLAGS=["-Wl,-s"])
         else:
             env.AppendUnique(LINKFLAGS=["-s"])
 
-    # Linker needs optimization flags too, at least for Emscripten.
-    # For other toolchains, this _may_ be useful for LTO too to disambiguate.
+    # Pass optimization flags to linker too, useful for LTO to disambiguate.
     env.AppendUnique(LINKFLAGS=["$OPTIMIZELEVEL"])
 
     if env["optimize"] == "speed":
@@ -996,7 +990,7 @@ else:  # GCC, Clang
         if cc_version_major >= 16:
             # GCC 16 flags type-incompleteness assertions on their intended behavior, see GH-119269.
             env.AppendUnique(CXXFLAGS=["-Wno-sfinae-incomplete"])
-    elif methods.using_clang(env) or methods.using_emcc(env):
+    elif methods.using_clang(env):
         common_warnings += ["-Wshadow-field-in-constructor", "-Wshadow-uncaptured-local"]
         # We often implement `operator<` for structs of pointers as a requirement
         # for putting them in `Set` or `Map`. We don't mind about unreliable ordering.
@@ -1026,7 +1020,7 @@ else:  # GCC, Clang
                 env.AppendUnique(CCFLAGS=["-Wattribute-alias=2"])
             if cc_version_major >= 11:  # Broke on MethodBind templates before GCC 11.
                 env.AppendUnique(CCFLAGS=["-Wlogical-op"])
-        elif methods.using_clang(env) or methods.using_emcc(env):
+        elif methods.using_clang(env):
             env.AppendUnique(CCFLAGS=["-Wimplicit-fallthrough"])
     elif env["warnings"] == "all":
         env.AppendUnique(CCFLAGS=common_warnings)
@@ -1041,8 +1035,7 @@ else:  # GCC, Clang
             env.AppendUnique(LINKFLAGS=["-WX"])
         elif env["platform"] != "macos":
             env.AppendUnique(LINKFLAGS=["-Wl,--fatal-warnings"])
-        elif env["arch"] != "x86_64":
-            # Disabled for x86-64 macOS build due to MoltenVK min. target version mismatch.
+        else:
             env.AppendUnique(LINKFLAGS=["-Wl,-fatal_warnings"])
 
 if hasattr(detect, "get_program_suffix"):
@@ -1201,11 +1194,6 @@ GLSL_BUILDERS = {
     ),
     "GLSL_HEADER": env.Builder(
         action=env.Run(glsl_builders.build_raw_headers),
-        suffix="glsl.gen.h",
-        src_suffix=".glsl",
-    ),
-    "GLES3_GLSL": env.Builder(
-        action=env.Run(gles3_builders.build_gles3_headers),
         suffix="glsl.gen.h",
         src_suffix=".glsl",
     ),

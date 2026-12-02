@@ -126,16 +126,6 @@ class ExportTemplateManager : public AcceptDialog {
 
 		MACOS,
 
-		WEB,
-		WEB_EXTENSIONS,
-		WEB_NOTHREADS,
-		WEB_EXTENSIONS_NOTHREADS,
-
-		ANDROID,
-
-		IOS,
-		VISIONOS,
-
 		ICU_DATA,
 	};
 
@@ -143,10 +133,6 @@ class ExportTemplateManager : public AcceptDialog {
 		WINDOWS,
 		LINUX,
 		MACOS,
-		WEB,
-		ANDROID,
-		IOS,
-		VISIONOS,
 		COMMON,
 	};
 

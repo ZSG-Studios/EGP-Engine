@@ -44,10 +44,7 @@ Start the editor in recovery mode, which disables features that can typically ca
 Start the editor debug server (<protocol>://<host/IP>[:port], e.g. tcp://127.0.0.1:6007)
 .TP
 \fB\-\-dap\-port\fR <port>
-Use the specified port for the GDScript Debug Adapter Protocol. Recommended port range [1024, 49151].
-.TP
-\fB\-\-lsp\-port\fR <port>
-Use the specified port for the GDScript Language Server Protocol. Recommended port range [1024, 49151].
+Use the specified port for the Debug Adapter Protocol. Recommended port range [1024, 49151].
 .TP
 \fB\-\-quit\fR
 Quit after the first iteration.
@@ -299,9 +296,6 @@ Disallow dumping the base types (used with \fB\-\-doctool\fR).
 .TP
 \fB\-\-gdextension\-docs\fR
 Rather than dumping the engine API, generate API reference from all the GDExtensions loaded in the current project (used with \fB\-\-doctool\fR).
-.TP
-\fB\-\-gdscript\-docs\fR <path>
-Rather than dumping the engine API, generate API reference from the inline documentation in the GDScript files found in <path> (used with \fB\-\-doctool\fR).
 .TP
 \fB\-\-build\-solutions\fR
 Build the scripting solutions (e.g. for C# projects). Implies \fB\-\-editor\fR and requires a valid project to edit.

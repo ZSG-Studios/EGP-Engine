@@ -40,6 +40,7 @@
 #include "editor/editor_node.h"
 #include "editor/editor_undo_redo_manager.h"
 #include "editor/gui/editor_file_dialog.h"
+#include "editor/gui/editor_toaster.h"
 #include "editor/gui/editor_validation_panel.h"
 #include "editor/scene/scene_create_dialog.h"
 #include "editor/settings/project_settings_editor.h"
@@ -361,12 +362,17 @@ Node *EditorAutoloadSettings::_create_autoload(const String &p_path) {
 	return n;
 }
 void EditorAutoloadSettings::_create_script_autoload() {
+	if (ScriptServer::get_language_count() == 0) {
+		EditorToaster::get_singleton()->popup_str(TTR("No scripting languages are available."), EditorToaster::SEVERITY_WARNING);
+		return;
+	}
 	if (!script_create_dialog) {
 		script_create_dialog = memnew(ScriptCreateDialog);
 		add_child(script_create_dialog);
 		script_create_dialog->connect("script_created", callable_mp(this, &EditorAutoloadSettings::_script_created));
 	}
-	script_create_dialog->config("Node", "res://new_autoload_script.gd", false, false);
+	String ext = ScriptServer::get_language(0)->get_extension();
+	script_create_dialog->config("Node", "res://new_autoload_script." + ext, false, false);
 	script_create_dialog->popup_centered();
 }
 

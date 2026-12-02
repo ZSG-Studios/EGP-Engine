@@ -3,7 +3,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from methods import detect_darwin_sdk_path, get_compiler_version, is_apple_clang, print_error, print_warning
-from platform_methods import check_accesskit_version, detect_arch, detect_mvk, validate_arch
+from platform_methods import check_accesskit_version, detect_arch, validate_arch
 
 if TYPE_CHECKING:
     from SCons.Script.SConscript import SConsEnvironment
@@ -47,7 +47,6 @@ def get_opts():
         ("osxcross_sdk", "OSXCross SDK version", "darwin16"),
         (("SWIFT_COMPILER", "SWIFT_FRONTEND"), "Path to the swiftc binary", ""),
         ("MACOS_SDK_PATH", "Path to the macOS SDK", ""),
-        ("vulkan_sdk_path", "Path to the Vulkan SDK", ""),
         EnumVariable("macports_clang", "Build using Clang from MacPorts", "no", ["no", "5.0", "devel"], ignorecase=2),
         BoolVariable("use_ubsan", "Use LLVM/GCC compiler undefined behavior sanitizer (UBSAN)", False),
         BoolVariable("use_asan", "Use LLVM/GCC compiler address sanitizer (ASAN)", False),
@@ -58,11 +57,6 @@ def get_opts():
             "accesskit_sdk_path",
             "Path to the AccessKit C SDK",
             os.path.join(deps_folder, "accesskit"),
-        ),
-        (
-            "angle_libs",
-            "Path to the ANGLE static libraries",
-            os.path.join(deps_folder, "angle"),
         ),
         (
             "bundle_sign_identity",
@@ -86,7 +80,7 @@ def get_doc_path():
 def get_flags():
     return {
         "arch": detect_arch(),
-        "use_volk": False,
+        "vulkan": False,
         "metal": True,
         "supported": ["library", "metal", "mono"],
     }
@@ -304,30 +298,6 @@ def configure(env: "SConsEnvironment"):
 
     extra_frameworks = set()
 
-    if env["opengl3"]:
-        env.Append(CPPDEFINES=["GLES3_ENABLED"])
-        if env["angle"]:
-            angle_path = env["angle_libs"] + "-" + env["arch"] + "-macos"
-            if not os.path.exists(angle_path):
-                angle_path = env["angle_libs"]
-            if os.path.exists(angle_path):
-                env.Prepend(CPPPATH=["#thirdparty/angle/include"])
-                env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
-                env.Append(LINKFLAGS=["-L" + angle_path])
-                env.Append(LINKFLAGS=["-lANGLE.macos." + env["arch"]])
-                env.Append(LINKFLAGS=["-lEGL.macos." + env["arch"]])
-                env.Append(LINKFLAGS=["-lGLES.macos." + env["arch"]])
-                extra_frameworks.add("Metal")
-            else:
-                print_warning(
-                    "The ANGLE rendering driver requires dependencies to be installed.\n"
-                    f"You can install them by running `python3 {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
-                    "See the documentation for more information:\n\t"
-                    "https://docs.godotengine.org/en/latest/engine_details/development/compiling/compiling_for_macos.html#compiling-with-angle-support"
-                    "\nAlternatively, disable this driver by compiling with `angle=no` explicitly."
-                )
-                env["angle"] = False
-
     env.Append(LINKFLAGS=["-rpath", "@executable_path/../Frameworks", "-rpath", "@executable_path"])
 
     if env["metal"] and env["arch"] != "arm64":
@@ -340,28 +310,6 @@ def configure(env: "SConsEnvironment"):
         extra_frameworks.add("MetalKit")
         extra_frameworks.add("MetalFX")
         env.Prepend(CPPPATH=["#thirdparty/spirv-cross"])
-
-    if env["vulkan"]:
-        env.AppendUnique(CPPDEFINES=["VULKAN_ENABLED"])
-        extra_frameworks.add("Metal")
-        if not env["use_volk"]:
-            env.Append(LINKFLAGS=["-lMoltenVK"])
-
-            mvk_path = ""
-            arch_variants = ["macos-arm64_x86_64", "macos-" + env["arch"]]
-            for arch in arch_variants:
-                mvk_path = detect_mvk(env, arch)
-                if mvk_path != "":
-                    mvk_path = os.path.join(mvk_path, arch)
-                    break
-
-            if mvk_path != "":
-                env.Append(LINKFLAGS=["-L" + mvk_path])
-            else:
-                print_error(
-                    "MoltenVK SDK installation directory not found, use 'vulkan_sdk_path' SCons parameter to specify SDK path."
-                )
-                sys.exit(255)
 
     if len(extra_frameworks) > 0:
         frameworks = [item for key in sorted(extra_frameworks) for item in ["-framework", key]]

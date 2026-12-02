@@ -41,7 +41,6 @@
 #include "scene/3d/xr/xr_nodes.h"
 #include "scene/main/viewport.h"
 
-#include "platform/android/api/java_class_wrapper.h"
 
 Vector<OpenXRCompositionLayer *> OpenXRCompositionLayer::composition_layer_nodes;
 
@@ -110,7 +109,9 @@ void OpenXRCompositionLayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_alpha_blend", "enabled"), &OpenXRCompositionLayer::set_alpha_blend);
 	ClassDB::bind_method(D_METHOD("get_alpha_blend"), &OpenXRCompositionLayer::get_alpha_blend);
 
+#ifdef ANDROID_ENABLED
 	ClassDB::bind_method(D_METHOD("get_android_surface"), &OpenXRCompositionLayer::get_android_surface);
+#endif // ANDROID_ENABLED
 	ClassDB::bind_method(D_METHOD("is_natively_supported"), &OpenXRCompositionLayer::is_natively_supported);
 
 	ClassDB::bind_method(D_METHOD("is_protected_content"), &OpenXRCompositionLayer::is_protected_content);
@@ -661,12 +662,14 @@ OpenXRCompositionLayer::EyeVisibility OpenXRCompositionLayer::get_eye_visibility
 	return eye_visibility;
 }
 
+#ifdef ANDROID_ENABLED
 Ref<JavaObject> OpenXRCompositionLayer::get_android_surface() {
 	if (composition_layer_extension) {
 		return composition_layer_extension->composition_layer_get_android_surface(composition_layer);
 	}
 	return Ref<JavaObject>();
 }
+#endif // ANDROID_ENABLED
 
 Vector2 OpenXRCompositionLayer::intersects_ray(const Vector3 &p_origin, const Vector3 &p_direction) const {
 	return Vector2(-1.0, -1.0);

@@ -611,9 +611,6 @@ void VersionControlEditorPlugin::_cell_button_pressed(Object *p_item, int p_colu
 		file_path = "res://" + file_path;
 		if (ResourceLoader::get_resource_type(file_path) == "PackedScene") {
 			EditorNode::get_singleton()->open_scene(file_path);
-		} else if (file_path.ends_with(".gd")) {
-			EditorNode::get_singleton()->load_resource(file_path);
-			ScriptEditor::get_singleton()->reload_scripts();
 		} else {
 			FileSystemDock::get_singleton()->navigate_to_path(file_path);
 		}

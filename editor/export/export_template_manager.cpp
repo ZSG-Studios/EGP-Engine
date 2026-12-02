@@ -453,59 +453,6 @@ void ExportTemplateManager::_initialize_template_data() {
 
 	{
 		TemplateInfo info;
-		info.name = "Web";
-		info.description = TTRC("Regular web build with threading support. Threads improve performance, but require \"cross-origin isolated\" website to run.");
-		info.file_list = { "web_debug.zip", "web_release.zip" };
-		template_data[TemplateID::WEB] = info;
-	}
-	{
-		TemplateInfo info;
-		info.name = TTR("Web with Extensions");
-		info.description = TTRC("Web build with support for GDExtensions. Only useful if you use GDExtensions, otherwise it only increases build size.");
-		info.file_list = { "web_dlink_debug.zip", "web_dlink_release.zip" };
-		template_data[TemplateID::WEB_EXTENSIONS] = info;
-	}
-	{
-		TemplateInfo info;
-		info.name = TTR("Web Single-Threaded");
-		info.description = TTRC("Web build without threading support.");
-		info.file_list = { "web_nothreads_debug.zip", "web_nothreads_release.zip" };
-		template_data[TemplateID::WEB_NOTHREADS] = info;
-	}
-	{
-		TemplateInfo info;
-		info.name = TTR("Web with Extensions Single-Threaded");
-		info.description = TTRC("Web build with GDExtension support and no threading support.");
-		info.file_list = { "web_dlink_nothreads_debug.zip", "web_dlink_nothreads_release.zip" };
-		template_data[TemplateID::WEB_EXTENSIONS_NOTHREADS] = info;
-	}
-
-	{
-		TemplateInfo info;
-		info.name = "Android";
-		info.description = TTRC("Android APK template and source for Gradle builds.");
-		info.file_list = { "android_debug.apk", "android_release.apk", "android_source.zip" };
-		template_data[TemplateID::ANDROID] = info;
-	}
-
-	{
-		TemplateInfo info;
-		info.name = "iOS";
-		info.description = TTRC("Build for Apple's iOS.");
-		info.file_list = { "ios.zip" };
-		template_data[TemplateID::IOS] = info;
-	}
-
-	{
-		TemplateInfo info;
-		info.name = "visionOS";
-		info.description = TTRC("Build for Apple's visionOS.");
-		info.file_list = { "visionos.zip" };
-		template_data[TemplateID::VISIONOS] = info;
-	}
-
-	{
-		TemplateInfo info;
 		info.name = TTR("ICU Data");
 		info.description = TTRC("Line breaking dictionaries for TextServer, used by certain languages.");
 		info.file_list = { "icudt_godot.dat" };
@@ -536,42 +483,6 @@ void ExportTemplateManager::_initialize_template_data() {
 		info.templates = { TemplateID::MACOS };
 		info.group = TTR("Desktop", "Platform Group");
 		platform_map[PlatformID::MACOS] = info;
-	}
-	{
-		PlatformInfo info;
-		info.name = "Android";
-		info.icon = _get_platform_icon("Android");
-		info.templates = { TemplateID::ANDROID };
-		info.group = TTR("Mobile", "Platform Group");
-		platform_map[PlatformID::ANDROID] = info;
-	}
-	{
-		PlatformInfo info;
-		info.name = "iOS";
-		info.icon = _get_platform_icon("iOS");
-		info.templates = { TemplateID::IOS };
-		info.group = TTR("Mobile", "Platform Group");
-		platform_map[PlatformID::IOS] = info;
-	}
-	{
-		PlatformInfo info;
-		info.name = "visionOS";
-		info.icon = _get_platform_icon("visionOS");
-#ifndef MODULE_MONO_ENABLED
-		info.templates = { TemplateID::VISIONOS };
-#endif
-		info.group = TTR("Mobile", "Platform Group");
-		platform_map[PlatformID::VISIONOS] = info;
-	}
-	{
-		PlatformInfo info;
-		info.name = "Web";
-		info.icon = _get_platform_icon("Web");
-#ifndef MODULE_MONO_ENABLED
-		info.templates = { TemplateID::WEB, TemplateID::WEB_EXTENSIONS, TemplateID::WEB_NOTHREADS, TemplateID::WEB_EXTENSIONS_NOTHREADS };
-#endif
-		info.group = TTR("Web", "Platform Group");
-		platform_map[PlatformID::WEB] = info;
 	}
 	{
 		PlatformInfo info;
@@ -1350,14 +1261,7 @@ void ExportTemplateManager::_notification(int p_what) {
 			platform_map[PlatformID::WINDOWS].group = TTR("Desktop", "Platform Group");
 			platform_map[PlatformID::LINUX].group = TTR("Desktop", "Platform Group");
 			platform_map[PlatformID::MACOS].group = TTR("Desktop", "Platform Group");
-			platform_map[PlatformID::WEB].group = TTR("Web", "Platform Group");
-			platform_map[PlatformID::ANDROID].group = TTR("Mobile", "Platform Group");
-			platform_map[PlatformID::IOS].group = TTR("Mobile", "Platform Group");
-			platform_map[PlatformID::VISIONOS].group = TTR("Mobile", "Platform Group");
 			platform_map[PlatformID::COMMON].name = TTR("Common");
-			template_data[TemplateID::WEB_EXTENSIONS].name = TTR("Web with Extensions");
-			template_data[TemplateID::WEB_NOTHREADS].name = TTR("Web Single-Threaded");
-			template_data[TemplateID::WEB_EXTENSIONS_NOTHREADS].name = TTR("Web with Extensions Single-Threaded");
 			template_data[TemplateID::ICU_DATA].name = TTR("ICU Data");
 		} break;
 

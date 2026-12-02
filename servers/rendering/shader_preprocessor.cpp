@@ -1351,7 +1351,7 @@ void ShaderPreprocessor::_prepare_state(ShaderPreprocessor::State &rp_state, con
 			insert_builtin_define("CURRENT_RENDERER", _MKSTR(2), rp_state);
 		} else if (rendering_method == "mobile") {
 			insert_builtin_define("CURRENT_RENDERER", _MKSTR(1), rp_state);
-		} else { // gl_compatibility
+		} else {
 			insert_builtin_define("CURRENT_RENDERER", _MKSTR(0), rp_state);
 		}
 

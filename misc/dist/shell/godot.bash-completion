@@ -38,7 +38,6 @@ _complete_godot_options() {
 --recovery-mode
 --debug-server
 --dap-port
---lsp-port
 --quit
 --quit-after
 --language
@@ -117,7 +116,6 @@ _complete_godot_options() {
 --doctool
 --no-docbase
 --gdextension-docs
---gdscript-docs
 --build-solutions
 --dump-gdextension-interface
 --dump-gdextension-interface-json
@@ -183,7 +181,7 @@ _complete_godot_bash() {
     local IFS=$' \n\t'
     # shellcheck disable=SC2207
     COMPREPLY=($(compgen -W "enable disable" -- "$cur"))
-  elif [[ $prev == "--path" || $prev == "--doctool" || $prev == "--gdscript-docs" ]]; then
+  elif [[ $prev == "--path" || $prev == "--doctool" ]]; then
     local IFS=$'\n\t'
     # shellcheck disable=SC2207
     COMPREPLY=($(compgen -d -- "$cur"))

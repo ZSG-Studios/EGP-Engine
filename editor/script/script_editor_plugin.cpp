@@ -1795,6 +1795,10 @@ void DocumentEditorContainer::_menu_option(int p_option) {
 	EditorHelp *eh = Object::cast_to<EditorHelp>(current_editor);
 	switch (p_option) {
 		case FILE_MENU_NEW_SCRIPT: {
+			if (ScriptServer::get_language_count() == 0) {
+				EditorToaster::get_singleton()->popup_str(TTR("No scripting languages are available."), EditorToaster::SEVERITY_WARNING);
+				break;
+			}
 			script_create_dialog->config("Node", "new_script", false, false);
 			script_create_dialog->popup_centered();
 		} break;
@@ -4546,7 +4550,7 @@ ScriptEditor::ScriptEditor() {
 	script_editor = this;
 
 	script_container = memnew(DocumentEditorContainer(true, "ScriptEditor", "script_editor_cache.cfg"));
-	script_container->set_handled_resource_types({ "GDScript", "Script", "JSON" });
+	script_container->set_handled_resource_types({ "Script", "JSON" });
 	add_child(script_container);
 	connect("_focused", callable_mp(script_container, &DocumentEditorContainer::focus_active_editor));
 

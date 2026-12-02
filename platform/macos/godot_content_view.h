@@ -36,14 +36,6 @@
 
 #import <AppKit/AppKit.h>
 #import <Foundation/Foundation.h>
-
-#if defined(GLES3_ENABLED)
-#import <AppKit/NSOpenGLView.h>
-#define RootView NSOpenGLView
-#else
-#define RootView NSView
-#endif
-
 #import <QuartzCore/CAMetalLayer.h>
 
 @interface GodotContentLayerDelegate : NSObject <CALayerDelegate> {
@@ -56,9 +48,7 @@
 
 @end
 
-GODOT_CLANG_WARNING_PUSH_AND_IGNORE("-Wdeprecated-declarations") // OpenGL is deprecated in macOS 10.14.
-
-@interface GodotContentView : RootView <NSTextInputClient> {
+@interface GodotContentView : NSView <NSTextInputClient> {
 	DisplayServerEnums::WindowID window_id;
 	NSTrackingArea *tracking_area;
 	NSMutableAttributedString *marked_text;
@@ -79,5 +69,3 @@ GODOT_CLANG_WARNING_PUSH_AND_IGNORE("-Wdeprecated-declarations") // OpenGL is de
 - (void)cancelComposition;
 
 @end
-
-GODOT_CLANG_WARNING_POP

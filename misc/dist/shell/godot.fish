@@ -57,8 +57,7 @@ complete -c godot -s e -l editor -d "Start the editor instead of running the sce
 complete -c godot -s p -l project-manager -d "Start the project manager, even if a project is auto-detected"
 complete -c godot -l recovery-mode -d "Start the editor in recovery mode, which disables features that can typically cause startup crashes"
 complete -c godot -l debug-server -d "Start the editor debug server (<protocol>://<host/IP>[:<port>] address)" -x
-complete -c godot -l dap-port -d "Use the specified port for the GDScript Debug Adapter Protocol" -x
-complete -c godot -l lsp-port -d "Use the specified port for the GDScript Language Server Protocol" -x
+complete -c godot -l dap-port -d "Use the specified port for the Debug Adapter Protocol" -x
 complete -c godot -l quit -d "Quit after the first iteration"
 complete -c godot -l quit-after -d "Quit after the given number of iterations (0 to disable)" -x
 complete -c godot -s l -l language -d "Use a specific locale (<locale> being a two-letter code)" -x
@@ -143,7 +142,6 @@ complete -c godot -l validate-conversion-3to4 -d "Shows what elements will be re
 complete -c godot -l doctool -d "Dump the engine API reference to the given path (defaults to current directory) in XML format, merging if existing files are found" -r
 complete -c godot -l no-docbase -d "Disallow dumping the base types (used with --doctool)"
 complete -c godot -l gdextension-docs -d "Generate API reference from all the GDExtensions loaded in the current project (used with --doctool)"
-complete -c godot -l gdscript-docs -d "Generate API reference from the inline documentation in the GDScript files found in the given path (used with --doctool)" -r
 complete -c godot -l build-solutions -d "Build the scripting solutions (e.g. for C# projects)"
 complete -c godot -l dump-gdextension-interface -d "Generate GDExtension header file 'gdextension_interface.h' in the current folder. This file is the base file required to implement a GDExtension"
 complete -c godot -l dump-gdextension-interface-json -d "Generate JSON dump of the GDExtension interface named 'gdextension_interface.json' in the current folder"

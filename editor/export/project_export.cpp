@@ -61,10 +61,6 @@
 #include "scene/gui/tree.h"
 #include "servers/display/display_server.h"
 
-#ifndef ANDROID_ENABLED
-#include "editor/export/android_sdk_manager.h"
-#endif
-
 #include <zstd.h>
 
 void ProjectExportTextureFormatError::_on_fix_texture_format_pressed() {
@@ -389,21 +385,6 @@ void ProjectExportDialog::_edit_preset(int p_index) {
 			export_templates_error->hide();
 		}
 
-#ifndef ANDROID_ENABLED
-		if (current->get_platform()->is_class("EditorExportPlatformAndroid") && !(AndroidSDKManager::is_android_sdk_setup() && AndroidSDKManager::is_java_sdk_setup())) {
-			if (!AndroidSDKManager::is_java_sdk_setup() && !AndroidSDKManager::is_android_sdk_setup()) {
-				setup_android_java_sdk->set_text(TTRC("Setup Android Build"));
-			} else if (!AndroidSDKManager::is_java_sdk_setup()) {
-				setup_android_java_sdk->set_text(TTRC("Setup Java SDK"));
-			} else if (!AndroidSDKManager::is_android_sdk_setup()) {
-				setup_android_java_sdk->set_text(TTRC("Setup Android SDK"));
-			}
-			android_sdk_error_container->show();
-		} else {
-			android_sdk_error_container->hide();
-		}
-#endif
-
 		export_warning->hide();
 		export_button->set_disabled(true);
 	} else {
@@ -424,9 +405,6 @@ void ProjectExportDialog::_edit_preset(int p_index) {
 
 		export_error->hide();
 		export_templates_error->hide();
-#ifndef ANDROID_ENABLED
-		android_sdk_error_container->hide();
-#endif
 		export_button->set_disabled(false);
 	}
 
@@ -485,9 +463,6 @@ void ProjectExportDialog::_edit_preset(int p_index) {
 		script_key->set_editable(false);
 		script_key_error->hide();
 	}
-
-	int script_export_mode = int(current->get_script_export_mode());
-	script_mode->select(script_export_mode);
 
 	updating = false;
 }
@@ -568,14 +543,6 @@ void ProjectExportDialog::_advanced_options_pressed() {
 	}
 	_update_presets();
 }
-
-#ifndef ANDROID_ENABLED
-void ProjectExportDialog::_update_android_sdk_error_container() {
-	if (android_sdk_error_container->is_visible() && (AndroidSDKManager::is_android_sdk_setup() || AndroidSDKManager::is_java_sdk_setup())) {
-		_update_current_preset();
-	}
-}
-#endif
 
 void ProjectExportDialog::_options_filter_changed(const String &p_filter) {
 	const bool search_active = !p_filter.is_empty();
@@ -777,19 +744,6 @@ bool ProjectExportDialog::_validate_script_encryption_key(const String &p_key) {
 		is_valid = true;
 	}
 	return is_valid;
-}
-
-void ProjectExportDialog::_script_export_mode_changed(EditorExportPreset::ScriptExportMode p_mode) {
-	if (updating) {
-		return;
-	}
-
-	Ref<EditorExportPreset> current = get_current_preset();
-	ERR_FAIL_COND(current.is_null());
-
-	current->set_script_export_mode(p_mode);
-
-	_update_current_preset();
 }
 
 void ProjectExportDialog::_duplicate_preset() {
@@ -1879,7 +1833,7 @@ ProjectExportDialog::ProjectExportDialog() {
 	patch_delta_include_filter = memnew(LineEdit);
 	patch_delta_include_filter->set_accessibility_name(TTRC("Delta Encoding Include Filters"));
 	patch_delta_include_filter->connect(SceneStringName(text_changed), callable_mp(this, &ProjectExportDialog::_patch_delta_include_filter_changed));
-	patch_vb->add_margin_child(TTRC("Filters to include files/folders from being delta-encoded\n(comma-separated, e.g: *.gdc, scripts/*)"), patch_delta_include_filter);
+	patch_vb->add_margin_child(TTRC("Filters to include files/folders from being delta-encoded\n(comma-separated, e.g: *.cs, scripts/*)"), patch_delta_include_filter);
 
 	patch_delta_exclude_filter = memnew(LineEdit);
 	patch_delta_exclude_filter->set_accessibility_name(TTRC("Delta Encoding Exclude Filters"));
@@ -1900,8 +1854,6 @@ ProjectExportDialog::ProjectExportDialog() {
 
 	patch_dialog = memnew(EditorFileDialog);
 	patch_dialog->add_filter("*.pck", TTRC("Godot Project Pack"));
-	patch_dialog->add_filter("*.aab", TTRC("Android App Bundle"));
-	patch_dialog->add_filter("*.apk", TTRC("Android Package"));
 	patch_dialog->set_access(EditorFileDialog::ACCESS_FILESYSTEM);
 	patch_dialog->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
 	patch_dialog->connect("file_selected", callable_mp(this, &ProjectExportDialog::_patch_file_selected));
@@ -2000,21 +1952,6 @@ ProjectExportDialog::ProjectExportDialog() {
 	sec_more_info->set_text(TTRC("More Info..."));
 	sec_more_info->connect(SceneStringName(pressed), callable_mp(this, &ProjectExportDialog::_open_key_help_link));
 	sec_vb->add_child(sec_more_info);
-
-	// Script export parameters.
-
-	VBoxContainer *script_vb = memnew(VBoxContainer);
-	script_vb->set_name(TTRC("Scripts"));
-
-	script_mode = memnew(OptionButton);
-	script_mode->set_accessibility_name(TTRC("GDScript Export Mode:"));
-	script_vb->add_margin_child(TTRC("GDScript Export Mode:"), script_mode);
-	script_mode->add_item(TTRC("Text (easier debugging)"), (int)EditorExportPreset::MODE_SCRIPT_TEXT);
-	script_mode->add_item(TTRC("Binary tokens (faster loading)"), (int)EditorExportPreset::MODE_SCRIPT_BINARY_TOKENS);
-	script_mode->add_item(TTRC("Compressed binary tokens (smaller files)"), (int)EditorExportPreset::MODE_SCRIPT_BINARY_TOKENS_COMPRESSED);
-	script_mode->connect(SceneStringName(item_selected), callable_mp(this, &ProjectExportDialog::_script_export_mode_changed));
-
-	sections->add_child(script_vb);
 
 	sections->connect("tab_changed", callable_mp(this, &ProjectExportDialog::_tab_changed));
 
@@ -2119,23 +2056,6 @@ ProjectExportDialog::ProjectExportDialog() {
 	download_templates->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
 	export_templates_error->add_child(download_templates);
 	download_templates->connect(SceneStringName(pressed), callable_mp(this, &ProjectExportDialog::_open_export_template_manager));
-
-#ifndef ANDROID_ENABLED
-	// Android SDK errors bottom section.
-	android_sdk_error_container = memnew(HBoxContainer);
-	main_vb->add_child(android_sdk_error_container);
-	android_sdk_error_container->hide();
-
-	AndroidSDKManager *android_sdk_manager = memnew(AndroidSDKManager);
-	add_child(android_sdk_manager);
-	android_sdk_manager->connect("java_sdk_installed", callable_mp(this, &ProjectExportDialog::_update_android_sdk_error_container));
-	android_sdk_manager->connect("android_sdk_installed", callable_mp(this, &ProjectExportDialog::_update_android_sdk_error_container));
-
-	setup_android_java_sdk = memnew(LinkButton);
-	setup_android_java_sdk->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
-	android_sdk_error_container->add_child(setup_android_java_sdk);
-	setup_android_java_sdk->connect(SceneStringName(pressed), callable_mp(android_sdk_manager, &AndroidSDKManager::run_setup).bind(Callable(), Callable()));
-#endif
 
 	// Export project file dialog.
 

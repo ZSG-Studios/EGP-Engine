@@ -47,7 +47,6 @@
 #include "core/input/shortcut.h"
 #include "core/io/config_file.h"
 #include "core/io/dir_access.h"
-#include "core/io/dtls_server.h"
 #include "core/io/http_client.h"
 #include "core/io/image_loader.h"
 #include "core/io/image_resource_format.h"
@@ -56,8 +55,6 @@
 #include "core/io/marshalls.h"
 #include "core/io/missing_resource.h"
 #include "core/io/packet_peer.h"
-#include "core/io/packet_peer_dtls.h"
-#include "core/io/packet_peer_udp.h"
 #include "core/io/pck_packer.h"
 #include "core/io/resource_format_binary.h"
 #include "core/io/resource_importer.h"
@@ -68,7 +65,6 @@
 #include "core/io/stream_peer_tls.h"
 #include "core/io/tcp_server.h"
 #include "core/io/translation_loader_po.h"
-#include "core/io/udp_server.h"
 #include "core/io/uds_server.h"
 #include "core/io/xml_parser.h"
 #include "core/math/a_star.h"
@@ -225,8 +221,6 @@ void register_core_types() {
 	GDREGISTER_ABSTRACT_CLASS(PacketPeer);
 	GDREGISTER_CLASS(PacketPeerExtension);
 	GDREGISTER_CLASS(PacketPeerStream);
-	GDREGISTER_CLASS(PacketPeerUDP);
-	GDREGISTER_CLASS(UDPServer);
 
 	GDREGISTER_ABSTRACT_CLASS(WorkerThreadPool);
 
@@ -241,8 +235,6 @@ void register_core_types() {
 	ClassDB::register_custom_instance_class<HMACContext>();
 	ClassDB::register_custom_instance_class<Crypto>();
 	ClassDB::register_custom_instance_class<StreamPeerTLS>();
-	ClassDB::register_custom_instance_class<PacketPeerDTLS>();
-	ClassDB::register_custom_instance_class<DTLSServer>();
 
 	if constexpr (GD_IS_CLASS_ENABLED(Crypto)) {
 		resource_format_saver_crypto.instantiate();

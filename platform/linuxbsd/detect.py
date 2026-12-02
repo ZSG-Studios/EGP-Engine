@@ -278,12 +278,6 @@ def configure(env: "SConsEnvironment"):
     if not env["builtin_libpng"]:
         env.ParseConfig("pkg-config libpng16 --cflags --libs")
 
-    if not env["builtin_enet"]:
-        env.ParseConfig("pkg-config libenet --cflags --libs")
-        print_warning(
-            "System-provided ENet has its functionality limited to IPv4 only and no DTLS support, unless patched for Godot."
-        )
-
     if not env["builtin_zstd"]:
         env.ParseConfig("pkg-config libzstd --cflags --libs")
 
@@ -322,12 +316,6 @@ def configure(env: "SConsEnvironment"):
 
     if not env["builtin_mbedtls"]:
         env.ParseConfig("pkg-config mbedtls mbedcrypto mbedx509 --cflags --libs")
-
-    if not env["builtin_wslay"]:
-        env.ParseConfig("pkg-config libwslay --cflags --libs")
-
-    if not env["builtin_miniupnpc"]:
-        env.ParseConfig("pkg-config miniupnpc --cflags --libs")
 
     # On Linux wchar_t should be 32-bits
     # 16-bit library shouldn't be required due to compiler optimizations
@@ -503,10 +491,6 @@ def configure(env: "SConsEnvironment"):
                 print_error("Wayland cursor library not found. Aborting.")
                 sys.exit(255)
             env.ParseConfig("pkg-config wayland-cursor --cflags --libs")
-            if subprocess.run(["pkg-config", "--exists", "wayland-egl"], capture_output=True).returncode != 0:
-                print_error("Wayland EGL library not found. Aborting.")
-                sys.exit(255)
-            env.ParseConfig("pkg-config wayland-egl --cflags --libs")
         else:
             env.Prepend(CPPPATH=["#thirdparty/linuxbsd_headers/wayland/"])
             if env["libdecor"]:
@@ -553,9 +537,6 @@ def configure(env: "SConsEnvironment"):
         if not env["builtin_glslang"]:
             # No pkgconfig file so far, hardcode expected lib name.
             env.Append(LIBS=["glslang", "SPIRV", "glslang-default-resource-limits"])
-
-    if env["opengl3"]:
-        env.Append(CPPDEFINES=["GLES3_ENABLED"])
 
     env.Append(LIBS=["pthread"])
 

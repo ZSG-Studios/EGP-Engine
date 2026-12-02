@@ -179,7 +179,9 @@ public:
 #undef OPENXR_LAYER_FUNC1_DECL
 #undef OPENXR_LAYER_FUNC2_DECL
 
+#ifdef ANDROID_ENABLED
 	Ref<JavaObject> composition_layer_get_android_surface(RID p_layer);
+#endif // ANDROID_ENABLED
 
 	bool is_available(XrStructureType p_which);
 	bool is_android_surface_swapchain_available() { return android_surface_ext_available; }
@@ -274,7 +276,9 @@ private:
 		void set_equirect_upper_vertical_angle(float p_angle);
 		void set_equirect_lower_vertical_angle(float p_angle);
 
+#ifdef ANDROID_ENABLED
 		Ref<JavaObject> get_android_surface();
+#endif // ANDROID_ENABLED
 		void on_pre_render();
 		XrCompositionLayerBaseHeader *get_composition_layer();
 		void free();

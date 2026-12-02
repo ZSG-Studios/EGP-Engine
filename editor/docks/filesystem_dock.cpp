@@ -53,6 +53,7 @@
 #include "editor/gui/create_dialog.h"
 #include "editor/gui/directory_create_dialog.h"
 #include "editor/gui/editor_dir_dialog.h"
+#include "editor/gui/editor_toaster.h"
 #include "editor/import/3d/scene_import_settings.h"
 #include "editor/inspector/editor_context_menu_plugin.h"
 #include "editor/inspector/editor_resource_preview.h"
@@ -2734,11 +2735,16 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 		} break;
 
 		case FILE_MENU_NEW_SCRIPT: {
+			if (ScriptServer::get_language_count() == 0) {
+				EditorToaster::get_singleton()->popup_str(TTR("No scripting languages are available."), EditorToaster::SEVERITY_WARNING);
+				break;
+			}
 			String fpath = current_path;
 			if (!fpath.ends_with("/")) {
 				fpath = fpath.get_base_dir();
 			}
-			make_script_dialog->config("Node", fpath.path_join("new_script.gd"), false, false);
+			String ext = ScriptServer::get_language(0)->get_extension();
+			make_script_dialog->config("Node", fpath.path_join("new_script." + ext), false, false);
 			make_script_dialog->popup_centered();
 		} break;
 
@@ -2892,6 +2898,10 @@ void FileSystemDock::_resource_created() {
 		make_shader_dialog->popup_centered();
 		return;
 	} else if (ClassDB::is_parent_class(type_name, "Script")) {
+		if (ScriptServer::get_language_count() == 0) {
+			EditorToaster::get_singleton()->popup_str(TTR("No scripting languages are available."), EditorToaster::SEVERITY_WARNING);
+			return;
+		}
 		make_script_dialog->config("Node", fpath.path_join("new_script"), false, false);
 		make_script_dialog->popup_centered();
 		return;

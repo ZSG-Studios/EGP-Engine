@@ -30,7 +30,7 @@
 
 #pragma once
 
-#if defined(METAL_ENABLED) && !defined(VISIONOS_ENABLED)
+#ifdef METAL_ENABLED
 #define METAL_MFXTEMPORAL_ENABLED
 #endif
 

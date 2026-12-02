@@ -321,13 +321,9 @@ RDD::TextureID RenderingDeviceDriverMetal::texture_create(const TextureFormat &p
 
 	MTL::ResourceOptions options = 0;
 	bool is_linear = false;
-#if defined(VISIONOS_ENABLED)
-	const bool supports_memoryless = true;
-#else
 	GODOT_CLANG_WARNING_PUSH_AND_IGNORE("-Wdeprecated-declarations")
 	const bool supports_memoryless = (*device_properties).features.highestFamily >= MTL::GPUFamilyApple2 && (*device_properties).features.highestFamily < MTL::GPUFamilyMac1;
 	GODOT_CLANG_WARNING_POP
-#endif
 	if (supports_memoryless && p_format.usage_bits & TEXTURE_USAGE_TRANSIENT_BIT) {
 		options = base_hazard_tracking | MTL::ResourceStorageModeMemoryless;
 		desc->setStorageMode(MTL::StorageModeMemoryless);
@@ -1244,7 +1240,7 @@ RDD::ShaderID RenderingDeviceDriverMetal::shader_create_from_container(const Ref
 					binary);
 		} else {
 			options->setPreserveInvariance(shader_data.is_position_invariant);
-#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 150000 || __IPHONE_OS_VERSION_MIN_REQUIRED >= 180000 || __TV_OS_VERSION_MIN_REQUIRED >= 180000 || defined(VISIONOS_ENABLED)
+#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 150000
 			options->setMathMode(MTL::MathModeFast);
 #else
 			options->setFastMathEnabled(true);
@@ -2808,12 +2804,7 @@ bool RenderingDeviceDriverMetal::has_feature(Features p_feature) {
 		case SUPPORTS_FRAMEBUFFER_DEPTH_RESOLVE:
 			return device_properties->features.supports_msaa_depth_resolve;
 		case SUPPORTS_RASTERIZATION_RATE_MAP: {
-			bool is_supported = device->supportsRasterizationRateMap(1);
-#if defined(VISIONOS_ENABLED)
-			// We need to support 2 layers on visionOS. Using more than 2 layers shouldn't be needed.
-			is_supported &= device->supportsRasterizationRateMap(2);
-#endif
-			return is_supported;
+			return device->supportsRasterizationRateMap(1);
 		}
 		case SUPPORTS_GPU_MAPPABLE_BUFFER:
 			return true;
@@ -3066,12 +3057,7 @@ Error RenderingDeviceDriverMetal::_initialize(uint32_t p_device_index, uint32_t 
 			error_string += "- No support for image cube arrays.\n";
 		}
 
-#if defined(APPLE_EMBEDDED_ENABLED)
-		// Apple Embedded platforms exports currently don't exit themselves when this method returns `ERR_CANT_CREATE`.
-		OS::get_singleton()->alert(error_string + "\nClick OK to exit (black screen will be visible).");
-#else
 		OS::get_singleton()->alert(error_string + "\nClick OK to exit.");
-#endif
 
 		return ERR_CANT_CREATE;
 	}

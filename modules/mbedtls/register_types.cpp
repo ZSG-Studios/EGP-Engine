@@ -31,8 +31,6 @@
 #include "register_types.h"
 
 #include "crypto_mbedtls.h"
-#include "dtls_server_mbedtls.h"
-#include "packet_peer_mbed_dtls.h"
 #include "stream_peer_mbedtls.h"
 
 #include "core/config/project_settings.h"
@@ -59,8 +57,6 @@ void initialize_mbedtls_module(ModuleInitializationLevel p_level) {
 
 	CryptoMbedTLS::initialize_crypto();
 	StreamPeerMbedTLS::initialize_tls();
-	PacketPeerMbedDTLS::initialize_dtls();
-	DTLSServerMbedTLS::initialize();
 }
 
 void uninitialize_mbedtls_module(ModuleInitializationLevel p_level) {
@@ -72,8 +68,6 @@ void uninitialize_mbedtls_module(ModuleInitializationLevel p_level) {
 		return;
 	}
 
-	DTLSServerMbedTLS::finalize();
-	PacketPeerMbedDTLS::finalize_dtls();
 	StreamPeerMbedTLS::finalize_tls();
 	CryptoMbedTLS::finalize_crypto();
 }

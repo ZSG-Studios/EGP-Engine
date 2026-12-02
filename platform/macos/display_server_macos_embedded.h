@@ -37,10 +37,6 @@
 class InputEvent;
 class NativeMenu;
 
-#ifdef GLES3_ENABLED
-class GLManagerEmbedded;
-#endif
-
 struct DisplayServerMacOSEmbeddedState {
 	/*! Default to a scale of 2.0, which is the most common. */
 	float screen_max_scale = 2.0f;
@@ -83,11 +79,7 @@ class DisplayServerMacOSEmbedded : public DisplayServerMacOSBase {
 	bool transparent = false;
 
 	CAContext *ca_context = nullptr;
-	// Either be a CAMetalLayer or a CALayer depending on the rendering driver.
 	CALayer *layer = nullptr;
-#ifdef GLES3_ENABLED
-	GLManagerEmbedded *gl_manager = nullptr;
-#endif
 
 	String rendering_driver;
 

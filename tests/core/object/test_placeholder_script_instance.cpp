@@ -150,9 +150,6 @@ public:
 		}
 	}
 
-	virtual const Variant get_rpc_config() const override {
-		return Variant();
-	}
 
 	virtual void get_constants(HashMap<StringName, Variant> *p_constants) override {
 		for (const KeyValue<StringName, Variant> &E : constants) {
