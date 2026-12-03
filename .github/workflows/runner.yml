@@ -1,36 +1,174 @@
-name: 🔗 GHA
-on: [push, pull_request, merge_group, workflow_dispatch]
+name: EGP desktop CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}|${{ github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PYTHONIOENCODING: utf8
+
 jobs:
-  # First stage: Only static checks, fast and prevent expensive builds from running.
-
   static-checks:
-    if: ${{ !vars.DISABLE_GODOT_CI || github.run_attempt > 1 || github.event_name == 'workflow_dispatch' }}
-    name: 📊 Static checks
-    uses: ./.github/workflows/static_checks.yml
+    name: Static checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check ignored files
+        run: bash ./misc/scripts/gitignore_check.sh
+      - name: Check changed files with prek
+        uses: j178/prek-action@v3.0.0
+        env:
+          FROM_REF: >-
+            ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha
+                || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before)
+                || 'HEAD~1' }}
+        with:
+          extra-args: --from-ref ${{ env.FROM_REF }}
 
-  # Second stage: Run all the builds and some of the tests.
-
-  linux-build:
-    name: 🐧 Linux
+  build:
+    name: ${{ matrix.platform.name }} / ${{ matrix.target }}
+    runs-on: ${{ matrix.platform.runner }}
     needs: static-checks
-    if: needs.static-checks.outputs.sources-changed == 'true' || github.event_name != 'pull_request'
-    uses: ./.github/workflows/linux_builds.yml
-    with:
-      changed-files: ${{ needs.static-checks.outputs.changed-files }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [editor, template_debug, template_release]
+        platform:
+          - name: Windows x64
+            runner: windows-2025
+            scons: windows
+            arch: x86_64
+            python-arch: x64
+            flags: d3d12=yes use_mingw=no
+          - name: Linux x64
+            runner: ubuntu-24.04
+            scons: linuxbsd
+            arch: x86_64
+            python-arch: x64
+            flags: vulkan=yes
+          - name: macOS Apple silicon
+            runner: macos-26
+            scons: macos
+            arch: arm64
+            python-arch: arm64
+            flags: metal=yes vulkan=no
 
-  macos-build:
-    name: 🍎 macOS
-    needs: static-checks
-    if: needs.static-checks.outputs.sources-changed == 'true' || github.event_name != 'pull_request'
-    uses: ./.github/workflows/macos_builds.yml
+    defaults:
+      run:
+        shell: bash
 
-  windows-build:
-    name: 🏁 Windows
-    needs: static-checks
-    if: needs.static-checks.outputs.sources-changed == 'true' || github.event_name != 'pull_request'
-    uses: ./.github/workflows/windows_builds.yml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Setup Python and SCons
+        uses: ./.github/actions/godot-deps
+        with:
+          python-version: '3.13'
+          python-arch: ${{ matrix.platform.python-arch }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Windows Direct3D 12 SDK components
+        if: runner.os == 'Windows'
+        run: python misc/scripts/install_d3d12_sdk_windows.py
+
+      - name: Install Linux display and Vulkan dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-bin libwayland-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev mesa-vulkan-drivers
+
+      - name: Install AccessKit
+        run: python misc/scripts/install_accesskit.py
+
+      - name: Build EGP Mono
+        env:
+          PLATFORM: ${{ matrix.platform.scons }}
+          ARCH: ${{ matrix.platform.arch }}
+          TARGET: ${{ matrix.target }}
+          PLATFORM_FLAGS: ${{ matrix.platform.flags }}
+        run: |
+          read -r -a platform_flags <<< "$PLATFORM_FLAGS"
+          test_flags=()
+          if [[ "$TARGET" == editor ]]; then
+            test_flags+=(tests=yes)
+          fi
+          python -m SCons platform="$PLATFORM" arch="$ARCH" target="$TARGET" \
+            module_mono_enabled=yes accesskit=yes debug_symbols=no \
+            "${platform_flags[@]}" "${test_flags[@]}"
+
+      - name: Locate executable and check version
+        id: executable
+        env:
+          PLATFORM: ${{ matrix.platform.scons }}
+          ARCH: ${{ matrix.platform.arch }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          executable="./bin/godot.$PLATFORM.$TARGET.$ARCH.mono"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            if [[ -f "$executable.console.exe" ]]; then
+              executable="$executable.console.exe"
+            else
+              executable="$executable.exe"
+            fi
+          fi
+          test -f "$executable"
+          "$executable" --version
+          echo "path=$executable" >> "$GITHUB_OUTPUT"
+
+      - name: Run engine unit tests
+        if: matrix.target == 'editor'
+        env:
+          EGP_EDITOR: ${{ steps.executable.outputs.path }}
+        run: '"$EGP_EDITOR" --headless --test'
+
+      - name: Build managed SDK and run source generator tests
+        if: matrix.target == 'editor'
+        env:
+          EGP_EDITOR: ${{ steps.executable.outputs.path }}
+          PLATFORM: ${{ matrix.platform.scons }}
+        run: |
+          "$EGP_EDITOR" --headless --generate-mono-glue ./modules/mono/glue
+          python modules/mono/build_scripts/build_assemblies.py --godot-output-dir=./bin --godot-platform="$PLATFORM"
+          mkdir -p ./bin/GodotNuGetPackages
+          cp ./bin/GodotSharp/Tools/nupkgs/*.nupkg ./bin/GodotNuGetPackages/
+          dotnet test ./modules/mono/editor/Godot.NET.Sdk/Godot.SourceGenerators.Tests -c Release
+
+      - name: Upload EGP build
+        uses: actions/upload-artifact@v7
+        with:
+          name: egp-${{ matrix.platform.scons }}-${{ matrix.platform.arch }}-${{ matrix.target }}-mono
+          path: |
+            bin/godot.*
+            bin/*.dll
+            bin/GodotSharp/
+            bin/GodotNuGetPackages/
+            !bin/*.pdb
+            !bin/*.lib
+            !bin/*.exp
+          if-no-files-found: error
+
