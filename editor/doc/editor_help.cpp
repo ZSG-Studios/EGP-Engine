@@ -3073,8 +3073,8 @@ void EditorHelp::load_xml_buffer(const uint8_t *p_buffer, int p_size) {
 
 	ext_doc->load_xml(p_buffer, p_size);
 
-	if (doc) {
-		doc->load_xml(p_buffer, p_size);
+	if (DocTools *data = get_doc_data()) {
+		data->load_xml(p_buffer, p_size);
 	}
 }
 
@@ -3083,8 +3083,10 @@ void EditorHelp::remove_class(const String &p_class) {
 		ext_doc->remove_doc(p_class);
 	}
 
-	if (doc && doc->has_doc(p_class)) {
-		remove_doc(p_class);
+	if (DocTools *data = get_doc_data()) {
+		if (data->has_doc(p_class)) {
+			remove_doc(p_class);
+		}
 	}
 }
 
@@ -3143,11 +3145,16 @@ void EditorHelp::_gen_doc_thread(void *p_udata) {
 }
 
 void EditorHelp::_gen_extensions_docs() {
-	doc->generate((DocTools::GENERATE_FLAG_SKIP_BASIC_TYPES | DocTools::GENERATE_FLAG_EXTENSION_CLASSES_ONLY));
+	// A deferred callback may run after a newer documentation worker has started or after cleanup_doc().
+	DocTools *data = get_doc_data();
+	if (!data) {
+		return;
+	}
+	data->generate((DocTools::GENERATE_FLAG_SKIP_BASIC_TYPES | DocTools::GENERATE_FLAG_EXTENSION_CLASSES_ONLY));
 
 	// Append extra doc data, as it gets overridden by the generation step.
 	if (ext_doc) {
-		doc->merge_from(*ext_doc);
+		data->merge_from(*ext_doc);
 	}
 }
 static void _load_script_doc_cache(bool p_changes) {
