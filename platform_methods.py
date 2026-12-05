@@ -155,3 +155,4 @@ def check_accesskit_version(path, req_ver="0.23.1"):
             return False
 
     return True
+

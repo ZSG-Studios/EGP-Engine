@@ -239,19 +239,26 @@ void LightmapGIData::update_specular_intensity(float p_intensity) {
 }
 
 void LightmapGIData::set_capture_data(const AABB &p_bounds, bool p_interior, const PackedVector3Array &p_points, const PackedColorArray &p_point_sh, const PackedInt32Array &p_tetrahedra, const PackedInt32Array &p_bsp_tree, float p_baked_exposure, uint32_t p_lightprobe_hash) {
-	if (p_points.size()) {
+	const bool has_points = !p_points.is_empty();
+	if (has_points) {
 		int pc = p_points.size();
 		ERR_FAIL_COND(pc * 9 != p_point_sh.size());
 		ERR_FAIL_COND((p_tetrahedra.size() % 4) != 0);
 		ERR_FAIL_COND((p_bsp_tree.size() % 6) != 0);
-		RS::get_singleton()->lightmap_set_probe_capture_data(lightmap, p_points, p_point_sh, p_tetrahedra, p_bsp_tree);
-		RS::get_singleton()->lightmap_set_probe_bounds(lightmap, p_bounds);
-		RS::get_singleton()->lightmap_set_probe_interior(lightmap, p_interior);
+
+		capture_points = p_points;
+		capture_sh = p_point_sh;
+		capture_tetrahedra = p_tetrahedra;
+		capture_bsp_tree = p_bsp_tree;
 	} else {
-		RS::get_singleton()->lightmap_set_probe_capture_data(lightmap, PackedVector3Array(), PackedColorArray(), PackedInt32Array(), PackedInt32Array());
-		RS::get_singleton()->lightmap_set_probe_bounds(lightmap, AABB());
-		RS::get_singleton()->lightmap_set_probe_interior(lightmap, false);
+		capture_points.clear();
+		capture_sh.clear();
+		capture_tetrahedra.clear();
+		capture_bsp_tree.clear();
 	}
+	RS::get_singleton()->lightmap_set_probe_capture_data(lightmap, capture_points, capture_sh, capture_tetrahedra, capture_bsp_tree);
+	RS::get_singleton()->lightmap_set_probe_bounds(lightmap, has_points ? p_bounds : AABB());
+	RS::get_singleton()->lightmap_set_probe_interior(lightmap, has_points && p_interior);
 	RS::get_singleton()->lightmap_set_baked_exposure_normalization(lightmap, p_baked_exposure);
 	baked_exposure = p_baked_exposure;
 	lightprobe_hash = p_lightprobe_hash;
@@ -260,19 +267,19 @@ void LightmapGIData::set_capture_data(const AABB &p_bounds, bool p_interior, con
 }
 
 PackedVector3Array LightmapGIData::get_capture_points() const {
-	return RS::get_singleton()->lightmap_get_probe_capture_points(lightmap);
+	return capture_points;
 }
 
 PackedColorArray LightmapGIData::get_capture_sh() const {
-	return RS::get_singleton()->lightmap_get_probe_capture_sh(lightmap);
+	return capture_sh;
 }
 
 PackedInt32Array LightmapGIData::get_capture_tetrahedra() const {
-	return RS::get_singleton()->lightmap_get_probe_capture_tetrahedra(lightmap);
+	return capture_tetrahedra;
 }
 
 PackedInt32Array LightmapGIData::get_capture_bsp_tree() const {
-	return RS::get_singleton()->lightmap_get_probe_capture_bsp_tree(lightmap);
+	return capture_bsp_tree;
 }
 
 uint32_t LightmapGIData::get_lightprobe_hash() const {

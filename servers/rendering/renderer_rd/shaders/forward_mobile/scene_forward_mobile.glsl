@@ -1120,6 +1120,9 @@ void main() {
 	float transmittance_boost_highp = 0.0;
 	float metallic_highp = 0.0;
 	float specular_highp = 0.5;
+#ifdef SPECULAR_F0_RGB_USED
+	vec3 dielectric_f0_rgb = vec3(-1.0);
+#endif
 	vec3 emission_highp = vec3(0.0);
 	float roughness_highp = 1.0;
 	float rim_highp = 0.0;
@@ -1244,6 +1247,10 @@ void main() {
 	{
 #CODE : FRAGMENT
 	}
+
+#ifdef SPECULAR_F0_RGB_USED
+	bool use_dielectric_f0_rgb = all(greaterThanEqual(dielectric_f0_rgb, vec3(0.0))) && !any(isinf(dielectric_f0_rgb));
+#endif
 
 	// Store variables in half precision after user shader code is run.
 	hvec3 view = hvec3(view_highp);
@@ -1794,6 +1801,11 @@ void main() {
 						hvec3 specular_light_color = hvec3(max(specular_irradiance, vec3(0.0)) / max(NdotL, 0.1));
 
 						hvec3 f0 = F0(metallic, specular, albedo);
+#ifdef SPECULAR_F0_RGB_USED
+						if (use_dielectric_f0_rgb) {
+							f0 = F0_with_dielectric_rgb(metallic, albedo, dielectric_f0_rgb);
+						}
+#endif
 
 						hvec3 diffuse_light_discarded = diffuse_light;
 						float directionality = clamp(l1_len / l0_luminance, 0.0, 1.0);
@@ -1939,6 +1951,11 @@ void main() {
 
 	//this saves some VGPRs
 	hvec3 f0 = F0(metallic, specular, albedo);
+#ifdef SPECULAR_F0_RGB_USED
+	if (use_dielectric_f0_rgb) {
+		f0 = F0_with_dielectric_rgb(metallic, albedo, dielectric_f0_rgb);
+	}
+#endif
 
 #ifdef LIGHT_CLEARCOAT_USED
 	// The base layer's f0 is computed assuming an interface from air to an IOR
@@ -1966,7 +1983,14 @@ void main() {
 		half a004 = min(r.x * r.x, exp2(half(-9.28) * ndotv)) * r.x + r.y;
 		hvec2 env = hvec2(-1.04, 1.04) * a004 + r.zw;
 
-		indirect_specular_light *= env.x * f0 + env.y * clamp(half(50.0) * f0.g, metallic, half(1.0));
+		half f90_component = f0.g;
+#ifdef SPECULAR_F0_RGB_USED
+		if (use_dielectric_f0_rgb &&
+				(dielectric_f0_rgb.r != dielectric_f0_rgb.g || dielectric_f0_rgb.b != dielectric_f0_rgb.g)) {
+			f90_component = max(f0.r, max(f0.g, f0.b));
+		}
+#endif
+		indirect_specular_light *= env.x * f0 + env.y * clamp(half(50.0) * f90_component, metallic, half(1.0));
 
 #ifdef LIGHT_CLEARCOAT_USED
 		half geo_NdotV = max(dot(geo_normal, view), half(0.0001)); // We want to use geometric normal, not normal_map

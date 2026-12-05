@@ -76,3 +76,4 @@ OpenXREditorPlugin::OpenXREditorPlugin() {
 #endif
 	}
 }
+

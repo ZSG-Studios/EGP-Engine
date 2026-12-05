@@ -30,8 +30,10 @@
 
 #include "template_modifier.h"
 
+#include "default_icons.gen.h"
+
 #include "core/io/dir_access.h"
-#include "core/io/image.h"
+#include "core/io/file_access_memory.h"
 #include "editor/export/editor_export_preset.h"
 
 void TemplateModifier::ByteStream::save(uint8_t p_value, Vector<uint8_t> &r_bytes) const {
@@ -279,23 +281,6 @@ void TemplateModifier::GroupIcon::load(Ref<FileAccess> p_icon_file) {
 		p_icon_file->get_buffer(image.ptrw(), image.size());
 		icon_entry.image_offset = id++;
 		images.append(image);
-	}
-}
-
-void TemplateModifier::GroupIcon::fill_with_godot_blue() {
-	uint32_t id = 1;
-	for (uint8_t size : SIZES) {
-		Ref<Image> image = Image::create_empty(size ? size : 256, size ? size : 256, false, Image::FORMAT_RGB8);
-		image->fill(Color::hex(0x478cbfff));
-		Vector<uint8_t> data = image->save_png_to_buffer();
-		IconEntry icon_entry;
-		icon_entry.width = size;
-		icon_entry.height = size;
-		icon_entry.bits_per_pixel = 24;
-		icon_entry.image_size = data.size();
-		icon_entry.image_offset = id++;
-		icon_entries.append(icon_entry);
-		images.append(data);
 	}
 }
 
@@ -548,13 +533,19 @@ TemplateModifier::ManifestInfo TemplateModifier::_create_manifest_info() const {
 	return manifest_info;
 }
 
-TemplateModifier::GroupIcon TemplateModifier::_create_group_icon(const String &p_icon_path) const {
+TemplateModifier::GroupIcon TemplateModifier::_create_group_icon(const String &p_icon_path, bool p_console_icon) const {
 	GroupIcon group_icon;
 
-	Ref<FileAccess> icon_file = FileAccess::open(p_icon_path, FileAccess::READ);
+	Ref<FileAccess> icon_file;
+	if (!p_icon_path.is_empty()) {
+		icon_file = FileAccess::open(p_icon_path, FileAccess::READ);
+	}
 	if (icon_file.is_null()) {
-		group_icon.fill_with_godot_blue();
-		return group_icon;
+		Ref<FileAccessMemory> default_icon;
+		default_icon.instantiate();
+		default_icon->open_custom(p_console_icon ? windows_default_console_icon : windows_default_icon,
+				p_console_icon ? sizeof(windows_default_console_icon) : sizeof(windows_default_icon));
+		icon_file = default_icon;
 	}
 
 	group_icon.load(icon_file);
@@ -618,7 +609,7 @@ HashMap<String, String> TemplateModifier::_get_strings(const Ref<EditorExportPre
 	return strings;
 }
 
-Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset, const String &p_template_path, const String &p_icon_path) const {
+Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset, const String &p_template_path, const String &p_icon_path, bool p_console_icon) const {
 	Error error;
 	Ref<FileAccess> template_file = FileAccess::open(p_template_path, FileAccess::READ_WRITE, &error);
 	ERR_FAIL_COND_V(error != OK, ERR_CANT_OPEN);
@@ -642,7 +633,7 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 
 	uint64_t original_template_size = template_file->get_length();
 
-	GroupIcon group_icon = _create_group_icon(p_icon_path);
+	GroupIcon group_icon = _create_group_icon(p_icon_path, p_console_icon);
 
 	VersionInfo version_info = _create_version_info(_get_strings(p_preset));
 	ManifestInfo manifest_info = _create_manifest_info();
@@ -772,7 +763,7 @@ Vector<TemplateModifier::SectionEntry> TemplateModifier::_get_section_entries(Re
 	return section_entries;
 }
 
-Error TemplateModifier::modify(const Ref<EditorExportPreset> &p_preset, const String &p_template_path, const String &p_icon_path) {
+Error TemplateModifier::modify(const Ref<EditorExportPreset> &p_preset, const String &p_template_path, const String &p_icon_path, bool p_console_icon) {
 	TemplateModifier template_modifier;
-	return template_modifier._modify_template(p_preset, p_template_path, p_icon_path);
+	return template_modifier._modify_template(p_preset, p_template_path, p_icon_path, p_console_icon);
 }

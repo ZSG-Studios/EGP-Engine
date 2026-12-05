@@ -1,36 +1,23 @@
-name: Setup Python and SCons
-description: Setup Python, install the pip version of SCons.
-
+name: Setup Python and xmake
+description: Select Python and hash-verify the pinned isolated xmake client.
 inputs:
   python-version:
-    description: The Python version to use.
+    description: Python version for authored generators.
     default: 3.x
   python-arch:
-    description: The Python architecture.
+    description: Python architecture.
     default: x64
-  scons-version:
-    description: The SCons version to use.
-    default: 4.11.1
-
 runs:
   using: composite
   steps:
-    - name: Set up Python 3.x
+    - name: Set up Python
       uses: actions/setup-python@v7
       with:
-        # Semantic version range syntax or exact version of a Python version.
         python-version: ${{ inputs.python-version }}
-        # Optional - x64 or x86 architecture, defaults to x64.
         architecture: ${{ inputs.python-arch }}
-
-    - name: Setup SCons
+    - name: Setup pinned xmake
       shell: bash
-      run: |
-        python -c "import sys; print(sys.version)"
-        # Python 3.14+ has `compression.zstd` in the standard library.
-        python -m pip install scons==${{ inputs.scons-version }} "zstandard; python_version < '3.14'"
-        scons --version
-
+      run: python "$GITHUB_ACTION_PATH/bootstrap.py"
     - name: Setup problem matchers
       shell: bash
       run: echo ::add-matcher::misc/utility/problem-matchers.json

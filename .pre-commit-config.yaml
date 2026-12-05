@@ -15,7 +15,6 @@ repos:
     hooks:
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
-        exclude: (SConstruct|SCsub)$ # SCons files use shebangs for syntax highlighting only.
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v23.1.5
@@ -57,11 +56,13 @@ repos:
     hooks:
       - id: ruff-check
         args: [--color=always]
-        files: (\.py|SConstruct|SCsub)$
+        # Independent Python generators; native orchestration is xmake Lua.
+        files: \.py$
         types_or: [text]
       - id: ruff-format
         args: [--color=always]
-        files: (\.py|SConstruct|SCsub)$
+        # Independent Python generators; native orchestration is xmake Lua.
+        files: \.py$
         types_or: [text]
 
   - repo: https://github.com/pre-commit/mirrors-mypy
@@ -70,6 +71,8 @@ repos:
       - id: mypy
         files: \.py$
         types_or: [text]
+        # Typing-only dependency for retained misc.utility.scons_hints imports.
+        # It is not a build entrypoint; preserve this exact pin while those stubs remain.
         additional_dependencies: [scons==4.11.1]
 
   - repo: https://github.com/codespell-project/codespell

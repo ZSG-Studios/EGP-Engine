@@ -1,9 +1,14 @@
-# Determines if build actions should occur after static checks are ran. Broadly speaking, these
-#  files changing would result in SCons rebuilding the engine, or are otherwise pertinent to the
-#  buildsystem itself.
+# Determines whether native xmake builds should follow static checks.
+# Includes authored graph/generator/ABI inputs and build-only CI metadata.
 sources:
   - .github/{actions/*,workflows}/*.yml
-  - "**/{SConstruct,SCsub,*.py}"
+  - xmake.lua
+  - xmake/**
+  - "**/*.{py,lua}"
+  - .github/changed_files.yml
+  - .github/CODEOWNERS
+  - .pre-commit-config.yaml
+  - pyproject.toml
   - "**/*.{h,hpp,hh,hxx,c,cpp,cc,cxx,m,mm,inc,glsl}"
   - core/extension/gdextension_interface.json
   - misc/extension_api_validation/**

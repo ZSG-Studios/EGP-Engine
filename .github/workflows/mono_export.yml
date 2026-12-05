@@ -1,0 +1,79 @@
+name: Receipt-bound Mono Windows cross-export
+on:
+  workflow_dispatch:
+    inputs:
+      egp_workspace_ref:
+        description: Reviewed published integration full40hex
+        required: true
+        type: string
+      input_run_id:
+        description: Released input artifact run ID in this engine repository
+        required: true
+        type: string
+      input_artifact:
+        description: Artifact containing export-inputs.zip with complete hashed physical prerequisites
+        required: true
+        type: string
+      input_sha256:
+        description: Approved exact SHA256 of export-inputs.zip
+        required: true
+        type: string
+      action:
+        description: Plan checks inputs only; execute requires released real inputs and still does not qualify runtime
+        required: true
+        default: plan
+        type: choice
+        options: [plan, execute]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout CI entrypoints
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate exact input identities
+        shell: bash
+        env:
+          EGP_WORKSPACE_REF: ${{ inputs.egp_workspace_ref }}
+          EGP_INPUT_SHA256: ${{ inputs.input_sha256 }}
+          EGP_INPUT_RUN: ${{ inputs.input_run_id }}
+        run: |
+          [[ "$EGP_WORKSPACE_REF" =~ ^[0-9a-fA-F]{40}$ && "$EGP_INPUT_SHA256" =~ ^[0-9a-f]{64}$ && "$EGP_INPUT_RUN" =~ ^[0-9]+$ ]] || exit 2
+      - name: Setup pinned isolated xmake
+        uses: ./.github/actions/godot-deps
+      - name: Stage exact shared export lane
+        uses: actions/checkout@v7
+        with:
+          repository: ZSG-Studios/EnhancedGodotProject
+          ref: ${{ inputs.egp_workspace_ref }}
+          path: .egp-data/tests/ci-integration
+          persist-credentials: false
+      - name: Download released receipt-bound physical inputs
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.input_artifact }}
+          run-id: ${{ inputs.input_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .egp-data/tests/ci-integration/.egp-data/ci-export-transfer
+      - name: Verify and invoke receipt-only export lane
+        shell: bash
+        env:
+          EGP_WORKSPACE_REF: ${{ inputs.egp_workspace_ref }}
+          EGP_INPUT_SHA256: ${{ inputs.input_sha256 }}
+          EGP_EXPORT_ACTION: ${{ inputs.action }}
+        run: |
+          graph="$GITHUB_WORKSPACE/.egp-data/tests/ci-integration"
+          python "$graph/egp-tools/xmake/docs/ci_export.py" --workspace "$graph" --workspace-ref "$EGP_WORKSPACE_REF" --bundle "$graph/.egp-data/ci-export-transfer/export-inputs.zip" --bundle-sha256 "$EGP_INPUT_SHA256" --action "$EGP_EXPORT_ACTION"
+      - name: Upload actual export evidence and package when produced
+        if: ${{ always() && env.EGP_CI_EXPORT_EVIDENCE != '' }}
+        uses: ./.github/actions/upload-artifact
+        with:
+          name: mono-windows-export-${{ inputs.action }}
+          path: |
+            ${{ env.EGP_CI_EXPORT_EVIDENCE }}/**
+            ${{ env.EGP_CI_EXPORT_PACKAGE }}

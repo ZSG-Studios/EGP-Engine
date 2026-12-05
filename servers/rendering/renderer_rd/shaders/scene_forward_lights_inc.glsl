@@ -86,6 +86,12 @@ hvec3 F0(half metallic, half specular, hvec3 albedo) {
 	return mix(hvec3(dielectric), albedo, hvec3(metallic));
 }
 
+#ifdef SPECULAR_F0_RGB_USED
+hvec3 F0_with_dielectric_rgb(half metallic, hvec3 albedo, vec3 dielectric_rgb) {
+	return mix(hvec3(clamp(dielectric_rgb, vec3(0.0), vec3(1.0))), albedo, hvec3(metallic));
+}
+#endif
+
 half V_Kelemen(half LdotH) {
 	// Kelemen 2001, "A Microfacet Based Coupled Specular-Matte BRDF Model with Importance Sampling"
 	return saturateHalf(half(0.25) / (LdotH * LdotH + half(1e-4)));

@@ -692,6 +692,7 @@ void SceneShaderForwardMobile::init(const String p_defines) {
 		actions.renames["PREMUL_ALPHA_FACTOR"] = "premul_alpha_highp";
 		actions.renames["METALLIC"] = "metallic_highp";
 		actions.renames["SPECULAR"] = "specular_highp";
+	actions.renames["SPECULAR_F0_RGB"] = "dielectric_f0_rgb";
 		actions.renames["ROUGHNESS"] = "roughness_highp";
 		actions.renames["RIM"] = "rim_highp";
 		actions.renames["RIM_TINT"] = "rim_tint_highp";
@@ -767,6 +768,7 @@ void SceneShaderForwardMobile::init(const String p_defines) {
 		actions.usage_defines["CUSTOM2"] = "#define CUSTOM2_USED\n";
 		actions.usage_defines["CUSTOM3"] = "#define CUSTOM3_USED\n";
 		actions.usage_defines["NORMAL_MAP"] = "#define NORMAL_MAP_USED\n";
+	actions.usage_defines["SPECULAR_F0_RGB"] = "#define SPECULAR_F0_RGB_USED\n";
 		actions.usage_defines["NORMAL_MAP_DEPTH"] = "@NORMAL_MAP";
 		actions.usage_defines["BENT_NORMAL_MAP"] = "#define BENT_NORMAL_MAP_USED\n";
 		actions.usage_defines["COLOR"] = "#define COLOR_USED\n";

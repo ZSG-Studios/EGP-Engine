@@ -71,6 +71,11 @@ private:
 	AABB bounds;
 	float baked_exposure = 1.0;
 	uint32_t lightprobe_hash = 0;
+	// Probe data must remain available when the rendering backend does not store it.
+	PackedVector3Array capture_points;
+	PackedColorArray capture_sh;
+	PackedInt32Array capture_tetrahedra;
+	PackedInt32Array capture_bsp_tree;
 
 	struct User {
 		NodePath path;

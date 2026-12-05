@@ -1,0 +1,98 @@
+name: 🍎 macOS Builds
+on:
+  workflow_call:
+    inputs:
+      egp_workspace_ref:
+        description: Exact reviewed EGP integration commit (40 hex)
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      egp_workspace_ref:
+        description: Exact reviewed EGP integration commit (40 hex)
+        required: true
+        type: string
+
+# Global Settings
+env:
+  LEGACY_BUILD_OPTIONS: >-
+    dev_mode=yes
+
+jobs:
+  build-macos:
+    # From https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job#choosing-github-hosted-runners
+    runs-on: macos-26
+    name: ${{ matrix.name }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Editor (target=editor)
+            cache-name: macos-editor
+            target: editor
+            bin: ./bin/godot.macos.editor.universal
+
+          - name: Template (target=template_release)
+            cache-name: macos-template
+            target: template_release
+            legacy-options: debug_symbols=no
+            bin: ./bin/godot.macos.template_release.universal
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Restore Godot build cache
+        uses: ./.github/actions/godot-cache-restore
+        with:
+          cache-name: ${{ matrix.cache-name }}
+        continue-on-error: true
+
+      - name: Setup Python and pinned xmake
+        uses: ./.github/actions/godot-deps
+
+      - name: Download pre-built AccessKit
+        shell: sh
+        id: accesskit-sdk
+        run: |
+          if python3 ./misc/scripts/install_accesskit.py; then
+            echo "ACCESSKIT_ENABLED=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::AccessKit SDK installation failed, building without AccessKit support."
+            echo "ACCESSKIT_ENABLED=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compilation (arm64)
+        uses: ./.github/actions/godot-build
+        with:
+          egp_workspace_ref: ${{ inputs.egp_workspace_ref }}
+          legacy-options: ${{ env.LEGACY_BUILD_OPTIONS }} ${{ matrix.legacy-options }} arch=arm64 accesskit=${{ steps.accesskit-sdk.outputs.ACCESSKIT_ENABLED }}
+          platform: macos
+          target: ${{ matrix.target }}
+
+      - name: Save Godot build cache
+        uses: ./.github/actions/godot-cache-save
+        with:
+          cache-name: ${{ matrix.cache-name }}
+        continue-on-error: true
+
+      - name: Verify produced artifact
+        shell: bash
+        run: test -f "$EGP_CI_EDITOR"
+
+      - name: Upload artifact
+        uses: ./.github/actions/upload-artifact
+        with:
+          name: ${{ matrix.cache-name }}
+          path: |
+            ${{ env.EGP_CI_ARTIFACT_DIR }}/engine/bin/*
+            ${{ env.EGP_CI_ARTIFACT_DIR }}/managed/sdk/GodotSharp/**
+
+      - name: Unit tests
+        run: |
+          ${{ env.EGP_CI_EDITOR }} --version
+          ${{ env.EGP_CI_EDITOR }} --help
+          ${{ env.EGP_CI_EDITOR }} --test --force-colors

@@ -1193,6 +1193,9 @@ void fragment_shader(in SceneData scene_data) {
 	float transmittance_boost = 0.0;
 	float metallic_highp = 0.0;
 	float specular = 0.5;
+#ifdef SPECULAR_F0_RGB_USED
+	vec3 dielectric_f0_rgb = vec3(-1.0);
+#endif
 	vec3 emission = vec3(0.0);
 	float roughness_highp = 1.0;
 	float rim = 0.0;
@@ -1315,6 +1318,10 @@ void fragment_shader(in SceneData scene_data) {
 	{
 #CODE : FRAGMENT
 	}
+
+#ifdef SPECULAR_F0_RGB_USED
+	bool use_dielectric_f0_rgb = all(greaterThanEqual(dielectric_f0_rgb, vec3(0.0))) && !any(isinf(dielectric_f0_rgb));
+#endif
 
 	float roughness = roughness_highp;
 	float metallic = metallic_highp;
@@ -1899,6 +1906,11 @@ void fragment_shader(in SceneData scene_data) {
 						vec3 specular_light_color = max(specular_irradiance, vec3(0.0)) / max(NdotL, 0.1);
 
 						vec3 f0 = F0(metallic, specular, albedo);
+#ifdef SPECULAR_F0_RGB_USED
+						if (use_dielectric_f0_rgb) {
+							f0 = F0_with_dielectric_rgb(metallic, albedo, dielectric_f0_rgb);
+						}
+#endif
 
 						vec3 diffuse_light_discarded = diffuse_light;
 						float directionality = clamp(l1_len / l0_luminance, 0.0, 1.0);
@@ -2315,6 +2327,11 @@ void fragment_shader(in SceneData scene_data) {
 
 	//this saves some VGPRs
 	vec3 f0 = F0(metallic, specular, albedo);
+#ifdef SPECULAR_F0_RGB_USED
+	if (use_dielectric_f0_rgb) {
+		f0 = F0_with_dielectric_rgb(metallic, albedo, dielectric_f0_rgb);
+	}
+#endif
 
 #ifdef LIGHT_CLEARCOAT_USED
 	// The base layer's f0 is computed assuming an interface from air to an IOR
@@ -2337,7 +2354,14 @@ void fragment_shader(in SceneData scene_data) {
 		energy_compensation = get_energy_compensation(f0, envBRDF.y);
 
 		// cheap luminance approximation
-		float f90 = clamp(50.0 * f0.g, metallic, 1.0);
+		float f90_component = f0.g;
+#ifdef SPECULAR_F0_RGB_USED
+		if (use_dielectric_f0_rgb &&
+				(dielectric_f0_rgb.r != dielectric_f0_rgb.g || dielectric_f0_rgb.b != dielectric_f0_rgb.g)) {
+			f90_component = max(f0.r, max(f0.g, f0.b));
+		}
+#endif
+		float f90 = clamp(50.0 * f90_component, metallic, 1.0);
 		indirect_specular_light *= energy_compensation * ((f90 - f0) * envBRDF.x + f0 * envBRDF.y);
 
 #ifdef LIGHT_CLEARCOAT_USED

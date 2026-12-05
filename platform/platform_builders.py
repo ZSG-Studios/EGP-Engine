@@ -21,6 +21,13 @@ inline constexpr const char *_{platform}_{src_name}_svg = {methods.to_raw_cstrin
         )
 
 
+def windows_default_icons_builder(target, source, env):
+    with methods.generated_wrapper(str(target[0])) as file:
+        for name, icon in zip(("windows_default_icon", "windows_default_console_icon"), source):
+            buffer = methods.get_buffer(str(icon))
+            file.write(f"inline constexpr unsigned char {name}[] = {{\n\t{methods.format_buffer(buffer, 1)}\n}};\n")
+
+
 def register_platform_apis_builder(target, source, env):
     platforms = source[0].read()
     api_inc = "\n".join([f'#include "{p}/api/api.h"' for p in platforms])

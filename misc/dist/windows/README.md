@@ -1,9 +1,9 @@
 # Windows installer
 
-`godot.iss` is an [Inno Setup](https://jrsoftware.org/isinfo.php) installer file
-that can be used to build a Windows installer. The generated installer is able
-to run without Administrator privileges and can optionally add Godot to the
-user's `PATH` environment variable.
+`godot.iss` builds the Enhanced Godot Project Windows x64 Mono editor installer.
+It installs per user without administrator privileges and can optionally add
+the editor directory to the user's `PATH`. Its install location and application
+identity are separate from the upstream Godot installer.
 
 To use Inno Setup on Linux, use [innoextract](https://constexpr.org/innoextract/)
 to extract the Inno Setup installer then run `ISCC.exe` using
@@ -11,7 +11,13 @@ to extract the Inno Setup installer then run `ISCC.exe` using
 
 ## Building
 
-- Place a Godot editor executable in this folder and rename it to `godot.exe`.
+- In a disposable checkout, stage the verified matching GUI and console
+  executables, `D3D12Core.dll`, `d3d12SDKLayers.dll`, and the complete
+  `GodotSharp` runtime and SDK feed beside `godot.iss`. Keep the original
+  Windows x64 Mono artifact names. Stage the pinned DirectX Agility SDK
+  license as `AgilitySDK-LICENSE.txt`.
 - Run the Inno Setup Compiler (part of the Inno Setup suite) on the `godot.iss` file.
 
-If everything succeeds, an installer will be generated in this folder.
+The installer uses the approved engine icon and includes the source checkout's
+license and upstream copyright notices. Install the .NET 10 SDK and matching
+export templates separately.

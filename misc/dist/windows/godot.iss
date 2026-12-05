@@ -1,11 +1,12 @@
-#define MyAppName "Godot Engine"
+#define MyAppName "Enhanced Godot Project"
 #define MyAppVersion "4.8"
-#define MyAppPublisher "Godot Engine contributors"
-#define MyAppURL "https://godotengine.org/"
-#define MyAppExeName "godot.exe"
+#define MyAppPublisher "Enhanced Godot Project"
+#define MyAppURL "https://github.com/ZSG-Studios/EnhancedGodotProject"
+#define MyAppExeName "godot.windows.editor.x86_64.mono.exe"
+#define MyConsoleExeName "godot.windows.editor.x86_64.mono.console.exe"
 
 [Setup]
-AppId={{60D07AAA-400E-40F5-B073-A796C34D9D78}
+AppId={{2ECFD7BA-177D-4B37-93C7-58CC0670273F}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ; Don't add "version {version}" to the installed app name in the Add/Remove Programs
@@ -15,19 +16,16 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-AppComments=Godot Engine editor
+AppComments=Enhanced Godot Project editor
 ChangesEnvironment=yes
-DefaultDirName={localappdata}\Godot
-DefaultGroupName=Godot Engine
+DefaultDirName={localappdata}\Enhanced Godot Project
+DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
-#ifdef App32Bit
-  OutputBaseFilename=godot-setup-x86
-#else
-  OutputBaseFilename=godot-setup-x86_64
-  ArchitecturesAllowed=x64
-  ArchitecturesInstallIn64BitMode=x64
-#endif
+SetupIconFile=..\..\..\platform\windows\godot.ico
+OutputBaseFilename=enhanced-godot-project-setup-x86_64
+ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=lowest
@@ -37,10 +35,17 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "modifypath"; Description: "Add Godot to PATH environment variable"
+Name: "modifypath"; Description: "Add Enhanced Godot Project to PATH"
 
 [Files]
 Source: "{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyConsoleExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "D3D12Core.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "d3d12SDKLayers.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "AgilitySDK-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "GodotSharp\*"; DestDir: "{app}\GodotSharp"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\..\COPYRIGHT.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

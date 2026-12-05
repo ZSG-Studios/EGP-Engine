@@ -512,14 +512,16 @@ Error EditorExportPlatformWindows::_add_data(const Ref<EditorExportPreset> &p_pr
 	}
 
 	String tmp_icon_path = EditorPaths::get_singleton()->get_temp_dir().path_join("_tmp.ico");
+	String processed_icon_path;
 	if (!icon_path.is_empty()) {
 		if (_process_icon(p_preset, icon_path, tmp_icon_path) != OK) {
 			add_message(EXPORT_MESSAGE_WARNING, TTR("Resources Modification"), vformat(TTR("Invalid icon file \"%s\"."), icon_path));
-			icon_path = String();
+		} else {
+			processed_icon_path = tmp_icon_path;
 		}
 	}
 
-	TemplateModifier::modify(p_preset, p_path, tmp_icon_path);
+	TemplateModifier::modify(p_preset, p_path, processed_icon_path, p_console_icon);
 
 	if (FileAccess::exists(tmp_icon_path)) {
 		DirAccess::remove_file_or_error(tmp_icon_path);

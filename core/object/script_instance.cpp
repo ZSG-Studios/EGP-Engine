@@ -84,3 +84,4 @@ Variant ScriptInstance::property_get_fallback(const StringName &, bool *r_valid)
 	}
 	return Variant();
 }
+
