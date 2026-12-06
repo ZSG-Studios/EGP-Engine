@@ -476,9 +476,6 @@ void RendererSceneRenderRD::_render_buffers_post_process_and_tonemap(const Rende
 		if (scale_mode == RSE::VIEWPORT_SCALING_3D_MODE_FSR) {
 			spatial_upscaler = fsr;
 		} else if (scale_mode == RSE::VIEWPORT_SCALING_3D_MODE_METALFX_SPATIAL) {
-#if METAL_ENABLED
-			spatial_upscaler = mfx_spatial;
-#endif
 		}
 	}
 
@@ -1886,9 +1883,6 @@ void RendererSceneRenderRD::init() {
 	if (can_use_storage) {
 		fsr = memnew(RendererRD::FSR);
 	}
-#ifdef METAL_ENABLED
-	mfx_spatial = memnew(RendererRD::MFXSpatialEffect);
-#endif
 	resolve_effects = memnew(RendererRD::Resolve(!can_use_storage));
 }
 
@@ -1903,9 +1897,6 @@ RendererSceneRenderRD::~RendererSceneRenderRD() {
 	memdelete(tone_mapper);
 	memdelete(vrs);
 	memdelete(fsr);
-#ifdef METAL_ENABLED
-	memdelete(mfx_spatial);
-#endif
 
 	memdelete(resolve_effects);
 

@@ -53,16 +53,10 @@
 #include "extensions/platform/openxr_vulkan_extension.h"
 #endif
 
-#ifdef METAL_ENABLED
-#include "extensions/platform/openxr_metal_extension.h"
-#endif
 
 #if defined(GLES3_ENABLED) && !defined(MACOS_ENABLED)
 #endif
 
-#ifdef D3D12_ENABLED
-#include "extensions/platform/openxr_d3d12_extension.h"
-#endif
 
 #include "extensions/openxr_composition_layer_depth_extension.h"
 #include "extensions/openxr_debug_utils_extension.h"
@@ -75,7 +69,7 @@
 
 #ifndef DISABLE_DEPRECATED
 #include "extensions/openxr_extension_wrapper_extension.h"
-#endif // DISABLE_DEPRECATED
+#endif
 
 #include <thirdparty/openxr/src/common/xr_linear.h>
 
@@ -1766,22 +1760,7 @@ bool OpenXRAPI::initialize(const String &p_rendering_driver) {
 		// shouldn't be possible...
 		ERR_FAIL_V(false);
 #endif
-	} else if (p_rendering_driver == "metal") {
-#ifdef METAL_ENABLED
-		graphics_extension = memnew(OpenXRMetalExtension);
-		register_extension_wrapper(graphics_extension);
-#else
-		// shouldn't be possible...
-		ERR_FAIL_V(false);
-#endif
-	} else if (p_rendering_driver == "d3d12") {
-#ifdef D3D12_ENABLED
-		graphics_extension = memnew(OpenXRD3D12Extension);
-		register_extension_wrapper(graphics_extension);
-#else
-		// shouldn't be possible...
-		ERR_FAIL_V(false);
-#endif
+
 	} else {
 		ERR_FAIL_V_MSG(false, "OpenXR: Unsupported rendering device.");
 	}

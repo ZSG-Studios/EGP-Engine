@@ -1,6 +1,6 @@
 -- Separate object targets retain duplicate-source ABI/ISA variants.
 local helpers = os.scriptdir()
-local names = {"misc", "brotli", "pcre2", "clipper2", "zlib", "minizip", "zstd", "glslang", "freetype", "graphite", "harfbuzz", "icu4c", "jpeg-common", "jpeg-8", "jpeg-12", "libpng", "libogg", "libvorbis", "libwebp", "embree-sse2", "sdl", "astcenc", "basis-universal", "manifold", "cvtt", "etcpak", "ufbx", "libktx", "psa-crypto", "mbedtls", "mbedtls-platform", "meshoptimizer", "msdfgen", "rvo2-2d", "recast", "rvo2-3d", "thorvg", "libtheora", "tinyexr", "vhacd", "xatlas", "qoa", "spirv-reflect", "fsr2", "volk", "vulkan-allocator", "d3d12ma", "re-spirv", "openxr"}
+local names = {"misc", "brotli", "pcre2", "clipper2", "zlib", "minizip", "zstd", "glslang", "freetype", "graphite", "harfbuzz", "icu4c", "jpeg-common", "jpeg-8", "jpeg-12", "libpng", "libogg", "libvorbis", "libwebp", "embree-sse2", "sdl", "astcenc", "basis-universal", "manifold", "cvtt", "etcpak", "ufbx", "libktx", "psa-crypto", "mbedtls", "mbedtls-platform", "meshoptimizer", "msdfgen", "rvo2-2d", "recast", "rvo2-3d", "thorvg", "libtheora", "tinyexr", "vhacd", "xatlas", "qoa", "spirv-reflect", "fsr2", "volk", "vulkan-allocator", "re-spirv", "openxr"}
 for _, name in ipairs(names) do
     target("egp-engine-vendor-" .. name)
         set_kind("object")
@@ -23,7 +23,7 @@ for _, name in ipairs(names) do
             local group = groups[name]
             if not group then target:set("kind", "phony"); return end
             local platform=import("spec",{rootdir=path.join(p.workspace,"egp-tools/xmake/platforms")})
-            local spec=platform.describe(target:plat(),graph.architecture(target),p.source,p.generated,{workspace=p.workspace,input_root=p.original,graphics=config.get("egp_graphics"),x11=config.get("egp_x11"),wayland=config.get("egp_wayland"),mesa_root=config.get("egp_mesa_root")})
+            local spec=platform.describe(target:plat(),graph.architecture(target),p.source,p.generated,{workspace=p.workspace,input_root=p.original,graphics=config.get("egp_graphics"),x11=config.get("egp_x11"),wayland=config.get("egp_wayland")})
             target:add("includedirs", graph.includes(p.source), spec.includedirs, group.includedirs)
             target:add("defines", graph.definitions(target:plat()), spec.defines, group.defines)
             if group.optimize then target:set("optimize", group.optimize) end
@@ -33,13 +33,17 @@ for _, name in ipairs(names) do
                 target:add("defines", "LINUXBSD_ENABLED", "UNIX_ENABLED", "_FILE_OFFSET_BITS=64")
                 target:add("cxflags", "-pipe", "-ffp-contract=off", "-msse4.2", {force = true})
                 target:add("cxxflags", "-fno-exceptions", {force = true})
-            else
+            elseif target:plat() == "windows" then
                 target:set("runtimes", "MT")
                 target:add("defines", "WINDOWS_ENABLED", "WIN32", "_WIN64", "NOMINMAX", "_HAS_EXCEPTIONS=0")
                 target:add("cxflags", "/utf-8", "/bigobj", {force = true})
                 local msvc=graph.msvc_flags()
                 target:add("cxflags",msvc.cxflags,{force=true})
                 target:add("cxxflags",msvc.cxxflags,{force=true})
+            else
+                target:add("defines", "MACOS_ENABLED", "UNIX_ENABLED")
+                target:add("cxflags", "-ffp-contract=off", "-fvisibility=hidden", {force=true})
+                target:add("cxxflags", "-fno-exceptions", {force=true})
             end
             for _, key in ipairs({"cxflags","cflags","cxxflags"}) do
                 if group[key] and #group[key]>0 then target:add(key,group[key],{force=true}) end

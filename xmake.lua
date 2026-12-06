@@ -37,8 +37,9 @@ target("egp-engine-contract")
         local vendor = import("vendor", {rootdir = helper_root})
         local config = import("core.project.config")
         local p = graph.layout(target)
-        assert(target:plat() == "linux" or target:plat() == "windows", "macOS native graph is unimplemented; Metal contract only")
-        assert(graph.architecture(target) == "x86_64", "Native Mono editor requires x86_64 (MSVC x64 alias accepted)")
+        graph.graphics()
+        assert(target:plat() == "linux" or target:plat() == "windows" or target:plat() == "macosx", "Unsupported Vulkan desktop platform")
+        assert(graph.architecture(target) == "x86_64" or (target:plat() == "macosx" and target:arch() == "arm64"), "Desktop graph requires x86_64 or Apple Silicon arm64")
         assert(config.get("egp_mono") ~= false, "Non-Mono editor variant is not implemented")
         assert(config.get("egp_precision") ~= "double", "Double precision variant acceptance is pending")
         assert(config.get("egp_accesskit") ~= true, "AccessKit recipe/acceptance is pending")
@@ -50,17 +51,8 @@ target("egp-engine-contract")
         end
         vendor.validate(p,target:plat(),graph.architecture(target),config.get("mode") or "debug")
         local platform = import("spec", {rootdir = path.join(p.workspace, "egp-tools/xmake/platforms")})
-        local spec = platform.describe(target:plat(),graph.architecture(target),p.source,p.generated,{workspace=p.workspace,input_root=p.original,graphics=config.get("egp_graphics"),x11=config.get("egp_x11"),wayland=config.get("egp_wayland"),mesa_root=config.get("egp_mesa_root")})
-        if spec.d3d12 then
-            assert(os.isfile(spec.d3d12.library),"Missing verified Mesa NIR library: "..spec.d3d12.library)
-            for _,dir in ipairs(spec.d3d12.includedirs) do
-                local paths=import("paths",{rootdir=helper_root})
-                local authored=paths.remap(dir,p.source,p.original)
-                assert(os.isdir(authored),"Missing D3D12 private include: "..authored)
-            end
-            local version=path.join(spec.d3d12.mesa_root,"godot-mesa/VERSION.info")
-            assert(os.isfile(version) and io.readfile(version):trim()==spec.d3d12.mesa_source_version,"Mesa source version does not match the pinned D3D12 contract")
-        end
+        local spec = platform.describe(target:plat(),graph.architecture(target),p.source,p.generated,{workspace=p.workspace,input_root=p.original,graphics=config.get("egp_graphics"),x11=config.get("egp_x11"),wayland=config.get("egp_wayland")})
+
     end)
 target_end()
 
@@ -82,9 +74,10 @@ target("egp-engine-generated")
         local graph = import("graph", {rootdir = helper_root})
         local config = import("core.project.config")
         local p = graph.layout(target)
+        graph.graphics()
         local python = config.get("egp_python") or (is_host("windows") and "python" or "python3")
         os.vrunv(python, {path.join(helper_root, "snapshot.py"), "--source", p.original, "--output", p.source})
-        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or target:plat(),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name}
+        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or (target:plat()=="macosx" and "macos" or target:plat()),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name}
         if config.get("egp_engine_tests") then table.insert(args,"--tests") end
         os.vrunv(python,args,{envs={PYTHONDONTWRITEBYTECODE="1",PYTHONHASHSEED="0"}})
         local platform = import("spec", {rootdir = path.join(p.workspace, "egp-tools/xmake/platforms")})
@@ -110,6 +103,7 @@ target("egp-engine")
         local graph = import("graph", {rootdir = helper_root})
         local config = import("core.project.config")
         local p = graph.layout(target)
+        graph.graphics()
         local vendors = import("vendor", {rootdir = helper_root})
         local groups = vendors.groups(p, target:plat(), graph.architecture(target), config.get("mode") or "debug")
         local ordered_groups=table.keys(groups)
@@ -135,7 +129,7 @@ target("egp-engine")
         target:set("dependir", path.join(p.base,"dependencies",target:name()))
         target:set("autogendir", path.join(p.base,"autogen",target:name()))
         local platform = import("spec", {rootdir = path.join(p.workspace, "egp-tools/xmake/platforms")})
-        local spec = platform.describe(target:plat(), graph.architecture(target), p.source, p.generated, {workspace = p.workspace, input_root = p.original, graphics = config.get("egp_graphics"), x11 = config.get("egp_x11"), wayland = config.get("egp_wayland"), mesa_root = config.get("egp_mesa_root")})
+        local spec = platform.describe(target:plat(), graph.architecture(target), p.source, p.generated, {workspace = p.workspace, input_root = p.original, graphics = config.get("egp_graphics"), x11 = config.get("egp_x11"), wayland = config.get("egp_wayland")})
         target:data_set("egp.engine.platform", spec)
         target:add("includedirs", graph.includes(p.source), spec.includedirs)
         target:add("defines", graph.definitions(target:plat()), spec.defines)
@@ -146,7 +140,7 @@ target("egp-engine")
             target:add("cxflags", "-pipe", "-ffp-contract=off", "-fvisibility=hidden", "-msse4.2", {force = true})
             target:add("cxxflags", "-fno-exceptions", {force = true})
             target:add("ldflags", "-Wl,--gc-sections", {force = true})
-        else
+        elseif target:plat() == "windows" then
             target:set("runtimes", "MT")
             target:add("defines", "_HAS_EXCEPTIONS=0")
             local msvc=graph.msvc_flags()
@@ -154,11 +148,12 @@ target("egp-engine")
             target:add("cxxflags",msvc.cxxflags,{force=true})
             if spec.cxflags then target:add("cxflags", spec.cxflags, {force = true}) end
             target:add("ldflags", "/SUBSYSTEM:WINDOWS", "/ENTRY:ShimMainCRTStartup", "/STACK:8388608", {force = true})
-        end
-        if spec.d3d12 then
-            target:add("linkdirs", spec.d3d12.linkdirs)
-            target:add("links", spec.d3d12.links)
-            target:add("syslinks", spec.d3d12.syslinks)
+        else
+            -- Apple Vulkan/KosmicKrisp source profile; compile/GPU acceptance remains separate.
+            target:add("cxflags", "-ffp-contract=off", "-fvisibility=hidden", {force=true})
+            target:add("cxxflags", "-fno-exceptions", {force=true})
+            if spec.frameworks then target:add("frameworks", spec.frameworks) end
+            if spec.cxflags then target:add("cxflags", spec.cxflags, {force=true}) end
         end
         local paths=import("paths",{rootdir=helper_root})
         local tests
@@ -167,10 +162,6 @@ target("egp-engine")
             if not (tests and tests.inline_implementations[rel]) then
             local options = graph.file_options(rel, p.source, target:plat())
             options.always_added = true
-            if spec.d3d12 and rel:find("^drivers/d3d12/") then
-                table.join2(options.includedirs, spec.d3d12.includedirs)
-                table.join2(options.defines, spec.d3d12.defines)
-            end
             if rel == "platform/windows/cpu_feature_validation.c" then options.cxflags = {"/arch:SSE2"} end
             paths.add_source(target,path.join(p.source,rel),options)
             end
@@ -188,8 +179,9 @@ target("egp-engine")
         local graph = import("graph", {rootdir = helper_root})
         local config = import("core.project.config")
         local p = graph.layout(target)
-        assert(target:plat() == "linux" or target:plat() == "windows", "macOS native graph is not implemented/validated; Metal contract only")
-        assert(graph.architecture(target) == "x86_64", "Initial native engine graph requires x86_64 (MSVC x64 alias accepted)")
+        graph.graphics()
+        assert(target:plat() == "linux" or target:plat() == "windows" or target:plat() == "macosx", "Unsupported Vulkan desktop platform")
+        assert(graph.architecture(target) == "x86_64" or (target:plat() == "macosx" and target:arch() == "arm64"), "Desktop graph requires x86_64 or Apple Silicon arm64")
         assert(config.get("egp_mono") ~= false, "This graph builds the Mono editor; egp_mono=false is unsupported")
         assert(config.get("egp_precision") ~= "double", "Double precision engine source variants are not yet accepted")
         assert(config.get("egp_accesskit") ~= true, "AccessKit dependency recipe/acceptance is pending")

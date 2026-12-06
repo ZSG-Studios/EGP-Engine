@@ -122,7 +122,7 @@
         "cache-name": "windows-xmake-mono-editor",
         "target": "editor",
         "xmake-profile": "windows-mono-editor",
-        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no d3d12=yes opengl3=no accesskit=no",
+        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no vulkan=yes opengl3=no accesskit=no",
         "build-mono": true,
         "compiler": "msvc"
       },
@@ -165,7 +165,7 @@
         "mode": "debug",
         "template": true,
         "artifact": true,
-        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no d3d12=yes opengl3=no accesskit=no",
+        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no vulkan=yes opengl3=no accesskit=no",
         "compiler": "msvc"
       },
       {
@@ -176,7 +176,7 @@
         "mode": "release",
         "template": true,
         "artifact": true,
-        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no d3d12=yes opengl3=no accesskit=no",
+        "profile-options": "module_mono_enabled=yes precision=single debug_symbols=no vulkan=yes opengl3=no accesskit=no",
         "compiler": "msvc"
       }
     ]

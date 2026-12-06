@@ -1,5 +1,5 @@
 /**************************************************************************/
-/*  d3d12_hooks.h                                                         */
+/*  rendering_context_driver_vulkan_windows.cpp                           */
 /**************************************************************************/
 /*                         This file is part of:                          */
 /*                             GODOT ENGINE                               */
@@ -28,21 +28,44 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-#pragma once
+#if defined(WINDOWS_ENABLED) && defined(VULKAN_ENABLED)
 
-#include <drivers/d3d12/godot_d3dx12.h>
+#include "rendering_context_driver_vulkan_windows.h"
 
-class D3D12Hooks {
-private:
-	static D3D12Hooks *singleton;
+#include "core/os/os.h"
 
-public:
-	D3D12Hooks();
-	virtual ~D3D12Hooks();
-	virtual D3D_FEATURE_LEVEL get_feature_level() const = 0;
-	virtual LUID get_adapter_luid() const = 0;
-	virtual void set_device(ID3D12Device *p_device) = 0;
-	virtual void set_command_queue(ID3D12CommandQueue *p_queue) = 0;
-	virtual void cleanup_device() = 0;
-	static D3D12Hooks *get_singleton() { return singleton; }
-};
+#include <drivers/vulkan/godot_vulkan.h>
+
+const char *RenderingContextDriverVulkanWindows::_get_platform_surface_extension() const {
+	return VK_KHR_WIN32_SURFACE_EXTENSION_NAME;
+}
+
+RenderingContextDriverVulkanWindows::RenderingContextDriverVulkanWindows() {
+	// Workaround for Vulkan not working on setups with AMD integrated graphics + NVIDIA dedicated GPU (GH-57708).
+	// This prevents using AMD integrated graphics with Vulkan entirely, but it allows the engine to start
+	// even on outdated/broken driver setups.
+	OS::get_singleton()->set_environment("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1", "1");
+}
+
+RenderingContextDriverVulkanWindows::~RenderingContextDriverVulkanWindows() {
+	// Does nothing.
+}
+
+RenderingContextDriver::SurfaceID RenderingContextDriverVulkanWindows::surface_create(const void *p_platform_data) {
+	const WindowPlatformData *wpd = (const WindowPlatformData *)(p_platform_data);
+
+	VkWin32SurfaceCreateInfoKHR create_info = {};
+	create_info.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+	create_info.hinstance = wpd->instance;
+	create_info.hwnd = wpd->window;
+
+	VkSurfaceKHR vk_surface = VK_NULL_HANDLE;
+	VkResult err = vkCreateWin32SurfaceKHR(instance_get(), &create_info, get_allocation_callbacks(VK_OBJECT_TYPE_SURFACE_KHR), &vk_surface);
+	ERR_FAIL_COND_V(err != VK_SUCCESS, SurfaceID());
+
+	Surface *surface = memnew(Surface);
+	surface->vk_surface = vk_surface;
+	return SurfaceID(surface);
+}
+
+#endif // WINDOWS_ENABLED && VULKAN_ENABLED

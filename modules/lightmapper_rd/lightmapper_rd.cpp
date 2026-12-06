@@ -50,9 +50,6 @@
 #if defined(VULKAN_ENABLED)
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
 #endif
-#if defined(METAL_ENABLED)
-#include "drivers/metal/rendering_context_driver_metal.h"
-#endif
 
 //uncomment this if you want to see textures from all the process saved
 //#define DEBUG_TEXTURES
@@ -660,32 +657,7 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 			solid_cell_index++;
 		}
 	}
-#if 0
-	for (int i = 0; i < grid_size; i++) {
-		for (int j = 0; j < grid_size; j++) {
-			for (int k = 0; k < grid_size; k++) {
-				uint32_t index = i * (grid_size * grid_size) + j * grid_size + k;
-				grid_indices.write[index * 2] = float(i) / grid_size * 255;
-				grid_indices.write[index * 2 + 1] = float(j) / grid_size * 255;
-			}
-		}
-	}
-#endif
 
-#if 0
-	for (int i = 0; i < grid_size; i++) {
-		Vector<uint8_t> grid_usage;
-		grid_usage.resize(grid_size * grid_size);
-		for (int j = 0; j < grid_usage.size(); j++) {
-			uint32_t ofs = i * grid_size * grid_size + j;
-			uint32_t count = grid_indices[ofs * 2];
-			grid_usage.write[j] = count > 0 ? 255 : 0;
-		}
-
-		Ref<Image> img = Image::create_from_data(grid_size, grid_size, false, Image::FORMAT_L8, grid_usage);
-		img->save_png("res://grid_layer_" + itos(1000 + i).substr(1, 3) + ".png");
-	}
-#endif
 
 	/*****************************/
 	/*** CREATE GPU STRUCTURES ***/
@@ -1136,10 +1108,6 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	RenderingContextDriver *rcd = nullptr;
 	RenderingDevice *rd = RenderingServer::get_singleton()->create_local_rendering_device();
 	if (rd == nullptr) {
-#if defined(METAL_ENABLED)
-		rcd = memnew(RenderingContextDriverMetal);
-		rd = memnew(RenderingDevice);
-#endif
 #if defined(VULKAN_ENABLED)
 		if (rcd == nullptr) {
 			rcd = memnew(RenderingContextDriverVulkan);
@@ -2149,18 +2117,6 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 		}
 	}
 
-#if 0
-	for (int i = 0; i < probe_positions.size(); i++) {
-		Ref<Image> img = Image::create_empty(6, 4, false, Image::FORMAT_RGB8);
-		for (int j = 0; j < 6; j++) {
-			Vector<uint8_t> s = rd->texture_get_data(lightprobe_tex, i * 6 + j);
-			Ref<Image> img2 = Image::create_from_data(2, 2, false, Image::FORMAT_RGBAF, s);
-			img2->convert(Image::FORMAT_RGB8);
-			img->blit_rect(img2, Rect2i(0, 0, 2, 2), Point2i((j % 3) * 2, (j / 3) * 2));
-		}
-		img->save_png("res://3_light_probe_" + itos(i) + ".png");
-	}
-#endif
 
 	/* DENOISE */
 

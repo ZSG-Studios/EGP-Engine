@@ -38,12 +38,8 @@
 #ifdef VULKAN_ENABLED
 #define XR_USE_GRAPHICS_API_VULKAN
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
-#endif // VULKAN_ENABLED
+#endif
 
-#ifdef METAL_ENABLED
-#define XR_USE_GRAPHICS_API_METAL
-#include "drivers/metal/rendering_context_driver_metal.h"
-#endif // METAL_ENABLED
 
 #if defined(GLES3_ENABLED) && !defined(MACOS_ENABLED)
 #ifdef ANDROID_ENABLED
@@ -54,41 +50,37 @@
 #include <GLES3/gl3ext.h>
 #else
 #define XR_USE_GRAPHICS_API_OPENGL
-#endif // ANDROID_ENABLED
+#endif
 #if defined(LINUXBSD_ENABLED) && defined(EGL_ENABLED)
 #ifdef GLAD_ENABLED
 #include <thirdparty/glad/glad/egl.h>
 #else
 #include <EGL/egl.h>
-#endif // GLAD_ENABLED
-#endif // defined(LINUXBSD_ENABLED) && defined(EGL_ENABLED)
+#endif
+#endif
 #ifdef X11_ENABLED
 #define GL_GLEXT_PROTOTYPES 1
 #define GL3_PROTOTYPES 1
 #include <thirdparty/glad/glad/gl.h>
 #include <thirdparty/glad/glad/glx.h>
-#endif // X11_ENABLED
-#endif // defined(GLES3_ENABLED) && !defined(MACOS_ENABLED)
+#endif
+#endif
 
-#ifdef D3D12_ENABLED
-#define XR_USE_GRAPHICS_API_D3D12
-#include "drivers/d3d12/rendering_context_driver_d3d12.h"
-#endif // D3D12_ENABLED
 
 #ifdef X11_ENABLED
 #include <X11/Xlib.h>
-#endif // X11_ENABLED
+#endif
 
 #ifdef WINDOWS_ENABLED
 #define COM_NO_WINDOWS_H
 #include <objbase.h>
 #include <unknwn.h> // codespell:ignore unknwn
-#endif // WINDOWS_ENABLED
+#endif
 
 #ifdef ANDROID_ENABLED
 // The jobject type from jni.h is used by openxr_platform.h on Android.
 #include <jni.h>
-#endif // ANDROID_ENABLED
+#endif
 
 // Include platform dependent structs.
 #include <openxr/openxr_platform.h>

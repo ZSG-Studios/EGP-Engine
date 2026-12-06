@@ -41,14 +41,21 @@ function modules(original)
     return names
 end
 
+function graphics()
+    local selected=import("core.project.config").get("egp_graphics") or "auto"
+    assert(selected=="auto" or selected=="vulkan", "Only Vulkan graphics is supported; dummy remains available for headless runs")
+    return "vulkan"
+end
+
 function firstparty(original, plat)
+    graphics()
     local result = {}
     local function add(pattern)
         for _, file in ipairs(os.files(path.join(original, pattern))) do
             local relative = path.relative(file, original):gsub("\\", "/")
             local platform_shader = relative:match("shader_baker_export_plugin_platform_(%w+)%.cpp$")
             local openxr_graphics = relative:match("^modules/openxr/extensions/platform/openxr_(%w+)_extension%.cpp$")
-            local driver = plat == "linux" and "vulkan" or "d3d12"
+            local driver = "vulkan"
             if not file:find("%.gen%.") and not relative:find("/tests/") and not relative:find("/%.scu/")
                 and not relative:find("^modules/text_server_adv/icu_data/")
                 and (profile().tools or not relative:find("/editor/"))
@@ -62,22 +69,25 @@ function firstparty(original, plat)
     for _, component in ipairs(profile().tools and {"core", "main", "scene", "servers", "editor"} or {"core", "main", "scene", "servers"}) do add(component .. "/**.cpp") end
     for _, name in ipairs(modules(original)) do
         if name == "camera" then
-            for _, rel in ipairs(plat == "linux" and {"register_types.cpp", "camera_linux.cpp", "camera_feed_linux.cpp", "buffer_decoder.cpp"} or {"register_types.cpp", "camera_win.cpp"}) do
+            for _, rel in ipairs(plat == "linux" and {"register_types.cpp", "camera_linux.cpp", "camera_feed_linux.cpp", "buffer_decoder.cpp"} or (plat == "macosx" and {"register_types.cpp", "camera_apple.mm"} or {"register_types.cpp", "camera_win.cpp"})) do
                 table.insert(result, "modules/camera/" .. rel)
             end
         else
             add("modules/" .. name .. "/**.cpp")
         end
     end
-    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "d3d12", "sdl", "png"}
+    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or (plat == "macosx" and {"unix", "apple", "coreaudio", "coremidi", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png"})
     add("drivers/*.cpp")
-    for _, driver in ipairs(drivers) do add("drivers/" .. driver .. "/**.cpp") end
+    for _, driver in ipairs(drivers) do
+        add("drivers/" .. driver .. "/**.cpp")
+        if plat == "macosx" then add("drivers/" .. driver .. "/**.mm") end
+    end
     if plat == "linux" then
         add("drivers/alsa/*-so_wrap.c")
         add("drivers/pulseaudio/*-so_wrap.c")
         for _, name in ipairs({"fontconfig", "speechd", "dbus"}) do table.insert(result, "platform/linuxbsd/" .. name .. "-so_wrap.c") end
         table.insert(result, "platform/linuxbsd/tts_linux.cpp")
-    else
+    elseif plat == "windows" then
         table.insert(result, "platform/windows/cpu_feature_validation.c")
         table.insert(result, profile().tools and "platform/windows/godot_res.rc" or "platform/windows/godot_res_template.rc")
     end
@@ -158,7 +168,9 @@ function file_options(relative, source, plat)
         if plat == "linux" then
             define("XR_OS_LINUX", "XR_USE_GRAPHICS_API_VULKAN", "XR_USE_PLATFORM_XLIB")
         elseif plat == "windows" then
-            define("XR_OS_WINDOWS", "NOMINMAX", "XR_USE_PLATFORM_WIN32", "XR_USE_GRAPHICS_API_D3D12")
+            define("XR_OS_WINDOWS", "NOMINMAX", "XR_USE_PLATFORM_WIN32", "XR_USE_GRAPHICS_API_VULKAN")
+        elseif plat == "macosx" then
+            define("XR_USE_GRAPHICS_API_VULKAN")
         end
     elseif relative:find("^modules/raycast/") then inc("embree/include"); define("EMBREE_TARGET_SSE2", "EMBREE_LOWEST_ISA", "TASKING_INTERNAL")
     elseif relative:find("^modules/svg/") then inc("thorvg/inc"); define("TVG_STATIC", "THORVG_FILE_IO_SUPPORT", "THORVG_WEBP_LOADER_SUPPORT", "THORVG_JPG_LOADER_SUPPORT")

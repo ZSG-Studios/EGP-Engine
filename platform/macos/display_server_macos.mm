@@ -70,14 +70,15 @@
 // Rendering drivers - include after general Godot deps as they imply system includes
 // which may need precise ordering.
 
+#if defined(RD_ENABLED) && defined(VULKAN_ENABLED)
+#include "rendering_context_driver_vulkan_macos.h"
+#endif
+
 #if defined(RD_ENABLED)
 #include "servers/rendering/renderer_rd/renderer_compositor_rd.h"
 #include "servers/rendering/rendering_device.h"
 
-#if defined(METAL_ENABLED)
-#import "drivers/metal/rendering_context_driver_metal.h"
 #endif
-#endif // RD_ENABLED
 
 #ifdef TOOLS_ENABLED
 #import "macos_quartz_core_spi.h"
@@ -169,18 +170,10 @@ DisplayServerEnums::WindowID DisplayServerMacOS::_create_window(DisplayServerEnu
 			[layer setBackgroundColor:bg_color.CGColor];
 		}
 
-#if defined(RD_ENABLED)
+#if defined(RD_ENABLED) && defined(VULKAN_ENABLED)
 		if (rendering_context) {
-			union {
-#ifdef METAL_ENABLED
-				RenderingContextDriverMetal::WindowPlatformData metal;
-#endif
-			} wpd;
-#ifdef METAL_ENABLED
-			if (rendering_driver == "metal") {
-				wpd.metal.layer = (__bridge CA::MetalLayer *)layer;
-			}
-#endif
+			RenderingContextDriverVulkanMacOS::WindowPlatformData wpd = {};
+			wpd.layer_ptr = (CAMetalLayer *const *)&layer;
 			Error err = rendering_context->window_create(window_id_counter, &wpd);
 
 			if (err != OK) {
@@ -3440,10 +3433,10 @@ DisplayServer *DisplayServerMacOS::create_func(const String &p_rendering_driver,
 
 Vector<String> DisplayServerMacOS::get_rendering_drivers_func() {
 	Vector<String> drivers;
-
-#if defined(METAL_ENABLED)
-	drivers.push_back("metal");
+#if defined(RD_ENABLED) && defined(VULKAN_ENABLED)
+	drivers.push_back("vulkan");
 #endif
+
 	drivers.push_back("dummy");
 
 	return drivers;
@@ -3709,14 +3702,15 @@ DisplayServerMacOS::DisplayServerMacOS(const String &p_rendering_driver, Display
 
 	rendering_driver = p_rendering_driver;
 
-#if defined(RD_ENABLED)
-#if defined(METAL_ENABLED)
-	if (rendering_driver == "metal") {
-		rendering_context = memnew(RenderingContextDriverMetal);
+#if defined(RD_ENABLED) && defined(VULKAN_ENABLED)
+	if (rendering_driver == "vulkan") {
+		rendering_context = memnew(RenderingContextDriverVulkanMacOS);
 	}
 #endif
 
-	if (!rendering_context && rendering_driver == "metal") {
+#if defined(RD_ENABLED)
+
+	if (!rendering_context && rendering_driver != "dummy") {
 		r_error = ERR_CANT_CREATE;
 		ERR_FAIL_MSG("Could not initialize " + rendering_driver);
 	}

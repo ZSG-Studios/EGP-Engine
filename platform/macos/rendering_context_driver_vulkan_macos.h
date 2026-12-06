@@ -1,5 +1,5 @@
 /**************************************************************************/
-/*  shader_baker_export_plugin_platform_d3d12.h                           */
+/*  rendering_context_driver_vulkan_macos.h                               */
 /**************************************************************************/
 /*                         This file is part of:                          */
 /*                             GODOT ENGINE                               */
@@ -30,16 +30,26 @@
 
 #pragma once
 
-#include "editor/export/shader_baker/shader_baker_export_plugin.h"
+#ifdef VULKAN_ENABLED
 
-class ShaderBakerExportPluginPlatformD3D12 : public ShaderBakerExportPluginPlatform {
-	GDCLASS(ShaderBakerExportPluginPlatformD3D12, ShaderBakerExportPluginPlatform);
+#include "drivers/vulkan/rendering_context_driver_vulkan.h"
 
+#import <QuartzCore/CAMetalLayer.h>
+
+class RenderingContextDriverVulkanMacOS : public RenderingContextDriverVulkan {
 private:
-	void *lib_d3d12 = nullptr;
+	virtual const char *_get_platform_surface_extension() const override final;
+
+protected:
+	SurfaceID surface_create(const void *p_platform_data) override final;
 
 public:
-	virtual RenderingShaderContainerFormat *create_shader_container_format(const Ref<EditorExportPlatform> &p_platform, const Ref<EditorExportPreset> &p_preset) override;
-	virtual bool matches_driver(const String &p_driver) override;
-	virtual ~ShaderBakerExportPluginPlatformD3D12() override;
+	struct WindowPlatformData {
+		CAMetalLayer *const *layer_ptr;
+	};
+
+	RenderingContextDriverVulkanMacOS();
+	~RenderingContextDriverVulkanMacOS();
 };
+
+#endif // VULKAN_ENABLED

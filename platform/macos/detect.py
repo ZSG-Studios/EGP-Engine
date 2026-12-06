@@ -80,9 +80,8 @@ def get_doc_path():
 def get_flags():
     return {
         "arch": detect_arch(),
-        "vulkan": False,
-        "metal": True,
-        "supported": ["library", "metal", "mono"],
+        "vulkan": True,
+        "supported": ["library", "vulkan", "mono"],
     }
 
 
@@ -296,21 +295,13 @@ def configure(env: "SConsEnvironment"):
     )
     env.Append(LIBS=["pthread", "z"])
 
-    extra_frameworks = set()
-
     env.Append(LINKFLAGS=["-rpath", "@executable_path/../Frameworks", "-rpath", "@executable_path"])
 
-    if env["metal"] and env["arch"] != "arm64":
-        print_warning("Target architecture '{}' does not support the Metal rendering driver".format(env["arch"]))
-        env["metal"] = False
-
-    if env["metal"]:
-        env.AppendUnique(CPPDEFINES=["METAL_ENABLED"])
-        extra_frameworks.add("Metal")
-        extra_frameworks.add("MetalKit")
-        extra_frameworks.add("MetalFX")
-        env.Prepend(CPPPATH=["#thirdparty/spirv-cross"])
-
-    if len(extra_frameworks) > 0:
-        frameworks = [item for key in sorted(extra_frameworks) for item in ["-framework", key]]
-        env.Append(LINKFLAGS=frameworks)
+    if env["vulkan"]:
+        env.AppendUnique(CPPDEFINES=["VULKAN_ENABLED", "VK_USE_PLATFORM_METAL_EXT"])
+        env.Prepend(CPPPATH=["#thirdparty/vulkan", "#thirdparty/vulkan/include"])
+        if env["use_volk"]:
+            env.AppendUnique(CPPDEFINES=["USE_VOLK"])
+            env.Prepend(CPPPATH=["#thirdparty/volk"])
+        else:
+            env.Append(LIBS=["vulkan"])

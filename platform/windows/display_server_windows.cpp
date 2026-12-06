@@ -30,6 +30,10 @@
 
 #include "display_server_windows.h"
 
+#ifdef VULKAN_ENABLED
+#include "rendering_context_driver_vulkan_windows.h"
+#endif
+
 #include "drop_target_windows.h"
 #include "key_mapping_windows.h"
 #include "native_menu_windows.h"
@@ -59,11 +63,6 @@
 #include "drivers/sdl/joypad_sdl.h"
 #endif
 
-#if defined(D3D12_ENABLED)
-#include "drivers/d3d12/rendering_context_driver_d3d12.h"
-
-#include <dxgi1_6.h>
-#endif
 
 #include <avrt.h>
 #include <dwmapi.h>
@@ -1725,41 +1724,6 @@ Ref<Image> DisplayServerWindows::screen_get_image_rect(const Rect2i &p_rect) con
 	return img;
 }
 
-#ifdef D3D12_ENABLED
-static bool _get_monitor_desc(HMONITOR p_monitor, IDXGIFactory2 *dxgi_factory, DXGI_OUTPUT_DESC1 &r_Desc) {
-	r_Desc = {};
-
-	// Note: As of August, 2025 Microsoft's sample code only checks the default
-	// adapter, but sometimes p_monitor may belong to another adapter.
-	Microsoft::WRL::ComPtr<IDXGIAdapter1> dxgiAdapter;
-	UINT adapter_i = 0;
-	while (dxgi_factory->EnumAdapters1(adapter_i, &dxgiAdapter) == S_OK) {
-		Microsoft::WRL::ComPtr<IDXGIOutput> dxgiOutput;
-		DXGI_OUTPUT_DESC1 desc1;
-		UINT output_i = 0;
-		while (dxgiAdapter->EnumOutputs(output_i, &dxgiOutput) != DXGI_ERROR_NOT_FOUND) {
-			Microsoft::WRL::ComPtr<IDXGIOutput6> output6;
-			if (FAILED(dxgiOutput.As(&output6))) {
-				continue;
-			}
-
-			if (FAILED(output6->GetDesc1(&desc1))) {
-				continue;
-			}
-
-			if (desc1.Monitor == p_monitor) {
-				r_Desc = desc1;
-				return true;
-			}
-
-			output_i++;
-		}
-		adapter_i++;
-	}
-
-	return false;
-}
-#endif // D3D12_ENABLED
 
 // Store a list of displays that have failed to get their SDR white level so we don't spam the error log.
 static HashSet<Vector3i> displays_with_white_level_error;
@@ -1913,7 +1877,7 @@ DisplayServerEnums::WindowID DisplayServerWindows::create_sub_window(DisplayServ
 
 	bool no_redirection_bitmap = false;
 #ifdef DCOMP_ENABLED
-	no_redirection_bitmap = OS::get_singleton()->is_layered_allowed() && rendering_driver == "d3d12";
+	no_redirection_bitmap = false;
 #endif
 
 	DisplayServerEnums::WindowID window_id = window_id_counter;
@@ -3545,21 +3509,6 @@ DisplayServerWindows::ScreenHdrData DisplayServerWindows::_get_screen_hdr_data(D
 			return data;
 		}
 
-#ifdef D3D12_ENABLED
-		// A dynamic cast is used here because the rendering context is not an Object and Object:cast is not supported.
-		RenderingContextDriverD3D12 *rendering_context_d3d12 = dynamic_cast<RenderingContextDriverD3D12 *>(rendering_context);
-		if (rendering_context_d3d12) {
-			IDXGIFactory2 *dxgi_factory = rendering_context_d3d12->dxgi_factory_get();
-
-			DXGI_OUTPUT_DESC1 desc;
-			if (_get_monitor_desc(monitor, dxgi_factory, desc)) {
-				data.hdr_supported = desc.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
-				data.min_luminance = desc.MinLuminance;
-				data.max_luminance = desc.MaxLuminance;
-				data.max_average_luminance = desc.MaxFullFrameLuminance;
-			}
-		}
-#endif // D3D12_ENABLED
 
 		if (p_include_sdr_white_level) {
 			uint32_t path_count = 0;
@@ -3633,7 +3582,7 @@ void DisplayServerWindows::_update_hdr_output_for_window(DisplayServerEnums::Win
 			_send_window_event(p_window_data, DisplayServerEnums::WINDOW_EVENT_OUTPUT_MAX_LINEAR_VALUE_CHANGED);
 		}
 	}
-#endif // RD_ENABLED
+#endif
 }
 
 void DisplayServerWindows::_legacy_update_hdr_output_for_tracked_windows(bool p_include_sdr_white_level) {
@@ -7552,16 +7501,10 @@ Error DisplayServerWindows::_create_rendering_context_window(DisplayServerEnums:
 
 	WindowData &wd = windows[p_window_id];
 
-	union {
-#ifdef D3D12_ENABLED
-		RenderingContextDriverD3D12::WindowPlatformData d3d12;
-#endif
-	} wpd;
-#ifdef D3D12_ENABLED
-	if (p_rendering_driver == "d3d12") {
-		wpd.d3d12.window = wd.hWnd;
-	}
-#endif
+#ifdef VULKAN_ENABLED
+	RenderingContextDriverVulkanWindows::WindowPlatformData wpd;
+	wpd.instance = GetModuleHandle(nullptr);
+	wpd.window = wd.hWnd;
 
 	Error err = rendering_context->window_create(p_window_id, &wpd);
 	ERR_FAIL_COND_V_MSG(err != OK, err, vformat("Failed to create %s window.", p_rendering_driver));
@@ -7571,6 +7514,9 @@ Error DisplayServerWindows::_create_rendering_context_window(DisplayServerEnums:
 	wd.rendering_context_window_created = true;
 
 	return OK;
+#else
+	return ERR_UNAVAILABLE;
+#endif
 }
 
 void DisplayServerWindows::_destroy_rendering_context_window(DisplayServerEnums::WindowID p_window_id) {
@@ -7694,6 +7640,11 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 	mouse_mode = DisplayServerEnums::MOUSE_MODE_VISIBLE;
 
 	rendering_driver = p_rendering_driver;
+#ifdef VULKAN_ENABLED
+	if (rendering_driver == "vulkan") {
+		rendering_context = memnew(RenderingContextDriverVulkanWindows);
+	}
+#endif
 
 	native_menu = memnew(NativeMenuWindows);
 
@@ -7920,16 +7871,9 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 	bool cur_no_redirection_bitmap_value = false;
 
 #ifdef RD_ENABLED
-	if (rendering_driver == "d3d12") {
-#ifdef D3D12_ENABLED
-		rendering_context = memnew(RenderingContextDriverD3D12);
-		tested_drivers.set_flag(DRIVER_ID_RD_D3D12);
-#endif
+	if (rendering_driver == "vulkan") {
 		if (rendering_context != nullptr) {
 			if (rendering_context->initialize() == OK) {
-#ifdef DCOMP_ENABLED
-				cur_no_redirection_bitmap_value = OS::get_singleton()->is_layered_allowed();
-#endif
 				if (_create_window(DisplayServerEnums::MAIN_WINDOW_ID, p_mode, p_flags, Rect2i(window_position, p_resolution), false, DisplayServerEnums::INVALID_WINDOW_ID, parent_hwnd, cur_no_redirection_bitmap_value) != OK) {
 					r_error = ERR_UNAVAILABLE;
 					ERR_FAIL_MSG("Failed to create main window.");
@@ -8048,10 +7992,10 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 
 Vector<String> DisplayServerWindows::get_rendering_drivers_func() {
 	Vector<String> drivers;
-
-#ifdef D3D12_ENABLED
-	drivers.push_back("d3d12");
+#ifdef VULKAN_ENABLED
+	drivers.push_back("vulkan");
 #endif
+
 	drivers.push_back("dummy");
 
 	return drivers;

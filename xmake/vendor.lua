@@ -58,7 +58,7 @@ end
 function validate(p, plat, arch, mode)
     local selected = groups(p,plat,arch,mode)
     local required = {"misc","brotli","pcre2","clipper2","zlib","minizip","zstd","glslang","freetype","graphite","harfbuzz","icu4c","jpeg-common","jpeg-8","jpeg-12","libpng","libogg","libvorbis","libwebp","embree-sse2","sdl","astcenc","basis-universal","manifold","cvtt","etcpak","ufbx","libktx","psa-crypto","mbedtls","mbedtls-platform","meshoptimizer","msdfgen","rvo2-2d","recast","rvo2-3d","thorvg","libtheora","tinyexr","vhacd","xatlas","qoa","spirv-reflect","fsr2","openxr"}
-    if plat == "linux" then table.join2(required,{"volk","vulkan-allocator","re-spirv"}) else table.insert(required,"d3d12ma") end
+    table.join2(required,{"volk","vulkan-allocator","re-spirv"})
     for _,name in ipairs(required) do
         local group = selected[name]
         assert(group and #group.files>0,"Required engine source group missing/empty: "..name.."; complete Worker3/Worker5 metadata before native build")

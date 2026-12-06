@@ -197,13 +197,7 @@
 #include "editor/shader/shader_baker/shader_baker_export_plugin_platform_vulkan.h"
 #endif
 
-#ifdef D3D12_ENABLED
-#include "editor/shader/shader_baker/shader_baker_export_plugin_platform_d3d12.h"
-#endif
 
-#ifdef METAL_ENABLED
-#include "editor/shader/shader_baker/shader_baker_export_plugin_platform_metal.h"
-#endif
 #endif // RD_ENABLED
 
 #ifndef PHYSICS_2D_DISABLED
@@ -6231,10 +6225,7 @@ String EditorNode::_get_system_info() const {
 	}
 	if (driver_name == "vulkan") {
 		driver_name = "Vulkan";
-	} else if (driver_name == "d3d12") {
-		driver_name = "Direct3D 12";
-	} else if (driver_name == "metal") {
-		driver_name = "Metal";
+
 	}
 
 	// Join info.
@@ -8475,7 +8466,7 @@ HashMap<String, Variant> EditorNode::get_initial_settings() {
 	settings["gui/common/auto_focus_strategy"] = Control::AutoFocusStrategy::STRATEGY_BALLOON;
 	settings["input_devices/joypads/ignore_joypad_on_unfocused_application"] = true;
 	settings["physics/3d/physics_engine"] = "DEFAULT";
-	settings["rendering/rendering_device/driver.windows"] = "d3d12";
+	settings["rendering/rendering_device/driver.windows"] = "vulkan";
 	settings["rendering/lights_and_shadows/multi_bounce_occlusion/enabled"] = true;
 	return settings;
 }
@@ -9639,17 +9630,7 @@ EditorNode::EditorNode() {
 	shader_baker_export_plugin->add_platform(shader_baker_export_plugin_platform_vulkan);
 #endif
 
-#ifdef D3D12_ENABLED
-	Ref<ShaderBakerExportPluginPlatformD3D12> shader_baker_export_plugin_platform_d3d12;
-	shader_baker_export_plugin_platform_d3d12.instantiate();
-	shader_baker_export_plugin->add_platform(shader_baker_export_plugin_platform_d3d12);
-#endif
 
-#ifdef METAL_ENABLED
-	Ref<ShaderBakerExportPluginPlatformMetal> shader_baker_export_plugin_platform_metal;
-	shader_baker_export_plugin_platform_metal.instantiate();
-	shader_baker_export_plugin->add_platform(shader_baker_export_plugin_platform_metal);
-#endif
 
 	EditorExport::get_singleton()->add_export_plugin(shader_baker_export_plugin);
 #endif // RD_ENABLED

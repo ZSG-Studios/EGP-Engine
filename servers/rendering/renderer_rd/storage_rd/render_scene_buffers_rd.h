@@ -37,9 +37,6 @@
 #include "servers/rendering/rendering_device.h"
 #include "servers/rendering/storage/render_scene_buffers.h"
 
-#ifdef METAL_ENABLED
-#include "servers/rendering/renderer_rd/effects/metal_fx.h"
-#endif
 
 #define RB_SCOPE_BUFFERS SNAME("render_buffers")
 #define RB_SCOPE_VRS SNAME("VRS")
@@ -87,9 +84,6 @@ private:
 	float texture_mipmap_bias = 0.0f;
 	RSE::ViewportAnisotropicFiltering anisotropic_filtering_level = RSE::VIEWPORT_ANISOTROPY_4X;
 
-#ifdef METAL_ENABLED
-	RendererRD::MFXSpatialContext *mfx_spatial_context = nullptr;
-#endif
 
 	// Aliasing settings
 	RSE::ViewportMSAA msaa_3d = RSE::VIEWPORT_MSAA_DISABLED;
@@ -208,10 +202,6 @@ public:
 	virtual void set_anisotropic_filtering_level(RSE::ViewportAnisotropicFiltering p_anisotropic_filtering_level) override;
 	virtual void set_use_debanding(bool p_use_debanding) override;
 
-#ifdef METAL_ENABLED
-	void ensure_mfx(RendererRD::MFXSpatialEffect *p_effect);
-	_FORCE_INLINE_ RendererRD::MFXSpatialContext *get_mfx_spatial_context() const { return mfx_spatial_context; }
-#endif
 
 	// Named Textures
 
@@ -473,7 +463,7 @@ private:
 
 	static void _bind_compatibility_methods();
 
-#endif // DISABLE_DEPRECATED
+#endif
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Everything after this needs to be re-evaluated, this is all old implementation

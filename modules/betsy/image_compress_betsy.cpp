@@ -49,9 +49,6 @@
 #if defined(VULKAN_ENABLED)
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
 #endif
-#if defined(METAL_ENABLED)
-#include "drivers/metal/rendering_context_driver_metal.h"
-#endif
 
 static Mutex betsy_mutex;
 static BetsyCompressor *betsy = nullptr;
@@ -102,16 +99,12 @@ void BetsyCompressor::_init() {
 	RenderingDevice *rd = RenderingServer::get_singleton()->create_local_rendering_device();
 
 	if (rd == nullptr) {
-#if defined(METAL_ENABLED)
-		rcd = memnew(RenderingContextDriverMetal);
-		rd = memnew(RenderingDevice);
-#endif // METAL_ENABLED
 #if defined(VULKAN_ENABLED)
 		if (rcd == nullptr) {
 			rcd = memnew(RenderingContextDriverVulkan);
 			rd = memnew(RenderingDevice);
 		}
-#endif // VULKAN_ENABLED
+#endif
 		if (rcd != nullptr && rd != nullptr) {
 			Error err = rcd->initialize();
 			if (err == OK) {
