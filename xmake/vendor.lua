@@ -2,6 +2,7 @@
 local module_dir = os.scriptdir()
 local cache = {}
 function groups(p, plat, arch, mode)
+    import("graph", {rootdir = module_dir}).platform(plat)
     local key = table.concat({p.original,p.source,plat,arch,mode}, "|")
     if cache[key] then return cache[key] end
     local recipe_path = path.join(p.workspace,"egp-tools/xmake/dependencies")

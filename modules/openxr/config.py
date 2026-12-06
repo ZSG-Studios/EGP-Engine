@@ -1,5 +1,5 @@
 def can_build(env, platform):
-    if platform in ("linuxbsd", "windows", "android", "macos"):
+    if platform in ("linuxbsd", "windows"):
         return not env["disable_xr"]
     else:
         # Not supported on these platforms.

@@ -45,14 +45,6 @@
 #include "drivers/unix/net_socket_unix.h"
 #endif
 
-#if defined(__APPLE__)
-#include <mach-o/dyld.h>
-#include <mach/host_info.h>
-#include <mach/mach.h>
-#include <mach/mach_host.h>
-#include <mach/mach_time.h>
-#include <sys/sysctl.h>
-#endif
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
 #include <sys/param.h>
@@ -98,16 +90,6 @@
 
 /// Clock Setup function (used by get_ticks_usec)
 static uint64_t _clock_start = 0;
-#if defined(__APPLE__)
-static double _clock_scale = 0;
-static void _setup_clock() {
-	mach_timebase_info_data_t info;
-	kern_return_t ret = mach_timebase_info(&info);
-	ERR_FAIL_COND_MSG(ret != 0, "OS CLOCK IS NOT WORKING!");
-	_clock_scale = ((double)info.numer / (double)info.denom) / 1000.0;
-	_clock_start = mach_absolute_time() * _clock_scale;
-}
-#else
 #if defined(CLOCK_MONOTONIC_RAW) && !defined(WEB_ENABLED) // This is a better clock on Linux.
 #define GODOT_CLOCK CLOCK_MONOTONIC_RAW
 #else
@@ -118,7 +100,6 @@ static void _setup_clock() {
 	ERR_FAIL_COND_MSG(clock_gettime(GODOT_CLOCK, &tv_now) != 0, "OS CLOCK IS NOT WORKING!");
 	_clock_start = ((uint64_t)tv_now.tv_nsec / 1000L) + (uint64_t)tv_now.tv_sec * 1000000L;
 }
-#endif
 
 struct sigaction old_action;
 
@@ -349,15 +330,11 @@ void OS_Unix::delay_usec(uint32_t p_usec) const {
 }
 
 uint64_t OS_Unix::get_ticks_usec() const {
-#if defined(__APPLE__)
-	uint64_t longtime = mach_absolute_time() * _clock_scale;
-#else
 	// Unchecked return. Static analyzers might complain.
 	// If _setup_clock() succeeded, we assume clock_gettime() works.
 	struct timespec tv_now = { 0, 0 };
 	clock_gettime(GODOT_CLOCK, &tv_now);
 	uint64_t longtime = ((uint64_t)tv_now.tv_nsec / 1000L) + (uint64_t)tv_now.tv_sec * 1000000L;
-#endif
 	longtime -= _clock_start;
 
 	return longtime;
@@ -371,43 +348,7 @@ Dictionary OS_Unix::get_memory_info() const {
 	meminfo["available"] = -1;
 	meminfo["stack"] = -1;
 
-#if defined(__APPLE__)
-	int64_t phy_mem = 0;
-	size_t len = sizeof(phy_mem);
-	if (sysctlbyname("hw.memsize", &phy_mem, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get hw.memsize, error code: %d - %s", errno, strerror(errno)));
-	}
-
-	mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
-	vm_statistics64_data_t vmstat;
-	if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vmstat, &count) != KERN_SUCCESS) {
-		ERR_PRINT("Could not get host vm statistics.");
-	}
-	int64_t used = (vmstat.active_count + vmstat.inactive_count + vmstat.speculative_count + vmstat.wire_count + vmstat.compressor_page_count - vmstat.purgeable_count - vmstat.external_page_count) * (int64_t)vm_page_size;
-
-#if !defined(APPLE_EMBEDDED_ENABLED)
-	struct xsw_usage swap_used = {};
-	len = sizeof(swap_used);
-	if (sysctlbyname("vm.swapusage", &swap_used, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get vm.swapusage, error code: %d - %s", errno, strerror(errno)));
-	}
-#endif
-
-	if (phy_mem != 0) {
-		meminfo["physical"] = phy_mem;
-	}
-	if (used != 0) {
-		meminfo["free"] = phy_mem - used;
-	}
-#if defined(APPLE_EMBEDDED_ENABLED)
-	meminfo["available"] = meminfo["free"];
-#else
-	if (swap_used.xsu_avail + (phy_mem - used) != 0) {
-		meminfo["available"] = swap_used.xsu_avail + (phy_mem - used);
-	}
-#endif
-
-#elif defined(__FreeBSD__)
+#if defined(__FreeBSD__)
 	int pagesize = 0;
 	size_t len = sizeof(pagesize);
 	if (sysctlbyname("vm.stats.vm.v_page_size", &pagesize, &len, nullptr, 0) < 0) {
@@ -554,15 +495,9 @@ Dictionary OS_Unix::get_memory_info() const {
 
 #if !defined(__GLIBC__) && !defined(WEB_ENABLED)
 void OS_Unix::_load_iconv() {
-#if defined(MACOS_ENABLED) || defined(IOS_ENABLED)
-	String iconv_lib_aliases[] = { "/usr/lib/libiconv.2.dylib" };
-	String iconv_func_aliases[] = { "iconv" };
-	String charset_lib_aliases[] = { "/usr/lib/libcharset.1.dylib" };
-#else
 	String iconv_lib_aliases[] = { "", "libiconv.2.so", "libiconv.so" };
 	String iconv_func_aliases[] = { "libiconv", "iconv", "bsd_iconv", "rpl_iconv" };
 	String charset_lib_aliases[] = { "", "libcharset.1.so", "libcharset.so" };
-#endif
 
 	for (size_t i = 0; i < sizeof(iconv_lib_aliases) / sizeof(iconv_lib_aliases[0]); i++) {
 		void *iconv_lib = iconv_lib_aliases[i].is_empty() ? RTLD_NEXT : dlopen(iconv_lib_aliases[i].utf8().get_data(), RTLD_NOW);
@@ -1149,21 +1084,6 @@ String OS_Unix::get_executable_path() const {
 	}
 
 	return String::utf8(buf);
-#elif defined(__APPLE__)
-	char temp_path[1];
-	uint32_t buff_size = 1;
-	_NSGetExecutablePath(temp_path, &buff_size);
-
-	char *resolved_path = new char[buff_size + 1];
-
-	if (_NSGetExecutablePath(resolved_path, &buff_size) == 1) {
-		WARN_PRINT("MAXPATHLEN is too small");
-	}
-
-	String path = String::utf8(resolved_path);
-	delete[] resolved_path;
-
-	return path;
 #else
 	ERR_PRINT("Warning, don't know how to obtain executable path on this OS! Please override this function properly.");
 	return OS::get_executable_path();

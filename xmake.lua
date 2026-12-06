@@ -4,7 +4,7 @@ local workspace = path.directory(engine_lane)
 if os.projectdir() == engine_lane then
     set_project("EGP-Engine")
     set_xmakever("3.0.0")
-    set_allowedplats("linux", "windows", "macosx")
+    set_allowedplats("linux", "windows")
     set_allowedmodes("debug", "release")
     add_rules("mode.debug", "mode.release")
     if os.isfile(path.join(workspace, "egp-tools/xmake/platforms/options.lua")) then
@@ -38,8 +38,8 @@ target("egp-engine-contract")
         local config = import("core.project.config")
         local p = graph.layout(target)
         graph.graphics()
-        assert(target:plat() == "linux" or target:plat() == "windows" or target:plat() == "macosx", "Unsupported Vulkan desktop platform")
-        assert(graph.architecture(target) == "x86_64" or (target:plat() == "macosx" and target:arch() == "arm64"), "Desktop graph requires x86_64 or Apple Silicon arm64")
+        graph.platform(target:plat())
+        assert(graph.architecture(target) == "x86_64", "Desktop graph requires x86_64")
         assert(config.get("egp_mono") ~= false, "Non-Mono editor variant is not implemented")
         assert(config.get("egp_precision") ~= "double", "Double precision variant acceptance is pending")
         assert(config.get("egp_accesskit") ~= true, "AccessKit recipe/acceptance is pending")
@@ -77,7 +77,7 @@ target("egp-engine-generated")
         graph.graphics()
         local python = config.get("egp_python") or (is_host("windows") and "python" or "python3")
         os.vrunv(python, {path.join(helper_root, "snapshot.py"), "--source", p.original, "--output", p.source})
-        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or (target:plat()=="macosx" and "macos" or target:plat()),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name}
+        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or target:plat(),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name}
         if config.get("egp_engine_tests") then table.insert(args,"--tests") end
         os.vrunv(python,args,{envs={PYTHONDONTWRITEBYTECODE="1",PYTHONHASHSEED="0"}})
         local platform = import("spec", {rootdir = path.join(p.workspace, "egp-tools/xmake/platforms")})
@@ -148,12 +148,6 @@ target("egp-engine")
             target:add("cxxflags",msvc.cxxflags,{force=true})
             if spec.cxflags then target:add("cxflags", spec.cxflags, {force = true}) end
             target:add("ldflags", "/SUBSYSTEM:WINDOWS", "/ENTRY:ShimMainCRTStartup", "/STACK:8388608", {force = true})
-        else
-            -- Apple Vulkan/KosmicKrisp source profile; compile/GPU acceptance remains separate.
-            target:add("cxflags", "-ffp-contract=off", "-fvisibility=hidden", {force=true})
-            target:add("cxxflags", "-fno-exceptions", {force=true})
-            if spec.frameworks then target:add("frameworks", spec.frameworks) end
-            if spec.cxflags then target:add("cxflags", spec.cxflags, {force=true}) end
         end
         local paths=import("paths",{rootdir=helper_root})
         local tests
@@ -180,8 +174,8 @@ target("egp-engine")
         local config = import("core.project.config")
         local p = graph.layout(target)
         graph.graphics()
-        assert(target:plat() == "linux" or target:plat() == "windows" or target:plat() == "macosx", "Unsupported Vulkan desktop platform")
-        assert(graph.architecture(target) == "x86_64" or (target:plat() == "macosx" and target:arch() == "arm64"), "Desktop graph requires x86_64 or Apple Silicon arm64")
+        graph.platform(target:plat())
+        assert(graph.architecture(target) == "x86_64", "Desktop graph requires x86_64")
         assert(config.get("egp_mono") ~= false, "This graph builds the Mono editor; egp_mono=false is unsupported")
         assert(config.get("egp_precision") ~= "double", "Double precision engine source variants are not yet accepted")
         assert(config.get("egp_accesskit") ~= true, "AccessKit dependency recipe/acceptance is pending")

@@ -1,5 +1,5 @@
 // Helper functions for texture streaming feedback.
-// Used by the Forward+ and Mobile renderers.
+// Used by the Forward+ renderer.
 
 // Reference texture size used for LOD normalization: 4096x4096.
 #define STREAMING_LOD_REFERENCE_LOG2 12.0

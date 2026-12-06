@@ -443,13 +443,6 @@ void ExportTemplateManager::_initialize_template_data() {
 		template_data[TemplateID::LINUX_ARM64] = info;
 	}
 
-	{
-		TemplateInfo info;
-		info.name = "macOS";
-		info.description = TTRC("Universal build for macOS.");
-		info.file_list = { "macos.zip" };
-		template_data[TemplateID::MACOS] = info;
-	}
 
 	{
 		TemplateInfo info;
@@ -475,14 +468,6 @@ void ExportTemplateManager::_initialize_template_data() {
 		info.templates = { TemplateID::LINUX_X86_32, TemplateID::LINUX_X86_64, TemplateID::LINUX_ARM32, TemplateID::LINUX_ARM64 };
 		info.group = TTR("Desktop", "Platform Group");
 		platform_map[PlatformID::LINUX] = info;
-	}
-	{
-		PlatformInfo info;
-		info.name = "macOS";
-		info.icon = _get_platform_icon("macOS");
-		info.templates = { TemplateID::MACOS };
-		info.group = TTR("Desktop", "Platform Group");
-		platform_map[PlatformID::MACOS] = info;
 	}
 	{
 		PlatformInfo info;
@@ -1260,7 +1245,6 @@ void ExportTemplateManager::_notification(int p_what) {
 			}
 			platform_map[PlatformID::WINDOWS].group = TTR("Desktop", "Platform Group");
 			platform_map[PlatformID::LINUX].group = TTR("Desktop", "Platform Group");
-			platform_map[PlatformID::MACOS].group = TTR("Desktop", "Platform Group");
 			platform_map[PlatformID::COMMON].name = TTR("Common");
 			template_data[TemplateID::ICU_DATA].name = TTR("ICU Data");
 		} break;

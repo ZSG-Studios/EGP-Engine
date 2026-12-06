@@ -530,7 +530,7 @@ void Main::print_help(const char *p_binary) {
 
 	print_help_option("--rendering-method <renderer>", "Renderer name. Requires driver support.\n");
 	print_help_option("--rendering-driver <driver>", "Rendering driver (depends on display driver).\n");
-	print_help_option("--gpu-index <device_index>", "Use a specific GPU (only available on the Forward+/Mobile renderers; run with --verbose to get a list of available devices).\n");
+	print_help_option("--gpu-index <device_index>", "Use a specific GPU (only available on the Forward+ renderer; run with --verbose to get a list of available devices).\n");
 	print_help_option("--text-driver <driver>", "Text driver (used for font rendering, bidirectional support and shaping).\n");
 	print_help_option("--tablet-driver <driver>", "Pen tablet input driver.\n");
 	print_help_option("--headless", "Enable headless mode (--display-driver headless --audio-driver Dummy). Useful for servers and with --script.\n");
@@ -954,14 +954,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 #if !defined(OVERRIDE_PATH_ENABLED) && !defined(TOOLS_ENABLED)
 	String old_cwd = OS::get_singleton()->get_cwd();
-#ifdef MACOS_ENABLED
-	String new_cwd = OS::get_singleton()->get_bundle_resource_dir();
-	if (new_cwd.is_empty() || !new_cwd.is_absolute_path()) {
-		new_cwd = OS::get_singleton()->get_executable_path().get_base_dir();
-	}
-#else
 	String new_cwd = OS::get_singleton()->get_executable_path().get_base_dir();
-#endif
 	if (!new_cwd.is_empty()) {
 		OS::get_singleton()->set_cwd(new_cwd);
 	}
@@ -1009,7 +1002,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		args.push_back(String::utf8(argv[i]));
 	}
 
-	// Add arguments received from macOS LaunchService (URL schemas, file associations).
+	// Add platform-provided launch arguments.
 	for (const String &arg : platform_args) {
 		args.push_back(arg);
 	}
@@ -1053,7 +1046,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	OS::RenderingSource rendering_driver_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	OS::RenderingSource rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	String default_renderer = "";
-	String default_renderer_mobile = "";
 	String renderer_hints = "";
 
 	packed_data = PackedData::get_singleton();
@@ -1083,14 +1075,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 		const String &arg = I->get();
 
-#ifdef MACOS_ENABLED
-		// Ignore the process serial number argument passed by macOS Gatekeeper.
-		// Otherwise, Godot would try to open a non-existent project on the first start and abort.
-		if (arg.begins_with("-psn_")) {
-			I = N;
-			continue;
-		}
-#endif
 
 #ifdef TOOLS_ENABLED
 		if (arg == "--debug" ||
@@ -1428,12 +1412,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			display_driver = NULL_DISPLAY_DRIVER;
 
 		} else if (arg == "--embedded") { // Enable embedded mode.
-#ifdef MACOS_ENABLED
-			display_driver = EMBEDDED_DISPLAY_DRIVER;
-#else
-			OS::get_singleton()->print("--embedded is only supported on macOS, aborting.\n");
+			OS::get_singleton()->print("--embedded is unsupported on retained platforms, aborting.\n");
 			goto error;
-#endif
 		} else if (arg == "--log-file") { // write to log file
 
 			if (N) {
@@ -1546,7 +1526,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 		} else if (arg == "--dump-gdextension-interface") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface_header = true;
@@ -1556,7 +1536,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-gdextension-interface-json") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface = true;
@@ -1566,7 +1546,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-extension-api") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_extension_api = true;
@@ -1576,7 +1556,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-extension-api-with-docs") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_extension_api = true;
@@ -1587,7 +1567,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--validate-extension-api") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			validate_extension_api = true;
@@ -1968,12 +1948,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	}
 #endif
 
-#if defined(MACOS_ENABLED) && defined(TOOLS_ENABLED)
-	if (display_driver == EMBEDDED_DISPLAY_DRIVER && (debug_uri.is_empty() || editor_pid == 0 || init_embed_parent_window_id == 0)) {
-		OS::get_singleton()->print("Error: \"--embedded\" requires \"--remote-debug <uri>\", \"--wid <window_id>\", and \"--editor-pid <pid>\" arguments. Aborting.\n");
-		goto error;
-	}
-#endif
 
 #ifdef DEBUG_ENABLED
 	// Network file system needs to be configured before globals, since globals are based on the
@@ -2194,12 +2168,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		}
 #endif
 	});
-#if MACOS_ENABLED
-	if (display_driver == EMBEDDED_DISPLAY_DRIVER && !EngineDebugger::get_singleton()) {
-		OS::get_singleton()->print("Error: Connection to debug server failed. Aborting.\n");
-		goto error;
-	}
-#endif
 #endif
 
 #ifdef TOOLS_ENABLED
@@ -2285,7 +2253,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		GLOBAL_DEF_RST("rendering/rendering_device/driver", "vulkan");
 		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.windows", PROPERTY_HINT_ENUM, "vulkan"), "vulkan");
 		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.linuxbsd", PROPERTY_HINT_ENUM, "vulkan"), "vulkan");
-		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.macos", PROPERTY_HINT_ENUM, "vulkan"), "vulkan");
 	}
 
 	// Start with RenderingDevice-based backends.
@@ -2294,18 +2261,10 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	renderer_hints = "forward_plus";
 #endif
 
-#ifdef MOBILE_RD_ENABLED
-	if (!renderer_hints.is_empty()) {
-		renderer_hints += ",";
-	}
-	renderer_hints += "mobile";
-	default_renderer_mobile = "mobile";
-#endif
 #endif
 
 	if (!rendering_method.is_empty()) {
 		if (rendering_method != "forward_plus" &&
-				rendering_method != "mobile" &&
 				rendering_method != "dummy") {
 			OS::get_singleton()->print("Unknown rendering method '%s', aborting.\nValid options are ",
 					rendering_method.utf8().get_data());
@@ -2389,7 +2348,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		bool valid_combination = false;
 		Vector<String> available_drivers;
 #ifdef RD_ENABLED
-		if (rendering_method == "forward_plus" || rendering_method == "mobile") {
+		if (rendering_method == "forward_plus") {
 #ifdef VULKAN_ENABLED
 			available_drivers.push_back("vulkan");
 #endif
@@ -2426,12 +2385,15 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	default_renderer = renderer_hints.get_slicec(',', 0);
 	GLOBAL_DEF_RST_BASIC(PropertyInfo(Variant::STRING, "rendering/renderer/rendering_method", PROPERTY_HINT_ENUM, renderer_hints), default_renderer);
-	GLOBAL_DEF_RST_BASIC("rendering/renderer/rendering_method.mobile", default_renderer_mobile);
 
 	// Default to ProjectSettings default if nothing set on the command line.
 	if (rendering_method.is_empty()) {
 		rendering_method = GLOBAL_GET("rendering/renderer/rendering_method");
 		rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_PROJECT_SETTING;
+	}
+	if (rendering_method.to_lower() == "mobile") {
+		OS::get_singleton()->print("The project requests the removed 'mobile' renderer. Select 'forward_plus' on a Vulkan device that meets its requirements, or use '--headless --rendering-method dummy' for headless execution.\n");
+		goto error;
 	}
 
 	if (rendering_driver.is_empty()) {
@@ -2571,14 +2533,12 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	GLOBAL_DEF_NOVAL("display/display_server/driver", "default");
 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.windows", PROPERTY_HINT_ENUM, "default,windows,headless"), "default");
 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.linuxbsd", PROPERTY_HINT_ENUM, "default,x11,wayland,headless"), "default");
-	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.macos", PROPERTY_HINT_ENUM, "default,macos,headless"), "default");
 
 	GLOBAL_DEF_RST_NOVAL("audio/driver/driver", AudioDriverManager::get_driver(0)->get_name());
 	if (audio_driver.is_empty()) { // Specified in project.godot.
 		if (project_manager) {
 			// The project manager doesn't need to play sound (TTS audio output is not emitted by Godot, but by the system itself).
 			// Disable audio output so it doesn't appear in the list of applications outputting sound in the OS.
-			// On macOS, this also prevents the project manager from inhibiting suspend.
 			audio_driver = "Dummy";
 		} else {
 			audio_driver = GLOBAL_GET("audio/driver/driver");
@@ -3170,8 +3130,27 @@ Error Main::setup2(bool p_show_boot_logo) {
 			}
 		}
 
-		if (err != OK || display_server == nullptr) {
-			ERR_PRINT("Unable to create DisplayServer, all display drivers failed.\nUse \"--headless\" command line argument to run the engine in headless mode if this is desired (e.g. for continuous integration).");
+		uint64_t max_textures_per_stage = 0;
+		bool forward_plus_device_supported = true;
+		if (OS::get_singleton()->get_current_rendering_method() == "forward_plus") {
+			RenderingDevice *rd = RenderingDevice::get_singleton();
+			forward_plus_device_supported = rd != nullptr;
+			if (rd != nullptr) {
+				max_textures_per_stage = rd->limit_get(RenderingDevice::LIMIT_MAX_TEXTURES_PER_SHADER_STAGE);
+				forward_plus_device_supported = max_textures_per_stage >= 48;
+			}
+		}
+
+		if (err != OK || display_server == nullptr || !forward_plus_device_supported) {
+			if (!forward_plus_device_supported) {
+				if (RenderingDevice::get_singleton() == nullptr) {
+					OS::get_singleton()->print("Forward+ requires a Vulkan RenderingDevice, but no device is available.\n");
+				} else {
+					OS::get_singleton()->print("Forward+ requires at least 48 textures per shader stage; this device supports %s.\n", uitos(max_textures_per_stage).utf8().get_data());
+				}
+			} else {
+				ERR_PRINT("Unable to create DisplayServer, all display drivers failed.\nUse \"--headless\" command line argument to run the engine in headless mode if this is desired (e.g. for continuous integration).");
+			}
 
 			memdelete(display_server);
 			display_server = nullptr;
@@ -3191,7 +3170,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 			PhysicsServer2DManager::finalize_server_manager();
 #endif
 
-			return err;
+			return err != OK ? err : ERR_UNAVAILABLE;
 		}
 
 #ifdef TOOLS_ENABLED
@@ -3426,7 +3405,6 @@ Error Main::setup2(bool p_show_boot_logo) {
 		DisplayServer::set_early_window_clear_color_override(false);
 
 		GLOBAL_DEF_BASIC(PropertyInfo(Variant::STRING, "application/config/icon", PROPERTY_HINT_FILE, "*.png,*.bmp,*.hdr,*.jpg,*.jpeg,*.svg,*.tga,*.exr,*.webp"), String());
-		GLOBAL_DEF(PropertyInfo(Variant::STRING, "application/config/macos_native_icon", PROPERTY_HINT_FILE, "*.icns"), String());
 		GLOBAL_DEF(PropertyInfo(Variant::STRING, "application/config/windows_native_icon", PROPERTY_HINT_FILE, "*.ico"), String());
 
 		MAIN_PRINT("Main: Touch Input");
@@ -3760,12 +3738,6 @@ void Main::setup_boot_logo() {
 #endif
 		}
 
-#if defined(TOOLS_ENABLED) && defined(MACOS_ENABLED)
-		if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && OS::get_singleton()->get_bundle_icon_path().is_empty()) {
-			Ref<Image> icon = memnew(Image(app_icon_png, sizeof(app_icon_png)));
-			DisplayServer::get_singleton()->set_icon(icon);
-		}
-#endif
 	}
 	RenderingServer::get_singleton()->set_default_clear_color(
 			GLOBAL_GET("rendering/environment/defaults/default_clear_color"));
@@ -4499,18 +4471,6 @@ int Main::start() {
 				ERR_FAIL_NULL_V_MSG(scene, EXIT_FAILURE, "Failed loading scene: " + local_game_path + ".");
 				sml->add_current_scene(scene);
 
-#ifdef MACOS_ENABLED
-#ifndef TOOLS_ENABLED
-				if ((FileAccess::exists(OS::get_singleton()->get_bundle_resource_dir().path_join("Assets.car")) && !OS::get_singleton()->get_bundle_icon_name().is_empty()) || (!OS::get_singleton()->get_bundle_icon_path().is_empty())) {
-					has_icon = true; // Bundle has embedded icon, do not override with project icon.
-				}
-#endif
-				String mac_icon_path = GLOBAL_GET("application/config/macos_native_icon");
-				if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_NATIVE_ICON) && !mac_icon_path.is_empty() && !has_icon) {
-					DisplayServer::get_singleton()->set_native_icon(mac_icon_path);
-					has_icon = true;
-				}
-#endif
 
 #ifdef WINDOWS_ENABLED
 				String win_icon_path = GLOBAL_GET("application/config/windows_native_icon");
@@ -4564,7 +4524,7 @@ int Main::start() {
 #endif
 	}
 
-	if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && !has_icon && OS::get_singleton()->get_bundle_icon_path().is_empty()) {
+	if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && !has_icon) {
 		Ref<Image> icon = memnew(Image(app_icon_png, sizeof(app_icon_png)));
 		DisplayServer::get_singleton()->set_icon(icon);
 	}
@@ -4589,23 +4549,6 @@ int Main::start() {
 
 	GDExtensionManager::get_singleton()->startup();
 
-#ifdef MACOS_ENABLED
-	// TODO: Used to fix full-screen splash drawing on macOS, processing events before main loop is fully initialized cause issues on Wayland, and has no effect on other platforms.
-	if (minimum_time_msec) {
-		int64_t minimum_time = 1000 * minimum_time_msec;
-		uint64_t prev_time = OS::get_singleton()->get_ticks_usec();
-		while (minimum_time > 0) {
-			DisplayServer::get_singleton()->process_events();
-			OS::get_singleton()->delay_usec(100);
-
-			uint64_t next_time = OS::get_singleton()->get_ticks_usec();
-			minimum_time -= (next_time - prev_time);
-			prev_time = next_time;
-		}
-	} else {
-		DisplayServer::get_singleton()->process_events();
-	}
-#else
 	if (minimum_time_msec) {
 		uint64_t minimum_time = 1000 * minimum_time_msec;
 		uint64_t elapsed_time = OS::get_singleton()->get_ticks_usec();
@@ -4613,7 +4556,6 @@ int Main::start() {
 			OS::get_singleton()->delay_usec(minimum_time - elapsed_time);
 		}
 	}
-#endif
 
 	OS::get_singleton()->benchmark_end_measure("Startup", "Main::Start");
 	OS::get_singleton()->benchmark_dump();

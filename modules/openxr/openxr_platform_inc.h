@@ -41,30 +41,6 @@
 #endif
 
 
-#if defined(GLES3_ENABLED) && !defined(MACOS_ENABLED)
-#ifdef ANDROID_ENABLED
-#define XR_USE_GRAPHICS_API_OPENGL_ES
-#include <EGL/egl.h>
-#include <EGL/eglext.h>
-#include <GLES3/gl3.h>
-#include <GLES3/gl3ext.h>
-#else
-#define XR_USE_GRAPHICS_API_OPENGL
-#endif
-#if defined(LINUXBSD_ENABLED) && defined(EGL_ENABLED)
-#ifdef GLAD_ENABLED
-#include <thirdparty/glad/glad/egl.h>
-#else
-#include <EGL/egl.h>
-#endif
-#endif
-#ifdef X11_ENABLED
-#define GL_GLEXT_PROTOTYPES 1
-#define GL3_PROTOTYPES 1
-#include <thirdparty/glad/glad/gl.h>
-#include <thirdparty/glad/glad/glx.h>
-#endif
-#endif
 
 
 #ifdef X11_ENABLED

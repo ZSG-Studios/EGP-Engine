@@ -85,7 +85,7 @@
 extern "C" {
 extern void godot_js_os_download_buffer(const uint8_t *p_buf, int p_buf_size, const char *p_name, const char *p_mime);
 }
-#endif // WEB_ENABLED
+#endif
 
 Control *FileSystemTree::make_custom_tooltip(const String &p_text) const {
 	TreeItem *item = get_item_at_position(get_local_mouse_position());
@@ -2335,7 +2335,7 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 				f->get_buffer(buf.ptr(), buf.size());
 				godot_js_os_download_buffer(buf.ptr(), buf.size(), current_path.get_file().utf8().get_data(), "application/octet-stream");
 			}
-#endif // WEB_ENABLED
+#endif
 		} break;
 
 		case FILE_MENU_OPEN_EXTERNAL: {
@@ -2391,10 +2391,6 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 #if defined(WINDOWS_ENABLED)
 				// Default to PowerShell as done by Windows 10 and later.
 				terminal_emulators.push_back("powershell");
-#elif defined(MACOS_ENABLED)
-				// NOTE: To avoid duplicating the Terminal icon on the Dock, we will use the `open` command
-				// rather than directly launching the Terminal.app bundle.
-				terminal_emulators.push_back("open");
 #elif defined(LINUXBSD_ENABLED)
 				// Try terminal emulators that ship with common Linux distributions first.
 				terminal_emulators.push_back("gnome-terminal");
@@ -2471,12 +2467,6 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 			}
 #endif
 
-#ifdef MACOS_ENABLED
-			if (terminal_emulator_setting.is_empty()) {
-				terminal_emulator_args.push_back("-b");
-				terminal_emulator_args.push_back("com.apple.terminal");
-			}
-#endif
 
 #ifdef WINDOWS_ENABLED
 			// Prepend default arguments based on the terminal emulator name.
@@ -4565,7 +4555,6 @@ FileSystemDock::FileSystemDock() {
 	ED_SHORTCUT("filesystem_dock/new_resource", TTRC("New Resource..."), Key::NONE);
 	ED_SHORTCUT("filesystem_dock/new_textfile", TTRC("New TextFile..."), Key::NONE);
 	ED_SHORTCUT("filesystem_dock/rename", TTRC("Rename..."), Key::F2);
-	ED_SHORTCUT_OVERRIDE("filesystem_dock/rename", "macos", Key::ENTER);
 #if !defined(ANDROID_ENABLED) && !defined(WEB_ENABLED)
 	// Opening the system file manager or opening in an external program is not supported on the Android and web editors.
 	ED_SHORTCUT("filesystem_dock/show_in_explorer", OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_OPEN), KeyModifierMask::CMD_OR_CTRL | KeyModifierMask::ALT | Key::R);
@@ -4577,8 +4566,6 @@ FileSystemDock::FileSystemDock() {
 #endif
 	ED_SHORTCUT("filesystem_dock/focus_path", TTRC("Focus Path"), KeyModifierMask::CMD_OR_CTRL | Key::L);
 	// Allow both Cmd + L and Cmd + Shift + G to match Safari's and Finder's shortcuts respectively.
-	ED_SHORTCUT_OVERRIDE_ARRAY("filesystem_dock/focus_path", "macos",
-			{ int32_t(KeyModifierMask::META | Key::L), int32_t(KeyModifierMask::META | KeyModifierMask::SHIFT | Key::G) });
 
 	// Properly translating color names would require a separate HashMap, so for simplicity they are provided as comments.
 	folder_colors["red"] = Color(1.0, 0.271, 0.271); // TTR("Red")

@@ -82,17 +82,6 @@ String _get_mono_user_dir() {
 			settings_path = exe_dir.path_join("editor_data");
 		}
 
-		// On macOS, look outside .app bundle, since .app bundle is read-only.
-		// Note: This will not work if Gatekeeper path randomization is active.
-		if (OS::get_singleton()->has_feature("macos") && exe_dir.ends_with("MacOS") && exe_dir.path_join("..").simplify_path().ends_with("Contents")) {
-			exe_dir = exe_dir.path_join("../../..").simplify_path();
-			d = DirAccess::create_for_path(exe_dir);
-			if (d->file_exists("._sc_") || d->file_exists("_sc_")) {
-				// contain yourself
-				settings_path = exe_dir.path_join("editor_data");
-			}
-		}
-
 		return settings_path.path_join("mono");
 	}
 #else
@@ -104,7 +93,6 @@ String _get_mono_user_dir() {
 // This should be the equivalent of GodotTools.Utils.OS.PlatformNameMap.
 static const char *platform_name_map[][2] = {
 	{ "Windows", "windows" },
-	{ "macOS", "macos" },
 	{ "Linux", "linuxbsd" },
 	{ "FreeBSD", "linuxbsd" },
 	{ "NetBSD", "linuxbsd" },
@@ -157,23 +145,12 @@ private:
 #endif
 
 		String exe_dir = OS::get_singleton()->get_executable_path().get_base_dir();
-#ifdef MACOS_ENABLED
-		String res_dir = OS::get_singleton()->get_bundle_resource_dir();
-#endif
 
 #ifdef TOOLS_ENABLED
 		String data_dir_root = exe_dir.path_join("GodotSharp");
 		data_editor_tools_dir = data_dir_root.path_join("Tools");
 		String api_assemblies_base_dir = data_dir_root.path_join("Api");
 		build_logs_dir = mono_user_dir.path_join("build_logs");
-#ifdef MACOS_ENABLED
-		if (!DirAccess::exists(data_editor_tools_dir)) {
-			data_editor_tools_dir = res_dir.path_join("GodotSharp").path_join("Tools");
-		}
-		if (!DirAccess::exists(api_assemblies_base_dir)) {
-			api_assemblies_base_dir = res_dir.path_join("GodotSharp").path_join("Api");
-		}
-#endif
 		api_assemblies_dir = api_assemblies_base_dir.path_join(GDMono::get_expected_api_build_config());
 #else // TOOLS_ENABLED
 		String platform = _get_platform_name();
@@ -222,11 +199,6 @@ private:
 		} else {
 			// The dotnet publish data is in a directory next to the executable.
 			String data_dir_root = exe_dir.path_join("data_" + appname_safe + "_" + platform + "_" + arch);
-#ifdef MACOS_ENABLED
-			if (!DirAccess::exists(data_dir_root)) {
-				data_dir_root = res_dir.path_join("data_" + appname_safe + "_" + platform + "_" + arch);
-			}
-#endif
 			api_assemblies_dir = data_dir_root;
 		}
 #endif // ANDROID_ENABLED

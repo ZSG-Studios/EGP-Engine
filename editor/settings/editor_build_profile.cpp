@@ -67,7 +67,6 @@ const char *EditorBuildProfile::build_option_identifiers[BUILD_OPTION_MAX] = {
 	"alsa",
 	"rendering_device",
 	"forward_plus_renderer",
-	"forward_mobile_renderer",
 	"vulkan",
 	"disable_physics_2d",
 	"disable_physics_3d",
@@ -94,7 +93,6 @@ const bool EditorBuildProfile::build_option_disabled_by_default[BUILD_OPTION_MAX
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
 	false, // PHYSICS_2D
 	false, // PHYSICS_3D
@@ -121,7 +119,6 @@ const bool EditorBuildProfile::build_option_disable_values[BUILD_OPTION_MAX] = {
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
 	true, // PHYSICS_2D
 	true, // PHYSICS_3D
@@ -148,7 +145,6 @@ const bool EditorBuildProfile::build_option_explicit_use[BUILD_OPTION_MAX] = {
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
 	false, // PHYSICS_2D
 	false, // PHYSICS_3D
@@ -174,7 +170,6 @@ const EditorBuildProfile::BuildOptionCategory EditorBuildProfile::build_option_c
 	BUILD_OPTION_CATEGORY_GENERAL, // ALSA
 	BUILD_OPTION_CATEGORY_GRAPHICS, // RENDERING_DEVICE
 	BUILD_OPTION_CATEGORY_GRAPHICS, // FORWARD_RENDERER
-	BUILD_OPTION_CATEGORY_GRAPHICS, // MOBILE_RENDERER
 	BUILD_OPTION_CATEGORY_GRAPHICS, // VULKAN
 	BUILD_OPTION_CATEGORY_PHYSICS, // PHYSICS_2D
 	BUILD_OPTION_CATEGORY_PHYSICS, // PHYSICS_3D
@@ -197,12 +192,8 @@ const HashMap<EditorBuildProfile::BuildOption, LocalVector<EditorBuildProfile::B
 	{ BUILD_OPTION_FORWARD_RENDERER, {
 			BUILD_OPTION_RENDERING_DEVICE,
 	} },
-	{ BUILD_OPTION_MOBILE_RENDERER, {
-			BUILD_OPTION_RENDERING_DEVICE,
-	} },
 	{ BUILD_OPTION_VULKAN, {
 			BUILD_OPTION_FORWARD_RENDERER,
-			BUILD_OPTION_MOBILE_RENDERER,
 	} },
 
 
@@ -384,7 +375,6 @@ String EditorBuildProfile::get_build_option_name(BuildOption p_build_option) {
 		TTRC("ALSA"),
 		TTRC("RenderingDevice"),
 		TTRC("Forward+ Renderer"),
-		TTRC("Mobile Renderer"),
 		TTRC("Vulkan"),
 		TTRC("Physics Server (2D)"),
 		TTRC("Physics Server (3D)"),
@@ -406,7 +396,7 @@ String EditorBuildProfile::get_build_option_description(BuildOption p_build_opti
 		TTRC("NavigationServer and capabilities for 2D."),
 		TTRC("NavigationServer and capabilities for 3D."),
 		TTRC("Support for screen readers using the AccessKit library."),
-		TTRC("Improved gamepad support on Windows, macOS, and Linux using the SDL library.\nIf disabled, built-in custom code is used for gamepad support instead, which may be less reliable for certain controller models."),
+		TTRC("Improved gamepad support on Windows and Linux using the SDL library.\nIf disabled, built-in custom code is used for gamepad support instead, which may be less reliable for certain controller models."),
 		TTRC("XR (AR and VR)."),
 		TTRC("OpenXR standard implementation (requires XR to be enabled)."),
 		TTRC("Wayland display server support (Linux only)."),
@@ -415,7 +405,6 @@ String EditorBuildProfile::get_build_option_description(BuildOption p_build_opti
 		TTRC("ALSA audio driver (Linux only)."),
 		TTRC("RenderingDevice-based rendering (if disabled, the OpenGL backend is required)."),
 		TTRC("Forward+ renderer for advanced 3D graphics."),
-		TTRC("Mobile renderer for less advanced 3D graphics."),
 		TTRC("Vulkan backend of RenderingDevice."),
 		TTRC("PhysicsServer and capabilities for 2D."),
 		TTRC("PhysicsServer and capabilities for 3D."),
@@ -581,7 +570,6 @@ void EditorBuildProfile::_bind_methods() {
 	BIND_ENUM_CONSTANT(BUILD_OPTION_X11);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_RENDERING_DEVICE);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_FORWARD_RENDERER);
-	BIND_ENUM_CONSTANT(BUILD_OPTION_MOBILE_RENDERER);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_VULKAN);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_PHYSICS_2D);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_PHYSICS_3D);
@@ -618,9 +606,8 @@ EditorBuildProfile::EditorBuildProfile() {
 	build_option_settings.insert(BUILD_OPTION_X11, settings_x11);
 
 	HashMap<String, LocalVector<Variant>> settings_rd = {
-		{ "rendering/renderer/rendering_method", { "forward_plus", "mobile" } },
-		{ "rendering/renderer/rendering_method.mobile", { "forward_plus", "mobile" } },
-		{ "rendering/renderer/rendering_method.web", { "forward_plus", "mobile" } },
+		{ "rendering/renderer/rendering_method", { "forward_plus" } },
+		{ "rendering/renderer/rendering_method.web", { "forward_plus" } },
 	};
 	build_option_settings.insert(BUILD_OPTION_RENDERING_DEVICE, settings_rd);
 
@@ -630,7 +617,6 @@ EditorBuildProfile::EditorBuildProfile() {
 		{ "rendering/rendering_device/driver.linuxbsd", { "vulkan" } },
 		{ "rendering/rendering_device/driver.android", { "vulkan" } },
 		{ "rendering/rendering_device/driver.ios", { "vulkan" } },
-		{ "rendering/rendering_device/driver.macos", { "vulkan" } },
 		{ "rendering/rendering_device/fallback_to_vulkan", { true } },
 	};
 	build_option_settings.insert(BUILD_OPTION_VULKAN, settings_vulkan);

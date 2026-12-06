@@ -61,9 +61,6 @@ bool AccessibilityServerAccessKit::window_create(DisplayServerEnums::WindowID p_
 #ifdef WINDOWS_ENABLED
 	wd.adapter = accesskit_windows_subclassing_adapter_new(static_cast<HWND>(p_handle), &_accessibility_initial_tree_update_callback, (void *)(size_t)p_window_id, &_accessibility_action_callback, (void *)(size_t)p_window_id);
 #endif
-#ifdef MACOS_ENABLED
-	wd.adapter = accesskit_macos_subclassing_adapter_for_window(p_handle, &_accessibility_initial_tree_update_callback, (void *)(size_t)p_window_id, &_accessibility_action_callback, (void *)(size_t)p_window_id);
-#endif
 #ifdef LINUXBSD_ENABLED
 	wd.adapter = accesskit_unix_adapter_new(&_accessibility_initial_tree_update_callback, (void *)(size_t)p_window_id, &_accessibility_action_callback, (void *)(size_t)p_window_id, &_accessibility_deactivation_callback, (void *)(size_t)p_window_id);
 #endif
@@ -112,9 +109,6 @@ void AccessibilityServerAccessKit::window_destroy(DisplayServerEnums::WindowID p
 
 #ifdef WINDOWS_ENABLED
 	accesskit_windows_subclassing_adapter_free(wd->adapter);
-#endif
-#ifdef MACOS_ENABLED
-	accesskit_macos_subclassing_adapter_free(wd->adapter);
 #endif
 #ifdef LINUXBSD_ENABLED
 	accesskit_unix_adapter_free(wd->adapter);
@@ -714,12 +708,6 @@ void AccessibilityServerAccessKit::update_if_active(const Callable &p_callable) 
 			accesskit_windows_queued_events_raise(events);
 		}
 #endif
-#ifdef MACOS_ENABLED
-		accesskit_macos_queued_events *events = accesskit_macos_subclassing_adapter_update_if_active(window.value.adapter, _accessibility_build_tree_update, (void *)(size_t)window.key);
-		if (events) {
-			accesskit_macos_queued_events_raise(events);
-		}
-#endif
 #ifdef LINUXBSD_ENABLED
 		accesskit_unix_adapter_update_if_active(window.value.adapter, _accessibility_build_tree_update, (void *)(size_t)window.key);
 #endif
@@ -761,12 +749,6 @@ void AccessibilityServerAccessKit::set_window_focused(DisplayServerEnums::Window
 
 #ifdef LINUXBSD_ENABLED
 	accesskit_unix_adapter_update_window_focus_state(wd->adapter, p_focused);
-#endif
-#ifdef MACOS_ENABLED
-	accesskit_macos_queued_events *events = accesskit_macos_subclassing_adapter_update_view_focus_state(wd->adapter, p_focused);
-	if (events != nullptr) {
-		accesskit_macos_queued_events_raise(events);
-	}
 #endif
 	// Note: On Windows, the subclassing adapter takes care of this.
 }

@@ -52,7 +52,7 @@
 #include "core/config/engine.h"
 
 #include "modules/modules_enabled.gen.h" // IWYU pragma: keep. For mono.
-#endif // TOOLS_ENABLED
+#endif
 
 ProjectSettings *ProjectSettings::get_singleton() {
 	return singleton;
@@ -107,10 +107,7 @@ const PackedStringArray ProjectSettings::_get_supported_features() {
 #ifdef RD_ENABLED
 #ifdef FORWARD_RD_ENABLED
 	features.append("Forward Plus");
-#endif // FORWARD_RD_ENABLED
-#ifdef MOBILE_RD_ENABLED
-	features.append("Mobile");
-#endif // MOBILE_RD_ENABLED
+#endif
 #endif
 	return features;
 }
@@ -152,7 +149,7 @@ const PackedStringArray ProjectSettings::_trim_to_supported_features(const Packe
 	features.sort();
 	return features;
 }
-#endif // TOOLS_ENABLED
+#endif
 
 String ProjectSettings::localize_path(const String &p_path) const {
 	String path = p_path.simplify_path();
@@ -246,7 +243,7 @@ void ProjectSettings::set_ignore_value_in_docs(const String &p_name, bool p_igno
 	ERR_FAIL_COND_MSG(!props.has(p_name), vformat("Request for nonexistent project setting: '%s'.", p_name));
 #ifdef DEBUG_ENABLED
 	props[p_name].ignore_value_in_docs = p_ignore;
-#endif // DEBUG_ENABLED
+#endif
 }
 
 bool ProjectSettings::get_ignore_value_in_docs(const String &p_name) const {
@@ -255,7 +252,7 @@ bool ProjectSettings::get_ignore_value_in_docs(const String &p_name) const {
 	return props[p_name].ignore_value_in_docs;
 #else
 	return false;
-#endif // DEBUG_ENABLED
+#endif
 }
 
 void ProjectSettings::add_hidden_prefix(const String &p_prefix) {
@@ -647,7 +644,7 @@ void ProjectSettings::_convert_to_last_version(int p_from_version) {
 	}
 	// Automatically adds overrides for project settings that were changed to editor settings.
 	_handle_editor_setting_compat("editor/script/search_in_file_extensions", "text_editor/behavior/general/find_in_file_extensions");
-#endif // DISABLE_DEPRECATED
+#endif
 }
 
 #ifndef DISABLE_DEPRECATED
@@ -669,7 +666,6 @@ void ProjectSettings::_handle_editor_setting_compat(const String &p_original_set
  *    PCK, and if it doesn't work, we proceed to the next step. If any step succeeds,
  *    we try loading the project settings, and abort if it fails. Steps:
  *    o Bundled PCK in the executable.
- *    o [macOS only] PCK with same basename as the binary in the .app resource dir.
  *    o PCK with same basename as the binary in the binary's directory. We handle both
  *      changing the extension to '.pck' (e.g. 'win_game.exe' -> 'win_game.pck') and
  *      appending '.pck' to the binary name (e.g. 'linux_game' -> 'linux_game.pck').
@@ -712,7 +708,7 @@ Error ProjectSettings::_setup(const String &p_path, const String &p_main_pack, b
 				_load_settings_text(p_main_pack.get_base_dir().path_join("override.cfg"));
 			}
 		}
-#endif // OVERRIDE_ENABLED
+#endif
 		return err;
 	}
 
@@ -731,17 +727,11 @@ Error ProjectSettings::_setup(const String &p_path, const String &p_main_pack, b
 		String exec_filename = exec_path.get_file();
 		String exec_basename = exec_filename.get_basename();
 
-		// Based on the OS, it can be the exec path + '.pck' (Linux w/o extension, macOS in .app bundle)
+		// Based on the OS, it can be the exec path + '.pck' (Linux without an extension)
 		// or the exec path's basename + '.pck' (Windows).
 		// We need to test both possibilities as extensions for Linux binaries are optional
 		// (so both 'mygame.bin' and 'mygame' should be able to find 'mygame.pck').
 
-#ifdef MACOS_ENABLED
-		if (!found) {
-			// Attempt to load PCK from macOS .app bundle resources.
-			found = _load_resource_pack(OS::get_singleton()->get_bundle_resource_dir().path_join(exec_basename + ".pck"), false, 0, true) || _load_resource_pack(OS::get_singleton()->get_bundle_resource_dir().path_join(exec_filename + ".pck"), false, 0, true);
-		}
-#endif
 
 		if (!found) {
 			// Try to load data pack at the location of the executable.
@@ -768,7 +758,7 @@ Error ProjectSettings::_setup(const String &p_path, const String &p_main_pack, b
 					_load_settings_text(exec_path.get_base_dir().path_join("override.cfg"));
 				}
 			}
-#endif // OVERRIDE_ENABLED
+#endif
 			return err;
 		}
 	}
@@ -785,36 +775,10 @@ Error ProjectSettings::_setup(const String &p_path, const String &p_main_pack, b
 				_load_settings_text("res://override.cfg");
 			}
 		}
-#endif // OVERRIDE_ENABLED
+#endif
 		return err;
 	}
 
-#ifdef MACOS_ENABLED
-	// Attempt to load project file from macOS .app bundle resources.
-	resource_path = OS::get_singleton()->get_bundle_resource_dir();
-	if (!resource_path.is_empty()) {
-		if (resource_path[resource_path.length() - 1] == '/') {
-			resource_path = resource_path.substr(0, resource_path.length() - 1); // Chop end.
-		}
-		Ref<DirAccess> d = DirAccess::create(DirAccess::ACCESS_FILESYSTEM);
-		ERR_FAIL_COND_V_MSG(d.is_null(), ERR_CANT_CREATE, vformat("Cannot create DirAccess for path '%s'.", resource_path));
-		d->change_dir(resource_path);
-
-		Error err;
-
-		err = _load_settings_text_or_binary(resource_path.path_join("project.godot"), resource_path.path_join("project.binary"));
-		if (err == OK && !p_ignore_override) {
-			// Optional, we don't mind if it fails.
-#ifdef OVERRIDE_ENABLED
-			bool disable_override = GLOBAL_GET("application/config/disable_project_settings_override");
-			if (!disable_override) {
-				_load_settings_text(resource_path.path_join("override.cfg"));
-			}
-#endif // OVERRIDE_ENABLED
-			return err;
-		}
-	}
-#endif // MACOS_ENABLED
 
 	// Nothing was found, try to find a project file in provided path (`p_path`)
 	// or, if requested (`p_upwards`) in parent directories.
@@ -841,7 +805,7 @@ Error ProjectSettings::_setup(const String &p_path, const String &p_main_pack, b
 					_load_settings_text(current_dir.path_join("override.cfg"));
 				}
 			}
-#endif // OVERRIDE_ENABLED
+#endif
 			found = true;
 			break;
 		}
@@ -1219,7 +1183,7 @@ bool _csproj_exists(const String &p_root_dir) {
 
 	return false;
 }
-#endif // TOOLS_ENABLED
+#endif
 
 Error ProjectSettings::save_custom(const String &p_path, const CustomMap &p_custom, const Vector<String> &p_custom_features, bool p_merge_with_current) {
 	ERR_FAIL_COND_V_MSG(p_path.is_empty(), ERR_INVALID_PARAMETER, "Project settings save path cannot be empty.");
@@ -1252,7 +1216,7 @@ Error ProjectSettings::save_custom(const String &p_path, const CustomMap &p_cust
 	}
 	project_features = _trim_to_supported_features(project_features);
 	set_setting("application/config/features", project_features);
-#endif // TOOLS_ENABLED
+#endif
 
 	RBSet<_VCSort> vclist;
 
@@ -1811,10 +1775,10 @@ ProjectSettings::ProjectSettings() {
 
 #ifndef PHYSICS_2D_DISABLED
 	GLOBAL_DEF("physics/2d/run_on_separate_thread", false);
-#endif // PHYSICS_2D_DISABLED
+#endif
 #ifndef PHYSICS_3D_DISABLED
 	GLOBAL_DEF("physics/3d/run_on_separate_thread", false);
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::STRING, "display/window/stretch/mode", PROPERTY_HINT_ENUM, "disabled,canvas_items,viewport"), "disabled");
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::STRING, "display/window/stretch/aspect", PROPERTY_HINT_ENUM, "ignore,keep,keep_width,keep_height,expand"), "keep");
@@ -1874,7 +1838,7 @@ ProjectSettings::ProjectSettings() {
 	// (check `misc/scripts/install_d3d12_sdk_windows.py`).
 	// For example, if the script installs 1.618.5, the default value must be 618.
 	GLOBAL_DEF_RST(PropertyInfo(Variant::INT, "rendering/rendering_device/d3d12/agility_sdk_version", PROPERTY_HINT_RANGE, "0,10000,1,or_greater,hide_control"), 618);
-#endif // RD_ENABLED
+#endif
 
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::INT, "rendering/textures/canvas_textures/default_texture_filter", PROPERTY_HINT_ENUM, "Nearest,Linear,Linear Mipmap,Nearest Mipmap"), 1);
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::INT, "rendering/textures/canvas_textures/default_texture_repeat", PROPERTY_HINT_ENUM, "Disable,Enable,Mirror"), 0);
@@ -1904,15 +1868,15 @@ ProjectSettings::ProjectSettings() {
 	GLOBAL_DEF("navigation/baking/use_crash_prevention_checks", true);
 	GLOBAL_DEF("navigation/baking/thread_model/baking_use_multiple_threads", true);
 	GLOBAL_DEF("navigation/baking/thread_model/baking_use_high_priority_threads", true);
-#endif // !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
+#endif
 #ifndef NAVIGATION_2D_DISABLED
 	GLOBAL_DEF("navigation/2d/warnings/navmesh_edge_merge_errors", true);
 	GLOBAL_DEF("navigation/2d/warnings/navmesh_cell_size_mismatch", true);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	GLOBAL_DEF("navigation/3d/warnings/navmesh_edge_merge_errors", true);
 	GLOBAL_DEF("navigation/3d/warnings/navmesh_cell_size_mismatch", true);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 	ProjectSettings::get_singleton()->add_hidden_prefix("input/");
 }

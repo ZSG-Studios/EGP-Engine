@@ -54,8 +54,6 @@
 #endif
 
 
-#if defined(GLES3_ENABLED) && !defined(MACOS_ENABLED)
-#endif
 
 
 #include "extensions/openxr_composition_layer_depth_extension.h"

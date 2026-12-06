@@ -81,7 +81,7 @@ namespace {
 String get_hostfxr_file_name() {
 #if defined(WINDOWS_ENABLED)
 	return "hostfxr.dll";
-#elif defined(MACOS_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
+#elif defined(APPLE_EMBEDDED_ENABLED)
 	return "libhostfxr.dylib";
 #else
 	return "libhostfxr.so";
@@ -187,19 +187,6 @@ bool get_default_installation_dir(String &r_dotnet_root) {
 #endif
 
 	r_dotnet_root = Path::join(program_files_dir, "dotnet");
-	return true;
-#elif defined(MACOS_ENABLED)
-	r_dotnet_root = "/usr/local/share/dotnet";
-
-#if defined(__x86_64) || defined(__x86_64__) || defined(__amd64__) || defined(_M_X64)
-	// When emulating x64 on arm
-	String dotnet_root_emulated = Path::join(r_dotnet_root, "x64");
-	if (FileAccess::exists(Path::join(dotnet_root_emulated, "dotnet"))) {
-		r_dotnet_root = dotnet_root_emulated;
-		return true;
-	}
-#endif
-
 	return true;
 #else
 	r_dotnet_root = "/usr/share/dotnet";

@@ -124,7 +124,6 @@ class ExportTemplateManager : public AcceptDialog {
 		LINUX_ARM32,
 		LINUX_ARM64,
 
-		MACOS,
 
 		ICU_DATA,
 	};
@@ -132,7 +131,6 @@ class ExportTemplateManager : public AcceptDialog {
 	enum class PlatformID {
 		WINDOWS,
 		LINUX,
-		MACOS,
 		COMMON,
 	};
 

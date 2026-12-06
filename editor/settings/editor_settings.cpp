@@ -537,11 +537,7 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	_initial_set("interface/editor/fonts/code_font_custom_opentype_features", "");
 	_initial_set("interface/editor/fonts/code_font_custom_variations", "");
 	EDITOR_SETTING_BASIC(Variant::INT, PROPERTY_HINT_ENUM, "interface/editor/fonts/font_antialiasing", 1, "None,Grayscale,LCD Subpixel")
-#ifdef MACOS_ENABLED
-	EDITOR_SETTING_BASIC(Variant::INT, PROPERTY_HINT_ENUM, "interface/editor/fonts/font_hinting", 0, "Auto (None),None,Light,Normal")
-#else
 	EDITOR_SETTING_BASIC(Variant::INT, PROPERTY_HINT_ENUM, "interface/editor/fonts/font_hinting", 0, "Auto (Light),None,Light,Normal")
-#endif
 	EDITOR_SETTING(Variant::INT, PROPERTY_HINT_ENUM, "interface/editor/fonts/font_subpixel_positioning", 1, "Disabled,Auto,One Half of a Pixel,One Quarter of a Pixel")
 	EDITOR_SETTING(Variant::BOOL, PROPERTY_HINT_NONE, "interface/editor/fonts/font_disable_embedded_bitmaps", true, "");
 	EDITOR_SETTING(Variant::BOOL, PROPERTY_HINT_NONE, "interface/editor/fonts/font_allow_msdf", true, "")
@@ -1205,12 +1201,8 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	EDITOR_SETTING(Variant::INT, PROPERTY_HINT_ENUM, "project_manager/sorting_order", 0, "Last Edited,Name,Path")
 	EDITOR_SETTING_BASIC(Variant::INT, PROPERTY_HINT_ENUM, "project_manager/directory_naming_convention", 1, "No Convention,kebab-case,snake_case,camelCase,PascalCase,Title Case")
 
-#if defined(FORWARD_RD_ENABLED)
 	const String default_renderer = "forward_plus";
-#else
-	const String default_renderer = "mobile";
-#endif
-	EDITOR_SETTING_BASIC(Variant::STRING, PROPERTY_HINT_ENUM, "project_manager/default_renderer", default_renderer, "forward_plus,mobile")
+	EDITOR_SETTING_BASIC(Variant::STRING, PROPERTY_HINT_ENUM, "project_manager/default_renderer", default_renderer, "forward_plus")
 
 #undef EDITOR_SETTING
 #undef EDITOR_SETTING_BASIC
@@ -2222,9 +2214,7 @@ void ED_SHORTCUT_OVERRIDE_ARRAY(const String &p_path, const String &p_feature, c
 
 	// Only add the override if the OS supports the provided feature.
 	if (!OS::get_singleton()->has_feature(p_feature)) {
-		if (!(p_feature == "macos" && (OS::get_singleton()->has_feature("web_macos") || OS::get_singleton()->has_feature("web_ios")))) {
-			return;
-		}
+		return;
 	}
 
 	Array events;
@@ -2232,12 +2222,6 @@ void ED_SHORTCUT_OVERRIDE_ARRAY(const String &p_path, const String &p_feature, c
 	for (int i = 0; i < p_keycodes.size(); i++) {
 		Key keycode = (Key)p_keycodes[i];
 
-		if (OS::prefer_meta_over_ctrl()) {
-			// Use Cmd+Backspace as a general replacement for Delete shortcuts on macOS
-			if (keycode == Key::KEY_DELETE) {
-				keycode = KeyModifierMask::META | Key::BACKSPACE;
-			}
-		}
 
 		Ref<InputEventKey> ie;
 		if (keycode != Key::NONE) {
@@ -2266,12 +2250,6 @@ Ref<Shortcut> ED_SHORTCUT_ARRAY(const String &p_path, const String &p_name, cons
 	for (int i = 0; i < p_keycodes.size(); i++) {
 		Key keycode = (Key)p_keycodes[i];
 
-		if (OS::prefer_meta_over_ctrl()) {
-			// Use Cmd+Backspace as a general replacement for Delete shortcuts on macOS
-			if (keycode == Key::KEY_DELETE) {
-				keycode = KeyModifierMask::META | Key::BACKSPACE;
-			}
-		}
 
 		Ref<InputEventKey> ie;
 		if (keycode != Key::NONE) {

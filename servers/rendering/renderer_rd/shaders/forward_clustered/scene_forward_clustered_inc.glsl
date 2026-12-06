@@ -155,7 +155,7 @@ bool sc_material_feedback() {
 }
 
 float sc_luminance_multiplier() {
-	// Not used in clustered renderer but we share some code with the mobile renderer that requires this.
+	// Not used by the clustered renderer; retained because shared helpers reference it.
 	return 1.0;
 }
 

@@ -40,10 +40,11 @@ for _, name in ipairs(names) do
                 local msvc=graph.msvc_flags()
                 target:add("cxflags",msvc.cxflags,{force=true})
                 target:add("cxxflags",msvc.cxxflags,{force=true})
-            else
-                target:add("defines", "MACOS_ENABLED", "UNIX_ENABLED")
-                target:add("cxflags", "-ffp-contract=off", "-fvisibility=hidden", {force=true})
-                target:add("cxxflags", "-fno-exceptions", {force=true})
+                if name == "vulkan-allocator" then
+                    -- Volk provides opaque Win32 Vulkan types, not the API
+                    -- declarations required by VMA_EXTERNAL_MEMORY_WIN32.
+                    target:add("cxflags", "/FIwindows.h", {force = true})
+                end
             end
             for _, key in ipairs({"cxflags","cflags","cxxflags"}) do
                 if group[key] and #group[key]>0 then target:add(key,group[key],{force=true}) end

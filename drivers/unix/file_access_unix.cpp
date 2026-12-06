@@ -438,7 +438,7 @@ Error FileAccessUnix::_set_unix_permissions(const String &p_file, BitField<FileA
 }
 
 bool FileAccessUnix::_get_hidden_attribute(const String &p_file) {
-#if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
 	struct stat st = {};
@@ -452,7 +452,7 @@ bool FileAccessUnix::_get_hidden_attribute(const String &p_file) {
 }
 
 Error FileAccessUnix::_set_hidden_attribute(const String &p_file, bool p_hidden) {
-#if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
 	struct stat st = {};
@@ -472,7 +472,7 @@ Error FileAccessUnix::_set_hidden_attribute(const String &p_file, bool p_hidden)
 }
 
 bool FileAccessUnix::_get_read_only_attribute(const String &p_file) {
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
 	struct stat st = {};
@@ -486,7 +486,7 @@ bool FileAccessUnix::_get_read_only_attribute(const String &p_file) {
 }
 
 Error FileAccessUnix::_set_read_only_attribute(const String &p_file, bool p_ro) {
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
 	struct stat st = {};
@@ -511,17 +511,6 @@ PackedByteArray FileAccessUnix::_get_extended_attribute(const String &p_file, co
 	PackedByteArray data;
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
 	// Not supported.
-#elif defined(__APPLE__)
-	String file = fix_path(p_file);
-	CharString attr_name = p_attribute_name.utf8();
-	ssize_t attr_size = getxattr(file.utf8().get_data(), attr_name.get_data(), nullptr, 0, 0, 0);
-	if (attr_size <= 0) {
-		return PackedByteArray();
-	}
-
-	data.resize(attr_size);
-	attr_size = getxattr(file.utf8().get_data(), attr_name.get_data(), (void *)data.ptrw(), data.size(), 0, 0);
-	ERR_FAIL_COND_V_MSG(attr_size != data.size(), PackedByteArray(), "Failed to set extended attributes for: " + p_file);
 #else
 	String file = fix_path(p_file);
 	CharString attr_name = ("user." + p_attribute_name).utf8();
@@ -542,12 +531,6 @@ Error FileAccessUnix::_set_extended_attribute(const String &p_file, const String
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
 	// Not supported.
-#elif defined(__APPLE__)
-	String file = fix_path(p_file);
-	int err = setxattr(file.utf8().get_data(), p_attribute_name.utf8().get_data(), (const void *)p_data.ptr(), p_data.size(), 0, 0);
-	if (err != 0) {
-		return FAILED;
-	}
 #else
 	String file = fix_path(p_file);
 	int err = setxattr(file.utf8().get_data(), ("user." + p_attribute_name).utf8().get_data(), (const void *)p_data.ptr(), p_data.size(), 0);
@@ -563,12 +546,6 @@ Error FileAccessUnix::_remove_extended_attribute(const String &p_file, const Str
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
 	// Not supported.
-#elif defined(__APPLE__)
-	String file = fix_path(p_file);
-	int err = removexattr(file.utf8().get_data(), p_attribute_name.utf8().get_data(), 0);
-	if (err != 0) {
-		return FAILED;
-	}
 #else
 	String file = fix_path(p_file);
 	int err = removexattr(file.utf8().get_data(), ("user." + p_attribute_name).utf8().get_data());
@@ -583,21 +560,6 @@ PackedStringArray FileAccessUnix::_get_extended_attributes_list(const String &p_
 	PackedStringArray ret;
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
 	// Not supported.
-#elif defined(__APPLE__)
-	String file = fix_path(p_file);
-	size_t size = listxattr(file.utf8().get_data(), nullptr, 0, 0);
-	if (size > 0) {
-		PackedByteArray data;
-		data.resize(size);
-		listxattr(file.utf8().get_data(), (char *)data.ptrw(), data.size(), 0);
-		int64_t start = 0;
-		for (int64_t x = 0; x < data.size(); x++) {
-			if (x != start && data[x] == 0) {
-				ret.push_back(String::utf8((const char *)(data.ptr() + start), x - start));
-				start = x + 1;
-			}
-		}
-	}
 #else
 	String file = fix_path(p_file);
 	size_t size = listxattr(file.utf8().get_data(), nullptr, 0);

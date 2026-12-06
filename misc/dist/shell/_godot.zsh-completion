@@ -46,10 +46,10 @@ _arguments \
   '--render-thread[set the render thread mode]:render thread mode:(safe separate)' \
   '--remote-fs[use a remote filesystem]:remote filesystem address' \
   '--remote-fs-password[password for remote filesystem]:remote filesystem password' \
-  '--audio-driver[set the audio driver]:audio driver name:(PulseAudio ALSA CoreAudio WASAPI XAudio2 Dummy)' \
-  '--display-driver[set the display driver]:display driver name:(x11 wayland macos windows headless)' \
+  '--audio-driver[set the audio driver]:audio driver name:(PulseAudio ALSA WASAPI XAudio2 Dummy)' \
+  '--display-driver[set the display driver]:display driver name:(x11 wayland windows headless)' \
   '--audio-output-latency[override audio output latency in milliseconds (default is 15 ms)]:number of milliseconds' \
-  "--rendering-method[set the renderer]:renderer name:((forward_plus\:'Desktop renderer' mobile\:'Desktop and mobile renderer' gl_compatibility\:'Desktop, mobile and web renderer' dummy\:'Dummy renderer'))" \
+  "--rendering-method[set the renderer]:renderer name:((forward_plus\:'Desktop renderer' gl_compatibility\:'Compatibility renderer' dummy\:'Dummy renderer'))" \
   "--rendering-driver[set the rendering driver]:rendering driver name:((vulkan\:'Vulkan renderer' d3d12\:'Direct3D 12 renderer' metal\:'Metal renderer' opengl3\:'OpenGL 3.3 renderer' opengl3_es\:'OpenGL ES 3.0 renderer' opengl3_angle\:'OpenGL ES 3.0 renderer using ANGLE' dummy\:'Dummy renderer'))" \
   "--gpu-index[use a specific GPU (run with --verbose to get available device list)]:device index" \
   '--text-driver[set the text driver]:text driver name' \

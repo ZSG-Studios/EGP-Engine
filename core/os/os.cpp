@@ -57,13 +57,7 @@ OS *OS::get_singleton() {
 }
 
 bool OS::prefer_meta_over_ctrl() {
-#if defined(MACOS_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
-	return true;
-#elif defined(WEB_ENABLED)
-	return singleton->has_feature("web_macos") || singleton->has_feature("web_ios");
-#else
 	return false;
-#endif
 }
 
 uint64_t OS::get_ticks_msec() const {
@@ -313,21 +307,6 @@ String OS::get_temp_path() const {
 	return ".";
 }
 
-// Path to macOS .app bundle resources
-String OS::get_bundle_resource_dir() const {
-	return ".";
-}
-
-// Path to macOS .app bundle embedded icon (.icns file).
-String OS::get_bundle_icon_path() const {
-	return String();
-}
-
-// Name of macOS .app bundle embedded icon (Liquid Glass asset name).
-String OS::get_bundle_icon_name() const {
-	return String();
-}
-
 // OS specific path for user://
 String OS::get_user_data_dir(const String &p_user_dir) const {
 	return ".";
@@ -480,7 +459,7 @@ bool OS::has_feature(const String &p_feature) {
 	if (p_feature == "debug") {
 		return true;
 	}
-#endif // DEBUG_ENABLED
+#endif
 
 #ifdef TOOLS_ENABLED
 	if (p_feature == "editor") {
@@ -505,8 +484,8 @@ bool OS::has_feature(const String &p_feature) {
 	if (p_feature == "template_release" || p_feature == "release") {
 		return true;
 	}
-#endif // DEBUG_ENABLED
-#endif // TOOLS_ENABLED
+#endif
+#endif
 
 #ifdef REAL_T_IS_DOUBLE
 	if (p_feature == "double") {
@@ -516,7 +495,7 @@ bool OS::has_feature(const String &p_feature) {
 	if (p_feature == "single") {
 		return true;
 	}
-#endif // REAL_T_IS_DOUBLE
+#endif
 
 	if (sizeof(void *) == 8 && p_feature == "64") {
 		return true;
@@ -526,11 +505,6 @@ bool OS::has_feature(const String &p_feature) {
 	}
 #if defined(__x86_64) || defined(__x86_64__) || defined(__amd64__) || defined(__i386) || defined(__i386__) || defined(_M_IX86) || defined(_M_X64)
 #if defined(__x86_64) || defined(__x86_64__) || defined(__amd64__) || defined(_M_X64)
-#if defined(MACOS_ENABLED)
-	if (p_feature == "universal") {
-		return true;
-	}
-#endif
 	if (p_feature == "x86_64") {
 		return true;
 	}
@@ -544,11 +518,6 @@ bool OS::has_feature(const String &p_feature) {
 	}
 #elif defined(__arm__) || defined(__aarch64__) || defined(_M_ARM) || defined(_M_ARM64)
 #if defined(__aarch64__) || defined(_M_ARM64)
-#if defined(MACOS_ENABLED)
-	if (p_feature == "universal") {
-		return true;
-	}
-#endif
 	if (p_feature == "arm64") {
 		return true;
 	}

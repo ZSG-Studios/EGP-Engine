@@ -47,7 +47,13 @@ function graphics()
     return "vulkan"
 end
 
+function platform(plat)
+    assert(plat == "linux" or plat == "windows", "Unsupported Vulkan desktop platform: " .. tostring(plat))
+    return plat
+end
+
 function firstparty(original, plat)
+    platform(plat)
     graphics()
     local result = {}
     local function add(pattern)
@@ -69,18 +75,17 @@ function firstparty(original, plat)
     for _, component in ipairs(profile().tools and {"core", "main", "scene", "servers", "editor"} or {"core", "main", "scene", "servers"}) do add(component .. "/**.cpp") end
     for _, name in ipairs(modules(original)) do
         if name == "camera" then
-            for _, rel in ipairs(plat == "linux" and {"register_types.cpp", "camera_linux.cpp", "camera_feed_linux.cpp", "buffer_decoder.cpp"} or (plat == "macosx" and {"register_types.cpp", "camera_apple.mm"} or {"register_types.cpp", "camera_win.cpp"})) do
+            for _, rel in ipairs(plat == "linux" and {"register_types.cpp", "camera_linux.cpp", "camera_feed_linux.cpp", "buffer_decoder.cpp"} or {"register_types.cpp", "camera_win.cpp"}) do
                 table.insert(result, "modules/camera/" .. rel)
             end
         else
             add("modules/" .. name .. "/**.cpp")
         end
     end
-    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or (plat == "macosx" and {"unix", "apple", "coreaudio", "coremidi", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png"})
+    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png"}
     add("drivers/*.cpp")
     for _, driver in ipairs(drivers) do
         add("drivers/" .. driver .. "/**.cpp")
-        if plat == "macosx" then add("drivers/" .. driver .. "/**.mm") end
     end
     if plat == "linux" then
         add("drivers/alsa/*-so_wrap.c")
@@ -111,7 +116,8 @@ function firstparty(original, plat)
 end
 
 function definitions(plat)
-    local result = {"TOOLS_ENABLED", "DEBUG_ENABLED", "NDEBUG", "NO_EDITOR_SPLASH", "RD_ENABLED", "FORWARD_RD_ENABLED", "MOBILE_RD_ENABLED", "THREADS_ENABLED", "MINIZIP_ENABLED", "BROTLI_ENABLED", "OVERRIDE_ENABLED", "OVERRIDE_PATH_ENABLED", "GODOT_MODULE", "GD_MONO_HOT_RELOAD", "CLIPPER2_ENABLED", "ZSTD_STATIC_LINKING_ONLY"}
+    platform(plat)
+    local result = {"TOOLS_ENABLED", "DEBUG_ENABLED", "NDEBUG", "NO_EDITOR_SPLASH", "RD_ENABLED", "FORWARD_RD_ENABLED", "THREADS_ENABLED", "MINIZIP_ENABLED", "BROTLI_ENABLED", "OVERRIDE_ENABLED", "OVERRIDE_PATH_ENABLED", "GODOT_MODULE", "GD_MONO_HOT_RELOAD", "CLIPPER2_ENABLED", "ZSTD_STATIC_LINKING_ONLY"}
     if plat == "linux" then
         for _, define in ipairs({"TOUCH_ENABLED", "FONTCONFIG_ENABLED", "ALSA_ENABLED", "ALSAMIDI_ENABLED", "PULSEAUDIO_ENABLED", "_REENTRANT", "DBUS_ENABLED", "SPEECHD_ENABLED", "UDEV_ENABLED", "SDL_ENABLED", "LIBDECOR_ENABLED", "USE_VOLK", "VK_USE_PLATFORM_XLIB_KHR", "VK_USE_PLATFORM_WAYLAND_KHR", "VMA_EXTERNAL_MEMORY_WIN32=0"}) do table.insert(result, define) end
     end
@@ -140,6 +146,7 @@ end
 
 -- Module caller ABI settings are separate from vendor compilation settings.
 function file_options(relative, source, plat)
+    platform(plat)
     local config = {includedirs = {}, defines = {}}
     local function inc(...)
         for _, dir in ipairs({...}) do table.insert(config.includedirs, path.join(source, "thirdparty", dir)) end
@@ -169,8 +176,6 @@ function file_options(relative, source, plat)
             define("XR_OS_LINUX", "XR_USE_GRAPHICS_API_VULKAN", "XR_USE_PLATFORM_XLIB")
         elseif plat == "windows" then
             define("XR_OS_WINDOWS", "NOMINMAX", "XR_USE_PLATFORM_WIN32", "XR_USE_GRAPHICS_API_VULKAN")
-        elseif plat == "macosx" then
-            define("XR_USE_GRAPHICS_API_VULKAN")
         end
     elseif relative:find("^modules/raycast/") then inc("embree/include"); define("EMBREE_TARGET_SSE2", "EMBREE_LOWEST_ISA", "TASKING_INTERNAL")
     elseif relative:find("^modules/svg/") then inc("thorvg/inc"); define("TVG_STATIC", "THORVG_FILE_IO_SUPPORT", "THORVG_WEBP_LOADER_SUPPORT", "THORVG_JPG_LOADER_SUPPORT")

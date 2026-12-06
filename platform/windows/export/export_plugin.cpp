@@ -391,6 +391,7 @@ bool EditorExportPlatformWindows::get_export_option_visibility(const EditorExpor
 
 	// Hide resources.
 	bool mod_res = p_preset->get("application/modify_resources");
+	if (!mod_res && p_option != "application/modify_resources" && p_option.begins_with("application/")) {
 		return false;
 	}
 

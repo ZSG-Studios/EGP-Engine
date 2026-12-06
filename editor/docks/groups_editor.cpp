@@ -898,7 +898,6 @@ GroupsEditor::GroupsEditor() {
 
 	ED_SHORTCUT("groups_editor/delete", TTRC("Delete"), Key::KEY_DELETE);
 	ED_SHORTCUT("groups_editor/rename", TTRC("Rename"), Key::F2);
-	ED_SHORTCUT_OVERRIDE("groups_editor/rename", "macos", Key::ENTER);
 
 	holder = memnew(VBoxContainer);
 	holder->set_v_size_flags(SIZE_EXPAND_FILL);

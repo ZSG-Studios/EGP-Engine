@@ -2105,17 +2105,6 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 			p_font_data->face_init = true;
 		}
 
-#if defined(MACOS_ENABLED) || defined(IOS_ENABLED)
-		if (p_font_data->font_name == ".Apple Color Emoji UI" || p_font_data->font_name == "Apple Color Emoji") {
-			// The baseline offset is missing from the Apple Color Emoji UI font data, so add it manually.
-			// This issue doesn't occur with other system emoji fonts.
-			if (!FT_Load_Glyph(p_font_data->face, FT_Get_Char_Index(p_font_data->face, 0x1F92E), FT_LOAD_DEFAULT | FT_LOAD_COLOR)) {
-				if (p_font_data->face->glyph->metrics.horiBearingY == p_font_data->face->glyph->metrics.height) {
-					p_font_data->baseline_offset = 0.15;
-				}
-			}
-		}
-#endif
 
 		// Write variations.
 		if (p_font_data->face->face_flags & FT_FACE_FLAG_MULTIPLE_MASTERS) {
@@ -6078,9 +6067,7 @@ RID TextServerAdvanced::_find_sys_font_for_text(const RID &p_fdef, const String 
 		font_style.set_flag(TextServer::FONT_ITALIC);
 	}
 	if (p_script_code == "Zsye") {
-#if defined(MACOS_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
-		font_name = "Apple Color Emoji";
-#elif defined(WINDOWS_ENABLED)
+#if defined(WINDOWS_ENABLED)
 		font_name = "Segoe UI Emoji";
 #else
 		font_name = "Noto Color Emoji";

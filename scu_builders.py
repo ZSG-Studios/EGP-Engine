@@ -326,7 +326,6 @@ def generate_scu_files(max_includes_per_scu):
     process_folder(["editor/version_control"])
 
     process_folder(["platform/linuxbsd/export"])
-    process_folder(["platform/macos/export"])
     process_folder(["platform/windows/export"])
 
     process_folder(["modules/csg"])
@@ -391,7 +390,6 @@ def generate_scu_files(max_includes_per_scu):
     process_folder(["servers/rendering/renderer_rd/environment"])
     process_folder(["servers/rendering/renderer_rd/storage_rd"])
     process_folder(["servers/rendering/renderer_rd/forward_clustered"])
-    process_folder(["servers/rendering/renderer_rd/forward_mobile"])
     process_folder(["servers/xr"])
 
     # NOTE: Tests previously compiled as one large unit. We replicate this behavior in SCU builds.

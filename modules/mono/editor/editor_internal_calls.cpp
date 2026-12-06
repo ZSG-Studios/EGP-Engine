@@ -39,16 +39,12 @@
 #include "../csharp_script.h"
 #endif
 
-#ifdef MACOS_ENABLED
-#include "../utils/macos_utils.h"
-#endif
 
 #include "core/config/project_settings.h"
 #include "core/os/os.h"
 #include "core/version.h"
 #include "editor/debugger/editor_debugger_node.h"
 #include "editor/editor_node.h"
-#include "editor/export/lipo.h"
 #include "editor/file_system/editor_paths.h"
 #include "editor/run/editor_run_bar.h"
 #include "editor/script/script_editor_plugin.h"
@@ -113,22 +109,6 @@ void godot_icall_EditorTranslationParser_AddParser(EditorTranslationParserPlugin
 void godot_icall_Internal_FullExportTemplatesDir(godot_string *r_dest) {
 	String full_templates_dir = EditorPaths::get_singleton()->get_export_templates_dir().path_join(GODOT_VERSION_FULL_CONFIG);
 	memnew_placement(r_dest, String(full_templates_dir));
-}
-
-bool godot_icall_Internal_IsMacOSAppBundleInstalled(const godot_string *p_bundle_id) {
-#ifdef MACOS_ENABLED
-	String bundle_id = *reinterpret_cast<const String *>(p_bundle_id);
-	return (bool)macos_is_app_bundle_installed(bundle_id);
-#else
-	(void)p_bundle_id; // UNUSED
-	return (bool)false;
-#endif
-}
-
-bool godot_icall_Internal_LipOCreateFile(const godot_string *p_output_path, const godot_packed_array *p_files) {
-	String output_path = *reinterpret_cast<const String *>(p_output_path);
-	PackedStringArray files = *reinterpret_cast<const PackedStringArray *>(p_files);
-	return LipO::create_file(output_path, files);
 }
 
 bool godot_icall_Internal_GodotIs32Bits() {
@@ -272,8 +252,6 @@ static const void *unmanaged_callbacks[]{
 	(void *)godot_icall_EditorProgress_Step,
 	(void *)godot_icall_EditorTranslationParser_AddParser,
 	(void *)godot_icall_Internal_FullExportTemplatesDir,
-	(void *)godot_icall_Internal_IsMacOSAppBundleInstalled,
-	(void *)godot_icall_Internal_LipOCreateFile,
 	(void *)godot_icall_Internal_GodotIs32Bits,
 	(void *)godot_icall_Internal_GodotIsRealTDouble,
 	(void *)godot_icall_Internal_GodotMainIteration,

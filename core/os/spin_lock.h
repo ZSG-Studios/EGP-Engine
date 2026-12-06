@@ -43,27 +43,6 @@
 #include <intrin.h>
 #endif
 
-#if defined(__APPLE__)
-
-#include <os/lock.h>
-
-class SpinLock {
-	union {
-		mutable os_unfair_lock _lock = OS_UNFAIR_LOCK_INIT;
-		char aligner[Thread::CACHE_LINE_BYTES];
-	};
-
-public:
-	_ALWAYS_INLINE_ void lock() const {
-		os_unfair_lock_lock(&_lock);
-	}
-
-	_ALWAYS_INLINE_ void unlock() const {
-		os_unfair_lock_unlock(&_lock);
-	}
-};
-
-#else // __APPLE__
 
 #include <atomic>
 
@@ -119,9 +98,8 @@ public:
 	}
 };
 
-#endif // __APPLE__
 
-#else // THREADS_ENABLED
+#else
 
 class SpinLock {
 public:
@@ -129,4 +107,4 @@ public:
 	void unlock() const {}
 };
 
-#endif // THREADS_ENABLED
+#endif

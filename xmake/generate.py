@@ -88,6 +88,8 @@ def shader_identity(shader, source):
 
 
 def graph(source, output, platform, modules, tests=False, target="editor"):
+    if platform not in ("linuxbsd", "windows"):
+        raise ValueError("Unsupported engine generator platform: " + platform)
     profiles=json.loads((HERE/"target_profiles.json").read_text())
     if target not in profiles:raise ValueError("Unsupported engine target: "+target)
     profile=profiles[target]
@@ -163,8 +165,8 @@ def graph(source, output, platform, modules, tests=False, target="editor"):
         if hasattr(m, "get_icons_path"):
             iconpaths += paths(f"modules/{name}/{m.get_icons_path()}/*.svg")
     exporters = sorted(p.parent.parent.name for p in paths("platform/*/export/export.cpp"))
-    for plat in ("linuxbsd", "windows", "macos"):
-        docs[{"linuxbsd":"EditorExportPlatformLinuxBSD", "windows":"EditorExportPlatformWindows", "macos":"EditorExportPlatformMacOS"}[plat]] = "platform/" + plat + "/doc_classes"
+    for plat in ("linuxbsd", "windows"):
+        docs[{"linuxbsd":"EditorExportPlatformLinuxBSD", "windows":"EditorExportPlatformWindows"}[plat]] = "platform/" + plat + "/doc_classes"
     add("doc_class_paths", "editor/editor_builders.py", "doc_data_class_path_builder", "editor/doc/doc_data_class_path.gen.h", values=[docs], extra=paths("modules/*/config.py"))
     add("exporters", "editor/editor_builders.py", "register_exporters_builder", "editor/export/register_exporters.gen.cpp", values=[exporters])
     docfiles = paths("doc/classes/*.xml")
@@ -266,7 +268,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--platform',choices=['linuxbsd','windows','macos'],default='linuxbsd')
+    p.add_argument('--platform',choices=['linuxbsd','windows'],default='linuxbsd')
     p.add_argument('--modules',default='')
     p.add_argument('--describe',action='store_true')
     p.add_argument('--tests',action='store_true')
