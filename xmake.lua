@@ -42,7 +42,7 @@ target("egp-engine-contract")
         assert(config.get("egp_mono") ~= false, "Non-Mono editor variant is not implemented")
         assert(config.get("egp_precision") ~= "double", "Double precision variant acceptance is pending")
         assert(config.get("egp_accesskit") ~= true, "AccessKit recipe/acceptance is pending")
-        if config.get("egp_engine_tests") then assert(target:plat()=="linux","Internal test variant currently qualifies Linux only; no Windows testhost execution") end
+        if config.get("egp_engine_tests") then assert(target:plat()=="linux" or target:plat()=="windows","Internal test variant supports Linux and Windows only; platform execution requires separate qualification") end
         local profile=graph.profile()
         if not profile.tools then
             assert((config.get("mode") or "debug")==profile.mode,"Template profile/mode mismatch: "..profile.name)

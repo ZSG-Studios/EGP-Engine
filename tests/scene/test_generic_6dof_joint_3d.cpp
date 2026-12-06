@@ -35,7 +35,11 @@ TEST_FORCE_LINK(test_generic_6dof_joint_3d)
 #ifndef PHYSICS_3D_DISABLED
 
 #include "scene/3d/physics/joints/generic_6dof_joint_3d.h"
+#include "scene/3d/physics/static_body_3d.h"
+#include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
 #include "servers/physics_3d/physics_server_3d.h"
+#include "tests/servers/recording_3d_physics_server.h"
 
 #include <cfloat>
 
@@ -231,6 +235,64 @@ TEST_CASE("[SceneTree][Generic6DOFJoint3D] Default joint configuration does not 
 	Generic6DOFJoint3D *joint = memnew(Generic6DOFJoint3D);
 	CHECK(joint != nullptr);
 	memdelete(joint);
+}
+
+TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Node forwards drive defaults and per-axis updates to server") {
+	TestPhysicsServer3D::RecordingServer *server = TestPhysicsServer3D::RecordingServer::get_recording_singleton();
+	REQUIRE(server != nullptr);
+	REQUIRE(PhysicsServer3D::get_singleton() == server);
+	const uint32_t initial_bodies = server->get_body_count();
+	const uint32_t initial_joints = server->get_joint_count();
+
+	Node3D *fixture = memnew(Node3D);
+	StaticBody3D *body_a = memnew(StaticBody3D);
+	StaticBody3D *body_b = memnew(StaticBody3D);
+	body_a->set_name("BodyA");
+	body_b->set_name("BodyB");
+	fixture->add_child(body_a);
+	fixture->add_child(body_b);
+	Generic6DOFJoint3D *joint = memnew(Generic6DOFJoint3D);
+	joint->set_node_a(NodePath("../BodyA"));
+	joint->set_node_b(NodePath("../BodyB"));
+	fixture->add_child(joint);
+	SceneTree::get_singleton()->get_root()->add_child(fixture);
+	const RID rid = joint->get_rid();
+	CHECK_EQ(server->joint_get_type(rid), PS3DE::JOINT_TYPE_6DOF);
+
+	constexpr Vector3::Axis axes[] = { Vector3::AXIS_X, Vector3::AXIS_Y, Vector3::AXIS_Z };
+	for (Vector3::Axis axis : axes) {
+		CHECK_EQ(server->generic_6dof_joint_get_param(rid, axis, PS3DE::G6DOF_JOINT_LINEAR_DRIVE_FORCE_LIMIT), FLT_MAX);
+		CHECK_EQ(server->generic_6dof_joint_get_param(rid, axis, PS3DE::G6DOF_JOINT_ANGULAR_DRIVE_TORQUE_LIMIT), FLT_MAX);
+		// Constructor defaults must not replay an implicit DRIVE value over legacy state.
+		CHECK_EQ(server->get_param_write_count(rid, axis, PS3DE::G6DOF_JOINT_LINEAR_DRIVE_FORCE_LIMIT), 0);
+		CHECK_EQ(server->get_param_write_count(rid, axis, PS3DE::G6DOF_JOINT_ANGULAR_DRIVE_TORQUE_LIMIT), 0);
+	}
+
+	joint->set_param_x(Generic6DOFJoint3D::PARAM_LINEAR_DRIVE_FORCE_LIMIT, 12.0);
+	joint->set_param_y(Generic6DOFJoint3D::PARAM_LINEAR_DRIVE_FORCE_LIMIT, 34.0);
+	joint->set_param_z(Generic6DOFJoint3D::PARAM_LINEAR_DRIVE_FORCE_LIMIT, 56.0);
+	joint->set_param_x(Generic6DOFJoint3D::PARAM_ANGULAR_DRIVE_TORQUE_LIMIT, 7.0);
+	joint->set_param_y(Generic6DOFJoint3D::PARAM_ANGULAR_DRIVE_TORQUE_LIMIT, 8.0);
+	joint->set_param_z(Generic6DOFJoint3D::PARAM_ANGULAR_DRIVE_TORQUE_LIMIT, 9.0);
+	constexpr real_t linear[] = { 12.0, 34.0, 56.0 };
+	constexpr real_t angular[] = { 7.0, 8.0, 9.0 };
+	for (int i = 0; i < 3; i++) {
+		CHECK_EQ(server->generic_6dof_joint_get_param(rid, axes[i], PS3DE::G6DOF_JOINT_LINEAR_DRIVE_FORCE_LIMIT), doctest::Approx(linear[i]));
+		CHECK_EQ(server->generic_6dof_joint_get_param(rid, axes[i], PS3DE::G6DOF_JOINT_ANGULAR_DRIVE_TORQUE_LIMIT), doctest::Approx(angular[i]));
+		CHECK_EQ(server->get_param_write_count(rid, axes[i], PS3DE::G6DOF_JOINT_LINEAR_DRIVE_FORCE_LIMIT), 1);
+		CHECK_EQ(server->get_param_write_count(rid, axes[i], PS3DE::G6DOF_JOINT_ANGULAR_DRIVE_TORQUE_LIMIT), 1);
+	}
+
+	ERR_PRINT_OFF;
+	joint->set_param_x(Generic6DOFJoint3D::PARAM_ANGULAR_MOTOR_FORCE_LIMIT, 50.0);
+	ERR_PRINT_ON;
+	joint->set_param_x(Generic6DOFJoint3D::PARAM_ANGULAR_DRIVE_TORQUE_LIMIT, FLT_MAX);
+	CHECK_EQ(server->generic_6dof_joint_get_param(rid, Vector3::AXIS_X, PS3DE::G6DOF_JOINT_ANGULAR_MOTOR_FORCE_LIMIT), 50.0);
+	CHECK_EQ(server->generic_6dof_joint_get_param(rid, Vector3::AXIS_X, PS3DE::G6DOF_JOINT_ANGULAR_DRIVE_TORQUE_LIMIT), FLT_MAX);
+
+	memdelete(fixture);
+	CHECK_EQ(server->get_body_count(), initial_bodies);
+	CHECK_EQ(server->get_joint_count(), initial_joints);
 }
 
 } // namespace TestGeneric6DOFJoint3D

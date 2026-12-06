@@ -28,6 +28,7 @@ class GeneratorRelocationRegression(unittest.TestCase):
             profile = scratch / name
             (profile / 'generators').mkdir(parents=True)
             shutil.copy2(ROOT / 'egp-engine/xmake/generate.py', profile / 'generate.py')
+            shutil.copy2(ROOT / 'egp-engine/xmake/target_profiles.json', profile / 'target_profiles.json')
             shutil.copy2(ROOT / 'egp-engine/xmake/generators/support.py', profile / 'generators/support.py')
             (profile / 'vendor.lua').write_text('-- ' + name + ' unrelated vendor-only metadata\n')
             profiles.append(profile)
@@ -44,7 +45,7 @@ m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 m.execute(source,output,[json.loads(job.read_text())],m.Options(production=False))
 ''')
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONHASHSEED='0',
-                   XMAKE_GLOBALDIR=str(ROOT / '.egp-data/cache/xmake/global'),
+                   XMAKE_GLOBALDIR=str(scratch / 'global'),
                    XMAKE_CONFIGDIR=str(scratch / 'config'), NO_COLOR='1', XMAKE_COLORTERM='nocolor')
         records = []
 
@@ -77,7 +78,7 @@ target("consumer")
 ''')
         run('configure', [TOOL, 'f', '-P', project, '-p', 'linux', '-a', 'x86_64', '-m', 'debug', '-y'])
         (scratch / 'build/dependencies/consumer/linux/x86_64/debug').mkdir(parents=True, exist_ok=True)
-        run('consumer-first', [TOOL, 'build', '-P', project, '-vD', '-j1', 'consumer'])
+        run('consumer-first', [TOOL, 'build', '-P', project, '-vD', '-j16', 'consumer'])
         objects = list((scratch / 'build').rglob('consumer.cpp.o'))
         self.assertEqual(len(objects), 1)
         obj = objects[0]
@@ -89,7 +90,7 @@ target("consumer")
              header_after=(header.stat().st_mtime_ns, hashlib.sha256(header.read_bytes()).hexdigest())), indent=2))
         self.assertEqual(moved['regenerated'], [])
         self.assertEqual((header.stat().st_mtime_ns, hashlib.sha256(header.read_bytes()).hexdigest()), header_before)
-        run('consumer-relocated', [TOOL, 'build', '-P', project, '-vD', '-j1', 'consumer'])
+        run('consumer-relocated', [TOOL, 'build', '-P', project, '-vD', '-j16', 'consumer'])
         self.assertEqual((obj.stat().st_mtime_ns, hashlib.sha256(obj.read_bytes()).hexdigest()), object_before)
         # Preserve mtime: content, not stat, must invalidate a real generator input.
         image = authored / 'main/app_icon.png'
@@ -98,7 +99,7 @@ target("consumer")
         os.utime(image, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
         self.assertEqual(generate('changed-input', profiles[1])['regenerated'], ['app_icon'])
         self.assertNotEqual(hashlib.sha256(header.read_bytes()).hexdigest(), header_before[1])
-        run('consumer-changed', [TOOL, 'build', '-P', project, '-vD', '-j1', 'consumer'])
+        run('consumer-changed', [TOOL, 'build', '-P', project, '-vD', '-j16', 'consumer'])
         self.assertNotEqual(obj.stat().st_mtime_ns, object_before[0])
         self.assertNotEqual(hashlib.sha256(obj.read_bytes()).hexdigest(), object_before[1])
         # Tool bytes still participate: unrelated comment changes trigger generator

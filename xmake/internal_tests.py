@@ -9,19 +9,19 @@ HERE = Path(__file__).resolve().parent
 def discover(engine):
     engine=Path(engine).resolve()
     policy=json.loads((HERE/'internal-tests.json').read_bytes())
-    all_cpp=sorted(str(p.relative_to(engine)) for p in (engine/'tests').rglob('*.cpp') if '.scu' not in p.parts and '.gen.' not in p.name)
+    all_cpp=sorted(p.relative_to(engine).as_posix() for p in (engine/'tests').rglob('*.cpp') if '.scu' not in p.parts and '.gen.' not in p.name)
     excluded=policy['removed_feature_exclusions']
     unknown=set(excluded)-set(all_cpp)
     if unknown:raise ValueError('Stale excluded test source: '+', '.join(sorted(unknown)))
     selected=[p for p in all_cpp if p not in excluded]
-    force=[str(Path(p).relative_to('tests')) for p in selected if Path(p).parent!=Path('tests')]
+    force=[Path(p).relative_to('tests').as_posix() for p in selected if Path(p).parent!=Path('tests')]
     for p in force:
         text=(engine/'tests'/p).read_text()
         if 'TEST_FORCE_LINK('+Path(p).stem+')' not in text:
             raise ValueError('Existing force-link source/name mismatch: '+p)
     modules=sorted(p.parent.name for p in (engine/'modules').glob('*/register_types.h') if (p.parent/'config.py').is_file())
-    headers=sorted(str(p.relative_to(engine)) for m in modules for p in (engine/'modules'/m/'tests').glob('*.h'))
-    module_cpp=sorted(str(p.relative_to(engine)) for m in modules for p in (engine/'modules'/m/'tests').glob('*.cpp'))
+    headers=sorted(p.relative_to(engine).as_posix() for m in modules for p in (engine/'modules'/m/'tests').glob('*.h'))
+    module_cpp=sorted(p.relative_to(engine).as_posix() for m in modules for p in (engine/'modules'/m/'tests').glob('*.cpp'))
     inlined={}
     for implementation,header in policy.get('inline_implementations',{}).items():
         if header in headers:
