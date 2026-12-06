@@ -33,6 +33,7 @@
 TEST_FORCE_LINK(test_texture_button)
 
 #include "core/io/image.h"
+#include "core/object/message_queue.h"
 #include "scene/gui/texture_button.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
@@ -267,10 +268,15 @@ TEST_CASE("[SceneTree][TextureButton] has_point with click mask (keep stretch)")
 	mask->set_bit(2, 2, true);
 
 	texture_button->set_click_mask(mask);
+	SceneTree::get_singleton()->get_root()->add_child(texture_button);
+	texture_button->show();
 	texture_button->set_size(Size2(4, 4));
 
-	// `has_point` uses draw-time bookkeeping; refresh it without requiring a full render pass.
-	texture_button->notification(Control::NOTIFICATION_DRAW);
+	// `has_point` uses draw-time bookkeeping; refresh it through the normal deferred draw lifecycle.
+	texture_button->queue_redraw();
+	MessageQueue::get_singleton()->flush();
+	CHECK(texture_button->get_size() == Size2(4, 4));
+	CHECK(texture_button->is_visible_in_tree());
 
 	Control *control = texture_button;
 	CHECK_FALSE(control->has_point(Point2(0.5f, 0.5f)));
@@ -292,8 +298,13 @@ TEST_CASE("[SceneTree][TextureButton] has_point with click mask and stretch scal
 
 	texture_button->set_click_mask(mask);
 	texture_button->set_stretch_mode(TextureButton::STRETCH_SCALE);
+	SceneTree::get_singleton()->get_root()->add_child(texture_button);
+	texture_button->show();
 	texture_button->set_size(Size2(40, 40));
-	texture_button->notification(Control::NOTIFICATION_DRAW);
+	texture_button->queue_redraw();
+	MessageQueue::get_singleton()->flush();
+	CHECK(texture_button->get_size() == Size2(40, 40));
+	CHECK(texture_button->is_visible_in_tree());
 
 	Control *control = texture_button;
 	CHECK(control->has_point(Point2(20.0f, 20.0f)));
@@ -315,8 +326,13 @@ TEST_CASE("[SceneTree][TextureButton] has_point with click mask and stretch tile
 
 	texture_button->set_click_mask(mask);
 	texture_button->set_stretch_mode(TextureButton::STRETCH_TILE);
+	SceneTree::get_singleton()->get_root()->add_child(texture_button);
+	texture_button->show();
 	texture_button->set_size(Size2(12, 12));
-	texture_button->notification(Control::NOTIFICATION_DRAW);
+	texture_button->queue_redraw();
+	MessageQueue::get_singleton()->flush();
+	CHECK(texture_button->get_size() == Size2(12, 12));
+	CHECK(texture_button->is_visible_in_tree());
 
 	Control *control = texture_button;
 	CHECK_FALSE(control->has_point(Point2(1.0f, 1.0f)));
@@ -340,8 +356,13 @@ TEST_CASE("[SceneTree][TextureButton] has_point with click mask and stretch keep
 
 	texture_button->set_click_mask(mask);
 	texture_button->set_stretch_mode(TextureButton::STRETCH_KEEP_ASPECT_COVERED);
+	SceneTree::get_singleton()->get_root()->add_child(texture_button);
+	texture_button->show();
 	texture_button->set_size(Size2(20, 20));
-	texture_button->notification(Control::NOTIFICATION_DRAW);
+	texture_button->queue_redraw();
+	MessageQueue::get_singleton()->flush();
+	CHECK(texture_button->get_size() == Size2(20, 20));
+	CHECK(texture_button->is_visible_in_tree());
 
 	Control *control = texture_button;
 	CHECK(control->has_point(Point2(10.0f, 10.0f)));
