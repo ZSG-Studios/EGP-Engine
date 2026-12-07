@@ -1,7 +1,7 @@
 # Build the EGP editor and .NET SDK
 
 Run these commands from the EnhancedGodotProject workspace root, using the
-project-pinned xmake executable and .NET 10. First-party build orchestration
+project-pinned xmake executable and .NET 11.0.100 (runtime 11.0.0; major 11 only). First-party build orchestration
 lives in `egp-tools/xmake/managed`; Microsoft .NET remains the compiler and
 NuGet SDK/package toolchain. The shipped `.csproj`, `.props`, `.targets` and
 IDE interfaces remain product contracts.
@@ -27,7 +27,7 @@ rendering flags, and builds API assemblies, editor tools, SDK and source-generat
 packages. `egp-editor` packages the matching native editor with adjacent
 `GodotSharp`. Build the editor bundle directly when both products are needed.
 
-The default supported graphics driver is Vulkan on Linux and D3D12 on Windows.
+The supported graphics driver is Vulkan with Forward+ on both Linux and Windows.
 For Windows, use the isolated pinned Windows xmake executable from an x64 Visual
 Studio tools environment, workspace-local config/global directories, and
 `-p windows -a x64`; retain the same generated-root and target selection.

@@ -34,16 +34,6 @@ namespace GodotTools.ProjectEditor
             "linuxbsd",
         };
 
-        public static void MSBuildLocatorRegisterLatest(out Version version, out string path)
-        {
-            var instance = MSBuildLocator.QueryVisualStudioInstances()
-                .OrderByDescending(x => x.Version)
-                .First();
-            MSBuildLocator.RegisterInstance(instance);
-            version = instance.Version;
-            path = instance.MSBuildPath;
-        }
-
         public static void MSBuildLocatorRegisterMSBuildPath(string msbuildPath)
             => MSBuildLocator.RegisterMSBuildPath(msbuildPath);
 
@@ -62,6 +52,25 @@ namespace GodotTools.ProjectEditor
 
             EnsureGodotSdkIsUpToDate(project);
             EnsureTargetFrameworkMatchesMinimumRequirement(project);
+            EnsureRuntimeProperty(project, "RuntimeFrameworkVersion", "11.0.0");
+            EnsureRuntimeProperty(project, "RollForward", "LatestPatch");
+            EnsureRuntimeProperty(project, "TargetLatestRuntimePatch", "false");
+        }
+
+        private static void EnsureRuntimeProperty(MSBuildProject project, string name, string value)
+        {
+            // A final unconditional group supersedes historical project-level runtime defaults.
+            var group = project.Root.PropertyGroups.LastOrDefault();
+            if (group == null || !string.IsNullOrEmpty(group.Condition))
+                group = project.Root.AddPropertyGroup();
+            var property = group.Properties.LastOrDefault(p => p.Name == name && string.IsNullOrEmpty(p.Condition));
+            if (property != null && property.Value == value)
+                return;
+            if (property == null)
+                group.AddProperty(name, value);
+            else
+                property.Value = value;
+            project.HasUnsavedChanges = true;
         }
 
         private static void MigrateToProjectSdksStyle(MSBuildProject project, string projectName)
@@ -147,7 +156,7 @@ namespace GodotTools.ProjectEditor
                     // If the 'TargetFramework' property is conditional, it may no longer be needed
                     // when the main one is upgraded to the new minimum version.
                     var tfmVersion = NuGetFramework.Parse(property.Value).Version;
-                    if (tfmVersion <= minTfmVersion)
+                    if (tfmVersion != minTfmVersion)
                     {
                         propertiesToChange.Add(property);
                     }
@@ -171,7 +180,7 @@ namespace GodotTools.ProjectEditor
             else
             {
                 var tfmVersion = NuGetFramework.Parse(mainTargetFrameworkProperty.Value).Version;
-                if (tfmVersion < minTfmVersion)
+                if (tfmVersion != minTfmVersion)
                 {
                     mainTargetFrameworkProperty.Value = minTfmValue;
                     project.HasUnsavedChanges = true;

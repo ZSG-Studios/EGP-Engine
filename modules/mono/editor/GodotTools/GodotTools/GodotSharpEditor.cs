@@ -265,7 +265,7 @@ namespace GodotTools
                         line >= 0 ? $"{scriptPath};{line + 1};{col + 1}" : scriptPath
                     };
 
-                    string command = DotNetFinder.FindDotNetExe() ?? "dotnet";
+                    string command = DotNetFinder.CreateSdkProcessStartInfo().FileName;
 
                     try
                     {
@@ -404,32 +404,18 @@ namespace GodotTools
                 throw new InvalidOperationException();
             Instance = this;
 
-            var dotNetSdkSearchVersion = Environment.Version;
+            var dotNetSdkSearchVersion = DotNetFinder.MinimumSdkVersion;
 
-            // First we try to find the .NET Sdk ourselves to make sure we get the
-            // correct version first, otherwise pick the latest.
-            if (DotNetFinder.TryFindDotNetSdk(dotNetSdkSearchVersion, out var sdkVersion, out string? sdkPath))
+            // Only the admitted major-11 SDK may initialize editor builds.
+            if (!DotNetFinder.TryFindDotNetSdk(dotNetSdkSearchVersion, out var sdkVersion, out string? sdkPath))
             {
-                if (Godot.OS.IsStdOutVerbose())
-                    Console.WriteLine($"Found .NET Sdk version '{sdkVersion}': {sdkPath}");
+                GD.PushError(".NET SDK 11.0.100 or newer within major 11 is required; no other major is supported.");
+                return;
+            }
 
-                ProjectUtils.MSBuildLocatorRegisterMSBuildPath(sdkPath);
-            }
-            else
-            {
-                try
-                {
-                    ProjectUtils.MSBuildLocatorRegisterLatest(out sdkVersion, out sdkPath);
-                    if (Godot.OS.IsStdOutVerbose())
-                        Console.WriteLine($"Found .NET Sdk version '{sdkVersion}': {sdkPath}");
-                }
-                catch (InvalidOperationException e)
-                {
-                    if (Godot.OS.IsStdOutVerbose())
-                        GD.PrintErr(e.ToString());
-                    GD.PushError($".NET Sdk not found. The required version is '{dotNetSdkSearchVersion}'.");
-                }
-            }
+            if (Godot.OS.IsStdOutVerbose())
+                Console.WriteLine($"Found .NET Sdk version '{sdkVersion}': {sdkPath}");
+            ProjectUtils.MSBuildLocatorRegisterMSBuildPath(sdkPath);
 
             var editorBaseControl = EditorInterface.Singleton.GetBaseControl();
 

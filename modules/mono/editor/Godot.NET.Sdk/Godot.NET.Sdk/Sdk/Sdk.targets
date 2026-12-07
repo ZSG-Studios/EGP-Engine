@@ -28,6 +28,21 @@
     <DisableImplicitGodotSharpReferences>true</DisableImplicitGodotSharpReferences>
   </PropertyGroup>
 
+  <!-- EGP products use only the .NET 11 SDK, TFM and runtime major. -->
+  <PropertyGroup>
+    <RollForward>LatestPatch</RollForward>
+    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
+    <TargetLatestRuntimePatch>false</TargetLatestRuntimePatch>
+  </PropertyGroup>
+  <Target Name="CheckGodotDotNet11" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;CollectPackageReferences;PrepareForBuild">
+    <Error Condition=" '$(TargetFramework)' != 'net11.0' or '$(TargetFrameworks)' != '' " Text="EGP requires a single net11.0 target framework." />
+    <PropertyGroup>
+      <_GodotStableDotNet11Sdk>$([System.Text.RegularExpressions.Regex]::IsMatch('$(NETCoreSdkVersion)', '^11\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'))</_GodotStableDotNet11Sdk>
+    </PropertyGroup>
+    <Error Condition=" '$(_GodotStableDotNet11Sdk)' != 'True' " Text="EGP requires a stable .NET SDK 11.0.100 or newer within major 11." />
+    <Error Condition=" '$(_GodotStableDotNet11Sdk)' == 'True' and $([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '11.0.100')) " Text="EGP requires .NET SDK 11.0.100 or newer within major 11." />
+  </Target>
+
   <!-- GodotSharp references -->
   <ItemGroup Condition=" '$(DisableImplicitGodotGeneratorReferences)' != 'true' ">
     <PackageReference Include="Godot.SourceGenerators" IsImplicitlyDefined="true" Version="$(PackageVersion_Godot_SourceGenerators)" ReferenceOutputAssembly="false" PrivateAssets="all" />

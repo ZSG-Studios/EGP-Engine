@@ -1,23 +1,13 @@
-# Windows installer
+# Windows distribution artifacts
 
-`godot.iss` builds the Enhanced Godot Project Windows x64 Mono editor installer.
-It installs per user without administrator privileges and can optionally add
-the editor directory to the user's `PATH`. Its install location and application
-identity are separate from the upstream Godot installer.
+EGP supports Windows x64 Mono with Vulkan and Forward+. This .NET 11-only
+successor qualifies SDK 11.0.100 and runtime 11.0.0 with net11.0 managed products;
+production admission is stable major 11 at those minimums, with SDK latestPatch
+and runtime LatestPatch policy;
+there is no .NET 10 fallback. Consume the matching receipt-bound editor bundle,
+API/SDK, export templates and exported-project ZIP. Retain the recorded file
+layout, dependencies, console artwork, licenses and notices.
 
-To use Inno Setup on Linux, use [innoextract](https://constexpr.org/innoextract/)
-to extract the Inno Setup installer then run `ISCC.exe` using
-[WINE](https://www.winehq.org/).
-
-## Building
-
-- In a disposable checkout, stage the verified matching GUI and console
-  executables, `D3D12Core.dll`, `d3d12SDKLayers.dll`, and the complete
-  `GodotSharp` runtime and SDK feed beside `godot.iss`. Keep the original
-  Windows x64 Mono artifact names. Stage the pinned DirectX Agility SDK
-  license as `AgilitySDK-LICENSE.txt`.
-- Run the Inno Setup Compiler (part of the Inno Setup suite) on the `godot.iss` file.
-
-The installer uses the approved engine icon and includes the source checkout's
-license and upstream copyright notices. Install the .NET 10 SDK and matching
-export templates separately.
+The retained `godot.iss`/`modpath.pas` manual installer is historical and still
+contains obsolete D3D12 payload requirements. It is not a qualified distribution
+route for this successor. No Setup or PATH-registration feature is claimed.

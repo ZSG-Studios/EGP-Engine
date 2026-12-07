@@ -4,9 +4,15 @@
   <img src="editor/icons/Logo.svg" width="283" alt="Enhanced Godot Project">
 </p>
 
-EGP is a desktop fork of Godot for C# and .NET 10. It uses Direct3D 12 on Windows, Vulkan on Linux, and Metal on Apple Silicon macOS.
+EGP is a desktop fork of Godot for C# and .NET 11 only. The supported desktop profile is Windows x64 and Linux x86_64 with Vulkan and Forward+. Dummy rendering is reserved for CPU/headless checks; native D3D12, Metal, OpenGL, mobile and Web are outside this profile.
+
+Frozen qualification uses SDK **11.0.100**, runtime **11.0.0** and managed product target **net11.0**. Production admission requires stable major 11 (SDK >=11.0.100, runtime >=11.0.0), with SDK `latestPatch` and runtime `LatestPatch` policy. There is no fallback to .NET 10. Installed older SDKs used by other projects may coexist. Use matching source/API/SDK/template and package receipts; documentation does not qualify a rebuilt binary.
+
+The native engine xmake graph does not select a .NET SDK or generate managed target frameworks: the matching integration managed lane and `modules/mono` own those operations. The exact shared build-tool contract is recorded in [`xmake/dotnet-contract.json`](xmake/dotnet-contract.json). The formatter validates the selected stable-major-11 SDK and runtime before invoking any managed tool. Set `EGP_DOTNET` to an absolute qualified dotnet host path when selecting an isolated installation.
 
 ## Upstream Godot Engine
+
+The following describes upstream history and broader capabilities, not additional EGP platform support.
 
 **[Godot Engine](https://godotengine.org) is a feature-packed, cross-platform
 game engine to create 2D and 3D games from a unified interface.** It provides a

@@ -96,6 +96,9 @@ bool get_latest_fxr(const String &fxr_root, String &r_fxr_path) {
 	String latest_ver_str;
 
 	Ref<DirAccess> da = DirAccess::open(fxr_root);
+	if (da.is_null()) {
+		return false;
+	}
 	da->list_dir_begin();
 	for (String dir = da->get_next(); !dir.is_empty(); dir = da->get_next()) {
 		if (!da->current_is_dir() || dir == "." || dir == "..") {
@@ -105,7 +108,7 @@ bool get_latest_fxr(const String &fxr_root, String &r_fxr_path) {
 		String ver = dir.get_file();
 
 		godotsharp::SemVer fx_ver;
-		if (sem_ver_parser.parse(ver, fx_ver)) {
+		if (sem_ver_parser.parse(ver, fx_ver) && fx_ver.major == 11 && fx_ver.prerelease.is_empty()) {
 			if (!found_ver || fx_ver > latest_ver) {
 				latest_ver = fx_ver;
 				latest_ver_str = ver;
