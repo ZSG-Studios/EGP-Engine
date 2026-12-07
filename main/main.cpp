@@ -3100,6 +3100,12 @@ Error Main::setup2(bool p_show_boot_logo) {
 		if ((project_manager || editor) && init_expand_to_title) {
 			window_flags |= DisplayServerEnums::WINDOW_FLAG_EXTEND_TO_TITLE_BIT;
 		}
+#if defined(LINUXBSD_ENABLED) && defined(X11_ENABLED)
+		// X11 editor opt-in must precede native creation; project flags skip editor mode.
+		if (editor && OS::get_singleton()->get_environment("GODOT_EDITOR_NO_FOCUS") == "1") {
+			window_flags |= DisplayServerEnums::WINDOW_FLAG_NO_FOCUS_BIT;
+		}
+#endif
 #endif
 
 		if (!accessibility_mode_set) {
