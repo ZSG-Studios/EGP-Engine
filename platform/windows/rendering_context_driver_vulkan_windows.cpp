@@ -1,5 +1,5 @@
 /**************************************************************************/
-/*  godot_window_delegate.h                                               */
+/*  rendering_context_driver_vulkan_windows.cpp                           */
 /**************************************************************************/
 /*                         This file is part of:                          */
 /*                             GODOT ENGINE                               */
@@ -28,19 +28,44 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-#pragma once
+#if defined(WINDOWS_ENABLED) && defined(VULKAN_ENABLED)
 
-#include "servers/display/display_server_enums.h"
+#include "rendering_context_driver_vulkan_windows.h"
 
-#import <AppKit/AppKit.h>
-#import <Foundation/Foundation.h>
+#include "core/os/os.h"
 
-class DisplayServerMacOS;
+#include <drivers/vulkan/godot_vulkan.h>
 
-@interface GodotWindowDelegate : NSObject <NSWindowDelegate>
+const char *RenderingContextDriverVulkanWindows::_get_platform_surface_extension() const {
+	return VK_KHR_WIN32_SURFACE_EXTENSION_NAME;
+}
 
-- (void)setWindowID:(DisplayServerEnums::WindowID)wid;
+RenderingContextDriverVulkanWindows::RenderingContextDriverVulkanWindows() {
+	// Workaround for Vulkan not working on setups with AMD integrated graphics + NVIDIA dedicated GPU (GH-57708).
+	// This prevents using AMD integrated graphics with Vulkan entirely, but it allows the engine to start
+	// even on outdated/broken driver setups.
+	OS::get_singleton()->set_environment("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1", "1");
+}
 
-- (instancetype)initWithDisplayServer:(DisplayServerMacOS *)p_ds;
+RenderingContextDriverVulkanWindows::~RenderingContextDriverVulkanWindows() {
+	// Does nothing.
+}
 
-@end
+RenderingContextDriver::SurfaceID RenderingContextDriverVulkanWindows::surface_create(const void *p_platform_data) {
+	const WindowPlatformData *wpd = (const WindowPlatformData *)(p_platform_data);
+
+	VkWin32SurfaceCreateInfoKHR create_info = {};
+	create_info.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+	create_info.hinstance = wpd->instance;
+	create_info.hwnd = wpd->window;
+
+	VkSurfaceKHR vk_surface = VK_NULL_HANDLE;
+	VkResult err = vkCreateWin32SurfaceKHR(instance_get(), &create_info, get_allocation_callbacks(VK_OBJECT_TYPE_SURFACE_KHR), &vk_surface);
+	ERR_FAIL_COND_V(err != VK_SUCCESS, SurfaceID());
+
+	Surface *surface = memnew(Surface);
+	surface->vk_surface = vk_surface;
+	return SurfaceID(surface);
+}
+
+#endif // WINDOWS_ENABLED && VULKAN_ENABLED

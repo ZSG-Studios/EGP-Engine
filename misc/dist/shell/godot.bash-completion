@@ -152,11 +152,11 @@ _complete_godot_bash() {
   elif [[ $prev == "--audio-driver" ]]; then
     local IFS=$' \n\t'
     # shellcheck disable=SC2207
-    COMPREPLY=($(compgen -W "PulseAudio ALSA CoreAudio WASAPI XAudio2 Dummy" -- "$cur"))
+    COMPREPLY=($(compgen -W "PulseAudio ALSA WASAPI XAudio2 Dummy" -- "$cur"))
   elif [[ $prev == "--display-driver" ]]; then
     local IFS=$' \n\t'
     # shellcheck disable=SC2207
-    COMPREPLY=($(compgen -W "x11 wayland macos windows headless" -- "$cur"))
+    COMPREPLY=($(compgen -W "x11 wayland windows headless" -- "$cur"))
   elif [[ $prev == "--rendering-method" ]]; then
     local IFS=$' \n\t'
     # shellcheck disable=SC2207

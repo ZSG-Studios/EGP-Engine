@@ -141,13 +141,7 @@ Vector<EditorExportPlugin::AppleEmbeddedSPMPackage> EditorExportPlugin::get_appl
 	return apple_embedded_platform_spm_packages;
 }
 
-void EditorExportPlugin::add_macos_plugin_file(const String &p_path) {
-	macos_plugin_files.push_back(p_path);
-}
 
-const Vector<String> &EditorExportPlugin::get_macos_plugin_files() const {
-	return macos_plugin_files;
-}
 
 void EditorExportPlugin::add_apple_embedded_platform_project_static_lib(const String &p_path) {
 	apple_embedded_platform_project_static_libs.push_back(p_path);
@@ -382,7 +376,6 @@ void EditorExportPlugin::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_ios_cpp_code", "code"), &EditorExportPlugin::add_apple_embedded_platform_cpp_code);
 #endif
 
-	ClassDB::bind_method(D_METHOD("add_macos_plugin_file", "path"), &EditorExportPlugin::add_macos_plugin_file);
 	ClassDB::bind_method(D_METHOD("skip"), &EditorExportPlugin::skip);
 	ClassDB::bind_method(D_METHOD("get_option", "name"), &EditorExportPlugin::get_option);
 

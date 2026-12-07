@@ -1,5 +1,5 @@
 /**************************************************************************/
-/*  d3d12_hooks.h                                                         */
+/*  rendering_context_driver_vulkan_windows.h                             */
 /**************************************************************************/
 /*                         This file is part of:                          */
 /*                             GODOT ENGINE                               */
@@ -30,19 +30,27 @@
 
 #pragma once
 
-#include <drivers/d3d12/godot_d3dx12.h>
+#ifdef VULKAN_ENABLED
 
-class D3D12Hooks {
+#include "drivers/vulkan/rendering_context_driver_vulkan.h"
+
+#include <windows.h>
+
+class RenderingContextDriverVulkanWindows : public RenderingContextDriverVulkan {
 private:
-	static D3D12Hooks *singleton;
+	const char *_get_platform_surface_extension() const override final;
+
+protected:
+	SurfaceID surface_create(const void *p_platform_data) override final;
 
 public:
-	D3D12Hooks();
-	virtual ~D3D12Hooks();
-	virtual D3D_FEATURE_LEVEL get_feature_level() const = 0;
-	virtual LUID get_adapter_luid() const = 0;
-	virtual void set_device(ID3D12Device *p_device) = 0;
-	virtual void set_command_queue(ID3D12CommandQueue *p_queue) = 0;
-	virtual void cleanup_device() = 0;
-	static D3D12Hooks *get_singleton() { return singleton; }
+	struct WindowPlatformData {
+		HWND window;
+		HINSTANCE instance;
+	};
+
+	RenderingContextDriverVulkanWindows();
+	~RenderingContextDriverVulkanWindows() override;
 };
+
+#endif // VULKAN_ENABLED

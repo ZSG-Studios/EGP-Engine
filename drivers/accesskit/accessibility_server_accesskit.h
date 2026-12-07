@@ -65,9 +65,6 @@ class AccessibilityServerAccessKit : public AccessibilityServer {
 #ifdef WINDOWS_ENABLED
 		accesskit_windows_subclassing_adapter *adapter = nullptr;
 #endif
-#ifdef MACOS_ENABLED
-		accesskit_macos_subclassing_adapter *adapter = nullptr;
-#endif
 #ifdef LINUXBSD_ENABLED
 		accesskit_unix_adapter *adapter = nullptr;
 #endif

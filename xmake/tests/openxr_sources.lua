@@ -9,8 +9,8 @@ function main(workspace, receipt)
         local selected=graph.firstparty(root,plat)
         local present={}
         for _,file in ipairs(selected) do present[file]=true end
-        local backend=plat=="linux" and "vulkan" or "d3d12"
-        local other=plat=="linux" and "d3d12" or "vulkan"
+        local backend="vulkan"
+        local other="d3d12"
         assert(present[prefix..backend.."_extension.cpp"],"Missing selected OpenXR backend: "..plat)
         assert(not present[prefix..other.."_extension.cpp"],"Wrong OpenXR backend selected: "..plat)
         result.checks=result.checks+2
@@ -23,8 +23,8 @@ function main(workspace, receipt)
                 result.checks=result.checks+1
             end
         end
-        local expected=plat=="linux" and "XR_USE_GRAPHICS_API_VULKAN" or "XR_USE_GRAPHICS_API_D3D12"
-        local forbidden=plat=="linux" and "XR_USE_GRAPHICS_API_D3D12" or "XR_USE_GRAPHICS_API_VULKAN"
+        local expected="XR_USE_GRAPHICS_API_VULKAN"
+        local forbidden="XR_USE_GRAPHICS_API_D3D12"
         local defs=graph.file_options(prefix..backend.."_extension.cpp",root,plat).defines
         assert(table.contains(defs,expected))
         assert(not table.contains(defs,forbidden))

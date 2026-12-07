@@ -62,9 +62,6 @@
 #include "servers/display/accessibility_server.h"
 #include "servers/display/display_server.h"
 
-#ifdef MACOS_ENABLED
-#include "core/os/os.h"
-#endif
 
 static inline bool is_color_overbright(const Color &color) {
 	return (color.r > 1.0) || (color.g > 1.0) || (color.b > 1.0);
@@ -101,13 +98,6 @@ void ColorPicker::_notification(int p_what) {
 			_update_color();
 		} break;
 
-#ifdef MACOS_ENABLED
-		case NOTIFICATION_VISIBILITY_CHANGED: {
-			if (is_visible_in_tree()) {
-				perm_hb->set_visible(sampler_visible && !OS::get_singleton()->get_granted_permissions().has("macos.permission.RECORD_SCREEN"));
-			}
-		} break;
-#endif
 
 		case NOTIFICATION_READY: {
 			if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_NATIVE_COLOR_PICKER)) {
@@ -1576,7 +1566,7 @@ void ColorPicker::_pick_button_pressed() {
 			picker_window->set_size(Vector2i(28, 28));
 		} else {
 			picker_window->set_size(Vector2i(55, 72));
-			picker_window->set_flag(Window::FLAG_EXCLUDE_FROM_CAPTURE, true); // Only supported on MacOS and Windows.
+			picker_window->set_flag(Window::FLAG_EXCLUDE_FROM_CAPTURE, true);
 		}
 		picker_window->connect(SceneStringName(visibility_changed), callable_mp(this, &ColorPicker::_pick_finished));
 		picker_window->connect(SceneStringName(window_input), callable_mp(this, &ColorPicker::_target_gui_input));
@@ -1951,9 +1941,6 @@ void ColorPicker::set_sampler_visible(bool p_visible) {
 	}
 	sampler_visible = p_visible;
 	sample_hbc->set_visible(p_visible);
-#ifdef MACOS_ENABLED
-	perm_hb->set_visible(p_visible && !OS::get_singleton()->get_granted_permissions().has("macos.permission.RECORD_SCREEN"));
-#endif
 }
 
 bool ColorPicker::is_sampler_visible() const {
@@ -2332,22 +2319,6 @@ ColorPicker::ColorPicker() {
 	btn_add_preset->connect(SceneStringName(pressed), callable_mp(this, &ColorPicker::_add_preset_pressed));
 	preset_container->add_child(btn_add_preset);
 
-	perm_hb = memnew(HBoxContainer);
-	perm_hb->set_alignment(BoxContainer::ALIGNMENT_CENTER);
-
-	LinkButton *perm_link = memnew(LinkButton);
-	perm_link->set_text(ETR("Screen Recording permission missing!"));
-	perm_link->set_tooltip_text(ETR("Screen Recording permission is required to pick colors from the other application windows.\nClick here to request access..."));
-	perm_link->connect(SceneStringName(pressed), callable_mp(this, &ColorPicker::_req_permission));
-	perm_hb->add_child(perm_link);
-	real_vbox->add_child(perm_hb);
-	perm_hb->set_visible(false);
-}
-
-void ColorPicker::_req_permission() {
-#ifdef MACOS_ENABLED
-	OS::get_singleton()->request_permission("macos.permission.RECORD_SCREEN");
-#endif
 }
 
 ColorPicker::~ColorPicker() {

@@ -34,8 +34,6 @@
 ## Audio
 /drivers/alsa/                                @godotengine/audio
 /drivers/alsamidi/                            @godotengine/audio
-/drivers/coreaudio/                           @godotengine/audio
-/drivers/coremidi/                            @godotengine/audio
 /drivers/pulseaudio/                          @godotengine/audio
 /drivers/wasapi/                              @godotengine/audio
 /drivers/winmidi/                             @godotengine/audio
@@ -45,12 +43,9 @@
 /drivers/sdl/                                 @godotengine/input
 
 ## Rendering
-/drivers/d3d12/                               @godotengine/rendering
-/drivers/metal/                               @godotengine/rendering
 /drivers/vulkan/                              @godotengine/rendering
 
 ## OS
-/drivers/apple/                               @godotengine/macos
 /drivers/unix/                                @godotengine/linux-bsd
 /drivers/windows/                             @godotengine/windows
 
@@ -246,10 +241,6 @@
 /platform/linuxbsd/                           @godotengine/linux-bsd
 /platform/linuxbsd/**/*.py                    @godotengine/linux-bsd @godotengine/buildsystem
 /platform/linuxbsd/doc_classes/               @godotengine/linux-bsd @godotengine/documentation
-/platform/macos/                              @godotengine/macos
-/platform/macos/**/*.py                       @godotengine/macos @godotengine/buildsystem
-/platform/macos/doc_classes/                  @godotengine/macos @godotengine/documentation
-/platform/macos/editor/                       @godotengine/macos @godotengine/editor
 /platform/windows/                            @godotengine/windows
 /platform/windows/**/*.py                     @godotengine/windows @godotengine/buildsystem
 /platform/windows/doc_classes/                @godotengine/windows @godotengine/documentation

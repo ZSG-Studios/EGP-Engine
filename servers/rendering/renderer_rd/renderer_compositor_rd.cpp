@@ -36,7 +36,6 @@
 #include "core/os/os.h"
 #include "servers/display/display_server.h"
 #include "servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.h"
-#include "servers/rendering/renderer_rd/forward_mobile/render_forward_mobile.h"
 #include "servers/rendering/rendering_server_types.h"
 
 void RendererCompositorRD::blit_render_targets_to_screen(DisplayServerEnums::WindowID p_screen, const RenderingServerTypes::BlitToScreen *p_render_targets, int p_amount) {
@@ -371,27 +370,10 @@ RendererCompositorRD::RendererCompositorRD() {
 	canvas = memnew(RendererCanvasRenderRD());
 	texture_storage->_tex_blit_shader_initialize();
 
-	String rendering_method = OS::get_singleton()->get_current_rendering_method();
-	uint64_t textures_per_stage = RD::get_singleton()->limit_get(RD::LIMIT_MAX_TEXTURES_PER_SHADER_STAGE);
-
-	if (rendering_method == "mobile" || textures_per_stage < 48) {
-		if (rendering_method == "forward_plus") {
-			WARN_PRINT_ONCE("Platform supports less than 48 textures per stage which is less than required by the Clustered renderer. Attempting to fallback to the Mobile renderer.");
-		}
-#ifdef MOBILE_RD_ENABLED
-		scene = memnew(RendererSceneRenderImplementation::RenderForwardMobile());
-#endif // MOBILE_RD_ENABLED
-	} else {
-		if (rendering_method != "forward_plus") {
-			// Fall back to our high end renderer.
-			ERR_PRINT(vformat("Cannot instantiate RenderingDevice-based renderer with renderer type '%s'. Attempting to fallback to the to Forward+ renderer.", rendering_method));
-		}
 #ifdef FORWARD_RD_ENABLED
-		scene = memnew(RendererSceneRenderImplementation::RenderForwardClustered());
+	scene = memnew(RendererSceneRenderImplementation::RenderForwardClustered());
 #endif // FORWARD_RD_ENABLED
-	}
-
-	ERR_FAIL_NULL_MSG(scene, "No RendererSceneRenderRDs available.");
+	ERR_FAIL_NULL_MSG(scene, "Forward+ renderer is not available in this build.");
 	scene->init();
 }
 

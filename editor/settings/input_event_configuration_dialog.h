@@ -88,9 +88,7 @@ private:
 		MOD_META,
 		MOD_MAX
 	};
-#if defined(MACOS_ENABLED)
-	String mods[MOD_MAX] = { "Option", "Shift", "Ctrl", "Command" };
-#elif defined(WINDOWS_ENABLED)
+#if defined(WINDOWS_ENABLED)
 	String mods[MOD_MAX] = { "Alt", "Shift", "Ctrl", "Windows" };
 #else
 	String mods[MOD_MAX] = { "Alt", "Shift", "Ctrl", "Meta" };

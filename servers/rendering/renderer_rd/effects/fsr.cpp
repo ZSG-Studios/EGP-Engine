@@ -41,12 +41,13 @@ FSR::FSR() {
 	fsr_upscale_modes.push_back("\n#define MODE_FSR_UPSCALE_FALLBACK\n");
 	fsr_shader.initialize(fsr_upscale_modes);
 
-	FSRShaderVariant variant;
-	if (RD::get_singleton()->has_feature(RD::SUPPORTS_HALF_FLOAT)) {
-		variant = FSR_SHADER_VARIANT_NORMAL;
-	} else {
-		variant = FSR_SHADER_VARIANT_FALLBACK;
+	const bool supports_half_float = RD::get_singleton()->has_feature(RD::SUPPORTS_HALF_FLOAT);
+	if (!supports_half_float) {
+		// The normal shader uses Float16. Disable it before version creation so neither
+		// fresh compilation nor a loaded shader cache creates an unsupported module.
+		fsr_shader.set_variant_enabled(FSR_SHADER_VARIANT_NORMAL, false);
 	}
+	const FSRShaderVariant variant = supports_half_float ? FSR_SHADER_VARIANT_NORMAL : FSR_SHADER_VARIANT_FALLBACK;
 
 	shader_version = fsr_shader.version_create();
 	pipeline.create_compute_pipeline(fsr_shader.version_get_shader(shader_version, variant));
@@ -92,7 +93,8 @@ void FSR::process(Ref<RenderSceneBuffersRD> p_render_buffers, RID p_source_rd_te
 	push_constant.upscaled_height = target_size.height;
 	push_constant.sharpness = fsr_upscale_sharpness;
 
-	RID shader = fsr_shader.version_get_shader(shader_version, 0);
+	const FSRShaderVariant variant = RD::get_singleton()->has_feature(RD::SUPPORTS_HALF_FLOAT) ? FSR_SHADER_VARIANT_NORMAL : FSR_SHADER_VARIANT_FALLBACK;
+	RID shader = fsr_shader.version_get_shader(shader_version, variant);
 	ERR_FAIL_COND(shader.is_null());
 
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);

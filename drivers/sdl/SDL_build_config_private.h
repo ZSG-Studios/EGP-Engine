@@ -146,21 +146,6 @@
 #define SDL_FILESYSTEM_DUMMY 1
 #define SDL_FSOPS_DUMMY 1
 
-// macOS defines.
-#elif defined(MACOS_ENABLED)
-
-#define SDL_PLATFORM_PRIVATE_NAME "macOS"
-#define SDL_HAPTIC_IOKIT 1
-#define SDL_JOYSTICK_IOKIT 1
-#define SDL_JOYSTICK_MFI 1
-#define SDL_JOYSTICK_HIDAPI 1
-#define SDL_TIMER_UNIX 1
-#define SDL_THREAD_PTHREAD 1
-#define SDL_THREAD_PTHREAD_RECURSIVE_MUTEX 1
-#define SDL_FILESYSTEM_DUMMY 1
-#define SDL_FSOPS_DUMMY 1
-
-// Other platforms are not supported (for now).
 #else
 #error "No SDL build config was found for this platform. Setup one before compiling the engine."
 #endif

@@ -17,7 +17,6 @@ def make_default_controller_mappings(target, source, env):
         PLATFORM_VARIABLES = {
             "Linux": "LINUXBSD",
             "Windows": "WINDOWS",
-            "Mac OS X": "MACOS",
             "Android": "ANDROID",
             "iOS": "APPLE_EMBEDDED",
             "Web": "WEB",
@@ -38,6 +37,9 @@ def make_default_controller_mappings(target, source, env):
                     continue
                 if line[0] == "#":
                     platform_or_header = line[1:].strip()
+                    if platform_or_header == "Mac OS X":
+                        current_platform = None  # Excluded vendor section, never inherit another platform.
+                        continue
                     if platform_or_header not in PLATFORM_VARIABLES:
                         continue  # Header
                     current_platform = platform_or_header

@@ -181,7 +181,7 @@ void JoypadSDL::process_events() {
 					joypad_info["serial_number"] = serial;
 				}
 
-#if defined(WINDOWS_ENABLED) || defined(LINUXBSD_ENABLED) || defined(MACOS_ENABLED)
+#if defined(WINDOWS_ENABLED) || defined(LINUXBSD_ENABLED)
 				const uint64_t steam_handle = SDL_GetGamepadSteamHandle(gamepad);
 				if (steam_handle != 0) {
 					joypad_info["steam_input_index"] = itos(steam_handle);

@@ -597,9 +597,17 @@ void RenderingDeviceGraph::_add_command_to_graph(ResourceTracker **p_resource_tr
 		// Use the resource's parent tracker directly for all search operations.
 		bool resource_has_parent = resource_tracker->parent != nullptr;
 		ResourceTracker *search_tracker = resource_has_parent ? resource_tracker->parent : resource_tracker;
+		if (!search_tracker->previous_frame_stages.is_empty()) {
+			// Preserve the source stages from the prior frame before constructing this resource's barrier.
+			r_command->previous_stages = r_command->previous_stages | search_tracker->previous_frame_stages;
+			search_tracker->previous_frame_stages.clear();
+		}
 		bool different_usage = resource_tracker->usage != new_resource_usage;
 		bool write_usage_after_write = (write_usage && search_tracker->write_command_or_list_index >= 0);
 		if (different_usage || write_usage_after_write) {
+			// A usage transition may follow a read-only command. Such reads do not necessarily create a
+			// write-dependency edge, but their stages still support the source access in the barrier.
+			r_command->previous_stages = r_command->previous_stages | search_tracker->current_frame_stages;
 			// A barrier must be pushed if the usage is different of it's a write usage and there was already a command that wrote to this resource previously.
 			if (resource_tracker->texture_driver_id.id != 0) {
 				if (resource_tracker->usage_access.is_empty()) {
@@ -631,12 +639,6 @@ void RenderingDeviceGraph::_add_command_to_graph(ResourceTracker **p_resource_tr
 
 		// Always accumulate the stages of the tracker with the commands that use it.
 		search_tracker->current_frame_stages = search_tracker->current_frame_stages | r_command->self_stages;
-
-		if (!search_tracker->previous_frame_stages.is_empty()) {
-			// Add to the command the stages the tracker was used on in the previous frame.
-			r_command->previous_stages = r_command->previous_stages | search_tracker->previous_frame_stages;
-			search_tracker->previous_frame_stages.clear();
-		}
 
 		if (different_usage) {
 			// Even if the usage of the resource isn't a write usage explicitly, a different usage implies a transition and it should therefore be considered a write.

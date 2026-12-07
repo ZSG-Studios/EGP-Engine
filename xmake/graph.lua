@@ -41,14 +41,27 @@ function modules(original)
     return names
 end
 
+function graphics()
+    local selected=import("core.project.config").get("egp_graphics") or "auto"
+    assert(selected=="auto" or selected=="vulkan", "Only Vulkan graphics is supported; dummy remains available for headless runs")
+    return "vulkan"
+end
+
+function platform(plat)
+    assert(plat == "linux" or plat == "windows", "Unsupported Vulkan desktop platform: " .. tostring(plat))
+    return plat
+end
+
 function firstparty(original, plat)
+    platform(plat)
+    graphics()
     local result = {}
     local function add(pattern)
         for _, file in ipairs(os.files(path.join(original, pattern))) do
             local relative = path.relative(file, original):gsub("\\", "/")
             local platform_shader = relative:match("shader_baker_export_plugin_platform_(%w+)%.cpp$")
             local openxr_graphics = relative:match("^modules/openxr/extensions/platform/openxr_(%w+)_extension%.cpp$")
-            local driver = plat == "linux" and "vulkan" or "d3d12"
+            local driver = "vulkan"
             if not file:find("%.gen%.") and not relative:find("/tests/") and not relative:find("/%.scu/")
                 and not relative:find("^modules/text_server_adv/icu_data/")
                 and (profile().tools or not relative:find("/editor/"))
@@ -69,15 +82,17 @@ function firstparty(original, plat)
             add("modules/" .. name .. "/**.cpp")
         end
     end
-    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "d3d12", "sdl", "png"}
+    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png"}
     add("drivers/*.cpp")
-    for _, driver in ipairs(drivers) do add("drivers/" .. driver .. "/**.cpp") end
+    for _, driver in ipairs(drivers) do
+        add("drivers/" .. driver .. "/**.cpp")
+    end
     if plat == "linux" then
         add("drivers/alsa/*-so_wrap.c")
         add("drivers/pulseaudio/*-so_wrap.c")
         for _, name in ipairs({"fontconfig", "speechd", "dbus"}) do table.insert(result, "platform/linuxbsd/" .. name .. "-so_wrap.c") end
         table.insert(result, "platform/linuxbsd/tts_linux.cpp")
-    else
+    elseif plat == "windows" then
         table.insert(result, "platform/windows/cpu_feature_validation.c")
         table.insert(result, profile().tools and "platform/windows/godot_res.rc" or "platform/windows/godot_res_template.rc")
     end
@@ -101,7 +116,8 @@ function firstparty(original, plat)
 end
 
 function definitions(plat)
-    local result = {"TOOLS_ENABLED", "DEBUG_ENABLED", "NDEBUG", "NO_EDITOR_SPLASH", "RD_ENABLED", "FORWARD_RD_ENABLED", "MOBILE_RD_ENABLED", "THREADS_ENABLED", "MINIZIP_ENABLED", "BROTLI_ENABLED", "OVERRIDE_ENABLED", "OVERRIDE_PATH_ENABLED", "GODOT_MODULE", "GD_MONO_HOT_RELOAD", "CLIPPER2_ENABLED", "ZSTD_STATIC_LINKING_ONLY"}
+    platform(plat)
+    local result = {"TOOLS_ENABLED", "DEBUG_ENABLED", "NDEBUG", "NO_EDITOR_SPLASH", "RD_ENABLED", "FORWARD_RD_ENABLED", "THREADS_ENABLED", "MINIZIP_ENABLED", "BROTLI_ENABLED", "OVERRIDE_ENABLED", "OVERRIDE_PATH_ENABLED", "GODOT_MODULE", "GD_MONO_HOT_RELOAD", "CLIPPER2_ENABLED", "ZSTD_STATIC_LINKING_ONLY"}
     if plat == "linux" then
         for _, define in ipairs({"TOUCH_ENABLED", "FONTCONFIG_ENABLED", "ALSA_ENABLED", "ALSAMIDI_ENABLED", "PULSEAUDIO_ENABLED", "_REENTRANT", "DBUS_ENABLED", "SPEECHD_ENABLED", "UDEV_ENABLED", "SDL_ENABLED", "LIBDECOR_ENABLED", "USE_VOLK", "VK_USE_PLATFORM_XLIB_KHR", "VK_USE_PLATFORM_WAYLAND_KHR", "VMA_EXTERNAL_MEMORY_WIN32=0"}) do table.insert(result, define) end
     end
@@ -130,6 +146,7 @@ end
 
 -- Module caller ABI settings are separate from vendor compilation settings.
 function file_options(relative, source, plat)
+    platform(plat)
     local config = {includedirs = {}, defines = {}}
     local function inc(...)
         for _, dir in ipairs({...}) do table.insert(config.includedirs, path.join(source, "thirdparty", dir)) end
@@ -158,7 +175,7 @@ function file_options(relative, source, plat)
         if plat == "linux" then
             define("XR_OS_LINUX", "XR_USE_GRAPHICS_API_VULKAN", "XR_USE_PLATFORM_XLIB")
         elseif plat == "windows" then
-            define("XR_OS_WINDOWS", "NOMINMAX", "XR_USE_PLATFORM_WIN32", "XR_USE_GRAPHICS_API_D3D12")
+            define("XR_OS_WINDOWS", "NOMINMAX", "XR_USE_PLATFORM_WIN32", "XR_USE_GRAPHICS_API_VULKAN")
         end
     elseif relative:find("^modules/raycast/") then inc("embree/include"); define("EMBREE_TARGET_SSE2", "EMBREE_LOWEST_ISA", "TASKING_INTERNAL")
     elseif relative:find("^modules/svg/") then inc("thorvg/inc"); define("TVG_STATIC", "THORVG_FILE_IO_SUPPORT", "THORVG_WEBP_LOADER_SUPPORT", "THORVG_JPG_LOADER_SUPPORT")

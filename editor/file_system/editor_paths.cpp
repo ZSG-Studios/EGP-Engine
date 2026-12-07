@@ -138,19 +138,6 @@ EditorPaths::EditorPaths() {
 		self_contained_file = exe_path + "/_sc_";
 	}
 
-	// On macOS, look outside .app bundle, since .app bundle is read-only.
-	// Note: This will not work if Gatekeeper path randomization is active.
-	if (OS::get_singleton()->has_feature("macos") && exe_path.ends_with("MacOS") && exe_path.path_join("..").simplify_path().ends_with("Contents")) {
-		exe_path = exe_path.path_join("../../..").simplify_path();
-		d = DirAccess::create_for_path(exe_path);
-		if (d->file_exists(exe_path + "/._sc_")) {
-			self_contained = true;
-			self_contained_file = exe_path + "/._sc_";
-		} else if (d->file_exists(exe_path + "/_sc_")) {
-			self_contained = true;
-			self_contained_file = exe_path + "/_sc_";
-		}
-	}
 
 	String data_path;
 	String config_path;

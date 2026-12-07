@@ -75,11 +75,11 @@
 
 #ifndef PHYSICS_2D_DISABLED
 #include "servers/physics_2d/physics_server_2d.h"
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 #ifndef PHYSICS_3D_DISABLED
 #include "servers/physics_3d/physics_server_3d.h"
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 #include "modules/modules_enabled.gen.h" // For gdscript, mono. (For editor help highlighter).
 
@@ -1270,12 +1270,10 @@ void ProjectManager::shortcut_input(const Ref<InputEvent> &p_ev) {
 		// Pressing Command + Q quits the Project Manager
 		// This is handled by the platform implementation on macOS,
 		// so only define the shortcut on other platforms
-#ifndef MACOS_ENABLED
 		if (k->get_keycode_with_modifiers() == (KeyModifierMask::META | Key::Q)) {
 			_dim_window();
 			get_tree()->quit();
 		}
-#endif
 
 		if (current_main_view != MAIN_VIEW_PROJECTS) {
 			return;
@@ -1423,7 +1421,7 @@ void ProjectManager::_files_dropped(PackedStringArray p_files) {
 		folders.push_back(E);
 	}
 	project_list->find_projects_multiple(folders);
-#endif // WEB_ENABLED
+#endif
 }
 
 void ProjectManager::_titlebar_resized() {

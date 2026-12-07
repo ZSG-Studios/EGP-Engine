@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       egp_ci_scope:
-        description: 'supported qualifies only Linux/Windows Mono profiles; all retains unsupported rows/macOS requirements'
+        description: 'supported qualifies only Linux/Windows Mono profiles; all retains unsupported Linux/Windows rows'
         required: true
         default: supported
         type: choice
@@ -45,14 +45,6 @@ jobs:
       egp_internal_cpu_filters: ${{ inputs.egp_internal_cpu_filters || '' }}
       egp_workspace_ref: ${{ inputs.egp_workspace_ref || vars.EGP_WORKSPACE_REF }}
       egp_ci_scope: ${{ inputs.egp_ci_scope || 'supported' }}
-
-  macos-build:
-    name: 🍎 macOS
-    needs: static-checks
-    if: (inputs.egp_ci_scope == 'all') && (needs.static-checks.outputs.sources-changed == 'true' || github.event_name != 'pull_request')
-    uses: ./.github/workflows/macos_builds.yml
-    with:
-      egp_workspace_ref: ${{ inputs.egp_workspace_ref || vars.EGP_WORKSPACE_REF }}
 
   windows-build:
     name: 🏁 Windows

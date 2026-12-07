@@ -179,7 +179,7 @@ namespace GodotTools.Export
             if (!TryDeterminePlatformFromOSName(osName, out string? platform))
                 throw new NotSupportedException("Target platform not supported.");
 
-            if (!new[] { OS.Platforms.Windows, OS.Platforms.LinuxBSD, OS.Platforms.MacOS, OS.Platforms.Android, OS.Platforms.iOS }
+            if (!new[] { OS.Platforms.Windows, OS.Platforms.LinuxBSD }
                     .Contains(platform))
             {
                 throw new NotImplementedException("Target platform not yet implemented.");
@@ -192,7 +192,7 @@ namespace GodotTools.Export
                 IncludeDebugSymbols = (bool)GetOption("dotnet/include_debug_symbols"),
                 RidOS = DetermineRuntimeIdentifierOS(platform, useAndroidLinuxBionic),
                 Archs = [],
-                UseTempDir = platform != OS.Platforms.iOS, // xcode project links directly to files in the publish dir, so use one that sticks around.
+                UseTempDir = true,
                 BundleOutputs = true,
             };
 
@@ -216,33 +216,11 @@ namespace GodotTools.Export
                 publishConfig.Archs.Add("arm32");
             }
 
-            if (features.Contains("universal"))
-            {
-                if (platform == OS.Platforms.MacOS)
-                {
-                    publishConfig.Archs.Add("x86_64");
-                    publishConfig.Archs.Add("arm64");
-                }
-            }
-
             var targets = new List<PublishConfig> { publishConfig };
-
-            if (platform == OS.Platforms.iOS)
-            {
-                targets.Add(new PublishConfig
-                {
-                    BuildConfig = publishConfig.BuildConfig,
-                    Archs = ["arm64", "x86_64"],
-                    BundleOutputs = false,
-                    IncludeDebugSymbols = publishConfig.IncludeDebugSymbols,
-                    RidOS = OS.DotNetOS.iOSSimulator,
-                    UseTempDir = false,
-                });
-            }
 
             List<string> outputPaths = new();
 
-            bool embedBuildResults = ((bool)GetOption("dotnet/embed_build_outputs") || platform == OS.Platforms.Android) && platform != OS.Platforms.MacOS;
+            bool embedBuildResults = (bool)GetOption("dotnet/embed_build_outputs") || platform == OS.Platforms.Android;
 
             var exportedJars = new HashSet<string>();
 
@@ -257,11 +235,6 @@ namespace GodotTools.Export
                     string ridArch = DetermineRuntimeIdentifierArch(arch);
                     string runtimeIdentifier = $"{ridOS}-{ridArch}";
                     string projectDataDirName = $"data_{GodotSharpDirs.CSharpProjectName}_{platform}_{arch}";
-                    if (platform == OS.Platforms.MacOS)
-                    {
-                        projectDataDirName = Path.Combine("Contents", "Resources", projectDataDirName);
-                    }
-
                     // Create temporary publish output directory.
                     string publishOutputDir;
 
@@ -292,7 +265,6 @@ namespace GodotTools.Export
                     string soExt = ridOS switch
                     {
                         OS.DotNetOS.Win or OS.DotNetOS.Win10 => "dll",
-                        OS.DotNetOS.OSX or OS.DotNetOS.iOS or OS.DotNetOS.iOSSimulator => "dylib",
                         _ => "so"
                     };
 
@@ -306,7 +278,6 @@ namespace GodotTools.Export
                             $"Publish succeeded but project assembly not found at '{assemblyPath}' or '{nativeAotPath}'.");
                     }
 
-                    // For ios simulator builds, skip packaging the build outputs.
                     if (!config.BundleOutputs)
                         continue;
 
@@ -316,32 +287,14 @@ namespace GodotTools.Export
                     RecursePublishContents(publishOutputDir,
                         filterDir: dir =>
                         {
-                            if (platform == OS.Platforms.iOS)
-                            {
-                                // Exclude dsym folders.
-                                return !dir.EndsWith(".dsym", StringComparison.OrdinalIgnoreCase);
-                            }
-
                             return true;
                         },
                         filterFile: file =>
                         {
-                            if (platform == OS.Platforms.iOS)
-                            {
-                                // Exclude the dylib artifact, since it's included separately as an xcframework.
-                                return Path.GetFileName(file) != $"{GodotSharpDirs.ProjectAssemblyName}.dylib";
-                            }
-
                             return true;
                         },
                         recurseDir: dir =>
                         {
-                            if (platform == OS.Platforms.iOS)
-                            {
-                                // Don't recurse into dsym folders.
-                                return !dir.EndsWith(".dsym", StringComparison.OrdinalIgnoreCase);
-                            }
-
                             return true;
                         },
                         addEntry: (path, isFile) =>
@@ -410,17 +363,10 @@ namespace GodotTools.Export
                                 }
                                 else
                                 {
-                                    if (platform == OS.Platforms.iOS && path.EndsWith(".dat", StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        AddAppleEmbeddedPlatformBundleFile(path);
-                                    }
-                                    else
-                                    {
-                                        AddSharedObject(path, tags: null,
-                                            Path.Join(projectDataDirName,
-                                                Path.GetRelativePath(publishOutputDir,
-                                                    Path.GetDirectoryName(path)!)));
-                                    }
+                                    AddSharedObject(path, tags: null,
+                                        Path.Join(projectDataDirName,
+                                            Path.GetRelativePath(publishOutputDir,
+                                                Path.GetDirectoryName(path)!)));
                                 }
                             }
                         });
@@ -433,34 +379,6 @@ namespace GodotTools.Export
                 }
             }
 
-            if (platform == OS.Platforms.iOS)
-            {
-                if (outputPaths.Count > 2)
-                {
-                    // lipo the simulator binaries together
-
-                    string outputPath = Path.Combine(outputPaths[1], $"{GodotSharpDirs.ProjectAssemblyName}.dylib");
-                    string[] files = outputPaths
-                        .Skip(1)
-                        .Select(path => Path.Combine(path, $"{GodotSharpDirs.ProjectAssemblyName}.dylib"))
-                        .ToArray();
-
-                    if (!Internal.LipOCreateFile(outputPath, files))
-                    {
-                        throw new InvalidOperationException($"Failed to 'lipo' simulator binaries.");
-                    }
-
-                    outputPaths.RemoveRange(2, outputPaths.Count - 2);
-                }
-
-                string xcFrameworkPath = Path.Combine(GodotSharpDirs.ProjectBaseOutputPath, publishConfig.BuildConfig, $"{GodotSharpDirs.ProjectAssemblyName}_aot.xcframework");
-                if (!BuildManager.GenerateXCFrameworkBlocking(outputPaths, xcFrameworkPath))
-                {
-                    throw new InvalidOperationException("Failed to generate xcframework.");
-                }
-
-                AddAppleEmbeddedPlatformEmbeddedFramework(xcFrameworkPath);
-            }
         }
 
         private static void RecursePublishContents(string path, Func<string, bool> filterDir,

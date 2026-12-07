@@ -255,7 +255,7 @@ void *OpenXRVulkanExtension::set_session_create_and_get_next_pointer(void *p_nex
 
 void OpenXRVulkanExtension::get_usable_swapchain_formats(Vector<int64_t> &p_usable_swap_chains) {
 	// We might want to do more here especially if we keep things in linear color space
-	// Possibly add in R10G10B10A2 as an option if we're using the mobile renderer.
+	// Possibly add R10G10B10A2 as an option for Vulkan rendering.
 	p_usable_swap_chains.push_back(VK_FORMAT_R8G8B8A8_SRGB);
 	p_usable_swap_chains.push_back(VK_FORMAT_B8G8R8A8_SRGB);
 	p_usable_swap_chains.push_back(VK_FORMAT_R8G8B8A8_UINT);

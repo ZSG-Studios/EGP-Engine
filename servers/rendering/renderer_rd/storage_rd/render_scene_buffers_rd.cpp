@@ -144,12 +144,6 @@ void RenderSceneBuffersRD::cleanup() {
 		}
 	}
 
-#ifdef METAL_ENABLED
-	if (mfx_spatial_context) {
-		memdelete(mfx_spatial_context);
-		mfx_spatial_context = nullptr;
-	}
-#endif
 }
 
 void RenderSceneBuffersRD::configure(const RenderSceneBuffersConfiguration *p_config) {
@@ -256,30 +250,6 @@ void RenderSceneBuffersRD::set_use_debanding(bool p_use_debanding) {
 	use_debanding = p_use_debanding;
 }
 
-#ifdef METAL_ENABLED
-void RenderSceneBuffersRD::ensure_mfx(RendererRD::MFXSpatialEffect *p_effect) {
-	if (mfx_spatial_context) {
-		return;
-	}
-
-	RendererRD::TextureStorage *texture_storage = RendererRD::TextureStorage::get_singleton();
-	RenderingDevice *rd = RD::get_singleton();
-
-	// Determine the output format of the render target.
-	RID dest = texture_storage->render_target_get_rd_texture(render_target);
-	RD::TextureFormat tf = rd->texture_get_format(dest);
-	RD::DataFormat output_format = tf.format;
-
-	RendererRD::MFXSpatialEffect::CreateParams params = {
-		.input_size = internal_size,
-		.output_size = target_size,
-		.input_format = get_base_data_format(),
-		.output_format = output_format,
-	};
-
-	mfx_spatial_context = p_effect->create_context(params);
-}
-#endif
 
 // Named textures
 
@@ -853,7 +823,7 @@ uint32_t RenderSceneBuffersRD::get_depth_usage_bits(bool p_resolve, bool p_msaa,
 		if (p_storage) {
 			usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
 		} else if (RenderingDevice::get_singleton()->has_feature(RD::SUPPORTS_FRAMEBUFFER_DEPTH_RESOLVE)) {
-			// We're able to resolve depth in (sub)passes and we make use of this in our mobile renderer.
+			// Depth resolve can be used to avoid an extra resolve pass.
 			usage_bits |= RD::TEXTURE_USAGE_DEPTH_RESOLVE_ATTACHMENT_BIT;
 		}
 	} else {
@@ -880,7 +850,7 @@ uint32_t RenderSceneBuffersRD::get_vrs_usage_bits() {
 }
 
 float RenderSceneBuffersRD::get_luminance_multiplier() const {
-	// On mobile renderer when not using HDR2D we need to scale HDR values by two
+	// LDR output without HDR2D uses a 0-2 luminance range in UNORM buffers.
 	// to fit 0-2 range color values into a UNORM buffer.
 	return (force_hdr || can_be_storage) ? 1.0 : 2.0;
 }

@@ -21,7 +21,6 @@ namespace GodotTools.Utils
         private static class Names
         {
             public const string Windows = "Windows";
-            public const string MacOS = "macOS";
             public const string Linux = "Linux";
             public const string FreeBSD = "FreeBSD";
             public const string NetBSD = "NetBSD";
@@ -37,7 +36,6 @@ namespace GodotTools.Utils
         public static class Platforms
         {
             public const string Windows = "windows";
-            public const string MacOS = "macos";
             public const string LinuxBSD = "linuxbsd";
             public const string Android = "android";
             public const string iOS = "ios";
@@ -51,7 +49,6 @@ namespace GodotTools.Utils
         public static class DotNetOS
         {
             public const string Win = "win";
-            public const string OSX = "osx";
             public const string Linux = "linux";
             public const string Win10 = "win10";
             public const string Android = "android";
@@ -67,38 +64,26 @@ namespace GodotTools.Utils
         )
         {
             ["Windows"] = Platforms.Windows,
-            ["macOS"] = Platforms.MacOS,
             ["Linux"] = Platforms.LinuxBSD,
-            ["Android"] = Platforms.Android,
-            ["iOS"] = Platforms.iOS,
-            ["Web"] = Platforms.Web
         };
 
         public static readonly Dictionary<string, string> PlatformNameMap = new Dictionary<string, string>
         {
             [Names.Windows] = Platforms.Windows,
-            [Names.MacOS] = Platforms.MacOS,
             [Names.Linux] = Platforms.LinuxBSD,
             [Names.FreeBSD] = Platforms.LinuxBSD,
             [Names.NetBSD] = Platforms.LinuxBSD,
             [Names.BSD] = Platforms.LinuxBSD,
-            [Names.Android] = Platforms.Android,
-            [Names.iOS] = Platforms.iOS,
-            [Names.Web] = Platforms.Web
         };
 
         public static readonly Dictionary<string, string> DotNetOSPlatformMap = new Dictionary<string, string>
         {
             [Platforms.Windows] = DotNetOS.Win,
-            [Platforms.MacOS] = DotNetOS.OSX,
             // TODO:
             // Does .NET 6 support BSD variants? If it does, it may need the name `unix`
             // instead of `linux` in the runtime identifier. This would be a problem as
             // Godot has a single export profile for both, named LinuxBSD.
             [Platforms.LinuxBSD] = DotNetOS.Linux,
-            [Platforms.Android] = DotNetOS.Android,
-            [Platforms.iOS] = DotNetOS.iOS,
-            [Platforms.Web] = DotNetOS.Browser
         };
         private static bool IsOS(string name)
         {
@@ -123,21 +108,15 @@ namespace GodotTools.Utils
         private static readonly IEnumerable<string> LinuxBSDPlatforms =
             new[] { Names.Linux, Names.FreeBSD, Names.NetBSD, Names.BSD };
 
-        private static readonly IEnumerable<string> UnixLikePlatforms =
-            new[] { Names.MacOS, Names.Android, Names.iOS }
-                .Concat(LinuxBSDPlatforms).ToArray();
 
         private static readonly Lazy<bool> _isWindows = new(() => IsOS(Names.Windows));
-        private static readonly Lazy<bool> _isMacOS = new(() => IsOS(Names.MacOS));
         private static readonly Lazy<bool> _isLinuxBSD = new(() => IsAnyOS(LinuxBSDPlatforms));
         private static readonly Lazy<bool> _isAndroid = new(() => IsOS(Names.Android));
         private static readonly Lazy<bool> _isiOS = new(() => IsOS(Names.iOS));
         private static readonly Lazy<bool> _isWeb = new(() => IsOS(Names.Web));
-        private static readonly Lazy<bool> _isUnixLike = new(() => IsAnyOS(UnixLikePlatforms));
+        private static readonly Lazy<bool> _isUnixLike = new(() => IsAnyOS(LinuxBSDPlatforms));
 
         [SupportedOSPlatformGuard("windows")] public static bool IsWindows => _isWindows.Value;
-
-        [SupportedOSPlatformGuard("osx")] public static bool IsMacOS => _isMacOS.Value;
 
         [SupportedOSPlatformGuard("linux")] public static bool IsLinuxBSD => _isLinuxBSD.Value;
 

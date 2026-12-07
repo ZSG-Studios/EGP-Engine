@@ -609,56 +609,10 @@ def Run(env, function, comstr="$GENCOMSTR"):
     return Action(function, comstr)
 
 
-def detect_darwin_toolchain_path(env):
-    var_name = "APPLE_TOOLCHAIN_PATH"
-    if not env[var_name]:
-        try:
-            xcode_path = subprocess.check_output(["xcode-select", "-p"]).strip().decode("utf-8")
-            if xcode_path:
-                env[var_name] = xcode_path + "/Toolchains/XcodeDefault.xctoolchain"
-        except (subprocess.CalledProcessError, OSError):
-            print_error("Failed to find SDK path while running 'xcode-select -p'.")
-            raise
 
 
-def detect_darwin_sdk_path(platform, env):
-    sdk_name = ""
-
-    if platform == "macos":
-        sdk_name = "macosx"
-        var_name = "MACOS_SDK_PATH"
-
-    else:
-        raise Exception("Invalid platform argument passed to detect_darwin_sdk_path")
-
-    if not env[var_name]:
-        try:
-            sdk_path = subprocess.check_output(["xcrun", "--sdk", sdk_name, "--show-sdk-path"]).strip().decode("utf-8")
-            if sdk_path:
-                env[var_name] = sdk_path
-        except (subprocess.CalledProcessError, OSError):
-            print_error(f"Failed to find SDK path while running 'xcrun --sdk {sdk_name} --show-sdk-path'.")
-            raise
 
 
-def is_apple_clang(env):
-    import shlex
-
-    if env["platform"] != "macos":
-        return False
-    if not using_clang(env):
-        return False
-    try:
-        version = (
-            subprocess
-            .check_output(shlex.split(env.subst(env["CXX"]), posix=False) + ["--version"])
-            .strip()
-            .decode("utf-8")
-        )
-    except (subprocess.CalledProcessError, OSError):
-        print_warning("Couldn't parse CXX environment variable to infer compiler version.")
-        return False
-    return version.startswith("Apple")
 
 
 def get_compiler_version(env):
@@ -683,11 +637,6 @@ def get_compiler_version(env):
         "metadata1": "",
         "metadata2": "",
         "date": "",
-        "apple_major": -1,
-        "apple_minor": -1,
-        "apple_patch1": -1,
-        "apple_patch2": -1,
-        "apple_patch3": -1,
     }
 
     if env.msvc and not using_clang(env):
@@ -748,30 +697,11 @@ def get_compiler_version(env):
             if value is not None:
                 ret[key] = value
 
-    match_apple = re.search(
-        r"(?:(?<=clang-)|(?<=\) )|(?<=^))"
-        r"(?P<apple_major>\d+)"
-        r"(?:\.(?P<apple_minor>\d*))?"
-        r"(?:\.(?P<apple_patch1>\d*))?"
-        r"(?:\.(?P<apple_patch2>\d*))?"
-        r"(?:\.(?P<apple_patch3>\d*))?",
-        version,
-    )
-    if match_apple is not None:
-        for key, value in match_apple.groupdict().items():
-            if value is not None:
-                ret[key] = value
-
     # Transform semantic versioning to integers
     for key in [
         "major",
         "minor",
         "patch",
-        "apple_major",
-        "apple_minor",
-        "apple_patch1",
-        "apple_patch2",
-        "apple_patch3",
     ]:
         ret[key] = int(ret[key] or -1)
     return update_compiler_version_cache(ret)
@@ -1077,8 +1007,8 @@ def generate_vs_project(env, original_args, project_name="godot"):
         or sys.platform.startswith("openbsd")
     ):
         host_platform = "linuxbsd"
-    elif sys.platform == "darwin":
-        host_platform = "macos"
+    elif sys.platform != "win32":
+        raise RuntimeError("Visual Studio project generation supports Linux/Windows hosts only")
 
     vs_configuration = {}
     host_vs_configuration = {}

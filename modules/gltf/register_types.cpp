@@ -69,13 +69,7 @@ static void _editor_init() {
 		blender_path = EDITOR_GET("filesystem/import/blender/blender3_path");
 
 		if (!blender_path.is_empty()) {
-#if defined(MACOS_ENABLED)
-			if (blender_path.contains(".app")) {
-				blender_path += "/Contents/MacOS/Blender";
-			} else {
-				blender_path += "/blender";
-			}
-#elif defined(WINDOWS_ENABLED)
+#if defined(WINDOWS_ENABLED)
 			blender_path += "\\blender.exe";
 #elif defined(UNIX_ENABLED)
 			blender_path += "/blender";

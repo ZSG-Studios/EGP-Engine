@@ -52,12 +52,6 @@ STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
 #if defined(VULKAN_ENABLED)
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
 #endif
-#if defined(D3D12_ENABLED)
-#include "drivers/d3d12/rendering_context_driver_d3d12.h"
-#endif
-#if defined(METAL_ENABLED)
-#include "drivers/metal/rendering_context_driver_metal.h"
-#endif
 
 DisplayServer *DisplayServer::singleton = nullptr;
 
@@ -1111,7 +1105,7 @@ void DisplayServer::accessibility_update_set_foreground_color(const RID &p_id, c
 	}
 }
 
-#endif // DISABLE_DEPRECATED
+#endif
 
 Point2i DisplayServer::ime_get_selection() const {
 	ERR_FAIL_V_MSG(Point2i(), "IME or NOTIFICATION_WM_IME_UPDATE not supported by this display server.");
@@ -1432,7 +1426,7 @@ void DisplayServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("global_menu_clear", "menu_root"), &DisplayServer::global_menu_clear);
 
 	ClassDB::bind_method(D_METHOD("global_menu_get_system_menu_roots"), &DisplayServer::global_menu_get_system_menu_roots);
-#endif // DISABLE_DEPRECATED
+#endif
 
 	ClassDB::bind_method(D_METHOD("tts_is_speaking"), &DisplayServer::tts_is_speaking);
 	ClassDB::bind_method(D_METHOD("tts_is_paused"), &DisplayServer::tts_is_paused);
@@ -1666,7 +1660,7 @@ void DisplayServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("accessibility_update_set_color_value", "id", "color"), &DisplayServer::accessibility_update_set_color_value);
 	ClassDB::bind_method(D_METHOD("accessibility_update_set_background_color", "id", "color"), &DisplayServer::accessibility_update_set_background_color);
 	ClassDB::bind_method(D_METHOD("accessibility_update_set_foreground_color", "id", "color"), &DisplayServer::accessibility_update_set_foreground_color);
-#endif // DISABLE_DEPRECATED
+#endif
 
 	ClassDB::bind_method(D_METHOD("ime_get_selection"), &DisplayServer::ime_get_selection);
 	ClassDB::bind_method(D_METHOD("ime_get_text"), &DisplayServer::ime_get_text);
@@ -1741,7 +1735,7 @@ void DisplayServer::_bind_methods() {
 
 #ifndef DISABLE_DEPRECATED
 	BIND_ENUM_CONSTANT(DisplayServerEnums::FEATURE_GLOBAL_MENU);
-#endif // DISABLE_DEPRECATED
+#endif
 	BIND_ENUM_CONSTANT(DisplayServerEnums::FEATURE_SUBWINDOWS);
 	BIND_ENUM_CONSTANT(DisplayServerEnums::FEATURE_TOUCHSCREEN);
 	BIND_ENUM_CONSTANT(DisplayServerEnums::FEATURE_MOUSE);
@@ -1882,7 +1876,7 @@ void DisplayServer::_bind_methods() {
 	BIND_ENUM_CONSTANT(DisplayServerEnums::SCROLL_HINT_BOTTOM_EDGE);
 	BIND_ENUM_CONSTANT(DisplayServerEnums::SCROLL_HINT_LEFT_EDGE);
 	BIND_ENUM_CONSTANT(DisplayServerEnums::SCROLL_HINT_RIGHT_EDGE);
-#endif // DISABLE_DEPRECATED
+#endif
 
 	BIND_ENUM_CONSTANT(DisplayServerEnums::MOUSE_MODE_VISIBLE);
 	BIND_ENUM_CONSTANT(DisplayServerEnums::MOUSE_MODE_HIDDEN);
@@ -2142,25 +2136,12 @@ bool DisplayServer::is_rendering_device_supported() {
 	} else {
 		supported_rendering_device = DisplayServerEnums::RenderingDeviceCreationStatus::FAILURE;
 	}
-#else // WINDOWS_ENABLED
+#else
 
 	RenderingContextDriver *rcd = nullptr;
 
 #if defined(VULKAN_ENABLED)
 	rcd = memnew(RenderingContextDriverVulkan);
-#endif
-#ifdef D3D12_ENABLED
-	if (rcd == nullptr) {
-		rcd = memnew(RenderingContextDriverD3D12);
-	}
-#endif
-#ifdef METAL_ENABLED
-	if (rcd == nullptr) {
-		GODOT_CLANG_WARNING_PUSH_AND_IGNORE("-Wunguarded-availability")
-		// Eliminate "RenderingContextDriverMetal is only available on iOS 14.0 or newer".
-		rcd = memnew(RenderingContextDriverMetal);
-		GODOT_CLANG_WARNING_POP
-	}
 #endif
 
 	if (rcd != nullptr) {
@@ -2186,8 +2167,8 @@ bool DisplayServer::is_rendering_device_supported() {
 		rcd = nullptr;
 	}
 
-#endif // WINDOWS_ENABLED
-#endif // RD_ENABLED
+#endif
+#endif
 	return false;
 }
 
@@ -2224,25 +2205,12 @@ bool DisplayServer::can_create_rendering_device() {
 	} else {
 		created_rendering_device = DisplayServerEnums::RenderingDeviceCreationStatus::FAILURE;
 	}
-#else // WINDOWS_ENABLED
+#else
 
 	RenderingContextDriver *rcd = nullptr;
 
 #if defined(VULKAN_ENABLED)
 	rcd = memnew(RenderingContextDriverVulkan);
-#endif
-#ifdef D3D12_ENABLED
-	if (rcd == nullptr) {
-		rcd = memnew(RenderingContextDriverD3D12);
-	}
-#endif
-#ifdef METAL_ENABLED
-	if (rcd == nullptr) {
-		GODOT_CLANG_WARNING_PUSH_AND_IGNORE("-Wunguarded-availability")
-		// Eliminate "RenderingContextDriverMetal is only available on iOS 14.0 or newer".
-		rcd = memnew(RenderingContextDriverMetal);
-		GODOT_CLANG_WARNING_POP
-	}
 #endif
 
 	if (rcd != nullptr) {
@@ -2268,8 +2236,8 @@ bool DisplayServer::can_create_rendering_device() {
 		rcd = nullptr;
 	}
 
-#endif // WINDOWS_ENABLED
-#endif // RD_ENABLED
+#endif
+#endif
 	return false;
 }
 

@@ -139,7 +139,7 @@ void GameViewDebugger::_session_started(Ref<EditorDebuggerSession> p_session) {
 	settings["spatial_editor/freelook_toggle"] = DebuggerMarshalls::serialize_key_shortcut(ED_GET_SHORTCUT("spatial_editor/freelook_toggle"));
 	settings["spatial_editor/freelook_speed_modifier"] = DebuggerMarshalls::serialize_key_shortcut(ED_GET_SHORTCUT("spatial_editor/freelook_speed_modifier"));
 	settings["spatial_editor/freelook_slow_modifier"] = DebuggerMarshalls::serialize_key_shortcut(ED_GET_SHORTCUT("spatial_editor/freelook_slow_modifier"));
-#endif // _3D_DISABLED
+#endif
 
 	p_session->send_message("scene:runtime_node_select_setup", { settings });
 	p_session->send_message("scene:runtime_node_select_set_node_type", { node_type });
@@ -493,7 +493,6 @@ GameViewDebugger::GameViewDebugger() {
 	EditorFeatureProfileManager::get_singleton()->connect("current_feature_profile_changed", callable_mp(this, &GameViewDebugger::_feature_profile_changed));
 
 	ED_SHORTCUT("editor/suspend_resume_embedded_project", TTRC("Suspend/Resume Embedded Game"), Key::F9);
-	ED_SHORTCUT_OVERRIDE("editor/suspend_resume_embedded_project", "macos", KeyModifierMask::META | KeyModifierMask::SHIFT | Key::B);
 
 	ED_SHORTCUT("editor/next_frame_embedded_project", TTRC("Next Frame"), Key::F10);
 }
@@ -513,17 +512,11 @@ void GameView::_sessions_changed() {
 	_update_ui();
 	_update_debugger_buttons();
 
-#ifdef MACOS_ENABLED
-	if (!embedded_script_debugger || !embedded_script_debugger->is_session_active() || embedded_script_debugger->get_remote_pid() != embedded_process->get_embedded_pid()) {
-		_attach_script_debugger();
-	}
-#else
 	if (embedded_process->is_embedding_completed()) {
 		if (!embedded_script_debugger || !embedded_script_debugger->is_session_active() || embedded_script_debugger->get_remote_pid() != embedded_process->get_embedded_pid()) {
 			_attach_script_debugger();
 		}
 	}
-#endif
 }
 
 void GameView::_instance_starting_static(int p_idx, List<String> &r_arguments) {
@@ -563,9 +556,7 @@ bool GameView::_instance_rq_screenshot(const Callable &p_callback) {
 	}
 	Rect2 r = embedded_process->get_adjusted_embedded_window_rect(embedded_process->get_rect());
 	r.position += embedded_process->get_global_position();
-#ifndef MACOS_ENABLED
 	r.position -= embedded_process->get_window()->get_position();
-#endif
 	return debugger->add_screenshot_callback(p_callback, r);
 }
 
@@ -676,9 +667,7 @@ void GameView::_stop_pressed() {
 }
 
 void GameView::_embedding_completed() {
-#ifndef MACOS_ENABLED
 	_attach_script_debugger();
-#endif
 	_update_ui();
 	if (make_floating_on_play) {
 		get_window()->set_flag(Window::FLAG_ALWAYS_ON_TOP, bool(GLOBAL_GET("display/window/size/always_on_top")));
@@ -1338,9 +1327,6 @@ void GameView::_attach_script_debugger() {
 		i++;
 	}
 
-#ifdef MACOS_ENABLED
-	embedded_process->set_script_debugger(embedded_script_debugger);
-#endif
 
 	if (embedded_script_debugger) {
 		embedded_script_debugger->connect("remote_window_title_changed", callable_mp(this, &GameView::_remote_window_title_changed));
@@ -1368,10 +1354,6 @@ void GameView::_update_arguments_for_instance(int p_idx, List<String> &r_argumen
 	List<String>::Element *E = r_arguments.front();
 	List<String>::Element *user_args_element = nullptr;
 	HashSet<String> remove_args({ "--position", "--resolution", "--screen" });
-#ifdef MACOS_ENABLED
-	// macOS requires the embedded display driver.
-	remove_args.insert("--display-driver");
-#endif
 
 #ifdef WAYLAND_ENABLED
 	// Wayland requires its display driver.
@@ -1412,9 +1394,6 @@ void GameView::_update_arguments_for_instance(int p_idx, List<String> &r_argumen
 	List<String>::Element *N = r_arguments.insert_before(user_args_element, "--wid");
 	N = r_arguments.insert_after(N, itos(DisplayServer::get_singleton()->window_get_native_handle(DisplayServerEnums::WINDOW_HANDLE, get_window()->get_window_id())));
 
-#if MACOS_ENABLED
-	N = r_arguments.insert_after(N, "--embedded");
-#endif
 
 #ifdef WAYLAND_ENABLED
 	if (DisplayServer::get_singleton()->get_name() == "Wayland") {
@@ -1908,9 +1887,6 @@ GameView::GameView(Ref<GameViewDebugger> p_debugger, EmbeddedProcessBase *p_embe
 	state_container->add_theme_constant_override("margin_left", 8 * EDSCALE);
 	state_container->add_theme_constant_override("margin_right", 8 * EDSCALE);
 	state_container->set_anchors_and_offsets_preset(PRESET_FULL_RECT);
-#ifdef MACOS_ENABLED
-	state_container->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
-#endif
 
 	panel->add_child(state_container);
 	state_label = memnew(Label());
@@ -1971,7 +1947,7 @@ void GameViewPluginBase::setup(Ref<GameViewDebugger> p_debugger, EmbeddedProcess
 	window_wrapper->connect("window_visibility_changed", callable_mp(this, &GameViewPlugin::_window_visibility_changed));
 }
 
-#endif // ANDROID_ENABLED
+#endif
 
 void GameViewPluginBase::_notification(int p_what) {
 	switch (p_what) {
@@ -2049,7 +2025,7 @@ bool GameViewPluginBase::_is_window_wrapper_enabled() const {
 	return true;
 #else
 	return window_wrapper->get_window_enabled();
-#endif // ANDROID_ENABLED
+#endif
 }
 
 GameViewPluginBase::GameViewPluginBase() {

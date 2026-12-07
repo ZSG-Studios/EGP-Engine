@@ -129,13 +129,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 			// - macOS doesn't use font hinting.
 			// - Windows uses ClearType, which is in between "Light" and "Normal" hinting.
 			// - Linux has configurable font hinting, but most distributions including Ubuntu default to "Light".
-#ifdef MACOS_ENABLED
-			font_hinting = TextServer::HINTING_NONE;
-			font_mono_hinting = TextServer::HINTING_NONE;
-#else
 			font_hinting = TextServer::HINTING_LIGHT;
 			font_mono_hinting = TextServer::HINTING_LIGHT;
-#endif
 			break;
 		case 1:
 			font_hinting = TextServer::HINTING_NONE;

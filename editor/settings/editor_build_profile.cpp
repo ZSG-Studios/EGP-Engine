@@ -67,10 +67,7 @@ const char *EditorBuildProfile::build_option_identifiers[BUILD_OPTION_MAX] = {
 	"alsa",
 	"rendering_device",
 	"forward_plus_renderer",
-	"forward_mobile_renderer",
 	"vulkan",
-	"d3d12",
-	"metal",
 	"disable_physics_2d",
 	"disable_physics_3d",
 	"module_text_server_adv_enabled",
@@ -96,10 +93,7 @@ const bool EditorBuildProfile::build_option_disabled_by_default[BUILD_OPTION_MAX
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
-	false, // D3D12
-	false, // METAL
 	false, // PHYSICS_2D
 	false, // PHYSICS_3D
 	false, // TEXT_SERVER_ADVANCED
@@ -125,10 +119,7 @@ const bool EditorBuildProfile::build_option_disable_values[BUILD_OPTION_MAX] = {
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
-	false, // D3D12
-	false, // METAL
 	true, // PHYSICS_2D
 	true, // PHYSICS_3D
 	false, // TEXT_SERVER_ADVANCED
@@ -154,10 +145,7 @@ const bool EditorBuildProfile::build_option_explicit_use[BUILD_OPTION_MAX] = {
 	false, // ALSA
 	false, // RENDERING_DEVICE
 	false, // FORWARD_RENDERER
-	false, // MOBILE_RENDERER
 	false, // VULKAN
-	false, // D3D12
-	false, // METAL
 	false, // PHYSICS_2D
 	false, // PHYSICS_3D
 	false, // TEXT_SERVER_ADVANCED
@@ -182,10 +170,7 @@ const EditorBuildProfile::BuildOptionCategory EditorBuildProfile::build_option_c
 	BUILD_OPTION_CATEGORY_GENERAL, // ALSA
 	BUILD_OPTION_CATEGORY_GRAPHICS, // RENDERING_DEVICE
 	BUILD_OPTION_CATEGORY_GRAPHICS, // FORWARD_RENDERER
-	BUILD_OPTION_CATEGORY_GRAPHICS, // MOBILE_RENDERER
 	BUILD_OPTION_CATEGORY_GRAPHICS, // VULKAN
-	BUILD_OPTION_CATEGORY_GRAPHICS, // D3D12
-	BUILD_OPTION_CATEGORY_GRAPHICS, // METAL
 	BUILD_OPTION_CATEGORY_PHYSICS, // PHYSICS_2D
 	BUILD_OPTION_CATEGORY_PHYSICS, // PHYSICS_3D
 	BUILD_OPTION_CATEGORY_TEXT_SERVER, // TEXT_SERVER_ADVANCED
@@ -207,21 +192,11 @@ const HashMap<EditorBuildProfile::BuildOption, LocalVector<EditorBuildProfile::B
 	{ BUILD_OPTION_FORWARD_RENDERER, {
 			BUILD_OPTION_RENDERING_DEVICE,
 	} },
-	{ BUILD_OPTION_MOBILE_RENDERER, {
-			BUILD_OPTION_RENDERING_DEVICE,
-	} },
 	{ BUILD_OPTION_VULKAN, {
 			BUILD_OPTION_FORWARD_RENDERER,
-			BUILD_OPTION_MOBILE_RENDERER,
 	} },
-	{ BUILD_OPTION_D3D12, {
-			BUILD_OPTION_FORWARD_RENDERER,
-			BUILD_OPTION_MOBILE_RENDERER,
-	} },
-	{ BUILD_OPTION_METAL, {
-			BUILD_OPTION_FORWARD_RENDERER,
-			BUILD_OPTION_MOBILE_RENDERER,
-	} },
+
+
 	{ BUILD_OPTION_DYNAMIC_FONTS, {
 			BUILD_OPTION_TEXT_SERVER_ADVANCED,
 	} },
@@ -400,10 +375,7 @@ String EditorBuildProfile::get_build_option_name(BuildOption p_build_option) {
 		TTRC("ALSA"),
 		TTRC("RenderingDevice"),
 		TTRC("Forward+ Renderer"),
-		TTRC("Mobile Renderer"),
 		TTRC("Vulkan"),
-		TTRC("D3D12"),
-		TTRC("Metal"),
 		TTRC("Physics Server (2D)"),
 		TTRC("Physics Server (3D)"),
 		TTRC("Text Server: Advanced"),
@@ -424,7 +396,7 @@ String EditorBuildProfile::get_build_option_description(BuildOption p_build_opti
 		TTRC("NavigationServer and capabilities for 2D."),
 		TTRC("NavigationServer and capabilities for 3D."),
 		TTRC("Support for screen readers using the AccessKit library."),
-		TTRC("Improved gamepad support on Windows, macOS, and Linux using the SDL library.\nIf disabled, built-in custom code is used for gamepad support instead, which may be less reliable for certain controller models."),
+		TTRC("Improved gamepad support on Windows and Linux using the SDL library.\nIf disabled, built-in custom code is used for gamepad support instead, which may be less reliable for certain controller models."),
 		TTRC("XR (AR and VR)."),
 		TTRC("OpenXR standard implementation (requires XR to be enabled)."),
 		TTRC("Wayland display server support (Linux only)."),
@@ -433,10 +405,7 @@ String EditorBuildProfile::get_build_option_description(BuildOption p_build_opti
 		TTRC("ALSA audio driver (Linux only)."),
 		TTRC("RenderingDevice-based rendering (if disabled, the OpenGL backend is required)."),
 		TTRC("Forward+ renderer for advanced 3D graphics."),
-		TTRC("Mobile renderer for less advanced 3D graphics."),
 		TTRC("Vulkan backend of RenderingDevice."),
-		TTRC("Direct3D 12 backend of RenderingDevice."),
-		TTRC("Metal backend of RenderingDevice (Apple arm64 only)."),
 		TTRC("PhysicsServer and capabilities for 2D."),
 		TTRC("PhysicsServer and capabilities for 3D."),
 		TTRC("Text Server implementation powered by ICU and HarfBuzz libraries.\nSupports complex text layouts, BiDi, and contextual OpenType font features."),
@@ -601,10 +570,7 @@ void EditorBuildProfile::_bind_methods() {
 	BIND_ENUM_CONSTANT(BUILD_OPTION_X11);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_RENDERING_DEVICE);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_FORWARD_RENDERER);
-	BIND_ENUM_CONSTANT(BUILD_OPTION_MOBILE_RENDERER);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_VULKAN);
-	BIND_ENUM_CONSTANT(BUILD_OPTION_D3D12);
-	BIND_ENUM_CONSTANT(BUILD_OPTION_METAL);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_PHYSICS_2D);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_PHYSICS_3D);
 	BIND_ENUM_CONSTANT(BUILD_OPTION_TEXT_SERVER_ADVANCED);
@@ -640,9 +606,8 @@ EditorBuildProfile::EditorBuildProfile() {
 	build_option_settings.insert(BUILD_OPTION_X11, settings_x11);
 
 	HashMap<String, LocalVector<Variant>> settings_rd = {
-		{ "rendering/renderer/rendering_method", { "forward_plus", "mobile" } },
-		{ "rendering/renderer/rendering_method.mobile", { "forward_plus", "mobile" } },
-		{ "rendering/renderer/rendering_method.web", { "forward_plus", "mobile" } },
+		{ "rendering/renderer/rendering_method", { "forward_plus" } },
+		{ "rendering/renderer/rendering_method.web", { "forward_plus" } },
 	};
 	build_option_settings.insert(BUILD_OPTION_RENDERING_DEVICE, settings_rd);
 
@@ -652,27 +617,13 @@ EditorBuildProfile::EditorBuildProfile() {
 		{ "rendering/rendering_device/driver.linuxbsd", { "vulkan" } },
 		{ "rendering/rendering_device/driver.android", { "vulkan" } },
 		{ "rendering/rendering_device/driver.ios", { "vulkan" } },
-		{ "rendering/rendering_device/driver.macos", { "vulkan" } },
 		{ "rendering/rendering_device/fallback_to_vulkan", { true } },
 	};
 	build_option_settings.insert(BUILD_OPTION_VULKAN, settings_vulkan);
 
-	HashMap<String, LocalVector<Variant>> settings_d3d12 = {
-		{ "rendering/rendering_device/driver", { "d3d12" } },
-		{ "rendering/rendering_device/driver.windows", { "d3d12" } },
-		{ "rendering/rendering_device/driver.linuxbsd", { "d3d12" } },
-		{ "rendering/rendering_device/driver.android", { "d3d12" } },
-		{ "rendering/rendering_device/driver.ios", { "d3d12" } },
-		{ "rendering/rendering_device/driver.macos", { "d3d12" } },
-		{ "rendering/rendering_device/fallback_to_d3d12", { true } },
-	};
-	build_option_settings.insert(BUILD_OPTION_D3D12, settings_d3d12);
 
-	HashMap<String, LocalVector<Variant>> settings_metal = {
-		{ "rendering/rendering_device/driver", { "metal" } },
-		{ "rendering/rendering_device/driver.macos", { "metal" } },
-	};
-	build_option_settings.insert(BUILD_OPTION_METAL, settings_metal);
+
+
 
 	HashMap<String, LocalVector<Variant>> settings_msdfgen = {
 		{ "gui/theme/default_font_multichannel_signed_distance_field", { true } },

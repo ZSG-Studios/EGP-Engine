@@ -384,14 +384,6 @@
 				Adds a static library from the given [param path] to the iOS project.
 			</description>
 		</method>
-		<method name="add_macos_plugin_file">
-			<return type="void" />
-			<param index="0" name="path" type="String" />
-			<description>
-				Adds file or directory matching [param path] to [code]PlugIns[/code] directory of macOS app bundle.
-				[b]Note:[/b] This is useful only for macOS exports.
-			</description>
-		</method>
 		<method name="add_shared_object">
 			<return type="void" />
 			<param index="0" name="path" type="String" />

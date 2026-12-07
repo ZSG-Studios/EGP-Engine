@@ -77,9 +77,6 @@ extern "C" {
 #include "servers/rendering/rendering_device.h"
 #endif
 
-#if defined(D3D12_ENABLED)
-#include "drivers/d3d12/rendering_context_driver_d3d12.h"
-#endif
 
 #ifdef DEBUG_ENABLED
 #pragma pack(push, before_imagehlp, 8)
@@ -91,7 +88,7 @@ extern "C" {
 #ifdef ENABLE_PREFER_HIGH_PERFORMANCE_GPU
 __declspec(dllexport) DWORD NvOptimusEnablement = 1;
 __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
-#endif // ENABLE_PREFER_HIGH_PERFORMANCE_GPU
+#endif
 __declspec(dllexport) void NoHotPatch() {} // Disable Nahimic code injection.
 }
 
@@ -2739,9 +2736,6 @@ bool OS_Windows::_test_create_rendering_device(const String &p_display_driver) c
 	Error err;
 	RenderingContextDriver *rcd = nullptr;
 
-#ifdef D3D12_ENABLED
-	rcd = memnew(RenderingContextDriverD3D12);
-#endif
 	if (rcd != nullptr) {
 		err = rcd->initialize();
 		if (err == OK) {

@@ -90,27 +90,27 @@
 #ifndef NAVIGATION_2D_DISABLED
 #include "servers/navigation_2d/navigation_server_2d.h"
 #include "servers/navigation_2d/navigation_server_2d_manager.h"
-#endif // NAVIGATION_2D_DISABLED
+#endif
 
 #ifndef PHYSICS_2D_DISABLED
 #include "servers/physics_2d/physics_server_2d.h"
 #include "servers/physics_2d/physics_server_2d_manager.h"
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 // 3D
 #ifndef NAVIGATION_3D_DISABLED
 #include "servers/navigation_3d/navigation_server_3d.h"
 #include "servers/navigation_3d/navigation_server_3d_manager.h"
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 #ifndef PHYSICS_3D_DISABLED
 #include "servers/physics_3d/physics_server_3d.h"
 #include "servers/physics_3d/physics_server_3d_manager.h"
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 #ifndef XR_DISABLED
 #include "servers/xr/xr_server.h"
-#endif // XR_DISABLED
+#endif
 
 #ifdef TESTS_ENABLED
 #include "servers/rendering/dummy/rasterizer_dummy.h"
@@ -138,8 +138,8 @@
 
 #ifndef DISABLE_DEPRECATED
 #include "editor/project_upgrade/project_converter_3_to_4.h"
-#endif // DISABLE_DEPRECATED
-#endif // TOOLS_ENABLED
+#endif
+#endif
 
 #if defined(STEAMAPI_ENABLED)
 #include "main/steam_tracker.h"
@@ -182,7 +182,7 @@ static TextServerManager *tsman = nullptr;
 static ThemeDB *theme_db = nullptr;
 #ifndef XR_DISABLED
 static XRServer *xr_server = nullptr;
-#endif // XR_DISABLED
+#endif
 // We error out if setup2() doesn't turn this true
 static bool _start_success = false;
 
@@ -219,7 +219,7 @@ static bool restore_editor_window_layout = true;
 #ifndef DISABLE_DEPRECATED
 static int converter_max_kb_file = 4 * 1024; // 4MB
 static int converter_max_line_length = 100000;
-#endif // DISABLE_DEPRECATED
+#endif
 
 HashMap<Main::CLIScope, Vector<String>> forwardable_cli_arguments;
 #endif
@@ -488,17 +488,17 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("--path <directory>", "Path to a project (<directory> must contain a \"project.godot\" file).\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
 	print_help_option("--scene <path>", "Path or UID of a scene in the project that should be started.\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
 	print_help_option("--main-pack <file>", "Path to a pack (.pck) file to load.\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 
 #ifdef DISABLE_DEPRECATED
 	print_help_option("--render-thread <mode>", "Render thread mode (\"safe\", \"separate\").\n");
 #else
 	print_help_option("--render-thread <mode>", "Render thread mode (\"unsafe\" [deprecated], \"safe\", \"separate\").\n");
-#endif // DISABLE_DEPRECATED
+#endif
 #ifdef DEBUG_ENABLED
 	print_help_option("--remote-fs <address>", "Remote filesystem (<host/IP>[:<port>] address).\n", CLI_OPTION_AVAILABILITY_TEMPLATE_DEBUG);
 	print_help_option("--remote-fs-password <password>", "Password for remote filesystem.\n", CLI_OPTION_AVAILABILITY_TEMPLATE_DEBUG);
-#endif // DEBUG_ENABLED
+#endif
 
 	print_help_option("--audio-driver <driver>", "Audio driver [");
 	for (int i = 0; i < AudioDriverManager::get_driver_count(); i++) {
@@ -530,7 +530,7 @@ void Main::print_help(const char *p_binary) {
 
 	print_help_option("--rendering-method <renderer>", "Renderer name. Requires driver support.\n");
 	print_help_option("--rendering-driver <driver>", "Rendering driver (depends on display driver).\n");
-	print_help_option("--gpu-index <device_index>", "Use a specific GPU (only available on the Forward+/Mobile renderers; run with --verbose to get a list of available devices).\n");
+	print_help_option("--gpu-index <device_index>", "Use a specific GPU (only available on the Forward+ renderer; run with --verbose to get a list of available devices).\n");
 	print_help_option("--text-driver <driver>", "Text driver (used for font rendering, bidirectional support and shaping).\n");
 	print_help_option("--tablet-driver <driver>", "Pen tablet input driver.\n");
 	print_help_option("--headless", "Enable headless mode (--display-driver headless --audio-driver Dummy). Useful for servers and with --script.\n");
@@ -552,7 +552,7 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("--single-window", "Use a single window (no separate subwindows).\n");
 #ifndef XR_DISABLED
 	print_help_option("--xr-mode <mode>", "Select XR (Extended Reality) mode [\"default\", \"off\", \"on\"].\n");
-#endif // XR_DISABLED
+#endif
 	print_help_option("--wid <window_id>", "Request parented to window.\n");
 	print_help_option("--accessibility <mode>", "Select accessibility mode ['auto' (when screen reader is running, default), 'always', 'disabled'].\n");
 	print_help_option("--accessibility-driver <driver>", "Select accessibility driver ['accesskit', 'dummy'].\n");
@@ -602,12 +602,12 @@ void Main::print_help(const char *p_binary) {
 
 #if defined(OVERRIDE_PATH_ENABLED) || defined(TESTS_ENABLED)
 	print_help_title("Standalone tools");
-#endif // defined(OVERRIDE_PATH_ENABLED) || defined(TESTS_ENABLED)
+#endif
 #if defined(OVERRIDE_PATH_ENABLED)
 	print_help_option("-s, --script <script>", "Run a script.\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
 	print_help_option("--main-loop <main_loop_name>", "Run a MainLoop specified by its global class name.\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
 	print_help_option("--check-only", "Only parse for errors and quit (use with --script).\n", CLI_OPTION_AVAILABILITY_TEMPLATE_UNSAFE);
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 #ifdef TOOLS_ENABLED
 	print_help_option("--import", "Starts the editor, waits for any resources to be imported, and then quits.\n", CLI_OPTION_AVAILABILITY_EDITOR);
 	print_help_option("--export-release <preset> <path>", "Export the project in release mode using the given preset and output path. The preset name should match one defined in \"export_presets.cfg\".\n", CLI_OPTION_AVAILABILITY_EDITOR);
@@ -624,7 +624,7 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("  [max_file_kb] [max_line_size]", "Converts project from Godot 3.x to Godot 4.x.\n", CLI_OPTION_AVAILABILITY_EDITOR);
 	print_help_option("--validate-conversion-3to4 ", "\n", CLI_OPTION_AVAILABILITY_HIDDEN);
 	print_help_option("  [max_file_kb] [max_line_size]", "Shows what elements will be renamed when converting project from Godot 3.x to Godot 4.x.\n", CLI_OPTION_AVAILABILITY_EDITOR);
-#endif // DISABLE_DEPRECATED
+#endif
 	print_help_option("--doctool [path]", "Dump the engine API reference to the given <path> (defaults to current directory) in XML format, merging if existing files are found.\n", CLI_OPTION_AVAILABILITY_EDITOR);
 	print_help_option("--no-docbase", "Disallow dumping the base types (used with --doctool).\n", CLI_OPTION_AVAILABILITY_EDITOR);
 	print_help_option("--gdextension-docs", "Rather than dumping the engine API, generate API reference from all the GDExtensions loaded in the current project (used with --doctool).\n", CLI_OPTION_AVAILABILITY_EDITOR);
@@ -637,10 +637,10 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("", "If incompatibilities or errors are detected, the exit code will be non-zero.\n");
 	print_help_option("--benchmark", "Benchmark the run time and print it to console.\n", CLI_OPTION_AVAILABILITY_EDITOR);
 	print_help_option("--benchmark-file <path>", "Benchmark the run time and save it to a given file in JSON format. The path should be absolute.\n", CLI_OPTION_AVAILABILITY_EDITOR);
-#endif // TOOLS_ENABLED
+#endif
 #ifdef TESTS_ENABLED
 	print_help_option("--test [--help]", "Run unit tests. Use --test --help for more information.\n");
-#endif // TESTS_ENABLED
+#endif
 	OS::get_singleton()->print("\n");
 }
 
@@ -683,17 +683,17 @@ Error Main::test_setup() {
 
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::initialize_server_manager();
-#endif // PHYSICS_3D_DISABLED
+#endif
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::initialize_server_manager();
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::initialize_server_manager();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::initialize_server_manager();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 	bool tests_exist = DirAccess::dir_exists_absolute(OS::get_singleton()->get_cwd().path_join("tests").path_join("data"));
 	if (!tests_exist) {
@@ -717,7 +717,7 @@ Error Main::test_setup() {
 	register_server_types();
 #ifndef XR_DISABLED
 	XRServer::set_xr_mode(XRServer::XRMODE_OFF); // Skip in tests.
-#endif // XR_DISABLED
+#endif
 	initialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
 	GDExtensionManager::get_singleton()->initialize_extensions(GDExtension::INITIALIZATION_LEVEL_SERVERS);
 
@@ -741,10 +741,10 @@ Error Main::test_setup() {
 
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::initialize_server();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::initialize_server();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 
 	register_scene_types();
 	register_driver_types();
@@ -847,11 +847,11 @@ void Main::test_cleanup() {
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::finalize_server();
 	NavigationServer2DManager::finalize_server_manager();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::finalize_server();
 	NavigationServer3DManager::finalize_server_manager();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 	GDExtensionManager::get_singleton()->deinitialize_extensions(GDExtension::INITIALIZATION_LEVEL_SERVERS);
 	uninitialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
@@ -868,10 +868,10 @@ void Main::test_cleanup() {
 	tsman = nullptr;
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::finalize_server_manager();
-#endif // PHYSICS_3D_DISABLED
+#endif
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::finalize_server_manager();
-#endif // PHYSICS_2D_DISABLED
+#endif
 	memdelete(globals);
 	globals = nullptr;
 
@@ -888,7 +888,7 @@ void Main::test_cleanup() {
 
 	Thread::release_main_thread();
 }
-#endif // TESTS_ENABLED
+#endif
 
 int Main::test_entrypoint(int argc, char *argv[], bool &tests_need_run) {
 	for (int x = 0; x < argc; x++) {
@@ -954,14 +954,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 #if !defined(OVERRIDE_PATH_ENABLED) && !defined(TOOLS_ENABLED)
 	String old_cwd = OS::get_singleton()->get_cwd();
-#ifdef MACOS_ENABLED
-	String new_cwd = OS::get_singleton()->get_bundle_resource_dir();
-	if (new_cwd.is_empty() || !new_cwd.is_absolute_path()) {
-		new_cwd = OS::get_singleton()->get_executable_path().get_base_dir();
-	}
-#else
 	String new_cwd = OS::get_singleton()->get_executable_path().get_base_dir();
-#endif
 	if (!new_cwd.is_empty()) {
 		OS::get_singleton()->set_cwd(new_cwd);
 	}
@@ -1009,7 +1002,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		args.push_back(String::utf8(argv[i]));
 	}
 
-	// Add arguments received from macOS LaunchService (URL schemas, file associations).
+	// Add platform-provided launch arguments.
 	for (const String &arg : platform_args) {
 		args.push_back(arg);
 	}
@@ -1053,7 +1046,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	OS::RenderingSource rendering_driver_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	OS::RenderingSource rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	String default_renderer = "";
-	String default_renderer_mobile = "";
 	String renderer_hints = "";
 
 	packed_data = PackedData::get_singleton();
@@ -1083,14 +1075,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 		const String &arg = I->get();
 
-#ifdef MACOS_ENABLED
-		// Ignore the process serial number argument passed by macOS Gatekeeper.
-		// Otherwise, Godot would try to open a non-existent project on the first start and abort.
-		if (arg.begins_with("-psn_")) {
-			I = N;
-			continue;
-		}
-#endif
 
 #ifdef TOOLS_ENABLED
 		if (arg == "--debug" ||
@@ -1428,12 +1412,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			display_driver = NULL_DISPLAY_DRIVER;
 
 		} else if (arg == "--embedded") { // Enable embedded mode.
-#ifdef MACOS_ENABLED
-			display_driver = EMBEDDED_DISPLAY_DRIVER;
-#else
-			OS::get_singleton()->print("--embedded is only supported on macOS, aborting.\n");
+			OS::get_singleton()->print("--embedded is unsupported on retained platforms, aborting.\n");
 			goto error;
-#endif
 		} else if (arg == "--log-file") { // write to log file
 
 			if (N) {
@@ -1474,7 +1454,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			ERR_PRINT(
 					"`--remote-fs` was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 					"To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
-#endif // DEBUG_ENABLED
+#endif
 		} else if (arg == "--remote-fs-password") { // remote filesystem password
 
 #ifdef DEBUG_ENABLED
@@ -1490,7 +1470,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					"`--remote-fs-password` was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 					"To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
 			goto error;
-#endif // DEBUG_ENABLED
+#endif
 		} else if (arg == "--render-thread") { // render thread mode
 
 			if (N) {
@@ -1546,7 +1526,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 		} else if (arg == "--dump-gdextension-interface") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface_header = true;
@@ -1556,7 +1536,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-gdextension-interface-json") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface = true;
@@ -1566,7 +1546,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-extension-api") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_extension_api = true;
@@ -1576,7 +1556,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--dump-extension-api-with-docs") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			dump_extension_api = true;
@@ -1587,7 +1567,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			// Needs full refactoring to fix properly.
 			main_args.push_back(arg);
 		} else if (arg == "--validate-extension-api") {
-			// Register as an editor instance to use low-end fallback if relevant.
+			// Register as an editor instance for command-line API operation.
 			editor = true;
 			cmdline_tool = true;
 			validate_extension_api = true;
@@ -1661,7 +1641,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					}
 				}
 			}
-#endif // DISABLE_DEPRECATED
+#endif
 		} else if (arg == "--doctool") {
 			// Actually handling is done in start().
 			cmdline_tool = true;
@@ -1671,7 +1651,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			audio_driver = NULL_AUDIO_DRIVER;
 			display_driver = NULL_DISPLAY_DRIVER;
 			main_args.push_back(arg);
-#endif // TOOLS_ENABLED
+#endif
 
 		} else if (arg == "--path") { // set path of project to start or edit
 #if defined(OVERRIDE_PATH_ENABLED)
@@ -1691,7 +1671,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					"`--path` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
 			goto error;
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 		} else if (arg == "--quit") { // Auto quit at the end of the first main loop iteration
 			quit_after = 1;
 #ifdef TOOLS_ENABLED
@@ -1728,7 +1708,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					"`project.godot` path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
 			goto error;
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 #ifdef DEBUG_ENABLED
 		} else if (arg == "-b" || arg == "--breakpoints") { // add breakpoints
 
@@ -1740,7 +1720,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->print("Missing list of breakpoints, aborting.\n");
 				goto error;
 			}
-#endif // DEBUG_ENABLED
+#endif
 		} else if (arg == "--max-fps") { // set maximum rendered FPS
 
 			if (N) {
@@ -1784,7 +1764,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					"`--main-pack` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
 			goto error;
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 
 		} else if (arg == "-d" || arg == "--debug") {
 #ifdef DEBUG_ENABLED
@@ -1811,11 +1791,11 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			StringName::set_debug_stringnames(true);
 		} else if (arg == "--debug-mute-audio") {
 			debug_mute_audio = true;
-#endif // defined(DEBUG_ENABLED)
+#endif
 #if defined(TOOLS_ENABLED) && (defined(WINDOWS_ENABLED) || defined(LINUXBSD_ENABLED))
 		} else if (arg == "--test-rd-support") {
 			test_rd_support = true;
-#endif // defined(TOOLS_ENABLED) && (defined(WINDOWS_ENABLED) || defined(LINUXBSD_ENABLED))
+#endif
 		} else if (arg == "--remote-debug") {
 #ifdef DEBUG_ENABLED
 			if (N) {
@@ -1835,7 +1815,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					"`--remote-debug` was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 					"To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
 			goto error;
-#endif // DEBUG_ENABLED
+#endif
 #ifdef TOOLS_ENABLED
 		} else if (arg == "--editor-pid") { // not exposed to user
 			if (N) {
@@ -1845,7 +1825,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->print("Missing editor PID argument, aborting.\n");
 				goto error;
 			}
-#endif // TOOLS_ENABLED
+#endif
 		} else if (arg == "--disable-render-loop") {
 			disable_render_loop = true;
 		} else if (arg == "--fixed-fps") {
@@ -1876,7 +1856,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--editor-pseudolocalization") {
 			editor_pseudolocalization = true;
 			main_args.push_back(arg);
-#endif // TOOLS_ENABLED
+#endif
 		} else if (arg == "--gpu-profile") {
 			profile_gpu = true;
 		} else if (arg == "--disable-crash-handler") {
@@ -1886,7 +1866,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			skip_breakpoints = true;
 		} else if (I->get() == "--ignore-error-breaks") {
 			ignore_error_breaks = true;
-#endif // DEBUG_ENABLED
+#endif
 #ifndef XR_DISABLED
 		} else if (arg == "--xr-mode") {
 			if (N) {
@@ -1906,7 +1886,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->print("Missing --xr-mode argument, aborting.\n");
 				goto error;
 			}
-#endif // XR_DISABLED
+#endif
 		} else if (arg == "--benchmark") {
 			OS::get_singleton()->set_use_benchmark(true);
 		} else if (arg == "--benchmark-file") {
@@ -1933,7 +1913,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->print("Missing <port> argument for --dap-port <port>.\n");
 				goto error;
 			}
-#endif // TOOLS_ENABLED
+#endif
 		} else if (arg == "--wid") {
 			if (N) {
 				init_embed_parent_window_id = N->get().to_int();
@@ -1968,12 +1948,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	}
 #endif
 
-#if defined(MACOS_ENABLED) && defined(TOOLS_ENABLED)
-	if (display_driver == EMBEDDED_DISPLAY_DRIVER && (debug_uri.is_empty() || editor_pid == 0 || init_embed_parent_window_id == 0)) {
-		OS::get_singleton()->print("Error: \"--embedded\" requires \"--remote-debug <uri>\", \"--wid <window_id>\", and \"--editor-pid <pid>\" arguments. Aborting.\n");
-		goto error;
-	}
-#endif
 
 #ifdef DEBUG_ENABLED
 	// Network file system needs to be configured before globals, since globals are based on the
@@ -1993,7 +1967,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			goto error;
 		}
 	}
-#endif // DEBUG_ENABLED
+#endif
 
 	OS::get_singleton()->_in_editor = editor;
 	if (globals->setup(project_path, main_pack, false, editor) == OK) {
@@ -2194,12 +2168,6 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		}
 #endif
 	});
-#if MACOS_ENABLED
-	if (display_driver == EMBEDDED_DISPLAY_DRIVER && !EngineDebugger::get_singleton()) {
-		OS::get_singleton()->print("Error: Connection to debug server failed. Aborting.\n");
-		goto error;
-	}
-#endif
 #endif
 
 #ifdef TOOLS_ENABLED
@@ -2278,36 +2246,25 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	// Rendering drivers configuration.
 
-	// Always include all supported drivers as hint, as this is used by the editor host platform
-	// for project settings. For example, a Linux user should be able to configure that they want
-	// to export for D3D12 on Windows and Metal on macOS even if their host platform can't use those.
+	// Vulkan is the sole graphical driver on every supported platform.
 
 	{
 		// RenderingDevice driver overrides per platform.
 		GLOBAL_DEF_RST("rendering/rendering_device/driver", "vulkan");
-		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.windows", PROPERTY_HINT_ENUM, "d3d12"), "d3d12");
+		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.windows", PROPERTY_HINT_ENUM, "vulkan"), "vulkan");
 		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.linuxbsd", PROPERTY_HINT_ENUM, "vulkan"), "vulkan");
-		GLOBAL_DEF_RST(PropertyInfo(Variant::STRING, "rendering/rendering_device/driver.macos", PROPERTY_HINT_ENUM, "metal"), "metal");
 	}
 
 	// Start with RenderingDevice-based backends.
 #ifdef RD_ENABLED
 #ifdef FORWARD_RD_ENABLED
 	renderer_hints = "forward_plus";
-#endif // FORWARD_RD_ENABLED
+#endif
 
-#ifdef MOBILE_RD_ENABLED
-	if (!renderer_hints.is_empty()) {
-		renderer_hints += ",";
-	}
-	renderer_hints += "mobile";
-	default_renderer_mobile = "mobile";
-#endif // MOBILE_RD_ENABLED
 #endif
 
 	if (!rendering_method.is_empty()) {
 		if (rendering_method != "forward_plus" &&
-				rendering_method != "mobile" &&
 				rendering_method != "dummy") {
 			OS::get_singleton()->print("Unknown rendering method '%s', aborting.\nValid options are ",
 					rendering_method.utf8().get_data());
@@ -2391,18 +2348,12 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		bool valid_combination = false;
 		Vector<String> available_drivers;
 #ifdef RD_ENABLED
-		if (rendering_method == "forward_plus" || rendering_method == "mobile") {
+		if (rendering_method == "forward_plus") {
 #ifdef VULKAN_ENABLED
 			available_drivers.push_back("vulkan");
 #endif
-#ifdef D3D12_ENABLED
-			available_drivers.push_back("d3d12");
-#endif
-#ifdef METAL_ENABLED
-			available_drivers.push_back("metal");
-#endif
 		}
-#endif // RD_ENABLED
+#endif
 
 		if (rendering_method == "dummy") {
 			available_drivers.push_back("dummy");
@@ -2434,12 +2385,15 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	default_renderer = renderer_hints.get_slicec(',', 0);
 	GLOBAL_DEF_RST_BASIC(PropertyInfo(Variant::STRING, "rendering/renderer/rendering_method", PROPERTY_HINT_ENUM, renderer_hints), default_renderer);
-	GLOBAL_DEF_RST_BASIC("rendering/renderer/rendering_method.mobile", default_renderer_mobile);
 
 	// Default to ProjectSettings default if nothing set on the command line.
 	if (rendering_method.is_empty()) {
 		rendering_method = GLOBAL_GET("rendering/renderer/rendering_method");
 		rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_PROJECT_SETTING;
+	}
+	if (rendering_method.to_lower() == "mobile") {
+		OS::get_singleton()->print("The project requests the removed 'mobile' renderer. Select 'forward_plus' on a Vulkan device that meets its requirements, or use '--headless --rendering-method dummy' for headless execution.\n");
+		goto error;
 	}
 
 	if (rendering_driver.is_empty()) {
@@ -2579,14 +2533,12 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	GLOBAL_DEF_NOVAL("display/display_server/driver", "default");
 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.windows", PROPERTY_HINT_ENUM, "default,windows,headless"), "default");
 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.linuxbsd", PROPERTY_HINT_ENUM, "default,x11,wayland,headless"), "default");
-	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.macos", PROPERTY_HINT_ENUM, "default,macos,headless"), "default");
 
 	GLOBAL_DEF_RST_NOVAL("audio/driver/driver", AudioDriverManager::get_driver(0)->get_name());
 	if (audio_driver.is_empty()) { // Specified in project.godot.
 		if (project_manager) {
 			// The project manager doesn't need to play sound (TTS audio output is not emitted by Godot, but by the system itself).
 			// Disable audio output so it doesn't appear in the list of applications outputting sound in the OS.
-			// On macOS, this also prevents the project manager from inhibiting suspend.
 			audio_driver = "Dummy";
 		} else {
 			audio_driver = GLOBAL_GET("audio/driver/driver");
@@ -2676,7 +2628,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		ProjectSettings::get_singleton()->clear("xr/openxr/extensions/spatial_entity/enable_builtin_marker_tracking");
 	}
 #undef MOVE_PROJECT_SETTING
-#endif // DISABLE_DEPRECATED
+#endif
 
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::INT, "xr/openxr/extensions/debug_utils", PROPERTY_HINT_ENUM, "Disabled,Error,Warning,Info,Verbose"), "0");
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::INT, "xr/openxr/extensions/debug_message_types", PROPERTY_HINT_FLAGS, "General,Validation,Performance,Conformance"), "15");
@@ -2713,8 +2665,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	// editor settings (it seems we're too early in the process when setting up rendering, to access editor settings...)
 	// EDITOR_DEF_RST("xr/openxr/in_editor", false);
 	// GLOBAL_DEF("xr/openxr/in_editor", false);
-#endif // TOOLS_ENABLED
-#endif // _3D_DISABLED
+#endif
+#endif
 
 	Engine::get_singleton()->set_frame_delay(frame_delay);
 
@@ -3045,17 +2997,17 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::initialize_server_manager();
-#endif // PHYSICS_3D_DISABLED
+#endif
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::initialize_server_manager();
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::initialize_server_manager();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::initialize_server_manager();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 	register_server_types();
 	{
@@ -3178,8 +3130,27 @@ Error Main::setup2(bool p_show_boot_logo) {
 			}
 		}
 
-		if (err != OK || display_server == nullptr) {
-			ERR_PRINT("Unable to create DisplayServer, all display drivers failed.\nUse \"--headless\" command line argument to run the engine in headless mode if this is desired (e.g. for continuous integration).");
+		uint64_t max_textures_per_stage = 0;
+		bool forward_plus_device_supported = true;
+		if (OS::get_singleton()->get_current_rendering_method() == "forward_plus") {
+			RenderingDevice *rd = RenderingDevice::get_singleton();
+			forward_plus_device_supported = rd != nullptr;
+			if (rd != nullptr) {
+				max_textures_per_stage = rd->limit_get(RenderingDevice::LIMIT_MAX_TEXTURES_PER_SHADER_STAGE);
+				forward_plus_device_supported = max_textures_per_stage >= 48;
+			}
+		}
+
+		if (err != OK || display_server == nullptr || !forward_plus_device_supported) {
+			if (!forward_plus_device_supported) {
+				if (RenderingDevice::get_singleton() == nullptr) {
+					OS::get_singleton()->print("Forward+ requires a Vulkan RenderingDevice, but no device is available.\n");
+				} else {
+					OS::get_singleton()->print("Forward+ requires at least 48 textures per shader stage; this device supports %s.\n", uitos(max_textures_per_stage).utf8().get_data());
+				}
+			} else {
+				ERR_PRINT("Unable to create DisplayServer, all display drivers failed.\nUse \"--headless\" command line argument to run the engine in headless mode if this is desired (e.g. for continuous integration).");
+			}
 
 			memdelete(display_server);
 			display_server = nullptr;
@@ -3194,12 +3165,12 @@ Error Main::setup2(bool p_show_boot_logo) {
 			tsman = nullptr;
 #ifndef PHYSICS_3D_DISABLED
 			PhysicsServer3DManager::finalize_server_manager();
-#endif // PHYSICS_3D_DISABLED
+#endif
 #ifndef PHYSICS_2D_DISABLED
 			PhysicsServer2DManager::finalize_server_manager();
-#endif // PHYSICS_2D_DISABLED
+#endif
 
-			return err;
+			return err != OK ? err : ERR_UNAVAILABLE;
 		}
 
 #ifdef TOOLS_ENABLED
@@ -3257,7 +3228,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 	if (rd) {
 		rd->_set_max_fps(engine->get_max_fps());
 	}
-#endif // RD_ENABLED
+#endif
 
 #ifdef TOOLS_ENABLED
 	// If the editor is running in windowed mode, ensure the window rect fits
@@ -3393,7 +3364,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 		OS::get_singleton()->benchmark_end_measure("Servers", "XR");
 	}
-#endif // XR_DISABLED
+#endif
 
 	OS::get_singleton()->benchmark_end_measure("Startup", "Servers");
 
@@ -3434,7 +3405,6 @@ Error Main::setup2(bool p_show_boot_logo) {
 		DisplayServer::set_early_window_clear_color_override(false);
 
 		GLOBAL_DEF_BASIC(PropertyInfo(Variant::STRING, "application/config/icon", PROPERTY_HINT_FILE, "*.png,*.bmp,*.hdr,*.jpg,*.jpeg,*.svg,*.tga,*.exr,*.webp"), String());
-		GLOBAL_DEF(PropertyInfo(Variant::STRING, "application/config/macos_native_icon", PROPERTY_HINT_FILE, "*.icns"), String());
 		GLOBAL_DEF(PropertyInfo(Variant::STRING, "application/config/windows_native_icon", PROPERTY_HINT_FILE, "*.ico"), String());
 
 		MAIN_PRINT("Main: Touch Input");
@@ -3557,14 +3527,14 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 #if !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
 	MAIN_PRINT("Main: Load Navigation");
-#endif // !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
+#endif
 
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::initialize_server();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::initialize_server();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 
 	register_scene_types();
 	register_driver_types();
@@ -3637,10 +3607,10 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::initialize_server();
-#endif // PHYSICS_2D_DISABLED
+#endif
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::initialize_server();
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 	register_server_singletons();
 
@@ -3768,12 +3738,6 @@ void Main::setup_boot_logo() {
 #endif
 		}
 
-#if defined(TOOLS_ENABLED) && defined(MACOS_ENABLED)
-		if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && OS::get_singleton()->get_bundle_icon_path().is_empty()) {
-			Ref<Image> icon = memnew(Image(app_icon_png, sizeof(app_icon_png)));
-			DisplayServer::get_singleton()->set_icon(icon);
-		}
-#endif
 	}
 	RenderingServer::get_singleton()->set_default_clear_color(
 			GLOBAL_GET("rendering/environment/defaults/default_clear_color"));
@@ -3815,8 +3779,8 @@ int Main::start() {
 #ifndef DISABLE_DEPRECATED
 	bool converting_project = false;
 	bool validating_converting_project = false;
-#endif // DISABLE_DEPRECATED
-#endif // TOOLS_ENABLED
+#endif
+#endif
 
 	main_timer_sync.init(OS::get_singleton()->get_ticks_usec());
 	List<String> args = OS::get_singleton()->get_cmdline_args();
@@ -3839,7 +3803,7 @@ int Main::start() {
 			converting_project = true;
 		} else if (E->get() == "--validate-conversion-3to4") {
 			validating_converting_project = true;
-#endif // DISABLE_DEPRECATED
+#endif
 		} else if (E->get() == "-e" || E->get() == "--editor") {
 			editor = true;
 		} else if (E->get() == "-p" || E->get() == "--project-manager") {
@@ -3848,7 +3812,7 @@ int Main::start() {
 			recovery_mode = true;
 		} else if (E->get() == "--install-android-build-template") {
 			install_android_build_template = true;
-#endif // TOOLS_ENABLED
+#endif
 		} else if (E->get() == "--scene") {
 #if defined(OVERRIDE_PATH_ENABLED)
 			E = E->next();
@@ -3862,7 +3826,7 @@ int Main::start() {
 					"`--scene` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
 			return EXIT_FAILURE;
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 		} else if (E->get().length() && E->get()[0] != '-' && positional_arg.is_empty() && game_path.is_empty()) {
 			positional_arg = E->get();
 
@@ -3885,7 +3849,7 @@ int Main::start() {
 						"Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 						"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
 				return EXIT_FAILURE;
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 			}
 		}
 		// Then parameters that have an argument to the right.
@@ -4083,9 +4047,9 @@ int Main::start() {
 		bool ret = ProjectConverter3To4(converter_max_kb_file, converter_max_line_length).validate_conversion();
 		return ret ? EXIT_SUCCESS : EXIT_FAILURE;
 	}
-#endif // DISABLE_DEPRECATED
+#endif
 
-#endif // TOOLS_ENABLED
+#endif
 
 #if defined(OVERRIDE_PATH_ENABLED)
 #ifndef TOOLS_ENABLED
@@ -4095,12 +4059,12 @@ int Main::start() {
 		game_path = String();
 		main_loop_type = String();
 	}
-#endif // TOOLS_ENABLED
+#endif
 #else
 	script = String();
 	game_path = String();
 	main_loop_type = String();
-#endif // defined(OVERRIDE_PATH_ENABLED)
+#endif
 
 	if (script.is_empty() && game_path.is_empty()) {
 		const String main_scene = GLOBAL_GET("application/run/main_scene");
@@ -4220,28 +4184,28 @@ int Main::start() {
 			sml->set_debug_navigation_hint(true);
 #ifndef NAVIGATION_2D_DISABLED
 			NavigationServer2D::get_singleton()->set_debug_navigation_enabled(true);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 			NavigationServer3D::get_singleton()->set_debug_navigation_enabled(true);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 		}
 		if (debug_avoidance) {
 #ifndef NAVIGATION_2D_DISABLED
 			NavigationServer2D::get_singleton()->set_debug_avoidance_enabled(true);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 			NavigationServer3D::get_singleton()->set_debug_avoidance_enabled(true);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 		}
 		if (debug_navigation || debug_avoidance) {
 #ifndef NAVIGATION_2D_DISABLED
 			NavigationServer2D::get_singleton()->set_active(true);
 			NavigationServer2D::get_singleton()->set_debug_enabled(true);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 			NavigationServer3D::get_singleton()->set_active(true);
 			NavigationServer3D::get_singleton()->set_debug_enabled(true);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 		}
 		if (debug_canvas_item_redraw) {
 			RenderingServer::get_singleton()->canvas_item_set_debug_redraw(true);
@@ -4507,18 +4471,6 @@ int Main::start() {
 				ERR_FAIL_NULL_V_MSG(scene, EXIT_FAILURE, "Failed loading scene: " + local_game_path + ".");
 				sml->add_current_scene(scene);
 
-#ifdef MACOS_ENABLED
-#ifndef TOOLS_ENABLED
-				if ((FileAccess::exists(OS::get_singleton()->get_bundle_resource_dir().path_join("Assets.car")) && !OS::get_singleton()->get_bundle_icon_name().is_empty()) || (!OS::get_singleton()->get_bundle_icon_path().is_empty())) {
-					has_icon = true; // Bundle has embedded icon, do not override with project icon.
-				}
-#endif
-				String mac_icon_path = GLOBAL_GET("application/config/macos_native_icon");
-				if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_NATIVE_ICON) && !mac_icon_path.is_empty() && !has_icon) {
-					DisplayServer::get_singleton()->set_native_icon(mac_icon_path);
-					has_icon = true;
-				}
-#endif
 
 #ifdef WINDOWS_ENABLED
 				String win_icon_path = GLOBAL_GET("application/config/windows_native_icon");
@@ -4572,7 +4524,7 @@ int Main::start() {
 #endif
 	}
 
-	if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && !has_icon && OS::get_singleton()->get_bundle_icon_path().is_empty()) {
+	if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_ICON) && !has_icon) {
 		Ref<Image> icon = memnew(Image(app_icon_png, sizeof(app_icon_png)));
 		DisplayServer::get_singleton()->set_icon(icon);
 	}
@@ -4597,23 +4549,6 @@ int Main::start() {
 
 	GDExtensionManager::get_singleton()->startup();
 
-#ifdef MACOS_ENABLED
-	// TODO: Used to fix full-screen splash drawing on macOS, processing events before main loop is fully initialized cause issues on Wayland, and has no effect on other platforms.
-	if (minimum_time_msec) {
-		int64_t minimum_time = 1000 * minimum_time_msec;
-		uint64_t prev_time = OS::get_singleton()->get_ticks_usec();
-		while (minimum_time > 0) {
-			DisplayServer::get_singleton()->process_events();
-			OS::get_singleton()->delay_usec(100);
-
-			uint64_t next_time = OS::get_singleton()->get_ticks_usec();
-			minimum_time -= (next_time - prev_time);
-			prev_time = next_time;
-		}
-	} else {
-		DisplayServer::get_singleton()->process_events();
-	}
-#else
 	if (minimum_time_msec) {
 		uint64_t minimum_time = 1000 * minimum_time_msec;
 		uint64_t elapsed_time = OS::get_singleton()->get_ticks_usec();
@@ -4621,7 +4556,6 @@ int Main::start() {
 			OS::get_singleton()->delay_usec(minimum_time - elapsed_time);
 		}
 	}
-#endif
 
 	OS::get_singleton()->benchmark_end_measure("Startup", "Main::Start");
 	OS::get_singleton()->benchmark_dump();
@@ -4686,7 +4620,7 @@ bool Main::iteration() {
 	uint64_t process_ticks = 0;
 #if !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
 	uint64_t navigation_process_ticks = 0;
-#endif // !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
+#endif
 
 	frame += ticks_elapsed;
 
@@ -4704,7 +4638,7 @@ bool Main::iteration() {
 #ifndef XR_DISABLED
 	GodotProfileZoneGrouped(_profile_zone, "xr_server->_process");
 	XRServer::get_singleton()->_process();
-#endif // XR_DISABLED
+#endif
 
 	GodotProfileZoneGrouped(_profile_zone, "physics");
 	for (int iters = 0; iters < advance.physics_steps; ++iters) {
@@ -4729,22 +4663,22 @@ bool Main::iteration() {
 		GodotProfileZoneGrouped(_physics_zone, "PhysicsServer3D::sync");
 		PhysicsServer3D::get_singleton()->sync();
 		PhysicsServer3D::get_singleton()->flush_queries();
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 #ifndef PHYSICS_2D_DISABLED
 		GodotProfileZoneGrouped(_physics_zone, "PhysicsServer2D::sync");
 		PhysicsServer2D::get_singleton()->sync();
 		PhysicsServer2D::get_singleton()->flush_queries();
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 		GodotProfileZoneGrouped(_physics_zone, "physics_process");
 		if (OS::get_singleton()->get_main_loop()->physics_process(physics_step * time_scale)) {
 #ifndef PHYSICS_3D_DISABLED
 			PhysicsServer3D::get_singleton()->end_sync();
-#endif // PHYSICS_3D_DISABLED
+#endif
 #ifndef PHYSICS_2D_DISABLED
 			PhysicsServer2D::get_singleton()->end_sync();
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 			Engine::get_singleton()->_in_physics = false;
 			exit = true;
@@ -4757,29 +4691,29 @@ bool Main::iteration() {
 #ifndef NAVIGATION_2D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "NavigationServer2D::physics_process");
 		NavigationServer2D::get_singleton()->physics_process(physics_step * time_scale);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "NavigationServer3D::physics_process");
 		NavigationServer3D::get_singleton()->physics_process(physics_step * time_scale);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 		navigation_process_ticks = MAX(navigation_process_ticks, OS::get_singleton()->get_ticks_usec() - navigation_begin); // keep the largest one for reference
 		navigation_process_max = MAX(OS::get_singleton()->get_ticks_usec() - navigation_begin, navigation_process_max);
 
 		message_queue->flush();
-#endif // !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)
+#endif
 
 #ifndef PHYSICS_3D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "3D physics");
 		PhysicsServer3D::get_singleton()->end_sync();
 		PhysicsServer3D::get_singleton()->step(physics_step * time_scale);
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 #ifndef PHYSICS_2D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "2D physics");
 		PhysicsServer2D::get_singleton()->end_sync();
 		PhysicsServer2D::get_singleton()->step(physics_step * time_scale);
-#endif // PHYSICS_2D_DISABLED
+#endif
 
 		message_queue->flush();
 
@@ -4807,11 +4741,11 @@ bool Main::iteration() {
 #ifndef NAVIGATION_2D_DISABLED
 	GodotProfileZoneGrouped(_profile_zone, "process 2D navigation");
 	NavigationServer2D::get_singleton()->process(process_step * time_scale);
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	GodotProfileZoneGrouped(_profile_zone, "process 3D navigation");
 	NavigationServer3D::get_singleton()->process(process_step * time_scale);
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 	GodotProfileZoneGrouped(_profile_zone, "RenderingServer::sync");
 	RenderingServer::get_singleton()->sync(); //sync if still drawing from previous frames.
@@ -4821,7 +4755,7 @@ bool Main::iteration() {
 	const bool has_pending_resources_for_processing = RD::get_singleton() && RD::get_singleton()->has_pending_resources_for_processing();
 #else
 	const bool has_pending_resources_for_processing = false;
-#endif // RD_ENABLED
+#endif
 	bool wants_present = (DisplayServer::get_singleton()->can_any_window_draw() ||
 								 DisplayServer::get_singleton()->has_additional_outputs()) &&
 			RenderingServer::get_singleton()->is_render_loop_enabled();
@@ -5030,7 +4964,7 @@ void Main::cleanup(bool p_force) {
 		// We do however unset our primary interface
 		xr_server->set_primary_interface(Ref<XRInterface>());
 	}
-#endif // XR_DISABLED
+#endif
 
 #ifdef TOOLS_ENABLED
 	GDExtensionManager::get_singleton()->deinitialize_extensions(GDExtension::INITIALIZATION_LEVEL_EDITOR);
@@ -5053,18 +4987,18 @@ void Main::cleanup(bool p_force) {
 #ifndef NAVIGATION_2D_DISABLED
 	NavigationServer2DManager::finalize_server();
 	NavigationServer2DManager::finalize_server_manager();
-#endif // NAVIGATION_2D_DISABLED
+#endif
 #ifndef NAVIGATION_3D_DISABLED
 	NavigationServer3DManager::finalize_server();
 	NavigationServer3DManager::finalize_server_manager();
-#endif // NAVIGATION_3D_DISABLED
+#endif
 
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::finalize_server();
-#endif // PHYSICS_2D_DISABLED
+#endif
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::finalize_server();
-#endif // PHYSICS_3D_DISABLED
+#endif
 
 	GDExtensionManager::get_singleton()->deinitialize_extensions(GDExtension::INITIALIZATION_LEVEL_SERVERS);
 	uninitialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
@@ -5075,7 +5009,7 @@ void Main::cleanup(bool p_force) {
 #ifndef XR_DISABLED
 	memdelete(xr_server);
 	xr_server = nullptr;
-#endif // XR_DISABLED
+#endif
 
 	if (audio_server) {
 		audio_server->finish();
@@ -5105,10 +5039,10 @@ void Main::cleanup(bool p_force) {
 	tsman = nullptr;
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::finalize_server_manager();
-#endif // PHYSICS_2D_DISABLED
+#endif
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::finalize_server_manager();
-#endif // PHYSICS_3D_DISABLED
+#endif
 	memdelete(globals);
 	globals = nullptr;
 

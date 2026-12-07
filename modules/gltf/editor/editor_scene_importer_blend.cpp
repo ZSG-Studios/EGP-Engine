@@ -476,27 +476,7 @@ bool EditorFileSystemImportFormatSupportQueryBlend::_autodetect_path() {
 	// Autodetect
 	auto_detected_path = "";
 
-#if defined(MACOS_ENABLED)
-	Vector<String> find_paths = {
-		"/opt/homebrew/bin/blender",
-		"/opt/local/bin/blender",
-		"/usr/local/bin/blender",
-		"/usr/local/opt/blender",
-		"/Applications/Blender.app/Contents/MacOS/Blender",
-	};
-	{
-		List<String> mdfind_args;
-		mdfind_args.push_back("kMDItemCFBundleIdentifier=org.blenderfoundation.blender");
-
-		String output;
-		Error err = OS::get_singleton()->execute("mdfind", mdfind_args, &output);
-		if (err == OK) {
-			for (const String &find_path : output.split("\n")) {
-				find_paths.push_back(find_path.path_join("Contents/MacOS/Blender"));
-			}
-		}
-	}
-#elif defined(WINDOWS_ENABLED)
+#if defined(WINDOWS_ENABLED)
 	Vector<String> find_paths = {
 		"C:\\Program Files\\Blender Foundation\\blender.exe",
 		"C:\\Program Files (x86)\\Blender Foundation\\blender.exe",
@@ -558,9 +538,6 @@ bool EditorFileSystemImportFormatSupportQueryBlend::query() {
 		configure_blender_dialog->set_close_on_escape(false);
 
 		String select_exec_label = TTR("Blender 3.0+ is required to import '.blend' files.\nPlease provide a valid path to a Blender executable.");
-#ifdef MACOS_ENABLED
-		select_exec_label += "\n" + TTR("On macOS, this should be the `Contents/MacOS/blender` file within the Blender `.app` folder.");
-#endif
 		VBoxContainer *vb = memnew(VBoxContainer);
 		vb->add_child(memnew(Label(select_exec_label)));
 

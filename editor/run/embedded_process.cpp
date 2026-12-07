@@ -87,9 +87,7 @@ void EmbeddedProcessBase::_bind_methods() {
 void EmbeddedProcessBase::_draw() {
 	if (is_embedding_completed()) {
 		Rect2 r = get_adjusted_embedded_window_rect(get_rect());
-#ifndef MACOS_ENABLED
 		r.position -= get_window()->get_position();
-#endif
 		if (transp_enabled) {
 			draw_texture_rect(checkerboard, r, true);
 		} else {

@@ -9,7 +9,6 @@ import methods
 
 
 compatibility_platform_aliases = {
-    "osx": "macos",
     "x11": "linuxbsd",
 }
 
@@ -149,7 +148,7 @@ def check_accesskit_version(path, req_ver="0.23.1"):
                 f"Incompatible AccessKit version detected. Version required {req_ver}, version found {dep_version}.\n"
                 f"You can install required version by running `python3 {os.path.join('misc', 'scripts', 'install_accesskit.py')}`.\n"
                 "See the documentation for more information:\n\t"
-                "https://docs.godotengine.org/en/latest/engine_details/development/compiling/compiling_for_macos.html#compiling-with-accesskit-support"
+                "https://docs.godotengine.org/en/latest/engine_details/development/compiling/compiling_for_linuxbsd.html"
                 "\nAlternatively, disable this driver by compiling with `accesskit=no` explicitly."
             )
             return False

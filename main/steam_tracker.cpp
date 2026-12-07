@@ -56,14 +56,6 @@ SteamTracker::SteamTracker() {
 		if (!FileAccess::exists(path)) {
 			return;
 		}
-	} else if (OS::get_singleton()->has_feature("macos")) {
-		path = OS::get_singleton()->get_executable_path().get_base_dir().path_join("libsteam_api.dylib");
-		if (!FileAccess::exists(path)) {
-			path = OS::get_singleton()->get_executable_path().get_base_dir().path_join("../Frameworks").path_join("libsteam_api.dylib");
-			if (!FileAccess::exists(path)) {
-				return;
-			}
-		}
 	} else {
 		return;
 	}
