@@ -25,6 +25,10 @@ def get_doc_path():
     return "doc_classes"
 
 
+def get_icons_path():
+    return "icons"
+
+
 def is_enabled():
     # The module is disabled by default. Use module_mono_enabled=yes to enable it.
     return False
