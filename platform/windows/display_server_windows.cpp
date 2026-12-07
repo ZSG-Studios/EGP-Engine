@@ -4463,7 +4463,9 @@ void DisplayServerWindows::process_events() {
 	}
 
 	DisplayServerEnums::WindowID window_id = _get_focused_window_or_popup();
-	const WindowData &wd = windows[window_id];
+	const RBMap<DisplayServerEnums::WindowID, WindowData> &window_map = windows;
+	const auto *wd = window_map.find(window_id);
+	const bool ime_active = wd && wd->value().ime_active;
 
 	// The pump throttles only what the hardware can flood, and drains the rest.
 	// See <https://ph3at.github.io/posts/Windows-Input/> for more information.
@@ -4498,7 +4500,7 @@ void DisplayServerWindows::process_events() {
 		}
 		return ret;
 	};
-	if (has_touch_events || wd.ime_active) {
+	if (has_touch_events || ime_active) {
 		// Process all messages.
 		while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
 			TranslateMessage(&msg);
