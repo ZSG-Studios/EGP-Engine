@@ -33,6 +33,7 @@
 #include "core/io/tcp_server.h"
 #include "core/io/uds_server.h"
 #include "core/os/thread.h"
+#include "editor/editor_ipc_policy.h"
 #include "editor/editor_log.h"
 #include "editor/editor_node.h"
 #include "editor/settings/editor_settings.h"
@@ -79,6 +80,10 @@ String EditorDebuggerServerSocket<T>::get_uri() const {
 }
 
 Error EditorDebuggerServerTCP::start(const String &p_uri) {
+	if (EditorIpcPolicy::is_disabled()) {
+		return ERR_UNAVAILABLE;
+	}
+
 	// Default host and port
 	String bind_host = (String)EDITOR_GET("network/debug/remote_host");
 	int bind_port = (int)EDITOR_GET("network/debug/remote_port");
@@ -149,6 +154,10 @@ Ref<EditorDebuggerServer> EditorDebuggerServerUDS::create(const String &p_protoc
 }
 
 Error EditorDebuggerServerUDS::start(const String &p_uri) {
+	if (EditorIpcPolicy::is_disabled()) {
+		return ERR_UNAVAILABLE;
+	}
+
 	String bind_path = p_uri.is_empty() ? String("/tmp/godot_debugger.sock") : p_uri.replace("unix://", "");
 
 	const Error err = server->listen(bind_path);

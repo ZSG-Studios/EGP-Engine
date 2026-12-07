@@ -108,6 +108,9 @@ namespace GodotTools.Ides
 
         public MessagingServer(string editorExecutablePath, string projectMetadataDir, ILogger logger)
         {
+            if (EditorIpcPolicy.IsDisabled)
+                throw new InvalidOperationException("Editor IPC is disabled by GODOT_EDITOR_NO_IPC.");
+
             this._logger = logger;
 
             _metaFilePath = Path.Combine(projectMetadataDir, GodotIdeMetadata.DefaultFileName);

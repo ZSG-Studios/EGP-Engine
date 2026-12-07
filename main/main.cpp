@@ -1043,6 +1043,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	String rendering_driver = "";
 	String rendering_method = "";
+	bool rendering_method_override = false;
 	OS::RenderingSource rendering_driver_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	OS::RenderingSource rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	String default_renderer = "";
@@ -1225,6 +1226,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--rendering-method") {
 			if (N) {
 				rendering_method = N->get();
+				rendering_method_override = true;
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing renderer name argument, aborting.\n");
@@ -2385,6 +2387,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	default_renderer = renderer_hints.get_slicec(',', 0);
 	GLOBAL_DEF_RST_BASIC(PropertyInfo(Variant::STRING, "rendering/renderer/rendering_method", PROPERTY_HINT_ENUM, renderer_hints), default_renderer);
+
+	// Headless defaults to no rendering rather than inheriting the project renderer.
+	// Preserve every explicit renderer/driver CLI selection, including empty arguments.
+	if (display_driver == NULL_DISPLAY_DRIVER && !rendering_method_override && rendering_driver_source != OS::RenderingSource::RENDERING_SOURCE_COMMANDLINE) {
+		rendering_method = "dummy";
+		rendering_driver = "dummy";
+	}
 
 	// Default to ProjectSettings default if nothing set on the command line.
 	if (rendering_method.is_empty()) {

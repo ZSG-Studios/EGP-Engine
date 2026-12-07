@@ -37,6 +37,7 @@
 #include "core/object/callable_mp.h"
 #include "core/os/os.h"
 #include "editor/debugger/debug_adapter/debug_adapter_parser.h"
+#include "editor/editor_ipc_policy.h"
 #include "editor/debugger/script_editor_debugger.h"
 #include "editor/editor_log.h"
 #include "editor/editor_node.h"
@@ -1228,6 +1229,10 @@ void DebugAdapterProtocol::poll() {
 }
 
 Error DebugAdapterProtocol::start(int p_port, const IPAddress &p_bind_ip) {
+	if (EditorIpcPolicy::is_disabled()) {
+		return ERR_UNAVAILABLE;
+	}
+
 	_request_timeout = (uint64_t)_EDITOR_GET("network/debug_adapter/request_timeout");
 	_sync_breakpoints = (bool)_EDITOR_GET("network/debug_adapter/sync_breakpoints");
 	_initialized = true;

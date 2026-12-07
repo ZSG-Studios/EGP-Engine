@@ -30,6 +30,7 @@
 
 #include "debug_adapter_server.h"
 
+#include "editor/editor_ipc_policy.h"
 #include "editor/editor_log.h"
 #include "editor/editor_node.h"
 #include "editor/settings/editor_settings.h"
@@ -79,6 +80,10 @@ void DebugAdapterServer::_notification(int p_what) {
 }
 
 void DebugAdapterServer::start() {
+	if (EditorIpcPolicy::is_disabled()) {
+		return;
+	}
+
 	remote_port = (DebugAdapterServer::port_override > -1) ? DebugAdapterServer::port_override : (int)_EDITOR_GET("network/debug_adapter/remote_port");
 	const Error status = protocol.start(remote_port, IPAddress("127.0.0.1"));
 	if (status != OK) {

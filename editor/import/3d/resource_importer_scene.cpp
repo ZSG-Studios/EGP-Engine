@@ -2235,7 +2235,11 @@ Error ResourceImporterScene::_save_scene_as_mesh_library(const String &p_save_pa
 		if (create_categories_from_hierarchy) {
 			Node *parent = mesh_inst->get_parent();
 			while (parent && parent != p_godot_scene) {
-				category = String(parent->get_name()).path_join(category);
+				if (category.is_empty()) {
+					category = String(parent->get_name());
+				} else {
+					category = String(parent->get_name()).path_join(category);
+				}
 				parent = parent->get_parent();
 			}
 		}
