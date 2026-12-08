@@ -132,7 +132,12 @@ bool try_get_dotnet_root_from_command_line(String &r_dotnet_root) {
 		// The format of the SDK lines is:
 		// 11.0.100 [/usr/share/dotnet/sdk]
 		String version_string = sdk.get_slice(" ", 0);
-		String path = sdk.get_slice(" ", 1);
+		// The bracketed SDK directory may contain spaces (for example Program Files).
+		String path = sdk.substr(version_string.length()).strip_edges();
+		if (path.length() <= 2 || !path.begins_with("[") || !path.ends_with("]")) {
+			WARN_PRINT("Invalid .NET SDK directory in '" + sdk + "'.");
+			continue;
+		}
 		path = path.substr(1, path.length() - 2);
 
 		godotsharp::SemVer version;

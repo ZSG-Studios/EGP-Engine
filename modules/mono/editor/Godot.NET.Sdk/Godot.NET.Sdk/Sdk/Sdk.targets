@@ -36,6 +36,11 @@
   </PropertyGroup>
   <Target Name="CheckGodotDotNet11" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;CollectPackageReferences;PrepareForBuild">
     <Error Condition=" '$(TargetFramework)' != 'net11.0' or '$(TargetFrameworks)' != '' " Text="EGP requires a single net11.0 target framework." />
+    <!-- Global command-line properties cannot be reset by the defaults above. -->
+    <Error Condition=" '$(RuntimeFrameworkVersion)' != '11.0.0' " Text="EGP requires RuntimeFrameworkVersion=11.0.0; overrides are unsupported." />
+    <Error Condition=" '$(RollForward)' != 'LatestPatch' " Text="EGP requires RollForward=LatestPatch; other runtime roll-forward policies are unsupported." />
+    <Error Condition=" '$(TargetLatestRuntimePatch)' != 'false' " Text="EGP requires TargetLatestRuntimePatch=false." />
+    <Error Condition=" '$(RuntimeFrameworkName)' != '' and '$(RuntimeFrameworkName)' != 'Microsoft.NETCore.App' " Text="EGP requires the Microsoft.NETCore.App runtime framework." />
     <PropertyGroup>
       <_GodotStableDotNet11Sdk>$([System.Text.RegularExpressions.Regex]::IsMatch('$(NETCoreSdkVersion)', '^11\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'))</_GodotStableDotNet11Sdk>
     </PropertyGroup>
