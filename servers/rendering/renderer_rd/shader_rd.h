@@ -83,6 +83,8 @@ private:
 		Vector<CharString> custom_defines;
 		Vector<WorkerThreadPool::GroupID> group_compilation_tasks;
 		Vector<bool> group_loaded_from_cache;
+		// Distinct byte per variant: cache workers never write the shared group flag.
+		LocalVector<uint8_t> variant_cache_rejected;
 
 		Vector<Vector<uint8_t>> variant_data;
 		Vector<RID> variants;

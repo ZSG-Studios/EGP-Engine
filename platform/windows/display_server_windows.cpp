@@ -106,6 +106,57 @@
 static bool editor_no_focus = false;
 #endif
 
+// ShowWindow can activate even WS_EX_NOACTIVATE windows when changing mode.
+// Veto only this thread's guarded target while preserving native state/geometry.
+class NoFocusWindowActivationGuard {
+	HWND window = nullptr;
+	HHOOK hook = nullptr;
+	NoFocusWindowActivationGuard *previous = nullptr;
+	static thread_local NoFocusWindowActivationGuard *current;
+
+	static LRESULT CALLBACK callback(int p_code, WPARAM p_wparam, LPARAM p_lparam) {
+		if (p_code == HCBT_ACTIVATE || p_code == HCBT_SETFOCUS) {
+			for (NoFocusWindowActivationGuard *guard = current; guard; guard = guard->previous) {
+				if (guard->window == reinterpret_cast<HWND>(p_wparam)) {
+					return 1;
+				}
+			}
+		}
+		return CallNextHookEx(nullptr, p_code, p_wparam, p_lparam);
+	}
+
+public:
+	NoFocusWindowActivationGuard(HWND p_window, bool p_no_focus) {
+		if (!p_no_focus) {
+			return;
+		}
+		window = p_window;
+		// A thread-local CBT hook cannot protect a different window thread.
+		if (GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId()) {
+			return;
+		}
+		previous = current;
+		hook = SetWindowsHookExW(WH_CBT, callback, nullptr, GetCurrentThreadId());
+		if (hook) {
+			current = this;
+		}
+	}
+	NoFocusWindowActivationGuard(const NoFocusWindowActivationGuard &) = delete;
+	NoFocusWindowActivationGuard &operator=(const NoFocusWindowActivationGuard &) = delete;
+
+	bool is_valid() const { return !window || hook; }
+
+	~NoFocusWindowActivationGuard() {
+		if (hook) {
+			current = previous;
+			if (!UnhookWindowsHookEx(hook)) {
+				ERR_PRINT("Failed to remove scoped NoFocus activation hook.");
+			}
+		}
+	}
+};
+thread_local NoFocusWindowActivationGuard *NoFocusWindowActivationGuard::current = nullptr;
+
 static String format_error_message(DWORD id) {
 	LPWSTR messageBuffer = nullptr;
 	size_t size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
@@ -2001,15 +2052,15 @@ void DisplayServerWindows::show_window(DisplayServerEnums::WindowID p_id) {
 	}
 	wd.initialized = true;
 
-	if (wd.maximized) {
+	if (wd.no_focus) {
+		// Keep the native maximized state without activating a no-focus window.
+		ShowWindow(wd.hWnd, wd.minimized ? SW_SHOWMINNOACTIVE : SW_SHOWNA);
+	} else if (wd.maximized) {
 		ShowWindow(wd.hWnd, SW_SHOWMAXIMIZED);
 		SetForegroundWindow(wd.hWnd); // Slightly higher priority.
 		SetFocus(wd.hWnd); // Set keyboard focus.
 	} else if (wd.minimized) {
 		ShowWindow(wd.hWnd, SW_SHOWMINIMIZED);
-	} else if (wd.no_focus) {
-		// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow
-		ShowWindow(wd.hWnd, SW_SHOWNA);
 	} else if (wd.is_popup) {
 		ShowWindow(wd.hWnd, SW_SHOWNA);
 		SetFocus(wd.hWnd); // Set keyboard focus.
@@ -2254,6 +2305,9 @@ void DisplayServerWindows::window_set_current_screen(int p_screen, DisplayServer
 		return;
 	}
 	const WindowData &wd = windows[p_window];
+
+	NoFocusWindowActivationGuard activation_guard(wd.hWnd, wd.no_focus);
+	ERR_FAIL_COND_MSG(!activation_guard.is_valid(), "Cannot change NoFocus window mode without a native activation guard.");
 
 	if (wd.parent_hwnd) {
 		print_line("Embedded window can't be moved to another screen.");
@@ -2681,6 +2735,9 @@ void DisplayServerWindows::window_set_mode(DisplayServerEnums::WindowMode p_mode
 
 	ERR_FAIL_COND(!windows.has(p_window));
 	WindowData &wd = windows[p_window];
+
+	NoFocusWindowActivationGuard activation_guard(wd.hWnd, wd.no_focus);
+	ERR_FAIL_COND_MSG(!activation_guard.is_valid(), "Cannot change NoFocus window mode without a native activation guard.");
 
 	if (p_mode != DisplayServerEnums::WINDOW_MODE_WINDOWED && wd.parent_hwnd) {
 		print_line("Embedded window only supports Windowed mode.");

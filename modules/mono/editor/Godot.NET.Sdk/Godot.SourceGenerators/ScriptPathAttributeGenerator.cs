@@ -105,9 +105,9 @@ namespace Godot.SourceGenerators
                     return;
                 }
 
-                attributes.Append(@"[ScriptPathAttribute(""res://");
-                attributes.Append(scriptPath);
-                attributes.Append(@""")]");
+                attributes.Append("[ScriptPathAttribute(");
+                attributes.Append(Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral("res://" + scriptPath, quote: true));
+                attributes.Append(")]");
             }
 
             INamespaceSymbol namespaceSymbol = symbol.ContainingNamespace;

@@ -16,7 +16,7 @@ namespace GodotTools.Build
         {
             string? executable = FindDotNetExe();
             if (executable == null || !TryFindDotNetSdk(executable, MinimumSdkVersion, out _, out string? sdkPath))
-                throw new InvalidOperationException(".NET SDK 11.0.100 or newer within major 11 is required.");
+                throw new InvalidOperationException("A stable .NET SDK 11.0.1xx (11.0.100/latestPatch) is required.");
 
             using (var runtime = new Process())
             {
@@ -137,8 +137,10 @@ namespace GodotTools.Build
                 if (!Version.TryParse(sdkLineParts[0], out var lineVersion))
                     continue;
 
-                // Never admit an older SDK or a later-major SDK.
-                if (lineVersion.Major != 11 || lineVersion < MinimumSdkVersion || lineVersion < expectedVersion)
+                // Keep the same stable 11.0.1xx feature band as global.json/latestPatch.
+                if (lineVersion.Major != 11 || lineVersion.Minor != 0 ||
+                    lineVersion.Build < 100 || lineVersion.Build >= 200 || lineVersion.Revision != -1 ||
+                    lineVersion < expectedVersion)
                     continue;
 
                 if (latestVersionMatch != null && lineVersion < latestVersionMatch)

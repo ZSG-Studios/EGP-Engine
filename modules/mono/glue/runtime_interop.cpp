@@ -358,7 +358,7 @@ void godotsharp_array_filter_godot_objects_by_native(StringName *p_native_name, 
 
 	for (int i = 0; i < p_input->size(); ++i) {
 		if (((Object *)(*p_input)[i])->is_class(*p_native_name)) {
-			r_output->push_back(p_input[i]);
+			r_output->push_back((*p_input)[i]);
 		}
 	}
 }
@@ -370,7 +370,7 @@ void godotsharp_array_filter_godot_objects_by_non_native(const Array *p_input, A
 		CSharpInstance *si = CAST_CSHARP_INSTANCE(((Object *)(*p_input)[i])->get_script_instance());
 
 		if (si != nullptr) {
-			r_output->push_back(p_input[i]);
+			r_output->push_back((*p_input)[i]);
 		}
 	}
 }

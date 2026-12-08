@@ -61,7 +61,7 @@ void CameraLinux::_update_devices() {
 				}
 			}
 
-			struct dirent **devices;
+			struct dirent **devices = nullptr;
 			int count = scandir("/dev", &devices, nullptr, alphasort);
 
 			if (count != -1) {

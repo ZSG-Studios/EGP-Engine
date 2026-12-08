@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import re
+import stat
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -220,9 +221,57 @@ def generator_dependency_identity(path):
         return str(path)
 
 
+def linked_path(path):
+    """Symlinks and Windows directory junctions/reparse points are not owned output."""
+    if path.is_symlink():
+        return True
+    try:
+        attributes = getattr(path.lstat(), 'st_file_attributes', 0)
+    except FileNotFoundError:
+        return False
+    return bool(attributes & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400))
+
+
+def validate_output_root(output):
+    # Keep the caller's lexical identity until links have been checked. In
+    # particular, resolve() would erase a root alias before execute sees it.
+    root = Path(output).absolute()
+    if '..' in root.parts or any(linked_path(p) for p in (root, *root.parents)):
+        raise ValueError(f"Unsafe generated output ownership path: {output}")
+    return root
+
+
+def validate_output_path(filename, output):
+    """Reject escaped or linked ownership paths before any generator mutation."""
+    root = validate_output_root(output)
+    candidate = Path(filename).absolute()
+    if ".." in candidate.parts or candidate == root or not candidate.is_relative_to(root):
+        raise ValueError(f"Unsafe generated output ownership path: {filename}")
+    current = candidate
+    while True:
+        if linked_path(current):
+            raise ValueError(f"Unsafe generated output ownership path: {filename}")
+        if current == root:
+            break
+        current = current.parent
+    if not candidate.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f"Unsafe generated output ownership path: {filename}")
+
+
 def execute(source, output, jobs, opts):
     receipt_path=output/".egp-generator-state.json"
+    validate_output_path(receipt_path, output)
     previous=json.loads(receipt_path.read_text()) if receipt_path.is_file() else {}
+    # Validate the complete current/prior ownership set before pruning obsolete
+    # outputs or running even the first builder. Active job names do not make
+    # their previous outputs safe, and parent symlinks are ownership escapes too.
+    for job in jobs:
+        for filename in job['outputs']:
+            validate_output_path(filename, output)
+    for entry in previous.values():
+        if isinstance(entry, dict):
+            for filename in entry.get('outputs', {}):
+                validate_output_path(filename, output)
     state={}; rebuilt=[]
     active_names = {job['name'] for job in jobs}
     removed = []
@@ -231,8 +280,6 @@ def execute(source, output, jobs, opts):
             continue
         for filename in entry.get('outputs', {}):
             obsolete = Path(filename)
-            if not obsolete.resolve().is_relative_to(output.resolve()) or obsolete.is_symlink():
-                raise ValueError(f"Unsafe generated output ownership path: {filename}")
             if obsolete.is_file():
                 obsolete.unlink()
                 removed.append(filename)
@@ -273,7 +320,7 @@ if __name__=='__main__':
     p.add_argument('--describe',action='store_true')
     p.add_argument('--tests',action='store_true')
     p.add_argument('--target',choices=['editor','template_debug','template_release'],default='editor')
-    a=p.parse_args();source=a.source.resolve();output=a.output.resolve()
+    a=p.parse_args();source=a.source.resolve();output=validate_output_root(a.output).resolve()
     modules=a.modules.split(',') if a.modules else sorted(p.name for p in (source/'modules').iterdir() if (p/'register_types.h').is_file() and (p/'config.py').is_file())
     os.chdir(source)
     jobs,opts=graph(source,output,a.platform,modules,a.tests,a.target)

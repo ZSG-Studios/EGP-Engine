@@ -2,13 +2,16 @@
 local module_dir = os.scriptdir()
 local cache = {}
 function groups(p, plat, arch, mode)
-    import("graph", {rootdir = module_dir}).platform(plat)
-    local key = table.concat({p.original,p.source,plat,arch,mode}, "|")
+    local graph = import("graph", {rootdir = module_dir})
+    graph.platform(plat)
+    local profile = graph.profile()
+    local graphics = graph.graphics()
+    local key = table.concat({p.workspace,p.original,p.source,plat,arch,mode,profile.name,tostring(profile.tools),graphics}, "|")
     if cache[key] then return cache[key] end
     local recipe_path = path.join(p.workspace,"egp-tools/xmake/dependencies")
     if not os.isfile(path.join(recipe_path,"engine.lua")) then return {} end
     local shared = import("engine",{rootdir=recipe_path})
-    local all = shared.source_groups(p.original,plat,arch,mode,{graphite=true,workspace=p.workspace})
+    local all = shared.source_groups(p.original,plat,arch,mode,{graphite=true,workspace=p.workspace,editor=profile.tools,vulkan=graphics=="vulkan"})
     local windows_link_sources = {}
     if plat == "windows" then
         -- Object targets reach the Windows link as individual .obj files, so

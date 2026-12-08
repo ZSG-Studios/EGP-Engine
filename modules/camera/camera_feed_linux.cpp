@@ -52,12 +52,14 @@ void CameraFeedLinux::_update_buffer() {
 }
 
 void CameraFeedLinux::_query_device(const String &p_device_name) {
-	file_descriptor = open(p_device_name.ascii().get_data(), O_RDWR | O_NONBLOCK, 0);
+	int file_descriptor = open(p_device_name.ascii().get_data(), O_RDWR | O_NONBLOCK, 0);
 	ERR_FAIL_COND_MSG(file_descriptor == -1, vformat("Cannot open file descriptor for %s. Error: %d.", p_device_name, errno));
 
 	struct v4l2_capability capability;
 	if (ioctl(file_descriptor, VIDIOC_QUERYCAP, &capability) == -1) {
-		ERR_FAIL_MSG(vformat("Cannot query device. Error: %d.", errno));
+		const int error = errno;
+		close(file_descriptor);
+		ERR_FAIL_MSG(vformat("Cannot query device. Error: %d.", error));
 	}
 	name = String((char *)capability.card);
 
@@ -142,8 +144,12 @@ bool CameraFeedLinux::_request_buffers() {
 		buffer.index = i;
 
 		if (ioctl(file_descriptor, VIDIOC_QUERYBUF, &buffer) == -1) {
+			const int error = errno;
+			_unmap_buffers(i);
 			delete[] buffers;
-			ERR_FAIL_V_MSG(false, vformat("ioctl(VIDIOC_QUERYBUF) error: %d.", errno));
+			buffers = nullptr;
+			buffer_count = 0;
+			ERR_FAIL_V_MSG(false, vformat("ioctl(VIDIOC_QUERYBUF) error: %d.", error));
 		}
 
 		buffers[i].length = buffer.length;
@@ -152,6 +158,8 @@ bool CameraFeedLinux::_request_buffers() {
 		if (buffers[i].start == MAP_FAILED) {
 			_unmap_buffers(i);
 			delete[] buffers;
+			buffers = nullptr;
+			buffer_count = 0;
 			ERR_FAIL_V_MSG(false, "Mapping buffers failed.");
 		}
 	}
@@ -232,11 +240,18 @@ String CameraFeedLinux::get_device_name() const {
 bool CameraFeedLinux::activate_feed() {
 	ERR_FAIL_COND_V_MSG(selected_format == -1, false, "CameraFeed format needs to be set before activating.");
 	file_descriptor = open(device_name.ascii().get_data(), O_RDWR | O_NONBLOCK, 0);
+	ERR_FAIL_COND_V_MSG(file_descriptor == -1, false, "Cannot open camera device.");
 	if (_request_buffers() && _start_capturing()) {
 		buffer_decoder = _create_buffer_decoder();
 		_start_thread();
 		return true;
 	}
+	_unmap_buffers(buffer_count);
+	delete[] buffers;
+	buffers = nullptr;
+	buffer_count = 0;
+	close(file_descriptor);
+	file_descriptor = -1;
 	ERR_FAIL_V_MSG(false, "Could not activate feed.");
 }
 
@@ -271,10 +286,14 @@ void CameraFeedLinux::deactivate_feed() {
 	exit_flag.set();
 	thread->wait_to_finish();
 	memdelete(thread);
+	thread = nullptr;
 	_stop_capturing();
 	_unmap_buffers(buffer_count);
 	delete[] buffers;
+	buffers = nullptr;
+	buffer_count = 0;
 	memdelete(buffer_decoder);
+	buffer_decoder = nullptr;
 	for (int i = 0; i < CameraServer::FEED_IMAGES; i++) {
 		RID placeholder = RenderingServer::get_singleton()->texture_2d_placeholder_create();
 		RenderingServer::get_singleton()->texture_replace(texture[i], placeholder);
@@ -282,6 +301,7 @@ void CameraFeedLinux::deactivate_feed() {
 	base_width = 0;
 	base_height = 0;
 	close(file_descriptor);
+	file_descriptor = -1;
 
 	emit_signal(SNAME("format_changed"));
 }

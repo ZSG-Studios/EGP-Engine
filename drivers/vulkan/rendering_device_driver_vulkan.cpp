@@ -3120,13 +3120,15 @@ void RenderingDeviceDriverVulkan::semaphore_free(SemaphoreID p_semaphore) {
 // ----- QUEUE FAMILY -----
 
 RDD::CommandQueueFamilyID RenderingDeviceDriverVulkan::command_queue_family_get(BitField<CommandQueueFamilyBits> p_cmd_queue_family_bits, RenderingContextDriver::SurfaceID p_surface) {
+	if (static_cast<uint32_t>(p_cmd_queue_family_bits) == COMMAND_QUEUE_FAMILY_TRANSFER_BIT) {
+		// Uploaded resources use exclusive sharing without queue-family ownership transfers.
+		// Let RenderingDevice fall back to its exact main family, including its present constraints.
+		return CommandQueueFamilyID();
+	}
+
 	// Pick the queue with the least amount of bits that can fulfill the requirements.
-	// A transfer-only queue is also used for image uploads, so prefer a family whose
-	// minImageTransferGranularity permits arbitrary image-copy regions.
-	const bool transfer_only_request = static_cast<uint32_t>(p_cmd_queue_family_bits) == COMMAND_QUEUE_FAMILY_TRANSFER_BIT;
 	VkQueueFlags picked_queue_flags = VK_QUEUE_FLAG_BITS_MAX_ENUM;
 	uint32_t picked_family_index = UINT_MAX;
-	bool picked_image_copy_compatible = false;
 	for (uint32_t i = 0; i < queue_family_properties.size(); i++) {
 		if (queue_families[i].is_empty()) {
 			// Ignore empty queue families.
@@ -3141,21 +3143,11 @@ RDD::CommandQueueFamilyID RenderingDeviceDriverVulkan::command_queue_family_get(
 		// Preferring a queue with less bits will get us closer to getting a queue that performs better for our requirements.
 		// For example, dedicated compute and transfer queues are usually indicated as such.
 		const VkQueueFlags option_queue_flags = queue_family_properties[i].queueFlags;
-		bool includes_all_bits = p_cmd_queue_family_bits.get_shared(option_queue_flags) == p_cmd_queue_family_bits;
-		if (transfer_only_request && !includes_all_bits) {
-			// Graphics and compute queues support transfer commands even when the transfer bit is omitted.
-			includes_all_bits = (option_queue_flags & (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) != 0;
-		}
-
-		const VkExtent3D image_transfer_granularity = queue_family_properties[i].minImageTransferGranularity;
-		const bool image_copy_compatible = image_transfer_granularity.width == 1 && image_transfer_granularity.height == 1 && image_transfer_granularity.depth == 1;
-		const bool prefer_image_copy_compatible = transfer_only_request && image_copy_compatible && !picked_image_copy_compatible;
+		const bool includes_all_bits = p_cmd_queue_family_bits.get_shared(option_queue_flags) == p_cmd_queue_family_bits;
 		const bool prefer_less_bits = option_queue_flags < picked_queue_flags;
-		const bool same_image_copy_compatibility = !transfer_only_request || image_copy_compatible == picked_image_copy_compatible;
-		if (includes_all_bits && (prefer_image_copy_compatible || (same_image_copy_compatibility && prefer_less_bits))) {
+		if (includes_all_bits && prefer_less_bits) {
 			picked_family_index = i;
 			picked_queue_flags = option_queue_flags;
-			picked_image_copy_compatible = image_copy_compatible;
 		}
 	}
 
@@ -5277,6 +5269,7 @@ bool RenderingDeviceDriverVulkan::pipeline_cache_create(const Vector<uint8_t> &p
 		VkResult err = vkCreatePipelineCache(vk_device, &cache_info, VKC::get_allocation_callbacks(VK_OBJECT_TYPE_PIPELINE_CACHE), &pipelines_cache.vk_cache);
 		if (err != VK_SUCCESS) {
 			WARN_PRINT("vkCreatePipelinecache failed with error " + itos(err) + ".");
+			caching_instance_count--;
 			return false;
 		}
 	}

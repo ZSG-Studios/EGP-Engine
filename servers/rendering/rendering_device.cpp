@@ -1078,6 +1078,11 @@ void RenderingDevice::_staging_buffer_execute_required_action(StagingBuffers &p_
 			// Do nothing.
 		} break;
 		case STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL: {
+#ifdef TESTS_ENABLED
+			if (&p_staging_buffers == &download_staging_buffers) {
+				test_internal_flushes++;
+			}
+#endif
 			_flush_and_stall_for_all_frames();
 
 			// Clear the whole staging buffer.
@@ -1361,13 +1366,12 @@ Vector<uint8_t> RenderingDevice::buffer_get_data(RID p_buffer, uint32_t p_offset
 		ERR_FAIL_V_MSG(Vector<uint8_t>(), "Buffer is either invalid or this type of buffer can't be retrieved.");
 	}
 
-	// Size of buffer to retrieve.
+	ERR_FAIL_COND_V_MSG(p_offset > buffer->size, Vector<uint8_t>(), "Offset is larger than the buffer.");
+	// A zero size selects the full buffer size, not the remaining bytes at offset.
 	if (!p_size) {
 		p_size = buffer->size;
-	} else {
-		ERR_FAIL_COND_V_MSG(p_size + p_offset > buffer->size, Vector<uint8_t>(),
-				"Size is larger than the buffer.");
 	}
+	ERR_FAIL_COND_V_MSG(p_size > buffer->size - p_offset, Vector<uint8_t>(), "Size is larger than the remaining buffer range.");
 
 	_check_transfer_worker_buffer(buffer);
 
@@ -1408,16 +1412,19 @@ Error RenderingDevice::buffer_get_data_async(RID p_buffer, const Callable &p_cal
 		ERR_FAIL_V_MSG(ERR_INVALID_PARAMETER, "Buffer is either invalid or this type of buffer can't be retrieved.");
 	}
 
+	ERR_FAIL_COND_V_MSG(p_offset > buffer->size, ERR_INVALID_PARAMETER, "Offset is larger than the buffer.");
+	// Keep the full-buffer zero-size sentinel, consistently with buffer_get_data().
 	if (p_size == 0) {
 		p_size = buffer->size;
 	}
 
-	ERR_FAIL_COND_V_MSG(p_size + p_offset > buffer->size, ERR_INVALID_PARAMETER, "Size is larger than the buffer.");
+	ERR_FAIL_COND_V_MSG(p_size > buffer->size - p_offset, ERR_INVALID_PARAMETER, "Size is larger than the remaining buffer range.");
 	ERR_FAIL_COND_V_MSG(!p_callback.is_valid(), ERR_INVALID_PARAMETER, "Callback must be valid.");
 
 	_check_transfer_worker_buffer(buffer);
 
 	BufferGetDataRequest get_data_request;
+	get_data_request.data.instantiate();
 	get_data_request.callback = p_callback;
 	get_data_request.frame_local_index = frames[frame].download_buffer_copy_regions.size();
 	get_data_request.size = p_size;
@@ -1431,8 +1438,8 @@ Error RenderingDevice::buffer_get_data_async(RID p_buffer, const Callable &p_cal
 	while (to_submit > 0) {
 		RETURN_IF_ERROR(_staging_buffer_allocate(download_staging_buffers, MIN(to_submit, download_staging_buffers.block_size), required_align, block_write_offset, block_write_amount, required_action));
 
-		const bool flush_frames = (get_data_request.frame_local_count > 0) && required_action == STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL;
-		if (flush_frames) {
+		const bool requires_full_flush = required_action == STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL;
+		if (requires_full_flush && get_data_request.frame_local_count > 0) {
 			if (_buffer_make_mutable(buffer, p_buffer)) {
 				// The buffer must be mutable to be used as a copy source.
 				draw_graph.add_synchronization();
@@ -1442,11 +1449,12 @@ Error RenderingDevice::buffer_get_data_async(RID p_buffer, const Callable &p_cal
 				uint32_t local_index = get_data_request.frame_local_index + i;
 				draw_graph.add_buffer_get_data(buffer->driver_id, buffer->draw_tracker, frames[frame].download_buffer_staging_buffers[local_index], frames[frame].download_buffer_copy_regions[local_index]);
 			}
+			frames[frame].download_buffer_get_data_requests.push_back(get_data_request);
 		}
 
 		_staging_buffer_execute_required_action(download_staging_buffers, required_action);
 
-		if (flush_frames) {
+		if (requires_full_flush) {
 			get_data_request.frame_local_count = 0;
 			get_data_request.frame_local_index = frames[frame].download_buffer_copy_regions.size();
 		}
@@ -1477,6 +1485,7 @@ Error RenderingDevice::buffer_get_data_async(RID p_buffer, const Callable &p_cal
 			draw_graph.add_buffer_get_data(buffer->driver_id, buffer->draw_tracker, frames[frame].download_buffer_staging_buffers[local_index], frames[frame].download_buffer_copy_regions[local_index]);
 		}
 
+		get_data_request.final = true;
 		frames[frame].download_buffer_get_data_requests.push_back(get_data_request);
 	}
 
@@ -2873,6 +2882,7 @@ Error RenderingDevice::texture_get_data_async(RID p_texture, uint32_t p_layer, c
 	}
 
 	TextureGetDataRequest get_data_request;
+	get_data_request.data.instantiate();
 	get_data_request.callback = p_callback;
 	get_data_request.frame_local_index = frames[frame].download_buffer_texture_copy_regions.size();
 	get_data_request.width = tex->width;
@@ -2915,17 +2925,18 @@ Error RenderingDevice::texture_get_data_async(RID p_texture, uint32_t p_layer, c
 					Error err = _staging_buffer_allocate(download_staging_buffers, to_allocate, required_align, block_write_offset, block_write_amount, required_action, false);
 					ERR_FAIL_COND_V(err, ERR_CANT_CREATE);
 
-					const bool flush_frames = (get_data_request.frame_local_count > 0) && required_action == STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL;
-					if (flush_frames) {
+					const bool requires_full_flush = required_action == STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL;
+					if (requires_full_flush && get_data_request.frame_local_count > 0) {
 						for (uint32_t j = 0; j < get_data_request.frame_local_count; j++) {
 							uint32_t local_index = get_data_request.frame_local_index + j;
 							draw_graph.add_texture_get_data(tex->driver_id, tex->draw_tracker, frames[frame].download_texture_staging_buffers[local_index], frames[frame].download_buffer_texture_copy_regions[local_index]);
 						}
+						frames[frame].download_texture_get_data_requests.push_back(get_data_request);
 					}
 
 					_staging_buffer_execute_required_action(download_staging_buffers, required_action);
 
-					if (flush_frames) {
+					if (requires_full_flush) {
 						get_data_request.frame_local_count = 0;
 						get_data_request.frame_local_index = frames[frame].download_buffer_texture_copy_regions.size();
 					}
@@ -2959,6 +2970,7 @@ Error RenderingDevice::texture_get_data_async(RID p_texture, uint32_t p_layer, c
 			draw_graph.add_texture_get_data(tex->driver_id, tex->draw_tracker, frames[frame].download_texture_staging_buffers[local_index], frames[frame].download_buffer_texture_copy_regions[local_index]);
 		}
 
+		get_data_request.final = true;
 		frames[frame].download_texture_get_data_requests.push_back(get_data_request);
 	}
 
@@ -8477,8 +8489,6 @@ void RenderingDevice::_execute_frame(bool p_present) {
 }
 
 void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
-	thread_local PackedByteArray packed_byte_array;
-
 	if (frames[p_frame].fence_signaled) {
 		GodotProfileZoneGroupedFirst(_profile_zone, "driver->fence_wait");
 		driver->fence_wait(frames[p_frame].fence);
@@ -8489,9 +8499,10 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 			GodotProfileZoneGrouped(_profile_zone, "flush asynchronous buffer downloads");
 			for (uint32_t i = 0; i < frames[p_frame].download_buffer_get_data_requests.size(); i++) {
 				const BufferGetDataRequest &request = frames[p_frame].download_buffer_get_data_requests[i];
+				PackedByteArray &packed_byte_array = request.data->bytes;
 				packed_byte_array.resize(request.size);
 
-				uint32_t array_offset = 0;
+				uint32_t array_offset = request.data->offset;
 				for (uint32_t j = 0; j < request.frame_local_count; j++) {
 					uint32_t local_index = request.frame_local_index + j;
 					const RDD::BufferCopyRegion &region = frames[p_frame].download_buffer_copy_regions[local_index];
@@ -8501,7 +8512,10 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 					array_offset += region.size;
 				}
 
-				request.callback.call(packed_byte_array);
+				request.data->offset = array_offset;
+				if (request.final) {
+					request.callback.call(packed_byte_array);
+				}
 			}
 
 			frames[p_frame].download_buffer_staging_buffers.clear();
@@ -8514,6 +8528,7 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 			GodotProfileZoneGrouped(_profile_zone, "flush asynchronous texture downloads");
 			for (uint32_t i = 0; i < frames[p_frame].download_texture_get_data_requests.size(); i++) {
 				const TextureGetDataRequest &request = frames[p_frame].download_texture_get_data_requests[i];
+				PackedByteArray &packed_byte_array = request.data->bytes;
 				uint32_t texture_size = get_image_format_required_size(request.format, request.width, request.height, request.depth, request.mipmaps);
 				packed_byte_array.resize(texture_size);
 
@@ -8529,8 +8544,8 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 				for (uint32_t j = 0; j < request.frame_local_count; j++) {
 					uint32_t local_index = request.frame_local_index + j;
 					const RDD::BufferTextureCopyRegion &region = frames[p_frame].download_buffer_texture_copy_regions[local_index];
-					uint32_t w = STEPIFY(request.width >> region.texture_subresource.mipmap, block_w);
-					uint32_t h = STEPIFY(request.height >> region.texture_subresource.mipmap, block_h);
+					uint32_t w = STEPIFY(MAX(1u, request.width >> region.texture_subresource.mipmap), block_w);
+					uint32_t h = STEPIFY(MAX(1u, request.height >> region.texture_subresource.mipmap), block_h);
 					uint32_t region_w = MIN(region_size, w - region.texture_offset.x);
 					uint32_t region_h = MIN(region_size, h - region.texture_offset.y);
 
@@ -8552,7 +8567,9 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 					driver->buffer_unmap(frames[p_frame].download_texture_staging_buffers[local_index]);
 				}
 
-				request.callback.call(packed_byte_array);
+				if (request.final) {
+					request.callback.call(packed_byte_array);
+				}
 			}
 
 			GodotProfileZoneGrouped(_profile_zone, "clear buffers");
@@ -8810,6 +8827,13 @@ Error RenderingDevice::initialize(RenderingContextDriver *p_context, DisplayServ
 	upload_staging_buffers.max_size *= 1024 * 1024;
 	upload_staging_buffers.max_size = MAX(upload_staging_buffers.max_size, upload_staging_buffers.block_size * 4);
 
+#ifdef TESTS_ENABLED
+	if (test_staging_block_bytes != 0) {
+		upload_staging_buffers.block_size = test_staging_block_bytes;
+		upload_staging_buffers.max_size = test_staging_max_bytes;
+	}
+#endif
+
 	// Copy the sizes to the download staging buffers.
 	download_staging_buffers.block_size = upload_staging_buffers.block_size;
 	download_staging_buffers.max_size = upload_staging_buffers.max_size;
@@ -8867,6 +8891,67 @@ Error RenderingDevice::initialize(RenderingContextDriver *p_context, DisplayServ
 	return OK;
 }
 
+#ifdef TESTS_ENABLED
+void RenderingDevice::test_set_staging_buffer_limits(uint32_t p_max_bytes, uint32_t p_block_bytes) {
+	ERR_RENDER_THREAD_GUARD();
+	ERR_FAIL_COND(driver != nullptr);
+	ERR_FAIL_COND(p_block_bytes < 4096 || p_max_bytes / 4 < p_block_bytes);
+	test_staging_max_bytes = p_max_bytes;
+	test_staging_block_bytes = p_block_bytes;
+}
+
+Error RenderingDevice::test_enable_pipeline_cache(const String &p_path, void (*p_before_save_lock)(void *), void (*p_before_save_wait)(void *), void *p_userdata) {
+	ERR_RENDER_THREAD_GUARD_V(ERR_UNAVAILABLE);
+	_THREAD_SAFE_METHOD_
+	ERR_FAIL_NULL_V(driver, ERR_UNCONFIGURED);
+	ERR_FAIL_COND_V(is_main_instance || pipeline_cache_enabled || pipeline_cache_save_task != WorkerThreadPool::INVALID_TASK_ID, ERR_ALREADY_IN_USE);
+	ERR_FAIL_COND_V(p_path.is_empty(), ERR_INVALID_PARAMETER);
+
+	// Only a private initialized device may use an isolated test cache path.
+	pipeline_cache_file_path = p_path;
+	pipeline_cache_enabled = driver->pipeline_cache_create(_load_pipeline_cache());
+	ERR_FAIL_COND_V(!pipeline_cache_enabled, ERR_CANT_CREATE);
+	pipeline_cache_size = driver->pipeline_cache_query_size();
+	pipeline_cache_test_before_save_lock = p_before_save_lock;
+	pipeline_cache_test_before_save_wait = p_before_save_wait;
+	pipeline_cache_test_userdata = p_userdata;
+	return OK;
+}
+
+uint32_t RenderingDevice::test_pending_download_count() const {
+	ERR_RENDER_THREAD_GUARD_V(0);
+	uint32_t count = 0;
+	for (const Frame &pending_frame : frames) {
+		count += pending_frame.download_buffer_get_data_requests.size();
+		count += pending_frame.download_texture_get_data_requests.size();
+	}
+	return count;
+}
+
+uint64_t RenderingDevice::test_internal_flush_count() const {
+	ERR_RENDER_THREAD_GUARD_V(0);
+	return test_internal_flushes;
+}
+
+bool RenderingDevice::test_pipeline_cache_save_completed() const {
+	ERR_RENDER_THREAD_GUARD_V(false);
+	_THREAD_SAFE_METHOD_
+	return pipeline_cache_save_task != WorkerThreadPool::INVALID_TASK_ID && WorkerThreadPool::get_singleton()->is_task_completed(pipeline_cache_save_task);
+}
+
+Error RenderingDevice::test_schedule_pipeline_cache_save() {
+	ERR_RENDER_THREAD_GUARD_V(ERR_UNAVAILABLE);
+	_THREAD_SAFE_METHOD_
+	ERR_FAIL_NULL_V(driver, ERR_UNCONFIGURED);
+	ERR_FAIL_COND_V(is_main_instance || !pipeline_cache_enabled, ERR_UNCONFIGURED);
+	ERR_FAIL_COND_V(pipeline_cache_save_task != WorkerThreadPool::INVALID_TASK_ID, ERR_ALREADY_IN_USE);
+
+	// Queue the production worker even when no new pipelines grew the cache.
+	pipeline_cache_save_task = WorkerThreadPool::get_singleton()->add_native_task(&_save_pipeline_cache, this, false, "PipelineCacheSave");
+	return OK;
+}
+#endif
+
 Vector<uint8_t> RenderingDevice::_load_pipeline_cache() {
 	DirAccess::make_dir_recursive_absolute(pipeline_cache_file_path.get_base_dir());
 
@@ -8884,16 +8969,24 @@ void RenderingDevice::update_pipeline_cache(bool p_closing) {
 
 	_THREAD_SAFE_METHOD_
 
-	{
-		bool still_saving = pipeline_cache_save_task != WorkerThreadPool::INVALID_TASK_ID && !WorkerThreadPool::get_singleton()->is_task_completed(pipeline_cache_save_task);
-		if (still_saving) {
-			if (p_closing) {
-				WorkerThreadPool::get_singleton()->wait_for_task_completion(pipeline_cache_save_task);
-				pipeline_cache_save_task = WorkerThreadPool::INVALID_TASK_ID;
-			} else {
-				// We can't save until the currently running save is done. We'll retry next time; worst case, we'll save when exiting.
-				return;
-			}
+	while (pipeline_cache_save_task != WorkerThreadPool::INVALID_TASK_ID) {
+		const WorkerThreadPool::TaskID save_task = pipeline_cache_save_task;
+		if (!p_closing && !WorkerThreadPool::get_singleton()->is_task_completed(save_task)) {
+			// Retry next time rather than blocking rendering on a cache save.
+			return;
+		}
+
+		// The save worker needs this same mutex to serialize the driver cache.
+		_thread_safe_method_.temp_unlock();
+#ifdef TESTS_ENABLED
+		if (pipeline_cache_test_before_save_wait) {
+			pipeline_cache_test_before_save_wait(pipeline_cache_test_userdata);
+		}
+#endif
+		WorkerThreadPool::get_singleton()->wait_for_task_completion(save_task);
+		_thread_safe_method_.temp_relock();
+		if (pipeline_cache_save_task == save_task) {
+			pipeline_cache_save_task = WorkerThreadPool::INVALID_TASK_ID;
 		}
 	}
 
@@ -8928,6 +9021,11 @@ void RenderingDevice::update_pipeline_cache(bool p_closing) {
 void RenderingDevice::_save_pipeline_cache(void *p_data) {
 	RenderingDevice *self = static_cast<RenderingDevice *>(p_data);
 
+#ifdef TESTS_ENABLED
+	if (self->pipeline_cache_test_before_save_lock) {
+		self->pipeline_cache_test_before_save_lock(self->pipeline_cache_test_userdata);
+	}
+#endif
 	self->_thread_safe_.lock();
 	Vector<uint8_t> cache_blob = self->driver->pipeline_cache_serialize();
 	self->_thread_safe_.unlock();

@@ -268,6 +268,7 @@ void ShaderRD::_initialize_version(Version *p_version) {
 	p_version->variant_data.resize(variant_defines.size());
 	p_version->group_compilation_tasks.resize_initialized(group_enabled.size());
 	p_version->group_loaded_from_cache.resize_initialized(group_enabled.size());
+	p_version->variant_cache_rejected.resize_initialized(variant_defines.size());
 }
 
 void ShaderRD::_clear_version(Version *p_version) {
@@ -631,7 +632,7 @@ void ShaderRD::_load_variant_from_cache(uint32_t p_variant, CompileData p_data) 
 	RID shader = RD::get_singleton()->shader_create_from_bytecode_with_samplers(p_data.version->variant_data[variant], p_data.version->variants[variant], immutable_samplers);
 
 	if (shader.is_null()) {
-		p_data.version->group_loaded_from_cache.write[p_data.group] = false;
+		p_data.version->variant_cache_rejected[variant] = 1;
 		_compile_variant(p_variant, p_data);
 	} else {
 		p_data.version->variants.write[variant] = shader;
@@ -694,7 +695,10 @@ bool ShaderRD::_load_from_cache(Version *p_version, int p_group) {
 	compile_data.version = p_version;
 	compile_data.group = p_group;
 
-	// Set before spawning the group task. If a cached shader fails to load, this will be set to `false`, allowing the recompiled shader to be resaved to the cache.
+	// Each worker owns one rejection slot; reduce the result only after the group joins.
+	for (uint32_t i = 0; i < variant_count; i++) {
+		p_version->variant_cache_rejected[group_to_variant_map[p_group][i]] = 0;
+	}
 	p_version->group_loaded_from_cache.write[p_group] = true;
 
 	WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &ShaderRD::_load_variant_from_cache, compile_data, variant_count, -1, true, "LoadVariantFromCache");
@@ -766,6 +770,9 @@ void ShaderRD::_compile_version_end(Version *p_version, int p_group) {
 		int variant_id = group_to_variant_map[p_group][i];
 		if (!variants_enabled[variant_id]) {
 			continue; // Disabled.
+		}
+		if (p_version->variant_cache_rejected[variant_id]) {
+			p_version->group_loaded_from_cache.write[p_group] = false;
 		}
 		if (p_version->variants[variant_id].is_null()) {
 			all_valid = false;

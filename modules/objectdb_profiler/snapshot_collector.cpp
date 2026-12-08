@@ -141,9 +141,14 @@ Error SnapshotCollector::parse_message(void *p_user, const String &p_msg, const 
 		CoreBind::Marshalls *m = CoreBind::Marshalls::get_singleton();
 		Vector<uint8_t> objs_buffer = m->base64_to_raw(m->variant_to_base64(objects));
 		Vector<uint8_t> objs_buffer_compressed;
-		objs_buffer_compressed.resize(objs_buffer.size());
-		int new_size = Compression::compress(objs_buffer_compressed.ptrw(), objs_buffer.ptrw(), objs_buffer.size(), Compression::MODE_DEFLATE);
-		objs_buffer_compressed.resize(new_size);
+		const int64_t max_compressed_size = Compression::get_max_compressed_buffer_size(objs_buffer.size(), Compression::MODE_DEFLATE);
+		ERR_FAIL_COND_V_MSG(max_compressed_size <= 0, FAILED, "Cannot determine the compressed ObjectDB snapshot bound.");
+		Error resize_error = objs_buffer_compressed.resize(max_compressed_size);
+		ERR_FAIL_COND_V(resize_error != OK, resize_error);
+		const int64_t new_size = Compression::compress(objs_buffer_compressed.ptrw(), objs_buffer.ptr(), objs_buffer.size(), Compression::MODE_DEFLATE);
+		ERR_FAIL_COND_V_MSG(new_size <= 0 || new_size > max_compressed_size, FAILED, "Cannot compress the ObjectDB snapshot.");
+		resize_error = objs_buffer_compressed.resize(new_size);
+		ERR_FAIL_COND_V(resize_error != OK, resize_error);
 		pending_snapshots[request_id] = objs_buffer_compressed;
 
 		// Tell the editor how long the snapshot is.

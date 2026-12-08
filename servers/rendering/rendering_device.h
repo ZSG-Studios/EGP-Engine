@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "core/object/ref_counted.h"
 #include "core/object/worker_thread_pool.h"
 #include "core/os/condition_variable.h"
 #include "core/os/thread_safe.h"
@@ -215,7 +216,15 @@ private:
 	RID_Owner<Buffer, true> storage_buffer_owner;
 	RID_Owner<Buffer, true> texture_buffer_owner;
 
+	// Shared across partial requests consumed during staging-buffer flushes.
+	struct GetDataRequestData : RefCounted {
+		PackedByteArray bytes;
+		uint32_t offset = 0;
+	};
+
 	struct BufferGetDataRequest {
+		Ref<GetDataRequestData> data;
+		bool final = false;
 		uint32_t frame_local_index = 0;
 		uint32_t frame_local_count = 0;
 		Callable callback;
@@ -431,6 +440,8 @@ public:
 	void _texture_ensure_shareable_format(RID p_texture, const DataFormat &p_shareable_format);
 
 	struct TextureGetDataRequest {
+		Ref<GetDataRequestData> data;
+		bool final = false;
 		uint32_t frame_local_index = 0;
 		uint32_t frame_local_count = 0;
 		Callable callback;
@@ -1247,6 +1258,14 @@ private:
 	size_t pipeline_cache_size = 0;
 	String pipeline_cache_file_path;
 	WorkerThreadPool::TaskID pipeline_cache_save_task = WorkerThreadPool::INVALID_TASK_ID;
+#ifdef TESTS_ENABLED
+	uint32_t test_staging_max_bytes = 0;
+	uint32_t test_staging_block_bytes = 0;
+	uint64_t test_internal_flushes = 0;
+	void (*pipeline_cache_test_before_save_lock)(void *) = nullptr;
+	void (*pipeline_cache_test_before_save_wait)(void *) = nullptr;
+	void *pipeline_cache_test_userdata = nullptr;
+#endif
 
 	Vector<uint8_t> _load_pipeline_cache();
 	static void _save_pipeline_cache(void *p_data);
@@ -1913,6 +1932,15 @@ public:
 public:
 	Error initialize(RenderingContextDriver *p_context, DisplayServerEnums::WindowID p_main_window = DisplayServerEnums::INVALID_WINDOW_ID);
 	void finalize();
+#ifdef TESTS_ENABLED
+	// Configure private CPU-driver/Vulkan fixtures without changing global settings.
+	void test_set_staging_buffer_limits(uint32_t p_max_bytes, uint32_t p_block_bytes);
+	Error test_enable_pipeline_cache(const String &p_path, void (*p_before_save_lock)(void *), void (*p_before_save_wait)(void *), void *p_userdata);
+	uint32_t test_pending_download_count() const;
+	uint64_t test_internal_flush_count() const;
+	bool test_pipeline_cache_save_completed() const;
+	Error test_schedule_pipeline_cache_save();
+#endif
 
 	void _set_max_fps(int p_max_fps);
 

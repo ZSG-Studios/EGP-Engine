@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -18,7 +19,7 @@ spec.loader.exec_module(module)
 
 class GeneratorIntegrityRegression(unittest.TestCase):
     def test_corruption_missing_output_noop_and_removed_job(self):
-        scratch = WORKSPACE / ".egp-data/tests/xmake-migration/worker-1"
+        scratch = Path(os.environ.get("EGP_GENERATOR_TEST_ROOT", WORKSPACE / ".egp-data/tests/xmake-migration/worker-1"))
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="generator-integrity-", dir=scratch) as directory:
             root = Path(directory)
@@ -58,6 +59,87 @@ class GeneratorIntegrityRegression(unittest.TestCase):
             self.assertEqual(removed["removed"], [str(header)])
             self.assertFalse(header.exists())
             self.assertEqual(unowned.read_bytes(), b"unowned output")
+
+
+class GeneratorOwnershipRegression(unittest.TestCase):
+    def setUp(self):
+        scratch = Path(os.environ.get("EGP_GENERATOR_TEST_ROOT", WORKSPACE / ".egp-data/tests/engine-audit-20261208/EGP-AUDIT-BUILD-repairs/engine"))
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.temporary = tempfile.TemporaryDirectory(prefix="generator-ownership-", dir=scratch)
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "authored"
+        (self.source / "main").mkdir(parents=True)
+        for name in ("main_builders.py", "app_icon.png"):
+            shutil.copy2(WORKSPACE / "egp-engine/main" / name, self.source / "main" / name)
+        self.output = self.root / "generated"
+        self.output.mkdir()
+        self.header = self.output / "main/app_icon.gen.h"
+        self.receipt = self.output / ".egp-generator-state.json"
+        self.job = dict(name="app_icon", helper="main/main_builders.py", function="make_app_icon",
+                        outputs=[str(self.header)], inputs=[str(self.source / "main/app_icon.png")],
+                        values=None, extra=[])
+
+    def run_generator(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            module.execute(self.source, self.output, [self.job], module.Options(production=False))
+
+    def link(self, path, target, directory=False):
+        try:
+            path.symlink_to(target, target_is_directory=directory)
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"Host cannot create controlled symlink: {error}")
+
+    def test_active_output_symlink_preserves_outside_file_and_receipt(self):
+        self.run_generator()
+        receipt = self.receipt.read_bytes()
+        sentinel = self.root / "sentinel.h"
+        sentinel.write_bytes(b"outside artifact")
+        self.header.unlink()
+        self.link(self.header, sentinel)
+        image = self.source / "main/app_icon.png"
+        image.write_bytes(image.read_bytes() + b"\x00")
+        with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
+            self.run_generator()
+        self.assertEqual(sentinel.read_bytes(), b"outside artifact")
+        self.assertEqual(self.receipt.read_bytes(), receipt)
+        self.assertTrue(self.header.is_symlink())
+
+    def test_output_parent_symlink_preserves_outside_file(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        sentinel = outside / self.header.name
+        sentinel.write_bytes(b"outside artifact")
+        self.link(self.header.parent, outside, directory=True)
+        with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
+            self.run_generator()
+        self.assertEqual(sentinel.read_bytes(), b"outside artifact")
+        self.assertFalse(self.receipt.exists())
+
+    def test_previous_active_escape_rejected_before_obsolete_pruning(self):
+        obsolete = self.output / "obsolete.gen.h"
+        obsolete.write_bytes(b"owned predecessor")
+        sentinel = self.root / "outside.gen.h"
+        sentinel.write_bytes(b"outside artifact")
+        previous = {"obsolete": {"outputs": {str(obsolete): "old"}},
+                    "app_icon": {"outputs": {str(sentinel): "old"}}}
+        self.receipt.write_text(json.dumps(previous))
+        receipt = self.receipt.read_bytes()
+        with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
+            self.run_generator()
+        self.assertEqual(obsolete.read_bytes(), b"owned predecessor")
+        self.assertEqual(sentinel.read_bytes(), b"outside artifact")
+        self.assertEqual(self.receipt.read_bytes(), receipt)
+        self.assertFalse(self.header.exists())
+
+    def test_receipt_symlink_preserves_outside_state(self):
+        sentinel = self.root / "outside-state.json"
+        sentinel.write_bytes(b"{}")
+        self.link(self.receipt, sentinel)
+        with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
+            self.run_generator()
+        self.assertEqual(sentinel.read_bytes(), b"{}")
+        self.assertFalse(self.header.exists())
 
 
 if __name__ == "__main__":

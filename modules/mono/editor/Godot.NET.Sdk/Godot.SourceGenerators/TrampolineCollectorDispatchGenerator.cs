@@ -15,6 +15,9 @@ public class TrampolineCollectorDispatchGenerator : ISourceGenerator
 
     public void Execute(GeneratorExecutionContext context)
     {
+        if (context.IsGodotSourceGeneratorDisabled("TrampolineCollectorDispatch"))
+            return;
+
         INamedTypeSymbol[] godotClasses = context
             .Compilation.SyntaxTrees
             .SelectMany(tree =>

@@ -50,18 +50,6 @@ Patches:
 - `0005-missing-force16-includes.patch` ([GH-125150](https://github.com/godotengine/godot/pull/125150))
 
 
-## angle
-
-- Upstream: https://chromium.googlesource.com/angle/angle/
-- Version: git (chromium/8118, d39da9a2abc47fc5fee3711b18b461feab80d34c, 2026)
-- License: BSD-3-Clause
-
-Files extracted from upstream source:
-
-- `include/EGL/` and `include/KHR/`
-- `LICENSE`
-
-
 ## astcenc
 
 - Upstream: https://github.com/ARM-software/astc-encoder
@@ -240,28 +228,6 @@ The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
 
 
-## enet
-
-- Upstream: https://github.com/lsalzman/enet
-- Version: 1.3.18 (2662c0de09e36f2a2030ccc2c528a3e4c9e8138a, 2024)
-- License: MIT
-
-Files extracted from upstream source:
-
-- All `.c` files in the main directory (except `unix.c` and `win32.c`)
-- The `include/enet/` folder (except `unix.h` and `win32.h`)
-- `LICENSE` file
-- Added 3 files `enet_godot.cpp`, `enet/enet_godot.h`, and `enet/enet_godot_ext.h`,
-  providing ENet socket implementation using Godot classes, allowing IPv6 and DTLS.
-
-Patches:
-
-- `0001-godot-socket.patch` ([GH-7985](https://github.com/godotengine/godot/pull/7985))
-
-Important: Building against a system wide ENet is possible, but will limit its
-functionality to IPv4 only and no DTLS. We recommend against it.
-
-
 ## etcpak
 
 - Upstream: https://github.com/wolfpld/etcpak
@@ -388,34 +354,6 @@ Patches:
 - `0001-fix-warnings.patch` ([GH-111679](https://github.com/godotengine/godot/pull/111679))
 
 
-## glad
-
-- Upstream: https://github.com/Dav1dde/glad
-- Version: 2.0.8 (73db193f853e2ee079bf3ca8a64aa2eaf6459043, 2024)
-- License: CC0 1.0 and Apache 2.0
-
-Files extracted from upstream source:
-- `LICENSE`
-
-Files generated from [upstream web instance](https://gen.glad.sh/):
-- `EGL/eglplatform.h`
-- `KHR/khrplatform.h`
-- `egl.c`
-- `glad/egl.h`
-- `gl.c`
-- `glad/gl.h`
-- `glx.c`
-- `glad/glx.h`
-
-See the permalinks in `glad/egl.h`, `glad/gl.h` and `glad/glx.h`
-to regenerate the files with a new version of the web instance.
-
-Patches:
-
-- `0001-enable-both-gl-and-gles.patch` ([GH-72831](https://github.com/godotengine/godot/pull/72831))
-- `0002-revert-egl_static-removal.patch` ([GH-107312](https://github.com/godotengine/godot/pull/107312))
-
-
 ## glslang
 
 - Upstream: https://github.com/KhronosGroup/glslang
@@ -520,22 +458,6 @@ Patches:
 
 - `0001-ustr-literals.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
 - `0002-tuple-include.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
-
-
-## jolt_physics
-
-- Upstream: https://github.com/jrouwe/JoltPhysics
-- Version: 5.6.0 (e77f175595e64cb44218cc9d9d56fc365ad0e36a, 2026)
-- License: MIT
-
-Files extracted from upstream source:
-
-- All files in `Jolt/`, except `Jolt/Jolt.cmake`, any files dependent on `ENABLE_OBJECT_STREAM` as seen in `Jolt/Jolt.cmake` and the `Jolt/Physics/Hair/`, `Jolt/Compute/` and `Jolt/Shaders/` folders.
-- `LICENSE`
-
-Patches:
-
-- `0001-backport-upstream-commit-63f2f57.patch` ([GH-121974](https://github.com/godotengine/godot/pull/121974))
 
 
 ## libbacktrace
@@ -781,29 +703,6 @@ Patches:
 - `0001-disable-exceptions.patch` ([GH-85039](https://github.com/godotengine/godot/pull/85039))
 - `0002-clang-std-replacements-leak.patch` ([GH-85208](https://github.com/godotengine/godot/pull/85208))
 - `0003-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
-
-
-## miniupnpc
-
-- Upstream: https://github.com/miniupnp/miniupnp
-- Version: 2.3.3 (bf4215a7574f88aa55859db9db00e3ae58cf42d6, 2025)
-- License: BSD-3-Clause
-
-Files extracted from upstream source:
-
-- `miniupnpc/src/`
-- `miniupnpc/include/` as `include/miniupnpc/`
-- Remove the following test or sample files:
-  `listdevices.c,minihttptestserver.c,miniupnpcmodule.c,upnpc.c,upnperrors.*,test*`
-- `LICENSE`
-- `src/miniupnpcstrings.h` was created manually for Godot (it is usually generated
-  by CMake). Bump the version number for miniupnpc in that file when upgrading.
-
-Patches:
-
-- `0001-minixml-fix-buffer-read-overflow.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
-- `0002-minixml-fix-buffer-overrun-after-namespace-separator.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
-- `0003-minixml-fix-1-byte-out-of-bounds-read.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
 
 
 ## minizip
@@ -1146,19 +1045,6 @@ Patches:
 - `0003-findnode-id-lookup-table.patch` ([GH-121835](https://github.com/godotengine/godot/pull/121835))
 
 
-## swappy-frame-pacing
-
-- Upstream: https://android.googlesource.com/platform/frameworks/opt/gamesdk/ via https://github.com/godotengine/godot-swappy
-- Version: git (1198bb06b041e2df5d42cc5cf18fac81fcefa03f, 2025)
-- License: Apache 2.0
-
-Files extracted from upstream source:
-
-- `include/common/`
-- `include/swappy/{swappy_common.h,swappyVk.h}`
-- `LICENSE`
-
-
 ## thorvg
 
 - Upstream: https://github.com/thorvg/thorvg
@@ -1352,25 +1238,6 @@ Files extracted from upstream source:
 The following files are extracted from thirdparty sources:
 
 - `mesa/wayland-drm.xml`: https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-25.3.0/src/egl/wayland/wayland-drm/wayland-drm.xml
-
-
-## wslay
-
-- Upstream: https://github.com/tatsuhiro-t/wslay
-- Version: git (0e7d106ff89ad6638090fd811a9b2e4c5dda8d40, 2022)
-- License: MIT
-
-Files extracted from upstream source:
-
-- Run `cmake .` to generate `config.h` and `wslayver.h`
-  Contents might need tweaking for Godot, review diff
-- All `.c` and `.h` files from `lib/`
-- `lib/includes/wslay/wslay.h` as `wslay/wslay.h`
-- `COPYING`
-
-Patches:
-
-- `0001-msvc-build-fix.patch` ([GH-30263](https://github.com/godotengine/godot/pull/30263))
 
 
 ## xatlas
