@@ -147,6 +147,10 @@
 
 #include "modules/modules_enabled.gen.h" // For mono.
 
+#ifdef MODULE_MONO_ENABLED
+#include "modules/mono/mono_gd/gd_mono.h"
+#endif
+
 #if defined(MODULE_MONO_ENABLED) && defined(TOOLS_ENABLED)
 #include "modules/mono/editor/bindings_generator.h"
 #endif
@@ -3773,6 +3777,14 @@ int Main::start() {
 	OS::get_singleton()->benchmark_begin_measure("Startup", "Main::Start");
 
 	ERR_FAIL_COND_V(!_start_success, EXIT_FAILURE);
+
+#ifdef MODULE_MONO_ENABLED
+	// Failed hosting must not reach editor callbacks with an empty managed table.
+	// Glue generation intentionally creates no GDMono instance.
+	GDMono *mono = GDMono::get_singleton();
+	ERR_FAIL_COND_V_MSG(mono && mono->should_initialize() && !mono->is_initialized(), EXIT_FAILURE,
+			"EGP requires an initialized .NET 11 runtime; refusing startup without managed callbacks.");
+#endif
 
 	bool has_icon = false;
 	String positional_arg;
