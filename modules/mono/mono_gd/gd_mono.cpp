@@ -52,6 +52,7 @@
 #include "core/io/file_access.h"
 #include "core/os/os.h"
 #include "core/os/thread.h"
+#include "servers/display/display_server.h"
 
 #ifdef UNIX_ENABLED
 #include <dlfcn.h>
@@ -66,6 +67,16 @@
 GDMono *GDMono::singleton = nullptr;
 
 namespace {
+// Headless hosting failures are reported by the existing error diagnostics.
+// Keep interactive alerts for GUI display servers only.
+void show_dotnet_alert(const String &p_message, const String &p_title) {
+	DisplayServer *display = DisplayServer::get_singleton();
+	if (display != nullptr && display->get_name() == "headless") {
+		return;
+	}
+	OS::get_singleton()->alert(p_message, p_title);
+}
+
 hostfxr_initialize_for_dotnet_command_line_fn hostfxr_initialize_for_dotnet_command_line = nullptr;
 hostfxr_initialize_for_runtime_config_fn hostfxr_initialize_for_runtime_config = nullptr;
 hostfxr_get_runtime_delegate_fn hostfxr_get_runtime_delegate = nullptr;
@@ -444,7 +455,7 @@ godot_plugins_initialize_fn initialize_hostfxr_and_godot_plugins(bool &r_runtime
 
 	if (load_assembly_and_get_function_pointer == nullptr) {
 		// Show a message box to the user to make the problem explicit (and explain a potential crash).
-		OS::get_singleton()->alert(TTR("Unable to load .NET runtime, no compatible version was found.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
+		show_dotnet_alert(TTR("Unable to load .NET runtime, no compatible version was found.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
 		ERR_FAIL_V_MSG(nullptr, ".NET: Failed to load compatible .NET runtime");
 	}
 
@@ -647,7 +658,7 @@ void GDMono::initialize() {
 #if !defined(APPLE_EMBEDDED_ENABLED)
 	// Check that the .NET assemblies directory exists before trying to use it.
 	if (!DirAccess::exists(GodotSharpDirs::get_api_assemblies_dir())) {
-		OS::get_singleton()->alert(vformat(RTR("Unable to find the .NET assemblies directory.\nMake sure the '%s' directory exists and contains the .NET assemblies."), GodotSharpDirs::get_api_assemblies_dir()), RTR(".NET assemblies not found"));
+		show_dotnet_alert(vformat(RTR("Unable to find the .NET assemblies directory.\nMake sure the '%s' directory exists and contains the .NET assemblies."), GodotSharpDirs::get_api_assemblies_dir()), RTR(".NET assemblies not found"));
 		ERR_FAIL_MSG(".NET: Assemblies not found");
 	}
 #endif
@@ -673,7 +684,7 @@ void GDMono::initialize() {
 #else
 
 		// Show a message box to the user to make the problem explicit (and explain a potential crash).
-		OS::get_singleton()->alert(TTR("Unable to load .NET runtime, specifically hostfxr.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
+		show_dotnet_alert(TTR("Unable to load .NET runtime, specifically hostfxr.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
 		ERR_FAIL_MSG(".NET: Failed to load hostfxr");
 #endif
 	}
