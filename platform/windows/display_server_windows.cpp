@@ -101,6 +101,11 @@
 
 #define WM_INDICATOR_CALLBACK_MESSAGE (WM_USER + 1)
 
+#ifdef TOOLS_ENABLED
+// Latch the explicit editor opt-in for newly created windows and later flag resets.
+static bool editor_no_focus = false;
+#endif
+
 static String format_error_message(DWORD id) {
 	LPWSTR messageBuffer = nullptr;
 	size_t size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
@@ -1878,6 +1883,12 @@ DisplayServerEnums::WindowID DisplayServerWindows::get_window_at_screen_position
 DisplayServerEnums::WindowID DisplayServerWindows::create_sub_window(DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Rect2i &p_rect, bool p_exclusive, DisplayServerEnums::WindowID p_transient_parent) {
 	_THREAD_SAFE_METHOD_
 
+#ifdef TOOLS_ENABLED
+	if (editor_no_focus) {
+		p_flags |= DisplayServerEnums::WINDOW_FLAG_NO_FOCUS_BIT;
+	}
+#endif
+
 	bool no_redirection_bitmap = false;
 #ifdef DCOMP_ENABLED
 	no_redirection_bitmap = false;
@@ -2928,7 +2939,11 @@ void DisplayServerWindows::window_set_flag(DisplayServerEnums::WindowFlags p_fla
 			}
 		} break;
 		case DisplayServerEnums::WINDOW_FLAG_NO_FOCUS: {
+#ifdef TOOLS_ENABLED
+			wd.no_focus = p_enabled || editor_no_focus;
+#else
 			wd.no_focus = p_enabled;
+#endif
 			_update_window_style(p_window);
 		} break;
 		case DisplayServerEnums::WINDOW_FLAG_MOUSE_PASSTHROUGH: {
@@ -7631,6 +7646,10 @@ void DisplayServerWindows::tablet_set_current_driver(const String &p_driver) {
 }
 
 DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Vector2i *p_position, const Vector2i &p_resolution, int p_screen, DisplayServerEnums::Context p_context, int64_t p_parent_window, Error &r_error) {
+#ifdef TOOLS_ENABLED
+	editor_no_focus = p_context == DisplayServerEnums::CONTEXT_EDITOR && (p_flags & DisplayServerEnums::WINDOW_FLAG_NO_FOCUS_BIT) && OS::get_singleton()->get_environment("GODOT_EDITOR_NO_FOCUS") == "1";
+#endif
+
 	KeyMappingWindows::initialize();
 
 	tested_drivers.clear();
