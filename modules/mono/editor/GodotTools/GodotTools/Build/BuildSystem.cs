@@ -20,16 +20,12 @@ namespace GodotTools.Build
         private static Process LaunchBuild(BuildInfo buildInfo, Action<string?>? stdOutHandler,
             Action<string?>? stdErrHandler)
         {
-            string? dotnetPath = DotNetFinder.FindDotNetExe();
-
-            if (dotnetPath == null)
-                throw new FileNotFoundException("Cannot find the dotnet executable.");
-
             var editorSettings = EditorInterface.Singleton.GetEditorSettings();
 
-            var startInfo = new ProcessStartInfo(dotnetPath);
+            var startInfo = DotNetFinder.CreateSdkProcessStartInfo();
 
             BuildArguments(buildInfo, startInfo.ArgumentList, editorSettings);
+            NuGetPackagePolicy.ProtectRestoreArguments(startInfo);
 
             string launchMessage = startInfo.GetCommandLineDisplay(new StringBuilder("Running: ")).ToString();
             stdOutHandler?.Invoke(launchMessage);
@@ -91,16 +87,12 @@ namespace GodotTools.Build
         private static Process LaunchPublish(BuildInfo buildInfo, Action<string?>? stdOutHandler,
             Action<string?>? stdErrHandler)
         {
-            string? dotnetPath = DotNetFinder.FindDotNetExe();
-
-            if (dotnetPath == null)
-                throw new FileNotFoundException("Cannot find the dotnet executable.");
-
             var editorSettings = EditorInterface.Singleton.GetEditorSettings();
 
-            var startInfo = new ProcessStartInfo(dotnetPath);
+            var startInfo = DotNetFinder.CreateSdkProcessStartInfo();
 
             BuildPublishArguments(buildInfo, startInfo.ArgumentList, editorSettings);
+            NuGetPackagePolicy.ProtectRestoreArguments(startInfo);
 
             string launchMessage = startInfo.GetCommandLineDisplay(new StringBuilder("Running: ")).ToString();
             stdOutHandler?.Invoke(launchMessage);
@@ -197,6 +189,13 @@ namespace GodotTools.Build
             {
                 arguments.Add("-p:" + (string)customProperty);
             }
+
+            // The exported runtime closure is .NET 11.0.0, never a different major.
+            arguments.Add("-p:TargetFramework=net11.0");
+            arguments.Add("-p:RuntimeFrameworkVersion=11.0.0");
+            arguments.Add("-p:TargetLatestRuntimePatch=false");
+            arguments.Add("-p:RollForward=LatestPatch");
+
         }
 
         private static void BuildPublishArguments(BuildInfo buildInfo, Collection<string> arguments,
@@ -253,6 +252,13 @@ namespace GodotTools.Build
             {
                 arguments.Add("-p:" + (string)customProperty);
             }
+
+            // The exported runtime closure is .NET 11.0.0, never a different major.
+            arguments.Add("-p:TargetFramework=net11.0");
+            arguments.Add("-p:RuntimeFrameworkVersion=11.0.0");
+            arguments.Add("-p:TargetLatestRuntimePatch=false");
+            arguments.Add("-p:RollForward=LatestPatch");
+
 
             // Publish output directory
             if (buildInfo.PublishOutputDir != null)

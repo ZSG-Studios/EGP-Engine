@@ -147,6 +147,10 @@
 
 #include "modules/modules_enabled.gen.h" // For mono.
 
+#ifdef MODULE_MONO_ENABLED
+#include "modules/mono/mono_gd/gd_mono.h"
+#endif
+
 #if defined(MODULE_MONO_ENABLED) && defined(TOOLS_ENABLED)
 #include "modules/mono/editor/bindings_generator.h"
 #endif
@@ -1043,6 +1047,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 	String rendering_driver = "";
 	String rendering_method = "";
+	bool rendering_method_override = false;
 	OS::RenderingSource rendering_driver_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	OS::RenderingSource rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_DEFAULT;
 	String default_renderer = "";
@@ -1225,6 +1230,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--rendering-method") {
 			if (N) {
 				rendering_method = N->get();
+				rendering_method_override = true;
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing renderer name argument, aborting.\n");
@@ -2386,6 +2392,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	default_renderer = renderer_hints.get_slicec(',', 0);
 	GLOBAL_DEF_RST_BASIC(PropertyInfo(Variant::STRING, "rendering/renderer/rendering_method", PROPERTY_HINT_ENUM, renderer_hints), default_renderer);
 
+	// Headless defaults to no rendering rather than inheriting the project renderer.
+	// Preserve every explicit renderer/driver CLI selection, including empty arguments.
+	if (display_driver == NULL_DISPLAY_DRIVER && !rendering_method_override && rendering_driver_source != OS::RenderingSource::RENDERING_SOURCE_COMMANDLINE) {
+		rendering_method = "dummy";
+		rendering_driver = "dummy";
+	}
+
 	// Default to ProjectSettings default if nothing set on the command line.
 	if (rendering_method.is_empty()) {
 		rendering_method = GLOBAL_GET("rendering/renderer/rendering_method");
@@ -3091,6 +3104,12 @@ Error Main::setup2(bool p_show_boot_logo) {
 		if ((project_manager || editor) && init_expand_to_title) {
 			window_flags |= DisplayServerEnums::WINDOW_FLAG_EXTEND_TO_TITLE_BIT;
 		}
+#if defined(WINDOWS_ENABLED) || (defined(LINUXBSD_ENABLED) && defined(X11_ENABLED))
+		// Editor opt-in must precede native creation; project flags skip editor mode.
+		if (editor && OS::get_singleton()->get_environment("GODOT_EDITOR_NO_FOCUS") == "1") {
+			window_flags |= DisplayServerEnums::WINDOW_FLAG_NO_FOCUS_BIT;
+		}
+#endif
 #endif
 
 		if (!accessibility_mode_set) {
@@ -3758,6 +3777,14 @@ int Main::start() {
 	OS::get_singleton()->benchmark_begin_measure("Startup", "Main::Start");
 
 	ERR_FAIL_COND_V(!_start_success, EXIT_FAILURE);
+
+#ifdef MODULE_MONO_ENABLED
+	// Failed hosting must not reach editor callbacks with an empty managed table.
+	// Glue generation intentionally creates no GDMono instance.
+	GDMono *mono = GDMono::get_singleton();
+	ERR_FAIL_COND_V_MSG(mono && mono->should_initialize() && !mono->is_initialized(), EXIT_FAILURE,
+			"EGP requires an initialized .NET 11 runtime; refusing startup without managed callbacks.");
+#endif
 
 	bool has_icon = false;
 	String positional_arg;

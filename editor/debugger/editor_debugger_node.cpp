@@ -41,6 +41,7 @@
 #include "editor/docks/editor_dock_manager.h"
 #include "editor/docks/inspector_dock.h"
 #include "editor/docks/scene_tree_dock.h"
+#include "editor/editor_ipc_policy.h"
 #include "editor/editor_log.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
@@ -317,7 +318,7 @@ void EditorDebuggerNode::set_keep_open(bool p_keep_open) {
 }
 
 Error EditorDebuggerNode::start(const String &p_uri) {
-	if (Engine::get_singleton()->is_recovery_mode_hint()) {
+	if (Engine::get_singleton()->is_recovery_mode_hint() || EditorIpcPolicy::is_disabled()) {
 		return ERR_UNAVAILABLE;
 	}
 

@@ -43,6 +43,7 @@
 #include "editor/debugger/editor_debugger_plugin.h"
 #include "editor/docks/filesystem_dock.h"
 #include "editor/editor_interface.h"
+#include "editor/editor_ipc_policy.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
 #include "editor/editor_undo_redo_manager.h"
@@ -229,7 +230,7 @@ void register_editor_types() {
 	EditorPlugins::add_by_type<BitMapEditorPlugin>();
 	EditorPlugins::add_by_type<ControlEditorPlugin>();
 	EditorPlugins::add_by_type<CurveEditorPlugin>();
-	if (!Engine::get_singleton()->is_recovery_mode_hint()) {
+	if (!Engine::get_singleton()->is_recovery_mode_hint() && !EditorIpcPolicy::is_disabled()) {
 		EditorPlugins::add_by_type<DebugAdapterServer>();
 	}
 	EditorPlugins::add_by_type<EditorScriptPlugin>();

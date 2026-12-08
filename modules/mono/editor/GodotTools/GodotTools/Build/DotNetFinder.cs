@@ -10,6 +10,56 @@ namespace GodotTools.Build
 {
     public static class DotNetFinder
     {
+        public static readonly Version MinimumSdkVersion = new Version(11, 0, 100);
+
+        public static ProcessStartInfo CreateSdkProcessStartInfo()
+        {
+            string? executable = FindDotNetExe();
+            if (executable == null || !TryFindDotNetSdk(executable, MinimumSdkVersion, out _, out string? sdkPath))
+                throw new InvalidOperationException(".NET SDK 11.0.100 or newer within major 11 is required.");
+
+            using (var runtime = new Process())
+            {
+                runtime.StartInfo = new ProcessStartInfo(executable, "--list-runtimes")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true
+                };
+                runtime.StartInfo.EnvironmentVariables["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
+                runtime.Start();
+                string output = runtime.StandardOutput.ReadToEnd();
+                runtime.WaitForExit();
+                bool admitted = false;
+                foreach (string line in output.Split('\n'))
+                {
+                    string[] parts = line.Trim().Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length == 3 && parts[0] == "Microsoft.NETCore.App" &&
+                        Version.TryParse(parts[1], out var candidate) && candidate.Major == 11 &&
+                        candidate >= new Version(11, 0, 0))
+                        admitted = true;
+                }
+                if (runtime.ExitCode != 0 || !admitted)
+                    throw new InvalidOperationException("The selected dotnet executable requires stable .NET runtime 11.0.0 or newer within major 11.");
+            }
+
+            string cli = Path.Combine(sdkPath, "dotnet.dll");
+            if (!File.Exists(cli))
+                throw new FileNotFoundException("The .NET 11 SDK CLI is missing.", cli);
+
+            // Execute the admitted SDK directly instead of PATH/global.json selecting another major.
+            var info = new ProcessStartInfo(executable);
+            info.ArgumentList.Add("exec");
+            info.ArgumentList.Add(cli);
+            info.EnvironmentVariables["MSBuildSDKsPath"] = Path.Combine(sdkPath, "Sdks");
+            info.EnvironmentVariables["DOTNET_ROLL_FORWARD"] = "LatestPatch";
+            info.EnvironmentVariables["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
+            NuGetPackagePolicy.Configure(info,
+                Path.Combine(GodotTools.Internals.GodotSharpDirs.DataEditorToolsDir, "nupkgs"),
+                Path.Combine(Godot.ProjectSettings.GlobalizePath(GodotTools.Internals.GodotSharpDirs.ResMetadataDir), "dotnet11-packages"),
+                GodotTools.Shared.GeneratedGodotNupkgsVersions.GodotNETSdk);
+            return info;
+        }
+
         public static string? FindDotNetExe()
         {
             // In the future, this method may do more than just search in PATH. We could look in
@@ -22,14 +72,18 @@ namespace GodotTools.Build
             Version expectedVersion,
             [NotNullWhen(true)] out Version? version,
             [NotNullWhen(true)] out string? path
+        ) => TryFindDotNetSdk(FindDotNetExe(), expectedVersion, out version, out path);
+
+        private static bool TryFindDotNetSdk(
+            string? dotNetExe,
+            Version expectedVersion,
+            [NotNullWhen(true)] out Version? version,
+            [NotNullWhen(true)] out string? path
         )
         {
             version = null;
             path = null;
-
-            string? dotNetExe = FindDotNetExe();
-
-            if (string.IsNullOrEmpty(dotNetExe))
+            if (expectedVersion.Major != 11 || string.IsNullOrEmpty(dotNetExe))
                 return false;
 
             using Process process = new Process();
@@ -45,6 +99,7 @@ namespace GodotTools.Build
             }
 
             process.StartInfo.EnvironmentVariables["DOTNET_CLI_UI_LANGUAGE"] = "en-US";
+            process.StartInfo.EnvironmentVariables["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
 
             var lines = new List<string>();
 
@@ -65,6 +120,8 @@ namespace GodotTools.Build
 
             process.BeginOutputReadLine();
             process.WaitForExit();
+            if (process.ExitCode != 0)
+                return false;
 
             Version? latestVersionMatch = null;
             string? matchPath = null;
@@ -80,8 +137,8 @@ namespace GodotTools.Build
                 if (!Version.TryParse(sdkLineParts[0], out var lineVersion))
                     continue;
 
-                // We're looking for the exact same major version
-                if (lineVersion.Major != expectedVersion.Major)
+                // Never admit an older SDK or a later-major SDK.
+                if (lineVersion.Major != 11 || lineVersion < MinimumSdkVersion || lineVersion < expectedVersion)
                     continue;
 
                 if (latestVersionMatch != null && lineVersion < latestVersionMatch)

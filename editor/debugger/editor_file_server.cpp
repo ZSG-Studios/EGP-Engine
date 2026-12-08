@@ -30,6 +30,7 @@
 
 #include "editor_file_server.h"
 
+#include "editor/editor_ipc_policy.h"
 #include "editor/editor_node.h"
 #include "editor/export/editor_export_platform.h"
 #include "editor/settings/editor_settings.h"
@@ -247,6 +248,10 @@ void EditorFileServer::poll() {
 }
 
 void EditorFileServer::start() {
+	if (EditorIpcPolicy::is_disabled()) {
+		return;
+	}
+
 	if (active) {
 		stop();
 	}

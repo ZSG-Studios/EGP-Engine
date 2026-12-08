@@ -16,6 +16,9 @@ namespace GodotTools.Ides
 
         private MessagingServer GetRunningOrNewServer()
         {
+            if (EditorIpcPolicy.IsDisabled)
+                throw new InvalidOperationException("Editor IPC is disabled by GODOT_EDITOR_NO_IPC.");
+
             if (_messagingServer != null && !_messagingServer.IsDisposed)
                 return _messagingServer;
 
@@ -30,7 +33,8 @@ namespace GodotTools.Ides
 
         public override void _Ready()
         {
-            _ = GetRunningOrNewServer();
+            if (!EditorIpcPolicy.IsDisabled)
+                _ = GetRunningOrNewServer();
         }
 
         public void OnBeforeSerialize()
@@ -39,7 +43,8 @@ namespace GodotTools.Ides
 
         public void OnAfterDeserialize()
         {
-            _ = GetRunningOrNewServer();
+            if (!EditorIpcPolicy.IsDisabled)
+                _ = GetRunningOrNewServer();
         }
 
         protected override void Dispose(bool disposing)
@@ -78,6 +83,9 @@ namespace GodotTools.Ides
 
         public async Task<EditorPick?> LaunchIdeAsync(int millisecondsTimeout = 10000)
         {
+            if (EditorIpcPolicy.IsDisabled)
+                return null;
+
             var editorSettings = EditorInterface.Singleton.GetEditorSettings();
             var editorId = editorSettings.GetSetting(GodotSharpEditor.Settings.ExternalEditor).As<ExternalEditorId>();
             string editorIdentity = GetExternalEditorIdentity(editorId);
@@ -161,11 +169,15 @@ namespace GodotTools.Ides
             }
 
             public bool IsAnyConnected() =>
+                !EditorIpcPolicy.IsDisabled &&
                 GodotSharpEditor.Instance.GodotIdeManager.GetRunningOrNewServer().IsAnyConnected(_identity);
 
             private void SendRequest<TResponse>(Request request)
                 where TResponse : Response, new()
             {
+                if (EditorIpcPolicy.IsDisabled)
+                    return;
+
                 // Logs an error if no client is connected with the specified identity
                 GodotSharpEditor.Instance.GodotIdeManager
                     .GetRunningOrNewServer()

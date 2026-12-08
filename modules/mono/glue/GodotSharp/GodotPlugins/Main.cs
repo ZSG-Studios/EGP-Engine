@@ -93,6 +93,9 @@ namespace GodotPlugins
         {
             try
             {
+                if (global::System.Environment.Version.Major != 11)
+                    throw new global::System.InvalidOperationException("EGP requires .NET runtime major 11.");
+
                 NativeFuncs.Initialize(unmanagedCallbacks, unmanagedCallbacksSize);
                 Marshaling.Initialize();
 
