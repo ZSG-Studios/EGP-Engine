@@ -25,6 +25,7 @@ namespace GodotTools.Build
             var startInfo = DotNetFinder.CreateSdkProcessStartInfo();
 
             BuildArguments(buildInfo, startInfo.ArgumentList, editorSettings);
+            NuGetPackagePolicy.ProtectRestoreArguments(startInfo);
 
             string launchMessage = startInfo.GetCommandLineDisplay(new StringBuilder("Running: ")).ToString();
             stdOutHandler?.Invoke(launchMessage);
@@ -91,6 +92,7 @@ namespace GodotTools.Build
             var startInfo = DotNetFinder.CreateSdkProcessStartInfo();
 
             BuildPublishArguments(buildInfo, startInfo.ArgumentList, editorSettings);
+            NuGetPackagePolicy.ProtectRestoreArguments(startInfo);
 
             string launchMessage = startInfo.GetCommandLineDisplay(new StringBuilder("Running: ")).ToString();
             stdOutHandler?.Invoke(launchMessage);

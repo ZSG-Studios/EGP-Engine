@@ -53,6 +53,10 @@ namespace GodotTools.Build
             info.EnvironmentVariables["MSBuildSDKsPath"] = Path.Combine(sdkPath, "Sdks");
             info.EnvironmentVariables["DOTNET_ROLL_FORWARD"] = "LatestPatch";
             info.EnvironmentVariables["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
+            NuGetPackagePolicy.Configure(info,
+                Path.Combine(GodotTools.Internals.GodotSharpDirs.DataEditorToolsDir, "nupkgs"),
+                Path.Combine(Godot.ProjectSettings.GlobalizePath(GodotTools.Internals.GodotSharpDirs.ResMetadataDir), "dotnet11-packages"),
+                GodotTools.Shared.GeneratedGodotNupkgsVersions.GodotNETSdk);
             return info;
         }
 
