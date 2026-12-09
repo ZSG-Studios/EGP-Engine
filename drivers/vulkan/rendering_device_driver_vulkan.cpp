@@ -7375,7 +7375,13 @@ bool RenderingDeviceDriverVulkan::has_feature(Features p_feature) {
 		case SUPPORTS_RAYTRACING_PIPELINE:
 			return acceleration_structure_capabilities.acceleration_structure_support && raytracing_capabilities.raytracing_pipeline_support;
 		case SUPPORTS_HDR_OUTPUT:
+#ifdef WINDOWS_ENABLED
+			// EGP: HDR output on Windows has no qualified GPU, driver and display case yet,
+			// so it is not reported as supported there.
+			return false;
+#else
 			return context_driver->is_colorspace_supported();
+#endif
 		case SUPPORTS_GPU_MAPPABLE_BUFFER:
 			return device_local_host_visible_host_coherent_memory_support;
 		default:
