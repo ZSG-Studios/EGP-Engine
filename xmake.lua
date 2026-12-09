@@ -118,7 +118,7 @@ target("egp-engine")
         end
         target:data_set("egp.engine.target",graph.profile().name)
         target:data_set("egp.engine.tools",graph.profile().tools)
-        if not graph.profile().tools and target:is_plat("windows") then target:add("deps","egp-engine-console") end
+        if target:is_plat("windows") and not config.get("egp_engine_tests") then target:add("deps","egp-engine-console") end
         target:data_set("egp.engine.tests",config.get("egp_engine_tests")==true)
         if config.get("egp_engine_tests") then target:set("basename","godot-tests") end
         target:data_set("egp.engine.source", p.source)
