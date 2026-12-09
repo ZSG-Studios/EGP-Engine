@@ -2220,6 +2220,10 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 
 		bool half_size = true; //much faster, very little difference
 		static const int optimized_jf_group_size = 8;
+		// Without the optimized variant, the regular jump flood handles every step down to 1.
+		// The variant is disabled at init on devices below the 8x8x8 workgroup it needs.
+		const bool jf_optimized = gi->sdfgi_shader.preprocess.is_variant_enabled(SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED);
+		const SDFGIShader::SDFGIPreprocessShaderVersion jf_small_step_version = jf_optimized ? SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED : SDFGIShader::PRE_PROCESS_JUMP_FLOOD;
 
 		if (half_size) {
 			push_constant.grid_size >>= 1;
@@ -2252,7 +2256,7 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 					RD::get_singleton()->compute_list_add_barrier(compute_list);
 					jf_us = jf_us == 0 ? 1 : 0;
 
-					if (cascade_half_size / (s / 2) >= optimized_jf_group_size) {
+					if (jf_optimized && cascade_half_size / (s / 2) >= optimized_jf_group_size) {
 						break;
 					}
 				}
@@ -2260,7 +2264,7 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 				RENDER_TIMESTAMP("SDFGI Jump Flood Optimized (Half-Size)");
 
 				//continue with optimized jump flood for smaller reads
-				RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED].get_rid());
+				RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[jf_small_step_version].get_rid());
 				while (s > 1) {
 					s /= 2;
 					push_constant.step_size = s;
@@ -2285,7 +2289,7 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 
 			push_constant.half_size = false;
 			push_constant.step_size = 1;
-			RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED].get_rid());
+			RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[jf_small_step_version].get_rid());
 			RD::get_singleton()->compute_list_bind_uniform_set(compute_list, jump_flood_uniform_set[upscale_jfa_uniform_set_index], 0);
 			RD::get_singleton()->compute_list_set_push_constant(compute_list, &push_constant, sizeof(SDFGIShader::PreprocessPushConstant));
 			RD::get_singleton()->compute_list_dispatch_threads(compute_list, cascade_size, cascade_size, cascade_size);
@@ -2319,7 +2323,7 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 					RD::get_singleton()->compute_list_add_barrier(compute_list);
 					jf_us = jf_us == 0 ? 1 : 0;
 
-					if (cascade_size / (s / 2) >= optimized_jf_group_size) {
+					if (jf_optimized && cascade_size / (s / 2) >= optimized_jf_group_size) {
 						break;
 					}
 				}
@@ -2327,7 +2331,7 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 				RENDER_TIMESTAMP("SDFGI Jump Flood Optimized (Full-Size)");
 
 				//continue with optimized jump flood for smaller reads
-				RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED].get_rid());
+				RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, gi->sdfgi_shader.preprocess_pipeline[jf_small_step_version].get_rid());
 				while (s > 1) {
 					s /= 2;
 					push_constant.step_size = s;
@@ -3644,8 +3648,24 @@ void GI::init(SkyRD *p_sky) {
 		preprocess_modes.push_back("\n#define MODE_STORE\n");
 		String defines = "\n#define OCCLUSION_SIZE " + itos(SDFGI::CASCADE_SIZE / SDFGI::PROBE_DIVISOR) + "\n";
 		sdfgi_shader.preprocess.initialize(preprocess_modes, defines);
+
+		// The optimized jump flood variant needs an 8x8x8 workgroup; skip it on devices that cannot run it.
+		const uint64_t optimized_jf_group_size = 8;
+		RenderingDevice *rd = RD::get_singleton();
+		const bool jump_flood_optimized_supported = rd->limit_get(RD::LIMIT_MAX_COMPUTE_WORKGROUP_INVOCATIONS) >= optimized_jf_group_size * optimized_jf_group_size * optimized_jf_group_size &&
+				rd->limit_get(RD::LIMIT_MAX_COMPUTE_WORKGROUP_SIZE_X) >= optimized_jf_group_size &&
+				rd->limit_get(RD::LIMIT_MAX_COMPUTE_WORKGROUP_SIZE_Y) >= optimized_jf_group_size &&
+				rd->limit_get(RD::LIMIT_MAX_COMPUTE_WORKGROUP_SIZE_Z) >= optimized_jf_group_size;
+		if (!jump_flood_optimized_supported) {
+			sdfgi_shader.preprocess.set_variant_enabled(SDFGIShader::PRE_PROCESS_JUMP_FLOOD_OPTIMIZED, false);
+			print_verbose("SDFGI: Device compute workgroup limits are below 8x8x8, using the regular jump flood for all steps.");
+		}
+
 		sdfgi_shader.preprocess_shader = sdfgi_shader.preprocess.version_create();
 		for (int i = 0; i < SDFGIShader::PRE_PROCESS_MAX; i++) {
+			if (!sdfgi_shader.preprocess.is_variant_enabled(i)) {
+				continue;
+			}
 			sdfgi_shader.preprocess_pipeline[i].create_compute_pipeline(sdfgi_shader.preprocess.version_get_shader(sdfgi_shader.preprocess_shader, i));
 		}
 	}
