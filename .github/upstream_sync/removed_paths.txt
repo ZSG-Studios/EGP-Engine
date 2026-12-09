@@ -1,0 +1,71 @@
+# Paths that exist in upstream Godot but are deliberately absent from EGP-Engine.
+#
+# The upstream sync (sync.sh) removes files that an upstream merge would ADD under
+# these paths, so a removed feature does not come back by accident. Everything it
+# removes is listed in the sync pull request for the reviewer.
+#
+# One entry per line. An entry ending in "/" is a directory prefix. Any other entry
+# is a shell glob matched against the whole path ("*" also matches "/").
+# Seeded from the difference between Godot master a87a55fe and EGP-Engine main
+# e3a76942. Update it when EGP removes or restores a feature.
+
+# Build system: EGP builds with xmake only.
+SConstruct
+SCsub
+*/SCsub
+
+# Workflows for platforms outside the EGP profile.
+.github/workflows/android_builds.yml
+.github/workflows/ios_builds.yml
+.github/workflows/macos_builds.yml
+.github/workflows/visionos_builds.yml
+.github/workflows/web_builds.yml
+
+# Removed drivers, modules, platforms, renderers and third-party code.
+drivers/apple/
+drivers/apple_embedded/
+drivers/backtrace/
+drivers/coreaudio/
+drivers/coremidi/
+drivers/d3d12/
+drivers/egl/
+drivers/gl_context/
+drivers/gles3/
+drivers/metal/
+misc/dist/apple_embedded_xcode/
+misc/dist/html/
+misc/dist/macos/
+misc/dist/macos_template.app/
+misc/dist/macos_tools.app/
+modules/enet/
+modules/fbx/extensions/
+modules/gdscript/
+modules/godot_physics_2d/
+modules/godot_physics_3d/
+modules/jolt_physics/
+modules/jsonrpc/
+modules/mobile_vr/
+modules/mono/build_scripts/
+modules/multiplayer/
+modules/text_server_fb/
+modules/upnp/
+modules/visionos_xr/
+modules/webrtc/
+modules/websocket/
+modules/webxr/
+platform/android/
+platform/ios/
+platform/macos/
+platform/visionos/
+platform/web/
+servers/rendering/renderer_rd/forward_mobile/
+servers/rendering/renderer_rd/shaders/forward_mobile/
+servers/rendering/renderer_rd/spirv-reflect/
+tests/python_build/fixtures/gles3/
+thirdparty/angle/
+thirdparty/enet/
+thirdparty/glad/
+thirdparty/jolt_physics/
+thirdparty/miniupnpc/
+thirdparty/swappy-frame-pacing/
+thirdparty/wslay/

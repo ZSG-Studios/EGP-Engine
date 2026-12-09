@@ -28,6 +28,7 @@ What EGP changes in the engine:
 Policies:
 - [AI policy](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/AI-POLICY.md): AI tools may write code and open PRs; every AI-assisted commit must be useful, disclosed and reviewed line by line by a human maintainer.
 - [Upstream sync](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/UPSTREAM-SYNC.md): this repository tracks Godot `master` with a 24-hour commit sync, and EGP releases follow Godot releases 1–2 weeks behind.
+  A [daily workflow](.github/upstream_sync/README.md) merges upstream `master` into a sync branch and opens a pull request for review, or an issue when the merge conflicts. It never pushes to `main`.
 - [Contributing](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/CONTRIBUTING.md).
 
 ## Upstream Godot Engine
