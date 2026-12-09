@@ -236,8 +236,12 @@ def validate_output_root(output):
     # Keep the caller's lexical identity until links have been checked. In
     # particular, resolve() would erase a root alias before execute sees it.
     root = Path(output).absolute()
-    if '..' in root.parts or any(linked_path(p) for p in (root, *root.parents)):
+    if '..' in root.parts:
         raise ValueError(f"Unsafe generated output ownership path: {output}")
+    for p in (root, *root.parents):
+        if linked_path(p):
+            raise ValueError(f"Unsafe generated output ownership path: {output} "
+                             f"({p} is a symlink or junction; pass the physical path of the output root instead)")
     return root
 
 
