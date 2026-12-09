@@ -3,7 +3,7 @@
     <ProjectGuid>{B06C2951-C8E3-4F28-80B2-717CF327EB19}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
-    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
     <RollForward>LatestPatch</RollForward>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>

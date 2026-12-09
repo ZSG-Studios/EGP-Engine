@@ -52,7 +52,7 @@ namespace GodotTools.ProjectEditor
 
             EnsureGodotSdkIsUpToDate(project);
             EnsureTargetFrameworkMatchesMinimumRequirement(project);
-            EnsureRuntimeProperty(project, "RuntimeFrameworkVersion", "11.0.0");
+            EnsureRuntimeProperty(project, "RuntimeFrameworkVersion", "11.0.1");
             EnsureRuntimeProperty(project, "RollForward", "LatestPatch");
             EnsureRuntimeProperty(project, "TargetLatestRuntimePatch", "false");
         }

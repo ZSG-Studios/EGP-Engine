@@ -409,7 +409,7 @@ namespace GodotTools
             // Only the admitted major-11 SDK may initialize editor builds.
             if (!DotNetFinder.TryFindDotNetSdk(dotNetSdkSearchVersion, out var sdkVersion, out string? sdkPath))
             {
-                GD.PushError(".NET SDK 11.0.100 or newer within major 11 is required; no other major is supported.");
+                GD.PushError(".NET SDK 11.0.101 or newer within major 11 is required; no other major is supported.");
                 return;
             }
 

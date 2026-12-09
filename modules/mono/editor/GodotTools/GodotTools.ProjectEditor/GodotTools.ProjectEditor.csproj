@@ -3,7 +3,7 @@
   <PropertyGroup>
     <ProjectGuid>{A8CDAD94-C6D4-4B19-A7E7-76C53CC92984}</ProjectGuid>
     <TargetFramework>net11.0</TargetFramework>
-    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
     <RollForward>LatestPatch</RollForward>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>

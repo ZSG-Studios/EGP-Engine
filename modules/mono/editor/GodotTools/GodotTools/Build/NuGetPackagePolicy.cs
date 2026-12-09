@@ -23,8 +23,8 @@ namespace GodotTools.Build
             JsonElement root = manifest.RootElement;
             if (root.GetProperty("schema").GetInt32() != 1 ||
                 root.GetProperty("framework").GetString() != "net11.0" ||
-                root.GetProperty("sdk").GetString() != "11.0.100" ||
-                root.GetProperty("runtime").GetString() != "11.0.0" ||
+                root.GetProperty("sdk").GetString() != "11.0.101" ||
+                root.GetProperty("runtime").GetString() != "11.0.1" ||
                 root.GetProperty("version").GetString() != expectedVersion)
                 throw new InvalidDataException("Godot .NET 11 package manifest contract mismatch.");
 

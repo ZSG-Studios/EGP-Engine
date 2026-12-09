@@ -141,7 +141,7 @@ bool try_get_dotnet_root_from_command_line(String &r_dotnet_root) {
 
 	for (const String &sdk : sdks) {
 		// The format of the SDK lines is:
-		// 11.0.100 [/usr/share/dotnet/sdk]
+		// 11.0.101 [/usr/share/dotnet/sdk]
 		String version_string = sdk.get_slice(" ", 0);
 		// The bracketed SDK directory may contain spaces (for example Program Files).
 		String path = sdk.substr(version_string.length()).strip_edges();
@@ -158,7 +158,7 @@ bool try_get_dotnet_root_from_command_line(String &r_dotnet_root) {
 		}
 
 		// EGP products require a stable .NET 11 SDK; never select another major.
-		if (version.major != 11 || !version.prerelease.is_empty() || version < godotsharp::SemVer(11, 0, 100, "", "")) {
+		if (version.major != 11 || !version.prerelease.is_empty() || version < godotsharp::SemVer(11, 0, 101, "", "")) {
 			continue;
 		}
 
@@ -455,7 +455,7 @@ godot_plugins_initialize_fn initialize_hostfxr_and_godot_plugins(bool &r_runtime
 
 	if (load_assembly_and_get_function_pointer == nullptr) {
 		// Show a message box to the user to make the problem explicit (and explain a potential crash).
-		show_dotnet_alert(TTR("Unable to load .NET runtime, no compatible version was found.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
+		show_dotnet_alert(TTR("Unable to load .NET runtime, no compatible version was found.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.101 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
 		ERR_FAIL_V_MSG(nullptr, ".NET: Failed to load compatible .NET runtime");
 	}
 
@@ -684,7 +684,7 @@ void GDMono::initialize() {
 #else
 
 		// Show a message box to the user to make the problem explicit (and explain a potential crash).
-		show_dotnet_alert(TTR("Unable to load .NET runtime, specifically hostfxr.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.100 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
+		show_dotnet_alert(TTR("Unable to load .NET runtime, specifically hostfxr.\nStartup cannot continue without a compatible .NET 11 runtime.\n\nPlease install the .NET SDK 11.0.101 (major 11 only) from https://get.dot.net and restart Godot."), TTR("Failed to load .NET runtime"));
 		ERR_FAIL_MSG(".NET: Failed to load hostfxr");
 #endif
 	}

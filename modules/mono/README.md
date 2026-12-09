@@ -1,7 +1,7 @@
 # Build the EGP editor and .NET SDK
 
 Run these commands from the EnhancedGodotProject workspace root, using the
-project-pinned xmake executable and .NET 11.0.100 (runtime 11.0.0; major 11 only). First-party build orchestration
+project-pinned xmake executable and .NET 11.0.101 (runtime 11.0.1; major 11 only). First-party build orchestration
 lives in `egp-tools/xmake/managed`; Microsoft .NET remains the compiler and
 NuGet SDK/package toolchain. The shipped `.csproj`, `.props`, `.targets` and
 IDE interfaces remain product contracts.

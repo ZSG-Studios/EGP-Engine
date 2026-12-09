@@ -1,7 +1,7 @@
 # Windows distribution artifacts
 
 EGP supports Windows x64 Mono with Vulkan and Forward+. This .NET 11-only
-successor qualifies SDK 11.0.100 and runtime 11.0.0 with net11.0 managed products;
+successor qualifies SDK 11.0.101 and runtime 11.0.1 with net11.0 managed products;
 production admission is stable major 11 at those minimums, with SDK latestPatch
 and runtime LatestPatch policy;
 there is no .NET 10 fallback. Consume the matching receipt-bound editor bundle,

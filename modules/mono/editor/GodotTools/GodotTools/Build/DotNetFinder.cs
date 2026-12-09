@@ -10,13 +10,13 @@ namespace GodotTools.Build
 {
     public static class DotNetFinder
     {
-        public static readonly Version MinimumSdkVersion = new Version(11, 0, 100);
+        public static readonly Version MinimumSdkVersion = new Version(11, 0, 101);
 
         public static ProcessStartInfo CreateSdkProcessStartInfo()
         {
             string? executable = FindDotNetExe();
             if (executable == null || !TryFindDotNetSdk(executable, MinimumSdkVersion, out _, out string? sdkPath))
-                throw new InvalidOperationException("A stable .NET SDK 11.0.1xx (11.0.100/latestPatch) is required.");
+                throw new InvalidOperationException("A stable .NET SDK 11.0.1xx (11.0.101/latestPatch) is required.");
 
             using (var runtime = new Process())
             {
@@ -35,11 +35,11 @@ namespace GodotTools.Build
                     string[] parts = line.Trim().Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
                     if (parts.Length == 3 && parts[0] == "Microsoft.NETCore.App" &&
                         Version.TryParse(parts[1], out var candidate) && candidate.Major == 11 &&
-                        candidate >= new Version(11, 0, 0))
+                        candidate >= new Version(11, 0, 1))
                         admitted = true;
                 }
                 if (runtime.ExitCode != 0 || !admitted)
-                    throw new InvalidOperationException("The selected dotnet executable requires stable .NET runtime 11.0.0 or newer within major 11.");
+                    throw new InvalidOperationException("The selected dotnet executable requires stable .NET runtime 11.0.1 or newer within major 11.");
             }
 
             string cli = Path.Combine(sdkPath, "dotnet.dll");
@@ -139,7 +139,7 @@ namespace GodotTools.Build
 
                 // Keep the same stable 11.0.1xx feature band as global.json/latestPatch.
                 if (lineVersion.Major != 11 || lineVersion.Minor != 0 ||
-                    lineVersion.Build < 100 || lineVersion.Build >= 200 || lineVersion.Revision != -1 ||
+                    lineVersion.Build < 101 || lineVersion.Build >= 200 || lineVersion.Revision != -1 ||
                     lineVersion < expectedVersion)
                     continue;
 

@@ -26,7 +26,7 @@ namespace GodotTools.ProjectEditor
             var mainGroup = root.AddPropertyGroup();
             mainGroup.AddProperty("TargetFramework", GodotMinimumRequiredTfm);
 
-            mainGroup.AddProperty("RuntimeFrameworkVersion", "11.0.0");
+            mainGroup.AddProperty("RuntimeFrameworkVersion", "11.0.1");
             mainGroup.AddProperty("RollForward", "LatestPatch");
             mainGroup.AddProperty("TargetLatestRuntimePatch", "false");
 

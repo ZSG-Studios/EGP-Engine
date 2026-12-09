@@ -190,9 +190,9 @@ namespace GodotTools.Build
                 arguments.Add("-p:" + (string)customProperty);
             }
 
-            // The exported runtime closure is .NET 11.0.0, never a different major.
+            // The exported runtime closure is .NET 11.0.1, never a different major.
             arguments.Add("-p:TargetFramework=net11.0");
-            arguments.Add("-p:RuntimeFrameworkVersion=11.0.0");
+            arguments.Add("-p:RuntimeFrameworkVersion=11.0.1");
             arguments.Add("-p:TargetLatestRuntimePatch=false");
             arguments.Add("-p:RollForward=LatestPatch");
 
@@ -253,9 +253,9 @@ namespace GodotTools.Build
                 arguments.Add("-p:" + (string)customProperty);
             }
 
-            // The exported runtime closure is .NET 11.0.0, never a different major.
+            // The exported runtime closure is .NET 11.0.1, never a different major.
             arguments.Add("-p:TargetFramework=net11.0");
-            arguments.Add("-p:RuntimeFrameworkVersion=11.0.0");
+            arguments.Add("-p:RuntimeFrameworkVersion=11.0.1");
             arguments.Add("-p:TargetLatestRuntimePatch=false");
             arguments.Add("-p:RollForward=LatestPatch");
 
