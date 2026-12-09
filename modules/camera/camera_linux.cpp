@@ -48,7 +48,8 @@ void CameraLinux::camera_thread_func(void *p_camera_linux) {
 void CameraLinux::_update_devices() {
 	while (!exit_flag.is_set()) {
 		{
-			MutexLock lock(camera_mutex);
+			// The base accessors read `feeds` under the same mutex from other threads.
+			MutexLock lock(feeds_mutex);
 
 			for (int i = feeds.size() - 1; i >= 0; i--) {
 				Ref<CameraFeedLinux> feed = (Ref<CameraFeedLinux>)feeds[i];

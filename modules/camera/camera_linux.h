@@ -39,7 +39,6 @@ class CameraLinux : public CameraServer {
 private:
 	SafeFlag exit_flag;
 	Thread camera_thread;
-	Mutex camera_mutex;
 
 	static void camera_thread_func(void *p_camera_linux);
 

@@ -59,16 +59,19 @@ struct Array { void push_back(const Dictionary &) {} };
 struct RID {};
 struct SafeFlag { bool value=false; bool is_set() const { return value; } void set() {value=true;} void clear(){value=false;} };
 struct Thread { bool started=false; Thread(){++threads_live;} ~Thread(){--threads_live;} int start(void(*)(void*),void*){started=true;return 0;} bool is_started()const{return started;} void wait_to_finish(){} };
-struct Mutex {}; struct MutexLock { explicit MutexLock(Mutex&){} };
+struct Mutex { int depth=0; }; struct MutexLock { Mutex &m; explicit MutexLock(Mutex&p):m(p){++m.depth;} ~MutexLock(){--m.depth;} };
+extern int locked_mutations, unlocked_mutations;
 template<class T> struct Ref { T *ptr=nullptr; Ref()=default; Ref(T*p):ptr(p){} bool is_null()const{return !ptr;} T *operator->()const{return ptr;} };
 class CameraFeedLinux;
 struct CameraServer {
  static constexpr int FEED_IMAGES=2;
  static constexpr const char *feeds_updated_signal_name="feeds_updated";
  std::vector<Ref<CameraFeedLinux>> feeds;
+ Mutex feeds_mutex;
+ void note_mutation(){ if(feeds_mutex.depth>0) ++locked_mutations; else ++unlocked_mutations; }
  bool monitoring_feeds=false;
  virtual void set_monitoring_feeds(bool b){monitoring_feeds=b;}
- void remove_feed(Ref<CameraFeedLinux>){} void add_feed(Ref<CameraFeedLinux>){}
+ void remove_feed(Ref<CameraFeedLinux>){note_mutation();} void add_feed(Ref<CameraFeedLinux>){note_mutation();}
  template<class... A> void call_deferred(A...){}
 };
 struct CameraFeed {
@@ -98,7 +101,7 @@ public:
 };
 class CameraLinux:public CameraServer {
 public:
- SafeFlag exit_flag; Thread camera_thread; Mutex camera_mutex;
+ SafeFlag exit_flag; Thread camera_thread;
  static void camera_thread_func(void*); void _update_devices(); bool _has_device(const String&);
  void _add_device(const String&); int _open_device(const String&); bool _is_active(const String&);
  bool _is_video_capture_device(int); bool _can_query_format(int,int); void set_monitoring_feeds(bool); ~CameraLinux();
@@ -113,6 +116,7 @@ HARNESS = r'''
 #include <sys/mman.h>
 #include <unistd.h>
 int arrays_live=0,threads_live=0,decoders_live=0;
+int locked_mutations=0,unlocked_mutations=0;
 extern "C" void __real_free(void*);
 void *operator new[](size_t n) {++arrays_live;return std::malloc(n);}
 void operator delete[](void*p) noexcept {if(p){--arrays_live;__real_free(p);}}
@@ -156,6 +160,13 @@ static bool clean(){return fds.empty()&&mappings.empty()&&arrays_live==0&&decode
 int main(int argc,char**argv){
  if(argc!=2)return 2;std::string which=argv[1];bool ok=true;
  if(which.rfind("scan",0)==0){CameraLinux camera;monitor=&camera;fault=which=="scan-failure"?"scan":which;camera._update_devices();monitor=nullptr;ok=scan_allocations.empty()&&invalid_free==0;}
+ else if(which=="locked-removal"){
+  // A feed whose device has gone is removed by the worker; the removal must happen
+  // while the server's shared feed mutex is held, and the mutex must be released after.
+  CameraLinux camera;CameraFeedLinux *gone=new CameraFeedLinux("synthetic-gone-camera");camera.feeds.push_back(Ref<CameraFeedLinux>(gone));
+  monitor=&camera;fault="scan-empty";camera._update_devices();monitor=nullptr;fault="";
+  ok=locked_mutations==1&&unlocked_mutations==0&&camera.feeds_mutex.depth==0&&scan_allocations.empty()&&invalid_free==0;delete gone;
+ }
  else if(which=="querycap"){
   fault="querycap";for(int i=0;i<32;++i){CameraFeedLinux feed("synthetic-camera");}ok=clean();
  }else{
@@ -173,7 +184,7 @@ int main(int argc,char**argv){
  return ok?0:1;
 }
 '''
-CASES = ('scan-failure', 'scan-empty', 'scan-success', 'querycap', 'open',
+CASES = ('scan-failure', 'scan-empty', 'scan-success', 'locked-removal', 'querycap', 'open',
          'request', 'short', 'query0', 'query1', 'map0', 'map1',
          'queue0', 'queue1', 'stream', 'success')
 
@@ -205,7 +216,19 @@ def main():
     command = [args.cxx, '-std=c++17', '-O0', '-g', '-ftrivial-auto-var-init=pattern',
                '-I', str(out), str(out / 'harness.cpp'),
                *['-Wl,--wrap=' + name for name in wraps], '-o', str(executable)]
-    receipt = {'schema': 1, 'inputs': inputs, 'compile': command,
+    # The harness stubs the base server, so check its real source directly: every
+    # accessor of the feed list must take the shared mutex the Linux worker holds.
+    server_source = args.camera_source.resolve().parents[1] / 'servers/camera/camera_server.cpp'
+    server_text = server_source.read_text()
+    unlocked = []
+    for method in ('get_free_id', 'get_feed_index', 'get_feed_by_id', 'add_feed', 'remove_feed',
+                   'get_feed', 'get_feed_count', 'get_feeds'):
+        start = server_text.index('CameraServer::' + method + '(')
+        body = server_text[start:server_text.index('\n}\n', start)]
+        if 'MutexLock lock(feeds_mutex);' not in body:
+            unlocked.append(method)
+    inputs['camera_server.cpp'] = hashlib.sha256(server_source.read_bytes()).hexdigest()
+    receipt = {'schema': 1, 'inputs': inputs, 'compile': command, 'unlocked_feed_accessors': unlocked,
                'seam': 'full production cpp inclusion; interface-only engine stubs; real linker syscall wraps',
                'device_access': False, 'cases': []}
     with (out / 'compile.log').open('wb') as log:
@@ -219,7 +242,7 @@ def main():
             row = {'case': case, 'pid': process.pid, 'exit': process.returncode,
                    'stdout': stdout.decode(), 'stderr': stderr.decode()}
             receipt['cases'].append(row)
-    receipt['state'] = ('PASS' if receipt['compile_exit'] == 0 and
+    receipt['state'] = ('PASS' if receipt['compile_exit'] == 0 and not unlocked and
                         all(row['exit'] == 0 for row in receipt['cases']) else 'FAIL')
     (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt))

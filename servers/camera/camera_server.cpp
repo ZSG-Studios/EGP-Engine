@@ -73,6 +73,7 @@ void CameraServer::set_monitoring_feeds(bool p_monitoring_feeds) {
 }
 
 int CameraServer::get_free_id() {
+	MutexLock lock(feeds_mutex);
 	bool id_exists = true;
 	int newid = 0;
 
@@ -92,6 +93,7 @@ int CameraServer::get_free_id() {
 
 int CameraServer::get_feed_index(int p_id) {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, -1, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
+	MutexLock lock(feeds_mutex);
 
 	for (int i = 0; i < feeds.size(); i++) {
 		if (feeds[i]->get_id() == p_id) {
@@ -104,6 +106,7 @@ int CameraServer::get_feed_index(int p_id) {
 
 Ref<CameraFeed> CameraServer::get_feed_by_id(int p_id) {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, nullptr, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
+	MutexLock lock(feeds_mutex);
 
 	int index = get_feed_index(p_id);
 
@@ -116,6 +119,7 @@ Ref<CameraFeed> CameraServer::get_feed_by_id(int p_id) {
 
 void CameraServer::add_feed(const Ref<CameraFeed> &p_feed) {
 	ERR_FAIL_COND(p_feed.is_null());
+	MutexLock lock(feeds_mutex);
 
 	// add our feed
 	feeds.push_back(p_feed);
@@ -127,6 +131,7 @@ void CameraServer::add_feed(const Ref<CameraFeed> &p_feed) {
 }
 
 void CameraServer::remove_feed(const Ref<CameraFeed> &p_feed) {
+	MutexLock lock(feeds_mutex);
 	for (int i = 0; i < feeds.size(); i++) {
 		if (feeds[i] == p_feed) {
 			int feed_id = p_feed->get_id();
@@ -145,6 +150,7 @@ void CameraServer::remove_feed(const Ref<CameraFeed> &p_feed) {
 
 Ref<CameraFeed> CameraServer::get_feed(int p_index) {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, nullptr, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
+	MutexLock lock(feeds_mutex);
 	ERR_FAIL_INDEX_V(p_index, feeds.size(), nullptr);
 
 	return feeds[p_index];
@@ -152,11 +158,13 @@ Ref<CameraFeed> CameraServer::get_feed(int p_index) {
 
 int CameraServer::get_feed_count() {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, 0, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
+	MutexLock lock(feeds_mutex);
 	return feeds.size();
 }
 
 TypedArray<CameraFeed> CameraServer::get_feeds() {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, {}, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
+	MutexLock lock(feeds_mutex);
 	TypedArray<CameraFeed> return_feeds;
 	int cc = get_feed_count();
 	return_feeds.resize(cc);

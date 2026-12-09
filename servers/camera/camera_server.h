@@ -67,6 +67,8 @@ protected:
 
 	bool monitoring_feeds = false;
 	Vector<Ref<CameraFeed>> feeds;
+	// Guards `feeds`. Platform servers that change the list from a worker thread hold it too.
+	mutable Mutex feeds_mutex;
 
 	static CameraServer *singleton;
 
