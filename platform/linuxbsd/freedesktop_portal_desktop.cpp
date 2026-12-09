@@ -177,7 +177,7 @@ uint32_t FreeDesktopPortalDesktop::get_appearance_color_scheme() {
 }
 
 Color FreeDesktopPortalDesktop::get_appearance_accent_color() {
-	if (unsupported) {
+	if (unsupported || !is_settings_supported()) {
 		return Color(0, 0, 0, 0);
 	}
 
