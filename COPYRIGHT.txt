@@ -191,7 +191,8 @@ License: Expat
 Files: thirdparty/accesskit/*
 Comment: AccessKit
 Copyright: 2023, The AccessKit Authors.
-License: Expat
+ 2015, The Chromium Authors.
+License: Expat and BSD-3-clause
 
 Files: thirdparty/amd-fsr/*
 Comment: AMD FidelityFX Super Resolution

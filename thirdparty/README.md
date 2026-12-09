@@ -9,12 +9,13 @@ readability.
 
 - Upstream: https://github.com/AccessKit/accesskit-c
 - Version: 0.23.1 (8b6ed37c20ed4c59390e253407983333053662ba, 2026)
-- License: MIT
+- License: MIT (upstream offers MIT or Apache-2.0); parts derive from Chromium under a BSD-3-Clause license
 
 Files extracted from upstream source:
 
 - `include/accesskit.h`
 - `LICENSE-MIT`
+- `LICENSE.chromium`
 
 
 ## amd-fsr
