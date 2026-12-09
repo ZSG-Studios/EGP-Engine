@@ -10,6 +10,26 @@ Frozen qualification uses SDK **11.0.100**, runtime **11.0.0** and managed produ
 
 The native engine xmake graph does not select a .NET SDK or generate managed target frameworks: the matching integration managed lane and `modules/mono` own those operations. The exact shared build-tool contract is recorded in [`xmake/dotnet-contract.json`](xmake/dotnet-contract.json). The formatter validates the selected stable-major-11 SDK and runtime before invoking any managed tool. Set `EGP_DOTNET` to an absolute qualified dotnet host path when selecting an isolated installation.
 
+## EGP 0.1
+
+This repository is the engine and editor of [EnhancedGodotProject](https://github.com/ZSG-Studios/EnhancedGodotProject). Releases, install steps and the full feature list live there; see the [0.1 quick start](https://github.com/ZSG-Studios/EnhancedGodotProject#release-01-quick-start).
+
+What EGP changes in the engine:
+- **Rendering:** one shared Vulkan RenderingDevice with Forward+ (including SDFGI) on Windows x64 and Linux x86_64. Dummy rendering is for headless use only.
+- **Managed runtime:** CLR 11 / .NET 11 only, with GodotSharp, the editor tooling, source generators and the matching SDK NuGet packages.
+- **Removed for this profile:** GDScript, OpenGL/Compatibility, Direct3D 12, Metal, mobile and web platforms, and built-in multiplayer.
+- **Build:** xmake (`xmake.lua`, `xmake/`) orchestrated from the integration repository; there is no SCons entrypoint.
+- **EGP fixes:**
+  - managed strings that start with U+FEFF or U+FFFE now reach native code intact
+  - SDFGI falls back to the regular jump flood on devices with small compute workgroups
+  - `Godot.Collections.Array` can be disposed repeatedly
+  - lifetime, rendering and editor diagnostic repairs
+
+Policies:
+- [AI policy](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/AI-POLICY.md): AI tools may write code and open PRs; every AI-assisted commit must be useful, disclosed and reviewed line by line by a human maintainer.
+- [Upstream sync](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/UPSTREAM-SYNC.md): this repository tracks Godot `master` with a 24-hour commit sync, and EGP releases follow Godot releases 1–2 weeks behind.
+- [Contributing](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/CONTRIBUTING.md).
+
 ## Upstream Godot Engine
 
 The following describes upstream history and broader capabilities, not additional EGP platform support.

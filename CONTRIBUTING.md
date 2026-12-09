@@ -1,5 +1,8 @@
 # Contributors guidelines
 
+> [!NOTE]
+> **EGP-Engine contributions** follow the EGP [contributing guide](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/CONTRIBUTING.md) and [AI policy](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/AI-POLICY.md). AI tools may write code and open pull requests. Every AI-assisted commit must be useful, disclosed, and reviewed line by line by a human maintainer before merge. Keep changes to upstream files minimal so the [24-hour upstream sync](https://github.com/ZSG-Studios/EnhancedGodotProject/blob/main/UPSTREAM-SYNC.md) stays clean. Report EGP bugs in [EGP-Engine issues](https://github.com/ZSG-Studios/EGP-Engine/issues). The upstream Godot guidance below still applies to fixes you propose to Godot itself.
+
 This document summarizes the most important points for people interested in
 contributing to Godot, especially via bug reports or pull requests.
 
