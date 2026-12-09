@@ -7857,7 +7857,8 @@ Vector<Ref<EditorResourceConversionPlugin>> EditorNode::find_resource_conversion
 void EditorNode::_update_renderer_color() {
 	String rendering_method = renderer->get_selected_metadata();
 
-	const Color renderer_normal_color = theme->get_color(rendering_method + "_color", EditorStringName(Editor));
+	// The dummy backend has no renderer-specific accent; use the ordinary text color.
+	const Color renderer_normal_color = rendering_method == "dummy" ? theme->get_color(SceneStringName(font_color), EditorStringName(Editor)) : theme->get_color(rendering_method + "_color", EditorStringName(Editor));
 	const Color mono_color = theme->get_color(SNAME("mono_color"), EditorStringName(Editor));
 
 	renderer->add_theme_color_override(SceneStringName(font_color), renderer_normal_color);

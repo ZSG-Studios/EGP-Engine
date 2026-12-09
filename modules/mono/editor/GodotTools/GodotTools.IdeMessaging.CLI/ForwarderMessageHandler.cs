@@ -52,7 +52,10 @@ namespace GodotTools.IdeMessaging.CLI
         public async Task WriteLineToOutput(string eventName)
         {
             using (await outputWriteSem.UseAsync())
+            {
                 await outputWriter.WriteLineAsync($"======= {eventName} =======");
+                await outputWriter.FlushAsync();
+            }
         }
     }
 }
