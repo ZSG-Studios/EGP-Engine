@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Device-free Linux fault regression using complete, unchanged production .cpps.
 
-Run on the build server, not on a developer host. Engine headers are replaced
+Run on the configured Linux build host (see EGP_VALIDATION_WSL_DISTRO below). Engine headers are replaced
 only in the isolated harness by narrow interface stubs; all camera lifecycle
 implementation is included verbatim. Linker --wrap intercepts every camera
 syscall, so no /dev scan, device open/ioctl/mmap, or real camera thread occurs.
@@ -195,8 +195,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cxx', default='g++')
     args = parser.parse_args()
-    if os.environ.get('WSL_DISTRO_NAME') != 'DevBuild-Fedora-45':
-        parser.error('Execution is server Fedora only; local AST review is allowed')
+    # EGP_VALIDATION_WSL_DISTRO names the WSL distribution this must run in. The default is
+    # the maintainers' build host; set it to an empty value to run on native Linux.
+    distro = os.environ.get('EGP_VALIDATION_WSL_DISTRO', 'DevBuild-Fedora-45')
+    if os.name != 'posix' or (distro and os.environ.get('WSL_DISTRO_NAME') != distro):
+        parser.error('Run on Linux in the configured build-host distribution '
+                     '(EGP_VALIDATION_WSL_DISTRO; empty admits native Linux)')
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     inputs = {}

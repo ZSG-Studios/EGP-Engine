@@ -1,6 +1,6 @@
 """Actual engine generator CLI body with a one-job graph and real image builder.
 
-Run only in owned dev-server scratch. The production CLI AST is executed verbatim;
+Run only in an owned scratch directory on the build host. The production CLI AST is executed verbatim;
 only broad graph discovery is replaced in memory to avoid a complete engine input
 tree. --generator permits a frozen predecessor with matching adjacent helpers.
 """
@@ -25,7 +25,7 @@ OPTIONS = None
 class GeneratorCliOwnership(unittest.TestCase):
     def setUp(self):
         if OPTIONS is None:
-            self.skipTest('Requires explicit frozen generator and assigned dev-server scratch')
+            self.skipTest('Requires an explicit generator and an assigned scratch directory')
         self.script = OPTIONS.generator
         spec = importlib.util.spec_from_file_location('generator_cli_subject', self.script)
         self.generator = importlib.util.module_from_spec(spec)
@@ -164,7 +164,7 @@ if __name__ == '__main__':
     parser.add_argument('--scratch', type=Path, required=True)
     OPTIONS, remaining = parser.parse_known_args()
     if not OPTIONS.scratch.is_absolute():
-        parser.error('Use absolute assigned dev-server scratch')
+        parser.error('Use an absolute assigned scratch directory')
     OPTIONS.generator = OPTIONS.generator.resolve()
     OPTIONS.scratch.mkdir(parents=True, exist_ok=True)
     unittest.main(argv=[sys.argv[0], *remaining])
