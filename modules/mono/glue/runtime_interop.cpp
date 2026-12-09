@@ -942,6 +942,11 @@ bool godotsharp_variant_equals(const godot_variant *p_a, const godot_variant *p_
 
 void godotsharp_string_new_with_utf16_chars(String *r_dest, const char16_t *p_contents) {
 	memnew_placement(r_dest, String());
+	// Managed strings are decoded UTF-16 data, not a byte stream: a leading
+	// U+FEFF/U+FFFE is a character, so keep it instead of treating it as a BOM.
+	while (p_contents && (*p_contents == 0xfeff || *p_contents == 0xfffe)) {
+		*r_dest += char32_t(*p_contents++);
+	}
 	r_dest->append_utf16(p_contents);
 }
 
