@@ -72,8 +72,8 @@ private:
     uint16  m_nameid,           // Name table id for feature name
             m_numSet;           // number of values (number of entries in m_nameValues)
     flags_t m_flags;            // feature flags see FeatureRef::flags_t.
-    byte    m_bits,             // how many bits to shift the value into place
-            m_index;            // index into the array to find the ulong to mask
+    byte    m_bits;             // how many bits to shift the value into place
+    uint16  m_index;            // index into the array to find the ulong to mask
 
 private:        //unimplemented
     FeatureRef& operator=(const FeatureRef&);
