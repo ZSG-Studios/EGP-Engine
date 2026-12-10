@@ -74,39 +74,39 @@ public:
 
 	virtual JPH::TransformedShape GetSubShapeTransformedShape(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_position_com, JPH::QuatArg p_rotation, JPH::Vec3Arg p_scale, JPH::SubShapeID &p_remainder) const override { ERR_FAIL_V_MSG(JPH::TransformedShape(), "Not implemented."); }
 
-	virtual void GetSubmergedVolume(JPH::Mat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, const JPH::Plane &p_surface, float &p_total_volume, float &p_submerged_volume, JPH::Vec3 &p_center_of_buoyancy JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg p_base_offset)) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void GetSubmergedVolume([[maybe_unused]] JPH::Mat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] const JPH::Plane &p_surface, [[maybe_unused]] float &p_total_volume, [[maybe_unused]] float &p_submerged_volume, [[maybe_unused]] JPH::Vec3 &p_center_of_buoyancy JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg p_base_offset)) const override { ERR_FAIL_MSG("Not implemented."); }
 
 	virtual const JPH::ConvexShape::Support *GetSupportFunction(JPH::ConvexShape::ESupportMode p_mode, JPH::ConvexShape::SupportBuffer &p_buffer, JPH::Vec3Arg p_scale) const override;
 
 #ifdef JPH_DEBUG_RENDERER
-	virtual void Draw(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, JPH::ColorArg p_color, bool p_use_material_colors, bool p_draw_wireframe) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void Draw([[maybe_unused]] JPH::DebugRenderer *p_renderer, [[maybe_unused]] JPH::RMat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] JPH::ColorArg p_color, [[maybe_unused]] bool p_use_material_colors, [[maybe_unused]] bool p_draw_wireframe) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void DrawGetSupportFunction(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, JPH::ColorArg p_color, bool p_draw_support_direction) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void DrawGetSupportFunction([[maybe_unused]] JPH::DebugRenderer *p_renderer, [[maybe_unused]] JPH::RMat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] JPH::ColorArg p_color, [[maybe_unused]] bool p_draw_support_direction) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void DrawGetSupportingFace(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void DrawGetSupportingFace([[maybe_unused]] JPH::DebugRenderer *p_renderer, [[maybe_unused]] JPH::RMat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale) const override { ERR_FAIL_MSG("Not implemented."); }
 #endif
 
-	virtual bool CastRay(const JPH::RayCast &p_ray, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::RayCastResult &p_hit) const override { ERR_FAIL_V_MSG(false, "Not implemented."); }
+	virtual bool CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::RayCastResult &p_hit) const override { ERR_FAIL_V_MSG(false, "Not implemented."); }
 
-	virtual void CastRay(const JPH::RayCast &p_ray, const JPH::RayCastSettings &p_ray_cast_settings, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::CastRayCollector &p_collector, const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::RayCastSettings &p_ray_cast_settings, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CastRayCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void CollidePoint(JPH::Vec3Arg p_point, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::CollidePointCollector &p_collector, const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void CollidePoint([[maybe_unused]] JPH::Vec3Arg p_point, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CollidePointCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void CollideSoftBodyVertices(JPH::Mat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, const JPH::CollideSoftBodyVertexIterator &p_vertices, JPH::uint p_num_vertices, int p_colliding_shape_index) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void CollideSoftBodyVertices([[maybe_unused]] JPH::Mat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] const JPH::CollideSoftBodyVertexIterator &p_vertices, [[maybe_unused]] JPH::uint p_num_vertices, [[maybe_unused]] int p_colliding_shape_index) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void CollectTransformedShapes(const JPH::AABox &p_box, JPH::Vec3Arg p_position_com, JPH::QuatArg p_rotation, JPH::Vec3Arg p_scale, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::TransformedShapeCollector &p_collector, const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void CollectTransformedShapes([[maybe_unused]] const JPH::AABox &p_box, [[maybe_unused]] JPH::Vec3Arg p_position_com, [[maybe_unused]] JPH::QuatArg p_rotation, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::TransformedShapeCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void TransformShape(JPH::Mat44Arg p_center_of_mass_transform, JPH::TransformedShapeCollector &p_collector) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void TransformShape([[maybe_unused]] JPH::Mat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::TransformedShapeCollector &p_collector) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual void GetTrianglesStart(JPH::Shape::GetTrianglesContext &p_context, const JPH::AABox &p_box, JPH::Vec3Arg p_position_com, JPH::QuatArg p_rotation, JPH::Vec3Arg p_scale) const override { ERR_FAIL_MSG("Not implemented."); }
+	virtual void GetTrianglesStart([[maybe_unused]] JPH::Shape::GetTrianglesContext &p_context, [[maybe_unused]] const JPH::AABox &p_box, [[maybe_unused]] JPH::Vec3Arg p_position_com, [[maybe_unused]] JPH::QuatArg p_rotation, [[maybe_unused]] JPH::Vec3Arg p_scale) const override { ERR_FAIL_MSG("Not implemented."); }
 
-	virtual int GetTrianglesNext(JPH::Shape::GetTrianglesContext &p_context, int p_max_triangles_requested, JPH::Float3 *p_triangle_vertices, const JPH::PhysicsMaterial **p_materials = nullptr) const override { ERR_FAIL_V_MSG(0, "Not implemented."); }
+	virtual int GetTrianglesNext([[maybe_unused]] JPH::Shape::GetTrianglesContext &p_context, [[maybe_unused]] int p_max_triangles_requested, [[maybe_unused]] JPH::Float3 *p_triangle_vertices, [[maybe_unused]] const JPH::PhysicsMaterial **p_materials = nullptr) const override { ERR_FAIL_V_MSG(0, "Not implemented."); }
 
 	virtual JPH::Shape::Stats GetStats() const override { return JPH::Shape::Stats(sizeof(*this), 0); }
 
 	virtual float GetVolume() const override { ERR_FAIL_V_MSG(0.0f, "Not implemented."); }
 
-	virtual bool IsValidScale(JPH::Vec3Arg p_scale) const override { ERR_FAIL_V_MSG(false, "Not implemented."); }
+	virtual bool IsValidScale([[maybe_unused]] JPH::Vec3Arg p_scale) const override { ERR_FAIL_V_MSG(false, "Not implemented."); }
 
 	const JPH::ConvexShape &get_inner_shape() const { return inner_shape; }
 

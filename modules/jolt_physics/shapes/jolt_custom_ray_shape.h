@@ -88,13 +88,13 @@ public:
 	virtual void Draw(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, JPH::ColorArg p_color, bool p_use_material_colors, bool p_draw_wireframe) const override;
 #endif
 
-	virtual bool CastRay(const JPH::RayCast &p_ray, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::RayCastResult &p_hit) const override { return false; }
+	virtual bool CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::RayCastResult &p_hit) const override { return false; }
 
-	virtual void CastRay(const JPH::RayCast &p_ray, const JPH::RayCastSettings &p_ray_cast_settings, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::CastRayCollector &p_collector, const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
+	virtual void CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::RayCastSettings &p_ray_cast_settings, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CastRayCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
 
-	virtual void CollidePoint(JPH::Vec3Arg p_point, const JPH::SubShapeIDCreator &p_sub_shape_id_creator, JPH::CollidePointCollector &p_collector, const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
+	virtual void CollidePoint([[maybe_unused]] JPH::Vec3Arg p_point, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CollidePointCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
 
-	virtual void CollideSoftBodyVertices(JPH::Mat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, const JPH::CollideSoftBodyVertexIterator &p_vertices, JPH::uint p_num_vertices, int p_colliding_shape_index) const override {}
+	virtual void CollideSoftBodyVertices([[maybe_unused]] JPH::Mat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] const JPH::CollideSoftBodyVertexIterator &p_vertices, [[maybe_unused]] JPH::uint p_num_vertices, [[maybe_unused]] int p_colliding_shape_index) const override {}
 
 	virtual JPH::Shape::Stats GetStats() const override { return JPH::Shape::Stats(sizeof(*this), 0); }
 

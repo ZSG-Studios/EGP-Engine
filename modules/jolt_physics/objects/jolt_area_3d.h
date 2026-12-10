@@ -186,7 +186,7 @@ public:
 	virtual bool can_interact_with(const JoltSoftBody3D &p_other) const override;
 	virtual bool can_interact_with(const JoltArea3D &p_other) const override;
 
-	virtual Vector3 get_velocity_at_position(const Vector3 &p_position) const override { return Vector3(); }
+	virtual Vector3 get_velocity_at_position([[maybe_unused]] const Vector3 &p_position) const override { return Vector3(); }
 
 	virtual bool reports_contacts() const override { return false; }
 

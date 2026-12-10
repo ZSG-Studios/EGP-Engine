@@ -720,11 +720,11 @@ real_t JoltPhysicsServer3D::body_get_collision_priority(RID p_body) const {
 	return (real_t)body->get_collision_priority();
 }
 
-void JoltPhysicsServer3D::body_set_user_flags(RID p_body, uint32_t p_flags) {
+void JoltPhysicsServer3D::body_set_user_flags([[maybe_unused]] RID p_body, [[maybe_unused]] uint32_t p_flags) {
 	WARN_PRINT("Body user flags are not supported. Any such value will be ignored.");
 }
 
-uint32_t JoltPhysicsServer3D::body_get_user_flags(RID p_body) const {
+uint32_t JoltPhysicsServer3D::body_get_user_flags([[maybe_unused]] RID p_body) const {
 	return 0;
 }
 
@@ -912,11 +912,11 @@ int JoltPhysicsServer3D::body_get_max_contacts_reported(RID p_body) const {
 	return body->get_max_contacts_reported();
 }
 
-void JoltPhysicsServer3D::body_set_contacts_reported_depth_threshold(RID p_body, real_t p_threshold) {
+void JoltPhysicsServer3D::body_set_contacts_reported_depth_threshold([[maybe_unused]] RID p_body, [[maybe_unused]] real_t p_threshold) {
 	WARN_PRINT("Per-body contact depth threshold is not supported. Any such value will be ignored.");
 }
 
-real_t JoltPhysicsServer3D::body_get_contacts_reported_depth_threshold(RID p_body) const {
+real_t JoltPhysicsServer3D::body_get_contacts_reported_depth_threshold([[maybe_unused]] RID p_body) const {
 	return 0.0;
 }
 
@@ -1368,7 +1368,7 @@ void JoltPhysicsServer3D::joint_make_hinge(RID p_joint, RID p_body_a, const Tran
 	joint_owner.replace(p_joint, new_joint);
 }
 
-void JoltPhysicsServer3D::joint_make_hinge_simple(RID p_joint, RID p_body_a, const Vector3 &p_pivot_a, const Vector3 &p_axis_a, RID p_body_b, const Vector3 &p_pivot_b, const Vector3 &p_axis_b) {
+void JoltPhysicsServer3D::joint_make_hinge_simple([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_a, [[maybe_unused]] const Vector3 &p_pivot_a, [[maybe_unused]] const Vector3 &p_axis_a, [[maybe_unused]] RID p_body_b, [[maybe_unused]] const Vector3 &p_pivot_b, [[maybe_unused]] const Vector3 &p_axis_b) {
 	ERR_FAIL_MSG("Simple hinge joints are not supported when using Jolt Physics.");
 }
 
@@ -1684,7 +1684,7 @@ bool JoltPhysicsServer3D::is_flushing_queries() const {
 	return flushing_queries;
 }
 
-int JoltPhysicsServer3D::get_process_info(PS3DE::ProcessInfo p_process_info) {
+int JoltPhysicsServer3D::get_process_info([[maybe_unused]] PS3DE::ProcessInfo p_process_info) {
 	return 0;
 }
 

@@ -92,11 +92,11 @@ bool JoltMotionFilter3D::ShouldCollideLocked(const JPH::Body &p_jolt_body) const
 	return body_self.get_jolt_body()->GetCollisionGroup().CanCollide(p_jolt_body.GetCollisionGroup());
 }
 
-bool JoltMotionFilter3D::ShouldCollide(const JPH::Shape *p_jolt_shape, const JPH::SubShapeID &p_jolt_shape_id) const {
+bool JoltMotionFilter3D::ShouldCollide([[maybe_unused]] const JPH::Shape *p_jolt_shape, [[maybe_unused]] const JPH::SubShapeID &p_jolt_shape_id) const {
 	return true;
 }
 
-bool JoltMotionFilter3D::ShouldCollide(const JPH::Shape *p_jolt_shape_self, const JPH::SubShapeID &p_jolt_shape_id_self, const JPH::Shape *p_jolt_shape_other, const JPH::SubShapeID &p_jolt_shape_id_other) const {
+bool JoltMotionFilter3D::ShouldCollide(const JPH::Shape *p_jolt_shape_self, [[maybe_unused]] const JPH::SubShapeID &p_jolt_shape_id_self, [[maybe_unused]] const JPH::Shape *p_jolt_shape_other, [[maybe_unused]] const JPH::SubShapeID &p_jolt_shape_id_other) const {
 	if (collide_separation_ray) {
 		return true;
 	}

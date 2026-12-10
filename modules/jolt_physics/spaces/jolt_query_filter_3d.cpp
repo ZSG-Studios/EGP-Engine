@@ -73,7 +73,7 @@ bool JoltQueryFilter3D::ShouldCollide(JPH::ObjectLayer p_object_layer) const {
 	return (collision_mask & object_collision_layer) != 0;
 }
 
-bool JoltQueryFilter3D::ShouldCollide(const JPH::BodyID &p_body_id) const {
+bool JoltQueryFilter3D::ShouldCollide([[maybe_unused]] const JPH::BodyID &p_body_id) const {
 	return true;
 }
 

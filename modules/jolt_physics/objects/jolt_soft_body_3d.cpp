@@ -484,7 +484,7 @@ bool JoltSoftBody3D::can_interact_with(const JoltArea3D &p_other) const {
 	return p_other.can_interact_with(*this);
 }
 
-Vector3 JoltSoftBody3D::get_velocity_at_position(const Vector3 &p_position) const {
+Vector3 JoltSoftBody3D::get_velocity_at_position([[maybe_unused]] const Vector3 &p_position) const {
 	return Vector3();
 }
 
@@ -645,7 +645,7 @@ float JoltSoftBody3D::get_drag() const {
 	return 0.0f;
 }
 
-void JoltSoftBody3D::set_drag(float p_drag) {
+void JoltSoftBody3D::set_drag([[maybe_unused]] float p_drag) {
 	// Drag is not a thing in Jolt, and not supported by Godot Physics either.
 }
 

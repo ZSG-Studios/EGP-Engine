@@ -46,7 +46,7 @@ public:
 	virtual void set_data(const Variant &p_data) override;
 
 	virtual float get_margin() const override { return 0.0f; }
-	virtual void set_margin(float p_margin) override {}
+	virtual void set_margin([[maybe_unused]] float p_margin) override {}
 
 	virtual AABB get_aabb() const override;
 
