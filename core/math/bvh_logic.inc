@@ -65,7 +65,7 @@ BVHABB_CLASS _logic_abb_merge(const BVHABB_CLASS &p_left, const BVHABB_CLASS &p_
 // https://github.com/RandyGaul/qu3e
 // It is MODIFIED from qu3e version.
 // This is the only function used (and _logic_abb_merge helper function).
-uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) { // NOLINT(readability-identifier-naming)
+uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 	//return iA; // uncomment this to bypass balance
 
 	TNode *A = &_nodes[iA];
