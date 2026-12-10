@@ -128,7 +128,6 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 Error ZIPPacker::write_file(const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), FAILED, "ZIPPacker must be opened before use.");
 
-	ERR_FAIL_COND_V_MSG(p_data.size() > UINT32_MAX, ERR_INVALID_PARAMETER, "ZIPPacker cannot write more than 4 GiB in one call.");
 	return godot_zip_write_in_file(zf, p_data.ptr(), static_cast<uint64_t>(p_data.size())) == ZIP_OK ? OK : FAILED;
 }
 
@@ -189,8 +188,10 @@ Error ZIPPacker::add_directory(const String &p_path, BitField<FileAccess::UnixPe
 			0,
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 			1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-	zipCloseFileInZip(zf);
 	if (err != ZIP_OK) {
+		return FAILED;
+	}
+	if (zipCloseFileInZip(zf) != ZIP_OK) {
 		return FAILED;
 	}
 
