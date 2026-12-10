@@ -3721,7 +3721,7 @@ bool cvtt::Kernels::ConfigureBC7EncodingPlanFromFineTuningParams(BC7EncodingPlan
     {
         if (encodingPlan.seedPointsForShapeRGB[i] > 0)
         {
-            encodingPlan.rgbShapeList[encodingPlan.rgbNumShapesToEvaluate] = i;
+            encodingPlan.rgbShapeList[encodingPlan.rgbNumShapesToEvaluate] = static_cast<uint8_t>(i);
             encodingPlan.rgbNumShapesToEvaluate++;
         }
     }
@@ -3730,7 +3730,7 @@ bool cvtt::Kernels::ConfigureBC7EncodingPlanFromFineTuningParams(BC7EncodingPlan
     {
         if (encodingPlan.seedPointsForShapeRGBA[i] > 0)
         {
-            encodingPlan.rgbaShapeList[encodingPlan.rgbaNumShapesToEvaluate] = i;
+            encodingPlan.rgbaShapeList[encodingPlan.rgbaNumShapesToEvaluate] = static_cast<uint8_t>(i);
             encodingPlan.rgbaNumShapesToEvaluate++;
         }
     }

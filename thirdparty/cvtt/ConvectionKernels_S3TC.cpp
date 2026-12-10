@@ -183,7 +183,7 @@ void cvtt::Internal::S3TCComputer::TestSingleColor(uint32_t flags, const MUInt15
         for (int px = 0; px < 16; px++)
             ParallelMath::ConditionalSet(bestIndexes[px], better16, vindexes);
 
-        ParallelMath::ConditionalSet(bestRange, better16, ParallelMath::MakeUInt15(range));
+        ParallelMath::ConditionalSet(bestRange, better16, ParallelMath::MakeUInt15(static_cast<uint16_t>(range)));
     }
 }
 

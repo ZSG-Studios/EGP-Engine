@@ -167,14 +167,14 @@ namespace cvtt
         {
             for (int i = 0; i < kNumRGBShapes; i++)
             {
-                this->rgbShapeList[i] = i;
+                this->rgbShapeList[i] = static_cast<uint8_t>(i);
                 this->seedPointsForShapeRGB[i] = 4;
             }
             this->rgbNumShapesToEvaluate = kNumRGBShapes;
 
             for (int i = 0; i < kNumRGBAShapes; i++)
             {
-                this->rgbaShapeList[i] = i;
+                this->rgbaShapeList[i] = static_cast<uint8_t>(i);
                 this->seedPointsForShapeRGBA[i] = 4;
             }
             this->rgbaNumShapesToEvaluate = kNumRGBAShapes;
