@@ -101,24 +101,16 @@ PackedByteArray ZIPReader::read_file(const String &p_path, bool p_case_sensitive
 	ERR_FAIL_COND_V_MSG(err != UNZ_OK, PackedByteArray(), "Could not open file within zip archive.");
 
 	// Read the file info.
-	unz_file_info info;
-	err = unzGetCurrentFileInfo(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
+	unz_file_info64 info;
+	err = unzGetCurrentFileInfo64(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
 	ERR_FAIL_COND_V_MSG(err != UNZ_OK, PackedByteArray(), "Unable to read file information from zip archive.");
-	ERR_FAIL_COND_V_MSG(info.uncompressed_size > INT_MAX, PackedByteArray(), "File contents too large to read from zip archive (>2 GB).");
 
-	// Read the file data.
+	// Read the file data, with its 64-bit size.
 	PackedByteArray data;
-	data.resize(info.uncompressed_size);
-	uint8_t *buffer = data.ptrw();
-	int to_read = static_cast<int>(data.size());
-	while (to_read > 0) {
-		int bytes_read = unzReadCurrentFile(uzf, buffer, to_read);
-		ERR_FAIL_COND_V_MSG(bytes_read < 0, PackedByteArray(), "IO/zlib error reading file from zip archive.");
-		ERR_FAIL_COND_V_MSG(bytes_read == UNZ_EOF && to_read != 0, PackedByteArray(), "Incomplete file read from zip archive.");
-		DEV_ASSERT(bytes_read <= to_read);
-		buffer += bytes_read;
-		to_read -= bytes_read;
-	}
+	err = godot_unzip_read_current_file(uzf, info.uncompressed_size, data);
+	ERR_FAIL_COND_V_MSG(err == UNZ_INTERNALERROR, PackedByteArray(), "File contents too large to read from zip archive.");
+	ERR_FAIL_COND_V_MSG(err == UNZ_BADZIPFILE, PackedByteArray(), "Incomplete file read from zip archive.");
+	ERR_FAIL_COND_V_MSG(err != UNZ_OK, PackedByteArray(), "IO/zlib error reading file from zip archive.");
 
 	// Verify the data and return.
 	err = unzCloseCurrentFile(uzf);

@@ -49,7 +49,7 @@
 #include "scene/gui/separator.h"
 #include "scene/gui/split_container.h"
 
-static bool _is_zip_entry_symlink(const unz_file_info &p_info) {
+static bool _is_zip_entry_symlink(const unz_file_info64 &p_info) {
 	static constexpr uint32_t UNIX_FILE_TYPE_MASK = 0170000;
 	static constexpr uint32_t UNIX_FILE_TYPE_SYMLINK = 0120000;
 
@@ -133,9 +133,9 @@ void EditorAssetInstaller::open_asset(const String &p_path, bool p_autoskip_topl
 
 	while (ret == UNZ_OK) {
 		//get filename
-		unz_file_info info;
+		unz_file_info64 info;
 		char fname[16384];
-		unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+		unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 
 		String source_name = String::utf8(fname);
 
@@ -529,9 +529,9 @@ void EditorAssetInstaller::_install_asset() {
 
 	Ref<DirAccess> da = DirAccess::create(DirAccess::ACCESS_RESOURCES);
 	for (int idx = 0; ret == UNZ_OK; ret = unzGoToNextFile(pkg), idx++) {
-		unz_file_info info;
+		unz_file_info64 info;
 		char fname[16384];
-		ret = unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+		ret = unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 		if (ret != UNZ_OK) {
 			break;
 		}
@@ -558,16 +558,15 @@ void EditorAssetInstaller::_install_asset() {
 			da->make_dir_recursive(target_path);
 		} else {
 			Vector<uint8_t> uncomp_data;
-			uncomp_data.resize(info.uncompressed_size);
 
 			ret = unzOpenCurrentFile(pkg);
 			if (ret != UNZ_OK) {
 				failed_files.push_back(target_path);
 				continue;
 			}
-			int bytes_read = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
+			const int read_err = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
 			int close_err = unzCloseCurrentFile(pkg);
-			if (bytes_read < 0 || bytes_read != uncomp_data.size() || close_err != UNZ_OK) {
+			if (read_err != UNZ_OK || close_err != UNZ_OK) {
 				failed_files.push_back(target_path);
 				continue;
 			}

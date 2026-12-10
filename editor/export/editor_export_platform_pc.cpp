@@ -222,8 +222,8 @@ Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &, const String
 		}
 
 		// Read the file info.
-		unz_file_info info;
-		err = unzGetCurrentFileInfo(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
+		unz_file_info64 info;
+		err = unzGetCurrentFileInfo64(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
 		if (err != UNZ_OK) {
 			unzCloseCurrentFile(uzf);
 			unzClose(uzf);
@@ -232,25 +232,11 @@ Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &, const String
 		}
 
 		// Read the file data.
-		extracted_data.resize(info.uncompressed_size);
-		uint8_t *buffer = extracted_data.ptrw();
-		if (extracted_data.size() > INT32_MAX) {
+		if (godot_unzip_read_current_file(uzf, info.uncompressed_size, extracted_data) != UNZ_OK) {
 			unzCloseCurrentFile(uzf);
 			unzClose(uzf);
 			add_message(EXPORT_MESSAGE_WARNING, TTR("Prepare Templates"), vformat(TTR("Could not open debug symbols to export: \"%s\" \"%s\"."), p_symbols_path, p_zip_path));
 			return ERR_FILE_CANT_READ;
-		}
-		int to_read = static_cast<int>(extracted_data.size());
-		while (to_read > 0) {
-			int bytes_read_current = unzReadCurrentFile(uzf, buffer, to_read);
-			if (bytes_read_current < 0 || (bytes_read_current == UNZ_EOF && to_read != 0)) {
-				unzCloseCurrentFile(uzf);
-				unzClose(uzf);
-				add_message(EXPORT_MESSAGE_WARNING, TTR("Prepare Templates"), vformat(TTR("Could not open debug symbols to export: \"%s\" \"%s\"."), p_symbols_path, p_zip_path));
-				return ERR_FILE_CANT_READ;
-			}
-			buffer += bytes_read_current;
-			to_read -= bytes_read_current;
 		}
 
 		// Verify the data and return.

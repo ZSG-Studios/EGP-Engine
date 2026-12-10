@@ -242,9 +242,9 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 	String contents_dir;
 
 	while (ret == UNZ_OK) {
-		unz_file_info info;
+		unz_file_info64 info;
 		char fname[16384];
-		ret = unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+		ret = unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 		if (ret != UNZ_OK) {
 			break;
 		}
@@ -259,12 +259,11 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 
 		if (file.ends_with("version.txt")) {
 			Vector<uint8_t> uncomp_data;
-			uncomp_data.resize(info.uncompressed_size);
 
 			// Read.
 			unzOpenCurrentFile(pkg);
-			ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
-			ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
+			ret = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
+			ERR_BREAK_MSG(ret != UNZ_OK, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
 			unzCloseCurrentFile(pkg);
 
 			String data_str = String::utf8((const char *)uncomp_data.ptr(), static_cast<int>(uncomp_data.size()));
@@ -310,9 +309,9 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 	ret = unzGoToFirstFile(pkg);
 	while (ret == UNZ_OK) {
 		// Get filename.
-		unz_file_info info;
+		unz_file_info64 info;
 		char fname[16384];
-		ret = unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+		ret = unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 		if (ret != UNZ_OK) {
 			break;
 		}
@@ -335,12 +334,11 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 		}
 
 		Vector<uint8_t> uncomp_data;
-		uncomp_data.resize(info.uncompressed_size);
 
 		// Read
 		unzOpenCurrentFile(pkg);
-		ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
-		ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
+		ret = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
+		ERR_BREAK_MSG(ret != UNZ_OK, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
 		unzCloseCurrentFile(pkg);
 
 		String base_dir = file_path.get_base_dir().trim_suffix("/");
@@ -1426,9 +1424,9 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 	int idx = 0;
 	while (ret == UNZ_OK) {
 		// Get file path.
-		unz_file_info info;
+		unz_file_info64 info;
 		char fpath[16384];
-		ret = unzGetCurrentFileInfo(pkg, &info, fpath, 16384, nullptr, 0, nullptr, 0);
+		ret = unzGetCurrentFileInfo64(pkg, &info, fpath, 16384, nullptr, 0, nullptr, 0);
 		if (ret != UNZ_OK) {
 			break;
 		}
@@ -1438,12 +1436,12 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 
 		if (!path.ends_with("/")) {
 			Vector<uint8_t> uncomp_data;
-			uncomp_data.resize(info.uncompressed_size);
 
 			// Read.
 			unzOpenCurrentFile(pkg);
-			unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
+			const int read_err = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
 			unzCloseCurrentFile(pkg);
+			ERR_BREAK_MSG(read_err != UNZ_OK, vformat("An error occurred while attempting to read from file: %s.", path));
 
 			if (!dirs_tested.has(base_dir)) {
 				da->make_dir_recursive(build_dir.path_join(base_dir));
@@ -2016,8 +2014,8 @@ void TemplateDownloader::_download_completed() {
 		}
 
 		// Read the file info.
-		unz_file_info info;
-		err = unzGetCurrentFileInfo(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
+		unz_file_info64 info;
+		err = unzGetCurrentFileInfo64(uzf, &info, nullptr, 0, nullptr, 0, nullptr, 0);
 		if (err != UNZ_OK) {
 			unzCloseCurrentFile(uzf);
 			unzClose(uzf);
@@ -2026,25 +2024,11 @@ void TemplateDownloader::_download_completed() {
 		}
 
 		// Read the file data.
-		extracted_data.resize(info.uncompressed_size);
-		uint8_t *buffer = extracted_data.ptrw();
-		if (extracted_data.size() > INT32_MAX) {
+		if (godot_unzip_read_current_file(uzf, info.uncompressed_size, extracted_data) != UNZ_OK) {
 			unzCloseCurrentFile(uzf);
 			unzClose(uzf);
 			_download_failed(TTR("IO/zlib error reading file from ZIP archive."));
 			return;
-		}
-		int to_read = static_cast<int>(extracted_data.size());
-		while (to_read > 0) {
-			int bytes_read_current = unzReadCurrentFile(uzf, buffer, to_read);
-			if (bytes_read_current < 0 || (bytes_read_current == UNZ_EOF && to_read != 0)) {
-				unzCloseCurrentFile(uzf);
-				unzClose(uzf);
-				_download_failed(TTR("IO/zlib error reading file from ZIP archive."));
-				return;
-			}
-			buffer += bytes_read_current;
-			to_read -= bytes_read_current;
 		}
 
 		// Verify the data and return.

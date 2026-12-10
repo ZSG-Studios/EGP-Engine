@@ -40,6 +40,14 @@
 int godot_unzip_get_current_file_info(unzFile p_zip_file, unz_file_info64 &r_file_info, String &r_filepath);
 // Try to locate the file in the archive specified by the filepath (works with large paths and Unicode).
 int godot_unzip_locate_file(unzFile p_zip_file, const String &p_filepath, bool p_case_sensitive = true);
+// Read all of the current file, already opened with unzOpenCurrentFile, into r_data. p_uncompressed_size is the
+// 64-bit size from unzGetCurrentFileInfo64. Reads in chunks, so entries of 2 GiB or more work. Returns UNZ_OK,
+// UNZ_BADZIPFILE when the data ends before p_uncompressed_size, UNZ_INTERNALERROR when r_data cannot hold it,
+// or minizip's negative read error.
+int godot_unzip_read_current_file(unzFile p_zip_file, ZPOS64_T p_uncompressed_size, Vector<uint8_t> &r_data);
+// Write p_size bytes to the file open in p_zip_file, in chunks, so 4 GiB or more can be written at once
+// (zipWriteInFileInZip takes an unsigned int). Returns ZIP_OK or minizip's error.
+int godot_zip_write_in_file(zipFile p_zip_file, const uint8_t *p_data, uint64_t p_size);
 
 //
 

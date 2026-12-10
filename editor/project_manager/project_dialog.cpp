@@ -143,9 +143,9 @@ void ProjectDialog::_validate_path() {
 
 			int ret = unzGoToFirstFile(pkg);
 			while (ret == UNZ_OK) {
-				unz_file_info info;
+				unz_file_info64 info;
 				char fname[16384];
-				ret = unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+				ret = unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 				ERR_FAIL_COND_MSG(ret != UNZ_OK, "Failed to get current file info.");
 
 				String name = String::utf8(fname);
@@ -641,9 +641,9 @@ void ProjectDialog::ok_pressed() {
 			String zip_root;
 			int ret = unzGoToFirstFile(pkg);
 			while (ret == UNZ_OK) {
-				unz_file_info info;
+				unz_file_info64 info;
 				char fname[16384];
-				unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+				unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 				ERR_FAIL_COND_MSG(ret != UNZ_OK, "Failed to get current file info.");
 
 				String name = String::utf8(fname);
@@ -681,9 +681,9 @@ void ProjectDialog::ok_pressed() {
 			Vector<String> failed_files;
 			while (ret == UNZ_OK) {
 				//get filename
-				unz_file_info info;
+				unz_file_info64 info;
 				char fname[16384];
-				ret = unzGetCurrentFileInfo(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
+				ret = unzGetCurrentFileInfo64(pkg, &info, fname, 16384, nullptr, 0, nullptr, 0);
 				ERR_FAIL_COND_MSG(ret != UNZ_OK, "Failed to get current file info.");
 
 				String name = String::utf8(fname);
@@ -701,11 +701,10 @@ void ProjectDialog::ok_pressed() {
 					da->make_dir(path.path_join(rel_path));
 				} else { // File.
 					Vector<uint8_t> uncomp_data;
-					uncomp_data.resize(info.uncompressed_size);
 
 					unzOpenCurrentFile(pkg);
-					ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
-					ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", rel_path));
+					ret = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
+					ERR_BREAK_MSG(ret != UNZ_OK, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", rel_path));
 					unzCloseCurrentFile(pkg);
 
 					Ref<FileAccess> f = FileAccess::open(path.path_join(rel_path), FileAccess::WRITE);

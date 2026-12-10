@@ -557,7 +557,8 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 
 	zipFile zip = (zipFile)zd->zip;
 
-	zipOpenNewFileInZip(zip,
+	// zip64 = 1: an exported file can be 4 GiB or larger.
+	zipOpenNewFileInZip64(zip,
 			path.utf8().get_data(),
 			nullptr,
 			nullptr,
@@ -566,9 +567,10 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 			0,
 			nullptr,
 			Z_DEFLATED,
-			Z_DEFAULT_COMPRESSION);
+			Z_DEFAULT_COMPRESSION,
+			1);
 
-	zipWriteInFileInZip(zip, p_data.ptr(), static_cast<unsigned int>(p_data.size()));
+	godot_zip_write_in_file(zip, p_data.ptr(), static_cast<uint64_t>(p_data.size()));
 	zipCloseFileInZip(zip);
 
 	zd->file_count += 1;
@@ -2019,7 +2021,8 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUUUUUUUUUU0000000000ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 			zipfi.internal_fa = 0;
 
-			zipOpenNewFileInZip4(p_zip,
+			// zip64 = 1: an exported file can be 4 GiB or larger.
+			zipOpenNewFileInZip4_64(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,
 					nullptr,
@@ -2036,7 +2039,8 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 					nullptr,
 					0,
 					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
-					1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					1);
 
 			Ref<FileAccess> fa = FileAccess::open(dir.path_join(f), FileAccess::READ);
 			if (fa.is_null()) {

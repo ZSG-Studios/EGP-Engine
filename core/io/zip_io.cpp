@@ -72,6 +72,45 @@ int godot_unzip_locate_file(unzFile p_zip_file, const String &p_filepath, bool p
 	return err;
 }
 
+int godot_unzip_read_current_file(unzFile p_zip_file, ZPOS64_T p_uncompressed_size, Vector<uint8_t> &r_data) {
+	if (p_uncompressed_size > static_cast<ZPOS64_T>(INT64_MAX)) {
+		return UNZ_INTERNALERROR;
+	}
+	if (r_data.resize(static_cast<int64_t>(p_uncompressed_size)) != OK) {
+		return UNZ_INTERNALERROR;
+	}
+
+	uint8_t *buffer = r_data.ptrw();
+	ZPOS64_T remaining = p_uncompressed_size;
+	while (remaining > 0) {
+		// unzReadCurrentFile returns the byte count as an int, so read at most INT_MAX at a time.
+		const unsigned int chunk = static_cast<unsigned int>(MIN(remaining, static_cast<ZPOS64_T>(INT_MAX)));
+		const int bytes_read = unzReadCurrentFile(p_zip_file, buffer, chunk);
+		if (bytes_read < 0) {
+			return bytes_read;
+		}
+		if (bytes_read == 0) {
+			return UNZ_BADZIPFILE; // The entry's data ends before its recorded size.
+		}
+		buffer += bytes_read;
+		remaining -= static_cast<ZPOS64_T>(bytes_read);
+	}
+	return UNZ_OK;
+}
+
+int godot_zip_write_in_file(zipFile p_zip_file, const uint8_t *p_data, uint64_t p_size) {
+	while (p_size > 0) {
+		const unsigned int chunk = static_cast<unsigned int>(MIN(p_size, static_cast<uint64_t>(INT_MAX)));
+		const int err = zipWriteInFileInZip(p_zip_file, p_data, chunk);
+		if (err != ZIP_OK) {
+			return err;
+		}
+		p_data += chunk;
+		p_size -= chunk;
+	}
+	return ZIP_OK;
+}
+
 //
 
 void *zipio_open(voidpf p_opaque, const void *p_fname, int p_mode) {

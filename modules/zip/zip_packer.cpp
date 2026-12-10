@@ -102,7 +102,8 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 	zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUU UUUUUUUU 00000000 00ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 	zipfi.internal_fa = 0;
 
-	int err = zipOpenNewFileInZip4(zf,
+	// zip64 = 1: a file entry can be 4 GiB or larger.
+	int err = zipOpenNewFileInZip4_64(zf,
 			p_path.utf8().get_data(),
 			&zipfi,
 			nullptr,
@@ -119,7 +120,8 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 			nullptr,
 			0,
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
-			1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+			1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+			1);
 	return err == ZIP_OK ? OK : FAILED;
 }
 
@@ -127,7 +129,7 @@ Error ZIPPacker::write_file(const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), FAILED, "ZIPPacker must be opened before use.");
 
 	ERR_FAIL_COND_V_MSG(p_data.size() > UINT32_MAX, ERR_INVALID_PARAMETER, "ZIPPacker cannot write more than 4 GiB in one call.");
-	return zipWriteInFileInZip(zf, p_data.ptr(), static_cast<unsigned int>(p_data.size())) == ZIP_OK ? OK : FAILED;
+	return godot_zip_write_in_file(zf, p_data.ptr(), static_cast<uint64_t>(p_data.size())) == ZIP_OK ? OK : FAILED;
 }
 
 Error ZIPPacker::close_file() {
