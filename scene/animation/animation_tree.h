@@ -154,7 +154,7 @@ public:
 
 	friend class AnimationNodeBlendTree;
 
-	virtual void validate_node(const AnimationTree *p_tree, const StringName &p_path) const {}
+	virtual void validate_node([[maybe_unused]] const AnimationTree *p_tree, [[maybe_unused]] const StringName &p_path) const {}
 	// The time information is passed from upstream to downstream by AnimationMixer::PlaybackInfo::p_playback_info until AnimationNodeAnimation processes it.
 	// Conversely, AnimationNodeAnimation returns the processed result as NodeTimeInfo from downstream to upstream.
 	NodeTimeInfo _blend_node(ProcessState &p_process_state, AnimationNodeInstance &p_instance, AnimationNodeInstance &p_other, AnimationMixer::PlaybackInfo p_playback_info, FilterAction p_filter = FILTER_IGNORE, bool p_sync = true, bool p_test_only = false, real_t *r_activity = nullptr);
@@ -168,7 +168,7 @@ protected:
 
 	NodeTimeInfo process(ProcessState &p_process_state, AnimationNodeInstance &p_instance, const AnimationMixer::PlaybackInfo &p_playback_info, bool p_test_only = false);
 	// Virtualizing for especially AnimationNodeAnimation needs to take "backward" into account.
-	_FORCE_INLINE_ virtual double get_process_delta(AnimationNodeInstance &p_instance, const AnimationMixer::PlaybackInfo &p_playback_info) const {
+	_FORCE_INLINE_ virtual double get_process_delta([[maybe_unused]] AnimationNodeInstance &p_instance, const AnimationMixer::PlaybackInfo &p_playback_info) const {
 		return p_playback_info.delta;
 	}
 	virtual NodeTimeInfo _process(ProcessState &p_process_state, AnimationNodeInstance &p_instance, const AnimationMixer::PlaybackInfo &p_playback_info, bool p_test_only = false); // Main process.

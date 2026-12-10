@@ -205,7 +205,7 @@ void AnimationMixer::_animation_set_cache_update() {
 	emit_signal(SNAME("animation_list_changed"));
 }
 
-void AnimationMixer::_animation_added(const StringName &p_name, const StringName &p_library) {
+void AnimationMixer::_animation_added(const StringName &, const StringName &) {
 	_animation_set_cache_update();
 }
 
@@ -233,19 +233,19 @@ void AnimationMixer::_animation_renamed(const StringName &p_name, const StringNa
 	_rename_animation(from_name, to_name);
 }
 
-void AnimationMixer::_animation_changed(const StringName &p_name) {
+void AnimationMixer::_animation_changed(const StringName &) {
 	_clear_caches();
 }
 
-void AnimationMixer::_set_active(bool p_active) {
+void AnimationMixer::_set_active(bool) {
 	//
 }
 
-void AnimationMixer::_remove_animation(const StringName &p_name) {
+void AnimationMixer::_remove_animation(const StringName &) {
 	//
 }
 
-void AnimationMixer::_rename_animation(const StringName &p_from_name, const StringName &p_to_name) {
+void AnimationMixer::_rename_animation(const StringName &, const StringName &) {
 	//
 }
 
@@ -1125,7 +1125,7 @@ void AnimationMixer::_blend_init() {
 	}
 }
 
-bool AnimationMixer::_blend_pre_process(double p_delta, int p_track_count, const AHashMap<NodePath, int> &p_track_map) {
+bool AnimationMixer::_blend_pre_process(double, int, const AHashMap<NodePath, int> &) {
 	return true;
 }
 
@@ -2401,7 +2401,7 @@ void AnimationMixer::capture(const StringName &p_name, double p_duration, Tween:
 /* -- General functions ----------------------- */
 /* -------------------------------------------- */
 
-void AnimationMixer::_node_removed(Node *p_node) {
+void AnimationMixer::_node_removed(Node *) {
 	_clear_caches();
 }
 

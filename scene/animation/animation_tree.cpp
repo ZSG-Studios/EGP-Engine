@@ -347,7 +347,7 @@ AnimationNode::NodeTimeInfo AnimationNode::process(ProcessState &p_process_state
 	return nti;
 }
 
-AnimationNode::NodeTimeInfo AnimationNode::_process(ProcessState &p_process_state, AnimationNodeInstance &p_instance, const AnimationMixer::PlaybackInfo &p_playback_info, bool p_test_only) {
+AnimationNode::NodeTimeInfo AnimationNode::_process(ProcessState &, AnimationNodeInstance &, const AnimationMixer::PlaybackInfo &p_playback_info, bool p_test_only) {
 	double r_ret = 0.0;
 	GDVIRTUAL_CALL(_process, p_playback_info.time, p_playback_info.seeked, p_playback_info.is_external_seeking, p_test_only, r_ret);
 	NodeTimeInfo nti;
@@ -485,7 +485,7 @@ void AnimationNode::blend_animation_ex(const StringName &p_animation, double p_t
 	blend_animation(*tls_process_state, *current_instance, p_animation, info);
 }
 
-double AnimationNode::blend_node_ex(const StringName &p_sub_path, const Ref<AnimationNode> &p_node, double p_time, bool p_seek, bool p_is_external_seeking, real_t p_blend, FilterAction p_filter, bool p_sync, bool p_test_only) {
+double AnimationNode::blend_node_ex(const StringName &p_sub_path, const Ref<AnimationNode> &, double p_time, bool p_seek, bool p_is_external_seeking, real_t p_blend, FilterAction p_filter, bool p_sync, bool p_test_only) {
 	ERR_FAIL_NULL_V(tls_process_state, 0.0);
 	ERR_FAIL_NULL_V(current_instance, 0.0);
 
@@ -766,7 +766,7 @@ void AnimationTree::_tree_changed() {
 	properties_dirty = true;
 }
 
-void AnimationTree::_node_updated(const ObjectID &p_oid) {
+void AnimationTree::_node_updated(const ObjectID &) {
 	// This is for when the animation in AnimationNodeAnimation changes.
 	// or a connection in AnimationNodeBlendTree changes.
 

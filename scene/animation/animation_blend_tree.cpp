@@ -322,7 +322,7 @@ void AnimationNodeAnimation::set_backward(AnimationNodeInstance &p_instance, Pro
 	p_instance.set_parameter_backward(p_backward, p_process_state.is_testing);
 }
 
-bool AnimationNodeAnimation::is_backward(AnimationNodeInstance &p_instance, ProcessState &p_process_state) const {
+bool AnimationNodeAnimation::is_backward(AnimationNodeInstance &p_instance, ProcessState &) const {
 	return p_instance.get_parameter_backward();
 }
 

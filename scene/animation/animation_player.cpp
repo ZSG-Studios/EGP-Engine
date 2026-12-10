@@ -304,7 +304,7 @@ void AnimationPlayer::_blend_playback_data(double p_delta, bool p_started) {
 	}
 }
 
-bool AnimationPlayer::_blend_pre_process(double p_delta, int p_track_count, const AHashMap<NodePath, int> &p_track_map) {
+bool AnimationPlayer::_blend_pre_process(double p_delta, int, const AHashMap<NodePath, int> &) {
 	if (!playback.current.is_enabled) {
 		_set_process(false);
 		return false;

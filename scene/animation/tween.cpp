@@ -1001,6 +1001,6 @@ void AwaitTweener::_bind_methods() {
 	ClassDB::bind_vararg_method(METHOD_FLAGS_DEFAULT, "_signal_callback", &AwaitTweener::_signal_received, MethodInfo("_signal_callback"));
 }
 
-void AwaitTweener::_signal_received(const Variant **p_args, int p_argcount, Callable::CallError &r_error) {
+void AwaitTweener::_signal_received(const Variant **, int, Callable::CallError &) {
 	received = true;
 }
