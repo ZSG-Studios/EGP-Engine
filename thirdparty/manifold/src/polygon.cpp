@@ -451,11 +451,11 @@ class EarClip {
     // Find the cost of Vert v within this ear, where openSide is the unit
     // vector from Verts right to left - passed in for reuse.
     double Cost(VertItr v, vec2 openSide, double epsilon) const {
-      double cost = std::min(SignedDist(v, rightDir, epsilon),
+      double sideCost = std::min(SignedDist(v, rightDir, epsilon),
                              SignedDist(v, left->rightDir, epsilon));
 
       const double openCost = determinant2x2(openSide, v->pos - right->pos);
-      return std::min(cost, openCost);
+      return std::min(sideCost, openCost);
     }
 
     // For verts outside the ear, apply a cost based on the Delaunay condition
@@ -501,11 +501,11 @@ class EarClip {
         if (!Clipped(test) && test->mesh_idx != mesh_idx &&
             test->mesh_idx != lid &&
             test->mesh_idx != rid) {  // Skip duplicated verts
-          double cost = Cost(test, openSide, epsilon);
-          if (cost < -epsilon) {
-            cost = DelaunayCost(test->pos - center, scale, epsilon);
+          double testCost = Cost(test, openSide, epsilon);
+          if (testCost < -epsilon) {
+            testCost = DelaunayCost(test->pos - center, scale, epsilon);
           }
-          if (cost > totalCost) totalCost = cost;
+          if (testCost > totalCost) totalCost = testCost;
         }
       });
       return totalCost;

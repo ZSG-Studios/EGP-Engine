@@ -113,7 +113,6 @@ class Partition {
         offset += edgeFwd[idx[i]] ? 1 : -1;
       }
     }
-    const int offset = interiorOffset - newVerts.size();
     size_t old = newVerts.size();
     newVerts.resize_nofill(vertBary.size());
     std::iota(newVerts.begin() + old, newVerts.end(), interiorOffset);
@@ -287,17 +286,17 @@ class Partition {
         const int middle = edgeAdded[maxEdge] / 2;
         triVert.push_back({cornerVerts[edge[2]], cornerVerts[edge[3]],
                            GetEdgeVert(maxEdge, middle)});
-        int last = cornerVerts[edge[0]];
+        int prevVert = cornerVerts[edge[0]];
         for (int i = 0; i <= middle; ++i) {
           const int next = GetEdgeVert(maxEdge, i);
-          triVert.push_back({cornerVerts[edge[3]], last, next});
-          last = next;
+          triVert.push_back({cornerVerts[edge[3]], prevVert, next});
+          prevVert = next;
         }
-        last = cornerVerts[edge[1]];
+        prevVert = cornerVerts[edge[1]];
         for (int i = edgeAdded[maxEdge] - 1; i >= middle; --i) {
           const int next = GetEdgeVert(maxEdge, i);
-          triVert.push_back({cornerVerts[edge[2]], next, last});
-          last = next;
+          triVert.push_back({cornerVerts[edge[2]], next, prevVert});
+          prevVert = next;
         }
       } else {
         int sideVert = cornerVerts[0];  // initial value is unused
@@ -534,15 +533,15 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
           if (IsMarkedInsideQuad(hIdx)) return;
 
           const int thisAdded = tmp[i];
-          auto Added = [&edgeAdded, &half2Edge, thisAdded, this](int hIdx) {
+          auto Added = [&edgeAdded, &half2Edge, thisAdded, this](int he) {
             int longest = 0;
             int total = 0;
             for (int _ : {0, 1, 2}) {
-              const int added = edgeAdded[half2Edge[hIdx]];
+              const int added = edgeAdded[half2Edge[he]];
               longest = la::max(longest, added);
               total += added;
-              hIdx = NextHalfedge(hIdx);
-              if (IsMarkedInsideQuad(hIdx)) {
+              he = NextHalfedge(he);
+              if (IsMarkedInsideQuad(he)) {
                 // No extra on quads
                 longest = 0;
                 total = 1;
@@ -578,12 +577,12 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                }
                const double frac = 1.0 / (n + 1);
 
-               for (int i = 0; i < n; ++i) {
+               for (int k = 0; k < n; ++k) {
                  vec4 uvw(0.0);
-                 uvw[indices.end4] = (i + 1) * frac;
+                 uvw[indices.end4] = (k + 1) * frac;
                  uvw[indices.start4] = 1 - uvw[indices.end4];
-                 vertBary[offset + i].uvw = uvw;
-                 vertBary[offset + i].tri = indices.tri;
+                 vertBary[offset + k].uvw = uvw;
+                 vertBary[offset + k].tri = indices.tri;
                }
              });
 
@@ -715,16 +714,16 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
           for (int p = 0; p < numProp; ++p) {
             if (halfedges[3] < 0) {
               vec3 triProp;
-              for (const int i : {0, 1, 2}) {
-                triProp[i] =
-                    properties_[halfedge_.Prop(3 * bary.tri + i) * numProp + p];
+              for (const int k : {0, 1, 2}) {
+                triProp[k] =
+                    properties_[halfedge_.Prop(3 * bary.tri + k) * numProp + p];
               }
               prop[vert * numProp + p] = la::dot(triProp, vec3(bary.uvw));
             } else {
               vec4 quadProp;
-              for (const int i : {0, 1, 2, 3}) {
-                quadProp[i] =
-                    properties_[halfedge_.Prop(halfedges[i]) * numProp + p];
+              for (const int k : {0, 1, 2, 3}) {
+                quadProp[k] =
+                    properties_[halfedge_.Prop(halfedges[k]) * numProp + p];
               }
               prop[vert * numProp + p] = la::dot(quadProp, bary.uvw);
             }
@@ -744,11 +743,11 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                  const int halfedgeIdx = halfedge_.Pair(edges[i].halfedgeIdx);
                  const int prop0 = halfedge_.Prop(halfedgeIdx);
                  const int prop1 = halfedge_.Prop(NextHalfedge(halfedgeIdx));
-                 for (int i = 0; i < n; ++i) {
+                 for (int k = 0; k < n; ++k) {
                    for (int p = 0; p < numProp; ++p) {
-                     prop[(offset + i) * numProp + p] = la::lerp(
+                     prop[(offset + k) * numProp + p] = la::lerp(
                          properties_[prop0 * numProp + p],
-                         properties_[prop1 * numProp + p], (i + 1) * frac);
+                         properties_[prop1 * numProp + p], (k + 1) * frac);
                    }
                  }
                });

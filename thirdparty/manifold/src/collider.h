@@ -248,8 +248,8 @@ struct SimpleRecorder {
   using Local = F;
   F& f;
 
-  inline void record(int queryIdx, int leafIdx, F& f) const {
-    f(queryIdx, leafIdx);
+  inline void record(int queryIdx, int leafIdx, F& fn) const {
+    fn(queryIdx, leafIdx);
   }
   Local& local() { return f; }
 };

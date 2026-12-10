@@ -87,12 +87,12 @@ std::shared_ptr<CsgNode> CsgNode::Rotate(double xDegrees, double yDegrees,
 
 CsgLeafNode::CsgLeafNode() : pImpl_(std::make_shared<Manifold::Impl>()) {}
 
-CsgLeafNode::CsgLeafNode(std::shared_ptr<const Manifold::Impl> pImpl_)
-    : pImpl_(pImpl_) {}
+CsgLeafNode::CsgLeafNode(std::shared_ptr<const Manifold::Impl> impl)
+    : pImpl_(impl) {}
 
-CsgLeafNode::CsgLeafNode(std::shared_ptr<const Manifold::Impl> pImpl_,
-                         mat3x4 transform_)
-    : pImpl_(pImpl_), transform_(transform_) {}
+CsgLeafNode::CsgLeafNode(std::shared_ptr<const Manifold::Impl> impl,
+                         mat3x4 xform)
+    : pImpl_(impl), transform_(xform) {}
 
 CsgLeafNode::CsgLeafNode(const CsgLeafNode& other) {
   std::lock_guard<std::mutex> lock(other.mutex_);
@@ -629,15 +629,15 @@ struct CsgStackFrame {
   Nodes positive_children;
   Nodes negative_children;
 
-  CsgStackFrame(bool finalize, OpType parent_op, mat3x4 transform,
-                Nodes* positive_dest, Nodes* negative_dest,
-                std::shared_ptr<const CsgOpNode> op_node)
-      : finalize(finalize),
-        parent_op(parent_op),
-        transform(transform),
-        positive_dest(positive_dest),
-        negative_dest(negative_dest),
-        op_node(op_node) {}
+  CsgStackFrame(bool finalize_, OpType parent_op_, mat3x4 transform_,
+                Nodes* positive_dest_, Nodes* negative_dest_,
+                std::shared_ptr<const CsgOpNode> op_node_)
+      : finalize(finalize_),
+        parent_op(parent_op_),
+        transform(transform_),
+        positive_dest(positive_dest_),
+        negative_dest(negative_dest_),
+        op_node(op_node_) {}
 };
 
 std::shared_ptr<CsgLeafNode> CsgOpNode::ToLeafNode(

@@ -99,9 +99,9 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
 
   Vec<Precision> vertPropD(mesh.vertProperties);
   Box bBox;
-  for (const int i : {0, 1, 2}) {
+  for (const int axis : {0, 1, 2}) {
     auto iPos =
-        StridedRange(vertPropD.begin() + i, vertPropD.end(), mesh.numProp);
+        StridedRange(vertPropD.begin() + axis, vertPropD.end(), mesh.numProp);
     auto minMax = manifold::transform_reduce(
         iPos.begin(), iPos.end(),
         std::make_pair(std::numeric_limits<double>::infinity(),
@@ -111,8 +111,8 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
                                 std::max(a.second, b.second));
         },
         [](double f) { return std::make_pair(f, f); });
-    bBox.min[i] = minMax.first;
-    bBox.max[i] = minMax.second;
+    bBox.min[axis] = minMax.first;
+    bBox.max[axis] = minMax.second;
   }
 
   const double tolerance = std::max(static_cast<double>(mesh.tolerance),
@@ -127,17 +127,17 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
 
   for_each_n(policy, countAt(0), numOpenVert,
              [&vertMorton, &vertBox, &openVerts, &bBox, &mesh,
-              tolerance](const int i) {
-               int vert = openVerts[i];
+              tolerance](const int openIdx) {
+               int vert = openVerts[openIdx];
 
                const vec3 center(mesh.vertProperties[mesh.numProp * vert],
                                  mesh.vertProperties[mesh.numProp * vert + 1],
                                  mesh.vertProperties[mesh.numProp * vert + 2]);
 
-               vertBox[i].min = center - tolerance / 2.0;
-               vertBox[i].max = center + tolerance / 2.0;
+               vertBox[openIdx].min = center - tolerance / 2.0;
+               vertBox[openIdx].max = center + tolerance / 2.0;
 
-               vertMorton[i] = MortonCode(center, bBox);
+               vertMorton[openIdx] = MortonCode(center, bBox);
              });
 
   Vec<int> vertNew2Old(numOpenVert);
@@ -161,9 +161,9 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
   auto recorder = MakeSimpleRecorder(f);
   collider.Collisions<true>(recorder, vertBox.cview(), false);
 
-  for (size_t i = 0; i < mesh.mergeFromVert.size(); ++i) {
-    uf.unite(static_cast<int>(mesh.mergeFromVert[i]),
-             static_cast<int>(mesh.mergeToVert[i]));
+  for (size_t mergeIdx = 0; mergeIdx < mesh.mergeFromVert.size(); ++mergeIdx) {
+    uf.unite(static_cast<int>(mesh.mergeFromVert[mergeIdx]),
+             static_cast<int>(mesh.mergeToVert[mergeIdx]));
   }
 
   mesh.mergeToVert.clear();

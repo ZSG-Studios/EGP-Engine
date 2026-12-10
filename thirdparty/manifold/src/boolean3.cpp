@@ -387,10 +387,10 @@ Intersections Intersect12_(const Manifold::Impl& inP, const Manifold::Impl& inQ,
   sequence(i12.begin(), i12.end());
 
   int index = forward ? 0 : 1;
-  stable_sort(i12.begin(), i12.end(), [&](auto a, auto b) {
-    return p1q2[a][index] < p1q2[b][index] ||
-           (p1q2[a][index] == p1q2[b][index] &&
-            p1q2[a][1 - index] < p1q2[b][1 - index]);
+  stable_sort(i12.begin(), i12.end(), [&](auto x, auto y) {
+    return p1q2[x][index] < p1q2[y][index] ||
+           (p1q2[x][index] == p1q2[y][index] &&
+            p1q2[x][1 - index] < p1q2[y][1 - index]);
   });
   Permute(p1q2, i12);
   Permute(result.x12, i12);
@@ -460,8 +460,8 @@ Vec<int> Winding03_(const Manifold::Impl& inP, const Manifold::Impl& inQ,
 
   Vec<int> w03(a.NumVert(), 0);
   Kernel02<expandP, forward> k02{a, b};
-  auto recorderf = [&](int i, int b) {
-    const auto [s02, z02] = k02(verts[i], b);
+  auto recorderf = [&](int i, int bIdx) {
+    const auto [s02, z02] = k02(verts[i], bIdx);
     // note that i is distinct on each thread, and verts contains unique
     // elements, so this does not require atomics
     if (std::isfinite(z02)) w03[verts[i]] += s02 * (forward ? 1 : -1);

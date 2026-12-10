@@ -103,8 +103,8 @@ class Plane {
   Plane() = default;
 
   // Construct a plane using normal N and any point P on the plane
-  Plane(const vec3& N, const vec3& P)
-      : N(N), D(la::dot(-N, P)), sqrNLength(la::dot(N, N)) {}
+  Plane(const vec3& n, const vec3& P)
+      : N(n), D(la::dot(-n, P)), sqrNLength(la::dot(n, n)) {}
 };
 
 struct Ray {
@@ -112,8 +112,8 @@ struct Ray {
   const vec3 V;
   const double VInvLengthSquared;
 
-  Ray(const vec3& S, const vec3& V)
-      : S(S), V(V), VInvLengthSquared(1 / (la::dot(V, V))) {}
+  Ray(const vec3& s, const vec3& v)
+      : S(s), V(v), VInvLengthSquared(1 / (la::dot(v, v))) {}
 };
 
 class MeshBuilder {
@@ -131,8 +131,8 @@ class MeshBuilder {
     std::uint8_t horizonEdgesOnCurrentIteration : 3;
     std::unique_ptr<Vec<size_t>> pointsOnPositiveSide;
 
-    Face(size_t he)
-        : he(he),
+    Face(size_t he_)
+        : he(he_),
           isVisibleFaceOnCurrentIteration(0),
           inFaceStack(0),
           horizonEdgesOnCurrentIteration(0) {}

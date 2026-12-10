@@ -99,51 +99,51 @@ void MeshBuilder::setup(int a, int b, int c, int d) {
 
   // Create halfedges
   // AB
-  halfedges.push_back({0, b, 6});
+  halfedges.push_back({0, b, 6, 0});
   halfedgeToFace.push_back(0);
   halfedgeNext.push_back(1);
   // BC
-  halfedges.push_back({0, c, 9});
+  halfedges.push_back({0, c, 9, 0});
   halfedgeToFace.push_back(0);
   halfedgeNext.push_back(2);
   // CA
-  halfedges.push_back({0, a, 3});
+  halfedges.push_back({0, a, 3, 0});
   halfedgeToFace.push_back(0);
   halfedgeNext.push_back(0);
   // AC
-  halfedges.push_back({0, c, 2});
+  halfedges.push_back({0, c, 2, 0});
   halfedgeToFace.push_back(1);
   halfedgeNext.push_back(4);
   // CD
-  halfedges.push_back({0, d, 11});
+  halfedges.push_back({0, d, 11, 0});
   halfedgeToFace.push_back(1);
   halfedgeNext.push_back(5);
   // DA
-  halfedges.push_back({0, a, 7});
+  halfedges.push_back({0, a, 7, 0});
   halfedgeToFace.push_back(1);
   halfedgeNext.push_back(3);
   // BA
-  halfedges.push_back({0, a, 0});
+  halfedges.push_back({0, a, 0, 0});
   halfedgeToFace.push_back(2);
   halfedgeNext.push_back(7);
   // AD
-  halfedges.push_back({0, d, 5});
+  halfedges.push_back({0, d, 5, 0});
   halfedgeToFace.push_back(2);
   halfedgeNext.push_back(8);
   // DB
-  halfedges.push_back({0, b, 10});
+  halfedges.push_back({0, b, 10, 0});
   halfedgeToFace.push_back(2);
   halfedgeNext.push_back(6);
   // CB
-  halfedges.push_back({0, b, 1});
+  halfedges.push_back({0, b, 1, 0});
   halfedgeToFace.push_back(3);
   halfedgeNext.push_back(10);
   // BD
-  halfedges.push_back({0, d, 8});
+  halfedges.push_back({0, d, 8, 0});
   halfedgeToFace.push_back(3);
   halfedgeNext.push_back(11);
   // DC
-  halfedges.push_back({0, c, 4});
+  halfedges.push_back({0, c, 4, 0});
   halfedgeToFace.push_back(3);
   halfedgeNext.push_back(9);
 
@@ -198,7 +198,7 @@ HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
   for (const auto& halfEdge : builderObject.halfedges) {
     if (halfEdge.pairedHalfedge != -1) {
       halfedges.push_back({halfEdge.endVert, halfEdge.pairedHalfedge,
-                           builderObject.halfedgeToFace[i]});
+                           builderObject.halfedgeToFace[i], 0});
       halfedgeToFace.push_back(builderObject.halfedgeToFace[i]);
       halfedgeNext.push_back(builderObject.halfedgeNext[i]);
       halfEdgeMapping[i] = halfedges.size() - 1;
@@ -212,11 +212,11 @@ HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
     halfEdgeIndexFace = halfEdgeMapping[halfEdgeIndexFace];
   }
 
-  for (size_t i = 0; i < halfedges.size(); i++) {
-    auto& he = halfedges[i];
-    halfedgeToFace[i] = faceMapping[halfedgeToFace[i]];
+  for (size_t heIdx = 0; heIdx < halfedges.size(); heIdx++) {
+    auto& he = halfedges[heIdx];
+    halfedgeToFace[heIdx] = faceMapping[halfedgeToFace[heIdx]];
     he.pairedHalfedge = halfEdgeMapping[he.pairedHalfedge];
-    halfedgeNext[i] = halfEdgeMapping[halfedgeNext[i]];
+    halfedgeNext[heIdx] = halfEdgeMapping[halfedgeNext[heIdx]];
     he.endVert = vertexMapping[he.endVert];
   }
 }
@@ -246,7 +246,6 @@ std::pair<SharedVec<Halfedge>, Vec<vec3>> QuickHull::buildMesh(double epsilon) {
   if (planar) {
     // the extra point index was set to make the mesh has volume, we now set its
     // coordinate back to make the coordinates correct
-    const int extraPointIndex = planarPointCloudTemp.size() - 1;
     planarPointCloudTemp.back() = planarPointCloudTemp.front();
   }
 
@@ -833,7 +832,6 @@ bool QuickHull::addPointToFace(typename MeshBuilder::Face& f,
 // Subdivide.
 void Manifold::Impl::Hull(VecView<const vec3> vertPos,
                           ExecutionContext::Impl* ctx) {
-  size_t numVert = vertPos.size();
   // empty hull
   if (vertPos.empty()) return;
   if (IsCancelled(ctx)) {

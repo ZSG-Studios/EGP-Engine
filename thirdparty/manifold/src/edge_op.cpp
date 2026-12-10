@@ -557,11 +557,11 @@ bool Manifold::Impl::CollapseEdge(const int edge, Vec<int>& edges, double tol,
 
   // Orbit endVert
   {
-    int current = halfedge_.Pair(tri0edge[1]);
-    while (current != tri1edge[2]) {
-      current = NextHalfedge(current);
-      edges.push_back(current);
-      current = halfedge_.Pair(current);
+    int orbit = halfedge_.Pair(tri0edge[1]);
+    while (orbit != tri1edge[2]) {
+      orbit = NextHalfedge(orbit);
+      edges.push_back(orbit);
+      orbit = halfedge_.Pair(orbit);
     }
   }
 
@@ -699,8 +699,8 @@ void Manifold::Impl::RecursiveEdgeSwap(const int edge, int& tag,
     } else {
       visited[edge] = tag;
       visited[pair] = tag;
-      for (auto edge : {tri1edge[1], tri1edge[0], tri0edge[1], tri0edge[0]})
-        edgeSwapStack.push_back(edge);
+      for (auto swapEdge : {tri1edge[1], tri1edge[0], tri0edge[1], tri0edge[0]})
+        edgeSwapStack.push_back(swapEdge);
     }
     return;
   } else if (CCW(v[0], v[3], v[2], tolerance_) <= 0 ||
@@ -711,8 +711,8 @@ void Manifold::Impl::RecursiveEdgeSwap(const int edge, int& tag,
   SwapEdge();
   visited[edge] = tag;
   visited[pair] = tag;
-  for (auto edge : {halfedge_.Pair(tri1edge[0]), halfedge_.Pair(tri0edge[1])})
-    edgeSwapStack.push_back(edge);
+  for (auto swapEdge : {halfedge_.Pair(tri1edge[0]), halfedge_.Pair(tri0edge[1])})
+    edgeSwapStack.push_back(swapEdge);
 }
 
 void Manifold::Impl::SplitPinchedVerts() {
@@ -857,9 +857,9 @@ void Manifold::Impl::DedupeEdges() {
         // this makes sure we always report the same set of entries
         ForVert(i, [&local, &endVerts, &endVertSet, this](int current) {
           local[current] = true;
-          const int startVert = halfedge_.Start(current);
+          const int startV = halfedge_.Start(current);
           const int endV = halfedge_.End(current);
-          if (startVert == -1 || endV == -1) return;
+          if (startV == -1 || endV == -1) return;
           if (endVertSet.empty()) {
             auto iter = std::find_if(endVerts.begin(), endVerts.end(),
                                      [endV](const std::pair<int, int>& pair) {
@@ -884,9 +884,9 @@ void Manifold::Impl::DedupeEdges() {
         // we always report the same set of duplicates, excluding the smallest
         // halfedge in the set of duplicates
         ForVert(i, [&endVerts, &endVertSet, &results, this](int current) {
-          const int startVert = halfedge_.Start(current);
+          const int startV = halfedge_.Start(current);
           const int endV = halfedge_.End(current);
-          if (startVert == -1 || endV == -1) return;
+          if (startV == -1 || endV == -1) return;
           if (endVertSet.empty()) {
             auto iter = std::find_if(endVerts.begin(), endVerts.end(),
                                      [endV](const std::pair<int, int>& pair) {

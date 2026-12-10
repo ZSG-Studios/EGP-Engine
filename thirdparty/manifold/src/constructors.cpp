@@ -247,10 +247,10 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
     mat2 rotation({cosd(phi), sind(phi)}, {-sind(phi), cosd(phi)});
     mat2 transform = mat2({scale.x, 0.0}, {0.0, scale.y}) * rotation;
     size_t j = 0;
-    size_t idx = 0;
+    size_t polyStart = 0;
     for (const auto& poly : crossSection) {
       for (size_t vert = 0; vert < poly.size(); ++vert) {
-        size_t offset = idx + nCrossSection * i;
+        size_t offset = polyStart + nCrossSection * i;
         size_t thisVert = vert + offset;
         size_t lastVert = (vert == 0 ? poly.size() : vert) - 1 + offset;
         if (i == nDivisions && isCone) {
@@ -267,7 +267,7 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
         }
       }
       ++j;
-      idx += poly.size();
+      polyStart += poly.size();
     }
   }
   if (isCone)

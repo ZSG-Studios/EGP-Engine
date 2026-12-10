@@ -559,19 +559,19 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
   // runFlags layout: bit 0 = backSide, bit 1 = hasNormals (slot 0..2 of the
   // extra properties is world-frame vertex normals; consumers should skip
   // re-applying runTransform to those channels).
-  auto addRun = [isOriginal](MeshGLP<Precision, I>& out, int tri,
+  auto addRun = [isOriginal](MeshGLP<Precision, I>& mesh, int tri,
                              const manifold::Manifold::Impl::Relation& rel) {
-    out.runIndex.push_back(3 * tri);
-    out.runOriginalID.push_back(rel.originalID);
+    mesh.runIndex.push_back(3 * tri);
+    mesh.runOriginalID.push_back(rel.originalID);
     // runFlags carries hasNormals (bit 1) which we want on originals too;
     // runTransform is just metadata so skip it for originals where it would
     // always be identity.
     const uint8_t flags = (rel.backSide ? 1u : 0u) | (rel.hasNormals ? 2u : 0u);
-    out.runFlags.push_back(flags);
+    mesh.runFlags.push_back(flags);
     if (!isOriginal) {
       for (const int col : {0, 1, 2, 3}) {
         for (const int row : {0, 1, 2}) {
-          out.runTransform.push_back(rel.transform[col][row]);
+          mesh.runTransform.push_back(rel.transform[col][row]);
         }
       }
     }
@@ -657,8 +657,8 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
         if (updateNormals) {
           vec3 normal;
           const int start = out.vertProperties.size() - out.numProp;
-          for (int i : {0, 1, 2}) {
-            normal[i] = out.vertProperties[start + 3 + normalIdx + i];
+          for (int j : {0, 1, 2}) {
+            normal[j] = out.vertProperties[start + 3 + normalIdx + j];
           }
           const bool runHasN = !isOriginal && (out.runFlags[run] & 2) != 0;
           if (!isOriginal && !runHasN) {
@@ -669,8 +669,8 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
                      ((out.runFlags[run] & 1) ? -1.0 : 1.0) * normal;
           }
           normal = SafeNormalize(normal);
-          for (int i : {0, 1, 2}) {
-            out.vertProperties[start + 3 + normalIdx + i] = normal[i];
+          for (int j : {0, 1, 2}) {
+            out.vertProperties[start + 3 + normalIdx + j] = normal[j];
           }
         }
 

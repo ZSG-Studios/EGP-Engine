@@ -317,8 +317,8 @@ bool Manifold::Impl::IsInsideQuad(int halfedge) const {
   const TriRef pairRef = meshRelation_.triRef[pairTri];
   if (!ref.SameFace(pairRef)) return false;
 
-  auto SameFace = [this](int halfedge, const TriRef& ref) {
-    return ref.SameFace(meshRelation_.triRef[halfedge_.Pair(halfedge) / 3]);
+  auto SameFace = [this](int he, const TriRef& faceRef) {
+    return faceRef.SameFace(meshRelation_.triRef[halfedge_.Pair(he) / 3]);
   };
 
   int neighbor = NextHalfedge(halfedge);
@@ -576,10 +576,10 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
     // calculate pseudo-normals between each sharp edge
     ForVert<FaceEdge>(
         endEdge,
-        [&](int current) {
-          const int vert = halfedge_.End(current);
+        [&](int edge) {
+          const int endVert = halfedge_.End(edge);
           return FaceEdge(
-              {current / 3, SafeNormalize(vertPos_[vert] - centerPos)});
+              {edge / 3, SafeNormalize(vertPos_[endVert] - centerPos)});
         },
         [&](int, const FaceEdge& here, FaceEdge& next) {
           const double dihedral = degrees(
@@ -599,7 +599,7 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
           }
         });
 
-    for (int i = 0; i < normals.size(); ++i) {
+    for (size_t i = 0; i < normals.size(); ++i) {
       vec3 n = normals[i];
       // Same frame-storage rule as the single-normal path above.
       if (normalIdx != 0) n = getTransform(meshIds[i]) * n;

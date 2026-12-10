@@ -31,6 +31,8 @@
 #define ZoneScoped
 #define ZoneScopedN(name)
 #endif
+#include <cstdlib>
+#include <limits>
 #include <vector>
 
 #include "manifold/vec_view.h"
@@ -221,6 +223,8 @@ class Vec : public VecView<T> {
   void reserve(size_t n) {
     AssertUnique();
     if (n > capacity_) {
+      // n * sizeof(T) must not wrap around to a smaller allocation.
+      if (n > std::numeric_limits<size_t>::max() / sizeof(T)) std::abort();
       T* newBuffer = reinterpret_cast<T*>(malloc(n * sizeof(T)));
       ASSERT(newBuffer != nullptr, std::bad_alloc());
       TracyAllocS(newBuffer, n * sizeof(T), 3);

@@ -338,12 +338,12 @@ struct ComputeVerts {
         continue;
       }
 
-      const int idx = AtomicAdd(vertIndex[0], 1);
+      const int newVert = AtomicAdd(vertIndex[0], 1);
       const vec3 pos = FindSurface(position, gridVert.distance,
                                    Position(neighborIndex, origin, spacing),
                                    val, tol, level, sdf);
-      vertPos[idx] = Bound(pos, origin, spacing, gridSize);
-      gridVert.edgeVerts[i] = idx;
+      vertPos[newVert] = Bound(pos, origin, spacing, gridSize);
+      gridVert.edgeVerts[i] = newVert;
     }
   }
 };

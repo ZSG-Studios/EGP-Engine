@@ -298,7 +298,7 @@ void PairUp(std::vector<EdgePos>& edgePos, F f) {
   std::stable_sort(edgePos.begin(), middle);
   std::stable_sort(middle, edgePos.end());
   for (size_t i = 0; i < nEdges; ++i)
-    f(Halfedge{edgePos[i].vert, edgePos[i + nEdges].vert, -1});
+    f(Halfedge{edgePos[i].vert, edgePos[i + nEdges].vert, -1, 0});
 }
 
 void AppendPartialEdges(Manifold::Impl& outR, Vec<Halfedge>& halfedgeR,
@@ -820,7 +820,7 @@ Manifold::Impl Boolean3::Result(OpType op) const {
     exclusive_scan(i21.begin(), i21.end(), v21R.begin(), numVertR, AbsSum());
     numVertR = AbsSum()(v21R.back(), i21.back());
   }
-  const int n21 = numVertR - nPv - nQv - n12;
+  [[maybe_unused]] const int n21 = numVertR - nPv - nQv - n12;
 
   // Create the output Manifold
   Manifold::Impl outR;
@@ -940,9 +940,10 @@ Manifold::Impl Boolean3::Result(OpType op) const {
   outR.ReorderHalfedges(ctx_);
   if (auto c = phase(__LINE__)) return *c;
 
-  if (ManifoldParams().intermediateChecks)
+  if (ManifoldParams().intermediateChecks) {
     DEBUG_ASSERT(outR.IsManifold(), logicErr,
                  "triangulated mesh is not manifold!");
+  }
 
   CreateProperties(outR, inP_, inQ_, invertQ, ctx_);
   if (auto c = phase(__LINE__)) return *c;
@@ -953,9 +954,10 @@ Manifold::Impl Boolean3::Result(OpType op) const {
   outR.SimplifyTopology(nPv + nQv);
   outR.RemoveUnreferencedVerts();
 
-  if (ManifoldParams().intermediateChecks)
+  if (ManifoldParams().intermediateChecks) {
     DEBUG_ASSERT(outR.Is2Manifold(), logicErr,
                  "simplified mesh is not 2-manifold!");
+  }
 
   outR.CalculateBBox();
   outR.SortGeometry(ctx_);

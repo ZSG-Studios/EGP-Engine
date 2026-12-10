@@ -93,8 +93,8 @@ class ConcurrentSharedPtr {
   }
   class SharedPtrGuard {
    public:
-    SharedPtrGuard(std::recursive_mutex* mutex, T* content)
-        : mutex(mutex), content(content) {
+    SharedPtrGuard(std::recursive_mutex* mutex_, T* content_)
+        : mutex(mutex_), content(content_) {
       mutex->lock();
     }
     ~SharedPtrGuard() { mutex->unlock(); }
