@@ -87,11 +87,6 @@ std::string to_string(const T& val) {
 #define strdup _strdup
 #endif
 
-/* windows only pragma */
-#ifdef _MSC_VER
-    #pragma warning(disable : 4201) // nameless union
-#endif
-
 // Allow compilation to WASI which does not support threads yet.
 #ifdef __wasi__ 
 #define DISABLE_THREAD_SUPPORT
