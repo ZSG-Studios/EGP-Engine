@@ -71,7 +71,7 @@ def shader_dependencies(path, seen=None, root=None):
     if path in seen:
         return seen
     seen.add(path)
-    for include in re.findall(r'^\s*#include\s+"([^"]+)"', path.read_text(), re.M):
+    for include in re.findall(r'^\s*#include\s+"([^"]+)"', path.read_text(encoding="utf-8"), re.M):
         candidate = ((root / include) if include.startswith("thirdparty/") else (path.parent / include)).resolve()
         if candidate.is_file():
             shader_dependencies(candidate, seen, root)
