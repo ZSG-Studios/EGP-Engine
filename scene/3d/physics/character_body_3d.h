@@ -117,13 +117,10 @@ private:
 	real_t margin = real_t(0.001);
 	MotionMode motion_mode = MOTION_MODE_GROUNDED;
 	PlatformOnLeave platform_on_leave = PLATFORM_ON_LEAVE_ADD_VELOCITY;
-	union CollisionState {
-		uint32_t state = 0;
-		struct {
-			bool floor;
-			bool wall;
-			bool ceiling;
-		};
+	struct CollisionState {
+		bool floor = false;
+		bool wall = false;
+		bool ceiling = false;
 
 		CollisionState() {
 		}
@@ -134,6 +131,8 @@ private:
 			ceiling = p_ceiling;
 		}
 	};
+	static_assert(sizeof(CollisionState) == 3 && alignof(CollisionState) == 1, "CollisionState holds three bools.");
+	static_assert(offsetof(CollisionState, floor) == 0 && offsetof(CollisionState, wall) == 1 && offsetof(CollisionState, ceiling) == 2, "CollisionState keeps the old union's bool offsets.");
 
 	CollisionState collision_state;
 	bool floor_constant_speed = false;

@@ -44,9 +44,7 @@ class PolygonPathFinder : public Resource {
 	};
 
 	union Edge {
-		struct {
-			int32_t points[2];
-		};
+		int32_t points[2];
 		uint64_t key = 0;
 
 		_FORCE_INLINE_ bool operator==(const Edge &p_edge) const {
@@ -64,6 +62,7 @@ class PolygonPathFinder : public Resource {
 			points[1] = b;
 		}
 	};
+	static_assert(sizeof(Edge) == 8 && alignof(Edge) == 8 && offsetof(Edge, points) == 0 && offsetof(Edge, key) == 0, "Edge::key aliases both points.");
 
 	Vector2 outside_point;
 	Rect2 bounds;

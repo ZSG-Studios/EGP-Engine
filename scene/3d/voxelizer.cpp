@@ -546,10 +546,10 @@ void Voxelizer::_sort() {
 		const Cell *bake_cellsp = bake_cells.ptr();
 
 		for (uint32_t i = 0; i < cell_count; i++) {
-			sort_cellsp[i].x = bake_cellsp[i].x;
-			sort_cellsp[i].y = bake_cellsp[i].y;
-			sort_cellsp[i].z = bake_cellsp[i].z;
-			sort_cellsp[i].level = bake_cellsp[i].level;
+			sort_cellsp[i].coord.x = bake_cellsp[i].x;
+			sort_cellsp[i].coord.y = bake_cellsp[i].y;
+			sort_cellsp[i].coord.z = bake_cellsp[i].z;
+			sort_cellsp[i].coord.level = bake_cellsp[i].level;
 			sort_cellsp[i].index = i;
 		}
 	}
@@ -557,7 +557,7 @@ void Voxelizer::_sort() {
 	sorted_cells.sort();
 
 	//verify just in case, index 0 must be level 0
-	ERR_FAIL_COND(sorted_cells[0].level != 0);
+	ERR_FAIL_COND(sorted_cells[0].coord.level != 0);
 
 	Vector<Cell> new_bake_cells;
 	new_bake_cells.resize(cell_count);

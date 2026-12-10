@@ -93,7 +93,7 @@ bool CharacterBody3D::move_and_slide() {
 	motion_results.clear();
 
 	bool was_on_floor = collision_state.floor;
-	collision_state.state = 0;
+	collision_state = CollisionState();
 
 	last_motion = Vector3();
 
@@ -526,7 +526,7 @@ bool CharacterBody3D::_on_floor_if_snapped(bool p_was_on_floor, bool p_vel_dir_f
 }
 
 void CharacterBody3D::_set_collision_direction(const PS3DT::MotionResult &p_result, CollisionState &r_state, CollisionState p_apply_state) {
-	r_state.state = 0;
+	r_state = CollisionState();
 
 	real_t wall_depth = -1.0;
 	real_t floor_depth = -1.0;
@@ -856,7 +856,7 @@ void CharacterBody3D::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_ENTER_TREE: {
 			// Reset move_and_slide() data.
-			collision_state.state = 0;
+			collision_state = CollisionState();
 			platform_rid = RID();
 			platform_object_id = ObjectID();
 			motion_results.clear();

@@ -287,7 +287,7 @@ CanvasItemMaterial::CanvasItemMaterial() :
 	set_particles_anim_v_frames(1);
 	set_particles_anim_loop(false);
 
-	current_key.invalid_key = 1;
+	current_key.fields.invalid_key = 1;
 
 	_mark_initialized(callable_mp(this, &CanvasItemMaterial::_queue_shader_change), callable_mp(this, &CanvasItemMaterial::_update_shader));
 }

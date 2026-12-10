@@ -78,7 +78,7 @@ private:
 				uint64_t y : 16;
 				uint64_t x : 16;
 				uint64_t level : 16;
-			};
+			} coord;
 		};
 
 		int32_t index = 0;
@@ -87,6 +87,8 @@ private:
 			return key < p_cell_sort.key;
 		}
 	};
+	static_assert(sizeof(CellSort) == 16 && alignof(CellSort) == 8 && offsetof(CellSort, key) == 0 && offsetof(CellSort, index) == 8, "CellSort keeps its layout.");
+	static_assert(sizeof(CellSort::coord) == sizeof(uint64_t), "CellSort::coord packs into key.");
 
 	struct MaterialCache {
 		//128x128 textures

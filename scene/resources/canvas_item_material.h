@@ -58,7 +58,7 @@ private:
 			uint32_t light_mode : 4;
 			uint32_t particles_animation : 1;
 			uint32_t invalid_key : 1;
-		};
+		} fields;
 
 		uint32_t key = 0;
 
@@ -69,6 +69,8 @@ private:
 			return key == p_key.key;
 		}
 	};
+	static_assert(sizeof(MaterialKey) == 4 && alignof(MaterialKey) == 4 && offsetof(MaterialKey, fields) == 0 && offsetof(MaterialKey, key) == 0, "MaterialKey::key aliases its fields.");
+	static_assert(sizeof(MaterialKey::fields) == sizeof(uint32_t), "MaterialKey::fields packs into key.");
 
 	struct ShaderNames {
 		StringName particles_anim_h_frames;
@@ -90,9 +92,9 @@ private:
 	_FORCE_INLINE_ MaterialKey _compute_key() const {
 		MaterialKey mk;
 		mk.key = 0;
-		mk.blend_mode = blend_mode;
-		mk.light_mode = light_mode;
-		mk.particles_animation = particles_animation;
+		mk.fields.blend_mode = blend_mode;
+		mk.fields.light_mode = light_mode;
+		mk.fields.particles_animation = particles_animation;
 		return mk;
 	}
 
