@@ -56,6 +56,6 @@ void initialize_interactive_music_module(ModuleInitializationLevel p_level) {
 #endif
 }
 
-void uninitialize_interactive_music_module(ModuleInitializationLevel p_level) {
+void uninitialize_interactive_music_module(ModuleInitializationLevel) {
 	// Nothing to do here.
 }

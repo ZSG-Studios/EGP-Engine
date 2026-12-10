@@ -254,7 +254,7 @@ void AudioStreamPlaybackPlaylist::seek(double p_time) {
 	start(p_time);
 }
 
-int AudioStreamPlaybackPlaylist::mix(AudioFrame *p_buffer, float p_rate_scale, int p_frames) {
+int AudioStreamPlaybackPlaylist::mix(AudioFrame *p_buffer, float, int p_frames) {
 	if (!active) {
 		return 0;
 	}

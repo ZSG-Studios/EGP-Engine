@@ -569,7 +569,7 @@ void AudioStreamPlaybackInteractive::stop() {
 	}
 }
 
-void AudioStreamPlaybackInteractive::start(double p_from_pos) {
+void AudioStreamPlaybackInteractive::start(double) {
 	if (active) {
 		stop();
 	}
@@ -848,11 +848,11 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 	to_state.auto_advance = auto_advance_to;
 }
 
-void AudioStreamPlaybackInteractive::seek(double p_time) {
+void AudioStreamPlaybackInteractive::seek(double) {
 	// Seek not supported
 }
 
-int AudioStreamPlaybackInteractive::mix(AudioFrame *p_buffer, float p_rate_scale, int p_frames) {
+int AudioStreamPlaybackInteractive::mix(AudioFrame *p_buffer, float, int p_frames) {
 	if (active && version != stream->version) {
 		stop();
 	}
