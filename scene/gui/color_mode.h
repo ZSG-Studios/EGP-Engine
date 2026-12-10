@@ -49,7 +49,7 @@ public:
 	virtual float get_slider_value(int idx) const = 0;
 
 	virtual float get_alpha_slider_max() const { return 255.0; }
-	virtual float get_alpha_slider_value() const { return color_picker->get_pick_color().a * 255.0f; }
+	virtual float get_alpha_slider_value() const { return static_cast<float>(color_picker->get_pick_color().a * 255.0); }
 
 	virtual Color get_color() const = 0;
 

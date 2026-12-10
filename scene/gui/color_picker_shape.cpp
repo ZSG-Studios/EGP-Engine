@@ -229,7 +229,7 @@ void ColorPickerShape::draw_focus_circle(Control *p_control) {
 	const Rect2 focus_rect(Vector2(), p_control->get_size());
 	const RID ci = p_control->get_canvas_item();
 	if (!cursor_editing) {
-		RenderingServer::get_singleton()->canvas_item_add_circle(ci, focus_rect.get_center(), focus_rect.get_size().y * 0.5f, color_picker->theme_cache.focused_not_editing_cursor_color);
+		RenderingServer::get_singleton()->canvas_item_add_circle(ci, focus_rect.get_center(), static_cast<float>(focus_rect.get_size().y * 0.5), color_picker->theme_cache.focused_not_editing_cursor_color);
 	}
 	color_picker->theme_cache.picker_focus_circle->draw(ci, focus_rect);
 }
@@ -408,7 +408,7 @@ void ColorPickerShapeRectangle::_sv_square_input(const Ref<InputEvent> &p_event)
 	event_position = (event_position / sv_square->get_size()).clampf(0.0, 1.0);
 
 	color_picker->s = event_position.x;
-	color_picker->v = 1.0f - event_position.y;
+	color_picker->v = static_cast<float>(1.0 - event_position.y);
 
 	apply_color();
 }
@@ -544,7 +544,7 @@ void ColorPickerShapeOKHSRectangle::_square_overlay_input(const Ref<InputEvent> 
 	event_position = (event_position / square_overlay->get_size()).clampf(0.0, 1.0);
 
 	color_picker->ok_hsl_h = event_position.x;
-	color_picker->ok_hsl_s = 1.0f - event_position.y;
+	color_picker->ok_hsl_s = static_cast<float>(1.0 - event_position.y);
 
 	apply_color();
 }
@@ -567,7 +567,7 @@ void ColorPickerShapeOKHSRectangle::_value_slider_input(const Ref<InputEvent> &p
 	if (!can_handle(p_event, event_position)) {
 		return;
 	}
-	color_picker->ok_hsl_l = 1 - CLAMP(event_position.y / value_slider->get_size().y, 0.0f, 1.0f);
+	color_picker->ok_hsl_l = static_cast<float>(1 - CLAMP(event_position.y / value_slider->get_size().y, 0.0, 1.0));
 	apply_color();
 }
 
@@ -578,10 +578,10 @@ void ColorPickerShapeOKHSRectangle::_value_slider_draw() {
 	const Vector2 size = value_slider->get_size();
 	PackedVector2Array points{
 		Vector2(size.x, 0),
-		Vector2(size.x, size.y * real_t(0.5)),
+		Vector2(size.x, static_cast<real_t>(size.y * 0.5)),
 		size,
 		Vector2(0, size.y),
-		Vector2(0, size.y * real_t(0.5)),
+		Vector2(0, static_cast<real_t>(size.y * 0.5)),
 		Vector2(),
 	};
 
@@ -624,7 +624,7 @@ void ColorPickerShapeOKHLRectangle::_square_overlay_input(const Ref<InputEvent> 
 	event_position = (event_position / square_overlay->get_size()).clampf(0.0, 1.0);
 
 	color_picker->ok_hsl_h = event_position.x;
-	color_picker->ok_hsl_l = 1.0f - event_position.y;
+	color_picker->ok_hsl_l = static_cast<float>(1.0 - event_position.y);
 
 	apply_color();
 }
@@ -653,7 +653,7 @@ void ColorPickerShapeOKHLRectangle::_value_slider_input(const Ref<InputEvent> &p
 	if (!can_handle(p_event, event_position)) {
 		return;
 	}
-	color_picker->ok_hsl_s = 1 - CLAMP(event_position.y / value_slider->get_size().y, 0.0f, 1.0f);
+	color_picker->ok_hsl_s = static_cast<float>(1 - CLAMP(event_position.y / value_slider->get_size().y, 0.0, 1.0));
 	apply_color();
 }
 
@@ -664,10 +664,10 @@ void ColorPickerShapeOKHLRectangle::_value_slider_draw() {
 	const Vector2 size = value_slider->get_size();
 	PackedVector2Array points{
 		Vector2(size.x, 0),
-		Vector2(size.x, size.y * real_t(0.5)),
+		Vector2(size.x, static_cast<real_t>(size.y * 0.5)),
 		size,
 		Vector2(0, size.y),
-		Vector2(0, size.y * real_t(0.5)),
+		Vector2(0, static_cast<real_t>(size.y * 0.5)),
 		Vector2(),
 	};
 
@@ -780,7 +780,7 @@ void ColorPickerShapeWheel::_wheel_input(const Ref<InputEvent> &p_event) {
 	event_position = event_position.clampf(0.0, 1.0);
 
 	color_picker->s = event_position.x;
-	color_picker->v = 1.0f - event_position.y;
+	color_picker->v = static_cast<float>(1.0 - event_position.y);
 	if (wheel_focused) {
 		cursor_editing = true;
 		wheel_focused = false;
@@ -805,7 +805,7 @@ void ColorPickerShapeWheel::_wheel_uv_draw() {
 	}
 
 	float radius = WHEEL_RADIUS * 2.0;
-	radius += (1.0f - radius) * 0.5f;
+	radius = static_cast<float>(radius + (1.0 - radius) * 0.5);
 	const Vector2 cursor_pos = center +
 			Vector2(static_cast<real_t>(center.x * Math::cos(color_picker->h * Math::TAU) * radius),
 					static_cast<real_t>(center.y * Math::sin(color_picker->h * Math::TAU) * radius));
@@ -950,7 +950,7 @@ void ColorPickerShapeVHSCircle::_value_slider_input(const Ref<InputEvent> &p_eve
 	if (!can_handle(p_event, event_position)) {
 		return;
 	}
-	color_picker->v = 1.0f - CLAMP(event_position.y / value_slider->get_size().y, 0.0f, 1.0f);
+	color_picker->v = static_cast<float>(1.0 - CLAMP(event_position.y / value_slider->get_size().y, 0.0, 1.0));
 	apply_color();
 }
 
@@ -1035,7 +1035,7 @@ void ColorPickerShapeOKHSLCircle::_value_slider_input(const Ref<InputEvent> &p_e
 	if (!can_handle(p_event, event_position)) {
 		return;
 	}
-	color_picker->ok_hsl_l = 1.0f - CLAMP(event_position.y / value_slider->get_size().y, 0.0f, 1.0f);
+	color_picker->ok_hsl_l = static_cast<float>(1.0 - CLAMP(event_position.y / value_slider->get_size().y, 0.0, 1.0));
 	apply_color();
 }
 
@@ -1058,10 +1058,10 @@ void ColorPickerShapeOKHSLCircle::_value_slider_draw() {
 	const Vector2 size = value_slider->get_size();
 	PackedVector2Array points{
 		Vector2(size.x, 0),
-		Vector2(size.x, size.y * real_t(0.5)),
+		Vector2(size.x, static_cast<real_t>(size.y * 0.5)),
 		size,
 		Vector2(0, size.y),
-		Vector2(0, size.y * real_t(0.5)),
+		Vector2(0, static_cast<real_t>(size.y * 0.5)),
 		Vector2(),
 	};
 

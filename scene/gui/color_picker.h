@@ -178,7 +178,7 @@ private:
 	int current_slider_count = MODE_SLIDER_COUNT;
 
 	const float DEFAULT_GAMEPAD_EVENT_DELAY_MS = 1.0 / 2;
-	const float GAMEPAD_EVENT_REPEAT_RATE_MS = 1.0f / 30;
+	const float GAMEPAD_EVENT_REPEAT_RATE_MS = static_cast<float>(1.0 / 30);
 	float gamepad_event_delay_ms = DEFAULT_GAMEPAD_EVENT_DELAY_MS;
 
 	static constexpr int MODE_BUTTON_COUNT = 3;

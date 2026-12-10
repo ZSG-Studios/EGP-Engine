@@ -52,7 +52,7 @@ Color ColorModeRGB::get_color() const {
 	Vector<float> values = color_picker->get_active_slider_values();
 	Color color;
 	for (int i = 0; i < 4; i++) {
-		color[i] = values[i] / 255.0f;
+		color[i] = static_cast<float>(values[i] / 255.0);
 	}
 	return color;
 }
@@ -152,20 +152,20 @@ float ColorModeHSV::get_slider_value(int idx) const {
 	switch (idx) {
 		case 0: {
 			if (color_picker->color_normalized.get_s() > 0) {
-				return color_picker->color_normalized.get_h() * 360.0f;
+				return static_cast<float>(color_picker->color_normalized.get_h() * 360.0);
 			} else {
 				return cached_hue;
 			}
 		}
 		case 1: {
 			if (color_picker->color_normalized.get_v() > 0) {
-				return color_picker->color_normalized.get_s() * 100.0f;
+				return static_cast<float>(color_picker->color_normalized.get_s() * 100.0);
 			} else {
 				return cached_saturation;
 			}
 		}
 		case 2:
-			return color_picker->color_normalized.get_v() * 100.0f;
+			return static_cast<float>(color_picker->color_normalized.get_v() * 100.0);
 		default:
 			ERR_FAIL_V_MSG(0, "Couldn't get slider value.");
 	}
@@ -173,7 +173,7 @@ float ColorModeHSV::get_slider_value(int idx) const {
 
 Color ColorModeHSV::get_color() const {
 	Vector<float> values = color_picker->get_active_slider_values();
-	Color color = Color::from_hsv(values[0] / 360.0f, values[1] / 100.0f, values[2] / 100.0f, values[3] / 255.0f);
+	Color color = Color::from_hsv(static_cast<float>(values[0] / 360.0), static_cast<float>(values[1] / 100.0), static_cast<float>(values[2] / 100.0), static_cast<float>(values[3] / 255.0));
 	return color;
 }
 
@@ -199,7 +199,7 @@ void ColorModeHSV::slider_draw(int p_which) {
 		s_col.set_hsv(color.get_h(), 0, color.get_v());
 		left_color = (p_which == 1) ? s_col : Color(0, 0, 0);
 
-		float s_col_hue = (Math::is_zero_approx(color.get_s())) ? cached_hue / 360.0f : color.get_h();
+		float s_col_hue = (Math::is_zero_approx(color.get_s())) ? static_cast<float>(cached_hue / 360.0) : color.get_h();
 		s_col.set_hsv(s_col_hue, 1, color.get_v());
 		v_col.set_hsv(color.get_h(), color.get_s(), 1);
 		right_color = (p_which == 1) ? s_col : v_col;
@@ -350,20 +350,20 @@ float ColorModeOKHSL::get_slider_value(int idx) const {
 	switch (idx) {
 		case 0: {
 			if (color_picker->color_normalized.get_ok_hsl_s() > 0) {
-				return color_picker->color_normalized.get_ok_hsl_h() * 360.0f;
+				return static_cast<float>(color_picker->color_normalized.get_ok_hsl_h() * 360.0);
 			} else {
 				return cached_hue;
 			}
 		}
 		case 1: {
 			if (color_picker->color_normalized.get_ok_hsl_l() > 0) {
-				return color_picker->color_normalized.get_ok_hsl_s() * 100.0f;
+				return static_cast<float>(color_picker->color_normalized.get_ok_hsl_s() * 100.0);
 			} else {
 				return cached_saturation;
 			}
 		}
 		case 2:
-			return color_picker->color_normalized.get_ok_hsl_l() * 100.0f;
+			return static_cast<float>(color_picker->color_normalized.get_ok_hsl_l() * 100.0);
 		default:
 			ERR_FAIL_V_MSG(0, "Couldn't get slider value.");
 	}
@@ -371,7 +371,7 @@ float ColorModeOKHSL::get_slider_value(int idx) const {
 
 Color ColorModeOKHSL::get_color() const {
 	Vector<float> values = color_picker->get_active_slider_values();
-	Color color = Color::from_ok_hsl(values[0] / 360.0f, values[1] / 100.0f, values[2] / 100.0f, values[3] / 255.0f);
+	Color color = Color::from_ok_hsl(static_cast<float>(values[0] / 360.0), static_cast<float>(values[1] / 100.0), static_cast<float>(values[2] / 100.0), static_cast<float>(values[3] / 255.0));
 	return color;
 }
 
@@ -386,8 +386,8 @@ void ColorModeOKHSL::slider_draw(int p_which) {
 	Color right_color;
 	Color color = color_picker->color_normalized;
 	float okhsl_l = color.get_ok_hsl_l();
-	float slider_hue = (Math::is_zero_approx(color.get_ok_hsl_s())) ? cached_hue / 360.0f : color.get_ok_hsl_h();
-	float slider_sat = (Math::is_zero_approx(okhsl_l) || Math::is_equal_approx(okhsl_l, 1)) ? cached_saturation / 100.0f : color.get_ok_hsl_s();
+	float slider_hue = (Math::is_zero_approx(color.get_ok_hsl_s())) ? static_cast<float>(cached_hue / 360.0) : color.get_ok_hsl_h();
+	float slider_sat = (Math::is_zero_approx(okhsl_l) || Math::is_equal_approx(okhsl_l, 1)) ? static_cast<float>(cached_saturation / 100.0) : color.get_ok_hsl_s();
 
 	if (p_which == 2) { // L
 		pos.resize(6);
@@ -403,10 +403,10 @@ void ColorModeOKHSL::slider_draw(int p_which) {
 		col.set(4, middle_color);
 		col.set(5, left_color);
 		pos.set(0, Vector2(0, 0));
-		pos.set(1, Vector2(size.x * real_t(0.5), 0));
+		pos.set(1, Vector2(static_cast<real_t>(size.x * 0.5), 0));
 		pos.set(2, Vector2(size.x, 0));
 		pos.set(3, Vector2(size.x, margin));
-		pos.set(4, Vector2(size.x * real_t(0.5), margin));
+		pos.set(4, Vector2(static_cast<real_t>(size.x * 0.5), margin));
 		pos.set(5, Vector2(0, margin));
 		slider->draw_polygon(pos, col);
 	} else if (p_which == 1) { // S
