@@ -69,6 +69,7 @@ namespace Godot.Collections
             if (_weakReferenceToSelf != null)
             {
                 DisposablesTracker.UnregisterDisposable(_weakReferenceToSelf);
+                _weakReferenceToSelf = null;
             }
         }
 

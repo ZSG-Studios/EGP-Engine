@@ -41,6 +41,7 @@ namespace Godot
             if (_weakReferenceToSelf != null)
             {
                 DisposablesTracker.UnregisterDisposable(_weakReferenceToSelf);
+                _weakReferenceToSelf = null;
             }
         }
 
