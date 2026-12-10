@@ -183,14 +183,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1b A restore brings back the server's o
 
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP1c A restore across a scale change puts the body back where the snapshot had it") {
 	// Jolt restores the centre of mass, computed with the snapshot's shape; the body's shape is rebuilt for the
-	// restored scale afterwards, so an off-centre shape shows whether the origin moved with it.
+	// restored scale afterwards, so an off-centre shape shows whether the origin moved with it. The body is kinematic: a
+	// rigid body's transform is orthonormalized when set, as in Godot, so setting it cannot change its scale.
 	ServerScope scope;
 	JoltPhysicsServer2D *jolt = jolt_server();
 
-	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3), Vector2(100, 50)), scope.rectangle(Vector2(10, 5)));
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.3), Vector2(100, 50)), scope.rectangle(Vector2(10, 5)));
 	scope.server->body_set_shape_transform(body, 0, Transform2D(real_t(0.0), Vector2(25, 0)));
-	scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(30, 10));
-	scope.server->body_set_state(body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(0.5));
 	scope.step(5);
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
