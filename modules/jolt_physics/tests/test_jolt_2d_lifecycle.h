@@ -55,6 +55,34 @@ TEST_CASE("[Modules][JoltPhysics2D] Freeing a body removes it from other bodies'
 	CHECK(exceptions.is_empty());
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] A collision exception added twice is one exception") {
+	ServerScope scope;
+
+	const RID keeper = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.rectangle(Vector2(10, 10)));
+	const RID freed = scope.server->body_create();
+	scope.server->body_set_space(freed, scope.space);
+
+	scope.server->body_add_collision_exception(keeper, freed);
+	scope.server->body_add_collision_exception(keeper, freed);
+
+	List<RID> exceptions;
+	scope.server->body_get_collision_exceptions(keeper, &exceptions);
+	CHECK(exceptions.size() == 1);
+
+	SUBCASE("Removing it once leaves none") {
+		scope.server->body_remove_collision_exception(keeper, freed);
+		scope.server->free_rid(freed);
+	}
+
+	SUBCASE("Freeing the excepted body leaves none") {
+		scope.server->free_rid(freed);
+	}
+
+	exceptions.clear();
+	scope.server->body_get_collision_exceptions(keeper, &exceptions);
+	CHECK(exceptions.is_empty());
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] Freeing a space before its bodies and joints leaves them usable") {
 	ServerScope scope;
 

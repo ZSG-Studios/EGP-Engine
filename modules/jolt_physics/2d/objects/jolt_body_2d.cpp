@@ -851,6 +851,11 @@ void JoltBody2D::set_constant_torque(real_t p_torque) {
 }
 
 void JoltBody2D::add_collision_exception(const RID &p_excepted_body) {
+	// A set, as in Godot: adding twice and removing once leaves no exception.
+	if (exceptions.has(p_excepted_body)) {
+		return;
+	}
+
 	exceptions.push_back(p_excepted_body);
 	_exceptions_changed();
 }
@@ -1305,7 +1310,19 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	kinematic_transform = new_kinematic_transform;
 	surface_linear_velocity = new_surface_linear_velocity;
 	surface_angular_velocity = new_surface_angular_velocity;
-	_set_transform_scale(new_transform_scale);
+
+	if (in_space() && new_transform_scale != get_transform_scale()) {
+		// Jolt has already put back the saved centre of mass, but the origin it derived is for the shape built at the
+		// current scale. Rebuilding the shape keeps that origin, so put the saved centre of mass back afterwards.
+		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
+		_set_transform_scale(new_transform_scale);
+
+		const JPH::Quat rotation = jolt_body->GetRotation();
+		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
+		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
+	} else {
+		_set_transform_scale(new_transform_scale);
+	}
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;

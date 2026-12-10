@@ -108,4 +108,25 @@ TEST_CASE("[Modules][JoltPhysics2D] A scaled body and area keep their scale in e
 	scope.server->free_rid(area);
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] A rotated body with non-uniform or negative scale places its centre of mass by the full transform") {
+	const Vector2 scales[] = { Vector2(2, 1), Vector2(-2, 1), Vector2(1, -3) };
+
+	for (const Vector2 &scale : scales) {
+		ServerScope scope;
+
+		// A rectangle 25 px off the origin, so the centre of mass is off it too.
+		const Transform2D transform = Transform2D(real_t(0.5), Vector2(40, -30)).scaled_local(scale);
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, transform, scope.rectangle(Vector2(10, 5)), Transform2D(real_t(0.0), Vector2(25, 0)));
+		scope.step();
+
+		// The transform reads back as set (Godot may move a negative sign between the axes and the rotation).
+		CHECK(scope.get_transform(body).is_equal_approx(transform));
+
+		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
+		REQUIRE(state != nullptr);
+		CHECK(is_near(state->get_center_of_mass(), transform.basis_xform(Vector2(25, 0)), real_t(1.0e-2)));
+		CHECK(is_near(state->get_center_of_mass_local(), Vector2(25, 0), real_t(1.0e-2)));
+	}
+}
+
 } // namespace TestJolt2DScale
