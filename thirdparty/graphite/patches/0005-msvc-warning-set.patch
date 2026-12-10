@@ -375,7 +375,7 @@ index a6adefec6..d8eb36931 100644
      {
          scale = font->scale();
 -        int gid = p->glyph();
-+        uint16 gid = p->glyph();
++        gr_uint16 gid = p->glyph();
          if (face && font->isHinted() && gid < face->glyphs().numGlyphs())
              res = (res - face->glyphs().glyph(gid)->theAdvance().x) * scale + font->advance(gid);
          else
