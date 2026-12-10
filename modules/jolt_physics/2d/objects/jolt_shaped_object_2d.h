@@ -84,6 +84,8 @@ protected:
 
 public:
 	explicit JoltShapedObject2D(ObjectType p_object_type);
+	JoltShapedObject2D(const JoltShapedObject2D &) = delete;
+	JoltShapedObject2D &operator=(const JoltShapedObject2D &) = delete;
 	virtual ~JoltShapedObject2D() override;
 
 	// Body transform without scale (Godot 2D bodies have none; shape transforms carry it).

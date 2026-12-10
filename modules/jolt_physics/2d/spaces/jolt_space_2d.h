@@ -107,6 +107,8 @@ class JoltSpace2D {
 
 public:
 	explicit JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator);
+	JoltSpace2D(const JoltSpace2D &) = delete;
+	JoltSpace2D &operator=(const JoltSpace2D &) = delete;
 	~JoltSpace2D();
 
 	void step(float p_step);

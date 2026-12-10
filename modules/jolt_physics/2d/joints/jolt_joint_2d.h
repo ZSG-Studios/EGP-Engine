@@ -68,6 +68,8 @@ protected:
 public:
 	JoltJoint2D() = default;
 	JoltJoint2D(const JoltJoint2D &p_old_joint, JoltBody2D *p_body_a, JoltBody2D *p_body_b);
+	JoltJoint2D(const JoltJoint2D &) = delete;
+	JoltJoint2D &operator=(const JoltJoint2D &) = delete;
 	virtual ~JoltJoint2D();
 
 	virtual PS2DE::JointType get_type() const { return PS2DE::JOINT_TYPE_MAX; }
