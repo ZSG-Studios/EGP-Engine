@@ -463,6 +463,11 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 
 	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
 
+	// Jolt rests a body at separation zero (its contacts are speculative), not at the penetration slop where GodotBodyPair2D
+	// leaves it, so a resting point's depth is about zero and float error makes some slightly negative. A point within
+	// the slop of touching counts as touching; one farther apart is speculative.
+	const float touching_tolerance = space->get_physics_system().GetPhysicsSettings().mPenetrationSlop;
+
 	Manifold manifold;
 	manifold.shape_pair = JPH::SubShapeIDPair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
 	manifold.normal1 = JoltConv2D::dir_to_godot(-p_manifold.mWorldSpaceNormal);
@@ -474,7 +479,7 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 
 		// Speculative points (the shapes are still apart) are not reported, as in Godot and Box2D (PLAN-B 6.6).
 		const float point_depth = (relative_point1 - relative_point2).Dot(p_manifold.mWorldSpaceNormal);
-		if (point_depth < 0.0f) {
+		if (point_depth < -touching_tolerance) {
 			continue;
 		}
 
@@ -634,7 +639,8 @@ void JoltContactListener2D::_flush_contacts() {
 
 		for (const Contact &contact : manifold.contacts) {
 			// Each body gets the normal that pushes it away from the other, like GodotBodyPair2D.
-			const real_t depth = (contact.point1 - contact.point2).dot(-manifold.normal1);
+			// A touching point may be a little apart (_try_add_contacts); it is reported as touching.
+			const real_t depth = MAX((contact.point1 - contact.point2).dot(-manifold.normal1), real_t(0.0));
 			body1->add_contact(body2, depth, shape_index1, shape_index2, manifold.normal1, contact.point1, contact.point2, contact.velocity1, contact.velocity2, contact.impulse1);
 			body2->add_contact(body1, depth, shape_index2, shape_index1, -manifold.normal1, contact.point2, contact.point1, contact.velocity2, contact.velocity1, -contact.impulse1);
 		}
