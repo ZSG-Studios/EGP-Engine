@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using GodotTools.Build;
 using GodotTools.Internals;
@@ -7,9 +8,10 @@ namespace GodotTools
 {
     public partial class HotReloadAssemblyWatcher : Node
     {
-#nullable disable
-        private Timer _watchTimer;
-#nullable enable
+        private Timer? _watchTimer;
+
+        // Created in _Ready.
+        private Timer WatchTimer => _watchTimer ?? throw new InvalidOperationException("_watchTimer used before _Ready");
 
         public override void _Notification(int what)
         {
@@ -37,22 +39,23 @@ namespace GodotTools
         [UsedImplicitly]
         public void RestartTimer()
         {
-            _watchTimer.Stop();
-            _watchTimer.Start();
+            WatchTimer.Stop();
+            WatchTimer.Start();
         }
 
         public override void _Ready()
         {
             base._Ready();
 
-            _watchTimer = new Timer
+            var watchTimer = new Timer
             {
                 OneShot = false,
                 WaitTime = 0.5f
             };
-            _watchTimer.Timeout += TimerTimeout;
-            AddChild(_watchTimer);
-            _watchTimer.Start();
+            _watchTimer = watchTimer;
+            watchTimer.Timeout += TimerTimeout;
+            AddChild(watchTimer);
+            watchTimer.Start();
         }
     }
 }
