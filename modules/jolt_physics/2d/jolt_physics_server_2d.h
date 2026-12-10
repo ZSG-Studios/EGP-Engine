@@ -74,7 +74,7 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 	void _flush_godot_shape_updates();
 
 	// For each body RID, the bodies that have it as a collision exception through the server, so freeing it can remove it
-	// from their lists. Joints keep their own exceptions and release them in JoltJoint2D::body_freed().
+	// from their lists. joint_disable_collisions_between_bodies adds its exceptions here too.
 	HashMap<RID, LocalVector<RID>> exception_owners;
 
 	void _exception_added(const RID &p_owner, const RID &p_excepted);

@@ -37,111 +37,6 @@
 #include "../objects/jolt_body_2d.h"
 #include "../spaces/jolt_space_2d.h"
 
-#include "core/templates/hash_map.h"
-#include "core/templates/hashfuncs.h"
-
-namespace {
-
-// Two bodies whose collisions joints disable, keyed by their RIDs in ascending order.
-struct JointBodyPair2D {
-	uint64_t low = 0;
-	uint64_t high = 0;
-
-	bool operator==(const JointBodyPair2D &p_other) const { return low == p_other.low && high == p_other.high; }
-};
-
-struct JointBodyPairHasher2D {
-	static uint32_t hash(const JointBodyPair2D &p_pair) {
-		return hash_fmix32(hash_murmur3_one_64(p_pair.high, hash_murmur3_one_64(p_pair.low)));
-	}
-};
-
-// How many joints currently disable collisions between the pair, and whether each body already excepted the other
-// before the first of them did. Exceptions that existed before are left alone when the last joint lets go, so a
-// joint restores exactly what it found. Counting joints keeps the exceptions while one joint is re-made into another
-// (the server builds the new joint before it deletes the old one) and while two joints share a pair.
-struct JointExceptionState2D {
-	int joint_count = 0;
-	bool low_had_exception = false;
-	bool high_had_exception = false;
-};
-
-// Joints are made, changed and freed on the physics server's thread only (PhysicsServer2DWrapMT), so this map needs
-// no lock. Keys are RID ids, not pointers.
-HashMap<JointBodyPair2D, JointExceptionState2D, JointBodyPairHasher2D> &get_exception_pairs() {
-	static HashMap<JointBodyPair2D, JointExceptionState2D, JointBodyPairHasher2D> exception_pairs;
-	return exception_pairs;
-}
-
-// Orders the two bodies by RID so that A-B and B-A share one entry.
-JointBodyPair2D make_pair_key(JoltBody2D *p_body_a, JoltBody2D *p_body_b, JoltBody2D *&r_low, JoltBody2D *&r_high) {
-	const bool a_is_low = p_body_a->get_rid().get_id() < p_body_b->get_rid().get_id();
-	r_low = a_is_low ? p_body_a : p_body_b;
-	r_high = a_is_low ? p_body_b : p_body_a;
-
-	JointBodyPair2D key;
-	key.low = r_low->get_rid().get_id();
-	key.high = r_high->get_rid().get_id();
-	return key;
-}
-
-void acquire_collision_exceptions(JoltBody2D *p_body_a, JoltBody2D *p_body_b) {
-	JoltBody2D *low = nullptr;
-	JoltBody2D *high = nullptr;
-	const JointBodyPair2D key = make_pair_key(p_body_a, p_body_b, low, high);
-
-	HashMap<JointBodyPair2D, JointExceptionState2D, JointBodyPairHasher2D> &pairs = get_exception_pairs();
-
-	JointExceptionState2D *state = pairs.getptr(key);
-	if (state == nullptr) {
-		state = &pairs.insert(key, JointExceptionState2D())->value;
-	}
-
-	if (state->joint_count == 0) {
-		state->low_had_exception = low->has_collision_exception(high->get_rid());
-		state->high_had_exception = high->has_collision_exception(low->get_rid());
-
-		if (!state->low_had_exception) {
-			low->add_collision_exception(high->get_rid());
-		}
-
-		if (!state->high_had_exception) {
-			high->add_collision_exception(low->get_rid());
-		}
-	}
-
-	state->joint_count++;
-}
-
-// `p_freed_body`, when given, is a body in its destructor: its own exception list goes with it and is left alone.
-void release_collision_exceptions(JoltBody2D *p_body_a, JoltBody2D *p_body_b, const JoltBody2D *p_freed_body = nullptr) {
-	JoltBody2D *low = nullptr;
-	JoltBody2D *high = nullptr;
-	const JointBodyPair2D key = make_pair_key(p_body_a, p_body_b, low, high);
-
-	HashMap<JointBodyPair2D, JointExceptionState2D, JointBodyPairHasher2D> &pairs = get_exception_pairs();
-
-	JointExceptionState2D *state = pairs.getptr(key);
-	ERR_FAIL_NULL_MSG(state, "A joint released a collision exception it never added. This should not happen. Please report this.");
-
-	state->joint_count--;
-	if (state->joint_count > 0) {
-		return;
-	}
-
-	if (!state->low_had_exception && low != p_freed_body) {
-		low->remove_collision_exception(high->get_rid());
-	}
-
-	if (!state->high_had_exception && high != p_freed_body) {
-		high->remove_collision_exception(low->get_rid());
-	}
-
-	pairs.erase(key);
-}
-
-} // namespace
-
 bool JoltJointHelpers2D::get_jolt_bodies(const JoltBody2D *p_body_a, const JoltBody2D *p_body_b, JPH::Body *&r_jolt_body_a, JPH::Body *&r_jolt_body_b) {
 	r_jolt_body_a = p_body_a != nullptr ? p_body_a->get_jolt_body() : nullptr;
 	r_jolt_body_b = p_body_b != nullptr ? p_body_b->get_jolt_body() : nullptr;
@@ -197,20 +92,10 @@ JoltJoint2D::JoltJoint2D(const JoltJoint2D &p_old_joint, JoltBody2D *p_body_a, J
 
 	if (body_b != nullptr) {
 		body_b->add_joint(this);
-
-		// The setting survives a re-make (unlike Box2D, PLAN-B 6.8): the new joint takes the exceptions over before the
-		// server deletes the old one, which then only drops its count.
-		if (collision_disabled) {
-			acquire_collision_exceptions(body_a, body_b);
-		}
 	}
 }
 
 JoltJoint2D::~JoltJoint2D() {
-	if (collision_disabled && body_a != nullptr && body_b != nullptr) {
-		release_collision_exceptions(body_a, body_b);
-	}
-
 	if (body_a != nullptr) {
 		body_a->remove_joint(this);
 	}
@@ -289,23 +174,9 @@ void JoltJoint2D::set_param(PS2DE::JointParam p_param, real_t p_value) {
 }
 
 void JoltJoint2D::set_collision_disabled(bool p_disabled) {
-	if (collision_disabled == p_disabled) {
-		return;
-	}
-
+	// Only the setting: as GodotConstraint2D, the joint never touches its bodies' collision exceptions. The server changes
+	// them in joint_disable_collisions_between_bodies.
 	collision_disabled = p_disabled;
-
-	// Mutual collision exceptions between the two bodies (the 3D pattern). A world joint has nothing to except; the
-	// empty joint of a fresh RID only stores the setting for the joint it becomes.
-	if (body_a != nullptr && body_b != nullptr) {
-		if (collision_disabled) {
-			acquire_collision_exceptions(body_a, body_b);
-		} else {
-			release_collision_exceptions(body_a, body_b);
-		}
-	}
-
-	_wake_up_bodies();
 }
 
 void JoltJoint2D::destroy() {
@@ -324,12 +195,6 @@ void JoltJoint2D::destroy() {
 void JoltJoint2D::body_freed(JoltBody2D *p_body) {
 	// Leaving its space already made the body drop the constraint; this is a no-op then.
 	destroy();
-
-	// The pair's collision exceptions go now, while both bodies are known: once they are forgotten the destructor and
-	// set_collision_disabled() have no pair to release. The freed body's own list goes with it.
-	if (collision_disabled && body_a != nullptr && body_b != nullptr) {
-		release_collision_exceptions(body_a, body_b, p_body);
-	}
 
 	JoltBody2D *other_body = p_body == body_a ? body_b : body_a;
 	if (other_body != nullptr && other_body != p_body) {
