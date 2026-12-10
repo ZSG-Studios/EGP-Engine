@@ -227,7 +227,7 @@ String SpinBox::_get_xl_format() const {
 	} else if (plural_format.is_empty()) {
 		return tr(format);
 	}
-	return tr_n(format, plural_format, get_value());
+	return tr_n(format, plural_format, static_cast<int>(CLAMP(get_value(), static_cast<double>(INT_MIN), static_cast<double>(INT_MAX))));
 }
 
 LineEdit *SpinBox::get_line_edit() {
@@ -242,8 +242,8 @@ void SpinBox::_line_edit_input(const Ref<InputEvent> &) {
 
 void SpinBox::_range_click_timeout() {
 	if (!drag.enabled && Input::get_singleton()->is_mouse_button_pressed(MouseButton::LEFT)) {
-		Rect2 up_button_rc = Rect2(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height);
-		Rect2 down_button_rc = Rect2(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height);
+		Rect2 up_button_rc = Rect2i(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height);
+		Rect2 down_button_rc = Rect2i(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height);
 
 		Vector2 mpos = get_local_mouse_position();
 
@@ -321,8 +321,8 @@ void SpinBox::gui_input(const Ref<InputEvent> &p_event) {
 	bool mouse_on_up_button = false;
 	bool mouse_on_down_button = false;
 	if (mb.is_valid() || mm.is_valid()) {
-		Rect2 up_button_rc = Rect2(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height);
-		Rect2 down_button_rc = Rect2(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height);
+		Rect2 up_button_rc = Rect2i(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height);
+		Rect2 down_button_rc = Rect2i(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height);
 
 		mpos = me->get_position();
 
@@ -453,7 +453,7 @@ inline void SpinBox::_compute_sizes() {
 
 	if (w != sizing_cache.buttons_block_width) {
 		line_edit->set_offset(SIDE_LEFT, 0);
-		line_edit->set_offset(SIDE_RIGHT, -w);
+		line_edit->set_offset(SIDE_RIGHT, static_cast<real_t>(-w));
 		sizing_cache.buttons_block_width = w;
 	}
 
@@ -539,18 +539,18 @@ void SpinBox::_notification(int p_what) {
 			Size2 down_icon_size = _fit_icon_size(down_icon->get_size()).round();
 
 			// Compute center icon positions once we know which one is used.
-			int up_icon_left = sizing_cache.buttons_left + (sizing_cache.buttons_width - up_icon_size.width) / 2;
-			int up_icon_top = (sizing_cache.button_up_height - up_icon_size.height) / 2;
-			int down_icon_left = sizing_cache.buttons_left + (sizing_cache.buttons_width - down_icon_size.width) / 2;
-			int down_icon_top = sizing_cache.second_button_top + (sizing_cache.button_down_height - down_icon_size.height) / 2;
+			int up_icon_left = static_cast<int>(sizing_cache.buttons_left + (sizing_cache.buttons_width - up_icon_size.width) / 2);
+			int up_icon_top = static_cast<int>((sizing_cache.button_up_height - up_icon_size.height) / 2);
+			int down_icon_left = static_cast<int>(sizing_cache.buttons_left + (sizing_cache.buttons_width - down_icon_size.width) / 2);
+			int down_icon_top = static_cast<int>(sizing_cache.second_button_top + (sizing_cache.button_down_height - down_icon_size.height) / 2);
 
 			// Draw separators.
-			draw_style_box(theme_cache.up_down_buttons_separator, Rect2(sizing_cache.buttons_left, sizing_cache.buttons_separator_top, sizing_cache.buttons_width, sizing_cache.buttons_vertical_separation));
-			draw_style_box(theme_cache.field_and_buttons_separator, Rect2(sizing_cache.field_and_buttons_separator_left, 0, sizing_cache.field_and_buttons_separator_width, size.height));
+			draw_style_box(theme_cache.up_down_buttons_separator, Rect2i(sizing_cache.buttons_left, sizing_cache.buttons_separator_top, sizing_cache.buttons_width, sizing_cache.buttons_vertical_separation));
+			draw_style_box(theme_cache.field_and_buttons_separator, Rect2i(sizing_cache.field_and_buttons_separator_left, 0, sizing_cache.field_and_buttons_separator_width, size.height));
 
 			// Draw buttons.
-			draw_style_box(up_stylebox, Rect2(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height));
-			draw_style_box(down_stylebox, Rect2(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height));
+			draw_style_box(up_stylebox, Rect2i(sizing_cache.buttons_left, 0, sizing_cache.buttons_width, sizing_cache.button_up_height));
+			draw_style_box(down_stylebox, Rect2i(sizing_cache.buttons_left, sizing_cache.second_button_top, sizing_cache.buttons_width, sizing_cache.button_down_height));
 
 #ifndef DISABLE_DEPRECATED
 			if (theme_cache.is_updown_assigned) {
@@ -615,7 +615,7 @@ Size2 SpinBox::_fit_icon_size(const Size2 &p_size) const {
 
 	if (max_width > 0 && icon_size.width > max_width) {
 		icon_size.height = icon_size.height * max_width / icon_size.width;
-		icon_size.width = max_width;
+		icon_size.width = static_cast<real_t>(max_width);
 	}
 
 	return icon_size;

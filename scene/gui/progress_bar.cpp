@@ -54,7 +54,7 @@ void ProgressBar::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_INTERNAL_PROCESS: {
 			if (is_visible_in_tree()) {
-				_indeterminate_fill_progress += get_process_delta_time() * MAX(indeterminate_min_speed, MAX(get_size().width, get_size().height) / 2);
+				_indeterminate_fill_progress = static_cast<float>(_indeterminate_fill_progress + get_process_delta_time() * MAX(indeterminate_min_speed, MAX(get_size().width, get_size().height) / 2));
 				queue_redraw();
 			}
 		} break;
@@ -112,20 +112,20 @@ void ProgressBar::_notification(int p_what) {
 				return;
 			}
 
-			float r = get_as_ratio();
+			float r = static_cast<float>(get_as_ratio());
 
 			switch (mode) {
 				case FILL_BEGIN_TO_END:
 				case FILL_END_TO_BEGIN: {
-					int mp = theme_cache.fill_style->get_minimum_size().width;
-					int p = std::round(r * (get_size().width - mp));
+					int mp = static_cast<int>(theme_cache.fill_style->get_minimum_size().width);
+					int p = static_cast<int>(std::round(r * (get_size().width - mp)));
 					// We want FILL_BEGIN_TO_END to map to right to left when UI layout is RTL,
 					// and left to right otherwise. And likewise for FILL_END_TO_BEGIN.
 					bool right_to_left = mode == (is_layout_rtl() ? FILL_BEGIN_TO_END : FILL_END_TO_BEGIN);
 					if (p > 0) {
 						if (right_to_left) {
-							int p_remaining = std::round((1.0 - r) * (get_size().width - mp));
-							draw_style_box(theme_cache.fill_style, Rect2(Point2(p_remaining, 0), Size2(p + theme_cache.fill_style->get_minimum_size().width, get_size().height)));
+							int p_remaining = static_cast<int>(std::round((1.0 - r) * (get_size().width - mp)));
+							draw_style_box(theme_cache.fill_style, Rect2(Point2(static_cast<real_t>(p_remaining), 0), Size2(p + theme_cache.fill_style->get_minimum_size().width, get_size().height)));
 						} else {
 							draw_style_box(theme_cache.fill_style, Rect2(Point2(0, 0), Size2(p + theme_cache.fill_style->get_minimum_size().width, get_size().height)));
 						}
@@ -133,15 +133,15 @@ void ProgressBar::_notification(int p_what) {
 				} break;
 				case FILL_TOP_TO_BOTTOM:
 				case FILL_BOTTOM_TO_TOP: {
-					int mp = theme_cache.fill_style->get_minimum_size().height;
-					int p = std::round(r * (get_size().height - mp));
+					int mp = static_cast<int>(theme_cache.fill_style->get_minimum_size().height);
+					int p = static_cast<int>(std::round(r * (get_size().height - mp)));
 
 					if (p > 0) {
 						if (mode == FILL_TOP_TO_BOTTOM) {
 							draw_style_box(theme_cache.fill_style, Rect2(Point2(0, 0), Size2(get_size().width, p + theme_cache.fill_style->get_minimum_size().height)));
 						} else {
-							int p_remaining = std::round((1.0 - r) * (get_size().height - mp));
-							draw_style_box(theme_cache.fill_style, Rect2(Point2(0, p_remaining), Size2(get_size().width, p + theme_cache.fill_style->get_minimum_size().height)));
+							int p_remaining = static_cast<int>(std::round((1.0 - r) * (get_size().height - mp)));
+							draw_style_box(theme_cache.fill_style, Rect2(Point2(0, static_cast<real_t>(p_remaining)), Size2(get_size().width, p + theme_cache.fill_style->get_minimum_size().height)));
 						}
 					}
 				} break;
