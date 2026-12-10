@@ -72,7 +72,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 			anchor_enabled_components.push_back(XR_SPATIAL_COMPONENT_TYPE_PERSISTENCE_EXT);
 		}
 
-		anchor_config.enabledComponentCount = anchor_enabled_components.size();
+		anchor_config.enabledComponentCount = static_cast<uint32_t>(anchor_enabled_components.size());
 		anchor_config.enabledComponents = anchor_enabled_components.ptr();
 
 		// and return this.
@@ -199,7 +199,7 @@ void OpenXRSpatialContextPersistenceConfig::remove_persistence_context(RID p_per
 Array OpenXRSpatialContextPersistenceConfig::get_persistence_contexts() const {
 	Array ret;
 
-	ret.resize(persistence_contexts.size());
+	ret.resize(static_cast<int>(persistence_contexts.size()));
 	for (int i = 0; i < persistence_contexts.size(); ++i) {
 		ret[i] = persistence_contexts[i];
 	}
@@ -582,7 +582,7 @@ bool OpenXRSpatialAnchorCapability::_load_supported_persistence_scopes() {
 
 		if (size > 0) {
 			supported_persistence_scopes.resize(size);
-			result = xrEnumerateSpatialPersistenceScopesEXT(instance, system_id, supported_persistence_scopes.size(), &size, supported_persistence_scopes.ptrw());
+			result = xrEnumerateSpatialPersistenceScopesEXT(instance, system_id, static_cast<uint32_t>(supported_persistence_scopes.size()), &size, supported_persistence_scopes.ptrw());
 			if (XR_FAILED(result)) {
 				ERR_FAIL_V_MSG(false, "OpenXR: Failed to query persistence scopes [" + openxr_api->get_error_string(result) + "]");
 			}

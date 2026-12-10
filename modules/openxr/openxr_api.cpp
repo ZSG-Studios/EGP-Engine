@@ -1367,7 +1367,7 @@ bool OpenXRAPI::create_main_swapchains(const Size2i &p_size) {
 			render_state.depth_views[i].maxDepth = 1.0;
 			// But we can reverse near and far for reverse-Z.
 			render_state.depth_views[i].nearZ = 100.0; // Near and far Z will be set to the correct values in fill_projection_matrix
-			render_state.depth_views[i].farZ = 0.01;
+			render_state.depth_views[i].farZ = 0.01f;
 		}
 	};
 
@@ -1914,11 +1914,11 @@ Size2 OpenXRAPI::get_recommended_target_size() {
 	Size2 target_size;
 
 	if (rendering_server && rendering_server->is_on_render_thread()) {
-		target_size.width = view_configuration_views[0].recommendedImageRectWidth * render_state.render_target_size_multiplier;
-		target_size.height = view_configuration_views[0].recommendedImageRectHeight * render_state.render_target_size_multiplier;
+		target_size.width = static_cast<real_t>(view_configuration_views[0].recommendedImageRectWidth * render_state.render_target_size_multiplier);
+		target_size.height = static_cast<real_t>(view_configuration_views[0].recommendedImageRectHeight * render_state.render_target_size_multiplier);
 	} else {
-		target_size.width = view_configuration_views[0].recommendedImageRectWidth * render_target_size_multiplier;
-		target_size.height = view_configuration_views[0].recommendedImageRectHeight * render_target_size_multiplier;
+		target_size.width = static_cast<real_t>(view_configuration_views[0].recommendedImageRectWidth * render_target_size_multiplier);
+		target_size.height = static_cast<real_t>(view_configuration_views[0].recommendedImageRectHeight * render_target_size_multiplier);
 	}
 
 	return target_size;
@@ -2176,7 +2176,7 @@ TypedArray<Transform3D> OpenXRAPI::get_camera_offsets(const StringName &p_tracke
 			get_view_offset(v, t);
 
 			// Apply our world scale
-			t.origin *= world_scale;
+			t.origin *= static_cast<real_t>(world_scale);
 
 			camera_offsets.push_back(t);
 		}
@@ -2262,7 +2262,7 @@ Vector2 OpenXRAPI::get_eye_focus(uint32_t p_view, float) {
 	}
 
 	// Default focus to center...
-	Vector3 focus = cm.xform(Vector3(0.0, 0.0, 999.9));
+	Vector3 focus = cm.xform(Vector3(0.0, 0.0, real_t(999.9)));
 
 	// Lets check for eye tracking...
 	OpenXREyeGazeInteractionExtension *eye_gaze_interaction = OpenXREyeGazeInteractionExtension::get_singleton();
@@ -2551,8 +2551,8 @@ void OpenXRAPI::_set_render_state_near_and_far(uint32_t p_view, double p_z_near,
 		ERR_FAIL_UNSIGNED_INDEX(p_view, openxr_api->render_state.depth_views.size());
 
 		// As we are using reverse-Z these need to be flipped.
-		openxr_api->render_state.depth_views[p_view].nearZ = p_z_far;
-		openxr_api->render_state.depth_views[p_view].farZ = p_z_near;
+		openxr_api->render_state.depth_views[p_view].nearZ = static_cast<float>(p_z_far);
+		openxr_api->render_state.depth_views[p_view].farZ = static_cast<float>(p_z_near);
 	}
 }
 
@@ -2722,7 +2722,7 @@ bool OpenXRAPI::process() {
 
 	if (frame_state.predictedDisplayPeriod > 500000000) {
 		// display period more then 0.5 seconds? must be wrong data
-		print_verbose(String("OpenXR resetting invalid display period ") + rtos(frame_state.predictedDisplayPeriod));
+		print_verbose(String("OpenXR resetting invalid display period ") + rtos(static_cast<double>(frame_state.predictedDisplayPeriod)));
 		frame_state.predictedDisplayPeriod = 0;
 	}
 
@@ -4038,7 +4038,7 @@ int OpenXRAPI::interaction_profile_add_binding(RID p_interaction_profile, RID p_
 
 	ip->bindings.push_back(binding);
 
-	return ip->bindings.size() - 1;
+	return static_cast<int>(ip->bindings.size() - 1);
 }
 
 bool OpenXRAPI::interaction_profile_add_modifier(RID p_interaction_profile, const PackedByteArray &p_modifier) {
@@ -4072,7 +4072,7 @@ bool OpenXRAPI::interaction_profile_suggest_bindings(RID p_interaction_profile) 
 
 		binding_modifiers.type = XR_TYPE_BINDING_MODIFICATIONS_KHR;
 		binding_modifiers.next = next;
-		binding_modifiers.bindingModificationCount = modifiers.size();
+		binding_modifiers.bindingModificationCount = static_cast<uint32_t>(modifiers.size());
 		binding_modifiers.bindingModifications = modifiers.ptr();
 		next = &binding_modifiers;
 	}
@@ -4232,7 +4232,7 @@ float OpenXRAPI::get_action_float(RID p_action, RID p_tracker) {
 		return 0.0;
 	}
 
-	return result_state.isActive ? result_state.currentState : 0.0;
+	return result_state.isActive ? result_state.currentState : 0.0f;
 }
 
 Vector2 OpenXRAPI::get_action_vector2(RID p_action, RID p_tracker) {

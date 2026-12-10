@@ -99,7 +99,7 @@ String OpenXRIPBinding::get_binding_path() const {
 }
 
 int OpenXRIPBinding::get_binding_modifier_count() const {
-	return binding_modifiers.size();
+	return static_cast<int>(binding_modifiers.size());
 }
 
 Ref<OpenXRActionBindingModifier> OpenXRIPBinding::get_binding_modifier(int p_index) const {
@@ -156,7 +156,7 @@ void OpenXRIPBinding::add_binding_modifier(const Ref<OpenXRActionBindingModifier
 }
 
 void OpenXRIPBinding::remove_binding_modifier(const Ref<OpenXRActionBindingModifier> &p_binding_modifier) {
-	int idx = binding_modifiers.find(p_binding_modifier);
+	int idx = static_cast<int>(binding_modifiers.find(p_binding_modifier));
 	if (idx != -1) {
 		binding_modifiers.remove_at(idx);
 
@@ -368,7 +368,7 @@ bool OpenXRInteractionProfile::has_binding_for_action(const Ref<OpenXRAction> &p
 }
 
 int OpenXRInteractionProfile::get_binding_modifier_count() const {
-	return binding_modifiers.size();
+	return static_cast<int>(binding_modifiers.size());
 }
 
 Ref<OpenXRIPBindingModifier> OpenXRInteractionProfile::get_binding_modifier(int p_index) const {
@@ -425,7 +425,7 @@ void OpenXRInteractionProfile::add_binding_modifier(const Ref<OpenXRIPBindingMod
 }
 
 void OpenXRInteractionProfile::remove_binding_modifier(const Ref<OpenXRIPBindingModifier> &p_binding_modifier) {
-	int idx = binding_modifiers.find(p_binding_modifier);
+	int idx = static_cast<int>(binding_modifiers.find(p_binding_modifier));
 	if (idx != -1) {
 		binding_modifiers.remove_at(idx);
 

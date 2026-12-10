@@ -80,7 +80,7 @@ Ref<Mesh> OpenXRCompositionLayerCylinder::_create_fallback_mesh() {
 	mesh.instantiate();
 
 	float arc_length = radius * central_angle;
-	float half_height = ((1.0 / aspect_ratio) * arc_length) / 2.0;
+	float half_height = static_cast<float>(((1.0 / aspect_ratio) * arc_length) / 2.0);
 
 	Array arrays;
 	arrays.resize(ArrayMesh::ARRAY_MAX);
@@ -91,7 +91,7 @@ Ref<Mesh> OpenXRCompositionLayerCylinder::_create_fallback_mesh() {
 	Vector<int> indices;
 
 	float delta_angle = central_angle / fallback_segments;
-	float start_angle = (-Math::PI / 2.0) - (central_angle / 2.0);
+	float start_angle = static_cast<float>((-Math::PI / 2.0) - (central_angle / 2.0));
 
 	for (uint32_t i = 0; i < fallback_segments + 1; i++) {
 		float current_angle = start_angle + (delta_angle * i);
@@ -182,16 +182,16 @@ Vector2 OpenXRCompositionLayerCylinder::intersects_ray(const Vector3 &p_origin, 
 
 	Vector3 offset = p_origin - cylinder_transform.origin;
 	float a = p_direction.dot(p_direction - cylinder_axis * p_direction.dot(cylinder_axis));
-	float b = 2.0 * (p_direction.dot(offset - cylinder_axis * offset.dot(cylinder_axis)));
+	float b = static_cast<float>(2.0 * (p_direction.dot(offset - cylinder_axis * offset.dot(cylinder_axis))));
 	float c = offset.dot(offset - cylinder_axis * offset.dot(cylinder_axis)) - (radius * radius);
 
-	float discriminant = b * b - 4.0 * a * c;
+	float discriminant = static_cast<float>(b * b - 4.0 * a * c);
 	if (discriminant < 0.0) {
 		return Vector2(-1.0, -1.0);
 	}
 
-	float t0 = (-b - Math::sqrt(discriminant)) / (2.0 * a);
-	float t1 = (-b + Math::sqrt(discriminant)) / (2.0 * a);
+	float t0 = static_cast<float>((-b - Math::sqrt(discriminant)) / (2.0 * a));
+	float t1 = static_cast<float>((-b + Math::sqrt(discriminant)) / (2.0 * a));
 	float t = MAX(t0, t1);
 
 	if (t < 0.0) {
@@ -200,7 +200,7 @@ Vector2 OpenXRCompositionLayerCylinder::intersects_ray(const Vector3 &p_origin, 
 	Vector3 intersection = p_origin + p_direction * t;
 
 	Basis correction = cylinder_transform.basis.inverse();
-	correction.rotate(Vector3(0.0, 1.0, 0.0), -Math::PI / 2.0);
+	correction.rotate(Vector3(0.0, 1.0, 0.0), static_cast<real_t>(-Math::PI / 2.0));
 	Vector3 relative_point = correction.xform(intersection - cylinder_transform.origin);
 
 	Vector2 projected_point = Vector2(relative_point.x, relative_point.z);
@@ -215,8 +215,8 @@ Vector2 OpenXRCompositionLayerCylinder::intersects_ray(const Vector3 &p_origin, 
 		return Vector2(-1.0, -1.0);
 	}
 
-	float u = 0.5 + (intersection_angle / central_angle);
-	float v = 1.0 - (0.5 + (relative_point.y / height));
+	float u = static_cast<float>(0.5 + (intersection_angle / central_angle));
+	float v = static_cast<float>(1.0 - (0.5 + (relative_point.y / height)));
 
 	return Vector2(u, v);
 }

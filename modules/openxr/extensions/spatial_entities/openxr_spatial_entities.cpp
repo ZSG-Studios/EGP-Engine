@@ -467,7 +467,7 @@ PackedInt32Array OpenXRSpatialComponentMesh2DList::get_indices(RID p_snapshot, i
 			PackedByteArray data = se_extension->get_uint8_buffer(p_snapshot, buffer.bufferId);
 
 			ret.resize(data.size());
-			int count = ret.size();
+			int count = static_cast<int>(ret.size());
 			int32_t *ptr = ret.ptrw();
 			for (int i = 0; i < count; i++) {
 				ptr[i] = data[i];
@@ -477,7 +477,7 @@ PackedInt32Array OpenXRSpatialComponentMesh2DList::get_indices(RID p_snapshot, i
 			Vector<uint16_t> data = se_extension->get_uint16_buffer(p_snapshot, buffer.bufferId);
 
 			ret.resize(data.size());
-			int count = ret.size();
+			int count = static_cast<int>(ret.size());
 			int32_t *ptr = ret.ptrw();
 			for (int i = 0; i < count; i++) {
 				ptr[i] = data[i];
@@ -487,7 +487,7 @@ PackedInt32Array OpenXRSpatialComponentMesh2DList::get_indices(RID p_snapshot, i
 			Vector<uint32_t> data = se_extension->get_uint32_buffer(p_snapshot, buffer.bufferId);
 
 			ret.resize(data.size());
-			int count = ret.size();
+			int count = static_cast<int>(ret.size());
 			int32_t *ptr = ret.ptrw();
 			for (int i = 0; i < count; i++) {
 				ptr[i] = data[i];
@@ -555,9 +555,9 @@ void OpenXRSpatialQueryResultData::set_capacity(uint32_t p_capacity) {
 	entity_ids.resize(p_capacity);
 	entity_states.resize(p_capacity);
 
-	query_result.entityIdCapacityInput = entity_ids.size();
+	query_result.entityIdCapacityInput = static_cast<uint32_t>(entity_ids.size());
 	query_result.entityIds = entity_ids.ptrw();
-	query_result.entityStateCapacityInput = entity_states.size();
+	query_result.entityStateCapacityInput = static_cast<uint32_t>(entity_states.size());
 	query_result.entityStates = entity_states.ptrw();
 }
 

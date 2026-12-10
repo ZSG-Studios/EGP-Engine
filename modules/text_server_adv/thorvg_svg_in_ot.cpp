@@ -144,7 +144,7 @@ FT_Error tvg_svg_in_ot_preset_slot(FT_GlyphSlot p_slot, FT_Bool, FT_Pointer *p_s
 						construct_xml(parser, embox_x, embox_y, &xml_node, tag_count);
 					} while (tag_count != 0 && parser->read() == OK);
 
-					xml_body = xml_body.insert(nc.body_offset + offset, xml_node);
+					xml_body = xml_body.insert(static_cast<int>(nc.body_offset + offset), xml_node);
 					offset += xml_node.length();
 				}
 			}
@@ -217,7 +217,7 @@ FT_Error tvg_svg_in_ot_preset_slot(FT_GlyphSlot p_slot, FT_Bool, FT_Pointer *p_s
 		double aspect_x = (svg_width > svg_height) ? svg_width / svg_height : 1.0;
 		double aspect_y = (svg_width < svg_height) ? svg_height / svg_width : 1.0;
 
-		result = picture->size(embox_x * aspect_x, embox_y * aspect_y);
+		result = picture->size(static_cast<float>(embox_x * aspect_x), static_cast<float>(embox_y * aspect_y));
 		if (result != tvg::Result::Success) {
 			tvg::Paint::rel(picture);
 			ERR_FAIL_V_MSG(FT_Err_Invalid_SVG_Document, "Failed to resize SVG document.");
@@ -229,17 +229,17 @@ FT_Error tvg_svg_in_ot_preset_slot(FT_GlyphSlot p_slot, FT_Bool, FT_Pointer *p_s
 		double x_svg_to_out = (double)metrics.x_ppem / embox_x / scale;
 		double y_svg_to_out = (double)metrics.y_ppem / embox_y / scale;
 
-		gl_state.m.e11 = (double)document->transform.xx / (1 << 16);
-		gl_state.m.e12 = -(double)document->transform.xy / (1 << 16);
-		gl_state.m.e21 = -(double)document->transform.yx / (1 << 16);
-		gl_state.m.e22 = (double)document->transform.yy / (1 << 16);
-		gl_state.m.e13 = (double)document->delta.x / 64 * embox_x / metrics.x_ppem * scale;
-		gl_state.m.e23 = -(double)document->delta.y / 64 * embox_y / metrics.y_ppem * scale;
+		gl_state.m.e11 = static_cast<float>((double)document->transform.xx / (1 << 16));
+		gl_state.m.e12 = static_cast<float>(-(double)document->transform.xy / (1 << 16));
+		gl_state.m.e21 = static_cast<float>(-(double)document->transform.yx / (1 << 16));
+		gl_state.m.e22 = static_cast<float>((double)document->transform.yy / (1 << 16));
+		gl_state.m.e13 = static_cast<float>((double)document->delta.x / 64 * embox_x / metrics.x_ppem * scale);
+		gl_state.m.e23 = static_cast<float>(-(double)document->delta.y / 64 * embox_y / metrics.y_ppem * scale);
 		gl_state.m.e31 = 0;
 		gl_state.m.e32 = 0;
 		gl_state.m.e33 = 1;
 
-		result = picture->size(embox_x * aspect_x * x_svg_to_out, embox_y * aspect_y * y_svg_to_out);
+		result = picture->size(static_cast<float>(embox_x * aspect_x * x_svg_to_out), static_cast<float>(embox_y * aspect_y * y_svg_to_out));
 		if (result != tvg::Result::Success) {
 			tvg::Paint::rel(picture);
 			ERR_FAIL_V_MSG(FT_Err_Invalid_SVG_Document, "Failed to resize SVG document.");
@@ -253,8 +253,8 @@ FT_Error tvg_svg_in_ot_preset_slot(FT_GlyphSlot p_slot, FT_Bool, FT_Pointer *p_s
 
 		picture->size(&gl_state.w, &gl_state.h);
 
-		gl_state.x = (double(p_slot->metrics.horiAdvance) / 64.0 - gl_state.w) / 2.0;
-		gl_state.y = -Math::ceil(gl_state.h * yoff);
+		gl_state.x = static_cast<float>((double(p_slot->metrics.horiAdvance) / 64.0 - gl_state.w) / 2.0);
+		gl_state.y = static_cast<float>(-Math::ceil(gl_state.h * yoff));
 
 		tvg::Paint::rel(picture);
 

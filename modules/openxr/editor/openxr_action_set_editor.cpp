@@ -148,14 +148,14 @@ void OpenXRActionSetEditor::_on_action_set_priority_changed(const double p_new_v
 		undo_redo->add_undo_method(this, "_do_set_priority", action_set->get_priority());
 		undo_redo->commit_action(false);
 
-		action_set->set_priority(value);
+		action_set->set_priority(static_cast<int>(value));
 		action_set->set_edited(true);
 	}
 }
 
 void OpenXRActionSetEditor::_do_set_priority(int64_t p_value) {
-	action_set->set_priority(p_value);
-	action_set_priority->set_value_no_signal(p_value);
+	action_set->set_priority(static_cast<int>(p_value));
+	action_set_priority->set_value_no_signal(static_cast<double>(p_value));
 }
 
 void OpenXRActionSetEditor::_on_add_action() {
@@ -268,7 +268,7 @@ OpenXRActionSetEditor::OpenXRActionSetEditor(const Ref<OpenXRActionMap> &p_actio
 	action_set_name = memnew(LineEdit);
 	action_set_name->set_text(action_set->get_name());
 	action_set_name->set_tooltip_text(TTR("Internal name of the action. Some XR runtimes don't allow spaces or special characters."));
-	action_set_name->set_custom_minimum_size(Size2(150.0 * EDSCALE, 0.0));
+	action_set_name->set_custom_minimum_size(Size2(static_cast<real_t>(150.0 * EDSCALE), 0.0));
 	action_set_name->connect(SceneStringName(text_changed), callable_mp(this, &OpenXRActionSetEditor::_on_action_set_name_changed));
 	action_set_name->set_accessibility_name(TTRC("Action Set Name"));
 	action_set_hb->add_child(action_set_name);
@@ -276,7 +276,7 @@ OpenXRActionSetEditor::OpenXRActionSetEditor(const Ref<OpenXRActionMap> &p_actio
 	action_set_localized_name = memnew(LineEdit);
 	action_set_localized_name->set_text(action_set->get_localized_name());
 	action_set_localized_name->set_tooltip_text(TTR("Human-readable name of the action set. This can be displayed to end users."));
-	action_set_localized_name->set_custom_minimum_size(Size2(150.0 * EDSCALE, 0.0));
+	action_set_localized_name->set_custom_minimum_size(Size2(static_cast<real_t>(150.0 * EDSCALE), 0.0));
 	action_set_localized_name->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	action_set_localized_name->connect(SceneStringName(text_changed), callable_mp(this, &OpenXRActionSetEditor::_on_action_set_localized_name_changed));
 	action_set_localized_name->set_accessibility_name(TTRC("Action Set Localized Name"));
@@ -288,7 +288,7 @@ OpenXRActionSetEditor::OpenXRActionSetEditor(const Ref<OpenXRActionMap> &p_actio
 	action_set_priority->set_min(2147483647.0);
 	action_set_priority->set_min(-2147483648.0);
 	action_set_priority->set_value_no_signal(action_set->get_priority());
-	action_set_priority->set_custom_minimum_size(Size2(75.0 * EDSCALE, 0.0));
+	action_set_priority->set_custom_minimum_size(Size2(static_cast<real_t>(75.0 * EDSCALE), 0.0));
 	action_set_priority->connect(SceneStringName(value_changed), callable_mp(this, &OpenXRActionSetEditor::_on_action_set_priority_changed));
 	action_set_priority->set_accessibility_name(TTRC("Action Set Priority"));
 	action_set_hb->add_child(action_set_priority);

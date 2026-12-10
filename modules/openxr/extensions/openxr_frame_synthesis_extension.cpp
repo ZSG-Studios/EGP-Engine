@@ -181,7 +181,7 @@ void OpenXRFrameSynthesisExtension::on_main_swapchains_created() {
 	free_swapchains();
 
 	// We only support stereo.
-	size_t view_count = render_state.config_views.size();
+	uint32_t view_count = render_state.config_views.size();
 	ERR_FAIL_COND(view_count != 2);
 
 	// Determine specific values for each renderer.
@@ -257,7 +257,7 @@ void OpenXRFrameSynthesisExtension::on_main_swapchains_created() {
 
 		// Note: reverse-Z, these are just defaults for now.
 		frame_synthesis_info.nearZ = 100.0;
-		frame_synthesis_info.farZ = 0.01;
+		frame_synthesis_info.farZ = 0.01f;
 
 		index++;
 	}
@@ -303,8 +303,8 @@ void OpenXRFrameSynthesisExtension::on_pre_draw_viewport(RID) {
 	Quaternion delta_quat = delta_transform.basis.get_quaternion();
 	Vector3 delta_origin = delta_transform.origin;
 
-	float z_far = openxr_api->get_render_state_z_far();
-	float z_near = openxr_api->get_render_state_z_near();
+	float z_far = static_cast<float>(openxr_api->get_render_state_z_far());
+	float z_near = static_cast<float>(openxr_api->get_render_state_z_near());
 
 	// Z near/far can change per frame, so make sure we update this.
 	for (XrFrameSynthesisInfoEXT &frame_synthesis_info : render_state.frame_synthesis_info) {

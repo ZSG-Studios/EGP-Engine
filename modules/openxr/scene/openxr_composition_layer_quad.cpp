@@ -104,8 +104,8 @@ Vector2 OpenXRCompositionLayerQuad::intersects_ray(const Vector3 &p_origin, cons
 			return Vector2(-1.0, -1.0);
 		}
 
-		float u = 0.5 + (projected_point.x / quad_size.x);
-		float v = 1.0 - (0.5 + (projected_point.y / quad_size.y));
+		float u = static_cast<float>(0.5 + (projected_point.x / quad_size.x));
+		float v = static_cast<float>(1.0 - (0.5 + (projected_point.y / quad_size.y)));
 
 		return Vector2(u, v);
 	}

@@ -95,8 +95,8 @@ OpenXRAnalogThresholdModifier::OpenXRAnalogThresholdModifier() {
 	analog_threshold.type = XR_TYPE_INTERACTION_PROFILE_ANALOG_THRESHOLD_VALVE;
 	analog_threshold.next = nullptr;
 
-	analog_threshold.onThreshold = 0.6;
-	analog_threshold.offThreshold = 0.4;
+	analog_threshold.onThreshold = 0.6f;
+	analog_threshold.offThreshold = 0.4f;
 }
 
 void OpenXRAnalogThresholdModifier::set_on_threshold(float p_threshold) {

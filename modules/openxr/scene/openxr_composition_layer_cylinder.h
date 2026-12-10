@@ -39,7 +39,7 @@ class OpenXRCompositionLayerCylinder : public OpenXRCompositionLayer {
 
 	float radius = 1.0;
 	float aspect_ratio = 1.0;
-	float central_angle = Math::PI / 2.0;
+	float central_angle = static_cast<float>(Math::PI / 2.0);
 	uint32_t fallback_segments = 10;
 
 protected:

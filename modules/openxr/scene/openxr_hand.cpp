@@ -312,7 +312,7 @@ void OpenXRHand::_update_skeleton() {
 		// SKELETON_RIG_HUMANOID bone adjustment. This rotation performs:
 		// OpenXR Z+ -> Godot Humanoid Y-  (Back along the bone)
 		// OpenXR Y+ -> Godot Humanoid Z- (Out the back of the hand)
-		Quaternion(0.0, -Math::SQRT12, Math::SQRT12, 0.0),
+		Quaternion(0.0, static_cast<real_t>(-Math::SQRT12), static_cast<real_t>(Math::SQRT12), 0.0),
 	};
 
 	// we cache our transforms so we can quickly calculate local transforms
@@ -323,7 +323,7 @@ void OpenXRHand::_update_skeleton() {
 
 	const Quaternion &rig_adjustment = bone_adjustments[skeleton_rig];
 	const OpenXRHandTrackingExtension::HandTracker *hand_tracker = hand_tracking_ext->get_hand_tracker(OpenXRHandTrackingExtension::HandTrackedHands(hand));
-	const float ws = XRServer::get_singleton()->get_world_scale();
+	const float ws = static_cast<float>(XRServer::get_singleton()->get_world_scale());
 
 	if (hand_tracker->is_initialized && hand_tracker->locations.isActive) {
 		for (int i = 0; i < XR_HAND_JOINT_COUNT_EXT; i++) {

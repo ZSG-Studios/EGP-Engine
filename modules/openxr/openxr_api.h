@@ -174,7 +174,7 @@ private:
 
 	// Head info
 	XRPose::TrackingConfidence head_pose_confidence = XRPose::XR_TRACKING_CONFIDENCE_NONE;
-	XrPosef head_pose = { { 0.0, 0.0, 0.0, 1.0 }, { 0.0, 1.6, 0.0 } }; // While we haven't received tracking data, place the camera 1.6 meters above the origin by default.
+	XrPosef head_pose = { { 0.0, 0.0, 0.0, 1.0 }, { 0.0, 1.6f, 0.0 } }; // While we haven't received tracking data, place the camera 1.6 meters above the origin by default.
 	Transform3D head_transform;
 	Vector3 head_linear_velocity;
 	Vector3 head_angular_velocity;

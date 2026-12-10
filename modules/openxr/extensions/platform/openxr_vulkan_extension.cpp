@@ -299,7 +299,7 @@ bool OpenXRVulkanExtension::get_swapchain_image_data(XrSwapchain p_swapchain, in
 	if (OpenXRFBFoveationExtension::get_singleton()->is_enabled()) {
 		density_images.resize(swapchain_length);
 
-		for (uint64_t i = 0; i < swapchain_length; i++) {
+		for (uint32_t i = 0; i < swapchain_length; i++) {
 			density_images[i].type = XR_TYPE_SWAPCHAIN_IMAGE_FOVEATION_VULKAN_FB;
 			density_images[i].next = nullptr;
 			density_images[i].image = VK_NULL_HANDLE;

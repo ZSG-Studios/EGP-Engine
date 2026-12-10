@@ -108,7 +108,7 @@ class TextServerAdvanced : public TextServerExtension {
 	};
 
 	HashMap<StringName, int32_t> feature_sets;
-	HashMap<int32_t, FeatureInfo> feature_sets_inv;
+	HashMap<int64_t, FeatureInfo> feature_sets_inv;
 
 	enum LineBreakStrictness {
 		LB_AUTO,
@@ -385,13 +385,14 @@ class TextServerAdvanced : public TextServerExtension {
 	_FORCE_INLINE_ void _font_clear_cache(FontAdvanced *p_font_data);
 	static void _generateMTSDF_threaded(void *p_td, uint32_t p_y);
 
-	_FORCE_INLINE_ Vector2i _get_size(const FontAdvanced *p_font_data, int p_size) const {
+	_FORCE_INLINE_ Vector2i _get_size(const FontAdvanced *p_font_data, int64_t p_size) const {
 		if (p_font_data->msdf) {
 			return Vector2i(p_font_data->msdf_source_size * 64, 0);
 		} else if (p_font_data->fixed_size > 0) {
 			return Vector2i(p_font_data->fixed_size * 64, 0);
 		} else {
-			return Vector2i(p_size * 64, 0);
+			ERR_FAIL_COND_V(p_size < INT32_MIN / 64 || p_size > INT32_MAX / 64, Vector2i());
+			return Vector2i(static_cast<int>(p_size) * 64, 0);
 		}
 	}
 
@@ -625,9 +626,9 @@ class TextServerAdvanced : public TextServerExtension {
 			disable_embedded_bitmaps = p_fb->_font_get_disable_embedded_bitmaps(p_font);
 			mipmaps = p_fb->_font_get_generate_mipmaps(p_font);
 			msdf = p_fb->_font_is_multichannel_signed_distance_field(p_font);
-			msdf_range = p_fb->_font_get_msdf_pixel_range(p_font);
-			msdf_source_size = p_fb->_font_get_msdf_size(p_font);
-			fixed_size = p_fb->_font_get_fixed_size(p_font);
+			msdf_range = static_cast<int>(p_fb->_font_get_msdf_pixel_range(p_font));
+			msdf_source_size = static_cast<int>(p_fb->_font_get_msdf_size(p_font));
+			fixed_size = static_cast<int>(p_fb->_font_get_fixed_size(p_font));
 			force_autohinter = p_fb->_font_is_force_autohinter(p_font);
 			hinting = p_fb->_font_get_hinting(p_font);
 			subpixel_positioning = p_fb->_font_get_subpixel_positioning(p_font);
@@ -635,10 +636,10 @@ class TextServerAdvanced : public TextServerExtension {
 			variation_coordinates = p_fb->_font_get_variation_coordinates(p_font);
 			embolden = p_fb->_font_get_embolden(p_font);
 			transform = p_fb->_font_get_transform(p_font);
-			extra_spacing[SPACING_TOP] = p_fb->_font_get_spacing(p_font, SPACING_TOP);
-			extra_spacing[SPACING_BOTTOM] = p_fb->_font_get_spacing(p_font, SPACING_BOTTOM);
-			extra_spacing[SPACING_SPACE] = p_fb->_font_get_spacing(p_font, SPACING_SPACE);
-			extra_spacing[SPACING_GLYPH] = p_fb->_font_get_spacing(p_font, SPACING_GLYPH);
+			extra_spacing[SPACING_TOP] = static_cast<int>(p_fb->_font_get_spacing(p_font, SPACING_TOP));
+			extra_spacing[SPACING_BOTTOM] = static_cast<int>(p_fb->_font_get_spacing(p_font, SPACING_BOTTOM));
+			extra_spacing[SPACING_SPACE] = static_cast<int>(p_fb->_font_get_spacing(p_font, SPACING_SPACE));
+			extra_spacing[SPACING_GLYPH] = static_cast<int>(p_fb->_font_get_spacing(p_font, SPACING_GLYPH));
 			baseline_offset = p_fb->_font_get_baseline_offset(p_font);
 		}
 	};

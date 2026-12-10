@@ -126,7 +126,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_h_advance(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return E->value.advance.x * 64;
+	return static_cast<hb_position_t>(E->value.advance.x * 64);
 }
 
 hb_position_t TextServerAdvanced::_bmp_get_glyph_v_advance(hb_font_t *, void *p_font_data, hb_codepoint_t p_glyph, void *) {
@@ -141,7 +141,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_v_advance(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return -E->value.advance.y * 64;
+	return static_cast<hb_position_t>(-E->value.advance.y * 64);
 }
 
 hb_position_t TextServerAdvanced::_bmp_get_glyph_h_kerning(hb_font_t *, void *p_font_data, hb_codepoint_t p_left_glyph, hb_codepoint_t p_right_glyph, void *) {
@@ -155,7 +155,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_h_kerning(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return bm_font->face->kerning_map[Vector2i(p_left_glyph, p_right_glyph)].x * 64;
+	return static_cast<hb_position_t>(bm_font->face->kerning_map[Vector2i(p_left_glyph, p_right_glyph)].x * 64);
 }
 
 hb_bool_t TextServerAdvanced::_bmp_get_glyph_v_origin(hb_font_t *, void *p_font_data, hb_codepoint_t p_glyph, hb_position_t *r_x, hb_position_t *r_y, void *) {
@@ -170,8 +170,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_glyph_v_origin(hb_font_t *, void *p_font_
 		return false;
 	}
 
-	*r_x = E->value.advance.x * 32;
-	*r_y = -bm_font->face->ascent * 64;
+	*r_x = static_cast<hb_position_t>(E->value.advance.x * 32);
+	*r_y = static_cast<hb_position_t>(-bm_font->face->ascent * 64);
 
 	return true;
 }
@@ -190,8 +190,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_glyph_extents(hb_font_t *, void *p_font_d
 
 	r_extents->x_bearing = 0;
 	r_extents->y_bearing = 0;
-	r_extents->width = E->value.rect.size.x * 64;
-	r_extents->height = E->value.rect.size.y * 64;
+	r_extents->width = static_cast<hb_position_t>(E->value.rect.size.x * 64);
+	r_extents->height = static_cast<hb_position_t>(E->value.rect.size.y * 64);
 
 	return true;
 }
@@ -203,8 +203,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_font_h_extents(hb_font_t *, void *p_font_
 		return false;
 	}
 
-	r_metrics->ascender = bm_font->face->ascent;
-	r_metrics->descender = bm_font->face->descent;
+	r_metrics->ascender = static_cast<hb_position_t>(bm_font->face->ascent);
+	r_metrics->descender = static_cast<hb_position_t>(bm_font->face->descent);
 	r_metrics->line_gap = 0;
 
 	return true;
@@ -813,11 +813,12 @@ String TextServerAdvanced::_tag_to_name(int64_t p_tag) const {
 	if (feature_sets_inv.has(p_tag)) {
 		return feature_sets_inv[p_tag].name;
 	}
+	ERR_FAIL_COND_V(p_tag < INT32_MIN || p_tag > UINT32_MAX, String());
 
 	// No readable name, use tag string.
 	char name[5];
 	memset(name, 0, 5);
-	hb_tag_to_string(p_tag, name);
+	hb_tag_to_string(static_cast<hb_tag_t>(p_tag), name);
 	return String("custom_") + String(name);
 }
 
@@ -851,7 +852,7 @@ _FORCE_INLINE_ TextServerAdvanced::FontTexturePosition TextServerAdvanced::find_
 
 	if (ret.index == -1) {
 		// Could not find texture to fit, create one.
-		int texsize = MAX(p_data->size.x * 0.125, 256);
+		int texsize = static_cast<int>(MAX(p_data->size.x * 0.125, 256));
 
 		texsize = Math::next_power_of_2((uint32_t)texsize);
 		if (p_msdf) {
@@ -898,7 +899,7 @@ _FORCE_INLINE_ TextServerAdvanced::FontTexturePosition TextServerAdvanced::find_
 		}
 		p_data->textures.push_back(tex);
 
-		int32_t idx = p_data->textures.size() - 1;
+		int32_t idx = static_cast<int32_t>(p_data->textures.size() - 1);
 		ret = p_data->textures.write[idx].pack_rect(idx, mh, mw);
 	}
 
@@ -1028,8 +1029,8 @@ _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_msdf(
 
 	if (shape.validate() && shape.contours.size() > 0) {
 		// Round the glyph size up to whole pixels so the bitmap fully covers the shape.
-		int w = Math::ceil(bounds.r - bounds.l);
-		int h = Math::ceil(bounds.t - bounds.b);
+		int w = static_cast<int>(Math::ceil(bounds.r - bounds.l));
+		int h = static_cast<int>(Math::ceil(bounds.t - bounds.b));
 
 		if (w == 0 || h == 0) {
 			chr.texture_idx = -1;
@@ -1085,10 +1086,10 @@ _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_msdf(
 
 		chr.texture_idx = tex_pos.index;
 
-		chr.uv_rect = Rect2(tex_pos.x + p_rect_margin, tex_pos.y + p_rect_margin, w + p_rect_margin * 2, h + p_rect_margin * 2);
+		chr.uv_rect = Rect2(static_cast<real_t>(tex_pos.x + p_rect_margin), static_cast<real_t>(tex_pos.y + p_rect_margin), static_cast<real_t>(w + p_rect_margin * 2), static_cast<real_t>(h + p_rect_margin * 2));
 		// Derive the glyph position from the same bottom-left anchor the rasterizer uses,
 		// rather than top-left, so the two agree about glyph placement.
-		chr.rect.position = Vector2(bounds.l - p_rect_margin, -(bounds.b + h) - p_rect_margin);
+		chr.rect.position = Vector2(static_cast<real_t>(bounds.l - p_rect_margin), static_cast<real_t>(-(bounds.b + h) - p_rect_margin));
 		chr.rect.size = chr.uv_rect.size;
 	}
 	return chr;
@@ -1099,7 +1100,7 @@ _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_msdf(
 #if HB_VERSION_ATLEAST(13, 0, 0)
 _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_hb_bitmap(FontForSizeAdvanced *p_data, int p_rect_margin, hb_raster_image_t *p_image, const hb_raster_extents_t &p_ext, const Vector2 &p_advance, bool p_bgra) const {
 	FontGlyph chr;
-	chr.advance = p_advance * p_data->scale;
+	chr.advance = p_advance * static_cast<real_t>(p_data->scale);
 	chr.found = true;
 
 	int w = p_ext.width;
@@ -1155,16 +1156,16 @@ _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_hb_bi
 
 	chr.texture_idx = tex_pos.index;
 
-	chr.uv_rect = Rect2(tex_pos.x + p_rect_margin, tex_pos.y + p_rect_margin, w + p_rect_margin * 2, h + p_rect_margin * 2);
-	chr.rect.position = Vector2(p_ext.x_origin - p_rect_margin, p_ext.y_origin - p_rect_margin) * p_data->scale;
-	chr.rect.size = chr.uv_rect.size * p_data->scale;
+	chr.uv_rect = Rect2(static_cast<real_t>(tex_pos.x + p_rect_margin), static_cast<real_t>(tex_pos.y + p_rect_margin), static_cast<real_t>(w + p_rect_margin * 2), static_cast<real_t>(h + p_rect_margin * 2));
+	chr.rect.position = Vector2(static_cast<real_t>(p_ext.x_origin - p_rect_margin), static_cast<real_t>(p_ext.y_origin - p_rect_margin)) * static_cast<real_t>(p_data->scale);
+	chr.rect.size = chr.uv_rect.size * static_cast<real_t>(p_data->scale);
 	return chr;
 }
 #endif
 
 _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_bitmap(FontForSizeAdvanced *p_data, int p_rect_margin, FT_Bitmap p_bitmap, int p_yofs, int p_xofs, const Vector2 &p_advance, bool p_bgra) const {
 	FontGlyph chr;
-	chr.advance = p_advance * p_data->scale;
+	chr.advance = p_advance * static_cast<real_t>(p_data->scale);
 	chr.found = true;
 
 	int w = p_bitmap.width;
@@ -1276,9 +1277,9 @@ _FORCE_INLINE_ TextServerAdvanced::FontGlyph TextServerAdvanced::rasterize_bitma
 
 	chr.texture_idx = tex_pos.index;
 
-	chr.uv_rect = Rect2(tex_pos.x + p_rect_margin, tex_pos.y + p_rect_margin, w + p_rect_margin * 2, h + p_rect_margin * 2);
-	chr.rect.position = Vector2(p_xofs - p_rect_margin, -p_yofs - p_rect_margin) * p_data->scale;
-	chr.rect.size = chr.uv_rect.size * p_data->scale;
+	chr.uv_rect = Rect2(static_cast<real_t>(tex_pos.x + p_rect_margin), static_cast<real_t>(tex_pos.y + p_rect_margin), static_cast<real_t>(w + p_rect_margin * 2), static_cast<real_t>(h + p_rect_margin * 2));
+	chr.rect.position = Vector2(static_cast<real_t>(p_xofs - p_rect_margin), static_cast<real_t>(-p_yofs - p_rect_margin)) * static_cast<real_t>(p_data->scale);
+	chr.rect.size = chr.uv_rect.size * static_cast<real_t>(p_data->scale);
 	return chr;
 }
 #endif
@@ -1367,7 +1368,7 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 		}
 
 		if (p_font_data->embolden != 0.f) {
-			FT_Pos strength = p_font_data->embolden * p_size.x / 16; // 26.6 fractional units (1 / 64).
+			FT_Pos strength = static_cast<FT_Pos>(p_font_data->embolden * p_size.x / 16); // 26.6 fractional units (1 / 64).
 			FT_Outline_Embolden(&p_font_data->face->glyph->outline, strength);
 		}
 
@@ -1419,7 +1420,7 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 		if (!outline) {
 			if (p_font_data->msdf) {
 #ifdef MODULE_MSDFGEN_ENABLED
-				gl = rasterize_msdf(p_font_data, fd, p_font_data->msdf_range, rect_range, &slot->outline, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0);
+				gl = rasterize_msdf(p_font_data, fd, p_font_data->msdf_range, rect_range, &slot->outline, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0);
 #else
 				fd->glyph_map[p_glyph] = FontGlyph();
 				ERR_FAIL_V_MSG(false, "Compiled without MSDFGEN support!");
@@ -1434,7 +1435,7 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 					} else if ((p_font_data->subpixel_positioning == SUBPIXEL_POSITIONING_ONE_HALF) || (p_font_data->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && p_size.x <= SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE * 64)) {
 						xshift = float((int)((p_glyph >> 27) & 3) << 5);
 					}
-					xshift += (p_font_data->embolden * double(p_size.x) / 64.0);
+					xshift = static_cast<float>(xshift + (p_font_data->embolden * double(p_size.x) / 64.0));
 					if (fd->color_paint) {
 						hb_raster_paint_reset(p_font_data->hb_rdr);
 						hb_raster_paint_set_scale_factor(p_font_data->hb_rdr, 64.0, 64.0);
@@ -1465,10 +1466,10 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 							hb_raster_extents_t ext = { 0, 0, 0, 0, 0 };
 							if (img) {
 								hb_raster_image_get_extents(img, &ext);
-								gl = rasterize_hb_bitmap(fd, rect_range, img, ext, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, true);
+								gl = rasterize_hb_bitmap(fd, rect_range, img, ext, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, true);
 								hb_raster_paint_recycle_image(p_font_data->hb_rdr, img);
 							} else {
-								gl = rasterize_hb_bitmap(fd, rect_range, nullptr, ext, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, true);
+								gl = rasterize_hb_bitmap(fd, rect_range, nullptr, ext, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, true);
 							}
 						}
 					}
@@ -1491,16 +1492,16 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 						if (img) {
 							is_rasterized = true;
 							hb_raster_image_get_extents(img, &ext);
-							gl = rasterize_hb_bitmap(fd, rect_range, img, ext, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, false);
+							gl = rasterize_hb_bitmap(fd, rect_range, img, ext, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, false);
 							hb_raster_draw_recycle_image(p_font_data->hb_mono, img);
 						} else {
-							gl = rasterize_hb_bitmap(fd, rect_range, nullptr, ext, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, false);
+							gl = rasterize_hb_bitmap(fd, rect_range, nullptr, ext, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, false);
 						}
 					}
 					if (!is_rasterized) {
 						error = FT_Render_Glyph(slot, aa_mode);
 						if (!error) {
-							gl = rasterize_bitmap(fd, rect_range, slot->bitmap, slot->bitmap_top, slot->bitmap_left, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, bgra);
+							gl = rasterize_bitmap(fd, rect_range, slot->bitmap, slot->bitmap_top, slot->bitmap_left, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, bgra);
 						}
 					}
 				} else {
@@ -1509,7 +1510,7 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 #endif
 					error = FT_Render_Glyph(slot, aa_mode);
 					if (!error) {
-						gl = rasterize_bitmap(fd, rect_range, slot->bitmap, slot->bitmap_top, slot->bitmap_left, Vector2((h + (1 << 9)) >> 10, (v + (1 << 9)) >> 10) / 64.0, bgra);
+						gl = rasterize_bitmap(fd, rect_range, slot->bitmap, slot->bitmap_top, slot->bitmap_left, Vector2(static_cast<real_t>((h + (1 << 9)) >> 10), static_cast<real_t>((v + (1 << 9)) >> 10)) / 64.0, bgra);
 					}
 				}
 			}
@@ -1597,15 +1598,23 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 			}
 
 			if (p_font_data->face == nullptr) {
+				if (p_font_data->data_size > static_cast<size_t>(std::numeric_limits<FT_Long>::max())) {
+					memdelete(fd);
+					if (p_silent) {
+						return false;
+					} else {
+						ERR_FAIL_V_MSG(false, "FreeType: Font data is too large.");
+					}
+				}
 				memset(&p_font_data->stream, 0, sizeof(FT_StreamRec));
 				p_font_data->stream.base = (unsigned char *)p_font_data->data_ptr;
-				p_font_data->stream.size = p_font_data->data_size;
+				p_font_data->stream.size = static_cast<unsigned long>(p_font_data->data_size);
 				p_font_data->stream.pos = 0;
 
 				FT_Open_Args fargs;
 				memset(&fargs, 0, sizeof(FT_Open_Args));
 				fargs.memory_base = (unsigned char *)p_font_data->data_ptr;
-				fargs.memory_size = p_font_data->data_size;
+				fargs.memory_size = static_cast<FT_Long>(p_font_data->data_size);
 				fargs.flags = FT_OPEN_MEMORY;
 				fargs.stream = &p_font_data->stream;
 
@@ -1635,10 +1644,10 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 
 		if (FT_HAS_COLOR(p_font_data->face) && p_font_data->face->num_fixed_sizes > 0) {
 			int best_match = 0;
-			int diff = Math::abs(sz - ((int64_t)p_font_data->face->available_sizes[0].width));
+			int diff = static_cast<int>(Math::abs(sz - ((int64_t)p_font_data->face->available_sizes[0].width)));
 			fd->scale = sz / p_font_data->face->available_sizes[0].width;
 			for (int i = 1; i < p_font_data->face->num_fixed_sizes; i++) {
-				int ndiff = Math::abs(sz - ((int64_t)p_font_data->face->available_sizes[i].width));
+				int ndiff = static_cast<int>(Math::abs(sz - ((int64_t)p_font_data->face->available_sizes[i].width)));
 				if (ndiff < diff) {
 					best_match = i;
 					diff = ndiff;
@@ -1649,8 +1658,8 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 		} else {
 			FT_Size_RequestRec req;
 			req.type = FT_SIZE_REQUEST_TYPE_NOMINAL;
-			req.width = MIN(2048.0, sz) * 64.0;
-			req.height = MIN(2048.0, sz) * 64.0;
+			req.width = static_cast<FT_Long>(MIN(2048.0, sz) * 64.0);
+			req.height = static_cast<FT_Long>(MIN(2048.0, sz) * 64.0);
 			req.horiResolution = 0;
 			req.vertResolution = 0;
 
@@ -1663,7 +1672,7 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 		fd->hb_handle = hb_ft_font_create(p_font_data->face, nullptr);
 
 		if (p_font_data->embolden != 0.0) {
-			hb_font_set_synthetic_bold(fd->hb_handle, p_font_data->embolden / 16.0, p_font_data->embolden / 16.0, true);
+			hb_font_set_synthetic_bold(fd->hb_handle, static_cast<float>(p_font_data->embolden / 16.0), static_cast<float>(p_font_data->embolden / 16.0), true);
 		}
 
 		fd->ascent = (p_font_data->face->size->metrics.ascender / 64.0) * fd->scale;
@@ -2116,31 +2125,31 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 			Vector<FT_Fixed> coords;
 			coords.resize(amaster->num_axis);
 
-			FT_Get_Var_Design_Coordinates(p_font_data->face, coords.size(), coords.ptrw());
+			FT_Get_Var_Design_Coordinates(p_font_data->face, static_cast<FT_UInt>(coords.size()), coords.ptrw());
 
 			for (FT_UInt i = 0; i < amaster->num_axis; i++) {
 				hb_variation_t var;
 
 				// Reset to default.
 				var.tag = amaster->axis[i].tag;
-				var.value = (double)amaster->axis[i].def / 65536.0;
+				var.value = static_cast<float>((double)amaster->axis[i].def / 65536.0);
 				coords.write[i] = amaster->axis[i].def;
 
 				if (p_font_data->variation_coordinates.has(var.tag)) {
 					var.value = p_font_data->variation_coordinates[var.tag];
-					coords.write[i] = CLAMP(var.value * 65536.0, amaster->axis[i].minimum, amaster->axis[i].maximum);
+					coords.write[i] = static_cast<FT_Fixed>(CLAMP(var.value * 65536.0, amaster->axis[i].minimum, amaster->axis[i].maximum));
 				}
 
 				if (p_font_data->variation_coordinates.has(_tag_to_name(var.tag))) {
 					var.value = p_font_data->variation_coordinates[_tag_to_name(var.tag)];
-					coords.write[i] = CLAMP(var.value * 65536.0, amaster->axis[i].minimum, amaster->axis[i].maximum);
+					coords.write[i] = static_cast<FT_Fixed>(CLAMP(var.value * 65536.0, amaster->axis[i].minimum, amaster->axis[i].maximum));
 				}
 
 				hb_vars.push_back(var);
 			}
 
-			FT_Set_Var_Design_Coordinates(p_font_data->face, coords.size(), coords.ptrw());
-			hb_font_set_variations(fd->hb_handle, hb_vars.is_empty() ? nullptr : &hb_vars[0], hb_vars.size());
+			FT_Set_Var_Design_Coordinates(p_font_data->face, static_cast<FT_UInt>(coords.size()), coords.ptrw());
+			hb_font_set_variations(fd->hb_handle, hb_vars.is_empty() ? nullptr : &hb_vars[0], static_cast<unsigned int>(hb_vars.size()));
 			FT_Done_MM_Var(ft_library, amaster);
 		}
 #else
@@ -2170,7 +2179,7 @@ bool TextServerAdvanced::_ensure_cache_for_size(FontAdvanced *p_font_data, const
 }
 
 void TextServerAdvanced::_reference_oversampling_level(double p_oversampling) {
-	uint32_t oversampling = CLAMP(p_oversampling, 0.1, 100.0) * 64;
+	uint32_t oversampling = static_cast<uint32_t>(CLAMP(p_oversampling, 0.1, 100.0) * 64);
 	if (oversampling == 64) {
 		return;
 	}
@@ -2184,7 +2193,7 @@ void TextServerAdvanced::_reference_oversampling_level(double p_oversampling) {
 }
 
 void TextServerAdvanced::_unreference_oversampling_level(double p_oversampling) {
-	uint32_t oversampling = CLAMP(p_oversampling, 0.1, 100.0) * 64;
+	uint32_t oversampling = static_cast<uint32_t>(CLAMP(p_oversampling, 0.1, 100.0) * 64);
 	if (oversampling == 64) {
 		return;
 	}
@@ -2320,7 +2329,7 @@ void TextServerAdvanced::_font_set_face_index(const RID &p_font_rid, int64_t p_f
 
 	MutexLock lock(fd->mutex);
 	if (fd->face_index != p_face_index) {
-		fd->face_index = p_face_index;
+		fd->face_index = static_cast<int>(p_face_index);
 		_font_clear_cache(fd);
 #ifdef MODULE_FREETYPE_ENABLED
 		if (fd->face) {
@@ -2358,16 +2367,18 @@ int64_t TextServerAdvanced::_font_get_face_count(const RID &p_font_rid) const {
 #endif
 		}
 
+		ERR_FAIL_COND_V_MSG(fd->data_size > static_cast<size_t>(std::numeric_limits<FT_Long>::max()), 0, "FreeType: Font data is too large.");
+
 		FT_StreamRec stream;
 		memset(&stream, 0, sizeof(FT_StreamRec));
 		stream.base = (unsigned char *)fd->data_ptr;
-		stream.size = fd->data_size;
+		stream.size = static_cast<unsigned long>(fd->data_size);
 		stream.pos = 0;
 
 		FT_Open_Args fargs;
 		memset(&fargs, 0, sizeof(FT_Open_Args));
 		fargs.memory_base = (unsigned char *)fd->data_ptr;
-		fargs.memory_size = fd->data_size;
+		fargs.memory_size = static_cast<FT_Long>(fd->data_size);
 		fargs.flags = FT_OPEN_MEMORY;
 		fargs.stream = &stream;
 
@@ -2437,7 +2448,7 @@ void TextServerAdvanced::_font_set_weight(const RID &p_font_rid, int64_t p_weigh
 	Vector2i size = _get_size(fd, 16);
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
-	fd->weight = CLAMP(p_weight, 100, 999);
+	fd->weight = static_cast<int>(CLAMP(p_weight, 100, 999));
 }
 
 int64_t TextServerAdvanced::_font_get_weight(const RID &p_font_rid) const {
@@ -2459,7 +2470,7 @@ void TextServerAdvanced::_font_set_stretch(const RID &p_font_rid, int64_t p_stre
 	Vector2i size = _get_size(fd, 16);
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
-	fd->stretch = CLAMP(p_stretch, 50, 200);
+	fd->stretch = static_cast<int>(CLAMP(p_stretch, 50, 200));
 }
 
 int64_t TextServerAdvanced::_font_get_stretch(const RID &p_font_rid) const {
@@ -2694,11 +2705,12 @@ bool TextServerAdvanced::_font_is_multichannel_signed_distance_field(const RID &
 void TextServerAdvanced::_font_set_msdf_pixel_range(const RID &p_font_rid, int64_t p_msdf_pixel_range) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_msdf_pixel_range < INT32_MIN || p_msdf_pixel_range > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	if (fd->msdf_range != p_msdf_pixel_range) {
 		_font_clear_cache(fd);
-		fd->msdf_range = p_msdf_pixel_range;
+		fd->msdf_range = static_cast<int>(p_msdf_pixel_range);
 	}
 }
 
@@ -2713,11 +2725,12 @@ int64_t TextServerAdvanced::_font_get_msdf_pixel_range(const RID &p_font_rid) co
 void TextServerAdvanced::_font_set_msdf_size(const RID &p_font_rid, int64_t p_msdf_size) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_msdf_size < INT32_MIN || p_msdf_size > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	if (fd->msdf_source_size != p_msdf_size) {
 		_font_clear_cache(fd);
-		fd->msdf_source_size = p_msdf_size;
+		fd->msdf_source_size = static_cast<int>(p_msdf_size);
 	}
 }
 
@@ -2732,9 +2745,10 @@ int64_t TextServerAdvanced::_font_get_msdf_size(const RID &p_font_rid) const {
 void TextServerAdvanced::_font_set_fixed_size(const RID &p_font_rid, int64_t p_fixed_size) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_fixed_size < INT32_MIN || p_fixed_size > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
-	fd->fixed_size = p_fixed_size;
+	fd->fixed_size = static_cast<int>(p_fixed_size);
 }
 
 int64_t TextServerAdvanced::_font_get_fixed_size(const RID &p_font_rid) const {
@@ -2890,9 +2904,10 @@ int64_t TextServerAdvanced::_font_get_used_palette(const RID &p_font_rid) const 
 void TextServerAdvanced::_font_set_used_palette(const RID &p_font_rid, int64_t p_index) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_index < INT32_MIN || p_index > UINT32_MAX);
 #if HB_VERSION_ATLEAST(13, 0, 0)
 	if (fd->palette_index != p_index) {
-		fd->palette_index = p_index;
+		fd->palette_index = static_cast<unsigned int>(p_index);
 		_font_clear_cache(fd);
 	}
 #endif
@@ -2970,10 +2985,11 @@ double TextServerAdvanced::_font_get_embolden(const RID &p_font_rid) const {
 
 void TextServerAdvanced::_font_set_spacing(const RID &p_font_rid, SpacingType p_spacing, int64_t p_value) {
 	ERR_FAIL_INDEX((int)p_spacing, 4);
+	ERR_FAIL_COND(p_value < INT32_MIN || p_value > INT32_MAX);
 	FontAdvancedLinkedVariation *fdv = font_var_owner.get_or_null(p_font_rid);
 	if (fdv) {
 		if (fdv->extra_spacing[p_spacing] != p_value) {
-			fdv->extra_spacing[p_spacing] = p_value;
+			fdv->extra_spacing[p_spacing] = static_cast<int>(p_value);
 		}
 	} else {
 		FontAdvanced *fd = font_owner.get_or_null(p_font_rid);
@@ -2981,7 +2997,7 @@ void TextServerAdvanced::_font_set_spacing(const RID &p_font_rid, SpacingType p_
 
 		MutexLock lock(fd->mutex);
 		if (fd->extra_spacing[p_spacing] != p_value) {
-			fd->extra_spacing[p_spacing] = p_value;
+			fd->extra_spacing[p_spacing] = static_cast<int>(p_value);
 		}
 	}
 }
@@ -3503,13 +3519,14 @@ void TextServerAdvanced::_font_clear_glyphs(const RID &p_font_rid, const Vector2
 void TextServerAdvanced::_font_remove_glyph(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	ffsd->glyph_map.erase(p_glyph);
+	ffsd->glyph_map.erase(static_cast<int32_t>(p_glyph));
 }
 
 double TextServerAdvanced::_get_extra_advance(RID p_font_rid, int p_font_size) const {
@@ -3529,6 +3546,7 @@ double TextServerAdvanced::_get_extra_advance(RID p_font_rid, int p_font_size) c
 Vector2 TextServerAdvanced::_font_get_glyph_advance(const RID &p_font_rid, int64_t p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, Vector2());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, Vector2());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size(fd, p_size);
@@ -3545,23 +3563,23 @@ Vector2 TextServerAdvanced::_font_get_glyph_advance(const RID &p_font_rid, int64
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return Vector2(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
 	Vector2 ea;
 	if (fd->embolden != 0.0) {
-		ea.x = fd->embolden * double(size.x) / 4096.0;
+		ea.x = static_cast<real_t>(fd->embolden * double(size.x) / 4096.0);
 	}
 
 	double scale = _font_get_scale(p_font_rid, p_size);
 	if (fd->msdf) {
-		return (fgl.advance + ea) * (double)p_size / (double)fd->msdf_source_size;
+		return (fgl.advance + ea) * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
 	} else if (fd->fixed_size > 0 && fd->fixed_size_scale_mode != FIXED_SIZE_SCALE_DISABLE && size.x != p_size * 64) {
 		if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
-			return (fgl.advance + ea) * (double)p_size / (double)fd->fixed_size;
+			return (fgl.advance + ea) * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->fixed_size);
 		} else {
-			return (fgl.advance + ea) * Math::round((double)p_size / (double)fd->fixed_size);
+			return (fgl.advance + ea) * static_cast<real_t>(Math::round((double)p_size / (double)fd->fixed_size));
 		}
 	} else if ((scale == 1.0) && ((fd->subpixel_positioning == SUBPIXEL_POSITIONING_DISABLED) || (fd->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && size.x > SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE * 64))) {
 		return (fgl.advance + ea).round();
@@ -3573,6 +3591,7 @@ Vector2 TextServerAdvanced::_font_get_glyph_advance(const RID &p_font_rid, int64
 void TextServerAdvanced::_font_set_glyph_advance(const RID &p_font_rid, int64_t p_size, int64_t p_glyph, const Vector2 &p_advance) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size(fd, p_size);
@@ -3580,7 +3599,7 @@ void TextServerAdvanced::_font_set_glyph_advance(const RID &p_font_rid, int64_t 
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	FontGlyph &fgl = ffsd->glyph_map[p_glyph];
+	FontGlyph &fgl = ffsd->glyph_map[static_cast<int32_t>(p_glyph)];
 
 	fgl.advance = p_advance;
 	fgl.found = true;
@@ -3589,6 +3608,7 @@ void TextServerAdvanced::_font_set_glyph_advance(const RID &p_font_rid, int64_t 
 Vector2 TextServerAdvanced::_font_get_glyph_offset(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, Vector2());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, Vector2());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3605,17 +3625,17 @@ Vector2 TextServerAdvanced::_font_get_glyph_offset(const RID &p_font_rid, const 
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return Vector2(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
 	if (fd->msdf) {
-		return fgl.rect.position * (double)p_size.x / (double)fd->msdf_source_size;
+		return fgl.rect.position * static_cast<real_t>((double)p_size.x) / static_cast<real_t>((double)fd->msdf_source_size);
 	} else if (fd->fixed_size > 0 && fd->fixed_size_scale_mode != FIXED_SIZE_SCALE_DISABLE && size.x != p_size.x * 64) {
 		if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
-			return fgl.rect.position * (double)p_size.x / (double)fd->fixed_size;
+			return fgl.rect.position * static_cast<real_t>((double)p_size.x) / static_cast<real_t>((double)fd->fixed_size);
 		} else {
-			return fgl.rect.position * Math::round((double)p_size.x / (double)fd->fixed_size);
+			return fgl.rect.position * static_cast<real_t>(Math::round((double)p_size.x / (double)fd->fixed_size));
 		}
 	} else {
 		return fgl.rect.position;
@@ -3625,6 +3645,7 @@ Vector2 TextServerAdvanced::_font_get_glyph_offset(const RID &p_font_rid, const 
 void TextServerAdvanced::_font_set_glyph_offset(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph, const Vector2 &p_offset) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3632,7 +3653,7 @@ void TextServerAdvanced::_font_set_glyph_offset(const RID &p_font_rid, const Vec
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	FontGlyph &fgl = ffsd->glyph_map[p_glyph];
+	FontGlyph &fgl = ffsd->glyph_map[static_cast<int32_t>(p_glyph)];
 
 	fgl.rect.position = p_offset;
 	fgl.found = true;
@@ -3641,6 +3662,7 @@ void TextServerAdvanced::_font_set_glyph_offset(const RID &p_font_rid, const Vec
 Vector2 TextServerAdvanced::_font_get_glyph_size(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, Vector2());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, Vector2());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3657,17 +3679,17 @@ Vector2 TextServerAdvanced::_font_get_glyph_size(const RID &p_font_rid, const Ve
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return Vector2(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
 	if (fd->msdf) {
-		return fgl.rect.size * (double)p_size.x / (double)fd->msdf_source_size;
+		return fgl.rect.size * static_cast<real_t>((double)p_size.x) / static_cast<real_t>((double)fd->msdf_source_size);
 	} else if (fd->fixed_size > 0 && fd->fixed_size_scale_mode != FIXED_SIZE_SCALE_DISABLE && size.x != p_size.x * 64) {
 		if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
-			return fgl.rect.size * (double)p_size.x / (double)fd->fixed_size;
+			return fgl.rect.size * static_cast<real_t>((double)p_size.x) / static_cast<real_t>((double)fd->fixed_size);
 		} else {
-			return fgl.rect.size * Math::round((double)p_size.x / (double)fd->fixed_size);
+			return fgl.rect.size * static_cast<real_t>(Math::round((double)p_size.x / (double)fd->fixed_size));
 		}
 	} else {
 		return fgl.rect.size;
@@ -3677,6 +3699,7 @@ Vector2 TextServerAdvanced::_font_get_glyph_size(const RID &p_font_rid, const Ve
 void TextServerAdvanced::_font_set_glyph_size(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph, const Vector2 &p_gl_size) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3684,7 +3707,7 @@ void TextServerAdvanced::_font_set_glyph_size(const RID &p_font_rid, const Vecto
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	FontGlyph &fgl = ffsd->glyph_map[p_glyph];
+	FontGlyph &fgl = ffsd->glyph_map[static_cast<int32_t>(p_glyph)];
 
 	fgl.rect.size = p_gl_size;
 	fgl.found = true;
@@ -3693,6 +3716,7 @@ void TextServerAdvanced::_font_set_glyph_size(const RID &p_font_rid, const Vecto
 Rect2 TextServerAdvanced::_font_get_glyph_uv_rect(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, Rect2());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, Rect2());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3709,7 +3733,7 @@ Rect2 TextServerAdvanced::_font_get_glyph_uv_rect(const RID &p_font_rid, const V
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return Rect2(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
@@ -3719,6 +3743,7 @@ Rect2 TextServerAdvanced::_font_get_glyph_uv_rect(const RID &p_font_rid, const V
 void TextServerAdvanced::_font_set_glyph_uv_rect(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph, const Rect2 &p_uv_rect) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3726,7 +3751,7 @@ void TextServerAdvanced::_font_set_glyph_uv_rect(const RID &p_font_rid, const Ve
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	FontGlyph &fgl = ffsd->glyph_map[p_glyph];
+	FontGlyph &fgl = ffsd->glyph_map[static_cast<int32_t>(p_glyph)];
 
 	fgl.uv_rect = p_uv_rect;
 	fgl.found = true;
@@ -3735,6 +3760,7 @@ void TextServerAdvanced::_font_set_glyph_uv_rect(const RID &p_font_rid, const Ve
 int64_t TextServerAdvanced::_font_get_glyph_texture_idx(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, -1);
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, -1);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3751,7 +3777,7 @@ int64_t TextServerAdvanced::_font_get_glyph_texture_idx(const RID &p_font_rid, c
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return -1; // Invalid or non graphicl glyph, do not display errors.
 	}
 
@@ -3761,6 +3787,7 @@ int64_t TextServerAdvanced::_font_get_glyph_texture_idx(const RID &p_font_rid, c
 void TextServerAdvanced::_font_set_glyph_texture_idx(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph, int64_t p_texture_idx) {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_glyph < INT32_MIN || p_glyph > INT32_MAX || p_texture_idx < INT32_MIN || p_texture_idx > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3768,15 +3795,16 @@ void TextServerAdvanced::_font_set_glyph_texture_idx(const RID &p_font_rid, cons
 	FontForSizeAdvanced *ffsd = nullptr;
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 
-	FontGlyph &fgl = ffsd->glyph_map[p_glyph];
+	FontGlyph &fgl = ffsd->glyph_map[static_cast<int32_t>(p_glyph)];
 
-	fgl.texture_idx = p_texture_idx;
+	fgl.texture_idx = static_cast<int>(p_texture_idx);
 	fgl.found = true;
 }
 
 RID TextServerAdvanced::_font_get_glyph_texture_rid(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, RID());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, RID());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3793,7 +3821,7 @@ RID TextServerAdvanced::_font_get_glyph_texture_rid(const RID &p_font_rid, const
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return RID(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
@@ -3827,6 +3855,7 @@ RID TextServerAdvanced::_font_get_glyph_texture_rid(const RID &p_font_rid, const
 Size2 TextServerAdvanced::_font_get_glyph_texture_size(const RID &p_font_rid, const Vector2i &p_size, int64_t p_glyph) const {
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL_V(fd, Size2());
+	ERR_FAIL_COND_V(p_glyph < INT32_MIN || p_glyph > INT32_MAX, Size2());
 
 	MutexLock lock(fd->mutex);
 	Vector2i size = _get_size_outline(fd, p_size);
@@ -3843,7 +3872,7 @@ Size2 TextServerAdvanced::_font_get_glyph_texture_size(const RID &p_font_rid, co
 	}
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, p_glyph | mod, fgl)) {
+	if (!_ensure_glyph(fd, size, static_cast<int32_t>(p_glyph | mod), fgl)) {
 		return Size2(); // Invalid or non graphicl glyph, do not display errors.
 	}
 
@@ -3894,7 +3923,7 @@ Dictionary TextServerAdvanced::_font_get_glyph_contours(const RID &p_font_rid, i
 	ERR_FAIL_COND_V(error, Dictionary());
 
 	if (fd->embolden != 0.f) {
-		FT_Pos strength = fd->embolden * size.x / 16; // 26.6 fractional units (1 / 64).
+		FT_Pos strength = static_cast<FT_Pos>(fd->embolden * size.x / 16); // 26.6 fractional units (1 / 64).
 		FT_Outline_Embolden(&fd->face->glyph->outline, strength);
 	}
 
@@ -3914,7 +3943,7 @@ Dictionary TextServerAdvanced::_font_get_glyph_contours(const RID &p_font_rid, i
 		}
 	}
 	for (short i = 0; i < fd->face->glyph->outline.n_points; i++) {
-		points.push_back(Vector3(fd->face->glyph->outline.points[i].x * scale, -fd->face->glyph->outline.points[i].y * scale, FT_CURVE_TAG(fd->face->glyph->outline.tags[i])));
+		points.push_back(Vector3(static_cast<real_t>(fd->face->glyph->outline.points[i].x * scale), static_cast<real_t>(-fd->face->glyph->outline.points[i].y * scale), static_cast<real_t>(FT_CURVE_TAG(fd->face->glyph->outline.tags[i]))));
 	}
 	for (short i = 0; i < fd->face->glyph->outline.n_contours; i++) {
 		contours.push_back(fd->face->glyph->outline.contours[i]);
@@ -3998,12 +4027,12 @@ Vector2 TextServerAdvanced::_font_get_kerning(const RID &p_font_rid, int64_t p_s
 
 	if (kern.has(p_glyph_pair)) {
 		if (fd->msdf) {
-			return kern[p_glyph_pair] * (double)p_size / (double)fd->msdf_source_size;
+			return kern[p_glyph_pair] * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
 		} else if (fd->fixed_size > 0 && fd->fixed_size_scale_mode != FIXED_SIZE_SCALE_DISABLE && size.x != p_size * 64) {
 			if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
-				return kern[p_glyph_pair] * (double)p_size / (double)fd->fixed_size;
+				return kern[p_glyph_pair] * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->fixed_size);
 			} else {
-				return kern[p_glyph_pair] * Math::round((double)p_size / (double)fd->fixed_size);
+				return kern[p_glyph_pair] * static_cast<real_t>(Math::round((double)p_size / (double)fd->fixed_size));
 			}
 		} else {
 			return kern[p_glyph_pair];
@@ -4014,15 +4043,15 @@ Vector2 TextServerAdvanced::_font_get_kerning(const RID &p_font_rid, int64_t p_s
 			FT_Vector delta;
 			FT_Get_Kerning(fd->face, p_glyph_pair.x, p_glyph_pair.y, FT_KERNING_DEFAULT, &delta);
 			if (fd->msdf) {
-				return Vector2(delta.x, delta.y) * (double)p_size / (double)fd->msdf_source_size;
+				return Vector2(static_cast<real_t>(delta.x), static_cast<real_t>(delta.y)) * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
 			} else if (fd->fixed_size > 0 && fd->fixed_size_scale_mode != FIXED_SIZE_SCALE_DISABLE && size.x != p_size * 64) {
 				if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
-					return Vector2(delta.x, delta.y) * (double)p_size / (double)fd->fixed_size;
+					return Vector2(static_cast<real_t>(delta.x), static_cast<real_t>(delta.y)) * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->fixed_size);
 				} else {
-					return Vector2(delta.x, delta.y) * Math::round((double)p_size / (double)fd->fixed_size);
+					return Vector2(static_cast<real_t>(delta.x), static_cast<real_t>(delta.y)) * static_cast<real_t>(Math::round((double)p_size / (double)fd->fixed_size));
 				}
 			} else {
-				return Vector2(delta.x, delta.y);
+				return Vector2(static_cast<real_t>(delta.x), static_cast<real_t>(delta.y));
 			}
 		}
 #endif
@@ -4044,9 +4073,9 @@ int64_t TextServerAdvanced::_font_get_glyph_index(const RID &p_font_rid, int64_t
 #ifdef MODULE_FREETYPE_ENABLED
 	if (fd->face) {
 		if (p_variation_selector) {
-			return FT_Face_GetCharVariantIndex(fd->face, p_char, p_variation_selector);
+			return FT_Face_GetCharVariantIndex(fd->face, static_cast<FT_ULong>(p_char), static_cast<FT_ULong>(p_variation_selector));
 		} else {
-			return FT_Get_Char_Index(fd->face, p_char);
+			return FT_Get_Char_Index(fd->face, static_cast<FT_ULong>(p_char));
 		}
 	} else {
 		return (int64_t)p_char;
@@ -4105,7 +4134,7 @@ bool TextServerAdvanced::_font_has_char(const RID &p_font_rid, int64_t p_char) c
 
 #ifdef MODULE_FREETYPE_ENABLED
 	if (fd->face) {
-		return FT_Get_Char_Index(fd->face, p_char) != 0;
+		return FT_Get_Char_Index(fd->face, static_cast<FT_ULong>(p_char)) != 0;
 	}
 #endif
 	return ffsd->glyph_map.has((int32_t)p_char);
@@ -4189,7 +4218,7 @@ void TextServerAdvanced::_font_render_range(const RID &p_font_rid, const Vector2
 	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd));
 	for (int64_t i = p_start; i <= p_end; i++) {
 #ifdef MODULE_FREETYPE_ENABLED
-		int32_t idx = FT_Get_Char_Index(fd->face, i);
+		int32_t idx = FT_Get_Char_Index(fd->face, static_cast<FT_ULong>(i));
 		if (fd->face) {
 			FontGlyph fgl;
 			if (fd->msdf) {
@@ -4261,9 +4290,9 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 	float oversampling_factor = p_oversampling;
 	if (p_oversampling <= 0.0) {
 		if (fd->oversampling_override > 0.0) {
-			oversampling_factor = fd->oversampling_override;
+			oversampling_factor = static_cast<float>(fd->oversampling_override);
 		} else if (vp_oversampling > 0.0) {
-			oversampling_factor = vp_oversampling;
+			oversampling_factor = static_cast<float>(vp_oversampling);
 			viewport_oversampling = true;
 		} else {
 			oversampling_factor = 1.0;
@@ -4273,19 +4302,19 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 	if (skip_oversampling) {
 		oversampling_factor = 1.0;
 	} else {
-		uint64_t oversampling_level = CLAMP(oversampling_factor, 0.1, 100.0) * 64;
-		oversampling_factor = double(oversampling_level) / 64.0;
+		uint64_t oversampling_level = static_cast<uint64_t>(CLAMP(oversampling_factor, 0.1, 100.0) * 64);
+		oversampling_factor = static_cast<float>(double(oversampling_level) / 64.0);
 	}
 
 	Vector2i size;
 	if (skip_oversampling) {
 		size = _get_size(fd, p_size);
 	} else {
-		size = Vector2i(p_size * 64 * oversampling_factor, 0);
+		size = Vector2i(static_cast<int32_t>(p_size * 64 * oversampling_factor), 0);
 	}
 
 	FontForSizeAdvanced *ffsd = nullptr;
-	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd, false, viewport_oversampling ? 64 * oversampling_factor : 0));
+	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd, false, viewport_oversampling ? static_cast<uint32_t>(64 * oversampling_factor) : 0));
 
 	int32_t index = p_index & 0xffffff; // Remove subpixel shifts.
 	bool lcd_aa = false;
@@ -4312,7 +4341,7 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 #endif
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, index, fgl, viewport_oversampling ? 64 * oversampling_factor : 0)) {
+	if (!_ensure_glyph(fd, size, index, fgl, viewport_oversampling ? static_cast<uint32_t>(64 * oversampling_factor) : 0)) {
 		return; // Invalid or non-graphical glyph, do not display errors, nothing to draw.
 	}
 
@@ -4346,16 +4375,16 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 			}
 			if (fd->msdf) {
 				Point2 cpos = p_pos;
-				cpos += fgl.rect.position * (double)p_size / (double)fd->msdf_source_size;
-				Size2 csize = fgl.rect.size * (double)p_size / (double)fd->msdf_source_size;
-				ffsd->textures[fgl.texture_idx].texture->draw_msdf_rect_region(p_canvas, Rect2(cpos, csize), fgl.uv_rect, modulate, 0, fd->msdf_range, (double)p_size / (double)fd->msdf_source_size);
+				cpos += fgl.rect.position * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
+				Size2 csize = fgl.rect.size * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
+				ffsd->textures[fgl.texture_idx].texture->draw_msdf_rect_region(p_canvas, Rect2(cpos, csize), fgl.uv_rect, modulate, 0, static_cast<float>(fd->msdf_range), static_cast<float>((double)p_size / (double)fd->msdf_source_size));
 			} else {
 				Point2 cpos = p_pos;
 				double scale = _font_get_scale(p_font_rid, p_size) / oversampling_factor;
 				if ((fd->subpixel_positioning == SUBPIXEL_POSITIONING_ONE_QUARTER) || (fd->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && size.x <= SUBPIXEL_POSITIONING_ONE_QUARTER_MAX_SIZE * 64)) {
-					cpos.x = cpos.x + 0.125;
+					cpos.x = static_cast<real_t>(cpos.x + 0.125);
 				} else if ((fd->subpixel_positioning == SUBPIXEL_POSITIONING_ONE_HALF) || (fd->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && size.x <= SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE * 64)) {
-					cpos.x = cpos.x + 0.25;
+					cpos.x = static_cast<real_t>(cpos.x + 0.25);
 				}
 				if (scale == 1.0) {
 					cpos.y = Math::floor(cpos.y);
@@ -4367,12 +4396,12 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 					if (size.x != p_size * 64) {
 						if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
 							double gl_scale = (double)p_size / (double)fd->fixed_size;
-							gpos *= gl_scale;
-							csize *= gl_scale;
+							gpos *= static_cast<real_t>(gl_scale);
+							csize *= static_cast<real_t>(gl_scale);
 						} else {
 							double gl_scale = Math::round((double)p_size / (double)fd->fixed_size);
-							gpos *= gl_scale;
-							csize *= gl_scale;
+							gpos *= static_cast<real_t>(gl_scale);
+							csize *= static_cast<real_t>(gl_scale);
 						}
 					}
 				} else {
@@ -4396,6 +4425,7 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 	}
 	FontAdvanced *fd = _get_font_data(p_font_rid);
 	ERR_FAIL_NULL(fd);
+	ERR_FAIL_COND(p_size < INT32_MIN || p_size > INT32_MAX || p_outline_size < INT32_MIN || p_outline_size > INT32_MAX);
 
 	MutexLock lock(fd->mutex);
 
@@ -4404,9 +4434,9 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 	float oversampling_factor = p_oversampling;
 	if (p_oversampling <= 0.0) {
 		if (fd->oversampling_override > 0.0) {
-			oversampling_factor = fd->oversampling_override;
+			oversampling_factor = static_cast<float>(fd->oversampling_override);
 		} else if (vp_oversampling > 0.0) {
-			oversampling_factor = vp_oversampling;
+			oversampling_factor = static_cast<float>(vp_oversampling);
 			viewport_oversampling = true;
 		} else {
 			oversampling_factor = 1.0;
@@ -4416,19 +4446,19 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 	if (skip_oversampling) {
 		oversampling_factor = 1.0;
 	} else {
-		uint64_t oversampling_level = CLAMP(oversampling_factor, 0.1, 100.0) * 64;
-		oversampling_factor = double(oversampling_level) / 64.0;
+		uint64_t oversampling_level = static_cast<uint64_t>(CLAMP(oversampling_factor, 0.1, 100.0) * 64);
+		oversampling_factor = static_cast<float>(double(oversampling_level) / 64.0);
 	}
 
 	Vector2i size;
 	if (skip_oversampling) {
-		size = _get_size_outline(fd, Vector2i(p_size, p_outline_size));
+		size = _get_size_outline(fd, Vector2i(static_cast<int32_t>(p_size), static_cast<int32_t>(p_outline_size)));
 	} else {
-		size = Vector2i(p_size * 64 * oversampling_factor, p_outline_size * oversampling_factor);
+		size = Vector2i(static_cast<int32_t>(p_size * 64 * oversampling_factor), static_cast<int32_t>(p_outline_size * oversampling_factor));
 	}
 
 	FontForSizeAdvanced *ffsd = nullptr;
-	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd, false, viewport_oversampling ? 64 * oversampling_factor : 0));
+	ERR_FAIL_COND(!_ensure_cache_for_size(fd, size, ffsd, false, viewport_oversampling ? static_cast<uint32_t>(64 * oversampling_factor) : 0));
 
 	int32_t index = p_index & 0xffffff; // Remove subpixel shifts.
 	bool lcd_aa = false;
@@ -4455,7 +4485,7 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 #endif
 
 	FontGlyph fgl;
-	if (!_ensure_glyph(fd, size, index, fgl, viewport_oversampling ? 64 * oversampling_factor : 0)) {
+	if (!_ensure_glyph(fd, size, index, fgl, viewport_oversampling ? static_cast<uint32_t>(64 * oversampling_factor) : 0)) {
 		return; // Invalid or non-graphical glyph, do not display errors, nothing to draw.
 	}
 
@@ -4485,16 +4515,16 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 			}
 			if (fd->msdf) {
 				Point2 cpos = p_pos;
-				cpos += fgl.rect.position * (double)p_size / (double)fd->msdf_source_size;
-				Size2 csize = fgl.rect.size * (double)p_size / (double)fd->msdf_source_size;
-				ffsd->textures[fgl.texture_idx].texture->draw_msdf_rect_region(p_canvas, Rect2(cpos, csize), fgl.uv_rect, modulate, p_outline_size, fd->msdf_range, (double)p_size / (double)fd->msdf_source_size);
+				cpos += fgl.rect.position * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
+				Size2 csize = fgl.rect.size * static_cast<real_t>((double)p_size) / static_cast<real_t>((double)fd->msdf_source_size);
+				ffsd->textures[fgl.texture_idx].texture->draw_msdf_rect_region(p_canvas, Rect2(cpos, csize), fgl.uv_rect, modulate, static_cast<int>(p_outline_size), static_cast<float>(fd->msdf_range), static_cast<float>((double)p_size / (double)fd->msdf_source_size));
 			} else {
 				Point2 cpos = p_pos;
 				double scale = _font_get_scale(p_font_rid, p_size) / oversampling_factor;
 				if ((fd->subpixel_positioning == SUBPIXEL_POSITIONING_ONE_QUARTER) || (fd->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && size.x <= SUBPIXEL_POSITIONING_ONE_QUARTER_MAX_SIZE * 64)) {
-					cpos.x = cpos.x + 0.125;
+					cpos.x = static_cast<real_t>(cpos.x + 0.125);
 				} else if ((fd->subpixel_positioning == SUBPIXEL_POSITIONING_ONE_HALF) || (fd->subpixel_positioning == SUBPIXEL_POSITIONING_AUTO && size.x <= SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE * 64)) {
-					cpos.x = cpos.x + 0.25;
+					cpos.x = static_cast<real_t>(cpos.x + 0.25);
 				}
 				if (scale == 1.0) {
 					cpos.y = Math::floor(cpos.y);
@@ -4506,12 +4536,12 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 					if (size.x != p_size * 64) {
 						if (fd->fixed_size_scale_mode == FIXED_SIZE_SCALE_ENABLED) {
 							double gl_scale = (double)p_size / (double)fd->fixed_size;
-							gpos *= gl_scale;
-							csize *= gl_scale;
+							gpos *= static_cast<real_t>(gl_scale);
+							csize *= static_cast<real_t>(gl_scale);
 						} else {
 							double gl_scale = Math::round((double)p_size / (double)fd->fixed_size);
-							gpos *= gl_scale;
-							csize *= gl_scale;
+							gpos *= static_cast<real_t>(gl_scale);
+							csize *= static_cast<real_t>(gl_scale);
 						}
 					}
 				} else {
@@ -4597,7 +4627,7 @@ bool TextServerAdvanced::_font_is_script_supported(const RID &p_font_rid, const 
 		char ascii_script[] = { ' ', ' ', ' ', ' ' };
 		for (int i = 0; i < MIN(4, p_script.size()); i++) {
 			if (p_script[i] <= 0x7f) {
-				ascii_script[i] = p_script[i];
+				ascii_script[i] = static_cast<char>(p_script[i]);
 			}
 		}
 		return fd->supported_scripts.has(hb_tag_from_string(ascii_script, -1));
@@ -4904,7 +4934,8 @@ void TextServerAdvanced::_shaped_text_set_custom_ellipsis(const RID &p_shaped, i
 	_THREAD_SAFE_METHOD_
 	ShapedTextDataAdvanced *sd = shaped_owner.get_or_null(p_shaped);
 	ERR_FAIL_NULL(sd);
-	sd->el_char = p_char;
+	ERR_FAIL_COND(p_char < 0 || p_char > UINT32_MAX);
+	sd->el_char = static_cast<char32_t>(p_char);
 }
 
 int64_t TextServerAdvanced::_shaped_text_get_custom_ellipsis(const RID &p_shaped) const {
@@ -4995,13 +5026,14 @@ void TextServerAdvanced::_shaped_text_set_spacing(const RID &p_shaped, SpacingTy
 	ERR_FAIL_INDEX((int)p_spacing, 4);
 	ShapedTextDataAdvanced *sd = shaped_owner.get_or_null(p_shaped);
 	ERR_FAIL_NULL(sd);
+	ERR_FAIL_COND(p_value < INT32_MIN || p_value > INT32_MAX);
 
 	MutexLock lock(sd->mutex);
 	if (sd->extra_spacing[p_spacing] != p_value) {
 		if (sd->parent != RID()) {
 			full_copy(sd);
 		}
-		sd->extra_spacing[p_spacing] = p_value;
+		sd->extra_spacing[p_spacing] = static_cast<int>(p_value);
 		invalidate(sd, false);
 	}
 }
@@ -5100,7 +5132,7 @@ void TextServerAdvanced::_generate_runs(ShapedTextDataAdvanced *p_sd) const {
 	int sd_size = p_sd->glyphs.size();
 	const Glyph *sd_gl = p_sd->glyphs.ptr();
 
-	int span_count = span_sd->spans.size();
+	int span_count = static_cast<int>(span_sd->spans.size());
 	int span = -1;
 	int span_start = -1;
 	int span_end = -1;
@@ -5241,7 +5273,7 @@ String TextServerAdvanced::_shaped_get_run_language(const RID &p_shaped, int64_t
 	}
 	ERR_FAIL_INDEX_V(p_index, sd->runs.size(), String());
 
-	int span_idx = sd->runs[p_index].span_index;
+	int64_t span_idx = sd->runs[p_index].span_index;
 	ShapedTextDataAdvanced *span_sd = sd;
 	if (sd->parent.is_valid()) {
 		span_sd = shaped_owner.get_or_null(sd->parent);
@@ -5277,7 +5309,7 @@ Variant TextServerAdvanced::_shaped_get_run_object(const RID &p_shaped, int64_t 
 	}
 	ERR_FAIL_INDEX_V(p_index, sd->runs.size(), Variant());
 
-	int span_idx = sd->runs[p_index].span_index;
+	int64_t span_idx = sd->runs[p_index].span_index;
 	ShapedTextDataAdvanced *span_sd = sd;
 	if (sd->parent.is_valid()) {
 		span_sd = shaped_owner.get_or_null(sd->parent);
@@ -5294,10 +5326,11 @@ void TextServerAdvanced::_shaped_set_span_update_font(const RID &p_shaped, int64
 		full_copy(sd);
 	}
 	ERR_FAIL_INDEX(p_index, sd->spans.size());
+	ERR_FAIL_COND(p_size < INT32_MIN || p_size > INT32_MAX);
 
 	ShapedTextDataAdvanced::Span &span = sd->spans.ptrw()[p_index];
 	span.fonts = p_fonts;
-	span.font_size = p_size;
+	span.font_size = static_cast<int>(p_size);
 	span.features = p_opentype_features;
 
 	invalidate(sd, false);
@@ -5306,7 +5339,7 @@ void TextServerAdvanced::_shaped_set_span_update_font(const RID &p_shaped, int64
 bool TextServerAdvanced::_shaped_text_add_string(const RID &p_shaped, const String &p_text, const TypedArray<RID> &p_fonts, int64_t p_size, const Dictionary &p_opentype_features, const String &p_language, const Variant &p_meta) {
 	ShapedTextDataAdvanced *sd = shaped_owner.get_or_null(p_shaped);
 	ERR_FAIL_NULL_V(sd, false);
-	ERR_FAIL_COND_V(p_size <= 0, false);
+	ERR_FAIL_COND_V(p_size <= 0 || p_size > INT32_MAX, false);
 
 	MutexLock lock(sd->mutex);
 	for (int i = 0; i < p_fonts.size(); i++) {
@@ -5325,7 +5358,7 @@ bool TextServerAdvanced::_shaped_text_add_string(const RID &p_shaped, const Stri
 	span.start = sd->text.length();
 	span.end = span.start + p_text.length();
 	span.fonts = p_fonts; // Do not pre-sort, spans will be divided to subruns later.
-	span.font_size = p_size;
+	span.font_size = static_cast<int>(p_size);
 	span.language = p_language;
 	span.features = p_opentype_features;
 	span.meta = p_meta;
@@ -5344,6 +5377,7 @@ bool TextServerAdvanced::_shaped_text_add_object(const RID &p_shaped, const Vari
 	ERR_FAIL_NULL_V(sd, false);
 	ERR_FAIL_COND_V(p_key == Variant(), false);
 	ERR_FAIL_COND_V(sd->objects.has(p_key), false);
+	ERR_FAIL_COND_V(p_length < INT32_MIN || p_length > INT32_MAX, false);
 
 	if (sd->parent != RID()) {
 		full_copy(sd);
@@ -5351,7 +5385,7 @@ bool TextServerAdvanced::_shaped_text_add_object(const RID &p_shaped, const Vari
 
 	ShapedTextDataAdvanced::Span span;
 	span.start = sd->start + sd->text.length();
-	span.end = span.start + p_length;
+	span.end = static_cast<int>(span.start + p_length);
 	span.embedded_key = p_key;
 
 	ShapedTextDataAdvanced::EmbeddedObject obj;
@@ -5362,8 +5396,8 @@ bool TextServerAdvanced::_shaped_text_add_object(const RID &p_shaped, const Vari
 	obj.baseline = p_baseline;
 
 	sd->spans.push_back(span);
-	sd->text = sd->text + String::chr(0xfffc).repeat(p_length);
-	sd->end += p_length;
+	sd->text = sd->text + String::chr(0xfffc).repeat(static_cast<int>(p_length));
+	sd->end = static_cast<int>(sd->end + p_length);
 	sd->objects[p_key] = obj;
 	invalidate(sd, true);
 
@@ -5410,7 +5444,7 @@ bool TextServerAdvanced::_shaped_text_resize_object(const RID &p_shaped, const V
 		}
 
 		int sd_size = sd->glyphs.size();
-		int span_size = spans.size();
+		int span_size = static_cast<int>(spans.size());
 		const char32_t *ch = sd->text.ptr();
 
 		for (int i = 0; i < sd_size; i++) {
@@ -5421,11 +5455,11 @@ bool TextServerAdvanced::_shaped_text_resize_object(const RID &p_shaped, const V
 			}
 			if (key != Variant()) {
 				if (sd->orientation == ORIENTATION_HORIZONTAL) {
-					sd->objects[key].rect.position.x = sd->width;
+					sd->objects[key].rect.position.x = static_cast<real_t>(sd->width);
 					sd->width += sd->objects[key].rect.size.x;
 					sd->glyphs[i].advance = sd->objects[key].rect.size.x;
 				} else {
-					sd->objects[key].rect.position.y = sd->width;
+					sd->objects[key].rect.position.y = static_cast<real_t>(sd->width);
 					sd->width += sd->objects[key].rect.size.y;
 					sd->glyphs[i].advance = sd->objects[key].rect.size.y;
 				}
@@ -5469,16 +5503,16 @@ void TextServerAdvanced::_realign(ShapedTextDataAdvanced *p_sd) const {
 			if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
 				switch (E.value.inline_align & INLINE_ALIGNMENT_TEXT_MASK) {
 					case INLINE_ALIGNMENT_TO_TOP: {
-						E.value.rect.position.y = -p_sd->ascent;
+						E.value.rect.position.y = static_cast<real_t>(-p_sd->ascent);
 					} break;
 					case INLINE_ALIGNMENT_TO_CENTER: {
-						E.value.rect.position.y = (-p_sd->ascent + p_sd->descent) / 2;
+						E.value.rect.position.y = static_cast<real_t>((-p_sd->ascent + p_sd->descent) / 2);
 					} break;
 					case INLINE_ALIGNMENT_TO_BASELINE: {
 						E.value.rect.position.y = 0;
 					} break;
 					case INLINE_ALIGNMENT_TO_BOTTOM: {
-						E.value.rect.position.y = p_sd->descent;
+						E.value.rect.position.y = static_cast<real_t>(p_sd->descent);
 					} break;
 				}
 				switch (E.value.inline_align & INLINE_ALIGNMENT_IMAGE_MASK) {
@@ -5489,7 +5523,7 @@ void TextServerAdvanced::_realign(ShapedTextDataAdvanced *p_sd) const {
 						E.value.rect.position.y -= E.value.rect.size.y / 2;
 					} break;
 					case INLINE_ALIGNMENT_BASELINE_TO: {
-						E.value.rect.position.y -= E.value.baseline;
+						E.value.rect.position.y = static_cast<real_t>(E.value.rect.position.y - E.value.baseline);
 					} break;
 					case INLINE_ALIGNMENT_TOP_TO: {
 						// NOP
@@ -5500,16 +5534,16 @@ void TextServerAdvanced::_realign(ShapedTextDataAdvanced *p_sd) const {
 			} else {
 				switch (E.value.inline_align & INLINE_ALIGNMENT_TEXT_MASK) {
 					case INLINE_ALIGNMENT_TO_TOP: {
-						E.value.rect.position.x = -p_sd->ascent;
+						E.value.rect.position.x = static_cast<real_t>(-p_sd->ascent);
 					} break;
 					case INLINE_ALIGNMENT_TO_CENTER: {
-						E.value.rect.position.x = (-p_sd->ascent + p_sd->descent) / 2;
+						E.value.rect.position.x = static_cast<real_t>((-p_sd->ascent + p_sd->descent) / 2);
 					} break;
 					case INLINE_ALIGNMENT_TO_BASELINE: {
 						E.value.rect.position.x = 0;
 					} break;
 					case INLINE_ALIGNMENT_TO_BOTTOM: {
-						E.value.rect.position.x = p_sd->descent;
+						E.value.rect.position.x = static_cast<real_t>(p_sd->descent);
 					} break;
 				}
 				switch (E.value.inline_align & INLINE_ALIGNMENT_IMAGE_MASK) {
@@ -5520,7 +5554,7 @@ void TextServerAdvanced::_realign(ShapedTextDataAdvanced *p_sd) const {
 						E.value.rect.position.x -= E.value.rect.size.x / 2;
 					} break;
 					case INLINE_ALIGNMENT_BASELINE_TO: {
-						E.value.rect.position.x -= E.value.baseline;
+						E.value.rect.position.x = static_cast<real_t>(E.value.rect.position.x - E.value.baseline);
 					} break;
 					case INLINE_ALIGNMENT_TOP_TO: {
 						// NOP
@@ -5553,8 +5587,8 @@ RID TextServerAdvanced::_shaped_text_substr(const RID &p_shaped, int64_t p_start
 
 	ShapedTextDataAdvanced *new_sd = memnew(ShapedTextDataAdvanced);
 	new_sd->parent = p_shaped;
-	new_sd->start = p_start;
-	new_sd->end = p_start + p_length;
+	new_sd->start = static_cast<int>(p_start);
+	new_sd->end = static_cast<int>(p_start + p_length);
 	new_sd->orientation = sd->orientation;
 	new_sd->direction = sd->direction;
 	new_sd->custom_punct = sd->custom_punct;
@@ -5587,11 +5621,11 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 	p_new_sd->runs_dirty = true;
 
 	if (p_length > 0) {
-		p_new_sd->text = p_sd->text.substr(p_start - p_sd->start, p_length);
+		p_new_sd->text = p_sd->text.substr(static_cast<int>(p_start - p_sd->start), static_cast<int>(p_length));
 		p_new_sd->utf16 = p_new_sd->text.utf16();
 		p_new_sd->script_iter = memnew(ScriptIterator(p_new_sd->text, 0, p_new_sd->text.length()));
 
-		int span_size = p_sd->spans.size();
+		int span_size = static_cast<int>(p_sd->spans.size());
 
 		p_new_sd->first_span = 0;
 		p_new_sd->last_span = span_size - 1;
@@ -5621,9 +5655,9 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 			if (bidi_ranges[ov].x >= p_start + p_length || bidi_ranges[ov].y <= p_start) {
 				continue;
 			}
-			int ov_start = _convert_pos_inv(p_sd, bidi_ranges[ov].x);
-			int start = MAX(0, _convert_pos_inv(p_sd, p_start) - ov_start);
-			int end = MIN(_convert_pos_inv(p_sd, p_start + p_length), _convert_pos_inv(p_sd, bidi_ranges[ov].y)) - ov_start;
+			int ov_start = static_cast<int>(_convert_pos_inv(p_sd, bidi_ranges[ov].x));
+			int start = static_cast<int>(MAX(0, _convert_pos_inv(p_sd, p_start) - ov_start));
+			int end = static_cast<int>(MIN(_convert_pos_inv(p_sd, p_start + p_length), _convert_pos_inv(p_sd, bidi_ranges[ov].y)) - ov_start);
 
 			ERR_FAIL_COND_V_MSG((start < 0 || end - start > p_new_sd->utf16.length()), false, "Invalid BiDi override range.");
 
@@ -5645,14 +5679,14 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 								ubidi_setPara(bidi_iter, data + start, end - start, UBIDI_RTL, nullptr, &err);
 							} break;
 							case DIRECTION_INHERITED: {
-								ubidi_setPara(bidi_iter, data + start, end - start, p_sd->base_para_direction, nullptr, &err);
+								ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(p_sd->base_para_direction), nullptr, &err);
 							} break;
 							case DIRECTION_AUTO: {
 								UBiDiDirection direction = ubidi_getBaseDirection(data + start, end - start);
 								if (direction != UBIDI_NEUTRAL) {
-									ubidi_setPara(bidi_iter, data + start, end - start, direction, nullptr, &err);
+									ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(direction), nullptr, &err);
 								} else {
-									ubidi_setPara(bidi_iter, data + start, end - start, p_sd->base_para_direction, nullptr, &err);
+									ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(p_sd->base_para_direction), nullptr, &err);
 								}
 							} break;
 						}
@@ -5684,8 +5718,8 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 					ubidi_getVisualRun(bidi_iter, i, &_bidi_run_start, &_bidi_run_length);
 				}
 
-				int32_t bidi_run_start = _convert_pos(p_sd, ov_start + start + _bidi_run_start);
-				int32_t bidi_run_end = _convert_pos(p_sd, ov_start + start + _bidi_run_start + _bidi_run_length);
+				int32_t bidi_run_start = static_cast<int32_t>(_convert_pos(p_sd, ov_start + start + _bidi_run_start));
+				int32_t bidi_run_end = static_cast<int32_t>(_convert_pos(p_sd, ov_start + start + _bidi_run_start + _bidi_run_length));
 
 				bool cache_valid = false;
 				int cached_font_size = -1;
@@ -5704,12 +5738,12 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 							gl.span_index -= p_new_sd->first_span;
 						}
 						if (gl.end == p_start + p_length && ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) == GRAPHEME_IS_SOFT_HYPHEN)) {
-							uint32_t index = font_get_glyph_index(gl.font_rid, gl.font_size, 0x00ad, 0);
+							uint32_t index = static_cast<uint32_t>(font_get_glyph_index(gl.font_rid, gl.font_size, 0x00ad, 0));
 							if (index == 0) { // Try other fonts in the span.
 								const ShapedTextDataAdvanced::Span &span = p_sd->spans[gl.span_index + p_new_sd->first_span];
 								for (int k = 0; k < span.fonts.size(); k++) {
 									if (span.fonts[k] != gl.font_rid) {
-										index = font_get_glyph_index(span.fonts[k], gl.font_size, 0x00ad, 0);
+										index = static_cast<uint32_t>(font_get_glyph_index(span.fonts[k], gl.font_size, 0x00ad, 0));
 										if (index != 0) {
 											gl.font_rid = span.fonts[k];
 											break;
@@ -5721,7 +5755,7 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 								const char32_t u32str[] = { 0x00ad, 0 };
 								RID rid = const_cast<TextServerAdvanced *>(this)->_find_sys_font_for_text(gl.font_rid, String(), String(), u32str);
 								if (rid.is_valid()) {
-									index = font_get_glyph_index(rid, gl.font_size, 0x00ad, 0);
+									index = static_cast<uint32_t>(font_get_glyph_index(rid, gl.font_size, 0x00ad, 0));
 									if (index != 0) {
 										gl.font_rid = rid;
 									}
@@ -5736,10 +5770,10 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 							if (key != Variant()) {
 								ShapedTextDataAdvanced::EmbeddedObject obj = p_sd->objects[key];
 								if (p_new_sd->orientation == ORIENTATION_HORIZONTAL) {
-									obj.rect.position.x = p_new_sd->width;
+									obj.rect.position.x = static_cast<real_t>(p_new_sd->width);
 									p_new_sd->width += obj.rect.size.x;
 								} else {
-									obj.rect.position.y = p_new_sd->width;
+									obj.rect.position.y = static_cast<real_t>(p_new_sd->width);
 									p_new_sd->width += obj.rect.size.y;
 								}
 								p_new_sd->objects[key] = obj;
@@ -5753,8 +5787,8 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 										cached_font_size = gl.font_size;
 										cached_font_ascent = _font_get_ascent(gl.font_rid, gl.font_size);
 										cached_font_descent = _font_get_descent(gl.font_rid, gl.font_size);
-										cached_font_top_spacing = _font_get_spacing(gl.font_rid, SPACING_TOP);
-										cached_font_bottom_spacing = _font_get_spacing(gl.font_rid, SPACING_BOTTOM);
+										cached_font_top_spacing = static_cast<double>(_font_get_spacing(gl.font_rid, SPACING_TOP));
+										cached_font_bottom_spacing = static_cast<double>(_font_get_spacing(gl.font_rid, SPACING_BOTTOM));
 									}
 									p_new_sd->ascent = MAX(p_new_sd->ascent, MAX(cached_font_ascent + cached_font_top_spacing, -gl.y_off));
 									p_new_sd->descent = MAX(p_new_sd->descent, MAX(cached_font_descent + cached_font_bottom_spacing, gl.y_off));
@@ -5906,12 +5940,12 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 				if (((gl.flags & GRAPHEME_IS_ELONGATION) == GRAPHEME_IS_ELONGATION) && (gl.advance > 0)) {
 					if ((i > 0) && ((sd->glyphs[i - 1].flags & GRAPHEME_IS_ELONGATION) != GRAPHEME_IS_ELONGATION)) {
 						// Expand once per elongation sequence.
-						int count = delta_width_per_kashida / gl.advance;
+						int count = static_cast<int>(delta_width_per_kashida / gl.advance);
 						int prev_count = gl.repeat;
 						if ((gl.flags & GRAPHEME_IS_VIRTUAL) == GRAPHEME_IS_VIRTUAL) {
-							gl.repeat = CLAMP(count, 0, 255);
+							gl.repeat = static_cast<uint8_t>(CLAMP(count, 0, 255));
 						} else {
-							gl.repeat = CLAMP(count + 1, 1, 255);
+							gl.repeat = static_cast<uint8_t>(CLAMP(count + 1, 1, 255));
 						}
 						justification_width += (gl.repeat - prev_count) * gl.advance;
 					}
@@ -5933,7 +5967,7 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 					} else {
 						new_advance = MAX(gl.advance + delta_width_per_space, 0.1 * gl.font_size);
 					}
-					gl.advance = new_advance;
+					gl.advance = static_cast<float>(new_advance);
 					adv_remain += (new_advance - gl.advance);
 					if (adv_remain >= 1.0) {
 						gl.advance++;
@@ -5958,7 +5992,7 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 
 		double width = 0.0;
 		int sd_size = sd->glyphs.size();
-		int span_size = spans.size();
+		int span_size = static_cast<int>(spans.size());
 		for (int i = 0; i < sd_size; i++) {
 			Glyph gl = sd->glyphs[i];
 			Variant key;
@@ -5967,10 +6001,10 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 			}
 			if (key != Variant()) {
 				if (sd->orientation == ORIENTATION_HORIZONTAL) {
-					sd->objects[key].rect.position.x = width;
+					sd->objects[key].rect.position.x = static_cast<real_t>(width);
 					width += sd->objects[key].rect.size.x;
 				} else {
-					sd->objects[key].rect.position.y = width;
+					sd->objects[key].rect.position.y = static_cast<real_t>(width);
 					width += sd->objects[key].rect.size.y;
 				}
 			} else {
@@ -6035,7 +6069,7 @@ double TextServerAdvanced::_shaped_text_tab_align(const RID &p_shaped, const Pac
 				}
 			}
 			double old_adv = gl[i].advance;
-			gl[i].advance = tab_off - off;
+			gl[i].advance = static_cast<float>(tab_off - off);
 			sd->width += gl[i].advance - old_adv;
 			off = 0;
 			continue;
@@ -6051,8 +6085,8 @@ RID TextServerAdvanced::_find_sys_font_for_text(const RID &p_fdef, const String 
 	// Try system fallback.
 	String font_name = _font_get_name(p_fdef);
 	BitField<FontStyle> font_style = _font_get_style(p_fdef);
-	int font_weight = _font_get_weight(p_fdef);
-	int font_stretch = _font_get_stretch(p_fdef);
+	int font_weight = static_cast<int>(_font_get_weight(p_fdef));
+	int font_stretch = static_cast<int>(_font_get_stretch(p_fdef));
 	Dictionary dvar = _font_get_variation_coordinates(p_fdef);
 	static int64_t wgth_tag = _name_to_tag("weight");
 	static int64_t wdth_tag = _name_to_tag("width");
@@ -6088,8 +6122,8 @@ RID TextServerAdvanced::_find_sys_font_for_text(const RID &p_fdef, const String 
 					continue;
 				}
 				BitField<FontStyle> style = _font_get_style(F.rid);
-				int weight = _font_get_weight(F.rid);
-				int stretch = _font_get_stretch(F.rid);
+				int weight = static_cast<int>(_font_get_weight(F.rid));
+				int stretch = static_cast<int>(_font_get_stretch(F.rid));
 				int score = (20 - Math::abs(weight - font_weight) / 50);
 				score += (20 - Math::abs(stretch - font_stretch) / 10);
 				if (bool(style & TextServer::FONT_ITALIC) == bool(font_style & TextServer::FONT_ITALIC)) {
@@ -6140,8 +6174,8 @@ RID TextServerAdvanced::_find_sys_font_for_text(const RID &p_fdef, const String 
 					continue;
 				}
 				BitField<FontStyle> style = _font_get_style(sysf.rid);
-				int weight = _font_get_weight(sysf.rid);
-				int stretch = _font_get_stretch(sysf.rid);
+				int weight = static_cast<int>(_font_get_weight(sysf.rid));
+				int stretch = static_cast<int>(_font_get_stretch(sysf.rid));
 				int score = (20 - Math::abs(weight - font_weight) / 50);
 				score += (20 - Math::abs(stretch - font_stretch) / 10);
 				if (bool(style & TextServer::FONT_ITALIC) == bool(font_style & TextServer::FONT_ITALIC)) {
@@ -6220,7 +6254,7 @@ RID TextServerAdvanced::_find_sys_font_for_text(const RID &p_fdef, const String 
 				system_fonts[key].var.push_back(sysf);
 			} else {
 				SystemFontCache &sysf_cache = system_fonts[key];
-				sysf_cache.max_var = _font_get_face_count(sysf.rid);
+				sysf_cache.max_var = static_cast<int>(_font_get_face_count(sysf.rid));
 				sysf_cache.var.push_back(sysf);
 			}
 			f = sysf.rid;
@@ -6270,7 +6304,7 @@ void TextServerAdvanced::_shaped_text_overrun_trim_to_width(const RID &p_shaped_
 		spans = parent_sd->spans;
 	}
 
-	int span_size = spans.size();
+	int span_size = static_cast<int>(spans.size());
 	if (span_size == 0) {
 		return;
 	}
@@ -6334,14 +6368,14 @@ void TextServerAdvanced::_shaped_text_overrun_trim_to_width(const RID &p_shaped_
 		}
 	}
 
-	int32_t dot_gl_idx = ((add_ellipsis || enforce_ellipsis || short_string_ellipsis) && dot_gl_font_rid.is_valid()) ? _font_get_glyph_index(dot_gl_font_rid, last_gl_font_size, (found_el_char ? sd->el_char : '.'), 0) : -1;
+	int32_t dot_gl_idx = ((add_ellipsis || enforce_ellipsis || short_string_ellipsis) && dot_gl_font_rid.is_valid()) ? static_cast<int32_t>(_font_get_glyph_index(dot_gl_font_rid, last_gl_font_size, (found_el_char ? sd->el_char : '.'), 0)) : -1;
 	Vector2 dot_adv = ((add_ellipsis || enforce_ellipsis || short_string_ellipsis) && dot_gl_font_rid.is_valid()) ? _font_get_glyph_advance(dot_gl_font_rid, last_gl_font_size, dot_gl_idx) : Vector2();
-	int32_t whitespace_gl_idx = whitespace_gl_font_rid.is_valid() ? _font_get_glyph_index(whitespace_gl_font_rid, last_gl_font_size, ' ', 0) : -1;
+	int32_t whitespace_gl_idx = whitespace_gl_font_rid.is_valid() ? static_cast<int32_t>(_font_get_glyph_index(whitespace_gl_font_rid, last_gl_font_size, ' ', 0)) : -1;
 	Vector2 whitespace_adv = whitespace_gl_font_rid.is_valid() ? _font_get_glyph_advance(whitespace_gl_font_rid, last_gl_font_size, whitespace_gl_idx) : Vector2();
 
 	int ellipsis_width = 0;
 	if (add_ellipsis && whitespace_gl_font_rid.is_valid()) {
-		ellipsis_width = (found_el_char ? 1 : 3) * dot_adv.x + sd->extra_spacing[SPACING_GLYPH] + _font_get_spacing(dot_gl_font_rid, SPACING_GLYPH) + (cut_per_word ? whitespace_adv.x : 0);
+		ellipsis_width = static_cast<int>((found_el_char ? 1 : 3) * dot_adv.x + sd->extra_spacing[SPACING_GLYPH] + _font_get_spacing(dot_gl_font_rid, SPACING_GLYPH) + (cut_per_word ? whitespace_adv.x : 0));
 	}
 
 	int ell_min_characters = 6;
@@ -6499,7 +6533,7 @@ void TextServerAdvanced::_update_chars(ShapedTextDataAdvanced *p_sd) const {
 			spans = parent_sd->spans;
 		}
 
-		int span_size = spans.size();
+		int span_size = static_cast<int>(spans.size());
 		while (i < span_size) {
 			if (spans[i].start > p_sd->end) {
 				break;
@@ -6515,10 +6549,10 @@ void TextServerAdvanced::_update_chars(ShapedTextDataAdvanced *p_sd) const {
 				i++;
 			}
 			int r_end = MIN(spans[i].end - p_sd->start, p_sd->text.length());
-			UBreakIterator *bi = ubrk_open(UBRK_CHARACTER, (language.is_empty()) ? TranslationServer::get_singleton()->get_tool_locale().ascii().get_data() : language.ascii().get_data(), data + _convert_pos_inv(p_sd, r_start), _convert_pos_inv(p_sd, r_end - r_start), &err);
+			UBreakIterator *bi = ubrk_open(UBRK_CHARACTER, (language.is_empty()) ? TranslationServer::get_singleton()->get_tool_locale().ascii().get_data() : language.ascii().get_data(), data + _convert_pos_inv(p_sd, r_start), static_cast<int32_t>(_convert_pos_inv(p_sd, r_end - r_start)), &err);
 			if (U_SUCCESS(err)) {
 				while (ubrk_next(bi) != UBRK_DONE) {
-					int pos = _convert_pos(p_sd, ubrk_current(bi)) + r_start + p_sd->start;
+					int pos = static_cast<int>(_convert_pos(p_sd, ubrk_current(bi)) + r_start + p_sd->start);
 					if (prev != pos) {
 						p_sd->chars.push_back(pos);
 					}
@@ -6573,7 +6607,7 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 		sd->break_inserts = 0;
 		UErrorCode err = U_ZERO_ERROR;
 		int i = 0;
-		int span_size = sd->spans.size();
+		int span_size = static_cast<int>(sd->spans.size());
 		while (i < span_size) {
 			bool start_with_obj = sd->spans[i].embedded_key != Variant();
 			String language = sd->spans[i].language;
@@ -6593,7 +6627,7 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 			UBreakIterator *bi = _create_line_break_iterator_for_locale(language, &err);
 
 			if (!U_FAILURE(err) && bi) {
-				ubrk_setText(bi, data + _convert_pos_inv(sd, r_start), _convert_pos_inv(sd, r_end - r_start), &err);
+				ubrk_setText(bi, data + _convert_pos_inv(sd, r_start), static_cast<int32_t>(_convert_pos_inv(sd, r_end - r_start)), &err);
 			}
 
 			if (U_FAILURE(err) || !bi) {
@@ -6612,7 +6646,7 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 				}
 			} else {
 				while (ubrk_next(bi) != UBRK_DONE) {
-					int pos = _convert_pos(sd, ubrk_current(bi)) + r_start;
+					int pos = static_cast<int>(_convert_pos(sd, ubrk_current(bi)) + r_start);
 					if ((ubrk_getRuleStatus(bi) >= UBRK_LINE_HARD) && (ubrk_getRuleStatus(bi) < UBRK_LINE_HARD_LIMIT)) {
 						sd->breaks[pos] = true;
 					} else if ((ubrk_getRuleStatus(bi) >= UBRK_LINE_SOFT) && (ubrk_getRuleStatus(bi) < UBRK_LINE_SOFT_LIMIT)) {
@@ -6777,19 +6811,19 @@ _FORCE_INLINE_ int64_t _generate_kashida_justification_opportunities(const Strin
 
 	char32_t pc = 0;
 
-	while ((p_end > p_start) && is_transparent(p_data[p_end - 1])) {
+	while ((p_end > p_start) && is_transparent(p_data[static_cast<int>(p_end - 1)])) {
 		p_end--;
 	}
 
 	while (i < p_end) {
-		uint32_t c = p_data[i];
+		uint32_t c = p_data[static_cast<int>(i)];
 
 		if (c == 0x0640) {
 			kashida_pos = i;
 			priority = 0;
 		}
 		if (priority >= 1 && i < p_end - 1) {
-			if (is_seen_sad(c) && (p_data[i + 1] != 0x200c)) {
+			if (is_seen_sad(c) && (p_data[static_cast<int>(i + 1)] != 0x200c)) {
 				kashida_pos = i;
 				priority = 1;
 			}
@@ -6812,7 +6846,7 @@ _FORCE_INLINE_ int64_t _generate_kashida_justification_opportunities(const Strin
 		}
 		if (priority >= 4 && i > p_start && i < p_end - 1) {
 			if (is_beh(c)) {
-				if (is_reh(p_data[i + 1]) || is_yeh(p_data[i + 1])) {
+				if (is_reh(p_data[static_cast<int>(i + 1)]) || is_yeh(p_data[static_cast<int>(i + 1)])) {
 					if (is_connected_to_prev(c, pc)) {
 						kashida_pos = i - 1;
 						priority = 4;
@@ -6875,14 +6909,14 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 			int limit = 0;
 			for (int i = 0; i < sd->text.length(); i++) {
 				if (is_whitespace(sd->text[i])) {
-					int ks = _generate_kashida_justification_opportunities(sd->text, limit, i) + sd->start;
+					int ks = static_cast<int>(_generate_kashida_justification_opportunities(sd->text, limit, i) + sd->start);
 					if (ks != -1) {
 						sd->jstops[ks] = true;
 					}
 					limit = i + 1;
 				}
 			}
-			int ks = _generate_kashida_justification_opportunities(sd->text, limit, sd->text.length()) + sd->start;
+			int ks = static_cast<int>(_generate_kashida_justification_opportunities(sd->text, limit, sd->text.length()) + sd->start);
 			if (ks != -1) {
 				sd->jstops[ks] = true;
 			}
@@ -6890,9 +6924,9 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 			int limit = 0;
 			while (ubrk_next(bi) != UBRK_DONE) {
 				if (ubrk_getRuleStatus(bi) != UBRK_WORD_NONE) {
-					int i = _convert_pos(sd, ubrk_current(bi));
+					int i = static_cast<int>(_convert_pos(sd, ubrk_current(bi)));
 					sd->jstops[i + sd->start] = false;
-					int ks = _generate_kashida_justification_opportunities(sd->text, limit, i);
+					int ks = static_cast<int>(_generate_kashida_justification_opportunities(sd->text, limit, i));
 					if (ks != -1) {
 						sd->jstops[ks + sd->start] = true;
 					}
@@ -7025,31 +7059,31 @@ Glyph TextServerAdvanced::_shape_single_glyph(ShapedTextDataAdvanced *p_sd, char
 	}
 
 	gl.font_rid = p_font;
-	gl.font_size = p_font_size;
+	gl.font_size = static_cast<int>(p_font_size);
 
 	if (glyph_count > 0) {
 		if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
 			if (subpos) {
-				gl.advance = (double)glyph_pos[0].x_advance / (64.0 / scale) + _get_extra_advance(p_font, p_font_size);
+				gl.advance = static_cast<float>((double)glyph_pos[0].x_advance / (64.0 / scale) + _get_extra_advance(p_font, static_cast<int>(p_font_size)));
 			} else {
-				gl.advance = Math::round((double)glyph_pos[0].x_advance / (64.0 / scale) + _get_extra_advance(p_font, p_font_size));
+				gl.advance = static_cast<float>(Math::round((double)glyph_pos[0].x_advance / (64.0 / scale) + _get_extra_advance(p_font, static_cast<int>(p_font_size))));
 			}
 		} else {
-			gl.advance = -Math::round((double)glyph_pos[0].y_advance / (64.0 / scale));
+			gl.advance = static_cast<float>(-Math::round((double)glyph_pos[0].y_advance / (64.0 / scale)));
 		}
 		gl.count = 1;
 
 		gl.index = glyph_info[0].codepoint;
 		if (subpos) {
-			gl.x_off = (double)glyph_pos[0].x_offset / (64.0 / scale);
+			gl.x_off = static_cast<float>((double)glyph_pos[0].x_offset / (64.0 / scale));
 		} else {
-			gl.x_off = Math::round((double)glyph_pos[0].x_offset / (64.0 / scale));
+			gl.x_off = static_cast<float>(Math::round((double)glyph_pos[0].x_offset / (64.0 / scale)));
 		}
-		gl.y_off = -Math::round((double)glyph_pos[0].y_offset / (64.0 / scale));
+		gl.y_off = static_cast<float>(-Math::round((double)glyph_pos[0].y_offset / (64.0 / scale)));
 		if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
-			gl.y_off += _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size));
+			gl.y_off = static_cast<float>(gl.y_off + _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size)));
 		} else {
-			gl.x_off += _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size));
+			gl.x_off = static_cast<float>(gl.x_off + _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size)));
 		}
 
 		if ((glyph_info[0].codepoint != 0) || !u_isgraph(p_char)) {
@@ -7065,13 +7099,13 @@ _FORCE_INLINE_ void TextServerAdvanced::_add_features(const Dictionary &p_source
 		if (value >= 0) {
 			hb_feature_t feature;
 			if (key_value.key.is_string()) {
-				feature.tag = _name_to_tag(key_value.key);
+				feature.tag = static_cast<hb_tag_t>(_name_to_tag(key_value.key));
 			} else {
 				feature.tag = key_value.key;
 			}
 			feature.value = value;
 			feature.start = 0;
-			feature.end = -1;
+			feature.end = HB_FEATURE_GLOBAL_END;
 			r_ftrs.push_back(feature);
 		}
 	}
@@ -7107,14 +7141,14 @@ UBreakIterator *TextServerAdvanced::_create_line_break_iterator_for_locale(const
 
 _FORCE_INLINE_ int TextServerAdvanced::_find_span(ShapedTextDataAdvanced *p_sd, int64_t p_index, int64_t p_span_start, int64_t p_span_end) {
 	if (p_span_start == p_span_end) {
-		return p_span_start;
+		return static_cast<int>(p_span_start);
 	}
-	for (int i = MIN(p_span_start, p_span_end); i <= MAX(p_span_start, p_span_end); i++) {
+	for (int i = static_cast<int>(MIN(p_span_start, p_span_end)); i <= MAX(p_span_start, p_span_end); i++) {
 		if (p_index >= p_sd->spans[i].start && p_index < p_sd->spans[i].end) {
 			return i;
 		}
 	}
-	return p_span_start;
+	return static_cast<int>(p_span_start);
 }
 
 void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_start, int64_t p_end, const String &p_language, hb_script_t p_script, hb_direction_t p_direction, FontPriorityList &p_fonts, int64_t p_span_start, int64_t p_span_end, int64_t p_fb_index, int64_t p_prev_start, int64_t, RID p_prev_font) {
@@ -7122,7 +7156,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 	int fs = p_sd->spans[p_span_start].font_size;
 	if (p_fb_index >= 0 && p_fb_index < p_fonts.size()) {
 		// Try font from list.
-		f = p_fonts[p_fb_index];
+		f = p_fonts[static_cast<uint32_t>(p_fb_index)];
 	} else if (OS::get_singleton()->has_feature("system_fonts") && p_fonts.size() > 0 && ((p_fb_index == p_fonts.size()) || (p_fb_index > p_fonts.size() && p_start != p_prev_start))) {
 		// Try system fallback.
 		if (_font_is_allow_system_fallback(p_fonts[0])) {
@@ -7139,15 +7173,15 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 			hb_tag_to_string(hb_script_to_iso15924_tag(p_script), scr_buffer);
 			String script_code = String(scr_buffer);
 
-			String text = p_sd->text.substr(p_start, next - p_start);
+			String text = p_sd->text.substr(static_cast<int>(p_start), static_cast<int>(next - p_start));
 			f = _find_sys_font_for_text(p_fonts[0], script_code, p_language, text);
 		}
 	}
 
 	if (!f.is_valid()) {
 		// Shaping failed, try looking up raw characters or use fallback hex code boxes.
-		int fb_from = (p_direction != HB_DIRECTION_RTL) ? p_start : p_end - 1;
-		int fb_to = (p_direction != HB_DIRECTION_RTL) ? p_end : p_start - 1;
+		int fb_from = static_cast<int>((p_direction != HB_DIRECTION_RTL) ? p_start : p_end - 1);
+		int fb_to = static_cast<int>((p_direction != HB_DIRECTION_RTL) ? p_end : p_start - 1);
 		int fb_delta = (p_direction != HB_DIRECTION_RTL) ? +1 : -1;
 
 		for (int i = fb_from; i != fb_to; i += fb_delta) {
@@ -7172,17 +7206,17 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 					}
 					if (f_rid.is_valid() && _font_has_char(f_rid, p_sd->text[i])) {
 						gl.font_rid = f_rid;
-						gl.index = _font_get_glyph_index(gl.font_rid, fs, p_sd->text[i], 0);
+						gl.index = static_cast<int32_t>(_font_get_glyph_index(gl.font_rid, fs, p_sd->text[i], 0));
 						if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
 							gl.advance = _font_get_glyph_advance(gl.font_rid, fs, gl.index).x;
 							gl.x_off = 0;
-							gl.y_off = _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size));
+							gl.y_off = static_cast<float>(_font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size)));
 							p_sd->ascent = MAX(p_sd->ascent, _font_get_ascent(gl.font_rid, gl.font_size) + _font_get_spacing(gl.font_rid, SPACING_TOP));
 							p_sd->descent = MAX(p_sd->descent, _font_get_descent(gl.font_rid, gl.font_size) + _font_get_spacing(gl.font_rid, SPACING_BOTTOM));
 						} else {
 							gl.advance = _font_get_glyph_advance(gl.font_rid, fs, gl.index).y;
-							gl.x_off = -Math::round(_font_get_glyph_advance(gl.font_rid, gl.font_size, gl.index).x * 0.5) + _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size));
-							gl.y_off = _font_get_ascent(gl.font_rid, gl.font_size);
+							gl.x_off = static_cast<float>(-Math::round(_font_get_glyph_advance(gl.font_rid, gl.font_size, gl.index).x * 0.5) + _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size)));
+							gl.y_off = static_cast<float>(_font_get_ascent(gl.font_rid, gl.font_size));
 							p_sd->ascent = MAX(p_sd->ascent, Math::round(_font_get_glyph_advance(gl.font_rid, gl.font_size, gl.index).x * 0.5));
 							p_sd->descent = MAX(p_sd->descent, Math::round(_font_get_glyph_advance(gl.font_rid, gl.font_size, gl.index).x * 0.5));
 						}
@@ -7206,7 +7240,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 					} else {
 						gl.advance = get_hex_code_box_size(fs, gl.index).y;
 						gl.y_off = get_hex_code_box_size(fs, gl.index).y;
-						gl.x_off = -Math::round(get_hex_code_box_size(fs, gl.index).x * 0.5);
+						gl.x_off = static_cast<float>(-Math::round(get_hex_code_box_size(fs, gl.index).x * 0.5));
 						p_sd->ascent = MAX(p_sd->ascent, Math::round(get_hex_code_box_size(fs, gl.index).x * 0.5));
 						p_sd->descent = MAX(p_sd->descent, Math::round(get_hex_code_box_size(fs, gl.index).x * 0.5));
 					}
@@ -7240,8 +7274,8 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 	}
 
 	double scale = _font_get_scale(f, fs);
-	double sp_sp = p_sd->extra_spacing[SPACING_SPACE] + _font_get_spacing(f, SPACING_SPACE);
-	double sp_gl = p_sd->extra_spacing[SPACING_GLYPH] + _font_get_spacing(f, SPACING_GLYPH);
+	double sp_sp = static_cast<double>(p_sd->extra_spacing[SPACING_SPACE] + _font_get_spacing(f, SPACING_SPACE));
+	double sp_gl = static_cast<double>(p_sd->extra_spacing[SPACING_GLYPH] + _font_get_spacing(f, SPACING_GLYPH));
 	bool last_run = (p_sd->end == p_end);
 	double ea = _get_extra_advance(f, fs);
 	bool subpos = (scale != 1.0) || (_font_get_subpixel_positioning(f) == SUBPIXEL_POSITIONING_ONE_HALF) || (_font_get_subpixel_positioning(f) == SUBPIXEL_POSITIONING_ONE_QUARTER) || (_font_get_subpixel_positioning(f) == SUBPIXEL_POSITIONING_AUTO && fs <= SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE);
@@ -7264,13 +7298,13 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 	hb_language_t lang = hb_language_from_string(p_language.ascii().get_data(), -1);
 	hb_buffer_set_language(p_sd->hb_buffer, lang);
 
-	hb_buffer_add_utf32(p_sd->hb_buffer, (const uint32_t *)p_sd->text.ptr(), p_sd->text.length(), p_start, p_end - p_start);
+	hb_buffer_add_utf32(p_sd->hb_buffer, (const uint32_t *)p_sd->text.ptr(), p_sd->text.length(), static_cast<unsigned int>(p_start), static_cast<int>(p_end - p_start));
 
 	Vector<hb_feature_t> ftrs;
 	_add_features(_font_get_opentype_feature_overrides(f), ftrs);
 	_add_features(p_sd->spans[p_span_start].features, ftrs);
 
-	hb_shape(hb_font, p_sd->hb_buffer, ftrs.is_empty() ? nullptr : &ftrs[0], ftrs.size());
+	hb_shape(hb_font, p_sd->hb_buffer, ftrs.is_empty() ? nullptr : &ftrs[0], static_cast<unsigned int>(ftrs.size()));
 
 	unsigned int glyph_count = 0;
 	hb_glyph_info_t *glyph_info = hb_buffer_get_glyph_infos(p_sd->hb_buffer, &glyph_count);
@@ -7288,7 +7322,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 	if (glyph_count > 0) {
 		Glyph *w = (Glyph *)memalloc(glyph_count * sizeof(Glyph));
 
-		int end = (p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT) ? p_end : 0;
+		int end = static_cast<int>((p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT) ? p_end : 0);
 		uint32_t last_cluster_id = UINT32_MAX;
 		unsigned int last_cluster_index = 0;
 		bool last_cluster_valid = true;
@@ -7371,30 +7405,30 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 				FontGlyph fgl;
 				_ensure_glyph(fd, fss, gl.index | mod, fgl);
 				if (subpos) {
-					gl.x_off = (double)glyph_pos[i].x_offset / (64.0 / scale);
+					gl.x_off = static_cast<float>((double)glyph_pos[i].x_offset / (64.0 / scale));
 				} else if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
-					gl.x_off = Math::round(adv_rem + ((double)glyph_pos[i].x_offset / (64.0 / scale)));
+					gl.x_off = static_cast<float>(Math::round(adv_rem + ((double)glyph_pos[i].x_offset / (64.0 / scale))));
 				} else {
-					gl.x_off = Math::round((double)glyph_pos[i].x_offset / (64.0 / scale));
+					gl.x_off = static_cast<float>(Math::round((double)glyph_pos[i].x_offset / (64.0 / scale)));
 				}
 				if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
-					gl.y_off = -Math::round((double)glyph_pos[i].y_offset / (64.0 / scale));
+					gl.y_off = static_cast<float>(-Math::round((double)glyph_pos[i].y_offset / (64.0 / scale)));
 				} else {
-					gl.y_off = -Math::round(adv_rem + ((double)glyph_pos[i].y_offset / (64.0 / scale)));
+					gl.y_off = static_cast<float>(-Math::round(adv_rem + ((double)glyph_pos[i].y_offset / (64.0 / scale))));
 				}
 				if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
 					if (subpos) {
-						gl.advance = (double)glyph_pos[i].x_advance / (64.0 / scale) + ea;
+						gl.advance = static_cast<float>((double)glyph_pos[i].x_advance / (64.0 / scale) + ea);
 					} else {
 						double full_adv = adv_rem + ((double)glyph_pos[i].x_advance / (64.0 / scale) + ea);
-						gl.advance = Math::round(full_adv);
+						gl.advance = static_cast<float>(Math::round(full_adv));
 						if (fd->keep_rounding_remainders) {
 							adv_rem = full_adv - gl.advance;
 						}
 					}
 				} else {
 					double full_adv = adv_rem + ((double)glyph_pos[i].y_advance / (64.0 / scale));
-					gl.advance = -Math::round(full_adv);
+					gl.advance = static_cast<float>(-Math::round(full_adv));
 					if (fd->keep_rounding_remainders) {
 						adv_rem = full_adv + gl.advance;
 					}
@@ -7403,7 +7437,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 					cache_valid = true;
 					cached_font_size = gl.font_size;
 					cached_font_rid = gl.font_rid;
-					cached_offset = _font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size));
+					cached_offset = static_cast<float>(_font_get_baseline_offset(gl.font_rid) * (double)(_font_get_ascent(gl.font_rid, gl.font_size) + _font_get_descent(gl.font_rid, gl.font_size)));
 				}
 				if (p_sd->orientation == ORIENTATION_HORIZONTAL) {
 					gl.y_off += cached_offset;
@@ -7414,9 +7448,9 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 			if ((!last_run || i < last_non_zero_w) && !Math::is_zero_approx(gl.advance)) {
 				// Do not add extra spacing to the last glyph of the string and zero width glyphs.
 				if (sp_sp && is_whitespace(p_sd->text[glyph_info[i].cluster])) {
-					gl.advance += sp_sp;
+					gl.advance = static_cast<float>(gl.advance + sp_sp);
 				} else {
-					gl.advance += sp_gl;
+					gl.advance = static_cast<float>(gl.advance + sp_gl);
 				}
 			}
 
@@ -7428,7 +7462,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 		}
 		if (p_direction == HB_DIRECTION_LTR || p_direction == HB_DIRECTION_TTB) {
 			for (unsigned int j = last_cluster_index; j < glyph_count; j++) {
-				w[j].end = p_end;
+				w[j].end = static_cast<int>(p_end);
 			}
 		}
 		w[last_cluster_index].count = glyph_count - last_cluster_index;
@@ -7440,15 +7474,15 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 		}
 
 		// Fallback.
-		int failed_subrun_start = p_end + 1;
-		int failed_subrun_end = p_start;
+		int failed_subrun_start = static_cast<int>(p_end + 1);
+		int failed_subrun_end = static_cast<int>(p_start);
 
 		for (unsigned int i = 0; i < glyph_count; i++) {
 			if ((w[i].flags & GRAPHEME_IS_VALID) == GRAPHEME_IS_VALID) {
 				if (failed_subrun_start != p_end + 1) {
 					_shape_run(p_sd, failed_subrun_start, failed_subrun_end, p_language, p_script, p_direction, p_fonts, p_span_start, p_span_end, p_fb_index + 1, p_start, p_end, (p_fb_index >= p_fonts.size()) ? f : RID());
-					failed_subrun_start = p_end + 1;
-					failed_subrun_end = p_start;
+					failed_subrun_start = static_cast<int>(p_end + 1);
+					failed_subrun_end = static_cast<int>(p_start);
 				}
 				p_sd->glyphs.reserve(p_sd->glyphs.size() + w[i].count);
 				for (int j = 0; j < w[i].count; j++) {
@@ -7486,8 +7520,8 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 	} else if (p_start != p_end) {
 		if (p_fb_index >= p_fonts.size()) {
 			Glyph gl;
-			gl.start = p_start;
-			gl.end = p_end;
+			gl.start = static_cast<int>(p_start);
+			gl.end = static_cast<int>(p_end);
 			gl.span_index = _find_span(p_sd, p_start, p_span_start, p_span_end);
 			gl.font_rid = f;
 			gl.font_size = fs;
@@ -7575,8 +7609,8 @@ bool TextServerAdvanced::_shaped_text_shape(const RID &p_shaped) {
 
 	for (int ov = 0; ov < bidi_ranges.size(); ov++) {
 		// Create BiDi iterator.
-		int start = _convert_pos_inv(sd, bidi_ranges[ov].x - sd->start);
-		int end = _convert_pos_inv(sd, bidi_ranges[ov].y - sd->start);
+		int start = static_cast<int>(_convert_pos_inv(sd, bidi_ranges[ov].x - sd->start));
+		int end = static_cast<int>(_convert_pos_inv(sd, bidi_ranges[ov].y - sd->start));
 
 		if (start < 0 || end - start > sd->utf16.length()) {
 			continue;
@@ -7593,14 +7627,14 @@ bool TextServerAdvanced::_shaped_text_shape(const RID &p_shaped) {
 					ubidi_setPara(bidi_iter, data + start, end - start, UBIDI_RTL, nullptr, &err);
 				} break;
 				case DIRECTION_INHERITED: {
-					ubidi_setPara(bidi_iter, data + start, end - start, sd->base_para_direction, nullptr, &err);
+					ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(sd->base_para_direction), nullptr, &err);
 				} break;
 				case DIRECTION_AUTO: {
 					UBiDiDirection direction = ubidi_getBaseDirection(data + start, end - start);
 					if (direction != UBIDI_NEUTRAL) {
-						ubidi_setPara(bidi_iter, data + start, end - start, direction, nullptr, &err);
+						ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(direction), nullptr, &err);
 					} else {
-						ubidi_setPara(bidi_iter, data + start, end - start, sd->base_para_direction, nullptr, &err);
+						ubidi_setPara(bidi_iter, data + start, end - start, static_cast<UBiDiLevel>(sd->base_para_direction), nullptr, &err);
 					}
 				} break;
 			}
@@ -7648,13 +7682,13 @@ bool TextServerAdvanced::_shaped_text_shape(const RID &p_shaped) {
 				}
 			}
 
-			int32_t bidi_run_start = _convert_pos(sd, start + _bidi_run_start);
-			int32_t bidi_run_end = _convert_pos(sd, start + _bidi_run_start + _bidi_run_length);
+			int32_t bidi_run_start = static_cast<int32_t>(_convert_pos(sd, start + _bidi_run_start));
+			int32_t bidi_run_end = static_cast<int32_t>(_convert_pos(sd, start + _bidi_run_start + _bidi_run_length));
 
 			// Shape runs.
 
-			int scr_from = (is_ltr) ? 0 : sd->script_iter->script_ranges.size() - 1;
-			int scr_to = (is_ltr) ? sd->script_iter->script_ranges.size() : -1;
+			int scr_from = static_cast<int>((is_ltr) ? 0 : sd->script_iter->script_ranges.size() - 1);
+			int scr_to = static_cast<int>((is_ltr) ? sd->script_iter->script_ranges.size() : -1);
 			int scr_delta = (is_ltr) ? +1 : -1;
 
 			for (int j = scr_from; j != scr_to; j += scr_delta) {
@@ -7665,8 +7699,8 @@ bool TextServerAdvanced::_shaped_text_shape(const RID &p_shaped) {
 					hb_tag_to_string(hb_script_to_iso15924_tag(sd->script_iter->script_ranges[j].script), scr_buffer);
 					String script_code = String(scr_buffer);
 
-					int spn_from = (is_ltr) ? 0 : sd->spans.size() - 1;
-					int spn_to = (is_ltr) ? sd->spans.size() : -1;
+					int spn_from = static_cast<int>((is_ltr) ? 0 : sd->spans.size() - 1);
+					int spn_to = static_cast<int>((is_ltr) ? sd->spans.size() : -1);
 					int spn_delta = (is_ltr) ? +1 : -1;
 
 					for (int k = spn_from; k != spn_to; k += spn_delta) {
@@ -7678,10 +7712,10 @@ bool TextServerAdvanced::_shaped_text_shape(const RID &p_shaped) {
 						if (span.embedded_key != Variant()) {
 							// Embedded object.
 							if (sd->orientation == ORIENTATION_HORIZONTAL) {
-								sd->objects[span.embedded_key].rect.position.x = sd->width;
+								sd->objects[span.embedded_key].rect.position.x = static_cast<real_t>(sd->width);
 								sd->width += sd->objects[span.embedded_key].rect.size.x;
 							} else {
-								sd->objects[span.embedded_key].rect.position.y = sd->width;
+								sd->objects[span.embedded_key].rect.position.y = static_cast<real_t>(sd->width);
 								sd->width += sd->objects[span.embedded_key].rect.size.y;
 							}
 							Glyph gl;
@@ -7793,7 +7827,7 @@ Vector2i TextServerAdvanced::_shaped_text_get_range(const RID &p_shaped) const {
 	ERR_FAIL_NULL_V(sd, Vector2i());
 
 	MutexLock lock(sd->mutex);
-	return Vector2(sd->start, sd->end);
+	return Vector2(static_cast<real_t>(sd->start), static_cast<real_t>(sd->end));
 }
 
 Array TextServerAdvanced::_shaped_text_get_objects(const RID &p_shaped) const {
@@ -7859,9 +7893,9 @@ Size2 TextServerAdvanced::_shaped_text_get_size(const RID &p_shaped) const {
 		const_cast<TextServerAdvanced *>(this)->_shaped_text_shape(p_shaped);
 	}
 	if (sd->orientation == TextServer::ORIENTATION_HORIZONTAL) {
-		return Size2((sd->text_trimmed ? sd->width_trimmed : sd->width), sd->ascent + sd->descent + sd->extra_spacing[SPACING_TOP] + sd->extra_spacing[SPACING_BOTTOM]).ceil();
+		return Size2(static_cast<real_t>(sd->text_trimmed ? sd->width_trimmed : sd->width), static_cast<real_t>(sd->ascent + sd->descent + sd->extra_spacing[SPACING_TOP] + sd->extra_spacing[SPACING_BOTTOM])).ceil();
 	} else {
-		return Size2(sd->ascent + sd->descent + sd->extra_spacing[SPACING_TOP] + sd->extra_spacing[SPACING_BOTTOM], (sd->text_trimmed ? sd->width_trimmed : sd->width)).ceil();
+		return Size2(static_cast<real_t>(sd->ascent + sd->descent + sd->extra_spacing[SPACING_TOP] + sd->extra_spacing[SPACING_BOTTOM]), static_cast<real_t>(sd->text_trimmed ? sd->width_trimmed : sd->width)).ceil();
 	}
 }
 
@@ -8125,7 +8159,7 @@ PackedInt32Array TextServerAdvanced::_string_get_word_breaks(const String &p_str
 	UBreakIterator *bi = ubrk_open(UBRK_WORD, lang.ascii().get_data(), (const UChar *)utf16.get_data(), utf16.length(), &err);
 	if (U_SUCCESS(err)) {
 		while (ubrk_next(bi) != UBRK_DONE) {
-			int pos = _convert_pos(p_string, utf16, ubrk_current(bi));
+			int pos = static_cast<int>(_convert_pos(p_string, utf16, ubrk_current(bi)));
 			if (pos != p_string.length() - 1) {
 				breaks.insert(pos);
 			}
@@ -8254,7 +8288,7 @@ PackedInt32Array TextServerAdvanced::_string_get_character_breaks(const String &
 	UBreakIterator *bi = ubrk_open(UBRK_CHARACTER, lang.ascii().get_data(), (const UChar *)utf16.get_data(), utf16.length(), &err);
 	if (U_SUCCESS(err)) {
 		while (ubrk_next(bi) != UBRK_DONE) {
-			int pos = _convert_pos(p_string, utf16, ubrk_current(bi));
+			int pos = static_cast<int>(_convert_pos(p_string, utf16, ubrk_current(bi)));
 			ret.push_back(pos);
 		}
 		ubrk_close(bi);
@@ -8463,8 +8497,9 @@ bool TextServerAdvanced::_is_valid_letter(uint64_t p_unicode) const {
 		return TextServer::is_valid_letter(p_unicode);
 	}
 #endif
+	ERR_FAIL_COND_V(p_unicode > UINT32_MAX, false);
 
-	return u_isalpha(p_unicode);
+	return u_isalpha(static_cast<UChar32>(p_unicode));
 }
 
 void TextServerAdvanced::_update_settings() {

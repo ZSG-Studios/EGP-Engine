@@ -269,7 +269,7 @@ void OpenXRVisibilityMaskExtension::_update_mesh() {
 			}
 			const uint32_t *i_in = mesh_data[i].indices.ptr();
 			for (uint32_t j = 0; j < mesh_data[i].indices.size(); j++) {
-				*i_out = offset + *i_in;
+				*i_out = static_cast<int32_t>(offset + *i_in);
 				i_out++;
 				i_in++;
 			}

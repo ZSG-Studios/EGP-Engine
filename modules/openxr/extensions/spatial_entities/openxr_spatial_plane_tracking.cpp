@@ -87,7 +87,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 		}
 
 		// Set up our enabled components.
-		plane_config.enabledComponentCount = plane_enabled_components.size();
+		plane_config.enabledComponentCount = static_cast<uint32_t>(plane_enabled_components.size());
 		plane_config.enabledComponents = plane_enabled_components.ptr();
 
 		// and return this.
@@ -379,7 +379,7 @@ void OpenXRPlaneTracker::set_mesh_data_with_buffer_ids(const Transform3D &p_orig
 		// and create different meshes/collision shapes as a result?
 		if (p_indices.is_empty()) {
 			// Assume polygon, turn into triangle strip...
-			int count = (p_vertices.size() - 2) * 3;
+			int count = static_cast<int>((p_vertices.size() - 2) * 3);
 
 			// If our vertices haven't changed and our indices are already the correct size,
 			// assume we don't need to rerun this.
@@ -457,7 +457,7 @@ Transform3D OpenXRPlaneTracker::get_mesh_offset() const {
 		// Reference frame will already be applied to pose used on our XRNode3D but we do need to apply our scale
 		XRServer *xr_server = XRServer::get_singleton();
 		if (xr_server) {
-			offset.origin *= xr_server->get_world_scale();
+			offset.origin *= static_cast<real_t>(xr_server->get_world_scale());
 		}
 	}
 
@@ -522,7 +522,7 @@ Ref<Shape3D> OpenXRPlaneTracker::get_shape(real_t p_thickness) {
 		Vector<Vector3> faces;
 
 		// Get some direct access to our data.
-		int isize = mesh.indices.size();
+		int isize = static_cast<int>(mesh.indices.size());
 		const Vector2 *vr = mesh.vertices.ptr();
 		const int32_t *ir = mesh.indices.ptr();
 

@@ -209,7 +209,7 @@ TypedArray<Transform3D> OpenXRFoveatedInsetExtension::get_camera_offsets(const S
 			openxr_api->get_view_offset(v, t);
 
 			// Apply our world scale
-			t.origin *= world_scale;
+			t.origin *= static_cast<real_t>(world_scale);
 
 			camera_offsets.push_back(t);
 		}

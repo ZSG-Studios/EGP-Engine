@@ -117,10 +117,10 @@ OpenXRDpadBindingModifier::OpenXRDpadBindingModifier() {
 	dpad_bindings->type = XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT;
 	dpad_bindings->next = nullptr;
 
-	dpad_bindings->forceThreshold = 0.6;
-	dpad_bindings->forceThresholdReleased = 0.4;
-	dpad_bindings->centerRegion = 0.1;
-	dpad_bindings->wedgeAngle = Math::deg_to_rad(90.0);
+	dpad_bindings->forceThreshold = 0.6f;
+	dpad_bindings->forceThresholdReleased = 0.4f;
+	dpad_bindings->centerRegion = 0.1f;
+	dpad_bindings->wedgeAngle = static_cast<float>(Math::deg_to_rad(90.0));
 	dpad_bindings->isSticky = false;
 }
 

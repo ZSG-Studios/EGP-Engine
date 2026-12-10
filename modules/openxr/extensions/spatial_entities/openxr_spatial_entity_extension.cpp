@@ -252,7 +252,7 @@ bool OpenXRSpatialEntityExtension::_load_capabilities() {
 
 		if (capability_size > 0) {
 			capabilities.resize(capability_size);
-			result = xrEnumerateSpatialCapabilitiesEXT(instance, system_id, capabilities.size(), &capability_size, capabilities.ptrw());
+			result = xrEnumerateSpatialCapabilitiesEXT(instance, system_id, static_cast<uint32_t>(capabilities.size()), &capability_size, capabilities.ptrw());
 			if (XR_FAILED(result)) {
 				// Not successful? then exit.
 				ERR_FAIL_V_MSG(false, "OpenXR: Failed to get spatial entity capabilities [" + openxr_api->get_error_string(result) + "]");
@@ -278,7 +278,7 @@ bool OpenXRSpatialEntityExtension::_load_capabilities() {
 					ERR_PRINT("OpenXR: Failed to get spatial entity component type count [" + openxr_api->get_error_string(result) + "]");
 				} else if (component_types.componentTypeCountOutput > 0) {
 					spatial_entity_capability.component_types.resize(component_types.componentTypeCountOutput);
-					component_types.componentTypeCapacityInput = spatial_entity_capability.component_types.size();
+					component_types.componentTypeCapacityInput = static_cast<uint32_t>(spatial_entity_capability.component_types.size());
 					component_types.componentTypeCountOutput = 0;
 					component_types.componentTypes = spatial_entity_capability.component_types.ptrw();
 					result = xrEnumerateSpatialCapabilityComponentTypesEXT(instance, system_id, capability, &component_types);
@@ -299,7 +299,7 @@ bool OpenXRSpatialEntityExtension::_load_capabilities() {
 					ERR_PRINT("OpenXR: Failed to get spatial entity feature count [" + openxr_api->get_error_string(result) + "]");
 				} else if (capability_size > 0) {
 					spatial_entity_capability.features.resize(capability_size);
-					result = xrEnumerateSpatialCapabilityFeaturesEXT(instance, system_id, capability, spatial_entity_capability.features.size(), &capability_size, spatial_entity_capability.features.ptrw());
+					result = xrEnumerateSpatialCapabilityFeaturesEXT(instance, system_id, capability, static_cast<uint32_t>(spatial_entity_capability.features.size()), &capability_size, spatial_entity_capability.features.ptrw());
 					if (XR_FAILED(result)) {
 						// Not successful? just keep going.
 						ERR_PRINT("OpenXR: Failed to get spatial entity features [" + openxr_api->get_error_string(result) + "]");
@@ -696,7 +696,7 @@ RID OpenXRSpatialEntityExtension::_update_spatial_entities(RID p_spatial_context
 	}
 
 	thread_local LocalVector<XrSpatialComponentTypeEXT> component_types;
-	component_types.resize(p_component_types.size());
+	component_types.resize(static_cast<uint32_t>(p_component_types.size()));
 	XrSpatialComponentTypeEXT *ptr = component_types.ptr();
 	for (const int64_t &component_type : p_component_types) {
 		*ptr = (XrSpatialComponentTypeEXT)component_type;
@@ -783,7 +783,7 @@ bool OpenXRSpatialEntityExtension::query_snapshot(RID p_spatial_snapshot, const 
 		nullptr // componentTypes
 	};
 
-	query_condition.componentTypeCount = component_types.size();
+	query_condition.componentTypeCount = static_cast<uint32_t>(component_types.size());
 	query_condition.componentTypes = component_types.ptr();
 
 	XrSpatialComponentDataQueryResultEXT *query_result = (XrSpatialComponentDataQueryResultEXT *)query_result_data->get_structure_data(nullptr);
@@ -890,7 +890,7 @@ PackedByteArray OpenXRSpatialEntityExtension::get_uint8_buffer(RID p_spatial_sna
 
 	ret.resize(count);
 
-	result = xrGetSpatialBufferUint8EXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, (uint8_t *)ret.ptrw());
+	result = xrGetSpatialBufferUint8EXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, (uint8_t *)ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(PackedByteArray(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -921,7 +921,7 @@ Vector<uint16_t> OpenXRSpatialEntityExtension::get_uint16_buffer(RID p_spatial_s
 
 	ret.resize(count);
 
-	result = xrGetSpatialBufferUint16EXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, ret.ptrw());
+	result = xrGetSpatialBufferUint16EXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(Vector<uint16_t>(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -952,7 +952,7 @@ Vector<uint32_t> OpenXRSpatialEntityExtension::get_uint32_buffer(RID p_spatial_s
 
 	ret.resize(count);
 
-	result = xrGetSpatialBufferUint32EXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, ret.ptrw());
+	result = xrGetSpatialBufferUint32EXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(Vector<uint32_t>(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -983,7 +983,7 @@ PackedFloat32Array OpenXRSpatialEntityExtension::get_float_buffer(RID p_spatial_
 
 	ret.resize(count);
 
-	result = xrGetSpatialBufferFloatEXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, ret.ptrw());
+	result = xrGetSpatialBufferFloatEXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(PackedFloat32Array(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -1032,7 +1032,7 @@ PackedVector2Array OpenXRSpatialEntityExtension::get_vector2_buffer(RID p_spatia
 	// OpenXR's XrVector2f and Godots Vector2 should be interchangeable.
 	ret.resize(count);
 
-	result = xrGetSpatialBufferVector2fEXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, (XrVector2f *)ret.ptrw());
+	result = xrGetSpatialBufferVector2fEXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, (XrVector2f *)ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(PackedVector2Array(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -1083,7 +1083,7 @@ PackedVector3Array OpenXRSpatialEntityExtension::get_vector3_buffer(RID p_spatia
 	// OpenXR's XrVector3f and Godots Vector3 should be interchangeable.
 	ret.resize(count);
 
-	result = xrGetSpatialBufferVector3fEXT(snapshot_data->spatial_snapshot, &info, ret.size(), &count, (XrVector3f *)ret.ptrw());
+	result = xrGetSpatialBufferVector3fEXT(snapshot_data->spatial_snapshot, &info, static_cast<uint32_t>(ret.size()), &count, (XrVector3f *)ret.ptrw());
 	if (XR_FAILED(result)) {
 		ERR_FAIL_V_MSG(PackedVector3Array(), "OpenXR: Failed to get buffer [" + openxr_api->get_error_string(result) + "]");
 	}
@@ -1109,7 +1109,7 @@ PackedInt32Array OpenXRSpatialEntityExtension::_get_uint16_buffer(RID p_spatial_
 
 		ret.resize(buffer.size());
 
-		int size = ret.size();
+		int size = static_cast<int>(ret.size());
 		int32_t *ptr = ret.ptrw();
 		for (int i = 0; i < size; i++) {
 			ptr[i] = buffer[i];
@@ -1129,7 +1129,7 @@ PackedInt32Array OpenXRSpatialEntityExtension::_get_uint32_buffer(RID p_spatial_
 
 		ret.resize(buffer.size());
 
-		int size = ret.size();
+		int size = static_cast<int>(ret.size());
 		int32_t *ptr = ret.ptrw();
 		for (int i = 0; i < size; i++) {
 			ptr[i] = buffer[i];

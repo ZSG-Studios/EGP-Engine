@@ -649,7 +649,7 @@ void OpenXRInterface::trigger_haptic_pulse(const String &p_action_name, const St
 
 	XrDuration duration = XrDuration(p_duration_sec * 1000000000.0); // seconds -> nanoseconds
 
-	openxr_api->trigger_haptic_pulse(action->action_rid, tracker->tracker_rid, p_frequency, p_amplitude, duration);
+	openxr_api->trigger_haptic_pulse(action->action_rid, tracker->tracker_rid, static_cast<float>(p_frequency), static_cast<float>(p_amplitude), duration);
 }
 
 void OpenXRInterface::free_trackers() {
@@ -1087,13 +1087,13 @@ void OpenXRInterface::_set_default_pos(Transform3D &r_transform, double p_world_
 	r_transform = Transform3D();
 
 	// if we're not tracking, don't put our head on the floor...
-	r_transform.origin.y = 1.5 * p_world_scale;
+	r_transform.origin.y = static_cast<real_t>(1.5 * p_world_scale);
 
 	// overkill but..
 	if (p_eye == 1) {
-		r_transform.origin.x = 0.03 * p_world_scale;
+		r_transform.origin.x = static_cast<real_t>(0.03 * p_world_scale);
 	} else if (p_eye == 2) {
-		r_transform.origin.x = -0.03 * p_world_scale;
+		r_transform.origin.x = static_cast<real_t>(-0.03 * p_world_scale);
 	}
 }
 
@@ -1107,7 +1107,7 @@ Transform3D OpenXRInterface::get_camera_transform() {
 	// head_transform should be updated in process
 
 	hmd_transform.basis = head_transform.basis;
-	hmd_transform.origin = head_transform.origin * world_scale;
+	hmd_transform.origin = head_transform.origin * static_cast<real_t>(world_scale);
 
 	return xr_server->get_reference_frame() * hmd_transform;
 }
@@ -1133,7 +1133,7 @@ Transform3D OpenXRInterface::get_transform_for_view(uint32_t p_view, const Trans
 
 	Transform3D view_offset;
 	openxr_api->get_view_offset(p_view, view_offset);
-	view_offset.origin *= xr_server->get_world_scale();
+	view_offset.origin *= static_cast<real_t>(xr_server->get_world_scale());
 
 	return p_cam_transform * xr_server->get_reference_frame() * head_transform * view_offset;
 }
@@ -1149,7 +1149,7 @@ Projection OpenXRInterface::get_projection_for_view(uint32_t p_view, double, dou
 	}
 
 	// Failed to get from our OpenXR device? Default to some sort of sensible camera matrix..
-	cm.set_for_hmd(p_view + 1, 1.0, 6.0, 14.5, 4.0, 1.5, p_z_near, p_z_far);
+	cm.set_for_hmd(p_view + 1, 1.0, 6.0, 14.5, 4.0, 1.5, static_cast<real_t>(p_z_near), static_cast<real_t>(p_z_far));
 
 	return cm;
 }
@@ -1324,12 +1324,12 @@ Vector<RenderingServerTypes::BlitToScreen> OpenXRInterface::post_draw_viewport(R
 		Rect2 dst_rect = p_screen_rect;
 		float new_height = dst_rect.size.x * (render_size.y / render_size.x);
 		if (new_height > dst_rect.size.y) {
-			dst_rect.position.y = (0.5 * dst_rect.size.y) - (0.5 * new_height);
+			dst_rect.position.y = static_cast<real_t>((0.5 * dst_rect.size.y) - (0.5 * new_height));
 			dst_rect.size.y = new_height;
 		} else {
 			float new_width = dst_rect.size.y * (render_size.x / render_size.y);
 
-			dst_rect.position.x = (0.5 * dst_rect.size.x) - (0.5 * new_width);
+			dst_rect.position.x = static_cast<real_t>((0.5 * dst_rect.size.x) - (0.5 * new_width));
 			dst_rect.size.x = new_width;
 		}
 

@@ -122,7 +122,7 @@ OpenXRSelectInteractionProfileDialog::OpenXRSelectInteractionProfileDialog() {
 	set_title(TTR("Select an interaction profile"));
 
 	scroll = memnew(ScrollContainer);
-	scroll->set_custom_minimum_size(Size2(600.0 * EDSCALE, 400.0 * EDSCALE));
+	scroll->set_custom_minimum_size(Size2(static_cast<real_t>(600.0 * EDSCALE), static_cast<real_t>(400.0 * EDSCALE)));
 	add_child(scroll);
 
 	main_vb = memnew(VBoxContainer);

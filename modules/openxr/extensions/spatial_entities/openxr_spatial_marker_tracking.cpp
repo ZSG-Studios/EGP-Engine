@@ -65,7 +65,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 		enabled_components.push_back(XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT);
 
 		// Set up our enabled components.
-		marker_config.enabledComponentCount = enabled_components.size();
+		marker_config.enabledComponentCount = static_cast<uint32_t>(enabled_components.size());
 		marker_config.enabledComponents = enabled_components.ptr();
 
 		// and return this.
@@ -112,7 +112,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 		enabled_components.push_back(XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT);
 
 		// Set up our enabled components.
-		marker_config.enabledComponentCount = enabled_components.size();
+		marker_config.enabledComponentCount = static_cast<uint32_t>(enabled_components.size());
 		marker_config.enabledComponents = enabled_components.ptr();
 
 		// and return this.
@@ -188,7 +188,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 		enabled_components.push_back(XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT);
 
 		// Set up our enabled components.
-		marker_config.enabledComponentCount = enabled_components.size();
+		marker_config.enabledComponentCount = static_cast<uint32_t>(enabled_components.size());
 		marker_config.enabledComponents = enabled_components.ptr();
 
 		// and return this.
@@ -268,7 +268,7 @@ XrSpatialCapabilityConfigurationBaseHeaderEXT *OpenXRSpatialCapabilityConfigurat
 		enabled_components.push_back(XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT);
 
 		// Set up our enabled components.
-		marker_config.enabledComponentCount = enabled_components.size();
+		marker_config.enabledComponentCount = static_cast<uint32_t>(enabled_components.size());
 		marker_config.enabledComponents = enabled_components.ptr();
 
 		// and return this.
