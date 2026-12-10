@@ -37,6 +37,7 @@
 
 #include <Jolt/Physics/Collision/Shape/EmptyShape.h>
 #include <Jolt/Physics/Collision/Shape/MutableCompoundShape.h>
+#include <Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h>
 #include <Jolt/Physics/Collision/Shape/StaticCompoundShape.h>
 
 bool JoltShapedObject2D::_is_big() const {
@@ -62,6 +63,11 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_shape(bool p_optimize_compound) {
 	JPH::ShapeRefC result = built_shapes == 1 ? _try_build_single_shape() : _try_build_compound_shape(p_optimize_compound);
 	if (unlikely(result == nullptr)) {
 		return nullptr;
+	}
+
+	// Areas have no mass, so their shape keeps Jolt's own centre and needs no decorator.
+	if (is_area()) {
+		return result;
 	}
 
 	// Godot's centre of mass is in the object's frame before its scale; Jolt's frame has the scale applied.
@@ -364,7 +370,14 @@ void JoltShapedObject2D::commit_shapes(bool p_optimize_compound) {
 
 	_enqueue_shapes_changed();
 
-	if (!p_optimize_compound && jolt_shape->GetType() == JPH::EShapeType::Compound) {
+	// A body whose centre of mass differs from Jolt's wraps its compound in an OffsetCenterOfMassShape; the compound
+	// inside still needs optimizing.
+	const JPH::Shape *root_shape = jolt_shape;
+	if (root_shape->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass) {
+		root_shape = static_cast<const JPH::OffsetCenterOfMassShape *>(root_shape)->GetInnerShape();
+	}
+
+	if (!p_optimize_compound && root_shape->GetType() == JPH::EShapeType::Compound) {
 		_enqueue_needs_optimization();
 	} else {
 		_dequeue_needs_optimization();
