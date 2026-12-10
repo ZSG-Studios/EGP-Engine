@@ -159,7 +159,7 @@
 			<param index="1" name="attribute_name" type="String" />
 			<description>
 				Reads the file extended attribute with name [param attribute_name] as a byte array.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -171,7 +171,7 @@
 			<param index="1" name="attribute_name" type="String" />
 			<description>
 				Reads the file extended attribute with name [param attribute_name] as a UTF-8 encoded string.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -182,7 +182,7 @@
 			<param index="0" name="file" type="String" />
 			<description>
 				Returns a list of file extended attributes.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -221,7 +221,7 @@
 			<param index="0" name="file" type="String" />
 			<description>
 				Returns [code]true[/code] if the [b]hidden[/b] attribute is set on the file at the given path.
-				[b]Note:[/b] This method is implemented on iOS, BSD, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on BSD and Windows. On Linux, it always returns [code]false[/code].
 			</description>
 		</method>
 		<method name="get_length" qualifiers="const">
@@ -287,7 +287,7 @@
 			<param index="0" name="file" type="String" />
 			<description>
 				Returns [code]true[/code] if the [b]read only[/b] attribute is set on the file at the given path.
-				[b]Note:[/b] This method is implemented on iOS, BSD, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on BSD and Windows. On Linux, it always returns [code]false[/code].
 			</description>
 		</method>
 		<method name="get_real" qualifiers="const">
@@ -316,7 +316,7 @@
 			<param index="0" name="file" type="String" />
 			<description>
 				Returns the UNIX permissions of the file at the given path.
-				[b]Note:[/b] This method is implemented on iOS, Linux/BSD, and macOS.
+				[b]Note:[/b] This method is implemented on Linux/BSD. On Windows, it always returns [code]0[/code].
 			</description>
 		</method>
 		<method name="get_var" qualifiers="const">
@@ -382,7 +382,7 @@
 			<param index="1" name="attribute_name" type="String" />
 			<description>
 				Removes file extended attribute with name [param attribute_name].
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -417,7 +417,7 @@
 			<param index="2" name="data" type="PackedByteArray" />
 			<description>
 				Writes file extended attribute with name [param attribute_name] as a byte array.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -430,7 +430,7 @@
 			<param index="2" name="data" type="String" />
 			<description>
 				Writes file extended attribute with name [param attribute_name] as a UTF-8 encoded string.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Extended attributes support depends on the file system. Attributes will be lost when the file is moved between incompatible file systems.
 				[b]Note:[/b] On Linux, only "user" namespace attributes are accessible, namespace prefix should not be included.
 				[b]Note:[/b] On Windows, alternate data streams are used to store extended attributes.
@@ -442,7 +442,7 @@
 			<param index="1" name="hidden" type="bool" />
 			<description>
 				Sets file [b]hidden[/b] attribute.
-				[b]Note:[/b] This method is implemented on iOS, BSD, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on BSD and Windows. On Linux, it returns [constant ERR_UNAVAILABLE] and has no effect.
 			</description>
 		</method>
 		<method name="set_read_only_attribute" qualifiers="static">
@@ -451,7 +451,7 @@
 			<param index="1" name="ro" type="bool" />
 			<description>
 				Sets file [b]read only[/b] attribute.
-				[b]Note:[/b] This method is implemented on iOS, BSD, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on BSD and Windows. On Linux, it returns [constant ERR_UNAVAILABLE] and has no effect.
 			</description>
 		</method>
 		<method name="set_unix_permissions" qualifiers="static">
@@ -460,7 +460,7 @@
 			<param index="1" name="permissions" type="int" enum="FileAccess.UnixPermissionFlags" is_bitfield="true" />
 			<description>
 				Sets file UNIX permissions.
-				[b]Note:[/b] This method is implemented on iOS, Linux/BSD, and macOS.
+				[b]Note:[/b] This method is implemented on Linux/BSD. On Windows, it returns [constant ERR_UNAVAILABLE] and has no effect.
 			</description>
 		</method>
 		<method name="store_8">

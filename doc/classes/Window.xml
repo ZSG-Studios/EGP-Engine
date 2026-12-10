@@ -136,31 +136,32 @@
 			<description>
 				Returns the maximum value for linear color components that can be displayed in this window, regardless of SDR or HDR output. Returns [code]1.0[/code] if HDR is not enabled or not supported. The [signal output_max_linear_value_changed] signal will be emitted whenever this value changes.
 				This value is used by tonemapping and other [Environment] effects to ensure that bright colors are presented in the range that can be displayed by this window. When using this maximum linear value in your project, it should only be used to present colors directly to the screen without tonemapping and without influencing lighting, post-processing effects, or surrounding color. The following is an example that produces the brightest purple color that the screen can produce:
-				[codeblocks]
-				[gdscript]
-				func _process(_delta):
-					# output_max_linear_value may change often, so do this every frame.
-					var max_linear_value = get_window().get_output_max_linear_value()
-					# Replace this with your color:
-					var original_color = Color.PURPLE
-					# Normalize to max_linear_value to produce the brightest color possible,
-					# regardless of SDR or HDR output:
-					var bright_color = normalize_color(original_color, max_linear_value)
+				[codeblock lang=csharp]
+				public override void _Process(double delta)
+				{
+					// The output max linear value may change often, so do this every frame.
+					float maxLinearValue = GetWindow().GetOutputMaxLinearValue();
+					// Replace this with your color:
+					Color originalColor = Colors.Purple;
+					// Normalize to maxLinearValue to produce the brightest color possible,
+					// regardless of SDR or HDR output:
+					Color brightColor = NormalizeColor(originalColor, maxLinearValue);
+				}
 
-
-				func normalize_color(srgb_color, max_linear_value = 1.0):
-					# Color must be linear-encoded to use math operations.
-					var linear_color = srgb_color.srgb_to_linear()
-					var max_rgb_value = maxf(linear_color.r, maxf(linear_color.g, linear_color.b))
-					var brightness_scale = max_linear_value / max_rgb_value
-					linear_color *= brightness_scale
-					# Undo changes to the alpha channel, which should not be modified.
-					linear_color.a = srgb_color.a
-					# Convert back to nonlinear sRGB encoding, which is required for Color in
-					# Godot unless stated otherwise.
-					return linear_color.linear_to_srgb()
-				[/gdscript]
-				[/codeblocks]
+				private static Color NormalizeColor(Color srgbColor, float maxLinearValue = 1.0f)
+				{
+					// Color must be linear-encoded to use math operations.
+					Color linearColor = srgbColor.SrgbToLinear();
+					float maxRgbValue = Mathf.Max(linearColor.R, Mathf.Max(linearColor.G, linearColor.B));
+					float brightnessScale = maxLinearValue / maxRgbValue;
+					linearColor *= brightnessScale;
+					// Undo changes to the alpha channel, which should not be modified.
+					linearColor.A = srgbColor.A;
+					// Convert back to nonlinear sRGB encoding, which is required for Color in
+					// Godot unless stated otherwise.
+					return linearColor.LinearToSrgb();
+				}
+				[/codeblock]
 				[b]Note:[/b] You will need to convert sRGB colors to linear before multiplying by this value to get correct results.
 			</description>
 		</method>
@@ -631,17 +632,17 @@
 			<return type="void" />
 			<param index="0" name="state" type="int" enum="DisplayServer.ProgressState" />
 			<description>
-				Sets the type and state of the progress bar on the taskbar/dock icon of the [Window]. See [enum DisplayServer.ProgressState] for possible values and how each mode behaves.
-				[b]Note:[/b] This method is implemented only on Windows and macOS.
+				Sets the type and state of the progress bar on the taskbar icon of the [Window]. See [enum DisplayServer.ProgressState] for possible values and how each mode behaves.
+				[b]Note:[/b] This method is implemented only on Windows. It has no effect on Linux.
 			</description>
 		</method>
 		<method name="set_taskbar_progress_value">
 			<return type="void" />
 			<param index="0" name="value" type="float" />
 			<description>
-				Creates a progress bar on the taskbar/dock icon of the [Window] if it does not exist, sets the progress of the icon.
+				Creates a progress bar on the taskbar icon of the [Window] if it does not exist, sets the progress of the icon.
 				[param value] acts as a relative percentage value, ranges from [code]0.0[/code] (lowest) to [code]1.0[/code] (highest).
-				[b]Note:[/b] This method is implemented only on Windows and macOS.
+				[b]Note:[/b] This method is implemented only on Windows. It has no effect on Linux.
 			</description>
 		</method>
 		<method name="set_unparent_when_invisible">
@@ -717,7 +718,7 @@
 		</member>
 		<member name="exclude_from_capture" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], the [Window] is excluded from screenshots taken by [method DisplayServer.screen_get_image], [method DisplayServer.screen_get_image_rect], and [method DisplayServer.screen_get_pixel].
-			[b]Note:[/b] This property is implemented on macOS and Windows.
+			[b]Note:[/b] This property is implemented only on Windows. It has no effect on Linux.
 			[b]Note:[/b] Enabling this setting will prevent standard screenshot methods from capturing a window image, but does [b]NOT[/b] guarantee that other apps won't be able to capture an image. It should not be used as a DRM or security measure.
 		</member>
 		<member name="exclusive" type="bool" setter="set_exclusive" getter="is_exclusive" default="false">
@@ -726,7 +727,7 @@
 		</member>
 		<member name="extend_to_title" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], the [Window] contents is expanded to the full size of the window, window title bar is transparent.
-			[b]Note:[/b] This property is implemented only on macOS.
+			[b]Note:[/b] This property has no effect on Windows and Linux.
 			[b]Note:[/b] This property only works with native windows.
 		</member>
 		<member name="force_native" type="bool" setter="set_force_native" getter="get_force_native" default="false">
@@ -751,7 +752,7 @@
 		<member name="maximize_disabled" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], the [Window]'s maximize button is disabled.
 			[b]Note:[/b] If both minimize and maximize buttons are disabled, buttons are fully hidden, and only close button is visible.
-			[b]Note:[/b] This property is implemented on Linux (X11), macOS, and Windows.
+			[b]Note:[/b] This property is implemented on Linux (X11) and Windows.
 		</member>
 		<member name="min_size" type="Vector2i" setter="set_min_size" getter="get_min_size" default="Vector2i(0, 0)">
 			If non-zero, the [Window] can't be resized to be smaller than this size.
@@ -760,7 +761,7 @@
 		<member name="minimize_disabled" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], the [Window]'s minimize button is disabled.
 			[b]Note:[/b] If both minimize and maximize buttons are disabled, buttons are fully hidden, and only close button is visible.
-			[b]Note:[/b] This property is implemented on Linux (X11), macOS, and Windows.
+			[b]Note:[/b] This property is implemented on Linux (X11) and Windows.
 		</member>
 		<member name="mode" type="int" setter="set_mode" getter="get_mode" enum="Window.Mode" default="0">
 			Set's the window's current mode.
@@ -769,7 +770,7 @@
 		</member>
 		<member name="mouse_passthrough" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], all mouse events will be passed to the underlying window of the same application. See also [member mouse_passthrough_polygon].
-			[b]Note:[/b] This property is implemented on Linux (X11), macOS and Windows.
+			[b]Note:[/b] This property is implemented on Linux (X11) and Windows.
 			[b]Note:[/b] This property only works with native windows.
 		</member>
 		<member name="mouse_passthrough_polygon" type="PackedVector2Array" setter="set_mouse_passthrough_polygon" getter="get_mouse_passthrough_polygon" default="PackedVector2Array()">
@@ -786,8 +787,8 @@
 			GetNode&lt;Window&gt;("Window").MousePassthroughPolygon = [];
 			[/codeblock]
 			[b]Note:[/b] This property is ignored if [member mouse_passthrough] is set to [code]true[/code].
-			[b]Note:[/b] On Windows, the portion of a window that lies outside the region is not drawn, while on Linux (X11) and macOS it is.
-			[b]Note:[/b] This property is implemented on Linux (X11/Wayland), macOS, and Windows.
+			[b]Note:[/b] On Windows, the portion of a window that lies outside the region is not drawn, while on Linux (X11) it is.
+			[b]Note:[/b] This property is implemented on Linux (X11/Wayland) and Windows.
 		</member>
 		<member name="nonclient_area" type="Rect2i" setter="set_nonclient_area" getter="get_nonclient_area" default="Rect2i(0, 0, 0, 0)">
 			If set, defines the window's custom decoration area which will receive mouse input, even if normal input to the window is blocked (such as when it has an exclusive child opened). See also [signal nonclient_window_input].
@@ -830,7 +831,7 @@
 		</member>
 		<member name="transparent" type="bool" setter="set_flag" getter="get_flag" default="false">
 			If [code]true[/code], the [Window]'s background can be transparent. This is best used with embedded windows.
-			[b]Note:[/b] Transparency support is implemented on Linux, macOS and Windows, but availability might vary depending on GPU driver, display manager, and compositor capabilities.
+			[b]Note:[/b] Transparency support is implemented on Linux and Windows, but availability might vary depending on GPU driver, display manager, and compositor capabilities.
 			[b]Note:[/b] This property has no effect if [member ProjectSettings.display/window/per_pixel_transparency/allowed] is set to [code]false[/code].
 		</member>
 		<member name="unfocusable" type="bool" setter="set_flag" getter="get_flag" default="false">
@@ -861,23 +862,26 @@
 		</signal>
 		<signal name="dpi_changed">
 			<description>
-				Emitted when the [Window]'s DPI changes as a result of OS-level changes (e.g. moving the window from a Retina display to a lower resolution one).
-				[b]Note:[/b] Only implemented on macOS and Linux (Wayland).
+				Emitted when the [Window]'s DPI changes as a result of OS-level changes (e.g. moving the window from a high-DPI display to a lower resolution one).
+				[b]Note:[/b] Only implemented on Linux (Wayland).
 			</description>
 		</signal>
 		<signal name="files_dropped">
 			<param index="0" name="files" type="PackedStringArray" />
 			<description>
 				Emitted when files are dragged from the OS file manager and dropped in the game window. The argument is a list of file paths.
-				[codeblock]
-				func _ready():
-					get_window().files_dropped.connect(on_files_dropped)
+				[codeblock lang=csharp]
+				public override void _Ready()
+				{
+					GetWindow().FilesDropped += OnFilesDropped;
+				}
 
-				func on_files_dropped(files):
-					print(files)
+				private void OnFilesDropped(string[] files)
+				{
+					GD.Print(string.Join(", ", files));
+				}
 				[/codeblock]
 				[b]Note:[/b] This signal only works with native windows, i.e. the main window and [Window]-derived nodes when [member Viewport.gui_embed_subwindows] is disabled in the main viewport.
-				[b]Note:[/b] On the web platform, the files are dropped to a temporary folder and will be removed automatically after the signal is emitted. Process them immediately, or move them to a separate possibly persistent location (e.g. [code]user://[/code]) to preserve them.
 			</description>
 		</signal>
 		<signal name="focus_entered">
@@ -892,7 +896,7 @@
 		</signal>
 		<signal name="go_back_requested">
 			<description>
-				Emitted when a go back request is sent (e.g. pressing the "Back" button on Android), right after [constant Node.NOTIFICATION_WM_GO_BACK_REQUEST].
+				Emitted when a go back request is sent, right after [constant Node.NOTIFICATION_WM_GO_BACK_REQUEST]. Windows and Linux never send go back requests, so this signal is not emitted there.
 			</description>
 		</signal>
 		<signal name="mouse_entered">
@@ -929,7 +933,7 @@
 		</signal>
 		<signal name="titlebar_changed">
 			<description>
-				Emitted when window title bar decorations are changed, e.g. macOS window enter/exit full screen mode, or extend-to-title flag is changed.
+				Emitted when window title bar decorations are changed. Windows and Linux do not report title bar decoration changes, so this signal is not emitted there.
 			</description>
 		</signal>
 		<signal name="visibility_changed">
@@ -967,55 +971,51 @@
 		<constant name="MODE_FULLSCREEN" value="3" enum="Mode">
 			Full screen mode with full multi-window support.
 			Full screen window covers the entire display area of a screen and has no decorations. The display's video mode is not changed.
-			[b]On Android:[/b] This enables immersive mode.
-			[b]On macOS:[/b] A new desktop is used to display the running project.
 			[b]Note:[/b] Regardless of the platform, enabling full screen will change the window size to match the monitor's size. Therefore, make sure your project supports [url=$DOCS_URL/tutorials/rendering/multiple_resolutions.html]multiple resolutions[/url] when enabling full screen mode.
 		</constant>
 		<constant name="MODE_EXCLUSIVE_FULLSCREEN" value="4" enum="Mode">
 			A single window full screen mode. This mode has less overhead, but only one window can be open on a given screen at a time (opening a child window or application switching will trigger a full screen transition).
 			Full screen window covers the entire display area of a screen and has no border or decorations. The display's video mode is not changed.
 			[b]Note:[/b] This mode might not work with screen recording software.
-			[b]On Android:[/b] This enables immersive mode.
 			[b]On Windows:[/b] Depending on video driver, full screen transition might cause screens to go black for a moment.
-			[b]On macOS:[/b] A new desktop is used to display the running project. Exclusive full screen mode prevents Dock and Menu from showing up when the mouse pointer is hovering the edge of the screen.
 			[b]On Linux (X11):[/b] Exclusive full screen mode bypasses compositor.
 			[b]On Linux (Wayland):[/b] Equivalent to [constant MODE_FULLSCREEN].
 			[b]Note:[/b] Regardless of the platform, enabling full screen will change the window size to match the monitor's size. Therefore, make sure your project supports [url=$DOCS_URL/tutorials/rendering/multiple_resolutions.html]multiple resolutions[/url] when enabling full screen mode.
 		</constant>
 		<constant name="FLAG_RESIZE_DISABLED" value="0" enum="Flags">
 			The window can't be resized by dragging its resize grip. It's still possible to resize the window using [member size]. This flag is ignored for full screen windows. Set with [member unresizable].
-			[b]Note:[/b] This flag is implemented on Linux (X11), macOS, Windows, and embedded windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11), Windows, and embedded windows.
 		</constant>
 		<constant name="FLAG_BORDERLESS" value="1" enum="Flags">
 			The window do not have native title bar and other decorations. This flag is ignored for full-screen windows. Set with [member borderless].
-			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland), macOS, Windows, and embedded windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland), Windows, and embedded windows.
 		</constant>
 		<constant name="FLAG_ALWAYS_ON_TOP" value="2" enum="Flags">
 			The window is floating on top of all other windows. This flag is ignored for full-screen windows. Set with [member always_on_top].
-			[b]Note:[/b] This flag is implemented on Linux (X11), macOS, Windows, and embedded windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11), Windows, and embedded windows.
 		</constant>
 		<constant name="FLAG_TRANSPARENT" value="3" enum="Flags">
 			The window background can be transparent. Set with [member transparent].
 			[b]Note:[/b] This flag has no effect if either [member ProjectSettings.display/window/per_pixel_transparency/allowed], or the window's [member Viewport.transparent_bg] is set to [code]false[/code].
-			[b]Note:[/b] Transparency support is implemented on Linux (X11/Wayland), macOS, Windows, and embedded windows.
+			[b]Note:[/b] Transparency support is implemented on Linux (X11/Wayland), Windows, and embedded windows.
 		</constant>
 		<constant name="FLAG_NO_FOCUS" value="4" enum="Flags">
 			The window can't be focused. No-focus window will ignore all input, except mouse clicks. Set with [member unfocusable].
-			[b]Note:[/b] This flag is implemented on Linux (X11), macOS, Windows, and embedded windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11), Windows, and embedded windows.
 		</constant>
 		<constant name="FLAG_POPUP" value="5" enum="Flags">
 			Window is part of menu or [OptionButton] dropdown. This flag can't be changed when the window is visible. An active popup window will exclusively receive all input, without stealing focus from its parent. Popup windows are automatically closed when uses click outside it, or when an application is switched. Popup window must have transient parent set (see [member transient]).
-			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland), macOS, Windows, and embedded [Popup] windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland), Windows, and embedded [Popup] windows.
 		</constant>
 		<constant name="FLAG_EXTEND_TO_TITLE" value="6" enum="Flags">
 			Window content is expanded to the full size of the window. Unlike borderless window, the frame is left intact and can be used to resize the window, title bar is transparent, but have minimize/maximize/close buttons. Set with [member extend_to_title].
 			[b]Note:[/b] This flag has no effect in embedded windows.
-			[b]Note:[/b] This flag is implemented only on macOS.
+			[b]Note:[/b] This flag has no effect on Windows and Linux.
 		</constant>
 		<constant name="FLAG_MOUSE_PASSTHROUGH" value="7" enum="Flags">
 			All mouse events are passed to the underlying window of the same application.
 			[b]Note:[/b] This flag has no effect in embedded windows.
-			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland), macOS, Windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11/Wayland) and Windows.
 		</constant>
 		<constant name="FLAG_SHARP_CORNERS" value="8" enum="Flags">
 			Window style is overridden, forcing sharp corners.
@@ -1025,7 +1025,7 @@
 		<constant name="FLAG_EXCLUDE_FROM_CAPTURE" value="9" enum="Flags">
 			Windows is excluded from screenshots taken by [method DisplayServer.screen_get_image], [method DisplayServer.screen_get_image_rect], and [method DisplayServer.screen_get_pixel].
 			[b]Note:[/b] This flag has no effect in embedded windows.
-			[b]Note:[/b] This flag is implemented on macOS and Windows (10, 20H1).
+			[b]Note:[/b] This flag is implemented only on Windows (10, 20H1). It has no effect on Linux.
 			[b]Note:[/b] Setting this flag will prevent standard screenshot methods from capturing a window image, but does [b]NOT[/b] guarantee that other apps won't be able to capture an image. It should not be used as a DRM or security measure.
 		</constant>
 		<constant name="FLAG_POPUP_WM_HINT" value="10" enum="Flags">
@@ -1036,12 +1036,12 @@
 		<constant name="FLAG_MINIMIZE_DISABLED" value="11" enum="Flags">
 			Window minimize button is disabled.
 			[b]Note:[/b] This flag has no effect in embedded windows.
-			[b]Note:[/b] This flag is implemented on Linux (X11), macOS, and Windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11) and Windows.
 		</constant>
 		<constant name="FLAG_MAXIMIZE_DISABLED" value="12" enum="Flags">
 			Window maximize button is disabled.
 			[b]Note:[/b] This flag has no effect in embedded windows.
-			[b]Note:[/b] This flag is implemented on Linux (X11), macOS, and Windows.
+			[b]Note:[/b] This flag is implemented on Linux (X11) and Windows.
 		</constant>
 		<constant name="FLAG_MAX" value="13" enum="Flags">
 			Max value of the [enum Flags].

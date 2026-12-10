@@ -45,7 +45,7 @@
 			<description>
 				Clears the calibration information for the specified joypad's motion sensors, if it has any and if they were calibrated.
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="flush_buffered_events">
@@ -59,9 +59,7 @@
 			<return type="Vector3" />
 			<description>
 				Returns the acceleration in m/s² of the device's accelerometer sensor, if the device has one. Otherwise, the method returns [constant Vector3.ZERO].
-				Note this method returns an empty [Vector3] when running from the editor even when your device has an accelerometer. You must export your project to a supported device to read values from the accelerometer.
-				[b]Note:[/b] This method only works on Android and iOS. On other platforms, it always returns [constant Vector3.ZERO].
-				[b]Note:[/b] For Android, [member ProjectSettings.input_devices/sensors/enable_accelerometer] must be enabled.
+				[b]Note:[/b] Windows and Linux do not read a hardware accelerometer, so this method returns [constant Vector3.ZERO] unless a value was set with [method set_accelerometer].
 			</description>
 		</method>
 		<method name="get_action_raw_strength" qualifiers="const">
@@ -109,12 +107,11 @@
 			<description>
 				Returns the device's orientation as a [Quaternion], using hardware-level sensor fusion for stable, drift-free results. If the device does not support orientation sensing, the method returns [constant Quaternion.IDENTITY].
 				The returned quaternion represents the rotation from the device coordinate frame to the world coordinate frame. In portrait mode, the device's coordinate system is: X right, Y up, Z towards viewer.
-				[b]Note:[/b] This method only works on Android and iOS. On other platforms, it always returns [constant Quaternion.IDENTITY].
-				[b]Note:[/b] For Android, [member ProjectSettings.input_devices/sensors/enable_device_orientation] must be enabled.
-				[codeblock]
-				var orientation := Input.get_device_orientation()
-				var euler := orientation.get_euler()
-				var roll := euler.z  # Device roll angle in radians.
+				[b]Note:[/b] Windows and Linux do not read a hardware orientation sensor, so this method returns [constant Quaternion.IDENTITY] unless a value was set with [method set_device_orientation].
+				[codeblock lang=csharp]
+				Quaternion orientation = Input.GetDeviceOrientation();
+				Vector3 euler = orientation.GetEuler();
+				float roll = euler.Z; // Device roll angle in radians.
 				[/codeblock]
 			</description>
 		</method>
@@ -122,16 +119,14 @@
 			<return type="Vector3" />
 			<description>
 				Returns the gravity in m/s² of the device's accelerometer sensor, if the device has one. Otherwise, the method returns [constant Vector3.ZERO].
-				[b]Note:[/b] This method only works on Android and iOS. On other platforms, it always returns [constant Vector3.ZERO].
-				[b]Note:[/b] For Android, [member ProjectSettings.input_devices/sensors/enable_gravity] must be enabled.
+				[b]Note:[/b] Windows and Linux do not read a hardware accelerometer, so this method returns [constant Vector3.ZERO] unless a value was set with [method set_gravity].
 			</description>
 		</method>
 		<method name="get_gyroscope" qualifiers="const">
 			<return type="Vector3" />
 			<description>
 				Returns the rotation rate in rad/s around a device's X, Y, and Z axes of the gyroscope sensor, if the device has one. Otherwise, the method returns [constant Vector3.ZERO].
-				[b]Note:[/b] This method only works on Android and iOS. On other platforms, it always returns [constant Vector3.ZERO].
-				[b]Note:[/b] For Android, [member ProjectSettings.input_devices/sensors/enable_gyroscope] must be enabled.
+				[b]Note:[/b] Windows and Linux do not read a hardware gyroscope, so this method returns [constant Vector3.ZERO] unless a value was set with [method set_gyroscope].
 			</description>
 		</method>
 		<method name="get_joy_accelerometer" qualifiers="const" experimental="">
@@ -144,7 +139,7 @@
 				+Y ... -Y: bottom ... top;
 				+Z ... -Z: farther ... closer.
 				The gravity part value is measured as a vector with length of [code]9.8[/code] away from the center of the Earth, which is a negative Y value.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_axis" qualifiers="const">
@@ -165,7 +160,7 @@
 				+Y ... -Y: bottom ... top;
 				+Z ... -Z: farther ... closer.
 				The gravity part value is measured as a vector with length of [code]9.8[/code] away from the center of the Earth, which is a negative Y value.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_guid" qualifiers="const">
@@ -186,7 +181,7 @@
 				Y: Angular speed around the Y axis (yaw);
 				Z: Angular speed around the Z axis (roll).
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad gyroscope and gyroscope calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_info" qualifiers="const">
@@ -194,15 +189,14 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns a dictionary with extra platform-specific information about the device, e.g. the raw gamepad name from the OS or the Steam Input index.
-				On Windows, Linux, macOS, and iOS, the dictionary contains the following fields:
+				On Windows and Linux, the dictionary contains the following fields:
 				[code]raw_name[/code]: The name of the controller as it came from the OS, before getting renamed by the controller database.
 				[code]vendor_id[/code]: The USB vendor ID of the device.
 				[code]product_id[/code]: The USB product ID of the device.
 				[code]serial_number[/code]: The serial number of the device. This key won't be present if the serial number is unavailable.
 				The dictionary can also include the following fields under selected platforms:
-				[code]steam_input_index[/code]: The Steam Input gamepad index (Windows, Linux, and macOS only). If the device is not a Steam Input device this key won't be present.
+				[code]steam_input_index[/code]: The Steam Input gamepad index (Windows and Linux). If the device is not a Steam Input device this key won't be present.
 				[code]xinput_index[/code]: The index of the controller in the XInput system (Windows only). This key won't be present for devices not handled by XInput.
-				[b]Note:[/b] The returned dictionary is always empty on Android and Web.
 			</description>
 		</method>
 		<method name="get_joy_motion_sensors_calibration" qualifiers="const" experimental="">
@@ -213,7 +207,7 @@
 				The dictionary contains the following fields:
 				[code]gyroscope_offset[/code]: average offset in gyroscope values from [constant Vector2.ZERO] in rad/s.
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_motion_sensors_rate" qualifiers="const" experimental="">
@@ -221,7 +215,7 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns the joypad's motion sensor rate in Hz, if the joypad has motion sensors and they're currently enabled. See also [method set_joy_motion_sensors_enabled].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_name">
@@ -236,7 +230,7 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns the number of touchpads on the specified joypad, if it has any. Otherwise, the method returns [code]0[/code].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_touchpad_finger_position" qualifiers="const" experimental="">
@@ -247,7 +241,7 @@
 			<description>
 				Returns the position of the specified finger on the specified touchpad on the joypad. The X and Y values, if the specified finger is touching the specified touchpad, are in the range from [code]0.0[/code] to [code]1.0[/code], with [code](0.0, 0.0)[/code] representing the top-left corner of the touchpad and [code](1.0, 1.0)[/code] representing the bottom-right corner.
 				If the joypad doesn't have the specified touchpad or the specified finger is not currently touching the touchpad, this method returns [code]Vector2(-1.0, -1.0)[/code].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_touchpad_finger_pressure" qualifiers="const" experimental="">
@@ -258,7 +252,7 @@
 			<description>
 				Returns the pressure of the specified finger on the specified touchpad on the joypad. The return value, if the specified finger is touching the specified touchpad, is in the range from [code]0.0[/code] to [code]1.0[/code].
 				If the joypad doesn't have the specified touchpad or the specified finger is not currently touching the touchpad, this method returns [code]-1.0[/code].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_touchpad_fingers" qualifiers="const" experimental="">
@@ -268,7 +262,7 @@
 			<description>
 				Returns an array of finger IDs that are currently touching the specified touchpad on the joypad. If the joypad doesn't have the specified touchpad or no fingers are currently touching this touchpad, this method returns an empty array.
 				[b]Note:[/b] To retrieve the positions of the touchpad fingers, use [method get_joy_touchpad_finger_position].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="get_joy_vibration_duration">
@@ -312,8 +306,7 @@
 			<return type="Vector3" />
 			<description>
 				Returns the magnetic field strength in micro-Tesla for all axes of the device's magnetometer sensor, if the device has one. Otherwise, the method returns [constant Vector3.ZERO].
-				[b]Note:[/b] This method only works on Android and iOS. On other platforms, it always returns [constant Vector3.ZERO].
-				[b]Note:[/b] For Android, [member ProjectSettings.input_devices/sensors/enable_magnetometer] must be enabled.
+				[b]Note:[/b] Windows and Linux do not read a hardware magnetometer, so this method returns [constant Vector3.ZERO] unless a value was set with [method set_magnetometer].
 			</description>
 		</method>
 		<method name="get_mouse_button_mask" qualifiers="const">
@@ -340,7 +333,7 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns [code]true[/code] if the joypad has an LED light that can change colors and/or brightness. See also [method set_joy_light].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="has_joy_motion_sensors" qualifiers="const" experimental="">
@@ -348,7 +341,7 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns [code]true[/code] if the joypad has motion sensors (gyroscope and/or accelerometer).
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="has_joy_vibration" qualifiers="const">
@@ -356,7 +349,6 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns [code]true[/code] if the joypad supports vibration. See also [method start_joy_vibration].
-				[b]Note:[/b] For macOS, vibration is only supported in macOS 11 and later. When connected via USB, vibration is only supported for major brand controllers (except Xbox One and Xbox Series X/S controllers) due to macOS limitations.
 			</description>
 		</method>
 		<method name="is_action_just_pressed" qualifiers="const">
@@ -454,7 +446,7 @@
 			<param index="0" name="device" type="int" />
 			<description>
 				Returns [code]true[/code] if automatic calibration is enabled on the joypad's motion sensors. Automatic calibration is enabled by default. See also [method set_joy_motion_sensors_auto_calibration_enabled].
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="is_joy_motion_sensors_calibrated" qualifiers="const" experimental="">
@@ -463,7 +455,7 @@
 			<description>
 				Returns [code]true[/code] if the joypad's motion sensors have been calibrated.
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="is_joy_motion_sensors_calibrating" qualifiers="const" experimental="">
@@ -472,7 +464,7 @@
 			<description>
 				Returns [code]true[/code] if the joypad's motion sensors are currently being manually calibrated.
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="is_joy_motion_sensors_enabled" qualifiers="const" experimental="">
@@ -481,7 +473,7 @@
 			<description>
 				Returns [code]true[/code] if the requested joypad has motion sensors (gyroscope and/or accelerometer) and they are currently enabled. See also [method set_joy_motion_sensors_enabled] and [method has_joy_motion_sensors].
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="is_joy_vibrating" experimental="">
@@ -575,7 +567,7 @@
 				cancelEvent.Pressed = true;
 				Input.ParseInputEvent(cancelEvent);
 				[/codeblock]
-				[b]Note:[/b] Calling this function has no influence on the operating system. So for example sending an [InputEventMouseMotion] will not move the OS mouse cursor to the specified position (use [method warp_mouse] instead) and sending [kbd]Alt/Cmd + Tab[/kbd] as [InputEventKey] won't toggle between active windows.
+				[b]Note:[/b] Calling this function has no influence on the operating system. So for example sending an [InputEventMouseMotion] will not move the OS mouse cursor to the specified position (use [method warp_mouse] instead) and sending [kbd]Alt + Tab[/kbd] as [InputEventKey] won't toggle between active windows.
 			</description>
 		</method>
 		<method name="remove_joy_mapping">
@@ -583,7 +575,6 @@
 			<param index="0" name="guid" type="String" />
 			<description>
 				Removes all mappings from the internal database that match the given GUID. All currently connected joypads that use this GUID will become unmapped.
-				On Android, Godot will map to an internal fallback mapping.
 			</description>
 		</method>
 		<method name="set_accelerometer">
@@ -591,7 +582,6 @@
 			<param index="0" name="value" type="Vector3" />
 			<description>
 				Sets the acceleration value of the accelerometer sensor. Can be used for debugging on devices without a hardware sensor, for example in an editor on a PC.
-				[b]Note:[/b] This value can be immediately overwritten by the hardware sensor value on Android and iOS.
 			</description>
 		</method>
 		<method name="set_custom_mouse_cursor">
@@ -605,7 +595,6 @@
 				[param hotspot] must be within [param image]'s size.
 				[b]Note:[/b] [AnimatedTexture]s aren't supported as custom mouse cursors. If using an [AnimatedTexture], only the first frame will be displayed.
 				[b]Note:[/b] The [b]Lossless[/b], [b]Lossy[/b] or [b]Uncompressed[/b] compression modes are recommended. The [b]Video RAM[/b] compression mode can be used, but it will be decompressed on the CPU, which means loading times are slowed down and no memory is saved compared to lossless modes.
-				[b]Note:[/b] On the web platform, the maximum allowed cursor image size is 128×128. Cursor images larger than 32×32 will also only be displayed if the mouse cursor image is entirely located within the page for [url=https://chromestatus.com/feature/5825971391299584]security reasons[/url].
 			</description>
 		</method>
 		<method name="set_default_cursor_shape">
@@ -622,7 +611,6 @@
 			<param index="0" name="value" type="Quaternion" />
 			<description>
 				Sets the device orientation quaternion. Can be used for debugging on devices without a hardware sensor, for example in an editor on a PC.
-				[b]Note:[/b] This value can be immediately overwritten by the hardware sensor value on Android and iOS.
 			</description>
 		</method>
 		<method name="set_gravity">
@@ -630,7 +618,6 @@
 			<param index="0" name="value" type="Vector3" />
 			<description>
 				Sets the gravity value of the accelerometer sensor. Can be used for debugging on devices without a hardware sensor, for example in an editor on a PC.
-				[b]Note:[/b] This value can be immediately overwritten by the hardware sensor value on Android and iOS.
 			</description>
 		</method>
 		<method name="set_gyroscope">
@@ -638,7 +625,6 @@
 			<param index="0" name="value" type="Vector3" />
 			<description>
 				Sets the value of the rotation rate of the gyroscope sensor. Can be used for debugging on devices without a hardware sensor, for example in an editor on a PC.
-				[b]Note:[/b] This value can be immediately overwritten by the hardware sensor value on Android and iOS.
 			</description>
 		</method>
 		<method name="set_joy_light">
@@ -648,7 +634,7 @@
 			<description>
 				Sets the joypad's LED light, if available, to the specified color. See also [method has_joy_light].
 				[b]Note:[/b] There is no way to get the color of the light from a joypad. If you need to know the assigned color, store it separately.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="set_joy_motion_sensors_auto_calibration_enabled" experimental="">
@@ -659,7 +645,7 @@
 				Enables or disables automatic calibration of the joypad's gyroscope. Automatic calibration is enabled by default, so most games don't need to call this or perform any calibration.
 				While enabled, the gyroscope calibration is continuously refined whenever the joypad is detected to be held still, easing corrections in gradually. This removes the need for a dedicated calibration step in most games and keeps up with calibration drift, e.g. from the controller warming up during play.
 				When automatic calibration is disabled, the last calibrated values remain in effect.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="set_joy_motion_sensors_calibration" experimental="">
@@ -669,7 +655,7 @@
 			<description>
 				Sets the specified joypad's calibration information. See also [method get_joy_motion_sensors_calibration].
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="set_joy_motion_sensors_enabled" experimental="">
@@ -681,7 +667,7 @@
 				While the motion sensors are enabled, the gyroscope is calibrated automatically by default; see [method set_joy_motion_sensors_auto_calibration_enabled].
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
 				It's recommended to disable the motion sensors when they're no longer being used, because otherwise it might drain the controller battery faster.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="set_magnetometer">
@@ -689,7 +675,6 @@
 			<param index="0" name="value" type="Vector3" />
 			<description>
 				Sets the value of the magnetic field of the magnetometer sensor. Can be used for debugging on devices without a hardware sensor, for example in an editor on a PC.
-				[b]Note:[/b] This value can be immediately overwritten by the hardware sensor value on Android and iOS.
 			</description>
 		</method>
 		<method name="should_ignore_device" qualifiers="const">
@@ -765,7 +750,7 @@
 				}
 				[/codeblock]
 				[b]Note:[/b] Accelerometer sensor doesn't usually require calibration.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="start_joy_vibration">
@@ -782,7 +767,6 @@
 				[param duration] is the duration of the effect in seconds (a duration of [code]0.0[/code] will try to play the vibration as long as possible, which is about 65 seconds).
 				The vibration can be stopped early by calling [method stop_joy_vibration].
 				See also [method get_joy_vibration_strength] and [method get_joy_vibration_duration].
-				[b]Note:[/b] For macOS, vibration is only supported in macOS 11 and later. When connected via USB, vibration is only supported for major brand controllers (except Xbox One and Xbox Series X/S controllers) due to macOS limitations.
 			</description>
 		</method>
 		<method name="stop_joy_motion_sensors_calibration" experimental="">
@@ -791,7 +775,7 @@
 			<description>
 				Stops the manual calibration process of the specified joypad's motion sensors.
 				See [method start_joy_motion_sensors_calibration] for an example on how to use joypad motion sensors and calibration in your games.
-				[b]Note:[/b] This feature is only supported on Windows, Linux, macOS, and iOS.
+				[b]Note:[/b] This feature is supported on Windows and Linux.
 			</description>
 		</method>
 		<method name="stop_joy_vibration">
@@ -808,12 +792,7 @@
 			<description>
 				Starts vibrating the handheld device for the specified duration in milliseconds.
 				[param amplitude] is the strength of the vibration, as a value between [code]0.0[/code] and [code]1.0[/code]. If set to [code]-1.0[/code], the default vibration strength of the device is used.
-				[b]Note:[/b] This method is implemented on Android, iOS, and Web. It has no effect on other platforms.
-				[b]Note:[/b] For Android, [method vibrate_handheld] requires enabling the [code]VIBRATE[/code] permission in the export preset. Otherwise, [method vibrate_handheld] will have no effect.
-				[b]Note:[/b] For iOS, specifying the duration is only supported in iOS 13 and later.
-				[b]Note:[/b] For Web, the amplitude cannot be changed.
-				[b]Note:[/b] Some web browsers such as Safari and Firefox for Android do not support [method vibrate_handheld].
-				[b]Note:[/b] Device settings such as vibration on/off, "do not disturb" mode or specific haptic feedback on/off may prevent [method vibrate_handheld] effects.
+				[b]Note:[/b] This method has no effect on Windows and Linux. To vibrate a joypad, use [method start_joy_vibration].
 			</description>
 		</method>
 		<method name="warp_mouse">
@@ -822,7 +801,7 @@
 			<description>
 				Sets the mouse position to the specified vector, provided in pixels and relative to an origin at the upper left corner of the currently focused Window Manager game window.
 				Mouse position is clipped to the limits of the screen resolution, or to the limits of the game window if [enum MouseMode] is set to [constant MOUSE_MODE_CONFINED] or [constant MOUSE_MODE_CONFINED_HIDDEN].
-				[b]Note:[/b] [method warp_mouse] is only supported on Windows, macOS and Linux. It has no effect on Android, iOS and Web.
+				[b]Note:[/b] [method warp_mouse] is supported on Windows and Linux.
 			</description>
 		</method>
 	</methods>

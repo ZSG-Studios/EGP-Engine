@@ -79,13 +79,13 @@
 			<description>
 				Register a reference to an object that will be erased if the "do" history is deleted. This is useful for objects added by the "do" action and removed by the "undo" action.
 				When the "do" history is deleted, if the object is a [RefCounted], it will be unreferenced. Otherwise, it will be freed. Do not use for resources.
-				[codeblock]
-				var node = Node2D.new()
-				undo_redo.create_action("Add node")
-				undo_redo.add_do_method(add_child.bind(node))
-				undo_redo.add_do_reference(node)
-				undo_redo.add_undo_method(remove_child.bind(node))
-				undo_redo.commit_action()
+				[codeblock lang=csharp]
+				var node = new Node2D();
+				_undoRedo.CreateAction("Add node");
+				_undoRedo.AddDoMethod(Callable.From(() =&gt; AddChild(node)));
+				_undoRedo.AddDoReference(node);
+				_undoRedo.AddUndoMethod(Callable.From(() =&gt; RemoveChild(node)));
+				_undoRedo.CommitAction();
 				[/codeblock]
 			</description>
 		</method>
@@ -111,13 +111,13 @@
 			<description>
 				Register a reference to an object that will be erased if the "undo" history is deleted. This is useful for objects added by the "undo" action and removed by the "do" action.
 				When the "undo" history is deleted, if the object is a [RefCounted], it will be unreferenced. Otherwise, it will be freed. Do not use for resources.
-				[codeblock]
-				var node = $Node2D
-				undo_redo.create_action("Remove node")
-				undo_redo.add_do_method(remove_child.bind(node))
-				undo_redo.add_undo_method(add_child.bind(node))
-				undo_redo.add_undo_reference(node)
-				undo_redo.commit_action()
+				[codeblock lang=csharp]
+				var node = GetNode&lt;Node2D&gt;("Node2D");
+				_undoRedo.CreateAction("Remove node");
+				_undoRedo.AddDoMethod(Callable.From(() =&gt; RemoveChild(node)));
+				_undoRedo.AddUndoMethod(Callable.From(() =&gt; AddChild(node)));
+				_undoRedo.AddUndoReference(node);
+				_undoRedo.CommitAction();
 				[/codeblock]
 			</description>
 		</method>
