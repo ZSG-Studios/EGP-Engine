@@ -52,7 +52,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // Bump whenever the bytes any part writes change: the snapshot, or the `save_rollback_state` of JoltBody2D,
 // JoltArea2D or JoltContactListener2D.
 // 2: the contact listener section (367c3b9b0); bodies before areas (0daf85b5a); the area record (8b8fa232); the body
-//    record without its area list (efe7b17ca), with a flags byte (37fe91c70) and the transform scale (502517e6a).
+//    record (79d436b5a), then without its area list (efe7b17ca), with a flags byte (37fe91c70) and the transform scale
+//    (502517e6a).
 // 3: each area overlap with its arrival number, in first-enter order, the pending added and removed lists and a
 //    queued byte; the contact listener's last arrival number (21955d6da).
 // 4: the body record with the full 2x2 linear part instead of the scale, and its still time (9e1c242bb).
@@ -368,7 +369,8 @@ bool JoltRollback2D::restore(JoltSpace2D &p_space, const PackedByteArray &p_byte
 	}
 
 	// Jolt's RestoreState writes the space before the object state is read, so the current state is kept and put back
-	// if any part refuses the snapshot: a failed restore leaves the space as it was.
+	// if any part refuses the snapshot, so a refused restore keeps the state the space had (objects that were waiting to
+	// join it, added above, stay added).
 	SavedState current;
 	save_state(p_space, current);
 

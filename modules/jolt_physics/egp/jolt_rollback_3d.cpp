@@ -364,7 +364,8 @@ bool JoltRollback3D::restore(JoltSpace3D &p_space, const PackedByteArray &p_byte
 	}
 
 	// Jolt's RestoreState writes the space before the object state is read, so the current state is kept and put back
-	// if any part refuses the snapshot: a failed restore leaves the space as it was.
+	// if any part refuses the snapshot, so a refused restore keeps the state the space had (objects that were waiting to
+	// join it, added above, stay added).
 	SavedState current;
 	save_state(p_space, current);
 
