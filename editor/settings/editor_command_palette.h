@@ -48,14 +48,14 @@ class EditorCommandPalette : public ConfirmationDialog {
 		String name;
 		Ref<Shortcut> shortcut;
 		String shortcut_text;
-		int last_used = 0; // Store time as int, because doubles have problems with text serialization.
+		int64_t last_used = 0; // Store time as int, because doubles have problems with text serialization.
 	};
 
 	struct CommandEntry {
 		String key_name;
 		String display_name;
 		String shortcut_text;
-		int last_used = 0;
+		int64_t last_used = 0;
 		float score = 0;
 	};
 
