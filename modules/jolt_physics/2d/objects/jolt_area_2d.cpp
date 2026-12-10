@@ -244,6 +244,7 @@ JoltArea2D::JoltArea2D() :
 void JoltArea2D::set_transform(const Transform2D &p_transform) {
 	Vector2 area_scale;
 	const Transform2D transform = _decompose(p_transform, area_scale, vformat("An invalid transform was passed to area '%s'.", to_string()));
+	_set_transform_scale(area_scale);
 
 	JPH::RVec3 position;
 	JPH::Quat rotation;

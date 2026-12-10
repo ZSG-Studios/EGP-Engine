@@ -61,6 +61,10 @@ protected:
 
 	JPH::BodyCreationSettings *jolt_settings = new JPH::BodyCreationSettings();
 
+	// Scale of the transform Godot set on the object. Jolt bodies have none, so it is applied to the shapes: Godot places
+	// a shape at object_transform * shape_transform.
+	Vector2 transform_scale = Vector2(1, 1);
+
 	virtual JPH::EMotionType _get_motion_type() const = 0;
 
 	bool _is_big() const;
@@ -68,6 +72,10 @@ protected:
 	JPH::ShapeRefC _try_build_shape(bool p_optimize_compound);
 	JPH::ShapeRefC _try_build_single_shape();
 	JPH::ShapeRefC _try_build_compound_shape(bool p_optimize);
+
+	// A shape's transform within the object's unscaled frame, with the object's scale applied, split into rotation +
+	// origin and r_scale.
+	Transform2D _get_shape_transform_in_object(const JoltShapeInstance2D &p_shape, uint32_t p_index, Vector2 &r_scale) const;
 
 	void _enqueue_shapes_changed();
 	void _dequeue_shapes_changed();
@@ -82,14 +90,21 @@ protected:
 	// Splits a Godot transform into rotation + origin and scale, warning about skew (Jolt has none).
 	static Transform2D _decompose(const Transform2D &p_transform, Vector2 &r_scale, const String &p_context);
 
+	// Stores the scale _decompose split off the object's transform; set_transform of bodies and areas calls it. Rebuilds the
+	// shapes when it changes.
+	void _set_transform_scale(const Vector2 &p_scale);
+
 public:
 	explicit JoltShapedObject2D(ObjectType p_object_type);
 	JoltShapedObject2D(const JoltShapedObject2D &) = delete;
 	JoltShapedObject2D &operator=(const JoltShapedObject2D &) = delete;
 	virtual ~JoltShapedObject2D() override;
 
-	// Body transform without scale (Godot 2D bodies have none; shape transforms carry it).
+	// Transform without scale: rotation and origin, as Jolt holds them. get_transform_scale() is the scale Godot set;
+	// Godot's full transform is get_transform().scaled_local(get_transform_scale()).
 	Transform2D get_transform() const;
+	const Vector2 &get_transform_scale() const { return transform_scale; }
+	Transform2D get_transform_scaled() const { return get_transform().scaled_local(transform_scale); }
 	Vector2 get_position() const;
 	real_t get_rotation() const;
 

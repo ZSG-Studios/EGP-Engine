@@ -64,7 +64,8 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_shape(bool p_optimize_compound) {
 		return nullptr;
 	}
 
-	return JoltShape2D::with_center_of_mass(result, calculate_center_of_mass_local());
+	// Godot's centre of mass is in the object's frame before its scale; Jolt's frame has the scale applied.
+	return JoltShape2D::with_center_of_mass(result, calculate_center_of_mass_local() * transform_scale);
 }
 
 JPH::ShapeRefC JoltShapedObject2D::_try_build_single_shape() {
@@ -77,8 +78,8 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_single_shape() {
 
 		JPH::ShapeRefC jolt_sub_shape = sub_shape.get_jolt_ref();
 
-		const Vector2 &sub_shape_scale = sub_shape.get_scale();
-		const Transform2D &sub_shape_transform = sub_shape.get_transform_unscaled();
+		Vector2 sub_shape_scale;
+		const Transform2D sub_shape_transform = _get_shape_transform_in_object(sub_shape, shape_index, sub_shape_scale);
 
 		if (sub_shape_scale != Vector2(1, 1)) {
 			const Vector2 valid_scale = JoltShape2D::make_scale_valid(jolt_sub_shape, sub_shape_scale);
@@ -114,8 +115,8 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_compound_shape(bool p_optimize) {
 
 		JPH::ShapeRefC jolt_sub_shape = sub_shape.get_jolt_ref();
 
-		const Vector2 &sub_shape_scale = sub_shape.get_scale();
-		const Transform2D &sub_shape_transform = sub_shape.get_transform_unscaled();
+		Vector2 sub_shape_scale;
+		const Transform2D sub_shape_transform = _get_shape_transform_in_object(sub_shape, shape_index, sub_shape_scale);
 
 		if (sub_shape_scale != Vector2(1, 1)) {
 			const Vector2 valid_scale = JoltShape2D::make_scale_valid(jolt_sub_shape, sub_shape_scale);
@@ -132,6 +133,16 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_compound_shape(bool p_optimize) {
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to create compound shape for '%s'. It returned the following error: '%s'.", to_string(), to_godot(shape_result.GetError())));
 
 	return shape_result.Get();
+}
+
+Transform2D JoltShapedObject2D::_get_shape_transform_in_object(const JoltShapeInstance2D &p_shape, uint32_t p_index, Vector2 &r_scale) const {
+	if (transform_scale == Vector2(1, 1)) {
+		r_scale = p_shape.get_scale();
+		return p_shape.get_transform_unscaled();
+	}
+
+	// Transform2D::scaled applies the scale after the shape transform: scale * shape_transform.
+	return _decompose(p_shape.get_transform_scaled().scaled(transform_scale), r_scale, vformat("Applying the scale %v of '%s' to its shape at index %d.", transform_scale, to_string(), p_index));
 }
 
 void JoltShapedObject2D::_enqueue_shapes_changed() {
@@ -192,6 +203,15 @@ Transform2D JoltShapedObject2D::_decompose(const Transform2D &p_transform, Vecto
 	}
 
 	return Transform2D(p_transform.get_rotation(), p_transform.get_origin());
+}
+
+void JoltShapedObject2D::_set_transform_scale(const Vector2 &p_scale) {
+	if (p_scale == transform_scale) {
+		return;
+	}
+
+	transform_scale = p_scale;
+	_shapes_changed();
 }
 
 JoltShapedObject2D::JoltShapedObject2D(ObjectType p_object_type) :
@@ -270,7 +290,7 @@ Vector2 JoltShapedObject2D::get_center_of_mass_relative() const {
 
 Vector2 JoltShapedObject2D::get_center_of_mass_local() const {
 	ERR_FAIL_NULL_V_MSG(space, Vector2(), vformat("Failed to retrieve local center of mass of '%s'. Doing so without a physics space is not supported when using Jolt Physics 2D. If this relates to a node, try adding the node to a scene tree first.", to_string()));
-	return get_transform().xform_inv(get_center_of_mass());
+	return get_transform().xform_inv(get_center_of_mass()) / transform_scale;
 }
 
 Vector2 JoltShapedObject2D::get_linear_velocity() const {
@@ -306,7 +326,7 @@ Rect2 JoltShapedObject2D::get_rect() const {
 		}
 	}
 
-	return get_transform().xform(result);
+	return get_transform().xform(Transform2D().scaled(transform_scale).xform(result));
 }
 
 JPH::ShapeRefC JoltShapedObject2D::build_shapes(bool p_optimize_compound) {

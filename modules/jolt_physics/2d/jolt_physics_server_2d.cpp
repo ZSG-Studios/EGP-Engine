@@ -936,7 +936,7 @@ bool JoltPhysicsServer2D::body_collide_shape(RID p_body, int p_body_shape, RID p
 	const JoltShape2D *body_shape = body->get_shape(p_body_shape);
 	ERR_FAIL_NULL_V(body_shape, false);
 
-	const Transform2D body_shape_xform = body->get_transform() * body->get_shape_transform_scaled(p_body_shape);
+	const Transform2D body_shape_xform = body->get_transform_scaled() * body->get_shape_transform_scaled(p_body_shape);
 
 	return JoltShapeCollide2D::collide(*body_shape, body_shape_xform, Vector2(), *shape, p_shape_xform, p_motion, r_results, p_result_max, r_result_count);
 }
