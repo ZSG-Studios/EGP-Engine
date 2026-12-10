@@ -676,7 +676,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
 	virtual Category get_category() const override { return CATEGORY_TEXTURES; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeLinearSceneDepth();
 };
@@ -701,7 +701,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
 	virtual Category get_category() const override { return CATEGORY_TEXTURES; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeWorldPositionFromDepth();
 };
@@ -726,7 +726,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
 	virtual Category get_category() const override { return CATEGORY_TEXTURES; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeScreenNormalWorldSpace();
 };
@@ -2587,7 +2587,7 @@ public:
 	virtual String generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const override;
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 };
 
 ///////////////////////////////////////
@@ -2943,7 +2943,7 @@ public:
 	virtual Vector<StringName> get_editable_properties() const override;
 
 	virtual Category get_category() const override { return CATEGORY_UTILITY; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeBillboard();
 };
@@ -2972,7 +2972,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
 	virtual Category get_category() const override { return CATEGORY_UTILITY; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeDistanceFade();
 };
@@ -2996,7 +2996,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 
 	virtual Category get_category() const override { return CATEGORY_UTILITY; }
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL; }
 
 	VisualShaderNodeProximityFade();
 };
@@ -3117,8 +3117,8 @@ public:
 	virtual int get_output_port_count() const override;
 	virtual PortType get_output_port_type(int p_port) const override;
 	virtual String get_output_port_name(int p_port) const override;
-	virtual bool has_output_port_preview(int p_port) const override { return false; }
-	virtual bool is_output_port_expandable(int p_port) const override { return false; }
+	virtual bool has_output_port_preview([[maybe_unused]] int p_port) const override { return false; }
+	virtual bool is_output_port_expandable([[maybe_unused]] int p_port) const override { return false; }
 
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const override;
 

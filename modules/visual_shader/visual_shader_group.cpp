@@ -944,7 +944,7 @@ Ref<VisualShaderGroup> VisualShaderNodeGroup::get_group() const {
 	return group;
 }
 
-String VisualShaderNodeGroup::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeGroup::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	if (group.is_null()) {
 		return String();
 	}
@@ -995,7 +995,7 @@ String VisualShaderNodeGroup::generate_code(Shader::Mode p_mode, VisualShader::T
 	return code;
 }
 
-bool VisualShaderNodeGroup::is_output_port_expandable(int p_port) const {
+bool VisualShaderNodeGroup::is_output_port_expandable(int) const {
 	return false;
 }
 
@@ -1067,11 +1067,11 @@ int VisualShaderNodeGroupInput::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNode::PortType VisualShaderNodeGroupInput::get_input_port_type(int p_port) const {
+VisualShaderNode::PortType VisualShaderNodeGroupInput::get_input_port_type(int) const {
 	return PortType();
 }
 
-String VisualShaderNodeGroupInput::get_input_port_name(int p_port) const {
+String VisualShaderNodeGroupInput::get_input_port_name(int) const {
 	return String();
 }
 
@@ -1096,7 +1096,7 @@ String VisualShaderNodeGroupInput::get_output_port_name(int p_port) const {
 	return group->get_input_port_name(p_port);
 }
 
-bool VisualShaderNodeGroupInput::is_output_port_expandable(int p_port) const {
+bool VisualShaderNodeGroupInput::is_output_port_expandable(int) const {
 	return false;
 }
 
@@ -1104,7 +1104,7 @@ String VisualShaderNodeGroupInput::get_caption() const {
 	return "Group Input";
 }
 
-String VisualShaderNodeGroupInput::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeGroupInput::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool p_for_preview) const {
 	ERR_FAIL_NULL_V(group, "");
 
 	String code;
@@ -1186,11 +1186,11 @@ int VisualShaderNodeGroupOutput::get_output_port_count() const {
 	return 0;
 }
 
-VisualShaderNode::PortType VisualShaderNodeGroupOutput::get_output_port_type(int p_port) const {
+VisualShaderNode::PortType VisualShaderNodeGroupOutput::get_output_port_type(int) const {
 	return PortType();
 }
 
-String VisualShaderNodeGroupOutput::get_output_port_name(int p_port) const {
+String VisualShaderNodeGroupOutput::get_output_port_name(int) const {
 	return String();
 }
 
@@ -1198,7 +1198,7 @@ String VisualShaderNodeGroupOutput::get_caption() const {
 	return "Group Output";
 }
 
-String VisualShaderNodeGroupOutput::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeGroupOutput::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *, bool) const {
 	ERR_FAIL_NULL_V(group, String());
 
 	String code;

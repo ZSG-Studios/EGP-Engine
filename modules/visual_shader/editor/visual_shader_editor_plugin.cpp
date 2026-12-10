@@ -802,7 +802,7 @@ void VisualShaderGraphPlugin::attach_node_to_frame(VisualShader::Type p_type, in
 	graph->attach_graph_element_to_frame(itos(p_node_id), itos(p_frame_id));
 }
 
-void VisualShaderGraphPlugin::detach_node_from_frame(VisualShader::Type p_type, int p_node_id) {
+void VisualShaderGraphPlugin::detach_node_from_frame(VisualShader::Type, int p_node_id) {
 	GraphEdit *graph = editor->graph;
 	if (!graph) {
 		return;
@@ -827,7 +827,7 @@ void VisualShaderGraphPlugin::detach_node_from_frame(VisualShader::Type p_type, 
 	}
 }
 
-void VisualShaderGraphPlugin::set_frame_color_enabled(VisualShader::Type p_type, int p_node_id, bool p_enable) {
+void VisualShaderGraphPlugin::set_frame_color_enabled(VisualShader::Type, int p_node_id, bool p_enable) {
 	GraphEdit *graph = editor->graph;
 	ERR_FAIL_COND(!graph);
 
@@ -840,7 +840,7 @@ void VisualShaderGraphPlugin::set_frame_color_enabled(VisualShader::Type p_type,
 	frame->set_tint_color_enabled(p_enable);
 }
 
-void VisualShaderGraphPlugin::set_frame_color(VisualShader::Type p_type, int p_node_id, const Color &p_color) {
+void VisualShaderGraphPlugin::set_frame_color(VisualShader::Type, int p_node_id, const Color &p_color) {
 	GraphEdit *graph = editor->graph;
 	ERR_FAIL_COND(!graph);
 
@@ -853,7 +853,7 @@ void VisualShaderGraphPlugin::set_frame_color(VisualShader::Type p_type, int p_n
 	frame->set_tint_color(p_color);
 }
 
-void VisualShaderGraphPlugin::set_frame_autoshrink_enabled(VisualShader::Type p_type, int p_node_id, bool p_enable) {
+void VisualShaderGraphPlugin::set_frame_autoshrink_enabled(VisualShader::Type, int p_node_id, bool p_enable) {
 	GraphEdit *graph = editor->graph;
 	ERR_FAIL_COND(!graph);
 
@@ -911,7 +911,7 @@ void VisualShaderGraphPlugin::update_parameter_refs() {
 }
 
 // Only updates the linked frames of the given node, not the node itself (in case it's a frame node).
-void VisualShaderGraphPlugin::update_frames(VisualShader::Type p_type, int p_node) {
+void VisualShaderGraphPlugin::update_frames(VisualShader::Type, int p_node) {
 	GraphEdit *graph = editor->graph;
 	if (!graph) {
 		return;
@@ -3905,7 +3905,7 @@ void VisualShaderEditor::_set_node_size(int p_type, int p_node, const Vector2 &p
 }
 
 // Called once after the node was resized.
-void VisualShaderEditor::_node_resized(const Vector2 &p_new_size, int p_type, int p_node) {
+void VisualShaderEditor::_node_resized(const Vector2 &, int p_type, int p_node) {
 	Ref<VisualShaderNodeResizableBase> node = edited_shader_graph->get_node(p_node);
 	if (node.is_null()) {
 		return;
@@ -3958,12 +3958,12 @@ void VisualShaderEditor::_frame_title_popup_show(const Point2 &p_position, int p
 	frame_title_change_edit->grab_focus();
 }
 
-void VisualShaderEditor::_frame_title_text_changed(const String &p_new_text) {
+void VisualShaderEditor::_frame_title_text_changed(const String &) {
 	frame_title_change_edit->reset_size();
 	frame_title_change_popup->reset_size();
 }
 
-void VisualShaderEditor::_frame_title_text_submitted(const String &p_new_text) {
+void VisualShaderEditor::_frame_title_text_submitted(const String &) {
 	frame_title_change_popup->hide();
 }
 
@@ -4133,7 +4133,7 @@ void VisualShaderEditor::_port_name_focus_out(Object *line_edit, int p_node_id, 
 	}
 }
 
-void VisualShaderEditor::_port_edited(const StringName &p_property, const Variant &p_value, const String &p_field, bool p_changing) {
+void VisualShaderEditor::_port_edited(const StringName &, const Variant &p_value, const String &, bool) {
 	VisualShader::Type type = get_current_shader_type();
 	Ref<VisualShaderNode> vsn = edited_shader_graph->get_node(editing_node);
 	ERR_FAIL_COND(vsn.is_null());
@@ -5136,7 +5136,7 @@ void VisualShaderEditor::_connection_drag_ended() {
 	info_label->hide();
 }
 
-void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_slot, const Vector2 &p_release_position) {
+void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_slot, const Vector2 &) {
 	from_node = p_from.to_int();
 	from_slot = p_from_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5148,7 +5148,7 @@ void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_s
 	_show_members_dialog(true, input_port_type, output_port_type);
 }
 
-void VisualShaderEditor::_connection_from_empty(const String &p_to, int p_to_slot, const Vector2 &p_release_position) {
+void VisualShaderEditor::_connection_from_empty(const String &p_to, int p_to_slot, const Vector2 &) {
 	to_node = p_to.to_int();
 	to_slot = p_to_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5160,7 +5160,7 @@ void VisualShaderEditor::_connection_from_empty(const String &p_to, int p_to_slo
 	_show_members_dialog(true, input_port_type, output_port_type);
 }
 
-bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &p_position, Ref<GraphEdit::Connection> *r_closest_connection, int *r_from_port, int *r_to_port) {
+bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &, Ref<GraphEdit::Connection> *r_closest_connection, int *r_from_port, int *r_to_port) {
 	// Get selected graph node.
 	Ref<VisualShaderNode> selected_vsnode;
 	int selected_node_id = -1;
@@ -5389,13 +5389,13 @@ void VisualShaderEditor::_delete_nodes(int p_type, const LocalVector<int> &p_nod
 	}
 }
 
-void VisualShaderEditor::_replace_node(VisualShader::Type p_type_id, int p_node_id, const StringName &p_from, const StringName &p_to) {
+void VisualShaderEditor::_replace_node(VisualShader::Type, int p_node_id, const StringName &p_from, const StringName &p_to) {
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->add_do_method(edited_shader_graph.ptr(), "replace_node", p_node_id, p_to);
 	undo_redo->add_undo_method(edited_shader_graph.ptr(), "replace_node", p_node_id, p_from);
 }
 
-void VisualShaderEditor::_update_constant(VisualShader::Type p_type_id, int p_node_id, const Variant &p_var, int p_preview_port) {
+void VisualShaderEditor::_update_constant(VisualShader::Type, int p_node_id, const Variant &p_var, int p_preview_port) {
 	Ref<VisualShaderNode> node = edited_shader_graph->get_node(p_node_id);
 	ERR_FAIL_COND(node.is_null());
 	ERR_FAIL_COND(!node->has_method("set_constant"));
@@ -6011,7 +6011,7 @@ void VisualShaderEditor::_param_filter_changed(const String &p_text) {
 	}
 }
 
-void VisualShaderEditor::_param_property_changed(const String &p_property, const Variant &p_value, const String &p_field, bool p_changing) {
+void VisualShaderEditor::_param_property_changed(const String &p_property, const Variant &p_value, const String &, bool p_changing) {
 	if (p_changing) {
 		return;
 	}
@@ -6197,7 +6197,7 @@ void VisualShaderEditor::_notification(int p_what) {
 	}
 }
 
-void VisualShaderEditor::_scroll_offset_changed(const Vector2 &p_scroll) {
+void VisualShaderEditor::_scroll_offset_changed(const Vector2 &) {
 	if (!shader_fully_loaded) {
 		return;
 	}
@@ -6205,7 +6205,7 @@ void VisualShaderEditor::_scroll_offset_changed(const Vector2 &p_scroll) {
 	panning_debounce_timer->start();
 }
 
-void VisualShaderEditor::_node_changed(int p_id) {
+void VisualShaderEditor::_node_changed(int) {
 	if (is_visible_in_tree()) {
 		_update_graph();
 	}
@@ -6323,7 +6323,7 @@ bool VisualShaderEditor::_is_node_disallowed_in_context(const Ref<VisualShaderNo
 
 	return false;
 }
-void VisualShaderEditor::_dup_copy_nodes(int p_type, List<CopyItem> &r_items, List<ShaderGraph::Connection> &r_connections) {
+void VisualShaderEditor::_dup_copy_nodes(int, List<CopyItem> &r_items, List<ShaderGraph::Connection> &r_connections) {
 	selection_center.x = 0.0f;
 	selection_center.y = 0.0f;
 
@@ -7177,7 +7177,7 @@ void VisualShaderEditor::_float_constant_selected(int p_which) {
 	undo_redo->commit_action();
 }
 
-void VisualShaderEditor::_member_filter_changed(const String &p_text) {
+void VisualShaderEditor::_member_filter_changed(const String &) {
 	_update_options_menu();
 }
 
@@ -7322,15 +7322,15 @@ void VisualShaderEditor::_varying_validate() {
 	add_varying_dialog->reset_size();
 }
 
-void VisualShaderEditor::_varying_type_changed(int p_index) {
+void VisualShaderEditor::_varying_type_changed(int) {
 	_varying_validate();
 }
 
-void VisualShaderEditor::_varying_mode_changed(int p_index) {
+void VisualShaderEditor::_varying_mode_changed(int) {
 	_varying_validate();
 }
 
-void VisualShaderEditor::_varying_name_changed(const String &p_name) {
+void VisualShaderEditor::_varying_name_changed(const String &) {
 	_varying_validate();
 }
 
@@ -9272,7 +9272,7 @@ class VisualShaderNodePluginDefaultEditor : public VBoxContainer {
 	VisualShader::Type shader_type;
 
 public:
-	void _property_changed(const String &p_property, const Variant &p_value, const String &p_field = "", bool p_changing = false) {
+	void _property_changed(const String &p_property, const Variant &p_value, const String & = "", bool p_changing = false) {
 		if (p_changing) {
 			return;
 		}
@@ -9351,7 +9351,7 @@ public:
 		}
 	}
 
-	void _resource_selected(const String &p_path, Ref<Resource> p_resource) {
+	void _resource_selected(const String &, Ref<Resource> p_resource) {
 		_open_inspector(p_resource);
 	}
 
@@ -9607,11 +9607,11 @@ EditorPropertyVisualShaderMode::EditorPropertyVisualShaderMode() {
 	options->connect(SceneStringName(item_selected), callable_mp(this, &EditorPropertyVisualShaderMode::_option_selected));
 }
 
-bool EditorInspectorVisualShaderModePlugin::can_handle(Object *p_object) {
+bool EditorInspectorVisualShaderModePlugin::can_handle(Object *) {
 	return true; // Can handle everything.
 }
 
-bool EditorInspectorVisualShaderModePlugin::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorVisualShaderModePlugin::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint, const String &p_hint_text, const BitField<PropertyUsageFlags>, const bool) {
 	if (p_path == "mode" && p_object->is_class("VisualShader") && p_type == Variant::INT) {
 		EditorPropertyVisualShaderMode *mode_editor = memnew(EditorPropertyVisualShaderMode);
 		Vector<String> options = p_hint_text.split(",");

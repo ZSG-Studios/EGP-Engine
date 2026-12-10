@@ -40,7 +40,7 @@
 
 ////////////// Vector Base
 
-VisualShaderNodeVectorBase::PortType VisualShaderNodeVectorBase::get_input_port_type(int p_port) const {
+VisualShaderNodeVectorBase::PortType VisualShaderNodeVectorBase::get_input_port_type(int) const {
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D:
 			return PORT_TYPE_VECTOR_2D;
@@ -109,11 +109,11 @@ int VisualShaderNodeFloatConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeFloatConstant::PortType VisualShaderNodeFloatConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeFloatConstant::PortType VisualShaderNodeFloatConstant::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeFloatConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -121,15 +121,15 @@ int VisualShaderNodeFloatConstant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFloatConstant::PortType VisualShaderNodeFloatConstant::get_output_port_type(int p_port) const {
+VisualShaderNodeFloatConstant::PortType VisualShaderNodeFloatConstant::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeFloatConstant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeFloatConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFloatConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + vformat("%.6f", constant) + ";\n";
 }
 
@@ -168,11 +168,11 @@ int VisualShaderNodeIntConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeIntConstant::PortType VisualShaderNodeIntConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeIntConstant::PortType VisualShaderNodeIntConstant::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeIntConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -180,15 +180,15 @@ int VisualShaderNodeIntConstant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIntConstant::PortType VisualShaderNodeIntConstant::get_output_port_type(int p_port) const {
+VisualShaderNodeIntConstant::PortType VisualShaderNodeIntConstant::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeIntConstant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeIntConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIntConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + itos(constant) + ";\n";
 }
 
@@ -227,11 +227,11 @@ int VisualShaderNodeUIntConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeUIntConstant::PortType VisualShaderNodeUIntConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeUIntConstant::PortType VisualShaderNodeUIntConstant::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeUIntConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -239,15 +239,15 @@ int VisualShaderNodeUIntConstant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeUIntConstant::PortType VisualShaderNodeUIntConstant::get_output_port_type(int p_port) const {
+VisualShaderNodeUIntConstant::PortType VisualShaderNodeUIntConstant::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeUIntConstant::get_output_port_name(int) const {
 	return ""; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeUIntConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUIntConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + itos(constant) + "u;\n";
 }
 
@@ -286,11 +286,11 @@ int VisualShaderNodeBooleanConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeBooleanConstant::PortType VisualShaderNodeBooleanConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeBooleanConstant::PortType VisualShaderNodeBooleanConstant::get_input_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
-String VisualShaderNodeBooleanConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeBooleanConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -298,15 +298,15 @@ int VisualShaderNodeBooleanConstant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeBooleanConstant::PortType VisualShaderNodeBooleanConstant::get_output_port_type(int p_port) const {
+VisualShaderNodeBooleanConstant::PortType VisualShaderNodeBooleanConstant::get_output_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
-String VisualShaderNodeBooleanConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeBooleanConstant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeBooleanConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeBooleanConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + (constant ? "true" : "false") + ";\n";
 }
 
@@ -345,11 +345,11 @@ int VisualShaderNodeColorConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeColorConstant::PortType VisualShaderNodeColorConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeColorConstant::PortType VisualShaderNodeColorConstant::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_4D;
 }
 
-String VisualShaderNodeColorConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeColorConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -361,11 +361,11 @@ VisualShaderNodeColorConstant::PortType VisualShaderNodeColorConstant::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeColorConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeColorConstant::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeColorConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeColorConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + vformat("vec4(%.6f, %.6f, %.6f, %.6f)", constant.r, constant.g, constant.b, constant.a) + ";\n";
 }
 
@@ -404,11 +404,11 @@ int VisualShaderNodeVec2Constant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec2Constant::PortType VisualShaderNodeVec2Constant::get_input_port_type(int p_port) const {
+VisualShaderNodeVec2Constant::PortType VisualShaderNodeVec2Constant::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeVec2Constant::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec2Constant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -420,11 +420,11 @@ VisualShaderNodeVec2Constant::PortType VisualShaderNodeVec2Constant::get_output_
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec2Constant::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec2Constant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeVec2Constant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec2Constant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + vformat("vec2(%.6f, %.6f)", constant.x, constant.y) + ";\n";
 }
 
@@ -463,11 +463,11 @@ int VisualShaderNodeVec3Constant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec3Constant::PortType VisualShaderNodeVec3Constant::get_input_port_type(int p_port) const {
+VisualShaderNodeVec3Constant::PortType VisualShaderNodeVec3Constant::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
-String VisualShaderNodeVec3Constant::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec3Constant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -479,11 +479,11 @@ VisualShaderNodeVec3Constant::PortType VisualShaderNodeVec3Constant::get_output_
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec3Constant::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec3Constant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeVec3Constant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec3Constant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + vformat("vec3(%.6f, %.6f, %.6f)", constant.x, constant.y, constant.z) + ";\n";
 }
 
@@ -522,11 +522,11 @@ int VisualShaderNodeVec4Constant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec4Constant::PortType VisualShaderNodeVec4Constant::get_input_port_type(int p_port) const {
+VisualShaderNodeVec4Constant::PortType VisualShaderNodeVec4Constant::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_4D;
 }
 
-String VisualShaderNodeVec4Constant::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec4Constant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -538,11 +538,11 @@ VisualShaderNodeVec4Constant::PortType VisualShaderNodeVec4Constant::get_output_
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec4Constant::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec4Constant::get_output_port_name(int) const {
 	return ""; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeVec4Constant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec4Constant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + vformat("vec4(%.6f, %.6f, %.6f, %.6f)", constant.x, constant.y, constant.z, constant.w) + ";\n";
 }
 
@@ -593,11 +593,11 @@ int VisualShaderNodeTransformConstant::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeTransformConstant::PortType VisualShaderNodeTransformConstant::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformConstant::PortType VisualShaderNodeTransformConstant::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
-String VisualShaderNodeTransformConstant::get_input_port_name(int p_port) const {
+String VisualShaderNodeTransformConstant::get_input_port_name(int) const {
 	return String();
 }
 
@@ -605,15 +605,15 @@ int VisualShaderNodeTransformConstant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformConstant::PortType VisualShaderNodeTransformConstant::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformConstant::PortType VisualShaderNodeTransformConstant::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformConstant::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformConstant::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeTransformConstant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformConstant::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	Transform3D t = constant;
 	t.basis.transpose();
 
@@ -1030,11 +1030,11 @@ int VisualShaderNodeCurveTexture::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeCurveTexture::PortType VisualShaderNodeCurveTexture::get_input_port_type(int p_port) const {
+VisualShaderNodeCurveTexture::PortType VisualShaderNodeCurveTexture::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeCurveTexture::get_input_port_name(int p_port) const {
+String VisualShaderNodeCurveTexture::get_input_port_name(int) const {
 	return String();
 }
 
@@ -1042,11 +1042,11 @@ int VisualShaderNodeCurveTexture::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeCurveTexture::PortType VisualShaderNodeCurveTexture::get_output_port_type(int p_port) const {
+VisualShaderNodeCurveTexture::PortType VisualShaderNodeCurveTexture::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeCurveTexture::get_output_port_name(int p_port) const {
+String VisualShaderNodeCurveTexture::get_output_port_name(int) const {
 	return String();
 }
 
@@ -1065,11 +1065,11 @@ Vector<StringName> VisualShaderNodeCurveTexture::get_editable_properties() const
 	return props;
 }
 
-String VisualShaderNodeCurveTexture::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeCurveTexture::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "curve") + " : repeat_disable;\n";
 }
 
-String VisualShaderNodeCurveTexture::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeCurveTexture::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	if (p_input_vars[0].is_empty()) {
 		return "	" + p_output_vars[0] + " = 0.0;\n";
 	}
@@ -1115,11 +1115,11 @@ int VisualShaderNodeCurveXYZTexture::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeCurveXYZTexture::PortType VisualShaderNodeCurveXYZTexture::get_input_port_type(int p_port) const {
+VisualShaderNodeCurveXYZTexture::PortType VisualShaderNodeCurveXYZTexture::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeCurveXYZTexture::get_input_port_name(int p_port) const {
+String VisualShaderNodeCurveXYZTexture::get_input_port_name(int) const {
 	return String();
 }
 
@@ -1131,7 +1131,7 @@ VisualShaderNodeCurveXYZTexture::PortType VisualShaderNodeCurveXYZTexture::get_o
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeCurveXYZTexture::get_output_port_name(int p_port) const {
+String VisualShaderNodeCurveXYZTexture::get_output_port_name(int) const {
 	return String();
 }
 
@@ -1150,11 +1150,11 @@ Vector<StringName> VisualShaderNodeCurveXYZTexture::get_editable_properties() co
 	return props;
 }
 
-String VisualShaderNodeCurveXYZTexture::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeCurveXYZTexture::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "curve3d") + ";\n";
 }
 
-String VisualShaderNodeCurveXYZTexture::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeCurveXYZTexture::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	if (p_input_vars[0].is_empty()) {
 		return "	" + p_output_vars[0] + " = vec3(0.0);\n";
 	}
@@ -1228,7 +1228,7 @@ VisualShaderNodeSample3D::PortType VisualShaderNodeSample3D::get_output_port_typ
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeSample3D::get_output_port_name(int p_port) const {
+String VisualShaderNodeSample3D::get_output_port_name(int) const {
 	return "color";
 }
 
@@ -1241,7 +1241,7 @@ bool VisualShaderNodeSample3D::is_input_port_default(int p_port, Shader::Mode p_
 	return false;
 }
 
-String VisualShaderNodeSample3D::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeSample3D::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	String id;
 	if (source == SOURCE_TEXTURE) {
@@ -1293,7 +1293,7 @@ void VisualShaderNodeSample3D::_bind_methods() {
 	BIND_ENUM_CONSTANT(SOURCE_MAX);
 }
 
-String VisualShaderNodeSample3D::get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const {
+String VisualShaderNodeSample3D::get_warning(Shader::Mode, VisualShader::Type) const {
 	if (is_input_port_connected(2) && source != SOURCE_PORT) {
 		return RTR("The sampler port is connected but not used. Consider changing the source to 'SamplerPort'.");
 	}
@@ -1326,7 +1326,7 @@ Vector<ShaderGraph::DefaultTextureParam> VisualShaderNodeTexture2DArray::get_def
 	return ret;
 }
 
-String VisualShaderNodeTexture2DArray::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTexture2DArray::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	if (source == SOURCE_TEXTURE) {
 		return "uniform sampler2DArray " + make_unique_id(p_type, p_id, "tex3d") + ";\n";
 	}
@@ -1380,7 +1380,7 @@ Vector<ShaderGraph::DefaultTextureParam> VisualShaderNodeTexture3D::get_default_
 	return ret;
 }
 
-String VisualShaderNodeTexture3D::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTexture3D::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	if (source == SOURCE_TEXTURE) {
 		return "uniform sampler3D " + make_unique_id(p_type, p_id, "tex3d") + ";\n";
 	}
@@ -1456,7 +1456,7 @@ VisualShaderNodeCubemap::PortType VisualShaderNodeCubemap::get_output_port_type(
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeCubemap::get_output_port_name(int p_port) const {
+String VisualShaderNodeCubemap::get_output_port_name(int) const {
 	return "color";
 }
 
@@ -1469,7 +1469,7 @@ Vector<ShaderGraph::DefaultTextureParam> VisualShaderNodeCubemap::get_default_te
 	return ret;
 }
 
-String VisualShaderNodeCubemap::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeCubemap::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	if (source == SOURCE_TEXTURE) {
 		String u = "uniform samplerCube " + make_unique_id(p_type, p_id, "cube");
 		switch (texture_type) {
@@ -1489,7 +1489,7 @@ String VisualShaderNodeCubemap::generate_global(Shader::Mode p_mode, VisualShade
 	return String();
 }
 
-String VisualShaderNodeCubemap::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeCubemap::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	String id;
 
@@ -1574,7 +1574,7 @@ Vector<StringName> VisualShaderNodeCubemap::get_editable_properties() const {
 	return props;
 }
 
-String VisualShaderNodeCubemap::get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const {
+String VisualShaderNodeCubemap::get_warning(Shader::Mode, VisualShader::Type) const {
 	if (is_input_port_connected(2) && source != SOURCE_PORT) {
 		return RTR("The sampler port is connected but not used. Consider changing the source to 'SamplerPort'.");
 	}
@@ -1619,11 +1619,11 @@ int VisualShaderNodeLinearSceneDepth::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeLinearSceneDepth::PortType VisualShaderNodeLinearSceneDepth::get_input_port_type(int p_port) const {
+VisualShaderNodeLinearSceneDepth::PortType VisualShaderNodeLinearSceneDepth::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeLinearSceneDepth::get_input_port_name(int p_port) const {
+String VisualShaderNodeLinearSceneDepth::get_input_port_name(int) const {
 	return "";
 }
 
@@ -1631,23 +1631,23 @@ int VisualShaderNodeLinearSceneDepth::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeLinearSceneDepth::PortType VisualShaderNodeLinearSceneDepth::get_output_port_type(int p_port) const {
+VisualShaderNodeLinearSceneDepth::PortType VisualShaderNodeLinearSceneDepth::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeLinearSceneDepth::get_output_port_name(int p_port) const {
+String VisualShaderNodeLinearSceneDepth::get_output_port_name(int) const {
 	return "linear depth";
 }
 
-bool VisualShaderNodeLinearSceneDepth::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeLinearSceneDepth::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeLinearSceneDepth::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeLinearSceneDepth::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "depth_tex") + " : hint_depth_texture;\n";
 }
 
-String VisualShaderNodeLinearSceneDepth::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeLinearSceneDepth::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 
@@ -1678,15 +1678,15 @@ int VisualShaderNodeWorldPositionFromDepth::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeWorldPositionFromDepth::PortType VisualShaderNodeWorldPositionFromDepth::get_input_port_type(int p_port) const {
+VisualShaderNodeWorldPositionFromDepth::PortType VisualShaderNodeWorldPositionFromDepth::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeWorldPositionFromDepth::get_input_port_name(int p_port) const {
+String VisualShaderNodeWorldPositionFromDepth::get_input_port_name(int) const {
 	return "screen uv";
 }
 
-bool VisualShaderNodeWorldPositionFromDepth::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeWorldPositionFromDepth::is_input_port_default(int p_port, Shader::Mode) const {
 	if (p_port == 0) {
 		return true;
 	}
@@ -1701,19 +1701,19 @@ VisualShaderNodeWorldPositionFromDepth::PortType VisualShaderNodeWorldPositionFr
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeWorldPositionFromDepth::get_output_port_name(int p_port) const {
+String VisualShaderNodeWorldPositionFromDepth::get_output_port_name(int) const {
 	return "world position";
 }
 
-bool VisualShaderNodeWorldPositionFromDepth::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeWorldPositionFromDepth::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeWorldPositionFromDepth::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeWorldPositionFromDepth::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "depth_tex") + " : hint_depth_texture, repeat_disable, filter_nearest;\n";
 }
 
-String VisualShaderNodeWorldPositionFromDepth::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeWorldPositionFromDepth::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	String uv = p_input_vars[0].is_empty() ? "SCREEN_UV" : p_input_vars[0];
 	code += "	{\n";
@@ -1746,15 +1746,15 @@ int VisualShaderNodeScreenNormalWorldSpace::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeScreenNormalWorldSpace::PortType VisualShaderNodeScreenNormalWorldSpace::get_input_port_type(int p_port) const {
+VisualShaderNodeScreenNormalWorldSpace::PortType VisualShaderNodeScreenNormalWorldSpace::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeScreenNormalWorldSpace::get_input_port_name(int p_port) const {
+String VisualShaderNodeScreenNormalWorldSpace::get_input_port_name(int) const {
 	return "screen uv";
 }
 
-bool VisualShaderNodeScreenNormalWorldSpace::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeScreenNormalWorldSpace::is_input_port_default(int p_port, Shader::Mode) const {
 	if (p_port == 0) {
 		return true;
 	}
@@ -1769,19 +1769,19 @@ VisualShaderNodeScreenNormalWorldSpace::PortType VisualShaderNodeScreenNormalWor
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeScreenNormalWorldSpace::get_output_port_name(int p_port) const {
+String VisualShaderNodeScreenNormalWorldSpace::get_output_port_name(int) const {
 	return "screen normal";
 }
 
-bool VisualShaderNodeScreenNormalWorldSpace::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeScreenNormalWorldSpace::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeScreenNormalWorldSpace::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeScreenNormalWorldSpace::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "normal_rough_tex") + " : hint_normal_roughness_texture, repeat_disable, filter_nearest;\n";
 }
 
-String VisualShaderNodeScreenNormalWorldSpace::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeScreenNormalWorldSpace::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	String uv = p_input_vars[0].is_empty() ? "SCREEN_UV" : p_input_vars[0];
 	code += "	{\n";
@@ -1808,7 +1808,7 @@ int VisualShaderNodeFloatOp::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeFloatOp::PortType VisualShaderNodeFloatOp::get_input_port_type(int p_port) const {
+VisualShaderNodeFloatOp::PortType VisualShaderNodeFloatOp::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
@@ -1820,15 +1820,15 @@ int VisualShaderNodeFloatOp::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFloatOp::PortType VisualShaderNodeFloatOp::get_output_port_type(int p_port) const {
+VisualShaderNodeFloatOp::PortType VisualShaderNodeFloatOp::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeFloatOp::get_output_port_name(int) const {
 	return "op"; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeFloatOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFloatOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code = "	" + p_output_vars[0] + " = ";
 	switch (op) {
 		case OP_ADD:
@@ -1920,7 +1920,7 @@ int VisualShaderNodeIntOp::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeIntOp::PortType VisualShaderNodeIntOp::get_input_port_type(int p_port) const {
+VisualShaderNodeIntOp::PortType VisualShaderNodeIntOp::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
@@ -1932,15 +1932,15 @@ int VisualShaderNodeIntOp::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIntOp::PortType VisualShaderNodeIntOp::get_output_port_type(int p_port) const {
+VisualShaderNodeIntOp::PortType VisualShaderNodeIntOp::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeIntOp::get_output_port_name(int) const {
 	return "op"; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeIntOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIntOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code = "	" + p_output_vars[0] + " = ";
 	switch (op) {
 		case OP_ADD:
@@ -2041,7 +2041,7 @@ int VisualShaderNodeUIntOp::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeUIntOp::PortType VisualShaderNodeUIntOp::get_input_port_type(int p_port) const {
+VisualShaderNodeUIntOp::PortType VisualShaderNodeUIntOp::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
@@ -2053,15 +2053,15 @@ int VisualShaderNodeUIntOp::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeUIntOp::PortType VisualShaderNodeUIntOp::get_output_port_type(int p_port) const {
+VisualShaderNodeUIntOp::PortType VisualShaderNodeUIntOp::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeUIntOp::get_output_port_name(int) const {
 	return "op"; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeUIntOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUIntOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code = "	" + p_output_vars[0] + " = ";
 	switch (op) {
 		case OP_ADD:
@@ -2170,11 +2170,11 @@ int VisualShaderNodeVectorOp::get_output_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorOp::get_output_port_name(int) const {
 	return "op";
 }
 
-String VisualShaderNodeVectorOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code = "	" + p_output_vars[0] + " = ";
 	switch (op) {
 		case OP_ADD:
@@ -2270,7 +2270,7 @@ Vector<StringName> VisualShaderNodeVectorOp::get_editable_properties() const {
 	return props;
 }
 
-String VisualShaderNodeVectorOp::get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const {
+String VisualShaderNodeVectorOp::get_warning(Shader::Mode, VisualShader::Type) const {
 	bool invalid_type = false;
 
 	if (op_type == OP_TYPE_VECTOR_2D || op_type == OP_TYPE_VECTOR_4D) {
@@ -2336,7 +2336,7 @@ int VisualShaderNodeColorOp::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeColorOp::PortType VisualShaderNodeColorOp::get_input_port_type(int p_port) const {
+VisualShaderNodeColorOp::PortType VisualShaderNodeColorOp::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
@@ -2352,11 +2352,11 @@ VisualShaderNodeColorOp::PortType VisualShaderNodeColorOp::get_output_port_type(
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeColorOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeColorOp::get_output_port_name(int) const {
 	return "op"; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeColorOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeColorOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	static const char *axisn[3] = { "x", "y", "z" };
 	switch (op) {
@@ -2512,7 +2512,7 @@ int VisualShaderNodeTransformOp::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeTransformOp::PortType VisualShaderNodeTransformOp::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformOp::PortType VisualShaderNodeTransformOp::get_input_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
@@ -2524,15 +2524,15 @@ int VisualShaderNodeTransformOp::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformOp::PortType VisualShaderNodeTransformOp::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformOp::PortType VisualShaderNodeTransformOp::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformOp::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformOp::get_output_port_name(int) const {
 	return "mult"; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeTransformOp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformOp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	switch (op) {
 		case OP_AxB:
 			return "	" + p_output_vars[0] + " = " + p_input_vars[0] + " * " + p_input_vars[1] + ";\n";
@@ -2625,11 +2625,11 @@ VisualShaderNodeTransformVecMult::PortType VisualShaderNodeTransformVecMult::get
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeTransformVecMult::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformVecMult::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeTransformVecMult::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformVecMult::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	if (op == OP_AxB) {
 		return "	" + p_output_vars[0] + " = (" + p_input_vars[0] + " * vec4(" + p_input_vars[1] + ", 1.0)).xyz;\n";
 	} else if (op == OP_BxA) {
@@ -2688,11 +2688,11 @@ int VisualShaderNodeFloatFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFloatFunc::PortType VisualShaderNodeFloatFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeFloatFunc::PortType VisualShaderNodeFloatFunc::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeFloatFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -2700,15 +2700,15 @@ int VisualShaderNodeFloatFunc::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFloatFunc::PortType VisualShaderNodeFloatFunc::get_output_port_type(int p_port) const {
+VisualShaderNodeFloatFunc::PortType VisualShaderNodeFloatFunc::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeFloatFunc::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeFloatFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFloatFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"sin($)",
 		"cos($)",
@@ -2820,11 +2820,11 @@ int VisualShaderNodeIntFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIntFunc::PortType VisualShaderNodeIntFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeIntFunc::PortType VisualShaderNodeIntFunc::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeIntFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -2832,15 +2832,15 @@ int VisualShaderNodeIntFunc::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIntFunc::PortType VisualShaderNodeIntFunc::get_output_port_type(int p_port) const {
+VisualShaderNodeIntFunc::PortType VisualShaderNodeIntFunc::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeIntFunc::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeIntFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIntFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"abs($)",
 		"-($)",
@@ -2897,11 +2897,11 @@ int VisualShaderNodeUIntFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeUIntFunc::PortType VisualShaderNodeUIntFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeUIntFunc::PortType VisualShaderNodeUIntFunc::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeUIntFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -2909,15 +2909,15 @@ int VisualShaderNodeUIntFunc::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeUIntFunc::PortType VisualShaderNodeUIntFunc::get_output_port_type(int p_port) const {
+VisualShaderNodeUIntFunc::PortType VisualShaderNodeUIntFunc::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeUIntFunc::get_output_port_name(int) const {
 	return ""; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeUIntFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUIntFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"-($)",
 		"~($)"
@@ -2970,7 +2970,7 @@ int VisualShaderNodeVectorFunc::get_input_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeVectorFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -2978,11 +2978,11 @@ int VisualShaderNodeVectorFunc::get_output_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorFunc::get_output_port_name(int) const {
 	return "result";
 }
 
-String VisualShaderNodeVectorFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *funcs[FUNC_MAX] = {
 		"normalize($)",
 		"", // FUNC_SATURATE
@@ -3157,11 +3157,11 @@ int VisualShaderNodeColorFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeColorFunc::PortType VisualShaderNodeColorFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeColorFunc::PortType VisualShaderNodeColorFunc::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
-String VisualShaderNodeColorFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeColorFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -3173,11 +3173,11 @@ VisualShaderNodeColorFunc::PortType VisualShaderNodeColorFunc::get_output_port_t
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeColorFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeColorFunc::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeColorFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeColorFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	switch (func) {
@@ -3296,11 +3296,11 @@ int VisualShaderNodeTransformFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformFunc::PortType VisualShaderNodeTransformFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformFunc::PortType VisualShaderNodeTransformFunc::get_input_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeTransformFunc::get_input_port_name(int) const {
 	return "";
 }
 
@@ -3308,15 +3308,15 @@ int VisualShaderNodeTransformFunc::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformFunc::PortType VisualShaderNodeTransformFunc::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformFunc::PortType VisualShaderNodeTransformFunc::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformFunc::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeTransformFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"inverse($)",
 		"transpose($)"
@@ -3424,7 +3424,7 @@ VisualShaderNodeUVFunc::PortType VisualShaderNodeUVFunc::get_output_port_type(in
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeUVFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeUVFunc::get_output_port_name(int) const {
 	return "uv";
 }
 
@@ -3432,7 +3432,7 @@ bool VisualShaderNodeUVFunc::is_show_prop_names() const {
 	return true;
 }
 
-String VisualShaderNodeUVFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUVFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	String uv;
@@ -3560,11 +3560,11 @@ VisualShaderNodeUVPolarCoord::PortType VisualShaderNodeUVPolarCoord::get_output_
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeUVPolarCoord::get_output_port_name(int p_port) const {
+String VisualShaderNodeUVPolarCoord::get_output_port_name(int) const {
 	return "uv";
 }
 
-String VisualShaderNodeUVPolarCoord::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUVPolarCoord::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 
@@ -3616,7 +3616,7 @@ int VisualShaderNodeDotProduct::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeDotProduct::PortType VisualShaderNodeDotProduct::get_input_port_type(int p_port) const {
+VisualShaderNodeDotProduct::PortType VisualShaderNodeDotProduct::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
@@ -3628,15 +3628,15 @@ int VisualShaderNodeDotProduct::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeDotProduct::PortType VisualShaderNodeDotProduct::get_output_port_type(int p_port) const {
+VisualShaderNodeDotProduct::PortType VisualShaderNodeDotProduct::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeDotProduct::get_output_port_name(int p_port) const {
+String VisualShaderNodeDotProduct::get_output_port_name(int) const {
 	return "dot";
 }
 
-String VisualShaderNodeDotProduct::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeDotProduct::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = dot(" + p_input_vars[0] + ", " + p_input_vars[1] + ");\n";
 }
 
@@ -3655,7 +3655,7 @@ int VisualShaderNodeVectorLen::get_input_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorLen::get_input_port_name(int p_port) const {
+String VisualShaderNodeVectorLen::get_input_port_name(int) const {
 	return "";
 }
 
@@ -3663,11 +3663,11 @@ int VisualShaderNodeVectorLen::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeVectorLen::PortType VisualShaderNodeVectorLen::get_output_port_type(int p_port) const {
+VisualShaderNodeVectorLen::PortType VisualShaderNodeVectorLen::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVectorLen::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorLen::get_output_port_name(int) const {
 	return "length";
 }
 
@@ -3693,7 +3693,7 @@ void VisualShaderNodeVectorLen::set_op_type(OpType p_op_type) {
 	emit_changed();
 }
 
-String VisualShaderNodeVectorLen::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorLen::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = length(" + p_input_vars[0] + ");\n";
 }
 
@@ -3711,11 +3711,11 @@ int VisualShaderNodeDeterminant::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeDeterminant::PortType VisualShaderNodeDeterminant::get_input_port_type(int p_port) const {
+VisualShaderNodeDeterminant::PortType VisualShaderNodeDeterminant::get_input_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeDeterminant::get_input_port_name(int p_port) const {
+String VisualShaderNodeDeterminant::get_input_port_name(int) const {
 	return "";
 }
 
@@ -3723,15 +3723,15 @@ int VisualShaderNodeDeterminant::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeDeterminant::PortType VisualShaderNodeDeterminant::get_output_port_type(int p_port) const {
+VisualShaderNodeDeterminant::PortType VisualShaderNodeDeterminant::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeDeterminant::get_output_port_name(int p_port) const {
+String VisualShaderNodeDeterminant::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeDeterminant::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeDeterminant::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = determinant(" + p_input_vars[0] + ");\n";
 }
 
@@ -3749,7 +3749,7 @@ int VisualShaderNodeDerivativeFunc::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeDerivativeFunc::PortType VisualShaderNodeDerivativeFunc::get_input_port_type(int p_port) const {
+VisualShaderNodeDerivativeFunc::PortType VisualShaderNodeDerivativeFunc::get_input_port_type(int) const {
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D:
 			return PORT_TYPE_VECTOR_2D;
@@ -3763,7 +3763,7 @@ VisualShaderNodeDerivativeFunc::PortType VisualShaderNodeDerivativeFunc::get_inp
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeDerivativeFunc::get_input_port_name(int p_port) const {
+String VisualShaderNodeDerivativeFunc::get_input_port_name(int) const {
 	return "p";
 }
 
@@ -3785,11 +3785,11 @@ VisualShaderNodeDerivativeFunc::PortType VisualShaderNodeDerivativeFunc::get_out
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeDerivativeFunc::get_output_port_name(int p_port) const {
+String VisualShaderNodeDerivativeFunc::get_output_port_name(int) const {
 	return "result";
 }
 
-String VisualShaderNodeDerivativeFunc::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeDerivativeFunc::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"fwidth$($)",
 		"dFdx$($)",
@@ -3812,7 +3812,7 @@ String VisualShaderNodeDerivativeFunc::generate_code(Shader::Mode p_mode, Visual
 	return code;
 }
 
-String VisualShaderNodeDerivativeFunc::get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const {
+String VisualShaderNodeDerivativeFunc::get_warning(Shader::Mode, VisualShader::Type) const {
 	if (precision != PRECISION_NONE && OS::get_singleton()->get_current_rendering_method() == "gl_compatibility") {
 		String precision_str;
 		switch (precision) {
@@ -3940,7 +3940,7 @@ int VisualShaderNodeClamp::get_input_port_count() const {
 	return 3;
 }
 
-VisualShaderNodeClamp::PortType VisualShaderNodeClamp::get_input_port_type(int p_port) const {
+VisualShaderNodeClamp::PortType VisualShaderNodeClamp::get_input_port_type(int) const {
 	switch (op_type) {
 		case OP_TYPE_INT:
 			return PORT_TYPE_SCALAR_INT;
@@ -3991,11 +3991,11 @@ VisualShaderNodeClamp::PortType VisualShaderNodeClamp::get_output_port_type(int 
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeClamp::get_output_port_name(int p_port) const {
+String VisualShaderNodeClamp::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeClamp::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeClamp::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = clamp(" + p_input_vars[0] + ", " + p_input_vars[1] + ", " + p_input_vars[2] + ");\n";
 }
 
@@ -4096,7 +4096,7 @@ int VisualShaderNodeFaceForward::get_output_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeFaceForward::get_output_port_name(int p_port) const {
+String VisualShaderNodeFaceForward::get_output_port_name(int) const {
 	return "";
 }
 
@@ -4128,7 +4128,7 @@ void VisualShaderNodeFaceForward::set_op_type(OpType p_op_type) {
 	emit_changed();
 }
 
-String VisualShaderNodeFaceForward::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFaceForward::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = faceforward(" + p_input_vars[0] + ", " + p_input_vars[1] + ", " + p_input_vars[2] + ");\n";
 }
 
@@ -4148,7 +4148,7 @@ int VisualShaderNodeOuterProduct::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeOuterProduct::PortType VisualShaderNodeOuterProduct::get_input_port_type(int p_port) const {
+VisualShaderNodeOuterProduct::PortType VisualShaderNodeOuterProduct::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
@@ -4167,15 +4167,15 @@ int VisualShaderNodeOuterProduct::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeOuterProduct::PortType VisualShaderNodeOuterProduct::get_output_port_type(int p_port) const {
+VisualShaderNodeOuterProduct::PortType VisualShaderNodeOuterProduct::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeOuterProduct::get_output_port_name(int p_port) const {
+String VisualShaderNodeOuterProduct::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeOuterProduct::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeOuterProduct::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = outerProduct(vec4(" + p_input_vars[0] + ", 0.0), vec4(" + p_input_vars[1] + ", 0.0));\n";
 }
 
@@ -4233,7 +4233,7 @@ String VisualShaderNodeStep::get_input_port_name(int p_port) const {
 	return String();
 }
 
-int VisualShaderNodeStep::get_default_input_port(PortType p_type) const {
+int VisualShaderNodeStep::get_default_input_port(PortType) const {
 	return 1;
 }
 
@@ -4258,7 +4258,7 @@ VisualShaderNodeStep::PortType VisualShaderNodeStep::get_output_port_type(int p_
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeStep::get_output_port_name(int p_port) const {
+String VisualShaderNodeStep::get_output_port_name(int) const {
 	return "";
 }
 
@@ -4307,7 +4307,7 @@ VisualShaderNodeStep::OpType VisualShaderNodeStep::get_op_type() const {
 	return op_type;
 }
 
-String VisualShaderNodeStep::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeStep::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = step(" + p_input_vars[0] + ", " + p_input_vars[1] + ");\n";
 }
 
@@ -4389,7 +4389,7 @@ String VisualShaderNodeSmoothStep::get_input_port_name(int p_port) const {
 	return String();
 }
 
-int VisualShaderNodeSmoothStep::get_default_input_port(PortType p_type) const {
+int VisualShaderNodeSmoothStep::get_default_input_port(PortType) const {
 	return 2;
 }
 
@@ -4414,7 +4414,7 @@ VisualShaderNodeSmoothStep::PortType VisualShaderNodeSmoothStep::get_output_port
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeSmoothStep::get_output_port_name(int p_port) const {
+String VisualShaderNodeSmoothStep::get_output_port_name(int) const {
 	return "";
 }
 
@@ -4470,7 +4470,7 @@ VisualShaderNodeSmoothStep::OpType VisualShaderNodeSmoothStep::get_op_type() con
 	return op_type;
 }
 
-String VisualShaderNodeSmoothStep::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeSmoothStep::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = smoothstep(" + p_input_vars[0] + ", " + p_input_vars[1] + ", " + p_input_vars[2] + ");\n";
 }
 
@@ -4526,11 +4526,11 @@ int VisualShaderNodeVectorDistance::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeVectorDistance::PortType VisualShaderNodeVectorDistance::get_output_port_type(int p_port) const {
+VisualShaderNodeVectorDistance::PortType VisualShaderNodeVectorDistance::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVectorDistance::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorDistance::get_output_port_name(int) const {
 	return "";
 }
 
@@ -4559,7 +4559,7 @@ void VisualShaderNodeVectorDistance::set_op_type(OpType p_op_type) {
 	emit_changed();
 }
 
-String VisualShaderNodeVectorDistance::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorDistance::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = distance(" + p_input_vars[0] + ", " + p_input_vars[1] + ");\n";
 }
 
@@ -4618,11 +4618,11 @@ int VisualShaderNodeVectorRefract::get_output_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorRefract::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorRefract::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeVectorRefract::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorRefract::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = refract(" + p_input_vars[0] + ", " + p_input_vars[1] + ", " + p_input_vars[2] + ");\n";
 }
 
@@ -4727,7 +4727,7 @@ VisualShaderNodeMix::PortType VisualShaderNodeMix::get_output_port_type(int p_po
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeMix::get_output_port_name(int p_port) const {
+String VisualShaderNodeMix::get_output_port_name(int) const {
 	return "mix";
 }
 
@@ -4783,7 +4783,7 @@ VisualShaderNodeMix::OpType VisualShaderNodeMix::get_op_type() const {
 	return op_type;
 }
 
-String VisualShaderNodeMix::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeMix::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = mix(" + p_input_vars[0] + ", " + p_input_vars[1] + ", " + p_input_vars[2] + ");\n";
 }
 
@@ -4835,7 +4835,7 @@ int VisualShaderNodeVectorCompose::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVectorCompose::PortType VisualShaderNodeVectorCompose::get_input_port_type(int p_port) const {
+VisualShaderNodeVectorCompose::PortType VisualShaderNodeVectorCompose::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
@@ -4881,7 +4881,7 @@ int VisualShaderNodeVectorCompose::get_output_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorCompose::get_output_port_name(int p_port) const {
+String VisualShaderNodeVectorCompose::get_output_port_name(int) const {
 	return "vec";
 }
 
@@ -4925,7 +4925,7 @@ void VisualShaderNodeVectorCompose::set_op_type(OpType p_op_type) {
 	emit_changed();
 }
 
-String VisualShaderNodeVectorCompose::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorCompose::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D: {
@@ -4959,7 +4959,7 @@ int VisualShaderNodeTransformCompose::get_input_port_count() const {
 	return 4;
 }
 
-VisualShaderNodeTransformCompose::PortType VisualShaderNodeTransformCompose::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformCompose::PortType VisualShaderNodeTransformCompose::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
@@ -4979,15 +4979,15 @@ int VisualShaderNodeTransformCompose::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformCompose::PortType VisualShaderNodeTransformCompose::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformCompose::PortType VisualShaderNodeTransformCompose::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformCompose::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformCompose::get_output_port_name(int) const {
 	return "xform";
 }
 
-String VisualShaderNodeTransformCompose::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformCompose::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = mat4(vec4(" + p_input_vars[0] + ", 0.0), vec4(" + p_input_vars[1] + ", 0.0), vec4(" + p_input_vars[2] + ", 0.0), vec4(" + p_input_vars[3] + ", 1.0));\n";
 }
 
@@ -5007,7 +5007,7 @@ int VisualShaderNodeVectorDecompose::get_input_port_count() const {
 	return 1;
 }
 
-String VisualShaderNodeVectorDecompose::get_input_port_name(int p_port) const {
+String VisualShaderNodeVectorDecompose::get_input_port_name(int) const {
 	return "vec";
 }
 
@@ -5025,7 +5025,7 @@ int VisualShaderNodeVectorDecompose::get_output_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVectorDecompose::PortType VisualShaderNodeVectorDecompose::get_output_port_type(int p_port) const {
+VisualShaderNodeVectorDecompose::PortType VisualShaderNodeVectorDecompose::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
@@ -5089,7 +5089,7 @@ void VisualShaderNodeVectorDecompose::set_op_type(OpType p_op_type) {
 	emit_changed();
 }
 
-String VisualShaderNodeVectorDecompose::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVectorDecompose::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D: {
@@ -5127,11 +5127,11 @@ int VisualShaderNodeTransformDecompose::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformDecompose::PortType VisualShaderNodeTransformDecompose::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformDecompose::PortType VisualShaderNodeTransformDecompose::get_input_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformDecompose::get_input_port_name(int p_port) const {
+String VisualShaderNodeTransformDecompose::get_input_port_name(int) const {
 	return "xform";
 }
 
@@ -5139,7 +5139,7 @@ int VisualShaderNodeTransformDecompose::get_output_port_count() const {
 	return 4;
 }
 
-VisualShaderNodeTransformDecompose::PortType VisualShaderNodeTransformDecompose::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformDecompose::PortType VisualShaderNodeTransformDecompose::get_output_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
@@ -5155,7 +5155,7 @@ String VisualShaderNodeTransformDecompose::get_output_port_name(int p_port) cons
 	}
 }
 
-String VisualShaderNodeTransformDecompose::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformDecompose::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	" + p_output_vars[0] + " = " + p_input_vars[0] + "[0].xyz;\n";
 	code += "	" + p_output_vars[1] + " = " + p_input_vars[0] + "[1].xyz;\n";
@@ -5178,11 +5178,11 @@ int VisualShaderNodeFloatParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeFloatParameter::PortType VisualShaderNodeFloatParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeFloatParameter::PortType VisualShaderNodeFloatParameter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeFloatParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5190,15 +5190,15 @@ int VisualShaderNodeFloatParameter::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFloatParameter::PortType VisualShaderNodeFloatParameter::get_output_port_type(int p_port) const {
+VisualShaderNodeFloatParameter::PortType VisualShaderNodeFloatParameter::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFloatParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeFloatParameter::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeFloatParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeFloatParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = "";
 	bool add_comma = true;
 	if (hint == HINT_RANGE) {
@@ -5224,7 +5224,7 @@ String VisualShaderNodeFloatParameter::generate_global(Shader::Mode p_mode, Visu
 	return code;
 }
 
-String VisualShaderNodeFloatParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFloatParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5341,7 +5341,7 @@ void VisualShaderNodeFloatParameter::_bind_methods() {
 	BIND_ENUM_CONSTANT(HINT_MAX);
 }
 
-bool VisualShaderNodeFloatParameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeFloatParameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -5376,11 +5376,11 @@ int VisualShaderNodeIntParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeIntParameter::PortType VisualShaderNodeIntParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeIntParameter::PortType VisualShaderNodeIntParameter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeIntParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5388,15 +5388,15 @@ int VisualShaderNodeIntParameter::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIntParameter::PortType VisualShaderNodeIntParameter::get_output_port_type(int p_port) const {
+VisualShaderNodeIntParameter::PortType VisualShaderNodeIntParameter::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_INT;
 }
 
-String VisualShaderNodeIntParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeIntParameter::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
-String VisualShaderNodeIntParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeIntParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = "";
 	bool add_comma = true;
 	if (hint == HINT_RANGE) {
@@ -5436,7 +5436,7 @@ String VisualShaderNodeIntParameter::generate_global(Shader::Mode p_mode, Visual
 	return code;
 }
 
-String VisualShaderNodeIntParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIntParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5570,7 +5570,7 @@ void VisualShaderNodeIntParameter::_bind_methods() {
 	BIND_ENUM_CONSTANT(HINT_MAX);
 }
 
-bool VisualShaderNodeIntParameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeIntParameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -5608,11 +5608,11 @@ int VisualShaderNodeUIntParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeUIntParameter::PortType VisualShaderNodeUIntParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeUIntParameter::PortType VisualShaderNodeUIntParameter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeUIntParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5620,15 +5620,15 @@ int VisualShaderNodeUIntParameter::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeUIntParameter::PortType VisualShaderNodeUIntParameter::get_output_port_type(int p_port) const {
+VisualShaderNodeUIntParameter::PortType VisualShaderNodeUIntParameter::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR_UINT;
 }
 
-String VisualShaderNodeUIntParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeUIntParameter::get_output_port_name(int) const {
 	return ""; // No output port means the editor will be used as port.
 }
 
-String VisualShaderNodeUIntParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeUIntParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform uint " + get_parameter_name();
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(": instance_index(%d)", get_instance_index());
@@ -5640,7 +5640,7 @@ String VisualShaderNodeUIntParameter::generate_global(Shader::Mode p_mode, Visua
 	return code;
 }
 
-String VisualShaderNodeUIntParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeUIntParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5687,7 +5687,7 @@ void VisualShaderNodeUIntParameter::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "default_value"), "set_default_value", "get_default_value");
 }
 
-bool VisualShaderNodeUIntParameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeUIntParameter::is_qualifier_supported(Qualifier) const {
 	return true; // All qualifiers are supported.
 }
 
@@ -5714,11 +5714,11 @@ int VisualShaderNodeBooleanParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeBooleanParameter::PortType VisualShaderNodeBooleanParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeBooleanParameter::PortType VisualShaderNodeBooleanParameter::get_input_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
-String VisualShaderNodeBooleanParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeBooleanParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5726,11 +5726,11 @@ int VisualShaderNodeBooleanParameter::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeBooleanParameter::PortType VisualShaderNodeBooleanParameter::get_output_port_type(int p_port) const {
+VisualShaderNodeBooleanParameter::PortType VisualShaderNodeBooleanParameter::get_output_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
-String VisualShaderNodeBooleanParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeBooleanParameter::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
@@ -5758,7 +5758,7 @@ bool VisualShaderNodeBooleanParameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeBooleanParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeBooleanParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform bool " + get_parameter_name();
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(": instance_index(%d)", get_instance_index());
@@ -5774,7 +5774,7 @@ String VisualShaderNodeBooleanParameter::generate_global(Shader::Mode p_mode, Vi
 	return code;
 }
 
-String VisualShaderNodeBooleanParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeBooleanParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5797,7 +5797,7 @@ void VisualShaderNodeBooleanParameter::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "default_value"), "set_default_value", "get_default_value");
 }
 
-bool VisualShaderNodeBooleanParameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeBooleanParameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -5824,11 +5824,11 @@ int VisualShaderNodeColorParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeColorParameter::PortType VisualShaderNodeColorParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeColorParameter::PortType VisualShaderNodeColorParameter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeColorParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeColorParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5840,7 +5840,7 @@ VisualShaderNodeColorParameter::PortType VisualShaderNodeColorParameter::get_out
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeColorParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeColorParameter::get_output_port_name(int) const {
 	return "color";
 }
 
@@ -5868,7 +5868,7 @@ Color VisualShaderNodeColorParameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeColorParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeColorParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform vec4 " + get_parameter_name() + " : source_color";
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(", instance_index(%d)", get_instance_index());
@@ -5880,7 +5880,7 @@ String VisualShaderNodeColorParameter::generate_global(Shader::Mode p_mode, Visu
 	return code;
 }
 
-String VisualShaderNodeColorParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeColorParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5899,7 +5899,7 @@ void VisualShaderNodeColorParameter::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::COLOR, "default_value"), "set_default_value", "get_default_value");
 }
 
-bool VisualShaderNodeColorParameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeColorParameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -5926,11 +5926,11 @@ int VisualShaderNodeVec2Parameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec2Parameter::PortType VisualShaderNodeVec2Parameter::get_input_port_type(int p_port) const {
+VisualShaderNodeVec2Parameter::PortType VisualShaderNodeVec2Parameter::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeVec2Parameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec2Parameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -5942,7 +5942,7 @@ VisualShaderNodeVec2Parameter::PortType VisualShaderNodeVec2Parameter::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec2Parameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec2Parameter::get_output_port_name(int) const {
 	return "vector";
 }
 
@@ -5964,7 +5964,7 @@ Vector2 VisualShaderNodeVec2Parameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeVec2Parameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeVec2Parameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform vec2 " + get_parameter_name();
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(": instance_index(%d)", get_instance_index());
@@ -5976,7 +5976,7 @@ String VisualShaderNodeVec2Parameter::generate_global(Shader::Mode p_mode, Visua
 	return code;
 }
 
-String VisualShaderNodeVec2Parameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec2Parameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -5999,7 +5999,7 @@ bool VisualShaderNodeVec2Parameter::is_use_prop_slots() const {
 	return true;
 }
 
-bool VisualShaderNodeVec2Parameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeVec2Parameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -6026,11 +6026,11 @@ int VisualShaderNodeVec3Parameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec3Parameter::PortType VisualShaderNodeVec3Parameter::get_input_port_type(int p_port) const {
+VisualShaderNodeVec3Parameter::PortType VisualShaderNodeVec3Parameter::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
-String VisualShaderNodeVec3Parameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec3Parameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -6042,7 +6042,7 @@ VisualShaderNodeVec3Parameter::PortType VisualShaderNodeVec3Parameter::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec3Parameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec3Parameter::get_output_port_name(int) const {
 	return "vector";
 }
 
@@ -6064,7 +6064,7 @@ Vector3 VisualShaderNodeVec3Parameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeVec3Parameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeVec3Parameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform vec3 " + get_parameter_name();
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(": instance_index(%d)", get_instance_index());
@@ -6076,7 +6076,7 @@ String VisualShaderNodeVec3Parameter::generate_global(Shader::Mode p_mode, Visua
 	return code;
 }
 
-String VisualShaderNodeVec3Parameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec3Parameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -6099,7 +6099,7 @@ bool VisualShaderNodeVec3Parameter::is_use_prop_slots() const {
 	return true;
 }
 
-bool VisualShaderNodeVec3Parameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeVec3Parameter::is_qualifier_supported(Qualifier) const {
 	return true; // all qualifiers are supported
 }
 
@@ -6126,11 +6126,11 @@ int VisualShaderNodeVec4Parameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeVec4Parameter::PortType VisualShaderNodeVec4Parameter::get_input_port_type(int p_port) const {
+VisualShaderNodeVec4Parameter::PortType VisualShaderNodeVec4Parameter::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_4D;
 }
 
-String VisualShaderNodeVec4Parameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeVec4Parameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -6142,7 +6142,7 @@ VisualShaderNodeVec4Parameter::PortType VisualShaderNodeVec4Parameter::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_4D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeVec4Parameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeVec4Parameter::get_output_port_name(int) const {
 	return "vector";
 }
 
@@ -6164,7 +6164,7 @@ Vector4 VisualShaderNodeVec4Parameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeVec4Parameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeVec4Parameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform vec4 " + get_parameter_name();
 	if (get_qualifier() == QUAL_INSTANCE_INDEX) {
 		code += vformat(": instance_index(%d)", get_instance_index());
@@ -6176,7 +6176,7 @@ String VisualShaderNodeVec4Parameter::generate_global(Shader::Mode p_mode, Visua
 	return code;
 }
 
-String VisualShaderNodeVec4Parameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeVec4Parameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -6199,7 +6199,7 @@ bool VisualShaderNodeVec4Parameter::is_use_prop_slots() const {
 	return true;
 }
 
-bool VisualShaderNodeVec4Parameter::is_qualifier_supported(Qualifier p_qual) const {
+bool VisualShaderNodeVec4Parameter::is_qualifier_supported(Qualifier) const {
 	return true; // All qualifiers are supported.
 }
 
@@ -6226,11 +6226,11 @@ int VisualShaderNodeTransformParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeTransformParameter::PortType VisualShaderNodeTransformParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeTransformParameter::PortType VisualShaderNodeTransformParameter::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_3D;
 }
 
-String VisualShaderNodeTransformParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeTransformParameter::get_input_port_name(int) const {
 	return String();
 }
 
@@ -6238,11 +6238,11 @@ int VisualShaderNodeTransformParameter::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTransformParameter::PortType VisualShaderNodeTransformParameter::get_output_port_type(int p_port) const {
+VisualShaderNodeTransformParameter::PortType VisualShaderNodeTransformParameter::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeTransformParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeTransformParameter::get_output_port_name(int) const {
 	return ""; //no output port means the editor will be used as port
 }
 
@@ -6264,7 +6264,7 @@ Transform3D VisualShaderNodeTransformParameter::get_default_value() const {
 	return default_value;
 }
 
-String VisualShaderNodeTransformParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTransformParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform mat4 " + get_parameter_name();
 	if (default_value_enabled) {
 		Vector3 row0 = default_value.basis.rows[0];
@@ -6277,7 +6277,7 @@ String VisualShaderNodeTransformParameter::generate_global(Shader::Mode p_mode, 
 	return code;
 }
 
-String VisualShaderNodeTransformParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTransformParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	return "	" + p_output_vars[0] + " = " + get_parameter_name() + ";\n";
 }
 
@@ -6463,11 +6463,11 @@ int VisualShaderNodeTextureParameter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeTextureParameter::PortType VisualShaderNodeTextureParameter::get_input_port_type(int p_port) const {
+VisualShaderNodeTextureParameter::PortType VisualShaderNodeTextureParameter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeTextureParameter::get_input_port_name(int p_port) const {
+String VisualShaderNodeTextureParameter::get_input_port_name(int) const {
 	return "";
 }
 
@@ -6484,7 +6484,7 @@ VisualShaderNodeTextureParameter::PortType VisualShaderNodeTextureParameter::get
 	}
 }
 
-String VisualShaderNodeTextureParameter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTextureParameter::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *, bool) const {
 	return "";
 }
 
@@ -6728,7 +6728,7 @@ String VisualShaderNodeTexture2DParameter::get_output_port_name(int p_port) cons
 	}
 }
 
-String VisualShaderNodeTexture2DParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTexture2DParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform sampler2D " + get_parameter_name();
 	code += get_sampler_hint(texture_type, color_default, texture_filter, texture_repeat, texture_source);
 	code += ";\n";
@@ -6787,7 +6787,7 @@ String VisualShaderNodeTextureParameterTriplanar::get_output_port_name(int p_por
 	}
 }
 
-String VisualShaderNodeTextureParameterTriplanar::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeTextureParameterTriplanar::generate_global_per_node(Shader::Mode p_mode, int) const {
 	String code;
 
 	code += "// " + get_caption() + "\n";
@@ -6836,7 +6836,7 @@ String VisualShaderNodeTextureParameterTriplanar::generate_global_per_node(Shade
 	return code;
 }
 
-String VisualShaderNodeTextureParameterTriplanar::generate_global_per_func(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTextureParameterTriplanar::generate_global_per_func(Shader::Mode, VisualShader::Type p_type, int) const {
 	String code;
 
 	if (p_type == VisualShader::TYPE_VERTEX) {
@@ -6852,14 +6852,14 @@ String VisualShaderNodeTextureParameterTriplanar::generate_global_per_func(Shade
 	return code;
 }
 
-String VisualShaderNodeTextureParameterTriplanar::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTextureParameterTriplanar::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform sampler2D " + get_parameter_name();
 	code += get_sampler_hint(texture_type, color_default, texture_filter, texture_repeat, texture_source);
 	code += ";\n";
 	return code;
 }
 
-String VisualShaderNodeTextureParameterTriplanar::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTextureParameterTriplanar::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
 	String id = get_parameter_name();
 
 	String code;
@@ -6885,7 +6885,7 @@ String VisualShaderNodeTextureParameterTriplanar::generate_code(Shader::Mode p_m
 	return code;
 }
 
-bool VisualShaderNodeTextureParameterTriplanar::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeTextureParameterTriplanar::is_input_port_default(int p_port, Shader::Mode) const {
 	if (p_port == 0) {
 		return true;
 	} else if (p_port == 1) {
@@ -6900,11 +6900,11 @@ String VisualShaderNodeTexture2DArrayParameter::get_caption() const {
 	return "Texture2DArrayParameter";
 }
 
-String VisualShaderNodeTexture2DArrayParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeTexture2DArrayParameter::get_output_port_name(int) const {
 	return "sampler2DArray";
 }
 
-String VisualShaderNodeTexture2DArrayParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTexture2DArrayParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform sampler2DArray " + get_parameter_name();
 	code += get_sampler_hint(texture_type, color_default, texture_filter, texture_repeat, texture_source);
 	code += ";\n";
@@ -6917,11 +6917,11 @@ String VisualShaderNodeTexture3DParameter::get_caption() const {
 	return "Texture3DParameter";
 }
 
-String VisualShaderNodeTexture3DParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeTexture3DParameter::get_output_port_name(int) const {
 	return "sampler3D";
 }
 
-String VisualShaderNodeTexture3DParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeTexture3DParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform sampler3D " + get_parameter_name();
 	code += get_sampler_hint(texture_type, color_default, texture_filter, texture_repeat, texture_source);
 	code += ";\n";
@@ -6934,11 +6934,11 @@ String VisualShaderNodeCubemapParameter::get_caption() const {
 	return "CubemapParameter";
 }
 
-String VisualShaderNodeCubemapParameter::get_output_port_name(int p_port) const {
+String VisualShaderNodeCubemapParameter::get_output_port_name(int) const {
 	return "samplerCube";
 }
 
-String VisualShaderNodeCubemapParameter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeCubemapParameter::generate_global(Shader::Mode, VisualShader::Type, int) const {
 	String code = _get_qual_str() + "uniform samplerCube " + get_parameter_name();
 	code += get_sampler_hint(texture_type, color_default, texture_filter, texture_repeat, texture_source);
 	code += ";\n";
@@ -6989,11 +6989,11 @@ VisualShaderNodeIf::PortType VisualShaderNodeIf::get_output_port_type(int p_port
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeIf::get_output_port_name(int p_port) const {
+String VisualShaderNodeIf::get_output_port_name(int) const {
 	return "result";
 }
 
-String VisualShaderNodeIf::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIf::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	if(abs(" + p_input_vars[0] + " - " + p_input_vars[1] + ") < " + p_input_vars[2] + ")\n"; // abs(a - b) < tolerance eg. a == b
 	code += "	{\n";
@@ -7096,7 +7096,7 @@ VisualShaderNodeSwitch::PortType VisualShaderNodeSwitch::get_output_port_type(in
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeSwitch::get_output_port_name(int p_port) const {
+String VisualShaderNodeSwitch::get_output_port_name(int) const {
 	return "result";
 }
 
@@ -7169,7 +7169,7 @@ void VisualShaderNodeSwitch::_bind_methods() { // static
 	BIND_ENUM_CONSTANT(OP_TYPE_MAX);
 }
 
-String VisualShaderNodeSwitch::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeSwitch::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	bool use_mix = false;
 	switch (op_type) {
 		case OP_TYPE_FLOAT: {
@@ -7252,11 +7252,11 @@ int VisualShaderNodeFresnel::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeFresnel::PortType VisualShaderNodeFresnel::get_output_port_type(int p_port) const {
+VisualShaderNodeFresnel::PortType VisualShaderNodeFresnel::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeFresnel::get_output_port_name(int p_port) const {
+String VisualShaderNodeFresnel::get_output_port_name(int) const {
 	return "result";
 }
 
@@ -7267,7 +7267,7 @@ bool VisualShaderNodeFresnel::is_generate_input_var(int p_port) const {
 	return true;
 }
 
-String VisualShaderNodeFresnel::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeFresnel::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
 	String normal;
 	String view;
 	if (p_input_vars[0].is_empty()) {
@@ -7328,11 +7328,11 @@ int VisualShaderNodeIs::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIs::PortType VisualShaderNodeIs::get_input_port_type(int p_port) const {
+VisualShaderNodeIs::PortType VisualShaderNodeIs::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeIs::get_input_port_name(int p_port) const {
+String VisualShaderNodeIs::get_input_port_name(int) const {
 	return "";
 }
 
@@ -7340,15 +7340,15 @@ int VisualShaderNodeIs::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeIs::PortType VisualShaderNodeIs::get_output_port_type(int p_port) const {
+VisualShaderNodeIs::PortType VisualShaderNodeIs::get_output_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
-String VisualShaderNodeIs::get_output_port_name(int p_port) const {
+String VisualShaderNodeIs::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeIs::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeIs::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *functions[FUNC_MAX] = {
 		"isinf($)",
 		"isnan($)"
@@ -7406,7 +7406,7 @@ int VisualShaderNodeCompare::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeCompare::PortType VisualShaderNodeCompare::get_input_port_type(int p_port) const {
+VisualShaderNodeCompare::PortType VisualShaderNodeCompare::get_input_port_type(int) const {
 	switch (comparison_type) {
 		case CTYPE_SCALAR:
 			return PORT_TYPE_SCALAR;
@@ -7444,7 +7444,7 @@ int VisualShaderNodeCompare::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeCompare::PortType VisualShaderNodeCompare::get_output_port_type(int p_port) const {
+VisualShaderNodeCompare::PortType VisualShaderNodeCompare::get_output_port_type(int) const {
 	return PORT_TYPE_BOOLEAN;
 }
 
@@ -7455,7 +7455,7 @@ String VisualShaderNodeCompare::get_output_port_name(int p_port) const {
 	return "";
 }
 
-String VisualShaderNodeCompare::get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const {
+String VisualShaderNodeCompare::get_warning(Shader::Mode, VisualShader::Type) const {
 	if (comparison_type == CTYPE_BOOLEAN || comparison_type == CTYPE_TRANSFORM) {
 		if (func > FUNC_NOT_EQUAL) {
 			return RTR("Invalid comparison function for that type.");
@@ -7464,7 +7464,7 @@ String VisualShaderNodeCompare::get_warning(Shader::Mode p_mode, VisualShader::T
 	return "";
 }
 
-String VisualShaderNodeCompare::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeCompare::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *operators[FUNC_MAX] = {
 		"==",
 		"!=",
@@ -7681,7 +7681,7 @@ int VisualShaderNodeMultiplyAdd::get_input_port_count() const {
 	return 3;
 }
 
-VisualShaderNodeMultiplyAdd::PortType VisualShaderNodeMultiplyAdd::get_input_port_type(int p_port) const {
+VisualShaderNodeMultiplyAdd::PortType VisualShaderNodeMultiplyAdd::get_input_port_type(int) const {
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D:
 			return PORT_TYPE_VECTOR_2D;
@@ -7724,11 +7724,11 @@ VisualShaderNodeMultiplyAdd::PortType VisualShaderNodeMultiplyAdd::get_output_po
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeMultiplyAdd::get_output_port_name(int p_port) const {
+String VisualShaderNodeMultiplyAdd::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeMultiplyAdd::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeMultiplyAdd::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	if (OS::get_singleton()->get_current_rendering_method() == "gl_compatibility") {
 		return "	" + p_output_vars[0] + " = (" + p_input_vars[0] + " * " + p_input_vars[1] + ") + " + p_input_vars[2] + ";\n";
 	}
@@ -7807,11 +7807,11 @@ int VisualShaderNodeBillboard::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeBillboard::PortType VisualShaderNodeBillboard::get_input_port_type(int p_port) const {
+VisualShaderNodeBillboard::PortType VisualShaderNodeBillboard::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeBillboard::get_input_port_name(int p_port) const {
+String VisualShaderNodeBillboard::get_input_port_name(int) const {
 	return "";
 }
 
@@ -7819,15 +7819,15 @@ int VisualShaderNodeBillboard::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeBillboard::PortType VisualShaderNodeBillboard::get_output_port_type(int p_port) const {
+VisualShaderNodeBillboard::PortType VisualShaderNodeBillboard::get_output_port_type(int) const {
 	return PORT_TYPE_TRANSFORM;
 }
 
-String VisualShaderNodeBillboard::get_output_port_name(int p_port) const {
+String VisualShaderNodeBillboard::get_output_port_name(int) const {
 	return "model_view_matrix";
 }
 
-String VisualShaderNodeBillboard::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeBillboard::generate_code(Shader::Mode, VisualShader::Type, int, const String *, const String *p_output_vars, bool) const {
 	String code;
 
 	switch (billboard_type) {
@@ -7963,19 +7963,19 @@ int VisualShaderNodeDistanceFade::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeDistanceFade::PortType VisualShaderNodeDistanceFade::get_output_port_type(int p_port) const {
+VisualShaderNodeDistanceFade::PortType VisualShaderNodeDistanceFade::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeDistanceFade::get_output_port_name(int p_port) const {
+String VisualShaderNodeDistanceFade::get_output_port_name(int) const {
 	return "amount";
 }
 
-bool VisualShaderNodeDistanceFade::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeDistanceFade::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeDistanceFade::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeDistanceFade::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += vformat("	%s = clamp(smoothstep(%s, %s, length(VERTEX)), 0.0, 1.0);\n", p_output_vars[0], p_input_vars[0], p_input_vars[1]);
 	return code;
@@ -7996,11 +7996,11 @@ int VisualShaderNodeProximityFade::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeProximityFade::PortType VisualShaderNodeProximityFade::get_input_port_type(int p_port) const {
+VisualShaderNodeProximityFade::PortType VisualShaderNodeProximityFade::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeProximityFade::get_input_port_name(int p_port) const {
+String VisualShaderNodeProximityFade::get_input_port_name(int) const {
 	return "distance";
 }
 
@@ -8008,23 +8008,23 @@ int VisualShaderNodeProximityFade::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeProximityFade::PortType VisualShaderNodeProximityFade::get_output_port_type(int p_port) const {
+VisualShaderNodeProximityFade::PortType VisualShaderNodeProximityFade::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeProximityFade::get_output_port_name(int p_port) const {
+String VisualShaderNodeProximityFade::get_output_port_name(int) const {
 	return "fade";
 }
 
-bool VisualShaderNodeProximityFade::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeProximityFade::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeProximityFade::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeProximityFade::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	return "uniform sampler2D " + make_unique_id(p_type, p_id, "depth_tex") + " : hint_depth_texture;\n";
 }
 
-String VisualShaderNodeProximityFade::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeProximityFade::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 
@@ -8091,15 +8091,15 @@ int VisualShaderNodeRandomRange::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeRandomRange::PortType VisualShaderNodeRandomRange::get_output_port_type(int p_port) const {
+VisualShaderNodeRandomRange::PortType VisualShaderNodeRandomRange::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeRandomRange::get_output_port_name(int p_port) const {
+String VisualShaderNodeRandomRange::get_output_port_name(int) const {
 	return "value";
 }
 
-String VisualShaderNodeRandomRange::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeRandomRange::generate_global_per_node(Shader::Mode, int) const {
 	String code;
 
 	code += "\n\n";
@@ -8113,7 +8113,7 @@ String VisualShaderNodeRandomRange::generate_global_per_node(Shader::Mode p_mode
 	return code;
 }
 
-String VisualShaderNodeRandomRange::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeRandomRange::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	code += vformat("	%s = mix(%s, %s, hash_noise_range(%s).x);\n", p_output_vars[0], p_input_vars[1], p_input_vars[2], p_input_vars[0]);
@@ -8190,7 +8190,7 @@ int VisualShaderNodeRemap::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeRemap::PortType VisualShaderNodeRemap::get_output_port_type(int p_port) const {
+VisualShaderNodeRemap::PortType VisualShaderNodeRemap::get_output_port_type(int) const {
 	switch (op_type) {
 		case OP_TYPE_VECTOR_2D:
 		case OP_TYPE_VECTOR_2D_SCALAR:
@@ -8206,7 +8206,7 @@ VisualShaderNodeRemap::PortType VisualShaderNodeRemap::get_output_port_type(int 
 	}
 }
 
-String VisualShaderNodeRemap::get_output_port_name(int p_port) const {
+String VisualShaderNodeRemap::get_output_port_name(int) const {
 	return "value";
 }
 
@@ -8276,7 +8276,7 @@ VisualShaderNodeRemap::OpType VisualShaderNodeRemap::get_op_type() const {
 	return op_type;
 }
 
-String VisualShaderNodeRemap::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeRemap::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 	switch (op_type) {
@@ -8430,7 +8430,7 @@ bool VisualShaderNodeRotationByAxis::has_output_port_preview(int p_port) const {
 	return false;
 }
 
-String VisualShaderNodeRotationByAxis::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeRotationByAxis::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 	code += vformat("		float __angle = %s;\n", p_input_vars[1]);
@@ -8466,11 +8466,11 @@ int VisualShaderNodeReroute::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeReroute::PortType VisualShaderNodeReroute::get_input_port_type(int p_port) const {
+VisualShaderNodeReroute::PortType VisualShaderNodeReroute::get_input_port_type(int) const {
 	return input_port_type;
 }
 
-String VisualShaderNodeReroute::get_input_port_name(int p_port) const {
+String VisualShaderNodeReroute::get_input_port_name(int) const {
 	return String();
 }
 
@@ -8478,15 +8478,15 @@ int VisualShaderNodeReroute::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeReroute::PortType VisualShaderNodeReroute::get_output_port_type(int p_port) const {
+VisualShaderNodeReroute::PortType VisualShaderNodeReroute::get_output_port_type(int) const {
 	return input_port_type;
 }
 
-String VisualShaderNodeReroute::get_output_port_name(int p_port) const {
+String VisualShaderNodeReroute::get_output_port_name(int) const {
 	return String();
 }
 
-String VisualShaderNodeReroute::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeReroute::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	for (int i = 0; i < get_output_port_count(); i++) {
 		if (input_port_type == PORT_TYPE_SAMPLER) {

@@ -379,7 +379,7 @@ public:
 	virtual String generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview = false) const = 0;
 
 	virtual String get_warning(Shader::Mode p_mode, VisualShader::Type p_type) const;
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const { return true; }
+	virtual bool is_available([[maybe_unused]] Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const { return true; }
 
 	virtual Category get_category() const;
 };
@@ -959,7 +959,7 @@ public:
 	void set_varying_type(VisualShader::VaryingType p_varying_type);
 	VisualShader::VaryingType get_varying_type() const;
 
-	virtual bool is_available(Shader::Mode p_mode, VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL || p_mode == Shader::MODE_CANVAS_ITEM; }
+	virtual bool is_available(Shader::Mode p_mode, [[maybe_unused]] VisualShader::Type p_type) const override { return p_mode == Shader::MODE_SPATIAL || p_mode == Shader::MODE_CANVAS_ITEM; }
 };
 
 class VisualShaderNodeVaryingSetter : public VisualShaderNodeVarying {

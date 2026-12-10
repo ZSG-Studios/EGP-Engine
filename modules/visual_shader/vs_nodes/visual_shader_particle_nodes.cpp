@@ -55,7 +55,7 @@ String VisualShaderNodeParticleEmitter::get_output_port_name(int p_port) const {
 	return String();
 }
 
-bool VisualShaderNodeParticleEmitter::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeParticleEmitter::has_output_port_preview(int) const {
 	return false;
 }
 
@@ -104,7 +104,7 @@ int VisualShaderNodeParticleSphereEmitter::get_input_port_count() const {
 	return 2;
 }
 
-VisualShaderNodeParticleSphereEmitter::PortType VisualShaderNodeParticleSphereEmitter::get_input_port_type(int p_port) const {
+VisualShaderNodeParticleSphereEmitter::PortType VisualShaderNodeParticleSphereEmitter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
@@ -117,7 +117,7 @@ String VisualShaderNodeParticleSphereEmitter::get_input_port_name(int p_port) co
 	return String();
 }
 
-String VisualShaderNodeParticleSphereEmitter::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeParticleSphereEmitter::generate_global_per_node(Shader::Mode, int) const {
 	String code;
 
 	code += "vec2 __get_random_point_in_circle(inout uint seed, float radius, float inner_radius) {\n";
@@ -131,7 +131,7 @@ String VisualShaderNodeParticleSphereEmitter::generate_global_per_node(Shader::M
 	return code;
 }
 
-String VisualShaderNodeParticleSphereEmitter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleSphereEmitter::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	if (mode_2d) {
@@ -188,7 +188,7 @@ String VisualShaderNodeParticleBoxEmitter::get_input_port_name(int p_port) const
 	return String();
 }
 
-String VisualShaderNodeParticleBoxEmitter::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeParticleBoxEmitter::generate_global_per_node(Shader::Mode, int) const {
 	String code;
 
 	code += "vec2 __get_random_point_in_box2d(inout uint seed, vec2 extents) {\n";
@@ -204,7 +204,7 @@ String VisualShaderNodeParticleBoxEmitter::generate_global_per_node(Shader::Mode
 	return code;
 }
 
-String VisualShaderNodeParticleBoxEmitter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleBoxEmitter::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	if (mode_2d) {
 		code += "	" + p_output_vars[0] + " = __get_random_point_in_box2d(__seed, " + (p_input_vars[0].is_empty() ? (String)get_input_port_default_value(0) : p_input_vars[0]) + ");\n";
@@ -228,7 +228,7 @@ int VisualShaderNodeParticleRingEmitter::get_input_port_count() const {
 	return 3;
 }
 
-VisualShaderNodeParticleRingEmitter::PortType VisualShaderNodeParticleRingEmitter::get_input_port_type(int p_port) const {
+VisualShaderNodeParticleRingEmitter::PortType VisualShaderNodeParticleRingEmitter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
@@ -243,7 +243,7 @@ String VisualShaderNodeParticleRingEmitter::get_input_port_name(int p_port) cons
 	return String();
 }
 
-String VisualShaderNodeParticleRingEmitter::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeParticleRingEmitter::generate_global_per_node(Shader::Mode, int) const {
 	String code;
 
 	code += "vec2 __get_random_point_on_ring2d(inout uint seed, float radius, float inner_radius) {\n";
@@ -261,7 +261,7 @@ String VisualShaderNodeParticleRingEmitter::generate_global_per_node(Shader::Mod
 	return code;
 }
 
-String VisualShaderNodeParticleRingEmitter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleRingEmitter::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	if (mode_2d) {
@@ -335,15 +335,15 @@ int VisualShaderNodeParticleMeshEmitter::get_input_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeParticleBoxEmitter::PortType VisualShaderNodeParticleMeshEmitter::get_input_port_type(int p_port) const {
+VisualShaderNodeParticleBoxEmitter::PortType VisualShaderNodeParticleMeshEmitter::get_input_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeParticleMeshEmitter::get_input_port_name(int p_port) const {
+String VisualShaderNodeParticleMeshEmitter::get_input_port_name(int) const {
 	return String();
 }
 
-String VisualShaderNodeParticleMeshEmitter::generate_global(Shader::Mode p_mode, VisualShader::Type p_type, int p_id) const {
+String VisualShaderNodeParticleMeshEmitter::generate_global(Shader::Mode, VisualShader::Type p_type, int p_id) const {
 	String code;
 
 	if (is_output_port_connected(0)) { // position
@@ -390,7 +390,7 @@ String VisualShaderNodeParticleMeshEmitter::_generate_code(VisualShader::Type p_
 	return code;
 }
 
-String VisualShaderNodeParticleMeshEmitter::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleMeshEmitter::generate_code(Shader::Mode, VisualShader::Type p_type, int p_id, const String *, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 	code += "		int __scalar_ibuff = int(__rand_from_seed(__seed) * 65535.0) % " + itos(position_texture->get_width()) + ";\n";
@@ -788,11 +788,11 @@ VisualShaderNodeParticleMultiplyByAxisAngle::PortType VisualShaderNodeParticleMu
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeParticleMultiplyByAxisAngle::get_output_port_name(int p_port) const {
+String VisualShaderNodeParticleMultiplyByAxisAngle::get_output_port_name(int) const {
 	return "position";
 }
 
-String VisualShaderNodeParticleMultiplyByAxisAngle::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleMultiplyByAxisAngle::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	if (degrees_mode) {
 		code += "	" + p_output_vars[0] + " = __build_rotation_mat3(" + (p_input_vars[1].is_empty() ? ("vec3" + (String)get_input_port_default_value(1)) : p_input_vars[1]) + ", radians(" + (p_input_vars[2].is_empty() ? (String)get_input_port_default_value(2) : p_input_vars[2]) + ")) * " + (p_input_vars[0].is_empty() ? "vec3(0.0)" : p_input_vars[0]) + ";\n";
@@ -817,7 +817,7 @@ Vector<StringName> VisualShaderNodeParticleMultiplyByAxisAngle::get_editable_pro
 	return props;
 }
 
-bool VisualShaderNodeParticleMultiplyByAxisAngle::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeParticleMultiplyByAxisAngle::has_output_port_preview(int) const {
 	return false;
 }
 
@@ -869,11 +869,11 @@ String VisualShaderNodeParticleConeVelocity::get_output_port_name(int p_port) co
 	return String();
 }
 
-bool VisualShaderNodeParticleConeVelocity::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeParticleConeVelocity::has_output_port_preview(int) const {
 	return false;
 }
 
-String VisualShaderNodeParticleConeVelocity::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleConeVelocity::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 	code += "		float __radians = radians(" + (p_input_vars[1].is_empty() ? (String)get_input_port_default_value(1) : p_input_vars[1]) + ");\n";
@@ -940,7 +940,7 @@ VisualShaderNodeParticleRandomness::PortType VisualShaderNodeParticleRandomness:
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeParticleRandomness::get_output_port_name(int p_port) const {
+String VisualShaderNodeParticleRandomness::get_output_port_name(int) const {
 	return "random";
 }
 
@@ -981,11 +981,11 @@ String VisualShaderNodeParticleRandomness::get_input_port_name(int p_port) const
 	return String();
 }
 
-bool VisualShaderNodeParticleRandomness::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeParticleRandomness::is_input_port_default(int p_port, Shader::Mode) const {
 	return p_port == 0; // seed
 }
 
-String VisualShaderNodeParticleRandomness::generate_global_per_node(Shader::Mode p_mode, int p_id) const {
+String VisualShaderNodeParticleRandomness::generate_global_per_node(Shader::Mode, int) const {
 	String code;
 
 	code += "vec2 __randv2_range(inout uint seed, vec2 from, vec2 to) {\n";
@@ -1003,7 +1003,7 @@ String VisualShaderNodeParticleRandomness::generate_global_per_node(Shader::Mode
 	return code;
 }
 
-String VisualShaderNodeParticleRandomness::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleRandomness::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	static const char *func[(int)OP_TYPE_MAX] = { "__randf_range", "__randv2_range", "__randv3_range", "__randv4_range" };
 	return vformat("	%s = %s(%s, %s, %s);\n", p_output_vars[0], func[op_type], p_input_vars[0].is_empty() ? "__seed" : p_input_vars[0], p_input_vars[1].is_empty() ? (String)get_input_port_default_value(1) : p_input_vars[1], p_input_vars[2].is_empty() ? (String)get_input_port_default_value(2) : p_input_vars[2]);
 }
@@ -1041,7 +1041,7 @@ VisualShaderNodeParticleRandomness::OpType VisualShaderNodeParticleRandomness::g
 	return op_type;
 }
 
-bool VisualShaderNodeParticleRandomness::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeParticleRandomness::has_output_port_preview(int) const {
 	return false;
 }
 
@@ -1082,7 +1082,7 @@ VisualShaderNodeParticleAccelerator::PortType VisualShaderNodeParticleAccelerato
 	return p_port == 0 ? PORT_TYPE_VECTOR_3D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeParticleAccelerator::get_output_port_name(int p_port) const {
+String VisualShaderNodeParticleAccelerator::get_output_port_name(int) const {
 	return String();
 }
 
@@ -1112,7 +1112,7 @@ String VisualShaderNodeParticleAccelerator::get_input_port_name(int p_port) cons
 	return String();
 }
 
-String VisualShaderNodeParticleAccelerator::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleAccelerator::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 	code += "	{\n";
 	switch (mode) {
@@ -1150,7 +1150,7 @@ VisualShaderNodeParticleAccelerator::Mode VisualShaderNodeParticleAccelerator::g
 	return mode;
 }
 
-bool VisualShaderNodeParticleAccelerator::has_output_port_preview(int p_port) const {
+bool VisualShaderNodeParticleAccelerator::has_output_port_preview(int) const {
 	return false;
 }
 
@@ -1336,7 +1336,7 @@ bool VisualShaderNodeParticleOutput::is_port_separator(int p_index) const {
 	return false;
 }
 
-String VisualShaderNodeParticleOutput::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleOutput::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *, bool) const {
 	String code;
 	String tab = "	";
 
@@ -1503,11 +1503,11 @@ int VisualShaderNodeParticleEmit::get_output_port_count() const {
 	return 0;
 }
 
-VisualShaderNodeParticleEmit::PortType VisualShaderNodeParticleEmit::get_output_port_type(int p_port) const {
+VisualShaderNodeParticleEmit::PortType VisualShaderNodeParticleEmit::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeParticleEmit::get_output_port_name(int p_port) const {
+String VisualShaderNodeParticleEmit::get_output_port_name(int) const {
 	return String();
 }
 
@@ -1542,7 +1542,7 @@ bool VisualShaderNodeParticleEmit::is_generate_input_var(int p_port) const {
 	return true;
 }
 
-bool VisualShaderNodeParticleEmit::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeParticleEmit::is_input_port_default(int p_port, Shader::Mode) const {
 	switch (p_port) {
 		case 1:
 			return true;
@@ -1560,7 +1560,7 @@ bool VisualShaderNodeParticleEmit::is_input_port_default(int p_port, Shader::Mod
 	return false;
 }
 
-String VisualShaderNodeParticleEmit::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeParticleEmit::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *, bool) const {
 	String code;
 	String tab;
 	bool default_condition = false;

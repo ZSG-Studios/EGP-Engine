@@ -191,4 +191,4 @@ void initialize_visual_shader_module(ModuleInitializationLevel p_level) {
 	}
 }
 
-void uninitialize_visual_shader_module(ModuleInitializationLevel p_level) {}
+void uninitialize_visual_shader_module(ModuleInitializationLevel) {}

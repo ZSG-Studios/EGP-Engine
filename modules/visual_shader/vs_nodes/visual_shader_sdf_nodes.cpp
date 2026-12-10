@@ -40,11 +40,11 @@ int VisualShaderNodeSDFToScreenUV::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeSDFToScreenUV::PortType VisualShaderNodeSDFToScreenUV::get_input_port_type(int p_port) const {
+VisualShaderNodeSDFToScreenUV::PortType VisualShaderNodeSDFToScreenUV::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeSDFToScreenUV::get_input_port_name(int p_port) const {
+String VisualShaderNodeSDFToScreenUV::get_input_port_name(int) const {
 	return "sdf_pos";
 }
 
@@ -56,11 +56,11 @@ VisualShaderNodeSDFToScreenUV::PortType VisualShaderNodeSDFToScreenUV::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeSDFToScreenUV::get_output_port_name(int p_port) const {
+String VisualShaderNodeSDFToScreenUV::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeSDFToScreenUV::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeSDFToScreenUV::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "		" + p_output_vars[0] + " = sdf_to_screen_uv(" + (p_input_vars[0].is_empty() ? "vec2(0.0)" : p_input_vars[0]) + ");\n";
 }
 
@@ -74,11 +74,11 @@ int VisualShaderNodeScreenUVToSDF::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeScreenUVToSDF::PortType VisualShaderNodeScreenUVToSDF::get_input_port_type(int p_port) const {
+VisualShaderNodeScreenUVToSDF::PortType VisualShaderNodeScreenUVToSDF::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeScreenUVToSDF::get_input_port_name(int p_port) const {
+String VisualShaderNodeScreenUVToSDF::get_input_port_name(int) const {
 	return "uv";
 }
 
@@ -90,18 +90,18 @@ VisualShaderNodeScreenUVToSDF::PortType VisualShaderNodeScreenUVToSDF::get_outpu
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeScreenUVToSDF::get_output_port_name(int p_port) const {
+String VisualShaderNodeScreenUVToSDF::get_output_port_name(int) const {
 	return "";
 }
 
-bool VisualShaderNodeScreenUVToSDF::is_input_port_default(int p_port, Shader::Mode p_mode) const {
+bool VisualShaderNodeScreenUVToSDF::is_input_port_default(int p_port, Shader::Mode) const {
 	if (p_port == 0) {
 		return true;
 	}
 	return false;
 }
 
-String VisualShaderNodeScreenUVToSDF::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeScreenUVToSDF::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "		" + p_output_vars[0] + " = screen_uv_to_sdf(" + (p_input_vars[0].is_empty() ? "SCREEN_UV" : p_input_vars[0]) + ");\n";
 }
 
@@ -115,11 +115,11 @@ int VisualShaderNodeTextureSDF::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTextureSDF::PortType VisualShaderNodeTextureSDF::get_input_port_type(int p_port) const {
+VisualShaderNodeTextureSDF::PortType VisualShaderNodeTextureSDF::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeTextureSDF::get_input_port_name(int p_port) const {
+String VisualShaderNodeTextureSDF::get_input_port_name(int) const {
 	return "sdf_pos";
 }
 
@@ -127,15 +127,15 @@ int VisualShaderNodeTextureSDF::get_output_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTextureSDF::PortType VisualShaderNodeTextureSDF::get_output_port_type(int p_port) const {
+VisualShaderNodeTextureSDF::PortType VisualShaderNodeTextureSDF::get_output_port_type(int) const {
 	return PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeTextureSDF::get_output_port_name(int p_port) const {
+String VisualShaderNodeTextureSDF::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeTextureSDF::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTextureSDF::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "		" + p_output_vars[0] + " = texture_sdf(" + (p_input_vars[0].is_empty() ? "vec2(0.0)" : p_input_vars[0]) + ");\n";
 }
 
@@ -149,11 +149,11 @@ int VisualShaderNodeTextureSDFNormal::get_input_port_count() const {
 	return 1;
 }
 
-VisualShaderNodeTextureSDFNormal::PortType VisualShaderNodeTextureSDFNormal::get_input_port_type(int p_port) const {
+VisualShaderNodeTextureSDFNormal::PortType VisualShaderNodeTextureSDFNormal::get_input_port_type(int) const {
 	return PORT_TYPE_VECTOR_2D;
 }
 
-String VisualShaderNodeTextureSDFNormal::get_input_port_name(int p_port) const {
+String VisualShaderNodeTextureSDFNormal::get_input_port_name(int) const {
 	return "sdf_pos";
 }
 
@@ -165,11 +165,11 @@ VisualShaderNodeTextureSDFNormal::PortType VisualShaderNodeTextureSDFNormal::get
 	return p_port == 0 ? PORT_TYPE_VECTOR_2D : PORT_TYPE_SCALAR;
 }
 
-String VisualShaderNodeTextureSDFNormal::get_output_port_name(int p_port) const {
+String VisualShaderNodeTextureSDFNormal::get_output_port_name(int) const {
 	return "";
 }
 
-String VisualShaderNodeTextureSDFNormal::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeTextureSDFNormal::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	return "		" + p_output_vars[0] + " = texture_sdf_normal(" + (p_input_vars[0].is_empty() ? "vec2(0.0)" : p_input_vars[0]) + ");\n";
 }
 
@@ -225,7 +225,7 @@ String VisualShaderNodeSDFRaymarch::get_output_port_name(int p_port) const {
 	return String();
 }
 
-String VisualShaderNodeSDFRaymarch::generate_code(Shader::Mode p_mode, VisualShader::Type p_type, int p_id, const String *p_input_vars, const String *p_output_vars, bool p_for_preview) const {
+String VisualShaderNodeSDFRaymarch::generate_code(Shader::Mode, VisualShader::Type, int, const String *p_input_vars, const String *p_output_vars, bool) const {
 	String code;
 
 	code += "		{\n";
