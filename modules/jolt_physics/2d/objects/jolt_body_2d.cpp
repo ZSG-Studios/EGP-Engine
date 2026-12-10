@@ -788,9 +788,9 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 		jolt_settings->mUseManifoldReduction = !reports_contacts();
 		jolt_settings->mCollideKinematicVsNonDynamic = collide_kinematic_vs_non_dynamic;
 	} else {
+		// Jolt sets its contact-cache flag only when this changes, which is when reporting turns on or off: the request for
+		// that is made below, so snapshots see it.
 		space->get_body_iface().SetUseManifoldReduction(jolt_body->GetID(), !reports_contacts());
-		// It may set Jolt's contact-cache flag, which snapshots cannot see: keep the request here as well.
-		invalidate_contact_cache();
 		jolt_body->SetCollideKinematicVsNonDynamic(collide_kinematic_vs_non_dynamic);
 	}
 

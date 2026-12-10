@@ -425,6 +425,35 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 		CHECK_FALSE(box_object->is_contact_cache_invalid());
 	}
 
+	SUBCASE("Only turning contact reporting on or off requests a drop") {
+		// Jolt drops the cache only when manifold reduction changes; a script setting the count every frame keeps warm
+		// starting.
+		scope.server->body_set_max_contacts_reported(box, 4);
+		CHECK(box_object->is_contact_cache_invalid());
+		scope.step();
+
+		scope.server->body_set_max_contacts_reported(box, 4);
+		CHECK_FALSE(box_object->is_contact_cache_invalid());
+		scope.server->body_set_max_contacts_reported(box, 5);
+		CHECK_FALSE(box_object->is_contact_cache_invalid());
+		scope.server->body_set_max_contacts_reported(box, 0);
+		CHECK(box_object->is_contact_cache_invalid());
+	}
+
+	SUBCASE("A one-way change before the snapshot is pending again after the restore") {
+		scope.server->body_set_shape_as_one_way_collision(floor, 0, true, real_t(1.0));
+		const JoltBody2D *floor_object = jolt->get_body(floor);
+		REQUIRE(floor_object != nullptr);
+		CHECK(floor_object->is_contact_cache_invalid());
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		// After a step the contact listener may ask again for the one-way pair, so only the restore is checked.
+		scope.step();
+
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(floor_object->is_contact_cache_invalid());
+	}
+
 	SUBCASE("A scale change sets Jolt's own flag, which a restore replaces with the saved request") {
 		// Jolt's SetShape sets its contact-cache flag itself. Between steps after a restore, Jolt's flag is clear and the
 		// adapter's request is the snapshot's; the next step turns the request into Jolt's flag.
@@ -451,6 +480,11 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 			REQUIRE(jolt->space_restore(scope.space, snapshot));
 			CHECK_FALSE(jolt_flag());
 			CHECK(plank_object->is_contact_cache_invalid());
+
+			// The next step applies the restored request, as the original run's step applied the change's.
+			scope.step();
+			CHECK_FALSE(jolt_flag());
+			CHECK_FALSE(plank_object->is_contact_cache_invalid());
 		}
 
 		SUBCASE("Changed after the snapshot, so the restore rebuilds the shape back") {
@@ -554,40 +588,54 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		scope.server->free_rid(joint);
 	}
 
-	SUBCASE("A skewed static plank grooved or sprung to the box, and woken outside a restore") {
-		// The groove and damped spring keep their constraints through a restore as the pin does. Outside a restore the
-		// plank's shape change wakes the box jointed to it, as GodotBody2D::_shapes_changed (wakeup_neighbours) does.
-		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, skewed, scope.rectangle(Vector2(10, 10)));
-		scope.server->body_set_collision_layer(plank, 0);
-		scope.server->body_set_collision_mask(plank, 0);
+	SUBCASE("A static plank jointed to the box, with one or two shapes, and woken outside a restore") {
+		// Each joint keeps its constraint through a restore, and a two-shape plank comes back as the optimized compound it
+		// was, so the next step neither re-commits it nor wakes the box. Outside a restore the plank's shape change wakes
+		// the box jointed to it, as GodotBody2D::_shapes_changed (wakeup_neighbours) does. The plank is far from the box,
+		// so nothing else wakes it.
+		const Vector2 plank_origin(100, -40);
+		const Transform2D plank_skewed(Vector2(1, 0), Vector2(1, 1), plank_origin);
+		const Transform2D plank_plain(real_t(0.0), plank_origin);
 
-		for (int kind = 0; kind < 2; kind++) {
-			CAPTURE(kind);
-			const RID joint = scope.server->joint_create();
-			if (kind == 0) {
-				scope.server->joint_make_groove(joint, box_origin + Vector2(-10, 0), box_origin + Vector2(10, 0), box_origin, plank, box);
-			} else {
-				scope.server->joint_make_damped_spring(joint, box_origin + Vector2(5, 0), box_origin, plank, box);
+		for (int shape_count = 1; shape_count <= 2; shape_count++) {
+			for (int kind = 0; kind < 3; kind++) {
+				CAPTURE(shape_count);
+				CAPTURE(kind);
+				const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, plank_skewed, scope.rectangle(Vector2(10, 10)));
+				if (shape_count == 2) {
+					scope.server->body_add_shape(plank, scope.rectangle(Vector2(10, 5)), Transform2D(real_t(0.0), Vector2(0, 15)));
+				}
+				scope.server->body_set_collision_layer(plank, 0);
+				scope.server->body_set_collision_mask(plank, 0);
+
+				const RID joint = scope.server->joint_create();
+				if (kind == 0) {
+					scope.server->joint_make_pin(joint, plank_origin, plank, box);
+				} else if (kind == 1) {
+					scope.server->joint_make_groove(joint, box_origin + Vector2(-10, 0), box_origin + Vector2(10, 0), box_origin, plank, box);
+				} else {
+					scope.server->joint_make_damped_spring(joint, plank_origin, box_origin, plank, box);
+				}
+
+				scope.step(120);
+				REQUIRE(is_sleeping());
+				const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+				scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_plain);
+				CHECK_FALSE(is_sleeping());
+
+				REQUIRE(jolt->space_restore(scope.space, snapshot));
+				CHECK(is_sleeping());
+
+				scope.step();
+				CHECK(is_sleeping());
+
+				scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_plain);
+				CHECK(jolt->space_restore(scope.space, snapshot));
+				CHECK(is_sleeping());
+
+				scope.server->free_rid(joint);
 			}
-
-			scope.step(120);
-			REQUIRE(is_sleeping());
-			const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
-
-			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
-			CHECK_FALSE(is_sleeping());
-
-			REQUIRE(jolt->space_restore(scope.space, snapshot));
-			CHECK(is_sleeping());
-
-			scope.step();
-			CHECK(is_sleeping());
-
-			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
-			CHECK(jolt->space_restore(scope.space, snapshot));
-			CHECK(is_sleeping());
-
-			scope.server->free_rid(joint);
 		}
 	}
 

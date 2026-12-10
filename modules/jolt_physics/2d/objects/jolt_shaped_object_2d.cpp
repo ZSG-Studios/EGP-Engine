@@ -552,6 +552,18 @@ void JoltShapedObject2D::commit_shapes(bool p_optimize_compound) {
 		return;
 	}
 
+	// A restore rebuilds the shape at the snapshot's scale and skew, and of the snapshot's kind. The topology stamp checked
+	// that the current shape is the snapshot's kind: an optimized compound is rebuilt optimized at once, rather than
+	// queued for the next step, whose re-commit would wake and drop what the restore put back; a mutable one stays queued,
+	// as it was when the snapshot was taken.
+	if (restoring_shape && !p_optimize_compound && jolt_shape != nullptr) {
+		const JPH::Shape *current_root = jolt_shape;
+		if (current_root->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass) {
+			current_root = static_cast<const JPH::OffsetCenterOfMassShape *>(current_root)->GetInnerShape();
+		}
+		p_optimize_compound = current_root->GetSubType() != JPH::EShapeSubType::MutableCompound;
+	}
+
 	JPH::ShapeRefC new_shape = build_shapes(p_optimize_compound);
 	if (new_shape == jolt_shape) {
 		return;
