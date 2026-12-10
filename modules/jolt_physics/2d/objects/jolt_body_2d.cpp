@@ -243,6 +243,12 @@ void JoltBody2D::_shapes_committed() {
 void JoltBody2D::_space_changing() {
 	JoltShapedObject2D::_space_changing();
 
+	// A Jolt constraint must leave the space before its bodies do, so the joints drop their constraints here and make
+	// them again in _space_changed().
+	for (JoltJoint2D *joint : joints) {
+		joint->destroy();
+	}
+
 	sleep_initially = is_sleeping();
 
 	areas.clear();
@@ -258,6 +264,10 @@ void JoltBody2D::_space_changed() {
 
 	_update_group_filter();
 	_update_sleep_allowed();
+
+	for (JoltJoint2D *joint : joints) {
+		joint->rebuild();
+	}
 }
 
 void JoltBody2D::_transform_changed() {
@@ -274,6 +284,13 @@ JoltBody2D::JoltBody2D() :
 }
 
 JoltBody2D::~JoltBody2D() {
+	// Joints outlive their bodies: the server frees joint RIDs separately. Leave each joint inactive instead of pointing
+	// at this body. body_freed() changes this body's joint list, so walk a copy.
+	const LocalVector<JoltJoint2D *> joints_to_detach = joints;
+	for (JoltJoint2D *joint : joints_to_detach) {
+		joint->body_freed(this);
+	}
+
 	if (direct_state != nullptr) {
 		memdelete(direct_state);
 		direct_state = nullptr;
@@ -950,4 +967,17 @@ bool JoltBody2D::can_interact_with(const JoltBody2D &p_other) const {
 
 bool JoltBody2D::can_interact_with(const JoltArea2D &p_other) const {
 	return p_other.can_interact_with(*this);
+}
+
+// Defined with the body because it is the body's destructor that calls it (WP3 may move it to jolt_joint_2d.cpp).
+void JoltJoint2D::body_freed(JoltBody2D *p_body) {
+	destroy();
+
+	JoltBody2D *other_body = p_body == body_a ? body_b : body_a;
+	if (other_body != nullptr && other_body != p_body) {
+		other_body->remove_joint(this);
+	}
+
+	body_a = nullptr;
+	body_b = nullptr;
 }

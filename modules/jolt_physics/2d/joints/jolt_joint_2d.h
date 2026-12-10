@@ -91,5 +91,10 @@ public:
 	// Removes the Jolt constraint from its space; `rebuild` creates it again from the stored anchors.
 	void destroy();
 
+	// One of the joint's bodies is being freed (called from ~JoltBody2D, after the body left its space). The joint drops
+	// its constraint, leaves the other body's joint list and forgets both bodies: it stays a valid, inactive joint until
+	// its RID is made again or freed. rebuild() must do nothing while body_a is null.
+	void body_freed(JoltBody2D *p_body);
+
 	virtual void rebuild() {}
 };
