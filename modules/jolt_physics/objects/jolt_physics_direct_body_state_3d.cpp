@@ -63,7 +63,7 @@ Basis JoltPhysicsDirectBodyState3D::get_principal_inertia_axes() const {
 }
 
 real_t JoltPhysicsDirectBodyState3D::get_inverse_mass() const {
-	return 1.0 / body->get_mass();
+	return static_cast<real_t>(1.0 / body->get_mass());
 }
 
 Vector3 JoltPhysicsDirectBodyState3D::get_inverse_inertia() const {

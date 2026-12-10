@@ -57,7 +57,7 @@ public:
 	}
 
 	int get_hit_count() const {
-		return hits.size();
+		return static_cast<int>(hits.size());
 	}
 
 	const Hit &get_hit(int p_index) const {
@@ -128,7 +128,7 @@ public:
 	}
 
 	int get_hit_count() const {
-		return hits.size();
+		return static_cast<int>(hits.size());
 	}
 
 	const Hit &get_hit(int p_index) const {
@@ -211,7 +211,7 @@ public:
 	}
 
 	int get_hit_count() const {
-		return hits.size();
+		return static_cast<int>(hits.size());
 	}
 
 	const Hit &get_hit(int p_index) const {

@@ -1476,7 +1476,7 @@ real_t JoltPhysicsServer3D::slider_joint_get_param(RID p_joint, PS3DE::SliderJoi
 	ERR_FAIL_COND_V(joint->get_type() != PS3DE::JOINT_TYPE_SLIDER, 0.0);
 	const JoltSliderJoint3D *slider_joint = static_cast<const JoltSliderJoint3D *>(joint);
 
-	return slider_joint->get_param(p_param);
+	return static_cast<real_t>(slider_joint->get_param(p_param));
 }
 
 void JoltPhysicsServer3D::joint_make_cone_twist(RID p_joint, RID p_body_a, const Transform3D &p_local_ref_a, RID p_body_b, const Transform3D &p_local_ref_b) {

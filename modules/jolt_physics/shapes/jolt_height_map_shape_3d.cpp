@@ -83,7 +83,7 @@ JPH::ShapeRefC JoltHeightMapShape3D::_build_height_field() const {
 	// Z-axis to get the desired triangulation and reverse the rows to undo the mirroring.
 
 	LocalVector<float> heights_rev;
-	heights_rev.resize(heights.size());
+	heights_rev.resize(static_cast<uint32_t>(heights.size()));
 
 	const real_t *heights_ptr = heights.ptr();
 	float *heights_rev_ptr = heights_rev.ptr();

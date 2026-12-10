@@ -145,8 +145,8 @@ JPH::SoftBodySharedSettings *JoltSoftBody3D::_create_shared_settings() {
 
 	HashMap<Vector3, int> vertex_to_physics;
 
-	const int mesh_vertex_count = mesh_vertices.size();
-	const int mesh_index_count = mesh_indices.size();
+	const int mesh_vertex_count = static_cast<int>(mesh_vertices.size());
+	const int mesh_index_count = static_cast<int>(mesh_indices.size());
 
 	mesh_to_physics.resize(mesh_vertex_count);
 	for (int &index : mesh_to_physics) {
@@ -540,7 +540,7 @@ void JoltSoftBody3D::apply_central_impulse(const Vector3 &p_impulse) {
 	JPH::SoftBodyMotionProperties &motion_properties = static_cast<JPH::SoftBodyMotionProperties &>(*jolt_body->GetMotionPropertiesUnchecked());
 	JPH::Array<JPH::SoftBodyVertex> &physics_vertices = motion_properties.GetVertices();
 
-	const JPH::Vec3 impulse = to_jolt(p_impulse) / physics_vertices.size();
+	const JPH::Vec3 impulse = to_jolt(p_impulse) / static_cast<float>(physics_vertices.size());
 
 	for (JPH::SoftBodyVertex &physics_vertex : physics_vertices) {
 		if (physics_vertex.mInvMass > 0.0f) {
