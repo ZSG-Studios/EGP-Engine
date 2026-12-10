@@ -48,12 +48,25 @@ class TestProjectSettingsInternalsAccessor {
 public:
 	static String &resource_path();
 
-	// Everything ProjectSettings::setup() can change: every ProjectSettings member (the settings themselves, res://,
-	// features, autoloads, groups, ...) and the Compression levels it reads from them.
+	// Everything ProjectSettings::setup() can change: the settings themselves, res://, features, autoloads, groups and
+	// the other ProjectSettings members, and the Compression levels it reads from them. The change tracking
+	// (is_changed, changed_settings, _version) is not rolled back: the restored settings are reported as changed. A
+	// resource pack setup() mounts from beside the executable is not supported.
 	struct State;
 	static State *save_state();
 	static void restore_state(const State &p_state);
 	static void free_state(State *p_state);
+
+private:
+	// Copies the Array and Dictionary values of a props map (ProjectSettings::props), which are shared by reference, so
+	// a change made in place during the test touches neither the snapshot nor the restored settings.
+	template <typename TProps>
+	static void duplicate_props(TProps &r_props) {
+		for (auto &E : r_props) {
+			E.value.variant = E.value.variant.duplicate(true);
+			E.value.initial = E.value.initial.duplicate(true);
+		}
+	}
 };
 
 // Puts back all of ProjectSettings' state (TestProjectSettingsInternalsAccessor::State) when it goes out of scope,

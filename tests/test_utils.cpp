@@ -59,9 +59,6 @@ String &TestProjectSettingsInternalsAccessor::resource_path() {
 }
 
 struct TestProjectSettingsInternalsAccessor::State {
-	bool is_changed = false;
-	uint32_t version = 0;
-	HashSet<StringName> changed_settings;
 	int last_order = 0;
 	int last_builtin_order = 0;
 	uint64_t last_save_time = 0;
@@ -95,13 +92,11 @@ struct TestProjectSettingsInternalsAccessor::State {
 TestProjectSettingsInternalsAccessor::State *TestProjectSettingsInternalsAccessor::save_state() {
 	const ProjectSettings *ps = ProjectSettings::get_singleton();
 	State *state = memnew(State);
-	state->is_changed = ps->is_changed;
-	state->version = ps->_version;
-	state->changed_settings = ps->changed_settings;
 	state->last_order = ps->last_order;
 	state->last_builtin_order = ps->last_builtin_order;
 	state->last_save_time = ps->last_save_time;
 	state->props = ps->props;
+	duplicate_props(state->props);
 	state->resource_path = ps->resource_path;
 	state->custom_prop_info = ps->custom_prop_info;
 	state->using_datapack = ps->using_datapack;
@@ -129,16 +124,38 @@ TestProjectSettingsInternalsAccessor::State *TestProjectSettingsInternalsAccesso
 
 void TestProjectSettingsInternalsAccessor::restore_state(const State &p_state) {
 	ProjectSettings *ps = ProjectSettings::get_singleton();
-	ps->is_changed = p_state.is_changed;
-	ps->_version = p_state.version;
-	ps->changed_settings = p_state.changed_settings;
 	ps->last_order = p_state.last_order;
 	ps->last_builtin_order = p_state.last_builtin_order;
 	ps->last_save_time = p_state.last_save_time;
+	// The settings that differ now are reported as changed, as any other change is: added to changed_settings and the
+	// settings_changed emission queued. is_changed and changed_settings are not rolled back, which could leave
+	// is_changed set with no emission queued, and _version keeps rising, so GLOBAL_GET_CACHED never matches a version
+	// it cached during the test.
+	HashSet<StringName> differing;
+	for (const KeyValue<StringName, ProjectSettings::VariantContainer> &E : ps->props) {
+		const ProjectSettings::VariantContainer *saved = p_state.props.getptr(E.key);
+		if (saved == nullptr || saved->variant != E.value.variant) {
+			differing.insert(E.key);
+		}
+	}
+	for (const KeyValue<StringName, ProjectSettings::VariantContainer> &E : p_state.props) {
+		if (!ps->props.has(E.key)) {
+			differing.insert(E.key);
+		}
+	}
 	ps->props = p_state.props;
+	duplicate_props(ps->props);
+	ps->_version++;
+	for (const StringName &name : differing) {
+		ps->_queue_changed(name);
+	}
 	ps->resource_path = p_state.resource_path;
 	ps->custom_prop_info = p_state.custom_prop_info;
-	ps->using_datapack = p_state.using_datapack;
+	// A resource pack setup() found beside the executable stays mounted (PackedData, the res:// DirAccess, the class
+	// list and UID cache it refreshed), so using_datapack is left as it is. The guard does not support that case.
+	if (ps->using_datapack && !p_state.using_datapack) {
+		ERR_PRINT("TestProjectStateGuard: setup() mounted a resource pack, which it cannot undo.");
+	}
 	ps->project_loaded = p_state.project_loaded;
 	ps->input_presets = p_state.input_presets;
 	ps->custom_features = p_state.custom_features;

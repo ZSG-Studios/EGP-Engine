@@ -44,6 +44,8 @@ void init(const String &p_test, const String &p_copy_target = String()) {
 	Error err;
 	// Setup project settings with `res://` set to a temporary path.
 	String project_folder = TestUtils::get_temp_path(p_test.get_file().get_basename());
+	// The folder must exist, or setup() searches upwards from the working directory and can load another project.
+	DirAccess::make_dir_recursive_absolute(project_folder);
 	TestProjectSettingsInternalsAccessor::resource_path() = project_folder;
 	ProjectSettings *ps = ProjectSettings::get_singleton();
 	err = ps->setup(project_folder, String(), true);
