@@ -415,6 +415,7 @@
 		</member>
 		<member name="audio/buses/channel_disable_time" type="float" setter="" getter="" default="2.0">
 			Audio buses will disable automatically when sound goes below a given dB threshold for a given time. This saves CPU as effects assigned to that bus will no longer do any processing.
+			[b]Note:[/b] The time is in seconds and is converted to a number of audio frames at startup. A negative or NaN time disables a silent bus at once, and a time too long to fit in an unsigned 32-bit frame count is limited to the longest one that fits.
 		</member>
 		<member name="audio/buses/default_bus_layout" type="String" setter="" getter="" default="&quot;res://default_bus_layout.tres&quot;">
 			Default [AudioBusLayout] resource file to use in the project, unless overridden by the scene.
