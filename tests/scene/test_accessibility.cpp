@@ -95,7 +95,7 @@ public:
 	RID create_element(DisplayServerEnums::WindowID p_window_id, AccessibilityServerEnums::AccessibilityRole p_role) override {
 		return make(p_window_id, p_role);
 	}
-	RID create_sub_element(const RID &p_parent_rid, AccessibilityServerEnums::AccessibilityRole p_role, [[maybe_unused]] int p_insert_pos = -1) override {
+	RID create_sub_element(const RID &p_parent_rid, AccessibilityServerEnums::AccessibilityRole p_role, int = -1) override {
 		const Element *parent = elements.getptr(p_parent_rid);
 		if (!parent) {
 			invalid_elements++;
@@ -152,14 +152,24 @@ TEST_CASE("[SceneTree][Accessibility] A small Control scene builds an accessibil
 	const AccessibilityServerEnums::AccessibilityMode previous_mode = AccessibilityServer::get_mode();
 	memdelete(AccessibilityServer::get_singleton()); // The test runner's dummy server; the runner deletes the recorder.
 	RecordingAccessibilityServer *server = memnew(RecordingAccessibilityServer);
-	REQUIRE(AccessibilityServer::get_singleton() == server);
+	VBoxContainer *form = nullptr;
+	// On every exit, including an early REQUIRE_OR_RETURN: free the scene while accessibility is still on, then turn it off.
+	TestScopeExit restore([&] {
+		if (form) {
+			memdelete(form);
+			form = nullptr;
+		}
+		display_server->set_accessibility_screen_reader_feature(false);
+		AccessibilityServer::set_mode(previous_mode);
+	});
+	REQUIRE_OR_RETURN(AccessibilityServer::get_singleton() == server, "The recording server is the accessibility singleton.");
 	display_server->set_accessibility_screen_reader_feature(true);
 	AccessibilityServer::set_mode(AccessibilityServerEnums::ACCESSIBILITY_ALWAYS);
 
 	SceneTree *tree = SceneTree::get_singleton();
-	REQUIRE(tree->is_accessibility_enabled());
+	REQUIRE_OR_RETURN(tree->is_accessibility_enabled(), "Accessibility is on for the scene tree.");
 
-	VBoxContainer *form = memnew(VBoxContainer);
+	form = memnew(VBoxContainer);
 	Label *label = memnew(Label);
 	label->set_text("Player name");
 	Button *button = memnew(Button);
@@ -174,25 +184,25 @@ TEST_CASE("[SceneTree][Accessibility] A small Control scene builds an accessibil
 	const RID form_id = form->get_accessibility_element();
 	const RID label_id = label->get_accessibility_element();
 	const RID button_id = button->get_accessibility_element();
-	REQUIRE(form_id.is_valid());
-	REQUIRE(label_id.is_valid());
-	REQUIRE(button_id.is_valid());
+	REQUIRE_OR_RETURN(form_id.is_valid(), "The container has an accessibility element.");
+	REQUIRE_OR_RETURN(label_id.is_valid(), "The label has an accessibility element.");
+	REQUIRE_OR_RETURN(button_id.is_valid(), "The button has an accessibility element.");
 	CHECK(tree->get_root()->get_accessibility_element() == root_id);
 
 	const RecordingAccessibilityServer::Element *root = server->get(root_id);
 	const RecordingAccessibilityServer::Element *form_element = server->get(form_id);
 	const RecordingAccessibilityServer::Element *label_element = server->get(label_id);
 	const RecordingAccessibilityServer::Element *button_element = server->get(button_id);
-	REQUIRE(root != nullptr);
-	REQUIRE(form_element != nullptr);
-	REQUIRE(label_element != nullptr);
-	REQUIRE(button_element != nullptr);
+	REQUIRE_OR_RETURN(root != nullptr, "The window root was recorded.");
+	REQUIRE_OR_RETURN(form_element != nullptr, "The container element was recorded.");
+	REQUIRE_OR_RETURN(label_element != nullptr, "The label element was recorded.");
+	REQUIRE_OR_RETURN(button_element != nullptr, "The button element was recorded.");
 
 	CHECK(root->role == AccessibilityServerEnums::ROLE_WINDOW);
 	CHECK(root->children.has(form_id));
 
 	CHECK(form_element->role == AccessibilityServerEnums::ROLE_CONTAINER);
-	REQUIRE(form_element->children.size() == 2);
+	REQUIRE_OR_RETURN(form_element->children.size() == 2, "The container lists its two children.");
 	CHECK(form_element->children[0] == label_id);
 	CHECK(form_element->children[1] == button_id);
 
@@ -209,7 +219,7 @@ TEST_CASE("[SceneTree][Accessibility] A small Control scene builds an accessibil
 	tree->_accessibility_force_update();
 	tree->_flush_accessibility_changes();
 	button_element = server->get(button_id);
-	REQUIRE(button_element != nullptr);
+	REQUIRE_OR_RETURN(button_element != nullptr, "The button element was recorded.");
 	CHECK(button_element->name == "Cancel");
 	CHECK(button_element->role == AccessibilityServerEnums::ROLE_BUTTON);
 
@@ -218,13 +228,11 @@ TEST_CASE("[SceneTree][Accessibility] A small Control scene builds an accessibil
 
 	// Leaving the tree frees each node's element while accessibility is still on.
 	memdelete(form);
+	form = nullptr;
 	CHECK_FALSE(server->has_element(form_id));
 	CHECK_FALSE(server->has_element(label_id));
 	CHECK_FALSE(server->has_element(button_id));
 	CHECK(server->invalid_elements == 0);
-
-	display_server->set_accessibility_screen_reader_feature(false);
-	AccessibilityServer::set_mode(previous_mode);
 }
 
 #ifdef ACCESSKIT_ENABLED
@@ -235,12 +243,13 @@ TEST_CASE("[Accessibility][AccessKit] The AccessKit driver is registered and cre
 			index = i;
 		}
 	}
-	REQUIRE(index >= 0);
-	REQUIRE(AccessibilityServer::get_singleton() == nullptr); // Outside [SceneTree] cases the runner creates no server.
+	REQUIRE_OR_RETURN(index >= 0, "The accesskit driver is registered.");
+	// Outside [SceneTree] cases the runner creates no server; creating one over another would leave a dangling singleton.
+	REQUIRE_OR_RETURN(AccessibilityServer::get_singleton() == nullptr, "No accessibility server exists yet.");
 
 	Error err = FAILED;
 	AccessibilityServer *server = AccessibilityServer::create(index, err);
-	REQUIRE(server != nullptr);
+	REQUIRE_OR_RETURN(server != nullptr, "The AccessKit server was created.");
 	CHECK(err == OK);
 	CHECK(AccessibilityServer::get_singleton() == server);
 	CHECK(server->is_supported());
