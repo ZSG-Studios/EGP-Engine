@@ -230,6 +230,12 @@ Vector4::operator String() const {
 
 static_assert(sizeof(Vector4) == 4 * sizeof(real_t));
 
+static int32_t _component_to_int32(real_t p_value) {
+	// Truncates toward zero like the implicit conversion did; NaN and values outside int32_t are undefined there.
+	ERR_FAIL_COND_V_MSG(!(p_value >= static_cast<real_t>(INT32_MIN) && p_value < -static_cast<real_t>(INT32_MIN)), 0, "Component is outside the int32_t range.");
+	return static_cast<int32_t>(p_value);
+}
+
 Vector4::operator Vector4i() const {
-	return Vector4i(x, y, z, w);
+	return Vector4i(_component_to_int32(x), _component_to_int32(y), _component_to_int32(z), _component_to_int32(w));
 }
