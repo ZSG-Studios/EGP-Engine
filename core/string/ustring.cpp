@@ -1468,7 +1468,7 @@ String String::num(double p_num, int p_decimals) {
 		fmt[5] = 0;
 	} else {
 		fmt[2] = static_cast<char>('0' + (p_decimals / 10));
-		fmt[3] = '0' + (p_decimals % 10);
+		fmt[3] = static_cast<char>('0' + (p_decimals % 10));
 		fmt[4] = 'l';
 		fmt[5] = 'f';
 		fmt[6] = 0;
