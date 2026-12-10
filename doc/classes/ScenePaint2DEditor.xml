@@ -49,19 +49,24 @@
 			<description>
 				Emitted for each new node created during drawing.
 				[b]Example:[/b]
-				[codeblocks]
-				[gdscript]
-				@tool
-				extends EditorPlugin
+				[codeblock lang=csharp]
+				using Godot;
 
-				func _enter_tree():
-					EditorInterface.get_scene_paint_2d().scene_painted.connect(_on_scene_painted)
+				[Tool]
+				public partial class MyPlugin : EditorPlugin
+				{
+					public override void _EnterTree()
+					{
+						EditorInterface.Singleton.GetScenePaint2D().ScenePainted += OnScenePainted;
+					}
 
-				func _on_scene_painted(node: Node2D):
-					# Set random rotation when drawing nodes.
-					node.rotation = randf_range(0, 360)
-				[/gdscript]
-				[/codeblocks]
+					private void OnScenePainted(Node2D node)
+					{
+						// Set random rotation when drawing nodes.
+						node.Rotation = (float)GD.RandRange(0.0, 360.0);
+					}
+				}
+				[/codeblock]
 			</description>
 		</signal>
 	</signals>

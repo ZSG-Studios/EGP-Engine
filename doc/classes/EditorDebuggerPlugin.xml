@@ -8,60 +8,81 @@
 		To interact with the debugger, an instance of this class must be added to the editor via [method EditorPlugin.add_debugger_plugin].
 		Once added, the [method _setup_session] callback will be called for every [EditorDebuggerSession] available to the plugin, and when new ones are created (the sessions may be inactive during this stage).
 		You can retrieve the available [EditorDebuggerSession]s via [method get_sessions] or get a specific one via [method get_session].
-		[codeblocks]
-		[gdscript]
-		@tool
-		extends EditorPlugin
+		[codeblock lang=csharp]
+		using Godot;
 
-		class ExampleEditorDebugger extends EditorDebuggerPlugin:
+		[Tool]
+		public partial class ExamplePlugin : EditorPlugin
+		{
+			private partial class ExampleEditorDebugger : EditorDebuggerPlugin
+			{
+				public override bool _HasCapture(string capture)
+				{
+					// Return true if you wish to handle messages with the prefix "my_plugin:".
+					return capture == "my_plugin";
+				}
 
-			func _has_capture(capture):
-				# Return true if you wish to handle messages with the prefix "my_plugin:".
-				return capture == "my_plugin"
+				public override bool _Capture(string message, Godot.Collections.Array data, int sessionId)
+				{
+					if (message == "my_plugin:ping")
+					{
+						GetSession(sessionId).SendMessage("my_plugin:echo", data);
+						return true;
+					}
+					return false;
+				}
 
-			func _capture(message, data, session_id):
-				if message == "my_plugin:ping":
-					get_session(session_id).send_message("my_plugin:echo", data)
-					return true
-				return false
+				public override void _SetupSession(int sessionId)
+				{
+					// Add a new tab in the debugger session UI containing a label.
+					var label = new Label();
+					label.Name = "Example plugin"; // Will be used as the tab title.
+					label.Text = "Example plugin";
+					EditorDebuggerSession session = GetSession(sessionId);
+					// Listens to the session started and stopped signals.
+					session.Started += () =&gt; GD.Print("Session started");
+					session.Stopped += () =&gt; GD.Print("Session stopped");
+					session.AddSessionTab(label);
+				}
+			}
 
-			func _setup_session(session_id):
-				# Add a new tab in the debugger session UI containing a label.
-				var label = Label.new()
-				label.name = "Example plugin" # Will be used as the tab title.
-				label.text = "Example plugin"
-				var session = get_session(session_id)
-				# Listens to the session started and stopped signals.
-				session.started.connect(func (): print("Session started"))
-				session.stopped.connect(func (): print("Session stopped"))
-				session.add_session_tab(label)
+			private ExampleEditorDebugger _debugger = new ExampleEditorDebugger();
 
-		var debugger = ExampleEditorDebugger.new()
+			public override void _EnterTree()
+			{
+				AddDebuggerPlugin(_debugger);
+			}
 
-		func _enter_tree():
-			add_debugger_plugin(debugger)
-
-		func _exit_tree():
-			remove_debugger_plugin(debugger)
-		[/gdscript]
-		[/codeblocks]
+			public override void _ExitTree()
+			{
+				RemoveDebuggerPlugin(_debugger);
+			}
+		}
+		[/codeblock]
 		To connect on the running game side, use the [EngineDebugger] singleton:
-		[codeblocks]
-		[gdscript]
-		extends Node
+		[codeblock lang=csharp]
+		using Godot;
 
-		func _ready():
-			EngineDebugger.register_message_capture("my_plugin", _capture)
-			EngineDebugger.send_message("my_plugin:ping", ["test"])
+		public partial class MyNode : Node
+		{
+			public override void _Ready()
+			{
+				EngineDebugger.RegisterMessageCapture("my_plugin", Callable.From&lt;string, Godot.Collections.Array, bool&gt;(Capture));
+				EngineDebugger.SendMessage("my_plugin:ping", ["test"]);
+			}
 
-		func _capture(message, data):
-			# Note that the "my_plugin:" prefix is not used here.
-			if message == "echo":
-				prints("Echo received:", data)
-				return true
-			return false
-		[/gdscript]
-		[/codeblocks]
+			private bool Capture(string message, Godot.Collections.Array data)
+			{
+				// Note that the "my_plugin:" prefix is not used here.
+				if (message == "echo")
+				{
+					GD.Print("Echo received: ", data);
+					return true;
+				}
+				return false;
+			}
+		}
+		[/codeblock]
 		[b]Note:[/b] While the game is running, [method @GlobalScope.print] and similar functions [i]called in the editor[/i] do not print anything, the Output Log prints only game messages.
 	</description>
 	<tutorials>

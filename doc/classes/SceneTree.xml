@@ -30,11 +30,11 @@
 			<param index="2" name="method" type="StringName" />
 			<description>
 				Calls the given [param method] on each node inside this tree added to the given [param group]. Use [param flags] to customize this method's behavior (see [enum GroupCallFlags]). Additional arguments for [param method] can be passed at the end of this method. Nodes that cannot call [param method] (either because the method doesn't exist or the arguments do not match) are ignored.
-				[codeblock]
-				# Calls "hide" to all nodes of the "enemies" group, at the end of the frame and in reverse tree order.
-				get_tree().call_group_flags(
-						SceneTree.GROUP_CALL_DEFERRED | SceneTree.GROUP_CALL_REVERSE,
-						"enemies", "hide")
+				[codeblock lang=csharp]
+				// Calls "hide" to all nodes of the "enemies" group, at the end of the frame and in reverse tree order.
+				GetTree().CallGroupFlags(
+						(long)(SceneTree.GroupCallFlags.Deferred | SceneTree.GroupCallFlags.Reverse),
+						"enemies", Node.MethodName.Hide);
 				[/codeblock]
 				[b]Note:[/b] In C#, [param method] must be in snake_case when referring to built-in Godot methods. Prefer using the names exposed in the [code]MethodName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
@@ -190,7 +190,6 @@
 			<description>
 				Quits the application at the end of the current iteration, with the given [param exit_code].
 				By convention, an exit code of [code]0[/code] indicates success, whereas any other exit code indicates an error. For portability reasons, it should be between [code]0[/code] and [code]125[/code] (inclusive).
-				[b]Note:[/b] On iOS this method doesn't work. Instead, as recommended by the [url=https://developer.apple.com/library/archive/qa/qa1561/_index.html]iOS Human Interface Guidelines[/url], the user is expected to close apps via the Home button.
 			</description>
 		</method>
 		<method name="reload_current_scene">
@@ -264,7 +263,8 @@
 			[b]Note:[/b] Although this is a global setting, finer control of individual branches of the [SceneTree] is possible using [member Node.physics_interpolation_mode].
 		</member>
 		<member name="quit_on_go_back" type="bool" setter="set_quit_on_go_back" getter="is_quit_on_go_back" default="true">
-			If [code]true[/code], the application quits automatically when navigating back (e.g. using the system "Back" button on Android).
+			If [code]true[/code], the application quits automatically when navigating back (when the root [Window] receives [constant DisplayServer.WINDOW_EVENT_GO_BACK_REQUEST]).
+			[b]Note:[/b] The Windows and Linux display servers never send a go back request, so this property has no effect on Windows and Linux.
 			To handle 'Go Back' button when this option is disabled, use [constant DisplayServer.WINDOW_EVENT_GO_BACK_REQUEST].
 		</member>
 		<member name="root" type="Window" setter="" getter="get_root">
@@ -310,11 +310,11 @@
 		<signal name="scene_changed">
 			<description>
 				Emitted after the new scene is added to scene tree and initialized. Can be used to reliably access [member current_scene] when changing scenes.
-				[codeblock]
-				# This code should be inside an autoload.
-				get_tree().change_scene_to_file(other_scene_path)
-				await get_tree().scene_changed
-				print(get_tree().current_scene) # Prints the new scene.
+				[codeblock lang=csharp]
+				// This code should be inside an autoload.
+				GetTree().ChangeSceneToFile(otherScenePath);
+				await ToSignal(GetTree(), SceneTree.SignalName.SceneChanged);
+				GD.Print(GetTree().CurrentScene); // Prints the new scene.
 				[/codeblock]
 			</description>
 		</signal>

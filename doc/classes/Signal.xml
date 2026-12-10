@@ -5,7 +5,7 @@
 	</brief_description>
 	<description>
 		[Signal] is a built-in [Variant] type that represents a signal of an [Object] instance. Like all [Variant] types, it can be stored in variables and passed to functions. Signals allow all connected [Callable]s (and by extension their respective objects) to listen and react to events, without directly referencing one another. This keeps the code flexible and easier to manage. You can check whether an [Object] has a given signal name using [method Object.has_signal].
-		In GDScript, signals can be declared with the [code]signal[/code] keyword. In C#, you may use the [code][Signal][/code] attribute on a delegate.
+		Signals can be declared with the [code][Signal][/code] attribute on a delegate.
 		[codeblock lang=csharp]
 		[Signal]
 		delegate void AttackedEventHandler();
@@ -40,7 +40,7 @@
 		}
 		[/codeblock]
 		[code skip-lint]Object.connect()[/code] [b]or[/b] [code skip-lint]Signal.connect()[/code][b]?[/b]
-		As seen above, the recommended method to connect signals is not [method Object.connect]. The code block below shows the four options for connecting signals, using either this legacy method or the recommended [method Signal.connect], and using either an implicit [Callable] or a manually defined one.
+		As seen above, the recommended method to connect signals is not [method Object.connect]. The code block below shows three options for connecting signals: using the signal as an event, or using [method Object.connect] with either a [Callable] created from a method group or a manually defined one.
 		[codeblock lang=csharp]
 		public override void _Ready()
 		{
@@ -58,7 +58,7 @@
 			GD.Print("Button down!");
 		}
 		[/codeblock]
-		While all options have the same outcome ([code]button[/code]'s [signal BaseButton.button_down] signal will be connected to [code]_on_button_down[/code]), [b]option 3[/b] offers the best validation: it will print a compile-time error if either the [code]button_down[/code] [Signal] or the [code]_on_button_down[/code] [Callable] are not defined. On the other hand, [b]option 2[/b] only relies on string names and will only be able to validate either names at runtime: it will generate an error at runtime if [code]"button_down"[/code] is not a signal, or if [code]"_on_button_down"[/code] is not a method in the object [code]self[/code]. The main reason for using options 1, 2, or 4 would be if you actually need to use strings (e.g. to connect signals programmatically based on strings read from a configuration file). Otherwise, option 3 is the recommended (and fastest) method.
+		While all options have the same outcome ([code]button[/code]'s [signal BaseButton.button_down] signal will be connected to [code]OnButtonDown[/code]), [b]option 1[/b] offers the best validation: it will print a compile-time error if either the [code]ButtonDown[/code] event or the [code]OnButtonDown[/code] method are not defined. On the other hand, [b]option 3[/b] looks up the method by name and will only be able to validate it at runtime: it will generate an error at runtime if [code]"OnButtonDown"[/code] is not a method in the object [code]this[/code]. The main reason for using options 2 or 3 would be if you actually need to use [method Object.connect] (e.g. to pass [enum Object.ConnectFlags], or to connect signals programmatically based on strings read from a configuration file). Otherwise, option 1 is the recommended method.
 		[b]Binding and passing parameters:[/b]
 		The syntax to bind parameters is through [method Callable.bind], which returns a copy of the [Callable] with its parameters bound.
 		When calling [method emit] or [method Object.emit_signal], the signal parameters can be also passed. The examples below show the relationship between these signal parameters and bound parameters.
@@ -86,7 +86,7 @@
 	</description>
 	<tutorials>
 		<link title="Using Signals">$DOCS_URL/getting_started/step_by_step/signals.html</link>
-		<link title="GDScript Basics">$DOCS_URL/tutorials/scripting/gdscript/gdscript_basics.html#signals</link>
+		<link title="C# signals">$DOCS_URL/tutorials/scripting/c_sharp/c_sharp_signals.html</link>
 	</tutorials>
 	<constructors>
 		<constructor name="Signal">
@@ -119,12 +119,16 @@
 			<description>
 				Connects this signal to the specified [param callable]. Optional [param flags] can be also added to configure the connection's behavior (see [enum Object.ConnectFlags] constants). You can provide additional arguments to the connected [param callable] by using [method Callable.bind]. Returns [constant OK] if the signal was successfully connected, or [constant ERR_INVALID_PARAMETER] if the [Callable] is null or invalid.
 				A signal can only be connected once to the same [Callable]. If the signal is already connected, this method returns [constant ERR_INVALID_PARAMETER] and prints an error, unless the signal is connected with [constant Object.CONNECT_REFERENCE_COUNTED]. To prevent this, use [method is_connected] first to check for existing connections.
-				[codeblock]
-				for button in $Buttons.get_children():
-					button.pressed.connect(_on_pressed.bind(button))
+				[codeblock lang=csharp]
+				foreach (Button button in GetNode("Buttons").GetChildren())
+				{
+					button.Pressed += () =&gt; OnPressed(button);
+				}
 
-				func _on_pressed(button):
-					print(button.name, " was pressed")
+				private void OnPressed(Button button)
+				{
+					GD.Print(button.Name, " was pressed");
+				}
 				[/codeblock]
 				[b]Note:[/b] If the [param callable]'s object is freed, the connection will be lost.
 			</description>

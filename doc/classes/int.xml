@@ -11,7 +11,7 @@
 		[codeblock lang=csharp]
 		int x = 1; // x is 1
 		x = (int)4.2; // x is 4, because 4.2 gets truncated
-		// We use long below, because GDScript's int is 64-bit while C#'s int is 32-bit.
+		// We use long below, because Godot's int is 64-bit while C#'s int is 32-bit.
 		long maxLong = 9223372036854775807; // Biggest value a long can store
 		maxLong++; // maxLong is now -9223372036854775808, because it wrapped around.
 
@@ -84,10 +84,10 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Returns the remainder after dividing two [int]s. Uses truncated division, which returns a negative number if the dividend is negative. If this is not desired, consider using [method @GlobalScope.posmod].
-				[codeblock]
-				print(6 % 2) # Prints 0
-				print(11 % 4) # Prints 3
-				print(-5 % 3) # Prints -2
+				[codeblock lang=csharp]
+				GD.Print(6 % 2); // Prints 0
+				GD.Print(11 % 4); // Prints 3
+				GD.Print(-5 % 3); // Prints -2
 				[/codeblock]
 			</description>
 		</operator>
@@ -96,15 +96,17 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Performs the bitwise [code]AND[/code] operation.
-				[codeblock]
-				print(0b1100 &amp; 0b1010) # Prints 8 (binary 1000)
+				[codeblock lang=csharp]
+				GD.Print(0b1100 &amp; 0b1010); // Prints 8 (binary 1000)
 				[/codeblock]
 				This is useful for retrieving binary flags from a variable.
-				[codeblock]
-				var flags = 0b101
-				# Check if the first or second bit are enabled.
-				if flags &amp; 0b011:
-					do_stuff() # This line will run.
+				[codeblock lang=csharp]
+				int flags = 0b101;
+				// Check if the first or second bit are enabled.
+				if ((flags &amp; 0b011) != 0)
+				{
+					DoStuff(); // This line will run.
+				}
 				[/codeblock]
 			</description>
 		</operator>
@@ -127,8 +129,8 @@
 			<param index="0" name="right" type="Vector2" />
 			<description>
 				Multiplies each component of the [Vector2] by the [int].
-				[codeblock]
-				print(2 * Vector2(1, 4)) # Prints (2, 8)
+				[codeblock lang=csharp]
+				GD.Print(2 * new Vector2(1, 4)); // Prints (2, 8)
 				[/codeblock]
 			</description>
 		</operator>
@@ -186,8 +188,8 @@
 			<param index="0" name="right" type="float" />
 			<description>
 				Raises an [int] to a power of a [float]. The result is a [float].
-				[codeblock]
-				print(2 ** 0.5) # Prints 1.4142135623731
+				[codeblock lang=csharp]
+				GD.Print(Mathf.Pow(2, 0.5)); // Prints 1.4142135623730951
 				[/codeblock]
 			</description>
 		</operator>
@@ -196,8 +198,8 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Raises the left [int] to a power of the right [int].
-				[codeblock]
-				print(3 ** 4) # Prints 81
+				[codeblock lang=csharp]
+				GD.Print((long)Mathf.Pow(3, 4)); // Prints 81
 				[/codeblock]
 			</description>
 		</operator>
@@ -234,8 +236,8 @@
 			<param index="0" name="right" type="float" />
 			<description>
 				Divides the [int] by the [float]. The result is a [float].
-				[codeblock]
-				print(10 / 3.0) # Prints 3.33333333333333
+				[codeblock lang=csharp]
+				GD.Print(10 / 3.0); // Prints 3.3333333333333335
 				[/codeblock]
 			</description>
 		</operator>
@@ -244,9 +246,9 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Divides the two [int]s. The result is an [int]. This will truncate the [float], discarding anything after the floating point.
-				[codeblock]
-				print(6 / 2) # Prints 3
-				print(5 / 3) # Prints 1
+				[codeblock lang=csharp]
+				GD.Print(6 / 2); // Prints 3
+				GD.Print(5 / 3); // Prints 1
 				[/codeblock]
 			</description>
 		</operator>
@@ -269,9 +271,9 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Performs the bitwise shift left operation. Effectively the same as multiplying by a power of 2.
-				[codeblock]
-				print(0b1010 &lt;&lt; 1) # Prints 20 (binary 10100)
-				print(0b1010 &lt;&lt; 3) # Prints 80 (binary 1010000)
+				[codeblock lang=csharp]
+				GD.Print(0b1010 &lt;&lt; 1); // Prints 20 (binary 10100)
+				GD.Print(0b1010 &lt;&lt; 3); // Prints 80 (binary 1010000)
 				[/codeblock]
 			</description>
 		</operator>
@@ -336,9 +338,9 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Performs the bitwise shift right operation. Effectively the same as dividing by a power of 2.
-				[codeblock]
-				print(0b1010 &gt;&gt; 1) # Prints 5 (binary 101)
-				print(0b1010 &gt;&gt; 2) # Prints 2 (binary 10)
+				[codeblock lang=csharp]
+				GD.Print(0b1010 &gt;&gt; 1); // Prints 5 (binary 101)
+				GD.Print(0b1010 &gt;&gt; 2); // Prints 2 (binary 10)
 				[/codeblock]
 			</description>
 		</operator>
@@ -347,8 +349,8 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Performs the bitwise [code]XOR[/code] operation.
-				[codeblock]
-				print(0b1100 ^ 0b1010) # Prints 6 (binary 110)
+				[codeblock lang=csharp]
+				GD.Print(0b1100 ^ 0b1010); // Prints 6 (binary 110)
 				[/codeblock]
 			</description>
 		</operator>
@@ -369,13 +371,13 @@
 			<param index="0" name="right" type="int" />
 			<description>
 				Performs the bitwise [code]OR[/code] operation.
-				[codeblock]
-				print(0b1100 | 0b1010) # Prints 14 (binary 1110)
+				[codeblock lang=csharp]
+				GD.Print(0b1100 | 0b1010); // Prints 14 (binary 1110)
 				[/codeblock]
 				This is useful for storing binary flags in a variable.
-				[codeblock]
-				var flags = 0
-				flags |= 0b101 # Turn the first and third bits on.
+				[codeblock lang=csharp]
+				int flags = 0;
+				flags |= 0b101; // Turn the first and third bits on.
 				[/codeblock]
 			</description>
 		</operator>
@@ -383,9 +385,9 @@
 			<return type="int" />
 			<description>
 				Performs the bitwise [code]NOT[/code] operation on the [int]. Due to [url=https://en.wikipedia.org/wiki/Two%27s_complement]2's complement[/url], it's effectively equal to [code]-(int + 1)[/code].
-				[codeblock]
-				print(~4) # Prints -5
-				print(~(-7)) # Prints 6
+				[codeblock lang=csharp]
+				GD.Print(~4); // Prints -5
+				GD.Print(~(-7)); // Prints 6
 				[/codeblock]
 			</description>
 		</operator>

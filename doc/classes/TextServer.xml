@@ -1969,9 +1969,9 @@
 			<param index="1" name="language" type="String" default="&quot;&quot;" />
 			<description>
 				Returns array of the composite character boundaries.
-				[codeblock]
-				var ts = TextServerManager.get_primary_interface()
-				print(ts.string_get_character_breaks("Test ❤️‍🔥 Test")) # Prints [1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14]
+				[codeblock lang=csharp]
+				TextServer ts = TextServerManager.GetPrimaryInterface();
+				GD.Print(ts.StringGetCharacterBreaks("Test❤️‍🔥 Test")); // Prints [1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14]
 				[/codeblock]
 			</description>
 		</method>
@@ -1983,14 +1983,14 @@
 			<description>
 				Returns an array of the word break boundaries. Elements in the returned array are the offsets of the start and end of words. Therefore the length of the array is always even.
 				When [param chars_per_line] is greater than zero, line break boundaries are returned instead.
-				[codeblock]
-				var ts = TextServerManager.get_primary_interface()
-				# Corresponds to the substrings "The", "Godot", "Engine", and "4".
-				print(ts.string_get_word_breaks("The Godot Engine, 4")) # Prints [0, 3, 4, 9, 10, 16, 18, 19]
-				# Corresponds to the substrings "The", "Godot", "Engin", and "e, 4".
-				print(ts.string_get_word_breaks("The Godot Engine, 4", "en", 5)) # Prints [0, 3, 4, 9, 10, 15, 15, 19]
-				# Corresponds to the substrings "The Godot" and "Engine, 4".
-				print(ts.string_get_word_breaks("The Godot Engine, 4", "en", 10)) # Prints [0, 9, 10, 19]
+				[codeblock lang=csharp]
+				TextServer ts = TextServerManager.GetPrimaryInterface();
+				// Corresponds to the substrings "The", "Godot", "Engine", and "4".
+				GD.Print(ts.StringGetWordBreaks("The Godot Engine, 4")); // Prints [0, 3, 4, 9, 10, 16, 18, 19]
+				// Corresponds to the substrings "The", "Godot", "Engin", and "e, 4".
+				GD.Print(ts.StringGetWordBreaks("The Godot Engine, 4", "en", 5)); // Prints [0, 3, 4, 9, 10, 15, 15, 19]
+				// Corresponds to the substrings "The Godot" and "Engine, 4".
+				GD.Print(ts.StringGetWordBreaks("The Godot Engine, 4", "en", 10)); // Prints [0, 9, 10, 19]
 				[/codeblock]
 			</description>
 		</method>
@@ -2382,7 +2382,7 @@
 			BiDi override for lists. Structured text options: list separator [String].
 		</constant>
 		<constant name="STRUCTURED_TEXT_GDSCRIPT" value="5" enum="StructuredTextParser">
-			BiDi override for GDScript.
+			BiDi override for source code: string literals and identifiers are treated as separate segments. Used by the script editor.
 		</constant>
 		<constant name="STRUCTURED_TEXT_CUSTOM" value="6" enum="StructuredTextParser">
 			User defined structured text BiDi override function.

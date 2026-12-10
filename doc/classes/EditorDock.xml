@@ -6,28 +6,35 @@
 	<description>
 		EditorDock is a [Container] node that can be docked in one of the editor's dock slots. Docks are added by plugins to provide space for controls related to an [EditorPlugin]. The editor comes with a few built-in docks, such as the Scene dock, FileSystem dock, etc.
 		You can add a dock by using [method EditorPlugin.add_dock]. The dock can be customized by changing its properties.
-		[codeblock]
-		@tool
-		extends EditorPlugin
+		[codeblock lang=csharp]
+		using Godot;
 
-		# Dock reference.
-		var dock
+		[Tool]
+		public partial class MyDockPlugin : EditorPlugin
+		{
+			// Dock reference.
+			private EditorDock _dock;
 
-		# Plugin initialization.
-		func _enter_tree():
-			dock = EditorDock.new()
-			dock.title = "My Dock"
-			dock.dock_icon = preload("./dock_icon.png")
-			dock.default_slot = EditorDock.DOCK_SLOT_RIGHT_UL
-			var dock_content = preload("./dock_content.tscn").instantiate()
-			dock.add_child(dock_content)
-			add_dock(dock)
+			// Plugin initialization.
+			public override void _EnterTree()
+			{
+				_dock = new EditorDock();
+				_dock.Title = "My Dock";
+				_dock.DockIcon = GD.Load&lt;Texture2D&gt;("res://addons/my_dock/dock_icon.png");
+				_dock.DefaultSlot = EditorDock.DockSlot.RightUl;
+				var dockContent = GD.Load&lt;PackedScene&gt;("res://addons/my_dock/dock_content.tscn").Instantiate();
+				_dock.AddChild(dockContent);
+				AddDock(_dock);
+			}
 
-		# Plugin clean-up.
-		func _exit_tree():
-			remove_dock(dock)
-			dock.queue_free()
-			dock = null
+			// Plugin clean-up.
+			public override void _ExitTree()
+			{
+				RemoveDock(_dock);
+				_dock.QueueFree();
+				_dock = null;
+			}
+		}
 		[/codeblock]
 	</description>
 	<tutorials>
@@ -55,9 +62,11 @@
 			<param index="0" name="layout" type="int" />
 			<description>
 				Implement this method to handle the layout switching for this dock. [param layout] is one of the [enum DockLayout] constants.
-				[codeblock]
-				func _update_layout(layout):
-					box_container.vertical = (layout == DOCK_LAYOUT_VERTICAL)
+				[codeblock lang=csharp]
+				public override void _UpdateLayout(int layout)
+				{
+					_boxContainer.Vertical = layout == (int)DockLayout.Vertical;
+				}
 				[/codeblock]
 			</description>
 		</method>
@@ -67,9 +76,11 @@
 			<param index="1" name="slot" type="int" />
 			<description>
 				Implement this method to handle the layout/slot switching for this dock. [param layout] is one of the [enum DockLayout] constants, and [param slot] is one of the [enum DockSlot] ones.
-				[codeblock]
-				func _update_layout_and_slot(layout, slot):
-					box_container.vertical = (layout == DOCK_LAYOUT_VERTICAL)
+				[codeblock lang=csharp]
+				public override void _UpdateLayoutAndSlot(int layout, int slot)
+				{
+					_boxContainer.Vertical = layout == (int)DockLayout.Vertical;
+				}
 				[/codeblock]
 			</description>
 		</method>
