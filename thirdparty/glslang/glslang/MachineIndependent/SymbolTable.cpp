@@ -44,6 +44,8 @@
 
 #include "SymbolTable.h"
 
+#include <limits>
+
 namespace glslang {
 
 //
@@ -358,7 +360,8 @@ void TSymbolTableLevel::setFunctionExtensionsCallback(const char* name, std::fun
             TSymbol* symbol = candidate->second;
 
             auto exts = func(candidateName.c_str());
-            symbol->setExtensions(exts.size(), exts.data());
+            assert(exts.size() <= static_cast<size_t>(std::numeric_limits<int>::max()));
+            symbol->setExtensions(static_cast<int>(exts.size()), exts.data());
         } else
             break;
         ++candidate;

@@ -337,7 +337,6 @@ public:
             default:
                 return nullptr;
         }
-        return nullptr;
     }
 
     // Change this block into a canonical dead merge block.  Delete instructions

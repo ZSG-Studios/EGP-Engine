@@ -407,6 +407,7 @@ Patches:
 - `0004-warning-set-shadowing.patch` (EGP: GCC warning set, see the commit)
 - `0005-implicit-array-size-bound.patch` (EGP: bug fix, see the commit)
 - `0006-basic-debug-type-lookup.patch` (EGP: bug fix, see the commit)
+- `0007-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## graphite

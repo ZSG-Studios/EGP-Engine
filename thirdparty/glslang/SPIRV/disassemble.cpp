@@ -872,8 +872,6 @@ static const char* NonSemanticShaderDebugInfo100GetDebugNames(unsigned entrypoin
         case NonSemanticShaderDebugInfo100DebugTypeMatrix:                      return "DebugTypeMatrix";
         default:                                                                return "Bad";
     }
-
-    return "Bad";
 }
 
 void Disassemble(std::ostream& out, const std::vector<unsigned int>& stream)

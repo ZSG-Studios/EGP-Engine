@@ -325,7 +325,7 @@ struct TResolverUniformAdaptor {
                 }
 
                 if (ent.symbol->getQualifier().hasBinding()) {
-                    for (uint32_t idx = EShLangVertex; idx < EShLangCount; ++idx) {
+                    for (int idx = EShLangVertex; idx < EShLangCount; ++idx) {
                         if (idx == ent.stage || uniformVarMap[idx] == nullptr)
                             continue;
                         auto entKey2 = uniformVarMap[idx]->find(entKey.first);
@@ -343,7 +343,7 @@ struct TResolverUniformAdaptor {
                     error = true;
                 }
                 if (ent.symbol->getQualifier().hasSet()) {
-                    for (uint32_t idx = EShLangVertex; idx < EShLangCount; ++idx) {
+                    for (int idx = EShLangVertex; idx < EShLangCount; ++idx) {
                         if ((idx == stage) || (uniformVarMap[idx] == nullptr))
                             continue;
                         auto entKey2 = uniformVarMap[idx]->find(entKey.first);

@@ -589,7 +589,8 @@ TIntermTyped* TParseContext::handleBracketDereference(const TSourceLoc& loc, TIn
     if (base->getType().getQualifier().isFrontEndConstant() && index->getQualifier().isFrontEndConstant()) {
         // both base and index are front-end constants
         checkIndex(loc, base->getType(), indexValue);
-        return intermediate.foldDereference(base, indexValue, loc);
+        assert(indexValue < std::numeric_limits<int>::max());
+        return intermediate.foldDereference(base, static_cast<int>(indexValue), loc);
     }
 
     // at least one of base and index is not a front-end constant variable...
@@ -623,7 +624,7 @@ TIntermTyped* TParseContext::handleBracketDereference(const TSourceLoc& loc, TIn
                 error(loc, "", "[", "array index out of range '%lld'", static_cast<long long>(indexValue));
                 indexValue = std::numeric_limits<int>::max() - 1;
             }
-            base->getWritableType().updateImplicitArraySize(indexValue + 1);
+            base->getWritableType().updateImplicitArraySize(static_cast<int>(indexValue + 1));
             base->getWritableType().setImplicitlySized(true);
             if (base->getQualifier().builtIn == EbvClipDistance &&
                 indexValue >= resources.maxClipDistances) {
