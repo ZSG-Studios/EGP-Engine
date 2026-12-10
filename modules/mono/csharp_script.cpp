@@ -1202,6 +1202,10 @@ void *CSharpLanguage::_instance_binding_create_callback(void *, void *p_instance
 	}
 
 	CSharpScriptBinding script_binding;
+	// Record the owner now. The binding stays uninitialized until `setup_csharp_script_binding` succeeds,
+	// which may never happen (for example when the managed side is already shutting down), but
+	// `_instance_binding_reference_callback` and `finalize` still dereference the owner of such bindings.
+	script_binding.owner = (Object *)p_instance;
 
 	return (void *)csharp_lang->insert_script_binding((Object *)p_instance, script_binding);
 }
@@ -1243,10 +1247,13 @@ void CSharpLanguage::_instance_binding_free_callback(void *, void *, void *p_bin
 }
 
 GDExtensionBool CSharpLanguage::_instance_binding_reference_callback(void *p_token, void *p_binding, GDExtensionBool p_reference) {
-	// Instance bindings callbacks can only be called if the C# language is available.
-	// Failing this assert usually means that we didn't clear the instance binding in some Object
-	// and the C# language has already been finalized.
-	DEV_ASSERT(CSharpLanguage::get_singleton() != nullptr);
+	// A binding attached after `finalize` detached the others (for example by the .NET finalizer thread)
+	// outlives `script_bindings`, so its data must not be read once the C# language has been finalized.
+	// There is no managed side left to keep alive; the native reference count alone decides.
+	CSharpLanguage *csharp_lang = CSharpLanguage::get_singleton();
+	if (unlikely(csharp_lang == nullptr || csharp_lang->finalized)) {
+		return true;
+	}
 
 	CRASH_COND(!p_binding);
 
@@ -1350,7 +1357,9 @@ void *CSharpLanguage::get_existing_instance_binding(Object *p_object) {
 #ifdef DEBUG_ENABLED
 	CRASH_COND(p_object->has_instance_binding(p_object));
 #endif // DEBUG_ENABLED
-	return get_instance_binding(p_object);
+	// Passing no callbacks only looks the binding up. With callbacks, a missing binding would be created
+	// here, empty, by the managed dispose paths, and left attached to an object that outlives it.
+	return p_object->get_instance_binding(get_singleton(), nullptr);
 }
 
 bool CSharpLanguage::has_instance_binding(Object *p_object) {
