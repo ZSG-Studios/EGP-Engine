@@ -34,7 +34,7 @@
 
 #include "core/string/print_string.h"
 
-void MIDIDriverWinMidi::read(HMIDIIN hMidiIn, UINT wMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
+void MIDIDriverWinMidi::read(HMIDIIN, UINT wMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR) {
 	if (wMsg == MIM_DATA) {
 		// For MIM_DATA: dwParam1 = wMidiMessage, dwParam2 = dwTimestamp.
 		// Windows implementation has already unpacked running status and dropped any SysEx,

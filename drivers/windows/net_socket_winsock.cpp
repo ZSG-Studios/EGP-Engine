@@ -546,7 +546,7 @@ void NetSocketWinSock::set_tcp_no_delay_enabled(bool p_enabled) {
 	}
 }
 
-void NetSocketWinSock::set_reuse_address_enabled(bool p_enabled) {
+void NetSocketWinSock::set_reuse_address_enabled(bool) {
 	ERR_FAIL_COND(!is_open());
 
 	// On Windows, enabling SO_REUSEADDR actually would also enable reuse port, very bad on TCP. Denying...

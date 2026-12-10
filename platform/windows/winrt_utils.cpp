@@ -137,7 +137,7 @@ private:
 	Callable cb;
 
 public:
-	HRESULT STDMETHODCALLTYPE Invoke(void *p_sender, IInspectable *p_args) {
+	HRESULT STDMETHODCALLTYPE Invoke(void *, IInspectable *) {
 		cb.call_deferred(id);
 		return S_OK;
 	}

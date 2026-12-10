@@ -54,7 +54,7 @@ GODOT_CLANG_WARNING_IGNORE("-Wnon-virtual-dtor")
 class GodotMediaEndedEventHandler : public ROTypedEventHandler_MediaPlayer_IInspectable {
 	TYPED_EVENT_HANDLER_CLASS(GodotMediaEndedEventHandler, ROTypedEventHandler_MediaPlayer_IInspectable)
 
-	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *p_sender, IInspectable *p_args) {
+	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *, IInspectable *) {
 		ERR_FAIL_NULL_V(TTSDriverOneCore::singleton, E_ABORT);
 		TTSDriverOneCore::singleton->_dispose_current(false, false);
 		return S_OK;
@@ -64,7 +64,7 @@ class GodotMediaEndedEventHandler : public ROTypedEventHandler_MediaPlayer_IInsp
 class GodotMediaFailedEventHandler : public ROTypedEventHandler_MediaPlayer_MediaPlayerFailedEventArgs {
 	TYPED_EVENT_HANDLER_CLASS(GodotMediaFailedEventHandler, ROTypedEventHandler_MediaPlayer_MediaPlayerFailedEventArgs)
 
-	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *p_sender, ROMediaPlayerFailedEventArgs *p_args) {
+	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *, ROMediaPlayerFailedEventArgs *) {
 		ERR_FAIL_NULL_V(TTSDriverOneCore::singleton, E_ABORT);
 		TTSDriverOneCore::singleton->_dispose_current(false, true);
 		return S_OK;
@@ -74,7 +74,7 @@ class GodotMediaFailedEventHandler : public ROTypedEventHandler_MediaPlayer_Medi
 class GodotMediaMarkerReachedEventHandler : public ROTypedEventHandler_MediaPlayer_PlaybackMediaMarkerReachedEventArgs {
 	TYPED_EVENT_HANDLER_CLASS(GodotMediaMarkerReachedEventHandler, ROTypedEventHandler_MediaPlayer_PlaybackMediaMarkerReachedEventArgs)
 
-	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *p_sender, ROPlaybackMediaMarkerReachedEventArgs *p_args) {
+	HRESULT STDMETHODCALLTYPE Invoke(ROMediaPlayer *, ROPlaybackMediaMarkerReachedEventArgs *p_args) {
 		ERR_FAIL_NULL_V(TTSDriverOneCore::singleton, E_ABORT);
 
 		ComPtr<ROPlaybackMediaMarkerReachedEventArgs> args_marker = p_args;
@@ -107,7 +107,7 @@ class GodotMediaMarkerReachedEventHandler : public ROTypedEventHandler_MediaPlay
 class GodotMediaCueEventHandler : public ROTypedEventHandler_TimedMetadataTrack_MediaCueEventArgs {
 	TYPED_EVENT_HANDLER_CLASS(GodotMediaCueEventHandler, ROTypedEventHandler_TimedMetadataTrack_MediaCueEventArgs)
 
-	HRESULT STDMETHODCALLTYPE Invoke(ROTimedMetadataTrack *p_sender, ROMediaCueEventArgs *p_args) {
+	HRESULT STDMETHODCALLTYPE Invoke(ROTimedMetadataTrack *, ROMediaCueEventArgs *p_args) {
 		ERR_FAIL_NULL_V(TTSDriverOneCore::singleton, E_ABORT);
 
 		ComPtr<ROMediaCueEventArgs> args_cue = p_args;

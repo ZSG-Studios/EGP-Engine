@@ -525,7 +525,7 @@ public:
 	HRESULT STDMETHODCALLTYPE OnFileOk(IFileDialog *) { return S_OK; }
 	HRESULT STDMETHODCALLTYPE OnFolderChange(IFileDialog *) { return S_OK; }
 
-	HRESULT STDMETHODCALLTYPE OnFolderChanging(IFileDialog *p_pfd, IShellItem *p_item) {
+	HRESULT STDMETHODCALLTYPE OnFolderChanging(IFileDialog *, IShellItem *p_item) {
 		if (root.is_empty()) {
 			return S_OK;
 		}
@@ -545,11 +545,11 @@ public:
 	HRESULT STDMETHODCALLTYPE OnHelp(IFileDialog *) { return S_OK; }
 	HRESULT STDMETHODCALLTYPE OnSelectionChange(IFileDialog *) { return S_OK; }
 	HRESULT STDMETHODCALLTYPE OnShareViolation(IFileDialog *, IShellItem *, FDE_SHAREVIOLATION_RESPONSE *) { return S_OK; }
-	HRESULT STDMETHODCALLTYPE OnTypeChange(IFileDialog *pfd) { return S_OK; }
+	HRESULT STDMETHODCALLTYPE OnTypeChange(IFileDialog *) { return S_OK; }
 	HRESULT STDMETHODCALLTYPE OnOverwrite(IFileDialog *, IShellItem *, FDE_OVERWRITE_RESPONSE *) { return S_OK; }
 
 	// IFileDialogControlEvents methods
-	HRESULT STDMETHODCALLTYPE OnItemSelected(IFileDialogCustomize *p_pfdc, DWORD p_ctl_id, DWORD p_item_idx) {
+	HRESULT STDMETHODCALLTYPE OnItemSelected(IFileDialogCustomize *, DWORD p_ctl_id, DWORD p_item_idx) {
 		if (ctls.has(p_ctl_id)) {
 			selected[ctls[p_ctl_id]] = (int)p_item_idx;
 		}
@@ -557,7 +557,7 @@ public:
 	}
 
 	HRESULT STDMETHODCALLTYPE OnButtonClicked(IFileDialogCustomize *, DWORD) { return S_OK; }
-	HRESULT STDMETHODCALLTYPE OnCheckButtonToggled(IFileDialogCustomize *p_pfdc, DWORD p_ctl_id, BOOL p_checked) {
+	HRESULT STDMETHODCALLTYPE OnCheckButtonToggled(IFileDialogCustomize *, DWORD p_ctl_id, BOOL p_checked) {
 		if (ctls.has(p_ctl_id)) {
 			selected[ctls[p_ctl_id]] = (bool)p_checked;
 		}
@@ -1344,7 +1344,7 @@ typedef struct {
 	HMONITOR monitor;
 } EnumScreenData;
 
-static BOOL CALLBACK _MonitorEnumProcPrim(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcPrim(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumScreenData *data = (EnumScreenData *)dwData;
 	if ((lprcMonitor->left == 0) && (lprcMonitor->top == 0)) {
 		data->screen = data->count;
@@ -1355,7 +1355,7 @@ static BOOL CALLBACK _MonitorEnumProcPrim(HMONITOR hMonitor, HDC hdcMonitor, LPR
 	return TRUE;
 }
 
-static BOOL CALLBACK _MonitorEnumProcScreen(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcScreen(HMONITOR hMonitor, HDC, LPRECT, LPARAM dwData) {
 	EnumScreenData *data = (EnumScreenData *)dwData;
 	if (data->monitor == hMonitor) {
 		data->screen = data->count;
@@ -1365,13 +1365,13 @@ static BOOL CALLBACK _MonitorEnumProcScreen(HMONITOR hMonitor, HDC hdcMonitor, L
 	return TRUE;
 }
 
-static BOOL CALLBACK _MonitorEnumProcCount(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcCount(HMONITOR, HDC, LPRECT, LPARAM dwData) {
 	int *data = (int *)dwData;
 	(*data)++;
 	return TRUE;
 }
 
-static BOOL CALLBACK _MonitorEnumProcMonitor(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcMonitor(HMONITOR hMonitor, HDC, LPRECT, LPARAM dwData) {
 	EnumScreenData *data = (EnumScreenData *)dwData;
 
 	if (data->screen == data->count) {
@@ -1420,7 +1420,7 @@ typedef struct {
 	Point2 pos;
 } EnumPosData;
 
-static BOOL CALLBACK _MonitorEnumProcPos(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcPos(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumPosData *data = (EnumPosData *)dwData;
 	if (data->count == data->screen) {
 		data->pos.x = lprcMonitor->left;
@@ -1431,7 +1431,7 @@ static BOOL CALLBACK _MonitorEnumProcPos(HMONITOR hMonitor, HDC hdcMonitor, LPRE
 	return TRUE;
 }
 
-static BOOL CALLBACK _MonitorEnumProcOrigin(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcOrigin(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumPosData *data = (EnumPosData *)dwData;
 	data->pos = data->pos.min(Point2(lprcMonitor->left, lprcMonitor->top));
 
@@ -1443,7 +1443,7 @@ typedef struct {
 	RECT rect;
 } EnumMatchScreen;
 
-static BOOL CALLBACK _MonitorEnumMatchScreen(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumMatchScreen(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumMatchScreen *data = (EnumMatchScreen *)dwData;
 	if (data->rect.left == lprcMonitor->left && data->rect.right == lprcMonitor->right && data->rect.top == lprcMonitor->top && data->rect.bottom == lprcMonitor->bottom) {
 		data->found = true;
@@ -1493,7 +1493,7 @@ typedef struct {
 	float rate;
 } EnumRefreshRateData;
 
-static BOOL CALLBACK _MonitorEnumProcSize(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcSize(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumSizeData *data = (EnumSizeData *)dwData;
 	if (data->count == data->screen) {
 		data->size.x = lprcMonitor->right - lprcMonitor->left;
@@ -1516,7 +1516,7 @@ Size2i DisplayServerWindows::screen_get_size(int p_screen) const {
 	return data.size;
 }
 
-static BOOL CALLBACK _MonitorEnumProcUsableSize(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcUsableSize(HMONITOR hMonitor, HDC, LPRECT, LPARAM dwData) {
 	EnumRectData *data = (EnumRectData *)dwData;
 	if (data->count == data->screen) {
 		MONITORINFO minfo;
@@ -1534,7 +1534,7 @@ static BOOL CALLBACK _MonitorEnumProcUsableSize(HMONITOR hMonitor, HDC hdcMonito
 	return TRUE;
 }
 
-static BOOL CALLBACK _MonitorEnumProcRefreshRate(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcRefreshRate(HMONITOR hMonitor, HDC, LPRECT, LPARAM dwData) {
 	EnumRefreshRateData *data = (EnumRefreshRateData *)dwData;
 	if (data->count == data->screen) {
 		MONITORINFOEXW minfo;
@@ -1620,7 +1620,7 @@ static int QueryDpiForMonitor(HMONITOR hmon) {
 	return (dpiX + dpiY) / 2;
 }
 
-static BOOL CALLBACK _MonitorEnumProcDpi(HMONITOR hMonitor, HDC hdcMonitor, LPRECT lprcMonitor, LPARAM dwData) {
+static BOOL CALLBACK _MonitorEnumProcDpi(HMONITOR hMonitor, HDC, LPRECT, LPARAM dwData) {
 	EnumDpiData *data = (EnumDpiData *)dwData;
 
 	data->current_index++;
@@ -2599,7 +2599,7 @@ Size2i DisplayServerWindows::window_get_size_with_decorations(DisplayServerEnums
 	return Size2();
 }
 
-void DisplayServerWindows::_get_window_style(bool p_main_window, bool p_initialized, bool p_fullscreen, bool p_multiwindow_fs, bool p_borderless, bool p_resizable, bool p_no_min_btn, bool p_no_max_btn, bool p_minimized, bool p_maximized, bool p_maximized_fs, bool p_no_activate_focus, bool p_embed_child, bool p_no_redirection_bitmap, DWORD &r_style, DWORD &r_style_ex) {
+void DisplayServerWindows::_get_window_style(bool p_main_window, bool p_initialized, bool p_fullscreen, bool, bool p_borderless, bool p_resizable, bool p_no_min_btn, bool p_no_max_btn, bool p_minimized, bool p_maximized, bool, bool p_no_activate_focus, bool p_embed_child, bool p_no_redirection_bitmap, DWORD &r_style, DWORD &r_style_ex) {
 	// Windows docs for window styles:
 	// https://docs.microsoft.com/en-us/windows/win32/winmsg/window-styles
 	// https://docs.microsoft.com/en-us/windows/win32/winmsg/extended-window-styles
@@ -3816,7 +3816,7 @@ ProcessID DisplayServerWindows::get_focused_process_id() {
 	return processID;
 }
 
-static HRESULT CALLBACK win32_task_dialog_callback(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, LONG_PTR lpRefData) {
+static HRESULT CALLBACK win32_task_dialog_callback(HWND hwnd, UINT msg, WPARAM, LPARAM, LONG_PTR) {
 	if (msg == TDN_CREATED) {
 		// To match the input text dialog.
 		SendMessageW(hwnd, WM_SETICON, ICON_BIG, 0);
@@ -3904,7 +3904,7 @@ static int scale_with_dpi(int p_pos, int p_dpi) {
 	return IsProcessDPIAware() ? (p_pos * p_dpi / 96) : p_pos;
 }
 
-static INT_PTR input_text_dialog_init(HWND hWnd, UINT code, WPARAM wParam, LPARAM lParam) {
+static INT_PTR input_text_dialog_init(HWND hWnd, UINT, WPARAM, LPARAM lParam) {
 	Win32InputTextDialogInit init = *(Win32InputTextDialogInit *)lParam;
 	SetWindowLongPtrW(hWnd, GWLP_USERDATA, (LONG_PTR)&init.callback); // Set dialog callback.
 
@@ -3956,7 +3956,7 @@ static INT_PTR input_text_dialog_init(HWND hWnd, UINT code, WPARAM wParam, LPARA
 	return TRUE;
 }
 
-static INT_PTR input_text_dialog_cmd_proc(HWND hWnd, UINT code, WPARAM wParam, LPARAM lParam) {
+static INT_PTR input_text_dialog_cmd_proc(HWND hWnd, UINT, WPARAM wParam, LPARAM) {
 	if (LOWORD(wParam) == 1) {
 		HWND text_edit = GetDlgItem(hWnd, 2);
 		ERR_FAIL_NULL_V(text_edit, false);
@@ -5374,7 +5374,7 @@ void DisplayServerWindows::window_start_resize(DisplayServerEnums::WindowResizeE
 	}
 }
 
-void DisplayServerWindows::set_context(DisplayServerEnums::Context p_context) {
+void DisplayServerWindows::set_context(DisplayServerEnums::Context) {
 }
 
 bool DisplayServerWindows::is_window_transparency_available() const {

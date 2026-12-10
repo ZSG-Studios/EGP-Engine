@@ -242,7 +242,7 @@ void OS_Windows::initialize_debugging() {
 }
 
 #ifdef WINDOWS_DEBUG_OUTPUT_ENABLED
-static void _error_handler(void *p_self, const char *p_func, const char *p_file, int p_line, const char *p_error, const char *p_errorexp, bool p_editor_notify, ErrorHandlerType p_type) {
+static void _error_handler(void *, const char *, const char *p_file, int p_line, const char *p_error, const char *p_errorexp, bool, ErrorHandlerType) {
 	String err_str;
 	if (p_errorexp && p_errorexp[0]) {
 		err_str = String::utf8(p_errorexp) + "\n";
@@ -1814,12 +1814,12 @@ public:
 		return (rtl) ? DWRITE_READING_DIRECTION_RIGHT_TO_LEFT : DWRITE_READING_DIRECTION_LEFT_TO_RIGHT;
 	}
 
-	HRESULT STDMETHODCALLTYPE GetLocaleName(UINT32 p_text_position, UINT32 *r_text_length, WCHAR const **r_locale_name) override {
+	HRESULT STDMETHODCALLTYPE GetLocaleName(UINT32, UINT32 *, WCHAR const **r_locale_name) override {
 		*r_locale_name = reinterpret_cast<const wchar_t *>(locale.get_data());
 		return S_OK;
 	}
 
-	HRESULT STDMETHODCALLTYPE GetNumberSubstitution(UINT32 p_text_position, UINT32 *r_text_length, IDWriteNumberSubstitution **r_number_substitution) override {
+	HRESULT STDMETHODCALLTYPE GetNumberSubstitution(UINT32, UINT32 *, IDWriteNumberSubstitution **r_number_substitution) override {
 		*r_number_substitution = n_sub;
 		return S_OK;
 	}
@@ -1901,7 +1901,7 @@ DWRITE_FONT_STRETCH OS_Windows::_stretch_to_dw(int p_stretch) const {
 	}
 }
 
-Vector<String> OS_Windows::get_system_font_path_for_text(const String &p_font_name, const String &p_text, const String &p_locale, const String &p_script, int p_weight, int p_stretch, bool p_italic) const {
+Vector<String> OS_Windows::get_system_font_path_for_text(const String &p_font_name, const String &p_text, const String &p_locale, const String &, int p_weight, int p_stretch, bool p_italic) const {
 	// This may be called before TextServerManager has been created, which would cause a crash downstream if we do not check here
 	if (!dwrite2_init || !TextServerManager::get_singleton()) {
 		return Vector<String>();
@@ -2489,7 +2489,7 @@ String OS_Windows::get_godot_dir_name() const {
 	return String(GODOT_VERSION_SHORT_NAME).capitalize();
 }
 
-String OS_Windows::get_system_dir(SystemDir p_dir, bool p_shared_storage) const {
+String OS_Windows::get_system_dir(SystemDir p_dir, bool) const {
 	KNOWNFOLDERID id;
 
 	switch (p_dir) {
@@ -2728,7 +2728,7 @@ void OS_Windows::add_frame_delay(bool p_can_draw, bool p_wake_for_events) {
 }
 
 #ifdef TOOLS_ENABLED
-bool OS_Windows::_test_create_rendering_device(const String &p_display_driver) const {
+bool OS_Windows::_test_create_rendering_device(const String &) const {
 	// Tests Rendering Device creation.
 
 	bool ok = false;

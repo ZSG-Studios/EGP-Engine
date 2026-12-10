@@ -135,7 +135,7 @@ int _main() {
 	return result;
 }
 
-int main(int argc, char **argv) {
+int main(int, char **) {
 	// override the arguments for the test handler / if symbol is provided
 	// TEST_MAIN_OVERRIDE
 
@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
 
 HINSTANCE godot_hinstance = nullptr;
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) {
 	godot_hinstance = hInstance;
 	return main(0, nullptr);
 }

@@ -35,7 +35,7 @@
 
 TTSDriverSAPI *TTSDriverSAPI::singleton = nullptr;
 
-void __stdcall TTSDriverSAPI::speech_event_callback(WPARAM wParam, LPARAM lParam) {
+void __stdcall TTSDriverSAPI::speech_event_callback(WPARAM, LPARAM) {
 	SPEVENT event;
 	while (singleton->synth->GetEvents(1, &event, nullptr) == S_OK) {
 		uint32_t stream_num = (uint32_t)event.ulStreamNum;

@@ -111,11 +111,11 @@ bool NativeMenuWindows::has_feature(Feature p_feature) const {
 	}
 }
 
-bool NativeMenuWindows::has_system_menu(SystemMenus p_menu_id) const {
+bool NativeMenuWindows::has_system_menu(SystemMenus) const {
 	return false;
 }
 
-RID NativeMenuWindows::get_system_menu(SystemMenus p_menu_id) const {
+RID NativeMenuWindows::get_system_menu(SystemMenus) const {
 	return RID();
 }
 
@@ -200,11 +200,11 @@ void NativeMenuWindows::set_interface_direction(const RID &p_rid, bool p_is_rtl)
 	md->is_rtl = p_is_rtl;
 }
 
-void NativeMenuWindows::set_popup_open_callback(const RID &p_rid, const Callable &p_callback) {
+void NativeMenuWindows::set_popup_open_callback(const RID &, const Callable &) {
 	// Not supported.
 }
 
-Callable NativeMenuWindows::get_popup_open_callback(const RID &p_rid) const {
+Callable NativeMenuWindows::get_popup_open_callback(const RID &) const {
 	// Not supported.
 	return Callable();
 }
@@ -223,16 +223,16 @@ Callable NativeMenuWindows::get_popup_close_callback(const RID &p_rid) const {
 	return md->close_cb;
 }
 
-void NativeMenuWindows::set_minimum_width(const RID &p_rid, float p_width) {
+void NativeMenuWindows::set_minimum_width(const RID &, float) {
 	// Not supported.
 }
 
-float NativeMenuWindows::get_minimum_width(const RID &p_rid) const {
+float NativeMenuWindows::get_minimum_width(const RID &) const {
 	// Not supported.
 	return 0.f;
 }
 
-bool NativeMenuWindows::is_opened(const RID &p_rid) const {
+bool NativeMenuWindows::is_opened(const RID &) const {
 	// Not supported.
 	return false;
 }
@@ -273,7 +273,7 @@ int NativeMenuWindows::add_submenu_item(const RID &p_rid, const String &p_label,
 	return p_index;
 }
 
-int NativeMenuWindows::add_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -306,7 +306,7 @@ int NativeMenuWindows::add_item(const RID &p_rid, const String &p_label, const C
 	return p_index;
 }
 
-int NativeMenuWindows::add_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -339,7 +339,7 @@ int NativeMenuWindows::add_check_item(const RID &p_rid, const String &p_label, c
 	return p_index;
 }
 
-int NativeMenuWindows::add_icon_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_icon_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -381,7 +381,7 @@ int NativeMenuWindows::add_icon_item(const RID &p_rid, const Ref<Texture2D> &p_i
 	return p_index;
 }
 
-int NativeMenuWindows::add_icon_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_icon_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -423,7 +423,7 @@ int NativeMenuWindows::add_icon_check_item(const RID &p_rid, const Ref<Texture2D
 	return p_index;
 }
 
-int NativeMenuWindows::add_radio_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_radio_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -456,7 +456,7 @@ int NativeMenuWindows::add_radio_check_item(const RID &p_rid, const String &p_la
 	return p_index;
 }
 
-int NativeMenuWindows::add_icon_radio_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_icon_radio_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -498,7 +498,7 @@ int NativeMenuWindows::add_icon_radio_check_item(const RID &p_rid, const Ref<Tex
 	return p_index;
 }
 
-int NativeMenuWindows::add_multistate_item(const RID &p_rid, const String &p_label, int p_max_states, int p_default_state, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenuWindows::add_multistate_item(const RID &p_rid, const String &p_label, int p_max_states, int p_default_state, const Callable &p_callback, const Callable &, const Variant &p_tag, Key, int p_index) {
 	const MenuData *md = menus.get_or_null(p_rid);
 	ERR_FAIL_NULL_V(md, -1);
 
@@ -688,7 +688,7 @@ Callable NativeMenuWindows::get_item_callback(const RID &p_rid, int p_idx) const
 	return Callable();
 }
 
-Callable NativeMenuWindows::get_item_key_callback(const RID &p_rid, int p_idx) const {
+Callable NativeMenuWindows::get_item_key_callback(const RID &, int) const {
 	// Not supported.
 	return Callable();
 }
@@ -756,7 +756,7 @@ RID NativeMenuWindows::get_item_submenu(const RID &p_rid, int p_idx) const {
 	return RID();
 }
 
-Key NativeMenuWindows::get_item_accelerator(const RID &p_rid, int p_idx) const {
+Key NativeMenuWindows::get_item_accelerator(const RID &, int) const {
 	// Not supported.
 	return Key::NONE;
 }
@@ -778,12 +778,12 @@ bool NativeMenuWindows::is_item_disabled(const RID &p_rid, int p_idx) const {
 	return false;
 }
 
-bool NativeMenuWindows::is_item_hidden(const RID &p_rid, int p_idx) const {
+bool NativeMenuWindows::is_item_hidden(const RID &, int) const {
 	// Not supported.
 	return false;
 }
 
-String NativeMenuWindows::get_item_tooltip(const RID &p_rid, int p_idx) const {
+String NativeMenuWindows::get_item_tooltip(const RID &, int) const {
 	// Not supported.
 	return String();
 }
@@ -848,7 +848,7 @@ Ref<Texture2D> NativeMenuWindows::get_item_icon(const RID &p_rid, int p_idx) con
 	return Ref<Texture2D>();
 }
 
-int NativeMenuWindows::get_item_indentation_level(const RID &p_rid, int p_idx) const {
+int NativeMenuWindows::get_item_indentation_level(const RID &, int) const {
 	// Not supported.
 	return 0;
 }
@@ -944,11 +944,11 @@ void NativeMenuWindows::set_item_callback(const RID &p_rid, int p_idx, const Cal
 	}
 }
 
-void NativeMenuWindows::set_item_key_callback(const RID &p_rid, int p_idx, const Callable &p_key_callback) {
+void NativeMenuWindows::set_item_key_callback(const RID &, int, const Callable &) {
 	// Not supported.
 }
 
-void NativeMenuWindows::set_item_hover_callbacks(const RID &p_rid, int p_idx, const Callable &p_callback) {
+void NativeMenuWindows::set_item_hover_callbacks(const RID &, int, const Callable &) {
 	// Not supported.
 }
 
@@ -1013,7 +1013,7 @@ void NativeMenuWindows::set_item_submenu(const RID &p_rid, int p_idx, const RID 
 	}
 }
 
-void NativeMenuWindows::set_item_accelerator(const RID &p_rid, int p_idx, Key p_keycode) {
+void NativeMenuWindows::set_item_accelerator(const RID &, int, Key) {
 	// Not supported.
 }
 
@@ -1038,11 +1038,11 @@ void NativeMenuWindows::set_item_disabled(const RID &p_rid, int p_idx, bool p_di
 	}
 }
 
-void NativeMenuWindows::set_item_hidden(const RID &p_rid, int p_idx, bool p_hidden) {
+void NativeMenuWindows::set_item_hidden(const RID &, int, bool) {
 	// Not supported.
 }
 
-void NativeMenuWindows::set_item_tooltip(const RID &p_rid, int p_idx, const String &p_tooltip) {
+void NativeMenuWindows::set_item_tooltip(const RID &, int, const String &) {
 	// Not supported.
 }
 
@@ -1118,7 +1118,7 @@ void NativeMenuWindows::set_item_icon(const RID &p_rid, int p_idx, const Ref<Tex
 	}
 }
 
-void NativeMenuWindows::set_item_indentation_level(const RID &p_rid, int p_idx, int p_level) {
+void NativeMenuWindows::set_item_indentation_level(const RID &, int, int) {
 	// Not supported.
 }
 
@@ -1181,7 +1181,7 @@ int NativeMenuWindows::get_item_count(const RID &p_rid) const {
 	return GetMenuItemCount(md->menu);
 }
 
-bool NativeMenuWindows::is_system_menu(const RID &p_rid) const {
+bool NativeMenuWindows::is_system_menu(const RID &) const {
 	return false;
 }
 
