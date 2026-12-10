@@ -40,6 +40,10 @@
 // depth in the plane. This puts such a hit back in the XY plane, for shape_collide and for the 2D solver.
 class JoltPlanarHit2D {
 public:
+	// A hit whose penetration axis has a Z part of at most this fraction of its length is in the plane: make_planar only
+	// sets that Z part to 0. A caller may skip make_planar for such a hit by the same test.
+	static constexpr float MAX_AXIS_Z = 1.0e-3f;
+
 	// The leaves are the shapes the hit's sub-shape IDs resolve to, each with the rest of its sub-shape ID (the triangle
 	// of a mesh), its centre-of-mass transform and its scale. A hit whose axis is in the plane, or nearly (its Z part then
 	// set to 0), is kept as it is. Any other is searched again in the plane when both leaves are convex shapes other than

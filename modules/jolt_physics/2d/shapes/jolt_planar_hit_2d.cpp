@@ -41,9 +41,6 @@
 
 namespace {
 
-// A penetration axis with a larger Z part than this is searched again in the plane.
-constexpr float MAX_AXIS_Z = 1.0e-3f;
-
 // Convergence tolerance, in metres, and iteration limit of the penetration search in the XY plane.
 constexpr float XY_PENETRATION_TOLERANCE = 1.0e-5f;
 constexpr int XY_PENETRATION_MAX_ITERATIONS = 32;
@@ -188,7 +185,7 @@ bool find_penetration_xy(const XYSupport &p_a, const XYSupport &p_b, JPH::Vec3 &
 bool JoltPlanarHit2D::make_planar(const JPH::Shape &p_leaf1, const JPH::SubShapeID &p_leaf_sub_shape_id1, JPH::Mat44Arg p_com_transform1, JPH::Vec3Arg p_scale1, const JPH::Shape &p_leaf2, const JPH::SubShapeID &p_leaf_sub_shape_id2, JPH::Mat44Arg p_com_transform2, JPH::Vec3Arg p_scale2, JPH::CollideShapeResult &r_hit) {
 	const JPH::Vec3 axis = r_hit.mPenetrationAxis;
 	const float axis_length = axis.Length();
-	if (axis_length > 0.0f && Math::abs(axis.GetZ()) <= MAX_AXIS_Z * axis_length) {
+	if (axis_length > 0.0f && Math::abs(axis.GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z * axis_length) {
 		r_hit.mPenetrationAxis.SetZ(0.0f);
 		return true;
 	}
