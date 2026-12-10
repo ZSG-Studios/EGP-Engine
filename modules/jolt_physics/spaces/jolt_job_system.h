@@ -75,15 +75,20 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 	inline static SpinLock timings_lock;
 #endif
 
-	JPH::FixedSizeFreeList<Job> jobs;
+	// Held by pointer so that a job system with leaked jobs can leave their memory allocated (see the destructor).
+	JPH::FixedSizeFreeList<Job> *jobs = nullptr;
 
 	// The jobs Jolt has freed, waiting for this job system to destroy them. Each job system has its own list: a job can
 	// only go back to the free list it came from, and the 2D and 3D servers, and every server a test makes, each own one.
 	std::atomic<Job *> completed_head = nullptr;
 
 	// Jobs made and not yet destroyed. A job can be freed after the last step (its final reference is dropped on a worker
-	// thread), so the destructor waits for this to reach zero before the free list goes away.
+	// thread), so the destructor reclaims until this reaches zero before the free list goes away.
 	std::atomic<uint32_t> live_jobs = 0;
+
+	// Jobs queued on the worker pool whose _execute has not yet finished with this job system. Only when it is zero can no
+	// worker still release a job or touch the job system.
+	std::atomic<uint32_t> running_tasks = 0;
 
 	int thread_count = 0;
 
