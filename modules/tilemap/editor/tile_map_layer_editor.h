@@ -84,12 +84,12 @@ public:
 		return Vector<TabData>();
 	}
 
-	virtual bool forward_canvas_gui_input(const Ref<InputEvent> &p_event) { return false; }
-	virtual void forward_canvas_draw_over_viewport(Control *p_overlay) {}
+	virtual bool forward_canvas_gui_input([[maybe_unused]] const Ref<InputEvent> &p_event) { return false; }
+	virtual void forward_canvas_draw_over_viewport([[maybe_unused]] Control *p_overlay) {}
 	virtual void tile_set_changed() {}
-	virtual void edit(ObjectID p_tile_map_layer_id) {}
+	virtual void edit([[maybe_unused]] ObjectID p_tile_map_layer_id) {}
 	virtual void draw_tile_coords_over_viewport(Control *p_overlay, const TileMapLayer *p_edited_layer, Ref<TileSet> p_tile_set, bool p_show_rectangle_size, const Vector2i &p_rectangle_origin);
-	virtual void update_layout(EditorDock::DockLayout p_layout, int p_slot) {}
+	virtual void update_layout([[maybe_unused]] EditorDock::DockLayout p_layout, [[maybe_unused]] int p_slot) {}
 };
 
 class TileMapLayerEditorTilesPlugin : public TileMapLayerSubEditorPlugin {

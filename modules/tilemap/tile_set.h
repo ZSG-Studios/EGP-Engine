@@ -587,24 +587,24 @@ public:
 	virtual void set_tile_set(const TileSet *p_tile_set);
 	TileSet *get_tile_set() const;
 	virtual void notify_tile_data_properties_should_change() {}
-	virtual void add_occlusion_layer(int p_index) {}
-	virtual void move_occlusion_layer(int p_from_index, int p_to_pos) {}
-	virtual void remove_occlusion_layer(int p_index) {}
-	virtual void add_physics_layer(int p_index) {}
-	virtual void move_physics_layer(int p_from_index, int p_to_pos) {}
-	virtual void remove_physics_layer(int p_index) {}
-	virtual void add_terrain_set(int p_index) {}
-	virtual void move_terrain_set(int p_from_index, int p_to_pos) {}
-	virtual void remove_terrain_set(int p_index) {}
-	virtual void add_terrain(int p_terrain_set, int p_index) {}
-	virtual void move_terrain(int p_terrain_set, int p_from_index, int p_to_pos) {}
-	virtual void remove_terrain(int p_terrain_set, int p_index) {}
-	virtual void add_navigation_layer(int p_index) {}
-	virtual void move_navigation_layer(int p_from_index, int p_to_pos) {}
-	virtual void remove_navigation_layer(int p_index) {}
-	virtual void add_custom_data_layer(int p_index) {}
-	virtual void move_custom_data_layer(int p_from_index, int p_to_pos) {}
-	virtual void remove_custom_data_layer(int p_index) {}
+	virtual void add_occlusion_layer([[maybe_unused]] int p_index) {}
+	virtual void move_occlusion_layer([[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_occlusion_layer([[maybe_unused]] int p_index) {}
+	virtual void add_physics_layer([[maybe_unused]] int p_index) {}
+	virtual void move_physics_layer([[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_physics_layer([[maybe_unused]] int p_index) {}
+	virtual void add_terrain_set([[maybe_unused]] int p_index) {}
+	virtual void move_terrain_set([[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_terrain_set([[maybe_unused]] int p_index) {}
+	virtual void add_terrain([[maybe_unused]] int p_terrain_set, [[maybe_unused]] int p_index) {}
+	virtual void move_terrain([[maybe_unused]] int p_terrain_set, [[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_terrain([[maybe_unused]] int p_terrain_set, [[maybe_unused]] int p_index) {}
+	virtual void add_navigation_layer([[maybe_unused]] int p_index) {}
+	virtual void move_navigation_layer([[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_navigation_layer([[maybe_unused]] int p_index) {}
+	virtual void add_custom_data_layer([[maybe_unused]] int p_index) {}
+	virtual void move_custom_data_layer([[maybe_unused]] int p_from_index, [[maybe_unused]] int p_to_pos) {}
+	virtual void remove_custom_data_layer([[maybe_unused]] int p_index) {}
 	virtual void reset_state() override;
 
 	// Tiles.

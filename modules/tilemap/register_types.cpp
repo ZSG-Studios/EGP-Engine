@@ -70,4 +70,4 @@ void initialize_tilemap_module(ModuleInitializationLevel p_level) {
 #endif
 }
 
-void uninitialize_tilemap_module(ModuleInitializationLevel p_level) {}
+void uninitialize_tilemap_module(ModuleInitializationLevel) {}

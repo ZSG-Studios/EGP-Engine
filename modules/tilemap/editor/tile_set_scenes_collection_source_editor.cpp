@@ -225,7 +225,7 @@ void TileSetScenesCollectionSourceEditor::_tile_set_scenes_collection_source_cha
 	tile_set_scenes_collection_source_changed_needs_update = true;
 }
 
-void TileSetScenesCollectionSourceEditor::_scene_thumbnail_done(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, int p_idx) {
+void TileSetScenesCollectionSourceEditor::_scene_thumbnail_done(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, int p_idx) {
 	if (p_idx >= 0 && p_idx < scene_tiles_list->get_item_count()) {
 		scene_tiles_list->set_item_icon(p_idx, p_preview);
 	}
@@ -482,7 +482,7 @@ void TileSetScenesCollectionSourceEditor::_drop_data_fw(const Point2 &p_point, c
 	}
 }
 
-bool TileSetScenesCollectionSourceEditor::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool TileSetScenesCollectionSourceEditor::_can_drop_data_fw(const Point2 &, const Variant &p_data, Control *p_from) const {
 	if (p_from == scene_tiles_list) {
 		Dictionary d = p_data;
 

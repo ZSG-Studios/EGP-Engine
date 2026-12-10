@@ -40,7 +40,7 @@
 #include "scene/gui/split_container.h"
 #include "scene/resources/image_texture.h"
 
-void AtlasMergingDialog::_property_changed(const StringName &p_property, const Variant &p_value, const String &p_field, bool p_changing) {
+void AtlasMergingDialog::_property_changed(const StringName &p_property, const Variant &p_value, const String &, bool) {
 	_set(p_property, p_value);
 }
 

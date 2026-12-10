@@ -65,7 +65,7 @@ void TileSetEditor::_drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 	}
 }
 
-bool TileSetEditor::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool TileSetEditor::_can_drop_data_fw(const Point2 &, const Variant &p_data, Control *p_from) const {
 	ERR_FAIL_COND_V(tile_set.is_null(), false);
 
 	if (read_only) {
@@ -421,7 +421,7 @@ void TileSetEditor::_notification(int p_what) {
 	}
 }
 
-void TileSetEditor::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void TileSetEditor::update_layout(EditorDock::DockLayout, int p_slot) {
 	if (p_slot != EditorDock::DOCK_SLOT_BOTTOM) {
 		patterns_mc->set_theme_type_variation("NoBorderHorizontalBottom");
 		patterns_item_list->set_scroll_hint_mode(ItemList::SCROLL_HINT_MODE_TOP);
@@ -705,7 +705,7 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 	}
 }
 
-void TileSetEditor::_undo_redo_inspector_callback(Object *p_undo_redo, Object *p_edited, const String &p_property, const Variant &p_new_value) {
+void TileSetEditor::_undo_redo_inspector_callback(Object *p_undo_redo, Object *p_edited, const String &p_property, const Variant &) {
 	EditorUndoRedoManager *undo_redo_man = Object::cast_to<EditorUndoRedoManager>(p_undo_redo);
 	ERR_FAIL_NULL(undo_redo_man);
 
@@ -1055,7 +1055,7 @@ bool TileSourceInspectorPlugin::can_handle(Object *p_object) {
 	return p_object && (p_object->is_class("TileSetAtlasSourceProxyObject") || p_object->is_class("TileSetScenesCollectionProxyObject"));
 }
 
-bool TileSourceInspectorPlugin::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool TileSourceInspectorPlugin::parse_property(Object *p_object, const Variant::Type, const String &p_path, const PropertyHint, const String &, const BitField<PropertyUsageFlags>, const bool) {
 	if (p_path == "id") {
 		const Variant value = p_object->get("id");
 		if (value.get_type() == Variant::NIL) { // May happen if the object is not yet initialized.

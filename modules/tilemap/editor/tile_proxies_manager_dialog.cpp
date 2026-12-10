@@ -38,7 +38,7 @@
 #include "scene/gui/popup_menu.h"
 #include "scene/gui/separator.h"
 
-void TileProxiesManagerDialog::_right_clicked(int p_item, Vector2 p_local_mouse_pos, MouseButton p_mouse_button_index, Object *p_item_list) {
+void TileProxiesManagerDialog::_right_clicked(int, Vector2, MouseButton p_mouse_button_index, Object *p_item_list) {
 	if (p_mouse_button_index != MouseButton::RIGHT) {
 		return;
 	}
@@ -152,7 +152,7 @@ void TileProxiesManagerDialog::_update_enabled_property_editors() {
 	alternative_to_property_editor->update_property();
 }
 
-void TileProxiesManagerDialog::_property_changed(const String &p_path, const Variant &p_value, const String &p_name, bool p_changing) {
+void TileProxiesManagerDialog::_property_changed(const String &p_path, const Variant &p_value, const String &, bool) {
 	_set(p_path, p_value);
 }
 

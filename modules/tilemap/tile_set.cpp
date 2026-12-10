@@ -2243,7 +2243,7 @@ void TileSet::draw_cells_outline(CanvasItem *p_canvas_item, const RBSet<Vector2i
 #undef DRAW_SIDE_IF_NEEDED
 }
 
-Vector<Point2> TileSet::get_terrain_polygon(int p_terrain_set) {
+Vector<Point2> TileSet::get_terrain_polygon(int) {
 	if (tile_shape == TileSet::TILE_SHAPE_SQUARE) {
 		return _get_square_terrain_polygon(tile_size);
 	} else if (tile_shape == TileSet::TILE_SHAPE_ISOMETRIC) {
@@ -5765,7 +5765,7 @@ bool TileSetScenesCollectionSource::has_tile(Vector2i p_atlas_coords) const {
 	return p_atlas_coords == Vector2i();
 }
 
-int TileSetScenesCollectionSource::get_alternative_tiles_count(const Vector2i p_atlas_coords) const {
+int TileSetScenesCollectionSource::get_alternative_tiles_count(const Vector2i) const {
 	return scenes_ids.size();
 }
 
