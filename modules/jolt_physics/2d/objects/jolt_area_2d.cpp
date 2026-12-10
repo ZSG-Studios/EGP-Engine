@@ -910,8 +910,9 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 				continue;
 			}
 
+			// The bodies are restored first, sleep state included, so a restore must not wake them (nor below).
 			if (JoltBody2D *body = space->try_get_body(E.key)) {
-				body->remove_area(this);
+				body->remove_area(this, false);
 			}
 		}
 
@@ -936,7 +937,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 
 	for (const JPH::BodyID &body_id : bodies_to_add) {
 		if (JoltBody2D *body = space->try_get_body(body_id)) {
-			body->add_area(this);
+			body->add_area(this, false);
 		}
 	}
 

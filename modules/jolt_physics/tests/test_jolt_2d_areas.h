@@ -829,4 +829,40 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an overriding area leaves a sleeping body asleep") {
+	// The snapshot holds a body asleep inside an area that overrides gravity. The body is then moved out, which wakes it
+	// and ends the overlap. The restore puts the body back asleep first, then re-adds the area to it; adding an
+	// overriding area outside a restore wakes the body (JoltBody2D::add_area), so this checks the restore does not.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+
+	const RID area = make_area(scope, Transform2D());
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(50, 50)));
+	scope.server->area_set_param(area, PS2DE::AREA_PARAM_GRAVITY_OVERRIDE_MODE, PS2DE::AREA_SPACE_OVERRIDE_REPLACE);
+	scope.server->area_set_param(area, PS2DE::AREA_PARAM_GRAVITY, real_t(0.0)); // No gravity inside, so the body can sleep.
+	scope.server->area_set_space(area, scope.space);
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.rectangle(Vector2(10, 10)));
+
+	scope.step(120);
+	REQUIRE(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	REQUIRE_FALSE(snapshot.is_empty());
+	const Vector2 asleep_position = scope.get_transform(body).get_origin();
+
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(1000, 0)));
+	scope.step(2);
+	REQUIRE_FALSE(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+
+	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+
+	// Still asleep in place after a step: nothing woke it during the restore.
+	scope.step();
+	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+	CHECK(scope.get_transform(body).get_origin() == asleep_position);
+}
+
 } // namespace TestJolt2DAreas
