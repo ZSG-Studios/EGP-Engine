@@ -116,7 +116,7 @@ void EditorExportPlatformPC::check_export_template_debugsymbols(const String &p_
 	}
 }
 
-bool EditorExportPlatformPC::has_valid_export_configuration(const Ref<EditorExportPreset> &p_preset, String &r_error, bool &r_missing_templates, bool p_debug) const {
+bool EditorExportPlatformPC::has_valid_export_configuration(const Ref<EditorExportPreset> &p_preset, String &r_error, bool &r_missing_templates, bool) const {
 	String err;
 	bool valid = false;
 
@@ -175,7 +175,7 @@ bool EditorExportPlatformPC::has_valid_export_configuration(const Ref<EditorExpo
 	return valid;
 }
 
-bool EditorExportPlatformPC::has_valid_project_configuration(const Ref<EditorExportPreset> &p_preset, String &r_error) const {
+bool EditorExportPlatformPC::has_valid_project_configuration(const Ref<EditorExportPreset> &, String &) const {
 	return true;
 }
 
@@ -193,7 +193,7 @@ Error EditorExportPlatformPC::export_project(const Ref<EditorExportPreset> &p_pr
 	return err;
 }
 
-Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &p_da, const String &p_path, const String &p_symbols_path, const String &p_zip_path) {
+Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &, const String &p_path, const String &p_symbols_path, const String &p_zip_path) {
 	PackedByteArray extracted_data;
 	{
 		Ref<FileAccess> zip_access;
@@ -299,7 +299,7 @@ bool EditorExportPlatformPC::_copy_debugsymbols(Ref<DirAccess> &p_da, const Stri
 	return r_err == OK;
 }
 
-Error EditorExportPlatformPC::prepare_template(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags) {
+Error EditorExportPlatformPC::prepare_template(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags>) {
 	if (!DirAccess::exists(p_path.get_base_dir())) {
 		add_message(EXPORT_MESSAGE_ERROR, TTR("Prepare Template"), TTR("The given export path doesn't exist."));
 		return ERR_FILE_BAD_PATH;
@@ -360,7 +360,7 @@ Error EditorExportPlatformPC::prepare_template(const Ref<EditorExportPreset> &p_
 	return err;
 }
 
-Error EditorExportPlatformPC::export_project_data(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags) {
+Error EditorExportPlatformPC::export_project_data(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags>) {
 	String pck_path;
 	if (p_preset->get("binary_format/embed_pck")) {
 		pck_path = p_path;
@@ -419,7 +419,7 @@ Error EditorExportPlatformPC::export_project_data(const Ref<EditorExportPreset> 
 	return err;
 }
 
-Error EditorExportPlatformPC::sign_shared_object(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path) {
+Error EditorExportPlatformPC::sign_shared_object(const Ref<EditorExportPreset> &, bool, const String &) {
 	return OK;
 }
 
@@ -439,7 +439,7 @@ void EditorExportPlatformPC::get_platform_features(List<String> *r_features) con
 	r_features->push_back("pc"); // Identify PC platforms as such.
 }
 
-void EditorExportPlatformPC::resolve_platform_feature_priorities(const Ref<EditorExportPreset> &p_preset, HashSet<String> &p_features) {
+void EditorExportPlatformPC::resolve_platform_feature_priorities(const Ref<EditorExportPreset> &, HashSet<String> &) {
 }
 
 int EditorExportPlatformPC::get_chmod_flags() const {

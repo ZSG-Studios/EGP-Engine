@@ -257,7 +257,7 @@ public:
 	};
 
 	virtual Ref<EditorExportPreset> create_preset();
-	virtual bool is_executable(const String &p_path) const { return false; }
+	virtual bool is_executable([[maybe_unused]] const String &p_path) const { return false; }
 
 	virtual void clear_messages() { messages.clear(); }
 	virtual void add_message(ExportMessageType p_type, const String &p_category, const String &p_message) {
@@ -321,8 +321,8 @@ public:
 
 	virtual void get_export_options(List<ExportOption> *r_options) const = 0;
 	virtual bool should_update_export_options() { return false; }
-	virtual bool get_export_option_visibility(const EditorExportPreset *p_preset, const String &p_option) const { return true; }
-	virtual String get_export_option_warning(const EditorExportPreset *p_preset, const StringName &p_name) const { return String(); }
+	virtual bool get_export_option_visibility([[maybe_unused]] const EditorExportPreset *p_preset, [[maybe_unused]] const String &p_option) const { return true; }
+	virtual String get_export_option_warning([[maybe_unused]] const EditorExportPreset *p_preset, [[maybe_unused]] const StringName &p_name) const { return String(); }
 
 	virtual String get_os_name() const = 0;
 	virtual String get_name() const = 0;
@@ -347,15 +347,15 @@ public:
 
 	virtual bool poll_export() { return false; }
 	virtual int get_options_count() const { return 0; }
-	virtual bool is_option_runnable(int p_index) const { return true; }
+	virtual bool is_option_runnable([[maybe_unused]] int p_index) const { return true; }
 	virtual String get_options_tooltip() const { return ""; }
 	virtual Ref<Texture2D> get_option_icon(int p_index) const;
-	virtual String get_option_label(int p_device) const { return ""; }
-	virtual String get_option_tooltip(int p_device) const { return ""; }
-	virtual String get_device_architecture(int p_device) const { return ""; }
+	virtual String get_option_label([[maybe_unused]] int p_device) const { return ""; }
+	virtual String get_option_tooltip([[maybe_unused]] int p_device) const { return ""; }
+	virtual String get_device_architecture([[maybe_unused]] int p_device) const { return ""; }
 
 	virtual void cleanup() {}
-	virtual Error run(const Ref<EditorExportPreset> &p_preset, int p_device, BitField<EditorExportPlatform::DebugFlags> p_debug_flags) { return OK; }
+	virtual Error run([[maybe_unused]] const Ref<EditorExportPreset> &p_preset, [[maybe_unused]] int p_device, [[maybe_unused]] BitField<EditorExportPlatform::DebugFlags> p_debug_flags) { return OK; }
 	virtual Ref<Texture2D> get_run_icon() const { return get_logo(); }
 
 	virtual bool can_export(const Ref<EditorExportPreset> &p_preset, String &r_error, bool &r_missing_templates, bool p_debug = false) const;
@@ -369,9 +369,9 @@ public:
 	virtual Error export_pack_patch(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, const Vector<String> &p_patches = Vector<String>(), BitField<EditorExportPlatform::DebugFlags> p_flags = 0);
 	virtual Error export_zip_patch(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, const Vector<String> &p_patches = Vector<String>(), BitField<EditorExportPlatform::DebugFlags> p_flags = 0);
 	virtual void get_platform_features(List<String> *r_features) const = 0;
-	virtual void resolve_platform_feature_priorities(const Ref<EditorExportPreset> &p_preset, HashSet<String> &p_features) {}
+	virtual void resolve_platform_feature_priorities([[maybe_unused]] const Ref<EditorExportPreset> &p_preset, [[maybe_unused]] HashSet<String> &p_features) {}
 	virtual String get_debug_protocol() const { return "tcp://"; }
-	virtual HashMap<String, Variant> get_custom_project_settings(const Ref<EditorExportPreset> &p_preset) const { return HashMap<String, Variant>(); }
+	virtual HashMap<String, Variant> get_custom_project_settings([[maybe_unused]] const Ref<EditorExportPreset> &p_preset) const { return HashMap<String, Variant>(); }
 
 	virtual void initialize() {}
 };

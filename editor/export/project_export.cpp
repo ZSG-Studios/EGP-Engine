@@ -526,7 +526,7 @@ void ProjectExportDialog::_tab_changed(int) {
 	_update_feature_list();
 }
 
-void ProjectExportDialog::_update_parameters(const String &p_edited_property) {
+void ProjectExportDialog::_update_parameters(const String &) {
 	_update_current_preset();
 }
 
@@ -634,7 +634,7 @@ Ref<EditorExportPreset> ProjectExportDialog::get_current_preset() const {
 	return EditorExport::get_singleton()->get_export_preset(presets->get_current());
 }
 
-void ProjectExportDialog::_export_path_changed(const StringName &p_property, const Variant &p_value, const String &p_field, bool p_changing) {
+void ProjectExportDialog::_export_path_changed(const StringName &, const Variant &p_value, const String &, bool) {
 	if (updating) {
 		return;
 	}
@@ -647,7 +647,7 @@ void ProjectExportDialog::_export_path_changed(const StringName &p_property, con
 	_update_export_all();
 }
 
-void ProjectExportDialog::_enc_filters_changed(const String &p_filters) {
+void ProjectExportDialog::_enc_filters_changed(const String &) {
 	if (updating) {
 		return;
 	}
@@ -688,7 +688,7 @@ void ProjectExportDialog::_enc_pck_changed(bool p_pressed) {
 	_update_current_preset();
 }
 
-void ProjectExportDialog::_seed_input_changed(const String &p_text) {
+void ProjectExportDialog::_seed_input_changed(const String &) {
 	if (updating) {
 		return;
 	}
@@ -1034,7 +1034,7 @@ String ProjectExportDialog::_get_resource_export_header(EditorExportPreset::Expo
 	}
 }
 
-void ProjectExportDialog::_filter_changed(const String &p_filter) {
+void ProjectExportDialog::_filter_changed(const String &) {
 	if (updating) {
 		return;
 	}
@@ -1214,7 +1214,7 @@ void ProjectExportDialog::_tree_changed() {
 	}
 }
 
-void ProjectExportDialog::_check_propagated_to_item(Object *p_obj, int column) {
+void ProjectExportDialog::_check_propagated_to_item(Object *p_obj, int) {
 	Ref<EditorExportPreset> current = get_current_preset();
 	if (current.is_null()) {
 		return;
@@ -1231,7 +1231,7 @@ void ProjectExportDialog::_check_propagated_to_item(Object *p_obj, int column) {
 	}
 }
 
-void ProjectExportDialog::_tree_popup_edited(bool p_arrow_clicked) {
+void ProjectExportDialog::_tree_popup_edited(bool) {
 	Rect2 bounds = include_files->get_custom_popup_rect();
 	bounds.position += get_global_canvas_transform().get_origin();
 	bounds.size *= get_global_canvas_transform().get_scale();
@@ -1269,7 +1269,7 @@ void ProjectExportDialog::_patch_delta_encoding_changed(bool p_pressed) {
 	_update_current_preset();
 }
 
-void ProjectExportDialog::_patch_delta_include_filter_changed(const String &p_filter) {
+void ProjectExportDialog::_patch_delta_include_filter_changed(const String &) {
 	if (updating) {
 		return;
 	}
@@ -1284,7 +1284,7 @@ void ProjectExportDialog::_patch_delta_include_filter_changed(const String &p_fi
 	updating_patch_delta_filters = false;
 }
 
-void ProjectExportDialog::_patch_delta_exclude_filter_changed(const String &p_filter) {
+void ProjectExportDialog::_patch_delta_exclude_filter_changed(const String &) {
 	if (updating) {
 		return;
 	}
@@ -1325,7 +1325,7 @@ void ProjectExportDialog::_patch_delta_min_reduction_changed(double p_value) {
 	_update_current_preset();
 }
 
-void ProjectExportDialog::_patch_tree_button_clicked(Object *p_item, int p_column, int p_id, int p_mouse_button_index) {
+void ProjectExportDialog::_patch_tree_button_clicked(Object *p_item, int, int p_id, int) {
 	TreeItem *ti = Object::cast_to<TreeItem>(p_item);
 
 	patch_index = ti->get_metadata(0);

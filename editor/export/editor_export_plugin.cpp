@@ -331,15 +331,15 @@ Dictionary EditorExportPlugin::_get_export_options_overrides(const Ref<EditorExp
 	return ret;
 }
 
-void EditorExportPlugin::_export_file(const String &p_path, const String &p_type, const HashSet<String> &p_features) {
+void EditorExportPlugin::_export_file(const String &, const String &, const HashSet<String> &) {
 }
 
-void EditorExportPlugin::_export_begin(const HashSet<String> &p_features, bool p_debug, const String &p_path, int p_flags) {
+void EditorExportPlugin::_export_begin(const HashSet<String> &, bool, const String &, int) {
 }
 
 void EditorExportPlugin::_export_end() {}
 
-void EditorExportPlugin::_end_generate_apple_embedded_project(const String &p_path, bool p_p_will_build_archive) {}
+void EditorExportPlugin::_end_generate_apple_embedded_project(const String &, bool) {}
 
 void EditorExportPlugin::end_generate_apple_embedded_project(const String &p_path, bool p_will_build_archive) {
 	if (GDVIRTUAL_IS_OVERRIDDEN(_end_generate_apple_embedded_project)) {

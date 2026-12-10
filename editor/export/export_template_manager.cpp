@@ -93,7 +93,7 @@ void ExportTemplateManager::_request_mirrors() {
 	}
 }
 
-void ExportTemplateManager::_mirrors_request_completed(int p_result, int p_response_code, const PackedStringArray &p_headers, const PackedByteArray &p_body) {
+void ExportTemplateManager::_mirrors_request_completed(int p_result, int p_response_code, const PackedStringArray &, const PackedByteArray &p_body) {
 	mirrors_list->clear();
 
 	if (p_result != HTTPRequest::RESULT_SUCCESS || p_response_code != HTTPClient::RESPONSE_OK) {
@@ -800,7 +800,7 @@ void ExportTemplateManager::_version_selected() {
 	_update_install_button();
 }
 
-void ExportTemplateManager::_tree_button_clicked(TreeItem *p_item, int p_column, int p_id, MouseButton p_button) {
+void ExportTemplateManager::_tree_button_clicked(TreeItem *p_item, int, int p_id, MouseButton) {
 	switch ((ButtonID)p_id) {
 		case ButtonID::DOWNLOAD: {
 			_install_templates(p_item);

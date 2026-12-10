@@ -64,7 +64,7 @@ public:
 	virtual String get_template_file_name(const String &p_target, const String &p_arch) const = 0;
 
 	virtual Error prepare_template(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags);
-	virtual Error modify_template(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags) { return OK; }
+	virtual Error modify_template([[maybe_unused]] const Ref<EditorExportPreset> &p_preset, [[maybe_unused]] bool p_debug, [[maybe_unused]] const String &p_path, [[maybe_unused]] BitField<EditorExportPlatform::DebugFlags> p_flags) { return OK; }
 	virtual Error export_project_data(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags);
 
 	void set_name(const String &p_name);
@@ -79,10 +79,10 @@ public:
 	int get_chmod_flags() const;
 	void set_chmod_flags(int p_flags);
 
-	virtual Error fixup_embedded_pck(const String &p_path, int64_t p_embedded_start, int64_t p_embedded_size) {
+	virtual Error fixup_embedded_pck([[maybe_unused]] const String &p_path, [[maybe_unused]] int64_t p_embedded_start, [[maybe_unused]] int64_t p_embedded_size) {
 		return Error::OK;
 	}
-	virtual Error fixup_debug_symbol_link(const String &p_path, const String &p_symbol_path) {
+	virtual Error fixup_debug_symbol_link([[maybe_unused]] const String &p_path, [[maybe_unused]] const String &p_symbol_path) {
 		return Error::OK;
 	}
 };

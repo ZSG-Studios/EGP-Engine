@@ -63,7 +63,7 @@ EditorExportPreset::FileExportMode DedicatedServerExportPlugin::_get_export_mode
 	return mode;
 }
 
-PackedStringArray DedicatedServerExportPlugin::_get_export_features(const Ref<EditorExportPlatform> &p_platform, bool p_debug) const {
+PackedStringArray DedicatedServerExportPlugin::_get_export_features(const Ref<EditorExportPlatform> &, bool) const {
 	PackedStringArray ret;
 
 	Ref<EditorExportPreset> preset = get_export_preset();
@@ -86,7 +86,7 @@ uint64_t DedicatedServerExportPlugin::_get_customization_configuration_hash() co
 	return preset->get_customized_files().hash();
 }
 
-bool DedicatedServerExportPlugin::_begin_customize_scenes(const Ref<EditorExportPlatform> &p_platform, const Vector<String> &p_features) {
+bool DedicatedServerExportPlugin::_begin_customize_scenes(const Ref<EditorExportPlatform> &, const Vector<String> &) {
 	Ref<EditorExportPreset> preset = get_export_preset();
 	ERR_FAIL_COND_V(preset.is_null(), false);
 
@@ -95,7 +95,7 @@ bool DedicatedServerExportPlugin::_begin_customize_scenes(const Ref<EditorExport
 	return preset->get_export_filter() == EditorExportPreset::EXPORT_CUSTOMIZED;
 }
 
-bool DedicatedServerExportPlugin::_begin_customize_resources(const Ref<EditorExportPlatform> &p_platform, const Vector<String> &p_features) {
+bool DedicatedServerExportPlugin::_begin_customize_resources(const Ref<EditorExportPlatform> &, const Vector<String> &) {
 	Ref<EditorExportPreset> preset = get_export_preset();
 	ERR_FAIL_COND_V(preset.is_null(), false);
 
@@ -104,7 +104,7 @@ bool DedicatedServerExportPlugin::_begin_customize_resources(const Ref<EditorExp
 	return preset->get_export_filter() == EditorExportPreset::EXPORT_CUSTOMIZED;
 }
 
-Node *DedicatedServerExportPlugin::_customize_scene(Node *p_root, const String &p_path) {
+Node *DedicatedServerExportPlugin::_customize_scene(Node *, const String &p_path) {
 	// Simply set the export mode based on the scene path. All the real
 	// customization happens in _customize_resource().
 	current_export_mode = _get_export_mode_for_path(p_path);

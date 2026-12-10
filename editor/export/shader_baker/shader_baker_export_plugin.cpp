@@ -168,7 +168,7 @@ bool ShaderBakerExportPlugin::_begin_customize_resources(const Ref<EditorExportP
 	return true;
 }
 
-bool ShaderBakerExportPlugin::_begin_customize_scenes(const Ref<EditorExportPlatform> &p_platform, const Vector<String> &p_features) {
+bool ShaderBakerExportPlugin::_begin_customize_scenes(const Ref<EditorExportPlatform> &, const Vector<String> &p_features) {
 	if (!_is_active(p_features)) {
 		return false;
 	}
@@ -274,7 +274,7 @@ void ShaderBakerExportPlugin::_end_customize_resources() {
 	_cleanup_container_format();
 }
 
-Ref<Resource> ShaderBakerExportPlugin::_customize_resource(const Ref<Resource> &p_resource, const String &p_path) {
+Ref<Resource> ShaderBakerExportPlugin::_customize_resource(const Ref<Resource> &p_resource, const String &) {
 	RendererRD::MaterialStorage *singleton = RendererRD::MaterialStorage::get_singleton();
 	DEV_ASSERT(singleton != nullptr);
 
@@ -295,7 +295,7 @@ Ref<Resource> ShaderBakerExportPlugin::_customize_resource(const Ref<Resource> &
 	return Ref<Resource>();
 }
 
-Node *ShaderBakerExportPlugin::_customize_scene(Node *p_root, const String &p_path) {
+Node *ShaderBakerExportPlugin::_customize_scene(Node *p_root, const String &) {
 	LocalVector<Node *> nodes_to_visit;
 	nodes_to_visit.push_back(p_root);
 	while (!nodes_to_visit.is_empty()) {
