@@ -36,7 +36,7 @@
 #include "editor/settings/editor_settings.h"
 #endif // TOOLS_ENABLED
 
-static void my_debug(void *ctx, int level,
+static void my_debug(void *, int,
 		const char *file, int line,
 		const char *str) {
 	printf("%s:%04d: %s", file, line, str);
