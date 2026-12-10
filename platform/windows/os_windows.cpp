@@ -64,14 +64,7 @@
 #include <wincrypt.h>
 #include <winternl.h>
 
-// Workaround missing `extern "C"` in MinGW-w64 < 12.0.0.
-#if defined(__MINGW32__) && (!defined(__MINGW64_VERSION_MAJOR) || __MINGW64_VERSION_MAJOR < 12)
-extern "C" {
 #include <hidsdi.h>
-}
-#else
-#include <hidsdi.h>
-#endif
 
 #if defined(RD_ENABLED)
 #include "servers/rendering/rendering_device.h"

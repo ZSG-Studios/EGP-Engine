@@ -41,14 +41,7 @@ constexpr size_t get_aligned_address(size_t p_address, size_t p_alignment) {
 	return (n_bytes_unaligned == 0) ? p_address : (p_address + p_alignment - n_bytes_unaligned);
 }
 
-#if defined(__MINGW32__) && !defined(__MINGW64__)
-// Note: Using hardcoded value, since the value can end up different in different compile units on 32-bit windows
-// due to a compiler bug (see GH-113145)
-static constexpr size_t MAX_ALIGN = 16;
-static_assert(MAX_ALIGN % alignof(max_align_t) == 0);
-#else
 static constexpr size_t MAX_ALIGN = alignof(max_align_t);
-#endif
 
 // Alignment:  ↓ max_align_t        ↓ uint64_t          ↓ MAX_ALIGN
 //             ┌─────────────────┬──┬────────────────┬──┬───────────...

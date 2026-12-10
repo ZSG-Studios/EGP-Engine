@@ -37,7 +37,7 @@ extern "C" {
 #endif // __cplusplus
 
 // Export macros for DLL visibility
-#if defined(_MSC_VER) || defined(__MINGW32__)
+#ifdef _MSC_VER
 #define LIBGODOT_API __declspec(dllexport)
 #elif defined(__GNUC__) || defined(__clang__)
 #define LIBGODOT_API __attribute__((visibility("default")))
