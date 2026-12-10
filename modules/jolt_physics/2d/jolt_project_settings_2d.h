@@ -76,4 +76,7 @@ public:
 
 	// Moves a pixels-per-metre value from the former Box2D server once; called by register_settings().
 	static void migrate_box2d_settings();
+
+	// Drops the settings that Godot's own physics/2d settings replaced, warning in the editor; called by register_settings().
+	static void remove_replaced_settings();
 };

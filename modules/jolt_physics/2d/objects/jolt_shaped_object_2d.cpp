@@ -734,6 +734,13 @@ void JoltShapedObject2D::set_shape_one_way(int p_index, bool p_enabled, real_t p
 	ERR_FAIL_INDEX(p_index, get_shape_count());
 	// The Jolt shape does not change: one-way contacts are filtered by the contact listener and the motion queries.
 	shapes[p_index].set_one_way(p_enabled, p_margin, p_direction);
+
+	// Godot tests one-way collision in every step's narrow phase, so a change applies at the next step. Jolt replays a
+	// cached pair while the bodies stay put, without calling the listener again. Godot wakes nothing here, and neither
+	// does this: a sleeping pair is not tested in either engine.
+	if (in_space()) {
+		space->get_body_iface().InvalidateContactCache(jolt_body->GetID());
+	}
 }
 
 bool JoltShapedObject2D::is_shape_one_way(int p_index) const {

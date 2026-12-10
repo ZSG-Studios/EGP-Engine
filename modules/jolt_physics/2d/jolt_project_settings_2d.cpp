@@ -114,6 +114,42 @@ void JoltProjectSettings2D::migrate_box2d_settings() {
 	settings->clear(BOX2D_PIXELS_PER_METER);
 }
 
+// Settings the Jolt 2D server once had, which now follow Godot's own (PLAN-B 7). A saved project may still hold them; they
+// no longer have any effect, so say what replaced each one and drop it. The messages are for the editor, where the
+// project can be saved without them.
+void JoltProjectSettings2D::remove_replaced_settings() {
+	struct ReplacedSetting {
+		const char *name;
+		const char *replacement;
+	};
+
+	static const ReplacedSetting replaced_settings[] = {
+		{ "physics/jolt_physics_2d/simulation/velocity_steps", "'physics/2d/solver/solver_iterations' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/penetration_slop", "'physics/2d/solver/contact_max_allowed_penetration' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/speculative_contact_distance", "'physics/2d/solver/contact_max_separation' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/baumgarte_stabilization_factor", "'physics/2d/solver/default_contact_bias' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/allow_sleep", "each body's can_sleep decides, as in Godot" },
+		{ "physics/jolt_physics_2d/simulation/sleep_velocity_threshold", "'physics/2d/sleep_threshold_linear' and 'physics/2d/sleep_threshold_angular' are used instead" },
+		{ "physics/jolt_physics_2d/simulation/sleep_time_threshold", "'physics/2d/time_before_sleep' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/bounce_velocity_threshold", "bodies bounce at any speed, as in Godot" },
+		{ "physics/jolt_physics_2d/limits/max_linear_velocity", "velocities have no limit, as in Godot" },
+		{ "physics/jolt_physics_2d/limits/max_angular_velocity", "velocities have no limit, as in Godot" },
+	};
+
+	ProjectSettings *settings = ProjectSettings::get_singleton();
+	const bool is_editor = Engine::get_singleton()->is_editor_hint();
+
+	for (const ReplacedSetting &replaced : replaced_settings) {
+		if (!settings->has_setting(replaced.name)) {
+			continue;
+		}
+		if (is_editor) {
+			WARN_PRINT(vformat("Removed '%s', which no longer has any effect: %s. Save the project to drop it.", replaced.name, replaced.replacement));
+		}
+		settings->clear(replaced.name);
+	}
+}
+
 void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, PIXELS_PER_METER, PROPERTY_HINT_RANGE, U"1,1000,0.01,or_greater,suffix:px/m"), 100.0f);
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, SHAPE_HALF_DEPTH, PROPERTY_HINT_RANGE, U"0.01,10,0.001,or_greater,suffix:m"), 1.0f);
@@ -144,6 +180,7 @@ void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/limits/max_contact_constraints", PROPERTY_HINT_RANGE, U"8,20480,or_greater"), 20480);
 
 	migrate_box2d_settings();
+	remove_replaced_settings();
 
 	read_restart_settings();
 	read_settings();
