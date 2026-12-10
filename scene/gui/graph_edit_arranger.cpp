@@ -295,7 +295,7 @@ Vector<StringName> GraphEditArranger::_split(const Vector<StringName> &r_layer, 
 		return Vector<StringName>();
 	}
 
-	const StringName &p = r_layer[Math::random(0, r_layer.size() - 1)];
+	const StringName &p = r_layer[Math::random(0, static_cast<int>(r_layer.size()) - 1)];
 	Vector<StringName> left;
 	Vector<StringName> right;
 
@@ -342,7 +342,7 @@ void GraphEditArranger::_horizontal_alignment(Dictionary &r_root, Dictionary &r_
 				}
 			}
 
-			int start = (up.size() - 1) / 2;
+			int start = static_cast<int>((up.size() - 1) / 2);
 			int end = (up.size() - 1) % 2 ? start + 1 : start;
 			for (int p = start; p <= end; p++) {
 				StringName Align = r_align[current_node];
@@ -433,7 +433,7 @@ float GraphEditArranger::_calculate_threshold(const StringName &p_v, const Strin
 #define MAX_ORDER 2147483647
 #define ORDER(node, layers) \
 	for (unsigned int i = 0; i < layers.size(); i++) { \
-		int index = layers[i].find(node); \
+		int index = static_cast<int>(layers[i].find(node)); \
 		if (index > 0) { \
 			order = index; \
 			break; \
@@ -512,7 +512,7 @@ float GraphEditArranger::_calculate_threshold(const StringName &p_v, const Strin
 void GraphEditArranger::_place_block(const StringName &p_v, float p_delta, const HashMap<int, Vector<StringName>> &r_layers, const Dictionary &r_root, const Dictionary &r_align, const Dictionary &r_node_name, const Dictionary &r_inner_shift, Dictionary &r_sink, Dictionary &r_shift, HashMap<StringName, Vector2> &r_node_positions) {
 #define PRED(node, layers) \
 	for (unsigned int i = 0; i < layers.size(); i++) { \
-		int index = layers[i].find(node); \
+		int index = static_cast<int>(layers[i].find(node)); \
 		if (index > 0) { \
 			predecessor = layers[i][index - 1]; \
 			break; \

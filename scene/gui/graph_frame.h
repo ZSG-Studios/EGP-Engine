@@ -58,7 +58,7 @@ private:
 	int drag_margin = 16;
 
 	bool tint_color_enabled = false;
-	Color tint_color = Color(0.3, 0.3, 0.3, 0.75);
+	Color tint_color = Color(0.3f, 0.3f, 0.3f, 0.75f);
 
 	Size2 _get_minimum_size(bool p_use_desired_sizes) const;
 

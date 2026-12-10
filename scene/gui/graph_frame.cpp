@@ -117,7 +117,7 @@ void GraphFrame::_notification(int p_what) {
 					Color original_border_color = sb_panel_flat->get_border_color();
 					sb_panel_flat = sb_panel_flat->duplicate();
 					sb_panel_flat->set_bg_color(tint_color);
-					sb_panel_flat->set_border_color(selected ? original_border_color : tint_color.lightened(0.3));
+					sb_panel_flat->set_border_color(selected ? original_border_color : tint_color.lightened(0.3f));
 					draw_style_box(sb_panel_flat, body_rect);
 				} else if (sb_panel_texture.is_valid()) {
 					sb_panel_texture = sb_panel_texture->duplicate();
@@ -307,14 +307,14 @@ bool GraphFrame::has_point(const Point2 &p_point) const {
 	}
 
 	// For grabbing on the titlebar.
-	int titlebar_height = titlebar_hbox->get_bound_minimum_size().height + sb_titlebar->get_minimum_size().height;
-	if (Rect2(0, 0, get_size().width, titlebar_height).has_point(p_point)) {
+	int titlebar_height = static_cast<int>(titlebar_hbox->get_bound_minimum_size().height + sb_titlebar->get_minimum_size().height);
+	if (Rect2(0, 0, get_size().width, static_cast<real_t>(titlebar_height)).has_point(p_point)) {
 		return true;
 	}
 
 	// Allow grabbing on all sides of the frame.
 	Rect2 frame_rect = Rect2(0, 0, get_size().width, get_size().height);
-	Rect2 no_drag_rect = frame_rect.grow(-drag_margin);
+	Rect2 no_drag_rect = frame_rect.grow(static_cast<real_t>(-drag_margin));
 
 	if (frame_rect.has_point(p_point) && !no_drag_rect.has_point(p_point)) {
 		return true;
