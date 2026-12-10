@@ -91,7 +91,7 @@ public:
 	virtual Error init() = 0;
 	virtual void start() = 0;
 	virtual bool can_output_device_sleep() const { return false; }
-	virtual bool set_output_device_sleep(bool p_enable) { return false; }
+	virtual bool set_output_device_sleep([[maybe_unused]] bool p_enable) { return false; }
 	virtual int get_mix_rate() const = 0;
 	virtual int get_input_mix_rate() const { return get_mix_rate(); }
 	virtual SpeakerMode get_speaker_mode() const = 0;
@@ -103,14 +103,14 @@ public:
 
 	virtual PackedStringArray get_output_device_list();
 	virtual String get_output_device();
-	virtual void set_output_device(const String &p_name) {}
+	virtual void set_output_device([[maybe_unused]] const String &p_name) {}
 
 	virtual Error input_start() { return FAILED; }
 	virtual Error input_stop() { return FAILED; }
 
 	virtual PackedStringArray get_input_device_list();
 	virtual String get_input_device() { return "Default"; }
-	virtual void set_input_device(const String &p_name) {}
+	virtual void set_input_device([[maybe_unused]] const String &p_name) {}
 
 	//
 
@@ -127,27 +127,27 @@ public:
 #endif
 
 	// Samples handling.
-	virtual bool is_stream_registered_as_sample(const Ref<AudioStream> &p_stream) const {
+	virtual bool is_stream_registered_as_sample([[maybe_unused]] const Ref<AudioStream> &p_stream) const {
 		return false;
 	}
-	virtual void register_sample(const Ref<AudioSample> &p_sample) {}
-	virtual void unregister_sample(const Ref<AudioSample> &p_sample) {}
+	virtual void register_sample([[maybe_unused]] const Ref<AudioSample> &p_sample) {}
+	virtual void unregister_sample([[maybe_unused]] const Ref<AudioSample> &p_sample) {}
 	virtual void start_sample_playback(const Ref<AudioSamplePlayback> &p_playback, bool p_paused = false);
-	virtual void stop_sample_playback(const Ref<AudioSamplePlayback> &p_playback) {}
-	virtual void set_sample_playback_pause(const Ref<AudioSamplePlayback> &p_playback, bool p_paused) {}
-	virtual bool is_sample_playback_active(const Ref<AudioSamplePlayback> &p_playback) { return false; }
-	virtual double get_sample_playback_position(const Ref<AudioSamplePlayback> &p_playback) { return false; }
-	virtual void update_sample_playback_pitch_scale(const Ref<AudioSamplePlayback> &p_playback, float p_pitch_scale = 0.0f) {}
-	virtual void set_sample_playback_bus_volumes_linear(const Ref<AudioSamplePlayback> &p_playback, const HashMap<StringName, Vector<AudioFrame>> &p_bus_volumes) {}
+	virtual void stop_sample_playback([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback) {}
+	virtual void set_sample_playback_pause([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback, [[maybe_unused]] bool p_paused) {}
+	virtual bool is_sample_playback_active([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback) { return false; }
+	virtual double get_sample_playback_position([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback) { return false; }
+	virtual void update_sample_playback_pitch_scale([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback, [[maybe_unused]] float p_pitch_scale = 0.0f) {}
+	virtual void set_sample_playback_bus_volumes_linear([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback, [[maybe_unused]] const HashMap<StringName, Vector<AudioFrame>> &p_bus_volumes) {}
 
-	virtual void set_sample_bus_count(int p_count) {}
-	virtual void remove_sample_bus(int p_bus) {}
-	virtual void add_sample_bus(int p_at_pos = -1) {}
-	virtual void move_sample_bus(int p_bus, int p_to_pos) {}
-	virtual void set_sample_bus_send(int p_bus, const StringName &p_send) {}
-	virtual void set_sample_bus_volume_db(int p_bus, float p_volume_db) {}
-	virtual void set_sample_bus_solo(int p_bus, bool p_enable) {}
-	virtual void set_sample_bus_mute(int p_bus, bool p_enable) {}
+	virtual void set_sample_bus_count([[maybe_unused]] int p_count) {}
+	virtual void remove_sample_bus([[maybe_unused]] int p_bus) {}
+	virtual void add_sample_bus([[maybe_unused]] int p_at_pos = -1) {}
+	virtual void move_sample_bus([[maybe_unused]] int p_bus, [[maybe_unused]] int p_to_pos) {}
+	virtual void set_sample_bus_send([[maybe_unused]] int p_bus, [[maybe_unused]] const StringName &p_send) {}
+	virtual void set_sample_bus_volume_db([[maybe_unused]] int p_bus, [[maybe_unused]] float p_volume_db) {}
+	virtual void set_sample_bus_solo([[maybe_unused]] int p_bus, [[maybe_unused]] bool p_enable) {}
+	virtual void set_sample_bus_mute([[maybe_unused]] int p_bus, [[maybe_unused]] bool p_enable) {}
 
 	AudioDriver() {}
 	virtual ~AudioDriver() {}
