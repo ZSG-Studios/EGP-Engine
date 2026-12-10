@@ -2125,18 +2125,18 @@ void VisualShader::_update_shader() const {
 
 		for (const List<ShaderGraph::Connection>::Element *E = graph[i]->get_connections().front(); E; E = E->next()) {
 			ShaderGraph::ConnectionKey from_key;
-			from_key.node = E->get().from_node;
-			from_key.port = E->get().from_port;
+			from_key.endpoint.node = E->get().from_node;
+			from_key.endpoint.port = E->get().from_port;
 
 			output_connections.insert(from_key, E);
 
 			ShaderGraph::ConnectionKey to_key;
-			to_key.node = E->get().to_node;
-			to_key.port = E->get().to_port;
+			to_key.endpoint.node = E->get().to_node;
+			to_key.endpoint.port = E->get().to_port;
 
 			input_connections.insert(to_key, E);
 
-			if (is_empty_func && to_key.node == ShaderGraph::NODE_ID_OUTPUT) {
+			if (is_empty_func && to_key.endpoint.node == ShaderGraph::NODE_ID_OUTPUT) {
 				is_empty_func = false;
 			}
 		}

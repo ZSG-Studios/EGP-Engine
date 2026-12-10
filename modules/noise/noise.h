@@ -72,13 +72,10 @@ class Noise : public Resource {
 	union l2c {
 		uint32_t l;
 		uint8_t c[4];
-		struct {
-			uint8_t r;
-			uint8_t g;
-			uint8_t b;
-			uint8_t a;
-		};
 	};
+	static_assert(sizeof(l2c) == 4);
+	static_assert(offsetof(l2c, l) == 0);
+	static_assert(offsetof(l2c, c) == 0);
 
 	template <typename T>
 	Vector<Ref<Image>> _generate_seamless_image(Vector<Ref<Image>> p_src, int p_width, int p_height, int p_depth, [[maybe_unused]] bool p_invert, real_t p_blend_skirt) const {

@@ -59,18 +59,20 @@ class TileSetSource;
 class TileSetAtlasSource;
 class TileData;
 
-union TileMapCell {
-	struct {
-		int16_t source_id;
-		int16_t coord_x;
-		int16_t coord_y;
-		int16_t alternative_tile;
-	};
-
-	uint64_t _u64t;
+// Aligned as the former union with a uint64_t member was, so size and alignment are unchanged.
+struct alignas(uint64_t) TileMapCell {
+	int16_t source_id;
+	int16_t coord_x;
+	int16_t coord_y;
+	int16_t alternative_tile;
 
 	static uint32_t hash(const TileMapCell &p_hash) {
-		return hash_one_uint64(p_hash._u64t);
+		// The fields packed in memory order: the value the former union's uint64_t member held on the supported little-endian targets.
+		const uint64_t packed = static_cast<uint64_t>(static_cast<uint16_t>(p_hash.source_id)) |
+				(static_cast<uint64_t>(static_cast<uint16_t>(p_hash.coord_x)) << 16) |
+				(static_cast<uint64_t>(static_cast<uint16_t>(p_hash.coord_y)) << 32) |
+				(static_cast<uint64_t>(static_cast<uint16_t>(p_hash.alternative_tile)) << 48);
+		return hash_one_uint64(packed);
 	}
 
 	TileMapCell(int p_source_id = -1, Vector2i p_atlas_coords = Vector2i(-1, -1), int p_alternative_tile = -1) { // default are INVALID_SOURCE, INVALID_ATLAS_COORDS, INVALID_TILE_ALTERNATIVE
@@ -127,6 +129,12 @@ union TileMapCell {
 		return source_id == p_other.source_id && coord_x == p_other.coord_x && coord_y == p_other.coord_y && alternative_tile == p_other.alternative_tile;
 	}
 };
+static_assert(sizeof(TileMapCell) == 8);
+static_assert(alignof(TileMapCell) == alignof(uint64_t));
+static_assert(offsetof(TileMapCell, source_id) == 0);
+static_assert(offsetof(TileMapCell, coord_x) == 2);
+static_assert(offsetof(TileMapCell, coord_y) == 4);
+static_assert(offsetof(TileMapCell, alternative_tile) == 6);
 
 class TileMapPattern : public Resource {
 	GDCLASS(TileMapPattern, Resource);

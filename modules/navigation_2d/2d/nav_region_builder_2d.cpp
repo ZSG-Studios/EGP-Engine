@@ -153,8 +153,8 @@ Nav2D::PointKey NavRegionBuilder2D::get_point_key(const Vector2 &p_pos, const Ve
 
 	PointKey p;
 	p.key = 0;
-	p.x = x;
-	p.y = y;
+	p.coords.x = x;
+	p.coords.y = y;
 	return p;
 }
 

@@ -72,11 +72,12 @@ public:
 	};
 
 	union ConnectionKey {
-		struct {
+		struct Endpoint {
 			uint64_t node : 32;
 			uint64_t port : 32;
 		};
 
+		Endpoint endpoint;
 		uint64_t key = 0;
 
 		bool operator<(const ConnectionKey &p_key) const {
@@ -85,6 +86,10 @@ public:
 		uint32_t hash() const { return HashMapHasherDefault::hash(key); }
 		bool is_same(const ConnectionKey &p_key) const { return HashMapComparatorDefault<uint64_t>::compare(key, p_key.key); }
 	};
+	static_assert(sizeof(ConnectionKey) == 8);
+	static_assert(offsetof(ConnectionKey, endpoint) == 0);
+	static_assert(offsetof(ConnectionKey, key) == 0);
+	static_assert(sizeof(ConnectionKey::Endpoint) == 8);
 
 	struct DefaultTextureParam {
 		StringName name;

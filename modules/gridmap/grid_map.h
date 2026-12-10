@@ -54,11 +54,13 @@ class GridMap : public Node3D {
 	};
 
 	union IndexKey {
-		struct {
+		struct Coords {
 			int16_t x;
 			int16_t y;
 			int16_t z;
 		};
+
+		Coords coords;
 		uint64_t key = 0;
 
 		static uint32_t hash(const IndexKey &p_key) {
@@ -72,30 +74,43 @@ class GridMap : public Node3D {
 		}
 
 		_FORCE_INLINE_ operator Vector3i() const {
-			return Vector3i(x, y, z);
+			return Vector3i(coords.x, coords.y, coords.z);
 		}
 
 		uint32_t hash() const { return operator Vector3i().hash(); }
 
 		IndexKey(Vector3i p_vector) {
-			x = (int16_t)p_vector.x;
-			y = (int16_t)p_vector.y;
-			z = (int16_t)p_vector.z;
+			coords.x = static_cast<int16_t>(p_vector.x);
+			coords.y = static_cast<int16_t>(p_vector.y);
+			coords.z = static_cast<int16_t>(p_vector.z);
 		}
 		IndexKey() {}
 	};
+	static_assert(sizeof(IndexKey) == 8);
+	static_assert(offsetof(IndexKey, coords) == 0);
+	static_assert(offsetof(IndexKey, key) == 0);
+	static_assert(sizeof(IndexKey::Coords) == 6);
+	static_assert(offsetof(IndexKey::Coords, x) == 0);
+	static_assert(offsetof(IndexKey::Coords, y) == 2);
+	static_assert(offsetof(IndexKey::Coords, z) == 4);
 
 	/**
 	 * @brief A Cell is a single cell in the cube map space; it is defined by its coordinates and the populating Item, identified by int id.
 	 */
 	union Cell {
-		struct {
+		struct Fields {
 			unsigned int item : 16;
 			unsigned int rot : 5;
 			unsigned int layer : 8;
 		};
+
+		Fields fields;
 		uint32_t cell = 0;
 	};
+	static_assert(sizeof(Cell) == 4);
+	static_assert(offsetof(Cell, fields) == 0);
+	static_assert(offsetof(Cell, cell) == 0);
+	static_assert(sizeof(Cell::Fields) == 4);
 
 	/**
 	 * @brief An Octant is a prism containing Cells, and possibly belonging to an Area.
@@ -136,13 +151,14 @@ class GridMap : public Node3D {
 	};
 
 	union OctantKey {
-		struct {
+		struct Coords {
 			int16_t x;
 			int16_t y;
 			int16_t z;
 			int16_t empty;
 		};
 
+		Coords coords;
 		uint64_t key = 0;
 
 		static uint32_t hash(const OctantKey &p_key) {
@@ -155,6 +171,14 @@ class GridMap : public Node3D {
 		//OctantKey(const IndexKey& p_k, int p_item) { indexkey=p_k.key; item=p_item; }
 		OctantKey() {}
 	};
+	static_assert(sizeof(OctantKey) == 8);
+	static_assert(offsetof(OctantKey, coords) == 0);
+	static_assert(offsetof(OctantKey, key) == 0);
+	static_assert(sizeof(OctantKey::Coords) == 8);
+	static_assert(offsetof(OctantKey::Coords, x) == 0);
+	static_assert(offsetof(OctantKey::Coords, y) == 2);
+	static_assert(offsetof(OctantKey::Coords, z) == 4);
+	static_assert(offsetof(OctantKey::Coords, empty) == 6);
 
 	OctantKey get_octant_key_from_index_key(const IndexKey &p_index_key) const;
 	OctantKey get_octant_key_from_cell_coords(const Vector3i &p_cell_coords) const;
@@ -196,7 +220,7 @@ class GridMap : public Node3D {
 	};
 
 	_FORCE_INLINE_ Vector3 _octant_get_offset(const OctantKey &p_key) const {
-		return Vector3(static_cast<real_t>(p_key.x), static_cast<real_t>(p_key.y), static_cast<real_t>(p_key.z)) * cell_size * static_cast<real_t>(octant_size);
+		return Vector3(static_cast<real_t>(p_key.coords.x), static_cast<real_t>(p_key.coords.y), static_cast<real_t>(p_key.coords.z)) * cell_size * static_cast<real_t>(octant_size);
 	}
 
 #ifndef PHYSICS_3D_DISABLED

@@ -45,9 +45,9 @@ PointKey NavMapBuilder3D::get_point_key(const Vector3 &p_pos, const Vector3 &p_c
 
 	PointKey p;
 	p.key = 0;
-	p.x = x;
-	p.y = y;
-	p.z = z;
+	p.coords.x = x;
+	p.coords.y = y;
+	p.coords.z = z;
 	return p;
 }
 

@@ -271,9 +271,9 @@ RID GridMap::get_physics_body_from_octant_coord(const Vector3i &p_octant_coords)
 	ERR_FAIL_COND_V(p_octant_coords.z < INT16_MIN || p_octant_coords.z > INT16_MAX, RID());
 
 	OctantKey octantkey;
-	octantkey.x = static_cast<int16_t>(p_octant_coords.x);
-	octantkey.y = static_cast<int16_t>(p_octant_coords.y);
-	octantkey.z = static_cast<int16_t>(p_octant_coords.z);
+	octantkey.coords.x = static_cast<int16_t>(p_octant_coords.x);
+	octantkey.coords.y = static_cast<int16_t>(p_octant_coords.y);
+	octantkey.coords.z = static_cast<int16_t>(p_octant_coords.z);
 
 	const HashMap<OctantKey, Octant *, OctantKey>::ConstIterator octant_kv = octant_map.find(octantkey);
 
@@ -458,7 +458,7 @@ void GridMap::_debug_update_octants() {
 		}
 
 		OctantDebug &octant_debug = *E->value;
-		const Transform3D octant_transform = gridmap_xform * (Transform3D(Basis(), Vector3(static_cast<real_t>(octant_key.x), static_cast<real_t>(octant_key.y), static_cast<real_t>(octant_key.z)) * static_cast<real_t>(octant_size) * cell_size));
+		const Transform3D octant_transform = gridmap_xform * (Transform3D(Basis(), Vector3(static_cast<real_t>(octant_key.coords.x), static_cast<real_t>(octant_key.coords.y), static_cast<real_t>(octant_key.coords.z)) * static_cast<real_t>(octant_size) * cell_size));
 
 		RS::get_singleton()->instance_set_scenario(octant_debug.debug_line_instance_rid, debug_scenario);
 		RS::get_singleton()->instance_set_transform(octant_debug.debug_line_instance_rid, octant_transform);
@@ -525,9 +525,9 @@ void GridMap::set_cell_item(const Vector3i &p_position, int p_item, int p_rot) {
 	ERR_FAIL_COND(p_position.z < INT16_MIN || p_position.z > INT16_MAX);
 
 	IndexKey key;
-	key.x = static_cast<int16_t>(p_position.x);
-	key.y = static_cast<int16_t>(p_position.y);
-	key.z = static_cast<int16_t>(p_position.z);
+	key.coords.x = static_cast<int16_t>(p_position.x);
+	key.coords.y = static_cast<int16_t>(p_position.y);
+	key.coords.z = static_cast<int16_t>(p_position.z);
 
 	const OctantKey ok = get_octant_key_from_cell_coords(p_position);
 
@@ -597,8 +597,8 @@ void GridMap::set_cell_item(const Vector3i &p_position, int p_item, int p_rot) {
 	_queue_octants_dirty();
 
 	Cell c;
-	c.item = p_item;
-	c.rot = p_rot;
+	c.fields.item = p_item;
+	c.fields.rot = p_rot;
 
 	cell_map[key] = c;
 }
@@ -609,14 +609,14 @@ int GridMap::get_cell_item(const Vector3i &p_position) const {
 	ERR_FAIL_COND_V(p_position.z < INT16_MIN || p_position.z > INT16_MAX, INVALID_CELL_ITEM);
 
 	IndexKey key;
-	key.x = static_cast<int16_t>(p_position.x);
-	key.y = static_cast<int16_t>(p_position.y);
-	key.z = static_cast<int16_t>(p_position.z);
+	key.coords.x = static_cast<int16_t>(p_position.x);
+	key.coords.y = static_cast<int16_t>(p_position.y);
+	key.coords.z = static_cast<int16_t>(p_position.z);
 
 	if (!cell_map.has(key)) {
 		return INVALID_CELL_ITEM;
 	}
-	return cell_map[key].item;
+	return cell_map[key].fields.item;
 }
 
 int GridMap::get_cell_item_orientation(const Vector3i &p_position) const {
@@ -625,14 +625,14 @@ int GridMap::get_cell_item_orientation(const Vector3i &p_position) const {
 	ERR_FAIL_COND_V(p_position.z < INT16_MIN || p_position.z > INT16_MAX, -1);
 
 	IndexKey key;
-	key.x = static_cast<int16_t>(p_position.x);
-	key.y = static_cast<int16_t>(p_position.y);
-	key.z = static_cast<int16_t>(p_position.z);
+	key.coords.x = static_cast<int16_t>(p_position.x);
+	key.coords.y = static_cast<int16_t>(p_position.y);
+	key.coords.z = static_cast<int16_t>(p_position.z);
 
 	if (!cell_map.has(key)) {
 		return -1;
 	}
-	return cell_map[key].rot;
+	return cell_map[key].fields.rot;
 }
 
 static const Basis _ortho_bases[24] = {
@@ -705,15 +705,15 @@ int GridMap::get_orthogonal_index_from_basis(const Basis &p_basis) const {
 }
 
 GridMap::OctantKey GridMap::get_octant_key_from_index_key(const IndexKey &p_index_key) const {
-	const int x = p_index_key.x > 0 ? p_index_key.x / octant_size : (p_index_key.x - (octant_size - 1)) / octant_size;
-	const int y = p_index_key.y > 0 ? p_index_key.y / octant_size : (p_index_key.y - (octant_size - 1)) / octant_size;
-	const int z = p_index_key.z > 0 ? p_index_key.z / octant_size : (p_index_key.z - (octant_size - 1)) / octant_size;
+	const int x = p_index_key.coords.x > 0 ? p_index_key.coords.x / octant_size : (p_index_key.coords.x - (octant_size - 1)) / octant_size;
+	const int y = p_index_key.coords.y > 0 ? p_index_key.coords.y / octant_size : (p_index_key.coords.y - (octant_size - 1)) / octant_size;
+	const int z = p_index_key.coords.z > 0 ? p_index_key.coords.z / octant_size : (p_index_key.coords.z - (octant_size - 1)) / octant_size;
 
 	OctantKey ok;
 	ok.key = 0;
-	ok.x = static_cast<int16_t>(x);
-	ok.y = static_cast<int16_t>(y);
-	ok.z = static_cast<int16_t>(z);
+	ok.coords.x = static_cast<int16_t>(x);
+	ok.coords.y = static_cast<int16_t>(y);
+	ok.coords.z = static_cast<int16_t>(z);
 	return ok;
 }
 
@@ -725,9 +725,9 @@ GridMap::OctantKey GridMap::get_octant_key_from_cell_coords(const Vector3i &p_ce
 	OctantKey ok;
 	ok.key = 0;
 	ERR_FAIL_COND_V(x < INT16_MIN || x > INT16_MAX || y < INT16_MIN || y > INT16_MAX || z < INT16_MIN || z > INT16_MAX, ok);
-	ok.x = static_cast<int16_t>(x);
-	ok.y = static_cast<int16_t>(y);
-	ok.z = static_cast<int16_t>(z);
+	ok.coords.x = static_cast<int16_t>(x);
+	ok.coords.y = static_cast<int16_t>(y);
+	ok.coords.z = static_cast<int16_t>(z);
 	return ok;
 }
 
@@ -853,33 +853,33 @@ bool GridMap::_octant_update(const OctantKey &p_key) {
 		ERR_CONTINUE(!cell_map.has(E));
 		const Cell &c = cell_map[E];
 
-		if (mesh_library.is_null() || !mesh_library->has_item(c.item)) {
+		if (mesh_library.is_null() || !mesh_library->has_item(c.fields.item)) {
 			continue;
 		}
 
-		Vector3 cellpos = Vector3(E.x, E.y, E.z);
+		Vector3 cellpos = Vector3(E.coords.x, E.coords.y, E.coords.z);
 		Vector3 ofs = _get_offset();
 
 		Transform3D xform;
 
-		xform.basis = _ortho_bases[c.rot];
+		xform.basis = _ortho_bases[c.fields.rot];
 		xform.set_origin(cellpos * cell_size + ofs);
 		xform.basis.scale(Vector3(cell_scale, cell_scale, cell_scale));
 		if (baked_meshes.is_empty()) {
-			if (mesh_library->get_item_mesh(c.item).is_valid()) {
-				if (!item_id_to_multimesh_item_placements.has(c.item)) {
-					item_id_to_multimesh_item_placements[c.item] = LocalVector<MultiMeshItemPlacement>();
+			if (mesh_library->get_item_mesh(c.fields.item).is_valid()) {
+				if (!item_id_to_multimesh_item_placements.has(c.fields.item)) {
+					item_id_to_multimesh_item_placements[c.fields.item] = LocalVector<MultiMeshItemPlacement>();
 				}
 
 				MultiMeshItemPlacement p;
-				p.transform = xform * mesh_library->get_item_mesh_transform(c.item);
+				p.transform = xform * mesh_library->get_item_mesh_transform(c.fields.item);
 				p.index_key = E;
-				item_id_to_multimesh_item_placements[c.item].push_back(p);
+				item_id_to_multimesh_item_placements[c.fields.item].push_back(p);
 			}
 		}
 
 #ifndef PHYSICS_3D_DISABLED
-		Vector<MeshLibrary::ShapeData> shapes = mesh_library->get_item_shapes(c.item);
+		Vector<MeshLibrary::ShapeData> shapes = mesh_library->get_item_shapes(c.fields.item);
 		// add the item's shape at given xform to octant's static_body
 		for (int i = 0; i < shapes.size(); i++) {
 			// add the item's shape
@@ -895,11 +895,11 @@ bool GridMap::_octant_update(const OctantKey &p_key) {
 
 #ifndef NAVIGATION_3D_DISABLED
 		// add the item's navigation_mesh at given xform to GridMap's Navigation ancestor
-		Ref<NavigationMesh> navigation_mesh = mesh_library->get_item_navigation_mesh(c.item);
+		Ref<NavigationMesh> navigation_mesh = mesh_library->get_item_navigation_mesh(c.fields.item);
 		if (navigation_mesh.is_valid()) {
 			Octant::NavigationCell nm;
-			nm.xform = xform * mesh_library->get_item_navigation_mesh_transform(c.item);
-			nm.navigation_layers = mesh_library->get_item_navigation_layers(c.item);
+			nm.xform = xform * mesh_library->get_item_navigation_mesh_transform(c.fields.item);
+			nm.navigation_layers = mesh_library->get_item_navigation_layers(c.fields.item);
 
 			if (bake_navigation) {
 				RID region = NavigationServer3D::get_singleton()->region_create();
@@ -1063,7 +1063,7 @@ void GridMap::_octant_enter_world(const OctantKey &p_key) {
 	if (bake_navigation && mesh_library.is_valid()) {
 		for (KeyValue<IndexKey, Octant::NavigationCell> &F : g.navigation_cell_ids) {
 			if (cell_map.has(F.key) && F.value.region.is_valid() == false) {
-				Ref<NavigationMesh> navigation_mesh = mesh_library->get_item_navigation_mesh(cell_map[F.key].item);
+				Ref<NavigationMesh> navigation_mesh = mesh_library->get_item_navigation_mesh(cell_map[F.key].fields.item);
 				if (navigation_mesh.is_valid()) {
 					RID region = NavigationServer3D::get_singleton()->region_create();
 					NavigationServer3D::get_singleton()->region_set_owner_id(region, get_instance_id());
@@ -1266,7 +1266,7 @@ void GridMap::_notification(int p_what) {
 				OctantKey octant_key = E.key;
 				OctantDebug &octant_debug = *E.value;
 				if (octant_debug.debug_line_instance_rid.is_valid()) {
-					const Transform3D octant_transform = new_xform * (Transform3D(Basis(), Vector3(static_cast<real_t>(octant_key.x), static_cast<real_t>(octant_key.y), static_cast<real_t>(octant_key.z)) * static_cast<real_t>(octant_size) * cell_size));
+					const Transform3D octant_transform = new_xform * (Transform3D(Basis(), Vector3(static_cast<real_t>(octant_key.coords.x), static_cast<real_t>(octant_key.coords.y), static_cast<real_t>(octant_key.coords.z)) * static_cast<real_t>(octant_size) * cell_size));
 					RS::get_singleton()->instance_set_transform(octant_debug.debug_line_instance_rid, octant_transform);
 				}
 			}
@@ -1331,7 +1331,7 @@ void GridMap::_recreate_octant_data() {
 	HashMap<IndexKey, Cell, IndexKey> cell_copy(cell_map);
 	_clear_internal();
 	for (const KeyValue<IndexKey, Cell> &E : cell_copy) {
-		set_cell_item(Vector3i(E.key), E.value.item, E.value.rot);
+		set_cell_item(Vector3i(E.key), E.value.fields.item, E.value.fields.rot);
 	}
 
 	recreating_octants = false;
@@ -1538,7 +1538,7 @@ TypedArray<Vector3i> GridMap::get_used_cells() const {
 	a.resize(cell_map.size());
 	int i = 0;
 	for (const KeyValue<IndexKey, Cell> &E : cell_map) {
-		Vector3i p(E.key.x, E.key.y, E.key.z);
+		Vector3i p(E.key.coords.x, E.key.coords.y, E.key.coords.z);
 		a[i++] = p;
 	}
 
@@ -1548,8 +1548,8 @@ TypedArray<Vector3i> GridMap::get_used_cells() const {
 TypedArray<Vector3i> GridMap::get_used_cells_by_item(int p_item) const {
 	TypedArray<Vector3i> a;
 	for (const KeyValue<IndexKey, Cell> &E : cell_map) {
-		if ((int)E.value.item == p_item) {
-			Vector3i p(E.key.x, E.key.y, E.key.z);
+		if ((int)E.value.fields.item == p_item) {
+			Vector3i p(E.key.coords.x, E.key.coords.y, E.key.coords.z);
 			a.push_back(p);
 		}
 	}
@@ -1563,7 +1563,7 @@ TypedArray<Vector3i> GridMap::get_used_octants() const {
 	int i = 0;
 	for (const KeyValue<OctantKey, Octant *> &octant_kv : octant_map) {
 		const OctantKey &octant_key = octant_kv.key;
-		Vector3i octant_coord(octant_key.x, octant_key.y, octant_key.z);
+		Vector3i octant_coord(octant_key.coords.x, octant_key.coords.y, octant_key.coords.z);
 		octant_coords[i++] = octant_coord;
 	}
 
@@ -1577,8 +1577,8 @@ TypedArray<Vector3i> GridMap::get_used_octants_by_item(int p_item) const {
 		const Octant &octant = *octant_kv.value;
 		for (const IndexKey &cell_key : octant.cells) {
 			const Cell &cell = cell_map[cell_key];
-			if ((int)cell.item == p_item) {
-				Vector3i octant_coord(octant_key.x, octant_key.y, octant_key.z);
+			if ((int)cell.fields.item == p_item) {
+				Vector3i octant_coord(octant_key.coords.x, octant_key.coords.y, octant_key.coords.z);
 				octant_coords.push_back(octant_coord);
 				break;
 			}
@@ -1599,7 +1599,7 @@ TypedArray<Vector3i> GridMap::get_used_cells_in_octant(const Vector3i &p_octant_
 	const Octant &octant = *octant_map[octantkey];
 
 	for (const IndexKey &cell_key : octant.cells) {
-		Vector3i cell_coord(cell_key.x, cell_key.y, cell_key.z);
+		Vector3i cell_coord(cell_key.coords.x, cell_key.coords.y, cell_key.coords.z);
 		cell_coords.push_back(cell_coord);
 	}
 
@@ -1618,8 +1618,8 @@ TypedArray<Vector3i> GridMap::get_used_cells_in_octant_by_item(const Vector3i &p
 
 	for (const IndexKey &cell_key : octant.cells) {
 		const Cell &cell = cell_map[cell_key];
-		if ((int)cell.item == p_item) {
-			Vector3i cell_coord(cell_key.x, cell_key.y, cell_key.z);
+		if ((int)cell.fields.item == p_item) {
+			Vector3i cell_coord(cell_key.coords.x, cell_key.coords.y, cell_key.coords.z);
 			cell_coords.push_back(cell_coord);
 		}
 	}
@@ -1672,9 +1672,9 @@ LocalVector<GridMap::IndexKey> GridMap::get_index_keys_in_bounds(const AABB &p_b
 		for (int y = cell_coords_start.y; y < cell_coords_end.y + 1; y++) {
 			for (int x = cell_coords_start.x; x < cell_coords_end.x + 1; x++) {
 				IndexKey index_key;
-				index_key.x = static_cast<int16_t>(x);
-				index_key.y = static_cast<int16_t>(y);
-				index_key.z = static_cast<int16_t>(z);
+				index_key.coords.x = static_cast<int16_t>(x);
+				index_key.coords.y = static_cast<int16_t>(y);
+				index_key.coords.z = static_cast<int16_t>(z);
 
 				if (p_used_only) {
 					const HashMap<IndexKey, Cell, IndexKey>::ConstIterator index_key_kv = cell_map.find(index_key);
@@ -1707,13 +1707,13 @@ LocalVector<GridMap::OctantKey> GridMap::get_octant_keys_in_bounds(const AABB &p
 	OctantKey octant_coords_start = get_octant_key_from_cell_coords(cell_coords_start);
 	OctantKey octant_coords_end = get_octant_key_from_cell_coords(cell_coords_end);
 
-	for (int z = octant_coords_start.z; z < octant_coords_end.z + 1; z++) {
-		for (int y = octant_coords_start.y; y < octant_coords_end.y + 1; y++) {
-			for (int x = octant_coords_start.x; x < octant_coords_end.x + 1; x++) {
+	for (int z = octant_coords_start.coords.z; z < octant_coords_end.coords.z + 1; z++) {
+		for (int y = octant_coords_start.coords.y; y < octant_coords_end.coords.y + 1; y++) {
+			for (int x = octant_coords_start.coords.x; x < octant_coords_end.coords.x + 1; x++) {
 				OctantKey octant_key;
-				octant_key.x = static_cast<int16_t>(x);
-				octant_key.y = static_cast<int16_t>(y);
-				octant_key.z = static_cast<int16_t>(z);
+				octant_key.coords.x = static_cast<int16_t>(x);
+				octant_key.coords.y = static_cast<int16_t>(y);
+				octant_key.coords.z = static_cast<int16_t>(z);
 
 				if (p_used_only) {
 					const HashMap<OctantKey, Octant *, OctantKey>::ConstIterator octant_kv = octant_map.find(octant_key);
@@ -1745,7 +1745,7 @@ TypedArray<Vector3i> GridMap::get_octants_in_bounds(const AABB &p_bounds) const 
 	octant_coords.resize(octant_keys.size());
 
 	for (uint32_t i = 0; i < octant_keys.size(); i++) {
-		octant_coords[i] = Vector3i(octant_keys[i].x, octant_keys[i].y, octant_keys[i].z);
+		octant_coords[i] = Vector3i(octant_keys[i].coords.x, octant_keys[i].coords.y, octant_keys[i].coords.z);
 	}
 
 	return octant_coords;
@@ -1764,7 +1764,7 @@ TypedArray<Vector3i> GridMap::get_used_octants_in_bounds(const AABB &p_bounds) c
 	octant_coords.resize(octant_keys.size());
 
 	for (uint32_t i = 0; i < octant_keys.size(); i++) {
-		octant_coords[i] = Vector3i(octant_keys[i].x, octant_keys[i].y, octant_keys[i].z);
+		octant_coords[i] = Vector3i(octant_keys[i].coords.x, octant_keys[i].coords.y, octant_keys[i].coords.z);
 	}
 
 	return octant_coords;
@@ -1779,7 +1779,7 @@ Array GridMap::get_meshes() const {
 	Array meshes;
 
 	for (const KeyValue<IndexKey, Cell> &E : cell_map) {
-		int id = E.value.item;
+		int id = E.value.fields.item;
 		if (!mesh_library->has_item(id)) {
 			continue;
 		}
@@ -1790,11 +1790,11 @@ Array GridMap::get_meshes() const {
 
 		IndexKey ik = E.key;
 
-		Vector3 cellpos = Vector3(ik.x, ik.y, ik.z);
+		Vector3 cellpos = Vector3(ik.coords.x, ik.coords.y, ik.coords.z);
 
 		Transform3D xform;
 
-		xform.basis = _ortho_bases[E.value.rot];
+		xform.basis = _ortho_bases[E.value.fields.rot];
 
 		xform.set_origin(cellpos * cell_size + ofs);
 		xform.basis.scale(Vector3(cell_scale, cell_scale, cell_scale));
@@ -1834,7 +1834,7 @@ void GridMap::make_baked_meshes(bool p_gen_lightmap_uv, float p_lightmap_uv_texe
 	for (KeyValue<IndexKey, Cell> &E : cell_map) {
 		IndexKey key = E.key;
 
-		int item = E.value.item;
+		int item = E.value.fields.item;
 		if (!mesh_library->has_item(item)) {
 			continue;
 		}
@@ -1844,12 +1844,12 @@ void GridMap::make_baked_meshes(bool p_gen_lightmap_uv, float p_lightmap_uv_texe
 			continue;
 		}
 
-		Vector3 cellpos = Vector3(key.x, key.y, key.z);
+		Vector3 cellpos = Vector3(key.coords.x, key.coords.y, key.coords.z);
 		Vector3 ofs = _get_offset();
 
 		Transform3D xform;
 
-		xform.basis = _ortho_bases[E.value.rot];
+		xform.basis = _ortho_bases[E.value.fields.rot];
 		xform.set_origin(cellpos * cell_size + ofs);
 		xform.basis.scale(Vector3(cell_scale, cell_scale, cell_scale));
 

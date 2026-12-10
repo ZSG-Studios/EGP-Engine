@@ -43,14 +43,19 @@ namespace Nav3D {
 struct Polygon;
 
 union PointKey {
-	struct {
+	struct Coords {
 		int64_t x : 21;
 		int64_t y : 22;
 		int64_t z : 21;
 	};
 
+	Coords coords;
 	uint64_t key = 0;
 };
+static_assert(sizeof(PointKey) == 8);
+static_assert(offsetof(PointKey, coords) == 0);
+static_assert(offsetof(PointKey, key) == 0);
+static_assert(sizeof(PointKey::Coords) == 8);
 
 struct EdgeKey {
 	PointKey a;

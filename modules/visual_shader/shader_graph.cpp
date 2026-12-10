@@ -222,8 +222,8 @@ void ShaderGraph::write_node(
 	int input_count = vsnode->get_input_port_count();
 	for (int i = 0; i < input_count; i++) {
 		ConnectionKey ck;
-		ck.node = p_node;
-		ck.port = i;
+		ck.endpoint.node = p_node;
+		ck.endpoint.port = i;
 
 		if (p_input_connections.has(ck)) {
 			int from_node = p_input_connections[ck]->get().from_node;
@@ -294,8 +294,8 @@ void ShaderGraph::write_node(
 
 	for (int i = 0; i < input_count; i++) {
 		ConnectionKey ck;
-		ck.node = p_node;
-		ck.port = i;
+		ck.endpoint.node = p_node;
+		ck.endpoint.port = i;
 
 		if (p_input_connections.has(ck)) {
 			// Connected to something, use that output.
@@ -1254,14 +1254,14 @@ String ShaderGraph::generate_preview_shader(int p_node, int p_port, Type p_type,
 
 	for (const List<ShaderGraph::Connection>::Element *E = connections.front(); E; E = E->next()) {
 		ShaderGraph::ConnectionKey from_key;
-		from_key.node = E->get().from_node;
-		from_key.port = E->get().from_port;
+		from_key.endpoint.node = E->get().from_node;
+		from_key.endpoint.port = E->get().from_port;
 
 		output_connections.insert(from_key, E);
 
 		ShaderGraph::ConnectionKey to_key;
-		to_key.node = E->get().to_node;
-		to_key.port = E->get().to_port;
+		to_key.endpoint.node = E->get().to_node;
+		to_key.endpoint.port = E->get().to_port;
 
 		input_connections.insert(to_key, E);
 	}
