@@ -20,9 +20,8 @@ namespace Godot.Collections
     /// </summary>
     [DebuggerTypeProxy(typeof(ArrayDebugView<Variant>))]
     [DebuggerDisplay("Count = {Count}")]
-#pragma warning disable CA1710 // Identifiers should have correct suffix
+    [SuppressMessage("Naming", "CA1710", Justification = "Keeps Godot's public name Array, which every Godot C# project uses; see COMPAT_OVERLOADS.md.")]
     public sealed class Array :
-#pragma warning restore CA1710
         IList<Variant>,
         IReadOnlyList<Variant>,
         ICollection,
@@ -1088,15 +1087,14 @@ namespace Godot.Collections
     [DebuggerTypeProxy(typeof(ArrayDebugView<>))]
     [DebuggerDisplay("Count = {Count}")]
     [SuppressMessage("ReSharper", "RedundantExtendsListEntry")]
-    [SuppressMessage("Design", "CA1001", MessageId = "Types that own disposable fields should be disposable",
-            Justification = "Known issue. Requires explicit refcount management to not dispose untyped collections.")]
-    [SuppressMessage("Naming", "CA1710", MessageId = "Identifiers should have correct suffix")]
+    [SuppressMessage("Naming", "CA1710", Justification = "Keeps Godot's public name Array, which every Godot C# project uses; see COMPAT_OVERLOADS.md.")]
     public sealed class Array<[MustBeVariant] T> :
         IList<T>,
         IReadOnlyList<T>,
         ICollection<T>,
         IEnumerable<T>,
-        IGenericGodotArray
+        IGenericGodotArray,
+        IDisposable
     {
         private static godot_variant ToVariantFunc(scoped in Array<T> godotArray) =>
             VariantUtils.CreateFromArray(godotArray);
@@ -1202,6 +1200,19 @@ namespace Godot.Collections
         // Explicit name to make it very clear
         internal static Array<T> CreateTakingOwnershipOfDisposableValue(godot_array nativeValueToOwn)
             => new Array<T>(Array.CreateTakingOwnershipOfDisposableValue(nativeValueToOwn));
+
+        /// <summary>
+        /// Disposes of the untyped <see cref="Array"/> this <see cref="Array{T}"/> wraps,
+        /// releasing its reference to the native array.
+        /// </summary>
+        /// <remarks>
+        /// An <see cref="Array{T}"/> built from an untyped <see cref="Array"/>, or converted to one,
+        /// shares that instance, so disposing either disposes both.
+        /// </remarks>
+        public void Dispose()
+        {
+            _underlyingArray.Dispose();
+        }
 
         /// <summary>
         /// Converts this typed <see cref="Array{T}"/> to an untyped <see cref="Array"/>.

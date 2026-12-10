@@ -497,12 +497,11 @@ namespace Godot.Collections
     /// </remarks>
     [DebuggerTypeProxy(typeof(DictionaryDebugView<,>))]
     [DebuggerDisplay("Count = {Count}")]
-    [SuppressMessage("Design", "CA1001", MessageId = "Types that own disposable fields should be disposable",
-            Justification = "Known issue. Requires explicit refcount management to not dispose untyped collections.")]
     public class Dictionary<[MustBeVariant] TKey, [MustBeVariant] TValue> :
         IDictionary<TKey, TValue>,
         IReadOnlyDictionary<TKey, TValue>,
-        IGenericGodotDictionary
+        IGenericGodotDictionary,
+        IDisposable
     {
         private static godot_variant ToVariantFunc(scoped in Dictionary<TKey, TValue> godotDictionary) =>
             VariantUtils.CreateFromDictionary(godotDictionary);
@@ -595,6 +594,33 @@ namespace Godot.Collections
         internal static Dictionary<TKey, TValue> CreateTakingOwnershipOfDisposableValue(
             godot_dictionary nativeValueToOwn)
             => new Dictionary<TKey, TValue>(Dictionary.CreateTakingOwnershipOfDisposableValue(nativeValueToOwn));
+
+        /// <summary>
+        /// Disposes of the untyped <see cref="Dictionary"/> this <see cref="Dictionary{TKey, TValue}"/> wraps,
+        /// releasing its reference to the native dictionary.
+        /// </summary>
+        /// <remarks>
+        /// A <see cref="Dictionary{TKey, TValue}"/> built from an untyped <see cref="Dictionary"/>, or converted to one,
+        /// shares that instance, so disposing either disposes both.
+        /// </remarks>
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        /// Disposes of the wrapped untyped <see cref="Dictionary"/> when <paramref name="disposing"/> is
+        /// <see langword="true"/>. Derived classes that own other disposable state release it here.
+        /// </summary>
+        /// <param name="disposing">
+        /// <see langword="true"/> when called from <see cref="Dispose()"/>; this type has no finalizer.
+        /// </param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposing)
+                _underlyingDict.Dispose();
+        }
 
         /// <summary>
         /// Converts this typed <see cref="Dictionary{TKey, TValue}"/> to an untyped <see cref="Dictionary"/>.
