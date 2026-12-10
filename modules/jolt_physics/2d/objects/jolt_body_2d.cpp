@@ -359,8 +359,15 @@ JoltBody2D::~JoltBody2D() {
 }
 
 void JoltBody2D::set_transform(const Transform2D &p_transform) {
+	// GodotBody2D::set_state orthonormalizes a rigid body's transform: the scale goes, and a negative scale stays only as
+	// a reflection until the body is next integrated (integrate_transform).
+	Transform2D godot_transform = p_transform;
+	if (is_rigid()) {
+		godot_transform.orthonormalize();
+	}
+
 	Transform2D body_linear;
-	const Transform2D transform = _decompose(p_transform, body_linear, vformat("An invalid transform was passed to physics body '%s'.", to_string()));
+	const Transform2D transform = _decompose(godot_transform, body_linear, vformat("An invalid transform was passed to physics body '%s'.", to_string()));
 	_set_transform_linear(body_linear);
 
 	JPH::RVec3 position;
@@ -1206,6 +1213,12 @@ void JoltBody2D::godot_shape_changed() {
 		commit_shapes(false);
 	} else {
 		_update_mass_properties();
+	}
+}
+
+void JoltBody2D::integrate_transform() {
+	if (is_rigid()) {
+		_set_transform_linear(Transform2D());
 	}
 }
 

@@ -281,6 +281,10 @@ public:
 	// new rects (GodotBody2D::update_mass_properties).
 	virtual void godot_shape_changed() override;
 
+	// GodotBody2D::integrate_velocities: a rigid body that was awake for a step has only its rotation and origin after
+	// it, so any scale, skew or reflection it had goes. Called by the space after each step.
+	void integrate_transform();
+
 	// Called from the body activation listener, on Jolt's threads, while stepping.
 	void on_wake_up();
 

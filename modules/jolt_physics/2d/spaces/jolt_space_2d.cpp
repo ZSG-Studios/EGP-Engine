@@ -285,8 +285,10 @@ void JoltSpace2D::_update_sleep(float p_step) {
 
 	// GodotBody2D::integrate_velocities: every body that was awake this step sets its new transform, which moves its
 	// shapes in the broad phase unless it uses continuous collision detection (then _pre_step moved them already). The
-	// pairs this changes are made at the next step's update, as in Godot.
+	// pairs this changes are made at the next step's update, as in Godot. A rigid body's new transform is its rotation
+	// and origin only.
 	for (JoltBody2D *body : seeds) {
+		body->integrate_transform();
 		if (body->get_ccd_mode() == PS2DE::CCD_MODE_DISABLED) {
 			body->update_godot_shapes();
 		}
