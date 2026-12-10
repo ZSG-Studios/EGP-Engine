@@ -300,17 +300,12 @@ Error EditorExportPlatform::_extract_android_assets(const String &p_bundle_path,
 			break;
 		}
 
-		LocalVector<uint8_t> uncomp_data;
-		if (zip_file_info.uncompressed_size > UINT32_MAX) {
-			unzCloseCurrentFile(zip_file);
-			err = ERR_FILE_CANT_READ;
-			break;
-		}
-		uncomp_data.resize(static_cast<uint32_t>(zip_file_info.uncompressed_size));
-		int read_bytes = unzReadCurrentFile(zip_file, uncomp_data.ptr(), uncomp_data.size());
+		// Read the whole entry with its 64-bit size, in chunks, so entries of 2 GiB or more work.
+		Vector<uint8_t> uncomp_data;
+		const int read_err = godot_unzip_read_current_file(zip_file, zip_file_info.uncompressed_size, uncomp_data);
 		unzCloseCurrentFile(zip_file);
 
-		if (read_bytes < 0 || read_bytes != (int)uncomp_data.size()) {
+		if (read_err != UNZ_OK) {
 			err = ERR_FILE_CANT_READ;
 			break;
 		}
@@ -320,7 +315,7 @@ Error EditorExportPlatform::_extract_android_assets(const String &p_bundle_path,
 			break;
 		}
 
-		if (!temp_file->store_buffer(uncomp_data.ptr(), uncomp_data.size())) {
+		if (!temp_file->store_buffer(uncomp_data.ptr(), static_cast<uint64_t>(uncomp_data.size()))) {
 			err = ERR_FILE_CANT_WRITE;
 			break;
 		}
