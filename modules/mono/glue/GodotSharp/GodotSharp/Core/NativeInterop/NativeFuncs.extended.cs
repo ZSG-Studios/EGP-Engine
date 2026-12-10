@@ -4,8 +4,14 @@
 
 namespace Godot.NativeInterop
 {
+    /// <summary>
+    /// Value-returning forms of native glue calls that otherwise write to an <see langword="out"/> parameter.
+    /// </summary>
     public static partial class NativeFuncs
     {
+        /// <summary>
+        /// Returns a copy of <paramref name="src"/>. Values stored inline (Nil, bool, int, float, vectors, rects, Plane, Quaternion, Color, RID) are copied directly; other types go through the native copy. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_variant godotsharp_variant_new_copy(scoped in godot_variant src)
         {
             switch (src.Type)
@@ -48,6 +54,9 @@ namespace Godot.NativeInterop
             return ret;
         }
 
+        /// <summary>
+        /// Returns a native StringName that refers to the same name as <paramref name="src"/>; an empty name gives an empty result without a native call. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_string_name godotsharp_string_name_new_copy(scoped in godot_string_name src)
         {
             if (src.IsEmpty)
@@ -56,6 +65,9 @@ namespace Godot.NativeInterop
             return ret;
         }
 
+        /// <summary>
+        /// Returns a copy of the native NodePath <paramref name="src"/>; an empty path gives an empty result without a native call. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_node_path godotsharp_node_path_new_copy(scoped in godot_node_path src)
         {
             if (src.IsEmpty)
@@ -64,30 +76,45 @@ namespace Godot.NativeInterop
             return ret;
         }
 
+        /// <summary>
+        /// Returns a new empty native Array. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_array godotsharp_array_new()
         {
             godotsharp_array_new(out godot_array ret);
             return ret;
         }
 
+        /// <summary>
+        /// Returns a native Array that refers to the same array as <paramref name="src"/>. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_array godotsharp_array_new_copy(scoped in godot_array src)
         {
             godotsharp_array_new_copy(out godot_array ret, src);
             return ret;
         }
 
+        /// <summary>
+        /// Returns a new empty native Dictionary. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_dictionary godotsharp_dictionary_new()
         {
             godotsharp_dictionary_new(out godot_dictionary ret);
             return ret;
         }
 
+        /// <summary>
+        /// Returns a native Dictionary that refers to the same dictionary as <paramref name="src"/>. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_dictionary godotsharp_dictionary_new_copy(scoped in godot_dictionary src)
         {
             godotsharp_dictionary_new_copy(out godot_dictionary ret, src);
             return ret;
         }
 
+        /// <summary>
+        /// Returns a native StringName for the text <paramref name="name"/>. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_string_name godotsharp_string_name_new_from_string(string name)
         {
             using godot_string src = Marshaling.ConvertStringToNative(name);
@@ -95,6 +122,9 @@ namespace Godot.NativeInterop
             return ret;
         }
 
+        /// <summary>
+        /// Returns a native NodePath parsed from the text <paramref name="name"/>. The caller owns the result and must dispose it.
+        /// </summary>
         public static godot_node_path godotsharp_node_path_new_from_string(string name)
         {
             using godot_string src = Marshaling.ConvertStringToNative(name);
