@@ -65,12 +65,12 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		// Ensure base colors are in the 0..1 luminance range to avoid 8-bit integer overflow or text rendering issues.
 		// Some places in the editor use 8-bit integer colors.
-		p_config.dark_color_1 = p_config.base_color.lerp(Color(0, 0, 0, 1), p_config.contrast * 1.15f).clamp();
+		p_config.dark_color_1 = p_config.base_color.lerp(Color(0, 0, 0, 1), static_cast<float>(p_config.contrast * 1.15)).clamp();
 		p_config.dark_color_2 = p_config.dark_theme ? Color(0, 0, 0, 0.3f) : Color(1, 1, 1, 0.3f);
 		p_config.dark_color_3 = _get_base_color(p_config, 0.8f, 0.9f);
 
-		p_config.contrast_color_1 = p_config.base_color.lerp(p_config.mono_color, MAX(p_config.contrast * 1.15f, p_config.default_contrast * 1.15f));
-		p_config.contrast_color_2 = p_config.base_color.lerp(p_config.mono_color, MAX(p_config.contrast * 1.725f, p_config.default_contrast * 1.725f));
+		p_config.contrast_color_1 = p_config.base_color.lerp(p_config.mono_color, static_cast<float>(MAX(p_config.contrast * 1.15, p_config.default_contrast * 1.15)));
+		p_config.contrast_color_2 = p_config.base_color.lerp(p_config.mono_color, static_cast<float>(MAX(p_config.contrast * 1.725, p_config.default_contrast * 1.725)));
 
 		p_config.highlight_color = Color(p_config.accent_color.r, p_config.accent_color.g, p_config.accent_color.b, 0.275f);
 		p_config.highlight_disabled_color = p_config.highlight_color.lerp(p_config.dark_theme ? Color(0, 0, 0) : Color(1, 1, 1), 0.5);
@@ -267,7 +267,7 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 	// Styleboxes.
 	{
 		// This is the basic stylebox, used as a base for most other styleboxes (through `duplicate()`).
-		p_config.base_style = EditorThemeManager::make_flat_stylebox(p_config.base_color, p_config.increased_margin * 1.5f, p_config.increased_margin * 1.5f, p_config.increased_margin * 1.5f, p_config.increased_margin * 1.5f, p_config.corner_radius);
+		p_config.base_style = EditorThemeManager::make_flat_stylebox(p_config.base_color, static_cast<float>(p_config.increased_margin * 1.5), static_cast<float>(p_config.increased_margin * 1.5), static_cast<float>(p_config.increased_margin * 1.5), static_cast<float>(p_config.increased_margin * 1.5), p_config.corner_radius);
 
 		p_config.focus_style = p_config.base_style->duplicate();
 		p_config.focus_style->set_draw_center(false);
@@ -279,14 +279,14 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 		p_config.base_empty_wide_style = EditorThemeManager::make_empty_stylebox();
 		// Ensure minimum margin for wide flat buttons otherwise the topbar looks broken.
 		float base_empty_wide_margin = MAX(p_config.base_margin, 3.0f);
-		p_config.base_empty_wide_style->set_content_margin_individual(EDSCALE_RND(base_empty_wide_margin * 1.5f), EDSCALE_RND(base_empty_wide_margin), EDSCALE_RND(base_empty_wide_margin * 1.5f), EDSCALE_RND(base_empty_wide_margin));
+		p_config.base_empty_wide_style->set_content_margin_individual(static_cast<float>(EDSCALE_RND(base_empty_wide_margin * 1.5)), EDSCALE_RND(base_empty_wide_margin), static_cast<float>(EDSCALE_RND(base_empty_wide_margin * 1.5)), EDSCALE_RND(base_empty_wide_margin));
 
 		// Button styles.
 		{
 			p_config.widget_margin = Vector2(EDSCALE_RND(p_config.increased_margin + 2), EDSCALE_RND(p_config.increased_margin + 1));
 
 			p_config.button_style = p_config.base_style->duplicate();
-			p_config.button_style->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.5f));
+			p_config.button_style->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)));
 			p_config.button_style->set_bg_color(p_config.button_normal_color);
 			p_config.button_style->set_border_width_all(static_cast<int>(EDSCALE_RND(1)));
 			p_config.button_style->set_shadow_color(p_config.dark_theme ? Color(0, 0, 0, 0.005f) : Color(1, 1, 1, 0.005f));
@@ -325,7 +325,7 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 			p_config.flat_button_hover = p_config.base_style->duplicate();
 			p_config.flat_button_hover->set_bg_color(p_config.flat_button_hover_color);
 			// This affects buttons in Tree so top and bottom margins should be kept low.
-			p_config.flat_button_hover->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 0.9f), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 0.9f));
+			p_config.flat_button_hover->set_content_margin_individual(static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.9)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.9)));
 			if (p_config.draw_extra_borders) {
 				p_config.button_style_hover->set_border_color(p_config.extra_border_color_1);
 			}
@@ -351,7 +351,7 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 			p_config.popup_panel_style = p_config.base_style->duplicate();
 			p_config.popup_panel_style->set_bg_color(p_config.surface_popup_color);
 			p_config.popup_panel_style->set_shadow_color(Color(0, 0, 0, 0.3f));
-			p_config.popup_panel_style->set_shadow_size(static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
+			p_config.popup_panel_style->set_shadow_size(static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
 			p_config.popup_panel_style->set_content_margin_all(EDSCALE_RND(p_config.popup_margin));
 			p_config.popup_panel_style->set_corner_radius_all(0);
 			if (p_config.draw_extra_borders) {
@@ -450,7 +450,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 		Ref<StyleBoxFlat> popup_panel_style = p_config.base_style->duplicate();
 		popup_panel_style->set_bg_color(p_config.surface_popup_color);
 		popup_panel_style->set_shadow_color(Color(0, 0, 0, 0.3f));
-		popup_panel_style->set_shadow_size(static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
+		popup_panel_style->set_shadow_size(static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
 		popup_panel_style->set_content_margin_all(static_cast<float>(p_config.popup_margin));
 		popup_panel_style->set_corner_radius_all(0);
 		if (p_config.draw_extra_borders) {
@@ -562,7 +562,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 		// CheckBox.
 		{
 			Ref<StyleBoxFlat> checkbox_style = p_config.panel_container_style->duplicate();
-			checkbox_style->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 0.75f), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 0.75f));
+			checkbox_style->set_content_margin_individual(static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.75)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.75)));
 			Ref<StyleBoxFlat> checkbox_style_normal = checkbox_style->duplicate();
 			checkbox_style_normal->set_draw_center(false);
 
@@ -614,7 +614,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 		{
 			// Use empty stylebox for trees to avoid drawing unnecessary borders in docks.
 			Ref<StyleBoxEmpty> style_tree_panel = p_config.base_empty_style->duplicate();
-			style_tree_panel->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 2.5f), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 2.5f));
+			style_tree_panel->set_content_margin_individual(static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 2.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), static_cast<float>(EDSCALE_RND(p_config.base_margin * 2.5)));
 
 			Ref<StyleBoxFlat> style_button_pressed = p_config.flat_button_pressed->duplicate();
 			style_button_pressed->set_content_margin_individual(static_cast<float>(p_config.base_margin), 0, static_cast<float>(p_config.base_margin), 0);
@@ -647,17 +647,17 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 			p_theme->set_color("font_outline_color", "Tree", p_config.font_outline_color);
 			p_theme->set_color("title_button_color", "Tree", p_config.font_color);
 
-			int tree_v_sep = static_cast<int>(p_config.enable_touch_optimizations ? (p_config.separation_margin * 0.9f) : Math::pow(EDSCALE_RND(p_config.base_margin * 0.175f), 3.0f));
+			int tree_v_sep = static_cast<int>(p_config.enable_touch_optimizations ? (p_config.separation_margin * 0.9) : Math::pow(EDSCALE_RND(p_config.base_margin * 0.175), 3));
 			p_theme->set_constant("v_separation", "Tree", tree_v_sep);
 			p_theme->set_constant("h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.increased_margin + 2)));
 			p_theme->set_constant("guide_width", "Tree", p_config.border_width);
 			p_theme->set_constant("item_margin", "Tree", static_cast<int>(EDSCALE_RND(MAX(3 * p_config.increased_margin, 12))));
-			p_theme->set_constant("inner_item_margin_top", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
-			p_theme->set_constant("inner_item_margin_bottom", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
+			p_theme->set_constant("inner_item_margin_top", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
+			p_theme->set_constant("inner_item_margin_bottom", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
 			p_theme->set_constant("inner_item_margin_left", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin)));
 			p_theme->set_constant("inner_item_margin_right", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin)));
-			p_theme->set_constant("check_h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5f)));
-			p_theme->set_constant("icon_h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5f)));
+			p_theme->set_constant("check_h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5)));
+			p_theme->set_constant("icon_h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5)));
 			p_theme->set_constant("button_margin", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin)));
 			p_theme->set_constant("dragging_unfold_wait_msec", "Tree", static_cast<int>(p_config.dragging_hover_wait_msec));
 			p_theme->set_constant("scroll_max_sticky_items", "Tree", p_config.max_sticky_tree_items);
@@ -780,7 +780,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 			p_theme->set_color("font_outline_color", "ItemList", p_config.font_outline_color);
 			p_theme->set_color("guide_color", "ItemList", Color(1, 1, 1, 0));
 			p_theme->set_color("scroll_hint_color", "ItemList", Color(0, 0, 0, p_config.dark_theme ? 1.0f : 0.5f));
-			p_theme->set_constant("v_separation", "ItemList", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5f)));
+			p_theme->set_constant("v_separation", "ItemList", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5)));
 			p_theme->set_constant("h_separation", "ItemList", static_cast<int>(EDSCALE_RND(p_config.increased_margin + 2)));
 			p_theme->set_constant("scrollbar_margin_left", "ItemList", 0);
 			p_theme->set_constant("scrollbar_margin_top", "ItemList", 0);
@@ -796,7 +796,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 	// TabBar & TabContainer.
 	{
 		Ref<StyleBoxFlat> style_tab_selected = p_config.base_style->duplicate();
-		style_tab_selected->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 4), EDSCALE_RND(p_config.base_margin * 2.1f), EDSCALE_RND(p_config.base_margin * 4), EDSCALE_RND(p_config.base_margin * 2.1f));
+		style_tab_selected->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 4), static_cast<float>(EDSCALE_RND(p_config.base_margin * 2.1)), EDSCALE_RND(p_config.base_margin * 4), static_cast<float>(EDSCALE_RND(p_config.base_margin * 2.1)));
 		style_tab_selected->set_corner_radius_individual(static_cast<int>(EDSCALE_RND(p_config.corner_radius)), static_cast<int>(EDSCALE_RND(p_config.corner_radius)), 0, 0);
 
 		Ref<StyleBoxFlat> style_tab_focus = style_tab_selected->duplicate();
@@ -816,7 +816,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 		style_tabbar_background->set_bg_color(p_config.surface_lowest_color);
 		style_tabbar_background->set_corner_radius(CORNER_BOTTOM_LEFT, 0);
 		style_tabbar_background->set_corner_radius(CORNER_BOTTOM_RIGHT, 0);
-		style_tabbar_background->set_content_margin_individual(0, 0, EDSCALE_RND(p_config.base_margin * 0.25f), 0);
+		style_tabbar_background->set_content_margin_individual(0, 0, static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.25)), 0);
 
 		p_theme->set_stylebox("tabbar_background", "TabContainer", style_tabbar_background);
 		p_theme->set_stylebox(SceneStringName(panel), "TabContainer", p_config.tab_container_style);
@@ -893,7 +893,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 	{
 		Ref<StyleBoxFlat> text_editor_style = p_config.base_style->duplicate();
 		text_editor_style->set_bg_color(p_config.surface_lower_color);
-		text_editor_style->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND((p_config.base_margin * 0.75f) + 1), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND((p_config.base_margin * 0.75f) + 1));
+		text_editor_style->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND((p_config.base_margin * 0.75) + 1)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND((p_config.base_margin * 0.75) + 1)));
 		if (p_config.draw_extra_borders) {
 			text_editor_style->set_border_width_all(static_cast<int>(EDSCALE_RND(1)));
 			text_editor_style->set_border_color(p_config.extra_border_color_1);
@@ -971,9 +971,9 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 		p_theme->set_icon("grabber", "VSplitContainer", p_theme->get_icon(SNAME("GuiVsplitter"), EditorStringName(EditorIcons)));
 		p_theme->set_icon("grabber", "HSplitContainer", p_theme->get_icon(SNAME("GuiHsplitter"), EditorStringName(EditorIcons)));
 
-		p_theme->set_constant("separation", "SplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
-		p_theme->set_constant("separation", "HSplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
-		p_theme->set_constant("separation", "VSplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
+		p_theme->set_constant("separation", "SplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
+		p_theme->set_constant("separation", "HSplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
+		p_theme->set_constant("separation", "VSplitContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
 
 		p_theme->set_constant("autohide", "SplitContainer", 1);
 		p_theme->set_constant("autohide", "HSplitContainer", 1);
@@ -1124,8 +1124,8 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 			p_theme->set_icon("submenu_mirrored", "PopupMenu", p_theme->get_icon(SNAME("ArrowLeft"), EditorStringName(EditorIcons)));
 			p_theme->set_icon("search", "PopupMenu", p_theme->get_icon(SNAME("Search"), EditorStringName(EditorIcons)));
 
-			p_theme->set_constant("h_separation", "PopupMenu", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.75f)));
-			int v_sep = static_cast<int>(EDSCALE_RND(p_config.enable_touch_optimizations ? 12 : p_config.base_margin * 1.75f));
+			p_theme->set_constant("h_separation", "PopupMenu", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.75)));
+			int v_sep = static_cast<int>(EDSCALE_RND(p_config.enable_touch_optimizations ? 12 : p_config.base_margin * 1.75));
 			p_theme->set_constant("v_separation", "PopupMenu", v_sep);
 			p_theme->set_constant("search_bar_separation", "PopupMenu", v_sep);
 			p_theme->set_constant("outline_size", "PopupMenu", 0);
@@ -1314,8 +1314,8 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 
 	Ref<StyleBoxFlat> progress_bar_style = p_config.base_style->duplicate();
 	progress_bar_style->set_bg_color(p_config.surface_lowest_color);
-	progress_bar_style->set_expand_margin(SIDE_TOP, EDSCALE_RND(p_config.base_margin * 0.5f));
-	progress_bar_style->set_expand_margin(SIDE_BOTTOM, EDSCALE_RND(p_config.base_margin * 0.5f));
+	progress_bar_style->set_expand_margin(SIDE_TOP, static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.5)));
+	progress_bar_style->set_expand_margin(SIDE_BOTTOM, static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.5)));
 	progress_bar_style->set_content_margin_all(EDSCALE_RND(p_config.base_margin));
 	if (p_config.draw_extra_borders) {
 		progress_bar_style->set_border_width_all(static_cast<int>(EDSCALE_RND(1)));
@@ -1527,7 +1527,7 @@ void ThemeModern::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edit
 			graphframe_sb->set_border_width_all(gf_border_width);
 			graphframe_sb->set_border_color(high_contrast_borders ? gn_bg_color.lightened(0.2f) : gn_bg_color.darkened(0.3f));
 			graphframe_sb->set_shadow_size(static_cast<int>(EDSCALE_RND(8)));
-			graphframe_sb->set_shadow_color(Color(p_config.shadow_color, p_config.shadow_color.a * 0.25f));
+			graphframe_sb->set_shadow_color(Color(p_config.shadow_color, static_cast<float>(p_config.shadow_color.a * 0.25)));
 			graphframe_sb->set_anti_aliased(true);
 
 			Ref<StyleBoxFlat> graphframe_sb_selected = graphframe_sb->duplicate();
@@ -1712,7 +1712,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 			bg_color.invert();
 		}
 		style_info_3d_viewport->set_bg_color(bg_color);
-		style_info_3d_viewport->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.5f));
+		style_info_3d_viewport->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)));
 		p_theme->set_stylebox("Information3dViewport", EditorStringName(EditorStyles), style_info_3d_viewport);
 
 		// 2D, 3D, and Game toolbar.
@@ -1811,13 +1811,13 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		style_bottom_panel_tabbar->set_content_margin(SIDE_TOP, 0);
 
 		Ref<StyleBoxEmpty> style_bottom_tab = p_config.base_empty_style->duplicate();
-		style_bottom_tab->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f));
+		style_bottom_tab->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)));
 
 		Ref<StyleBoxFlat> bottom_panel_button_pressed = p_config.flat_button_pressed->duplicate();
-		bottom_panel_button_pressed->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f));
+		bottom_panel_button_pressed->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)));
 
 		Ref<StyleBoxFlat> bottom_panel_button_hover = p_config.flat_button_hover->duplicate();
-		bottom_panel_button_hover->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f));
+		bottom_panel_button_hover->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)));
 
 		p_theme->set_stylebox("BottomPanel", EditorStringName(EditorStyles), style_bottom_panel);
 		p_theme->set_type_variation("BottomPanel", "TabContainer");
@@ -1835,7 +1835,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		// Use bigger margin for buttons in bottom panel to make them easier to press.
 		Ref<StyleBoxEmpty> bottom_panel_button = p_config.base_empty_style->duplicate();
-		bottom_panel_button->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 1.2f));
+		bottom_panel_button->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.2)));
 		p_theme->set_stylebox(CoreStringName(normal), "BottomPanelButton", bottom_panel_button);
 
 		p_theme->set_stylebox(SceneStringName(hover), "BottomPanelButton", bottom_panel_button_hover);
@@ -2110,7 +2110,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 			p_theme->set_type_variation("PanelContainerTabbarInner", "PanelContainer");
 
 			Ref<StyleBoxFlat> style_tab_selected_inner = p_theme->get_stylebox(SNAME("tab_selected"), SNAME("TabContainer"))->duplicate();
-			style_tab_selected_inner->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 4), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 4), EDSCALE_RND(p_config.base_margin * 1.5f));
+			style_tab_selected_inner->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 4), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin * 4), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)));
 			style_tab_selected_inner->set_corner_radius_all(static_cast<int>(EDSCALE_RND(p_config.corner_radius)));
 			p_theme->set_stylebox("tab_selected", "TabContainerInner", style_tab_selected_inner);
 			p_theme->set_stylebox("tab_selected", "TabBarInner", style_tab_selected_inner);
@@ -2183,7 +2183,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		// EditorValidationPanel.
 		Ref<StyleBoxFlat> editor_validation_panel = p_config.base_style->duplicate();
 		editor_validation_panel->set_bg_color(p_config.surface_low_color);
-		editor_validation_panel->set_content_margin_individual(EDSCALE_RND(p_config.base_margin), EDSCALE_RND(p_config.base_margin * 0.5f), EDSCALE_RND(p_config.base_margin), EDSCALE_RND(p_config.base_margin * 0.5f));
+		editor_validation_panel->set_content_margin_individual(EDSCALE_RND(p_config.base_margin), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.5)), EDSCALE_RND(p_config.base_margin), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.5)));
 		p_theme->set_stylebox(SceneStringName(panel), "EditorValidationPanel", editor_validation_panel);
 
 		// Sidebars.
@@ -2256,11 +2256,11 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 			p_theme->set_constant("button_margin", "TreeTable", 0);
 
 			Ref<StyleBoxEmpty> style_tree_panel = p_config.base_empty_style->duplicate();
-			style_tree_panel->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 0.75f), EDSCALE_RND(p_config.base_margin * 2), EDSCALE_RND(p_config.base_margin * 0.75f));
+			style_tree_panel->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.75)), EDSCALE_RND(p_config.base_margin * 2), static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.75)));
 			p_theme->set_stylebox(SceneStringName(panel), "TreeTable", style_tree_panel);
 
 			const Ref<StyleBoxFlat> style_tree_title = p_theme->get_stylebox("title_button_normal", "Tree")->duplicate();
-			style_tree_title->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 3), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin * 3), EDSCALE_RND(p_config.base_margin * 1.5f));
+			style_tree_title->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 3), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin * 3), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)));
 			p_theme->set_stylebox("title_button_normal", "TreeTable", style_tree_title);
 			p_theme->set_stylebox("title_button_hover", "TreeTable", style_tree_title);
 			p_theme->set_stylebox("title_button_pressed", "TreeTable", style_tree_title);
@@ -2330,11 +2330,11 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		// Vertical separation between inspector sections.
 		p_theme->set_type_variation("EditorSectionContainer", "VBoxContainer");
-		p_theme->set_constant("separation", "EditorSectionContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5f)));
+		p_theme->set_constant("separation", "EditorSectionContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5)));
 
 		// Vertical separation between inspector properties.
 		p_theme->set_type_variation("EditorPropertyContainer", "VBoxContainer");
-		p_theme->set_constant("separation", "EditorPropertyContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5f)));
+		p_theme->set_constant("separation", "EditorPropertyContainer", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5)));
 
 		// EditorProperty.
 
@@ -2372,9 +2372,9 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		Color inspector_indent_color = p_config.accent_color;
 		inspector_indent_color.a = 0.2f;
-		Ref<StyleBoxFlat> inspector_indent_style = EditorThemeManager::make_flat_stylebox(inspector_indent_color, EDSCALE_RND(2.0f), 0, EDSCALE_RND(2.0f), 0);
+		Ref<StyleBoxFlat> inspector_indent_style = EditorThemeManager::make_flat_stylebox(inspector_indent_color, static_cast<float>(EDSCALE_RND(2.0)), 0, static_cast<float>(EDSCALE_RND(2.0)), 0);
 		p_theme->set_stylebox("indent_box", "EditorInspectorSection", inspector_indent_style);
-		p_theme->set_constant("indent_size", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(6.0f)));
+		p_theme->set_constant("indent_size", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(6.0)));
 		p_theme->set_constant("h_separation", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(p_config.base_margin)));
 
 		Color prop_subsection_stylebox_color = p_config.button_disabled_color.lerp(p_config.base_color, 0.48f);
@@ -2423,7 +2423,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		for (int i = 0; i < 16; i++) {
 			Color si_base_color = p_config.accent_color;
 
-			float hue_rotate = (i * 2 % 16) / 16.0f;
+			float hue_rotate = static_cast<float>((i * 2 % 16) / 16.0);
 			si_base_color.set_hsv(Math::fmod(float(si_base_color.get_h() + hue_rotate), float(1.0)), si_base_color.get_s(), si_base_color.get_v());
 			si_base_color = p_config.accent_color.lerp(si_base_color, p_config.subresource_hue_tint);
 
@@ -2505,7 +2505,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		// Object selector.
 		p_theme->set_type_variation("ObjectSelectorMargin", "MarginContainer");
 		p_theme->set_constant("margin_left", "ObjectSelectorMargin", static_cast<int>(EDSCALE_RND(p_config.base_margin * 2)));
-		p_theme->set_constant("margin_right", "ObjectSelectorMargin", static_cast<int>(EDSCALE_RND(p_config.base_margin * 2.5f)));
+		p_theme->set_constant("margin_right", "ObjectSelectorMargin", static_cast<int>(EDSCALE_RND(p_config.base_margin * 2.5)));
 
 		// EditorInspectorButton.
 
@@ -2615,11 +2615,11 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		p_theme->set_color("font_secondary_color", "AnimationTimelineEdit", p_config.font_disabled_color);
 
 		p_theme->set_constant("v_line_primary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin)));
-		p_theme->set_constant("v_line_secondary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5f)));
+		p_theme->set_constant("v_line_secondary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5)));
 		p_theme->set_constant("v_line_primary_width", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(2)));
 		p_theme->set_constant("v_line_secondary_width", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(1)));
-		p_theme->set_constant("text_primary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
-		p_theme->set_constant("text_secondary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5f)));
+		p_theme->set_constant("text_primary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
+		p_theme->set_constant("text_secondary_margin", "AnimationTimelineEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.5)));
 
 		// AnimationTrackEdit.
 
@@ -2630,7 +2630,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		style_animation_track_hover->set_bg_color(p_config.surface_high_color);
 
 		Ref<StyleBoxFlat> style_animation_track_focus = p_config.base_style->duplicate();
-		style_animation_track_focus->set_content_margin_individual(EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin), EDSCALE_RND(p_config.base_margin * 1.5f), EDSCALE_RND(p_config.base_margin));
+		style_animation_track_focus->set_content_margin_individual(static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin), static_cast<float>(EDSCALE_RND(p_config.base_margin * 1.5)), EDSCALE_RND(p_config.base_margin));
 		style_animation_track_focus->set_border_width_all(2);
 		style_animation_track_focus->set_border_color(p_config.surface_high_color);
 		style_animation_track_focus->set_draw_center(false);
@@ -2641,7 +2641,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		p_theme->set_color("h_line_color", "AnimationTrackEdit", Color(1, 1, 1, 0));
 
-		p_theme->set_constant("h_separation", "AnimationTrackEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5f)));
+		p_theme->set_constant("h_separation", "AnimationTrackEdit", static_cast<int>(EDSCALE_RND(p_config.base_margin * 1.5)));
 		p_theme->set_constant("outer_margin", "AnimationTrackEdit", static_cast<int>(EDSCALE_RND(p_config.increased_margin * 6)));
 
 		// AnimationTrackEditGroup.
@@ -2819,7 +2819,7 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 			theme_preview_picker_bg_color.a = 0.2f;
 			Ref<StyleBoxFlat> theme_preview_picker_sb = EditorThemeManager::make_flat_stylebox(theme_preview_picker_bg_color, 0, 0, 0, 0);
 			theme_preview_picker_sb->set_border_color(p_config.accent_color);
-			theme_preview_picker_sb->set_border_width_all(static_cast<int>(EDSCALE_RND(1.0f)));
+			theme_preview_picker_sb->set_border_width_all(static_cast<int>(EDSCALE_RND(1.0)));
 			p_theme->set_stylebox("preview_picker_overlay", "ThemeEditor", theme_preview_picker_sb);
 
 			Color theme_preview_picker_label_bg_color = p_config.accent_color;
