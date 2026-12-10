@@ -669,7 +669,7 @@ index cd7a6f439..2cd6be7d5 100644
  #define RTC_CATCH_BEGIN try {
    
 diff --git a/thirdparty/embree/kernels/common/rtcore_builder.cpp b/thirdparty/embree/kernels/common/rtcore_builder.cpp
-index 6c7ee27a5..1be9e7e8e 100644
+index 64fe21b53..1be9e7e8e 100644
 --- a/thirdparty/embree/kernels/common/rtcore_builder.cpp
 +++ b/thirdparty/embree/kernels/common/rtcore_builder.cpp
 @@ -349,7 +349,7 @@ RTC_NAMESPACE_BEGIN
@@ -681,32 +681,8 @@ index 6c7ee27a5..1be9e7e8e 100644
      }
  
      RTC_API void* rtcBuildBVH(const RTCBuildArguments* arguments)
-@@ -372,15 +372,16 @@ RTC_NAMESPACE_BEGIN
-       bvh->allocator.reset();
- 
-       /* switch between different builders based on quality level */
-+      void* root = nullptr;
-       if (arguments->buildQuality == RTC_BUILD_QUALITY_LOW)
--        return rtcBuildBVHMorton(arguments);
-+        root = rtcBuildBVHMorton(arguments);
-       else if (arguments->buildQuality == RTC_BUILD_QUALITY_MEDIUM)
--        return rtcBuildBVHBinnedSAH(arguments);
-+        root = rtcBuildBVHBinnedSAH(arguments);
-       else if (arguments->buildQuality == RTC_BUILD_QUALITY_HIGH) {
-         if (arguments->splitPrimitive == nullptr || arguments->primitiveArrayCapacity <= arguments->primitiveCount)
--          return rtcBuildBVHBinnedSAH(arguments);
-+          root = rtcBuildBVHBinnedSAH(arguments);
-         else
--          return rtcBuildBVHSpatialSAH(arguments);
-+          root = rtcBuildBVHSpatialSAH(arguments);
-       }
-       else
-         throw_RTCError(RTC_ERROR_INVALID_OPERATION,"invalid build quality");
-@@ -391,9 +392,10 @@ RTC_NAMESPACE_BEGIN
-         bvh->morton_src.clear();
-         bvh->morton_tmp.clear();
-       }
-+      return root;
+@@ -395,7 +395,7 @@ RTC_NAMESPACE_BEGIN
+       return root;
  
        RTC_CATCH_END(bvh->device);
 -      return nullptr;
@@ -714,7 +690,7 @@ index 6c7ee27a5..1be9e7e8e 100644
      }
  
      RTC_API void* rtcThreadLocalAlloc(RTCThreadLocalAllocator localAllocator, size_t bytes, size_t align)
-@@ -403,7 +405,7 @@ RTC_NAMESPACE_BEGIN
+@@ -405,7 +405,7 @@ RTC_NAMESPACE_BEGIN
        RTC_TRACE(rtcThreadLocalAlloc);
        return alloc->malloc0(bytes,align);
        RTC_CATCH_END(alloc->alloc->getDevice());
