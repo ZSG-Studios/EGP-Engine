@@ -322,6 +322,9 @@ public:
 
 	// Shape lookup for the direct space state queries (WP5), as on the 3D server.
 	JoltShape2D *get_shape(const RID &p_rid) const { return shape_owner.get_or_null(p_rid); }
+	// Object lookup for the module's tests.
+	JoltBody2D *get_body(const RID &p_rid) const { return body_owner.get_or_null(p_rid); }
+	JoltArea2D *get_area(const RID &p_rid) const { return area_owner.get_or_null(p_rid); }
 
 	bool is_active() const { return active; }
 	bool is_on_separate_thread() const { return on_separate_thread; }

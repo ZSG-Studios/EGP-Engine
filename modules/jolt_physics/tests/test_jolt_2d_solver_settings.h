@@ -31,6 +31,8 @@
 #pragma once
 
 #include "../2d/jolt_physics_server_2d.h"
+#include "../2d/objects/jolt_area_2d.h"
+#include "../2d/objects/jolt_body_2d.h"
 #include "test_jolt_2d_helpers.h"
 
 #include "core/config/project_settings.h"
@@ -365,6 +367,63 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore puts back an area's scale and skew
 	REQUIRE(jolt->space_restore(scope.space, snapshot));
 	CHECK(scope.server->area_get_transform(area).is_equal_approx(skew));
 	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
+
+	scope.server->free_rid(area);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an object's cached pairs") {
+	// A filter change drops the object's cached Jolt pairs at the next step. Jolt's SaveState does not record that, so a
+	// restore must put back a drop pending at the snapshot, and drop one requested after it; otherwise Jolt would replay
+	// cached pairs the original run tested again, or the reverse.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+
+	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
+	const RID area = scope.server->area_create();
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
+	scope.server->area_set_transform(area, Transform2D(real_t(0.0), Vector2(0, -40)));
+	scope.server->area_set_space(area, scope.space);
+	scope.step();
+
+	const JoltBody2D *box_object = jolt->get_body(box);
+	const JoltArea2D *area_object = jolt->get_area(area);
+	REQUIRE(box_object != nullptr);
+	REQUIRE(area_object != nullptr);
+	REQUIRE_FALSE(box_object->is_contact_cache_invalid());
+	REQUIRE_FALSE(area_object->is_contact_cache_invalid());
+
+	SUBCASE("A drop requested before the snapshot is pending again after the restore") {
+		scope.server->body_add_collision_exception(box, floor);
+		scope.server->area_set_collision_layer(area, 2);
+		CHECK(box_object->is_contact_cache_invalid());
+		CHECK(area_object->is_contact_cache_invalid());
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		scope.step();
+		CHECK_FALSE(box_object->is_contact_cache_invalid());
+		CHECK_FALSE(area_object->is_contact_cache_invalid());
+
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(box_object->is_contact_cache_invalid());
+		CHECK(area_object->is_contact_cache_invalid());
+
+		scope.step();
+		CHECK_FALSE(box_object->is_contact_cache_invalid());
+		CHECK_FALSE(area_object->is_contact_cache_invalid());
+	}
+
+	SUBCASE("A drop requested after the snapshot is gone after the restore") {
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		// A collision exception is not part of the snapshot's topology, so the restore is accepted.
+		scope.server->body_add_collision_exception(box, floor);
+		CHECK(box_object->is_contact_cache_invalid());
+
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK_FALSE(box_object->is_contact_cache_invalid());
+	}
 
 	scope.server->free_rid(area);
 }

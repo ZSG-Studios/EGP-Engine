@@ -765,14 +765,12 @@ void JoltBody2D::set_center_of_mass_custom(const Vector2 &p_center_of_mass) {
 void JoltBody2D::set_max_contacts_reported(int p_count) {
 	ERR_FAIL_INDEX(p_count, PS2DC::MAX_CONTACTS_REPORTED_2D_MAX);
 
-	if (static_cast<int>(contacts.size()) == p_count) {
-		return;
-	}
-
 	const bool reported_contacts = reports_contacts();
 
+	// As GodotBody2D::set_max_contacts_reported, even for the same count: the reported contacts are cleared until the
+	// next step, and a kinematic body is woken (below).
 	contacts.resize(static_cast<uint32_t>(p_count));
-	contact_count = MIN(contact_count, p_count);
+	contact_count = 0;
 
 	const bool collide_kinematic_vs_non_dynamic = reports_contacts() && JoltProjectSettings2D::generate_all_kinematic_contacts;
 
@@ -1415,6 +1413,8 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(sleep_linear_velocity.y);
 	p_recorder.Write(sleep_angular_velocity);
 	p_recorder.Write(static_cast<JPH::uint8>(has_sleep_velocities ? 1 : 0));
+	// A pending drop of the cached pairs, which Jolt's own state does not record.
+	p_recorder.Write(static_cast<JPH::uint8>(is_contact_cache_invalid() ? 1 : 0));
 }
 
 bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -1456,10 +1456,12 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	Vector2 new_sleep_linear_velocity;
 	real_t new_sleep_angular_velocity = real_t(0.0);
 	JPH::uint8 new_has_sleep_velocities = 0;
+	JPH::uint8 new_contact_cache_invalid = 0;
 	p_recorder.Read(new_sleep_linear_velocity.x);
 	p_recorder.Read(new_sleep_linear_velocity.y);
 	p_recorder.Read(new_sleep_angular_velocity);
 	p_recorder.Read(new_has_sleep_velocities);
+	p_recorder.Read(new_contact_cache_invalid);
 	if (jolt_recorder_failed(p_recorder)) {
 		return false;
 	}
@@ -1486,6 +1488,7 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		_set_transform_linear(new_transform_linear);
 	}
 	restoring_shape = false;
+	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;

@@ -777,6 +777,9 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 		p_recorder.Write(get_transform_linear().columns[i].x);
 		p_recorder.Write(get_transform_linear().columns[i].y);
 	}
+
+	// A pending drop of the cached pairs, which Jolt's own state does not record.
+	p_recorder.Write(static_cast<JPH::uint8>(is_contact_cache_invalid() ? 1 : 0));
 }
 
 bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -891,8 +894,10 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		p_recorder.Read(new_transform_linear.columns[i].x);
 		p_recorder.Read(new_transform_linear.columns[i].y);
 	}
+	JPH::uint8 new_contact_cache_invalid = 0;
+	p_recorder.Read(new_contact_cache_invalid);
 
-	if (read_failed(p_recorder) || queued > 1) {
+	if (read_failed(p_recorder) || queued > 1 || new_contact_cache_invalid > 1) {
 		return false;
 	}
 
@@ -912,6 +917,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		_set_transform_linear(new_transform_linear);
 	}
 	restoring_shape = false;
+	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 
 	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose
 	// membership or arrival changes are touched: the others already hold this area in the right place.

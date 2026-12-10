@@ -177,6 +177,22 @@ void JoltShapedObject2D::_dequeue_needs_optimization() {
 	}
 }
 
+void JoltShapedObject2D::invalidate_contact_cache() {
+	set_contact_cache_invalid(true);
+}
+
+void JoltShapedObject2D::set_contact_cache_invalid(bool p_invalid) {
+	if (space == nullptr) {
+		return;
+	}
+
+	if (p_invalid) {
+		space->enqueue_contact_cache_invalidation(&contact_cache_element);
+	} else {
+		space->dequeue_contact_cache_invalidation(&contact_cache_element);
+	}
+}
+
 void JoltShapedObject2D::_shapes_changed() {
 	commit_shapes(false);
 }
@@ -193,6 +209,7 @@ void JoltShapedObject2D::_space_changing() {
 
 	_dequeue_shapes_changed();
 	_dequeue_needs_optimization();
+	set_contact_cache_invalid(false);
 
 	previous_jolt_shape = nullptr;
 
@@ -400,7 +417,8 @@ JoltShapedObject2D::JoltShapedObject2D(ObjectType p_object_type) :
 		JoltObject2D(p_object_type),
 		shapes_changed_element(this),
 		godot_shape_update_element(this),
-		needs_optimization_element(this) {
+		needs_optimization_element(this),
+		contact_cache_element(this) {
 	jolt_settings->mAllowSleeping = true;
 	jolt_settings->mFriction = 1.0f;
 	jolt_settings->mRestitution = 0.0f;
@@ -738,9 +756,7 @@ void JoltShapedObject2D::set_shape_one_way(int p_index, bool p_enabled, real_t p
 	// Godot tests one-way collision in every step's narrow phase, so a change applies at the next step. Jolt replays a
 	// cached pair while the bodies stay put, without calling the listener again. Godot wakes nothing here, and neither
 	// does this: a sleeping pair is not tested in either engine.
-	if (in_space()) {
-		space->get_body_iface().InvalidateContactCache(jolt_body->GetID());
-	}
+	invalidate_contact_cache();
 }
 
 bool JoltShapedObject2D::is_shape_one_way(int p_index) const {

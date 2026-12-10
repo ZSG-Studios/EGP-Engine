@@ -67,16 +67,14 @@ void JoltObject2D::_pair_filter_changed(bool p_wake) {
 		return;
 	}
 
-	JPH::BodyInterface &body_iface = space->get_body_iface();
-
 	// A cached pair, even one with no contacts, is reused while both bodies stay within Jolt's cache tolerances, so the
 	// pair would keep its old decision. Sleeping bodies are not tested at all, so this object and everything in its bounds
 	// is woken. This departs from Godot (X103/X104): GodotCollisionObject2D wakes only the bodies in the changed object's
 	// constraint list, so a pair the new layers allow stays asleep, even with a body inside a static floor. The pair recheck
 	// would then find the overlap and leave it unresolved. See modules/mono/COMPAT_OVERLOADS.md.
-	body_iface.InvalidateContactCache(jolt_body->GetID());
+	as_shaped()->invalidate_contact_cache();
 	if (p_wake) {
-		body_iface.ActivateBodiesInAABox(jolt_body->GetWorldSpaceBounds(), JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
+		space->get_body_iface().ActivateBodiesInAABox(jolt_body->GetWorldSpaceBounds(), JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
 	}
 }
 

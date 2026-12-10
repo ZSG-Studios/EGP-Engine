@@ -712,12 +712,13 @@ void JoltContactListener2D::_flush_one_way_pairs() {
 	// Only the pairs validated in this step are kept: a pair that is no longer touching is forgotten, and starts over
 	// as a new contact (GodotBodyPair2D's prev_collided). Jolt's body-pair cache would skip OnContactValidate for a pair
 	// that barely moved and make it look gone, so the cache is turned off for the next step of every body that has a
-	// one-way pair (PLAN-B R4). Jolt resets the flag after that step.
+	// one-way pair (PLAN-B R4). The request is the object's until the next step, so snapshots record it.
 	one_way_pairs = std::move(new_pairs);
 
-	JPH::BodyInterface &body_iface = space->get_body_iface();
 	for (const JPH::BodyID &body_id : uncached_body_ids) {
-		body_iface.InvalidateContactCache(body_id);
+		if (JoltObject2D *object = space->try_get_object(body_id)) {
+			object->as_shaped()->invalidate_contact_cache();
+		}
 	}
 }
 

@@ -53,6 +53,8 @@ class JoltShapedObject2D : public JoltObject2D {
 protected:
 	SelfList<JoltShapedObject2D> shapes_changed_element;
 	SelfList<JoltShapedObject2D> needs_optimization_element;
+	// In the space's contact-cache list while Jolt must drop this object's cached pairs at the next step.
+	SelfList<JoltShapedObject2D> contact_cache_element;
 	// In JoltPhysicsServer2D's list of objects whose shapes changed (GodotPhysicsServer2D::pending_shape_update_list).
 	SelfList<JoltShapedObject2D> godot_shape_update_element;
 
@@ -115,6 +117,14 @@ protected:
 	void _set_transform_linear(const Transform2D &p_linear);
 
 public:
+	// Jolt drops this object's cached pairs at the next step. Jolt's own flag (Body::InvalidateContactCache) is set
+	// only in JoltSpace2D::_pre_step: Jolt's SaveState does not record it, so between steps, where snapshots are taken, the
+	// request lives here and the rollback record holds it.
+	void invalidate_contact_cache();
+	bool is_contact_cache_invalid() const { return contact_cache_element.in_list(); }
+	// For a rollback restore: puts back the saved request, or drops one made since.
+	void set_contact_cache_invalid(bool p_invalid);
+
 	explicit JoltShapedObject2D(ObjectType p_object_type);
 	JoltShapedObject2D(const JoltShapedObject2D &) = delete;
 	JoltShapedObject2D &operator=(const JoltShapedObject2D &) = delete;

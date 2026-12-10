@@ -69,6 +69,8 @@ class JoltSpace2D {
 	SelfList<JoltArea2D>::List area_call_queries_list;
 	SelfList<JoltShapedObject2D>::List shapes_changed_list;
 	SelfList<JoltShapedObject2D>::List needs_optimization_list;
+	// Objects whose cached Jolt pairs are dropped at the next step (JoltShapedObject2D::invalidate_contact_cache).
+	SelfList<JoltShapedObject2D>::List contact_cache_invalid_list;
 
 	// Bodies waiting to join Jolt, each list in the order the bodies joined the space; a body that falls asleep or wakes
 	// moves to the end of the other list. flush_pending_objects() adds the sleeping list, then the awake one. The order is
@@ -205,6 +207,9 @@ public:
 
 	void enqueue_needs_optimization(SelfList<JoltShapedObject2D> *p_object);
 	void dequeue_needs_optimization(SelfList<JoltShapedObject2D> *p_object);
+
+	void enqueue_contact_cache_invalidation(SelfList<JoltShapedObject2D> *p_object);
+	void dequeue_contact_cache_invalidation(SelfList<JoltShapedObject2D> *p_object);
 
 	void add_joint(JPH::Constraint *p_jolt_ref);
 	void add_joint(JoltJoint2D *p_joint);

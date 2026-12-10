@@ -164,6 +164,16 @@ void JoltSpace2D::_pre_step(float p_step) {
 		object->commit_shapes(true);
 	}
 
+	// Jolt's flag is set only here, after every shape is committed, and Jolt clears it after the step: between steps
+	// the requests are the adapter's, which snapshots record.
+	while (contact_cache_invalid_list.first()) {
+		JoltShapedObject2D *object = contact_cache_invalid_list.first()->self();
+		contact_cache_invalid_list.remove(contact_cache_invalid_list.first());
+		if (object->in_space()) {
+			get_body_iface().InvalidateContactCache(object->get_jolt_id());
+		}
+	}
+
 	contact_listener->pre_step();
 
 	const JPH::BodyLockInterface &lock_iface = get_lock_iface();
@@ -784,6 +794,18 @@ void JoltSpace2D::enqueue_needs_optimization(SelfList<JoltShapedObject2D> *p_obj
 void JoltSpace2D::dequeue_needs_optimization(SelfList<JoltShapedObject2D> *p_object) {
 	if (p_object->in_list()) {
 		needs_optimization_list.remove(p_object);
+	}
+}
+
+void JoltSpace2D::enqueue_contact_cache_invalidation(SelfList<JoltShapedObject2D> *p_object) {
+	if (!p_object->in_list()) {
+		contact_cache_invalid_list.add(p_object);
+	}
+}
+
+void JoltSpace2D::dequeue_contact_cache_invalidation(SelfList<JoltShapedObject2D> *p_object) {
+	if (p_object->in_list()) {
+		contact_cache_invalid_list.remove(p_object);
 	}
 }
 

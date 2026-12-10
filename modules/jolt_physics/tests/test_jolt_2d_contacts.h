@@ -143,4 +143,25 @@ TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contac
 	CHECK(state->get_contact_count() > 0);
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reported contacts, even to the same count") {
+	// GodotBody2D::set_max_contacts_reported always clears the contacts until the next step.
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
+	scope.server->body_set_max_contacts_reported(box, 4);
+	scope.step(5);
+
+	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+	REQUIRE(state != nullptr);
+	REQUIRE(state->get_contact_count() > 0);
+
+	scope.server->body_set_max_contacts_reported(box, 4);
+	CHECK(state->get_contact_count() == 0);
+
+	scope.step();
+	CHECK(state->get_contact_count() > 0);
+}
+
 } // namespace TestJolt2DContacts
