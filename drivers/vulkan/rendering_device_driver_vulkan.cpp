@@ -5362,7 +5362,7 @@ Vector<uint8_t> RenderingDeviceDriverVulkan::pipeline_cache_serialize() {
 	ERR_FAIL_COND_V_MSG(pipelines_cache.current_size > INT32_MAX, Vector<uint8_t>(), "Vulkan pipeline cache data is too large to serialize.");
 	PipelineCacheHeader *header = (PipelineCacheHeader *)pipelines_cache.buffer.ptrw();
 	header->data_size = static_cast<uint32_t>(pipelines_cache.current_size);
-	header->data_hash = hash_murmur3_buffer(pipelines_cache.buffer.ptr() + sizeof(PipelineCacheHeader), static_cast<int>(pipelines_cache.current_size));
+	header->data_hash = hash_murmur3_buffer(pipelines_cache.buffer.ptr() + sizeof(PipelineCacheHeader), static_cast<int64_t>(pipelines_cache.current_size));
 
 	return pipelines_cache.buffer;
 }

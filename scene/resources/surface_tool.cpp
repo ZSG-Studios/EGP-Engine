@@ -140,7 +140,7 @@ uint32_t SurfaceTool::VertexHasher::hash(const Vertex &p_vtx) {
 
 	const int64_t length = (int64_t)&p_vtx.vertex - (int64_t)&p_vtx.smooth_group + sizeof(p_vtx.vertex);
 	const void *key = &p_vtx.smooth_group;
-	h = hash_murmur3_buffer(key, static_cast<int>(length), h);
+	h = hash_murmur3_buffer(key, length, h);
 	return h;
 }
 
