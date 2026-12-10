@@ -816,7 +816,8 @@ void CanvasItem::draw_dashed_line(const Point2 &p_from, const Point2 &p_to, cons
 	}
 
 	const real_t steps_f = (p_aligned) ? Math::ceil(length / p_dash) : Math::floor(length / p_dash);
-	ERR_FAIL_COND_MSG(steps_f >= static_cast<real_t>(INT32_MAX), "Too many dashes to draw.");
+	// Written so that a NaN length fails too.
+	ERR_FAIL_COND_MSG(!(steps_f < static_cast<real_t>(INT32_MAX)), "Too many dashes to draw.");
 	int steps = static_cast<int>(steps_f);
 	if (steps % 2 == 0) {
 		steps--;
