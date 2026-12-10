@@ -30,14 +30,21 @@
 
 #pragma once
 
+#include "../2d/joints/jolt_damped_spring_constraint_2d.h"
+#include "../2d/joints/jolt_groove_constraint_2d.h"
+#include "../2d/joints/jolt_joint_2d.h"
+#include "../2d/joints/jolt_pin_constraint_2d.h"
+#include "../2d/jolt_physics_server_2d.h"
+#include "../2d/objects/jolt_body_2d.h"
 #include "test_jolt_2d_helpers.h"
 
 #include "core/templates/list.h"
 
-// T-J1 … T-J9 (PLAN-B 9.1; T-J7 covers pin softness, T-J8 the joint bias, max bias and max force, T-J9 the damped
-// spring's per-step numbers): pin, groove and damped spring joints. Owned by WP3.
-// Most bodies have no shapes, so mass and inertia are set directly and nothing collides; T-J5b uses
-// circle shapes.
+// T-J1 … T-J11 (PLAN-B 9.1; T-J7 covers pin softness, T-J8 the joint bias, max bias and max force, T-J9 the damped
+// spring's per-step numbers, T-J10 anchors following a body's scale and skew, T-J11 refresh_anchors against a
+// rebuild): pin, groove and damped spring joints. Owned by WP3.
+// Most bodies have no shapes, so mass and inertia are set directly and nothing collides; T-J5b, T-J10 and T-J11 use
+// shapes.
 namespace TestJolt2DJoints {
 
 using namespace TestJolt2D;
@@ -750,45 +757,187 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J9 A damped spring follows GodotDampedSpri
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J10 A joint anchor on a scaled static body follows its scale, as in GodotJoint2D") {
-	// GodotJoint2D keeps an anchor in the body's full local frame (get_inv_transform, scale and skew included) and puts
-	// it back with the full transform each step. A static body A at (100, 100), scale (2, 1), holds a pin at (120, 100):
-	// (10, 0) in A's frame. Scaling A to (3, 1) moves the anchor to (130, 100), and the pin pulls B's origin there.
+TEST_CASE("[Modules][JoltPhysics2D] T-J10 Joint anchors on a scaled or skewed static or kinematic body follow it, as in GodotJoint2D") {
+	// GodotJoint2D keeps its anchors in the body's full local frame (get_inv_transform, scale and skew included) and
+	// puts them back with the full transform each step, so they follow a later change of the body's scale or skew.
+	// Body A (static or kinematic, at (100, 100)) holds the joint; B is a free rigid body whose own anchor is its origin.
+	// - Scale (2, 1) to (3, 1): A's point (120, 100), (10, 0) in A's frame, goes to (130, 100). The groove runs along x =
+	//   120 through it, so it goes to x = 130.
+	// - x = (2, 0), y = (1, 1) to y = (0, 1): A's point (120, 110), (5, 10) in A's frame, goes to (110, 110). The groove
+	//   (120, 90) to (120, 130) goes to (130, 90) to (90, 130), the line through (110, 110) along (-1, 1).
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
 
+	PS2DE::BodyMode mode = PS2DE::BODY_MODE_STATIC;
+	SUBCASE("Static") {
+		mode = PS2DE::BODY_MODE_STATIC;
+	}
+	SUBCASE("Kinematic") {
+		mode = PS2DE::BODY_MODE_KINEMATIC;
+	}
+
+	enum Kind {
+		PIN,
+		GROOVE,
+		SPRING,
+	};
+	Kind kind = PIN;
+	SUBCASE("Pin") {
+		kind = PIN;
+	}
+	SUBCASE("Groove") {
+		kind = GROOVE;
+	}
+	SUBCASE("Damped spring") {
+		kind = SPRING;
+	}
+
 	const Vector2 origin_a(100, 100);
-	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a), scope.rectangle(Vector2(5, 5)));
+	const Transform2D scaled(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a);
+	const Transform2D skewed(Vector2(2, 0), Vector2(1, 1), origin_a);
+
+	// 0: unchanged; 1: scale change; 2: skew change.
+	int change = 0;
+	SUBCASE("Unchanged") {
+		change = 0;
+	}
+	SUBCASE("Scaled to (3, 1)") {
+		change = 1;
+	}
+	SUBCASE("Skew changed") {
+		change = 2;
+	}
+
+	const Transform2D start = change == 2 ? skewed : scaled;
+	const Vector2 anchor = change == 2 ? Vector2(120, 110) : Vector2(120, 100);
+	const Vector2 groove_from = change == 2 ? Vector2(120, 90) : Vector2(120, 80);
+	const Vector2 groove_to = change == 2 ? Vector2(120, 130) : Vector2(120, 120);
+
+	const RID body_a = scope.add_body(mode, start, scope.rectangle(Vector2(5, 5)));
 	scope.server->body_set_collision_layer(body_a, 0);
 	scope.server->body_set_collision_mask(body_a, 0);
-	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(120, 100)), real_t(1.0), real_t(50.0));
+	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), anchor), real_t(1.0), real_t(50.0));
 
 	JointScope joint(scope.server);
-	scope.server->joint_make_pin(joint.rid, Vector2(120, 100), body_a, body_b);
-
-	SUBCASE("Unchanged, the anchor stays where it was made") {
-		scope.step(30);
-		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(120, 100), real_t(0.5)));
+	switch (kind) {
+		case PIN: {
+			scope.server->joint_make_pin(joint.rid, anchor, body_a, body_b);
+		} break;
+		case GROOVE: {
+			scope.server->joint_make_groove(joint.rid, groove_from, groove_to, anchor, body_a, body_b);
+		} break;
+		case SPRING: {
+			// Rest length 0: B's origin settles on A's anchor.
+			scope.server->joint_make_damped_spring(joint.rid, anchor, anchor, body_a, body_b);
+			scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_STIFFNESS, real_t(100.0));
+		} break;
 	}
 
-	SUBCASE("Scaled to (3, 1), the anchor moves with the scale") {
+	if (change == 1) {
 		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(3, 1), real_t(0.0), origin_a));
-		scope.step(120);
-		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(130, 100), real_t(0.5)));
+	} else if (change == 2) {
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(Vector2(2, 0), Vector2(0, 1), origin_a));
+	}
+	scope.step(300);
+
+	const Vector2 b = scope.get_transform(body_b).get_origin();
+	if (change == 0) {
+		CHECK(is_near(b, anchor, real_t(0.5)));
+	} else if (change == 1) {
+		if (kind == GROOVE) {
+			CHECK(Math::abs(b.x - real_t(130.0)) < real_t(0.5));
+			CHECK(Math::abs(b.y - real_t(100.0)) < real_t(0.5));
+		} else {
+			CHECK(is_near(b, Vector2(130, 100), real_t(0.5)));
+		}
+	} else {
+		if (kind == GROOVE) {
+			// The distance from the groove's line through (110, 110) along (-1, 1).
+			CHECK(Math::abs((b - Vector2(110, 110)).dot(Vector2(1, 1).normalized())) < real_t(0.5));
+		} else {
+			CHECK(is_near(b, Vector2(110, 110), real_t(0.5)));
+		}
+	}
+}
+
+// The constraint's points relative to each centre of mass, in the order the settings hold them.
+inline LocalVector<JPH::Vec3> get_constraint_points(const JPH::Constraint *p_constraint) {
+	LocalVector<JPH::Vec3> points;
+	REQUIRE(p_constraint != nullptr);
+	const JPH::Ref<JPH::ConstraintSettings> settings = p_constraint->GetConstraintSettings();
+	switch (p_constraint->GetSubType()) {
+		case JPH::EConstraintSubType::User1: {
+			const JoltPinConstraintSettings2D *pin = static_cast<const JoltPinConstraintSettings2D *>(settings.GetPtr());
+			points.push_back(pin->point1);
+			points.push_back(pin->point2);
+		} break;
+		case JPH::EConstraintSubType::User2: {
+			const JoltGrooveConstraintSettings2D *groove = static_cast<const JoltGrooveConstraintSettings2D *>(settings.GetPtr());
+			points.push_back(groove->groove1);
+			points.push_back(groove->groove2);
+			points.push_back(groove->anchor2);
+		} break;
+		case JPH::EConstraintSubType::User3: {
+			const JoltDampedSpringConstraintSettings2D *spring = static_cast<const JoltDampedSpringConstraintSettings2D *>(settings.GetPtr());
+			points.push_back(spring->point1);
+			points.push_back(spring->point2);
+		} break;
+		default: {
+			FAIL("Not a Jolt 2D joint constraint.");
+		} break;
+	}
+	return points;
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's points where a rebuild would") {
+	// A shape change moves the constraint's points in place (refresh_anchors) and keeps the constraint. Here they are
+	// checked against a constraint made again from the same anchors (rebuild), so the two can't drift apart. A's scale
+	// and B's shape offset both change, so both centres of mass move.
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+
+	const Vector2 origin_a(100, 100);
+	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a), scope.rectangle(Vector2(5, 5)), Transform2D(real_t(0.0), Vector2(10, 5)));
+	scope.server->body_set_collision_layer(body_a, 0);
+	scope.server->body_set_collision_mask(body_a, 0);
+	const RID body_b = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3), Vector2(130, 110)), scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(4, -2)));
+	scope.server->body_set_collision_layer(body_b, 0);
+	scope.server->body_set_collision_mask(body_b, 0);
+	scope.server->body_set_state(body_b, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
+	JointScope joint(scope.server);
+	SUBCASE("Pin") {
+		scope.server->joint_make_pin(joint.rid, Vector2(125, 105), body_a, body_b);
+	}
+	SUBCASE("Groove") {
+		scope.server->joint_make_groove(joint.rid, Vector2(110, 100), Vector2(150, 120), Vector2(130, 110), body_a, body_b);
+	}
+	SUBCASE("Damped spring") {
+		scope.server->joint_make_damped_spring(joint.rid, Vector2(115, 95), Vector2(132, 108), body_a, body_b);
 	}
 
-	SUBCASE("Skewed, the anchor moves with the skew") {
-		// Under x = (2, 0), y = (1, 1), the pin made at (120, 110) is (5, 10) in A's frame. Once y becomes (0, 1),
-		// that is (110, 110).
-		joint.release();
-		JointScope skew_joint(scope.server);
-		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(Vector2(2, 0), Vector2(1, 1), origin_a));
-		scope.server->body_set_state(body_b, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(120, 110)));
-		scope.server->joint_make_pin(skew_joint.rid, Vector2(120, 110), body_a, body_b);
-		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(Vector2(2, 0), Vector2(0, 1), origin_a));
-		scope.step(120);
-		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(110, 110), real_t(0.5)));
-		skew_joint.release();
+	const JoltBody2D *object_a = jolt->get_body(body_a);
+	REQUIRE(object_a != nullptr);
+	REQUIRE(object_a->get_joints().size() == 1);
+	JoltJoint2D *jolt_joint = object_a->get_joints()[0];
+	const JPH::Constraint *before = jolt_joint->get_jolt_ref();
+
+	scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(3, real_t(1.5)), real_t(0.0), origin_a));
+	scope.server->body_set_shape_transform(body_b, 0, Transform2D(real_t(0.0), Vector2(-6, 3)));
+	scope.step();
+
+	// The same constraint, its points moved.
+	REQUIRE(jolt_joint->get_jolt_ref() == before);
+	const LocalVector<JPH::Vec3> refreshed = get_constraint_points(jolt_joint->get_jolt_ref());
+
+	jolt_joint->rebuild();
+	const LocalVector<JPH::Vec3> rebuilt = get_constraint_points(jolt_joint->get_jolt_ref());
+
+	REQUIRE(refreshed.size() == rebuilt.size());
+	for (uint32_t i = 0; i < refreshed.size(); i++) {
+		CHECK(refreshed[i].IsClose(rebuilt[i], 1.0e-10f));
 	}
 }
 
