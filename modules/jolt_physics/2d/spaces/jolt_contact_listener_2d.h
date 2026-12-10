@@ -88,6 +88,33 @@ class JoltContactListener2D final : public JPH::ContactListener {
 		bool accepted = false;
 	};
 
+	// Orders one-way decisions fully by (shape pair, uncached body, accepted), so they merge in a fixed order.
+	struct OneWayDecisionComparator {
+		bool operator()(const OneWayDecision &p_a, const OneWayDecision &p_b) const;
+	};
+
+	// Two drawn points of one penetrating contact, with the shape pair (as Jolt gave it) they belong to.
+	struct DebugContact {
+		JPH::SubShapeIDPair shape_pair;
+		Vector2 point1;
+		Vector2 point2;
+	};
+
+	// Orders debug contacts fully by (shape pair, point 1, point 2), so the drawn list, and which points the cap drops,
+	// do not depend on the worker threads.
+	struct DebugContactComparator {
+		bool operator()(const DebugContact &p_a, const DebugContact &p_b) const;
+	};
+
+	// How Godot treats a pair of bodies (GodotBodyPair2D::setup): a body responds to the other only when it is rigid
+	// (dynamic) and its mask holds the other's layer (collide_A and collide_B). When neither side responds, the pair
+	// only reports contacts if one of the bodies reports contacts (report_contacts_only), and is ignored otherwise.
+	enum class PairResponse {
+		IGNORE,
+		REPORT_ONLY,
+		COLLIDE,
+	};
+
 	// What the callbacks collect on Jolt's worker threads, merged in post_step (PLAN-B R9, the 3D pattern).
 	struct ThreadLocals {
 		SelfList<ThreadLocals> instances_element;
@@ -96,7 +123,7 @@ class JoltContactListener2D final : public JPH::ContactListener {
 		LocalVector<JPH::SubShapeIDPair> area_enters;
 		LocalVector<JPH::SubShapeIDPair> area_exits;
 		LocalVector<OneWayDecision> one_way_decisions;
-		LocalVector<Vector2> debug_contacts;
+		LocalVector<DebugContact> debug_contacts;
 		int collision_pair_count = 0;
 		int out_of_plane_count = 0;
 
@@ -143,6 +170,13 @@ class JoltContactListener2D final : public JPH::ContactListener {
 	// The pair ordered by body id, the order Jolt uses for OnContactAdded and OnContactRemoved.
 	static JPH::SubShapeIDPair _make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2);
 
+	// The response of a pair of bodies, neither of them an area (see PairResponse).
+	static PairResponse _get_pair_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2);
+
+	// Whether manifold A is kept over manifold B of the same shape pair: the deeper one, and on equal depth the first in
+	// a full order of their contents, so the choice does not depend on the worker threads.
+	static bool _is_preferred_manifold(const Manifold &p_a, const Manifold &p_b);
+
 	virtual JPH::ValidateResult OnContactValidate(const JPH::Body &p_body1, const JPH::Body &p_body2, JPH::RVec3Arg p_base_offset, const JPH::CollideShapeResult &p_collision_result) override;
 	virtual void OnContactAdded(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) override;
 	virtual void OnContactPersisted(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) override;
@@ -150,9 +184,9 @@ class JoltContactListener2D final : public JPH::ContactListener {
 
 	void _on_contact(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings);
 
-	bool _try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings);
+	bool _try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, PairResponse p_response, JPH::ContactSettings &p_settings);
 	bool _try_apply_surface_velocities(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings);
-	bool _try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings);
+	bool _try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings, bool p_report_only);
 	bool _try_add_debug_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold);
 	bool _try_evaluate_area_overlap(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::SubShapeID &p_shape_id1, const JPH::SubShapeID &p_shape_id2);
 	void _try_remove_area_overlap(const JPH::SubShapeIDPair &p_shape_pair);

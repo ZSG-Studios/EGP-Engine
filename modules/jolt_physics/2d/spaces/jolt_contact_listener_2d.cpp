@@ -104,7 +104,116 @@ bool read_shape_pair(JPH::StateRecorder &p_recorder, JPH::SubShapeIDPair &r_pair
 	return true;
 }
 
+// -1, 0 or 1 as A comes before, equals or comes after B (x, then y).
+int compare_vectors(const Vector2 &p_a, const Vector2 &p_b) {
+	if (p_a < p_b) {
+		return -1;
+	}
+
+	if (p_b < p_a) {
+		return 1;
+	}
+
+	return 0;
+}
+
+int compare_shape_pairs(const JPH::SubShapeIDPair &p_a, const JPH::SubShapeIDPair &p_b) {
+	if (p_a < p_b) {
+		return -1;
+	}
+
+	if (p_b < p_a) {
+		return 1;
+	}
+
+	return 0;
+}
+
 } // namespace
+
+bool JoltContactListener2D::OneWayDecisionComparator::operator()(const OneWayDecision &p_a, const OneWayDecision &p_b) const {
+	const int shape_pair_order = compare_shape_pairs(p_a.shape_pair, p_b.shape_pair);
+	if (shape_pair_order != 0) {
+		return shape_pair_order < 0;
+	}
+
+	if (p_a.uncached_body_id != p_b.uncached_body_id) {
+		return p_a.uncached_body_id < p_b.uncached_body_id;
+	}
+
+	return !p_a.accepted && p_b.accepted;
+}
+
+bool JoltContactListener2D::DebugContactComparator::operator()(const DebugContact &p_a, const DebugContact &p_b) const {
+	const int shape_pair_order = compare_shape_pairs(p_a.shape_pair, p_b.shape_pair);
+	if (shape_pair_order != 0) {
+		return shape_pair_order < 0;
+	}
+
+	const int point1_order = compare_vectors(p_a.point1, p_b.point1);
+	if (point1_order != 0) {
+		return point1_order < 0;
+	}
+
+	return compare_vectors(p_a.point2, p_b.point2) < 0;
+}
+
+JoltContactListener2D::PairResponse JoltContactListener2D::_get_pair_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2) {
+	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
+	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
+
+	// GodotBodyPair2D's collide_A and collide_B: only a rigid body responds, and only to a body in its mask.
+	const bool collide1 = p_jolt_body1.IsDynamic() && object1->can_collide_with(*object2);
+	const bool collide2 = p_jolt_body2.IsDynamic() && object2->can_collide_with(*object1);
+
+	if (collide1 || collide2) {
+		return PairResponse::COLLIDE;
+	}
+
+	if (object1->reports_contacts() || object2->reports_contacts()) {
+		return PairResponse::REPORT_ONLY;
+	}
+
+	return PairResponse::IGNORE;
+}
+
+bool JoltContactListener2D::_is_preferred_manifold(const Manifold &p_a, const Manifold &p_b) {
+	if (p_a.depth != p_b.depth) {
+		return p_a.depth > p_b.depth;
+	}
+
+	// Equal depth: the manifolds of one shape pair are ordered by their contents (the shape pair is the same).
+	const int normal_order = compare_vectors(p_a.normal1, p_b.normal1);
+	if (normal_order != 0) {
+		return normal_order < 0;
+	}
+
+	if (p_a.contacts.size() != p_b.contacts.size()) {
+		return p_a.contacts.size() < p_b.contacts.size();
+	}
+
+	for (uint32_t i = 0; i < p_a.contacts.size(); i++) {
+		const Contact &contact_a = p_a.contacts[i];
+		const Contact &contact_b = p_b.contacts[i];
+
+		const int orders[] = {
+			compare_vectors(contact_a.point1, contact_b.point1),
+			compare_vectors(contact_a.point2, contact_b.point2),
+			compare_vectors(contact_a.velocity1, contact_b.velocity1),
+			compare_vectors(contact_a.velocity2, contact_b.velocity2),
+			compare_vectors(contact_a.impulse1, contact_b.impulse1),
+		};
+
+		for (const int order : orders) {
+			if (order != 0) {
+				return order < 0;
+			}
+		}
+	}
+
+	// Identical contents: either one gives the same result.
+	return false;
+}
 
 JPH::SubShapeIDPair JoltContactListener2D::_make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2) {
 	if (p_body_id2 < p_body_id1) {
@@ -123,6 +232,12 @@ JPH::ValidateResult JoltContactListener2D::OnContactValidate(const JPH::Body &p_
 	const JoltShapedObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_body1.GetUserData())->as_shaped();
 	const JoltShapedObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_body2.GetUserData())->as_shaped();
 	ERR_FAIL_COND_V(object1 == nullptr || object2 == nullptr, JPH::ValidateResult::AcceptAllContactsForThisBodyPair);
+
+	// A pair Godot ignores (neither side responds and neither reports contacts) never becomes a Jolt contact, so it is
+	// not reported, drawn or counted either.
+	if (_get_pair_response(p_body1, p_body2) == PairResponse::IGNORE) {
+		return JPH::ValidateResult::RejectAllContactsForThisBodyPair;
+	}
 
 	if (!has_one_way_shape(*object1) && !has_one_way_shape(*object2)) {
 		return JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
@@ -192,9 +307,27 @@ void JoltContactListener2D::OnContactRemoved(const JPH::SubShapeIDPair &p_shape_
 }
 
 void JoltContactListener2D::_on_contact(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) {
-	_try_override_collision_response(p_body1, p_body2, p_settings);
-	_try_apply_surface_velocities(p_body1, p_body2, p_settings);
-	_try_add_contacts(p_body1, p_body2, p_manifold, p_settings);
+	PairResponse response = PairResponse::COLLIDE;
+	if (!p_body1.IsSensor() && !p_body2.IsSensor()) {
+		response = _get_pair_response(p_body1, p_body2);
+
+		if (response == PairResponse::IGNORE) {
+			// OnContactValidate rejects these pairs; this one comes from Jolt's contact cache, validated before a mask,
+			// mode or report change. It pushes nothing and is not reported, drawn or counted.
+			p_settings.mIsSensor = true;
+			return;
+		}
+	}
+
+	if (response == PairResponse::REPORT_ONLY) {
+		// GodotBodyPair2D's report_contacts_only: the contacts are reported and drawn, but neither body is pushed.
+		p_settings.mIsSensor = true;
+	} else {
+		_try_override_collision_response(p_body1, p_body2, response, p_settings);
+		_try_apply_surface_velocities(p_body1, p_body2, p_settings);
+	}
+
+	_try_add_contacts(p_body1, p_body2, p_manifold, p_settings, response == PairResponse::REPORT_ONLY);
 	_try_evaluate_area_overlap(p_body1, p_body2, p_manifold.mSubShapeID1, p_manifold.mSubShapeID2);
 	_try_add_debug_contacts(p_body1, p_body2, p_manifold);
 
@@ -208,20 +341,26 @@ void JoltContactListener2D::_on_contact(const JPH::Body &p_body1, const JPH::Bod
 	}
 }
 
-bool JoltContactListener2D::_try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings) {
+bool JoltContactListener2D::_try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, PairResponse p_response, JPH::ContactSettings &p_settings) {
 	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
 		return false;
 	}
 
-	if (!p_jolt_body1.IsDynamic() && !p_jolt_body2.IsDynamic()) {
+	if (p_response != PairResponse::COLLIDE) {
+		return false;
+	}
+
+	if (!p_jolt_body1.IsDynamic() || !p_jolt_body2.IsDynamic()) {
+		// One side is static or kinematic: Jolt already gives it infinite mass, and _get_pair_response made sure the
+		// dynamic side responds.
 		return false;
 	}
 
 	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
 	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
 
-	// Godot's one-sided rule (PLAN-B 6.2): a body only responds to a body whose layer is in its mask
-	// (GodotBodyPair2D's collide_A and collide_B). The other side then acts as if it had infinite mass.
+	// Godot's one-sided rule between two rigid bodies (PLAN-B 6.2): a body only responds to a body whose layer is in
+	// its mask (GodotBodyPair2D's collide_A and collide_B). The other side then acts as if it had infinite mass.
 	const bool can_collide1 = object1->can_collide_with(*object2);
 	const bool can_collide2 = object2->can_collide_with(*object1);
 
@@ -291,7 +430,7 @@ bool JoltContactListener2D::_try_apply_surface_velocities(const JPH::Body &p_jol
 	return true;
 }
 
-bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings) {
+bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings, bool p_report_only) {
 	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
 		return false;
 	}
@@ -308,8 +447,17 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 		return false;
 	}
 
+	// A report-only pair is never solved, so its contacts carry no impulse (GodotBodyPair2D never accumulates one).
 	JPH::CollisionEstimationResult collision;
-	JPH::EstimateCollisionResponse(p_jolt_body1, p_jolt_body2, p_manifold, collision, p_settings, JoltProjectSettings2D::bounce_velocity_threshold, 5u);
+	collision.mFrictionImpulse = JPH::Vec3::sZero();
+	collision.mContactImpulse.resize(contact_count);
+	for (JPH::uint i = 0; i < contact_count; ++i) {
+		collision.mContactImpulse[i] = 0.0f;
+	}
+
+	if (!p_report_only) {
+		JPH::EstimateCollisionResponse(p_jolt_body1, p_jolt_body2, p_manifold, collision, p_settings, JoltProjectSettings2D::bounce_velocity_threshold, 5u);
+	}
 
 	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
 
@@ -361,7 +509,9 @@ bool JoltContactListener2D::_try_add_debug_contacts(const JPH::Body &p_jolt_body
 		return false;
 	}
 
-	LocalVector<Vector2> &tl_debug_contacts = _get_thread_locals().debug_contacts;
+	LocalVector<DebugContact> &tl_debug_contacts = _get_thread_locals().debug_contacts;
+
+	const JPH::SubShapeIDPair shape_pair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
 
 	const JPH::uint contact_count = p_manifold.mRelativeContactPointsOn1.size();
 	for (JPH::uint i = 0; i < contact_count; ++i) {
@@ -373,8 +523,11 @@ bool JoltContactListener2D::_try_add_debug_contacts(const JPH::Body &p_jolt_body
 			continue;
 		}
 
-		tl_debug_contacts.push_back(JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point1));
-		tl_debug_contacts.push_back(JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point2));
+		DebugContact debug_contact;
+		debug_contact.shape_pair = shape_pair;
+		debug_contact.point1 = JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point1);
+		debug_contact.point2 = JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point2);
+		tl_debug_contacts.push_back(debug_contact);
 	}
 
 	return true;
@@ -445,7 +598,8 @@ void JoltContactListener2D::_evaluate_area_overlap(bool p_can_monitor, const Jol
 }
 
 void JoltContactListener2D::_flush_contacts() {
-	// One manifold per shape pair: the deepest, as in 3D (a CCD body can report a pair twice in one step).
+	// One manifold per shape pair: the deepest, as in 3D (a CCD body can report a pair twice in one step). The threads
+	// are visited in any order, so equal depths are decided by the manifolds' contents (_is_preferred_manifold).
 	HashMap<JPH::SubShapeIDPair, const Manifold *, ShapePairHasher> deepest_manifolds;
 	LocalVector<JPH::SubShapeIDPair> shape_pairs;
 
@@ -455,7 +609,7 @@ void JoltContactListener2D::_flush_contacts() {
 			if (deepest_manifold == nullptr) {
 				deepest_manifolds.insert(manifold.shape_pair, &manifold);
 				shape_pairs.push_back(manifold.shape_pair);
-			} else if (manifold.depth > (*deepest_manifold)->depth) {
+			} else if (_is_preferred_manifold(manifold, **deepest_manifold)) {
 				*deepest_manifold = &manifold;
 			}
 		}
@@ -525,23 +679,32 @@ void JoltContactListener2D::_flush_area_events() {
 }
 
 void JoltContactListener2D::_flush_one_way_pairs() {
-	HashMap<JPH::SubShapeIDPair, bool, ShapePairHasher> new_pairs;
-	LocalVector<JPH::BodyID> uncached_body_ids;
+	LocalVector<OneWayDecision> decisions;
 
 	for (ThreadLocals &tl : ThreadLocals::instances) {
 		for (const OneWayDecision &decision : tl.one_way_decisions) {
-			bool *accepted = new_pairs.getptr(decision.shape_pair);
-			if (accepted == nullptr) {
-				new_pairs.insert(decision.shape_pair, decision.accepted);
-			} else {
-				// A CCD body can validate a pair twice in one step; colliding wins.
-				*accepted = *accepted || decision.accepted;
-			}
-
-			uncached_body_ids.push_back(decision.uncached_body_id);
+			decisions.push_back(decision);
 		}
 
 		tl.one_way_decisions.clear();
+	}
+
+	// Sorted, so the map is built and the caches invalidated in the same order whatever thread validated each pair.
+	decisions.sort_custom<OneWayDecisionComparator>();
+
+	HashMap<JPH::SubShapeIDPair, bool, ShapePairHasher> new_pairs;
+	LocalVector<JPH::BodyID> uncached_body_ids;
+
+	for (const OneWayDecision &decision : decisions) {
+		bool *accepted = new_pairs.getptr(decision.shape_pair);
+		if (accepted == nullptr) {
+			new_pairs.insert(decision.shape_pair, decision.accepted);
+		} else {
+			// A CCD body can validate a pair twice in one step; colliding wins.
+			*accepted = *accepted || decision.accepted;
+		}
+
+		uncached_body_ids.push_back(decision.uncached_body_id);
 	}
 
 	// Only the pairs validated in this step are kept: a pair that is no longer touching is forgotten, and starts over
@@ -557,18 +720,13 @@ void JoltContactListener2D::_flush_one_way_pairs() {
 }
 
 void JoltContactListener2D::_flush_debug_contacts_and_counters() {
-	int debug_count = 0;
 	int pair_count = 0;
 	int out_of_plane_step_count = 0;
+	LocalVector<DebugContact> step_debug_contacts;
 
 	for (ThreadLocals &tl : ThreadLocals::instances) {
-		for (const Vector2 &point : tl.debug_contacts) {
-			if (debug_count >= max_debug_contacts) {
-				break;
-			}
-
-			debug_contacts[static_cast<uint32_t>(debug_count)] = point;
-			debug_count++;
+		for (const DebugContact &debug_contact : tl.debug_contacts) {
+			step_debug_contacts.push_back(debug_contact);
 		}
 
 		pair_count += tl.collision_pair_count;
@@ -577,6 +735,27 @@ void JoltContactListener2D::_flush_debug_contacts_and_counters() {
 		tl.debug_contacts.clear();
 		tl.collision_pair_count = 0;
 		tl.out_of_plane_count = 0;
+	}
+
+	// Sorted before the cap, so the same points are drawn, in the same order, whatever thread found each contact. The
+	// counters are sums and need no order.
+	step_debug_contacts.sort_custom<DebugContactComparator>();
+
+	int debug_count = 0;
+	for (const DebugContact &debug_contact : step_debug_contacts) {
+		if (debug_count < max_debug_contacts) {
+			debug_contacts[static_cast<uint32_t>(debug_count)] = debug_contact.point1;
+			debug_count++;
+		}
+
+		if (debug_count < max_debug_contacts) {
+			debug_contacts[static_cast<uint32_t>(debug_count)] = debug_contact.point2;
+			debug_count++;
+		}
+
+		if (debug_count >= max_debug_contacts) {
+			break;
+		}
 	}
 
 	debug_contact_count = debug_count;

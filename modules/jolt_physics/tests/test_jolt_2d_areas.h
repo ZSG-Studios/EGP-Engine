@@ -590,4 +590,64 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT3 Debug contacts are returned in pixels"
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a static body passes through it, as in GodotBodyPair2D") {
+	// The floor's mask holds the box's layer, but a static body never responds (collide_A needs a rigid body), and the
+	// box's mask excludes the floor: neither side collides.
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
+	scope.server->space_set_debug_contacts(scope.space, 32);
+
+	RID ground;
+	const RID box = make_overlapping_box(scope, ground);
+	scope.server->body_set_collision_layer(ground, 1);
+	scope.server->body_set_collision_mask(ground, 1);
+	scope.server->body_set_collision_layer(box, 1);
+	scope.server->body_set_collision_mask(box, 2);
+
+	const Vector2 velocity(0, 600);
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_LINEAR_VELOCITY, velocity);
+
+	SUBCASE("Without contact reporting the pair is ignored: nothing is reported, drawn or counted") {
+		scope.step(1);
+
+		CHECK(scope.server->space_get_contact_count(scope.space) == 0);
+		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+
+		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+		REQUIRE(state != nullptr);
+		CHECK(state->get_contact_count() == 0);
+
+		// 30 steps at 10 px per step take the box from y = -25 well past the floor's bottom at y = 20.
+		scope.step(29);
+
+		CHECK(is_near(scope.get_linear_velocity(box), velocity));
+		CHECK(scope.get_transform(box).get_origin().y > real_t(40.0));
+		CHECK(scope.server->space_get_contact_count(scope.space) == 0);
+	}
+
+	SUBCASE("With contact reporting the pair only reports: contacts without impulse, drawn, and the box still passes") {
+		scope.server->body_set_max_contacts_reported(box, 4);
+
+		scope.step(1);
+
+		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+		REQUIRE(state != nullptr);
+		const int count = state->get_contact_count();
+		CHECK(count >= 1);
+
+		for (int i = 0; i < count; i++) {
+			CHECK(state->get_contact_collider(i) == ground);
+			CHECK(state->get_contact_impulse(i) == Vector2());
+		}
+
+		CHECK(scope.server->space_get_contact_count(scope.space) > 0);
+		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) >= 1);
+
+		scope.step(29);
+
+		CHECK(is_near(scope.get_linear_velocity(box), velocity));
+		CHECK(scope.get_transform(box).get_origin().y > real_t(40.0));
+	}
+}
+
 } // namespace TestJolt2DAreas
