@@ -115,28 +115,39 @@ Vector<uint8_t> TemplateModifier::FixedFileInfo::save() const {
 	return bytes;
 }
 
-void TemplateModifier::FixedFileInfo::set_file_version(const String &p_file_version) {
-	Vector<String> parts = p_file_version.split(".");
+namespace {
+
+// Reads a version "a.b.c.d" (missing parts are 0) into the two 32-bit halves of a VS_FIXEDFILEINFO version. Returns
+// false, leaving the outputs alone, if a part is not between 0 and 65535.
+bool parse_fixed_version(const String &p_version, uint32_t &r_ms, uint32_t &r_ls) {
+	Vector<String> parts = p_version.split(".");
 	while (parts.size() < 4) {
 		parts.append("0");
 	}
-	const int64_t major = parts[0].to_int();
-	const int64_t build = parts[2].to_int();
-	ERR_FAIL_COND_MSG(major < 0 || major > UINT16_MAX || build < 0 || build > UINT16_MAX, "File version parts must be between 0 and 65535.");
-	file_version_ms = static_cast<uint32_t>(major << 16 | (parts[1].to_int() & 0xffff));
-	file_version_ls = static_cast<uint32_t>(build << 16 | (parts[3].to_int() & 0xffff));
+
+	uint32_t values[4] = {};
+	for (int i = 0; i < 4; i++) {
+		const int64_t value = parts[i].to_int();
+		if (value < 0 || value > UINT16_MAX) {
+			return false;
+		}
+		values[i] = static_cast<uint32_t>(value);
+	}
+
+	r_ms = values[0] << 16 | values[1];
+	r_ls = values[2] << 16 | values[3];
+	return true;
+}
+
+} // namespace
+
+void TemplateModifier::FixedFileInfo::set_file_version(const String &p_file_version) {
+	// The export goes on with the default version; the error says why.
+	ERR_FAIL_COND_MSG(!parse_fixed_version(p_file_version, file_version_ms, file_version_ls), vformat("File version '%s' is not used: each of its four parts must be between 0 and 65535.", p_file_version));
 }
 
 void TemplateModifier::FixedFileInfo::set_product_version(const String &p_product_version) {
-	Vector<String> parts = p_product_version.split(".");
-	while (parts.size() < 4) {
-		parts.append("0");
-	}
-	const int64_t major = parts[0].to_int();
-	const int64_t build = parts[2].to_int();
-	ERR_FAIL_COND_MSG(major < 0 || major > UINT16_MAX || build < 0 || build > UINT16_MAX, "Product version parts must be between 0 and 65535.");
-	product_version_ms = static_cast<uint32_t>(major << 16 | (parts[1].to_int() & 0xffff));
-	product_version_ls = static_cast<uint32_t>(build << 16 | (parts[3].to_int() & 0xffff));
+	ERR_FAIL_COND_MSG(!parse_fixed_version(p_product_version, product_version_ms, product_version_ls), vformat("Product version '%s' is not used: each of its four parts must be between 0 and 65535.", p_product_version));
 }
 
 Vector<uint8_t> TemplateModifier::StringStructure::save() const {
