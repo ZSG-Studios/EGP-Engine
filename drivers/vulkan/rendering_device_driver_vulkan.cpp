@@ -3353,10 +3353,22 @@ Error RenderingDeviceDriverVulkan::command_queue_execute_and_present(CommandQueu
 		// it'll lead to very low performance in Android by entering an endless loop where it'll always resize the swap chain
 		// every frame.
 
+		if (err != VK_SUCCESS && err != VK_SUBOPTIMAL_KHR) {
+			// Any other failure leaves the swap chain in an unknown state, and callers do not act on the returned error.
+			// Indicate that every swap chain that failed should be recreated the next time it's acquired, the same
+			// recovery used for out of date, instead of presenting to it again as if nothing had happened.
+			for (uint32_t i = 0; i < p_swap_chains.size(); i++) {
+				if (results[i] != VK_SUCCESS && results[i] != VK_SUBOPTIMAL_KHR) {
+					SwapChain *swap_chain = (SwapChain *)(p_swap_chains[i].id);
+					context_driver->surface_set_needs_resize(swap_chain->surface, true);
+				}
+			}
+		}
+
 		ERR_FAIL_COND_V_MSG(
 				err != VK_SUCCESS && err != VK_SUBOPTIMAL_KHR,
 				FAILED,
-				"Couldn't present to Vulkan queue (VkResult error " + get_vulkan_result(err) + ").");
+				"Couldn't present to Vulkan queue (VkResult error " + get_vulkan_result(err) + "). The swap chain will be recreated.");
 	}
 
 	return OK;
