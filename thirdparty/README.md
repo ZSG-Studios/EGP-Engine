@@ -224,6 +224,7 @@ Patches:
 - `0016-trianglemi-id-init.patch` (EGP: bug fix: `TriangleMi` initialises its geometry and primitive IDs from the constructor arguments again, instead of from themselves as `0008-shadowing.patch` left it; found by MSVC C4100)
 - `0017-msvc-w5d.patch` (EGP: MSVC warning set (W5d), see the commit)
 - `0018-remove-warning-silencers.patch` (EGP: removes the warning silencers in `common/sys/platform.h`: MSVC `#pragma warning(disable)` for 4180, 4244, 4258, 4267, 4503 and 4800, the Intel compiler and pre-VS2017 entries, the GCC `diagnostic ignored` lines for -Wattributes, -Wmaybe-uninitialized, -Wmisleading-indentation, -Wparentheses, -Wpragmas and -Wsign-compare, and `_CRT_SECURE_NO_WARNINGS` there and in `bvh_builder_twolevel.cpp`. Fixes for what they hid are added here as the Linux and Windows builds report them. The clang-only lines, the ARM `sse2neon.h` pragmas and the SYCL-only one in `device.cpp` stay; EGP's x86-64 GCC and MSVC builds never compile them)
+- `0019-remove-deprecated-warning-macros.patch` (EGP: removes the never-used `DISABLE_DEPRECATED_WARNING` and `ENABLE_DEPRECATED_WARNING` macros from `common/sys/platform.h`, which disabled MSVC C4996, GCC/clang `-Wdeprecated-declarations` and ICC 1478, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
@@ -473,6 +474,7 @@ Patches:
 - `0014-check-assign-class-targets.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
 - `0015-check-assign-copy-only-wrappers.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
 - `0016-remove-warning-silencers.patch` (EGP: removes every MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` line (`hb.hh` 4068, -Wpragmas, the TODO and "ignored intentionally" lists, -Wmaybe-uninitialized and -Wuninitialized; -Wcast-align in `hb-algs.hh`, `hb-bit-set.hh`, `hb-machinery.hh` and `hb-mutex.hh`; 4200 and 4800; -Wunused-macros; the ICU, CoreText, kbts and Uniscribe blocks). The upstream error and warning lists stay, with the names GCC does not know for C++ moved under `__clang__`; Uniscribe casts `GetProcAddress` results through `void (*) ()`, see the commit)
+- `0017-hb-unused-standard-attribute.patch` (EGP: `HB_UNUSED` is the standard `[[maybe_unused]]` for every compiler instead of MSVC's `__pragma(warning(suppress: 4100 4101 4189))`, which silenced the whole next statement, see the commit)
 
 ## icu4c
 
