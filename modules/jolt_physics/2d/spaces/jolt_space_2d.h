@@ -82,8 +82,8 @@ class JoltSpace2D {
 
 	RID rid;
 
-	// The server that made this space; its objects and queries reach their server through it, never through the static
-	// singleton, which is the newest server when tests (or tools) keep more than one alive.
+	// The server that made this space. Its direct space state (queries) reaches the server through it; each object keeps
+	// its own `server`. Neither uses the static singleton, which is the newest server when tests keep more than one alive.
 	JoltPhysicsServer2D *server = nullptr;
 	JPH::JobSystem *job_system = nullptr;
 	JPH::TempAllocator *temp_allocator = nullptr;
