@@ -2169,7 +2169,9 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 	output.append("using System.Diagnostics;\n"); // DebuggerBrowsable
 	output.append("using Godot.NativeInterop;\n");
 
-	output.append("\n#nullable disable\n");
+	// GodotSharp and GodotSharpEditor leave nullable reference types off, so the generated classes are
+	// nullable-oblivious without a #nullable directive; hand-written glue files opt in with #nullable enable.
+	output.append("\n");
 
 	const DocData::ClassDoc *class_doc = itype.class_doc;
 
