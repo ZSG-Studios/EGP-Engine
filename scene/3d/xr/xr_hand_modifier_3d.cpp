@@ -189,7 +189,7 @@ void XRHandModifier3D::_get_joint_data() {
 	}
 }
 
-void XRHandModifier3D::_process_modification(double p_delta) {
+void XRHandModifier3D::_process_modification(double) {
 	Skeleton3D *skeleton = get_skeleton();
 	if (!skeleton) {
 		return;
@@ -279,13 +279,13 @@ void XRHandModifier3D::_process_modification(double p_delta) {
 	}
 }
 
-void XRHandModifier3D::_tracker_changed(StringName p_tracker_name, XRServer::TrackerType p_tracker_type) {
+void XRHandModifier3D::_tracker_changed(StringName p_tracker_name, XRServer::TrackerType) {
 	if (tracker_name == p_tracker_name) {
 		_get_joint_data();
 	}
 }
 
-void XRHandModifier3D::_skeleton_changed(Skeleton3D *p_old, Skeleton3D *p_new) {
+void XRHandModifier3D::_skeleton_changed(Skeleton3D *, Skeleton3D *) {
 	_get_joint_data();
 }
 

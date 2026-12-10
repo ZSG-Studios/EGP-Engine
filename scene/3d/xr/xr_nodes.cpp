@@ -161,7 +161,7 @@ void XRCamera3D::_unbind_tracker() {
 	tracker.unref();
 }
 
-void XRCamera3D::_changed_tracker(const StringName &p_tracker_name, int p_tracker_type) {
+void XRCamera3D::_changed_tracker(const StringName &p_tracker_name, int) {
 	if (p_tracker_name == tracker_name) {
 		// Rebind it.
 		_unbind_tracker();
@@ -169,7 +169,7 @@ void XRCamera3D::_changed_tracker(const StringName &p_tracker_name, int p_tracke
 	}
 }
 
-void XRCamera3D::_removed_tracker(const StringName &p_tracker_name, int p_tracker_type) {
+void XRCamera3D::_removed_tracker(const StringName &p_tracker_name, int) {
 	if (p_tracker_name == tracker_name) {
 		_unbind_tracker();
 	}
@@ -525,7 +525,7 @@ void XRNode3D::_unbind_tracker() {
 	}
 }
 
-void XRNode3D::_changed_tracker(const StringName &p_tracker_name, int p_tracker_type) {
+void XRNode3D::_changed_tracker(const StringName &p_tracker_name, int) {
 	if (tracker_name == p_tracker_name) {
 		// just in case unref our current tracker
 		_unbind_tracker();
@@ -535,7 +535,7 @@ void XRNode3D::_changed_tracker(const StringName &p_tracker_name, int p_tracker_
 	}
 }
 
-void XRNode3D::_removed_tracker(const StringName &p_tracker_name, int p_tracker_type) {
+void XRNode3D::_removed_tracker(const StringName &p_tracker_name, int) {
 	if (tracker_name == p_tracker_name) {
 		// unref our tracker, it's no longer available
 		_unbind_tracker();

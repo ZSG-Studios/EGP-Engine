@@ -339,7 +339,7 @@ void ChainIK3D::set_joint_count(int p_index, int p_count) {
 	notify_property_list_changed();
 }
 
-void ChainIK3D::_set_joint_count(int p_index, int p_count) {
+void ChainIK3D::_set_joint_count(int, int) {
 	//
 }
 
@@ -400,7 +400,7 @@ void ChainIK3D::_validate_axes(Skeleton3D *p_skeleton) const {
 	}
 }
 
-void ChainIK3D::_validate_axis(Skeleton3D *p_skeleton, int p_index, int p_joint) const {
+void ChainIK3D::_validate_axis(Skeleton3D *, int, int) const {
 	//
 }
 
@@ -463,7 +463,7 @@ void ChainIK3D::_update_joints(int p_index) {
 #endif // TOOLS_ENABLED
 }
 
-void ChainIK3D::_process_ik(Skeleton3D *p_skeleton, double p_delta) {
+void ChainIK3D::_process_ik(Skeleton3D *, double) {
 	//
 }
 
@@ -516,7 +516,7 @@ Transform3D ChainIK3D::get_chain_root_global_rest(int p_index) {
 	return chain_settings[p_index]->root_global_rest;
 }
 
-Vector3 ChainIK3D::get_bone_vector(int p_index, int p_joint) const {
+Vector3 ChainIK3D::get_bone_vector(int, int) const {
 	return Vector3();
 }
 #endif // TOOLS_ENABLED

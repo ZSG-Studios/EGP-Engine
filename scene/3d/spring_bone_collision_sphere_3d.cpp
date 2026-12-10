@@ -64,7 +64,7 @@ void SpringBoneCollisionSphere3D::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "inside"), "set_inside", "is_inside");
 }
 
-Vector3 SpringBoneCollisionSphere3D::_collide_sphere(const Vector3 &p_origin, float p_radius, bool p_inside, float p_bone_radius, float p_bone_length, const Vector3 &p_current) {
+Vector3 SpringBoneCollisionSphere3D::_collide_sphere(const Vector3 &p_origin, float p_radius, bool p_inside, float p_bone_radius, float, const Vector3 &p_current) {
 	Vector3 diff = p_current - p_origin;
 	float length = diff.length();
 	float r = p_inside ? p_radius - p_bone_radius : p_bone_radius + p_radius;

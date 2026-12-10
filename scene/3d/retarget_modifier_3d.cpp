@@ -409,7 +409,7 @@ void RetargetModifier3D::_retarget_skin_scale() {
 	}
 }
 
-void RetargetModifier3D::_process_modification(double p_delta) {
+void RetargetModifier3D::_process_modification(double) {
 	if (use_global_pose) {
 		_retarget_global_pose();
 	} else {

@@ -614,7 +614,7 @@ void IterateIK3D::_process_joints(double p_delta, Skeleton3D *p_skeleton, Iterat
 	p_setting->simulated = true;
 }
 
-void IterateIK3D::_solve_iteration(double p_delta, Skeleton3D *p_skeleton, IterateIK3DSetting *p_setting, const Vector3 &p_destination) {
+void IterateIK3D::_solve_iteration(double, Skeleton3D *, IterateIK3DSetting *, const Vector3 &) {
 	//
 }
 

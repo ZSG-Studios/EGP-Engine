@@ -304,7 +304,7 @@ void BoneConstraint3D::_validate_bone_names() {
 	}
 }
 
-void BoneConstraint3D::_process_modification(double p_delta) {
+void BoneConstraint3D::_process_modification(double) {
 	Skeleton3D *skeleton = get_skeleton();
 	if (!skeleton) {
 		return;
@@ -337,11 +337,11 @@ void BoneConstraint3D::_process_modification(double p_delta) {
 	}
 }
 
-void BoneConstraint3D::_process_constraint_by_bone(int p_index, Skeleton3D *p_skeleton, int p_apply_bone, int p_reference_bone, float p_amount) {
+void BoneConstraint3D::_process_constraint_by_bone(int, Skeleton3D *, int, int, float) {
 	//
 }
 
-void BoneConstraint3D::_process_constraint_by_node(int p_index, Skeleton3D *p_skeleton, int p_apply_bone, const NodePath &p_reference_node, float p_amount) {
+void BoneConstraint3D::_process_constraint_by_node(int, Skeleton3D *, int, const NodePath &, float) {
 	//
 }
 

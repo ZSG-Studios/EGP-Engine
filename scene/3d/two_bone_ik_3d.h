@@ -105,7 +105,7 @@ public:
 			return ret;
 		}
 
-		void cache_current_vectors(Skeleton3D *p_skeleton) {
+		void cache_current_vectors([[maybe_unused]] Skeleton3D *p_skeleton) {
 			if (!is_valid()) {
 				return;
 			}

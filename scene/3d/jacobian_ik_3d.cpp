@@ -30,7 +30,7 @@
 
 #include "jacobian_ik_3d.h"
 
-void JacobianIK3D::_solve_iteration(double p_delta, Skeleton3D *p_skeleton, IterateIK3DSetting *p_setting, const Vector3 &p_destination) {
+void JacobianIK3D::_solve_iteration(double, Skeleton3D *p_skeleton, IterateIK3DSetting *p_setting, const Vector3 &p_destination) {
 	int joint_size = (int)p_setting->joints.size();
 	int chain_size = (int)p_setting->chain.size();
 

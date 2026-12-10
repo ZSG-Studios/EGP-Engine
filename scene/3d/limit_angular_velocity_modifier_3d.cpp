@@ -284,7 +284,7 @@ void LimitAngularVelocityModifier3D::_set_active(bool p_active) {
 	}
 }
 
-void LimitAngularVelocityModifier3D::_skeleton_changed(Skeleton3D *p_old, Skeleton3D *p_new) {
+void LimitAngularVelocityModifier3D::_skeleton_changed(Skeleton3D *, Skeleton3D *) {
 	_make_joints_dirty();
 }
 

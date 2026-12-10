@@ -327,7 +327,7 @@ void SplineIK3D::_process_ik(Skeleton3D *p_skeleton, double p_delta) {
 	}
 }
 
-void SplineIK3D::_process_joints(double p_delta, Skeleton3D *p_skeleton, SplineIK3DSetting *p_setting, Ref<Curve3D> p_curve, const Transform3D &p_curve_space) {
+void SplineIK3D::_process_joints(double, Skeleton3D *p_skeleton, SplineIK3DSetting *p_setting, Ref<Curve3D> p_curve, const Transform3D &p_curve_space) {
 	if (p_setting->solver_info_list.is_empty()) {
 		return;
 	}

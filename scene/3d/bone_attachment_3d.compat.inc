@@ -34,7 +34,7 @@
 
 #include "core/object/class_db.h"
 
-void BoneAttachment3D::_on_bone_pose_update_bind_compat_90575(int p_bone_index) {
+void BoneAttachment3D::_on_bone_pose_update_bind_compat_90575([[maybe_unused]] int p_bone_index) {
 	return on_skeleton_update();
 }
 

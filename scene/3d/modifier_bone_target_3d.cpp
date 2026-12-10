@@ -111,7 +111,7 @@ void ModifierBoneTarget3D::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "bone", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NO_EDITOR), "set_bone", "get_bone");
 }
 
-void ModifierBoneTarget3D::_process_modification(double p_delta) {
+void ModifierBoneTarget3D::_process_modification(double) {
 	Skeleton3D *skeleton = get_skeleton();
 	if (!skeleton || bone < 0 || bone >= skeleton->get_bone_count()) {
 		return;

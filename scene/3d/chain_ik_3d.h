@@ -126,7 +126,7 @@ public:
 			cache_current_vector(p_skeleton, p_index);
 		}
 
-		void cache_current_vector(Skeleton3D *p_skeleton, int p_index) {
+		void cache_current_vector([[maybe_unused]] Skeleton3D *p_skeleton, int p_index) {
 			int cur_head = p_index - 1;
 			int cur_tail = p_index;
 			if (cur_head >= 0) {
@@ -145,7 +145,7 @@ public:
 			}
 		}
 
-		void cache_current_vectors(Skeleton3D *p_skeleton) {
+		void cache_current_vectors([[maybe_unused]] Skeleton3D *p_skeleton) {
 			for (uint32_t i = 0; i < joints.size(); i++) {
 				int HEAD = i;
 				int TAIL = i + 1;

@@ -329,7 +329,7 @@ real_t ShapeCast3D::get_closest_collision_unsafe_fraction() const {
 }
 
 #ifndef DISABLE_DEPRECATED
-void ShapeCast3D::resource_changed(Ref<Resource> p_res) {
+void ShapeCast3D::resource_changed(Ref<Resource>) {
 }
 #endif
 

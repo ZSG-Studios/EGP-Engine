@@ -232,7 +232,7 @@ void BoneTwistDisperser3D::_set_active(bool p_active) {
 	}
 }
 
-void BoneTwistDisperser3D::_skeleton_changed(Skeleton3D *p_old, Skeleton3D *p_new) {
+void BoneTwistDisperser3D::_skeleton_changed(Skeleton3D *, Skeleton3D *) {
 	_make_all_joints_dirty();
 }
 
@@ -672,7 +672,7 @@ void BoneTwistDisperser3D::clear_settings() {
 	set_setting_count(0);
 }
 
-void BoneTwistDisperser3D::_process_modification(double p_delta) {
+void BoneTwistDisperser3D::_process_modification(double) {
 	Skeleton3D *skeleton = get_skeleton();
 	if (!skeleton) {
 		return;

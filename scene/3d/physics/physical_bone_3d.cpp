@@ -39,15 +39,15 @@
 #include "scene/3d/skeleton_3d.h"
 #endif //_DISABLE_DEPRECATED
 
-bool PhysicalBone3D::JointData::_set(const StringName &p_name, const Variant &p_value, RID j) {
+bool PhysicalBone3D::JointData::_set(const StringName &, const Variant &, RID) {
 	return false;
 }
 
-bool PhysicalBone3D::JointData::_get(const StringName &p_name, Variant &r_ret) const {
+bool PhysicalBone3D::JointData::_get(const StringName &, Variant &) const {
 	return false;
 }
 
-void PhysicalBone3D::JointData::_get_property_list(List<PropertyInfo> *p_list) const {
+void PhysicalBone3D::JointData::_get_property_list(List<PropertyInfo> *) const {
 }
 
 void PhysicalBone3D::apply_central_impulse(const Vector3 &p_impulse) {

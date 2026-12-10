@@ -92,7 +92,7 @@ void PhysicalBoneSimulator3D::_bone_pose_updated(Skeleton3D *p_skeleton, int p_b
 	bones[p_bone_id].global_pose = p_skeleton->get_bone_global_pose(p_bone_id);
 }
 
-void PhysicalBoneSimulator3D::_set_active(bool p_active) {
+void PhysicalBoneSimulator3D::_set_active(bool) {
 	if (!Engine::get_singleton()->is_editor_hint()) {
 		_reset_physical_bones_state();
 	}
@@ -367,7 +367,7 @@ void PhysicalBoneSimulator3D::set_bone_global_pose(int p_bone, const Transform3D
 	bones[p_bone].global_pose = p_pose;
 }
 
-void PhysicalBoneSimulator3D::_process_modification(double p_delta) {
+void PhysicalBoneSimulator3D::_process_modification(double) {
 	Skeleton3D *skeleton = get_skeleton();
 	if (!skeleton) {
 		return;

@@ -111,7 +111,7 @@ bool SkeletonModifier3D::is_active() const {
 	return active;
 }
 
-void SkeletonModifier3D::_set_active(bool p_active) {
+void SkeletonModifier3D::_set_active(bool) {
 	//
 }
 

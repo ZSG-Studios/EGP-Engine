@@ -438,7 +438,7 @@ void NavigationObstacle3D::navmesh_parse_init() {
 	}
 }
 
-void NavigationObstacle3D::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_navigation_mesh, Ref<NavigationMeshSourceGeometryData3D> p_source_geometry_data, Node *p_node) {
+void NavigationObstacle3D::navmesh_parse_source_geometry(const Ref<NavigationMesh> &, Ref<NavigationMeshSourceGeometryData3D> p_source_geometry_data, Node *p_node) {
 	NavigationObstacle3D *obstacle = Object::cast_to<NavigationObstacle3D>(p_node);
 
 	if (obstacle == nullptr) {
@@ -524,7 +524,7 @@ void NavigationObstacle3D::_update_transform() {
 	NavigationServer3D::get_singleton()->obstacle_set_height(obstacle, safe_scale.y * height);
 }
 
-void NavigationObstacle3D::_update_use_3d_avoidance(bool p_use_3d_avoidance) {
+void NavigationObstacle3D::_update_use_3d_avoidance(bool) {
 	NavigationServer3D::get_singleton()->obstacle_set_use_3d_avoidance(obstacle, use_3d_avoidance);
 	_update_map(map_current);
 }
