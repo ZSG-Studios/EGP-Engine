@@ -39,17 +39,10 @@ public:
 	inline static float pixels_per_meter = 100.0f;
 	inline static float shape_half_depth = 1.0f;
 
-	inline static int simulation_velocity_steps = 10;
 	inline static int simulation_position_steps = 2;
 	inline static bool use_enhanced_internal_edge_removal_for_bodies = true;
 	inline static bool generate_all_kinematic_contacts = false;
-	inline static float penetration_slop = 0.005f;
-	inline static float speculative_contact_distance = 0.02f;
-	inline static float baumgarte_stabilization_factor = 0.2f;
 	inline static float bounce_velocity_threshold = 1.0f;
-	inline static bool sleep_allowed = true;
-	inline static float sleep_velocity_threshold = 0.03f;
-	inline static float sleep_time_threshold = 0.5f;
 	inline static float ccd_movement_threshold = 0.75f;
 	inline static float ccd_max_penetration = 0.25f;
 	inline static bool body_pair_contact_cache_enabled = true;
@@ -75,8 +68,6 @@ public:
 	inline static int joint_world_node = 0;
 
 	inline static float world_boundary_shape_size = 2000.0f;
-	inline static float max_linear_velocity = 500.0f;
-	inline static float max_angular_velocity = 47.123889803846896739803363385431f;
 	inline static int max_bodies = 10240;
 	inline static int max_body_pairs = 65536;
 	inline static int max_contact_constraints = 20480;

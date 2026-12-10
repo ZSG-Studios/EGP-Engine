@@ -117,17 +117,10 @@ void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, PIXELS_PER_METER, PROPERTY_HINT_RANGE, U"1,1000,0.01,or_greater,suffix:px/m"), 100.0f);
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, SHAPE_HALF_DEPTH, PROPERTY_HINT_RANGE, U"0.01,10,0.001,or_greater,suffix:m"), 1.0f);
 
-	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/simulation/velocity_steps", PROPERTY_HINT_RANGE, U"2,16,or_greater"), 10);
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/simulation/position_steps", PROPERTY_HINT_RANGE, U"1,16,or_greater"), 2);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/use_enhanced_internal_edge_removal"), true);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts"), false);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/penetration_slop", PROPERTY_HINT_RANGE, U"0,1,0.00001,or_greater,suffix:m"), 0.005f);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/speculative_contact_distance", PROPERTY_HINT_RANGE, U"0,1,0.00001,or_greater,suffix:m"), 0.02f);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/baumgarte_stabilization_factor", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.2f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/bounce_velocity_threshold", PROPERTY_HINT_RANGE, U"0,1,0.001,or_greater,suffix:m/s"), 1.0f);
-	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/allow_sleep"), true);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/sleep_velocity_threshold", PROPERTY_HINT_RANGE, U"0,1,0.001,or_greater,suffix:m/s"), 0.03f);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/sleep_time_threshold", PROPERTY_HINT_RANGE, U"0,5,0.01,or_greater,suffix:s"), 0.5f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/continuous_cd_movement_threshold", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.75f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/continuous_cd_max_penetration", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.25f);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/body_pair_contact_cache_enabled"), true);
@@ -146,8 +139,6 @@ void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/joints/world_node", PROPERTY_HINT_ENUM, U"Node A,Node B"), 0);
 
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, WORLD_BOUNDARY_SHAPE_SIZE, PROPERTY_HINT_RANGE, U"2,2000,0.1,or_greater,suffix:m"), 2000.0f);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/limits/max_linear_velocity", PROPERTY_HINT_RANGE, U"0,500,0.01,or_greater,suffix:m/s"), 500.0f);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/limits/max_angular_velocity", PROPERTY_HINT_RANGE, U"0,2700,0.01,or_greater,radians_as_degrees,suffix:°/s"), Math::deg_to_rad(2700.0f));
 	GLOBAL_DEF_RST(PropertyInfo(Variant::INT, MAX_BODIES, PROPERTY_HINT_RANGE, U"1,10240,or_greater"), 10240);
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/limits/max_body_pairs", PROPERTY_HINT_RANGE, U"8,65536,or_greater"), 65536);
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/limits/max_contact_constraints", PROPERTY_HINT_RANGE, U"8,20480,or_greater"), 20480);
@@ -163,17 +154,10 @@ void JoltProjectSettings2D::register_settings() {
 // Settings that apply to the next step or the next space; re-read whenever the project settings change. Restart
 // settings (pixels per metre, shape depth, world boundary size, body limit) are only read in register_settings().
 void JoltProjectSettings2D::read_settings() {
-	simulation_velocity_steps = read_int_setting("physics/jolt_physics_2d/simulation/velocity_steps", 2, INT32_MAX, simulation_velocity_steps);
 	simulation_position_steps = read_int_setting("physics/jolt_physics_2d/simulation/position_steps", 1, INT32_MAX, simulation_position_steps);
 	use_enhanced_internal_edge_removal_for_bodies = GLOBAL_GET("physics/jolt_physics_2d/simulation/use_enhanced_internal_edge_removal");
 	generate_all_kinematic_contacts = GLOBAL_GET("physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts");
-	penetration_slop = GLOBAL_GET("physics/jolt_physics_2d/simulation/penetration_slop");
-	speculative_contact_distance = GLOBAL_GET("physics/jolt_physics_2d/simulation/speculative_contact_distance");
-	baumgarte_stabilization_factor = GLOBAL_GET("physics/jolt_physics_2d/simulation/baumgarte_stabilization_factor");
 	bounce_velocity_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/bounce_velocity_threshold");
-	sleep_allowed = GLOBAL_GET("physics/jolt_physics_2d/simulation/allow_sleep");
-	sleep_velocity_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/sleep_velocity_threshold");
-	sleep_time_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/sleep_time_threshold");
 	ccd_movement_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/continuous_cd_movement_threshold");
 	ccd_max_penetration = GLOBAL_GET("physics/jolt_physics_2d/simulation/continuous_cd_max_penetration");
 	body_pair_contact_cache_enabled = GLOBAL_GET("physics/jolt_physics_2d/simulation/body_pair_contact_cache_enabled");
@@ -194,8 +178,6 @@ void JoltProjectSettings2D::read_settings() {
 
 	joint_world_node = read_int_setting("physics/jolt_physics_2d/joints/world_node", 0, 1, joint_world_node);
 
-	max_linear_velocity = GLOBAL_GET("physics/jolt_physics_2d/limits/max_linear_velocity");
-	max_angular_velocity = GLOBAL_GET("physics/jolt_physics_2d/limits/max_angular_velocity");
 	max_body_pairs = read_int_setting("physics/jolt_physics_2d/limits/max_body_pairs", 8, static_cast<int64_t>(JPH::PhysicsSystem::cMaxBodyPairsLimit), max_body_pairs);
 	max_contact_constraints = read_int_setting("physics/jolt_physics_2d/limits/max_contact_constraints", 8, static_cast<int64_t>(JPH::PhysicsSystem::cMaxContactConstraintsLimit), max_contact_constraints);
 }

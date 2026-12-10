@@ -2646,10 +2646,6 @@
 		<member name="physics/jolt_physics_2d/joints/world_node" type="int" setter="" getter="" default="0">
 			Which of the two nodes bound by a joint should represent the world when one of the two is omitted, as either [member Joint2D.node_a] or [member Joint2D.node_b]. This can be thought of as having the omitted node be a [StaticBody2D] at the joint's position.
 		</member>
-		<member name="physics/jolt_physics_2d/limits/max_angular_velocity" type="float" setter="" getter="" default="47.12389">
-			The maximum angular velocity that a [RigidBody2D] can reach, in radians per second.
-			This is mainly used as a fail-safe, to prevent the simulation from exploding, as fast-moving objects colliding with complex physics structures can otherwise cause them to go out of control.
-		</member>
 		<member name="physics/jolt_physics_2d/limits/max_bodies" type="int" setter="" getter="" default="10240">
 			The maximum number of [PhysicsBody2D] and [Area2D] to support at the same time per physics space, awake or sleeping. When this limit is exceeded, an error is reported and the object is not added.
 			[b]Note:[/b] This property is only read when the project starts. A value outside the range Jolt supports is rejected with an error.
@@ -2661,10 +2657,6 @@
 		<member name="physics/jolt_physics_2d/limits/max_contact_constraints" type="int" setter="" getter="" default="20480">
 			The maximum number of contact constraints to allow processing of. When this limit is exceeded, a warning is reported and collisions will randomly be ignored while bodies pass through each other.
 			[b]Note:[/b] This applies to physics spaces created after it is changed.
-		</member>
-		<member name="physics/jolt_physics_2d/limits/max_linear_velocity" type="float" setter="" getter="" default="500.0">
-			The maximum linear velocity that a [RigidBody2D] can reach, in meters per second. Multiply by [member physics/jolt_physics_2d/units/pixels_per_meter] for pixels per second.
-			This is mainly used as a fail-safe, to prevent the simulation from exploding, as fast-moving objects colliding with complex physics structures can otherwise cause them to go out of control.
 		</member>
 		<member name="physics/jolt_physics_2d/limits/world_boundary_shape_size" type="float" setter="" getter="" default="2000.0">
 			The size of [WorldBoundaryShape2D] boundaries, in meters. The line is effectively centered within a box of this size, and anything outside of the box will not collide with it. This is necessary as [WorldBoundaryShape2D] is not unbounded when using Jolt, in order to prevent precision issues.
@@ -2681,13 +2673,6 @@
 		<member name="physics/jolt_physics_2d/motion_queries/use_enhanced_internal_edge_removal" type="bool" setter="" getter="" default="true">
 			If [code]true[/code], enables Jolt's enhanced internal edge removal during motion queries. This can help alleviate ghost collisions, but only with edges within a single body, meaning edges between separate bodies can still cause ghost collisions.
 			[b]Note:[/b] This affects methods [method CharacterBody2D.move_and_slide], [method PhysicsBody2D.move_and_collide], [method PhysicsBody2D.test_move] and [method PhysicsServer2D.body_test_motion].
-		</member>
-		<member name="physics/jolt_physics_2d/simulation/allow_sleep" type="bool" setter="" getter="" default="true">
-			If [code]true[/code], [RigidBody2D] nodes are allowed to go to sleep if their velocity is below the threshold defined in [member physics/jolt_physics_2d/simulation/sleep_velocity_threshold] for the duration set in [member physics/jolt_physics_2d/simulation/sleep_time_threshold]. This can improve physics simulation performance when there are non-moving [RigidBody2D] nodes, at the cost of some nodes possibly failing to wake up in certain scenarios.
-		</member>
-		<member name="physics/jolt_physics_2d/simulation/baumgarte_stabilization_factor" type="float" setter="" getter="" default="0.2">
-			How much of the position error of a [RigidBody2D] to fix during a physics step, where [code]0.0[/code] is none and [code]1.0[/code] is the full amount. This affects things like how quickly bodies depenetrate.
-			[b]Note:[/b] Setting this value too high can make [RigidBody2D] nodes unstable.
 		</member>
 		<member name="physics/jolt_physics_2d/simulation/body_pair_contact_cache_angle_threshold" type="float" setter="" getter="" default="0.034906585">
 			The maximum relative angle by which a body pair can move and still reuse the collision results from the previous physics step, in radians.
@@ -2713,9 +2698,6 @@
 		<member name="physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts" type="bool" setter="" getter="" default="false">
 			If [code]true[/code], a [RigidBody2D] frozen with [constant RigidBody2D.FREEZE_MODE_KINEMATIC] is able to collide with other kinematic and static bodies, and therefore generate contacts for them.
 		</member>
-		<member name="physics/jolt_physics_2d/simulation/penetration_slop" type="float" setter="" getter="" default="0.005">
-			How much bodies are allowed to penetrate each other, in meters. The default of 0.5 pixels at 100 pixels per meter keeps resting bodies visually on their supports.
-		</member>
 		<member name="physics/jolt_physics_2d/simulation/position_steps" type="int" setter="" getter="" default="2">
 			Number of solver position iterations. The greater the number of iterations, the more accurate the simulation will be, at the cost of CPU performance.
 			[b]Note:[/b] This needs to be at least [code]1[/code]. A lower value is rejected with an error.
@@ -2723,22 +2705,8 @@
 		<member name="physics/jolt_physics_2d/simulation/restitution_mixing_rule" type="int" setter="" getter="" default="0">
 			How the bounce of two colliding bodies is combined. [b]Godot[/b] ([code]0[/code]) uses [code]clamp(a + b, 0, 1)[/code], as Godot's own physics engines do. [b]Maximum[/b] ([code]1[/code]) uses [code]max(a, b)[/code].
 		</member>
-		<member name="physics/jolt_physics_2d/simulation/sleep_time_threshold" type="float" setter="" getter="" default="0.5">
-			Time in seconds a [RigidBody2D] will spend below the sleep velocity threshold before going to sleep.
-		</member>
-		<member name="physics/jolt_physics_2d/simulation/sleep_velocity_threshold" type="float" setter="" getter="" default="0.03">
-			The linear velocity of specific points on the bounding box of a [RigidBody2D], below which it can be put to sleep, in meters per second. These points help capture both the linear and angular motion of a [RigidBody2D].
-		</member>
-		<member name="physics/jolt_physics_2d/simulation/speculative_contact_distance" type="float" setter="" getter="" default="0.02">
-			Radius around physics bodies, inside which speculative contact points will be detected, in meters. This is mainly used to prevent tunneling/penetration for [RigidBody2D] nodes during simulation.
-			[b]Note:[/b] Setting this too high may result in ghost collisions, as speculative contacts are based on the closest points during the collision detection step which may not be the actual closest points by the time the two bodies hit.
-		</member>
 		<member name="physics/jolt_physics_2d/simulation/use_enhanced_internal_edge_removal" type="bool" setter="" getter="" default="true">
 			If [code]true[/code], enables Jolt's enhanced internal edge removal for [RigidBody2D]. This can help alleviate ghost collisions when, for example, a [RigidBody2D] slides across the corner of two perfectly joined [RectangleShape2D]. The removal only applies to edges internal to a single body, meaning edges between separate bodies can still cause ghost collisions.
-		</member>
-		<member name="physics/jolt_physics_2d/simulation/velocity_steps" type="int" setter="" getter="" default="10">
-			Number of solver velocity iterations. The greater the number of iterations, the more accurate the simulation will be, at the cost of CPU performance.
-			[b]Note:[/b] This needs to be at least [code]2[/code] in order for friction to work, as friction is applied using the non-penetration impulse from the previous iteration. A lower value is rejected with an error.
 		</member>
 		<member name="physics/jolt_physics_2d/units/pixels_per_meter" type="float" setter="" getter="" default="100.0">
 			How many pixels make one meter for the Jolt 2D physics engine. Positions, sizes and velocities passed to the 2D physics server are in pixels; the [code]physics/jolt_physics_2d/*[/code] settings that are in meters are converted with this value. Choose it so that typical moving objects are between about 0.1 and 10 meters in size, where Jolt is most accurate.
