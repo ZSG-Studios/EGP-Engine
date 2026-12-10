@@ -750,8 +750,10 @@ bool EditorExportPlatformWindows::has_valid_project_configuration(const Ref<Edit
 	if (p_preset->get("application/modify_resources")) {
 		for (const char *option : { "application/file_version", "application/product_version" }) {
 			const String version = p_preset->get_version(option, true);
-			for (const String &part : version.split(".")) {
-				const int64_t value = part.to_int();
+			// Only the first four parts are used, as TemplateModifier reads them; missing parts are 0.
+			const Vector<String> parts = version.split(".");
+			for (int64_t i = 0; i < MIN(parts.size(), static_cast<int64_t>(4)); i++) {
+				const int64_t value = parts[i].to_int();
 				if (value < 0 || value > UINT16_MAX) {
 					if (String(p_preset->get(option)).is_empty()) {
 						err += vformat(TTR("The project version \"%s\" used for \"%s\" has a part outside 0 to 65535."), version, option) + "\n";
