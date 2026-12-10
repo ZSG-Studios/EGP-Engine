@@ -176,7 +176,7 @@ void EditorDebuggerNode::_stack_frame_selected(int p_debugger) {
 	_text_editor_stack_goto(dbg);
 }
 
-void EditorDebuggerNode::_error_selected(const String &p_file, int p_line, int p_debugger) {
+void EditorDebuggerNode::_error_selected(const String &p_file, int p_line, int) {
 	if (!p_file.is_resource_file() && !ResourceCache::has(p_file)) {
 		// If it's a built-in script, make sure the scene is opened first.
 		EditorNode::get_singleton()->open_scene(p_file.get_slice("::", 0));
@@ -579,7 +579,7 @@ void EditorDebuggerNode::_debugger_wants_stop(int p_id) {
 	}
 }
 
-void EditorDebuggerNode::_debugger_changed(int p_tab) {
+void EditorDebuggerNode::_debugger_changed(int) {
 	remote_scene_tree_wait = false;
 	inspect_edited_object_wait = false;
 
@@ -606,7 +606,7 @@ void EditorDebuggerNode::_debugger_changed(int p_tab) {
 	_break_state_changed();
 }
 
-void EditorDebuggerNode::_debug_data(const String &p_msg, const Array &p_data, int p_debugger) {
+void EditorDebuggerNode::_debug_data(const String &p_msg, const Array &, int p_debugger) {
 	if (p_debugger != tabs->get_current_tab()) {
 		return;
 	}
@@ -697,7 +697,7 @@ void EditorDebuggerNode::_paused() {
 	});
 }
 
-void EditorDebuggerNode::_breaked(bool p_breaked, bool p_can_debug, const String &p_message, bool p_has_stackdump, int p_debugger) {
+void EditorDebuggerNode::_breaked(bool p_breaked, bool p_can_debug, const String &, bool, int p_debugger) {
 	if (get_current_debugger() != get_debugger(p_debugger)) {
 		if (!p_breaked) {
 			return;
@@ -843,7 +843,7 @@ void EditorDebuggerNode::_remote_tree_updated(int p_debugger) {
 	remote_scene_tree->update_scene_tree(current_debugger->get_remote_tree(), p_debugger);
 }
 
-void EditorDebuggerNode::_remote_tree_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void EditorDebuggerNode::_remote_tree_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -931,7 +931,7 @@ void EditorDebuggerNode::_breakpoints_cleared_in_tree(int p_debugger) {
 }
 
 // Remote inspector/edit.
-void EditorDebuggerNode::_methods_changed(void *p_ud, Object *p_base, const StringName &p_name, const Variant **p_args, int p_argcount) {
+void EditorDebuggerNode::_methods_changed(void *, Object *p_base, const StringName &p_name, const Variant **p_args, int p_argcount) {
 	if (!singleton) {
 		return;
 	}
@@ -940,7 +940,7 @@ void EditorDebuggerNode::_methods_changed(void *p_ud, Object *p_base, const Stri
 	});
 }
 
-void EditorDebuggerNode::_properties_changed(void *p_ud, Object *p_base, const StringName &p_property, const Variant &p_value) {
+void EditorDebuggerNode::_properties_changed(void *, Object *p_base, const StringName &p_property, const Variant &p_value) {
 	if (!singleton) {
 		return;
 	}

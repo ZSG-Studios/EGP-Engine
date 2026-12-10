@@ -1045,7 +1045,7 @@ void DebugAdapterProtocol::on_debug_output(const String &p_message, int p_type) 
 	notify_output(p_message, RemoteDebugger::MessageType(p_type));
 }
 
-void DebugAdapterProtocol::on_debug_breaked(const bool &p_reallydid, const bool &p_can_debug, const String &p_reason, const bool &p_has_stackdump) {
+void DebugAdapterProtocol::on_debug_breaked(const bool &p_reallydid, const bool &, const String &p_reason, const bool &p_has_stackdump) {
 	if (!p_reallydid) {
 		notify_continued();
 		return;

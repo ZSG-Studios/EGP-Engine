@@ -366,7 +366,7 @@ void ScriptEditorDebugger::_thread_debug_enter(uint64_t p_thread_id) {
 	_put_msg("get_stack_dump", Array(), p_thread_id);
 }
 
-void ScriptEditorDebugger::_select_thread(int p_index) {
+void ScriptEditorDebugger::_select_thread(int) {
 	debugging_thread_id = threads->get_item_metadata(threads->get_selected());
 	_thread_debug_enter(debugging_thread_id);
 }
@@ -401,7 +401,7 @@ void ScriptEditorDebugger::_msg_debug_enter(uint64_t p_thread_id, const Array &p
 	_update_buttons_state();
 }
 
-void ScriptEditorDebugger::_msg_debug_exit(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_debug_exit(uint64_t p_thread_id, const Array &) {
 	threads_debugged.erase(p_thread_id);
 	if (p_thread_id == debugging_thread_id) {
 		_clear_execution();
@@ -441,27 +441,27 @@ void ScriptEditorDebugger::_msg_debug_exit(uint64_t p_thread_id, const Array &p_
 	}
 }
 
-void ScriptEditorDebugger::_msg_set_pid(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_set_pid(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	remote_pid = p_data[0];
 	// We emit the started signal after we've set the PID.
 	emit_signal(SNAME("started"));
 }
 
-void ScriptEditorDebugger::_msg_scene_click_ctrl(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_scene_click_ctrl(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() < 2);
 	clicked_ctrl->set_text(p_data[0]);
 	clicked_ctrl_type->set_text(p_data[1]);
 }
 
-void ScriptEditorDebugger::_msg_scene_scene_tree(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_scene_scene_tree(uint64_t, const Array &p_data) {
 	scene_tree->nodes.clear();
 	scene_tree->deserialize(p_data);
 	emit_signal(SNAME("remote_tree_updated"));
 	_update_buttons_state();
 }
 
-void ScriptEditorDebugger::_msg_scene_inspect_objects(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_scene_inspect_objects(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	EditorDebuggerRemoteObjects *robjs = inspector->set_objects(p_data, get_current_debugger_tab());
 	if (robjs && EditorDebuggerNode::get_singleton()->match_remote_selection(robjs->remote_object_ids)) {
@@ -481,12 +481,12 @@ void ScriptEditorDebugger::_msg_scene_inspect_object(uint64_t p_thread_id, const
 }
 #endif // DISABLE_DEPRECATED
 
-void ScriptEditorDebugger::_msg_scene_debug_mute_audio(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_scene_debug_mute_audio(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	// This is handled by SceneDebugger, we need to ignore here to not show a warning.
 }
 
-void ScriptEditorDebugger::_msg_servers_memory_usage(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_servers_memory_usage(uint64_t, const Array &p_data) {
 	vmem_tree->clear();
 	TreeItem *root = vmem_tree->create_item();
 	ServersDebugger::ResourceUsage usage;
@@ -523,11 +523,11 @@ void ScriptEditorDebugger::_msg_servers_memory_usage(uint64_t p_thread_id, const
 	vmem_total->set_text(String::humanize_size(total));
 }
 
-void ScriptEditorDebugger::_msg_servers_drawn(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_servers_drawn(uint64_t, const Array &) {
 	can_request_idle_draw = true;
 }
 
-void ScriptEditorDebugger::_msg_stack_dump(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_stack_dump(uint64_t, const Array &p_data) {
 	DebuggerMarshalls::ScriptStackDump stack;
 	stack.deserialize(p_data);
 
@@ -558,18 +558,18 @@ void ScriptEditorDebugger::_msg_stack_dump(uint64_t p_thread_id, const Array &p_
 	emit_signal(SNAME("stack_dump"), stack_dump_info);
 }
 
-void ScriptEditorDebugger::_msg_stack_frame_vars(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_stack_frame_vars(uint64_t, const Array &p_data) {
 	inspector->clear_stack_variables();
 	ERR_FAIL_COND(p_data.size() != 1);
 	emit_signal(SNAME("stack_frame_vars"), p_data[0]);
 }
 
-void ScriptEditorDebugger::_msg_stack_frame_var(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_stack_frame_var(uint64_t, const Array &p_data) {
 	inspector->add_stack_variable(p_data);
 	emit_signal(SNAME("stack_frame_var"), p_data);
 }
 
-void ScriptEditorDebugger::_msg_output(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_output(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() != 2);
 
 	ERR_FAIL_COND(p_data[0].get_type() != Variant::PACKED_STRING_ARRAY);
@@ -606,7 +606,7 @@ void ScriptEditorDebugger::_msg_output(uint64_t p_thread_id, const Array &p_data
 	}
 }
 
-void ScriptEditorDebugger::_msg_performance_profile_frame(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_performance_profile_frame(uint64_t, const Array &p_data) {
 	Vector<float> frame_data;
 	frame_data.resize(p_data.size());
 	for (int i = 0; i < p_data.size(); i++) {
@@ -615,13 +615,13 @@ void ScriptEditorDebugger::_msg_performance_profile_frame(uint64_t p_thread_id, 
 	performance_profiler->add_profile_frame(frame_data);
 }
 
-void ScriptEditorDebugger::_msg_visual_hardware_info(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_visual_hardware_info(uint64_t, const Array &p_data) {
 	const String cpu_name = p_data[0];
 	const String gpu_name = p_data[1];
 	visual_profiler->set_hardware_info(cpu_name, gpu_name);
 }
 
-void ScriptEditorDebugger::_msg_visual_profile_frame(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_visual_profile_frame(uint64_t, const Array &p_data) {
 	ServersDebugger::VisualProfilerFrame frame;
 	frame.deserialize(p_data);
 
@@ -641,7 +641,7 @@ void ScriptEditorDebugger::_msg_visual_profile_frame(uint64_t p_thread_id, const
 	visual_profiler->add_frame_metric(metric);
 }
 
-void ScriptEditorDebugger::_msg_error(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_error(uint64_t, const Array &p_data) {
 	DebuggerMarshalls::OutputError oe;
 	ERR_FAIL_COND_MSG(oe.deserialize(p_data) == false, "Failed to deserialize error message");
 
@@ -791,7 +791,7 @@ void ScriptEditorDebugger::_msg_error(uint64_t p_thread_id, const Array &p_data)
 	}
 }
 
-void ScriptEditorDebugger::_msg_servers_function_signature(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_servers_function_signature(uint64_t, const Array &p_data) {
 	// Cache a profiler signature.
 	ServersDebugger::ScriptFunctionSignature sig;
 	sig.deserialize(p_data);
@@ -910,19 +910,19 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 	profiler->add_frame_metric(metric, p_final);
 }
 
-void ScriptEditorDebugger::_msg_servers_profile_frame(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_servers_profile_frame(uint64_t, const Array &p_data) {
 	_msg_servers_profile_common(p_data, false);
 }
-void ScriptEditorDebugger::_msg_servers_profile_total(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_servers_profile_total(uint64_t, const Array &p_data) {
 	_msg_servers_profile_common(p_data, true);
 }
 
-void ScriptEditorDebugger::_msg_request_quit(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_request_quit(uint64_t, const Array &) {
 	emit_signal(SNAME("stop_requested"));
 	_stop_and_notify();
 }
 
-void ScriptEditorDebugger::_msg_remote_objects_selected(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_remote_objects_selected(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	EditorDebuggerNode *dbg = EditorDebuggerNode::get_singleton();
 	EditorDebuggerRemoteObjects *robjs = inspector->set_objects(p_data, dbg->get_debugger_id(this));
@@ -937,23 +937,23 @@ void ScriptEditorDebugger::_msg_remote_objects_selected(uint64_t p_thread_id, co
 	}
 }
 
-void ScriptEditorDebugger::_msg_remote_nothing_selected(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_remote_nothing_selected(uint64_t, const Array &) {
 	EditorDebuggerNode::get_singleton()->stop_waiting_inspection();
 
 	emit_signal(SNAME("remote_tree_clear_selection_requested"));
 }
 
-void ScriptEditorDebugger::_msg_remote_selection_invalidated(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_remote_selection_invalidated(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	inspector->invalidate_selection_from_cache(p_data[0]);
 }
 
-void ScriptEditorDebugger::_msg_remote_undo_redo_action(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_remote_undo_redo_action(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() < 2);
 	inspector->add_undo_redo_action(p_data);
 }
 
-void ScriptEditorDebugger::_msg_performance_profile_names(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_performance_profile_names(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() != 2);
 	Array name_data = p_data[0];
 	Array type_data = p_data[1];
@@ -975,23 +975,23 @@ void ScriptEditorDebugger::_msg_performance_profile_names(uint64_t p_thread_id, 
 	performance_profiler->update_monitors(monitors, types);
 }
 
-void ScriptEditorDebugger::_msg_filesystem_update_file(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_filesystem_update_file(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.is_empty());
 	if (EditorFileSystem::get_singleton()) {
 		EditorFileSystem::get_singleton()->update_file(p_data[0]);
 	}
 }
 
-void ScriptEditorDebugger::_msg_evaluation_return(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_evaluation_return(uint64_t, const Array &p_data) {
 	expression_evaluator->add_value(p_data);
 }
 
-void ScriptEditorDebugger::_msg_window_title(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_window_title(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() != 1);
 	emit_signal(SNAME("remote_window_title_changed"), p_data[0]);
 }
 
-void ScriptEditorDebugger::_msg_editor_shortcut_pressed(uint64_t p_thread_id, const Array &p_data) {
+void ScriptEditorDebugger::_msg_editor_shortcut_pressed(uint64_t, const Array &p_data) {
 	ERR_FAIL_COND(p_data.size() != 1);
 
 	Window *wrapper_window = nullptr;
@@ -1946,7 +1946,7 @@ void ScriptEditorDebugger::_clear_errors_list() {
 	clear_button->set_disabled(true);
 }
 
-void ScriptEditorDebugger::_breakpoints_item_rmb_selected(const Vector2 &p_pos, MouseButton p_button) {
+void ScriptEditorDebugger::_breakpoints_item_rmb_selected(const Vector2 &, MouseButton p_button) {
 	if (p_button != MouseButton::RIGHT) {
 		return;
 	}
@@ -2147,7 +2147,7 @@ void ScriptEditorDebugger::toggle_profiler(const String &p_profiler, bool p_enab
 	_put_msg("profiler:" + p_profiler, msg_data);
 }
 
-void ScriptEditorDebugger::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void ScriptEditorDebugger::update_layout(EditorDock::DockLayout, int p_slot) {
 	if (p_slot != EditorDock::DOCK_SLOT_BOTTOM) {
 		vmem_mc->set_theme_type_variation("NoBorderHorizontalBottom");
 		vmem_tree->set_scroll_hint_mode(Tree::SCROLL_HINT_MODE_DISABLED);

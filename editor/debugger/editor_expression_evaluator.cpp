@@ -124,12 +124,12 @@ void EditorExpressionEvaluator::_on_expression_input_changed(const String &p_exp
 	expression_index = -1;
 }
 
-void EditorExpressionEvaluator::_on_debugger_breaked(bool p_breaked, bool p_can_debug) {
+void EditorExpressionEvaluator::_on_debugger_breaked(bool p_breaked, bool) {
 	expression_input->set_editable(p_breaked);
 	evaluate_btn->set_disabled(!p_breaked || expression_input->get_text().is_empty());
 }
 
-void EditorExpressionEvaluator::_on_debugger_clear_execution(Ref<Script> p_stack_script) {
+void EditorExpressionEvaluator::_on_debugger_clear_execution(Ref<Script>) {
 	expression_input->set_editable(false);
 	evaluate_btn->set_disabled(true);
 }

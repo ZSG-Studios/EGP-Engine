@@ -113,7 +113,7 @@ void EditorDebuggerTree::_scene_tree_selected() {
 	}
 }
 
-void EditorDebuggerTree::_scene_tree_selection_changed(TreeItem *p_item, int p_column, bool p_selected) {
+void EditorDebuggerTree::_scene_tree_selection_changed(TreeItem *p_item, int, bool p_selected) {
 	if (updating_scene_tree || !p_item) {
 		return;
 	}
