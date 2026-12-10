@@ -3043,11 +3043,23 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 
 		{
 			String xml_summary;
+			String see_also;
 			if (p_imethod.method_doc && p_imethod.method_doc->description.size()) {
 				xml_summary = bbcode_to_xml(fix_doc_description(p_imethod.method_doc->description), &p_itype);
+			} else if (p_imethod.accessor_property != StringName()) {
+				// The class reference documents a setter or getter only through its property
+				// (<member setter="..." getter="...">): use that description and point to the property.
+				const PropertyInterface *iprop = p_itype.find_property_by_name(p_imethod.accessor_property);
+				if (iprop && iprop->prop_doc && iprop->prop_doc->description.size()) {
+					xml_summary = bbcode_to_xml(fix_doc_description(iprop->prop_doc->description), &p_itype);
+					see_also = "\n" INDENT1 "/// <seealso cref=\"" + iprop->proxy_name + "\"/>";
+				}
 			}
 			String summary_block = _make_summary_block(INDENT1, xml_summary, "\n");
 			p_output.append(summary_block);
+			if (!summary_block.is_empty()) {
+				p_output.append(see_also);
+			}
 
 			// Remarks only go with a summary: a doc comment holding only <remarks> would stop
 			// CS1591 from reporting a method whose class reference description is still empty.
@@ -4156,6 +4168,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				// It's easier this way, but also we don't know if an accessor method in a different class
 				// could have other purposes, so better leave those untouched.
 				imethod.is_hidden = true;
+				imethod.accessor_property = accessor->value;
 			}
 
 			if (itype.class_doc) {
