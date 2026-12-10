@@ -147,11 +147,11 @@
 			<description>
 				Returns the 2D coordinate in the [Viewport] rectangle that maps to the given 3D point in world space.
 				[b]Note:[/b] When using this to position GUI elements over a 3D viewport, use [method is_position_behind] to prevent them from appearing if the 3D point is behind the camera:
-				[codeblock]
-				# This code block is part of a script that inherits from Node3D.
-				# `control` is a reference to a node inheriting from Control.
-				control.visible = not get_viewport().get_camera_3d().is_position_behind(global_transform.origin)
-				control.position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
+				[codeblock lang=csharp]
+				// This code block is part of a script that inherits from Node3D.
+				// `control` is a reference to a node inheriting from Control.
+				control.Visible = !GetViewport().GetCamera3D().IsPositionBehind(GlobalTransform.Origin);
+				control.Position = GetViewport().GetCamera3D().UnprojectPosition(GlobalTransform.Origin);
 				[/codeblock]
 			</description>
 		</method>

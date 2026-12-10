@@ -5,19 +5,23 @@
 	</brief_description>
 	<description>
 		This class implements a writer that allows storing the multiple blobs in a ZIP archive. See also [ZIPReader] and [PCKPacker].
-		[codeblock]
-		# Create a ZIP archive with a single file at its root.
-		func write_zip_file():
-			var writer = ZIPPacker.new()
-			var err = writer.open("user://archive.zip")
-			if err != OK:
-				return err
-			writer.start_file("hello.txt")
-			writer.write_file("Hello World".to_utf8_buffer())
-			writer.close_file()
+		[codeblock lang=csharp]
+		// Create a ZIP archive with a single file at its root.
+		public Error WriteZipFile()
+		{
+			var writer = new ZipPacker();
+			Error err = writer.Open("user://archive.zip");
+			if (err != Error.Ok)
+			{
+				return err;
+			}
+			writer.StartFile("hello.txt");
+			writer.WriteFile("Hello World".ToUtf8Buffer());
+			writer.CloseFile();
 
-			writer.close()
-			return OK
+			writer.Close();
+			return Error.Ok;
+		}
 		[/codeblock]
 	</description>
 	<tutorials>

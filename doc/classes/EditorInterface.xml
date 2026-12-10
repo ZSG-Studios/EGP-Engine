@@ -276,7 +276,7 @@
 				Returns [code]true[/code] if multiple window support is enabled in the editor. Multiple window support is enabled if [i]all[/i] of these statements are true:
 				- [member EditorSettings.interface/multi_window/enable] is [code]true[/code].
 				- [member EditorSettings.interface/editor/display/single_window_mode] is [code]false[/code].
-				- [member Viewport.gui_embed_subwindows] is [code]false[/code]. This is forced to [code]true[/code] on platforms that don't support multiple windows such as Web, or when the [code]--single-window[/code] [url=$DOCS_URL/tutorials/editor/command_line_tutorial.html]command line argument[/url] is used.
+				- [member Viewport.gui_embed_subwindows] is [code]false[/code]. This is forced to [code]true[/code] when the current [DisplayServer] doesn't support multiple windows, or when the [code]--single-window[/code] [url=$DOCS_URL/tutorials/editor/command_line_tutorial.html]command line argument[/url] is used.
 			</description>
 		</method>
 		<method name="is_node_3d_snap_enabled" qualifiers="const">
@@ -415,18 +415,28 @@
 			<param index="1" name="valid_types" type="StringName[]" default="[]" />
 			<param index="2" name="current_value" type="Node" default="null" />
 			<description>
-				Pops up an editor dialog for selecting a [Node] from the edited scene. The [param callback] must take a single argument of type [NodePath]. It is called on the selected [NodePath] or the empty path [code]^""[/code] if the dialog is canceled. If [param valid_types] is provided, the dialog will only show Nodes that match one of the listed Node types. If [param current_value] is provided, the Node will be automatically selected in the tree, if it exists.
+				Pops up an editor dialog for selecting a [Node] from the edited scene. The [param callback] must take a single argument of type [NodePath]. It is called on the selected [NodePath] or an empty [NodePath] if the dialog is canceled. If [param valid_types] is provided, the dialog will only show Nodes that match one of the listed Node types. If [param current_value] is provided, the Node will be automatically selected in the tree, if it exists.
 				[b]Example:[/b] Display the node selection dialog as soon as this node is added to the tree for the first time:
-				[codeblock]
-				func _ready():
-					if Engine.is_editor_hint():
-						EditorInterface.popup_node_selector(_on_node_selected, ["Button"])
+				[codeblock lang=csharp]
+				public override void _Ready()
+				{
+					if (Engine.IsEditorHint())
+					{
+						EditorInterface.Singleton.PopupNodeSelector(Callable.From&lt;NodePath&gt;(OnNodeSelected), new Godot.Collections.Array&lt;StringName&gt; { "Button" });
+					}
+				}
 
-				func _on_node_selected(node_path):
-					if node_path.is_empty():
-						print("node selection canceled")
-					else:
-						print("selected ", node_path)
+				private void OnNodeSelected(NodePath nodePath)
+				{
+					if (nodePath.IsEmpty)
+					{
+						GD.Print("node selection canceled");
+					}
+					else
+					{
+						GD.Print($"selected {nodePath}");
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>
@@ -437,17 +447,27 @@
 			<param index="2" name="type_filter" type="PackedInt32Array" default="PackedInt32Array()" />
 			<param index="3" name="current_value" type="String" default="&quot;&quot;" />
 			<description>
-				Pops up an editor dialog for selecting properties from [param object]. The [param callback] must take a single argument of type [NodePath]. It is called on the selected property path (see [method NodePath.get_as_property_path]) or the empty path [code]^""[/code] if the dialog is canceled. If [param type_filter] is provided, the dialog will only show properties that match one of the listed [enum Variant.Type] values. If [param current_value] is provided, the property will be selected automatically in the property list, if it exists.
-				[codeblock]
-				func _ready():
-					if Engine.is_editor_hint():
-						EditorInterface.popup_property_selector(this, _on_property_selected, [TYPE_INT])
+				Pops up an editor dialog for selecting properties from [param object]. The [param callback] must take a single argument of type [NodePath]. It is called on the selected property path (see [method NodePath.get_as_property_path]) or an empty [NodePath] if the dialog is canceled. If [param type_filter] is provided, the dialog will only show properties that match one of the listed [enum Variant.Type] values. If [param current_value] is provided, the property will be selected automatically in the property list, if it exists.
+				[codeblock lang=csharp]
+				public override void _Ready()
+				{
+					if (Engine.IsEditorHint())
+					{
+						EditorInterface.Singleton.PopupPropertySelector(this, Callable.From&lt;NodePath&gt;(OnPropertySelected), [(int)Variant.Type.Int]);
+					}
+				}
 
-				func _on_property_selected(property_path):
-					if property_path.is_empty():
-						print("property selection canceled")
-					else:
-						print("selected ", property_path)
+				private void OnPropertySelected(NodePath propertyPath)
+				{
+					if (propertyPath.IsEmpty)
+					{
+						GD.Print("property selection canceled");
+					}
+					else
+					{
+						GD.Print($"selected {propertyPath}");
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>
