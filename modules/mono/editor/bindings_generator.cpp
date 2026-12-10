@@ -1414,15 +1414,12 @@ void BindingsGenerator::_append_xml_undeclared(StringBuilder &p_xml_output, cons
 	p_xml_output.append("</c>");
 }
 
+// Whether documentation of p_source_itype can link (cref) p_target_itype. Only the documentation
+// renderers ask: an assembly cannot cref a type in an assembly it does not reference (GodotSharp
+// does not reference GodotSharpEditor), so such a link is rendered as <c>Name</c> by design and is
+// not reported. A real API reference across levels (property, return or argument type) is an
+// error where the API is generated (ERR_BUG), never here.
 bool BindingsGenerator::_validate_api_type(const TypeInterface *p_target_itype, const TypeInterface *p_source_itype) {
-	static constexpr const char *api_types[5] = {
-		"Core",
-		"Editor",
-		"Extension",
-		"Editor Extension",
-		"None",
-	};
-
 	const ClassDB::APIType target_api = p_target_itype ? p_target_itype->api_type : ClassDB::API_NONE;
 	ERR_FAIL_INDEX_V((int)target_api, 5, false);
 	const ClassDB::APIType source_api = p_source_itype ? p_source_itype->api_type : ClassDB::API_NONE;
@@ -1444,12 +1441,6 @@ bool BindingsGenerator::_validate_api_type(const TypeInterface *p_target_itype, 
 		case ClassDB::API_EDITOR_EXTENSION:
 			validate = source_api == ClassDB::API_EDITOR_EXTENSION;
 			break;
-	}
-	if (!validate) {
-		const String target_name = p_target_itype ? p_target_itype->proxy_name : "@GlobalScope";
-		const String source_name = p_source_itype ? p_source_itype->proxy_name : "@GlobalScope";
-		WARN_PRINT(vformat("Type '%s' has API level '%s'; it cannot be referenced by type '%s' with API level '%s'.",
-				target_name, api_types[target_api], source_name, api_types[source_api]));
 	}
 	return validate;
 }
