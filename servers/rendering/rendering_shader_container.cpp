@@ -1005,6 +1005,12 @@ bool RenderingShaderContainer::compress_code(const uint8_t *p_decompressed_bytes
 
 	*r_compressed_flags = 0;
 
+	if (!code_zstd_compression_enabled) {
+		memcpy(p_compressed_bytes, p_decompressed_bytes, p_decompressed_size);
+		*r_compressed_size = p_decompressed_size;
+		return true;
+	}
+
 	PackedByteArray zstd_bytes;
 	const int64_t zstd_max_bytes = Compression::get_max_compressed_buffer_size(p_decompressed_size, Compression::MODE_ZSTD);
 	zstd_bytes.resize(zstd_max_bytes);

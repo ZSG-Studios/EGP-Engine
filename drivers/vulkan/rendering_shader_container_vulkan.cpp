@@ -51,8 +51,8 @@ bool RenderingShaderContainerVulkan::_set_code_from_spirv(const ReflectShader &p
 	shaders.resize(p_spirv.size());
 	for (uint64_t i = 0; i < p_spirv.size(); i++) {
 		RenderingShaderContainer::Shader &shader = shaders.ptrw()[i];
-		if (debug_info_enabled) {
-			// Store SPIR-V as is when debug info is required.
+		if (debug_info_enabled || !code_compression_enabled) {
+			// Store SPIR-V as is when debug info is required or compression is disabled.
 			shader.code_compressed_bytes = p_spirv[i].spirv_data();
 			shader.code_compression_flags = 0;
 			shader.code_decompressed_size = 0;
@@ -60,7 +60,7 @@ bool RenderingShaderContainerVulkan::_set_code_from_spirv(const ReflectShader &p
 			// Encode into smolv.
 			Span<uint8_t> spirv = p_spirv[i].spirv().reinterpret<uint8_t>();
 			smolv::ByteArray smolv_bytes;
-			bool smolv_encoded = smolv::Encode(spirv.ptr(), spirv.size(), smolv_bytes, smolv::kEncodeFlagStripDebugInfo);
+			bool smolv_encoded = smolv::Encode(spirv.ptr(), spirv.size(), smolv_bytes, code_strip_debug_info ? smolv::kEncodeFlagStripDebugInfo : smolv::kEncodeFlagNone);
 			ERR_FAIL_COND_V_MSG(!smolv_encoded, false, "Failed to compress SPIR-V into smolv.");
 
 			code_bytes.resize(smolv_bytes.size());

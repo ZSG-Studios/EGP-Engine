@@ -284,6 +284,11 @@ public:
 		COMPRESSION_FLAG_ZSTD = 0x1,
 	};
 
+	// How shader code is stored in new containers. Set from the rendering/shader_compiler/shader_cache/* project settings when the renderer starts.
+	static inline bool code_compression_enabled = true;
+	static inline bool code_zstd_compression_enabled = true;
+	static inline bool code_strip_debug_info = true;
+
 	struct Shader {
 		RDC::ShaderStage shader_stage = RDC::SHADER_STAGE_MAX;
 		PackedByteArray code_compressed_bytes;

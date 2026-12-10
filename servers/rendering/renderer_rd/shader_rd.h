@@ -153,9 +153,6 @@ private:
 	static String shader_cache_user_dir;
 	static String shader_cache_res_dir;
 	static bool shader_cache_cleanup_on_start;
-	static bool shader_cache_save_compressed;
-	static bool shader_cache_save_compressed_zstd;
-	static bool shader_cache_save_debug;
 	bool shader_cache_user_dir_valid = false;
 	bool shader_cache_res_dir_valid = false;
 
