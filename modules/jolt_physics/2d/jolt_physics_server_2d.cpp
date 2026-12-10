@@ -57,6 +57,7 @@ const char *const ENGINE_SINGLETON_NAME = "JoltPhysicsServer2D";
 
 JoltPhysicsServer2D::JoltPhysicsServer2D(bool p_on_separate_thread) :
 		on_separate_thread(p_on_separate_thread) {
+	live_servers.push_back(this);
 	singleton = this;
 
 	// Scripts reach the EGP extras through this name: the "PhysicsServer2D" singleton is a PhysicsServer2DWrapMT. Only
@@ -75,9 +76,8 @@ JoltPhysicsServer2D::~JoltPhysicsServer2D() {
 		engine->remove_singleton(ENGINE_SINGLETON_NAME);
 	}
 
-	if (singleton == this) {
-		singleton = nullptr;
-	}
+	live_servers.erase(this);
+	singleton = live_servers.is_empty() ? nullptr : live_servers[live_servers.size() - 1];
 }
 
 RID JoltPhysicsServer2D::_shape_create(PS2DE::ShapeType p_type) {
