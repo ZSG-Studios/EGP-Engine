@@ -1039,6 +1039,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0002-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## rvo2
