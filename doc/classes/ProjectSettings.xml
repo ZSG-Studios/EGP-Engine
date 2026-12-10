@@ -2711,8 +2711,8 @@
 		<member name="physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts" type="bool" setter="" getter="" default="false">
 			If [code]true[/code], a [RigidBody2D] frozen with [constant RigidBody2D.FREEZE_MODE_KINEMATIC] is able to collide with other kinematic and static bodies, and therefore generate contacts for them.
 		</member>
-		<member name="physics/jolt_physics_2d/simulation/penetration_slop" type="float" setter="" getter="" default="0.02">
-			How much bodies are allowed to penetrate each other, in meters.
+		<member name="physics/jolt_physics_2d/simulation/penetration_slop" type="float" setter="" getter="" default="0.005">
+			How much bodies are allowed to penetrate each other, in meters. The default of 0.5 pixels at 100 pixels per meter keeps resting bodies visually on their supports.
 		</member>
 		<member name="physics/jolt_physics_2d/simulation/position_steps" type="int" setter="" getter="" default="2">
 			Number of solver position iterations. The greater the number of iterations, the more accurate the simulation will be, at the cost of CPU performance.

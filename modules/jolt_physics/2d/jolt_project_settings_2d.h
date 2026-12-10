@@ -43,7 +43,7 @@ public:
 	inline static int simulation_position_steps = 2;
 	inline static bool use_enhanced_internal_edge_removal_for_bodies = true;
 	inline static bool generate_all_kinematic_contacts = false;
-	inline static float penetration_slop = 0.02f;
+	inline static float penetration_slop = 0.005f;
 	inline static float speculative_contact_distance = 0.02f;
 	inline static float baumgarte_stabilization_factor = 0.2f;
 	inline static float bounce_velocity_threshold = 1.0f;
