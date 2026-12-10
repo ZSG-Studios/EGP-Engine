@@ -417,7 +417,7 @@ void PopupPanel::_notification(int p_what) {
 			_update_child_rects();
 
 			if (is_visible()) {
-				const Vector2i offsets = Vector2i(panel->get_offset(SIDE_LEFT) - panel->get_offset(SIDE_RIGHT), panel->get_offset(SIDE_TOP) - panel->get_offset(SIDE_BOTTOM));
+				const Vector2i offsets = Vector2i(static_cast<int32_t>(panel->get_offset(SIDE_LEFT) - panel->get_offset(SIDE_RIGHT)), static_cast<int32_t>(panel->get_offset(SIDE_TOP) - panel->get_offset(SIDE_BOTTOM)));
 				// Check if the size actually changed.
 				if (pre_popup_rect.size + offsets != get_size()) {
 					// Play safe, and stick with the new size.

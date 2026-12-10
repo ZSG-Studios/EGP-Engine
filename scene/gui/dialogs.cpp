@@ -235,7 +235,7 @@ void AcceptDialog::_update_child_rects() {
 			continue;
 		}
 
-		b->set_custom_minimum_size(Size2(theme_cache.buttons_min_width, theme_cache.buttons_min_height));
+		b->set_custom_minimum_size(Size2(static_cast<real_t>(theme_cache.buttons_min_width), static_cast<real_t>(theme_cache.buttons_min_height)));
 	}
 
 	// Place the buttons from the bottom edge to their minimum required size.

@@ -844,13 +844,13 @@ void FileDialog::update_file_list() {
 	file_list->get_v_scroll_bar()->set_value(0);
 
 	if (display_mode == DISPLAY_THUMBNAILS) {
-		int thumbnail_size = theme_cache.thumbnail_size * get_theme_default_base_scale();
+		int thumbnail_size = static_cast<int>(theme_cache.thumbnail_size * get_theme_default_base_scale());
 		file_list->set_max_columns(0);
 		file_list->set_icon_mode(ItemList::ICON_MODE_TOP);
 		file_list->set_fixed_column_width(thumbnail_size * 3 / 2);
 		file_list->set_max_text_lines(2);
 		file_list->set_text_overrun_behavior(TextServer::OVERRUN_TRIM_ELLIPSIS);
-		file_list->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+		file_list->set_fixed_icon_size(Size2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size)));
 		file_list->set_fixed_tag_icon_size(_get_list_mode_icon_size());
 	} else {
 		file_list->set_icon_mode(ItemList::ICON_MODE_LEFT);
@@ -1454,7 +1454,7 @@ void FileDialog::set_favorite_list(const PackedStringArray &p_favorites) {
 	ERR_FAIL_COND_MSG(Thread::get_caller_id() != Thread::get_main_id(), "Setting favorite list can only be done on the main thread.");
 
 	global_favorites.clear();
-	global_favorites.reserve(p_favorites.size());
+	global_favorites.reserve(static_cast<uint32_t>(p_favorites.size()));
 	for (const String &fav : p_favorites) {
 		if (fav.ends_with("/")) {
 			global_favorites.push_back(fav);
@@ -1483,7 +1483,7 @@ void FileDialog::set_recent_list(const PackedStringArray &p_recents) {
 	ERR_FAIL_COND_MSG(Thread::get_caller_id() != Thread::get_main_id(), "Setting recent list can only be done on the main thread.");
 
 	global_recents.clear();
-	global_recents.reserve(p_recents.size());
+	global_recents.reserve(static_cast<uint32_t>(p_recents.size()));
 	for (const String &recent : p_recents) {
 		if (recent.ends_with("/")) {
 			global_recents.push_back(recent);
@@ -1746,8 +1746,8 @@ void FileDialog::_favorite_move_up() {
 		return;
 	}
 
-	int a_idx = global_favorites.find(favorite_list->get_item_metadata(current - 1));
-	int b_idx = global_favorites.find(favorite_list->get_item_metadata(current));
+	int a_idx = static_cast<int>(global_favorites.find(favorite_list->get_item_metadata(current - 1)));
+	int b_idx = static_cast<int>(global_favorites.find(favorite_list->get_item_metadata(current)));
 
 	if (a_idx == -1 || b_idx == -1) {
 		return;
@@ -1763,8 +1763,8 @@ void FileDialog::_favorite_move_down() {
 		return;
 	}
 
-	int a_idx = global_favorites.find(favorite_list->get_item_metadata(current));
-	int b_idx = global_favorites.find(favorite_list->get_item_metadata(current + 1));
+	int a_idx = static_cast<int>(global_favorites.find(favorite_list->get_item_metadata(current)));
+	int b_idx = static_cast<int>(global_favorites.find(favorite_list->get_item_metadata(current + 1)));
 
 	if (a_idx == -1 || b_idx == -1) {
 		return;
@@ -1783,7 +1783,7 @@ void FileDialog::_update_favorite_list() {
 	Vector<String> favorited_paths;
 	Vector<String> favorited_names;
 
-	int current_favorite = -1;
+	int64_t current_favorite = -1;
 	for (uint32_t i = 0; i < global_favorites.size(); i++) {
 		String name = global_favorites[i];
 		if (!_path_matches_access(name)) {
@@ -1821,8 +1821,8 @@ void FileDialog::_update_favorite_list() {
 
 	// EditorNode::disambiguate_filenames(favorited_paths, favorited_names); // TODO Needs a non-editor method.
 
-	const int favorites_size = favorited_paths.size();
-	for (int i = 0; i < favorites_size; i++) {
+	const int64_t favorites_size = favorited_paths.size();
+	for (int64_t i = 0; i < favorites_size; i++) {
 		favorite_list->add_item(favorited_names[i], theme_cache.folder);
 		favorite_list->set_item_tooltip(-1, favorited_paths[i]);
 		favorite_list->set_item_metadata(-1, favorited_paths[i]);
@@ -1910,8 +1910,8 @@ void FileDialog::_update_recent_list() {
 
 	// EditorNode::disambiguate_filenames(recent_dir_paths, recent_dir_names); // TODO Needs a non-editor method.
 
-	const int recent_size = recent_dir_paths.size();
-	for (int i = 0; i < recent_size; i++) {
+	const int64_t recent_size = recent_dir_paths.size();
+	for (int64_t i = 0; i < recent_size; i++) {
 		recent_list->add_item(recent_dir_names[i], theme_cache.folder);
 		recent_list->set_item_tooltip(-1, recent_dir_paths[i]);
 		recent_list->set_item_metadata(-1, recent_dir_paths[i]);
@@ -2039,7 +2039,7 @@ void FileDialog::set_option_values(int p_option, const Vector<String> &p_values)
 	if (p_values.is_empty()) {
 		options.write[p_option].default_idx = CLAMP(options[p_option].default_idx, 0, 1);
 	} else {
-		options.write[p_option].default_idx = CLAMP(options[p_option].default_idx, 0, options[p_option].values.size() - 1);
+		options.write[p_option].default_idx = CLAMP(options[p_option].default_idx, 0, static_cast<int>(options[p_option].values.size()) - 1);
 	}
 	options_dirty = true;
 	if (is_visible()) {
@@ -2055,7 +2055,7 @@ void FileDialog::set_option_default(int p_option, int p_index) {
 	if (options[p_option].values.is_empty()) {
 		options.write[p_option].default_idx = CLAMP(p_index, 0, 1);
 	} else {
-		options.write[p_option].default_idx = CLAMP(p_index, 0, options[p_option].values.size() - 1);
+		options.write[p_option].default_idx = CLAMP(p_index, 0, static_cast<int>(options[p_option].values.size()) - 1);
 	}
 	options_dirty = true;
 	if (is_visible()) {
@@ -2070,7 +2070,7 @@ void FileDialog::add_option(const String &p_name, const Vector<String> &p_values
 	if (opt.values.is_empty()) {
 		opt.default_idx = CLAMP(p_index, 0, 1);
 	} else {
-		opt.default_idx = CLAMP(p_index, 0, opt.values.size() - 1);
+		opt.default_idx = CLAMP(p_index, 0, static_cast<int>(opt.values.size()) - 1);
 	}
 	options.push_back(opt);
 	options_dirty = true;
@@ -2095,7 +2095,7 @@ void FileDialog::set_option_count(int p_count) {
 }
 
 int FileDialog::get_option_count() const {
-	return options.size();
+	return static_cast<int>(options.size());
 }
 
 void FileDialog::_bind_methods() {
