@@ -99,11 +99,17 @@ public:
 		if (unlikely(proto_exp_offset == 0)) {
 			return 0;
 		}
-		uint64_t significand = (((uint64_t)rand()) << 32) | rand() | 0x8000000000000001U;
+		// EGP: two statements, so the high half is always drawn first. The order of two rand() calls in one
+		// expression is unspecified, and compilers that differ would give different numbers for one seed.
+		const uint64_t high = rand();
+		const uint64_t low = rand();
+		uint64_t significand = (high << 32) | low | 0x8000000000000001U;
 		return std::ldexp((double)significand, -64 - CLZ32(proto_exp_offset));
 #else
 #pragma message("RandomPCG::randd - intrinsic clz is not available, falling back to bit truncation")
-		return (double)(((((uint64_t)rand()) << 32) | rand()) & 0x1FFFFFFFFFFFFFU) / (double)0x1FFFFFFFFFFFFFU;
+		const uint64_t high = rand();
+		const uint64_t low = rand();
+		return static_cast<double>(((high << 32) | low) & 0x1FFFFFFFFFFFFFU) / static_cast<double>(0x1FFFFFFFFFFFFFU);
 #endif
 	}
 	_FORCE_INLINE_ float randf() {
