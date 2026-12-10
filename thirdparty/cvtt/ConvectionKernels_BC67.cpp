@@ -2180,6 +2180,7 @@ void cvtt::Internal::BC7Computer::Pack(uint32_t flags, const PixelBlockU8* input
 
         const BC7Data::BC7ModeInfo& modeInfo = BC7Data::g_modes[mode];
 
+        ParallelMath::ScalarUInt16 indexes[16];
         ParallelMath::ScalarUInt16 indexes2[16];
         ParallelMath::ScalarUInt16 endPoints[3][2][4];
 
@@ -3160,7 +3161,6 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
         ParallelMath::ScalarUInt16 mode = ParallelMath::Extract(bestMode, block);
         ParallelMath::ScalarUInt16 partition = ParallelMath::Extract(bestPartition, block);
         int32_t eps[2][2][3];
-        ParallelMath::ScalarUInt16 indexes[16];
 
         const BC7Data::BC6HModeInfo& modeInfo = BC7Data::g_hdrModes[mode];
 
@@ -3275,11 +3275,11 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
     }
 
     int mode = -1;
-    for (int possibleMode = 0; possibleMode < static_cast<int>(BC7Data::g_numHDRModes); possibleMode++)
+    for (size_t possibleMode = 0; possibleMode < BC7Data::g_numHDRModes; possibleMode++)
     {
         if (BC7Data::g_hdrModes[possibleMode].m_modeID == modeBits)
         {
-            mode = possibleMode;
+            mode = static_cast<int>(possibleMode);
             break;
         }
     }

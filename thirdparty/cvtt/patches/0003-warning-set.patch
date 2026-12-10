@@ -1,5 +1,5 @@
 diff --git a/thirdparty/cvtt/ConvectionKernels_BC67.cpp b/thirdparty/cvtt/ConvectionKernels_BC67.cpp
-index 011f51570..9d0801655 100644
+index 011f51570..877c5b146 100644
 --- a/thirdparty/cvtt/ConvectionKernels_BC67.cpp
 +++ b/thirdparty/cvtt/ConvectionKernels_BC67.cpp
 @@ -1161,7 +1161,6 @@ void cvtt::Internal::BC7Computer::TrySingleColorRGBAMultiTable(uint32_t flags, c
@@ -74,15 +74,7 @@ index 011f51570..9d0801655 100644
              float rotatedAlphaWeightSq[1] = { channelWeightsSq[alphaChannel] };
  
              float uniformWeight[1] = { 1.0f };   // Since the alpha channel is independent, there's no need to bother with weights when doing refinement or selection, only error
-@@ -2210,7 +2180,6 @@ void cvtt::Internal::BC7Computer::Pack(uint32_t flags, const PixelBlockU8* input
- 
-         const BC7Data::BC7ModeInfo& modeInfo = BC7Data::g_modes[mode];
- 
--        ParallelMath::ScalarUInt16 indexes[16];
-         ParallelMath::ScalarUInt16 indexes2[16];
-         ParallelMath::ScalarUInt16 endPoints[3][2][4];
- 
-@@ -2577,8 +2546,6 @@ void cvtt::Internal::BC7Computer::UnpackOne(PixelBlockU8 &output, const uint8_t*
+@@ -2577,8 +2547,6 @@ void cvtt::Internal::BC7Computer::UnpackOne(PixelBlockU8 &output, const uint8_t*
          int rgbWeight = 0;
          int alphaWeight = 0;
  
@@ -91,7 +83,7 @@ index 011f51570..9d0801655 100644
          rgbWeight = rgbWeights[indexes[px]];
  
          if (modeInfo.m_alphaMode == BC7Data::AlphaMode_Combined)
-@@ -3135,7 +3102,7 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
+@@ -3135,7 +3103,7 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
                          ParallelMath::Int16CompFlag needsCommit = ParallelMath::FloatFlagToInt16(errorBetter);
  
                          // Figure out if this is encodable
@@ -99,6 +91,14 @@ index 011f51570..9d0801655 100644
 +                        for (size_t mode = 0; mode < BC7Data::g_numHDRModes; mode++)
                          {
                              const BC7Data::BC6HModeInfo &modeInfo = BC7Data::g_hdrModes[mode];
+ 
+@@ -3193,7 +3161,6 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
+         ParallelMath::ScalarUInt16 mode = ParallelMath::Extract(bestMode, block);
+         ParallelMath::ScalarUInt16 partition = ParallelMath::Extract(bestPartition, block);
+         int32_t eps[2][2][3];
+-        ParallelMath::ScalarUInt16 indexes[16];
+ 
+         const BC7Data::BC6HModeInfo& modeInfo = BC7Data::g_hdrModes[mode];
  
 @@ -3210,9 +3177,6 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
              }
@@ -110,15 +110,20 @@ index 011f51570..9d0801655 100644
          uint16_t modeID = modeInfo.m_modeID;
  
          PackingVector pv;
-@@ -3311,7 +3275,7 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
+@@ -3311,11 +3275,11 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
      }
  
      int mode = -1;
 -    for (int possibleMode = 0; possibleMode < BC7Data::g_numHDRModes; possibleMode++)
-+    for (int possibleMode = 0; possibleMode < static_cast<int>(BC7Data::g_numHDRModes); possibleMode++)
++    for (size_t possibleMode = 0; possibleMode < BC7Data::g_numHDRModes; possibleMode++)
      {
          if (BC7Data::g_hdrModes[possibleMode].m_modeID == modeBits)
          {
+-            mode = possibleMode;
++            mode = static_cast<int>(possibleMode);
+             break;
+         }
+     }
 @@ -3394,8 +3358,6 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
          (*pCodedValue) |= pv.Unpack(1) << desc[i].m_uBit;
      }
