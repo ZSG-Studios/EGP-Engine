@@ -247,8 +247,9 @@ _hb_graphite2_shape (hb_shape_plan_t    *shape_plan HB_UNUSED,
   for (unsigned int i = 0; i < num_features; i++)
   {
     const gr_feature_ref *fref = gr_face_find_fref (grface, features[i].tag);
-    if (fref)
-      gr_fref_set_feature_value (fref, features[i].value, feats);
+    /* Graphite feature values are 16-bit; skip values it cannot hold. */
+    if (fref && features[i].value <= 0xFFFFu)
+      gr_fref_set_feature_value (fref, static_cast<gr_uint16> (features[i].value), feats);
   }
 
   hb_direction_t direction = buffer->props.direction;

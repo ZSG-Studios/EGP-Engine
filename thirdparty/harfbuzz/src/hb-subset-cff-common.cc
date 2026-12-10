@@ -171,14 +171,17 @@ serialize_fdselect_3_4 (hb_serialize_context_t *c,
   TRACE_SERIALIZE (this);
   FDSELECT3_4 *p = c->allocate_size<FDSELECT3_4> (size);
   if (unlikely (!p)) return_trace (false);
-  p->nRanges () = fdselect_ranges.length;
+  /* FDSelect3 has 16-bit glyph ids and counts: report overflow instead of
+   * writing truncated values. */
+  if (unlikely (!c->check_assign (p->nRanges (), fdselect_ranges.length, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+    return_trace (false);
   for (unsigned int i = 0; i < fdselect_ranges.length; i++)
   {
-    p->ranges[i].first = fdselect_ranges[i].glyph;
-    p->ranges[i].fd = fdselect_ranges[i].code;
+    if (unlikely (!c->check_assign (p->ranges[i].first, fdselect_ranges[i].glyph, HB_SERIALIZE_ERROR_INT_OVERFLOW) ||
+		  !c->check_assign (p->ranges[i].fd, fdselect_ranges[i].code, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
   }
-  p->sentinel () = num_glyphs;
-  return_trace (true);
+  return_trace (c->check_assign (p->sentinel (), num_glyphs, HB_SERIALIZE_ERROR_INT_OVERFLOW));
 }
 
 /* Serialize a subset FDSelect format planned above. */

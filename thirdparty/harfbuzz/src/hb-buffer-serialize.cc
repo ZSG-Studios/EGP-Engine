@@ -792,7 +792,15 @@ hb_buffer_deserialize_glyphs (hb_buffer_t *buffer,
   }
 
   if (buf_len == -1)
-    buf_len = strlen (buf);
+  {
+    size_t len = strlen (buf);
+    if (unlikely (len > INT_MAX))
+    {
+      *end_ptr = buf;
+      return false;
+    }
+    buf_len = static_cast<int> (len);
+  }
 
   if (!buf_len)
   {
@@ -863,7 +871,15 @@ hb_buffer_deserialize_unicode (hb_buffer_t *buffer,
   }
 
   if (buf_len == -1)
-    buf_len = strlen (buf);
+  {
+    size_t len = strlen (buf);
+    if (unlikely (len > INT_MAX))
+    {
+      *end_ptr = buf;
+      return false;
+    }
+    buf_len = static_cast<int> (len);
+  }
 
   if (!buf_len)
   {

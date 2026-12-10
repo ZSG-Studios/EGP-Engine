@@ -202,7 +202,7 @@ struct Ligature
     if (unlikely (!c->extend_min (this))) return_trace (false);
     if (unlikely (!c->check_assign (ligGlyph, ligature, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
       return_trace (false);
-    if (unlikely (!component.serialize (c, components))) return_trace (false);
+    if (unlikely (!serialize_glyph_array<typename Types::HBGlyphID> (c, component, components))) return_trace (false);
     return_trace (true);
   }
 

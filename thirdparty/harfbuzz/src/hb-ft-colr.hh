@@ -556,7 +556,10 @@ hb_ft_paint_glyph_colr (hb_font_t *font,
   FT_UInt  layer_color_index;
 
   (void) FT_Palette_Data_Get(ft_face, &palette_data);
-  (void) FT_Palette_Select(ft_face, palette_index, &palette);
+  /* FT_Palette_Select takes a 16-bit index; a larger one is invalid and
+   * gets the palette 0 fallback below, like any other invalid index. */
+  if (palette_index <= 0xFFFFu)
+    (void) FT_Palette_Select(ft_face, static_cast<FT_UShort> (palette_index), &palette);
   if (!palette)
   {
     // https://github.com/harfbuzz/harfbuzz/issues/5116

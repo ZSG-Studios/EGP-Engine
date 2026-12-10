@@ -142,7 +142,7 @@ struct Sequence
                   Iterator subst)
   {
     TRACE_SERIALIZE (this);
-    return_trace (substitute.serialize (c, subst));
+    return_trace (serialize_glyph_array<typename Types::HBGlyphID> (c, substitute, subst));
   }
 
   bool subset (hb_subset_context_t *c) const

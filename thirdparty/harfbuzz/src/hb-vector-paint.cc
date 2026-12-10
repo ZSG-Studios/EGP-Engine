@@ -651,14 +651,15 @@ hb_vector_paint_set_svg_prefix (hb_vector_paint_t *paint,
   paint->id_prefix_length = 0;
   if (prefix && *prefix)
   {
-    unsigned len = strlen (prefix);
-    char *copy = (char *) hb_malloc (len + 1);
+    size_t len = strlen (prefix);
+    /* id_prefix_length is unsigned: a longer prefix is dropped like a failed allocation. */
+    char *copy = len < UINT_MAX ? static_cast<char *> (hb_malloc (len + 1)) : nullptr;
     if (likely (copy))
     {
       hb_memcpy (copy, prefix, len);
       copy[len] = '\0';
       paint->id_prefix = copy;
-      paint->id_prefix_length = len;
+      paint->id_prefix_length = static_cast<unsigned> (len);
     }
   }
   hb_free (old);

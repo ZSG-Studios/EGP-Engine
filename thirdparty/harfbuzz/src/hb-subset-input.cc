@@ -623,10 +623,7 @@ hb_subset_axis_range_from_string (const char *str, int len,
                                   float *axis_max_value,
                                   float *axis_def_value)
 {
-  if (len < 0)
-    len = strlen (str);
-
-  const char *end = str + len;
+  const char *end = len < 0 ? str + strlen (str) : str + len;
   const char* part = strpbrk (str, ":");
   if (!part)
   {

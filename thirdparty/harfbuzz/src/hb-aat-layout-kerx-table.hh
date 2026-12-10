@@ -632,11 +632,16 @@ struct KerxSubTableFormat4
 	  }
 	  break;
 	}
-	o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
-	o.attach_chain() = (int) mark - (int) buffer->idx;
-	if (c->buffer_is_reversed)
-	  o.attach_chain() = -o.attach_chain();
-	buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
+	int chain = static_cast<int> (mark) - static_cast<int> (buffer->idx);
+	/* attach_chain is 16-bit; a mark farther away than that stays unattached. */
+	if (likely (chain == static_cast<int16_t> (chain)))
+	{
+	  o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
+	  o.attach_chain() = static_cast<int16_t> (chain);
+	  if (c->buffer_is_reversed)
+	    o.attach_chain() = -o.attach_chain();
+	  buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
+	}
       }
 
       if (entry.flags & Mark)

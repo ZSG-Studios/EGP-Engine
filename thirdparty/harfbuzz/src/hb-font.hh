@@ -680,7 +680,12 @@ struct hb_font_t
 				 hb_codepoint_t *glyph)
   {
     *glyph = 0;
-    if (len == -1) len = strlen (name);
+    if (len == -1)
+    {
+      size_t name_len = strlen (name);
+      if (unlikely (name_len > INT_MAX)) return false;
+      len = static_cast<int> (name_len);
+    }
     return klass->get.f.glyph_from_name (this, user_data,
 					 name, len,
 					 glyph,
@@ -1116,7 +1121,12 @@ struct hb_font_t
   {
     if (get_glyph_from_name (s, len, glyph)) return true;
 
-    if (len == -1) len = strlen (s);
+    if (len == -1)
+    {
+      size_t s_len = strlen (s);
+      if (unlikely (s_len > INT_MAX)) return false;
+      len = static_cast<int> (s_len);
+    }
 
     /* Straight glyph index. */
     if (hb_codepoint_parse (s, len, 10, glyph))

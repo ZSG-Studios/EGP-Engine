@@ -117,7 +117,7 @@ struct AlternateSet
                   Iterator alts)
   {
     TRACE_SERIALIZE (this);
-    return_trace (alternates.serialize (c, alts));
+    return_trace (serialize_glyph_array<typename Types::HBGlyphID> (c, alternates, alts));
   }
 
   bool subset (hb_subset_context_t *c) const

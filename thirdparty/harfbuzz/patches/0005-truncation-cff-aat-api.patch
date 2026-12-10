@@ -1,0 +1,380 @@
+diff --git a/thirdparty/harfbuzz/src/OT/Layout/GSUB/AlternateSet.hh b/thirdparty/harfbuzz/src/OT/Layout/GSUB/AlternateSet.hh
+index 9420f3460..68abcd48a 100644
+--- a/thirdparty/harfbuzz/src/OT/Layout/GSUB/AlternateSet.hh
++++ b/thirdparty/harfbuzz/src/OT/Layout/GSUB/AlternateSet.hh
+@@ -117,7 +117,7 @@ struct AlternateSet
+                   Iterator alts)
+   {
+     TRACE_SERIALIZE (this);
+-    return_trace (alternates.serialize (c, alts));
++    return_trace (serialize_glyph_array<typename Types::HBGlyphID> (c, alternates, alts));
+   }
+ 
+   bool subset (hb_subset_context_t *c) const
+diff --git a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Common.hh b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Common.hh
+index b849494d8..cee931a1a 100644
+--- a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Common.hh
++++ b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Common.hh
+@@ -12,6 +12,24 @@ template<typename Iterator>
+ static void SingleSubst_serialize (hb_serialize_context_t *c,
+                                    Iterator it);
+ 
++/* Serializes glyph ids into an array of GlyphID fields.  Every id must fit
++ * the field; one that does not is an overflow error, not a truncated id. */
++template <typename GlyphID, typename ArrayType, typename Iterator>
++static inline bool serialize_glyph_array (hb_serialize_context_t *c,
++                                          ArrayType &array,
++                                          Iterator glyphs)
++{
++  using glyph_t = typename GlyphID::type;
++  for (hb_codepoint_t g : glyphs)
++    if (unlikely (g != static_cast<glyph_t> (g)))
++    {
++      c->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
++      return false;
++    }
++  return array.serialize (c, + glyphs
++                             | hb_map ([] (hb_codepoint_t g) { return static_cast<glyph_t> (g); }));
++}
++
+ }
+ }
+ }
+diff --git a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Ligature.hh b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Ligature.hh
+index e6f65919c..807ce62e6 100644
+--- a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Ligature.hh
++++ b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Ligature.hh
+@@ -202,7 +202,7 @@ struct Ligature
+     if (unlikely (!c->extend_min (this))) return_trace (false);
+     if (unlikely (!c->check_assign (ligGlyph, ligature, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+       return_trace (false);
+-    if (unlikely (!component.serialize (c, components))) return_trace (false);
++    if (unlikely (!serialize_glyph_array<typename Types::HBGlyphID> (c, component, components))) return_trace (false);
+     return_trace (true);
+   }
+ 
+diff --git a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Sequence.hh b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Sequence.hh
+index 9c5dc864d..d41ff0e75 100644
+--- a/thirdparty/harfbuzz/src/OT/Layout/GSUB/Sequence.hh
++++ b/thirdparty/harfbuzz/src/OT/Layout/GSUB/Sequence.hh
+@@ -142,7 +142,7 @@ struct Sequence
+                   Iterator subst)
+   {
+     TRACE_SERIALIZE (this);
+-    return_trace (substitute.serialize (c, subst));
++    return_trace (serialize_glyph_array<typename Types::HBGlyphID> (c, substitute, subst));
+   }
+ 
+   bool subset (hb_subset_context_t *c) const
+diff --git a/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh b/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
+index 5d5b2e173..8bc13cfae 100644
+--- a/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
++++ b/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
+@@ -632,11 +632,16 @@ struct KerxSubTableFormat4
+ 	  }
+ 	  break;
+ 	}
+-	o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
+-	o.attach_chain() = (int) mark - (int) buffer->idx;
+-	if (c->buffer_is_reversed)
+-	  o.attach_chain() = -o.attach_chain();
+-	buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
++	int chain = static_cast<int> (mark) - static_cast<int> (buffer->idx);
++	/* attach_chain is 16-bit; a mark farther away than that stays unattached. */
++	if (likely (chain == static_cast<int16_t> (chain)))
++	{
++	  o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
++	  o.attach_chain() = static_cast<int16_t> (chain);
++	  if (c->buffer_is_reversed)
++	    o.attach_chain() = -o.attach_chain();
++	  buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
++	}
+       }
+ 
+       if (entry.flags & Mark)
+diff --git a/thirdparty/harfbuzz/src/hb-alloc-pool.hh b/thirdparty/harfbuzz/src/hb-alloc-pool.hh
+index effea78eb..c9b9ffa72 100644
+--- a/thirdparty/harfbuzz/src/hb-alloc-pool.hh
++++ b/thirdparty/harfbuzz/src/hb-alloc-pool.hh
+@@ -54,7 +54,8 @@ struct hb_alloc_pool_t
+     {
+       /* Big chunk, allocate separately.  */
+       hb_vector_t<char> chunk;
+-      if (unlikely (!chunk.resize (size))) return nullptr;
++      if (unlikely (size > INT_MAX)) return nullptr;
++      if (unlikely (!chunk.resize (static_cast<int> (size)))) return nullptr;
+       void *ret = chunk.arrayZ;
+       chunks.push (std::move (chunk));
+       if (chunks.in_error ()) return nullptr;
+diff --git a/thirdparty/harfbuzz/src/hb-blob.cc b/thirdparty/harfbuzz/src/hb-blob.cc
+index f5d4efd6c..637aa2645 100644
+--- a/thirdparty/harfbuzz/src/hb-blob.cc
++++ b/thirdparty/harfbuzz/src/hb-blob.cc
+@@ -663,6 +663,7 @@ _hb_blob_try_mmap (const char *file_name)
+   auto file_guard = hb_make_scope_guard ([&]() { hb_free (file); });
+ 
+   size_t size = strlen (file_name) + 1;
++  if (unlikely (size > INT_MAX)) return nullptr; /* MultiByteToWideChar takes an int size. */
+   wchar_t *wchar_file_name = (wchar_t *) hb_malloc (sizeof (wchar_t) * size);
+   if (unlikely (!wchar_file_name)) return nullptr;
+ 
+diff --git a/thirdparty/harfbuzz/src/hb-buffer-serialize.cc b/thirdparty/harfbuzz/src/hb-buffer-serialize.cc
+index 108f209c7..0dc259ff5 100644
+--- a/thirdparty/harfbuzz/src/hb-buffer-serialize.cc
++++ b/thirdparty/harfbuzz/src/hb-buffer-serialize.cc
+@@ -792,7 +792,15 @@ hb_buffer_deserialize_glyphs (hb_buffer_t *buffer,
+   }
+ 
+   if (buf_len == -1)
+-    buf_len = strlen (buf);
++  {
++    size_t len = strlen (buf);
++    if (unlikely (len > INT_MAX))
++    {
++      *end_ptr = buf;
++      return false;
++    }
++    buf_len = static_cast<int> (len);
++  }
+ 
+   if (!buf_len)
+   {
+@@ -863,7 +871,15 @@ hb_buffer_deserialize_unicode (hb_buffer_t *buffer,
+   }
+ 
+   if (buf_len == -1)
+-    buf_len = strlen (buf);
++  {
++    size_t len = strlen (buf);
++    if (unlikely (len > INT_MAX))
++    {
++      *end_ptr = buf;
++      return false;
++    }
++    buf_len = static_cast<int> (len);
++  }
+ 
+   if (!buf_len)
+   {
+diff --git a/thirdparty/harfbuzz/src/hb-common.cc b/thirdparty/harfbuzz/src/hb-common.cc
+index 26a2aba77..fc89359d3 100644
+--- a/thirdparty/harfbuzz/src/hb-common.cc
++++ b/thirdparty/harfbuzz/src/hb-common.cc
+@@ -906,10 +906,9 @@ hb_feature_from_string (const char *str, int len,
+ {
+   hb_feature_t feat;
+ 
+-  if (len < 0)
+-    len = strlen (str);
++  const char *end = len < 0 ? str + strlen (str) : str + len;
+ 
+-  if (likely (parse_one_feature (&str, str + len, &feat)))
++  if (likely (parse_one_feature (&str, end, &feat)))
+   {
+     if (feature)
+       *feature = feat;
+@@ -1021,10 +1020,9 @@ hb_variation_from_string (const char *str, int len,
+ {
+   hb_variation_t var;
+ 
+-  if (len < 0)
+-    len = strlen (str);
++  const char *end = len < 0 ? str + strlen (str) : str + len;
+ 
+-  if (likely (parse_one_variation (&str, str + len, &var)))
++  if (likely (parse_one_variation (&str, end, &var)))
+   {
+     if (variation)
+       *variation = var;
+diff --git a/thirdparty/harfbuzz/src/hb-font.hh b/thirdparty/harfbuzz/src/hb-font.hh
+index 82c6bf226..5e2519492 100644
+--- a/thirdparty/harfbuzz/src/hb-font.hh
++++ b/thirdparty/harfbuzz/src/hb-font.hh
+@@ -680,7 +680,12 @@ struct hb_font_t
+ 				 hb_codepoint_t *glyph)
+   {
+     *glyph = 0;
+-    if (len == -1) len = strlen (name);
++    if (len == -1)
++    {
++      size_t name_len = strlen (name);
++      if (unlikely (name_len > INT_MAX)) return false;
++      len = static_cast<int> (name_len);
++    }
+     return klass->get.f.glyph_from_name (this, user_data,
+ 					 name, len,
+ 					 glyph,
+@@ -1116,7 +1121,12 @@ struct hb_font_t
+   {
+     if (get_glyph_from_name (s, len, glyph)) return true;
+ 
+-    if (len == -1) len = strlen (s);
++    if (len == -1)
++    {
++      size_t s_len = strlen (s);
++      if (unlikely (s_len > INT_MAX)) return false;
++      len = static_cast<int> (s_len);
++    }
+ 
+     /* Straight glyph index. */
+     if (hb_codepoint_parse (s, len, 10, glyph))
+diff --git a/thirdparty/harfbuzz/src/hb-ft-colr.hh b/thirdparty/harfbuzz/src/hb-ft-colr.hh
+index 933d5894e..170c59910 100644
+--- a/thirdparty/harfbuzz/src/hb-ft-colr.hh
++++ b/thirdparty/harfbuzz/src/hb-ft-colr.hh
+@@ -556,7 +556,10 @@ hb_ft_paint_glyph_colr (hb_font_t *font,
+   FT_UInt  layer_color_index;
+ 
+   (void) FT_Palette_Data_Get(ft_face, &palette_data);
+-  (void) FT_Palette_Select(ft_face, palette_index, &palette);
++  /* FT_Palette_Select takes a 16-bit index; a larger one is invalid and
++   * gets the palette 0 fallback below, like any other invalid index. */
++  if (palette_index <= 0xFFFFu)
++    (void) FT_Palette_Select(ft_face, static_cast<FT_UShort> (palette_index), &palette);
+   if (!palette)
+   {
+     // https://github.com/harfbuzz/harfbuzz/issues/5116
+diff --git a/thirdparty/harfbuzz/src/hb-graphite2.cc b/thirdparty/harfbuzz/src/hb-graphite2.cc
+index c035543c1..bd1320219 100644
+--- a/thirdparty/harfbuzz/src/hb-graphite2.cc
++++ b/thirdparty/harfbuzz/src/hb-graphite2.cc
+@@ -247,8 +247,9 @@ _hb_graphite2_shape (hb_shape_plan_t    *shape_plan HB_UNUSED,
+   for (unsigned int i = 0; i < num_features; i++)
+   {
+     const gr_feature_ref *fref = gr_face_find_fref (grface, features[i].tag);
+-    if (fref)
+-      gr_fref_set_feature_value (fref, features[i].value, feats);
++    /* Graphite feature values are 16-bit; skip values it cannot hold. */
++    if (fref && features[i].value <= 0xFFFFu)
++      gr_fref_set_feature_value (fref, static_cast<gr_uint16> (features[i].value), feats);
+   }
+ 
+   hb_direction_t direction = buffer->props.direction;
+diff --git a/thirdparty/harfbuzz/src/hb-open-file.hh b/thirdparty/harfbuzz/src/hb-open-file.hh
+index 54ecefdf8..fee4911c4 100644
+--- a/thirdparty/harfbuzz/src/hb-open-file.hh
++++ b/thirdparty/harfbuzz/src/hb-open-file.hh
+@@ -235,7 +235,9 @@ struct TTCHeaderVersion1
+       if (unlikely (!table.sanitize_shallow (c)))
+ 	return_trace (false);
+       unsigned extra_size = version.major == 2 ? 12 : 0;
+-      if (unlikely (!c->check_range (&table, table.get_size () + extra_size)))
++      size_t range_size = table.get_size () + extra_size;
++      if (unlikely (range_size > UINT_MAX ||
++		    !c->check_range (&table, static_cast<unsigned> (range_size))))
+ 	return_trace (false);
+       const DirectoryList &table2 = StructAtOffset<DirectoryList> (&table,
+ 								   table.get_size () + extra_size);
+diff --git a/thirdparty/harfbuzz/src/hb-open-type.hh b/thirdparty/harfbuzz/src/hb-open-type.hh
+index b6dc5e1fa..dc4b5dfc5 100644
+--- a/thirdparty/harfbuzz/src/hb-open-type.hh
++++ b/thirdparty/harfbuzz/src/hb-open-type.hh
+@@ -1322,7 +1322,7 @@ struct CFFIndex
+ 
+     /* serialize CFFIndex header */
+     if (unlikely (!c->extend_min (this))) return_trace (false);
+-    this->count = hb_len (it);
++    if (unlikely (!c->check_assign (this->count, hb_len (it), HB_SERIALIZE_ERROR_INT_OVERFLOW))) return_trace (false);
+     if (!this->count) return_trace (true);
+     if (unlikely (!c->extend (this->offSize))) return_trace (false);
+     this->offSize = off_size;
+diff --git a/thirdparty/harfbuzz/src/hb-subset-cff-common.cc b/thirdparty/harfbuzz/src/hb-subset-cff-common.cc
+index 57206c608..04ce88f3e 100644
+--- a/thirdparty/harfbuzz/src/hb-subset-cff-common.cc
++++ b/thirdparty/harfbuzz/src/hb-subset-cff-common.cc
+@@ -171,14 +171,17 @@ serialize_fdselect_3_4 (hb_serialize_context_t *c,
+   TRACE_SERIALIZE (this);
+   FDSELECT3_4 *p = c->allocate_size<FDSELECT3_4> (size);
+   if (unlikely (!p)) return_trace (false);
+-  p->nRanges () = fdselect_ranges.length;
++  /* FDSelect3 has 16-bit glyph ids and counts: report overflow instead of
++   * writing truncated values. */
++  if (unlikely (!c->check_assign (p->nRanges (), fdselect_ranges.length, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
++    return_trace (false);
+   for (unsigned int i = 0; i < fdselect_ranges.length; i++)
+   {
+-    p->ranges[i].first = fdselect_ranges[i].glyph;
+-    p->ranges[i].fd = fdselect_ranges[i].code;
++    if (unlikely (!c->check_assign (p->ranges[i].first, fdselect_ranges[i].glyph, HB_SERIALIZE_ERROR_INT_OVERFLOW) ||
++		  !c->check_assign (p->ranges[i].fd, fdselect_ranges[i].code, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
++      return_trace (false);
+   }
+-  p->sentinel () = num_glyphs;
+-  return_trace (true);
++  return_trace (c->check_assign (p->sentinel (), num_glyphs, HB_SERIALIZE_ERROR_INT_OVERFLOW));
+ }
+ 
+ /* Serialize a subset FDSelect format planned above. */
+diff --git a/thirdparty/harfbuzz/src/hb-subset-cff2.cc b/thirdparty/harfbuzz/src/hb-subset-cff2.cc
+index 70b6b735c..3b9d0534a 100644
+--- a/thirdparty/harfbuzz/src/hb-subset-cff2.cc
++++ b/thirdparty/harfbuzz/src/hb-subset-cff2.cc
+@@ -274,6 +274,10 @@ struct cff2_instancing_plan_t
+     unsigned regions_offset = (unsigned) offset;
+     uint64_t total = offset + 4 + (uint64_t) new_regions.length * axis_tags.length * 6;
+     if (unlikely (total > 0xFFFFFFFFu)) return false;
++    /* VarData and region counts and region indexes are 16-bit fields.
++     * data_count is at most the source store's 16-bit VarData count, but
++     * splitting can grow the region list past what the format holds. */
++    if (unlikely (data_count > 0xFFFFu || new_regions.length > 0xFFFFu)) return false;
+ 
+     HBUINT16 *size_field = c->allocate_size<HBUINT16> (HBUINT16::static_size);
+     if (unlikely (!size_field)) return false;
+@@ -292,6 +296,7 @@ struct cff2_instancing_plan_t
+     {
+       if (!t.alive ()) continue;
+       unsigned k = t.region_indices.length;
++      if (unlikely (k > 0xFFFFu)) return false;
+       HBUINT16 *v = (HBUINT16 *) c->allocate_size<char> (6 + 2 * k);
+       if (unlikely (!v)) return false;
+       v[0] = 0;						/* itemCount */
+@@ -2007,7 +2012,9 @@ OT::cff2::accelerator_subset_t::serialize (hb_serialize_context_t *c,
+     TopDict &dict = cff2 + cff2->topDict;
+     cff2_top_dict_op_serializer_t topSzr;
+     if (unlikely (!dict.serialize (c, topDict, topSzr, plan.info))) return false;
+-    cff2->topDictSize = c->head - (const char *)&dict;
++    if (unlikely (!c->check_assign (cff2->topDictSize,
++				    static_cast<unsigned> (c->head - (const char *)&dict),
++				    HB_SERIALIZE_ERROR_INT_OVERFLOW))) return false;
+   }
+ 
+   /* global subrs */
+diff --git a/thirdparty/harfbuzz/src/hb-subset-input.cc b/thirdparty/harfbuzz/src/hb-subset-input.cc
+index 63ff893da..2c132fd4e 100644
+--- a/thirdparty/harfbuzz/src/hb-subset-input.cc
++++ b/thirdparty/harfbuzz/src/hb-subset-input.cc
+@@ -623,10 +623,7 @@ hb_subset_axis_range_from_string (const char *str, int len,
+                                   float *axis_max_value,
+                                   float *axis_def_value)
+ {
+-  if (len < 0)
+-    len = strlen (str);
+-
+-  const char *end = str + len;
++  const char *end = len < 0 ? str + strlen (str) : str + len;
+   const char* part = strpbrk (str, ":");
+   if (!part)
+   {
+diff --git a/thirdparty/harfbuzz/src/hb-vector-paint.cc b/thirdparty/harfbuzz/src/hb-vector-paint.cc
+index 054de8fe7..40dc6aebe 100644
+--- a/thirdparty/harfbuzz/src/hb-vector-paint.cc
++++ b/thirdparty/harfbuzz/src/hb-vector-paint.cc
+@@ -651,14 +651,15 @@ hb_vector_paint_set_svg_prefix (hb_vector_paint_t *paint,
+   paint->id_prefix_length = 0;
+   if (prefix && *prefix)
+   {
+-    unsigned len = strlen (prefix);
+-    char *copy = (char *) hb_malloc (len + 1);
++    size_t len = strlen (prefix);
++    /* id_prefix_length is unsigned: a longer prefix is dropped like a failed allocation. */
++    char *copy = len < UINT_MAX ? static_cast<char *> (hb_malloc (len + 1)) : nullptr;
+     if (likely (copy))
+     {
+       hb_memcpy (copy, prefix, len);
+       copy[len] = '\0';
+       paint->id_prefix = copy;
+-      paint->id_prefix_length = len;
++      paint->id_prefix_length = static_cast<unsigned> (len);
+     }
+   }
+   hb_free (old);

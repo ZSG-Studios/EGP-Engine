@@ -906,10 +906,9 @@ hb_feature_from_string (const char *str, int len,
 {
   hb_feature_t feat;
 
-  if (len < 0)
-    len = strlen (str);
+  const char *end = len < 0 ? str + strlen (str) : str + len;
 
-  if (likely (parse_one_feature (&str, str + len, &feat)))
+  if (likely (parse_one_feature (&str, end, &feat)))
   {
     if (feature)
       *feature = feat;
@@ -1021,10 +1020,9 @@ hb_variation_from_string (const char *str, int len,
 {
   hb_variation_t var;
 
-  if (len < 0)
-    len = strlen (str);
+  const char *end = len < 0 ? str + strlen (str) : str + len;
 
-  if (likely (parse_one_variation (&str, str + len, &var)))
+  if (likely (parse_one_variation (&str, end, &var)))
   {
     if (variation)
       *variation = var;

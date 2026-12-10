@@ -54,7 +54,8 @@ struct hb_alloc_pool_t
     {
       /* Big chunk, allocate separately.  */
       hb_vector_t<char> chunk;
-      if (unlikely (!chunk.resize (size))) return nullptr;
+      if (unlikely (size > INT_MAX)) return nullptr;
+      if (unlikely (!chunk.resize (static_cast<int> (size)))) return nullptr;
       void *ret = chunk.arrayZ;
       chunks.push (std::move (chunk));
       if (chunks.in_error ()) return nullptr;

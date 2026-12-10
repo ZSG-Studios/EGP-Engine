@@ -274,6 +274,10 @@ struct cff2_instancing_plan_t
     unsigned regions_offset = (unsigned) offset;
     uint64_t total = offset + 4 + (uint64_t) new_regions.length * axis_tags.length * 6;
     if (unlikely (total > 0xFFFFFFFFu)) return false;
+    /* VarData and region counts and region indexes are 16-bit fields.
+     * data_count is at most the source store's 16-bit VarData count, but
+     * splitting can grow the region list past what the format holds. */
+    if (unlikely (data_count > 0xFFFFu || new_regions.length > 0xFFFFu)) return false;
 
     HBUINT16 *size_field = c->allocate_size<HBUINT16> (HBUINT16::static_size);
     if (unlikely (!size_field)) return false;
@@ -292,6 +296,7 @@ struct cff2_instancing_plan_t
     {
       if (!t.alive ()) continue;
       unsigned k = t.region_indices.length;
+      if (unlikely (k > 0xFFFFu)) return false;
       HBUINT16 *v = (HBUINT16 *) c->allocate_size<char> (6 + 2 * k);
       if (unlikely (!v)) return false;
       v[0] = 0;						/* itemCount */
@@ -2007,7 +2012,9 @@ OT::cff2::accelerator_subset_t::serialize (hb_serialize_context_t *c,
     TopDict &dict = cff2 + cff2->topDict;
     cff2_top_dict_op_serializer_t topSzr;
     if (unlikely (!dict.serialize (c, topDict, topSzr, plan.info))) return false;
-    cff2->topDictSize = c->head - (const char *)&dict;
+    if (unlikely (!c->check_assign (cff2->topDictSize,
+				    static_cast<unsigned> (c->head - (const char *)&dict),
+				    HB_SERIALIZE_ERROR_INT_OVERFLOW))) return false;
   }
 
   /* global subrs */

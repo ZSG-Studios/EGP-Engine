@@ -235,7 +235,9 @@ struct TTCHeaderVersion1
       if (unlikely (!table.sanitize_shallow (c)))
 	return_trace (false);
       unsigned extra_size = version.major == 2 ? 12 : 0;
-      if (unlikely (!c->check_range (&table, table.get_size () + extra_size)))
+      size_t range_size = table.get_size () + extra_size;
+      if (unlikely (range_size > UINT_MAX ||
+		    !c->check_range (&table, static_cast<unsigned> (range_size))))
 	return_trace (false);
       const DirectoryList &table2 = StructAtOffset<DirectoryList> (&table,
 								   table.get_size () + extra_size);

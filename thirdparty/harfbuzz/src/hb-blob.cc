@@ -663,6 +663,7 @@ _hb_blob_try_mmap (const char *file_name)
   auto file_guard = hb_make_scope_guard ([&]() { hb_free (file); });
 
   size_t size = strlen (file_name) + 1;
+  if (unlikely (size > INT_MAX)) return nullptr; /* MultiByteToWideChar takes an int size. */
   wchar_t *wchar_file_name = (wchar_t *) hb_malloc (sizeof (wchar_t) * size);
   if (unlikely (!wchar_file_name)) return nullptr;
 
