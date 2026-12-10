@@ -36,6 +36,7 @@
 
 #include <Jolt/Jolt.h>
 
+#include <Jolt/Math/Trigonometry.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
 #include <cstdint>
@@ -162,7 +163,7 @@ void JoltProjectSettings2D::read_settings() {
 	const float body_pair_cache_distance = GLOBAL_GET("physics/jolt_physics_2d/simulation/body_pair_contact_cache_distance_threshold");
 	body_pair_cache_distance_sq = body_pair_cache_distance * body_pair_cache_distance;
 	const float body_pair_cache_angle = GLOBAL_GET("physics/jolt_physics_2d/simulation/body_pair_contact_cache_angle_threshold");
-	body_pair_cache_angle_cos_div2 = Math::cos(body_pair_cache_angle / 2.0f);
+	body_pair_cache_angle_cos_div2 = JPH::Cos(body_pair_cache_angle / 2.0f);
 	friction_mixing_rule = static_cast<MixingRule>(read_int_setting("physics/jolt_physics_2d/simulation/friction_mixing_rule", MIXING_RULE_GODOT, MIXING_RULE_ALTERNATIVE, friction_mixing_rule));
 	restitution_mixing_rule = static_cast<MixingRule>(read_int_setting("physics/jolt_physics_2d/simulation/restitution_mixing_rule", MIXING_RULE_GODOT, MIXING_RULE_ALTERNATIVE, restitution_mixing_rule));
 
@@ -172,7 +173,7 @@ void JoltProjectSettings2D::read_settings() {
 
 	collision_margin_fraction = GLOBAL_GET("physics/jolt_physics_2d/collisions/collision_margin_fraction");
 	const float active_edge_threshold = GLOBAL_GET("physics/jolt_physics_2d/collisions/active_edge_threshold");
-	active_edge_threshold_cos = Math::cos(active_edge_threshold);
+	active_edge_threshold_cos = JPH::Cos(active_edge_threshold);
 
 	joint_world_node = read_int_setting("physics/jolt_physics_2d/joints/world_node", 0, 1, joint_world_node);
 

@@ -122,7 +122,7 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_compound_shape(bool p_optimize) {
 			continue;
 		}
 
-		compound_shape_settings->AddShape(JoltConv2D::vec_to_jolt(sub_shape_transform.get_origin()), JoltConv2D::rot_to_jolt(sub_shape_transform.get_rotation()), jolt_sub_shape);
+		compound_shape_settings->AddShape(JoltConv2D::vec_to_jolt(sub_shape_transform.get_origin()), JoltConv2D::rot_to_jolt(JoltMath2D::get_rotation(sub_shape_transform)), jolt_sub_shape);
 	}
 
 	const JPH::ShapeSettings::ShapeResult shape_result = p_optimize ? static_compound_shape_settings.Create(space->get_temp_allocator()) : mutable_compound_shape_settings.Create();
@@ -142,7 +142,7 @@ JPH::ShapeRefC JoltShapedObject2D::_build_shape_in_object(const JoltShapeInstanc
 	const JPH::ShapeRefC built = p_shape.get_shape()->try_build_with_basis(full_transform, rotation);
 	ERR_FAIL_NULL_V_MSG(built, nullptr, vformat("Failed to build the shape at index %d in '%s' under the transform %s.", p_index, to_string(), String(full_transform)));
 
-	r_placement = Transform2D(rotation, full_transform.get_origin());
+	r_placement = JoltMath2D::make_transform(rotation, full_transform.get_origin());
 
 	// Without a scale or skew this is the shape's own build, which the instance has already tagged with its id.
 	const JPH::DecoratedShape *instance_shape = static_cast<const JPH::DecoratedShape *>(p_shape.get_jolt_ref());
@@ -202,8 +202,9 @@ void JoltShapedObject2D::_space_changing() {
 }
 
 Transform2D JoltShapedObject2D::_decompose(const Transform2D &p_transform, Transform2D &r_linear, const String &p_context) {
-	const Transform2D rotation_origin(p_transform.get_rotation(), p_transform.get_origin());
-	r_linear = Transform2D(-p_transform.get_rotation(), Vector2()) * Transform2D(p_transform.columns[0], p_transform.columns[1], Vector2());
+	const real_t rotation = JoltMath2D::get_rotation(p_transform);
+	const Transform2D rotation_origin = JoltMath2D::make_transform(rotation, p_transform.get_origin());
+	r_linear = JoltMath2D::make_transform(-rotation, Vector2()) * Transform2D(p_transform.columns[0], p_transform.columns[1], Vector2());
 
 	if (unlikely(Math::is_zero_approx(p_transform.determinant()))) {
 		WARN_PRINT(vformat("%s The transform has a zero scale (%v), which leaves no shape. A scale of (1, 1) is used instead.", p_context, p_transform.get_scale()));

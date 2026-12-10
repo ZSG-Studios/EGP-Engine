@@ -35,6 +35,7 @@
 #include "../jolt_physics_server_2d.h"
 #include "../jolt_project_settings_2d.h"
 #include "../misc/jolt_2d_units.h"
+#include "../misc/jolt_math_2d.h"
 #include "../objects/jolt_area_2d.h"
 #include "../objects/jolt_body_2d.h"
 #include "jolt_body_activation_listener_2d.h"
@@ -58,7 +59,7 @@ namespace {
 float calculate_baumgarte(real_t p_godot_bias, JPH::uint p_position_steps) {
 	const double bias = CLAMP(static_cast<double>(p_godot_bias), 0.0, 1.0);
 	const double steps = static_cast<double>(MAX(p_position_steps, 1u));
-	return static_cast<float>(1.0 - Math::pow(1.0 - bias, 1.0 / steps));
+	return static_cast<float>(1.0 - JoltMath2D::pow(1.0 - bias, 1.0 / steps));
 }
 
 struct JoltBodyPtrByBodyID2D {
@@ -324,7 +325,7 @@ void JoltSpace2D::_enforce_plane() {
 
 		// Keep only the twist about Z.
 		const JPH::Vec3 x_axis = rotation.RotateAxisX();
-		const float angle = Math::atan2(x_axis.GetY(), x_axis.GetX());
+		const float angle = JPH::ATan2(x_axis.GetY(), x_axis.GetX());
 
 		position.SetZ(0.0f);
 		body_iface.SetPositionAndRotation(body_id, position, JPH::Quat::sRotation(JPH::Vec3::sAxisZ(), angle), JPH::EActivation::DontActivate);

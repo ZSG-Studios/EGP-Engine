@@ -212,6 +212,8 @@ end
 
 -- Original MSVC contract: common conformance; C++-only language reporting.
 -- Never force .c units through /TP or send C++ reporting switches to C.
+-- /fp:precise is MSVC's default, named so it cannot drift: Jolt's JPH_CROSS_PLATFORM_DETERMINISTIC and the Jolt 2D
+-- server's JoltMath2D need no fused or reordered floating point (GCC gets -ffp-contract=off; PLAN-C D1).
 function msvc_flags()
-    return {cxflags={"/permissive-"},cxxflags={"/Zc:__cplusplus"},cflags={}}
+    return {cxflags={"/permissive-", "/fp:precise"},cxxflags={"/Zc:__cplusplus"},cflags={}}
 end

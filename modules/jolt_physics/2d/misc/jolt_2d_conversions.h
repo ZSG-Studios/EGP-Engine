@@ -31,6 +31,7 @@
 #pragma once
 
 #include "jolt_2d_units.h"
+#include "jolt_math_2d.h"
 
 #include "core/math/rect2.h"
 #include "core/math/transform_2d.h"
@@ -85,7 +86,7 @@ _FORCE_INLINE_ JPH::Quat rot_to_jolt(real_t p_angle) {
 
 _FORCE_INLINE_ real_t rot_to_godot(const JPH::Quat &p_rotation) {
 	const JPH::Vec3 x_axis = p_rotation.RotateAxisX();
-	return static_cast<real_t>(Math::atan2(x_axis.GetY(), x_axis.GetX()));
+	return JoltMath2D::atan2(x_axis.GetY(), x_axis.GetX());
 }
 
 // Angular velocity, torque and angular impulse are scalars about +Z. Angular velocity keeps its value; torque and
@@ -102,11 +103,11 @@ _FORCE_INLINE_ real_t angular_velocity_to_godot(const JPH::Vec3 &p_angular_veloc
 // first (shape instances keep the scale, skew is rejected with a warning).
 _FORCE_INLINE_ void transform_to_jolt(const Transform2D &p_transform, JPH::RVec3 &r_position, JPH::Quat &r_rotation) {
 	r_position = rvec_to_jolt(p_transform.get_origin());
-	r_rotation = rot_to_jolt(p_transform.get_rotation());
+	r_rotation = rot_to_jolt(JoltMath2D::get_rotation(p_transform));
 }
 
 _FORCE_INLINE_ Transform2D transform_to_godot(const JPH::RVec3 &p_position, const JPH::Quat &p_rotation) {
-	return Transform2D(rot_to_godot(p_rotation), vec_to_godot(p_position));
+	return JoltMath2D::make_transform(rot_to_godot(p_rotation), vec_to_godot(p_position));
 }
 
 // Axis-aligned bounds: the XY part in pixels.
