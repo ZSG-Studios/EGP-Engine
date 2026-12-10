@@ -19,7 +19,7 @@ void GroupFilter::SaveBinaryState(StreamOut &inStream) const
 	inStream.Write(GetRTTI()->GetHash());
 }
 
-void GroupFilter::RestoreBinaryState(StreamIn &inStream)
+void GroupFilter::RestoreBinaryState(StreamIn &/* inStream */)
 {
 	// RTTI hash is read in sRestoreFromBinaryState
 }

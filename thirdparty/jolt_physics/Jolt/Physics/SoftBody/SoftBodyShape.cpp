@@ -115,7 +115,7 @@ void SoftBodyShape::CollidePoint(Vec3Arg inPoint, const SubShapeIDCreator &inSub
 	sCollidePointUsingRayCast(*this, inPoint, inSubShapeIDCreator, ioCollector, inShapeFilter);
 }
 
-void SoftBodyShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const CollideSoftBodyVertexIterator &inVertices, uint inNumVertices, int inCollidingShapeIndex) const
+void SoftBodyShape::CollideSoftBodyVertices(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const CollideSoftBodyVertexIterator &/* inVertices */, uint /* inNumVertices */, int /* inCollidingShapeIndex */) const
 {
 	/* Not implemented */
 }
@@ -130,7 +130,7 @@ const PhysicsMaterial *SoftBodyShape::GetMaterial(const SubShapeID &inSubShapeID
 	return mSoftBodyMotionProperties->GetMaterials()[f.mMaterialIndex];
 }
 
-Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
 {
 	SubShapeID remainder;
 	uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), remainder);
@@ -146,7 +146,7 @@ Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inL
 	return (x2 - x1).Cross(x3 - x1).NormalizedOr(Vec3::sAxisY());
 }
 
-void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
 {
 	SubShapeID remainder;
 	uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), remainder);
@@ -159,7 +159,7 @@ void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg in
 		outVertices.push_back(inCenterOfMassTransform * (inScale * vertices[i].mPosition));
 }
 
-void SoftBodyShape::GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const
+void SoftBodyShape::GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const
 {
 	outSubmergedVolume = 0.0f;
 	outTotalVolume = mSoftBodyMotionProperties->GetVolume();
@@ -168,7 +168,7 @@ void SoftBodyShape::GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg
 
 #ifdef JPH_DEBUG_RENDERER
 
-void SoftBodyShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe) const
+void SoftBodyShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg /* inScale */, ColorArg inColor, bool /* inUseMaterialColors */, bool /* inDrawWireframe */) const
 {
 	const Array<SoftBodyVertex> &vertices = mSoftBodyMotionProperties->GetVertices();
 	for (const SoftBodyMotionProperties::Face &f : mSoftBodyMotionProperties->GetFaces())

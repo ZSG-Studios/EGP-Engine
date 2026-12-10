@@ -49,7 +49,7 @@ public:
 	/// You will receive a single callback for a soft body per simulation step for performance reasons, this callback will apply to all vertices in the soft body.
 	/// @param inSoftBody The soft body that collided. It is safe to access this as the soft body is only updated on the current thread.
 	/// @param inManifold The manifold that describes which vertices collide and with what body they collide. Other bodies may be modified by other threads during this callback.
-	virtual void					OnSoftBodyContactAdded([[maybe_unused]] const Body &inSoftBody, const SoftBodyManifold &inManifold) { /* Do nothing */ }
+	virtual void					OnSoftBodyContactAdded([[maybe_unused]] const Body &inSoftBody, const SoftBodyManifold &/* inManifold */) { /* Do nothing */ }
 };
 
 JPH_NAMESPACE_END

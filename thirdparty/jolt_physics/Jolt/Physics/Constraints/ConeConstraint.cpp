@@ -121,7 +121,7 @@ void ConeConstraint::CalculateRotationConstraintProperties(Mat44Arg inRotation1,
 		mAngleConstraintPart.Deactivate();
 }
 
-void ConeConstraint::SetupVelocityConstraint(float inDeltaTime)
+void ConeConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
 	Mat44 rotation2 = Mat44::sRotation(mBody2->GetRotation());
@@ -142,7 +142,7 @@ void ConeConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
 	mAngleConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
 }
 
-bool ConeConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool ConeConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	bool pos = mPointConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
 
@@ -153,7 +153,7 @@ bool ConeConstraint::SolveVelocityConstraint(float inDeltaTime)
 	return pos || rot;
 }
 
-bool ConeConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool ConeConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	mPointConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), mLocalSpacePosition1, *mBody2, Mat44::sRotation(mBody2->GetRotation()), mLocalSpacePosition2);
 	bool pos = mPointConstraintPart.SolvePositionConstraint(*mBody1, *mBody2, inBaumgarte);

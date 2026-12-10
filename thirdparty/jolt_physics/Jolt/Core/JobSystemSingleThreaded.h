@@ -39,12 +39,12 @@ protected:
 		JPH_OVERRIDE_NEW_DELETE
 
 		// See Barrier
-		virtual void		AddJob(const JobHandle &inJob) override			{ /* We don't need to track jobs */ }
-		virtual void		AddJobs(const JobHandle *inHandles, uint inNumHandles) override { /* We don't need to track jobs */ }
+		virtual void		AddJob(const JobHandle &/* inJob */) override			{ /* We don't need to track jobs */ }
+		virtual void		AddJobs(const JobHandle */* inHandles */, uint /* inNumHandles */) override { /* We don't need to track jobs */ }
 
 	protected:
 		/// Called by a Job to mark that it is finished
-		virtual void		OnJobFinished(Job *inJob) override				{ /* We don't need to track jobs */ }
+		virtual void		OnJobFinished(Job */* inJob */) override				{ /* We don't need to track jobs */ }
 	};
 
 	// See JobSystem

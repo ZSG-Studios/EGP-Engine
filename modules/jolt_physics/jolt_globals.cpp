@@ -51,7 +51,7 @@ void *jolt_alloc(size_t p_size) {
 	return Memory::alloc_static(p_size);
 }
 
-void *jolt_realloc(void *p_mem, size_t p_old_size, size_t p_new_size) {
+void *jolt_realloc(void *p_mem, size_t, size_t p_new_size) {
 	return Memory::realloc_static(p_mem, p_new_size);
 }
 

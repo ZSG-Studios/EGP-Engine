@@ -237,7 +237,7 @@ public:																												\
 		static JPH::RTTI rtti(#class_name, sizeof(class_name), []() -> void * { return new class_name; }, [](void *inObject) { delete (class_name *)inObject; }, &class_name::sCreateRTTI); \
 		return &rtti;																								\
 	}																												\
-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
+	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
 
 //////////////////////////////////////////////////////////////////////////////////////////
 // Same as above, but when you cannot insert the declaration in the class
@@ -247,7 +247,7 @@ public:																												\
 // JPH_DECLARE_RTTI_OUTSIDE_CLASS
 #define JPH_DECLARE_RTTI_OUTSIDE_CLASS(linkage, class_name)															\
 	linkage JPH::RTTI *			GetRTTIOfType(class_name *);														\
-	inline const JPH::RTTI *	GetRTTI(const class_name *inObject) { return GetRTTIOfType((class_name *)nullptr); }\
+	inline const JPH::RTTI *	GetRTTI(const class_name */* inObject */) { return GetRTTIOfType((class_name *)nullptr); }\
 	void						CreateRTTI##class_name(JPH::RTTI &inRTTI);											\
 
 // JPH_IMPLEMENT_RTTI_OUTSIDE_CLASS
@@ -257,7 +257,7 @@ public:																												\
 		static JPH::RTTI rtti((const char *)#class_name, sizeof(class_name), &JPH::RTTI::sCreateObjectInternal<class_name>, &JPH::RTTI::sDestructObjectInternal<class_name>, &CreateRTTI##class_name); \
 		return &rtti;																								\
 	}																												\
-	void						CreateRTTI##class_name(JPH::RTTI &inRTTI)
+	void						CreateRTTI##class_name([[maybe_unused]] JPH::RTTI &inRTTI)
 
 //////////////////////////////////////////////////////////////////////////////////////////
 // Same as above, but for classes that have virtual functions
@@ -291,7 +291,7 @@ public:																												\
 	{																												\
 		return JPH_RTTI(class_name)->CastTo((const void *)this, inRTTI);											\
 	}																												\
-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
+	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
 
 // JPH_DECLARE_RTTI_VIRTUAL_BASE - for concrete base class that has RTTI
 #define JPH_DECLARE_RTTI_VIRTUAL_BASE(linkage, class_name)															\
@@ -320,7 +320,7 @@ public:																												\
 	{																												\
 		return JPH_RTTI(class_name)->CastTo((const void *)this, inRTTI);											\
 	}																												\
-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
+	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
 
 // JPH_DECLARE_RTTI_ABSTRACT_BASE - for abstract base class that has RTTI
 #define JPH_DECLARE_RTTI_ABSTRACT_BASE(linkage, class_name)															\

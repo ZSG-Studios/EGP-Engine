@@ -58,12 +58,12 @@ JobSystem::Barrier *JobSystemSingleThreaded::CreateBarrier()
 	return &mDummyBarrier;
 }
 
-void JobSystemSingleThreaded::DestroyBarrier(Barrier *inBarrier)
+void JobSystemSingleThreaded::DestroyBarrier(Barrier */* inBarrier */)
 {
 	// There's nothing to do here, the barrier is just a dummy
 }
 
-void JobSystemSingleThreaded::WaitForJobs(Barrier *inBarrier)
+void JobSystemSingleThreaded::WaitForJobs(Barrier */* inBarrier */)
 {
 	// There's nothing to do here, the barrier is just a dummy, we just execute the jobs immediately
 }

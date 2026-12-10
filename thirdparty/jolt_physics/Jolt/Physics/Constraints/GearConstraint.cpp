@@ -74,7 +74,7 @@ void GearConstraint::CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Ar
 	mGearConstraintPart.CalculateConstraintProperties(*mBody1, mWorldSpaceHingeAxis1, *mBody2, mWorldSpaceHingeAxis2, mRatio);
 }
 
-void GearConstraint::SetupVelocityConstraint(float inDeltaTime)
+void GearConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	// Calculate constraint properties that are constant while bodies don't move
 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
@@ -93,12 +93,12 @@ void GearConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
 	mGearConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
 }
 
-bool GearConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool GearConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	return mGearConstraintPart.SolveVelocityConstraint(*mBody1, mWorldSpaceHingeAxis1, *mBody2, mWorldSpaceHingeAxis2, mRatio);
 }
 
-bool GearConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool GearConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	if (mGear1Constraint == nullptr || mGear2Constraint == nullptr)
 		return false;

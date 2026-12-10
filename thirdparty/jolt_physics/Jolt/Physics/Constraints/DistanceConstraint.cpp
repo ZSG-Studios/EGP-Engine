@@ -171,7 +171,7 @@ void DistanceConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRat
 	mAxisConstraint.WarmStart(*mBody1, *mBody2, mWorldSpaceNormal, inWarmStartImpulseRatio);
 }
 
-bool DistanceConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool DistanceConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	if (mAxisConstraint.IsActive())
 		return mAxisConstraint.SolveVelocityConstraint(*mBody1, *mBody2, mWorldSpaceNormal, mMinLambda, mMaxLambda);

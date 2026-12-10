@@ -590,7 +590,7 @@ bool VehicleConstraint::SolveVelocityConstraint(float inDeltaTime)
 	return impulse;
 }
 
-bool VehicleConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool VehicleConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	bool impulse = false;
 
@@ -637,7 +637,7 @@ void VehicleConstraint::DrawConstraint(DebugRenderer *inRenderer) const
 	mController->Draw(inRenderer);
 }
 
-void VehicleConstraint::DrawConstraintLimits(DebugRenderer *inRenderer) const
+void VehicleConstraint::DrawConstraintLimits(DebugRenderer */* inRenderer */) const
 {
 }
 

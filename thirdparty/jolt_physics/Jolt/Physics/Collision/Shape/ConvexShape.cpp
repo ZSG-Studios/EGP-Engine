@@ -329,7 +329,7 @@ public:
 	size_t				mCurrentVertex = 0;
 };
 
-void ConvexShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+void ConvexShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
 {
 	static_assert(sizeof(CSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 	JPH_ASSERT(IsAligned(&ioContext, alignof(CSGetTrianglesContext)));
@@ -547,7 +547,7 @@ void ConvexShape::SaveMaterialState(PhysicsMaterialList &outMaterials) const
 	outMaterials.push_back(mMaterial);
 }
 
-void ConvexShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, uint inNumMaterials)
+void ConvexShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, [[maybe_unused]] uint inNumMaterials)
 {
 	JPH_ASSERT(inNumMaterials == 1);
 	mMaterial = inMaterials[0];

@@ -1153,13 +1153,13 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
 		}
 
 		/// Returns true if this node / body should be visited, false if no hit can be generated
-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
+		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
 		{
 			return true;
 		}
 
 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
+		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
 		{
 			// Test the box vs 4 boxes
 			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
@@ -1167,7 +1167,7 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
 		}
 
 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
+		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
 		{
 			// Store potential hit with body
 			mCollector.AddHit(inBodyID);
@@ -1210,13 +1210,13 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
 		}
 
 		/// Returns true if this node / body should be visited, false if no hit can be generated
-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
+		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
 		{
 			return true;
 		}
 
 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
+		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
 		{
 			// Test 4 boxes vs sphere
 			UVec4 hitting = AABox4VsSphere(mCenterX, mCenterY, mCenterZ, mRadiusSq, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
@@ -1224,7 +1224,7 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
 		}
 
 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
+		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
 		{
 			// Store potential hit with body
 			mCollector.AddHit(inBodyID);
@@ -1267,13 +1267,13 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
 		}
 
 		/// Returns true if this node / body should be visited, false if no hit can be generated
-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
+		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
 		{
 			return true;
 		}
 
 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
+		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
 		{
 			// Test if point overlaps with box
 			UVec4 hitting = AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
@@ -1281,7 +1281,7 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
 		}
 
 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
+		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
 		{
 			// Store potential hit with body
 			mCollector.AddHit(inBodyID);
@@ -1321,13 +1321,13 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
 		}
 
 		/// Returns true if this node / body should be visited, false if no hit can be generated
-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
+		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
 		{
 			return true;
 		}
 
 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
+		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
 		{
 			// Test if point overlaps with box
 			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
@@ -1335,7 +1335,7 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
 		}
 
 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
+		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
 		{
 			// Store potential hit with body
 			mCollector.AddHit(inBodyID);

@@ -168,7 +168,7 @@ bool TrackedVehicleController::AllowSleep() const
 		&& mEngine.AllowSleep();								// Engine is idling
 }
 
-void TrackedVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
+void TrackedVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
 {
 	Wheels &wheels = mConstraint.GetWheels();
 
@@ -207,7 +207,7 @@ void TrackedVehicleController::SyncLeftRightTracks()
 	}
 }
 
-void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
+void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
 {
 	JPH_PROFILE_FUNCTION();
 
@@ -348,7 +348,7 @@ void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inP
 	}
 }
 
-bool TrackedVehicleController::SolveLongitudinalAndLateralConstraints(float inDeltaTime)
+bool TrackedVehicleController::SolveLongitudinalAndLateralConstraints(float /* inDeltaTime */)
 {
 	bool impulse = false;
 

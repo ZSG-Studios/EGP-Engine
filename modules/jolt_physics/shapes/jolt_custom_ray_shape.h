@@ -76,7 +76,7 @@ public:
 
 	virtual JPH::MassProperties GetMassProperties() const override;
 
-	virtual JPH::Vec3 GetSurfaceNormal(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_local_surface_position) const override { return JPH::Vec3::sAxisZ(); }
+	virtual JPH::Vec3 GetSurfaceNormal(const JPH::SubShapeID &, JPH::Vec3Arg) const override { return JPH::Vec3::sAxisZ(); }
 
 	virtual void GetSubmergedVolume(JPH::Mat44Arg, JPH::Vec3Arg, const JPH::Plane &, float &p_total_volume, float &p_submerged_volume, JPH::Vec3 &p_center_of_buoyancy JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg)) const override {
 		p_total_volume = 0.0f;

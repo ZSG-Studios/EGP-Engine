@@ -107,7 +107,7 @@ MassProperties PlaneShape::GetMassProperties() const
 	return MassProperties();
 }
 
-void PlaneShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+void PlaneShape::GetSupportingFace(const SubShapeID &/* inSubShapeID */, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
 {
 	// Get the vertices of the plane
 	Vec3 vertices[4];
@@ -376,7 +376,7 @@ struct PlaneShape::PSGetTrianglesContext
 	bool	mDone = false;
 };
 
-void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
 {
 	static_assert(sizeof(PSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 	JPH_ASSERT(IsAligned(&ioContext, alignof(PSGetTrianglesContext)));
@@ -400,7 +400,7 @@ void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &
 		(com * vertices[i]).StoreFloat3(&context->mVertices[i]);
 }
 
-int PlaneShape::GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
+int PlaneShape::GetTrianglesNext(GetTrianglesContext &ioContext, [[maybe_unused]] int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
 {
 	static_assert(cGetTrianglesMinTrianglesRequested >= 2, "cGetTrianglesMinTrianglesRequested is too small");
 	JPH_ASSERT(inMaxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
@@ -504,7 +504,7 @@ void PlaneShape::SaveMaterialState(PhysicsMaterialList &outMaterials) const
 	outMaterials = { mMaterial };
 }
 
-void PlaneShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, uint inNumMaterials)
+void PlaneShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, [[maybe_unused]] uint inNumMaterials)
 {
 	JPH_ASSERT(inNumMaterials == 1);
 	mMaterial = inMaterials[0];

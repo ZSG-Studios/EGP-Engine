@@ -22,7 +22,7 @@ void PhysicsMaterial::SaveBinaryState(StreamOut &inStream) const
 	inStream.Write(GetRTTI()->GetHash());
 }
 
-void PhysicsMaterial::RestoreBinaryState(StreamIn &inStream)
+void PhysicsMaterial::RestoreBinaryState(StreamIn &/* inStream */)
 {
 	// RTTI hash is read in sRestoreFromBinaryState
 }

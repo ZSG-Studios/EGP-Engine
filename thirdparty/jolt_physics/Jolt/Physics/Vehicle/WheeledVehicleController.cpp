@@ -238,7 +238,7 @@ bool WheeledVehicleController::AllowSleep() const
 		&& mEngine.AllowSleep();								// Engine is idling
 }
 
-void WheeledVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
+void WheeledVehicleController::PreCollide([[maybe_unused]] float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
 {
 	JPH_PROFILE_FUNCTION();
 
@@ -263,7 +263,7 @@ void WheeledVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPh
 	}
 }
 
-void WheeledVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
+void WheeledVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
 {
 	JPH_PROFILE_FUNCTION();
 

@@ -148,6 +148,45 @@ index fe1eb1887..2bec5e8b9 100644
  JPH_CLANG_SUPPRESS_WARNING("-Wreserved-macro-identifier") // Complains about _WIN32_WINNT being reserved
  
  #ifndef WINVER
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.cpp b/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.cpp
+index 9c05354fc..78c6acdf7 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.cpp
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.cpp
+@@ -58,12 +58,12 @@ JobSystem::Barrier *JobSystemSingleThreaded::CreateBarrier()
+ 	return &mDummyBarrier;
+ }
+ 
+-void JobSystemSingleThreaded::DestroyBarrier(Barrier *inBarrier)
++void JobSystemSingleThreaded::DestroyBarrier(Barrier */* inBarrier */)
+ {
+ 	// There's nothing to do here, the barrier is just a dummy
+ }
+ 
+-void JobSystemSingleThreaded::WaitForJobs(Barrier *inBarrier)
++void JobSystemSingleThreaded::WaitForJobs(Barrier */* inBarrier */)
+ {
+ 	// There's nothing to do here, the barrier is just a dummy, we just execute the jobs immediately
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.h b/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.h
+index a6a4ec2f0..27779e792 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.h
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemSingleThreaded.h
+@@ -39,12 +39,12 @@ protected:
+ 		JPH_OVERRIDE_NEW_DELETE
+ 
+ 		// See Barrier
+-		virtual void		AddJob(const JobHandle &inJob) override			{ /* We don't need to track jobs */ }
+-		virtual void		AddJobs(const JobHandle *inHandles, uint inNumHandles) override { /* We don't need to track jobs */ }
++		virtual void		AddJob(const JobHandle &/* inJob */) override			{ /* We don't need to track jobs */ }
++		virtual void		AddJobs(const JobHandle */* inHandles */, uint /* inNumHandles */) override { /* We don't need to track jobs */ }
+ 
+ 	protected:
+ 		/// Called by a Job to mark that it is finished
+-		virtual void		OnJobFinished(Job *inJob) override				{ /* We don't need to track jobs */ }
++		virtual void		OnJobFinished(Job */* inJob */) override				{ /* We don't need to track jobs */ }
+ 	};
+ 
+ 	// See JobSystem
 diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp b/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp
 index f6413cfb5..46e4922e8 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp
@@ -160,6 +199,19 @@ index f6413cfb5..46e4922e8 100644
  
  		using SetThreadDescriptionFunc = HRESULT(WINAPI*)(HANDLE hThread, PCWSTR lpThreadDescription);
  		static SetThreadDescriptionFunc SetThreadDescription = reinterpret_cast<SetThreadDescriptionFunc>(GetProcAddress(GetModuleHandleW(L"Kernel32.dll"), "SetThreadDescription"));
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp
+index f28625635..b7ff37baf 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp
+@@ -119,7 +119,7 @@ void JobSystemWithBarrier::BarrierImpl::AddJobs(const JobHandle *inHandles, uint
+ 		mSemaphore.Release();
+ }
+ 
+-void JobSystemWithBarrier::BarrierImpl::OnJobFinished(Job *inJob)
++void JobSystemWithBarrier::BarrierImpl::OnJobFinished(Job */* inJob */)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
 diff --git a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp b/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
 index 6e642c4ea..eed37d627 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
@@ -178,6 +230,1040 @@ index 6e642c4ea..eed37d627 100644
  	return block;
  #endif
  }
+diff --git a/thirdparty/jolt_physics/Jolt/Core/RTTI.h b/thirdparty/jolt_physics/Jolt/Core/RTTI.h
+index 72f72935e..5d1d0cffc 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/RTTI.h
++++ b/thirdparty/jolt_physics/Jolt/Core/RTTI.h
+@@ -237,7 +237,7 @@ public:																												\
+ 		static JPH::RTTI rtti(#class_name, sizeof(class_name), []() -> void * { return new class_name; }, [](void *inObject) { delete (class_name *)inObject; }, &class_name::sCreateRTTI); \
+ 		return &rtti;																								\
+ 	}																												\
+-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
++	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
+ 
+ //////////////////////////////////////////////////////////////////////////////////////////
+ // Same as above, but when you cannot insert the declaration in the class
+@@ -247,7 +247,7 @@ public:																												\
+ // JPH_DECLARE_RTTI_OUTSIDE_CLASS
+ #define JPH_DECLARE_RTTI_OUTSIDE_CLASS(linkage, class_name)															\
+ 	linkage JPH::RTTI *			GetRTTIOfType(class_name *);														\
+-	inline const JPH::RTTI *	GetRTTI(const class_name *inObject) { return GetRTTIOfType((class_name *)nullptr); }\
++	inline const JPH::RTTI *	GetRTTI(const class_name */* inObject */) { return GetRTTIOfType((class_name *)nullptr); }\
+ 	void						CreateRTTI##class_name(JPH::RTTI &inRTTI);											\
+ 
+ // JPH_IMPLEMENT_RTTI_OUTSIDE_CLASS
+@@ -257,7 +257,7 @@ public:																												\
+ 		static JPH::RTTI rtti((const char *)#class_name, sizeof(class_name), &JPH::RTTI::sCreateObjectInternal<class_name>, &JPH::RTTI::sDestructObjectInternal<class_name>, &CreateRTTI##class_name); \
+ 		return &rtti;																								\
+ 	}																												\
+-	void						CreateRTTI##class_name(JPH::RTTI &inRTTI)
++	void						CreateRTTI##class_name([[maybe_unused]] JPH::RTTI &inRTTI)
+ 
+ //////////////////////////////////////////////////////////////////////////////////////////
+ // Same as above, but for classes that have virtual functions
+@@ -291,7 +291,7 @@ public:																												\
+ 	{																												\
+ 		return JPH_RTTI(class_name)->CastTo((const void *)this, inRTTI);											\
+ 	}																												\
+-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
++	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
+ 
+ // JPH_DECLARE_RTTI_VIRTUAL_BASE - for concrete base class that has RTTI
+ #define JPH_DECLARE_RTTI_VIRTUAL_BASE(linkage, class_name)															\
+@@ -320,7 +320,7 @@ public:																												\
+ 	{																												\
+ 		return JPH_RTTI(class_name)->CastTo((const void *)this, inRTTI);											\
+ 	}																												\
+-	void						class_name::sCreateRTTI(JPH::RTTI &inRTTI)											\
++	void						class_name::sCreateRTTI([[maybe_unused]] JPH::RTTI &inRTTI)											\
+ 
+ // JPH_DECLARE_RTTI_ABSTRACT_BASE - for abstract base class that has RTTI
+ #define JPH_DECLARE_RTTI_ABSTRACT_BASE(linkage, class_name)															\
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h b/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h
+index 64a22ed87..229d049ed 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h
+@@ -160,42 +160,42 @@ public:
+ 
+ 	/// Callback to adjust the velocity of a body as seen by the character. Can be adjusted to e.g. implement a conveyor belt or an inertial dampener system of a sci-fi space ship.
+ 	/// Note that inBody2 is locked during the callback so you can read its properties freely.
+-	virtual void						OnAdjustBodyVelocity(const CharacterVirtual *inCharacter, const Body &inBody2, Vec3 &ioLinearVelocity, Vec3 &ioAngularVelocity) { /* Do nothing, the linear and angular velocity are already filled in */ }
++	virtual void						OnAdjustBodyVelocity(const CharacterVirtual */* inCharacter */, const Body &/* inBody2 */, Vec3 &/* ioLinearVelocity */, Vec3 &/* ioAngularVelocity */) { /* Do nothing, the linear and angular velocity are already filled in */ }
+ 
+ 	/// Checks if a character can collide with specified body. Return true if the contact is valid.
+-	virtual bool						OnContactValidate(const CharacterVirtual *inCharacter, const CharacterContact &inContact) { return true; }
++	virtual bool						OnContactValidate(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */) { return true; }
+ 
+ 	/// Called whenever the character collides with a body for the first time.
+ 	/// @param inCharacter Character that is being solved
+ 	/// @param inContact Contact that we're colliding against
+ 	/// @param ioSettings Settings returned by the contact callback to indicate how the character should behave
+-	virtual void						OnContactAdded(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
++	virtual void						OnContactAdded(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
+ 
+ 	/// Called whenever the character persists colliding with a body.
+ 	/// @param inCharacter Character that is being solved
+ 	/// @param inContact Contact that we're colliding against
+ 	/// @param ioSettings Settings returned by the contact callback to indicate how the character should behave
+-	virtual void						OnContactPersisted(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
++	virtual void						OnContactPersisted(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
+ 
+ 	/// Called whenever the character loses contact with a body.
+ 	/// Note that there is no guarantee that the body or its sub shape still exists at this point. The body may have been deleted since the last update.
+ 	/// @param inCharacter Character that is being solved
+ 	/// @param inBodyID2 Body ID of body that is being hit
+ 	/// @param inSubShapeID2 Sub shape ID of shape that is being hit
+-	virtual void						OnContactRemoved(const CharacterVirtual *inCharacter, const BodyID &inBodyID2, const SubShapeID &inSubShapeID2) { /* Default do nothing */ }
++	virtual void						OnContactRemoved(const CharacterVirtual */* inCharacter */, const BodyID &/* inBodyID2 */, const SubShapeID &/* inSubShapeID2 */) { /* Default do nothing */ }
+ 
+ 	/// Same as OnContactValidate but when colliding with a CharacterVirtual
+-	virtual bool						OnCharacterContactValidate(const CharacterVirtual *inCharacter, const CharacterContact &inContact) { return true; }
++	virtual bool						OnCharacterContactValidate(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */) { return true; }
+ 
+ 	/// Same as OnContactAdded but when colliding with a CharacterVirtual
+-	virtual void						OnCharacterContactAdded(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
++	virtual void						OnCharacterContactAdded(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
+ 
+ 	/// Same as OnContactPersisted but when colliding with a CharacterVirtual
+-	virtual void						OnCharacterContactPersisted(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
++	virtual void						OnCharacterContactPersisted(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
+ 
+ 	/// Same as OnContactRemoved but when colliding with a CharacterVirtual
+ 	/// Note that inOtherCharacterID can be the ID of a character that has been deleted. This happens if the character was in contact with this character during the last update, but has been deleted since.
+-	virtual void						OnCharacterContactRemoved(const CharacterVirtual *inCharacter, const CharacterID &inOtherCharacterID, const SubShapeID &inSubShapeID2) { /* Default do nothing */ }
++	virtual void						OnCharacterContactRemoved(const CharacterVirtual */* inCharacter */, const CharacterID &/* inOtherCharacterID */, const SubShapeID &/* inSubShapeID2 */) { /* Default do nothing */ }
+ 
+ 	/// Called whenever a contact is being used by the solver. Allows the listener to override the resulting character velocity (e.g. by preventing sliding along certain surfaces).
+ 	/// @param inCharacter Character that is being solved
+@@ -207,10 +207,10 @@ public:
+ 	/// @param inContactMaterial Material of contact point
+ 	/// @param inCharacterVelocity World space velocity of the character prior to hitting this contact
+ 	/// @param ioNewCharacterVelocity Contains the calculated world space velocity of the character after hitting this contact, this velocity slides along the surface of the contact. Can be modified by the listener to provide an alternative velocity.
+-	virtual void						OnContactSolve(const CharacterVirtual *inCharacter, const BodyID &inBodyID2, const SubShapeID &inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, Vec3Arg inContactVelocity, const PhysicsMaterial *inContactMaterial, Vec3Arg inCharacterVelocity, Vec3 &ioNewCharacterVelocity) { /* Default do nothing */ }
++	virtual void						OnContactSolve(const CharacterVirtual */* inCharacter */, const BodyID &/* inBodyID2 */, const SubShapeID &/* inSubShapeID2 */, RVec3Arg /* inContactPosition */, Vec3Arg /* inContactNormal */, Vec3Arg /* inContactVelocity */, const PhysicsMaterial */* inContactMaterial */, Vec3Arg /* inCharacterVelocity */, Vec3 &/* ioNewCharacterVelocity */) { /* Default do nothing */ }
+ 
+ 	/// Same as OnContactSolve but when colliding with a CharacterVirtual
+-	virtual void						OnCharacterContactSolve(const CharacterVirtual *inCharacter, const CharacterVirtual *inOtherCharacter, const SubShapeID &inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, Vec3Arg inContactVelocity, const PhysicsMaterial *inContactMaterial, Vec3Arg inCharacterVelocity, Vec3 &ioNewCharacterVelocity) { /* Default do nothing */ }
++	virtual void						OnCharacterContactSolve(const CharacterVirtual */* inCharacter */, const CharacterVirtual */* inOtherCharacter */, const SubShapeID &/* inSubShapeID2 */, RVec3Arg /* inContactPosition */, Vec3Arg /* inContactNormal */, Vec3Arg /* inContactVelocity */, const PhysicsMaterial */* inContactMaterial */, Vec3Arg /* inCharacterVelocity */, Vec3 &/* ioNewCharacterVelocity */) { /* Default do nothing */ }
+ };
+ 
+ /// Interface class that allows a CharacterVirtual to check collision with other CharacterVirtual instances.
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp
+index 1317d1339..7388abf03 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp
+@@ -8,7 +8,7 @@
+ 
+ JPH_NAMESPACE_BEGIN
+ 
+-void BroadPhase::Init(BodyManager *inBodyManager, const BroadPhaseLayerInterface &inLayerInterface)
++void BroadPhase::Init(BodyManager *inBodyManager, const BroadPhaseLayerInterface &/* inLayerInterface */)
+ {
+ 	mBodyManager = inBodyManager;
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp
+index fc2332182..6a2ccfb0e 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp
+@@ -15,7 +15,7 @@
+ 
+ JPH_NAMESPACE_BEGIN
+ 
+-void BroadPhaseBruteForce::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddState inAddState)
++void BroadPhaseBruteForce::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddState /* inAddState */)
+ {
+ 	lock_guard lock(mMutex);
+ 
+@@ -75,17 +75,17 @@ void BroadPhaseBruteForce::RemoveBodies(BodyID *ioBodies, int inNumber)
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::NotifyBodiesAABBChanged(BodyID *ioBodies, int inNumber, bool inTakeLock)
++void BroadPhaseBruteForce::NotifyBodiesAABBChanged(BodyID */* ioBodies */, int /* inNumber */, bool /* inTakeLock */)
+ {
+ 	// Do nothing, we directly reference the body
+ }
+ 
+-void BroadPhaseBruteForce::NotifyBodiesLayerChanged(BodyID * ioBodies, int inNumber)
++void BroadPhaseBruteForce::NotifyBodiesLayerChanged(BodyID * /* ioBodies */, int /* inNumber */)
+ {
+ 	// Do nothing, we directly reference the body
+ }
+ 
+-void BroadPhaseBruteForce::CastRay(const RayCast &inRay, RayCastBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CastRay(const RayCast &inRay, RayCastBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -118,7 +118,7 @@ void BroadPhaseBruteForce::CastRay(const RayCast &inRay, RayCastBodyCollector &i
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -143,7 +143,7 @@ void BroadPhaseBruteForce::CollideAABox(const AABox &inBox, CollideShapeBodyColl
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -170,7 +170,7 @@ void BroadPhaseBruteForce::CollideSphere(Vec3Arg inCenter, float inRadius, Colli
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -195,7 +195,7 @@ void BroadPhaseBruteForce::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollect
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -220,7 +220,7 @@ void BroadPhaseBruteForce::CollideOrientedBox(const OrientedBox &inBox, CollideS
+ 	}
+ }
+ 
+-void BroadPhaseBruteForce::CastAABoxNoLock(const AABoxCast &inBox, CastShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &inBroadPhaseLayerFilter, const ObjectLayerFilter &inObjectLayerFilter) const
++void BroadPhaseBruteForce::CastAABoxNoLock(const AABoxCast &inBox, CastShapeBodyCollector &ioCollector, const BroadPhaseLayerFilter &/* inBroadPhaseLayerFilter */, const ObjectLayerFilter &inObjectLayerFilter) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+@@ -259,7 +259,7 @@ void BroadPhaseBruteForce::CastAABox(const AABoxCast &inBox, CastShapeBodyCollec
+ 	CastAABoxNoLock(inBox, ioCollector, inBroadPhaseLayerFilter, inObjectLayerFilter);
+ }
+ 
+-void BroadPhaseBruteForce::FindCollidingPairs(BodyID *ioActiveBodies, int inNumActiveBodies, float inSpeculativeContactDistance, const ObjectVsBroadPhaseLayerFilter &inObjectVsBroadPhaseLayerFilter, const ObjectLayerPairFilter &inObjectLayerPairFilter, BodyPairCollector &ioPairCollector) const
++void BroadPhaseBruteForce::FindCollidingPairs(BodyID *ioActiveBodies, int inNumActiveBodies, float inSpeculativeContactDistance, const ObjectVsBroadPhaseLayerFilter &/* inObjectVsBroadPhaseLayerFilter */, const ObjectLayerPairFilter &inObjectLayerPairFilter, BodyPairCollector &ioPairCollector) const
+ {
+ 	shared_lock lock(mMutex);
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp
+index db427e94f..1873523ec 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp
+@@ -209,7 +209,7 @@ BroadPhase::AddState BroadPhaseQuadTree::AddBodiesPrepare(BodyID *ioBodies, int
+ 	return state;
+ }
+ 
+-void BroadPhaseQuadTree::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddState inAddState)
++void BroadPhaseQuadTree::AddBodiesFinalize(BodyID */* ioBodies */, int inNumber, AddState inAddState)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+@@ -251,7 +251,7 @@ void BroadPhaseQuadTree::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddSt
+ 	delete [] state;
+ }
+ 
+-void BroadPhaseQuadTree::AddBodiesAbort(BodyID *ioBodies, int inNumber, AddState inAddState)
++void BroadPhaseQuadTree::AddBodiesAbort(BodyID */* ioBodies */, int inNumber, AddState inAddState)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
+index e2268c0b1..4a9b3c664 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
+@@ -1153,13 +1153,13 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
+ 		}
+ 
+ 		/// Returns true if this node / body should be visited, false if no hit can be generated
+-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
++		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
+ 		{
+ 			return true;
+ 		}
+ 
+ 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
+-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
++		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
+ 		{
+ 			// Test the box vs 4 boxes
+ 			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+@@ -1167,7 +1167,7 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
+ 		}
+ 
+ 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
+-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
++		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
+ 		{
+ 			// Store potential hit with body
+ 			mCollector.AddHit(inBodyID);
+@@ -1210,13 +1210,13 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
+ 		}
+ 
+ 		/// Returns true if this node / body should be visited, false if no hit can be generated
+-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
++		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
+ 		{
+ 			return true;
+ 		}
+ 
+ 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
+-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
++		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
+ 		{
+ 			// Test 4 boxes vs sphere
+ 			UVec4 hitting = AABox4VsSphere(mCenterX, mCenterY, mCenterZ, mRadiusSq, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+@@ -1224,7 +1224,7 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
+ 		}
+ 
+ 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
+-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
++		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
+ 		{
+ 			// Store potential hit with body
+ 			mCollector.AddHit(inBodyID);
+@@ -1267,13 +1267,13 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
+ 		}
+ 
+ 		/// Returns true if this node / body should be visited, false if no hit can be generated
+-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
++		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
+ 		{
+ 			return true;
+ 		}
+ 
+ 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
+-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
++		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
+ 		{
+ 			// Test if point overlaps with box
+ 			UVec4 hitting = AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+@@ -1281,7 +1281,7 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
+ 		}
+ 
+ 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
+-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
++		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
+ 		{
+ 			// Store potential hit with body
+ 			mCollector.AddHit(inBodyID);
+@@ -1321,13 +1321,13 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
+ 		}
+ 
+ 		/// Returns true if this node / body should be visited, false if no hit can be generated
+-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
++		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
+ 		{
+ 			return true;
+ 		}
+ 
+ 		/// Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.
+-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int inStackTop) const
++		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioChildNodeIDs, int /* inStackTop */) const
+ 		{
+ 			// Test if point overlaps with box
+ 			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+@@ -1335,7 +1335,7 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
+ 		}
+ 
+ 		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
+-		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int inStackTop)
++		JPH_INLINE void				VisitBody(const BodyID &inBodyID, int /* inStackTop */)
+ 		{
+ 			// Store potential hit with body
+ 			mCollector.AddHit(inBodyID);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h
+index 603eac2fb..a19fdecf7 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h
+@@ -75,7 +75,7 @@ public:
+ 	const TransformedShape *GetContext() const								{ return mContext; }
+ 
+ 	/// This function can be used to set some user data on the collision collector
+-	virtual void			SetUserData(uint64 inUserData)					{ /* Does nothing by default */ }
++	virtual void			SetUserData(uint64 /* inUserData */)					{ /* Does nothing by default */ }
+ 
+ 	/// This function will be called for every hit found, it's up to the application to decide how to store the hit
+ 	virtual void			AddHit(const ResultType &inResult) = 0;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/GroupFilter.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/GroupFilter.cpp
+index 80c7620fd..04c8dfd57 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/GroupFilter.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/GroupFilter.cpp
+@@ -19,7 +19,7 @@ void GroupFilter::SaveBinaryState(StreamOut &inStream) const
+ 	inStream.Write(GetRTTI()->GetHash());
+ }
+ 
+-void GroupFilter::RestoreBinaryState(StreamIn &inStream)
++void GroupFilter::RestoreBinaryState(StreamIn &/* inStream */)
+ {
+ 	// RTTI hash is read in sRestoreFromBinaryState
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/PhysicsMaterial.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/PhysicsMaterial.cpp
+index 17a982e74..e05cbb439 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/PhysicsMaterial.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/PhysicsMaterial.cpp
+@@ -22,7 +22,7 @@ void PhysicsMaterial::SaveBinaryState(StreamOut &inStream) const
+ 	inStream.Write(GetRTTI()->GetHash());
+ }
+ 
+-void PhysicsMaterial::RestoreBinaryState(StreamIn &inStream)
++void PhysicsMaterial::RestoreBinaryState(StreamIn &/* inStream */)
+ {
+ 	// RTTI hash is read in sRestoreFromBinaryState
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/BoxShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/BoxShape.cpp
+index 2375bc3b6..c189c96d5 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/BoxShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/BoxShape.cpp
+@@ -133,7 +133,7 @@ const ConvexShape::Support *BoxShape::GetSupportFunction(ESupportMode inMode, Su
+ 	return nullptr;
+ }
+ 
+-void BoxShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void BoxShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -153,7 +153,7 @@ MassProperties BoxShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 BoxShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 BoxShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -282,7 +282,7 @@ void BoxShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg
+ 		}
+ }
+ 
+-void BoxShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void BoxShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	new (&ioContext) GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, Mat44::sScale(mHalfExtent), sUnitBoxTriangles, std::size(sUnitBoxTriangles), GetMaterial());
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CapsuleShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CapsuleShape.cpp
+index 4d6db9637..173c50288 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CapsuleShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CapsuleShape.cpp
+@@ -175,7 +175,7 @@ const ConvexShape::Support *CapsuleShape::GetSupportFunction(ESupportMode inMode
+ 	return nullptr;
+ }
+ 
+-void CapsuleShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void CapsuleShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 	JPH_ASSERT(IsValidScale(inScale));
+@@ -248,7 +248,7 @@ MassProperties CapsuleShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 CapsuleShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 CapsuleShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -377,7 +377,7 @@ void CapsuleShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec
+ 		}
+ }
+ 
+-void CapsuleShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void CapsuleShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	JPH_ASSERT(IsValidScale(inScale));
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CompoundShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CompoundShape.h
+index 25b8c903e..37536954d 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CompoundShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CompoundShape.h
+@@ -119,10 +119,10 @@ public:
+ 	virtual void					TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector &ioCollector) const override;
+ 
+ 	// See Shape::GetTrianglesStart
+-	virtual void					GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
++	virtual void					GetTrianglesStart(GetTrianglesContext &/* ioContext */, const AABox &/* inBox */, Vec3Arg /* inPositionCOM */, QuatArg /* inRotation */, Vec3Arg /* inScale */) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
+ 
+ 	// See Shape::GetTrianglesNext
+-	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
++	virtual int						GetTrianglesNext(GetTrianglesContext &/* ioContext */, int /* inMaxTrianglesRequested */, Float3 */* outTriangleVertices */, const PhysicsMaterial **/* outMaterials */ = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
+ 
+ 	/// Get which sub shape's bounding boxes overlap with an axis aligned box
+ 	/// @param inBox The axis aligned box to test against (relative to the center of mass of this shape)
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp
+index ed9624f66..cda43117b 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp
+@@ -394,7 +394,7 @@ MassProperties ConvexHullShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 ConvexHullShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 ConvexHullShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -698,7 +698,7 @@ const ConvexShape::Support *ConvexHullShape::GetSupportFunction(ESupportMode inM
+ 	return nullptr;
+ }
+ 
+-void ConvexHullShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void ConvexHullShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -1213,7 +1213,7 @@ public:
+ 	size_t		mCurrentTriangle = 0;
+ };
+ 
+-void ConvexHullShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void ConvexHullShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	static_assert(sizeof(CHSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
+ 	JPH_ASSERT(IsAligned(&ioContext, alignof(CHSGetTrianglesContext)));
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexShape.cpp
+index 803ec0ec5..b43cdf49d 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ConvexShape.cpp
+@@ -329,7 +329,7 @@ public:
+ 	size_t				mCurrentVertex = 0;
+ };
+ 
+-void ConvexShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void ConvexShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	static_assert(sizeof(CSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
+ 	JPH_ASSERT(IsAligned(&ioContext, alignof(CSGetTrianglesContext)));
+@@ -547,7 +547,7 @@ void ConvexShape::SaveMaterialState(PhysicsMaterialList &outMaterials) const
+ 	outMaterials.push_back(mMaterial);
+ }
+ 
+-void ConvexShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, uint inNumMaterials)
++void ConvexShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, [[maybe_unused]] uint inNumMaterials)
+ {
+ 	JPH_ASSERT(inNumMaterials == 1);
+ 	mMaterial = inMaterials[0];
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CylinderShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CylinderShape.cpp
+index 3b208b222..49a6ae017 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CylinderShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/CylinderShape.cpp
+@@ -187,7 +187,7 @@ const ConvexShape::Support *CylinderShape::GetSupportFunction(ESupportMode inMod
+ 	return nullptr;
+ }
+ 
+-void CylinderShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void CylinderShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 	JPH_ASSERT(IsValidScale(inScale));
+@@ -256,7 +256,7 @@ MassProperties CylinderShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 CylinderShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 CylinderShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -367,7 +367,7 @@ void CylinderShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Ve
+ 		}
+ }
+ 
+-void CylinderShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void CylinderShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	Mat44 unit_cylinder_transform(Vec4(mRadius, 0, 0, 0), Vec4(0, mHalfHeight, 0, 0), Vec4(0, 0, mRadius, 0), Vec4(0, 0, 0, 1));
+ 	new (&ioContext) GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, unit_cylinder_transform, sUnitCylinderTriangles.data(), sUnitCylinderTriangles.size(), GetMaterial());
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/DecoratedShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/DecoratedShape.cpp
+index 339f78363..158a962d9 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/DecoratedShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/DecoratedShape.cpp
+@@ -65,7 +65,7 @@ void DecoratedShape::SaveSubShapeState(ShapeList &outSubShapes) const
+ 	outSubShapes.push_back(mInnerShape);
+ }
+ 
+-void DecoratedShape::RestoreSubShapeState(const ShapeRefC *inSubShapes, uint inNumShapes)
++void DecoratedShape::RestoreSubShapeState(const ShapeRefC *inSubShapes, [[maybe_unused]] uint inNumShapes)
+ {
+ 	JPH_ASSERT(inNumShapes == 1);
+ 	mInnerShape = inSubShapes[0];
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/EmptyShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/EmptyShape.h
+index cffc2f5c0..c8b39bdf2 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/EmptyShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/EmptyShape.h
+@@ -46,10 +46,10 @@ public:
+ 	float					GetInnerRadius() const override									{ return 0.0f; }
+ 	MassProperties			GetMassProperties() const override;
+ 	const PhysicsMaterial *	GetMaterial([[maybe_unused]] const SubShapeID &inSubShapeID) const override { return PhysicsMaterial::sDefault; }
+-	virtual Vec3			GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const override { return Vec3::sZero(); }
+-	virtual void			GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy
++	virtual Vec3			GetSurfaceNormal(const SubShapeID &/* inSubShapeID */, Vec3Arg /* inLocalSurfacePosition */) const override { return Vec3::sZero(); }
++	virtual void			GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy
+ #ifdef JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
+-		, RVec3Arg inBaseOffset
++		, RVec3Arg /* inBaseOffset */
+ #endif
+ 		) const override																	{ outTotalVolume = 0.0f; outSubmergedVolume = 0.0f; outCenterOfBuoyancy = Vec3::sZero(); }
+ #ifdef JPH_DEBUG_RENDERER
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp
+index dda764565..11fe9f429 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp
+@@ -1495,7 +1495,7 @@ const PhysicsMaterial *HeightFieldShape::GetMaterial(const SubShapeID &inSubShap
+ 	return GetMaterial(x, y);
+ }
+ 
+-Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
+ {
+ 	// Decode ID
+ 	uint x, y, triangle;
+@@ -1521,7 +1521,7 @@ Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg
+ 	return normal.Normalized();
+ }
+ 
+-void HeightFieldShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void HeightFieldShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	// Decode ID
+ 	uint x, y, triangle;
+@@ -1710,7 +1710,7 @@ void HeightFieldShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassT
+ 				return true;
+ 			}
+ 
+-			JPH_INLINE int			VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, [[maybe_unused]] int inStackTop) const
++			JPH_INLINE int			VisitRangeBlock(Vec4Arg /* inBoundsMinX */, Vec4Arg inBoundsMinY, Vec4Arg /* inBoundsMinZ */, Vec4Arg /* inBoundsMaxX */, Vec4Arg inBoundsMaxY, Vec4Arg /* inBoundsMaxZ */, UVec4 &ioProperties, [[maybe_unused]] int inStackTop) const
+ 			{
+ 				UVec4 valid = Vec4::sLessOrEqual(inBoundsMinY, inBoundsMaxY);
+ 				return CountAndSortTrues(valid, ioProperties);
+@@ -2248,7 +2248,7 @@ void HeightFieldShape::CastRay(const RayCast &inRay, const RayCastSettings &inRa
+ 	WalkHeightField(visitor);
+ }
+ 
+-void HeightFieldShape::CollidePoint(Vec3Arg inPoint, const SubShapeIDCreator &inSubShapeIDCreator, CollidePointCollector &ioCollector, const ShapeFilter &inShapeFilter) const
++void HeightFieldShape::CollidePoint(Vec3Arg /* inPoint */, const SubShapeIDCreator &/* inSubShapeIDCreator */, CollidePointCollector &/* ioCollector */, const ShapeFilter &/* inShapeFilter */) const
+ {
+ 	// A height field doesn't have volume, so we can't test insideness
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.h
+index c9bdc6055..43ace675a 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/HeightFieldShape.h
+@@ -162,7 +162,7 @@ public:
+ 	virtual void					GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const override;
+ 
+ 	// See Shape::GetSubmergedVolume
+-	virtual void					GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const override { JPH_ASSERT(false, "Not supported"); }
++	virtual void					GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &/* outTotalVolume */, float &/* outSubmergedVolume */, Vec3 &/* outCenterOfBuoyancy */ JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const override { JPH_ASSERT(false, "Not supported"); }
+ 
+ #ifdef JPH_DEBUG_RENDERER
+ 	// See Shape::Draw
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.cpp
+index 3c95a61af..f9b8d4844 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.cpp
+@@ -426,7 +426,7 @@ const PhysicsMaterial *MeshShape::GetMaterial(const SubShapeID &inSubShapeID) co
+ 	return mMaterials[GetMaterialIndex(inSubShapeID)];
+ }
+ 
+-Vec3 MeshShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 MeshShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
+ {
+ 	// Decode ID
+ 	const void *block_start;
+@@ -442,7 +442,7 @@ Vec3 MeshShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocal
+ 	return (v3 - v2).Cross(v1 - v2).Normalized();
+ }
+ 
+-void MeshShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void MeshShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	// Decode ID
+ 	const void *block_start;
+@@ -572,12 +572,12 @@ void MeshShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransfor
+ 				return false;
+ 			}
+ 
+-			JPH_INLINE bool		ShouldVisitNode(int inStackTop) const
++			JPH_INLINE bool		ShouldVisitNode(int /* inStackTop */) const
+ 			{
+ 				return true;
+ 			}
+ 
+-			JPH_INLINE int		VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int inStackTop)
++			JPH_INLINE int		VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int /* inStackTop */)
+ 			{
+ 				UVec4 valid = UVec4::sOr(UVec4::sOr(Vec4::sLess(inBoundsMinX, inBoundsMaxX), Vec4::sLess(inBoundsMinY, inBoundsMaxY)), Vec4::sLess(inBoundsMinZ, inBoundsMaxZ));
+ 				return CountAndSortTrues(valid, ioProperties);
+@@ -645,18 +645,18 @@ void MeshShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransfor
+ 				return false;
+ 			}
+ 
+-			JPH_INLINE bool		ShouldVisitNode(int inStackTop) const
++			JPH_INLINE bool		ShouldVisitNode(int /* inStackTop */) const
+ 			{
+ 				return true;
+ 			}
+ 
+-			JPH_INLINE int		VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int inStackTop)
++			JPH_INLINE int		VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int /* inStackTop */)
+ 			{
+ 				UVec4 valid = UVec4::sOr(UVec4::sOr(Vec4::sLess(inBoundsMinX, inBoundsMaxX), Vec4::sLess(inBoundsMinY, inBoundsMaxY)), Vec4::sLess(inBoundsMinZ, inBoundsMaxZ));
+ 				return CountAndSortTrues(valid, ioProperties);
+ 			}
+ 
+-			JPH_INLINE void		VisitTriangles(const TriangleCodec::DecodingContext &ioContext, const void *inTriangles, int inNumTriangles, uint32 inTriangleBlockID)
++			JPH_INLINE void		VisitTriangles(const TriangleCodec::DecodingContext &ioContext, const void *inTriangles, int inNumTriangles, uint32 /* inTriangleBlockID */)
+ 			{
+ 				// Decode vertices and flags
+ 				JPH_ASSERT(inNumTriangles <= MaxTrianglesPerLeaf);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.h
+index dc24b7a9e..bfc6ff0ad 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/MeshShape.h
+@@ -145,7 +145,7 @@ public:
+ 	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override;
+ 
+ 	// See Shape::GetSubmergedVolume
+-	virtual void					GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const override { JPH_ASSERT(false, "Not supported"); }
++	virtual void					GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &/* outTotalVolume */, float &/* outSubmergedVolume */, Vec3 &/* outCenterOfBuoyancy */ JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const override { JPH_ASSERT(false, "Not supported"); }
+ 
+ 	// See Shape
+ 	virtual void					SaveBinaryState(StreamOut &inStream) const override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h
+index 7ba6a5a7a..353357887 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h
+@@ -106,10 +106,10 @@ public:
+ 	virtual void					TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector &ioCollector) const override;
+ 
+ 	// See Shape::GetTrianglesStart
+-	virtual void					GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
++	virtual void					GetTrianglesStart(GetTrianglesContext &/* ioContext */, const AABox &/* inBox */, Vec3Arg /* inPositionCOM */, QuatArg /* inRotation */, Vec3Arg /* inScale */) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
+ 
+ 	// See Shape::GetTrianglesNext
+-	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
++	virtual int						GetTrianglesNext(GetTrianglesContext &/* ioContext */, int /* inMaxTrianglesRequested */, Float3 */* outTriangleVertices */, const PhysicsMaterial **/* outMaterials */ = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
+ 
+ 	// See Shape
+ 	virtual void					SaveBinaryState(StreamOut &inStream) const override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.cpp
+index 331c3b787..a3d97b430 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.cpp
+@@ -107,7 +107,7 @@ MassProperties PlaneShape::GetMassProperties() const
+ 	return MassProperties();
+ }
+ 
+-void PlaneShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void PlaneShape::GetSupportingFace(const SubShapeID &/* inSubShapeID */, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	// Get the vertices of the plane
+ 	Vec3 vertices[4];
+@@ -376,7 +376,7 @@ struct PlaneShape::PSGetTrianglesContext
+ 	bool	mDone = false;
+ };
+ 
+-void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	static_assert(sizeof(PSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
+ 	JPH_ASSERT(IsAligned(&ioContext, alignof(PSGetTrianglesContext)));
+@@ -400,7 +400,7 @@ void PlaneShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &
+ 		(com * vertices[i]).StoreFloat3(&context->mVertices[i]);
+ }
+ 
+-int PlaneShape::GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
++int PlaneShape::GetTrianglesNext(GetTrianglesContext &ioContext, [[maybe_unused]] int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
+ {
+ 	static_assert(cGetTrianglesMinTrianglesRequested >= 2, "cGetTrianglesMinTrianglesRequested is too small");
+ 	JPH_ASSERT(inMaxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+@@ -504,7 +504,7 @@ void PlaneShape::SaveMaterialState(PhysicsMaterialList &outMaterials) const
+ 	outMaterials = { mMaterial };
+ }
+ 
+-void PlaneShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, uint inNumMaterials)
++void PlaneShape::RestoreMaterialState(const PhysicsMaterialRefC *inMaterials, [[maybe_unused]] uint inNumMaterials)
+ {
+ 	JPH_ASSERT(inNumMaterials == 1);
+ 	mMaterial = inMaterials[0];
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.h
+index 4f65da3f1..104f13a86 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/PlaneShape.h
+@@ -71,10 +71,10 @@ public:
+ 	virtual MassProperties			GetMassProperties() const override;
+ 
+ 	// See Shape::GetMaterial
+-	virtual const PhysicsMaterial *	GetMaterial(const SubShapeID &inSubShapeID) const override	{ JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID"); return GetMaterial(); }
++	virtual const PhysicsMaterial *	GetMaterial([[maybe_unused]] const SubShapeID &inSubShapeID) const override	{ JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID"); return GetMaterial(); }
+ 
+ 	// See Shape::GetSurfaceNormal
+-	virtual Vec3					GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const override { JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID"); return mPlane.GetNormal(); }
++	virtual Vec3					GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const override { JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID"); return mPlane.GetNormal(); }
+ 
+ 	// See Shape::GetSupportingFace
+ 	virtual void					GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const override;
+@@ -101,7 +101,7 @@ public:
+ 	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override;
+ 
+ 	// See Shape::GetSubmergedVolume
+-	virtual void					GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const override { JPH_ASSERT(false, "Not supported"); }
++	virtual void					GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &/* outTotalVolume */, float &/* outSubmergedVolume */, Vec3 &/* outCenterOfBuoyancy */ JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const override { JPH_ASSERT(false, "Not supported"); }
+ 
+ 	// See Shape
+ 	virtual void					SaveBinaryState(StreamOut &inStream) const override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h
+index 2978a9559..f33934a15 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h
+@@ -107,10 +107,10 @@ public:
+ 	virtual void					TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector &ioCollector) const override;
+ 
+ 	// See Shape::GetTrianglesStart
+-	virtual void					GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
++	virtual void					GetTrianglesStart(GetTrianglesContext &/* ioContext */, const AABox &/* inBox */, Vec3Arg /* inPositionCOM */, QuatArg /* inRotation */, Vec3Arg /* inScale */) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
+ 
+ 	// See Shape::GetTrianglesNext
+-	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
++	virtual int						GetTrianglesNext(GetTrianglesContext &/* ioContext */, int /* inMaxTrianglesRequested */, Float3 */* outTriangleVertices */, const PhysicsMaterial **/* outMaterials */ = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
+ 
+ 	// See Shape
+ 	virtual void					SaveBinaryState(StreamOut &inStream) const override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ScaledShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ScaledShape.h
+index 6da92b6ed..7a4a5f091 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ScaledShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/ScaledShape.h
+@@ -105,10 +105,10 @@ public:
+ 	virtual void					TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector &ioCollector) const override;
+ 
+ 	// See Shape::GetTrianglesStart
+-	virtual void					GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
++	virtual void					GetTrianglesStart(GetTrianglesContext &/* ioContext */, const AABox &/* inBox */, Vec3Arg /* inPositionCOM */, QuatArg /* inRotation */, Vec3Arg /* inScale */) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
+ 
+ 	// See Shape::GetTrianglesNext
+-	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
++	virtual int						GetTrianglesNext(GetTrianglesContext &/* ioContext */, int /* inMaxTrianglesRequested */, Float3 */* outTriangleVertices */, const PhysicsMaterial **/* outMaterials */ = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
+ 
+ 	// See Shape
+ 	virtual void					SaveBinaryState(StreamOut &inStream) const override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/Shape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/Shape.cpp
+index b646b324c..2a29e2209 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/Shape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/Shape.cpp
+@@ -37,7 +37,7 @@ const Shape *Shape::GetLeafShape([[maybe_unused]] const SubShapeID &inSubShapeID
+ 	return this;
+ }
+ 
+-TransformedShape Shape::GetSubShapeTransformedShape(const SubShapeID &inSubShapeID, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, SubShapeID &outRemainder) const
++TransformedShape Shape::GetSubShapeTransformedShape(const SubShapeID &/* inSubShapeID */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, SubShapeID &outRemainder) const
+ {
+ 	// We have reached the leaf shape so there is no remainder
+ 	outRemainder = SubShapeID();
+@@ -48,7 +48,7 @@ TransformedShape Shape::GetSubShapeTransformedShape(const SubShapeID &inSubShape
+ 	return ts;
+ }
+ 
+-void Shape::CollectTransformedShapes(const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, const SubShapeIDCreator &inSubShapeIDCreator, TransformedShapeCollector &ioCollector, const ShapeFilter &inShapeFilter) const
++void Shape::CollectTransformedShapes(const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, const SubShapeIDCreator &inSubShapeIDCreator, TransformedShapeCollector &ioCollector, const ShapeFilter &inShapeFilter) const
+ {
+ 	// Test shape filter
+ 	if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/SphereShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/SphereShape.cpp
+index bae5f689d..6d0eb5d42 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/SphereShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/SphereShape.cpp
+@@ -83,7 +83,7 @@ public:
+ 		JPH_ASSERT(IsAligned(this, alignof(SphereNoConvex)));
+ 	}
+ 
+-	virtual Vec3	GetSupport(Vec3Arg inDirection) const override
++	virtual Vec3	GetSupport(Vec3Arg /* inDirection */) const override
+ 	{
+ 		return Vec3::sZero();
+ 	}
+@@ -155,7 +155,7 @@ MassProperties SphereShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 SphereShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 SphereShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -300,7 +300,7 @@ void SphereShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3
+ 		}
+ }
+ 
+-void SphereShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void SphereShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	float scaled_radius = GetScaledRadius(inScale);
+ 	new (&ioContext) GetTrianglesContextVertexList(inPositionCOM, inRotation, Vec3::sOne(), Mat44::sScale(scaled_radius), sUnitSphereTriangles.data(), sUnitSphereTriangles.size(), GetMaterial());
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/StaticCompoundShape.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/StaticCompoundShape.h
+index 509b33a5f..613cf666a 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/StaticCompoundShape.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/StaticCompoundShape.h
+@@ -75,12 +75,12 @@ private:
+ 	{
+ 		using GetIntersectingSubShapesVisitor<BoxType>::GetIntersectingSubShapesVisitor;
+ 
+-		JPH_INLINE bool				ShouldVisitNode(int inStackTop) const
++		JPH_INLINE bool				ShouldVisitNode(int /* inStackTop */) const
+ 		{
+ 			return true;
+ 		}
+ 
+-		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int inStackTop)
++		JPH_INLINE int				VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, int /* inStackTop */)
+ 		{
+ 			// Test if point overlaps with box
+ 			UVec4 collides = GetIntersectingSubShapesVisitor<BoxType>::TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp
+index 8938d81fb..a8fe26ec8 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp
+@@ -222,7 +222,7 @@ const ConvexShape::Support *TaperedCapsuleShape::GetSupportFunction(ESupportMode
+ 	return nullptr;
+ }
+ 
+-void TaperedCapsuleShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void TaperedCapsuleShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 	JPH_ASSERT(IsValidScale(inScale));
+@@ -285,7 +285,7 @@ MassProperties TaperedCapsuleShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 TaperedCapsuleShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 TaperedCapsuleShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp
+index 1426613da..03bbf475c 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp
+@@ -229,7 +229,7 @@ JPH_INLINE static Vec3 sCalculateSideNormal(Vec3Arg inNormalXZ, float inTop, flo
+ 	return Vec3(inNormalXZ.GetX(), tan_alpha, inNormalXZ.GetZ()).Normalized();
+ }
+ 
+-void TaperedCylinderShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void TaperedCylinderShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 	JPH_ASSERT(IsValidScale(inScale));
+@@ -353,7 +353,7 @@ MassProperties TaperedCylinderShape::GetMassProperties() const
+ 	return p;
+ }
+ 
+-Vec3 TaperedCylinderShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 TaperedCylinderShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -516,7 +516,7 @@ public:
+ 	uint		mProcessed = 0; // Which elements we processed, bit 0 = top, bit 1 = bottom, bit 2 = side
+ };
+ 
+-void TaperedCylinderShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void TaperedCylinderShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	static_assert(sizeof(TCSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
+ 	JPH_ASSERT(IsAligned(&ioContext, alignof(TCSGetTrianglesContext)));
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TriangleShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TriangleShape.cpp
+index cab2244fa..2af367d07 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TriangleShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/Shape/TriangleShape.cpp
+@@ -164,7 +164,7 @@ const ConvexShape::Support *TriangleShape::GetSupportFunction(ESupportMode inMod
+ 	return nullptr;
+ }
+ 
+-void TriangleShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void TriangleShape::GetSupportingFace([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -201,7 +201,7 @@ MassProperties TriangleShape::GetMassProperties() const
+ 	return MassProperties();
+ }
+ 
+-Vec3 TriangleShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 TriangleShape::GetSurfaceNormal([[maybe_unused]] const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
+ {
+ 	JPH_ASSERT(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+ 
+@@ -210,7 +210,7 @@ Vec3 TriangleShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inL
+ 	return len != 0.0f? cross / len : Vec3::sAxisY();
+ }
+ 
+-void TriangleShape::GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const
++void TriangleShape::GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const
+ {
+ 	// A triangle has no volume
+ 	outTotalVolume = outSubmergedVolume = 0.0f;
+@@ -269,7 +269,7 @@ void TriangleShape::CastRay(const RayCast &inRay, const RayCastSettings &inRayCa
+ 	}
+ }
+ 
+-void TriangleShape::CollidePoint(Vec3Arg inPoint, const SubShapeIDCreator &inSubShapeIDCreator, CollidePointCollector &ioCollector, const ShapeFilter &inShapeFilter) const
++void TriangleShape::CollidePoint(Vec3Arg /* inPoint */, const SubShapeIDCreator &/* inSubShapeIDCreator */, CollidePointCollector &/* ioCollector */, const ShapeFilter &/* inShapeFilter */) const
+ {
+ 	// Can't be inside a triangle
+ }
+@@ -339,7 +339,7 @@ public:
+ 	bool			mIsDone = false;
+ };
+ 
+-void TriangleShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
++void TriangleShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &/* inBox */, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const
+ {
+ 	static_assert(sizeof(TSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
+ 	JPH_ASSERT(IsAligned(&ioContext, alignof(TSGetTrianglesContext)));
+@@ -349,7 +349,7 @@ void TriangleShape::GetTrianglesStart(GetTrianglesContext &ioContext, const AABo
+ 	new (&ioContext) TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
+ }
+ 
+-int TriangleShape::GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
++int TriangleShape::GetTrianglesNext(GetTrianglesContext &ioContext, [[maybe_unused]] int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials) const
+ {
+ 	static_assert(cGetTrianglesMinTrianglesRequested >= 3, "cGetTrianglesMinTrianglesRequested is too small");
+ 	JPH_ASSERT(inMaxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConeConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConeConstraint.cpp
+index 9889fa643..4c7097652 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConeConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConeConstraint.cpp
+@@ -121,7 +121,7 @@ void ConeConstraint::CalculateRotationConstraintProperties(Mat44Arg inRotation1,
+ 		mAngleConstraintPart.Deactivate();
+ }
+ 
+-void ConeConstraint::SetupVelocityConstraint(float inDeltaTime)
++void ConeConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
+ 	Mat44 rotation2 = Mat44::sRotation(mBody2->GetRotation());
+@@ -142,7 +142,7 @@ void ConeConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+ 	mAngleConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
+ }
+ 
+-bool ConeConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool ConeConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	bool pos = mPointConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
+ 
+@@ -153,7 +153,7 @@ bool ConeConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	return pos || rot;
+ }
+ 
+-bool ConeConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool ConeConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	mPointConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), mLocalSpacePosition1, *mBody2, Mat44::sRotation(mBody2->GetRotation()), mLocalSpacePosition2);
+ 	bool pos = mPointConstraintPart.SolvePositionConstraint(*mBody1, *mBody2, inBaumgarte);
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h
 index 21ba4b651..d795711cd 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h
@@ -192,6 +1278,91 @@ index 21ba4b651..d795711cd 100644
  
  /// Class used in other constraint parts to calculate the required bias factor in the lagrange multiplier for creating springs
  class SpringPart
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp
+index fee8aed86..c3a8b2327 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp
+@@ -171,7 +171,7 @@ void DistanceConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRat
+ 	mAxisConstraint.WarmStart(*mBody1, *mBody2, mWorldSpaceNormal, inWarmStartImpulseRatio);
+ }
+ 
+-bool DistanceConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool DistanceConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	if (mAxisConstraint.IsActive())
+ 		return mAxisConstraint.SolveVelocityConstraint(*mBody1, *mBody2, mWorldSpaceNormal, mMinLambda, mMaxLambda);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/FixedConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/FixedConstraint.cpp
+index b06398516..82d065011 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/FixedConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/FixedConstraint.cpp
+@@ -121,7 +121,7 @@ void FixedConstraint::NotifyShapeChanged(const BodyID &inBodyID, Vec3Arg inDelta
+ 		mLocalSpacePosition2 -= inDeltaCOM;
+ }
+ 
+-void FixedConstraint::SetupVelocityConstraint(float inDeltaTime)
++void FixedConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	// Calculate constraint values that don't change when the bodies don't change position
+ 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
+@@ -143,7 +143,7 @@ void FixedConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+ 	mPointConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
+ }
+ 
+-bool FixedConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool FixedConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	// Solve rotation constraint
+ 	bool rot = mRotationConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
+@@ -154,7 +154,7 @@ bool FixedConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	return rot || pos;
+ }
+ 
+-bool FixedConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool FixedConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	// Solve rotation constraint
+ 	mRotationConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), *mBody2, Mat44::sRotation(mBody2->GetRotation()));
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.cpp
+index b2a7284c9..1aa24a49c 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.cpp
+@@ -74,7 +74,7 @@ void GearConstraint::CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Ar
+ 	mGearConstraintPart.CalculateConstraintProperties(*mBody1, mWorldSpaceHingeAxis1, *mBody2, mWorldSpaceHingeAxis2, mRatio);
+ }
+ 
+-void GearConstraint::SetupVelocityConstraint(float inDeltaTime)
++void GearConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	// Calculate constraint properties that are constant while bodies don't move
+ 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
+@@ -93,12 +93,12 @@ void GearConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+ 	mGearConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
+ }
+ 
+-bool GearConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool GearConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	return mGearConstraintPart.SolveVelocityConstraint(*mBody1, mWorldSpaceHingeAxis1, *mBody2, mWorldSpaceHingeAxis2, mRatio);
+ }
+ 
+-bool GearConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool GearConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	if (mGear1Constraint == nullptr || mGear2Constraint == nullptr)
+ 		return false;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.h
+index 134e74c7c..519b5c548 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/GearConstraint.h
+@@ -59,7 +59,7 @@ public:
+ 
+ 	// Generic interface of a constraint
+ 	virtual EConstraintSubType	GetSubType() const override								{ return EConstraintSubType::Gear; }
+-	virtual void				NotifyShapeChanged(const BodyID &inBodyID, Vec3Arg inDeltaCOM) override { /* Do nothing */ }
++	virtual void				NotifyShapeChanged(const BodyID &/* inBodyID */, Vec3Arg /* inDeltaCOM */) override { /* Do nothing */ }
+ 	virtual void				SetupVelocityConstraint(float inDeltaTime) override;
+ 	virtual void				ResetWarmStart() override;
+ 	virtual void				WarmStartVelocityConstraint(float inWarmStartImpulseRatio) override;
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp
 index 92bbc6193..67847d93c 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp
@@ -269,6 +1440,145 @@ index 8017b1d1c..edbc98fb3 100644
  
  protected:
  	// See: ConstraintSettings::RestoreBinaryState
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp
+index 132d3b25f..f9959716b 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp
+@@ -203,7 +203,7 @@ void PathConstraintPathHermite::GetIndexAndT(float inFraction, int &outIndex, fl
+ 	outT = t;
+ }
+ 
+-float PathConstraintPathHermite::GetClosestPoint(Vec3Arg inPosition, float inFractionHint) const
++float PathConstraintPathHermite::GetClosestPoint(Vec3Arg inPosition, float /* inFractionHint */) const
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PointConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PointConstraint.cpp
+index 74d0ecd7c..8e1a02a41 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PointConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PointConstraint.cpp
+@@ -92,7 +92,7 @@ void PointConstraint::CalculateConstraintProperties()
+ 	mPointConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), mLocalSpacePosition1, *mBody2, Mat44::sRotation(mBody2->GetRotation()), mLocalSpacePosition2);
+ }
+ 
+-void PointConstraint::SetupVelocityConstraint(float inDeltaTime)
++void PointConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	CalculateConstraintProperties();
+ }
+@@ -108,12 +108,12 @@ void PointConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+ 	mPointConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
+ }
+ 
+-bool PointConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool PointConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	return mPointConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
+ }
+ 
+-bool PointConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool PointConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	// Update constraint properties (bodies may have moved)
+ 	CalculateConstraintProperties();
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PulleyConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PulleyConstraint.cpp
+index 9d15c1d4d..03090356a 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PulleyConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PulleyConstraint.cpp
+@@ -138,7 +138,7 @@ void PulleyConstraint::CalculateConstraintProperties()
+ 	mIndependentAxisConstraintPart.CalculateConstraintProperties(*mBody1, *mBody2, r1, mWorldSpaceNormal1, r2, mWorldSpaceNormal2, mRatio);
+ }
+ 
+-void PulleyConstraint::SetupVelocityConstraint(float inDeltaTime)
++void PulleyConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	// Determine if the constraint is active
+ 	float current_length = CalculatePositionsNormalsAndLength();
+@@ -166,7 +166,7 @@ void PulleyConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio
+ 	mIndependentAxisConstraintPart.WarmStart(*mBody1, *mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, inWarmStartImpulseRatio);
+ }
+ 
+-bool PulleyConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool PulleyConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	if (mIndependentAxisConstraintPart.IsActive())
+ 		return mIndependentAxisConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, mMinLambda, mMaxLambda);
+@@ -174,7 +174,7 @@ bool PulleyConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 		return false;
+ }
+ 
+-bool PulleyConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool PulleyConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	// Calculate new length (bodies may have changed)
+ 	float current_length = CalculatePositionsNormalsAndLength();
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp
+index d0bcb62fe..59cdca44d 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp
+@@ -75,7 +75,7 @@ void RackAndPinionConstraint::CalculateConstraintProperties(Mat44Arg inRotation1
+ 	mRackAndPinionConstraintPart.CalculateConstraintProperties(*mBody1, mWorldSpaceHingeAxis, *mBody2, mWorldSpaceSliderAxis, mRatio);
+ }
+ 
+-void RackAndPinionConstraint::SetupVelocityConstraint(float inDeltaTime)
++void RackAndPinionConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	// Calculate constraint properties that are constant while bodies don't move
+ 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
+@@ -94,12 +94,12 @@ void RackAndPinionConstraint::WarmStartVelocityConstraint(float inWarmStartImpul
+ 	mRackAndPinionConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
+ }
+ 
+-bool RackAndPinionConstraint::SolveVelocityConstraint(float inDeltaTime)
++bool RackAndPinionConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
+ {
+ 	return mRackAndPinionConstraintPart.SolveVelocityConstraint(*mBody1, mWorldSpaceHingeAxis, *mBody2, mWorldSpaceSliderAxis, mRatio);
+ }
+ 
+-bool RackAndPinionConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool RackAndPinionConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	if (mRackConstraint == nullptr || mPinionConstraint == nullptr)
+ 		return false;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.h
+index f26af31f1..279dc2faa 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/RackAndPinionConstraint.h
+@@ -61,7 +61,7 @@ public:
+ 
+ 	// Generic interface of a constraint
+ 	virtual EConstraintSubType	GetSubType() const override												{ return EConstraintSubType::RackAndPinion; }
+-	virtual void				NotifyShapeChanged(const BodyID &inBodyID, Vec3Arg inDeltaCOM) override { /* Nothing */ }
++	virtual void				NotifyShapeChanged(const BodyID &/* inBodyID */, Vec3Arg /* inDeltaCOM */) override { /* Nothing */ }
+ 	virtual void				SetupVelocityConstraint(float inDeltaTime) override;
+ 	virtual void				ResetWarmStart() override;
+ 	virtual void				WarmStartVelocityConstraint(float inWarmStartImpulseRatio) override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/SixDOFConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/SixDOFConstraint.cpp
+index 89b2490b9..957acc317 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/SixDOFConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/SixDOFConstraint.cpp
+@@ -717,7 +717,7 @@ bool SixDOFConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	return impulse;
+ }
+ 
+-bool SixDOFConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool SixDOFConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	bool impulse = false;
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/SwingTwistConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/SwingTwistConstraint.cpp
+index bf57a92ac..f336a008c 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/SwingTwistConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/SwingTwistConstraint.cpp
+@@ -428,7 +428,7 @@ bool SwingTwistConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	return impulse;
+ }
+ 
+-bool SwingTwistConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool SwingTwistConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	bool impulse = false;
+ 
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp b/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp
 index 4910e3b9f..729d104bb 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp
@@ -291,6 +1601,68 @@ index 4910e3b9f..729d104bb 100644
  	{
  		if (!mConstraintManager.RestoreState(inStream))
  			return false;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyContactListener.h b/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyContactListener.h
+index 99dacd3ef..313ba7b24 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyContactListener.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyContactListener.h
+@@ -49,7 +49,7 @@ public:
+ 	/// You will receive a single callback for a soft body per simulation step for performance reasons, this callback will apply to all vertices in the soft body.
+ 	/// @param inSoftBody The soft body that collided. It is safe to access this as the soft body is only updated on the current thread.
+ 	/// @param inManifold The manifold that describes which vertices collide and with what body they collide. Other bodies may be modified by other threads during this callback.
+-	virtual void					OnSoftBodyContactAdded([[maybe_unused]] const Body &inSoftBody, const SoftBodyManifold &inManifold) { /* Do nothing */ }
++	virtual void					OnSoftBodyContactAdded([[maybe_unused]] const Body &inSoftBody, const SoftBodyManifold &/* inManifold */) { /* Do nothing */ }
+ };
+ 
+ JPH_NAMESPACE_END
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyShape.cpp b/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyShape.cpp
+index 01b3da9ea..7f8e4b328 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyShape.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/SoftBody/SoftBodyShape.cpp
+@@ -115,7 +115,7 @@ void SoftBodyShape::CollidePoint(Vec3Arg inPoint, const SubShapeIDCreator &inSub
+ 	sCollidePointUsingRayCast(*this, inPoint, inSubShapeIDCreator, ioCollector, inShapeFilter);
+ }
+ 
+-void SoftBodyShape::CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const CollideSoftBodyVertexIterator &inVertices, uint inNumVertices, int inCollidingShapeIndex) const
++void SoftBodyShape::CollideSoftBodyVertices(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const CollideSoftBodyVertexIterator &/* inVertices */, uint /* inNumVertices */, int /* inCollidingShapeIndex */) const
+ {
+ 	/* Not implemented */
+ }
+@@ -130,7 +130,7 @@ const PhysicsMaterial *SoftBodyShape::GetMaterial(const SubShapeID &inSubShapeID
+ 	return mSoftBodyMotionProperties->GetMaterials()[f.mMaterialIndex];
+ }
+ 
+-Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
++Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
+ {
+ 	SubShapeID remainder;
+ 	uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), remainder);
+@@ -146,7 +146,7 @@ Vec3 SoftBodyShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inL
+ 	return (x2 - x1).Cross(x3 - x1).NormalizedOr(Vec3::sAxisY());
+ }
+ 
+-void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
++void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+ {
+ 	SubShapeID remainder;
+ 	uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), remainder);
+@@ -159,7 +159,7 @@ void SoftBodyShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg in
+ 		outVertices.push_back(inCenterOfMassTransform * (inScale * vertices[i].mPosition));
+ }
+ 
+-void SoftBodyShape::GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg inBaseOffset)) const
++void SoftBodyShape::GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy JPH_IF_DEBUG_RENDERER(, RVec3Arg /* inBaseOffset */)) const
+ {
+ 	outSubmergedVolume = 0.0f;
+ 	outTotalVolume = mSoftBodyMotionProperties->GetVolume();
+@@ -168,7 +168,7 @@ void SoftBodyShape::GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg
+ 
+ #ifdef JPH_DEBUG_RENDERER
+ 
+-void SoftBodyShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe) const
++void SoftBodyShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg /* inScale */, ColorArg inColor, bool /* inUseMaterialColors */, bool /* inDrawWireframe */) const
+ {
+ 	const Array<SoftBodyVertex> &vertices = mSoftBodyMotionProperties->GetVertices();
+ 	for (const SoftBodyMotionProperties::Face &f : mSoftBodyMotionProperties->GetFaces())
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h b/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
 index c3bd47710..f00a747a6 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
@@ -320,3 +1692,161 @@ index c3bd47710..f00a747a6 100644
  /// Bitwise OR operator for EStateRecorderState
  constexpr EStateRecorderState operator | (EStateRecorderState inLHS, EStateRecorderState inRHS)
  {
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/TrackedVehicleController.cpp b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/TrackedVehicleController.cpp
+index 69acaa694..937157211 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/TrackedVehicleController.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/TrackedVehicleController.cpp
+@@ -168,7 +168,7 @@ bool TrackedVehicleController::AllowSleep() const
+ 		&& mEngine.AllowSleep();								// Engine is idling
+ }
+ 
+-void TrackedVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
++void TrackedVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
+ {
+ 	Wheels &wheels = mConstraint.GetWheels();
+ 
+@@ -207,7 +207,7 @@ void TrackedVehicleController::SyncLeftRightTracks()
+ 	}
+ }
+ 
+-void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
++void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+@@ -348,7 +348,7 @@ void TrackedVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inP
+ 	}
+ }
+ 
+-bool TrackedVehicleController::SolveLongitudinalAndLateralConstraints(float inDeltaTime)
++bool TrackedVehicleController::SolveLongitudinalAndLateralConstraints(float /* inDeltaTime */)
+ {
+ 	bool impulse = false;
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp
+index f126e9229..17f302a8c 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp
+@@ -102,7 +102,7 @@ bool VehicleCollisionTesterRay::Collide(PhysicsSystem &inPhysicsSystem, const Ve
+ 	return true;
+ }
+ 
+-void VehicleCollisionTesterRay::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
++void VehicleCollisionTesterRay::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+ {
+ 	// Recalculate the contact points assuming the contact point is on an infinite plane
+ 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();
+@@ -215,7 +215,7 @@ bool VehicleCollisionTesterCastSphere::Collide(PhysicsSystem &inPhysicsSystem, c
+ 	return true;
+ }
+ 
+-void VehicleCollisionTesterCastSphere::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
++void VehicleCollisionTesterCastSphere::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+ {
+ 	// Recalculate the contact points assuming the contact point is on an infinite plane
+ 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();
+@@ -328,7 +328,7 @@ bool VehicleCollisionTesterCastCylinder::Collide(PhysicsSystem &inPhysicsSystem,
+ 	return true;
+ }
+ 
+-void VehicleCollisionTesterCastCylinder::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
++void VehicleCollisionTesterCastCylinder::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+ {
+ 	// Recalculate the contact points assuming the contact point is on an infinite plane
+ 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.cpp
+index cf961ec3d..22d4cd7f3 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.cpp
+@@ -590,7 +590,7 @@ bool VehicleConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	return impulse;
+ }
+ 
+-bool VehicleConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
++bool VehicleConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
+ {
+ 	bool impulse = false;
+ 
+@@ -637,7 +637,7 @@ void VehicleConstraint::DrawConstraint(DebugRenderer *inRenderer) const
+ 	mController->Draw(inRenderer);
+ }
+ 
+-void VehicleConstraint::DrawConstraintLimits(DebugRenderer *inRenderer) const
++void VehicleConstraint::DrawConstraintLimits(DebugRenderer */* inRenderer */) const
+ {
+ }
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.h b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.h
+index 7aeca47dc..f83fe7f9b 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/VehicleConstraint.h
+@@ -184,7 +184,7 @@ public:
+ 
+ 	// Generic interface of a constraint
+ 	virtual bool				IsActive() const override					{ return mIsActive && mBody->IsInBroadPhase() && Constraint::IsActive(); }
+-	virtual void				NotifyShapeChanged(const BodyID &inBodyID, Vec3Arg inDeltaCOM) override { /* Do nothing */ }
++	virtual void				NotifyShapeChanged(const BodyID &/* inBodyID */, Vec3Arg /* inDeltaCOM */) override { /* Do nothing */ }
+ 	virtual void				SetupVelocityConstraint(float inDeltaTime) override;
+ 	virtual void				ResetWarmStart() override;
+ 	virtual void				WarmStartVelocityConstraint(float inWarmStartImpulseRatio) override;
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/WheeledVehicleController.cpp b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/WheeledVehicleController.cpp
+index 8f9448ede..2eb925cab 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Vehicle/WheeledVehicleController.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Vehicle/WheeledVehicleController.cpp
+@@ -238,7 +238,7 @@ bool WheeledVehicleController::AllowSleep() const
+ 		&& mEngine.AllowSleep();								// Engine is idling
+ }
+ 
+-void WheeledVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
++void WheeledVehicleController::PreCollide([[maybe_unused]] float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+@@ -263,7 +263,7 @@ void WheeledVehicleController::PreCollide(float inDeltaTime, PhysicsSystem &inPh
+ 	}
+ }
+ 
+-void WheeledVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &inPhysicsSystem)
++void WheeledVehicleController::PostCollide(float inDeltaTime, PhysicsSystem &/* inPhysicsSystem */)
+ {
+ 	JPH_PROFILE_FUNCTION();
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererRecorder.cpp b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererRecorder.cpp
+index 2e2591295..cdbcf298a 100644
+--- a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererRecorder.cpp
++++ b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererRecorder.cpp
+@@ -62,7 +62,7 @@ DebugRenderer::Batch DebugRendererRecorder::CreateTriangleBatch(const Vertex *in
+ 	return new BatchImpl(batch_id);
+ }
+ 
+-void DebugRendererRecorder::DrawGeometry(RMat44Arg inModelMatrix, const AABox &inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef &inGeometry, ECullMode inCullMode, ECastShadow inCastShadow, EDrawMode inDrawMode)
++void DebugRendererRecorder::DrawGeometry(RMat44Arg inModelMatrix, const AABox &/* inWorldSpaceBounds */, float /* inLODScaleSq */, ColorArg inModelColor, const GeometryRef &inGeometry, ECullMode inCullMode, ECastShadow inCastShadow, EDrawMode inDrawMode)
+ {
+ 	lock_guard lock(mMutex);
+ 
+diff --git a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.cpp b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.cpp
+index a404d95a0..c24181289 100644
+--- a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.cpp
++++ b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.cpp
+@@ -44,7 +44,7 @@ DebugRenderer::Batch DebugRendererSimple::CreateTriangleBatch(const Vertex *inVe
+ 	return batch;
+ }
+ 
+-void DebugRendererSimple::DrawGeometry(RMat44Arg inModelMatrix, const AABox &inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef &inGeometry, ECullMode inCullMode, ECastShadow inCastShadow, EDrawMode inDrawMode)
++void DebugRendererSimple::DrawGeometry(RMat44Arg inModelMatrix, const AABox &inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef &inGeometry, ECullMode /* inCullMode */, ECastShadow inCastShadow, EDrawMode inDrawMode)
+ {
+ 	// Figure out which LOD to use
+ 	const LOD *lod = inGeometry->mLODs.data();
+diff --git a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.h b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.h
+index 4a23ab758..924b997e4 100644
+--- a/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.h
++++ b/thirdparty/jolt_physics/Jolt/Renderer/DebugRendererSimple.h
+@@ -51,7 +51,7 @@ public:
+ 	}
+ 
+ 	/// Fallback implementation that uses DrawLine to draw a triangle (override this if you have a version that renders solid triangles)
+-	virtual void				DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow) override
++	virtual void				DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow /* inCastShadow */) override
+ 	{
+ 		DrawLine(inV1, inV2, inColor);
+ 		DrawLine(inV2, inV3, inColor);

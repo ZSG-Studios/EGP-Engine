@@ -160,42 +160,42 @@ public:
 
 	/// Callback to adjust the velocity of a body as seen by the character. Can be adjusted to e.g. implement a conveyor belt or an inertial dampener system of a sci-fi space ship.
 	/// Note that inBody2 is locked during the callback so you can read its properties freely.
-	virtual void						OnAdjustBodyVelocity(const CharacterVirtual *inCharacter, const Body &inBody2, Vec3 &ioLinearVelocity, Vec3 &ioAngularVelocity) { /* Do nothing, the linear and angular velocity are already filled in */ }
+	virtual void						OnAdjustBodyVelocity(const CharacterVirtual */* inCharacter */, const Body &/* inBody2 */, Vec3 &/* ioLinearVelocity */, Vec3 &/* ioAngularVelocity */) { /* Do nothing, the linear and angular velocity are already filled in */ }
 
 	/// Checks if a character can collide with specified body. Return true if the contact is valid.
-	virtual bool						OnContactValidate(const CharacterVirtual *inCharacter, const CharacterContact &inContact) { return true; }
+	virtual bool						OnContactValidate(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */) { return true; }
 
 	/// Called whenever the character collides with a body for the first time.
 	/// @param inCharacter Character that is being solved
 	/// @param inContact Contact that we're colliding against
 	/// @param ioSettings Settings returned by the contact callback to indicate how the character should behave
-	virtual void						OnContactAdded(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
+	virtual void						OnContactAdded(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
 
 	/// Called whenever the character persists colliding with a body.
 	/// @param inCharacter Character that is being solved
 	/// @param inContact Contact that we're colliding against
 	/// @param ioSettings Settings returned by the contact callback to indicate how the character should behave
-	virtual void						OnContactPersisted(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
+	virtual void						OnContactPersisted(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
 
 	/// Called whenever the character loses contact with a body.
 	/// Note that there is no guarantee that the body or its sub shape still exists at this point. The body may have been deleted since the last update.
 	/// @param inCharacter Character that is being solved
 	/// @param inBodyID2 Body ID of body that is being hit
 	/// @param inSubShapeID2 Sub shape ID of shape that is being hit
-	virtual void						OnContactRemoved(const CharacterVirtual *inCharacter, const BodyID &inBodyID2, const SubShapeID &inSubShapeID2) { /* Default do nothing */ }
+	virtual void						OnContactRemoved(const CharacterVirtual */* inCharacter */, const BodyID &/* inBodyID2 */, const SubShapeID &/* inSubShapeID2 */) { /* Default do nothing */ }
 
 	/// Same as OnContactValidate but when colliding with a CharacterVirtual
-	virtual bool						OnCharacterContactValidate(const CharacterVirtual *inCharacter, const CharacterContact &inContact) { return true; }
+	virtual bool						OnCharacterContactValidate(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */) { return true; }
 
 	/// Same as OnContactAdded but when colliding with a CharacterVirtual
-	virtual void						OnCharacterContactAdded(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
+	virtual void						OnCharacterContactAdded(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
 
 	/// Same as OnContactPersisted but when colliding with a CharacterVirtual
-	virtual void						OnCharacterContactPersisted(const CharacterVirtual *inCharacter, const CharacterContact &inContact, CharacterContactSettings &ioSettings) { /* Default do nothing */ }
+	virtual void						OnCharacterContactPersisted(const CharacterVirtual */* inCharacter */, const CharacterContact &/* inContact */, CharacterContactSettings &/* ioSettings */) { /* Default do nothing */ }
 
 	/// Same as OnContactRemoved but when colliding with a CharacterVirtual
 	/// Note that inOtherCharacterID can be the ID of a character that has been deleted. This happens if the character was in contact with this character during the last update, but has been deleted since.
-	virtual void						OnCharacterContactRemoved(const CharacterVirtual *inCharacter, const CharacterID &inOtherCharacterID, const SubShapeID &inSubShapeID2) { /* Default do nothing */ }
+	virtual void						OnCharacterContactRemoved(const CharacterVirtual */* inCharacter */, const CharacterID &/* inOtherCharacterID */, const SubShapeID &/* inSubShapeID2 */) { /* Default do nothing */ }
 
 	/// Called whenever a contact is being used by the solver. Allows the listener to override the resulting character velocity (e.g. by preventing sliding along certain surfaces).
 	/// @param inCharacter Character that is being solved
@@ -207,10 +207,10 @@ public:
 	/// @param inContactMaterial Material of contact point
 	/// @param inCharacterVelocity World space velocity of the character prior to hitting this contact
 	/// @param ioNewCharacterVelocity Contains the calculated world space velocity of the character after hitting this contact, this velocity slides along the surface of the contact. Can be modified by the listener to provide an alternative velocity.
-	virtual void						OnContactSolve(const CharacterVirtual *inCharacter, const BodyID &inBodyID2, const SubShapeID &inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, Vec3Arg inContactVelocity, const PhysicsMaterial *inContactMaterial, Vec3Arg inCharacterVelocity, Vec3 &ioNewCharacterVelocity) { /* Default do nothing */ }
+	virtual void						OnContactSolve(const CharacterVirtual */* inCharacter */, const BodyID &/* inBodyID2 */, const SubShapeID &/* inSubShapeID2 */, RVec3Arg /* inContactPosition */, Vec3Arg /* inContactNormal */, Vec3Arg /* inContactVelocity */, const PhysicsMaterial */* inContactMaterial */, Vec3Arg /* inCharacterVelocity */, Vec3 &/* ioNewCharacterVelocity */) { /* Default do nothing */ }
 
 	/// Same as OnContactSolve but when colliding with a CharacterVirtual
-	virtual void						OnCharacterContactSolve(const CharacterVirtual *inCharacter, const CharacterVirtual *inOtherCharacter, const SubShapeID &inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, Vec3Arg inContactVelocity, const PhysicsMaterial *inContactMaterial, Vec3Arg inCharacterVelocity, Vec3 &ioNewCharacterVelocity) { /* Default do nothing */ }
+	virtual void						OnCharacterContactSolve(const CharacterVirtual */* inCharacter */, const CharacterVirtual */* inOtherCharacter */, const SubShapeID &/* inSubShapeID2 */, RVec3Arg /* inContactPosition */, Vec3Arg /* inContactNormal */, Vec3Arg /* inContactVelocity */, const PhysicsMaterial */* inContactMaterial */, Vec3Arg /* inCharacterVelocity */, Vec3 &/* ioNewCharacterVelocity */) { /* Default do nothing */ }
 };
 
 /// Interface class that allows a CharacterVirtual to check collision with other CharacterVirtual instances.

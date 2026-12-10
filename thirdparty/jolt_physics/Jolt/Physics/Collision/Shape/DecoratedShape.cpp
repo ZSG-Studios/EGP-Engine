@@ -65,7 +65,7 @@ void DecoratedShape::SaveSubShapeState(ShapeList &outSubShapes) const
 	outSubShapes.push_back(mInnerShape);
 }
 
-void DecoratedShape::RestoreSubShapeState(const ShapeRefC *inSubShapes, uint inNumShapes)
+void DecoratedShape::RestoreSubShapeState(const ShapeRefC *inSubShapes, [[maybe_unused]] uint inNumShapes)
 {
 	JPH_ASSERT(inNumShapes == 1);
 	mInnerShape = inSubShapes[0];

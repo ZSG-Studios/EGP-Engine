@@ -138,7 +138,7 @@ void PulleyConstraint::CalculateConstraintProperties()
 	mIndependentAxisConstraintPart.CalculateConstraintProperties(*mBody1, *mBody2, r1, mWorldSpaceNormal1, r2, mWorldSpaceNormal2, mRatio);
 }
 
-void PulleyConstraint::SetupVelocityConstraint(float inDeltaTime)
+void PulleyConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	// Determine if the constraint is active
 	float current_length = CalculatePositionsNormalsAndLength();
@@ -166,7 +166,7 @@ void PulleyConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio
 	mIndependentAxisConstraintPart.WarmStart(*mBody1, *mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, inWarmStartImpulseRatio);
 }
 
-bool PulleyConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool PulleyConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	if (mIndependentAxisConstraintPart.IsActive())
 		return mIndependentAxisConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, mMinLambda, mMaxLambda);
@@ -174,7 +174,7 @@ bool PulleyConstraint::SolveVelocityConstraint(float inDeltaTime)
 		return false;
 }
 
-bool PulleyConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool PulleyConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	// Calculate new length (bodies may have changed)
 	float current_length = CalculatePositionsNormalsAndLength();

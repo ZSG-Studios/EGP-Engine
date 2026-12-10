@@ -428,7 +428,7 @@ bool SwingTwistConstraint::SolveVelocityConstraint(float inDeltaTime)
 	return impulse;
 }
 
-bool SwingTwistConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool SwingTwistConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	bool impulse = false;
 

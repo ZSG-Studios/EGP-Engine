@@ -92,7 +92,7 @@ void PointConstraint::CalculateConstraintProperties()
 	mPointConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), mLocalSpacePosition1, *mBody2, Mat44::sRotation(mBody2->GetRotation()), mLocalSpacePosition2);
 }
 
-void PointConstraint::SetupVelocityConstraint(float inDeltaTime)
+void PointConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	CalculateConstraintProperties();
 }
@@ -108,12 +108,12 @@ void PointConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
 	mPointConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
 }
 
-bool PointConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool PointConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	return mPointConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
 }
 
-bool PointConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool PointConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	// Update constraint properties (bodies may have moved)
 	CalculateConstraintProperties();

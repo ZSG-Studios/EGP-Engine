@@ -75,7 +75,7 @@ void RackAndPinionConstraint::CalculateConstraintProperties(Mat44Arg inRotation1
 	mRackAndPinionConstraintPart.CalculateConstraintProperties(*mBody1, mWorldSpaceHingeAxis, *mBody2, mWorldSpaceSliderAxis, mRatio);
 }
 
-void RackAndPinionConstraint::SetupVelocityConstraint(float inDeltaTime)
+void RackAndPinionConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	// Calculate constraint properties that are constant while bodies don't move
 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
@@ -94,12 +94,12 @@ void RackAndPinionConstraint::WarmStartVelocityConstraint(float inWarmStartImpul
 	mRackAndPinionConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
 }
 
-bool RackAndPinionConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool RackAndPinionConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	return mRackAndPinionConstraintPart.SolveVelocityConstraint(*mBody1, mWorldSpaceHingeAxis, *mBody2, mWorldSpaceSliderAxis, mRatio);
 }
 
-bool RackAndPinionConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool RackAndPinionConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	if (mRackConstraint == nullptr || mPinionConstraint == nullptr)
 		return false;

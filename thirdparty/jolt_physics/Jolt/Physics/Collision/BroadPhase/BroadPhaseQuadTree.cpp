@@ -209,7 +209,7 @@ BroadPhase::AddState BroadPhaseQuadTree::AddBodiesPrepare(BodyID *ioBodies, int 
 	return state;
 }
 
-void BroadPhaseQuadTree::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddState inAddState)
+void BroadPhaseQuadTree::AddBodiesFinalize(BodyID */* ioBodies */, int inNumber, AddState inAddState)
 {
 	JPH_PROFILE_FUNCTION();
 
@@ -251,7 +251,7 @@ void BroadPhaseQuadTree::AddBodiesFinalize(BodyID *ioBodies, int inNumber, AddSt
 	delete [] state;
 }
 
-void BroadPhaseQuadTree::AddBodiesAbort(BodyID *ioBodies, int inNumber, AddState inAddState)
+void BroadPhaseQuadTree::AddBodiesAbort(BodyID */* ioBodies */, int inNumber, AddState inAddState)
 {
 	JPH_PROFILE_FUNCTION();
 

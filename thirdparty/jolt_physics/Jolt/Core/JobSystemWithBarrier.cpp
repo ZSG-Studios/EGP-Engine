@@ -119,7 +119,7 @@ void JobSystemWithBarrier::BarrierImpl::AddJobs(const JobHandle *inHandles, uint
 		mSemaphore.Release();
 }
 
-void JobSystemWithBarrier::BarrierImpl::OnJobFinished(Job *inJob)
+void JobSystemWithBarrier::BarrierImpl::OnJobFinished(Job */* inJob */)
 {
 	JPH_PROFILE_FUNCTION();
 

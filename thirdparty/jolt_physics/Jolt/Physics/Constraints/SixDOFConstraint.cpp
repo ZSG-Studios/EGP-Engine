@@ -717,7 +717,7 @@ bool SixDOFConstraint::SolveVelocityConstraint(float inDeltaTime)
 	return impulse;
 }
 
-bool SixDOFConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool SixDOFConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	bool impulse = false;
 

@@ -102,7 +102,7 @@ bool VehicleCollisionTesterRay::Collide(PhysicsSystem &inPhysicsSystem, const Ve
 	return true;
 }
 
-void VehicleCollisionTesterRay::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+void VehicleCollisionTesterRay::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
 {
 	// Recalculate the contact points assuming the contact point is on an infinite plane
 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();
@@ -215,7 +215,7 @@ bool VehicleCollisionTesterCastSphere::Collide(PhysicsSystem &inPhysicsSystem, c
 	return true;
 }
 
-void VehicleCollisionTesterCastSphere::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+void VehicleCollisionTesterCastSphere::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
 {
 	// Recalculate the contact points assuming the contact point is on an infinite plane
 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();
@@ -328,7 +328,7 @@ bool VehicleCollisionTesterCastCylinder::Collide(PhysicsSystem &inPhysicsSystem,
 	return true;
 }
 
-void VehicleCollisionTesterCastCylinder::PredictContactProperties(PhysicsSystem &inPhysicsSystem, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &inVehicleBodyID, Body *&ioBody, SubShapeID &ioSubShapeID, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
+void VehicleCollisionTesterCastCylinder::PredictContactProperties(PhysicsSystem &/* inPhysicsSystem */, const VehicleConstraint &inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, const BodyID &/* inVehicleBodyID */, Body *&/* ioBody */, SubShapeID &/* ioSubShapeID */, RVec3 &ioContactPosition, Vec3 &ioContactNormal, float &ioSuspensionLength) const
 {
 	// Recalculate the contact points assuming the contact point is on an infinite plane
 	const WheelSettings *wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex)->GetSettings();

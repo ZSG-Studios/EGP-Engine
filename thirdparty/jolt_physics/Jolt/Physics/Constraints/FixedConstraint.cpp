@@ -121,7 +121,7 @@ void FixedConstraint::NotifyShapeChanged(const BodyID &inBodyID, Vec3Arg inDelta
 		mLocalSpacePosition2 -= inDeltaCOM;
 }
 
-void FixedConstraint::SetupVelocityConstraint(float inDeltaTime)
+void FixedConstraint::SetupVelocityConstraint(float /* inDeltaTime */)
 {
 	// Calculate constraint values that don't change when the bodies don't change position
 	Mat44 rotation1 = Mat44::sRotation(mBody1->GetRotation());
@@ -143,7 +143,7 @@ void FixedConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
 	mPointConstraintPart.WarmStart(*mBody1, *mBody2, inWarmStartImpulseRatio);
 }
 
-bool FixedConstraint::SolveVelocityConstraint(float inDeltaTime)
+bool FixedConstraint::SolveVelocityConstraint(float /* inDeltaTime */)
 {
 	// Solve rotation constraint
 	bool rot = mRotationConstraintPart.SolveVelocityConstraint(*mBody1, *mBody2);
@@ -154,7 +154,7 @@ bool FixedConstraint::SolveVelocityConstraint(float inDeltaTime)
 	return rot || pos;
 }
 
-bool FixedConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+bool FixedConstraint::SolvePositionConstraint(float /* inDeltaTime */, float inBaumgarte)
 {
 	// Solve rotation constraint
 	mRotationConstraintPart.CalculateConstraintProperties(*mBody1, Mat44::sRotation(mBody1->GetRotation()), *mBody2, Mat44::sRotation(mBody2->GetRotation()));

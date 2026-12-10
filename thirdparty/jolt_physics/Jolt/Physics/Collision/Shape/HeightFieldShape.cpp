@@ -1495,7 +1495,7 @@ const PhysicsMaterial *HeightFieldShape::GetMaterial(const SubShapeID &inSubShap
 	return GetMaterial(x, y);
 }
 
-Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const
+Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg /* inLocalSurfacePosition */) const
 {
 	// Decode ID
 	uint x, y, triangle;
@@ -1521,7 +1521,7 @@ Vec3 HeightFieldShape::GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg 
 	return normal.Normalized();
 }
 
-void HeightFieldShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
+void HeightFieldShape::GetSupportingFace(const SubShapeID &inSubShapeID, Vec3Arg /* inDirection */, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, SupportingFace &outVertices) const
 {
 	// Decode ID
 	uint x, y, triangle;
@@ -1710,7 +1710,7 @@ void HeightFieldShape::Draw(DebugRenderer *inRenderer, RMat44Arg inCenterOfMassT
 				return true;
 			}
 
-			JPH_INLINE int			VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, UVec4 &ioProperties, [[maybe_unused]] int inStackTop) const
+			JPH_INLINE int			VisitRangeBlock(Vec4Arg /* inBoundsMinX */, Vec4Arg inBoundsMinY, Vec4Arg /* inBoundsMinZ */, Vec4Arg /* inBoundsMaxX */, Vec4Arg inBoundsMaxY, Vec4Arg /* inBoundsMaxZ */, UVec4 &ioProperties, [[maybe_unused]] int inStackTop) const
 			{
 				UVec4 valid = Vec4::sLessOrEqual(inBoundsMinY, inBoundsMaxY);
 				return CountAndSortTrues(valid, ioProperties);
@@ -2248,7 +2248,7 @@ void HeightFieldShape::CastRay(const RayCast &inRay, const RayCastSettings &inRa
 	WalkHeightField(visitor);
 }
 
-void HeightFieldShape::CollidePoint(Vec3Arg inPoint, const SubShapeIDCreator &inSubShapeIDCreator, CollidePointCollector &ioCollector, const ShapeFilter &inShapeFilter) const
+void HeightFieldShape::CollidePoint(Vec3Arg /* inPoint */, const SubShapeIDCreator &/* inSubShapeIDCreator */, CollidePointCollector &/* ioCollector */, const ShapeFilter &/* inShapeFilter */) const
 {
 	// A height field doesn't have volume, so we can't test insideness
 }

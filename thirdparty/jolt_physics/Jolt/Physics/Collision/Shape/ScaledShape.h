@@ -105,10 +105,10 @@ public:
 	virtual void					TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector &ioCollector) const override;
 
 	// See Shape::GetTrianglesStart
-	virtual void					GetTrianglesStart(GetTrianglesContext &ioContext, const AABox &inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
+	virtual void					GetTrianglesStart(GetTrianglesContext &/* ioContext */, const AABox &/* inBox */, Vec3Arg /* inPositionCOM */, QuatArg /* inRotation */, Vec3Arg /* inScale */) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); }
 
 	// See Shape::GetTrianglesNext
-	virtual int						GetTrianglesNext(GetTrianglesContext &ioContext, int inMaxTrianglesRequested, Float3 *outTriangleVertices, const PhysicsMaterial **outMaterials = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
+	virtual int						GetTrianglesNext(GetTrianglesContext &/* ioContext */, int /* inMaxTrianglesRequested */, Float3 */* outTriangleVertices */, const PhysicsMaterial **/* outMaterials */ = nullptr) const override { JPH_ASSERT(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!"); return 0; }
 
 	// See Shape
 	virtual void					SaveBinaryState(StreamOut &inStream) const override;

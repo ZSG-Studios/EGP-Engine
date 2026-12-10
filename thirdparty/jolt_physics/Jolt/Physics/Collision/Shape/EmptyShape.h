@@ -46,10 +46,10 @@ public:
 	float					GetInnerRadius() const override									{ return 0.0f; }
 	MassProperties			GetMassProperties() const override;
 	const PhysicsMaterial *	GetMaterial([[maybe_unused]] const SubShapeID &inSubShapeID) const override { return PhysicsMaterial::sDefault; }
-	virtual Vec3			GetSurfaceNormal(const SubShapeID &inSubShapeID, Vec3Arg inLocalSurfacePosition) const override { return Vec3::sZero(); }
-	virtual void			GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, const Plane &inSurface, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy
+	virtual Vec3			GetSurfaceNormal(const SubShapeID &/* inSubShapeID */, Vec3Arg /* inLocalSurfacePosition */) const override { return Vec3::sZero(); }
+	virtual void			GetSubmergedVolume(Mat44Arg /* inCenterOfMassTransform */, Vec3Arg /* inScale */, const Plane &/* inSurface */, float &outTotalVolume, float &outSubmergedVolume, Vec3 &outCenterOfBuoyancy
 #ifdef JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
-		, RVec3Arg inBaseOffset
+		, RVec3Arg /* inBaseOffset */
 #endif
 		) const override																	{ outTotalVolume = 0.0f; outSubmergedVolume = 0.0f; outCenterOfBuoyancy = Vec3::sZero(); }
 #ifdef JPH_DEBUG_RENDERER

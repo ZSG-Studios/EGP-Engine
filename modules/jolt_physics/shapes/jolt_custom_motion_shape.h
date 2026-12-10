@@ -58,21 +58,21 @@ public:
 
 	virtual JPH::uint GetSubShapeIDBitsRecursive() const override { ERR_FAIL_V_MSG(0, "Not implemented."); }
 
-	virtual JPH::AABox GetWorldSpaceBounds(JPH::Mat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale) const override { ERR_FAIL_V_MSG(JPH::AABox(), "Not implemented."); }
+	virtual JPH::AABox GetWorldSpaceBounds(JPH::Mat44Arg, JPH::Vec3Arg) const override { ERR_FAIL_V_MSG(JPH::AABox(), "Not implemented."); }
 
 	virtual float GetInnerRadius() const override { ERR_FAIL_V_MSG(0.0f, "Not implemented."); }
 
 	virtual JPH::MassProperties GetMassProperties() const override { ERR_FAIL_V_MSG(JPH::MassProperties(), "Not implemented."); }
 
-	virtual const JPH::PhysicsMaterial *GetMaterial(const JPH::SubShapeID &p_sub_shape_id) const override { ERR_FAIL_V_MSG(nullptr, "Not implemented."); }
+	virtual const JPH::PhysicsMaterial *GetMaterial(const JPH::SubShapeID &) const override { ERR_FAIL_V_MSG(nullptr, "Not implemented."); }
 
-	virtual JPH::Vec3 GetSurfaceNormal(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_local_surface_position) const override { ERR_FAIL_V_MSG(JPH::Vec3::sZero(), "Not implemented."); }
+	virtual JPH::Vec3 GetSurfaceNormal(const JPH::SubShapeID &, JPH::Vec3Arg) const override { ERR_FAIL_V_MSG(JPH::Vec3::sZero(), "Not implemented."); }
 
 	virtual void GetSupportingFace(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_direction, JPH::Vec3Arg p_scale, JPH::Mat44Arg p_center_of_mass_transform, JPH::Shape::SupportingFace &p_vertices) const override;
 
-	virtual JPH::uint64 GetSubShapeUserData(const JPH::SubShapeID &p_sub_shape_id) const override { ERR_FAIL_V_MSG(0, "Not implemented."); }
+	virtual JPH::uint64 GetSubShapeUserData(const JPH::SubShapeID &) const override { ERR_FAIL_V_MSG(0, "Not implemented."); }
 
-	virtual JPH::TransformedShape GetSubShapeTransformedShape(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_position_com, JPH::QuatArg p_rotation, JPH::Vec3Arg p_scale, JPH::SubShapeID &p_remainder) const override { ERR_FAIL_V_MSG(JPH::TransformedShape(), "Not implemented."); }
+	virtual JPH::TransformedShape GetSubShapeTransformedShape(const JPH::SubShapeID &, JPH::Vec3Arg, JPH::QuatArg, JPH::Vec3Arg, JPH::SubShapeID &) const override { ERR_FAIL_V_MSG(JPH::TransformedShape(), "Not implemented."); }
 
 	virtual void GetSubmergedVolume(JPH::Mat44Arg, JPH::Vec3Arg, const JPH::Plane &, float &, float &, JPH::Vec3 & JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg)) const override { ERR_FAIL_MSG("Not implemented."); }
 
