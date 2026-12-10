@@ -810,7 +810,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardIntersect4Ex(const int* valid, const RTCIntersectFunctionNArguments* args, RTCScene hscene, RTCRay4* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardIntersect4);
     rtcForwardIntersectN<RTCRay4,RTCRayHit4,4>(valid,args,hscene,iray,instID,instPrimID);
@@ -871,7 +871,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardIntersect8Ex(const int* valid, const RTCIntersectFunctionNArguments* args, RTCScene hscene, RTCRay8* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardIntersect8Ex);
     rtcForwardIntersectN<RTCRay8,RTCRayHit8,8>(valid,args,hscene,iray,instID,instPrimID);
@@ -931,7 +931,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardIntersect16Ex(const int* valid, const RTCIntersectFunctionNArguments* args, RTCScene hscene, RTCRay16* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardIntersect16Ex);
     rtcForwardIntersectN<RTCRay16,RTCRayHit16,16>(valid,args,hscene,iray,instID,instPrimID);
@@ -1106,7 +1106,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardOccluded4Ex(const int* valid, const RTCOccludedFunctionNArguments* args, RTCScene hscene, RTCRay4* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardOccluded4);
     rtcForwardOccludedN<RTCRay4,4>(valid,args,hscene,iray,instID,instPrimID);
@@ -1166,7 +1166,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardOccluded8Ex(const int* valid, const RTCOccludedFunctionNArguments* args, RTCScene hscene, RTCRay8* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardOccluded8Ex);
     rtcForwardOccludedN<RTCRay8,8>(valid, args, hscene, iray, instID, instPrimID);
@@ -1226,7 +1226,7 @@ RTC_NAMESPACE_BEGIN;
 
   RTC_API void rtcForwardOccluded16Ex(const int* valid, const RTCOccludedFunctionNArguments* args, RTCScene hscene, RTCRay16* iray, unsigned int instID, unsigned int instPrimID)
   {
-    Scene* scene = (Scene*) hscene;
+    [[maybe_unused]] Scene* scene = (Scene*) hscene;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcForwardOccluded16Ex);
     rtcForwardOccludedN<RTCRay16,16>(valid, args, hscene, iray, instID, instPrimID);
@@ -1838,7 +1838,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
 
   RTC_API void rtcSetGeometryMaxRadiusScale(RTCGeometry hgeometry, [[maybe_unused]] float maxRadiusScale)
   {
-    Geometry* geometry = (Geometry*) hgeometry;
+    [[maybe_unused]] Geometry* geometry = (Geometry*) hgeometry;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcSetGeometryMaxRadiusScale);
     RTC_VERIFY_HANDLE(hgeometry);
@@ -1922,7 +1922,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
 
   RTC_API void rtcSetSharedGeometryBufferHostDevice(RTCGeometry hgeometry, RTCBufferType type, unsigned int slot, RTCFormat format, const void* ptr, const void* dptr, size_t byteOffset, size_t byteStride, size_t itemCount)
   {
-    Geometry* geometry = (Geometry*) hgeometry;
+    [[maybe_unused]] Geometry* geometry = (Geometry*) hgeometry;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcSetSharedGeometryBufferHostDevice);
     RTC_VERIFY_HANDLE(hgeometry);
@@ -1976,7 +1976,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
 
   RTC_API void rtcSetNewGeometryBufferHostDevice(RTCGeometry hgeometry, RTCBufferType bufferType, unsigned int slot, RTCFormat format, size_t byteStride, size_t itemCount, void** ptr, void** dptr)
   {
-    Geometry* geometry = (Geometry*) hgeometry;
+    [[maybe_unused]] Geometry* geometry = (Geometry*) hgeometry;
     RTC_CATCH_BEGIN;
     RTC_TRACE(rtcSetNewGeometryBufferHostDevice);
     RTC_VERIFY_HANDLE(hgeometry);

@@ -437,6 +437,21 @@ namespace embree
     Intersectors intersectors;
   };
 
+  /*! Calls an intersector function through the exact function type Accel stores (Func), so no
+      function is called through a pointer of another type. The intersector's own parameters differ
+      only in constness and in the name of a layout-identical type (RTCRayHit/RayHit, RTCRay4/RayK<4>,
+      const void*/vint<K>*); each argument is converted to it. */
+  template<auto F, typename Func> struct AccelThunk;
+
+  template<auto F, typename R, typename... Args>
+  struct AccelThunk<F, R (*)(Args...)>
+  {
+    template<typename FR, typename... P, typename... A>
+    static __forceinline R invoke(FR (*f)(P...), A&... args) { return f(((P)args)...); }
+
+    static R call(Args... args) { return invoke(F, args...); }
+  };
+
 #define DEFINE_COLLIDER(symbol,collider)                                \
   Accel::Collider symbol() {                                            \
     return Accel::Collider((Accel::CollideFunc)collider::collide,       \
@@ -445,30 +460,30 @@ namespace embree
 
 #define DEFINE_INTERSECTOR1(symbol,intersector)                               \
   Accel::Intersector1 symbol() {                                              \
-    return Accel::Intersector1((Accel::IntersectFunc )intersector::intersect, \
-                               (Accel::OccludedFunc  )intersector::occluded,  \
-                               (Accel::PointQueryFunc)intersector::pointQuery,\
+    return Accel::Intersector1(AccelThunk<&intersector::intersect,Accel::IntersectFunc>::call, \
+                               AccelThunk<&intersector::occluded,Accel::OccludedFunc>::call,  \
+                               AccelThunk<&intersector::pointQuery,Accel::PointQueryFunc>::call,\
                                TOSTRING(isa) "::" TOSTRING(symbol));          \
   }
   
 #define DEFINE_INTERSECTOR4(symbol,intersector)                               \
   Accel::Intersector4 symbol() {                                              \
-    return Accel::Intersector4((Accel::IntersectFunc4)intersector::intersect, \
-                               (Accel::OccludedFunc4)intersector::occluded,   \
+    return Accel::Intersector4(AccelThunk<&intersector::intersect,Accel::IntersectFunc4>::call, \
+                               AccelThunk<&intersector::occluded,Accel::OccludedFunc4>::call,   \
                                TOSTRING(isa) "::" TOSTRING(symbol));          \
   }
   
 #define DEFINE_INTERSECTOR8(symbol,intersector)                               \
   Accel::Intersector8 symbol() {                                              \
-    return Accel::Intersector8((Accel::IntersectFunc8)intersector::intersect, \
-                               (Accel::OccludedFunc8)intersector::occluded,   \
+    return Accel::Intersector8(AccelThunk<&intersector::intersect,Accel::IntersectFunc8>::call, \
+                               AccelThunk<&intersector::occluded,Accel::OccludedFunc8>::call,   \
                                TOSTRING(isa) "::" TOSTRING(symbol));          \
   }
 
 #define DEFINE_INTERSECTOR16(symbol,intersector)                                \
   Accel::Intersector16 symbol() {                                               \
-    return Accel::Intersector16((Accel::IntersectFunc16)intersector::intersect, \
-                                (Accel::OccludedFunc16)intersector::occluded,   \
+    return Accel::Intersector16(AccelThunk<&intersector::intersect,Accel::IntersectFunc16>::call, \
+                                AccelThunk<&intersector::occluded,Accel::OccludedFunc16>::call,   \
                                 TOSTRING(isa) "::" TOSTRING(symbol));           \
   }
 }

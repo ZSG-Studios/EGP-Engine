@@ -26,6 +26,12 @@
 //#define PATCH_MIN_RESOLUTION 1     // FIXME: not yet completely implemented
 #define PATCH_MAX_EVAL_DEPTH_IRREGULAR 10     // maximum evaluation depth at irregular vertices (has to be larger or equal than PATCH_MAX_CACHE_DEPTH)
 #define PATCH_MAX_EVAL_DEPTH_CREASE 10       // maximum evaluation depth at crease features (has to be larger or equal than PATCH_MAX_CACHE_DEPTH)
+// maximum evaluation depth for a patch of ring type 'type'; the type only selects when the two depths differ
+#if PATCH_MAX_EVAL_DEPTH_CREASE == PATCH_MAX_EVAL_DEPTH_IRREGULAR
+#define PATCH_MAX_EVAL_DEPTH(type) PATCH_MAX_EVAL_DEPTH_IRREGULAR
+#else
+#define PATCH_MAX_EVAL_DEPTH(type) (((type) & CatmullClarkRing::TYPE_CREASES) ? PATCH_MAX_EVAL_DEPTH_CREASE : PATCH_MAX_EVAL_DEPTH_IRREGULAR)
+#endif
 #define PATCH_USE_GREGORY 1        // 0 = no gregory, 1 = fill, 2 = as early as possible
 
 #if PATCH_USE_GREGORY==2
@@ -323,9 +329,9 @@ namespace embree
       return nullptr;
     }
 
-    static __forceinline bool final(const CatmullClarkPatch& patch, const typename CatmullClarkRing::Type type, size_t depth) 
+    static __forceinline bool final(const CatmullClarkPatch& patch, [[maybe_unused]] const typename CatmullClarkRing::Type type, size_t depth) 
     {
-      const size_t max_eval_depth = (type & CatmullClarkRing::TYPE_CREASES) ? PATCH_MAX_EVAL_DEPTH_CREASE : PATCH_MAX_EVAL_DEPTH_IRREGULAR;
+      const size_t max_eval_depth = PATCH_MAX_EVAL_DEPTH(type);
 //#if PATCH_MIN_RESOLUTION
 //      return patch.isFinalResolution(PATCH_MIN_RESOLUTION) || depth>=max_eval_depth;
 //#else

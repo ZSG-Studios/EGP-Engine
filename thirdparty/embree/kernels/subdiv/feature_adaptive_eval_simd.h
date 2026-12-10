@@ -97,9 +97,9 @@ namespace embree
 #endif
         }
         
-        __forceinline bool final(const CatmullClarkPatch& patch, const typename CatmullClarkRing::Type type, size_t depth) 
+        __forceinline bool final(const CatmullClarkPatch& patch, [[maybe_unused]] const typename CatmullClarkRing::Type type, size_t depth) 
         {
-          const size_t max_eval_depth = (type & CatmullClarkRing::TYPE_CREASES) ? PATCH_MAX_EVAL_DEPTH_CREASE : PATCH_MAX_EVAL_DEPTH_IRREGULAR;
+          const size_t max_eval_depth = PATCH_MAX_EVAL_DEPTH(type);
 //#if PATCH_MIN_RESOLUTION
 //          return patch.isFinalResolution(PATCH_MIN_RESOLUTION) || depth>=max_eval_depth;
 //#else

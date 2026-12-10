@@ -52,7 +52,7 @@ namespace embree
           node->setBounds(i,b);
         }
 
-        BBox3fx result = (BBox3fx&)res;
+        BBox3fx result = *reinterpret_cast<const BBox3fx*>(&res);
 #if ROTATE_TREE
         if (N == 4)
         {
