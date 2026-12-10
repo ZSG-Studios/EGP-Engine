@@ -30,9 +30,10 @@
 
 #include "jolt_space_egp_2d.h"
 
+#include "../objects/jolt_body_2d.h"
 #include "../spaces/jolt_space_2d.h"
 
-// WP1 version: user data works; there are no move events and frees are never deferred. WP6 adds the rest.
+#include "core/templates/hash_set.h"
 
 void JoltSpaceEgp2D::set_user_data(const RID &p_body, const Variant &p_user_data) {
 	if (p_user_data.get_type() == Variant::NIL) {
@@ -51,13 +52,111 @@ void JoltSpaceEgp2D::forget_body(const RID &p_body) {
 	user_data_by_body.erase(p_body);
 }
 
-Array JoltSpaceEgp2D::get_body_move_events(const JoltSpace2D &) const {
-	return Array();
+void JoltSpaceEgp2D::forget_space(const RID &p_space) {
+	move_events_by_space.erase(p_space);
 }
 
-bool JoltSpaceEgp2D::should_defer_free() const {
-	return false;
+bool JoltSpaceEgp2D::is_on_server_thread() const {
+	return server_thread_id == Thread::UNASSIGNED_ID || Thread::get_caller_id() == server_thread_id;
 }
 
-void JoltSpaceEgp2D::flush_deferred_frees() {
+void JoltSpaceEgp2D::pre_step(JoltSpace2D &p_space) {
+	// The step flushes pending objects first; do it here so that newly added bodies count as active before the step.
+	p_space.flush_pending_objects();
+
+	poses_before_step.clear();
+
+	const JPH::PhysicsSystem &physics_system = p_space.get_physics_system();
+	const JPH::BodyID *active_bodies = physics_system.GetActiveBodiesUnsafe(JPH::EBodyType::RigidBody);
+	const JPH::uint32 active_body_count = physics_system.GetNumActiveBodies(JPH::EBodyType::RigidBody);
+
+	poses_before_step.reserve(active_body_count);
+
+	for (JPH::uint32 i = 0; i < active_body_count; i++) {
+		const JoltObject2D *object = p_space.try_get_object(active_bodies[i]);
+		if (object == nullptr || !object->is_body()) {
+			continue;
+		}
+
+		BodyPose pose;
+		pose.body_id = active_bodies[i].GetIndexAndSequenceNumber();
+		pose.transform = object->as_body()->get_transform();
+		poses_before_step.push_back(pose);
+	}
+}
+
+void JoltSpaceEgp2D::post_step(JoltSpace2D &p_space) {
+	LocalVector<JPH::BodyID> moved;
+	HashSet<uint32_t> active_before;
+
+	// Bodies that were active before the step moved if their transform changed.
+	for (const BodyPose &pose : poses_before_step) {
+		active_before.insert(pose.body_id);
+
+		const JPH::BodyID id(pose.body_id);
+		const JoltObject2D *object = p_space.try_get_object(id);
+		if (object != nullptr && object->is_body() && object->as_body()->get_transform() != pose.transform) {
+			moved.push_back(id);
+		}
+	}
+
+	// Bodies woken during the step were integrated in it; they moved unless they are still at rest.
+	const JPH::PhysicsSystem &physics_system = p_space.get_physics_system();
+	const JPH::BodyID *active_bodies = physics_system.GetActiveBodiesUnsafe(JPH::EBodyType::RigidBody);
+	const JPH::uint32 active_body_count = physics_system.GetNumActiveBodies(JPH::EBodyType::RigidBody);
+
+	for (JPH::uint32 i = 0; i < active_body_count; i++) {
+		const JPH::BodyID id = active_bodies[i];
+		if (active_before.has(id.GetIndexAndSequenceNumber())) {
+			continue;
+		}
+
+		const JoltObject2D *object = p_space.try_get_object(id);
+		if (object == nullptr || !object->is_body()) {
+			continue;
+		}
+
+		const JoltBody2D *body = object->as_body();
+		if (body->get_linear_velocity() != Vector2() || body->get_angular_velocity() != real_t(0.0)) {
+			moved.push_back(id);
+		}
+	}
+
+	poses_before_step.clear();
+
+	// Jolt's active list is not in a fixed order; body IDs follow creation order (PLAN-B D9).
+	moved.sort();
+
+	Array events;
+	events.resize(static_cast<int64_t>(moved.size()) * 2);
+
+	int64_t index = 0;
+	for (const JPH::BodyID &id : moved) {
+		const JoltBody2D *body = p_space.try_get_body(id);
+		events[index++] = get_user_data(body->get_rid());
+		events[index++] = body->get_transform();
+	}
+
+	move_events_by_space.insert(p_space.get_rid(), events);
+}
+
+Array JoltSpaceEgp2D::get_body_move_events(const JoltSpace2D &p_space) const {
+	const Array *events = move_events_by_space.getptr(p_space.get_rid());
+	return events != nullptr ? events->duplicate() : Array();
+}
+
+bool JoltSpaceEgp2D::should_defer_free(bool p_server_busy) const {
+	return p_server_busy || !is_on_server_thread();
+}
+
+void JoltSpaceEgp2D::defer_free(const RID &p_rid) {
+	MutexLock lock(deferred_frees_mutex);
+	deferred_frees.push_back(p_rid);
+}
+
+LocalVector<RID> JoltSpaceEgp2D::take_deferred_frees() {
+	MutexLock lock(deferred_frees_mutex);
+	LocalVector<RID> frees = deferred_frees;
+	deferred_frees.clear();
+	return frees;
 }

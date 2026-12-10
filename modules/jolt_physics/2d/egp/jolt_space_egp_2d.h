@@ -30,32 +30,61 @@
 
 #pragma once
 
+#include "core/math/transform_2d.h"
+#include "core/os/mutex.h"
+#include "core/os/thread.h"
 #include "core/templates/hash_map.h"
+#include "core/templates/local_vector.h"
 #include "core/templates/rid.h"
 #include "core/variant/array.h"
 #include "core/variant/variant.h"
 
 class JoltSpace2D;
 
-// EGP server extras kept from the Box2D server (PLAN-B 6.9, D11): per-body user data, per-space move events and
-// the queue of frees requested from other threads or from callbacks. One instance per server.
-// Contract: WP1 owns this header, WP6 owns the .cpp.
+// EGP server extras kept from the Box2D server (PLAN-B 6.9, D11): per-body user data, per-space move events and the
+// queue of frees requested from other threads or from callbacks. One instance per server. Owned by WP6.
+// This header stays free of Jolt includes: the tests include the server header, which includes this one.
 class JoltSpaceEgp2D {
+	struct BodyPose {
+		uint32_t body_id = 0; // JPH::BodyID::GetIndexAndSequenceNumber()
+		Transform2D transform;
+	};
+
 	HashMap<RID, Variant> user_data_by_body;
+	HashMap<RID, Array> move_events_by_space;
+
+	// Poses of the bodies that were active when the current step started.
+	LocalVector<BodyPose> poses_before_step;
+
+	Mutex deferred_frees_mutex;
+	LocalVector<RID> deferred_frees;
+
+	Thread::ID server_thread_id = Thread::UNASSIGNED_ID;
 
 public:
 	void set_user_data(const RID &p_body, const Variant &p_user_data);
 	Variant get_user_data(const RID &p_body) const;
 
-	// Called when a body is freed.
+	// Called when a body or a space is freed.
 	void forget_body(const RID &p_body);
+	void forget_space(const RID &p_space);
 
-	// Bodies whose transform changed in the last step of `p_space`, as [rid, user_data, transform] records.
+	// The thread the server runs on (the main thread, or the physics thread with run_on_separate_thread).
+	void set_server_thread(Thread::ID p_thread_id) { server_thread_id = p_thread_id; }
+	bool is_on_server_thread() const;
+
+	// Around every step of a space, also `space_step`. They record which bodies moved.
+	void pre_step(JoltSpace2D &p_space);
+	void post_step(JoltSpace2D &p_space);
+
+	// The bodies the last step of `p_space` moved, as Box2D reported them: a flat array of pairs
+	// [user_data, transform, user_data, transform, ...], in body creation order. Static bodies and areas are left out.
 	Array get_body_move_events(const JoltSpace2D &p_space) const;
 
-	// True when `free_rid` must be queued rather than run now (another thread, or inside a callback).
-	bool should_defer_free() const;
+	// True when a free must wait: it comes from another thread, or the server is stepping or running callbacks.
+	bool should_defer_free(bool p_server_busy) const;
+	void defer_free(const RID &p_rid);
 
-	// Runs the queued frees. Called by the server at its next flush.
-	void flush_deferred_frees();
+	// The waiting frees, in the order they were asked for, and empties the queue.
+	LocalVector<RID> take_deferred_frees();
 };

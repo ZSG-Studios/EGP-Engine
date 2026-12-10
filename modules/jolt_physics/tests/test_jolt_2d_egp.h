@@ -1,0 +1,431 @@
+/**************************************************************************/
+/*  test_jolt_2d_egp.h                                                    */
+/**************************************************************************/
+/*                         This file is part of:                          */
+/*                             GODOT ENGINE                               */
+/*                        https://godotengine.org                         */
+/**************************************************************************/
+/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
+/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
+/*                                                                        */
+/* Permission is hereby granted, free of charge, to any person obtaining  */
+/* a copy of this software and associated documentation files (the        */
+/* "Software"), to deal in the Software without restriction, including    */
+/* without limitation the rights to use, copy, modify, merge, publish,    */
+/* distribute, sublicense, and/or sell copies of the Software, and to     */
+/* permit persons to whom the Software is furnished to do so, subject to  */
+/* the following conditions:                                              */
+/*                                                                        */
+/* The above copyright notice and this permission notice shall be         */
+/* included in all copies or substantial portions of the Software.        */
+/*                                                                        */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
+/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
+/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
+/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
+/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
+/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
+/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
+/**************************************************************************/
+
+#pragma once
+
+#include "../2d/jolt_physics_server_2d.h"
+#include "../2d/spaces/jolt_physics_direct_space_state_2d.h"
+#include "test_jolt_2d_helpers.h"
+
+#include "core/object/callable_mp.h"
+#include "core/os/thread.h"
+#include "core/string/print_string.h"
+#include "servers/physics_2d/queries/physics_shape_query_parameters_2d.h"
+
+// EGP extras of the Jolt Physics 2D server (PLAN-B 6.9, tests T-EGP1 to T-EGP6 and the T-DET gate). Owned by WP6.
+// The EGP methods are called on the server itself: the scope's server is a PhysicsServer2DWrapMT around it.
+// T-EGP5 needs real shapes (WP2) and queries (WP5); the collision parts of T-EGP1 need WP2 and WP4.
+namespace TestJolt2DEgp {
+
+using namespace TestJolt2D;
+
+inline JoltPhysicsServer2D *jolt_server() {
+	JoltPhysicsServer2D *server = JoltPhysicsServer2D::get_singleton();
+	REQUIRE_MESSAGE(server != nullptr, "No Jolt Physics 2D server exists.");
+	return server;
+}
+
+// Counts of callbacks, reset by each test that reads them.
+inline int area_monitor_calls = 0;
+inline int state_sync_calls = 0;
+
+inline void count_area_monitor(const Variant &, const Variant &, const Variant &, const Variant &, const Variant &) {
+	area_monitor_calls++;
+}
+
+inline void count_state_sync(const Variant &) {
+	state_sync_calls++;
+}
+
+// A floor, a stack of boxes, a few circles thrown at it and an area that the circles pass through, with Godot's
+// default gravity and damping.
+inline LocalVector<RID> build_rollback_scene(ServerScope &p_scope, RID &r_area) {
+	p_scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.1), real_t(1.0));
+
+	const RID floor_shape = p_scope.rectangle(Vector2(1000, 20));
+	p_scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 400)), floor_shape);
+
+	LocalVector<RID> bodies;
+
+	const RID box_shape = p_scope.rectangle(Vector2(15, 15));
+	for (int i = 0; i < 4; i++) {
+		bodies.push_back(p_scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, real_t(365 - i * 31))), box_shape));
+	}
+
+	const RID circle_shape = p_scope.circle(real_t(10.0));
+	for (int i = 0; i < 3; i++) {
+		const RID circle = p_scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(real_t(-200 - i * 40), real_t(200))), circle_shape);
+		p_scope.server->body_set_state(circle, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(real_t(150 + i * 20), real_t(-50)));
+		p_scope.server->body_set_constant_force(circle, Vector2(real_t(3.0 + i), real_t(0.0)));
+		bodies.push_back(circle);
+	}
+
+	r_area = p_scope.server->area_create();
+	p_scope.server->area_add_shape(r_area, p_scope.rectangle(Vector2(60, 200)));
+	p_scope.server->area_set_transform(r_area, Transform2D(real_t(0.0), Vector2(-60, 200)));
+	p_scope.server->area_set_monitor_callback(r_area, callable_mp_static(&count_area_monitor));
+	p_scope.server->area_set_space(r_area, p_scope.space);
+
+	return bodies;
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, and the restore fires nothing") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	RID area;
+	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
+	for (const RID &body : bodies) {
+		scope.server->body_set_state_sync_callback(body, callable_mp_static(&count_state_sync));
+	}
+
+	scope.step(30);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	REQUIRE_FALSE(snapshot.is_empty());
+	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
+
+	scope.step(120);
+	const uint64_t hash_after_first_run = jolt->space_get_state_hash(scope.space);
+	const uint32_t bodies_after_first_run = hash_body_states(scope, bodies);
+
+	CHECK(hash_after_first_run != hash_at_snapshot);
+
+	area_monitor_calls = 0;
+	state_sync_calls = 0;
+
+	CHECK(jolt->space_restore(scope.space, snapshot));
+
+	CHECK(area_monitor_calls == 0);
+	CHECK(state_sync_calls == 0);
+	CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
+
+	scope.step(120);
+
+	CHECK(jolt->space_get_state_hash(scope.space) == hash_after_first_run);
+	CHECK(hash_body_states(scope, bodies) == bodies_after_first_run);
+
+	scope.server->free_rid(area);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another topology and leaves the space as it is") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	RID area;
+	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
+	scope.step(10);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	scope.step(10);
+	const uint64_t hash_before = jolt->space_get_state_hash(scope.space);
+
+	SUBCASE("A snapshot of another space") {
+		const RID other_space = scope.server->space_create();
+		const PackedByteArray other_snapshot = jolt->space_snapshot(other_space);
+		CHECK_FALSE(jolt->space_restore(scope.space, other_snapshot));
+		CHECK_FALSE(jolt->space_restore(other_space, snapshot));
+		scope.server->free_rid(other_space);
+	}
+
+	SUBCASE("A body was added") {
+		scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(500, 0)), scope.circle(real_t(5.0)));
+		scope.step(1);
+		const uint64_t hash_with_body = jolt->space_get_state_hash(scope.space);
+		CHECK_FALSE(jolt->space_restore(scope.space, snapshot));
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_with_body);
+	}
+
+	SUBCASE("A shape changed") {
+		scope.server->shape_set_data(scope.shapes[1], Vector2(16, 15));
+		CHECK_FALSE(jolt->space_restore(scope.space, snapshot));
+	}
+
+	SUBCASE("A body mode changed") {
+		scope.server->body_set_mode(bodies[0], PS2DE::BODY_MODE_KINEMATIC);
+		CHECK_FALSE(jolt->space_restore(scope.space, snapshot));
+	}
+
+	SUBCASE("A collision layer changed") {
+		scope.server->body_set_collision_layer(bodies[1], 2);
+		CHECK_FALSE(jolt->space_restore(scope.space, snapshot));
+	}
+
+	SUBCASE("Damaged bytes") {
+		ERR_PRINT_OFF;
+
+		PackedByteArray flipped = snapshot;
+		flipped.set(flipped.size() / 2, static_cast<uint8_t>(flipped[flipped.size() / 2] ^ 0x5a));
+		CHECK_FALSE(jolt->space_restore(scope.space, flipped));
+
+		PackedByteArray truncated = snapshot;
+		truncated.resize(truncated.size() - 9);
+		CHECK_FALSE(jolt->space_restore(scope.space, truncated));
+
+		CHECK_FALSE(jolt->space_restore(scope.space, PackedByteArray()));
+
+		PackedByteArray garbage;
+		garbage.resize(snapshot.size());
+		garbage.fill(0x11);
+		CHECK_FALSE(jolt->space_restore(scope.space, garbage));
+
+		ERR_PRINT_ON;
+
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
+	}
+
+	SUBCASE("The same topology restores") {
+		CHECK(jolt->space_restore(scope.space, snapshot));
+		CHECK(jolt->space_get_state_hash(scope.space) != hash_before);
+	}
+
+	scope.server->free_rid(area);
+}
+
+inline JoltPhysicsServer2D *nested_step_server = nullptr;
+inline RID nested_step_space;
+inline int nested_step_attempts = 0;
+inline int nested_step_accepted = 0;
+
+inline void try_nested_step(const Variant &) {
+	nested_step_attempts++;
+	if (nested_step_server->space_step(nested_step_space, STEP)) {
+		nested_step_accepted++;
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP3 space_step runs one full tick and refuses nesting and bad steps") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	// An inactive space: only space_step moves it.
+	scope.server->space_set_active(scope.space, false);
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), scope.circle(real_t(5.0)));
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(60, 0));
+
+	state_sync_calls = 0;
+	scope.server->body_set_state_sync_callback(body, callable_mp_static(&count_state_sync));
+
+	CHECK(jolt->space_step(scope.space, STEP));
+	CHECK(is_near(scope.get_transform(body).get_origin().x, real_t(1.0)));
+	CHECK_MESSAGE(state_sync_calls == 1, "space_step runs the body's callbacks once.");
+
+	ERR_PRINT_OFF;
+	CHECK_FALSE(jolt->space_step(scope.space, real_t(0.0)));
+	CHECK_FALSE(jolt->space_step(scope.space, real_t(-1.0)));
+	CHECK_FALSE(jolt->space_step(scope.space, real_t(Math::NaN)));
+	CHECK_FALSE(jolt->space_step(scope.space, real_t(Math::INF)));
+
+	nested_step_server = jolt;
+	nested_step_space = scope.space;
+	nested_step_attempts = 0;
+	nested_step_accepted = 0;
+	scope.server->body_set_state_sync_callback(body, callable_mp_static(&try_nested_step));
+
+	CHECK(jolt->space_step(scope.space, STEP));
+	ERR_PRINT_ON;
+
+	CHECK(nested_step_attempts == 1);
+	CHECK(nested_step_accepted == 0);
+	CHECK(is_near(scope.get_transform(body).get_origin().x, real_t(2.0)));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP4 User data survives a restore, and move events list exactly the bodies that moved") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	const RID shape = scope.circle(real_t(5.0));
+	const RID moving = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), shape);
+	const RID turning = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(100, 0)), shape);
+	const RID resting = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(200, 0)), shape);
+	const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(300, 0)), shape);
+
+	scope.server->body_set_state(moving, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(30, 0));
+	scope.server->body_set_state(turning, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(1.0));
+
+	jolt->body_set_user_data(moving, 703);
+	jolt->body_set_user_data(turning, "turning");
+	jolt->body_set_user_data(wall, 9);
+	CHECK(jolt->body_get_user_data(resting).get_type() == Variant::NIL);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+	scope.step();
+
+	const Array events = jolt->space_get_body_move_events(scope.space);
+	REQUIRE(events.size() == 4);
+	CHECK(int(events[0]) == 703);
+	CHECK(Transform2D(events[1]) == scope.get_transform(moving));
+	CHECK(String(events[2]) == "turning");
+	CHECK(Transform2D(events[3]) == scope.get_transform(turning));
+
+	// Setting a transform is not a move made by the step.
+	scope.server->body_set_state(resting, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(250, 0)));
+	scope.server->body_set_state(moving, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2());
+	scope.server->body_set_state(turning, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(0.0));
+	scope.step();
+	CHECK(jolt->space_get_body_move_events(scope.space).is_empty());
+
+	jolt->body_set_user_data(moving, 704);
+	CHECK(jolt->space_restore(scope.space, snapshot));
+	CHECK(int(jolt->body_get_user_data(moving)) == 704);
+	CHECK(String(jolt->body_get_user_data(turning)) == "turning");
+
+	jolt->body_set_user_data(moving, Variant());
+	CHECK(jolt->body_get_user_data(moving).get_type() == Variant::NIL);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP5 cast_shape and cast_shape_all report the nearest hits in order and honour exclusion") {
+	ServerScope scope;
+
+	const RID rectangle = scope.rectangle(Vector2(10, 35));
+	const RID first = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 0)), rectangle);
+	const RID second = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(200, 0)), rectangle);
+	scope.step();
+
+	JoltPhysicsDirectSpaceState2D *state = Object::cast_to<JoltPhysicsDirectSpaceState2D>(scope.server->space_get_direct_state(scope.space));
+	REQUIRE(state != nullptr);
+
+	Ref<PhysicsShapeQueryParameters2D> query;
+	query.instantiate();
+	query->set_shape_rid(scope.circle(real_t(8.0)));
+	query->set_motion(Vector2(300, 0));
+
+	const Dictionary closest = state->cast_shape(query);
+	REQUIRE(closest.has("rid"));
+	CHECK(RID(closest["rid"]) == first);
+	CHECK(is_near(Vector2(closest["destination"]).x, real_t(82.0), real_t(0.5)));
+	CHECK(is_near(Vector2(closest["normal"]), Vector2(-1, 0), real_t(0.01)));
+
+	const TypedArray<Dictionary> all = state->cast_shape_all(query, 4);
+	REQUIRE(all.size() == 2);
+	CHECK(RID(Dictionary(all[0])["rid"]) == first);
+	CHECK(RID(Dictionary(all[1])["rid"]) == second);
+
+	TypedArray<RID> exclude;
+	exclude.push_back(first);
+	query->set_exclude(exclude);
+
+	const Dictionary excluded = state->cast_shape(query);
+	REQUIRE(excluded.has("rid"));
+	CHECK(RID(excluded["rid"]) == second);
+
+	const TypedArray<Dictionary> filtered = state->cast_shape_all(query, 4);
+	REQUIRE(filtered.size() == 1);
+	CHECK(RID(Dictionary(filtered[0])["rid"]) == second);
+
+	CHECK(state->cast_shape_all(query, 0).is_empty());
+
+	query->set_motion(Vector2(0, 300));
+	CHECK(state->cast_shape(query).is_empty());
+}
+
+inline JoltPhysicsServer2D *free_server = nullptr;
+inline RID free_target;
+inline RID free_target_shape;
+
+inline void free_from_thread(void *) {
+	free_server->free_rid(free_target);
+}
+
+inline void free_from_callback(const Variant &) {
+	free_server->free_rid(free_target);
+	free_server->free_rid(free_target_shape);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP6 free_rid from a worker thread or a callback waits for the next flush") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+	free_server = jolt;
+
+	// Made outside the scope's lists: the test frees them itself.
+	const RID shape = scope.server->circle_shape_create();
+	scope.server->shape_set_data(shape, real_t(5.0));
+
+	SUBCASE("From a worker thread") {
+		free_target = scope.server->body_create();
+		scope.server->body_add_shape(free_target, shape);
+		scope.server->body_set_space(free_target, scope.space);
+		jolt->body_set_user_data(free_target, 1);
+
+		Thread thread;
+		thread.start(&free_from_thread, nullptr);
+		thread.wait_to_finish();
+
+		CHECK_MESSAGE(int(jolt->body_get_user_data(free_target)) == 1, "The free waits.");
+
+		scope.step();
+
+		ERR_PRINT_OFF;
+		CHECK_MESSAGE(jolt->body_get_user_data(free_target).get_type() == Variant::NIL, "The body is freed at the flush.");
+		ERR_PRINT_ON;
+
+		scope.server->free_rid(shape);
+	}
+
+	SUBCASE("From the body's own callback, with its shape") {
+		free_target = scope.server->body_create();
+		free_target_shape = shape;
+		scope.server->body_add_shape(free_target, shape);
+		scope.server->body_set_space(free_target, scope.space);
+		scope.server->body_set_state(free_target, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(10, 0));
+		scope.server->body_set_state_sync_callback(free_target, callable_mp_static(&free_from_callback));
+		jolt->body_set_user_data(free_target, 2);
+
+		scope.step();
+
+		ERR_PRINT_OFF;
+		CHECK(jolt->body_get_user_data(free_target).get_type() == Variant::NIL);
+		ERR_PRINT_ON;
+
+		// The space still steps after the frees.
+		scope.step(2);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-DET gate: the state hash repeats run after run") {
+	uint64_t hashes[3] = {};
+
+	for (uint64_t &hash : hashes) {
+		ServerScope scope;
+		build_determinism_scene(scope);
+		scope.step(300);
+		hash = jolt_server()->space_get_state_hash(scope.space);
+	}
+
+	CHECK(hashes[0] == hashes[1]);
+	CHECK(hashes[1] == hashes[2]);
+
+	// The gate compares this line between the Windows and Linux runs (PLAN-B D9, PLAN-C D1).
+	print_line(vformat("EGP_JOLT2D_TDET_STATE_HASH steps=300 hash=%s", String::num_uint64(hashes[0], 16)));
+}
+
+} // namespace TestJolt2DEgp

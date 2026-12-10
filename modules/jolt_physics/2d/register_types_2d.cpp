@@ -33,9 +33,11 @@
 #include "jolt_physics_server_2d.h"
 #include "jolt_project_settings_2d.h"
 #include "objects/jolt_group_filter_2d.h"
+#include "spaces/jolt_physics_direct_space_state_2d.h"
 
 #include "core/config/project_settings.h"
 #include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #include "servers/physics_2d/physics_server_2d_manager.h"
 #include "servers/physics_2d/physics_server_2d_wrap_mt.h"
 
@@ -66,6 +68,11 @@ void jolt_physics_2d_initialize() {
 	// EGP has no GodotPhysics2D: Jolt is what "DEFAULT" means. Priority 1 wins over any GDExtension server at 0.
 	PhysicsServer2DManager::get_singleton()->set_default_server(JOLT_PHYSICS_2D_NAME, 1);
 	JoltProjectSettings2D::register_settings();
+
+	// Exposed for the class reference and the C# glue of the EGP extras (PLAN-B 6.9). Scripts get the server through
+	// the Engine singleton "JoltPhysicsServer2D" and the space state through PhysicsServer2D.space_get_direct_state.
+	GDREGISTER_ABSTRACT_CLASS(JoltPhysicsServer2D);
+	GDREGISTER_ABSTRACT_CLASS(JoltPhysicsDirectSpaceState2D);
 }
 
 void jolt_physics_2d_uninitialize() {

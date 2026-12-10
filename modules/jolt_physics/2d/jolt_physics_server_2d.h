@@ -70,12 +70,17 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 	bool flushing_queries = false;
 	bool doing_sync = false;
 
-	// Method binding (the EGP extras below) is added with the docs in WP6.
-	static void _bind_methods() {}
+	// True while a space steps, also through `space_step`; frees asked for meanwhile wait (WP6).
+	bool stepping = false;
+
+	static void _bind_methods();
 
 	RID _shape_create(PS2DE::ShapeType p_type);
 
 	void _step_space(JoltSpace2D &p_space, float p_step);
+
+	// Runs the frees that had to wait (PLAN-B 6.9).
+	void _free_deferred_rids();
 
 	void _free_space(JoltSpace2D *p_space);
 	void _free_area(JoltArea2D *p_area);
@@ -299,7 +304,9 @@ public:
 	bool is_active() const { return active; }
 	bool is_on_separate_thread() const { return on_separate_thread; }
 
-	// EGP extras kept from the Box2D server (PLAN-B 6.9, PLAN-C D4). WP6 binds them and fills in the behaviour.
+	// EGP extras kept from the Box2D server (PLAN-B 6.9, PLAN-C D4), bound for scripts and C#. Scripts reach them
+	// through the Engine singleton "JoltPhysicsServer2D" (the "PhysicsServer2D" singleton is a PhysicsServer2DWrapMT),
+	// and must call them on the server's thread.
 	PackedByteArray space_snapshot(RID p_space);
 	bool space_restore(RID p_space, const PackedByteArray &p_bytes);
 	bool space_step(RID p_space, real_t p_step);

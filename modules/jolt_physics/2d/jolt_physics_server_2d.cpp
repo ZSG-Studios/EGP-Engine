@@ -45,12 +45,36 @@
 #include "spaces/jolt_physics_direct_space_state_2d.h"
 #include "spaces/jolt_space_2d.h"
 
+#include "core/config/engine.h"
+#include "core/object/class_db.h"
+#include "core/os/thread.h"
+
+namespace {
+
+const char *const ENGINE_SINGLETON_NAME = "JoltPhysicsServer2D";
+
+} // namespace
+
 JoltPhysicsServer2D::JoltPhysicsServer2D(bool p_on_separate_thread) :
 		on_separate_thread(p_on_separate_thread) {
 	singleton = this;
+
+	// Scripts reach the EGP extras through this name: the "PhysicsServer2D" singleton is a PhysicsServer2DWrapMT. Only
+	// the first server registers it (tests create more). It is marked user-created so it stays out of the class
+	// reference and the C# glue, like a script singleton.
+	if (!Engine::get_singleton()->has_singleton(ENGINE_SINGLETON_NAME)) {
+		Engine::Singleton engine_singleton(ENGINE_SINGLETON_NAME, this);
+		engine_singleton.user_created = true;
+		Engine::get_singleton()->add_singleton(engine_singleton);
+	}
 }
 
 JoltPhysicsServer2D::~JoltPhysicsServer2D() {
+	Engine *engine = Engine::get_singleton();
+	if (engine->has_singleton(ENGINE_SINGLETON_NAME) && engine->get_singleton_object(ENGINE_SINGLETON_NAME) == this) {
+		engine->remove_singleton(ENGINE_SINGLETON_NAME);
+	}
+
 	if (singleton == this) {
 		singleton = nullptr;
 	}
@@ -1108,6 +1132,12 @@ PS2DE::JointType JoltPhysicsServer2D::joint_get_type(RID p_joint) const {
 }
 
 void JoltPhysicsServer2D::free_rid(RID p_rid) {
+	// A free from another thread, from a callback or during a step waits for the next flush (PLAN-B 6.9).
+	if (egp.should_defer_free(stepping || flushing_queries)) {
+		egp.defer_free(p_rid);
+		return;
+	}
+
 	if (JoltShape2D *shape = shape_owner.get_or_null(p_rid)) {
 		_free_shape(shape);
 	} else if (JoltBody2D *body = body_owner.get_or_null(p_rid)) {
@@ -1128,11 +1158,15 @@ void JoltPhysicsServer2D::set_active(bool p_active) {
 }
 
 void JoltPhysicsServer2D::init() {
+	egp.set_server_thread(Thread::get_caller_id());
+
 	job_system = new JoltJobSystem();
 	temp_allocator = new JoltTempAllocator();
 }
 
 void JoltPhysicsServer2D::finish() {
+	_free_deferred_rids();
+
 	if (temp_allocator != nullptr) {
 		delete temp_allocator;
 		temp_allocator = nullptr;
@@ -1145,9 +1179,21 @@ void JoltPhysicsServer2D::finish() {
 }
 
 void JoltPhysicsServer2D::_step_space(JoltSpace2D &p_space, float p_step) {
+	egp.pre_step(p_space);
+
+	stepping = true;
 	job_system->pre_step();
 	p_space.step(p_step);
 	job_system->post_step();
+	stepping = false;
+
+	egp.post_step(p_space);
+}
+
+void JoltPhysicsServer2D::_free_deferred_rids() {
+	for (const RID &rid : egp.take_deferred_frees()) {
+		free_rid(rid);
+	}
 }
 
 void JoltPhysicsServer2D::step(real_t p_step) {
@@ -1170,6 +1216,7 @@ void JoltPhysicsServer2D::end_sync() {
 
 void JoltPhysicsServer2D::flush_queries() {
 	if (!active) {
+		_free_deferred_rids();
 		return;
 	}
 
@@ -1181,7 +1228,8 @@ void JoltPhysicsServer2D::flush_queries() {
 
 	flushing_queries = false;
 
-	egp.flush_deferred_frees();
+	// Every callback has returned, so the frees they asked for are safe now.
+	_free_deferred_rids();
 
 #ifdef DEBUG_ENABLED
 	job_system->flush_timings();
@@ -1220,6 +1268,7 @@ int JoltPhysicsServer2D::get_process_info(PS2DE::ProcessInfo p_info) {
 void JoltPhysicsServer2D::_free_space(JoltSpace2D *p_space) {
 	ERR_FAIL_NULL(p_space);
 
+	egp.forget_space(p_space->get_rid());
 	_free_area(p_space->get_default_area());
 	space_set_active(p_space->get_rid(), false);
 	space_owner.free(p_space->get_rid());
@@ -1258,7 +1307,19 @@ void JoltPhysicsServer2D::_free_joint(JoltJoint2D *p_joint) {
 	memdelete(p_joint);
 }
 
+void JoltPhysicsServer2D::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("space_snapshot", "space"), &JoltPhysicsServer2D::space_snapshot);
+	ClassDB::bind_method(D_METHOD("space_restore", "space", "snapshot"), &JoltPhysicsServer2D::space_restore);
+	ClassDB::bind_method(D_METHOD("space_step", "space", "step"), &JoltPhysicsServer2D::space_step);
+	ClassDB::bind_method(D_METHOD("space_get_state_hash", "space"), &JoltPhysicsServer2D::space_get_state_hash);
+	ClassDB::bind_method(D_METHOD("space_get_body_move_events", "space"), &JoltPhysicsServer2D::space_get_body_move_events);
+	ClassDB::bind_method(D_METHOD("body_set_user_data", "body", "user_data"), &JoltPhysicsServer2D::body_set_user_data);
+	ClassDB::bind_method(D_METHOD("body_get_user_data", "body"), &JoltPhysicsServer2D::body_get_user_data);
+}
+
 PackedByteArray JoltPhysicsServer2D::space_snapshot(RID p_space) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), PackedByteArray(), "space_snapshot must be called on the physics server's thread.");
+
 	JoltSpace2D *space = space_owner.get_or_null(p_space);
 	ERR_FAIL_NULL_V(space, PackedByteArray());
 
@@ -1266,28 +1327,38 @@ PackedByteArray JoltPhysicsServer2D::space_snapshot(RID p_space) {
 }
 
 bool JoltPhysicsServer2D::space_restore(RID p_space, const PackedByteArray &p_bytes) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), false, "space_restore must be called on the physics server's thread.");
+
 	JoltSpace2D *space = space_owner.get_or_null(p_space);
 	ERR_FAIL_NULL_V(space, false);
+	ERR_FAIL_COND_V_MSG(stepping || flushing_queries, false, "space_restore cannot run inside a step or a physics callback.");
 
 	return JoltRollback2D::restore(*space, p_bytes);
 }
 
 bool JoltPhysicsServer2D::space_step(RID p_space, real_t p_step) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), false, "space_step must be called on the physics server's thread.");
+
 	JoltSpace2D *space = space_owner.get_or_null(p_space);
 	ERR_FAIL_NULL_V(space, false);
-	ERR_FAIL_COND_V_MSG(p_step <= real_t(0.0), false, "The step of space_step must be greater than zero.");
-	ERR_FAIL_COND_V_MSG(space->is_stepping() || flushing_queries, false, "space_step cannot run inside a step or a physics callback.");
+	ERR_FAIL_COND_V_MSG(!Math::is_finite(p_step) || p_step <= real_t(0.0), false, "The step of space_step must be a finite number greater than zero.");
+	ERR_FAIL_COND_V_MSG(stepping || flushing_queries, false, "space_step cannot run inside a step or a physics callback.");
 
+	// The same sequence as one physics frame for this space: the step, then its callbacks.
 	_step_space(*space, static_cast<float>(p_step));
 
 	flushing_queries = true;
 	space->call_queries();
 	flushing_queries = false;
 
+	_free_deferred_rids();
+
 	return true;
 }
 
 uint64_t JoltPhysicsServer2D::space_get_state_hash(RID p_space) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), 0, "space_get_state_hash must be called on the physics server's thread.");
+
 	JoltSpace2D *space = space_owner.get_or_null(p_space);
 	ERR_FAIL_NULL_V(space, 0);
 
@@ -1295,6 +1366,8 @@ uint64_t JoltPhysicsServer2D::space_get_state_hash(RID p_space) {
 }
 
 Array JoltPhysicsServer2D::space_get_body_move_events(RID p_space) const {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), Array(), "space_get_body_move_events must be called on the physics server's thread.");
+
 	const JoltSpace2D *space = space_owner.get_or_null(p_space);
 	ERR_FAIL_NULL_V(space, Array());
 
@@ -1302,12 +1375,14 @@ Array JoltPhysicsServer2D::space_get_body_move_events(RID p_space) const {
 }
 
 void JoltPhysicsServer2D::body_set_user_data(RID p_body, const Variant &p_user_data) {
+	ERR_FAIL_COND_MSG(!egp.is_on_server_thread(), "body_set_user_data must be called on the physics server's thread.");
 	ERR_FAIL_COND(!body_owner.owns(p_body));
 
 	egp.set_user_data(p_body, p_user_data);
 }
 
 Variant JoltPhysicsServer2D::body_get_user_data(RID p_body) const {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), Variant(), "body_get_user_data must be called on the physics server's thread.");
 	ERR_FAIL_COND_V(!body_owner.owns(p_body), Variant());
 
 	return egp.get_user_data(p_body);

@@ -30,7 +30,9 @@
 
 #pragma once
 
+#include "core/variant/typed_array.h"
 #include "servers/physics_2d/physics_server_2d.h"
+#include "servers/physics_2d/queries/physics_shape_query_parameters_2d.h"
 
 class JoltBody2D;
 class JoltSpace2D;
@@ -43,7 +45,7 @@ class JoltPhysicsDirectSpaceState2D final : public PhysicsDirectSpaceState2D {
 
 	JoltSpace2D *space = nullptr;
 
-	static void _bind_methods() {}
+	static void _bind_methods();
 
 public:
 	JoltPhysicsDirectSpaceState2D() = default;
@@ -59,6 +61,10 @@ public:
 
 	// PhysicsServer2D::body_test_motion, for CharacterBody2D (WP5, PLAN-B 5.6).
 	bool body_test_motion(const JoltBody2D &p_body, const PS2DT::MotionParameters &p_parameters, PS2DT::MotionResult *r_result) const;
+
+	// EGP shape casts kept from the Box2D server (PLAN-B 6.9). Defined in egp/jolt_shape_cast_2d.cpp (WP6).
+	Dictionary cast_shape(const Ref<PhysicsShapeQueryParameters2D> &p_parameters);
+	TypedArray<Dictionary> cast_shape_all(const Ref<PhysicsShapeQueryParameters2D> &p_parameters, int p_max_results = 32);
 
 	JoltSpace2D &get_space() const { return *space; }
 };

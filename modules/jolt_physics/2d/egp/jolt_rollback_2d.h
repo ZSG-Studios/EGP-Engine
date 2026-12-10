@@ -34,15 +34,31 @@
 
 class JoltSpace2D;
 
-// EGP rollback for one 2D space (PLAN-B 6.9, PLAN-C D4). Contract: WP1 owns this header, WP6 owns the .cpp.
-// A snapshot is Jolt's saved state plus an adapter trailer and a topology stamp; restore refuses a snapshot whose
-// stamp differs from the space's current topology.
+// EGP rollback for one 2D space (PLAN-B 6.9, PLAN-C D4). Owned by WP6.
+//
+// A snapshot is Jolt's saved state (PhysicsSystem::SaveState with EStateRecorderState::All), the adapter state Jolt
+// does not hold (each object's `save_rollback_state`) and a topology stamp, in this little-endian layout:
+//
+//   magic "EGPJ2D1\0" | uint32 format version | uint32 0 | uint64 topology stamp | uint64 Jolt size J |
+//   uint64 adapter size A | J bytes of Jolt state | A bytes of adapter state | uint64 checksum
+//
+// The checksum is the first 8 bytes (little-endian) of the SHA-256 of everything before it. The stamp covers the
+// space, its objects (RID, Jolt body ID, mode, layers, shapes and their data) and its joints, so it is only meaningful
+// in the process that made the snapshot: a snapshot rolls back the same space and is not sent to a peer. Peers compare
+// `state_hash` instead.
 namespace JoltRollback2D {
 
+// Empty if the space is stepping.
 PackedByteArray snapshot(JoltSpace2D &p_space);
+
+// Puts the space back into the state of `p_bytes`. Returns false and changes nothing if the bytes are not a snapshot of
+// this space's current topology (another space, an object or joint added or removed, a shape, mode or layer changed),
+// are damaged, or the space is stepping. No callback runs during the restore.
 bool restore(JoltSpace2D &p_space, const PackedByteArray &p_bytes);
 
-// Stable hash of the simulated state, for exact replay checks between runs and between Windows and Linux.
+// First 8 bytes (little-endian) of the SHA-256 of the Jolt and adapter state, without the topology stamp. It holds no
+// RIDs, pointers or object IDs, so two runs of the same simulation give the same hash, also between Windows and Linux
+// (PLAN-B D9).
 uint64_t state_hash(JoltSpace2D &p_space);
 
 } // namespace JoltRollback2D
