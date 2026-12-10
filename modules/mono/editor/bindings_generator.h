@@ -836,7 +836,6 @@ class BindingsGenerator {
 
 	void _populate_global_constants();
 
-	bool _method_has_conflicting_signature(const MethodInterface &p_imethod, const TypeInterface &p_itype);
 	bool _method_has_conflicting_signature(const MethodInterface &p_imethod_left, const MethodInterface &p_imethod_right);
 
 	Error _generate_cs_type(const TypeInterface &itype, const String &p_output_file);

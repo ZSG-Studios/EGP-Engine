@@ -4223,10 +4223,24 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 			}
 		}
 
-		// Add compat methods that don't conflict with other methods in the type.
+		// Add compat methods that don't conflict with other methods in the type. A compat overload whose
+		// C# parameters equal a current method's is not generated (C# cannot hold both):
+		// - same C# return type: the current method already serves callers of the old signature;
+		// - different C# return type: EGP keeps source compatibility but no binary compatibility with
+		//   assemblies compiled against pre-EGP Godot (see modules/mono/COMPAT_OVERLOADS.md).
 		for (const MethodInterface &imethod : compat_methods) {
-			if (_method_has_conflicting_signature(imethod, itype)) {
-				WARN_PRINT("Method '" + imethod.name + "' conflicts with an already existing method in type '" + itype.name + "' and has been ignored.");
+			const MethodInterface *current = nullptr;
+			for (const MethodInterface &method : itype.methods) {
+				if (method.proxy_name == imethod.proxy_name && _method_has_conflicting_signature(imethod, method)) {
+					current = &method;
+					break;
+				}
+			}
+			if (current) {
+				if (current->return_type.cname != imethod.return_type.cname) {
+					print_verbose("C# compat overload not generated, return type differs: " + itype.name + "." + imethod.name +
+							" (" + String(imethod.return_type.cname) + " -> " + String(current->return_type.cname) + ").");
+				}
 				continue;
 			}
 			itype.methods.push_back(imethod);
@@ -5136,19 +5150,6 @@ void BindingsGenerator::_populate_global_constants() {
 			enum_types.insert(enum_itype.cname, enum_itype);
 		}
 	}
-}
-
-bool BindingsGenerator::_method_has_conflicting_signature(const MethodInterface &p_imethod, const TypeInterface &p_itype) {
-	// Compare p_imethod with all the methods already registered in p_itype.
-	for (const MethodInterface &method : p_itype.methods) {
-		if (method.proxy_name == p_imethod.proxy_name) {
-			if (_method_has_conflicting_signature(p_imethod, method)) {
-				return true;
-			}
-		}
-	}
-
-	return false;
 }
 
 bool BindingsGenerator::_method_has_conflicting_signature(const MethodInterface &p_imethod_left, const MethodInterface &p_imethod_right) {
