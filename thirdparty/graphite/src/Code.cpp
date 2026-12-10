@@ -21,12 +21,6 @@
 
 #include <cstdio>
 
-#ifdef NDEBUG
-#ifdef __GNUC__
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#endif
-#endif
-
 
 using namespace graphite2;
 using namespace vm;

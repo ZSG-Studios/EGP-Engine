@@ -177,8 +177,3 @@ inline T saturate_cast(const long long v)
 #else
     #define GR_FALLTHROUGH /* fallthrough */
 #endif
-
-#ifdef _MSC_VER
-#pragma warning(disable: 4800)
-#pragma warning(disable: 4355)
-#endif
