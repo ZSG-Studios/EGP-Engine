@@ -1388,7 +1388,16 @@ png_image_begin_read_from_file(png_imagep image, const char *file_name)
          }
 
          else
+         {
+#ifdef _MSC_VER
+            char message[64]; /* the size of png_image::message */
+
+            strerror_s(message, sizeof message, errno);
+            return png_image_error(image, message);
+#else
             return png_image_error(image, strerror(errno));
+#endif
+         }
       }
 
       else
@@ -4113,7 +4122,7 @@ png_image_finish_read(png_imagep image, png_const_colorp background,
             row_stride = (png_int_32)/*SAFE*/png_row_stride;
 
          if (row_stride < 0)
-            check = -(png_uint_32)row_stride;
+            check = 0U - (png_uint_32)row_stride;
 
          else
             check = (png_uint_32)row_stride;

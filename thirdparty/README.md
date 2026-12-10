@@ -622,6 +622,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-plte-identical-branches.patch` (EGP: GCC warning set, see the commit)
+- `0002-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 ## libtheora
 
