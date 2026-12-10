@@ -102,7 +102,7 @@ void NavigationMeshSourceGeometryData2D::set_traversable_outlines(const TypedArr
 TypedArray<Vector<Vector2>> NavigationMeshSourceGeometryData2D::get_traversable_outlines() const {
 	RWLockRead read_lock(geometry_rwlock);
 	TypedArray<Vector<Vector2>> typed_array_traversable_outlines;
-	typed_array_traversable_outlines.resize(traversable_outlines.size());
+	typed_array_traversable_outlines.resize(static_cast<int>(traversable_outlines.size()));
 	for (int i = 0; i < typed_array_traversable_outlines.size(); i++) {
 		typed_array_traversable_outlines[i] = traversable_outlines[i];
 	}
@@ -122,7 +122,7 @@ void NavigationMeshSourceGeometryData2D::set_obstruction_outlines(const TypedArr
 TypedArray<Vector<Vector2>> NavigationMeshSourceGeometryData2D::get_obstruction_outlines() const {
 	RWLockRead read_lock(geometry_rwlock);
 	TypedArray<Vector<Vector2>> typed_array_obstruction_outlines;
-	typed_array_obstruction_outlines.resize(obstruction_outlines.size());
+	typed_array_obstruction_outlines.resize(static_cast<int>(obstruction_outlines.size()));
 	for (int i = 0; i < typed_array_obstruction_outlines.size(); i++) {
 		typed_array_obstruction_outlines[i] = obstruction_outlines[i];
 	}
@@ -132,20 +132,20 @@ TypedArray<Vector<Vector2>> NavigationMeshSourceGeometryData2D::get_obstruction_
 
 void NavigationMeshSourceGeometryData2D::append_traversable_outlines(const TypedArray<Vector<Vector2>> &p_traversable_outlines) {
 	RWLockWrite write_lock(geometry_rwlock);
-	int traversable_outlines_size = traversable_outlines.size();
+	int64_t traversable_outlines_size = traversable_outlines.size();
 	traversable_outlines.resize(traversable_outlines_size + p_traversable_outlines.size());
-	for (int i = traversable_outlines_size; i < p_traversable_outlines.size(); i++) {
-		traversable_outlines.write[i] = p_traversable_outlines[i];
+	for (int i = 0; i < p_traversable_outlines.size(); i++) {
+		traversable_outlines.write[traversable_outlines_size + i] = p_traversable_outlines[i];
 	}
 	bounds_dirty = true;
 }
 
 void NavigationMeshSourceGeometryData2D::append_obstruction_outlines(const TypedArray<Vector<Vector2>> &p_obstruction_outlines) {
 	RWLockWrite write_lock(geometry_rwlock);
-	int obstruction_outlines_size = obstruction_outlines.size();
+	int64_t obstruction_outlines_size = obstruction_outlines.size();
 	obstruction_outlines.resize(obstruction_outlines_size + p_obstruction_outlines.size());
-	for (int i = obstruction_outlines_size; i < p_obstruction_outlines.size(); i++) {
-		obstruction_outlines.write[i] = p_obstruction_outlines[i];
+	for (int i = 0; i < p_obstruction_outlines.size(); i++) {
+		obstruction_outlines.write[obstruction_outlines_size + i] = p_obstruction_outlines[i];
 	}
 	bounds_dirty = true;
 }
@@ -245,7 +245,7 @@ Array NavigationMeshSourceGeometryData2D::get_projected_obstructions() const {
 	RWLockRead read_lock(geometry_rwlock);
 
 	Array ret;
-	ret.resize(_projected_obstructions.size());
+	ret.resize(static_cast<int>(_projected_obstructions.size()));
 
 	for (int i = 0; i < _projected_obstructions.size(); i++) {
 		const ProjectedObstruction &projected_obstruction = _projected_obstructions[i];
