@@ -61,6 +61,24 @@ struct ReindexFace {
 template <typename Precision, typename I>
 bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
   ZoneScoped;
+  // Invalid input is left unchanged: constructing a Manifold from it reports
+  // the error (MissingPositionProperties, MergeVectorsDifferentLengths,
+  // MergeIndexOutOfBounds, VertexOutOfBounds). Vertices are indexed with int.
+  if (mesh.numProp < 3 ||
+      mesh.mergeFromVert.size() != mesh.mergeToVert.size() ||
+      mesh.vertProperties.size() / mesh.numProp >
+          static_cast<size_t>(std::numeric_limits<int>::max())) {
+    return false;
+  }
+  const I numVertIn = mesh.NumVert();
+  const auto isVert = [numVertIn](I v) { return v < numVertIn; };
+  if (!std::all_of(mesh.mergeFromVert.begin(), mesh.mergeFromVert.end(),
+                   isVert) ||
+      !std::all_of(mesh.mergeToVert.begin(), mesh.mergeToVert.end(), isVert) ||
+      !std::all_of(mesh.triVerts.begin(), mesh.triVerts.end(), isVert)) {
+    return false;
+  }
+
   std::multiset<std::pair<int, int>> openEdges;
 
   std::vector<int> merge(mesh.NumVert());

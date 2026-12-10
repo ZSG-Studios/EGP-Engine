@@ -171,7 +171,10 @@ struct MeshGLP {
    * and the function will return false. Otherwise, this will merge verts
    * along open edges within tolerance (the maximum of the MeshGL tolerance
    * and the baseline bounding-box tolerance), keeping any from the existing
-   * merge vectors, and return true.
+   * merge vectors, and return true. If the MeshGL is invalid (fewer than 3
+   * properties, merge vectors of different lengths, or a merge or triangle
+   * vertex index out of range), no change will occur and the function will
+   * return false; constructing a Manifold from it reports the error.
    *
    * There is no guarantee the result will be manifold - this is a
    * best-effort helper function designed primarily to aid in the case where
