@@ -41,7 +41,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	blend_tree.instantiate();
 
 	// Test initial state.
-	CHECK(blend_tree->has_node("output"));
+	REQUIRE_OR_RETURN(blend_tree->has_node("output"), "The blend tree has its output node.");
 	CHECK_EQ(blend_tree->get_graph_offset(), Vector2(0, 0));
 	CHECK_EQ(blend_tree->get_node_list().size(), 1);
 
@@ -62,7 +62,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	blend_tree->connect_node("output", 0, "test_node");
 
 	const LocalVector<StringName> *connections = blend_tree->get_node_connection_array("output");
-	CHECK_EQ(connections->size(), 1);
+	REQUIRE_OR_RETURN(connections->size() == 1, vformat("Expected %s, got %s.", 1, connections->size()));
 	CHECK_EQ(connections->operator[](0), StringName("test_node"));
 
 	// Test node rename.
@@ -71,6 +71,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	CHECK(blend_tree->has_node("renamed_node"));
 
 	connections = blend_tree->get_node_connection_array("output");
+	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, "The output node still has one input.");
 	CHECK_EQ(connections->operator[](0), StringName("renamed_node"));
 
 	// Test node removal.
@@ -78,6 +79,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	CHECK_FALSE(blend_tree->has_node("renamed_node"));
 
 	connections = blend_tree->get_node_connection_array("output");
+	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, "The output node still has one input.");
 	CHECK_EQ(connections->operator[](0), StringName());
 }
 

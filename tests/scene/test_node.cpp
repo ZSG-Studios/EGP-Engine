@@ -112,6 +112,7 @@ public:
 
 TEST_CASE("[SceneTree][Node] Testing node operations with a very simple scene tree") {
 	Node *node = memnew(Node);
+	TestObjectGuard node_guard(node);
 
 	// Check initial scene tree setup.
 	CHECK_EQ(SceneTree::get_singleton()->get_root()->get_child_count(), 0);
@@ -171,7 +172,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a very simple scene tr
 		node->add_to_group("nodes");
 
 		nodes = SceneTree::get_singleton()->get_nodes_in_group("nodes");
-		CHECK_EQ(nodes.size(), 1);
+		REQUIRE_OR_RETURN(nodes.size() == 1, vformat("Expected %s, got %s.", 1, nodes.size()));
 		Node *E = nodes.get(0);
 		CHECK_EQ(E, node);
 	}
@@ -219,6 +220,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a very simple scene tr
 		node->set_name("MyName");
 
 		Node *duplicate = node->duplicate();
+		TestObjectGuard duplicate_guard(duplicate);
 
 		CHECK_FALSE(node == duplicate);
 		CHECK_FALSE(duplicate->is_inside_tree());
@@ -232,8 +234,11 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a very simple scene tr
 
 TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple scene tree") {
 	Node *node1 = memnew(Node);
+	TestObjectGuard node1_guard(node1);
 	Node *node2 = memnew(Node);
+	TestObjectGuard node2_guard(node2);
 	Node *node1_1 = memnew(Node);
+	TestObjectGuard node1_1_guard(node1_1);
 	Node *root = SceneTree::get_singleton()->get_root();
 
 	root->add_child(node1);
@@ -359,7 +364,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		CHECK_EQ(child, node1_1);
 
 		children = SceneTree::get_singleton()->get_root()->find_children("NestedNode", "", true, false);
-		CHECK_EQ(children.size(), 1);
+		REQUIRE_OR_RETURN(children.size() == 1, vformat("Expected %s, got %s.", 1, children.size()));
 		CHECK_EQ(Object::cast_to<Node>(children[0]), node1_1);
 
 		// First node that matches with the name is node1.
@@ -367,7 +372,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		CHECK_EQ(child, node1);
 
 		children = SceneTree::get_singleton()->get_root()->find_children("Node?", "", true, false);
-		CHECK_EQ(children.size(), 2);
+		REQUIRE_OR_RETURN(children.size() == 2, vformat("Expected %s, got %s.", 2, children.size()));
 		CHECK_EQ(Object::cast_to<Node>(children[0]), node1);
 		CHECK_EQ(Object::cast_to<Node>(children[1]), node2);
 
@@ -378,7 +383,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		CHECK_EQ(child, node2);
 
 		children = SceneTree::get_singleton()->get_root()->find_children("Node?", "", true, false);
-		CHECK_EQ(children.size(), 2);
+		REQUIRE_OR_RETURN(children.size() == 2, vformat("Expected %s, got %s.", 2, children.size()));
 		CHECK_EQ(Object::cast_to<Node>(children[0]), node2);
 		CHECK_EQ(Object::cast_to<Node>(children[1]), node1);
 	}
@@ -419,7 +424,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		node1_1->add_to_group("other_nodes");
 
 		nodes = SceneTree::get_singleton()->get_nodes_in_group("nodes");
-		CHECK_EQ(nodes.size(), 2);
+		REQUIRE_OR_RETURN(nodes.size() == 2, vformat("Expected %s, got %s.", 2, nodes.size()));
 
 		Node *E = nodes.get(0);
 		CHECK_EQ(E, node1);
@@ -430,7 +435,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		nodes.clear();
 
 		nodes = SceneTree::get_singleton()->get_nodes_in_group("other_nodes");
-		CHECK_EQ(nodes.size(), 2);
+		REQUIRE_OR_RETURN(nodes.size() == 2, vformat("Expected %s, got %s.", 2, nodes.size()));
 
 		E = nodes.get(0);
 		CHECK_EQ(E, node1_1);
@@ -442,7 +447,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 
 		node1->remove_from_group("nodes");
 		nodes = SceneTree::get_singleton()->get_nodes_in_group("nodes");
-		CHECK_EQ(nodes.size(), 1);
+		REQUIRE_OR_RETURN(nodes.size() == 1, vformat("Expected %s, got %s.", 1, nodes.size()));
 
 		E = nodes.get(0);
 		CHECK_EQ(E, node1_1);
@@ -485,7 +490,7 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		node1->replace_by(node2, true);
 
 		Vector<Node *> nodes = SceneTree::get_singleton()->get_nodes_in_group("nodes");
-		CHECK_EQ(nodes.size(), 1);
+		REQUIRE_OR_RETURN(nodes.size() == 1, vformat("Expected %s, got %s.", 1, nodes.size()));
 
 		Node *E = nodes.get(0);
 		CHECK_EQ(E, node2);
@@ -495,9 +500,12 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 		node1->set_name("MyName1");
 		node1_1->set_name("MyName1_1");
 		Node *duplicate1 = node1->duplicate();
+		TestObjectGuard duplicate1_guard(duplicate1);
 
 		CHECK_EQ(duplicate1->get_child_count(), node1->get_child_count());
 		Node *duplicate1_1 = duplicate1->get_child(0);
+		TestObjectGuard duplicate1_1_guard(duplicate1_1);
+		REQUIRE_OR_RETURN(duplicate1_1 != nullptr, "The duplicate has a first child.");
 
 		CHECK_EQ(duplicate1_1->get_child_count(), node1_1->get_child_count());
 
@@ -860,18 +868,22 @@ TEST_CASE("[SceneTree][Node] Test the process priority") {
 	List<Node *> process_order;
 
 	TestNode *node = memnew(TestNode);
+	TestObjectGuard node_guard(node);
 	node->callback_list = &process_order;
 	SceneTree::get_singleton()->get_root()->add_child(node);
 
 	TestNode *node2 = memnew(TestNode);
+	TestObjectGuard node2_guard(node2);
 	node2->callback_list = &process_order;
 	SceneTree::get_singleton()->get_root()->add_child(node2);
 
 	TestNode *node3 = memnew(TestNode);
+	TestObjectGuard node3_guard(node3);
 	node3->callback_list = &process_order;
 	SceneTree::get_singleton()->get_root()->add_child(node3);
 
 	TestNode *node4 = memnew(TestNode);
+	TestObjectGuard node4_guard(node4);
 	node4->callback_list = &process_order;
 	SceneTree::get_singleton()->get_root()->add_child(node4);
 
@@ -887,7 +899,7 @@ TEST_CASE("[SceneTree][Node] Test the process priority") {
 
 		SceneTree::get_singleton()->process(0);
 
-		CHECK_EQ(4, process_order.size());
+		REQUIRE_OR_RETURN(process_order.size() == 4, vformat("Expected 4, got %d.", process_order.size()));
 		List<Node *>::Element *E = process_order.front();
 		CHECK_EQ(E->get(), node2);
 		E = E->next();
@@ -910,7 +922,7 @@ TEST_CASE("[SceneTree][Node] Test the process priority") {
 
 		SceneTree::get_singleton()->physics_process(0);
 
-		CHECK_EQ(4, process_order.size());
+		REQUIRE_OR_RETURN(process_order.size() == 4, vformat("Expected 4, got %d.", process_order.size()));
 		List<Node *>::Element *E = process_order.front();
 		CHECK_EQ(E->get(), node2);
 		E = E->next();

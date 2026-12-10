@@ -39,11 +39,12 @@ TEST_FORCE_LINK(test_split_container)
 #include "scene/main/window.h"
 #include "tests/display_server_mock.h"
 #include "tests/signal_watcher.h"
+#include "tests/test_utils.h"
 
 namespace TestSplitContainer {
 
 #define CHECK_RECTS(m_rects, m_child_rects) \
-	CHECK(m_rects.size() == m_child_rects.size()); \
+	REQUIRE_OR_RETURN(m_rects.size() == m_child_rects.size(), vformat("Expected %d rects, got %d.", m_rects.size(), m_child_rects.size())); \
 	for (int i = 0; i < (int)m_child_rects.size(); i++) { \
 		CHECK_MESSAGE(m_child_rects[i] == m_rects[i], vformat("Child %s is the wrong size. Child rect: %s, expected: %s.", i, m_child_rects[i], m_rects[i])); \
 	}
@@ -191,10 +192,13 @@ TEST_CASE("[SceneTree][SplitContainer] Add and remove children") {
 
 TEST_CASE("[SceneTree][SplitContainer] Dragger visibility") {
 	SplitContainer *split_container = memnew(SplitContainer);
+	TestObjectGuard split_container_guard(split_container);
 	split_container->set_size(Size2(500, 500));
 	SceneTree::get_singleton()->get_root()->add_child(split_container);
 	Control *child_a = memnew(Control);
+	TestObjectGuard child_a_guard(child_a);
 	Control *child_b = memnew(Control);
+	TestObjectGuard child_b_guard(child_b);
 	split_container->add_child(child_a);
 	split_container->add_child(child_b);
 	SplitContainerDragger *dragger = Object::cast_to<SplitContainerDragger>(split_container->get_child(2, true));
@@ -263,11 +267,14 @@ TEST_CASE("[SceneTree][SplitContainer] Collapsed") {
 	DisplayServerMock *DS = (DisplayServerMock *)(DisplayServer::get_singleton());
 
 	SplitContainer *split_container = memnew(SplitContainer);
+	TestObjectGuard split_container_guard(split_container);
 	split_container->set_size(Size2(500, 500));
 	SceneTree::get_singleton()->get_root()->add_child(split_container);
 	Control *child_a = memnew(Control);
+	TestObjectGuard child_a_guard(child_a);
 	split_container->add_child(child_a);
 	Control *child_b = memnew(Control);
+	TestObjectGuard child_b_guard(child_b);
 	split_container->add_child(child_b);
 	MessageQueue::get_singleton()->flush();
 
@@ -400,10 +407,13 @@ TEST_CASE("[SceneTree][SplitContainer] Cursor shape") {
 
 TEST_CASE("[SceneTree][SplitContainer] Two children") {
 	SplitContainer *split_container = memnew(SplitContainer);
+	TestObjectGuard split_container_guard(split_container);
 	split_container->set_size(Size2(500, 500));
 	SceneTree::get_singleton()->get_root()->add_child(split_container);
 	Control *child_a = memnew(Control);
+	TestObjectGuard child_a_guard(child_a);
 	Control *child_b = memnew(Control);
+	TestObjectGuard child_b_guard(child_b);
 	split_container->add_child(child_a);
 	split_container->add_child(child_b);
 	MessageQueue::get_singleton()->flush();
@@ -1769,6 +1779,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 TEST_CASE("[SceneTree][SplitContainer] More children") {
 	SplitContainer *split_container = memnew(SplitContainer);
+	TestObjectGuard split_container_guard(split_container);
 	split_container->set_size(Size2(500, 500));
 	SceneTree::get_singleton()->get_root()->add_child(split_container);
 	Control *child_a = memnew(Control);
@@ -1789,6 +1800,7 @@ TEST_CASE("[SceneTree][SplitContainer] More children") {
 	SUBCASE("[SplitContainer] Duplicate") {
 		// Make sure dynamically added internal draggers duplicate properly.
 		SplitContainer *duplicate = (SplitContainer *)(Node *)split_container->duplicate();
+		TestObjectGuard duplicate_guard(duplicate);
 		SceneTree::get_singleton()->get_root()->add_child(duplicate);
 		MessageQueue::get_singleton()->flush();
 		CHECK(duplicate->get_child_count(false) == split_container->get_child_count(false));

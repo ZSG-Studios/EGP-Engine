@@ -273,7 +273,7 @@ TEST_CASE("[Curve3D] Tessellation") {
 	SUBCASE("Adding a straight segment should only add the last point to tessellate return array") {
 		curve->add_point(Vector3(0, 100, 0));
 		PackedVector3Array tes = curve->tessellate();
-		CHECK(tes.size() == default_size + 1);
+		REQUIRE_OR_RETURN(tes.size() == default_size + 1, vformat("Expected %s, got %s.", default_size + 1, tes.size()));
 		CHECK(tes[tes.size() - 1] == Vector3(0, 100, 0));
 		CHECK(tes[tes.size() - 2] == Vector3(0, 50, 0));
 	}

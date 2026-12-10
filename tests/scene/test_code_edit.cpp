@@ -2898,6 +2898,7 @@ TEST_CASE("[SceneTree][CodeEdit] indent") {
 
 TEST_CASE("[SceneTree][CodeEdit] folding") {
 	CodeEdit *code_edit = memnew(CodeEdit);
+	TestObjectGuard code_edit_guard(code_edit);
 	SceneTree::get_singleton()->get_root()->add_child(code_edit);
 	code_edit->grab_focus();
 	code_edit->set_line_folding_enabled(true);
@@ -2981,8 +2982,8 @@ TEST_CASE("[SceneTree][CodeEdit] folding") {
 		CHECK(code_edit->get_next_visible_line_offset_from(1, 1) == 3);
 
 		// Check metadata.
-		CHECK(code_edit->get_folded_lines().size() == 1);
-		CHECK(code_edit->get_folded_lines_bind().size() == 1);
+		REQUIRE_OR_RETURN(code_edit->get_folded_lines().size() == 1, vformat("Expected %s, got %s.", 1, code_edit->get_folded_lines().size()));
+		REQUIRE_OR_RETURN(code_edit->get_folded_lines_bind().size() == 1, vformat("Expected %s, got %s.", 1, code_edit->get_folded_lines_bind().size()));
 		CHECK((int)code_edit->get_folded_lines()[0] == 0);
 		CHECK((int)code_edit->get_folded_lines_bind()[0] == 0);
 

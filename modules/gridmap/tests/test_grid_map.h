@@ -36,6 +36,7 @@
 #include "scene/main/window.h"
 #include "scene/resources/3d/primitive_meshes.h"
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 namespace TestGridMap {
 
@@ -69,12 +70,13 @@ TEST_CASE("[SceneTree][GridMap][MeshLibrary] Octant querying") {
 
 	{
 		Vector<int> item_list = mesh_library->get_item_list();
-		CHECK(item_list.size() == 2);
+		REQUIRE_OR_RETURN(item_list.size() == 2, vformat("Expected %s, got %s.", 2, item_list.size()));
 		CHECK(item_list[0] == item1);
 		CHECK(item_list[1] == item2);
 	}
 
 	GridMap *grid_map = memnew(GridMap);
+	TestObjectGuard grid_map_guard(grid_map);
 	grid_map->set_mesh_library(mesh_library);
 
 	SceneTree::get_singleton()->get_root()->add_child(grid_map);
@@ -91,13 +93,13 @@ TEST_CASE("[SceneTree][GridMap][MeshLibrary] Octant querying") {
 	grid_map->set_cell_item(Vector3i(7, 7, 7), item2);
 
 	CHECK(grid_map->get_used_cells().size() == 2);
-	CHECK(grid_map->get_used_octants().size() == 1);
+	REQUIRE_OR_RETURN(grid_map->get_used_octants().size() == 1, vformat("Expected %s, got %s.", 1, grid_map->get_used_octants().size()));
 	CHECK(grid_map->get_used_octants()[0] == Vector3i(0, 0, 0));
 
 	grid_map->set_cell_item(Vector3i(8, 8, 8), item2);
 
 	CHECK(grid_map->get_used_cells().size() == 3);
-	CHECK(grid_map->get_used_octants().size() == 2);
+	REQUIRE_OR_RETURN(grid_map->get_used_octants().size() == 2, vformat("Expected %s, got %s.", 2, grid_map->get_used_octants().size()));
 	CHECK(grid_map->get_used_octants()[0] == Vector3i(0, 0, 0));
 	CHECK(grid_map->get_used_octants()[1] == Vector3i(1, 1, 1));
 
@@ -105,7 +107,7 @@ TEST_CASE("[SceneTree][GridMap][MeshLibrary] Octant querying") {
 	bounds.position = Vector3(0.0, 0.0, 0.0);
 	bounds.size = Vector3(8.0, 8.0, 8.0);
 
-	CHECK(grid_map->get_octants_in_bounds(bounds).size() == 1);
+	REQUIRE_OR_RETURN(grid_map->get_octants_in_bounds(bounds).size() == 1, vformat("Expected %s, got %s.", 1, grid_map->get_octants_in_bounds(bounds).size()));
 	CHECK(grid_map->get_used_octants_in_bounds(bounds).size() == 1);
 	CHECK(grid_map->get_octants_in_bounds(bounds)[0] == Vector3i(0, 0, 0));
 

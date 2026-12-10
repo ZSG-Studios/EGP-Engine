@@ -212,7 +212,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene With Children") {
 	CHECK(instance->get_name() == "TestScene");
 
 	// Validate the child nodes of the instantiated scene.
-	CHECK(instance->get_child_count() == 2);
+	REQUIRE_OR_RETURN(instance->get_child_count() == 2, vformat("Expected %s, got %s.", 2, instance->get_child_count()));
 	CHECK(instance->get_child(0)->get_name() == "Child1");
 	CHECK(instance->get_child(1)->get_name() == "Child2");
 	CHECK(instance->get_child(0)->get_owner() == instance);

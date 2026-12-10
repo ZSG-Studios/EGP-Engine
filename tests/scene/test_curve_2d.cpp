@@ -276,7 +276,7 @@ TEST_CASE("[Curve2D] Tessellation") {
 	SUBCASE("Adding a straight segment should only add the last point to tessellate return array") {
 		curve->add_point(Vector2(0, 100));
 		PackedVector2Array tes = curve->tessellate();
-		CHECK(tes.size() == default_size + 1);
+		REQUIRE_OR_RETURN(tes.size() == default_size + 1, vformat("Expected %s, got %s.", default_size + 1, tes.size()));
 		CHECK(tes[tes.size() - 1] == Vector2(0, 100));
 		CHECK(tes[tes.size() - 2] == Vector2(0, 50));
 	}

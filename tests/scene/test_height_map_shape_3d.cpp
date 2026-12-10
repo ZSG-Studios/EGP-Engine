@@ -66,7 +66,7 @@ TEST_CASE("[SceneTree][HeightMapShape3D] set_map_data and get_map_data") {
 	map_data.push_back(1.0);
 	map_data.push_back(2.0);
 	height_map_shape->set_map_data(map_data);
-	CHECK(height_map_shape->get_map_data().size() == 4.0);
+	REQUIRE_OR_RETURN(height_map_shape->get_map_data().size() == 4.0, vformat("Expected %s, got %s.", 4.0, height_map_shape->get_map_data().size()));
 	CHECK(height_map_shape->get_map_data()[0] == 0.0);
 	CHECK(height_map_shape->get_map_data()[1] == 0.0);
 }
