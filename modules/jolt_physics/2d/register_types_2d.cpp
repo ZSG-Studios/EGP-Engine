@@ -1,0 +1,76 @@
+/**************************************************************************/
+/*  register_types_2d.cpp                                                 */
+/**************************************************************************/
+/*                         This file is part of:                          */
+/*                             GODOT ENGINE                               */
+/*                        https://godotengine.org                         */
+/**************************************************************************/
+/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
+/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
+/*                                                                        */
+/* Permission is hereby granted, free of charge, to any person obtaining  */
+/* a copy of this software and associated documentation files (the        */
+/* "Software"), to deal in the Software without restriction, including    */
+/* without limitation the rights to use, copy, modify, merge, publish,    */
+/* distribute, sublicense, and/or sell copies of the Software, and to     */
+/* permit persons to whom the Software is furnished to do so, subject to  */
+/* the following conditions:                                              */
+/*                                                                        */
+/* The above copyright notice and this permission notice shall be         */
+/* included in all copies or substantial portions of the Software.        */
+/*                                                                        */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
+/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
+/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
+/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
+/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
+/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
+/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
+/**************************************************************************/
+
+#include "register_types_2d.h"
+
+#include "jolt_physics_server_2d.h"
+#include "jolt_project_settings_2d.h"
+#include "objects/jolt_group_filter_2d.h"
+
+#include "core/config/project_settings.h"
+#include "core/object/callable_mp.h"
+#include "servers/physics_2d/physics_server_2d_manager.h"
+#include "servers/physics_2d/physics_server_2d_wrap_mt.h"
+
+namespace {
+
+// The same name as the 3D server; PhysicsServer2DManager has no constant for it.
+constexpr const char *JOLT_PHYSICS_2D_NAME = "Jolt Physics";
+
+PhysicsServer2D *create_jolt_physics_server_2d() {
+#ifdef THREADS_ENABLED
+	const bool run_on_separate_thread = GLOBAL_GET("physics/2d/run_on_separate_thread");
+#else
+	const bool run_on_separate_thread = false;
+#endif
+
+	JoltPhysicsServer2D *physics_server = memnew(JoltPhysicsServer2D(run_on_separate_thread));
+
+	return memnew(PhysicsServer2DWrapMT(physics_server, run_on_separate_thread));
+}
+
+} // namespace
+
+void jolt_physics_2d_initialize() {
+	JoltGroupFilter2D::instance = new JoltGroupFilter2D();
+	JoltGroupFilter2D::instance->SetEmbedded();
+
+	PhysicsServer2DManager::get_singleton()->register_server(JOLT_PHYSICS_2D_NAME, callable_mp_static(&create_jolt_physics_server_2d));
+	// EGP has no GodotPhysics2D: Jolt is what "DEFAULT" means. Priority 1 wins over any GDExtension server at 0.
+	PhysicsServer2DManager::get_singleton()->set_default_server(JOLT_PHYSICS_2D_NAME, 1);
+	JoltProjectSettings2D::register_settings();
+}
+
+void jolt_physics_2d_uninitialize() {
+	if (JoltGroupFilter2D::instance != nullptr) {
+		delete JoltGroupFilter2D::instance;
+		JoltGroupFilter2D::instance = nullptr;
+	}
+}
