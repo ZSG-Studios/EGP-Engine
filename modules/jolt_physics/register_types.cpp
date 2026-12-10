@@ -30,6 +30,7 @@
 
 #include "register_types.h"
 
+#include "2d/register_types_2d.h"
 #include "jolt_globals.h"
 #include "jolt_physics_server_3d.h"
 #include "jolt_project_settings.h"
@@ -61,12 +62,20 @@ void initialize_jolt_physics_module(ModuleInitializationLevel p_level) {
 	// EGP has no GodotPhysics3D: Jolt is what "DEFAULT" means. Priority 1 wins over any GDExtension server registered at 0.
 	PhysicsServer3DManager::get_singleton()->set_default_server(PhysicsServer3DManager::JOLT_PHYSICS_NAME, 1);
 	JoltProjectSettings::register_settings();
+
+#ifndef PHYSICS_2D_DISABLED
+	jolt_physics_2d_initialize();
+#endif // PHYSICS_2D_DISABLED
 }
 
 void uninitialize_jolt_physics_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SERVERS) {
 		return;
 	}
+
+#ifndef PHYSICS_2D_DISABLED
+	jolt_physics_2d_uninitialize();
+#endif // PHYSICS_2D_DISABLED
 
 	jolt_deinitialize();
 }
