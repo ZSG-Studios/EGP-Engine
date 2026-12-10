@@ -32,8 +32,8 @@
 
 #include "jolt_shape_2d.h"
 
-// RectangleShape2D: a Jolt box with half extents (hx, hy, half depth). Jolt rounds a box's edges by its convex radius,
-// which is kept below 1 px (PLAN-B 5.1, R2).
+// RectangleShape2D: a Jolt box with half extents (hx, hy, half depth) and convex radius 0, so its corners are sharp, as
+// GodotRectangleShape2D's (see _build).
 class JoltRectangleShape2D final : public JoltShape2D {
 	Vector2 half_extents;
 

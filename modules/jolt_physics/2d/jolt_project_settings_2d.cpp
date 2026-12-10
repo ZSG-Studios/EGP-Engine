@@ -114,9 +114,9 @@ void JoltProjectSettings2D::migrate_box2d_settings() {
 	settings->clear(BOX2D_PIXELS_PER_METER);
 }
 
-// Settings the Jolt 2D server once had, which now follow Godot's own (PLAN-B 7). A saved project may still hold them; they
-// no longer have any effect, so say what replaced each one and drop it. The messages are for the editor, where the
-// project can be saved without them.
+// Settings the Jolt 2D server once had, which now follow Godot's own (PLAN-B 7) or Godot's geometry. A saved project
+// may still hold them; they no longer have any effect, so say what replaced each one and drop it. The messages are for
+// the editor, where the project can be saved without them.
 void JoltProjectSettings2D::remove_replaced_settings() {
 	struct ReplacedSetting {
 		const char *name;
@@ -134,6 +134,9 @@ void JoltProjectSettings2D::remove_replaced_settings() {
 		{ "physics/jolt_physics_2d/simulation/bounce_velocity_threshold", "bodies bounce at any speed, as in Godot" },
 		{ "physics/jolt_physics_2d/limits/max_linear_velocity", "velocities have no limit, as in Godot" },
 		{ "physics/jolt_physics_2d/limits/max_angular_velocity", "velocities have no limit, as in Godot" },
+		// Boxes and convex polygons now have sharp corners, as in Godot: convex radius 0, which Jolt supports (EPA finds
+		// penetration without a margin, and every 2D prism is as thick as its fixed half depth, never thin).
+		{ "physics/jolt_physics_2d/collisions/collision_margin_fraction", "boxes and convex polygons have sharp corners, as in Godot" },
 	};
 
 	ProjectSettings *settings = ProjectSettings::get_singleton();
