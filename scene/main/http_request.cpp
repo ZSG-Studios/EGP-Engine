@@ -399,7 +399,11 @@ bool HTTPRequest::_update_connection() {
 			} else {
 				// Did not request yet, do request.
 
-				int size = request_data.size();
+				if (request_data.size() > INT32_MAX) {
+					_defer_done(RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray());
+					return true;
+				}
+				const int size = static_cast<int>(request_data.size());
 				Error err = client->request(method, request_string, headers, size > 0 ? request_data.ptr() : nullptr, size);
 				if (err != OK) {
 					_defer_done(RESULT_CONNECTION_ERROR, 0, PackedStringArray(), PackedByteArray());
@@ -431,7 +435,13 @@ bool HTTPRequest::_update_connection() {
 
 				// No body len (-1) if chunked or no content-length header was provided.
 				// Change your webserver configuration if you want body len.
-				body_len = client->get_response_body_length();
+				const int64_t response_body_length = client->get_response_body_length();
+				// body_len and the byte counters are int; a larger body cannot be tracked.
+				if (response_body_length > INT32_MAX) {
+					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
+					return true;
+				}
+				body_len = static_cast<int>(response_body_length);
 
 				if (body_size_limit >= 0 && body_len > body_size_limit) {
 					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
@@ -463,21 +473,21 @@ bool HTTPRequest::_update_connection() {
 			if (decompressor.is_null()) {
 				// Chunk can be read directly.
 				chunk = client->read_response_body_chunk();
-				downloaded.add(chunk.size());
+				downloaded.add(static_cast<int>(chunk.size()));
 			} else {
 				// Chunk is the result of decompression.
 				PackedByteArray compressed = client->read_response_body_chunk();
-				downloaded.add(compressed.size());
+				downloaded.add(static_cast<int>(compressed.size()));
 
 				int pos = 0;
-				int left = compressed.size();
+				int left = static_cast<int>(compressed.size());
 				while (left) {
 					int w = 0;
 					Error err = decompressor->put_partial_data(compressed.ptr() + pos, left, w);
 					if (err == OK) {
 						PackedByteArray dc;
 						dc.resize(decompressor->get_available_bytes());
-						err = decompressor->get_data(dc.ptrw(), dc.size());
+						err = decompressor->get_data(dc.ptrw(), static_cast<int>(dc.size()));
 						chunk.append_array(dc);
 					}
 					if (err != OK) {
@@ -493,7 +503,11 @@ bool HTTPRequest::_update_connection() {
 					left -= w;
 				}
 			}
-			final_body_size.add(chunk.size());
+			if (chunk.size() > INT32_MAX - final_body_size.get()) {
+				_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
+				return true;
+			}
+			final_body_size.add(static_cast<int>(chunk.size()));
 
 			if (body_size_limit >= 0 && final_body_size.get() > body_size_limit) {
 				_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
