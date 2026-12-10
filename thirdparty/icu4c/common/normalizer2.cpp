@@ -83,7 +83,10 @@ Normalizer2::isNormalizedUTF8(StringPiece s, UErrorCode &errorCode) const {
 
 // Normalizer2 implementation for the old UNORM_NONE.
 class NoopNormalizer2 : public Normalizer2 {
+public:
     virtual ~NoopNormalizer2();
+
+private:
 
     virtual UnicodeString&
     normalize(const UnicodeString& src,

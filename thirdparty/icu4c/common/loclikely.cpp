@@ -279,8 +279,8 @@ uloc_addLikelySubtags(const char* localeID,
                       UErrorCode* status) {
     return icu::ByteSinkUtil::viaByteSinkToTerminatedChars(
         maximizedLocaleID, maximizedLocaleIDCapacity,
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_addLikelySubtags(localeID, sink, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_addLikelySubtags(localeID, sink, sinkStatus);
         },
         *status);
 }
@@ -289,8 +289,8 @@ U_EXPORT icu::CharString
 ulocimp_addLikelySubtags(const char* localeID,
                          UErrorCode& status) {
     return icu::ByteSinkUtil::viaByteSinkToCharString(
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_addLikelySubtags(localeID, sink, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_addLikelySubtags(localeID, sink, sinkStatus);
         },
         status);
 }
@@ -314,8 +314,8 @@ uloc_minimizeSubtags(const char* localeID,
                      UErrorCode* status) {
     return icu::ByteSinkUtil::viaByteSinkToTerminatedChars(
         minimizedLocaleID, minimizedLocaleIDCapacity,
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_minimizeSubtags(localeID, sink, false, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_minimizeSubtags(localeID, sink, false, sinkStatus);
         },
         *status);
 }
@@ -325,8 +325,8 @@ ulocimp_minimizeSubtags(const char* localeID,
                         bool favorScript,
                         UErrorCode& status) {
     return icu::ByteSinkUtil::viaByteSinkToCharString(
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_minimizeSubtags(localeID, sink, favorScript, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_minimizeSubtags(localeID, sink, favorScript, sinkStatus);
         },
         status);
 }

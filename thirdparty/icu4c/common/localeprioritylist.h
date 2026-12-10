@@ -73,7 +73,7 @@ public:
     private:
         friend class LocalePriorityList;
 
-        Iterator(const LocalePriorityList &list) : list(list), length(list.getLength()) {}
+        Iterator(const LocalePriorityList &list_) : list(list_), length(list_.getLength()) {}
 
         const LocalePriorityList &list;
         int32_t index = 0;

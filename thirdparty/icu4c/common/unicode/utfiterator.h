@@ -1815,21 +1815,21 @@ public:
 
     /**
      * Constructs a C++ "range" object over the code points in the string.
-     * @param unitRange input range
+     * @param unitRange_ input range
      * @draft ICU 78
      */
     template<typename R = Range, typename = std::enable_if_t<!std::is_reference_v<R>>>
-    explicit UTFStringCodePoints(Range unitRange) : unitRange(std::move(unitRange)) {}
+    explicit UTFStringCodePoints(Range unitRange_) : unitRange(std::move(unitRange_)) {}
     /**
      * Constructs a C++ "range" object over the code points in the string,
      * keeping a reference to the code unit range.  This overload is used by
      * utfStringCodePoints in C++17; in C+20, a ref_view is used instead (via
      * views::all).
-     * @param unitRange input range
+     * @param unitRange_ input range
      * @draft ICU 78
      */
     template<typename R = Range, typename = std::enable_if_t<std::is_reference_v<R>>, typename = void>
-    explicit UTFStringCodePoints(Range unitRange U_LIFETIME_BOUND) : unitRange(unitRange) {}
+    explicit UTFStringCodePoints(Range unitRange_ U_LIFETIME_BOUND) : unitRange(unitRange_) {}
 
     /** Copy constructor. @draft ICU 78 */
     UTFStringCodePoints(const UTFStringCodePoints &other) = default;
@@ -2594,21 +2594,21 @@ public:
 
     /**
      * Constructs a C++ "range" object over the code points in the string.
-     * @param unitRange input range
+     * @param unitRange_ input range
      * @draft ICU 78
      */
     template<typename R = Range, typename = std::enable_if_t<!std::is_reference_v<R>>>
-    explicit UnsafeUTFStringCodePoints(Range unitRange) : unitRange(std::move(unitRange)) {}
+    explicit UnsafeUTFStringCodePoints(Range unitRange_) : unitRange(std::move(unitRange_)) {}
     /**
      * Constructs a C++ "range" object over the code points in the string,
      * keeping a reference to the code unit range.  This overload is used by
      * utfStringCodePoints in C++17; in C++20, a ref_view is used instead (via
      * views::all).
-     * @param unitRange input range
+     * @param unitRange_ input range
      * @draft ICU 78
      */
     template<typename R = Range, typename = std::enable_if_t<std::is_reference_v<R>>, typename = void>
-    explicit UnsafeUTFStringCodePoints(Range unitRange U_LIFETIME_BOUND) : unitRange(unitRange) {}
+    explicit UnsafeUTFStringCodePoints(Range unitRange_ U_LIFETIME_BOUND) : unitRange(unitRange_) {}
 
     /** Copy constructor. @draft ICU 78 */
     UnsafeUTFStringCodePoints(const UnsafeUTFStringCodePoints &other) = default;

@@ -524,12 +524,12 @@ ulocimp_getKeywords(std::string_view localeID,
                     UErrorCode& status)
 {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
             ulocimp_getKeywords(localeID,
                                 prev,
                                 sink,
                                 valuesToo,
-                                status);
+                                sinkStatus);
         },
         status);
 }
@@ -667,8 +667,8 @@ uloc_getKeywordValue(const char* localeID,
     }
     return ByteSinkUtil::viaByteSinkToTerminatedChars(
         buffer, bufferCapacity,
-        [&](ByteSink& sink, UErrorCode& status) {
-            ulocimp_getKeywordValue(localeID, keywordName, sink, status);
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_getKeywordValue(localeID, keywordName, sink, sinkStatus);
         },
         *status);
 }
@@ -679,8 +679,8 @@ ulocimp_getKeywordValue(const char* localeID,
                         UErrorCode& status)
 {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
-            ulocimp_getKeywordValue(localeID, keywordName, sink, status);
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_getKeywordValue(localeID, keywordName, sink, sinkStatus);
         },
         status);
 }
@@ -1371,7 +1371,7 @@ _getVariant(std::string_view localeID,
 U_EXPORT CharString
 ulocimp_getLanguage(std::string_view localeID, UErrorCode& status) {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
             ulocimp_getSubtags(
                     localeID,
                     &sink,
@@ -1379,7 +1379,7 @@ ulocimp_getLanguage(std::string_view localeID, UErrorCode& status) {
                     nullptr,
                     nullptr,
                     nullptr,
-                    status);
+                    sinkStatus);
         },
         status);
 }
@@ -1387,7 +1387,7 @@ ulocimp_getLanguage(std::string_view localeID, UErrorCode& status) {
 U_EXPORT CharString
 ulocimp_getScript(std::string_view localeID, UErrorCode& status) {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
             ulocimp_getSubtags(
                     localeID,
                     nullptr,
@@ -1395,7 +1395,7 @@ ulocimp_getScript(std::string_view localeID, UErrorCode& status) {
                     nullptr,
                     nullptr,
                     nullptr,
-                    status);
+                    sinkStatus);
         },
         status);
 }
@@ -1403,7 +1403,7 @@ ulocimp_getScript(std::string_view localeID, UErrorCode& status) {
 U_EXPORT CharString
 ulocimp_getRegion(std::string_view localeID, UErrorCode& status) {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
             ulocimp_getSubtags(
                     localeID,
                     nullptr,
@@ -1411,7 +1411,7 @@ ulocimp_getRegion(std::string_view localeID, UErrorCode& status) {
                     &sink,
                     nullptr,
                     nullptr,
-                    status);
+                    sinkStatus);
         },
         status);
 }
@@ -1419,7 +1419,7 @@ ulocimp_getRegion(std::string_view localeID, UErrorCode& status) {
 U_EXPORT CharString
 ulocimp_getVariant(std::string_view localeID, UErrorCode& status) {
     return ByteSinkUtil::viaByteSinkToCharString(
-        [&](ByteSink& sink, UErrorCode& status) {
+        [&](ByteSink& sink, UErrorCode& sinkStatus) {
             ulocimp_getSubtags(
                     localeID,
                     nullptr,
@@ -1427,7 +1427,7 @@ ulocimp_getVariant(std::string_view localeID, UErrorCode& status) {
                     nullptr,
                     &sink,
                     nullptr,
-                    status);
+                    sinkStatus);
         },
         status);
 }

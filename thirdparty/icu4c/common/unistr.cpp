@@ -356,6 +356,7 @@ UnicodeString::UnicodeString(UnicodeString &&src) noexcept {
 UnicodeString::UnicodeString(const UnicodeString& that,
                              int32_t srcStart) {
   fUnion.fFields.fLengthAndFlags = kShortString;
+  fUnion.fFields.fLength = 0;
   setTo(that, srcStart);
 }
 
@@ -363,6 +364,7 @@ UnicodeString::UnicodeString(const UnicodeString& that,
                              int32_t srcStart,
                              int32_t srcLength) {
   fUnion.fFields.fLengthAndFlags = kShortString;
+  fUnion.fFields.fLength = 0;
   setTo(that, srcStart, srcLength);
 }
 

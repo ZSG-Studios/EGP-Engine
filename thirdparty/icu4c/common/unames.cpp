@@ -105,8 +105,8 @@ class CharacterNameQuery {
     class Matcher {
       public:
         // `query` must outlive the constructed object.
-        Matcher(const CharacterNameQuery& query)
-            : query(query), skeletonIterator(query.skeleton.begin()) {}
+        Matcher(const CharacterNameQuery& query_)
+            : query(query_), skeletonIterator(query_.skeleton.begin()) {}
 
         bool consistentWith(char c) {
             // Instead of constructing a skeleton from the name as in the constructor of

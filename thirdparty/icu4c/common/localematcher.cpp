@@ -561,9 +561,9 @@ LocaleMatcher& LocaleMatcher::operator=(LocaleMatcher&& src) noexcept U_LIFETIME
 
 class LocaleLsrIterator {
 public:
-    LocaleLsrIterator(const LikelySubtags &likelySubtags, Locale::Iterator &locales,
-                      ULocMatchLifetime lifetime) :
-            likelySubtags(likelySubtags), locales(locales), lifetime(lifetime) {}
+    LocaleLsrIterator(const LikelySubtags &likelySubtags_, Locale::Iterator &locales_,
+                      ULocMatchLifetime lifetime_) :
+            likelySubtags(likelySubtags_), locales(locales_), lifetime(lifetime_) {}
 
     ~LocaleLsrIterator() {
         if (lifetime == ULOCMATCH_TEMPORARY_LOCALES) {

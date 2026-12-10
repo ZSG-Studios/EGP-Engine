@@ -2568,8 +2568,8 @@ uloc_toLanguageTag(const char* localeID,
                    UErrorCode* status) {
     return icu::ByteSinkUtil::viaByteSinkToTerminatedChars(
         langtag, langtagCapacity,
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_toLanguageTag(localeID, sink, strict, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_toLanguageTag(localeID, sink, strict, sinkStatus);
         },
         *status);
 }
@@ -2579,8 +2579,8 @@ ulocimp_toLanguageTag(const char* localeID,
                       bool strict,
                       UErrorCode& status) {
     return icu::ByteSinkUtil::viaByteSinkToCharString(
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_toLanguageTag(localeID, sink, strict, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_toLanguageTag(localeID, sink, strict, sinkStatus);
         },
         status);
 }
@@ -2662,8 +2662,8 @@ uloc_forLanguageTag(const char* langtag,
                     UErrorCode* status) {
     return icu::ByteSinkUtil::viaByteSinkToTerminatedChars(
         localeID, localeIDCapacity,
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_forLanguageTag(langtag, -1, sink, parsedLength, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_forLanguageTag(langtag, -1, sink, parsedLength, sinkStatus);
         },
         *status);
 }
@@ -2674,8 +2674,8 @@ ulocimp_forLanguageTag(const char* langtag,
                        int32_t* parsedLength,
                        UErrorCode& status) {
     return icu::ByteSinkUtil::viaByteSinkToCharString(
-        [&](icu::ByteSink& sink, UErrorCode& status) {
-            ulocimp_forLanguageTag(langtag, tagLen, sink, parsedLength, status);
+        [&](icu::ByteSink& sink, UErrorCode& sinkStatus) {
+            ulocimp_forLanguageTag(langtag, tagLen, sink, parsedLength, sinkStatus);
         },
         status);
 }

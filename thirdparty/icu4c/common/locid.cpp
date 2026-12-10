@@ -258,17 +258,17 @@ void copyToArray(std::string_view sv, T* that) {
 
 U_NAMESPACE_BEGIN
 
-void Locale::Nest::init(std::string_view language,
-                        std::string_view script,
-                        std::string_view region,
-                        uint8_t variantBegin) {
-    copyToArray<&Nest::language>(language, this);
-    copyToArray<&Nest::script>(script, this);
-    copyToArray<&Nest::region>(region, this);
-    this->variantBegin = variantBegin;
+void Locale::Nest::init(std::string_view language_,
+                        std::string_view script_,
+                        std::string_view region_,
+                        uint8_t variantBegin_) {
+    copyToArray<&Nest::language>(language_, this);
+    copyToArray<&Nest::script>(script_, this);
+    copyToArray<&Nest::region>(region_, this);
+    this->variantBegin = variantBegin_;
 }
 
-Locale::Nest::Nest(Heap&& heap, uint8_t variantBegin) {
+Locale::Nest::Nest(Heap&& heap, uint8_t variantBegin_) {
     // When moving from Heap to Nest the language field can be left untouched
     // (as it has the same offset in both) and only the script and region fields
     // need to be copied to their new locations, which is safe to do because the
@@ -282,7 +282,7 @@ Locale::Nest::Nest(Heap&& heap, uint8_t variantBegin) {
 #endif
     copyToArray<&Nest::script>(heap.script, this);
     copyToArray<&Nest::region>(heap.region, this);
-    this->variantBegin = variantBegin;
+    this->variantBegin = variantBegin_;
     *this->baseName = '\0';
 }
 
@@ -304,7 +304,7 @@ struct Locale::Heap::Alloc : public UMemory {
         return baseName.data();
     }
 
-    Alloc(int32_t variantBegin) : fullName(), baseName(), variantBegin(variantBegin) {}
+    Alloc(int32_t variantBegin_) : fullName(), baseName(), variantBegin(variantBegin_) {}
 
     Alloc(const Alloc& other, UErrorCode& status)
         : fullName(), baseName(), variantBegin(other.variantBegin) {
@@ -335,18 +335,18 @@ const char* Locale::Heap::getVariant() const U_LIFETIME_BOUND { return ptr->getV
 const char* Locale::Heap::getFullName() const U_LIFETIME_BOUND { return ptr->getFullName(); }
 const char* Locale::Heap::getBaseName() const U_LIFETIME_BOUND { return ptr->getBaseName(); }
 
-Locale::Heap::Heap(std::string_view language,
-                   std::string_view script,
-                   std::string_view region,
+Locale::Heap::Heap(std::string_view language_,
+                   std::string_view script_,
+                   std::string_view region_,
                    int32_t variantBegin) {
     ptr = new Alloc(variantBegin);
     if (ptr == nullptr) {
         type = eBOGUS;
     } else {
         type = eHEAP;
-        copyToArray<&Heap::language>(language, this);
-        copyToArray<&Heap::script>(script, this);
-        copyToArray<&Heap::region>(region, this);
+        copyToArray<&Heap::language>(language_, this);
+        copyToArray<&Heap::script>(script_, this);
+        copyToArray<&Heap::region>(region_, this);
     }
 }
 
@@ -397,16 +397,16 @@ auto Locale::Payload::visit(BogusFn bogusFn, NestFn nestFn, HeapFn heapFn, Args.
 
 void Locale::Payload::copy(const Payload& other) {
     other.visit([](Payload*) {},
-                [](const Nest& nest, Payload* dst) { dst->nest = nest; },
-                [](const Heap& heap, Payload* dst) { dst->heap = heap; },
+                [](const Nest& srcNest, Payload* dst) { dst->nest = srcNest; },
+                [](const Heap& srcHeap, Payload* dst) { dst->heap = srcHeap; },
                 this);
 }
 
 void Locale::Payload::move(Payload&& other) noexcept {
     other.visit(
         [](Payload*) {},
-        [](const Nest& nest, Payload* dst) { dst->nest = nest; },
-        [](const Heap& heap, Payload* dst) { dst->heap = std::move(const_cast<Heap&>(heap)); },
+        [](const Nest& srcNest, Payload* dst) { dst->nest = srcNest; },
+        [](const Heap& srcHeap, Payload* dst) { dst->heap = std::move(const_cast<Heap&>(srcHeap)); },
         this);
 }
 
@@ -780,13 +780,13 @@ private:
               CharStringMap territoryMap,
               CharStringMap variantMap,
               CharStringMap subdivisionMap,
-              CharString* strings)
+              CharString* strings_)
         : language(std::move(languageMap)),
           script(std::move(scriptMap)),
           territory(std::move(territoryMap)),
           variant(std::move(variantMap)),
           subdivision(std::move(subdivisionMap)),
-          strings(strings) {
+          strings(strings_) {
     }
 
     ~AliasData() {
@@ -1299,14 +1299,14 @@ private:
 
 CharString&
 AliasReplacer::generateKey(
-        const char* language, const char* region, const char* variant,
+        const char* language_, const char* region_, const char* variant,
         CharString& out U_LIFETIME_BOUND, UErrorCode& status)
 {
     if (U_FAILURE(status)) { return out; }
-    out.append(language, status);
-    if (notEmpty(region)) {
+    out.append(language_, status);
+    if (notEmpty(region_)) {
         out.append(SEP_CHAR, status)
-            .append(region, status);
+            .append(region_, status);
     }
     if (notEmpty(variant)) {
        out.append(SEP_CHAR, status)
@@ -1339,13 +1339,13 @@ AliasReplacer::parseLanguageReplacement(
     // We have multiple field so we have to allocate and parse
     auto str = prv::make_unique<CharString>(
         replacement, static_cast<int32_t>(uprv_strlen(replacement)), status, status);
-    char* data = str->data();
+    char* fieldData = str->data();
     toBeFreed.adoptElement(str.release(), status);
     if (U_FAILURE(status)) {
         return;
     }
-    replacedLanguage = (const char*) data;
-    char* endOfField = uprv_strchr(data, '_');
+    replacedLanguage = (const char*) fieldData;
+    char* endOfField = uprv_strchr(fieldData, '_');
     *endOfField = '\0'; // null terminiate it.
     endOfField++;
     const char* start = endOfField;
@@ -1984,17 +1984,17 @@ Locale& Locale::init(StringPiece localeID, UBool canonicalize) U_LIFETIME_BOUND
         int32_t length;
         UErrorCode err;
 
-        const auto parse = [canonicalize](std::string_view localeID,
+        const auto parse = [canonicalize](std::string_view id,
                                           char* name,
                                           int32_t nameCapacity,
                                           UErrorCode& status) {
             return ByteSinkUtil::viaByteSinkToTerminatedChars(
                 name, nameCapacity,
-                [&](ByteSink& sink, UErrorCode& status) {
+                [&](ByteSink& sink, UErrorCode& sinkStatus) {
                     if (canonicalize) {
-                        ulocimp_canonicalize(localeID, sink, status);
+                        ulocimp_canonicalize(id, sink, sinkStatus);
                     } else {
-                        ulocimp_getName(localeID, sink, status);
+                        ulocimp_getName(id, sink, sinkStatus);
                     }
                 },
                 status);

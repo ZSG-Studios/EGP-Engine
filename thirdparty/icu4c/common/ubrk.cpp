@@ -176,7 +176,18 @@ ubrk_safeClone(
 
 U_CAPI UBreakIterator * U_EXPORT2
 ubrk_clone(const UBreakIterator *bi, UErrorCode *status) {
-    return ubrk_safeClone(bi, nullptr, nullptr, status);
+    if (status == nullptr || U_FAILURE(*status)){
+        return nullptr;
+    }
+    if (bi == nullptr) {
+       *status = U_ILLEGAL_ARGUMENT_ERROR;
+        return nullptr;
+    }
+    BreakIterator *newBI = ((BreakIterator *)bi)->clone();
+    if (newBI == nullptr) {
+        *status = U_MEMORY_ALLOCATION_ERROR;
+    }
+    return (UBreakIterator *)newBI;
 }
 
 

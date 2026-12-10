@@ -679,6 +679,8 @@ public:
 #endif  // U_HIDE_INTERNAL_API
 
 private:
+    friend class Builder;
+
     LocaleMatcher(const Builder &builder, UErrorCode &errorCode);
     LocaleMatcher(const LocaleMatcher &other) = delete;
     LocaleMatcher &operator=(const LocaleMatcher &other) = delete;

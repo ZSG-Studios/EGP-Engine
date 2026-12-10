@@ -2132,10 +2132,10 @@ UnicodeString& UnicodeSet::_generatePattern(UnicodeString& result U_LIFETIME_BOU
     }
 
     if (strings_ != nullptr) {
-        for (int32_t i = 0; i<strings_->size(); ++i) {
+        for (int32_t j = 0; j<strings_->size(); ++j) {
             result.append(u'{');
             _appendToPat(result,
-                         *static_cast<const UnicodeString*>(strings_->elementAt(i)),
+                         *static_cast<const UnicodeString*>(strings_->elementAt(j)),
                          escapeUnprintable);
             result.append(u'}');
         }

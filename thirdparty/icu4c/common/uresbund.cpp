@@ -256,14 +256,14 @@ static bool getParentLocaleID(char *name, const char *origName, UResOpenType ope
         // if "name" has region but not script, did the original locale ID specify a script?
         // - if yes, replace the region with the script from the original locale ID
         // - if no, replace the region with the default script for that language and region
-        UErrorCode err = U_ZERO_ERROR;
+        UErrorCode origErr = U_ZERO_ERROR;
         CharString origNameLanguage;
         CharString origNameScript;
-        ulocimp_getSubtags(origName, &origNameLanguage, &origNameScript, nullptr, nullptr, nullptr, err);
+        ulocimp_getSubtags(origName, &origNameLanguage, &origNameScript, nullptr, nullptr, nullptr, origErr);
         if (!origNameScript.isEmpty()) {
-            workingLocale.append(language, err).append("_", err).append(origNameScript, err);
+            workingLocale.append(language, origErr).append("_", origErr).append(origNameScript, origErr);
         } else {
-            workingLocale.append(language, err).append("_", err).append(getDefaultScript(language, region), err);
+            workingLocale.append(language, origErr).append("_", origErr).append(getDefaultScript(language, region), origErr);
         }
     } else if (!script.isEmpty()) {
         // if "name" has script but not region (and our open type if URES_OPEN_LOCALE_DEFAULT_ROOT), is the script
@@ -2381,8 +2381,8 @@ struct GetAllChildrenSink : public ResourceSink {
     // Destination sink
     ResourceSink& dest;
 
-    GetAllChildrenSink(ResourceSink& dest)
-        : dest(dest) {}
+    GetAllChildrenSink(ResourceSink& dest_)
+        : dest(dest_) {}
     virtual ~GetAllChildrenSink() override;
     virtual void put(const char *key, ResourceValue &value, UBool isRoot,
            UErrorCode &errorCode) override {

@@ -68,9 +68,9 @@ UVector::~UVector() {
 
 /**
  * Assign this object to another (make this a copy of 'other').
- * Use the 'assign' function to assign each element.
+ * Use the 'assigner' function to assign each element.
  */
-void UVector::assign(const UVector& other, UElementAssigner *assign, UErrorCode &ec) {
+void UVector::assign(const UVector& other, UElementAssigner *assigner, UErrorCode &ec) {
     if (ensureCapacity(other.count, ec)) {
         setSize(other.count, ec);
         if (U_SUCCESS(ec)) {
@@ -78,7 +78,7 @@ void UVector::assign(const UVector& other, UElementAssigner *assign, UErrorCode 
                 if (elements[i].pointer != nullptr && deleter != nullptr) {
                     (*deleter)(elements[i].pointer);
                 }
-                (*assign)(&elements[i], &other.elements[i]);
+                (*assigner)(&elements[i], &other.elements[i]);
             }
         }
     }

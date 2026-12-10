@@ -1060,8 +1060,8 @@ void RBBITableBuilder::minimizeStates() {
     // (accepting and non-accepting) in which case this is exactly step 1
     // of Algorithm 3.6.
     struct TypeToStates : UMemory {
-        TypeToStates(const StateType &type, UErrorCode &status)
-            : type(type), states(prv::make_unique<UVector>(status, status)) {}
+        TypeToStates(const StateType &type_, UErrorCode &status)
+            : type(type_), states(prv::make_unique<UVector>(status, status)) {}
         StateType type;
         prv::unique_ptr<UVector> states;
     };
@@ -1151,8 +1151,8 @@ void RBBITableBuilder::minimizeStates() {
             const UVector &group = *static_cast<UVector*>(partition->elementAt(i));
             // Partition 𝐺 based on the signature, see above.
             struct SignatureToStates : UMemory {
-                SignatureToStates(prv::unique_ptr<UVector> signature, UErrorCode &status)
-                    : signature(std::move(signature)), states(prv::make_unique<UVector>(status, status)) {
+                SignatureToStates(prv::unique_ptr<UVector> signature_, UErrorCode &status)
+                    : signature(std::move(signature_)), states(prv::make_unique<UVector>(status, status)) {
                 }
                 prv::unique_ptr<UVector> signature;
                 prv::unique_ptr<UVector> states;
