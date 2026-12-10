@@ -203,10 +203,21 @@ public:
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
+		const B &b = VariantInternalAccessor<B>::get(p_right);
+		// As in evaluate(): a divisor outside the component type would be truncated (2^32 + 1 becomes 1).
+		if (unlikely(!variant_operator_scalar_fits<A>(b))) {
+			VariantInternalAccessor<R>::get(r_ret) = R();
+			ERR_FAIL_MSG("Division by a value outside the vector's integer range.");
+		}
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / variant_operator_scalar<A>(b);
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
+		const B b = PtrToArg<B>::convert(p_right);
+		if (unlikely(!variant_operator_scalar_fits<A>(b))) {
+			PtrToArg<R>::encode(R(), r_ret);
+			ERR_FAIL_MSG("Division by a value outside the vector's integer range.");
+		}
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / variant_operator_scalar<A>(b), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<R>::VARIANT_TYPE; }
 };
@@ -340,10 +351,21 @@ public:
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) % variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
+		const B &b = VariantInternalAccessor<B>::get(p_right);
+		// As in evaluate(): a divisor outside the component type would be truncated (2^32 + 1 becomes 1).
+		if (unlikely(!variant_operator_scalar_fits<A>(b))) {
+			VariantInternalAccessor<R>::get(r_ret) = R();
+			ERR_FAIL_MSG("Modulo by a value outside the vector's integer range.");
+		}
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) % variant_operator_scalar<A>(b);
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) % variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
+		const B b = PtrToArg<B>::convert(p_right);
+		if (unlikely(!variant_operator_scalar_fits<A>(b))) {
+			PtrToArg<R>::encode(R(), r_ret);
+			ERR_FAIL_MSG("Modulo by a value outside the vector's integer range.");
+		}
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) % variant_operator_scalar<A>(b), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<R>::VARIANT_TYPE; }
 };
