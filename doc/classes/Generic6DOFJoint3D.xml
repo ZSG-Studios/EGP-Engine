@@ -26,36 +26,42 @@
 			<return type="bool" />
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<description>
+				Returns [code]true[/code] if the given [param flag] is enabled for the X axis. See [enum Flag] for the available flags.
 			</description>
 		</method>
 		<method name="get_flag_y" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<description>
+				Returns [code]true[/code] if the given [param flag] is enabled for the Y axis. See [enum Flag] for the available flags.
 			</description>
 		</method>
 		<method name="get_flag_z" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<description>
+				Returns [code]true[/code] if the given [param flag] is enabled for the Z axis. See [enum Flag] for the available flags.
 			</description>
 		</method>
 		<method name="get_param_x" qualifiers="const">
 			<return type="float" />
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<description>
+				Returns the value of the given [param param] for the X axis. See [enum Param] for the available parameters.
 			</description>
 		</method>
 		<method name="get_param_y" qualifiers="const">
 			<return type="float" />
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<description>
+				Returns the value of the given [param param] for the Y axis. See [enum Param] for the available parameters.
 			</description>
 		</method>
 		<method name="get_param_z" qualifiers="const">
 			<return type="float" />
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<description>
+				Returns the value of the given [param param] for the Z axis. See [enum Param] for the available parameters.
 			</description>
 		</method>
 		<method name="has_target_rotation" qualifiers="const">
@@ -77,6 +83,7 @@
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<param index="1" name="value" type="bool" />
 			<description>
+				Enables or disables the given [param flag] for the X axis, depending on [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_flag].
 			</description>
 		</method>
 		<method name="set_flag_y">
@@ -84,6 +91,7 @@
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<param index="1" name="value" type="bool" />
 			<description>
+				Enables or disables the given [param flag] for the Y axis, depending on [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_flag].
 			</description>
 		</method>
 		<method name="set_flag_z">
@@ -91,6 +99,7 @@
 			<param index="0" name="flag" type="int" enum="Generic6DOFJoint3D.Flag" />
 			<param index="1" name="value" type="bool" />
 			<description>
+				Enables or disables the given [param flag] for the Z axis, depending on [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_flag].
 			</description>
 		</method>
 		<method name="set_param_x">
@@ -98,6 +107,8 @@
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<param index="1" name="value" type="float" />
 			<description>
+				Sets the given [param param] for the X axis to [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_param].
+				[b]Note:[/b] Setting [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT] clears any target set with [method set_angular_target_rotation].
 			</description>
 		</method>
 		<method name="set_param_y">
@@ -105,6 +116,8 @@
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<param index="1" name="value" type="float" />
 			<description>
+				Sets the given [param param] for the Y axis to [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_param].
+				[b]Note:[/b] Setting [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT] clears any target set with [method set_angular_target_rotation].
 			</description>
 		</method>
 		<method name="set_param_z">
@@ -112,6 +125,8 @@
 			<param index="0" name="param" type="int" enum="Generic6DOFJoint3D.Param" />
 			<param index="1" name="value" type="float" />
 			<description>
+				Sets the given [param param] for the Z axis to [param value]. If the joint is already configured, the change is forwarded to the physics server with [method PhysicsServer3D.generic_6dof_joint_set_param].
+				[b]Note:[/b] Setting [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT] clears any target set with [method set_angular_target_rotation].
 			</description>
 		</method>
 	</methods>
@@ -229,28 +244,40 @@
 			Target speed for the motor at the Z axis.
 		</member>
 		<member name="angular_spring_x/damping" type="float" setter="set_param_x" getter="get_param_x" default="0.0">
+			The damping of the angular spring around the X axis. Higher values make rotations around [member angular_spring_x/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="angular_spring_x/enabled" type="bool" setter="set_flag_x" getter="get_flag_x" default="false">
+			If [code]true[/code], an angular spring pulls the rotation around the X axis toward [member angular_spring_x/equilibrium_point].
 		</member>
 		<member name="angular_spring_x/equilibrium_point" type="float" setter="set_param_x" getter="get_param_x" default="0.0">
+			The rotation around the X axis, in radians, that the angular spring tries to reach. Setting it clears any target set with [method set_angular_target_rotation].
 		</member>
 		<member name="angular_spring_x/stiffness" type="float" setter="set_param_x" getter="get_param_x" default="0.0">
+			The stiffness of the angular spring around the X axis. Higher values pull the rotation toward [member angular_spring_x/equilibrium_point] more strongly.
 		</member>
 		<member name="angular_spring_y/damping" type="float" setter="set_param_y" getter="get_param_y" default="0.0">
+			The damping of the angular spring around the Y axis. Higher values make rotations around [member angular_spring_y/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="angular_spring_y/enabled" type="bool" setter="set_flag_y" getter="get_flag_y" default="false">
+			If [code]true[/code], an angular spring pulls the rotation around the Y axis toward [member angular_spring_y/equilibrium_point].
 		</member>
 		<member name="angular_spring_y/equilibrium_point" type="float" setter="set_param_y" getter="get_param_y" default="0.0">
+			The rotation around the Y axis, in radians, that the angular spring tries to reach. Setting it clears any target set with [method set_angular_target_rotation].
 		</member>
 		<member name="angular_spring_y/stiffness" type="float" setter="set_param_y" getter="get_param_y" default="0.0">
+			The stiffness of the angular spring around the Y axis. Higher values pull the rotation toward [member angular_spring_y/equilibrium_point] more strongly.
 		</member>
 		<member name="angular_spring_z/damping" type="float" setter="set_param_z" getter="get_param_z" default="0.0">
+			The damping of the angular spring around the Z axis. Higher values make rotations around [member angular_spring_z/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="angular_spring_z/enabled" type="bool" setter="set_flag_z" getter="get_flag_z" default="false">
+			If [code]true[/code], an angular spring pulls the rotation around the Z axis toward [member angular_spring_z/equilibrium_point].
 		</member>
 		<member name="angular_spring_z/equilibrium_point" type="float" setter="set_param_z" getter="get_param_z" default="0.0">
+			The rotation around the Z axis, in radians, that the angular spring tries to reach. Setting it clears any target set with [method set_angular_target_rotation].
 		</member>
 		<member name="angular_spring_z/stiffness" type="float" setter="set_param_z" getter="get_param_z" default="0.0">
+			The stiffness of the angular spring around the Z axis. Higher values pull the rotation toward [member angular_spring_z/equilibrium_point] more strongly.
 		</member>
 		<member name="linear_drive_x/force_limit" type="float" setter="set_param_x" getter="get_param_x" default="3.4028235e+38">
 			The maximum force the joint can apply along the X linear axis. Used by both the spring drive and the linear motor; supersedes [member linear_motor_x/force_limit] when explicitly set.
@@ -346,28 +373,40 @@
 			The speed that the linear motor will attempt to reach on the Z axis.
 		</member>
 		<member name="linear_spring_x/damping" type="float" setter="set_param_x" getter="get_param_x" default="0.01">
+			The damping of the linear spring along the X axis. Higher values make the motion around [member linear_spring_x/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="linear_spring_x/enabled" type="bool" setter="set_flag_x" getter="get_flag_x" default="false">
+			If [code]true[/code], a linear spring pulls the bodies along the X axis toward [member linear_spring_x/equilibrium_point].
 		</member>
 		<member name="linear_spring_x/equilibrium_point" type="float" setter="set_param_x" getter="get_param_x" default="0.0">
+			The offset between the pivot points along the X axis that the linear spring tries to reach.
 		</member>
 		<member name="linear_spring_x/stiffness" type="float" setter="set_param_x" getter="get_param_x" default="0.01">
+			The stiffness of the linear spring along the X axis. Higher values pull the bodies toward [member linear_spring_x/equilibrium_point] more strongly.
 		</member>
 		<member name="linear_spring_y/damping" type="float" setter="set_param_y" getter="get_param_y" default="0.01">
+			The damping of the linear spring along the Y axis. Higher values make the motion around [member linear_spring_y/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="linear_spring_y/enabled" type="bool" setter="set_flag_y" getter="get_flag_y" default="false">
+			If [code]true[/code], a linear spring pulls the bodies along the Y axis toward [member linear_spring_y/equilibrium_point].
 		</member>
 		<member name="linear_spring_y/equilibrium_point" type="float" setter="set_param_y" getter="get_param_y" default="0.0">
+			The offset between the pivot points along the Y axis that the linear spring tries to reach.
 		</member>
 		<member name="linear_spring_y/stiffness" type="float" setter="set_param_y" getter="get_param_y" default="0.01">
+			The stiffness of the linear spring along the Y axis. Higher values pull the bodies toward [member linear_spring_y/equilibrium_point] more strongly.
 		</member>
 		<member name="linear_spring_z/damping" type="float" setter="set_param_z" getter="get_param_z" default="0.01">
+			The damping of the linear spring along the Z axis. Higher values make the motion around [member linear_spring_z/equilibrium_point] settle faster with less oscillation.
 		</member>
 		<member name="linear_spring_z/enabled" type="bool" setter="set_flag_z" getter="get_flag_z" default="false">
+			If [code]true[/code], a linear spring pulls the bodies along the Z axis toward [member linear_spring_z/equilibrium_point].
 		</member>
 		<member name="linear_spring_z/equilibrium_point" type="float" setter="set_param_z" getter="get_param_z" default="0.0">
+			The offset between the pivot points along the Z axis that the linear spring tries to reach.
 		</member>
 		<member name="linear_spring_z/stiffness" type="float" setter="set_param_z" getter="get_param_z" default="0.01">
+			The stiffness of the linear spring along the Z axis. Higher values pull the bodies toward [member linear_spring_z/equilibrium_point] more strongly.
 		</member>
 	</members>
 	<constants>
@@ -393,10 +432,13 @@
 			The maximum force the linear motor will apply while trying to reach the velocity target.
 		</constant>
 		<constant name="PARAM_LINEAR_SPRING_STIFFNESS" value="7" enum="Param">
+			The stiffness of the linear spring across the axes. Higher values pull the bodies toward [constant PARAM_LINEAR_SPRING_EQUILIBRIUM_POINT] more strongly. Only used when [constant FLAG_ENABLE_LINEAR_SPRING] is enabled.
 		</constant>
 		<constant name="PARAM_LINEAR_SPRING_DAMPING" value="8" enum="Param">
+			The damping of the linear spring across the axes. Higher values reduce oscillation around [constant PARAM_LINEAR_SPRING_EQUILIBRIUM_POINT].
 		</constant>
 		<constant name="PARAM_LINEAR_SPRING_EQUILIBRIUM_POINT" value="9" enum="Param">
+			The offset between the pivot points along the axes that the linear spring tries to reach.
 		</constant>
 		<constant name="PARAM_ANGULAR_LOWER_LIMIT" value="10" enum="Param">
 			The minimum rotation in negative direction to break loose and rotate around the axes.
@@ -426,10 +468,13 @@
 			Maximum acceleration for the motor at the axes.
 		</constant>
 		<constant name="PARAM_ANGULAR_SPRING_STIFFNESS" value="19" enum="Param">
+			The stiffness of the angular spring around the axes. Higher values pull the rotation toward [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT] more strongly. Only used when [constant FLAG_ENABLE_ANGULAR_SPRING] is enabled.
 		</constant>
 		<constant name="PARAM_ANGULAR_SPRING_DAMPING" value="20" enum="Param">
+			The damping of the angular spring around the axes. Higher values reduce oscillation around [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT].
 		</constant>
 		<constant name="PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT" value="21" enum="Param">
+			The rotation around the axes, in radians, that the angular spring tries to reach. Setting it clears any target set with [method set_angular_target_rotation].
 		</constant>
 		<constant name="PARAM_LINEAR_DRIVE_FORCE_LIMIT" value="22" enum="Param">
 			The maximum force the joint can apply along this linear axis.
@@ -451,8 +496,10 @@
 			If enabled, rotational motion is possible within the given limits.
 		</constant>
 		<constant name="FLAG_ENABLE_LINEAR_SPRING" value="3" enum="Flag">
+			If enabled, a linear spring pulls the bodies along the axes toward [constant PARAM_LINEAR_SPRING_EQUILIBRIUM_POINT].
 		</constant>
 		<constant name="FLAG_ENABLE_ANGULAR_SPRING" value="2" enum="Flag">
+			If enabled, an angular spring pulls the rotation around the axes toward [constant PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT].
 		</constant>
 		<constant name="FLAG_ENABLE_ANGULAR_MOTOR" value="4" enum="Flag">
 			If enabled, there is a rotational or angular motor across these axes.
