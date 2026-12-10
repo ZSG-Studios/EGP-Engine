@@ -119,6 +119,9 @@ protected:
 	// For a rollback restore, after Jolt's state: rebuilds the shape for the saved scale and skew and the saved compound
 	// kind (is_optimization_pending), without waking or dropping caches, and keeps Jolt's restored centre of mass.
 	void _restore_shape(const Transform2D &p_linear, bool p_optimization_pending);
+	// For a rollback restore: whether the shapes changed since the last step, so the next step treats the area overlaps
+	// of this object as the original run did (JoltContactListener2D::_have_shapes_changed).
+	void _restore_shapes_changed(bool p_changed);
 
 public:
 	// Jolt drops this object's cached pairs at the next step. Jolt's SaveState does not record its own flag

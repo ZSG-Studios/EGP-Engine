@@ -554,20 +554,29 @@ void JoltShapedObject2D::_restore_shape(const Transform2D &p_linear, bool p_opti
 	if (in_space() && (p_linear != transform_linear || p_optimization_pending != is_optimization_pending())) {
 		// Rebuild at the saved scale and skew, and of the saved kind: an optimized compound at once, or a mutable one with
 		// its optimization queued for the next step, as at the snapshot. Jolt's restored contact cache names sub-shapes of
-		// that kind. Jolt has already put back the saved centre of mass, but the origin it derived is for the current shape;
-		// rebuilding keeps that origin, so the saved centre of mass is put back afterwards.
-		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
+		// that kind. Jolt's state was restored for the shape it had, so the restore applies Jolt's saved state once more
+		// after every object is rebuilt (JoltRollback2D), which puts back the exact position, rotation and motion.
 		transform_linear = p_linear;
 		commit_shapes(!p_optimization_pending);
-
-		const JPH::Quat rotation = jolt_body->GetRotation();
-		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
-		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
+		space->mark_restore_rebuilt_shape();
 	} else {
 		_set_transform_linear(p_linear);
 	}
 
 	restoring_shape = false;
+}
+
+void JoltShapedObject2D::_restore_shapes_changed(bool p_changed) {
+	if (p_changed) {
+		// Only whether a previous shape is kept matters until the end of the next step.
+		if (previous_jolt_shape == nullptr) {
+			previous_jolt_shape = jolt_shape;
+		}
+		_enqueue_shapes_changed();
+	} else {
+		previous_jolt_shape = nullptr;
+		_dequeue_shapes_changed();
+	}
 }
 
 void JoltShapedObject2D::commit_shapes(bool p_optimize_compound) {

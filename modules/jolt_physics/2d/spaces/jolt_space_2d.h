@@ -71,6 +71,7 @@ class JoltSpace2D {
 	SelfList<JoltShapedObject2D>::List needs_optimization_list;
 	// Objects whose cached Jolt pairs are dropped at the next step (JoltShapedObject2D::invalidate_contact_cache).
 	SelfList<JoltShapedObject2D>::List contact_cache_invalid_list;
+	bool restore_rebuilt_shape = false;
 
 	// Bodies waiting to join Jolt, each list in the order the bodies joined the space; a body that falls asleep or wakes
 	// moves to the end of the other list. flush_pending_objects() adds the sleeping list, then the awake one. The order is
@@ -139,6 +140,14 @@ public:
 	void set_active(bool p_active) { active = p_active; }
 
 	bool is_stepping() const { return stepping; }
+
+	// A rollback restore rebuilt an object's shape after Jolt's state was restored, so that state must be applied again.
+	void mark_restore_rebuilt_shape() { restore_rebuilt_shape = true; }
+	bool take_restore_rebuilt_shape() {
+		const bool rebuilt = restore_rebuilt_shape;
+		restore_rebuilt_shape = false;
+		return rebuilt;
+	}
 
 	// Values in Godot units (pixels, seconds, radians).
 	real_t get_param(PS2DE::SpaceParameter p_param) const;

@@ -158,9 +158,18 @@ float combine_restitution(float p_restitution1, float p_restitution2) {
 void JoltSpace2D::_pre_step(float p_step) {
 	flush_pending_objects();
 
+	// In body ID order, which does not depend on the order the shapes changed in, so a restored run optimizes (and wakes) in
+	// the same order as the original one.
+	LocalVector<JoltShapedObject2D *> to_optimize;
 	while (needs_optimization_list.first()) {
-		JoltShapedObject2D *object = needs_optimization_list.first()->self();
+		to_optimize.push_back(needs_optimization_list.first()->self());
 		needs_optimization_list.remove(needs_optimization_list.first());
+	}
+	struct ByBodyId {
+		bool operator()(const JoltShapedObject2D *p_a, const JoltShapedObject2D *p_b) const { return p_a->get_jolt_id() < p_b->get_jolt_id(); }
+	};
+	to_optimize.sort_custom<ByBodyId>();
+	for (JoltShapedObject2D *object : to_optimize) {
 		object->commit_shapes(true);
 	}
 

@@ -65,7 +65,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 //    does not record (EGP-Review r75).
 // 8: the body and area records each end with whether the shape is a mutable compound waiting for its optimization; the
 //    topology stamp no longer tells a mutable compound from a static one (EGP-Review r78).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 8;
+// 9: the body and area records each end with whether the shapes changed since the last step (EGP-Review r79).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 9;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
@@ -286,6 +287,8 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 // `save_state` wrote them), the contact listener and the Godot broad phase. Returns false if a part refuses it; the
 // space may then be partly written, so the caller puts the state it had back.
 bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies, const void *p_jolt, uint64_t p_jolt_size, const void *p_adapter, uint64_t p_adapter_size) {
+	p_space.take_restore_rebuilt_shape();
+
 	JPH::StateRecorderImpl jolt_recorder;
 	jolt_recorder.WriteBytes(p_jolt, p_jolt_size);
 	jolt_recorder.Rewind();
@@ -315,6 +318,16 @@ bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies,
 
 	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
 	ERR_FAIL_COND_V_MSG(!p_space.restore_godot_broad_phase_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D broad phase state.");
+
+	// Jolt's state was restored for the shapes the objects had. An object whose saved scale, skew or compound kind
+	// differed has rebuilt its shape since, which moved its stored position and reset its motion; Jolt's state, read
+	// again for the rebuilt shapes, puts back the snapshot's exact bodies, contacts and constraints.
+	if (p_space.take_restore_rebuilt_shape()) {
+		JPH::StateRecorderImpl rebuilt_recorder;
+		rebuilt_recorder.WriteBytes(p_jolt, p_jolt_size);
+		rebuilt_recorder.Rewind();
+		ERR_FAIL_COND_V_MSG(!p_space.get_physics_system().RestoreState(rebuilt_recorder) || rebuilt_recorder.IsFailed(), false, "Jolt Physics refused the 2D snapshot after its shapes were rebuilt.");
+	}
 
 	// Jolt's SaveState does not record its contact-cache flags: they may hold changes made since the snapshot, and the
 	// shape rebuilds above set them too. Clear them all; the restored objects hold the snapshot's pending requests, which

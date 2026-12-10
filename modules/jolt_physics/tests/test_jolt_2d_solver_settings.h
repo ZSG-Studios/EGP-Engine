@@ -654,58 +654,86 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
 	REQUIRE(jolt != nullptr);
 
-	const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+	const Vector2 plank_origin(real_t(0.1), real_t(7.3));
+	const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), plank_origin), scope.rectangle(Vector2(10, 10)));
 	scope.server->body_add_shape(plank, scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 25)));
 	const RID area = scope.server->area_create();
 	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
 	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)), Transform2D(real_t(0.0), Vector2(0, 30)));
 	scope.server->area_set_transform(area, Transform2D(real_t(0.0), Vector2(100, 0)));
 	scope.server->area_set_space(area, scope.space);
+	// No shapes at all: no compound, nothing pending, and its record still restores.
+	const RID shapeless = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(-100, 0)));
 	scope.step();
 
 	const JoltBody2D *plank_object = jolt->get_body(plank);
 	const JoltArea2D *area_object = jolt->get_area(area);
+	const JoltBody2D *shapeless_object = jolt->get_body(shapeless);
 	REQUIRE(plank_object != nullptr);
 	REQUIRE(area_object != nullptr);
+	REQUIRE(shapeless_object != nullptr);
 	REQUIRE(plank_object->get_jolt_shape()->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass);
 	REQUIRE_FALSE(plank_object->is_optimization_pending());
 	REQUIRE_FALSE(area_object->is_optimization_pending());
 
-	const Transform2D plank_scaled = Transform2D().scaled_local(Vector2(2, 1));
+	// The plank is off the origin, so putting its position back through its origin would not be exact; the restore must
+	// give back Jolt's saved position and rotation bit for bit.
+	const auto plank_position = [&]() {
+		return plank_object->get_jolt_body()->GetCenterOfMassPosition();
+	};
+	const auto plank_rotation = [&]() {
+		return plank_object->get_jolt_body()->GetRotation();
+	};
+	const auto check_pending = [&](bool p_pending) {
+		CHECK(plank_object->is_optimization_pending() == p_pending);
+		CHECK(area_object->is_optimization_pending() == p_pending);
+		CHECK((plank_object->get_previous_jolt_shape() != nullptr) == p_pending);
+		CHECK((area_object->get_previous_jolt_shape() != nullptr) == p_pending);
+		CHECK_FALSE(shapeless_object->is_optimization_pending());
+	};
+
+	const Transform2D plank_scaled = Transform2D(real_t(0.0), plank_origin).scaled_local(Vector2(2, 1));
 	const Transform2D area_scaled = Transform2D(real_t(0.0), Vector2(100, 0)).scaled_local(Vector2(2, 1));
 	const auto change_scale = [&]() {
 		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_scaled);
 		scope.server->area_set_transform(area, area_scaled);
-		CHECK(plank_object->is_optimization_pending());
-		CHECK(area_object->is_optimization_pending());
+		check_pending(true);
 	};
 
 	SUBCASE("Snapshot with the optimization pending, restored after the step that ran it") {
 		change_scale();
+		const JPH::RVec3 saved_position = plank_position();
+		const JPH::Quat saved_rotation = plank_rotation();
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 		scope.step();
-		CHECK_FALSE(plank_object->is_optimization_pending());
-		CHECK_FALSE(area_object->is_optimization_pending());
+		check_pending(false);
 
 		REQUIRE(jolt->space_restore(scope.space, snapshot));
-		CHECK(plank_object->is_optimization_pending());
-		CHECK(area_object->is_optimization_pending());
+		check_pending(true);
+		CHECK(plank_position() == saved_position);
+		CHECK(plank_rotation() == saved_rotation);
 
 		scope.step();
-		CHECK_FALSE(plank_object->is_optimization_pending());
-		CHECK_FALSE(area_object->is_optimization_pending());
+		check_pending(false);
 	}
 
 	SUBCASE("Snapshot optimized, restored after a scale change before any step") {
+		const JPH::RVec3 saved_position = plank_position();
+		const JPH::Quat saved_rotation = plank_rotation();
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 		change_scale();
 
 		REQUIRE(jolt->space_restore(scope.space, snapshot));
-		CHECK_FALSE(plank_object->is_optimization_pending());
-		CHECK_FALSE(area_object->is_optimization_pending());
-		CHECK(scope.get_transform(plank).is_equal_approx(Transform2D()));
+		check_pending(false);
+		CHECK(plank_position() == saved_position);
+		CHECK(plank_rotation() == saved_rotation);
+		CHECK(scope.get_transform(plank).is_equal_approx(Transform2D(real_t(0.0), plank_origin)));
 		CHECK(scope.server->area_get_transform(area).is_equal_approx(Transform2D(real_t(0.0), Vector2(100, 0))));
+
+		scope.step();
+		check_pending(false);
+		CHECK(plank_position() == saved_position);
 	}
 
 	scope.server->free_rid(area);

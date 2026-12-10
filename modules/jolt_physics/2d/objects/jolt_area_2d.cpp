@@ -782,6 +782,8 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(static_cast<JPH::uint8>(is_contact_cache_invalid() ? 1 : 0));
 	// Whether the shape is a mutable compound waiting for its optimization: Jolt's contact cache names its sub-shapes.
 	p_recorder.Write(static_cast<JPH::uint8>(is_optimization_pending() ? 1 : 0));
+	// Whether the shapes changed since the last step, which decides the next step's area overlaps.
+	p_recorder.Write(static_cast<JPH::uint8>(get_previous_jolt_shape() != nullptr ? 1 : 0));
 }
 
 bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -900,12 +902,15 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_contact_cache_invalid);
 	JPH::uint8 new_optimization_pending = 0;
 	p_recorder.Read(new_optimization_pending);
+	JPH::uint8 new_shapes_changed = 0;
+	p_recorder.Read(new_shapes_changed);
 
-	if (read_failed(p_recorder) || queued > 1 || new_contact_cache_invalid > 1 || new_optimization_pending > 1) {
+	if (read_failed(p_recorder) || queued > 1 || new_contact_cache_invalid > 1 || new_optimization_pending > 1 || new_shapes_changed > 1) {
 		return false;
 	}
 
 	_restore_shape(new_transform_linear, new_optimization_pending != 0);
+	_restore_shapes_changed(new_shapes_changed != 0);
 	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 
 	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose
