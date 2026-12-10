@@ -129,7 +129,7 @@ bool FileSystemList::edit_selected() {
 	Rect2 popup_rect;
 	Vector2 ofs;
 
-	Vector2 icon_size = get_fixed_icon_size() * static_cast<int32_t>(get_icon_scale());
+	Vector2 icon_size = Vector2(get_fixed_icon_size()) * get_icon_scale();
 
 	// Handles the different icon modes (TOP/LEFT).
 	switch (get_icon_mode()) {
