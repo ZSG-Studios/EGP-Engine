@@ -662,6 +662,11 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)), Transform2D(real_t(0.0), Vector2(0, 30)));
 	scope.server->area_set_transform(area, Transform2D(real_t(0.0), Vector2(100, 0)));
 	scope.server->area_set_space(area, scope.space);
+	// A rotated kinematic box and circle off the origin: its position round trip through its origin is not exact, and it
+	// has a velocity and a sleep test, so only Jolt's own saved state brings it back bit for bit.
+	const Transform2D mover_transform(real_t(0.3), Vector2(real_t(-40.1), real_t(57.3)));
+	const RID mover = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, mover_transform, scope.rectangle(Vector2(10, 10)));
+	scope.server->body_add_shape(mover, scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 25)));
 	// No shapes at all: no compound, nothing pending, and its record still restores.
 	const RID shapeless = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(-100, 0)));
 	scope.step();
@@ -669,6 +674,8 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	const JoltBody2D *plank_object = jolt->get_body(plank);
 	const JoltArea2D *area_object = jolt->get_area(area);
 	const JoltBody2D *shapeless_object = jolt->get_body(shapeless);
+	const JoltBody2D *mover_object = jolt->get_body(mover);
+	REQUIRE(mover_object != nullptr);
 	REQUIRE(plank_object != nullptr);
 	REQUIRE(area_object != nullptr);
 	REQUIRE(shapeless_object != nullptr);
@@ -689,6 +696,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		CHECK(area_object->is_optimization_pending() == p_pending);
 		CHECK((plank_object->get_previous_jolt_shape() != nullptr) == p_pending);
 		CHECK((area_object->get_previous_jolt_shape() != nullptr) == p_pending);
+		CHECK(mover_object->is_optimization_pending() == p_pending);
 		CHECK_FALSE(shapeless_object->is_optimization_pending());
 	};
 
@@ -697,6 +705,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	const auto change_scale = [&]() {
 		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_scaled);
 		scope.server->area_set_transform(area, area_scaled);
+		scope.server->body_set_state(mover, PS2DE::BODY_STATE_TRANSFORM, mover_transform.scaled_local(Vector2(2, 1)));
 		check_pending(true);
 	};
 
@@ -706,16 +715,20 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		const JPH::Quat saved_rotation = plank_rotation();
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
+		// Three objects wait for their optimization at once: the step does them in body ID order in both runs.
 		scope.step();
 		check_pending(false);
+		const PackedByteArray stepped = jolt->space_snapshot(scope.space);
 
 		REQUIRE(jolt->space_restore(scope.space, snapshot));
 		check_pending(true);
 		CHECK(plank_position() == saved_position);
 		CHECK(plank_rotation() == saved_rotation);
+		CHECK(jolt->space_snapshot(scope.space) == snapshot);
 
 		scope.step();
 		check_pending(false);
+		CHECK(jolt->space_snapshot(scope.space) == stepped);
 	}
 
 	SUBCASE("Snapshot optimized, restored after a scale change before any step") {
@@ -730,6 +743,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		CHECK(plank_rotation() == saved_rotation);
 		CHECK(scope.get_transform(plank).is_equal_approx(Transform2D(real_t(0.0), plank_origin)));
 		CHECK(scope.server->area_get_transform(area).is_equal_approx(Transform2D(real_t(0.0), Vector2(100, 0))));
+		CHECK(jolt->space_snapshot(scope.space) == snapshot);
 
 		scope.step();
 		check_pending(false);

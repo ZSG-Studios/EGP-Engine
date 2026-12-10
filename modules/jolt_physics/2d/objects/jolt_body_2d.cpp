@@ -1482,7 +1482,13 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_optimization_pending);
 	JPH::uint8 new_shapes_changed = 0;
 	p_recorder.Read(new_shapes_changed);
-	if (jolt_recorder_failed(p_recorder) || new_contact_cache_invalid > 1 || new_optimization_pending > 1 || new_shapes_changed > 1) {
+	// Every flag byte is 0 or 1; anything else is a damaged record.
+	const JPH::uint8 flags[] = { new_sleeping, new_sleep_allowed, new_custom_integrator, new_kinematic_teleport_pending, new_has_sleep_velocities, new_contact_cache_invalid, new_optimization_pending, new_shapes_changed };
+	bool flags_valid = true;
+	for (const JPH::uint8 flag : flags) {
+		flags_valid = flags_valid && flag <= 1;
+	}
+	if (jolt_recorder_failed(p_recorder) || !flags_valid) {
 		return false;
 	}
 
