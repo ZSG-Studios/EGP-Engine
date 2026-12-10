@@ -26,11 +26,11 @@
 #include "SDL_hidapijoystick_c.h"
 #include "../SDL_sysjoystick.h"
 
-static void HIDAPI_DriverCombined_RegisterHints(SDL_HintCallback callback, void *userdata)
+static void HIDAPI_DriverCombined_RegisterHints(SDL_HintCallback, void *)
 {
 }
 
-static void HIDAPI_DriverCombined_UnregisterHints(SDL_HintCallback callback, void *userdata)
+static void HIDAPI_DriverCombined_UnregisterHints(SDL_HintCallback, void *)
 {
 }
 
@@ -39,7 +39,7 @@ static bool HIDAPI_DriverCombined_IsEnabled(void)
     return true;
 }
 
-static bool HIDAPI_DriverCombined_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *name, SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, Uint16 version, int interface_number, int interface_class, int interface_subclass, int interface_protocol)
+static bool HIDAPI_DriverCombined_IsSupportedDevice(SDL_HIDAPI_Device *, const char *, SDL_GamepadType, Uint16, Uint16, Uint16, int, int, int, int)
 {
     // This is always explicitly created for combined devices
     return false;
@@ -50,12 +50,12 @@ static bool HIDAPI_DriverCombined_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverCombined_GetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id)
+static int HIDAPI_DriverCombined_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
 {
     return -1;
 }
 
-static void HIDAPI_DriverCombined_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id, int player_index)
+static void HIDAPI_DriverCombined_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
 {
 }
 
@@ -160,7 +160,7 @@ static bool HIDAPI_DriverCombined_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_
     return result;
 }
 
-static bool HIDAPI_DriverCombined_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, const void *data, int size)
+static bool HIDAPI_DriverCombined_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
@@ -203,7 +203,7 @@ static void HIDAPI_DriverCombined_CloseJoystick(SDL_HIDAPI_Device *device, SDL_J
     }
 }
 
-static void HIDAPI_DriverCombined_FreeDevice(SDL_HIDAPI_Device *device)
+static void HIDAPI_DriverCombined_FreeDevice(SDL_HIDAPI_Device *)
 {
 }
 

@@ -113,7 +113,7 @@ typedef struct
     DescriptorInputField *fields;
 } DescriptorContext;
 
-static void DebugDescriptor(DescriptorContext *ctx, const char *fmt, ...)
+static void DebugDescriptor([[maybe_unused]] DescriptorContext *ctx, [[maybe_unused]] const char *fmt, ...)
 {
 #ifdef DEBUG_DESCRIPTOR
     va_list ap;
@@ -137,7 +137,7 @@ static void DebugDescriptor(DescriptorContext *ctx, const char *fmt, ...)
 #endif // DEBUG_DESCRIPTOR
 }
 
-static void DebugMainTag(DescriptorContext *ctx, const char *tag, Uint32 flags)
+static void DebugMainTag([[maybe_unused]] DescriptorContext *ctx, [[maybe_unused]] const char *tag, [[maybe_unused]] Uint32 flags)
 {
 #ifdef DEBUG_DESCRIPTOR
     char message[1024] = { 0 };

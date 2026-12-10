@@ -179,7 +179,7 @@ static bool HIDAPI_DriverWii_IsEnabled(void)
 #endif
 }
 
-static bool HIDAPI_DriverWii_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *name, SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, Uint16 version, int interface_number, int interface_class, int interface_subclass, int interface_protocol)
+static bool HIDAPI_DriverWii_IsSupportedDevice(SDL_HIDAPI_Device *, const char *, SDL_GamepadType, Uint16 vendor_id, Uint16 product_id, Uint16, int, int, int, int)
 {
     if (vendor_id == USB_VENDOR_NINTENDO &&
         (product_id == USB_PRODUCT_NINTENDO_WII_REMOTE ||
@@ -454,7 +454,7 @@ static void CheckMotionPlusConnection(SDL_DriverWii_Context *ctx)
     ctx->m_eCommState = k_eWiiCommunicationState_CheckMotionPlusStage1;
 }
 
-static void ActivateMotionPlusWithMode(SDL_DriverWii_Context *ctx, Uint8 mode)
+static void ActivateMotionPlusWithMode([[maybe_unused]] SDL_DriverWii_Context *ctx, [[maybe_unused]] Uint8 mode)
 {
 #ifdef SDL_PLATFORM_LINUX
     /* Linux drivers maintain a lot of state around the Motion Plus
@@ -664,7 +664,7 @@ static void UpdateSlotLED(SDL_DriverWii_Context *ctx)
     WriteOutput(ctx, data, sizeof(data), false);
 }
 
-static void SDLCALL SDL_PlayerLEDHintChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_PlayerLEDHintChanged(void *userdata, const char *, const char *, const char *hint)
 {
     SDL_DriverWii_Context *ctx = (SDL_DriverWii_Context *)userdata;
     bool bPlayerLights = SDL_GetStringBoolean(hint, true);
@@ -754,12 +754,12 @@ static bool HIDAPI_DriverWii_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverWii_GetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id)
+static int HIDAPI_DriverWii_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
 {
     return -1;
 }
 
-static void HIDAPI_DriverWii_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id, int player_index)
+static void HIDAPI_DriverWii_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID, int player_index)
 {
     SDL_DriverWii_Context *ctx = (SDL_DriverWii_Context *)device->context;
 
@@ -822,7 +822,7 @@ static bool HIDAPI_DriverWii_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joystic
     return true;
 }
 
-static bool HIDAPI_DriverWii_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
+static bool HIDAPI_DriverWii_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
 {
     SDL_DriverWii_Context *ctx = (SDL_DriverWii_Context *)device->context;
     bool active = (low_frequency_rumble || high_frequency_rumble);
@@ -839,27 +839,27 @@ static bool HIDAPI_DriverWii_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joyst
     return true;
 }
 
-static bool HIDAPI_DriverWii_RumbleJoystickTriggers(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
+static bool HIDAPI_DriverWii_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverWii_GetJoystickCapabilities(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
+static Uint32 HIDAPI_DriverWii_GetJoystickCapabilities(SDL_HIDAPI_Device *, SDL_Joystick *)
 {
     return SDL_JOYSTICK_CAP_RUMBLE;
 }
 
-static bool HIDAPI_DriverWii_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
+static bool HIDAPI_DriverWii_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverWii_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, const void *data, int size)
+static bool HIDAPI_DriverWii_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverWii_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, bool enabled)
+static bool HIDAPI_DriverWii_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *, bool enabled)
 {
     SDL_DriverWii_Context *ctx = (SDL_DriverWii_Context *)device->context;
 
@@ -1333,7 +1333,7 @@ static void GetExtensionData(WiiButtonData *dst, const Uint8 *src, int size)
     bool valid_data = false;
     int i;
 
-    if (size > sizeof(dst->rgucExtension)) {
+    if (size < 0 || size > (int)sizeof(dst->rgucExtension)) {
         size = sizeof(dst->rgucExtension);
     }
 
@@ -1578,7 +1578,7 @@ static bool HIDAPI_DriverWii_UpdateDevice(SDL_HIDAPI_Device *device)
     return (size >= 0);
 }
 
-static void HIDAPI_DriverWii_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
+static void HIDAPI_DriverWii_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *)
 {
     SDL_DriverWii_Context *ctx = (SDL_DriverWii_Context *)device->context;
 
@@ -1588,7 +1588,7 @@ static void HIDAPI_DriverWii_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joysti
     ctx->joystick = NULL;
 }
 
-static void HIDAPI_DriverWii_FreeDevice(SDL_HIDAPI_Device *device)
+static void HIDAPI_DriverWii_FreeDevice(SDL_HIDAPI_Device *)
 {
 }
 

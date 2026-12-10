@@ -300,7 +300,7 @@ static SDL_GamepadType SDL_GetJoystickGameControllerProtocol(const char *name, U
         };
 
         int i;
-        for (i = 0; i < SDL_arraysize(SUPPORTED_VENDORS); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SUPPORTED_VENDORS); ++i) {
             if (vendor == SUPPORTED_VENDORS[i]) {
                 type = SDL_GAMEPAD_TYPE_XBOX360;
                 break;
@@ -339,7 +339,7 @@ static SDL_GamepadType SDL_GetJoystickGameControllerProtocol(const char *name, U
         };
 
         int i;
-        for (i = 0; i < SDL_arraysize(SUPPORTED_VENDORS); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SUPPORTED_VENDORS); ++i) {
             if (vendor == SUPPORTED_VENDORS[i]) {
                 type = SDL_GAMEPAD_TYPE_XBOXONE;
                 break;
@@ -358,7 +358,7 @@ static bool HIDAPI_IsDeviceSupported(Uint16 vendor_id, Uint16 product_id, Uint16
     int i;
     SDL_GamepadType type = SDL_GetJoystickGameControllerProtocol(name, vendor_id, product_id, -1, 0, 0, 0);
 
-    for (i = 0; i < SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
         SDL_HIDAPI_DeviceDriver *driver = SDL_HIDAPI_drivers[i];
         if (driver->enabled && driver->IsSupportedDevice(NULL, name, type, vendor_id, product_id, version, -1, 0, 0, 0)) {
             return true;
@@ -392,7 +392,7 @@ static SDL_HIDAPI_DeviceDriver *HIDAPI_GetDeviceDriver(SDL_HIDAPI_Device *device
         }
     }
 
-    for (i = 0; i < SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
         SDL_HIDAPI_DeviceDriver *driver = SDL_HIDAPI_drivers[i];
         if (driver->enabled && driver->IsSupportedDevice(device, device->name, device->type, device->vendor_id, device->product_id, device->version, device->interface_number, device->interface_class, device->interface_subclass, device->interface_protocol)) {
             return driver;
@@ -544,7 +544,7 @@ static void SDL_HIDAPI_UpdateDrivers(void)
     SDL_AssertJoysticksLocked();
 
     SDL_HIDAPI_numdrivers = 0;
-    for (i = 0; i < SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
         SDL_HIDAPI_DeviceDriver *driver = SDL_HIDAPI_drivers[i];
         driver->enabled = driver->IsEnabled();
         if (driver->enabled && driver != &SDL_HIDAPI_DriverCombined) {
@@ -563,7 +563,7 @@ static void SDL_HIDAPI_UpdateDrivers(void)
     } while (removed);
 }
 
-static void SDLCALL SDL_HIDAPIDriverHintChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_HIDAPIDriverHintChanged(void *, const char *name, const char *, const char *hint)
 {
     if (SDL_strcmp(name, SDL_HINT_JOYSTICK_HIDAPI_COMBINE_JOY_CONS) == 0) {
         SDL_HIDAPI_combine_joycons = SDL_GetStringBoolean(hint, true);
@@ -584,7 +584,7 @@ static bool HIDAPI_JoystickInit(void)
         return SDL_SetError("Couldn't initialize hidapi");
     }
 
-    for (i = 0; i < SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
         SDL_HIDAPI_DeviceDriver *driver = SDL_HIDAPI_drivers[i];
         driver->RegisterHints(SDL_HIDAPIDriverHintChanged, driver);
     }
@@ -633,7 +633,7 @@ static bool HIDAPI_DelJoystickInstanceFromDevice(SDL_HIDAPI_Device *device, SDL_
     return false;
 }
 
-static bool HIDAPI_JoystickInstanceIsUnique(SDL_HIDAPI_Device *device, SDL_JoystickID joystickID)
+static bool HIDAPI_JoystickInstanceIsUnique(SDL_HIDAPI_Device *device, SDL_JoystickID)
 {
     if (device->parent && device->num_joysticks == 1 && device->parent->num_joysticks == 1 &&
         device->joysticks[0] == device->parent->joysticks[0]) {
@@ -1088,6 +1088,10 @@ static bool HIDAPI_CreateCombinedJoyCons(void)
         }
         if (joycons[0] && joycons[1]) {
             SDL_hid_device_info info;
+            // Writable strings for the non-const info fields; HIDAPI_AddDevice() copies them
+            char path[] = "nintendo_joycons_combined";
+            wchar_t manufacturer_string[] = L"Nintendo";
+            wchar_t product_string[] = L"Switch Joy-Con (L/R)";
             SDL_HIDAPI_Device **children = (SDL_HIDAPI_Device **)SDL_malloc(2 * sizeof(SDL_HIDAPI_Device *));
             if (!children) {
                 return false;
@@ -1096,7 +1100,7 @@ static bool HIDAPI_CreateCombinedJoyCons(void)
             children[1] = joycons[1];
 
             SDL_zero(info);
-            info.path = "nintendo_joycons_combined";
+            info.path = path;
             info.vendor_id = USB_VENDOR_NINTENDO;
             if (joycons[0]->product_id == USB_PRODUCT_NINTENDO_SWITCH_JOYCON_LEFT) {
                 info.product_id = USB_PRODUCT_NINTENDO_SWITCH_JOYCON_PAIR;
@@ -1106,8 +1110,8 @@ static bool HIDAPI_CreateCombinedJoyCons(void)
             info.interface_number = -1;
             info.usage_page = USB_USAGEPAGE_GENERIC_DESKTOP;
             info.usage = USB_USAGE_GENERIC_GAMEPAD;
-            info.manufacturer_string = L"Nintendo";
-            info.product_string = L"Switch Joy-Con (L/R)";
+            info.manufacturer_string = manufacturer_string;
+            info.product_string = product_string;
             if (children[0]->is_bluetooth || children[1]->is_bluetooth) {
                 info.bus_type = SDL_HID_API_BUS_BLUETOOTH;
             } else {
@@ -1695,7 +1699,7 @@ static bool HIDAPI_JoystickSetSensorsEnabled(SDL_Joystick *joystick, bool enable
     return result;
 }
 
-static void HIDAPI_JoystickUpdate(SDL_Joystick *joystick)
+static void HIDAPI_JoystickUpdate(SDL_Joystick *)
 {
     // This is handled in SDL_HIDAPI_UpdateDevices()
 }
@@ -1757,7 +1761,7 @@ static void HIDAPI_JoystickQuit(void)
     // Make sure the drivers cleaned up properly
     SDL_assert(SDL_HIDAPI_numjoysticks == 0);
 
-    for (i = 0; i < SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_HIDAPI_drivers); ++i) {
         SDL_HIDAPI_DeviceDriver *driver = SDL_HIDAPI_drivers[i];
         driver->UnregisterHints(SDL_HIDAPIDriverHintChanged, driver);
     }
@@ -1773,7 +1777,7 @@ static void HIDAPI_JoystickQuit(void)
     initialized = false;
 }
 
-static bool HIDAPI_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)
+static bool HIDAPI_JoystickGetGamepadMapping(int, SDL_GamepadMapping *)
 {
     return false;
 }

@@ -1304,10 +1304,10 @@ static bool GIP_SetMetadataDefaults(GIP_Attachment *attachment)
 }
 
 static bool GIP_HandleCommandProtocolControl(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Protocol Control message");
@@ -1417,7 +1417,7 @@ static bool GIP_HandleCommandHelloDevice(
 
 static bool GIP_HandleCommandStatusDevice(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
     int num_bytes)
 {
@@ -1524,7 +1524,7 @@ static bool GIP_HandleCommandStatusDevice(
 
 static bool GIP_HandleCommandMetadataRespose(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
     int num_bytes)
 {
@@ -1693,10 +1693,10 @@ static bool GIP_HandleCommandMetadataRespose(
 }
 
 static bool GIP_HandleCommandSecurity(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Security message");
@@ -1705,9 +1705,9 @@ static bool GIP_HandleCommandSecurity(
 
 static bool GIP_HandleCommandGuideButtonStatus(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
-    int num_bytes)
+    int)
 {
     Uint64 timestamp = SDL_GetTicksNS();
     SDL_Joystick *joystick = NULL;
@@ -1728,10 +1728,10 @@ static bool GIP_HandleCommandGuideButtonStatus(
 }
 
 static bool GIP_HandleCommandAudioControl(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Audio Control message");
@@ -1740,7 +1740,7 @@ static bool GIP_HandleCommandAudioControl(
 
 static bool GIP_HandleCommandFirmware(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
     int num_bytes)
 {
@@ -1784,7 +1784,7 @@ static bool GIP_HandleCommandFirmware(
 
 static bool GIP_HandleCommandRawReport(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
     int num_bytes)
 {
@@ -1846,10 +1846,10 @@ static bool GIP_HandleCommandRawReport(
 }
 
 static bool GIP_HandleCommandHidReport(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // Uint64 timestamp = SDL_GetTicksNS();
     // SDL doesn't have HID descriptor parsing, so we have to hardcode for the Chatpad descriptor instead.
@@ -1962,7 +1962,7 @@ static bool GIP_HandleCommandExtended(
         if (header->flags & GIP_FLAG_ATTACHMENT_MASK) {
             return true;
         }
-        SDL_memcpy(serial, &bytes[2], SDL_min(sizeof(serial) - 1, num_bytes - 2));
+        SDL_memcpy(serial, &bytes[2], SDL_min(sizeof(serial) - 1, (size_t)(num_bytes - 2)));
         HIDAPI_SetDeviceSerial(attachment->device->device, serial);
         break;
     default:
@@ -1979,7 +1979,7 @@ static void GIP_HandleNavigationReport(
     SDL_Joystick *joystick,
     Uint64 timestamp,
     const Uint8 *bytes,
-    int num_bytes)
+    int)
 {
     if (attachment->last_input[0] != bytes[0]) {
         SDL_SendJoystickButton(timestamp, joystick, SDL_GAMEPAD_BUTTON_START, ((bytes[0] & 0x04) != 0));
@@ -2020,11 +2020,11 @@ static void GIP_HandleNavigationReport(
 }
 
 static void GIP_HandleGamepadReport(
-    GIP_Attachment *attachment,
+    GIP_Attachment *,
     SDL_Joystick *joystick,
     Uint64 timestamp,
     const Uint8 *bytes,
-    int num_bytes)
+    int)
 {
     Sint16 axis;
 
@@ -2064,7 +2064,7 @@ static void GIP_HandleGamepadReport(
 }
 
 static void GIP_HandleGuitarReport(
-    GIP_Attachment *attachment,
+    GIP_Attachment *,
     SDL_Joystick *joystick,
     Uint64 timestamp,
     const Uint8 *bytes,
@@ -2119,7 +2119,7 @@ static void GIP_HandleGuitarReport(
 }
 
 static void GIP_HandleDrumKitReport(
-    GIP_Attachment *attachment,
+    GIP_Attachment *,
     SDL_Joystick *joystick,
     Uint64 timestamp,
     const Uint8 *bytes,
@@ -2157,7 +2157,7 @@ static void GIP_HandleDrumKitReport(
 }
 
 static void GIP_HandleArcadeStickReport(
-    GIP_Attachment *attachment,
+    GIP_Attachment *,
     SDL_Joystick *joystick,
     Uint64 timestamp,
     const Uint8 *bytes,
@@ -2253,7 +2253,7 @@ static void GIP_HandleFlightStickReport(
 
 static bool GIP_HandleLLInputReport(
     GIP_Attachment *attachment,
-    const GIP_Header *header,
+    const GIP_Header *,
     const Uint8 *bytes,
     int num_bytes)
 {
@@ -2399,16 +2399,16 @@ static bool GIP_HandleLLInputReport(
         }
     }
 
-    SDL_memcpy(attachment->last_input, bytes, SDL_min(num_bytes, sizeof(attachment->last_input)));
+    SDL_memcpy(attachment->last_input, bytes, SDL_min((size_t)num_bytes, sizeof(attachment->last_input)));
 
     return true;
 }
 
 static bool GIP_HandleLLStaticConfiguration(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Static Configuration message");
@@ -2416,10 +2416,10 @@ static bool GIP_HandleLLStaticConfiguration(
 }
 
 static bool GIP_HandleLLButtonInfoReport(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Button Info Report message");
@@ -2427,10 +2427,10 @@ static bool GIP_HandleLLButtonInfoReport(
 }
 
 static bool GIP_HandleLLOverflowInputReport(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Overflow Input Report message");
@@ -2438,10 +2438,10 @@ static bool GIP_HandleLLOverflowInputReport(
 }
 
 static bool GIP_HandleAudioData(
-    GIP_Attachment *attachment,
-    const GIP_Header *header,
-    const Uint8 *bytes,
-    int num_bytes)
+    GIP_Attachment *,
+    const GIP_Header *,
+    const Uint8 *,
+    int)
 {
     // TODO
     SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "GIP: Unimplemented Audio Data message");
@@ -2600,7 +2600,7 @@ static void GIP_ReceivePacket(GIP_Device *device, const Uint8 *bytes, int num_by
             }
             attachment->total_length = (Uint16) total_length;
             attachment->fragment_message = header.message_type;
-            if (header.length > num_bytes - offset) {
+            if (header.length > (Uint64)(num_bytes - offset)) {
                 SDL_LogWarn(SDL_LOG_CATEGORY_INPUT,
                     "GIP: Received fragment that claims to be %" SDL_PRIu64 " bytes, expected %i",
                     header.length, num_bytes - offset);
@@ -2659,7 +2659,7 @@ static void GIP_ReceivePacket(GIP_Device *device, const Uint8 *bytes, int num_by
             attachment->fragment_offset = (Uint16) fragment_offset;
         }
         attachment->fragment_timer = SDL_GetTicks();
-    } else if (header.length + offset > num_bytes) {
+    } else if (header.length + offset > (Uint64)num_bytes) {
         SDL_LogWarn(SDL_LOG_CATEGORY_INPUT,
             "GIP: Received message with erroneous length (claimed %" SDL_PRIu64 ", actual %d), discarding",
             header.length + offset, num_bytes);
@@ -2762,7 +2762,7 @@ static bool HIDAPI_DriverGIP_IsEnabled(void)
                 SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI, SDL_HIDAPI_DEFAULT))));
 }
 
-static bool HIDAPI_DriverGIP_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *name, SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, Uint16 version, int interface_number, int interface_class, int interface_subclass, int interface_protocol)
+static bool HIDAPI_DriverGIP_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *, SDL_GamepadType type, [[maybe_unused]] Uint16 vendor_id, [[maybe_unused]] Uint16 product_id, Uint16, int, int, int, int)
 {
     // Xbox One controllers speak HID over bluetooth instead of GIP
     if (device && device->is_bluetooth) {
@@ -2807,12 +2807,12 @@ static bool HIDAPI_DriverGIP_InitDevice(SDL_HIDAPI_Device *device)
     return true;
 }
 
-static int HIDAPI_DriverGIP_GetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id)
+static int HIDAPI_DriverGIP_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
 {
     return -1;
 }
 
-static void HIDAPI_DriverGIP_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id, int player_index)
+static void HIDAPI_DriverGIP_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
 {
 }
 
@@ -2975,13 +2975,13 @@ static bool HIDAPI_DriverGIP_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Joyst
     return true;
 }
 
-static bool HIDAPI_DriverGIP_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, const void *data, int size)
+static bool HIDAPI_DriverGIP_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
 
 
-static bool HIDAPI_DriverGIP_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, bool enabled)
+static bool HIDAPI_DriverGIP_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
 {
     return SDL_Unsupported();
 }
@@ -3051,7 +3051,7 @@ static bool HIDAPI_DriverGIP_UpdateDevice(SDL_HIDAPI_Device *device)
     }
     return (num_bytes >= 0);
 }
-static void HIDAPI_DriverGIP_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
+static void HIDAPI_DriverGIP_CloseJoystick(SDL_HIDAPI_Device *, SDL_Joystick *)
 {
 }
 

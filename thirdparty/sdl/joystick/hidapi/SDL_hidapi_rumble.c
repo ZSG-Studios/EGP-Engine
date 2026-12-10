@@ -208,7 +208,7 @@ int SDL_HIDAPI_SendRumbleWithCallbackAndUnlock(SDL_HIDAPI_Device *device, const 
     SDL_HIDAPI_RumbleContext *ctx = &rumble_context;
     SDL_HIDAPI_RumbleRequest *request;
 
-    if (size > sizeof(request->data)) {
+    if (size < 0 || size > (int)sizeof(request->data)) {
         SDL_HIDAPI_UnlockRumble();
         SDL_SetError("Couldn't send rumble, size %d is greater than %d", size, (int)sizeof(request->data));
         return -1;
