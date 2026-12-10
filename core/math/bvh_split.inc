@@ -11,7 +11,7 @@ void _split_inform_references(uint32_t p_node_id) {
 	}
 }
 
-void _split_leaf_sort_groups_simple(int &p_num_a, int &p_num_b, uint16_t *r_group_a, uint16_t *r_group_b, const BVHABB_CLASS *r_temp_bounds, const BVHABB_CLASS p_full_bound) {
+void _split_leaf_sort_groups_simple(int &p_num_a, int &p_num_b, uint32_t *r_group_a, uint32_t *r_group_b, const BVHABB_CLASS *r_temp_bounds, const BVHABB_CLASS p_full_bound) {
 	// special case for low leaf sizes .. should static compile out
 	if constexpr (MAX_ITEMS < 4) {
 		uint32_t ind = r_group_a[0];
@@ -139,7 +139,7 @@ void _split_leaf_sort_groups_simple(int &p_num_a, int &p_num_b, uint16_t *r_grou
 	}
 }
 
-void _split_leaf_sort_groups(int &p_num_a, int &p_num_b, uint16_t *r_group_a, uint16_t *r_group_b, const BVHABB_CLASS *r_temp_bounds) {
+void _split_leaf_sort_groups(int &p_num_a, int &p_num_b, uint32_t *r_group_a, uint32_t *r_group_b, const BVHABB_CLASS *r_temp_bounds) {
 	BVHABB_CLASS groupb_aabb;
 	groupb_aabb.set_to_max_opposite_extents();
 	for (int n = 0; n < p_num_b; n++) {
@@ -232,8 +232,9 @@ uint32_t split_leaf_complex(uint32_t p_node_id, const BVHABB_CLASS &p_added_item
 	int max_children = orig_leaf.num_items + 1; // plus 1 for the wildcard .. the item being added
 	//CRASH_COND(max_children > MAX_CHILDREN);
 
-	uint16_t *group_a = (uint16_t *)alloca(sizeof(uint16_t) * max_children);
-	uint16_t *group_b = (uint16_t *)alloca(sizeof(uint16_t) * max_children);
+	// Item indices within the leaf, held in the same type as the indices the sort functions copy through.
+	uint32_t *group_a = static_cast<uint32_t *>(alloca(sizeof(uint32_t) * max_children));
+	uint32_t *group_b = static_cast<uint32_t *>(alloca(sizeof(uint32_t) * max_children));
 
 	// we are copying the ABBs. This is ugly, but we need one extra for the inserted item...
 	BVHABB_CLASS *temp_bounds = (BVHABB_CLASS *)alloca(sizeof(BVHABB_CLASS) * max_children);

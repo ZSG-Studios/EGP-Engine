@@ -186,7 +186,7 @@ public:
 		// In many cases you may want to change this default in the client code,
 		// or expose this value to the user.
 		// This default may make sense for a typically scaled 3d game, but maybe not for 2d on a pixel scale.
-		params_set_pairing_expansion(0.1);
+		params_set_pairing_expansion(static_cast<real_t>(0.1));
 	}
 
 private:
@@ -218,7 +218,7 @@ private:
 		new_child.parent_id = p_parent_id;
 	}
 
-	void node_remove_child(uint32_t p_parent_id, uint32_t p_child_id, uint32_t p_tree_id, bool p_prevent_sibling = false) {
+	void node_remove_child(uint32_t p_parent_id, uint32_t p_child_id, uint32_t p_tree_id, bool = false) {
 		TNode &parent = _nodes[p_parent_id];
 		BVH_ASSERT(!parent.is_leaf());
 

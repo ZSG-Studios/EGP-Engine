@@ -561,7 +561,7 @@ private:
 	}
 
 	// returns true if unpair
-	bool _find_leavers_process_pair(typename BVHTREE_CLASS::ItemPairs &p_pairs_from, const BVHABB_CLASS &p_abb_from, BVHHandle p_from, BVHHandle p_to, bool p_full_check) {
+	bool _find_leavers_process_pair(typename BVHTREE_CLASS::ItemPairs &, const BVHABB_CLASS &p_abb_from, BVHHandle p_from, BVHHandle p_to, bool p_full_check) {
 		BVHABB_CLASS abb_to;
 		tree.item_get_ABB(p_to, abb_to);
 
@@ -716,7 +716,8 @@ private:
 		_tick++;
 	}
 
-	void _add_changed_item(BVHHandle p_handle, const BOUNDS &p_aabb, bool p_check_aabb = true) {
+	// p_aabb and p_check_aabb are read only when BVH_EXPAND_LEAF_AABBS is not defined.
+	void _add_changed_item(BVHHandle p_handle, [[maybe_unused]] const BOUNDS &p_aabb, [[maybe_unused]] bool p_check_aabb = true) {
 		// Note that non pairable items can pair with pairable,
 		// so all types must be added to the list
 

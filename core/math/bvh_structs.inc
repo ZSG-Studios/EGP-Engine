@@ -200,7 +200,7 @@ bool _auto_node_expansion = true;
 // pairing expansion important for physics pairing
 // larger values gives more 'sticky' pairing, and is less likely to exhibit tunneling
 // we can either use auto mode, where the expansion is based on the root node size, or specify manually
-real_t _pairing_expansion = 0.1;
+real_t _pairing_expansion = static_cast<real_t>(0.1);
 
 #ifdef BVH_ALLOW_AUTO_EXPANSION
 bool _auto_pairing_expansion = true;

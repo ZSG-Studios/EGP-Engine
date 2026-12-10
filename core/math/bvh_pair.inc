@@ -64,9 +64,10 @@ struct ItemPairs {
 	// when the number of pairs is high, the density is high and a lower collision margin is better.
 	// when there are few local pairs, a larger margin is more optimal.
 	real_t scale_expansion_margin(real_t p_margin) const {
-		real_t x = real_t(num_pairs) * (1.0 / 9.0);
-		x = MIN(x, 1.0);
-		x = 1.0 - x;
-		return p_margin * x;
+		// The arithmetic stays in double and is stored to real_t at the same points as before.
+		const real_t scaled = static_cast<real_t>(static_cast<double>(static_cast<real_t>(num_pairs)) * (1.0 / 9.0));
+		const real_t clamped = MIN(scaled, static_cast<real_t>(1.0));
+		const real_t remaining = static_cast<real_t>(1.0 - static_cast<double>(clamped));
+		return p_margin * remaining;
 	}
 };
