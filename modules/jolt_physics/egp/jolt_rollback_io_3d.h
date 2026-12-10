@@ -49,7 +49,8 @@
 namespace JoltRollbackIO3D {
 
 inline bool read_ok(const JPH::StateRecorder &p_recorder) {
-	return !p_recorder.IsFailed();
+	// StateRecorder inherits IsFailed from both StreamIn and StreamOut; a read checks the StreamIn side.
+	return !static_cast<const JPH::StreamIn &>(p_recorder).IsFailed();
 }
 
 inline void write_vector3(JPH::StateRecorder &p_recorder, const Vector3 &p_value) {

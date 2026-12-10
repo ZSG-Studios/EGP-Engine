@@ -85,6 +85,11 @@ bool remove_shape_pair(TOverlap &p_overlap, const JPH::SubShapeID &p_other_shape
 	return true;
 }
 
+// StateRecorder inherits IsFailed from both StreamIn and StreamOut; a read checks the StreamIn side.
+bool read_failed(JPH::StateRecorder &p_recorder) {
+	return static_cast<JPH::StreamIn &>(p_recorder).IsFailed();
+}
+
 // Rollback stream helpers: Jolt ids and shape indices only (PLAN-B 6.9, WP6 rules).
 void write_body_id(JPH::StateRecorder &p_recorder, const JPH::BodyID &p_body_id) {
 	p_recorder.Write(p_body_id.GetIndexAndSequenceNumber());
@@ -94,7 +99,7 @@ bool read_body_id(JPH::StateRecorder &p_recorder, JPH::BodyID &r_body_id) {
 	JPH::uint32 value = JPH::BodyID::cInvalidBodyID;
 	p_recorder.Read(value);
 
-	if (p_recorder.IsFailed() || (value & JPH::BodyID::cBroadPhaseBit) != 0) {
+	if (read_failed(p_recorder) || (value & JPH::BodyID::cBroadPhaseBit) != 0) {
 		return false;
 	}
 
@@ -110,7 +115,7 @@ bool read_sub_shape_id(JPH::StateRecorder &p_recorder, JPH::SubShapeID &r_sub_sh
 	JPH::SubShapeID::Type value = 0;
 	p_recorder.Read(value);
 
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
@@ -127,7 +132,7 @@ bool read_int(JPH::StateRecorder &p_recorder, int &r_value) {
 	int32_t value = 0;
 	p_recorder.Read(value);
 
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
@@ -761,7 +766,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	const auto restore_shape_indices = [&p_recorder](LocalVector<ShapeIndexPair> &r_list) -> bool {
 		uint32_t count = 0;
 		p_recorder.Read(count);
-		if (p_recorder.IsFailed()) {
+		if (read_failed(p_recorder)) {
 			return false;
 		}
 
@@ -781,7 +786,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	const auto restore_overlaps = [this, &p_recorder, &restore_shape_indices](OverlapsById &r_objects) -> bool {
 		uint32_t object_count = 0;
 		p_recorder.Read(object_count);
-		if (p_recorder.IsFailed()) {
+		if (read_failed(p_recorder)) {
 			return false;
 		}
 
@@ -806,7 +811,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 
 			uint32_t shape_pair_count = 0;
 			p_recorder.Read(shape_pair_count);
-			if (p_recorder.IsFailed()) {
+			if (read_failed(p_recorder)) {
 				return false;
 			}
 
@@ -829,7 +834,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 
 			uint32_t ref_count_count = 0;
 			p_recorder.Read(ref_count_count);
-			if (p_recorder.IsFailed()) {
+			if (read_failed(p_recorder)) {
 				return false;
 			}
 
@@ -863,7 +868,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 
 	uint8_t queued = 0;
 	p_recorder.Read(queued);
-	if (p_recorder.IsFailed() || queued > 1) {
+	if (read_failed(p_recorder) || queued > 1) {
 		return false;
 	}
 

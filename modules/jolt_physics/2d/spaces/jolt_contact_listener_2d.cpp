@@ -68,6 +68,11 @@ Vector2 get_one_way_direction(const JoltShapedObject2D &p_object, const JoltShap
 	return shape_transform.basis_xform(p_instance.get_one_way_direction()).normalized();
 }
 
+// StateRecorder inherits IsFailed from both StreamIn and StreamOut; a read checks the StreamIn side.
+bool read_failed(JPH::StateRecorder &p_recorder) {
+	return static_cast<JPH::StreamIn &>(p_recorder).IsFailed();
+}
+
 void write_shape_pair(JPH::StateRecorder &p_recorder, const JPH::SubShapeIDPair &p_pair) {
 	p_recorder.Write(p_pair.GetBody1ID().GetIndexAndSequenceNumber());
 	p_recorder.Write(p_pair.GetSubShapeID1().GetValue());
@@ -86,7 +91,7 @@ bool read_shape_pair(JPH::StateRecorder &p_recorder, JPH::SubShapeIDPair &r_pair
 	p_recorder.Read(body_id2);
 	p_recorder.Read(sub_shape_id2);
 
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
@@ -923,7 +928,7 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 
 	uint32_t overlap_count = 0;
 	p_recorder.Read(overlap_count);
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
@@ -937,7 +942,7 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 
 	uint32_t one_way_count = 0;
 	p_recorder.Read(one_way_count);
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
@@ -949,7 +954,7 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 
 		uint8_t accepted = 0;
 		p_recorder.Read(accepted);
-		if (p_recorder.IsFailed() || accepted > 1) {
+		if (read_failed(p_recorder) || accepted > 1) {
 			return false;
 		}
 
@@ -958,7 +963,7 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 
 	uint64_t new_last_area_arrival = 0;
 	p_recorder.Read(new_last_area_arrival);
-	if (p_recorder.IsFailed()) {
+	if (read_failed(p_recorder)) {
 		return false;
 	}
 
