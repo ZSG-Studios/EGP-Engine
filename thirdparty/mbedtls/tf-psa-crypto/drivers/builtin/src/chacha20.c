@@ -164,7 +164,10 @@ int mbedtls_chacha20_setkey(mbedtls_chacha20_context *ctx,
 {
     /* ChaCha20 constants - the string "expand 32-byte k" */
     static const char EXPAND_32_BYTE_K[16]
-    MBEDTLS_ATTRIBUTE_UNTERMINATED_STRING = "expand 32-byte k";
+    MBEDTLS_ATTRIBUTE_UNTERMINATED_STRING = {
+        'e', 'x', 'p', 'a', 'n', 'd', ' ', '3',
+        '2', '-', 'b', 'y', 't', 'e', ' ', 'k'
+    };
     if (MBEDTLS_IS_BIG_ENDIAN) {
         ctx->state[0] = MBEDTLS_GET_UINT32_LE(EXPAND_32_BYTE_K, 0);
         ctx->state[1] = MBEDTLS_GET_UINT32_LE(EXPAND_32_BYTE_K, 4);

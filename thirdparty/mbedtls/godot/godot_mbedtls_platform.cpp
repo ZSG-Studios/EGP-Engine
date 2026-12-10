@@ -55,7 +55,8 @@ void mbedtls_zeroize_and_free(void *buf, size_t len) {
 #if defined(MBEDTLS_PSA_DRIVER_GET_ENTROPY)
 int mbedtls_platform_get_entropy(uint32_t, size_t *r_estimate_bits, unsigned char *r_output, size_t p_output_size) {
 	ERR_FAIL_NULL_V(OS::get_singleton(), -1);
-	Error err = OS::get_singleton()->get_entropy(r_output, p_output_size);
+	ERR_FAIL_COND_V(p_output_size > static_cast<size_t>(INT32_MAX), -1);
+	Error err = OS::get_singleton()->get_entropy(r_output, static_cast<int>(p_output_size));
 	ERR_FAIL_COND_V(err != OK, -1);
 	*r_estimate_bits = p_output_size * 8;
 	return 0;

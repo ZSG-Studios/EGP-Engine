@@ -1806,7 +1806,7 @@ static psa_status_t psa_start_key_creation(
     }
 
     int key_is_volatile = PSA_KEY_LIFETIME_IS_VOLATILE(attributes->lifetime);
-    psa_key_id_t volatile_key_id;
+    psa_key_id_t volatile_key_id = PSA_KEY_ID_NULL;
 
 #if defined(MBEDTLS_THREADING_C)
     PSA_THREADING_CHK_RET(mbedtls_mutex_lock(
@@ -2682,7 +2682,7 @@ static psa_status_t psa_mac_finalize_alg_and_key_validation(
     }
 
     /* Get the output length for the algorithm and key combination */
-    *mac_size = PSA_MAC_LENGTH(key_type, key_bits, alg);
+    *mac_size = (uint8_t) PSA_MAC_LENGTH(key_type, key_bits, alg);
 
     if (*mac_size < 4) {
         /* A very short MAC is too short for security since it can be
@@ -5092,7 +5092,7 @@ exit:
 
 static psa_status_t psa_validate_tag_length(psa_algorithm_t alg)
 {
-    const uint8_t tag_len = PSA_ALG_AEAD_GET_TAG_LENGTH(alg);
+    const uint8_t tag_len = (uint8_t) PSA_ALG_AEAD_GET_TAG_LENGTH(alg);
 
     switch (PSA_ALG_AEAD_WITH_SHORTENED_TAG(alg, 0)) {
 #if defined(PSA_WANT_ALG_CCM)

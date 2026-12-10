@@ -151,7 +151,7 @@ int mbedtls_mpi_safe_cond_swap(mbedtls_mpi *X,
                                unsigned char swap)
 {
     int ret = 0;
-    int s;
+    signed short s;
 
     if (X == Y) {
         return 0;
@@ -1118,7 +1118,8 @@ static int add_sub_mpi(mbedtls_mpi *X,
                        const mbedtls_mpi *A, const mbedtls_mpi *B,
                        int flip_B)
 {
-    int ret, s;
+    int ret;
+    signed short s;
 
     s = A->s;
     if (A->s * B->s * flip_B < 0) {
@@ -1128,11 +1129,11 @@ static int add_sub_mpi(mbedtls_mpi *X,
             /* If |A| = |B|, the result is 0 and we must set the sign bit
              * to +1 regardless of which of A or B was negative. Otherwise,
              * since |A| > |B|, the sign is the sign of A. */
-            X->s = cmp == 0 ? 1 : s;
+            X->s = (signed short) (cmp == 0 ? 1 : s);
         } else {
             MBEDTLS_MPI_CHK(mbedtls_mpi_sub_abs(X, B, A));
             /* Since |A| < |B|, the sign is the opposite of A. */
-            X->s = -s;
+            X->s = (signed short) -s;
         }
     } else {
         MBEDTLS_MPI_CHK(mbedtls_mpi_add_abs(X, A, B));

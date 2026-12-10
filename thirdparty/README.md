@@ -739,6 +739,7 @@ Patches:
 - `0001-fix-msvc-light.patch` ([GH-124014](https://github.com/godotengine/godot/pull/124014))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-ssl-set-cid-enable-check.patch` (EGP: bug fix, see the commit)
+- `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## meshoptimizer

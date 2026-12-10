@@ -557,8 +557,9 @@ mbedtls_aes_implementation mbedtls_aes_get_implementation(void)
 
 #if !defined(MBEDTLS_AES_USE_HARDWARE_ONLY)
     return MBEDTLS_AES_IMP_SOFTWARE;
-#endif
+#else
     return MBEDTLS_AES_IMP_UNKNOWN;
+#endif
 }
 
 #if defined(MBEDTLS_CIPHER_MODE_XTS)

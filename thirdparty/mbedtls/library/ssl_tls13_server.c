@@ -153,7 +153,7 @@ static int ssl_tls13_parse_key_exchange_modes_ext(mbedtls_ssl_context *ssl,
         }
     }
 
-    ssl->handshake->tls13_kex_modes = ke_modes;
+    ssl->handshake->tls13_kex_modes = (uint8_t) ke_modes;
     return 0;
 }
 
@@ -836,7 +836,7 @@ static int ssl_tls13_parse_supported_versions_ext(mbedtls_ssl_context *ssl,
     const unsigned char *p = buf;
     size_t versions_len;
     const unsigned char *versions_end;
-    uint16_t tls_version;
+    uint16_t tls_version = 0;
     int found_supported_version = 0;
 
     MBEDTLS_SSL_CHK_BUF_READ_PTR(p, end, 1);
@@ -1329,8 +1329,8 @@ static int ssl_tls13_parse_client_hello(mbedtls_ssl_context *ssl,
     const unsigned char *supported_versions_data;
     const unsigned char *supported_versions_data_end;
     mbedtls_ssl_handshake_params *handshake = ssl->handshake;
-    uint16_t hrr_ciphersuite_id = handshake->hello_retry_request_flag ?
-                                  handshake->ciphersuite_info->id : 0;
+    uint16_t hrr_ciphersuite_id = (uint16_t) (handshake->hello_retry_request_flag ?
+                                             handshake->ciphersuite_info->id : 0);
     int hrr_required = 0;
     int no_usable_share_for_key_agreement = 0;
 
@@ -3506,7 +3506,7 @@ static int ssl_tls13_prepare_new_session_ticket(mbedtls_ssl_context *ssl,
     }
 
     /* In this code the psk key length equals the length of the hash */
-    session->resumption_key_len = hash_length;
+    session->resumption_key_len = (uint8_t) hash_length;
     session->ciphersuite = ciphersuite_info->id;
 
     /* Compute resumption key

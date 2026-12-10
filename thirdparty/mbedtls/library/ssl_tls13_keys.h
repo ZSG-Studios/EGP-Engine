@@ -40,9 +40,9 @@
 
 #if defined(MBEDTLS_SSL_PROTO_TLS1_3)
 
-/* We need to tell the compiler that we meant to leave out the null character. */
+/* Each label keeps its null character; MBEDTLS_SSL_TLS1_3_LBL_LEN excludes it. */
 #define MBEDTLS_SSL_TLS1_3_LABEL(name, string)       \
-    const unsigned char name    [sizeof(string) - 1] MBEDTLS_ATTRIBUTE_UNTERMINATED_STRING;
+    const unsigned char name    [sizeof(string)];
 
 union mbedtls_ssl_tls13_labels_union {
     MBEDTLS_SSL_TLS1_3_LABEL_LIST
@@ -55,7 +55,7 @@ struct mbedtls_ssl_tls13_labels_struct {
 extern const struct mbedtls_ssl_tls13_labels_struct mbedtls_ssl_tls13_labels;
 
 #define MBEDTLS_SSL_TLS1_3_LBL_LEN(LABEL)  \
-    sizeof(mbedtls_ssl_tls13_labels.LABEL)
+    (sizeof(mbedtls_ssl_tls13_labels.LABEL) - 1)
 
 #define MBEDTLS_SSL_TLS1_3_LBL_WITH_LEN(LABEL)  \
     mbedtls_ssl_tls13_labels.LABEL,              \

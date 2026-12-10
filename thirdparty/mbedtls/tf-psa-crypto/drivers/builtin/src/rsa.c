@@ -2553,7 +2553,7 @@ static int myrand(void *rng_state, unsigned char *output, size_t len)
     }
 
     for (i = 0; i < len; ++i) {
-        output[i] = rand();
+        output[i] = (unsigned char) rand();
     }
 #else
     if (rng_state != NULL) {

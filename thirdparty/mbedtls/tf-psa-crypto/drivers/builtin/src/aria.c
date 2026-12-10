@@ -377,7 +377,7 @@ int mbedtls_aria_setkey_enc(mbedtls_aria_context *ctx,
     }
 
     i = (keybits - 128) >> 6;               // index: 0, 1, 2
-    ctx->nr = 12 + 2 * i;                   // no. rounds: 12, 14, 16
+    ctx->nr = (unsigned char) (12 + 2 * i); // no. rounds: 12, 14, 16
 
     aria_fo_xor(w[1], w[0], rc[i], w[1]);   // W1 = FO(W0, CK1) ^ KR
     i = i < 2 ? i + 1 : 0;

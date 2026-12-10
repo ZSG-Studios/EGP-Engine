@@ -256,6 +256,7 @@ MBEDTLS_STATIC_TESTABLE int mbedtls_ecdsa_compute_s(const mbedtls_mpi *N,
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
     const size_t limbs = N->n;
+    const size_t scratch_limbs = (3 + 5) * limbs;
 
     mbedtls_mpi_uint *scratch = NULL;
     mbedtls_mpi mont_r2;
@@ -280,7 +281,6 @@ MBEDTLS_STATIC_TESTABLE int mbedtls_ecdsa_compute_s(const mbedtls_mpi *N,
 
     /* Get room for 3 temporaries (r_mont, d_mont, inv_k_mont),
      * plus the workspace for modular inversion (5 * limbs). */
-    size_t scratch_limbs = (3 + 5) * limbs;
     scratch = mbedtls_calloc(scratch_limbs, sizeof(*scratch));
     if (scratch == NULL) {
         ret = MBEDTLS_ERR_MPI_ALLOC_FAILED;

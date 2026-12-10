@@ -381,7 +381,7 @@ static int ssl_tls13_parse_hrr_key_share_ext(mbedtls_ssl_context *ssl,
 {
 #if defined(PSA_WANT_ALG_ECDH) || defined(PSA_WANT_ALG_FFDH)
     const unsigned char *p = buf;
-    int selected_group;
+    uint16_t selected_group;
     int found = 0;
 
     const uint16_t *group_list = ssl->conf->group_list;
@@ -619,7 +619,7 @@ static int ssl_tls13_write_psk_key_exchange_modes_ext(mbedtls_ssl_context *ssl,
                                                       size_t *out_len)
 {
     unsigned char *p = buf;
-    int ke_modes_len = 0;
+    unsigned char ke_modes_len = 0;
 
     ((void) ke_modes_len);
     *out_len = 0;
@@ -3018,7 +3018,7 @@ static int ssl_tls13_postprocess_new_session_ticket(mbedtls_ssl_context *ssl,
         return ret;
     }
 
-    session->resumption_key_len = hash_length;
+    session->resumption_key_len = (uint8_t) hash_length;
 
     MBEDTLS_SSL_DEBUG_BUF(3, "Ticket-resumed PSK",
                           session->secret,
