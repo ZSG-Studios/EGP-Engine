@@ -399,7 +399,8 @@ String XMLParser::get_node_name() const {
 }
 
 int XMLParser::get_attribute_count() const {
-	return attributes.size();
+	ERR_FAIL_COND_V(attributes.size() > INT32_MAX, INT32_MAX);
+	return static_cast<int>(attributes.size());
 }
 
 String XMLParser::get_attribute_name(int p_idx) const {
@@ -548,7 +549,8 @@ void XMLParser::close() {
 }
 
 int XMLParser::get_current_line() const {
-	return current_line;
+	ERR_FAIL_COND_V(current_line > INT32_MAX, INT32_MAX);
+	return static_cast<int>(current_line);
 }
 
 XMLParser::~XMLParser() {

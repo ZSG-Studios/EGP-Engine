@@ -101,7 +101,7 @@ Error FileAccessEncrypted::open_and_parse_password(Ref<FileAccess> p_base, const
 	Vector<uint8_t> key_md5;
 	key_md5.resize(32);
 	for (int i = 0; i < 32; i++) {
-		key_md5.write[i] = cs[i];
+		key_md5.write[i] = static_cast<uint8_t>(cs[i]); // MD5 hex text is ASCII.
 	}
 
 	return open_and_parse(p_base, key_md5, p_mode);
@@ -126,7 +126,8 @@ void FileAccessEncrypted::_close() {
 		unsigned char hash[16];
 		ERR_FAIL_COND(CryptoCore::md5(data.ptr(), data.size(), hash) != OK); // Bug?
 
-		compressed.resize(len);
+		ERR_FAIL_COND_MSG(len > UINT32_MAX, "Encrypted files are limited to 4 GiB.");
+		compressed.resize(static_cast<uint32_t>(len));
 		memcpy(compressed.ptr(), data.ptr(), data.size());
 		memset(compressed.ptr() + data.size(), 0, len - data.size());
 		Error err = CryptoCore::encrypt_cfb(compressed.ptr(), compressed.ptr(), len, key.ptr(), key.size(), iv.ptr());
@@ -193,13 +194,13 @@ bool FileAccessEncrypted::eof_reached() const {
 }
 
 uint64_t FileAccessEncrypted::get_buffer(uint8_t *p_dst, uint64_t p_length) const {
-	ERR_FAIL_COND_V_MSG(writing, -1, "File has not been opened in read mode.");
+	ERR_FAIL_COND_V_MSG(writing, UINT64_MAX, "File has not been opened in read mode.");
 
 	if (!p_length) {
 		return 0;
 	}
 
-	ERR_FAIL_NULL_V(p_dst, -1);
+	ERR_FAIL_NULL_V(p_dst, UINT64_MAX);
 
 	uint64_t to_copy = MIN(p_length, get_length() - pos);
 

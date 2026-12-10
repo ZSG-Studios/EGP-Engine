@@ -431,7 +431,7 @@ Error DirAccess::copy(const String &p_from, const String &p_to, int p_chmod_flag
 		uint64_t size = fsrc->get_position();
 		fsrc->seek(0);
 		err = OK;
-		size_t buffer_size = MIN(size * sizeof(uint8_t), copy_buffer_limit);
+		const uint32_t buffer_size = static_cast<uint32_t>(MIN(size * sizeof(uint8_t), copy_buffer_limit)); // At most copy_buffer_limit.
 		LocalVector<uint8_t> buffer;
 		buffer.resize(buffer_size);
 		while (size > 0) {
@@ -444,7 +444,7 @@ Error DirAccess::copy(const String &p_from, const String &p_to, int p_chmod_flag
 				break;
 			}
 
-			int bytes_read = fsrc->get_buffer(buffer.ptr(), buffer_size);
+			int64_t bytes_read = fsrc->get_buffer(buffer.ptr(), buffer_size);
 			if (bytes_read <= 0) {
 				err = FAILED;
 				break;

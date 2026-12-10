@@ -391,7 +391,7 @@ Error JSON::_get_token(const char32_t *p_str, int &r_index, int p_len, Token &r_
 					//a number
 					const char32_t *rptr;
 					double number = String::to_float(&p_str[r_index], &rptr);
-					r_index += (rptr - &p_str[r_index]);
+					r_index += static_cast<int>(rptr - &p_str[r_index]); // Within the int-indexed string.
 					r_token.type = TK_NUMBER;
 					r_token.value = number;
 					return OK;

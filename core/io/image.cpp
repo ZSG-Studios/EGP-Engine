@@ -986,15 +986,15 @@ static void _scale_cubic(const uint8_t *__restrict p_src, uint8_t *__restrict p_
 
 			for (int i = 0; i < CC; i++) {
 				if constexpr (sizeof(T) == 1) { //byte
-					dst[i] = CLAMP(Math::fast_ftoi(color[i]), 0, 255);
+					dst[i] = static_cast<T>(CLAMP(Math::fast_ftoi(static_cast<float>(color[i])), 0, 255));
 				} else if constexpr (sizeof(T) == 2) {
 					if constexpr (TYPE == IMAGE_SCALING_FLOAT) {
-						dst[i] = Math::make_half_float(color[i]); //half float
+						dst[i] = Math::make_half_float(static_cast<float>(color[i])); //half float
 					} else {
-						dst[i] = CLAMP(Math::fast_ftoi(color[i]), 0, 65535); // uint16
+						dst[i] = static_cast<T>(CLAMP(Math::fast_ftoi(static_cast<float>(color[i])), 0, 65535)); // uint16
 					}
 				} else {
-					dst[i] = color[i];
+					dst[i] = static_cast<T>(color[i]);
 				}
 			}
 		}
@@ -1010,7 +1010,7 @@ static void _scale_bilinear(const uint8_t *__restrict p_src, uint8_t *__restrict
 
 	for (uint32_t i = 0; i < p_dst_height; i++) {
 		// Add 0.5 in order to interpolate based on pixel center
-		uint32_t src_yofs_up_fp = (i + 0.5) * p_src_height * FRAC_LEN / p_dst_height;
+		uint32_t src_yofs_up_fp = static_cast<uint32_t>((i + 0.5) * p_src_height * FRAC_LEN / p_dst_height);
 		// Calculate nearest src pixel center above current, and truncate to get y index
 		uint32_t src_yofs_up = src_yofs_up_fp >= FRAC_HALF ? (src_yofs_up_fp - FRAC_HALF) >> FRAC_BITS : 0;
 		uint32_t src_yofs_down = (src_yofs_up_fp + FRAC_HALF) >> FRAC_BITS;
@@ -1025,7 +1025,7 @@ static void _scale_bilinear(const uint8_t *__restrict p_src, uint8_t *__restrict
 		uint32_t y_ofs_down = src_yofs_down * p_src_width * CC;
 
 		for (uint32_t j = 0; j < p_dst_width; j++) {
-			uint32_t src_xofs_left_fp = (j + 0.5) * p_src_width * FRAC_LEN / p_dst_width;
+			uint32_t src_xofs_left_fp = static_cast<uint32_t>((j + 0.5) * p_src_width * FRAC_LEN / p_dst_width);
 			uint32_t src_xofs_left = src_xofs_left_fp >= FRAC_HALF ? (src_xofs_left_fp - FRAC_HALF) >> FRAC_BITS : 0;
 			uint32_t src_xofs_right = (src_xofs_left_fp + FRAC_HALF) >> FRAC_BITS;
 			if (src_xofs_right >= p_src_width) {
@@ -1109,11 +1109,11 @@ static void _scale_bilinear(const uint8_t *__restrict p_src, uint8_t *__restrict
 template <int CC, typename T>
 static void _scale_nearest(const uint8_t *__restrict p_src, uint8_t *__restrict p_dst, uint32_t p_src_width, uint32_t p_src_height, uint32_t p_dst_width, uint32_t p_dst_height) {
 	for (uint32_t i = 0; i < p_dst_height; i++) {
-		uint32_t src_yofs = (i + 0.5) * p_src_height / p_dst_height;
+		uint32_t src_yofs = static_cast<uint32_t>((i + 0.5) * p_src_height / p_dst_height);
 		uint32_t y_ofs = src_yofs * p_src_width * CC;
 
 		for (uint32_t j = 0; j < p_dst_width; j++) {
-			uint32_t src_xofs = (j + 0.5) * p_src_width / p_dst_width;
+			uint32_t src_xofs = static_cast<uint32_t>((j + 0.5) * p_src_width / p_dst_width);
 			src_xofs *= CC;
 
 			for (uint32_t l = 0; l < CC; l++) {
@@ -1148,7 +1148,7 @@ static void _scale_lanczos(const uint8_t *__restrict p_src, uint8_t *__restrict 
 		float x_scale = float(src_width) / float(dst_width);
 
 		float scale_factor = MAX(x_scale, 1); // A larger kernel is required only when downscaling
-		int32_t half_kernel = LANCZOS_TYPE * scale_factor;
+		int32_t half_kernel = static_cast<int32_t>(LANCZOS_TYPE * scale_factor);
 
 		float *kernel = memnew_arr(float, half_kernel * 2);
 
@@ -1198,7 +1198,7 @@ static void _scale_lanczos(const uint8_t *__restrict p_src, uint8_t *__restrict 
 		float y_scale = float(src_height) / float(dst_height);
 
 		float scale_factor = MAX(y_scale, 1);
-		int32_t half_kernel = LANCZOS_TYPE * scale_factor;
+		int32_t half_kernel = static_cast<int32_t>(LANCZOS_TYPE * scale_factor);
 
 		float *kernel = memnew_arr(float, half_kernel * 2);
 
@@ -1232,12 +1232,12 @@ static void _scale_lanczos(const uint8_t *__restrict p_src, uint8_t *__restrict 
 					pixel[i] /= weight;
 
 					if constexpr (sizeof(T) == 1) { //byte
-						dst_data[i] = CLAMP(Math::fast_ftoi(pixel[i]), 0, 255);
+						dst_data[i] = static_cast<T>(CLAMP(Math::fast_ftoi(pixel[i]), 0, 255));
 					} else if constexpr (sizeof(T) == 2) {
 						if constexpr (TYPE == IMAGE_SCALING_FLOAT) { //half float
 							dst_data[i] = Math::make_half_float(pixel[i]);
 						} else { //uint16
-							dst_data[i] = CLAMP(Math::fast_ftoi(pixel[i]), 0, 65535);
+							dst_data[i] = static_cast<T>(CLAMP(Math::fast_ftoi(pixel[i]), 0, 65535));
 						}
 
 					} else { // float
@@ -1254,7 +1254,7 @@ static void _scale_lanczos(const uint8_t *__restrict p_src, uint8_t *__restrict 
 }
 
 static void _overlay(const uint8_t *__restrict p_src, uint8_t *__restrict p_dst, float p_alpha, uint32_t p_width, uint32_t p_height, uint32_t p_pixel_size) {
-	uint16_t alpha = MIN((uint16_t)(p_alpha * 256.0f), 256);
+	uint16_t alpha = static_cast<uint16_t>(MIN(static_cast<uint16_t>(p_alpha * 256.0f), 256));
 
 	for (uint32_t i = 0; i < p_width * p_height * p_pixel_size; i++) {
 		p_dst[i] = (p_dst[i] * (256 - alpha) + p_src[i] * alpha) >> 8;
@@ -2201,10 +2201,10 @@ float Image::_alpha_test_coverage(const uint8_t *p_dst, uint32_t p_width, uint32
 		for (uint32_t x = 0; x < cell_w; x++) {
 			uint32_t i = y * cell_w + x;
 
-			float alpha00 = CLAMP(_get_color_at_ofs(p_dst, i).a * p_alpha_scale, 0.0, 1.0);
-			float alpha10 = CLAMP(_get_color_at_ofs(p_dst, i + right_step).a * p_alpha_scale, 0.0, 1.0);
-			float alpha01 = CLAMP(_get_color_at_ofs(p_dst, i + down_step).a * p_alpha_scale, 0.0, 1.0);
-			float alpha11 = CLAMP(_get_color_at_ofs(p_dst, i + right_step + down_step).a * p_alpha_scale, 0.0, 1.0);
+			float alpha00 = static_cast<float>(CLAMP(_get_color_at_ofs(p_dst, i).a * p_alpha_scale, 0.0, 1.0));
+			float alpha10 = static_cast<float>(CLAMP(_get_color_at_ofs(p_dst, i + right_step).a * p_alpha_scale, 0.0, 1.0));
+			float alpha01 = static_cast<float>(CLAMP(_get_color_at_ofs(p_dst, i + down_step).a * p_alpha_scale, 0.0, 1.0));
+			float alpha11 = static_cast<float>(CLAMP(_get_color_at_ofs(p_dst, i + right_step + down_step).a * p_alpha_scale, 0.0, 1.0));
 
 			float texel_coverage = 0.0f;
 			for (uint32_t sy = 0; sy < n; sy++) {
@@ -2272,7 +2272,7 @@ Error Image::generate_mipmaps(bool p_renormalize, bool p_preserve_alpha_test_cov
 	data.resize(size);
 	uint8_t *wp = data.ptrw();
 
-	int prev_ofs = 0;
+	int64_t prev_ofs = 0;
 	int prev_h = height;
 	int prev_w = width;
 
@@ -2405,7 +2405,7 @@ Error Image::generate_mipmap_roughness(RoughnessChannel p_roughness_channel, con
 				}
 
 				double div = double(size_x * size_y);
-				Vector3 vec(avg[0] / div, avg[1] / div, avg[2] / div);
+				Vector3 vec(static_cast<real_t>(avg[0] / div), static_cast<real_t>(avg[1] / div), static_cast<real_t>(avg[2] / div));
 
 				float r = vec.length();
 
@@ -2607,10 +2607,16 @@ void Image::initialize_data(const char **p_xpm) {
 				String line_str = line_ptr;
 				line_str = line_str.replace_char('\t', ' ');
 
-				size_width = line_str.get_slicec(' ', 0).to_int();
-				size_height = line_str.get_slicec(' ', 1).to_int();
-				colormap_size = line_str.get_slicec(' ', 2).to_int();
-				pixelchars = line_str.get_slicec(' ', 3).to_int();
+				const int64_t header_width = line_str.get_slicec(' ', 0).to_int();
+				const int64_t header_height = line_str.get_slicec(' ', 1).to_int();
+				const int64_t header_colormap_size = line_str.get_slicec(' ', 2).to_int();
+				const int64_t header_pixelchars = line_str.get_slicec(' ', 3).to_int();
+				ERR_FAIL_COND(header_width < INT32_MIN || header_width > INT32_MAX || header_height < INT32_MIN || header_height > INT32_MAX);
+				ERR_FAIL_COND(header_colormap_size < INT32_MIN || header_colormap_size > INT32_MAX || header_pixelchars < INT32_MIN || header_pixelchars > INT32_MAX);
+				size_width = static_cast<int>(header_width);
+				size_height = static_cast<int>(header_height);
+				colormap_size = static_cast<int>(header_colormap_size);
+				pixelchars = static_cast<int>(header_pixelchars);
 				ERR_FAIL_COND(colormap_size > 32766);
 				ERR_FAIL_COND(pixelchars > 5);
 				ERR_FAIL_COND(size_width > 32767);
@@ -2709,7 +2715,7 @@ void Image::initialize_data(const char **p_xpm) {
 					ERR_FAIL_NULL(colorptr);
 					uint8_t pixel[4];
 					for (uint32_t i = 0; i < pixel_size; i++) {
-						pixel[i] = CLAMP((*colorptr)[i] * 255, 0, 255);
+						pixel[i] = static_cast<uint8_t>(CLAMP((*colorptr)[i] * 255, 0, 255));
 					}
 					_put_pixelb(x, y, pixel_size, data_write, pixel);
 				}
@@ -2759,30 +2765,30 @@ bool Image::is_invisible() const {
 
 	switch (format) {
 		case FORMAT_LA8: {
-			const int pixel_count = len / 2;
+			const int64_t pixel_count = len / 2;
 			const uint16_t *pixeldata = reinterpret_cast<const uint16_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if ((pixeldata[i] & 0xFF00) != 0) {
 					return false;
 				}
 			}
 		} break;
 		case FORMAT_RGBA8: {
-			const int pixel_count = len / 4;
+			const int64_t pixel_count = len / 4;
 			const uint32_t *pixeldata = reinterpret_cast<const uint32_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if ((pixeldata[i] & 0xFF000000) != 0) {
 					return false;
 				}
 			}
 		} break;
 		case FORMAT_RGBA4444: {
-			const int pixel_count = len / 2;
+			const int64_t pixel_count = len / 2;
 			const uint16_t *pixeldata = reinterpret_cast<const uint16_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if ((pixeldata[i] & 0x000F) != 0) {
 					return false;
 				}
@@ -2790,10 +2796,10 @@ bool Image::is_invisible() const {
 		} break;
 		case FORMAT_RGBAH: {
 			// The alpha mask accounts for the sign bit.
-			const int pixel_count = len / 8;
+			const int64_t pixel_count = len / 8;
 			const uint16_t *pixeldata = reinterpret_cast<const uint16_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if ((pixeldata[i * 4 + 3] & 0x7FFF) != 0) {
 					return false;
 				}
@@ -2801,10 +2807,10 @@ bool Image::is_invisible() const {
 		} break;
 		case FORMAT_RGBAF: {
 			// The alpha mask accounts for the sign bit.
-			const int pixel_count = len / 16;
+			const int64_t pixel_count = len / 16;
 			const uint32_t *pixeldata = reinterpret_cast<const uint32_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if ((pixeldata[i * 4 + 3] & 0x7FFFFFFF) != 0) {
 					return false;
 				}
@@ -2812,10 +2818,10 @@ bool Image::is_invisible() const {
 		} break;
 		case FORMAT_RGBA16:
 		case FORMAT_RGBA16I: {
-			const int pixel_count = len / 8;
+			const int64_t pixel_count = len / 8;
 			const uint16_t *pixeldata = reinterpret_cast<const uint16_t *>(data.ptr());
 
-			for (int i = 0; i < pixel_count; i++) {
+			for (int64_t i = 0; i < pixel_count; i++) {
 				if (pixeldata[i * 4 + 3] != 0) {
 					return false;
 				}
@@ -3164,7 +3170,7 @@ Rect2i Image::get_used_rect() const {
 		return Rect2i(0, 0, width, height);
 	}
 
-	int len = data.size();
+	int64_t len = data.size();
 
 	if (len == 0) {
 		return Rect2i();
@@ -3240,8 +3246,8 @@ void Image::_get_clipped_src_and_dest_rects(const Ref<Image> &p_src, const Rect2
 
 void Image::blit_rect(const Ref<Image> &p_src, const Rect2i &p_src_rect, const Point2i &p_dest) {
 	ERR_FAIL_COND_MSG(p_src.is_null(), "Cannot blit_rect an image: invalid source Image object.");
-	int dsize = data.size();
-	int srcdsize = p_src->data.size();
+	int64_t dsize = data.size();
+	int64_t srcdsize = p_src->data.size();
 	ERR_FAIL_COND(dsize == 0);
 	ERR_FAIL_COND(srcdsize == 0);
 	ERR_FAIL_COND(format != p_src->format);
@@ -3280,9 +3286,9 @@ void Image::blit_rect(const Ref<Image> &p_src, const Rect2i &p_src_rect, const P
 void Image::blit_rect_mask(const Ref<Image> &p_src, const Ref<Image> &p_mask, const Rect2i &p_src_rect, const Point2i &p_dest) {
 	ERR_FAIL_COND_MSG(p_src.is_null(), "Cannot blit_rect_mask an image: invalid source Image object.");
 	ERR_FAIL_COND_MSG(p_mask.is_null(), "Cannot blit_rect_mask an image: invalid mask Image object.");
-	int dsize = data.size();
-	int srcdsize = p_src->data.size();
-	int maskdsize = p_mask->data.size();
+	int64_t dsize = data.size();
+	int64_t srcdsize = p_src->data.size();
+	int64_t maskdsize = p_mask->data.size();
 	ERR_FAIL_COND(dsize == 0);
 	ERR_FAIL_COND(srcdsize == 0);
 	ERR_FAIL_COND(maskdsize == 0);
@@ -3329,8 +3335,8 @@ void Image::blit_rect_mask(const Ref<Image> &p_src, const Ref<Image> &p_mask, co
 
 void Image::blend_rect(const Ref<Image> &p_src, const Rect2i &p_src_rect, const Point2i &p_dest) {
 	ERR_FAIL_COND_MSG(p_src.is_null(), "Cannot blend_rect an image: invalid source Image object.");
-	int dsize = data.size();
-	int srcdsize = p_src->data.size();
+	int64_t dsize = data.size();
+	int64_t srcdsize = p_src->data.size();
 	ERR_FAIL_COND(dsize == 0);
 	ERR_FAIL_COND(srcdsize == 0);
 	ERR_FAIL_COND(format != p_src->format);
@@ -3365,9 +3371,9 @@ void Image::blend_rect(const Ref<Image> &p_src, const Rect2i &p_src_rect, const 
 void Image::blend_rect_mask(const Ref<Image> &p_src, const Ref<Image> &p_mask, const Rect2i &p_src_rect, const Point2i &p_dest) {
 	ERR_FAIL_COND_MSG(p_src.is_null(), "Cannot blend_rect_mask an image: invalid source Image object.");
 	ERR_FAIL_COND_MSG(p_mask.is_null(), "Cannot blend_rect_mask an image: invalid mask Image object.");
-	int dsize = data.size();
-	int srcdsize = p_src->data.size();
-	int maskdsize = p_mask->data.size();
+	int64_t dsize = data.size();
+	int64_t srcdsize = p_src->data.size();
+	int64_t maskdsize = p_mask->data.size();
 	ERR_FAIL_COND(dsize == 0);
 	ERR_FAIL_COND(srcdsize == 0);
 	ERR_FAIL_COND(maskdsize == 0);
@@ -3434,7 +3440,7 @@ void Image::fill(const Color &p_color) {
 	// Put first pixel with the format-aware API.
 	_set_color_at_ofs(dst_data_ptr, 0, p_color);
 
-	_repeat_pixel_over_subsequent_memory(dst_data_ptr, pixel_size, pixel_count);
+	_repeat_pixel_over_subsequent_memory(dst_data_ptr, pixel_size, static_cast<int>(pixel_count)); // At most MAX_PIXELS.
 }
 
 void Image::fill_rect(const Rect2i &p_rect, const Color &p_color) {
@@ -3848,7 +3854,7 @@ void Image::adjust_bcs(float p_brightness, float p_contrast, float p_saturation)
 
 	uint8_t *w = data.ptrw();
 	uint32_t pixel_size = get_format_pixel_size(format);
-	uint32_t pixel_count = data.size() / pixel_size;
+	int64_t pixel_count = data.size() / pixel_size;
 
 	for (uint32_t i = 0; i < pixel_count; i++) {
 		Color c = _get_color_at_ofs(w, i);
@@ -4170,10 +4176,10 @@ void Image::normal_map_to_xy() {
 	convert(Image::FORMAT_RGBA8);
 
 	{
-		int len = data.size() / 4;
+		int64_t len = data.size() / 4;
 		uint8_t *data_ptr = data.ptrw();
 
-		for (int i = 0; i < len; i++) {
+		for (int64_t i = 0; i < len; i++) {
 			data_ptr[(i << 2) + 3] = data_ptr[(i << 2) + 0]; //x to w
 			data_ptr[(i << 2) + 0] = data_ptr[(i << 2) + 1]; //y to xz
 			data_ptr[(i << 2) + 2] = data_ptr[(i << 2) + 1];
@@ -4267,9 +4273,9 @@ void Image::bump_map_to_normal_map(float p_bump_scale) {
 				Vector3 normal = across.cross(up);
 				normal.normalize();
 
-				write_ptr[((ty * width + tx) << 2) + 0] = (127.5 + normal.x * 127.5);
-				write_ptr[((ty * width + tx) << 2) + 1] = (127.5 + normal.y * 127.5);
-				write_ptr[((ty * width + tx) << 2) + 2] = (127.5 + normal.z * 127.5);
+				write_ptr[((ty * width + tx) << 2) + 0] = static_cast<uint8_t>(127.5 + normal.x * 127.5);
+				write_ptr[((ty * width + tx) << 2) + 1] = static_cast<uint8_t>(127.5 + normal.y * 127.5);
+				write_ptr[((ty * width + tx) << 2) + 2] = static_cast<uint8_t>(127.5 + normal.z * 127.5);
 				write_ptr[((ty * width + tx) << 2) + 3] = 255;
 			}
 		}
@@ -4318,7 +4324,7 @@ _FORCE_INLINE_ uint16_t _srgb2lin_hf(uint16_t p_s) {
 void Image::_srgb2lin_hft4(void *p_td, uint32_t p_i) {
 	Image *img = (Image *)p_td;
 	uint16_t *data_ptr = (uint16_t *)img->data.ptrw();
-	int pixel_count = img->data.size() / 8;
+	int64_t pixel_count = img->data.size() / 8;
 	for (int x = 0; x < img->width; x++) {
 		int i = img->width * p_i + x;
 		if (i >= pixel_count) {
@@ -4333,7 +4339,7 @@ void Image::_srgb2lin_hft4(void *p_td, uint32_t p_i) {
 void Image::_srgb2lin_hft3(void *p_td, uint32_t p_i) {
 	Image *img = (Image *)p_td;
 	uint16_t *data_ptr = (uint16_t *)img->data.ptrw();
-	int pixel_count = img->data.size() / 6;
+	int64_t pixel_count = img->data.size() / 6;
 	for (int x = 0; x < img->width; x++) {
 		int i = img->width * p_i + x;
 		if (i >= pixel_count) {
@@ -4364,20 +4370,20 @@ void Image::srgb_to_linear() {
 		WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_native_group_task(&Image::_srgb2lin_hft3, this, Math::division_round_up((int)(data.size() / 6), width), -1, true, String("SRGB2LIN3"));
 		WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
 	} else if (format == FORMAT_RGBA8) {
-		int len = data.size() / 4;
+		int64_t len = data.size() / 4;
 		uint8_t *data_ptr = data.ptrw();
 
-		for (int i = 0; i < len; i++) {
+		for (int64_t i = 0; i < len; i++) {
 			data_ptr[(i << 2) + 0] = srgb2lin[data_ptr[(i << 2) + 0]];
 			data_ptr[(i << 2) + 1] = srgb2lin[data_ptr[(i << 2) + 1]];
 			data_ptr[(i << 2) + 2] = srgb2lin[data_ptr[(i << 2) + 2]];
 		}
 
 	} else if (format == FORMAT_RGB8) {
-		int len = data.size() / 3;
+		int64_t len = data.size() / 3;
 		uint8_t *data_ptr = data.ptrw();
 
-		for (int i = 0; i < len; i++) {
+		for (int64_t i = 0; i < len; i++) {
 			data_ptr[(i * 3) + 0] = srgb2lin[data_ptr[(i * 3) + 0]];
 			data_ptr[(i * 3) + 1] = srgb2lin[data_ptr[(i * 3) + 1]];
 			data_ptr[(i * 3) + 2] = srgb2lin[data_ptr[(i * 3) + 2]];
@@ -4398,7 +4404,7 @@ _FORCE_INLINE_ uint16_t _lin2srgb_hf(uint16_t p_l) {
 void Image::_lin2srgb_hft4(void *p_td, uint32_t p_i) {
 	Image *img = (Image *)p_td;
 	uint16_t *data_ptr = (uint16_t *)img->data.ptrw();
-	int pixel_count = img->data.size() / 8;
+	int64_t pixel_count = img->data.size() / 8;
 	for (int x = 0; x < img->width; x++) {
 		int i = img->width * p_i + x;
 		if (i >= pixel_count) {
@@ -4413,7 +4419,7 @@ void Image::_lin2srgb_hft4(void *p_td, uint32_t p_i) {
 void Image::_lin2srgb_hft3(void *p_td, uint32_t p_i) {
 	Image *img = (Image *)p_td;
 	uint16_t *data_ptr = (uint16_t *)img->data.ptrw();
-	int pixel_count = img->data.size() / 6;
+	int64_t pixel_count = img->data.size() / 6;
 	for (int x = 0; x < img->width; x++) {
 		int i = img->width * p_i + x;
 		if (i >= pixel_count) {
@@ -4444,20 +4450,20 @@ void Image::linear_to_srgb() {
 		WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_native_group_task(&Image::_lin2srgb_hft3, this, Math::division_round_up((int)(data.size() / 6), width), -1, true, String("LIN2SRGB3"));
 		WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
 	} else if (format == FORMAT_RGBA8) {
-		int len = data.size() / 4;
+		int64_t len = data.size() / 4;
 		uint8_t *data_ptr = data.ptrw();
 
-		for (int i = 0; i < len; i++) {
+		for (int64_t i = 0; i < len; i++) {
 			data_ptr[(i << 2) + 0] = lin2srgb[data_ptr[(i << 2) + 0]];
 			data_ptr[(i << 2) + 1] = lin2srgb[data_ptr[(i << 2) + 1]];
 			data_ptr[(i << 2) + 2] = lin2srgb[data_ptr[(i << 2) + 2]];
 		}
 
 	} else if (format == FORMAT_RGB8) {
-		int len = data.size() / 3;
+		int64_t len = data.size() / 3;
 		uint8_t *data_ptr = data.ptrw();
 
-		for (int i = 0; i < len; i++) {
+		for (int64_t i = 0; i < len; i++) {
 			data_ptr[(i * 3) + 0] = lin2srgb[data_ptr[(i * 3) + 0]];
 			data_ptr[(i * 3) + 1] = lin2srgb[data_ptr[(i * 3) + 1]];
 			data_ptr[(i * 3) + 2] = lin2srgb[data_ptr[(i * 3) + 2]];
@@ -4719,7 +4725,8 @@ Error Image::load_svg_from_buffer(const Vector<uint8_t> &p_array, float p_scale)
 			ERR_UNAVAILABLE,
 			"The SVG module isn't enabled. Recompile the Godot editor or export template binary with the `module_svg_enabled=yes` SCons option.");
 
-	int buffer_size = p_array.size();
+	ERR_FAIL_COND_V(p_array.size() > INT32_MAX, ERR_INVALID_PARAMETER);
+	int buffer_size = static_cast<int>(p_array.size());
 
 	ERR_FAIL_COND_V(buffer_size == 0, ERR_INVALID_PARAMETER);
 
@@ -4747,9 +4754,9 @@ void Image::convert_rg_to_ra_rgba8() {
 	ERR_FAIL_COND(format != FORMAT_RGBA8);
 	ERR_FAIL_COND(data.is_empty());
 
-	int s = data.size();
+	int64_t s = data.size();
 	uint8_t *w = data.ptrw();
-	for (int i = 0; i < s; i += 4) {
+	for (int64_t i = 0; i < s; i += 4) {
 		w[i + 3] = w[i + 1];
 		w[i + 1] = 0;
 		w[i + 2] = 0;
@@ -4760,9 +4767,9 @@ void Image::convert_ra_rgba8_to_rg() {
 	ERR_FAIL_COND(format != FORMAT_RGBA8);
 	ERR_FAIL_COND(data.is_empty());
 
-	int s = data.size();
+	int64_t s = data.size();
 	uint8_t *w = data.ptrw();
-	for (int i = 0; i < s; i += 4) {
+	for (int64_t i = 0; i < s; i += 4) {
 		w[i + 1] = w[i + 3];
 		w[i + 2] = 0;
 		w[i + 3] = 255;
@@ -4773,9 +4780,9 @@ void Image::convert_rgba8_to_bgra8() {
 	ERR_FAIL_COND(format != FORMAT_RGBA8);
 	ERR_FAIL_COND(data.is_empty());
 
-	int s = data.size();
+	int64_t s = data.size();
 	uint8_t *w = data.ptrw();
-	for (int i = 0; i < s; i += 4) {
+	for (int64_t i = 0; i < s; i += 4) {
 		uint8_t r = w[i];
 		w[i] = w[i + 2]; // Swap R to B
 		w[i + 2] = r; // Swap B to R
@@ -4783,7 +4790,8 @@ void Image::convert_rgba8_to_bgra8() {
 }
 
 Error Image::_load_from_buffer(const Vector<uint8_t> &p_array, ImageMemLoadFunc p_loader) {
-	int buffer_size = p_array.size();
+	ERR_FAIL_COND_V(p_array.size() > INT32_MAX, ERR_INVALID_PARAMETER);
+	int buffer_size = static_cast<int>(p_array.size());
 
 	ERR_FAIL_COND_V(buffer_size == 0, ERR_INVALID_PARAMETER);
 	ERR_FAIL_NULL_V(p_loader, ERR_INVALID_PARAMETER);
@@ -4834,9 +4842,9 @@ void Image::renormalize_uint8(uint8_t *p_rgb) {
 	n += Vector3(1, 1, 1);
 	n *= 0.5;
 	n *= 255;
-	p_rgb[0] = CLAMP(int(Math::round(n.x)), 0, 255);
-	p_rgb[1] = CLAMP(int(Math::round(n.y)), 0, 255);
-	p_rgb[2] = CLAMP(int(Math::round(n.z)), 0, 255);
+	p_rgb[0] = static_cast<uint8_t>(CLAMP(static_cast<int>(Math::round(n.x)), 0, 255));
+	p_rgb[1] = static_cast<uint8_t>(CLAMP(static_cast<int>(Math::round(n.y)), 0, 255));
+	p_rgb[2] = static_cast<uint8_t>(CLAMP(static_cast<int>(Math::round(n.z)), 0, 255));
 }
 
 void Image::renormalize_float(float *p_rgb) {
@@ -4871,9 +4879,9 @@ void Image::renormalize_uint16(uint16_t *p_rgb) {
 	n += Vector3(1, 1, 1);
 	n *= 0.5;
 	n *= 65535;
-	p_rgb[0] = CLAMP(int(Math::round(n.x)), 0, 65535);
-	p_rgb[1] = CLAMP(int(Math::round(n.y)), 0, 65535);
-	p_rgb[2] = CLAMP(int(Math::round(n.z)), 0, 65535);
+	p_rgb[0] = static_cast<uint16_t>(CLAMP(static_cast<int>(Math::round(n.x)), 0, 65535));
+	p_rgb[1] = static_cast<uint16_t>(CLAMP(static_cast<int>(Math::round(n.y)), 0, 65535));
+	p_rgb[2] = static_cast<uint16_t>(CLAMP(static_cast<int>(Math::round(n.z)), 0, 65535));
 }
 
 Image::Image(const uint8_t *p_mem_png_jpg, int p_len) {

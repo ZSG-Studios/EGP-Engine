@@ -115,7 +115,7 @@ static Error read_reals(real_t *r_dst, Ref<FileAccess> &r_file, size_t p_count) 
 		} else if constexpr (sizeof(real_t) == 4) {
 			// May be slower, but this is for compatibility. Eventually the data should be converted.
 			for (size_t i = 0; i < p_count; ++i) {
-				r_dst[i] = r_file->get_double();
+				r_dst[i] = static_cast<real_t>(r_file->get_double());
 			}
 		} else {
 			ERR_FAIL_V_MSG(ERR_UNAVAILABLE, "real_t size is neither 4 nor 8!");
@@ -1568,7 +1568,7 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		} break;
 		case Variant::FLOAT: {
 			double d = p_property;
-			float fl = d;
+			float fl = static_cast<float>(d);
 			if (double(fl) != d) {
 				r_file->store_32(VARIANT_DOUBLE);
 				r_file->store_double(d);
@@ -1762,8 +1762,9 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::NODE_PATH: {
 			r_file->store_32(VARIANT_NODE_PATH);
 			NodePath np = p_property;
-			r_file->store_16(np.get_name_count());
-			uint16_t snc = np.get_subname_count();
+			ERR_FAIL_COND_MSG(np.get_name_count() > UINT16_MAX || np.get_subname_count() > 0x7FFF, "NodePath has too many names to save in binary format.");
+			r_file->store_16(static_cast<uint16_t>(np.get_name_count()));
+			uint16_t snc = static_cast<uint16_t>(np.get_subname_count());
 			if (np.is_absolute()) {
 				snc |= 0x8000;
 			}
@@ -1845,20 +1846,22 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_BYTE_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_BYTE_ARRAY);
 			Vector<uint8_t> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const uint8_t *r = arr.ptr();
 			r_file->store_buffer(r, len);
-			_pad_buffer(r_file, len);
+			_pad_buffer(r_file, static_cast<int>(len % 4)); // Only len % 4 matters.
 
 		} break;
 		case Variant::PACKED_INT32_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_INT32_ARRAY);
 			Vector<int32_t> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const int32_t *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_32(uint32_t(r[i]));
 			}
 
@@ -1866,10 +1869,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_INT64_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_INT64_ARRAY);
 			Vector<int64_t> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const int64_t *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_64(uint64_t(r[i]));
 			}
 
@@ -1877,10 +1881,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_FLOAT32_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_FLOAT32_ARRAY);
 			Vector<float> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const float *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_float(r[i]);
 			}
 
@@ -1888,10 +1893,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_FLOAT64_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_FLOAT64_ARRAY);
 			Vector<double> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const double *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_double(r[i]);
 			}
 
@@ -1899,10 +1905,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_STRING_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_STRING_ARRAY);
 			Vector<String> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const String *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				save_unicode_string(r_file, r[i]);
 			}
 		} break;
@@ -1910,10 +1917,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_VECTOR2_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_VECTOR2_ARRAY);
 			Vector<Vector2> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const Vector2 *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_real(r[i].x);
 				r_file->store_real(r[i].y);
 			}
@@ -1922,10 +1930,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_VECTOR3_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_VECTOR3_ARRAY);
 			Vector<Vector3> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const Vector3 *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_real(r[i].x);
 				r_file->store_real(r[i].y);
 				r_file->store_real(r[i].z);
@@ -1935,10 +1944,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_COLOR_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_COLOR_ARRAY);
 			Vector<Color> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const Color *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_float(r[i].r);
 				r_file->store_float(r[i].g);
 				r_file->store_float(r[i].b);
@@ -1949,10 +1959,11 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 		case Variant::PACKED_VECTOR4_ARRAY: {
 			r_file->store_32(VARIANT_PACKED_VECTOR4_ARRAY);
 			Vector<Vector4> arr = p_property;
-			int len = arr.size();
+			const int64_t len = arr.size();
+			ERR_FAIL_COND_MSG(len > UINT32_MAX, "Packed array is too large for the binary resource format.");
 			r_file->store_32(uint32_t(len));
 			const Vector4 *r = arr.ptr();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				r_file->store_real(r[i].x);
 				r_file->store_real(r[i].y);
 				r_file->store_real(r[i].z);
@@ -2071,9 +2082,9 @@ int ResourceFormatSaverBinaryInstance::get_string_index(const String &p_string) 
 		return string_map[s];
 	}
 
-	string_map[s] = strings.size();
+	string_map[s] = static_cast<int>(strings.size());
 	strings.push_back(s);
-	return strings.size() - 1;
+	return static_cast<int>(strings.size() - 1);
 }
 
 static String _resource_get_class(Ref<Resource> p_resource) {

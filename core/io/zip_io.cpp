@@ -32,6 +32,8 @@
 
 #include "core/templates/local_vector.h"
 
+#include <climits>
+
 int godot_unzip_get_current_file_info(unzFile p_zip_file, unz_file_info64 &r_file_info, String &r_filepath) {
 	const uLong short_file_path_buffer_size = 16384ul;
 	char short_file_path_buffer[short_file_path_buffer_size];
@@ -102,7 +104,9 @@ uLong zipio_read(voidpf p_opaque, voidpf, void *p_buf, uLong p_size) {
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
 
-	return (*fa)->get_buffer((uint8_t *)p_buf, p_size);
+	const uint64_t read = (*fa)->get_buffer(static_cast<uint8_t *>(p_buf), p_size);
+	ERR_FAIL_COND_V(read > p_size, 0); // Read error.
+	return static_cast<uLong>(read);
 }
 
 uLong zipio_write(voidpf p_opaque, voidpf, const void *p_buf, uLong p_size) {
@@ -124,7 +128,9 @@ long zipio_tell(voidpf p_opaque, voidpf) {
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
 
-	return (*fa)->get_position();
+	const uint64_t pos = (*fa)->get_position();
+	ERR_FAIL_COND_V_MSG(pos > LONG_MAX, -1, "ZIP position does not fit in a long.");
+	return static_cast<long>(pos);
 }
 
 long zipio_seek(voidpf p_opaque, voidpf, uLong p_offset, int p_origin) {

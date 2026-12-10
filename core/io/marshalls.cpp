@@ -258,8 +258,8 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Vector2 val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 2, ERR_INVALID_DATA);
-				val.x = decode_double(&buf[0]);
-				val.y = decode_double(&buf[sizeof(double)]);
+				val.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 2;
@@ -292,10 +292,10 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Rect2 val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 4, ERR_INVALID_DATA);
-				val.position.x = decode_double(&buf[0]);
-				val.position.y = decode_double(&buf[sizeof(double)]);
-				val.size.x = decode_double(&buf[sizeof(double) * 2]);
-				val.size.y = decode_double(&buf[sizeof(double) * 3]);
+				val.position.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.position.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.size.x = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
+				val.size.y = static_cast<real_t>(decode_double(&buf[sizeof(double) * 3]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 4;
@@ -332,9 +332,9 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Vector3 val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 3, ERR_INVALID_DATA);
-				val.x = decode_double(&buf[0]);
-				val.y = decode_double(&buf[sizeof(double)]);
-				val.z = decode_double(&buf[sizeof(double) * 2]);
+				val.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 3;
@@ -369,10 +369,10 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Vector4 val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 4, ERR_INVALID_DATA);
-				val.x = decode_double(&buf[0]);
-				val.y = decode_double(&buf[sizeof(double)]);
-				val.z = decode_double(&buf[sizeof(double) * 2]);
-				val.w = decode_double(&buf[sizeof(double) * 3]);
+				val.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
+				val.w = static_cast<real_t>(decode_double(&buf[sizeof(double) * 3]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 4;
@@ -411,7 +411,7 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 6, ERR_INVALID_DATA);
 				for (int i = 0; i < 3; i++) {
 					for (int j = 0; j < 2; j++) {
-						val.columns[i][j] = decode_double(&buf[(i * 2 + j) * sizeof(double)]);
+						val.columns[i][j] = static_cast<real_t>(decode_double(&buf[(i * 2 + j) * sizeof(double)]));
 					}
 				}
 
@@ -437,10 +437,10 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Plane val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 4, ERR_INVALID_DATA);
-				val.normal.x = decode_double(&buf[0]);
-				val.normal.y = decode_double(&buf[sizeof(double)]);
-				val.normal.z = decode_double(&buf[sizeof(double) * 2]);
-				val.d = decode_double(&buf[sizeof(double) * 3]);
+				val.normal.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.normal.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.normal.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
+				val.d = static_cast<real_t>(decode_double(&buf[sizeof(double) * 3]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 4;
@@ -463,10 +463,10 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			Quaternion val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 4, ERR_INVALID_DATA);
-				val.x = decode_double(&buf[0]);
-				val.y = decode_double(&buf[sizeof(double)]);
-				val.z = decode_double(&buf[sizeof(double) * 2]);
-				val.w = decode_double(&buf[sizeof(double) * 3]);
+				val.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
+				val.w = static_cast<real_t>(decode_double(&buf[sizeof(double) * 3]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 4;
@@ -489,12 +489,12 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 			AABB val;
 			if (header & HEADER_DATA_FLAG_64) {
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 6, ERR_INVALID_DATA);
-				val.position.x = decode_double(&buf[0]);
-				val.position.y = decode_double(&buf[sizeof(double)]);
-				val.position.z = decode_double(&buf[sizeof(double) * 2]);
-				val.size.x = decode_double(&buf[sizeof(double) * 3]);
-				val.size.y = decode_double(&buf[sizeof(double) * 4]);
-				val.size.z = decode_double(&buf[sizeof(double) * 5]);
+				val.position.x = static_cast<real_t>(decode_double(&buf[0]));
+				val.position.y = static_cast<real_t>(decode_double(&buf[sizeof(double)]));
+				val.position.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 2]));
+				val.size.x = static_cast<real_t>(decode_double(&buf[sizeof(double) * 3]));
+				val.size.y = static_cast<real_t>(decode_double(&buf[sizeof(double) * 4]));
+				val.size.z = static_cast<real_t>(decode_double(&buf[sizeof(double) * 5]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 6;
@@ -521,7 +521,7 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 9, ERR_INVALID_DATA);
 				for (int i = 0; i < 3; i++) {
 					for (int j = 0; j < 3; j++) {
-						val.rows[i][j] = decode_double(&buf[(i * 3 + j) * sizeof(double)]);
+						val.rows[i][j] = static_cast<real_t>(decode_double(&buf[(i * 3 + j) * sizeof(double)]));
 					}
 				}
 
@@ -549,12 +549,12 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 12, ERR_INVALID_DATA);
 				for (int i = 0; i < 3; i++) {
 					for (int j = 0; j < 3; j++) {
-						val.basis.rows[i][j] = decode_double(&buf[(i * 3 + j) * sizeof(double)]);
+						val.basis.rows[i][j] = static_cast<real_t>(decode_double(&buf[(i * 3 + j) * sizeof(double)]));
 					}
 				}
-				val.origin[0] = decode_double(&buf[sizeof(double) * 9]);
-				val.origin[1] = decode_double(&buf[sizeof(double) * 10]);
-				val.origin[2] = decode_double(&buf[sizeof(double) * 11]);
+				val.origin[0] = static_cast<real_t>(decode_double(&buf[sizeof(double) * 9]));
+				val.origin[1] = static_cast<real_t>(decode_double(&buf[sizeof(double) * 10]));
+				val.origin[2] = static_cast<real_t>(decode_double(&buf[sizeof(double) * 11]));
 
 				if (r_len) {
 					(*r_len) += sizeof(double) * 12;
@@ -583,7 +583,7 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 				ERR_FAIL_COND_V((size_t)len < sizeof(double) * 16, ERR_INVALID_DATA);
 				for (int i = 0; i < 4; i++) {
 					for (int j = 0; j < 4; j++) {
-						val.columns[i][j] = decode_double(&buf[(i * 4 + j) * sizeof(double)]);
+						val.columns[i][j] = static_cast<real_t>(decode_double(&buf[(i * 4 + j) * sizeof(double)]));
 					}
 				}
 				if (r_len) {
@@ -1049,8 +1049,8 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 					Vector2 *w = varray.ptrw();
 
 					for (int32_t i = 0; i < count; i++) {
-						w[i].x = decode_double(buf + i * sizeof(double) * 2 + sizeof(double) * 0);
-						w[i].y = decode_double(buf + i * sizeof(double) * 2 + sizeof(double) * 1);
+						w[i].x = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 2 + sizeof(double) * 0));
+						w[i].y = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 2 + sizeof(double) * 1));
 					}
 
 					int adv = sizeof(double) * 2 * count;
@@ -1109,9 +1109,9 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 					Vector3 *w = varray.ptrw();
 
 					for (int32_t i = 0; i < count; i++) {
-						w[i].x = decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 0);
-						w[i].y = decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 1);
-						w[i].z = decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 2);
+						w[i].x = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 0));
+						w[i].y = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 1));
+						w[i].z = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 3 + sizeof(double) * 2));
 					}
 
 					int adv = sizeof(double) * 3 * count;
@@ -1211,10 +1211,10 @@ Error decode_variant(Variant &r_variant, const uint8_t *p_buffer, int p_len, int
 					Vector4 *w = varray.ptrw();
 
 					for (int32_t i = 0; i < count; i++) {
-						w[i].x = decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 0);
-						w[i].y = decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 1);
-						w[i].z = decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 2);
-						w[i].w = decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 3);
+						w[i].x = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 0));
+						w[i].y = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 1));
+						w[i].z = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 2));
+						w[i].w = static_cast<real_t>(decode_double(buf + i * sizeof(double) * 4 + sizeof(double) * 3));
 					}
 
 					int adv = sizeof(double) * 4 * count;
@@ -1337,7 +1337,7 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::FLOAT: {
 			double d = p_variant;
-			float f = d;
+			float f = static_cast<float>(d);
 			if (double(f) != d) {
 				header |= HEADER_DATA_FLAG_64;
 			}
@@ -1857,7 +1857,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		// Packed arrays.
 		case Variant::PACKED_BYTE_ARRAY: {
 			Vector<uint8_t> data = p_variant;
-			int datalen = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int datalen = static_cast<int>(data.size());
 			int datasize = sizeof(uint8_t);
 
 			if (buf) {
@@ -1881,7 +1882,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_INT32_ARRAY: {
 			Vector<int32_t> data = p_variant;
-			int datalen = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int datalen = static_cast<int>(data.size());
 			int datasize = sizeof(int32_t);
 
 			if (buf) {
@@ -1898,7 +1900,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_INT64_ARRAY: {
 			Vector<int64_t> data = p_variant;
-			int datalen = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int datalen = static_cast<int>(data.size());
 			int datasize = sizeof(int64_t);
 
 			if (buf) {
@@ -1915,7 +1918,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_FLOAT32_ARRAY: {
 			Vector<float> data = p_variant;
-			int datalen = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int datalen = static_cast<int>(data.size());
 			int datasize = sizeof(float);
 
 			if (buf) {
@@ -1932,7 +1936,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_FLOAT64_ARRAY: {
 			Vector<double> data = p_variant;
-			int datalen = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int datalen = static_cast<int>(data.size());
 			int datasize = sizeof(double);
 
 			if (buf) {
@@ -1949,7 +1954,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_STRING_ARRAY: {
 			Vector<String> data = p_variant;
-			int len = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int len = static_cast<int>(data.size());
 
 			if (buf) {
 				encode_uint32(len, buf);
@@ -1980,7 +1986,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_VECTOR2_ARRAY: {
 			Vector<Vector2> data = p_variant;
-			int len = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int len = static_cast<int>(data.size());
 
 			if (buf) {
 				encode_uint32(len, buf);
@@ -2004,7 +2011,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_VECTOR3_ARRAY: {
 			Vector<Vector3> data = p_variant;
-			int len = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int len = static_cast<int>(data.size());
 
 			if (buf) {
 				encode_uint32(len, buf);
@@ -2029,7 +2037,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_COLOR_ARRAY: {
 			Vector<Color> data = p_variant;
-			int len = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int len = static_cast<int>(data.size());
 
 			if (buf) {
 				encode_uint32(len, buf);
@@ -2055,7 +2064,8 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 		} break;
 		case Variant::PACKED_VECTOR4_ARRAY: {
 			Vector<Vector4> data = p_variant;
-			int len = data.size();
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, ERR_INVALID_DATA, "Packed array is too large to encode.");
+			int len = static_cast<int>(data.size());
 
 			if (buf) {
 				encode_uint32(len, buf);

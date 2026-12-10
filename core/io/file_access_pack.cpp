@@ -470,8 +470,8 @@ bool FileAccessPack::eof_reached() const {
 }
 
 uint64_t FileAccessPack::get_buffer(uint8_t *p_dst, uint64_t p_length) const {
-	ERR_FAIL_COND_V_MSG(f.is_null(), -1, "File must be opened before use.");
-	ERR_FAIL_COND_V(!p_dst && p_length > 0, -1);
+	ERR_FAIL_COND_V_MSG(f.is_null(), UINT64_MAX, "File must be opened before use.");
+	ERR_FAIL_COND_V(!p_dst && p_length > 0, UINT64_MAX);
 
 	if (eof) {
 		return 0;

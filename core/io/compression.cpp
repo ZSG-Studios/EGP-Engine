@@ -89,7 +89,7 @@ int64_t Compression::compress(uint8_t *p_dst, const uint8_t *p_src, int64_t p_sr
 				memcpy(src, p_src, p_src_size);
 				return fastlz_compress(src, 16, p_dst);
 			} else {
-				return fastlz_compress(p_src, p_src_size, p_dst);
+				return fastlz_compress(p_src, static_cast<int>(p_src_size), p_dst);
 			}
 
 		} break;
@@ -108,8 +108,8 @@ int64_t Compression::compress(uint8_t *p_dst, const uint8_t *p_src, int64_t p_sr
 				return -1;
 			}
 
-			strm.avail_in = p_src_size;
-			int aout = deflateBound(&strm, p_src_size);
+			strm.avail_in = static_cast<uInt>(p_src_size);
+			int aout = deflateBound(&strm, static_cast<uLong>(p_src_size));
 			strm.avail_out = aout;
 			strm.next_in = (Bytef *)p_src;
 			strm.next_out = p_dst;
@@ -143,7 +143,7 @@ int64_t Compression::get_max_compressed_buffer_size(int64_t p_src_size, Mode p_m
 		} break;
 		case MODE_FASTLZ: {
 			ERR_FAIL_COND_V_MSG(p_src_size > INT32_MAX, -1, "Cannot compress a FastLZ/LZ77 file 2 GiB or larger. LZ77 supports larger files, but FastLZ's implementation uses C++ `int` so is limited to 2 GiB. Consider using Zstd instead.");
-			int ss = p_src_size + p_src_size * 6 / 100;
+			int64_t ss = p_src_size + p_src_size * 6 / 100;
 			if (ss < 66) {
 				ss = 66;
 			}
@@ -163,7 +163,7 @@ int64_t Compression::get_max_compressed_buffer_size(int64_t p_src_size, Mode p_m
 			if (err != Z_OK) {
 				return -1;
 			}
-			int aout = deflateBound(&strm, p_src_size);
+			int aout = deflateBound(&strm, static_cast<uLong>(p_src_size));
 			deflateEnd(&strm);
 			return aout;
 		} break;
@@ -189,21 +189,23 @@ int64_t Compression::decompress(uint8_t *p_dst, int64_t p_dst_max_size, const ui
 		} break;
 		case MODE_FASTLZ: {
 			ERR_FAIL_COND_V_MSG(p_dst_max_size > INT32_MAX, -1, "Cannot decompress a FastLZ/LZ77 file 2 GiB or larger. LZ77 supports larger files, but FastLZ's implementation uses C++ `int` so is limited to 2 GiB. Consider using Zstd instead.");
-			int ret_size = 0;
+			ERR_FAIL_COND_V_MSG(p_src_size > INT32_MAX, -1, "Cannot decompress FastLZ/LZ77 input 2 GiB or larger. FastLZ's implementation uses C++ `int` so is limited to 2 GiB.");
+			int64_t ret_size = 0;
 
 			if (p_dst_max_size < 16) {
 				uint8_t dst[16];
-				fastlz_decompress(p_src, p_src_size, dst, 16);
+				fastlz_decompress(p_src, static_cast<int>(p_src_size), dst, 16);
 				memcpy(p_dst, dst, p_dst_max_size);
 				ret_size = p_dst_max_size;
 			} else {
-				ret_size = fastlz_decompress(p_src, p_src_size, p_dst, p_dst_max_size);
+				ret_size = fastlz_decompress(p_src, static_cast<int>(p_src_size), p_dst, static_cast<int>(p_dst_max_size));
 			}
 			return ret_size;
 		} break;
 		case MODE_DEFLATE:
 		case MODE_GZIP: {
 			ERR_FAIL_COND_V_MSG(p_dst_max_size > INT32_MAX, -1, "Cannot decompress a Deflate or GZip file 2 GiB or larger. Deflate and GZip are both limited to 4 GiB, and ZLib's implementation uses C++ `int` so is limited to 2 GiB. Consider using Zstd instead.");
+			ERR_FAIL_COND_V_MSG(p_src_size > UINT32_MAX, -1, "Cannot decompress Deflate or GZip input 4 GiB or larger. ZLib's stream input size is limited to 4 GiB.");
 			int window_bits = p_mode == MODE_DEFLATE ? 15 : 15 + 16;
 
 			z_stream strm;
@@ -215,8 +217,8 @@ int64_t Compression::decompress(uint8_t *p_dst, int64_t p_dst_max_size, const ui
 			int err = inflateInit2(&strm, window_bits);
 			ERR_FAIL_COND_V(err != Z_OK, -1);
 
-			strm.avail_in = p_src_size;
-			strm.avail_out = p_dst_max_size;
+			strm.avail_in = static_cast<uInt>(p_src_size);
+			strm.avail_out = static_cast<uInt>(p_dst_max_size);
 			strm.next_in = (Bytef *)p_src;
 			strm.next_out = p_dst;
 
@@ -245,7 +247,7 @@ int64_t Compression::decompress(uint8_t *p_dst, int64_t p_dst_max_size, const ui
 */
 int Compression::decompress_dynamic(Vector<uint8_t> *p_dst_vect, int64_t p_max_dst_size, const uint8_t *p_src, int64_t p_src_size, Mode p_mode) {
 	uint8_t *dst = nullptr;
-	int out_mark = 0;
+	int64_t out_mark = 0;
 
 	ERR_FAIL_COND_V(p_src_size <= 0, Z_DATA_ERROR);
 
@@ -310,6 +312,7 @@ int Compression::decompress_dynamic(Vector<uint8_t> *p_dst_vect, int64_t p_max_d
 	} else {
 		// This function only supports GZip and Deflate.
 		ERR_FAIL_COND_V_MSG(p_mode != MODE_DEFLATE && p_mode != MODE_GZIP, Z_ERRNO, "Dynamic decompression is only supported with gzip, DEFLATE, and Brotli compression methods.");
+		ERR_FAIL_COND_V_MSG(p_src_size > UINT32_MAX, Z_DATA_ERROR, "Cannot decompress Deflate or GZip input 4 GiB or larger. ZLib's stream input size is limited to 4 GiB.");
 
 		int ret;
 		z_stream strm;
@@ -327,7 +330,7 @@ int Compression::decompress_dynamic(Vector<uint8_t> *p_dst_vect, int64_t p_max_d
 
 		// Setup the stream inputs.
 		strm.next_in = (Bytef *)p_src;
-		strm.avail_in = p_src_size;
+		strm.avail_in = static_cast<uInt>(p_src_size);
 
 		// Ensure the destination buffer is empty.
 		p_dst_vect->clear();

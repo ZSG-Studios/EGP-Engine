@@ -34,6 +34,8 @@
 
 #include "core/io/file_access.h"
 
+#include <climits>
+
 extern "C" {
 
 struct ZipData {
@@ -65,7 +67,9 @@ static uLong godot_write(voidpf, voidpf, const void *, uLong) {
 
 static long godot_tell(voidpf, voidpf p_stream) {
 	ZipData *zd = (ZipData *)p_stream;
-	return zd->f->get_position();
+	const uint64_t pos = zd->f->get_position();
+	ERR_FAIL_COND_V_MSG(pos > LONG_MAX, -1, "ZIP position does not fit in a long.");
+	return static_cast<long>(pos);
 }
 
 static long godot_seek(voidpf, voidpf p_stream, uLong p_offset, int p_origin) {
@@ -175,7 +179,7 @@ bool ZipArchive::try_open_pack(const String &p_path, bool p_replace_files, uint6
 	Package pkg;
 	pkg.filename = p_path;
 	packages.push_back(pkg);
-	int pkg_num = packages.size() - 1;
+	int pkg_num = static_cast<int>(packages.size()) - 1;
 
 	for (uint64_t i = 0; i < gi.number_entry; i++) {
 		char filename_inzip[256];
@@ -262,12 +266,15 @@ bool FileAccessZip::is_open() const {
 void FileAccessZip::seek(uint64_t p_position) {
 	ERR_FAIL_NULL(zfile);
 
-	unzSeekCurrentFile(zfile, p_position);
+	ERR_FAIL_COND_MSG(p_position > INT32_MAX, "Cannot seek to 2 GiB or beyond in a ZIP entry.");
+	unzSeekCurrentFile(zfile, static_cast<int>(p_position));
 }
 
 void FileAccessZip::seek_end(int64_t p_position) {
 	ERR_FAIL_NULL(zfile);
-	unzSeekCurrentFile(zfile, get_length() + p_position);
+	const uint64_t position = get_length() + p_position;
+	ERR_FAIL_COND_MSG(position > INT32_MAX, "Cannot seek to 2 GiB or beyond in a ZIP entry.");
+	unzSeekCurrentFile(zfile, static_cast<int>(position));
 }
 
 uint64_t FileAccessZip::get_position() const {
@@ -287,14 +294,15 @@ bool FileAccessZip::eof_reached() const {
 }
 
 uint64_t FileAccessZip::get_buffer(uint8_t *p_dst, uint64_t p_length) const {
-	ERR_FAIL_COND_V(!p_dst && p_length > 0, -1);
-	ERR_FAIL_NULL_V(zfile, -1);
+	ERR_FAIL_COND_V(!p_dst && p_length > 0, UINT64_MAX);
+	ERR_FAIL_NULL_V(zfile, UINT64_MAX);
 
 	at_eof = unzeof(zfile);
 	if (at_eof) {
 		return 0;
 	}
-	int64_t read = unzReadCurrentFile(zfile, p_dst, p_length);
+	ERR_FAIL_COND_V_MSG(p_length > INT32_MAX, UINT64_MAX, "Cannot read 2 GiB or more from a ZIP entry at once.");
+	int64_t read = unzReadCurrentFile(zfile, p_dst, static_cast<unsigned int>(p_length));
 	ERR_FAIL_COND_V(read < 0, read);
 	if ((uint64_t)read < p_length) {
 		at_eof = true;

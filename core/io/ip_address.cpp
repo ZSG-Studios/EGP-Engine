@@ -166,7 +166,7 @@ bool IPAddress::_parse_ipv4(const String &p_string, int p_start, uint8_t *r_dest
 				return false;
 			}
 			parsed = false;
-			r_dest[cur] = next;
+			r_dest[cur] = static_cast<uint8_t>(next); // At most 255.
 			next = 0;
 			cur++;
 			if (cur > 3) {
@@ -175,7 +175,7 @@ bool IPAddress::_parse_ipv4(const String &p_string, int p_start, uint8_t *r_dest
 		} else if (c >= '0' && c <= '9') {
 			parsed = true;
 			next *= 10;
-			next += c - '0';
+			next += static_cast<uint16_t>(c - '0');
 			if (next > 255) {
 				return false;
 			}
@@ -186,7 +186,7 @@ bool IPAddress::_parse_ipv4(const String &p_string, int p_start, uint8_t *r_dest
 	if (!parsed) {
 		return false;
 	}
-	r_dest[cur] = next;
+	r_dest[cur] = static_cast<uint8_t>(next); // At most 255.
 	return parsed && cur == 3;
 }
 
@@ -266,14 +266,15 @@ _FORCE_INLINE_ static void _32_to_buf(uint8_t *p_dst, uint32_t p_n) {
 
 IPAddress::IPAddress(uint32_t p_a, uint32_t p_b, uint32_t p_c, uint32_t p_d, bool p_is_v6) {
 	clear();
+	ERR_FAIL_COND_MSG(!p_is_v6 && (p_a > 255 || p_b > 255 || p_c > 255 || p_d > 255), "IPv4 address fields must be in the 0-255 range.");
 	valid = true;
 	if (!p_is_v6) {
 		// Mapped to IPv6.
 		field16[5] = 0xffff;
-		field8[12] = p_a;
-		field8[13] = p_b;
-		field8[14] = p_c;
-		field8[15] = p_d;
+		field8[12] = static_cast<uint8_t>(p_a);
+		field8[13] = static_cast<uint8_t>(p_b);
+		field8[14] = static_cast<uint8_t>(p_c);
+		field8[15] = static_cast<uint8_t>(p_d);
 	} else {
 		_32_to_buf(&field8[0], p_a);
 		_32_to_buf(&field8[4], p_b);

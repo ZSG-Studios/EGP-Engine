@@ -135,8 +135,8 @@ String Resource::generate_scene_unique_id() {
 	// If it's not unique it does not matter because the saver will try again.
 	if (unique_id_gen.get_seed() == 0) {
 		OS::DateTime dt = OS::get_singleton()->get_datetime();
-		uint32_t hash = hash_murmur3_one_32(OS::get_singleton()->get_ticks_usec());
-		hash = hash_murmur3_one_32(dt.year, hash);
+		uint32_t hash = hash_murmur3_one_32(static_cast<uint32_t>(OS::get_singleton()->get_ticks_usec())); // Low 32 bits.
+		hash = hash_murmur3_one_32(static_cast<uint32_t>(dt.year), hash);
 		hash = hash_murmur3_one_32(dt.month, hash);
 		hash = hash_murmur3_one_32(dt.day, hash);
 		hash = hash_murmur3_one_32(dt.hour, hash);

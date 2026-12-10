@@ -142,7 +142,7 @@ Error StreamPeerGZIP::put_partial_data(const uint8_t *p_data, int p_bytes, int &
 		int sent = 0;
 		int to_write = 0;
 		// Compress or decompress
-		RETURN_IF_ERROR(_process(buffer.ptrw(), MIN(buffer.size(), rb.space_left()), p_data + r_sent, p_bytes - r_sent, sent, to_write));
+		RETURN_IF_ERROR(_process(buffer.ptrw(), static_cast<int>(MIN(buffer.size(), rb.space_left())), p_data + r_sent, p_bytes - r_sent, sent, to_write));
 		// When decompressing, we might need to do another round.
 		r_sent += sent;
 
@@ -190,7 +190,7 @@ Error StreamPeerGZIP::finish() {
 	}
 	int consumed = 0;
 	int to_write = 0;
-	Error err = _process(buffer.ptrw(), buffer.size(), nullptr, 0, consumed, to_write, true); // compress
+	Error err = _process(buffer.ptrw(), static_cast<int>(buffer.size()), nullptr, 0, consumed, to_write, true); // compress
 	if (err != OK) {
 		return err;
 	}

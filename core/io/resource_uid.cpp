@@ -49,7 +49,7 @@ String ResourceUID::get_cache_file() {
 }
 
 static constexpr uint8_t uuid_characters[] = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', '0', '1', '2', '3', '4', '5', '6', '7', '8' };
-static constexpr uint32_t uuid_characters_element_count = std_size(uuid_characters);
+static constexpr uint32_t uuid_characters_element_count = static_cast<uint32_t>(std_size(uuid_characters));
 static constexpr uint8_t max_uuid_number_length = 13; // Max 0x7FFFFFFFFFFFFFFF (uid://d4n4ub6itg400) size is 13 characters.
 
 String ResourceUID::id_to_text(ID p_id) const {
@@ -270,7 +270,8 @@ String ResourceUID::ensure_path_nocheck(const String &p_uid_or_path) {
 Vector<uint8_t> ResourceUID::encode_binary_cache(const Vector<Pair<ID, String>> &p_entries) {
 	Ref<StreamPeerBuffer> buffer;
 	buffer.instantiate();
-	buffer->put_u32(p_entries.size());
+	ERR_FAIL_COND_V(p_entries.size() > UINT32_MAX, Vector<uint8_t>());
+	buffer->put_u32(static_cast<uint32_t>(p_entries.size()));
 
 	for (const Pair<ID, String> &entry : p_entries) {
 		buffer->put_u64(uint64_t(entry.first));
@@ -335,7 +336,7 @@ Error ResourceUID::load_from_cache(bool p_reset) {
 		c.cs.resize_uninitialized(len + 1);
 		ERR_FAIL_COND_V(c.cs.size() != len + 1, ERR_FILE_CORRUPT); // Out of memory.
 		c.cs[len] = 0;
-		int32_t rl = f->get_buffer((uint8_t *)c.cs.ptrw(), len);
+		int64_t rl = f->get_buffer(reinterpret_cast<uint8_t *>(c.cs.ptrw()), len);
 		ERR_FAIL_COND_V(rl != len, ERR_FILE_CORRUPT);
 
 		c.saved_to_cache = true;
@@ -403,7 +404,7 @@ String ResourceUID::get_path_from_cache(Ref<FileAccess> &p_cache_file, const Str
 				cs.resize_uninitialized(len + 1);
 				ERR_FAIL_COND_V(cs.size() != len + 1, String());
 				cs[len] = 0;
-				int32_t rl = p_cache_file->get_buffer((uint8_t *)cs.ptrw(), len);
+				int64_t rl = p_cache_file->get_buffer(reinterpret_cast<uint8_t *>(cs.ptrw()), len);
 				ERR_FAIL_COND_V(rl != len, String());
 				return String::utf8(cs.get_data());
 			} else {

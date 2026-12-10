@@ -477,13 +477,13 @@ Error HTTPClientTCP::poll() {
 				}
 
 				response_str.push_back(byte);
-				int rs = response_str.size();
+				int64_t rs = response_str.size();
 				if (
 						(rs >= 2 && response_str[rs - 2] == '\n' && response_str[rs - 1] == '\n') ||
 						(rs >= 4 && response_str[rs - 4] == '\r' && response_str[rs - 3] == '\n' && response_str[rs - 2] == '\r' && response_str[rs - 1] == '\n')) {
 					// End of response, parse.
 					response_str.push_back(0);
-					String response = String::utf8((const char *)response_str.ptr(), response_str.size());
+					String response = String::utf8(reinterpret_cast<const char *>(response_str.ptr()), response_str.size());
 					Vector<String> responses = response.split("\n");
 					body_size = -1;
 					chunked = false;
@@ -521,7 +521,8 @@ Error HTTPClientTCP::poll() {
 
 						if (i == 0 && responses[i].begins_with("HTTP")) {
 							String num = responses[i].get_slicec(' ', 1);
-							response_num = num.to_int();
+							const int64_t code = num.to_int();
+							response_num = (code >= INT32_MIN && code <= INT32_MAX) ? static_cast<int>(code) : 0;
 						} else {
 							response_headers.push_back(header);
 						}
@@ -586,7 +587,7 @@ PackedByteArray HTTPClientTCP::read_response_body_chunk() {
 				}
 
 				chunk.push_back(b);
-				int cs = chunk.size();
+				int64_t cs = chunk.size();
 				if ((cs >= 2 && chunk[cs - 2] == '\r' && chunk[cs - 1] == '\n')) {
 					if (cs == 2) {
 						// Finally over.
@@ -661,7 +662,7 @@ PackedByteArray HTTPClientTCP::read_response_body_chunk() {
 				chunk_left -= rec;
 
 				if (chunk_left == 0) {
-					const int chunk_size = chunk.size();
+					const int64_t chunk_size = chunk.size();
 					if (chunk[chunk_size - 2] != '\r' || chunk[chunk_size - 1] != '\n') {
 						ERR_PRINT("HTTP Invalid chunk terminator (not \\r\\n)");
 						status = STATUS_CONNECTION_ERROR;
@@ -679,7 +680,7 @@ PackedByteArray HTTPClientTCP::read_response_body_chunk() {
 		}
 
 	} else {
-		int to_read = !read_until_eof ? MIN(body_left, read_chunk_size) : read_chunk_size;
+		int to_read = !read_until_eof ? static_cast<int>(MIN(body_left, read_chunk_size)) : read_chunk_size; // At most read_chunk_size.
 		ret.resize(to_read);
 		int _offset = 0;
 		while (to_read > 0) {

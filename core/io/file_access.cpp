@@ -354,7 +354,7 @@ float FileAccess::get_float() const {
 
 real_t FileAccess::get_real() const {
 	if (real_is_double) {
-		return get_double();
+		return static_cast<real_t>(get_double());
 	} else {
 		return get_float();
 	}
@@ -570,6 +570,7 @@ Vector<uint8_t> FileAccess::get_buffer(int64_t p_length) const {
 String FileAccess::get_as_utf8_string() const {
 	Vector<uint8_t> sourcef;
 	uint64_t len = get_length();
+	ERR_FAIL_COND_V_MSG(len > INT32_MAX, String(), "Cannot read a file 2 GiB or larger as a UTF-8 string.");
 	sourcef.resize(len + 1);
 
 	uint8_t *w = sourcef.ptrw();
@@ -578,7 +579,7 @@ String FileAccess::get_as_utf8_string() const {
 	w[len] = 0;
 
 	String s;
-	s.append_utf8((const char *)w, len);
+	s.append_utf8(reinterpret_cast<const char *>(w), static_cast<int64_t>(len));
 	return s;
 }
 
@@ -759,7 +760,7 @@ String FileAccess::get_extended_attribute_string(const String &p_file, const Str
 	if (data.is_empty()) {
 		return String();
 	}
-	return String::utf8((const char *)data.ptr(), data.size());
+	return String::utf8(reinterpret_cast<const char *>(data.ptr()), data.size());
 }
 
 Error FileAccess::set_extended_attribute(const String &p_file, const String &p_attribute_name, const PackedByteArray &p_data) {
@@ -845,8 +846,8 @@ bool FileAccess::store_csv_line(const Vector<String> &p_values, const String &p_
 	ERR_FAIL_COND_V(p_delim.length() != 1, false);
 
 	String line = "";
-	int size = p_values.size();
-	for (int i = 0; i < size; ++i) {
+	int64_t size = p_values.size();
+	for (int64_t i = 0; i < size; ++i) {
 		String value = p_values[i];
 
 		if (value.contains_char('"') || value.contains(p_delim) || value.contains_char('\n')) {
@@ -927,7 +928,7 @@ String FileAccess::get_file_as_string(const String &p_path, Error *r_error) {
 	}
 
 	String ret;
-	ret.append_utf8((const char *)array.ptr(), array.size());
+	ret.append_utf8(reinterpret_cast<const char *>(array.ptr()), array.size());
 	return ret;
 }
 

@@ -60,7 +60,8 @@ void HTTPClient::set_https_proxy(const String &, int) {
 }
 
 Error HTTPClient::_request_raw(Method p_method, const String &p_url, const Vector<String> &p_headers, const Vector<uint8_t> &p_body) {
-	int size = p_body.size();
+	ERR_FAIL_COND_V_MSG(p_body.size() > INT32_MAX, ERR_INVALID_PARAMETER, "HTTP request body must be smaller than 2 GiB.");
+	int size = static_cast<int>(p_body.size());
 	return request(p_method, p_url, p_headers, size > 0 ? p_body.ptr() : nullptr, size);
 }
 

@@ -34,7 +34,8 @@
 #include "core/object/class_db.h"
 
 Error StreamPeer::_put_data(const Vector<uint8_t> &p_data) {
-	int len = p_data.size();
+	ERR_FAIL_COND_V_MSG(p_data.size() > INT32_MAX, ERR_INVALID_PARAMETER, "Data must be smaller than 2 GiB.");
+	int len = static_cast<int>(p_data.size());
 	if (len == 0) {
 		return OK;
 	}
@@ -45,7 +46,7 @@ Error StreamPeer::_put_data(const Vector<uint8_t> &p_data) {
 Array StreamPeer::_put_partial_data(const Vector<uint8_t> &p_data) {
 	Array ret;
 
-	int len = p_data.size();
+	int len = static_cast<int>(MIN(p_data.size(), INT32_MAX)); // A partial put may send fewer bytes.
 	if (len == 0) {
 		ret.push_back(OK);
 		ret.push_back(0);
@@ -234,7 +235,7 @@ void StreamPeer::put_var(const Variant &p_variant, bool p_full_objects) {
 	buf.resize(len);
 	put_32(len);
 	encode_variant(p_variant, buf.ptrw(), len, p_full_objects);
-	put_data(buf.ptr(), buf.size());
+	put_data(buf.ptr(), len);
 }
 
 uint8_t StreamPeer::get_u8() {
@@ -384,7 +385,7 @@ String StreamPeer::get_utf8_string(int p_bytes) {
 	err = get_data(buf.ptrw(), p_bytes);
 	ERR_FAIL_COND_V(err != OK, String());
 
-	return String::utf8((const char *)buf.ptr(), buf.size());
+	return String::utf8(reinterpret_cast<const char *>(buf.ptr()), p_bytes);
 }
 
 Variant StreamPeer::get_var(bool p_allow_objects) {
@@ -548,7 +549,7 @@ Error StreamPeerBuffer::get_partial_data(uint8_t *p_buffer, int p_bytes, int &r_
 	}
 
 	if (pointer + p_bytes > data.size()) {
-		r_received = data.size() - pointer;
+		r_received = static_cast<int>(data.size() - pointer); // Less than p_bytes here.
 		if (r_received <= 0) {
 			r_received = 0;
 			return OK; //you got 0
@@ -567,7 +568,8 @@ Error StreamPeerBuffer::get_partial_data(uint8_t *p_buffer, int p_bytes, int &r_
 }
 
 int StreamPeerBuffer::get_available_bytes() const {
-	return data.size() - pointer;
+	ERR_FAIL_COND_V(data.size() - pointer > INT32_MAX, INT32_MAX);
+	return static_cast<int>(data.size() - pointer);
 }
 
 void StreamPeerBuffer::seek(int p_pos) {
@@ -577,7 +579,8 @@ void StreamPeerBuffer::seek(int p_pos) {
 }
 
 int StreamPeerBuffer::get_size() const {
-	return data.size();
+	ERR_FAIL_COND_V(data.size() > INT32_MAX, INT32_MAX);
+	return static_cast<int>(data.size());
 }
 
 int StreamPeerBuffer::get_position() const {

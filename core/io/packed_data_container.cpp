@@ -210,6 +210,12 @@ Variant PackedDataContainer::_key_at_ofs(uint32_t p_ofs, const Variant &p_key, b
 	}
 }
 
+// PackedDataContainer stores 32-bit offsets and an int data length.
+static uint32_t _get_pack_offset(const Vector<uint8_t> &p_tmpdata) {
+	ERR_FAIL_COND_V_MSG(p_tmpdata.size() > INT32_MAX, 0, "PackedDataContainer data must be smaller than 2 GiB.");
+	return static_cast<uint32_t>(p_tmpdata.size());
+}
+
 uint32_t PackedDataContainer::_pack(const Variant &p_data, Vector<uint8_t> &r_tmpdata, HashMap<String, uint32_t> &r_string_cache) {
 	switch (p_data.get_type()) {
 		case Variant::STRING: {
@@ -218,7 +224,7 @@ uint32_t PackedDataContainer::_pack(const Variant &p_data, Vector<uint8_t> &r_tm
 				return r_string_cache[s];
 			}
 
-			r_string_cache[s] = r_tmpdata.size();
+			r_string_cache[s] = _get_pack_offset(r_tmpdata);
 
 			[[fallthrough]];
 		}
@@ -247,7 +253,7 @@ uint32_t PackedDataContainer::_pack(const Variant &p_data, Vector<uint8_t> &r_tm
 		case Variant::PACKED_VECTOR4_ARRAY:
 		case Variant::STRING_NAME:
 		case Variant::NODE_PATH: {
-			uint32_t pos = r_tmpdata.size();
+			uint32_t pos = _get_pack_offset(r_tmpdata);
 			int len;
 			encode_variant(p_data, nullptr, len, false);
 			r_tmpdata.resize(r_tmpdata.size() + len);
@@ -263,7 +269,7 @@ uint32_t PackedDataContainer::_pack(const Variant &p_data, Vector<uint8_t> &r_tm
 		case Variant::DICTIONARY: {
 			Dictionary d = p_data;
 			//size is known, use sort
-			uint32_t pos = r_tmpdata.size();
+			uint32_t pos = _get_pack_offset(r_tmpdata);
 			int len = d.size();
 			r_tmpdata.resize(r_tmpdata.size() + len * 12 + 8);
 			encode_uint32(TYPE_DICT, &r_tmpdata.write[pos + 0]);
@@ -296,7 +302,7 @@ uint32_t PackedDataContainer::_pack(const Variant &p_data, Vector<uint8_t> &r_tm
 		case Variant::ARRAY: {
 			Array a = p_data;
 			//size is known, use sort
-			uint32_t pos = r_tmpdata.size();
+			uint32_t pos = _get_pack_offset(r_tmpdata);
 			int len = a.size();
 			r_tmpdata.resize(r_tmpdata.size() + len * 4 + 8);
 			encode_uint32(TYPE_ARRAY, &r_tmpdata.write[pos + 0]);
@@ -324,7 +330,8 @@ Error PackedDataContainer::pack(const Variant &p_data) {
 	Vector<uint8_t> tmpdata;
 	HashMap<String, uint32_t> string_cache;
 	_pack(p_data, tmpdata, string_cache);
-	datalen = tmpdata.size();
+	ERR_FAIL_COND_V_MSG(tmpdata.size() > INT32_MAX, ERR_OUT_OF_MEMORY, "PackedDataContainer data must be smaller than 2 GiB.");
+	datalen = static_cast<int>(tmpdata.size());
 	data.resize(tmpdata.size());
 	uint8_t *w = data.ptrw();
 	memcpy(w, tmpdata.ptr(), tmpdata.size());
@@ -333,8 +340,9 @@ Error PackedDataContainer::pack(const Variant &p_data) {
 }
 
 void PackedDataContainer::_set_data(const Vector<uint8_t> &p_data) {
+	ERR_FAIL_COND_MSG(p_data.size() > INT32_MAX, "PackedDataContainer data must be smaller than 2 GiB.");
 	data = p_data;
-	datalen = data.size();
+	datalen = static_cast<int>(data.size());
 }
 
 Vector<uint8_t> PackedDataContainer::_get_data() const {

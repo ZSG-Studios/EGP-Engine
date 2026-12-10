@@ -127,8 +127,8 @@ uint64_t FileAccessMemory::get_buffer(uint8_t *p_dst, uint64_t p_length) const {
 		return 0;
 	}
 
-	ERR_FAIL_NULL_V(p_dst, -1);
-	ERR_FAIL_NULL_V(data, -1);
+	ERR_FAIL_NULL_V(p_dst, UINT64_MAX);
+	ERR_FAIL_NULL_V(data, UINT64_MAX);
 
 	uint64_t left = length - pos;
 	uint64_t read = MIN(p_length, left);

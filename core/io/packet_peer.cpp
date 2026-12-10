@@ -66,7 +66,8 @@ Error PacketPeer::get_packet_buffer(Vector<uint8_t> &r_buffer) {
 }
 
 Error PacketPeer::put_packet_buffer(const Vector<uint8_t> &p_buffer) {
-	int len = p_buffer.size();
+	ERR_FAIL_COND_V_MSG(p_buffer.size() > INT32_MAX, ERR_INVALID_PARAMETER, "Packet must be smaller than 2 GiB.");
+	int len = static_cast<int>(p_buffer.size());
 	if (len == 0) {
 		return OK;
 	}
@@ -274,7 +275,8 @@ Error PacketPeerStream::put_packet(const uint8_t *p_buffer, int p_buffer_size) {
 }
 
 int PacketPeerStream::get_max_packet_size() const {
-	return output_buffer.size();
+	ERR_FAIL_COND_V(output_buffer.size() > INT32_MAX, INT32_MAX);
+	return static_cast<int>(output_buffer.size());
 }
 
 void PacketPeerStream::set_stream_peer(const Ref<StreamPeer> &p_peer) {
@@ -298,7 +300,8 @@ void PacketPeerStream::set_input_buffer_max_size(int p_max_size) {
 }
 
 int PacketPeerStream::get_input_buffer_max_size() const {
-	return input_buffer.size() - 4;
+	ERR_FAIL_COND_V(input_buffer.size() - 4 > INT32_MAX, INT32_MAX);
+	return static_cast<int>(input_buffer.size() - 4);
 }
 
 void PacketPeerStream::set_output_buffer_max_size(int p_max_size) {
@@ -306,13 +309,15 @@ void PacketPeerStream::set_output_buffer_max_size(int p_max_size) {
 }
 
 int PacketPeerStream::get_output_buffer_max_size() const {
-	return output_buffer.size() - 4;
+	ERR_FAIL_COND_V(output_buffer.size() - 4 > INT32_MAX, INT32_MAX);
+	return static_cast<int>(output_buffer.size() - 4);
 }
 
 PacketPeerStream::PacketPeerStream() {
 	int64_t rbsize = GLOBAL_GET("network/limits/packet_peer_stream/max_buffer_po2");
 
-	ring_buffer.resize(rbsize);
+	ERR_FAIL_COND_MSG(rbsize < 0 || rbsize > INT32_MAX, "Invalid network/limits/packet_peer_stream/max_buffer_po2.");
+	ring_buffer.resize(static_cast<int>(rbsize));
 	input_buffer.resize(int64_t(1) << rbsize);
 	output_buffer.resize(int64_t(1) << rbsize);
 }

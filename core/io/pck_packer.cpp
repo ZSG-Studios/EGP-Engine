@@ -37,8 +37,8 @@
 #include "core/object/class_db.h"
 #include "core/version.h"
 
-static int _get_pad(int p_alignment, int p_n) {
-	int rest = p_n % p_alignment;
+static int _get_pad(int p_alignment, uint64_t p_n) {
+	int rest = static_cast<int>(p_n % static_cast<uint64_t>(p_alignment)); // Less than p_alignment.
 	int pad = 0;
 	if (rest > 0) {
 		pad = p_alignment - rest;
@@ -82,7 +82,7 @@ Error PCKPacker::pck_start(const String &p_pck_path, int p_alignment, const Stri
 			}
 			v |= ct;
 		}
-		key.write[i] = v;
+		key.write[i] = static_cast<uint8_t>(v); // Two hex digits.
 	}
 	enc_dir = p_encrypt_directory;
 
@@ -242,8 +242,8 @@ Error PCKPacker::flush(bool p_verbose) {
 		fhead = fae;
 	}
 
-	const int file_num = files.size();
-	for (int i = 0; i < file_num; i++) {
+	const int64_t file_num = files.size();
+	for (int64_t i = 0; i < file_num; i++) {
 		CharString utf8_string = files[i].path.utf8();
 		int string_len = utf8_string.length();
 		int pad = _get_pad(4, string_len);

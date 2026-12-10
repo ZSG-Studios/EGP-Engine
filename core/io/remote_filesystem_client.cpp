@@ -49,7 +49,7 @@ Vector<RemoteFilesystemClient::FileCache> RemoteFilesystemClient::_load_cache_fi
 		return Vector<FileCache>(); // No cache, return empty
 	}
 
-	int version = fa->get_line().to_int();
+	int64_t version = fa->get_line().to_int();
 	if (version != FILESYSTEM_CACHE_VERSION) {
 		return Vector<FileCache>(); // Version mismatch, ignore everything.
 	}
@@ -178,7 +178,7 @@ Error RemoteFilesystemClient::_synchronize_with_server(const String &p_host, int
 	uint8_t password[PASSWORD_LENGTH]; // Send fixed size password, since it's easier and safe to validate.
 	for (int i = 0; i < PASSWORD_LENGTH; i++) {
 		if (i < p_password.length()) {
-			password[i] = p_password[i];
+			password[i] = static_cast<uint8_t>(p_password[i]); // Low byte; the server reads 8-bit chars.
 		} else {
 			password[i] = 0;
 		}
@@ -200,7 +200,7 @@ Error RemoteFilesystemClient::_synchronize_with_server(const String &p_host, int
 		}
 	}
 
-	tcp_client->put_32(tags.size());
+	tcp_client->put_32(static_cast<int32_t>(tags.size())); // A handful of format tags.
 	for (int i = 0; i < tags.size(); i++) {
 		tcp_client->put_utf8_string(tags[i]);
 	}
@@ -225,9 +225,10 @@ Error RemoteFilesystemClient::_synchronize_with_server(const String &p_host, int
 		const int64_t res_len = Compression::compress(file_cache_buffer.ptrw(), (const uint8_t *)cs.ptr(), cs.length(), Compression::MODE_ZSTD);
 		file_cache_buffer.resize(res_len);
 
+		ERR_FAIL_COND_V_MSG(file_cache_buffer.size() > INT32_MAX, ERR_OUT_OF_MEMORY, "Remote Filesystem: File cache list is 2 GiB or larger.");
 		tcp_client->put_32(cs.length()); // Size of buffer uncompressed
-		tcp_client->put_32(file_cache_buffer.size()); // Size of buffer compressed
-		tcp_client->put_data(file_cache_buffer.ptr(), file_cache_buffer.size()); // Buffer
+		tcp_client->put_32(static_cast<int32_t>(file_cache_buffer.size())); // Size of buffer compressed
+		tcp_client->put_data(file_cache_buffer.ptr(), static_cast<int>(file_cache_buffer.size())); // Buffer
 	} else {
 		tcp_client->put_32(0); // No file cache buffer
 	}
@@ -274,9 +275,15 @@ Error RemoteFilesystemClient::_synchronize_with_server(const String &p_host, int
 		}
 
 		uint64_t file_size = tcp_client->get_u64();
-		file_buffer.resize(file_size);
+		if (file_size > INT32_MAX) {
+			ERR_PRINT(vformat("Remote file '%s' is 2 GiB or larger.", file));
+			server_disconnected = true;
+			_remove_file(file);
+			continue;
+		}
+		file_buffer.resize(static_cast<uint32_t>(file_size));
 
-		err = tcp_client->get_data(file_buffer.ptr(), file_size);
+		err = tcp_client->get_data(file_buffer.ptr(), static_cast<int>(file_size));
 		if (err != OK) {
 			ERR_PRINT(vformat("Error retrieving file from remote filesystem: '%s'.", file));
 			server_disconnected = true;

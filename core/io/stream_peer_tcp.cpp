@@ -55,7 +55,7 @@ Error StreamPeerTCP::bind(int p_port, const IPAddress &p_host) {
 	}
 	RETURN_IF_ERROR(_sock->open(NetSocket::Family::INET, NetSocket::TYPE_TCP, ip_type));
 	_sock->set_blocking_enabled(false);
-	NetSocket::Address addr(p_host, p_port);
+	NetSocket::Address addr(p_host, static_cast<uint16_t>(p_port)); // Checked above.
 	return _sock->bind(addr);
 }
 
@@ -73,7 +73,7 @@ Error StreamPeerTCP::connect_to_host(const IPAddress &p_host, int p_port) {
 
 	timeout = OS::get_singleton()->get_ticks_msec() + (((uint64_t)GLOBAL_GET("network/limits/tcp/connect_timeout_seconds")) * 1000);
 
-	NetSocket::Address addr(p_host, p_port);
+	NetSocket::Address addr(p_host, static_cast<uint16_t>(p_port)); // Checked above.
 	Error err = _sock->connect_to_host(addr);
 
 	if (err == OK) {
