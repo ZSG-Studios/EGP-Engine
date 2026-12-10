@@ -306,7 +306,7 @@ private:
 
 	// Text properties.
 	String ime_text = "";
-	Point2 ime_selection;
+	Point2i ime_selection;
 
 	// Underline effects.
 	struct Underline {
@@ -683,7 +683,7 @@ private:
 		int font_size = 16;
 		Color font_color = Color(1, 1, 1);
 		Color font_readonly_color = Color(1, 1, 1);
-		Color font_placeholder_color = Color(1, 1, 1, 0.6);
+		Color font_placeholder_color = Color(1, 1, 1, 0.6f);
 
 		int outline_size = 0;
 		Color outline_color = Color(1, 1, 1);
