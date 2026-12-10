@@ -93,11 +93,11 @@ bool AudioBusLayout::_get(const StringName &p_name, Variant &r_ret) const {
 	String s = p_name;
 	if (s.begins_with("bus/")) {
 		const int64_t index_raw = s.get_slicec('/', 1).to_int();
-		ERR_FAIL_COND_V(index_raw < 0 || index_raw >= INT32_MAX, false);
-		const int index = static_cast<int>(index_raw);
-		if (index < 0 || index >= buses.size()) {
+		// An index out of range is not a property: no error, as upstream.
+		if (index_raw < 0 || index_raw >= buses.size()) {
 			return false;
 		}
+		const int index = static_cast<int>(index_raw);
 
 		const Bus &bus = buses[index];
 
@@ -117,11 +117,10 @@ bool AudioBusLayout::_get(const StringName &p_name, Variant &r_ret) const {
 			r_ret = bus.send;
 		} else if (what == "effect") {
 			const int64_t which_raw = s.get_slicec('/', 3).to_int();
-			ERR_FAIL_COND_V(which_raw < 0 || which_raw >= INT32_MAX, false);
-			const int which = static_cast<int>(which_raw);
-			if (which < 0 || which >= bus.effects.size()) {
+			if (which_raw < 0 || which_raw >= bus.effects.size()) {
 				return false;
 			}
+			const int which = static_cast<int>(which_raw);
 
 			const Bus::Effect &fx = bus.effects[which];
 
