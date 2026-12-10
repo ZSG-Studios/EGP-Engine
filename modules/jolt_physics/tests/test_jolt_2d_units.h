@@ -135,7 +135,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U3 An empty space steps and its settings a
 		CHECK(scope.server->space_get_contact_count(scope.space) == 0);
 	}
 
-	SUBCASE("Space parameters map to Jolt and read back in pixels") {
+	SUBCASE("Space parameters are kept and read back in pixels") {
 		// contact_max_separation maps to no Jolt setting: without speculative contacts there are no separated contacts
 		// for it to limit (COMPAT_OVERLOADS.md, "contact_max_separation has no effect"). It is stored and read back. 2.5
 		// is not the default of 1.5, so the round trip shows.

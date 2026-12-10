@@ -360,10 +360,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	PS2DT::MotionResult recovery_result;
 	const bool recovery_hit = scope.test_motion(stuck_body, Vector2(-60, 0), recovery_result, true);
 	const Vector2 recovery_travel = recovery_result.travel;
+	// The rest query's object, point and normal mean something only when it found one; otherwise they stay empty here.
+	const RID rest_rid = rest_found ? rest.rid : RID();
+	const Vector2 rest_point = rest_found ? rest.point : Vector2();
+	const Vector2 rest_normal = rest_found ? rest.normal : Vector2();
 	CAPTURE(rest_found);
-	CAPTURE(rest.rid);
-	CAPTURE(rest.point);
-	CAPTURE(rest.normal);
+	CAPTURE(rest_rid);
+	CAPTURE(rest_point);
+	CAPTURE(rest_normal);
 	CAPTURE(shapes_found);
 	CAPTURE(recovery_hit);
 	CAPTURE(recovery_travel);
@@ -372,7 +376,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	const Vector2 travel = result.travel;
 	CAPTURE(hit);
 	CAPTURE(travel);
-	REQUIRE_OR_RETURN(scope.test_motion(stuck_body, Vector2(-60, 0), result), "The motion test reported no collision.");
+	REQUIRE_OR_RETURN(hit, "The motion test reported no collision.");
 	CHECK(result.collider == box);
 	CHECK(result.travel.x >= real_t(0.0));
 	CHECK(is_near(result.travel.y, real_t(0.0), real_t(0.01)));

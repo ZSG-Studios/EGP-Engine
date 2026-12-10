@@ -194,9 +194,10 @@ TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two c
 	//   overlap. Against the right box, that is its vertical face while the moving box's leading edge is less than the
 	//   resting depth (about 0.27 px in Godot, 0.3 px here) past the seam, which stops the box, and its top otherwise.
 	//   From x = -60 the leading edge reaches the seam exactly at step 3, so a few ulps decide it (EGP-Review r105). From
-	//   x = -58 at 1000 px/s it is sampled at -48 + 50k / 3: at -13.67 it does not reach the right box, and at 2.0 it
-	//   overlaps it 2 px across and only the resting depth down, so the top wins. The trailing edge leaves the left box
-	//   1.33 px past its corner, also wider than the resting depth. So Godot does not stop it.
+	//   x = -58 at 1000 px/s its leading edge is sampled at -48 + 50k / 3: at -14.67 it does not reach the right box,
+	//   and at 2.0 it overlaps it 2 px across and only the resting depth down, so the top wins. At the next sample,
+	//   18.67, its trailing edge is still 1.33 px over the left box, also wider than the resting depth, so the left
+	//   box's top wins there. So Godot does not stop it.
 	//   Godot does stop a box whose leading edge is sampled within the resting depth past a seam; this subcase only
 	//   avoids those positions, and claims nothing for others.
 	// The bounds leave room only for rounding.

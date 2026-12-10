@@ -347,10 +347,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 	}
 
 	SUBCASE("A ray inside a slope pushes its body along the slope's normal with slide_on_slope, and back along the ray without") {
-		// GodotCollisionSolver2D::solve_separation_ray (godot_collision_solver_2d.cpp:79-128 before 858acc2f0): with
+		// GodotCollisionSolver2D::solve_separation_ray (godot_collision_solver_2d.cpp:79-136 before 858acc2f0): with
 		// slide_on_slope the contact runs along the surface normal, without it along the ray. With no gravity, the body
-		// moves out of the slope in that direction. The ray ends 2 px below the surface, 1.73 px deep along the normal,
-		// past the penetration slop.
+		// moves out of the slope in that direction. The ray ends 2 px inside the surface, along the ray; with slide_on_slope
+		// upstream puts that whole length along the normal (support_A + |B - A| * n, :123-126). Both are past the
+		// penetration slop.
 		const real_t surface_y = real_t(100.0) - real_t(20.0) / Math::cos(real_t(Math::PI / 6.0));
 		const Vector2 start(real_t(0.0), surface_y - real_t(48.0));
 		const Vector2 surface_normal = slope_transform.basis_xform(Vector2(0, -1)).normalized();
