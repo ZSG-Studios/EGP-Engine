@@ -341,8 +341,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's fo
 			bodies.push_back(body);
 		}
 
-		// Two steps: the area reaches a body in the step they first overlap and acts from the next one, as in Godot, where
-		// GodotAreaPair2D::setup adds it after integrate_forces. The bodies move about 0.15 px meanwhile.
+		// Two steps: the area reaches a body in the step they first overlap and acts from the next one, as in Godot.
+		// GodotStep2D::step runs GodotBody2D::integrate_forces, which builds the gravity from the body's areas, before
+		// GodotAreaPair2D::pre_solve adds the area with body->add_area. The bodies move about 0.15 px meanwhile.
 		scope.step(2);
 
 		for (uint32_t i = 0; i < bodies.size(); i++) {
