@@ -51,6 +51,7 @@ void initialize_logs() {
 void cleanup_logs() {
 	ProjectSettings::get_singleton()->set_setting("application/config/name", "godot_tests");
 	Ref<DirAccess> dir = DirAccess::open("user://logs");
+	REQUIRE_OR_RETURN(dir.is_valid(), "The log folder opened.");
 	dir->list_dir_begin();
 	String file = dir->get_next();
 	while (file != "") {
@@ -66,6 +67,9 @@ void cleanup_logs() {
 TEST_CASE("[Logger][RotatedFileLogger] Creates the first log file and logs on it") {
 	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
+	// Removes the logs even if a REQUIRE_OR_RETURN ends the test early. It is declared after app_name_guard, so it runs
+	// while user:// still points where the logs were written.
+	TestScopeExit remove_logs([] { cleanup_logs(); });
 
 	String waiting_for_godot = "Waiting for Godot";
 	RotatedFileLogger logger("user://logs/godot.log");
@@ -74,13 +78,13 @@ TEST_CASE("[Logger][RotatedFileLogger] Creates the first log file and logs on it
 	Error err = Error::OK;
 	Ref<FileAccess> log = FileAccess::open("user://logs/godot.log", FileAccess::READ, &err);
 	CHECK_EQ(err, Error::OK);
+	REQUIRE_OR_RETURN(log.is_valid(), "The log file opened.");
 	CHECK_EQ(log->get_as_text(), waiting_for_godot);
-
-	cleanup_logs();
 }
 
 void get_log_files(Vector<String> &log_files) {
 	Ref<DirAccess> dir = DirAccess::open("user://logs");
+	REQUIRE_OR_RETURN(dir.is_valid(), "The log folder opened.");
 	dir->list_dir_begin();
 	String file = dir->get_next();
 	while (file != "") {
@@ -118,7 +122,7 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 
 	Vector<String> log_files;
 	get_log_files(log_files);
-	CHECK_MESSAGE(log_files.size() == number_of_files, "Did not rotate all files");
+	REQUIRE_OR_RETURN(log_files.size() == number_of_files, "Did not rotate all files");
 
 	for (int i = 0; i < log_files.size(); i++) {
 		Error err = Error::OK;
@@ -139,7 +143,7 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 
 	log_files.clear();
 	get_log_files(log_files);
-	CHECK_MESSAGE(log_files.size() == number_of_files, "Did not remove old log file");
+	REQUIRE_OR_RETURN(log_files.size() == number_of_files, "Did not remove old log file");
 
 	for (int i = 0; i < log_files.size(); i++) {
 		Error err = Error::OK;
@@ -152,6 +156,9 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 TEST_CASE("[Logger][CompositeLogger] Logs the same into multiple loggers") {
 	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
+	// Removes the logs even if a REQUIRE_OR_RETURN ends the test early. It is declared after app_name_guard, so it runs
+	// while user:// still points where the logs were written.
+	TestScopeExit remove_logs([] { cleanup_logs(); });
 
 	Vector<Logger *> all_loggers;
 	all_loggers.push_back(memnew(RotatedFileLogger("user://logs/godot_logger_1.log", 1)));
@@ -164,12 +171,12 @@ TEST_CASE("[Logger][CompositeLogger] Logs the same into multiple loggers") {
 	Error err = Error::OK;
 	Ref<FileAccess> log = FileAccess::open("user://logs/godot_logger_1.log", FileAccess::READ, &err);
 	CHECK_EQ(err, Error::OK);
+	REQUIRE_OR_RETURN(log.is_valid(), "The log file opened.");
 	CHECK_EQ(log->get_as_text(), waiting_for_godot);
 	log = FileAccess::open("user://logs/godot_logger_2.log", FileAccess::READ, &err);
 	CHECK_EQ(err, Error::OK);
+	REQUIRE_OR_RETURN(log.is_valid(), "The log file opened.");
 	CHECK_EQ(log->get_as_text(), waiting_for_godot);
-
-	cleanup_logs();
 }
 
 } // namespace TestLogger

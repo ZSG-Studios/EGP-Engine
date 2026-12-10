@@ -205,8 +205,8 @@ TEST_CASE("[TCPServer] When stopped shouldn't accept new connections") {
 
 	Ref<StreamPeerTCP> new_client;
 	{
-		// Make sure the client times out in less than the wait time. The guard puts the timeout back, even if a
-		// REQUIRE in create_client ends the test.
+		// Make sure the client times out in less than the wait time. The guard puts the timeout back at the end of this
+		// block, whatever create_client returns.
 		TestProjectSettingGuard timeout_guard("network/limits/tcp/connect_timeout_seconds");
 		ProjectSettings::get_singleton()->set_setting("network/limits/tcp/connect_timeout_seconds", 1);
 		new_client = create_client(LOCALHOST, PORT);

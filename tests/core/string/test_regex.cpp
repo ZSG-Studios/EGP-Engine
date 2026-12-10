@@ -45,7 +45,7 @@ TEST_CASE("[RegEx] Initialization") {
 	CHECK(re1.get_group_count() == 1);
 
 	PackedStringArray names = re1.get_names();
-	CHECK(names.size() == 1);
+	REQUIRE_OR_RETURN(names.size() == 1, "The pattern has one named group.");
 	CHECK(names[0] == "vowel");
 
 	RegEx re2;
@@ -57,7 +57,7 @@ TEST_CASE("[RegEx] Initialization") {
 	CHECK(re1.get_group_count() == re2.get_group_count());
 
 	names = re2.get_names();
-	CHECK(names.size() == 1);
+	REQUIRE_OR_RETURN(names.size() == 1, "The pattern has one named group.");
 	CHECK(names[0] == "vowel");
 }
 
@@ -92,7 +92,7 @@ TEST_CASE("[RegEx] Searching") {
 	CHECK(match.is_null());
 
 	const Array all_results = re.search_all(s);
-	CHECK(all_results.size() == 2);
+	REQUIRE_OR_RETURN(all_results.size() == 2, "search_all() found the expected number of matches.");
 	match = all_results[0];
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_string(0) == "ea");
@@ -213,7 +213,7 @@ TEST_CASE("[RegEx] Number Expression") {
 	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Array number_match = re.search_all(test);
 
-	CHECK(number_match.size() == 5);
+	REQUIRE_OR_RETURN(number_match.size() == 5, "search_all() found the expected number of matches.");
 
 	Ref<RegExMatch> number = number_match[0];
 	CHECK(number->get_string(0) == "2.5e-3");
@@ -239,7 +239,7 @@ TEST_CASE("[RegEx] Invalid end position") {
 	CHECK(match->get_string(0) == "o");
 
 	const Array all_results = re.search_all(s, 0, 10);
-	CHECK(all_results.size() == 2);
+	REQUIRE_OR_RETURN(all_results.size() == 2, "search_all() found the expected number of matches.");
 	match = all_results[0];
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_string(0) == String("o"));
@@ -288,7 +288,7 @@ TEST_CASE("[RegEx] Asterisk search all") {
 	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match;
 	const Array all_results = re.search_all(s);
-	CHECK(all_results.size() == 13);
+	REQUIRE_OR_RETURN(all_results.size() == 13, "search_all() found the expected number of matches.");
 
 	match = all_results[0];
 	CHECK(match->get_string(0) == "");
@@ -326,7 +326,7 @@ TEST_CASE("[RegEx] Lookahead groups empty matches") {
 	CHECK(match->get_string(1) == "12");
 
 	const Array all_results = re.search_all(s);
-	CHECK(all_results.size() == 2);
+	REQUIRE_OR_RETURN(all_results.size() == 2, "search_all() found the expected number of matches.");
 
 	match = all_results[0];
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
@@ -356,7 +356,7 @@ TEST_CASE("[RegEx] Simple lookbehind search all") {
 	RegEx re("(?<=a)b");
 	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	const Array all_results = re.search_all(s);
-	CHECK(all_results.size() == 4);
+	REQUIRE_OR_RETURN(all_results.size() == 4, "search_all() found the expected number of matches.");
 
 	Ref<RegExMatch> match = all_results[0];
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
@@ -387,7 +387,7 @@ TEST_CASE("[RegEx] Lookbehind groups empty matches") {
 	Ref<RegExMatch> match;
 
 	const Array all_results = re.search_all(s);
-	CHECK(all_results.size() == 3);
+	REQUIRE_OR_RETURN(all_results.size() == 3, "search_all() found the expected number of matches.");
 
 	match = all_results[0];
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");

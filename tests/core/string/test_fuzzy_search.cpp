@@ -82,10 +82,11 @@ Vector<String> load_test_data() {
 TEST_CASE("[FuzzySearch] Test fuzzy search results") {
 	FuzzySearch search;
 	Vector<String> targets = load_test_data();
+	REQUIRE_OR_RETURN(!targets.is_empty(), "The test data loaded.");
 
 	for (FuzzySearchTestCase test_case : test_cases) {
 		Vector<Ref<FuzzySearchMatch>> results = search.search_all(test_case.query, targets);
-		CHECK_GT(results.size(), 0);
+		REQUIRE_OR_RETURN(results.size() > 0, "The search found a match.");
 		CHECK_EQ(results[0]->get_target(), test_case.expected);
 	}
 }

@@ -159,6 +159,7 @@ antiAliasing=false
 )");
 
 	Ref<FileAccess> file = FileAccess::open(config_path, FileAccess::READ);
+	REQUIRE_OR_RETURN(file.is_valid(), "The saved configuration file opened.");
 	CHECK_MESSAGE(file->get_as_utf8_string() == contents,
 			"The saved configuration file should match the expected format.");
 }

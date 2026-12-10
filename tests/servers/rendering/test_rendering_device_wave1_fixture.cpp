@@ -182,8 +182,16 @@ struct Fixture {
   // loader's default search does not find it).
   REQUIRE_OR_RETURN(real_context.initialize() == OK, "The Vulkan context did not initialize: is a Vulkan driver registered for this process?");
   REQUIRE_OR_RETURN(real_context.device_get_count() > 0, "Vulkan found no device: is a Vulkan driver registered for this process?");
-  const auto type = real_context.device_get(0).type;
-  const String found = vformat("device 0 is \"%s\", type %s.", real_context.device_get(0).name, device_type_name(type));
+  // Check the device a RenderingDevice actually picks, not device 0: RenderingDevice::initialize() takes the
+  // highest-scored device (a discrete GPU over an integrated one over a CPU), so with lavapipe next to a GPU, device 0
+  // says nothing about where the cases run. A probe device is made here and destroyed before any check.
+  context = &real_context;
+  RenderingDevice *probe = create(1024 * 1024, 256 * 1024);
+  REQUIRE_OR_RETURN(probe != nullptr, "No RenderingDevice could be created on this Vulkan context.");
+  const RenderingContextDriver::DeviceType type = static_cast<RenderingContextDriver::DeviceType>(probe->get_device_type());
+  const String device_name = probe->get_device_name();
+  destroy(probe);
+  const String found = vformat("the RenderingDevice picked \"%s\", type %s.", device_name, device_type_name(type));
   if (software) {
    REQUIRE_OR_RETURN(type == RenderingContextDriver::DEVICE_TYPE_CPU, "Software Vulkan mode needs a CPU device (lavapipe), but " + found);
   } else {
@@ -193,13 +201,12 @@ struct Fixture {
   // The device type above proves which driver was picked. VK_DRIVER_FILES, when set, records how the driver was pinned.
   const String driver_files = OS::get_singleton()->get_environment("VK_DRIVER_FILES");
   print_line(String("EGP_WAVE1_VK_DRIVER_FILES ") + (driver_files.is_empty() ? String("<unset>") : driver_files));
-  print_line(String(software ? "EGP_WAVE1_SOFTWARE_VULKAN device=" : "EGP_WAVE1_PHYSICAL_VULKAN device=") + real_context.device_get(0).name);
-  context = &real_context;
+  print_line(String(software ? "EGP_WAVE1_SOFTWARE_VULKAN device=" : "EGP_WAVE1_PHYSICAL_VULKAN device=") + device_name);
   install_harness(create, drain, destroy, shutdown, flushes);
   ready = true;
  }
- // Also right when ready is false: the harness and context were then never set, clearing them changes nothing, and
- // the Vulkan context driver's destructor skips what initialize() did not create.
+ // Also right when ready is false: the harness was then never installed, the context pointer (set before the probe)
+ // is cleared, and the Vulkan context driver's destructor skips what initialize() did not create.
  ~Fixture() { install_harness(nullptr, nullptr, nullptr, nullptr, nullptr); context = nullptr; }
 };
 // Size zero retains the public whole-buffer sentinel; it is not a tail request.

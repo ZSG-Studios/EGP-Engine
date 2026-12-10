@@ -52,7 +52,7 @@ TEST_CASE("[PCKPacker] Pack an empty PCK file") {
 
 	Error err;
 	Ref<FileAccess> f = FileAccess::open(output_pck_path, FileAccess::READ, &err);
-	CHECK_MESSAGE(
+	REQUIRE_OR_RETURN(
 			err == OK,
 			"The generated empty PCK file should be opened successfully.");
 	CHECK_MESSAGE(
@@ -109,7 +109,7 @@ TEST_CASE("[PCKPacker] Pack a PCK file with some files and directories") {
 
 	Error err;
 	Ref<FileAccess> f = FileAccess::open(output_pck_path, FileAccess::READ, &err);
-	CHECK_MESSAGE(
+	REQUIRE_OR_RETURN(
 			err == OK,
 			"The generated non-empty PCK file should be opened successfully.");
 	CHECK_MESSAGE(
