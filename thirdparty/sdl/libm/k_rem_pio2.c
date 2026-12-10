@@ -172,7 +172,7 @@ int32_t attribute_hidden __kernel_rem_pio2(const double *x, double *y, int e0, i
     /* set up f[0] to f[jx+jk] where f[jx+jk] = ipio2[jv+jk] */
 	j = jv-jx; m = jx+jk;
 	for(i=0;i<=m;i++,j++) f[i] = (j<0)? zero : (double) ipio2[j];
-	if ((m+1) < SDL_arraysize(f)) {
+	if ((m+1) < (int)SDL_arraysize(f)) {
 	    SDL_memset(&f[m+1], 0, sizeof (f) - ((m+1) * sizeof (f[0])));
 	}
 
@@ -190,7 +190,7 @@ recompute:
 	    iq[i] =  (int32_t)(z-two24*fw);
 	    z     =  q[j-1]+fw;
 	}
-	if (jz < SDL_arraysize(iq)) {
+	if (jz < (int)SDL_arraysize(iq)) {
 	    SDL_memset(&iq[jz], 0, sizeof (iq) - (jz * sizeof (iq[0])));
 	}
 

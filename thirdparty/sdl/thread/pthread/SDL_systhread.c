@@ -82,8 +82,8 @@ static bool checked_setname = false;
 static int (*ppthread_setname_np)(pthread_t, const char *) = NULL;
 #endif
 bool SDL_SYS_CreateThread(SDL_Thread *thread,
-                          SDL_FunctionPointer pfnBeginThread,
-                          SDL_FunctionPointer pfnEndThread)
+                          SDL_FunctionPointer,
+                          SDL_FunctionPointer)
 {
     pthread_attr_t type;
 

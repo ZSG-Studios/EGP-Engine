@@ -148,7 +148,7 @@ static SDL_InitState SDL_objects_init;
 static SDL_HashTable *SDL_objects;
 bool SDL_object_validation = true;
 
-static void SDLCALL SDL_InvalidParamChecksChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_InvalidParamChecksChanged(void *, [[maybe_unused]] const char *name, const char *, const char *hint)
 {
     bool validation_enabled = true;
 
@@ -171,12 +171,12 @@ static void SDLCALL SDL_InvalidParamChecksChanged(void *userdata, const char *na
     SDL_object_validation = validation_enabled;
 }
 
-static Uint32 SDLCALL SDL_HashObject(void *unused, const void *key)
+static Uint32 SDLCALL SDL_HashObject(void *, const void *key)
 {
     return (Uint32)(uintptr_t)key;
 }
 
-static bool SDL_KeyMatchObject(void *unused, const void *a, const void *b)
+static bool SDL_KeyMatchObject(void *, const void *a, const void *b)
 {
     return (a == b);
 }
@@ -220,7 +220,7 @@ typedef struct GetOneObjectData
     int num_objects;
 } GetOneObjectData;
 
-static bool SDLCALL GetOneObject(void *userdata, const SDL_HashTable *table, const void *object, const void *object_type)
+static bool SDLCALL GetOneObject(void *userdata, const SDL_HashTable *, const void *object, const void *object_type)
 {
     GetOneObjectData *data = (GetOneObjectData *) userdata;
     if ((SDL_ObjectType)(uintptr_t)object_type == data->type) {
@@ -240,7 +240,7 @@ int SDL_GetObjects(SDL_ObjectType type, void **objects, int count)
     return data.num_objects;
 }
 
-static bool SDLCALL LogOneLeakedObject(void *userdata, const SDL_HashTable *table, const void *object, const void *object_type)
+static bool SDLCALL LogOneLeakedObject(void *, const SDL_HashTable *, const void *object, const void *object_type)
 {
     const char *type = "unknown object";
     switch ((SDL_ObjectType)(uintptr_t)object_type) {

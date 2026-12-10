@@ -555,7 +555,7 @@ static Uint32 tick_denominator_ms;
 #define HAVE_TIME_BEGIN_PERIOD
 #endif
 
-static void SDL_SetSystemTimerResolutionMS(int period)
+static void SDL_SetSystemTimerResolutionMS([[maybe_unused]] int period)
 {
 #ifdef HAVE_TIME_BEGIN_PERIOD
     static int timer_period = 0;
@@ -574,7 +574,7 @@ static void SDL_SetSystemTimerResolutionMS(int period)
 #endif // HAVE_TIME_BEGIN_PERIOD
 }
 
-static void SDLCALL SDL_TimerResolutionChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_TimerResolutionChanged(void *, const char *, const char *oldValue, const char *hint)
 {
     int period;
 

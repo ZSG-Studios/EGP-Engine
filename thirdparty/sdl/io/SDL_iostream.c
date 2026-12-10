@@ -381,7 +381,7 @@ typedef struct IOStreamFDData
     bool autoclose;
 } IOStreamFDData;
 
-static int SDL_fdatasync(int fd)
+static int SDL_fdatasync([[maybe_unused]] int fd)
 {
     int result = 0;
 
@@ -431,7 +431,7 @@ static size_t SDLCALL fd_read(void *userdata, void *ptr, size_t size, SDL_IOStat
     } while ((bytes < 0) && (errno == EINTR));
 
     ssize_t result = bytes;
-    if ((bytes > 0) && (bytes < size)) {   // was it a short read, EOF, or error?
+    if ((bytes > 0) && ((size_t)bytes < size)) {   // was it a short read, EOF, or error?
         // try to read the difference, so we can rule out a short read.
         do {
             result = read(iodata->fd, ((Uint8 *) ptr) + bytes, size - bytes);
@@ -456,7 +456,7 @@ static size_t SDLCALL fd_read(void *userdata, void *ptr, size_t size, SDL_IOStat
         }
     } else if (result == 0) {
         *status = SDL_IO_STATUS_EOF;
-    } else if (result < size) {
+    } else if ((size_t)result < size) {
         *status = SDL_IO_STATUS_NOT_READY;
     }
     return (size_t)bytes;
@@ -471,7 +471,7 @@ static size_t SDLCALL fd_write(void *userdata, const void *ptr, size_t size, SDL
     } while ((bytes < 0) && (errno == EINTR));
 
     ssize_t result = bytes;
-    if ((bytes > 0) && (bytes < size)) {   // was it a short write, or error?
+    if ((bytes > 0) && ((size_t)bytes < size)) {   // was it a short write, or error?
         // try to write the difference, so we can rule out a short read.
         do {
             result = write(iodata->fd, ((Uint8 *) ptr) + bytes, size - bytes);
@@ -494,14 +494,14 @@ static size_t SDLCALL fd_write(void *userdata, const void *ptr, size_t size, SDL
         if (bytes < 0) {
             bytes = 0;
         }
-    } else if (result < size) {
+    } else if ((size_t)result < size) {
         *status = SDL_IO_STATUS_NOT_READY;
     }
 
     return (size_t)bytes;
 }
 
-static bool SDLCALL fd_flush(void *userdata, SDL_IOStatus *status)
+static bool SDLCALL fd_flush(void *userdata, SDL_IOStatus *)
 {
     IOStreamFDData *iodata = (IOStreamFDData *) userdata;
     int result;
@@ -1264,7 +1264,7 @@ void *SDL_LoadFile_IO(SDL_IOStream *src, size_t *datasize, bool closeio)
         size = FILE_CHUNK_SIZE;
         loading_chunks = true;
     }
-    if (size >= SDL_SIZE_MAX - 1) {
+    if ((Uint64)size >= SDL_SIZE_MAX - 1) {
         goto done;
     }
     data = (char *)SDL_malloc((size_t)(size + 1));
@@ -1277,7 +1277,7 @@ void *SDL_LoadFile_IO(SDL_IOStream *src, size_t *datasize, bool closeio)
         if (loading_chunks) {
             if ((size_total + FILE_CHUNK_SIZE) > size) {
                 size = (size_total + FILE_CHUNK_SIZE);
-                if (size >= SDL_SIZE_MAX - 1) {
+                if ((Uint64)size >= SDL_SIZE_MAX - 1) {
                     newdata = NULL;
                 } else {
                     newdata = (char *)SDL_realloc(data, (size_t)(size + 1));

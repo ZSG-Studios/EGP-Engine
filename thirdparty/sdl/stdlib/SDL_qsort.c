@@ -476,7 +476,7 @@ static void qsort_r_words(void *base, size_t nmemb,
 
   first=(char*)base; last=first+(nmemb-1)*WORD_BYTES;
 
-  if (last-first>=TRUNC_words) {
+  if (last-first>=(ptrdiff_t)(TRUNC_words)) {
     char *ffirst=first, *llast=last;
     while (1) {
 #ifdef DEBUG_QSORT

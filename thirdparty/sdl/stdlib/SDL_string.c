@@ -395,7 +395,7 @@ static size_t SDL_ScanUnsignedLongLongInternal(const char *text, int count, int 
             } else {
                 break;
             }
-            if (value != 0 && radix > ullong_max / value) {
+            if (value != 0 && (unsigned long long)radix > ullong_max / value) {
                 overflow = true;
             } else {
                 value *= radix;
@@ -487,7 +487,7 @@ static size_t SDL_ScanUnsignedLongLongInternalW(const wchar_t *text, int count, 
             } else {
                 break;
             }
-            if (value != 0 && radix > ullong_max / value) {
+            if (value != 0 && (unsigned long long)radix > ullong_max / value) {
                 overflow = true;
             } else {
                 value *= radix;
@@ -2384,7 +2384,7 @@ int SDL_vswprintf(SDL_OUT_Z_CAP(maxlen) wchar_t *text, size_t maxlen, const wcha
     char *utf8buf;
     int result;
 
-    if (utf8len < sizeof (tinybuf)) {   // whole thing fit in the stack buffer, just use that copy.
+    if ((size_t)utf8len < sizeof (tinybuf)) {   // whole thing fit in the stack buffer, just use that copy.
         utf8buf = tinybuf;
     } else {  // didn't fit in the stack buffer, allocate the needed space and run it again.
         utf8buf = smallbuf = SDL_small_alloc(char, utf8len + 1, &isstack);

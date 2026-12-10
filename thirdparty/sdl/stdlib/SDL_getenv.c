@@ -152,7 +152,7 @@ SDL_Environment *SDL_CreateEnvironment(bool populated)
     return env;
 }
 
-const char *SDL_GetEnvironmentVariable(SDL_Environment *env, const char *name)
+const char *SDL_GetEnvironmentVariable([[maybe_unused]] SDL_Environment *env, const char *name)
 {
 #if defined(SDL_PLATFORM_LINUX) || defined(SDL_PLATFORM_MACOS) || defined(SDL_PLATFORM_FREEBSD)
     return getenv(name);
@@ -185,7 +185,7 @@ typedef struct CountEnvStringsData
     size_t length;
 } CountEnvStringsData;
 
-static bool SDLCALL CountEnvStrings(void *userdata, const SDL_HashTable *table, const void *key, const void *value)
+static bool SDLCALL CountEnvStrings(void *userdata, const SDL_HashTable *, const void *key, const void *value)
 {
     CountEnvStringsData *data = (CountEnvStringsData *) userdata;
     data->length += SDL_strlen((const char *) key) + 1 + SDL_strlen((const char *) value) + 1;
@@ -200,7 +200,7 @@ typedef struct CopyEnvStringsData
     size_t count;
 } CopyEnvStringsData;
 
-static bool SDLCALL CopyEnvStrings(void *userdata, const SDL_HashTable *table, const void *vkey, const void *vvalue)
+static bool SDLCALL CopyEnvStrings(void *userdata, const SDL_HashTable *, const void *vkey, const void *vvalue)
 {
     CopyEnvStringsData *data = (CopyEnvStringsData *) userdata;
     const char *key = (const char *) vkey;
@@ -253,7 +253,7 @@ char **SDL_GetEnvironmentVariables(SDL_Environment *env)
     return result;
 }
 
-bool SDL_SetEnvironmentVariable(SDL_Environment *env, const char *name, const char *value, bool overwrite)
+bool SDL_SetEnvironmentVariable([[maybe_unused]] SDL_Environment *env, const char *name, const char *value, bool overwrite)
 {
 #if defined(SDL_PLATFORM_LINUX) || defined(SDL_PLATFORM_MACOS) || defined(SDL_PLATFORM_FREEBSD)
     return setenv(name, value, overwrite);
@@ -298,7 +298,7 @@ bool SDL_SetEnvironmentVariable(SDL_Environment *env, const char *name, const ch
 #endif
 }
 
-bool SDL_UnsetEnvironmentVariable(SDL_Environment *env, const char *name)
+bool SDL_UnsetEnvironmentVariable([[maybe_unused]] SDL_Environment *env, const char *name)
 {
 #if defined(SDL_PLATFORM_LINUX) || defined(SDL_PLATFORM_MACOS) || defined(SDL_PLATFORM_FREEBSD)
     return unsetenv(name);

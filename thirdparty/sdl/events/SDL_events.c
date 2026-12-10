@@ -238,7 +238,7 @@ static void SDL_UnlinkTemporaryMemoryEntry(SDL_TemporaryMemoryState *state, SDL_
     entry->next = NULL;
 }
 
-static void SDL_FreeTemporaryMemoryEntry(SDL_TemporaryMemoryState *state, SDL_TemporaryMemory *entry, bool free_data)
+static void SDL_FreeTemporaryMemoryEntry(SDL_TemporaryMemoryState *, SDL_TemporaryMemory *entry, bool free_data)
 {
     if (free_data) {
         SDL_free(entry->memory);
@@ -408,7 +408,7 @@ void SDL_FreeTemporaryMemory(void)
 
 static bool SDL_update_joysticks = true;
 
-static void SDLCALL SDL_AutoUpdateJoysticksChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_AutoUpdateJoysticksChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_update_joysticks = SDL_GetStringBoolean(hint, true);
 }
@@ -419,14 +419,14 @@ static void SDLCALL SDL_AutoUpdateJoysticksChanged(void *userdata, const char *n
 
 static bool SDL_update_sensors = true;
 
-static void SDLCALL SDL_AutoUpdateSensorsChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_AutoUpdateSensorsChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_update_sensors = SDL_GetStringBoolean(hint, true);
 }
 
 #endif // !SDL_SENSOR_DISABLED
 
-static void SDLCALL SDL_PollSentinelChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_PollSentinelChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_SetEventEnabled(SDL_EVENT_POLL_SENTINEL, SDL_GetStringBoolean(hint, true));
 }
@@ -439,7 +439,7 @@ static void SDLCALL SDL_PollSentinelChanged(void *userdata, const char *name, co
  */
 static int SDL_EventLoggingVerbosity = 0;
 
-static void SDLCALL SDL_EventLoggingChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_EventLoggingChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_EventLoggingVerbosity = (hint && *hint) ? SDL_clamp(SDL_atoi(hint), 0, 3) : 0;
 }
@@ -983,7 +983,7 @@ void SDL_StopEventLoop(void)
     SDL_SetAtomicInt(&SDL_sentinel_pending, 0);
 
     // Clear disabled event state
-    for (i = 0; i < SDL_arraysize(SDL_disabled_events); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_disabled_events); ++i) {
         SDL_free(SDL_disabled_events[i]);
         SDL_disabled_events[i] = NULL;
     }

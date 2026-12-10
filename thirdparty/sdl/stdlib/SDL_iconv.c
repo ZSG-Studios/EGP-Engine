@@ -206,7 +206,7 @@ SDL_iconv_t SDL_iconv_open(const char *tocode, const char *fromcode)
     if (!tocode || !*tocode) {
         tocode = getlocale(tocode_buffer, sizeof(tocode_buffer));
     }
-    for (i = 0; i < SDL_arraysize(encodings); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(encodings); ++i) {
         if (SDL_strcasecmp(fromcode, encodings[i].name) == 0) {
             src_fmt = encodings[i].format;
             if (dst_fmt != ENCODING_UNKNOWN) {

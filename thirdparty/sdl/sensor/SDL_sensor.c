@@ -142,7 +142,7 @@ bool SDL_InitSensors(void)
     SDL_sensors_initialized = true;
 
     status = false;
-    for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
         if (SDL_sensor_drivers[i]->Init()) {
             status = true;
         }
@@ -182,7 +182,7 @@ SDL_SensorID *SDL_GetSensors(int *count)
 
     SDL_LockSensors();
     {
-        for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
             total_sensors += SDL_sensor_drivers[i]->GetCount();
         }
 
@@ -192,7 +192,7 @@ SDL_SensorID *SDL_GetSensors(int *count)
                 *count = total_sensors;
             }
 
-            for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+            for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
                 num_sensors = SDL_sensor_drivers[i]->GetCount();
                 for (device_index = 0; device_index < num_sensors; ++device_index) {
                     SDL_assert(sensor_index < total_sensors);
@@ -223,7 +223,7 @@ static bool SDL_GetDriverAndSensorIndex(SDL_SensorID instance_id, SDL_SensorDriv
     int i, num_sensors, device_index;
 
     if (instance_id > 0) {
-        for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
             num_sensors = SDL_sensor_drivers[i]->GetCount();
             for (device_index = 0; device_index < num_sensors; ++device_index) {
                 SDL_SensorID sensor_id = SDL_sensor_drivers[i]->GetDeviceInstanceID(device_index);
@@ -481,7 +481,7 @@ bool SDL_GetSensorData(SDL_Sensor *sensor, float *data, int num_values)
     {
         CHECK_SENSOR_MAGIC(sensor, false);
 
-        num_values = SDL_min(num_values, SDL_arraysize(sensor->data));
+        num_values = SDL_clamp(num_values, 0, (int)SDL_arraysize(sensor->data));
         SDL_memcpy(data, sensor->data, num_values * sizeof(*data));
     }
     SDL_UnlockSensors();
@@ -549,7 +549,7 @@ void SDL_QuitSensors(void)
     }
 
     // Quit the sensor setup
-    for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
         SDL_sensor_drivers[i]->Quit();
     }
 
@@ -569,7 +569,7 @@ void SDL_SendSensorUpdate(Uint64 timestamp, SDL_Sensor *sensor, Uint64 sensor_ti
     // Allow duplicate events, for things like steps and heartbeats
 
     // Update internal sensor state
-    num_values = SDL_min(num_values, SDL_arraysize(sensor->data));
+    num_values = SDL_clamp(num_values, 0, (int)SDL_arraysize(sensor->data));
     SDL_memcpy(sensor->data, data, num_values * sizeof(*data));
 
     // Post the event, if desired
@@ -578,7 +578,7 @@ void SDL_SendSensorUpdate(Uint64 timestamp, SDL_Sensor *sensor, Uint64 sensor_ti
         event.type = SDL_EVENT_SENSOR_UPDATE;
         event.common.timestamp = timestamp;
         event.sensor.which = sensor->instance_id;
-        num_values = SDL_min(num_values, SDL_arraysize(event.sensor.data));
+        num_values = SDL_clamp(num_values, 0, (int)SDL_arraysize(event.sensor.data));
         SDL_memset(event.sensor.data, 0, sizeof(event.sensor.data));
         SDL_memcpy(event.sensor.data, data, num_values * sizeof(*data));
         event.sensor.sensor_timestamp = sensor_timestamp;
@@ -617,7 +617,7 @@ void SDL_UpdateSensors(void)
     /* this needs to happen AFTER walking the sensor list above, so that any
        dangling hardware data from removed devices can be free'd
      */
-    for (i = 0; i < SDL_arraysize(SDL_sensor_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_sensor_drivers); ++i) {
         SDL_sensor_drivers[i]->Detect();
     }
 

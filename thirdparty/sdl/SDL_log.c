@@ -124,7 +124,7 @@ static int SDL_android_priority[] = {
 SDL_COMPILE_TIME_ASSERT(android_priority, SDL_arraysize(SDL_android_priority) == SDL_LOG_PRIORITY_COUNT);
 #endif // SDL_PLATFORM_ANDROID
 
-static void SDLCALL SDL_LoggingChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_LoggingChanged(void *, const char *, const char *, const char *)
 {
     SDL_ResetLogPriorities();
 }
@@ -196,7 +196,7 @@ void SDL_SetLogPriorities(SDL_LogPriority priority)
         CleanupLogPriorities();
 
         SDL_log_default_priority = priority;
-        for (int i = 0; i < SDL_arraysize(SDL_log_priorities); ++i) {
+        for (int i = 0; i < (int)SDL_arraysize(SDL_log_priorities); ++i) {
             SDL_log_priorities[i] = priority;
         }
     }
@@ -211,7 +211,7 @@ void SDL_SetLogPriority(int category, SDL_LogPriority priority)
 
     SDL_LockMutex(SDL_log_lock);
     {
-        if (category >= 0 && category < SDL_arraysize(SDL_log_priorities)) {
+        if (category >= 0 && category < (int)SDL_arraysize(SDL_log_priorities)) {
             SDL_log_priorities[category] = priority;
         } else {
             for (entry = SDL_loglevels; entry; entry = entry->next) {
@@ -246,13 +246,13 @@ SDL_LogPriority SDL_GetLogPriority(int category)
     // Technically if the priority was set on a different CPU the value might not
     // be visible on this CPU for a while, but in practice it's fast enough that
     // this performance improvement is worthwhile.
-    if (category >= 0 && category < SDL_arraysize(SDL_log_priorities)) {
+    if (category >= 0 && category < (int)SDL_arraysize(SDL_log_priorities)) {
         return SDL_log_priorities[category];
     }
 
     SDL_LockMutex(SDL_log_lock);
     {
-        if (category >= 0 && category < SDL_arraysize(SDL_log_priorities)) {
+        if (category >= 0 && category < (int)SDL_arraysize(SDL_log_priorities)) {
             priority = SDL_log_priorities[category];
         } else {
             for (entry = SDL_loglevels; entry; entry = entry->next) {
@@ -285,7 +285,7 @@ static bool ParseLogCategory(const char *string, size_t length, int *category)
         return true;
     }
 
-    for (i = 0; i < SDL_arraysize(SDL_category_names); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_category_names); ++i) {
         if (SDL_strncasecmp(string, SDL_category_names[i], length) == 0) {
             *category = i;
             return true;
@@ -359,7 +359,7 @@ static void ParseLogPriorities(const char *hint)
             }
             if (ParseLogPriority(value, len, &priority)) {
                 if (category == DEFAULT_CATEGORY) {
-                    for (int i = 0; i < SDL_arraysize(SDL_log_priorities); ++i) {
+                    for (int i = 0; i < (int)SDL_arraysize(SDL_log_priorities); ++i) {
                         if (SDL_log_priorities[i] == SDL_LOG_PRIORITY_INVALID) {
                             SDL_log_priorities[i] = priority;
                         }
@@ -385,7 +385,7 @@ void SDL_ResetLogPriorities(void)
         CleanupLogPriorities();
 
         SDL_log_default_priority = SDL_LOG_PRIORITY_INVALID;
-        for (int i = 0; i < SDL_arraysize(SDL_log_priorities); ++i) {
+        for (int i = 0; i < (int)SDL_arraysize(SDL_log_priorities); ++i) {
             SDL_log_priorities[i] = SDL_LOG_PRIORITY_INVALID;
         }
 
@@ -397,7 +397,7 @@ void SDL_ResetLogPriorities(void)
         if (SDL_log_default_priority == SDL_LOG_PRIORITY_INVALID) {
             SDL_log_default_priority = SDL_LOG_PRIORITY_ERROR;
         }
-        for (int i = 0; i < SDL_arraysize(SDL_log_priorities); ++i) {
+        for (int i = 0; i < (int)SDL_arraysize(SDL_log_priorities); ++i) {
             if (SDL_log_priorities[i] != SDL_LOG_PRIORITY_INVALID) {
                 continue;
             }
@@ -431,7 +431,7 @@ void SDL_ResetLogPriorities(void)
 
 static void CleanupLogPrefixes(void)
 {
-    for (int i = 0; i < SDL_arraysize(SDL_priority_prefixes); ++i) {
+    for (int i = 0; i < (int)SDL_arraysize(SDL_priority_prefixes); ++i) {
         if (SDL_priority_prefixes[i]) {
             SDL_free(SDL_priority_prefixes[i]);
             SDL_priority_prefixes[i] = NULL;
@@ -612,7 +612,7 @@ void SDL_LogMessageV(int category, SDL_LogPriority priority, SDL_PRINTF_FORMAT_S
     }
 
     // If message truncated, allocate and re-render
-    if (len >= sizeof(stack_buf)) {
+    if (len >= (int)sizeof(stack_buf)) {
         if (SDL_size_add_check_overflow(len, 1, &len_plus_term)) {
             // Allocate exactly what we need, including the zero-terminator
             message = (char *)SDL_malloc(len_plus_term);
@@ -663,7 +663,7 @@ enum {
 static HANDLE stderrHandle = NULL;
 #endif
 
-static void SDLCALL SDL_LogOutput(void *userdata, int category, SDL_LogPriority priority,
+static void SDLCALL SDL_LogOutput(void *, [[maybe_unused]] int category, SDL_LogPriority priority,
                                   const char *message)
 {
 #if defined(SDL_PLATFORM_WINDOWS)

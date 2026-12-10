@@ -1038,8 +1038,8 @@ void SDL_SYS_HapticDestroyEffect(SDL_Haptic *haptic, struct haptic_effect *effec
 /*
  * Gets the status of a haptic effect.
  */
-int SDL_SYS_HapticGetEffectStatus(SDL_Haptic *haptic,
-                                  struct haptic_effect *effect)
+int SDL_SYS_HapticGetEffectStatus([[maybe_unused]] SDL_Haptic *haptic,
+                                  [[maybe_unused]] struct haptic_effect *effect)
 {
 #if 0 // Not supported atm.
     struct input_event ie;
@@ -1099,7 +1099,7 @@ bool SDL_SYS_HapticSetAutocenter(SDL_Haptic *haptic, int autocenter)
 /*
  * Pausing is not supported atm by linux.
  */
-bool SDL_SYS_HapticPause(SDL_Haptic *haptic)
+bool SDL_SYS_HapticPause(SDL_Haptic *)
 {
     return SDL_Unsupported();
 }
@@ -1107,7 +1107,7 @@ bool SDL_SYS_HapticPause(SDL_Haptic *haptic)
 /*
  * Unpausing is not supported atm by linux.
  */
-bool SDL_SYS_HapticResume(SDL_Haptic *haptic)
+bool SDL_SYS_HapticResume(SDL_Haptic *)
 {
     return SDL_Unsupported();
 }
