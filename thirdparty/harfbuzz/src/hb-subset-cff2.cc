@@ -915,7 +915,7 @@ struct cff2_private_dict_blend_opset_t : dict_opset_t
 				 const hb_array_t<const number_t> blends,
 				 unsigned n, unsigned i)
   {
-    arg.set_int (static_cast<int> (round (arg.to_real () + param.blend_deltas (blends))));
+    arg.set_int (hb_clamp_to<int> (round (arg.to_real () + param.blend_deltas (blends))));
   }
 
   /* The fold added to a value, error-compensated across the operator: most

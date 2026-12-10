@@ -205,10 +205,10 @@ struct hb_font_t
     float x2 = x1 + em_fscale_x (extents->width);
     float y2 = y1 + em_fscale_y (extents->height);
 
-    extents->x_bearing = static_cast<hb_position_t> (floorf (x1));
-    extents->y_bearing = static_cast<hb_position_t> (floorf (y1));
-    extents->width = static_cast<hb_position_t> (ceilf (x2)) - extents->x_bearing;
-    extents->height = static_cast<hb_position_t> (ceilf (y2)) - extents->y_bearing;
+    extents->x_bearing = hb_clamp_to<hb_position_t> (floorf (x1));
+    extents->y_bearing = hb_clamp_to<hb_position_t> (floorf (y1));
+    extents->width = hb_saturate_sub (hb_clamp_to<hb_position_t> (ceilf (x2)), extents->x_bearing);
+    extents->height = hb_saturate_sub (hb_clamp_to<hb_position_t> (ceilf (y2)), extents->y_bearing);
   }
 
   void synthetic_glyph_extents (hb_glyph_extents_t *extents)
