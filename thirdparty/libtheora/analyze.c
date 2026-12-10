@@ -1278,7 +1278,7 @@ static void oc_mb_activity_fast(oc_enc_ctx *,unsigned,
    values to generate an equivalent effect.*/
 static unsigned oc_mb_masking(unsigned _rd_scale[5],unsigned _rd_iscale[5],
  const ogg_uint16_t _chroma_rd_scale[2],const unsigned _activity[4],
- unsigned _activity_avg,[[maybe_unused]] unsigned _luma,[[maybe_unused]] unsigned _luma_avg){
+ unsigned _activity_avg,unsigned,unsigned){
   unsigned activity_sum;
   unsigned la;
   unsigned lb;

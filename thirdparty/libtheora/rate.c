@@ -17,6 +17,20 @@
 #include <string.h>
 #include "encint.h"
 
+/*Frame counts mix ogg_uint32_t (keyframe_frequency_force, frames_total,
+   frames_left) and int (buf_delay and the scale window).
+  These compare them by value, so a negative int is less than any unsigned
+   count.*/
+static int oc_int_lt_u32(int _a,ogg_uint32_t _b){
+  return _a<0||(ogg_uint32_t)_a<_b;
+}
+
+/*The smaller of an unsigned count and an int.
+  The result is _b or a value smaller than _b, so it fits in an int.*/
+static int oc_mini_u32(ogg_uint32_t _a,int _b){
+  return oc_int_lt_u32(_b,_a)?_b:(int)_a;
+}
+
 /*A rough lookup table for tan(x), 0<=x<pi/2.
   The values are Q12 fixed-point and spaced at 5 degree intervals.
   These decisions are somewhat arbitrary, but sufficient for the 2nd order
@@ -264,7 +278,7 @@ static void oc_enc_rc_reset(oc_enc_ctx *_enc){
      initial level gives us maximum flexibility for over/under-shooting in
      subsequent frames.*/
   _enc->rc.target=(_enc->rc.max+1>>1)+(_enc->rc.bits_per_frame+2>>2)*
-   OC_MINI(_enc->keyframe_frequency_force,(ogg_uint32_t)_enc->rc.buf_delay);
+   oc_mini_u32(_enc->keyframe_frequency_force,_enc->rc.buf_delay);
   _enc->rc.fullness=_enc->rc.target;
   /*Pick exponents and initial scales for quantizer selection.*/
   npixels=_enc->state.info.frame_width*
@@ -301,8 +315,11 @@ static void oc_enc_rc_reset(oc_enc_ctx *_enc){
      time constants.*/
   oc_iir_filter_init(&_enc->rc.scalefilter[0],4,
    oc_q57_to_q24(_enc->rc.log_scale[0]));
-  inter_delay=(_enc->rc.twopass?
-   OC_MAXI(_enc->keyframe_frequency_force,12):(ogg_uint32_t)_enc->rc.buf_delay)>>1;
+  if(_enc->rc.twopass){
+    /*keyframe_frequency_force is at most 1<<31, so half of it fits an int.*/
+    inter_delay=OC_MAXI(_enc->keyframe_frequency_force,12)>>1;
+  }
+  else inter_delay=_enc->rc.buf_delay>>1;
   _enc->rc.inter_count=0;
   /*We clamp the actual inter_delay to a minimum of 10 to work within the range
      of values where later incrementing the delay works as designed.
@@ -361,7 +378,7 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
     _enc->rc.buf_delay=OC_MAXI(_enc->rc.buf_delay,12);
     _enc->rc.max=_enc->rc.bits_per_frame*_enc->rc.buf_delay;
     _enc->rc.target=(_enc->rc.max+1>>1)+(_enc->rc.bits_per_frame+2>>2)*
-     OC_MINI(_enc->keyframe_frequency_force,(ogg_uint32_t)_enc->rc.buf_delay);
+     oc_mini_u32(_enc->keyframe_frequency_force,_enc->rc.buf_delay);
     /*Update the INTER-frame scale filter delay.
       We jump to it immediately if we've already seen enough frames; otherwise
        it is simply set as the new target.*/
@@ -380,8 +397,8 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
     int reset_window;
     buf_delay=_enc->rc.buf_delay;
     reset_window=_enc->rc.frame_metrics==NULL&&(_enc->rc.frames_total[0]==0||
-     (ogg_uint32_t)buf_delay<_enc->rc.frames_total[0]+_enc->rc.frames_total[1]
-     +_enc->rc.frames_total[2]);
+     oc_int_lt_u32(buf_delay,_enc->rc.frames_total[0]+_enc->rc.frames_total[1]
+     +_enc->rc.frames_total[2]));
     cfm=_enc->rc.cframe_metrics;
     /*Only try to resize the frame metrics buffer if a) it's too small and
        b) we were using a finite buffer, or are about to start.*/
@@ -398,9 +415,11 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
         if(_enc->rc.frames_total[0]==0)return;
         /*Otherwise revert to the largest finite buffer previously set, or to
            whole-file buffering if we were still using that.*/
-        _enc->rc.buf_delay=_enc->rc.frame_metrics!=NULL?
-         cfm:(int)(_enc->rc.frames_total[0]+_enc->rc.frames_total[1]
-         +_enc->rc.frames_total[2]);
+        if(_enc->rc.frame_metrics!=NULL)_enc->rc.buf_delay=cfm;
+        else{
+          _enc->rc.buf_delay=oc_mini_u32(_enc->rc.frames_total[0]
+           +_enc->rc.frames_total[1]+_enc->rc.frames_total[2],INT_MAX);
+        }
         oc_enc_rc_resize(_enc);
         return;
       }
@@ -485,7 +504,7 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
          the drop count for VFR content.*/
       next_key_frame=_qti?_enc->keyframe_frequency_force
        -(_enc->state.curframe_num-_enc->state.keyframe_num):0;
-      nframes[0]=(_enc->rc.buf_delay-OC_MINI(next_key_frame,(ogg_uint32_t)_enc->rc.buf_delay)
+      nframes[0]=(_enc->rc.buf_delay-oc_mini_u32(next_key_frame,_enc->rc.buf_delay)
        +_enc->keyframe_frequency_force-1)/_enc->keyframe_frequency_force;
       if(nframes[0]+_qti>1){
         nframes[0]--;
@@ -1075,10 +1094,10 @@ int oc_enc_rc_2pass_in(oc_enc_ctx *_enc,unsigned char *_buf,size_t _bytes){
       else{
         int frames_needed;
         /*We're using a finite buffer:*/
-        frames_needed=OC_MINI((ogg_uint32_t)(_enc->rc.buf_delay-OC_MINI(_enc->rc.buf_delay,
-         _enc->rc.scale_window_end-_enc->rc.scale_window0)),
-         _enc->rc.frames_left[0]+_enc->rc.frames_left[1]
-         -_enc->rc.nframes[0]-_enc->rc.nframes[1]);
+        frames_needed=oc_mini_u32(_enc->rc.frames_left[0]+_enc->rc.frames_left[1]
+         -_enc->rc.nframes[0]-_enc->rc.nframes[1],
+         _enc->rc.buf_delay-OC_MINI(_enc->rc.buf_delay,
+         _enc->rc.scale_window_end-_enc->rc.scale_window0));
         while(frames_needed>0){
           if(!_buf){
             return OC_RC_2PASS_PACKET_SZ*frames_needed
@@ -1113,10 +1132,10 @@ int oc_enc_rc_2pass_in(oc_enc_ctx *_enc,unsigned char *_buf,size_t _bytes){
             _enc->rc.scale_window_end+=m->dup_count+1;
             /*Compute an upper bound on the number of remaining packets needed
                for the current window.*/
-            frames_needed=OC_MINI((ogg_uint32_t)(_enc->rc.buf_delay-OC_MINI(_enc->rc.buf_delay,
-             _enc->rc.scale_window_end-_enc->rc.scale_window0)),
-             _enc->rc.frames_left[0]+_enc->rc.frames_left[1]
-             -_enc->rc.nframes[0]-_enc->rc.nframes[1]);
+            frames_needed=oc_mini_u32(_enc->rc.frames_left[0]+_enc->rc.frames_left[1]
+             -_enc->rc.nframes[0]-_enc->rc.nframes[1],
+             _enc->rc.buf_delay-OC_MINI(_enc->rc.buf_delay,
+             _enc->rc.scale_window_end-_enc->rc.scale_window0));
             /*Clear the buffer for the next frame.*/
             _enc->rc.twopass_buffer_fill=0;
             _enc->rc.twopass_buffer_bytes=0;
