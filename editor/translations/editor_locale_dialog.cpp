@@ -229,7 +229,7 @@ void EditorLocaleDialog::_filter_cnt_option_changed() {
 	undo_redo->commit_action();
 }
 
-void EditorLocaleDialog::_filter_mode_changed(int p_mode) {
+void EditorLocaleDialog::_filter_mode_changed(int) {
 	int f_mode = filter_mode->get_selected_id();
 	Variant prev;
 
@@ -246,7 +246,7 @@ void EditorLocaleDialog::_filter_mode_changed(int p_mode) {
 	_update_tree();
 }
 
-void EditorLocaleDialog::_edit_filters(bool p_checked) {
+void EditorLocaleDialog::_edit_filters(bool) {
 	_update_tree();
 }
 

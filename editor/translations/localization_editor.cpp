@@ -118,7 +118,7 @@ void LocalizationEditor::_translation_file_open() {
 	translation_file_open->popup_file_dialog();
 }
 
-void LocalizationEditor::_translation_delete(Object *p_item, int p_column, int p_button, MouseButton p_mouse_button) {
+void LocalizationEditor::_translation_delete(Object *p_item, int, int, MouseButton p_mouse_button) {
 	if (p_mouse_button != MouseButton::LEFT) {
 		return;
 	}
@@ -220,7 +220,7 @@ void LocalizationEditor::_translation_res_select() {
 	callable_mp(this, &LocalizationEditor::update_translations).call_deferred();
 }
 
-void LocalizationEditor::_translation_res_option_popup(bool p_arrow_clicked) {
+void LocalizationEditor::_translation_res_option_popup(bool) {
 	TreeItem *ed = translation_remap_options->get_edited();
 	ERR_FAIL_NULL(ed);
 
@@ -278,7 +278,7 @@ void LocalizationEditor::_translation_res_option_changed() {
 	updating_translations = false;
 }
 
-void LocalizationEditor::_translation_res_delete(Object *p_item, int p_column, int p_button, MouseButton p_mouse_button) {
+void LocalizationEditor::_translation_res_delete(Object *p_item, int, int, MouseButton p_mouse_button) {
 	if (updating_translations) {
 		return;
 	}
@@ -311,7 +311,7 @@ void LocalizationEditor::_translation_res_delete(Object *p_item, int p_column, i
 	undo_redo->commit_action();
 }
 
-void LocalizationEditor::_translation_res_option_delete(Object *p_item, int p_column, int p_button, MouseButton p_mouse_button) {
+void LocalizationEditor::_translation_res_option_delete(Object *p_item, int, int, MouseButton p_mouse_button) {
 	if (updating_translations) {
 		return;
 	}
@@ -381,7 +381,7 @@ void LocalizationEditor::_template_source_add_one(const String &p_path) {
 	}
 }
 
-void LocalizationEditor::_template_source_delete(Object *p_item, int p_column, int p_button, MouseButton p_mouse_button) {
+void LocalizationEditor::_template_source_delete(Object *p_item, int, int, MouseButton p_mouse_button) {
 	if (p_mouse_button != MouseButton::LEFT) {
 		return;
 	}
@@ -587,7 +587,7 @@ Variant LocalizationEditor::get_drag_data_fw(const Point2 &p_point, Control *p_f
 	return drag_data;
 }
 
-bool LocalizationEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool LocalizationEditor::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *p_from) const {
 	Tree *tree = Object::cast_to<Tree>(p_from);
 	ERR_FAIL_COND_V(trees.find(tree) == -1, false);
 
