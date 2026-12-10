@@ -2578,7 +2578,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				} break;
 				case TreeItem::CELL_MODE_CHECK: {
 					Point2i check_ofs = item_rect.position;
-					check_ofs.y += static_cast<int32_t>(Math::floor(static_cast<real_t>(item_rect.size.y - theme_cache.checked->get_height()) / 2));
+					check_ofs.y = static_cast<int32_t>(check_ofs.y + Math::floor(static_cast<real_t>(item_rect.size.y - theme_cache.checked->get_height()) / 2));
 
 					if (p_item->cells[i].editable) {
 						if (p_item->cells[i].indeterminate) {
@@ -2635,7 +2635,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						Point2i arrow_pos = item_rect.position;
 						arrow_pos.x += item_rect.size.x - downarrow->get_width();
-						arrow_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
+						arrow_pos.y = static_cast<int32_t>(arrow_pos.y + Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
 
 						downarrow->draw(ci, arrow_pos);
 					} else {
@@ -2661,7 +2661,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						Point2i updown_pos = item_rect.position;
 						updown_pos.x += item_rect.size.x - updown->get_width();
-						updown_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - updown->get_height())) / 2.0));
+						updown_pos.y = static_cast<int32_t>(updown_pos.y + Math::floor(((item_rect.size.y - updown->get_height())) / 2.0));
 
 						updown->draw(ci, updown_pos);
 					}
@@ -2702,7 +2702,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 					Point2i arrow_pos = item_rect.position;
 					arrow_pos.x += item_rect.size.x - downarrow->get_width();
-					arrow_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
+					arrow_pos.y = static_cast<int32_t>(arrow_pos.y + Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
 					ir.size.width -= downarrow->get_width();
 
 					if (p_item->cells[i].custom_button) {

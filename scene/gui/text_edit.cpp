@@ -784,7 +784,7 @@ void TextEdit::_notification(int p_what) {
 			int first_vis_line = get_first_visible_line();
 			int row_height = get_line_height();
 			Ref<StyleBox> style = _get_current_stylebox();
-			int xmargin_beg = static_cast<int>(Math::ceil(style->get_margin(SIDE_LEFT))) + gutters_width + gutter_padding;
+			int xmargin_beg = static_cast<int>(Math::ceil(style->get_margin(SIDE_LEFT)) + gutters_width + gutter_padding);
 			Size2 size = get_size();
 			bool rtl = is_layout_rtl();
 			int lines_drawn = 0;
@@ -5728,7 +5728,7 @@ Point2i TextEdit::get_line_column_at_pos(const Point2i &p_pos, bool p_clamp_line
 	rows /= get_line_height();
 	rows = static_cast<float>(rows + _get_v_scroll_offset());
 	int first_vis_line = get_first_visible_line();
-	int row = first_vis_line + static_cast<int>(Math::floor(rows));
+	int row = static_cast<int>(first_vis_line + Math::floor(rows));
 	int wrap_index = 0;
 
 	if (get_line_wrapping_mode() != LineWrappingMode::LINE_WRAPPING_NONE || _is_hiding_enabled()) {
@@ -5864,7 +5864,7 @@ int TextEdit::get_minimap_line_at_pos(const Point2i &p_pos) const {
 		minimap_line = 0;
 	}
 
-	int row = minimap_line + static_cast<int>(Math::floor(rows));
+	int row = static_cast<int>(minimap_line + Math::floor(rows));
 	if (get_line_wrapping_mode() != LineWrappingMode::LINE_WRAPPING_NONE || _is_hiding_enabled()) {
 		int f_ofs = get_next_visible_line_index_offset_from(minimap_line, first_visible_line_wrap_ofs, static_cast<int>(rows + (1 * SIGN(rows)))).x - 1;
 		if (rows < 0) {

@@ -874,10 +874,10 @@ void TabBar::_draw_tab_drop(RID p_canvas_item) {
 		if (get_local_mouse_position().x > tab_rect.get_center().x) {
 			x = static_cast<int>(x + tab_rect.size.x);
 			if (not_rightmost_tab) {
-				x += static_cast<int>(Math::ceil(0.5f * theme_cache.tab_separation));
+				x = static_cast<int>(x + Math::ceil(0.5f * theme_cache.tab_separation));
 			}
 		} else if (not_leftmost_tab) {
-			x -= static_cast<int>(Math::floor(0.5f * theme_cache.tab_separation));
+			x = static_cast<int>(x - Math::floor(0.5f * theme_cache.tab_separation));
 		}
 	} else if (!tabs.is_empty()) {
 		if (rtl ^ (get_local_mouse_position().x < get_tab_rect(0).position.x)) {
