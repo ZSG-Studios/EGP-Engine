@@ -659,6 +659,7 @@ File extracted from upstream release tarball:
 Patches:
 
 - `0001-fix-msvc-light.patch` ([GH-124014](https://github.com/godotengine/godot/pull/124014))
+- `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## meshoptimizer
