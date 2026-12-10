@@ -416,7 +416,7 @@ index bd68dcb8c..5b0769553 100644
    /* no work in 1-pass case */
  }
 diff --git a/thirdparty/libjpeg-turbo/src/jquant2.c b/thirdparty/libjpeg-turbo/src/jquant2.c
-index 9ba51fa88..de52d2c0d 100644
+index 9ba51fa88..7a39400dc 100644
 --- a/thirdparty/libjpeg-turbo/src/jquant2.c
 +++ b/thirdparty/libjpeg-turbo/src/jquant2.c
 @@ -202,7 +202,7 @@ typedef my_cquantizer *my_cquantize_ptr;
@@ -433,7 +433,7 @@ index 9ba51fa88..de52d2c0d 100644
  
  METHODDEF(void)
 -finish_pass2(j_decompress_ptr cinfo)
-+finish_pass2([[maybe_unused]] j_decompress_ptr cinfo)
++finish_pass2(j_decompress_ptr)
  {
    /* no work */
  }

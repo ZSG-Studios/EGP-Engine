@@ -1131,7 +1131,7 @@ finish_pass1(j_decompress_ptr cinfo)
 
 
 METHODDEF(void)
-finish_pass2([[maybe_unused]] j_decompress_ptr cinfo)
+finish_pass2(j_decompress_ptr)
 {
   /* no work */
 }
