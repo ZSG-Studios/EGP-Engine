@@ -72,12 +72,21 @@ JoltPhysicsServer2D::JoltPhysicsServer2D(bool p_on_separate_thread) :
 
 JoltPhysicsServer2D::~JoltPhysicsServer2D() {
 	Engine *engine = Engine::get_singleton();
-	if (engine->has_singleton(ENGINE_SINGLETON_NAME) && engine->get_singleton_object(ENGINE_SINGLETON_NAME) == this) {
+	const bool was_engine_singleton = engine->has_singleton(ENGINE_SINGLETON_NAME) && engine->get_singleton_object(ENGINE_SINGLETON_NAME) == this;
+	if (was_engine_singleton) {
 		engine->remove_singleton(ENGINE_SINGLETON_NAME);
 	}
 
 	live_servers.erase(this);
 	singleton = live_servers.is_empty() ? nullptr : live_servers[live_servers.size() - 1];
+
+	// The script singleton follows the oldest live server, the one the engine made first; it moves to the next oldest
+	// only when that one is destroyed while others live.
+	if (was_engine_singleton && !live_servers.is_empty()) {
+		Engine::Singleton engine_singleton(ENGINE_SINGLETON_NAME, live_servers[0]);
+		engine_singleton.user_created = true;
+		engine->add_singleton(engine_singleton);
+	}
 }
 
 RID JoltPhysicsServer2D::_shape_create(PS2DE::ShapeType p_type) {

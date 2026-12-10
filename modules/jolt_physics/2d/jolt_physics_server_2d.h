@@ -53,8 +53,9 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 	GDCLASS(JoltPhysicsServer2D, PhysicsServer2D)
 
 	inline static JoltPhysicsServer2D *singleton = nullptr;
-	// Every live server, oldest first. The singleton is the newest: when it is destroyed, the one made before it becomes
-	// the singleton again, so a server that outlives a newer one (tests nest them) still finds itself.
+	// Every live server, oldest first. The static singleton, the C++ entry point, is the newest: when it is destroyed, the
+	// one made before it becomes the singleton again. The Engine script singleton follows the oldest instead (the engine's
+	// own server). Objects and spaces never use either: they keep the server that made them.
 	inline static LocalVector<JoltPhysicsServer2D *> live_servers;
 
 	mutable RID_PtrOwner<JoltSpace2D, true> space_owner;
