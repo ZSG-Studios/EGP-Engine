@@ -14,7 +14,7 @@ namespace GodotTools.Internals
             Task = task;
             using godot_string taskIn = Marshaling.ConvertStringToNative(task);
             using godot_string labelIn = Marshaling.ConvertStringToNative(label);
-            Internal.godot_icall_EditorProgress_Create(taskIn, labelIn, amount, canCancel);
+            Internal.IcallEditorProgressCreate(taskIn, labelIn, amount, canCancel);
         }
 
         ~EditorProgress()
@@ -28,7 +28,7 @@ namespace GodotTools.Internals
         public void Dispose()
         {
             using godot_string taskIn = Marshaling.ConvertStringToNative(Task);
-            Internal.godot_icall_EditorProgress_Dispose(taskIn);
+            Internal.IcallEditorProgressDispose(taskIn);
             GC.SuppressFinalize(this);
         }
 
@@ -36,14 +36,14 @@ namespace GodotTools.Internals
         {
             using godot_string taskIn = Marshaling.ConvertStringToNative(Task);
             using godot_string stateIn = Marshaling.ConvertStringToNative(state);
-            Internal.godot_icall_EditorProgress_Step(taskIn, stateIn, step, forceRefresh);
+            Internal.IcallEditorProgressStep(taskIn, stateIn, step, forceRefresh);
         }
 
         public bool TryStep(string state, int step = -1, bool forceRefresh = true)
         {
             using godot_string taskIn = Marshaling.ConvertStringToNative(Task);
             using godot_string stateIn = Marshaling.ConvertStringToNative(state);
-            return Internal.godot_icall_EditorProgress_Step(taskIn, stateIn, step, forceRefresh);
+            return Internal.IcallEditorProgressStep(taskIn, stateIn, step, forceRefresh);
         }
     }
 }

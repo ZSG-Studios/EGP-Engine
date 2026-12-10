@@ -452,7 +452,7 @@ namespace GodotTools
             };
 
             _toolBarBuildButton.Pressed += BuildProjectPressed;
-            Internal.EditorPlugin_AddControlToEditorRunBar(_toolBarBuildButton);
+            Internal.EditorPluginAddControlToEditorRunBar(_toolBarBuildButton);
             // Move Build button so it appears to the left of the Play button.
             _toolBarBuildButton.GetParent().MoveChild(_toolBarBuildButton, 0);
 

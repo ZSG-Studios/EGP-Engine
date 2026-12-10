@@ -1,6 +1,3 @@
-#pragma warning disable IDE1006 // Naming rule violation
-// ReSharper disable InconsistentNaming
-
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -21,7 +18,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                godot_icall_Internal_FullExportTemplatesDir(out godot_string dest);
+                IcallInternalFullExportTemplatesDir(out godot_string dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }
@@ -29,55 +26,55 @@ namespace GodotTools.Internals
 
         public static string SimplifyGodotPath(this string path) => Godot.StringExtensions.SimplifyPath(path);
 
-        public static bool GodotIs32Bits() => godot_icall_Internal_GodotIs32Bits();
+        public static bool GodotIs32Bits() => IcallInternalGodotIs32Bits();
 
-        public static bool GodotIsRealTDouble() => godot_icall_Internal_GodotIsRealTDouble();
+        public static bool GodotIsRealTDouble() => IcallInternalGodotIsRealTDouble();
 
-        public static void GodotMainIteration() => godot_icall_Internal_GodotMainIteration();
+        public static void GodotMainIteration() => IcallInternalGodotMainIteration();
 
-        public static bool IsAssembliesReloadingNeeded() => godot_icall_Internal_IsAssembliesReloadingNeeded();
+        public static bool IsAssembliesReloadingNeeded() => IcallInternalIsAssembliesReloadingNeeded();
 
-        public static void ReloadAssemblies() => godot_icall_Internal_ReloadAssemblies();
+        public static void ReloadAssemblies() => IcallInternalReloadAssemblies();
 
-        public static void EditorDebuggerNodeReloadScripts() => godot_icall_Internal_EditorDebuggerNodeReloadScripts();
+        public static void EditorDebuggerNodeReloadScripts() => IcallInternalEditorDebuggerNodeReloadScripts();
 
         public static void EditorTranslationParserAddParser(EditorTranslationParserPlugin translationParserPlugin) =>
-            godot_icall_EditorTranslationParser_AddParser(translationParserPlugin.NativeInstance);
+            IcallEditorTranslationParserAddParser(translationParserPlugin.NativeInstance);
 
         public static bool ScriptEditorEdit(Resource resource, int line, int col, bool grabFocus = true) =>
-            godot_icall_Internal_ScriptEditorEdit(resource.NativeInstance, line, col, grabFocus);
+            IcallInternalScriptEditorEdit(resource.NativeInstance, line, col, grabFocus);
 
-        public static void EditorNodeShowScriptScreen() => godot_icall_Internal_EditorNodeShowScriptScreen();
+        public static void EditorNodeShowScriptScreen() => IcallInternalEditorNodeShowScriptScreen();
 
-        public static void EditorRunPlay() => godot_icall_Internal_EditorRunPlay();
+        public static void EditorRunPlay() => IcallInternalEditorRunPlay();
 
-        public static void EditorRunStop() => godot_icall_Internal_EditorRunStop();
+        public static void EditorRunStop() => IcallInternalEditorRunStop();
 
-        public static void EditorPlugin_AddControlToEditorRunBar(Control control) =>
-            godot_icall_Internal_EditorPlugin_AddControlToEditorRunBar(control.NativeInstance);
+        public static void EditorPluginAddControlToEditorRunBar(Control control) =>
+            IcallInternalEditorPluginAddControlToEditorRunBar(control.NativeInstance);
 
-        public static void ScriptEditorDebugger_ReloadScripts() =>
-            godot_icall_Internal_ScriptEditorDebugger_ReloadScripts();
+        public static void ScriptEditorDebuggerReloadScripts() =>
+            IcallInternalScriptEditorDebuggerReloadScripts();
 
         public static string[] CodeCompletionRequest(CodeCompletionRequest.CompletionKind kind,
             string scriptFile)
         {
             using godot_string scriptFileIn = Marshaling.ConvertStringToNative(scriptFile);
-            godot_icall_Internal_CodeCompletionRequest((int)kind, scriptFileIn, out godot_packed_string_array res);
+            IcallInternalCodeCompletionRequest((int)kind, scriptFileIn, out godot_packed_string_array res);
             using (res)
                 return Marshaling.ConvertNativePackedStringArrayToSystemArray(res);
         }
 
         #region Internal
 
-        private static bool initialized = false;
+        private static bool _initialized = false;
 
         // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Global
         internal static unsafe void Initialize(IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {
-            if (initialized)
+            if (_initialized)
                 throw new InvalidOperationException("Already initialized.");
-            initialized = true;
+            _initialized = true;
 
             if (unmanagedCallbacksSize != sizeof(InternalUnmanagedCallbacks))
                 throw new ArgumentException("Unmanaged callbacks size mismatch.", nameof(unmanagedCallbacksSize));
@@ -95,79 +92,79 @@ namespace GodotTools.Internals
          * in the array defined at the bottom of 'editor/editor_internal_calls.cpp'.
          */
 
-        public static partial void godot_icall_GodotSharpDirs_ResMetadataDir(out godot_string r_dest);
+        public static partial void IcallGodotSharpDirsResMetadataDir(out godot_string dest);
 
-        public static partial void godot_icall_GodotSharpDirs_MonoUserDir(out godot_string r_dest);
+        public static partial void IcallGodotSharpDirsMonoUserDir(out godot_string dest);
 
-        public static partial void godot_icall_GodotSharpDirs_BuildLogsDirs(out godot_string r_dest);
+        public static partial void IcallGodotSharpDirsBuildLogsDirs(out godot_string dest);
 
-        public static partial void godot_icall_GodotSharpDirs_DataEditorToolsDir(out godot_string r_dest);
+        public static partial void IcallGodotSharpDirsDataEditorToolsDir(out godot_string dest);
 
-        public static partial void godot_icall_GodotSharpDirs_CSharpProjectName(out godot_string r_dest);
+        public static partial void IcallGodotSharpDirsCSharpProjectName(out godot_string dest);
 
-        public static partial void godot_icall_EditorProgress_Create(in godot_string task, in godot_string label,
+        public static partial void IcallEditorProgressCreate(in godot_string task, in godot_string label,
             int amount, bool canCancel);
 
-        public static partial void godot_icall_EditorProgress_Dispose(in godot_string task);
+        public static partial void IcallEditorProgressDispose(in godot_string task);
 
-        public static partial bool godot_icall_EditorProgress_Step(in godot_string task, in godot_string state,
+        public static partial bool IcallEditorProgressStep(in godot_string task, in godot_string state,
             int step,
             bool forceRefresh);
 
-        public static partial void godot_icall_EditorTranslationParser_AddParser(IntPtr translationParserPlugin);
+        public static partial void IcallEditorTranslationParserAddParser(IntPtr translationParserPlugin);
 
-        private static partial void godot_icall_Internal_FullExportTemplatesDir(out godot_string dest);
+        private static partial void IcallInternalFullExportTemplatesDir(out godot_string dest);
 
-        private static partial bool godot_icall_Internal_GodotIs32Bits();
+        private static partial bool IcallInternalGodotIs32Bits();
 
-        private static partial bool godot_icall_Internal_GodotIsRealTDouble();
+        private static partial bool IcallInternalGodotIsRealTDouble();
 
-        private static partial void godot_icall_Internal_GodotMainIteration();
+        private static partial void IcallInternalGodotMainIteration();
 
-        private static partial bool godot_icall_Internal_IsAssembliesReloadingNeeded();
+        private static partial bool IcallInternalIsAssembliesReloadingNeeded();
 
-        private static partial void godot_icall_Internal_ReloadAssemblies();
+        private static partial void IcallInternalReloadAssemblies();
 
-        private static partial void godot_icall_Internal_EditorDebuggerNodeReloadScripts();
+        private static partial void IcallInternalEditorDebuggerNodeReloadScripts();
 
-        private static partial bool godot_icall_Internal_ScriptEditorEdit(IntPtr resource, int line, int col,
+        private static partial bool IcallInternalScriptEditorEdit(IntPtr resource, int line, int col,
             bool grabFocus);
 
-        private static partial void godot_icall_Internal_EditorNodeShowScriptScreen();
+        private static partial void IcallInternalEditorNodeShowScriptScreen();
 
-        private static partial void godot_icall_Internal_EditorRunPlay();
+        private static partial void IcallInternalEditorRunPlay();
 
-        private static partial void godot_icall_Internal_EditorRunStop();
+        private static partial void IcallInternalEditorRunStop();
 
-        private static partial void godot_icall_Internal_EditorPlugin_AddControlToEditorRunBar(IntPtr p_control);
+        private static partial void IcallInternalEditorPluginAddControlToEditorRunBar(IntPtr control);
 
-        private static partial void godot_icall_Internal_ScriptEditorDebugger_ReloadScripts();
+        private static partial void IcallInternalScriptEditorDebuggerReloadScripts();
 
-        private static partial void godot_icall_Internal_CodeCompletionRequest(int kind, in godot_string scriptFile,
+        private static partial void IcallInternalCodeCompletionRequest(int kind, in godot_string scriptFile,
             out godot_packed_string_array res);
 
-        public static partial float godot_icall_Globals_EditorScale();
+        public static partial float IcallGlobalsEditorScale();
 
-        public static partial void godot_icall_Globals_GlobalDef(in godot_string setting, in godot_variant defaultValue,
+        public static partial void IcallGlobalsGlobalDef(in godot_string setting, in godot_variant defaultValue,
             bool restartIfChanged, out godot_variant result);
 
-        public static partial void godot_icall_Globals_EditorDef(in godot_string setting, in godot_variant defaultValue,
+        public static partial void IcallGlobalsEditorDef(in godot_string setting, in godot_variant defaultValue,
             bool restartIfChanged, out godot_variant result);
 
         public static partial void
-            godot_icall_Globals_EditorDefShortcut(in godot_string setting, in godot_string name, Key keycode, godot_bool physical, out godot_variant result);
+            IcallGlobalsEditorDefShortcut(in godot_string setting, in godot_string name, Key keycode, godot_bool physical, out godot_variant result);
 
         public static partial void
-            godot_icall_Globals_EditorGetShortcut(in godot_string setting, out godot_variant result);
+            IcallGlobalsEditorGetShortcut(in godot_string setting, out godot_variant result);
 
         public static partial void
-            godot_icall_Globals_EditorShortcutOverride(in godot_string setting, in godot_string feature, Key keycode, godot_bool physical);
+            IcallGlobalsEditorShortcutOverride(in godot_string setting, in godot_string feature, Key keycode, godot_bool physical);
 
-        public static partial void godot_icall_Globals_TTR(in godot_string text, out godot_string dest);
+        public static partial void IcallGlobalsTTR(in godot_string text, out godot_string dest);
 
-        public static partial void godot_icall_Utils_OS_GetPlatformName(out godot_string dest);
+        public static partial void IcallUtilsOSGetPlatformName(out godot_string dest);
 
-        public static partial bool godot_icall_Utils_OS_UnixFileHasExecutableAccess(in godot_string filePath);
+        public static partial bool IcallUtilsOSUnixFileHasExecutableAccess(in godot_string filePath);
 
         #endregion
     }

@@ -379,7 +379,7 @@ namespace GodotTools.Ides
 
             private static Task<Response> HandleReloadScripts()
             {
-                DispatchToMainThread(Internal.ScriptEditorDebugger_ReloadScripts);
+                DispatchToMainThread(Internal.ScriptEditorDebuggerReloadScripts);
                 return Task.FromResult<Response>(new ReloadScriptsResponse());
             }
 

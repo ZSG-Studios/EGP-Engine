@@ -271,7 +271,7 @@ public partial class CsTranslationParserPlugin : EditorTranslationParserPlugin
         return location.GetLineSpan().EndLinePosition.Line;
     }
 
-    private bool InheritsFromGodotObject(ITypeSymbol typeSymbol)
+    private bool InheritsFromGodotObject(ITypeSymbol? typeSymbol)
     {
         while (typeSymbol != null)
         {
@@ -279,9 +279,7 @@ public partial class CsTranslationParserPlugin : EditorTranslationParserPlugin
             {
                 return true;
             }
-#pragma warning disable CS8600
             typeSymbol = typeSymbol.BaseType;
-#pragma warning restore CS8600
         }
         return false;
     }
