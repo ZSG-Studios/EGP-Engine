@@ -241,14 +241,15 @@ struct Lookup : public OT::Lookup
   {
     bool is_ext = is_extension (c.table_tag);
     auto* v = &c.graph.vertices_[this_index];
-    fix_existing_subtable_links (c, this_index, subtable_ids);
 
     unsigned new_subtable_count = 0;
     for (const auto& p : subtable_ids)
       new_subtable_count += p.second.length;
-    /* The lookup's subtable count is 16-bit. */
+    /* The lookup's subtable count is 16-bit; refuse before the graph is changed. */
     if (unlikely (new_subtable_count > 0xFFFFu - subTable.len))
       return Err(LIMIT_EXCEEDED);
+
+    fix_existing_subtable_links (c, this_index, subtable_ids);
 
     size_t new_size = v->table_size ()
                       + new_subtable_count * OT::Offset16::static_size;
