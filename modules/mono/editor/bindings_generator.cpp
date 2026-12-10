@@ -3136,13 +3136,34 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 			String see_also;
 			if (p_imethod.method_doc && p_imethod.method_doc->description.size()) {
 				xml_summary = bbcode_to_xml(fix_doc_description(p_imethod.method_doc->description), &p_itype);
-			} else if (p_imethod.accessor_property != StringName()) {
+			} else if (p_imethod.accessor_properties.size() == 1) {
 				// The class reference documents a setter or getter only through its property
 				// (<member setter="..." getter="...">): use that description and point to the property.
-				const PropertyInterface *iprop = p_itype.find_property_by_name(p_imethod.accessor_property);
+				const PropertyInterface *iprop = p_itype.find_property_by_name(p_imethod.accessor_properties[0]);
 				if (iprop && iprop->prop_doc && iprop->prop_doc->description.size()) {
 					xml_summary = bbcode_to_xml(fix_doc_description(iprop->prop_doc->description), &p_itype);
 					see_also = "\n" INDENT1 "/// <seealso cref=\"" + iprop->proxy_name + "\"/>";
+				}
+			} else if (p_imethod.accessor_properties.size() > 1) {
+				// An accessor shared by several properties, such as Control's _set_anchor: no single
+				// property's description fits it, so name every property it serves and point to each.
+				Vector<String> proxy_names;
+				for (const StringName &property_name : p_imethod.accessor_properties) {
+					const PropertyInterface *iprop = p_itype.find_property_by_name(property_name);
+					if (iprop) {
+						proxy_names.push_back(iprop->proxy_name);
+					}
+				}
+				proxy_names.sort();
+				for (int i = 0; i < proxy_names.size(); i++) {
+					if (i > 0) {
+						xml_summary += i == proxy_names.size() - 1 ? " and " : ", ";
+					}
+					xml_summary += "<see cref=\"" + proxy_names[i] + "\"/>";
+					see_also += "\n" INDENT1 "/// <seealso cref=\"" + proxy_names[i] + "\"/>";
+				}
+				if (!proxy_names.is_empty()) {
+					xml_summary = "Accessor for the " + xml_summary + (proxy_names.size() == 1 ? " property." : " properties.");
 				}
 			}
 			String summary_block = _make_summary_block(INDENT1, xml_summary, "\n");
@@ -4033,16 +4054,14 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 		List<PropertyInfo> property_list;
 		ClassDB::get_property_list(type_cname, &property_list, true);
 
-		HashMap<StringName, StringName> accessor_methods;
-		// Accessors of more than one property, such as Control's _set_anchor for all four anchors. No single
-		// property describes them, so they get no description from a property.
-		HashSet<StringName> shared_accessor_methods;
+		// Every property each accessor serves. Some accessors serve more than one property,
+		// such as Control's _set_anchor for all four anchors.
+		HashMap<StringName, Vector<StringName>> accessor_methods;
 		auto add_accessor = [&](const StringName &p_method, const StringName &p_property) {
-			HashMap<StringName, StringName>::Iterator existing = accessor_methods.find(p_method);
-			if (existing && existing->value != p_property) {
-				shared_accessor_methods.insert(p_method);
+			Vector<StringName> &properties = accessor_methods[p_method];
+			if (!properties.has(p_property)) {
+				properties.push_back(p_property);
 			}
-			accessor_methods[p_method] = p_property;
 		};
 
 		for (const PropertyInfo &property : property_list) {
@@ -4277,15 +4296,13 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				imethod.proxy_name += "_";
 			}
 
-			HashMap<StringName, StringName>::Iterator accessor = accessor_methods.find(imethod.cname);
+			HashMap<StringName, Vector<StringName>>::Iterator accessor = accessor_methods.find(imethod.cname);
 			if (accessor) {
 				// We only hide an accessor method if it's in the same class as the property.
 				// It's easier this way, but also we don't know if an accessor method in a different class
 				// could have other purposes, so better leave those untouched.
 				imethod.is_hidden = true;
-				if (!shared_accessor_methods.has(imethod.cname)) {
-					imethod.accessor_property = accessor->value;
-				}
+				imethod.accessor_properties = accessor->value;
 			}
 
 			if (itype.class_doc) {

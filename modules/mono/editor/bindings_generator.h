@@ -206,10 +206,11 @@ class BindingsGenerator {
 		const DocData::MethodDoc *method_doc = nullptr;
 
 		/**
-		 * Name of the property this method is the setter or getter of, in the same class.
+		 * Names of the properties this method is the setter or getter of, in the same class.
+		 * More than one for an accessor shared by several properties, such as Control's _set_anchor.
 		 * Empty for other methods.
 		 */
-		StringName accessor_property;
+		Vector<StringName> accessor_properties;
 
 		bool is_deprecated = false;
 		String deprecation_message;
