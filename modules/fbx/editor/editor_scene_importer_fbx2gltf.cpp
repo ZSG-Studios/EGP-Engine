@@ -125,7 +125,7 @@ Node *EditorSceneFormatImporterFBX2GLTF::import_scene(const String &p_path, uint
 #endif
 }
 
-Variant EditorSceneFormatImporterFBX2GLTF::get_option_visibility(const String &p_path, const String &p_scene_import_type,
+Variant EditorSceneFormatImporterFBX2GLTF::get_option_visibility(const String &, const String &,
 		const String &p_option, const HashMap<StringName, Variant> &p_options) {
 	// Remove all the FBX options except for 'fbx/importer' if the importer is fbx2gltf.
 	// These options are available only for ufbx.
@@ -138,8 +138,8 @@ Variant EditorSceneFormatImporterFBX2GLTF::get_option_visibility(const String &p
 #define ADD_OPTION_ENUM(PATH, ENUM_HINT, VALUE) \
 	r_options->push_back(ResourceImporter::ImportOption(PropertyInfo(Variant::INT, SNAME(PATH), PROPERTY_HINT_ENUM, ENUM_HINT), VALUE));
 
-void EditorSceneFormatImporterFBX2GLTF::get_import_options(const String &p_path,
-		List<ResourceImporter::ImportOption> *r_options) {
+void EditorSceneFormatImporterFBX2GLTF::get_import_options(const String &,
+		List<ResourceImporter::ImportOption> *) {
 	// This function must be empty to avoid both FBX2glTF and UFBX adding the same options to FBX files.
 }
 

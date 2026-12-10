@@ -240,7 +240,7 @@ static void _thread_pool_task(void *user, uint32_t index) {
 	ufbx_thread_pool_run_task(group->ctx, group->start_index + index);
 }
 
-static bool _thread_pool_init_fn(void *user, ufbx_thread_pool_context ctx, const ufbx_thread_pool_info *info) {
+static bool _thread_pool_init_fn(void *user, ufbx_thread_pool_context ctx, const ufbx_thread_pool_info *) {
 	ThreadPoolFBX *pool = (ThreadPoolFBX *)user;
 	for (ThreadPoolFBX::Group &group : pool->groups) {
 		group.ctx = ctx;
@@ -248,14 +248,14 @@ static bool _thread_pool_init_fn(void *user, ufbx_thread_pool_context ctx, const
 	return true;
 }
 
-static void _thread_pool_run_fn(void *user, ufbx_thread_pool_context ctx, uint32_t group, uint32_t start_index, uint32_t count) {
+static void _thread_pool_run_fn(void *user, ufbx_thread_pool_context, uint32_t group, uint32_t start_index, uint32_t count) {
 	ThreadPoolFBX *pool = (ThreadPoolFBX *)user;
 	ThreadPoolFBX::Group &pool_group = pool->groups[group];
 	pool_group.start_index = start_index;
 	pool_group.task_id = pool->pool->add_native_group_task(_thread_pool_task, &pool_group, (int)count, -1, true, "ufbx");
 }
 
-static void _thread_pool_wait_fn(void *user, ufbx_thread_pool_context ctx, uint32_t group, uint32_t max_index) {
+static void _thread_pool_wait_fn(void *user, ufbx_thread_pool_context, uint32_t group, uint32_t) {
 	ThreadPoolFBX *pool = (ThreadPoolFBX *)user;
 	pool->pool->wait_for_group_task_completion(pool->groups[group].task_id);
 }
@@ -908,7 +908,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 	return OK;
 }
 
-Ref<Image> FBXDocument::_parse_image_bytes_into_image(Ref<FBXState> p_state, const Vector<uint8_t> &p_bytes, const String &p_filename, int p_index) {
+Ref<Image> FBXDocument::_parse_image_bytes_into_image(Ref<FBXState>, const Vector<uint8_t> &p_bytes, const String &p_filename, int p_index) {
 	Ref<Image> r_image;
 	r_image.instantiate();
 	// Try to import first based on filename.
@@ -1464,7 +1464,7 @@ void FBXDocument::_assign_node_names(Ref<FBXState> p_state) {
 	}
 }
 
-BoneAttachment3D *FBXDocument::_generate_bone_attachment(Ref<FBXState> p_state, Skeleton3D *p_skeleton, const GLTFNodeIndex p_node_index, const GLTFNodeIndex p_bone_index) {
+BoneAttachment3D *FBXDocument::_generate_bone_attachment(Ref<FBXState> p_state, Skeleton3D *, const GLTFNodeIndex p_node_index, const GLTFNodeIndex p_bone_index) {
 	Ref<GLTFNode> fbx_node = p_state->nodes[p_node_index];
 	Ref<GLTFNode> bone_node = p_state->nodes[p_bone_index];
 	BoneAttachment3D *bone_attachment = memnew(BoneAttachment3D);
@@ -1970,7 +1970,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 	library->add_animation(anim_name, animation);
 }
 
-void FBXDocument::_process_mesh_instances(Ref<FBXState> p_state, Node *p_scene_root) {
+void FBXDocument::_process_mesh_instances(Ref<FBXState> p_state, Node *) {
 	for (GLTFNodeIndex node_i = 0; node_i < p_state->nodes.size(); ++node_i) {
 		Ref<GLTFNode> node = p_state->nodes[node_i];
 
@@ -2476,15 +2476,15 @@ Error FBXDocument::_parse_skins(Ref<FBXState> p_state) {
 	return OK;
 }
 
-PackedByteArray FBXDocument::generate_buffer(Ref<GLTFState> p_state) {
+PackedByteArray FBXDocument::generate_buffer(Ref<GLTFState>) {
 	return PackedByteArray();
 }
 
-Error FBXDocument::write_to_filesystem(Ref<GLTFState> p_state, const String &p_path) {
+Error FBXDocument::write_to_filesystem(Ref<GLTFState>, const String &) {
 	return ERR_UNAVAILABLE;
 }
 
-Error FBXDocument::append_from_scene(Node *p_node, Ref<GLTFState> p_state, uint32_t p_flags) {
+Error FBXDocument::append_from_scene(Node *, Ref<GLTFState>, uint32_t) {
 	return ERR_UNAVAILABLE;
 }
 
