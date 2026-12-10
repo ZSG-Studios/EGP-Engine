@@ -149,7 +149,7 @@ class _WARN_UNUSED_ PagedArray {
 		if (count == 0) {
 			return 0;
 		} else {
-			return ((count - 1) >> page_size_shift) + 1;
+			return static_cast<uint32_t>(((count - 1) >> page_size_shift) + 1); // Fits: never more than max_pages_used.
 		}
 	}
 
@@ -167,14 +167,14 @@ class _WARN_UNUSED_ PagedArray {
 public:
 	_FORCE_INLINE_ const T &operator[](uint64_t p_index) const {
 		CRASH_BAD_UNSIGNED_INDEX(p_index, count);
-		uint32_t page = p_index >> page_size_shift;
+		uint64_t page = p_index >> page_size_shift;
 		uint32_t offset = p_index & page_size_mask;
 
 		return page_data[page][offset];
 	}
 	_FORCE_INLINE_ T &operator[](uint64_t p_index) {
 		CRASH_BAD_UNSIGNED_INDEX(p_index, count);
-		uint32_t page = p_index >> page_size_shift;
+		uint64_t page = p_index >> page_size_shift;
 		uint32_t offset = p_index & page_size_mask;
 
 		return page_data[page][offset];
@@ -199,7 +199,7 @@ public:
 		}
 
 		// place the new value
-		uint32_t page = count >> page_size_shift;
+		uint64_t page = count >> page_size_shift;
 		uint32_t offset = count & page_size_mask;
 
 		if constexpr (!std::is_trivially_constructible_v<T>) {
@@ -301,7 +301,7 @@ public:
 			page_data[page_count] = p_array.page_data[src_page_index];
 			page_ids[page_count] = p_array.page_ids[src_page_index];
 
-			uint32_t take = MIN(p_array.count, page_size); //pages to take away
+			uint32_t take = static_cast<uint32_t>(MIN(p_array.count, page_size)); // At most page_size. //pages to take away
 			p_array.count -= take;
 			count += take;
 			src_page_index++;

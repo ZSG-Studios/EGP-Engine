@@ -233,7 +233,7 @@ void Object::set(const StringName &p_name, const Variant &p_value, bool *r_valid
 
 	} else {
 		if (p_name.string().begins_with("metadata/")) {
-			set_meta(p_name.string().substr(strlen("metadata/")), p_value);
+			set_meta(p_name.string().substr(static_cast<int>(strlen("metadata/"))), p_value);
 			if (r_valid) {
 				*r_valid = true;
 			}
@@ -302,7 +302,7 @@ Variant Object::get(const StringName &p_name, bool *r_valid) const {
 	}
 
 	if (p_name.string().begins_with("metadata/")) {
-		const StringName meta_key = p_name.string().substr(strlen("metadata/"));
+		const StringName meta_key = p_name.string().substr(static_cast<int>(strlen("metadata/")));
 		const Variant *V = metadata.getptr(meta_key);
 		if (V) {
 			ret = *V;
@@ -512,7 +512,7 @@ void Object::set_indexed(const Vector<StringName> &p_names, const Variant &p_val
 
 	value_stack.push_back(p_value); // p_names[p_names.size() - 1]
 
-	for (int i = p_names.size() - 1; i > 0; i--) {
+	for (int64_t i = p_names.size() - 1; i > 0; i--) {
 		value_stack.back()->prev()->get().set_named(p_names[i], value_stack.back()->get(), valid);
 		value_stack.pop_back();
 

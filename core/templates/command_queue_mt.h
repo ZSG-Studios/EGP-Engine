@@ -109,7 +109,7 @@ class CommandQueueMT {
 	inline static thread_local bool flushing = false;
 
 	BinaryMutex mutex;
-	LocalVector<uint8_t> command_mem;
+	LocalVector<uint8_t, uint64_t> command_mem;
 	ConditionVariable sync_cond_var;
 	uint32_t sync_head = 0;
 	uint32_t sync_tail = 0;

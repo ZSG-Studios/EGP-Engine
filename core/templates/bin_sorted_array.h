@@ -36,7 +36,7 @@
 template <typename T>
 class _WARN_UNUSED_ BinSortedArray {
 	PagedArray<T> array;
-	LocalVector<uint64_t> bin_limits;
+	LocalVector<uint64_t, uint64_t> bin_limits;
 
 	// Implement if elements need to keep track of their own index in the array.
 	_FORCE_INLINE_ virtual void _update_idx([[maybe_unused]] T &r_element, [[maybe_unused]] uint64_t p_idx) {}
@@ -60,7 +60,7 @@ public:
 	}
 
 	uint64_t move(uint64_t p_idx, uint64_t p_bin) {
-		ERR_FAIL_UNSIGNED_INDEX_V(p_idx, array.size(), -1);
+		ERR_FAIL_UNSIGNED_INDEX_V(p_idx, array.size(), UINT64_MAX);
 
 		uint64_t current_bin = bin_limits.size() - 1;
 		while (p_idx > bin_limits[current_bin]) {
@@ -151,15 +151,18 @@ public:
 		if ((unsigned int)p_bin == bin_limits.size() - 1) {
 			return 0;
 		}
-		return bin_limits[p_bin + 1] + 1;
+		ERR_FAIL_COND_V(bin_limits[p_bin + 1] >= static_cast<uint64_t>(INT32_MAX), ~0U);
+		return static_cast<int>(bin_limits[p_bin + 1] + 1);
 	}
 
 	int get_bin_size(int p_bin) {
 		ERR_FAIL_COND_V(p_bin >= get_bin_count(), 0);
 		if ((unsigned int)p_bin == bin_limits.size() - 1) {
-			return bin_limits[p_bin] + 1;
+			ERR_FAIL_COND_V(bin_limits[p_bin] >= static_cast<uint64_t>(INT32_MAX), 0);
+			return static_cast<int>(bin_limits[p_bin] + 1);
 		}
-		return bin_limits[p_bin] - bin_limits[p_bin + 1];
+		ERR_FAIL_COND_V(bin_limits[p_bin] - bin_limits[p_bin + 1] > static_cast<uint64_t>(INT32_MAX), 0);
+		return static_cast<int>(bin_limits[p_bin] - bin_limits[p_bin + 1]);
 	}
 
 	void reset() {

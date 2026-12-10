@@ -122,7 +122,7 @@ bool OptimizedTranslation::generate(const Ref<Translation> &p_from) {
 		idx++;
 	}
 
-	int bucket_table_size = 0;
+	int64_t bucket_table_size = 0;
 
 	for (int i = 0; i < size; i++) {
 		const Vector<Pair<int, CharString>> &b = buckets[i];
@@ -260,7 +260,7 @@ String OptimizedTranslation::_get_string(const Bucket::Elem &p_elem) const {
 StringName OptimizedTranslation::get_message(const StringName &p_src_text, const StringName &) const {
 	// p_context passed in is ignore. The use of context is not yet supported in OptimizedTranslation.
 
-	int htsize = hash_table.size();
+	int64_t htsize = hash_table.size();
 
 	if (htsize == 0) {
 		return StringName();

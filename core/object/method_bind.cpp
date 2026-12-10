@@ -93,7 +93,7 @@ Vector<StringName> MethodBind::get_argument_names() const {
 
 void MethodBind::set_default_arguments(const Vector<Variant> &p_defargs) {
 	default_arguments = p_defargs;
-	default_argument_count = default_arguments.size();
+	default_argument_count = static_cast<int>(default_arguments.size()); // Method binds take an int argument count.
 }
 
 void MethodBind::_generate_argument_types(int p_count) {

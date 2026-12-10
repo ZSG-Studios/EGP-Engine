@@ -37,6 +37,7 @@
 #include "core/templates/vector.h"
 
 #include <initializer_list>
+#include <limits>
 #include <type_traits>
 
 /**
@@ -57,6 +58,9 @@ private:
 	U count = 0;
 	U capacity = 0;
 	T *data = nullptr;
+
+	// Whether p_size elements can be counted by U.
+	static constexpr bool _fits_count(uint64_t p_size) { return p_size <= static_cast<uint64_t>(std::numeric_limits<U>::max()); }
 
 	template <bool p_init>
 	void _resize(U p_size) {
@@ -146,7 +150,7 @@ public:
 	_FORCE_INLINE_ bool erase(const T &p_val) {
 		int64_t idx = find(p_val);
 		if (idx >= 0) {
-			remove_at(idx);
+			remove_at(static_cast<U>(idx)); // find() returned an index below count.
 			return true;
 		}
 		return false;
@@ -155,7 +159,7 @@ public:
 	bool erase_unordered(const T &p_val) {
 		int64_t idx = find(p_val);
 		if (idx >= 0) {
-			remove_at_unordered(idx);
+			remove_at_unordered(static_cast<U>(idx)); // find() returned an index below count.
 			return true;
 		}
 		return false;
@@ -170,8 +174,8 @@ public:
 			if (idx == -1) {
 				break;
 			}
-			remove_at_unordered(idx);
-			from = idx;
+			remove_at_unordered(static_cast<U>(idx)); // find() returned an index below count.
+			from = static_cast<U>(idx);
 			occurrences++;
 		}
 		return occurrences;
@@ -350,7 +354,7 @@ public:
 	}
 
 	void ordered_insert(T p_val) {
-		U idx = span().bisect(p_val, false);
+		U idx = static_cast<U>(span().bisect(p_val, false)); // At most count.
 		insert(idx, std::move(p_val));
 	}
 
@@ -366,20 +370,22 @@ public:
 
 	LocalVector() = default;
 	LocalVector(std::initializer_list<T> p_init) {
-		reserve(p_init.size());
+		CRASH_COND(!_fits_count(p_init.size()));
+		reserve(static_cast<U>(p_init.size()));
 		size_t i = 0;
 		for (const T &value : p_init) {
 			memnew_placement(&data[i], T(value));
 			i++;
 		}
-		count = p_init.size();
+		count = static_cast<U>(p_init.size());
 	}
 	explicit LocalVector(Span<T> p_span) {
-		reserve(p_span.size());
+		CRASH_COND(!_fits_count(p_span.size()));
+		reserve(static_cast<U>(p_span.size()));
 		for (size_t i = 0; i < p_span.size(); i++) {
 			memnew_placement(&data[i], T(p_span.ptr()[i]));
 		}
-		count = p_span.size();
+		count = static_cast<U>(p_span.size());
 	}
 	explicit LocalVector(const LocalVector &p_vector) :
 			LocalVector(p_vector.span()) {}
@@ -394,7 +400,8 @@ public:
 	}
 
 	void operator=(Span<T> p_from) {
-		resize(p_from.size());
+		ERR_FAIL_COND(!_fits_count(p_from.size()));
+		resize(static_cast<U>(p_from.size()));
 		for (size_t i = 0; i < p_from.size(); i++) {
 			data[i] = p_from[i];
 		}
@@ -415,7 +422,8 @@ public:
 		p_from.capacity = 0;
 	}
 	void operator=(Vector<T> &&p_from) {
-		resize(p_from.size());
+		ERR_FAIL_COND(!_fits_count(static_cast<uint64_t>(p_from.size())));
+		resize(static_cast<U>(p_from.size()));
 		for (U i = 0; i < count; i++) {
 			data[i] = std::move(p_from[i]);
 		}

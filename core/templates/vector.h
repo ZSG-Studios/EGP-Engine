@@ -200,7 +200,7 @@ public:
 	}
 
 	void ordered_insert(const T &p_val) {
-		int idx = span().bisect(p_val, false);
+		int64_t idx = span().bisect(p_val, false);
 		insert(idx, p_val);
 	}
 

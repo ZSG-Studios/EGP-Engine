@@ -132,7 +132,7 @@ int Script::get_script_method_argument_count(const StringName &p_method, bool *r
 	if (r_is_valid) {
 		*r_is_valid = true;
 	}
-	return mi.arguments.size();
+	return static_cast<int>(mi.arguments.size()); // Method argument counts are int.
 }
 
 #ifdef TOOLS_ENABLED

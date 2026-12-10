@@ -79,7 +79,7 @@ int RegExMatch::get_group_count() const {
 	if (data.is_empty()) {
 		return 0;
 	}
-	return data.size() - 1;
+	return static_cast<int>(data.size() - 1); // Fits: PCRE2 limits capture groups to 65535.
 }
 
 Dictionary RegExMatch::get_names() const {
@@ -95,7 +95,7 @@ Dictionary RegExMatch::get_names() const {
 PackedStringArray RegExMatch::get_strings() const {
 	PackedStringArray result;
 
-	int size = data.size();
+	int64_t size = data.size();
 
 	for (int i = 0; i < size; i++) {
 		int start = data[i].start;
@@ -244,8 +244,9 @@ Ref<RegExMatch> RegEx::search(const String &p_subject, int p_offset, int p_end) 
 	result->data.resize(size);
 
 	for (uint32_t i = 0; i < size; i++) {
-		result->data.write[i].start = ovector[i * 2];
-		result->data.write[i].end = ovector[i * 2 + 1];
+		// Offsets are within the int-length subject; an unset group (PCRE2_UNSET) is stored as -1.
+		result->data.write[i].start = ovector[i * 2] == PCRE2_UNSET ? -1 : static_cast<int>(ovector[i * 2]);
+		result->data.write[i].end = ovector[i * 2 + 1] == PCRE2_UNSET ? -1 : static_cast<int>(ovector[i * 2 + 1]);
 	}
 
 	pcre2_match_data_free_32(match);
@@ -333,7 +334,7 @@ int RegEx::_sub(const String &p_subject, const String &p_replacement, int p_offs
 	pcre2_match_context_free_32(mctx);
 
 	if (res >= 0) {
-		r_output = String::utf32(Span(output.ptr(), olength)) + p_subject.substr(length);
+		r_output = String::utf32(Span(output.ptr(), olength)) + p_subject.substr(static_cast<int>(length));
 	}
 
 	return res;

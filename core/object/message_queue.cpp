@@ -105,7 +105,7 @@ Error CallQueue::push_callablep(const Callable &p_callable, const Variant **p_ar
 	uint8_t *buffer_end = &page->data[page_bytes[pages_used - 1]];
 
 	Message *msg = memnew_placement(buffer_end, Message);
-	msg->args = p_argcount;
+	msg->args = static_cast<int16_t>(p_argcount); // Bounded by the page-size check above.
 	msg->callable = p_callable;
 	msg->type = TYPE_CALL;
 	if (p_show_error) {
@@ -173,6 +173,7 @@ Error CallQueue::push_set(ObjectID p_id, const StringName &p_prop, const Variant
 
 Error CallQueue::push_notification(ObjectID p_id, int p_notification) {
 	ERR_FAIL_COND_V(p_notification < 0, ERR_INVALID_PARAMETER);
+	ERR_FAIL_COND_V_MSG(p_notification > INT16_MAX, ERR_INVALID_PARAMETER, "Notification does not fit in a queued message.");
 	LOCK_MUTEX;
 	uint32_t room_needed = sizeof(Message);
 
@@ -196,7 +197,7 @@ Error CallQueue::push_notification(ObjectID p_id, int p_notification) {
 	msg->type = TYPE_NOTIFICATION;
 	msg->callable = Callable(p_id, CoreStringName(notification)); //name is meaningless but callable needs it
 	//msg->target;
-	msg->notification = p_notification;
+	msg->notification = static_cast<int16_t>(p_notification); // Range checked above.
 
 	page_bytes[pages_used - 1] += room_needed;
 	UNLOCK_MUTEX;

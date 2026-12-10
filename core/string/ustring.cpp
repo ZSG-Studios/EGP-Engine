@@ -147,10 +147,11 @@ Error String::parse_url(String &r_scheme, String &r_host, int &r_port, String &r
 		if (!base.is_valid_int()) {
 			return ERR_INVALID_PARAMETER;
 		}
-		r_port = base.to_int();
-		if (r_port < 1 || r_port > 65535) {
+		const int64_t port = base.to_int();
+		if (port < 1 || port > 65535) {
 			return ERR_INVALID_PARAMETER;
 		}
+		r_port = static_cast<int>(port);
 	}
 	return OK;
 }
@@ -524,8 +525,8 @@ static _FORCE_INLINE_ signed char natural_cmp_common(const char32_t *&r_this_str
 	while (*that_substr == '0') {
 		that_substr++;
 	}
-	int this_len = r_this_str - this_substr;
-	int that_len = r_that_str - that_substr;
+	int64_t this_len = r_this_str - this_substr;
+	int64_t that_len = r_that_str - that_substr;
 
 	if (this_len < that_len) {
 		return -1;
@@ -849,7 +850,11 @@ int String::get_slice_count(const char *p_splitter) const {
 
 	int pos = 0;
 	int slices = 1;
-	int splitter_length = strlen(p_splitter);
+	const size_t splitter_size = strlen(p_splitter);
+	if (splitter_size > static_cast<size_t>(length())) {
+		return slices; // Longer than this string: no match.
+	}
+	const int splitter_length = static_cast<int>(splitter_size);
 
 	while ((pos = find(p_splitter, pos)) >= 0) {
 		slices++;
@@ -915,7 +920,7 @@ String String::get_slice(const char *p_splitter, int p_slice) const {
 	}
 
 	int i = 0;
-	const int splitter_length = strlen(p_splitter);
+	const int splitter_length = static_cast<int>(strlen(p_splitter)); // Fits: p_splitter was found in this string above.
 	while (true) {
 		pos = find(p_splitter, pos);
 		if (pos == -1) {
@@ -1071,7 +1076,8 @@ Vector<String> String::split(const char *p_splitter, bool p_allow_empty, int p_m
 
 	int from = 0;
 	int len = length();
-	const int splitter_length = strlen(p_splitter);
+	// Only used after a match, where it is at most len.
+	const int splitter_length = static_cast<int>(MIN(strlen(p_splitter), static_cast<size_t>(len)));
 
 	while (true) {
 		int end;
@@ -1153,7 +1159,15 @@ Vector<String> String::rsplit(const String &p_splitter, bool p_allow_empty, int 
 Vector<String> String::rsplit(const char *p_splitter, bool p_allow_empty, int p_maxsplit) const {
 	Vector<String> ret;
 	const int len = length();
-	const int splitter_length = strlen(p_splitter);
+	const size_t splitter_size = strlen(p_splitter);
+	if (splitter_size > static_cast<size_t>(len)) {
+		// Longer than this string: nothing to split.
+		if (p_allow_empty || len > 0) {
+			ret.push_back(*this);
+		}
+		return ret;
+	}
+	const int splitter_length = static_cast<int>(splitter_size);
 	int remaining_len = len;
 
 	while (true) {
@@ -1244,7 +1258,7 @@ Vector<float> String::split_floats_mk(const Vector<String> &p_splitters, bool p_
 
 		if (p_allow_empty || (end > from)) {
 			buffer[end] = 0;
-			ret.push_back(String::to_float(&buffer.get_data()[from]));
+			ret.push_back(static_cast<float>(String::to_float(&buffer.get_data()[from])));
 			buffer[end] = _cowdata.get(end);
 		}
 
@@ -1272,7 +1286,9 @@ Vector<int> String::split_ints(const String &p_splitter, bool p_allow_empty) con
 			end = len;
 		}
 		if (p_allow_empty || (end > from)) {
-			ret.push_back(String::to_int(&get_data()[from], end - from));
+			const int64_t value = String::to_int(&get_data()[from], end - from);
+			ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, Vector<int>(), "Integer value out of 32-bit range.");
+			ret.push_back(static_cast<int>(value));
 		}
 
 		if (end == len) {
@@ -1304,7 +1320,9 @@ Vector<int> String::split_ints_mk(const Vector<String> &p_splitters, bool p_allo
 		}
 
 		if (p_allow_empty || (end > from)) {
-			ret.push_back(String::to_int(&get_data()[from], end - from));
+			const int64_t value = String::to_int(&get_data()[from], end - from);
+			ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, Vector<int>(), "Integer value out of 32-bit range.");
+			ret.push_back(static_cast<int>(value));
 		}
 
 		if (end == len) {
@@ -1326,7 +1344,7 @@ String String::join(const Vector<String> &p_parts) const {
 
 	const int this_length = length();
 
-	int new_size = (p_parts.size() - 1) * this_length;
+	int64_t new_size = (p_parts.size() - 1) * this_length;
 	for (const String &part : p_parts) {
 		new_size += part.length();
 	}
@@ -1439,12 +1457,12 @@ String String::num(double p_num, int p_decimals) {
 		fmt[2] = 'f';
 		fmt[3] = 0;
 	} else if (p_decimals < 10) {
-		fmt[2] = '0' + p_decimals;
+		fmt[2] = static_cast<char>('0' + p_decimals);
 		fmt[3] = 'l';
 		fmt[4] = 'f';
 		fmt[5] = 0;
 	} else {
-		fmt[2] = '0' + (p_decimals / 10);
+		fmt[2] = static_cast<char>('0' + (p_decimals / 10));
 		fmt[3] = '0' + (p_decimals % 10);
 		fmt[4] = 'l';
 		fmt[5] = 'f';
@@ -1522,7 +1540,7 @@ String String::num_int64(int64_t p_num, int p_base, bool p_capitalize_hex) {
 	c[chars] = 0;
 	n = p_num;
 	do {
-		int mod = Math::abs(n % p_base);
+		int mod = static_cast<int>(Math::abs(n % p_base));
 		if (mod >= 10) {
 			char a = (p_capitalize_hex ? 'A' : 'a');
 			c[--chars] = a + (mod - 10);
@@ -1663,11 +1681,11 @@ Vector<uint8_t> String::hex_decode() const {
 	uint8_t m_output; \
 	c = operator[](m_index); \
 	if (is_digit(c)) { \
-		m_output = c - '0'; \
+		m_output = static_cast<uint8_t>(c - '0'); \
 	} else if (c >= 'a' && c <= 'f') { \
-		m_output = c - 'a' + 10; \
+		m_output = static_cast<uint8_t>(c - 'a' + 10); \
 	} else if (c >= 'A' && c <= 'F') { \
-		m_output = c - 'A' + 10; \
+		m_output = static_cast<uint8_t>(c - 'A' + 10); \
 	} else { \
 		ERR_FAIL_V_MSG(Vector<uint8_t>(), "Invalid hexadecimal character \"" + chr(c) + "\" at index " + m_index + "."); \
 	}
@@ -1749,7 +1767,7 @@ Error String::append_ascii(const Span<char> &p_range) {
 	return decode_failed ? ERR_INVALID_DATA : OK;
 }
 
-Error String::append_utf8(const char *p_utf8, int p_len) {
+Error String::append_utf8(const char *p_utf8, int64_t p_len) {
 	if (!p_utf8) {
 		return ERR_INVALID_DATA;
 	}
@@ -1934,7 +1952,7 @@ CharString String::utf8(Vector<uint8_t> *r_ch_length_map) const {
 	int fl = 0;
 	for (int i = 0; i < l; i++) {
 		uint32_t c = d[i];
-		int ch_w = 1;
+		uint8_t ch_w = 1;
 		if (c <= 0x7f) { // 7 bits.
 			ch_w = 1;
 		} else if (c <= 0x7ff) { // 11 bits
@@ -1973,7 +1991,7 @@ CharString String::utf8(Vector<uint8_t> *r_ch_length_map) const {
 		uint32_t c = d[i];
 
 		if (c <= 0x7f) { // 7 bits.
-			APPEND_CHAR(c);
+			APPEND_CHAR(static_cast<uint8_t>(c));
 		} else if (c <= 0x7ff) { // 11 bits
 			APPEND_CHAR(uint32_t(0xc0 | ((c >> 6) & 0x1f))); // Top 5 bits.
 			APPEND_CHAR(uint32_t(0x80 | (c & 0x3f))); // Bottom 6 bits.
@@ -2013,7 +2031,7 @@ CharString String::utf8(Vector<uint8_t> *r_ch_length_map) const {
 	return utf8s;
 }
 
-Error String::append_utf16(const char16_t *p_utf16, int p_len, bool p_default_little_endian) {
+Error String::append_utf16(const char16_t *p_utf16, int64_t p_len, bool p_default_little_endian) {
 	if (!p_utf16) {
 		return ERR_INVALID_DATA;
 	}
@@ -2164,9 +2182,9 @@ Char16String String::utf16() const {
 		uint32_t c = d[i];
 
 		if (c <= 0xffff) { // 16 bits.
-			APPEND_CHAR(c);
+			APPEND_CHAR(static_cast<uint16_t>(c));
 		} else if (c <= 0x10ffff) { // 32 bits.
-			APPEND_CHAR(uint32_t((c >> 10) + 0xd7c0)); // lead surrogate.
+			APPEND_CHAR(static_cast<uint16_t>((c >> 10) + 0xd7c0)); // lead surrogate.
 			APPEND_CHAR(uint32_t((c & 0x3ff) | 0xdc00)); // trail surrogate.
 		} else {
 			// the string is a valid UTF32, so it should never happen ...
@@ -2884,8 +2902,8 @@ String String::erase(int p_pos, int p_chars) const {
 }
 
 template <class T>
-static bool _contains_char(char32_t p_c, const T *p_chars, int p_chars_len) {
-	for (int i = 0; i < p_chars_len; ++i) {
+static bool _contains_char(char32_t p_c, const T *p_chars, int64_t p_chars_len) {
+	for (int64_t i = 0; i < p_chars_len; ++i) {
 		if (p_c == (char32_t)p_chars[i]) {
 			return true;
 		}
@@ -2945,7 +2963,7 @@ String String::remove_char(char32_t p_char) const {
 }
 
 template <class T>
-static String _remove_chars_common(const String &p_this, const T *p_chars, int p_chars_len) {
+static String _remove_chars_common(const String &p_this, const T *p_chars, int64_t p_chars_len) {
 	// Delegate if p_chars has a single element.
 	if (p_chars_len == 1) {
 		return p_this.remove_char(*p_chars);
@@ -3042,15 +3060,19 @@ int String::find(const String &p_str, int p_from) const {
 
 	if (p_str.length() == 1) {
 		// Optimize with single-char implementation.
-		return span().find(p_str[0], p_from);
+		return static_cast<int>(span().find(p_str[0], p_from));
 	}
 
-	return span().find_sequence(p_str.span(), p_from);
+	return static_cast<int>(span().find_sequence(p_str.span(), p_from));
 }
 
 int String::find(const char *p_str, int p_from) const {
-	const int str_len = strlen(p_str);
+	const size_t str_size = strlen(p_str);
 	const int len = length();
+	if (str_size > static_cast<size_t>(len)) {
+		return -1; // Longer than this string: no match.
+	}
+	const int str_len = static_cast<int>(str_size);
 
 	if (p_from < 0) {
 		p_from = len - str_len + p_from + 1;
@@ -3063,7 +3085,7 @@ int String::find(const char *p_str, int p_from) const {
 		return find_char(*p_str, p_from); // Optimize with single-char find.
 	}
 
-	return span().find_sequence(Span((const unsigned char *)p_str, str_len), p_from);
+	return static_cast<int>(span().find_sequence(Span(reinterpret_cast<const unsigned char *>(p_str), str_len), p_from));
 }
 
 int String::find_char(char32_t p_char, int p_from) const {
@@ -3073,7 +3095,7 @@ int String::find_char(char32_t p_char, int p_from) const {
 	if (p_from < 0 || p_from >= length()) {
 		return -1;
 	}
-	return span().find(p_char, p_from);
+	return static_cast<int>(span().find(p_char, p_from));
 }
 
 int String::findmk(const Vector<String> &p_keys, int p_from, int *r_key) const {
@@ -3086,7 +3108,7 @@ int String::findmk(const Vector<String> &p_keys, int p_from, int *r_key) const {
 
 	//int str_len=p_str.length();
 	const String *keys = &p_keys[0];
-	int key_count = p_keys.size();
+	int64_t key_count = p_keys.size();
 	int len = length();
 
 	if (len == 0) {
@@ -3140,8 +3162,12 @@ int String::findn(const String &p_str, int p_from) const {
 }
 
 int String::findn(const char *p_str, int p_from) const {
-	const int str_len = strlen(p_str);
+	const size_t str_size = strlen(p_str);
 	const int len = length();
+	if (str_size > static_cast<size_t>(len)) {
+		return -1; // Longer than this string: no match.
+	}
+	const int str_len = static_cast<int>(str_size);
 
 	if (p_from < 0) {
 		p_from = len - str_len + p_from + 1;
@@ -3174,15 +3200,19 @@ int String::rfind(const String &p_str, int p_from) const {
 
 	if (p_str.length() == 1) {
 		// Optimize with single-char implementation.
-		return span().rfind(p_str[0], p_from);
+		return static_cast<int>(span().rfind(p_str[0], p_from));
 	}
 
-	return span().rfind_sequence(p_str.span(), p_from);
+	return static_cast<int>(span().rfind_sequence(p_str.span(), p_from));
 }
 
 int String::rfind(const char *p_str, int p_from) const {
-	const int str_len = strlen(p_str);
+	const size_t str_size = strlen(p_str);
 	const int len = length();
+	if (str_size > static_cast<size_t>(len)) {
+		return -1; // Longer than this string: no match.
+	}
+	const int str_len = static_cast<int>(str_size);
 
 	if (p_from < 0) {
 		p_from = len - str_len + p_from + 1;
@@ -3193,10 +3223,10 @@ int String::rfind(const char *p_str, int p_from) const {
 
 	if (str_len == 1) {
 		// Optimize with single-char implementation.
-		return span().rfind(p_str[0], p_from);
+		return static_cast<int>(span().rfind(p_str[0], p_from));
 	}
 
-	return span().rfind_sequence(Span((const unsigned char *)p_str, str_len), p_from);
+	return static_cast<int>(span().rfind_sequence(Span(reinterpret_cast<const unsigned char *>(p_str), str_len), p_from));
 }
 
 int String::rfind_char(char32_t p_char, int p_from) const {
@@ -3206,7 +3236,7 @@ int String::rfind_char(char32_t p_char, int p_from) const {
 	if (p_from < 0 || p_from >= length()) {
 		return -1;
 	}
-	return span().rfind(p_char, p_from);
+	return static_cast<int>(span().rfind(p_char, p_from));
 }
 
 int String::rfindn(const String &p_str, int p_from) const {
@@ -3233,8 +3263,12 @@ int String::rfindn(const String &p_str, int p_from) const {
 }
 
 int String::rfindn(const char *p_str, int p_from) const {
-	const int str_len = strlen(p_str);
+	const size_t str_size = strlen(p_str);
 	const int len = length();
+	if (str_size > static_cast<size_t>(len)) {
+		return -1; // Longer than this string: no match.
+	}
+	const int str_len = static_cast<int>(str_size);
 
 	if (p_from < 0) {
 		p_from = len - str_len + p_from + 1;
@@ -3271,10 +3305,11 @@ bool String::ends_with(const char *p_string) const {
 		return false;
 	}
 
-	int l = strlen(p_string);
-	if (l > length()) {
+	const size_t string_size = strlen(p_string);
+	if (string_size > static_cast<size_t>(length())) {
 		return false;
 	}
+	const int l = static_cast<int>(string_size);
 
 	if (l == 0) {
 		return true;
@@ -3387,15 +3422,16 @@ int String::_count(const String &p_string, int p_from, int p_to, bool p_case_ins
 }
 
 int String::_count(const char *p_string, int p_from, int p_to, bool p_case_insensitive) const {
-	int substring_length = strlen(p_string);
-	if (substring_length == 0) {
+	const size_t substring_size = strlen(p_string);
+	if (substring_size == 0) {
 		return 0;
 	}
 	const int source_length = length();
 
-	if (source_length < substring_length) {
+	if (static_cast<size_t>(source_length) < substring_size) {
 		return 0;
 	}
+	const int substring_length = static_cast<int>(substring_size);
 	String str;
 	int search_limit = p_to;
 	if (p_from >= 0 && p_to >= 0) {
@@ -3624,7 +3660,7 @@ static String _replace_common(const String &p_this, const String &p_key, const S
 	while ((result = (p_case_insensitive ? p_this.findn(p_key, search_from) : p_this.find(p_key, search_from))) >= 0) {
 		found.push_back(result);
 		ERR_FAIL_COND_V_MSG((result + key_length) > INT32_MAX, p_this, "Key length too long");
-		search_from = result + key_length;
+		search_from = static_cast<int>(result + key_length); // Checked against INT32_MAX above.
 	}
 
 	if (found.is_empty()) {
@@ -3653,7 +3689,7 @@ static String _replace_common(const String &p_this, const String &p_key, const S
 			memcpy(new_ptrw, with_ptr, with_length * sizeof(char32_t));
 			new_ptrw += with_length;
 		}
-		last_pos = pos + key_length;
+		last_pos = static_cast<int>(pos + key_length); // Checked against INT32_MAX when found.
 	}
 
 	if (last_pos != old_length) {
@@ -3681,7 +3717,7 @@ static String _replace_common(const String &p_this, const char *p_key, const cha
 	while ((result = (p_case_insensitive ? p_this.findn(p_key, search_from) : p_this.find(p_key, search_from))) >= 0) {
 		found.push_back(result);
 		ERR_FAIL_COND_V_MSG((result + key_length) > INT32_MAX, p_this, "Key length too long");
-		search_from = result + key_length;
+		search_from = static_cast<int>(result + key_length); // Checked against INT32_MAX above.
 	}
 
 	if (found.is_empty()) {
@@ -3712,7 +3748,7 @@ static String _replace_common(const String &p_this, const char *p_key, const cha
 			memcpy(new_ptrw, with_ptr, with_length * sizeof(char32_t));
 			new_ptrw += with_length;
 		}
-		last_pos = pos + key_length;
+		last_pos = static_cast<int>(pos + key_length); // Checked against INT32_MAX when found.
 	}
 
 	if (last_pos != old_length) {
@@ -3775,8 +3811,10 @@ String String::replace_first(const char *p_key, const char *p_with) const {
 	int pos = find(p_key);
 	if (pos >= 0) {
 		const int old_length = length();
-		const int key_length = strlen(p_key);
-		const int with_length = strlen(p_with);
+		const int key_length = static_cast<int>(strlen(p_key)); // Fits: p_key was found in this string.
+		const size_t with_size = strlen(p_with);
+		ERR_FAIL_COND_V_MSG(with_size > static_cast<size_t>(INT32_MAX), *this, "Replacement string too long.");
+		const int with_length = static_cast<int>(with_size);
 
 		String new_string;
 		new_string.resize_uninitialized(old_length + (with_length - key_length) + 1);
@@ -3857,7 +3895,7 @@ String String::replace_char(char32_t p_key, char32_t p_with) const {
 }
 
 template <class T>
-static String _replace_chars_common(const String &p_this, const T *p_keys, int p_keys_len, char32_t p_with) {
+static String _replace_chars_common(const String &p_this, const T *p_keys, int64_t p_keys_len, char32_t p_with) {
 	ERR_FAIL_COND_V_MSG(p_with == 0, p_this, "`with` must not be the NUL character.");
 
 	// Delegate if p_keys is a single element.
@@ -4243,7 +4281,7 @@ String String::simplify_path() const {
 	return drive + s;
 }
 
-static int _humanize_digits(int p_num) {
+static int _humanize_digits(uint64_t p_num) {
 	if (p_num < 100) {
 		return 2;
 	} else if (p_num < 1024) {
@@ -4286,7 +4324,7 @@ String String::humanize_size(uint64_t p_size) {
 				break;
 		}
 
-		const double divisor = _div;
+		const double divisor = static_cast<double>(_div);
 		const int digits = _humanize_digits(p_size / _div);
 		return String::num(p_size / divisor).pad_decimals(digits) + " " + suffix;
 	}
@@ -4727,7 +4765,7 @@ String String::trim_prefix(const String &p_prefix) const {
 String String::trim_prefix(const char *p_prefix) const {
 	String s = *this;
 	if (s.begins_with(p_prefix)) {
-		int prefix_length = strlen(p_prefix);
+		int prefix_length = static_cast<int>(strlen(p_prefix)); // Fits: this string begins with p_prefix.
 		return s.substr(prefix_length);
 	}
 	return s;
@@ -4744,7 +4782,7 @@ String String::trim_suffix(const String &p_suffix) const {
 String String::trim_suffix(const char *p_suffix) const {
 	String s = *this;
 	if (s.ends_with(p_suffix)) {
-		return s.substr(0, s.length() - strlen(p_suffix));
+		return s.substr(0, s.length() - static_cast<int>(strlen(p_suffix))); // Fits: s ends with p_suffix.
 	}
 	return s;
 }
@@ -4914,7 +4952,7 @@ String String::path_to(const String &p_path) const {
 
 	common_parent--;
 
-	int dirs_to_backtrack = (src_dirs.size() - 1) - common_parent;
+	int dirs_to_backtrack = static_cast<int>((src_dirs.size() - 1) - common_parent); // Path components fit: each takes at least one character.
 	String dir = String("../").repeat(dirs_to_backtrack);
 
 	for (int i = common_parent + 1; i < dst_dirs.size(); i++) {
@@ -5196,7 +5234,7 @@ String String::sprintf(const Span<Variant> &p_values, bool *r_error) const {
 	static const String MINUS("-");
 	static const String PLUS("+");
 
-	LocalVector<bool> used_args;
+	LocalVector<bool, uint64_t> used_args;
 	used_args.resize_initialized(p_values.size());
 	String formatted;
 	char32_t *self = (char32_t *)get_data();

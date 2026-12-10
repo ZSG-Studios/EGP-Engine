@@ -242,8 +242,8 @@ TypedArray<Vector2i> FuzzySearchMatch::get_matched_substrings() const {
 
 static void remove_low_scores(Vector<Ref<FuzzySearchMatch>> &p_results, float p_cull_score) {
 	// Removes all results with score < p_cull_score in-place.
-	int i = 0;
-	int j = p_results.size() - 1;
+	int64_t i = 0;
+	int64_t j = p_results.size() - 1;
 	Ref<FuzzySearchMatch> *results = p_results.ptrw();
 
 	while (true) {
@@ -418,7 +418,7 @@ Vector<Ref<FuzzySearchMatch>> FuzzySearch::search_all(const String &p_query, con
 TypedArray<FuzzySearchMatch> FuzzySearch::_search_all_bind(const String &p_query, const PackedStringArray &p_targets) const {
 	Vector<Ref<FuzzySearchMatch>> results = search_all(p_query, p_targets);
 	TypedArray<FuzzySearchMatch> wrapped_results;
-	wrapped_results.reserve(results.size());
+	wrapped_results.reserve(static_cast<int>(results.size())); // Array API is int; one result per target at most.
 	for (Ref<FuzzySearchMatch> &result : results) {
 		wrapped_results.append(result);
 	}

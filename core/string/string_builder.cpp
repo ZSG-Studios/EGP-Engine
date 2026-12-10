@@ -44,7 +44,9 @@ StringBuilder &StringBuilder::append(const String &p_string) {
 }
 
 StringBuilder &StringBuilder::append(const char *p_cstring) {
-	int32_t len = strlen(p_cstring);
+	const size_t cstring_length = strlen(p_cstring);
+	ERR_FAIL_COND_V_MSG(cstring_length > static_cast<size_t>(INT32_MAX), *this, "C string too long to append.");
+	const int32_t len = static_cast<int32_t>(cstring_length);
 
 	c_strings.push_back(p_cstring);
 	appended_strings.push_back(len);

@@ -62,7 +62,7 @@ int NodePath::get_name_count() const {
 		return 0;
 	}
 
-	return data->path.size();
+	return static_cast<int>(data->path.size()); // Fits: each name takes at least one character of the int-length path string.
 }
 
 StringName NodePath::get_name(int p_idx) const {
@@ -76,7 +76,7 @@ int NodePath::get_subname_count() const {
 		return 0;
 	}
 
-	return data->subpath.size();
+	return static_cast<int>(data->subpath.size()); // Fits: each name takes at least one character of the int-length path string.
 }
 
 StringName NodePath::get_subname(int p_idx) const {
@@ -90,7 +90,7 @@ int NodePath::get_total_name_count() const {
 		return 0;
 	}
 
-	return data->path.size() + data->subpath.size();
+	return static_cast<int>(data->path.size() + data->subpath.size()); // Fits: each name takes at least one character of the int-length path string.
 }
 
 void NodePath::unref() {
@@ -119,13 +119,13 @@ bool NodePath::operator==(const NodePath &p_path) const {
 		return false;
 	}
 
-	int path_size = data->path.size();
+	int64_t path_size = data->path.size();
 
 	if (path_size != p_path.data->path.size()) {
 		return false;
 	}
 
-	int subpath_size = data->subpath.size();
+	int64_t subpath_size = data->subpath.size();
 
 	if (subpath_size != p_path.data->subpath.size()) {
 		return false;
@@ -229,7 +229,7 @@ StringName NodePath::get_concatenated_names() const {
 	ERR_FAIL_NULL_V(data, StringName());
 
 	if (!data->concatenated_path) {
-		int pc = data->path.size();
+		int64_t pc = data->path.size();
 		String concatenated;
 		const StringName *sn = data->path.ptr();
 		for (int i = 0; i < pc; i++) {
@@ -247,7 +247,7 @@ StringName NodePath::get_concatenated_subnames() const {
 	ERR_FAIL_NULL_V(data, StringName());
 
 	if (!data->concatenated_subpath) {
-		int spc = data->subpath.size();
+		int64_t spc = data->subpath.size();
 		String concatenated;
 		const StringName *ssn = data->subpath.ptr();
 		for (int i = 0; i < spc; i++) {

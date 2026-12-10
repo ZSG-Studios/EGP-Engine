@@ -55,7 +55,7 @@ protected:
 		if (pos < _data.size() && !(p_val < _data[pos]) && !(_data[pos] < p_val)) {
 			r_exact = true;
 		}
-		return pos;
+		return static_cast<int>(pos); // VSet's API is int; at most size().
 	}
 
 	_FORCE_INLINE_ int _find_exact(const T &p_val) const {
@@ -66,7 +66,7 @@ protected:
 		int64_t pos = _data.span().bisect(p_val, true);
 
 		if (pos < _data.size() && !(p_val < _data[pos]) && !(_data[pos] < p_val)) {
-			return pos;
+			return static_cast<int>(pos); // VSet's API is int; below size().
 		}
 		return -1;
 	}
@@ -99,7 +99,7 @@ public:
 
 	_FORCE_INLINE_ bool is_empty() const { return _data.is_empty(); }
 
-	_FORCE_INLINE_ int size() const { return _data.size(); }
+	_FORCE_INLINE_ int size() const { return static_cast<int>(_data.size()); }
 
 	inline T &operator[](int p_index) {
 		return _data.write[p_index];

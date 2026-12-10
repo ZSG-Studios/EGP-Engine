@@ -172,7 +172,7 @@ String TranslationDomain::_wrap_with_fakebidi_characters(const String &p_message
 }
 
 String TranslationDomain::_add_padding(const String &p_message, int p_length) const {
-	String underscores = String("_").repeat(p_length * pseudolocalization.expansion_ratio / 2);
+	String underscores = String("_").repeat(static_cast<int>(p_length * pseudolocalization.expansion_ratio / 2));
 	String prefix = pseudolocalization.prefix + underscores;
 	String suffix = underscores + pseudolocalization.suffix;
 

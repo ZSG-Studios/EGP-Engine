@@ -927,10 +927,16 @@ public:
 		if (native_info->get_method_argument_count_func) {
 			GDExtensionBool is_valid = 0;
 			GDExtensionInt ret = native_info->get_method_argument_count_func(instance, (GDExtensionStringNamePtr)&p_method, &is_valid);
+			if (ret < INT32_MIN || ret > INT32_MAX) {
+				if (r_is_valid) {
+					*r_is_valid = false;
+				}
+				ERR_FAIL_V_MSG(0, "Method argument count returned by the extension is out of range.");
+			}
 			if (r_is_valid) {
 				*r_is_valid = is_valid != 0;
 			}
-			return ret;
+			return static_cast<int>(ret);
 		}
 		// Fallback to default.
 		return ScriptInstance::get_method_argument_count(p_method, r_is_valid);

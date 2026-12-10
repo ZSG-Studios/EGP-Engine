@@ -172,7 +172,7 @@ void __print_line_rich(const String &p_string) {
 			// Support named URLs using OSC 8 escape codes:
 			// <https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda>
 			in_named_url = true;
-			const String url_link = tag.substr(strlen("url="));
+			const String url_link = tag.substr(static_cast<int>(strlen("url=")));
 			output += vformat("\u001b]8;;%s\u001b\\", url_link);
 		} else if (tag == "url") {
 			output += "";

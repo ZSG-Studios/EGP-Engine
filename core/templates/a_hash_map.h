@@ -80,7 +80,7 @@ private:
 	uint32_t _size = 0;
 
 	uint32_t _hash(const TKey &p_key) const {
-		uint32_t hash = Hasher::hash(p_key);
+		uint32_t hash = static_cast<uint32_t>(Hasher::hash(p_key)); // The table stores 32-bit hashes; a 64-bit hash is folded to its low bits on purpose.
 
 		if (unlikely(hash == EMPTY_HASH)) {
 			hash = EMPTY_HASH + 1;
@@ -675,7 +675,7 @@ public:
 	}
 
 	AHashMap(std::initializer_list<KeyValue<TKey, TValue>> p_init) {
-		reserve(p_init.size());
+		reserve(static_cast<uint32_t>(p_init.size())); // Initializer lists are small.
 		for (const KeyValue<TKey, TValue> &E : p_init) {
 			insert(E.key, E.value);
 		}

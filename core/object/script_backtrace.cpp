@@ -78,7 +78,7 @@ ScriptBacktrace::ScriptBacktrace(ScriptLanguage *p_language, bool p_include_vari
 	language_name = p_language->get_name();
 
 	Vector<ScriptLanguage::StackInfo> stack_infos = p_language->debug_get_current_stack_info();
-	stack_frames.reserve(stack_infos.size());
+	stack_frames.reserve(static_cast<uint32_t>(stack_infos.size())); // Call stack depth is small.
 
 	if (p_include_variables) {
 		List<String> globals_names;

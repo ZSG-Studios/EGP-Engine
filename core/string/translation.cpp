@@ -63,7 +63,7 @@ Dictionary Translation::_get_messages() const {
 		const Array &storage_key = { E.key.msgctxt, E.key.msgid };
 
 		Array storage_value;
-		storage_value.resize(E.value.size());
+		storage_value.resize(static_cast<int>(E.value.size())); // Array API is int; one entry per plural form.
 		for (int i = 0; i < E.value.size(); i++) {
 			storage_value[i] = E.value[i];
 		}

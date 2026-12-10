@@ -683,7 +683,7 @@ public:
 	}
 
 	HashMap(std::initializer_list<KeyValue<TKey, TValue>> p_init) {
-		reserve(p_init.size());
+		reserve(static_cast<uint32_t>(p_init.size())); // Initializer lists are small.
 		for (const KeyValue<TKey, TValue> &E : p_init) {
 			insert(E.key, E.value);
 		}

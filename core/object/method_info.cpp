@@ -89,7 +89,7 @@ uint32_t MethodInfo::get_compatibility_hash() const {
 	bool has_return = (return_val.type != Variant::NIL) || (return_val.usage & PROPERTY_USAGE_NIL_IS_VARIANT);
 
 	uint32_t hash = hash_murmur3_one_32(has_return);
-	hash = hash_murmur3_one_32(arguments.size(), hash);
+	hash = hash_murmur3_one_32(static_cast<uint32_t>(arguments.size()), hash);
 
 	if (has_return) {
 		hash = hash_murmur3_one_32(return_val.type, hash);
@@ -105,7 +105,7 @@ uint32_t MethodInfo::get_compatibility_hash() const {
 		}
 	}
 
-	hash = hash_murmur3_one_32(default_arguments.size(), hash);
+	hash = hash_murmur3_one_32(static_cast<uint32_t>(default_arguments.size()), hash);
 	for (const Variant &v : default_arguments) {
 		hash = hash_murmur3_one_32(v.hash(), hash);
 	}

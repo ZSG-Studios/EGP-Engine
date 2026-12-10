@@ -500,7 +500,7 @@ public:
 		_capacity_idx = MIN_CAPACITY_INDEX;
 	}
 	HashSet(std::initializer_list<TKey> p_init) {
-		reserve(p_init.size());
+		reserve(static_cast<uint32_t>(p_init.size())); // Initializer lists are small.
 		for (const TKey &E : p_init) {
 			insert(E);
 		}

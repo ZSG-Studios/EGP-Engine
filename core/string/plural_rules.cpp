@@ -147,8 +147,10 @@ PluralRules *PluralRules::parse(const String &p_rules) {
 	const String nplurals_str = p_rules.substr(nplurals_eq + 1, nplurals_semi_col - (nplurals_eq + 1)).strip_edges();
 	ERR_FAIL_COND_V_MSG(!nplurals_str.is_valid_int(), nullptr, "Invalid plural rules format. `nplurals` should be an integer.");
 
-	const int nplurals = nplurals_str.to_int();
-	ERR_FAIL_COND_V_MSG(nplurals < 1, nullptr, "Invalid plural rules format. `nplurals` should be at least 1.");
+	const int64_t nplurals_value = nplurals_str.to_int();
+	ERR_FAIL_COND_V_MSG(nplurals_value < 1, nullptr, "Invalid plural rules format. `nplurals` should be at least 1.");
+	ERR_FAIL_COND_V_MSG(nplurals_value > INT32_MAX, nullptr, "Invalid plural rules format. `nplurals` is too large.");
+	const int nplurals = static_cast<int>(nplurals_value);
 
 	const int expression_eq = p_rules.find_char('=', nplurals_semi_col + 1);
 	ERR_FAIL_COND_V_MSG(expression_eq == -1, nullptr, "Invalid plural rules format. Missing equal sign for `plural`.");

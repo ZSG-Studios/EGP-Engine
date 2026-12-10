@@ -93,7 +93,7 @@ void UndoRedo::create_action(const String &p_name, MergeMode p_mode, bool p_back
 
 		// Check if the merge operation is valid
 		if (p_mode != MERGE_DISABLE && actions.size() && actions[actions.size() - 1].name == p_name && actions[actions.size() - 1].backward_undo_ops == p_backward_undo_ops && actions[actions.size() - 1].last_tick + 800 > ticks) {
-			current_action = actions.size() - 2;
+			current_action = static_cast<int>(actions.size() - 2); // History positions are int.
 
 			if (p_mode == MERGE_ENDS) {
 				// Clear all do ops from last action if they are not forced kept
@@ -392,7 +392,7 @@ void UndoRedo::_process_operation_list(List<Operation>::Element *r_elements, boo
 							args.push_back(&binds[i]);
 						}
 
-						method_callback(method_callback_ud, obj, op.name, args.ptr(), binds.size());
+						method_callback(method_callback_ud, obj, op.name, args.ptr(), static_cast<int>(binds.size()));
 					}
 				}
 			} break;
@@ -441,7 +441,7 @@ bool UndoRedo::undo() {
 int UndoRedo::get_history_count() {
 	ERR_FAIL_COND_V(action_level > 0, -1);
 
-	return actions.size();
+	return static_cast<int>(actions.size()); // History positions are int.
 }
 
 int UndoRedo::get_current_action() {

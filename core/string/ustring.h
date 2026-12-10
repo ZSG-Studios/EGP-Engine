@@ -189,7 +189,7 @@ public:
 
 	// Returns the number of characters in the buffer, including the terminating NUL character.
 	// In most cases, length() should be used instead.
-	_FORCE_INLINE_ int size() const { return _cowdata.size(); }
+	_FORCE_INLINE_ int size() const { return static_cast<int>(_cowdata.size()); }
 	// Returns the number of characters in the string (excluding terminating NUL character).
 	_FORCE_INLINE_ int length() const { return size() ? size() - 1 : 0; }
 	_FORCE_INLINE_ bool is_empty() const { return length() == 0; }
@@ -317,7 +317,7 @@ public:
 
 	// Returns the number of characters in the buffer, including the terminating NUL character.
 	// In most cases, length() should be used instead.
-	_FORCE_INLINE_ int size() const { return _cowdata.size(); }
+	_FORCE_INLINE_ int size() const { return static_cast<int>(_cowdata.size()); }
 	// Returns the number of characters in the string (excluding terminating NUL character).
 	_FORCE_INLINE_ int length() const { return size() ? size() - 1 : 0; }
 	_FORCE_INLINE_ bool is_empty() const { return length() == 0; }
@@ -551,11 +551,11 @@ public:
 	}
 
 	CharString utf8(Vector<uint8_t> *r_ch_length_map = nullptr) const;
-	Error append_utf8(const char *p_utf8, int p_len = -1);
+	Error append_utf8(const char *p_utf8, int64_t p_len = -1);
 	Error append_utf8(const Span<char> &p_range) {
 		return append_utf8(p_range.ptr(), p_range.size());
 	}
-	static String utf8(const char *p_utf8, int p_len = -1) {
+	static String utf8(const char *p_utf8, int64_t p_len = -1) {
 		String ret;
 		ret.append_utf8(p_utf8, p_len);
 		return ret;
@@ -563,11 +563,11 @@ public:
 	static String utf8(const Span<char> &p_range) { return utf8(p_range.ptr(), p_range.size()); }
 
 	Char16String utf16() const;
-	Error append_utf16(const char16_t *p_utf16, int p_len = -1, bool p_default_little_endian = true);
+	Error append_utf16(const char16_t *p_utf16, int64_t p_len = -1, bool p_default_little_endian = true);
 	Error append_utf16(const Span<char16_t> p_range, bool p_default_little_endian = true) {
 		return append_utf16(p_range.ptr(), p_range.size(), p_default_little_endian);
 	}
-	static String utf16(const char16_t *p_utf16, int p_len = -1) {
+	static String utf16(const char16_t *p_utf16, int64_t p_len = -1) {
 		String ret;
 		ret.append_utf16(p_utf16, p_len);
 		return ret;
