@@ -1548,7 +1548,7 @@ TypedArray<Vector3i> GridMap::get_used_cells() const {
 TypedArray<Vector3i> GridMap::get_used_cells_by_item(int p_item) const {
 	TypedArray<Vector3i> a;
 	for (const KeyValue<IndexKey, Cell> &E : cell_map) {
-		if ((int)E.value.fields.item == p_item) {
+		if (static_cast<int>(E.value.fields.item) == p_item) {
 			Vector3i p(E.key.coords.x, E.key.coords.y, E.key.coords.z);
 			a.push_back(p);
 		}
@@ -1577,7 +1577,7 @@ TypedArray<Vector3i> GridMap::get_used_octants_by_item(int p_item) const {
 		const Octant &octant = *octant_kv.value;
 		for (const IndexKey &cell_key : octant.cells) {
 			const Cell &cell = cell_map[cell_key];
-			if ((int)cell.fields.item == p_item) {
+			if (static_cast<int>(cell.fields.item) == p_item) {
 				Vector3i octant_coord(octant_key.coords.x, octant_key.coords.y, octant_key.coords.z);
 				octant_coords.push_back(octant_coord);
 				break;
@@ -1618,7 +1618,7 @@ TypedArray<Vector3i> GridMap::get_used_cells_in_octant_by_item(const Vector3i &p
 
 	for (const IndexKey &cell_key : octant.cells) {
 		const Cell &cell = cell_map[cell_key];
-		if ((int)cell.fields.item == p_item) {
+		if (static_cast<int>(cell.fields.item) == p_item) {
 			Vector3i cell_coord(cell_key.coords.x, cell_key.coords.y, cell_key.coords.z);
 			cell_coords.push_back(cell_coord);
 		}

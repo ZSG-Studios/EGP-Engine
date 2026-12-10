@@ -159,7 +159,8 @@ void MovieWriterPNGWAV::write_end() {
 	if (f_wav.is_valid()) {
 		uint32_t total_size = 4 /* WAVE */ + 8 /* fmt+size */ + 16 /* format */ + 8 /* data+size */;
 		const uint64_t datasize = f_wav->get_position() - wav_data_size_pos;
-		// A WAV file's sizes are 32-bit: longer audio cannot be described, so its size fields are left unwritten.
+		// A WAV file's sizes are 32-bit. Longer audio cannot be described, so the header keeps the placeholder sizes written at the start
+		// (those of an empty file).
 		ERR_FAIL_COND_MSG(datasize > UINT32_MAX - total_size, "The recorded audio is too long for a WAV file's 32-bit size fields.");
 		f_wav->seek(4);
 		f_wav->store_32(static_cast<uint32_t>(total_size + datasize));

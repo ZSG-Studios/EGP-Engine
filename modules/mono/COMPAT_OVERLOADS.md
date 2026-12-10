@@ -65,7 +65,11 @@ In Godot's 2D physics, `PhysicsServer2D.shape_collide` (also used by `body_colli
 
 ### Shaders: an integer literal larger than 32 bits is an error
 
-In Godot's shading language an `int` or `uint` literal above 4294967295 was converted from the tokenizer's double without a range check, which is undefined behaviour. EGP reports "Integer constant is too large for 32 bits." (or the unsigned form) instead. Literals up to 4294967295 keep Godot's values: an `int` literal from 2147483648 up is the bit pattern of a negative int, so `-2147483648` still works. Code: `ShaderLanguage::_parse_expression` (servers/rendering/shader_language.cpp).
+In Godot's shading language an `int` or `uint` literal above 4294967295 was converted from the tokenizer's double without a range check, which is undefined behaviour. EGP reports "Integer constant is too large for 32 bits." (or the unsigned form) instead. An `int` literal from 2147483648 to 4294967295 is now the bit pattern of a negative int, as in GLSL: `0xFFFFFFFF` is -1, and `-2147483648` still works. Godot's conversion gave every such literal INT_MIN on x86-64 (`0xFFFFFFFF` was -2147483648). Literals below 2147483648 and every `uint` literal up to 4294967295 keep their values. Code: `ShaderLanguage::_parse_expression` (servers/rendering/shader_language.cpp).
+
+### Movie Maker: a WAV file longer than 32-bit sizes allow is reported
+
+The PNG-and-WAV movie writer stores the audio size in 32-bit WAV header fields. In Godot, recording more than about 4 GB of audio wrapped those sizes, giving a header that describes only the remainder. EGP prints an error instead and leaves the sizes written at the start, those of an empty file, so a player does not read a wrong length. Code: `MovieWriterPNGWAV::write_end` (servers/movie_writer/movie_writer_pngwav.cpp).
 
 ## Not offered: return type differs
 

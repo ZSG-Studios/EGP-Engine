@@ -193,8 +193,8 @@ void AudioFilterSW::set_stages(int p_stages) {
 float AudioFilterSW::get_response(float p_freq, Coeffs *p_coeffs) {
 	float freq = static_cast<float>(p_freq / sampling_rate * Math::TAU);
 
-	// The response is computed in float, as each step below already narrows to; the biquad coefficients are well inside
-	// float range.
+	// The running sums are float: each step below computes in double and rounds to float. The biquad coefficients are well
+	// inside float range.
 	float cx = static_cast<float>(p_coeffs->b0), cy = 0.0f;
 
 	cx = static_cast<float>(cx + std::cos(freq) * p_coeffs->b1);
