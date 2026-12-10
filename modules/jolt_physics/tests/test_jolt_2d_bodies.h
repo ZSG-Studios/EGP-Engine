@@ -439,6 +439,39 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant veloc
 	CHECK(is_sleeping(scope, kinematic));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-B8e A sleeping body set to the transform it reports stays asleep where it is") {
+	// GodotBody2D::set_state(TRANSFORM) wakes a rigid body only for a transform other than its own. A script that writes
+	// back the transform it read must not wake it, even where the body's transform does not round-trip exactly through
+	// Jolt's centre-of-mass position and rotation (22dc7633e). T-AR8 covers a different transform waking it.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	// No gravity; damping brings the spinning body to rest, so it falls asleep at an angle the simulation chose.
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(5.0), real_t(5.0));
+
+	RID body;
+	SUBCASE("An offset centre of mass") {
+		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_param(body, PS2DE::BODY_PARAM_CENTER_OF_MASS, Vector2(30, 0));
+	}
+	SUBCASE("Rotated by the simulation before it slept") {
+		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(20, 10)));
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(2.0));
+	}
+
+	scope.step(180);
+	REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+
+	const Transform2D asleep = scope.get_transform(body);
+	CAPTURE(asleep);
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, asleep);
+	CHECK(is_sleeping(scope, body));
+	scope.step();
+	CHECK(is_sleeping(scope, body));
+	const Transform2D after = scope.get_transform(body);
+	CAPTURE(after);
+	CHECK(after.is_equal_approx(asleep));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.
