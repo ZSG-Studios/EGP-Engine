@@ -52,8 +52,9 @@ public:
 
 typedef BVH_Manager<int, 1, false, 32, TestPairFunction<int>, TestCullFunction<int>> TestBVHManager;
 
-// Two items per leaf, so a tree passes 65536 nodes with few items.
-typedef BVH_Manager<int, 1, false, 2, TestPairFunction<int>, TestCullFunction<int>> TestSmallLeafBVHManager;
+// Four items per leaf, so a tree passes 65536 nodes with fewer items. Four is the smallest leaf size that takes the
+// normal split path (_split_leaf_sort_groups_simple has a separate early-return path for fewer than four).
+typedef BVH_Manager<int, 1, false, 4, TestPairFunction<int>, TestCullFunction<int>> TestSmallLeafBVHManager;
 
 template <typename TManager>
 static int cull_box(TManager &p_bvh, const Vector3 &p_position, int **r_results, int p_max) {
@@ -104,7 +105,7 @@ TEST_CASE("[BVH] state_restore returns the tree to the state state_save took") {
 TEST_CASE("[BVH] A tree with more than 65536 nodes keeps every parent and child link") {
 	// Node ids are uint32_t. A child id stored in fewer bits loses its high bits once the tree passes 65536 nodes.
 	constexpr int GRID = 64;
-	constexpr int ITEM_COUNT = GRID * GRID * 16;
+	constexpr int ITEM_COUNT = GRID * GRID * 32;
 
 	TestSmallLeafBVHManager bvh;
 	LocalVector<int> items;
