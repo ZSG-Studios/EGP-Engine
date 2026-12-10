@@ -81,7 +81,7 @@ namespace Godot.NativeInterop
             using godot_string nErrorMsg = Marshaling.ConvertStringToNative(errorMsg);
             using godot_string nExcMsg = Marshaling.ConvertStringToNative(excMsg.ToString());
 
-            using DebuggingUtils.godot_stack_info_vector stackInfoVector = default;
+            using DebuggingUtils.GodotStackInfoVector stackInfoVector = default;
 
             stackInfoVector.Resize(globalFrames.Count);
 
@@ -89,7 +89,7 @@ namespace Godot.NativeInterop
             {
                 for (int i = 0; i < globalFrames.Count; i++)
                 {
-                    DebuggingUtils.godot_stack_info* stackInfo = &stackInfoVector.Elements[i];
+                    DebuggingUtils.GodotStackInfo* stackInfo = &stackInfoVector.Elements[i];
 
                     var globalFrame = globalFrames[i];
 

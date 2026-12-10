@@ -6,27 +6,24 @@ namespace Godot;
 
 #nullable enable
 
-// TODO: Disabled because it is a false positive, see https://github.com/dotnet/roslyn-analyzers/issues/6151
-#pragma warning disable CA1001 // Types that own disposable fields should be disposable
 /// <summary>
 /// A value of any type Godot's Variant can hold: <see langword="null"/>, a number, a string, a math type, an object,
 /// a collection and the other types of <see cref="Type"/>. It owns a native Godot Variant; dispose it to release
 /// that value early, otherwise it is released when the Variant is garbage collected.
 /// </summary>
 public partial struct Variant : IDisposable
-#pragma warning restore CA1001
 {
-    internal godot_variant.movable NativeVar;
+    internal godot_variant.Movable NativeVar;
     private object? _obj;
     private Disposer? _disposer;
 
     private sealed class Disposer : IDisposable
     {
-        private godot_variant.movable _native;
+        private godot_variant.Movable _native;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
-        public Disposer(in godot_variant.movable nativeVar)
+        public Disposer(in godot_variant.Movable nativeVar)
         {
             _native = nativeVar;
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
@@ -56,35 +53,29 @@ public partial struct Variant : IDisposable
 
     private Variant(in godot_variant nativeVar)
     {
-        NativeVar = (godot_variant.movable)nativeVar;
+        NativeVar = (godot_variant.Movable)nativeVar;
         _obj = null;
 
-        switch (nativeVar.Type)
+        _disposer = nativeVar.Type switch
         {
-            case Type.Nil:
-            case Type.Bool:
-            case Type.Int:
-            case Type.Float:
-            case Type.Vector2:
-            case Type.Vector2I:
-            case Type.Rect2:
-            case Type.Rect2I:
-            case Type.Vector3:
-            case Type.Vector3I:
-            case Type.Vector4:
-            case Type.Vector4I:
-            case Type.Plane:
-            case Type.Quaternion:
-            case Type.Color:
-            case Type.Rid:
-                _disposer = null;
-                break;
-            default:
-            {
-                _disposer = new Disposer(NativeVar);
-                break;
-            }
-        }
+            Type.Nil or
+            Type.Bool or
+            Type.Int or
+            Type.Float or
+            Type.Vector2 or
+            Type.Vector2I or
+            Type.Rect2 or
+            Type.Rect2I or
+            Type.Vector3 or
+            Type.Vector3I or
+            Type.Vector4 or
+            Type.Vector4I or
+            Type.Plane or
+            Type.Quaternion or
+            Type.Color or
+            Type.Rid => null,
+            _ => new Disposer(NativeVar),
+        };
     }
 
     /// <summary>

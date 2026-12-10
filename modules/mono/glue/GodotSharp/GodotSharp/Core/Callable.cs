@@ -97,9 +97,9 @@ namespace Godot
 
             int argc = args.Length;
 
-            Span<godot_variant.movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
-                stackalloc godot_variant.movable[VarArgsSpanThreshold] :
-                new godot_variant.movable[argc];
+            Span<godot_variant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
+                stackalloc godot_variant.Movable[VarArgsSpanThreshold] :
+                new godot_variant.Movable[argc];
 
             Span<IntPtr> argsSpan = argc <= VarArgsSpanThreshold ?
                 stackalloc IntPtr[VarArgsSpanThreshold] :
@@ -138,9 +138,9 @@ namespace Godot
 
             int argc = args.Length;
 
-            Span<godot_variant.movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
-                stackalloc godot_variant.movable[VarArgsSpanThreshold] :
-                new godot_variant.movable[argc];
+            Span<godot_variant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
+                stackalloc godot_variant.Movable[VarArgsSpanThreshold] :
+                new godot_variant.Movable[argc];
 
             Span<IntPtr> argsSpan = argc <= VarArgsSpanThreshold ?
                 stackalloc IntPtr[VarArgsSpanThreshold] :

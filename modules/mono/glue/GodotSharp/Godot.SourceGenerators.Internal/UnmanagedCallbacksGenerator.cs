@@ -114,8 +114,6 @@ using System.Runtime.InteropServices;
 using Godot.Bridge;
 using Godot.NativeInterop;
 
-#pragma warning disable CA1707 // Disable warning: Identifiers should not contain underscores
-
 ");
 
         if (hasNamespace)
@@ -271,7 +269,7 @@ using Godot.NativeInterop;
         if (hasNamespace)
             source.Append("\n}");
 
-        source.Append("\n\n#pragma warning restore CA1707\n");
+        source.Append('\n');
 
         context.AddSource($"{data.NativeTypeSymbol.FullQualifiedNameOmitGlobal().SanitizeQualifiedNameForUniqueHint()}.generated",
             SourceText.From(source.ToString(), Encoding.UTF8));
@@ -293,8 +291,6 @@ using Godot.NativeInterop;
         source.Append(
             @"using System.Runtime.InteropServices;
 using Godot.NativeInterop;
-
-#pragma warning disable CA1707 // Disable warning: Identifiers should not contain underscores
 
 ");
         if (hasNamespace)
@@ -379,8 +375,6 @@ using Godot.NativeInterop;
 
         if (hasNamespace)
             source.Append("}\n");
-
-        source.Append("\n#pragma warning restore CA1707\n");
 
         context.AddSource($"{symbol.FullQualifiedNameOmitGlobal().SanitizeQualifiedNameForUniqueHint()}.generated",
             SourceText.From(source.ToString(), Encoding.UTF8));

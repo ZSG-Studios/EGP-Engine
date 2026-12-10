@@ -44,7 +44,7 @@ namespace Godot
     /// </example>
     public sealed class NodePath : IDisposable, IEquatable<NodePath?>
     {
-        internal godot_node_path.movable NativeValue;
+        internal godot_node_path.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -82,7 +82,7 @@ namespace Godot
 
         private NodePath(godot_node_path nativeValueToOwn)
         {
-            NativeValue = (godot_node_path.movable)nativeValueToOwn;
+            NativeValue = (godot_node_path.Movable)nativeValueToOwn;
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
@@ -130,7 +130,7 @@ namespace Godot
         {
             if (!string.IsNullOrEmpty(path))
             {
-                NativeValue = (godot_node_path.movable)NativeFuncs.godotsharp_node_path_new_from_string(path);
+                NativeValue = (godot_node_path.Movable)NativeFuncs.godotsharp_node_path_new_from_string(path);
                 _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
             }
         }

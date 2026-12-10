@@ -22,7 +22,7 @@ namespace Godot.Collections
         IReadOnlyDictionary<Variant, Variant>,
         IDisposable
     {
-        internal godot_dictionary.movable NativeValue;
+        internal godot_dictionary.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -31,13 +31,13 @@ namespace Godot.Collections
         /// </summary>
         public Dictionary()
         {
-            NativeValue = (godot_dictionary.movable)NativeFuncs.godotsharp_dictionary_new();
+            NativeValue = (godot_dictionary.Movable)NativeFuncs.godotsharp_dictionary_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
         private Dictionary(godot_dictionary nativeValueToOwn)
         {
-            NativeValue = (godot_dictionary.movable)(nativeValueToOwn.IsAllocated ?
+            NativeValue = (godot_dictionary.Movable)(nativeValueToOwn.IsAllocated ?
                 nativeValueToOwn :
                 NativeFuncs.godotsharp_dictionary_new());
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
@@ -541,7 +541,7 @@ namespace Godot.Collections
 
         Dictionary IGenericGodotDictionary.UnderlyingDictionary => _underlyingDict;
 
-        internal ref godot_dictionary.movable NativeValue
+        internal ref godot_dictionary.Movable NativeValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => ref _underlyingDict.NativeValue;

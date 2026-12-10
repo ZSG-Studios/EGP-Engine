@@ -62,24 +62,21 @@ namespace Godot
             Trace.Listeners.Add(new GodotTraceListener());
         }
 
-#pragma warning disable IDE1006 // Naming rule violation
-        // ReSharper disable once InconsistentNaming
         [StructLayout(LayoutKind.Sequential)]
-        internal ref struct godot_stack_info
+        internal ref struct GodotStackInfo
         {
             public godot_string File;
             public godot_string Func;
             public int Line;
         }
 
-        // ReSharper disable once InconsistentNaming
         [StructLayout(LayoutKind.Sequential)]
-        internal ref struct godot_stack_info_vector
+        internal ref struct GodotStackInfoVector
         {
             private IntPtr _writeProxy;
-            private unsafe godot_stack_info* _ptr;
+            private unsafe GodotStackInfo* _ptr;
 
-            public readonly unsafe godot_stack_info* Elements
+            public readonly unsafe GodotStackInfo* Elements
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get => _ptr;
@@ -102,7 +99,6 @@ namespace Godot
                 _ptr = null;
             }
         }
-#pragma warning restore IDE1006
 
         // StackTrace.GetFrames() doesn't filter out hidden frames, only ToString() does.
         private static bool IsHiddenFromStackTrace(MethodBase method)
@@ -137,7 +133,7 @@ namespace Godot
         {
             try
             {
-                var vector = (godot_stack_info_vector*)destVector;
+                var vector = (GodotStackInfoVector*)destVector;
 
                 var stackTrace = new StackTrace(fNeedFileInfo: true);
                 int frameCount = stackTrace.FrameCount;
@@ -163,7 +159,7 @@ namespace Godot
 
                     GetStackFrameMethodDecl(frame, out string methodDecl);
 
-                    godot_stack_info* stackInfo = &vector->Elements[i];
+                    GodotStackInfo* stackInfo = &vector->Elements[i];
 
                     // Assign directly to element in Vector. This way we don't need to worry
                     // about disposal if an exception is thrown. The Vector takes care of it.

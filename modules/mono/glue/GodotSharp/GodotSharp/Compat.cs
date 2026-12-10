@@ -7,10 +7,7 @@ using System.ComponentModel;
 
 namespace Godot;
 
-// TODO: This is currently disabled because of https://github.com/dotnet/roslyn/issues/52904
-#pragma warning disable IDE0040 // Add accessibility modifiers.
-
-partial class AnimationNode
+public partial class AnimationNode
 {
     /// <summary>
     /// Blends the input at <paramref name="inputIndex"/> by calling
@@ -35,7 +32,7 @@ partial class AnimationNode
     }
 }
 
-partial class AnimationPlayer
+public partial class AnimationPlayer
 {
     /// <inheritdoc cref="AnimationMixer.CallbackModeMethod"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -62,7 +59,7 @@ partial class AnimationPlayer
     }
 }
 
-partial class AnimationTree
+public partial class AnimationTree
 {
     /// <inheritdoc cref="AnimationMixer.CallbackModeProcess"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -73,7 +70,7 @@ partial class AnimationTree
     }
 }
 
-partial class CodeEdit
+public partial class CodeEdit
 {
     /// <summary>
     /// Submits an item to the autocomplete candidates by calling
@@ -87,7 +84,7 @@ partial class CodeEdit
     }
 }
 
-partial class DisplayServer
+public static partial class DisplayServer
 {
     /// <inheritdoc cref="TtsSpeak(string, string, int, float, float, long, bool)"/>
     public static void TtsSpeak(string text, string voice, int volume, float pitch, float rate, int utteranceId, bool interrupt)
@@ -96,7 +93,7 @@ partial class DisplayServer
     }
 }
 
-partial class Geometry3D
+public static partial class Geometry3D
 {
     /// <inheritdoc cref="SegmentIntersectsConvex(Vector3, Vector3, Godot.Collections.Array{Plane})"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -106,7 +103,7 @@ partial class Geometry3D
     }
 }
 
-partial class GraphEdit
+public partial class GraphEdit
 {
     /// <inheritdoc cref="ShowArrangeButton"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -140,7 +137,7 @@ partial class GraphEdit
     }
 }
 
-partial class GraphNode
+public partial class GraphNode
 {
     /// <inheritdoc cref="GraphElement.DeleteRequest"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -150,7 +147,7 @@ partial class GraphNode
         remove => DeleteRequest -= value;
     }
 }
-partial class ImporterMesh
+public partial class ImporterMesh
 {
     /// <inheritdoc cref="AddSurface(Mesh.PrimitiveType, Godot.Collections.Array, Godot.Collections.Array{Godot.Collections.Array}, Godot.Collections.Dictionary, Material, string, ulong)"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -161,7 +158,7 @@ partial class ImporterMesh
 }
 
 
-partial class MeshInstance3D
+public partial class MeshInstance3D
 {
     /// <summary>
     /// Creates a <see cref="StaticBody3D"/> child with convex collision shapes from the mesh by calling
@@ -175,7 +172,7 @@ partial class MeshInstance3D
     }
 }
 
-partial class Node3D
+public partial class Node3D
 {
     /// <summary>
     /// Rotates the node so that its local forward axis (-Z) points toward <paramref name="target"/>, with its up axis as close to
@@ -201,7 +198,7 @@ partial class Node3D
     }
 }
 
-partial class RenderingDevice
+public partial class RenderingDevice
 {
     /// <inheritdoc cref="DrawListBegin(Rid, InitialAction, FinalAction, InitialAction, FinalAction, Color[], float, uint, Nullable{Rect2}, Godot.Collections.Array{Rid})"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -211,7 +208,7 @@ partial class RenderingDevice
     }
 }
 
-partial class RichTextLabel
+public partial class RichTextLabel
 {
     /// <summary>
     /// Adds a list tag of the given <paramref name="type"/> at <paramref name="level"/> to the tag stack by calling
@@ -237,7 +234,7 @@ partial class RichTextLabel
     }
 }
 
-partial class SurfaceTool
+public partial class SurfaceTool
 {
     /// <inheritdoc cref="AddTriangleFan(Vector3[], Vector2[], Color[], Vector2[], Vector3[], Godot.Collections.Array{Plane})"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -254,7 +251,7 @@ partial class SurfaceTool
     }
 }
 
-partial class TileMap
+public partial class TileMap
 {
     /// <summary>
     /// The TileMap's quadrant size. Optimizes drawing by batching, using chunks of this size.
@@ -267,7 +264,7 @@ partial class TileMap
     }
 }
 
-partial class Tree
+public partial class Tree
 {
     /// <summary>
     /// Edits the selected tree item as if it was clicked, by calling <see cref="EditSelected(bool)"/> with <c>forceEdit</c> set to <see langword="false"/>:
@@ -281,7 +278,7 @@ partial class Tree
     }
 }
 
-partial class UndoRedo
+public partial class UndoRedo
 {
     /// <summary>
     /// Creates a new action named <paramref name="name"/>, merged as <paramref name="mergeMode"/> says, by calling

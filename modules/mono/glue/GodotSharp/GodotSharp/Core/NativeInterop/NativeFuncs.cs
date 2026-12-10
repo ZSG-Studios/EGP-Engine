@@ -79,16 +79,16 @@ namespace Godot.NativeInterop
 
 
         internal static partial Error godotsharp_stack_info_vector_resize(
-            ref DebuggingUtils.godot_stack_info_vector p_stack_info_vector, int p_size);
+            ref DebuggingUtils.GodotStackInfoVector p_stack_info_vector, int p_size);
 
         internal static partial void godotsharp_stack_info_vector_destroy(
-            ref DebuggingUtils.godot_stack_info_vector p_stack_info_vector);
+            ref DebuggingUtils.GodotStackInfoVector p_stack_info_vector);
 
         internal static partial void godotsharp_internal_editor_file_system_update_files(in godot_packed_string_array p_script_paths);
 
         internal static partial void godotsharp_internal_script_debugger_send_error(in godot_string p_func,
             in godot_string p_file, int p_line, in godot_string p_err, in godot_string p_descr,
-            godot_error_handler_type p_type, in DebuggingUtils.godot_stack_info_vector p_stack_info_vector);
+            godot_error_handler_type p_type, in DebuggingUtils.GodotStackInfoVector p_stack_info_vector);
 
         internal static partial godot_bool godotsharp_internal_script_debugger_is_active();
 

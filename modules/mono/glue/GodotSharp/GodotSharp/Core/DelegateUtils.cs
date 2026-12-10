@@ -538,11 +538,19 @@ namespace Godot
                 parameterTypes[i] = parameterType;
             }
 
-#pragma warning disable REFL045 // These flags are insufficient to match any members
-            // TODO: Suppressing invalid warning, remove when issue is fixed
-            // https://github.com/DotNetAnalyzers/ReflectionAnalyzers/issues/209
-            methodInfo = declaringType.GetMethod(methodName, flags, null, parameterTypes, null);
-#pragma warning restore REFL045
+            // TrySerializeMethodInfo writes exactly one visibility flag and one of Static or Instance.
+            methodInfo = flags switch
+            {
+                BindingFlags.Public | BindingFlags.Static =>
+                    declaringType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static, null, parameterTypes, null),
+                BindingFlags.NonPublic | BindingFlags.Static =>
+                    declaringType.GetMethod(methodName, BindingFlags.NonPublic | BindingFlags.Static, null, parameterTypes, null),
+                BindingFlags.Public | BindingFlags.Instance =>
+                    declaringType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance, null, parameterTypes, null),
+                BindingFlags.NonPublic | BindingFlags.Instance =>
+                    declaringType.GetMethod(methodName, BindingFlags.NonPublic | BindingFlags.Instance, null, parameterTypes, null),
+                _ => null,
+            };
             return methodInfo != null && methodInfo.ReturnType == returnType;
         }
 

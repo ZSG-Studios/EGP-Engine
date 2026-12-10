@@ -12,9 +12,7 @@ namespace Godot.Bridge;
 
 public static partial class ScriptManagerBridge
 {
-    [SuppressMessage("Design", "CA1001", MessageId = "Types that own disposable fields should be disposable",
-            Justification = "Not applicable. The class functions as a persistent singleton.")]
-    private class ScriptTypeBiMap
+    private sealed class ScriptTypeBiMap : IDisposable
     {
         public readonly ReaderWriterLockSlim ReadWriteLock = new(LockRecursionPolicy.SupportsRecursion);
         private System.Collections.Generic.Dictionary<IntPtr, Type> _scriptTypeMap = new();
@@ -61,6 +59,8 @@ public static partial class ScriptManagerBridge
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsScriptRegistered(IntPtr scriptPtr) => _scriptTypeMap.ContainsKey(scriptPtr);
+
+        public void Dispose() => ReadWriteLock.Dispose();
     }
 
     private class PathScriptTypeBiMap

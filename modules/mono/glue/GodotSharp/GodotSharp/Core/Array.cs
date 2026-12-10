@@ -28,7 +28,7 @@ namespace Godot.Collections
         ICollection,
         IDisposable
     {
-        internal godot_array.movable NativeValue;
+        internal godot_array.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -37,7 +37,7 @@ namespace Godot.Collections
         /// </summary>
         public Array()
         {
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
@@ -69,7 +69,7 @@ namespace Godot.Collections
         {
             ArgumentNullException.ThrowIfNull(array);
 
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = array.Length;
@@ -89,7 +89,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<StringName> span)
         {
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -113,7 +113,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<NodePath> span)
         {
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -137,7 +137,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<Rid> span)
         {
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -161,7 +161,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<GodotObject> span)
         {
-            NativeValue = (godot_array.movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -174,7 +174,7 @@ namespace Godot.Collections
 
         private Array(godot_array nativeValueToOwn)
         {
-            NativeValue = (godot_array.movable)(nativeValueToOwn.IsAllocated ?
+            NativeValue = (godot_array.Movable)(nativeValueToOwn.IsAllocated ?
                 nativeValueToOwn :
                 NativeFuncs.godotsharp_array_new());
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
@@ -1130,7 +1130,7 @@ namespace Godot.Collections
 
         Array IGenericGodotArray.UnderlyingArray => _underlyingArray;
 
-        internal ref godot_array.movable NativeValue
+        internal ref godot_array.Movable NativeValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => ref _underlyingArray.NativeValue;

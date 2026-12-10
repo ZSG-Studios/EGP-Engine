@@ -7,10 +7,7 @@ using System.ComponentModel;
 
 namespace Godot;
 
-// TODO: This is currently disabled because of https://github.com/dotnet/roslyn/issues/52904
-#pragma warning disable IDE0040 // Add accessibility modifiers.
-
-partial class EditorUndoRedoManager
+public partial class EditorUndoRedoManager
 {
     /// <summary>
     /// Creates a new action named <paramref name="name"/>, merged as <paramref name="mergeMode"/> says, in the history deduced from

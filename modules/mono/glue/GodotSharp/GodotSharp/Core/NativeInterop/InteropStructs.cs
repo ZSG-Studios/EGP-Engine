@@ -335,12 +335,10 @@ namespace Godot.NativeInterop
             [StructLayout(LayoutKind.Sequential)]
             public struct godot_variant_data_mem
             {
-#pragma warning disable 169
                 private real_t _mem0;
                 private real_t _mem1;
                 private real_t _mem2;
                 private real_t _mem3;
-#pragma warning restore 169
             }
         }
 
@@ -690,10 +688,8 @@ namespace Godot.NativeInterop
             Type = Variant.Type.Nil;
         }
 
-#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters
         [StructLayout(LayoutKind.Explicit)]
-        internal struct movable
-#pragma warning restore CS8981
+        internal struct Movable
         {
             // Variant.Type is generated as an enum of type long, so we can't use for the field as it must only take 32-bits.
             [FieldOffset(0)] private int _typeField;
@@ -702,10 +698,10 @@ namespace Godot.NativeInterop
 
             [FieldOffset(8)] private godot_variant_data.godot_variant_data_mem _data;
 
-            public static unsafe explicit operator movable(in godot_variant value)
-                => *(movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
+            public static unsafe explicit operator Movable(in godot_variant value)
+                => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_variant(movable value)
+            public static unsafe explicit operator godot_variant(Movable value)
                 => *(godot_variant*)Unsafe.AsPointer(ref value);
 
             public unsafe ref godot_variant DangerousSelfRef =>
@@ -838,17 +834,15 @@ namespace Godot.NativeInterop
             return _data.GetHashCode();
         }
 
-#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters
         [StructLayout(LayoutKind.Sequential)]
-        internal struct movable
-#pragma warning restore CS8981
+        internal struct Movable
         {
             private IntPtr _data;
 
-            public static unsafe explicit operator movable(in godot_string_name value)
-                => *(movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
+            public static unsafe explicit operator Movable(in godot_string_name value)
+                => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_string_name(movable value)
+            public static unsafe explicit operator godot_string_name(Movable value)
                 => *(godot_string_name*)Unsafe.AsPointer(ref value);
 
             public unsafe ref godot_string_name DangerousSelfRef =>
@@ -898,17 +892,15 @@ namespace Godot.NativeInterop
             get => _data == IntPtr.Zero;
         }
 
-#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters
         [StructLayout(LayoutKind.Sequential)]
-        internal struct movable
-#pragma warning restore CS8981
+        internal struct Movable
         {
             private IntPtr _data;
 
-            public static unsafe explicit operator movable(in godot_node_path value)
-                => *(movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
+            public static unsafe explicit operator Movable(in godot_node_path value)
+                => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_node_path(movable value)
+            public static unsafe explicit operator godot_node_path(Movable value)
                 => *(godot_node_path*)Unsafe.AsPointer(ref value);
 
             public unsafe ref godot_node_path DangerousSelfRef =>
@@ -1115,17 +1107,15 @@ namespace Godot.NativeInterop
             _p = null;
         }
 
-#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters
         [StructLayout(LayoutKind.Sequential)]
-        internal struct movable
-#pragma warning restore CS8981
+        internal struct Movable
         {
             private unsafe ArrayPrivate* _p;
 
-            public static unsafe explicit operator movable(in godot_array value)
-                => *(movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
+            public static unsafe explicit operator Movable(in godot_array value)
+                => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_array(movable value)
+            public static unsafe explicit operator godot_array(Movable value)
                 => *(godot_array*)Unsafe.AsPointer(ref value);
 
             public unsafe ref godot_array DangerousSelfRef =>
@@ -1196,17 +1186,15 @@ namespace Godot.NativeInterop
             _p = null;
         }
 
-#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters
         [StructLayout(LayoutKind.Sequential)]
-        internal struct movable
-#pragma warning restore CS8981
+        internal struct Movable
         {
             private unsafe DictionaryPrivate* _p;
 
-            public static unsafe explicit operator movable(in godot_dictionary value)
-                => *(movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
+            public static unsafe explicit operator Movable(in godot_dictionary value)
+                => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_dictionary(movable value)
+            public static unsafe explicit operator godot_dictionary(Movable value)
                 => *(godot_dictionary*)Unsafe.AsPointer(ref value);
 
             public unsafe ref godot_dictionary DangerousSelfRef =>

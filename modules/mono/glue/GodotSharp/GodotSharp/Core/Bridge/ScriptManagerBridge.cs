@@ -1099,11 +1099,9 @@ namespace Godot.Bridge
             getGodotClassTrampolines.Invoke(null, collectorPool.TwoArgumentArray);
         }
 
-#pragma warning disable IDE1006 // Naming rule violation
-        // ReSharper disable once InconsistentNaming
         // ReSharper disable once NotAccessedField.Local
         [StructLayout(LayoutKind.Sequential)]
-        private ref struct godotsharp_property_info
+        private ref struct GodotSharpPropertyInfo
         {
             // Careful with padding...
             public godot_string_name Name; // Not owned
@@ -1119,7 +1117,6 @@ namespace Godot.Bridge
                 HintString.Dispose();
             }
         }
-#pragma warning restore IDE1006
 
         [UnmanagedCallersOnly]
         internal static unsafe void GetPropertyInfoList(IntPtr scriptPtr,
@@ -1158,23 +1155,23 @@ namespace Godot.Bridge
                 int length = properties.Count;
 
                 // There's no recursion here, so it's ok to go with a big enough number for most cases
-                // StackMaxSize = StackMaxLength * sizeof(godotsharp_property_info)
+                // StackMaxSize = StackMaxLength * sizeof(GodotSharpPropertyInfo)
                 const int StackMaxLength = 32;
                 bool useStack = length < StackMaxLength;
 
-                godotsharp_property_info* interopProperties;
+                GodotSharpPropertyInfo* interopProperties;
 
                 if (useStack)
                 {
                     // Weird limitation, hence the need for aux:
                     // "In the case of pointer types, you can use a stackalloc expression only in a local variable declaration to initialize the variable."
-                    var aux = stackalloc godotsharp_property_info[StackMaxLength];
+                    var aux = stackalloc GodotSharpPropertyInfo[StackMaxLength];
                     interopProperties = aux;
                 }
                 else
                 {
-                    interopProperties = ((godotsharp_property_info*)NativeMemory.Alloc(
-                        (nuint)length, (nuint)sizeof(godotsharp_property_info)))!;
+                    interopProperties = ((GodotSharpPropertyInfo*)NativeMemory.Alloc(
+                        (nuint)length, (nuint)sizeof(GodotSharpPropertyInfo)))!;
                 }
 
                 try
@@ -1183,7 +1180,7 @@ namespace Godot.Bridge
                     {
                         var property = properties[i];
 
-                        godotsharp_property_info interopProperty = new()
+                        GodotSharpPropertyInfo interopProperty = new()
                         {
                             Type = (int)property.Type,
                             Name = (godot_string_name)property.Name.NativeValue, // Not owned
@@ -1223,17 +1220,14 @@ namespace Godot.Bridge
             }
         }
 
-#pragma warning disable IDE1006 // Naming rule violation
-        // ReSharper disable once InconsistentNaming
         // ReSharper disable once NotAccessedField.Local
         [StructLayout(LayoutKind.Sequential)]
-        private ref struct godotsharp_property_def_val_pair
+        private ref struct GodotSharpPropertyDefValPair
         {
             // Careful with padding...
             public godot_string_name Name; // Not owned
             public godot_variant Value; // Not owned
         }
-#pragma warning restore IDE1006
 
         private delegate bool InvokeGodotClassStaticMethodDelegate(in godot_string_name method,
             NativeVariantPtrArgs args, out godot_variant ret);
@@ -1371,23 +1365,23 @@ namespace Godot.Bridge
                 int length = defaultValues.Count;
 
                 // There's no recursion here, so it's ok to go with a big enough number for most cases
-                // StackMaxSize = StackMaxLength * sizeof(godotsharp_property_def_val_pair)
+                // StackMaxSize = StackMaxLength * sizeof(GodotSharpPropertyDefValPair)
                 const int StackMaxLength = 32;
                 bool useStack = length < StackMaxLength;
 
-                godotsharp_property_def_val_pair* interopDefaultValues;
+                GodotSharpPropertyDefValPair* interopDefaultValues;
 
                 if (useStack)
                 {
                     // Weird limitation, hence the need for aux:
                     // "In the case of pointer types, you can use a stackalloc expression only in a local variable declaration to initialize the variable."
-                    var aux = stackalloc godotsharp_property_def_val_pair[StackMaxLength];
+                    var aux = stackalloc GodotSharpPropertyDefValPair[StackMaxLength];
                     interopDefaultValues = aux;
                 }
                 else
                 {
-                    interopDefaultValues = ((godotsharp_property_def_val_pair*)NativeMemory.Alloc(
-                        (nuint)length, (nuint)sizeof(godotsharp_property_def_val_pair)))!;
+                    interopDefaultValues = ((GodotSharpPropertyDefValPair*)NativeMemory.Alloc(
+                        (nuint)length, (nuint)sizeof(GodotSharpPropertyDefValPair)))!;
                 }
 
                 try
@@ -1395,7 +1389,7 @@ namespace Godot.Bridge
                     int i = 0;
                     foreach (var defaultValuePair in defaultValues)
                     {
-                        godotsharp_property_def_val_pair interopProperty = new()
+                        GodotSharpPropertyDefValPair interopProperty = new()
                         {
                             Name = (godot_string_name)defaultValuePair.Key.NativeValue, // Not owned
                             Value = (godot_variant)defaultValuePair.Value.NativeVar // Not owned
