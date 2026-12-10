@@ -320,7 +320,16 @@ Error RenderingDevice::_acceleration_structure_scratch_buffer_create(Acceleratio
 		p_acceleration_structure->scratch_buffer = driver->buffer_create(scratch_size, RDD::BUFFER_USAGE_STORAGE_BIT | RDD::BUFFER_USAGE_DEVICE_ADDRESS_BIT, RDD::MEMORY_ALLOCATION_TYPE_GPU, frames_drawn);
 		ERR_FAIL_COND_V(!p_acceleration_structure->scratch_buffer, ERR_CANT_CREATE);
 
-		buffer_memory.add(scratch_size);
+		// The allocator may round the size up past 4 GiB; such a buffer could not be disposed of with its size either.
+		const uint64_t allocation_size = driver->buffer_get_allocation_size(p_acceleration_structure->scratch_buffer);
+		if (allocation_size > UINT32_MAX) {
+			driver->buffer_free(p_acceleration_structure->scratch_buffer);
+			p_acceleration_structure->scratch_buffer = RDD::BufferID();
+			ERR_FAIL_V_MSG(ERR_OUT_OF_MEMORY, vformat("The acceleration structure's scratch buffer takes %d bytes; at most 4 GiB is supported.", allocation_size));
+		}
+
+		// Counted as allocated, the same size freeing it subtracts.
+		buffer_memory.add(allocation_size);
 	}
 
 	return OK;
