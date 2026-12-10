@@ -266,14 +266,14 @@ TEST_CASE("[ProjectSettings] TestProjectStateGuard undoes ProjectSettings::setup
 		TestProjectStateGuard project_state_guard;
 
 		const String folder = TestUtils::get_temp_path("project_state_guard");
-		REQUIRE(DirAccess::make_dir_recursive_absolute(folder) == OK);
+		REQUIRE_OR_RETURN(DirAccess::make_dir_recursive_absolute(folder) == OK, "The test project folder was created.");
 		Ref<FileAccess> file = FileAccess::open(folder.path_join("project.godot"), FileAccess::WRITE);
 		REQUIRE_OR_RETURN(file.is_valid(), "The project file opened.");
 		file->store_string("config_version=5\n\n[egp_test]\n\nleak_check=true\n\n[compression]\n\nformats/zlib/compression_level=7\n");
 		file->close();
 
 		TestProjectSettingsInternalsAccessor::resource_path() = folder;
-		REQUIRE(ProjectSettings::get_singleton()->setup(folder, String(), true) == OK);
+		REQUIRE_OR_RETURN(ProjectSettings::get_singleton()->setup(folder, String(), true) == OK, "setup() loaded the test project.");
 
 		// setup() did change them.
 		CHECK(ProjectSettings::get_singleton()->has_setting("egp_test/leak_check"));
@@ -289,7 +289,7 @@ TEST_CASE("[ProjectSettings] TestProjectStateGuard undoes ProjectSettings::setup
 	const Array names = settings_before.keys();
 	for (int i = 0; i < names.size(); i++) {
 		const String name = names[i];
-		REQUIRE_MESSAGE(settings_after.has(name), name);
+		REQUIRE_OR_RETURN(settings_after.has(name), name);
 		CHECK_MESSAGE(settings_after[name] == settings_before[name], name);
 	}
 }
