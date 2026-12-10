@@ -39,6 +39,7 @@
 #include "../misc/jolt_2d_units.h"
 #include "../objects/jolt_body_2d.h"
 #include "../objects/jolt_shaped_object_2d.h"
+#include "../shapes/jolt_custom_concave_polygon_shape_2d.h"
 #include "../shapes/jolt_shape_2d.h"
 #include "../shapes/jolt_planar_hit_2d.h"
 #include "../shapes/jolt_shape_instance_2d.h"
@@ -86,6 +87,9 @@ struct QueryShape2D {
 	JPH::Vec3 scale = JPH::Vec3::sOne();
 	JPH::RMat44 transform_com = JPH::RMat44::sIdentity();
 	bool convex = false;
+	// The Godot shape and its Godot transform (pixels), for the pairs worked out as Godot does (solve_boundary_pair).
+	const JoltShape2D *godot_shape = nullptr;
+	Transform2D godot_transform;
 
 	JPH::RVec3 get_base_offset() const { return transform_com.GetTranslation(); }
 
@@ -108,6 +112,8 @@ bool make_query_shape(JoltShape2D &p_shape, const Transform2D &p_transform, Quer
 	real_t rotation = real_t(0.0);
 	JPH::ShapeRefC built;
 	r_query.scale = JPH::Vec3::sOne();
+	r_query.godot_shape = &p_shape;
+	r_query.godot_transform = p_transform;
 
 	if (p_shape.get_type() == PS2DE::SHAPE_SEPARATION_RAY) {
 		// A ray is placed along the Y column of the transform, with its length scaled by that column.
@@ -232,7 +238,8 @@ const JPH::Shape *get_leaf_inner_shape(const Leaf2D &p_leaf) {
 // Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. Faces are collected only without
 // motion (the motion shape has no faces). A concave query shape is not swept: its motion is ignored and it
 // collides where it starts, as in Godot (GodotCollisionSolver2D::solve_concave drops the concave shape's motion).
-// cast_motion then gives 1.0/1.0 for it, as it ignores what the shape starts inside. Every hit is kept in the XY
+// cast_motion then gives 1.0/1.0 for it, as it ignores what the shape starts inside. (Against a world boundary,
+// leaf_collides and add_leaf_point_pairs use solve_boundary_pair instead, which moves it.) Every hit is kept in the XY
 // plane (PlanarCollector2D).
 void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, bool p_collect_faces, const Leaf2D &p_leaf, JPH::CollideShapeCollector &r_collector) {
 	JPH::CollideShapeSettings settings;
@@ -269,7 +276,42 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 	p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
 }
 
+// GodotCollisionSolver2D::solve_static_world_boundary for a query and a leaf that are a world boundary and a concave
+// polygon, in either role. Godot moves the polygon's support by the polygon's own margin and motion: the query's when
+// the polygon is the query, none when it is the leaf, so a world boundary query's margin and motion play no part. The
+// Jolt shapes have neither Godot's point order nor that rule. Returns false when the pair is not one of these; otherwise
+// r_hit says whether they touch, with the contact's points on the query and on the leaf in pixels.
+bool solve_boundary_pair(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, bool &r_hit, Vector2 &r_on_query, Vector2 &r_on_leaf) {
+	if (p_query.godot_shape == nullptr) {
+		return false;
+	}
+
+	const JoltShape2D *leaf_shape = p_leaf.object->get_shape(p_leaf.shape_index);
+	const PS2DE::ShapeType query_type = p_query.godot_shape->get_type();
+	const PS2DE::ShapeType leaf_type = leaf_shape->get_type();
+	const Transform2D leaf_transform = p_leaf.object->get_transform_scaled() * p_leaf.object->get_shape_transform_scaled(p_leaf.shape_index);
+
+	if (query_type == PS2DE::SHAPE_CONCAVE_POLYGON && leaf_type == PS2DE::SHAPE_WORLD_BOUNDARY) {
+		r_hit = JoltCustomConcavePolygonShape2D::solve_world_boundary(*leaf_shape, leaf_transform, *p_query.godot_shape, p_query.godot_transform, JoltConv2D::vec_to_godot(p_motion), JoltUnits2D::length_to_godot(p_margin), r_on_leaf, r_on_query);
+		return true;
+	}
+
+	if (query_type == PS2DE::SHAPE_WORLD_BOUNDARY && leaf_type == PS2DE::SHAPE_CONCAVE_POLYGON) {
+		r_hit = JoltCustomConcavePolygonShape2D::solve_world_boundary(*p_query.godot_shape, p_query.godot_transform, *leaf_shape, leaf_transform, Vector2(), real_t(0.0), r_on_query, r_on_leaf);
+		return true;
+	}
+
+	return false;
+}
+
 bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
+	bool hit = false;
+	Vector2 on_query;
+	Vector2 on_leaf;
+	if (solve_boundary_pair(p_query, p_motion, p_margin, p_leaf, hit, on_query, on_leaf)) {
+		return hit;
+	}
+
 	JoltQueryCollectorAny<JPH::CollideShapeCollector> collector;
 	collide_leaf(p_query, p_motion, p_margin, false, p_leaf, collector);
 	return collector.had_hit();
@@ -415,6 +457,16 @@ struct RestCallback2D {
 // Feeds every point pair of the query shape against one leaf to a callback.
 template <typename TCallback>
 void add_leaf_point_pairs(const JoltSpace2D &p_space, const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, TCallback &r_callback) {
+	bool hit = false;
+	Vector2 on_query;
+	Vector2 on_leaf;
+	if (solve_boundary_pair(p_query, p_motion, p_margin, p_leaf, hit, on_query, on_leaf)) {
+		if (hit) {
+			r_callback.add(on_query, on_leaf);
+		}
+		return;
+	}
+
 	JoltQueryCollectorAnyMulti<JPH::CollideShapeCollector, 32> collector;
 	collide_leaf(p_query, p_motion, p_margin, true, p_leaf, collector);
 
@@ -967,7 +1019,8 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 			}
 
 			// Does it collide going all the way? A concave body shape is not swept (collide_leaf), so this is whether
-			// it overlaps where it is; then it is stuck, as in Godot.
+			// it overlaps where it is; then it is stuck, as in Godot. Against a world boundary it is swept, as Godot
+			// sweeps it there (solve_boundary_pair).
 			if (!leaf_collides(query, motion, 0.0f, leaf)) {
 				continue;
 			}

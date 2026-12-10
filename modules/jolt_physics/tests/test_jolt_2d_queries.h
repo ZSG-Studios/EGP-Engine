@@ -704,4 +704,93 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q15 queries accept every transform Godot a
 	ERR_PRINT_ON;
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world boundary moves its support by its margin and motion, as Godot does") {
+	// GodotCollisionSolver2D::solve_static_world_boundary: the concave polygon's support (here (10, 10), its point
+	// furthest down) is moved out by the polygon's margin along itself and by its motion. A world boundary query's
+	// margin and motion play no part. The boundary is y = 100, solid below.
+	QueryScope scope;
+
+	Array boundary_data;
+	boundary_data.push_back(Vector2(0, -1));
+	boundary_data.push_back(real_t(-100.0));
+	const RID boundary = scope.server->world_boundary_shape_create();
+	scope.server->shape_set_data(boundary, boundary_data);
+	scope.shapes.push_back(boundary);
+
+	PackedVector2Array segments;
+	segments.push_back(Vector2(0, 0));
+	segments.push_back(Vector2(10, 10));
+	const RID concave = scope.concave_polygon(segments);
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+	PS2DT::ShapeResult results[4];
+	Vector2 points[8];
+	int count = 0;
+
+	SUBCASE("A concave query and a world boundary body") {
+		const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), boundary);
+
+		PS2DT::ShapeParameters parameters;
+		parameters.shape_rid = concave;
+
+		// The support is on the boundary, (10, 100): not below it, so no contact.
+		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 90));
+		CHECK(state->intersect_shape(parameters, results, 4) == 0);
+
+		// A 2 px margin moves it along (10, 10) to (11.414, 101.414), below the boundary.
+		parameters.margin = real_t(2.0);
+		REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+		CHECK(results[0].rid == floor);
+		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		CHECK(count == 1);
+		const real_t offset = real_t(2.0) * static_cast<real_t>(Math::SQRT12);
+		CHECK(is_near(points[0], Vector2(real_t(10.0) + offset, real_t(100.0) + offset), real_t(0.01)));
+		CHECK(is_near(points[1], Vector2(real_t(10.0) + offset, real_t(100.0)), real_t(0.01)));
+
+		// The motion moves the support too: from (10, 95), 10 px down reaches 105; 4 px only reaches 99.
+		parameters.margin = real_t(0.0);
+		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 85));
+		parameters.motion = Vector2(0, 10);
+		REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		CHECK(is_near(points[0], Vector2(10, 105), real_t(0.01)));
+		parameters.motion = Vector2(0, 4);
+		CHECK(state->intersect_shape(parameters, results, 4) == 0);
+
+		// cast_motion: from (10, 90), 20 px down, the support reaches the boundary halfway.
+		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 80));
+		parameters.motion = Vector2(0, 20);
+		real_t safe = real_t(1.0);
+		real_t unsafe = real_t(1.0);
+		REQUIRE(state->cast_motion(parameters, safe, unsafe));
+		CHECK(safe <= real_t(0.5));
+		CHECK(unsafe > real_t(0.5));
+		CHECK(is_near(safe * real_t(20.0), real_t(10.0), CAST_TOLERANCE));
+		CHECK(is_near(unsafe * real_t(20.0), real_t(10.0), CAST_TOLERANCE));
+
+		// Starting below the boundary, cast_motion ignores it, as Godot's does.
+		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 95));
+		REQUIRE(state->cast_motion(parameters, safe, unsafe));
+		CHECK(safe == real_t(1.0));
+		CHECK(unsafe == real_t(1.0));
+	}
+
+	SUBCASE("A world boundary query and a concave body: the query's margin plays no part") {
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 85)), concave);
+
+		PS2DT::ShapeParameters parameters;
+		parameters.shape_rid = boundary;
+		parameters.margin = real_t(10.0);
+		CHECK(state->intersect_shape(parameters, results, 4) == 0);
+
+		// Moved 17 px up, the boundary is y = 83, and the support (10, 95) is 12 px below it. The pair is the point on the
+		// boundary, then the support.
+		parameters.transform = Transform2D(real_t(0.0), Vector2(0, -17));
+		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(points[0], Vector2(10, 83), real_t(0.01)));
+		CHECK(is_near(points[1], Vector2(10, 95), real_t(0.01)));
+	}
+}
+
 } // namespace TestJolt2DQueries
