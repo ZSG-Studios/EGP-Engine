@@ -124,15 +124,25 @@ bool read_pool_layout(JPH::StateRecorder &p_stream, POOL &r_pool, LocalVector<bo
 		return false;
 	}
 
-	r_pool.restore_layout(reserved, freelist);
-	r_in_use = pool_slots_in_use(r_pool);
-
-	// A slot on the free list twice would make the pool's count wrong.
-	uint32_t free_count = 0;
-	for (const bool slot : r_in_use) {
-		free_count += slot ? 0 : 1;
+	// A slot on the free list twice would make the pool's count wrong and hand the slot out twice: reject it before the
+	// pool is touched. read_ids has checked that every id is below the reserved size.
+	LocalVector<bool> in_use;
+	in_use.resize(reserved);
+	for (bool &slot : in_use) {
+		slot = true;
 	}
-	return free_count == freelist.size();
+	for (const uint32_t id : freelist) {
+		if (!in_use[id]) {
+			return false;
+		}
+		in_use[id] = false;
+	}
+
+	if (!r_pool.restore_layout(reserved, freelist)) {
+		return false;
+	}
+	r_in_use = std::move(in_use);
+	return true;
 }
 
 bool same_slots(const LocalVector<bool> &p_a, const LocalVector<bool> &p_b) {
