@@ -39,7 +39,7 @@
 Particles3DEmissionShapeGizmoPlugin::Particles3DEmissionShapeGizmoPlugin() {
 	helper.instantiate();
 
-	Color gizmo_color = EDITOR_DEF_RST("editors/3d_gizmos/gizmo_colors/particles_emission_shape", Color(0.5, 0.7, 1));
+	Color gizmo_color = EDITOR_DEF_RST("editors/3d_gizmos/gizmo_colors/particles_emission_shape", Color(0.5f, 0.7f, 1));
 	create_material("particles_emission_shape_material", gizmo_color);
 
 	create_handle_material("handles");
@@ -143,7 +143,7 @@ void Particles3DEmissionShapeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 				const float ring_inner_radius = mat->get_emission_ring_inner_radius();
 				const Vector3 ring_axis = mat->get_emission_ring_axis();
 				const float ring_cone_angle = mat->get_emission_ring_cone_angle();
-				const float ring_radius_top = MAX(ring_radius - Math::tan(Math::deg_to_rad(90.0 - ring_cone_angle)) * ring_height, 0.0);
+				const float ring_radius_top = static_cast<float>(MAX(ring_radius - Math::tan(Math::deg_to_rad(90.0 - ring_cone_angle)) * ring_height, 0.0));
 				const float ring_inner_radius_top = (ring_inner_radius / ring_radius) * ring_radius_top;
 
 				Vector<Vector3> points;
@@ -264,7 +264,7 @@ void Particles3DEmissionShapeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			const float ring_inner_radius = particles->get_emission_ring_inner_radius();
 			const Vector3 ring_axis = particles->get_emission_ring_axis();
 			const float ring_cone_angle = particles->get_emission_ring_cone_angle();
-			const float ring_radius_top = MAX(ring_radius - Math::tan(Math::deg_to_rad(90.0 - ring_cone_angle)) * ring_height, 0.0);
+			const float ring_radius_top = static_cast<float>(MAX(ring_radius - Math::tan(Math::deg_to_rad(90.0 - ring_cone_angle)) * ring_height, 0.0));
 			const float ring_inner_radius_top = (ring_inner_radius / ring_radius) * ring_radius_top;
 
 			Vector<Vector3> points;

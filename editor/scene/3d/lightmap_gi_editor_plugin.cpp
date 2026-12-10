@@ -168,7 +168,7 @@ bool LightmapGIEditorPlugin::bake_func_step(float p_progress, const String &p_de
 		tmp_progress = memnew(EditorProgress("bake_lightmaps", TTR("Bake Lightmaps"), 1000, true));
 		ERR_FAIL_NULL_V(tmp_progress, false);
 	}
-	return tmp_progress->step(p_description, p_progress * 1000, p_refresh);
+	return tmp_progress->step(p_description, static_cast<int>(p_progress * 1000), p_refresh);
 }
 
 void LightmapGIEditorPlugin::bake_func_end(uint64_t p_time_started) {
@@ -177,7 +177,7 @@ void LightmapGIEditorPlugin::bake_func_end(uint64_t p_time_started) {
 		tmp_progress = nullptr;
 	}
 
-	const int time_taken = OS::get_singleton()->get_ticks_msec() - p_time_started;
+	const uint64_t time_taken = OS::get_singleton()->get_ticks_msec() - p_time_started;
 	print_line(vformat("Done baking lightmaps in %02d:%02d:%02d.%02d.", time_taken / 3'600'000, (time_taken % 3'600'000) / 60'000, (time_taken % 60'000) / 1000, (time_taken % 1000) / 10));
 	// Request attention in case the user was doing something else.
 	// Baking lightmaps is likely the editor task that can take the most time,

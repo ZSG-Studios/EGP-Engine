@@ -43,7 +43,7 @@ LightmapProbeGizmoPlugin::LightmapProbeGizmoPlugin() {
 	Color gizmo_color = EDITOR_GET("editors/3d_gizmos/gizmo_colors/lightprobe_lines");
 	probe_size = EDITOR_GET("editors/3d_gizmos/gizmo_settings/lightmap_gi_probe_size");
 
-	gizmo_color.a = 0.3;
+	gizmo_color.a = 0.3f;
 	create_material("lightprobe_lines", gizmo_color);
 }
 
@@ -69,8 +69,8 @@ void LightmapProbeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	int stack_count = 8;
 	int sector_count = 16;
 
-	float sector_step = (Math::PI * 2.0) / sector_count;
-	float stack_step = Math::PI / stack_count;
+	float sector_step = static_cast<float>((Math::PI * 2.0) / sector_count);
+	float stack_step = static_cast<float>(Math::PI / stack_count);
 
 	Vector<Vector3> vertices;
 	// Make the lines' radius slightly smaller than its mesh representation to avoid Z-fighting.
@@ -78,7 +78,7 @@ void LightmapProbeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 	if (!Math::is_zero_approx(radius)) {
 		for (int i = 0; i <= stack_count; ++i) {
-			float stack_angle = Math::PI / 2 - i * stack_step; // starting from pi/2 to -pi/2
+			float stack_angle = static_cast<float>(Math::PI / 2 - i * stack_step); // starting from pi/2 to -pi/2
 			float xy = radius * Math::cos(stack_angle); // r * cos(u)
 			float z = radius * Math::sin(stack_angle); // r * sin(u)
 
@@ -122,5 +122,5 @@ void LightmapProbeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		p_gizmo->add_lines(lines, material_lines);
 	}
 	const Ref<Material> icon = get_material("lightmap_probe_icon", p_gizmo);
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 }

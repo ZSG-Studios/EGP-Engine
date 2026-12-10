@@ -83,8 +83,8 @@ void Gizmo3DHelper::box_set_handle(const Vector3 p_segment[2], int p_id, Vector3
 	int sign = p_id % 2 * -2 + 1;
 
 	Vector3 initial_size = initial_value;
-	float neg_end = initial_size[axis] * -0.5;
-	float pos_end = initial_size[axis] * 0.5;
+	float neg_end = initial_size[axis] * -0.5f;
+	float pos_end = initial_size[axis] * 0.5f;
 
 	Vector3 axis_segment[2] = { Vector3(), Vector3() };
 	axis_segment[0][axis] = 4096.0;
@@ -102,9 +102,9 @@ void Gizmo3DHelper::box_set_handle(const Vector3 p_segment[2], int p_id, Vector3
 
 	// Snap to grid.
 	if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-		r_box_size[axis] = Math::snapped(r_box_size[axis], Node3DEditor::get_singleton()->get_translate_snap());
+		r_box_size[axis] = real_t(Math::snapped(r_box_size[axis], Node3DEditor::get_singleton()->get_translate_snap()));
 	}
-	r_box_size[axis] = MAX(r_box_size[axis], 0.001);
+	r_box_size[axis] = MAX(r_box_size[axis], real_t(0.001));
 
 	// Adjust position.
 	if (Input::get_singleton()->is_key_pressed(Key::ALT)) {
@@ -117,7 +117,7 @@ void Gizmo3DHelper::box_set_handle(const Vector3 p_segment[2], int p_id, Vector3
 		}
 
 		Vector3 offset;
-		offset[axis] = (pos_end + neg_end) * 0.5;
+		offset[axis] = (pos_end + neg_end) * 0.5f;
 		r_box_position = initial_transform.xform(offset);
 	}
 }
@@ -144,8 +144,8 @@ void Gizmo3DHelper::box_commit_handle(const String &p_action_name, bool p_cancel
 
 Vector<Vector3> Gizmo3DHelper::cylinder_get_handles(real_t p_height, real_t p_radius) {
 	Vector<Vector3> handles;
-	handles.push_back(Vector3(0, p_height * 0.5, 0));
-	handles.push_back(Vector3(0, p_height * -0.5, 0));
+	handles.push_back(Vector3(0, p_height * real_t(0.5), 0));
+	handles.push_back(Vector3(0, p_height * real_t(-0.5), 0));
 	handles.push_back(Vector3(p_radius, 0, 0));
 	return handles;
 }
@@ -176,26 +176,26 @@ void Gizmo3DHelper::_cylinder_or_capsule_or_cone_frustum_set_handle(const Vector
 	int axis = p_id >= 2 ? 0 : 1;
 
 	Vector3 axis_vector;
-	axis_vector[axis] = sign;
+	axis_vector[axis] = static_cast<real_t>(sign);
 	Vector3 ra, rb;
 	Geometry3D::get_closest_points_between_segments(axis_vector * -4096, axis_vector * 4096, p_segment[0], p_segment[1], ra, rb);
 	float d = axis_vector.dot(ra);
 
 	// Snap to grid.
 	if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-		d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+		d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 	}
 
 	if (p_id < 2) {
 		// Adjust height.
 		if (Input::get_singleton()->is_key_pressed(Key::ALT)) {
-			r_height = d * 2.0;
+			r_height = d * 2.0f;
 		} else {
-			r_height = (initial_height * 0.5) + d;
+			r_height = (initial_height * real_t(0.5)) + d;
 		}
 
 		if (r_height < 0.001) {
-			r_height = 0.001;
+			r_height = real_t(0.001);
 		}
 
 		// Adjust position.
@@ -203,12 +203,12 @@ void Gizmo3DHelper::_cylinder_or_capsule_or_cone_frustum_set_handle(const Vector
 			r_position = initial_transform.get_origin();
 		} else {
 			Vector3 offset;
-			offset[axis] = (r_height - initial_height) * 0.5 * sign;
+			offset[axis] = (r_height - initial_height) * real_t(0.5) * sign;
 			r_position = initial_transform.xform(offset);
 		}
 
 		if (p_is_capsule) {
-			r_radius_top = MIN(initial_radius_top, r_height / 2.0);
+			r_radius_top = MIN(initial_radius_top, r_height / real_t(2.0));
 			r_radius_bottom = r_radius_top;
 		} else {
 			r_radius_top = initial_radius_top;
@@ -217,14 +217,14 @@ void Gizmo3DHelper::_cylinder_or_capsule_or_cone_frustum_set_handle(const Vector
 	} else {
 		// Adjust radius.
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 		if (!p_is_frustum) {
 			r_radius_top = d;
 			r_radius_bottom = d;
 		} else {
-			real_t diff = d - (initial_radius_bottom + initial_radius_top) / 2.0;
-			diff = MAX(MAX(-initial_radius_bottom + 0.001, -initial_radius_top + 0.001), diff);
+			real_t diff = real_t(d - (initial_radius_bottom + initial_radius_top) / 2.0);
+			diff = real_t(MAX(MAX(-initial_radius_bottom + 0.001, -initial_radius_top + 0.001), diff));
 			r_radius_top = initial_radius_top + diff;
 			r_radius_bottom = initial_radius_bottom + diff;
 		}
@@ -232,7 +232,7 @@ void Gizmo3DHelper::_cylinder_or_capsule_or_cone_frustum_set_handle(const Vector
 		r_position = initial_transform.get_origin();
 
 		if (p_is_capsule) {
-			r_height = MAX(initial_height, r_radius_top * 2.0);
+			r_height = MAX(initial_height, r_radius_top * real_t(2.0));
 		} else {
 			r_height = initial_height;
 		}
@@ -267,9 +267,9 @@ void Gizmo3DHelper::cylinder_commit_handle(int p_id, const String &p_radius_acti
 
 Vector<Vector3> Gizmo3DHelper::cone_frustum_get_handles(real_t p_height, real_t p_radius_top, real_t p_radius_bottom) {
 	Vector<Vector3> handles;
-	handles.push_back(Vector3(0, p_height * 0.5, 0));
-	handles.push_back(Vector3(0, p_height * -0.5, 0));
-	handles.push_back(Vector3((p_radius_top + p_radius_bottom) / 2.0, 0, 0));
+	handles.push_back(Vector3(0, p_height * real_t(0.5), 0));
+	handles.push_back(Vector3(0, p_height * real_t(-0.5), 0));
+	handles.push_back(Vector3((p_radius_top + p_radius_bottom) / real_t(2.0), 0, 0));
 	return handles;
 }
 

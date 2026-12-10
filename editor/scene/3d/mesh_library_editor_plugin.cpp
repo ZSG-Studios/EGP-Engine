@@ -214,7 +214,7 @@ void MeshLibraryEditor::_update_mesh_items(bool p_reselect, Ref<MeshLibrary> p_l
 
 	float min_size = EDITOR_GET("editors/grid_map/preview_size");
 	min_size *= EDSCALE;
-	mesh_items->set_fixed_column_width(min_size * MAX(zoom_widget->get_zoom(), 1.5));
+	mesh_items->set_fixed_column_width(static_cast<int>(min_size * MAX(zoom_widget->get_zoom(), 1.5)));
 	mesh_items->set_fixed_icon_size(Size2(min_size, min_size));
 
 	Vector<int> ids;
@@ -634,13 +634,13 @@ void MeshLibraryEditor::_mesh_items_input(const Ref<InputEvent> &p_event) {
 	const Ref<InputEventMouseButton> mb = p_event;
 	if (mb.is_valid() && mb->is_pressed() && mb->is_command_or_control_pressed()) {
 		if (mb->is_pressed() && mb->get_button_index() == MouseButton::WHEEL_UP) {
-			zoom_widget->set_zoom(zoom_widget->get_zoom() + 0.2);
+			zoom_widget->set_zoom(static_cast<float>(zoom_widget->get_zoom() + 0.2));
 			zoom_widget->emit_signal(SNAME("zoom_changed"), zoom_widget->get_zoom());
 			accept_event();
 		}
 
 		if (mb->is_pressed() && mb->get_button_index() == MouseButton::WHEEL_DOWN) {
-			zoom_widget->set_zoom(zoom_widget->get_zoom() - 0.2);
+			zoom_widget->set_zoom(static_cast<float>(zoom_widget->get_zoom() - 0.2));
 			zoom_widget->emit_signal(SNAME("zoom_changed"), zoom_widget->get_zoom());
 			accept_event();
 		}
@@ -731,7 +731,7 @@ MeshLibraryEditor::MeshLibraryEditor() {
 	search_box->connect(SceneStringName(text_changed), callable_mp(update_items_delay, &Timer::start).bind(UPDATE_ITEMS_DELAY_TIMEOUT).unbind(1));
 
 	zoom_widget = memnew(EditorZoomWidget);
-	zoom_widget->setup_zoom_limits(0.2, 4);
+	zoom_widget->setup_zoom_limits(0.2f, 4);
 	zoom_widget->connect("zoom_changed", callable_mp(this, &MeshLibraryEditor::_icon_size_changed));
 	zoom_widget->set_shortcut_context(this);
 	toolbar->add_child(zoom_widget);
@@ -759,7 +759,7 @@ MeshLibraryEditor::MeshLibraryEditor() {
 	inspector->set_use_doc_hints(true);
 	inspector->set_theme_type_variation("ScrollContainerSecondary");
 	inspector->set_h_size_flags(SIZE_EXPAND_FILL);
-	inspector->set_stretch_ratio(0.3);
+	inspector->set_stretch_ratio(real_t(0.3));
 	inspector->set_custom_minimum_size(Size2(100 * EDSCALE, 0));
 	item_split->add_child(inspector);
 

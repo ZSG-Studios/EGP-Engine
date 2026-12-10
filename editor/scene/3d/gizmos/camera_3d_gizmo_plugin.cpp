@@ -101,10 +101,10 @@ void Camera3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int, bool
 		Geometry3D::get_closest_points_between_segments(Vector3(0, 0, -1), camera_far, s[0], s[1], ra, rb);
 		float d = aspect == Camera3D::KeepAspect::KEEP_WIDTH ? ra.x * 2 : ra.y * 2;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
-		d = CLAMP(d, 0.1, 16384);
+		d = CLAMP(d, 0.1f, 16384);
 
 		camera->set("size", d);
 	}
@@ -149,8 +149,8 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	Ref<Material> icon = get_material("camera_icon", p_gizmo);
 
 	const Size2i viewport_size = Node3DEditor::get_camera_viewport_size(camera);
-	const real_t viewport_aspect = viewport_size.x > 0 && viewport_size.y > 0 ? viewport_size.aspect() : 1.0;
-	const Size2 size_factor = viewport_aspect > 1.0 ? Size2(1.0, 1.0 / viewport_aspect) : Size2(viewport_aspect, 1.0);
+	const real_t viewport_aspect = viewport_size.x > 0 && viewport_size.y > 0 ? viewport_size.aspect() : real_t(1.0);
+	const Size2 size_factor = viewport_aspect > 1.0 ? Size2(1.0, real_t(1.0) / viewport_aspect) : Size2(viewport_aspect, 1.0);
 
 #define ADD_TRIANGLE(m_a, m_b, m_c) \
 	{ \
@@ -177,7 +177,7 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	switch (camera->get_projection()) {
 		case Camera3D::PROJECTION_PERSPECTIVE: {
 			// The real FOV is halved for accurate representation
-			float fov = camera->get_fov() / 2.0;
+			float fov = camera->get_fov() / 2.0f;
 
 			const float hsize = Math::sin(Math::deg_to_rad(fov));
 			const float depth = -Math::cos(Math::deg_to_rad(fov));
@@ -197,7 +197,7 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			ADD_TRIANGLE(Vector3(), side - up, nside - up);
 
 			handles.push_back(side);
-			side.x = MIN(side.x, hsize * 0.25);
+			side.x = MIN(side.x, hsize * 0.25f);
 			nside.x = -side.x;
 			Vector3 tup(0, up.y + hsize / 2, side.z);
 			ADD_TRIANGLE(tup, side + up, nside + up);
@@ -207,7 +207,7 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			Camera3D::KeepAspect aspect = camera->get_keep_aspect_mode();
 
 			float size = camera->get_size();
-			float keep_size = size * 0.5;
+			float keep_size = size * 0.5f;
 
 			Vector3 right, up;
 			Vector3 back(0, 0, -1.0);
@@ -227,13 +227,13 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			ADD_QUAD(up + right, up + right + back, up - right + back, up - right);
 			ADD_QUAD(-up + right, -up + right + back, -up - right + back, -up - right);
 
-			right.x = MIN(right.x, keep_size * 0.25);
+			right.x = MIN(right.x, keep_size * 0.25f);
 			Vector3 tup(0, up.y + keep_size / 2, back.z);
 			ADD_TRIANGLE(tup, right + up + back, -right + up + back);
 		} break;
 
 		case Camera3D::PROJECTION_FRUSTUM: {
-			float hsize = camera->get_size() / 2.0;
+			float hsize = camera->get_size() / 2.0f;
 
 			Vector3 side = Vector3(hsize, 0, -camera->get_near()).normalized();
 			side.x *= size_factor.x;
@@ -246,7 +246,7 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			ADD_TRIANGLE(Vector3(), side + up + offset, nside + up + offset);
 			ADD_TRIANGLE(Vector3(), side - up + offset, nside - up + offset);
 
-			side.x = MIN(side.x, hsize * 0.25);
+			side.x = MIN(side.x, hsize * 0.25f);
 			nside.x = -side.x;
 			Vector3 tup(0, up.y + hsize / 2, side.z);
 			ADD_TRIANGLE(tup + offset, side + up + offset, nside + up + offset);
@@ -257,7 +257,7 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 #undef ADD_QUAD
 
 	p_gizmo->add_lines(lines, material);
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 	p_gizmo->add_collision_segments(lines);
 
 	if (!handles.is_empty()) {
@@ -268,12 +268,12 @@ void Camera3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 float Camera3DGizmoPlugin::_find_closest_angle_to_half_pi_arc(const Vector3 &p_from, const Vector3 &p_to, float p_arc_radius, const Transform3D &) {
 	//bleh, discrete is simpler
 	static const int arc_test_points = 64;
-	float min_d = 1e20;
+	float min_d = 1e20f;
 	Vector3 min_p;
 
 	for (int i = 0; i < arc_test_points; i++) {
-		float a = i * Math::PI * 0.5 / arc_test_points;
-		float an = (i + 1) * Math::PI * 0.5 / arc_test_points;
+		float a = static_cast<float>(i * Math::PI * 0.5 / arc_test_points);
+		float an = static_cast<float>((i + 1) * Math::PI * 0.5 / arc_test_points);
 		Vector3 p = Vector3(Math::cos(a), 0, -Math::sin(a)) * p_arc_radius;
 		Vector3 n = Vector3(Math::cos(an), 0, -Math::sin(an)) * p_arc_radius;
 
@@ -288,6 +288,6 @@ float Camera3DGizmoPlugin::_find_closest_angle_to_half_pi_arc(const Vector3 &p_f
 	}
 
 	//min_p = p_arc_xform.affine_inverse().xform(min_p);
-	float a = (Math::PI * 0.5) - Vector2(min_p.x, -min_p.z).angle();
+	float a = static_cast<float>((Math::PI * 0.5) - Vector2(min_p.x, -min_p.z).angle());
 	return Math::rad_to_deg(a);
 }

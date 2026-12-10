@@ -41,15 +41,15 @@ LightmapGIGizmoPlugin::LightmapGIGizmoPlugin() {
 	Color gizmo_color = EDITOR_GET("editors/3d_gizmos/gizmo_colors/lightmap_lines");
 	probe_size = EDITOR_GET("editors/3d_gizmos/gizmo_settings/lightmap_gi_probe_size");
 
-	gizmo_color.a = 0.1;
+	gizmo_color.a = 0.1f;
 	create_material("lightmap_lines", gizmo_color);
 
 	Ref<StandardMaterial3D> mat = memnew(StandardMaterial3D);
 	mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 	// Fade out probes when camera gets too close to them.
 	mat->set_distance_fade(StandardMaterial3D::DISTANCE_FADE_PIXEL_DITHER);
-	mat->set_distance_fade_min_distance(probe_size * 0.5);
-	mat->set_distance_fade_max_distance(probe_size * 1.5);
+	mat->set_distance_fade_min_distance(probe_size * 0.5f);
+	mat->set_distance_fade_max_distance(probe_size * 1.5f);
 	mat->set_flag(StandardMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
 	mat->set_flag(StandardMaterial3D::FLAG_SRGB_VERTEX_COLOR, false);
 	mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
@@ -78,7 +78,7 @@ void LightmapGIGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 	p_gizmo->clear();
 
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 
 	if (data.is_null() || !p_gizmo->is_selected()) {
 		return;
@@ -126,8 +126,8 @@ void LightmapGIGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	int stack_count = 8;
 	int sector_count = 16;
 
-	float sector_step = (Math::PI * 2.0) / sector_count;
-	float stack_step = Math::PI / stack_count;
+	float sector_step = static_cast<float>((Math::PI * 2.0) / sector_count);
+	float stack_step = static_cast<float>(Math::PI / stack_count);
 
 	LocalVector<Vector3> vertices;
 	LocalVector<Color> colors;
@@ -154,7 +154,7 @@ void LightmapGIGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			}
 
 			for (int i = 0; i <= stack_count; ++i) {
-				float stack_angle = Math::PI / 2 - i * stack_step; // starting from pi/2 to -pi/2
+				float stack_angle = static_cast<float>(Math::PI / 2 - i * stack_step); // starting from pi/2 to -pi/2
 				float xy = radius * Math::cos(stack_angle); // r * cos(u)
 				float z = radius * Math::sin(stack_angle); // r * sin(u)
 
@@ -177,7 +177,7 @@ void LightmapGIGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 							sh_coeffs[1] * sh_col[3] * n.x +
 							sh_coeffs[2] * sh_col[4] * n.x * n.y +
 							sh_coeffs[2] * sh_col[5] * n.y * n.z +
-							sh_coeffs[3] * sh_col[6] * (3.0 * n.z * n.z - 1.0) +
+							sh_coeffs[3] * sh_col[6] * real_t(3.0 * n.z * n.z - 1.0) +
 							sh_coeffs[2] * sh_col[7] * n.x * n.z +
 							sh_coeffs[4] * sh_col[8] * (n.x * n.x - n.y * n.y));
 

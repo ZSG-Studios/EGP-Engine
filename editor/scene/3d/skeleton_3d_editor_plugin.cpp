@@ -183,10 +183,12 @@ void BonePropertiesEditor::_meta_changed(const String &p_property, const Variant
 		return;
 	}
 
-	int bone = p_property.get_slicec('/', 1).to_int();
-	if (bone >= skeleton->get_bone_count()) {
+	const int64_t bone_index = p_property.get_slicec('/', 1).to_int();
+	if (bone_index >= skeleton->get_bone_count()) {
 		return;
 	}
+	ERR_FAIL_COND(bone_index < 0);
+	const int bone = static_cast<int>(bone_index);
 
 	String key = p_property.get_slicec('/', 3);
 	if (!skeleton->has_bone_meta(bone, key)) {
@@ -207,10 +209,12 @@ void BonePropertiesEditor::_meta_deleted(const String &p_property) {
 		return;
 	}
 
-	int bone = p_property.get_slicec('/', 1).to_int();
-	if (bone >= skeleton->get_bone_count()) {
+	const int64_t bone_index = p_property.get_slicec('/', 1).to_int();
+	if (bone_index >= skeleton->get_bone_count()) {
 		return;
 	}
+	ERR_FAIL_COND(bone_index < 0);
+	const int bone = static_cast<int>(bone_index);
 
 	String key = p_property.get_slicec('/', 3);
 	if (!skeleton->has_bone_meta(bone, key)) {
@@ -309,7 +313,9 @@ void BonePropertiesEditor::_property_keyed(const String &p_path, bool) {
 	te->_clear_selection();
 	PackedStringArray split = p_path.split("/");
 	if (split.size() == 3 && split[0] == "bones") {
-		int bone_idx = split[1].to_int();
+		const int64_t bone_index = split[1].to_int();
+		ERR_FAIL_INDEX(bone_index, skeleton->get_bone_count());
+		const int bone_idx = static_cast<int>(bone_index);
 		if (split[2] == "position") {
 			te->insert_transform_3d_key(skeleton, skeleton->get_bone_name(bone_idx), Animation::TYPE_POSITION_3D, (Vector3)skeleton->get(p_path) / skeleton->get_motion_scale());
 		}
@@ -649,8 +655,8 @@ void Skeleton3DEditor::create_physical_skeleton() {
 PhysicalBone3D *Skeleton3DEditor::create_physical_bone(int bone_id, int bone_child_id, const Vector<BoneInfo> &) {
 	const Transform3D child_rest = skeleton->get_bone_rest(bone_child_id);
 
-	const real_t half_height(child_rest.origin.length() * 0.5);
-	const real_t radius(half_height * 0.2);
+	const real_t half_height(child_rest.origin.length() * real_t(0.5));
+	const real_t radius = static_cast<real_t>(half_height * 0.2);
 
 	Ref<CapsuleShape3D> bone_shape_capsule;
 	bone_shape_capsule.instantiate();
@@ -741,12 +747,12 @@ void Skeleton3DEditor::_file_selected(const String &p_file) {
 
 	// Layout handles provisionaly.
 	Vector2 bound = Vector2(position_max.x - position_min.x, position_max.y - position_min.y);
-	Vector2 center = Vector2((position_max.x + position_min.x) * 0.5, (position_max.y + position_min.y) * 0.5);
+	Vector2 center = Vector2((position_max.x + position_min.x) * real_t(0.5), (position_max.y + position_min.y) * real_t(0.5));
 	float nrm = MAX(bound.x, bound.y);
 	if (nrm > 0) {
 		for (int i = 0; i < bone_count; i++) {
-			handle_positions.write[i] = (handle_positions[i] - center) / nrm * 0.9;
-			sp->set_handle_offset(i, Vector2(0.5 + handle_positions[i].x, 0.5 - handle_positions[i].y));
+			handle_positions.write[i] = (handle_positions[i] - center) / nrm * real_t(0.9);
+			sp->set_handle_offset(i, Vector2(real_t(0.5) + handle_positions[i].x, real_t(0.5) - handle_positions[i].y));
 		}
 	}
 
@@ -835,8 +841,12 @@ void Skeleton3DEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data
 		return;
 	}
 
-	const BoneId target_boneidx = target_path.get_slicec('/', 1).to_int();
-	const BoneId selected_boneidx = selected_path.get_slicec('/', 1).to_int();
+	const int64_t target_index = target_path.get_slicec('/', 1).to_int();
+	const int64_t selected_index = selected_path.get_slicec('/', 1).to_int();
+	ERR_FAIL_INDEX(target_index, skeleton->get_bone_count());
+	ERR_FAIL_INDEX(selected_index, skeleton->get_bone_count());
+	const BoneId target_boneidx = static_cast<BoneId>(target_index);
+	const BoneId selected_boneidx = static_cast<BoneId>(selected_index);
 
 	move_skeleton_bone(skeleton->get_path(), selected_boneidx, target_boneidx);
 }
@@ -877,7 +887,9 @@ void Skeleton3DEditor::_joint_tree_selection_changed() {
 		if (!path.begins_with("bones/")) {
 			return;
 		}
-		const int b_idx = path.get_slicec('/', 1).to_int();
+		const int64_t b_index = path.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND(b_index < 0 || b_index > INT32_MAX);
+		const int b_idx = static_cast<int>(b_index);
 		selected_bone = b_idx;
 		if (pose_editor) {
 			const String bone_path = "bones/" + itos(b_idx) + "/";
@@ -1085,8 +1097,8 @@ void Skeleton3DEditor::update_joint_tree() {
 
 		// Add the bone's children to the list of bones to be processed.
 		Vector<int> current_bone_child_bones = skeleton->get_bone_children(current_bone_idx);
-		int child_bone_size = current_bone_child_bones.size();
-		for (int i = 0; i < child_bone_size; i++) {
+		const int64_t child_bone_size = current_bone_child_bones.size();
+		for (int64_t i = 0; i < child_bone_size; i++) {
 			bones_to_process.push_back(current_bone_child_bones[i]);
 		}
 
@@ -1489,7 +1501,7 @@ void Skeleton3DEditor::_draw_handles() {
 			if (i == selected_bone) {
 				c = Color(1, 1, 0);
 			} else {
-				c = Color(0.1, 0.25, 0.8);
+				c = Color(0.1f, 0.25f, 0.8f);
 			}
 			Vector3 point = skeleton->get_bone_global_pose(i).origin;
 			handles_mesh->surface_set_color(c);
@@ -1895,9 +1907,9 @@ Ref<ArrayMesh> Skeleton3DGizmoPlugin::get_bones_mesh(Skeleton3D *p_skeleton, int
 
 		Vector<int> child_bones_vector;
 		child_bones_vector = p_skeleton->get_bone_children(current_bone_idx);
-		int child_bones_size = child_bones_vector.size();
+		const int64_t child_bones_size = child_bones_vector.size();
 
-		for (int i = 0; i < child_bones_size; i++) {
+		for (int64_t i = 0; i < child_bones_size; i++) {
 			// Something wrong.
 			if (child_bones_vector[i] < 0) {
 				continue;
@@ -1952,8 +1964,8 @@ Ref<ArrayMesh> Skeleton3DGizmoPlugin::get_bones_mesh(Skeleton3D *p_skeleton, int
 							if (k == 1) {
 								axis = -axis;
 							}
-							Vector3 point = v0 + d * dist * 0.2;
-							point += axis * dist * 0.1;
+							Vector3 point = v0 + d * dist * real_t(0.2);
+							point += axis * dist * real_t(0.1);
 
 							bones[0] = current_bone_idx;
 							surface_tool->set_bones(Vector<int>(bones));

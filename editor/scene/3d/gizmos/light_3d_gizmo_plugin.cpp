@@ -40,7 +40,7 @@
 Light3DGizmoPlugin::Light3DGizmoPlugin() {
 	// Enable vertex colors for the materials below as the gizmo color depends on the light color.
 	create_material("lines_primary", Color(1, 1, 1), false, false, true);
-	create_material("lines_secondary", Color(1, 1, 1, 0.35), false, false, true);
+	create_material("lines_secondary", Color(1, 1, 1, 0.35f), false, false, true);
 	create_material("lines_billboard", Color(1, 1, 1), true, false, true);
 
 	create_icon_material("light_directional_icon", EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("GizmoDirectionalLight"), EditorStringName(EditorIcons)));
@@ -118,7 +118,7 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 
 			float d = -ra.z;
 			if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-				d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+				d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 			}
 
 			if (d <= 0) { // Equal is here for negative zero.
@@ -133,7 +133,7 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 			if (cp.intersects_ray(ray_from, ray_dir, &inters)) {
 				float r = inters.distance_to(gt.origin);
 				if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-					r = Math::snapped(r, Node3DEditor::get_singleton()->get_translate_snap());
+					r = static_cast<float>(Math::snapped(r, Node3DEditor::get_singleton()->get_translate_snap()));
 				}
 
 				light->set_param(Light3D::PARAM_RANGE, r);
@@ -142,7 +142,7 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 		} else if (Object::cast_to<AreaLight3D>(light)) {
 			Vector3 cfv = p_camera->get_transform().basis.get_column(2);
 			float cf_dot_lr = cfv.dot(gt.basis.get_column(0));
-			const float min_cos_angle = 0.001; // if cosine of angle between cam forward and the edited light axis is less than this, we don't move the gizmo at all to prevent unstable results
+			const float min_cos_angle = 0.001f; // if cosine of angle between cam forward and the edited light axis is less than this, we don't move the gizmo at all to prevent unstable results
 
 			if (Math::abs(cf_dot_lr) < 1.0 - min_cos_angle) {
 				float cf_dot_lf = cfv.dot(gt.basis.get_column(2));
@@ -161,7 +161,7 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 					if (a >= 0) {
 						AreaLight3D *al = Object::cast_to<AreaLight3D>(light);
 						Vector2 area_size = al->get_area_size();
-						area_size.x = MAX(a * 2, 0.001);
+						area_size.x = MAX(a * 2, real_t(0.001));
 						al->set_area_size(area_size);
 					}
 				}
@@ -170,11 +170,11 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 	} else if (p_id == 1) {
 		if (Object::cast_to<SpotLight3D>(light)) {
 			float a = _find_closest_angle_to_half_pi_arc(s[0], s[1], light->get_param(Light3D::PARAM_RANGE), gt);
-			light->set_param(Light3D::PARAM_SPOT_ANGLE, CLAMP(a, 0.01, 89.99));
+			light->set_param(Light3D::PARAM_SPOT_ANGLE, CLAMP(a, real_t(0.01), real_t(89.99)));
 		} else if (Object::cast_to<AreaLight3D>(light)) {
 			Vector3 cfv = p_camera->get_transform().basis.get_column(2);
 			float cf_dot_lu = cfv.dot(gt.basis.get_column(1));
-			const float min_cos_angle = 0.001; // if cosine of angle between cam forward and the edited light axis is less than this, we don't move the gizmo at all to prevent unstable results
+			const float min_cos_angle = 0.001f; // if cosine of angle between cam forward and the edited light axis is less than this, we don't move the gizmo at all to prevent unstable results
 
 			if (Math::abs(cf_dot_lu) < 1.0 - min_cos_angle) {
 				float cf_dot_lf = cfv.dot(gt.basis.get_column(2));
@@ -193,7 +193,7 @@ void Light3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, 
 					if (b >= 0) {
 						AreaLight3D *al = Object::cast_to<AreaLight3D>(light);
 						Vector2 area_size = al->get_area_size();
-						area_size.y = MAX(b * 2, 0.001);
+						area_size.y = MAX(b * 2, real_t(0.001));
 						al->set_area_size(area_size);
 					}
 				}
@@ -261,12 +261,12 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 			const Vector3 arrow[arrow_points] = {
 				Vector3(0, 0, -1),
-				Vector3(0, 0.8, 0),
-				Vector3(0, 0.3, 0),
-				Vector3(0, 0.3, arrow_length),
-				Vector3(0, -0.3, arrow_length),
-				Vector3(0, -0.3, 0),
-				Vector3(0, -0.8, 0)
+				Vector3(0, real_t(0.8), 0),
+				Vector3(0, real_t(0.3), 0),
+				Vector3(0, real_t(0.3), arrow_length),
+				Vector3(0, real_t(-0.3), arrow_length),
+				Vector3(0, real_t(-0.3), 0),
+				Vector3(0, real_t(-0.8), 0)
 			};
 
 			constexpr int arrow_sides = 2;
@@ -275,7 +275,7 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 			for (int i = 0; i < arrow_sides; i++) {
 				for (int j = 0; j < arrow_points; j++) {
-					Basis ma(Vector3(0, 0, 1), Math::PI * i / arrow_sides);
+					Basis ma(Vector3(0, 0, 1), real_t(Math::PI * i / arrow_sides));
 
 					Vector3 v1 = arrow[j] - Vector3(0, 0, arrow_length);
 					Vector3 v2 = arrow[(j + 1) % arrow_points] - Vector3(0, 0, arrow_length);
@@ -289,7 +289,7 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		}
 
 		Ref<Material> icon = get_material("light_directional_icon", p_gizmo);
-		p_gizmo->add_unscaled_billboard(icon, 0.05, color);
+		p_gizmo->add_unscaled_billboard(icon, real_t(0.05), color);
 	}
 
 	if (Object::cast_to<OmniLight3D>(light)) {
@@ -332,7 +332,7 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		}
 
 		const Ref<Material> icon = get_material("light_omni_icon", p_gizmo);
-		p_gizmo->add_unscaled_billboard(icon, 0.05, color);
+		p_gizmo->add_unscaled_billboard(icon, real_t(0.05), color);
 	}
 
 	if (Object::cast_to<SpotLight3D>(light)) {
@@ -380,7 +380,7 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		}
 
 		const Ref<Material> icon = get_material("light_spot_icon", p_gizmo);
-		p_gizmo->add_unscaled_billboard(icon, 0.05, color);
+		p_gizmo->add_unscaled_billboard(icon, real_t(0.05), color);
 	}
 
 	if (Object::cast_to<AreaLight3D>(light)) {
@@ -414,19 +414,19 @@ void Light3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		}
 
 		const Ref<Material> icon = get_material("light_area_icon", p_gizmo);
-		p_gizmo->add_unscaled_billboard(icon, 0.05, color);
+		p_gizmo->add_unscaled_billboard(icon, real_t(0.05), color);
 	}
 }
 
 float Light3DGizmoPlugin::_find_closest_angle_to_half_pi_arc(const Vector3 &p_from, const Vector3 &p_to, float p_arc_radius, const Transform3D &) {
 	//bleh, discrete is simpler
 	static const int arc_test_points = 64;
-	float min_d = 1e20;
+	float min_d = 1e20f;
 	Vector3 min_p;
 
 	for (int i = 0; i < arc_test_points; i++) {
-		float a = i * Math::PI * 0.5 / arc_test_points;
-		float an = (i + 1) * Math::PI * 0.5 / arc_test_points;
+		float a = static_cast<float>(i * Math::PI * 0.5 / arc_test_points);
+		float an = static_cast<float>((i + 1) * Math::PI * 0.5 / arc_test_points);
 		Vector3 p = Vector3(Math::cos(a), 0, -Math::sin(a)) * p_arc_radius;
 		Vector3 n = Vector3(Math::cos(an), 0, -Math::sin(an)) * p_arc_radius;
 
@@ -441,6 +441,6 @@ float Light3DGizmoPlugin::_find_closest_angle_to_half_pi_arc(const Vector3 &p_fr
 	}
 
 	//min_p = p_arc_xform.affine_inverse().xform(min_p);
-	float a = (Math::PI * 0.5) - Vector2(min_p.x, -min_p.z).angle();
+	float a = static_cast<float>((Math::PI * 0.5) - Vector2(min_p.x, -min_p.z).angle());
 	return Math::rad_to_deg(a);
 }

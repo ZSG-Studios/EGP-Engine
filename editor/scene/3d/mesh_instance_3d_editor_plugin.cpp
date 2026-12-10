@@ -100,7 +100,7 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			Ref<MeshConvexDecompositionSettings> settings;
 			settings.instantiate();
 			settings->set_max_convex_hulls(32);
-			settings->set_max_concavity(0.001);
+			settings->set_max_concavity(real_t(0.001));
 
 			shapes = p_mesh->convex_decompose(settings);
 
@@ -115,13 +115,13 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (box_mesh.is_valid()) {
 				Ref<BoxShape3D> box_shape;
 				box_shape.instantiate();
-				box_shape->set_size(box_mesh->get_size().maxf(0.001));
+				box_shape->set_size(box_mesh->get_size().maxf(real_t(0.001)));
 				shapes.push_back(box_shape);
 			} else {
 				Ref<BoxShape3D> box_shape;
 				box_shape.instantiate();
 				AABB mesh_aabb = p_mesh->get_aabb();
-				box_shape->set_size(mesh_aabb.get_size().maxf(0.001));
+				box_shape->set_size(mesh_aabb.get_size().maxf(real_t(0.001)));
 				shapes.push_back(box_shape);
 				shape_offset_transform.origin = mesh_aabb.get_center();
 			}
@@ -138,7 +138,7 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 				Ref<CapsuleShape3D> capsule_shape;
 				capsule_shape.instantiate();
 				capsule_shape->set_height(capsule_mesh->get_height());
-				capsule_shape->set_radius(MAX(capsule_mesh->get_radius(), 0.001));
+				capsule_shape->set_radius(MAX(capsule_mesh->get_radius(), 0.001f));
 				shapes.push_back(capsule_shape);
 			} else {
 				// Use AABB to estimate shape.
@@ -152,14 +152,14 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 				int perpendicular_axis = axis == 0 ? 1 : 0;
 
 				capsule_shape->set_height(mesh_aabb.get_size()[axis]);
-				capsule_shape->set_radius(MAX(mesh_aabb.get_size()[perpendicular_axis] / 2.0, 0.001));
+				capsule_shape->set_radius(MAX(mesh_aabb.get_size()[perpendicular_axis] / real_t(2.0), real_t(0.001)));
 				shapes.push_back(capsule_shape);
 
 				shape_offset_transform.origin = mesh_aabb.get_center();
 				if (axis == Vector3::AXIS_X) {
-					shape_offset_transform.rotate_basis(Vector3(0, 0, 1), Math::PI / 2.0);
+					shape_offset_transform.rotate_basis(Vector3(0, 0, 1), real_t(Math::PI / 2.0));
 				} else if (axis == Vector3::AXIS_Z) {
-					shape_offset_transform.rotate_basis(Vector3(1, 0, 0), -Math::PI / 2.0);
+					shape_offset_transform.rotate_basis(Vector3(1, 0, 0), real_t(-Math::PI / 2.0));
 				}
 			}
 
@@ -174,8 +174,8 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (cylinder_mesh.is_valid()) {
 				Ref<CylinderShape3D> cylinder_shape;
 				cylinder_shape.instantiate();
-				cylinder_shape->set_height(MAX(cylinder_mesh->get_height(), 0.001));
-				cylinder_shape->set_radius((cylinder_mesh->get_top_radius() + cylinder_mesh->get_bottom_radius()) / 2.0);
+				cylinder_shape->set_height(MAX(cylinder_mesh->get_height(), 0.001f));
+				cylinder_shape->set_radius((cylinder_mesh->get_top_radius() + cylinder_mesh->get_bottom_radius()) / 2.0f);
 				shapes.push_back(cylinder_shape);
 			} else {
 				// Use AABB to estimate shape.
@@ -188,15 +188,15 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 				}
 				int perpendicular_axis = axis == 0 ? 1 : 0;
 
-				cylinder_shape->set_height(MAX(mesh_aabb.get_size()[axis], 0.001));
-				cylinder_shape->set_radius(mesh_aabb.get_size()[perpendicular_axis] / 2.0);
+				cylinder_shape->set_height(MAX(mesh_aabb.get_size()[axis], real_t(0.001)));
+				cylinder_shape->set_radius(mesh_aabb.get_size()[perpendicular_axis] / real_t(2.0));
 				shapes.push_back(cylinder_shape);
 
 				shape_offset_transform.origin = mesh_aabb.get_center();
 				if (axis == Vector3::AXIS_X) {
-					shape_offset_transform.rotate_basis(Vector3(0, 0, 1), Math::PI / 2.0);
+					shape_offset_transform.rotate_basis(Vector3(0, 0, 1), real_t(Math::PI / 2.0));
 				} else if (axis == Vector3::AXIS_Z) {
-					shape_offset_transform.rotate_basis(Vector3(1, 0, 0), -Math::PI / 2.0);
+					shape_offset_transform.rotate_basis(Vector3(1, 0, 0), real_t(-Math::PI / 2.0));
 				}
 			}
 
@@ -211,14 +211,14 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (sphere_mesh.is_valid()) {
 				Ref<SphereShape3D> sphere_shape;
 				sphere_shape.instantiate();
-				sphere_shape->set_radius(MAX(sphere_mesh->get_radius(), 0.001));
+				sphere_shape->set_radius(MAX(sphere_mesh->get_radius(), 0.001f));
 				shapes.push_back(sphere_shape);
 			} else {
 				// Use AABB to estimate shape.
 				Ref<SphereShape3D> sphere_shape;
 				sphere_shape.instantiate();
 				AABB mesh_aabb = p_mesh->get_aabb();
-				sphere_shape->set_radius(MAX(mesh_aabb.get_size()[mesh_aabb.get_size().max_axis_index()] / 2.0, 0.001));
+				sphere_shape->set_radius(MAX(mesh_aabb.get_size()[mesh_aabb.get_size().max_axis_index()] / real_t(2.0), real_t(0.001)));
 				shapes.push_back(sphere_shape);
 				shape_offset_transform.origin = mesh_aabb.get_center();
 			}
@@ -234,7 +234,7 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (box_mesh.is_valid()) {
 				Ref<BoxShape3D> box_shape;
 				box_shape.instantiate();
-				box_shape->set_size(box_mesh->get_size().maxf(0.001));
+				box_shape->set_size(box_mesh->get_size().maxf(real_t(0.001)));
 				shapes.push_back(box_shape);
 			}
 
@@ -243,7 +243,7 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 				Ref<CapsuleShape3D> capsule_shape;
 				capsule_shape.instantiate();
 				capsule_shape->set_height(capsule_mesh->get_height());
-				capsule_shape->set_radius(MAX(capsule_mesh->get_radius(), 0.001));
+				capsule_shape->set_radius(MAX(capsule_mesh->get_radius(), 0.001f));
 				shapes.push_back(capsule_shape);
 			}
 
@@ -251,8 +251,8 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (cylinder_mesh.is_valid()) {
 				Ref<CylinderShape3D> cylinder_shape;
 				cylinder_shape.instantiate();
-				cylinder_shape->set_height(MAX(cylinder_mesh->get_height(), 0.001));
-				cylinder_shape->set_radius((cylinder_mesh->get_top_radius() + cylinder_mesh->get_bottom_radius()) / 2.0);
+				cylinder_shape->set_height(MAX(cylinder_mesh->get_height(), 0.001f));
+				cylinder_shape->set_radius((cylinder_mesh->get_top_radius() + cylinder_mesh->get_bottom_radius()) / 2.0f);
 				shapes.push_back(cylinder_shape);
 			}
 
@@ -260,7 +260,7 @@ Vector<Ref<Shape3D>> MeshInstance3DEditor::create_shape_from_mesh(Ref<Mesh> p_me
 			if (sphere_mesh.is_valid()) {
 				Ref<SphereShape3D> sphere_shape;
 				sphere_shape.instantiate();
-				sphere_shape->set_radius(MAX(sphere_mesh->get_radius(), 0.001));
+				sphere_shape->set_radius(MAX(sphere_mesh->get_radius(), 0.001f));
 				shapes.push_back(sphere_shape);
 			}
 
@@ -627,7 +627,7 @@ void MeshInstance3DEditor::_create_uv_lines(int p_layer) {
 		Vector<int> indices = a[Mesh::ARRAY_INDEX];
 		const int *ri = nullptr;
 
-		int ic;
+		int64_t ic;
 
 		if (indices.size()) {
 			ic = indices.size();
@@ -636,7 +636,7 @@ void MeshInstance3DEditor::_create_uv_lines(int p_layer) {
 			ic = uv.size();
 		}
 
-		for (int j = 0; j < ic; j += 3) {
+		for (int64_t j = 0; j < ic; j += 3) {
 			for (int k = 0; k < 3; k++) {
 				MeshInstance3DEditorEdgeSort edge;
 				if (ri) {
@@ -681,16 +681,16 @@ void MeshInstance3DEditor::_debug_uv_draw() {
 
 	for (int x = 1; x <= 7; x++) {
 		debug_uv->draw_line(
-				Vector2(debug_uv->get_size().x * 0.125 * x, 0),
-				Vector2(debug_uv->get_size().x * 0.125 * x, debug_uv->get_size().y),
+				Vector2(debug_uv->get_size().x * real_t(0.125) * x, 0),
+				Vector2(debug_uv->get_size().x * real_t(0.125) * x, debug_uv->get_size().y),
 				get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.125),
 				Math::round(EDSCALE));
 	}
 
 	for (int y = 1; y <= 7; y++) {
 		debug_uv->draw_line(
-				Vector2(0, debug_uv->get_size().y * 0.125 * y),
-				Vector2(debug_uv->get_size().x, debug_uv->get_size().y * 0.125 * y),
+				Vector2(0, debug_uv->get_size().y * real_t(0.125) * y),
+				Vector2(debug_uv->get_size().x, debug_uv->get_size().y * real_t(0.125) * y),
 				get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.125),
 				Math::round(EDSCALE));
 	}
@@ -754,7 +754,7 @@ void MeshInstance3DEditor::_create_outline_mesh() {
 		return;
 	}
 
-	Ref<Mesh> mesho = mesh->create_outline(outline_size->get_value());
+	Ref<Mesh> mesho = mesh->create_outline(static_cast<float>(outline_size->get_value()));
 
 	if (mesho.is_null()) {
 		err_dialog->set_text(TTR("Could not create outline."));

@@ -111,10 +111,10 @@ void Particles3DEditorPlugin::_node_selected(const NodePath &p_path) {
 
 	Transform3D geom_xform = edited_node->get("global_transform");
 	geom_xform = geom_xform.affine_inverse() * mi->get_global_transform();
-	int gc = geometry.size();
+	int64_t gc = geometry.size();
 	Face3 *w = geometry.ptrw();
 
-	for (int i = 0; i < gc; i++) {
+	for (int64_t i = 0; i < gc; i++) {
 		for (int j = 0; j < 3; j++) {
 			w[i].vertex[j] = geom_xform.xform(w[i].vertex[j]);
 		}
@@ -170,7 +170,7 @@ bool Particles3DEditorPlugin::_generate(Vector<Vector3> &r_points, Vector<Vector
 			return false;
 		}
 
-		int emissor_count = emission_amount->get_value();
+		int emissor_count = static_cast<int>(emission_amount->get_value());
 
 		for (int i = 0; i < emissor_count; i++) {
 			float areapos = Math::random(0.0f, area_accum);
@@ -194,7 +194,7 @@ bool Particles3DEditorPlugin::_generate(Vector<Vector3> &r_points, Vector<Vector
 			}
 		}
 	} else {
-		int gcount = geometry.size();
+		int64_t gcount = geometry.size();
 
 		if (gcount == 0) {
 			EditorNode::get_singleton()->show_warning(TTR("The geometry doesn't contain any faces."));
@@ -205,7 +205,7 @@ bool Particles3DEditorPlugin::_generate(Vector<Vector3> &r_points, Vector<Vector
 
 		AABB aabb;
 
-		for (int i = 0; i < gcount; i++) {
+		for (int64_t i = 0; i < gcount; i++) {
 			for (int j = 0; j < 3; j++) {
 				if (i == 0 && j == 0) {
 					aabb.position = r[i].vertex[j];
@@ -215,7 +215,7 @@ bool Particles3DEditorPlugin::_generate(Vector<Vector3> &r_points, Vector<Vector
 			}
 		}
 
-		int emissor_count = emission_amount->get_value();
+		int emissor_count = static_cast<int>(emission_amount->get_value());
 
 		for (int i = 0; i < emissor_count; i++) {
 			int attempts = 5;
@@ -233,7 +233,7 @@ bool Particles3DEditorPlugin::_generate(Vector<Vector3> &r_points, Vector<Vector
 
 				float max = -1e7, min = 1e7;
 
-				for (int k = 0; k < gcount; k++) {
+				for (int64_t k = 0; k < gcount; k++) {
 					const Face3 &f3 = r[k];
 
 					Vector3 res;
@@ -349,7 +349,7 @@ void GPUParticles3DEditorPlugin::_generate_emission_points() {
 		return;
 	}
 
-	int point_count = points.size();
+	int point_count = static_cast<int>(points.size());
 
 	int w = 2048;
 	int h = (point_count / 2048) + 1;

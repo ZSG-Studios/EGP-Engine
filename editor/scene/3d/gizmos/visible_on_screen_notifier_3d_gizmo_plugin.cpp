@@ -39,7 +39,7 @@
 VisibleOnScreenNotifier3DGizmoPlugin::VisibleOnScreenNotifier3DGizmoPlugin() {
 	Color gizmo_color = EDITOR_GET("editors/3d_gizmos/gizmo_colors/visibility_notifier");
 	create_material("visibility_notifier_material", gizmo_color);
-	gizmo_color.a = 0.1;
+	gizmo_color.a = 0.1f;
 	create_material("visibility_notifier_solid_material", gizmo_color);
 	create_handle_material("handles");
 }
@@ -107,10 +107,10 @@ void VisibleOnScreenNotifier3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p
 
 		float d = ra[p_id];
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
-		aabb.position[p_id] = d - 1.0 - aabb.size[p_id] * 0.5;
+		aabb.position[p_id] = real_t(d - 1.0 - aabb.size[p_id] * 0.5);
 		notifier->set_aabb(aabb);
 
 	} else {
@@ -119,14 +119,14 @@ void VisibleOnScreenNotifier3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p
 
 		float d = ra[p_id] - ofs[p_id];
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 		//resize
-		aabb.position[p_id] = (aabb.position[p_id] + aabb.size[p_id] * 0.5) - d;
+		aabb.position[p_id] = real_t((aabb.position[p_id] + aabb.size[p_id] * 0.5) - d);
 		aabb.size[p_id] = d * 2;
 		notifier->set_aabb(aabb);
 	}
@@ -167,8 +167,8 @@ void VisibleOnScreenNotifier3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	for (int i = 0; i < 3; i++) {
 		Vector3 ax;
 		ax[i] = aabb.position[i] + aabb.size[i];
-		ax[(i + 1) % 3] = aabb.position[(i + 1) % 3] + aabb.size[(i + 1) % 3] * 0.5;
-		ax[(i + 2) % 3] = aabb.position[(i + 2) % 3] + aabb.size[(i + 2) % 3] * 0.5;
+		ax[(i + 1) % 3] = aabb.position[(i + 1) % 3] + aabb.size[(i + 1) % 3] * real_t(0.5);
+		ax[(i + 2) % 3] = aabb.position[(i + 2) % 3] + aabb.size[(i + 2) % 3] * real_t(0.5);
 		handles.push_back(ax);
 	}
 

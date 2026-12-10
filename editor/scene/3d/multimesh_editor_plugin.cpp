@@ -130,24 +130,24 @@ void MultiMeshEditor::_populate() {
 
 	//make all faces local
 
-	int gc = geometry.size();
+	int64_t gc = geometry.size();
 	Face3 *w = geometry.ptrw();
 
-	for (int i = 0; i < gc; i++) {
+	for (int64_t i = 0; i < gc; i++) {
 		for (int j = 0; j < 3; j++) {
 			w[i].vertex[j] = geom_xform.xform(w[i].vertex[j]);
 		}
 	}
 
 	Vector<Face3> faces = geometry;
-	int facecount = faces.size();
+	int64_t facecount = faces.size();
 	ERR_FAIL_COND_MSG(!facecount, "Parent has no solid faces to populate.");
 
 	const Face3 *r = faces.ptr();
 
 	float area_accum = 0;
-	RBMap<float, int> triangle_area_map;
-	for (int i = 0; i < facecount; i++) {
+	RBMap<float, int64_t> triangle_area_map;
+	for (int64_t i = 0; i < facecount; i++) {
 		float area = r[i].get_area();
 		if (area < CMP_EPSILON) {
 			continue;
@@ -162,32 +162,32 @@ void MultiMeshEditor::_populate() {
 	Ref<MultiMesh> multimesh = memnew(MultiMesh);
 	multimesh->set_mesh(mesh);
 
-	int instance_count = populate_amount->get_value();
+	int instance_count = static_cast<int>(populate_amount->get_value());
 
 	multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
 	multimesh->set_use_colors(false);
 	multimesh->set_instance_count(instance_count);
 
-	float _tilt_random = populate_tilt_random->get_value();
-	float _rotate_random = populate_rotate_random->get_value();
-	float _scale_random = populate_scale_random->get_value();
-	float _scale = populate_scale->get_value();
+	float _tilt_random = static_cast<float>(populate_tilt_random->get_value());
+	float _rotate_random = static_cast<float>(populate_rotate_random->get_value());
+	float _scale_random = static_cast<float>(populate_scale_random->get_value());
+	float _scale = static_cast<float>(populate_scale->get_value());
 	int axis = populate_axis->get_selected();
 
 	Transform3D axis_xform;
 	if (axis == Vector3::AXIS_Z) {
-		axis_xform.rotate(Vector3(1, 0, 0), -Math::PI * 0.5);
+		axis_xform.rotate(Vector3(1, 0, 0), real_t(-Math::PI * 0.5));
 	}
 	if (axis == Vector3::AXIS_X) {
-		axis_xform.rotate(Vector3(0, 0, 1), -Math::PI * 0.5);
+		axis_xform.rotate(Vector3(0, 0, 1), real_t(-Math::PI * 0.5));
 	}
 
 	for (int i = 0; i < instance_count; i++) {
 		float areapos = Math::random(0.0f, area_accum);
 
-		RBMap<float, int>::Iterator E = triangle_area_map.find_closest(areapos);
+		RBMap<float, int64_t>::Iterator E = triangle_area_map.find_closest(areapos);
 		ERR_FAIL_COND(!E);
-		int index = E->value;
+		int64_t index = E->value;
 		ERR_FAIL_INDEX(index, facecount);
 
 		// ok FINALLY get face
@@ -205,9 +205,9 @@ void MultiMeshEditor::_populate() {
 
 		Basis post_xform;
 
-		post_xform.rotate(xform.basis.get_column(1), -Math::random(-_rotate_random, _rotate_random) * Math::PI);
-		post_xform.rotate(xform.basis.get_column(2), -Math::random(-_tilt_random, _tilt_random) * Math::PI);
-		post_xform.rotate(xform.basis.get_column(0), -Math::random(-_tilt_random, _tilt_random) * Math::PI);
+		post_xform.rotate(xform.basis.get_column(1), real_t(-Math::random(-_rotate_random, _rotate_random) * Math::PI));
+		post_xform.rotate(xform.basis.get_column(2), real_t(-Math::random(-_tilt_random, _tilt_random) * Math::PI));
+		post_xform.rotate(xform.basis.get_column(0), real_t(-Math::random(-_tilt_random, _tilt_random) * Math::PI));
 
 		xform.basis = post_xform * xform.basis;
 		//xform.basis.orthonormalize();

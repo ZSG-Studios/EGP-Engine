@@ -203,8 +203,8 @@ void BonePicker::create_bones_tree(Skeleton3D *p_skeleton) {
 		bones_to_process.erase(current_bone_idx);
 
 		Vector<int> current_bone_child_bones = p_skeleton->get_bone_children(current_bone_idx);
-		int child_bone_size = current_bone_child_bones.size();
-		for (int i = 0; i < child_bone_size; i++) {
+		int64_t child_bone_size = current_bone_child_bones.size();
+		for (int64_t i = 0; i < child_bone_size; i++) {
 			bones_to_process.push_back(current_bone_child_bones[i]);
 		}
 
@@ -373,8 +373,8 @@ int BoneMapper::get_current_bone_idx() const {
 
 void BoneMapper::recreate_editor() {
 	// Clear buttons.
-	int len = bone_mapper_buttons.size();
-	for (int i = 0; i < len; i++) {
+	int64_t len = bone_mapper_buttons.size();
+	for (int64_t i = 0; i < len; i++) {
 		profile_texture->remove_child(bone_mapper_buttons[i]);
 		memdelete(bone_mapper_buttons[i]);
 	}
@@ -382,7 +382,7 @@ void BoneMapper::recreate_editor() {
 
 	// Organize mapper items.
 	len = bone_mapper_items.size();
-	for (int i = 0; i < len; i++) {
+	for (int64_t i = 0; i < len; i++) {
 		bone_mapper_items[i]->set_visible(current_bone_idx == i);
 	}
 
@@ -432,8 +432,8 @@ void BoneMapper::recreate_editor() {
 
 void BoneMapper::clear_items() {
 	// Clear items.
-	int len = bone_mapper_items.size();
-	for (int i = 0; i < len; i++) {
+	int64_t len = bone_mapper_items.size();
+	for (int64_t i = 0; i < len; i++) {
 		bone_mapper_items[i]->disconnect("pick", callable_mp(this, &BoneMapper::_pick_bone));
 		mapper_item_vbox->remove_child(bone_mapper_items[i]);
 		memdelete(bone_mapper_items[i]);
@@ -460,8 +460,8 @@ void BoneMapper::recreate_items() {
 }
 
 void BoneMapper::_update_state() {
-	int len = bone_mapper_buttons.size();
-	for (int i = 0; i < len; i++) {
+	int64_t len = bone_mapper_buttons.size();
+	for (int64_t i = 0; i < len; i++) {
 		StringName pbn = bone_mapper_buttons[i]->get_profile_bone_name();
 		StringName sbn = bone_map->get_skeleton_bone_name(pbn);
 		int bone_idx = skeleton->find_bone(sbn);
@@ -888,7 +888,7 @@ void BoneMapper::auto_mapping_process(Ref<BoneMap> &p_bone_map) {
 					finger = skeleton->get_bone_parent(finger);
 				}
 				// Tips detection by name matching with "distal" from root.
-				for (int j = search_path.size() - 1; j >= 0; j--) {
+				for (int j = static_cast<int>(search_path.size()) - 1; j >= 0; j--) {
 					if (RegEx("distal").search(skeleton->get_bone_name(search_path[j]).to_lower()).is_valid()) {
 						tips_index = j - 1;
 						break;
@@ -1017,7 +1017,7 @@ void BoneMapper::auto_mapping_process(Ref<BoneMap> &p_bone_map) {
 					finger = skeleton->get_bone_parent(finger);
 				}
 				// Tips detection by name matching with "distal" from root.
-				for (int j = search_path.size() - 1; j >= 0; j--) {
+				for (int j = static_cast<int>(search_path.size()) - 1; j >= 0; j--) {
 					if (RegEx("distal").search(skeleton->get_bone_name(search_path[j]).to_lower()).is_valid()) {
 						tips_index = j - 1;
 						break;

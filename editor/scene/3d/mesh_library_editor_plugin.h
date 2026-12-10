@@ -70,7 +70,7 @@ class MeshLibraryEditor : public EditorDock {
 		MENU_OPTION_IMPORT_FROM_SCENE_APPLY_XFORMS
 	};
 
-	const float UPDATE_ITEMS_DELAY_TIMEOUT = 0.1;
+	const float UPDATE_ITEMS_DELAY_TIMEOUT = 0.1f;
 
 	Ref<MeshLibrary> mesh_library;
 	Ref<MeshLibraryItem> mesh_library_item; // Keep a reference to avoid crashes.

@@ -198,7 +198,7 @@ void Node3DEditor::update_transform_gizmo() {
 	}
 
 	gizmo.visible = count > 0;
-	gizmo.transform.origin = (count > 0) ? gizmo_center / count : Vector3();
+	gizmo.transform.origin = (count > 0) ? gizmo_center / static_cast<real_t>(count) : Vector3();
 	gizmo.transform.basis = gizmo_basis;
 
 	for (uint32_t i = 0; i < VIEWPORTS_COUNT; i++) {
@@ -327,7 +327,7 @@ void Node3DEditor::_generate_selection_boxes() {
 	selection_box_mat_xray->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 	selection_box_mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 	selection_box_mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
-	selection_box_mat_xray->set_albedo(selection_box_color * Color(1, 1, 1, 0.15));
+	selection_box_mat_xray->set_albedo(selection_box_color * Color(1, 1, 1, 0.15f));
 	selection_box_mat_xray->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 	st_xray->set_material(selection_box_mat_xray);
 	selection_box_xray = st_xray->commit();
@@ -344,7 +344,7 @@ void Node3DEditor::_generate_selection_boxes() {
 	active_selection_box_mat_xray->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 	active_selection_box_mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 	active_selection_box_mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
-	active_selection_box_mat_xray->set_albedo(active_selection_box_color * Color(1, 1, 1, 0.15));
+	active_selection_box_mat_xray->set_albedo(active_selection_box_color * Color(1, 1, 1, 0.15f));
 	active_selection_box_mat_xray->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 	active_st_xray->set_material(active_selection_box_mat_xray);
 	active_selection_box_xray = active_st_xray->commit();
@@ -638,9 +638,9 @@ void Node3DEditor::edit(Node3D *p_spatial) {
 }
 
 void Node3DEditor::_snap_changed() {
-	snap_translate_value = snap_translate->get_value();
-	snap_rotate_value = snap_rotate->get_value();
-	snap_scale_value = snap_scale->get_value();
+	snap_translate_value = static_cast<real_t>(snap_translate->get_value());
+	snap_rotate_value = static_cast<real_t>(snap_rotate->get_value());
+	snap_scale_value = static_cast<real_t>(snap_scale->get_value());
 
 	EditorSettings::get_singleton()->set_project_metadata("3d_editor", "snap_translate_value", snap_translate_value);
 	EditorSettings::get_singleton()->set_project_metadata("3d_editor", "snap_rotate_value", snap_rotate_value);
@@ -674,9 +674,9 @@ void Node3DEditor::_xform_dialog_action() {
 	Vector3 translate;
 
 	for (int i = 0; i < 3; i++) {
-		translate[i] = xform_translate[i]->get_text().to_float();
-		rotate[i] = Math::deg_to_rad(xform_rotate[i]->get_text().to_float());
-		scale[i] = xform_scale[i]->get_text().to_float();
+		translate[i] = static_cast<real_t>(xform_translate[i]->get_text().to_float());
+		rotate[i] = static_cast<real_t>(Math::deg_to_rad(xform_rotate[i]->get_text().to_float()));
+		scale[i] = static_cast<real_t>(xform_scale[i]->get_text().to_float());
 	}
 
 	t.basis.scale(scale);
@@ -1302,7 +1302,7 @@ void fragment() {
 
 			rotate_gizmo[i].instantiate();
 
-			const Color albedo = col.from_hsv(col.get_h(), col.get_s() * 0.25, 1.0, 1);
+			const Color albedo = col.from_hsv(col.get_h(), col.get_s() * 0.25f, 1.0, 1);
 
 			Ref<StandardMaterial3D> mat;
 			Ref<StandardMaterial3D> mat_hl;
@@ -1334,15 +1334,15 @@ void fragment() {
 					const int arrow_points = 5;
 					Vector3 arrow[5] = {
 						nivec * 0.0 + ivec * 0.0,
-						nivec * 0.01 + ivec * 0.0,
-						nivec * 0.01 + ivec * GIZMO_ARROW_OFFSET,
+						nivec * real_t(0.01) + ivec * 0.0,
+						nivec * real_t(0.01) + ivec * GIZMO_ARROW_OFFSET,
 						nivec * GIZMO_ARROW_RADIUS + ivec * GIZMO_ARROW_OFFSET,
 						nivec * 0.0 + ivec * (GIZMO_ARROW_OFFSET + GIZMO_ARROW_SIZE),
 					};
 
 					int arrow_sides = 16;
 
-					const real_t arrow_sides_step = Math::TAU / arrow_sides;
+					const real_t arrow_sides_step = static_cast<real_t>(Math::TAU / arrow_sides);
 					for (int k = 0; k < arrow_sides; k++) {
 						Basis ma(ivec, k * arrow_sides_step);
 						Basis mb(ivec, (k + 1) * arrow_sides_step);
@@ -1382,7 +1382,7 @@ void fragment() {
 						vec * GIZMO_PLANE_DST - ivec3 * GIZMO_PLANE_SIZE
 					};
 
-					Basis ma(ivec, Math::PI / 2);
+					Basis ma(ivec, real_t(Math::PI / 2));
 
 					Vector3 points[4] = {
 						ma.xform(plane[0]),
@@ -1425,14 +1425,14 @@ void fragment() {
 				int n = 128; // number of circle segments
 				int m = 3; // number of thickness segments
 
-				real_t step = Math::TAU / n;
+				real_t step = static_cast<real_t>(Math::TAU / n);
 				for (int j = 0; j < n; ++j) {
 					Basis basis = Basis(ivec, j * step);
 
 					Vector3 vertex = basis.xform(ivec2 * GIZMO_CIRCLE_SIZE);
 
 					for (int k = 0; k < m; ++k) {
-						Vector2 ofs = Vector2(Math::cos((Math::TAU * k) / m), Math::sin((Math::TAU * k) / m));
+						Vector2 ofs = Vector2(static_cast<real_t>(Math::cos((Math::TAU * k) / m)), static_cast<real_t>(Math::sin((Math::TAU * k) / m)));
 						Vector3 normal = ivec * ofs.x + ivec2 * ofs.y;
 
 						surftool->set_normal(basis.xform(normal));
@@ -1555,8 +1555,8 @@ void fragment() {
 					const int arrow_points = 6;
 					Vector3 arrow[6] = {
 						nivec * 0.0 + ivec * 0.0,
-						nivec * 0.01 + ivec * 0.0,
-						nivec * 0.01 + ivec * GIZMO_SCALE_OFFSET,
+						nivec * real_t(0.01) + ivec * 0.0,
+						nivec * real_t(0.01) + ivec * GIZMO_SCALE_OFFSET,
 						nivec * 0.5 * GIZMO_SCALE_SIZE + ivec * GIZMO_SCALE_OFFSET,
 						nivec * 0.5 * GIZMO_SCALE_SIZE + ivec * (GIZMO_SCALE_OFFSET + GIZMO_SCALE_SIZE),
 						nivec * 0.0 + ivec * (GIZMO_SCALE_OFFSET + GIZMO_SCALE_SIZE),
@@ -1564,7 +1564,7 @@ void fragment() {
 
 					int arrow_sides = 4;
 
-					const real_t arrow_sides_step = Math::TAU / arrow_sides;
+					const real_t arrow_sides_step = static_cast<real_t>(Math::TAU / arrow_sides);
 					for (int k = 0; k < 4; k++) {
 						Basis ma(ivec, k * arrow_sides_step);
 						Basis mb(ivec, (k + 1) * arrow_sides_step);
@@ -1604,7 +1604,7 @@ void fragment() {
 						vec * GIZMO_PLANE_DST - ivec3 * GIZMO_PLANE_SIZE
 					};
 
-					Basis ma(ivec, Math::PI / 2);
+					Basis ma(ivec, real_t(Math::PI / 2));
 
 					Vector3 points[4] = {
 						ma.xform(plane[0]),
@@ -1633,7 +1633,7 @@ void fragment() {
 					surftool->commit(scale_plane_gizmo[i]);
 
 					Ref<StandardMaterial3D> plane_mat_hl = plane_mat->duplicate();
-					plane_mat_hl->set_albedo(col.from_hsv(col.get_h(), col.get_s() * 0.25, 1.0, 1));
+					plane_mat_hl->set_albedo(col.from_hsv(col.get_h(), col.get_s() * 0.25f, 1.0, 1));
 					plane_gizmo_color_hl[i] = plane_mat_hl; // needed, so we can draw planes from both sides.
 				}
 
@@ -1670,8 +1670,8 @@ void fragment() {
 
 		for (int r = 0; r <= sphere_rings; ++r) {
 			for (int s = 0; s <= sphere_sectors; ++s) {
-				real_t ring_angle = Math::PI * r / sphere_rings;
-				real_t sector_angle = 2.0 * Math::PI * s / sphere_sectors;
+				real_t ring_angle = static_cast<real_t>(Math::PI * r / sphere_rings);
+				real_t sector_angle = static_cast<real_t>(2.0 * Math::PI * s / sphere_sectors);
 
 				Vector3 vertex(
 						sphere_radius * Math::sin(ring_angle) * Math::cos(sector_angle),
@@ -1827,7 +1827,7 @@ void Node3DEditor::_init_grid() {
 		real_t camera_distance = Math::abs(camera_position[c]);
 
 		if (orthogonal) {
-			camera_distance = camera->get_size() / 2.0;
+			camera_distance = camera->get_size() / real_t(2.0);
 			Vector3 camera_direction = -camera->get_global_transform().get_basis().get_column(2);
 			Plane grid_plane = Plane(normal);
 			Vector3 intersection;
@@ -1836,13 +1836,13 @@ void Node3DEditor::_init_grid() {
 			}
 		}
 
-		real_t division_level = Math::log(Math::abs(camera_distance)) / Math::log((double)primary_grid_steps) + division_level_bias;
+		real_t division_level = static_cast<real_t>(Math::log(Math::abs(camera_distance)) / Math::log(static_cast<double>(primary_grid_steps)) + division_level_bias);
 
 		real_t clamped_division_level = CLAMP(division_level, division_level_min, division_level_max);
 		real_t division_level_floored = Math::floor(clamped_division_level);
 		real_t division_level_decimals = clamped_division_level - division_level_floored;
 
-		real_t small_step_size = Math::pow(primary_grid_steps, division_level_floored);
+		real_t small_step_size = Math::pow(static_cast<real_t>(primary_grid_steps), division_level_floored);
 		real_t large_step_size = small_step_size * primary_grid_steps;
 		real_t center_a = large_step_size * (int)(camera_position[a] / large_step_size);
 		real_t center_b = large_step_size * (int)(camera_position[b] / large_step_size);
@@ -1852,9 +1852,9 @@ void Node3DEditor::_init_grid() {
 		real_t bgn_b = center_b - grid_size * small_step_size;
 		real_t end_b = center_b + grid_size * small_step_size;
 
-		real_t fade_size = Math::pow(primary_grid_steps, division_level - 1.0);
-		real_t min_fade_size = Math::pow(primary_grid_steps, float(division_level_min));
-		real_t max_fade_size = Math::pow(primary_grid_steps, float(division_level_max));
+		real_t fade_size = static_cast<real_t>(Math::pow(primary_grid_steps, division_level - 1.0));
+		real_t min_fade_size = Math::pow(static_cast<float>(primary_grid_steps), static_cast<float>(division_level_min));
+		real_t max_fade_size = Math::pow(static_cast<float>(primary_grid_steps), static_cast<float>(division_level_max));
 		fade_size = CLAMP(fade_size, min_fade_size, max_fade_size);
 
 		real_t grid_fade_size = (grid_size - primary_grid_steps) * fade_size;
@@ -2379,14 +2379,14 @@ void Node3DEditor::_textures_preset_pressed(int p_preset) {
 }
 
 void Node3DEditor::_textures_max_lod_changed(float p_value) {
-	float max_value = textures_min_lod_slider->get_value();
+	float max_value = static_cast<float>(textures_min_lod_slider->get_value());
 	if (p_value < max_value) {
 		textures_min_lod_slider->set_value(p_value);
 	}
 	_textures_apply_settings();
 }
 void Node3DEditor::_textures_min_lod_changed(float p_value) {
-	float min_value = textures_max_lod_slider->get_value();
+	float min_value = static_cast<float>(textures_max_lod_slider->get_value());
 	if (p_value > min_value) {
 		textures_max_lod_slider->set_value(p_value);
 	}
@@ -2430,9 +2430,9 @@ void Node3DEditor::_textures_load_settings() {
 	textures_budget_slider->set_value(budget_size);
 	textures_budget_enable->set_pressed(budget_enabled);
 
-	_textures_max_lod_changed(textures_max_lod_slider->get_value());
-	_textures_min_lod_changed(textures_min_lod_slider->get_value());
-	_textures_budget_changed(textures_budget_slider->get_value());
+	_textures_max_lod_changed(static_cast<float>(textures_max_lod_slider->get_value()));
+	_textures_min_lod_changed(static_cast<float>(textures_min_lod_slider->get_value()));
+	_textures_budget_changed(static_cast<float>(textures_budget_slider->get_value()));
 
 	textures_very_low->set_pressed(false);
 	textures_low->set_pressed(false);
@@ -2457,12 +2457,12 @@ void Node3DEditor::_textures_load_settings() {
 }
 
 void Node3DEditor::_textures_apply_settings() {
-	int min_lod = textures_min_lod_slider->get_value();
-	int max_lod = textures_max_lod_slider->get_value();
+	int min_lod = static_cast<int>(textures_min_lod_slider->get_value());
+	int max_lod = static_cast<int>(textures_max_lod_slider->get_value());
 
 	TextureStreaming::get_singleton()->set_min_lod_override(min_lod);
 	TextureStreaming::get_singleton()->set_max_lod_override(max_lod);
-	const int budget_size = textures_budget_slider->get_value();
+	const int budget_size = static_cast<int>(textures_budget_slider->get_value());
 	const bool budget_enabled = textures_budget_enable->is_pressed();
 	if (budget_enabled) {
 		TextureStreaming::get_singleton()->set_memory_budget_mb_override(budget_size);
@@ -2539,9 +2539,9 @@ void Node3DEditor::_update_theme() {
 	sun_title->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("title_font"), SNAME("Window")));
 	environ_title->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("title_font"), SNAME("Window")));
 
-	sun_color->set_custom_minimum_size(Size2(0, get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor))));
-	environ_sky_color->set_custom_minimum_size(Size2(0, get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor))));
-	environ_ground_color->set_custom_minimum_size(Size2(0, get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor))));
+	sun_color->set_custom_minimum_size(Size2(0, static_cast<real_t>(get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor)))));
+	environ_sky_color->set_custom_minimum_size(Size2(0, static_cast<real_t>(get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor)))));
+	environ_ground_color->set_custom_minimum_size(Size2(0, static_cast<real_t>(get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor)))));
 
 	context_toolbar_panel->add_theme_style_override(SceneStringName(panel), get_theme_stylebox(SNAME("ContextualToolbar"), EditorStringName(EditorStyles)));
 }
@@ -2625,12 +2625,12 @@ void Node3DEditor::_notification(int p_what) {
 
 				if (selection_box_color != selection_box_mat->get_albedo()) {
 					selection_box_mat->set_albedo(selection_box_color);
-					selection_box_mat_xray->set_albedo(selection_box_color * Color(1, 1, 1, 0.15));
+					selection_box_mat_xray->set_albedo(selection_box_color * Color(1, 1, 1, 0.15f));
 				}
 
 				if (active_selection_box_color != active_selection_box_mat->get_albedo()) {
 					active_selection_box_mat->set_albedo(active_selection_box_color);
-					active_selection_box_mat_xray->set_albedo(active_selection_box_color * Color(1, 1, 1, 0.15));
+					active_selection_box_mat_xray->set_albedo(active_selection_box_color * Color(1, 1, 1, 0.15f));
 				}
 
 				gizmo_view_rotation_scale = GIZMO_CIRCLE_SIZE * (float)EDITOR_GET("editors/3d/view_plane_rotation_gizmo_scale");
@@ -3085,7 +3085,7 @@ void Node3DEditor::_sun_direction_draw() {
 	Vector3 z_axis = preview_sun->get_transform().basis.get_column(Vector3::AXIS_Z);
 	z_axis = get_editor_viewport(0)->camera->get_camera_transform().basis.xform_inv(z_axis);
 	sun_direction_material->set_shader_parameter("sun_direction", Vector3(z_axis.x, -z_axis.y, z_axis.z));
-	Color color = sun_color->get_pick_color() * sun_energy->get_value();
+	Color color = sun_color->get_pick_color() * static_cast<float>(sun_energy->get_value());
 	sun_direction_material->set_shader_parameter("sun_color", Vector3(color.r, color.g, color.b));
 }
 
@@ -3095,21 +3095,21 @@ void Node3DEditor::_preview_settings_changed() {
 	}
 
 	{ // preview sun
-		sun_rotation.x = Math::deg_to_rad(-sun_angle_altitude->get_value());
-		sun_rotation.y = Math::deg_to_rad(180.0 - sun_angle_azimuth->get_value());
+		sun_rotation.x = static_cast<real_t>(Math::deg_to_rad(-sun_angle_altitude->get_value()));
+		sun_rotation.y = static_cast<real_t>(Math::deg_to_rad(180.0 - sun_angle_azimuth->get_value()));
 		Transform3D t;
 		t.basis = Basis::from_euler(Vector3(sun_rotation.x, sun_rotation.y, 0));
 		preview_sun->set_transform(t);
 		sun_direction->queue_redraw();
-		preview_sun->set_param(Light3D::PARAM_ENERGY, sun_energy->get_value());
-		preview_sun->set_param(Light3D::PARAM_SHADOW_MAX_DISTANCE, sun_shadow_max_distance->get_value());
+		preview_sun->set_param(Light3D::PARAM_ENERGY, static_cast<real_t>(sun_energy->get_value()));
+		preview_sun->set_param(Light3D::PARAM_SHADOW_MAX_DISTANCE, static_cast<real_t>(sun_shadow_max_distance->get_value()));
 		preview_sun->set_color(sun_color->get_pick_color());
 	}
 
 	{ //preview env
-		sky_material->set_energy_multiplier(environ_energy->get_value());
+		sky_material->set_energy_multiplier(static_cast<float>(environ_energy->get_value()));
 		Color hz_color = environ_sky_color->get_pick_color().lerp(environ_ground_color->get_pick_color(), 0.5);
-		float hz_lum = hz_color.get_luminance() * 3.333;
+		float hz_lum = static_cast<float>(hz_color.get_luminance() * 3.333);
 		hz_color = hz_color.lerp(Color(hz_lum, hz_lum, hz_lum), 0.5);
 		sky_material->set_sky_top_color(environ_sky_color->get_pick_color());
 		sky_material->set_sky_horizon_color(hz_color);
@@ -3132,13 +3132,13 @@ void Node3DEditor::_load_default_preview_settings() {
 	// On any not-tidally-locked planet, a sun would have an angular altitude
 	// of 60 degrees as the average of all points on the sphere at noon.
 	// The azimuth choice is arbitrary, but ideally shouldn't be on an axis.
-	sun_rotation = Vector2(-Math::deg_to_rad(60.0), Math::deg_to_rad(150.0));
+	sun_rotation = Vector2(real_t(-Math::deg_to_rad(60.0)), real_t(Math::deg_to_rad(150.0)));
 
 	sun_angle_altitude->set_value_no_signal(-Math::rad_to_deg(sun_rotation.x));
 	sun_angle_azimuth->set_value_no_signal(180.0 - Math::rad_to_deg(sun_rotation.y));
 	sun_direction->queue_redraw();
-	environ_sky_color->set_pick_color(Color(0.385, 0.454, 0.55));
-	environ_ground_color->set_pick_color(Color(0.2, 0.169, 0.133));
+	environ_sky_color->set_pick_color(Color(0.385f, 0.454f, 0.55f));
+	environ_ground_color->set_pick_color(Color(0.2f, 0.169f, 0.133f));
 	environ_energy->set_value_no_signal(1.0);
 	if (OS::get_singleton()->get_current_rendering_method() != "gl_compatibility" && OS::get_singleton()->get_current_rendering_method() != "dummy") {
 		environ_glow_button->set_pressed_no_signal(true);
@@ -3215,9 +3215,9 @@ void Node3DEditor::_update_preview_environment() {
 void Node3DEditor::_sun_direction_input(const Ref<InputEvent> &p_event) {
 	Ref<InputEventMouseMotion> mm = p_event;
 	if (mm.is_valid() && mm->get_button_mask().has_flag(MouseButtonMask::LEFT)) {
-		sun_rotation.x += mm->get_relative().y * (0.02 * EDSCALE);
-		sun_rotation.y -= mm->get_relative().x * (0.02 * EDSCALE);
-		sun_rotation.x = CLAMP(sun_rotation.x, -Math::TAU / 4, Math::TAU / 4);
+		sun_rotation.x = static_cast<real_t>(sun_rotation.x + mm->get_relative().y * (0.02 * EDSCALE));
+		sun_rotation.y = static_cast<real_t>(sun_rotation.y - mm->get_relative().x * (0.02 * EDSCALE));
+		sun_rotation.x = CLAMP(sun_rotation.x, real_t(-Math::TAU / 4), real_t(Math::TAU / 4));
 
 		EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 		undo_redo->create_action(TTR("Set Preview Sun Direction"), UndoRedo::MergeMode::MERGE_ENDS);
@@ -4314,15 +4314,15 @@ Vector3 Node3DEditor::snap_point(Vector3 p_target, Vector3) const {
 }
 
 float Node3DEditor::get_znear() const {
-	return settings_znear->get_value();
+	return static_cast<float>(settings_znear->get_value());
 }
 
 float Node3DEditor::get_zfar() const {
-	return settings_zfar->get_value();
+	return static_cast<float>(settings_zfar->get_value());
 }
 
 float Node3DEditor::get_fov() const {
-	return settings_fov->get_value();
+	return static_cast<float>(settings_fov->get_value());
 }
 
 bool Node3DEditor::is_gizmo_visible() const {
@@ -4442,7 +4442,11 @@ Vector<Node3D *> Node3DEditor::gizmo_bvh_ray_query(const Vector3 &p_ray_start, c
 }
 
 Vector<Node3D *> Node3DEditor::gizmo_bvh_frustum_query(const Vector<Plane> &p_frustum) {
-	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&p_frustum[0], p_frustum.size());
+	ERR_FAIL_COND_V(p_frustum.size() > INT32_MAX, Vector<Node3D *>());
+	const int plane_count = static_cast<int>(p_frustum.size());
+	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&p_frustum[0], plane_count);
+	ERR_FAIL_COND_V(points.size() > INT32_MAX, Vector<Node3D *>());
+	const int point_count = static_cast<int>(points.size());
 
 	struct Result {
 		Vector<Node3D *> nodes;
@@ -4452,7 +4456,7 @@ Vector<Node3D *> Node3DEditor::gizmo_bvh_frustum_query(const Vector<Plane> &p_fr
 		}
 	} result;
 
-	gizmo_bvh.convex_query(p_frustum.ptr(), p_frustum.size(), points.ptr(), points.size(), result);
+	gizmo_bvh.convex_query(p_frustum.ptr(), plane_count, points.ptr(), point_count, result);
 
 	return result.nodes;
 }

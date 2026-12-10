@@ -42,10 +42,10 @@ void MeshEditor::gui_input(const Ref<InputEvent> &p_event) {
 
 	Ref<InputEventMouseMotion> mm = p_event;
 	if (mm.is_valid() && (mm->get_button_mask().has_flag(MouseButtonMask::LEFT))) {
-		rot_x -= mm->get_relative().y * 0.01;
-		rot_y -= mm->get_relative().x * 0.01;
+		rot_x = static_cast<float>(rot_x - mm->get_relative().y * 0.01);
+		rot_y = static_cast<float>(rot_y - mm->get_relative().x * 0.01);
 
-		rot_x = CLAMP(rot_x, -Math::PI / 2, Math::PI / 2);
+		rot_x = CLAMP(rot_x, static_cast<float>(-Math::PI / 2), static_cast<float>(Math::PI / 2));
 		_update_rotation();
 	}
 }
@@ -77,16 +77,16 @@ void MeshEditor::edit(Ref<Mesh> p_mesh) {
 	mesh = p_mesh;
 	mesh_instance->set_mesh(mesh);
 
-	rot_x = Math::deg_to_rad(-15.0);
-	rot_y = Math::deg_to_rad(30.0);
+	rot_x = static_cast<float>(Math::deg_to_rad(-15.0));
+	rot_y = static_cast<float>(Math::deg_to_rad(30.0));
 	_update_rotation();
 
 	AABB aabb = mesh->get_aabb();
 	Vector3 ofs = aabb.get_center();
 	float m = aabb.get_longest_axis_size();
 	if (m != 0) {
-		m = 1.0 / m;
-		m *= 0.5;
+		m = static_cast<float>(1.0 / m);
+		m *= 0.5f;
 		Transform3D xform;
 		xform.basis.scale(Vector3(m, m, m));
 		xform.origin = -xform.basis.xform(ofs); //-ofs*m;
@@ -113,8 +113,8 @@ MeshEditor::MeshEditor() {
 	viewport->set_msaa_3d(Viewport::MSAA_4X);
 	set_stretch(true);
 	camera = memnew(Camera3D);
-	camera->set_transform(Transform3D(Basis(), Vector3(0, 0, 1.1)));
-	camera->set_perspective(45, 0.1, 10);
+	camera->set_transform(Transform3D(Basis(), Vector3(0, 0, real_t(1.1))));
+	camera->set_perspective(45, real_t(0.1), 10);
 	viewport->add_child(camera);
 
 	if (GLOBAL_GET("rendering/lights_and_shadows/use_physical_light_units")) {
@@ -128,7 +128,7 @@ MeshEditor::MeshEditor() {
 
 	light2 = memnew(DirectionalLight3D);
 	light2->set_transform(Transform3D().looking_at(Vector3(0, 1, 0), Vector3(0, 0, 1)));
-	light2->set_color(Color(0.7, 0.7, 0.7));
+	light2->set_color(Color(0.7f, 0.7f, 0.7f));
 	viewport->add_child(light2);
 
 	rotation = memnew(Node3D);

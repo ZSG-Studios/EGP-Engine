@@ -162,8 +162,9 @@ int EditorNode3DGizmo::subgizmos_intersect_ray(Camera3D *p_camera, const Vector2
 }
 
 Vector<int> EditorNode3DGizmo::subgizmos_intersect_frustum(const Camera3D *p_camera, const Vector<Plane> &p_frustum) const {
+	ERR_FAIL_COND_V(p_frustum.size() > INT32_MAX, Vector<int>());
 	TypedArray<Plane> frustum;
-	frustum.resize(p_frustum.size());
+	frustum.resize(static_cast<int>(p_frustum.size()));
 	for (int i = 0; i < p_frustum.size(); i++) {
 		frustum[i] = p_frustum[i];
 	}
@@ -196,8 +197,9 @@ void EditorNode3DGizmo::set_subgizmo_transform(int p_id, Transform3D p_transform
 }
 
 void EditorNode3DGizmo::commit_subgizmos(const Vector<int> &p_ids, const Vector<Transform3D> &p_restore, bool p_cancel) {
+	ERR_FAIL_COND(p_restore.size() > INT32_MAX);
 	TypedArray<Transform3D> restore;
-	restore.resize(p_restore.size());
+	restore.resize(static_cast<int>(p_restore.size()));
 	for (int i = 0; i < p_restore.size(); i++) {
 		restore[i] = p_restore[i];
 	}
@@ -302,7 +304,7 @@ void EditorNode3DGizmo::add_vertices(const Vector<Vector3> &p_vertices, const Re
 
 	Vector<Color> color;
 	color.resize(p_vertices.size());
-	const Color vertex_color = (is_selected() ? Color(1, 1, 1, 0.8) : Color(1, 1, 1, 0.2)) * p_modulate;
+	const Color vertex_color = (is_selected() ? Color(1, 1, 1, 0.8f) : Color(1, 1, 1, 0.2f)) * p_modulate;
 	{
 		Color *w = color.ptrw();
 		for (int i = 0; i < p_vertices.size(); i++) {
@@ -390,7 +392,7 @@ void EditorNode3DGizmo::add_collision_triangles(const Ref<TriangleMesh> &p_tmesh
 }
 
 void EditorNode3DGizmo::add_collision_segments(const Vector<Vector3> &p_lines) {
-	int from = collision_segments.size();
+	const int64_t from = collision_segments.size();
 	collision_segments.resize(from + p_lines.size());
 	for (int i = 0; i < p_lines.size(); i++) {
 		collision_segments.write[from + i] = p_lines[i];
@@ -434,11 +436,11 @@ void EditorNode3DGizmo::add_handles(const Vector<Vector3> &p_handles, const Ref<
 
 			Color col(1, 1, 1, 1);
 			if (is_handle_highlighted(id, p_secondary)) {
-				col = Color(0, 0, 1, 0.9);
+				col = Color(0, 0, 1, 0.9f);
 			}
 
 			if (!is_current_hover_gizmo || current_hover_handle != id || p_secondary != current_hover_handle_secondary) {
-				col.a = 0.8;
+				col.a = 0.8f;
 			}
 
 			w[i] = col;
@@ -466,7 +468,7 @@ void EditorNode3DGizmo::add_handles(const Vector<Vector3> &p_handles, const Ref<
 	}
 	instances.push_back(ins);
 
-	int current_size = handle_list.size();
+	int64_t current_size = handle_list.size();
 	handle_list.resize(current_size + p_handles.size());
 	for (int i = 0; i < p_handles.size(); i++) {
 		handle_list.write[current_size + i] = p_handles[i];
@@ -515,7 +517,7 @@ bool EditorNode3DGizmo::intersect_frustum(const Camera3D *, const Vector<Plane> 
 		Vector3 origin = spatial_node->get_global_transform().get_origin();
 
 		const Plane *p = p_frustum.ptr();
-		int fc = p_frustum.size();
+		const int64_t fc = p_frustum.size();
 
 		bool any_out = false;
 
@@ -531,9 +533,9 @@ bool EditorNode3DGizmo::intersect_frustum(const Camera3D *, const Vector<Plane> 
 
 	if (collision_segments.size()) {
 		const Plane *p = p_frustum.ptr();
-		int fc = p_frustum.size();
+		const int64_t fc = p_frustum.size();
 
-		int vc = collision_segments.size();
+		const int64_t vc = collision_segments.size();
 		const Vector3 *vptr = collision_segments.ptr();
 		Transform3D t = spatial_node->get_global_transform();
 
@@ -565,7 +567,8 @@ bool EditorNode3DGizmo::intersect_frustum(const Camera3D *, const Vector<Plane> 
 		Transform3D it = t.affine_inverse();
 
 		Vector<Plane> transformed_frustum;
-		int plane_count = p_frustum.size();
+		ERR_FAIL_COND_V(p_frustum.size() > INT32_MAX, false);
+		const int plane_count = static_cast<int>(p_frustum.size());
 		transformed_frustum.resize(plane_count);
 
 		for (int i = 0; i < plane_count; i++) {
@@ -573,10 +576,12 @@ bool EditorNode3DGizmo::intersect_frustum(const Camera3D *, const Vector<Plane> 
 		}
 
 		Vector<Vector3> convex_points = Geometry3D::compute_convex_mesh_points(transformed_frustum.ptr(), plane_count);
+		ERR_FAIL_COND_V(convex_points.size() > INT32_MAX, false);
+		const int convex_point_count = static_cast<int>(convex_points.size());
 
 		for (Ref<TriangleMesh> collision_mesh : collision_meshes) {
 			if (collision_mesh.is_valid()) {
-				if (collision_mesh->inside_convex_shape(transformed_frustum.ptr(), plane_count, convex_points.ptr(), convex_points.size(), mesh_scale)) {
+				if (collision_mesh->inside_convex_shape(transformed_frustum.ptr(), plane_count, convex_points.ptr(), convex_point_count, mesh_scale)) {
 					return true;
 				}
 			}
@@ -603,7 +608,7 @@ void EditorNode3DGizmo::handles_intersect_ray(Camera3D *p_camera, const Vector2 
 		t.set_look_at(t.origin, t.origin - camera_xform.basis.get_column(2), camera_xform.basis.get_column(1));
 	}
 
-	float min_d = 1e20;
+	float min_d = 1e20f;
 
 	for (int i = 0; i < secondary_handles.size(); i++) {
 		Vector3 hpos = t.xform(secondary_handles[i]);
@@ -627,7 +632,7 @@ void EditorNode3DGizmo::handles_intersect_ray(Camera3D *p_camera, const Vector2 
 		return;
 	}
 
-	min_d = 1e20;
+	min_d = 1e20f;
 
 	for (int i = 0; i < handles.size(); i++) {
 		Vector3 hpos = t.xform(handles[i]);
@@ -702,7 +707,7 @@ bool EditorNode3DGizmo::intersect_ray(Camera3D *p_camera, const Point2 &p_point,
 	if (collision_segments.size()) {
 		Plane camp(-p_camera->get_transform().basis.get_column(2).normalized(), p_camera->get_transform().origin);
 
-		int vc = collision_segments.size();
+		const int64_t vc = collision_segments.size();
 		const Vector3 *vptr = collision_segments.ptr();
 		Transform3D t = spatial_node->get_global_transform();
 		if (billboard_handle) {
@@ -710,7 +715,7 @@ bool EditorNode3DGizmo::intersect_ray(Camera3D *p_camera, const Point2 &p_point,
 		}
 
 		Vector3 cp;
-		float cpd = 1e20;
+		float cpd = 1e20f;
 
 		for (int i = 0; i < vc / 2; i++) {
 			const Vector3 a = t.xform(vptr[i * 2 + 0]);
@@ -922,7 +927,7 @@ void EditorNode3DGizmoPlugin::create_material(const String &p_name, const Color 
 		Color color = instantiated ? instantiated_color : p_color;
 
 		if (!selected) {
-			color.a *= 0.3;
+			color.a = static_cast<float>(color.a * 0.3);
 		}
 
 		material->set_albedo(color);
@@ -965,9 +970,9 @@ void EditorNode3DGizmoPlugin::create_icon_material(const String &p_name, const R
 		Color color = instantiated ? instantiated_color : p_albedo;
 
 		if (!selected) {
-			color.r *= 0.6;
-			color.g *= 0.6;
-			color.b *= 0.6;
+			color.r = static_cast<float>(color.r * 0.6);
+			color.g = static_cast<float>(color.g * 0.6);
+			color.b = static_cast<float>(color.b * 0.6);
 		}
 
 		icon->set_albedo(color);
@@ -977,7 +982,7 @@ void EditorNode3DGizmoPlugin::create_icon_material(const String &p_name, const R
 		icon->set_flag(StandardMaterial3D::FLAG_SRGB_VERTEX_COLOR, true);
 		icon->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 		icon->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA_SCISSOR);
-		icon->set_alpha_scissor_threshold(0.1);
+		icon->set_alpha_scissor_threshold(0.1f);
 		icon->set_texture(StandardMaterial3D::TEXTURE_ALBEDO, p_texture);
 		icon->set_flag(StandardMaterial3D::FLAG_FIXED_SIZE, true);
 		icon->set_billboard_mode(StandardMaterial3D::BILLBOARD_ENABLED);
@@ -999,7 +1004,7 @@ void EditorNode3DGizmoPlugin::create_handle_material(const String &p_name, bool 
 	handle_material->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 	handle_material->set_flag(StandardMaterial3D::FLAG_USE_POINT_SIZE, true);
 	Ref<Texture2D> handle_t = p_icon.is_valid() ? p_icon : EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("Editor3DHandle"), EditorStringName(EditorIcons));
-	handle_material->set_point_size(handle_t->get_width());
+	handle_material->set_point_size(static_cast<float>(handle_t->get_width()));
 	handle_material->set_texture(StandardMaterial3D::TEXTURE_ALBEDO, handle_t);
 	handle_material->set_albedo(Color(1, 1, 1));
 	handle_material->set_flag(StandardMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
@@ -1191,8 +1196,9 @@ int EditorNode3DGizmoPlugin::subgizmos_intersect_ray(const EditorNode3DGizmo *p_
 }
 
 Vector<int> EditorNode3DGizmoPlugin::subgizmos_intersect_frustum(const EditorNode3DGizmo *p_gizmo, const Camera3D *p_camera, const Vector<Plane> &p_frustum) const {
+	ERR_FAIL_COND_V(p_frustum.size() > INT32_MAX, Vector<int>());
 	TypedArray<Plane> frustum;
-	frustum.resize(p_frustum.size());
+	frustum.resize(static_cast<int>(p_frustum.size()));
 	for (int i = 0; i < p_frustum.size(); i++) {
 		frustum[i] = p_frustum[i];
 	}
@@ -1212,8 +1218,9 @@ void EditorNode3DGizmoPlugin::set_subgizmo_transform(const EditorNode3DGizmo *p_
 }
 
 void EditorNode3DGizmoPlugin::commit_subgizmos(const EditorNode3DGizmo *p_gizmo, const Vector<int> &p_ids, const Vector<Transform3D> &p_restore, bool p_cancel) {
+	ERR_FAIL_COND(p_restore.size() > INT32_MAX);
 	TypedArray<Transform3D> restore;
-	restore.resize(p_restore.size());
+	restore.resize(static_cast<int>(p_restore.size()));
 	for (int i = 0; i < p_restore.size(); i++) {
 		restore[i] = p_restore[i];
 	}

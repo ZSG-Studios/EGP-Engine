@@ -73,7 +73,7 @@ void CollisionShape3DGizmoPlugin::create_collision_material(const String &p_name
 		Ref<StandardMaterial3D> material = memnew(StandardMaterial3D);
 
 		Color color = collision_color;
-		color.a *= instantiated ? 0.25 : 1.0;
+		color.a *= instantiated ? 0.25f : 1.0f;
 
 		material->set_albedo(color);
 		material->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
@@ -190,11 +190,11 @@ void CollisionShape3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, i
 		Geometry3D::get_closest_points_between_segments(Vector3(), Vector3(4096, 0, 0), sg[0], sg[1], ra, rb);
 		float d = ra.x;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		ss->set_radius(d);
@@ -206,11 +206,11 @@ void CollisionShape3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, i
 		Geometry3D::get_closest_points_between_segments(Vector3(), Vector3(0, 0, 4096), sg[0], sg[1], ra, rb);
 		float d = ra.z;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		rs->set_length(d);
@@ -369,7 +369,7 @@ void CollisionShape3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// Number of points in an octant. So there will be 8 * points_in_octant * 2 points in total for one circle.
 		// This Corresponds to the smoothness of the circle.
 		const uint32_t points_in_octant = 16;
-		const real_t inc = (Math::PI / (4 * points_in_octant));
+		const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 		const real_t radius_squared = radius * radius;
 		real_t r = 0;
 
@@ -443,8 +443,8 @@ void CollisionShape3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// Number of points in an octant. So there will be 8 * points_in_octant points in total.
 		// This corresponds to the smoothness of the circle.
 		const uint32_t points_in_octant = 16;
-		const real_t octant_angle = Math::PI / 4;
-		const real_t inc = (Math::PI / (4 * points_in_octant));
+		const real_t octant_angle = real_t(Math::PI / 4);
+		const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 		const real_t radius_squared = radius * radius;
 		real_t r = 0;
 
@@ -454,7 +454,7 @@ void CollisionShape3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		Vector3 *points_ptrw = points.ptrw();
 
 		uint32_t index = 0;
-		float y_value = height * 0.5 - radius;
+		float y_value = height * 0.5f - radius;
 
 		// Vertical Lines.
 		points_ptrw[index++] = Vector3(0.f, y_value, radius);
@@ -555,7 +555,7 @@ void CollisionShape3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// Number of points in an octant. So there will be 8 * points_in_octant * 2 points in total for one circle.
 		// This corresponds to the smoothness of the circle.
 		const uint32_t points_in_octant = 16;
-		const real_t inc = (Math::PI / (4 * points_in_octant));
+		const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 		const real_t radius_squared = radius * radius;
 		real_t r = 0;
 
@@ -564,7 +564,7 @@ void CollisionShape3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// 4 vertical lines and 2 full circles.
 		points.resize(4 * 2 + 2 * 8 * points_in_octant * 2);
 		Vector3 *points_ptrw = points.ptrw();
-		float y_value = height * 0.5;
+		float y_value = height * 0.5f;
 
 		// Vertical lines.
 		points_ptrw[index++] = Vector3(0.f, y_value, radius);

@@ -53,7 +53,7 @@ void CollisionPolygon3DGizmoPlugin::create_collision_material(const String &p_na
 		material.instantiate();
 
 		Color color = collision_color;
-		color.a *= instantiated ? 0.25 : 1.0;
+		color.a *= instantiated ? 0.25f : 1.0f;
 
 		material->set_albedo(color);
 		material->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
@@ -95,13 +95,13 @@ void CollisionPolygon3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	const Color collision_color = polygon->is_disabled() ? Color(1.0, 1.0, 1.0, 0.75) : polygon->get_debug_color();
 
 	Vector<Vector2> points = polygon->get_polygon();
-	float depth = polygon->get_depth() * 0.5;
+	float depth = polygon->get_depth() * 0.5f;
 
 	Vector<Vector3> lines;
-	const int points_size = points.size();
+	const int64_t points_size = points.size();
 
-	for (int i = 0; i < points_size; i++) {
-		int n = (i + 1) % points_size;
+	for (int64_t i = 0; i < points_size; i++) {
+		int64_t n = (i + 1) % points_size;
 		lines.push_back(Vector3(points[i].x, points[i].y, depth));
 		lines.push_back(Vector3(points[n].x, points[n].y, depth));
 		lines.push_back(Vector3(points[i].x, points[i].y, -depth));
@@ -121,13 +121,13 @@ void CollisionPolygon3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// Determine orientation of the 2D polygon's vertices to determine
 		// which direction to draw outer polygons.
 		float signed_area = 0.0f;
-		for (int i = 0; i < points_size; i++) {
-			const int j = (i + 1) % points_size;
+		for (int64_t i = 0; i < points_size; i++) {
+			const int64_t j = (i + 1) % points_size;
 			signed_area += points[i].x * points[j].y - points[j].x * points[i].y;
 		}
 
 		// Generate triangles for the sides of the extruded polygon.
-		for (int i = 0; i < points_size; i++) {
+		for (int64_t i = 0; i < points_size; i++) {
 			verts.push_back(Vector3(points[i].x, points[i].y, depth));
 			verts.push_back(Vector3(points[i].x, points[i].y, -depth));
 
@@ -135,7 +135,8 @@ void CollisionPolygon3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			colors.push_back(collision_color);
 		}
 
-		const int verts_size = verts.size();
+		ERR_FAIL_COND(verts.size() > INT32_MAX);
+		const int verts_size = static_cast<int>(verts.size());
 		for (int i = 0; i < verts_size; i += 2) {
 			const int j = (i + 1) % verts_size;
 			const int k = (i + 2) % verts_size;
@@ -168,10 +169,10 @@ void CollisionPolygon3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			Vector<Color> cap_colours_bottom;
 			Vector<int> cap_indices_bottom;
 
-			const int index_offset = verts.size();
-
 			const Vector<Vector2> &convex = decomp[i];
-			const int convex_size = convex.size();
+			ERR_FAIL_COND(verts.size() + convex.size() > INT32_MAX);
+			const int index_offset = static_cast<int>(verts.size());
+			const int convex_size = static_cast<int>(convex.size());
 
 			for (int j = 0; j < convex_size; j++) {
 				cap_verts_bottom.push_back(Vector3(convex[j].x, convex[j].y, -depth));
@@ -198,10 +199,10 @@ void CollisionPolygon3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			Vector<Color> cap_colours_top;
 			Vector<int> cap_indices_top;
 
-			const int index_offset = verts.size();
-
 			const Vector<Vector2> &convex = decomp[i];
-			const int convex_size = convex.size();
+			ERR_FAIL_COND(verts.size() + convex.size() > INT32_MAX);
+			const int index_offset = static_cast<int>(verts.size());
+			const int convex_size = static_cast<int>(convex.size());
 
 			for (int j = 0; j < convex_size; j++) {
 				cap_verts_top.push_back(Vector3(convex[j].x, convex[j].y, depth));

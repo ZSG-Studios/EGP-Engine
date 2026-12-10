@@ -125,7 +125,7 @@ EditorPlugin::AfterGUIInput Polygon3DEditor::forward_3d_gui_input(Camera3D *p_ca
 	Object *obj = node_resource.is_valid() ? (Object *)node_resource.ptr() : node;
 	Transform3D gt = node->get_global_transform();
 	Transform3D gi = gt.affine_inverse();
-	float depth = _get_depth() * 0.5;
+	float depth = _get_depth() * 0.5f;
 	Vector3 n = gt.basis.get_column(2).normalized();
 	Plane p(n, gt.origin + n * depth);
 
@@ -175,7 +175,8 @@ EditorPlugin::AfterGUIInput Polygon3DEditor::forward_3d_gui_input(Camera3D *p_ca
 							return EditorPlugin::AFTER_GUI_INPUT_STOP;
 						} else {
 							wip.push_back(cpoint);
-							edited_point = wip.size();
+							ERR_FAIL_COND_V(wip.size() > INT32_MAX, EditorPlugin::AFTER_GUI_INPUT_STOP);
+							edited_point = static_cast<int>(wip.size());
 							snap_ignore = false;
 							_polygon_draw();
 							return EditorPlugin::AFTER_GUI_INPUT_STOP;
@@ -385,7 +386,7 @@ void Polygon3DEditor::_polygon_draw() {
 		poly = _get_polygon();
 	}
 
-	float depth = _get_depth() * 0.5;
+	float depth = _get_depth() * 0.5f;
 
 	m->clear_surfaces();
 	imesh->clear_surfaces();
@@ -412,9 +413,9 @@ void Polygon3DEditor::_polygon_draw() {
 		Vector3 point = Vector3(p.x, p.y, depth);
 		Vector3 next_point = Vector3(p2.x, p2.y, depth);
 
-		imesh->surface_set_color(Color(1, 0.3, 0.1, 0.8));
+		imesh->surface_set_color(Color(1, 0.3f, 0.1f, 0.8f));
 		imesh->surface_add_vertex(point);
-		imesh->surface_set_color(Color(1, 0.3, 0.1, 0.8));
+		imesh->surface_set_color(Color(1, 0.3f, 0.1f, 0.8f));
 		imesh->surface_add_vertex(next_point);
 
 		//Color col=Color(1,0.3,0.1,0.8);
@@ -432,41 +433,41 @@ void Polygon3DEditor::_polygon_draw() {
 	r.size.y = rect.size.y;
 	r.size.z = 0;
 
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position);
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(0.3, 0, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(real_t(0.3), 0, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position);
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(0.0, 0.3, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(0, real_t(0.3), 0));
 
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0) - Vector3(0.3, 0, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0) - Vector3(real_t(0.3), 0, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0) + Vector3(0, 0.3, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(r.size.x, 0, 0) + Vector3(0, real_t(0.3), 0));
 
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0) - Vector3(0, 0.3, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0) - Vector3(0, real_t(0.3), 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0) + Vector3(0.3, 0, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + Vector3(0, r.size.y, 0) + Vector3(real_t(0.3), 0, 0));
 
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + r.size);
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + r.size - Vector3(0.3, 0, 0));
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + r.size - Vector3(real_t(0.3), 0, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
 	imesh->surface_add_vertex(r.position + r.size);
-	imesh->surface_set_color(Color(0.8, 0.8, 0.8, 0.2));
-	imesh->surface_add_vertex(r.position + r.size - Vector3(0.0, 0.3, 0));
+	imesh->surface_set_color(Color(0.8f, 0.8f, 0.8f, 0.2f));
+	imesh->surface_add_vertex(r.position + r.size - Vector3(0, real_t(0.3), 0));
 
 	imesh->surface_end();
 
@@ -557,7 +558,7 @@ Polygon3DEditor::Polygon3DEditor() {
 	imgeom = memnew(MeshInstance3D);
 	imesh.instantiate();
 	imgeom->set_mesh(imesh);
-	imgeom->set_transform(Transform3D(Basis(), Vector3(0, 0, 0.00001)));
+	imgeom->set_transform(Transform3D(Basis(), Vector3(0, 0, real_t(0.00001))));
 
 	line_material.instantiate();
 	line_material->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
@@ -577,14 +578,14 @@ Polygon3DEditor::Polygon3DEditor() {
 	handle_material->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 	handle_material->set_flag(StandardMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
 	Ref<Texture2D> handle = EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("Editor3DHandle"), EditorStringName(EditorIcons));
-	handle_material->set_point_size(handle->get_width());
+	handle_material->set_point_size(static_cast<float>(handle->get_width()));
 	handle_material->set_texture(StandardMaterial3D::TEXTURE_ALBEDO, handle);
 
 	pointsm = memnew(MeshInstance3D);
 	imgeom->add_child(pointsm);
 	m.instantiate();
 	pointsm->set_mesh(m);
-	pointsm->set_transform(Transform3D(Basis(), Vector3(0, 0, 0.00001)));
+	pointsm->set_transform(Transform3D(Basis(), Vector3(0, 0, real_t(0.00001))));
 
 	snap_ignore = false;
 }

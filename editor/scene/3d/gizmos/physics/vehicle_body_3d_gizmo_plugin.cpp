@@ -72,8 +72,8 @@ void VehicleWheel3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 		for (int j = 0; j < springsec; j++) {
 			float t = car_wheel->get_suspension_rest_length() * 5;
-			points.push_back(Vector3(a.x, i / 360.0 * t / springsec + j * (t / springsec), a.y) * 0.2);
-			points.push_back(Vector3(b.x, (i + skip) / 360.0 * t / springsec + j * (t / springsec), b.y) * 0.2);
+			points.push_back(Vector3(a.x, real_t(i / 360.0 * t / springsec + j * (t / springsec)), a.y) * real_t(0.2));
+			points.push_back(Vector3(b.x, real_t((i + skip) / 360.0 * t / springsec + j * (t / springsec)), b.y) * real_t(0.2));
 		}
 	}
 
@@ -82,19 +82,19 @@ void VehicleWheel3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	points.push_back(Vector3(0, car_wheel->get_suspension_rest_length(), 0));
 
 	//axis
-	points.push_back(Vector3(r * 0.2, car_wheel->get_suspension_rest_length(), 0));
-	points.push_back(Vector3(-r * 0.2, car_wheel->get_suspension_rest_length(), 0));
+	points.push_back(Vector3(real_t(r * 0.2), car_wheel->get_suspension_rest_length(), 0));
+	points.push_back(Vector3(real_t(-r * 0.2), car_wheel->get_suspension_rest_length(), 0));
 	//axis
-	points.push_back(Vector3(r * 0.2, 0, 0));
-	points.push_back(Vector3(-r * 0.2, 0, 0));
+	points.push_back(Vector3(real_t(r * 0.2), 0, 0));
+	points.push_back(Vector3(real_t(-r * 0.2), 0, 0));
 
 	//forward line
 	points.push_back(Vector3(0, -r, 0));
 	points.push_back(Vector3(0, -r, r * 2));
 	points.push_back(Vector3(0, -r, r * 2));
-	points.push_back(Vector3(r * 2 * 0.2, -r, r * 2 * 0.8));
+	points.push_back(Vector3(real_t(r * 2 * 0.2), -r, real_t(r * 2 * 0.8)));
 	points.push_back(Vector3(0, -r, r * 2));
-	points.push_back(Vector3(-r * 2 * 0.2, -r, r * 2 * 0.8));
+	points.push_back(Vector3(real_t(-r * 2 * 0.2), -r, real_t(r * 2 * 0.8)));
 
 	Ref<Material> material = get_material("shape_material", p_gizmo);
 

@@ -123,11 +123,11 @@ void OccluderInstance3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo,
 		Geometry3D::get_closest_points_between_segments(Vector3(), Vector3(4096, 0, 0), sg[0], sg[1], ra, rb);
 		float d = ra.x;
 		if (snap_enabled) {
-			d = Math::snapped(d, snap);
+			d = static_cast<float>(Math::snapped(d, snap));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		so->set_radius(d);
@@ -141,11 +141,11 @@ void OccluderInstance3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo,
 		Geometry3D::get_closest_points_between_segments(Vector3(), axis * 4096, sg[0], sg[1], ra, rb);
 		float d = ra[p_id] * 2;
 		if (snap_enabled) {
-			d = Math::snapped(d, snap);
+			d = static_cast<float>(Math::snapped(d, snap));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		Vector3 he = bo->get_size();
@@ -166,16 +166,16 @@ void OccluderInstance3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo,
 			if (snap_enabled) {
 				s = s.snappedf(snap);
 			}
-			s = s.maxf(0.001);
+			s = s.maxf(real_t(0.001));
 			qo->set_size(s);
 		} else {
 			float d = intersection[p_id];
 			if (snap_enabled) {
-				d = Math::snapped(d, snap);
+				d = static_cast<float>(Math::snapped(d, snap));
 			}
 
 			if (d < 0.001) {
-				d = 0.001;
+				d = 0.001f;
 			}
 
 			Vector2 he = qo->get_size();

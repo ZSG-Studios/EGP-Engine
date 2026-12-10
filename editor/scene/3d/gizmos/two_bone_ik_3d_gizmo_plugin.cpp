@@ -157,7 +157,7 @@ Ref<ArrayMesh> TwoBoneIK3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_skeleton, T
 			continue;
 		}
 
-		float pole_length = MIN(root_vec.length(), mid_vec.length()) * 0.25;
+		float pole_length = MIN(root_vec.length(), mid_vec.length()) * 0.25f;
 		draw_arrow(surface_tool, mid_gp.origin, mid_gp.basis.get_rotation_quaternion().xform(pole_vector).normalized(), pole_length, bone_color);
 	}
 
@@ -172,7 +172,7 @@ void TwoBoneIK3DGizmoPlugin::draw_line(Ref<SurfaceTool> &p_surface_tool, const V
 }
 
 void TwoBoneIK3DGizmoPlugin::draw_arrow(Ref<SurfaceTool> &p_surface_tool, const Vector3 &p_origin, const Vector3 &p_direction, real_t p_length, const Color &p_color) {
-	static const float HALF_PI = Math::PI * 0.5;
+	static const float HALF_PI = static_cast<float>(Math::PI * 0.5);
 
 	p_surface_tool->set_color(p_color);
 
@@ -184,7 +184,7 @@ void TwoBoneIK3DGizmoPlugin::draw_arrow(Ref<SurfaceTool> &p_surface_tool, const 
 	LocalVector<Vector3> arrow_head;
 	arrow_head.resize(2);
 	arrow_head[0] = Vector3(0, p_length, 0);
-	arrow_head[1] = Vector3(p_length * 0.25, p_length * 0.75, 0);
+	arrow_head[1] = Vector3(p_length * real_t(0.25), p_length * real_t(0.75), 0);
 
 	Quaternion dir = Quaternion(Vector3(0, 1, 0), p_direction);
 

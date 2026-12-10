@@ -42,7 +42,7 @@ AudioStreamPlayer3DGizmoPlugin::AudioStreamPlayer3DGizmoPlugin() {
 
 	create_icon_material("stream_player_3d_icon", EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("Gizmo3DSamplePlayer"), EditorStringName(EditorIcons)));
 	create_material("stream_player_3d_material_primary", gizmo_color);
-	create_material("stream_player_3d_material_secondary", gizmo_color * Color(1, 1, 1, 0.35));
+	create_material("stream_player_3d_material_secondary", gizmo_color * Color(1, 1, 1, 0.35f));
 	// Enable vertex colors for the billboard material as the gizmo color depends on the
 	// AudioStreamPlayer3D attenuation type and source (Unit Size or Max Distance).
 	create_material("stream_player_3d_material_billboard", Color(1, 1, 1), true, false, true);
@@ -83,8 +83,8 @@ void AudioStreamPlayer3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo
 	ray_from = gi.xform(ray_from);
 	ray_to = gi.xform(ray_to);
 
-	float closest_dist = 1e20;
-	float closest_angle = 1e20;
+	float closest_dist = 1e20f;
+	float closest_angle = 1e20f;
 
 	for (int i = 0; i < 180; i++) {
 		float a = Math::deg_to_rad((float)i);
@@ -98,7 +98,7 @@ void AudioStreamPlayer3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo
 		float d = r1.distance_to(r2);
 		if (d < closest_dist) {
 			closest_dist = d;
-			closest_angle = i;
+			closest_angle = static_cast<float>(i);
 		}
 	}
 
@@ -177,8 +177,8 @@ void AudioStreamPlayer3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			// Number of points in an octant. So there will be 8 * points_in_octant points in total.
 			// This corresponds to the smoothness of the circle.
 			const uint32_t points_in_octant = 15;
-			const real_t octant_angle = Math::PI / 4;
-			const real_t inc = (Math::PI / (4 * points_in_octant));
+			const real_t octant_angle = real_t(Math::PI / 4);
+			const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 			const real_t radius_squared = radius * radius;
 			real_t r = 0;
 
@@ -209,13 +209,13 @@ void AudioStreamPlayer3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 				// so that soft caps can be easily distinguished from hard caps
 				// (which use warm colors).
 				case AudioStreamPlayer3D::ATTENUATION_INVERSE_DISTANCE:
-					color = Color(0.4, 0.8, 1);
+					color = Color(0.4f, 0.8f, 1);
 					break;
 				case AudioStreamPlayer3D::ATTENUATION_INVERSE_SQUARE_DISTANCE:
-					color = Color(0.4, 0.5, 1);
+					color = Color(0.4f, 0.5f, 1);
 					break;
 				case AudioStreamPlayer3D::ATTENUATION_LOGARITHMIC:
-					color = Color(0.4, 0.2, 1);
+					color = Color(0.4f, 0.2f, 1);
 					break;
 				default:
 					// Disabled attenuation mode.
@@ -228,7 +228,7 @@ void AudioStreamPlayer3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			if (player->get_max_distance() > CMP_EPSILON) {
 				// Sound is hard-capped by max distance. The attenuation model still matters,
 				// so invert the hue of the color that was chosen above.
-				color.set_h(color.get_h() + 0.5);
+				color.set_h(color.get_h() + 0.5f);
 			}
 
 			p_gizmo->add_lines(points_billboard, lines_billboard_material, true, color);
@@ -240,8 +240,8 @@ void AudioStreamPlayer3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			const float radius = Math::sin(ha);
 
 			const uint32_t points_in_octant = 7;
-			const real_t octant_angle = Math::PI / 4;
-			const real_t inc = (Math::PI / (4 * points_in_octant));
+			const real_t octant_angle = real_t(Math::PI / 4);
+			const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 			const real_t radius_squared = radius * radius;
 			real_t r = 0;
 
@@ -311,5 +311,5 @@ void AudioStreamPlayer3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	}
 
 	const Ref<Material> icon = get_material("stream_player_3d_icon", p_gizmo);
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 }

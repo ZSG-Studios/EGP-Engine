@@ -235,7 +235,7 @@ void Path3DGizmo::set_handle(int p_id, bool p_secondary, Camera3D *p_camera, con
 
 				if (Node3DEditor::get_singleton()->is_snap_enabled()) {
 					real_t snap_degrees = Node3DEditor::get_singleton()->get_rotate_snap();
-					tilt_angle = Math::deg_to_rad(Math::snapped(Math::rad_to_deg(tilt_angle), snap_degrees));
+					tilt_angle = static_cast<real_t>(Math::deg_to_rad(Math::snapped(Math::rad_to_deg(tilt_angle), snap_degrees)));
 				}
 
 				c->set_point_tilt(idx, tilt_angle);
@@ -344,9 +344,9 @@ void Path3DGizmo::redraw() {
 	Ref<StandardMaterial3D> closed_pt_handle_material = gizmo_plugin->get_material("closed_pt_handle");
 	Ref<StandardMaterial3D> sec_handles_material = gizmo_plugin->get_material("sec_handles");
 
-	first_pt_handle_material->set_albedo(Color(0.2, 1.0, 0.0));
-	last_pt_handle_material->set_albedo(Color(1.0, 0.2, 0.0));
-	closed_pt_handle_material->set_albedo(Color(1.0, 0.8, 0.0));
+	first_pt_handle_material->set_albedo(Color(0.2f, 1.0f, 0.0f));
+	last_pt_handle_material->set_albedo(Color(1.0f, 0.2f, 0.0f));
+	closed_pt_handle_material->set_albedo(Color(1.0f, 0.8f, 0.0f));
 
 	Ref<Curve3D> c = path->get_curve();
 	if (c.is_null()) {
@@ -366,7 +366,7 @@ void Path3DGizmo::redraw() {
 		debug_material->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 	}
 
-	real_t interval = 0.1;
+	real_t interval = real_t(0.1);
 	const real_t length = c->get_baked_length();
 
 	// 1. Draw curve and bones if it is visible (alpha > 0.0).
@@ -418,8 +418,8 @@ void Path3DGizmo::redraw() {
 			if (i % 4 == 0) {
 				// Draw fish bone every 4 points to reduce visual noise and performance impact
 				// (compared to drawing it for every point).
-				const Vector3 p_left = p1 + (side + forward - up * 0.3) * 0.06;
-				const Vector3 p_right = p1 + (-side + forward - up * 0.3) * 0.06;
+				const Vector3 p_left = p1 + (side + forward - up * real_t(0.3)) * real_t(0.06);
+				const Vector3 p_right = p1 + (-side + forward - up * real_t(0.3)) * real_t(0.06);
 
 				const int bone_idx = i * 4;
 
@@ -510,7 +510,7 @@ void Path3DGizmo::redraw() {
 
 					const int n = 36;
 					for (int i = 0; i <= n; i++) {
-						const float a = Math::TAU * i / n;
+						const float a = static_cast<float>(Math::TAU * i / n);
 						const Vector3 edge = std::sin(a) * side + std::cos(a) * up;
 						disk.append(pos + edge * disk_size);
 					}
@@ -530,7 +530,7 @@ void Path3DGizmo::redraw() {
 		if (!Path3DEditorPlugin::singleton->curve_edit->is_pressed() && primary_handle_points.size()) {
 			// Need to define indices separately.
 			// Point count.
-			const int pc = primary_handle_points.size();
+			const int64_t pc = primary_handle_points.size();
 			Vector<int> idx;
 			idx.resize(pc);
 			int *idx_ptr = idx.ptrw();
@@ -637,14 +637,14 @@ EditorPlugin::AfterGUIInput Path3DEditorPlugin::forward_3d_gui_input(Camera3D *p
 		if (mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT && (curve_create->is_pressed() || (curve_edit->is_pressed() && mb->is_command_or_control_pressed()))) {
 			//click into curve, break it down
 			Vector<Vector3> v3a = c->tessellate();
-			int rc = v3a.size();
+			const int64_t rc = v3a.size();
 			int closest_seg = -1;
 			Vector3 closest_seg_point;
 
 			if (rc >= 2) {
 				int idx = 0;
 				const Vector3 *r = v3a.ptr();
-				float closest_d = 1e20;
+				float closest_d = 1e20f;
 
 				if (viewport->point_to_screen(gt.xform(c->get_point_position(0))).distance_to(mbpos) < click_dist) {
 					return EditorPlugin::AFTER_GUI_INPUT_PASS; //nope, existing
@@ -1157,10 +1157,10 @@ void Path3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	Ref<StandardMaterial3D> closed_pt_handle_material = get_material("closed_pt_handle", p_gizmo);
 	Ref<StandardMaterial3D> selected_pt_handle_material = get_material("selected_pt_handle", p_gizmo);
 
-	first_pt_handle_material->set_albedo(Color(0.2, 1.0, 0.0));
-	last_pt_handle_material->set_albedo(Color(1.0, 0.2, 0.0));
-	closed_pt_handle_material->set_albedo(Color(1.0, 0.8, 0.0));
-	selected_pt_handle_material->set_albedo(Color(0.2, 0.5, 1.0));
+	first_pt_handle_material->set_albedo(Color(0.2f, 1.0f, 0.0f));
+	last_pt_handle_material->set_albedo(Color(1.0f, 0.2f, 0.0f));
+	closed_pt_handle_material->set_albedo(Color(1.0f, 0.8f, 0.0f));
+	selected_pt_handle_material->set_albedo(Color(0.2f, 0.5f, 1.0f));
 
 	PackedInt32Array selected_points = p_gizmo->get_subgizmo_selection();
 	PackedVector3Array first_pt;
@@ -1312,9 +1312,9 @@ Path3DGizmoPlugin::Path3DGizmoPlugin() {
 	Color path_tilt_color = EDITOR_GET("editors/3d_gizmos/gizmo_colors/path_tilt");
 
 	create_material("path_material", path_color);
-	create_material("path_thin_material", Color(0.6, 0.6, 0.6));
+	create_material("path_thin_material", Color(0.6f, 0.6f, 0.6f));
 	create_material("path_tilt_material", path_tilt_color);
-	create_material("path_tilt_muted_material", path_tilt_color * 0.7);
+	create_material("path_tilt_muted_material", path_tilt_color * 0.7f);
 	create_handle_material("handles", false, EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("EditorPathSmoothHandle"), EditorStringName(EditorIcons)));
 	create_handle_material("first_pt_handle", false, EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("EditorPathSmoothHandle"), EditorStringName(EditorIcons)));
 	create_handle_material("last_pt_handle", false, EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("EditorPathSmoothHandle"), EditorStringName(EditorIcons)));

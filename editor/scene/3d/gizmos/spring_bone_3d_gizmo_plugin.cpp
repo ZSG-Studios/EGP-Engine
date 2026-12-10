@@ -156,7 +156,7 @@ Ref<ArrayMesh> SpringBoneSimulator3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_s
 					if (rotation_axis != SkeletonModifier3D::ROTATION_AXIS_ALL) {
 						Vector3 axis_vector = p_simulator->get_joint_rotation_axis_vector(i, j);
 						if (!axis_vector.is_zero_approx()) {
-							float line_length = p_simulator->get_joint_radius(i, j - 1) * 2.0;
+							float line_length = p_simulator->get_joint_radius(i, j - 1) * 2.0f;
 							Vector3 axis = global_pose.basis.xform(axis_vector.normalized()) * line_length;
 							draw_line(surface_tool, center - axis, center + axis, bone_color);
 						}
@@ -184,7 +184,7 @@ Ref<ArrayMesh> SpringBoneSimulator3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_s
 					if (rotation_axis != SkeletonModifier3D::ROTATION_AXIS_ALL) {
 						Vector3 axis_vector = p_simulator->get_joint_rotation_axis_vector(i, j);
 						if (!axis_vector.is_zero_approx()) {
-							float line_length = p_simulator->get_joint_radius(i, j) * 2.0;
+							float line_length = p_simulator->get_joint_radius(i, j) * 2.0f;
 							Vector3 axis = global_pose.basis.xform(axis_vector.normalized()) * line_length;
 							draw_line(surface_tool, global_pose.origin - axis, global_pose.origin + axis, bone_color);
 						}
@@ -200,7 +200,7 @@ Ref<ArrayMesh> SpringBoneSimulator3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_s
 
 void SpringBoneSimulator3DGizmoPlugin::draw_sphere(Ref<SurfaceTool> &p_surface_tool, const Basis &p_basis, const Vector3 &p_center, float p_radius, const Color &p_color) {
 	static constexpr int STEP = 16;
-	static constexpr float SPPI = Math::TAU / (float)STEP;
+	static constexpr float SPPI = static_cast<float>(Math::TAU / STEP);
 
 	for (int i = 1; i <= STEP; i++) {
 		p_surface_tool->set_color(p_color);
@@ -330,7 +330,7 @@ Ref<ArrayMesh> SpringBoneCollision3DGizmoPlugin::get_collision_mesh(SpringBoneCo
 
 void SpringBoneCollision3DGizmoPlugin::draw_sphere(Ref<SurfaceTool> &p_surface_tool, float p_radius, const Color &p_color) {
 	static constexpr int STEP = 16;
-	static constexpr float SPPI = Math::TAU / (float)STEP;
+	static constexpr float SPPI = static_cast<float>(Math::TAU / STEP);
 
 	for (int i = 1; i <= STEP; i++) {
 		p_surface_tool->set_color(p_color);
@@ -358,7 +358,7 @@ void SpringBoneCollision3DGizmoPlugin::draw_capsule(Ref<SurfaceTool> &p_surface_
 	static constexpr float SPPI = (float)Math::TAU / STEP;
 	static constexpr float HALF_PI = (float)Math::PI * 0.5f;
 
-	Vector3 top = Vector3::UP * (p_height * 0.5 - p_radius);
+	Vector3 top = Vector3::UP * (p_height * 0.5f - p_radius);
 	Vector3 bottom = -top;
 
 	for (int i = 1; i <= STEP; i++) {

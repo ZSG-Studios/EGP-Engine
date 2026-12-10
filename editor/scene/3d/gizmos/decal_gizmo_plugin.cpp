@@ -110,10 +110,10 @@ void DecalGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 				lines.push_back(a);
 				lines.push_back(b);
 			} else {
-				Vector3 ah = a.lerp(b, 0.2);
+				Vector3 ah = a.lerp(b, real_t(0.2));
 				lines.push_back(a);
 				lines.push_back(ah);
-				Vector3 bh = b.lerp(a, 0.2);
+				Vector3 bh = b.lerp(a, real_t(0.2));
 				lines.push_back(b);
 				lines.push_back(bh);
 			}
@@ -125,12 +125,12 @@ void DecalGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 		const Vector3 arrow[arrow_points] = {
 			Vector3(0, 0, -1),
-			Vector3(0, 0.8, 0),
-			Vector3(0, 0.3, 0),
-			Vector3(0, 0.3, arrow_length),
-			Vector3(0, -0.3, arrow_length),
-			Vector3(0, -0.3, 0),
-			Vector3(0, -0.8, 0)
+			Vector3(0, real_t(0.8), 0),
+			Vector3(0, real_t(0.3), 0),
+			Vector3(0, real_t(0.3), arrow_length),
+			Vector3(0, real_t(-0.3), arrow_length),
+			Vector3(0, real_t(-0.3), 0),
+			Vector3(0, real_t(-0.8), 0)
 		};
 
 		constexpr int arrow_sides = 2;
@@ -138,11 +138,11 @@ void DecalGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		for (int i = 0; i < arrow_sides; i++) {
 			for (int j = 0; j < arrow_points; j++) {
 				// Rotate by 90 degrees on the X axis to match the decal orientation.
-				const Basis rotation = Basis(Vector3(1, 0, 0), -Math::PI * 0.5) * Basis(Vector3(0, 0, 1), Math::PI * i / arrow_sides);
+				const Basis rotation = Basis(Vector3(1, 0, 0), real_t(-Math::PI * 0.5)) * Basis(Vector3(0, 0, 1), real_t(Math::PI * i / arrow_sides));
 				const Basis scale = Basis::from_scale(size * 0.125);
 				// Move the arrow to start at the top of the decal (when the decal points downwards).
 				// This ensures the arrow is not within surface geometry, since decals are sometimes placed inside surfaces.
-				const Transform3D transform = Transform3D(scale * rotation, Vector3(0, size.y * 0.5, 0));
+				const Transform3D transform = Transform3D(scale * rotation, Vector3(0, size.y * real_t(0.5), 0));
 
 				Vector3 v1 = arrow[j] - Vector3(0, 0, arrow_length);
 				Vector3 v2 = arrow[(j + 1) % arrow_points] - Vector3(0, 0, arrow_length);
@@ -160,5 +160,5 @@ void DecalGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	}
 
 	const Ref<Material> icon = get_material("decal_icon", p_gizmo);
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 }

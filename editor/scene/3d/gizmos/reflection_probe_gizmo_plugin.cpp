@@ -114,9 +114,9 @@ void ReflectionProbeGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, in
 		Vector3 ra, rb;
 		Geometry3D::get_closest_points_between_segments(origin - axis * 16384, origin + axis * 16384, sg[0], sg[1], ra, rb);
 		// Adjust the actual position to account for the gizmo handle position
-		float d = ra[p_id] + 0.25;
+		float d = ra[p_id] + 0.25f;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		origin[p_id] = d;
@@ -163,9 +163,9 @@ void ReflectionProbeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		AABB blend_aabb;
 		for (int i = 0; i < 3; i++) {
 			blend_aabb.position[i] = aabb.position[i] + probe->get_blend_distance();
-			blend_aabb.size[i] = aabb.size[i] - probe->get_blend_distance() * 2.0;
+			blend_aabb.size[i] = aabb.size[i] - probe->get_blend_distance() * 2.0f;
 			if (blend_aabb.size[i] < blend_aabb.position[i]) {
-				blend_aabb.position[i] = aabb.position[i] + aabb.size[i] / 2.0;
+				blend_aabb.position[i] = aabb.position[i] + aabb.size[i] / real_t(2.0);
 				blend_aabb.size[i] = 0.0;
 			}
 		}
@@ -209,5 +209,5 @@ void ReflectionProbeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	}
 
 	Ref<Material> icon = get_material("reflection_probe_icon", p_gizmo);
-	p_gizmo->add_unscaled_billboard(icon, 0.05);
+	p_gizmo->add_unscaled_billboard(icon, real_t(0.05));
 }

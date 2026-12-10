@@ -133,8 +133,8 @@ void EditorPropertyRootMotion::_node_assign() {
 				bones_to_process.erase(current_bone_idx);
 
 				Vector<int> current_bone_child_bones = skeleton->get_bone_children(current_bone_idx);
-				int child_bone_size = current_bone_child_bones.size();
-				for (int i = 0; i < child_bone_size; i++) {
+				int64_t child_bone_size = current_bone_child_bones.size();
+				for (int64_t i = 0; i < child_bone_size; i++) {
 					bones_to_process.push_back(current_bone_child_bones[i]);
 				}
 

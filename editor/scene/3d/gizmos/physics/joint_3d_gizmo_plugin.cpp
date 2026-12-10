@@ -41,7 +41,7 @@
 #include "scene/main/timer.h"
 
 #define BODY_A_RADIUS 0.25
-#define BODY_B_RADIUS 0.27
+#define BODY_B_RADIUS real_t(0.27)
 
 Basis JointGizmosDrawer::look_body(const Transform3D &p_joint_transform, const Transform3D &p_body_transform) {
 	const Vector3 &p_eye(p_joint_transform.origin);
@@ -181,8 +181,8 @@ void JointGizmosDrawer::draw_circle(Vector3::Axis p_axis, real_t p_radius, const
 
 	} else {
 		if (p_limit_lower > p_limit_upper) {
-			p_limit_lower = -Math::PI;
-			p_limit_upper = Math::PI;
+			p_limit_lower = real_t(-Math::PI);
+			p_limit_upper = real_t(Math::PI);
 		}
 
 		const int points = 32;
@@ -231,7 +231,7 @@ void JointGizmosDrawer::draw_circle(Vector3::Axis p_axis, real_t p_radius, const
 			r_points.push_back(p_offset.translated_local(to).origin);
 		}
 
-		r_points.push_back(p_offset.translated_local(Vector3(0, p_radius * 1.5, 0)).origin);
+		r_points.push_back(p_offset.translated_local(Vector3(0, p_radius * real_t(1.5), 0)).origin);
 		r_points.push_back(p_offset.translated_local(Vector3()).origin);
 	}
 }
@@ -267,8 +267,8 @@ void JointGizmosDrawer::draw_cone(const Transform3D &p_offset, const Basis &p_ba
 	for (int i = 0; i < int(ts); i += 5) {
 		float ra = Math::deg_to_rad((float)i);
 		float rb = Math::deg_to_rad((float)i + 5);
-		float c = i / 720.0;
-		float cn = (i + 5) / 720.0;
+		float c = static_cast<float>(i / 720.0);
+		float cn = static_cast<float>((i + 5) / 720.0);
 		Point2 a = Vector2(Math::sin(ra), Math::cos(ra)) * w * c;
 		Point2 b = Vector2(Math::sin(rb), Math::cos(rb)) * w * cn;
 

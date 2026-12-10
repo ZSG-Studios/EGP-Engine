@@ -126,17 +126,17 @@ void ViewportNavigationControl::_draw() {
 	}
 
 	Vector2 center = get_size() / 2.0;
-	float radius = get_size().x / 2.0;
+	float radius = get_size().x / 2.0f;
 
 	const bool focused = focused_index != -1;
-	draw_circle(center, radius, Color(0.5, 0.5, 0.5, focused || hovered ? 0.35 : 0.15));
+	draw_circle(center, radius, Color(0.5, 0.5, 0.5, focused || hovered ? 0.35f : 0.15f));
 
-	const Color c = focused ? Color(0.9, 0.9, 0.9, 0.9) : Color(0.5, 0.5, 0.5, 0.25);
+	const Color c = focused ? Color(0.9f, 0.9f, 0.9f, 0.9f) : Color(0.5f, 0.5f, 0.5f, 0.25f);
 
 	Vector2 circle_pos = focused ? center.move_toward(focused_pos, radius) : center;
 
 	draw_circle(circle_pos, AXIS_CIRCLE_RADIUS, c);
-	draw_circle(circle_pos, AXIS_CIRCLE_RADIUS * 0.8, c.darkened(0.4));
+	draw_circle(circle_pos, real_t(AXIS_CIRCLE_RADIUS * 0.8), c.darkened(0.4f));
 }
 
 void ViewportNavigationControl::_process_click(int p_index, Vector2 p_position, bool p_pressed) {
@@ -205,7 +205,7 @@ void ViewportNavigationControl::_update_navigation() {
 	Vector2 delta_normalized = delta.normalized();
 	switch (nav_mode) {
 		case View3DController::NAV_MODE_MOVE: {
-			real_t speed_multiplier = MIN(delta.length() / (get_size().x * 100.0), 3.0);
+			real_t speed_multiplier = real_t(MIN(delta.length() / (get_size().x * 100.0), 3.0));
 			real_t speed = viewport->view_3d_controller->get_freelook_speed() * speed_multiplier;
 
 			Vector3 forward;
@@ -230,23 +230,23 @@ void ViewportNavigationControl::_update_navigation() {
 		} break;
 
 		case View3DController::NAV_MODE_LOOK: {
-			real_t speed_multiplier = MIN(delta.length() / (get_size().x * 2.5), 3.0);
+			real_t speed_multiplier = real_t(MIN(delta.length() / (get_size().x * 2.5), 3.0));
 			real_t speed = viewport->view_3d_controller->get_freelook_speed() * speed_multiplier;
 			viewport->view_3d_controller->cursor_look(nullptr, delta_normalized * speed);
 		} break;
 
 		case View3DController::NAV_MODE_PAN: {
-			real_t speed_multiplier = MIN(delta.length() / (get_size().x), 3.0);
+			real_t speed_multiplier = MIN(delta.length() / (get_size().x), real_t(3.0));
 			real_t speed = viewport->view_3d_controller->get_freelook_speed() * speed_multiplier;
 			viewport->view_3d_controller->cursor_pan(nullptr, -delta_normalized * speed);
 		} break;
 		case View3DController::NAV_MODE_ZOOM: {
-			real_t speed_multiplier = MIN(delta.length() / (get_size().x), 3.0);
+			real_t speed_multiplier = MIN(delta.length() / (get_size().x), real_t(3.0));
 			real_t speed = viewport->view_3d_controller->get_freelook_speed() * speed_multiplier;
 			viewport->view_3d_controller->cursor_zoom(nullptr, delta_normalized * speed);
 		} break;
 		case View3DController::NAV_MODE_ORBIT: {
-			real_t speed_multiplier = MIN(delta.length() / (get_size().x), 3.0);
+			real_t speed_multiplier = MIN(delta.length() / (get_size().x), real_t(3.0));
 			real_t speed = viewport->view_3d_controller->get_freelook_speed() * speed_multiplier;
 			viewport->view_3d_controller->cursor_orbit(nullptr, delta_normalized * speed);
 		} break;
@@ -300,7 +300,7 @@ void ViewportRotationControl::_notification(int p_what) {
 
 void ViewportRotationControl::_draw() {
 	const Vector2 center = get_size() / 2.0;
-	const real_t radius = get_size().x / 2.0;
+	const real_t radius = get_size().x / real_t(2.0);
 
 	if (focused_axis > -2 || orbiting_index != -1) {
 		draw_circle(center, radius, Color(0.5, 0.5, 0.5, 0.25), true, -1.0, true);
@@ -321,21 +321,21 @@ void ViewportRotationControl::_draw_axis(const Axis2D &p_axis) {
 	const Color axis_color = axis_colors[direction];
 	const double min_alpha = 0.35;
 	const double alpha = focused ? 1.0 : Math::remap((p_axis.z_axis + 1.0) / 2.0, 0, 0.5, min_alpha, 1.0);
-	const Color c = focused ? Color(axis_color.lightened(0.25), 1.0) : Color(axis_color, alpha);
+	const Color c = focused ? Color(axis_color.lightened(0.25), 1.0) : Color(axis_color, static_cast<float>(alpha));
 
 	// Highlight positive axis text when hovered.
-	const Color c_positive_axis = focused ? Color(1.0, 1.0, 1.0, alpha) : Color(0.0, 0.0, 0.0, alpha * 0.6);
+	const Color c_positive_axis = focused ? Color(1.0, 1.0, 1.0, static_cast<float>(alpha)) : Color(0.0, 0.0, 0.0, static_cast<float>(alpha * 0.6));
 
 	// Highlight negative axis text when hovered, but hide when not focused.
-	const Color c_negative_axis = focused ? Color(1.0, 1.0, 1.0, alpha) : Color(axis_color, 0);
+	const Color c_negative_axis = focused ? Color(1.0, 1.0, 1.0, static_cast<float>(alpha)) : Color(axis_color, 0);
 
 	if (positive) {
 		// Draw axis lines for the positive axes.
 		const Vector2 center = get_size() / 2.0;
 		const Vector2 diff = p_axis.screen_point - center;
-		const float line_length = MAX(diff.length() - AXIS_CIRCLE_RADIUS - 0.5 * EDSCALE, 0);
+		const float line_length = static_cast<float>(MAX(diff.length() - AXIS_CIRCLE_RADIUS - 0.5 * EDSCALE, 0));
 
-		draw_line(center + diff.limit_length(0.5 * EDSCALE), center + diff.limit_length(line_length), c, 1.5 * EDSCALE, true);
+		draw_line(center + diff.limit_length(0.5f * EDSCALE), center + diff.limit_length(line_length), c, 1.5f * EDSCALE, true);
 
 		draw_circle(p_axis.screen_point, AXIS_CIRCLE_RADIUS, c, true, -1.0, true);
 
@@ -344,12 +344,12 @@ void ViewportRotationControl::_draw_axis(const Axis2D &p_axis) {
 		const Ref<Font> &font = get_theme_font(SNAME("rotation_control"), EditorStringName(EditorFonts));
 		const int font_size = get_theme_font_size(SNAME("rotation_control_size"), EditorStringName(EditorFonts));
 		const Size2 char_size = font->get_char_size(axis_name[0], font_size);
-		const Vector2 char_offset = Vector2(-char_size.width / 2.0, char_size.height * 0.25);
+		const Vector2 char_offset = Vector2(-char_size.width / real_t(2.0), char_size.height * real_t(0.25));
 		draw_char(font, p_axis.screen_point + char_offset, axis_name, font_size, c_positive_axis);
 	} else {
 		// Draw an outline around the negative axes.
 		draw_circle(p_axis.screen_point, AXIS_CIRCLE_RADIUS, c, true, -1.0, true);
-		draw_circle(p_axis.screen_point, AXIS_CIRCLE_RADIUS * 0.8, c.darkened(0.4), true, -1.0, true);
+		draw_circle(p_axis.screen_point, real_t(AXIS_CIRCLE_RADIUS * 0.8), c.darkened(0.4f), true, -1.0, true);
 
 		// Draw the text for the negative axes.
 		const String axis_name = direction == 0 ? "-X" : (direction == 1 ? "-Y" : "-Z");
@@ -359,14 +359,14 @@ void ViewportRotationControl::_draw_axis(const Axis2D &p_axis) {
 		const float font_ascent = font->get_ascent(font_size);
 		const float font_descent = font->get_descent(font_size);
 		const float string_height = font_ascent + font_descent;
-		const Vector2 offset(-string_size.width / 2.0, string_height * 0.25);
+		const Vector2 offset(-string_size.width / real_t(2.0), string_height * 0.25f);
 		draw_string(font, p_axis.screen_point + offset, axis_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, font_size, c_negative_axis);
 	}
 }
 
 void ViewportRotationControl::_get_sorted_axis(Vector<Axis2D> &r_axis) {
 	const Vector2 center = get_size() / 2.0;
-	const real_t radius = get_size().x / 2.0 - AXIS_CIRCLE_RADIUS - 2.0 * EDSCALE;
+	const real_t radius = real_t(get_size().x / 2.0 - AXIS_CIRCLE_RADIUS - 2.0 * EDSCALE);
 	const Basis camera_basis = viewport->view_3d_controller->to_camera_transform().get_basis().inverse();
 
 	for (int i = 0; i < 3; ++i) {
@@ -613,8 +613,8 @@ void Node3DEditorViewport::cancel_transform() {
 
 void Node3DEditorViewport::_update_shrink() {
 	const float scaling_3d_scale = GLOBAL_GET("rendering/scaling_3d/scale");
-	const float shrink_factor = view_display_menu->get_popup()->is_item_checked(view_display_menu->get_popup()->get_item_index(VIEW_HALF_RESOLUTION)) ? 0.5 : 1.0;
-	viewport->set_scaling_3d_scale(MAX(0.25, scaling_3d_scale * shrink_factor));
+	const float shrink_factor = view_display_menu->get_popup()->is_item_checked(view_display_menu->get_popup()->get_item_index(VIEW_HALF_RESOLUTION)) ? 0.5f : 1.0f;
+	viewport->set_scaling_3d_scale(MAX(0.25f, scaling_3d_scale * shrink_factor));
 }
 
 float Node3DEditorViewport::get_znear() const {
@@ -755,7 +755,7 @@ ObjectID Node3DEditorViewport::_select_ray(const Point2 &p_pos) const {
 	Node *edited_scene = get_tree()->get_edited_scene_root();
 	ObjectID closest;
 	Node *item = nullptr;
-	float closest_dist = 1e20;
+	float closest_dist = 1e20f;
 
 	Vector<Node3D *> nodes_with_gizmos = Node3DEditor::get_singleton()->gizmo_bvh_ray_query(pos, pos + ray * camera->get_far());
 
@@ -912,7 +912,8 @@ bool Node3DEditorViewport::_find_closest_vertex_on_node(const Point2 &p_screen_p
 				// Traverse the TriangleMesh BVH, pruning branches whose screen-space
 				// AABB is farther than the current best.
 				LocalVector<int> stack;
-				stack.push_back(bvh.size() - 1);
+				ERR_CONTINUE(bvh.size() > INT32_MAX);
+				stack.push_back(static_cast<int>(bvh.size() - 1));
 
 				while (!stack.is_empty()) {
 					int node_idx = stack[stack.size() - 1];
@@ -1193,16 +1194,16 @@ Vector3 Node3DEditorViewport::_get_screen_to_space(const Vector3 &p_vector3) {
 	Vector2 screen_he = cm.get_viewport_half_extents();
 
 	Transform3D camera_transform;
-	camera_transform.translate_local(Vector3(view_3d_controller->cursor.pos_x, view_3d_controller->cursor.pos_y, view_3d_controller->cursor.pos_z));
+	camera_transform.translate_local(Vector3(static_cast<real_t>(view_3d_controller->cursor.pos_x), static_cast<real_t>(view_3d_controller->cursor.pos_y), static_cast<real_t>(view_3d_controller->cursor.pos_z)));
 	camera_transform.basis.rotate(Vector3(1, 0, 0), -view_3d_controller->cursor.x_rot);
 	camera_transform.basis.rotate(Vector3(0, 1, 0), -view_3d_controller->cursor.y_rot);
 	camera_transform.translate_local(0, 0, view_3d_controller->cursor.distance);
 
-	return camera_transform.xform(Vector3(((p_vector3.x / get_size().width) * 2.0 - 1.0) * screen_he.x, ((1.0 - (p_vector3.y / get_size().height)) * 2.0 - 1.0) * screen_he.y, -(get_znear() + p_vector3.z)));
+	return camera_transform.xform(Vector3(real_t(((p_vector3.x / get_size().width) * 2.0 - 1.0) * screen_he.x), real_t(((1.0 - (p_vector3.y / get_size().height)) * 2.0 - 1.0) * screen_he.y), -(get_znear() + p_vector3.z)));
 }
 
 Vector<Plane> Node3DEditorViewport::_build_screen_frustum(const Point2 &p_min, const Point2 &p_max) {
-	const real_t z_offset = MAX(0.0, 5.0 - get_znear());
+	const real_t z_offset = real_t(MAX(0.0, 5.0 - get_znear()));
 	Vector3 box[4] = {
 		Vector3(p_min.x, p_min.y, z_offset),
 		Vector3(p_max.x, p_min.y, z_offset),
@@ -1503,15 +1504,15 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 
 	if (spatial_editor->get_tool_mode() == Node3DEditor::TOOL_MODE_TRANSFORM || spatial_editor->get_tool_mode() == Node3DEditor::TOOL_MODE_MOVE) {
 		int col_axis = -1;
-		real_t col_cost = 1e20;
+		real_t col_cost = real_t(1e20);
 
 		for (int i = 0; i < 3; i++) {
-			const Vector3 grabber_pos = gt.origin + gt.basis.get_column(i).normalized() * gizmo_scale * (GIZMO_ARROW_OFFSET + GIZMO_ARROW_SIZE * 0.5);
-			const real_t grabber_radius = gizmo_scale * GIZMO_ARROW_SIZE * 0.5;
+			const Vector3 grabber_pos = gt.origin + gt.basis.get_column(i).normalized() * gizmo_scale * real_t(GIZMO_ARROW_OFFSET + GIZMO_ARROW_SIZE * 0.5);
+			const real_t grabber_radius = gizmo_scale * GIZMO_ARROW_SIZE * real_t(0.5);
 
 			Vector3 r;
 
-			const real_t effective_radius = grabber_radius * 1.5;
+			const real_t effective_radius = grabber_radius * real_t(1.5);
 			if (Geometry3D::segment_intersects_sphere(ray_pos, ray_pos + ray * MAX_Z, grabber_pos, effective_radius, &r)) {
 				const real_t cost = _screen_space_selection_cost(grabber_pos, effective_radius, r);
 				if (cost < col_cost) {
@@ -1542,8 +1543,8 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 
 				// Allow some tolerance to make the plane easier to click,
 				// even if the click is actually slightly outside the plane.
-				const Vector3 grabber_pos = pt.origin + (ivec2 + ivec3) * gizmo_scale * (GIZMO_PLANE_DST + GIZMO_PLANE_SIZE * 0.5);
-				const real_t grabber_size = gizmo_scale * GIZMO_PLANE_SIZE * 0.5;
+				const Vector3 grabber_pos = pt.origin + (ivec2 + ivec3) * gizmo_scale * real_t(GIZMO_PLANE_DST + GIZMO_PLANE_SIZE * 0.5);
+				const real_t grabber_size = gizmo_scale * GIZMO_PLANE_SIZE * real_t(0.5);
 
 				Vector3 r;
 				Plane plane(pt.basis.get_column(i).normalized(), pt.origin);
@@ -1552,7 +1553,7 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 					const real_t dist = r.distance_to(grabber_pos);
 					// Allow some tolerance to make the plane easier to click,
 					// even if the click is actually slightly outside the plane.
-					const real_t effective_size = grabber_size * 1.5;
+					const real_t effective_size = grabber_size * real_t(1.5);
 					if (dist < effective_size) {
 						const real_t cost = _screen_space_selection_cost(grabber_pos, effective_size, r);
 						if (cost < col_cost) {
@@ -1599,7 +1600,7 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 		}
 
 		if (col_axis == -1) {
-			float col_d = 1e20;
+			float col_d = 1e20f;
 
 			for (int i = 0; i < 3; i++) {
 				Plane plane(gt.basis.get_column(i).normalized(), gt.origin);
@@ -1689,15 +1690,15 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 
 	if (spatial_editor->get_tool_mode() == Node3DEditor::TOOL_MODE_SCALE) {
 		int col_axis = -1;
-		float col_cost = 1e20;
+		float col_cost = 1e20f;
 
 		for (int i = 0; i < 3; i++) {
-			const Vector3 grabber_pos = gt.origin + gt.basis.get_column(i).normalized() * gizmo_scale * (GIZMO_SCALE_OFFSET + GIZMO_SCALE_SIZE * 0.5);
-			const real_t grabber_radius = gizmo_scale * GIZMO_SCALE_SIZE * 0.5;
+			const Vector3 grabber_pos = gt.origin + gt.basis.get_column(i).normalized() * gizmo_scale * real_t(GIZMO_SCALE_OFFSET + GIZMO_SCALE_SIZE * 0.5);
+			const real_t grabber_radius = gizmo_scale * GIZMO_SCALE_SIZE * real_t(0.5);
 
 			Vector3 r;
 
-			const real_t effective_radius = grabber_radius * 1.5;
+			const real_t effective_radius = grabber_radius * real_t(1.5);
 			if (Geometry3D::segment_intersects_sphere(ray_pos, ray_pos + ray * MAX_Z, grabber_pos, effective_radius, &r)) {
 				const real_t cost = _screen_space_selection_cost(grabber_pos, effective_radius, r);
 				if (cost < col_cost) {
@@ -1726,8 +1727,8 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 
 				// Allow some tolerance to make the plane easier to click,
 				// even if the click is actually slightly outside the plane.
-				const Vector3 grabber_pos = pt.origin + (ivec2 + ivec3) * gizmo_scale * (GIZMO_PLANE_DST + GIZMO_PLANE_SIZE * 0.5);
-				const real_t grabber_size = gizmo_scale * GIZMO_PLANE_SIZE * 0.5;
+				const Vector3 grabber_pos = pt.origin + (ivec2 + ivec3) * gizmo_scale * real_t(GIZMO_PLANE_DST + GIZMO_PLANE_SIZE * 0.5);
+				const real_t grabber_size = gizmo_scale * GIZMO_PLANE_SIZE * real_t(0.5);
 
 				Vector3 r;
 				Plane plane(pt.basis.get_column(i).normalized(), pt.origin);
@@ -1736,7 +1737,7 @@ bool Node3DEditorViewport::_transform_gizmo_select(const Vector2 &p_screenpos, b
 					const real_t dist = r.distance_to(grabber_pos);
 					// Allow some tolerance to make the plane easier to click,
 					// even if the click is actually slightly outside the plane.
-					const real_t effective_size = grabber_size * 1.5;
+					const real_t effective_size = grabber_size * real_t(1.5);
 					if (dist < effective_size) {
 						const real_t cost = _screen_space_selection_cost(grabber_pos, effective_size, r);
 						if (cost < col_cost) {
@@ -1806,10 +1807,11 @@ void Node3DEditorViewport::_transform_gizmo_apply(Node3D *p_node, const Transfor
 }
 
 Transform3D Node3DEditorViewport::_compute_transform(TransformMode p_mode, const Transform3D &p_original, const Transform3D &p_original_local, Vector3 p_motion, double p_extra, bool p_local, bool p_orthogonal, bool p_view_axis) {
+	const real_t extra = static_cast<real_t>(p_extra);
 	switch (p_mode) {
 		case TRANSFORM_SCALE: {
 			if (spatial_editor->is_snap_enabled()) {
-				p_motion.snapf(p_extra);
+				p_motion.snapf(extra);
 			}
 			Transform3D s;
 			if (p_local) {
@@ -1830,7 +1832,7 @@ Transform3D Node3DEditorViewport::_compute_transform(TransformMode p_mode, const
 		}
 		case TRANSFORM_TRANSLATE: {
 			if (spatial_editor->is_snap_enabled()) {
-				p_motion.snapf(p_extra);
+				p_motion.snapf(extra);
 			}
 
 			if (p_local) {
@@ -1852,11 +1854,11 @@ Transform3D Node3DEditorViewport::_compute_transform(TransformMode p_mode, const
 			}
 
 			if (p_local) {
-				r.basis = Basis(axis.normalized(), p_extra) * p_original_local.basis;
+				r.basis = Basis(axis.normalized(), extra) * p_original_local.basis;
 				r.origin = p_original_local.origin;
 			} else {
-				r.basis = parent_global_basis * Basis(axis.normalized(), p_extra) * p_original_local.basis;
-				r.origin = Basis(p_motion, p_extra).xform(p_original.origin - _edit.center) + _edit.center;
+				r.basis = parent_global_basis * Basis(axis.normalized(), extra) * p_original_local.basis;
+				r.origin = Basis(p_motion, extra).xform(p_original.origin - _edit.center) + _edit.center;
 			}
 
 			return r;
@@ -2890,28 +2892,28 @@ void Node3DEditorViewport::_sinput(const Ref<InputEvent> &p_event) {
 		}
 		if (ED_IS_SHORTCUT("spatial_editor/orbit_view_down", event_mod)) {
 			// Clamp rotation to roughly -90..90 degrees so the user can't look upside-down and end up disoriented.
-			view_3d_controller->cursor.x_rot = CLAMP(view_3d_controller->cursor.x_rot - Math::PI / 12.0, -1.57, 1.57);
+			view_3d_controller->cursor.x_rot = real_t(CLAMP(view_3d_controller->cursor.x_rot - Math::PI / 12.0, -1.57, 1.57));
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			view_3d_controller->set_view_type(View3DController::VIEW_TYPE_USER);
 		}
 		if (ED_IS_SHORTCUT("spatial_editor/orbit_view_up", event_mod)) {
 			// Clamp rotation to roughly -90..90 degrees so the user can't look upside-down and end up disoriented.
-			view_3d_controller->cursor.x_rot = CLAMP(view_3d_controller->cursor.x_rot + Math::PI / 12.0, -1.57, 1.57);
+			view_3d_controller->cursor.x_rot = real_t(CLAMP(view_3d_controller->cursor.x_rot + Math::PI / 12.0, -1.57, 1.57));
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			view_3d_controller->set_view_type(View3DController::VIEW_TYPE_USER);
 		}
 		if (ED_IS_SHORTCUT("spatial_editor/orbit_view_right", event_mod)) {
-			view_3d_controller->cursor.y_rot -= Math::PI / 12.0;
+			view_3d_controller->cursor.y_rot = real_t(view_3d_controller->cursor.y_rot - Math::PI / 12.0);
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			view_3d_controller->set_view_type(View3DController::VIEW_TYPE_USER);
 		}
 		if (ED_IS_SHORTCUT("spatial_editor/orbit_view_left", event_mod)) {
-			view_3d_controller->cursor.y_rot += Math::PI / 12.0;
+			view_3d_controller->cursor.y_rot = real_t(view_3d_controller->cursor.y_rot + Math::PI / 12.0);
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			view_3d_controller->set_view_type(View3DController::VIEW_TYPE_USER);
 		}
 		if (ED_IS_SHORTCUT("spatial_editor/orbit_view_180", event_mod)) {
-			view_3d_controller->cursor.y_rot += Math::PI;
+			view_3d_controller->cursor.y_rot = real_t(view_3d_controller->cursor.y_rot + Math::PI);
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			view_3d_controller->set_view_type(View3DController::VIEW_TYPE_USER);
 		}
@@ -3058,8 +3060,8 @@ void Node3DEditorViewport::_cursor_interpolated() {
 	}
 
 	if (view_3d_controller->is_orthogonal()) {
-		float half_fov = Math::deg_to_rad(get_fov()) / 2.0;
-		float height = 2.0 * view_3d_controller->cursor.distance * Math::tan(half_fov);
+		float half_fov = Math::deg_to_rad(get_fov()) / 2.0f;
+		float height = 2.0f * view_3d_controller->cursor.distance * Math::tan(half_fov);
 		camera->set_orthogonal(height, get_znear(), get_zfar());
 	} else {
 		camera->set_perspective(get_fov(), get_znear(), get_zfar());
@@ -3308,7 +3310,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 
 				Vector3 center = (start_pos + end_pos) / 2;
 				Vector3 camera_dir = (camera->get_transform().origin - center).normalized();
-				real_t offset_distance = 0.01;
+				real_t offset_distance = real_t(0.01);
 
 				geometry->surface_add_vertex(start_pos + camera_dir * offset_distance);
 				geometry->surface_add_vertex(end_pos + camera_dir * offset_distance);
@@ -3334,7 +3336,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 				if (show_components) {
 					Vector3 delta = end_pos - start_pos;
 					delta = delta.abs();
-					const real_t threshold = 0.001;
+					const real_t threshold = real_t(0.001);
 					if (delta.x < threshold) {
 						delta.x = 0.0;
 					}
@@ -3383,7 +3385,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 					triangle_mesh->surface_begin(Mesh::PRIMITIVE_LINES);
 
 					Vector3 triangle_camera_dir = (camera->get_transform().origin - center).normalized();
-					real_t triangle_offset_distance = 0.01;
+					real_t triangle_offset_distance = real_t(0.01);
 
 					triangle_mesh->surface_set_color(first_line_color);
 					triangle_mesh->surface_add_vertex(start_pos + triangle_camera_dir * triangle_offset_distance);
@@ -3398,8 +3400,8 @@ void Node3DEditorViewport::_notification(int p_what) {
 
 					Color first_line_color_xray = first_line_color;
 					Color second_line_color_xray = second_line_color;
-					first_line_color_xray.a = 0.15;
-					second_line_color_xray.a = 0.15;
+					first_line_color_xray.a = 0.15f;
+					second_line_color_xray.a = 0.15f;
 
 					triangle_mesh_xray->clear_surfaces();
 					triangle_mesh_xray->surface_begin(Mesh::PRIMITIVE_LINES);
@@ -3422,7 +3424,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 				if (show_components) {
 					Vector3 delta = end_pos - start_pos;
 					delta = delta.abs();
-					const real_t threshold = 0.001;
+					const real_t threshold = real_t(0.001);
 					if (delta.x < threshold) {
 						delta.x = 0.0;
 					}
@@ -3569,7 +3571,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 				}
 			}
 
-			real_t delta = get_process_delta_time();
+			real_t delta = static_cast<real_t>(get_process_delta_time());
 
 			if (zoom_indicator_delay > 0) {
 				zoom_indicator_delay -= delta;
@@ -3668,14 +3670,14 @@ void Node3DEditorViewport::_notification(int p_what) {
 
 				// apply AABB scaling before item's global transform
 				{
-					const Vector3 offset(0.005, 0.005, 0.005);
+					const Vector3 offset(real_t(0.005), real_t(0.005), real_t(0.005));
 					Basis aabb_s;
 					aabb_s.scale(se->aabb.size + offset);
 					t.translate_local(se->aabb.position - offset / 2);
 					t.basis = t.basis * aabb_s;
 				}
 				{
-					const Vector3 offset(0.01, 0.01, 0.01);
+					const Vector3 offset(real_t(0.01), real_t(0.01), real_t(0.01));
 					Basis aabb_s;
 					aabb_s.scale(se->aabb.size + offset);
 					t_offset.translate_local(se->aabb.position - offset / 2);
@@ -3779,14 +3781,14 @@ void Node3DEditorViewport::_notification(int p_what) {
 				cpu_time_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(cpu_time, 0, 30, 0, 1)));
+								static_cast<float>(Math::remap(cpu_time, 0, 30, 0, 1))));
 
 				gpu_time_label->set_text(vformat(TTR("GPU Time: %s ms"), rtos(gpu_time).pad_decimals(2)));
 				// Middle point is at 15 ms.
 				gpu_time_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(gpu_time, 0, 30, 0, 1)));
+								static_cast<float>(Math::remap(gpu_time, 0, 30, 0, 1))));
 
 				const double fps = 1000.0 / gpu_time;
 				fps_label->set_text(vformat(TTR("FPS: %d"), fps));
@@ -3794,7 +3796,7 @@ void Node3DEditorViewport::_notification(int p_what) {
 				fps_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(fps, 110, 10, 0, 1)));
+								static_cast<float>(Math::remap(fps, 110, 10, 0, 1))));
 			}
 		} break;
 
@@ -3913,32 +3915,32 @@ void Node3DEditorViewport::_notification(int p_what) {
 			// GPU time of 999.99 ms in the current editor language.
 			const float min_width = get_theme_font(SNAME("main"), EditorStringName(EditorFonts))->get_string_size(vformat(TTR("GPU Time: %s ms"), 999.99)).x;
 			frame_time_panel->set_custom_minimum_size(Size2(min_width, 0) * EDSCALE);
-			frame_time_vbox->add_theme_constant_override("separation", Math::round(-1 * EDSCALE));
+			frame_time_vbox->add_theme_constant_override("separation", static_cast<int>(Math::round(-1 * EDSCALE)));
 
 			override_control_stylebox(cinema_label, information_3d_stylebox);
 			override_label_colors(cinema_label);
 			override_control_stylebox(locked_label, information_3d_stylebox);
 			override_label_colors(locked_label);
 
-			ruler_label->add_theme_color_override(SceneStringName(font_color), Color(1.0, 0.9, 0.0, 1.0));
+			ruler_label->add_theme_color_override(SceneStringName(font_color), Color(1.0f, 0.9f, 0.0f, 1.0f));
 			ruler_label->add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0));
-			ruler_label->add_theme_constant_override("outline_size", 4 * EDSCALE);
-			ruler_label->add_theme_font_size_override(SceneStringName(font_size), 15 * EDSCALE);
+			ruler_label->add_theme_constant_override("outline_size", static_cast<int>(4 * EDSCALE));
+			ruler_label->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(15 * EDSCALE));
 			ruler_label->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("bold"), EditorStringName(EditorFonts)));
 
 			ruler_label_x->add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0));
-			ruler_label_x->add_theme_constant_override("outline_size", 4 * EDSCALE);
-			ruler_label_x->add_theme_font_size_override(SceneStringName(font_size), 15 * EDSCALE);
+			ruler_label_x->add_theme_constant_override("outline_size", static_cast<int>(4 * EDSCALE));
+			ruler_label_x->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(15 * EDSCALE));
 			ruler_label_x->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("bold"), EditorStringName(EditorFonts)));
 
 			ruler_label_y->add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0));
-			ruler_label_y->add_theme_constant_override("outline_size", 4 * EDSCALE);
-			ruler_label_y->add_theme_font_size_override(SceneStringName(font_size), 15 * EDSCALE);
+			ruler_label_y->add_theme_constant_override("outline_size", static_cast<int>(4 * EDSCALE));
+			ruler_label_y->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(15 * EDSCALE));
 			ruler_label_y->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("bold"), EditorStringName(EditorFonts)));
 
 			ruler_label_z->add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0));
-			ruler_label_z->add_theme_constant_override("outline_size", 4 * EDSCALE);
-			ruler_label_z->add_theme_font_size_override(SceneStringName(font_size), 15 * EDSCALE);
+			ruler_label_z->add_theme_constant_override("outline_size", static_cast<int>(4 * EDSCALE));
+			ruler_label_z->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(15 * EDSCALE));
 			ruler_label_z->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("bold"), EditorStringName(EditorFonts)));
 		} break;
 
@@ -4023,24 +4025,24 @@ void Node3DEditorViewport::_update_view_3d_controller(bool p_update_all) {
 static void draw_indicator_bar(Control &p_surface, real_t p_fill, const Ref<Texture2D> p_icon, const Ref<Font> p_font, int p_font_size, const String &p_text, const Color &p_color) {
 	// Adjust bar size from control height
 	const Vector2 surface_size = p_surface.get_size();
-	const real_t h = surface_size.y / 2.0;
-	const real_t y = (surface_size.y - h) / 2.0;
+	const real_t h = surface_size.y / real_t(2.0);
+	const real_t y = (surface_size.y - h) / real_t(2.0);
 
 	const Rect2 r(10 * EDSCALE, y, 6 * EDSCALE, h);
 	const real_t sy = r.size.y * p_fill;
 
 	// Note: because this bar appears over the viewport, it has to stay readable for any background color
 	// Draw both neutral dark and bright colors to account this
-	p_surface.draw_rect(r, p_color * Color(1, 1, 1, 0.2));
-	p_surface.draw_rect(Rect2(r.position.x, r.position.y + r.size.y - sy, r.size.x, sy), p_color * Color(1, 1, 1, 0.6));
-	p_surface.draw_rect(r.grow(1), Color(0, 0, 0, 0.7), false, Math::round(EDSCALE));
+	p_surface.draw_rect(r, p_color * Color(1, 1, 1, 0.2f));
+	p_surface.draw_rect(Rect2(r.position.x, r.position.y + r.size.y - sy, r.size.x, sy), p_color * Color(1, 1, 1, 0.6f));
+	p_surface.draw_rect(r.grow(1), Color(0, 0, 0, 0.7f), false, Math::round(EDSCALE));
 
 	const Vector2 icon_size = p_icon->get_size();
 	const Vector2 icon_pos = Vector2(r.position.x - (icon_size.x - r.size.x) / 2, r.position.y + r.size.y + 2 * EDSCALE);
 	p_surface.draw_texture(p_icon, icon_pos, p_color);
 
 	// Draw text below the bar (for speed/zoom information).
-	p_surface.draw_string_outline(p_font, Vector2(icon_pos.x, icon_pos.y + icon_size.y + 16 * EDSCALE), p_text, HORIZONTAL_ALIGNMENT_LEFT, -1.f, p_font_size, Math::round(4 * EDSCALE), Color(0, 0, 0));
+	p_surface.draw_string_outline(p_font, Vector2(icon_pos.x, icon_pos.y + icon_size.y + 16 * EDSCALE), p_text, HORIZONTAL_ALIGNMENT_LEFT, -1.f, p_font_size, static_cast<int>(Math::round(4 * EDSCALE)), Color(0, 0, 0));
 	p_surface.draw_string(p_font, Vector2(icon_pos.x, icon_pos.y + icon_size.y + 16 * EDSCALE), p_text, HORIZONTAL_ALIGNMENT_LEFT, -1.f, p_font_size, p_color);
 }
 
@@ -4076,8 +4078,8 @@ void Node3DEditorViewport::_draw() {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 		Point2 msgpos = Point2(10 * EDSCALE, get_size().y - 14 * EDSCALE);
-		font->draw_string(ci, msgpos + Point2(1, 1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
-		font->draw_string(ci, msgpos + Point2(-1, -1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
+		font->draw_string(ci, msgpos + Point2(1, 1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
+		font->draw_string(ci, msgpos + Point2(-1, -1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
 		font->draw_string(ci, msgpos, message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 1));
 	}
 
@@ -4101,7 +4103,7 @@ void Node3DEditorViewport::_draw() {
 			Vector2 screen_pos = camera->unproject_position(source_display);
 			bool occluded = _is_vertex_occluded(source_display, screen_pos);
 			float alpha = occluded ? occluded_alpha : 1.0f;
-			surface->draw_circle(screen_pos, circle_radius + outline_width, Color(0, 0, 0, 0.6 * alpha), true, -1.0, true);
+			surface->draw_circle(screen_pos, circle_radius + outline_width, Color(0, 0, 0, static_cast<float>(0.6 * alpha)), true, -1.0, true);
 			surface->draw_circle(screen_pos, circle_radius, Color(1, 1, 0, alpha), true, -1.0, true);
 		}
 
@@ -4109,7 +4111,7 @@ void Node3DEditorViewport::_draw() {
 			Vector2 screen_pos = camera->unproject_position(vertex_snap_target);
 			bool occluded = _is_vertex_occluded(vertex_snap_target, screen_pos);
 			float alpha = occluded ? occluded_alpha : 1.0f;
-			surface->draw_circle(screen_pos, circle_radius + outline_width, Color(0, 0, 0, 0.6 * alpha), true, -1.0, true);
+			surface->draw_circle(screen_pos, circle_radius + outline_width, Color(0, 0, 0, static_cast<float>(0.6 * alpha)), true, -1.0, true);
 			surface->draw_circle(screen_pos, circle_radius, Color(0, 1, 0, alpha), true, -1.0, true);
 		}
 	}
@@ -4149,25 +4151,25 @@ void Node3DEditorViewport::_draw() {
 			const int circle_segments = 64;
 			Vector<Point2> circle_points;
 			for (int i = 0; i <= circle_segments; i++) {
-				float angle = (float(i) / float(circle_segments)) * Math::TAU;
+				float angle = static_cast<float>((float(i) / float(circle_segments)) * Math::TAU);
 				Vector3 point_3d = _edit.center + gizmo_scale * rotation_radius * (right * Math::cos(angle) + forward * Math::sin(angle));
 				Point2 point_2d = point_to_screen(point_3d);
 				circle_points.push_back(point_2d);
 			}
 
-			Color circle_color = handle_color.from_hsv(handle_color.get_h(), handle_color.get_s() * 0.6, 1.0, 0.8);
+			Color circle_color = handle_color.from_hsv(handle_color.get_h(), static_cast<float>(handle_color.get_s() * 0.6), 1.0f, 0.8f);
 			Vector<Color> circle_colors;
 			circle_colors.resize(circle_points.size());
 			circle_colors.fill(circle_color);
 			RenderingServer::get_singleton()->canvas_item_add_polyline(ci, circle_points, circle_colors, Math::round(2 * EDSCALE), true);
 
 			const int segments = 64;
-			float display_angle = _edit.rotation_angle;
+			float display_angle = static_cast<float>(_edit.rotation_angle);
 
 			float abs_angle = Math::abs(display_angle);
 			if (abs_angle > Math::TAU) {
-				float remainder = Math::fmod((double)abs_angle, Math::TAU);
-				remainder = remainder < 0.01 ? Math::TAU : remainder;
+				float remainder = static_cast<float>(Math::fmod(static_cast<double>(abs_angle), Math::TAU));
+				remainder = static_cast<float>(remainder < 0.01 ? Math::TAU : remainder);
 				display_angle = SIGN(display_angle) * remainder;
 				abs_angle = remainder;
 			}
@@ -4175,7 +4177,7 @@ void Node3DEditorViewport::_draw() {
 			int num_segments = MAX(8, int(abs_angle / (Math::TAU / segments) * segments));
 			num_segments = MIN(num_segments, segments);
 
-			Color fill_color = Color(1.0, 1.0, 1.0, 0.2);
+			Color fill_color = Color(1.0f, 1.0f, 1.0f, 0.2f);
 
 			bool is_counterclockwise = display_angle > 0;
 			float start_angle = is_counterclockwise ? 0.0f : display_angle;
@@ -4206,7 +4208,7 @@ void Node3DEditorViewport::_draw() {
 				RenderingServer::get_singleton()->canvas_item_add_polygon(ci, triangle_points, triangle_colors);
 			}
 
-			Color edge_color = handle_color.from_hsv(handle_color.get_h(), handle_color.get_s() * 0.8, 1.0, 0.7);
+			Color edge_color = handle_color.from_hsv(handle_color.get_h(), static_cast<float>(handle_color.get_s() * 0.8), 1.0f, 0.7f);
 
 			Vector3 start_point_3d = _edit.center + gizmo_scale * rotation_radius * right;
 			Point2 start_point_2d = point_to_screen(start_point_3d);
@@ -4230,7 +4232,7 @@ void Node3DEditorViewport::_draw() {
 		}
 
 		if (_edit.show_rotation_line) {
-			handle_color = handle_color.from_hsv(handle_color.get_h(), handle_color.get_s() * 0.25, 1.0, handle_color.a);
+			handle_color = handle_color.from_hsv(handle_color.get_h(), handle_color.get_s() * 0.25f, 1.0f, handle_color.a);
 			RenderingServer::get_singleton()->canvas_item_add_line(
 					ci,
 					_edit.mouse_pos,
@@ -4250,20 +4252,20 @@ void Node3DEditorViewport::_draw() {
 			case Camera3D::KEEP_WIDTH: {
 				draw_rect.size = Size2(s.width, s.width / aspect);
 				draw_rect.position.x = 0;
-				draw_rect.position.y = (s.height - draw_rect.size.y) * 0.5;
+				draw_rect.position.y = (s.height - draw_rect.size.y) * real_t(0.5);
 
 			} break;
 			case Camera3D::KEEP_HEIGHT: {
 				draw_rect.size = Size2(s.height * aspect, s.height);
 				draw_rect.position.y = 0;
-				draw_rect.position.x = (s.width - draw_rect.size.x) * 0.5;
+				draw_rect.position.x = (s.width - draw_rect.size.x) * real_t(0.5);
 
 			} break;
 		}
 
 		draw_rect = Rect2(Vector2(), s).intersection(draw_rect);
 
-		surface->draw_rect(draw_rect, Color(0.6, 0.6, 0.1, 0.5), false, Math::round(2 * EDSCALE));
+		surface->draw_rect(draw_rect, Color(0.6f, 0.6f, 0.1f, 0.5f), false, Math::round(2 * EDSCALE));
 
 	} else {
 		if (zoom_indicator_delay > 0.0) {
@@ -4276,18 +4278,18 @@ void Node3DEditorViewport::_draw() {
 
 				if (!Math::is_zero_approx(scale_length)) {
 					float freelook_speed = view_3d_controller->get_freelook_speed();
-					real_t logscale_t = 1.0 - Math::log1p(freelook_speed - min_speed) / Math::log1p(scale_length);
+					real_t logscale_t = real_t(1.0 - Math::log1p(freelook_speed - min_speed) / Math::log1p(scale_length));
 
 					// Display the freelook speed to help the user get a better sense of scale.
 					const int precision = freelook_speed < 1.0 ? 2 : 1;
 					draw_indicator_bar(
 							*surface,
-							1.0 - logscale_t,
+							real_t(1.0 - logscale_t),
 							get_editor_theme_icon(SNAME("ViewportSpeed")),
 							get_theme_font("bold", EditorStringName(EditorFonts)),
 							get_theme_font_size(SceneStringName(font_size), SNAME("Label")),
 							vformat("%s m/s", String::num(freelook_speed).pad_decimals(precision)),
-							Color(1.0, 0.95, 0.7));
+							Color(1.0f, 0.95f, 0.7f));
 				}
 			} else {
 				// Show zoom
@@ -4298,7 +4300,7 @@ void Node3DEditorViewport::_draw() {
 				real_t scale_length = (max_distance - min_distance);
 
 				if (!Math::is_zero_approx(scale_length)) {
-					real_t logscale_t = 1.0 - Math::log1p(cursor.distance - min_distance) / Math::log1p(scale_length);
+					real_t logscale_t = real_t(1.0 - Math::log1p(cursor.distance - min_distance) / Math::log1p(scale_length));
 
 					// Display the zoom center distance to help the user get a better sense of scale.
 					const int precision = cursor.distance < 1.0 ? 2 : 1;
@@ -4309,7 +4311,7 @@ void Node3DEditorViewport::_draw() {
 							get_theme_font("bold", EditorStringName(EditorFonts)),
 							get_theme_font_size(SceneStringName(font_size), SNAME("Label")),
 							vformat("%s m", String::num(cursor.distance).pad_decimals(precision)),
-							Color(0.7, 0.95, 1.0));
+							Color(0.7f, 0.95f, 1.0f));
 				}
 			}
 		}
@@ -4343,7 +4345,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 	switch (p_option) {
 		case VIEW_TOP: {
 			view_3d_controller->cursor.y_rot = 0;
-			view_3d_controller->cursor.x_rot = Math::PI / 2.0;
+			view_3d_controller->cursor.x_rot = real_t(Math::PI / 2.0);
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			set_message(TTR("Top View."), 2);
@@ -4352,7 +4354,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 		} break;
 		case VIEW_BOTTOM: {
 			view_3d_controller->cursor.y_rot = 0;
-			view_3d_controller->cursor.x_rot = -Math::PI / 2.0;
+			view_3d_controller->cursor.x_rot = real_t(-Math::PI / 2.0);
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			set_message(TTR("Bottom View."), 2);
@@ -4361,7 +4363,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 		} break;
 		case VIEW_LEFT: {
 			view_3d_controller->cursor.x_rot = 0;
-			view_3d_controller->cursor.y_rot = Math::PI / 2.0;
+			view_3d_controller->cursor.y_rot = real_t(Math::PI / 2.0);
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			set_message(TTR("Left View."), 2);
@@ -4370,7 +4372,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 		} break;
 		case VIEW_RIGHT: {
 			view_3d_controller->cursor.x_rot = 0;
-			view_3d_controller->cursor.y_rot = -Math::PI / 2.0;
+			view_3d_controller->cursor.y_rot = real_t(-Math::PI / 2.0);
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			set_message(TTR("Right View."), 2);
@@ -4388,7 +4390,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 		} break;
 		case VIEW_REAR: {
 			view_3d_controller->cursor.x_rot = 0;
-			view_3d_controller->cursor.y_rot = Math::PI;
+			view_3d_controller->cursor.y_rot = real_t(Math::PI);
 			view_3d_controller->cursor.unsnapped_x_rot = view_3d_controller->cursor.x_rot;
 			view_3d_controller->cursor.unsnapped_y_rot = view_3d_controller->cursor.y_rot;
 			set_message(TTR("Rear View."), 2);
@@ -4434,7 +4436,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 				Transform3D xform = camera_transform;
 				if (view_3d_controller->is_orthogonal()) {
 					Vector3 offset = camera_transform.basis.xform(Vector3(0, 0, view_3d_controller->cursor.distance));
-					xform.origin = Vector3(view_3d_controller->cursor.pos_x, view_3d_controller->cursor.pos_y, view_3d_controller->cursor.pos_z) + offset;
+					xform.origin = Vector3(static_cast<real_t>(view_3d_controller->cursor.pos_x), static_cast<real_t>(view_3d_controller->cursor.pos_y), static_cast<real_t>(view_3d_controller->cursor.pos_z)) + offset;
 				} else {
 					xform.scale_basis(sp->get_scale());
 				}
@@ -4443,7 +4445,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 					// Adjust rotation to match Decal's default orientation.
 					// This makes the decal "look" in the same direction as the camera,
 					// rather than pointing down relative to the camera orientation.
-					xform.basis.rotate_local(Vector3(1, 0, 0), Math::TAU * 0.25);
+					xform.basis.rotate_local(Vector3(1, 0, 0), real_t(Math::TAU * 0.25));
 				}
 
 				Node3D *parent = sp->get_parent_node_3d();
@@ -4481,7 +4483,7 @@ void Node3DEditorViewport::_menu_option(int p_option) {
 					// Adjust rotation to match Decal's default orientation.
 					// This makes the decal "look" in the same direction as the camera,
 					// rather than pointing down relative to the camera orientation.
-					basis.rotate_local(Vector3(1, 0, 0), Math::TAU * 0.25);
+					basis.rotate_local(Vector3(1, 0, 0), real_t(Math::TAU * 0.25));
 				}
 
 				undo_redo->add_do_method(sp, "set_rotation", basis.get_euler_normalized());
@@ -4763,7 +4765,7 @@ void Node3DEditorViewport::_sync_cursor_from_transform(const Transform3D &p_tran
 
 	real_t distance = view_3d_controller->cursor.distance;
 	if (view_3d_controller->is_orthogonal()) {
-		distance = (get_zfar() - get_znear()) / 2.0;
+		distance = (get_zfar() - get_znear()) / real_t(2.0);
 	}
 	view_3d_controller->cursor.pos_x = p_transform.origin.x - basis.get_column(2).x * distance;
 	view_3d_controller->cursor.pos_y = p_transform.origin.y - basis.get_column(2).y * distance;
@@ -5041,15 +5043,15 @@ void Node3DEditorViewport::update_transform_gizmo_view() {
 	const Vector3 camz = -camera_xform.get_basis().get_column(2).normalized();
 	const Vector3 camy = -camera_xform.get_basis().get_column(1).normalized();
 	const Plane p = Plane(camz, camera_xform.origin);
-	const real_t gizmo_d = MAX(Math::abs(p.distance_to(xform.origin)), CMP_EPSILON);
+	const real_t gizmo_d = real_t(MAX(Math::abs(p.distance_to(xform.origin)), CMP_EPSILON));
 	const real_t d0 = camera->unproject_position(camera_xform.origin + camz * gizmo_d).y;
 	const real_t d1 = camera->unproject_position(camera_xform.origin + camz * gizmo_d + camy).y;
-	const real_t dd = MAX(Math::abs(d0 - d1), CMP_EPSILON);
+	const real_t dd = real_t(MAX(Math::abs(d0 - d1), CMP_EPSILON));
 
 	const real_t gizmo_size = EDITOR_GET("editors/3d/manipulator_gizmo_size");
 	// At low viewport heights, multiply the gizmo scale based on the viewport height.
 	// This prevents the gizmo from growing very large and going outside the viewport.
-	const int viewport_base_height = 400 * MAX(1, EDSCALE);
+	const int viewport_base_height = static_cast<int>(400 * MAX(1, EDSCALE));
 	gizmo_scale =
 			(gizmo_size / Math::abs(dd)) * MAX(1, EDSCALE) *
 			MIN(viewport_base_height, subviewport_container->get_size().height) / viewport_base_height;
@@ -5325,7 +5327,7 @@ void Node3DEditorViewport::set_state(const Dictionary &p_state) {
 
 Dictionary Node3DEditorViewport::get_state() const {
 	Dictionary d;
-	d["position"] = Vector3(view_3d_controller->cursor.pos_x, view_3d_controller->cursor.pos_y, view_3d_controller->cursor.pos_z);
+	d["position"] = Vector3(static_cast<real_t>(view_3d_controller->cursor.pos_x), static_cast<real_t>(view_3d_controller->cursor.pos_y), static_cast<real_t>(view_3d_controller->cursor.pos_z));
 	d["x_rotation"] = view_3d_controller->cursor.x_rot;
 	d["y_rotation"] = view_3d_controller->cursor.y_rot;
 	d["distance"] = view_3d_controller->cursor.distance;
@@ -5422,7 +5424,7 @@ void Node3DEditorViewport::focus_selection() {
 	}
 
 	if (count > 1) {
-		center /= count;
+		center /= static_cast<real_t>(count);
 	}
 
 	view_3d_controller->cursor.pos_x = center.x;
@@ -5591,7 +5593,7 @@ Vector3 Node3DEditorViewport::_get_instance_position(const Point2 &p_pos, Node3D
 
 	// Plane facing the camera using fallback distance.
 	if (is_orthogonal) {
-		plane = Plane(world_ray, Vector3(view_3d_controller->cursor.pos_x, view_3d_controller->cursor.pos_y, view_3d_controller->cursor.pos_z) - world_ray * (view_3d_controller->cursor.distance - FALLBACK_DISTANCE));
+		plane = Plane(world_ray, Vector3(static_cast<real_t>(view_3d_controller->cursor.pos_x), static_cast<real_t>(view_3d_controller->cursor.pos_y), static_cast<real_t>(view_3d_controller->cursor.pos_z)) - world_ray * (view_3d_controller->cursor.distance - FALLBACK_DISTANCE));
 	} else {
 		plane = Plane(world_ray, world_pos + world_ray * FALLBACK_DISTANCE);
 	}
@@ -5605,7 +5607,7 @@ Vector3 Node3DEditorViewport::_get_instance_position(const Point2 &p_pos, Node3D
 
 AABB Node3DEditorViewport::_calculate_spatial_bounds(const Node3D *p_parent, bool p_omit_top_level, const Transform3D *p_bounds_orientation) {
 	if (!p_parent) {
-		return AABB(Vector3(-0.2, -0.2, -0.2), Vector3(0.4, 0.4, 0.4));
+		return AABB(Vector3(real_t(-0.2), real_t(-0.2), real_t(-0.2)), Vector3(real_t(0.4), real_t(0.4), real_t(0.4)));
 	}
 	const Transform3D parent_transform = p_parent->get_global_transform();
 	if (!parent_transform.is_finite()) {
@@ -5705,7 +5707,7 @@ void Node3DEditorViewport::_create_preview_node(const Vector<String> &files) con
 			Sprite3D *sprite = memnew(Sprite3D);
 			sprite->set_texture(get_editor_theme_icon(SNAME("Gizmo3DSamplePlayer")));
 			sprite->set_billboard_mode(StandardMaterial3D::BILLBOARD_ENABLED);
-			sprite->set_pixel_size(0.005);
+			sprite->set_pixel_size(real_t(0.005));
 			preview_node->add_child(sprite);
 			add_preview = true;
 		}
@@ -5718,7 +5720,7 @@ void Node3DEditorViewport::_create_preview_node(const Vector<String> &files) con
 			sprite->set_texture(EditorNode::get_singleton()->get_class_icon(
 					class_name.is_empty() ? base_type : class_name));
 			sprite->set_billboard_mode(StandardMaterial3D::BILLBOARD_ENABLED);
-			sprite->set_pixel_size(0.005);
+			sprite->set_pixel_size(real_t(0.005));
 			preview_node->add_child(sprite);
 			add_preview = true;
 		}
@@ -5765,7 +5767,7 @@ bool Node3DEditorViewport::_apply_preview_material(ObjectID p_target, const Poin
 		Vector3 world_pos = get_ray_pos(p_point);
 
 		int closest_surface = -1;
-		float closest_dist = 1e20;
+		float closest_dist = 1e20f;
 
 		Transform3D gt = mesh_instance->get_global_transform();
 
@@ -6547,7 +6549,7 @@ void Node3DEditorViewport::update_transform(bool p_shift) {
 				snap = spatial_editor->get_scale_snap() / 100;
 			}
 			Vector3 motion_snapped = motion;
-			motion_snapped.snapf(snap);
+			motion_snapped.snapf(static_cast<real_t>(snap));
 			// This might not be necessary anymore after issue #288 is solved (in 4.0?).
 			// TRANSLATORS: Refers to changing the scale of a node in the 3D editor.
 			set_message(vformat(TTR("Scaling: %s"), vformat("%.*v", snap_step_decimals, motion_snapped)));
@@ -6615,7 +6617,7 @@ void Node3DEditorViewport::update_transform(bool p_shift) {
 				snap = spatial_editor->get_translate_snap();
 			}
 			Vector3 motion_snapped = motion;
-			motion_snapped.snapf(snap);
+			motion_snapped.snapf(static_cast<real_t>(snap));
 			// TRANSLATORS: Refers to changing the position of a node in the 3D editor.
 			set_message(vformat(TTR("Translating: %s"), vformat("%.*v", snap_step_decimals, motion_snapped)));
 			if (local_coords) {
@@ -6656,7 +6658,7 @@ void Node3DEditorViewport::update_transform(bool p_shift) {
 						double snap_step = spatial_editor->get_rotate_snap();
 						double angle_deg = Math::rad_to_deg(rotation_angle);
 						angle_deg = Math::snapped(angle_deg, snap_step);
-						rotation_angle = Math::deg_to_rad(angle_deg);
+						rotation_angle = static_cast<real_t>(Math::deg_to_rad(angle_deg));
 					}
 
 					double angle_deg = Math::rad_to_deg(rotation_angle);
@@ -6800,7 +6802,7 @@ void Node3DEditorViewport::update_transform_numeric() {
 	double extra = 0.0;
 	switch (_edit.mode) {
 		case TRANSFORM_TRANSLATE:
-			motion *= value;
+			motion *= static_cast<real_t>(value);
 			set_message(vformat(TTR("Translating %s."), motion));
 			break;
 		case TRANSFORM_ROTATE:
@@ -6810,7 +6812,7 @@ void Node3DEditorViewport::update_transform_numeric() {
 		case TRANSFORM_SCALE:
 			// To halve the size of an object in Blender, you scale it by 0.5.
 			// Doing the same in Godot is considered scaling it by -0.5.
-			motion *= (value - 1.0);
+			motion *= static_cast<real_t>(value - 1.0);
 			set_message(vformat(TTR("Scaling %s."), motion));
 			break;
 		case TRANSFORM_NONE:
@@ -6891,7 +6893,7 @@ real_t Node3DEditorViewport::_screen_space_selection_cost(const Vector3 &p_cente
 	const real_t screen_size = screen_pos.distance_to(point_to_screen(p_center + cam_up * p_radius));
 	const real_t screen_dist = screen_pos.distance_to(point_to_screen(p_pos));
 
-	real_t cost = Math::pow(screen_dist / MAX(screen_size, 1.0), 2.0);
+	real_t cost = real_t(Math::pow(screen_dist / MAX(screen_size, 1.0), 2.0));
 	return cost;
 }
 
@@ -7218,8 +7220,8 @@ Node3DEditorViewport::Node3DEditorViewport(Node3DEditor *p_spatial_editor, int p
 	frame_time_gradient->add_point(0.5, Color());
 
 	top_right_vbox = memnew(VBoxContainer);
-	top_right_vbox->add_theme_constant_override("separation", 10.0 * EDSCALE);
-	top_right_vbox->set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE, 10.0 * EDSCALE);
+	top_right_vbox->add_theme_constant_override("separation", static_cast<int>(10.0 * EDSCALE));
+	top_right_vbox->set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE, static_cast<int>(10.0 * EDSCALE));
 	top_right_vbox->set_h_grow_direction(GROW_DIRECTION_BEGIN);
 
 	const int navigation_control_size = 150;
@@ -7295,13 +7297,13 @@ Node3DEditorViewport::Node3DEditorViewport(Node3DEditor *p_spatial_editor, int p
 	ruler_end_point->set_visible(false);
 
 	ruler_material.instantiate();
-	ruler_material->set_albedo(Color(1.0, 0.9, 0.0, 1.0));
+	ruler_material->set_albedo(Color(1.0f, 0.9f, 0.0f, 1.0f));
 	ruler_material->set_flag(BaseMaterial3D::FLAG_DISABLE_FOG, true);
 	ruler_material->set_shading_mode(BaseMaterial3D::SHADING_MODE_UNSHADED);
 	ruler_material->set_depth_draw_mode(BaseMaterial3D::DEPTH_DRAW_DISABLED);
 
 	ruler_material_xray.instantiate();
-	ruler_material_xray->set_albedo(Color(1.0, 0.9, 0.0, 0.15));
+	ruler_material_xray->set_albedo(Color(1.0f, 0.9f, 0.0f, 0.15f));
 	ruler_material_xray->set_flag(BaseMaterial3D::FLAG_DISABLE_FOG, true);
 	ruler_material_xray->set_shading_mode(BaseMaterial3D::SHADING_MODE_UNSHADED);
 	ruler_material_xray->set_flag(BaseMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
@@ -7326,7 +7328,7 @@ Node3DEditorViewport::Node3DEditorViewport(Node3DEditor *p_spatial_editor, int p
 	ruler_triangle_material->set_flag(BaseMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
 
 	ruler_triangle_material_xray.instantiate();
-	ruler_triangle_material_xray->set_albedo(Color(1.0, 1.0, 1.0, 0.15));
+	ruler_triangle_material_xray->set_albedo(Color(1.0f, 1.0f, 1.0f, 0.15f));
 	ruler_triangle_material_xray->set_flag(BaseMaterial3D::FLAG_DISABLE_FOG, true);
 	ruler_triangle_material_xray->set_shading_mode(BaseMaterial3D::SHADING_MODE_UNSHADED);
 	ruler_triangle_material_xray->set_flag(BaseMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
@@ -7400,7 +7402,7 @@ void Node3DEditorViewportContainer::_update_split_drag_margin() {
 
 	if (view == VIEW_USE_4_VIEWPORTS) {
 		// Extend to cover the first split on top.
-		second_split->set_drag_area_margin_begin(second_split->get_size().y - get_size().y);
+		second_split->set_drag_area_margin_begin(static_cast<int>(second_split->get_size().y - get_size().y));
 	}
 }
 
@@ -7431,8 +7433,8 @@ void Node3DEditorViewportContainer::set_view(View p_view) {
 	}
 
 	const bool previous_main_vertical = !first_split->is_vertical();
-	const float horizontal_offset = previous_main_vertical ? first_split->get_split_offset() : main_split->get_split_offset();
-	const float vertical_offset = previous_main_vertical ? main_split->get_split_offset() : first_split->get_split_offset();
+	const int horizontal_offset = previous_main_vertical ? first_split->get_split_offset() : main_split->get_split_offset();
+	const int vertical_offset = previous_main_vertical ? main_split->get_split_offset() : first_split->get_split_offset();
 
 	first_split->set_dragging_enabled(true);
 	second_split->set_drag_area_margin_begin(0);
@@ -7515,13 +7517,13 @@ Dictionary Node3DEditorViewportContainer::get_split_state() const {
 
 void Node3DEditorViewportContainer::set_split_state(const Dictionary &p_state) {
 	if (p_state.has("main")) {
-		main_split->set_split_offset(int(p_state["main"]) * EDSCALE);
+		main_split->set_split_offset(static_cast<int>(int(p_state["main"]) * EDSCALE));
 	}
 	if (p_state.has("first")) {
-		first_split->set_split_offset(int(p_state["first"]) * EDSCALE);
+		first_split->set_split_offset(static_cast<int>(int(p_state["first"]) * EDSCALE));
 	}
 	if (p_state.has("second")) {
-		second_split->set_split_offset(int(p_state["second"]) * EDSCALE);
+		second_split->set_split_offset(static_cast<int>(int(p_state["second"]) * EDSCALE));
 	}
 }
 

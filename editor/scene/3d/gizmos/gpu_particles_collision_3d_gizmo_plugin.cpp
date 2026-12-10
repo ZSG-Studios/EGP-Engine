@@ -42,12 +42,12 @@ GPUParticlesCollision3DGizmoPlugin::GPUParticlesCollision3DGizmoPlugin() {
 
 	Color gizmo_color_attractor = EDITOR_GET("editors/3d_gizmos/gizmo_colors/particle_attractor");
 	create_material("shape_material_attractor", gizmo_color_attractor);
-	gizmo_color_attractor.a = 0.15;
+	gizmo_color_attractor.a = 0.15f;
 	create_material("shape_material_attractor_internal", gizmo_color_attractor);
 
 	Color gizmo_color_collision = EDITOR_GET("editors/3d_gizmos/gizmo_colors/particle_collision");
 	create_material("shape_material_collision", gizmo_color_collision);
-	gizmo_color_collision.a = 0.15;
+	gizmo_color_collision.a = 0.15f;
 	create_material("shape_material_collision_internal", gizmo_color_collision);
 
 	create_handle_material("handles");
@@ -108,11 +108,11 @@ void GPUParticlesCollision3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_g
 		Geometry3D::get_closest_points_between_segments(Vector3(), Vector3(4096, 0, 0), sg[0], sg[1], ra, rb);
 		float d = ra.x;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		sn->call("set_radius", d);
@@ -201,8 +201,8 @@ void GPUParticlesCollision3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		// Number of points in an octant. So there will be 8 * points_in_octant points in total.
 		// This corresponds to the smoothness of the circle.
 		const uint32_t points_in_octant = 16;
-		const real_t octant_angle = Math::PI / 4;
-		const real_t inc = (Math::PI / (4 * points_in_octant));
+		const real_t octant_angle = real_t(Math::PI / 4);
+		const real_t inc = real_t(Math::PI / (4 * points_in_octant));
 		const real_t radius_squared = radius * radius;
 		real_t r = 0;
 

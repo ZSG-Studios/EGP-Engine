@@ -166,7 +166,7 @@ void ChainIK3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_skeleton, ChainIK3D *p_
 						if (rotation_axis != SkeletonModifier3D::ROTATION_AXIS_ALL) {
 							Vector3 axis_vector = it_ik->get_joint_rotation_axis_vector(i, j);
 							if (!axis_vector.is_zero_approx()) {
-								float rot_axis_length = bone_vector.length() * 0.2; // Use 20% of the bone length for the rotation axis vector.
+								float rot_axis_length = static_cast<float>(bone_vector.length() * 0.2); // Use 20% of the bone length for the rotation axis vector.
 								Vector3 axis = parent_global_pose.basis.xform(axis_vector.normalized()) * rot_axis_length;
 								draw_line(surface_tool, center - axis, center + axis, bone_color);
 							}
@@ -188,7 +188,7 @@ void ChainIK3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_skeleton, ChainIK3D *p_
 						tr.basis *= it_ik->get_joint_limitation_space(i, prev_joint, bone_vector.normalized());
 						float sl = MIN(current_length, prev_length);
 						lim->draw_shape(limitation_surface_tool, tr, sl, bone_color);
-						sl *= 0.1;
+						sl = static_cast<float>(sl * 0.1);
 						Vector3 x_axis = tr.basis.get_column(Vector3::AXIS_X).normalized() * sl;
 						Vector3 z_axis = tr.basis.get_column(Vector3::AXIS_Z).normalized() * sl;
 						draw_line(limitation_surface_tool, tr.origin + x_axis * 2, tr.origin + x_axis * 3, limitation_x_axis_color); // Offset 20%.
@@ -230,7 +230,7 @@ void ChainIK3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_skeleton, ChainIK3D *p_
 						tr.basis *= it_ik->get_joint_limitation_space(i, j, bone_vector.normalized());
 						float sl = MIN(current_length, prev_length);
 						lim->draw_shape(limitation_surface_tool, tr, sl, bone_color);
-						sl *= 0.1;
+						sl = static_cast<float>(sl * 0.1);
 						Vector3 x_axis = tr.basis.get_column(Vector3::AXIS_X).normalized() * sl;
 						Vector3 z_axis = tr.basis.get_column(Vector3::AXIS_Z).normalized() * sl;
 						draw_line(limitation_surface_tool, tr.origin + x_axis * 2, tr.origin + x_axis * 3, limitation_x_axis_color); // Offset 20%.
@@ -254,7 +254,7 @@ void ChainIK3DGizmoPlugin::get_joints_mesh(Skeleton3D *p_skeleton, ChainIK3D *p_
 							Vector3 axis_vector = it_ik->get_joint_rotation_axis_vector(i, j);
 							if (!axis_vector.is_zero_approx()) {
 								Vector3 bone_vector = p_ik->get_bone_vector(i, j);
-								float rot_axis_length = bone_vector.length() * 0.2; // Use 20% of the bone length for the rotation axis vector.
+								float rot_axis_length = static_cast<float>(bone_vector.length() * 0.2); // Use 20% of the bone length for the rotation axis vector.
 								Vector3 axis = anc_global_pose.basis.xform(axis_vector.normalized()) * rot_axis_length;
 								draw_line(surface_tool, anc_global_pose.origin - axis, anc_global_pose.origin + axis, bone_color);
 							}
