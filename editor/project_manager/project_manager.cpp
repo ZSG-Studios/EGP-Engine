@@ -220,7 +220,7 @@ void ProjectManager::_update_size_limits() {
 
 		// Limit popup menus to prevent unusably long lists.
 		// We try to set it to half the screen resolution, but no smaller than the minimum window size.
-		Size2 half_screen_rect = (screen_rect.size * EDSCALE) / 2;
+		Size2 half_screen_rect = (Size2(screen_rect.size) * EDSCALE) / 2;
 		Size2 maximum_popup_size = half_screen_rect.max(minimum_size);
 		quick_settings_dialog->update_size_limits(maximum_popup_size);
 	}
@@ -1065,7 +1065,7 @@ void ProjectManager::_manage_project_tags() {
 	}
 
 	tag_edit_error->hide();
-	tag_manage_dialog->popup_centered(Vector2i(500, 0) * EDSCALE);
+	tag_manage_dialog->popup_centered(Size2i(Size2(500, 0) * EDSCALE));
 }
 
 void ProjectManager::_add_project_tag(const String &p_tag) {
@@ -2073,7 +2073,7 @@ ProjectManager::ProjectManager() {
 		create_tag_btn = memnew(Button);
 		create_tag_btn->set_accessibility_name(TTRC("Create Tag"));
 		all_tags->add_child(create_tag_btn);
-		create_tag_btn->connect(SceneStringName(pressed), callable_mp((Window *)create_tag_dialog, &Window::popup_centered).bind(Vector2i(500, 0) * EDSCALE));
+		create_tag_btn->connect(SceneStringName(pressed), callable_mp((Window *)create_tag_dialog, &Window::popup_centered).bind(Size2i(Size2(500, 0) * EDSCALE)));
 
 		_set_new_tag_name("");
 	}
