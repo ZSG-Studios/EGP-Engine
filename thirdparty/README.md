@@ -983,6 +983,10 @@ Files extracted from upstream source:
 - `re-spirv.h`
 - `LICENSE`
 
+Patches:
+
+- `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
+
 
 ## rvo2
 
