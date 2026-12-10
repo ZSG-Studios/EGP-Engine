@@ -184,6 +184,9 @@ namespace Godot.Collections
         internal static Array CreateTakingOwnershipOfDisposableValue(godot_array nativeValueToOwn)
             => new Array(nativeValueToOwn);
 
+        /// <summary>
+        /// Releases the native array if <see cref="Dispose()"/> was not called.
+        /// </summary>
         ~Array()
         {
             Dispose(false);

@@ -19,6 +19,9 @@ namespace Godot
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
+        /// <summary>
+        /// Releases the native string name if <see cref="Dispose()"/> was not called.
+        /// </summary>
         ~StringName()
         {
             Dispose(false);

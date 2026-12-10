@@ -47,6 +47,9 @@ namespace Godot.Collections
         internal static Dictionary CreateTakingOwnershipOfDisposableValue(godot_dictionary nativeValueToOwn)
             => new Dictionary(nativeValueToOwn);
 
+        /// <summary>
+        /// Releases the native dictionary if <see cref="Dispose()"/> was not called.
+        /// </summary>
         ~Dictionary()
         {
             Dispose(false);

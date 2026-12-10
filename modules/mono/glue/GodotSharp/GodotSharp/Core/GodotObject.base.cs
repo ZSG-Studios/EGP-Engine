@@ -95,6 +95,9 @@ namespace Godot
             return instance.NativePtr;
         }
 
+        /// <summary>
+        /// Releases the reference to the native object if <see cref="Dispose()"/> was not called.
+        /// </summary>
         ~GodotObject()
         {
             Dispose(false);

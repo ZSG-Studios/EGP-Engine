@@ -1558,11 +1558,11 @@ namespace Godot.NativeInterop
         }
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
     /// <summary>
     /// The memory layout of the engine's native PackedVector4Array, for interop. The caller must dispose values it owns.
     /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    // ReSharper disable once InconsistentNaming
     public ref struct godot_packed_vector4_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1602,11 +1602,11 @@ namespace Godot.NativeInterop
         }
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
     /// <summary>
     /// The memory layout of the engine's native PackedColorArray, for interop. The caller must dispose values it owns.
     /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    // ReSharper disable once InconsistentNaming
     public ref struct godot_packed_color_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

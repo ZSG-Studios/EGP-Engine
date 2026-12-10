@@ -7,7 +7,7 @@ namespace Godot.NativeInterop;
 
 /// <summary>
 /// Non-generic pointer and reference conversions for each native interop struct, the counterparts of
-/// <see cref="Unsafe.AsPointer{T}(ref T)"/> and <see cref="Unsafe.AsRef{T}(void*)"/> for these types.
+/// <see cref="Unsafe.AsPointer{T}"/> and <see cref="Unsafe.AsRef{T}(void*)"/> for these types.
 /// </summary>
 public static class CustomUnsafe
 {

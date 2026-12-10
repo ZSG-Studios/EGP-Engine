@@ -48,6 +48,9 @@ namespace Godot
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
+        /// <summary>
+        /// Releases the native node path if <see cref="Dispose()"/> was not called.
+        /// </summary>
         ~NodePath()
         {
             Dispose(false);
