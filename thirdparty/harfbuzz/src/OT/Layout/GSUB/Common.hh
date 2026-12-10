@@ -20,8 +20,10 @@ static inline bool serialize_glyph_array (hb_serialize_context_t *c,
                                           Iterator glyphs)
 {
   using glyph_t = typename GlyphID::type;
+  /* The field's byte size, not glyph_t, bounds the id: HBGlyphID24 stores
+   * a uint32_t in 3 bytes. */
   for (hb_codepoint_t g : glyphs)
-    if (unlikely (g != static_cast<glyph_t> (g)))
+    if (unlikely (static_cast<uint64_t> (g) >> (8u * GlyphID::static_size)))
     {
       c->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
       return false;
