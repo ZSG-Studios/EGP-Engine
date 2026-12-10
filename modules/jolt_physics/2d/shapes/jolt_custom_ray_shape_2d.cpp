@@ -34,7 +34,6 @@
 
 #include "core/error/error_macros.h"
 #include "core/math/math_defs.h"
-#include "core/math/math_funcs.h"
 
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/CollideShape.h>
@@ -145,10 +144,12 @@ void collide_ray_2d_vs_shape(const JPH::Shape *p_shape1, const JPH::Shape *p_sha
 	JPH::Vec3 contact_normal = -ray_direction;
 
 	if (shape1->slide_on_slope) {
-		// The contact pushes out along the surface normal by the distance along the ray, so a ray on a slope does not
-		// push its body sideways down the slope (support_B = support_A + |support_B - support_A| * n in Godot).
+		// The contact is along the surface normal, by the depth along the ray (support_B = support_A + depth * n in
+		// Godot, which only sees overlaps), so a ray on a slope does not push its body sideways down the slope. The depth
+		// stays signed, as in the contact along the ray above: a speculative hit within the margin is a gap, and its
+		// point on shape 2 must stay beyond the ray end, or the gap would count as a penetration.
 		contact_normal = surface_normal;
-		hit_point_on_2 = hit_point_on_1 + surface_normal * Math::abs(hit_depth);
+		hit_point_on_2 = hit_point_on_1 + surface_normal * hit_depth;
 	}
 
 	JPH::CollideShapeResult result(hit_point_on_1, hit_point_on_2, -contact_normal, hit_depth, p_sub_shape_id_creator1.GetID(), hit.mSubShapeID2, JPH::TransformedShape::sGetBodyID(p_collector.GetContext()));
