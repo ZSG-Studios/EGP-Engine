@@ -226,7 +226,7 @@ Size2 PopupMenu::_get_item_icon_size(int p_idx) const {
 
 	if (max_width > 0 && icon_size.width > max_width) {
 		icon_size.height = icon_size.height * max_width / icon_size.width;
-		icon_size.width = max_width;
+		icon_size.width = static_cast<real_t>(max_width);
 	}
 
 	return icon_size;
@@ -296,7 +296,7 @@ Size2 PopupMenu::_get_contents_minimum_size() const {
 	if (is_inside_tree()) {
 		int height_limit = get_usable_parent_rect().size.height;
 		if (minsize.height > height_limit) {
-			minsize.height = height_limit;
+			minsize.height = static_cast<real_t>(height_limit);
 		}
 	}
 
@@ -308,19 +308,19 @@ int PopupMenu::_get_item_height(int p_idx) const {
 	ERR_FAIL_INDEX_V(p_idx, items.size(), 0);
 
 	Size2 icon_size = _get_item_icon_size(p_idx);
-	int icon_height = icon_size.height;
+	int icon_height = static_cast<int>(icon_size.height);
 	if (items[p_idx].checkable_type && !items[p_idx].separator) {
 		icon_height = MAX(icon_height, MAX(theme_cache.checked->get_height(), theme_cache.radio_checked->get_height()));
 	}
 
-	int text_height = items[p_idx].text_buf->get_size().height;
+	int text_height = static_cast<int>(items[p_idx].text_buf->get_size().height);
 	if (text_height == 0 && !items[p_idx].separator) {
-		text_height = theme_cache.font->get_height(theme_cache.font_size);
+		text_height = static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
 	}
 
 	int separator_height = 0;
 	if (items[p_idx].separator) {
-		separator_height = MAX(theme_cache.separator_style->get_minimum_size().height, MAX(theme_cache.labeled_separator_left->get_minimum_size().height, theme_cache.labeled_separator_right->get_minimum_size().height));
+		separator_height = static_cast<int>(MAX(theme_cache.separator_style->get_minimum_size().height, MAX(theme_cache.labeled_separator_left->get_minimum_size().height, theme_cache.labeled_separator_right->get_minimum_size().height)));
 	}
 
 	return MAX(separator_height, MAX(text_height, icon_height));
@@ -451,7 +451,7 @@ void PopupMenu::_activate_submenu(int p_over, bool p_by_keyboard) {
 	}
 	// Set the mouse movement target line at the top and bottom points of the submenu vertical side abutting the parent menu.
 	if (is_active_submenu_left) {
-		active_submenu_target_line.push_back(Point2(submenu_popup->get_position().x + submenu_popup->get_size().x, submenu_popup->get_position().y));
+		active_submenu_target_line.push_back(Point2(static_cast<real_t>(submenu_popup->get_position().x + submenu_popup->get_size().x), static_cast<real_t>(submenu_popup->get_position().y)));
 	} else {
 		active_submenu_target_line.push_back(submenu_popup->get_position());
 	}
@@ -460,14 +460,14 @@ void PopupMenu::_activate_submenu(int p_over, bool p_by_keyboard) {
 	submenu_popup->clear_autohide_areas();
 	// Add an autohide area above the submenu item unless it's the top item.
 	// This avoids a narrow strip of area that can trigger the submenu to reload when reentering the parent item from the top.
-	const int y_to_item_top = item_top_y - panel_offset_start.y;
-	Rect2 top_rect = Rect2(this_rect.position.x, this_rect.position.y, this_size.width, y_to_item_top);
+	const int y_to_item_top = static_cast<int>(item_top_y - panel_offset_start.y);
+	Rect2 top_rect = Rect2(this_rect.position.x, this_rect.position.y, this_size.width, static_cast<real_t>(y_to_item_top));
 	if (active_submenu_index != 0) {
 		submenu_popup->add_autohide_area(top_rect);
 	}
 	// If there is an area below the submenu item, add an autohide area there unless it's the last item.
 	if (active_submenu_index != items.size() - 1) {
-		const int y_to_item_bottom = y_to_item_top + height_cache + theme_v_separation;
+		const int y_to_item_bottom = static_cast<int>(y_to_item_top + height_cache + theme_v_separation);
 		submenu_popup->add_autohide_area(Rect2(this_rect.position.x, this_rect.position.y + y_to_item_bottom, this_size.x, this_size.y - y_to_item_bottom));
 	}
 	queue_accessibility_update();
@@ -563,13 +563,13 @@ void PopupMenu::_input_from_window_internal(const Ref<InputEvent> &p_event) {
 				}
 				int search_from = mouse_over - 1;
 				if (search_from < 0) {
-					search_from = items.size() - 1;
+					search_from = static_cast<int>(items.size()) - 1;
 				}
 
 				bool match_found = _highlight_first_available_item(search_from, 0, true);
 				if (!match_found) {
 					// If the first item is not selectable, try re-searching from the end.
-					_highlight_first_available_item(items.size() - 1, search_from, true);
+					_highlight_first_available_item(static_cast<int>(items.size()) - 1, search_from, true);
 				}
 				if (match_found) {
 					control->grab_focus();
@@ -620,7 +620,7 @@ void PopupMenu::_input_from_window_internal(const Ref<InputEvent> &p_event) {
 	// Make the item area exclude shadows and the vertical margins and scrollbar.
 	Rect2 item_clickable_area = panel->get_global_rect();
 	if (scroll_container->get_v_scroll_bar()->is_visible_in_tree()) {
-		int scroll_width = scroll_container->get_v_scroll_bar()->get_size().width;
+		int scroll_width = static_cast<int>(scroll_container->get_v_scroll_bar()->get_size().width);
 		if (is_layout_rtl()) {
 			item_clickable_area.position.x += scroll_width;
 			item_clickable_area.size.width -= scroll_width;
@@ -853,7 +853,7 @@ void PopupMenu::_input_from_window_internal(const Ref<InputEvent> &p_event) {
 		}
 
 		if (touch_dragging) {
-			scroll_container->set_v_scroll(scroll_container->get_v_scroll() - relative.y);
+			scroll_container->set_v_scroll(static_cast<int>(scroll_container->get_v_scroll() - relative.y));
 		}
 	}
 
@@ -902,8 +902,8 @@ void PopupMenu::_input_from_window_internal(const Ref<InputEvent> &p_event) {
 }
 
 bool PopupMenu::_is_mouse_moving_toward_submenu(const Vector2 &p_relative, bool p_is_submenu_left, const Vector2 &p_mouse_position, const Vector<Point2> &p_active_submenu_target_line) const {
-	Vector2 top_target = (p_active_submenu_target_line[0] - p_mouse_position).rotated(p_is_submenu_left ? -Math::PI * 0.5 : Math::PI * 0.5);
-	Vector2 bottom_target = (p_active_submenu_target_line[1] - p_mouse_position).rotated(p_is_submenu_left ? Math::PI * 0.5 : -Math::PI * 0.5);
+	Vector2 top_target = (p_active_submenu_target_line[0] - p_mouse_position).rotated(static_cast<real_t>(p_is_submenu_left ? -Math::PI * 0.5 : Math::PI * 0.5));
+	Vector2 bottom_target = (p_active_submenu_target_line[1] - p_mouse_position).rotated(static_cast<real_t>(p_is_submenu_left ? Math::PI * 0.5 : -Math::PI * 0.5));
 	// The top_target vector is perpendicular to the vector between the mouse position and the top point of the submenu target line.
 	// The dot product is > 0 if the relative vector is +/- 90 degrees of the top_vector.
 	// The bottom_target vector is perpendicular to the vector between the mouse position and the bottom point of the submenu target line,
@@ -954,7 +954,7 @@ void PopupMenu::_mouse_over_update(const Point2 &p_over) {
 }
 
 void PopupMenu::_draw_items() {
-	control->set_custom_minimum_size(Size2(0, _get_items_total_height()));
+	control->set_custom_minimum_size(Size2(0, static_cast<real_t>(_get_items_total_height())));
 	RID ci = control->get_canvas_item();
 
 	// Space between the item content and the sides of popup menu.
@@ -1015,9 +1015,9 @@ void PopupMenu::_draw_items() {
 
 		Point2 item_ofs = ofs;
 		Size2 icon_size = _get_item_icon_size(i);
-		float h = _get_item_height(i);
+		float h = static_cast<float>(_get_item_height(i));
 		if ((active_submenu_index == -1 && i == mouse_over) || i == active_submenu_index) {
-			theme_cache.hover_style->draw(ci, Rect2(item_ofs + Point2(0, -theme_cache.v_separation / 2), Size2(display_width, h + theme_cache.v_separation)));
+			theme_cache.hover_style->draw(ci, Rect2(item_ofs + Point2(0, static_cast<real_t>(-theme_cache.v_separation / 2)), Size2(display_width, h + theme_cache.v_separation)));
 		}
 
 		String text = items[i].xl_text;
@@ -1026,28 +1026,28 @@ void PopupMenu::_draw_items() {
 		item_ofs.x += items[i].indent * theme_cache.indent;
 		if (items[i].separator) {
 			if (!text.is_empty() || items[i].icon.is_valid()) {
-				int content_size = items[i].text_buf->get_size().width + theme_cache.h_separation * 2;
+				int content_size = static_cast<int>(items[i].text_buf->get_size().width + theme_cache.h_separation * 2);
 				if (items[i].icon.is_valid()) {
-					content_size += icon_size.width + theme_cache.h_separation;
+					content_size = static_cast<int>(content_size + (icon_size.width + theme_cache.h_separation));
 				}
 
-				int content_center = display_width / 2;
+				int content_center = static_cast<int>(display_width / 2);
 				int content_left = content_center - content_size / 2;
 				int content_right = content_center + content_size / 2;
 				if (content_left > item_ofs.x) {
-					int sep_h = theme_cache.labeled_separator_left->get_minimum_size().height;
-					int sep_ofs = Math::floor((h - sep_h) / 2.0);
-					theme_cache.labeled_separator_left->draw(ci, Rect2(item_ofs + Point2(0, sep_ofs), Size2(MAX(0, content_left - item_ofs.x), sep_h)));
+					int sep_h = static_cast<int>(theme_cache.labeled_separator_left->get_minimum_size().height);
+					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+					theme_cache.labeled_separator_left->draw(ci, Rect2(item_ofs + Point2(0, static_cast<real_t>(sep_ofs)), Size2(MAX(0, content_left - item_ofs.x), static_cast<real_t>(sep_h))));
 				}
 				if (content_right < display_width) {
-					int sep_h = theme_cache.labeled_separator_right->get_minimum_size().height;
-					int sep_ofs = Math::floor((h - sep_h) / 2.0);
-					theme_cache.labeled_separator_right->draw(ci, Rect2(Point2(content_right, item_ofs.y + sep_ofs), Size2(MAX(0, display_width - content_right), sep_h)));
+					int sep_h = static_cast<int>(theme_cache.labeled_separator_right->get_minimum_size().height);
+					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+					theme_cache.labeled_separator_right->draw(ci, Rect2(Point2(static_cast<real_t>(content_right), item_ofs.y + sep_ofs), Size2(MAX(0, display_width - content_right), static_cast<real_t>(sep_h))));
 				}
 			} else {
-				int sep_h = theme_cache.separator_style->get_minimum_size().height;
-				int sep_ofs = Math::floor((h - sep_h) / 2.0);
-				theme_cache.separator_style->draw(ci, Rect2(item_ofs + Point2(0, sep_ofs), Size2(display_width, sep_h)));
+				int sep_h = static_cast<int>(theme_cache.separator_style->get_minimum_size().height);
+				int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+				theme_cache.separator_style->draw(ci, Rect2(item_ofs + Point2(0, static_cast<real_t>(sep_ofs)), Size2(display_width, static_cast<real_t>(sep_h))));
 			}
 		}
 
@@ -1069,27 +1069,27 @@ void PopupMenu::_draw_items() {
 			}
 
 			if (rtl) {
-				icon->draw(ci, Size2(control->get_size().width - item_ofs.x - icon->get_width(), item_ofs.y) + Point2(0, Math::floor((h - icon->get_height()) / 2.0)), icon_color);
+				icon->draw(ci, Size2(control->get_size().width - item_ofs.x - icon->get_width(), item_ofs.y) + Point2(0, Math::floor((h - icon->get_height()) / 2.0f)), icon_color);
 			} else {
-				icon->draw(ci, item_ofs + Point2(0, Math::floor((h - icon->get_height()) / 2.0)), icon_color);
+				icon->draw(ci, item_ofs + Point2(0, Math::floor((h - icon->get_height()) / 2.0f)), icon_color);
 			}
 		}
 
-		int separator_ofs = (display_width - items[i].text_buf->get_size().width) / 2;
+		int separator_ofs = static_cast<int>((display_width - items[i].text_buf->get_size().width) / 2);
 
 		// Icon
 		if (items[i].icon.is_valid()) {
-			const Point2 icon_offset = Point2(0, Math::floor((h - icon_size.height) / 2.0));
+			const Point2 icon_offset = Point2(0, Math::floor((h - icon_size.height) / 2.0f));
 			Point2 icon_pos;
 
 			if (items[i].separator) {
-				separator_ofs -= (icon_size.width + theme_cache.h_separation) / 2;
+				separator_ofs = static_cast<int>(separator_ofs - (icon_size.width + theme_cache.h_separation) / 2);
 
 				if (rtl) {
 					icon_pos = Size2(control->get_size().width - item_ofs.x - separator_ofs - icon_size.width, item_ofs.y);
 				} else {
-					icon_pos = item_ofs + Size2(separator_ofs, 0);
-					separator_ofs += icon_size.width + theme_cache.h_separation;
+					icon_pos = item_ofs + Size2(static_cast<real_t>(separator_ofs), 0);
+					separator_ofs = static_cast<int>(separator_ofs + (icon_size.width + theme_cache.h_separation));
 				}
 			} else {
 				const real_t check_w = (gutter_compact || !has_check_gutter) ? 0 : (check_max_w + theme_cache.h_separation);
@@ -1106,7 +1106,7 @@ void PopupMenu::_draw_items() {
 		// Submenu arrow on right hand side.
 		if (items[i].submenu) {
 			if (rtl) {
-				submenu->draw(ci, Point2(theme_cache.item_end_padding, item_ofs.y + Math::floor(h - submenu->get_height()) / 2), icon_color);
+				submenu->draw(ci, Point2(static_cast<real_t>(theme_cache.item_end_padding), item_ofs.y + Math::floor(h - submenu->get_height()) / 2), icon_color);
 			} else {
 				submenu->draw(ci, Point2(display_width - submenu->get_width() - theme_cache.item_end_padding, item_ofs.y + Math::floor(h - submenu->get_height()) / 2), icon_color);
 			}
@@ -1115,7 +1115,7 @@ void PopupMenu::_draw_items() {
 		// Text
 		if (items[i].separator) {
 			if (!text.is_empty()) {
-				Vector2 text_pos = Point2(separator_ofs, item_ofs.y + Math::floor((h - items[i].text_buf->get_size().y) / 2.0));
+				Vector2 text_pos = Point2(static_cast<real_t>(separator_ofs), item_ofs.y + Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
 
 				if (theme_cache.font_separator_outline_size > 0 && theme_cache.font_separator_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_separator_outline_size, theme_cache.font_separator_outline_color);
@@ -1134,13 +1134,13 @@ void PopupMenu::_draw_items() {
 				}
 			}
 			if (rtl) {
-				Vector2 text_pos = Size2(control->get_size().width - items[i].text_buf->get_size().width - item_ofs.x, item_ofs.y) + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0));
+				Vector2 text_pos = Size2(control->get_size().width - items[i].text_buf->get_size().width - item_ofs.x, item_ofs.y) + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
 				if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 				}
 				items[i].text_buf->draw(ci, text_pos, items[i].disabled ? theme_cache.font_disabled_color : (((active_submenu_index == -1 && i == mouse_over) || i == active_submenu_index) ? theme_cache.font_hover_color : theme_cache.font_color));
 			} else {
-				Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0));
+				Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
 				if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 				}
@@ -1151,11 +1151,11 @@ void PopupMenu::_draw_items() {
 		// Accelerator / Shortcut
 		if (items[i].accel != Key::NONE || (items[i].shortcut.is_valid() && items[i].shortcut->has_valid_event())) {
 			if (rtl) {
-				item_ofs.x = theme_cache.item_end_padding;
+				item_ofs.x = static_cast<real_t>(theme_cache.item_end_padding);
 			} else {
 				item_ofs.x = display_width - items[i].accel_text_buf->get_size().x - theme_cache.item_end_padding;
 			}
-			Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].accel_text_buf->get_size().y) / 2.0));
+			Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].accel_text_buf->get_size().y) / 2.0f));
 			if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 				items[i].accel_text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 			}
@@ -1163,8 +1163,8 @@ void PopupMenu::_draw_items() {
 		}
 
 		// Cache the item vertical offset from the first item and the height.
-		items.write[i]._ofs_cache = ofs.y;
-		items.write[i]._height_cache = h;
+		items.write[i]._ofs_cache = static_cast<int>(ofs.y);
+		items.write[i]._height_cache = static_cast<int>(h);
 
 		ofs.y += h;
 	}
@@ -1188,7 +1188,7 @@ void PopupMenu::_update_search_bar_visibility() {
 
 bool PopupMenu::_highlight_first_available_item(int p_from, int p_to, bool p_reversed) {
 	bool highlighted = false;
-	int to = p_to > -1 ? p_to : items.size();
+	int to = p_to > -1 ? p_to : static_cast<int>(items.size());
 
 	for (int i = p_from;
 			p_reversed ? (i >= to) : (i < to);
@@ -1266,7 +1266,7 @@ void PopupMenu::_filter_items(const String &p_query) {
 	}
 
 	FuzzySearch fuzzy;
-	fuzzy.set_max_results(search_candidates.size());
+	fuzzy.set_max_results(static_cast<int>(search_candidates.size()));
 	fuzzy.set_max_misses(search_bar_fuzzy_search_max_misses);
 	fuzzy.set_use_exact_tokens(!search_bar_fuzzy_search_enabled);
 
@@ -1500,9 +1500,9 @@ void PopupMenu::_notification(int p_what) {
 			}
 
 			Transform2D scroll_xform;
-			scroll_xform.set_origin(Vector2i(0, -scroll_container->get_v_scroll_bar()->get_value()));
+			scroll_xform.set_origin(Vector2i(0, static_cast<int32_t>(-scroll_container->get_v_scroll_bar()->get_value())));
 			AccessibilityServer::get_singleton()->update_set_transform(accessibility_scroll_element, scroll_xform);
-			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, get_size().x, scroll_container->get_v_scroll_bar()->get_max()));
+			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, static_cast<real_t>(get_size().x), static_cast<real_t>(scroll_container->get_v_scroll_bar()->get_max())));
 
 			float display_width = control->get_size().width;
 			Point2 ofs = scroll_container->get_global_position();
@@ -1525,7 +1525,7 @@ void PopupMenu::_notification(int p_what) {
 
 				Point2 item_ofs = ofs;
 				item_ofs.x += item.indent * theme_cache.indent;
-				float h = _get_item_height(i);
+				float h = static_cast<float>(_get_item_height(i));
 
 				if (item.accessibility_item_dirty || i == prev_mouse_over || i == mouse_over) {
 					switch (item.checkable_type) {
@@ -1635,7 +1635,7 @@ void PopupMenu::_notification(int p_what) {
 
 		case NOTIFICATION_WM_SIZE_CHANGED: {
 			if (is_visible()) {
-				const Vector2i offsets = Vector2i(panel->get_offset(SIDE_LEFT) - panel->get_offset(SIDE_RIGHT), panel->get_offset(SIDE_TOP) - panel->get_offset(SIDE_BOTTOM));
+				const Vector2i offsets = Vector2i(static_cast<int32_t>(panel->get_offset(SIDE_LEFT) - panel->get_offset(SIDE_RIGHT)), static_cast<int32_t>(panel->get_offset(SIDE_TOP) - panel->get_offset(SIDE_BOTTOM)));
 				// Check if the size actually changed.
 				if (pre_popup_rect.size + offsets != get_size()) {
 					// Play safe, and stick with the new size.
@@ -1660,7 +1660,7 @@ void PopupMenu::_notification(int p_what) {
 					return;
 				}
 
-				gamepad_event_delay_ms -= get_process_delta_time();
+				gamepad_event_delay_ms = static_cast<float>(gamepad_event_delay_ms - get_process_delta_time());
 				if (gamepad_event_delay_ms <= 0) {
 					if (input->is_action_pressed("ui_down")) {
 						gamepad_event_delay_ms = GAMEPAD_EVENT_REPEAT_RATE_MS + gamepad_event_delay_ms;
@@ -1701,7 +1701,7 @@ void PopupMenu::_notification(int p_what) {
 						gamepad_event_delay_ms = GAMEPAD_EVENT_REPEAT_RATE_MS + gamepad_event_delay_ms;
 						int search_from = mouse_over - 1;
 						if (search_from < 0) {
-							search_from = items.size() - 1;
+							search_from = static_cast<int>(items.size()) - 1;
 						}
 
 						bool match_found = false;
@@ -1719,7 +1719,7 @@ void PopupMenu::_notification(int p_what) {
 
 						if (!match_found) {
 							// If the first item is not selectable, try re-searching from the end.
-							for (int i = items.size() - 1; i >= search_from; i--) {
+							for (int i = static_cast<int>(items.size()) - 1; i >= search_from; i--) {
 								if (!items[i].separator && !items[i].disabled && items[i].visible) {
 									mouse_over = i;
 									play_theme_sound(theme_cache.focus_sound);
@@ -1816,7 +1816,7 @@ void PopupMenu::_notification(int p_what) {
 #define ITEM_SETUP_WITH_ACCEL(p_label, p_id, p_accel) \
 	item.text = p_label; \
 	item.xl_text = atr(p_label); \
-	item.id = p_id == -1 ? items.size() : p_id; \
+	item.id = p_id == -1 ? static_cast<int>(items.size()) : p_id; \
 	item.accel = p_accel;
 
 void PopupMenu::add_item(const String &p_label, int p_id, Key p_accel) {
@@ -1832,7 +1832,7 @@ void PopupMenu::add_item(const String &p_label, int p_id, Key p_accel) {
 		}
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1856,7 +1856,7 @@ void PopupMenu::add_icon_item(const Ref<Texture2D> &p_icon, const String &p_labe
 		nmenu->set_item_icon(global_menu, index, item.icon);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1880,7 +1880,7 @@ void PopupMenu::add_check_item(const String &p_label, int p_id, Key p_accel) {
 		nmenu->set_item_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1906,7 +1906,7 @@ void PopupMenu::add_icon_check_item(const Ref<Texture2D> &p_icon, const String &
 		nmenu->set_item_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1930,7 +1930,7 @@ void PopupMenu::add_radio_check_item(const String &p_label, int p_id, Key p_acce
 		nmenu->set_item_radio_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1956,7 +1956,7 @@ void PopupMenu::add_icon_radio_check_item(const Ref<Texture2D> &p_icon, const St
 		nmenu->set_item_radio_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1982,7 +1982,7 @@ void PopupMenu::add_multistate_item(const String &p_label, int p_max_states, int
 		nmenu->set_item_state(global_menu, index, item.state);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -1996,7 +1996,7 @@ void PopupMenu::add_multistate_item(const String &p_label, int p_max_states, int
 	_ref_shortcut(p_shortcut); \
 	item.text = p_shortcut->get_name(); \
 	item.xl_text = atr(item.text); \
-	item.id = p_id == -1 ? items.size() : p_id; \
+	item.id = p_id == -1 ? static_cast<int>(items.size()) : p_id; \
 	item.shortcut = p_shortcut; \
 	item.shortcut_is_global = p_global; \
 	item.allow_echo = p_allow_echo;
@@ -2020,7 +2020,7 @@ void PopupMenu::add_shortcut(const Ref<Shortcut> &p_shortcut, int p_id, bool p_g
 		}
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2050,7 +2050,7 @@ void PopupMenu::add_icon_shortcut(const Ref<Texture2D> &p_icon, const Ref<Shortc
 		nmenu->set_item_icon(global_menu, index, item.icon);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2080,7 +2080,7 @@ void PopupMenu::add_check_shortcut(const Ref<Shortcut> &p_shortcut, int p_id, bo
 		nmenu->set_item_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2112,7 +2112,7 @@ void PopupMenu::add_icon_check_shortcut(const Ref<Texture2D> &p_icon, const Ref<
 		nmenu->set_item_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2142,7 +2142,7 @@ void PopupMenu::add_radio_check_shortcut(const Ref<Shortcut> &p_shortcut, int p_
 		nmenu->set_item_radio_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2174,7 +2174,7 @@ void PopupMenu::add_icon_radio_check_shortcut(const Ref<Texture2D> &p_icon, cons
 		nmenu->set_item_radio_checkable(global_menu, index, true);
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -2201,7 +2201,7 @@ void PopupMenu::add_submenu_node_item(const String &p_label, PopupMenu *p_submen
 	Item item;
 	item.text = p_label;
 	item.xl_text = atr(p_label);
-	item.id = p_id == -1 ? items.size() : p_id;
+	item.id = p_id == -1 ? static_cast<int>(items.size()) : p_id;
 	item.accessibility_item_dirty = true;
 	item.submenu = p_submenu;
 	item.submenu_name = p_submenu->get_name();
@@ -2217,7 +2217,7 @@ void PopupMenu::add_submenu_node_item(const String &p_label, PopupMenu *p_submen
 		p_submenu->connect("popup_hide", callable_mp(this, &PopupMenu::_submenu_hidden));
 	}
 
-	_shape_item(items.size() - 1);
+	_shape_item(static_cast<int>(items.size()) - 1);
 	queue_accessibility_update();
 	control->queue_redraw();
 
@@ -3042,7 +3042,7 @@ int PopupMenu::get_focused_item() const {
 
 void PopupMenu::set_item_count(int p_count) {
 	ERR_FAIL_COND(p_count < 0);
-	int prev_size = items.size();
+	int prev_size = static_cast<int>(items.size());
 
 	if (prev_size == p_count) {
 		return;
@@ -3079,7 +3079,7 @@ void PopupMenu::set_item_count(int p_count) {
 }
 
 int PopupMenu::get_item_count() const {
-	return items.size();
+	return static_cast<int>(items.size());
 }
 
 void PopupMenu::scroll_to_item(int p_idx) {
@@ -3087,7 +3087,7 @@ void PopupMenu::scroll_to_item(int p_idx) {
 
 	// Calculate the position of the item relative to the visible area.
 	int item_y = items[p_idx]._ofs_cache;
-	int visible_height = scroll_container->get_size().height;
+	int visible_height = static_cast<int>(scroll_container->get_size().height);
 	int relative_y = item_y - scroll_container->get_v_scroll();
 
 	// If item is not fully visible, adjust scroll.
@@ -3294,7 +3294,7 @@ void PopupMenu::clear(bool p_free_submenus) {
 
 	if (global_menu.is_valid()) {
 		NativeMenu *nmenu = NativeMenu::get_singleton();
-		for (int i = items.size() - 1; i >= 0; i--) {
+		for (int i = static_cast<int>(items.size()) - 1; i >= 0; i--) {
 			Item &item = items.write[i];
 			if (item.submenu) {
 				item.submenu->unbind_global_menu();
@@ -3385,14 +3385,14 @@ bool PopupMenu::is_hide_on_multistate_item_selection() const {
 
 void PopupMenu::set_submenu_popup_delay(float p_time) {
 	if (p_time <= 0) {
-		p_time = 0.01;
+		p_time = 0.01f;
 	}
 	submenu_timer_popup_delay = p_time;
 	submenu_timer->set_wait_time(p_time);
 }
 
 float PopupMenu::get_submenu_popup_delay() const {
-	return submenu_timer->get_wait_time();
+	return static_cast<float>(submenu_timer->get_wait_time());
 }
 
 void PopupMenu::set_allow_search(bool p_allow) {

@@ -150,7 +150,7 @@ class PopupMenu : public Popup {
 	int submenu_mouse_exited_ticks_msec = -1;
 	bool mouse_movement_was_tested = false;
 	Point2 panel_offset_start;
-	float submenu_timer_popup_delay = 0.2;
+	float submenu_timer_popup_delay = 0.2f;
 	const float CLOSE_SUSPENDED_TIMER_DELAY = 0.5;
 	String _get_accel_text(const Item &p_item) const;
 	int _get_mouse_over(const Point2 &p_over) const;
@@ -199,7 +199,7 @@ class PopupMenu : public Popup {
 	PopupMenuItems *control = nullptr;
 
 	const float DEFAULT_GAMEPAD_EVENT_DELAY_MS = 0.5;
-	const float GAMEPAD_EVENT_REPEAT_RATE_MS = 1.0 / 20;
+	const float GAMEPAD_EVENT_REPEAT_RATE_MS = 1.0f / 20;
 	float gamepad_event_delay_ms = DEFAULT_GAMEPAD_EVENT_DELAY_MS;
 	bool joypad_event_process = false;
 
