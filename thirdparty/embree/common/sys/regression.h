@@ -13,6 +13,7 @@ namespace embree
   struct RegressionTest 
   { 
     RegressionTest (std::string name_) : name(name_) {}
+    virtual ~RegressionTest() = default;
     virtual bool run() = 0;
     std::string name;
   };

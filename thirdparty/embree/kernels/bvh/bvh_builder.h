@@ -22,6 +22,7 @@ namespace embree
         typedef FastAllocator::CachedAllocator Allocator;
       
         struct BVHNBuilderV {
+          virtual ~BVHNBuilderV() = default;
           NodeRef build(FastAllocator* allocator, BuildProgressMonitor& progress, PrimRef* prims, const PrimInfo& pinfo, GeneralBVHBuilder::Settings settings);
           virtual NodeRef createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) = 0;
         };
@@ -54,6 +55,7 @@ namespace embree
         typedef FastAllocator::CachedAllocator Allocator;
       
         struct BVHNBuilderV {
+          virtual ~BVHNBuilderV() = default;
           NodeRef build(FastAllocator* allocator, BuildProgressMonitor& progress, PrimRef* prims, const PrimInfo& pinfo, GeneralBVHBuilder::Settings settings);
           virtual NodeRef createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) = 0;
         };
@@ -88,6 +90,7 @@ namespace embree
         typedef FastAllocator::CachedAllocator Allocator;
       
         struct BVHNBuilderV {
+          virtual ~BVHNBuilderV() = default;
           NodeRecordMB build(FastAllocator* allocator, BuildProgressMonitor& progress, PrimRef* prims, const PrimInfo& pinfo, GeneralBVHBuilder::Settings settings, const BBox1f& timeRange);
           virtual NodeRecordMB createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) = 0;
         };

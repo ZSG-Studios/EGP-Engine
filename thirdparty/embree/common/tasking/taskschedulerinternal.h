@@ -36,6 +36,7 @@ namespace embree
 
     /*! virtual interface for all tasks */
     struct TaskFunction {
+      virtual ~TaskFunction() = default;
       virtual void execute() = 0;
     };
 

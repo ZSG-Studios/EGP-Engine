@@ -28,6 +28,7 @@ namespace embree
 
   /*! virtual interface for progress monitor class */
   struct BuildProgressMonitor {
+    virtual ~BuildProgressMonitor() = default;
     virtual void operator() (size_t dn) const = 0;
   };
 

@@ -7,6 +7,7 @@ namespace embree
 {
   /*! invokes the memory monitor callback */
   struct MemoryMonitorInterface {
+    virtual ~MemoryMonitorInterface() = default;
     virtual void memoryMonitor(ssize_t bytes, bool post) = 0;
   };
 

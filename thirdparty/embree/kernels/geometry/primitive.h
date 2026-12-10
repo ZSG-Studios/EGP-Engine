@@ -13,6 +13,8 @@ namespace embree
 {
   struct PrimitiveType
   {
+    virtual ~PrimitiveType() = default;
+
     /*! returns name of this primitive type */
     virtual const char* name() const = 0;
     

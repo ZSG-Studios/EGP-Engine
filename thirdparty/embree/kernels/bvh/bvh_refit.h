@@ -20,6 +20,7 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
 
       struct LeafBoundsInterface {
+        virtual ~LeafBoundsInterface() = default;
         virtual const BBox3fa leafBounds(NodeRef& ref) const = 0;
       };
 
