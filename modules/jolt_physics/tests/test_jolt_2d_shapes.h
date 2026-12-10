@@ -91,10 +91,10 @@ struct Contact {
 	Vector2 point_b;
 };
 
-inline Contact collide(ServerScope &p_scope, RID p_shape_a, const Transform2D &p_transform_a, RID p_shape_b, const Transform2D &p_transform_b, const Vector2 &p_motion_a = Vector2()) {
+inline Contact collide(ServerScope &p_scope, RID p_shape_a, const Transform2D &p_transform_a, RID p_shape_b, const Transform2D &p_transform_b, const Vector2 &p_motion_a = Vector2(), const Vector2 &p_motion_b = Vector2()) {
 	Vector2 results[16];
 	Contact contact;
-	contact.hit = p_scope.server->shape_collide(p_shape_a, p_transform_a, p_motion_a, p_shape_b, p_transform_b, Vector2(), results, 8, contact.count);
+	contact.hit = p_scope.server->shape_collide(p_shape_a, p_transform_a, p_motion_a, p_shape_b, p_transform_b, p_motion_b, results, 8, contact.count);
 	if (contact.count > 0) {
 		contact.point_a = results[0];
 		contact.point_b = results[1];
@@ -335,6 +335,19 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 
 		CHECK(is_near(scope.get_transform(body).get_origin().x, real_t(0.0), real_t(0.5)));
 	}
+
+	SUBCASE("A slide_on_slope ray within the contact margin of a slope does not push its body") {
+		// The ray ends 1 px above the slope, inside the speculative contact distance: a gap, not a penetration.
+		const real_t surface_y = real_t(100.0) - real_t(20.0) / Math::cos(real_t(Math::PI / 6.0));
+		const Vector2 start(real_t(0.0), surface_y - real_t(51.0));
+		scope.add_body(PS2DE::BODY_MODE_STATIC, slope_transform, slope_shape);
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), start), make_ray(scope, real_t(50.0), true));
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
+
+		scope.step(60);
+
+		CHECK(is_near(scope.get_transform(body).get_origin(), start, real_t(0.05)));
+	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH8 Automatic inertia uses Godot's 2D formulas") {
@@ -405,6 +418,34 @@ TEST_CASE("[Modules][JoltPhysics2D] Shape scale and motion in shape_collide") {
 		const Transform2D box_transform(real_t(0.0), Vector2(0, 40));
 		CHECK_FALSE(collide(scope, ray, Transform2D(), box, box_transform).hit);
 		CHECK(collide(scope, ray, Transform2D(), box, box_transform, Vector2(0, 25)).hit);
+	}
+
+	SUBCASE("A separation ray ignores the other shape's motion") {
+		// GodotCollisionSolver2D::solve_separation_ray takes only the ray's motion.
+		const RID ray = make_ray(scope, real_t(10.0), false);
+		const RID box = scope.rectangle(Vector2(50, 10));
+		const Transform2D box_transform(real_t(0.0), Vector2(0, 40));
+		CHECK_FALSE(collide(scope, ray, Transform2D(), box, box_transform, Vector2(), Vector2(0, -25)).hit);
+		CHECK_FALSE(collide(scope, box, box_transform, ray, Transform2D(), Vector2(0, -25)).hit);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Contacts stay in the plane when an overlap is deeper than the shapes are thick") {
+	ServerScope scope;
+
+	// The prisms are 2 m (200 px) thick. These boxes overlap by 300 px along X and 1000 px along Y, so the shortest way
+	// out of the 3D overlap would be along Z, through the prism caps.
+	const RID box = scope.rectangle(Vector2(500, 500));
+
+	Vector2 results[16];
+	int count = 0;
+	REQUIRE(scope.server->shape_collide(box, Transform2D(), Vector2(), box, Transform2D(real_t(0.0), Vector2(700, 0)), Vector2(), results, 8, count));
+	REQUIRE(count > 0);
+
+	for (int i = 0; i < count; i++) {
+		const Vector2 separation = results[i * 2 + 1] - results[i * 2 + 0];
+		CHECK(is_near(Math::abs(separation.x), real_t(300.0), real_t(1.0)));
+		CHECK(is_near(separation.y, real_t(0.0), real_t(1.0)));
 	}
 }
 

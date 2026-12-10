@@ -36,11 +36,14 @@
 #include "jolt_shape_2d.h"
 
 #include "core/math/math_funcs.h"
+#include "core/templates/local_vector.h"
 
 #include <Jolt/Physics/Collision/CollideShape.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/CollisionDispatch.h>
 #include <Jolt/Physics/Collision/ManifoldBetweenTwoFaces.h>
+
+#include <cfloat>
 
 namespace {
 
@@ -118,6 +121,187 @@ void add_result(const Vector2 &p_point_a, const Vector2 &p_point_b, Vector2 *r_r
 	r_results[min_depth_index * 2 + 1] = p_point_b;
 }
 
+// A penetration axis with a larger Z part than this is not a 2D contact.
+constexpr float MAX_AXIS_Z = 1.0e-3f;
+
+// Convergence tolerance, in metres, and iteration limit of the penetration search in the XY plane.
+constexpr float XY_PENETRATION_TOLERANCE = 1.0e-5f;
+constexpr int XY_PENETRATION_MAX_ITERATIONS = 32;
+
+// One side of a hit for the penetration search in the XY plane: a convex shape (through its support function) or one
+// triangle of a concave polygon, in world space.
+class XYSupport {
+	JPH::ConvexShape::SupportBuffer buffer;
+	const JPH::ConvexShape::Support *support = nullptr;
+	JPH::Mat44 transform = JPH::Mat44::sIdentity();
+	JPH::Shape::SupportingFace triangle;
+
+public:
+	XYSupport() = default;
+	// `support` points into `buffer`.
+	XYSupport(const XYSupport &) = delete;
+	XYSupport &operator=(const XYSupport &) = delete;
+
+	bool init(const PlacedShape &p_placed, const JPH::SubShapeID &p_sub_shape_id) {
+		switch (p_placed.shape->GetType()) {
+			case JPH::EShapeType::Convex: {
+				if (p_placed.shape->GetSubType() == JoltCustomShapeSubType::RAY_2D) {
+					return false;
+				}
+				const JPH::ConvexShape &convex = static_cast<const JPH::ConvexShape &>(*p_placed.shape);
+				support = convex.GetSupportFunction(JPH::ConvexShape::ESupportMode::IncludeConvexRadius, buffer, p_placed.scale);
+				transform = p_placed.center_of_mass_transform;
+				return true;
+			}
+			case JPH::EShapeType::Mesh: {
+				p_placed.shape->GetSupportingFace(p_sub_shape_id, JPH::Vec3::sAxisX(), p_placed.scale, p_placed.center_of_mass_transform, triangle);
+				return triangle.size() == 3;
+			}
+			default: {
+				return false;
+			}
+		}
+	}
+
+	// The point of this side furthest along `p_direction`, both in world space.
+	JPH::Vec3 get(JPH::Vec3Arg p_direction) const {
+		if (support != nullptr) {
+			return transform * support->GetSupport(transform.Multiply3x3Transposed(p_direction));
+		}
+
+		JPH::Vec3 best = triangle[0];
+		for (JPH::uint i = 1; i < triangle.size(); i++) {
+			if (triangle[i].Dot(p_direction) > best.Dot(p_direction)) {
+				best = triangle[i];
+			}
+		}
+		return best;
+	}
+};
+
+// A vertex of the Minkowski difference A - B, with the points of A and B that make it.
+struct DifferenceVertex {
+	JPH::Vec3 difference;
+	JPH::Vec3 on_a;
+	JPH::Vec3 on_b;
+};
+
+DifferenceVertex get_difference_vertex(const XYSupport &p_a, const XYSupport &p_b, JPH::Vec3Arg p_direction) {
+	DifferenceVertex vertex;
+	vertex.on_a = p_a.get(p_direction);
+	vertex.on_b = p_b.get(-p_direction);
+	vertex.on_a.SetZ(0.0f);
+	vertex.on_b.SetZ(0.0f);
+	vertex.difference = vertex.on_a - vertex.on_b;
+	return vertex;
+}
+
+// The shortest way out of an overlap of two 2D shapes, searched only in the XY plane: the expanding polygon algorithm
+// (EPA) in 2D on the Minkowski difference A - B, whose XY section is the difference of the shapes' 2D outlines because
+// every shape is a prism along Z. Returns false when the outlines do not overlap. On success `r_axis` is the direction
+// to move B out (Jolt's penetration axis) and the contact points satisfy on_a - on_b = depth * axis, as Jolt's do.
+bool find_penetration_xy(const XYSupport &p_a, const XYSupport &p_b, JPH::Vec3 &r_axis, JPH::Vec3 &r_on_a, JPH::Vec3 &r_on_b) {
+	// Start from eight directions around the plane; their supports form a convex polygon, counter-clockwise.
+	LocalVector<DifferenceVertex> polygon;
+	for (int i = 0; i < 8; i++) {
+		const float angle = static_cast<float>(i) * (JPH::JPH_PI / 4.0f);
+		const DifferenceVertex vertex = get_difference_vertex(p_a, p_b, JPH::Vec3(JPH::Cos(angle), JPH::Sin(angle), 0.0f));
+		if (polygon.is_empty() || ((vertex.difference - polygon[polygon.size() - 1].difference).LengthSq() > XY_PENETRATION_TOLERANCE * XY_PENETRATION_TOLERANCE && (vertex.difference - polygon[0].difference).LengthSq() > XY_PENETRATION_TOLERANCE * XY_PENETRATION_TOLERANCE)) {
+			polygon.push_back(vertex);
+		}
+	}
+
+	if (polygon.size() < 3) {
+		return false;
+	}
+
+	for (int iteration = 0; iteration < XY_PENETRATION_MAX_ITERATIONS; iteration++) {
+		// The edge closest to the origin, by signed distance (negative when the origin lies outside that edge).
+		uint32_t closest_edge = 0;
+		float closest_distance = FLT_MAX;
+		JPH::Vec3 closest_normal = JPH::Vec3::sZero();
+		for (uint32_t i = 0; i < polygon.size(); i++) {
+			const JPH::Vec3 edge = polygon[(i + 1) % polygon.size()].difference - polygon[i].difference;
+			const JPH::Vec3 normal = JPH::Vec3(edge.GetY(), -edge.GetX(), 0.0f).NormalizedOr(JPH::Vec3::sZero());
+			if (normal == JPH::Vec3::sZero()) {
+				continue;
+			}
+			const float distance = normal.Dot(polygon[i].difference);
+			if (distance < closest_distance) {
+				closest_distance = distance;
+				closest_normal = normal;
+				closest_edge = i;
+			}
+		}
+
+		if (closest_normal == JPH::Vec3::sZero()) {
+			return false;
+		}
+
+		const DifferenceVertex vertex = get_difference_vertex(p_a, p_b, closest_normal);
+		const bool converged = vertex.difference.Dot(closest_normal) - closest_distance < XY_PENETRATION_TOLERANCE;
+
+		if (converged || iteration == XY_PENETRATION_MAX_ITERATIONS - 1) {
+			if (closest_distance <= 0.0f) {
+				return false;
+			}
+
+			// The contact points: where the closest point of the edge to the origin lies between its two vertices.
+			const DifferenceVertex &start = polygon[closest_edge];
+			const DifferenceVertex &end = polygon[(closest_edge + 1) % polygon.size()];
+			const JPH::Vec3 edge = end.difference - start.difference;
+			const float fraction = JPH::Clamp((closest_normal * closest_distance - start.difference).Dot(edge) / edge.LengthSq(), 0.0f, 1.0f);
+			r_axis = closest_normal;
+			r_on_a = start.on_a + (end.on_a - start.on_a) * fraction;
+			r_on_b = start.on_b + (end.on_b - start.on_b) * fraction;
+			return true;
+		}
+
+		polygon.insert(closest_edge + 1, vertex);
+	}
+
+	return false;
+}
+
+// Jolt's own search may resolve an overlap along Z, through the prism caps, when the overlap in the plane is deeper than
+// the prisms are thick; then the contact has no depth in the plane. Puts every hit's axis and points in the XY plane:
+// a nearly planar axis is flattened, any other is searched again in the plane. Returns false when the outlines do not
+// overlap.
+bool make_hit_planar(const PlacedShape &p_placed_a, const PlacedShape &p_placed_b, JPH::CollideShapeResult &r_hit) {
+	const JPH::Vec3 axis = r_hit.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
+	if (Math::abs(axis.GetZ()) <= MAX_AXIS_Z) {
+		return true;
+	}
+
+	XYSupport support_a;
+	XYSupport support_b;
+	if (!support_a.init(p_placed_a, r_hit.mSubShapeID1) || !support_b.init(p_placed_b, r_hit.mSubShapeID2)) {
+		return true;
+	}
+
+	JPH::Vec3 axis_xy;
+	JPH::Vec3 on_a;
+	JPH::Vec3 on_b;
+	if (!find_penetration_xy(support_a, support_b, axis_xy, on_a, on_b)) {
+		return false;
+	}
+
+	r_hit.mPenetrationAxis = axis_xy;
+	r_hit.mPenetrationDepth = (on_a - on_b).Dot(axis_xy);
+	r_hit.mContactPointOn1 = on_a;
+	r_hit.mContactPointOn2 = on_b;
+
+	// The faces facing each other along the new axis, as Jolt's convex collision gathers them.
+	if (!r_hit.mShape1Face.empty() || !r_hit.mShape2Face.empty()) {
+		r_hit.mShape1Face.clear();
+		r_hit.mShape2Face.clear();
+		p_placed_a.shape->GetSupportingFace(r_hit.mSubShapeID1, p_placed_a.center_of_mass_transform.Multiply3x3Transposed(-axis_xy), p_placed_a.scale, p_placed_a.center_of_mass_transform, r_hit.mShape1Face);
+		p_placed_b.shape->GetSupportingFace(r_hit.mSubShapeID2, p_placed_b.center_of_mass_transform.Multiply3x3Transposed(axis_xy), p_placed_b.scale, p_placed_b.center_of_mass_transform, r_hit.mShape2Face);
+	}
+
+	return true;
+}
+
 } // namespace
 
 bool JoltShapeCollide2D::collide(const JoltShape2D &p_shape_a, const Transform2D &p_transform_a, const Vector2 &p_motion_a, const JoltShape2D &p_shape_b, const Transform2D &p_transform_b, const Vector2 &p_motion_b, Vector2 *r_results, int p_result_max, int &r_result_count) {
@@ -136,20 +320,23 @@ bool JoltShapeCollide2D::collide(const JoltShape2D &p_shape_a, const Transform2D
 	}
 
 	// Motion, as in GodotCollisionSolver2D: a convex shape is swept by its motion (the support function moves along it),
-	// and a separation ray grows by the part of the motion along it. Concave shapes and world boundaries keep still.
+	// and a separation ray grows by the part of the motion along it. Concave shapes and world boundaries keep still, and
+	// so does the other shape of a pair with a separation ray (solve_separation_ray takes only the ray's motion).
 	PlacedShape *placed[2] = { &placed_a, &placed_b };
 	const Vector2 motions[2] = { p_motion_a, p_motion_b };
 	const Transform2D *transforms[2] = { &p_transform_a, &p_transform_b };
 	JPH::Ref<JoltCustomRayShape2D> extended_rays[2];
 	JPH::Ref<JoltCustomMotionShape> motion_shapes[2];
 
+	const bool is_ray[2] = { placed_a.shape->GetSubType() == JoltCustomShapeSubType::RAY_2D, placed_b.shape->GetSubType() == JoltCustomShapeSubType::RAY_2D };
+
 	for (int i = 0; i < 2; i++) {
 		PlacedShape &shape = *placed[i];
-		if (motions[i] == Vector2() || shape.shape->GetType() != JPH::EShapeType::Convex) {
+		if (motions[i] == Vector2() || shape.shape->GetType() != JPH::EShapeType::Convex || (!is_ray[i] && is_ray[1 - i])) {
 			continue;
 		}
 
-		if (shape.shape->GetSubType() == JoltCustomShapeSubType::RAY_2D) {
+		if (is_ray[i]) {
 			const JoltCustomRayShape2D *ray = static_cast<const JoltCustomRayShape2D *>(shape.shape);
 			const Vector2 ray_axis = transforms[i]->columns[1];
 			const real_t ray_axis_length = ray_axis.length();
@@ -174,12 +361,17 @@ bool JoltShapeCollide2D::collide(const JoltShape2D &p_shape_a, const Transform2D
 	JPH::AllHitCollisionCollector<JPH::CollideShapeCollector> collector;
 	JPH::CollisionDispatch::sCollideShapeVsShape(placed_a.shape, placed_b.shape, placed_a.scale, placed_b.scale, placed_a.center_of_mass_transform, placed_b.center_of_mass_transform, JPH::SubShapeIDCreator(), JPH::SubShapeIDCreator(), settings, collector);
 
-	if (!collector.HadHit()) {
-		return false;
-	}
+	bool had_hit = false;
 
-	for (const JPH::CollideShapeResult &hit : collector.mHits) {
-		const JPH::Vec3 penetration_axis = hit.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
+	for (JPH::CollideShapeResult &hit : collector.mHits) {
+		if (!make_hit_planar(placed_a, placed_b, hit)) {
+			continue;
+		}
+		had_hit = true;
+
+		JPH::Vec3 penetration_axis = hit.mPenetrationAxis;
+		penetration_axis.SetZ(0.0f);
+		penetration_axis = penetration_axis.NormalizedOr(JPH::Vec3::sZero());
 
 		JPH::ContactPoints points_a;
 		JPH::ContactPoints points_b;
@@ -195,5 +387,5 @@ bool JoltShapeCollide2D::collide(const JoltShape2D &p_shape_a, const Transform2D
 		}
 	}
 
-	return true;
+	return had_hit;
 }
