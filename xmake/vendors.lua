@@ -9,7 +9,7 @@ for _, name in ipairs(names) do
         set_languages("c17", "cxx17")
         set_symbols("none")
         set_optimize("fast")
-        set_warnings("none")
+        -- No set_warnings: the bundled libraries get the same compiler warnings as the engine's own code.
         add_deps("egp-engine-generated")
         on_load(function (target)
             local config = import("core.project.config")
