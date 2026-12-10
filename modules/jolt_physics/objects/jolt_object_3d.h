@@ -42,6 +42,7 @@
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Collision/BroadPhase/BroadPhaseLayer.h>
 #include <Jolt/Physics/Collision/ObjectLayer.h>
+#include <Jolt/Physics/StateRecorder.h>
 
 class JoltArea3D;
 class JoltBody3D;
@@ -145,6 +146,12 @@ public:
 	virtual bool reports_contacts() const = 0;
 
 	virtual void pre_step(float) {}
+
+	// EGP rollback (PLAN-B 6.9, PLAN-C D4): adapter state Jolt's SaveState does not hold. Called only between steps, never
+	// while stepping or running callbacks. Refer to other objects by JPH::BodyID and SubShapeID only (never RID, ObjectID
+	// or pointers: the bytes feed the cross-platform state hash), write in a fixed order, and fire nothing on restore.
+	virtual void save_rollback_state(JPH::StateRecorder &) const {}
+	virtual bool restore_rollback_state(JPH::StateRecorder &) { return true; }
 
 	String to_string() const;
 };

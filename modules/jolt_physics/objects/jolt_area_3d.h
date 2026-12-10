@@ -247,6 +247,12 @@ public:
 	virtual bool has_custom_center_of_mass() const override { return false; }
 	virtual Vector3 get_center_of_mass_custom() const override { return Vector3(); }
 
+	// EGP rollback: the overlapped bodies and areas, keyed by Jolt body ID and sub-shape ID, with their reference counts
+	// and the events not yet reported, in sorted order. The bodies keep their own list of areas. Called only between
+	// steps; restoring reports nothing and changes nothing when the bytes cannot be read.
+	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
+	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
+
 	// Incorporates the value provided by `p_getter` into `p_value` according to the override mode `p_mode`.
 	// Returns true if further calls to this function should stop (i.e. value has been replaced entirely).
 	template <typename TValue, typename TGetter>

@@ -30,6 +30,7 @@
 
 #include "jolt_soft_body_3d.h"
 
+#include "../egp/jolt_rollback_io_3d.h"
 #include "../jolt_project_settings.h"
 #include "../misc/jolt_type_conversions.h"
 #include "../spaces/jolt_broad_phase_layer.h"
@@ -854,4 +855,20 @@ bool JoltSoftBody3D::is_vertex_pinned(int p_index) const {
 	const int physics_index = mesh_to_physics[p_index];
 
 	return pinned_vertices.has(physics_index);
+}
+
+void JoltSoftBody3D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	JoltRollbackIO3D::write_area_list(p_recorder, areas);
+}
+
+bool JoltSoftBody3D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	ERR_FAIL_COND_V(!in_space(), false);
+
+	LocalVector<JoltArea3D *> new_areas;
+	if (!JoltRollbackIO3D::read_area_list(p_recorder, *space, new_areas)) {
+		return false;
+	}
+
+	areas = new_areas;
+	return true;
 }

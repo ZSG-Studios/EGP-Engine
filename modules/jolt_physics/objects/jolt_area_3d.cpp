@@ -30,6 +30,7 @@
 
 #include "jolt_area_3d.h"
 
+#include "../egp/jolt_rollback_io_3d.h"
 #include "../misc/jolt_math_funcs.h"
 #include "../misc/jolt_type_conversions.h"
 #include "../shapes/jolt_shape_3d.h"
@@ -630,4 +631,217 @@ bool JoltArea3D::shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeI
 void JoltArea3D::call_queries() {
 	_flush_events(bodies_by_id, body_monitor_callback);
 	_flush_events(areas_by_id, area_monitor_callback);
+}
+
+namespace {
+
+uint64_t make_sort_key(uint32_t p_first, uint32_t p_second) {
+	return (static_cast<uint64_t>(p_first) << 32) | static_cast<uint64_t>(p_second);
+}
+
+uint32_t key_first(uint64_t p_key) {
+	return static_cast<uint32_t>(p_key >> 32);
+}
+
+uint32_t key_second(uint64_t p_key) {
+	return static_cast<uint32_t>(p_key & 0xffffffffu);
+}
+
+} // namespace
+
+void JoltArea3D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	struct ShapeIndexPairLess {
+		bool operator()(const ShapeIndexPair &p_lhs, const ShapeIndexPair &p_rhs) const {
+			return p_lhs.other != p_rhs.other ? p_lhs.other < p_rhs.other : p_lhs.self < p_rhs.self;
+		}
+	};
+
+	const auto write_index_pair = [&p_recorder](const ShapeIndexPair &p_pair) {
+		p_recorder.Write(static_cast<int32_t>(p_pair.other));
+		p_recorder.Write(static_cast<int32_t>(p_pair.self));
+	};
+
+	const auto save_overlaps = [&](const OverlapsById &p_overlaps) {
+		LocalVector<JPH::BodyID> ids;
+		ids.reserve(p_overlaps.size());
+		for (const KeyValue<JPH::BodyID, Overlap> &E : p_overlaps) {
+			ids.push_back(E.key);
+		}
+		ids.sort();
+
+		p_recorder.Write(ids.size());
+
+		for (const JPH::BodyID &id : ids) {
+			const Overlap &overlap = *p_overlaps.getptr(id);
+			JoltRollbackIO3D::write_body_id(p_recorder, id);
+
+			LocalVector<uint64_t> shape_keys;
+			shape_keys.reserve(overlap.shape_pairs.size());
+			for (const KeyValue<ShapeIDPair, ShapeIndexPair> &E : overlap.shape_pairs) {
+				shape_keys.push_back(make_sort_key(E.key.other.GetValue(), E.key.self.GetValue()));
+			}
+			shape_keys.sort();
+
+			p_recorder.Write(shape_keys.size());
+			for (const uint64_t key : shape_keys) {
+				JPH::SubShapeID other;
+				other.SetValue(key_first(key));
+				JPH::SubShapeID self;
+				self.SetValue(key_second(key));
+
+				JoltRollbackIO3D::write_sub_shape_id(p_recorder, other);
+				JoltRollbackIO3D::write_sub_shape_id(p_recorder, self);
+				write_index_pair(*overlap.shape_pairs.getptr(ShapeIDPair(other, self)));
+			}
+
+			LocalVector<ShapeIndexPair> ref_count_keys;
+			ref_count_keys.reserve(overlap.ref_counts.size());
+			for (const KeyValue<ShapeIndexPair, int> &E : overlap.ref_counts) {
+				ref_count_keys.push_back(E.key);
+			}
+			ref_count_keys.sort_custom<ShapeIndexPairLess>();
+
+			p_recorder.Write(ref_count_keys.size());
+			for (const ShapeIndexPair &indices : ref_count_keys) {
+				write_index_pair(indices);
+				p_recorder.Write(static_cast<int32_t>(*overlap.ref_counts.getptr(indices)));
+			}
+
+			// Events not yet reported keep the order they happened in.
+			p_recorder.Write(overlap.pending_added.size());
+			for (const ShapeIndexPair &indices : overlap.pending_added) {
+				write_index_pair(indices);
+			}
+
+			p_recorder.Write(overlap.pending_removed.size());
+			for (const ShapeIndexPair &indices : overlap.pending_removed) {
+				write_index_pair(indices);
+			}
+		}
+	};
+
+	save_overlaps(bodies_by_id);
+	save_overlaps(areas_by_id);
+}
+
+bool JoltArea3D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	ERR_FAIL_COND_V(!in_space(), false);
+
+	const auto read_index_pair = [&p_recorder](ShapeIndexPair &r_pair) {
+		int32_t other = -1;
+		int32_t self = -1;
+		p_recorder.Read(other);
+		p_recorder.Read(self);
+		r_pair = ShapeIndexPair(other, self);
+		return JoltRollbackIO3D::read_ok(p_recorder);
+	};
+
+	const auto read_index_pairs = [&](LocalVector<ShapeIndexPair> &r_pairs) {
+		uint32_t count = 0;
+		p_recorder.Read(count);
+		if (!JoltRollbackIO3D::read_ok(p_recorder)) {
+			return false;
+		}
+
+		for (uint32_t i = 0; i < count; i++) {
+			ShapeIndexPair indices;
+			if (!read_index_pair(indices)) {
+				return false;
+			}
+			r_pairs.push_back(indices);
+		}
+
+		return true;
+	};
+
+	const auto restore_overlaps = [&](OverlapsById &r_overlaps) {
+		uint32_t overlap_count = 0;
+		p_recorder.Read(overlap_count);
+		if (!JoltRollbackIO3D::read_ok(p_recorder)) {
+			return false;
+		}
+
+		for (uint32_t i = 0; i < overlap_count; i++) {
+			JPH::BodyID id;
+			if (!JoltRollbackIO3D::read_body_id(p_recorder, id) || r_overlaps.has(id)) {
+				return false;
+			}
+
+			const JoltObject3D *other_object = space->try_get_object(id);
+			if (other_object == nullptr) {
+				return false;
+			}
+
+			Overlap &overlap = r_overlaps[id];
+			overlap.rid = other_object->get_rid();
+			overlap.instance_id = other_object->get_instance_id();
+
+			uint32_t shape_pair_count = 0;
+			p_recorder.Read(shape_pair_count);
+			if (!JoltRollbackIO3D::read_ok(p_recorder)) {
+				return false;
+			}
+
+			for (uint32_t j = 0; j < shape_pair_count; j++) {
+				JPH::SubShapeID other;
+				JPH::SubShapeID self;
+				ShapeIndexPair indices;
+				if (!JoltRollbackIO3D::read_sub_shape_id(p_recorder, other) || !JoltRollbackIO3D::read_sub_shape_id(p_recorder, self) || !read_index_pair(indices)) {
+					return false;
+				}
+				overlap.shape_pairs.insert(ShapeIDPair(other, self), indices);
+			}
+
+			uint32_t ref_count_count = 0;
+			p_recorder.Read(ref_count_count);
+			if (!JoltRollbackIO3D::read_ok(p_recorder)) {
+				return false;
+			}
+
+			for (uint32_t j = 0; j < ref_count_count; j++) {
+				ShapeIndexPair indices;
+				int32_t ref_count = 0;
+				if (!read_index_pair(indices)) {
+					return false;
+				}
+				p_recorder.Read(ref_count);
+				if (!JoltRollbackIO3D::read_ok(p_recorder) || ref_count <= 0) {
+					return false;
+				}
+				overlap.ref_counts.insert(indices, ref_count);
+			}
+
+			if (!read_index_pairs(overlap.pending_added) || !read_index_pairs(overlap.pending_removed)) {
+				return false;
+			}
+		}
+
+		return true;
+	};
+
+	OverlapsById new_bodies_by_id;
+	OverlapsById new_areas_by_id;
+	if (!restore_overlaps(new_bodies_by_id) || !restore_overlaps(new_areas_by_id)) {
+		return false;
+	}
+
+	bodies_by_id = new_bodies_by_id;
+	areas_by_id = new_areas_by_id;
+
+	// Events of the discarded timeline are dropped; those still pending in the snapshot are reported at the next flush.
+	const auto has_pending_events = [](const OverlapsById &p_overlaps) {
+		for (const KeyValue<JPH::BodyID, Overlap> &E : p_overlaps) {
+			if (!E.value.pending_added.is_empty() || !E.value.pending_removed.is_empty()) {
+				return true;
+			}
+		}
+		return false;
+	};
+
+	_dequeue_call_queries();
+	if (has_pending_events(bodies_by_id) || has_pending_events(areas_by_id)) {
+		_enqueue_call_queries();
+	}
+
+	return true;
 }

@@ -30,6 +30,7 @@
 
 #include "jolt_body_3d.h"
 
+#include "../egp/jolt_rollback_io_3d.h"
 #include "../joints/jolt_joint_3d.h"
 #include "../jolt_project_settings.h"
 #include "../misc/jolt_math_funcs.h"
@@ -1349,4 +1350,70 @@ bool JoltBody3D::can_interact_with(const JoltSoftBody3D &p_other) const {
 
 bool JoltBody3D::can_interact_with(const JoltArea3D &p_other) const {
 	return p_other.can_interact_with(*this);
+}
+
+void JoltBody3D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	JoltRollbackIO3D::write_vector3(p_recorder, constant_force);
+	JoltRollbackIO3D::write_vector3(p_recorder, constant_torque);
+	JoltRollbackIO3D::write_vector3(p_recorder, linear_surface_velocity);
+	JoltRollbackIO3D::write_vector3(p_recorder, angular_surface_velocity);
+	JoltRollbackIO3D::write_transform(p_recorder, kinematic_transform);
+	JoltRollbackIO3D::write_vector3(p_recorder, total_gravity);
+	p_recorder.Write(total_linear_damp);
+	p_recorder.Write(total_angular_damp);
+	JoltRollbackIO3D::write_area_list(p_recorder, areas);
+}
+
+bool JoltBody3D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	ERR_FAIL_COND_V(!in_space(), false);
+
+	Vector3 new_constant_force;
+	Vector3 new_constant_torque;
+	Vector3 new_linear_surface_velocity;
+	Vector3 new_angular_surface_velocity;
+	Transform3D new_kinematic_transform;
+	Vector3 new_total_gravity;
+	float new_total_linear_damp = 0.0f;
+	float new_total_angular_damp = 0.0f;
+	LocalVector<JoltArea3D *> new_areas;
+
+	if (!JoltRollbackIO3D::read_vector3(p_recorder, new_constant_force) ||
+			!JoltRollbackIO3D::read_vector3(p_recorder, new_constant_torque) ||
+			!JoltRollbackIO3D::read_vector3(p_recorder, new_linear_surface_velocity) ||
+			!JoltRollbackIO3D::read_vector3(p_recorder, new_angular_surface_velocity) ||
+			!JoltRollbackIO3D::read_transform(p_recorder, new_kinematic_transform) ||
+			!JoltRollbackIO3D::read_vector3(p_recorder, new_total_gravity)) {
+		return false;
+	}
+
+	p_recorder.Read(new_total_linear_damp);
+	p_recorder.Read(new_total_angular_damp);
+	if (!JoltRollbackIO3D::read_ok(p_recorder) || !JoltRollbackIO3D::read_area_list(p_recorder, *space, new_areas)) {
+		return false;
+	}
+
+	constant_force = new_constant_force;
+	constant_torque = new_constant_torque;
+	linear_surface_velocity = new_linear_surface_velocity;
+	angular_surface_velocity = new_angular_surface_velocity;
+	kinematic_transform = new_kinematic_transform;
+	total_gravity = new_total_gravity;
+	total_linear_damp = new_total_linear_damp;
+	total_angular_damp = new_total_angular_damp;
+	areas = new_areas;
+
+	has_point_gravity = false;
+	for (const JoltArea3D *area : areas) {
+		if (area->is_point_gravity()) {
+			has_point_gravity = true;
+			break;
+		}
+	}
+
+	// The next step recomputes gravity and damping from the restored areas, as after a change of the default area.
+	uint16_t stale_count = space->get_default_area_changed_count();
+	stale_count--;
+	default_area_changed_count = stale_count;
+
+	return true;
 }

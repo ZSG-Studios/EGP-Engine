@@ -42,6 +42,7 @@
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/SoftBody/SoftBodyContactListener.h>
+#include <Jolt/Physics/StateRecorder.h>
 
 class JoltArea3D;
 class JoltBody3D;
@@ -156,6 +157,11 @@ public:
 
 	void pre_step();
 	void post_step();
+
+	// EGP rollback: the area overlaps of bodies, areas and soft bodies, by Jolt IDs only and in sorted order. Called
+	// between steps only; restoring dispatches and queues no area events.
+	void save_rollback_state(JPH::StateRecorder &p_recorder) const;
+	bool restore_rollback_state(JPH::StateRecorder &p_recorder);
 
 #ifdef DEBUG_ENABLED
 	const PackedVector3Array &get_debug_contacts() const { return debug_contacts; }

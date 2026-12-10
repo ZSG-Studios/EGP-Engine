@@ -30,6 +30,7 @@
 
 #include "jolt_contact_listener_3d.h"
 
+#include "../egp/jolt_rollback_io_3d.h"
 #include "../jolt_project_settings.h"
 #include "../misc/jolt_type_conversions.h"
 #include "../objects/jolt_area_3d.h"
@@ -583,4 +584,65 @@ void JoltContactListener3D::post_step() {
 	_flush_contacts();
 	_flush_area_soft_body_events();
 	_flush_area_body_events();
+}
+
+void JoltContactListener3D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	const auto save_pairs = [&p_recorder](const HashSet<JPH::SubShapeIDPair, ShapePairHasher> &p_pairs) {
+		LocalVector<JPH::SubShapeIDPair> sorted;
+		sorted.reserve(p_pairs.size());
+		for (const JPH::SubShapeIDPair &shape_pair : p_pairs) {
+			sorted.push_back(shape_pair);
+		}
+		sorted.sort();
+
+		p_recorder.Write(sorted.size());
+		for (const JPH::SubShapeIDPair &shape_pair : sorted) {
+			JoltRollbackIO3D::write_shape_pair(p_recorder, shape_pair);
+		}
+	};
+
+	save_pairs(area_overlaps);
+	save_pairs(area_soft_body_overlaps);
+}
+
+bool JoltContactListener3D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	ERR_FAIL_COND_V_MSG(space->is_stepping(), false, "Jolt Physics 3D contact state can't be restored while the space is stepping.");
+
+	const auto read_pairs = [&p_recorder](HashSet<JPH::SubShapeIDPair, ShapePairHasher> &r_pairs) {
+		uint32_t count = 0;
+		p_recorder.Read(count);
+		if (!JoltRollbackIO3D::read_ok(p_recorder)) {
+			return false;
+		}
+
+		for (uint32_t i = 0; i < count; i++) {
+			JPH::SubShapeIDPair shape_pair;
+			if (!JoltRollbackIO3D::read_shape_pair(p_recorder, shape_pair)) {
+				return false;
+			}
+			r_pairs.insert(shape_pair);
+		}
+
+		return true;
+	};
+
+	HashSet<JPH::SubShapeIDPair, ShapePairHasher> new_area_overlaps;
+	HashSet<JPH::SubShapeIDPair, ShapePairHasher> new_area_soft_body_overlaps;
+	if (!read_pairs(new_area_overlaps) || !read_pairs(new_area_soft_body_overlaps)) {
+		return false;
+	}
+
+	// Nothing collected during a step may survive into the restored state.
+	const MutexLock lock(ThreadLocals::instances_mutex);
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		tl.manifolds.clear();
+		tl.area_enters.clear();
+		tl.area_exits.clear();
+		tl.area_soft_body_overlaps.clear();
+	}
+
+	area_overlaps = new_area_overlaps;
+	area_soft_body_overlaps = new_area_soft_body_overlaps;
+
+	return true;
 }

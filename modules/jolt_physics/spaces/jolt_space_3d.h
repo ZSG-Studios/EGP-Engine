@@ -133,6 +133,8 @@ public:
 
 	JoltPhysicsDirectSpaceState3D *get_direct_state();
 
+	JoltContactListener3D *get_contact_listener() const { return contact_listener; }
+
 	JoltArea3D *get_default_area() const { return default_area; }
 	void set_default_area(JoltArea3D *p_area) { default_area = p_area; }
 

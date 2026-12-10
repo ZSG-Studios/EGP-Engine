@@ -179,4 +179,9 @@ public:
 	void apply_vertex_force(int p_index, const Vector3 &p_force);
 	void apply_central_impulse(const Vector3 &p_impulse);
 	void apply_central_force(const Vector3 &p_force);
+
+	// EGP rollback: the areas the soft body is in, by Jolt body ID and in the order it applies them. Jolt's SaveState holds
+	// the vertices. Called only between steps; restoring fires no callbacks and wakes nothing.
+	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
+	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
 };

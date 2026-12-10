@@ -309,4 +309,10 @@ public:
 	virtual bool can_interact_with(const JoltBody3D &p_other) const override;
 	virtual bool can_interact_with(const JoltSoftBody3D &p_other) const override;
 	virtual bool can_interact_with(const JoltArea3D &p_other) const override;
+
+	// EGP rollback: constant force and torque, the kinematic target, the surface velocities, the areas the body is in
+	// (by Jolt body ID, in the order it applies them) and the gravity and damping they give. Called only between steps;
+	// restoring fires no callbacks, wakes nothing and changes nothing when the bytes cannot be read.
+	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
+	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
 };
