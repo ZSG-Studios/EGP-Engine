@@ -33,13 +33,12 @@
 #include "core/templates/hash_map.h"
 #include "core/templates/list.h"
 
-// Whether an LRUCache has a BeforeEvict callback. Matching the null pointer by partial specialization
-// avoids comparing a function's address with nullptr, which is always true when a function is given.
-template <typename TKey, typename TData, void (*F)(TKey &, TData &)>
-struct LRUCacheHasBeforeEvict : std::true_type {};
-
+// Whether an LRUCache has a BeforeEvict callback. The callback is compared as a function parameter,
+// not as the address of a named function, whose comparison with nullptr is always true (GCC -Waddress).
 template <typename TKey, typename TData>
-struct LRUCacheHasBeforeEvict<TKey, TData, nullptr> : std::false_type {};
+constexpr bool lru_cache_has_before_evict(void (*p_callback)(TKey &, TData &)) {
+	return p_callback != nullptr;
+}
 
 template <typename TKey, typename TData, typename Hasher = HashMapHasherDefault, typename Comparator = HashMapComparatorDefault<TKey>, void (*BeforeEvict)(TKey &, TData &) = nullptr>
 class _WARN_UNUSED_ LRUCache {
@@ -68,7 +67,7 @@ public:
 		Element n = _list.push_front(Pair(p_key, p_value));
 
 		if (e) {
-			if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
+			if constexpr (lru_cache_has_before_evict<TKey, TData>(BeforeEvict)) {
 				BeforeEvict((*e)->get().key, (*e)->get().data);
 			}
 			_list.erase(*e);
@@ -78,7 +77,7 @@ public:
 
 		while (_map.size() > capacity) {
 			Element d = _list.back();
-			if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
+			if constexpr (lru_cache_has_before_evict<TKey, TData>(BeforeEvict)) {
 				BeforeEvict(d->get().key, d->get().data);
 			}
 			_map.erase(d->get().key);
@@ -133,7 +132,7 @@ public:
 			capacity = p_capacity;
 			while (_map.size() > capacity) {
 				Element d = _list.back();
-				if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
+				if constexpr (lru_cache_has_before_evict<TKey, TData>(BeforeEvict)) {
 					BeforeEvict(d->get().key, d->get().data);
 				}
 				_map.erase(d->get().key);
