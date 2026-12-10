@@ -34,11 +34,159 @@ TEST_FORCE_LINK(test_text_server)
 
 #ifdef TOOLS_ENABLED
 
+#include "core/templates/local_vector.h"
 #include "core/variant/typed_array.h"
 #include "editor/themes/builtin_fonts.gen.h"
 #include "servers/text/text_server.h"
 
 namespace TestTextServer {
+
+// Orders graphemes by their first character.
+struct CompareStart {
+	bool operator()(const Vector2i &p_a, const Vector2i &p_b) const { return p_a.x < p_b.x; }
+};
+
+// Shapes a base character followed by 300 copies of a combining mark, then three short words. The base's cluster has more glyphs
+// than Glyph::count's 8 bits hold, so it is split into graphemes of at most 255 glyphs. Every glyph must be kept, and each grapheme
+// must have its own characters, so that nothing done once per grapheme (a break insert, a justification insert, a caret) repeats.
+static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_font_data, int64_t p_font_size, char32_t p_base, char32_t p_mark, const String &p_word, bool p_rtl) {
+	constexpr int MARKS = 300;
+	constexpr int CLUSTER_END = 1 + MARKS; // The cluster holds the characters [0, CLUSTER_END).
+
+	RID font1 = p_ts->create_font();
+	p_ts->font_set_data_ptr(font1, p_font_data, p_font_size);
+	Array font = { font1 };
+	const int64_t mark_index = p_ts->font_get_glyph_index(font1, 16, p_mark, 0);
+
+	String text = String::chr(p_base);
+	for (int j = 0; j < MARKS; j++) {
+		text += String::chr(p_mark);
+	}
+	for (int j = 0; j < 3; j++) {
+		text += " ";
+		text += p_word;
+	}
+
+	RID ctx = p_ts->create_shaped_text();
+	REQUIRE_OR_RETURN(ctx != RID(), "Creating text buffer failed.");
+	REQUIRE_OR_RETURN(p_ts->shaped_text_add_string(ctx, text, font, 16), "Adding text to the buffer failed.");
+
+	// Walking forward by count steps from head to head to the end; walking back from each grapheme's end finds its head.
+	const auto check_walks = [](const Glyph *p_glyphs, int p_size) {
+		int pos = 0;
+		for (int steps = 0; pos < p_size && steps < p_size; steps++) {
+			CHECK_MESSAGE(p_glyphs[pos].count >= 1, "A grapheme head counts no glyphs.");
+			if (p_glyphs[pos].count == 0) {
+				break;
+			}
+			pos += p_glyphs[pos].count;
+		}
+		CHECK_MESSAGE(pos == p_size, "Walking the graphemes forward by count did not reach the end.");
+		int end = p_size;
+		while (end > 0) {
+			int head = end - 1;
+			while (head > 0 && p_glyphs[head].count == 0) {
+				head--;
+			}
+			CHECK_MESSAGE(head + p_glyphs[head].count == end, "Walking back did not find the grapheme's head.");
+			if (head + p_glyphs[head].count != end) {
+				break;
+			}
+			end = head;
+		}
+	};
+
+	// The cluster's glyphs are all there, in graphemes that share no character and together cover the cluster exactly. Returns the
+	// number of the cluster's glyphs, and in r_inner_start the start of a grapheme inside the cluster.
+	const auto check_cluster = [&](const Glyph *p_glyphs, int p_size, int &r_inner_start) {
+		int cluster_glyphs = 0;
+		int marks = 0;
+		LocalVector<Vector2i> parts; // Each grapheme's [start, end).
+		for (int j = 0; j < p_size; j++) {
+			if (p_glyphs[j].start >= CLUSTER_END) {
+				continue;
+			}
+			CHECK_MESSAGE((p_glyphs[j].flags & TextServer::GRAPHEME_IS_VIRTUAL) == 0, "A virtual glyph was put in the cluster.");
+			cluster_glyphs++;
+			if (p_glyphs[j].index == mark_index) {
+				marks++;
+			}
+			if (p_glyphs[j].count > 0) {
+				parts.push_back(Vector2i(p_glyphs[j].start, p_glyphs[j].end));
+				for (int k = j + 1; k < j + p_glyphs[j].count && k < p_size; k++) {
+					CHECK_MESSAGE((p_glyphs[k].start == p_glyphs[j].start && p_glyphs[k].end == p_glyphs[j].end), "A glyph's characters differ from its grapheme head's.");
+				}
+			}
+		}
+		CHECK_MESSAGE(marks >= MARKS - 1, "Glyphs of the combining marks were dropped.");
+		CHECK_MESSAGE(parts.size() >= 2, "The long cluster should be split into several graphemes.");
+		parts.sort_custom<CompareStart>();
+		int expected_start = 0;
+		for (const Vector2i &part : parts) {
+			CHECK_MESSAGE(part.x == expected_start, "The graphemes' characters overlap or leave a gap.");
+			CHECK_MESSAGE(part.y > part.x, "A grapheme has no characters.");
+			expected_start = part.y;
+		}
+		CHECK_MESSAGE(expected_start == CLUSTER_END, "The graphemes do not end where the cluster ends.");
+		r_inner_start = parts.size() >= 2 ? parts[1].x : 0;
+		return cluster_glyphs;
+	};
+
+	int gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
+	REQUIRE_OR_RETURN(gl_size > 255, "The cluster should shape to more than 255 glyphs.");
+	int inner_start = 0;
+	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
+	const int cluster_glyphs = check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start);
+	CHECK_MESSAGE(cluster_glyphs > 255, "The cluster should hold more than 255 glyphs.");
+	check_walks(p_ts->shaped_text_sort_logical(ctx), gl_size);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, inner_start) == cluster_glyphs);
+
+	// The caret at the cluster's start is at its outer edge, and the one where the second grapheme starts lies inside the cluster.
+	const double width = p_ts->shaped_text_get_width(ctx);
+	const double start_x = p_ts->shaped_text_get_carets(ctx, 0).l_caret.position.x;
+	const double end_x = p_ts->shaped_text_get_carets(ctx, CLUSTER_END).t_caret.position.x;
+	const double inner_x = p_ts->shaped_text_get_carets(ctx, inner_start).l_caret.position.x;
+	CAPTURE(width);
+	CAPTURE(start_x);
+	CAPTURE(end_x);
+	CAPTURE(inner_x);
+	CAPTURE(inner_start);
+	CHECK(Math::abs(start_x - (p_rtl ? width : 0.0)) < 1.0);
+	CHECK(MIN(start_x, end_x) <= inner_x);
+	CHECK(inner_x <= MAX(start_x, end_x));
+
+	// Hit-testing moves one way across the line.
+	int64_t previous = p_rtl ? INT64_MAX : -1;
+	for (int step = 0; step <= 200; step++) {
+		const int64_t pos = p_ts->shaped_text_hit_test_position(ctx, width * step / 200.0);
+		if (p_rtl) {
+			CHECK_MESSAGE(pos <= previous, "Hit-testing moved back across a right-to-left line.");
+		} else {
+			CHECK_MESSAGE(pos >= previous, "Hit-testing moved back across a left-to-right line.");
+		}
+		previous = pos;
+	}
+
+	// Line breaking succeeds, inserts nothing into the cluster, and makes no empty line.
+	CHECK(p_ts->shaped_text_update_breaks(ctx));
+	const PackedInt32Array lines = p_ts->shaped_text_get_line_breaks(ctx, 1.0);
+	CHECK_MESSAGE(lines.size() >= 4, "The narrow width should wrap the text.");
+	for (int j = 0; j + 1 < lines.size(); j += 2) {
+		CHECK_MESSAGE(lines[j] < lines[j + 1], "Line breaking made an empty line.");
+	}
+	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
+	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
+	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start) == cluster_glyphs);
+
+	// Justification widens the spaces between the words and inserts nothing into the cluster.
+	p_ts->shaped_text_fit_to_width(ctx, width * 2.0, TextServer::JUSTIFICATION_WORD_BOUND | TextServer::JUSTIFICATION_KASHIDA);
+	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
+	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
+	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start) == cluster_glyphs);
+
+	p_ts->free_rid(ctx);
+	p_ts->free_rid(font1);
+}
 
 TEST_SUITE("[TextServer]") {
 	TEST_CASE("[TextServer] Init, font loading and shaping") {
@@ -985,55 +1133,12 @@ TEST_SUITE("[TextServer]") {
 					continue;
 				}
 
-				RID font1 = ts->create_font();
-				ts->font_set_data_ptr(font1, _font_Inter_Regular, _font_Inter_Regular_size);
-				Array font = { font1 };
-
-				// One base character with 300 combining acute accents: a single cluster of about 300 glyphs, more than Glyph::count's
-				// 8 bits hold. It must be split into graphemes of at most 255 glyphs, or a count wraps and loops stepping by it stall.
-				String test = U"a";
-				for (int j = 0; j < 300; j++) {
-					test += U"́";
+				// Left to right: "a" with 300 combining acute accents.
+				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U'a', U'\u0301', U"xy", false);
+				if (ts->has_feature(TextServer::FEATURE_BIDI_LAYOUT)) {
+					// Right to left: beh with 300 fathas.
+					check_long_cluster(ts, _font_Vazirmatn_Regular, _font_Vazirmatn_Regular_size, U'\u0628', U'\u064E', U"\u0628\u0628", true);
 				}
-
-				RID ctx = ts->create_shaped_text();
-				CHECK_FALSE_MESSAGE(ctx == RID(), "Creating text buffer failed.");
-				bool ok = ts->shaped_text_add_string(ctx, test, font, 16);
-				CHECK_FALSE_MESSAGE(!ok, "Adding text to the buffer failed.");
-
-				const Glyph *glyphs = ts->shaped_text_get_glyphs(ctx);
-				const int gl_size = static_cast<int>(ts->shaped_text_get_glyph_count(ctx));
-				CHECK_MESSAGE(gl_size > 255, "The cluster should shape to more than 255 glyphs.");
-
-				// Walking by count reaches the end in at most gl_size steps, and every head counts 1 to 255 glyphs.
-				int cluster_glyphs = 0;
-				int head_sum = 0;
-				int heads = 0;
-				int pos = 0;
-				for (int steps = 0; pos < gl_size && steps < gl_size; steps++) {
-					CHECK_MESSAGE(glyphs[pos].count >= 1, "A grapheme head counts no glyphs.");
-					CHECK_MESSAGE(glyphs[pos].count <= 255, "A grapheme head counts more than 255 glyphs.");
-					if (glyphs[pos].count == 0) {
-						break;
-					}
-					if (glyphs[pos].start == 0) {
-						head_sum += glyphs[pos].count;
-						heads++;
-					}
-					pos += glyphs[pos].count;
-				}
-				CHECK_MESSAGE(pos == gl_size, "Walking the graphemes by count did not reach the end.");
-				for (int j = 0; j < gl_size; j++) {
-					if (glyphs[j].start == 0) {
-						cluster_glyphs++;
-					}
-				}
-				CHECK_MESSAGE(cluster_glyphs > 255, "The base character's cluster should hold more than 255 glyphs.");
-				CHECK_MESSAGE(heads >= 2, "The long cluster should be split into several graphemes.");
-				CHECK_MESSAGE(head_sum == cluster_glyphs, "The graphemes' counts should sum to the cluster's glyph count.");
-
-				ts->free_rid(ctx);
-				ts->free_rid(font1);
 			}
 		}
 

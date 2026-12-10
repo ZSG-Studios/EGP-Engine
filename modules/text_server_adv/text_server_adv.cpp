@@ -7179,20 +7179,54 @@ _FORCE_INLINE_ int TextServerAdvanced::_find_span(ShapedTextDataAdvanced *p_sd, 
 	return static_cast<int>(p_span_start);
 }
 
-// Marks the glyphs [p_head, p_end) of one cluster as its grapheme. Glyph::count is 8-bit and part of the extension ABI, so a cluster
-// of more than 255 glyphs (for example a base character with hundreds of combining marks) is split into consecutive graphemes of at
-// most 255 glyphs, each a head with the cluster's start, end and flags. The count can then never wrap to 0, which would stall every
-// loop that steps by it. EGP departs from upstream here: the caret can stop inside such a cluster.
+// Marks the glyphs [p_head, p_end) of one cluster, which all have the cluster's start and end, as its grapheme. Glyph::count is 8-bit
+// and part of the extension ABI, so a cluster of more than 255 glyphs (for example a base character with hundreds of combining marks)
+// would wrap the count, stalling every loop that steps by it. Such a cluster is split into consecutive graphemes of at most 255
+// glyphs, and each gets its own part of the cluster's characters, in logical order and in proportion to its glyphs, so every glyph is
+// kept and no two graphemes share a start or an end. A caret or a line break can then stop between them, inside the cluster.
+// HarfBuzz reverses right-to-left runs, so there the first graphemes in the buffer hold the last characters. Only a cluster with
+// fewer characters than graphemes, which takes a font that shapes one character into hundreds of glyphs, leaves its graphemes
+// sharing the cluster's start and end.
 static void _set_grapheme_heads(Glyph *p_glyphs, unsigned int p_head, unsigned int p_end, bool p_rtl, bool p_valid) {
 	constexpr unsigned int MAX_GRAPHEME_GLYPHS = UINT8_MAX;
-	for (unsigned int head = p_head; head < p_end; head += MAX_GRAPHEME_GLYPHS) {
-		const unsigned int left = p_end - head;
-		p_glyphs[head].count = static_cast<uint8_t>(left < MAX_GRAPHEME_GLYPHS ? left : MAX_GRAPHEME_GLYPHS);
+	const unsigned int glyphs = p_end - p_head;
+	const unsigned int graphemes = (glyphs + MAX_GRAPHEME_GLYPHS - 1) / MAX_GRAPHEME_GLYPHS;
+	const int cluster_start = p_glyphs[p_head].start;
+	const int cluster_end = p_glyphs[p_head].end;
+	const int64_t chars = static_cast<int64_t>(cluster_end) - static_cast<int64_t>(cluster_start);
+	const bool own_chars = graphemes > 1 && chars >= static_cast<int64_t>(graphemes);
+
+	// Graphemes are walked in logical order; each takes the characters [part_start, part_end). A part starts where the one before it
+	// ended, holds at least one character and leaves at least one to each part after it.
+	int part_start = cluster_start;
+	for (unsigned int logical = 0; logical < graphemes; logical++) {
+		const unsigned int buffer_index = p_rtl ? graphemes - 1 - logical : logical;
+		const unsigned int head = p_head + buffer_index * MAX_GRAPHEME_GLYPHS;
+		const unsigned int count = MIN(p_end - head, MAX_GRAPHEME_GLYPHS);
+
+		int part_end = cluster_end;
+		if (own_chars && logical + 1 < graphemes) {
+			// Glyphs of this grapheme and the ones logically before it.
+			const unsigned int offset = p_rtl ? glyphs - (head - p_head) : head - p_head + count;
+			int64_t split = static_cast<int64_t>(cluster_start) + chars * static_cast<int64_t>(offset) / static_cast<int64_t>(glyphs);
+			split = MAX(split, static_cast<int64_t>(part_start) + 1);
+			split = MIN(split, static_cast<int64_t>(cluster_end) - static_cast<int64_t>(graphemes - 1 - logical));
+			part_end = static_cast<int>(split);
+		}
+
+		p_glyphs[head].count = static_cast<uint8_t>(count);
 		if (p_rtl) {
 			p_glyphs[head].flags |= TextServer::GRAPHEME_IS_RTL;
 		}
 		if (p_valid) {
 			p_glyphs[head].flags |= TextServer::GRAPHEME_IS_VALID;
+		}
+		if (own_chars) {
+			for (unsigned int j = head; j < head + count; j++) {
+				p_glyphs[j].start = part_start;
+				p_glyphs[j].end = part_end;
+			}
+			part_start = part_end;
 		}
 	}
 }
