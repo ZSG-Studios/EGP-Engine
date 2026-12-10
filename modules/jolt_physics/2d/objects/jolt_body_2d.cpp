@@ -386,9 +386,17 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 	bool rigid_moved = false;
 	if (is_rigid() && in_space()) {
 		const Transform2D current = get_transform_scaled();
-		// A zero scale counts as a move, so _decompose below still warns about it.
+		// A scale the body still holds counts as a move, since this set drops it, as upstream's orthonormalized transform
+		// differs then. A body keeps its scale through set_mode until it is integrated awake, so a static body made rigid
+		// can hold one. The stored part is orthonormal, up to rounding, for any transform set while rigid.
+		const Vector2 linear_x = get_transform_linear().columns[0];
+		const Vector2 linear_y = get_transform_linear().columns[1];
+		const bool scale_held = !Math::is_equal_approx(linear_x.length_squared(), real_t(1.0)) || !Math::is_equal_approx(linear_y.length_squared(), real_t(1.0)) || !Math::is_zero_approx(linear_x.dot(linear_y));
+		// A transform _decompose warns about counts as a move, so the warning is still given. It tests the orthonormalized
+		// transform, so only a zero column or parallel columns count, not a small scale.
+		const bool invalid = Math::is_zero_approx(godot_transform.determinant());
 		const real_t determinant = p_transform.determinant();
-		rigid_moved = Math::is_zero_approx(determinant) || p_transform.get_origin() != current.get_origin() || JoltMath2D::get_rotation(p_transform) != JoltMath2D::get_rotation(current) || (determinant < real_t(0.0)) != (current.determinant() < real_t(0.0));
+		rigid_moved = scale_held || invalid || p_transform.get_origin() != current.get_origin() || JoltMath2D::get_rotation(p_transform) != JoltMath2D::get_rotation(current) || (determinant < real_t(0.0)) != (current.determinant() < real_t(0.0));
 		if (!rigid_moved) {
 			// Nothing is rebuilt or moved: a rebuilt shape would wake the body, and the pose put back through the centre of
 			// mass could move it by an ulp.
