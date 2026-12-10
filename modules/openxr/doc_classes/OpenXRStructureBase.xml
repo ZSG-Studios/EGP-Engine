@@ -13,6 +13,8 @@
 			<return type="int" />
 			<param index="0" name="next" type="int" />
 			<description>
+				Override this to provide the OpenXR structure stored by this object. Called by [method get_header]. [param next] is the pointer that this structure's [code]next[/code] field must point to: the header of the structure chained through [member next] if one is set, otherwise the value passed to [method get_header]. Return the address of a populated OpenXR structure whose first member is its [code]XrStructureType[/code], or [code]0[/code] if no structure should be provided. The returned memory must stay valid as long as this object exists.
+				If this method is not overridden, [param next] is returned unchanged.
 			</description>
 		</method>
 		<method name="get_header">

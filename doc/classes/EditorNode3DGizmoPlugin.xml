@@ -17,6 +17,8 @@
 			<param index="1" name="handle_id" type="int" />
 			<param index="2" name="secondary" type="bool" />
 			<description>
+				Override this method to prepare for editing a handle of [param gizmo]. It is called once when the user clicks on the handle [param handle_id] in the 3D viewport, before [method _get_handle_value] is requested and before the first call to [method _set_handle]. Use it, for example, to store the initial state the drag is computed from. Called for this plugin's gizmos when the [EditorNode3DGizmo] does not override [method EditorNode3DGizmo._begin_handle_action].
+				The [param secondary] argument is [code]true[/code] when the edited handle is secondary (see [method EditorNode3DGizmo.add_handles] for more information).
 			</description>
 		</method>
 		<method name="_can_be_hidden" qualifiers="virtual const">

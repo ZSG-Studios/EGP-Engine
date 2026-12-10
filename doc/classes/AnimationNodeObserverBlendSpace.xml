@@ -4,6 +4,7 @@
 		Observer for events from [AnimationNodeBlendSpace1D] and [AnimationNodeBlendSpace2D] instances.
 	</brief_description>
 	<description>
+		Assign an instance of this class to the [code]observer[/code] parameter of an [AnimationNodeBlendSpace1D] or [AnimationNodeBlendSpace2D] in an [AnimationTree] (for example [code]parameters/BlendSpace/observer[/code]) to receive [signal closest_point_changed] when the blend point nearest to the blend position changes.
 	</description>
 	<tutorials>
 	</tutorials>

@@ -178,28 +178,40 @@
 	</methods>
 	<constants>
 		<constant name="EXPORT_ALL_RESOURCES" value="0" enum="ExportFilter">
+			Export all resources in the project.
 		</constant>
 		<constant name="EXPORT_SELECTED_SCENES" value="1" enum="ExportFilter">
+			Export only the selected scenes (see [method get_files_to_export]) and their dependencies, plus autoloads and their dependencies. Selected files that are not scenes are ignored.
 		</constant>
 		<constant name="EXPORT_SELECTED_RESOURCES" value="2" enum="ExportFilter">
+			Export only the selected resources (see [method get_files_to_export]) and their dependencies, plus autoloads and their dependencies.
 		</constant>
 		<constant name="EXCLUDE_SELECTED_RESOURCES" value="3" enum="ExportFilter">
+			Export all resources in the project except the selected ones (see [method get_files_to_export]).
 		</constant>
 		<constant name="EXPORT_CUSTOMIZED" value="4" enum="ExportFilter">
+			Export as a dedicated server. Each file and folder can be given its own [enum FileExportMode] (see [method get_customized_files]), and [method is_dedicated_server] returns [code]true[/code].
 		</constant>
 		<constant name="MODE_FILE_NOT_CUSTOMIZED" value="0" enum="FileExportMode">
+			No export mode is set for this file or folder; it inherits the mode of its parent folder.
 		</constant>
 		<constant name="MODE_FILE_STRIP" value="1" enum="FileExportMode">
+			Export the file with its visuals stripped: resources are replaced by placeholders created with their [code]create_placeholder()[/code] method when they provide one, such as [method Texture2D.create_placeholder].
 		</constant>
 		<constant name="MODE_FILE_KEEP" value="2" enum="FileExportMode">
+			Export the file unchanged.
 		</constant>
 		<constant name="MODE_FILE_REMOVE" value="3" enum="FileExportMode">
+			Do not export the file.
 		</constant>
 		<constant name="MODE_SCRIPT_TEXT" value="0" enum="ScriptExportMode">
+			Export script files as text. This mode is saved with the preset, but no script language in this engine build reads it.
 		</constant>
 		<constant name="MODE_SCRIPT_BINARY_TOKENS" value="1" enum="ScriptExportMode">
+			Export script files as binary tokens. This mode is saved with the preset, but no script language in this engine build reads it.
 		</constant>
 		<constant name="MODE_SCRIPT_BINARY_TOKENS_COMPRESSED" value="2" enum="ScriptExportMode">
+			Export script files as compressed binary tokens. This mode is saved with the preset, but no script language in this engine build reads it.
 		</constant>
 	</constants>
 </class>

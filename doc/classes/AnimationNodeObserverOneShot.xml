@@ -4,6 +4,7 @@
 		Observer for events from [AnimationNodeOneShot] instances.
 	</brief_description>
 	<description>
+		Assign an instance of this class to the [code]observer[/code] parameter of an [AnimationNodeOneShot] in an [AnimationTree] (for example [code]parameters/OneShot/observer[/code]) to receive signals when the one-shot starts, finishes fading in, starts fading out and finishes.
 	</description>
 	<tutorials>
 	</tutorials>

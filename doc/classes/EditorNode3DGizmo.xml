@@ -14,6 +14,9 @@
 			<param index="0" name="id" type="int" />
 			<param index="1" name="secondary" type="bool" />
 			<description>
+				Override this method to prepare for editing a handle. It is called once when the user clicks on the handle [param id] in the 3D viewport, before [method _get_handle_value] is requested and before the first call to [method _set_handle]. Use it, for example, to store the initial state the drag is computed from.
+				The [param secondary] argument is [code]true[/code] when the edited handle is secondary (see [method add_handles] for more information).
+				If this method is not overridden, the call is forwarded to [method EditorNode3DGizmoPlugin._begin_handle_action] of the gizmo's plugin.
 			</description>
 		</method>
 		<method name="_commit_handle" qualifiers="virtual">

@@ -4,6 +4,7 @@
 		GLTFTexture represents a texture in a glTF file.
 	</brief_description>
 	<description>
+		GLTFTexture is a data structure representing an entry of the glTF [code]"textures"[/code] array. It pairs an image, see [member src_image], with an optional [GLTFTextureSampler], see [member sampler]. Materials refer to textures by their index in [method GLTFState.get_textures].
 	</description>
 	<tutorials>
 		<link title="Runtime file loading and saving">$DOCS_URL/tutorials/io/runtime_file_loading_and_saving.html</link>

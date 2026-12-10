@@ -104,20 +104,28 @@
 	</methods>
 	<constants>
 		<constant name="INTERNAL_IMPORT_CATEGORY_NODE" value="0" enum="InternalImportCategory">
+			Category for options and processing that apply to every node of the imported scene. In [method _internal_process], [code]node[/code] is the node being processed and [code]resource[/code] is [code]null[/code].
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_MESH_3D_NODE" value="1" enum="InternalImportCategory">
+			Category for options and processing that apply to mesh instance nodes ([ImporterMeshInstance3D]) of the imported scene. In [method _internal_process], [code]node[/code] is the mesh instance node and [code]resource[/code] is [code]null[/code].
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_MESH" value="2" enum="InternalImportCategory">
+			Category for options and processing that apply to mesh resources. In [method _internal_process], [code]resource[/code] is the [ImporterMesh], [code]node[/code] is a mesh instance node that uses it, and [code]base_node[/code] is [code]null[/code].
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_MATERIAL" value="3" enum="InternalImportCategory">
+			Category for options and processing that apply to materials. In [method _internal_process], [code]resource[/code] is the [Material] and [code]node[/code] is the node that uses it.
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_ANIMATION" value="4" enum="InternalImportCategory">
+			Category for options and processing that apply to animations. In [method _internal_process], [code]resource[/code] is the [Animation] and [code]node[/code] is the [AnimationPlayer] that contains it.
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_ANIMATION_NODE" value="5" enum="InternalImportCategory">
+			Category for options and processing that apply to [AnimationPlayer] nodes of the imported scene. In [method _internal_process], [code]node[/code] is the [AnimationPlayer] and [code]resource[/code] is [code]null[/code].
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_SKELETON_3D_NODE" value="6" enum="InternalImportCategory">
+			Category for options and processing that apply to [Skeleton3D] nodes of the imported scene. In [method _internal_process], [code]node[/code] is the [Skeleton3D] and [code]resource[/code] is [code]null[/code].
 		</constant>
 		<constant name="INTERNAL_IMPORT_CATEGORY_MAX" value="7" enum="InternalImportCategory">
+			Represents the size of the [enum InternalImportCategory] enum.
 		</constant>
 	</constants>
 </class>

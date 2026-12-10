@@ -33,6 +33,7 @@
 			This action provides a [Vector2] value and can be bound to embedded trackpads and joysticks.
 		</constant>
 		<constant name="OPENXR_ACTION_POSE" value="3" enum="ActionType">
+			This action provides a pose (position and orientation), such as the grip or aim pose of a controller. Each frame, the pose is set on the matching [XRControllerTracker] under the name of the action and can be read with [method XRPositionalTracker.get_pose].
 		</constant>
 	</constants>
 </class>
