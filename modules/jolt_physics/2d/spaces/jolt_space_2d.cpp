@@ -49,6 +49,12 @@
 
 namespace {
 
+struct JoltObjectByBodyID2D {
+	bool operator()(const JoltObject2D &p_a, const JoltObject2D &p_b) const {
+		return p_a.get_jolt_id() < p_b.get_jolt_id();
+	}
+};
+
 // Puts the solver's contacts back in the XY plane (PLAN-B 12, deep in-plane overlap). Shapes are prisms along Z, so a
 // pair that overlaps in the plane by more than the prisms are thick is resolved through their caps, along Z, and
 // nothing would push the bodies apart in 2D. Hits whose axis is in the plane pass straight through; the others are
@@ -86,7 +92,8 @@ public:
 		JPH::CollideShapeResult hit = p_hit;
 		const JPH::Vec3 axis = hit.mPenetrationAxis;
 
-		if (Math::abs(axis.GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z * axis.Length()) {
+		// The same test as JoltPlanarHit2D::make_planar, so a zero axis counts as planar too.
+		if (Math::abs(axis.NormalizedOr(JPH::Vec3::sZero()).GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z) {
 			hit.mPenetrationAxis.SetZ(0.0f);
 		} else {
 			JPH::TransformedShape leaf1;
@@ -330,12 +337,18 @@ void JoltSpace2D::step(float p_step) {
 }
 
 void JoltSpace2D::call_queries() {
+	// Bodies are queued by the activation listener on worker threads, so the queue order differs between runs. The
+	// queues are sorted by BodyID first, which is the same on every run (PLAN-B D9). Objects are still taken one at a
+	// time, so a callback that frees or queues an object leaves the queue valid; an object queued by a callback is added
+	// at the end, in the order the sorted callbacks queued it.
+	body_call_queries_list.sort_custom<JoltObjectByBodyID2D>();
 	while (body_call_queries_list.first()) {
 		JoltBody2D *body = body_call_queries_list.first()->self();
 		body_call_queries_list.remove(body_call_queries_list.first());
 		body->call_queries();
 	}
 
+	area_call_queries_list.sort_custom<JoltObjectByBodyID2D>();
 	while (area_call_queries_list.first()) {
 		JoltArea2D *area = area_call_queries_list.first()->self();
 		area_call_queries_list.remove(area_call_queries_list.first());
