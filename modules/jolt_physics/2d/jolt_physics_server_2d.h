@@ -91,6 +91,8 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 public:
 	explicit JoltPhysicsServer2D(bool p_on_separate_thread = false);
 	~JoltPhysicsServer2D();
+	JoltPhysicsServer2D(const JoltPhysicsServer2D &) = delete;
+	JoltPhysicsServer2D &operator=(const JoltPhysicsServer2D &) = delete;
 
 	static JoltPhysicsServer2D *get_singleton() { return singleton; }
 
@@ -304,7 +306,7 @@ public:
 	bool is_active() const { return active; }
 	bool is_on_separate_thread() const { return on_separate_thread; }
 
-	// EGP extras kept from the Box2D server (PLAN-B 6.9, PLAN-C D4), bound for scripts and C#. Scripts reach them
+	// EGP extras (PLAN-B 6.9, PLAN-C D4), bound for scripts and C#. Scripts reach them
 	// through the Engine singleton "JoltPhysicsServer2D" (the "PhysicsServer2D" singleton is a PhysicsServer2DWrapMT),
 	// and must call them on the server's thread.
 	PackedByteArray space_snapshot(RID p_space);

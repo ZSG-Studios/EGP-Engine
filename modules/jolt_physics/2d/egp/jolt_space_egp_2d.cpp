@@ -124,7 +124,7 @@ void JoltSpaceEgp2D::post_step(JoltSpace2D &p_space) {
 
 	poses_before_step.clear();
 
-	// Jolt's active list is not in a fixed order; body IDs follow creation order (PLAN-B D9).
+	// Jolt's active list is not in a fixed order; BodyID order is the same on every run of the same simulation (PLAN-B D9).
 	moved.sort();
 
 	Array events;

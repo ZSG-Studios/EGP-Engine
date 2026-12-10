@@ -1,3 +1,20 @@
+	// Bodies before areas, in the order `save_state` wrote them.
+	for (const bool areas : { false, true }) {
+		for (const JPH::BodyID &id : bodies) {
+			JoltObject2D *object = p_space.try_get_object(id);
+			if ((object != nullptr && object->is_area()) != areas) {
+				continue;
+			}
+
+			JPH::BodyID saved_id;
+			adapter_recorder.Read(saved_id);
+			ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
+
+			if (object != nullptr) {
+				ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
+			}
+		}
+	}
 /**************************************************************************/
 /*  jolt_rollback_2d.cpp                                                  */
 /**************************************************************************/
@@ -230,14 +247,22 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 	p_space.get_physics_system().SaveState(jolt_recorder, JPH::EStateRecorderState::All);
 	r_state.jolt = jolt_recorder.GetData();
 
-	// Each object's state is preceded by its body ID, so a restore can check it is reading the right object.
+	// Each object's state is preceded by its body ID, so a restore can check it is reading the right object. Bodies
+	// come before areas: an area's restore rewrites the area lists of the bodies it overlaps.
 	JPH::StateRecorderImpl adapter_recorder;
 
-	for (const JPH::BodyID &id : r_state.bodies) {
-		adapter_recorder.Write(id);
+	for (const bool areas : { false, true }) {
+		for (const JPH::BodyID &id : r_state.bodies) {
+			const JoltObject2D *object = p_space.try_get_object(id);
+			if ((object != nullptr && object->is_area()) != areas) {
+				continue;
+			}
 
-		if (const JoltObject2D *object = p_space.try_get_object(id)) {
-			object->save_rollback_state(adapter_recorder);
+			adapter_recorder.Write(id);
+
+			if (object != nullptr) {
+				object->save_rollback_state(adapter_recorder);
+			}
 		}
 	}
 

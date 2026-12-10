@@ -96,6 +96,15 @@ inline LocalVector<RID> build_rollback_scene(ServerScope &p_scope, RID &r_area) 
 	return bodies;
 }
 
+inline Vector<int> contact_counts(ServerScope &p_scope, const LocalVector<RID> &p_bodies) {
+	Vector<int> counts;
+	for (const RID &body : p_bodies) {
+		PhysicsDirectBodyState2D *state = p_scope.server->body_get_direct_state(body);
+		counts.push_back(state != nullptr ? state->get_contact_count() : -1);
+	}
+	return counts;
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, and the restore fires nothing") {
 	ServerScope scope;
 	JoltPhysicsServer2D *jolt = jolt_server();
@@ -104,6 +113,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, 
 	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
 	for (const RID &body : bodies) {
 		scope.server->body_set_state_sync_callback(body, callable_mp_static(&count_state_sync));
+		scope.server->body_set_max_contacts_reported(body, 4);
 	}
 
 	scope.step(30);
@@ -112,9 +122,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, 
 	REQUIRE_FALSE(snapshot.is_empty());
 	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 
+	area_monitor_calls = 0;
 	scope.step(120);
+	const int area_calls_in_first_run = area_monitor_calls;
 	const uint64_t hash_after_first_run = jolt->space_get_state_hash(scope.space);
 	const uint32_t bodies_after_first_run = hash_body_states(scope, bodies);
+	const PackedByteArray snapshot_after_first_run = jolt->space_snapshot(scope.space);
+	const Vector<int> contacts_after_first_run = contact_counts(scope, bodies);
 
 	CHECK(hash_after_first_run != hash_at_snapshot);
 
@@ -127,10 +141,41 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, 
 	CHECK(state_sync_calls == 0);
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 
+	CHECK(jolt->space_snapshot(scope.space) == snapshot);
+
 	scope.step(120);
 
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_after_first_run);
 	CHECK(hash_body_states(scope, bodies) == bodies_after_first_run);
+	CHECK(jolt->space_snapshot(scope.space) == snapshot_after_first_run);
+	CHECK_MESSAGE(area_monitor_calls == area_calls_in_first_run, "The replay reports the same area overlaps.");
+	CHECK_MESSAGE(area_calls_in_first_run > 0, "The circles pass through the area.");
+	CHECK_MESSAGE(contact_counts(scope, bodies) == contacts_after_first_run, "The replay reports the same contacts.");
+
+	scope.server->free_rid(area);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP1b A restore brings back the server's own body state") {
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	RID area;
+	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
+	const RID pushed = bodies[bodies.size() - 1];
+	scope.step(10);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	const Vector2 force = scope.server->body_get_constant_force(pushed);
+	const real_t torque = scope.server->body_get_constant_torque(pushed);
+
+	scope.server->body_set_constant_force(pushed, Vector2(-40, 0));
+	scope.server->body_set_constant_torque(pushed, real_t(2.0));
+	scope.step(10);
+
+	CHECK(jolt->space_restore(scope.space, snapshot));
+	CHECK(scope.server->body_get_constant_force(pushed) == force);
+	CHECK(scope.server->body_get_constant_torque(pushed) == torque);
+	CHECK(jolt->space_snapshot(scope.space) == snapshot);
 
 	scope.server->free_rid(area);
 }

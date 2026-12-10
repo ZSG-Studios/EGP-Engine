@@ -5,7 +5,7 @@
 	</brief_description>
 	<description>
 		The 2D physics server built on Jolt Physics, registered as [code]"Jolt Physics"[/code] and the 2D default. Every body is locked to the XY plane.
-		Besides the [PhysicsServer2D] methods it has the extras EGP kept from its Box2D server: snapshots for rollback, a manual step, a state hash for replay checks, move events and per-body user data. The [PhysicsServer2D] singleton is a thread-safe wrapper that does not have them, so get this server with [code]Engine.get_singleton("JoltPhysicsServer2D")[/code], and call these methods on the physics server's thread (the main thread unless [member ProjectSettings.physics/2d/run_on_separate_thread] is on).
+		Besides the [PhysicsServer2D] methods it has EGP extras: snapshots for rollback, a manual step, a state hash for replay checks, move events and per-body user data. The [PhysicsServer2D] singleton is a thread-safe wrapper that does not have them, so get this server with [code]Engine.get_singleton("JoltPhysicsServer2D")[/code], and call these methods on the physics server's thread (the main thread unless [member ProjectSettings.physics/2d/run_on_separate_thread] is on).
 		[b]Note:[/b] [method PhysicsServer2D.free_rid] called from another thread, from a physics callback or during a step does not free at once: the free waits until the callbacks of the current physics frame (or [method space_step]) have run.
 	</description>
 	<tutorials>
@@ -30,7 +30,7 @@
 			<return type="Array" />
 			<param index="0" name="space" type="RID" />
 			<description>
-				Returns the bodies that the last step of [param space] moved, as a flat array of pairs: each body's user data (see [method body_set_user_data]) followed by its [Transform2D]. Bodies are listed in the order they were created; static bodies and areas are left out. Moving a body by setting its transform is not a move event.
+				Returns the bodies that the last step of [param space] moved, as a flat array of pairs: each body's user data (see [method body_set_user_data]) followed by its [Transform2D]. Bodies are listed in the order of their Jolt body IDs, which is the same on every run of the same simulation; static bodies and areas are left out. Moving a body by setting its transform is not a move event.
 			</description>
 		</method>
 		<method name="space_get_state_hash">
@@ -46,14 +46,14 @@
 			<param index="1" name="snapshot" type="PackedByteArray" />
 			<description>
 				Puts [param space] back into the state saved by [method space_snapshot]. No callback runs during the restore.
-				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode or a collision layer has changed, or if the bytes are damaged. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
+				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode or a collision layer has changed, or if the bytes fail their checksum. If an object cannot read back its own part of a snapshot that passed those checks, the restore prints an error and returns [code]false[/code] with the space partly restored; restore a good snapshot before stepping again. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
 			</description>
 		</method>
 		<method name="space_snapshot">
 			<return type="PackedByteArray" />
 			<param index="0" name="space" type="RID" />
 			<description>
-				Returns the full simulated state of [param space]: positions, velocities, sleep states, cached contacts, joints and the server's own state such as constant forces and area overlaps. Pass it to [method space_restore] to roll the space back. The bytes are only meaningful for this space in this process; do not send them to another peer.
+				Returns the full simulated state of [param space]: positions, velocities, sleep states, cached contacts, joints, area overlaps and the one-way contact decisions. Body state the server keeps outside Jolt, such as constant forces and reported contacts, is not saved yet. Pass it to [method space_restore] to roll the space back. The bytes are only meaningful for this space in this process; do not send them to another peer.
 			</description>
 		</method>
 		<method name="space_step">

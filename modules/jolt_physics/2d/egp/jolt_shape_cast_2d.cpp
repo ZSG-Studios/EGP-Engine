@@ -35,10 +35,10 @@
 #include "core/variant/typed_array.h"
 #include "servers/physics_2d/queries/physics_shape_query_parameters_2d.h"
 
-// EGP shape casts kept from the Box2D server (PLAN-B 6.9, PLAN-C F9). Owned by WP6. They are built on the public
+// EGP shape casts (PLAN-B 6.9, PLAN-C F9). Owned by WP6. They are built on the public
 // `cast_motion` and `rest_info` queries (WP5): each cast finds the nearest object along the motion, and
 // `cast_shape_all` repeats it with the objects already found excluded, so it reports each object once, at its first
-// hit, in order of distance. Results use Box2D's keys: point, destination, normal, shape, rid, collider_id and collider.
+// hit, in order of distance. Result keys: point, destination, normal, shape, rid, collider_id and collider.
 
 namespace {
 

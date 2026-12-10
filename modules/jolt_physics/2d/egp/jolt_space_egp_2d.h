@@ -41,7 +41,7 @@
 
 class JoltSpace2D;
 
-// EGP server extras kept from the Box2D server (PLAN-B 6.9, D11): per-body user data, per-space move events and the
+// EGP server extras (PLAN-B 6.9, D11): per-body user data, per-space move events and the
 // queue of frees requested from other threads or from callbacks. One instance per server. Owned by WP6.
 // This header stays free of Jolt includes: the tests include the server header, which includes this one.
 class JoltSpaceEgp2D {
@@ -62,6 +62,10 @@ class JoltSpaceEgp2D {
 	Thread::ID server_thread_id = Thread::UNASSIGNED_ID;
 
 public:
+	JoltSpaceEgp2D() = default;
+	JoltSpaceEgp2D(const JoltSpaceEgp2D &) = delete;
+	JoltSpaceEgp2D &operator=(const JoltSpaceEgp2D &) = delete;
+
 	void set_user_data(const RID &p_body, const Variant &p_user_data);
 	Variant get_user_data(const RID &p_body) const;
 
@@ -77,8 +81,8 @@ public:
 	void pre_step(JoltSpace2D &p_space);
 	void post_step(JoltSpace2D &p_space);
 
-	// The bodies the last step of `p_space` moved, as Box2D reported them: a flat array of pairs
-	// [user_data, transform, user_data, transform, ...], in body creation order. Static bodies and areas are left out.
+	// The bodies the last step of `p_space` moved, as a flat array of pairs
+	// [user_data, transform, user_data, transform, ...], in BodyID order. Static bodies and areas are left out.
 	Array get_body_move_events(const JoltSpace2D &p_space) const;
 
 	// True when a free must wait: it comes from another thread, or the server is stepping or running callbacks.

@@ -4,7 +4,7 @@
 		Direct access to a Jolt Physics 2D space, with EGP's shape casts.
 	</brief_description>
 	<description>
-		The [PhysicsDirectSpaceState2D] of the Jolt Physics 2D server (see [JoltPhysicsServer2D]). Besides the standard queries it has the shape casts EGP kept from its Box2D server.
+		The [PhysicsDirectSpaceState2D] of the Jolt Physics 2D server (see [JoltPhysicsServer2D]). Besides the standard queries it has shape casts that return the first hit or all hits along a motion.
 	</description>
 	<tutorials>
 	</tutorials>
