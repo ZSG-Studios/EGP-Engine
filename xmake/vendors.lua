@@ -3,7 +3,7 @@ local helpers = os.scriptdir()
 -- C libraries built as C23 (owner's ruling on -Wunused-parameter for C: C23 [[maybe_unused]] where GCC
 -- and MSVC both accept the library; test-compiled before any patch relies on it).
 local c23 = {["sdl"] = true, ["jpeg-common"] = true, ["jpeg-8"] = true, ["jpeg-12"] = true, ["libtheora"] = true}
-local names = {"misc", "brotli", "pcre2", "clipper2", "zlib", "minizip", "zstd", "glslang", "freetype", "graphite", "harfbuzz", "icu4c", "jpeg-common", "jpeg-8", "jpeg-12", "libpng", "libogg", "libvorbis", "libwebp", "embree-sse2", "sdl", "astcenc", "basis-universal", "manifold", "cvtt", "etcpak", "ufbx", "libktx", "psa-crypto", "mbedtls", "mbedtls-platform", "meshoptimizer", "msdfgen", "rvo2-2d", "recast", "rvo2-3d", "thorvg", "libtheora", "tinyexr", "vhacd", "xatlas", "qoa", "spirv-reflect", "fsr2", "volk", "vulkan-allocator", "re-spirv", "openxr"}
+local names = {"misc", "brotli", "pcre2", "clipper2", "zlib", "minizip", "zstd", "glslang", "freetype", "graphite", "harfbuzz", "icu4c", "jpeg-common", "jpeg-8", "jpeg-12", "libpng", "libogg", "libvorbis", "libwebp", "embree-sse2", "sdl", "astcenc", "basis-universal", "manifold", "cvtt", "etcpak", "ufbx", "libktx", "psa-crypto", "mbedtls", "mbedtls-platform", "meshoptimizer", "msdfgen", "rvo2-2d", "recast", "rvo2-3d", "thorvg", "libtheora", "tinyexr", "vhacd", "xatlas", "qoa", "spirv-reflect", "fsr2", "volk", "vulkan-allocator", "re-spirv", "openxr", "jolt-physics"}
 for _, name in ipairs(names) do
     target("egp-engine-vendor-" .. name)
         set_kind("object")

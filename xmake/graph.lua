@@ -144,6 +144,15 @@ function includes(source)
     return result
 end
 
+-- Jolt's ABI defines. The jolt-physics vendor group (vendor.lua) and modules/jolt_physics must use the
+-- same list: Jolt aborts at start-up when its feature bits differ, and the SSE paths must match on both
+-- platforms (MSVC never defines __SSE4_2__) for cross-platform deterministic results.
+function jolt_defines()
+    local result = {"JPH_CROSS_PLATFORM_DETERMINISTIC", "JPH_USE_SSE4_1", "JPH_USE_SSE4_2"}
+    if profile().tools then table.insert(result, "JPH_DEBUG_RENDERER") end
+    return result
+end
+
 -- Module caller ABI settings are separate from vendor compilation settings.
 function file_options(relative, source, plat)
     platform(plat)
@@ -182,6 +191,7 @@ function file_options(relative, source, plat)
     elseif relative:find("^modules/text_server_adv/") then
         inc("harfbuzz/src", "icu4c/common", "icu4c/i18n", "icu4c", "graphite/include", "msdfgen")
         define("U_STATIC_IMPLEMENTATION", "U_HAVE_LIB_SUFFIX=1", "U_LIB_SUFFIX_C_NAME=_godot", "ICU_STATIC_DATA", "MSDFGEN_PUBLIC=", "FT_CONFIG_OPTION_USE_BROTLI")
+    elseif relative:find("^modules/jolt_physics/") then inc("jolt_physics"); for _, value in ipairs(jolt_defines()) do define(value) end
     elseif relative:find("^modules/vhacd/") then inc("vhacd/inc")
     elseif relative:find("^modules/webp/") then inc("libwebp/src")
     elseif relative:find("^drivers/sdl/") then inc("sdl/include")

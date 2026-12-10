@@ -55,13 +55,27 @@ function groups(p, plat, arch, mode)
         assert(not result[group.name], "Duplicate engine vendor group: " .. group.name)
         result[group.name] = mapped
     end
+    -- Jolt Physics is engine-local (modules/jolt_physics): every .cpp of the extract, with the ABI
+    -- defines the module uses too (graph.jolt_defines) and the qualified x86-64 baseline.
+    local jolt_root = path.join(p.original,"thirdparty/jolt_physics")
+    if os.isdir(jolt_root) then
+        local defines = graph.jolt_defines()
+        local files = {}
+        for _, file in ipairs(os.files(path.join(jolt_root,"Jolt/**.cpp"))) do table.insert(files,remap(file)) end
+        table.sort(files)
+        assert(not result["jolt-physics"], "Duplicate engine vendor group: jolt-physics")
+        result["jolt-physics"] = {name = "jolt-physics", files = files, includedirs = {remap(jolt_root)},
+            defines = table.copy(defines), cflags = {}, cxxflags = {},
+            cxflags = plat == "windows" and {"/d2archSSE42"} or {"-msse4.2", "-mpopcnt"},
+            exports = {includedirs = {remap(jolt_root)}, defines = table.copy(defines)}}
+    end
     cache[key]=result
     return result
 end
 
 function validate(p, plat, arch, mode)
     local selected = groups(p,plat,arch,mode)
-    local required = {"misc","brotli","pcre2","clipper2","zlib","minizip","zstd","glslang","freetype","graphite","harfbuzz","icu4c","jpeg-common","jpeg-8","jpeg-12","libpng","libogg","libvorbis","libwebp","embree-sse2","sdl","astcenc","basis-universal","manifold","cvtt","etcpak","ufbx","libktx","psa-crypto","mbedtls","mbedtls-platform","meshoptimizer","msdfgen","rvo2-2d","recast","rvo2-3d","thorvg","libtheora","tinyexr","vhacd","xatlas","qoa","spirv-reflect","fsr2","openxr"}
+    local required = {"misc","brotli","pcre2","clipper2","zlib","minizip","zstd","glslang","freetype","graphite","harfbuzz","icu4c","jpeg-common","jpeg-8","jpeg-12","libpng","libogg","libvorbis","libwebp","embree-sse2","sdl","astcenc","basis-universal","manifold","cvtt","etcpak","ufbx","libktx","psa-crypto","mbedtls","mbedtls-platform","meshoptimizer","msdfgen","rvo2-2d","recast","rvo2-3d","thorvg","libtheora","tinyexr","vhacd","xatlas","qoa","spirv-reflect","fsr2","openxr","jolt-physics"}
     table.join2(required,{"volk","vulkan-allocator","re-spirv"})
     for _,name in ipairs(required) do
         local group = selected[name]
