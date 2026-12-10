@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_code_edit)
 
@@ -3730,6 +3731,7 @@ TEST_CASE("[SceneTree][CodeEdit] region folding") {
 
 TEST_CASE("[SceneTree][CodeEdit] completion") {
 	CodeEdit *code_edit = memnew(CodeEdit);
+	TestObjectGuard code_edit_guard(code_edit);
 	SceneTree::get_singleton()->get_root()->add_child(code_edit);
 	code_edit->grab_focus();
 

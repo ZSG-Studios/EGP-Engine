@@ -83,6 +83,20 @@ public:
 	TestProjectStateGuard &operator=(const TestProjectStateGuard &) = delete;
 };
 
+// Frees an Object (a Node is also removed from its parent) when it goes out of scope, if it still exists then, so a
+// test that returns early (REQUIRE_OR_RETURN) leaks nothing and leaves no node in the tree. It holds the ObjectID,
+// so an object the test freed itself, or that went with its parent, is skipped.
+class TestObjectGuard {
+	ObjectID id;
+
+public:
+	explicit TestObjectGuard(Object *p_object);
+	~TestObjectGuard();
+
+	TestObjectGuard(const TestObjectGuard &) = delete;
+	TestObjectGuard &operator=(const TestObjectGuard &) = delete;
+};
+
 // Puts back one project setting when it goes out of scope: its value, or no setting at all if it had none.
 class TestProjectSettingGuard {
 	String name;

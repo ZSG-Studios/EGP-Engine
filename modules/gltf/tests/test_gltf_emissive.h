@@ -41,6 +41,7 @@ TEST_CASE("[SceneTree][Node] GLTF emissiveTexture without emissiveFactor uses wh
 	init("gltf_emissive_no_factor", "res://");
 
 	Node *loaded = gltf_import("res://emissive_no_factor.gltf");
+	TestObjectGuard loaded_guard(loaded);
 	REQUIRE_OR_RETURN(loaded != nullptr, "Failed to load GLB.");
 
 	MeshInstance3D *mesh = Object::cast_to<MeshInstance3D>(loaded->find_child("Cube", true, true));

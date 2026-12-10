@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_generic_6dof_joint_3d)
 
@@ -233,6 +234,7 @@ TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] DRIVE FLT_MAX after 
 TEST_CASE("[SceneTree][Generic6DOFJoint3D] Default joint configuration does not emit MOTOR_FORCE_LIMIT deprecation warning") {
 	// Instancing a node should be silent
 	Generic6DOFJoint3D *joint = memnew(Generic6DOFJoint3D);
+	TestObjectGuard joint_guard(joint);
 	REQUIRE_OR_RETURN(joint != nullptr, "Needed by the rest of the test.");
 	memdelete(joint);
 }
@@ -245,6 +247,7 @@ TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Node forwards drive 
 	const uint32_t initial_joints = server->get_joint_count();
 
 	Node3D *fixture = memnew(Node3D);
+	TestObjectGuard fixture_guard(fixture);
 	StaticBody3D *body_a = memnew(StaticBody3D);
 	StaticBody3D *body_b = memnew(StaticBody3D);
 	body_a->set_name("BodyA");

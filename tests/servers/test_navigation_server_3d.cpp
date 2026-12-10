@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_navigation_server_3d)
 
@@ -588,10 +589,12 @@ TEST_SUITE("[Navigation3D]") {
 
 		// Prepare scene tree with simple mesh to serve as an input geometry.
 		Node3D *node_3d = memnew(Node3D);
+		TestObjectGuard node_3d_guard(node_3d);
 		SceneTree::get_singleton()->get_root()->add_child(node_3d);
 		Ref<PlaneMesh> plane_mesh = memnew(PlaneMesh);
 		plane_mesh->set_size(Size2(10.0, 10.0));
 		MeshInstance3D *mesh_instance = memnew(MeshInstance3D);
+		TestObjectGuard mesh_instance_guard(mesh_instance);
 		mesh_instance->set_mesh(plane_mesh);
 		node_3d->add_child(mesh_instance);
 

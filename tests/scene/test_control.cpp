@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_control)
 
@@ -204,7 +205,9 @@ TEST_CASE("[SceneTree][Control] Focus") {
 
 TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 	Node *intermediate = memnew(Node);
+	TestObjectGuard intermediate_guard(intermediate);
 	Control *ctrl = memnew(Control);
+	TestObjectGuard ctrl_guard(ctrl);
 	intermediate->add_child(ctrl);
 	SceneTree::get_singleton()->get_root()->add_child(intermediate);
 
@@ -225,8 +228,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 		SUBCASE("[SceneTree][Control] Has a sibling control and the parent is a window") {
 			Control *ctrl1 = memnew(Control);
+			TestObjectGuard ctrl1_guard(ctrl1);
 			Control *ctrl2 = memnew(Control);
+			TestObjectGuard ctrl2_guard(ctrl2);
 			Control *ctrl3 = memnew(Control);
+			TestObjectGuard ctrl3_guard(ctrl3);
 			Window *win = SceneTree::get_singleton()->get_root();
 
 			ctrl1->set_focus_mode(Control::FocusMode::FOCUS_ALL);
@@ -272,6 +278,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 		SUBCASE("[SceneTree][Control] Has a sibling control but the parent node is not a control or window") {
 			Control *other_ctrl = memnew(Control);
+			TestObjectGuard other_ctrl_guard(other_ctrl);
 			intermediate->add_child(other_ctrl);
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_ALL") {
@@ -478,6 +485,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 		SUBCASE("[SceneTree][Control] Has a sibling control but the parent node is not a control") {
 			Control *other_ctrl = memnew(Control);
+			TestObjectGuard other_ctrl_guard(other_ctrl);
 			SceneTree::get_singleton()->get_root()->add_child(other_ctrl);
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_ALL") {
@@ -666,8 +674,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 		SUBCASE("[SceneTree][Control] Simple control tree") {
 			Control *ctrl_0 = memnew(Control);
+			TestObjectGuard ctrl_0_guard(ctrl_0);
 			Control *ctrl_1 = memnew(Control);
+			TestObjectGuard ctrl_1_guard(ctrl_1);
 			Node2D *node_2d_2 = memnew(Node2D);
+			TestObjectGuard node_2d_2_guard(node_2d_2);
 
 			ctrl->add_child(ctrl_0);
 			ctrl->add_child(ctrl_1);
@@ -774,8 +785,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Add more node controls") {
 				Control *ctrl_0_0 = memnew(Control);
+				TestObjectGuard ctrl_0_0_guard(ctrl_0_0);
 				Control *ctrl_0_1 = memnew(Control);
+				TestObjectGuard ctrl_0_1_guard(ctrl_0_1);
 				Control *ctrl_0_2 = memnew(Control);
+				TestObjectGuard ctrl_0_2_guard(ctrl_0_2);
 				ctrl_0->add_child(ctrl_0_0);
 				ctrl_0->add_child(ctrl_0_1);
 				ctrl_0->add_child(ctrl_0_2);
@@ -784,8 +798,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 				ctrl_0_2->set_focus_mode(Control::FocusMode::FOCUS_ALL);
 
 				Control *ctrl_1_0 = memnew(Control);
+				TestObjectGuard ctrl_1_0_guard(ctrl_1_0);
 				Control *ctrl_1_1 = memnew(Control);
+				TestObjectGuard ctrl_1_1_guard(ctrl_1_1);
 				Control *ctrl_1_2 = memnew(Control);
+				TestObjectGuard ctrl_1_2_guard(ctrl_1_2);
 				ctrl_1->add_child(ctrl_1_0);
 				ctrl_1->add_child(ctrl_1_1);
 				ctrl_1->add_child(ctrl_1_2);
@@ -794,8 +811,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 				ctrl_1_2->set_focus_mode(Control::FocusMode::FOCUS_ALL);
 
 				Control *ctrl_2_0 = memnew(Control);
+				TestObjectGuard ctrl_2_0_guard(ctrl_2_0);
 				Control *ctrl_2_1 = memnew(Control);
+				TestObjectGuard ctrl_2_1_guard(ctrl_2_1);
 				Control *ctrl_2_2 = memnew(Control);
+				TestObjectGuard ctrl_2_2_guard(ctrl_2_2);
 				node_2d_2->add_child(ctrl_2_0);
 				node_2d_2->add_child(ctrl_2_1);
 				node_2d_2->add_child(ctrl_2_2);

@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_navigation_server_2d)
 
@@ -547,8 +548,10 @@ TEST_SUITE("[Navigation2D]") {
 
 		// Prepare scene tree with simple mesh to serve as an input geometry.
 		Node2D *node_2d = memnew(Node2D);
+		TestObjectGuard node_2d_guard(node_2d);
 		SceneTree::get_singleton()->get_root()->add_child(node_2d);
 		Polygon2D *polygon = memnew(Polygon2D);
+		TestObjectGuard polygon_guard(polygon);
 		polygon->set_polygon(PackedVector2Array({ Vector2(200.0, 200.0), Vector2(400.0, 200.0), Vector2(400.0, 400.0), Vector2(200.0, 400.0) }));
 		node_2d->add_child(polygon);
 

@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_button)
 
@@ -133,6 +134,7 @@ TEST_CASE("[SceneTree][Button] Long press activates only once") {
 TEST_CASE("[SceneTree][Button] is_hovered()") {
 	// Create new button instance.
 	Button *button = memnew(Button);
+	TestObjectGuard button_guard(button);
 	REQUIRE_OR_RETURN(button != nullptr, "Needed by the rest of the test.");
 	Window *root = SceneTree::get_singleton()->get_root();
 	root->add_child(button);

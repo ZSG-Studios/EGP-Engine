@@ -117,10 +117,13 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder wit
 	init("gltf_placed_in_dot_godot_imported", "res://.godot/imported");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
+	TestObjectGuard efs_guard(efs);
 	EditorResourcePreview *erp = memnew(EditorResourcePreview);
+	TestObjectGuard erp_guard(erp);
 
 	ERR_PRINT_OFF
 	Node *loaded = gltf_import("res://.godot/imported/gltf_placed_in_dot_godot_imported.gltf");
+	TestObjectGuard loaded_guard(loaded);
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
 	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");
@@ -138,7 +141,9 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 	init("gltf_pointing_to_texture_outside_of_res_folder", "res://");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
+	TestObjectGuard efs_guard(efs);
 	EditorResourcePreview *erp = memnew(EditorResourcePreview);
+	TestObjectGuard erp_guard(erp);
 
 	// Copy texture to the parent folder of res:// - i.e. to res://.. where we can't import from.
 	String oneup = TestUtils::get_temp_path("texture.png");
@@ -150,6 +155,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 
 	ERR_PRINT_OFF
 	Node *loaded = gltf_import("res://gltf_pointing_to_texture_outside_of_res_folder.gltf");
+	TestObjectGuard loaded_guard(loaded);
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
 	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");
@@ -167,10 +173,13 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with embedded texture, check ho
 	init("gltf_embedded_texture", "res://");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
+	TestObjectGuard efs_guard(efs);
 	EditorResourcePreview *erp = memnew(EditorResourcePreview);
+	TestObjectGuard erp_guard(erp);
 
 	ERR_PRINT_OFF
 	Node *loaded = gltf_import("res://embedded_texture.gltf");
+	TestObjectGuard loaded_guard(loaded);
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
 	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");

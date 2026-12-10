@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_packed_scene)
 
@@ -40,6 +41,7 @@ namespace TestPackedScene {
 TEST_CASE("[PackedScene] Pack Scene and Retrieve State") {
 	// Create a scene to pack.
 	Node *scene = memnew(Node);
+	TestObjectGuard scene_guard(scene);
 	scene->set_name("TestScene");
 
 	// Pack the scene.
@@ -160,6 +162,7 @@ TEST_CASE("[PackedScene] Can Instantiate Packed Scene") {
 TEST_CASE("[PackedScene] Instantiate Packed Scene") {
 	// Create a scene to pack.
 	Node *scene = memnew(Node);
+	TestObjectGuard scene_guard(scene);
 	scene->set_name("TestScene");
 
 	// Pack the scene.
@@ -168,6 +171,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene") {
 
 	// Instantiate the packed scene.
 	Node *instance = packed_scene.instantiate();
+	TestObjectGuard instance_guard(instance);
 	REQUIRE_OR_RETURN(instance != nullptr, "Needed by the rest of the test.");
 	CHECK(instance->get_name() == "TestScene");
 
@@ -178,6 +182,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene") {
 TEST_CASE("[PackedScene] Instantiate Packed Scene With Children") {
 	// Create a scene to pack.
 	Node *scene = memnew(Node);
+	TestObjectGuard scene_guard(scene);
 	scene->set_name("TestScene");
 
 	// Add persisting child nodes to the scene.
@@ -202,6 +207,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene With Children") {
 
 	// Instantiate the packed scene.
 	Node *instance = packed_scene.instantiate();
+	TestObjectGuard instance_guard(instance);
 	REQUIRE_OR_RETURN(instance != nullptr, "Needed by the rest of the test.");
 	CHECK(instance->get_name() == "TestScene");
 
@@ -219,6 +225,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene With Children") {
 TEST_CASE("[PackedScene] Set Path") {
 	// Create a scene to pack.
 	Node *scene = memnew(Node);
+	TestObjectGuard scene_guard(scene);
 	scene->set_name("TestScene");
 
 	// Pack the scene.
@@ -264,6 +271,7 @@ TEST_CASE("[PackedScene] Replace State") {
 TEST_CASE("[PackedScene] Recreate State") {
 	// Create a scene to pack.
 	Node *scene = memnew(Node);
+	TestObjectGuard scene_guard(scene);
 	scene->set_name("TestScene");
 
 	// Pack the scene.

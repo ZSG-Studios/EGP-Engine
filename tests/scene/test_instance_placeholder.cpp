@@ -109,11 +109,13 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		ip->set_name("TestScene");
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
 		root->add_child(ip);
 		// Create a scene to instance.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		scene->set_int_property(12);
 
 		// Pack the scene.
@@ -135,11 +137,13 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		ip->set_name("TestScene");
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
 		root->add_child(ip);
 		// Create a scene to instance.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		Node *referenced = memnew(Node);
 		scene->add_child(referenced);
 		referenced->set_owner(scene);
@@ -165,11 +169,13 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		ip->set_name("TestScene");
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
 		root->add_child(ip);
 		// Create a scene to instance.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		Node *referenced1 = memnew(Node);
 		Node *referenced2 = memnew(Node);
 		scene->add_child(referenced1);
@@ -216,6 +222,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 	SUBCASE("with non-node values") {
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
 		root->add_child(ip);
@@ -223,6 +230,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		ip->set("int_property", 45);
 		// Create a scene to pack.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		scene->set_int_property(12);
 
 		// Pack the scene.
@@ -242,6 +250,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		ip->set_name("TestScene");
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		Node *overriding = memnew(Node);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
@@ -250,6 +259,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		ip->set("reference_property", overriding);
 		// Create a scene to instance.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		Node *referenced = memnew(Node);
 		scene->add_child(referenced);
 		referenced->set_owner(scene);
@@ -275,6 +285,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
 		ip->set_name("TestScene");
 		Node *root = memnew(Node);
+		TestObjectGuard root_guard(root);
 		SceneTree::get_singleton()->get_root()->add_child(root);
 
 		Node *override1 = memnew(Node);
@@ -295,6 +306,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 
 		// Create a scene to instance.
 		_TestInstancePlaceholderNode *scene = memnew(_TestInstancePlaceholderNode);
+		TestObjectGuard scene_guard(scene);
 		Node *referenced1 = memnew(Node);
 		Node *referenced2 = memnew(Node);
 
@@ -345,6 +357,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 
 	// Create the internal scene.
 	_TestInstancePlaceholderNode *internal = memnew(_TestInstancePlaceholderNode);
+	TestObjectGuard internal_guard(internal);
 	internal->set_name("InternalNode");
 	Node *referenced = memnew(Node);
 	referenced->set_name("OriginalReference");
@@ -366,8 +379,10 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 
 	// Create the main scene.
 	Node *root = memnew(Node);
+	TestObjectGuard root_guard(root);
 	root->set_name("MainNode");
 	Node *overriding = memnew(Node);
+	TestObjectGuard overriding_guard(overriding);
 	overriding->set_name("OverridingReference");
 
 	_TestInstancePlaceholderNode *internal_created = Object::cast_to<_TestInstancePlaceholderNode>(internal_scene_loaded->instantiate(PackedScene::GEN_EDIT_STATE_MAIN_INHERITED));
@@ -395,6 +410,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Node *instanced_main_node = main_scene_loaded->instantiate();
+	TestObjectGuard instanced_main_node_guard(instanced_main_node);
 	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");
@@ -420,6 +436,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 
 	// Create the internal scene.
 	_TestInstancePlaceholderNode *internal = memnew(_TestInstancePlaceholderNode);
+	TestObjectGuard internal_guard(internal);
 	internal->set_name("InternalNode");
 	Node *referenced = memnew(Node);
 	referenced->set_name("OriginalReference");
@@ -455,10 +472,13 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 
 	// Create the main scene.
 	Node *root = memnew(Node);
+	TestObjectGuard root_guard(root);
 	root->set_name("MainNode");
 	Node *overriding = memnew(Node);
+	TestObjectGuard overriding_guard(overriding);
 	overriding->set_name("OverridingReference");
 	Node *array_ext = memnew(Node);
+	TestObjectGuard array_ext_guard(array_ext);
 	array_ext->set_name("ExternalArrayMember");
 
 	_TestInstancePlaceholderNode *internal_created = Object::cast_to<_TestInstancePlaceholderNode>(internal_scene_loaded->instantiate(PackedScene::GEN_EDIT_STATE_MAIN_INHERITED));
@@ -496,6 +516,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Node *instanced_main_node = main_scene_loaded->instantiate();
+	TestObjectGuard instanced_main_node_guard(instanced_main_node);
 	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");

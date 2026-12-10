@@ -33,6 +33,7 @@
 #include "core/config/project_settings.h"
 #include "core/io/compression.h"
 #include "core/io/dir_access.h"
+#include "core/object/object.h"
 #include "core/os/os.h"
 
 String TestUtils::get_data_path(const String &p_file) {
@@ -203,5 +204,16 @@ TestProjectSettingGuard::~TestProjectSettingGuard() {
 		ps->set_setting(name, value);
 	} else if (ps->has_setting(name)) {
 		ps->clear(name);
+	}
+}
+
+TestObjectGuard::TestObjectGuard(Object *p_object) :
+		id(p_object != nullptr ? p_object->get_instance_id() : ObjectID()) {}
+
+TestObjectGuard::~TestObjectGuard() {
+	Object *object = ObjectDB::get_instance(id);
+	// A RefCounted object is freed by its last Ref, not here.
+	if (object != nullptr && !object->is_ref_counted()) {
+		memdelete(object);
 	}
 }

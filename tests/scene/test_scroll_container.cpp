@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_scroll_container)
 
@@ -357,15 +358,18 @@ TEST_CASE("[SceneTree][ScrollContainer] Scroll values and property setters") {
 TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus") {
 	const Size2 container_size = Size2(100, 100);
 	ScrollContainer *test_container = memnew(ScrollContainer);
+	TestObjectGuard test_container_guard(test_container);
 	test_container->set_size(container_size);
 	Window *root = SceneTree::get_singleton()->get_root();
 	root->add_child(test_container);
 
 	Control *content_control = memnew(Control);
+	TestObjectGuard content_control_guard(content_control);
 	content_control->set_custom_minimum_size(Size2(1000, 1000));
 	test_container->add_child(content_control);
 
 	Control *target_control = memnew(Control);
+	TestObjectGuard target_control_guard(target_control);
 	target_control->set_focus_mode(Control::FOCUS_ALL);
 
 	content_control->add_child(target_control);

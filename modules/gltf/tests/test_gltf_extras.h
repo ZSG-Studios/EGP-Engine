@@ -66,6 +66,7 @@ TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import"
 	original_meshdata->surface_set_material(0, original_material);
 
 	MeshInstance3D *original_mesh_instance = memnew(MeshInstance3D);
+	TestObjectGuard original_mesh_instance_guard(original_mesh_instance);
 	original_mesh_instance->set_mesh(original_meshdata);
 	original_mesh_instance->set_name("mesh_instance_3d");
 	Dictionary mesh_instance_dict;
@@ -73,6 +74,7 @@ TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import"
 	original_mesh_instance->set_meta("extras", mesh_instance_dict);
 
 	Node3D *original = memnew(Node3D);
+	TestObjectGuard original_guard(original);
 	SceneTree::get_singleton()->get_root()->add_child(original);
 	original->add_child(original_mesh_instance);
 	original->set_name("node3d");
@@ -86,6 +88,7 @@ TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import"
 
 	// Convert to GLFT and back.
 	Node *loaded = gltf_export_then_import(original, "gltf_extras");
+	TestObjectGuard loaded_guard(loaded);
 	REQUIRE_OR_RETURN(loaded != nullptr, "The exported scene was imported again.");
 
 	// Compare the results.
@@ -116,6 +119,7 @@ TEST_CASE("[SceneTree][Node] GLTF test skeleton and bone export and import") {
 	init("gltf_skeleton_extras");
 	// Setup scene.
 	Skeleton3D *skeleton = memnew(Skeleton3D);
+	TestObjectGuard skeleton_guard(skeleton);
 	skeleton->set_name("skeleton");
 	Dictionary skeleton_extras;
 	skeleton_extras["node_type"] = "skeleton";
@@ -139,10 +143,12 @@ TEST_CASE("[SceneTree][Node] GLTF test skeleton and bone export and import") {
 	meshdata->set_name("planemesh");
 
 	MeshInstance3D *mesh = memnew(MeshInstance3D);
+	TestObjectGuard mesh_guard(mesh);
 	mesh->set_mesh(meshdata);
 	mesh->set_name("mesh_instance_3d");
 
 	Node3D *original = memnew(Node3D);
+	TestObjectGuard original_guard(original);
 	SceneTree::get_singleton()->get_root()->add_child(original);
 	original->add_child(skeleton);
 	original->add_child(mesh);
@@ -156,6 +162,7 @@ TEST_CASE("[SceneTree][Node] GLTF test skeleton and bone export and import") {
 
 	// Convert to GLFT and back.
 	Node *loaded = gltf_export_then_import(original, "gltf_bone_extras");
+	TestObjectGuard loaded_guard(loaded);
 	REQUIRE_OR_RETURN(loaded != nullptr, "The exported scene was imported again.");
 
 	// Compare the results.

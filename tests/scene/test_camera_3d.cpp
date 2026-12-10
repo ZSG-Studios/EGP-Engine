@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_camera_3d)
 
@@ -131,7 +132,9 @@ TEST_CASE("[SceneTree][Camera3D] Getters and setters") {
 TEST_CASE("[SceneTree][Camera3D] Position queries") {
 	// Cameras need a viewport to know how to compute their frustums, so we make a fake one here.
 	Camera3D *test_camera = memnew(Camera3D);
+	TestObjectGuard test_camera_guard(test_camera);
 	SubViewport *mock_viewport = memnew(SubViewport);
+	TestObjectGuard mock_viewport_guard(mock_viewport);
 	// 4:2.
 	mock_viewport->set_size(Vector2(400, 200));
 	SceneTree::get_singleton()->get_root()->add_child(mock_viewport);
