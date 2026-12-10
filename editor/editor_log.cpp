@@ -50,7 +50,7 @@
 #include "scene/resources/font.h"
 #include "servers/display/display_server.h"
 
-void EditorLog::_error_handler(void *p_self, const char *p_func, const char *p_file, int p_line, const char *p_error, const char *p_errorexp, bool p_editor_notify, ErrorHandlerType p_type) {
+void EditorLog::_error_handler(void *p_self, const char *, const char *p_file, int p_line, const char *p_error, const char *p_errorexp, bool, ErrorHandlerType p_type) {
 	EditorLog *self = static_cast<EditorLog *>(p_self);
 
 	String err_str;
@@ -477,7 +477,7 @@ void EditorLog::_set_filter_active(bool p_active, MessageType p_message_type) {
 	_rebuild_log();
 }
 
-void EditorLog::_search_changed(const String &p_text) {
+void EditorLog::_search_changed(const String &) {
 	_rebuild_log();
 }
 

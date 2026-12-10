@@ -1491,7 +1491,7 @@ void EditorNode::_resources_reimporting(const Vector<String> &p_resources) {
 	}
 }
 
-void EditorNode::_resources_reimported(const Vector<String> &p_resources) {
+void EditorNode::_resources_reimported(const Vector<String> &) {
 	int current_tab = scene_tabs->get_current_tab();
 
 	for (const String &res_path : resources_reimported) {
@@ -1536,7 +1536,7 @@ void EditorNode::_resources_reimported(const Vector<String> &p_resources) {
 	}
 }
 
-void EditorNode::_sources_changed(bool p_exist) {
+void EditorNode::_sources_changed(bool) {
 	if (waiting_for_first_scan) {
 		waiting_for_first_scan = false;
 
@@ -1634,7 +1634,7 @@ void EditorNode::_scan_external_changes() {
 	}
 }
 
-void EditorNode::_resave_externally_modified_scenes(String p_str) {
+void EditorNode::_resave_externally_modified_scenes(String) {
 	save_scene_list(disk_changed_scenes);
 
 	if (disk_changed_project) {
@@ -4272,7 +4272,7 @@ void EditorNode::unload_editor_addons() {
 	addon_name_to_plugin.clear();
 }
 
-void EditorNode::_discard_changes(const String &p_str) {
+void EditorNode::_discard_changes(const String &) {
 	switch (current_menu_option) {
 		case SCENE_CLOSE:
 		case SCENE_TAB_CLOSE: {
@@ -6309,7 +6309,7 @@ Ref<Texture2D> EditorNode::_file_dialog_get_thumbnail(const String &p_path) {
 	return texture;
 }
 
-void EditorNode::_file_dialog_thumbnail_callback(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, Ref<ImageTexture> p_texture) {
+void EditorNode::_file_dialog_thumbnail_callback(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, Ref<ImageTexture> p_texture) {
 	ERR_FAIL_COND(p_texture.is_null());
 	if (p_preview.is_valid()) {
 		p_texture->set_image(p_preview->get_image());
@@ -6390,7 +6390,7 @@ void EditorNode::show_warning(const String &p_text, const String &p_title) {
 	}
 }
 
-void EditorNode::_copy_warning(const String &p_str) {
+void EditorNode::_copy_warning(const String &) {
 	DisplayServer::get_singleton()->clipboard_set(warning->get_text());
 }
 
@@ -7797,7 +7797,7 @@ void EditorNode::call_run_scene(const String &p_scene, Vector<String> &r_args) {
 	}
 }
 
-void EditorNode::_inherit_imported(const String &p_action) {
+void EditorNode::_inherit_imported(const String &) {
 	open_imported->hide();
 	open_scene(open_import_request, true, true);
 }
@@ -8000,7 +8000,7 @@ static Node *_resource_get_edited_scene() {
 	return EditorNode::get_singleton()->get_edited_scene();
 }
 
-void EditorNode::_print_handler(void *p_this, const String &p_string, bool p_error, bool p_rich) {
+void EditorNode::_print_handler(void *, const String &p_string, bool p_error, bool p_rich) {
 	if (!Thread::is_main_thread()) {
 		callable_mp_static(&EditorNode::_print_handler_impl).call_deferred(p_string, p_error, p_rich);
 	} else {

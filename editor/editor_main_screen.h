@@ -45,7 +45,7 @@ class LegacyMainScreenContainer : public VBoxContainer {
 
 protected:
 	virtual void add_child_notify(Node *p_child) override;
-	virtual void remove_child_notify(Node *p_child) override {} // Disable parent method.
+	virtual void remove_child_notify([[maybe_unused]] Node *p_child) override {} // Disable parent method.
 };
 #endif
 
