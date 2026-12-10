@@ -713,14 +713,14 @@ inline
 void Machine::Code::decoder::set_ref(int index) throw() {
     if (index + _slotref < 0 || index + _slotref >= NUMCONTEXTS) return;
     _contexts[index + _slotref].flags.referenced = true;
-    if (index + _slotref > _max_ref) _max_ref = index + _slotref;
+    if (index + _slotref > _max_ref) _max_ref = static_cast<byte>(index + _slotref);
 }
 
 
 inline
 void Machine::Code::decoder::set_noref(int index) throw() {
     if (index + _slotref < 0 || index + _slotref >= NUMCONTEXTS) return;
-    if (index + _slotref > _max_ref) _max_ref = index + _slotref;
+    if (index + _slotref > _max_ref) _max_ref = static_cast<byte>(index + _slotref);
 }
 
 
@@ -728,7 +728,7 @@ inline
 void Machine::Code::decoder::set_changed(int index) throw() {
     if (index + _slotref < 0 || index + _slotref >= NUMCONTEXTS) return;
     _contexts[index + _slotref].flags.changed= true;
-    if (index + _slotref > _max_ref) _max_ref = index + _slotref;
+    if (index + _slotref > _max_ref) _max_ref = static_cast<byte>(index + _slotref);
 }
 
 

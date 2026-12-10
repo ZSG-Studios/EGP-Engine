@@ -355,7 +355,7 @@ void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, cons
     }
 }
 
-int Slot::getJustify(const Segment *seg, uint8 level, uint8 subindex) const
+int Slot::getJustify(const Segment *seg, int level, int subindex) const
 {
     if (level && level >= seg->silf()->numJustLevels()) return 0;
 
@@ -375,7 +375,7 @@ int Slot::getJustify(const Segment *seg, uint8 level, uint8 subindex) const
     }
 }
 
-void Slot::setJustify(Segment *seg, uint8 level, uint8 subindex, int16 value)
+void Slot::setJustify(Segment *seg, int level, int subindex, int16 value)
 {
     if (level && level >= seg->silf()->numJustLevels()) return;
     if (!m_justs)

@@ -14,10 +14,10 @@ public:
     CharInfo() : m_char(0), m_before(-1), m_after(-1), m_base(0), m_featureid(0), m_break(0), m_flags(0) {}
     void init(int cid) { m_char = cid; }
     unsigned int unicodeChar() const { return m_char; }
-    void feats(int offset) { m_featureid = offset; }
-    int fid() const { return m_featureid; }
+    void feats(int offset) { m_featureid = static_cast<uint8>(offset); }  // 0: a segment reads its text once
+    uint8 fid() const { return m_featureid; }
     int breakWeight() const { return m_break; }
-    void breakWeight(int val) { m_break = val; }
+    void breakWeight(int val) { m_break = static_cast<int8>(val); }  // stored as 8 bits
     int after() const { return m_after; }
     void after(int val) { m_after = val; }
     int before() const { return m_before; }

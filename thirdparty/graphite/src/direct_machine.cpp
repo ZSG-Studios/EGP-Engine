@@ -24,6 +24,8 @@
 #define STARTOP(name)           name: {
 #define ENDOP                   }; goto *((sp - sb)/Machine::STACK_MAX ? &&end : *++ip);
 #define EXIT(status)            { push(status); goto end; }
+// Ends an opcode whose last statement leaves the machine (in place of EXIT and ENDOP)
+#define EXITOP(status)          push(status); goto end; }
 
 #define do_(name)               &&name
 

@@ -83,7 +83,7 @@ public:
     size_t  MaxCompositeLevelCount(const void * pMaxp);
     size_t  LocaGlyphCount(size_t lLocaSize, const void * pHead); // throw (std::domain_error);
 #endif
-    int DesignUnits(const void * pHead);
+    unsigned short DesignUnits(const void * pHead);
 #ifdef ALL_TTFUTILS
     int HeadTableCheckSum(const void * pHead);
     void HeadTableCreateTime(const void * pHead, unsigned int * pnDateBC, unsigned int * pnDateAD);

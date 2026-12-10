@@ -19,7 +19,7 @@ class Pseudo
 {
 public:
     uint32 uid;
-    uint32 gid;
+    uint16 gid;
     CLASS_NEW_DELETE;
 };
 

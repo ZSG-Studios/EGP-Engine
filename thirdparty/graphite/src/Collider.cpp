@@ -461,7 +461,7 @@ bool ShiftCollider::mergeSlot(Segment *seg, Slot *slot, const SlotCollision *csl
             if (numsub > 0)
             {
                 bool anyhits = false;
-                for (int j = 0; j < numsub; ++j)
+                for (uint8 j = 0; j < numsub; ++j)
                 {
                     const BBox &sbb = gc.getSubBoundingBBox(gid, j);
                     const SlantBox &ssb = gc.getSubBoundingSlantBox(gid, j);
@@ -748,7 +748,7 @@ static float get_edge(Segment *seg, const Slot *s, const Position &shift, float 
 
     if (numsub > 0)
     {
-        for (int i = 0; i < numsub; ++i)
+        for (uint8 i = 0; i < numsub; ++i)
         {
             const BBox &sbb = gc.getSubBoundingBBox(gid, i);
             const SlantBox &ssb = gc.getSubBoundingSlantBox(gid, i);
@@ -979,7 +979,7 @@ bool KernCollider::mergeSlot(Segment *seg, Slot *slot, const Position &currShift
 
 
 // Return the amount to kern by.
-Position KernCollider::resolve(GR_MAYBE_UNUSED Segment *seg, GR_MAYBE_UNUSED Slot *slot,
+Position KernCollider::resolve(GR_MAYBE_UNUSED Segment *seg, Slot * /*slot*/,
         int dir, GR_MAYBE_UNUSED json * const dbgout)
 {
     float resultNeeded = (1 - 2 * (dir & 1)) * _mingap;

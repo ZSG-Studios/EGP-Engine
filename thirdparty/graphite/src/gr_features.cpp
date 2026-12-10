@@ -16,7 +16,7 @@ gr_uint16 gr_fref_feature_value(const gr_feature_ref* pfeatureref, const gr_feat
 {
     if (!pfeatureref || !feats) return 0;
 
-    return pfeatureref->getFeatureVal(*feats);
+    return static_cast<gr_uint16>(pfeatureref->getFeatureVal(*feats));   // feature values are set from 16-bit values
 }
 
 

@@ -110,10 +110,10 @@ public:
     inline
     static void put(codeunit_t * cp, const uchar_t usv, int8 & l) throw()
     {
-        if (usv < 0x80)     {l = 1; cp[0] = usv; return; }
-        if (usv < 0x0800)   {l = 2; cp[0] = 0xC0 + (usv >> 6);  cp[1] = 0x80 + (usv & 0x3F); return; }
-        if (usv < 0x10000)  {l = 3; cp[0] = 0xE0 + (usv >> 12); cp[1] = 0x80 + ((usv >> 6) & 0x3F);  cp[2] = 0x80 + (usv & 0x3F); return; }
-        else                {l = 4; cp[0] = 0xF0 + (usv >> 18); cp[1] = 0x80 + ((usv >> 12) & 0x3F); cp[2] = 0x80 + ((usv >> 6) & 0x3F); cp[3] = 0x80 + (usv & 0x3F); return; }
+        if (usv < 0x80)     {l = 1; cp[0] = static_cast<codeunit_t>(usv); return; }
+        if (usv < 0x0800)   {l = 2; cp[0] = static_cast<codeunit_t>(0xC0 + (usv >> 6));  cp[1] = static_cast<codeunit_t>(0x80 + (usv & 0x3F)); return; }
+        if (usv < 0x10000)  {l = 3; cp[0] = static_cast<codeunit_t>(0xE0 + (usv >> 12)); cp[1] = static_cast<codeunit_t>(0x80 + ((usv >> 6) & 0x3F));  cp[2] = static_cast<codeunit_t>(0x80 + (usv & 0x3F)); return; }
+        else                {l = 4; cp[0] = static_cast<codeunit_t>(0xF0 + (usv >> 18)); cp[1] = static_cast<codeunit_t>(0x80 + ((usv >> 12) & 0x3F)); cp[2] = static_cast<codeunit_t>(0x80 + ((usv >> 6) & 0x3F)); cp[3] = static_cast<codeunit_t>(0x80 + (usv & 0x3F)); return; }
     }
 
     inline

@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include <limits>
+#include <type_traits>
+
 namespace graphite2
 {
 
@@ -56,7 +59,9 @@ inline unsigned int bit_set_count(signed long long v)
 template<typename T>
 inline unsigned int bit_set_count(T v)
 {
-	static size_t const ONES = ~0;
+	// All ones in the width of T, so the masks below need no truncation
+	typedef typename std::make_unsigned<T>::type U;
+	static U const ONES = std::numeric_limits<U>::max();
 
 	v = v - ((v >> 1) & T(ONES/3));                      // temp
     v = (v & T(ONES/15*3)) + ((v >> 2) & T(ONES/15*3));  // temp

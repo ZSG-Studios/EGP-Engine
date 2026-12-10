@@ -91,8 +91,8 @@ public:
     void markInsertBefore(bool state) { if (!state) m_flags |= INSERTED; else m_flags &= ~INSERTED; }
     void setAttr(Segment* seg, attrCode ind, uint8 subindex, int16 val, const SlotMap & map);
     int getAttr(const Segment *seg, attrCode ind, uint8 subindex) const;
-    int getJustify(const Segment *seg, uint8 level, uint8 subindex) const;
-    void setJustify(Segment *seg, uint8 level, uint8 subindex, int16 value);
+    int getJustify(const Segment *seg, int level, int subindex) const;
+    void setJustify(Segment *seg, int level, int subindex, int16 value);
     bool isLocalJustify() const { return m_justs != NULL; };
     void attachTo(Slot *ap) { m_parent = ap; }
     Slot *attachedTo() const { return m_parent; }

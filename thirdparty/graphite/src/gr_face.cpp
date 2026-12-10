@@ -140,8 +140,8 @@ const gr_feature_ref* gr_face_find_fref(const gr_face* pFace, gr_uint32 featId) 
 unsigned short gr_face_n_fref(const gr_face* pFace)
 {
     assert(pFace);
-    int res = 0;
-    for (int i = 0; i < pFace->numFeatures(); ++i)
+    unsigned short res = 0;
+    for (uint16 i = 0; i < pFace->numFeatures(); ++i)
         if (!(pFace->feature(i)->getFlags() & FeatureRef::HIDDEN))
             ++res;
     return res;
@@ -151,7 +151,7 @@ const gr_feature_ref* gr_face_fref(const gr_face* pFace, gr_uint16 i) //When fin
 {
     assert(pFace);
     int count = 0;
-    for (int j = 0; j < pFace->numFeatures(); ++j)
+    for (uint16 j = 0; j < pFace->numFeatures(); ++j)
     {
         const FeatureRef* pRef = pFace->feature(j);
         if (!(pRef->getFlags() & FeatureRef::HIDDEN))

@@ -59,7 +59,7 @@ FeatureRef::FeatureRef(const Face & face,
   m_numSet(num_set),
   m_flags(flags)
 {
-    const uint8 need_bits = bit_set_count(m_mask);
+    const uint8 need_bits = static_cast<uint8>(bit_set_count(m_mask));    // at most 32
     m_index = static_cast<uint16>((bits_offset + need_bits) / SIZEOF_CHUNK);  // at most 2048
     if (m_index > bits_offset / SIZEOF_CHUNK)
         bits_offset = m_index*SIZEOF_CHUNK;

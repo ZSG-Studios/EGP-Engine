@@ -432,6 +432,7 @@ Patches:
 - `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0003-pass-bits-32.patch` (EGP: bug fix, see the commit)
 - `0004-feature-index-16.patch` (EGP: bug fix, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 ## grisu2
 

@@ -186,7 +186,7 @@ bool Face::runGraphite(Segment *seg, const Silf *aSilf) const
     return res;
 }
 
-void Face::setLogger(FILE * log_file GR_MAYBE_UNUSED)
+void Face::setLogger(GR_MAYBE_UNUSED FILE * log_file)
 {
 #if !defined GRAPHITE2_NTRACING
     delete m_logger;
@@ -219,7 +219,7 @@ int32 Face::getGlyphMetric(uint16 gid, uint8 metric) const
     }
 }
 
-void Face::takeFileFace(FileFace* pFileFace GR_MAYBE_UNUSED/*takes ownership*/)
+void Face::takeFileFace(GR_MAYBE_UNUSED FileFace* pFileFace/*takes ownership*/)
 {
 #ifndef GRAPHITE2_NFILEFACE
     if (m_pFileFace==pFileFace)

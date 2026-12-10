@@ -307,7 +307,8 @@ GlyphCache::Loader::operator bool () const throw()
 inline
 unsigned short int GlyphCache::Loader::units_per_em() const throw()
 {
-    return _head ? TtfUtil::DesignUnits(_head) : 0;
+    if (!_head) return 0;
+    return TtfUtil::DesignUnits(_head);
 }
 
 inline
@@ -454,7 +455,7 @@ GlyphBox * GlyphCache::Loader::read_box(uint16 gid, GlyphBox *curr, const GlyphF
 
     const byte * p = m_pGlat + glocs;
     uint16 bmap = be::read<uint16>(p);
-    int num = bit_set_count((uint32)bmap);
+    const uint8 num = static_cast<uint8>(bit_set_count((uint32)bmap));    // at most 16
 
     Rect bbox = glyph.theBBox();
     Rect diamax(Position(bbox.bl.x + bbox.bl.y, bbox.bl.x - bbox.tr.y),

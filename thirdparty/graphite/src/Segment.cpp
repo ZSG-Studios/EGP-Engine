@@ -32,7 +32,7 @@ Segment::Segment(size_t numchars, const Face* face, uint32 script, int textDir)
   m_numGlyphs(numchars),
   m_numCharinfo(numchars),
   m_defaultOriginal(0),
-  m_dir(textDir),
+  m_dir(static_cast<int8>(textDir)),     // gr_bidirtl flags, bits 0-2
   m_flags(((m_silf->flags() & 0x20) != 0) << 1),
   m_passBits(m_silf->aPassBits() ? 0xFFFFFFFFu : 0u)
 {
@@ -52,7 +52,7 @@ Segment::~Segment()
     free(m_collisions);
 }
 
-void Segment::appendSlot(int id, int cid, int gid, int iFeats, size_t coffset)
+void Segment::appendSlot(int id, int cid, uint16 gid, int iFeats, size_t coffset)
 {
     Slot *aSlot = newSlot();
 

@@ -204,7 +204,7 @@ float sqr(float x) {
 }
 
 inline
-KernCollider::KernCollider(GR_MAYBE_UNUSED json *dbg)
+KernCollider::KernCollider(json * /*dbg*/)
 : _target(0),
   _margin(0.0f),
   _miny(-1e38f),

@@ -190,7 +190,7 @@ void Zones::removeDebug(float pos, float posm) {
 template<>
 inline
 Zones::Exclusion Zones::Exclusion::weighted<XY>(float xmin, float xmax, float f, float a0,
-        float m, float xi, GR_MAYBE_UNUSED float ai, float c, GR_MAYBE_UNUSED bool nega) {
+        float m, float xi, float /*ai*/, float c, bool /*nega*/) {
     return Exclusion(xmin, xmax,
             m + f,
             m * xi,

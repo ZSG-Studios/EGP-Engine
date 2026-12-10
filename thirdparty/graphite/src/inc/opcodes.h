@@ -202,14 +202,14 @@ ENDOP
 
 STARTOP(put_glyph_8bit_obs)
     declare_params(1);
-    const unsigned int output_class = uint8(*param);
+    const uint16       output_class = uint8(*param);
     is->setGlyph(&seg, seg.getClassGlyph(output_class, 0));
 ENDOP
 
 STARTOP(put_subs_8bit_obs)
     declare_params(3);
     const int           slot_ref     = int8(param[0]);
-    const unsigned int  input_class  = uint8(param[1]),
+    const uint16        input_class  = uint8(param[1]),
                         output_class = uint8(param[2]);
     uint16 index;
     slotref slot = slotat(slot_ref);
@@ -366,7 +366,7 @@ STARTOP(attr_set)
     declare_params(1);
     const attrCode      slat = attrCode(uint8(*param));
     const          int  val  = pop();
-    is->setAttr(&seg, slat, 0, val, smap);
+    is->setAttr(&seg, slat, 0, static_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(attr_add)
@@ -379,7 +379,7 @@ STARTOP(attr_add)
         flags |= POSITIONED;
     }
     uint32_t res = uint32_t(is->getAttr(&seg, slat, 0));
-    is->setAttr(&seg, slat, 0, int32_t(val + res), smap);
+    is->setAttr(&seg, slat, 0, static_cast<int16>(val + res), smap);
 ENDOP
 
 STARTOP(attr_sub)
@@ -392,7 +392,7 @@ STARTOP(attr_sub)
         flags |= POSITIONED;
     }
     uint32_t res = uint32_t(is->getAttr(&seg, slat, 0));
-    is->setAttr(&seg, slat, 0, int32_t(res - val), smap);
+    is->setAttr(&seg, slat, 0, static_cast<int16>(res - val), smap);
 ENDOP
 
 STARTOP(attr_set_slot)
@@ -400,7 +400,7 @@ STARTOP(attr_set_slot)
     const attrCode  slat   = attrCode(uint8(*param));
     const int       offset = int(map - smap.begin())*int(slat == gr_slatAttTo);
     const int       val    = pop()  + offset;
-    is->setAttr(&seg, slat, offset, val, smap);
+    is->setAttr(&seg, slat, static_cast<uint8>(offset), static_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(iattr_set_slot)
@@ -408,7 +408,7 @@ STARTOP(iattr_set_slot)
     const attrCode  slat = attrCode(uint8(param[0]));
     const uint8     idx  = uint8(param[1]);
     const int       val  = int(pop()  + (map - smap.begin())*int(slat == gr_slatAttTo));
-    is->setAttr(&seg, slat, idx, val, smap);
+    is->setAttr(&seg, slat, idx, static_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(push_slot_attr)
@@ -430,7 +430,7 @@ ENDOP
 
 STARTOP(push_glyph_attr_obs)
     declare_params(2);
-    const unsigned int  glyph_attr = uint8(param[0]);
+    const uint16        glyph_attr = uint8(param[0]);
     const int           slot_ref   = int8(param[1]);
     slotref slot = slotat(slot_ref);
     if (slot)
@@ -439,9 +439,9 @@ ENDOP
 
 STARTOP(push_glyph_metric)
     declare_params(3);
-    const unsigned int  glyph_attr  = uint8(param[0]);
+    const uint8         glyph_attr  = uint8(param[0]);
     const int           slot_ref    = int8(param[1]);
-    const signed int    attr_level  = uint8(param[2]);
+    const uint8         attr_level  = uint8(param[2]);
     slotref slot = slotat(slot_ref);
     if (slot)
         push(seg.getGlyphMetric(slot, glyph_attr, attr_level, dir));
@@ -449,7 +449,7 @@ ENDOP
 
 STARTOP(push_feat)
     declare_params(2);
-    const unsigned int  feat        = uint8(param[0]);
+    const uint8         feat        = uint8(param[0]);
     const int           slot_ref    = int8(param[1]);
     slotref slot = slotat(slot_ref);
     if (slot)
@@ -461,7 +461,7 @@ ENDOP
 
 STARTOP(push_att_to_gattr_obs)
     declare_params(2);
-    const unsigned int  glyph_attr  = uint8(param[0]);
+    const uint16        glyph_attr  = uint8(param[0]);
     const int           slot_ref    = int8(param[1]);
     slotref slot = slotat(slot_ref);
     if (slot)
@@ -474,9 +474,9 @@ ENDOP
 
 STARTOP(push_att_to_glyph_metric)
     declare_params(3);
-    const unsigned int  glyph_attr  = uint8(param[0]);
+    const uint8         glyph_attr  = uint8(param[0]);
     const int           slot_ref    = int8(param[1]);
-    const signed int    attr_level  = uint8(param[2]);
+    const uint8         attr_level  = uint8(param[2]);
     slotref slot = slotat(slot_ref);
     if (slot)
     {
@@ -489,8 +489,8 @@ ENDOP
 STARTOP(push_islot_attr)
     declare_params(3);
     const attrCode  slat     = attrCode(uint8(param[0]));
-    const int           slot_ref = int8(param[1]),
-                        idx      = uint8(param[2]);
+    const int           slot_ref = int8(param[1]);
+    const uint8         idx      = uint8(param[2]);
     if ((slat == gr_slatPosX || slat == gr_slatPosY) && (flags & POSITIONED) == 0)
     {
         seg.positionSlots(0, *smap.begin(), *(smap.end()-1), seg.currdir());
@@ -512,23 +512,20 @@ ENDOP
 
 STARTOP(pop_ret)
     const uint32 ret = pop();
-    EXIT(ret);
-ENDOP
+    EXITOP(ret)
 
 STARTOP(ret_zero)
-    EXIT(0);
-ENDOP
+    EXITOP(0)
 
 STARTOP(ret_true)
-    EXIT(1);
-ENDOP
+    EXITOP(1)
 
 STARTOP(iattr_set)
     declare_params(2);
     const attrCode      slat = attrCode(uint8(param[0]));
     const uint8         idx  = uint8(param[1]);
     const          int  val  = pop();
-    is->setAttr(&seg, slat, idx, val, smap);
+    is->setAttr(&seg, slat, idx, static_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(iattr_add)
@@ -542,7 +539,7 @@ STARTOP(iattr_add)
         flags |= POSITIONED;
     }
     uint32_t res = uint32_t(is->getAttr(&seg, slat, idx));
-    is->setAttr(&seg, slat, idx, int32_t(val + res), smap);
+    is->setAttr(&seg, slat, idx, static_cast<int16>(val + res), smap);
 ENDOP
 
 STARTOP(iattr_sub)
@@ -556,7 +553,7 @@ STARTOP(iattr_sub)
         flags |= POSITIONED;
     }
     uint32_t res = uint32_t(is->getAttr(&seg, slat, idx));
-    is->setAttr(&seg, slat, idx, int32_t(res - val), smap);
+    is->setAttr(&seg, slat, idx, static_cast<int16>(res - val), smap);
 ENDOP
 
 STARTOP(push_proc_state)
@@ -571,14 +568,14 @@ ENDOP
 STARTOP(put_subs)
     declare_params(5);
     const int        slot_ref     = int8(param[0]);
-    const unsigned int  input_class  = uint8(param[1]) << 8
+    const uint16        input_class  = uint8(param[1]) << 8
                                      | uint8(param[2]);
-    const unsigned int  output_class = uint8(param[3]) << 8
+    const uint16        output_class = uint8(param[3]) << 8
                                      | uint8(param[4]);
     slotref slot = slotat(slot_ref);
     if (slot)
     {
-        int index = seg.findClassIndex(input_class, slot->gid());
+        uint16 index = seg.findClassIndex(input_class, slot->gid());
         is->setGlyph(&seg, seg.getClassGlyph(output_class, index));
     }
 ENDOP
@@ -595,14 +592,14 @@ ENDOP
 
 STARTOP(put_glyph)
     declare_params(2);
-    const unsigned int output_class  = uint8(param[0]) << 8
+    const uint16       output_class  = uint8(param[0]) << 8
                                      | uint8(param[1]);
     is->setGlyph(&seg, seg.getClassGlyph(output_class, 0));
 ENDOP
 
 STARTOP(push_glyph_attr)
     declare_params(3);
-    const unsigned int  glyph_attr  = uint8(param[0]) << 8
+    const uint16        glyph_attr  = uint8(param[0]) << 8
                                     | uint8(param[1]);
     const int           slot_ref    = int8(param[2]);
     slotref slot = slotat(slot_ref);
@@ -612,7 +609,7 @@ ENDOP
 
 STARTOP(push_att_to_glyph_attr)
     declare_params(3);
-    const unsigned int  glyph_attr  = uint8(param[0]) << 8
+    const uint16        glyph_attr  = uint8(param[0]) << 8
                                     | uint8(param[1]);
     const int           slot_ref    = int8(param[2]);
     slotref slot = slotat(slot_ref);
@@ -658,7 +655,7 @@ ENDOP
 
 STARTOP(set_feat)
     declare_params(2);
-    const unsigned int  feat        = uint8(param[0]);
+    const uint8         feat        = uint8(param[0]);
     const int           slot_ref    = int8(param[1]);
     slotref slot = slotat(slot_ref);
     if (slot)

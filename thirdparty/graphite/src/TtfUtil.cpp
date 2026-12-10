@@ -397,7 +397,7 @@ size_t LocaGlyphCount(size_t lLocaSize, const void * pHead) //throw(std::domain_
 /*----------------------------------------------------------------------------------------------
     Return the design units the font is designed with
 ----------------------------------------------------------------------------------------------*/
-int DesignUnits(const void * pHead)
+unsigned short DesignUnits(const void * pHead)
 {
     const Sfnt::FontHeader * pTable =
             reinterpret_cast<const Sfnt::FontHeader *>(pHead);
@@ -935,8 +935,8 @@ gid16 CmapSubtable4Lookup(const void * pCmapSubtabel4, unsigned int nUnicodeId, 
     uint16 nSeg = be::swap(pTable->seg_count_x2) >> 1;
 
     uint16 n;
-    const uint16 * pLeft, * pMid;
-    uint16 cMid, chStart, chEnd;
+    const uint16 * pLeft, * pMid = nullptr;
+    uint16 cMid, chStart, chEnd = 0;
 
     if (rangeKey)
     {
@@ -1191,7 +1191,7 @@ size_t LocaLookup(gid16 nGlyphId,
         const void * pHead) // throw (std::out_of_range)
 {
     const Sfnt::FontHeader * pTable = reinterpret_cast<const Sfnt::FontHeader *>(pHead);
-    size_t res = -2;
+    size_t res = static_cast<size_t>(-2);
 
     // CheckTable verifies the index_to_loc_format is valid
     if (be::swap(pTable->index_to_loc_format) == Sfnt::FontHeader::ShortIndexLocFormat)
@@ -1201,7 +1201,7 @@ size_t LocaLookup(gid16 nGlyphId,
             const uint16 * pShortTable = reinterpret_cast<const uint16 *>(pLoca);
             res = be::peek<uint16>(pShortTable + nGlyphId) << 1;
             if (res == static_cast<size_t>(be::peek<uint16>(pShortTable + nGlyphId + 1) << 1))
-                return -1;
+                return static_cast<size_t>(-1);
         }
     }
     else if (be::swap(pTable->index_to_loc_format) == Sfnt::FontHeader::LongIndexLocFormat)
@@ -1211,7 +1211,7 @@ size_t LocaLookup(gid16 nGlyphId,
             const uint32 * pLongTable = reinterpret_cast<const uint32 *>(pLoca);
             res = be::peek<uint32>(pLongTable + nGlyphId);
             if (res == static_cast<size_t>(be::peek<uint32>(pLongTable + nGlyphId + 1)))
-                return -1;
+                return static_cast<size_t>(-1);
         }
     }
 

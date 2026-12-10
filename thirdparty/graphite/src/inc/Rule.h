@@ -156,7 +156,7 @@ inline
 void FiniteStateMachine::reset(Slot * & slot, const short unsigned int max_pre_ctxt)
 {
   rules.clear();
-  int ctxt = 0;
+  unsigned short ctxt = 0;
   for (; ctxt != max_pre_ctxt && slot->prev(); ++ctxt, slot = slot->prev());
   slots.reset(*slot, ctxt);
 }

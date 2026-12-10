@@ -17,14 +17,11 @@
 #include "inc/Slot.h"
 #include "inc/Rule.h"
 
-// Disable the unused parameter warning as th compiler is mistaken since dp
-// is always updated (even if by 0) on every opcode.
-#ifdef __GNUC__
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#endif
-
-#define registers           const byte * & dp, vm::Machine::stack_t * & sp, \
-                            vm::Machine::stack_t * const sb, regbank & reg
+// Every opcode has this signature, but not every opcode reads the data bytes
+// (dp), the stack base (sb, not read by opcodes that end in EXITOP) or the
+// register bank (reg).
+#define registers           [[maybe_unused]] const byte * & dp, vm::Machine::stack_t * & sp, \
+                            [[maybe_unused]] vm::Machine::stack_t * const sb, [[maybe_unused]] regbank & reg
 
 // These are required by opcodes.h and should not be changed
 #define STARTOP(name)       bool name(registers) REGPARM(4);\
@@ -33,6 +30,9 @@
                             }
 
 #define EXIT(status)        { push(status); return false; }
+// Ends an opcode whose last statement leaves the machine (in place of EXIT and ENDOP)
+#define EXITOP(status)          push(status); return false; \
+                            }
 
 // This is required by opcode_table.h
 #define do_(name)           instr(name)
@@ -52,7 +52,8 @@ struct regbank  {
     Machine::status_t & status;
 };
 
-typedef bool        (* ip_t)(registers);
+typedef bool        (* ip_t)(const byte * &, vm::Machine::stack_t * &,
+                             vm::Machine::stack_t * const, regbank &);
 
 // Pull in the opcode definitions
 // We pull these into a private namespace so these otherwise common names dont

@@ -143,11 +143,8 @@ inline T max(const T a, const T b)
     void operator delete[] (void * p)throw() { free(p); } \
     void operator delete[] (void *, void *) throw() {}
 
-#if defined(__GNUC__)  || defined(__clang__)
-#define GR_MAYBE_UNUSED __attribute__((unused))
-#else
-#define GR_MAYBE_UNUSED
-#endif
+// For names that only some configurations (tracing, file faces) use.
+#define GR_MAYBE_UNUSED [[maybe_unused]]
 
 #ifndef __has_cpp_attribute
 #  define __has_cpp_attribute(x) 0

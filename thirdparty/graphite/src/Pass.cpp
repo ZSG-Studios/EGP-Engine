@@ -68,7 +68,7 @@ Pass::~Pass()
 }
 
 bool Pass::readPass(const byte * const pass_start, size_t pass_length, size_t subtable_base,
-        GR_MAYBE_UNUSED Face & face, passtype pt, GR_MAYBE_UNUSED uint32 version, Error &e)
+        GR_MAYBE_UNUSED Face & face, passtype pt, uint32 /*version*/, Error &e)
 {
     const byte * p              = pass_start,
                * const pass_end = p + pass_length;
@@ -1005,7 +1005,7 @@ bool Pass::resolveCollisions(Segment *seg, Slot *slotFix, Slot *start,
     return true;
 }
 
-float Pass::resolveKern(Segment *seg, Slot *slotFix, GR_MAYBE_UNUSED Slot *start, int dir,
+float Pass::resolveKern(Segment *seg, Slot *slotFix, Slot * /*start*/, int dir,
     float &ymin, float &ymax, json *const dbgout) const
 {
     Slot *nbor; // neighboring slot
