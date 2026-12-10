@@ -205,7 +205,7 @@
                         void         *value,
                         FT_Long       value_len_ )
   {
-    FT_ULong  retval    = 0; /* always >= 1 if valid */
+    size_t    retval    = 0; /* always >= 1 if valid */
     FT_ULong  value_len = value_len_ < 0 ? 0 : (FT_ULong)value_len_;
 
     T1_Face  t1face = (T1_Face)face;
@@ -366,7 +366,7 @@
 
           if ( val )
           {
-            idx = *val;
+            idx = (FT_UInt)*val;
             ok  = 1;
           }
         }

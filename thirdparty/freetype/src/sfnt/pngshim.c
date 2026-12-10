@@ -54,7 +54,7 @@
                     png_row_infop  row_info,
                     png_bytep      data )
   {
-    unsigned int  i = 0, limit;
+    size_t        i = 0, limit;
 
     /* The `vector_size' attribute was introduced in gcc 3.1, which */
     /* predates clang; the `__BYTE_ORDER__' preprocessor symbol was */

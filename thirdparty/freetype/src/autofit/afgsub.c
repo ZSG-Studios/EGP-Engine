@@ -311,7 +311,7 @@
 
     FT_UInt   lookupListOffset;
     FT_Byte*  lookup_list;
-    FT_UInt   lookupCount;
+    FT_UShort  lookupCount;
 
     FT_UInt  idx;
 

@@ -3606,7 +3606,7 @@
     val = ft_hash_num_lookup( (FT_Int)glyph_index, reverse_charmap );
     if ( val )
     {
-      FT_UInt  codepoint = *val;
+      FT_UInt  codepoint = (FT_UInt)*val;
 
 
       adj_type = af_adjustment_database_lookup( codepoint );
@@ -4911,7 +4911,7 @@
                                 metrics->root.reverse_charmap );
       if ( val )
       {
-        FT_UInt    codepoint = *val;
+        FT_UInt    codepoint = (FT_UInt)*val;
         FT_UInt32  adj_type  = af_adjustment_database_lookup( codepoint );
 
 

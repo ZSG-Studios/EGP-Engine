@@ -862,6 +862,8 @@
     const char*  tmp;
     const char*  slash;
     size_t       new_length;
+    size_t       dir_length;
+    size_t       insertion_length;
     FT_Error     error;
 
 
@@ -872,20 +874,21 @@
     tmp = ft_strrchr( original_name, '/' );
     if ( tmp )
     {
-      ft_strncpy( new_name,
-                  original_name,
-                  (size_t)( tmp - original_name + 1 ) );
-      new_name[tmp - original_name + 1] = '\0';
+      dir_length = (size_t)( tmp - original_name + 1 );
+      ft_memcpy( new_name, original_name, dir_length );
       slash = tmp + 1;
     }
     else
     {
-      slash       = original_name;
-      new_name[0] = '\0';
+      slash      = original_name;
+      dir_length = 0;
     }
 
-    ft_strcat( new_name, insertion );
-    ft_strcat( new_name, slash );
+    insertion_length = ft_strlen( insertion );
+    ft_memcpy( new_name + dir_length, insertion, insertion_length );
+    ft_memcpy( new_name + dir_length + insertion_length,
+               slash,
+               ft_strlen( slash ) + 1 );
 
     return new_name;
   }

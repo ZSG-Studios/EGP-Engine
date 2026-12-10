@@ -1224,7 +1224,7 @@
     /* The remaining substitutes. */
     if ( value & 0xFFFF0000U )
     {
-      FT_UInt  num_substitutes = value >> 16;
+      size_t  num_substitutes = value >> 16;
 
       FT_UInt  i;
 
@@ -1234,10 +1234,13 @@
         FT_Int   idx        = glyph_idx + (FT_Int)( i << 16 );
         size_t*  substitute = ft_hash_num_lookup( idx, subst_map );
 
+        /* `subst_map` values are 16-bit glyph indices (see `af_hash_insert`). */
+        FT_Int  substitute_idx = (FT_Int)*substitute;
+
 
         used = reverse_map->used;
 
-        error = ft_hash_num_insert_no_overwrite( *substitute,
+        error = ft_hash_num_insert_no_overwrite( substitute_idx,
                                                  codepoint,
                                                  reverse_map,
                                                  memory );
@@ -1246,12 +1249,12 @@
 
         if ( reverse_map->used > used )
         {
-          size_t*  subst = ft_hash_num_lookup( *substitute, subst_map );
+          size_t*  subst = ft_hash_num_lookup( substitute_idx, subst_map );
 
 
           if ( subst )
           {
-            error = add_substitute( *substitute, *subst, codepoint,
+            error = add_substitute( substitute_idx, *subst, codepoint,
                                     reverse_map, subst_map, memory );
             if ( error )
               return error;
@@ -1492,7 +1495,7 @@
         if ( !val )
           continue;
 
-        codepoint = *val;
+        codepoint = (FT_UInt32)*val;
 
         error = add_substitute( glyph_idx, value, codepoint,
                                 *map, subst_map, memory );

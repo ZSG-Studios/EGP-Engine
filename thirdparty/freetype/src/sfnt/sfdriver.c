@@ -881,7 +881,8 @@
         return NULL;
       }
 
-      len = ft_strlen( result );
+      /* name table strings are shorter than 64KByte */
+      len = (FT_UInt)ft_strlen( result );
 
       /* sanitize if necessary; we reserve space for 36 bytes (a 128bit  */
       /* checksum as a hex number, preceded by `-' and followed by three */
@@ -957,7 +958,9 @@
                                 1 + ft_strlen( subfamily_name ) + 1 ) )
           return NULL;
 
-        ft_strcpy( result, face->var_postscript_prefix );
+        ft_memcpy( result,
+                   face->var_postscript_prefix,
+                   face->var_postscript_prefix_len + 1 );
 
         p = result + face->var_postscript_prefix_len;
         *p++ = '-';
@@ -989,7 +992,9 @@
 
       p = result;
 
-      ft_strcpy( p, face->var_postscript_prefix );
+      ft_memcpy( p,
+                 face->var_postscript_prefix,
+                 face->var_postscript_prefix_len + 1 );
       p += face->var_postscript_prefix_len;
 
       for ( i = 0; i < num_coords; i++, coords++, axis++ )
@@ -1033,7 +1038,8 @@
       FT_UInt32*  h;
 
 
-      murmur_hash_3_128( result, p - result, seed, hash );
+      /* `p - result' is positive and bounded by the name buffer size */
+      murmur_hash_3_128( result, (unsigned int)( p - result ), seed, hash );
 
       p = result + face->var_postscript_prefix_len;
       *p++ = '-';

@@ -121,8 +121,19 @@
 
     int  i;
 
+#ifdef _MSC_VER
+    char*  env_copy = NULL;
+#endif
 
+
+#ifdef _MSC_VER
+    /* MSVC deprecates `getenv'; `_dupenv_s' returns an owned copy. */
+    if ( _dupenv_s( &env_copy, NULL, "FREETYPE_PROPERTIES" ) )
+      env_copy = NULL;
+    env = env_copy;
+#else
     env = ft_getenv( "FREETYPE_PROPERTIES" );
+#endif
     if ( !env )
       return;
 
@@ -180,6 +191,10 @@
       if ( !*p )
         break;
     }
+
+#ifdef _MSC_VER
+    ft_sfree( env_copy );
+#endif
   }
 
 #else

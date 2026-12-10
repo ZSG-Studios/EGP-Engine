@@ -33,6 +33,10 @@
 #include <freetype/fterrors.h>
 #include <freetype/fttypes.h>
 
+#ifdef _MSC_VER
+#include <share.h>
+#endif
+
 
   /**************************************************************************
    *
@@ -255,7 +259,13 @@
     stream->read               = NULL;
     stream->close              = NULL;
 
+#ifdef _MSC_VER
+    /* MSVC deprecates `fopen'; `_fsopen' with `_SH_DENYNO' opens the */
+    /* file with the same sharing mode as `fopen'.                    */
+    file = _fsopen( filepathname, "rb", _SH_DENYNO );
+#else
     file = ft_fopen( filepathname, "rb" );
+#endif
     if ( !file )
     {
       FT_ERROR(( "FT_Stream_Open:"
