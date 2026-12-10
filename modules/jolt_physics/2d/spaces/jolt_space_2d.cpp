@@ -41,6 +41,9 @@
 #include "jolt_contact_listener_2d.h"
 #include "jolt_physics_direct_space_state_2d.h"
 
+#include "core/config/project_settings.h"
+#include "core/templates/hash_set.h"
+
 #include "../shapes/jolt_planar_hit_2d.h"
 
 #include <Jolt/Physics/Collision/CollideShapeVsShapePerLeaf.h>
@@ -48,6 +51,21 @@
 #include <Jolt/Physics/Collision/TransformedShape.h>
 
 namespace {
+
+// Godot moves a body by bias * error in one step (GodotBodyPair2D and the joints use the bias as a share of the error
+// per step, through split impulses). Jolt moves it by baumgarte * error in each of its position steps, so after n steps
+// 1 - (1 - baumgarte)^n of the error is gone. Solving for the same share gives this factor.
+float calculate_baumgarte(real_t p_godot_bias, JPH::uint p_position_steps) {
+	const double bias = CLAMP(static_cast<double>(p_godot_bias), 0.0, 1.0);
+	const double steps = static_cast<double>(MAX(p_position_steps, 1u));
+	return static_cast<float>(1.0 - Math::pow(1.0 - bias, 1.0 / steps));
+}
+
+struct JoltBodyPtrByBodyID2D {
+	bool operator()(const JoltBody2D *p_a, const JoltBody2D *p_b) const {
+		return p_a->get_jolt_id() < p_b->get_jolt_id();
+	}
+};
 
 struct JoltObjectByBodyID2D {
 	bool operator()(const JoltObject2D &p_a, const JoltObject2D &p_b) const {
@@ -157,14 +175,21 @@ void JoltSpace2D::_pre_step(float p_step) {
 		object->pre_step(p_step);
 	}
 
+	// GodotStep2D::step updates the broad phase after integrate_forces (which moved the CCD bodies' shapes above), and
+	// this step's islands come from the pairs it holds then.
+	godot_broad_phase.update();
+
 	physics_system->SetBodyActivationListener(body_activation_listener);
 }
 
-void JoltSpace2D::_post_step(float) {
+void JoltSpace2D::_post_step(float p_step) {
+	_enforce_plane();
+
+	// Before the activation listener goes: a body put to sleep here reports it in this step's callbacks, as in Godot.
+	_update_sleep(p_step);
+
 	// The listener is only wanted during the step; flushing pending bodies would otherwise call it too (as in 3D).
 	physics_system->SetBodyActivationListener(nullptr);
-
-	_enforce_plane();
 
 	contact_listener->post_step();
 
@@ -172,6 +197,94 @@ void JoltSpace2D::_post_step(float) {
 		JoltShapedObject2D *object = shapes_changed_list.first()->self();
 		shapes_changed_list.remove(shapes_changed_list.first());
 		object->clear_previous_shape();
+	}
+}
+
+void JoltSpace2D::_update_sleep(float p_step) {
+	const JPH::BodyID *active_rigid_bodies = physics_system->GetActiveBodiesUnsafe(JPH::EBodyType::RigidBody);
+	const JPH::uint32 active_rigid_body_count = physics_system->GetNumActiveBodies(JPH::EBodyType::RigidBody);
+
+	// Islands grow from the awake bodies, in BodyID order so the result is the same on every run (PLAN-B D9).
+	LocalVector<JoltBody2D *> seeds;
+	for (JPH::uint32 i = 0; i < active_rigid_body_count; i++) {
+		JoltBody2D *body = try_get_body(active_rigid_bodies[i]);
+		if (body != nullptr && !body->is_static()) {
+			seeds.push_back(body);
+		}
+	}
+	seeds.sort_custom<JoltBodyPtrByBodyID2D>();
+
+	HashSet<JoltBody2D *> visited;
+	LocalVector<JoltBody2D *> island;
+	LocalVector<JoltBody2D *> to_visit;
+	LocalVector<JoltShapedObject2D *> paired;
+	LocalVector<JoltBody2D *> neighbours;
+
+	for (JoltBody2D *seed : seeds) {
+		if (visited.has(seed)) {
+			continue;
+		}
+
+		// GodotStep2D::_populate_island: bodies are linked by joints and by every body pair in Godot's broad phase,
+		// whether their shapes touch or not (JoltGodotBroadPhase2D). Area pairs have no bodies to link. Static bodies do
+		// not link islands; kinematic ones link but are not tested.
+		island.clear();
+		to_visit.clear();
+		to_visit.push_back(seed);
+		visited.insert(seed);
+
+		while (!to_visit.is_empty()) {
+			JoltBody2D *body = to_visit[to_visit.size() - 1];
+			to_visit.remove_at(to_visit.size() - 1);
+			island.push_back(body);
+
+			neighbours.clear();
+			for (JoltJoint2D *joint : body->get_joints()) {
+				JoltBody2D *other = joint->get_body_a() == body ? joint->get_body_b() : joint->get_body_a();
+				if (other != nullptr) {
+					neighbours.push_back(other);
+				}
+			}
+
+			paired.clear();
+			body->append_godot_paired_objects(paired);
+			for (JoltShapedObject2D *other : paired) {
+				if (JoltBody2D *other_body = other->as_body()) {
+					neighbours.push_back(other_body);
+				}
+			}
+
+			neighbours.sort_custom<JoltBodyPtrByBodyID2D>();
+			for (JoltBody2D *other : neighbours) {
+				if (!other->is_static() && !visited.has(other)) {
+					visited.insert(other);
+					to_visit.push_back(other);
+				}
+			}
+		}
+
+		// Every rigid body is tested, so each keeps its still time up to date, as in GodotStep2D::_check_suspend.
+		bool can_sleep = true;
+		for (JoltBody2D *body : island) {
+			if (body->is_rigid() && !body->sleep_test(p_step, linear_sleep_threshold, angular_sleep_threshold, time_to_sleep)) {
+				can_sleep = false;
+			}
+		}
+
+		for (JoltBody2D *body : island) {
+			if (body->is_rigid() && body->is_sleeping() != can_sleep) {
+				set_is_object_sleeping(body->get_jolt_id(), can_sleep);
+			}
+		}
+	}
+
+	// GodotBody2D::integrate_velocities: every body that was awake this step sets its new transform, which moves its
+	// shapes in the broad phase unless it uses continuous collision detection (then _pre_step moved them already). The
+	// pairs this changes are made at the next step's update, as in Godot.
+	for (JoltBody2D *body : seeds) {
+		if (body->get_ccd_mode() == PS2DE::CCD_MODE_DISABLED) {
+			body->update_godot_shapes();
+		}
 	}
 }
 
@@ -226,6 +339,10 @@ void JoltSpace2D::_update_physics_settings(const JPH::PhysicsSettings &p_setting
 	physics_system->SetPhysicsSettings(p_settings);
 }
 
+float JoltSpace2D::get_baumgarte(real_t p_godot_bias) const {
+	return calculate_baumgarte(p_godot_bias, physics_system->GetPhysicsSettings().mNumPositionSteps);
+}
+
 JoltSpace2D::JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator) :
 		job_system(p_job_system),
 		temp_allocator(p_temp_allocator),
@@ -236,20 +353,32 @@ JoltSpace2D::JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_tem
 	physics_system->Init(static_cast<JPH::uint>(JoltProjectSettings2D::max_bodies), 0, static_cast<JPH::uint>(JoltProjectSettings2D::max_body_pairs), static_cast<JPH::uint>(JoltProjectSettings2D::max_contact_constraints), *layers, *layers, *layers);
 
 	JPH::PhysicsSettings settings;
-	settings.mBaumgarte = JoltProjectSettings2D::baumgarte_stabilization_factor;
-	settings.mSpeculativeContactDistance = JoltProjectSettings2D::speculative_contact_distance;
-	settings.mPenetrationSlop = JoltProjectSettings2D::penetration_slop;
+	// Godot's own 2D solver and sleep settings, read once here as GodotSpace2D does (PLAN-B 7).
+	const int solver_iterations = GLOBAL_GET("physics/2d/solver/solver_iterations");
+	contact_recycle_radius = GLOBAL_GET("physics/2d/solver/contact_recycle_radius");
+	const real_t contact_max_separation = GLOBAL_GET("physics/2d/solver/contact_max_separation");
+	const real_t contact_max_allowed_penetration = GLOBAL_GET("physics/2d/solver/contact_max_allowed_penetration");
+	contact_bias = GLOBAL_GET("physics/2d/solver/default_contact_bias");
+	constraint_default_bias = GLOBAL_GET("physics/2d/solver/default_constraint_bias");
+	linear_sleep_threshold = GLOBAL_GET("physics/2d/sleep_threshold_linear");
+	angular_sleep_threshold = GLOBAL_GET("physics/2d/sleep_threshold_angular");
+	time_to_sleep = GLOBAL_GET("physics/2d/time_before_sleep");
+
+	settings.mNumPositionSteps = static_cast<JPH::uint>(JoltProjectSettings2D::simulation_position_steps);
+	settings.mNumVelocitySteps = static_cast<JPH::uint>(MAX(solver_iterations, 1));
+	settings.mSpeculativeContactDistance = JoltUnits2D::length_to_jolt(contact_max_separation);
+	settings.mPenetrationSlop = JoltUnits2D::length_to_jolt(contact_max_allowed_penetration);
+	settings.mContactPointPreserveLambdaMaxDistSq = JPH::Square(JoltUnits2D::length_to_jolt(contact_recycle_radius));
+	settings.mBaumgarte = calculate_baumgarte(contact_bias, settings.mNumPositionSteps);
+	// Bodies sleep by Godot's rule in _update_sleep(); Jolt only puts bodies to sleep when told to.
+	settings.mAllowSleeping = false;
 	settings.mLinearCastThreshold = JoltProjectSettings2D::ccd_movement_threshold;
 	settings.mLinearCastMaxPenetration = JoltProjectSettings2D::ccd_max_penetration;
 	settings.mBodyPairCacheMaxDeltaPositionSq = JoltProjectSettings2D::body_pair_cache_distance_sq;
 	settings.mBodyPairCacheCosMaxDeltaRotationDiv2 = JoltProjectSettings2D::body_pair_cache_angle_cos_div2;
-	settings.mNumVelocitySteps = static_cast<JPH::uint>(JoltProjectSettings2D::simulation_velocity_steps);
-	settings.mNumPositionSteps = static_cast<JPH::uint>(JoltProjectSettings2D::simulation_position_steps);
-	settings.mMinVelocityForRestitution = JoltProjectSettings2D::bounce_velocity_threshold;
-	settings.mTimeBeforeSleep = JoltProjectSettings2D::sleep_time_threshold;
-	settings.mPointVelocitySleepThreshold = JoltProjectSettings2D::sleep_velocity_threshold;
+	// Godot applies bounce at any speed (godot_body_pair_2d.cpp:494-499, upstream 1cf49f46f).
+	settings.mMinVelocityForRestitution = 0.0f;
 	settings.mUseBodyPairContactCache = JoltProjectSettings2D::body_pair_contact_cache_enabled;
-	settings.mAllowSleeping = JoltProjectSettings2D::sleep_allowed;
 
 	physics_system->SetPhysicsSettings(settings);
 	physics_system->SetGravity(JPH::Vec3::sZero());
@@ -339,8 +468,8 @@ void JoltSpace2D::step(float p_step) {
 void JoltSpace2D::call_queries() {
 	// Bodies are queued by the activation listener on worker threads, so the queue order differs between runs. The
 	// queues are sorted by BodyID first, which is the same on every run (PLAN-B D9). Objects are still taken one at a
-	// time, so a callback that frees or queues an object leaves the queue valid; an object queued by a callback is added
-	// at the end, in the order the sorted callbacks queued it.
+	// time, so a callback that frees or queues an object leaves the queue valid. SelfList::List::add() inserts at the
+	// front, so an object queued by a callback runs next; that order follows the sorted callbacks, so it is repeatable too.
 	body_call_queries_list.sort_custom<JoltObjectByBodyID2D>();
 	while (body_call_queries_list.first()) {
 		JoltBody2D *body = body_call_queries_list.first()->self();
@@ -370,16 +499,16 @@ real_t JoltSpace2D::get_param(PS2DE::SpaceParameter p_param) const {
 			return JoltUnits2D::length_to_godot(settings.mPenetrationSlop);
 		}
 		case PS2DE::SPACE_PARAM_CONTACT_DEFAULT_BIAS: {
-			return static_cast<real_t>(settings.mBaumgarte);
+			return contact_bias;
 		}
 		case PS2DE::SPACE_PARAM_BODY_LINEAR_VELOCITY_SLEEP_THRESHOLD: {
-			return JoltUnits2D::length_to_godot(settings.mPointVelocitySleepThreshold);
+			return linear_sleep_threshold;
 		}
 		case PS2DE::SPACE_PARAM_BODY_ANGULAR_VELOCITY_SLEEP_THRESHOLD: {
 			return angular_sleep_threshold;
 		}
 		case PS2DE::SPACE_PARAM_BODY_TIME_TO_SLEEP: {
-			return static_cast<real_t>(settings.mTimeBeforeSleep);
+			return time_to_sleep;
 		}
 		case PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS: {
 			return constraint_default_bias;
@@ -398,8 +527,9 @@ void JoltSpace2D::set_param(PS2DE::SpaceParameter p_param, real_t p_value) {
 
 	switch (p_param) {
 		case PS2DE::SPACE_PARAM_CONTACT_RECYCLE_RADIUS: {
-			WARN_PRINT_ONCE("The contact recycle radius space parameter has no equivalent in Jolt Physics 2D. The value is stored but ignored.");
 			contact_recycle_radius = p_value;
+			settings.mContactPointPreserveLambdaMaxDistSq = JPH::Square(JoltUnits2D::length_to_jolt(p_value));
+			_update_physics_settings(settings);
 		} break;
 		case PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION: {
 			settings.mSpeculativeContactDistance = JoltUnits2D::length_to_jolt(p_value);
@@ -410,23 +540,20 @@ void JoltSpace2D::set_param(PS2DE::SpaceParameter p_param, real_t p_value) {
 			_update_physics_settings(settings);
 		} break;
 		case PS2DE::SPACE_PARAM_CONTACT_DEFAULT_BIAS: {
-			settings.mBaumgarte = static_cast<float>(p_value);
+			contact_bias = p_value;
+			settings.mBaumgarte = calculate_baumgarte(p_value, settings.mNumPositionSteps);
 			_update_physics_settings(settings);
 		} break;
 		case PS2DE::SPACE_PARAM_BODY_LINEAR_VELOCITY_SLEEP_THRESHOLD: {
-			settings.mPointVelocitySleepThreshold = JoltUnits2D::length_to_jolt(p_value);
-			_update_physics_settings(settings);
+			linear_sleep_threshold = p_value;
 		} break;
 		case PS2DE::SPACE_PARAM_BODY_ANGULAR_VELOCITY_SLEEP_THRESHOLD: {
-			WARN_PRINT_ONCE("Jolt Physics 2D has one point-velocity sleep threshold, which already covers rotation. The angular sleep threshold is stored but ignored.");
 			angular_sleep_threshold = p_value;
 		} break;
 		case PS2DE::SPACE_PARAM_BODY_TIME_TO_SLEEP: {
-			settings.mTimeBeforeSleep = static_cast<float>(p_value);
-			_update_physics_settings(settings);
+			time_to_sleep = p_value;
 		} break;
 		case PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS: {
-			WARN_PRINT_ONCE("The constraint default bias space parameter has no equivalent in Jolt Physics 2D. The value is stored but ignored.");
 			constraint_default_bias = p_value;
 		} break;
 		case PS2DE::SPACE_PARAM_SOLVER_ITERATIONS: {
@@ -685,6 +812,40 @@ int JoltSpace2D::get_active_body_count() const {
 	return static_cast<int>(physics_system->GetNumActiveBodies(JPH::EBodyType::RigidBody));
 }
 
+namespace {
+
+// Every shaped object in the space, in BodyID order, as the Godot broad phase record names them.
+LocalVector<JoltShapedObject2D *> get_godot_broad_phase_objects(const JoltSpace2D &p_space) {
+	JPH::BodyIDVector all_ids;
+	p_space.get_physics_system().GetBodies(all_ids);
+
+	LocalVector<JPH::BodyID> ids;
+	ids.reserve(static_cast<uint32_t>(all_ids.size()));
+	for (const JPH::BodyID &id : all_ids) {
+		ids.push_back(id);
+	}
+	ids.sort();
+
+	LocalVector<JoltShapedObject2D *> objects;
+	for (const JPH::BodyID &id : ids) {
+		if (JoltShapedObject2D *object = p_space.try_get_shaped(id)) {
+			objects.push_back(object);
+		}
+	}
+	return objects;
+}
+
+} // namespace
+
+void JoltSpace2D::save_godot_broad_phase_state(JPH::StateRecorder &p_stream) const {
+	godot_broad_phase.save_state(p_stream, get_godot_broad_phase_objects(*this));
+}
+
+bool JoltSpace2D::restore_godot_broad_phase_state(JPH::StateRecorder &p_stream) {
+	return godot_broad_phase.restore_state(p_stream, get_godot_broad_phase_objects(*this));
+}
+
 int JoltSpace2D::get_collision_pair_count() const {
-	return contact_listener->get_collision_pair_count();
+	// GodotSpace2D::collision_pairs: every pair in Godot's broad phase, body and area pairs alike, touching or not.
+	return static_cast<int>(godot_broad_phase.get_pair_count());
 }

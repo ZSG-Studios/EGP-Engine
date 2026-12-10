@@ -53,6 +53,8 @@ class JoltShapedObject2D : public JoltObject2D {
 protected:
 	SelfList<JoltShapedObject2D> shapes_changed_element;
 	SelfList<JoltShapedObject2D> needs_optimization_element;
+	// In JoltPhysicsServer2D's list of objects whose shapes changed (GodotPhysicsServer2D::pending_shape_update_list).
+	SelfList<JoltShapedObject2D> godot_shape_update_element;
 
 	LocalVector<JoltShapeInstance2D> shapes;
 
@@ -61,9 +63,12 @@ protected:
 
 	JPH::BodyCreationSettings *jolt_settings = new JPH::BodyCreationSettings();
 
-	// Scale of the transform Godot set on the object. Jolt bodies have none, so it is applied to the shapes: Godot places
-	// a shape at object_transform * shape_transform.
-	Vector2 transform_scale = Vector2(1, 1);
+	// The 2x2 part of the transform Godot set on the object after its rotation: scale and skew. Jolt bodies have neither,
+	// so it is applied to the shapes: Godot places a shape at object_transform * shape_transform.
+	Transform2D transform_linear;
+
+	// The centre of mass the built shape was given, in the object's frame before its scale.
+	Vector2 built_center_of_mass_local;
 
 	virtual JPH::EMotionType _get_motion_type() const = 0;
 
@@ -73,9 +78,12 @@ protected:
 	JPH::ShapeRefC _try_build_single_shape();
 	JPH::ShapeRefC _try_build_compound_shape(bool p_optimize);
 
-	// A shape's transform within the object's unscaled frame, with the object's scale applied, split into rotation +
-	// origin and r_scale.
-	Transform2D _get_shape_transform_in_object(const JoltShapeInstance2D &p_shape, uint32_t p_index, Vector2 &r_scale) const;
+	// A shape's full transform within the object's unscaled frame: transform_linear * the shape's Godot transform.
+	Transform2D _get_shape_transform_in_object(const JoltShapeInstance2D &p_shape) const;
+
+	// The shape built under its full transform in the object (scale and skew baked in by JoltShape2D), tagged with the
+	// instance id, and r_placement, the rotation and origin left to place it with. nullptr when it cannot be built.
+	JPH::ShapeRefC _build_shape_in_object(const JoltShapeInstance2D &p_shape, uint32_t p_index, Transform2D &r_placement) const;
 
 	void _enqueue_shapes_changed();
 	void _dequeue_shapes_changed();
@@ -86,13 +94,25 @@ protected:
 	virtual void _shapes_changed();
 	virtual void _shapes_committed();
 	virtual void _space_changing() override;
+	virtual void _space_changed() override;
+	virtual void _collision_filter_set() override;
 
-	// Splits a Godot transform into rotation + origin and scale, warning about skew (Jolt has none).
-	static Transform2D _decompose(const Transform2D &p_transform, Vector2 &r_scale, const String &p_context);
+	// Godot's broad phase (PLAN-B 7, sleep islands and collision pairs; JoltGodotBroadPhase2D). Whether this object's
+	// shapes go in Godot's static tree: static bodies, and areas that are not monitorable.
+	virtual bool _is_godot_static() const;
+	void _queue_godot_shape_update();
+	void _remove_godot_shape_item(JoltShapeInstance2D &p_shape);
+	void _unregister_godot_shapes();
+	void _godot_static_changed();
+	void _remove_shape_at(uint32_t p_index);
 
-	// Stores the scale _decompose split off the object's transform; set_transform of bodies and areas calls it. Rebuilds the
-	// shapes when it changes.
-	void _set_transform_scale(const Vector2 &p_scale);
+	// Splits a Godot transform into rotation + origin and the rest of its 2x2 (scale and skew, r_linear), as Godot's
+	// get_rotation() does: transform == rotation_origin * r_linear.
+	static Transform2D _decompose(const Transform2D &p_transform, Transform2D &r_linear, const String &p_context);
+
+	// Stores the 2x2 _decompose split off the object's transform; set_transform of bodies and areas calls it. Rebuilds
+	// the shapes when it changes.
+	void _set_transform_linear(const Transform2D &p_linear);
 
 public:
 	explicit JoltShapedObject2D(ObjectType p_object_type);
@@ -100,11 +120,31 @@ public:
 	JoltShapedObject2D &operator=(const JoltShapedObject2D &) = delete;
 	virtual ~JoltShapedObject2D() override;
 
-	// Transform without scale: rotation and origin, as Jolt holds them. get_transform_scale() is the scale Godot set;
-	// Godot's full transform is get_transform().scaled_local(get_transform_scale()).
+	// Transform without scale: rotation and origin, as Jolt holds them. get_transform_linear() is the rest Godot set
+	// (scale and skew); Godot's full transform is get_transform() * get_transform_linear().
 	Transform2D get_transform() const;
-	const Vector2 &get_transform_scale() const { return transform_scale; }
-	Transform2D get_transform_scaled() const { return get_transform().scaled_local(transform_scale); }
+	const Transform2D &get_transform_linear() const { return transform_linear; }
+	Transform2D get_transform_scaled() const { return get_transform() * transform_linear; }
+
+	// GodotCollisionObject2D::_update_shapes and _update_shapes_with_motion: each enabled shape's Godot rect (grown by
+	// 5% of the last one, or merged with the motion) moves its item in the space's Godot broad phase, which is created
+	// on first use. Called where Godot calls them: transform sets, entering a space, integration and the pending list.
+	void update_godot_shapes();
+	void update_godot_shapes_with_motion(const Vector2 &p_motion);
+
+	// GodotCollisionObject2D::_shape_changed, run from the pending list and for layer, mask and shape data changes.
+	virtual void godot_shape_changed();
+
+	// The objects this one's shapes are paired with in Godot's broad phase, once per shape pair.
+	void append_godot_paired_objects(LocalVector<JoltShapedObject2D *> &r_objects) const;
+
+	Rect2 get_shape_godot_aabb(int p_index) const;
+	void set_shape_godot_aabb(int p_index, const Rect2 &p_aabb);
+
+	// The shape's item in the space's Godot broad phase, 0 for none; set by a rollback restore.
+	uint32_t get_shape_broad_phase_id(int p_index) const;
+	void set_shape_broad_phase_id(int p_index, uint32_t p_id);
+	const Vector2 &get_built_center_of_mass_local() const { return built_center_of_mass_local; }
 	Vector2 get_position() const;
 	real_t get_rotation() const;
 

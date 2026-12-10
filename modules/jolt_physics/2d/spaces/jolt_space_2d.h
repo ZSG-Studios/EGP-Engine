@@ -38,6 +38,8 @@
 #include "core/templates/vector.h"
 #include "servers/physics_2d/physics_server_2d_enums.h"
 
+#include "jolt_godot_broad_phase_2d.h"
+
 #include <Jolt/Jolt.h>
 
 #include <Jolt/Core/JobSystem.h>
@@ -80,15 +82,22 @@ class JoltSpace2D {
 	JPH::TempAllocator *temp_allocator = nullptr;
 	JoltLayers *layers = nullptr;
 	JoltContactListener2D *contact_listener = nullptr;
+
+	// Godot's broad phase, for sleep islands and the collision pair count (PLAN-B 7).
+	JoltGodotBroadPhase2D godot_broad_phase;
 	JoltBodyActivationListener2D *body_activation_listener = nullptr;
 	JPH::PhysicsSystem *physics_system = nullptr;
 	JoltPhysicsDirectSpaceState2D *direct_state = nullptr;
 	JoltArea2D *default_area = nullptr;
 
-	// Space parameters Jolt has no equivalent for: stored so they read back, ignored (PLAN-B 5.2).
+	// Godot's space parameters in Godot's units, read from physics/2d/* when the space is made, as GodotSpace2D does
+	// (PLAN-B 7). The Jolt settings derived from them are kept in step by set_param().
 	real_t contact_recycle_radius = real_t(1.0);
-	real_t angular_sleep_threshold = real_t(8.0 * Math::PI / 180.0);
+	real_t contact_bias = real_t(0.8);
 	real_t constraint_default_bias = real_t(0.2);
+	real_t linear_sleep_threshold = real_t(2.0);
+	real_t angular_sleep_threshold = real_t(8.0 * Math::PI / 180.0);
+	real_t time_to_sleep = real_t(0.5);
 
 	float last_step = 0.0f;
 
@@ -104,6 +113,10 @@ class JoltSpace2D {
 
 	// Puts active bodies back on the z = 0 plane and removes rotation about X/Y (PLAN-B D5).
 	void _enforce_plane();
+
+	// Godot's sleep rule (GodotStep2D::_check_suspend): an island of bodies sleeps when every rigid body in it has been
+	// still for time_to_sleep, and wakes when any one has not. Jolt's own sleeping is off (PLAN-B 7).
+	void _update_sleep(float p_step);
 
 	void _update_physics_settings(const JPH::PhysicsSettings &p_settings);
 
@@ -160,6 +173,18 @@ public:
 	uint16_t get_default_area_changed_count() const { return default_area_changed_count; }
 
 	float get_last_step() const { return last_step; }
+
+	// Jolt's Baumgarte factor that corrects the same share of an error per step as a Godot bias does: Godot corrects
+	// bias * error in one step, Jolt corrects baumgarte * error in each of its position steps.
+	float get_baumgarte(real_t p_godot_bias) const;
+	real_t get_constraint_default_bias() const { return constraint_default_bias; }
+
+	JoltGodotBroadPhase2D &get_godot_broad_phase() { return godot_broad_phase; }
+	const JoltGodotBroadPhase2D &get_godot_broad_phase() const { return godot_broad_phase; }
+
+	// The Godot broad phase in the rollback record (JoltGodotBroadPhase2D::save_state): restore it after the objects.
+	void save_godot_broad_phase_state(JPH::StateRecorder &p_stream) const;
+	bool restore_godot_broad_phase_state(JPH::StateRecorder &p_stream);
 
 	// Number of drift corrections made by `_enforce_plane` since the space was created (tests read it).
 	uint64_t get_plane_correction_count() const { return plane_correction_count; }
