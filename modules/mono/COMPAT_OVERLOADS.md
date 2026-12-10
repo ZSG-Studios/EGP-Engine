@@ -48,6 +48,10 @@ Godot's 2D pin joint takes its motor and angular limits from Chipmunk's simple m
 
 Upstream also divides by zero when neither body can rotate, and can then write NaN into their angular velocities. EGP solves no angular impulse there.
 
+### Physics 2D: a collision layer or mask change updates broad-phase pairs at once
+
+In Godot's 2D physics, changing an object's collision layer or mask only moved its shapes in the broad phase; pairs that the new layers forbid stayed, and pairs they allow waited until a shape moved. Until then, sleeping islands and `PhysicsServer2D.get_process_info(INFO_COLLISION_PAIRS)` reflected the old layers. EGP's Jolt Physics 2D server checks the object's pairs against the new layers when the layer or mask is set (`JoltGodotBroadPhase2D::recheck_pairs`, a full BVH collision check). Everything else in the broad phase is Godot's: the same `BVH_Manager` parameters, rects, margins and calls. Test: "A layer or mask change rechecks broad-phase pairs at once" (modules/jolt_physics/tests/test_jolt_2d_solver_settings.h).
+
 ## Not offered: return type differs
 
 | Method | Old return type | Current return type |
