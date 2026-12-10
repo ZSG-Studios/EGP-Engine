@@ -22,120 +22,119 @@ void _split_leaf_sort_groups_simple(int &p_num_a, int &p_num_b, uint32_t *r_grou
 		// remove from a
 		p_num_a--;
 		r_group_a[0] = r_group_a[p_num_a];
-		return;
-	}
+	} else {
+		POINT center = p_full_bound.calculate_center();
+		POINT size = p_full_bound.calculate_size();
 
-	POINT center = p_full_bound.calculate_center();
-	POINT size = p_full_bound.calculate_size();
+		int order[POINT::AXIS_COUNT];
 
-	int order[POINT::AXIS_COUNT];
+		order[0] = size.max_axis_index(); // The longest axis.
+		order[POINT::AXIS_COUNT - 1] = size.min_axis_index(); // The shortest axis.
 
-	order[0] = size.max_axis_index(); // The longest axis.
-	order[POINT::AXIS_COUNT - 1] = size.min_axis_index(); // The shortest axis.
+		static_assert(POINT::AXIS_COUNT <= 3, "BVH POINT::AXIS_COUNT has unexpected size");
+		if constexpr (POINT::AXIS_COUNT == 3) {
+			order[1] = 3 - (order[0] + order[2]);
+		}
 
-	static_assert(POINT::AXIS_COUNT <= 3, "BVH POINT::AXIS_COUNT has unexpected size");
-	if constexpr (POINT::AXIS_COUNT == 3) {
-		order[1] = 3 - (order[0] + order[2]);
-	}
+		// Simplest case, split on the longest axis.
+		int split_axis = order[0];
+		for (int a = 0; a < p_num_a; a++) {
+			uint32_t ind = r_group_a[a];
 
-	// Simplest case, split on the longest axis.
-	int split_axis = order[0];
-	for (int a = 0; a < p_num_a; a++) {
-		uint32_t ind = r_group_a[a];
+			if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
+				// add to b
+				r_group_b[p_num_b++] = ind;
 
-		if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
+				// remove from a
+				p_num_a--;
+				r_group_a[a] = r_group_a[p_num_a];
+
+				// do this one again, as it has been replaced
+				a--;
+			}
+		}
+
+		// detect when split on longest axis failed
+		int min_threshold = MAX_ITEMS / 4;
+		int min_group_size[POINT::AXIS_COUNT];
+		min_group_size[0] = MIN(p_num_a, p_num_b);
+		if (min_group_size[0] < min_threshold) {
+			// slow but sure .. first move everything back into a
+			for (int b = 0; b < p_num_b; b++) {
+				r_group_a[p_num_a++] = r_group_b[b];
+			}
+			p_num_b = 0;
+
+			// Now calculate the best split.
+			for (int axis = 1; axis < POINT::AXIS_COUNT; axis++) {
+				split_axis = order[axis];
+				int count = 0;
+
+				for (int a = 0; a < p_num_a; a++) {
+					uint32_t ind = r_group_a[a];
+
+					if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
+						count++;
+					}
+				}
+
+				min_group_size[axis] = MIN(count, p_num_a - count);
+			} // for axis
+
+			// best axis
+			int best_axis = 0;
+			int best_min = min_group_size[0];
+			for (int axis = 1; axis < POINT::AXIS_COUNT; axis++) {
+				if (min_group_size[axis] > best_min) {
+					best_min = min_group_size[axis];
+					best_axis = axis;
+				}
+			}
+
+			// now finally do the split
+			if (best_min > 0) {
+				split_axis = order[best_axis];
+
+				for (int a = 0; a < p_num_a; a++) {
+					uint32_t ind = r_group_a[a];
+
+					if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
+						// add to b
+						r_group_b[p_num_b++] = ind;
+
+						// remove from a
+						p_num_a--;
+						r_group_a[a] = r_group_a[p_num_a];
+
+						// do this one again, as it has been replaced
+						a--;
+					}
+				}
+			} // if there was a split!
+		} // if the longest axis wasn't a good split
+
+		// special case, none crossed threshold
+		if (!p_num_b) {
+			uint32_t ind = r_group_a[0];
+
 			// add to b
 			r_group_b[p_num_b++] = ind;
 
 			// remove from a
 			p_num_a--;
-			r_group_a[a] = r_group_a[p_num_a];
-
-			// do this one again, as it has been replaced
-			a--;
+			r_group_a[0] = r_group_a[p_num_a];
 		}
-	}
+		// opposite problem! :)
+		if (!p_num_a) {
+			uint32_t ind = r_group_b[0];
 
-	// detect when split on longest axis failed
-	int min_threshold = MAX_ITEMS / 4;
-	int min_group_size[POINT::AXIS_COUNT];
-	min_group_size[0] = MIN(p_num_a, p_num_b);
-	if (min_group_size[0] < min_threshold) {
-		// slow but sure .. first move everything back into a
-		for (int b = 0; b < p_num_b; b++) {
-			r_group_a[p_num_a++] = r_group_b[b];
+			// add to a
+			r_group_a[p_num_a++] = ind;
+
+			// remove from b
+			p_num_b--;
+			r_group_b[0] = r_group_b[p_num_b];
 		}
-		p_num_b = 0;
-
-		// Now calculate the best split.
-		for (int axis = 1; axis < POINT::AXIS_COUNT; axis++) {
-			split_axis = order[axis];
-			int count = 0;
-
-			for (int a = 0; a < p_num_a; a++) {
-				uint32_t ind = r_group_a[a];
-
-				if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
-					count++;
-				}
-			}
-
-			min_group_size[axis] = MIN(count, p_num_a - count);
-		} // for axis
-
-		// best axis
-		int best_axis = 0;
-		int best_min = min_group_size[0];
-		for (int axis = 1; axis < POINT::AXIS_COUNT; axis++) {
-			if (min_group_size[axis] > best_min) {
-				best_min = min_group_size[axis];
-				best_axis = axis;
-			}
-		}
-
-		// now finally do the split
-		if (best_min > 0) {
-			split_axis = order[best_axis];
-
-			for (int a = 0; a < p_num_a; a++) {
-				uint32_t ind = r_group_a[a];
-
-				if (r_temp_bounds[ind].min[split_axis] > center[split_axis]) {
-					// add to b
-					r_group_b[p_num_b++] = ind;
-
-					// remove from a
-					p_num_a--;
-					r_group_a[a] = r_group_a[p_num_a];
-
-					// do this one again, as it has been replaced
-					a--;
-				}
-			}
-		} // if there was a split!
-	} // if the longest axis wasn't a good split
-
-	// special case, none crossed threshold
-	if (!p_num_b) {
-		uint32_t ind = r_group_a[0];
-
-		// add to b
-		r_group_b[p_num_b++] = ind;
-
-		// remove from a
-		p_num_a--;
-		r_group_a[0] = r_group_a[p_num_a];
-	}
-	// opposite problem! :)
-	if (!p_num_a) {
-		uint32_t ind = r_group_b[0];
-
-		// add to a
-		r_group_a[p_num_a++] = ind;
-
-		// remove from b
-		p_num_b--;
-		r_group_b[0] = r_group_b[p_num_b];
 	}
 }
 
