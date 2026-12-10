@@ -1,22 +1,74 @@
 diff --git a/thirdparty/misc/FastNoiseLite.h b/thirdparty/misc/FastNoiseLite.h
-index fb6dbcb92..521a2abd0 100644
+index fb6dbcb92..03e102250 100644
 --- a/thirdparty/misc/FastNoiseLite.h
 +++ b/thirdparty/misc/FastNoiseLite.h
-@@ -490,6 +490,13 @@ private:
+@@ -490,6 +490,18 @@ private:
      static const int PrimeY = 1136930381;
      static const int PrimeZ = 1720413743;
  
-+    // The primed coordinates overflow int by design: step them with two's-complement wrap-around, which signed
-+    // addition does not promise.
++    // The primed coordinates overflow int by design: form and step them with two's-complement wrap-around, which
++    // signed arithmetic does not promise.
 +    static int PrimeAdd(int a, int b)
 +    {
 +        return static_cast<int>(static_cast<unsigned int>(a) + static_cast<unsigned int>(b));
 +    }
 +
++    static int PrimeMul(int a, int b)
++    {
++        return static_cast<int>(static_cast<unsigned int>(a) * static_cast<unsigned int>(b));
++    }
++
      static int Hash(int seed, int xPrimed, int yPrimed)
      {
          int hash = seed ^ xPrimed ^ yPrimed;
-@@ -1611,12 +1618,6 @@ private:
+@@ -1493,8 +1505,8 @@ private:
+ 
+         float cellularJitter = 0.43701595f * mCellularJitterModifier;
+ 
+-        int xPrimed = (xr - 1) * PrimeX;
+-        int yPrimedBase = (yr - 1) * PrimeY;
++        int xPrimed = PrimeMul(xr - 1, PrimeX);
++        int yPrimedBase = PrimeMul(yr - 1, PrimeY);
+ 
+         switch (mCellularDistanceFunction)
+         {
+@@ -1521,9 +1533,9 @@ private:
+                         distance0 = newDistance;
+                         closestHash = hash;
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         case CellularDistanceFunction_Manhattan:
+@@ -1547,9 +1559,9 @@ private:
+                         distance0 = newDistance;
+                         closestHash = hash;
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         case CellularDistanceFunction_Hybrid:
+@@ -1573,9 +1585,9 @@ private:
+                         distance0 = newDistance;
+                         closestHash = hash;
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         }
+@@ -1611,12 +1623,6 @@ private:
          }
      }
  
@@ -29,7 +81,20 @@ index fb6dbcb92..521a2abd0 100644
      template <typename FNfloat>
      float SingleCellular(int seed, FNfloat x, FNfloat y, FNfloat z) const
      {
-@@ -1663,11 +1664,11 @@ private:
+@@ -1630,9 +1636,9 @@ private:
+ 
+         float cellularJitter = 0.39614353f * mCellularJitterModifier;
+ 
+-        int xPrimed = (xr - 1) * PrimeX;
+-        int yPrimedBase = (yr - 1) * PrimeY;
+-        int zPrimedBase = (zr - 1) * PrimeZ;
++        int xPrimed = PrimeMul(xr - 1, PrimeX);
++        int yPrimedBase = PrimeMul(yr - 1, PrimeY);
++        int zPrimedBase = PrimeMul(zr - 1, PrimeZ);
+ 
+         switch (mCellularDistanceFunction)
+         {
+@@ -1663,11 +1669,11 @@ private:
                              distance0 = newDistance;
                              closestHash = hash;
                          }
@@ -44,7 +109,7 @@ index fb6dbcb92..521a2abd0 100644
              }
              break;
          case CellularDistanceFunction_Manhattan:
-@@ -1696,11 +1697,11 @@ private:
+@@ -1696,11 +1702,11 @@ private:
                              distance0 = newDistance;
                              closestHash = hash;
                          }
@@ -59,7 +124,7 @@ index fb6dbcb92..521a2abd0 100644
              }
              break;
          case CellularDistanceFunction_Hybrid:
-@@ -1729,11 +1730,11 @@ private:
+@@ -1729,11 +1735,11 @@ private:
                              distance0 = newDistance;
                              closestHash = hash;
                          }
@@ -74,7 +139,7 @@ index fb6dbcb92..521a2abd0 100644
              }
              break;
          default:
-@@ -1771,10 +1772,6 @@ private:
+@@ -1771,10 +1777,6 @@ private:
          }
      }
  

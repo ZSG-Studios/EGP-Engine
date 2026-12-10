@@ -490,11 +490,16 @@ private:
     static const int PrimeY = 1136930381;
     static const int PrimeZ = 1720413743;
 
-    // The primed coordinates overflow int by design: step them with two's-complement wrap-around, which signed
-    // addition does not promise.
+    // The primed coordinates overflow int by design: form and step them with two's-complement wrap-around, which
+    // signed arithmetic does not promise.
     static int PrimeAdd(int a, int b)
     {
         return static_cast<int>(static_cast<unsigned int>(a) + static_cast<unsigned int>(b));
+    }
+
+    static int PrimeMul(int a, int b)
+    {
+        return static_cast<int>(static_cast<unsigned int>(a) * static_cast<unsigned int>(b));
     }
 
     static int Hash(int seed, int xPrimed, int yPrimed)
@@ -1500,8 +1505,8 @@ private:
 
         float cellularJitter = 0.43701595f * mCellularJitterModifier;
 
-        int xPrimed = (xr - 1) * PrimeX;
-        int yPrimedBase = (yr - 1) * PrimeY;
+        int xPrimed = PrimeMul(xr - 1, PrimeX);
+        int yPrimedBase = PrimeMul(yr - 1, PrimeY);
 
         switch (mCellularDistanceFunction)
         {
@@ -1528,9 +1533,9 @@ private:
                         distance0 = newDistance;
                         closestHash = hash;
                     }
-                    yPrimed += PrimeY;
+                    yPrimed = PrimeAdd(yPrimed, PrimeY);
                 }
-                xPrimed += PrimeX;
+                xPrimed = PrimeAdd(xPrimed, PrimeX);
             }
             break;
         case CellularDistanceFunction_Manhattan:
@@ -1554,9 +1559,9 @@ private:
                         distance0 = newDistance;
                         closestHash = hash;
                     }
-                    yPrimed += PrimeY;
+                    yPrimed = PrimeAdd(yPrimed, PrimeY);
                 }
-                xPrimed += PrimeX;
+                xPrimed = PrimeAdd(xPrimed, PrimeX);
             }
             break;
         case CellularDistanceFunction_Hybrid:
@@ -1580,9 +1585,9 @@ private:
                         distance0 = newDistance;
                         closestHash = hash;
                     }
-                    yPrimed += PrimeY;
+                    yPrimed = PrimeAdd(yPrimed, PrimeY);
                 }
-                xPrimed += PrimeX;
+                xPrimed = PrimeAdd(xPrimed, PrimeX);
             }
             break;
         }
@@ -1631,9 +1636,9 @@ private:
 
         float cellularJitter = 0.39614353f * mCellularJitterModifier;
 
-        int xPrimed = (xr - 1) * PrimeX;
-        int yPrimedBase = (yr - 1) * PrimeY;
-        int zPrimedBase = (zr - 1) * PrimeZ;
+        int xPrimed = PrimeMul(xr - 1, PrimeX);
+        int yPrimedBase = PrimeMul(yr - 1, PrimeY);
+        int zPrimedBase = PrimeMul(zr - 1, PrimeZ);
 
         switch (mCellularDistanceFunction)
         {
