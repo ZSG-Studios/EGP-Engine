@@ -176,7 +176,7 @@ bool XRInterface::get_anchor_detection_is_enabled() const {
 	return false;
 }
 
-void XRInterface::set_anchor_detection_is_enabled(bool p_enable) {
+void XRInterface::set_anchor_detection_is_enabled(bool) {
 }
 
 int XRInterface::get_camera_feed_id() {
@@ -219,7 +219,7 @@ PackedStringArray XRInterface::get_suggested_tracker_names() const {
 	return arr;
 }
 
-PackedStringArray XRInterface::get_suggested_pose_names(const StringName &p_tracker_name) const {
+PackedStringArray XRInterface::get_suggested_pose_names(const StringName &) const {
 	PackedStringArray arr;
 
 	return arr;
@@ -229,7 +229,7 @@ XRInterface::TrackingStatus XRInterface::get_tracking_status() const {
 	return XR_UNKNOWN_TRACKING;
 }
 
-void XRInterface::trigger_haptic_pulse(const String &p_action_name, const StringName &p_tracker_name, double p_frequency, double p_amplitude, double p_duration_sec, double p_delay_sec) {
+void XRInterface::trigger_haptic_pulse(const String &, const StringName &, double, double, double, double) {
 }
 
 Array XRInterface::get_supported_environment_blend_modes() {

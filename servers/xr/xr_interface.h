@@ -145,8 +145,8 @@ public:
 
 	// These methods are called from the rendering thread.
 #ifndef DISABLE_DEPRECATED
-	virtual Transform3D get_transform_for_view(uint32_t p_view, const Transform3D &p_cam_transform) { return Transform3D(); } /* Deprecated, get each views transform */
-	virtual Projection get_projection_for_view(uint32_t p_view, double p_aspect, double p_z_near, double p_z_far) { return Projection(); } /* Deprecated, get each view projection matrix */
+	virtual Transform3D get_transform_for_view([[maybe_unused]] uint32_t p_view, [[maybe_unused]] const Transform3D &p_cam_transform) { return Transform3D(); } /* Deprecated, get each views transform */
+	virtual Projection get_projection_for_view([[maybe_unused]] uint32_t p_view, [[maybe_unused]] double p_aspect, [[maybe_unused]] double p_z_near, [[maybe_unused]] double p_z_far) { return Projection(); } /* Deprecated, get each view projection matrix */
 #endif
 	virtual RID get_color_texture(); /* obtain color output texture (if applicable) */
 	virtual RID get_depth_texture(); /* obtain depth output texture (if applicable, used for reprojection) */
@@ -155,7 +155,7 @@ public:
 	virtual Size2i get_velocity_target_size();
 	virtual Rect2i get_render_region();
 	virtual void pre_render() {}
-	virtual bool pre_draw_viewport(RID p_render_target) { return true; } /* inform XR interface we are about to start our viewport draw process */
+	virtual bool pre_draw_viewport([[maybe_unused]] RID p_render_target) { return true; } /* inform XR interface we are about to start our viewport draw process */
 	virtual Vector<RenderingServerTypes::BlitToScreen> post_draw_viewport(RID p_render_target, const Rect2 &p_screen_rect) = 0; /* inform XR interface we finished our viewport draw process */
 	virtual void end_frame() {}
 
@@ -169,7 +169,7 @@ public:
 	/** environment blend mode **/
 	virtual Array get_supported_environment_blend_modes();
 	virtual XRInterface::EnvironmentBlendMode get_environment_blend_mode() const { return XR_ENV_BLEND_MODE_OPAQUE; }
-	virtual bool set_environment_blend_mode(EnvironmentBlendMode mode) { return false; }
+	virtual bool set_environment_blend_mode([[maybe_unused]] EnvironmentBlendMode mode) { return false; }
 
 	/** VRS **/
 	virtual RID get_vrs_texture(); /* obtain VRS texture */
