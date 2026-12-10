@@ -90,7 +90,7 @@ public:
 
 	virtual bool is_action_type() const;
 
-	virtual bool accumulate(const Ref<InputEvent> &p_event) { return false; }
+	virtual bool accumulate([[maybe_unused]] const Ref<InputEvent> &p_event) { return false; }
 
 	virtual InputEventType get_type() const { return InputEventType::INVALID; }
 };

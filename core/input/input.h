@@ -95,10 +95,10 @@ public:
 		virtual bool has_joy_vibration() const { return false; }
 
 		virtual bool has_joy_light() const { return false; }
-		virtual void set_joy_light(const Color &p_color) {}
+		virtual void set_joy_light([[maybe_unused]] const Color &p_color) {}
 
 		virtual bool has_joy_motion_sensors() const { return false; }
-		virtual void set_joy_motion_sensors_enabled(bool p_enable) {}
+		virtual void set_joy_motion_sensors_enabled([[maybe_unused]] bool p_enable) {}
 
 		virtual int get_joy_num_touchpads() const { return 0; }
 	};
