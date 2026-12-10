@@ -67,6 +67,15 @@
 // The test case is marked as failed, but does not fail the entire test run.
 #define TEST_CASE_MAY_FAIL(name) TEST_CASE(name *doctest::may_fail())
 
+// doctest streams a message as `builder * message`, so the pieces "a", b, "c" would become the comma expression
+// (builder * "a"), b, "c" and lose everything after the first piece. egp_test_message joins them into one String first.
+template <typename... P>
+String egp_test_message(const P &...p_pieces) {
+	String message;
+	((message += String(p_pieces)), ...);
+	return message;
+}
+
 // EGP: REQUIRE_OR_RETURN(condition, message) evaluates the condition once and records it as a REQUIRE with the message
 // (and the condition's text). If it failed, it returns from the enclosing function, so nothing after it runs.
 // REQUIRE_OR_RETURN_VALUE(condition, message, value) does the same in a function that returns a value. In a test body
@@ -106,7 +115,7 @@
 	} while (false)
 
 // Provide aliases to conform with Godot naming conventions (see error macros).
-#define TEST_COND(cond, ...) DOCTEST_CHECK_FALSE_MESSAGE(cond, __VA_ARGS__)
+#define TEST_COND(cond, ...) DOCTEST_CHECK_FALSE_MESSAGE(cond, egp_test_message(__VA_ARGS__))
 // EGP: TEST_FAIL and TEST_FAIL_COND were a FAIL and a REQUIRE_FALSE, which do not stop a test in this build (see
 // above). TEST_FAIL_COND_OR_RETURN(condition, message...) records the same failure when condition is true, then
 // returns from the enclosing function; TEST_FAIL_COND_OR_RETURN_VALUE(condition, value, message...) returns value. The
@@ -124,7 +133,7 @@
 #define EGP_TEST_FAIL_COND_RECORD(m_failed, m_condition_text, ...) \
 	do { \
 		INFO("Condition: " m_condition_text); \
-		DOCTEST_REQUIRE_FALSE_MESSAGE(m_failed, __VA_ARGS__); \
+		DOCTEST_REQUIRE_FALSE_MESSAGE(m_failed, egp_test_message(__VA_ARGS__)); \
 	} while (false)
 #define TEST_FAIL_COND_OR_RETURN(m_condition, ...) \
 	EGP_TEST_FAIL_COND_IMPL(EGP_TEST_FAIL_COND_RECORD, m_condition, return, __VA_ARGS__)
@@ -133,7 +142,7 @@
 		EGP_STATIC_ASSERT_RETURN_VALUE_IS_NOT_A_STRING(m_value); \
 		EGP_TEST_FAIL_COND_IMPL(EGP_TEST_FAIL_COND_RECORD, m_condition, return m_value, __VA_ARGS__); \
 	} while (false)
-#define TEST_FAIL_COND_WARN(cond, ...) DOCTEST_WARN_FALSE_MESSAGE(cond, __VA_ARGS__)
+#define TEST_FAIL_COND_WARN(cond, ...) DOCTEST_WARN_FALSE_MESSAGE(cond, egp_test_message(__VA_ARGS__))
 
 // Temporarily disable error prints to test failure paths.
 // This allows to avoid polluting the test summary with error messages.

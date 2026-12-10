@@ -206,6 +206,10 @@ TEST_CASE("[RequireOrReturn] The public TEST_FAIL_COND macro records a passing c
 	CHECK(fail_cond_public_macro_passes(&value));
 }
 
+TEST_CASE("[RequireOrReturn] Message pieces are joined into one message") {
+	CHECK(egp_test_message("Class '", String("Node"), "' uses '", StringName("Object"), "'.") == "Class 'Node' uses 'Object'.");
+}
+
 #undef TEST_FAIL_RECORD
 #undef TEST_RECORD
 
