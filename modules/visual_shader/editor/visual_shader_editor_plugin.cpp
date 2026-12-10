@@ -113,6 +113,14 @@ static const String vector_expanded_name[4] = { "red", "green", "blue", "alpha" 
 
 constexpr int MAX_FLOAT_CONST_DEFS = static_cast<int>(std_size(float_constant_defs));
 
+// Graph element names hold visual shader node ids; a name outside the int range names no node.
+static bool _get_node_id_from_name(const String &p_name, int &r_id) {
+	const int64_t id_raw = p_name.to_int();
+	ERR_FAIL_COND_V(id_raw < INT32_MIN || id_raw > INT32_MAX, false);
+	r_id = static_cast<int>(id_raw);
+	return true;
+}
+
 ///////////////////
 
 void VisualShaderNodePlugin::set_editor(VisualShaderEditor *p_editor) {
@@ -5062,8 +5070,11 @@ void VisualShaderEditor::_nodes_dragged() {
 void VisualShaderEditor::_connection_request(const String &p_from, int p_from_index, const String &p_to, int p_to_index) {
 	VisualShader::Type type = get_current_shader_type();
 
-	int from = static_cast<int>(p_from.to_int());
-	int to = static_cast<int>(p_to.to_int());
+	int from = 0;
+	int to = 0;
+	if (!_get_node_id_from_name(p_from, from) || !_get_node_id_from_name(p_to, to)) {
+		return;
+	}
 	bool swap = last_to_node != -1 && Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL);
 
 	if (!edited_shader_graph->can_connect_nodes(from, p_from_index, to, p_to_index)) {
@@ -5109,12 +5120,15 @@ void VisualShaderEditor::_connection_request(const String &p_from, int p_from_in
 }
 
 void VisualShaderEditor::_disconnection_request(const String &p_from, int p_from_index, const String &p_to, int p_to_index) {
+	int from = 0;
+	int to = 0;
+	if (!_get_node_id_from_name(p_from, from) || !_get_node_id_from_name(p_to, to)) {
+		return;
+	}
+
 	graph->disconnect_node(p_from, p_from_index, p_to, p_to_index);
 
 	VisualShader::Type type = get_current_shader_type();
-
-	int from = static_cast<int>(p_from.to_int());
-	int to = static_cast<int>(p_to.to_int());
 
 	last_to_node = to;
 	last_to_port = p_to_index;
@@ -5137,7 +5151,9 @@ void VisualShaderEditor::_connection_drag_ended() {
 }
 
 void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_slot, const Vector2 &) {
-	from_node = static_cast<int>(p_from.to_int());
+	if (!_get_node_id_from_name(p_from, from_node)) {
+		return;
+	}
 	from_slot = p_from_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 	VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5149,7 +5165,9 @@ void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_s
 }
 
 void VisualShaderEditor::_connection_from_empty(const String &p_to, int p_to_slot, const Vector2 &) {
-	to_node = static_cast<int>(p_to.to_int());
+	if (!_get_node_id_from_name(p_to, to_node)) {
+		return;
+	}
 	to_slot = p_to_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 	VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5170,7 +5188,9 @@ bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &, Ref<Gra
 	for (Node *child : graph->iterate_children()) {
 		GraphNode *graph_node = Object::cast_to<GraphNode>(child);
 		if (graph_node && graph_node->is_selected()) {
-			selected_node_id = static_cast<int>(String(graph_node->get_name()).to_int());
+			if (!_get_node_id_from_name(graph_node->get_name(), selected_node_id)) {
+				continue;
+			}
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(selected_node_id);
 			if (!vsnode->is_deletable()) {
 				continue;
@@ -5202,8 +5222,13 @@ bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &, Ref<Gra
 		return false;
 	}
 
-	VisualShaderNode::PortType original_port_type_from = edited_shader_graph->get_node(static_cast<int>(String(intersecting_connection->from_node).to_int()))->get_output_port_type(intersecting_connection->from_port);
-	VisualShaderNode::PortType original_port_type_to = edited_shader_graph->get_node(static_cast<int>(String(intersecting_connection->to_node).to_int()))->get_input_port_type(intersecting_connection->to_port);
+	int intersecting_from_id = 0;
+	int intersecting_to_id = 0;
+	if (!_get_node_id_from_name(intersecting_connection->from_node, intersecting_from_id) || !_get_node_id_from_name(intersecting_connection->to_node, intersecting_to_id)) {
+		return false;
+	}
+	VisualShaderNode::PortType original_port_type_from = edited_shader_graph->get_node(intersecting_from_id)->get_output_port_type(intersecting_connection->from_port);
+	VisualShaderNode::PortType original_port_type_to = edited_shader_graph->get_node(intersecting_to_id)->get_input_port_type(intersecting_connection->to_port);
 
 	Ref<VisualShaderNodeReroute> reroute_node = selected_vsnode;
 
@@ -5644,7 +5669,10 @@ void VisualShaderEditor::_detach_nodes_from_frame_request() {
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *gn = Object::cast_to<GraphElement>(child);
 		if (gn) {
-			int id = static_cast<int>(String(gn->get_name()).to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(gn->get_name(), id)) {
+				continue;
+			}
 			if (gn->is_selected()) {
 				to_detach_node_ids.push_back(id);
 			}
@@ -5686,15 +5714,21 @@ void VisualShaderEditor::_delete_nodes_request(const TypedArray<StringName> &p_n
 				continue;
 			}
 
-			int id = static_cast<int>(String(graph_element->get_name()).to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(graph_element->get_name(), id)) {
+				continue;
+			}
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 			if (vsnode->is_deletable() && graph_element->is_selected()) {
-				to_erase.push_back(static_cast<int>(graph_element->get_name().string().to_int()));
+				to_erase.push_back(id);
 			}
 		}
 	} else {
 		for (int i = 0; i < p_nodes.size(); i++) {
-			int id = static_cast<int>(p_nodes[i].operator String().to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(p_nodes[i].operator String(), id)) {
+				continue;
+			}
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 			if (vsnode->is_deletable()) {
 				to_erase.push_back(id);
@@ -5716,7 +5750,10 @@ void VisualShaderEditor::_node_selected(Object *p_node) {
 	GraphElement *graph_element = Object::cast_to<GraphElement>(p_node);
 	ERR_FAIL_NULL(graph_element);
 
-	int id = static_cast<int>(String(graph_element->get_name()).to_int());
+	int id = 0;
+	if (!_get_node_id_from_name(graph_element->get_name(), id)) {
+		return;
+	}
 
 	Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 	ERR_FAIL_COND(vsnode.is_null());
@@ -5750,7 +5787,10 @@ void VisualShaderEditor::_graph_gui_input(const Ref<InputEvent> &p_event) {
 			if (!graph_element) {
 				continue;
 			}
-			int id = static_cast<int>(String(graph_element->get_name()).to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(graph_element->get_name(), id)) {
+				continue;
+			}
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 
 			if (!graph_element->is_selected()) {
@@ -6214,9 +6254,15 @@ void VisualShaderEditor::_node_changed(int) {
 void VisualShaderEditor::_nodes_linked_to_frame_request(const TypedArray<StringName> &p_nodes, const StringName &p_frame) {
 	Vector<int> node_ids;
 	for (int i = 0; i < p_nodes.size(); i++) {
-		node_ids.push_back(static_cast<int>(p_nodes[i].operator String().to_int()));
+		int node_id = 0;
+		if (!_get_node_id_from_name(p_nodes[i].operator String(), node_id)) {
+			continue;
+		}
+		node_ids.push_back(node_id);
 	}
-	frame_node_id_to_link_to = static_cast<int>(p_frame.string().to_int());
+	if (!_get_node_id_from_name(p_frame, frame_node_id_to_link_to)) {
+		return;
+	}
 	nodes_link_to_frame_buffer = node_ids;
 }
 
@@ -6225,7 +6271,10 @@ void VisualShaderEditor::_frame_rect_changed(const GraphFrame *p_frame, const Re
 		return;
 	}
 
-	int node_id = static_cast<int>(String(p_frame->get_name()).to_int());
+	int node_id = 0;
+	if (!_get_node_id_from_name(p_frame->get_name(), node_id)) {
+		return;
+	}
 	Ref<VisualShaderNodeResizableBase> vsnode = edited_shader_graph->get_node(node_id);
 	if (vsnode.is_null()) {
 		return;
@@ -6332,7 +6381,10 @@ void VisualShaderEditor::_dup_copy_nodes(int, List<CopyItem> &r_items, List<Shad
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *graph_element = Object::cast_to<GraphElement>(child);
 		if (graph_element) {
-			int id = static_cast<int>(String(graph_element->get_name()).to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(graph_element->get_name(), id)) {
+				continue;
+			}
 
 			Ref<VisualShaderNode> node = edited_shader_graph->get_node(id);
 			Ref<VisualShaderNodeOutput> output = node;
@@ -6520,7 +6572,10 @@ void VisualShaderEditor::_dup_paste_nodes(int p_type, List<CopyItem> &r_items, c
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *graph_element = Object::cast_to<GraphElement>(child);
 		if (graph_element) {
-			int id = static_cast<int>(String(graph_element->get_name()).to_int());
+			int id = 0;
+			if (!_get_node_id_from_name(graph_element->get_name(), id)) {
+				continue;
+			}
 			if (added_set.has(id)) {
 				graph_element->set_selected(true);
 			} else {
@@ -6612,7 +6667,10 @@ String VisualShaderEditor::_gather_group_build_data(GroupBuildData &r_build_data
 			continue;
 		}
 
-		const int node_id = static_cast<int>(graph_element->get_name().string().to_int());
+		int node_id = 0;
+		if (!_get_node_id_from_name(graph_element->get_name(), node_id)) {
+			continue;
+		}
 		Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(node_id);
 		if (vsnode.is_null() || !vsnode->is_deletable()) {
 			continue;
@@ -7200,9 +7258,14 @@ void VisualShaderEditor::_member_create() {
 	if (item != nullptr && item->has_meta("id")) {
 		int idx = members->get_selected()->get_meta("id");
 		if (connection_node_insert_requested) {
-			from_node = static_cast<int>(String(clicked_connection->from_node).to_int());
+			int clicked_from_id = 0;
+			int clicked_to_id = 0;
+			if (!_get_node_id_from_name(clicked_connection->from_node, clicked_from_id) || !_get_node_id_from_name(clicked_connection->to_node, clicked_to_id)) {
+				return;
+			}
+			from_node = clicked_from_id;
 			from_slot = clicked_connection->from_port;
-			to_node = static_cast<int>(String(clicked_connection->to_node).to_int());
+			to_node = clicked_to_id;
 			to_slot = clicked_connection->to_port;
 
 			connection_node_insert_requested = false;
@@ -7453,11 +7516,16 @@ void VisualShaderEditor::_connection_menu_id_pressed(int p_idx) {
 		case ConnectionMenuOptions::INSERT_NEW_NODE: {
 			VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 			VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
-			Ref<VisualShaderNode> node1 = edited_shader_graph->get_node(static_cast<int>(String(clicked_connection->from_node).to_int()));
+			int clicked_from_id = 0;
+			int clicked_to_id = 0;
+			if (!_get_node_id_from_name(clicked_connection->from_node, clicked_from_id) || !_get_node_id_from_name(clicked_connection->to_node, clicked_to_id)) {
+				break;
+			}
+			Ref<VisualShaderNode> node1 = edited_shader_graph->get_node(clicked_from_id);
 			if (node1.is_valid()) {
 				output_port_type = node1->get_output_port_type(from_slot);
 			}
-			Ref<VisualShaderNode> node2 = edited_shader_graph->get_node(static_cast<int>(String(clicked_connection->to_node).to_int()));
+			Ref<VisualShaderNode> node2 = edited_shader_graph->get_node(clicked_to_id);
 			if (node2.is_valid()) {
 				input_port_type = node2->get_input_port_type(to_slot);
 			}
@@ -7466,9 +7534,14 @@ void VisualShaderEditor::_connection_menu_id_pressed(int p_idx) {
 			_show_members_dialog(true, input_port_type, output_port_type);
 		} break;
 		case ConnectionMenuOptions::INSERT_NEW_REROUTE: {
-			from_node = static_cast<int>(String(clicked_connection->from_node).to_int());
+			int clicked_from_id = 0;
+			int clicked_to_id = 0;
+			if (!_get_node_id_from_name(clicked_connection->from_node, clicked_from_id) || !_get_node_id_from_name(clicked_connection->to_node, clicked_to_id)) {
+				break;
+			}
+			from_node = clicked_from_id;
 			from_slot = clicked_connection->from_port;
-			to_node = static_cast<int>(String(clicked_connection->to_node).to_int());
+			to_node = clicked_to_id;
 			to_slot = clicked_connection->to_port;
 
 			// Manual offset to place the port exactly at the mouse position.

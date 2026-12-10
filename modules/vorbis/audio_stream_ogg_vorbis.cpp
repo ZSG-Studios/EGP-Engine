@@ -570,7 +570,10 @@ Ref<AudioSample> AudioStreamOggVorbis::generate_sample() const {
 	sample->stream = this;
 	sample->loop_mode = loop ? AudioSample::LoopMode::LOOP_FORWARD : AudioSample::LoopMode::LOOP_DISABLED;
 	sample->sample_rate = mix_rate;
-	sample->loop_begin = static_cast<int>(Math::round(loop_offset * mix_rate));
+	// The loop offset is a property that can hold any value.
+	const double loop_begin_raw = Math::round(loop_offset * mix_rate);
+	ERR_FAIL_COND_V_MSG(!(loop_begin_raw >= static_cast<double>(INT32_MIN) && loop_begin_raw <= static_cast<double>(INT32_MAX)), Ref<AudioSample>(), "The loop offset is out of range.");
+	sample->loop_begin = static_cast<int>(loop_begin_raw);
 	sample->loop_end = 0;
 	return sample;
 }

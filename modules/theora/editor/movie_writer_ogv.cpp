@@ -113,6 +113,9 @@ void MovieWriterOGV::get_supported_extensions(List<String> *r_extensions) const 
 
 Error MovieWriterOGV::write_begin(const Size2i &p_movie_size, uint32_t p_fps, const String &p_base_path) {
 	ERR_FAIL_COND_V_MSG((p_movie_size.width & 1) || (p_movie_size.height & 1), ERR_UNAVAILABLE, "Both video dimensions must be even.");
+	// The video quality comes from a project setting, which can hold any float.
+	const float video_quality_steps = video_quality * 63;
+	ERR_FAIL_COND_V_MSG(!(video_quality_steps >= static_cast<float>(INT32_MIN) && video_quality_steps < static_cast<float>(INT32_MAX)), ERR_INVALID_PARAMETER, "The movie writer video quality is out of range.");
 	base_path = p_base_path.get_basename();
 	if (base_path.is_relative_path()) {
 		base_path = "res://" + base_path;
@@ -202,7 +205,7 @@ Error MovieWriterOGV::write_begin(const Size2i &p_movie_size, uint32_t p_fps, co
 	// This is 1 byte per 255 for lacing values, plus 26 bytes per 4096 bytes for
 	// the page header, plus approximately 1/2 byte per packet (not accounted for here).
 	ti.target_bitrate = (int)(64870 * (ogg_int64_t)video_bitrate >> 16);
-	ti.quality = static_cast<int>(video_quality * 63);
+	ti.quality = static_cast<int>(video_quality_steps);
 	ti.pixel_fmt = TH_PF_420;
 	td = th_encode_alloc(&ti);
 	th_info_clear(&ti);

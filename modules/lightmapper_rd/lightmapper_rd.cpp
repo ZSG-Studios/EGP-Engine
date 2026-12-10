@@ -1078,6 +1078,10 @@ LightmapperRD::BakeError LightmapperRD::_denoise(RenderingDevice *p_rd, Ref<RDSh
 }
 
 LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_denoiser, float p_denoiser_strength, int p_denoiser_range, int p_bounces, float p_bounce_indirect_energy, float p_bias, int p_max_texture_size, bool p_bake_sh, bool p_bake_shadowmask, bool p_texture_for_bounces, GenerateProbes p_generate_probes, const Ref<Image> &p_environment_panorama, const Basis &p_environment_transform, BakeStepFunc p_step_function, void *p_bake_userdata, float p_exposure_normalization, float p_supersampling_factor) {
+	// Both come from LightmapGI properties that can hold any value; they are converted to int32_t/uint32_t below.
+	ERR_FAIL_COND_V_MSG(!(p_supersampling_factor >= static_cast<float>(INT32_MIN) && p_supersampling_factor < static_cast<float>(INT32_MAX)), BAKE_ERROR_LIGHTMAP_CANT_PRE_BAKE_MESHES, "The lightmap supersampling factor is out of range.");
+	ERR_FAIL_COND_V_MSG(p_use_denoiser && p_denoiser_range < 0, BAKE_ERROR_LIGHTMAP_CANT_PRE_BAKE_MESHES, "The lightmap denoiser range must not be negative.");
+
 	int denoiser = GLOBAL_GET("rendering/lightmapping/denoising/denoiser");
 	String oidn_path = EDITOR_GET("filesystem/tools/oidn/oidn_denoise_path");
 

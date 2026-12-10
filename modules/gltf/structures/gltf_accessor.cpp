@@ -35,6 +35,16 @@
 
 #include "core/object/class_db.h"
 
+#include <cmath>
+#include <limits>
+
+// True when converting p_number to the integer type T is defined: its value truncated toward zero lies in T's range (NaN and infinities do not).
+template <typename T>
+static bool _gltf_double_fits_integer(const double p_number) {
+	const double truncated = std::trunc(p_number);
+	return truncated >= static_cast<double>(std::numeric_limits<T>::min()) && truncated < static_cast<double>(std::numeric_limits<T>::max()) + 1.0;
+}
+
 void GLTFAccessor::_bind_methods() {
 	BIND_ENUM_CONSTANT(TYPE_SCALAR);
 	BIND_ENUM_CONSTANT(TYPE_VEC2);
@@ -828,6 +838,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				ret[static_cast<int>(value_index)] = numbers[number_index] != 0.0;
 			} break;
 			case Variant::INT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int64_t>(numbers[number_index]), Array(), "glTF import: An accessor value is out of the 64-bit integer range.");
 				ret[static_cast<int>(value_index)] = static_cast<int64_t>(numbers[number_index]);
 			} break;
 			case Variant::FLOAT: {
@@ -870,6 +881,9 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 			case Variant::VECTOR4I: {
 				// General-purpose code for importing glTF accessor data with any component count into structs up to 4 `int32_t`s in size.
 				Vector4i vec;
+				for (int64_t j = 0; j < MIN(numbers_to_read, static_cast<int64_t>(4)); j++) {
+					ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int32_t>(numbers[number_index + j]), Array(), "glTF import: An accessor value is out of the 32-bit integer range.");
+				}
 				switch (numbers_to_read) {
 					case 1: {
 						vec = Vector4i((int32_t)numbers[number_index], 0, 0, 0);
@@ -1013,6 +1027,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				PackedByteArray packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
+					ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<uint8_t>(numbers[number_index + j]), Array(), "glTF import: An accessor value is out of the byte range.");
 					packed_array.set(j, static_cast<uint8_t>(numbers[number_index + j]));
 				}
 				ret[static_cast<int>(value_index)] = packed_array;
@@ -1021,6 +1036,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				PackedInt32Array packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
+					ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int32_t>(numbers[number_index + j]), Array(), "glTF import: An accessor value is out of the 32-bit integer range.");
 					packed_array.set(j, static_cast<int32_t>(numbers[number_index + j]));
 				}
 				ret[static_cast<int>(value_index)] = packed_array;
@@ -1029,6 +1045,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				PackedInt64Array packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
+					ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int64_t>(numbers[number_index + j]), Array(), "glTF import: An accessor value is out of the 64-bit integer range.");
 					packed_array.set(j, static_cast<int64_t>(numbers[number_index + j]));
 				}
 				ret[static_cast<int>(value_index)] = packed_array;
@@ -1304,21 +1321,27 @@ PackedByteArray GLTFAccessor::encode_floats_as_bytes(const PackedFloat64Array &p
 				ERR_FAIL_V_MSG(ret, "glTF export: Invalid component type 'NONE' for glTF accessor.");
 			} break;
 			case COMPONENT_TYPE_SIGNED_BYTE: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int8_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(int8_t *)&ret_write[ret_byte_offset] = static_cast<int8_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_BYTE: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<uint8_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_SHORT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int16_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(int16_t *)&ret_write[ret_byte_offset] = static_cast<int16_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_SHORT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<uint16_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_INT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int32_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(int32_t *)&ret_write[ret_byte_offset] = static_cast<int32_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_INT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<uint32_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SINGLE_FLOAT: {
@@ -1332,10 +1355,12 @@ PackedByteArray GLTFAccessor::encode_floats_as_bytes(const PackedFloat64Array &p
 			} break;
 			case COMPONENT_TYPE_SIGNED_LONG: {
 				// Note: This can potentially result in precision loss because int64_t can store some values that double can't.
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<int64_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(int64_t *)&ret_write[ret_byte_offset] = static_cast<int64_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_LONG: {
 				// Note: This can potentially result in precision loss because uint64_t can store some values that double can't.
+				ERR_FAIL_COND_V_MSG(!_gltf_double_fits_integer<uint64_t>(filtered_numbers[i]), PackedByteArray(), "glTF export: A value is out of range for the accessor component type '" + _get_component_type_name(component_type) + "'.");
 				*(uint64_t *)&ret_write[ret_byte_offset] = static_cast<uint64_t>(filtered_numbers[i]);
 			} break;
 			default: {

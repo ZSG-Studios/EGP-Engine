@@ -2459,7 +2459,11 @@ Error GLTFDocument::_serialize_textures(Ref<GLTFState> p_state) {
 				image->set_name(fallback_name);
 				ERR_CONTINUE(image.is_null());
 				if (_fallback_image_format == "PNG") {
-					image->resize(static_cast<int>(image->get_width() * _fallback_image_quality), static_cast<int>(image->get_height() * _fallback_image_quality));
+					// The fallback image quality is a property that can hold any value.
+					const float fallback_width = image->get_width() * _fallback_image_quality;
+					const float fallback_height = image->get_height() * _fallback_image_quality;
+					ERR_FAIL_COND_V_MSG(!(fallback_width >= static_cast<float>(INT32_MIN) && fallback_width < static_cast<float>(INT32_MAX) && fallback_height >= static_cast<float>(INT32_MIN) && fallback_height < static_cast<float>(INT32_MAX)), ERR_INVALID_PARAMETER, "glTF export: The fallback image quality is out of range.");
+					image->resize(static_cast<int>(fallback_width), static_cast<int>(fallback_height));
 				}
 				json_images.push_back(_serialize_image(p_state, image, _fallback_image_format, _fallback_image_quality, nullptr));
 			}
@@ -6458,7 +6462,9 @@ bool GLTFDocument::_convert_animation_node_track(Ref<GLTFState> p_state, GLTFAni
 				return false;
 			}
 		} else if (track_type == Animation::TYPE_BEZIER) {
-			const int32_t keys = static_cast<int32_t>(anim_end * p_state->get_bake_fps());
+			const double keys_raw = anim_end * p_state->get_bake_fps();
+			ERR_FAIL_COND_V(!(keys_raw >= static_cast<double>(INT32_MIN) && keys_raw <= static_cast<double>(INT32_MAX)), false);
+			const int32_t keys = static_cast<int32_t>(keys_raw);
 			if (node_prop == "scale") {
 				if (p_gltf_node_track.scale_track.times.is_empty()) {
 					p_gltf_node_track.scale_track.interpolation = gltf_interpolation;
