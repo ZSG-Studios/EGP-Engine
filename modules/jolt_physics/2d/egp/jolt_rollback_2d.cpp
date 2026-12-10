@@ -59,7 +59,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // 4: the body record with the full 2x2 linear part instead of the scale, and its still time (9e1c242bb).
 // 5: the Godot broad phase section after the contact listener (cd6660063); the pin and groove constraints' own
 //    solver state in Jolt's section (042c23afb); the body record's sleep velocities (7235cb8e5).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 5;
+// 6: the area record ends with the area's 2x2 linear part, its scale and skew (03d708bf4).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 6;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
