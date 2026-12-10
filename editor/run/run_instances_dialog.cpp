@@ -80,7 +80,7 @@ void RunInstancesDialog::_refresh_argument_count() {
 	}
 }
 
-void RunInstancesDialog::_create_instance(InstanceData &p_instance, const Dictionary &p_data, int p_idx) {
+void RunInstancesDialog::_create_instance(InstanceData &p_instance, const Dictionary &p_data, int) {
 	TreeItem *instance_item = instance_tree->create_item();
 	p_instance.item = instance_item;
 

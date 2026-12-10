@@ -104,7 +104,7 @@ public:
 	void set_ci_tool(int p_tool);
 	void set_n3d_tool(int p_tool);
 	// FIXME: This is present only for Android, and the code that uses it needs to be updated.
-	void set_select_mode(int p_mode) {}
+	void set_select_mode([[maybe_unused]] int p_mode) {}
 
 	void set_selection_visible(bool p_visible);
 
@@ -365,8 +365,8 @@ protected:
 
 public:
 	virtual String get_plugin_name() const override { return "Game"; }
-	virtual void edit(Object *p_object) override {}
-	virtual bool handles(Object *p_object) const override { return false; }
+	virtual void edit([[maybe_unused]] Object *p_object) override {}
+	virtual bool handles([[maybe_unused]] Object *p_object) const override { return false; }
 
 	Ref<GameViewDebugger> get_debugger() const { return debugger; }
 

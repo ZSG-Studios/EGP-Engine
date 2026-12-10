@@ -59,7 +59,7 @@ protected:
 	void _notification(int p_what);
 
 public:
-	virtual void set_script_debugger(ScriptEditorDebugger *p_debugger) {}
+	virtual void set_script_debugger([[maybe_unused]] ScriptEditorDebugger *p_debugger) {}
 
 	virtual bool is_embedding_completed() const = 0;
 	virtual bool is_embedding_in_progress() const = 0;

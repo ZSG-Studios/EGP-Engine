@@ -1473,7 +1473,7 @@ void GameView::_window_close_request() {
 	}
 }
 
-void GameView::_debugger_breaked(bool p_breaked, bool p_can_debug) {
+void GameView::_debugger_breaked(bool p_breaked, bool) {
 	if (p_breaked == paused) {
 		return;
 	}
