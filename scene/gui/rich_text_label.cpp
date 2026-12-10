@@ -203,7 +203,7 @@ Rect2 RichTextLabel::_get_text_rect() {
 }
 
 int RichTextLabel::_get_wrap_width(const Rect2 &p_text_rect) const {
-	int wrap_width = p_text_rect.get_size().width;
+	int wrap_width = static_cast<int>(p_text_rect.get_size().width);
 	float combined_maximum_width = get_combined_maximum_size().x;
 	if (autowrap_mode != TextServer::AUTOWRAP_OFF && combined_maximum_width > 0.0) {
 		int maximum_width = int(combined_maximum_width - theme_cache.normal_style->get_minimum_size().width);
@@ -444,7 +444,7 @@ void RichTextLabel::_update_line_font(ItemFrame *p_frame, int p_line, const Ref<
 
 	{
 		RID t = l.text_buf->get_rid();
-		int spans = TS->shaped_get_span_count(t);
+		int64_t spans = TS->shaped_get_span_count(t);
 		for (int i = 0; i < spans; i++) {
 			Item *it_span = items.get_or_null(TS->shaped_get_span_meta(t, i));
 			ItemText *it = reinterpret_cast<ItemText *>(it_span);
@@ -476,7 +476,7 @@ void RichTextLabel::_update_line_font(ItemFrame *p_frame, int p_line, const Ref<
 	}
 	if (l.text_buf_disp.is_valid()) {
 		RID t = l.text_buf_disp->get_rid();
-		int spans = TS->shaped_get_span_count(t);
+		int64_t spans = TS->shaped_get_span_count(t);
 		for (int i = 0; i < spans; i++) {
 			Item *it_span = items.get_or_null(TS->shaped_get_span_meta(t, i));
 			ItemText *it = reinterpret_cast<ItemText *>(it_span);
@@ -565,7 +565,7 @@ float RichTextLabel::_resize_line(ItemFrame *p_frame, int p_line, const Ref<Font
 				ItemImage *img = static_cast<ItemImage *>(it);
 				Size2 img_size = img->size;
 				if (img->width_unit == IMAGE_UNIT_PERCENT || img->height_unit == IMAGE_UNIT_PERCENT || img->width_unit == IMAGE_UNIT_EM || img->height_unit == IMAGE_UNIT_EM) {
-					Size2 new_size = _get_item_image_final_size(img, p_width, p_base_font_size);
+					Size2 new_size = _get_item_image_final_size(img, static_cast<float>(p_width), static_cast<float>(p_base_font_size));
 					img_size = _get_image_size(img->image, new_size.width, new_size.height, img->region);
 					l.text_buf->resize_object(it->rid, img_size, img->inline_align);
 					if (l.text_buf_disp.is_valid() && l.text_buf_disp->has_object(it->rid)) {
@@ -582,7 +582,7 @@ float RichTextLabel::_resize_line(ItemFrame *p_frame, int p_line, const Ref<Font
 				}
 
 				// Compute width for each column.
-				const int available_width = p_width - l.offset.x - theme_cache.table_h_separation * col_count;
+				const int available_width = static_cast<int>(p_width - l.offset.x - theme_cache.table_h_separation * col_count);
 				_update_table_column_width(table, available_width);
 
 				// Resize for elements in the table.
@@ -591,7 +591,7 @@ float RichTextLabel::_resize_line(ItemFrame *p_frame, int p_line, const Ref<Font
 					ERR_CONTINUE(E->type != ITEM_FRAME); // Children should all be frames.
 					ItemFrame *frame = static_cast<ItemFrame *>(E);
 
-					const int frame_padding_space = Math::ceil(frame->padding.position.x + frame->padding.size.x);
+					const int frame_padding_space = static_cast<int>(Math::ceil(frame->padding.position.x + frame->padding.size.x));
 
 					int column = idx % col_count;
 					float prev_h = 0;
@@ -609,14 +609,14 @@ float RichTextLabel::_resize_line(ItemFrame *p_frame, int p_line, const Ref<Font
 
 				int row_idx = (table->align_to_row < 0) ? table->rows_baseline.size() - 1 : table->align_to_row;
 				if (table->rows_baseline.size() != 0 && row_idx < (int)table->rows_baseline.size()) {
-					l.text_buf->resize_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align, Math::round(table->rows_baseline[row_idx]));
+					l.text_buf->resize_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align, Math::round(table->rows_baseline[row_idx]));
 					if (l.text_buf_disp.is_valid() && l.text_buf_disp->has_object(it->rid)) {
-						l.text_buf_disp->resize_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align, Math::round(table->rows_baseline[row_idx]));
+						l.text_buf_disp->resize_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align, Math::round(table->rows_baseline[row_idx]));
 					}
 				} else {
-					l.text_buf->resize_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align);
+					l.text_buf->resize_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align);
 					if (l.text_buf_disp.is_valid() && l.text_buf_disp->has_object(it->rid)) {
-						l.text_buf_disp->resize_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align);
+						l.text_buf_disp->resize_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align);
 					}
 				}
 			} break;
@@ -636,7 +636,7 @@ int RichTextLabel::_get_line_max_width(ItemFrame *p_frame, int p_line) const {
 	Line &l = p_frame->lines[p_line];
 	MutexLock lock(l.text_buf->get_mutex());
 
-	int max_width = Math::ceil(l.text_buf->get_non_wrapped_size().x);
+	int max_width = static_cast<int>(Math::ceil(l.text_buf->get_non_wrapped_size().x));
 
 	Item *it_to = (p_line + 1 < (int)p_frame->lines.size()) ? p_frame->lines[p_line + 1].from : nullptr;
 	for (Item *it = l.from; it && it != it_to; it = _get_next_item(it)) {
@@ -659,7 +659,7 @@ int RichTextLabel::_get_line_max_width(ItemFrame *p_frame, int p_line) const {
 		}
 	}
 
-	max_width += Math::ceil(p_frame->padding.position.x + p_frame->padding.size.x + l.indent);
+	max_width += static_cast<int>(Math::ceil(p_frame->padding.position.x + p_frame->padding.size.x + l.indent));
 
 	return max_width;
 }
@@ -805,7 +805,7 @@ float RichTextLabel::_shape_line(ItemFrame *p_frame, int p_line, const Ref<Font>
 				ItemImage *img = static_cast<ItemImage *>(it);
 				Size2 img_size = img->size;
 				if (img->width_unit == IMAGE_UNIT_PERCENT || img->height_unit == IMAGE_UNIT_PERCENT || img->width_unit == IMAGE_UNIT_EM || img->height_unit == IMAGE_UNIT_EM) {
-					Size2 new_size = _get_item_image_final_size(img, p_width, p_base_font_size);
+					Size2 new_size = _get_item_image_final_size(img, static_cast<float>(p_width), static_cast<float>(p_base_font_size));
 					img_size = _get_image_size(img->image, new_size.width, new_size.height, img->region);
 				}
 				l.text_buf->add_object(it->rid, img_size, img->inline_align, 1);
@@ -849,7 +849,7 @@ float RichTextLabel::_shape_line(ItemFrame *p_frame, int p_line, const Ref<Font>
 						t_char_count += cell_ch;
 						remaining_characters -= cell_ch;
 
-						C.min_width = MAX(C.min_width, Math::ceil(frame_padding_space + line.indent) + Math::ceil(line.text_buf->get_size().x));
+						C.min_width = static_cast<int>(MAX(C.min_width, Math::ceil(frame_padding_space + line.indent) + Math::ceil(line.text_buf->get_size().x)));
 						C.max_width = MAX(C.max_width, _get_line_max_width(frame, i));
 					}
 					idx++;
@@ -857,7 +857,7 @@ float RichTextLabel::_shape_line(ItemFrame *p_frame, int p_line, const Ref<Font>
 				table->char_count = t_char_count;
 
 				// Compute width for each column.
-				const int available_width = p_width - l.offset.x - theme_cache.table_h_separation * col_count;
+				const int available_width = static_cast<int>(p_width - l.offset.x - theme_cache.table_h_separation * col_count);
 				_update_table_column_width(table, available_width);
 
 				// Resize for elements in the table.
@@ -866,7 +866,7 @@ float RichTextLabel::_shape_line(ItemFrame *p_frame, int p_line, const Ref<Font>
 					ERR_CONTINUE(E->type != ITEM_FRAME); // Children should all be frames.
 					ItemFrame *frame = static_cast<ItemFrame *>(E);
 
-					const int frame_padding_space = Math::ceil(frame->padding.position.x + frame->padding.size.x);
+					const int frame_padding_space = static_cast<int>(Math::ceil(frame->padding.position.x + frame->padding.size.x));
 
 					int column = idx % col_count;
 					float prev_h = 0;
@@ -884,9 +884,9 @@ float RichTextLabel::_shape_line(ItemFrame *p_frame, int p_line, const Ref<Font>
 
 				int row_idx = (table->align_to_row < 0) ? table->rows_baseline.size() - 1 : table->align_to_row;
 				if (table->rows_baseline.size() != 0 && row_idx < (int)table->rows_baseline.size()) {
-					l.text_buf->add_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align, t_char_count, Math::round(table->rows_baseline[row_idx]));
+					l.text_buf->add_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align, t_char_count, Math::round(table->rows_baseline[row_idx]));
 				} else {
-					l.text_buf->add_object(it->rid, Size2(table->total_width, table->total_height), table->inline_align, t_char_count);
+					l.text_buf->add_object(it->rid, Size2(static_cast<real_t>(table->total_width), static_cast<real_t>(table->total_height)), table->inline_align, t_char_count);
 				}
 				txt += String::chr(0xfffc).repeat(t_char_count);
 			} break;
@@ -938,7 +938,7 @@ Size2 RichTextLabel::_get_item_image_final_size(ItemImage *p_img, float p_orig_w
 
 	// When resize_font_to_fit is active, scale the font_size from [font_size] tags
 	// the same way text font sizes are scaled, so em-based images scale proportionally.
-	float effective_font_size = font_size_it ? font_size_it->font_size : 0;
+	float effective_font_size = font_size_it ? static_cast<float>(font_size_it->font_size) : 0.0f;
 	if (font_size_it && resize_font_to_fit && theme_cache.normal_font_size > 0 && effective_font_size != p_base_font_size) {
 		effective_font_size = MAX(1, effective_font_size * p_base_font_size / theme_cache.normal_font_size);
 	}
@@ -1022,7 +1022,7 @@ void RichTextLabel::_update_table_column_width(ItemTable *p_table, int p_availab
 				break;
 			}
 
-			C.width = final_pixel_size;
+			C.width = static_cast<int>(final_pixel_size);
 			// Dump accumulated error if one pixel or more.
 			if (error >= 1) {
 				C.width += 1;
@@ -1047,7 +1047,7 @@ void RichTextLabel::_update_table_size(ItemTable *p_table) {
 	p_table->rows.clear();
 	p_table->rows_baseline.clear();
 
-	Vector2 offset = Vector2(theme_cache.table_h_separation * 0.5, theme_cache.table_v_separation * 0.5).floor();
+	Vector2 offset = Vector2(theme_cache.table_h_separation * real_t(0.5), theme_cache.table_v_separation * real_t(0.5)).floor();
 	float row_height = 0.0;
 	const List<Item *>::Element *prev = p_table->subitems.front();
 
@@ -1091,11 +1091,11 @@ void RichTextLabel::_update_table_size(ItemTable *p_table) {
 		row_height = MAX(yofs + frame->padding.position.y + frame->padding.size.y, row_height);
 		// Add row height after last column of the row or last cell of the table.
 		if (column == col_count - 1 || E->next() == nullptr) {
-			offset.x = Math::floor(theme_cache.table_h_separation * 0.5);
+			offset.x = Math::floor(theme_cache.table_h_separation * real_t(0.5));
 			row_height += theme_cache.table_v_separation;
 			p_table->rows.push_back(row_height);
-			p_table->rows_baseline.push_back(p_table->total_height + row_baseline + Math::floor(theme_cache.table_v_separation * 0.5));
-			p_table->total_height += row_height;
+			p_table->rows_baseline.push_back(p_table->total_height + row_baseline + Math::floor(theme_cache.table_v_separation * 0.5f));
+			p_table->total_height = static_cast<int>(p_table->total_height + row_height);
 			offset.y += row_height;
 			row_height = 0.0;
 			prev = E->next();
@@ -1127,7 +1127,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 	bool trim_glyphs_ltr = (visible_characters >= 0) && ((visible_chars_behavior == TextServer::VC_GLYPHS_LTR) || ((visible_chars_behavior == TextServer::VC_GLYPHS_AUTO) && !lrtl));
 	bool trim_glyphs_rtl = (visible_characters >= 0) && ((visible_chars_behavior == TextServer::VC_GLYPHS_RTL) || ((visible_chars_behavior == TextServer::VC_GLYPHS_AUTO) && lrtl));
 	int total_glyphs = (trim_glyphs_ltr || trim_glyphs_rtl) ? get_total_glyph_count() : 0;
-	int visible_glyphs = total_glyphs * visible_ratio;
+	int visible_glyphs = static_cast<int>(total_glyphs * visible_ratio);
 
 	// Draw dropcap.
 	int dc_lines = l.text_buf->get_dropcap_lines();
@@ -1157,7 +1157,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 			break;
 		}
 
-		double l_height = text_buf->get_line_ascent(line) + text_buf->get_line_descent(line);
+		real_t l_height = text_buf->get_line_ascent(line) + text_buf->get_line_descent(line);
 		if (p_ofs.y + off.y + l_height <= 0) {
 			if (p_frame == main && visible_line_count == 0 && text_buf->get_line_count() > line + 1) {
 				Vector2i range = main->lines[first_line].text_buf->get_line_range(line + 1);
@@ -1193,7 +1193,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 				}
 			} break;
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				off.x += Math::floor((width - length) / 2.0);
+				off.x += Math::floor((width - length) / 2.0f);
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				if (!rtl) {
@@ -1236,15 +1236,15 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 		}
 
 		RID rid = text_buf->get_line_rid(line);
-		double l_ascent = TS->shaped_text_get_ascent(rid);
+		real_t l_ascent = static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 		Size2 l_size = TS->shaped_text_get_size(rid);
-		double upos = TS->shaped_text_get_underline_position(rid);
-		double uth = TS->shaped_text_get_underline_thickness(rid);
+		float upos = static_cast<float>(TS->shaped_text_get_underline_position(rid));
+		float uth = static_cast<float>(TS->shaped_text_get_underline_thickness(rid));
 
 		off.y += l_ascent;
 
 		const Glyph *glyphs = TS->shaped_text_get_glyphs(rid);
-		int gl_size = TS->shaped_text_get_glyph_count(rid);
+		int64_t gl_size = TS->shaped_text_get_glyph_count(rid);
 		Vector2i chr_range = TS->shaped_text_get_range(rid);
 
 		int sel_start = -1;
@@ -1268,7 +1268,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 							continue;
 						}
 						if (trim_glyphs_ltr || trim_glyphs_rtl) {
-							int obj_glyph = r_processed_glyphs + TS->shaped_text_get_object_glyph(rid, objects[i]);
+							int64_t obj_glyph = r_processed_glyphs + TS->shaped_text_get_object_glyph(rid, objects[i]);
 							if ((trim_glyphs_ltr && (obj_glyph >= visible_glyphs)) || (trim_glyphs_rtl && (obj_glyph < total_glyphs - visible_glyphs))) {
 								continue;
 							}
@@ -1292,17 +1292,17 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 								Color odd_row_bg = theme_cache.table_odd_row_bg;
 								Color even_row_bg = theme_cache.table_even_row_bg;
 								Color border = theme_cache.table_border;
-								float h_separation = theme_cache.table_h_separation;
-								float v_separation = theme_cache.table_v_separation;
+								float h_separation = static_cast<float>(theme_cache.table_h_separation);
+								float v_separation = static_cast<float>(theme_cache.table_v_separation);
 
 								int col_count = table->columns.size();
 								int row_count = table->rows.size();
 
 								Point2 table_ofs = p_ofs + rect.position + off;
 								if (rtl) {
-									table_ofs -= Vector2(h_separation * 0.5, v_separation * 0.5).ceil();
+									table_ofs -= Vector2(h_separation * real_t(0.5), v_separation * real_t(0.5)).ceil();
 								} else {
-									table_ofs -= Vector2(h_separation * 0.5, v_separation * 0.5).floor();
+									table_ofs -= Vector2(h_separation * real_t(0.5), v_separation * real_t(0.5)).floor();
 								}
 
 								bool right_has_border = false;
@@ -1354,7 +1354,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 									}
 
 									for (int j = 0; j < (int)frame->lines.size(); j++) {
-										_draw_line(frame, j, p_ofs + rect.position + off + Vector2(0, frame->lines[j].offset.y), rect.size.x, 0, p_base_color, p_outline_size, p_outline_color, p_font_shadow_color, p_shadow_outline_size, p_shadow_ofs, r_processed_glyphs);
+										_draw_line(frame, j, p_ofs + rect.position + off + Vector2(0, frame->lines[j].offset.y), static_cast<int>(rect.size.x), 0, p_base_color, p_outline_size, p_outline_color, p_font_shadow_color, p_shadow_outline_size, p_shadow_ofs, r_processed_glyphs);
 									}
 									idx++;
 								}
@@ -1447,13 +1447,13 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 						Color new_ul_color;
 						if (user_ul_color.a == 0.0) {
 							new_ul_color = font_color;
-							new_ul_color.a *= float(theme_cache.underline_alpha) / 100.0;
+							new_ul_color.a *= static_cast<float>(theme_cache.underline_alpha) / 100.0f;
 						} else {
 							new_ul_color = user_ul_color;
 						}
 						if (ul_started && new_ul_color != ul_color_prev) {
 							float y_off = upos;
-							float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+							float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 							draw_line(ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), ul_color, underline_width);
 							ul_start = p_ofs + Vector2(off_step.x, off_step.y);
 							ul_color = new_ul_color;
@@ -1467,43 +1467,43 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 					} else if (ul_started) {
 						ul_started = false;
 						float y_off = upos;
-						float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+						float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 						draw_line(ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), ul_color, underline_width);
 					}
 					if (_find_hint(it, nullptr) && underline_hint) {
 						if (dot_ul_started && font_color != dot_ul_color_prev) {
 							float y_off = upos;
-							float underline_width = MAX(1.0, uth * theme_cache.base_scale);
-							draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(2.0, underline_width * 2));
+							float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
+							draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(real_t(2.0), underline_width * 2));
 							dot_ul_start = p_ofs + Vector2(off_step.x, off_step.y);
 							dot_ul_color_prev = font_color;
 							dot_ul_color = font_color;
-							dot_ul_color.a *= float(theme_cache.underline_alpha) / 100.0;
+							dot_ul_color.a *= static_cast<float>(theme_cache.underline_alpha) / 100.0f;
 						} else if (!dot_ul_started) {
 							dot_ul_started = true;
 							dot_ul_start = p_ofs + Vector2(off_step.x, off_step.y);
 							dot_ul_color_prev = font_color;
 							dot_ul_color = font_color;
-							dot_ul_color.a *= float(theme_cache.underline_alpha) / 100.0;
+							dot_ul_color.a *= static_cast<float>(theme_cache.underline_alpha) / 100.0f;
 						}
 					} else if (dot_ul_started) {
 						dot_ul_started = false;
 						float y_off = upos;
-						float underline_width = MAX(1.0, uth * theme_cache.base_scale);
-						draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(2.0, underline_width * 2));
+						float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
+						draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(real_t(2.0), underline_width * 2));
 					}
 					Color user_st_color = Color(0, 0, 0, 0);
 					if (_find_strikethrough(it, &user_st_color)) {
 						Color new_st_color;
 						if (user_st_color.a == 0.0) {
 							new_st_color = font_color;
-							new_st_color.a *= float(theme_cache.strikethrough_alpha) / 100.0;
+							new_st_color.a *= static_cast<float>(theme_cache.strikethrough_alpha) / 100.0f;
 						} else {
 							new_st_color = user_st_color;
 						}
 						if (st_started && new_st_color != st_color_prev) {
 							float y_off = -l_ascent + l_size.y / 2;
-							float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+							float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 							draw_line(st_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), st_color, underline_width);
 							st_start = p_ofs + Vector2(off_step.x, off_step.y);
 							st_color = new_st_color;
@@ -1517,7 +1517,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 					} else if (st_started) {
 						st_started = false;
 						float y_off = -l_ascent + l_size.y / 2;
-						float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+						float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 						draw_line(st_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), st_color, underline_width);
 					}
 				}
@@ -1609,11 +1609,11 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 								uint64_t char_current_rand = item_shake->offset_random(glyphs[i].start);
 								uint64_t char_previous_rand = item_shake->offset_previous_random(glyphs[i].start);
 								uint64_t max_rand = 2147483647;
-								double current_offset = Math::remap(char_current_rand % max_rand, 0, max_rand, 0.0f, 2.f * (float)Math::PI);
-								double previous_offset = Math::remap(char_previous_rand % max_rand, 0, max_rand, 0.0f, 2.f * (float)Math::PI);
+								double current_offset = Math::remap(static_cast<float>(char_current_rand % max_rand), 0.0f, static_cast<float>(max_rand), 0.0f, 2.f * static_cast<float>(Math::PI));
+								double previous_offset = Math::remap(static_cast<float>(char_previous_rand % max_rand), 0.0f, static_cast<float>(max_rand), 0.0f, 2.f * static_cast<float>(Math::PI));
 								double n_time = (double)(item_shake->elapsed_time / (0.5f / item_shake->rate));
 								n_time = (n_time > 1.0) ? 1.0 : n_time;
-								item_shake->prev_off = Point2(Math::lerp(Math::sin(previous_offset), Math::sin(current_offset), n_time), Math::lerp(Math::cos(previous_offset), Math::cos(current_offset), n_time)) * (float)item_shake->strength / 10.0f;
+								item_shake->prev_off = Point2(static_cast<real_t>(Math::lerp(Math::sin(previous_offset), Math::sin(current_offset), n_time)), static_cast<real_t>(Math::lerp(Math::cos(previous_offset), Math::cos(current_offset), n_time))) * static_cast<float>(item_shake->strength) / 10.0f;
 							}
 							fx_offset += item_shake->prev_off;
 						} else if (item_fx->type == ITEM_WAVE) {
@@ -1621,7 +1621,7 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 
 							if (!cn) {
 								double value = Math::sin(item_wave->frequency * item_wave->elapsed_time + ((p_ofs.x + off_step.x) / 50)) * (item_wave->amplitude / 10.0f);
-								item_wave->prev_off = Point2(0, 1) * value;
+								item_wave->prev_off = Point2(0, 1) * static_cast<real_t>(value);
 							}
 							fx_offset += item_wave->prev_off;
 						} else if (item_fx->type == ITEM_TORNADO) {
@@ -1630,17 +1630,17 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 							if (!cn) {
 								double torn_x = Math::sin(item_tornado->frequency * item_tornado->elapsed_time + ((p_ofs.x + off_step.x) / 50)) * (item_tornado->radius);
 								double torn_y = Math::cos(item_tornado->frequency * item_tornado->elapsed_time + ((p_ofs.x + off_step.x) / 50)) * (item_tornado->radius);
-								item_tornado->prev_off = Point2(torn_x, torn_y);
+								item_tornado->prev_off = Point2(static_cast<real_t>(torn_x), static_cast<real_t>(torn_y));
 							}
 							fx_offset += item_tornado->prev_off;
 						} else if (item_fx->type == ITEM_RAINBOW) {
 							ItemRainbow *item_rainbow = static_cast<ItemRainbow *>(item_fx);
 
-							font_color = font_color.from_ok_hsv(MAX(item_rainbow->frequency, 0) * Math::abs(item_rainbow->elapsed_time * item_rainbow->speed + ((p_ofs.x + off_step.x) / 50)), item_rainbow->saturation, item_rainbow->value, font_color.a);
+							font_color = font_color.from_ok_hsv(static_cast<float>(MAX(item_rainbow->frequency, 0) * Math::abs(item_rainbow->elapsed_time * item_rainbow->speed + ((p_ofs.x + off_step.x) / 50))), item_rainbow->saturation, item_rainbow->value, font_color.a);
 						} else if (item_fx->type == ITEM_PULSE) {
 							ItemPulse *item_pulse = static_cast<ItemPulse *>(item_fx);
 
-							const float sined_time = (Math::ease(Math::pingpong(item_pulse->elapsed_time, 1.0 / item_pulse->frequency) * item_pulse->frequency, item_pulse->ease));
+							const float sined_time = static_cast<float>(Math::ease(Math::pingpong(item_pulse->elapsed_time, 1.0 / item_pulse->frequency) * item_pulse->frequency, item_pulse->ease));
 							font_color = font_color.lerp(font_color * item_pulse->color, sined_time);
 						}
 					}
@@ -1681,9 +1681,9 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 							if (txt_visible) {
 								has_visible_chars = true;
 								if (glyphs[i].advance < 0) {
-									visible_rect = _merge_or_copy_rect(visible_rect, Rect2i(fx_offset + char_off - Vector2i(glyphs[i].advance, l_ascent), Point2i(-glyphs[i].advance, l_size.y)));
+									visible_rect = _merge_or_copy_rect(visible_rect, Rect2i(fx_offset + char_off - Vector2i(static_cast<int32_t>(glyphs[i].advance), static_cast<int32_t>(l_ascent)), Point2i(static_cast<int32_t>(-glyphs[i].advance), static_cast<int32_t>(l_size.y))));
 								} else {
-									visible_rect = _merge_or_copy_rect(visible_rect, Rect2i(fx_offset + char_off - Vector2i(0, l_ascent), Point2i(glyphs[i].advance, l_size.y)));
+									visible_rect = _merge_or_copy_rect(visible_rect, Rect2i(fx_offset + char_off - Vector2i(0, static_cast<int32_t>(l_ascent)), Point2i(static_cast<int32_t>(glyphs[i].advance), static_cast<int32_t>(l_size.y))));
 								}
 								if (step == DRAW_STEP_TEXT) {
 									if (frid != RID()) {
@@ -1706,19 +1706,19 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 							if (ul_started) {
 								ul_started = false;
 								float y_off = upos;
-								float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+								float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 								draw_line(ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), ul_color, underline_width);
 							}
 							if (dot_ul_started) {
 								dot_ul_started = false;
 								float y_off = upos;
-								float underline_width = MAX(1.0, uth * theme_cache.base_scale);
-								draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(2.0, underline_width * 2));
+								float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
+								draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(real_t(2.0), underline_width * 2));
 							}
 							if (st_started) {
 								st_started = false;
 								float y_off = -l_ascent + l_size.y / 2;
-								float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+								float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 								draw_line(st_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), st_color, underline_width);
 							}
 						}
@@ -1784,26 +1784,26 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 				if (ul_started) {
 					ul_started = false;
 					float y_off = upos;
-					float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+					float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 					draw_line(ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), ul_color, underline_width);
 				}
 				if (dot_ul_started) {
 					dot_ul_started = false;
 					float y_off = upos;
-					float underline_width = MAX(1.0, uth * theme_cache.base_scale);
-					draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(2.0, underline_width * 2));
+					float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
+					draw_dashed_line(dot_ul_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), dot_ul_color, underline_width, MAX(real_t(2.0), underline_width * 2));
 				}
 				if (st_started) {
 					st_started = false;
 					float y_off = -l_ascent + l_size.y / 2;
-					float underline_width = MAX(1.0, uth * theme_cache.base_scale);
+					float underline_width = MAX(1.0f, uth * theme_cache.base_scale);
 					draw_line(st_start + Vector2(0, y_off), p_ofs + Vector2(off_step.x, off_step.y + y_off), st_color, underline_width);
 				}
 			}
 		}
 
 		r_processed_glyphs = processed_glyphs_step;
-		off.y += TS->shaped_text_get_descent(rid);
+		off.y += static_cast<real_t>(TS->shaped_text_get_descent(rid));
 		if (has_visible_chars) {
 			line_count++;
 			has_visible_chars = false;
@@ -1827,7 +1827,7 @@ void RichTextLabel::_find_click(ItemFrame *p_frame, const Point2i &p_click, Item
 	Size2 size = get_size();
 	Rect2 text_rect = _get_text_rect();
 
-	int vofs = vscroll->get_value();
+	int vofs = static_cast<int>(vscroll->get_value());
 
 	// Search for the first line.
 	int to_line = main->first_invalid_line.load();
@@ -1838,9 +1838,9 @@ void RichTextLabel::_find_click(ItemFrame *p_frame, const Point2i &p_click, Item
 		MutexLock lock(main->lines[to_line - 1].text_buf->get_mutex());
 		if (theme_cache.line_separation < 0) {
 			// Do not apply to the last line to avoid cutting text.
-			total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation;
+			total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation);
 		} else {
-			total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation;
+			total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation);
 		}
 	}
 	float vbegin = 0, vsep = 0;
@@ -1871,7 +1871,7 @@ void RichTextLabel::_find_click(ItemFrame *p_frame, const Point2i &p_click, Item
 	Point2 ofs = text_rect.get_position() + Vector2(0, vbegin + main->lines[from_line].offset.y - vofs);
 	while (ofs.y < size.height && from_line < to_line) {
 		MutexLock lock(main->lines[from_line].text_buf->get_mutex());
-		_find_click_in_line(p_frame, from_line, ofs, text_rect.size.x, vsep, p_click, r_click_frame, r_click_line, r_click_item, r_click_char, false, p_meta);
+		_find_click_in_line(p_frame, from_line, ofs, static_cast<int>(text_rect.size.x), vsep, p_click, r_click_frame, r_click_line, r_click_item, r_click_char, false, p_meta);
 		ofs.y += main->lines[from_line].text_buf->get_size().y + main->lines[from_line].text_buf->get_line_count() * (theme_cache.line_separation + vsep) + (theme_cache.paragraph_separation);
 		if (((r_click_item != nullptr) && ((*r_click_item) != nullptr)) || ((r_click_frame != nullptr) && ((*r_click_frame) != nullptr))) {
 			if (r_outside != nullptr) {
@@ -1911,7 +1911,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 		RID rid = text_buf->get_line_rid(line);
 
 		float width = text_buf->get_width();
-		float length = TS->shaped_text_get_width(rid);
+		float length = static_cast<float>(TS->shaped_text_get_width(rid));
 
 		if (rtl) {
 			off.x = p_width - l.offset.x - width;
@@ -1933,7 +1933,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 				}
 			} break;
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				off.x += Math::floor((width - length) / 2.0);
+				off.x += Math::floor((width - length) / 2.0f);
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				if (!rtl) {
@@ -1951,7 +1951,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 				off.x += h_off;
 			}
 		}
-		off.y += TS->shaped_text_get_ascent(rid);
+		off.y += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 
 		Array objects = TS->shaped_text_get_objects(rid);
 		for (int i = 0; i < objects.size(); i++) {
@@ -1979,7 +1979,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 									if (rtl) {
 										coff.x = rect.size.width - table->columns[col].width - coff.x;
 									}
-									Rect2 crect = Rect2(rect.position + coff - frame->padding.position - Vector2(theme_cache.table_h_separation * 0.5, theme_cache.table_h_separation * 0.5).floor(), Size2(table->columns[col].width + theme_cache.table_h_separation, table->rows[row] + theme_cache.table_v_separation) + frame->padding.position + frame->padding.size);
+									Rect2 crect = Rect2(rect.position + coff - frame->padding.position - Vector2(theme_cache.table_h_separation * real_t(0.5), theme_cache.table_h_separation * real_t(0.5)).floor(), Size2(static_cast<real_t>(table->columns[col].width + theme_cache.table_h_separation), table->rows[row] + theme_cache.table_v_separation) + frame->padding.position + frame->padding.size);
 									if (col == col_count - 1) {
 										if (rtl) {
 											crect.size.x = crect.position.x + crect.size.x;
@@ -1990,7 +1990,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 									}
 									if (crect.has_point(p_click)) {
 										for (int j = 0; j < (int)frame->lines.size(); j++) {
-											_find_click_in_line(frame, j, rect.position + Vector2(0.0, frame->lines[j].offset.y), rect.size.x, 0, p_click, &table_click_frame, &table_click_line, &table_click_item, &table_click_char, true, p_meta);
+											_find_click_in_line(frame, j, rect.position + Vector2(0.0, frame->lines[j].offset.y), static_cast<int>(rect.size.x), 0, p_click, &table_click_frame, &table_click_line, &table_click_item, &table_click_char, true, p_meta);
 											if (table_click_frame && table_click_item) {
 												// Save cell detected cell hit data.
 												table_range = Vector2i(INT32_MAX, 0);
@@ -2016,7 +2016,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 				}
 			}
 		}
-		Rect2 rect = Rect2(p_ofs + off - Vector2(0, TS->shaped_text_get_ascent(rid)), TS->shaped_text_get_size(rid) + p_frame->padding.size);
+		Rect2 rect = Rect2(p_ofs + off - Vector2(0, static_cast<real_t>(TS->shaped_text_get_ascent(rid))), TS->shaped_text_get_size(rid) + p_frame->padding.size);
 		if (p_table) {
 			rect.size.y += theme_cache.table_v_separation;
 		}
@@ -2029,7 +2029,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 				if (p_meta) {
 					int64_t glyph_idx = TS->shaped_text_hit_test_grapheme(rid, p_click.x - rect.position.x);
 					if (glyph_idx >= 0) {
-						float baseline_y = rect.position.y + TS->shaped_text_get_ascent(rid);
+						float baseline_y = static_cast<float>(rect.position.y + TS->shaped_text_get_ascent(rid));
 						const Glyph *glyphs = TS->shaped_text_get_glyphs(rid);
 						if (glyphs[glyph_idx].flags & TextServer::GRAPHEME_IS_EMBEDDED_OBJECT) {
 							// Emebedded object.
@@ -2057,8 +2057,8 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 							}
 						} else if (glyphs[glyph_idx].font_rid != RID()) {
 							// Normal glyph.
-							float fa = TS->font_get_ascent(glyphs[glyph_idx].font_rid, glyphs[glyph_idx].font_size);
-							float fd = TS->font_get_descent(glyphs[glyph_idx].font_rid, glyphs[glyph_idx].font_size);
+							float fa = static_cast<float>(TS->font_get_ascent(glyphs[glyph_idx].font_rid, glyphs[glyph_idx].font_size));
+							float fd = static_cast<float>(TS->font_get_descent(glyphs[glyph_idx].font_rid, glyphs[glyph_idx].font_size));
 							if (p_click.y >= baseline_y - fa && p_click.y <= baseline_y + fd) {
 								char_pos = glyphs[glyph_idx].start;
 								char_clicked = true;
@@ -2073,9 +2073,9 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 						}
 					}
 				} else {
-					int click_char_pos = TS->shaped_text_hit_test_position(rid, p_click.x - rect.position.x);
+					int64_t click_char_pos = TS->shaped_text_hit_test_position(rid, p_click.x - rect.position.x);
 					if (click_char_pos != -1) {
-						char_pos = TS->shaped_text_closest_character_pos(rid, click_char_pos);
+						char_pos = static_cast<int>(TS->shaped_text_closest_character_pos(rid, click_char_pos));
 						char_clicked = true;
 					}
 				}
@@ -2105,10 +2105,10 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 		}
 
 		if (line == text_buf->get_line_count() - 1) {
-			off.y += TS->shaped_text_get_descent(rid) + theme_cache.paragraph_separation;
+			off.y += static_cast<real_t>(TS->shaped_text_get_descent(rid) + theme_cache.paragraph_separation);
 		}
 
-		off.y += TS->shaped_text_get_descent(rid) + theme_cache.line_separation + p_vsep;
+		off.y += static_cast<real_t>(TS->shaped_text_get_descent(rid) + theme_cache.line_separation + p_vsep);
 	}
 
 	// Text line hit.
@@ -2120,7 +2120,7 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 			if (char_pos >= 0) {
 				*r_click_item = _get_item_at_pos(it, it_to, char_pos);
 			} else {
-				int stop = text_rect_begin;
+				int stop = static_cast<int>(text_rect_begin);
 				*r_click_item = _find_indentable(it);
 				while (*r_click_item) {
 					int lvl = 1;
@@ -2151,12 +2151,12 @@ float RichTextLabel::_find_click_in_line(ItemFrame *p_frame, int p_line, const V
 						font_size = font_size_it->font_size;
 					}
 					if (rtl) {
-						stop += MAX(1, lvl * tab_size * (font->get_char_size(' ', font_size).width + font->get_spacing(TextServer::SPACING_SPACE)));
+						stop = static_cast<int>(stop + MAX(1, lvl * tab_size * (font->get_char_size(' ', font_size).width + font->get_spacing(TextServer::SPACING_SPACE))));
 						if (stop > p_click.x) {
 							break;
 						}
 					} else {
-						stop -= MAX(1, lvl * tab_size * (font->get_char_size(' ', font_size).width + font->get_spacing(TextServer::SPACING_SPACE)));
+						stop = static_cast<int>(stop - MAX(1, lvl * tab_size * (font->get_char_size(' ', font_size).width + font->get_spacing(TextServer::SPACING_SPACE))));
 						if (stop < p_click.x) {
 							break;
 						}
@@ -2236,9 +2236,9 @@ int RichTextLabel::_find_first_line(int p_from, int p_to, int p_vofs) const {
 	int l = p_from;
 	int r = p_to;
 	while (l < r) {
-		int m = Math::floor(double(l + r) / 2.0);
+		int m = static_cast<int>(Math::floor(static_cast<double>(l + r) / 2.0));
 		MutexLock lock(main->lines[m].text_buf->get_mutex());
-		int ofs = _calculate_line_vertical_offset(main->lines[m]);
+		int ofs = static_cast<int>(_calculate_line_vertical_offset(main->lines[m]));
 		if (ofs < p_vofs) {
 			l = m + 1;
 		} else {
@@ -2249,7 +2249,7 @@ int RichTextLabel::_find_first_line(int p_from, int p_to, int p_vofs) const {
 }
 
 _FORCE_INLINE_ float RichTextLabel::_calculate_line_vertical_offset(const RichTextLabel::Line &line) const {
-	return line.get_height(theme_cache.line_separation, theme_cache.paragraph_separation);
+	return line.get_height(static_cast<float>(theme_cache.line_separation), static_cast<float>(theme_cache.paragraph_separation));
 }
 
 void RichTextLabel::_update_theme_item_cache() {
@@ -2291,7 +2291,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 
 	const RID &line_ae = l.accessibility_line_element;
 
-	Rect2 ae_rect = Rect2(p_ofs, Size2(p_width, l.text_buf->get_size().y + l.text_buf->get_line_count() * theme_cache.line_separation));
+	Rect2 ae_rect = Rect2(p_ofs, Size2(static_cast<real_t>(p_width), l.text_buf->get_size().y + l.text_buf->get_line_count() * theme_cache.line_separation));
 	AccessibilityServer::get_singleton()->update_set_bounds(line_ae, ae_rect);
 	ac_element_bounds_cache[line_ae] = ae_rect;
 
@@ -2375,7 +2375,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 				}
 			} break;
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				off.x += Math::floor((width - length) / 2.0);
+				off.x += Math::floor((width - length) / 2.0f);
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				if (!rtl) {
@@ -2423,8 +2423,8 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 					} break;
 					case ITEM_TABLE: {
 						ItemTable *table = static_cast<ItemTable *>(it);
-						float h_separation = theme_cache.table_h_separation;
-						float v_separation = theme_cache.table_v_separation;
+						float h_separation = static_cast<float>(theme_cache.table_h_separation);
+						float v_separation = static_cast<float>(theme_cache.table_v_separation);
 
 						RID table_ae = AccessibilityServer::get_singleton()->create_sub_element(line_ae, AccessibilityServerEnums::AccessibilityRole::ROLE_TABLE);
 
@@ -2435,7 +2435,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 						AccessibilityServer::get_singleton()->update_set_role(table_ae, AccessibilityServerEnums::AccessibilityRole::ROLE_TABLE);
 						AccessibilityServer::get_singleton()->update_set_table_column_count(table_ae, col_count);
 						AccessibilityServer::get_singleton()->update_set_table_row_count(table_ae, row_count);
-						ae_rect = Rect2(p_ofs + rect.position + off + Vector2(0, TS->shaped_text_get_ascent(rid)), rect.size);
+						ae_rect = Rect2(p_ofs + rect.position + off + Vector2(0, static_cast<real_t>(TS->shaped_text_get_ascent(rid))), rect.size);
 						AccessibilityServer::get_singleton()->update_set_bounds(table_ae, ae_rect);
 						ac_element_bounds_cache[table_ae] = ae_rect;
 
@@ -2444,7 +2444,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 						AccessibilityServer::get_singleton()->update_add_action(table_ae, AccessibilityServerEnums::AccessibilityAction::ACTION_SCROLL_INTO_VIEW, callable_mp(this, &RichTextLabel::_accessibility_scroll_to_item).bind((uint64_t)it));
 
 						Vector<RID> row_aes;
-						Vector2 row_off = Vector2(0, TS->shaped_text_get_ascent(rid));
+						Vector2 row_off = Vector2(0, static_cast<real_t>(TS->shaped_text_get_ascent(rid)));
 						for (int j = 0; j < row_count; j++) {
 							RID row_ae = AccessibilityServer::get_singleton()->create_sub_element(table_ae, AccessibilityServerEnums::AccessibilityRole::ROLE_ROW);
 
@@ -2473,13 +2473,13 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 									if (rtl) {
 										coff.x = rect.size.width - table->columns[col].width - coff.x;
 									}
-									ae_rect = Rect2(p_ofs + rect.position + off + coff - frame->padding.position - Vector2(h_separation * 0.5, v_separation * 0.5).floor(), Size2(table->columns[col].width + h_separation + frame->padding.position.x + frame->padding.size.x, table->rows[row]));
+									ae_rect = Rect2(p_ofs + rect.position + off + coff - frame->padding.position - Vector2(h_separation * real_t(0.5), v_separation * real_t(0.5)).floor(), Size2(table->columns[col].width + h_separation + frame->padding.position.x + frame->padding.size.x, table->rows[row]));
 									AccessibilityServer::get_singleton()->update_set_bounds(cell_ae, ae_rect);
 									ac_element_bounds_cache[cell_ae] = ae_rect;
 								}
 								AccessibilityServer::get_singleton()->update_set_table_cell_position(cell_ae, row, col);
 
-								_accessibility_update_line(cell_ae, frame, j, p_ofs + rect.position + off + Vector2(0, frame->lines[j].offset.y), rect.size.x, p_vsep);
+								_accessibility_update_line(cell_ae, frame, j, p_ofs + rect.position + off + Vector2(0, frame->lines[j].offset.y), static_cast<int>(rect.size.x), p_vsep);
 							}
 							idx++;
 						}
@@ -2492,7 +2492,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 			}
 		}
 
-		off.y += TS->shaped_text_get_descent(rid) + TS->shaped_text_get_ascent(rid);
+		off.y += static_cast<real_t>(TS->shaped_text_get_descent(rid) + TS->shaped_text_get_ascent(rid));
 	}
 }
 
@@ -2566,7 +2566,7 @@ void RichTextLabel::_invalidate_accessibility() {
 	while (it) {
 		if (it->type == ITEM_FRAME) {
 			ItemFrame *fr = static_cast<ItemFrame *>(it);
-			for (size_t i = 0; i < fr->lines.size(); i++) {
+			for (uint32_t i = 0; i < fr->lines.size(); i++) {
 				if (fr->lines[i].accessibility_line_element.is_valid()) {
 					AccessibilityServer::get_singleton()->free_element(fr->lines[i].accessibility_line_element);
 				}
@@ -2597,8 +2597,8 @@ RID RichTextLabel::get_focused_accessibility_element() const {
 }
 
 void RichTextLabel::_prepare_scroll_anchor() {
-	scroll_w = vscroll->get_bound_minimum_size().width;
-	vscroll->set_anchor_and_offset(SIDE_LEFT, ANCHOR_END, -scroll_w);
+	scroll_w = static_cast<int>(vscroll->get_bound_minimum_size().width);
+	vscroll->set_anchor_and_offset(SIDE_LEFT, ANCHOR_END, static_cast<real_t>(-scroll_w));
 }
 
 void RichTextLabel::_notification(int p_what) {
@@ -2609,7 +2609,7 @@ void RichTextLabel::_notification(int p_what) {
 			while (it) {
 				if (it->type == ITEM_FRAME) {
 					ItemFrame *fr = static_cast<ItemFrame *>(it);
-					for (size_t i = 0; i < fr->lines.size(); i++) {
+					for (uint32_t i = 0; i < fr->lines.size(); i++) {
 						fr->lines[i].accessibility_line_element = RID();
 						fr->lines[i].accessibility_text_element = RID();
 					}
@@ -2643,7 +2643,7 @@ void RichTextLabel::_notification(int p_what) {
 			Rect2 text_rect = _get_text_rect();
 
 			Transform2D scroll_xform;
-			scroll_xform.set_origin(Vector2i(0, -vscroll->get_value()));
+			scroll_xform.set_origin(Vector2i(0, static_cast<int32_t>(-vscroll->get_value())));
 			AccessibilityServer::get_singleton()->update_set_transform(accessibility_scroll_element, scroll_xform);
 			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, text_rect);
 
@@ -2657,9 +2657,9 @@ void RichTextLabel::_notification(int p_what) {
 				MutexLock lock(main->lines[to_line - 1].text_buf->get_mutex());
 				if (theme_cache.line_separation < 0) {
 					// Do not apply to the last line to avoid cutting text.
-					total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation;
+					total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation);
 				} else {
-					total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation;
+					total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation);
 				}
 			}
 			float vbegin = 0, vsep = 0;
@@ -2692,7 +2692,7 @@ void RichTextLabel::_notification(int p_what) {
 			while (from_line < to_line) {
 				MutexLock lock(main->lines[from_line].text_buf->get_mutex());
 
-				_accessibility_update_line(accessibility_scroll_element, main, from_line, ofs, text_rect.size.x, vsep);
+				_accessibility_update_line(accessibility_scroll_element, main, from_line, ofs, static_cast<int>(text_rect.size.x), vsep);
 				ofs.y += main->lines[from_line].text_buf->get_size().y + main->lines[from_line].text_buf->get_line_count() * (theme_cache.line_separation + vsep);
 				from_line++;
 			}
@@ -2768,7 +2768,7 @@ void RichTextLabel::_notification(int p_what) {
 			while (it) {
 				if (it->type == ITEM_FRAME) {
 					ItemFrame *fr = static_cast<ItemFrame *>(it);
-					for (size_t i = 0; i < fr->lines.size(); i++) {
+					for (uint32_t i = 0; i < fr->lines.size(); i++) {
 						fr->lines[i].accessibility_line_element = RID();
 						fr->lines[i].accessibility_text_element = RID();
 					}
@@ -2817,11 +2817,11 @@ void RichTextLabel::_notification(int p_what) {
 
 					bool right_to_left = is_layout_rtl();
 					double r = loaded.load();
-					int mp = theme_cache.progress_fg_style->get_minimum_size().width;
-					int p = std::round(r * (p_size.width - mp));
+					int mp = static_cast<int>(theme_cache.progress_fg_style->get_minimum_size().width);
+					int p = static_cast<int>(std::round(r * (p_size.width - mp)));
 					if (right_to_left) {
-						int p_remaining = std::round((1.0 - r) * (p_size.width - mp));
-						draw_style_box(theme_cache.progress_fg_style, Rect2(p_pos + Point2(p_remaining, 0), Size2(p + theme_cache.progress_fg_style->get_minimum_size().width, p_size.height)));
+						int p_remaining = static_cast<int>(std::round((1.0 - r) * (p_size.width - mp)));
+						draw_style_box(theme_cache.progress_fg_style, Rect2(p_pos + Point2(static_cast<real_t>(p_remaining), 0), Size2(p + theme_cache.progress_fg_style->get_minimum_size().width, p_size.height)));
 					} else {
 						draw_style_box(theme_cache.progress_fg_style, Rect2(p_pos, Size2(p + theme_cache.progress_fg_style->get_minimum_size().width, p_size.height)));
 					}
@@ -2830,11 +2830,11 @@ void RichTextLabel::_notification(int p_what) {
 
 			// Draw main text.
 			Rect2 text_rect = _get_text_rect();
-			float vofs = vscroll->get_value();
+			float vofs = static_cast<float>(vscroll->get_value());
 
 			// Search for the first line.
 			int to_line = main->first_invalid_line.load();
-			first_line = _find_first_line(0, to_line, vofs);
+			first_line = _find_first_line(0, to_line, static_cast<int>(vofs));
 			int from_line = first_line;
 
 			// Bottom margin for text clipping.
@@ -2845,9 +2845,9 @@ void RichTextLabel::_notification(int p_what) {
 				MutexLock lock(main->lines[to_line - 1].text_buf->get_mutex());
 				if (theme_cache.line_separation < 0) {
 					// Do not apply to the last line to avoid cutting text.
-					total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation;
+					total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation);
 				} else {
-					total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation;
+					total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation);
 				}
 			}
 			float vbegin = 0, vsep = 0;
@@ -2875,7 +2875,7 @@ void RichTextLabel::_notification(int p_what) {
 				}
 			}
 
-			Point2 shadow_ofs(theme_cache.shadow_offset_x, theme_cache.shadow_offset_y);
+			Point2 shadow_ofs(static_cast<real_t>(theme_cache.shadow_offset_x), static_cast<real_t>(theme_cache.shadow_offset_y));
 
 			visible_paragraph_count = 0;
 			visible_line_count = 0;
@@ -2888,7 +2888,7 @@ void RichTextLabel::_notification(int p_what) {
 			while (ofs.y < size.height - v_limit && from_line < to_line) {
 				MutexLock lock(main->lines[from_line].text_buf->get_mutex());
 
-				int drawn_lines = _draw_line(main, from_line, ofs, text_rect.size.x, vsep, theme_cache.default_color, theme_cache.outline_size, theme_cache.font_outline_color, theme_cache.font_shadow_color, theme_cache.shadow_outline_size, shadow_ofs, processed_glyphs);
+				int drawn_lines = _draw_line(main, from_line, ofs, static_cast<int>(text_rect.size.x), vsep, theme_cache.default_color, theme_cache.outline_size, theme_cache.font_outline_color, theme_cache.font_shadow_color, theme_cache.shadow_outline_size, shadow_ofs, processed_glyphs);
 				visible_line_count += drawn_lines;
 				if (drawn_lines > 0) {
 					visible_paragraph_count++;
@@ -3379,9 +3379,9 @@ void RichTextLabel::_update_selection() {
 				local_mouse_pos.x < size.x && local_mouse_pos.y < size.y)) {
 		real_t scroll_delta = 0.0;
 		if (local_mouse_pos.y < 0) {
-			scroll_delta = -auto_scroll_speed * (1 - (local_mouse_pos.y / 15.0));
+			scroll_delta = -auto_scroll_speed * (1 - (local_mouse_pos.y / real_t(15.0)));
 		} else if (local_mouse_pos.y > size.y) {
-			scroll_delta = auto_scroll_speed * (1 + (local_mouse_pos.y - size.y) / 15.0);
+			scroll_delta = auto_scroll_speed * (1 + (local_mouse_pos.y - size.y) / real_t(15.0));
 		}
 
 		if (scroll_delta != 0.0) {
@@ -3767,7 +3767,7 @@ int RichTextLabel::_find_margin(Item *p_item, const Ref<Font> &p_base_font, int 
 		item = item->parent;
 	}
 
-	return margin;
+	return static_cast<int>(margin);
 }
 
 BitField<TextServer::JustificationFlag> RichTextLabel::_find_jst_flags(Item *p_item) {
@@ -4128,7 +4128,7 @@ _FORCE_INLINE_ float RichTextLabel::_update_scroll_exceeds(float p_total_height,
 
 		total_height = 0;
 		for (int j = 0; j <= p_idx; j++) {
-			total_height = _resize_line(main, j, theme_cache.normal_font, current_fitted_font_size > 0 ? current_fitted_font_size : theme_cache.normal_font_size, p_width - scroll_w, total_height);
+			total_height = _resize_line(main, j, theme_cache.normal_font, current_fitted_font_size > 0 ? current_fitted_font_size : theme_cache.normal_font_size, static_cast<int>(p_width - scroll_w), total_height);
 
 			main->first_resized_line.store(j);
 		}
@@ -4158,7 +4158,7 @@ bool RichTextLabel::_validate_line_caches() {
 		float ctrl_height = get_size().height;
 
 		// Update fonts.
-		float old_scroll = vscroll->get_value();
+		float old_scroll = static_cast<float>(vscroll->get_value());
 		if (main->first_invalid_font_line.load() != (int)main->lines.size()) {
 			for (int i = main->first_invalid_font_line.load(); i < (int)main->lines.size(); i++) {
 				_update_line_font(main, i, theme_cache.normal_font, current_fitted_font_size > 0 ? current_fitted_font_size : theme_cache.normal_font_size);
@@ -4183,7 +4183,7 @@ bool RichTextLabel::_validate_line_caches() {
 		float total_height = (fi == 0) ? 0 : _calculate_line_vertical_offset(main->lines[fi - 1]);
 		for (int i = fi; i < (int)main->lines.size(); i++) {
 			total_height = _resize_line(main, i, theme_cache.normal_font, current_fitted_font_size > 0 ? current_fitted_font_size : theme_cache.normal_font_size, wrap_width - scroll_w, total_height);
-			total_height = _update_scroll_exceeds(total_height, ctrl_height, wrap_width, i, old_scroll, text_rect.size.height);
+			total_height = _update_scroll_exceeds(total_height, ctrl_height, static_cast<float>(wrap_width), i, old_scroll, text_rect.size.height);
 			main->first_resized_line.store(i);
 		}
 		if (!(scroll_follow && scroll_following)) {
@@ -4192,7 +4192,7 @@ bool RichTextLabel::_validate_line_caches() {
 				if (character_inside_first_drawn_subline >= main->lines[first_line].text_buf->get_line_range(i).x && character_inside_first_drawn_subline < main->lines[first_line].text_buf->get_line_range(i).y) {
 					break;
 				}
-				offset_y += main->lines[first_line].text_buf->get_line_ascent(i) + main->lines[first_line].text_buf->get_line_descent(i) + theme_cache.line_separation;
+				offset_y = static_cast<int>(offset_y + (main->lines[first_line].text_buf->get_line_ascent(i) + main->lines[first_line].text_buf->get_line_descent(i) + theme_cache.line_separation));
 			}
 			vscroll->set_value(main->lines[first_line].offset.y + offset_y + theme_cache.line_separation);
 		}
@@ -4244,7 +4244,7 @@ void RichTextLabel::_process_line_caches() {
 	float ctrl_height = get_size().height;
 	int fi = main->first_invalid_line.load();
 	int total_chars = main->lines[fi].char_offset;
-	float old_scroll = vscroll->get_value();
+	float old_scroll = static_cast<float>(vscroll->get_value());
 
 	float total_height = 0;
 
@@ -4262,7 +4262,7 @@ void RichTextLabel::_process_line_caches() {
 			int dummy_chars = 0;
 
 			for (int i = 0; i < (int)main->lines.size(); i++) {
-				total_h = _shape_line(main, i, theme_cache.normal_font, current_fitted_font_size, text_rect.get_size().width - scroll_w, total_h, &dummy_chars);
+				total_h = _shape_line(main, i, theme_cache.normal_font, current_fitted_font_size, static_cast<int>(text_rect.get_size().width - scroll_w), total_h, &dummy_chars);
 				max_w = MAX(max_w, _get_line_max_width(main, i));
 			}
 
@@ -4306,7 +4306,7 @@ void RichTextLabel::_process_line_caches() {
 
 		for (int i = sr; i < fi; i++) {
 			total_height = _resize_line(main, i, theme_cache.normal_font, current_fitted_font_size, wrap_width - scroll_w, total_height);
-			total_height = _update_scroll_exceeds(total_height, ctrl_height, wrap_width, i, old_scroll, text_rect.size.height);
+			total_height = _update_scroll_exceeds(total_height, ctrl_height, static_cast<float>(wrap_width), i, old_scroll, text_rect.size.height);
 
 			main->first_resized_line.store(i);
 
@@ -4320,7 +4320,7 @@ void RichTextLabel::_process_line_caches() {
 	total_height = (fi == 0) ? 0 : _calculate_line_vertical_offset(main->lines[fi - 1]);
 	for (int i = fi; i < (int)main->lines.size(); i++) {
 		total_height = _shape_line(main, i, theme_cache.normal_font, current_fitted_font_size, wrap_width - scroll_w, total_height, &total_chars);
-		total_height = _update_scroll_exceeds(total_height, ctrl_height, wrap_width, i, old_scroll, text_rect.size.height);
+		total_height = _update_scroll_exceeds(total_height, ctrl_height, static_cast<float>(wrap_width), i, old_scroll, text_rect.size.height);
 
 		main->first_invalid_line.store(i);
 		main->first_resized_line.store(i);
@@ -4535,8 +4535,8 @@ void RichTextLabel::add_hr(int p_width, int p_height, const Color &p_color, Hori
 	item->image = theme_cache.horizontal_rule;
 	item->color = p_color;
 	item->inline_align = INLINE_ALIGNMENT_CENTER;
-	item->rq_size = Size2(p_width, p_height);
-	item->size = _get_image_size(theme_cache.horizontal_rule, p_width, p_height, Rect2());
+	item->rq_size = Size2(static_cast<real_t>(p_width), static_cast<real_t>(p_height));
+	item->size = _get_image_size(theme_cache.horizontal_rule, static_cast<float>(p_width), static_cast<float>(p_height), Rect2());
 	item->width_unit = p_width_in_percent ? IMAGE_UNIT_PERCENT : IMAGE_UNIT_PIXEL;
 	item->height_unit = p_height_in_percent ? IMAGE_UNIT_PERCENT : IMAGE_UNIT_PIXEL;
 
@@ -5584,9 +5584,9 @@ void RichTextLabel::_update_follow_vc() {
 	int vc = (visible_characters < 0 ? get_total_character_count() : MIN(visible_characters, get_total_character_count())) - 1;
 	int voff = get_character_line(vc) + 1;
 	if (voff <= get_line_count() - 1) {
-		follow_vc_pos = get_line_offset(voff) - _get_text_rect().size.y;
+		follow_vc_pos = static_cast<int>(get_line_offset(voff) - _get_text_rect().size.y);
 	} else {
-		follow_vc_pos = vscroll->get_max();
+		follow_vc_pos = static_cast<int>(vscroll->get_max());
 	}
 	vscroll->scroll_to(follow_vc_pos);
 }
@@ -5954,7 +5954,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				_normalize_subtags(subtag_b);
 
 				if (subtag_b.size() == 4) {
-					set_cell_padding(Rect2(subtag_b[0].to_float(), subtag_b[1].to_float(), subtag_b[2].to_float(), subtag_b[3].to_float()));
+					set_cell_padding(Rect2(static_cast<real_t>(subtag_b[0].to_float()), static_cast<real_t>(subtag_b[1].to_float()), static_cast<real_t>(subtag_b[2].to_float()), static_cast<real_t>(subtag_b[3].to_float())));
 				}
 			}
 
@@ -6287,10 +6287,10 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				_normalize_subtags(subtag_b);
 
 				if (subtag_b.size() == 4) {
-					dropcap_margins.position.x = subtag_b[0].to_float();
-					dropcap_margins.position.y = subtag_b[1].to_float();
-					dropcap_margins.size.x = subtag_b[2].to_float();
-					dropcap_margins.size.y = subtag_b[3].to_float();
+					dropcap_margins.position.x = static_cast<real_t>(subtag_b[0].to_float());
+					dropcap_margins.position.y = static_cast<real_t>(subtag_b[1].to_float());
+					dropcap_margins.size.x = static_cast<real_t>(subtag_b[2].to_float());
+					dropcap_margins.size.y = static_cast<real_t>(subtag_b[3].to_float());
 				}
 			}
 			OptionMap::Iterator outline_size_option = bbcode_options.find("outline_size");
@@ -6407,10 +6407,10 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 					if (region_option) {
 						Vector<String> region_values = _split_unquoted(region_option->value, U',');
 						if (region_values.size() == 4) {
-							region.position.x = region_values[0].to_float();
-							region.position.y = region_values[1].to_float();
-							region.size.x = region_values[2].to_float();
-							region.size.y = region_values[3].to_float();
+							region.position.x = static_cast<real_t>(region_values[0].to_float());
+							region.position.y = static_cast<real_t>(region_values[1].to_float());
+							region.size.x = static_cast<real_t>(region_values[2].to_float());
+							region.size.y = static_cast<real_t>(region_values[3].to_float());
 						}
 					}
 
@@ -6437,16 +6437,16 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 							if (bbcode_value.ends_with("%")) {
 								width_unit = IMAGE_UNIT_PERCENT;
 							}
-							width = bbcode_value.to_float();
+							width = static_cast<float>(bbcode_value.to_float());
 						} else {
 							if (bbcode_value.substr(0, sep).ends_with("%")) {
 								width_unit = IMAGE_UNIT_PERCENT;
 							}
-							width = bbcode_value.substr(0, sep).to_float();
+							width = static_cast<float>(bbcode_value.substr(0, sep).to_float());
 							if (bbcode_value.substr(sep + 1).ends_with("%")) {
 								height_unit = IMAGE_UNIT_PERCENT;
 							}
-							height = bbcode_value.substr(sep + 1).to_float();
+							height = static_cast<float>(bbcode_value.substr(sep + 1).to_float());
 						}
 					} else {
 						OptionMap::Iterator align_option = bbcode_options.find("align");
@@ -6483,24 +6483,24 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 						}
 						OptionMap::Iterator width_option = bbcode_options.find("width");
 						if (width_option) {
-							width = width_option->value.to_float();
+							width = static_cast<float>(width_option->value.to_float());
 							if (width_option->value.ends_with("%")) {
-								width = width_option->value.trim_suffix("%").to_float();
+								width = static_cast<float>(width_option->value.trim_suffix("%").to_float());
 								width_unit = IMAGE_UNIT_PERCENT;
 							} else if (width_option->value.ends_with("em")) {
-								width = width_option->value.trim_suffix("em").to_float();
+								width = static_cast<float>(width_option->value.trim_suffix("em").to_float());
 								width_unit = IMAGE_UNIT_EM;
 							}
 						}
 
 						OptionMap::Iterator height_option = bbcode_options.find("height");
 						if (height_option) {
-							height = height_option->value.to_float();
+							height = static_cast<float>(height_option->value.to_float());
 							if (height_option->value.ends_with("%")) {
-								height = height_option->value.trim_suffix("%").to_float();
+								height = static_cast<float>(height_option->value.trim_suffix("%").to_float());
 								height_unit = IMAGE_UNIT_PERCENT;
 							} else if (height_option->value.ends_with("em")) {
-								height = height_option->value.trim_suffix("em").to_float();
+								height = static_cast<float>(height_option->value.trim_suffix("em").to_float());
 								height_unit = IMAGE_UNIT_EM;
 							}
 						}
@@ -6679,7 +6679,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				embolden_option = bbcode_options.find("emb");
 			}
 			if (embolden_option) {
-				float emb = embolden_option->value.to_float();
+				float emb = static_cast<float>(embolden_option->value.to_float());
 				fc->set_variation_embolden(emb);
 			}
 			OptionMap::Iterator face_index_option = bbcode_options.find("face_index");
@@ -6695,7 +6695,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				slant_option = bbcode_options.find("sln");
 			}
 			if (slant_option) {
-				float slant = slant_option->value.to_float();
+				float slant = static_cast<float>(slant_option->value.to_float());
 				fc->set_variation_transform(Transform2D(1.0, slant, 0.0, 1.0, 0.0, 0.0));
 			}
 			OptionMap::Iterator opentype_variation_option = bbcode_options.find("opentype_variation");
@@ -6782,7 +6782,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			float rate = 20.0f;
 			OptionMap::Iterator rate_option = bbcode_options.find("rate");
 			if (rate_option) {
-				rate = rate_option->value.to_float();
+				rate = static_cast<float>(rate_option->value.to_float());
 			}
 
 			bool connected = true;
@@ -6799,13 +6799,13 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			float amplitude = 20.0f;
 			OptionMap::Iterator amplitude_option = bbcode_options.find("amp");
 			if (amplitude_option) {
-				amplitude = amplitude_option->value.to_float();
+				amplitude = static_cast<float>(amplitude_option->value.to_float());
 			}
 
 			float period = 5.0f;
 			OptionMap::Iterator period_option = bbcode_options.find("freq");
 			if (period_option) {
-				period = period_option->value.to_float();
+				period = static_cast<float>(period_option->value.to_float());
 			}
 
 			bool connected = true;
@@ -6822,13 +6822,13 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			float radius = 10.0f;
 			OptionMap::Iterator radius_option = bbcode_options.find("radius");
 			if (radius_option) {
-				radius = radius_option->value.to_float();
+				radius = static_cast<float>(radius_option->value.to_float());
 			}
 
 			float frequency = 1.0f;
 			OptionMap::Iterator frequency_option = bbcode_options.find("freq");
 			if (frequency_option) {
-				frequency = frequency_option->value.to_float();
+				frequency = static_cast<float>(frequency_option->value.to_float());
 			}
 
 			bool connected = true;
@@ -6845,25 +6845,25 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			float saturation = 0.8f;
 			OptionMap::Iterator saturation_option = bbcode_options.find("sat");
 			if (saturation_option) {
-				saturation = saturation_option->value.to_float();
+				saturation = static_cast<float>(saturation_option->value.to_float());
 			}
 
 			float value = 0.8f;
 			OptionMap::Iterator value_option = bbcode_options.find("val");
 			if (value_option) {
-				value = value_option->value.to_float();
+				value = static_cast<float>(value_option->value.to_float());
 			}
 
 			float frequency = 1.0f;
 			OptionMap::Iterator frequency_option = bbcode_options.find("freq");
 			if (frequency_option) {
-				frequency = frequency_option->value.to_float();
+				frequency = static_cast<float>(frequency_option->value.to_float());
 			}
 
 			float speed = 1.0f;
 			OptionMap::Iterator speed_option = bbcode_options.find("speed");
 			if (speed_option) {
-				speed = speed_option->value.to_float();
+				speed = static_cast<float>(speed_option->value.to_float());
 			}
 
 			push_rainbow(saturation, value, frequency, speed);
@@ -6880,13 +6880,13 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			float frequency = 1.0;
 			OptionMap::Iterator freq_option = bbcode_options.find("freq");
 			if (freq_option) {
-				frequency = freq_option->value.to_float();
+				frequency = static_cast<float>(freq_option->value.to_float());
 			}
 
 			float ease = -2.0;
 			OptionMap::Iterator ease_option = bbcode_options.find("ease");
 			if (ease_option) {
-				ease = ease_option->value.to_float();
+				ease = static_cast<float>(ease_option->value.to_float());
 			}
 
 			push_pulse(color, frequency, ease);
@@ -7828,7 +7828,7 @@ void RichTextLabel::set_visible_ratio(float p_ratio) {
 			visible_characters = 0;
 			visible_ratio = 0.0;
 		} else {
-			visible_characters = get_total_character_count() * p_ratio;
+			visible_characters = static_cast<int>(get_total_character_count() * p_ratio);
 			visible_ratio = p_ratio;
 		}
 
@@ -7854,7 +7854,7 @@ void RichTextLabel::set_visible_ratio(float p_ratio) {
 			float total_height = (first_invalid == 0) ? 0 : _calculate_line_vertical_offset(main->lines[first_invalid - 1]);
 			if (first_invalid < to_line) {
 				int total_chars = main->lines[first_invalid].char_offset;
-				total_height = _shape_line(main, first_invalid, theme_cache.normal_font, theme_cache.normal_font_size, text_rect.get_size().width - scroll_w, total_height, &total_chars);
+				total_height = _shape_line(main, first_invalid, theme_cache.normal_font, theme_cache.normal_font_size, static_cast<int>(text_rect.get_size().width - scroll_w), total_height, &total_chars);
 			}
 			if (first_invalid != second_invalid) {
 				for (int i = first_invalid + 1; i < second_invalid; i++) {
@@ -7863,7 +7863,7 @@ void RichTextLabel::set_visible_ratio(float p_ratio) {
 				}
 				if (second_invalid < to_line) {
 					int total_chars = main->lines[second_invalid].char_offset;
-					total_height = _shape_line(main, second_invalid, theme_cache.normal_font, theme_cache.normal_font_size, text_rect.get_size().width - scroll_w, total_height, &total_chars);
+					total_height = _shape_line(main, second_invalid, theme_cache.normal_font, theme_cache.normal_font_size, static_cast<int>(text_rect.get_size().width - scroll_w), total_height, &total_chars);
 				}
 			}
 			for (int i = second_invalid + 1; i < to_line; i++) {
@@ -7915,9 +7915,9 @@ int RichTextLabel::get_content_height() const {
 		MutexLock lock(main->lines[to_line - 1].text_buf->get_mutex());
 		if (theme_cache.line_separation < 0) {
 			// Do not apply to the last line to avoid cutting text.
-			total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation;
+			total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + (main->lines[to_line - 1].text_buf->get_line_count() - 1) * theme_cache.line_separation);
 		} else {
-			total_height = main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation;
+			total_height = static_cast<int>(main->lines[to_line - 1].offset.y + main->lines[to_line - 1].text_buf->get_size().y + main->lines[to_line - 1].text_buf->get_line_count() * theme_cache.line_separation + theme_cache.paragraph_separation);
 		}
 	}
 	return total_height;
@@ -7934,7 +7934,7 @@ int RichTextLabel::get_content_width() const {
 	int to_line = main->first_invalid_line.load();
 	for (int i = 0; i < to_line; i++) {
 		MutexLock lock(main->lines[i].text_buf->get_mutex());
-		total_width = MAX(total_width, main->lines[i].offset.x + main->lines[i].text_buf->get_size().x);
+		total_width = static_cast<int>(MAX(total_width, main->lines[i].offset.x + main->lines[i].text_buf->get_size().x));
 	}
 	return total_width;
 }
@@ -7950,7 +7950,7 @@ int RichTextLabel::get_line_height(int p_line) const {
 
 		if (p_line < line_count + lc) {
 			const Ref<TextParagraph> text_buf = main->lines[i].text_buf;
-			return text_buf->get_line_ascent(p_line - line_count) + text_buf->get_line_descent(p_line - line_count) + theme_cache.line_separation;
+			return static_cast<int>(text_buf->get_line_ascent(p_line - line_count) + text_buf->get_line_descent(p_line - line_count) + theme_cache.line_separation);
 		}
 		line_count += lc;
 	}
@@ -7967,7 +7967,7 @@ int RichTextLabel::get_line_width(int p_line) const {
 		int lc = main->lines[i].text_buf->get_line_count();
 
 		if (p_line < line_count + lc) {
-			return main->lines[i].text_buf->get_line_width(p_line - line_count);
+			return static_cast<int>(main->lines[i].text_buf->get_line_width(p_line - line_count));
 		}
 		line_count += lc;
 	}
@@ -8418,7 +8418,7 @@ void RichTextLabel::set_visible_characters(int p_visible) {
 			float total_height = (first_invalid == 0) ? 0 : _calculate_line_vertical_offset(main->lines[first_invalid - 1]);
 			if (first_invalid < to_line) {
 				int total_chars = main->lines[first_invalid].char_offset;
-				total_height = _shape_line(main, first_invalid, theme_cache.normal_font, theme_cache.normal_font_size, text_rect.get_size().width - scroll_w, total_height, &total_chars);
+				total_height = _shape_line(main, first_invalid, theme_cache.normal_font, theme_cache.normal_font_size, static_cast<int>(text_rect.get_size().width - scroll_w), total_height, &total_chars);
 			}
 			if (first_invalid != second_invalid) {
 				for (int i = first_invalid + 1; i < second_invalid; i++) {
@@ -8427,7 +8427,7 @@ void RichTextLabel::set_visible_characters(int p_visible) {
 				}
 				if (second_invalid < to_line) {
 					int total_chars = main->lines[second_invalid].char_offset;
-					total_height = _shape_line(main, second_invalid, theme_cache.normal_font, theme_cache.normal_font_size, text_rect.get_size().width - scroll_w, total_height, &total_chars);
+					total_height = _shape_line(main, second_invalid, theme_cache.normal_font, theme_cache.normal_font_size, static_cast<int>(text_rect.get_size().width - scroll_w), total_height, &total_chars);
 				}
 			}
 			for (int i = second_invalid + 1; i < to_line; i++) {
@@ -8517,7 +8517,7 @@ int RichTextLabel::get_total_glyph_count() const {
 			ItemFrame *f = static_cast<ItemFrame *>(it);
 			for (int i = 0; i < (int)f->lines.size(); i++) {
 				MutexLock lock(f->lines[i].text_buf->get_mutex());
-				tg += TS->shaped_text_get_glyph_count(f->lines[i].text_buf->get_rid());
+				tg += static_cast<int>(TS->shaped_text_get_glyph_count(f->lines[i].text_buf->get_rid()));
 			}
 		}
 		it = _get_next_item(it, true);
@@ -8533,10 +8533,10 @@ Size2 RichTextLabel::get_minimum_size() const {
 
 	if (fit_content) {
 		if (!wrap_with_max_width) {
-			min_size.x = get_content_width();
+			min_size.x = static_cast<real_t>(get_content_width());
 		}
 		if (!resize_font_to_fit) {
-			min_size.y = get_content_height();
+			min_size.y = static_cast<real_t>(get_content_height());
 		}
 	}
 
@@ -8558,7 +8558,7 @@ Size2 RichTextLabel::get_minimum_size() const {
 		if (maximum_width <= 0) {
 			maximum_width = 1;
 		}
-		min_size.x = MIN(natural_width, maximum_width);
+		min_size.x = static_cast<real_t>(MIN(natural_width, maximum_width));
 	}
 
 	return sb_min_size +
