@@ -1205,6 +1205,7 @@ Patches:
 - `0003-VMA-add-vmaCalculateLazilyAllocatedBytes.patch` ([GH-99257](https://github.com/godotengine/godot/pull/99257))
 - `0004-VMA-ignore-maxMemoryAllocationCount.patch` ([GH-125146](https://github.com/godotengine/godot/pull/125146))
 - `0005-unused-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0006-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## wayland
