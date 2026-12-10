@@ -52,13 +52,49 @@ public:
 
 typedef BVH_Manager<int, 1, false, 32, TestPairFunction<int>, TestCullFunction<int>> TestBVHManager;
 
-// Four items per leaf, so a tree passes 65536 nodes with fewer items. Four is the smallest leaf size that takes the
-// normal split path (_split_leaf_sort_groups_simple has a separate early-return path for fewer than four).
+// Four items per leaf, so a tree passes 65536 nodes with fewer items. Four is the smallest leaf size on the general
+// split path of _split_leaf_sort_groups_simple.
 typedef BVH_Manager<int, 1, false, 4, TestPairFunction<int>, TestCullFunction<int>> TestSmallLeafBVHManager;
+
+// Two items per leaf, which takes the separate split branch for leaves of fewer than four items.
+typedef BVH_Manager<int, 1, false, 2, TestPairFunction<int>, TestCullFunction<int>> TestTinyLeafBVHManager;
 
 template <typename TManager>
 static int cull_box(TManager &p_bvh, const Vector3 &p_position, int **r_results, int p_max) {
 	return p_bvh.cull_aabb(AABB(p_position - Vector3(0.5, 0.5, 0.5), Vector3(2, 2, 2)), r_results, p_max, nullptr);
+}
+
+// Walks the tree from the root. Every child id must name a node in the pool whose parent is the node that holds it,
+// and the walk must reach every node in use.
+template <typename TStateTree>
+static void check_tree_links(TStateTree &p_tree) {
+	const uint32_t reserved = p_tree._nodes.reserved_size();
+	const uint32_t root = p_tree._root_node_id[0];
+	REQUIRE(root < reserved);
+	CHECK(p_tree._nodes[root].parent_id == BVHCommon::INVALID);
+	uint32_t bad_links = 0;
+	uint32_t visited = 0;
+	LocalVector<uint32_t> pending;
+	pending.push_back(root);
+	while (!pending.is_empty()) {
+		const uint32_t node_id = pending[pending.size() - 1];
+		pending.resize(pending.size() - 1);
+		visited++;
+		const auto &node = p_tree._nodes[node_id];
+		if (node.is_leaf()) {
+			continue;
+		}
+		for (int32_t n = 0; n < node.num_children; n++) {
+			const uint32_t child_id = node.children[n];
+			if (child_id >= reserved || p_tree._nodes[child_id].parent_id != node_id) {
+				bad_links++;
+				continue;
+			}
+			pending.push_back(child_id);
+		}
+	}
+	CHECK(bad_links == 0);
+	CHECK(visited == p_tree._nodes.used_size());
 }
 
 TEST_CASE("[BVH] state_restore returns the tree to the state state_save took") {
@@ -125,40 +161,42 @@ TEST_CASE("[BVH] A tree with more than 65536 nodes keeps every parent and child 
 	uint32_t tick = 0;
 	bvh.state_save(tree, changed_items, tick);
 	REQUIRE(tree._nodes.used_size() > 65536u);
-
-	// Walk the tree from the root. Every child id must name a node in the pool whose parent is the node that holds it,
-	// and the walk must reach every node in use.
-	const uint32_t reserved = tree._nodes.reserved_size();
-	const uint32_t root = tree._root_node_id[0];
-	REQUIRE(root < reserved);
-	CHECK(tree._nodes[root].parent_id == BVHCommon::INVALID);
-	uint32_t bad_links = 0;
-	uint32_t visited = 0;
-	LocalVector<uint32_t> pending;
-	pending.push_back(root);
-	while (!pending.is_empty()) {
-		const uint32_t node_id = pending[pending.size() - 1];
-		pending.resize(pending.size() - 1);
-		visited++;
-		const auto &node = tree._nodes[node_id];
-		if (node.is_leaf()) {
-			continue;
-		}
-		for (int32_t n = 0; n < node.num_children; n++) {
-			const uint32_t child_id = node.children[n];
-			if (child_id >= reserved || tree._nodes[child_id].parent_id != node_id) {
-				bad_links++;
-				continue;
-			}
-			pending.push_back(child_id);
-		}
-	}
-	CHECK(bad_links == 0);
-	CHECK(visited == tree._nodes.used_size());
+	check_tree_links(tree);
 
 	// The last items added are found where they were placed.
 	int *results[4] = {};
 	for (int i = ITEM_COUNT - 4; i < ITEM_COUNT; i++) {
+		REQUIRE(cull_box(bvh, positions[i], results, 4) == 1);
+		CHECK(results[0] == &items[i]);
+	}
+}
+
+TEST_CASE("[BVH] Leaves of two items split and keep every item findable") {
+	// 64 items in leaves of two force many splits through the branch for leaves of fewer than four items.
+	constexpr int ITEM_COUNT = 64;
+
+	TestTinyLeafBVHManager bvh;
+	LocalVector<int> items;
+	items.resize(ITEM_COUNT);
+	LocalVector<Vector3> positions;
+	positions.resize(ITEM_COUNT);
+	for (int i = 0; i < ITEM_COUNT; i++) {
+		items[i] = i;
+		positions[i] = Vector3(static_cast<real_t>((i % 4) * 2), static_cast<real_t>(((i / 4) % 4) * 2), static_cast<real_t>((i / 16) * 2));
+		bvh.create(&items[i], true, 0, 1, AABB(positions[i], Vector3(1, 1, 1)));
+	}
+	bvh.update();
+
+	TestTinyLeafBVHManager::StateTree tree;
+	LocalVector<BVHHandle> changed_items;
+	uint32_t tick = 0;
+	bvh.state_save(tree, changed_items, tick);
+	// Two items per leaf: 64 items need at least 32 leaves under internal nodes.
+	REQUIRE(tree._nodes.used_size() >= 63u);
+	check_tree_links(tree);
+
+	int *results[4] = {};
+	for (int i = 0; i < ITEM_COUNT; i++) {
 		REQUIRE(cull_box(bvh, positions[i], results, 4) == 1);
 		CHECK(results[0] == &items[i]);
 	}
