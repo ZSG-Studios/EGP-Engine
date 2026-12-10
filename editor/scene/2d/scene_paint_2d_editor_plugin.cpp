@@ -141,7 +141,9 @@ void ScenePaint2DEditor::_draw_overlay() {
 			const real_t grid_start_y = Math::floor((bounds.position.y - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
 			const real_t grid_end_y = Math::ceil(((bounds.position.y + bounds.size.y) - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
 			// The grid lines are walked in int coordinates: skip the grid when the view lies outside that range.
-			const bool grid_in_int_range = grid_start_x >= INT32_MIN && grid_end_x <= INT32_MAX - grid_step.x && grid_start_y >= INT32_MIN && grid_end_y <= INT32_MAX - grid_step.y;
+			// Compared in double, which holds both the real_t values and the int bounds exactly (in float, INT32_MAX - step
+			// rounds up to 2^31, which no int holds). The loops step one grid cell past the end, so that must fit as well.
+			const bool grid_in_int_range = static_cast<double>(grid_start_x) >= static_cast<double>(INT32_MIN) && static_cast<double>(grid_end_x) <= static_cast<double>(INT32_MAX) - static_cast<double>(grid_step.x) && static_cast<double>(grid_start_y) >= static_cast<double>(INT32_MIN) && static_cast<double>(grid_end_y) <= static_cast<double>(INT32_MAX) - static_cast<double>(grid_step.y);
 			Vector2 hint_distance = xform.get_scale() * grid_step;
 			float scale_fade = MIN(1.0f, (MIN(hint_distance.x, hint_distance.y) - 5) / 5);
 			if (scale_fade > 0 && grid_in_int_range) {

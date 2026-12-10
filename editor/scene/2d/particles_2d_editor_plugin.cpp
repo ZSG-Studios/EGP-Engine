@@ -410,7 +410,8 @@ void GPUParticles2DEditorPlugin::_generate_visibility_rect() {
 			rect = rect.merge(capture);
 		}
 
-		running += static_cast<float>((OS::get_singleton()->get_ticks_usec() - ticks) / 1000000.0);
+		// In double, as `running += ... / 1000000.0` computed, with one conversion at the end.
+		running = static_cast<float>(running + (OS::get_singleton()->get_ticks_usec() - ticks) / 1000000.0);
 	}
 
 	if (!was_emitting) {
