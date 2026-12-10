@@ -472,6 +472,7 @@ Patches:
 - `0004-truncation-ot-graph.patch` (EGP: real bugs found by MSVC /W4, see the commit)
 - `0005-truncation-cff-aat-api.patch` (EGP: real bugs found by MSVC /W4, see the commit)
 - `0006-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
+- `0007-arabic-fallback-orphan-components.patch` (EGP: real bug found in review, see the commit)
 
 ## icu4c
 
