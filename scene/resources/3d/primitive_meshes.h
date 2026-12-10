@@ -68,7 +68,7 @@ protected:
 	Mesh::PrimitiveType primitive_type = Mesh::PRIMITIVE_TRIANGLES;
 
 	// Copy of our texel_size project setting.
-	float texel_size = 0.2;
+	float texel_size = 0.2f;
 
 	static void _bind_methods();
 
@@ -421,7 +421,7 @@ private:
 	float radius = 0.5;
 	int radial_steps = 8;
 	int sections = 5;
-	float section_length = 0.2;
+	float section_length = 0.2f;
 	int section_rings = 3;
 	bool cap_top = true;
 	bool cap_bottom = true;
@@ -477,7 +477,7 @@ public:
 private:
 	float size = 1.0;
 	int sections = 5;
-	float section_length = 0.2;
+	float section_length = 0.2f;
 	int section_segments = 3;
 
 	Shape shape = SHAPE_CROSS;
@@ -596,8 +596,8 @@ private:
 	TextServer::StructuredTextParser st_parser = TextServer::STRUCTURED_TEXT_DEFAULT;
 	Array st_args;
 
-	real_t depth = 0.05;
-	real_t pixel_size = 0.01;
+	real_t depth = real_t(0.05);
+	real_t pixel_size = real_t(0.01);
 	real_t curve_step = 0.5;
 
 	mutable bool dirty_lines = true;

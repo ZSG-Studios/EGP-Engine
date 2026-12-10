@@ -44,7 +44,7 @@ Vector<Vector3> HeightMapShape3D::get_debug_mesh_lines() const {
 		// This will be slow for large maps...
 		// also we'll have to figure out how well bullet centers this shape...
 
-		Vector2 size(map_width - 1, map_depth - 1);
+		Vector2 size(static_cast<real_t>(map_width - 1), static_cast<real_t>(map_depth - 1));
 		Vector2 start = size * -0.5;
 
 		const real_t *r = map_data.ptr();
@@ -63,17 +63,17 @@ Vector<Vector3> HeightMapShape3D::get_debug_mesh_lines() const {
 
 				if (w != map_width - 1) {
 					points.write[w_offset++] = height;
-					points.write[w_offset++] = Vector3(height.x + 1.0, r[r_offset], height.z);
+					points.write[w_offset++] = Vector3(height.x + real_t(1.0), r[r_offset], height.z);
 				}
 
 				if (d != map_depth - 1) {
 					points.write[w_offset++] = height;
-					points.write[w_offset++] = Vector3(height.x, r[r_offset + map_width - 1], height.z + 1.0);
+					points.write[w_offset++] = Vector3(height.x, r[r_offset + map_width - 1], height.z + real_t(1.0));
 				}
 
 				if ((w != map_width - 1) && (d != map_depth - 1)) {
-					points.write[w_offset++] = Vector3(height.x + 1.0, r[r_offset], height.z);
-					points.write[w_offset++] = Vector3(height.x, r[r_offset + map_width - 1], height.z + 1.0);
+					points.write[w_offset++] = Vector3(height.x + real_t(1.0), r[r_offset], height.z);
+					points.write[w_offset++] = Vector3(height.x, r[r_offset + map_width - 1], height.z + real_t(1.0));
 				}
 
 				height.x += 1.0;
@@ -94,7 +94,7 @@ Ref<ArrayMesh> HeightMapShape3D::get_debug_arraymesh_faces(const Color &p_modula
 	// This will be slow for large maps...
 
 	if ((map_width != 0) && (map_depth != 0)) {
-		Vector2 size = Vector2(map_width - 1, map_depth - 1) * -0.5;
+		Vector2 size = Vector2(static_cast<real_t>(map_width - 1), static_cast<real_t>(map_depth - 1)) * -0.5;
 		const real_t *r = map_data.ptr();
 
 		for (int d = 0; d <= map_depth - 2; d++) {
@@ -107,7 +107,7 @@ Ref<ArrayMesh> HeightMapShape3D::get_debug_arraymesh_faces(const Color &p_modula
 				const float height_br = r[this_row_offset + w + 1];
 				const float height_tr = r[next_row_offset + w + 1];
 
-				const int index_offset = verts.size();
+				const int index_offset = static_cast<int>(verts.size());
 
 				verts.push_back(Vector3(size.x + w, height_tl, size.y + d + 1));
 				verts.push_back(Vector3(size.x + w, height_bl, size.y + d));

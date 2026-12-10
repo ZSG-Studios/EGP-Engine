@@ -45,12 +45,12 @@ Rect2 NavigationPolygon::_edit_get_rect() const {
 
 		for (int i = 0; i < outlines.size(); i++) {
 			const Vector<Vector2> &outline = outlines[i];
-			const int outline_size = outline.size();
+			const int64_t outline_size = outline.size();
 			if (outline_size < 3) {
 				continue;
 			}
 			const Vector2 *p = outline.ptr();
-			for (int j = 0; j < outline_size; j++) {
+			for (int64_t j = 0; j < outline_size; j++) {
 				if (first) {
 					item_rect = Rect2(p[j], Vector2(0, 0));
 					first = false;
@@ -69,7 +69,7 @@ bool NavigationPolygon::_edit_is_selected_on_click(const Point2 &p_point, double
 	RWLockRead read_lock(rwlock);
 	for (int i = 0; i < outlines.size(); i++) {
 		const Vector<Vector2> &outline = outlines[i];
-		const int outline_size = outline.size();
+		const int64_t outline_size = outline.size();
 		if (outline_size < 3) {
 			continue;
 		}
@@ -111,7 +111,7 @@ void NavigationPolygon::_set_polygons(const TypedArray<Vector<int32_t>> &p_array
 TypedArray<Vector<int32_t>> NavigationPolygon::_get_polygons() const {
 	RWLockRead read_lock(rwlock);
 	TypedArray<Vector<int32_t>> ret;
-	ret.resize(polygons.size());
+	ret.resize(static_cast<int>(polygons.size()));
 	for (int i = 0; i < ret.size(); i++) {
 		ret[i] = polygons[i];
 	}
@@ -131,7 +131,7 @@ void NavigationPolygon::_set_outlines(const TypedArray<Vector<Vector2>> &p_array
 TypedArray<Vector<Vector2>> NavigationPolygon::_get_outlines() const {
 	RWLockRead read_lock(rwlock);
 	TypedArray<Vector<Vector2>> ret;
-	ret.resize(outlines.size());
+	ret.resize(static_cast<int>(outlines.size()));
 	for (int i = 0; i < ret.size(); i++) {
 		ret[i] = outlines[i];
 	}
@@ -156,7 +156,7 @@ void NavigationPolygon::add_outline_at_index(const Vector<Vector2> &p_outline, i
 
 int NavigationPolygon::get_polygon_count() const {
 	RWLockRead read_lock(rwlock);
-	return polygons.size();
+	return static_cast<int>(polygons.size());
 }
 
 Vector<int> NavigationPolygon::get_polygon(int p_idx) {
@@ -281,7 +281,7 @@ void NavigationPolygon::add_outline(const Vector<Vector2> &p_outline) {
 
 int NavigationPolygon::get_outline_count() const {
 	RWLockRead read_lock(rwlock);
-	return outlines.size();
+	return static_cast<int>(outlines.size());
 }
 
 void NavigationPolygon::set_outline(int p_idx, const Vector<Vector2> &p_outline) {
@@ -326,21 +326,21 @@ void NavigationPolygon::make_polygons_from_outlines() {
 
 	for (int i = 0; i < outlines.size(); i++) {
 		Vector<Vector2> ol = outlines[i];
-		int olsize = ol.size();
+		int64_t olsize = ol.size();
 		if (olsize < 3) {
 			continue;
 		}
 		const Vector2 *r = ol.ptr();
-		for (int j = 0; j < olsize; j++) {
+		for (int64_t j = 0; j < olsize; j++) {
 			outside_point = outside_point.max(r[j]);
 		}
 	}
 
-	outside_point += Vector2(0.7239784, 0.819238); //avoid precision issues
+	outside_point += Vector2(real_t(0.7239784), real_t(0.819238)); //avoid precision issues
 
 	for (int i = 0; i < outlines.size(); i++) {
 		Vector<Vector2> ol = outlines[i];
-		int olsize = ol.size();
+		int olsize = static_cast<int>(ol.size());
 		if (olsize < 3) {
 			continue;
 		}
@@ -354,13 +354,13 @@ void NavigationPolygon::make_polygons_from_outlines() {
 			}
 
 			Vector<Vector2> ol2 = outlines[k];
-			int olsize2 = ol2.size();
+			int64_t olsize2 = ol2.size();
 			if (olsize2 < 3) {
 				continue;
 			}
 			const Vector2 *r2 = ol2.ptr();
 
-			for (int l = 0; l < olsize2; l++) {
+			for (int64_t l = 0; l < olsize2; l++) {
 				if (Geometry2D::segment_intersects_segment(r[0], outside_point, r2[l], r2[(l + 1) % olsize2], nullptr)) {
 					interscount++;
 				}
@@ -400,10 +400,10 @@ void NavigationPolygon::make_polygons_from_outlines() {
 	for (const TPPLPoly &tp : out_poly) {
 		Vector<int> p;
 
-		for (int64_t i = 0; i < tp.GetNumPoints(); i++) {
+		for (int i = 0; i < tp.GetNumPoints(); i++) {
 			HashMap<Vector2, int>::Iterator E = points.find(tp[i]);
 			if (!E) {
-				E = points.insert(tp[i], vertices.size());
+				E = points.insert(tp[i], static_cast<int>(vertices.size()));
 				vertices.push_back(tp[i]);
 			}
 			p.push_back(E->value);

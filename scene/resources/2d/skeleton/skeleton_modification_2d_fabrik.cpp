@@ -37,9 +37,10 @@ bool SkeletonModification2DFABRIK::_set(const StringName &p_path, const Variant 
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, fabrik_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, fabrik_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			set_fabrik_joint_bone2d_node(which, p_value);
@@ -63,9 +64,10 @@ bool SkeletonModification2DFABRIK::_get(const StringName &p_path, Variant &r_ret
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, fabrik_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, fabrik_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			r_ret = get_fabrik_joint_bone2d_node(which);
@@ -215,7 +217,7 @@ void SkeletonModification2DFABRIK::_execute(float) {
 }
 
 void SkeletonModification2DFABRIK::chain_backwards() {
-	int final_joint_index = fabrik_data_chain.size() - 1;
+	int final_joint_index = static_cast<int>(fabrik_data_chain.size() - 1);
 	Bone2D *final_bone2d_node = ObjectDB::get_instance<Bone2D>(fabrik_data_chain[final_joint_index].bone2d_node_cache);
 	Transform2D final_bone2d_trans = fabrik_transform_chain[final_joint_index];
 
@@ -366,7 +368,7 @@ void SkeletonModification2DFABRIK::set_fabrik_data_chain_length(int p_length) {
 }
 
 int SkeletonModification2DFABRIK::get_fabrik_data_chain_length() {
-	return fabrik_data_chain.size();
+	return static_cast<int>(fabrik_data_chain.size());
 }
 
 void SkeletonModification2DFABRIK::set_fabrik_joint_bone2d_node(int p_joint_idx, const NodePath &p_target_node) {

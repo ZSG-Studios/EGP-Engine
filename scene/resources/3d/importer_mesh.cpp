@@ -137,9 +137,9 @@ Ref<ImporterMesh> ImporterMesh::merge_importer_meshes(const TypedArray<ImporterM
 								PackedByteArray custom_bytes = custom_var;
 								if (!custom_bytes.is_empty()) {
 									// Each vertex may have multiple bytes associated with it, such as in a half precision float.
-									const int byte_stride = custom_bytes.size() / vertices.size();
+									const int64_t byte_stride = custom_bytes.size() / vertices.size();
 									for (int i = 1; i < vertices.size() - 1; i += 3) {
-										for (int s = 0; s < byte_stride; s++) {
+										for (int64_t s = 0; s < byte_stride; s++) {
 											const uint8_t temp_byte = custom_bytes[i * byte_stride + s];
 											custom_bytes.ptrw()[i * byte_stride + s] = custom_bytes[(i + 1) * byte_stride + s];
 											custom_bytes.ptrw()[(i + 1) * byte_stride + s] = temp_byte;
@@ -151,9 +151,9 @@ Ref<ImporterMesh> ImporterMesh::merge_importer_meshes(const TypedArray<ImporterM
 								PackedFloat32Array custom_floats = custom_var;
 								if (!custom_floats.is_empty()) {
 									// Each vertex may have multiple floats associated with it, such as in a vector or color.
-									const int float_stride = custom_floats.size() / vertices.size();
+									const int64_t float_stride = custom_floats.size() / vertices.size();
 									for (int i = 1; i < vertices.size() - 1; i += 3) {
-										for (int s = 0; s < float_stride; s++) {
+										for (int64_t s = 0; s < float_stride; s++) {
 											const float temp_float = custom_floats[i * float_stride + s];
 											custom_floats.ptrw()[i * float_stride + s] = custom_floats[(i + 1) * float_stride + s];
 											custom_floats.ptrw()[(i + 1) * float_stride + s] = temp_float;
@@ -210,7 +210,7 @@ Ref<ImporterMesh> ImporterMesh::merge_importer_meshes(const TypedArray<ImporterM
 						// Duplicate surface found, insert the data into the existing surface.
 						Array merged_surface_arrays = existing_surface[1];
 						PackedVector3Array merged_vertices = merged_surface_arrays[Mesh::ARRAY_VERTEX];
-						const int32_t existing_vertex_count = merged_vertices.size();
+						const int32_t existing_vertex_count = static_cast<int32_t>(merged_vertices.size());
 						// Merge vertices (always present).
 						merged_vertices.append_array(this_surface_arrays[Mesh::ARRAY_VERTEX]);
 						merged_surface_arrays[Mesh::ARRAY_VERTEX] = merged_vertices;
@@ -329,7 +329,7 @@ void ImporterMesh::add_blend_shape(const String &p_name) {
 }
 
 int ImporterMesh::get_blend_shape_count() const {
-	return blend_shapes.size();
+	return static_cast<int>(blend_shapes.size());
 }
 
 String ImporterMesh::get_blend_shape_name(int p_blend_shape) const {
@@ -355,7 +355,7 @@ void ImporterMesh::add_surface(Mesh::PrimitiveType p_primitive, const Array &p_a
 	s.flags = p_flags;
 
 	Vector<Vector3> vertex_array = p_arrays[Mesh::ARRAY_VERTEX];
-	int vertex_count = vertex_array.size();
+	int64_t vertex_count = vertex_array.size();
 	ERR_FAIL_COND(vertex_count == 0);
 
 	for (int i = 0; i < blend_shapes.size(); i++) {
@@ -384,7 +384,7 @@ void ImporterMesh::add_surface(Mesh::PrimitiveType p_primitive, const Array &p_a
 }
 
 int ImporterMesh::get_surface_count() const {
-	return surfaces.size();
+	return static_cast<int>(surfaces.size());
 }
 
 Mesh::PrimitiveType ImporterMesh::get_surface_primitive_type(int p_surface) {
@@ -412,7 +412,7 @@ Array ImporterMesh::get_surface_blend_shape_arrays(int p_surface, int p_blend_sh
 }
 int ImporterMesh::get_surface_lod_count(int p_surface) const {
 	ERR_FAIL_INDEX_V(p_surface, surfaces.size(), 0);
-	return surfaces[p_surface].lods.size();
+	return static_cast<int>(surfaces[p_surface].lods.size());
 }
 Vector<int> ImporterMesh::get_surface_lod_indices(int p_surface, int p_lod) const {
 	ERR_FAIL_INDEX_V(p_surface, surfaces.size(), Vector<int>());
@@ -446,7 +446,7 @@ void ImporterMesh::set_surface_material(int p_surface, const Ref<Material> &p_ma
 template <typename T>
 static Vector<T> _remap_array(Vector<T> p_array, const Vector<uint32_t> &p_remap, uint32_t p_vertex_count) {
 	ERR_FAIL_COND_V(p_array.size() % p_remap.size() != 0, p_array);
-	int num_elements = p_array.size() / p_remap.size();
+	int64_t num_elements = p_array.size() / p_remap.size();
 	T *data = p_array.ptrw();
 	SurfaceTool::remap_vertex_func(data, data, p_remap.size(), sizeof(T) * num_elements, p_remap.ptr());
 	p_array.resize(p_vertex_count * num_elements);
@@ -502,8 +502,8 @@ void ImporterMesh::optimize_indices() {
 		Vector<Vector3> vertices = surfaces[i].arrays[RSE::ARRAY_VERTEX];
 		PackedInt32Array indices = surfaces[i].arrays[RSE::ARRAY_INDEX];
 
-		unsigned int index_count = indices.size();
-		unsigned int vertex_count = vertices.size();
+		unsigned int index_count = static_cast<unsigned int>(indices.size());
+		unsigned int vertex_count = static_cast<unsigned int>(vertices.size());
 
 		if (index_count == 0) {
 			continue;
@@ -523,7 +523,7 @@ void ImporterMesh::optimize_indices() {
 		// Concatenate indices for all LODs in the order of coarse->fine; this establishes the effective order of vertices,
 		// and is important to optimize for vertex fetch (all GPUs) and shading (Mali GPUs)
 		PackedInt32Array merged_indices;
-		for (int j = surfaces[i].lods.size() - 1; j >= 0; --j) {
+		for (int64_t j = surfaces[i].lods.size() - 1; j >= 0; --j) {
 			merged_indices.append_array(surfaces[i].lods[j].indices);
 		}
 		merged_indices.append_array(indices);
@@ -531,7 +531,7 @@ void ImporterMesh::optimize_indices() {
 		// Generate remap array that establishes optimal vertex order according to the order of indices above.
 		Vector<uint32_t> remap;
 		remap.resize(vertex_count);
-		unsigned int new_vertex_count = SurfaceTool::optimize_vertex_fetch_remap_func(remap.ptrw(), (const unsigned int *)merged_indices.ptr(), merged_indices.size(), vertex_count);
+		unsigned int new_vertex_count = static_cast<unsigned int>(SurfaceTool::optimize_vertex_fetch_remap_func(remap.ptrw(), (const unsigned int *)merged_indices.ptr(), merged_indices.size(), vertex_count));
 
 		// We need to remap all vertex and index arrays in lockstep according to the remap.
 		SurfaceTool::remap_index_func((unsigned int *)indices_ptr, (const unsigned int *)indices_ptr, index_count, remap.ptr());
@@ -597,8 +597,8 @@ void ImporterMesh::generate_lods(float p_normal_merge_angle, Array p_bone_transf
 		Vector<float> weights = surfaces[i].arrays[RSE::ARRAY_WEIGHTS];
 		Vector<Color> colors = surfaces[i].arrays[RSE::ARRAY_COLOR];
 
-		unsigned int index_count = indices.size();
-		unsigned int vertex_count = vertices.size();
+		unsigned int index_count = static_cast<unsigned int>(indices.size());
+		unsigned int vertex_count = static_cast<unsigned int>(vertices.size());
 
 		if (index_count == 0) {
 			continue; //no lods if no indices
@@ -715,7 +715,7 @@ void ImporterMesh::generate_lods(float p_normal_merge_angle, Array p_bone_transf
 		{
 			const int *counts_ptr = merged_normals_counts.ptr();
 			for (unsigned int j = 0; j < merged_vertex_count; j++) {
-				merged_normals_ptr[j] /= counts_ptr[j];
+				merged_normals_ptr[j] /= static_cast<real_t>(counts_ptr[j]);
 			}
 		}
 
@@ -836,7 +836,7 @@ void ImporterMesh::generate_lods(float p_normal_merge_angle, Array p_bone_transf
 			}
 
 			Surface::LOD lod;
-			lod.distance = MAX(current_error * scale, CMP_EPSILON2);
+			lod.distance = MAX(current_error * scale, static_cast<float>(CMP_EPSILON2));
 			lod.indices = new_indices;
 			surfaces.write[i].lods.push_back(lod);
 
@@ -977,11 +977,11 @@ void ImporterMesh::create_shadow_mesh() {
 		LocalVector<int> vertex_remap;
 		Vector<Vector3> new_vertices;
 		Vector<Vector3> vertices = surfaces[i].arrays[RSE::ARRAY_VERTEX];
-		int vertex_count = vertices.size();
+		int64_t vertex_count = vertices.size();
 		{
 			HashMap<Vector3, int> unique_vertices;
 			const Vector3 *vptr = vertices.ptr();
-			for (int j = 0; j < vertex_count; j++) {
+			for (int64_t j = 0; j < vertex_count; j++) {
 				const Vector3 &v = vptr[j];
 
 				HashMap<Vector3, int>::Iterator E = unique_vertices.find(v);
@@ -1007,13 +1007,13 @@ void ImporterMesh::create_shadow_mesh() {
 
 		Vector<int> indices = surfaces[i].arrays[RSE::ARRAY_INDEX];
 		if (indices.size()) {
-			int index_count = indices.size();
+			int64_t index_count = indices.size();
 			const int *index_rptr = indices.ptr();
 			Vector<int> new_indices;
 			new_indices.resize(indices.size());
 			int *index_wptr = new_indices.ptrw();
 
-			for (int j = 0; j < index_count; j++) {
+			for (int64_t j = 0; j < index_count; j++) {
 				int index = index_rptr[j];
 				ERR_FAIL_INDEX(index, vertex_count);
 				index_wptr[j] = vertex_remap[index];
@@ -1031,7 +1031,7 @@ void ImporterMesh::create_shadow_mesh() {
 				new_indices.resize(indices.size());
 				index_wptr = new_indices.ptrw();
 
-				for (int k = 0; k < index_count; k++) {
+				for (int64_t k = 0; k < index_count; k++) {
 					int index = index_rptr[k];
 					ERR_FAIL_INDEX(index, vertex_count);
 					index_wptr[k] = vertex_remap[index];
@@ -1162,7 +1162,7 @@ Vector<Ref<Shape3D>> ImporterMesh::convex_decompose(const Ref<MeshConvexDecompos
 	ERR_FAIL_NULL_V(Mesh::convex_decomposition_function, Vector<Ref<Shape3D>>());
 
 	const Vector<Face3> faces = get_faces();
-	int face_count = faces.size();
+	int face_count = static_cast<int>(faces.size());
 
 	Vector<Vector3> vertices;
 	uint32_t vertex_count = 0;
@@ -1349,7 +1349,7 @@ Error ImporterMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, 
 		SurfaceTool::create_vertex_array_from_arrays(arrays, s.vertices, &s.format);
 
 		PackedVector3Array rvertices = arrays[Mesh::ARRAY_VERTEX];
-		int vc = rvertices.size();
+		int vc = static_cast<int>(rvertices.size());
 
 		PackedVector3Array rnormals = arrays[Mesh::ARRAY_NORMAL];
 
@@ -1377,7 +1377,7 @@ Error ImporterMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, 
 		}
 
 		PackedInt32Array rindices = arrays[Mesh::ARRAY_INDEX];
-		int ic = rindices.size();
+		int ic = static_cast<int>(rindices.size());
 
 		float eps = 1.19209290e-7F; // Taken from xatlas.h
 		if (ic == 0) {
@@ -1518,7 +1518,7 @@ Error ImporterMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, 
 		add_surface(tool->get_primitive_type(), arrays, Array(), Dictionary(), tool->get_material(), tool->get_meta("name"), format);
 	}
 
-	set_lightmap_size_hint(Size2(size_x, size_y));
+	set_lightmap_size_hint(Size2(static_cast<real_t>(size_x), static_cast<real_t>(size_y)));
 
 	if (gen_cache_size > 0) {
 		r_dst_cache.resize(gen_cache_size);

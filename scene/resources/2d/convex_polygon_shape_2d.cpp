@@ -50,10 +50,10 @@ bool left_test(const Vector2 &p1, const Vector2 &p2, const Vector2 &p3) {
 
 bool is_convex(const Vector<Vector2> &p_points) {
 	// Pre-condition: Polygon is in counter-clockwise order.
-	int polygon_size = p_points.size();
-	for (int i = 0; i < polygon_size && polygon_size > 3; i++) {
-		int j = (i + 1) % polygon_size;
-		int k = (j + 1) % polygon_size;
+	int64_t polygon_size = p_points.size();
+	for (int64_t i = 0; i < polygon_size && polygon_size > 3; i++) {
+		int64_t j = (i + 1) % polygon_size;
+		int64_t k = (j + 1) % polygon_size;
 		// If any consecutive three points fail left-test, then there is a concavity.
 		if (!left_test(p_points[i], p_points[j], p_points[k])) {
 			return false;

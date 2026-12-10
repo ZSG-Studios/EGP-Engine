@@ -66,7 +66,7 @@ void NavigationMeshSourceGeometryData3D::append_arrays(const Vector<float> &p_ve
 	indices.append_array(p_indices);
 
 	for (int64_t i = number_of_indices_before_merge; i < indices.size(); i++) {
-		indices.set(i, indices[i] + number_of_vertices_before_merge / 3);
+		indices.set(i, static_cast<int>(indices[i] + number_of_vertices_before_merge / 3));
 	}
 	bounds_dirty = true;
 }
@@ -99,7 +99,7 @@ void NavigationMeshSourceGeometryData3D::_add_vertex(const Vector3 &p_vec3) {
 void NavigationMeshSourceGeometryData3D::_add_mesh(const Ref<Mesh> &p_mesh, const Transform3D &p_xform) {
 	int current_vertex_count;
 	for (int i = 0; i < p_mesh->get_surface_count(); i++) {
-		current_vertex_count = vertices.size() / 3;
+		current_vertex_count = static_cast<int>(vertices.size() / 3);
 
 		if (p_mesh->surface_get_primitive_type(i) != Mesh::PRIMITIVE_TRIANGLES) {
 			continue;
@@ -140,7 +140,7 @@ void NavigationMeshSourceGeometryData3D::_add_mesh(const Ref<Mesh> &p_mesh, cons
 			}
 		} else {
 			ERR_CONTINUE(mesh_vertices.size() != index_count);
-			face_count = mesh_vertices.size() / 3;
+			face_count = static_cast<int>(mesh_vertices.size() / 3);
 			for (int j = 0; j < face_count; j++) {
 				_add_vertex(p_xform.xform(vr[j * 3 + 0]));
 				_add_vertex(p_xform.xform(vr[j * 3 + 2]));
@@ -165,14 +165,14 @@ void NavigationMeshSourceGeometryData3D::_add_mesh_array(const Array &p_mesh_arr
 	ERR_FAIL_COND(mesh_indices.is_empty());
 	const int *ir = mesh_indices.ptr();
 
-	const int face_count = mesh_indices.size() / 3;
-	const int current_vertex_count = vertices.size() / 3;
+	const int64_t face_count = mesh_indices.size() / 3;
+	const int current_vertex_count = static_cast<int>(vertices.size() / 3);
 
-	for (int j = 0; j < mesh_vertices.size(); j++) {
+	for (int64_t j = 0; j < mesh_vertices.size(); j++) {
 		_add_vertex(p_xform.xform(vr[j]));
 	}
 
-	for (int j = 0; j < face_count; j++) {
+	for (int64_t j = 0; j < face_count; j++) {
 		// CCW
 		indices.push_back(current_vertex_count + (ir[j * 3 + 0]));
 		indices.push_back(current_vertex_count + (ir[j * 3 + 2]));
@@ -183,8 +183,8 @@ void NavigationMeshSourceGeometryData3D::_add_mesh_array(const Array &p_mesh_arr
 void NavigationMeshSourceGeometryData3D::_add_faces(const PackedVector3Array &p_faces, const Transform3D &p_xform) {
 	ERR_FAIL_COND(p_faces.is_empty());
 	ERR_FAIL_COND(p_faces.size() % 3 != 0);
-	int face_count = p_faces.size() / 3;
-	int current_vertex_count = vertices.size() / 3;
+	int face_count = static_cast<int>(p_faces.size() / 3);
+	int current_vertex_count = static_cast<int>(vertices.size() / 3);
 
 	for (int j = 0; j < face_count; j++) {
 		_add_vertex(p_xform.xform(p_faces[j * 3 + 0]));
@@ -242,7 +242,7 @@ void NavigationMeshSourceGeometryData3D::merge(const Ref<NavigationMeshSourceGeo
 	indices.append_array(other_indices);
 
 	for (int64_t i = number_of_indices_before_merge; i < indices.size(); i++) {
-		indices.set(i, indices[i] + number_of_vertices_before_merge / 3);
+		indices.set(i, static_cast<int>(indices[i] + number_of_vertices_before_merge / 3));
 	}
 
 	_projected_obstructions.append_array(other_projected_obstructions);
@@ -310,7 +310,7 @@ Array NavigationMeshSourceGeometryData3D::get_projected_obstructions() const {
 	RWLockRead read_lock(geometry_rwlock);
 
 	Array ret;
-	ret.resize(_projected_obstructions.size());
+	ret.resize(static_cast<int>(_projected_obstructions.size()));
 
 	for (int i = 0; i < _projected_obstructions.size(); i++) {
 		const ProjectedObstruction &projected_obstruction = _projected_obstructions[i];

@@ -52,9 +52,10 @@ bool SkeletonModification2DPhysicalBones::_set(const StringName &p_path, const V
 #endif //TOOLS_ENABLED
 
 	if (path.begins_with("joint_")) {
-		int which = path.get_slicec('_', 1).to_int();
+		const int64_t which_index = path.get_slicec('_', 1).to_int();
 		String what = path.get_slicec('_', 2);
-		ERR_FAIL_INDEX_V(which, physical_bone_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, physical_bone_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "nodepath") {
 			set_physical_bone_node(which, p_value);
@@ -77,9 +78,10 @@ bool SkeletonModification2DPhysicalBones::_get(const StringName &p_path, Variant
 #endif //TOOLS_ENABLED
 
 	if (path.begins_with("joint_")) {
-		int which = path.get_slicec('_', 1).to_int();
+		const int64_t which_index = path.get_slicec('_', 1).to_int();
 		String what = path.get_slicec('_', 2);
-		ERR_FAIL_INDEX_V(which, physical_bone_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, physical_bone_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "nodepath") {
 			r_ret = get_physical_bone_node(which);
@@ -179,7 +181,7 @@ void SkeletonModification2DPhysicalBones::_physical_bone_update_cache(int p_join
 }
 
 int SkeletonModification2DPhysicalBones::get_physical_bone_chain_length() {
-	return physical_bone_chain.size();
+	return static_cast<int>(physical_bone_chain.size());
 }
 
 void SkeletonModification2DPhysicalBones::set_physical_bone_chain_length(int p_length) {

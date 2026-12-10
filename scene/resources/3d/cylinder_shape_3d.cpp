@@ -40,7 +40,7 @@ Vector<Vector3> CylinderShape3D::get_debug_mesh_lines() const {
 
 	Vector<Vector3> points;
 
-	Vector3 d(0, c_height * 0.5, 0);
+	Vector3 d(0, c_height * 0.5f, 0);
 	for (int i = 0; i < 360; i++) {
 		float ra = Math::deg_to_rad((float)i);
 		float rb = Math::deg_to_rad((float)i + 1);
@@ -69,8 +69,8 @@ Ref<ArrayMesh> CylinderShape3D::get_debug_arraymesh_faces(const Color &p_modulat
 
 	Vector<Color> colors;
 	const PackedVector3Array &verts = cylinder_array[RSE::ARRAY_VERTEX];
-	const int32_t verts_size = verts.size();
-	for (int i = 0; i < verts_size; i++) {
+	const int64_t verts_size = verts.size();
+	for (int64_t i = 0; i < verts_size; i++) {
 		colors.append(p_modulate);
 	}
 
@@ -81,7 +81,7 @@ Ref<ArrayMesh> CylinderShape3D::get_debug_arraymesh_faces(const Color &p_modulat
 }
 
 real_t CylinderShape3D::get_enclosing_radius() const {
-	return Vector2(radius, height * 0.5).length();
+	return Vector2(radius, height * 0.5f).length();
 }
 
 void CylinderShape3D::_update_shape() {

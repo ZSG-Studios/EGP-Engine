@@ -43,7 +43,7 @@ private:
 
 	float height_falloff = 0.0;
 
-	float edge_fade = 0.1;
+	float edge_fade = 0.1f;
 
 	Ref<Texture3D> density_texture;
 

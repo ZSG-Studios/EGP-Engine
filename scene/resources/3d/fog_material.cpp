@@ -177,7 +177,7 @@ FogMaterial::FogMaterial() {
 	set_emission(Color(0, 0, 0, 1));
 
 	set_height_falloff(0.0);
-	set_edge_fade(0.1);
+	set_edge_fade(0.1f);
 }
 
 FogMaterial::~FogMaterial() {

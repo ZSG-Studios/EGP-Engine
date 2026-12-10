@@ -37,12 +37,12 @@
 Vector<Vector3> ConcavePolygonShape3D::get_debug_mesh_lines() const {
 	HashSet<DrawEdge, DrawEdge> edges;
 
-	int index_count = faces.size();
+	int64_t index_count = faces.size();
 	ERR_FAIL_COND_V((index_count % 3) != 0, Vector<Vector3>());
 
 	const Vector3 *r = faces.ptr();
 
-	for (int i = 0; i < index_count; i += 3) {
+	for (int64_t i = 0; i < index_count; i += 3) {
 		for (int j = 0; j < 3; j++) {
 			DrawEdge de(r[i + j], r[i + ((j + 1) % 3)]);
 			edges.insert(de);

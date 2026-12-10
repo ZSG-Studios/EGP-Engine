@@ -41,10 +41,10 @@ void Shape3D::add_vertices_to_array(Vector<Vector3> &array, const Transform3D &p
 	Vector<Vector3> toadd = get_debug_mesh_lines();
 
 	if (toadd.size()) {
-		int base = array.size();
+		int64_t base = array.size();
 		array.resize(base + toadd.size());
 		Vector3 *w = array.ptrw();
-		for (int i = 0; i < toadd.size(); i++) {
+		for (int64_t i = 0; i < toadd.size(); i++) {
 			w[i + base] = p_xform.xform(toadd[i]);
 		}
 	}

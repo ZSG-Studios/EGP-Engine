@@ -64,7 +64,7 @@ private:
 	ObjectID target_node_cache;
 	void update_target_cache();
 
-	float chain_tolarance = 0.01;
+	float chain_tolarance = 0.01f;
 	int chain_max_iterations = 10;
 	int chain_iterations = 0;
 	Transform2D target_global_pose;

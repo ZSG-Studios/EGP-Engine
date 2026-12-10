@@ -35,7 +35,7 @@
 class JointLimitationCone3D : public JointLimitation3D {
 	GDCLASS(JointLimitationCone3D, JointLimitation3D);
 
-	real_t angle = Math::TAU * 0.25;
+	real_t angle = static_cast<real_t>(Math::TAU * 0.25);
 
 protected:
 #ifndef DISABLE_DEPRECATED

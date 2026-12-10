@@ -68,7 +68,9 @@ bool MeshLibrary::_set(const StringName &p_name, const Variant &p_value) {
 	}
 
 #ifndef NAVIGATION_3D_DISABLED
-	int index = components[1].to_int();
+	const int64_t index_raw = components[1].to_int();
+	ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+	const int index = static_cast<int>(index_raw);
 	if (components[2] == "navmesh") { // Renamed in 4.0 beta 9.
 		set_item_navigation_mesh(index, p_value);
 		return true;
@@ -99,7 +101,9 @@ bool MeshLibrary::_get(const StringName &p_name, Variant &r_ret) const {
 	}
 
 #ifndef NAVIGATION_3D_DISABLED
-	int index = components[1].to_int();
+	const int64_t index_raw = components[1].to_int();
+	ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+	const int index = static_cast<int>(index_raw);
 	if (components[2] == "navmesh") { // Renamed in 4.0 beta 9.
 		r_ret = get_item_navigation_mesh(index);
 		return true;
@@ -307,7 +311,7 @@ void MeshLibrary::_set_item_shapes(int p_item, const Array &p_shapes) {
 	int size = p_shapes.size();
 	if (size & 1) {
 		ERR_FAIL_COND_MSG(!item_map.has(p_item), "Requested for nonexistent MeshLibrary item '" + itos(p_item) + "'.");
-		int prev_size = item_map[p_item].shapes.size() * 2;
+		int64_t prev_size = item_map[p_item].shapes.size() * 2;
 
 		if (prev_size < size) {
 			// Check if last element is a shape.

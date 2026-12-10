@@ -46,7 +46,7 @@ void SeparationRayShape2D::draw(const RID &p_to_rid, const Color &p_color) {
 	const Vector2 target_position = Vector2(0, get_length());
 
 	const float max_arrow_size = 6;
-	const float line_width = 1.4;
+	const float line_width = 1.4f;
 	bool no_line = target_position.length() < line_width;
 	float arrow_size = CLAMP(target_position.length() * 2 / 3, line_width, max_arrow_size);
 
@@ -62,8 +62,8 @@ void SeparationRayShape2D::draw(const RID &p_to_rid, const Color &p_color) {
 
 	Vector<Vector2> pts = {
 		xf.xform(Vector2(arrow_size, 0)),
-		xf.xform(Vector2(0, 0.5 * arrow_size)),
-		xf.xform(Vector2(0, -0.5 * arrow_size))
+		xf.xform(Vector2(0, 0.5f * arrow_size)),
+		xf.xform(Vector2(0, -0.5f * arrow_size))
 	};
 
 	Vector<Color> cols = { p_color, p_color, p_color };
@@ -75,7 +75,7 @@ Rect2 SeparationRayShape2D::get_rect() const {
 	Rect2 rect;
 	rect.position = Vector2();
 	rect.expand_to(Vector2(0, length));
-	rect = rect.grow(Math::SQRT12 * 4);
+	rect = rect.grow(static_cast<real_t>(Math::SQRT12 * 4));
 	return rect;
 }
 

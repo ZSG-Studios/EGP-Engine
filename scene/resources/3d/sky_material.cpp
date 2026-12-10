@@ -384,19 +384,19 @@ void sky() {
 
 ProceduralSkyMaterial::ProceduralSkyMaterial() {
 	_set_material(RS::get_singleton()->material_create());
-	set_sky_top_color(Color(0.385, 0.454, 0.55));
-	set_sky_horizon_color(Color(0.6463, 0.6558, 0.6708));
-	set_sky_curve(0.15);
+	set_sky_top_color(Color(0.385f, 0.454f, 0.55f));
+	set_sky_horizon_color(Color(0.6463f, 0.6558f, 0.6708f));
+	set_sky_curve(0.15f);
 	set_sky_energy_multiplier(1.0);
 	set_sky_cover_modulate(Color(1, 1, 1));
 
-	set_ground_bottom_color(Color(0.2, 0.169, 0.133));
-	set_ground_horizon_color(Color(0.6463, 0.6558, 0.6708));
-	set_ground_curve(0.02);
+	set_ground_bottom_color(Color(0.2f, 0.169f, 0.133f));
+	set_ground_horizon_color(Color(0.6463f, 0.6558f, 0.6708f));
+	set_ground_curve(0.02f);
 	set_ground_energy_multiplier(1.0);
 
 	set_sun_angle_max(30.0);
-	set_sun_curve(0.15);
+	set_sun_curve(0.15f);
 	set_use_debanding(true);
 	set_energy_multiplier(1.0);
 }
@@ -827,13 +827,13 @@ void sky() {
 PhysicalSkyMaterial::PhysicalSkyMaterial() {
 	_set_material(RS::get_singleton()->material_create());
 	set_rayleigh_coefficient(2.0);
-	set_rayleigh_color(Color(0.3, 0.405, 0.6));
-	set_mie_coefficient(0.005);
-	set_mie_eccentricity(0.8);
-	set_mie_color(Color(0.69, 0.729, 0.812));
+	set_rayleigh_color(Color(0.3f, 0.405f, 0.6f));
+	set_mie_coefficient(0.005f);
+	set_mie_eccentricity(0.8f);
+	set_mie_color(Color(0.69f, 0.729f, 0.812f));
 	set_turbidity(10.0);
 	set_sun_disk_scale(1.0);
-	set_ground_color(Color(0.1, 0.07, 0.034));
+	set_ground_color(Color(0.1f, 0.07f, 0.034f));
 	set_energy_multiplier(1.0);
 	set_use_debanding(true);
 }

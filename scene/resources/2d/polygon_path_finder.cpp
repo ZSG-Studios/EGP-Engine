@@ -58,7 +58,7 @@ void PolygonPathFinder::setup(const Vector<Vector2> &p_points, const Vector<int>
 
 	//insert points
 
-	int point_count = p_points.size();
+	int point_count = static_cast<int>(p_points.size());
 	points.resize(point_count + 2);
 	bounds = Rect2();
 
@@ -75,8 +75,8 @@ void PolygonPathFinder::setup(const Vector<Vector2> &p_points, const Vector<int>
 		}
 	}
 
-	outside_point.x += 20.451 + Math::randf() * 10.2039;
-	outside_point.y += 21.193 + Math::randf() * 12.5412;
+	outside_point.x += static_cast<real_t>(20.451 + Math::randf() * 10.2039);
+	outside_point.y += static_cast<real_t>(21.193 + Math::randf() * 12.5412);
 
 	//insert edges (which are also connections)
 
@@ -210,8 +210,8 @@ Vector<Vector2> PolygonPathFinder::find_path(const Vector2 &p_from, const Vector
 
 	//add to graph
 
-	int aidx = points.size() - 2;
-	int bidx = points.size() - 1;
+	int aidx = static_cast<int>(points.size() - 2);
+	int bidx = static_cast<int>(points.size() - 1);
 	points.write[aidx].pos = from;
 	points.write[bidx].pos = to;
 	points.write[aidx].distance = 0;
@@ -304,7 +304,7 @@ Vector<Vector2> PolygonPathFinder::find_path(const Vector2 &p_from, const Vector
 		//check open list
 
 		int least_cost_point = -1;
-		float least_cost = 1e30;
+		float least_cost = 1e30f;
 
 		//this could be faster (cache previous results)
 		for (const int &E : open_list) {
@@ -397,7 +397,7 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 	points.clear();
 	edges.clear();
 
-	int pc = p.size();
+	int pc = static_cast<int>(p.size());
 	points.resize(pc + 2);
 
 	const Vector2 *pr = p.ptr();
@@ -406,15 +406,15 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 		outside_point = i == 0 ? pr[0] : pr[i].max(outside_point);
 		Vector<int> con = c[i];
 		const int *cr = con.ptr();
-		int cc = con.size();
-		for (int j = 0; j < cc; j++) {
+		int64_t cc = con.size();
+		for (int64_t j = 0; j < cc; j++) {
 			points.write[i].connections.insert(cr[j]);
 		}
 	}
 
 	// Same reference point outside the polygon that setup() picks, used by _is_point_inside().
-	outside_point.x += 20.451 + Math::randf() * 10.2039;
-	outside_point.y += 21.193 + Math::randf() * 12.5412;
+	outside_point.x += static_cast<real_t>(20.451 + Math::randf() * 10.2039);
+	outside_point.y += static_cast<real_t>(21.193 + Math::randf() * 12.5412);
 
 	if (p_data.has("penalties")) {
 		Vector<real_t> penalties = p_data["penalties"];
@@ -427,10 +427,10 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 	}
 
 	Vector<int> segs = p_data["segments"];
-	int sc = segs.size();
+	int64_t sc = segs.size();
 	ERR_FAIL_COND(sc & 1);
 	const int *sr = segs.ptr();
-	for (int i = 0; i < sc; i += 2) {
+	for (int64_t i = 0; i < sc; i += 2) {
 		Edge e(sr[i], sr[i + 1]);
 		edges.insert(e);
 	}
@@ -443,7 +443,7 @@ Dictionary PolygonPathFinder::_get_data() const {
 	Vector<int> ind;
 	Array path_connections;
 	p.resize(MAX(0, points.size() - 2));
-	path_connections.resize(MAX(0, points.size() - 2));
+	path_connections.resize(static_cast<int>(MAX(0, points.size() - 2)));
 	ind.resize(edges.size() * 2);
 	Vector<real_t> penalties;
 	penalties.resize(MAX(0, points.size() - 2));

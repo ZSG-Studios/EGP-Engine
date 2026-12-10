@@ -38,9 +38,10 @@ bool SkeletonModification2DCCDIK::_set(const StringName &p_path, const Variant &
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, ccdik_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, ccdik_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			set_ccdik_joint_bone2d_node(which, p_value);
@@ -84,9 +85,10 @@ bool SkeletonModification2DCCDIK::_get(const StringName &p_path, Variant &r_ret)
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, ccdik_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, ccdik_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			r_ret = get_ccdik_joint_bone2d_node(which);
@@ -367,7 +369,7 @@ void SkeletonModification2DCCDIK::set_ccdik_data_chain_length(int p_length) {
 }
 
 int SkeletonModification2DCCDIK::get_ccdik_data_chain_length() {
-	return ccdik_data_chain.size();
+	return static_cast<int>(ccdik_data_chain.size());
 }
 
 void SkeletonModification2DCCDIK::set_ccdik_joint_bone2d_node(int p_joint_idx, const NodePath &p_target_node) {

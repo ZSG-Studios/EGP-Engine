@@ -174,8 +174,8 @@ void SkeletonModification2DTwoBoneIK::_execute(float) {
 	}
 
 	if (!override_angles_due_to_out_of_range) {
-		float angle_0 = Math::acos(((joint_one_to_target * joint_one_to_target) + (bone_one_length * bone_one_length) - (bone_two_length * bone_two_length)) / (2.0 * joint_one_to_target * bone_one_length));
-		float angle_1 = Math::acos(((bone_two_length * bone_two_length) + (bone_one_length * bone_one_length) - (joint_one_to_target * joint_one_to_target)) / (2.0 * bone_two_length * bone_one_length));
+		float angle_0 = static_cast<float>(Math::acos(((joint_one_to_target * joint_one_to_target) + (bone_one_length * bone_one_length) - (bone_two_length * bone_two_length)) / (2.0 * joint_one_to_target * bone_one_length)));
+		float angle_1 = static_cast<float>(Math::acos(((bone_two_length * bone_two_length) + (bone_one_length * bone_one_length) - (joint_one_to_target * joint_one_to_target)) / (2.0 * bone_two_length * bone_one_length)));
 
 		if (flip_bend_direction) {
 			angle_0 = -angle_0;
@@ -191,7 +191,7 @@ void SkeletonModification2DTwoBoneIK::_execute(float) {
 				joint_one_bone->set_global_rotation(angle_atan + angle_0 + joint_one_bone->get_bone_angle());
 			}
 
-			joint_two_bone->set_rotation(-Math::PI - angle_1 - joint_two_bone->get_bone_angle() + joint_one_bone->get_bone_angle());
+			joint_two_bone->set_rotation(static_cast<real_t>(-Math::PI - angle_1 - joint_two_bone->get_bone_angle() + joint_one_bone->get_bone_angle()));
 		}
 
 	} else {
@@ -233,7 +233,7 @@ void SkeletonModification2DTwoBoneIK::_draw_editor_gizmo() {
 			operation_bone_one->get_global_rotation() - stack->skeleton->get_global_rotation(),
 			operation_bone_one->get_global_scale());
 
-	Color bone_ik_color = Color(1.0, 0.65, 0.0, 0.4);
+	Color bone_ik_color = Color(1.0f, 0.65f, 0.0f, 0.4f);
 #ifdef TOOLS_ENABLED
 	if (Engine::get_singleton()->is_editor_hint()) {
 		bone_ik_color = EDITOR_GET("editors/2d/bone_ik_color");
@@ -241,11 +241,11 @@ void SkeletonModification2DTwoBoneIK::_draw_editor_gizmo() {
 #endif // TOOLS_ENABLED
 
 	if (flip_bend_direction) {
-		float angle = -(Math::PI * 0.5) + operation_bone_one->get_bone_angle();
-		stack->skeleton->draw_line(Vector2(0, 0), Vector2(Math::cos(angle), std::sin(angle)) * (operation_bone_one->get_length() * 0.5), bone_ik_color, 2.0);
+		float angle = static_cast<float>(-(Math::PI * 0.5) + operation_bone_one->get_bone_angle());
+		stack->skeleton->draw_line(Vector2(0, 0), Vector2(Math::cos(angle), std::sin(angle)) * (operation_bone_one->get_length() * 0.5f), bone_ik_color, 2.0);
 	} else {
-		float angle = (Math::PI * 0.5) + operation_bone_one->get_bone_angle();
-		stack->skeleton->draw_line(Vector2(0, 0), Vector2(Math::cos(angle), std::sin(angle)) * (operation_bone_one->get_length() * 0.5), bone_ik_color, 2.0);
+		float angle = static_cast<float>((Math::PI * 0.5) + operation_bone_one->get_bone_angle());
+		stack->skeleton->draw_line(Vector2(0, 0), Vector2(Math::cos(angle), std::sin(angle)) * (operation_bone_one->get_length() * 0.5f), bone_ik_color, 2.0);
 	}
 
 #ifdef TOOLS_ENABLED

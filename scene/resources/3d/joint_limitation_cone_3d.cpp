@@ -36,7 +36,7 @@
 bool JointLimitationCone3D::_set(const StringName &p_path, const Variant &p_value) {
 	// To keep compatibility between 4.6.beta2 and beta3.
 	if (p_path == SNAME("radius_range")) {
-		set_angle((float)p_value * Math::TAU);
+		set_angle(static_cast<real_t>(static_cast<float>(p_value) * Math::TAU));
 	} else {
 		return false;
 	}
@@ -67,7 +67,7 @@ Vector3 JointLimitationCone3D::_solve(const Vector3 &p_direction) const {
 
 	// Apply the limitation if the angle exceeds radius_range * PI.
 	real_t current_angle = p_direction.angle_to(center_axis);
-	real_t max_angle = angle * 0.5;
+	real_t max_angle = angle * real_t(0.5);
 
 	if (current_angle <= max_angle) {
 		// If within the limitation range, return the new direction as is.
@@ -105,13 +105,13 @@ Vector3 JointLimitationCone3D::_solve(const Vector3 &p_direction) const {
 #ifdef TOOLS_ENABLED
 void JointLimitationCone3D::draw_shape(Ref<SurfaceTool> &p_surface_tool, const Transform3D &p_transform, float p_bone_length, const Color &p_color) const {
 	static const int N = 16;
-	static const real_t DP = Math::TAU / (real_t)N;
+	static const real_t DP = static_cast<real_t>(Math::TAU / N);
 
 	real_t sphere_r = p_bone_length * (real_t)0.25;
 	if (sphere_r <= CMP_EPSILON) {
 		return;
 	}
-	real_t alpha = CLAMP((real_t)angle, (real_t)0.0, (real_t)Math::TAU) * 0.5;
+	real_t alpha = CLAMP(angle, real_t(0.0), static_cast<real_t>(Math::TAU)) * real_t(0.5);
 	real_t y_cap = sphere_r * Math::cos(alpha);
 	real_t r_cap = sphere_r * Math::sin(alpha);
 
@@ -133,11 +133,11 @@ void JointLimitationCone3D::draw_shape(Ref<SurfaceTool> &p_surface_tool, const T
 	real_t t_start;
 	real_t arc_len;
 	if (alpha <= (real_t)1e-6) {
-		t_start = (real_t)0.5 * Math::PI;
-		arc_len = Math::PI;
+		t_start = static_cast<real_t>(0.5 * Math::PI);
+		arc_len = static_cast<real_t>(Math::PI);
 	} else {
-		t_start = (real_t)0.5 * Math::PI + alpha;
-		arc_len = Math::PI - alpha;
+		t_start = static_cast<real_t>(0.5 * Math::PI + alpha);
+		arc_len = static_cast<real_t>(Math::PI - alpha);
 	}
 	real_t dt = arc_len / (real_t)N;
 
@@ -188,7 +188,7 @@ void JointLimitationCone3D::draw_shape(Ref<SurfaceTool> &p_surface_tool, const T
 		}
 	}
 
-	for (int64_t i = 0; i < vts.size(); i++) {
+	for (uint32_t i = 0; i < vts.size(); i++) {
 		p_surface_tool->set_color(p_color);
 		p_surface_tool->add_vertex(p_transform.xform(vts[i]));
 	}

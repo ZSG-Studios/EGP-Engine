@@ -42,9 +42,10 @@ bool SkeletonModification2DJiggle::_set(const StringName &p_path, const Variant 
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, jiggle_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, jiggle_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			set_jiggle_joint_bone2d_node(which, p_value);
@@ -79,9 +80,10 @@ bool SkeletonModification2DJiggle::_get(const StringName &p_path, Variant &r_ret
 	String path = p_path;
 
 	if (path.begins_with("joint_data/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, jiggle_data_chain.size(), false);
+		ERR_FAIL_INDEX_V(which_index, jiggle_data_chain.size(), false);
+		const int which = static_cast<int>(which_index);
 
 		if (what == "bone2d_node") {
 			r_ret = get_jiggle_joint_bone2d_node(which);
@@ -393,7 +395,7 @@ int SkeletonModification2DJiggle::get_collision_mask() const {
 
 // Jiggle joint data functions
 int SkeletonModification2DJiggle::get_jiggle_data_chain_length() {
-	return jiggle_data_chain.size();
+	return static_cast<int>(jiggle_data_chain.size());
 }
 
 void SkeletonModification2DJiggle::set_jiggle_data_chain_length(int p_length) {

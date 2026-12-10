@@ -63,7 +63,7 @@ void PrimitiveMesh::_update() const {
 
 	aabb = AABB();
 
-	int pc = points.size();
+	int pc = static_cast<int>(points.size());
 	ERR_FAIL_COND(pc == 0);
 	{
 		const Vector3 *r = points.ptr();
@@ -83,17 +83,17 @@ void PrimitiveMesh::_update() const {
 
 		if (normals.size() && indices.size()) {
 			{
-				int nc = normals.size();
+				int64_t nc = normals.size();
 				Vector3 *w = normals.ptrw();
-				for (int i = 0; i < nc; i++) {
+				for (int64_t i = 0; i < nc; i++) {
 					w[i] = -w[i];
 				}
 			}
 
 			{
-				int ic = indices.size();
+				int64_t ic = indices.size();
 				int *w = indices.ptrw();
-				for (int i = 0; i < ic; i += 3) {
+				for (int64_t i = 0; i < ic; i += 3) {
 					SWAP(w[i + 0], w[i + 1]);
 				}
 			}
@@ -123,7 +123,7 @@ void PrimitiveMesh::_update() const {
 	}
 
 	array_len = pc;
-	index_array_len = indices.size();
+	index_array_len = static_cast<int>(indices.size());
 	// in with the new
 	RenderingServer::get_singleton()->mesh_clear(mesh);
 	RenderingServer::get_singleton()->mesh_add_surface_from_arrays(mesh, (RSE::PrimitiveType)primitive_type, arr);
@@ -336,8 +336,8 @@ Vector2 PrimitiveMesh::get_uv2_scale(Vector2 p_margin_scale) const {
 	Vector2 lightmap_size = get_lightmap_size_hint();
 
 	// Calculate it as a margin, if no lightmap size hint is given we assume "PADDING_REF_SIZE" as our texture size.
-	uv2_scale.x = p_margin_scale.x * uv2_padding / (lightmap_size.x == 0.0 ? PADDING_REF_SIZE : lightmap_size.x);
-	uv2_scale.y = p_margin_scale.y * uv2_padding / (lightmap_size.y == 0.0 ? PADDING_REF_SIZE : lightmap_size.y);
+	uv2_scale.x = static_cast<real_t>(p_margin_scale.x * uv2_padding / (lightmap_size.x == 0.0 ? PADDING_REF_SIZE : lightmap_size.x));
+	uv2_scale.y = static_cast<real_t>(p_margin_scale.y * uv2_padding / (lightmap_size.y == 0.0 ? PADDING_REF_SIZE : lightmap_size.y));
 
 	// Inverse it to turn our margin into a scale
 	uv2_scale = Vector2(1.0, 1.0) - uv2_scale;
@@ -352,7 +352,7 @@ float PrimitiveMesh::get_lightmap_texel_size() const {
 void PrimitiveMesh::_on_settings_changed() {
 	float new_texel_size = float(GLOBAL_GET("rendering/lightmapping/primitive_meshes/texel_size"));
 	if (new_texel_size <= 0.0) {
-		new_texel_size = 0.2;
+		new_texel_size = 0.2f;
 	}
 	if (texel_size == new_texel_size) {
 		return;
@@ -370,7 +370,7 @@ PrimitiveMesh::PrimitiveMesh() {
 	ERR_FAIL_NULL(ProjectSettings::get_singleton());
 	texel_size = float(GLOBAL_GET_CACHED(float, "rendering/lightmapping/primitive_meshes/texel_size"));
 	if (texel_size <= 0.0) {
-		texel_size = 0.2;
+		texel_size = 0.2f;
 	}
 	ProjectSettings *project_settings = ProjectSettings::get_singleton();
 	project_settings->connect("settings_changed", callable_mp(this, &PrimitiveMesh::_on_settings_changed));
@@ -395,11 +395,11 @@ void CapsuleMesh::_update_lightmap_size() {
 		Size2i _lightmap_size_hint;
 		float padding = get_uv2_padding();
 
-		float radial_length = radius * Math::PI * 0.5; // circumference of 90 degree bend
-		float vertical_length = radial_length * 2 + (height - 2.0 * radius); // total vertical length
+		float radial_length = static_cast<float>(radius * Math::PI * 0.5); // circumference of 90 degree bend
+		float vertical_length = radial_length * 2 + (height - 2.0f * radius); // total vertical length
 
-		_lightmap_size_hint.x = MAX(1.0, 4.0 * radial_length / texel_size) + padding;
-		_lightmap_size_hint.y = MAX(1.0, vertical_length / texel_size) + padding;
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, 4.0 * radial_length / texel_size) + padding);
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, vertical_length / texel_size) + padding);
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -415,16 +415,16 @@ void CapsuleMesh::_create_mesh_array(Array &p_arr) const {
 void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const float height, const int radial_segments, const int rings, bool p_add_uv2, const float p_uv2_padding) {
 	int i, j, prevrow, thisrow, point;
 	float x, y, z, u, v, w;
-	float onethird = 1.0 / 3.0;
-	float twothirds = 2.0 / 3.0;
+	float onethird = 1.0f / 3.0f;
+	float twothirds = 2.0f / 3.0f;
 
 	// Only used if we calculate UV2
-	float radial_width = 2.0 * radius * Math::PI;
+	float radial_width = static_cast<float>(2.0 * radius * Math::PI);
 	float radial_h = radial_width / (radial_width + p_uv2_padding);
-	float radial_length = radius * Math::PI * 0.5; // circumference of 90 degree bend
-	float vertical_length = radial_length * 2 + (height - 2.0 * radius) + p_uv2_padding; // total vertical length
+	float radial_length = static_cast<float>(radius * Math::PI * 0.5); // circumference of 90 degree bend
+	float vertical_length = radial_length * 2 + (height - 2.0f * radius) + p_uv2_padding; // total vertical length
 	float radial_v = radial_length / vertical_length; // v size of top and bottom section
-	float height_v = (height - 2.0 * radius) / vertical_length; // v size of height section
+	float height_v = (height - 2.0f * radius) / vertical_length; // v size of height section
 
 	// Use LocalVector for operations and copy to Vector at the end to save the cost of CoW semantics which aren't
 	// needed here and are very expensive in such a hot loop. Use reserve to avoid repeated memory allocations.
@@ -457,31 +457,31 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 	thisrow = 0;
 	prevrow = 0;
 	for (j = 0; j <= (rings + 1); j++) {
-		v = j;
+		v = static_cast<float>(j);
 
 		v /= (rings + 1);
 		if (j == (rings + 1)) {
 			w = 1.0;
 			y = 0.0;
 		} else {
-			w = Math::sin(0.5 * Math::PI * v);
-			y = Math::cos(0.5 * Math::PI * v);
+			w = static_cast<float>(Math::sin(0.5 * Math::PI * v));
+			y = static_cast<float>(Math::cos(0.5 * Math::PI * v));
 		}
 
 		for (i = 0; i <= radial_segments; i++) {
-			u = i;
+			u = static_cast<float>(i);
 			u /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = -Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(-Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			Vector3 p = Vector3(x * w, y, -z * w);
-			points.push_back(p * radius + Vector3(0.0, 0.5 * height - radius, 0.0));
+			points.push_back(p * radius + Vector3(0.0, 0.5f * height - radius, 0.0));
 			normals.push_back(p);
 			ADD_TANGENT(-z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, v * onethird));
@@ -509,22 +509,22 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (rings + 1); j++) {
-		v = j;
+		v = static_cast<float>(j);
 		v /= (rings + 1);
 
-		y = (height - 2.0 * radius) * v;
-		y = (0.5 * height - radius) - y;
+		y = (height - 2.0f * radius) * v;
+		y = (0.5f * height - radius) - y;
 
 		for (i = 0; i <= radial_segments; i++) {
-			u = i;
+			u = static_cast<float>(i);
 			u /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = -Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(-Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			Vector3 p = Vector3(x * radius, y, -z * radius);
@@ -556,31 +556,31 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (rings + 1); j++) {
-		v = j;
+		v = static_cast<float>(j);
 
 		v /= (rings + 1);
 		if (j == (rings + 1)) {
 			w = 0.0;
 			y = -1.0;
 		} else {
-			w = Math::cos(0.5 * Math::PI * v);
-			y = -Math::sin(0.5 * Math::PI * v);
+			w = static_cast<float>(Math::cos(0.5 * Math::PI * v));
+			y = static_cast<float>(-Math::sin(0.5 * Math::PI * v));
 		}
 
 		for (i = 0; i <= radial_segments; i++) {
-			u = i;
+			u = static_cast<float>(i);
 			u /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = -Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(-Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			Vector3 p = Vector3(x * w, y, -z * w);
-			points.push_back(p * radius + Vector3(0.0, -0.5 * height + radius, 0.0));
+			points.push_back(p * radius + Vector3(0.0, -0.5f * height + radius, 0.0));
 			normals.push_back(p);
 			ADD_TANGENT(-z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, twothirds + v * onethird));
@@ -641,7 +641,7 @@ void CapsuleMesh::set_radius(const float p_radius) {
 
 	radius = p_radius;
 	if (radius > height * 0.5) {
-		height = radius * 2.0;
+		height = radius * 2.0f;
 	}
 	_update_lightmap_size();
 	request_update();
@@ -658,7 +658,7 @@ void CapsuleMesh::set_height(const float p_height) {
 
 	height = p_height;
 	if (radius > height * 0.5) {
-		radius = height * 0.5;
+		radius = height * 0.5f;
 	}
 	_update_lightmap_size();
 	request_update();
@@ -708,8 +708,8 @@ void BoxMesh::_update_lightmap_size() {
 		float width = (size.x + size.z) / texel_size;
 		float length = (size.y + size.y + MAX(size.x, size.z)) / texel_size;
 
-		_lightmap_size_hint.x = MAX(1.0, width) + 2.0 * padding;
-		_lightmap_size_hint.y = MAX(1.0, length) + 3.0 * padding;
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, width) + 2.0 * padding);
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, length) + 3.0 * padding);
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -729,16 +729,16 @@ void BoxMesh::_create_mesh_array(Array &p_arr) const {
 void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int subdivide_h, int subdivide_d, bool p_add_uv2, const float p_uv2_padding) {
 	int i, j, prevrow, thisrow, point;
 	float x, y, z;
-	float onethird = 1.0 / 3.0;
-	float twothirds = 2.0 / 3.0;
+	float onethird = 1.0f / 3.0f;
+	float twothirds = 2.0f / 3.0f;
 
 	// Only used if we calculate UV2
 	// TODO this could be improved by changing the order depending on which side is the longest (basically the below works best if size.y is the longest)
-	float total_h = (size.x + size.z + (2.0 * p_uv2_padding));
+	float total_h = (size.x + size.z + (2.0f * p_uv2_padding));
 	float padding_h = p_uv2_padding / total_h;
 	float width_h = size.x / total_h;
 	float depth_h = size.z / total_h;
-	float total_v = (size.y + size.y + MAX(size.x, size.z) + (3.0 * p_uv2_padding));
+	float total_v = (size.y + size.y + MAX(size.x, size.z) + (3.0f * p_uv2_padding));
 	float padding_v = p_uv2_padding / total_v;
 	float width_v = size.x / total_v;
 	float height_v = size.y / total_v;
@@ -776,15 +776,15 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= subdivide_h + 1; j++) {
-		float v = j;
-		float v2 = v / (subdivide_w + 1.0);
-		v /= (2.0 * (subdivide_h + 1.0));
+		float v = static_cast<float>(j);
+		float v2 = v / (subdivide_w + 1.0f);
+		v /= (2.0f * (subdivide_h + 1.0f));
 
 		x = start_pos.x;
 		for (i = 0; i <= subdivide_w + 1; i++) {
-			float u = i;
-			float u2 = u / (subdivide_w + 1.0);
-			u /= (3.0 * (subdivide_w + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = u / (subdivide_w + 1.0f);
+			u /= (3.0f * (subdivide_w + 1.0f));
 
 			// front
 			points.push_back(Vector3(x, -y, -start_pos.z)); // double negative on the Z!
@@ -826,10 +826,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0);
+			x += size.x / (subdivide_w + 1.0f);
 		}
 
-		y += size.y / (subdivide_h + 1.0);
+		y += size.y / (subdivide_h + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -839,15 +839,15 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
-		float v = j;
-		float v2 = v / (subdivide_h + 1.0);
-		v /= (2.0 * (subdivide_h + 1.0));
+		float v = static_cast<float>(j);
+		float v2 = v / (subdivide_h + 1.0f);
+		v /= (2.0f * (subdivide_h + 1.0f));
 
 		z = start_pos.z;
 		for (i = 0; i <= (subdivide_d + 1); i++) {
-			float u = i;
-			float u2 = u / (subdivide_d + 1.0);
-			u /= (3.0 * (subdivide_d + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = u / (subdivide_d + 1.0f);
+			u /= (3.0f * (subdivide_d + 1.0f));
 
 			// right
 			points.push_back(Vector3(-start_pos.x, -y, -z));
@@ -863,7 +863,7 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 			points.push_back(Vector3(start_pos.x, -y, z));
 			normals.push_back(Vector3(-1.0, 0.0, 0.0));
 			ADD_TANGENT(0.0, 0.0, 1.0, 1.0);
-			uvs.push_back(Vector2(u, 0.5 + v));
+			uvs.push_back(Vector2(u, 0.5f + v));
 			if (p_add_uv2) {
 				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), height_v + padding_v + (v2 * height_v)));
 			}
@@ -889,10 +889,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			z += size.z / (subdivide_d + 1.0);
+			z += size.z / (subdivide_d + 1.0f);
 		}
 
-		y += size.y / (subdivide_h + 1.0);
+		y += size.y / (subdivide_h + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -902,23 +902,23 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_d + 1); j++) {
-		float v = j;
-		float v2 = v / (subdivide_d + 1.0);
-		v /= (2.0 * (subdivide_d + 1.0));
+		float v = static_cast<float>(j);
+		float v2 = v / (subdivide_d + 1.0f);
+		v /= (2.0f * (subdivide_d + 1.0f));
 
 		x = start_pos.x;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
-			float u = i;
-			float u2 = u / (subdivide_w + 1.0);
-			u /= (3.0 * (subdivide_w + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = u / (subdivide_w + 1.0f);
+			u /= (3.0f * (subdivide_w + 1.0f));
 
 			// top
 			points.push_back(Vector3(-x, -start_pos.y, -z));
 			normals.push_back(Vector3(0.0, 1.0, 0.0));
 			ADD_TANGENT(-1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(onethird + u, 0.5 + v));
+			uvs.push_back(Vector2(onethird + u, 0.5f + v));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(u2 * width_h, ((height_v + padding_v) * 2.0) + (v2 * depth_v)));
+				uv2s.push_back(Vector2(u2 * width_h, ((height_v + padding_v) * 2.0f) + (v2 * depth_v)));
 			}
 			point++;
 
@@ -926,9 +926,9 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 			points.push_back(Vector3(x, start_pos.y, -z));
 			normals.push_back(Vector3(0.0, -1.0, 0.0));
 			ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(twothirds + u, 0.5 + v));
+			uvs.push_back(Vector2(twothirds + u, 0.5f + v));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), ((height_v + padding_v) * 2.0) + (v2 * width_v)));
+				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), ((height_v + padding_v) * 2.0f) + (v2 * width_v)));
 			}
 			point++;
 
@@ -952,10 +952,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0);
+			x += size.x / (subdivide_w + 1.0f);
 		}
 
-		z += size.z / (subdivide_d + 1.0);
+		z += size.z / (subdivide_d + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1050,16 +1050,16 @@ void CylinderMesh::_update_lightmap_size() {
 		Size2i _lightmap_size_hint;
 		float padding = get_uv2_padding();
 
-		float top_circumference = top_radius * Math::PI * 2.0;
-		float bottom_circumference = bottom_radius * Math::PI * 2.0;
+		float top_circumference = static_cast<float>(top_radius * Math::PI * 2.0);
+		float bottom_circumference = static_cast<float>(bottom_radius * Math::PI * 2.0);
 
 		float _width = MAX(top_circumference, bottom_circumference) / texel_size + padding;
-		_width = MAX(_width, (((top_radius + bottom_radius) / texel_size) + padding) * 2.0); // this is extremely unlikely to be larger, will only happen if padding is larger then our diameter.
-		_lightmap_size_hint.x = MAX(1.0, _width);
+		_width = MAX(_width, (((top_radius + bottom_radius) / texel_size) + padding) * 2.0f); // this is extremely unlikely to be larger, will only happen if padding is larger then our diameter.
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, _width));
 
-		float _height = ((height + (MAX(top_radius, bottom_radius) * 2.0)) / texel_size) + (2.0 * padding);
+		float _height = ((height + (MAX(top_radius, bottom_radius) * 2.0f)) / texel_size) + (2.0f * padding);
 
-		_lightmap_size_hint.y = MAX(1.0, _height);
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, _height));
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -1077,14 +1077,14 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 	float x, y, z, u, v, radius, radius_h;
 
 	// Only used if we calculate UV2
-	float top_circumference = top_radius * Math::PI * 2.0;
-	float bottom_circumference = bottom_radius * Math::PI * 2.0;
-	float vertical_length = height + MAX(2.0 * top_radius, 2.0 * bottom_radius) + (2.0 * p_uv2_padding);
+	float top_circumference = static_cast<float>(top_radius * Math::PI * 2.0);
+	float bottom_circumference = static_cast<float>(bottom_radius * Math::PI * 2.0);
+	float vertical_length = height + MAX(2.0f * top_radius, 2.0f * bottom_radius) + (2.0f * p_uv2_padding);
 	float height_v = height / vertical_length;
 	float padding_v = p_uv2_padding / vertical_length;
 
-	float horizontal_length = MAX(MAX(2.0 * (top_radius + bottom_radius + p_uv2_padding), top_circumference + p_uv2_padding), bottom_circumference + p_uv2_padding);
-	float center_h = 0.5 * (horizontal_length - p_uv2_padding) / horizontal_length;
+	float horizontal_length = MAX(MAX(2.0f * (top_radius + bottom_radius + p_uv2_padding), top_circumference + p_uv2_padding), bottom_circumference + p_uv2_padding);
+	float center_h = 0.5f * (horizontal_length - p_uv2_padding) / horizontal_length;
 	float top_h = top_circumference / horizontal_length;
 	float bottom_h = bottom_circumference / horizontal_length;
 	float padding_h = p_uv2_padding / horizontal_length;
@@ -1118,34 +1118,34 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 	prevrow = 0;
 	const real_t side_normal_y = (bottom_radius - top_radius) / height;
 	for (j = 0; j <= (rings + 1); j++) {
-		v = j;
+		v = static_cast<float>(j);
 		v /= (rings + 1);
 
 		radius = top_radius + ((bottom_radius - top_radius) * v);
 		radius_h = top_h + ((bottom_h - top_h) * v);
 
 		y = height * v;
-		y = (height * 0.5) - y;
+		y = (height * 0.5f) - y;
 
 		for (i = 0; i <= radial_segments; i++) {
-			u = i;
+			u = static_cast<float>(i);
 			u /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			Vector3 p = Vector3(x * radius, y, z * radius);
 			points.push_back(p);
 			normals.push_back(Vector3(x, side_normal_y, z).normalized());
 			ADD_TANGENT(z, 0.0, -x, 1.0)
-			uvs.push_back(Vector2(u, v * 0.5));
+			uvs.push_back(Vector2(u, v * 0.5f));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(center_h + (u - 0.5) * radius_h, v * height_v));
+				uv2s.push_back(Vector2(center_h + (u - 0.5f) * radius_h, v * height_v));
 			}
 			point++;
 
@@ -1172,7 +1172,7 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 
 	// Add top.
 	if (cap_top && top_radius > 0.0) {
-		y = height * 0.5;
+		y = height * 0.5f;
 
 		thisrow = point;
 		points.push_back(Vector3(0.0, y, 0.0));
@@ -1185,19 +1185,19 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 		point++;
 
 		for (i = 0; i <= radial_segments; i++) {
-			float r = i;
+			float r = static_cast<float>(i);
 			r /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = Math::sin(r * Math::TAU);
-				z = Math::cos(r * Math::TAU);
+				x = static_cast<float>(Math::sin(r * Math::TAU));
+				z = static_cast<float>(Math::cos(r * Math::TAU));
 			}
 
-			u = ((x + 1.0) * 0.25);
-			v = 0.5 + ((z + 1.0) * 0.25);
+			u = ((x + 1.0f) * 0.25f);
+			v = 0.5f + ((z + 1.0f) * 0.25f);
 
 			Vector3 p = Vector3(x * top_radius, y, z * top_radius);
 			points.push_back(p);
@@ -1219,7 +1219,7 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 
 	// Add bottom.
 	if (cap_bottom && bottom_radius > 0.0) {
-		y = height * -0.5;
+		y = height * -0.5f;
 
 		thisrow = point;
 		points.push_back(Vector3(0.0, y, 0.0));
@@ -1232,19 +1232,19 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 		point++;
 
 		for (i = 0; i <= radial_segments; i++) {
-			float r = i;
+			float r = static_cast<float>(i);
 			r /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = Math::sin(r * Math::TAU);
-				z = Math::cos(r * Math::TAU);
+				x = static_cast<float>(Math::sin(r * Math::TAU));
+				z = static_cast<float>(Math::cos(r * Math::TAU));
 			}
 
-			u = 0.5 + ((x + 1.0) * 0.25);
-			v = 1.0 - ((z + 1.0) * 0.25);
+			u = 0.5f + ((x + 1.0f) * 0.25f);
+			v = 1.0f - ((z + 1.0f) * 0.25f);
 
 			Vector3 p = Vector3(x * bottom_radius, y, z * bottom_radius);
 			points.push_back(p);
@@ -1407,8 +1407,8 @@ void PlaneMesh::_update_lightmap_size() {
 		Size2i _lightmap_size_hint;
 		float padding = get_uv2_padding();
 
-		_lightmap_size_hint.x = MAX(1.0, (size.x / texel_size) + padding);
-		_lightmap_size_hint.y = MAX(1.0, (size.y / texel_size) + padding);
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, (size.x / texel_size) + padding));
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, (size.y / texel_size) + padding));
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -1457,10 +1457,10 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 	for (j = 0; j <= (subdivide_d + 1); j++) {
 		x = start_pos.x;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
-			float u = i;
-			float v = j;
-			u /= (subdivide_w + 1.0);
-			v /= (subdivide_d + 1.0);
+			float u = static_cast<float>(i);
+			float v = static_cast<float>(j);
+			u /= (subdivide_w + 1.0f);
+			v /= (subdivide_d + 1.0f);
 
 			if (orientation == FACE_X) {
 				points.push_back(Vector3(0.0, z, x) + center_offset);
@@ -1475,7 +1475,7 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 			} else {
 				ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
 			}
-			uvs.push_back(Vector2(1.0 - u, 1.0 - v)); /* 1.0 - uv to match orientation with Quad */
+			uvs.push_back(Vector2(1.0f - u, 1.0f - v)); /* 1.0 - uv to match orientation with Quad */
 			point++;
 
 			if (i > 0 && j > 0) {
@@ -1487,10 +1487,10 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0);
+			x += size.x / (subdivide_w + 1.0f);
 		}
 
-		z += size.y / (subdivide_d + 1.0);
+		z += size.y / (subdivide_d + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1605,8 +1605,8 @@ void PrismMesh::_update_lightmap_size() {
 		float width = (size.x + size.z) / texel_size;
 		float length = (size.y + size.y + size.z) / texel_size;
 
-		_lightmap_size_hint.x = MAX(1.0, width) + 2.0 * padding;
-		_lightmap_size_hint.y = MAX(1.0, length) + 3.0 * padding;
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, width) + 2.0 * padding);
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, length) + 3.0 * padding);
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -1615,19 +1615,19 @@ void PrismMesh::_update_lightmap_size() {
 void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	int i, j, prevrow, thisrow, point;
 	float x, y, z;
-	float onethird = 1.0 / 3.0;
-	float twothirds = 2.0 / 3.0;
+	float onethird = 1.0f / 3.0f;
+	float twothirds = 2.0f / 3.0f;
 
 	// Only used if we calculate UV2
 	bool _add_uv2 = get_add_uv2();
 	float _uv2_padding = get_uv2_padding() * texel_size;
 
-	float horizontal_total = size.x + size.z + 2.0 * _uv2_padding;
+	float horizontal_total = size.x + size.z + 2.0f * _uv2_padding;
 	float width_h = size.x / horizontal_total;
 	float depth_h = size.z / horizontal_total;
 	float padding_h = _uv2_padding / horizontal_total;
 
-	float vertical_total = (size.y + size.y + size.z) + (3.0 * _uv2_padding);
+	float vertical_total = (size.y + size.y + size.z) + (3.0f * _uv2_padding);
 	float height_v = size.y / vertical_total;
 	float depth_v = size.z / vertical_total;
 	float padding_v = _uv2_padding / vertical_total;
@@ -1670,21 +1670,21 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
-		float scale = j / (subdivide_h + 1.0);
+		float scale = j / (subdivide_h + 1.0f);
 		float scaled_size_x = size.x * scale;
-		float start_x = start_pos.x + (1.0 - scale) * size.x * left_to_right;
-		float offset_front = (1.0 - scale) * onethird * left_to_right;
-		float offset_back = (1.0 - scale) * onethird * (1.0 - left_to_right);
+		float start_x = start_pos.x + (1.0f - scale) * size.x * left_to_right;
+		float offset_front = (1.0f - scale) * onethird * left_to_right;
+		float offset_back = (1.0f - scale) * onethird * (1.0f - left_to_right);
 
-		float v = j;
+		float v = static_cast<float>(j);
 		float v2 = scale;
-		v /= 2.0 * (subdivide_h + 1.0);
+		v /= 2.0f * (subdivide_h + 1.0f);
 
 		x = 0.0;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
-			float u = i;
-			float u2 = i / (subdivide_w + 1.0);
-			u /= (3.0 * (subdivide_w + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = i / (subdivide_w + 1.0f);
+			u /= (3.0f * (subdivide_w + 1.0f));
 
 			u *= scale;
 
@@ -1740,10 +1740,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += scale * size.x / (subdivide_w + 1.0);
+			x += scale * size.x / (subdivide_w + 1.0f);
 		}
 
-		y += size.y / (subdivide_h + 1.0);
+		y += size.y / (subdivide_h + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1752,7 +1752,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	Vector3 normal_left, normal_right;
 
 	normal_left = Vector3(-size.y, size.x * left_to_right, 0.0);
-	normal_right = Vector3(size.y, size.x * (1.0 - left_to_right), 0.0);
+	normal_right = Vector3(size.y, size.x * (1.0f - left_to_right), 0.0);
 	normal_left.normalize();
 	normal_right.normalize();
 
@@ -1761,20 +1761,20 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
 		float left, right;
-		float scale = j / (subdivide_h + 1.0);
+		float scale = j / (subdivide_h + 1.0f);
 
-		left = start_pos.x + (size.x * (1.0 - scale) * left_to_right);
+		left = start_pos.x + (size.x * (1.0f - scale) * left_to_right);
 		right = left + (size.x * scale);
 
-		float v = j;
+		float v = static_cast<float>(j);
 		float v2 = scale;
-		v /= 2.0 * (subdivide_h + 1.0);
+		v /= 2.0f * (subdivide_h + 1.0f);
 
 		z = start_pos.z;
 		for (i = 0; i <= (subdivide_d + 1); i++) {
-			float u = i;
-			float u2 = u / (subdivide_d + 1.0);
-			u /= (3.0 * (subdivide_d + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = u / (subdivide_d + 1.0f);
+			u /= (3.0f * (subdivide_d + 1.0f));
 
 			/* right */
 			points.push_back(Vector3(right, -y, -z));
@@ -1790,7 +1790,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 			points.push_back(Vector3(left, -y, z));
 			normals.push_back(normal_left);
 			ADD_TANGENT(0.0, 0.0, 1.0, 1.0);
-			uvs.push_back(Vector2(u, 0.5 + v));
+			uvs.push_back(Vector2(u, 0.5f + v));
 			if (_add_uv2) {
 				uv2s.push_back(Vector2(width_h + padding_h + u2 * depth_h, height_v + padding_v + v2 * height_v));
 			}
@@ -1816,10 +1816,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			z += size.z / (subdivide_d + 1.0);
+			z += size.z / (subdivide_d + 1.0f);
 		}
 
-		y += size.y / (subdivide_h + 1.0);
+		y += size.y / (subdivide_h + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1829,23 +1829,23 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_d + 1); j++) {
-		float v = j;
-		float v2 = v / (subdivide_d + 1.0);
-		v /= (2.0 * (subdivide_d + 1.0));
+		float v = static_cast<float>(j);
+		float v2 = v / (subdivide_d + 1.0f);
+		v /= (2.0f * (subdivide_d + 1.0f));
 
 		x = start_pos.x;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
-			float u = i;
-			float u2 = u / (subdivide_w + 1.0);
-			u /= (3.0 * (subdivide_w + 1.0));
+			float u = static_cast<float>(i);
+			float u2 = u / (subdivide_w + 1.0f);
+			u /= (3.0f * (subdivide_w + 1.0f));
 
 			/* bottom */
 			points.push_back(Vector3(x, start_pos.y, -z));
 			normals.push_back(Vector3(0.0, -1.0, 0.0));
 			ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(twothirds + u, 0.5 + v));
+			uvs.push_back(Vector2(twothirds + u, 0.5f + v));
 			if (_add_uv2) {
-				uv2s.push_back(Vector2(u2 * width_h, 2.0 * (height_v + padding_v) + v2 * depth_v));
+				uv2s.push_back(Vector2(u2 * width_h, 2.0f * (height_v + padding_v) + v2 * depth_v));
 			}
 			point++;
 
@@ -1859,10 +1859,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0);
+			x += size.x / (subdivide_w + 1.0f);
 		}
 
-		z += size.z / (subdivide_d + 1.0);
+		z += size.z / (subdivide_d + 1.0f);
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1969,10 +1969,10 @@ void SphereMesh::_update_lightmap_size() {
 		Size2i _lightmap_size_hint;
 		float padding = get_uv2_padding();
 
-		float _width = radius * Math::TAU;
-		_lightmap_size_hint.x = MAX(1.0, (_width / texel_size) + padding);
-		float _height = (is_hemisphere ? 1.0 : 0.5) * height * Math::PI; // note, with hemisphere height is our radius, while with a full sphere it is the diameter..
-		_lightmap_size_hint.y = MAX(1.0, (_height / texel_size) + padding);
+		float _width = static_cast<float>(radius * Math::TAU);
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, (_width / texel_size) + padding));
+		float _height = static_cast<float>((is_hemisphere ? 1.0 : 0.5) * height * Math::PI); // note, with hemisphere height is our radius, while with a full sphere it is the diameter..
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, (_height / texel_size) + padding));
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -1989,14 +1989,14 @@ void SphereMesh::create_mesh_array(Array &p_arr, float radius, float height, int
 	int i, j, prevrow, thisrow, point;
 	float x, y, z;
 
-	float scale = height / radius * (is_hemisphere ? 1.0 : 0.5);
+	float scale = height / radius * (is_hemisphere ? 1.0f : 0.5f);
 
 	// Only used if we calculate UV2
-	float circumference = radius * Math::TAU;
+	float circumference = static_cast<float>(radius * Math::TAU);
 	float horizontal_length = circumference + p_uv2_padding;
-	float center_h = 0.5 * circumference / horizontal_length;
+	float center_h = 0.5f * circumference / horizontal_length;
 
-	float height_v = scale * Math::PI / ((scale * Math::PI) + p_uv2_padding / radius);
+	float height_v = static_cast<float>(scale * Math::PI / ((scale * Math::PI) + p_uv2_padding / radius));
 
 	// Use LocalVector for operations and copy to Vector at the end to save the cost of CoW semantics which aren't
 	// needed here and are very expensive in such a hot loop. Use reserve to avoid repeated memory allocations.
@@ -2026,7 +2026,7 @@ void SphereMesh::create_mesh_array(Array &p_arr, float radius, float height, int
 	thisrow = 0;
 	prevrow = 0;
 	for (j = 0; j <= (rings + 1); j++) {
-		float v = j;
+		float v = static_cast<float>(j);
 		float w;
 
 		v /= (rings + 1);
@@ -2034,20 +2034,20 @@ void SphereMesh::create_mesh_array(Array &p_arr, float radius, float height, int
 			w = 0.0;
 			y = -1.0;
 		} else {
-			w = Math::sin(Math::PI * v);
-			y = Math::cos(Math::PI * v);
+			w = static_cast<float>(Math::sin(Math::PI * v));
+			y = static_cast<float>(Math::cos(Math::PI * v));
 		}
 
 		for (i = 0; i <= radial_segments; i++) {
-			float u = i;
+			float u = static_cast<float>(i);
 			u /= radial_segments;
 
 			if (i == radial_segments) {
 				x = 0.0;
 				z = 1.0;
 			} else {
-				x = Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			if (is_hemisphere && y < 0.0) {
@@ -2062,8 +2062,8 @@ void SphereMesh::create_mesh_array(Array &p_arr, float radius, float height, int
 			ADD_TANGENT(z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, v));
 			if (p_add_uv2) {
-				float w_h = w * 2.0 * center_h;
-				uv2s.push_back(Vector2(center_h + ((u - 0.5) * w_h), v * height_v));
+				float w_h = w * 2.0f * center_h;
+				uv2s.push_back(Vector2(center_h + ((u - 0.5f) * w_h), v * height_v));
 			}
 			point++;
 
@@ -2194,12 +2194,12 @@ void TorusMesh::_update_lightmap_size() {
 			SWAP(min_radius, max_radius);
 		}
 
-		float radius = (max_radius - min_radius) * 0.5;
+		float radius = (max_radius - min_radius) * 0.5f;
 
-		float _width = max_radius * Math::TAU;
-		_lightmap_size_hint.x = MAX(1.0, (_width / texel_size) + padding);
-		float _height = radius * Math::TAU;
-		_lightmap_size_hint.y = MAX(1.0, (_height / texel_size) + padding);
+		float _width = static_cast<float>(max_radius * Math::TAU);
+		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, (_width / texel_size) + padding));
+		float _height = static_cast<float>(radius * Math::TAU);
+		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, (_height / texel_size) + padding));
 
 		set_lightmap_size_hint(_lightmap_size_hint);
 	}
@@ -2243,33 +2243,33 @@ void TorusMesh::_create_mesh_array(Array &p_arr) const {
 		SWAP(min_radius, max_radius);
 	}
 
-	float radius = (max_radius - min_radius) * 0.5;
+	float radius = (max_radius - min_radius) * 0.5f;
 
 	// Only used if we calculate UV2
 	float _uv2_padding = get_uv2_padding() * texel_size;
 
-	float horizontal_total = max_radius * Math::TAU + _uv2_padding;
-	float max_h = max_radius * Math::TAU / horizontal_total;
-	float delta_h = (max_radius - min_radius) * Math::TAU / horizontal_total;
+	float horizontal_total = static_cast<float>(max_radius * Math::TAU + _uv2_padding);
+	float max_h = static_cast<float>(max_radius * Math::TAU / horizontal_total);
+	float delta_h = static_cast<float>((max_radius - min_radius) * Math::TAU / horizontal_total);
 
-	float height_v = radius * Math::TAU / (radius * Math::TAU + _uv2_padding);
+	float height_v = static_cast<float>(radius * Math::TAU / (radius * Math::TAU + _uv2_padding));
 
 	for (int i = 0; i <= rings; i++) {
 		int prevrow = (i - 1) * (ring_segments + 1);
 		int thisrow = i * (ring_segments + 1);
 		float inci = float(i) / rings;
-		float angi = inci * Math::TAU;
+		float angi = static_cast<float>(inci * Math::TAU);
 
 		Vector2 normali = (i == rings) ? Vector2(0.0, -1.0) : Vector2(-Math::sin(angi), -Math::cos(angi));
 
 		for (int j = 0; j <= ring_segments; j++) {
 			float incj = float(j) / ring_segments;
-			float angj = incj * Math::TAU;
+			float angj = static_cast<float>(incj * Math::TAU);
 
 			Vector2 normalj = (j == ring_segments) ? Vector2(-1.0, 0.0) : Vector2(-Math::cos(angj), Math::sin(angj));
 			Vector2 normalk = normalj * radius + Vector2(min_radius + radius, 0);
 
-			float offset_h = 0.5 * (1.0 - normalj.x) * delta_h;
+			float offset_h = 0.5f * (1.0f - normalj.x) * delta_h;
 			float adj_h = max_h - offset_h;
 			offset_h *= 0.5;
 
@@ -2499,7 +2499,7 @@ Transform3D TubeTrailMesh::get_builtin_bind_pose(int p_index) const {
 	float depth = section_length * sections;
 
 	Transform3D xform;
-	xform.origin.y = depth / 2.0 - section_length * float(p_index);
+	xform.origin.y = depth / 2.0f - section_length * float(p_index);
 	xform.origin.y = -xform.origin.y; //bind is an inverse transform, so negate y
 
 	return xform;
@@ -2541,17 +2541,17 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 	int prevrow = 0;
 
 	for (int j = 0; j <= total_rings; j++) {
-		float v = j;
+		float v = static_cast<float>(j);
 		v /= total_rings;
 
 		float y = depth * v;
-		y = (depth * 0.5) - y;
+		y = (depth * 0.5f) - y;
 
 		int bone = j / section_rings;
-		float blend = 1.0 - float(j % section_rings) / float(section_rings);
+		float blend = 1.0f - float(j % section_rings) / float(section_rings);
 
 		for (int i = 0; i <= radial_steps; i++) {
-			float u = i;
+			float u = static_cast<float>(i);
 			u /= radial_steps;
 
 			float r = radius;
@@ -2561,15 +2561,15 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 			float x = 0.0;
 			float z = 1.0;
 			if (i < radial_steps) {
-				x = Math::sin(u * Math::TAU);
-				z = Math::cos(u * Math::TAU);
+				x = static_cast<float>(Math::sin(u * Math::TAU));
+				z = static_cast<float>(Math::cos(u * Math::TAU));
 			}
 
 			Vector3 p = Vector3(x * r, y, z * r);
 			points.push_back(p);
 			normals.push_back(Vector3(x, 0, z));
 			ADD_TANGENT(z, 0.0, -x, 1.0)
-			uvs.push_back(Vector2(u, v * 0.5));
+			uvs.push_back(Vector2(u, v * 0.5f));
 			point++;
 			{
 				bone_indices.push_back(bone);
@@ -2578,7 +2578,7 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 				bone_indices.push_back(0);
 
 				bone_weights.push_back(blend);
-				bone_weights.push_back(1.0 - blend);
+				bone_weights.push_back(1.0f - blend);
 				bone_weights.push_back(0);
 				bone_weights.push_back(0);
 			}
@@ -2606,7 +2606,7 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 		}
 
 		if (scale_pos > CMP_EPSILON) {
-			float y = depth * 0.5;
+			float y = depth * 0.5f;
 
 			thisrow = point;
 			points.push_back(Vector3(0.0, y, 0));
@@ -2628,18 +2628,18 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 			float rm = radius * scale_pos;
 
 			for (int i = 0; i <= radial_steps; i++) {
-				float r = i;
+				float r = static_cast<float>(i);
 				r /= radial_steps;
 
 				float x = 0.0;
 				float z = 1.0;
 				if (i < radial_steps) {
-					x = Math::sin(r * Math::TAU);
-					z = Math::cos(r * Math::TAU);
+					x = static_cast<float>(Math::sin(r * Math::TAU));
+					z = static_cast<float>(Math::cos(r * Math::TAU));
 				}
 
-				float u = ((x + 1.0) * 0.25);
-				float v = 0.5 + ((z + 1.0) * 0.25);
+				float u = ((x + 1.0f) * 0.25f);
+				float v = 0.5f + ((z + 1.0f) * 0.25f);
 
 				Vector3 p = Vector3(x * rm, y, z * rm);
 				points.push_back(p);
@@ -2675,7 +2675,7 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 
 		if (scale_neg > CMP_EPSILON) {
 			// add bottom
-			float y = depth * -0.5;
+			float y = depth * -0.5f;
 
 			thisrow = point;
 			points.push_back(Vector3(0.0, y, 0.0));
@@ -2697,18 +2697,18 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 			float rm = radius * scale_neg;
 
 			for (int i = 0; i <= radial_steps; i++) {
-				float r = i;
+				float r = static_cast<float>(i);
 				r /= radial_steps;
 
 				float x = 0.0;
 				float z = 1.0;
 				if (i < radial_steps) {
-					x = Math::sin(r * Math::TAU);
-					z = Math::cos(r * Math::TAU);
+					x = static_cast<float>(Math::sin(r * Math::TAU));
+					z = static_cast<float>(Math::cos(r * Math::TAU));
 				}
 
-				float u = 0.5 + ((x + 1.0) * 0.25);
-				float v = 1.0 - ((z + 1.0) * 0.25);
+				float u = 0.5f + ((x + 1.0f) * 0.25f);
+				float v = 1.0f - ((z + 1.0f) * 0.25f);
 
 				Vector3 p = Vector3(x * rm, y, z * rm);
 				points.push_back(p);
@@ -2875,7 +2875,7 @@ Transform3D RibbonTrailMesh::get_builtin_bind_pose(int p_index) const {
 	float depth = section_length * sections;
 
 	Transform3D xform;
-	xform.origin.y = depth / 2.0 - section_length * float(p_index);
+	xform.origin.y = depth / 2.0f - section_length * float(p_index);
 	xform.origin.y = -xform.origin.y; //bind is an inverse transform, so negate y
 
 	return xform;
@@ -2913,14 +2913,14 @@ void RibbonTrailMesh::_create_mesh_array(Array &p_arr) const {
 	tangents.push_back(m_d);
 
 	for (int j = 0; j <= total_segments; j++) {
-		float v = j;
+		float v = static_cast<float>(j);
 		v /= total_segments;
 
 		float y = depth * v;
-		y = (depth * 0.5) - y;
+		y = (depth * 0.5f) - y;
 
 		int bone = j / section_segments;
-		float blend = 1.0 - float(j % section_segments) / float(section_segments);
+		float blend = 1.0f - float(j % section_segments) / float(section_segments);
 
 		float s = size;
 
@@ -2928,11 +2928,11 @@ void RibbonTrailMesh::_create_mesh_array(Array &p_arr) const {
 			s *= curve->sample_baked(v);
 		}
 
-		points.push_back(Vector3(-s * 0.5, y, 0));
-		points.push_back(Vector3(+s * 0.5, y, 0));
+		points.push_back(Vector3(-s * 0.5f, y, 0));
+		points.push_back(Vector3(+s * 0.5f, y, 0));
 		if (shape == SHAPE_CROSS) {
-			points.push_back(Vector3(0, y, -s * 0.5));
-			points.push_back(Vector3(0, y, +s * 0.5));
+			points.push_back(Vector3(0, y, -s * 0.5f));
+			points.push_back(Vector3(0, y, +s * 0.5f));
 		}
 
 		normals.push_back(Vector3(0, 0, 1));
@@ -2963,7 +2963,7 @@ void RibbonTrailMesh::_create_mesh_array(Array &p_arr) const {
 			bone_indices.push_back(0);
 
 			bone_weights.push_back(blend);
-			bone_weights.push_back(1.0 - blend);
+			bone_weights.push_back(1.0f - blend);
 			bone_weights.push_back(0);
 			bone_weights.push_back(0);
 		}
@@ -3098,10 +3098,10 @@ void TextMesh::_generate_glyph_mesh_data(const GlyphMeshKey &p_key, const Glyph 
 					ERR_FAIL_MSG(vformat("Invalid conic arc point sequence at %d:%d", i, j));
 				}
 
-				real_t step = CLAMP(curve_step / (p0 - p2).length(), 0.01, 0.5);
+				real_t step = CLAMP(curve_step / (p0 - p2).length(), real_t(0.01), real_t(0.5));
 				real_t t = step;
 				while (t < 1.0) {
-					real_t omt = (1.0 - t);
+					real_t omt = (real_t(1.0) - t);
 					real_t omt2 = omt * omt;
 					real_t t2 = t * t;
 
@@ -3136,7 +3136,7 @@ void TextMesh::_generate_glyph_mesh_data(const GlyphMeshKey &p_key, const Glyph 
 				Vector2 p2 = Vector2(points[next1].x, points[next1].y);
 				Vector2 p3 = Vector2(points[next2].x, points[next2].y);
 
-				real_t step = CLAMP(curve_step / (p0 - p3).length(), 0.01, 0.5);
+				real_t step = CLAMP(curve_step / (p0 - p3).length(), real_t(0.01), real_t(0.5));
 				real_t t = step;
 				while (t < 1.0) {
 					Vector2 point = p0.bezier_interpolate(p1, p2, p3, t);
@@ -3164,7 +3164,7 @@ void TextMesh::_generate_glyph_mesh_data(const GlyphMeshKey &p_key, const Glyph 
 	List<TPPLPoly> in_poly;
 	for (int i = 0; i < gl_data.contours.size(); i++) {
 		TPPLPoly inp;
-		inp.Init(gl_data.contours[i].size());
+		inp.Init(static_cast<long>(gl_data.contours[i].size()));
 		real_t length = 0.0;
 		for (int j = 0; j < gl_data.contours[i].size(); j++) {
 			int next = (j + 1 == gl_data.contours[i].size()) ? 0 : (j + 1);
@@ -3248,8 +3248,8 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 		dirty_font = false;
 		dirty_lines = true;
 	} else if (dirty_font) {
-		int spans = TS->shaped_get_span_count(text_rid);
-		for (int i = 0; i < spans; i++) {
+		int64_t spans = TS->shaped_get_span_count(text_rid);
+		for (int64_t i = 0; i < spans; i++) {
 			TS->shaped_set_span_update_font(text_rid, i, font->get_rids(), font_size, font->get_opentype_features());
 		}
 
@@ -3282,12 +3282,12 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 		float max_line_w = 0.0;
 		for (int i = 0; i < line_breaks.size(); i = i + 2) {
 			RID line = TS->shaped_text_substr(text_rid, line_breaks[i], line_breaks[i + 1] - line_breaks[i]);
-			max_line_w = MAX(max_line_w, TS->shaped_text_get_width(line));
+			max_line_w = static_cast<float>(MAX(max_line_w, TS->shaped_text_get_width(line)));
 			lines_rid.push_back(line);
 		}
 
 		if (horizontal_alignment == HORIZONTAL_ALIGNMENT_FILL) {
-			int jst_to_line = lines_rid.size();
+			int64_t jst_to_line = lines_rid.size();
 			if (lines_rid.size() == 1 && jst_flags.has_flag(TextServer::JUSTIFICATION_DO_NOT_SKIP_SINGLE_LINE)) {
 				jst_to_line = lines_rid.size();
 			} else {
@@ -3295,7 +3295,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 					jst_to_line = lines_rid.size() - 1;
 				}
 				if (jst_flags.has_flag(TextServer::JUSTIFICATION_SKIP_LAST_LINE_WITH_VISIBLE_CHARS)) {
-					for (int i = lines_rid.size() - 1; i >= 0; i--) {
+					for (int64_t i = lines_rid.size() - 1; i >= 0; i--) {
 						if (TS->shaped_text_has_visible_chars(lines_rid[i])) {
 							jst_to_line = i;
 							break;
@@ -3322,7 +3322,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 			// Nothing.
 		} break;
 		case VERTICAL_ALIGNMENT_CENTER: {
-			vbegin = (total_h - line_spacing * pixel_size) / 2.0;
+			vbegin = (total_h - line_spacing * pixel_size) / 2.0f;
 		} break;
 		case VERTICAL_ALIGNMENT_BOTTOM: {
 			vbegin = (total_h - line_spacing * pixel_size);
@@ -3338,14 +3338,14 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 	Vector2 min_p = Vector2(Math::INF, Math::INF);
 	Vector2 max_p = Vector2(-Math::INF, -Math::INF);
 
-	int32_t p_size = 0;
-	int32_t i_size = 0;
+	int64_t p_size = 0;
+	int64_t i_size = 0;
 
 	Vector2 offset = Vector2(0, vbegin + lbl_offset.y * pixel_size);
 	for (int i = 0; i < lines_rid.size(); i++) {
 		const Glyph *glyphs = TS->shaped_text_get_glyphs(lines_rid[i]);
-		int gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
-		float line_width = TS->shaped_text_get_width(lines_rid[i]) * pixel_size;
+		int64_t gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
+		float line_width = static_cast<float>(TS->shaped_text_get_width(lines_rid[i]) * pixel_size);
 
 		switch (horizontal_alignment) {
 			case HORIZONTAL_ALIGNMENT_LEFT:
@@ -3353,14 +3353,14 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				break;
 			case HORIZONTAL_ALIGNMENT_FILL:
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				offset.x = -line_width / 2.0;
+				offset.x = -line_width / 2.0f;
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				offset.x = -line_width;
 			} break;
 		}
 		offset.x += lbl_offset.x * pixel_size;
-		offset.y -= TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size;
+		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		bool has_depth = !Math::is_zero_approx(depth);
 
@@ -3400,8 +3400,11 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				offset.x += glyphs[j].advance * pixel_size * glyphs[j].repeat;
 			}
 		}
-		offset.y -= (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size;
+		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
+
+	// Vertex/index positions below are int32_t, and tangents use four floats per vertex.
+	ERR_FAIL_COND_MSG(p_size > INT32_MAX / 4 || i_size > INT32_MAX, "TextMesh has too many glyph vertices.");
 
 	vertices.resize(p_size);
 	normals.resize(p_size);
@@ -3422,8 +3425,8 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 	offset = Vector2(0, vbegin + lbl_offset.y * pixel_size);
 	for (int i = 0; i < lines_rid.size(); i++) {
 		const Glyph *glyphs = TS->shaped_text_get_glyphs(lines_rid[i]);
-		int gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
-		float line_width = TS->shaped_text_get_width(lines_rid[i]) * pixel_size;
+		int64_t gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
+		float line_width = static_cast<float>(TS->shaped_text_get_width(lines_rid[i]) * pixel_size);
 
 		switch (horizontal_alignment) {
 			case HORIZONTAL_ALIGNMENT_LEFT:
@@ -3431,14 +3434,14 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				break;
 			case HORIZONTAL_ALIGNMENT_FILL:
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				offset.x = -line_width / 2.0;
+				offset.x = -line_width / 2.0f;
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				offset.x = -line_width;
 			} break;
 		}
 		offset.x += lbl_offset.x * pixel_size;
-		offset.y -= TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size;
+		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		bool has_depth = !Math::is_zero_approx(depth);
 
@@ -3461,7 +3464,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 					for (int k = 0; k < ts; k += 3) {
 						// Add front face.
 						for (int l = 0; l < 3; l++) {
-							Vector3 point = Vector3(ts_ptr[k + l].x + offset.x + gl_of.x, -ts_ptr[k + l].y + offset.y - gl_of.y, depth / 2.0);
+							Vector3 point = Vector3(ts_ptr[k + l].x + offset.x + gl_of.x, -ts_ptr[k + l].y + offset.y - gl_of.y, depth / 2.0f);
 							vertices_ptr[p_idx] = point;
 							normals_ptr[p_idx] = Vector3(0.0, 0.0, 1.0);
 							if (has_depth) {
@@ -3479,7 +3482,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 						if (has_depth) {
 							// Add back face.
 							for (int l = 2; l >= 0; l--) {
-								Vector3 point = Vector3(ts_ptr[k + l].x + offset.x + gl_of.x, -ts_ptr[k + l].y + offset.y - gl_of.y, -depth / 2.0);
+								Vector3 point = Vector3(ts_ptr[k + l].x + offset.x + gl_of.x, -ts_ptr[k + l].y + offset.y - gl_of.y, -depth / 2.0f);
 								vertices_ptr[p_idx] = point;
 								normals_ptr[p_idx] = Vector3(0.0, 0.0, -1.0);
 								uvs_ptr[p_idx] = Vector2(Math::remap(point.x, min_p.x, max_p.x, real_t(0.0), real_t(1.0)), Math::remap(point.y, -max_p.y, -min_p.y, real_t(0.8), real_t(0.4)));
@@ -3499,9 +3502,9 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 							const ContourPoint *ps_ptr = gl_data.contours[k].ptr();
 							const ContourInfo &ps_info = gl_data.contours_info[k];
 							real_t length = 0.0;
-							for (int l = 0; l < ps; l++) {
-								int prev = (l == 0) ? (ps - 1) : (l - 1);
-								int next = (l + 1 == ps) ? 0 : (l + 1);
+							for (int64_t l = 0; l < ps; l++) {
+								int64_t prev = (l == 0) ? (ps - 1) : (l - 1);
+								int64_t next = (l + 1 == ps) ? 0 : (l + 1);
 								Vector2 d1;
 								Vector2 d2 = (ps_ptr[next].point - ps_ptr[l].point).normalized();
 								if (ps_ptr[l].sharp) {
@@ -3512,10 +3515,10 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 								real_t seg_len = (ps_ptr[next].point - ps_ptr[l].point).length();
 
 								Vector3 quad_faces[4] = {
-									Vector3(ps_ptr[l].point.x + offset.x + gl_of.x, -ps_ptr[l].point.y + offset.y - gl_of.y, -depth / 2.0),
-									Vector3(ps_ptr[next].point.x + offset.x + gl_of.x, -ps_ptr[next].point.y + offset.y - gl_of.y, -depth / 2.0),
-									Vector3(ps_ptr[l].point.x + offset.x + gl_of.x, -ps_ptr[l].point.y + offset.y - gl_of.y, depth / 2.0),
-									Vector3(ps_ptr[next].point.x + offset.x + gl_of.x, -ps_ptr[next].point.y + offset.y - gl_of.y, depth / 2.0),
+									Vector3(ps_ptr[l].point.x + offset.x + gl_of.x, -ps_ptr[l].point.y + offset.y - gl_of.y, -depth / 2.0f),
+									Vector3(ps_ptr[next].point.x + offset.x + gl_of.x, -ps_ptr[next].point.y + offset.y - gl_of.y, -depth / 2.0f),
+									Vector3(ps_ptr[l].point.x + offset.x + gl_of.x, -ps_ptr[l].point.y + offset.y - gl_of.y, depth / 2.0f),
+									Vector3(ps_ptr[next].point.x + offset.x + gl_of.x, -ps_ptr[next].point.y + offset.y - gl_of.y, depth / 2.0f),
 								};
 								for (int m = 0; m < 4; m++) {
 									const Vector2 &d = ((m % 2) == 0) ? d1 : d2;
@@ -3523,9 +3526,9 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 									vertices_ptr[p_idx + m] = quad_faces[m];
 									normals_ptr[p_idx + m] = Vector3(d.y, d.x, 0.0);
 									if (m < 2) {
-										uvs_ptr[p_idx + m] = Vector2(Math::remap(u_pos, 0, ps_info.length, real_t(0.0), real_t(1.0)), (ps_info.ccw) ? 0.8 : 0.9);
+										uvs_ptr[p_idx + m] = Vector2(Math::remap(u_pos, 0, ps_info.length, real_t(0.0), real_t(1.0)), (ps_info.ccw) ? real_t(0.8) : real_t(0.9));
 									} else {
-										uvs_ptr[p_idx + m] = Vector2(Math::remap(u_pos, 0, ps_info.length, real_t(0.0), real_t(1.0)), (ps_info.ccw) ? 0.9 : 1.0);
+										uvs_ptr[p_idx + m] = Vector2(Math::remap(u_pos, 0, ps_info.length, real_t(0.0), real_t(1.0)), (ps_info.ccw) ? real_t(0.9) : real_t(1.0));
 									}
 									tangents_ptr[(p_idx + m) * 4 + 0] = d.x;
 									tangents_ptr[(p_idx + m) * 4 + 1] = -d.y;
@@ -3585,7 +3588,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				}
 			}
 		}
-		offset.y -= (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size;
+		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
 
 	if (indices.is_empty()) {
@@ -3863,7 +3866,7 @@ BitField<TextServer::JustificationFlag> TextMesh::get_justification_flags() cons
 
 void TextMesh::set_depth(real_t p_depth) {
 	if (depth != p_depth) {
-		depth = MAX(p_depth, 0.0);
+		depth = MAX(p_depth, real_t(0.0));
 		request_update();
 	}
 }
@@ -3886,7 +3889,7 @@ real_t TextMesh::get_width() const {
 
 void TextMesh::set_pixel_size(real_t p_amount) {
 	if (pixel_size != p_amount) {
-		pixel_size = CLAMP(p_amount, 0.0001, 128.0);
+		pixel_size = CLAMP(p_amount, real_t(0.0001), real_t(128.0));
 		dirty_cache = true;
 		request_update();
 	}
@@ -3909,7 +3912,7 @@ Point2 TextMesh::get_offset() const {
 
 void TextMesh::set_curve_step(real_t p_step) {
 	if (curve_step != p_step) {
-		curve_step = CLAMP(p_step, 0.1, 10.0);
+		curve_step = CLAMP(p_step, real_t(0.1), real_t(10.0));
 		dirty_cache = true;
 		request_update();
 	}

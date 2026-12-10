@@ -47,8 +47,9 @@ bool SkeletonModificationStack2D::_set(const StringName &p_path, const Variant &
 	String path = p_path;
 
 	if (path.begins_with("modifications/")) {
-		int mod_idx = path.get_slicec('/', 1).to_int();
-		set_modification(mod_idx, p_value);
+		const int64_t mod_idx = path.get_slicec('/', 1).to_int();
+		ERR_FAIL_INDEX_V(mod_idx, modifications.size(), true);
+		set_modification(static_cast<int>(mod_idx), p_value);
 		return true;
 	}
 	return false;
@@ -58,8 +59,9 @@ bool SkeletonModificationStack2D::_get(const StringName &p_path, Variant &r_ret)
 	String path = p_path;
 
 	if (path.begins_with("modifications/")) {
-		int mod_idx = path.get_slicec('/', 1).to_int();
-		r_ret = get_modification(mod_idx);
+		const int64_t mod_idx = path.get_slicec('/', 1).to_int();
+		ERR_FAIL_INDEX_V(mod_idx, modifications.size(), true);
+		r_ret = get_modification(static_cast<int>(mod_idx));
 		return true;
 	}
 	return false;
@@ -207,7 +209,7 @@ void SkeletonModificationStack2D::set_modification_count(int p_count) {
 }
 
 int SkeletonModificationStack2D::get_modification_count() const {
-	return modifications.size();
+	return static_cast<int>(modifications.size());
 }
 
 void SkeletonModificationStack2D::set_skeleton(Skeleton2D *p_skeleton) {

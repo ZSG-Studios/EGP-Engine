@@ -93,7 +93,9 @@ bool Skin::_set(const StringName &p_name, const Variant &p_value) {
 		set_bind_count(p_value);
 		return true;
 	} else if (prop_name.begins_with("bind/")) {
-		int index = prop_name.get_slicec('/', 1).to_int();
+		const int64_t index_raw = prop_name.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+		const int index = static_cast<int>(index_raw);
 		String what = prop_name.get_slicec('/', 2);
 		if (what == "bone") {
 			set_bind_bone(index, p_value);
@@ -115,7 +117,9 @@ bool Skin::_get(const StringName &p_name, Variant &r_ret) const {
 		r_ret = get_bind_count();
 		return true;
 	} else if (prop_name.begins_with("bind/")) {
-		int index = prop_name.get_slicec('/', 1).to_int();
+		const int64_t index_raw = prop_name.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+		const int index = static_cast<int>(index_raw);
 		String what = prop_name.get_slicec('/', 2);
 		if (what == "bone") {
 			r_ret = get_bind_bone(index);
