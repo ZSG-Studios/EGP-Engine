@@ -49,7 +49,6 @@
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/CollidePointResult.h>
 #include <Jolt/Physics/Collision/CollideShape.h>
-#include <Jolt/Physics/Collision/CollisionDispatch.h>
 #include <Jolt/Physics/Collision/ManifoldBetweenTwoFaces.h>
 #include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
 #include <Jolt/Physics/Collision/RayCast.h>
@@ -155,42 +154,6 @@ void collect_leaves(const JoltSpace2D &p_space, const JPH::AABox &p_bounds, cons
 	}
 }
 
-// Passes on hits of (leaf swept by `leaf_motion`, query shape) as hits of (query shape, leaf) on the leaf's body. The
-// leaf's contact point is on its swept hull, at the far end of the sweep when the penetration axis faces the motion
-// (JoltCustomMotionShape's support). Such a hit is moved back by that motion, so the leaf's point is on the leaf and the
-// query shape's point on its own sweep, as when the query shape is the one that moves.
-class ReversedCollector2D final : public JPH::CollideShapeCollector {
-	JPH::BodyID body_id;
-	JPH::Vec3 leaf_motion;
-	JPH::CollideShapeCollector &target;
-
-public:
-	ReversedCollector2D(const JPH::BodyID &p_body_id, JPH::Vec3Arg p_leaf_motion, JPH::CollideShapeCollector &r_target) :
-			body_id(p_body_id),
-			leaf_motion(p_leaf_motion),
-			target(r_target) {}
-
-	virtual void AddHit(const JPH::CollideShapeResult &p_hit) override {
-		JPH::CollideShapeResult hit = p_hit.Reversed();
-		if (p_hit.mPenetrationAxis.Dot(leaf_motion) > 0.0f) {
-			hit.mContactPointOn1 -= leaf_motion;
-			hit.mContactPointOn2 -= leaf_motion;
-			for (JPH::Vec3 &vertex : hit.mShape1Face) {
-				vertex -= leaf_motion;
-			}
-			for (JPH::Vec3 &vertex : hit.mShape2Face) {
-				vertex -= leaf_motion;
-			}
-		}
-		hit.mBodyID2 = body_id;
-		target.AddHit(hit);
-
-		if (target.ShouldEarlyOut()) {
-			ForceEarlyOut();
-		}
-	}
-};
-
 // One side of a hit for JoltPlanarHit2D: the shape the hit's sub-shape ID leads to, with the number of ID bits that lead
 // to it, and its centre-of-mass transform relative to the query's base offset.
 struct HitSide2D {
@@ -246,9 +209,8 @@ const JPH::Shape *get_leaf_inner_shape(const Leaf2D &p_leaf) {
 }
 
 // Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. Faces are collected only without
-// motion (the motion shape has no faces). Jolt sweeps convex shapes only, so a concave query shape is swept the other
-// way round: the leaf's convex shape moves by -p_motion against it, as GodotCollisionSolver2D swaps the shapes. Two
-// concave shapes never collide in a sweep, in Godot neither. Every hit is kept in the XY plane (PlanarCollector2D).
+// motion (the motion shape has no faces). A concave query shape is not swept: with a motion it collides with
+// nothing, as in Godot, whose cast_motion gives 1.0/1.0 for it. Every hit is kept in the XY plane (PlanarCollector2D).
 void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, bool p_collect_faces, const Leaf2D &p_leaf, JPH::CollideShapeCollector &r_collector) {
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = p_margin;
@@ -283,23 +245,7 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 
 		PlanarCollector2D planar_collector(query_side, leaf_side, r_collector);
 		p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
-		return;
 	}
-
-	if (leaf_shape->GetType() != JPH::EShapeType::Convex) {
-		return;
-	}
-
-	const JPH::RMat44 leaf_transform_com = p_leaf.transformed_shape.GetCenterOfMassTransform();
-
-	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*leaf_shape));
-	motion_shape.set_motion(leaf_transform_com.Multiply3x3Transposed(-p_motion));
-	leaf_side.shape = &motion_shape;
-
-	// The hits are (leaf, query shape) here: made planar in that order, then reversed.
-	ReversedCollector2D reversed_collector(p_leaf.transformed_shape.mBodyID, -p_motion, r_collector);
-	PlanarCollector2D planar_collector(leaf_side, query_side, reversed_collector);
-	JPH::CollisionDispatch::sCollideShapeVsShape(&motion_shape, p_query.shape, leaf_side.scale, p_query.scale, leaf_side.transform_com, query_side.transform_com, p_leaf.transformed_shape.mSubShapeIDCreator, JPH::SubShapeIDCreator(), settings, planar_collector);
 }
 
 bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
@@ -985,6 +931,11 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 		}
 
 		if (!make_query_shape(*body_shape.shape, body_transform * body_shape.transform, query)) {
+			continue;
+		}
+
+		// Concave shapes are not swept; they let the body pass, as in Godot.
+		if (!query.convex) {
 			continue;
 		}
 
