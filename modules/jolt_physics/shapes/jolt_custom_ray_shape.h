@@ -78,7 +78,7 @@ public:
 
 	virtual JPH::Vec3 GetSurfaceNormal(const JPH::SubShapeID &p_sub_shape_id, JPH::Vec3Arg p_local_surface_position) const override { return JPH::Vec3::sAxisZ(); }
 
-	virtual void GetSubmergedVolume(JPH::Mat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, const JPH::Plane &p_surface, float &p_total_volume, float &p_submerged_volume, JPH::Vec3 &p_center_of_buoyancy JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg p_base_offset)) const override {
+	virtual void GetSubmergedVolume(JPH::Mat44Arg, JPH::Vec3Arg, const JPH::Plane &, float &p_total_volume, float &p_submerged_volume, JPH::Vec3 &p_center_of_buoyancy JPH_IF_DEBUG_RENDERER(, JPH::RVec3Arg)) const override {
 		p_total_volume = 0.0f;
 		p_submerged_volume = 0.0f;
 		p_center_of_buoyancy = JPH::Vec3::sZero();
@@ -88,13 +88,13 @@ public:
 	virtual void Draw(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg p_center_of_mass_transform, JPH::Vec3Arg p_scale, JPH::ColorArg p_color, bool p_use_material_colors, bool p_draw_wireframe) const override;
 #endif
 
-	virtual bool CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::RayCastResult &p_hit) const override { return false; }
+	virtual bool CastRay(const JPH::RayCast &, const JPH::SubShapeIDCreator &, JPH::RayCastResult &) const override { return false; }
 
-	virtual void CastRay([[maybe_unused]] const JPH::RayCast &p_ray, [[maybe_unused]] const JPH::RayCastSettings &p_ray_cast_settings, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CastRayCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
+	virtual void CastRay(const JPH::RayCast &, const JPH::RayCastSettings &, const JPH::SubShapeIDCreator &, JPH::CastRayCollector &, const JPH::ShapeFilter & = JPH::ShapeFilter()) const override {}
 
-	virtual void CollidePoint([[maybe_unused]] JPH::Vec3Arg p_point, [[maybe_unused]] const JPH::SubShapeIDCreator &p_sub_shape_id_creator, [[maybe_unused]] JPH::CollidePointCollector &p_collector, [[maybe_unused]] const JPH::ShapeFilter &p_shape_filter = JPH::ShapeFilter()) const override {}
+	virtual void CollidePoint(JPH::Vec3Arg, const JPH::SubShapeIDCreator &, JPH::CollidePointCollector &, const JPH::ShapeFilter & = JPH::ShapeFilter()) const override {}
 
-	virtual void CollideSoftBodyVertices([[maybe_unused]] JPH::Mat44Arg p_center_of_mass_transform, [[maybe_unused]] JPH::Vec3Arg p_scale, [[maybe_unused]] const JPH::CollideSoftBodyVertexIterator &p_vertices, [[maybe_unused]] JPH::uint p_num_vertices, [[maybe_unused]] int p_colliding_shape_index) const override {}
+	virtual void CollideSoftBodyVertices(JPH::Mat44Arg, JPH::Vec3Arg, const JPH::CollideSoftBodyVertexIterator &, JPH::uint, int) const override {}
 
 	virtual JPH::Shape::Stats GetStats() const override { return JPH::Shape::Stats(sizeof(*this), 0); }
 

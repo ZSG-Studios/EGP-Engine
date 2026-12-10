@@ -144,7 +144,7 @@ public:
 
 	virtual bool reports_contacts() const = 0;
 
-	virtual void pre_step([[maybe_unused]] float p_step) {}
+	virtual void pre_step(float) {}
 
 	String to_string() const;
 };

@@ -96,7 +96,7 @@ void JoltSpace3D::_pre_step(float p_step) {
 	physics_system->SetBodyActivationListener(body_activation_listener);
 }
 
-void JoltSpace3D::_post_step([[maybe_unused]] float p_step) {
+void JoltSpace3D::_post_step(float) {
 	// We only want a listener during the step, as it will otherwise be called when pending bodies are flushed, which causes issues (e.g. GH-115322).
 	physics_system->SetBodyActivationListener(nullptr);
 
@@ -264,7 +264,7 @@ double JoltSpace3D::get_param(PS3DE::SpaceParameter p_param) const {
 	}
 }
 
-void JoltSpace3D::set_param(PS3DE::SpaceParameter p_param, [[maybe_unused]] double p_value) {
+void JoltSpace3D::set_param(PS3DE::SpaceParameter p_param, double) {
 	switch (p_param) {
 		case PS3DE::SPACE_PARAM_CONTACT_RECYCLE_RADIUS: {
 			WARN_PRINT("Space-specific contact recycle radius is not supported when using Jolt Physics. Any such value will be ignored.");
