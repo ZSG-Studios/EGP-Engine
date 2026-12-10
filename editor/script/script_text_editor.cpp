@@ -718,7 +718,7 @@ void ScriptTextEditor::_open_picker() {
 	inline_color_popup->popup();
 }
 
-void ScriptTextEditor::_picker_color_changed(const Color &p_color) {
+void ScriptTextEditor::_picker_color_changed(const Color &) {
 	_update_color_constructor_options();
 	_update_color_text();
 }
@@ -1995,11 +1995,11 @@ void ScriptTextEditor::clear_breakpoints() {
 	code_editor->get_text_editor()->clear_breakpointed_lines();
 }
 
-Variant ScriptTextEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant ScriptTextEditor::get_drag_data_fw(const Point2 &, Control *) {
 	return Variant();
 }
 
-bool ScriptTextEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool ScriptTextEditor::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	if (d.has("type") &&
 			(String(d["type"]) == "resource" ||
@@ -2134,7 +2134,7 @@ String ScriptTextEditor::_get_dropped_resource_as_exported_member(const Ref<Reso
 	return vformat("@export var %s: %s", variable_name, class_name);
 }
 
-void ScriptTextEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void ScriptTextEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	Dictionary d = p_data;
 
 	CodeEdit *te = code_editor->get_text_editor();

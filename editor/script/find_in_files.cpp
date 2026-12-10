@@ -930,7 +930,7 @@ void FindInFilesResultsPanel::_remove_result(TreeItem *p_item) {
 	_update_matches_text();
 }
 
-void FindInFilesResultsPanel::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void FindInFilesResultsPanel::update_layout(EditorDock::DockLayout, int p_slot) {
 	results_display->set_scroll_hint_mode(p_slot == EditorDock::DOCK_SLOT_BOTTOM ? Tree::SCROLL_HINT_MODE_BOTH : Tree::SCROLL_HINT_MODE_TOP);
 }
 
@@ -1276,7 +1276,7 @@ void FindInFilesResultsPanel::replace_all() {
 	}
 }
 
-void FindInFilesResultsPanel::_on_button_clicked(TreeItem *p_item, int p_column, int p_id, int p_mouse_button_index) {
+void FindInFilesResultsPanel::_on_button_clicked(TreeItem *p_item, int, int p_id, int) {
 	const String file_path = p_item->get_metadata(0);
 
 	if (p_id == FIND_BUTTON_REPLACE) {

@@ -78,7 +78,7 @@ public:
 	virtual bool is_unsaved() = 0;
 	virtual void tag_saved_version();
 
-	virtual void add_syntax_highlighter(Ref<EditorSyntaxHighlighter> p_highlighter) {}
+	virtual void add_syntax_highlighter([[maybe_unused]] Ref<EditorSyntaxHighlighter> p_highlighter) {}
 	virtual Control *get_base_editor() const { return nullptr; }
 };
 

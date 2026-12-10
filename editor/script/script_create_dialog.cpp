@@ -309,12 +309,12 @@ String ScriptCreateDialog::_validate_path(const String &p_path, bool p_file_must
 	return lang->validate_path(p);
 }
 
-void ScriptCreateDialog::_parent_name_changed(const String &p_parent) {
+void ScriptCreateDialog::_parent_name_changed(const String &) {
 	is_parent_name_valid = _validate_parent(parent_name->get_text());
 	validation_panel->update();
 }
 
-void ScriptCreateDialog::_template_changed(int p_template) {
+void ScriptCreateDialog::_template_changed(int) {
 	const ScriptLanguage::ScriptTemplate &sinfo = _get_current_template();
 	// Update last used dictionaries
 	if (is_using_templates && !parent_name->get_text().begins_with("\"res:")) {

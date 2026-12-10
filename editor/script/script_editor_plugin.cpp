@@ -97,7 +97,7 @@ void ScriptEditorQuickOpen::popup_dialog(const Vector<String> &p_functions, bool
 	_update_search();
 }
 
-void ScriptEditorQuickOpen::_text_changed(const String &p_newtext) {
+void ScriptEditorQuickOpen::_text_changed(const String &) {
 	_update_search();
 }
 
@@ -193,7 +193,7 @@ void DocumentList::_notification(int p_what) {
 	}
 }
 
-Variant DocumentList::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant DocumentList::get_drag_data_fw(const Point2 &, Control *) {
 	Node *cur_node = document_editor_container->tab_container->get_current_tab_control();
 	if (cur_node == nullptr) {
 		return Variant();
@@ -233,7 +233,7 @@ Variant DocumentList::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
 	return drag_data;
 }
 
-bool DocumentList::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool DocumentList::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	const String type = d.get("type", "");
 
@@ -343,7 +343,7 @@ void DocumentList::_document_selected(int p_index) {
 	document_editor_container->_go_to_tab(item_list->get_item_metadata(p_index), true);
 }
 
-void DocumentList::_document_clicked(int p_index, Vector2 p_local_mouse_pos, MouseButton p_mouse_button_index) {
+void DocumentList::_document_clicked(int p_index, Vector2, MouseButton p_mouse_button_index) {
 	if (p_mouse_button_index == MouseButton::MIDDLE) {
 		_document_selected(p_index);
 		document_editor_container->_menu_option(DocumentEditorContainer::FILE_MENU_CLOSE);
@@ -869,7 +869,7 @@ DocumentOutline::DocumentOutline(DocumentEditorContainer *p_document_editor_cont
 
 /*** SCRIPT EDITOR ******/
 
-String DocumentEditorContainer::_get_debug_tooltip(const String &p_text, Node *p_se) {
+String DocumentEditorContainer::_get_debug_tooltip(const String &p_text, Node *) {
 	if (EDITOR_GET("text_editor/behavior/documentation/enable_tooltips")) {
 		return String();
 	}
@@ -1329,7 +1329,7 @@ void DocumentEditorContainer::_close_current_tab(bool p_save) {
 	_close_tab(tab_container->get_current_tab(), p_save);
 }
 
-void DocumentEditorContainer::_close_discard_current_tab(const String &p_str) {
+void DocumentEditorContainer::_close_discard_current_tab(const String &) {
 	ScriptEditorBase *seb = _get_current_editor();
 	if (seb) {
 		Ref<Script> scr = seb->get_edited_resource();
@@ -1417,7 +1417,7 @@ void DocumentEditorContainer::_ask_close_current_unsaved_tab(ScriptEditorBase *p
 	erase_tab_confirm->popup_centered();
 }
 
-void DocumentEditorContainer::_resave_scripts(const String &p_str) {
+void DocumentEditorContainer::_resave_scripts(const String &) {
 	apply_scripts();
 
 	for (int i = 0; i < tab_container->get_tab_count(); i++) {
@@ -4342,7 +4342,7 @@ void ScriptEditor::focus_script_editor(const Ref<Resource> &p_for_resource) {
 	}
 }
 
-void ScriptEditor::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void ScriptEditor::update_layout(EditorDock::DockLayout p_layout, int) {
 	begin_bulk_theme_override();
 	if (p_layout == DOCK_LAYOUT_FLOATING) {
 		remove_theme_constant_override("margin_left");
