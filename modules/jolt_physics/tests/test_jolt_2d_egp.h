@@ -34,6 +34,7 @@
 #include "../2d/spaces/jolt_physics_direct_space_state_2d.h"
 #include "test_jolt_2d_helpers.h"
 
+#include "core/crypto/crypto_core.h"
 #include "core/object/callable_mp.h"
 #include "core/os/thread.h"
 #include "core/string/print_string.h"
@@ -258,6 +259,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 	scope.step(10);
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 	scope.step(10);
 	const uint64_t hash_before = jolt->space_get_state_hash(scope.space);
 
@@ -315,9 +317,34 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
 	}
 
+	SUBCASE("An object refuses its part after Jolt's part is written") {
+		// A snapshot that passes the checksum and the stamp, with the first object's body ID in the object section changed:
+		// Jolt's state is written before the object section is read, and must be put back.
+		constexpr int64_t HEADER_SIZE = 40;
+		constexpr int64_t CHECKSUM_SIZE = 8;
+		PackedByteArray tampered = snapshot;
+		uint8_t *data = tampered.ptrw();
+
+		uint64_t jolt_size = 0;
+		memcpy(&jolt_size, data + 24, sizeof(jolt_size));
+		REQUIRE(HEADER_SIZE + static_cast<int64_t>(jolt_size) + 4 <= tampered.size() - CHECKSUM_SIZE);
+		data[HEADER_SIZE + static_cast<int64_t>(jolt_size)] ^= 0x01;
+
+		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
+		unsigned char digest[32];
+		REQUIRE(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK);
+		memcpy(data + checksum_at, digest, CHECKSUM_SIZE);
+
+		ERR_PRINT_OFF;
+		CHECK_FALSE(jolt->space_restore(scope.space, tampered));
+		ERR_PRINT_ON;
+
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
+	}
+
 	SUBCASE("The same topology restores") {
 		CHECK(jolt->space_restore(scope.space, snapshot));
-		CHECK(jolt->space_get_state_hash(scope.space) != hash_before);
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 	}
 
 	scope.server->free_rid(area);

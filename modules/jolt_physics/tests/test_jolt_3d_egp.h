@@ -32,6 +32,7 @@
 
 #include "../jolt_physics_server_3d.h"
 
+#include "core/crypto/crypto_core.h"
 #include "core/object/callable_mp.h"
 #include "core/os/thread.h"
 #include "core/string/print_string.h"
@@ -189,10 +190,27 @@ inline void count_state_sync(const Variant &) {
 	state_sync_calls++;
 }
 
+// An area with its own gravity, where the spheres of `build_rollback_scene` pass through.
+inline RID add_rollback_area(ServerScope &p_scope) {
+	const RID area = p_scope.server->area_create();
+	p_scope.server->area_add_shape(area, p_scope.box(Vector3(real_t(1.5), real_t(5.0), real_t(2.0))));
+	p_scope.server->area_set_transform(area, Transform3D(Basis(), Vector3(real_t(-1.5), real_t(3.0), real_t(0.0))));
+	p_scope.server->area_set_param(area, PS3DE::AREA_PARAM_GRAVITY_OVERRIDE_MODE, PS3DE::AREA_SPACE_OVERRIDE_REPLACE);
+	p_scope.server->area_set_param(area, PS3DE::AREA_PARAM_GRAVITY, real_t(2.0));
+	p_scope.server->area_set_monitor_callback(area, callable_mp_static(&count_area_monitor));
+	p_scope.server->area_set_space(area, p_scope.space);
+	return area;
+}
+
 // A floor, a stack of boxes, a few spheres thrown at it and an area with its own gravity that the spheres pass
-// through, with Earth gravity and Godot's default damping.
-inline LocalVector<RID> build_rollback_scene(ServerScope &p_scope, RID &r_area) {
+// through, with Earth gravity and Godot's default damping. With `p_area_first` the area is made before the bodies, so
+// its body ID comes first, while a snapshot holds the bodies first.
+inline LocalVector<RID> build_rollback_scene(ServerScope &p_scope, RID &r_area, bool p_area_first = false) {
 	p_scope.set_default_area(Vector3(0, -1, 0), real_t(9.8), real_t(0.1), real_t(0.1));
+
+	if (p_area_first) {
+		r_area = add_rollback_area(p_scope);
+	}
 
 	const RID floor_shape = p_scope.box(Vector3(50, 1, 50));
 	p_scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(0, -1, 0)), floor_shape);
@@ -212,23 +230,27 @@ inline LocalVector<RID> build_rollback_scene(ServerScope &p_scope, RID &r_area) 
 		bodies.push_back(sphere);
 	}
 
-	r_area = p_scope.server->area_create();
-	p_scope.server->area_add_shape(r_area, p_scope.box(Vector3(real_t(1.5), real_t(5.0), real_t(2.0))));
-	p_scope.server->area_set_transform(r_area, Transform3D(Basis(), Vector3(real_t(-1.5), real_t(3.0), real_t(0.0))));
-	p_scope.server->area_set_param(r_area, PS3DE::AREA_PARAM_GRAVITY_OVERRIDE_MODE, PS3DE::AREA_SPACE_OVERRIDE_REPLACE);
-	p_scope.server->area_set_param(r_area, PS3DE::AREA_PARAM_GRAVITY, real_t(2.0));
-	p_scope.server->area_set_monitor_callback(r_area, callable_mp_static(&count_area_monitor));
-	p_scope.server->area_set_space(r_area, p_scope.space);
+	if (!p_area_first) {
+		r_area = add_rollback_area(p_scope);
+	}
 
 	return bodies;
 }
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly, and the restore fires nothing") {
+	bool area_first = false;
+	SUBCASE("The area made after the bodies") {
+		area_first = false;
+	}
+	SUBCASE("The area made before the bodies, so its body ID comes first") {
+		area_first = true;
+	}
+
 	ServerScope scope;
 	JoltPhysicsServer3D *jolt = jolt_server();
 
 	RID area;
-	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
+	const LocalVector<RID> bodies = build_rollback_scene(scope, area, area_first);
 	for (const RID &body : bodies) {
 		scope.server->body_set_state_sync_callback(body, callable_mp_static(&count_state_sync));
 	}
@@ -273,6 +295,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of anoth
 	scope.step(10);
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 	scope.step(10);
 	const uint64_t hash_before = jolt->space_get_state_hash(scope.space);
 
@@ -330,9 +353,34 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of anoth
 		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
 	}
 
+	SUBCASE("An object refuses its part after Jolt's part is written") {
+		// A snapshot that passes the checksum and the stamp, with the first object's body ID in the object section changed:
+		// Jolt's state is written before the object section is read, and must be put back.
+		constexpr int64_t HEADER_SIZE = 40;
+		constexpr int64_t CHECKSUM_SIZE = 8;
+		PackedByteArray tampered = snapshot;
+		uint8_t *data = tampered.ptrw();
+
+		uint64_t jolt_size = 0;
+		memcpy(&jolt_size, data + 24, sizeof(jolt_size));
+		REQUIRE(HEADER_SIZE + static_cast<int64_t>(jolt_size) + 4 <= tampered.size() - CHECKSUM_SIZE);
+		data[HEADER_SIZE + static_cast<int64_t>(jolt_size)] ^= 0x01;
+
+		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
+		unsigned char digest[32];
+		REQUIRE(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK);
+		memcpy(data + checksum_at, digest, CHECKSUM_SIZE);
+
+		ERR_PRINT_OFF;
+		CHECK_FALSE(jolt->space_restore(scope.space, tampered));
+		ERR_PRINT_ON;
+
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
+	}
+
 	SUBCASE("The same topology restores") {
 		CHECK(jolt->space_restore(scope.space, snapshot));
-		CHECK(jolt->space_get_state_hash(scope.space) != hash_before);
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 	}
 
 	scope.server->free_rid(area);
