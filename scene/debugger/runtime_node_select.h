@@ -211,7 +211,7 @@ private:
 	bool _get_selection_ci_callback(Array r_selection);
 	Transform2D _global_transform_callback() const;
 	Point2 _local_mouse_pos_callback() const;
-	bool _plugin_input_callback(const Ref<InputEvent> &p_event) { return false; }
+	bool _plugin_input_callback([[maybe_unused]] const Ref<InputEvent> &p_event) { return false; }
 
 	void _box_selected_ci(const Array &p_nodes);
 

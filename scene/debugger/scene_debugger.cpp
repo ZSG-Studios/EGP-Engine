@@ -203,7 +203,7 @@ void SceneDebugger::_on_window_size_changed() {
 	_msg_window_request_size(Array());
 }
 
-void SceneDebugger::_on_output_max_linear_value_changed(float max_linear_value) {
+void SceneDebugger::_on_output_max_linear_value_changed(float) {
 	_msg_hdr_output_request_state(Array());
 }
 
@@ -212,7 +212,7 @@ Error SceneDebugger::_msg_setup_scene(const Array &p_args) {
 	return OK;
 }
 
-Error SceneDebugger::_msg_setup_game_view(const Array &p_args) {
+Error SceneDebugger::_msg_setup_game_view(const Array &) {
 	Window *root = SceneTree::get_singleton()->get_root();
 	root->connect("size_changed", callable_mp_static(SceneDebugger::_on_window_size_changed));
 	root->connect("output_max_linear_value_changed", callable_mp_static(SceneDebugger::_on_output_max_linear_value_changed));
@@ -220,7 +220,7 @@ Error SceneDebugger::_msg_setup_game_view(const Array &p_args) {
 	return OK;
 }
 
-Error SceneDebugger::_msg_request_scene_tree(const Array &p_args) {
+Error SceneDebugger::_msg_request_scene_tree(const Array &) {
 	LiveEditor::get_singleton()->_send_tree();
 	return OK;
 }
@@ -275,7 +275,7 @@ Error SceneDebugger::_msg_inspect_object(const Array &p_args) {
 }
 #endif // DISABLE_DEPRECATED
 
-Error SceneDebugger::_msg_clear_selection(const Array &p_args) {
+Error SceneDebugger::_msg_clear_selection(const Array &) {
 	RuntimeNodeSelect::get_singleton()->_clear_selection();
 	return OK;
 }
@@ -288,7 +288,7 @@ Error SceneDebugger::_msg_suspend_changed(const Array &p_args) {
 	return OK;
 }
 
-Error SceneDebugger::_msg_next_frame(const Array &p_args) {
+Error SceneDebugger::_msg_next_frame(const Array &) {
 	_next_frame();
 	return OK;
 }
@@ -307,14 +307,14 @@ Error SceneDebugger::_msg_debug_mute_audio(const Array &p_args) {
 	return OK;
 }
 
-Error SceneDebugger::_msg_window_request_size(const Array &p_args) {
+Error SceneDebugger::_msg_window_request_size(const Array &) {
 	Array size;
 	size.append(SceneTree::get_singleton()->get_root()->get_size());
 	EngineDebugger::get_singleton()->send_message("game_view:window_size", size);
 	return OK;
 }
 
-Error SceneDebugger::_msg_hdr_output_request_state(const Array &p_args) {
+Error SceneDebugger::_msg_hdr_output_request_state(const Array &) {
 	DisplayServer *ds = DisplayServer::get_singleton();
 	bool renderer_supports_hdr_output = false;
 #if defined(RD_ENABLED)
@@ -337,7 +337,7 @@ Error SceneDebugger::_msg_hdr_output_request_state(const Array &p_args) {
 	return OK;
 }
 
-Error SceneDebugger::_msg_hdr_output_toggle_requested(const Array &p_args) {
+Error SceneDebugger::_msg_hdr_output_toggle_requested(const Array &) {
 	DisplayServer *ds = DisplayServer::get_singleton();
 	ds->window_request_hdr_output(!ds->window_is_hdr_output_requested());
 	return OK;
@@ -582,7 +582,7 @@ Error SceneDebugger::_msg_runtime_node_select_set_prefer_group(const Array &p_ar
 }
 
 #ifndef _2D_DISABLED
-Error SceneDebugger::_msg_runtime_node_select_reset_camera_2d(const Array &p_args) {
+Error SceneDebugger::_msg_runtime_node_select_reset_camera_2d(const Array &) {
 	RuntimeNodeSelect::get_singleton()->_reset_camera_2d();
 	return OK;
 }
@@ -600,7 +600,7 @@ Error SceneDebugger::_msg_transform_camera_2d(const Array &p_args) {
 #endif // _2D_DISABLED
 
 #ifndef _3D_DISABLED
-Error SceneDebugger::_msg_runtime_node_select_reset_camera_3d(const Array &p_args) {
+Error SceneDebugger::_msg_runtime_node_select_reset_camera_3d(const Array &) {
 	RuntimeNodeSelect::get_singleton()->_reset_camera_3d();
 	return OK;
 }
@@ -685,7 +685,7 @@ Error SceneDebugger::_msg_report_window_focused(const Array &p_args) {
 
 HashMap<String, SceneDebugger::ParseMessageFunc> SceneDebugger::message_handlers;
 
-Error SceneDebugger::parse_message(void *p_user, const String &p_msg, const Array &p_args, bool &r_captured) {
+Error SceneDebugger::parse_message(void *, const String &p_msg, const Array &p_args, bool &r_captured) {
 	ERR_FAIL_NULL_V(SceneTree::get_singleton(), ERR_UNCONFIGURED);
 	ERR_FAIL_NULL_V(LiveEditor::get_singleton(), ERR_UNCONFIGURED);
 	ERR_FAIL_NULL_V(RuntimeNodeSelect::get_singleton(), ERR_UNCONFIGURED);
@@ -1307,7 +1307,7 @@ void LiveEditor::_remove_and_keep_node_func(const NodePath &p_at, ObjectID p_kee
 	}
 }
 
-void LiveEditor::_restore_node_func(ObjectID p_id, const NodePath &p_at, int p_at_pos) {
+void LiveEditor::_restore_node_func(ObjectID p_id, const NodePath &p_at, int) {
 	SceneTree *scene_tree = SceneTree::get_singleton();
 	if (!scene_tree) {
 		return;

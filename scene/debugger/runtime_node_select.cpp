@@ -1483,7 +1483,7 @@ void RuntimeNodeSelect::_set_prefer_group(bool p_enabled) {
 	prefer_group_selection = p_enabled;
 }
 
-void RuntimeNodeSelect::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void RuntimeNodeSelect::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	Vector2 scroll = p_scroll_vec / SceneTree::get_singleton()->get_root()->get_screen_transform().get_scale();
 	view_2d_offset.x -= scroll.x / view_2d_zoom;
 	view_2d_offset.y -= scroll.y / view_2d_zoom;
@@ -1494,7 +1494,7 @@ void RuntimeNodeSelect::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_ev
 }
 
 // A very shallow copy of the same function inside CanvasItemEditor.
-void RuntimeNodeSelect::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent> p_event) {
+void RuntimeNodeSelect::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent>) {
 	real_t prev_zoom = view_2d_zoom;
 	view_2d_zoom = CLAMP(view_2d_zoom * p_zoom_factor, VIEW_2D_MIN_ZOOM, VIEW_2D_MAX_ZOOM);
 
@@ -1797,7 +1797,7 @@ void RuntimeNodeSelect::_box_selected_ci(const Array &p_selection) {
 }
 
 #ifdef TOOLS_ENABLED
-void RuntimeNodeSelect::_save_canvas_state_requested(const Array &p_selection, bool p_save_bones) {
+void RuntimeNodeSelect::_save_canvas_state_requested(const Array &p_selection, bool) {
 	for (const Variant &var : p_selection) {
 		CanvasItem *ci = Object::cast_to<CanvasItem>(var);
 		ObjectID id = ci->get_instance_id();
@@ -1806,7 +1806,7 @@ void RuntimeNodeSelect::_save_canvas_state_requested(const Array &p_selection, b
 	}
 }
 
-void RuntimeNodeSelect::_restore_canvas_state_requested(const Array &p_selection, bool p_restore_bones) {
+void RuntimeNodeSelect::_restore_canvas_state_requested(const Array &p_selection, bool) {
 	for (const Variant &var : p_selection) {
 		CanvasItem *ci = Object::cast_to<CanvasItem>(var);
 		ObjectID id = ci->get_instance_id();
@@ -1815,7 +1815,7 @@ void RuntimeNodeSelect::_restore_canvas_state_requested(const Array &p_selection
 	}
 }
 
-void RuntimeNodeSelect::_commit_canvas_state_requested(const Array &p_selection, const String &p_message, bool p_restore_bones) {
+void RuntimeNodeSelect::_commit_canvas_state_requested(const Array &p_selection, const String &p_message, bool) {
 	Dictionary ids;
 
 	for (const Variant &var : p_selection) {
