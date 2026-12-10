@@ -47,7 +47,7 @@ struct LocalDebugger::ScriptsProfiler {
 	uint64_t idle_accum = 0;
 	Vector<ScriptLanguage::ProfilingInfo> pinfo;
 
-	void toggle(bool p_enable, const Array &p_opts) {
+	void toggle(bool p_enable, const Array &) {
 		if (p_enable) {
 			for (int i = 0; i < ScriptServer::get_language_count(); i++) {
 				ScriptServer::get_language(i)->profiling_start();
@@ -63,7 +63,7 @@ struct LocalDebugger::ScriptsProfiler {
 		}
 	}
 
-	void tick(double p_frame_time, double p_process_time, double p_physics_time, double p_physics_frame_time) {
+	void tick(double p_frame_time, double, double, double) {
 		frame_time = p_frame_time;
 		_print_frame_data(false);
 	}
@@ -116,7 +116,7 @@ struct LocalDebugger::ScriptsProfiler {
 	}
 };
 
-void LocalDebugger::debug(bool p_can_continue, bool p_is_error_breakpoint) {
+void LocalDebugger::debug(bool, bool p_is_error_breakpoint) {
 	if (script_debugger->is_ignoring_error_breaks() && p_is_error_breakpoint) {
 		return;
 	}
@@ -367,7 +367,7 @@ Pair<String, int> LocalDebugger::to_breakpoint(const String &p_line) {
 	return breakpoint;
 }
 
-void LocalDebugger::send_message(const String &p_message, const Array &p_args) {
+void LocalDebugger::send_message(const String &, const Array &) {
 	// This needs to be cleaned up entirely.
 	// print_line("MESSAGE: '" + p_message + "' - " + String(Variant(p_args)));
 }

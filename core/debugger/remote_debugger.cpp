@@ -50,9 +50,9 @@ class RemoteDebugger::PerformanceProfiler : public EngineProfiler {
 	uint64_t last_monitor_modification_time = 0;
 
 public:
-	void toggle(bool p_enable, const Array &p_opts) override {}
-	void add(const Array &p_data) override {}
-	void tick(double p_frame_time, double p_process_time, double p_physics_time, double p_physics_frame_time) override {
+	void toggle(bool, const Array &) override {}
+	void add(const Array &) override {}
+	void tick(double, double, double, double) override {
 		if (!performance) {
 			return;
 		}
@@ -267,7 +267,7 @@ void RemoteDebugger::send_message(const String &p_message, const Array &p_args) 
 	}
 }
 
-void RemoteDebugger::send_error(const String &p_func, const String &p_file, int p_line, const String &p_err, const String &p_descr, bool p_editor_notify, ErrorHandlerType p_type) {
+void RemoteDebugger::send_error(const String &p_func, const String &p_file, int p_line, const String &p_err, const String &p_descr, bool, ErrorHandlerType p_type) {
 	ErrorMessage oe;
 	oe.error = p_err;
 	oe.error_descr = p_descr;
