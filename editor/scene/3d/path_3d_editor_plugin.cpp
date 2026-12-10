@@ -1217,7 +1217,7 @@ int Path3DGizmoPlugin::subgizmos_intersect_ray(const EditorNode3DGizmo *p_gizmo,
 	return ret;
 }
 
-Vector<int> Path3DGizmoPlugin::subgizmos_intersect_frustum(const EditorNode3DGizmo *p_gizmo, const Camera3D *p_camera, const Vector<Plane> &p_frustum) const {
+Vector<int> Path3DGizmoPlugin::subgizmos_intersect_frustum(const EditorNode3DGizmo *p_gizmo, const Camera3D *, const Vector<Plane> &p_frustum) const {
 	Vector<int> contained_points;
 
 	Path3D *path = Object::cast_to<Path3D>(p_gizmo->get_node_3d());

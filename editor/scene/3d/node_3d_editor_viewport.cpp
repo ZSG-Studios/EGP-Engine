@@ -5855,7 +5855,7 @@ bool Node3DEditorViewport::_cyclical_dependency_exists(const String &p_target_sc
 	return false;
 }
 
-bool Node3DEditorViewport::_create_instance(Node *p_parent, const String &p_path, const Point2 &p_point) {
+bool Node3DEditorViewport::_create_instance(Node *p_parent, const String &p_path, const Point2 &) {
 	Ref<Resource> res = ResourceLoader::load(p_path);
 	ERR_FAIL_COND_V(res.is_null(), false);
 
@@ -5934,7 +5934,7 @@ bool Node3DEditorViewport::_create_instance(Node *p_parent, const String &p_path
 	return true;
 }
 
-bool Node3DEditorViewport::_create_audio_node(Node *p_parent, const String &p_path, const Point2 &p_point) {
+bool Node3DEditorViewport::_create_audio_node(Node *p_parent, const String &p_path, const Point2 &) {
 	Ref<AudioStream> audio = ResourceLoader::load(p_path);
 	ERR_FAIL_COND_V(audio.is_null(), false);
 
@@ -5974,7 +5974,7 @@ bool Node3DEditorViewport::_create_audio_node(Node *p_parent, const String &p_pa
 	return true;
 }
 
-bool Node3DEditorViewport::_create_script_node(Node *p_parent, const String &p_path, const Point2 &p_point) {
+bool Node3DEditorViewport::_create_script_node(Node *p_parent, const String &p_path, const Point2 &) {
 	Ref<Script> script = ResourceLoader::load(p_path);
 	if (script.is_null()) {
 		return false;
@@ -6102,7 +6102,7 @@ void Node3DEditorViewport::_show_tooltip(const String &p_title, const String &p_
 	tooltip_panel->show();
 }
 
-bool Node3DEditorViewport::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+bool Node3DEditorViewport::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	if (previewing) {
 		return false;
 	}
@@ -6878,7 +6878,7 @@ void Node3DEditorViewport::_set_lock_view_rotation(bool p_lock_rotation) {
 	}
 }
 
-void Node3DEditorViewport::_add_advanced_debug_draw_mode_item(PopupMenu *p_popup, const String &p_name, int p_value, SupportedRenderingMethods p_rendering_methods, const String &p_tooltip) {
+void Node3DEditorViewport::_add_advanced_debug_draw_mode_item(PopupMenu *, const String &p_name, int p_value, SupportedRenderingMethods p_rendering_methods, const String &p_tooltip) {
 	display_submenu->add_radio_check_item(p_name, p_value);
 	Array item_data = { p_rendering_methods, p_tooltip };
 	display_submenu->set_item_metadata(-1, item_data); // Tooltip is assigned in NOTIFICATION_TRANSLATION_CHANGED.

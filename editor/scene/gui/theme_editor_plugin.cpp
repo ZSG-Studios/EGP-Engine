@@ -395,7 +395,7 @@ void ThemeItemImportTree::_toggle_type_items(bool p_collapse) {
 	}
 }
 
-void ThemeItemImportTree::_filter_text_changed(const String &p_value) {
+void ThemeItemImportTree::_filter_text_changed(const String &) {
 	_update_items_tree();
 }
 
@@ -554,7 +554,7 @@ void ThemeItemImportTree::_tree_item_edited() {
 	updating_tree = false;
 }
 
-void ThemeItemImportTree::_check_propagated_to_tree_item(Object *p_obj, int p_column) {
+void ThemeItemImportTree::_check_propagated_to_tree_item(Object *p_obj, int) {
 	TreeItem *item = Object::cast_to<TreeItem>(p_obj);
 	// Skip "category" tree items by checking for children.
 	if (item && !item->get_first_child()) {
@@ -1452,7 +1452,7 @@ void ThemeItemEditorDialog::_edited_type_edited() {
 	ur->commit_action();
 }
 
-void ThemeItemEditorDialog::_edited_type_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void ThemeItemEditorDialog::_edited_type_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -1653,7 +1653,7 @@ void ThemeItemEditorDialog::_update_edit_item_tree(String p_item_type) {
 	}
 }
 
-void ThemeItemEditorDialog::_item_tree_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void ThemeItemEditorDialog::_item_tree_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -3237,7 +3237,7 @@ void ThemeTypeEditor::_item_add_cbk(int p_data_type, Control *p_control) {
 	_update_add_button("", le);
 }
 
-void ThemeTypeEditor::_item_add_lineedit_cbk(String p_value, int p_data_type, Control *p_control) {
+void ThemeTypeEditor::_item_add_lineedit_cbk(String, int p_data_type, Control *p_control) {
 	_item_add_cbk(p_data_type, p_control);
 }
 
@@ -3354,7 +3354,7 @@ void ThemeTypeEditor::_item_remove_cbk(int p_data_type, String p_item_name) {
 	ur->commit_action();
 }
 
-void ThemeTypeEditor::_item_rename_cbk(int p_data_type, String p_item_name, Control *p_control) {
+void ThemeTypeEditor::_item_rename_cbk(int, String p_item_name, Control *p_control) {
 	// Label
 	Object::cast_to<Label>(p_control->get_child(0))->hide();
 	// Label buttons
@@ -3422,11 +3422,11 @@ void ThemeTypeEditor::_item_rename_confirmed(int p_data_type, String p_item_name
 	ur->commit_action();
 }
 
-void ThemeTypeEditor::_item_rename_entered(String p_value, int p_data_type, String p_item_name, Control *p_control) {
+void ThemeTypeEditor::_item_rename_entered(String, int p_data_type, String p_item_name, Control *p_control) {
 	_item_rename_confirmed(p_data_type, p_item_name, p_control);
 }
 
-void ThemeTypeEditor::_item_rename_canceled(int p_data_type, String p_item_name, Control *p_control) {
+void ThemeTypeEditor::_item_rename_canceled(int, String, Control *p_control) {
 	// LineEdit
 	Object::cast_to<LineEdit>(p_control->get_child(1))->hide();
 	// LineEdit buttons
@@ -3464,7 +3464,7 @@ void ThemeTypeEditor::_font_size_item_changed(float p_value, String p_item_name)
 	ur->commit_action();
 }
 
-void ThemeTypeEditor::_edit_resource_item(Ref<Resource> p_resource, bool p_edit) {
+void ThemeTypeEditor::_edit_resource_item(Ref<Resource> p_resource, bool) {
 	EditorNode::get_singleton()->edit_resource(p_resource);
 }
 
@@ -4095,7 +4095,7 @@ void ThemeEditor::_preview_control_picked(String p_class_name) {
 	theme_type_editor->select_type(p_class_name);
 }
 
-bool ThemeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+bool ThemeEditor::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	const Dictionary d = p_data;
 	if (!d.has("type")) {
 		return false;
@@ -4114,7 +4114,7 @@ bool ThemeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data,
 	return false;
 }
 
-void ThemeEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void ThemeEditor::drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	Dictionary d = p_data;
 	Vector<String> files = d["files"];
 	const String &path = files[0];

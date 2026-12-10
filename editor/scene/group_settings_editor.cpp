@@ -95,7 +95,7 @@ void GroupSettingsEditor::_item_edited() {
 	}
 }
 
-void GroupSettingsEditor::_item_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void GroupSettingsEditor::_item_button_pressed(Object *p_item, int, int, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -178,7 +178,7 @@ void GroupSettingsEditor::_add_group() {
 	_add_group(group_name->get_text(), group_description->get_text());
 }
 
-void GroupSettingsEditor::_text_submitted(const String &p_text) {
+void GroupSettingsEditor::_text_submitted(const String &) {
 	if (!add_button->is_disabled()) {
 		_add_group();
 	}

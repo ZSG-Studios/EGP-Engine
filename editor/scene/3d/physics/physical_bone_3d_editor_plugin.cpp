@@ -36,7 +36,7 @@
 #include "editor/scene/3d/node_3d_editor_plugin.h"
 #include "scene/3d/physics/physical_bone_3d.h"
 
-void PhysicalBone3DEditor::_on_toggle_button_transform_joint(bool p_is_pressed) {
+void PhysicalBone3DEditor::_on_toggle_button_transform_joint(bool) {
 	_set_move_joint();
 }
 

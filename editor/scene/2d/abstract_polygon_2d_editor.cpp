@@ -85,22 +85,22 @@ int AbstractPolygon2DEditor::_get_polygon_count() const {
 	return 1;
 }
 
-Variant AbstractPolygon2DEditor::_get_polygon(int p_idx) const {
+Variant AbstractPolygon2DEditor::_get_polygon(int) const {
 	return _get_node()->get("polygon");
 }
 
-void AbstractPolygon2DEditor::_set_polygon(int p_idx, const Variant &p_polygon) const {
+void AbstractPolygon2DEditor::_set_polygon(int, const Variant &p_polygon) const {
 	_get_node()->set("polygon", p_polygon);
 }
 
-void AbstractPolygon2DEditor::_action_set_polygon(int p_idx, const Variant &p_previous, const Variant &p_polygon) {
+void AbstractPolygon2DEditor::_action_set_polygon(int, const Variant &p_previous, const Variant &p_polygon) {
 	Node2D *node = _get_node();
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->add_do_method(node, "set_polygon", p_polygon);
 	undo_redo->add_undo_method(node, "set_polygon", p_previous);
 }
 
-Vector2 AbstractPolygon2DEditor::_get_offset(int p_idx) const {
+Vector2 AbstractPolygon2DEditor::_get_offset(int) const {
 	return Vector2(0, 0);
 }
 

@@ -67,7 +67,7 @@ int LightOccluder2DEditor::_get_polygon_count() const {
 	}
 }
 
-Variant LightOccluder2DEditor::_get_polygon(int p_idx) const {
+Variant LightOccluder2DEditor::_get_polygon(int) const {
 	Ref<OccluderPolygon2D> occluder = node->get_occluder_polygon();
 	if (occluder.is_valid()) {
 		return occluder->get_polygon();
@@ -76,12 +76,12 @@ Variant LightOccluder2DEditor::_get_polygon(int p_idx) const {
 	}
 }
 
-void LightOccluder2DEditor::_set_polygon(int p_idx, const Variant &p_polygon) const {
+void LightOccluder2DEditor::_set_polygon(int, const Variant &p_polygon) const {
 	Ref<OccluderPolygon2D> occluder = _ensure_occluder();
 	occluder->set_polygon(p_polygon);
 }
 
-void LightOccluder2DEditor::_action_set_polygon(int p_idx, const Variant &p_previous, const Variant &p_polygon) {
+void LightOccluder2DEditor::_action_set_polygon(int, const Variant &p_previous, const Variant &p_polygon) {
 	Ref<OccluderPolygon2D> occluder = _ensure_occluder();
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->add_do_method(occluder.ptr(), "set_polygon", p_polygon);

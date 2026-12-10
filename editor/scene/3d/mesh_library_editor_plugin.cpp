@@ -297,7 +297,7 @@ void MeshLibraryEditor::_update_mesh_items(bool p_reselect, Ref<MeshLibrary> p_l
 	}
 }
 
-void MeshLibraryEditor::_update_resource_preview(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, int p_idx) {
+void MeshLibraryEditor::_update_resource_preview(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, int p_idx) {
 	if (p_idx < mesh_items->get_item_count()) {
 		mesh_items->set_item_icon(p_idx, p_preview);
 	}
@@ -345,7 +345,7 @@ void MeshLibraryEditor::_select_item_and_button(int p_id, Ref<MeshLibrary> p_lib
 	}
 }
 
-void MeshLibraryEditor::_select_prev_item_and_button(int p_id, Ref<MeshLibrary> p_lib_check) {
+void MeshLibraryEditor::_select_prev_item_and_button(int p_id, Ref<MeshLibrary>) {
 	int idx = -1;
 	for (int i = 0; i < mesh_items->get_item_count(); i++) {
 		int id = mesh_items->get_item_metadata(i);

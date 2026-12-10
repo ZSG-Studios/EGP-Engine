@@ -480,7 +480,7 @@ bool EditorInspectorPluginControl::can_handle(Object *p_object) {
 	return Object::cast_to<Control>(p_object) != nullptr;
 }
 
-void EditorInspectorPluginControl::parse_category(Object *p_object, const String &p_category) {
+void EditorInspectorPluginControl::parse_category(Object *, const String &p_category) {
 	inside_control_category = p_category == "Control";
 }
 
@@ -499,7 +499,7 @@ void EditorInspectorPluginControl::parse_group(Object *p_object, const String &p
 	add_custom_control(pos_warning);
 }
 
-bool EditorInspectorPluginControl::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorPluginControl::parse_property(Object *p_object, const Variant::Type, const String &p_path, const PropertyHint, const String &p_hint_text, const BitField<PropertyUsageFlags>, const bool) {
 	Control *control = Object::cast_to<Control>(p_object);
 	if (!control) {
 		return false;

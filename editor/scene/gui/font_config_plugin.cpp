@@ -146,7 +146,7 @@ bool EditorPropertyFontOTObject::_property_get_revert(const StringName &p_name, 
 /* EditorPropertyFontMetaOverride                                        */
 /*************************************************************************/
 
-void EditorPropertyFontMetaOverride::_property_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void EditorPropertyFontMetaOverride::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("keys")) {
 		Dictionary dict = object->get_dict();
 		String key = p_property.get_slicec('/', 1);
@@ -159,7 +159,7 @@ void EditorPropertyFontMetaOverride::_property_changed(const String &p_property,
 	}
 }
 
-void EditorPropertyFontMetaOverride::_remove(Object *p_button, const String &p_key) {
+void EditorPropertyFontMetaOverride::_remove(Object *, const String &p_key) {
 	Dictionary dict = object->get_dict();
 
 	dict.erase(p_key);
@@ -372,7 +372,7 @@ EditorPropertyFontMetaOverride::EditorPropertyFontMetaOverride(bool p_script) {
 /* EditorPropertyOTVariation                                             */
 /*************************************************************************/
 
-void EditorPropertyOTVariation::_property_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void EditorPropertyOTVariation::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("keys")) {
 		Dictionary dict = object->get_dict();
 		int key = p_property.get_slicec('/', 1).to_int();
@@ -550,7 +550,7 @@ EditorPropertyOTVariation::EditorPropertyOTVariation() {
 /* EditorPropertyOTFeatures                                              */
 /*************************************************************************/
 
-void EditorPropertyOTFeatures::_property_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void EditorPropertyOTFeatures::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("keys")) {
 		Dictionary dict = object->get_dict();
 		int key = p_property.get_slicec('/', 1).to_int();
@@ -563,7 +563,7 @@ void EditorPropertyOTFeatures::_property_changed(const String &p_property, const
 	}
 }
 
-void EditorPropertyOTFeatures::_remove(Object *p_button, int p_key) {
+void EditorPropertyOTFeatures::_remove(Object *, int p_key) {
 	Dictionary dict = object->get_dict();
 
 	dict.erase(p_key);
@@ -870,7 +870,7 @@ bool EditorInspectorPluginFontVariation::can_handle(Object *p_object) {
 	return (Object::cast_to<FontVariation>(p_object) != nullptr) || (Object::cast_to<DynamicFontImportSettingsData>(p_object) != nullptr);
 }
 
-bool EditorInspectorPluginFontVariation::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorPluginFontVariation::parse_property(Object *, const Variant::Type, const String &p_path, const PropertyHint, const String &, const BitField<PropertyUsageFlags>, const bool) {
 	if (p_path == "variation_opentype") {
 		add_property_editor(p_path, memnew(EditorPropertyOTVariation));
 		return true;
@@ -988,7 +988,7 @@ void EditorInspectorPluginFontPreview::parse_begin(Object *p_object) {
 	add_custom_control(editor);
 }
 
-bool EditorInspectorPluginFontPreview::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorPluginFontPreview::parse_property(Object *, const Variant::Type, const String &, const PropertyHint, const String &, const BitField<PropertyUsageFlags>, const bool) {
 	return false;
 }
 
@@ -1048,7 +1048,7 @@ bool EditorInspectorPluginSystemFont::can_handle(Object *p_object) {
 	return Object::cast_to<SystemFont>(p_object) != nullptr;
 }
 
-bool EditorInspectorPluginSystemFont::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorPluginSystemFont::parse_property(Object *, const Variant::Type p_type, const String &p_path, const PropertyHint, const String &p_hint_text, const BitField<PropertyUsageFlags>, const bool) {
 	if (p_path == "font_names") {
 		EditorPropertyFontNamesArray *editor = memnew(EditorPropertyFontNamesArray);
 		editor->setup(p_type, p_hint_text);

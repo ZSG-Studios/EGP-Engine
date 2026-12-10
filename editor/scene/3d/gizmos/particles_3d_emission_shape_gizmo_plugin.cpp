@@ -61,18 +61,18 @@ bool Particles3DEmissionShapeGizmoPlugin::is_selectable_when_hidden() const {
 	return true;
 }
 
-String Particles3DEmissionShapeGizmoPlugin::get_handle_name(const EditorNode3DGizmo *p_gizmo, int p_id, bool p_secondary) const {
+String Particles3DEmissionShapeGizmoPlugin::get_handle_name(const EditorNode3DGizmo *, int, bool) const {
 	return "";
 }
 
-Variant Particles3DEmissionShapeGizmoPlugin::get_handle_value(const EditorNode3DGizmo *p_gizmo, int p_id, bool p_secondary) const {
+Variant Particles3DEmissionShapeGizmoPlugin::get_handle_value(const EditorNode3DGizmo *, int, bool) const {
 	return Variant();
 }
 
-void Particles3DEmissionShapeGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_id, bool p_secondary, Camera3D *p_camera, const Point2 &p_point) {
+void Particles3DEmissionShapeGizmoPlugin::set_handle(const EditorNode3DGizmo *, int, bool, Camera3D *, const Point2 &) {
 }
 
-void Particles3DEmissionShapeGizmoPlugin::commit_handle(const EditorNode3DGizmo *p_gizmo, int p_id, bool p_secondary, const Variant &p_restore, bool p_cancel) {
+void Particles3DEmissionShapeGizmoPlugin::commit_handle(const EditorNode3DGizmo *, int, bool, const Variant &, bool) {
 }
 
 void Particles3DEmissionShapeGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {

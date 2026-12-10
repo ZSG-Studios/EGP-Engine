@@ -514,13 +514,13 @@ void Sprite2DEditor::_center_view() {
 	_update_zoom_and_pan(false);
 }
 
-void Sprite2DEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void Sprite2DEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	h_scroll->set_value_no_signal(h_scroll->get_value() - p_scroll_vec.x / draw_zoom);
 	v_scroll->set_value_no_signal(v_scroll->get_value() - p_scroll_vec.y / draw_zoom);
 	_update_zoom_and_pan(false);
 }
 
-void Sprite2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent> p_event) {
+void Sprite2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent>) {
 	const real_t prev_zoom = draw_zoom;
 	zoom_widget->set_zoom(draw_zoom * p_zoom_factor);
 	draw_offset += p_origin / prev_zoom - p_origin / zoom_widget->get_zoom();

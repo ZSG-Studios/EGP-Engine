@@ -178,7 +178,7 @@ void SceneTreeEditor::_gui_input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-void SceneTreeEditor::_cell_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void SceneTreeEditor::_cell_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -1423,7 +1423,7 @@ void SceneTreeEditor::_deselect_items() {
 	}
 }
 
-void SceneTreeEditor::_cell_multi_selected(Object *p_object, int p_cell, bool p_selected) {
+void SceneTreeEditor::_cell_multi_selected(Object *p_object, int, bool p_selected) {
 	TreeItem *item = Object::cast_to<TreeItem>(p_object);
 	ERR_FAIL_NULL(item);
 
@@ -1967,7 +1967,7 @@ void SceneTreeEditor::_cell_collapsed(Object *p_obj) {
 	n->set_display_folded(collapsed);
 }
 
-Variant SceneTreeEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant SceneTreeEditor::get_drag_data_fw(const Point2 &p_point, Control *) {
 	if (!can_rename) {
 		return Variant(); // Not editable tree.
 	}
@@ -2055,7 +2055,7 @@ bool SceneTreeEditor::_has_drop_selection(TreeItem *p_item, const Point2 &p_poin
 	return !(section < -1 || (section == -1 && !p_item->get_parent()));
 }
 
-bool SceneTreeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool SceneTreeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	if (!can_rename) {
 		return false; // Not editable tree.
 	}

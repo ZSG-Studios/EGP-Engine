@@ -260,7 +260,7 @@ void TexturePreview::on_selected_channels_changed() {
 	texture_display->set_instance_shader_parameter("u_channel_factors", channel_selector->get_selected_channel_factors());
 }
 
-void TexturePreview::on_selected_mipmap_changed(double p_value) {
+void TexturePreview::on_selected_mipmap_changed(double) {
 	texture_display->set_instance_shader_parameter("lod", mipmap_spinbox->get_value());
 }
 

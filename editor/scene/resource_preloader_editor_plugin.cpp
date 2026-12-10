@@ -295,7 +295,7 @@ Variant ResourcePreloaderEditor::get_drag_data_fw(const Point2 &p_point, Control
 	return EditorNode::get_singleton()->drag_resource(res, p_from);
 }
 
-bool ResourcePreloaderEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool ResourcePreloaderEditor::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 
 	if (!d.has("type")) {

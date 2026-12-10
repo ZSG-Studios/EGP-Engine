@@ -159,7 +159,7 @@ void BonePropertiesEditor::_notification(int p_what) {
 	}
 }
 
-void BonePropertiesEditor::_value_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void BonePropertiesEditor::_value_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (updating || !skeleton) {
 		return;
 	}
@@ -178,7 +178,7 @@ void BonePropertiesEditor::_value_changed(const String &p_property, const Varian
 	undo_redo->commit_action();
 }
 
-void BonePropertiesEditor::_meta_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void BonePropertiesEditor::_meta_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (!skeleton || p_property.get_slicec('/', 2) != "bone_meta") {
 		return;
 	}
@@ -301,7 +301,7 @@ void BonePropertiesEditor::set_target(const String &p_prop) {
 	skin_scale_property->update_property();
 }
 
-void BonePropertiesEditor::_property_keyed(const String &p_path, bool p_advance) {
+void BonePropertiesEditor::_property_keyed(const String &p_path, bool) {
 	AnimationTrackEditor *te = AnimationPlayerEditor::get_singleton()->get_track_editor();
 	if (!te || !te->has_keying()) {
 		return;
@@ -646,7 +646,7 @@ void Skeleton3DEditor::create_physical_skeleton() {
 	ur->commit_action();
 }
 
-PhysicalBone3D *Skeleton3DEditor::create_physical_bone(int bone_id, int bone_child_id, const Vector<BoneInfo> &bones_infos) {
+PhysicalBone3D *Skeleton3DEditor::create_physical_bone(int bone_id, int bone_child_id, const Vector<BoneInfo> &) {
 	const Transform3D child_rest = skeleton->get_bone_rest(bone_child_id);
 
 	const real_t half_height(child_rest.origin.length() * 0.5);
@@ -758,7 +758,7 @@ void Skeleton3DEditor::_file_selected(const String &p_file) {
 	}
 }
 
-Variant Skeleton3DEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant Skeleton3DEditor::get_drag_data_fw(const Point2 &, Control *) {
 	TreeItem *selected = joint_tree->get_selected();
 
 	if (!selected) {
@@ -787,7 +787,7 @@ Variant Skeleton3DEditor::get_drag_data_fw(const Point2 &p_point, Control *p_fro
 	return drag_data;
 }
 
-bool Skeleton3DEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool Skeleton3DEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	Dictionary drag_data = p_data;
 	if (!drag_data.has("type") || drag_data["type"] != "skeleton_bone" || !drag_data.has("source")) {
 		return false;
@@ -896,10 +896,10 @@ void Skeleton3DEditor::_joint_tree_selection_changed() {
 }
 
 // May be not used with single select mode.
-void Skeleton3DEditor::_joint_tree_rmb_select(const Vector2 &p_pos, MouseButton p_button) {
+void Skeleton3DEditor::_joint_tree_rmb_select(const Vector2 &, MouseButton) {
 }
 
-void Skeleton3DEditor::_joint_tree_button_clicked(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void Skeleton3DEditor::_joint_tree_button_clicked(Object *p_item, int, int, MouseButton) {
 	if (!skeleton) {
 		return;
 	}
@@ -1612,7 +1612,7 @@ Skeleton3DEditorPlugin::Skeleton3DEditorPlugin() {
 	Node3DEditor::get_singleton()->add_gizmo_plugin(gizmo_plugin);
 }
 
-EditorPlugin::AfterGUIInput Skeleton3DEditorPlugin::forward_3d_gui_input(Camera3D *p_camera, const Ref<InputEvent> &p_event) {
+EditorPlugin::AfterGUIInput Skeleton3DEditorPlugin::forward_3d_gui_input(Camera3D *, const Ref<InputEvent> &p_event) {
 	Skeleton3DEditor *se = Skeleton3DEditor::get_singleton();
 	if (se && se->is_edit_mode()) {
 		const Ref<InputEventMouseButton> mb = p_event;
@@ -1628,7 +1628,7 @@ bool Skeleton3DEditorPlugin::handles(Object *p_object) const {
 	return p_object->is_class("Skeleton3D");
 }
 
-void Skeleton3DEditor::_bone_enabled_changed(const int p_bone_id) {
+void Skeleton3DEditor::_bone_enabled_changed(const int) {
 	_update_gizmo_visible();
 }
 
@@ -1788,7 +1788,7 @@ void Skeleton3DGizmoPlugin::set_subgizmo_transform(const EditorNode3DGizmo *p_gi
 	skeleton->set_bone_pose_scale(p_id, t.basis.get_scale());
 }
 
-void Skeleton3DGizmoPlugin::commit_subgizmos(const EditorNode3DGizmo *p_gizmo, const Vector<int> &p_ids, const Vector<Transform3D> &p_restore, bool p_cancel) {
+void Skeleton3DGizmoPlugin::commit_subgizmos(const EditorNode3DGizmo *p_gizmo, const Vector<int> &p_ids, const Vector<Transform3D> &, bool p_cancel) {
 	Skeleton3D *skeleton = Object::cast_to<Skeleton3D>(p_gizmo->get_node_3d());
 	ERR_FAIL_NULL(skeleton);
 

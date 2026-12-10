@@ -677,7 +677,7 @@ void CanvasItemEditor::_commit_guide_meta_requested(const String &p_msg, const D
 	undo_redo->commit_action();
 }
 
-void CanvasItemEditor::_save_canvas_state_requested(const Array &p_selection, bool p_save_bones) {
+void CanvasItemEditor::_save_canvas_state_requested(const Array &p_selection, bool) {
 	original_transform = Transform2D();
 	bool transform_stored = false;
 
@@ -701,7 +701,7 @@ void CanvasItemEditor::_save_canvas_state_requested(const Array &p_selection, bo
 	}
 }
 
-void CanvasItemEditor::_restore_canvas_state_requested(const Array &p_selection, bool p_restore_bones) {
+void CanvasItemEditor::_restore_canvas_state_requested(const Array &p_selection, bool) {
 	message = "";
 
 	for (const Variant &var : p_selection) {
@@ -1050,7 +1050,7 @@ void CanvasItemEditor::_switch_theme_preview(int p_mode) {
 	EditorNode::get_singleton()->update_preview_themes(theme_preview);
 }
 
-bool CanvasItemEditor::_gui_input_zoom_or_pan(const Ref<InputEvent> &p_event, bool p_already_accepted) {
+bool CanvasItemEditor::_gui_input_zoom_or_pan(const Ref<InputEvent> &p_event, bool) {
 	panner->set_force_drag(ci_manipulator->get_tool() == CanvasItemManipulator::TOOL_PAN);
 	bool panner_active = panner->gui_input(p_event, viewport->get_global_rect());
 	if (panner->is_panning() != pan_pressed) {
@@ -1092,7 +1092,7 @@ bool CanvasItemEditor::_gui_input_zoom_or_pan(const Ref<InputEvent> &p_event, bo
 	return false;
 }
 
-void CanvasItemEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void CanvasItemEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	view_offset.x -= p_scroll_vec.x / zoom;
 	view_offset.y -= p_scroll_vec.y / zoom;
 	ci_manipulator->set_view_offset(view_offset);
@@ -1255,7 +1255,7 @@ void CanvasItemEditor::set_cursor_shape_override(CursorShape p_shape) {
 	}
 }
 
-Control::CursorShape CanvasItemEditor::get_cursor_shape(const Point2 &p_pos) const {
+Control::CursorShape CanvasItemEditor::get_cursor_shape(const Point2 &) const {
 	return pan_pressed ? CURSOR_DRAG : get_default_cursor_shape();
 }
 

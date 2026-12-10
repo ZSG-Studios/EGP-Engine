@@ -56,15 +56,15 @@ bool Line2DEditor::_is_line() const {
 	return true;
 }
 
-Variant Line2DEditor::_get_polygon(int p_idx) const {
+Variant Line2DEditor::_get_polygon(int) const {
 	return _get_node()->get("points");
 }
 
-void Line2DEditor::_set_polygon(int p_idx, const Variant &p_polygon) const {
+void Line2DEditor::_set_polygon(int, const Variant &p_polygon) const {
 	_get_node()->set("points", p_polygon);
 }
 
-void Line2DEditor::_action_set_polygon(int p_idx, const Variant &p_previous, const Variant &p_polygon) {
+void Line2DEditor::_action_set_polygon(int, const Variant &p_previous, const Variant &p_polygon) {
 	Node2D *_node = _get_node();
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->add_do_method(_node, "set_points", p_polygon);

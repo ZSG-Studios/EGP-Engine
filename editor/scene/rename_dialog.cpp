@@ -385,11 +385,11 @@ void RenameDialog::_post_popup() {
 	_update_substitute();
 }
 
-void RenameDialog::_update_preview_int(int new_value) {
+void RenameDialog::_update_preview_int(int) {
 	_update_preview();
 }
 
-void RenameDialog::_update_preview(const String &new_text) {
+void RenameDialog::_update_preview(const String &) {
 	if (lock_preview_update || preview_node == nullptr) {
 		return;
 	}
@@ -477,7 +477,7 @@ String RenameDialog::_substitute(const String &subject, const Node *node, int co
 	return result;
 }
 
-void RenameDialog::_error_handler(void *p_self, const char *p_func, const char *p_file, int p_line, const char *p_error, const char *p_errorexp, bool p_editor_notify, ErrorHandlerType p_type) {
+void RenameDialog::_error_handler(void *p_self, const char *, const char *p_file, int, const char *p_error, const char *p_errorexp, bool, ErrorHandlerType) {
 	RenameDialog *self = (RenameDialog *)p_self;
 	String source_file = String::utf8(p_file);
 

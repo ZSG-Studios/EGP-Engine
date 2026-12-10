@@ -390,7 +390,7 @@ void EditorSceneTabs::_scene_tabs_resized() {
 	}
 }
 
-void EditorSceneTabs::_tab_preview_done(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, int p_tab) {
+void EditorSceneTabs::_tab_preview_done(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, int p_tab) {
 	if (p_preview.is_valid()) {
 		tab_preview->set_texture(p_preview);
 
@@ -412,7 +412,7 @@ void EditorSceneTabs::_global_menu_scene(const Variant &p_tag) {
 	scene_tabs->set_current_tab(idx);
 }
 
-void EditorSceneTabs::_global_menu_new_window(const Variant &p_tag) {
+void EditorSceneTabs::_global_menu_new_window(const Variant &) {
 	if (OS::get_singleton()->get_main_loop()) {
 		List<String> args;
 		args.push_back("-p");

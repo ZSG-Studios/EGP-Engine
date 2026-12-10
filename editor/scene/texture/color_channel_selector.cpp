@@ -93,7 +93,7 @@ void ColorChannelSelector::set_available_channels_mask(uint32_t p_mask) {
 	}
 }
 
-void ColorChannelSelector::on_channel_button_toggled(bool p_unused_pressed) {
+void ColorChannelSelector::on_channel_button_toggled(bool) {
 	emit_signal("selected_channels_changed");
 }
 

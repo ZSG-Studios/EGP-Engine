@@ -164,7 +164,7 @@ public:
 class ControlEditorPresetPicker : public MarginContainer {
 	GDCLASS(ControlEditorPresetPicker, MarginContainer);
 
-	virtual void _preset_button_pressed(const int p_preset) {}
+	virtual void _preset_button_pressed([[maybe_unused]] const int p_preset) {}
 
 protected:
 	static constexpr int grid_separation = 0;

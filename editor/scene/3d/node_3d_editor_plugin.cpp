@@ -748,7 +748,7 @@ void Node3DEditor::_menu_item_toggled(bool pressed, int p_option) {
 	}
 }
 
-void Node3DEditor::_undo_redo_inspector_callback(Object *p_undo_redo, Object *p_edited, const String &p_property, const Variant &p_new_value) {
+void Node3DEditor::_undo_redo_inspector_callback(Object *p_undo_redo, Object *p_edited, const String &p_property, const Variant &) {
 	Node3D *node = Object::cast_to<Node3D>(p_edited);
 	if (!node) {
 		return;
@@ -2405,7 +2405,7 @@ void Node3DEditor::_textures_budget_toggled(bool p_enabled) {
 	_textures_apply_settings();
 }
 
-void Node3DEditor::_textures_budget_changed(float p_value) {
+void Node3DEditor::_textures_budget_changed(float) {
 	_textures_apply_settings();
 }
 
@@ -4305,7 +4305,7 @@ Size2i Node3DEditor::get_camera_viewport_size(Camera3D *p_camera) {
 	return sub_viewport->get_size();
 }
 
-Vector3 Node3DEditor::snap_point(Vector3 p_target, Vector3 p_start) const {
+Vector3 Node3DEditor::snap_point(Vector3 p_target, Vector3) const {
 	if (is_snap_enabled()) {
 		real_t snap = get_translate_snap();
 		p_target.snapf(snap);

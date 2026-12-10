@@ -977,7 +977,7 @@ struct _ConnectionsDockMethodInfoSort {
 	}
 };
 
-void ConnectionsDock::_filter_changed(const String &p_text) {
+void ConnectionsDock::_filter_changed(const String &) {
 	update_tree();
 }
 

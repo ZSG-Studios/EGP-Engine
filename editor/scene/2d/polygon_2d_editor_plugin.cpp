@@ -96,7 +96,7 @@ void Polygon2DEditor::_set_node(Node *p_polygon) {
 	}
 }
 
-Vector2 Polygon2DEditor::_get_offset(int p_idx) const {
+Vector2 Polygon2DEditor::_get_offset(int) const {
 	return node->get_offset();
 }
 
@@ -256,7 +256,7 @@ void Polygon2DEditor::_update_bone_list(const Polygon2D *p_for_node) {
 	canvas->queue_redraw();
 }
 
-void Polygon2DEditor::_bone_paint_selected(int p_index) {
+void Polygon2DEditor::_bone_paint_selected(int) {
 	canvas->queue_redraw();
 }
 
@@ -1027,13 +1027,13 @@ void Polygon2DEditor::_center_view() {
 	_update_zoom_and_pan(false);
 }
 
-void Polygon2DEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void Polygon2DEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	hscroll->set_value_no_signal(hscroll->get_value() - p_scroll_vec.x / draw_zoom);
 	vscroll->set_value_no_signal(vscroll->get_value() - p_scroll_vec.y / draw_zoom);
 	_update_zoom_and_pan(false);
 }
 
-void Polygon2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent> p_event) {
+void Polygon2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent>) {
 	zoom_widget->set_zoom(draw_zoom * p_zoom_factor);
 	draw_offset += p_origin / draw_zoom - p_origin / zoom_widget->get_zoom();
 	hscroll->set_value_no_signal(draw_offset.x);

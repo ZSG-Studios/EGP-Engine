@@ -388,7 +388,7 @@ void SpriteFramesEditor::_sheet_zoom_fit() {
 	_sheet_update_zoom_label();
 }
 
-void SpriteFramesEditor::_sheet_order_selected(int p_option) {
+void SpriteFramesEditor::_sheet_order_selected(int) {
 	frames_need_sort = true;
 	split_sheet_preview->queue_redraw();
 }
@@ -485,7 +485,7 @@ void SpriteFramesEditor::_sheet_sort_frames() {
 	frames_ordered.sort_custom<PairSort<int, int>>();
 }
 
-void SpriteFramesEditor::_sheet_spin_changed(double p_value, int p_dominant_param) {
+void SpriteFramesEditor::_sheet_spin_changed(double, int p_dominant_param) {
 	if (updating_split_settings) {
 		return;
 	}
@@ -1362,7 +1362,7 @@ void SpriteFramesEditor::_animation_remove_confirmed() {
 	_animation_remove_undo_redo(TTR("Remove Animation"), nullptr);
 }
 
-void SpriteFramesEditor::_animation_search_text_changed(const String &p_text) {
+void SpriteFramesEditor::_animation_search_text_changed(const String &) {
 	_update_library();
 }
 
@@ -1542,7 +1542,7 @@ void SpriteFramesEditor::_menu_selected(int p_id) {
 	}
 }
 
-void SpriteFramesEditor::_frame_list_item_selected(int p_index, bool p_selected) {
+void SpriteFramesEditor::_frame_list_item_selected(int, bool p_selected) {
 	if (updating) {
 		return;
 	}
@@ -1908,7 +1908,7 @@ Variant SpriteFramesEditor::get_drag_data_fw(const Point2 &p_point, Control *p_f
 	return drag_data;
 }
 
-bool SpriteFramesEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool SpriteFramesEditor::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	if (read_only) {
 		return false;
 	}
