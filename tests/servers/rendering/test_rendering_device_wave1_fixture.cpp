@@ -156,18 +156,40 @@ static uint32_t shutdown() {
  context->gate = nullptr;
  return gate.timed_out ? 0 : gate.observed.load();
 }
+static const char *device_type_name(RenderingContextDriver::DeviceType p_type) {
+ switch (p_type) {
+  case RenderingContextDriver::DEVICE_TYPE_INTEGRATED_GPU: return "integrated GPU";
+  case RenderingContextDriver::DEVICE_TYPE_DISCRETE_GPU: return "discrete GPU";
+  case RenderingContextDriver::DEVICE_TYPE_VIRTUAL_GPU: return "virtual GPU";
+  case RenderingContextDriver::DEVICE_TYPE_CPU: return "CPU";
+  default: return "other";
+ }
+}
 struct Fixture {
  Context real_context;
  Fixture() {
-  const bool software = OS::get_singleton()->get_environment("EGP_TEST_SOFTWARE_VULKAN") == "1";
+  // Software Vulkan (lavapipe) is the default. EGP_TEST_PHYSICAL_VULKAN=1 asks for a real GPU instead, which only
+  // a workstation run provides. EGP_TEST_SOFTWARE_VULKAN=1 states the default explicitly. Setting both is an error,
+  // and a device that contradicts the mode fails the case: the mode never switches silently.
+  const bool software_set = OS::get_singleton()->get_environment("EGP_TEST_SOFTWARE_VULKAN") == "1";
   const bool physical = OS::get_singleton()->get_environment("EGP_TEST_PHYSICAL_VULKAN") == "1";
-  REQUIRE(software != physical);
-  REQUIRE(!OS::get_singleton()->get_environment("VK_DRIVER_FILES").is_empty());
-  REQUIRE(real_context.initialize() == OK);
-  REQUIRE(real_context.device_get_count() > 0);
+  REQUIRE_MESSAGE(!(software_set && physical), "EGP_TEST_SOFTWARE_VULKAN and EGP_TEST_PHYSICAL_VULKAN are both set to 1.");
+  const bool software = !physical;
+  // The test environment registers the Vulkan driver (for lavapipe, VK_DRIVER_FILES naming its ICD manifest, when the
+  // loader's default search does not find it).
+  REQUIRE_MESSAGE(real_context.initialize() == OK, "The Vulkan context did not initialize: is a Vulkan driver registered for this process?");
+  REQUIRE_MESSAGE(real_context.device_get_count() > 0, "Vulkan found no device: is a Vulkan driver registered for this process?");
   const auto type = real_context.device_get(0).type;
-  REQUIRE(((software && type == RenderingContextDriver::DEVICE_TYPE_CPU) ||
-    (physical && (type == RenderingContextDriver::DEVICE_TYPE_DISCRETE_GPU || type == RenderingContextDriver::DEVICE_TYPE_INTEGRATED_GPU))));
+  const String found = vformat("device 0 is \"%s\", type %s.", real_context.device_get(0).name, device_type_name(type));
+  if (software) {
+   REQUIRE_MESSAGE(type == RenderingContextDriver::DEVICE_TYPE_CPU, "Software Vulkan mode needs a CPU device (lavapipe), but " + found);
+  } else {
+   REQUIRE_MESSAGE((type == RenderingContextDriver::DEVICE_TYPE_DISCRETE_GPU || type == RenderingContextDriver::DEVICE_TYPE_INTEGRATED_GPU),
+     "EGP_TEST_PHYSICAL_VULKAN=1 needs a GPU device, but " + found);
+  }
+  // The device type above proves which driver was picked. VK_DRIVER_FILES, when set, records how the driver was pinned.
+  const String driver_files = OS::get_singleton()->get_environment("VK_DRIVER_FILES");
+  print_line(String("EGP_WAVE1_VK_DRIVER_FILES ") + (driver_files.is_empty() ? String("<unset>") : driver_files));
   print_line(String(software ? "EGP_WAVE1_SOFTWARE_VULKAN device=" : "EGP_WAVE1_PHYSICAL_VULKAN device=") + real_context.device_get(0).name);
   context = &real_context;
   install_harness(create, drain, destroy, shutdown, flushes);
