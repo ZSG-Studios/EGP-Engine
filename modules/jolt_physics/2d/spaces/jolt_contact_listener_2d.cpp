@@ -193,6 +193,7 @@ void JoltContactListener2D::OnContactRemoved(const JPH::SubShapeIDPair &p_shape_
 
 void JoltContactListener2D::_on_contact(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) {
 	_try_override_collision_response(p_body1, p_body2, p_settings);
+	_try_apply_surface_velocities(p_body1, p_body2, p_settings);
 	_try_add_contacts(p_body1, p_body2, p_manifold, p_settings);
 	_try_evaluate_area_overlap(p_body1, p_body2, p_manifold.mSubShapeID1, p_manifold.mSubShapeID2);
 	_try_add_debug_contacts(p_body1, p_body2, p_manifold);
@@ -231,6 +232,61 @@ bool JoltContactListener2D::_try_override_collision_response(const JPH::Body &p_
 		p_settings.mInvMassScale1 = 0.0f;
 		p_settings.mInvInertiaScale1 = 0.0f;
 	}
+
+	return true;
+}
+
+bool JoltContactListener2D::_try_apply_surface_velocities(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings) {
+	// A static or kinematic body with a constant velocity carries the dynamic bodies touching it (a conveyor,
+	// PLAN-B 6.6 and T-B13), as in the 3D module's listener.
+	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
+		return false;
+	}
+
+	const bool supports_surface_velocity1 = !p_jolt_body1.IsDynamic();
+	const bool supports_surface_velocity2 = !p_jolt_body2.IsDynamic();
+
+	if (supports_surface_velocity1 == supports_surface_velocity2) {
+		return false;
+	}
+
+	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
+	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
+
+	const JoltBody2D *body1 = object1->as_body();
+	const JoltBody2D *body2 = object2->as_body();
+
+	if (body1 == nullptr || body2 == nullptr) {
+		return false;
+	}
+
+	const Vector2 linear_surface_velocity1 = body1->get_linear_surface_velocity();
+	const real_t angular_surface_velocity1 = body1->get_angular_surface_velocity();
+	const Vector2 linear_surface_velocity2 = body2->get_linear_surface_velocity();
+	const real_t angular_surface_velocity2 = body2->get_angular_surface_velocity();
+
+	const bool has_surface_velocity1 = supports_surface_velocity1 && (linear_surface_velocity1 != Vector2() || angular_surface_velocity1 != real_t(0.0));
+	const bool has_surface_velocity2 = supports_surface_velocity2 && (linear_surface_velocity2 != Vector2() || angular_surface_velocity2 != real_t(0.0));
+
+	if (has_surface_velocity1 == has_surface_velocity2) {
+		return false;
+	}
+
+	const JPH::Vec3 linear_velocity1 = JoltConv2D::vec_to_jolt(linear_surface_velocity1);
+	const JPH::Vec3 angular_velocity1 = JoltConv2D::angular_velocity_to_jolt(angular_surface_velocity1);
+
+	const JPH::Vec3 linear_velocity2 = JoltConv2D::vec_to_jolt(linear_surface_velocity2);
+	const JPH::Vec3 angular_velocity2 = JoltConv2D::angular_velocity_to_jolt(angular_surface_velocity2);
+
+	const JPH::RVec3 com1 = p_jolt_body1.GetCenterOfMassPosition();
+	const JPH::RVec3 com2 = p_jolt_body2.GetCenterOfMassPosition();
+	const JPH::Vec3 rel_com2 = JPH::Vec3(com2 - com1);
+
+	const JPH::Vec3 angular_linear_velocity2 = rel_com2.Cross(angular_velocity2);
+	const JPH::Vec3 total_linear_velocity2 = linear_velocity2 + angular_linear_velocity2;
+
+	p_settings.mRelativeLinearSurfaceVelocity = total_linear_velocity2 - linear_velocity1;
+	p_settings.mRelativeAngularSurfaceVelocity = angular_velocity2 - angular_velocity1;
 
 	return true;
 }
