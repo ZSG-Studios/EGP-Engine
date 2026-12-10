@@ -168,16 +168,15 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reporte
 	CHECK(state->get_contact_count() > 0);
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact count wakes it, even to the same count") {
-	// GodotBody2D::set_max_contacts_reported wakes a kinematic body for any non-zero count.
+TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact count wakes it") {
+	// GodotBody2D::set_max_contacts_reported wakes a kinematic body for any non-zero count. Godot ignores the SLEEPING
+	// state for kinematic bodies: one sleeps only when GodotBody2D::integrate_velocities finds it still and reporting no
+	// contacts. A kinematic body that reports contacts never sleeps, so setting its count again has nothing to wake.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
-	scope.server->body_set_max_contacts_reported(box, 4);
-	scope.step();
-
-	scope.server->body_set_state(box, PS2DE::BODY_STATE_SLEEPING, true);
-	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)), "The body should be asleep.");
+	scope.step(2);
+	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)), "A still kinematic body that reports no contacts should be asleep.");
 
 	scope.server->body_set_max_contacts_reported(box, 4);
 	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));

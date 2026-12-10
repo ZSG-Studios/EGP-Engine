@@ -509,6 +509,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5 cast_shape and cast_shape_all report 
 
 	const Dictionary closest = state->cast_shape(query);
 	REQUIRE_OR_RETURN(closest.has("rid"), "The cast found no hit.");
+	CAPTURE(closest); // Printed with any failed check below, so a report shows the values.
 	CHECK(RID(closest["rid"]) == first);
 	CHECK(is_near(Vector2(closest["destination"]).x, real_t(82.0), real_t(0.05)));
 	CHECK(is_near(Vector2(closest["normal"]), Vector2(-1, 0), real_t(0.01)));
@@ -524,6 +525,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5 cast_shape and cast_shape_all report 
 
 	const Dictionary excluded = state->cast_shape(query);
 	REQUIRE_OR_RETURN(excluded.has("rid"), "The cast found no hit.");
+	CAPTURE(excluded); // Printed with any failed check below, so a report shows the values.
 	CHECK(RID(excluded["rid"]) == second);
 
 	const TypedArray<Dictionary> filtered = state->cast_shape_all(query, 4);
@@ -556,6 +558,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5b cast_shape finds the object a cast s
 
 		const Dictionary hit = state->cast_shape(query);
 		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
+		CAPTURE(hit); // Printed with any failed check below, so a report shows the values.
 		CHECK(RID(hit["rid"]) == wall);
 		CHECK(is_near(Vector2(hit["destination"]).x, real_t(495.0), real_t(0.05)));
 
@@ -576,6 +579,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5b cast_shape finds the object a cast s
 
 		const Dictionary hit = state->cast_shape(query);
 		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
+		CAPTURE(hit); // Printed with any failed check below, so a report shows the values.
 		CHECK(RID(hit["rid"]) == body);
 		CHECK(is_near(Vector2(hit["destination"]).x, real_t(86.0), real_t(0.05)));
 		CHECK(is_near(Vector2(hit["normal"]), Vector2(-1, 0), real_t(0.05)));
@@ -601,6 +605,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5b cast_shape finds the object a cast s
 
 		const Dictionary hit = state->cast_shape(query);
 		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
+		CAPTURE(hit); // Printed with any failed check below, so a report shows the values.
 		CHECK(RID(hit["rid"]) == wall);
 		CHECK(is_near(Vector2(hit["destination"]).x, real_t(94.0), real_t(0.05)));
 
