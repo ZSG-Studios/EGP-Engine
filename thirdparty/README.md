@@ -239,6 +239,7 @@ Patches:
 - `0009-defaulted-copy.patch` (EGP: GCC warning set, see the commit)
 - `0010-virtual-destructors.patch` (EGP: GCC warning set, see the commit)
 - `0011-remaining-warnings.patch` (EGP: GCC warning set, see the commit)
+- `0012-empty-scheduler-list.patch` (EGP: GCC warning set, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.

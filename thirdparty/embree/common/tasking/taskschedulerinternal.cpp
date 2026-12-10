@@ -221,6 +221,8 @@ namespace embree
         Lock<MutexSys> lock(mutex);
         condition.wait(mutex, [&] () { return globalThreadIndex >= numThreadsRunning || !schedulers.empty(); });
         if (globalThreadIndex >= numThreadsRunning) break;
+        /* the wait guarantees a scheduler here; checking it keeps front() off an empty list on every path */
+        if (schedulers.empty()) continue;
         scheduler = schedulers.front();
         threadIndex = scheduler->allocThreadIndex();
       }
