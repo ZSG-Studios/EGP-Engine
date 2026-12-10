@@ -7,59 +7,59 @@
 		Controls how blending between source and destination fragments is performed when using [RenderingDevice].
 		For reference, this is how common user-facing blend modes are implemented in Godot's 2D renderer:
 		[b]Mix:[/b]
-		[codeblock]
-		var attachment = RDPipelineColorBlendStateAttachment.new()
-		attachment.enable_blend = true
-		attachment.color_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.src_color_blend_factor = RenderingDevice.BLEND_FACTOR_SRC_ALPHA
-		attachment.dst_color_blend_factor = RenderingDevice.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
-		attachment.alpha_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
-		attachment.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
+		[codeblock lang=csharp]
+		var attachment = new RDPipelineColorBlendStateAttachment();
+		attachment.EnableBlend = true;
+		attachment.ColorBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha;
+		attachment.DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha;
+		attachment.AlphaBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One;
+		attachment.DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha;
 		[/codeblock]
 		[b]Add:[/b]
-		[codeblock]
-		var attachment = RDPipelineColorBlendStateAttachment.new()
-		attachment.enable_blend = true
-		attachment.alpha_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.color_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.src_color_blend_factor = RenderingDevice.BLEND_FACTOR_SRC_ALPHA
-		attachment.dst_color_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
-		attachment.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_SRC_ALPHA
-		attachment.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
+		[codeblock lang=csharp]
+		var attachment = new RDPipelineColorBlendStateAttachment();
+		attachment.EnableBlend = true;
+		attachment.AlphaBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.ColorBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha;
+		attachment.DstColorBlendFactor = RenderingDevice.BlendFactor.One;
+		attachment.SrcAlphaBlendFactor = RenderingDevice.BlendFactor.SrcAlpha;
+		attachment.DstAlphaBlendFactor = RenderingDevice.BlendFactor.One;
 		[/codeblock]
 		[b]Subtract:[/b]
-		[codeblock]
-		var attachment = RDPipelineColorBlendStateAttachment.new()
-		attachment.enable_blend = true
-		attachment.alpha_blend_op = RenderingDevice.BLEND_OP_REVERSE_SUBTRACT
-		attachment.color_blend_op = RenderingDevice.BLEND_OP_REVERSE_SUBTRACT
-		attachment.src_color_blend_factor = RenderingDevice.BLEND_FACTOR_SRC_ALPHA
-		attachment.dst_color_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
-		attachment.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_SRC_ALPHA
-		attachment.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
+		[codeblock lang=csharp]
+		var attachment = new RDPipelineColorBlendStateAttachment();
+		attachment.EnableBlend = true;
+		attachment.AlphaBlendOp = RenderingDevice.BlendOperation.ReverseSubtract;
+		attachment.ColorBlendOp = RenderingDevice.BlendOperation.ReverseSubtract;
+		attachment.SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha;
+		attachment.DstColorBlendFactor = RenderingDevice.BlendFactor.One;
+		attachment.SrcAlphaBlendFactor = RenderingDevice.BlendFactor.SrcAlpha;
+		attachment.DstAlphaBlendFactor = RenderingDevice.BlendFactor.One;
 		[/codeblock]
 		[b]Multiply:[/b]
-		[codeblock]
-		var attachment = RDPipelineColorBlendStateAttachment.new()
-		attachment.enable_blend = true
-		attachment.alpha_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.color_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.src_color_blend_factor = RenderingDevice.BLEND_FACTOR_DST_COLOR
-		attachment.dst_color_blend_factor = RenderingDevice.BLEND_FACTOR_ZERO
-		attachment.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_DST_ALPHA
-		attachment.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ZERO
+		[codeblock lang=csharp]
+		var attachment = new RDPipelineColorBlendStateAttachment();
+		attachment.EnableBlend = true;
+		attachment.AlphaBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.ColorBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.SrcColorBlendFactor = RenderingDevice.BlendFactor.DstColor;
+		attachment.DstColorBlendFactor = RenderingDevice.BlendFactor.Zero;
+		attachment.SrcAlphaBlendFactor = RenderingDevice.BlendFactor.DstAlpha;
+		attachment.DstAlphaBlendFactor = RenderingDevice.BlendFactor.Zero;
 		[/codeblock]
 		[b]Pre-multiplied alpha:[/b]
-		[codeblock]
-		var attachment = RDPipelineColorBlendStateAttachment.new()
-		attachment.enable_blend = true
-		attachment.alpha_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.color_blend_op = RenderingDevice.BLEND_OP_ADD
-		attachment.src_color_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
-		attachment.dst_color_blend_factor = RenderingDevice.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
-		attachment.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
-		attachment.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
+		[codeblock lang=csharp]
+		var attachment = new RDPipelineColorBlendStateAttachment();
+		attachment.EnableBlend = true;
+		attachment.AlphaBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.ColorBlendOp = RenderingDevice.BlendOperation.Add;
+		attachment.SrcColorBlendFactor = RenderingDevice.BlendFactor.One;
+		attachment.DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha;
+		attachment.SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One;
+		attachment.DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha;
 		[/codeblock]
 	</description>
 	<tutorials>

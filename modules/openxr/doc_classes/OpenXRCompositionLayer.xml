@@ -40,7 +40,7 @@
 			Can be combined with [member Viewport.transparent_bg] to give the layer a transparent background.
 		</member>
 		<member name="android_surface_size" type="Vector2i" setter="set_android_surface_size" getter="get_android_surface_size" default="Vector2i(1024, 1024)">
-			The size of the Android surface to create if [member use_android_surface] is enabled.
+			Has no effect on Windows and Linux. See [member use_android_surface].
 		</member>
 		<member name="enable_hole_punch" type="bool" setter="set_enable_hole_punch" getter="get_enable_hole_punch" default="false">
 			Enables a technique called "hole punching", which allows putting the composition layer behind the main projection layer (i.e. setting [member sort_order] to a negative value) while "punching a hole" through everything rendered by Godot so that the layer is still visible.
@@ -55,7 +55,6 @@
 		</member>
 		<member name="protected_content" type="bool" setter="set_protected_content" getter="is_protected_content" default="false">
 			If enabled, the OpenXR swapchain will be created with the [code]XR_SWAPCHAIN_CREATE_PROTECTED_CONTENT_BIT[/code] flag, which will protect its contents from CPU access.
-			When used with an Android Surface, this may allow DRM content to be presented, and will only take effect when the Surface is first created; later changes to this property will have no effect.
 		</member>
 		<member name="sort_order" type="int" setter="set_sort_order" getter="get_sort_order" default="1">
 			The sort order for this composition layer. Higher numbers will be shown in front of lower numbers.
@@ -106,8 +105,7 @@
 			[b]Note:[/b] This property only has an effect on devices that support the OpenXR XR_FB_swapchain_update_state OpenGLES/Vulkan extensions.
 		</member>
 		<member name="use_android_surface" type="bool" setter="set_use_android_surface" getter="get_use_android_surface" default="false">
-			If enabled, an Android surface will be created (with the dimensions from [member android_surface_size]) which will provide the 2D content for the composition layer, rather than using [member layer_viewport].
-			[b]Note:[/b] This will only work in Android builds.
+			Has no effect on Windows and Linux: no surface is created there. Enabling it clears [member layer_viewport] and prevents a [SubViewport] from being assigned to it, so the composition layer shows no content.
 		</member>
 	</members>
 	<constants>

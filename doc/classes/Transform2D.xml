@@ -14,7 +14,6 @@
 		<link title="Math documentation index">$DOCS_URL/tutorials/math/index.html</link>
 		<link title="Matrices and transforms">$DOCS_URL/tutorials/math/matrices_and_transforms.html</link>
 		<link title="Matrix Transform Demo">https://store.godotengine.org/asset/godot-foundation/matrix-transform-demo/</link>
-		<link title="2.5D Game Demo">https://store.godotengine.org/asset/godot-foundation/project-with-gdscript-2-5d-demo/</link>
 	</tutorials>
 	<constructors>
 		<constructor name="Transform2D">
@@ -249,18 +248,18 @@
 			The identity [Transform2D]. This is a transform with no translation, no rotation, and a scale of [constant Vector2.ONE]. This also means that:
 			- The [member x] points right ([constant Vector2.RIGHT]);
 			- The [member y] points down ([constant Vector2.DOWN]).
-			[codeblock]
-			var transform = Transform2D.IDENTITY
-			print("| X | Y | Origin")
-			print("| %.f | %.f | %.f" % [transform.x.x, transform.y.x, transform.origin.x])
-			print("| %.f | %.f | %.f" % [transform.x.y, transform.y.y, transform.origin.y])
-			# Prints:
-			# | X | Y | Origin
-			# | 1 | 0 | 0
-			# | 0 | 1 | 0
+			[codeblock lang=csharp]
+			Transform2D transform = Transform2D.Identity;
+			GD.Print("| X | Y | Origin");
+			GD.Print($"| {transform.X.X:F0} | {transform.Y.X:F0} | {transform.Origin.X:F0}");
+			GD.Print($"| {transform.X.Y:F0} | {transform.Y.Y:F0} | {transform.Origin.Y:F0}");
+			// Prints:
+			// | X | Y | Origin
+			// | 1 | 0 | 0
+			// | 0 | 1 | 0
 			[/codeblock]
 			If a [Vector2], a [Rect2], a [PackedVector2Array], or another [Transform2D] is transformed (multiplied) by this constant, no transformation occurs.
-			[b]Note:[/b] In GDScript, this constant is equivalent to creating a [constructor Transform2D] without any arguments. It can be used to make your code clearer, and for consistency with C#.
+			[b]Note:[/b] In C#, [code]new Transform2D()[/code] and [code]default(Transform2D)[/code] do not create this value: all of their components are zero. Use [code]Transform2D.Identity[/code] instead.
 		</constant>
 		<constant name="FLIP_X" value="Transform2D(-1, 0, 0, 1, 0, 0)">
 			When any transform is multiplied by [constant FLIP_X], it negates all components of the [member x] axis (the X column).

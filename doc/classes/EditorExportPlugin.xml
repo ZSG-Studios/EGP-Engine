@@ -8,7 +8,6 @@
 		Register a [EditorExportPlugin] by creating a new [EditorPlugin] and calling its [method EditorPlugin.add_export_plugin] method.
 	</description>
 	<tutorials>
-		<link title="Export Android plugins">$DOCS_URL/tutorials/platform/android/android_plugin.html</link>
 	</tutorials>
 	<methods>
 		<method name="_begin_customize_resources" qualifiers="virtual const">
@@ -54,7 +53,7 @@
 			<description>
 				Customize a scene. If changes are made to it, return the same or a new scene. Otherwise, return [code]null[/code]. If a new scene is returned, it is up to you to dispose of the old one.
 				Implementing this method is required if [method _begin_customize_scenes] returns [code]true[/code].
-				[b]Note:[/b] To change a variable in your scene, use the [code]@export[/code] annotation when declaring it.
+				[b]Note:[/b] To change a variable in your scene, use the [code][Export][/code] attribute when declaring it.
 			</description>
 		</method>
 		<method name="_end_customize_resources" qualifiers="virtual">
@@ -74,8 +73,7 @@
 			<param index="0" name="path" type="String" />
 			<param index="1" name="will_build_archive" type="bool" />
 			<description>
-				This is called after Xcode project generation, but before it is built.
-				[b]Note:[/b] Only supported on iOS and visionOS.
+				The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_export_begin" qualifiers="virtual">
@@ -85,7 +83,7 @@
 			<param index="2" name="path" type="String" />
 			<param index="3" name="flags" type="int" />
 			<description>
-				Virtual method to be overridden by the user. It is called when the export starts and provides all information about the export. [param features] is the list of features for the export, [param is_debug] is [code]true[/code] for debug builds, [param path] is the target path for the exported project. [param flags] is only used when running a runnable profile, e.g. when using native run on Android.
+				Virtual method to be overridden by the user. It is called when the export starts and provides all information about the export. [param features] is the list of features for the export, [param is_debug] is [code]true[/code] for debug builds, [param path] is the target path for the exported project. [param flags] is only used when running a runnable profile, e.g. when using one-click deploy over SSH.
 			</description>
 		</method>
 		<method name="_export_end" qualifiers="virtual">
@@ -109,9 +107,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is called to retrieve the set of Android dependencies provided by this plugin. Each returned Android dependency should have the format of an Android remote binary dependency: [code]org.godot.example:my-plugin:0.0.0[/code]
-				For more information see [url=https://developer.android.com/build/dependencies?agpversion=4.1#dependency-types]Android documentation on dependencies[/url].
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_android_dependencies_maven_repos" qualifiers="virtual const">
@@ -119,10 +115,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is called to retrieve the URLs of Maven repositories for the set of Android dependencies provided by this plugin.
-				For more information see [url=https://docs.gradle.org/current/userguide/dependency_management.html#sec:maven_repo]Gradle documentation on dependency management[/url].
-				[b]Note:[/b] Google's Maven repo and the Maven Central repo are already included by default.
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_android_libraries" qualifiers="virtual const">
@@ -130,9 +123,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is called to retrieve the local paths of the Android libraries archive (AAR) files provided by this plugin.
-				[b]Note:[/b] Relative paths [b]must[/b] be relative to Godot's [code]res://addons/[/code] directory. For example, an AAR file located under [code]res://addons/hello_world_plugin/HelloWorld.release.aar[/code] can be returned as an absolute path using [code]res://addons/hello_world_plugin/HelloWorld.release.aar[/code] or a relative path using [code]hello_world_plugin/HelloWorld.release.aar[/code].
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_android_manifest_activity_element_contents" qualifiers="virtual const">
@@ -140,8 +131,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is used at export time to update the contents of the [code]activity[/code] element in the generated Android manifest.
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_android_manifest_application_element_contents" qualifiers="virtual const">
@@ -149,8 +139,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is used at export time to update the contents of the [code]application[/code] element in the generated Android manifest.
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_android_manifest_element_contents" qualifiers="virtual const">
@@ -158,8 +147,7 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="debug" type="bool" />
 			<description>
-				Virtual method to be overridden by the user. This is used at export time to update the contents of the [code]manifest[/code] element in the generated Android manifest.
-				[b]Note:[/b] Only supported on Android and requires [member EditorExportPlatformAndroid.gradle_build/use_gradle_build] to be enabled.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="_get_customization_configuration_hash" qualifiers="virtual required const">
@@ -211,22 +199,30 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<description>
 				Return a [Dictionary] of override values for export options, that will be used instead of user-provided values. Overridden options will be hidden from the user interface.
-				[codeblock]
-				class MyExportPlugin extends EditorExportPlugin:
-					func _get_name() -&gt; String:
-						return "MyExportPlugin"
+				[codeblock lang=csharp]
+				[Tool]
+				public partial class MyExportPlugin : EditorExportPlugin
+				{
+					public override string _GetName()
+					{
+						return "MyExportPlugin";
+					}
 
-					func _supports_platform(platform) -&gt; bool:
-						if platform is EditorExportPlatformPC:
-							# Run on all desktop platforms including Windows, MacOS and Linux.
-							return true
-						return false
+					public override bool _SupportsPlatform(EditorExportPlatform platform)
+					{
+						// Run on all desktop platforms (Windows and Linux).
+						return platform is EditorExportPlatformPC;
+					}
 
-					func _get_export_options_overrides(platform) -&gt; Dictionary:
-						# Override "Embed PCK" to always be enabled.
-						return {
-							"binary_format/embed_pck": true,
-						}
+					public override Godot.Collections.Dictionary _GetExportOptionsOverrides(EditorExportPlatform platform)
+					{
+						// Override "Embed PCK" to always be enabled.
+						return new Godot.Collections.Dictionary
+						{
+							{ "binary_format/embed_pck", true },
+						};
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>
@@ -256,30 +252,28 @@
 			<param index="0" name="platform" type="EditorExportPlatform" />
 			<param index="1" name="manifest_data" type="PackedByteArray" />
 			<description>
-				Provide access to the Android prebuilt manifest and allows the plugin to modify it if needed.
-				Implementers of this virtual method should take the binary manifest data from [param manifest_data], copy it, modify it, and then return it with the modifications.
-				If no modifications are needed, then an empty [PackedByteArray] should be returned.
+				Virtual method to be overridden by the user. The Windows and Linux exporters never call this method, so overriding it has no effect.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_bundle_file">
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds an Apple embedded platform bundle file from the given [param path] to the exported project.
+				Adds an Apple embedded platform bundle file from the given [param path] to the exported project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_cpp_code">
 			<return type="void" />
 			<param index="0" name="code" type="String" />
 			<description>
-				Adds C++ code to the Apple embedded platform export. The final code is created from the code appended by each active export plugin.
+				Adds C++ code to the Apple embedded platform export. The final code is created from the code appended by each active export plugin. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_embedded_framework">
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a dynamic library (*.dylib, *.framework) to the Linking Phase in the Apple embedded platform's Xcode project and embeds it into the resulting binary.
+				Adds a dynamic library (*.dylib, *.framework) to the Linking Phase in the Apple embedded platform's Xcode project and embeds it into the resulting binary. Has no effect on Windows and Linux exports.
 				[b]Note:[/b] For static libraries (*.a), this works in the same way as [method add_apple_embedded_platform_framework].
 				[b]Note:[/b] This method should not be used for System libraries as they are already present on the device.
 			</description>
@@ -288,28 +282,28 @@
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a static library (*.a) or a dynamic library (*.dylib, *.framework) to the Linking Phase to the Apple embedded platform's Xcode project.
+				Adds a static library (*.a) or a dynamic library (*.dylib, *.framework) to the Linking Phase to the Apple embedded platform's Xcode project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_linker_flags">
 			<return type="void" />
 			<param index="0" name="flags" type="String" />
 			<description>
-				Adds linker flags for the Apple embedded platform export.
+				Adds linker flags for the Apple embedded platform export. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_plist_content">
 			<return type="void" />
 			<param index="0" name="plist_content" type="String" />
 			<description>
-				Adds additional fields to the Apple embedded platform's project Info.plist file.
+				Adds additional fields to the Apple embedded platform's project Info.plist file. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_project_static_lib">
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a static library from the given [param path] to the Apple embedded platform project.
+				Adds a static library from the given [param path] to the Apple embedded platform project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_apple_embedded_platform_spm_package">
@@ -318,8 +312,7 @@
 			<param index="1" name="version" type="String" />
 			<param index="2" name="products" type="PackedStringArray" />
 			<description>
-				Adds a Swift Package Manager package to the Apple embedded platform's Xcode project. The [param url] is the URL of the package, [param version] is the version requirement (e.g. "1.0.0"), and [param products] is an array of product names to include from the package.
-				[b]Note:[/b] Only supported on iOS and visionOS.
+				Adds a Swift Package Manager package to the Apple embedded platform's Xcode project. The [param url] is the URL of the package, [param version] is the version requirement (e.g. "1.0.0"), and [param products] is an array of product names to include from the package. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_file">
@@ -337,21 +330,21 @@
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds an iOS bundle file from the given [param path] to the exported project.
+				Adds an Apple embedded platform bundle file from the given [param path] to the exported project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_ios_cpp_code" deprecated="Use [method add_apple_embedded_platform_cpp_code] instead.">
 			<return type="void" />
 			<param index="0" name="code" type="String" />
 			<description>
-				Adds C++ code to the iOS export. The final code is created from the code appended by each active export plugin.
+				Adds C++ code to the Apple embedded platform export. The final code is created from the code appended by each active export plugin. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_ios_embedded_framework" deprecated="Use [method add_apple_embedded_platform_embedded_framework] instead.">
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a dynamic library (*.dylib, *.framework) to Linking Phase in iOS's Xcode project and embeds it into resulting binary.
+				Adds a dynamic library (*.dylib, *.framework) to Linking Phase in the Apple embedded platform's Xcode project and embeds it into resulting binary. Has no effect on Windows and Linux exports.
 				[b]Note:[/b] For static libraries (*.a), this works the in same way as [method add_apple_embedded_platform_framework].
 				[b]Note:[/b] This method should not be used for System libraries as they are already present on the device.
 			</description>
@@ -360,28 +353,28 @@
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a static library (*.a) or a dynamic library (*.dylib, *.framework) to the Linking Phase to the iOS Xcode project.
+				Adds a static library (*.a) or a dynamic library (*.dylib, *.framework) to the Linking Phase to the Apple embedded platform's Xcode project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_ios_linker_flags" deprecated="Use [method add_apple_embedded_platform_linker_flags] instead.">
 			<return type="void" />
 			<param index="0" name="flags" type="String" />
 			<description>
-				Adds linker flags for the iOS export.
+				Adds linker flags for the Apple embedded platform export. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_ios_plist_content" deprecated="Use [method add_apple_embedded_platform_plist_content] instead.">
 			<return type="void" />
 			<param index="0" name="plist_content" type="String" />
 			<description>
-				Adds additional fields to the iOS project Info.plist file.
+				Adds additional fields to the Apple embedded platform's project Info.plist file. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_ios_project_static_lib" deprecated="Use [method add_apple_embedded_platform_project_static_lib] instead.">
 			<return type="void" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Adds a static library from the given [param path] to the iOS project.
+				Adds a static library from the given [param path] to the Apple embedded platform project. Has no effect on Windows and Linux exports.
 			</description>
 		</method>
 		<method name="add_shared_object">
@@ -391,8 +384,6 @@
 			<param index="2" name="target" type="String" />
 			<description>
 				Adds a shared object or a directory containing only shared objects with the given [param tags] and destination [param path].
-				[b]Note:[/b] In case of macOS exports, those shared objects will be added to [code]Frameworks[/code] directory of app bundle.
-				In case of a directory code-sign will error if you place non code object in directory.
 			</description>
 		</method>
 		<method name="get_export_platform" qualifiers="const">

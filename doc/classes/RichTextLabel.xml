@@ -290,25 +290,30 @@
 			<description>
 				Installs a custom effect. This can also be done in the Inspector through the [member custom_effects] property. [param effect] should be a valid [RichTextEffect].
 				[b]Example:[/b] With the following script extending from [RichTextEffect]:
-				[codeblock]
-				# effect.gd
-				class_name MyCustomEffect
-				extends RichTextEffect
+				[codeblock lang=csharp]
+				// MyCustomEffect.cs
+				using Godot;
 
-				var bbcode = "my_custom_effect"
+				[GlobalClass]
+				public partial class MyCustomEffect : RichTextEffect
+				{
+					string bbcode = "my_custom_effect";
 
-				# ...
+					// ...
+				}
 				[/codeblock]
 				The above effect can be installed in [RichTextLabel] from a script:
-				[codeblock]
-				# rich_text_label.gd
-				extends RichTextLabel
+				[codeblock lang=csharp]
+				// MyRichTextLabel.cs
+				using Godot;
 
-				func _ready():
-					install_effect(MyCustomEffect.new())
-
-					# Alternatively, if not using `class_name` in the script that extends RichTextEffect:
-					install_effect(preload("res://effect.gd").new())
+				public partial class MyRichTextLabel : RichTextLabel
+				{
+					public override void _Ready()
+					{
+						InstallEffect(new MyCustomEffect());
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>
@@ -816,15 +821,15 @@
 			<description>
 				Triggered when the user clicks on content between meta (URL) tags. If the meta is defined in BBCode, e.g. [code skip-lint][url={"key": "value"}]Text[/url][/code], then the parameter for this signal will always be a [String] type. If a particular type or an object is desired, the [method push_meta] method must be used to manually insert the data into the tag stack. Alternatively, you can convert the [String] input to the desired type based on its contents (such as calling [method JSON.parse] on it).
 				For example, the following method can be connected to [signal meta_clicked] to open clicked URLs using the user's default web browser:
-				[codeblocks]
-				[gdscript]
-				# This assumes RichTextLabel's `meta_clicked` signal was connected to
-				# the function below using the signal connection dialog.
-				func _richtextlabel_on_meta_clicked(meta):
-					# `meta` is of Variant type, so convert it to a String to avoid script errors at run-time.
-					OS.shell_open(str(meta))
-				[/gdscript]
-				[/codeblocks]
+				[codeblock lang=csharp]
+				// This assumes RichTextLabel's `meta_clicked` signal was connected to
+				// the method below using the signal connection dialog.
+				private void OnRichTextLabelMetaClicked(Variant meta)
+				{
+					// `meta` is of Variant type, so convert it to a string to avoid errors at run-time.
+					OS.ShellOpen(meta.AsString());
+				}
+				[/codeblock]
 			</description>
 		</signal>
 		<signal name="meta_hover_ended">

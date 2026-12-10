@@ -5,16 +5,38 @@
 	</brief_description>
 	<description>
 		When packing nested containers using [PackedDataContainer], they are recursively packed into [PackedDataContainerRef] (only applies to [Array] and [Dictionary]). Their data can be retrieved the same way as from [PackedDataContainer].
-		[codeblock]
-		var packed = PackedDataContainer.new()
-		packed.pack([1, 2, 3, ["nested1", "nested2"], 4, 5, 6])
+		[codeblock lang=csharp]
+		var packed = new PackedDataContainer();
+		packed.Pack(new Godot.Collections.Array { 1, 2, 3, new Godot.Collections.Array { "nested1", "nested2" }, 4, 5, 6 });
 
-		for element in packed:
-			if element is PackedDataContainerRef:
-				for subelement in element:
-					print("::", subelement)
-			else:
-				print(element)
+		foreach (Variant element in Iterate(packed))
+		{
+			if (element.Obj is PackedDataContainerRef subcontainer)
+			{
+				foreach (Variant subelement in Iterate(subcontainer))
+				{
+					GD.Print("::", subelement);
+				}
+			}
+			else
+			{
+				GD.Print(element);
+			}
+		}
+
+		// Walks a packed container with its _iter_init, _iter_get and _iter_next methods.
+		static IEnumerable&lt;Variant&gt; Iterate(GodotObject container)
+		{
+			var iter = new Godot.Collections.Array { 0 };
+			if (!container.Call("_iter_init", iter).AsBool())
+			{
+				yield break;
+			}
+			do
+			{
+				yield return container.Call("_iter_get", iter[0]);
+			} while (container.Call("_iter_next", iter).AsBool());
+		}
 		[/codeblock]
 		Prints:
 		[codeblock lang=text]

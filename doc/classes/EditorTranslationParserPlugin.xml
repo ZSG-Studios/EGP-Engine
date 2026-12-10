@@ -43,7 +43,7 @@
 		// This will add a message with msgid "Only with context" and msgctxt "a friendly context".
 		ret.Add(["Only with context", "a friendly context"]);
 		[/codeblock]
-		[b]Note:[/b] If you override parsing logic for standard script types (GDScript, C#, etc.), it would be better to load the [code]path[/code] argument using [method ResourceLoader.load]. This is because built-in scripts are loaded as [Resource] type, not [FileAccess] type. For example:
+		[b]Note:[/b] If you override parsing logic for standard script types (such as C#), it would be better to load the [code]path[/code] argument using [method ResourceLoader.load]. This is because built-in scripts are loaded as [Resource] type, not [FileAccess] type. For example:
 		[codeblock lang=csharp]
 		public override Godot.Collections.Array&lt;string[]&gt; _ParseFile(string path)
 		{
@@ -54,7 +54,7 @@
 
 		public override string[] _GetRecognizedExtensions()
 		{
-			return ["gd"];
+			return ["cs"];
 		}
 		[/codeblock]
 		Alternatively, the plugin can directly modify the final list of strings, by implementing [method _customize_strings].
@@ -68,18 +68,30 @@
 			<param index="0" name="strings" type="PackedStringArray[]" />
 			<description>
 				Called after parsing all files. You can modify the [param strings] array to add or remove entries from the final list of strings, then return it after modifications. Each entry is a [PackedStringArray] like explained in the [EditorTranslationParserPlugin]'s description.
-				[codeblock]
-				@tool
-				extends EditorTranslationParserPlugin
+				[codeblock lang=csharp]
+				using Godot;
 
-				func _customize_strings(strings):
-					# Add new string.
-					strings.append(["Test 1", "context", "test 1 plurals", "test 1 comment"])
+				[Tool]
+				public partial class CustomParser : EditorTranslationParserPlugin
+				{
+					public override Godot.Collections.Array&lt;string[]&gt; _CustomizeStrings(Godot.Collections.Array&lt;string[]&gt; strings)
+					{
+						// Add new string.
+						strings.Add(["Test 1", "context", "test 1 plurals", "test 1 comment"]);
 
-					# Remove all strings that begin with $.
-					strings = strings.filter(func(s): return not s[0].begins_with("$"))
+						// Remove all strings that begin with $.
+						var filtered = new Godot.Collections.Array&lt;string[]&gt;();
+						foreach (string[] s in strings)
+						{
+							if (!s[0].StartsWith('$'))
+							{
+								filtered.Add(s);
+							}
+						}
 
-					return strings
+						return filtered;
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>
