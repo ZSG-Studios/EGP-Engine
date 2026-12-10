@@ -777,4 +777,24 @@
 			Finds only the key with matching the time.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="FindMode">
+			Specifies how strictly a key's time must match the requested time when searching a track with [method track_find_key].
+		</enum>
+		<enum name="InterpolationType">
+			Specifies how values between a track's keys are interpolated, see [method track_set_interpolation_type].
+		</enum>
+		<enum name="LoopMode">
+			Specifies whether and how the animation repeats when it reaches its end, see [member loop_mode].
+		</enum>
+		<enum name="LoopedFlag">
+			Indicates whether playback has just looped and at which end of the animation, passed as [code]looped_flag[/code] to [method AnimationNode.blend_animation].
+		</enum>
+		<enum name="TrackType">
+			The kind of data an animation track animates, used by [method add_track], [method find_track] and [method track_get_type].
+		</enum>
+		<enum name="UpdateMode">
+			Specifies how a value track applies its keys to the property, see [method value_track_set_update_mode].
+		</enum>
+	</enums>
 </class>

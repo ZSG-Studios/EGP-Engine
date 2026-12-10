@@ -138,4 +138,12 @@
 			This mode draws cuts off all values below a spatially-deterministic threshold, the rest will remain opaque.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AlphaCutMode">
+			Specifies how the sprite's transparency is handled when drawing, see [member alpha_cut].
+		</enum>
+		<enum name="DrawFlags">
+			Flags that control how the sprite is drawn, read and changed with [method get_draw_flag] and [method set_draw_flag].
+		</enum>
+	</enums>
 </class>

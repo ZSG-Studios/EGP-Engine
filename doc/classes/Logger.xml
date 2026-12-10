@@ -54,4 +54,9 @@
 			The message received is a shader error.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ErrorType">
+			The kind of error being reported, passed as [code]error_type[/code] to [method _log_error].
+		</enum>
+	</enums>
 </class>

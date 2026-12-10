@@ -70,4 +70,12 @@
 			Automatically use this transition if the [member advance_condition] and [member advance_expression] checks are [code]true[/code] (if assigned).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AdvanceMode">
+			Specifies whether and how the transition can be taken, see [member advance_mode].
+		</enum>
+		<enum name="SwitchMode">
+			Specifies when and how playback switches to the next state, see [member switch_mode].
+		</enum>
+	</enums>
 </class>

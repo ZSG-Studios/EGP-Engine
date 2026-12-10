@@ -209,4 +209,9 @@
 			Convert with scale. Transfers the ratio, not the difference.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TransformMode">
+			The transform component (position, rotation or scale) that a setting reads from its reference or applies to its bone, see [method set_reference_transform_mode] and [method set_apply_transform_mode].
+		</enum>
+	</enums>
 </class>

@@ -68,4 +68,9 @@
 			Visible on touch screens only.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="VisibilityMode">
+			Specifies whether the button is always visible or only on touchscreen devices, see [member visibility_mode].
+		</enum>
+	</enums>
 </class>

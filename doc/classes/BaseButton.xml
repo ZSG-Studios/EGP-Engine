@@ -136,6 +136,14 @@
 			Require a press and a subsequent release before considering the button clicked.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ActionMode">
+			Specifies whether the button activates on press or on release, see [member action_mode].
+		</enum>
+		<enum name="DrawMode">
+			The visual state the button is drawn in, returned by [method get_draw_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="click_margin" data_type="constant" type="int" default="0">
 			Defines the margin around the button's area that still counts as a valid click. This is useful to make it easier to click small buttons.

@@ -818,4 +818,12 @@
 			Dock icon right-click menu ID. Not available on Windows and Linux (see [method has_system_menu]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Feature">
+			Native menu features that may or may not be supported by the current platform, checked with [method has_feature].
+		</enum>
+		<enum name="SystemMenus">
+			Identifiers of the predefined system menus, used by [method get_system_menu] and [method has_system_menu].
+		</enum>
+	</enums>
 </class>

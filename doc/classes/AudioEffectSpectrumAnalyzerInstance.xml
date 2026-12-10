@@ -32,4 +32,9 @@
 			Use the maximum value of the frequency range as magnitude.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MagnitudeMode">
+			Specifies how the magnitudes in a frequency range are combined by [method get_magnitude_for_frequency_range].
+		</enum>
+	</enums>
 </class>

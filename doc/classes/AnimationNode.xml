@@ -252,4 +252,9 @@
 			Paths matching the filter will be blended (by the blend value).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="FilterAction">
+			Specifies how filtered tracks are handled when blending, passed to [method blend_input] and [method blend_node].
+		</enum>
+	</enums>
 </class>

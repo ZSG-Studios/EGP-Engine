@@ -305,4 +305,15 @@
 			Tracking is enabled and running.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Capability">
+			The spatial entity capabilities (such as plane, marker or anchor tracking) a runtime can support, checked with [method supports_capability].
+		</enum>
+		<enum name="ComponentType">
+			The types of data components a spatial entity can provide, checked with [method supports_component_type].
+		</enum>
+		<enum name="TrackingState">
+			The state of a built-in spatial tracking feature, returned by [method OpenXRSpatialPlaneTrackingCapability.get_built_in_tracking_state] and [method OpenXRSpatialMarkerTrackingCapability.get_built_in_tracking_state].
+		</enum>
+	</enums>
 </class>

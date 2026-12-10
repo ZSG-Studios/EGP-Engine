@@ -885,4 +885,9 @@
 			[/codeblock]
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ConnectFlags">
+			Flags that change how a signal connection behaves, passed to [method connect]. The values can be combined.
+		</enum>
+	</enums>
 </class>

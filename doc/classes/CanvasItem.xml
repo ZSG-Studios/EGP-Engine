@@ -828,4 +828,18 @@
 			Represents the size of the [enum OversamplingWithScale] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ClipChildrenMode">
+			Specifies whether this item clips its children to its own drawn area and whether the item itself is still drawn, see [member clip_children].
+		</enum>
+		<enum name="OversamplingWithScale">
+			Specifies whether the item's scale is taken into account for font and [DPITexture] oversampling, see [member oversampling_with_scale].
+		</enum>
+		<enum name="TextureFilter">
+			The filtering mode used when drawing textures on this item, see [member texture_filter].
+		</enum>
+		<enum name="TextureRepeat">
+			The repeat mode used when drawing textures on this item, see [member texture_repeat].
+		</enum>
+	</enums>
 </class>

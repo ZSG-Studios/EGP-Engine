@@ -78,4 +78,15 @@
 			Represents the size of the [enum Condition] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ComparisonType">
+			The type of the values being compared, see [member type].
+		</enum>
+		<enum name="Condition">
+			Specifies whether all or any components of compared vectors must satisfy the comparison, see [member condition].
+		</enum>
+		<enum name="Function">
+			The comparison performed between the two inputs, see [member function].
+		</enum>
+	</enums>
 </class>

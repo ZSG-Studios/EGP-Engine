@@ -205,4 +205,12 @@
 			The camera updates during process frames (see [constant Node.NOTIFICATION_INTERNAL_PROCESS]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AnchorMode">
+			Specifies which point of the screen the camera's position corresponds to, see [member anchor_mode].
+		</enum>
+		<enum name="Camera2DProcessCallback">
+			Specifies when the camera updates its position and smoothing, see [member process_callback].
+		</enum>
+	</enums>
 </class>

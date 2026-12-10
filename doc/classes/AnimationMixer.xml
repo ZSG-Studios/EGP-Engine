@@ -422,4 +422,15 @@
 			[constant @GlobalScope.TYPE_STRING] and [constant @GlobalScope.TYPE_STRING_NAME] are interpolated between character codes and lengths, but note that there is a difference in algorithm between interpolation between keys and interpolation by blending.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AnimationCallbackModeDiscrete">
+			Specifies how discrete value track keys are blended with other animations, see [member callback_mode_discrete].
+		</enum>
+		<enum name="AnimationCallbackModeMethod">
+			Specifies when method track calls are made, see [member callback_mode_method].
+		</enum>
+		<enum name="AnimationCallbackModeProcess">
+			Specifies in which notification, if any, animations are processed, see [member callback_mode_process].
+		</enum>
+	</enums>
 </class>

@@ -3145,4 +3145,123 @@
 			Ignore the previous contents of all attachments.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AccelerationStructureFlagBits">
+			Flags that control how an acceleration structure is built, passed to [method blas_create] and [method tlas_create]. The values can be combined.
+		</enum>
+		<enum name="AccelerationStructureGeometryFlagBits">
+			Flags for the geometry of a bottom-level acceleration structure, see [member RDAccelerationStructureGeometry.flags]. The values can be combined.
+		</enum>
+		<enum name="AccelerationStructureInstanceFlagBits">
+			Flags for an instance in a top-level acceleration structure, see [member RDAccelerationStructureInstance.flags]. The values can be combined.
+		</enum>
+		<enum name="BarrierMask">
+			Flags that select the pipeline stages affected by a memory barrier, passed to the deprecated [method barrier]. The values can be combined.
+		</enum>
+		<enum name="BlendFactor">
+			The factor applied to the source or destination color or alpha when blending, see [member RDPipelineColorBlendStateAttachment.src_color_blend_factor] and the related members.
+		</enum>
+		<enum name="BlendOperation">
+			The operation that combines the weighted source and destination values when blending, see [member RDPipelineColorBlendStateAttachment.color_blend_op] and [member RDPipelineColorBlendStateAttachment.alpha_blend_op].
+		</enum>
+		<enum name="BreadcrumbMarker">
+			Markers that identify a rendering pass in GPU crash reports, passed as [code]breadcrumb[/code] to [method draw_list_begin].
+		</enum>
+		<enum name="BufferCreationBits">
+			Flags that enable additional buffer capabilities at creation, passed to [method storage_buffer_create], [method uniform_buffer_create], [method vertex_buffer_create] and [method index_buffer_create]. The values can be combined.
+		</enum>
+		<enum name="CompareOperator">
+			The comparison used for depth, stencil and sampler compare tests, see [member RDPipelineDepthStencilState.depth_compare_operator] and [member RDSamplerState.compare_op].
+		</enum>
+		<enum name="DataFormat">
+			The data formats of textures, vertex attributes and texture buffers, see [member RDTextureFormat.format] and [member RDVertexAttribute.format].
+		</enum>
+		<enum name="DeviceType">
+			The kind of physical device the rendering device runs on, returned by [method RenderingServer.get_video_adapter_type].
+		</enum>
+		<enum name="DrawFlags">
+			Flags that select which attachments are cleared or ignored when a draw list begins, passed to [method draw_list_begin]. The values can be combined.
+		</enum>
+		<enum name="DriverResource">
+			The underlying Vulkan driver objects that can be retrieved with [method get_driver_resource].
+		</enum>
+		<enum name="Features">
+			Optional device features that can be checked with [method has_feature].
+		</enum>
+		<enum name="FinalAction">
+			The deprecated actions taken on framebuffer attachments at the end of a draw list, passed to [method draw_list_begin_split].
+		</enum>
+		<enum name="IndexBufferFormat">
+			The integer size of each index in an index buffer, passed to [method index_buffer_create].
+		</enum>
+		<enum name="InitialAction">
+			The deprecated actions taken on framebuffer attachments at the start of a draw list, passed to [method draw_list_begin_split].
+		</enum>
+		<enum name="Limit">
+			The device limits that can be queried with [method limit_get].
+		</enum>
+		<enum name="LogicOperation">
+			The bitwise logic operation applied to framebuffer colors instead of blending, see [member RDPipelineColorBlendState.logic_op].
+		</enum>
+		<enum name="MemoryType">
+			The categories of video memory usage reported by [method get_memory_usage].
+		</enum>
+		<enum name="PipelineDynamicStateFlags">
+			Flags that mark render pipeline states as set dynamically while drawing instead of at pipeline creation, passed to [method render_pipeline_create]. The values can be combined.
+		</enum>
+		<enum name="PipelineSpecializationConstantType">
+			The value types a pipeline specialization constant can have, as determined from [member RDPipelineSpecializationConstant.value].
+		</enum>
+		<enum name="PolygonCullMode">
+			Specifies which polygon faces are culled during rasterization, see [member RDPipelineRasterizationState.cull_mode].
+		</enum>
+		<enum name="PolygonFrontFace">
+			The vertex winding order that defines a polygon's front face, see [member RDPipelineRasterizationState.front_face].
+		</enum>
+		<enum name="RenderPrimitive">
+			The primitive topology used to assemble vertices, passed to [method render_pipeline_create].
+		</enum>
+		<enum name="SamplerBorderColor">
+			The color returned when sampling outside a texture with a clamp-to-border repeat mode, see [member RDSamplerState.border_color].
+		</enum>
+		<enum name="SamplerFilter">
+			The filtering used when sampling textures, see [member RDSamplerState.min_filter], [member RDSamplerState.mag_filter] and [member RDSamplerState.mip_filter].
+		</enum>
+		<enum name="SamplerRepeatMode">
+			Specifies how texture coordinates outside the [code][0.0, 1.0][/code] range are handled, see [member RDSamplerState.repeat_u] and the related members.
+		</enum>
+		<enum name="ShaderLanguage">
+			The source language of shader code, see [member RDShaderSource.language].
+		</enum>
+		<enum name="ShaderStage">
+			The shader stages of a pipeline, used by [RDShaderSource] and [RDShaderSPIRV] to select stage source and bytecode.
+		</enum>
+		<enum name="StencilOperation">
+			The action applied to the stencil buffer value after a stencil or depth test, see [member RDPipelineDepthStencilState.front_op_pass] and the related members.
+		</enum>
+		<enum name="StorageBufferUsage">
+			Flags for additional storage buffer usages, passed to [method storage_buffer_create]. The values can be combined.
+		</enum>
+		<enum name="TextureSamples">
+			The number of samples per pixel used for multisampling, see [member RDTextureFormat.samples] and [member RDPipelineMultisampleState.sample_count].
+		</enum>
+		<enum name="TextureSliceType">
+			The type of view created from a texture slice, passed to [method texture_create_shared_from_slice].
+		</enum>
+		<enum name="TextureSwizzle">
+			The source channel or constant used for a color channel of a texture view, see [member RDTextureView.swizzle_r] and the related members.
+		</enum>
+		<enum name="TextureType">
+			The dimensionality and layout of a texture, see [member RDTextureFormat.texture_type].
+		</enum>
+		<enum name="TextureUsageBits">
+			Flags that declare how a texture can be used, see [member RDTextureFormat.usage_bits]. The values can be combined.
+		</enum>
+		<enum name="UniformType">
+			The kind of resource bound by a uniform, see [member RDUniform.uniform_type].
+		</enum>
+		<enum name="VertexFrequency">
+			Specifies whether a vertex attribute advances per vertex or per instance, see [member RDVertexAttribute.frequency].
+		</enum>
+	</enums>
 </class>

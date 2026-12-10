@@ -172,4 +172,21 @@
 			The layer is visible only to the right eye.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EyeVisibility">
+			Specifies which eye or eyes the layer is shown to, see [member eye_visibility].
+		</enum>
+		<enum name="Filter">
+			The texture filter used when sampling the layer's swapchain, see [member swapchain_state_min_filter] and [member swapchain_state_mag_filter].
+		</enum>
+		<enum name="MipmapMode">
+			The mipmap filtering used when sampling the layer's swapchain, see [member swapchain_state_mipmap_mode].
+		</enum>
+		<enum name="Swizzle">
+			The source channel or constant used for a color channel of the layer's swapchain, see [member swapchain_state_red_swizzle] and the other swizzle members.
+		</enum>
+		<enum name="Wrap">
+			The wrap mode used when sampling outside the layer's swapchain texture, see [member swapchain_state_horizontal_wrap] and [member swapchain_state_vertical_wrap].
+		</enum>
+	</enums>
 </class>

@@ -211,4 +211,12 @@
 			Do nothing when leaving a platform.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MotionMode">
+			Specifies whether the body moves with floors, walls and ceilings (grounded) or treats all collisions as walls (floating), see [member motion_mode].
+		</enum>
+		<enum name="PlatformOnLeave">
+			Specifies what happens to the platform's velocity when the body leaves a moving platform, see [member platform_on_leave].
+		</enum>
+	</enums>
 </class>

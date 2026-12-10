@@ -281,4 +281,12 @@
 			A file is encountered from the unstaged area.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ChangeType">
+			The kind of change a file has in version control, passed to [method create_status_file].
+		</enum>
+		<enum name="TreeArea">
+			The area of the version control panel a file status belongs to, passed to [method create_status_file].
+		</enum>
+	</enums>
 </class>

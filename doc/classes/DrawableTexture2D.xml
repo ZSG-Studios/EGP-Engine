@@ -88,4 +88,9 @@
 			OpenGL texture format GL_RGBA32F where there are four components, each a 32-bit floating-point value.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DrawableFormat">
+			The pixel format of the texture's data, passed to [method setup] and [method set_format].
+		</enum>
+	</enums>
 </class>

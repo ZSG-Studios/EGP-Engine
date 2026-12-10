@@ -101,4 +101,9 @@
 			The extension requires the application to restart to fully load.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LoadStatus">
+			The result of loading, reloading or unloading an extension, returned by [method load_extension], [method reload_extension] and [method unload_extension].
+		</enum>
+	</enums>
 </class>

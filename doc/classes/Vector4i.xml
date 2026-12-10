@@ -194,6 +194,11 @@
 			Max vector, a vector with all components equal to [code]INT32_MAX[/code]. Can be used as an integer equivalent of [constant Vector4.INF].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Axis">
+			Identifies the vector's axes, as returned by [method max_axis_index] and [method min_axis_index].
+		</enum>
+	</enums>
 	<operators>
 		<operator name="operator !=">
 			<return type="bool" />

@@ -31,4 +31,9 @@
 			Plane has an arbitrary alignment.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PlaneAlignment">
+			The orientation of a tracked plane, returned by [method get_plane_alignment].
+		</enum>
+	</enums>
 </class>

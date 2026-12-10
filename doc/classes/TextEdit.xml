@@ -1616,6 +1616,29 @@
 			When a gutter is set to custom using [method set_gutter_type], it is used to contain custom visuals controlled by a callback method set via the [method set_gutter_custom_draw] method.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CaretType">
+			The shape of the caret, see [member caret_type].
+		</enum>
+		<enum name="EditAction">
+			The kind of edit action used to group changes in the undo history, passed to [method start_action].
+		</enum>
+		<enum name="GutterType">
+			The kind of content a gutter displays, see [method set_gutter_type].
+		</enum>
+		<enum name="LineWrappingMode">
+			Specifies whether and where long lines are wrapped, see [member wrap_mode].
+		</enum>
+		<enum name="MenuItems">
+			The items of the built-in context menu, used with [method menu_option].
+		</enum>
+		<enum name="SearchFlags">
+			Flags that change how text is searched by [method search] and [method set_search_flags]. The values can be combined.
+		</enum>
+		<enum name="SelectionMode">
+			The way text is currently being selected, see [method set_selection_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="background_color" data_type="color" type="Color" default="Color(0, 0, 0, 0)" deprecated="Assign a [StyleBoxFlat] to [theme_item normal] instead, and set [member StyleBoxFlat.bg_color] to the desired background color.">
 			Sets the background [Color] of this [TextEdit].

@@ -292,4 +292,15 @@
 			Endpoints are rounded off and extended by [code]delta[/code] units.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PolyBooleanOperation">
+			The boolean operations performed between polygons, as done by [method merge_polygons], [method clip_polygons], [method intersect_polygons] and [method exclude_polygons].
+		</enum>
+		<enum name="PolyEndType">
+			Specifies how the ends of a polyline are shaped when it is offset by [method offset_polyline].
+		</enum>
+		<enum name="PolyJoinType">
+			Specifies how corners are joined when offsetting with [method offset_polygon] and [method offset_polyline].
+		</enum>
+	</enums>
 </class>

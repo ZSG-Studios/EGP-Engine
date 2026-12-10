@@ -132,4 +132,15 @@
 			Stretches the texture across the polyline. [member CanvasItem.texture_repeat] of the [Line2D] node must be [constant CanvasItem.TEXTURE_REPEAT_DISABLED] for best results.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LineCapMode">
+			Specifies how the ends of the line are drawn, see [member begin_cap_mode] and [member end_cap_mode].
+		</enum>
+		<enum name="LineJointMode">
+			Specifies how the corners between line segments are drawn, see [member joint_mode].
+		</enum>
+		<enum name="LineTextureMode">
+			Specifies how the texture is applied along the line, see [member texture_mode].
+		</enum>
+	</enums>
 </class>

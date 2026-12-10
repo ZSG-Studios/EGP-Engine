@@ -214,4 +214,9 @@
 			Every subresource found will be duplicated, even if it has a non-local path. In other words, even potentially big resources stored separately will be duplicated.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DeepDuplicateMode">
+			Specifies which subresources are duplicated by [method duplicate_deep].
+		</enum>
+	</enums>
 </class>

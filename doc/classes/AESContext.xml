@@ -94,4 +94,9 @@
 			Maximum value for the mode enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			The AES block cipher mode and direction (encryption or decryption) to use, passed to [method start].
+		</enum>
+	</enums>
 </class>

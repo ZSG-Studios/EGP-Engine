@@ -40,4 +40,9 @@
 			Represents the size of the [enum FFTSize] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="FFTSize">
+			The number of samples used for the Fast Fourier Transform, see [member fft_size]. Larger sizes are more precise but add latency.
+		</enum>
+	</enums>
 </class>

@@ -136,4 +136,9 @@
 			Persistence operations and data access is limited to spatial anchors, on the same device, for the same user and same app (using [method persist_anchor] and [method unpersist_anchor] functions)
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PersistenceScope">
+			The scope in which spatial anchors are persisted, used by [method create_persistence_context] and [method is_persistence_scope_supported].
+		</enum>
+	</enums>
 </class>

@@ -244,4 +244,12 @@
 			The day of the week Saturday, represented numerically as [code]6[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Month">
+			The months of the year, as used in the [code]month[/code] key of date dictionaries such as the one returned by [method get_datetime_dict_from_system].
+		</enum>
+		<enum name="Weekday">
+			The days of the week, as used in the [code]weekday[/code] key of date dictionaries such as the one returned by [method get_datetime_dict_from_system].
+		</enum>
+	</enums>
 </class>

@@ -414,6 +414,20 @@
 			Equivalent to [member filters_enabled].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Access">
+			Specifies which file system the dialog can browse, see [member access].
+		</enum>
+		<enum name="Customization">
+			Optional dialog features that can be shown or hidden, see [method set_customization_flag_enabled].
+		</enum>
+		<enum name="DisplayMode">
+			Specifies how files and folders are displayed in the dialog, see [member display_mode].
+		</enum>
+		<enum name="FileMode">
+			Specifies what the dialog selects (one or more files, a directory, or a file to save), see [member file_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="file_disabled_color" data_type="color" type="Color" default="Color(1, 1, 1, 0.25)">
 			The color tint for disabled files (when the [FileDialog] is used in open folder mode).

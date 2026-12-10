@@ -42,4 +42,9 @@
 			A status representing a [StreamPeerSocket] in error state.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Status">
+			The connection state of the socket, returned by [method get_status].
+		</enum>
+	</enums>
 </class>

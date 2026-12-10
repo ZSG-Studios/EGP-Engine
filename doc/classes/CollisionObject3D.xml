@@ -242,4 +242,9 @@
 			When [member Node.process_mode] is set to [constant Node.PROCESS_MODE_DISABLED], do not affect the physics simulation.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DisableMode">
+			Specifies how the object behaves in physics when it is disabled through [member Node.process_mode], see [member disable_mode].
+		</enum>
+	</enums>
 </class>

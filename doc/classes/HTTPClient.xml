@@ -430,4 +430,15 @@
 			HTTP status code [code]511 Network Authentication Required[/code]. The client needs to authenticate to gain network access.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Method">
+			The HTTP request method, passed to [method request] and [method request_raw].
+		</enum>
+		<enum name="ResponseCode">
+			The standard HTTP status codes a server can respond with, as returned by [method get_response_code].
+		</enum>
+		<enum name="Status">
+			The connection and request state of the client, returned by [method get_status].
+		</enum>
+	</enums>
 </class>

@@ -242,4 +242,15 @@
 			Align each particle's Z axis to face the camera, while preserving a given axis (X or Y).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DrawOrder">
+			Specifies the order in which particles are drawn, see [member draw_order].
+		</enum>
+		<enum name="EmitFlags">
+			Flags that select which values passed to [method emit_particle] are applied to the emitted particle. The values can be combined.
+		</enum>
+		<enum name="TransformAlign">
+			Specifies how particles are oriented relative to the camera or their velocity, see [member transform_align].
+		</enum>
+	</enums>
 </class>

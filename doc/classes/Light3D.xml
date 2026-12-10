@@ -225,4 +225,12 @@
 			[b]Note:[/b] When using [LightmapGI], the light's indirect light is baked, but direct light and shadows remain real-time. This mode allows performing [i]subtle[/i] changes to a light's color, energy, and position while still looking fairly correct. For example, you can use this to create flickering static torches that have their indirect light baked.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BakeMode">
+			Specifies how the light is handled by global illumination and lightmap baking, see [member light_bake_mode].
+		</enum>
+		<enum name="Param">
+			The light parameters that can be read and changed with [method get_param] and [method set_param].
+		</enum>
+	</enums>
 </class>

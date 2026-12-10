@@ -316,4 +316,9 @@
 			Represents cell's transposed flag. See [constant TRANSFORM_FLIP_H] for usage.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TileAnimationMode">
+			Specifies how the animations of instances of an animated tile are timed, see [method set_tile_animation_mode].
+		</enum>
+	</enums>
 </class>

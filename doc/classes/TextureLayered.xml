@@ -111,4 +111,9 @@
 			Texture is a [CubemapArray], with each cubemap being made of 6 layers.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LayeredType">
+			The type of layered texture (2D array, cubemap or cubemap array), returned by [method get_layered_type].
+		</enum>
+	</enums>
 </class>
