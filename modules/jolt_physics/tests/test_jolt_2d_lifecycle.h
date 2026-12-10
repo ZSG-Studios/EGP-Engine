@@ -199,4 +199,94 @@ TEST_CASE("[Modules][JoltPhysics2D] Servers made one after another step without 
 	}
 }
 
+// A ServerScope that a test can end before another one.
+struct OwnedScope {
+	ServerScope *scope = memnew(ServerScope);
+
+	void end() {
+		if (scope != nullptr) {
+			memdelete(scope);
+			scope = nullptr;
+		}
+	}
+	~OwnedScope() { end(); }
+};
+
+// How many objects in p_scope's space contain p_point, with the first one in r_first; -1 without a direct state.
+inline int count_at(ServerScope &p_scope, const Vector2 &p_point, RID &r_first) {
+	PhysicsDirectSpaceState2D *state = p_scope.server->space_get_direct_state(p_scope.space);
+	REQUIRE_OR_RETURN_VALUE(state != nullptr, "The space has no direct state.", -1);
+	PS2DT::PointParameters parameters;
+	parameters.position = p_point;
+	PS2DT::ShapeResult results[4];
+	const int count = state->intersect_point(parameters, results, 4);
+	r_first = count > 0 ? results[0].rid : RID();
+	return count;
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Two servers alive at once keep their spaces, queries and shapes apart") {
+	// Each space and object uses the server that made it (5643112aa), and either server can be destroyed first
+	// (9b155ec3f). A's body falls down and B's up, so a mix-up shows in where each one goes.
+	OwnedScope owned_a;
+	OwnedScope owned_b;
+	ServerScope &a = *owned_a.scope;
+	ServerScope &b = *owned_b.scope;
+	REQUIRE_OR_RETURN(a.server != nullptr && b.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	REQUIRE_OR_RETURN(a.server != b.server, "The two scopes share one server.");
+
+	a.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+	b.set_default_area(Vector2(0, -1), real_t(980.0), real_t(0.0), real_t(0.0));
+	const RID a_shape = a.circle(real_t(10.0));
+	const RID body_a = a.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), a_shape);
+	const RID body_b = b.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), b.circle(real_t(10.0)));
+	a.server->body_set_state(body_a, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	b.server->body_set_state(body_b, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
+	// Stepped alternately: half a second of fall, about 122 px, each in its own direction only.
+	for (int i = 0; i < 30; i++) {
+		a.step();
+		b.step();
+	}
+	const Vector2 a_position = a.get_transform(body_a).get_origin();
+	const Vector2 b_position = b.get_transform(body_b).get_origin();
+	CAPTURE(a_position);
+	CAPTURE(b_position);
+	CHECK(a_position.y > real_t(100.0));
+	CHECK(b_position.y < real_t(-100.0));
+	CHECK(is_near(a_position.x, real_t(0.0)));
+	CHECK(is_near(b_position.x, real_t(0.0)));
+
+	// Each space's queries find its own body only.
+	RID found;
+	CHECK(count_at(a, a_position, found) == 1);
+	CHECK(found == body_a);
+	CHECK(count_at(a, b_position, found) == 0);
+	CHECK(count_at(b, b_position, found) == 1);
+	CHECK(found == body_b);
+	CHECK(count_at(b, a_position, found) == 0);
+
+	// A's shape grows from radius 10 to 30: after A's step a point 20 px beside A's body is inside it. B's body,
+	// stepped too, keeps its own radius 10.
+	CHECK(count_at(a, a_position + Vector2(20, 0), found) == 0);
+	a.server->shape_set_data(a_shape, real_t(30.0));
+	a.step();
+	b.step();
+	const Vector2 a_grown = a.get_transform(body_a).get_origin();
+	const Vector2 b_after = b.get_transform(body_b).get_origin();
+	CHECK(count_at(a, a_grown + Vector2(20, 0), found) == 1);
+	CHECK(found == body_a);
+	CHECK(count_at(b, b_after + Vector2(20, 0), found) == 0);
+
+	SUBCASE("B destroyed first, then A steps and frees its objects") {
+		owned_b.end();
+		a.step(5);
+		CHECK(a.get_transform(body_a).get_origin().y > a_grown.y);
+	}
+	SUBCASE("A destroyed first, then B steps and frees its objects") {
+		owned_a.end();
+		b.step(5);
+		CHECK(b.get_transform(body_b).get_origin().y < b_after.y);
+	}
+}
+
 } // namespace TestJolt2DLifecycle
