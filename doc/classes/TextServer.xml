@@ -2257,6 +2257,9 @@
 		<constant name="GRAPHEME_IS_SOFT_HYPHEN" value="8192" enum="GraphemeFlag" is_bitfield="true">
 			Grapheme is a soft hyphen.
 		</constant>
+		<constant name="GRAPHEME_IS_CLUSTER_PART" value="16384" enum="GraphemeFlag" is_bitfield="true">
+			Grapheme is a part of a grapheme cluster that continues the part before it in logical order. A cluster shaped into more than 255 glyphs does not fit one grapheme, since a grapheme's glyph count (the [code]count[/code] key of [method shaped_text_get_glyphs]) holds at most 255, so it is split into parts of at most 255 glyphs each. Every glyph of every part except the first carries this flag. Caret placement, hit testing, line and word breaking, justification and [RichTextLabel] effects treat the parts of one cluster as one unit. This flag is specific to EnhancedGodotProject.
+		</constant>
 		<constant name="HINTING_NONE" value="0" enum="Hinting">
 			Disables font hinting (smoother but less crisp).
 		</constant>

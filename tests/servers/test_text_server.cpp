@@ -38,36 +38,52 @@ TEST_FORCE_LINK(test_text_server)
 #include "core/variant/typed_array.h"
 #include "editor/themes/builtin_fonts.gen.h"
 #include "servers/text/text_server.h"
+#include "servers/text/text_server_extension.h"
 
 namespace TestTextServer {
 
-// Orders graphemes by their first character.
-struct CompareStart {
-	bool operator()(const Vector2i &p_a, const Vector2i &p_b) const { return p_a.x < p_b.x; }
+// One grapheme of a split cluster: its characters [start, end), its head's flags, and its glyphs' total advance.
+struct ClusterPart {
+	int start = 0;
+	int end = 0;
+	int flags = 0;
+	double advance = 0.0;
 };
 
-// Shapes a base character followed by 300 copies of a combining mark, then three short words. The base's cluster has more glyphs
-// than Glyph::count's 8 bits hold, so it is split into graphemes of at most 255 glyphs. Every glyph must be kept, and each grapheme
-// must have its own characters, so that nothing done once per grapheme (a break insert, a justification insert, a caret) repeats.
-static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_font_data, int64_t p_font_size, char32_t p_base, char32_t p_mark, const String &p_word, bool p_rtl) {
+// Orders graphemes by their first character.
+struct CompareStart {
+	bool operator()(const ClusterPart &p_a, const ClusterPart &p_b) const { return p_a.start < p_b.start; }
+};
+
+// Shapes p_prefix, then a base character followed by 300 copies of a combining mark, then p_suffix. The base's cluster
+// has more glyphs than Glyph::count's 8 bits hold, so it is split into parts of at most 255 glyphs, each with its own
+// characters. Every glyph must be kept, every part after the first must carry GRAPHEME_IS_CLUSTER_PART, and everything
+// that walks graphemes must treat the parts as one grapheme (EGP-Review r83a, r108): carets, selection, grapheme bounds
+// and steps, hit testing, line and word breaks, break flags and inserts, justification, and overrun trimming.
+// p_min_marks is how many mark glyphs must be there (a base and its first mark may compose into one glyph).
+static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_font_data, int64_t p_font_size, const String &p_prefix, char32_t p_base, char32_t p_mark, int p_min_marks, const String &p_suffix, bool p_rtl) {
 	constexpr int MARKS = 300;
-	constexpr int CLUSTER_END = 1 + MARKS; // The cluster holds the characters [0, CLUSTER_END).
+	const int cluster_start = p_prefix.length();
+	const int cluster_end = cluster_start + 1 + MARKS; // The cluster holds the characters [cluster_start, cluster_end).
+	CAPTURE(cluster_start);
+	CAPTURE(cluster_end);
 
 	RID font1 = p_ts->create_font();
 	p_ts->font_set_data_ptr(font1, p_font_data, p_font_size);
 	Array font = { font1 };
 	const int64_t mark_index = p_ts->font_get_glyph_index(font1, 16, p_mark, 0);
 
-	String text = String::chr(p_base);
+	String text = p_prefix + String::chr(p_base);
 	for (int j = 0; j < MARKS; j++) {
 		text += String::chr(p_mark);
 	}
-	for (int j = 0; j < 3; j++) {
-		text += " ";
-		text += p_word;
-	}
+	text += p_suffix;
 
 	RID ctx = p_ts->create_shaped_text();
+	TestScopeExit free_rids([&] {
+		p_ts->free_rid(ctx);
+		p_ts->free_rid(font1);
+	});
 	REQUIRE_OR_RETURN(ctx != RID(), "Creating text buffer failed.");
 	REQUIRE_OR_RETURN(p_ts->shaped_text_add_string(ctx, text, font, 16), "Adding text to the buffer failed.");
 
@@ -96,64 +112,112 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 		}
 	};
 
-	// The cluster's glyphs are all there, in graphemes that share no character and together cover the cluster exactly. Returns the
-	// number of the cluster's glyphs, and in r_inner_start the start of a grapheme inside the cluster.
-	const auto check_cluster = [&](const Glyph *p_glyphs, int p_size, int &r_inner_start) {
+	// The cluster's glyphs are all there, in parts that share no character and together cover the cluster exactly. Every
+	// glyph of every part but the first carries GRAPHEME_IS_CLUSTER_PART. No virtual glyph is inside the cluster, and
+	// r_virtual_at_end counts those at its end. Returns the number of the cluster's glyphs, and its parts in logical
+	// order.
+	const auto check_cluster = [&](const Glyph *p_glyphs, int p_size, LocalVector<ClusterPart> &r_parts, int &r_virtual_at_end) {
 		int cluster_glyphs = 0;
 		int marks = 0;
-		LocalVector<Vector2i> parts; // Each grapheme's [start, end).
+		int virtual_at_start = 0;
+		r_virtual_at_end = 0;
+		r_parts.clear();
 		for (int j = 0; j < p_size; j++) {
-			if (p_glyphs[j].start >= CLUSTER_END) {
+			const int start = p_glyphs[j].start;
+			if ((p_glyphs[j].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+				CHECK_MESSAGE(!(start > cluster_start && start < cluster_end), "A virtual glyph was put inside the cluster.");
+				virtual_at_start += start == cluster_start ? 1 : 0;
+				r_virtual_at_end += start == cluster_end ? 1 : 0;
 				continue;
 			}
-			CHECK_MESSAGE((p_glyphs[j].flags & TextServer::GRAPHEME_IS_VIRTUAL) == 0, "A virtual glyph was put in the cluster.");
+			if (start < cluster_start || start >= cluster_end) {
+				continue;
+			}
 			cluster_glyphs++;
 			if (p_glyphs[j].index == mark_index) {
 				marks++;
 			}
+			const bool part_flag = (p_glyphs[j].flags & TextServer::GRAPHEME_IS_CLUSTER_PART) == TextServer::GRAPHEME_IS_CLUSTER_PART;
+			CHECK_MESSAGE(part_flag == (start != cluster_start), "GRAPHEME_IS_CLUSTER_PART must mark exactly the glyphs of the parts after the first.");
 			if (p_glyphs[j].count > 0) {
-				parts.push_back(Vector2i(p_glyphs[j].start, p_glyphs[j].end));
-				for (int k = j + 1; k < j + p_glyphs[j].count && k < p_size; k++) {
-					CHECK_MESSAGE((p_glyphs[k].start == p_glyphs[j].start && p_glyphs[k].end == p_glyphs[j].end), "A glyph's characters differ from its grapheme head's.");
+				ClusterPart part;
+				part.start = start;
+				part.end = p_glyphs[j].end;
+				part.flags = p_glyphs[j].flags;
+				for (int k = j; k < j + p_glyphs[j].count && k < p_size; k++) {
+					CHECK_MESSAGE((p_glyphs[k].start == start && p_glyphs[k].end == p_glyphs[j].end), "A glyph's characters differ from its grapheme head's.");
+					part.advance += p_glyphs[k].advance * p_glyphs[k].repeat;
 				}
+				r_parts.push_back(part);
 			}
 		}
-		CHECK_MESSAGE(marks >= MARKS - 1, "Glyphs of the combining marks were dropped.");
-		CHECK_MESSAGE(parts.size() >= 2, "The long cluster should be split into several graphemes.");
-		parts.sort_custom<CompareStart>();
-		int expected_start = 0;
-		for (const Vector2i &part : parts) {
-			CHECK_MESSAGE(part.x == expected_start, "The graphemes' characters overlap or leave a gap.");
-			CHECK_MESSAGE(part.y > part.x, "A grapheme has no characters.");
-			expected_start = part.y;
+		CHECK_MESSAGE(virtual_at_start <= 1, "More than one virtual glyph was put at the cluster's start.");
+		CHECK_MESSAGE(r_virtual_at_end <= 1, "More than one virtual glyph was put at the cluster's end.");
+		CHECK_MESSAGE(marks >= p_min_marks, "Glyphs of the combining marks were dropped.");
+		CHECK_MESSAGE(r_parts.size() >= 2, "The long cluster should be split into several parts.");
+		r_parts.sort_custom<CompareStart>();
+		int expected_start = cluster_start;
+		for (const ClusterPart &part : r_parts) {
+			CHECK_MESSAGE(part.start == expected_start, "The parts' characters overlap or leave a gap.");
+			CHECK_MESSAGE(part.end > part.start, "A part has no characters.");
+			expected_start = part.end;
 		}
-		CHECK_MESSAGE(expected_start == CLUSTER_END, "The graphemes do not end where the cluster ends.");
-		r_inner_start = parts.size() >= 2 ? parts[1].x : 0;
+		CHECK_MESSAGE(expected_start == cluster_end, "The parts do not end where the cluster ends.");
 		return cluster_glyphs;
 	};
 
 	int gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	REQUIRE_OR_RETURN(gl_size > 255, "The cluster should shape to more than 255 glyphs.");
-	int inner_start = 0;
+	LocalVector<ClusterPart> parts;
+	int virtual_at_end = 0;
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	const int cluster_glyphs = check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start);
+	const int cluster_glyphs = check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, parts, virtual_at_end);
 	CHECK_MESSAGE(cluster_glyphs > 255, "The cluster should hold more than 255 glyphs.");
+	REQUIRE_OR_RETURN(parts.size() >= 2, "The cluster was not split.");
 	check_walks(p_ts->shaped_text_sort_logical(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, inner_start) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+	const int inner_start = parts[1].start; // Where the second part starts: inside the cluster.
+	double cluster_advance = 0.0;
+	for (const ClusterPart &part : parts) {
+		cluster_advance += part.advance;
+	}
+	CAPTURE(inner_start);
+	CAPTURE(cluster_advance);
 
-	// The caret at the cluster's start is at its outer edge, and the one where the second grapheme starts lies inside the cluster.
+	// Carets: shaped_text_get_carets sets t_caret where a grapheme starts and l_caret where one ends. The cluster's edges
+	// are its carets, in the line's direction, and a position inside it lies between them.
 	const double width = p_ts->shaped_text_get_width(ctx);
-	const double start_x = p_ts->shaped_text_get_carets(ctx, 0).l_caret.position.x;
-	const double end_x = p_ts->shaped_text_get_carets(ctx, CLUSTER_END).t_caret.position.x;
-	const double inner_x = p_ts->shaped_text_get_carets(ctx, inner_start).l_caret.position.x;
+	const double start_x = p_ts->shaped_text_get_carets(ctx, cluster_start).t_caret.position.x;
+	const double end_x = p_ts->shaped_text_get_carets(ctx, cluster_end).l_caret.position.x;
+	const double inner_x = p_ts->shaped_text_get_carets(ctx, inner_start).t_caret.position.x;
 	CAPTURE(width);
 	CAPTURE(start_x);
 	CAPTURE(end_x);
 	CAPTURE(inner_x);
-	CAPTURE(inner_start);
-	CHECK(Math::abs(start_x - (p_rtl ? width : 0.0)) < 1.0);
+	if (p_rtl) {
+		CHECK(start_x > end_x);
+	} else {
+		CHECK(start_x < end_x);
+	}
 	CHECK(MIN(start_x, end_x) <= inner_x);
 	CHECK(inner_x <= MAX(start_x, end_x));
+	CHECK(Math::abs(Math::abs(end_x - start_x) - cluster_advance) < 0.01);
+
+	// Grapheme bounds, steps and selection cover the whole cluster, from inside it too.
+	const Vector2 bounds = p_ts->shaped_text_get_grapheme_bounds(ctx, inner_start);
+	CAPTURE(bounds);
+	CHECK(Math::abs((bounds.y - bounds.x) - cluster_advance) < 0.01);
+	CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, cluster_start) == cluster_end);
+	CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, inner_start) == cluster_end);
+	CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, cluster_end) == cluster_start);
+	CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, inner_start) == cluster_start);
+	const Vector<Vector2> selection = p_ts->shaped_text_get_selection(ctx, cluster_start, cluster_end);
+	double selected = 0.0;
+	for (const Vector2 &range : selection) {
+		selected += range.y - range.x;
+	}
+	CAPTURE(selected);
+	CHECK(Math::abs(selected - cluster_advance) < 0.01);
 
 	// Hit-testing moves one way across the line.
 	int64_t previous = p_rtl ? INT64_MAX : -1;
@@ -167,25 +231,182 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 		previous = pos;
 	}
 
-	// Line breaking succeeds, inserts nothing into the cluster, and makes no empty line.
-	CHECK(p_ts->shaped_text_update_breaks(ctx));
-	const PackedInt32Array lines = p_ts->shaped_text_get_line_breaks(ctx, 1.0);
-	CHECK_MESSAGE(lines.size() >= 4, "The narrow width should wrap the text.");
-	for (int j = 0; j + 1 < lines.size(); j += 2) {
-		CHECK_MESSAGE(lines[j] < lines[j + 1], "Line breaking made an empty line.");
+	// Overrun trimming to just past the first part keeps or drops the cluster whole: it never cuts before a later part.
+	if (!p_rtl) {
+		const Glyph *glyphs = p_ts->shaped_text_get_glyphs(ctx);
+		double before_second_part = 0.0;
+		for (int j = 0; j < gl_size && !(glyphs[j].count > 0 && glyphs[j].start == inner_start); j++) {
+			before_second_part += glyphs[j].advance * glyphs[j].repeat;
+		}
+		p_ts->shaped_text_overrun_trim_to_width(ctx, before_second_part + 0.25, TextServer::OVERRUN_TRIM);
+		const int64_t trim_pos = p_ts->shaped_text_get_trim_pos(ctx);
+		CAPTURE(trim_pos);
+		if (trim_pos >= 0 && trim_pos < gl_size) {
+			CHECK_FALSE(glyph_continues_cluster(p_ts->shaped_text_get_glyphs(ctx), static_cast<int>(trim_pos)));
+		}
+		p_ts->shaped_text_overrun_trim_to_width(ctx, 0.0, TextServer::OVERRUN_NO_TRIM);
 	}
+
+	// Breaks: update_breaks inserts at most one virtual space after the cluster (more fails it with "Invalid break insert
+	// count!"). A space or soft hyphen cluster takes its flags from its first character in every part, and a soft break,
+	// not a virtual space, after its last part.
+	CHECK(p_ts->shaped_text_update_breaks(ctx));
 	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+	if (is_whitespace(p_base) || p_base == 0x00ad) {
+		const int class_flag = p_base == 0x00ad ? TextServer::GRAPHEME_IS_SOFT_HYPHEN : TextServer::GRAPHEME_IS_SPACE;
+		for (const ClusterPart &part : parts) {
+			CHECK_MESSAGE((part.flags & class_flag) == class_flag, "A part did not take its flags from the cluster's first character.");
+		}
+		CHECK_MESSAGE((parts[parts.size() - 1].flags & TextServer::GRAPHEME_IS_BREAK_SOFT) == TextServer::GRAPHEME_IS_BREAK_SOFT, "The cluster's last part should be a soft break.");
+		CHECK_MESSAGE(virtual_at_end == 0, "A virtual space was inserted after a space or soft hyphen.");
+	}
 
-	// Justification widens the spaces between the words and inserts nothing into the cluster.
+	// Neither word, grapheme nor adaptive line breaking breaks inside the cluster or makes an empty line, and word breaks
+	// fall outside it.
+	const BitField<TextServer::LineBreakFlag> flag_sets[] = {
+		TextServer::BREAK_MANDATORY | TextServer::BREAK_WORD_BOUND,
+		TextServer::BREAK_MANDATORY | TextServer::BREAK_GRAPHEME_BOUND,
+		TextServer::BREAK_MANDATORY | TextServer::BREAK_WORD_BOUND | TextServer::BREAK_GRAPHEME_BOUND | TextServer::BREAK_ADAPTIVE,
+	};
+	for (const BitField<TextServer::LineBreakFlag> &flags : flag_sets) {
+		const PackedInt32Array lines = p_ts->shaped_text_get_line_breaks(ctx, 1.0, 0, flags);
+		CHECK_MESSAGE(lines.size() >= 4, "The narrow width should wrap the text.");
+		for (int j = 0; j < lines.size(); j++) {
+			CHECK_MESSAGE(!(lines[j] > cluster_start && lines[j] < cluster_end), "A line was broken inside the cluster.");
+		}
+		for (int j = 0; j + 1 < lines.size(); j += 2) {
+			CHECK_MESSAGE(lines[j] < lines[j + 1], "Line breaking made an empty line.");
+		}
+	}
+	const PackedInt32Array words = p_ts->shaped_text_get_word_breaks(ctx);
+	for (int j = 0; j < words.size(); j++) {
+		CHECK_MESSAGE(!(words[j] > cluster_start && words[j] < cluster_end), "A word boundary fell inside the cluster.");
+	}
+
+	// Justification, with a word boundary at the cluster's start, inserts nothing into the cluster, and widens a space
+	// cluster once.
 	p_ts->shaped_text_fit_to_width(ctx, width * 2.0, TextServer::JUSTIFICATION_WORD_BOUND | TextServer::JUSTIFICATION_KASHIDA);
 	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, inner_start) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+}
 
-	p_ts->free_rid(ctx);
-	p_ts->free_rid(font1);
+// A text server whose only shaped text is a glyph array the test builds: "a", one character shaped into 300 glyphs,
+// "b". No bundled font shapes one character into more than 255 glyphs, so this builds the split TextServerAdvanced
+// makes for one: a part of 255 glyphs and a part of 45, both keeping the cluster's one character [1, 2), the second
+// carrying GRAPHEME_IS_CLUSTER_PART. Every glyph is 1 wide, "a" and "b" 10. It checks the base TextServer's grapheme
+// walks.
+class SplitClusterTextServer : public TextServerExtension {
+public:
+	LocalVector<Glyph> glyphs; // Buffer (visual) order.
+	LocalVector<Glyph> logical;
+
+	SplitClusterTextServer(bool p_rtl) {
+		const uint16_t rtl = p_rtl ? static_cast<uint16_t>(TextServer::GRAPHEME_IS_RTL) : static_cast<uint16_t>(0);
+		const auto grapheme = [&](int p_start, int p_count, float p_advance, int p_flags) {
+			LocalVector<Glyph> part;
+			for (int j = 0; j < p_count; j++) {
+				Glyph gl;
+				gl.start = p_start;
+				gl.end = p_start + 1;
+				gl.advance = p_advance;
+				gl.index = 1;
+				gl.flags = static_cast<uint16_t>(p_flags & TextServer::GRAPHEME_IS_CLUSTER_PART);
+				if (j == 0) {
+					gl.count = static_cast<uint8_t>(p_count);
+					gl.flags = static_cast<uint16_t>(p_flags | TextServer::GRAPHEME_IS_VALID | rtl);
+				}
+				part.push_back(gl);
+			}
+			return part;
+		};
+		const LocalVector<Glyph> a = grapheme(0, 1, 10.0f, 0);
+		const LocalVector<Glyph> first = grapheme(1, 255, 1.0f, 0);
+		const LocalVector<Glyph> second = grapheme(1, 45, 1.0f, TextServer::GRAPHEME_IS_CLUSTER_PART);
+		const LocalVector<Glyph> b = grapheme(2, 1, 10.0f, 0);
+		for (const LocalVector<Glyph> *part : { &a, &first, &second, &b }) {
+			for (const Glyph &gl : *part) {
+				logical.push_back(gl);
+			}
+		}
+		// A right-to-left run reverses the graphemes and the parts in the buffer.
+		const LocalVector<const LocalVector<Glyph> *> order = p_rtl ? LocalVector<const LocalVector<Glyph> *>({ &b, &second, &first, &a }) : LocalVector<const LocalVector<Glyph> *>({ &a, &first, &second, &b });
+		for (const LocalVector<Glyph> *part : order) {
+			for (const Glyph &gl : *part) {
+				glyphs.push_back(gl);
+			}
+		}
+	}
+
+	virtual Orientation shaped_text_get_orientation(const RID &) const override { return ORIENTATION_HORIZONTAL; }
+	virtual Vector2i shaped_text_get_range(const RID &) const override { return Vector2i(0, 3); }
+	virtual double shaped_text_get_ascent(const RID &) const override { return 10.0; }
+	virtual double shaped_text_get_descent(const RID &) const override { return 2.0; }
+	virtual double shaped_text_get_width(const RID &) const override { return 320.0; }
+	virtual int64_t shaped_text_get_glyph_count(const RID &) const override { return glyphs.size(); }
+	virtual const Glyph *shaped_text_get_glyphs(const RID &) const override { return glyphs.ptr(); }
+	virtual const Glyph *shaped_text_sort_logical(const RID &) override { return logical.ptr(); }
+	virtual bool shaped_text_update_breaks(const RID &) override { return true; }
+	virtual bool shaped_text_update_justification_ops(const RID &) override { return true; }
+};
+
+TEST_CASE("[TextServer] A one-character cluster split into parts is one grapheme to carets, hit testing, bounds and breaks") {
+	for (const bool rtl : { false, true }) {
+		CAPTURE(rtl);
+		SplitClusterTextServer *ts = memnew(SplitClusterTextServer(rtl));
+		TestScopeExit free_server([&] { memdelete(ts); });
+		const RID shaped;
+		const int size = static_cast<int>(ts->glyphs.size());
+
+		// The parts' glyphs lie at x = 10 to 310 in the buffer in both directions; "a" is left of them left to right.
+		const CaretInfo at_start = ts->shaped_text_get_carets(shaped, 1);
+		const CaretInfo at_end = ts->shaped_text_get_carets(shaped, 2);
+		const real_t start_x = at_start.t_caret.position.x;
+		const real_t start_width = at_start.t_caret.size.x;
+		const real_t end_x = at_end.l_caret.position.x;
+		CAPTURE(start_x);
+		CAPTURE(start_width);
+		CAPTURE(end_x);
+		CHECK(start_x == (rtl ? real_t(310.0) : real_t(10.0)));
+		CHECK(Math::abs(start_width) == real_t(300.0));
+		CHECK(end_x == (rtl ? real_t(10.0) : real_t(310.0)));
+
+		// Bounds go to the first grapheme in the buffer whose range holds the position, its end included: pick the position
+		// past "a" left to right and before "b" right to left.
+		const Vector2 bounds = ts->shaped_text_get_grapheme_bounds(shaped, rtl ? 1 : 2);
+		CAPTURE(bounds);
+		CHECK(bounds == Vector2(10, 310));
+		const Vector<Vector2> selection = ts->shaped_text_get_selection(shaped, 1, 2);
+		real_t selected = 0.0;
+		for (const Vector2 &range : selection) {
+			selected += range.y - range.x;
+		}
+		CHECK(selected == real_t(300.0));
+		CHECK(ts->shaped_text_next_grapheme_pos(shaped, 1) == 2);
+		CHECK(ts->shaped_text_prev_grapheme_pos(shaped, 2) == 1);
+
+		// x = 280 is in the cluster's right half, but the left half of its 45-glyph part.
+		CHECK(ts->shaped_text_hit_test_position(shaped, 280.0) == (rtl ? 1 : 2));
+		CHECK(ts->shaped_text_hit_test_position(shaped, 40.0) == (rtl ? 2 : 1));
+
+		// Breaking at every grapheme gives "a", the cluster and "b": none between the parts, none empty.
+		const PackedInt32Array lines = ts->shaped_text_get_line_breaks(shaped, 100.0, 0, TextServer::BREAK_MANDATORY | TextServer::BREAK_GRAPHEME_BOUND);
+		CAPTURE(lines);
+		CHECK(lines == PackedInt32Array({ 0, 1, 1, 2, 2, 3 }));
+
+		// RichTextLabel moves a part with the glyph before it when glyph_continues_cluster holds: for the buffer's later
+		// part only (the 255-glyph part right to left, the 45-glyph part left to right).
+		int heads_continuing = 0;
+		for (int j = 0; j < size; j++) {
+			if (ts->glyphs[j].count > 0 && glyph_continues_cluster(ts->glyphs.ptr(), j)) {
+				heads_continuing++;
+				CHECK(j == (rtl ? 1 + 45 : 1 + 255));
+			}
+		}
+		CHECK(heads_continuing == 1);
+	}
 }
 
 TEST_SUITE("[TextServer]") {
@@ -1133,11 +1354,21 @@ TEST_SUITE("[TextServer]") {
 					continue;
 				}
 
-				// Left to right: "a" with 300 combining acute accents.
-				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U'a', U'\u0301', U"xy", false);
+				// Left to right: "a" with 300 combining acute accents, after a word, so a word boundary is at the cluster's start.
+				// Inter composes "a" and the first accent into one glyph, so 299 accent glyphs are expected.
+				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"xy ", U'a', U'\u0301', 299, U" xy xy", false);
+				// A hyphen with 300 accents and a word right after it: a line break follows the cluster with no space, so
+				// update_breaks inserts a virtual break space at its end, once.
+				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'-', U'\u0301', 300, U"yz yz yz", false);
+				// A soft hyphen and an en space with 300 accents, where a line may break after them: every part takes the soft
+				// hyphen's or the space's flags, and the last part takes a soft break instead of a virtual space.
+				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'\u00AD', U'\u0301', 300, U"yz yz yz", false);
+				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'\u2002', U'\u0301', 300, U"yz yz yz", false);
+				// Ka with 300 visargas, spacing marks: every part has width, so carets, bounds, selection and trimming see them.
+				check_long_cluster(ts, _font_NotoSansDevanagari_Regular, _font_NotoSansDevanagari_Regular_size, U"\u0915\u0915 ", U'\u0915', U'\u0903', 300, U" \u0915\u0915 \u0915\u0915", false);
 				if (ts->has_feature(TextServer::FEATURE_BIDI_LAYOUT)) {
-					// Right to left: beh with 300 fathas.
-					check_long_cluster(ts, _font_Vazirmatn_Regular, _font_Vazirmatn_Regular_size, U'\u0628', U'\u064E', U"\u0628\u0628", true);
+					// Right to left: beh with 300 fathas, after a word.
+					check_long_cluster(ts, _font_Vazirmatn_Regular, _font_Vazirmatn_Regular_size, U"\u0628\u0628 ", U'\u0628', U'\u064E', 300, U" \u0628\u0628 \u0628\u0628", true);
 				}
 			}
 		}

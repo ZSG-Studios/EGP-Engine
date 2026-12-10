@@ -155,6 +155,7 @@ public:
 		GRAPHEME_IS_SAFE_TO_INSERT_TATWEEL = 1 << 11, // It is safe to insert a U+0640 before this grapheme for elongation.
 		GRAPHEME_IS_EMBEDDED_OBJECT = 1 << 12, // Grapheme is an object replacement character for the embedded object.
 		GRAPHEME_IS_SOFT_HYPHEN = 1 << 13, // Grapheme is a soft hyphen.
+		GRAPHEME_IS_CLUSTER_PART = 1 << 14, // EGP: part of a cluster of more than 255 glyphs that continues, in logical order, the part before it. Set in every glyph of the part.
 	};
 
 	enum Hinting {
@@ -657,6 +658,55 @@ struct Glyph {
 	bool operator<(const Glyph &p_a) const;
 	bool operator>(const Glyph &p_a) const;
 };
+
+// EGP: a cluster shaped into more than 255 glyphs is split into parts of at most 255 glyphs, since Glyph::count holds
+// at most 255. Every glyph of every part but the logically first carries GRAPHEME_IS_CLUSTER_PART. A part holds its own
+// characters when the cluster has at least as many characters as parts; otherwise every part keeps the cluster's range.
+
+// Whether p_next, the grapheme head right after p_head's glyphs in an array in buffer (visual) order, is another part
+// of p_head's cluster. In a right-to-left run the part later in the buffer is the logically earlier one.
+inline bool glyph_parts_joined(const Glyph &p_head, const Glyph &p_next) {
+	if ((p_head.flags & TextServer::GRAPHEME_IS_RTL) != (p_next.flags & TextServer::GRAPHEME_IS_RTL)) {
+		return false;
+	}
+	const bool rtl = (p_head.flags & TextServer::GRAPHEME_IS_RTL) == TextServer::GRAPHEME_IS_RTL;
+	const Glyph &earlier = rtl ? p_next : p_head;
+	const Glyph &later = rtl ? p_head : p_next;
+	if ((later.flags & TextServer::GRAPHEME_IS_CLUSTER_PART) != TextServer::GRAPHEME_IS_CLUSTER_PART || (later.flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+		return false;
+	}
+	return later.start == earlier.end || (later.start == earlier.start && later.end == earlier.end);
+}
+
+// The same for an array in logical order, where p_next always follows p_head logically.
+inline bool glyph_parts_joined_logical(const Glyph &p_head, const Glyph &p_next) {
+	if ((p_next.flags & TextServer::GRAPHEME_IS_CLUSTER_PART) != TextServer::GRAPHEME_IS_CLUSTER_PART || (p_next.flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+		return false;
+	}
+	return p_next.start == p_head.end || (p_next.start == p_head.start && p_next.end == p_head.end);
+}
+
+// Whether p_index, a grapheme head in an array in buffer order, is a later part of a split cluster than the part before
+// it in the array: text may not be cut before it.
+inline bool glyph_continues_cluster(const Glyph *p_glyphs, int p_index) {
+	int previous = p_index - 1;
+	while (previous >= 0 && p_glyphs[previous].count == 0) {
+		previous--;
+	}
+	return previous >= 0 && previous + p_glyphs[previous].count == p_index && glyph_parts_joined(p_glyphs[previous], p_glyphs[p_index]);
+}
+
+// The number of glyphs from p_index, a grapheme head, to the end of the last part of its cluster that follows it in the
+// array; Glyph::count when the cluster is not split. p_logical says which order the array is in.
+inline int glyph_cluster_size(const Glyph *p_glyphs, int p_size, int p_index, bool p_logical) {
+	int head = p_index;
+	int end = p_index + MAX(static_cast<int>(p_glyphs[p_index].count), 1);
+	while (end < p_size && p_glyphs[end].count > 0 && (p_logical ? glyph_parts_joined_logical(p_glyphs[head], p_glyphs[end]) : glyph_parts_joined(p_glyphs[head], p_glyphs[end]))) {
+		head = end;
+		end += p_glyphs[end].count;
+	}
+	return MIN(end, p_size) - p_index;
+}
 
 struct CaretInfo {
 	Rect2 l_caret;

@@ -641,6 +641,7 @@ void TextServer::_bind_methods() {
 	BIND_BITFIELD_FLAG(GRAPHEME_IS_SAFE_TO_INSERT_TATWEEL);
 	BIND_BITFIELD_FLAG(GRAPHEME_IS_EMBEDDED_OBJECT);
 	BIND_BITFIELD_FLAG(GRAPHEME_IS_SOFT_HYPHEN);
+	BIND_BITFIELD_FLAG(GRAPHEME_IS_CLUSTER_PART);
 
 	/* Hinting */
 	BIND_ENUM_CONSTANT(HINTING_NONE);
@@ -848,6 +849,13 @@ bool TextServer::shaped_text_has_visible_chars(const RID &p_shaped) const {
 	return false;
 }
 
+// Whether the grapheme with head p_index, in an array in logical order, ends its cluster: a line may break after it.
+// Only the last part of a split cluster (GRAPHEME_IS_CLUSTER_PART) does.
+static bool _grapheme_ends_cluster(const Glyph *p_glyphs, int p_size, int p_index) {
+	const int next = p_index + p_glyphs[p_index].count;
+	return next >= p_size || !glyph_parts_joined_logical(p_glyphs[p_index], p_glyphs[next]);
+}
+
 PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped, const PackedFloat32Array &p_width, int64_t p_start, bool p_once, BitField<TextServer::LineBreakFlag> p_break_flags) const {
 	PackedInt32Array lines;
 
@@ -1010,7 +1018,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 					}
 				}
 			}
-			if (p_break_flags.has_flag(BREAK_GRAPHEME_BOUND) && word_count == 0) {
+			if (p_break_flags.has_flag(BREAK_GRAPHEME_BOUND) && word_count == 0 && _grapheme_ends_cluster(l_gl, l_size, i)) {
 				last_safe_break = i;
 			}
 		}
@@ -1194,11 +1202,11 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 						word_count++;
 					}
 				}
-				if (p_break_flags.has_flag(BREAK_ADAPTIVE) && word_count == 0) {
+				if (p_break_flags.has_flag(BREAK_ADAPTIVE) && word_count == 0 && _grapheme_ends_cluster(l_gl, l_size, i)) {
 					last_safe_break = i;
 				}
 			}
-			if (p_break_flags.has_flag(BREAK_GRAPHEME_BOUND)) {
+			if (p_break_flags.has_flag(BREAK_GRAPHEME_BOUND) && _grapheme_ends_cluster(l_gl, l_size, i)) {
 				last_safe_break = i;
 			}
 		}
@@ -1264,6 +1272,19 @@ PackedInt32Array TextServer::shaped_text_get_word_breaks(const RID &p_shaped, Bi
 	return words;
 }
 
+// The grapheme unit at p_index, a grapheme head in an array in buffer order: its grapheme and, for a cluster split into
+// parts, every part joined to it (GRAPHEME_IS_CLUSTER_PART). Carets, selection and hit testing treat a unit as one
+// grapheme. r_start and r_end are its characters, r_size the number of its glyphs.
+static void _grapheme_unit(const Glyph *p_glyphs, int p_size, int p_index, int &r_start, int &r_end, int &r_size) {
+	r_size = glyph_cluster_size(p_glyphs, p_size, p_index, false);
+	r_start = p_glyphs[p_index].start;
+	r_end = p_glyphs[p_index].end;
+	for (int head = p_index + p_glyphs[p_index].count; head < p_index + r_size; head += p_glyphs[head].count) {
+		r_start = MIN(r_start, p_glyphs[head].start);
+		r_end = MAX(r_end, p_glyphs[head].end);
+	}
+}
+
 CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_position) const {
 	TextServer::Orientation orientation = shaped_text_get_orientation(p_shaped);
 	const Vector2 &range = shaped_text_get_range(p_shaped);
@@ -1280,23 +1301,29 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
+	int unit_end = 0; // The end of the current grapheme unit's glyphs.
 	for (int i = 0; i < v_size; i++) {
-		if (glyphs[i].count > 0) {
+		if (glyphs[i].count > 0 && i >= unit_end) {
+			int u_start = 0;
+			int u_end = 0;
+			int u_size = 0;
+			_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+			unit_end = i + u_size;
 			// Skip inline objects.
-			if ((glyphs[i].flags & GRAPHEME_IS_EMBEDDED_OBJECT) == GRAPHEME_IS_EMBEDDED_OBJECT && glyphs[i].start == glyphs[i].end) {
+			if ((glyphs[i].flags & GRAPHEME_IS_EMBEDDED_OBJECT) == GRAPHEME_IS_EMBEDDED_OBJECT && u_start == u_end) {
 				obj_off = glyphs[i].advance;
 				continue;
 			}
 			// Caret before grapheme (top / left).
-			if (p_position == glyphs[i].start && ((glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL)) {
+			if (p_position == u_start && ((glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL)) {
 				real_t advance = 0.f;
-				for (int j = 0; j < glyphs[i].count; j++) {
+				for (int j = 0; j < u_size; j++) {
 					advance += glyphs[i + j].advance * glyphs[i + j].repeat;
 				}
-				real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+				real_t char_adv = advance / (real_t)(u_end - u_start);
 				Rect2 cr;
 				if (orientation == ORIENTATION_HORIZONTAL) {
-					if (glyphs[i].start == range.x) {
+					if (u_start == range.x) {
 						cr.size.y = height * 2;
 					} else {
 						cr.size.y = height;
@@ -1312,7 +1339,7 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 						cr.size.x = char_adv;
 					}
 				} else {
-					if (glyphs[i].start == range.x) {
+					if (u_start == range.x) {
 						cr.size.x = height * 2;
 					} else {
 						cr.size.x = height;
@@ -1331,15 +1358,15 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 				caret.t_caret = cr;
 			}
 			// Caret after grapheme (bottom / right).
-			if (p_position == glyphs[i].end && ((glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL)) {
+			if (p_position == u_end && ((glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL)) {
 				real_t advance = 0.f;
-				for (int j = 0; j < glyphs[i].count; j++) {
+				for (int j = 0; j < u_size; j++) {
 					advance += glyphs[i + j].advance * glyphs[i + j].repeat;
 				}
-				real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+				real_t char_adv = advance / (real_t)(u_end - u_start);
 				Rect2 cr;
 				if (orientation == ORIENTATION_HORIZONTAL) {
-					if (glyphs[i].end == range.y) {
+					if (u_end == range.y) {
 						cr.size.y = height * 2;
 						cr.position.y = -ascent;
 					} else {
@@ -1357,7 +1384,7 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 					}
 				} else {
 					cr.size.y = 1.0f;
-					if (glyphs[i].end == range.y) {
+					if (u_end == range.y) {
 						cr.size.x = height * 2;
 						cr.position.x = -ascent;
 					} else {
@@ -1379,31 +1406,31 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 				caret.l_caret = cr;
 			}
 			// Caret inside grapheme (middle).
-			if (p_position > glyphs[i].start && p_position < glyphs[i].end && (glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL) {
+			if (p_position > u_start && p_position < u_end && (glyphs[i].flags & GRAPHEME_IS_VIRTUAL) != GRAPHEME_IS_VIRTUAL) {
 				real_t advance = 0.f;
-				for (int j = 0; j < glyphs[i].count; j++) {
+				for (int j = 0; j < u_size; j++) {
 					advance += glyphs[i + j].advance * glyphs[i + j].repeat;
 				}
-				real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+				real_t char_adv = advance / (real_t)(u_end - u_start);
 				Rect2 cr;
 				if (orientation == ORIENTATION_HORIZONTAL) {
 					cr.size.y = height * 2;
 					cr.position.y = -ascent;
 					if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-						cr.position.x = off + char_adv * (glyphs[i].end - p_position);
+						cr.position.x = off + char_adv * (u_end - p_position);
 						cr.size.x = -char_adv;
 					} else {
-						cr.position.x = off + char_adv * (p_position - glyphs[i].start);
+						cr.position.x = off + char_adv * (p_position - u_start);
 						cr.size.x = char_adv;
 					}
 				} else {
 					cr.size.x = height * 2;
 					cr.position.x = -ascent;
 					if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-						cr.position.y = off + char_adv * (glyphs[i].end - p_position);
+						cr.position.y = off + char_adv * (u_end - p_position);
 						cr.size.y = -char_adv;
 					} else {
-						cr.position.y = off + char_adv * (p_position - glyphs[i].start);
+						cr.position.y = off + char_adv * (p_position - u_start);
 						cr.size.y = char_adv;
 					}
 				}
@@ -1491,55 +1518,65 @@ Vector<Vector2> TextServer::shaped_text_get_selection(const RID &p_shaped, int64
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	real_t off = 0.0f;
+	int unit_end = 0; // The end of the current grapheme unit's glyphs.
 	for (int i = 0; i < v_size; i++) {
+		// A grapheme unit starts at this head unless it is a later part of a split cluster.
+		const bool unit_head = glyphs[i].count > 0 && i >= unit_end;
+		int u_start = 0;
+		int u_end = 0;
+		int u_size = 0;
+		if (unit_head) {
+			_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+			unit_end = i + u_size;
+		}
 		for (int k = 0; k < glyphs[i].repeat; k++) {
-			if ((glyphs[i].count > 0) && ((glyphs[i].index != 0) || ((glyphs[i].flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE))) {
-				if (glyphs[i].start < end && glyphs[i].end > start) {
+			if (unit_head && ((glyphs[i].index != 0) || ((glyphs[i].flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE))) {
+				if (u_start < end && u_end > start) {
 					// Grapheme fully in selection range.
-					if (glyphs[i].start >= start && glyphs[i].end <= end) {
+					if (u_start >= start && u_end <= end) {
 						real_t advance = 0.f;
-						for (int j = 0; j < glyphs[i].count; j++) {
+						for (int j = 0; j < u_size; j++) {
 							advance += glyphs[i + j].advance;
 						}
 						_push_range(ranges, off, off + advance);
 					}
 					// Only start of grapheme is in selection range.
-					if (glyphs[i].start >= start && glyphs[i].end > end) {
+					if (u_start >= start && u_end > end) {
 						real_t advance = 0.f;
-						for (int j = 0; j < glyphs[i].count; j++) {
+						for (int j = 0; j < u_size; j++) {
 							advance += glyphs[i + j].advance;
 						}
-						real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+						real_t char_adv = advance / (real_t)(u_end - u_start);
 						if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-							_push_range(ranges, off + char_adv * (glyphs[i].end - end), off + advance);
+							_push_range(ranges, off + char_adv * (u_end - end), off + advance);
 						} else {
-							_push_range(ranges, off, off + char_adv * (end - glyphs[i].start));
+							_push_range(ranges, off, off + char_adv * (end - u_start));
 						}
 					}
 					// Only end of grapheme is in selection range.
-					if (glyphs[i].start < start && glyphs[i].end <= end) {
+					if (u_start < start && u_end <= end) {
 						real_t advance = 0.f;
-						for (int j = 0; j < glyphs[i].count; j++) {
+						for (int j = 0; j < u_size; j++) {
 							advance += glyphs[i + j].advance;
 						}
-						real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+						real_t char_adv = advance / (real_t)(u_end - u_start);
 						if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-							_push_range(ranges, off, off + char_adv * (glyphs[i].end - start));
+							_push_range(ranges, off, off + char_adv * (u_end - start));
 						} else {
-							_push_range(ranges, off + char_adv * (start - glyphs[i].start), off + advance);
+							_push_range(ranges, off + char_adv * (start - u_start), off + advance);
 						}
 					}
 					// Selection range is within grapheme.
-					if (glyphs[i].start < start && glyphs[i].end > end) {
+					if (u_start < start && u_end > end) {
 						real_t advance = 0.f;
-						for (int j = 0; j < glyphs[i].count; j++) {
+						for (int j = 0; j < u_size; j++) {
 							advance += glyphs[i + j].advance;
 						}
-						real_t char_adv = advance / (real_t)(glyphs[i].end - glyphs[i].start);
+						real_t char_adv = advance / (real_t)(u_end - u_start);
 						if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-							_push_range(ranges, off + char_adv * (glyphs[i].end - end), off + char_adv * (glyphs[i].end - start));
+							_push_range(ranges, off + char_adv * (u_end - end), off + char_adv * (u_end - start));
 						} else {
-							_push_range(ranges, off + char_adv * (start - glyphs[i].start), off + char_adv * (end - glyphs[i].start));
+							_push_range(ranges, off + char_adv * (start - u_start), off + char_adv * (end - u_start));
 						}
 					}
 				}
@@ -1602,39 +1639,45 @@ int64_t TextServer::shaped_text_hit_test_position(const RID &p_shaped, double p_
 	}
 
 	real_t off = 0.0f;
+	int unit_end = 0; // The end of the current grapheme unit's glyphs.
 	for (int i = 0; i < v_size; i++) {
-		if (glyphs[i].count > 0) {
+		if (glyphs[i].count > 0 && i >= unit_end) {
+			int u_start = 0;
+			int u_end = 0;
+			int u_size = 0;
+			_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+			unit_end = i + u_size;
 			real_t advance = 0.f;
-			for (int j = 0; j < glyphs[i].count; j++) {
+			for (int j = 0; j < u_size; j++) {
 				advance += glyphs[i + j].advance * glyphs[i + j].repeat;
 			}
 			if (((glyphs[i].flags & GRAPHEME_IS_VIRTUAL) == GRAPHEME_IS_VIRTUAL) && (p_coords >= off && p_coords < off + advance)) {
 				if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-					return glyphs[i].end;
+					return u_end;
 				} else {
-					return glyphs[i].start;
+					return u_start;
 				}
 			}
 			// Ligature, handle mid-grapheme hit.
-			if (p_coords >= off && p_coords < off + advance && glyphs[i].end > glyphs[i].start + 1) {
-				int cnt = glyphs[i].end - glyphs[i].start;
+			if (p_coords >= off && p_coords < off + advance && u_end > u_start + 1) {
+				int cnt = u_end - u_start;
 				real_t char_adv = advance / (real_t)(cnt);
 				real_t sub_off = off;
 				for (int j = 0; j < cnt; j++) {
 					// Place caret to the left of clicked sub-grapheme.
 					if (p_coords >= sub_off && p_coords < sub_off + char_adv / 2) {
 						if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-							return glyphs[i].end - j;
+							return u_end - j;
 						} else {
-							return glyphs[i].start + j;
+							return u_start + j;
 						}
 					}
 					// Place caret to the right of clicked sub-grapheme.
 					if (p_coords >= sub_off + char_adv / 2 && p_coords < sub_off + char_adv) {
 						if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-							return glyphs[i].start + (cnt - 1) - j;
+							return u_start + (cnt - 1) - j;
 						} else {
-							return glyphs[i].end - (cnt - 1) + j;
+							return u_end - (cnt - 1) + j;
 						}
 					}
 					sub_off += char_adv;
@@ -1643,17 +1686,17 @@ int64_t TextServer::shaped_text_hit_test_position(const RID &p_shaped, double p_
 			// Place caret to the left of clicked grapheme.
 			if (p_coords >= off && p_coords < off + advance / 2) {
 				if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-					return glyphs[i].end;
+					return u_end;
 				} else {
-					return glyphs[i].start;
+					return u_start;
 				}
 			}
 			// Place caret to the right of clicked grapheme.
 			if (p_coords >= off + advance / 2 && p_coords < off + advance) {
 				if ((glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-					return glyphs[i].start;
+					return u_start;
 				} else {
-					return glyphs[i].end;
+					return u_end;
 				}
 			}
 		}
@@ -1668,11 +1711,17 @@ Vector2 TextServer::shaped_text_get_grapheme_bounds(const RID &p_shaped, int64_t
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	real_t off = 0.0f;
+	int unit_end = 0; // The end of the current grapheme unit's glyphs.
 	for (int i = 0; i < v_size; i++) {
-		if ((glyphs[i].count > 0) && ((glyphs[i].index != 0) || ((glyphs[i].flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE))) {
-			if (glyphs[i].start <= p_pos && glyphs[i].end >= p_pos) {
+		if (glyphs[i].count > 0 && i >= unit_end) {
+			int u_start = 0;
+			int u_end = 0;
+			int u_size = 0;
+			_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+			unit_end = i + u_size;
+			if (((glyphs[i].index != 0) || ((glyphs[i].flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE)) && u_start <= p_pos && u_end >= p_pos) {
 				real_t advance = 0.f;
-				for (int j = 0; j < glyphs[i].count; j++) {
+				for (int j = 0; j < u_size; j++) {
 					advance += glyphs[i + j].advance;
 				}
 				return Vector2(off, off + advance);
@@ -1688,9 +1737,17 @@ int64_t TextServer::shaped_text_next_grapheme_pos(const RID &p_shaped, int64_t p
 	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 	for (int i = 0; i < v_size; i++) {
-		if (p_pos >= glyphs[i].start && p_pos < glyphs[i].end) {
-			return glyphs[i].end;
+		if (glyphs[i].count == 0) {
+			continue;
 		}
+		int u_start = 0;
+		int u_end = 0;
+		int u_size = 0;
+		_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+		if (p_pos >= u_start && p_pos < u_end) {
+			return u_end;
+		}
+		i += u_size - 1;
 	}
 	return p_pos;
 }
@@ -1699,9 +1756,17 @@ int64_t TextServer::shaped_text_prev_grapheme_pos(const RID &p_shaped, int64_t p
 	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 	for (int i = 0; i < v_size; i++) {
-		if (p_pos > glyphs[i].start && p_pos <= glyphs[i].end) {
-			return glyphs[i].start;
+		if (glyphs[i].count == 0) {
+			continue;
 		}
+		int u_start = 0;
+		int u_end = 0;
+		int u_size = 0;
+		_grapheme_unit(glyphs, v_size, i, u_start, u_end, u_size);
+		if (p_pos > u_start && p_pos <= u_end) {
+			return u_start;
+		}
+		i += u_size - 1;
 	}
 
 	return p_pos;

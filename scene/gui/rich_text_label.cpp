@@ -1552,6 +1552,11 @@ int RichTextLabel::_draw_line(ItemFrame *p_frame, int p_line, const Vector2 &p_o
 					if (gl_cn == 0) { // Parts of the same grapheme cluster, always connected.
 						cprev_cluster = true;
 					}
+					// EGP: a later part of a cluster split into parts (GRAPHEME_IS_CLUSTER_PART) is the same cluster too, so the
+					// effect moves the parts together.
+					if (gl_cn > 0 && glyph_continues_cluster(glyphs, i)) {
+						cprev_cluster = true;
+					}
 					if (gl_fl & TextServer::GRAPHEME_IS_RTL) { // Check if previous grapheme cluster is connected.
 						if (i > 0 && (glyphs[i - 1].flags & TextServer::GRAPHEME_IS_CONNECTED)) {
 							cprev_conn = true;

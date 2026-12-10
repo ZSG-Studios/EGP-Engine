@@ -5954,7 +5954,8 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 					elongation_count++;
 				}
 			}
-			if ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) != GRAPHEME_IS_SOFT_HYPHEN && (gl.flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE && (gl.flags & GRAPHEME_IS_PUNCTUATION) != GRAPHEME_IS_PUNCTUATION) {
+			// A space split into parts (GRAPHEME_IS_CLUSTER_PART) is one space, widened at its first part.
+			if ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) != GRAPHEME_IS_SOFT_HYPHEN && (gl.flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE && (gl.flags & GRAPHEME_IS_PUNCTUATION) != GRAPHEME_IS_PUNCTUATION && (gl.flags & GRAPHEME_IS_CLUSTER_PART) != GRAPHEME_IS_CLUSTER_PART) {
 				space_count++;
 			}
 		}
@@ -5987,7 +5988,7 @@ double TextServerAdvanced::_shaped_text_fit_to_width(const RID &p_shaped, double
 		for (int i = start_pos; i <= end_pos; i++) {
 			Glyph &gl = sd->glyphs[i];
 			if (gl.count > 0) {
-				if ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) != GRAPHEME_IS_SOFT_HYPHEN && (gl.flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE && (gl.flags & GRAPHEME_IS_PUNCTUATION) != GRAPHEME_IS_PUNCTUATION) {
+				if ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) != GRAPHEME_IS_SOFT_HYPHEN && (gl.flags & GRAPHEME_IS_SPACE) == GRAPHEME_IS_SPACE && (gl.flags & GRAPHEME_IS_PUNCTUATION) != GRAPHEME_IS_PUNCTUATION && (gl.flags & GRAPHEME_IS_CLUSTER_PART) != GRAPHEME_IS_CLUSTER_PART) {
 					double old_adv = gl.advance;
 					double new_advance;
 					if ((gl.flags & GRAPHEME_IS_VIRTUAL) == GRAPHEME_IS_VIRTUAL) {
@@ -6430,7 +6431,8 @@ void TextServerAdvanced::_shaped_text_overrun_trim_to_width(const RID &p_shaped_
 			if (!is_rtl) {
 				width -= sd_glyphs[i].advance * sd_glyphs[i].repeat;
 			}
-			if (sd_glyphs[i].count > 0) {
+			// A cut falls only between graphemes, never between the parts of a split cluster.
+			if (sd_glyphs[i].count > 0 && !glyph_continues_cluster(sd_glyphs, i)) {
 				bool above_min_char_threshold = ((is_rtl) ? sd_size - 1 - i : i) >= ell_min_characters;
 				if (!above_min_char_threshold && last_valid_cut_witout_el != -1) {
 					trim_pos = last_valid_cut_witout_el;
@@ -6716,6 +6718,13 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 	int c_punct_size = sd->custom_punct.length();
 	const char32_t *c_punct = sd->custom_punct.ptr();
 
+	// A cluster split into parts (GRAPHEME_IS_CLUSTER_PART) is one unit: every part takes its flags from the cluster's
+	// first character, and only its logically last part takes the break after it. For a cluster that is not split, these
+	// are its own head.
+	int cluster_end_index = 0; // The end of the current cluster's glyphs in sd_glyphs.
+	int cluster_last_part = -1; // The head of its logically last part.
+	char32_t cluster_char = 0; // Its first character.
+
 	for (int i = 0; i < sd_size; i++) {
 		if (rewrite) {
 			for (int j = 0; j < sd_glyphs[i].count; j++) {
@@ -6723,7 +6732,17 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 			}
 		}
 		if (sd_glyphs[i].count > 0) {
-			char32_t c = ch[sd_glyphs[i].start - sd->start];
+			if (i >= cluster_end_index) {
+				cluster_end_index = i + glyph_cluster_size(sd_glyphs, sd_size, i, false);
+				int last_in_buffer = i;
+				while (last_in_buffer + sd_glyphs[last_in_buffer].count < cluster_end_index) {
+					last_in_buffer += sd_glyphs[last_in_buffer].count;
+				}
+				const bool rtl = (sd_glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL;
+				cluster_last_part = rtl ? i : last_in_buffer;
+				cluster_char = ch[sd_glyphs[rtl ? last_in_buffer : i].start - sd->start];
+			}
+			const char32_t c = cluster_char;
 			if (c == 0xfffc) {
 				i += (sd_glyphs[i].count - 1);
 				continue;
@@ -6752,7 +6771,7 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 			if (is_underscore(c)) {
 				sd_glyphs_new[sd_shift + i].flags |= GRAPHEME_IS_UNDERSCORE;
 			}
-			if (sd->breaks.has(sd_glyphs[i].end)) {
+			if (i == cluster_last_part && sd->breaks.has(sd_glyphs[i].end)) {
 				if (sd->breaks[sd_glyphs[i].end] && (is_linebreak(c))) {
 					sd_glyphs_new[sd_shift + i].flags |= GRAPHEME_IS_BREAK_HARD;
 				} else if (is_whitespace(c) || c == 0x00ad) {
@@ -6766,7 +6785,7 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 					}
 					// Do not add extra space after existing space.
 					if (sd_glyphs[i].flags & GRAPHEME_IS_RTL) {
-						if ((i + count < sd_size - 1) && ((sd_glyphs[i + count].flags & (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT)) == (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT))) {
+						if ((cluster_end_index < sd_size - 1) && ((sd_glyphs[cluster_end_index].flags & (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT)) == (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT))) {
 							i += (sd_glyphs[i].count - 1);
 							continue;
 						}
@@ -6973,17 +6992,31 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 	Glyph *sd_glyphs = sd->glyphs.ptr();
 	int sd_size = sd->glyphs.size();
 	if (!sd->jstops.is_empty()) {
+		// A cluster split into parts (GRAPHEME_IS_CLUSTER_PART) is one unit, handled at its first part in the buffer: a
+		// justification stop at its start inserts one glyph, before or after all its parts.
+		int cluster_end_index = 0;
 		for (int i = 0; i < sd_size; i++) {
 			if (sd_glyphs[i].count > 0) {
-				char32_t c = sd->text[sd_glyphs[i].start - sd->start];
+				if (i < cluster_end_index) {
+					continue;
+				}
+				cluster_end_index = i + glyph_cluster_size(sd_glyphs, sd_size, i, false);
+				int last_in_buffer = i;
+				while (last_in_buffer + sd_glyphs[last_in_buffer].count < cluster_end_index) {
+					last_in_buffer += sd_glyphs[last_in_buffer].count;
+				}
+				const bool cluster_rtl = (sd_glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL;
+				const int cluster_start = sd_glyphs[cluster_rtl ? last_in_buffer : i].start;
+				const int cluster_end = sd_glyphs[cluster_rtl ? i : last_in_buffer].end;
+				char32_t c = sd->text[cluster_start - sd->start];
 				if (c == 0x0640 && sd_glyphs[i].start == sd_glyphs[i].end - 1) {
 					sd_glyphs[i].flags |= GRAPHEME_IS_ELONGATION;
 				}
-				if (sd->jstops.has(sd_glyphs[i].start)) {
+				if (sd->jstops.has(cluster_start)) {
 					if (c == 0xfffc || c == 0x00ad) {
 						continue;
 					}
-					if (sd->jstops[sd_glyphs[i].start]) {
+					if (sd->jstops[cluster_start]) {
 						if (c != 0x0640) {
 							if (sd_glyphs[i].font_rid != RID()) {
 								Glyph gl = _shape_single_glyph(sd, 0x0640, HB_SCRIPT_ARABIC, HB_DIRECTION_RTL, sd->glyphs[i].font_rid, sd->glyphs[i].font_size);
@@ -6993,8 +7026,8 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 										continue;
 									}
 #endif
-									gl.start = sd_glyphs[i].start;
-									gl.end = sd_glyphs[i].end;
+									gl.start = cluster_start;
+									gl.end = cluster_end;
 									gl.repeat = 0;
 									gl.count = 1;
 									if (sd->orientation == ORIENTATION_HORIZONTAL) {
@@ -7004,7 +7037,9 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 									}
 									gl.flags |= GRAPHEME_IS_ELONGATION | GRAPHEME_IS_VIRTUAL;
 									sd->glyphs.insert(i, gl);
-									i++;
+									// The cluster moved one glyph on; resume after it.
+									cluster_end_index++;
+									i = cluster_end_index - 1;
 
 									// Update write pointer and size.
 									sd_size = sd->glyphs.size();
@@ -7014,14 +7049,13 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 							}
 						}
 					} else if ((sd_glyphs[i].flags & GRAPHEME_IS_SPACE) != GRAPHEME_IS_SPACE && (sd_glyphs[i].flags & GRAPHEME_IS_PUNCTUATION) != GRAPHEME_IS_PUNCTUATION) {
-						int count = sd_glyphs[i].count;
 						// Do not add extra spaces at the end of the line.
-						if (sd_glyphs[i].end == sd->end) {
+						if (cluster_end == sd->end) {
 							continue;
 						}
 						// Do not add extra space after existing space.
 						if (sd_glyphs[i].flags & GRAPHEME_IS_RTL) {
-							if ((i + count < sd_size - 1) && ((sd_glyphs[i + count].flags & (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT)) == (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT))) {
+							if ((cluster_end_index < sd_size - 1) && ((sd_glyphs[cluster_end_index].flags & (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT)) == (GRAPHEME_IS_SPACE | GRAPHEME_IS_BREAK_SOFT))) {
 								continue;
 							}
 						} else {
@@ -7032,8 +7066,8 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 						// Inject virtual space for alignment.
 						Glyph gl;
 						gl.span_index = sd_glyphs[i].span_index;
-						gl.start = sd_glyphs[i].start;
-						gl.end = sd_glyphs[i].end;
+						gl.start = cluster_start;
+						gl.end = cluster_end;
 						gl.count = 1;
 						gl.font_rid = sd_glyphs[i].font_rid;
 						gl.font_size = sd_glyphs[i].font_size;
@@ -7041,10 +7075,12 @@ bool TextServerAdvanced::_shaped_text_update_justification_ops(const RID &p_shap
 						if (sd_glyphs[i].flags & GRAPHEME_IS_RTL) {
 							gl.flags |= GRAPHEME_IS_RTL;
 							sd->glyphs.insert(i, gl); // Insert before.
+							cluster_end_index++;
+							i = cluster_end_index - 1;
 						} else {
-							sd->glyphs.insert(i + count, gl); // Insert after.
+							sd->glyphs.insert(cluster_end_index, gl); // Insert after.
+							i = cluster_end_index;
 						}
-						i += count;
 
 						// Update write pointer and size.
 						sd_size = sd->glyphs.size();
@@ -7220,6 +7256,12 @@ static void _set_grapheme_heads(Glyph *p_glyphs, unsigned int p_head, unsigned i
 		}
 		if (p_valid) {
 			p_glyphs[head].flags |= TextServer::GRAPHEME_IS_VALID;
+		}
+		// Every part after the logically first continues the cluster (glyph_parts_joined in text_server.h).
+		if (logical > 0) {
+			for (unsigned int j = head; j < head + count; j++) {
+				p_glyphs[j].flags |= TextServer::GRAPHEME_IS_CLUSTER_PART;
+			}
 		}
 		if (own_chars) {
 			for (unsigned int j = head; j < head + count; j++) {
@@ -7872,6 +7914,60 @@ int64_t TextServerAdvanced::_shaped_text_get_glyph_count(const RID &p_shaped) co
 	return sd->glyphs.size();
 }
 
+// The parts of a split cluster that has fewer characters than parts all share the cluster's range, so GlyphCompare
+// cannot order them and mixes their glyphs. Puts each such cluster back together in r_logical: its parts in logical
+// order, each head first, followed by any other glyph with the same start (virtual glyphs inserted there).
+static void _order_shared_split_clusters(const LocalVector<Glyph> &p_buffer, LocalVector<Glyph> &r_logical) {
+	const int size = static_cast<int>(p_buffer.size());
+	const int logical_size = static_cast<int>(r_logical.size());
+	int i = 0;
+	while (i < size) {
+		if (p_buffer[i].count == 0) {
+			i++;
+			continue;
+		}
+		const int count = p_buffer[i].count;
+		const int cluster_size = glyph_cluster_size(p_buffer.ptr(), size, i, false);
+		if (cluster_size <= count || p_buffer[i + count].start != p_buffer[i].start) {
+			i += cluster_size;
+			continue;
+		}
+		const bool rtl = (p_buffer[i].flags & TextServer::GRAPHEME_IS_RTL) == TextServer::GRAPHEME_IS_RTL;
+		const int start = p_buffer[i].start;
+		const int end = p_buffer[i].end;
+		LocalVector<int> heads;
+		for (int h = i; h < i + cluster_size; h += p_buffer[h].count) {
+			heads.push_back(h);
+		}
+
+		int first = 0;
+		while (first < logical_size && r_logical[first].start < start) {
+			first++;
+		}
+		int last = first;
+		LocalVector<Glyph> others;
+		while (last < logical_size && r_logical[last].start == start) {
+			if (r_logical[last].end != end || (r_logical[last].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+				others.push_back(r_logical[last]);
+			}
+			last++;
+		}
+		ERR_FAIL_COND_MSG(last - first - static_cast<int>(others.size()) != cluster_size, "A split cluster's glyphs are not all in the logical order.");
+
+		int write = first;
+		for (uint32_t p = 0; p < heads.size(); p++) {
+			const int head = heads[rtl ? heads.size() - 1 - p : p];
+			for (int j = head; j < head + p_buffer[head].count; j++) {
+				r_logical[write++] = p_buffer[j];
+			}
+		}
+		for (const Glyph &other : others) {
+			r_logical[write++] = other;
+		}
+		i += cluster_size;
+	}
+}
+
 const Glyph *TextServerAdvanced::_shaped_text_sort_logical(const RID &p_shaped) {
 	ShapedTextDataAdvanced *sd = shaped_owner.get_or_null(p_shaped);
 	ERR_FAIL_NULL_V(sd, nullptr);
@@ -7884,6 +7980,7 @@ const Glyph *TextServerAdvanced::_shaped_text_sort_logical(const RID &p_shaped) 
 	if (!sd->sort_valid) {
 		sd->glyphs_logical = sd->glyphs;
 		sd->glyphs_logical.sort_custom<GlyphCompare>();
+		_order_shared_split_clusters(sd->glyphs, sd->glyphs_logical);
 		sd->sort_valid = true;
 	}
 
