@@ -1,0 +1,60 @@
+/**************************************************************************/
+/*  test_jolt_2d_contacts.h                                               */
+/**************************************************************************/
+/*                         This file is part of:                          */
+/*                             GODOT ENGINE                               */
+/*                        https://godotengine.org                         */
+/**************************************************************************/
+/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
+/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
+/*                                                                        */
+/* Permission is hereby granted, free of charge, to any person obtaining  */
+/* a copy of this software and associated documentation files (the        */
+/* "Software"), to deal in the Software without restriction, including    */
+/* without limitation the rights to use, copy, modify, merge, publish,    */
+/* distribute, sublicense, and/or sell copies of the Software, and to     */
+/* permit persons to whom the Software is furnished to do so, subject to  */
+/* the following conditions:                                              */
+/*                                                                        */
+/* The above copyright notice and this permission notice shall be         */
+/* included in all copies or substantial portions of the Software.        */
+/*                                                                        */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
+/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
+/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
+/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
+/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
+/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
+/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
+/**************************************************************************/
+
+#pragma once
+
+#include "test_jolt_2d_helpers.h"
+
+// Solver contacts stay in the 2D plane (PLAN-B 12, deep in-plane overlap). Owned by WP1.
+namespace TestJolt2DContacts {
+
+using namespace TestJolt2D;
+
+TEST_CASE("[Modules][JoltPhysics2D] Bodies overlapping deeper than the shape thickness separate in the plane") {
+	// Shapes are prisms 2 * shape_half_depth = 2 m = 200 px thick. These 300 px boxes overlap by 250 px in the plane, so
+	// Jolt alone would resolve the overlap along Z, where the bodies cannot move, and they would stay inside each other.
+	ServerScope scope;
+
+	const RID box_shape = scope.rectangle(Vector2(150, 150));
+	const RID left = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), box_shape);
+	const RID right = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(50, 0)), box_shape);
+
+	scope.step(120);
+
+	const Vector2 left_position = scope.get_transform(left).get_origin();
+	const Vector2 right_position = scope.get_transform(right).get_origin();
+
+	// Separated along X, up to the penetration slop (0.5 px), with no drift along Y.
+	CHECK(right_position.x - left_position.x > real_t(298.0));
+	CHECK(is_near(left_position.y, real_t(0.0), real_t(1.0)));
+	CHECK(is_near(right_position.y, real_t(0.0), real_t(1.0)));
+}
+
+} // namespace TestJolt2DContacts

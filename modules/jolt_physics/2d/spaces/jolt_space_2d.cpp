@@ -41,10 +41,77 @@
 #include "jolt_contact_listener_2d.h"
 #include "jolt_physics_direct_space_state_2d.h"
 
+#include "../shapes/jolt_planar_hit_2d.h"
+
 #include <Jolt/Physics/Collision/CollideShapeVsShapePerLeaf.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
+#include <Jolt/Physics/Collision/TransformedShape.h>
 
 namespace {
+
+// Puts the solver's contacts back in the XY plane (PLAN-B 12, deep in-plane overlap). Shapes are prisms along Z, so a
+// pair that overlaps in the plane by more than the prisms are thick is resolved through their caps, along Z, and
+// nothing would push the bodies apart in 2D. Hits whose axis is in the plane pass straight through; the others are
+// searched again in the plane by JoltPlanarHit2D, or dropped when the outlines do not overlap there.
+class JoltPlanarContactCollector2D final : public JPH::CollideShapeCollector {
+	// Same tolerance as JoltPlanarHit2D: an axis this close to the plane is only flattened.
+	static constexpr float PLANAR_AXIS_TOLERANCE = 1.0e-3f;
+
+	JPH::CollideShapeCollector &chained;
+	const JPH::Shape &shape1;
+	const JPH::Shape &shape2;
+	JPH::Mat44 com_transform1;
+	JPH::Mat44 com_transform2;
+
+	static void _resolve_leaf(const JPH::Shape &p_shape, JPH::Mat44Arg p_com_transform, const JPH::SubShapeID &p_sub_shape_id, JPH::TransformedShape &r_leaf, JPH::SubShapeID &r_remainder) {
+		r_leaf = p_shape.GetSubShapeTransformedShape(p_sub_shape_id, p_com_transform.GetTranslation(), p_com_transform.GetQuaternion(), JPH::Vec3::sOne(), r_remainder);
+	}
+
+public:
+	JoltPlanarContactCollector2D(JPH::CollideShapeCollector &p_chained, const JPH::Shape &p_shape1, const JPH::Shape &p_shape2, JPH::Mat44Arg p_com_transform1, JPH::Mat44Arg p_com_transform2) :
+			JPH::CollideShapeCollector(p_chained),
+			chained(p_chained),
+			shape1(p_shape1),
+			shape2(p_shape2),
+			com_transform1(p_com_transform1),
+			com_transform2(p_com_transform2) {}
+
+	virtual void Reset() override {
+		JPH::CollideShapeCollector::Reset();
+		chained.Reset();
+	}
+
+	virtual void OnBody(const JPH::Body &p_body) override { chained.OnBody(p_body); }
+	virtual void OnBodyEnd() override { chained.OnBodyEnd(); }
+	virtual void SetUserData(JPH::uint64 p_user_data) override { chained.SetUserData(p_user_data); }
+
+	virtual void AddHit(const JPH::CollideShapeResult &p_hit) override {
+		JPH::CollideShapeResult hit = p_hit;
+		const JPH::Vec3 axis = hit.mPenetrationAxis;
+
+		if (Math::abs(axis.GetZ()) <= PLANAR_AXIS_TOLERANCE * axis.Length()) {
+			hit.mPenetrationAxis.SetZ(0.0f);
+		} else {
+			JPH::TransformedShape leaf1;
+			JPH::TransformedShape leaf2;
+			JPH::SubShapeID remainder1;
+			JPH::SubShapeID remainder2;
+			_resolve_leaf(shape1, com_transform1, hit.mSubShapeID1, leaf1, remainder1);
+			_resolve_leaf(shape2, com_transform2, hit.mSubShapeID2, leaf2, remainder2);
+
+			if (leaf1.mShape == nullptr || leaf2.mShape == nullptr) {
+				return;
+			}
+
+			if (!JoltPlanarHit2D::make_planar(*leaf1.mShape, remainder1, leaf1.GetCenterOfMassTransform().ToMat44(), leaf1.GetShapeScale(), *leaf2.mShape, remainder2, leaf2.GetCenterOfMassTransform().ToMat44(), leaf2.GetShapeScale(), hit)) {
+				return;
+			}
+		}
+
+		chained.AddHit(hit);
+		ResetEarlyOutFraction(chained.GetEarlyOutFraction());
+	}
+};
 
 // Tolerance of the plane check: anything off the plane by more than this is snapped back (metres, radians, per second).
 constexpr float PLANE_TOLERANCE = 1.0e-6f;
@@ -190,7 +257,8 @@ JoltSpace2D::JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_tem
 			JPH::SubShapeIDCreator part1, part2;
 			JPH::CollideShapeVsShapePerLeaf<JPH::AnyHitCollisionCollector<JPH::CollideShapeCollector>>(p_body1.GetShape(), p_body2.GetShape(), JPH::Vec3::sOne(), JPH::Vec3::sOne(), p_transform_com1, p_transform_com2, part1, part2, p_collide_shape_settings, p_collector, p_shape_filter);
 		} else {
-			JPH::PhysicsSystem::sDefaultSimCollideBodyVsBody(p_body1, p_body2, p_transform_com1, p_transform_com2, p_collide_shape_settings, p_collector, p_shape_filter);
+			JoltPlanarContactCollector2D planar_collector(p_collector, *p_body1.GetShape(), *p_body2.GetShape(), p_transform_com1, p_transform_com2);
+			JPH::PhysicsSystem::sDefaultSimCollideBodyVsBody(p_body1, p_body2, p_transform_com1, p_transform_com2, p_collide_shape_settings, planar_collector, p_shape_filter);
 		}
 	});
 
