@@ -108,7 +108,7 @@ static Vector<uint8_t> pattern(uint32_t p_size, uint32_t p_salt) {
 }
 
 static void check_bytes(const PackedByteArray &p_actual, const Vector<uint8_t> &p_expected) {
-	REQUIRE(p_actual.size() == p_expected.size());
+	REQUIRE_OR_RETURN(p_actual.size() == p_expected.size(), "The data has the expected size.");
 	// One assertion, but compare every byte and report the first bad offset.
 	for (int64_t i = 0; i < p_expected.size(); i++) {
 		if (p_actual[i] != p_expected[i]) {
@@ -120,20 +120,20 @@ static void check_bytes(const PackedByteArray &p_actual, const Vector<uint8_t> &
 }
 
 void run_buffer_regression() {
-	REQUIRE(harness.create_local != nullptr);
-	REQUIRE(harness.drain != nullptr);
-	REQUIRE(harness.destroy_local != nullptr);
-	REQUIRE(harness.internal_flush_count != nullptr);
+	REQUIRE_OR_RETURN(harness.create_local != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.drain != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.destroy_local != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.internal_flush_count != nullptr, "The fixture installed the harness.");
 	const uint32_t sizes[] = { 1024 * 1024 - 32, 1024 * 1024, 1024 * 1024 + 32, 2 * 1024 * 1024 + 64 };
 	for (uint32_t size : sizes) {
 		INFO("requested bytes: ", size);
 		Capture first;
 		Capture second;
 		DeviceScope scope;
-		REQUIRE(scope.device != nullptr);
+		REQUIRE_OR_RETURN(scope.device != nullptr, "The device was created.");
 		Vector<uint8_t> expected = pattern(size, 7);
 		RID buffer = scope.device->storage_buffer_create(size, expected);
-		REQUIRE(buffer.is_valid());
+		REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
 		const uint32_t flushes_before = harness.internal_flush_count(scope.device);
 		CHECK(scope.device->buffer_get_data_async(buffer, callable_mp(&first, &Capture::receive)) == OK);
 		// Queue another request before draining; prior occupied staging capacity
@@ -155,17 +155,17 @@ void run_buffer_regression() {
 }
 
 void run_texture_regression() {
-	REQUIRE(harness.create_local != nullptr);
-	REQUIRE(harness.drain != nullptr);
-	REQUIRE(harness.destroy_local != nullptr);
-	REQUIRE(harness.internal_flush_count != nullptr);
+	REQUIRE_OR_RETURN(harness.create_local != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.drain != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.destroy_local != nullptr, "The fixture installed the harness.");
+	REQUIRE_OR_RETURN(harness.internal_flush_count != nullptr, "The fixture installed the harness.");
 	struct Shape { uint32_t width; uint32_t height; uint32_t mips; };
 	const Shape shapes[] = { { 1024, 512, 1 }, { 1, 8, 4 }, { 8, 1, 4 }, { 3, 9, 4 } };
 	for (const Shape &shape : shapes) {
 		INFO("width/height/mips: ", shape.width, "/", shape.height, "/", shape.mips);
 		Capture capture;
 		DeviceScope scope;
-		REQUIRE(scope.device != nullptr);
+		REQUIRE_OR_RETURN(scope.device != nullptr, "The device was created.");
 		RenderingDevice::TextureFormat format;
 		format.format = RenderingDevice::DATA_FORMAT_R8G8B8A8_UNORM;
 		format.width = shape.width;
@@ -180,7 +180,7 @@ void run_texture_regression() {
 		Vector<Vector<uint8_t>> layers;
 		layers.push_back(expected);
 		RID texture = scope.device->texture_create(format, RenderingDevice::TextureView(), layers);
-		REQUIRE(texture.is_valid());
+		REQUIRE_OR_RETURN(texture.is_valid(), "The texture was created.");
 		Vector<uint8_t> synchronous = scope.device->texture_get_data(texture, 0);
 		REQUIRE(synchronous == expected);
 		const uint32_t flushes_before = harness.internal_flush_count(scope.device);
@@ -198,7 +198,7 @@ void run_texture_regression() {
 }
 
 void run_shutdown_regression() {
-	REQUIRE(harness.shutdown_pending_save != nullptr);
+	REQUIRE_OR_RETURN(harness.shutdown_pending_save != nullptr, "The fixture installed the harness.");
 	const uint32_t observed = harness.shutdown_pending_save();
 	CHECK((observed & WORKER_GATED_BEFORE_MUTEX) != 0);
 	CHECK((observed & CLOSE_REACHED_PENDING_WAIT) != 0);

@@ -120,7 +120,7 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 	for (int i = 0; i < log_files.size(); i++) {
 		Error err = Error::OK;
 		Ref<FileAccess> log_file = FileAccess::open("user://logs/" + log_files[i], FileAccess::READ, &err);
-		REQUIRE_EQ(err, Error::OK);
+		REQUIRE_OR_RETURN(err == Error::OK, "The log file opened.");
 		CHECK_EQ(log_file->get_as_text(), all_waiting_for_godot[i]);
 	}
 
@@ -141,7 +141,7 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 	for (int i = 0; i < log_files.size(); i++) {
 		Error err = Error::OK;
 		Ref<FileAccess> log_file = FileAccess::open("user://logs/" + log_files[i], FileAccess::READ, &err);
-		REQUIRE_EQ(err, Error::OK);
+		REQUIRE_OR_RETURN(err == Error::OK, "The log file opened.");
 		CHECK_EQ(log_file->get_as_text(), all_waiting_for_godot[i]);
 	}
 

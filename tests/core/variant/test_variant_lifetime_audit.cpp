@@ -87,7 +87,7 @@ TEST_CASE("[VariantLifetimeAudit] Copies retain exactly one owner and self assig
 	}
 	CHECK(raw->get_reference_count() == 2);
 	owner.unref();
-	REQUIRE(ObjectDB::get_instance(id) == raw);
+	REQUIRE_OR_RETURN(ObjectDB::get_instance(id) == raw, "The object is still alive.");
 	CHECK(raw->get_reference_count() == 1);
 	CHECK(destructions == 0);
 	first = Variant();
@@ -112,7 +112,7 @@ TEST_CASE("[VariantLifetimeAudit] Moves transfer ownership and release the overw
 	Variant moved(std::move(source));
 	CHECK(source.get_type() == Variant::NIL);
 	CHECK(moved.get_validated_object() == raw);
-	REQUIRE(ObjectDB::get_instance(source_id) == raw);
+	REQUIRE_OR_RETURN(ObjectDB::get_instance(source_id) == raw, "The object is still alive.");
 	CHECK(raw->get_reference_count() == 1);
 	CHECK(source_destructions == 0);
 	CHECK(replaced_destructions == 0);
@@ -121,7 +121,7 @@ TEST_CASE("[VariantLifetimeAudit] Moves transfer ownership and release the overw
 	CHECK(destination.get_validated_object() == raw);
 	CHECK(replaced_destructions == 1);
 	CHECK(ObjectDB::get_instance(replaced_id) == nullptr);
-	REQUIRE(ObjectDB::get_instance(source_id) == raw);
+	REQUIRE_OR_RETURN(ObjectDB::get_instance(source_id) == raw, "The object is still alive.");
 	CHECK(raw->get_reference_count() == 1);
 	Variant &same = destination;
 	destination = std::move(same);
@@ -163,11 +163,11 @@ TEST_CASE("[VariantLifetimeAudit] Shared containers and duplicated slots release
 	CHECK(shared.is_empty());
 	CHECK(static_cast<Array>(boxed_array).is_empty());
 	CHECK(independent.size() == 2);
-	REQUIRE(ObjectDB::get_instance(id) == raw);
+	REQUIRE_OR_RETURN(ObjectDB::get_instance(id) == raw, "The object is still alive.");
 	CHECK(raw->get_reference_count() == 2);
 	CHECK(destructions == 0);
 	independent.clear();
-	REQUIRE(ObjectDB::get_instance(id) == raw);
+	REQUIRE_OR_RETURN(ObjectDB::get_instance(id) == raw, "The object is still alive.");
 	CHECK(raw->get_reference_count() == 1);
 	CHECK(destructions == 0);
 	CHECK(mapping.erase("owned"));

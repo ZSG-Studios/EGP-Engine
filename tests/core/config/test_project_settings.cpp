@@ -268,7 +268,7 @@ TEST_CASE("[ProjectSettings] TestProjectStateGuard undoes ProjectSettings::setup
 		const String folder = TestUtils::get_temp_path("project_state_guard");
 		REQUIRE(DirAccess::make_dir_recursive_absolute(folder) == OK);
 		Ref<FileAccess> file = FileAccess::open(folder.path_join("project.godot"), FileAccess::WRITE);
-		REQUIRE(file.is_valid());
+		REQUIRE_OR_RETURN(file.is_valid(), "The project file opened.");
 		file->store_string("config_version=5\n\n[egp_test]\n\nleak_check=true\n\n[compression]\n\nformats/zlib/compression_level=7\n");
 		file->close();
 

@@ -75,7 +75,7 @@ const FuzzySearchTestCase test_cases[] = {
 
 Vector<String> load_test_data() {
 	Ref<FileAccess> fp = FileAccess::open(TestUtils::get_data_path("fuzzy_search/project_dir_tree.txt"), FileAccess::READ);
-	REQUIRE(fp.is_valid());
+	REQUIRE_OR_RETURN_VALUE(fp.is_valid(), "The test data file opened.", Vector<String>());
 	return fp->get_as_utf8_string().split("\n");
 }
 

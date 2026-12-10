@@ -165,26 +165,29 @@ static const char *device_type_name(RenderingContextDriver::DeviceType p_type) {
   default: return "other";
  }
 }
+// A failed check returns from the constructor before the harness is installed, and leaves ready false: each case
+// checks ready before it uses the context or the harness (REQUIRE alone does not stop a case in this build).
 struct Fixture {
  Context real_context;
+ bool ready = false;
  Fixture() {
   // Software Vulkan (lavapipe) is the default. EGP_TEST_PHYSICAL_VULKAN=1 asks for a real GPU instead, which only
   // a workstation run provides. EGP_TEST_SOFTWARE_VULKAN=1 states the default explicitly. Setting both is an error,
   // and a device that contradicts the mode fails the case: the mode never switches silently.
   const bool software_set = OS::get_singleton()->get_environment("EGP_TEST_SOFTWARE_VULKAN") == "1";
   const bool physical = OS::get_singleton()->get_environment("EGP_TEST_PHYSICAL_VULKAN") == "1";
-  REQUIRE_MESSAGE(!(software_set && physical), "EGP_TEST_SOFTWARE_VULKAN and EGP_TEST_PHYSICAL_VULKAN are both set to 1.");
+  REQUIRE_OR_RETURN(!(software_set && physical), "EGP_TEST_SOFTWARE_VULKAN and EGP_TEST_PHYSICAL_VULKAN are both set to 1.");
   const bool software = !physical;
   // The test environment registers the Vulkan driver (for lavapipe, VK_DRIVER_FILES naming its ICD manifest, when the
   // loader's default search does not find it).
-  REQUIRE_MESSAGE(real_context.initialize() == OK, "The Vulkan context did not initialize: is a Vulkan driver registered for this process?");
-  REQUIRE_MESSAGE(real_context.device_get_count() > 0, "Vulkan found no device: is a Vulkan driver registered for this process?");
+  REQUIRE_OR_RETURN(real_context.initialize() == OK, "The Vulkan context did not initialize: is a Vulkan driver registered for this process?");
+  REQUIRE_OR_RETURN(real_context.device_get_count() > 0, "Vulkan found no device: is a Vulkan driver registered for this process?");
   const auto type = real_context.device_get(0).type;
   const String found = vformat("device 0 is \"%s\", type %s.", real_context.device_get(0).name, device_type_name(type));
   if (software) {
-   REQUIRE_MESSAGE(type == RenderingContextDriver::DEVICE_TYPE_CPU, "Software Vulkan mode needs a CPU device (lavapipe), but " + found);
+   REQUIRE_OR_RETURN(type == RenderingContextDriver::DEVICE_TYPE_CPU, "Software Vulkan mode needs a CPU device (lavapipe), but " + found);
   } else {
-   REQUIRE_MESSAGE((type == RenderingContextDriver::DEVICE_TYPE_DISCRETE_GPU || type == RenderingContextDriver::DEVICE_TYPE_INTEGRATED_GPU),
+   REQUIRE_OR_RETURN((type == RenderingContextDriver::DEVICE_TYPE_DISCRETE_GPU || type == RenderingContextDriver::DEVICE_TYPE_INTEGRATED_GPU),
      "EGP_TEST_PHYSICAL_VULKAN=1 needs a GPU device, but " + found);
   }
   // The device type above proves which driver was picked. VK_DRIVER_FILES, when set, records how the driver was pinned.
@@ -193,6 +196,7 @@ struct Fixture {
   print_line(String(software ? "EGP_WAVE1_SOFTWARE_VULKAN device=" : "EGP_WAVE1_PHYSICAL_VULKAN device=") + real_context.device_get(0).name);
   context = &real_context;
   install_harness(create, drain, destroy, shutdown, flushes);
+  ready = true;
  }
  ~Fixture() { install_harness(nullptr, nullptr, nullptr, nullptr, nullptr); context = nullptr; }
 };
@@ -221,8 +225,9 @@ static Vector<uint8_t> range_pattern() {
 struct BadRange { uint32_t offset; uint32_t size; };
 static const BadRange bad_ranges[] = {{0xfffffff0u,32}, {65,0}, {64,1}, {0,65}, {16,0}, {0xffffffffu,2}};
 TEST_CASE("[RenderingDeviceWave1] Real Vulkan synchronous buffer range rejection") {
- Fixture fixture; RangeDevice device; REQUIRE(device.rd != nullptr);
- const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE(buffer.is_valid());
+ Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready.");
+ RangeDevice device; REQUIRE_OR_RETURN(device.rd != nullptr, "The device was created.");
+ const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
  for (const BadRange &range : bad_ranges) {
   INFO("offset/size ", range.offset, "/", range.size);
   Vector<uint8_t> actual;
@@ -231,14 +236,15 @@ TEST_CASE("[RenderingDeviceWave1] Real Vulkan synchronous buffer range rejection
  }
  CHECK(device.rd->buffer_get_data(buffer, 0, 0) == expected);
  CHECK(device.rd->buffer_get_data(buffer, 0, 64) == expected);
- Vector<uint8_t> tail = device.rd->buffer_get_data(buffer, 16, 48); REQUIRE(tail.size() == 48);
+ Vector<uint8_t> tail = device.rd->buffer_get_data(buffer, 16, 48); REQUIRE_OR_RETURN(tail.size() == 48, "The read returned the requested bytes.");
  for (int i = 0; i < tail.size(); i++) CHECK(tail[i] == expected[i + 16]);
- Vector<uint8_t> last = device.rd->buffer_get_data(buffer, 63, 1); REQUIRE(last.size() == 1); CHECK(last[0] == expected[63]);
+ Vector<uint8_t> last = device.rd->buffer_get_data(buffer, 63, 1); REQUIRE_OR_RETURN(last.size() == 1, "The read returned one byte."); CHECK(last[0] == expected[63]);
  device.rd->free_rid(buffer);
 }
 TEST_CASE("[RenderingDeviceWave1] Real Vulkan asynchronous buffer range rejection") {
- Fixture fixture; RangeDevice device; REQUIRE(device.rd != nullptr);
- const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE(buffer.is_valid());
+ Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready.");
+ RangeDevice device; REQUIRE_OR_RETURN(device.rd != nullptr, "The device was created.");
+ const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
  RangeCapture rejected;
  for (const BadRange &range : bad_ranges) {
   INFO("offset/size ", range.offset, "/", range.size);
@@ -253,16 +259,16 @@ TEST_CASE("[RenderingDeviceWave1] Real Vulkan asynchronous buffer range rejectio
   REQUIRE(device.rd->buffer_get_data_async(buffer, callable_mp(&captured, &RangeCapture::receive), range.offset, range.size) == OK);
   REQUIRE(drain(device.rd)); CHECK(captured.calls == 1);
   const uint32_t size = range.size ? range.size : 64;
-  REQUIRE(captured.bytes.size() == size);
+  REQUIRE_OR_RETURN(captured.bytes.size() == size, "The callback received the requested bytes.");
   for (uint32_t i = 0; i < size; i++) CHECK(captured.bytes[i] == expected[range.offset + i]);
   REQUIRE(drain(device.rd)); CHECK(captured.calls == 1);
  }
  device.rd->free_rid(buffer);
 }
 
-TEST_CASE("[RenderingDeviceWave1] Real Vulkan async buffer staging") { Fixture fixture; run_buffer_regression(); }
-TEST_CASE("[RenderingDeviceWave1] Real Vulkan async texture mip staging") { Fixture fixture; run_texture_regression(); }
-TEST_CASE("[RenderingDeviceWave1] Real Vulkan pending pipeline-cache shutdown") { Fixture fixture; run_shutdown_regression(); }
+TEST_CASE("[RenderingDeviceWave1] Real Vulkan async buffer staging") { Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready."); run_buffer_regression(); }
+TEST_CASE("[RenderingDeviceWave1] Real Vulkan async texture mip staging") { Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready."); run_texture_regression(); }
+TEST_CASE("[RenderingDeviceWave1] Real Vulkan pending pipeline-cache shutdown") { Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready."); run_shutdown_regression(); }
 } // namespace TestRenderingDeviceWave1
 #else
 TEST_FORCE_LINK(test_rendering_device_wave1_fixture)

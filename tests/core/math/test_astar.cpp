@@ -68,7 +68,7 @@ public:
 TEST_CASE("[AStar3D] ABC path") {
 	ABCX abcx;
 	Vector<int64_t> path = abcx.get_id_path(ABCX::A, ABCX::C);
-	REQUIRE(path.size() == 3);
+	REQUIRE_OR_RETURN(path.size() == 3, "The path has the expected length.");
 	CHECK(path[0] == ABCX::A);
 	CHECK(path[1] == ABCX::B);
 	CHECK(path[2] == ABCX::C);
@@ -77,7 +77,7 @@ TEST_CASE("[AStar3D] ABC path") {
 TEST_CASE("[AStar3D] ABCX path") {
 	ABCX abcx;
 	Vector<int64_t> path = abcx.get_id_path(ABCX::X, ABCX::C);
-	REQUIRE(path.size() == 4);
+	REQUIRE_OR_RETURN(path.size() == 4, "The path has the expected length.");
 	CHECK(path[0] == ABCX::X);
 	CHECK(path[1] == ABCX::A);
 	CHECK(path[2] == ABCX::B);

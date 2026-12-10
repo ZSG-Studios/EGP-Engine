@@ -70,7 +70,7 @@ template <typename TStateTree>
 static void check_tree_links(TStateTree &p_tree) {
 	const uint32_t reserved = p_tree._nodes.reserved_size();
 	const uint32_t root = p_tree._root_node_id[0];
-	REQUIRE(root < reserved);
+	REQUIRE_OR_RETURN(root < reserved, "The root id is in the pool.");
 	CHECK(p_tree._nodes[root].parent_id == BVHCommon::INVALID);
 	uint32_t bad_links = 0;
 	uint32_t visited = 0;

@@ -231,7 +231,7 @@ TEST_CASE("[MethodBind] check bound enums") {
 	}
 
 	const GDType::Member *member = property_map.getptr("Test");
-	REQUIRE(member);
+	REQUIRE_OR_RETURN(member, "The member was found.");
 	CHECK(member->type == GDType::Member::Type::ENUM);
 	const GDType::EnumInfo *enum_info_test = member->payload.enum_info;
 	if (enum_info_test) {
@@ -249,7 +249,7 @@ TEST_CASE("[MethodBind] check bound enums") {
 	}
 
 	const GDType::Member *property_scoped = property_map.getptr("TestScoped");
-	REQUIRE(property_scoped);
+	REQUIRE_OR_RETURN(property_scoped, "The member was found.");
 	CHECK(property_scoped->type == GDType::Member::Type::ENUM);
 	const GDType::EnumInfo *enum_info_test_scoped = property_scoped->payload.enum_info;
 	if (enum_info_test_scoped) {

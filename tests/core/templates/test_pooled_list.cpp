@@ -98,7 +98,7 @@ TEST_CASE("[PooledList] restore_layout rejects a bad free list and changes nothi
 
 	CHECK(pool.reserved_size() == 3);
 	CHECK(pool.used_size() == 2);
-	REQUIRE(pool.get_freelist().size() == 1);
+	REQUIRE_OR_RETURN(pool.get_freelist().size() == 1, "The free list holds one id.");
 	CHECK(pool.get_freelist()[0] == 2);
 	CHECK(pool[0] == 0);
 	CHECK(pool[1] == 1);

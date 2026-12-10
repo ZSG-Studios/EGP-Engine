@@ -53,17 +53,17 @@ TEST_CASE("[HashingContext] Default - MD5/SHA1/SHA256") {
 
 	CHECK(ctx.start(HashingContext::HASH_MD5) == OK);
 	PackedByteArray result = ctx.finish();
-	REQUIRE(result.size() == 16);
+	REQUIRE_OR_RETURN(result.size() == 16, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), md5_expected, 16) == 0);
 
 	CHECK(ctx.start(HashingContext::HASH_SHA1) == OK);
 	result = ctx.finish();
-	REQUIRE(result.size() == 20);
+	REQUIRE_OR_RETURN(result.size() == 20, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), sha1_expected, 20) == 0);
 
 	CHECK(ctx.start(HashingContext::HASH_SHA256) == OK);
 	result = ctx.finish();
-	REQUIRE(result.size() == 32);
+	REQUIRE_OR_RETURN(result.size() == 32, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), sha256_expected, 32) == 0);
 }
 
@@ -93,7 +93,7 @@ TEST_CASE("[HashingContext] Multiple updates - MD5/SHA1/SHA256") {
 	CHECK(ctx.update(s_byte_parts[1]) == OK);
 	CHECK(ctx.update(s_byte_parts[2]) == OK);
 	PackedByteArray result = ctx.finish();
-	REQUIRE(result.size() == 16);
+	REQUIRE_OR_RETURN(result.size() == 16, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), md5_expected, 16) == 0);
 
 	CHECK(ctx.start(HashingContext::HASH_SHA1) == OK);
@@ -101,7 +101,7 @@ TEST_CASE("[HashingContext] Multiple updates - MD5/SHA1/SHA256") {
 	CHECK(ctx.update(s_byte_parts[1]) == OK);
 	CHECK(ctx.update(s_byte_parts[2]) == OK);
 	result = ctx.finish();
-	REQUIRE(result.size() == 20);
+	REQUIRE_OR_RETURN(result.size() == 20, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), sha1_expected, 20) == 0);
 
 	CHECK(ctx.start(HashingContext::HASH_SHA256) == OK);
@@ -109,7 +109,7 @@ TEST_CASE("[HashingContext] Multiple updates - MD5/SHA1/SHA256") {
 	CHECK(ctx.update(s_byte_parts[1]) == OK);
 	CHECK(ctx.update(s_byte_parts[2]) == OK);
 	result = ctx.finish();
-	REQUIRE(result.size() == 32);
+	REQUIRE_OR_RETURN(result.size() == 32, "The digest has the expected size.");
 	CHECK(memcmp(result.ptr(), sha256_expected, 32) == 0);
 }
 

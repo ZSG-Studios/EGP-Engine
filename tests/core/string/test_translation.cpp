@@ -165,7 +165,7 @@ TEST_CASE("[Translation] Plural rules parsing") {
 
 	{
 		PluralRules *pr = PluralRules::parse("nplurals=3; plural=(n==0 ? 0 : n==1 ? 1 : 2);");
-		REQUIRE(pr != nullptr);
+		REQUIRE_OR_RETURN(pr != nullptr, "The plural rules were created.");
 
 		CHECK(pr->get_nplurals() == 3);
 		CHECK(pr->get_plural() == "(n==0 ? 0 : n==1 ? 1 : 2)");
@@ -180,7 +180,7 @@ TEST_CASE("[Translation] Plural rules parsing") {
 
 	{
 		PluralRules *pr = PluralRules::parse("nplurals=1; plural=0;");
-		REQUIRE(pr != nullptr);
+		REQUIRE_OR_RETURN(pr != nullptr, "The plural rules were created.");
 
 		CHECK(pr->get_nplurals() == 1);
 		CHECK(pr->get_plural() == "0");

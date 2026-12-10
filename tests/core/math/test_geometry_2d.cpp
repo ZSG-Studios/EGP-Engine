@@ -393,8 +393,8 @@ TEST_CASE("[Geometry2D] Polygon intersection") {
 		b.push_back(Point2(50, 100));
 		b.push_back(Point2(200, 90));
 		r = Geometry2D::intersect_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "The polygons should intersect each other with 1 resulting intersection polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 3, "The resulting intersection polygon should have 3 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "The polygons should intersect each other with 1 resulting intersection polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 3, "The resulting intersection polygon should have 3 vertices.");
 		CHECK(r[0][0].is_equal_approx(Point2(86.52174, 191.30436)));
 		CHECK(r[0][1].is_equal_approx(Point2(50, 100)));
 		CHECK(r[0][2].is_equal_approx(Point2(160.52632, 92.63157)));
@@ -405,8 +405,8 @@ TEST_CASE("[Geometry2D] Polygon intersection") {
 		b.push_back(Point2(50, 50));
 		b.push_back(Point2(150, 50));
 		r = Geometry2D::intersect_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "The polygons should intersect each other with 1 resulting intersection polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 3, "The resulting intersection polygon should have 3 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "The polygons should intersect each other with 1 resulting intersection polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 3, "The resulting intersection polygon should have 3 vertices.");
 		CHECK(r[0][0].is_equal_approx(b[0]));
 		CHECK(r[0][1].is_equal_approx(b[1]));
 		CHECK(r[0][2].is_equal_approx(b[2]));
@@ -432,14 +432,14 @@ TEST_CASE("[Geometry2D] Polygon intersection") {
 		b.push_back(Point2(90, 15));
 		b.push_back(Point2(160, 50));
 		r = Geometry2D::intersect_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 2, "The polygons should intersect each other with 2 resulting intersection polygons.");
-		REQUIRE_MESSAGE(r[0].size() == 4, "The resulting intersection polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 2, "The polygons should intersect each other with 2 resulting intersection polygons.");
+		REQUIRE_OR_RETURN(r[0].size() == 4, "The resulting intersection polygon should have 4 vertices.");
 		CHECK(r[0][0].is_equal_approx(Point2(70, 105)));
 		CHECK(r[0][1].is_equal_approx(Point2(115, 55)));
 		CHECK(r[0][2].is_equal_approx(Point2(112.894737, 51.63158)));
 		CHECK(r[0][3].is_equal_approx(Point2(159.509537, 50.299728)));
 
-		REQUIRE_MESSAGE(r[1].size() == 3, "The intersection polygon should have 3 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 3, "The intersection polygon should have 3 vertices.");
 		CHECK(r[1][0].is_equal_approx(Point2(119.692307, 29.846149)));
 		CHECK(r[1][1].is_equal_approx(Point2(107.706421, 43.33028)));
 		CHECK(r[1][2].is_equal_approx(Point2(90, 15)));
@@ -463,8 +463,8 @@ TEST_CASE("[Geometry2D] Merge polygons") {
 
 	SUBCASE("[Geometry2D] One polygon is empty") {
 		r = Geometry2D::merge_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "One polygon is non-empty. There should be 1 resulting merged polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 4, "The resulting merged polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "One polygon is non-empty. There should be 1 resulting merged polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 4, "The resulting merged polygon should have 4 vertices.");
 		CHECK(r[0][0].is_equal_approx(a[0]));
 		CHECK(r[0][1].is_equal_approx(a[1]));
 		CHECK(r[0][2].is_equal_approx(a[2]));
@@ -476,8 +476,8 @@ TEST_CASE("[Geometry2D] Merge polygons") {
 		b.push_back(Point2(60, 140));
 		b.push_back(Point2(160, 80));
 		r = Geometry2D::merge_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "The merged polygons should result in 1 polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 7, "The resulting merged polygon should have 7 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "The merged polygons should result in 1 polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 7, "The resulting merged polygon should have 7 vertices.");
 		CHECK(r[0][0].is_equal_approx(Point2(174.791077, 161.350967)));
 		CHECK(r[0][1].is_equal_approx(Point2(225, 180)));
 		CHECK(r[0][2].is_equal_approx(Point2(160, 230)));
@@ -493,10 +493,10 @@ TEST_CASE("[Geometry2D] Merge polygons") {
 		b.push_back(Point2(60, 140));
 		b.push_back(Point2(160, 80));
 		r = Geometry2D::merge_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 2, "The merged polygons should result in 2 polygons.");
+		REQUIRE_OR_RETURN(r.size() == 2, "The merged polygons should result in 2 polygons.");
 
 		REQUIRE_MESSAGE(!Geometry2D::is_polygon_clockwise(r[0]), "The merged polygon (outline) should be counter-clockwise.");
-		REQUIRE_MESSAGE(r[0].size() == 7, "The resulting merged polygon (outline) should have 7 vertices.");
+		REQUIRE_OR_RETURN(r[0].size() == 7, "The resulting merged polygon (outline) should have 7 vertices.");
 		CHECK(r[0][0].is_equal_approx(Point2(174.791077, 161.350967)));
 		CHECK(r[0][1].is_equal_approx(Point2(225, 180)));
 		CHECK(r[0][2].is_equal_approx(Point2(160, 230)));
@@ -506,7 +506,7 @@ TEST_CASE("[Geometry2D] Merge polygons") {
 		CHECK(r[0][6].is_equal_approx(Point2(160, 80)));
 
 		REQUIRE_MESSAGE(Geometry2D::is_polygon_clockwise(r[1]), "The resulting merged polygon (hole) should be clockwise.");
-		REQUIRE_MESSAGE(r[1].size() == 3, "The resulting merged polygon (hole) should have 3 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 3, "The resulting merged polygon (hole) should have 3 vertices.");
 		CHECK(r[1][0].is_equal_approx(Point2(98.083069, 132.859421)));
 		CHECK(r[1][1].is_equal_approx(Point2(158.689453, 155.370377)));
 		CHECK(r[1][2].is_equal_approx(Point2(140, 125)));
@@ -534,8 +534,8 @@ TEST_CASE("[Geometry2D] Clip polygons") {
 		b.push_back(Point2(120, 260));
 		b.push_back(Point2(25, 80));
 		r = Geometry2D::clip_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "The clipped polygons should result in 1 polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 3, "The resulting clipped polygon should have 3 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "The clipped polygons should result in 1 polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 3, "The resulting clipped polygon should have 3 vertices.");
 		CHECK(r[0][0].is_equal_approx(Point2(100.102173, 222.298843)));
 		CHECK(r[0][1].is_equal_approx(Point2(20, 212)));
 		CHECK(r[0][2].is_equal_approx(Point2(47.588089, 122.798492)));
@@ -555,14 +555,14 @@ TEST_CASE("[Geometry2D] Clip polygons") {
 		b.push_back(Point2(65, 190));
 		b.push_back(Point2(80, 140));
 		r = Geometry2D::clip_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 2, "Polygon 'a' completely overlaps polygon 'b'. This should result in 2 clipped polygons.");
-		REQUIRE_MESSAGE(r[0].size() == 4, "The resulting clipped polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 2, "Polygon 'a' completely overlaps polygon 'b'. This should result in 2 clipped polygons.");
+		REQUIRE_OR_RETURN(r[0].size() == 4, "The resulting clipped polygon should have 4 vertices.");
 		REQUIRE_MESSAGE(!Geometry2D::is_polygon_clockwise(r[0]), "The resulting clipped polygon (outline) should be counter-clockwise.");
 		CHECK(r[0][0].is_equal_approx(a[0]));
 		CHECK(r[0][1].is_equal_approx(a[1]));
 		CHECK(r[0][2].is_equal_approx(a[2]));
 		CHECK(r[0][3].is_equal_approx(a[3]));
-		REQUIRE_MESSAGE(r[1].size() == 3, "The resulting clipped polygon should have 3 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 3, "The resulting clipped polygon should have 3 vertices.");
 		REQUIRE_MESSAGE(Geometry2D::is_polygon_clockwise(r[1]), "The resulting clipped polygon (hole) should be clockwise.");
 		CHECK(r[1][0].is_equal_approx(b[1]));
 		CHECK(r[1][1].is_equal_approx(b[0]));
@@ -587,8 +587,8 @@ TEST_CASE("[Geometry2D] Exclude polygons") {
 
 	SUBCASE("[Geometry2D] One polygon is empty") {
 		r = Geometry2D::exclude_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 1, "One polygon is non-empty. There should be 1 resulting excluded polygon.");
-		REQUIRE_MESSAGE(r[0].size() == 4, "The resulting excluded polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "One polygon is non-empty. There should be 1 resulting excluded polygon.");
+		REQUIRE_OR_RETURN(r[0].size() == 4, "The resulting excluded polygon should have 4 vertices.");
 		CHECK(r[0][0].is_equal_approx(a[0]));
 		CHECK(r[0][1].is_equal_approx(a[1]));
 		CHECK(r[0][2].is_equal_approx(a[2]));
@@ -601,14 +601,14 @@ TEST_CASE("[Geometry2D] Exclude polygons") {
 		b.push_back(Point2(40, 200));
 		b.push_back(Point2(60, 140));
 		r = Geometry2D::exclude_polygons(a, b);
-		REQUIRE_MESSAGE(r.size() == 2, "There should be 2 resulting excluded polygons (outline and hole).");
-		REQUIRE_MESSAGE(r[0].size() == 4, "The resulting excluded polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 2, "There should be 2 resulting excluded polygons (outline and hole).");
+		REQUIRE_OR_RETURN(r[0].size() == 4, "The resulting excluded polygon should have 4 vertices.");
 		REQUIRE_MESSAGE(!Geometry2D::is_polygon_clockwise(r[0]), "The resulting excluded polygon (outline) should be counter-clockwise.");
 		CHECK(r[0][0].is_equal_approx(a[0]));
 		CHECK(r[0][1].is_equal_approx(a[1]));
 		CHECK(r[0][2].is_equal_approx(a[2]));
 		CHECK(r[0][3].is_equal_approx(a[3]));
-		REQUIRE_MESSAGE(r[1].size() == 4, "The resulting excluded polygon should have 4 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 4, "The resulting excluded polygon should have 4 vertices.");
 		REQUIRE_MESSAGE(Geometry2D::is_polygon_clockwise(r[1]), "The resulting excluded polygon (hole) should be clockwise.");
 		CHECK(r[1][0].is_equal_approx(Point2(40, 200)));
 		CHECK(r[1][1].is_equal_approx(Point2(150, 220)));
@@ -642,8 +642,8 @@ TEST_CASE("[Geometry2D] Intersect polyline with polygon") {
 
 	SUBCASE("[Geometry2D] Basic intersection with 1 resulting intersection line") {
 		r = Geometry2D::intersect_polyline_with_polygon(l, p);
-		REQUIRE_MESSAGE(r.size() == 1, "There should be 1 resulting intersection line.");
-		REQUIRE_MESSAGE(r[0].size() == 2, "The resulting intersection line should have 2 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "There should be 1 resulting intersection line.");
+		REQUIRE_OR_RETURN(r[0].size() == 2, "The resulting intersection line should have 2 vertices.");
 		CHECK(r[0][0].is_equal_approx(Vector2(105.711609, 135.692886)));
 		CHECK(r[0][1].is_equal_approx(Vector2(116.805809, 224.446457)));
 	}
@@ -657,11 +657,11 @@ TEST_CASE("[Geometry2D] Intersect polyline with polygon") {
 		l.push_back(Vector2(50, 170));
 		l.push_back(Vector2(15, 155));
 		r = Geometry2D::intersect_polyline_with_polygon(l, p);
-		REQUIRE_MESSAGE(r.size() == 2, "There should be 2 resulting intersection lines.");
-		REQUIRE_MESSAGE(r[0].size() == 2, "The resulting intersection line should have 2 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 2, "There should be 2 resulting intersection lines.");
+		REQUIRE_OR_RETURN(r[0].size() == 2, "The resulting intersection line should have 2 vertices.");
 		CHECK(r[0][0].is_equal_approx(Vector2(129.804565, 144.641693)));
 		CHECK(r[0][1].is_equal_approx(Vector2(171.527084, 221.132996)));
-		REQUIRE_MESSAGE(r[1].size() == 4, "The resulting intersection line should have 4 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 4, "The resulting intersection line should have 4 vertices.");
 		CHECK(r[1][0].is_equal_approx(Vector2(83.15609, 220.120087)));
 		CHECK(r[1][1].is_equal_approx(Vector2(57, 200)));
 		CHECK(r[1][2].is_equal_approx(Vector2(50, 170)));
@@ -689,16 +689,16 @@ TEST_CASE("[Geometry2D] Clip polyline with polygon") {
 
 	SUBCASE("[Geometry2D] Polygon is empty and line is non-empty") {
 		r = Geometry2D::clip_polyline_with_polygon(l, Vector<Vector2>());
-		REQUIRE_MESSAGE(r.size() == 1, "There should be 1 resulting clipped line.");
-		REQUIRE_MESSAGE(r[0].size() == 2, "The resulting clipped line should have 2 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "There should be 1 resulting clipped line.");
+		REQUIRE_OR_RETURN(r[0].size() == 2, "The resulting clipped line should have 2 vertices.");
 		CHECK(r[0][0].is_equal_approx(l[0]));
 		CHECK(r[0][1].is_equal_approx(l[1]));
 	}
 
 	SUBCASE("[Geometry2D] Basic clip with 1 resulting clipped line") {
 		r = Geometry2D::clip_polyline_with_polygon(l, p);
-		REQUIRE_MESSAGE(r.size() == 1, "There should be 1 resulting clipped line.");
-		REQUIRE_MESSAGE(r[0].size() == 2, "The resulting clipped line should have 2 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 1, "There should be 1 resulting clipped line.");
+		REQUIRE_OR_RETURN(r[0].size() == 2, "The resulting clipped line should have 2 vertices.");
 		CHECK(r[0][0].is_equal_approx(Vector2(111.908401, 223.816803)));
 		CHECK(r[0][1].is_equal_approx(Vector2(160, 320)));
 	}
@@ -711,12 +711,12 @@ TEST_CASE("[Geometry2D] Clip polyline with polygon") {
 		l.push_back(Vector2(122, 250));
 		l.push_back(Vector2(160, 320));
 		r = Geometry2D::clip_polyline_with_polygon(l, p);
-		REQUIRE_MESSAGE(r.size() == 2, "There should be 2 resulting clipped lines.");
-		REQUIRE_MESSAGE(r[0].size() == 3, "The resulting clipped line should have 3 vertices.");
+		REQUIRE_OR_RETURN(r.size() == 2, "There should be 2 resulting clipped lines.");
+		REQUIRE_OR_RETURN(r[0].size() == 3, "The resulting clipped line should have 3 vertices.");
 		CHECK(r[0][0].is_equal_approx(Vector2(121.412682, 225.038757)));
 		CHECK(r[0][1].is_equal_approx(Vector2(122, 250)));
 		CHECK(r[0][2].is_equal_approx(Vector2(160, 320)));
-		REQUIRE_MESSAGE(r[1].size() == 2, "The resulting clipped line should have 2 vertices.");
+		REQUIRE_OR_RETURN(r[1].size() == 2, "The resulting clipped line should have 2 vertices.");
 		CHECK(r[1][0].is_equal_approx(Vector2(55, 70)));
 		CHECK(r[1][1].is_equal_approx(Vector2(53.07737, 116.143021)));
 	}
@@ -745,13 +745,13 @@ TEST_CASE("[Geometry2D] Convex hull") {
 		b.push_back(Point2(4, -3));
 
 		r = Geometry2D::convex_hull(b);
-		REQUIRE_MESSAGE(r.size() == 1, "Convex hull should contain 1 point.");
+		REQUIRE_OR_RETURN(r.size() == 1, "Convex hull should contain 1 point.");
 		CHECK(r[0].is_equal_approx(b[0]));
 	}
 
 	SUBCASE("[Geometry2D] All points form the convex hull") {
 		r = Geometry2D::convex_hull(a);
-		REQUIRE_MESSAGE(r.size() == 8, "Convex hull should contain 8 points.");
+		REQUIRE_OR_RETURN(r.size() == 8, "Convex hull should contain 8 points.");
 		CHECK(r[0].is_equal_approx(Point2(-12, 4)));
 		CHECK(r[1].is_equal_approx(Point2(-10, -4)));
 		CHECK(r[2].is_equal_approx(Point2(-4, -8)));
@@ -771,7 +771,7 @@ TEST_CASE("[Geometry2D] Convex hull") {
 		a.push_back(Point2(6, 4));
 
 		r = Geometry2D::convex_hull(a);
-		REQUIRE_MESSAGE(r.size() == 8, "Convex hull should contain 8 points.");
+		REQUIRE_OR_RETURN(r.size() == 8, "Convex hull should contain 8 points.");
 		CHECK(r[0].is_equal_approx(Point2(-12, 4)));
 		CHECK(r[1].is_equal_approx(Point2(-10, -4)));
 		CHECK(r[2].is_equal_approx(Point2(-4, -8)));
@@ -787,7 +787,7 @@ TEST_CASE("[Geometry2D] Convex hull") {
 		a.push_back(Point2(-2, -8));
 
 		r = Geometry2D::convex_hull(a);
-		REQUIRE_MESSAGE(r.size() == 8, "Convex hull should contain 8 points.");
+		REQUIRE_OR_RETURN(r.size() == 8, "Convex hull should contain 8 points.");
 		CHECK(r[0].is_equal_approx(Point2(-12, 4)));
 		CHECK(r[1].is_equal_approx(Point2(-10, -4)));
 		CHECK(r[2].is_equal_approx(Point2(-4, -8)));
@@ -803,7 +803,7 @@ TEST_CASE("[Geometry2D] Convex hull") {
 		a.push_back(Point2(7, 6));
 
 		r = Geometry2D::convex_hull(a);
-		REQUIRE_MESSAGE(r.size() == 10, "Convex hull should contain 10 points.");
+		REQUIRE_OR_RETURN(r.size() == 10, "Convex hull should contain 10 points.");
 		CHECK(r[0].is_equal_approx(Point2(-12, 4)));
 		CHECK(r[1].is_equal_approx(Point2(-11, -1)));
 		CHECK(r[2].is_equal_approx(Point2(-10, -4)));
@@ -823,14 +823,14 @@ TEST_CASE("[Geometry2D] Bresenham line") {
 	SUBCASE("[Geometry2D] Single point") {
 		r = Geometry2D::bresenham_line(Point2i(0, 0), Point2i(0, 0));
 
-		REQUIRE_MESSAGE(r.size() == 1, "The Bresenham line should contain exactly one point.");
+		REQUIRE_OR_RETURN(r.size() == 1, "The Bresenham line should contain exactly one point.");
 		CHECK(r[0] == Vector2i(0, 0));
 	}
 
 	SUBCASE("[Geometry2D] Line parallel to x-axis") {
 		r = Geometry2D::bresenham_line(Point2i(1, 2), Point2i(5, 2));
 
-		REQUIRE_MESSAGE(r.size() == 5, "The Bresenham line should contain exactly five points.");
+		REQUIRE_OR_RETURN(r.size() == 5, "The Bresenham line should contain exactly five points.");
 		CHECK(r[0] == Vector2i(1, 2));
 		CHECK(r[1] == Vector2i(2, 2));
 		CHECK(r[2] == Vector2i(3, 2));
@@ -841,7 +841,7 @@ TEST_CASE("[Geometry2D] Bresenham line") {
 	SUBCASE("[Geometry2D] 45 degree line from the origin") {
 		r = Geometry2D::bresenham_line(Point2i(0, 0), Point2i(4, 4));
 
-		REQUIRE_MESSAGE(r.size() == 5, "The Bresenham line should contain exactly five points.");
+		REQUIRE_OR_RETURN(r.size() == 5, "The Bresenham line should contain exactly five points.");
 		CHECK(r[0] == Vector2i(0, 0));
 		CHECK(r[1] == Vector2i(1, 1));
 		CHECK(r[2] == Vector2i(2, 2));
@@ -852,7 +852,7 @@ TEST_CASE("[Geometry2D] Bresenham line") {
 	SUBCASE("[Geometry2D] Sloped line going up one unit") {
 		r = Geometry2D::bresenham_line(Point2i(0, 0), Point2i(4, 1));
 
-		REQUIRE_MESSAGE(r.size() == 5, "The Bresenham line should contain exactly five points.");
+		REQUIRE_OR_RETURN(r.size() == 5, "The Bresenham line should contain exactly five points.");
 		CHECK(r[0] == Vector2i(0, 0));
 		CHECK(r[1] == Vector2i(1, 0));
 		CHECK(r[2] == Vector2i(2, 0));
@@ -863,7 +863,7 @@ TEST_CASE("[Geometry2D] Bresenham line") {
 	SUBCASE("[Geometry2D] Sloped line going up two units") {
 		r = Geometry2D::bresenham_line(Point2i(0, 0), Point2i(4, 2));
 
-		REQUIRE_MESSAGE(r.size() == 5, "The Bresenham line should contain exactly five points.");
+		REQUIRE_OR_RETURN(r.size() == 5, "The Bresenham line should contain exactly five points.");
 		CHECK(r[0] == Vector2i(0, 0));
 		CHECK(r[1] == Vector2i(1, 0));
 		CHECK(r[2] == Vector2i(2, 1));
@@ -874,7 +874,7 @@ TEST_CASE("[Geometry2D] Bresenham line") {
 	SUBCASE("[Geometry2D] Long sloped line") {
 		r = Geometry2D::bresenham_line(Point2i(0, 0), Point2i(11, 5));
 
-		REQUIRE_MESSAGE(r.size() == 12, "The Bresenham line should contain exactly twelve points.");
+		REQUIRE_OR_RETURN(r.size() == 12, "The Bresenham line should contain exactly twelve points.");
 		CHECK(r[0] == Vector2i(0, 0));
 		CHECK(r[1] == Vector2i(1, 0));
 		CHECK(r[2] == Vector2i(2, 1));

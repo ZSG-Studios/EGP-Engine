@@ -100,7 +100,7 @@ Ref<StreamPeerUDS> accept_connection(Ref<UDSServer> &p_server) {
 
 	REQUIRE(p_server->is_connection_available());
 	Ref<StreamPeerUDS> client_from_server = p_server->take_connection();
-	REQUIRE(client_from_server.is_valid());
+	REQUIRE_OR_RETURN_VALUE(client_from_server.is_valid(), "The server handed over the connection.", Ref<StreamPeerUDS>());
 	CHECK_EQ(client_from_server->get_status(), StreamPeerUDS::STATUS_CONNECTED);
 
 	return client_from_server;
@@ -110,7 +110,7 @@ TEST_CASE("[UDSServer] Instantiation") {
 	Ref<UDSServer> server;
 	server.instantiate();
 
-	REQUIRE(server.is_valid());
+	REQUIRE_OR_RETURN(server.is_valid(), "The server was created.");
 	CHECK_FALSE(server->is_listening());
 }
 

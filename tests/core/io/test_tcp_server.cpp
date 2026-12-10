@@ -84,7 +84,7 @@ Ref<StreamPeerTCP> accept_connection(Ref<TCPServer> &p_server) {
 
 	REQUIRE(p_server->is_connection_available());
 	Ref<StreamPeerTCP> client_from_server = p_server->take_connection();
-	REQUIRE(client_from_server.is_valid());
+	REQUIRE_OR_RETURN_VALUE(client_from_server.is_valid(), "The server handed over the connection.", Ref<StreamPeerTCP>());
 	CHECK_EQ(client_from_server->get_connected_host(), LOCALHOST);
 	CHECK_EQ(client_from_server->get_status(), StreamPeerTCP::STATUS_CONNECTED);
 
@@ -95,7 +95,7 @@ TEST_CASE("[TCPServer] Instantiation") {
 	Ref<TCPServer> server;
 	server.instantiate();
 
-	REQUIRE(server.is_valid());
+	REQUIRE_OR_RETURN(server.is_valid(), "The server was created.");
 	CHECK_EQ(false, server->is_listening());
 }
 

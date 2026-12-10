@@ -306,21 +306,21 @@ TEST_CASE("[Array] pop_at()") {
 	Array arr = { 2, 4, 6, 8, 10 };
 
 	REQUIRE(int(arr.pop_at(2)) == 6);
-	REQUIRE(arr.size() == 4);
+	REQUIRE_OR_RETURN(arr.size() == 4, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
 	CHECK(int(arr[2]) == 8);
 	CHECK(int(arr[3]) == 10);
 
 	REQUIRE(int(arr.pop_at(2)) == 8);
-	REQUIRE(arr.size() == 3);
+	REQUIRE_OR_RETURN(arr.size() == 3, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
 	CHECK(int(arr[2]) == 10);
 
 	// Negative index.
 	REQUIRE(int(arr.pop_at(-1)) == 10);
-	REQUIRE(arr.size() == 2);
+	REQUIRE_OR_RETURN(arr.size() == 2, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
 
@@ -333,7 +333,7 @@ TEST_CASE("[Array] pop_at()") {
 	CHECK(ed.has_error);
 
 	REQUIRE(int(arr.pop_at(0)) == 2);
-	REQUIRE(arr.size() == 1);
+	REQUIRE_OR_RETURN(arr.size() == 1, "The array has the expected size.");
 	CHECK(int(arr[0]) == 4);
 
 	REQUIRE(int(arr.pop_at(0)) == 4);
