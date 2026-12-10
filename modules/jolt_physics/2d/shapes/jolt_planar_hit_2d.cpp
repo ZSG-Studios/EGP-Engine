@@ -114,9 +114,10 @@ DifferenceVertex get_difference_vertex(const XYSupport &p_a, const XYSupport &p_
 }
 
 // The shortest way out of an overlap of two 2D shapes, searched only in the XY plane: the expanding polygon algorithm
-// (EPA) in 2D on the Minkowski difference A - B, whose XY section is the difference of the shapes' 2D outlines because
-// every shape is a prism along Z. Returns false when the outlines do not overlap. On success `r_axis` is the direction
-// to move B out (Jolt's penetration axis) and the contact points satisfy on_a - on_b = depth * axis, as Jolt's do.
+// (EPA) in 2D on the Minkowski difference A - B, whose XY section is the difference of the shapes' 2D outlines: every
+// shape is symmetric about z = 0, so its support along a direction in the plane lies on its outline at z = 0. Returns
+// false when the outlines do not overlap. On success `r_axis` is the direction to move B out (Jolt's penetration axis)
+// and the contact points satisfy on_a - on_b = depth * axis, as Jolt's do.
 bool find_penetration_xy(const XYSupport &p_a, const XYSupport &p_b, JPH::Vec3 &r_axis, JPH::Vec3 &r_on_a, JPH::Vec3 &r_on_b) {
 	// Start from eight directions around the plane; their supports form a convex polygon, counter-clockwise.
 	LocalVector<DifferenceVertex> polygon;
@@ -183,9 +184,8 @@ bool find_penetration_xy(const XYSupport &p_a, const XYSupport &p_b, JPH::Vec3 &
 } // namespace
 
 bool JoltPlanarHit2D::make_planar(const JPH::Shape &p_leaf1, const JPH::SubShapeID &p_leaf_sub_shape_id1, JPH::Mat44Arg p_com_transform1, JPH::Vec3Arg p_scale1, const JPH::Shape &p_leaf2, const JPH::SubShapeID &p_leaf_sub_shape_id2, JPH::Mat44Arg p_com_transform2, JPH::Vec3Arg p_scale2, JPH::CollideShapeResult &r_hit) {
-	const JPH::Vec3 axis = r_hit.mPenetrationAxis;
-	const float axis_length = axis.Length();
-	if (axis_length > 0.0f && Math::abs(axis.GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z * axis_length) {
+	// A zero axis (a touching hit) counts as planar, as in shape_collide before this helper.
+	if (Math::abs(r_hit.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero()).GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z) {
 		r_hit.mPenetrationAxis.SetZ(0.0f);
 		return true;
 	}
