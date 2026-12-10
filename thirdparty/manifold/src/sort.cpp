@@ -64,8 +64,9 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
   // Invalid input is left unchanged: constructing a Manifold from it reports
   // an error status (MissingPositionProperties, MergeVectorsDifferentLengths,
   // MergeIndexOutOfBounds or VertexOutOfBounds, unless an earlier check of
-  // the constructor fails first), except that an empty mesh (no vertex
-  // properties and no triangles) gives an empty Manifold with no error.
+  // the constructor fails first), except that a mesh with no triangles and
+  // no whole vertex (fewer vertex property values than numProp, including
+  // none) gives an empty Manifold with no error.
   // Vertices are indexed with int.
   if (mesh.numProp < 3 ||
       mesh.mergeFromVert.size() != mesh.mergeToVert.size() ||

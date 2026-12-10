@@ -176,9 +176,9 @@ struct MeshGLP {
    * vertex index out of range), no change will occur and the function will
    * return false. Constructing a Manifold from it reports an error status
    * (not necessarily the one for the check that failed here, as other
-   * checks may come first), except for an empty MeshGL (no vertex
-   * properties and no triangles), which gives an empty Manifold with no
-   * error.
+   * checks may come first), except for a MeshGL with no triangles and no
+   * whole vertex (fewer vertex property values than numProp, including
+   * none), which gives an empty Manifold with no error.
    *
    * There is no guarantee the result will be manifold - this is a
    * best-effort helper function designed primarily to aid in the case where
