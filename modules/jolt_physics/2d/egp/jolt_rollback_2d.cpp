@@ -56,7 +56,9 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // 3: each area overlap with its arrival number, in first-enter order, the pending added and removed lists and a
 //    queued byte; the contact listener's last arrival number (21955d6da).
 // 4: the body record with the full 2x2 linear part instead of the scale, and its still time (9e1c242bb).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 4;
+// 5: the Godot broad phase section after the contact listener (cd6660063); the pin and groove constraints' own
+//    solver state in Jolt's section (042c23afb); the body record's sleep velocities (7235cb8e5).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 5;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
@@ -258,12 +260,16 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 
 	p_space.get_contact_listener()->save_rollback_state(adapter_recorder);
 
+	// The model of Godot's broad phase (sleep islands, collision pairs), after the objects: its restore looks up their
+	// shapes.
+	p_space.save_godot_broad_phase_state(adapter_recorder);
+
 	r_state.adapter = adapter_recorder.GetData();
 }
 
 // Writes saved state back into the space: Jolt's part first, then the objects (bodies before areas, in the order
-// `save_state` wrote them) and the contact listener. Returns false if a part refuses it; the space may then be partly
-// written, so the caller puts the state it had back.
+// `save_state` wrote them), the contact listener and the Godot broad phase. Returns false if a part refuses it; the
+// space may then be partly written, so the caller puts the state it had back.
 bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies, const void *p_jolt, uint64_t p_jolt_size, const void *p_adapter, uint64_t p_adapter_size) {
 	JPH::StateRecorderImpl jolt_recorder;
 	jolt_recorder.WriteBytes(p_jolt, p_jolt_size);
@@ -293,6 +299,7 @@ bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies,
 	}
 
 	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
+	ERR_FAIL_COND_V_MSG(!p_space.restore_godot_broad_phase_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D broad phase state.");
 
 	return true;
 }
