@@ -1192,7 +1192,7 @@ static int oc_enc_init(oc_enc_ctx *_enc,const th_info *_info){
    (64+3)*3*2*_enc->opt_data.enquant_table_size
    +_enc->opt_data.enquant_table_alignment-1);
   _enc->keyframe_frequency_force=1<<_enc->state.info.keyframe_granule_shift;
-  /*th_encode_alloc() clamped the quality to 0...63.*/
+  /*oc_enc_init() clamped the quality to 0...63.*/
   _enc->state.qis[0]=(unsigned char)(_enc->state.info.quality);
   _enc->state.nqis=1;
   _enc->activity_avg=90<<12;
