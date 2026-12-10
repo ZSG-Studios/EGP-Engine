@@ -106,18 +106,18 @@ static String build_message() {
 }
 
 static void fail_cond_stops(int p_sum) {
-	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, "The sum is wrong.", return);
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, return, "The sum is wrong.");
 	reached_after = true;
 }
 
 static bool fail_cond_returns_value(int p_sum) {
-	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, "The sum is wrong.", return false);
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, return false, "The sum is wrong.");
 	reached_after = true;
 	return true;
 }
 
 static void fail_cond_continues(int p_sum) {
-	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, build_message(), return);
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, return, build_message());
 	reached_after = true;
 }
 
