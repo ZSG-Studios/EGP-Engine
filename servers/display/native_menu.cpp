@@ -134,15 +134,15 @@ void NativeMenu::_bind_methods() {
 	BIND_ENUM_CONSTANT(DOCK_MENU_ID);
 }
 
-bool NativeMenu::has_feature(Feature p_feature) const {
+bool NativeMenu::has_feature(Feature) const {
 	return false;
 }
 
-bool NativeMenu::has_system_menu(SystemMenus p_menu_id) const {
+bool NativeMenu::has_system_menu(SystemMenus) const {
 	return false;
 }
 
-RID NativeMenu::get_system_menu(SystemMenus p_menu_id) const {
+RID NativeMenu::get_system_menu(SystemMenus) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return RID();
 }
@@ -164,12 +164,12 @@ String NativeMenu::get_system_menu_name(SystemMenus p_menu_id) const {
 	}
 }
 
-String NativeMenu::get_system_menu_text(SystemMenus p_menu_id) const {
+String NativeMenu::get_system_menu_text(SystemMenus) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return String();
 }
 
-void NativeMenu::set_system_menu_text(SystemMenus p_menu_id, const String &p_name) {
+void NativeMenu::set_system_menu_text(SystemMenus, const String &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
@@ -178,111 +178,111 @@ RID NativeMenu::create_menu() {
 	return RID();
 }
 
-bool NativeMenu::has_menu(const RID &p_rid) const {
+bool NativeMenu::has_menu(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-void NativeMenu::free_menu(const RID &p_rid) {
+void NativeMenu::free_menu(const RID &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-Size2 NativeMenu::get_size(const RID &p_rid) const {
+Size2 NativeMenu::get_size(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Size2();
 }
 
-void NativeMenu::popup(const RID &p_rid, const Vector2i &p_position) {
+void NativeMenu::popup(const RID &, const Vector2i &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_interface_direction(const RID &p_rid, bool p_is_rtl) {
+void NativeMenu::set_interface_direction(const RID &, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_popup_open_callback(const RID &p_rid, const Callable &p_callback) {
+void NativeMenu::set_popup_open_callback(const RID &, const Callable &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-Callable NativeMenu::get_popup_open_callback(const RID &p_rid) const {
-	WARN_PRINT("Global menus are not supported on this platform.");
-	return Callable();
-}
-
-void NativeMenu::set_popup_close_callback(const RID &p_rid, const Callable &p_callback) {
-	WARN_PRINT("Global menus are not supported on this platform.");
-}
-
-Callable NativeMenu::get_popup_close_callback(const RID &p_rid) const {
+Callable NativeMenu::get_popup_open_callback(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Callable();
 }
 
-bool NativeMenu::is_opened(const RID &p_rid) const {
+void NativeMenu::set_popup_close_callback(const RID &, const Callable &) {
+	WARN_PRINT("Global menus are not supported on this platform.");
+}
+
+Callable NativeMenu::get_popup_close_callback(const RID &) const {
+	WARN_PRINT("Global menus are not supported on this platform.");
+	return Callable();
+}
+
+bool NativeMenu::is_opened(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-void NativeMenu::set_minimum_width(const RID &p_rid, float p_width) {
+void NativeMenu::set_minimum_width(const RID &, float) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-float NativeMenu::get_minimum_width(const RID &p_rid) const {
+float NativeMenu::get_minimum_width(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return 0.f;
 }
 
-int NativeMenu::add_submenu_item(const RID &p_rid, const String &p_label, const RID &p_submenu_rid, const Variant &p_tag, int p_index) {
+int NativeMenu::add_submenu_item(const RID &, const String &, const RID &, const Variant &, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_item(const RID &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_check_item(const RID &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_icon_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_icon_item(const RID &, const Ref<Texture2D> &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_icon_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_icon_check_item(const RID &, const Ref<Texture2D> &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_radio_check_item(const RID &p_rid, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_radio_check_item(const RID &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_icon_radio_check_item(const RID &p_rid, const Ref<Texture2D> &p_icon, const String &p_label, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_icon_radio_check_item(const RID &, const Ref<Texture2D> &, const String &, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_multistate_item(const RID &p_rid, const String &p_label, int p_max_states, int p_default_state, const Callable &p_callback, const Callable &p_key_callback, const Variant &p_tag, Key p_accel, int p_index) {
+int NativeMenu::add_multistate_item(const RID &, const String &, int, int, const Callable &, const Callable &, const Variant &, Key, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::add_separator(const RID &p_rid, int p_index) {
+int NativeMenu::add_separator(const RID &, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::find_item_index_with_text(const RID &p_rid, const String &p_text) const {
+int NativeMenu::find_item_index_with_text(const RID &, const String &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::find_item_index_with_tag(const RID &p_rid, const Variant &p_tag) const {
+int NativeMenu::find_item_index_with_tag(const RID &, const Variant &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
@@ -300,182 +300,182 @@ int NativeMenu::find_item_index_with_submenu(const RID &p_rid, const RID &p_subm
 	return -1;
 }
 
-bool NativeMenu::is_item_checked(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_checked(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-bool NativeMenu::is_item_indeterminate(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_indeterminate(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-bool NativeMenu::is_item_checkable(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_checkable(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-bool NativeMenu::is_item_radio_checkable(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_radio_checkable(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-Callable NativeMenu::get_item_callback(const RID &p_rid, int p_idx) const {
+Callable NativeMenu::get_item_callback(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Callable();
 }
 
-Callable NativeMenu::get_item_key_callback(const RID &p_rid, int p_idx) const {
+Callable NativeMenu::get_item_key_callback(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Callable();
 }
 
-Variant NativeMenu::get_item_tag(const RID &p_rid, int p_idx) const {
+Variant NativeMenu::get_item_tag(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Variant();
 }
 
-String NativeMenu::get_item_text(const RID &p_rid, int p_idx) const {
+String NativeMenu::get_item_text(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return String();
 }
 
-RID NativeMenu::get_item_submenu(const RID &p_rid, int p_idx) const {
+RID NativeMenu::get_item_submenu(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return RID();
 }
 
-Key NativeMenu::get_item_accelerator(const RID &p_rid, int p_idx) const {
+Key NativeMenu::get_item_accelerator(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Key::NONE;
 }
 
-bool NativeMenu::is_item_disabled(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_disabled(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-bool NativeMenu::is_item_hidden(const RID &p_rid, int p_idx) const {
+bool NativeMenu::is_item_hidden(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-String NativeMenu::get_item_tooltip(const RID &p_rid, int p_idx) const {
+String NativeMenu::get_item_tooltip(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return String();
 }
 
-int NativeMenu::get_item_state(const RID &p_rid, int p_idx) const {
+int NativeMenu::get_item_state(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::get_item_max_states(const RID &p_rid, int p_idx) const {
+int NativeMenu::get_item_max_states(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-Ref<Texture2D> NativeMenu::get_item_icon(const RID &p_rid, int p_idx) const {
+Ref<Texture2D> NativeMenu::get_item_icon(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return Ref<Texture2D>();
 }
 
-int NativeMenu::get_item_indentation_level(const RID &p_rid, int p_idx) const {
+int NativeMenu::get_item_indentation_level(const RID &, int) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return 0;
 }
 
-void NativeMenu::set_item_checked(const RID &p_rid, int p_idx, bool p_checked) {
+void NativeMenu::set_item_checked(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_indeterminate(const RID &p_rid, int p_idx, bool p_indeterminate) {
+void NativeMenu::set_item_indeterminate(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_checkable(const RID &p_rid, int p_idx, bool p_checkable) {
+void NativeMenu::set_item_checkable(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_radio_checkable(const RID &p_rid, int p_idx, bool p_checkable) {
+void NativeMenu::set_item_radio_checkable(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_callback(const RID &p_rid, int p_idx, const Callable &p_callback) {
+void NativeMenu::set_item_callback(const RID &, int, const Callable &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_key_callback(const RID &p_rid, int p_idx, const Callable &p_key_callback) {
+void NativeMenu::set_item_key_callback(const RID &, int, const Callable &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_hover_callbacks(const RID &p_rid, int p_idx, const Callable &p_callback) {
+void NativeMenu::set_item_hover_callbacks(const RID &, int, const Callable &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_tag(const RID &p_rid, int p_idx, const Variant &p_tag) {
+void NativeMenu::set_item_tag(const RID &, int, const Variant &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_text(const RID &p_rid, int p_idx, const String &p_text) {
+void NativeMenu::set_item_text(const RID &, int, const String &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_submenu(const RID &p_rid, int p_idx, const RID &p_submenu_rid) {
+void NativeMenu::set_item_submenu(const RID &, int, const RID &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_accelerator(const RID &p_rid, int p_idx, Key p_keycode) {
+void NativeMenu::set_item_accelerator(const RID &, int, Key) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_disabled(const RID &p_rid, int p_idx, bool p_disabled) {
+void NativeMenu::set_item_disabled(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_hidden(const RID &p_rid, int p_idx, bool p_hidden) {
+void NativeMenu::set_item_hidden(const RID &, int, bool) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_tooltip(const RID &p_rid, int p_idx, const String &p_tooltip) {
+void NativeMenu::set_item_tooltip(const RID &, int, const String &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_state(const RID &p_rid, int p_idx, int p_state) {
+void NativeMenu::set_item_state(const RID &, int, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_max_states(const RID &p_rid, int p_idx, int p_max_states) {
+void NativeMenu::set_item_max_states(const RID &, int, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_icon(const RID &p_rid, int p_idx, const Ref<Texture2D> &p_icon) {
+void NativeMenu::set_item_icon(const RID &, int, const Ref<Texture2D> &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::set_item_indentation_level(const RID &p_rid, int p_idx, int p_level) {
+void NativeMenu::set_item_indentation_level(const RID &, int, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-int NativeMenu::set_item_index(const RID &p_rid, int p_idx, int p_target_idx) {
+int NativeMenu::set_item_index(const RID &, int, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return -1;
 }
 
-int NativeMenu::get_item_count(const RID &p_rid) const {
+int NativeMenu::get_item_count(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return 0;
 }
 
-bool NativeMenu::is_system_menu(const RID &p_rid) const {
+bool NativeMenu::is_system_menu(const RID &) const {
 	WARN_PRINT("Global menus are not supported on this platform.");
 	return false;
 }
 
-void NativeMenu::remove_item(const RID &p_rid, int p_idx) {
+void NativeMenu::remove_item(const RID &, int) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }
 
-void NativeMenu::clear(const RID &p_rid) {
+void NativeMenu::clear(const RID &) {
 	WARN_PRINT("Global menus are not supported on this platform.");
 }

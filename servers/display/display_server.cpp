@@ -59,7 +59,7 @@ DisplayServer::DisplayServerCreate DisplayServer::server_create_functions[Displa
 
 int DisplayServer::server_create_count = 1;
 
-void DisplayServer::help_set_search_callbacks(const Callable &p_search_callback, const Callable &p_action_callback) {
+void DisplayServer::help_set_search_callbacks(const Callable &, const Callable &) {
 	WARN_PRINT("Native help is not supported by this display server.");
 }
 
@@ -444,7 +444,7 @@ PackedStringArray DisplayServer::tts_get_voices_for_language(const String &p_lan
 	return ret;
 }
 
-void DisplayServer::tts_speak(const String &p_text, const String &p_voice, int p_volume, float p_pitch, float p_rate, int64_t p_utterance_id, bool p_interrupt) {
+void DisplayServer::tts_speak(const String &, const String &, int, float, float, int64_t, bool) {
 	WARN_PRINT("TTS is not supported by this display server.");
 }
 
@@ -494,7 +494,7 @@ void DisplayServer::set_early_window_clear_color_override(bool p_enabled, Color 
 	window_early_clear_override_color = p_color;
 }
 
-void DisplayServer::mouse_set_mode(DisplayServerEnums::MouseMode p_mode) {
+void DisplayServer::mouse_set_mode(DisplayServerEnums::MouseMode) {
 	WARN_PRINT("Mouse is not supported by this display server.");
 }
 
@@ -502,7 +502,7 @@ DisplayServerEnums::MouseMode DisplayServer::mouse_get_mode() const {
 	return DisplayServerEnums::MOUSE_MODE_VISIBLE;
 }
 
-void DisplayServer::mouse_set_mode_override(DisplayServerEnums::MouseMode p_mode) {
+void DisplayServer::mouse_set_mode_override(DisplayServerEnums::MouseMode) {
 	WARN_PRINT("Mouse is not supported by this display server.");
 }
 
@@ -510,7 +510,7 @@ DisplayServerEnums::MouseMode DisplayServer::mouse_get_mode_override() const {
 	return DisplayServerEnums::MOUSE_MODE_VISIBLE;
 }
 
-void DisplayServer::mouse_set_mode_override_enabled(bool p_override_enabled) {
+void DisplayServer::mouse_set_mode_override_enabled(bool) {
 	WARN_PRINT("Mouse is not supported by this display server.");
 }
 
@@ -518,7 +518,7 @@ bool DisplayServer::mouse_is_mode_override_enabled() const {
 	return false;
 }
 
-void DisplayServer::warp_mouse(const Point2i &p_position) {
+void DisplayServer::warp_mouse(const Point2i &) {
 }
 
 Point2i DisplayServer::mouse_get_position() const {
@@ -529,7 +529,7 @@ BitField<MouseButtonMask> DisplayServer::mouse_get_button_state() const {
 	ERR_FAIL_V_MSG(MouseButtonMask::NONE, "Mouse is not supported by this display server.");
 }
 
-void DisplayServer::clipboard_set(const String &p_text) {
+void DisplayServer::clipboard_set(const String &) {
 	WARN_PRINT("Clipboard is not supported by this display server.");
 }
 
@@ -549,7 +549,7 @@ bool DisplayServer::clipboard_has_image() const {
 	return clipboard_get_image().is_valid();
 }
 
-void DisplayServer::clipboard_set_primary(const String &p_text) {
+void DisplayServer::clipboard_set_primary(const String &) {
 	WARN_PRINT("Primary clipboard is not supported by this display server.");
 }
 
@@ -557,15 +557,15 @@ String DisplayServer::clipboard_get_primary() const {
 	ERR_FAIL_V_MSG(String(), "Primary clipboard is not supported by this display server.");
 }
 
-void DisplayServer::screen_set_orientation(DisplayServerEnums::ScreenOrientation p_orientation, int p_screen) {
+void DisplayServer::screen_set_orientation(DisplayServerEnums::ScreenOrientation, int) {
 	WARN_PRINT("Orientation not supported by this display server.");
 }
 
-DisplayServerEnums::ScreenOrientation DisplayServer::screen_get_orientation(int p_screen) const {
+DisplayServerEnums::ScreenOrientation DisplayServer::screen_get_orientation(int) const {
 	return DisplayServerEnums::SCREEN_LANDSCAPE;
 }
 
-float DisplayServer::screen_get_scale(int p_screen) const {
+float DisplayServer::screen_get_scale(int) const {
 	return 1.0f;
 }
 
@@ -573,7 +573,7 @@ bool DisplayServer::is_touchscreen_available() const {
 	return Input::get_singleton() && Input::get_singleton()->is_emulating_touch_from_mouse();
 }
 
-void DisplayServer::screen_set_keep_on(bool p_enable) {
+void DisplayServer::screen_set_keep_on(bool) {
 	WARN_PRINT("Keeping screen on not supported by this display server.");
 }
 
@@ -598,35 +598,35 @@ int DisplayServer::get_screen_from_rect(const Rect2 &p_rect) const {
 	return pos_screen;
 }
 
-DisplayServerEnums::WindowID DisplayServer::create_sub_window(DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Rect2i &p_rect, bool p_exclusive, DisplayServerEnums::WindowID p_transient_parent) {
+DisplayServerEnums::WindowID DisplayServer::create_sub_window(DisplayServerEnums::WindowMode, DisplayServerEnums::VSyncMode, uint32_t, const Rect2i &, bool, DisplayServerEnums::WindowID) {
 	ERR_FAIL_V_MSG(DisplayServerEnums::INVALID_WINDOW_ID, "Sub-windows not supported by this display server.");
 }
 
-void DisplayServer::show_window(DisplayServerEnums::WindowID p_id) {
+void DisplayServer::show_window(DisplayServerEnums::WindowID) {
 	ERR_FAIL_MSG("Sub-windows not supported by this display server.");
 }
 
-void DisplayServer::delete_sub_window(DisplayServerEnums::WindowID p_id) {
+void DisplayServer::delete_sub_window(DisplayServerEnums::WindowID) {
 	ERR_FAIL_MSG("Sub-windows not supported by this display server.");
 }
 
-void DisplayServer::window_set_exclusive(DisplayServerEnums::WindowID p_window, bool p_exclusive) {
+void DisplayServer::window_set_exclusive(DisplayServerEnums::WindowID, bool) {
 	// Do nothing, if not supported.
 }
 
-void DisplayServer::window_set_mouse_passthrough(const Vector<Vector2> &p_region, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_mouse_passthrough(const Vector<Vector2> &, DisplayServerEnums::WindowID) {
 	ERR_FAIL_MSG("Mouse passthrough not supported by this display server.");
 }
 
-void DisplayServer::gl_window_make_current(DisplayServerEnums::WindowID p_window_id) {
+void DisplayServer::gl_window_make_current(DisplayServerEnums::WindowID) {
 	// noop except in gles
 }
 
-void DisplayServer::window_set_ime_active(const bool p_active, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_ime_active(const bool, DisplayServerEnums::WindowID) {
 	WARN_PRINT("IME not supported by this display server.");
 }
 
-void DisplayServer::window_set_ime_position(const Point2i &p_pos, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_ime_position(const Point2i &, DisplayServerEnums::WindowID) {
 	WARN_PRINT("IME not supported by this display server.");
 }
 
@@ -1110,7 +1110,7 @@ String DisplayServer::ime_get_text() const {
 	ERR_FAIL_V_MSG(String(), "IME or NOTIFICATION_WM_IME_UPDATE not supported by this display server.");
 }
 
-void DisplayServer::virtual_keyboard_show(const String &p_existing_text, const Rect2 &p_screen_rect, DisplayServerEnums::VirtualKeyboardType p_type, int p_max_length, int p_cursor_start, int p_cursor_end) {
+void DisplayServer::virtual_keyboard_show(const String &, const Rect2 &, DisplayServerEnums::VirtualKeyboardType, int, int, int) {
 	WARN_PRINT("Virtual keyboard not supported by this display server.");
 }
 
@@ -1128,7 +1128,7 @@ bool DisplayServer::has_hardware_keyboard() const {
 	return true;
 }
 
-void DisplayServer::cursor_set_shape(DisplayServerEnums::CursorShape p_shape) {
+void DisplayServer::cursor_set_shape(DisplayServerEnums::CursorShape) {
 	WARN_PRINT("Cursor shape not supported by this display server.");
 }
 
@@ -1136,34 +1136,34 @@ DisplayServerEnums::CursorShape DisplayServer::cursor_get_shape() const {
 	return DisplayServerEnums::CURSOR_ARROW;
 }
 
-void DisplayServer::cursor_set_custom_image(const Ref<Resource> &p_cursor, DisplayServerEnums::CursorShape p_shape, const Vector2 &p_hotspot) {
+void DisplayServer::cursor_set_custom_image(const Ref<Resource> &, DisplayServerEnums::CursorShape, const Vector2 &) {
 	WARN_PRINT("Custom cursor shape not supported by this display server.");
 }
 
-DisplayServerEnums::NotificationID DisplayServer::send_toast_notification(const String &p_title, const String &p_text, const Ref<Texture2D> &p_image, const Callable &p_callback) {
+DisplayServerEnums::NotificationID DisplayServer::send_toast_notification(const String &, const String &, const Ref<Texture2D> &, const Callable &) {
 	return DisplayServerEnums::INVALID_NOTIFICATION_ID;
 }
 
-void DisplayServer::hide_toast_notification(DisplayServerEnums::NotificationID p_id) {}
+void DisplayServer::hide_toast_notification(DisplayServerEnums::NotificationID) {}
 
 bool DisplayServer::get_swap_cancel_ok() {
 	return false;
 }
 
-void DisplayServer::enable_for_stealing_focus(ProcessID pid) {
+void DisplayServer::enable_for_stealing_focus(ProcessID) {
 }
 
-Error DisplayServer::embed_process(DisplayServerEnums::WindowID p_window, ProcessID p_pid, const Rect2i &p_rect, bool p_visible, bool p_grab_focus) {
+Error DisplayServer::embed_process(DisplayServerEnums::WindowID, ProcessID, const Rect2i &, bool, bool) {
 	WARN_PRINT("Embedded process not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
 
-Error DisplayServer::request_close_embedded_process(ProcessID p_pid) {
+Error DisplayServer::request_close_embedded_process(ProcessID) {
 	WARN_PRINT("Embedded process not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
 
-Error DisplayServer::remove_embedded_process(ProcessID p_pid) {
+Error DisplayServer::remove_embedded_process(ProcessID) {
 	WARN_PRINT("Embedded process not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
@@ -1173,22 +1173,22 @@ ProcessID DisplayServer::get_focused_process_id() {
 	return 0;
 }
 
-Error DisplayServer::dialog_show(String p_title, String p_description, Vector<String> p_buttons, const Callable &p_callback) {
+Error DisplayServer::dialog_show(String, String, Vector<String>, const Callable &) {
 	WARN_PRINT("Native dialogs not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
 
-Error DisplayServer::dialog_input_text(String p_title, String p_description, String p_partial, const Callable &p_callback) {
+Error DisplayServer::dialog_input_text(String, String, String, const Callable &) {
 	WARN_PRINT("Native dialogs not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
 
-Error DisplayServer::file_dialog_show(const String &p_title, const String &p_current_directory, const String &p_filename, bool p_show_hidden, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
+Error DisplayServer::file_dialog_show(const String &, const String &, const String &, bool, DisplayServerEnums::FileDialogMode, const Vector<String> &, const Callable &, DisplayServerEnums::WindowID) {
 	WARN_PRINT("Native dialogs not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
 
-Error DisplayServer::file_dialog_with_options_show(const String &p_title, const String &p_current_directory, const String &p_root, const String &p_filename, bool p_show_hidden, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const TypedArray<Dictionary> &p_options, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
+Error DisplayServer::file_dialog_with_options_show(const String &, const String &, const String &, const String &, bool, DisplayServerEnums::FileDialogMode, const Vector<String> &, const TypedArray<Dictionary> &, const Callable &, DisplayServerEnums::WindowID) {
 	WARN_PRINT("Native dialogs not supported by this display server.");
 	return ERR_UNAVAILABLE;
 }
@@ -1204,14 +1204,14 @@ int DisplayServer::keyboard_get_current_layout() const {
 	return -1;
 }
 
-void DisplayServer::keyboard_set_current_layout(int p_index) {
+void DisplayServer::keyboard_set_current_layout(int) {
 }
 
-String DisplayServer::keyboard_get_layout_language(int p_index) const {
+String DisplayServer::keyboard_get_layout_language(int) const {
 	return "";
 }
 
-String DisplayServer::keyboard_get_layout_name(int p_index) const {
+String DisplayServer::keyboard_get_layout_name(int) const {
 	return "Not supported";
 }
 
@@ -1226,7 +1226,7 @@ Key DisplayServer::keyboard_get_label_from_physical(Key p_keycode) const {
 void DisplayServer::show_emoji_and_symbol_picker() const {
 }
 
-bool DisplayServer::color_picker(const Callable &p_callback) {
+bool DisplayServer::color_picker(const Callable &) {
 	return false;
 }
 
@@ -1241,101 +1241,101 @@ void DisplayServer::swap_buffers() {
 	WARN_PRINT("Swap buffers not supported by this display server.");
 }
 
-void DisplayServer::set_native_icon(const String &p_filename) {
+void DisplayServer::set_native_icon(const String &) {
 	WARN_PRINT("Native icon not supported by this display server.");
 }
 
-void DisplayServer::set_icon(const Ref<Image> &p_icon) {
+void DisplayServer::set_icon(const Ref<Image> &) {
 	WARN_PRINT("Icon not supported by this display server.");
 }
 
-DisplayServerEnums::IndicatorID DisplayServer::create_status_indicator(const Ref<Texture2D> &p_icon, const String &p_tooltip, const Callable &p_callback) {
+DisplayServerEnums::IndicatorID DisplayServer::create_status_indicator(const Ref<Texture2D> &, const String &, const Callable &) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 	return DisplayServerEnums::INVALID_INDICATOR_ID;
 }
 
-void DisplayServer::status_indicator_set_icon(DisplayServerEnums::IndicatorID p_id, const Ref<Texture2D> &p_icon) {
+void DisplayServer::status_indicator_set_icon(DisplayServerEnums::IndicatorID, const Ref<Texture2D> &) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 }
 
-void DisplayServer::status_indicator_set_tooltip(DisplayServerEnums::IndicatorID p_id, const String &p_tooltip) {
+void DisplayServer::status_indicator_set_tooltip(DisplayServerEnums::IndicatorID, const String &) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 }
 
-void DisplayServer::status_indicator_set_menu(DisplayServerEnums::IndicatorID p_id, const RID &p_menu_rid) {
+void DisplayServer::status_indicator_set_menu(DisplayServerEnums::IndicatorID, const RID &) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 }
 
-void DisplayServer::status_indicator_set_callback(DisplayServerEnums::IndicatorID p_id, const Callable &p_callback) {
+void DisplayServer::status_indicator_set_callback(DisplayServerEnums::IndicatorID, const Callable &) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 }
 
-Rect2 DisplayServer::status_indicator_get_rect(DisplayServerEnums::IndicatorID p_id) const {
+Rect2 DisplayServer::status_indicator_get_rect(DisplayServerEnums::IndicatorID) const {
 	WARN_PRINT("Status indicator not supported by this display server.");
 	return Rect2();
 }
 
-void DisplayServer::delete_status_indicator(DisplayServerEnums::IndicatorID p_id) {
+void DisplayServer::delete_status_indicator(DisplayServerEnums::IndicatorID) {
 	WARN_PRINT("Status indicator not supported by this display server.");
 }
 
-int64_t DisplayServer::window_get_native_handle(DisplayServerEnums::HandleType p_handle_type, DisplayServerEnums::WindowID p_window) const {
+int64_t DisplayServer::window_get_native_handle(DisplayServerEnums::HandleType, DisplayServerEnums::WindowID) const {
 	WARN_PRINT("Native handle not supported by this display server.");
 	return 0;
 }
 
-void DisplayServer::window_set_vsync_mode(DisplayServerEnums::VSyncMode p_vsync_mode, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_vsync_mode(DisplayServerEnums::VSyncMode, DisplayServerEnums::WindowID) {
 	WARN_PRINT("Changing the V-Sync mode is not supported by this display server.");
 }
 
-DisplayServerEnums::VSyncMode DisplayServer::window_get_vsync_mode(DisplayServerEnums::WindowID p_window) const {
+DisplayServerEnums::VSyncMode DisplayServer::window_get_vsync_mode(DisplayServerEnums::WindowID) const {
 	WARN_PRINT("Changing the V-Sync mode is not supported by this display server.");
 	return DisplayServerEnums::VSyncMode::VSYNC_ENABLED;
 }
 
-bool DisplayServer::window_is_hdr_output_supported(DisplayServerEnums::WindowID p_window) const {
+bool DisplayServer::window_is_hdr_output_supported(DisplayServerEnums::WindowID) const {
 	return false;
 }
 
-void DisplayServer::window_request_hdr_output(const bool p_enable, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_request_hdr_output(const bool p_enable, DisplayServerEnums::WindowID) {
 	if (p_enable) {
 		WARN_PRINT("HDR output requested, but it is not supported by this display server.");
 	}
 }
 
-bool DisplayServer::window_is_hdr_output_requested(DisplayServerEnums::WindowID p_window) const {
+bool DisplayServer::window_is_hdr_output_requested(DisplayServerEnums::WindowID) const {
 	return false;
 }
 
-bool DisplayServer::window_is_hdr_output_enabled(DisplayServerEnums::WindowID p_window) const {
+bool DisplayServer::window_is_hdr_output_enabled(DisplayServerEnums::WindowID) const {
 	return false;
 }
 
-void DisplayServer::window_set_hdr_output_reference_luminance(const float p_reference_luminance, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_hdr_output_reference_luminance(const float, DisplayServerEnums::WindowID) {
 	WARN_PRINT("Attempting to set reference luminance, but HDR output is not supported by this display server.");
 }
 
-float DisplayServer::window_get_hdr_output_reference_luminance(DisplayServerEnums::WindowID p_window) const {
+float DisplayServer::window_get_hdr_output_reference_luminance(DisplayServerEnums::WindowID) const {
 	return -1.0f;
 }
 
-float DisplayServer::window_get_hdr_output_current_reference_luminance(DisplayServerEnums::WindowID p_window) const {
+float DisplayServer::window_get_hdr_output_current_reference_luminance(DisplayServerEnums::WindowID) const {
 	return 0.0f;
 }
 
-void DisplayServer::window_set_hdr_output_max_luminance(const float p_max_luminance, DisplayServerEnums::WindowID p_window) {
+void DisplayServer::window_set_hdr_output_max_luminance(const float, DisplayServerEnums::WindowID) {
 	WARN_PRINT("Attempting to set max luminance, but HDR output is not supported by this display server.");
 }
 
-float DisplayServer::window_get_hdr_output_max_luminance(DisplayServerEnums::WindowID p_window) const {
+float DisplayServer::window_get_hdr_output_max_luminance(DisplayServerEnums::WindowID) const {
 	return -1.0f;
 }
 
-float DisplayServer::window_get_hdr_output_current_max_luminance(DisplayServerEnums::WindowID p_window) const {
+float DisplayServer::window_get_hdr_output_current_max_luminance(DisplayServerEnums::WindowID) const {
 	return 0.0f;
 }
 
-float DisplayServer::window_get_output_max_linear_value(DisplayServerEnums::WindowID p_window) const {
+float DisplayServer::window_get_output_max_linear_value(DisplayServerEnums::WindowID) const {
 	return 1.0f;
 }
 
@@ -1343,7 +1343,7 @@ DisplayServerEnums::WindowID DisplayServer::get_focused_window() const {
 	return DisplayServerEnums::MAIN_WINDOW_ID; // Proper value for single windows.
 }
 
-void DisplayServer::set_context(DisplayServerEnums::Context p_context) {
+void DisplayServer::set_context(DisplayServerEnums::Context) {
 }
 
 void DisplayServer::register_additional_output(Object *p_object) {
