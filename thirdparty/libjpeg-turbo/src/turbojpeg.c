@@ -61,7 +61,10 @@ static THREAD_LOCAL char errStr[JMSG_LENGTH_MAX] = "No error";
 
 struct my_error_mgr {
   struct jpeg_error_mgr pub;
-  jmp_buf setjmp_buffer;
+  /* EGP: points at the jmp_buf that tj3Init() allocates after the instance.
+     A jmp_buf member would pad this structure, and every structure that
+     contains it, to jmp_buf's alignment (MSVC C4324). */
+  jmp_buf *setjmp_buffer;
   void (*emit_message) (j_common_ptr, int);
   boolean warning, stopOnWarning;
 };
@@ -78,7 +81,7 @@ static void my_error_exit(j_common_ptr cinfo)
   my_error_ptr myerr = (my_error_ptr)cinfo->err;
 
   (*cinfo->err->output_message) (cinfo);
-  longjmp(myerr->setjmp_buffer, 1);
+  longjmp(*myerr->setjmp_buffer, 1);
 }
 
 /* Based on output_message() in jerror.c */
@@ -95,7 +98,7 @@ static void my_emit_message(j_common_ptr cinfo, int msg_level)
   myerr->emit_message(cinfo, msg_level);
   if (msg_level < 0) {
     myerr->warning = TRUE;
-    if (myerr->stopOnWarning) longjmp(myerr->setjmp_buffer, 1);
+    if (myerr->stopOnWarning) longjmp(*myerr->setjmp_buffer, 1);
   }
 }
 
@@ -169,7 +172,7 @@ static void my_progress_monitor(j_common_ptr dinfo)
                myprog->this->scanLimit);
       myprog->this->isInstanceError = TRUE;
       myerr->warning = FALSE;
-      longjmp(myerr->setjmp_buffer, 1);
+      longjmp(*myerr->setjmp_buffer, 1);
     }
   }
 }
@@ -520,13 +523,19 @@ DLLEXPORT tjhandle tj3Init(int initType)
   static const char FUNCTION_NAME[] = "tj3Init";
   tjinstance *this = NULL;
   tjhandle retval = NULL;
+  size_t jmp_offset;
 
   if (initType < 0 || initType >= TJ_NUMINIT)
     THROWG("Invalid argument", NULL);
 
-  if ((this = (tjinstance *)malloc(sizeof(tjinstance))) == NULL)
+  /* EGP: one allocation holds the instance and, at the next multiple of
+     jmp_buf's alignment, its jmp_buf, so that free(this) releases both. */
+  jmp_offset = (sizeof(tjinstance) + _Alignof(jmp_buf) - 1) /
+               _Alignof(jmp_buf) * _Alignof(jmp_buf);
+  if ((this = (tjinstance *)malloc(jmp_offset + sizeof(jmp_buf))) == NULL)
     THROWG("Memory allocation failure", NULL);
   memset(this, 0, sizeof(tjinstance));
+  this->jerr.setjmp_buffer = (jmp_buf *)((unsigned char *)this + jmp_offset);
   SNPRINTF(this->errStr, JMSG_LENGTH_MAX, "No error");
 
   this->quality = -1;
@@ -569,7 +578,7 @@ DLLEXPORT void tj3Destroy(tjhandle handle)
   this->jerr.warning = FALSE;
   this->isInstanceError = FALSE;
 
-  if (setjmp(this->jerr.setjmp_buffer)) return;
+  if (setjmp(*this->jerr.setjmp_buffer)) return;
   if (this->init & COMPRESS) jpeg_destroy_compress(cinfo);
   if (this->init & DECOMPRESS) jpeg_destroy_decompress(dinfo);
   free(this->iccBuf);
@@ -1119,7 +1128,7 @@ static tjhandle _tjInitCompress(tjinstance *this)
   this->jerr.pub.first_addon_message = JMSG_FIRSTADDONCODE;
   this->jerr.pub.last_addon_message = JMSG_LASTADDONCODE;
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     free(this);
     return NULL;
@@ -1270,7 +1279,7 @@ DLLEXPORT int tj3CompressFromYUVPlanes8(tjhandle handle,
   if (this->subsamp == TJSAMP_UNKNOWN)
     THROW("TJPARAM_SUBSAMP must be specified");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -1322,7 +1331,7 @@ DLLEXPORT int tj3CompressFromYUVPlanes8(tjhandle handle,
     }
   }
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -1525,7 +1534,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
 
   if (pitch == 0) pitch = width * tjPixelSize[pixelFormat];
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -1609,7 +1618,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
     }
   }
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -1772,7 +1781,7 @@ static tjhandle _tjInitDecompress(tjinstance *this)
   this->jerr.pub.first_addon_message = JMSG_FIRSTADDONCODE;
   this->jerr.pub.last_addon_message = JMSG_LASTADDONCODE;
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     free(this);
     return NULL;
@@ -1810,7 +1819,7 @@ DLLEXPORT int tj3DecompressHeader(tjhandle handle,
   if (jpegBuf == NULL || jpegSize <= 0)
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     return -1;
   }
@@ -2055,7 +2064,7 @@ DLLEXPORT int tjDecompress2(tjhandle handle, const unsigned char *jpegBuf,
   if (jpegBuf == NULL || jpegSize <= 0 || width < 0 || height < 0)
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2143,7 +2152,7 @@ DLLEXPORT int tj3DecompressToYUVPlanes8(tjhandle handle,
 
   dinfo->mem->max_memory_to_use = (long)this->maxMemory * 1048576L;
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2205,7 +2214,7 @@ DLLEXPORT int tj3DecompressToYUVPlanes8(tjhandle handle,
     }
   }
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2290,7 +2299,7 @@ DLLEXPORT int tjDecompressToYUVPlanes(tjhandle handle,
   if (jpegBuf == NULL || jpegSize <= 0 || width < 0 || height < 0)
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2340,7 +2349,7 @@ DLLEXPORT int tj3DecompressToYUV8(tjhandle handle,
       !IS_POW2(align))
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2404,7 +2413,7 @@ DLLEXPORT int tjDecompressToYUV2(tjhandle handle, const unsigned char *jpegBuf,
   if (jpegBuf == NULL || jpegSize <= 0 || width < 0 || height < 0)
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2530,7 +2539,7 @@ DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
   if (this->subsamp != TJSAMP_GRAY && (!srcPlanes[1] || !srcPlanes[2]))
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2608,7 +2617,7 @@ DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
     }
   }
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -2894,7 +2903,7 @@ DLLEXPORT int tj3Transform(tjhandle handle, const unsigned char *jpegBuf,
     THROW("Memory allocation failure");
   memset(xinfo, 0, sizeof(jpeg_transform_info) * n);
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }
@@ -3052,7 +3061,7 @@ DLLEXPORT int tjTransform(tjhandle handle, const unsigned char *jpegBuf,
   if (n < 1 || dstSizes == NULL)
     THROW("Invalid argument");
 
-  if (setjmp(this->jerr.setjmp_buffer)) {
+  if (setjmp(*this->jerr.setjmp_buffer)) {
     /* If we get here, the JPEG code has signaled an error. */
     retval = -1;  goto bailout;
   }

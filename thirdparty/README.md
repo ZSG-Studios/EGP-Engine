@@ -552,6 +552,7 @@ Patches:
 - `0002-disable-16bitlossless.patch` ([GH-104347](https://github.com/godotengine/godot/pull/104347))
 - `0003-remove-bmp-ppm-support.patch` ([GH-104347](https://github.com/godotengine/godot/pull/104347))
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 
 
 ## libktx
