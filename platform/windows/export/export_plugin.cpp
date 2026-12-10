@@ -857,7 +857,13 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 		section_name[8] = 0x00;
 
 		if (section_name[0] == '/') {
-			uint32_t string_table_off = static_cast<uint32_t>(String::utf8((const char *)&section_name[1], 7).to_int());
+			const int64_t string_table_off_raw = String::utf8((const char *)&section_name[1], 7).to_int();
+			if (string_table_off_raw < 0 || string_table_off_raw > UINT32_MAX) {
+				memfree(strings);
+				add_message(EXPORT_MESSAGE_ERROR, TTR("Debug Symbols Link"), TTR("Executable file header corrupted."));
+				return ERR_FILE_CORRUPT;
+			}
+			uint32_t string_table_off = static_cast<uint32_t>(string_table_off_raw);
 			if (strcmp((char *)strings + string_table_off, ".gnu_debuglink") == 0) {
 				// ".gnu_debuglink" section found.
 

@@ -6348,6 +6348,11 @@ RDD::AccelerationStructureID RenderingDeviceDriverVulkan::blas_create(VectorView
 
 	device_functions.GetAccelerationStructureBuildSizesKHR(vk_device, VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, &accel_info->build_info, max_primitive_counts.ptr(), &size_info);
 	_acceleration_structure_create(VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR, size_info, accel_info);
+	if (accel_info->vk_acceleration_structure == VK_NULL_HANDLE) {
+		// Creation failed and printed the reason.
+		acceleration_structure_free(AccelerationStructureID(accel_info));
+		return AccelerationStructureID();
+	}
 
 	return AccelerationStructureID(accel_info);
 #else
@@ -6396,6 +6401,11 @@ RDD::AccelerationStructureID RenderingDeviceDriverVulkan::tlas_create(uint32_t p
 	accel_info->range_infos.resize_initialized(1);
 
 	_acceleration_structure_create(VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR, size_info, accel_info);
+	if (accel_info->vk_acceleration_structure == VK_NULL_HANDLE) {
+		// Creation failed and printed the reason.
+		acceleration_structure_free(AccelerationStructureID(accel_info));
+		return AccelerationStructureID();
+	}
 	return AccelerationStructureID(accel_info);
 #else
 	return AccelerationStructureID();
@@ -6447,7 +6457,11 @@ void RenderingDeviceDriverVulkan::_acceleration_structure_create(VkAccelerationS
 	accel_create_info.size = p_size_info.accelerationStructureSize;
 	accel_create_info.buffer = ((const BufferInfo *)buffer.id)->vk_buffer;
 	VkResult err = device_functions.CreateAccelerationStructureKHR(vk_device, &accel_create_info, nullptr, &r_accel_info->vk_acceleration_structure);
-	ERR_FAIL_COND_MSG(err, vformat("Couldn't create Vulkan raytracing acceleration structure (VkResult error %d).", err));
+	if (err != VK_SUCCESS) {
+		// Callers detect the failure by the null handle.
+		r_accel_info->vk_acceleration_structure = VK_NULL_HANDLE;
+		ERR_FAIL_MSG(vformat("Couldn't create Vulkan raytracing acceleration structure (VkResult error %d).", err));
+	}
 	r_accel_info->build_info.dstAccelerationStructure = r_accel_info->vk_acceleration_structure;
 #endif
 }

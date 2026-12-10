@@ -3524,6 +3524,7 @@ bool DisplayServerWindows::get_swap_cancel_ok() {
 void DisplayServerWindows::enable_for_stealing_focus(ProcessID pid) {
 	_THREAD_SAFE_METHOD_
 
+	ERR_FAIL_COND(pid < 0 || pid > UINT32_MAX);
 	AllowSetForegroundWindow(static_cast<DWORD>(pid));
 }
 
@@ -3553,6 +3554,7 @@ static BOOL CALLBACK _enum_proc_find_window_from_process_id_callback(HWND hWnd, 
 }
 
 HWND DisplayServerWindows::_find_window_from_process_id(ProcessID p_pid, HWND p_current_hwnd) {
+	ERR_FAIL_COND_V(p_pid < 0 || p_pid > UINT32_MAX, nullptr);
 	DWORD pid = static_cast<DWORD>(p_pid);
 	WindowEnumData ed = { pid, p_current_hwnd, nullptr };
 
@@ -5472,9 +5474,10 @@ void DisplayServerWindows::_dispatch_input_event(const Ref<InputEvent> &p_event)
 
 	Ref<InputEventFromWindow> event_from_window = p_event;
 	if (event_from_window.is_valid() && event_from_window->get_window_id() != DisplayServerEnums::INVALID_WINDOW_ID) {
-		// Send to a single window.
-		if (windows.has(static_cast<DisplayServerEnums::WindowID>(event_from_window->get_window_id()))) {
-			Callable callable = windows[static_cast<DisplayServerEnums::WindowID>(event_from_window->get_window_id())].input_event_callback;
+		// Send to a single window. An ID outside the WindowID range matches no window.
+		const int64_t window_id_raw = event_from_window->get_window_id();
+		if (window_id_raw >= INT32_MIN && window_id_raw <= INT32_MAX && windows.has(static_cast<DisplayServerEnums::WindowID>(window_id_raw))) {
+			Callable callable = windows[static_cast<DisplayServerEnums::WindowID>(window_id_raw)].input_event_callback;
 			if (callable.is_valid()) {
 				callable.call(p_event);
 			}

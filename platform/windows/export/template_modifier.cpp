@@ -120,8 +120,11 @@ void TemplateModifier::FixedFileInfo::set_file_version(const String &p_file_vers
 	while (parts.size() < 4) {
 		parts.append("0");
 	}
-	file_version_ms = static_cast<uint32_t>(parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff));
-	file_version_ls = static_cast<uint32_t>(parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff));
+	const int64_t major = parts[0].to_int();
+	const int64_t build = parts[2].to_int();
+	ERR_FAIL_COND_MSG(major < 0 || major > UINT16_MAX || build < 0 || build > UINT16_MAX, "File version parts must be between 0 and 65535.");
+	file_version_ms = static_cast<uint32_t>(major << 16 | (parts[1].to_int() & 0xffff));
+	file_version_ls = static_cast<uint32_t>(build << 16 | (parts[3].to_int() & 0xffff));
 }
 
 void TemplateModifier::FixedFileInfo::set_product_version(const String &p_product_version) {
@@ -129,8 +132,11 @@ void TemplateModifier::FixedFileInfo::set_product_version(const String &p_produc
 	while (parts.size() < 4) {
 		parts.append("0");
 	}
-	product_version_ms = static_cast<uint32_t>(parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff));
-	product_version_ls = static_cast<uint32_t>(parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff));
+	const int64_t major = parts[0].to_int();
+	const int64_t build = parts[2].to_int();
+	ERR_FAIL_COND_MSG(major < 0 || major > UINT16_MAX || build < 0 || build > UINT16_MAX, "Product version parts must be between 0 and 65535.");
+	product_version_ms = static_cast<uint32_t>(major << 16 | (parts[1].to_int() & 0xffff));
+	product_version_ls = static_cast<uint32_t>(build << 16 | (parts[3].to_int() & 0xffff));
 }
 
 Vector<uint8_t> TemplateModifier::StringStructure::save() const {
@@ -642,6 +648,7 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 	SectionEntry &resources_section_entry = section_entries.write[resource_index];
 	uint32_t old_resources_size_of_raw_data = resources_section_entry.size_of_raw_data;
 	Vector<uint8_t> resources = _create_resources(resources_section_entry.virtual_address, group_icon, version_info, manifest_info);
+	ERR_FAIL_COND_V(resources.size() > UINT32_MAX - BLOCK_SIZE, ERR_CANT_OPEN);
 	resources_section_entry.virtual_size = static_cast<uint32_t>(resources.size());
 	resources.resize_initialized(_snap(static_cast<uint32_t>(resources.size()), BLOCK_SIZE));
 	resources_section_entry.size_of_raw_data = static_cast<uint32_t>(resources.size());
@@ -668,7 +675,9 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 	}
 
 	// Copy COFF symbol table and string table after the last section.
-	uint32_t footer_size = static_cast<uint32_t>(template_file->get_length() - old_footer_offset);
+	const uint64_t template_length = template_file->get_length();
+	ERR_FAIL_COND_V(template_length < old_footer_offset || template_length - old_footer_offset > UINT32_MAX, ERR_CANT_OPEN);
+	uint32_t footer_size = static_cast<uint32_t>(template_length - old_footer_offset);
 	template_file->seek(old_footer_offset);
 	Vector<uint8_t> footer;
 	if (footer_size > 0) {
