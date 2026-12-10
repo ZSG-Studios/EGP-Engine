@@ -168,7 +168,7 @@ void TreeSortAndFilterBar::_filter_changed(const String &) {
 TreeSortAndFilterBar::TreeSortAndFilterBar(Tree *p_managed_tree, const String &p_filter_placeholder_text) :
 		managed_tree(p_managed_tree) {
 	set_h_size_flags(SizeFlags::SIZE_EXPAND_FILL);
-	add_theme_constant_override("h_separation", 10 * EDSCALE);
+	add_theme_constant_override("h_separation", static_cast<int>(10 * EDSCALE));
 	filter_edit = memnew(LineEdit);
 	filter_edit->set_clear_button_enabled(true);
 	filter_edit->set_h_size_flags(SizeFlags::SIZE_EXPAND_FILL);

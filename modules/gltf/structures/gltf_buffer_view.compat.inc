@@ -39,15 +39,21 @@ GLTFBufferIndex GLTFBufferView::_get_buffer_bind_compat_86907() {
 }
 
 int GLTFBufferView::_get_byte_offset_bind_compat_86907() {
-	return get_byte_offset();
+	const int64_t value = get_byte_offset();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_byte_offset() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 int GLTFBufferView::_get_byte_length_bind_compat_86907() {
-	return get_byte_length();
+	const int64_t value = get_byte_length();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_byte_length() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 int GLTFBufferView::_get_byte_stride_bind_compat_86907() {
-	return get_byte_stride();
+	const int64_t value = get_byte_stride();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_byte_stride() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 bool GLTFBufferView::_get_indices_bind_compat_86907() {

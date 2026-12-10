@@ -504,7 +504,8 @@ Vector<uint8_t> save_dds_buffer(const Ref<Image> &p_img) {
 				}
 			}
 
-			stream_buffer->put_data(data.ptr(), data.size());
+			ERR_FAIL_COND_V_MSG(data.size() > INT32_MAX, Vector<uint8_t>(), "Image data of mipmap level " + itos(mip_i) + " is too large to save as DDS.");
+			stream_buffer->put_data(data.ptr(), static_cast<int>(data.size()));
 		} else {
 			int64_t ofs, size;
 
@@ -514,7 +515,8 @@ Vector<uint8_t> save_dds_buffer(const Ref<Image> &p_img) {
 					"Image data size mismatch for mipmap level " + itos(mip_i) +
 							". Expected size: " + itos(expected_size) + ", actual size: " + itos(size) + ".");
 
-			stream_buffer->put_data(image->ptr() + ofs, size);
+			ERR_FAIL_COND_V_MSG(size > INT32_MAX, Vector<uint8_t>(), "Image data of mipmap level " + itos(mip_i) + " is too large to save as DDS.");
+			stream_buffer->put_data(image->ptr() + ofs, static_cast<int>(size));
 		}
 	}
 

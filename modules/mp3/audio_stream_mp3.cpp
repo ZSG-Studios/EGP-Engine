@@ -54,13 +54,13 @@ int AudioStreamPlaybackMP3::_mix_internal(AudioFrame *p_buffer, int p_frames) {
 
 	bool beat_loop = use_loop && mp3_stream->get_bpm() > 0 && mp3_stream->get_beat_count() > 0;
 	if (beat_loop) {
-		beat_length_frames = mp3_stream->get_beat_count() * mp3_stream->sample_rate * 60 / mp3_stream->get_bpm();
+		beat_length_frames = static_cast<int>(MIN(mp3_stream->get_beat_count() * mp3_stream->sample_rate * 60 / mp3_stream->get_bpm(), static_cast<double>(INT32_MAX)));
 	}
 
 	while (todo && active) {
 		drmp3d_sample_t buf_frame[2];
 
-		int samples_mixed = drmp3_read_pcm_frames_f32(&mp3d, 1, buf_frame);
+		int samples_mixed = static_cast<int>(drmp3_read_pcm_frames_f32(&mp3d, 1, buf_frame));
 
 		if (samples_mixed) {
 			p_buffer[p_frames - todo] = AudioFrame(buf_frame[0], buf_frame[mp3d.channels - 1]);
@@ -73,7 +73,7 @@ int AudioStreamPlaybackMP3::_mix_internal(AudioFrame *p_buffer, int p_frames) {
 
 			if (beat_loop && (int)frames_mixed >= beat_length_frames) {
 				for (int i = 0; i < FADE_SIZE; i++) {
-					samples_mixed = drmp3_read_pcm_frames_f32(&mp3d, 1, buf_frame);
+					samples_mixed = static_cast<int>(drmp3_read_pcm_frames_f32(&mp3d, 1, buf_frame));
 					loop_fade[i] = AudioFrame(buf_frame[0], buf_frame[mp3d.channels - 1]);
 					if (!samples_mixed) {
 						break;
@@ -145,7 +145,7 @@ void AudioStreamPlaybackMP3::seek(double p_time) {
 }
 
 void AudioStreamPlaybackMP3::tag_used_streams() {
-	mp3_stream->tag_used(get_playback_position());
+	mp3_stream->tag_used(static_cast<float>(get_playback_position()));
 }
 
 void AudioStreamPlaybackMP3::set_is_sample(bool p_is_sample) {
@@ -229,11 +229,11 @@ void AudioStreamMP3::set_data(const Vector<uint8_t> &p_data) {
 	drmp3_get_mp3_and_pcm_frame_count(mp3d, &mp3_frames, &pcm_frames);
 
 	channels = mp3d->channels;
-	sample_rate = mp3d->sampleRate;
+	sample_rate = static_cast<float>(mp3d->sampleRate);
 	length = float(pcm_frames) / (mp3d->sampleRate);
 
 	// Initialize seek table.
-	drmp3_uint32 seek_count = mp3_frames / 20;
+	drmp3_uint32 seek_count = static_cast<drmp3_uint32>(mp3_frames / 20);
 	seek_table.resize(seek_count);
 	if (!drmp3_calculate_seek_points(mp3d, &seek_count, seek_table.ptr())) {
 		seek_table.reset();
@@ -258,7 +258,7 @@ bool AudioStreamMP3::has_loop() const {
 }
 
 void AudioStreamMP3::set_loop_offset(double p_seconds) {
-	loop_offset = p_seconds;
+	loop_offset = static_cast<float>(p_seconds);
 }
 
 double AudioStreamMP3::get_loop_offset() const {
@@ -308,13 +308,13 @@ int AudioStreamMP3::get_bar_beats() const {
 }
 
 Ref<AudioSample> AudioStreamMP3::generate_sample() const {
-	const int mix_rate = AudioServer::get_singleton()->get_mix_rate();
+	const int mix_rate = static_cast<int>(AudioServer::get_singleton()->get_mix_rate());
 	Ref<AudioSample> sample;
 	sample.instantiate();
 	sample->stream = this;
 	sample->loop_mode = loop ? AudioSample::LoopMode::LOOP_FORWARD : AudioSample::LoopMode::LOOP_DISABLED;
 	sample->sample_rate = mix_rate;
-	sample->loop_begin = Math::round(loop_offset * mix_rate);
+	sample->loop_begin = static_cast<int>(Math::round(loop_offset * mix_rate));
 	sample->loop_end = 0;
 	return sample;
 }

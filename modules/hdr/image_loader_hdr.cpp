@@ -52,17 +52,20 @@ Error ImageLoaderHDR::load_image(Ref<Image> p_image, Ref<FileAccess> f, BitField
 
 	ERR_FAIL_COND_V(token != "-Y", ERR_FILE_CORRUPT);
 
-	int height = f->get_token().to_int();
+	const int64_t file_height = f->get_token().to_int();
 
 	token = f->get_token();
 
 	ERR_FAIL_COND_V(token != "+X", ERR_FILE_CORRUPT);
 
-	int width = f->get_line().to_int();
+	const int64_t file_width = f->get_line().to_int();
 
-	ERR_FAIL_COND_V_MSG(width <= 0 || height <= 0, ERR_FILE_CORRUPT, "Invalid image size, corrupt HDR.");
-	ERR_FAIL_COND_V_MSG(width > Image::MAX_WIDTH || height > Image::MAX_HEIGHT || (int64_t)width * height > Image::MAX_PIXELS, ERR_UNAVAILABLE,
-			vformat("The HDR image size (%dx%d) exceeds the maximum image size.", width, height));
+	ERR_FAIL_COND_V_MSG(file_width <= 0 || file_height <= 0, ERR_FILE_CORRUPT, "Invalid image size, corrupt HDR.");
+	ERR_FAIL_COND_V_MSG(file_width > Image::MAX_WIDTH || file_height > Image::MAX_HEIGHT || file_width * file_height > Image::MAX_PIXELS, ERR_UNAVAILABLE,
+			vformat("The HDR image size (%dx%d) exceeds the maximum image size.", file_width, file_height));
+
+	const int width = static_cast<int>(file_width);
+	const int height = static_cast<int>(file_height);
 
 	Vector<uint8_t> imgdata;
 
@@ -135,8 +138,8 @@ Error ImageLoaderHDR::load_image(Ref<Image> p_image, Ref<FileAccess> f, BitField
 			int e = ptr[3] - 128;
 
 			if (force_linear || (e < -15 || e > 15)) {
-				float exp = std::pow(2.0f, e);
-				Color c(ptr[0] * exp / 255.0, ptr[1] * exp / 255.0, ptr[2] * exp / 255.0);
+				float exp = static_cast<float>(std::pow(2.0f, e));
+				Color c(static_cast<float>(ptr[0] * exp / 255.0), static_cast<float>(ptr[1] * exp / 255.0), static_cast<float>(ptr[2] * exp / 255.0));
 
 				if (force_linear) {
 					c = c.srgb_to_linear();

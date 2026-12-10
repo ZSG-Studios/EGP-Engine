@@ -130,7 +130,7 @@ GLTFBufferViewIndex GLTFBufferView::write_new_buffer_view_into_state(const Ref<G
 	}
 	// Check for duplicate buffer views before adding a new one.
 	Vector<Ref<GLTFBufferView>> state_buffer_views = p_gltf_state->get_buffer_views();
-	const int buffer_view_index = state_buffer_views.size();
+	const int buffer_view_index = static_cast<int>(state_buffer_views.size());
 	if (p_deduplicate) {
 		for (int i = 0; i < buffer_view_index; i++) {
 			const Ref<GLTFBufferView> &existing_buffer_view = state_buffer_views[i];

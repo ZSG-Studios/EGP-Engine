@@ -99,7 +99,7 @@ bool ObjectDBProfilerPanel::handle_debug_message(const String &p_message, const 
 		int request_id = p_data[0];
 		PartialSnapshot &chunk = partial_snapshots[request_id];
 		chunk.data.append_array(p_data[1]);
-		take_snapshot->set_text(vformat(TTR("Receiving Snapshot (%s/%s MiB)"), _to_mb(chunk.data.size()), _to_mb(chunk.total_size)));
+		take_snapshot->set_text(vformat(TTR("Receiving Snapshot (%s/%s MiB)"), _to_mb(static_cast<int>(chunk.data.size())), _to_mb(chunk.total_size)));
 		if (chunk.data.size() != chunk.total_size) {
 			Array args = { request_id, chunk.data.size(), chunk.data.size() + SNAPSHOT_CHUNK_SIZE };
 			EditorDebuggerNode::get_singleton()->get_current_debugger()->send_message("snapshot:request_snapshot_chunk", args);
@@ -357,7 +357,7 @@ ObjectDBProfilerPanel::ObjectDBProfilerPanel() {
 	root_container->set_anchors_preset(Control::LayoutPreset::PRESET_FULL_RECT);
 	root_container->set_v_size_flags(Control::SizeFlags::SIZE_EXPAND_FILL);
 	root_container->set_h_size_flags(Control::SizeFlags::SIZE_EXPAND_FILL);
-	root_container->set_split_offset(300 * EDSCALE);
+	root_container->set_split_offset(static_cast<int>(300 * EDSCALE));
 	add_child(root_container);
 
 	VBoxContainer *snapshot_column = memnew(VBoxContainer);

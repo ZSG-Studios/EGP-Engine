@@ -96,5 +96,5 @@ BoneAttachment3D *GLTFSkeleton::get_bone_attachment(int idx) {
 }
 
 int32_t GLTFSkeleton::get_bone_attachment_count() {
-	return bone_attachments.size();
+	return static_cast<int32_t>(bone_attachments.size());
 }

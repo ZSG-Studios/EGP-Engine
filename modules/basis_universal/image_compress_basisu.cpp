@@ -429,5 +429,6 @@ Ref<Image> basis_universal_unpacker_ptr(const uint8_t *p_data, int p_size) {
 }
 
 Ref<Image> basis_universal_unpacker(const Vector<uint8_t> &p_buffer) {
-	return basis_universal_unpacker_ptr(p_buffer.ptr(), p_buffer.size());
+	ERR_FAIL_COND_V_MSG(p_buffer.size() > INT32_MAX, Ref<Image>(), "BasisUniversal data is too large.");
+	return basis_universal_unpacker_ptr(p_buffer.ptr(), static_cast<int>(p_buffer.size()));
 }

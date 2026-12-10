@@ -111,10 +111,10 @@ void NoiseTexture3D::_set_texture_data(const TypedArray<Image> &p_data) {
 		}
 
 		if (texture.is_valid()) {
-			RID new_texture = RS::get_singleton()->texture_3d_create(data[0]->get_format(), data[0]->get_width(), data[0]->get_height(), data.size(), false, data);
+			RID new_texture = RS::get_singleton()->texture_3d_create(data[0]->get_format(), data[0]->get_width(), data[0]->get_height(), static_cast<int>(data.size()), false, data);
 			RS::get_singleton()->texture_replace(texture, new_texture);
 		} else {
-			texture = RS::get_singleton()->texture_3d_create(data[0]->get_format(), data[0]->get_width(), data[0]->get_height(), data.size(), false, data);
+			texture = RS::get_singleton()->texture_3d_create(data[0]->get_format(), data[0]->get_width(), data[0]->get_height(), static_cast<int>(data.size()), false, data);
 		}
 		format = data[0]->get_format();
 	}
@@ -171,7 +171,7 @@ TypedArray<Image> NoiseTexture3D::_generate_texture() {
 	}
 
 	TypedArray<Image> new_data;
-	new_data.resize(images.size());
+	new_data.resize(static_cast<int>(images.size()));
 
 	for (int i = 0; i < new_data.size(); i++) {
 		new_data[i] = images[i];

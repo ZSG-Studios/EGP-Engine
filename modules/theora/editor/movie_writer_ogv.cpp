@@ -142,7 +142,7 @@ Error MovieWriterOGV::write_begin(const Size2i &p_movie_size, uint32_t p_fps, co
 	audio_frames = mix_rate / fps;
 
 	// Set up Ogg output streams.
-	srand(time(nullptr));
+	srand(static_cast<unsigned int>(time(nullptr)));
 	ogg_stream_init(&to, rand()); // Video.
 	ogg_stream_init(&vo, rand()); // Audio.
 
@@ -202,7 +202,7 @@ Error MovieWriterOGV::write_begin(const Size2i &p_movie_size, uint32_t p_fps, co
 	// This is 1 byte per 255 for lacing values, plus 26 bytes per 4096 bytes for
 	// the page header, plus approximately 1/2 byte per packet (not accounted for here).
 	ti.target_bitrate = (int)(64870 * (ogg_int64_t)video_bitrate >> 16);
-	ti.quality = video_quality * 63;
+	ti.quality = static_cast<int>(video_quality * 63);
 	ti.pixel_fmt = TH_PF_420;
 	td = th_encode_alloc(&ti);
 	th_info_clear(&ti);

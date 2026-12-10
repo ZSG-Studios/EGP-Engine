@@ -1481,7 +1481,7 @@ int BindingsGenerator::_determine_enum_prefix(const EnumInterface &p_ienum) {
 
 	const ConstantInterface &front_iconstant = p_ienum.constants.front()->get();
 	Vector<String> front_parts = front_iconstant.name.split("_", /* p_allow_empty: */ true);
-	int candidate_len = front_parts.size() - 1;
+	int candidate_len = static_cast<int>(front_parts.size() - 1);
 
 	if (candidate_len == 0) {
 		return 0;
@@ -4093,7 +4093,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				imethod.return_type.cname = _get_type_name_from_meta(return_info.type, m ? m->get_argument_meta(-1) : (GodotTypeInfo::Metadata)method_info.return_val_metadata);
 			}
 
-			for (int64_t idx = 0; idx < method_info.arguments.size(); ++idx) {
+			for (int idx = 0; idx < method_info.arguments.size(); ++idx) {
 				const PropertyInfo &arginfo = method_info.arguments[idx];
 
 				String orig_arg_name = arginfo.name;
@@ -4258,7 +4258,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 			isignal.name = method_info.name;
 			isignal.cname = method_info.name;
 
-			for (int64_t idx = 0; idx < method_info.arguments.size(); ++idx) {
+			for (int idx = 0; idx < method_info.arguments.size(); ++idx) {
 				const PropertyInfo &arginfo = method_info.arguments[idx];
 
 				String orig_arg_name = arginfo.name;

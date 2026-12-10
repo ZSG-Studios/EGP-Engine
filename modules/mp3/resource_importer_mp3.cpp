@@ -99,8 +99,8 @@ Error ResourceImporterMP3::import(ResourceUID::ID, const String &p_source_file, 
 	bool loop = p_options["loop"];
 	float loop_offset = p_options["loop_offset"];
 	double bpm = p_options["bpm"];
-	float beat_count = p_options["beat_count"];
-	float bar_beats = p_options["bar_beats"];
+	int beat_count = p_options["beat_count"];
+	int bar_beats = p_options["bar_beats"];
 
 	Ref<AudioStreamMP3> mp3_stream = AudioStreamMP3::load_from_file(p_source_file);
 	if (mp3_stream.is_null()) {

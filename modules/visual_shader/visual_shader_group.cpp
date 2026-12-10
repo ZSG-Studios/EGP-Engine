@@ -325,7 +325,9 @@ bool VisualShaderGroup::_set(const StringName &p_name, const Variant &p_value) {
 		const String index = prop_name_str.get_slicec('/', 1);
 		const String node_info = prop_name_str.get_slicec('/', 2);
 		if (node_info == "node") {
-			const int id = index.to_int();
+			const int64_t id_i64 = index.to_int();
+			ERR_FAIL_COND_V(id_i64 < INT32_MIN || id_i64 > INT32_MAX, false);
+			const int id = static_cast<int>(id_i64);
 			Ref<VisualShaderNodeGroupInput> input = graph->get_node_unchecked(id);
 			if (input.is_valid()) {
 				input->set_group(this);
@@ -438,17 +440,17 @@ void VisualShaderGroup::set_input_port_type(int p_id, VisualShaderNode::PortType
 void VisualShaderGroup::set_input_port_count(int p_count) {
 	ERR_FAIL_COND(p_count < 0);
 
-	for (int i = input_ports.size(); i > p_count; i--) {
+	for (int i = static_cast<int>(input_ports.size()); i > p_count; i--) {
 		remove_input_port(i - 1);
 	}
-	for (int i = input_ports.size(); i < p_count; i++) {
+	for (int i = static_cast<int>(input_ports.size()); i < p_count; i++) {
 		const String port_name = insert_input_port(i, VisualShaderNode::PORT_TYPE_SCALAR, "new_in_port");
 		ERR_FAIL_COND(port_name.is_empty());
 	}
 }
 
 int VisualShaderGroup::get_input_port_count() const {
-	return input_ports.size();
+	return static_cast<int>(input_ports.size());
 }
 
 String VisualShaderGroup::get_input_port_name(int p_id) const {
@@ -585,17 +587,17 @@ void VisualShaderGroup::set_output_port_type(int p_id, VisualShaderNode::PortTyp
 void VisualShaderGroup::set_output_port_count(int p_count) {
 	ERR_FAIL_COND(p_count < 0);
 
-	for (int i = output_ports.size(); i > p_count; i--) {
+	for (int i = static_cast<int>(output_ports.size()); i > p_count; i--) {
 		remove_output_port(i - 1);
 	}
-	for (int i = output_ports.size(); i < p_count; i++) {
+	for (int i = static_cast<int>(output_ports.size()); i < p_count; i++) {
 		const String port_name = insert_output_port(i, VisualShaderNode::PORT_TYPE_SCALAR, "new_out_port");
 		ERR_FAIL_COND(port_name.is_empty());
 	}
 }
 
 int VisualShaderGroup::get_output_port_count() const {
-	return output_ports.size();
+	return static_cast<int>(output_ports.size());
 }
 
 String VisualShaderGroup::get_output_port_name(int p_id) const {

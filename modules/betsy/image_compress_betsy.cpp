@@ -584,7 +584,7 @@ Error BetsyCompressor::_compress(BetsyFormat p_format, Image *r_img) {
 			}
 
 			// The source 'RGB' buffer.
-			RID source_buffer = compress_rd->storage_buffer_create(src_mip_size, Span<uint8_t>(r_img->ptr() + src_mip_ofs, src_mip_size));
+			RID source_buffer = compress_rd->storage_buffer_create(static_cast<uint32_t>(src_mip_size), Span<uint8_t>(r_img->ptr() + src_mip_ofs, src_mip_size));
 
 			RD::TextureFormat rgba_texture_format = src_texture_format;
 			rgba_texture_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;

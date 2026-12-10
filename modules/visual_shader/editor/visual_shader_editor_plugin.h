@@ -91,7 +91,7 @@ protected:
 class VSRerouteNode : public VSGraphNode {
 	GDCLASS(VSRerouteNode, GraphNode);
 
-	const float FADE_ANIMATION_LENGTH_SEC = 0.3;
+	const float FADE_ANIMATION_LENGTH_SEC = 0.3f;
 
 	float icon_opacity = 0.0;
 

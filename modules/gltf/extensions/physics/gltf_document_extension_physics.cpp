@@ -192,7 +192,7 @@ bool _will_gltf_shape_become_subnode(const Ref<GLTFState> &p_state, const Ref<GL
 	return true;
 }
 
-NodePath _get_scene_node_path_for_shape_index(const Ref<GLTFState> &p_state, const GLTFNodeIndex p_shape_index) {
+NodePath _get_scene_node_path_for_shape_index(const Ref<GLTFState> &p_state, const GLTFShapeIndex p_shape_index) {
 	const Vector<Ref<GLTFNode>> &state_gltf_nodes = p_state->get_nodes();
 	for (GLTFNodeIndex node_index = 0; node_index < state_gltf_nodes.size(); node_index++) {
 		const Ref<GLTFNode> &gltf_node = state_gltf_nodes[node_index];
@@ -231,7 +231,7 @@ Ref<GLTFObjectModelProperty> GLTFDocumentExtensionPhysics::import_object_model_p
 	const String &prop_name = p_split_json_pointer[5];
 	if (p_split_json_pointer[0] == "extensions" && p_split_json_pointer[2] == "shapes") {
 		if (p_split_json_pointer[1] == "OMI_physics_shape" || p_split_json_pointer[1] == "KHR_collision_shapes") {
-			const GLTFNodeIndex shape_index = p_split_json_pointer[3].to_int();
+			const GLTFShapeIndex shape_index = p_split_json_pointer[3].to_int();
 			NodePath node_path = _get_scene_node_path_for_shape_index(p_state, shape_index);
 			if (node_path.is_empty()) {
 				return ret;
@@ -257,7 +257,7 @@ Ref<GLTFObjectModelProperty> GLTFDocumentExtensionPhysics::import_object_model_p
 		}
 	} else if (p_split_json_pointer[0] == "nodes" && p_split_json_pointer[2] == "extensions" && p_split_json_pointer[4] == "motion") {
 		if (p_split_json_pointer[3] == "OMI_physics_body" || p_split_json_pointer[3] == "KHR_physics_rigid_bodies") {
-			const GLTFNodeIndex node_index = p_split_json_pointer[1].to_int();
+			const int64_t node_index = p_split_json_pointer[1].to_int();
 			const Vector<Ref<GLTFNode>> &all_gltf_nodes = p_state->get_nodes();
 			ERR_FAIL_INDEX_V_MSG(node_index, all_gltf_nodes.size(), ret, "GLTF Physics: The node index " + itos(node_index) + " is not in the state nodes (size: " + itos(all_gltf_nodes.size()) + ").");
 			const Ref<GLTFNode> &gltf_node = all_gltf_nodes[node_index];
@@ -451,7 +451,7 @@ Node3D *GLTFDocumentExtensionPhysics::generate_scene_node(Ref<GLTFState> p_state
 		if (Object::cast_to<Area3D>(ancestor_col_obj) && gltf_physics_trigger_shape.is_valid()) {
 			// At this point, we found an ancestor Area3D node. But do we want to use it for this trigger shape?
 			const Vector<Ref<GLTFNode>> &state_nodes = p_state->get_nodes();
-			GLTFNodeIndex self_index = state_nodes.find(p_gltf_node);
+			GLTFNodeIndex self_index = static_cast<GLTFNodeIndex>(state_nodes.find(p_gltf_node));
 			Array compound_trigger_nodes = _get_ancestor_compound_trigger_nodes(p_state, state_nodes, ancestor_col_obj);
 			// Check if the ancestor specifies compound trigger nodes, and if this node is in there.
 			// Remember that JSON does not have integers, only "number", aka double-precision floats.
@@ -530,7 +530,7 @@ GLTFMeshIndex _get_or_insert_mesh_in_state(const Ref<GLTFState> &p_state, const 
 	Ref<GLTFMesh> gltf_mesh;
 	gltf_mesh.instantiate();
 	gltf_mesh->set_mesh(p_mesh);
-	GLTFMeshIndex mesh_index = state_meshes.size();
+	GLTFMeshIndex mesh_index = static_cast<GLTFMeshIndex>(state_meshes.size());
 	state_meshes.push_back(gltf_mesh);
 	p_state->set_meshes(state_meshes);
 	return mesh_index;
@@ -552,7 +552,7 @@ void GLTFDocumentExtensionPhysics::convert_scene_node(Ref<GLTFState> p_state, Re
 			p_gltf_node->set_additional_data(StringName("GLTFPhysicsTriggerShape"), gltf_shape);
 			// Write explicit member shape nodes to the ancestor compound trigger node.
 			const Vector<Ref<GLTFNode>> &state_nodes = p_state->get_nodes();
-			GLTFNodeIndex self_index = state_nodes.size(); // The current p_gltf_node will be inserted next.
+			GLTFNodeIndex self_index = static_cast<GLTFNodeIndex>(state_nodes.size()); // The current p_gltf_node will be inserted next.
 			Array compound_trigger_nodes = _get_ancestor_compound_trigger_nodes(p_state, p_state->get_nodes(), ancestor_col_obj);
 			compound_trigger_nodes.push_back(double(self_index));
 		} else {
@@ -593,7 +593,7 @@ GLTFShapeIndex _export_node_shape(const Ref<GLTFState> &p_state, const Ref<GLTFP
 	GLTFShapeIndex size = state_shapes.size();
 	Dictionary shape_dict = p_physics_shape->to_dictionary();
 	for (GLTFShapeIndex i = 0; i < size; i++) {
-		Dictionary other = state_shapes[i];
+		Dictionary other = state_shapes[static_cast<int>(i)];
 		if (other == shape_dict) {
 			// De-duplication: If we already have an identical shape,
 			// set the shape index to the existing one and return.

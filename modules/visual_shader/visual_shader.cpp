@@ -603,8 +603,12 @@ void VisualShaderNodeCustom::update_ports() {
 			ERR_FAIL_COND(arr.size() != 2);
 			ERR_FAIL_COND(!arr[0].is_valid_int());
 			ERR_FAIL_COND(!arr[1].is_valid_int());
-			int index = arr[0].to_int();
-			int selected = arr[1].to_int();
+			const int64_t index_i64 = arr[0].to_int();
+			ERR_FAIL_COND(index_i64 < INT32_MIN || index_i64 > INT32_MAX);
+			int index = static_cast<int>(index_i64);
+			const int64_t selected_i64 = arr[1].to_int();
+			ERR_FAIL_COND(selected_i64 < INT32_MIN || selected_i64 > INT32_MAX);
+			int selected = static_cast<int>(selected_i64);
 			dp_selected_cache[index] = selected;
 		}
 	}
@@ -1488,7 +1492,9 @@ bool VisualShader::_set(const StringName &p_name, const Variant &p_value) {
 			return true;
 		}
 
-		int id = index.to_int();
+		const int64_t id_i64 = index.to_int();
+		ERR_FAIL_COND_V(id_i64 < INT32_MIN || id_i64 > INT32_MAX, false);
+		int id = static_cast<int>(id_i64);
 		String what = prop_name.get_slicec('/', 3);
 
 		if (what == "node") {
@@ -1605,7 +1611,9 @@ bool VisualShader::_get(const StringName &p_name, Variant &r_ret) const {
 			return true;
 		}
 
-		int id = index.to_int();
+		const int64_t id_i64 = index.to_int();
+		ERR_FAIL_COND_V(id_i64 < INT32_MIN || id_i64 > INT32_MAX, false);
+		int id = static_cast<int>(id_i64);
 		String what = prop_name.get_slicec('/', 3);
 
 		if (what == "node") {
@@ -3926,14 +3934,18 @@ void VisualShaderNodeGroupBase::set_inputs(const String &p_inputs) {
 
 	Vector<String> input_strings = inputs.split(";", false);
 
-	int input_port_count = input_strings.size();
+	int64_t input_port_count = input_strings.size();
 
-	for (int i = 0; i < input_port_count; i++) {
+	for (int64_t i = 0; i < input_port_count; i++) {
 		Vector<String> arr = input_strings[i].split(",");
 		ERR_FAIL_COND(arr.size() != 3);
 
-		int port_idx = arr[0].to_int();
-		int port_type = arr[1].to_int();
+		const int64_t port_idx_i64 = arr[0].to_int();
+		ERR_FAIL_COND(port_idx_i64 < INT32_MIN || port_idx_i64 > INT32_MAX);
+		int port_idx = static_cast<int>(port_idx_i64);
+		const int64_t port_type_i64 = arr[1].to_int();
+		ERR_FAIL_COND(port_type_i64 < INT32_MIN || port_type_i64 > INT32_MAX);
+		int port_type = static_cast<int>(port_type_i64);
 		String port_name = arr[2];
 
 		Port port;
@@ -3958,14 +3970,18 @@ void VisualShaderNodeGroupBase::set_outputs(const String &p_outputs) {
 
 	Vector<String> output_strings = outputs.split(";", false);
 
-	int output_port_count = output_strings.size();
+	int64_t output_port_count = output_strings.size();
 
-	for (int i = 0; i < output_port_count; i++) {
+	for (int64_t i = 0; i < output_port_count; i++) {
 		Vector<String> arr = output_strings[i].split(",");
 		ERR_FAIL_COND(arr.size() != 3);
 
-		int port_idx = arr[0].to_int();
-		int port_type = arr[1].to_int();
+		const int64_t port_idx_i64 = arr[0].to_int();
+		ERR_FAIL_COND(port_idx_i64 < INT32_MIN || port_idx_i64 > INT32_MAX);
+		int port_idx = static_cast<int>(port_idx_i64);
+		const int64_t port_type_i64 = arr[1].to_int();
+		ERR_FAIL_COND(port_type_i64 < INT32_MIN || port_type_i64 > INT32_MAX);
+		int port_type = static_cast<int>(port_type_i64);
 		String port_name = arr[2];
 
 		Port port;

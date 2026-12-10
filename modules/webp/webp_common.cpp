@@ -66,7 +66,7 @@ Vector<uint8_t> _webp_packer(const Ref<Image> &p_image, float p_quality, bool p_
 		img->convert(Image::FORMAT_RGB8);
 	}
 
-	Size2 s(img->get_width(), img->get_height());
+	Size2i s(img->get_width(), img->get_height());
 	Vector<uint8_t> data = img->get_data();
 	const uint8_t *r = data.ptr();
 
@@ -120,7 +120,7 @@ Vector<uint8_t> _webp_packer(const Ref<Image> &p_image, float p_quality, bool p_
 }
 
 Ref<Image> _webp_unpack(const Vector<uint8_t> &p_buffer) {
-	int size = p_buffer.size();
+	int64_t size = p_buffer.size();
 	ERR_FAIL_COND_V(size <= 0, Ref<Image>());
 	const uint8_t *r = p_buffer.ptr();
 

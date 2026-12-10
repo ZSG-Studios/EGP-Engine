@@ -72,7 +72,7 @@ void StaticRaycasterEmbree::intersect(Vector<Ray> &r_rays) {
 void StaticRaycasterEmbree::add_mesh(const PackedVector3Array &p_vertices, const PackedInt32Array &p_indices, unsigned int p_id) {
 	RTCGeometry embree_mesh = rtcNewGeometry(embree_device, RTC_GEOMETRY_TYPE_TRIANGLE);
 
-	int vertex_count = p_vertices.size();
+	int vertex_count = static_cast<int>(p_vertices.size());
 
 	Vector3 *embree_vertices = (Vector3 *)rtcSetNewGeometryBuffer(embree_mesh, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT3, sizeof(Vector3), vertex_count);
 	memcpy(embree_vertices, p_vertices.ptr(), sizeof(Vector3) * vertex_count);

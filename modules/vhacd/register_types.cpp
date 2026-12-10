@@ -73,7 +73,7 @@ static Vector<Vector<Vector3>> convex_decompose(const real_t *p_vertices, int p_
 		Vector3 *w = points.ptrw();
 		for (uint32_t j = 0; j < hull.m_nPoints; ++j) {
 			for (int k = 0; k < 3; k++) {
-				w[j][k] = hull.m_points[j * 3 + k];
+				w[j][k] = static_cast<real_t>(hull.m_points[j * 3 + k]);
 			}
 		}
 

@@ -70,7 +70,7 @@ void AudioStreamInteractiveTransitionEditor::_edited() {
 	AudioStreamInteractive::TransitionFromTime from = AudioStreamInteractive::TransitionFromTime(transition_from->get_selected());
 	AudioStreamInteractive::TransitionToTime to = AudioStreamInteractive::TransitionToTime(transition_to->get_selected());
 	AudioStreamInteractive::FadeMode fade = AudioStreamInteractive::FadeMode(fade_mode->get_selected());
-	float beats = fade_beats->get_value();
+	float beats = static_cast<float>(fade_beats->get_value());
 	bool use_filler = filler_clip->get_selected() > 0;
 	int filler = use_filler ? filler_clip->get_selected() - 1 : 0;
 	bool hold = hold_previous->is_pressed();
@@ -296,7 +296,7 @@ void AudioStreamInteractiveTransitionEditor::edit(Object *p_obj) {
 			name = audio_stream_interactive->get_clip_name(i);
 		}
 
-		int min_w = header_font->get_string_size(name + "XX").width;
+		int min_w = static_cast<int>(header_font->get_string_size(name + "XX").width);
 		tree->set_column_custom_minimum_width(cell_index, min_w);
 		max_w = MAX(max_w, min_w);
 

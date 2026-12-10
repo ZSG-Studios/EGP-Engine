@@ -50,7 +50,7 @@ int AudioStreamPlaybackOggVorbis::_mix_internal(AudioFrame *p_buffer, int p_fram
 	bool use_loop = looping_override ? looping : vorbis_stream->loop;
 
 	if (use_loop && vorbis_stream->get_bpm() > 0 && vorbis_stream->get_beat_count() > 0) {
-		beat_length_frames = vorbis_stream->get_beat_count() * vorbis_data->get_sampling_rate() * 60 / vorbis_stream->get_bpm();
+		beat_length_frames = static_cast<int>(MIN(vorbis_stream->get_beat_count() * vorbis_data->get_sampling_rate() * 60 / vorbis_stream->get_bpm(), static_cast<double>(INT32_MAX)));
 	}
 
 	while (todo > 0 && active) {
@@ -256,7 +256,7 @@ double AudioStreamPlaybackOggVorbis::get_playback_position() const {
 }
 
 void AudioStreamPlaybackOggVorbis::tag_used_streams() {
-	vorbis_stream->tag_used(get_playback_position());
+	vorbis_stream->tag_used(static_cast<float>(get_playback_position()));
 }
 
 void AudioStreamPlaybackOggVorbis::set_parameter(const StringName &p_name, const Variant &p_value) {
@@ -291,7 +291,7 @@ void AudioStreamPlaybackOggVorbis::seek(double p_time) {
 
 	frames_mixed = uint32_t(vorbis_data->get_sampling_rate() * p_time);
 
-	const int64_t desired_sample = p_time * get_stream_sampling_rate();
+	const int64_t desired_sample = static_cast<int64_t>(p_time * get_stream_sampling_rate());
 
 	if (!vorbis_data_playback->seek_page(desired_sample)) {
 		WARN_PRINT("seek failed");
@@ -479,7 +479,7 @@ void AudioStreamOggVorbis::maybe_update_info() {
 	}
 	tags = dictionary;
 
-	packet_sequence->set_sampling_rate(info.rate);
+	packet_sequence->set_sampling_rate(static_cast<float>(info.rate));
 
 	vorbis_comment_clear(&comment);
 	vorbis_info_clear(&info);
@@ -564,13 +564,13 @@ void AudioStreamOggVorbis::get_parameter_list(List<Parameter> *r_parameters) {
 }
 
 Ref<AudioSample> AudioStreamOggVorbis::generate_sample() const {
-	const int mix_rate = AudioServer::get_singleton()->get_mix_rate();
+	const int mix_rate = static_cast<int>(AudioServer::get_singleton()->get_mix_rate());
 	Ref<AudioSample> sample;
 	sample.instantiate();
 	sample->stream = this;
 	sample->loop_mode = loop ? AudioSample::LoopMode::LOOP_FORWARD : AudioSample::LoopMode::LOOP_DISABLED;
 	sample->sample_rate = mix_rate;
-	sample->loop_begin = Math::round(loop_offset * mix_rate);
+	sample->loop_begin = static_cast<int>(Math::round(loop_offset * mix_rate));
 	sample->loop_end = 0;
 	return sample;
 }
@@ -612,7 +612,7 @@ Ref<AudioStreamOggVorbis> AudioStreamOggVorbis::load_from_buffer(const Vector<ui
 				copy_size = OGG_SYNC_BUFFER_SIZE;
 			}
 			memcpy(sync_buf, &p_stream_data[cursor], copy_size);
-			ogg_sync_wrote(&sync_state, copy_size);
+			ogg_sync_wrote(&sync_state, static_cast<long>(copy_size));
 			cursor += copy_size;
 			err = ogg_sync_check(&sync_state);
 			ERR_FAIL_COND_V_MSG(err != 0, Ref<AudioStreamOggVorbis>(), "Ogg sync error " + itos(err));

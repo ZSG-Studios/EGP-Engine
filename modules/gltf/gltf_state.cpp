@@ -391,7 +391,7 @@ GLTFNodeIndex GLTFState::get_node_index(Node *p_node) const {
 }
 
 int GLTFState::get_animation_players_count(int) const {
-	return animation_players.size();
+	return static_cast<int>(animation_players.size());
 }
 
 AnimationPlayer *GLTFState::get_animation_player(int p_anim_player_index) const {
@@ -474,7 +474,7 @@ GLTFBufferViewIndex GLTFState::append_data_to_buffers(const Vector<uint8_t> &p_d
 	buffer_view->set_byte_offset(destination_buffer.size());
 	buffer_view->set_byte_length(p_data.size());
 	destination_buffer.append_array(p_data);
-	const int new_index = buffer_views.size();
+	const int new_index = static_cast<int>(buffer_views.size());
 	buffer_views.push_back(buffer_view);
 	return new_index;
 }
@@ -482,7 +482,7 @@ GLTFBufferViewIndex GLTFState::append_data_to_buffers(const Vector<uint8_t> &p_d
 GLTFNodeIndex GLTFState::append_gltf_node(Ref<GLTFNode> p_gltf_node, Node *p_godot_scene_node, GLTFNodeIndex p_parent_node_index) {
 	ERR_FAIL_COND_V(p_gltf_node.is_null(), GLTFNodeIndex(0));
 	p_gltf_node->set_parent(p_parent_node_index);
-	const GLTFNodeIndex new_index = nodes.size();
+	const GLTFNodeIndex new_index = static_cast<GLTFNodeIndex>(nodes.size());
 	nodes.append(p_gltf_node);
 	scene_nodes.insert(new_index, p_godot_scene_node);
 	if (p_parent_node_index == -1) {

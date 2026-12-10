@@ -226,7 +226,7 @@ void godot_icall_Utils_OS_GetPlatformName(godot_string *r_dest) {
 	memnew_placement(r_dest, String(os_name));
 }
 
-bool godot_icall_Utils_OS_UnixFileHasExecutableAccess(const godot_string *p_file_path) {
+bool godot_icall_Utils_OS_UnixFileHasExecutableAccess([[maybe_unused]] const godot_string *p_file_path) {
 #ifdef UNIX_ENABLED
 	String file_path = *reinterpret_cast<const String *>(p_file_path);
 	return access(file_path.utf8().get_data(), X_OK) == 0;

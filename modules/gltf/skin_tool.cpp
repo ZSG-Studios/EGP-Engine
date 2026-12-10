@@ -608,7 +608,7 @@ Error SkinTool::_create_skeletons(
 
 				// Depth first insertion
 				child_nodes.sort();
-				for (int i = child_nodes.size() - 1; i >= 0; --i) {
+				for (int64_t i = child_nodes.size() - 1; i >= 0; --i) {
 					bones.push_front(child_nodes[i]);
 				}
 			}

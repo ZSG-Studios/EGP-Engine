@@ -43,7 +43,7 @@ int StreamPeerMbedTLS::bio_send(void *ctx, const unsigned char *buf, size_t len)
 	ERR_FAIL_NULL_V(sp, 0);
 
 	int sent;
-	Error err = sp->base->put_partial_data((const uint8_t *)buf, len, sent);
+	Error err = sp->base->put_partial_data((const uint8_t *)buf, static_cast<int>(MIN(len, static_cast<size_t>(INT32_MAX))), sent);
 	if (err != OK) {
 		return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
 	}
@@ -63,7 +63,7 @@ int StreamPeerMbedTLS::bio_recv(void *ctx, unsigned char *buf, size_t len) {
 	ERR_FAIL_NULL_V(sp, 0);
 
 	int got;
-	Error err = sp->base->get_partial_data((uint8_t *)buf, len, got);
+	Error err = sp->base->get_partial_data((uint8_t *)buf, static_cast<int>(MIN(len, static_cast<size_t>(INT32_MAX))), got);
 	if (err != OK) {
 		return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
 	}
@@ -276,7 +276,7 @@ void StreamPeerMbedTLS::poll() {
 int StreamPeerMbedTLS::get_available_bytes() const {
 	ERR_FAIL_COND_V(status != STATUS_CONNECTED, 0);
 
-	return mbedtls_ssl_get_bytes_avail(tls_ctx->get_context());
+	return static_cast<int>(mbedtls_ssl_get_bytes_avail(tls_ctx->get_context()));
 }
 
 StreamPeerMbedTLS::StreamPeerMbedTLS() {

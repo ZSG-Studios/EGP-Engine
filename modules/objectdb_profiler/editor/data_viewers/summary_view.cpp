@@ -158,7 +158,7 @@ void SnapshotSummaryView::_push_overview_blurb(const String &p_title, GameStateS
 	c += "[ul]\n";
 	c += vformat(" [i]%s[/i] %s\n", TTR("Name:"), p_snapshot->name);
 	if (p_snapshot->snapshot_context.has("timestamp")) {
-		c += vformat(" [i]%s[/i] %s\n", TTR("Timestamp:"), Time::get_singleton()->get_datetime_string_from_unix_time((double)p_snapshot->snapshot_context["timestamp"]));
+		c += vformat(" [i]%s[/i] %s\n", TTR("Timestamp:"), Time::get_singleton()->get_datetime_string_from_unix_time(static_cast<int64_t>(static_cast<double>(p_snapshot->snapshot_context["timestamp"]))));
 	}
 	if (p_snapshot->snapshot_context.has("game_version")) {
 		c += vformat(" [i]%s[/i] %s\n", TTR("Game Version:"), (String)p_snapshot->snapshot_context["game_version"]);
@@ -220,7 +220,7 @@ void SnapshotSummaryView::_push_refcounted_blurb(const String &p_title, GameStat
 
 	for (const KeyValue<ObjectID, SnapshotDataObject *> &pair : p_snapshot->objects) {
 		if (pair.value->is_refcounted()) {
-			int ref_count = (uint64_t)pair.value->extra_debug_data["ref_count"];
+			int ref_count = static_cast<int>(static_cast<uint64_t>(pair.value->extra_debug_data["ref_count"]));
 			Array ref_cycles = (Array)pair.value->extra_debug_data["ref_cycles"];
 
 			if (ref_count == ref_cycles.size()) {

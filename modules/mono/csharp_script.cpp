@@ -1802,7 +1802,7 @@ int CSharpInstance::get_method_argument_count(const StringName &p_method, bool *
 				if (r_is_valid) {
 					*r_is_valid = true;
 				}
-				return E.method_info.arguments.size();
+				return static_cast<int>(E.method_info.arguments.size());
 			}
 		}
 
@@ -2810,7 +2810,7 @@ int CSharpScript::get_script_method_argument_count(const StringName &p_method, b
 			if (r_is_valid) {
 				*r_is_valid = true;
 			}
-			return E.method_info.arguments.size();
+			return static_cast<int>(E.method_info.arguments.size());
 		}
 	}
 

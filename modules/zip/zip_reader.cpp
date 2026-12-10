@@ -110,7 +110,7 @@ PackedByteArray ZIPReader::read_file(const String &p_path, bool p_case_sensitive
 	PackedByteArray data;
 	data.resize(info.uncompressed_size);
 	uint8_t *buffer = data.ptrw();
-	int to_read = data.size();
+	int to_read = static_cast<int>(data.size());
 	while (to_read > 0) {
 		int bytes_read = unzReadCurrentFile(uzf, buffer, to_read);
 		ERR_FAIL_COND_V_MSG(bytes_read < 0, PackedByteArray(), "IO/zlib error reading file from zip archive.");

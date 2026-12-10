@@ -98,7 +98,7 @@ private:
 	NoiseType noise_type = TYPE_SIMPLEX_SMOOTH;
 
 	int seed = 0;
-	real_t frequency = 0.01;
+	real_t frequency = real_t(0.01);
 
 	// Fractal specific.
 	FractalType fractal_type = FRACTAL_FBM;
@@ -117,7 +117,7 @@ private:
 	bool domain_warp_enabled = false;
 	DomainWarpType domain_warp_type = DOMAIN_WARP_SIMPLEX;
 	real_t domain_warp_amplitude = 30.0;
-	real_t domain_warp_frequency = 0.05;
+	real_t domain_warp_frequency = real_t(0.05);
 	DomainWarpFractalType domain_warp_fractal_type = DOMAIN_WARP_FRACTAL_PROGRESSIVE;
 	int domain_warp_fractal_octaves = 5;
 	real_t domain_warp_fractal_lacunarity = 6;

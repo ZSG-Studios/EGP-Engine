@@ -34,7 +34,7 @@
 #include "core/templates/hash_map.h"
 
 HashMap<String, String> _create_hashmap_from_vector(Vector<Pair<String, String>> vector) {
-	HashMap<String, String> hashmap = HashMap<String, String>(vector.size());
+	HashMap<String, String> hashmap = HashMap<String, String>(static_cast<uint32_t>(vector.size()));
 	for (const Pair<String, String> &pair : vector) {
 		hashmap.insert(pair.first, pair.second);
 	}

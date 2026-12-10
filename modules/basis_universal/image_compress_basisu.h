@@ -41,7 +41,7 @@ enum BasisDecompressFormat {
 	BASIS_DECOMPRESS_HDR_RGB,
 	BASIS_DECOMPRESS_MAX
 };
-constexpr uint32_t BASIS_DECOMPRESS_FLAG_KTX2 = 1 << 31;
+constexpr uint32_t BASIS_DECOMPRESS_FLAG_KTX2 = 1U << 31;
 
 void basis_universal_init();
 

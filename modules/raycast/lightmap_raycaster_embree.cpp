@@ -112,7 +112,7 @@ uint8_t LightmapRaycasterEmbree::AlphaTextureData::sample(float u, float v) cons
 		texels[i] = data[sample_y * size.x + sample_x];
 	}
 
-	return Math::round(blerp(texels[0], texels[1], texels[2], texels[3], x - xi, y - yi));
+	return static_cast<uint8_t>(Math::round(blerp(texels[0], texels[1], texels[2], texels[3], x - xi, y - yi)));
 }
 
 void LightmapRaycasterEmbree::add_mesh(const Vector<Vector3> &p_vertices, const Vector<Vector3> &p_normals, const Vector<Vector2> &p_uv2s, unsigned int p_id) {
@@ -120,7 +120,7 @@ void LightmapRaycasterEmbree::add_mesh(const Vector<Vector3> &p_vertices, const 
 
 	rtcSetGeometryVertexAttributeCount(embree_mesh, 2);
 
-	int vertex_count = p_vertices.size();
+	int vertex_count = static_cast<int>(p_vertices.size());
 
 	ERR_FAIL_COND(vertex_count % 3 != 0);
 	ERR_FAIL_COND(vertex_count != p_uv2s.size());

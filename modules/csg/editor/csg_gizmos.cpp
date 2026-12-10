@@ -182,9 +182,9 @@ CSGShape3DGizmoPlugin::CSGShape3DGizmoPlugin() {
 	gizmo_color.invert();
 	create_material("shape_subtraction_material", gizmo_color);
 	create_material("shape_subtraction_solid_material", gizmo_color);
-	gizmo_color.r = 0.95;
-	gizmo_color.g = 0.95;
-	gizmo_color.b = 0.95;
+	gizmo_color.r = 0.95f;
+	gizmo_color.g = 0.95f;
+	gizmo_color.b = 0.95f;
 	create_material("shape_intersection_material", gizmo_color);
 	create_material("shape_intersection_solid_material", gizmo_color);
 
@@ -256,11 +256,11 @@ void CSGShape3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_i
 		Geometry3D::get_closest_points_between_segments(Vector3(), Vector3(4096, 0, 0), sg[0], sg[1], ra, rb);
 		float d = ra.x;
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		s->set_radius(d);
@@ -296,11 +296,11 @@ void CSGShape3DGizmoPlugin::set_handle(const EditorNode3DGizmo *p_gizmo, int p_i
 		Geometry3D::get_closest_points_between_segments(Vector3(), axis * 4096, sg[0], sg[1], ra, rb);
 		float d = axis.dot(ra);
 		if (Node3DEditor::get_singleton()->is_snap_enabled()) {
-			d = Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap());
+			d = static_cast<float>(Math::snapped(d, Node3DEditor::get_singleton()->get_translate_snap()));
 		}
 
 		if (d < 0.001) {
-			d = 0.001;
+			d = 0.001f;
 		}
 
 		if (p_id == 0) {

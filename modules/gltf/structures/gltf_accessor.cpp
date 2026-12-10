@@ -702,7 +702,7 @@ Vector<T> GLTFAccessor::_decode_raw_numbers(const Ref<GLTFState> &p_gltf_state, 
 				number = T(*(double *)raw_source);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_HALF_FLOAT: {
-				number = Math::half_to_float(*(uint16_t *)raw_source);
+				number = static_cast<T>(Math::half_to_float(*(uint16_t *)raw_source));
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_SIGNED_LONG: {
 				number = T(*(int64_t *)raw_source);
@@ -819,18 +819,19 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 	ERR_FAIL_COND_V_MSG(vector_size < 1, ret, "glTF import: The accessor type '" + _get_accessor_type_name() + "' is not supported. Returning an empty array.");
 	const int64_t numbers_to_read = MIN(vector_size, numbers_per_variant);
 	ERR_FAIL_COND_V_MSG(numbers.size() != count * vector_size, ret, "glTF import: The accessor does not have the expected amount of numbers for the given count and vector size.");
-	ret.resize(count);
+	ERR_FAIL_COND_V_MSG(count > INT32_MAX, ret, "glTF import: The accessor has too many elements to decode as an Array of Variants.");
+	ret.resize(static_cast<int>(count));
 	for (int64_t value_index = 0; value_index < count; value_index++) {
 		const int64_t number_index = value_index * vector_size;
 		switch (p_variant_type) {
 			case Variant::BOOL: {
-				ret[value_index] = numbers[number_index] != 0.0;
+				ret[static_cast<int>(value_index)] = numbers[number_index] != 0.0;
 			} break;
 			case Variant::INT: {
-				ret[value_index] = (int64_t)numbers[number_index];
+				ret[static_cast<int>(value_index)] = static_cast<int64_t>(numbers[number_index]);
 			} break;
 			case Variant::FLOAT: {
-				ret[value_index] = numbers[number_index];
+				ret[static_cast<int>(value_index)] = numbers[number_index];
 			} break;
 			case Variant::VECTOR2:
 			case Variant::RECT2:
@@ -842,16 +843,16 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				Vector4 vec;
 				switch (numbers_to_read) {
 					case 1: {
-						vec = Vector4(numbers[number_index], 0.0f, 0.0f, 0.0f);
+						vec = Vector4(static_cast<real_t>(numbers[number_index]), 0.0f, 0.0f, 0.0f);
 					} break;
 					case 2: {
-						vec = Vector4(numbers[number_index], numbers[number_index + 1], 0.0f, 0.0f);
+						vec = Vector4(static_cast<real_t>(numbers[number_index]), static_cast<real_t>(numbers[number_index + 1]), 0.0f, 0.0f);
 					} break;
 					case 3: {
-						vec = Vector4(numbers[number_index], numbers[number_index + 1], numbers[number_index + 2], 0.0f);
+						vec = Vector4(static_cast<real_t>(numbers[number_index]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]), 0.0f);
 					} break;
 					default: {
-						vec = Vector4(numbers[number_index], numbers[number_index + 1], numbers[number_index + 2], numbers[number_index + 3]);
+						vec = Vector4(static_cast<real_t>(numbers[number_index]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 3]));
 					} break;
 				}
 				if (p_variant_type == Variant::QUATERNION) {
@@ -861,7 +862,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				// only way to accomplish this without a ton of code duplication.
 				Variant variant = vec;
 				*(Variant::Type *)&variant = p_variant_type;
-				ret[value_index] = variant;
+				ret[static_cast<int>(value_index)] = variant;
 			} break;
 			case Variant::VECTOR2I:
 			case Variant::RECT2I:
@@ -880,165 +881,165 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 						vec = Vector4i((int32_t)numbers[number_index], (int32_t)numbers[number_index + 1], (int32_t)numbers[number_index + 2], 0);
 					} break;
 					default: {
-						vec = Vector4i((int32_t)numbers[number_index], (int32_t)numbers[number_index + 1], (int32_t)numbers[number_index + 2], (int32_t)numbers[number_index + 3]);
+						vec = Vector4i(static_cast<int32_t>(numbers[number_index]), static_cast<int32_t>(numbers[number_index + 1]), static_cast<int32_t>(numbers[number_index + 2]), static_cast<int32_t>(numbers[number_index + 3]));
 					} break;
 				}
 				// Evil hack that relies on the structure of Variant, but it's the
 				// only way to accomplish this without a ton of code duplication.
 				Variant variant = vec;
 				*(Variant::Type *)&variant = p_variant_type;
-				ret[value_index] = variant;
+				ret[static_cast<int>(value_index)] = variant;
 			} break;
 			// No more generalized hacks, each of the below types needs a lot of repetitive code.
 			case Variant::COLOR: {
 				Color color;
 				switch (numbers_to_read) {
 					case 1: {
-						color = Color(numbers[number_index], 0.0f, 0.0f, 1.0f);
+						color = Color(static_cast<float>(numbers[number_index]), 0.0f, 0.0f, 1.0f);
 					} break;
 					case 2: {
-						color = Color(numbers[number_index], numbers[number_index + 1], 0.0f, 1.0f);
+						color = Color(static_cast<float>(numbers[number_index]), static_cast<float>(numbers[number_index + 1]), 0.0f, 1.0f);
 					} break;
 					case 3: {
-						color = Color(numbers[number_index], numbers[number_index + 1], numbers[number_index + 2], 1.0f);
+						color = Color(static_cast<float>(numbers[number_index]), static_cast<float>(numbers[number_index + 1]), static_cast<float>(numbers[number_index + 2]), 1.0f);
 					} break;
 					default: {
-						color = Color(numbers[number_index], numbers[number_index + 1], numbers[number_index + 2], numbers[number_index + 3]);
+						color = Color(static_cast<float>(numbers[number_index]), static_cast<float>(numbers[number_index + 1]), static_cast<float>(numbers[number_index + 2]), static_cast<float>(numbers[number_index + 3]));
 					} break;
 				}
-				ret[value_index] = color;
+				ret[static_cast<int>(value_index)] = color;
 			} break;
 			case Variant::TRANSFORM2D: {
 				Transform2D t;
 				switch (numbers_to_read) {
 					case 4: {
-						t.columns[0] = Vector2(numbers[number_index + 0], numbers[number_index + 1]);
-						t.columns[1] = Vector2(numbers[number_index + 2], numbers[number_index + 3]);
+						t.columns[0] = Vector2(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]));
+						t.columns[1] = Vector2(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 3]));
 					} break;
 					case 9: {
-						t.columns[0] = Vector2(numbers[number_index + 0], numbers[number_index + 1]);
-						t.columns[1] = Vector2(numbers[number_index + 3], numbers[number_index + 4]);
-						t.columns[2] = Vector2(numbers[number_index + 6], numbers[number_index + 7]);
+						t.columns[0] = Vector2(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]));
+						t.columns[1] = Vector2(static_cast<real_t>(numbers[number_index + 3]), static_cast<real_t>(numbers[number_index + 4]));
+						t.columns[2] = Vector2(static_cast<real_t>(numbers[number_index + 6]), static_cast<real_t>(numbers[number_index + 7]));
 					} break;
 					case 16: {
-						t.columns[0] = Vector2(numbers[number_index + 0], numbers[number_index + 1]);
-						t.columns[1] = Vector2(numbers[number_index + 4], numbers[number_index + 5]);
-						t.columns[2] = Vector2(numbers[number_index + 12], numbers[number_index + 13]);
+						t.columns[0] = Vector2(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]));
+						t.columns[1] = Vector2(static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]));
+						t.columns[2] = Vector2(static_cast<real_t>(numbers[number_index + 12]), static_cast<real_t>(numbers[number_index + 13]));
 					} break;
 				}
-				ret[value_index] = t;
+				ret[static_cast<int>(value_index)] = t;
 			} break;
 			case Variant::AABB: {
 				AABB aabb;
 				switch (numbers_to_read) {
 					case 4: {
-						aabb.position = Vector3(numbers[number_index + 0], numbers[number_index + 1], 0.0f);
-						aabb.size = Vector3(numbers[number_index + 2], numbers[number_index + 3], 0.0f);
+						aabb.position = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), 0.0f);
+						aabb.size = Vector3(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 3]), 0.0f);
 					} break;
 					case 9: {
-						aabb.position = Vector3(numbers[number_index + 0], numbers[number_index + 1], numbers[number_index + 2]);
-						aabb.size = Vector3(numbers[number_index + 3], numbers[number_index + 4], numbers[number_index + 5]);
+						aabb.position = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]));
+						aabb.size = Vector3(static_cast<real_t>(numbers[number_index + 3]), static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]));
 					} break;
 					case 16: {
-						aabb.position = Vector3(numbers[number_index + 0], numbers[number_index + 1], numbers[number_index + 2]);
-						aabb.size = Vector3(numbers[number_index + 4], numbers[number_index + 5], numbers[number_index + 6]);
+						aabb.position = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]));
+						aabb.size = Vector3(static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 6]));
 					} break;
 				}
-				ret[value_index] = aabb;
+				ret[static_cast<int>(value_index)] = aabb;
 			} break;
 			case Variant::BASIS: {
 				Basis b;
 				switch (numbers_to_read) {
 					case 4: {
-						b.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 2], 0.0f);
-						b.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 3], 0.0f);
+						b.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 2]), 0.0f);
+						b.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 3]), 0.0f);
 					} break;
 					case 9: {
-						b.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 3], numbers[number_index + 6]);
-						b.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 4], numbers[number_index + 7]);
-						b.rows[2] = Vector3(numbers[number_index + 2], numbers[number_index + 5], numbers[number_index + 8]);
+						b.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 3]), static_cast<real_t>(numbers[number_index + 6]));
+						b.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 7]));
+						b.rows[2] = Vector3(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 8]));
 					} break;
 					case 16: {
-						b.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 4], numbers[number_index + 8]);
-						b.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 5], numbers[number_index + 9]);
-						b.rows[2] = Vector3(numbers[number_index + 2], numbers[number_index + 6], numbers[number_index + 10]);
+						b.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 8]));
+						b.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 9]));
+						b.rows[2] = Vector3(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 6]), static_cast<real_t>(numbers[number_index + 10]));
 					} break;
 				}
-				ret[value_index] = b;
+				ret[static_cast<int>(value_index)] = b;
 			} break;
 			case Variant::TRANSFORM3D: {
 				Transform3D t;
 				switch (numbers_to_read) {
 					case 4: {
-						t.basis.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 2], 0.0f);
-						t.basis.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 3], 0.0f);
+						t.basis.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 2]), 0.0f);
+						t.basis.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 3]), 0.0f);
 					} break;
 					case 9: {
-						t.basis.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 3], numbers[number_index + 6]);
-						t.basis.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 4], numbers[number_index + 7]);
-						t.basis.rows[2] = Vector3(numbers[number_index + 2], numbers[number_index + 5], numbers[number_index + 8]);
+						t.basis.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 3]), static_cast<real_t>(numbers[number_index + 6]));
+						t.basis.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 7]));
+						t.basis.rows[2] = Vector3(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 8]));
 					} break;
 					case 16: {
-						t.basis.rows[0] = Vector3(numbers[number_index + 0], numbers[number_index + 4], numbers[number_index + 8]);
-						t.basis.rows[1] = Vector3(numbers[number_index + 1], numbers[number_index + 5], numbers[number_index + 9]);
-						t.basis.rows[2] = Vector3(numbers[number_index + 2], numbers[number_index + 6], numbers[number_index + 10]);
-						t.origin = Vector3(numbers[number_index + 12], numbers[number_index + 13], numbers[number_index + 14]);
+						t.basis.rows[0] = Vector3(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 8]));
+						t.basis.rows[1] = Vector3(static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 9]));
+						t.basis.rows[2] = Vector3(static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 6]), static_cast<real_t>(numbers[number_index + 10]));
+						t.origin = Vector3(static_cast<real_t>(numbers[number_index + 12]), static_cast<real_t>(numbers[number_index + 13]), static_cast<real_t>(numbers[number_index + 14]));
 					} break;
 				}
-				ret[value_index] = t;
+				ret[static_cast<int>(value_index)] = t;
 			} break;
 			case Variant::PROJECTION: {
 				Projection p;
 				switch (numbers_to_read) {
 					case 4: {
-						p.columns[0] = Vector4(numbers[number_index + 0], numbers[number_index + 1], 0.0f, 0.0f);
-						p.columns[1] = Vector4(numbers[number_index + 4], numbers[number_index + 5], 0.0f, 0.0f);
+						p.columns[0] = Vector4(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), 0.0f, 0.0f);
+						p.columns[1] = Vector4(static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]), 0.0f, 0.0f);
 					} break;
 					case 9: {
-						p.columns[0] = Vector4(numbers[number_index + 0], numbers[number_index + 1], numbers[number_index + 2], 0.0f);
-						p.columns[1] = Vector4(numbers[number_index + 4], numbers[number_index + 5], numbers[number_index + 6], 0.0f);
-						p.columns[2] = Vector4(numbers[number_index + 8], numbers[number_index + 9], numbers[number_index + 10], 0.0f);
+						p.columns[0] = Vector4(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]), 0.0f);
+						p.columns[1] = Vector4(static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 6]), 0.0f);
+						p.columns[2] = Vector4(static_cast<real_t>(numbers[number_index + 8]), static_cast<real_t>(numbers[number_index + 9]), static_cast<real_t>(numbers[number_index + 10]), 0.0f);
 					} break;
 					case 16: {
-						p.columns[0] = Vector4(numbers[number_index + 0], numbers[number_index + 1], numbers[number_index + 2], numbers[number_index + 3]);
-						p.columns[1] = Vector4(numbers[number_index + 4], numbers[number_index + 5], numbers[number_index + 6], numbers[number_index + 7]);
-						p.columns[2] = Vector4(numbers[number_index + 8], numbers[number_index + 9], numbers[number_index + 10], numbers[number_index + 11]);
-						p.columns[3] = Vector4(numbers[number_index + 12], numbers[number_index + 13], numbers[number_index + 14], numbers[number_index + 15]);
+						p.columns[0] = Vector4(static_cast<real_t>(numbers[number_index + 0]), static_cast<real_t>(numbers[number_index + 1]), static_cast<real_t>(numbers[number_index + 2]), static_cast<real_t>(numbers[number_index + 3]));
+						p.columns[1] = Vector4(static_cast<real_t>(numbers[number_index + 4]), static_cast<real_t>(numbers[number_index + 5]), static_cast<real_t>(numbers[number_index + 6]), static_cast<real_t>(numbers[number_index + 7]));
+						p.columns[2] = Vector4(static_cast<real_t>(numbers[number_index + 8]), static_cast<real_t>(numbers[number_index + 9]), static_cast<real_t>(numbers[number_index + 10]), static_cast<real_t>(numbers[number_index + 11]));
+						p.columns[3] = Vector4(static_cast<real_t>(numbers[number_index + 12]), static_cast<real_t>(numbers[number_index + 13]), static_cast<real_t>(numbers[number_index + 14]), static_cast<real_t>(numbers[number_index + 15]));
 					} break;
 				}
-				ret[value_index] = p;
+				ret[static_cast<int>(value_index)] = p;
 			} break;
 			case Variant::PACKED_BYTE_ARRAY: {
 				PackedByteArray packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
-					packed_array.set(j, numbers[number_index + j]);
+					packed_array.set(j, static_cast<uint8_t>(numbers[number_index + j]));
 				}
-				ret[value_index] = packed_array;
+				ret[static_cast<int>(value_index)] = packed_array;
 			} break;
 			case Variant::PACKED_INT32_ARRAY: {
 				PackedInt32Array packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
-					packed_array.set(j, numbers[number_index + j]);
+					packed_array.set(j, static_cast<int32_t>(numbers[number_index + j]));
 				}
-				ret[value_index] = packed_array;
+				ret[static_cast<int>(value_index)] = packed_array;
 			} break;
 			case Variant::PACKED_INT64_ARRAY: {
 				PackedInt64Array packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
-					packed_array.set(j, numbers[number_index + j]);
+					packed_array.set(j, static_cast<int64_t>(numbers[number_index + j]));
 				}
-				ret[value_index] = packed_array;
+				ret[static_cast<int>(value_index)] = packed_array;
 			} break;
 			case Variant::PACKED_FLOAT32_ARRAY: {
 				PackedFloat32Array packed_array;
 				packed_array.resize(numbers_to_read);
 				for (int64_t j = 0; j < numbers_to_read; j++) {
-					packed_array.set(j, numbers[number_index + j]);
+					packed_array.set(j, static_cast<float>(numbers[number_index + j]));
 				}
-				ret[value_index] = packed_array;
+				ret[static_cast<int>(value_index)] = packed_array;
 			} break;
 			case Variant::PACKED_FLOAT64_ARRAY: {
 				PackedFloat64Array packed_array;
@@ -1046,7 +1047,7 @@ Array GLTFAccessor::decode_as_variants(const Ref<GLTFState> &p_gltf_state, Varia
 				for (int64_t j = 0; j < numbers_to_read; j++) {
 					packed_array.set(j, numbers[number_index + j]);
 				}
-				ret[value_index] = packed_array;
+				ret[static_cast<int>(value_index)] = packed_array;
 			} break;
 			default: {
 				ERR_FAIL_V_MSG(ret, "glTF: Cannot decode accessor as Variant of type " + Variant::get_type_name(p_variant_type) + ".");
@@ -1103,7 +1104,7 @@ PackedFloat64Array GLTFAccessor::_encode_variants_as_floats(const Array &p_input
 	PackedFloat64Array numbers;
 	numbers.resize(input_size * vector_size);
 	for (int64_t input_index = 0; input_index < input_size; input_index++) {
-		Variant variant = p_input_data[input_index];
+		Variant variant = p_input_data[static_cast<int>(input_index)];
 		const int64_t vector_offset = input_index * vector_size;
 		switch (p_variant_type) {
 			case Variant::NIL:
@@ -1131,7 +1132,7 @@ PackedFloat64Array GLTFAccessor::_encode_variants_as_floats(const Array &p_input
 			case Variant::VECTOR4: {
 				// Variant can handle converting Vector2/3/4 to Vector4 for us.
 				Vector4 vec = variant;
-				for (int64_t i = 0; i < vector_size; i++) {
+				for (int i = 0; i < MIN(vector_size, 4); i++) {
 					numbers.set(vector_offset + i, vec[i]);
 				}
 				if (unlikely(vector_size > 4)) {
@@ -1149,7 +1150,7 @@ PackedFloat64Array GLTFAccessor::_encode_variants_as_floats(const Array &p_input
 			case Variant::VECTOR4I: {
 				// Variant can handle converting Vector2i/3i/4i to Vector4i for us.
 				Vector4i vec = variant;
-				for (int64_t i = 0; i < vector_size; i++) {
+				for (int i = 0; i < MIN(vector_size, 4); i++) {
 					numbers.set(vector_offset + i, vec[i]);
 				}
 				if (unlikely(vector_size > 4)) {
@@ -1160,7 +1161,7 @@ PackedFloat64Array GLTFAccessor::_encode_variants_as_floats(const Array &p_input
 			} break;
 			case Variant::COLOR: {
 				Color c = variant;
-				for (int64_t i = 0; i < vector_size; i++) {
+				for (int i = 0; i < MIN(vector_size, 4); i++) {
 					numbers.set(vector_offset + i, c[i]);
 				}
 				if (unlikely(vector_size > 4)) {
@@ -1214,13 +1215,13 @@ void GLTFAccessor::_store_sparse_indices_into_state(const Ref<GLTFState> &p_gltf
 	for (int64_t i = 0; i < p_sparse_indices.size(); i++) {
 		switch (sparse_indices_component_type) {
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_BYTE: {
-				*(uint8_t *)&ret_write[ret_byte_offset] = p_sparse_indices[i];
+				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_SHORT: {
-				*(uint16_t *)&ret_write[ret_byte_offset] = p_sparse_indices[i];
+				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_INT: {
-				*(uint32_t *)&ret_write[ret_byte_offset] = p_sparse_indices[i];
+				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_LONG: {
 				*(uint64_t *)&ret_write[ret_byte_offset] = p_sparse_indices[i];
@@ -1303,39 +1304,39 @@ PackedByteArray GLTFAccessor::encode_floats_as_bytes(const PackedFloat64Array &p
 				ERR_FAIL_V_MSG(ret, "glTF export: Invalid component type 'NONE' for glTF accessor.");
 			} break;
 			case COMPONENT_TYPE_SIGNED_BYTE: {
-				*(int8_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(int8_t *)&ret_write[ret_byte_offset] = static_cast<int8_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_BYTE: {
-				*(uint8_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_SHORT: {
-				*(int16_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(int16_t *)&ret_write[ret_byte_offset] = static_cast<int16_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_SHORT: {
-				*(uint16_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_INT: {
-				*(int32_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(int32_t *)&ret_write[ret_byte_offset] = static_cast<int32_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_INT: {
-				*(uint32_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SINGLE_FLOAT: {
-				*(float *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(float *)&ret_write[ret_byte_offset] = static_cast<float>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_DOUBLE_FLOAT: {
 				*(double *)&ret_write[ret_byte_offset] = filtered_numbers[i];
 			} break;
 			case COMPONENT_TYPE_HALF_FLOAT: {
-				*(uint16_t *)&ret_write[ret_byte_offset] = Math::make_half_float(filtered_numbers[i]);
+				*(uint16_t *)&ret_write[ret_byte_offset] = Math::make_half_float(static_cast<float>(filtered_numbers[i]));
 			} break;
 			case COMPONENT_TYPE_SIGNED_LONG: {
 				// Note: This can potentially result in precision loss because int64_t can store some values that double can't.
-				*(int64_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(int64_t *)&ret_write[ret_byte_offset] = static_cast<int64_t>(filtered_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_LONG: {
 				// Note: This can potentially result in precision loss because uint64_t can store some values that double can't.
-				*(uint64_t *)&ret_write[ret_byte_offset] = filtered_numbers[i];
+				*(uint64_t *)&ret_write[ret_byte_offset] = static_cast<uint64_t>(filtered_numbers[i]);
 			} break;
 			default: {
 				ERR_FAIL_V_MSG(ret, "glTF export: Godot does not support writing glTF accessor components of type '" + itos(component_type) + "'.");
@@ -1373,31 +1374,31 @@ PackedByteArray GLTFAccessor::encode_ints_as_bytes(const PackedInt64Array &p_inp
 				ERR_FAIL_V_MSG(ret, "glTF export: Invalid component type 'NONE' for glTF accessor.");
 			} break;
 			case COMPONENT_TYPE_SIGNED_BYTE: {
-				*(int8_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(int8_t *)&ret_write[ret_byte_offset] = static_cast<int8_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_BYTE: {
-				*(uint8_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_SHORT: {
-				*(int16_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(int16_t *)&ret_write[ret_byte_offset] = static_cast<int16_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_SHORT: {
-				*(uint16_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_INT: {
-				*(int32_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(int32_t *)&ret_write[ret_byte_offset] = static_cast<int32_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_INT: {
-				*(uint32_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SINGLE_FLOAT: {
-				*(float *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(float *)&ret_write[ret_byte_offset] = static_cast<float>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_DOUBLE_FLOAT: {
-				*(double *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				*(double *)&ret_write[ret_byte_offset] = static_cast<double>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_HALF_FLOAT: {
-				*(uint16_t *)&ret_write[ret_byte_offset] = Math::make_half_float(p_input_numbers[i]);
+				*(uint16_t *)&ret_write[ret_byte_offset] = Math::make_half_float(static_cast<float>(p_input_numbers[i]));
 			} break;
 			case COMPONENT_TYPE_SIGNED_LONG: {
 				*(int64_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
@@ -1448,7 +1449,7 @@ GLTFAccessorIndex GLTFAccessor::store_accessor_data_into_state(const Ref<GLTFSta
 	set_buffer_view(buffer_view_index);
 	// Add the new accessor to the state, but check for duplicates first.
 	Vector<Ref<GLTFAccessor>> state_accessors = p_gltf_state->get_accessors();
-	const GLTFAccessorIndex accessor_count = state_accessors.size();
+	const GLTFAccessorIndex accessor_count = static_cast<GLTFAccessorIndex>(state_accessors.size());
 	for (GLTFAccessorIndex i = 0; i < accessor_count; i++) {
 		const Ref<GLTFAccessor> &existing_accessor = state_accessors[i];
 		if (is_equal_exact(existing_accessor)) {
@@ -1633,7 +1634,7 @@ GLTFAccessorIndex GLTFAccessor::encode_new_sparse_accessor_from_vec3s(const Ref<
 			base_ref_vec = p_base_reference_data[i];
 			displacement = vec - base_ref_vec;
 		}
-		if ((displacement * p_tolerance_multiplier).is_zero_approx()) {
+		if ((displacement * static_cast<real_t>(p_tolerance_multiplier)).is_zero_approx()) {
 			vec = base_ref_vec;
 		} else {
 			highest_index = i;
@@ -1683,7 +1684,7 @@ GLTFAccessorIndex GLTFAccessor::encode_new_sparse_accessor_from_vec3s(const Ref<
 		accessor->_calculate_min_and_max(filtered_numbers);
 		// Add the new accessor to the state, but check for duplicates first.
 		Vector<Ref<GLTFAccessor>> state_accessors = p_gltf_state->get_accessors();
-		const GLTFAccessorIndex accessor_count = state_accessors.size();
+		const GLTFAccessorIndex accessor_count = static_cast<GLTFAccessorIndex>(state_accessors.size());
 		for (GLTFAccessorIndex i = 0; i < accessor_count; i++) {
 			const Ref<GLTFAccessor> &existing_accessor = state_accessors[i];
 			if (accessor->is_equal_exact(existing_accessor)) {

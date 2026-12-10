@@ -35,18 +35,18 @@
 void CSGBrush::build_from_faces(const Vector<Vector3> &p_vertices, const Vector<Vector2> &p_uvs, const Vector<bool> &p_smooth, const Vector<Ref<Material>> &p_materials, const Vector<bool> &p_flip_faces) {
 	faces.clear();
 
-	int vc = p_vertices.size();
+	int64_t vc = p_vertices.size();
 
 	ERR_FAIL_COND((vc % 3) != 0);
 
 	const Vector3 *rv = p_vertices.ptr();
-	int uvc = p_uvs.size();
+	int64_t uvc = p_uvs.size();
 	const Vector2 *ruv = p_uvs.ptr();
-	int sc = p_smooth.size();
+	int64_t sc = p_smooth.size();
 	const bool *rs = p_smooth.ptr();
-	int mc = p_materials.size();
+	int64_t mc = p_materials.size();
 	const Ref<Material> *rm = p_materials.ptr();
-	int ic = p_flip_faces.size();
+	int64_t ic = p_flip_faces.size();
 	const bool *ri = p_flip_faces.ptr();
 
 	HashMap<Ref<Material>, int> material_map;

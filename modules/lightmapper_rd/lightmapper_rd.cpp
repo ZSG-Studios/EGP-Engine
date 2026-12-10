@@ -308,7 +308,7 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 		MeshInstance &mi = mesh_instances.write[m_i];
 		Size2i s = Size2i(mi.data.albedo_on_uv2->get_width(), mi.data.albedo_on_uv2->get_height());
 		sizes.push_back(s);
-		largest_mesh_lightmap_size = largest_mesh_lightmap_size.max(s + Size2i(2, 2).maxi(p_denoiser_range) * p_supersampling_factor);
+		largest_mesh_lightmap_size = largest_mesh_lightmap_size.max(s + Size2i(2, 2).maxi(p_denoiser_range) * static_cast<int32_t>(p_supersampling_factor));
 	}
 
 	const int min_atlas_size = MAX(
@@ -321,7 +321,7 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 	}
 
 	if (p_step_function) {
-		if (p_step_function(0.1, RTR("Determining optimal atlas size"), p_bake_userdata, true)) {
+		if (p_step_function(0.1f, RTR("Determining optimal atlas size"), p_bake_userdata, true)) {
 			return BAKE_ERROR_USER_ABORTED;
 		}
 	}
@@ -343,7 +343,7 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 			// Add padding between lightmaps.
 			// Scale the padding if the lightmap will be downsampled at the end of the baking process
 			// Otherwise the padding would be insufficient.
-			source_sizes.write[i] = sizes[i] + Vector2i(2, 2).maxi(p_denoiser_range) * p_supersampling_factor;
+			source_sizes.write[i] = sizes[i] + Vector2i(2, 2).maxi(p_denoiser_range) * static_cast<int32_t>(p_supersampling_factor);
 			source_indices.write[i] = i;
 		}
 		Vector<Vector3i> atlas_offsets;
@@ -403,7 +403,7 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 	emission_images.resize(atlas_slices);
 
 	if (p_step_function) {
-		if (p_step_function(0.2, RTR("Blitting albedo and emission"), p_bake_userdata, true)) {
+		if (p_step_function(0.2f, RTR("Blitting albedo and emission"), p_bake_userdata, true)) {
 			return BAKE_ERROR_USER_ABORTED;
 		}
 	}
@@ -452,15 +452,15 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 
 	for (int m_i = 0; m_i < mesh_instances.size(); m_i++) {
 		if (p_step_function) {
-			float p = float(m_i + 1) / MAX(1, mesh_instances.size()) * 0.1;
-			p_step_function(0.3 + p, vformat(RTR("Plotting mesh into acceleration structure %d/%d"), m_i + 1, mesh_instances.size()), p_bake_userdata, false);
+			float p = static_cast<float>(float(m_i + 1) / MAX(1, mesh_instances.size()) * 0.1);
+			p_step_function(static_cast<float>(0.3 + p), vformat(RTR("Plotting mesh into acceleration structure %d/%d"), m_i + 1, mesh_instances.size()), p_bake_userdata, false);
 		}
 
 		HashMap<Edge, EdgeUV2, EdgeHash> edges;
 
 		MeshInstance &mi = mesh_instances.write[m_i];
 
-		Vector2 uv_scale = Vector2(mi.data.albedo_on_uv2->get_width(), mi.data.albedo_on_uv2->get_height()) / Vector2(atlas_size);
+		Vector2 uv_scale = Vector2(static_cast<real_t>(mi.data.albedo_on_uv2->get_width()), static_cast<real_t>(mi.data.albedo_on_uv2->get_height())) / Vector2(atlas_size);
 		Vector2 uv_offset = Vector2(mi.offset) / Vector2(atlas_size);
 		if (m_i == 0) {
 			bounds.position = mi.data.points[0];
@@ -548,9 +548,9 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 			t.min_bounds[0] = taabb.position.x;
 			t.min_bounds[1] = taabb.position.y;
 			t.min_bounds[2] = taabb.position.z;
-			t.max_bounds[0] = taabb.position.x + MAX(taabb.size.x, 0.0001);
-			t.max_bounds[1] = taabb.position.y + MAX(taabb.size.y, 0.0001);
-			t.max_bounds[2] = taabb.position.z + MAX(taabb.size.z, 0.0001);
+			t.max_bounds[0] = static_cast<float>(taabb.position.x + MAX(taabb.size.x, 0.0001));
+			t.max_bounds[1] = static_cast<float>(taabb.position.y + MAX(taabb.size.y, 0.0001));
+			t.max_bounds[2] = static_cast<float>(taabb.position.z + MAX(taabb.size.z, 0.0001));
 
 			t.cull_mode = RSE::CULL_MODE_BACK;
 
@@ -569,13 +569,13 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 		Vector3 pp(p_probe_positions[i].position[0], p_probe_positions[i].position[1], p_probe_positions[i].position[2]);
 		bounds.expand_to(pp);
 	}
-	bounds.grow_by(0.1); //grow a bit to avoid numerical error
+	bounds.grow_by(real_t(0.1)); //grow a bit to avoid numerical error
 
 	triangles.sort(); //sort by slice
 	seams.sort();
 
 	if (p_step_function) {
-		p_step_function(0.4, RTR("Optimizing acceleration structure"), p_bake_userdata, true);
+		p_step_function(0.4f, RTR("Optimizing acceleration structure"), p_bake_userdata, true);
 	}
 
 	//fill list of triangles in grid
@@ -678,7 +678,7 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 
 		triangle_buffer = rd->storage_buffer_create(triangles.size() * sizeof(Triangle), triangles.span().reinterpret<uint8_t>());
 
-		r_triangle_indices_buffer = rd->storage_buffer_create(triangle_indices.size() * sizeof(uint32_t), triangle_indices.span().reinterpret<uint8_t>());
+		r_triangle_indices_buffer = rd->storage_buffer_create(static_cast<uint32_t>(triangle_indices.size() * sizeof(uint32_t)), triangle_indices.span().reinterpret<uint8_t>());
 
 		r_cluster_indices_buffer = rd->storage_buffer_create(cluster_indices.size() * sizeof(uint32_t), cluster_indices.span().reinterpret<uint8_t>());
 
@@ -687,17 +687,17 @@ void LightmapperRD::_create_acceleration_structures(RenderingDevice *rd, Size2i 
 		// Even when there are no lights, the buffer must exist.
 		static const Light empty_lights[1];
 		Span<uint8_t> lb = (lights.is_empty() ? Span(empty_lights) : lights.span()).reinterpret<uint8_t>();
-		lights_buffer = rd->storage_buffer_create(lb.size(), lb);
+		lights_buffer = rd->storage_buffer_create(static_cast<uint32_t>(lb.size()), lb);
 
 		// Even when there are no seams, the buffer must exist.
 		static const Vector2i empty_seams[2] = {};
 		Span<uint8_t> sb = (seam_buffer_vec.is_empty() ? Span(empty_seams) : seam_buffer_vec.span()).reinterpret<uint8_t>();
-		seams_buffer = rd->storage_buffer_create(sb.size(), sb);
+		seams_buffer = rd->storage_buffer_create(static_cast<uint32_t>(sb.size()), sb);
 
 		// Even when there are no probes, the buffer must exist.
 		static const Probe empty_probes[1];
 		Span<uint8_t> pb = (p_probe_positions.is_empty() ? Span(empty_probes) : p_probe_positions.span()).reinterpret<uint8_t>();
-		probe_positions_buffer = rd->storage_buffer_create(pb.size(), pb);
+		probe_positions_buffer = rd->storage_buffer_create(static_cast<uint32_t>(pb.size()), pb);
 	}
 
 	{ //grid
@@ -754,16 +754,16 @@ void LightmapperRD::_raster_geometry(RenderingDevice *rd, Size2i atlas_size, int
 
 	for (int i = 0; i < atlas_slices; i++) {
 		RasterPushConstant raster_push_constant;
-		raster_push_constant.atlas_size[0] = atlas_size.x;
-		raster_push_constant.atlas_size[1] = atlas_size.y;
+		raster_push_constant.atlas_size[0] = static_cast<float>(atlas_size.x);
+		raster_push_constant.atlas_size[1] = static_cast<float>(atlas_size.y);
 		raster_push_constant.base_triangle = triangle_offset;
 		raster_push_constant.to_cell_offset[0] = bounds.position.x;
 		raster_push_constant.to_cell_offset[1] = bounds.position.y;
 		raster_push_constant.to_cell_offset[2] = bounds.position.z;
 		raster_push_constant.bias = p_bias;
-		raster_push_constant.to_cell_size[0] = (1.0 / bounds.size.x) * float(grid_size);
-		raster_push_constant.to_cell_size[1] = (1.0 / bounds.size.y) * float(grid_size);
-		raster_push_constant.to_cell_size[2] = (1.0 / bounds.size.z) * float(grid_size);
+		raster_push_constant.to_cell_size[0] = static_cast<float>((1.0 / bounds.size.x) * float(grid_size));
+		raster_push_constant.to_cell_size[1] = static_cast<float>((1.0 / bounds.size.y) * float(grid_size));
+		raster_push_constant.to_cell_size[2] = static_cast<float>((1.0 / bounds.size.z) * float(grid_size));
 		raster_push_constant.grid_size[0] = grid_size;
 		raster_push_constant.grid_size[1] = grid_size;
 		raster_push_constant.grid_size[2] = grid_size;
@@ -904,21 +904,22 @@ Ref<Image> LightmapperRD::_read_pfm(const String &p_name, bool p_shadowmask) {
 
 	Vector<String> new_size = file->get_line().split(" ");
 	ERR_FAIL_COND_V(new_size.size() != 2, Ref<Image>());
-	int new_width = new_size[0].to_int();
-	int new_height = new_size[1].to_int();
+	int64_t new_width = new_size[0].to_int();
+	int64_t new_height = new_size[1].to_int();
+	ERR_FAIL_COND_V(new_width <= 0 || new_width > Image::MAX_WIDTH || new_height <= 0 || new_height > Image::MAX_HEIGHT, Ref<Image>());
 
-	float endian = file->get_line().to_float();
+	float endian = static_cast<float>(file->get_line().to_float());
 	Vector<uint8_t> new_data = file->get_buffer(file->get_length() - file->get_position());
 	file->close();
 
 	if (unlikely(endian > 0.0)) {
-		uint32_t count = new_data.size() / 4;
+		int64_t count = new_data.size() / 4;
 		uint32_t *dst = reinterpret_cast<uint32_t *>(new_data.ptrw());
-		for (uint32_t j = 0; j < count; j++) {
+		for (int64_t j = 0; j < count; j++) {
 			dst[j] = BSWAP32(dst[j]);
 		}
 	}
-	Ref<Image> img = Image::create_from_data(new_width, new_height, false, Image::FORMAT_RGBF, new_data);
+	Ref<Image> img = Image::create_from_data(static_cast<int>(new_width), static_cast<int>(new_height), false, Image::FORMAT_RGBF, new_data);
 	img->convert(p_shadowmask ? Image::FORMAT_RGBA8 : Image::FORMAT_RGBAH);
 	return img;
 }
@@ -975,10 +976,10 @@ LightmapperRD::BakeError LightmapperRD::_denoise_oidn(RenderingDevice *p_rd, RID
 			Vector<uint8_t> new_data = img->get_data();
 			img.unref(); // Avoid copy on write.
 
-			uint32_t count = old_data.size() / 2;
+			int64_t count = old_data.size() / 2;
 			const uint16_t *src = (const uint16_t *)old_data.ptr();
 			uint16_t *dst = (uint16_t *)new_data.ptrw();
-			for (uint32_t k = 0; k < count; k += 4) {
+			for (int64_t k = 0; k < count; k += 4) {
 				dst[k + 3] = src[k + 3];
 			}
 
@@ -1063,8 +1064,8 @@ LightmapperRD::BakeError LightmapperRD::_denoise(RenderingDevice *p_rd, Ref<RDSh
 		}
 		if (p_step_function) {
 			int percent = (s + 1) * 100 / p_atlas_slices;
-			float p = float(s) / p_atlas_slices * 0.1;
-			if (p_step_function(0.8 + p, vformat(RTR("Denoising %d%%"), percent), p_bake_userdata, false)) {
+			float p = static_cast<float>(float(s) / p_atlas_slices * 0.1);
+			if (p_step_function(static_cast<float>(0.8 + p), vformat(RTR("Denoising %d%%"), percent), p_bake_userdata, false)) {
 				return BAKE_ERROR_USER_ABORTED;
 			}
 		}
@@ -1139,7 +1140,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	Vector<Ref<Image>> albedo_images;
 	Vector<Ref<Image>> emission_images;
 
-	const int device_max_texture_size = rd->limit_get(RD::LIMIT_MAX_TEXTURE_SIZE_2D);
+	const int device_max_texture_size = static_cast<int>(rd->limit_get(RD::LIMIT_MAX_TEXTURE_SIZE_2D));
 	BakeError bake_error = _blit_meshes_into_atlas(p_max_texture_size, device_max_texture_size, p_denoiser_range, albedo_images, emission_images, bounds, atlas_size, atlas_slices, p_supersampling_factor, p_step_function, p_bake_userdata);
 	if (bake_error != BAKE_OK) {
 		memdelete(rd);
@@ -1376,10 +1377,10 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	bake_parameters.to_cell_offset[1] = bounds.position.y;
 	bake_parameters.to_cell_offset[2] = bounds.position.z;
 	bake_parameters.grid_size = grid_size;
-	bake_parameters.to_cell_size[0] = (1.0 / bounds.size.x) * float(grid_size);
-	bake_parameters.to_cell_size[1] = (1.0 / bounds.size.y) * float(grid_size);
-	bake_parameters.to_cell_size[2] = (1.0 / bounds.size.z) * float(grid_size);
-	bake_parameters.light_count = lights.size();
+	bake_parameters.to_cell_size[0] = static_cast<float>((1.0 / bounds.size.x) * float(grid_size));
+	bake_parameters.to_cell_size[1] = static_cast<float>((1.0 / bounds.size.y) * float(grid_size));
+	bake_parameters.to_cell_size[2] = static_cast<float>((1.0 / bounds.size.z) * float(grid_size));
+	bake_parameters.light_count = static_cast<uint32_t>(lights.size());
 	bake_parameters.env_transform[0] = p_environment_transform.rows[0][0];
 	bake_parameters.env_transform[1] = p_environment_transform.rows[1][0];
 	bake_parameters.env_transform[2] = p_environment_transform.rows[2][0];
@@ -1406,7 +1407,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	rd->buffer_update(bake_parameters_buffer, 0, sizeof(BakeParameters), &bake_parameters);
 
 	if (p_step_function) {
-		if (p_step_function(0.47, RTR("Preparing shaders"), p_bake_userdata, true)) {
+		if (p_step_function(0.47f, RTR("Preparing shaders"), p_bake_userdata, true)) {
 			FREE_TEXTURES
 			FREE_BUFFERS
 			memdelete(rd);
@@ -1664,7 +1665,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	rd->sync();
 
 	if (p_step_function) {
-		if (p_step_function(0.49, RTR("Un-occluding geometry"), p_bake_userdata, true)) {
+		if (p_step_function(0.49f, RTR("Un-occluding geometry"), p_bake_userdata, true)) {
 			FREE_TEXTURES
 			FREE_BUFFERS
 			FREE_RASTER_RESOURCES
@@ -1676,7 +1677,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	}
 
 	PushConstant push_constant;
-	push_constant.denoiser_range = p_use_denoiser ? p_denoiser_range : 1.0;
+	push_constant.denoiser_range = static_cast<uint32_t>(p_use_denoiser ? p_denoiser_range : 1.0);
 
 	/* UNOCCLUDE */
 	{
@@ -1845,8 +1846,8 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 					if (p_step_function) {
 						int total = (atlas_slices * x_regions * y_regions);
 						int percent = count * 100 / total;
-						float p = float(count) / total * 0.1;
-						if (p_step_function(0.5 + p, vformat(RTR("Plot direct lighting %d%%"), percent), p_bake_userdata, false)) {
+						float p = static_cast<float>(float(count) / total * 0.1);
+						if (p_step_function(static_cast<float>(0.5 + p), vformat(RTR("Plot direct lighting %d%%"), percent), p_bake_userdata, false)) {
 							FREE_TEXTURES
 							FREE_BUFFERS
 							FREE_RASTER_RESOURCES
@@ -1943,7 +1944,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 		int ray_iterations = Math::division_round_up((int32_t)push_constant.ray_count, max_rays);
 
 		if (p_step_function) {
-			if (p_step_function(0.6, RTR("Integrate indirect lighting"), p_bake_userdata, true)) {
+			if (p_step_function(0.6f, RTR("Integrate indirect lighting"), p_bake_userdata, true)) {
 				FREE_TEXTURES
 				FREE_BUFFERS
 				FREE_RASTER_RESOURCES
@@ -1989,8 +1990,8 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 						if (p_step_function) {
 							int total = (atlas_slices * x_regions * y_regions * ray_iterations);
 							int percent = count * 100 / total;
-							float p = float(count) / total * 0.1;
-							if (p_step_function(0.6 + p, vformat(RTR("Integrate indirect lighting %d%%"), percent), p_bake_userdata, false)) {
+							float p = static_cast<float>(float(count) / total * 0.1);
+							if (p_step_function(static_cast<float>(0.6 + p), vformat(RTR("Integrate indirect lighting %d%%"), percent), p_bake_userdata, false)) {
 								FREE_TEXTURES
 								FREE_BUFFERS
 								FREE_RASTER_RESOURCES
@@ -2011,10 +2012,10 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	RID light_probe_buffer;
 
 	if (probe_positions.size()) {
-		light_probe_buffer = rd->storage_buffer_create(sizeof(float) * 4 * 9 * probe_positions.size());
+		light_probe_buffer = rd->storage_buffer_create(static_cast<uint32_t>(sizeof(float) * 4 * 9 * probe_positions.size()));
 
 		if (p_step_function) {
-			if (p_step_function(0.7, RTR("Baking light probes"), p_bake_userdata, true)) {
+			if (p_step_function(0.7f, RTR("Baking light probes"), p_bake_userdata, true)) {
 				FREE_TEXTURES
 				FREE_BUFFERS
 				FREE_RASTER_RESOURCES
@@ -2078,7 +2079,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 		}
 
 		push_constant.ray_count = CLAMP(push_constant.ray_count, 16u, 8192u);
-		push_constant.probe_count = probe_positions.size();
+		push_constant.probe_count = static_cast<uint32_t>(probe_positions.size());
 
 		int max_rays = GLOBAL_GET("rendering/lightmapping/bake_performance/max_rays_per_probe_pass");
 		int ray_iterations = Math::division_round_up((int32_t)push_constant.ray_count, max_rays);
@@ -2100,8 +2101,8 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 
 			if (p_step_function) {
 				int percent = i * 100 / ray_iterations;
-				float p = float(i) / ray_iterations * 0.1;
-				if (p_step_function(0.7 + p, vformat(RTR("Integrating light probes %d%%"), percent), p_bake_userdata, false)) {
+				float p = static_cast<float>(float(i) / ray_iterations * 0.1);
+				if (p_step_function(static_cast<float>(0.7 + p), vformat(RTR("Integrating light probes %d%%"), percent), p_bake_userdata, false)) {
 					FREE_TEXTURES
 					FREE_BUFFERS
 					FREE_RASTER_RESOURCES
@@ -2130,7 +2131,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 
 	if (p_use_denoiser) {
 		if (p_step_function) {
-			if (p_step_function(0.8, RTR("Denoising"), p_bake_userdata, true)) {
+			if (p_step_function(0.8f, RTR("Denoising"), p_bake_userdata, true)) {
 				FREE_TEXTURES
 				FREE_BUFFERS
 				FREE_RASTER_RESOURCES
@@ -2235,7 +2236,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 	{
 		//pre copy
 		for (int i = 0; i < atlas_slices * (p_bake_sh ? 4 : 1); i++) {
-			rd->texture_copy(light_accum_tex, light_accum_tex2, Vector3(), Vector3(), Vector3(atlas_size.width, atlas_size.height, 1), 0, 0, i, i);
+			rd->texture_copy(light_accum_tex, light_accum_tex2, Vector3(), Vector3(), Vector3(static_cast<real_t>(atlas_size.width), static_cast<real_t>(atlas_size.height), 1), 0, 0, i, i);
 		}
 
 		Vector<RID> framebuffers;
@@ -2297,14 +2298,14 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 				const int uv_offset_count = 9;
 				static const Vector3 uv_offsets[uv_offset_count] = {
 					Vector3(0, 0, 0.5), //using zbuffer, so go inwards-outwards
-					Vector3(0, 1, 0.2),
-					Vector3(0, -1, 0.2),
-					Vector3(1, 0, 0.2),
-					Vector3(-1, 0, 0.2),
-					Vector3(-1, -1, 0.1),
-					Vector3(1, -1, 0.1),
-					Vector3(1, 1, 0.1),
-					Vector3(-1, 1, 0.1),
+					Vector3(0, 1, real_t(0.2)),
+					Vector3(0, -1, real_t(0.2)),
+					Vector3(1, 0, real_t(0.2)),
+					Vector3(-1, 0, real_t(0.2)),
+					Vector3(-1, -1, real_t(0.1)),
+					Vector3(1, -1, real_t(0.1)),
+					Vector3(1, 1, real_t(0.1)),
+					Vector3(-1, 1, real_t(0.1)),
 				};
 
 				/* step 1 use lines to blend the edges */
@@ -2359,7 +2360,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 #endif
 
 	if (p_step_function) {
-		p_step_function(0.9, RTR("Retrieving textures"), p_bake_userdata, true);
+		p_step_function(0.9f, RTR("Retrieving textures"), p_bake_userdata, true);
 	}
 
 	for (int i = 0; i < atlas_slices * (p_bake_sh ? 4 : 1); i++) {
@@ -2406,7 +2407,7 @@ LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_d
 }
 
 int LightmapperRD::get_bake_texture_count() const {
-	return lightmap_textures.size();
+	return static_cast<int>(lightmap_textures.size());
 }
 
 Ref<Image> LightmapperRD::get_bake_texture(int p_index) const {
@@ -2415,7 +2416,7 @@ Ref<Image> LightmapperRD::get_bake_texture(int p_index) const {
 }
 
 int LightmapperRD::get_shadowmask_texture_count() const {
-	return shadowmask_textures.size();
+	return static_cast<int>(shadowmask_textures.size());
 }
 
 Ref<Image> LightmapperRD::get_shadowmask_texture(int p_index) const {
@@ -2424,7 +2425,7 @@ Ref<Image> LightmapperRD::get_shadowmask_texture(int p_index) const {
 }
 
 int LightmapperRD::get_bake_mesh_count() const {
-	return mesh_instances.size();
+	return static_cast<int>(mesh_instances.size());
 }
 
 Variant LightmapperRD::get_bake_mesh_userdata(int p_index) const {
@@ -2435,9 +2436,9 @@ Variant LightmapperRD::get_bake_mesh_userdata(int p_index) const {
 Rect2 LightmapperRD::get_bake_mesh_uv_scale(int p_index) const {
 	ERR_FAIL_COND_V(lightmap_textures.is_empty(), Rect2());
 	Rect2 uv_ofs;
-	Vector2 atlas_size = Vector2(lightmap_textures[0]->get_width(), lightmap_textures[0]->get_height());
+	Vector2 atlas_size = Vector2(static_cast<real_t>(lightmap_textures[0]->get_width()), static_cast<real_t>(lightmap_textures[0]->get_height()));
 	uv_ofs.position = Vector2(mesh_instances[p_index].offset) / atlas_size;
-	uv_ofs.size = Vector2(mesh_instances[p_index].data.albedo_on_uv2->get_width(), mesh_instances[p_index].data.albedo_on_uv2->get_height()) / atlas_size;
+	uv_ofs.size = Vector2(static_cast<real_t>(mesh_instances[p_index].data.albedo_on_uv2->get_width()), static_cast<real_t>(mesh_instances[p_index].data.albedo_on_uv2->get_height())) / atlas_size;
 	return uv_ofs;
 }
 
@@ -2447,7 +2448,7 @@ int LightmapperRD::get_bake_mesh_texture_slice(int p_index) const {
 }
 
 int LightmapperRD::get_bake_probe_count() const {
-	return probe_positions.size();
+	return static_cast<int>(probe_positions.size());
 }
 
 Vector3 LightmapperRD::get_bake_probe_point(int p_probe) const {

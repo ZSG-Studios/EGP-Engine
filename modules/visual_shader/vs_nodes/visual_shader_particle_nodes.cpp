@@ -464,7 +464,7 @@ void VisualShaderNodeParticleMeshEmitter::_update_texture(const Vector<Vector2> 
 	if (p_array.is_empty()) {
 		image->initialize_data(1, 1, false, Image::Format::FORMAT_RGBF);
 	} else {
-		image->initialize_data(p_array.size(), 1, false, Image::Format::FORMAT_RGBF);
+		image->initialize_data(static_cast<int>(p_array.size()), 1, false, Image::Format::FORMAT_RGBF);
 	}
 
 	for (int i = 0; i < p_array.size(); i++) {
@@ -485,7 +485,7 @@ void VisualShaderNodeParticleMeshEmitter::_update_texture(const Vector<Vector3> 
 	if (p_array.is_empty()) {
 		image->initialize_data(1, 1, false, Image::Format::FORMAT_RGBF);
 	} else {
-		image->initialize_data(p_array.size(), 1, false, Image::Format::FORMAT_RGBF);
+		image->initialize_data(static_cast<int>(p_array.size()), 1, false, Image::Format::FORMAT_RGBF);
 	}
 
 	for (int i = 0; i < p_array.size(); i++) {
@@ -506,7 +506,7 @@ void VisualShaderNodeParticleMeshEmitter::_update_texture(const Vector<Color> &p
 	if (p_array.is_empty()) {
 		image->initialize_data(1, 1, false, Image::Format::FORMAT_RGBA8);
 	} else {
-		image->initialize_data(p_array.size(), 1, false, Image::Format::FORMAT_RGBA8);
+		image->initialize_data(static_cast<int>(p_array.size()), 1, false, Image::Format::FORMAT_RGBA8);
 	}
 
 	for (int i = 0; i < p_array.size(); i++) {
@@ -1157,7 +1157,7 @@ bool VisualShaderNodeParticleAccelerator::has_output_port_preview(int) const {
 VisualShaderNodeParticleAccelerator::VisualShaderNodeParticleAccelerator() {
 	set_input_port_default_value(0, Vector3(1, 1, 1));
 	set_input_port_default_value(1, 0.0);
-	set_input_port_default_value(2, Vector3(0, -9.8, 0));
+	set_input_port_default_value(2, Vector3(0, real_t(-9.8), 0));
 
 	simple_decl = false;
 }

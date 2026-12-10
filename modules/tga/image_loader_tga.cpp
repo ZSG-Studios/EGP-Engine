@@ -114,7 +114,7 @@ Error ImageLoaderTGA::convert_to_image(Ref<Image> p_image, const uint8_t *p_buff
 	} else {
 		y_start = height - 1;
 		y_step = -1;
-		y_end = -1;
+		y_end = UINT32_MAX;
 	}
 
 	if (origin == TGA_ORIGIN_TOP_LEFT || origin == TGA_ORIGIN_BOTTOM_LEFT) {
@@ -124,7 +124,7 @@ Error ImageLoaderTGA::convert_to_image(Ref<Image> p_image, const uint8_t *p_buff
 	} else {
 		x_start = width - 1;
 		x_step = -1;
-		x_end = -1;
+		x_end = UINT32_MAX;
 	}
 
 	Vector<uint8_t> image_data;

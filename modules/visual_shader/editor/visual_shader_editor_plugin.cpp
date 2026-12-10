@@ -99,19 +99,19 @@ struct FloatConstantDef {
 };
 
 static FloatConstantDef float_constant_defs[] = {
-	{ "E", Math::E, TTRC("E constant (2.718282). Represents the base of the natural logarithm.") },
-	{ "Epsilon", CMP_EPSILON, TTRC("Epsilon constant (0.00001). Smallest possible scalar number.") },
+	{ "E", static_cast<float>(Math::E), TTRC("E constant (2.718282). Represents the base of the natural logarithm.") },
+	{ "Epsilon", static_cast<float>(CMP_EPSILON), TTRC("Epsilon constant (0.00001). Smallest possible scalar number.") },
 	{ "Phi", 1.618034f, TTRC("Phi constant (1.618034). Golden ratio.") },
-	{ "Pi/4", Math::PI / 4, TTRC("Pi/4 constant (0.785398) or 45 degrees.") },
-	{ "Pi/2", Math::PI / 2, TTRC("Pi/2 constant (1.570796) or 90 degrees.") },
-	{ "Pi", Math::PI, TTRC("Pi constant (3.141593) or 180 degrees.") },
-	{ "Tau", Math::TAU, TTRC("Tau constant (6.283185) or 360 degrees.") },
-	{ "Sqrt2", Math::SQRT2, TTRC("Sqrt2 constant (1.414214). Square root of 2.") }
+	{ "Pi/4", static_cast<float>(Math::PI / 4), TTRC("Pi/4 constant (0.785398) or 45 degrees.") },
+	{ "Pi/2", static_cast<float>(Math::PI / 2), TTRC("Pi/2 constant (1.570796) or 90 degrees.") },
+	{ "Pi", static_cast<float>(Math::PI), TTRC("Pi constant (3.141593) or 180 degrees.") },
+	{ "Tau", static_cast<float>(Math::TAU), TTRC("Tau constant (6.283185) or 360 degrees.") },
+	{ "Sqrt2", static_cast<float>(Math::SQRT2), TTRC("Sqrt2 constant (1.414214). Square root of 2.") }
 };
 
 static const String vector_expanded_name[4] = { "red", "green", "blue", "alpha" };
 
-constexpr int MAX_FLOAT_CONST_DEFS = std_size(float_constant_defs);
+constexpr int MAX_FLOAT_CONST_DEFS = static_cast<int>(std_size(float_constant_defs));
 
 ///////////////////
 
@@ -188,7 +188,7 @@ VSRerouteNode::VSRerouteNode() {
 	add_child(slot_area);
 
 	// Lay the input and output ports on top of each other to create the illusion of a single port.
-	add_theme_constant_override("port_h_offset", size.width / 2);
+	add_theme_constant_override("port_h_offset", static_cast<int>(size.width / 2));
 }
 
 void VSRerouteNode::set_icon_opacity(float p_opacity) {
@@ -1104,7 +1104,7 @@ void VisualShaderGraphPlugin::add_node(VisualShader::Type p_type, int p_id, bool
 		node->add_theme_style_override("titlebar", sb_colored);
 
 		Ref<StyleBoxFlat> sb_colored_selected = editor->get_theme_stylebox("titlebar_selected", "GraphNode")->duplicate();
-		sb_colored_selected->set_bg_color(category_color[vsnode->get_category()].lightened(0.2));
+		sb_colored_selected->set_bg_color(category_color[vsnode->get_category()].lightened(0.2f));
 		node->add_theme_style_override("titlebar_selected", sb_colored_selected);
 	}
 
@@ -1164,7 +1164,7 @@ void VisualShaderGraphPlugin::add_node(VisualShader::Type p_type, int p_id, bool
 		frame_hint_label->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 		frame_hint_label->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 		frame_hint_label->set_text(TTR("Drag and drop nodes here to attach them."));
-		frame_hint_label->set_modulate(Color(1.0, 1.0, 1.0, 0.3));
+		frame_hint_label->set_modulate(Color(1.0, 1.0, 1.0, 0.3f));
 		graph_frame->set_autoshrink_enabled(frame_node->is_autoshrink_enabled());
 
 		if (frame_node->get_attached_nodes().is_empty()) {
@@ -1496,7 +1496,7 @@ void VisualShaderGraphPlugin::add_node(VisualShader::Type p_type, int p_id, bool
 		} else {
 			hb = memnew(HBoxContainer);
 		}
-		hb->add_theme_constant_override("separation", 7 * EDSCALE);
+		hb->add_theme_constant_override("separation", static_cast<int>(7 * EDSCALE));
 
 		// Default value button/property editor.
 		Variant default_value;
@@ -5062,8 +5062,8 @@ void VisualShaderEditor::_nodes_dragged() {
 void VisualShaderEditor::_connection_request(const String &p_from, int p_from_index, const String &p_to, int p_to_index) {
 	VisualShader::Type type = get_current_shader_type();
 
-	int from = p_from.to_int();
-	int to = p_to.to_int();
+	int from = static_cast<int>(p_from.to_int());
+	int to = static_cast<int>(p_to.to_int());
 	bool swap = last_to_node != -1 && Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL);
 
 	if (!edited_shader_graph->can_connect_nodes(from, p_from_index, to, p_to_index)) {
@@ -5113,8 +5113,8 @@ void VisualShaderEditor::_disconnection_request(const String &p_from, int p_from
 
 	VisualShader::Type type = get_current_shader_type();
 
-	int from = p_from.to_int();
-	int to = p_to.to_int();
+	int from = static_cast<int>(p_from.to_int());
+	int to = static_cast<int>(p_to.to_int());
 
 	last_to_node = to;
 	last_to_port = p_to_index;
@@ -5137,7 +5137,7 @@ void VisualShaderEditor::_connection_drag_ended() {
 }
 
 void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_slot, const Vector2 &) {
-	from_node = p_from.to_int();
+	from_node = static_cast<int>(p_from.to_int());
 	from_slot = p_from_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 	VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5149,7 +5149,7 @@ void VisualShaderEditor::_connection_to_empty(const String &p_from, int p_from_s
 }
 
 void VisualShaderEditor::_connection_from_empty(const String &p_to, int p_to_slot, const Vector2 &) {
-	to_node = p_to.to_int();
+	to_node = static_cast<int>(p_to.to_int());
 	to_slot = p_to_slot;
 	VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 	VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
@@ -5170,7 +5170,7 @@ bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &, Ref<Gra
 	for (Node *child : graph->iterate_children()) {
 		GraphNode *graph_node = Object::cast_to<GraphNode>(child);
 		if (graph_node && graph_node->is_selected()) {
-			selected_node_id = String(graph_node->get_name()).to_int();
+			selected_node_id = static_cast<int>(String(graph_node->get_name()).to_int());
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(selected_node_id);
 			if (!vsnode->is_deletable()) {
 				continue;
@@ -5202,8 +5202,8 @@ bool VisualShaderEditor::_check_node_drop_on_connection(const Vector2 &, Ref<Gra
 		return false;
 	}
 
-	VisualShaderNode::PortType original_port_type_from = edited_shader_graph->get_node(String(intersecting_connection->from_node).to_int())->get_output_port_type(intersecting_connection->from_port);
-	VisualShaderNode::PortType original_port_type_to = edited_shader_graph->get_node(String(intersecting_connection->to_node).to_int())->get_input_port_type(intersecting_connection->to_port);
+	VisualShaderNode::PortType original_port_type_from = edited_shader_graph->get_node(static_cast<int>(String(intersecting_connection->from_node).to_int()))->get_output_port_type(intersecting_connection->from_port);
+	VisualShaderNode::PortType original_port_type_to = edited_shader_graph->get_node(static_cast<int>(String(intersecting_connection->to_node).to_int()))->get_input_port_type(intersecting_connection->to_port);
 
 	Ref<VisualShaderNodeReroute> reroute_node = selected_vsnode;
 
@@ -5644,7 +5644,7 @@ void VisualShaderEditor::_detach_nodes_from_frame_request() {
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *gn = Object::cast_to<GraphElement>(child);
 		if (gn) {
-			int id = String(gn->get_name()).to_int();
+			int id = static_cast<int>(String(gn->get_name()).to_int());
 			if (gn->is_selected()) {
 				to_detach_node_ids.push_back(id);
 			}
@@ -5686,15 +5686,15 @@ void VisualShaderEditor::_delete_nodes_request(const TypedArray<StringName> &p_n
 				continue;
 			}
 
-			int id = String(graph_element->get_name()).to_int();
+			int id = static_cast<int>(String(graph_element->get_name()).to_int());
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 			if (vsnode->is_deletable() && graph_element->is_selected()) {
-				to_erase.push_back(graph_element->get_name().string().to_int());
+				to_erase.push_back(static_cast<int>(graph_element->get_name().string().to_int()));
 			}
 		}
 	} else {
 		for (int i = 0; i < p_nodes.size(); i++) {
-			int id = p_nodes[i].operator String().to_int();
+			int id = static_cast<int>(p_nodes[i].operator String().to_int());
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 			if (vsnode->is_deletable()) {
 				to_erase.push_back(id);
@@ -5716,7 +5716,7 @@ void VisualShaderEditor::_node_selected(Object *p_node) {
 	GraphElement *graph_element = Object::cast_to<GraphElement>(p_node);
 	ERR_FAIL_NULL(graph_element);
 
-	int id = String(graph_element->get_name()).to_int();
+	int id = static_cast<int>(String(graph_element->get_name()).to_int());
 
 	Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 	ERR_FAIL_COND(vsnode.is_null());
@@ -5750,7 +5750,7 @@ void VisualShaderEditor::_graph_gui_input(const Ref<InputEvent> &p_event) {
 			if (!graph_element) {
 				continue;
 			}
-			int id = String(graph_element->get_name()).to_int();
+			int id = static_cast<int>(String(graph_element->get_name()).to_int());
 			Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(id);
 
 			if (!graph_element->is_selected()) {
@@ -6214,9 +6214,9 @@ void VisualShaderEditor::_node_changed(int) {
 void VisualShaderEditor::_nodes_linked_to_frame_request(const TypedArray<StringName> &p_nodes, const StringName &p_frame) {
 	Vector<int> node_ids;
 	for (int i = 0; i < p_nodes.size(); i++) {
-		node_ids.push_back(p_nodes[i].operator String().to_int());
+		node_ids.push_back(static_cast<int>(p_nodes[i].operator String().to_int()));
 	}
-	frame_node_id_to_link_to = p_frame.string().to_int();
+	frame_node_id_to_link_to = static_cast<int>(p_frame.string().to_int());
 	nodes_link_to_frame_buffer = node_ids;
 }
 
@@ -6225,7 +6225,7 @@ void VisualShaderEditor::_frame_rect_changed(const GraphFrame *p_frame, const Re
 		return;
 	}
 
-	int node_id = String(p_frame->get_name()).to_int();
+	int node_id = static_cast<int>(String(p_frame->get_name()).to_int());
 	Ref<VisualShaderNodeResizableBase> vsnode = edited_shader_graph->get_node(node_id);
 	if (vsnode.is_null()) {
 		return;
@@ -6332,7 +6332,7 @@ void VisualShaderEditor::_dup_copy_nodes(int, List<CopyItem> &r_items, List<Shad
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *graph_element = Object::cast_to<GraphElement>(child);
 		if (graph_element) {
-			int id = String(graph_element->get_name()).to_int();
+			int id = static_cast<int>(String(graph_element->get_name()).to_int());
 
 			Ref<VisualShaderNode> node = edited_shader_graph->get_node(id);
 			Ref<VisualShaderNodeOutput> output = node;
@@ -6520,7 +6520,7 @@ void VisualShaderEditor::_dup_paste_nodes(int p_type, List<CopyItem> &r_items, c
 	for (Node *child : graph->iterate_children()) {
 		GraphElement *graph_element = Object::cast_to<GraphElement>(child);
 		if (graph_element) {
-			int id = String(graph_element->get_name()).to_int();
+			int id = static_cast<int>(String(graph_element->get_name()).to_int());
 			if (added_set.has(id)) {
 				graph_element->set_selected(true);
 			} else {
@@ -6612,7 +6612,7 @@ String VisualShaderEditor::_gather_group_build_data(GroupBuildData &r_build_data
 			continue;
 		}
 
-		const int node_id = graph_element->get_name().string().to_int();
+		const int node_id = static_cast<int>(graph_element->get_name().string().to_int());
 		Ref<VisualShaderNode> vsnode = edited_shader_graph->get_node(node_id);
 		if (vsnode.is_null() || !vsnode->is_deletable()) {
 			continue;
@@ -6746,7 +6746,7 @@ Ref<VisualShaderGroup> VisualShaderEditor::_build_group(const GroupBuildData &p_
 		bounds = bounds.merge(_get_node_rect(id));
 	}
 	const Vector2 offset = -bounds.position + Vector2(io_nodes_margin, 0);
-	const real_t io_y = bounds.size.y * 0.5;
+	const real_t io_y = static_cast<real_t>(bounds.size.y * 0.5);
 
 	Ref<VisualShaderNodeGroupInput> group_input_node;
 	group_input_node.instantiate();
@@ -7200,9 +7200,9 @@ void VisualShaderEditor::_member_create() {
 	if (item != nullptr && item->has_meta("id")) {
 		int idx = members->get_selected()->get_meta("id");
 		if (connection_node_insert_requested) {
-			from_node = String(clicked_connection->from_node).to_int();
+			from_node = static_cast<int>(String(clicked_connection->from_node).to_int());
 			from_slot = clicked_connection->from_port;
-			to_node = String(clicked_connection->to_node).to_int();
+			to_node = static_cast<int>(String(clicked_connection->to_node).to_int());
 			to_slot = clicked_connection->to_port;
 
 			connection_node_insert_requested = false;
@@ -7453,11 +7453,11 @@ void VisualShaderEditor::_connection_menu_id_pressed(int p_idx) {
 		case ConnectionMenuOptions::INSERT_NEW_NODE: {
 			VisualShaderNode::PortType input_port_type = VisualShaderNode::PORT_TYPE_MAX;
 			VisualShaderNode::PortType output_port_type = VisualShaderNode::PORT_TYPE_MAX;
-			Ref<VisualShaderNode> node1 = edited_shader_graph->get_node(String(clicked_connection->from_node).to_int());
+			Ref<VisualShaderNode> node1 = edited_shader_graph->get_node(static_cast<int>(String(clicked_connection->from_node).to_int()));
 			if (node1.is_valid()) {
 				output_port_type = node1->get_output_port_type(from_slot);
 			}
-			Ref<VisualShaderNode> node2 = edited_shader_graph->get_node(String(clicked_connection->to_node).to_int());
+			Ref<VisualShaderNode> node2 = edited_shader_graph->get_node(static_cast<int>(String(clicked_connection->to_node).to_int()));
 			if (node2.is_valid()) {
 				input_port_type = node2->get_input_port_type(to_slot);
 			}
@@ -7466,9 +7466,9 @@ void VisualShaderEditor::_connection_menu_id_pressed(int p_idx) {
 			_show_members_dialog(true, input_port_type, output_port_type);
 		} break;
 		case ConnectionMenuOptions::INSERT_NEW_REROUTE: {
-			from_node = String(clicked_connection->from_node).to_int();
+			from_node = static_cast<int>(String(clicked_connection->from_node).to_int());
 			from_slot = clicked_connection->from_port;
-			to_node = String(clicked_connection->to_node).to_int();
+			to_node = static_cast<int>(String(clicked_connection->to_node).to_int());
 			to_slot = clicked_connection->to_port;
 
 			// Manual offset to place the port exactly at the mouse position.
@@ -8640,7 +8640,7 @@ VisualShaderEditor::VisualShaderEditor() {
 
 	add_options.push_back(AddOption("BoxEmitter", "Particles/Emitters", "VisualShaderNodeParticleBoxEmitter", "", {}, VisualShaderNode::PORT_TYPE_VECTOR_3D, TYPE_FLAGS_EMIT, Shader::MODE_PARTICLES));
 
-	mesh_emitter_option_idx = add_options.size();
+	mesh_emitter_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("MeshEmitter", "Particles/Emitters", "VisualShaderNodeParticleMeshEmitter", "", {}, VisualShaderNode::PORT_TYPE_VECTOR_3D, TYPE_FLAGS_EMIT, Shader::MODE_PARTICLES));
 
 	add_options.push_back(AddOption("RingEmitter", "Particles/Emitters", "VisualShaderNodeParticleRingEmitter", "", {}, VisualShaderNode::PORT_TYPE_VECTOR_3D, TYPE_FLAGS_EMIT, Shader::MODE_PARTICLES));
@@ -8768,22 +8768,22 @@ VisualShaderEditor::VisualShaderEditor() {
 	add_options.push_back(AddOption("UVFunc", "Textures/Common", "VisualShaderNodeUVFunc", TTR("Function to be applied on texture coordinates."), {}, VisualShaderNode::PORT_TYPE_VECTOR_2D));
 	add_options.push_back(AddOption("UVPolarCoord", "Textures/Common", "VisualShaderNodeUVPolarCoord", TTR("Polar coordinates conversion applied on texture coordinates."), {}, VisualShaderNode::PORT_TYPE_VECTOR_2D));
 
-	cubemap_node_option_idx = add_options.size();
+	cubemap_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("CubeMap", "Textures/Functions", "VisualShaderNodeCubemap", TTR("Perform the cubic texture lookup."), {}, VisualShaderNode::PORT_TYPE_VECTOR_4D));
-	curve_node_option_idx = add_options.size();
+	curve_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("CurveTexture", "Textures/Functions", "VisualShaderNodeCurveTexture", TTR("Perform the curve texture lookup."), {}, VisualShaderNode::PORT_TYPE_SCALAR));
-	curve_xyz_node_option_idx = add_options.size();
+	curve_xyz_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("CurveXYZTexture", "Textures/Functions", "VisualShaderNodeCurveXYZTexture", TTR("Perform the three components curve texture lookup."), {}, VisualShaderNode::PORT_TYPE_VECTOR_3D));
 	add_options.push_back(AddOption("LinearSceneDepth", "Textures/Functions", "VisualShaderNodeLinearSceneDepth", TTR("Returns the depth value obtained from the depth prepass in a linear space."), {}, VisualShaderNode::PORT_TYPE_SCALAR, TYPE_FLAGS_FRAGMENT, Shader::MODE_SPATIAL));
-	texture2d_node_option_idx = add_options.size();
+	texture2d_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("WorldPositionFromDepth", "Textures/Functions", "VisualShaderNodeWorldPositionFromDepth", TTR("Reconstructs the World Position of the Node from the depth texture."), {}, VisualShaderNode::PORT_TYPE_VECTOR_3D, TYPE_FLAGS_FRAGMENT, Shader::MODE_SPATIAL));
-	texture2d_node_option_idx = add_options.size();
+	texture2d_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("ScreenNormalWorldSpace", "Textures/Functions", "VisualShaderNodeScreenNormalWorldSpace", TTR("Unpacks the Screen Normal Texture in World Space."), {}, VisualShaderNode::PORT_TYPE_VECTOR_3D, TYPE_FLAGS_FRAGMENT, Shader::MODE_SPATIAL));
-	texture2d_node_option_idx = add_options.size();
+	texture2d_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("Texture2D", "Textures/Functions", "VisualShaderNodeTexture", TTR("Perform the 2D texture lookup."), {}, VisualShaderNode::PORT_TYPE_VECTOR_4D));
-	texture2d_array_node_option_idx = add_options.size();
+	texture2d_array_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("Texture2DArray", "Textures/Functions", "VisualShaderNodeTexture2DArray", TTR("Perform the 2D-array texture lookup."), {}, VisualShaderNode::PORT_TYPE_VECTOR_4D));
-	texture3d_node_option_idx = add_options.size();
+	texture3d_node_option_idx = static_cast<int>(add_options.size());
 	add_options.push_back(AddOption("Texture3D", "Textures/Functions", "VisualShaderNodeTexture3D", TTR("Perform the 3D texture lookup."), {}, VisualShaderNode::PORT_TYPE_VECTOR_4D));
 	add_options.push_back(AddOption("UVPanning", "Textures/Functions", "VisualShaderNodeUVFunc", TTR("Apply panning function on texture coordinates."), { VisualShaderNodeUVFunc::FUNC_PANNING }, VisualShaderNode::PORT_TYPE_VECTOR_2D));
 	add_options.push_back(AddOption("UVScaling", "Textures/Functions", "VisualShaderNodeUVFunc", TTR("Apply scaling function on texture coordinates."), { VisualShaderNodeUVFunc::FUNC_SCALING }, VisualShaderNode::PORT_TYPE_VECTOR_2D));
@@ -9053,7 +9053,7 @@ VisualShaderEditor::VisualShaderEditor() {
 	add_options.push_back(AddOption("VaryingSetter", "Special", "VisualShaderNodeVaryingSetter", TTR("Set varying parameter."), {}, -1, TYPE_FLAGS_VERTEX | TYPE_FLAGS_FRAGMENT, Shader::MODE_CANVAS_ITEM));
 	add_options.push_back(AddOption("Reroute", "Special", "VisualShaderNodeReroute", TTR("Reroute connections freely, can be used to connect multiple input ports to single output port.")));
 
-	custom_node_option_idx = add_options.size();
+	custom_node_option_idx = static_cast<int>(add_options.size());
 
 	/////////////////////////////////////////////////////////////////////
 
@@ -9682,7 +9682,7 @@ void VisualShaderNodePortPreview::setup(VisualShaderEditor *p_editor, Ref<Shader
 
 Size2 VisualShaderNodePortPreview::get_minimum_size() const {
 	int port_preview_size = EDITOR_GET("editors/visual_editors/visual_shader/port_preview_size");
-	return Size2(port_preview_size, port_preview_size) * EDSCALE;
+	return Size2(static_cast<real_t>(port_preview_size), static_cast<real_t>(port_preview_size)) * EDSCALE;
 }
 
 void VisualShaderNodePortPreview::_notification(int p_what) {

@@ -132,7 +132,7 @@ bool xatlas_mesh_lightmap_unwrap_callback(float p_texel_size, const float *p_ver
 		pack_options.padding = 1;
 		pack_options.maxChartSize = 4094; // Lightmap atlassing needs 2 for padding between meshes, so 4096-2
 		pack_options.blockAlign = true;
-		pack_options.texelsPerUnit = 1.0 / p_texel_size;
+		pack_options.texelsPerUnit = static_cast<float>(1.0 / p_texel_size);
 
 		xatlas::Atlas *atlas = xatlas::Create();
 
@@ -144,8 +144,8 @@ bool xatlas_mesh_lightmap_unwrap_callback(float p_texel_size, const float *p_ver
 		*r_size_hint_x = atlas->width;
 		*r_size_hint_y = atlas->height;
 
-		float w = *r_size_hint_x;
-		float h = *r_size_hint_y;
+		float w = static_cast<float>(*r_size_hint_x);
+		float h = static_cast<float>(*r_size_hint_y);
 
 		if (w == 0 || h == 0) {
 			xatlas::Destroy(atlas);

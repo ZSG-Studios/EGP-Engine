@@ -216,7 +216,7 @@ NodePath GLTFNode::get_scene_node_path(Ref<GLTFState> p_state, bool p_handle_ske
 	Vector<StringName> path;
 	Vector<StringName> subpath;
 	Ref<GLTFNode> current_gltf_node = this;
-	const int gltf_node_count = p_state->nodes.size();
+	const int64_t gltf_node_count = p_state->nodes.size();
 	if (p_handle_skeletons && skeleton != -1) {
 		// Special case for skeleton nodes, skip all bones so that the path is to the Skeleton3D node.
 		// A path that would otherwise be `A/B/C/Bone1/Bone2/Bone3` becomes `A/B/C/Skeleton3D:Bone3`.

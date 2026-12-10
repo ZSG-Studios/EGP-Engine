@@ -1189,7 +1189,7 @@ void godotsharp_packed_byte_array_compress(const PackedByteArray *p_src, int p_m
 	if (p_src->size() > 0) {
 		Compression::Mode mode = (Compression::Mode)(p_mode);
 		r_dst->resize(Compression::get_max_compressed_buffer_size(p_src->size(), mode));
-		int result = Compression::compress(r_dst->ptrw(), p_src->ptr(), p_src->size(), mode);
+		int64_t result = Compression::compress(r_dst->ptrw(), p_src->ptr(), p_src->size(), mode);
 
 		result = result >= 0 ? result : 0;
 		r_dst->resize(result);
@@ -1208,7 +1208,7 @@ void godotsharp_packed_byte_array_decompress(const PackedByteArray *p_src, int64
 	}
 
 	r_dst->resize(buffer_size);
-	int result = Compression::decompress(r_dst->ptrw(), buffer_size, p_src->ptr(), p_src->size(), mode);
+	int64_t result = Compression::decompress(r_dst->ptrw(), buffer_size, p_src->ptr(), p_src->size(), mode);
 
 	result = result >= 0 ? result : 0;
 	r_dst->resize(result);
@@ -1533,7 +1533,7 @@ void godotsharp_var_to_bytes(const godot_variant *p_var, bool p_full_objects, go
 void godotsharp_bytes_to_var(const godot_packed_array *p_bytes, bool p_allow_objects, godot_variant *r_ret) {
 	const PackedByteArray *bytes = reinterpret_cast<const PackedByteArray *>(p_bytes);
 	Variant ret;
-	Error err = decode_variant(ret, bytes->ptr(), bytes->size(), nullptr, p_allow_objects);
+	Error err = bytes->size() > INT32_MAX ? ERR_INVALID_DATA : decode_variant(ret, bytes->ptr(), static_cast<int>(bytes->size()), nullptr, p_allow_objects);
 	if (err != OK) {
 		ret = RTR("Not enough bytes for decoding bytes, or invalid format.");
 	}

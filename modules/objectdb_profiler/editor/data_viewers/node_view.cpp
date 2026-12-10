@@ -77,7 +77,7 @@ void SnapshotNodeView::show_snapshot(GameStateSnapshot *p_data, GameStateSnapsho
 	main_tree.filter_bar->apply();
 	if (diff_tree.filter_bar) {
 		diff_tree.filter_bar->apply();
-		diff_sides->set_split_offset(diff_sides->get_size().x * 0.5);
+		diff_sides->set_split_offset(static_cast<int>(diff_sides->get_size().x * 0.5));
 	}
 
 	choose_object_menu = memnew(PopupMenu);
@@ -103,7 +103,7 @@ NodeTreeElements SnapshotNodeView::_make_node_tree(const String &p_tree_name) {
 	elements.tree->set_column_title(0, p_tree_name);
 	elements.tree->set_column_expand(0, true);
 	elements.tree->set_column_clip_content(0, false);
-	elements.tree->set_column_custom_minimum_width(0, 150 * EDSCALE);
+	elements.tree->set_column_custom_minimum_width(0, static_cast<int>(150 * EDSCALE));
 	elements.tree->set_theme_type_variation("TreeSecondary");
 	elements.tree->connect(SceneStringName(item_selected), callable_mp(this, &SnapshotNodeView::_node_selected).bind(elements.tree));
 	elements.tree->set_h_size_flags(SizeFlags::SIZE_EXPAND_FILL);
@@ -207,9 +207,9 @@ TreeItem *SnapshotNodeView::_add_item_to_tree(Tree *p_tree, TreeItem *p_parent, 
 		item = p_tree->create_item(p_parent);
 
 		if (p_diff_group == DIFF_GROUP_ADDED) {
-			item->set_custom_bg_color(0, Color(0, 1, 0, 0.1));
+			item->set_custom_bg_color(0, Color(0, 1, 0, 0.1f));
 		} else if (p_diff_group == DIFF_GROUP_REMOVED) {
-			item->set_custom_bg_color(0, Color(1, 0, 0, 0.1));
+			item->set_custom_bg_color(0, Color(1, 0, 0, 0.1f));
 		}
 	}
 

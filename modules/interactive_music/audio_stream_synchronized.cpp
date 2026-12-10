@@ -144,7 +144,7 @@ int AudioStreamSynchronized::get_stream_count() const {
 void AudioStreamSynchronized::_validate_property(PropertyInfo &property) const {
 	String prop = property.name;
 	if (prop != "stream_count" && prop.begins_with("stream_")) {
-		int stream = prop.get_slicec('/', 0).get_slicec('_', 1).to_int();
+		int64_t stream = prop.get_slicec('/', 0).get_slicec('_', 1).to_int();
 		if (stream >= stream_count) {
 			property.usage = PROPERTY_USAGE_INTERNAL;
 		}
@@ -264,7 +264,7 @@ void AudioStreamPlaybackSynchronized::tag_used_streams() {
 	if (active) {
 		for (int i = 0; i < stream->stream_count; i++) {
 			if (playback[i].is_valid() && playback[i]->is_playing()) {
-				stream->audio_streams[i]->tag_used(playback[i]->get_playback_position());
+				stream->audio_streams[i]->tag_used(static_cast<float>(playback[i]->get_playback_position()));
 			}
 		}
 		stream->tag_used(0);
@@ -291,7 +291,7 @@ double AudioStreamPlaybackSynchronized::get_playback_position() const {
 	bool pos_found = false;
 	for (int i = 0; i < stream->stream_count; i++) {
 		if (playback[i].is_valid() && playback[i]->is_playing()) {
-			float pos = playback[i]->get_playback_position();
+			float pos = static_cast<float>(playback[i]->get_playback_position());
 			if (!pos_found || pos > max_pos) {
 				max_pos = pos;
 				pos_found = true;

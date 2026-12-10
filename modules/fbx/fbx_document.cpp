@@ -151,9 +151,9 @@ static Ref<Image> _get_decompressed_image(Ref<Texture2D> texture) {
 static Vector<Vector2> _decode_vertex_attrib_vec2(const ufbx_vertex_vec2 &p_attrib, const Vector<uint32_t> &p_indices) {
 	Vector<Vector2> ret;
 
-	int num_indices = p_indices.size();
+	int64_t num_indices = p_indices.size();
 	ret.resize(num_indices);
-	for (int i = 0; i < num_indices; i++) {
+	for (int64_t i = 0; i < num_indices; i++) {
 		ret.write[i] = _as_vec2(p_attrib[p_indices[i]]);
 	}
 	return ret;
@@ -162,9 +162,9 @@ static Vector<Vector2> _decode_vertex_attrib_vec2(const ufbx_vertex_vec2 &p_attr
 static Vector<Vector3> _decode_vertex_attrib_vec3(const ufbx_vertex_vec3 &p_attrib, const Vector<uint32_t> &p_indices) {
 	Vector<Vector3> ret;
 
-	int num_indices = p_indices.size();
+	int64_t num_indices = p_indices.size();
 	ret.resize(num_indices);
-	for (int i = 0; i < num_indices; i++) {
+	for (int64_t i = 0; i < num_indices; i++) {
 		ret.write[i] = FBXDocument::_as_vec3(p_attrib[p_indices[i]]);
 	}
 	return ret;
@@ -173,9 +173,9 @@ static Vector<Vector3> _decode_vertex_attrib_vec3(const ufbx_vertex_vec3 &p_attr
 static Vector<float> _decode_vertex_attrib_vec3_as_tangent(const ufbx_vertex_vec3 &p_attrib, const Vector<uint32_t> &p_indices) {
 	Vector<float> ret;
 
-	int num_indices = p_indices.size();
+	int64_t num_indices = p_indices.size();
 	ret.resize(num_indices * 4);
-	for (int i = 0; i < num_indices; i++) {
+	for (int64_t i = 0; i < num_indices; i++) {
 		Vector3 v = FBXDocument::_as_vec3(p_attrib[p_indices[i]]);
 		ret.write[i * 4 + 0] = v.x;
 		ret.write[i * 4 + 1] = v.y;
@@ -188,9 +188,9 @@ static Vector<float> _decode_vertex_attrib_vec3_as_tangent(const ufbx_vertex_vec
 static Vector<Color> _decode_vertex_attrib_color(const ufbx_vertex_vec4 &p_attrib, const Vector<uint32_t> &p_indices) {
 	Vector<Color> ret;
 
-	int num_indices = p_indices.size();
+	int64_t num_indices = p_indices.size();
 	ret.resize(num_indices);
-	for (int i = 0; i < num_indices; i++) {
+	for (int64_t i = 0; i < num_indices; i++) {
 		ret.write[i] = _as_color(p_attrib[p_indices[i]]);
 	}
 	return ret;
@@ -445,7 +445,7 @@ Error FBXDocument::_parse_nodes(Ref<FBXState> p_state) {
 Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 	ufbx_scene *fbx_scene = p_state->scene.get();
 
-	LocalVector<int> nodes_by_mesh_id;
+	LocalVector<int, size_t> nodes_by_mesh_id;
 	nodes_by_mesh_id.reserve(fbx_scene->meshes.count);
 	for (size_t i = 0; i < fbx_scene->meshes.count; i++) {
 		nodes_by_mesh_id.push_back(-1);
@@ -505,14 +505,15 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 					}
 					import_mesh->add_blend_shape(bs_name);
 					blend_weights.push_back(float(fbx_channel->weight));
-					blend_channels.push_back(float(fbx_channel->typed_id));
+					ERR_FAIL_COND_V(fbx_channel->typed_id > INT32_MAX, ERR_PARSE_ERROR);
+					blend_channels.push_back(static_cast<int>(fbx_channel->typed_id));
 				}
 			}
 		}
 
 		for (const ufbx_mesh_part &fbx_mesh_part : fbx_mesh->material_parts) {
 			for (Mesh::PrimitiveType primitive : primitive_types) {
-				uint32_t num_indices = 0;
+				size_t num_indices = 0;
 				switch (primitive) {
 					case Mesh::PRIMITIVE_POINTS:
 						num_indices = fbx_mesh_part.num_point_faces * 1;
@@ -536,6 +537,8 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 				if (num_indices == 0) {
 					continue;
 				}
+				// vertex_num and the per-vertex loops below use int32_t.
+				ERR_CONTINUE_MSG(num_indices > INT32_MAX, "FBX: Mesh part has too many indices.");
 
 				Vector<uint32_t> indices;
 				indices.resize(num_indices);
@@ -583,7 +586,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 				}
 				ERR_CONTINUE((uint64_t)offset != (uint64_t)indices.size());
 
-				int32_t vertex_num = indices.size();
+				int32_t vertex_num = static_cast<int32_t>(indices.size());
 				bool has_vertex_color = false;
 
 				uint32_t flags = 0;
@@ -598,7 +601,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 				// fixed and we already use user data for extra UV channels this'll do.
 				if (use_blend_shapes) {
 					Vector<Vector3> vertex_indices;
-					int num_blend_shape_indices = indices.size();
+					int num_blend_shape_indices = static_cast<int>(indices.size());
 					vertex_indices.resize(num_blend_shape_indices);
 					for (int i = 0; i < num_blend_shape_indices; i++) {
 						vertex_indices.write[i] = _encode_vertex_index(fbx_mesh->vertex_indices[indices[i]]);
@@ -676,9 +679,9 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 							cur_custom.write[index + 2] = texcoord_second[uv_second_i].x;
 							cur_custom.write[index + 3] = texcoord_second[uv_second_i].y;
 						}
-						_zero_unused_elements(cur_custom, texcoord_second.size(), vertex_num, num_channels);
+						_zero_unused_elements(cur_custom, static_cast<int>(texcoord_second.size()), vertex_num, num_channels);
 					} else if (num_channels == 2) {
-						_zero_unused_elements(cur_custom, texcoord_first.size(), vertex_num, num_channels);
+						_zero_unused_elements(cur_custom, static_cast<int>(texcoord_first.size()), vertex_num, num_channels);
 					}
 					if (!cur_custom.is_empty()) {
 						array[Mesh::ARRAY_CUSTOM0 + ((uv_i - 2) / 2)] = cur_custom; // Map uv2-uv7 to custom0-custom2
@@ -789,7 +792,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 							Vector<Vector3> narr;
 							const Vector<Vector3> src_varr = array[Mesh::ARRAY_VERTEX];
 							const Vector<Vector3> src_narr = array[Mesh::ARRAY_NORMAL];
-							const int size = src_varr.size();
+							const int64_t size = src_varr.size();
 							ERR_FAIL_COND_V(size == 0, ERR_PARSE_ERROR);
 							{
 								varr.resize(size);
@@ -799,7 +802,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 								Vector3 *w_narr = narr.ptrw();
 								const Vector3 *r_varr = src_varr.ptr();
 								const Vector3 *r_narr = src_narr.ptr();
-								for (int l = 0; l < size; l++) {
+								for (int64_t l = 0; l < size; l++) {
 									uint32_t vertex_index = _decode_vertex_index(r_varr[l]);
 									uint32_t offset_index = ufbx_get_blend_shape_offset_index(fbx_shape, vertex_index);
 									Vector3 position = _as_vec3(fbx_mesh->vertices[vertex_index]);
@@ -847,8 +850,8 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 				if (use_blend_shapes) {
 					Vector<Vector3> varr = array[Mesh::ARRAY_VERTEX];
 					Vector3 *w_varr = varr.ptrw();
-					const int size = varr.size();
-					for (int i = 0; i < size; i++) {
+					const int64_t size = varr.size();
+					for (int64_t i = 0; i < size; i++) {
 						uint32_t vertex_index = _decode_vertex_index(w_varr[i]);
 						w_varr[i] = _as_vec3(fbx_mesh->vertices[vertex_index]);
 					}
@@ -945,7 +948,7 @@ GLTFImageIndex FBXDocument::_parse_image_save_image(Ref<FBXState> p_state, const
 		}
 		p_state->images.push_back(Ref<Texture2D>());
 		p_state->source_images.push_back(Ref<Image>());
-		return p_state->images.size() - 1;
+		return static_cast<GLTFImageIndex>(p_state->images.size() - 1);
 	}
 #ifdef TOOLS_ENABLED
 	if (Engine::get_singleton()->is_editor_hint() && handling == FBXState::HandleBinaryImageMode::HANDLE_BINARY_IMAGE_MODE_EXTRACT_TEXTURES) {
@@ -1022,7 +1025,7 @@ GLTFImageIndex FBXDocument::_parse_image_save_image(Ref<FBXState> p_state, const
 				p_state->source_images.push_back(Ref<Image>());
 			}
 		}
-		return p_state->images.size() - 1;
+		return static_cast<GLTFImageIndex>(p_state->images.size() - 1);
 	}
 #endif // TOOLS_ENABLED
 	if (handling == FBXState::HANDLE_BINARY_IMAGE_MODE_EMBED_AS_BASISU) {
@@ -1033,7 +1036,7 @@ GLTFImageIndex FBXDocument::_parse_image_save_image(Ref<FBXState> p_state, const
 		tex->create_from_image(p_image, PortableCompressedTexture2D::COMPRESSION_MODE_BASIS_UNIVERSAL);
 		p_state->images.push_back(tex);
 		p_state->source_images.push_back(p_image);
-		return p_state->images.size() - 1;
+		return static_cast<GLTFImageIndex>(p_state->images.size() - 1);
 	}
 	// This handles the case of HANDLE_BINARY_IMAGE_MODE_EMBED_AS_UNCOMPRESSED, and it also serves
 	// as a fallback for HANDLE_BINARY_IMAGE_MODE_EXTRACT_TEXTURES when this is not the editor.
@@ -1043,7 +1046,7 @@ GLTFImageIndex FBXDocument::_parse_image_save_image(Ref<FBXState> p_state, const
 	tex->set_image(p_image);
 	p_state->images.push_back(tex);
 	p_state->source_images.push_back(p_image);
-	return p_state->images.size() - 1;
+	return static_cast<GLTFImageIndex>(p_state->images.size() - 1);
 }
 
 Error FBXDocument::_parse_images(Ref<FBXState> p_state) {
@@ -1208,7 +1211,7 @@ Error FBXDocument::_parse_materials(Ref<FBXState> p_state) {
 							new_texture->set_src_image(GLTFImageIndex(new_image));
 							p_state->textures.push_back(new_texture);
 
-							GLTFTextureIndex texture_index = p_state->textures.size() - 1;
+							GLTFTextureIndex texture_index = static_cast<GLTFTextureIndex>(p_state->textures.size() - 1);
 							p_state->albedo_transparency_textures[key] = texture_index;
 
 							albedo_texture = _get_texture(p_state, texture_index, TEXTURE_TYPE_GENERIC);
@@ -1285,7 +1288,7 @@ Error FBXDocument::_parse_materials(Ref<FBXState> p_state) {
 			material->set_texture(BaseMaterial3D::TEXTURE_NORMAL, _get_texture(p_state, GLTFTextureIndex(normal_texture->file_index), TEXTURE_TYPE_NORMAL));
 			material->set_feature(BaseMaterial3D::FEATURE_NORMAL_MAPPING, true);
 			if (fbx_material->pbr.normal_map.has_value) {
-				material->set_normal_scale(fbx_material->pbr.normal_map.value_real);
+				material->set_normal_scale(static_cast<float>(fbx_material->pbr.normal_map.value_real));
 			}
 		}
 
@@ -1335,10 +1338,10 @@ Error FBXDocument::_parse_cameras(Ref<FBXState> p_state) {
 			camera->set_size_mag(real_t(fbx_camera->orthographic_size.y * 0.5f));
 		}
 		if (fbx_camera->near_plane != 0.0f) {
-			camera->set_depth_near(fbx_camera->near_plane);
+			camera->set_depth_near(static_cast<real_t>(fbx_camera->near_plane));
 		}
 		if (fbx_camera->far_plane != 0.0f) {
-			camera->set_depth_far(fbx_camera->far_plane);
+			camera->set_depth_far(static_cast<real_t>(fbx_camera->far_plane));
 		}
 		p_state->cameras.push_back(camera);
 	}
@@ -1580,7 +1583,7 @@ Light3D *FBXDocument::_generate_light(Ref<FBXState> p_state, const GLTFNodeIndex
 			// Line of best fit derived from guessing, see https://www.desmos.com/calculator/biiflubp8b
 			// The points in desmos are not exact, except for (1, infinity).
 			float angle_ratio = l->get_inner_cone_angle() / l->get_outer_cone_angle();
-			float angle_attenuation = 0.2 / (1 - angle_ratio) - 0.1;
+			float angle_attenuation = static_cast<float>(0.2 / (1 - angle_ratio) - 0.1);
 			light->set_param(SpotLight3D::PARAM_SPOT_ATTENUATION, angle_attenuation);
 		}
 	}
@@ -1763,7 +1766,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 	Ref<Animation> animation;
 	animation.instantiate();
 	animation->set_name(anim_name);
-	animation->set_step(1.0 / p_state->get_bake_fps());
+	animation->set_step(static_cast<real_t>(1.0 / p_state->get_bake_fps()));
 
 	if (anim->get_loop()) {
 		animation->set_loop_mode(Animation::LOOP_LINEAR);
@@ -1872,7 +1875,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 			if (position_idx != -1) {
 				animation->track_set_interpolation_type(position_idx, Animation::INTERPOLATION_LINEAR);
 				for (int j = 0; j < track.position_track.times.size(); j++) {
-					const float t = track.position_track.times[j] - anim_start_offset;
+					const float t = static_cast<float>(track.position_track.times[j] - anim_start_offset);
 					const Vector3 value = track.position_track.values[j];
 					animation->position_track_insert_key(position_idx, t, value);
 				}
@@ -1881,7 +1884,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 			if (rotation_idx != -1) {
 				animation->track_set_interpolation_type(rotation_idx, Animation::INTERPOLATION_LINEAR);
 				for (int j = 0; j < track.rotation_track.times.size(); j++) {
-					const float t = track.rotation_track.times[j] - anim_start_offset;
+					const float t = static_cast<float>(track.rotation_track.times[j] - anim_start_offset);
 					const Quaternion value = track.rotation_track.values[j];
 					animation->rotation_track_insert_key(rotation_idx, t, value);
 				}
@@ -1890,7 +1893,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 			if (scale_idx != -1) {
 				animation->track_set_interpolation_type(scale_idx, Animation::INTERPOLATION_LINEAR);
 				for (int j = 0; j < track.scale_track.times.size(); j++) {
-					const float t = track.scale_track.times[j] - anim_start_offset;
+					const float t = static_cast<float>(track.scale_track.times[j] - anim_start_offset);
 					const Vector3 value = track.scale_track.values[j];
 					animation->scale_track_insert_key(scale_idx, t, value);
 				}
@@ -2283,10 +2286,10 @@ Error FBXDocument::append_from_file(const String &p_path, Ref<GLTFState> p_state
 }
 
 void FBXDocument::_process_uv_set(PackedVector2Array &uv_array) {
-	int uv_size = uv_array.size();
-	for (int uv_i = 0; uv_i < uv_size; uv_i++) {
+	int64_t uv_size = uv_array.size();
+	for (int64_t uv_i = 0; uv_i < uv_size; uv_i++) {
 		Vector2 &uv = uv_array.write[uv_i];
-		uv.y = 1.0 - uv.y;
+		uv.y = static_cast<real_t>(1.0 - uv.y);
 	}
 }
 
@@ -2306,8 +2309,8 @@ Error FBXDocument::_parse_lights(Ref<FBXState> p_state) {
 		Ref<GLTFLight> light;
 		light.instantiate();
 		light->set_name(_as_string(fbx_light->name));
-		light->set_color(Color(fbx_light->color.x, fbx_light->color.y, fbx_light->color.z));
-		light->set_intensity(fbx_light->intensity);
+		light->set_color(Color(static_cast<float>(fbx_light->color.x), static_cast<float>(fbx_light->color.y), static_cast<float>(fbx_light->color.z)));
+		light->set_intensity(static_cast<float>(fbx_light->intensity));
 		switch (fbx_light->type) {
 			case UFBX_LIGHT_POINT:
 				light->set_light_type("point");
@@ -2350,8 +2353,8 @@ Error FBXDocument::_parse_lights(Ref<FBXState> p_state) {
 			additional_data["areaShape"] = "sphere";
 		}
 
-		light->set_inner_cone_angle(fbx_light->inner_angle);
-		light->set_outer_cone_angle(fbx_light->outer_angle);
+		light->set_inner_cone_angle(static_cast<float>(fbx_light->inner_angle));
+		light->set_outer_cone_angle(static_cast<float>(fbx_light->outer_angle));
 
 		additional_data["castLight"] = fbx_light->cast_light;
 		additional_data["castShadows"] = fbx_light->cast_shadows;
@@ -2420,7 +2423,7 @@ Error FBXDocument::_parse_skins(Ref<FBXState> p_state) {
 		} else {
 			skin->set_name(vformat("skin_%s", itos(fbx_skin->typed_id)));
 		}
-		p_state->skin_indices.push_back(p_state->skins.size());
+		p_state->skin_indices.push_back(static_cast<GLTFSkinIndex>(p_state->skins.size()));
 		p_state->skins.push_back(skin);
 	}
 
@@ -2436,7 +2439,7 @@ Error FBXDocument::_parse_skins(Ref<FBXState> p_state) {
 					skin->joints.push_back(node);
 					skin->joints_original.push_back(node);
 					skin->set_name(vformat("skin_%s", itos(p_state->skins.size())));
-					p_state->skin_indices.push_back(p_state->skins.size());
+					p_state->skin_indices.push_back(static_cast<GLTFSkinIndex>(p_state->skins.size()));
 					p_state->skins.push_back(skin);
 				}
 			}

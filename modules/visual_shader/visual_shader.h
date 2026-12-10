@@ -737,7 +737,7 @@ class VisualShaderNodeFrame : public VisualShaderNodeResizableBase {
 protected:
 	String title = "Title";
 	bool tint_color_enabled = false;
-	Color tint_color = Color(0.3, 0.3, 0.3, 0.75);
+	Color tint_color = Color(0.3f, 0.3f, 0.3f, 0.75);
 	bool autoshrink = true;
 	HashSet<int> attached_nodes;
 

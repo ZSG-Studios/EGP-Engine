@@ -256,10 +256,11 @@ Error GLTFDocument::_parse_glb(Ref<FileAccess> p_file, Ref<GLTFState> p_state) {
 	ERR_FAIL_COND_V(chunk_type != 0x4E4F534A, ERR_PARSE_ERROR); //JSON
 	Vector<uint8_t> json_data;
 	json_data.resize(chunk_length);
-	uint32_t len = p_file->get_buffer(json_data.ptrw(), chunk_length);
+	uint64_t len = p_file->get_buffer(json_data.ptrw(), chunk_length);
 	ERR_FAIL_COND_V(len != chunk_length, ERR_FILE_CORRUPT);
 
-	String text = String::utf8((const char *)json_data.ptr(), json_data.size());
+	ERR_FAIL_COND_V_MSG(json_data.size() > INT32_MAX, ERR_FILE_CORRUPT, "glTF Binary: The JSON chunk is too large.");
+	String text = String::utf8((const char *)json_data.ptr(), static_cast<int>(json_data.size()));
 
 	JSON json;
 	Error err = json.parse(text);
@@ -1040,7 +1041,8 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 				Vector<Vector3> a = array[Mesh::ARRAY_VERTEX];
 				ERR_FAIL_COND_V(a.is_empty(), ERR_INVALID_DATA);
 				attributes["POSITION"] = GLTFAccessor::encode_new_accessor_from_vector3s(p_state, a, GLTFBufferView::TARGET_ARRAY_BUFFER);
-				vertex_num = a.size();
+				ERR_FAIL_COND_V(a.size() > INT32_MAX, ERR_INVALID_DATA);
+				vertex_num = static_cast<int32_t>(a.size());
 			}
 			{
 				Vector<real_t> a = array[Mesh::ARRAY_TANGENT];
@@ -1186,10 +1188,10 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 				const PackedRealArray &a = array[Mesh::ARRAY_WEIGHTS];
 				const Vector<Vector3> &vertex_array = array[Mesh::ARRAY_VERTEX];
 				if ((a.size() / JOINT_GROUP_SIZE) == vertex_array.size()) {
-					int32_t vertex_count = vertex_array.size();
+					int64_t vertex_count = vertex_array.size();
 					Vector<Vector4> attribs;
 					attribs.resize(vertex_count);
-					for (int i = 0; i < vertex_count; i++) {
+					for (int64_t i = 0; i < vertex_count; i++) {
 						Vector4 weight_0(a[(i * JOINT_GROUP_SIZE) + 0], a[(i * JOINT_GROUP_SIZE) + 1], a[(i * JOINT_GROUP_SIZE) + 2], a[(i * JOINT_GROUP_SIZE) + 3]);
 						float divisor = weight_0.x + weight_0.y + weight_0.z + weight_0.w;
 						if (Math::is_zero_approx(divisor) || !Math::is_finite(divisor)) {
@@ -1234,8 +1236,8 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 				if (mesh_indices.size()) {
 					if (primitive_type == Mesh::PRIMITIVE_TRIANGLES) {
 						// Swap around indices, convert ccw to cw for front face.
-						const int is = mesh_indices.size();
-						for (int k = 0; k < is; k += 3) {
+						const int64_t is = mesh_indices.size();
+						for (int64_t k = 0; k < is; k += 3) {
 							SWAP(mesh_indices.write[k + 0], mesh_indices.write[k + 2]);
 						}
 					}
@@ -1249,7 +1251,8 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 						st->create_from_triangle_arrays(array);
 						st->index();
 						Vector<int32_t> generated_indices = st->commit_to_arrays()[Mesh::ARRAY_INDEX];
-						const int vs = vertices.size();
+						ERR_FAIL_COND_V(vertices.size() > INT32_MAX, ERR_INVALID_DATA);
+						const int vs = static_cast<int>(vertices.size());
 						generated_indices.resize(vs);
 						{
 							for (int k = 0; k < vs; k += 3) {
@@ -1269,7 +1272,7 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 			print_verbose("glTF: Mesh has targets");
 			if (import_mesh->get_blend_shape_count()) {
 				ArrayMesh::BlendShapeMode shape_mode = import_mesh->get_blend_shape_mode();
-				const float normal_tangent_sparse_rounding = 0.001;
+				const float normal_tangent_sparse_rounding = 0.001f;
 				for (int morph_i = 0; morph_i < import_mesh->get_blend_shape_count(); morph_i++) {
 					Array array_morph = import_mesh->get_surface_blend_shape_arrays(surface_i, morph_i);
 					Dictionary t;
@@ -1277,8 +1280,8 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 					Vector<Vector3> src_varr = array[Mesh::ARRAY_VERTEX];
 					if (varr.size() && varr.size() == src_varr.size()) {
 						if (shape_mode == ArrayMesh::BlendShapeMode::BLEND_SHAPE_MODE_NORMALIZED) {
-							const int max_idx = src_varr.size();
-							for (int blend_i = 0; blend_i < max_idx; blend_i++) {
+							const int64_t max_idx = src_varr.size();
+							for (int64_t blend_i = 0; blend_i < max_idx; blend_i++) {
 								varr.write[blend_i] = varr[blend_i] - src_varr[blend_i];
 							}
 						}
@@ -1295,8 +1298,8 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 					Vector<Vector3> src_narr = array[Mesh::ARRAY_NORMAL];
 					if (narr.size() && narr.size() == src_narr.size()) {
 						if (shape_mode == ArrayMesh::BlendShapeMode::BLEND_SHAPE_MODE_NORMALIZED) {
-							const int max_idx = src_narr.size();
-							for (int blend_i = 0; blend_i < max_idx; blend_i++) {
+							const int64_t max_idx = src_narr.size();
+							for (int64_t blend_i = 0; blend_i < max_idx; blend_i++) {
 								narr.write[blend_i] = narr[blend_i] - src_narr[blend_i];
 							}
 						}
@@ -1311,10 +1314,10 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 					Vector<real_t> tarr = array_morph[Mesh::ARRAY_TANGENT];
 					Vector<real_t> src_tarr = array[Mesh::ARRAY_TANGENT];
 					if (tarr.size() && tarr.size() == src_tarr.size()) {
-						const int ret_size = tarr.size() / 4;
+						const int64_t ret_size = tarr.size() / 4;
 						Vector<Vector3> attribs;
 						attribs.resize(ret_size);
-						for (int i = 0; i < ret_size; i++) {
+						for (int64_t i = 0; i < ret_size; i++) {
 							Vector3 vec3;
 							vec3.x = tarr[(i * 4) + 0] - src_tarr[(i * 4) + 0];
 							vec3.y = tarr[(i * 4) + 1] - src_tarr[(i * 4) + 1];
@@ -1346,7 +1349,7 @@ Error GLTFDocument::_serialize_meshes(Ref<GLTFState> p_state) {
 				if (material_cache_i && material_cache_i->value != -1) {
 					primitive["material"] = material_cache_i->value;
 				} else {
-					GLTFMaterialIndex mat_i = p_state->materials.size();
+					GLTFMaterialIndex mat_i = static_cast<GLTFMaterialIndex>(p_state->materials.size());
 					p_state->materials.push_back(mat);
 					primitive["material"] = mat_i;
 					p_state->material_cache.insert(mat, mat_i);
@@ -1509,7 +1512,8 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 			if (a.has("POSITION")) {
 				PackedVector3Array vertices = _decode_accessor_as_vec3(p_state, a["POSITION"]);
 				array[Mesh::ARRAY_VERTEX] = vertices;
-				orig_vertex_num = vertices.size();
+				ERR_FAIL_COND_V(vertices.size() > INT32_MAX, ERR_INVALID_DATA);
+				orig_vertex_num = static_cast<int32_t>(vertices.size());
 			}
 			int32_t vertex_num = orig_vertex_num;
 
@@ -1519,14 +1523,14 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 			Vector<int> indices_vec4_mapping;
 			if (mesh_prim.has("indices")) {
 				indices = _decode_accessor_as_int32s(p_state, mesh_prim["indices"]);
-				const int index_count = indices.size();
+				const int64_t index_count = indices.size();
 
 				if (primitive == Mesh::PRIMITIVE_TRIANGLES) {
 					ERR_FAIL_COND_V_MSG(index_count % 3 != 0, ERR_PARSE_ERROR, "glTF import: Mesh " + itos(i) + " surface " + itos(j) + " in file " + p_state->filename + " is invalid. Indexed triangle meshes MUST have an index array with a size that is a multiple of 3, but got " + itos(index_count) + " indices.");
 					// Swap around indices, convert ccw to cw for front face.
 
 					int *w = indices.ptrw();
-					for (int k = 0; k < index_count; k += 3) {
+					for (int64_t k = 0; k < index_count; k += 3) {
 						SWAP(w[k + 1], w[k + 2]);
 					}
 				}
@@ -1535,7 +1539,7 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 				Vector<bool> used_indices;
 				used_indices.resize_initialized(orig_vertex_num);
 				bool *used_w = used_indices.ptrw();
-				for (int idx_i = 0; idx_i < index_count; idx_i++) {
+				for (int64_t idx_i = 0; idx_i < index_count; idx_i++) {
 					ERR_FAIL_INDEX_V(indices_w[idx_i], orig_vertex_num, ERR_INVALID_DATA);
 					used_w[indices_w[idx_i]] = true;
 				}
@@ -1544,7 +1548,7 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 				vertex_num = 0;
 				for (int vert_i = 0; vert_i < orig_vertex_num; vert_i++) {
 					if (used_w[vert_i]) {
-						rev_w[vert_i] = indices_mapping.size();
+						rev_w[vert_i] = static_cast<int>(indices_mapping.size());
 						indices_mapping.push_back(vert_i);
 						indices_vec4_mapping.push_back(vert_i * 4 + 0);
 						indices_vec4_mapping.push_back(vert_i * 4 + 1);
@@ -1668,10 +1672,10 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 				Vector<float> weights = _decode_accessor_as_float32s(p_state, a["WEIGHTS_0"], indices_vec4_mapping);
 				ERR_FAIL_COND_V(weights.size() != 4 * vertex_num, ERR_INVALID_DATA);
 				{ // glTF does not seem to normalize the weights for some reason.
-					int wc = weights.size();
+					int64_t wc = weights.size();
 					float *w = weights.ptrw();
 
-					for (int k = 0; k < wc; k += 4) {
+					for (int64_t k = 0; k < wc; k += 4) {
 						float total = 0.0;
 						total += w[k + 0];
 						total += w[k + 1];
@@ -1705,10 +1709,10 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 					weights.write[vertex_i * weight_8_count + 7] = weights_1[vertex_i * JOINT_GROUP_SIZE + 3];
 				}
 				{ // glTF does not seem to normalize the weights for some reason.
-					int wc = weights.size();
+					int64_t wc = weights.size();
 					float *w = weights.ptrw();
 
-					for (int k = 0; k < wc; k += weight_8_count) {
+					for (int64_t k = 0; k < wc; k += weight_8_count) {
 						float total = 0.0;
 						total += w[k + 0];
 						total += w[k + 1];
@@ -1736,8 +1740,8 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 
 			if (!indices.is_empty()) {
 				int *w = indices.ptrw();
-				const int is = indices.size();
-				for (int ind_i = 0; ind_i < is; ind_i++) {
+				const int64_t is = indices.size();
+				for (int64_t ind_i = 0; ind_i < is; ind_i++) {
 					w[ind_i] = indices_rev_mapping[indices[ind_i]];
 				}
 				array[Mesh::ARRAY_INDEX] = indices;
@@ -1746,7 +1750,8 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 				// Generate indices because they need to be swapped for CW/CCW.
 				const Vector<Vector3> &vertices = array[Mesh::ARRAY_VERTEX];
 				ERR_FAIL_COND_V(vertices.is_empty(), ERR_PARSE_ERROR);
-				const int vertex_count = vertices.size();
+				ERR_FAIL_COND_V(vertices.size() > INT32_MAX, ERR_PARSE_ERROR);
+				const int vertex_count = static_cast<int>(vertices.size());
 				ERR_FAIL_COND_V_MSG(vertex_count % 3 != 0, ERR_PARSE_ERROR, "glTF import: Mesh " + itos(i) + " surface " + itos(j) + " in file " + p_state->filename + " is invalid. Non-indexed triangle meshes MUST have a vertex array with a size that is a multiple of 3, but got " + itos(vertex_count) + " vertices.");
 				indices.resize(vertex_count);
 				{
@@ -1857,16 +1862,16 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 					if (t.has("POSITION")) {
 						Vector<Vector3> varr = _decode_accessor_as_vec3(p_state, t["POSITION"], indices_mapping);
 						const Vector<Vector3> src_varr = array[Mesh::ARRAY_VERTEX];
-						const int size = src_varr.size();
+						const int64_t size = src_varr.size();
 						ERR_FAIL_COND_V(size == 0, ERR_PARSE_ERROR);
 						{
-							const int max_idx = varr.size();
+							const int64_t max_idx = varr.size();
 							varr.resize(size);
 
 							Vector3 *w_varr = varr.ptrw();
 							const Vector3 *r_varr = varr.ptr();
 							const Vector3 *r_src_varr = src_varr.ptr();
-							for (int l = 0; l < size; l++) {
+							for (int64_t l = 0; l < size; l++) {
 								if (l < max_idx) {
 									w_varr[l] = r_varr[l] + r_src_varr[l];
 								} else {
@@ -1879,16 +1884,16 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 					if (t.has("NORMAL")) {
 						Vector<Vector3> narr = _decode_accessor_as_vec3(p_state, t["NORMAL"], indices_mapping);
 						const Vector<Vector3> src_narr = array[Mesh::ARRAY_NORMAL];
-						int size = src_narr.size();
+						int64_t size = src_narr.size();
 						ERR_FAIL_COND_V(size == 0, ERR_PARSE_ERROR);
 						{
-							int max_idx = narr.size();
+							int64_t max_idx = narr.size();
 							narr.resize(size);
 
 							Vector3 *w_narr = narr.ptrw();
 							const Vector3 *r_narr = narr.ptr();
 							const Vector3 *r_src_narr = src_narr.ptr();
-							for (int l = 0; l < size; l++) {
+							for (int64_t l = 0; l < size; l++) {
 								if (l < max_idx) {
 									w_narr[l] = r_narr[l] + r_src_narr[l];
 								} else {
@@ -1906,16 +1911,16 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 						Vector<float> tangents_v4;
 
 						{
-							int max_idx = tangents_v3.size();
+							int64_t max_idx = tangents_v3.size();
 
-							int size4 = src_tangents.size();
+							int64_t size4 = src_tangents.size();
 							tangents_v4.resize(size4);
 							float *w4 = tangents_v4.ptrw();
 
 							const Vector3 *r3 = tangents_v3.ptr();
 							const float *r4 = src_tangents.ptr();
 
-							for (int l = 0; l < size4 / 4; l++) {
+							for (int64_t l = 0; l < size4 / 4; l++) {
 								if (l < max_idx) {
 									w4[l * 4 + 0] = r3[l].x + r4[l * 4 + 0];
 									w4[l * 4 + 1] = r3[l].y + r4[l * 4 + 1];
@@ -2148,7 +2153,7 @@ Dictionary GLTFDocument::_serialize_image(Ref<GLTFState> p_state, Ref<Image> p_i
 		ERR_FAIL_COND_V(bv->byte_offset + bv->byte_length > p_state->buffers[bi].size(), image_dict);
 
 		p_state->buffer_views.push_back(bv);
-		bvi = p_state->buffer_views.size() - 1;
+		bvi = static_cast<GLTFBufferViewIndex>(p_state->buffer_views.size() - 1);
 		image_dict["bufferView"] = bvi;
 	}
 	return image_dict;
@@ -2454,7 +2459,7 @@ Error GLTFDocument::_serialize_textures(Ref<GLTFState> p_state) {
 				image->set_name(fallback_name);
 				ERR_CONTINUE(image.is_null());
 				if (_fallback_image_format == "PNG") {
-					image->resize(image->get_width() * _fallback_image_quality, image->get_height() * _fallback_image_quality);
+					image->resize(static_cast<int>(image->get_width() * _fallback_image_quality), static_cast<int>(image->get_height() * _fallback_image_quality));
 				}
 				json_images.push_back(_serialize_image(p_state, image, _fallback_image_format, _fallback_image_quality, nullptr));
 			}
@@ -2512,15 +2517,15 @@ GLTFTextureIndex GLTFDocument::_set_texture(Ref<GLTFState> p_state, Ref<Texture2
 	Ref<GLTFTexture> gltf_texture;
 	gltf_texture.instantiate();
 	ERR_FAIL_COND_V(p_texture->get_image().is_null(), -1);
-	GLTFImageIndex gltf_src_image_i = p_state->images.find(p_texture);
+	GLTFImageIndex gltf_src_image_i = static_cast<GLTFImageIndex>(p_state->images.find(p_texture));
 	if (gltf_src_image_i == -1) {
-		gltf_src_image_i = p_state->images.size();
+		gltf_src_image_i = static_cast<GLTFImageIndex>(p_state->images.size());
 		p_state->images.push_back(p_texture);
 		p_state->source_images.push_back(p_texture->get_image());
 	}
 	gltf_texture->set_src_image(gltf_src_image_i);
 	gltf_texture->set_sampler(_set_sampler_for_mode(p_state, p_filter_mode, p_repeats));
-	GLTFTextureIndex gltf_texture_i = p_state->textures.size();
+	GLTFTextureIndex gltf_texture_i = static_cast<GLTFTextureIndex>(p_state->textures.size());
 	p_state->textures.push_back(gltf_texture);
 	return gltf_texture_i;
 }
@@ -2556,7 +2561,7 @@ GLTFTextureSamplerIndex GLTFDocument::_set_sampler_for_mode(Ref<GLTFState> p_sta
 		}
 	}
 
-	GLTFTextureSamplerIndex gltf_sampler_i = p_state->texture_samplers.size();
+	GLTFTextureSamplerIndex gltf_sampler_i = static_cast<GLTFTextureSamplerIndex>(p_state->texture_samplers.size());
 	Ref<GLTFTextureSampler> gltf_sampler;
 	gltf_sampler.instantiate();
 	gltf_sampler->set_filter_mode(p_filter_mode);
@@ -2775,13 +2780,13 @@ Error GLTFDocument::_serialize_materials(Ref<GLTFState> p_state) {
 					width = albedo_texture->get_width();
 				}
 				orm_image->initialize_data(width, height, false, Image::FORMAT_RGBA8);
-				if (has_ao && ao_image->get_size() != Vector2(width, height)) {
+				if (has_ao && ao_image->get_size() != Vector2i(width, height)) {
 					ao_image->resize(width, height, Image::INTERPOLATE_LANCZOS);
 				}
-				if (has_roughness && roughness_image->get_size() != Vector2(width, height)) {
+				if (has_roughness && roughness_image->get_size() != Vector2i(width, height)) {
 					roughness_image->resize(width, height, Image::INTERPOLATE_LANCZOS);
 				}
-				if (has_metalness && metallness_image->get_size() != Vector2(width, height)) {
+				if (has_metalness && metallness_image->get_size() != Vector2i(width, height)) {
 					metallness_image->resize(width, height, Image::INTERPOLATE_LANCZOS);
 				}
 				for (int32_t h = 0; h < height; h++) {
@@ -3344,8 +3349,8 @@ void GLTFDocument::spec_gloss_to_metal_base_color(const Color &p_specular_factor
 	const float brightness_specular = get_perceived_brightness(specular);
 	r_metallic = solve_metallic(dielectric_specular_red, brightness_diffuse, brightness_specular, one_minus_specular_strength);
 	const float one_minus_metallic = 1.0f - r_metallic;
-	const Color base_color_from_diffuse = p_diffuse * (one_minus_specular_strength / (1.0f - dielectric_specular_red) / MAX(one_minus_metallic, CMP_EPSILON));
-	const Color base_color_from_specular = (specular - (DIELECTRIC_SPECULAR * (one_minus_metallic))) * (1.0f / MAX(r_metallic, CMP_EPSILON));
+	const Color base_color_from_diffuse = p_diffuse * static_cast<float>(one_minus_specular_strength / (1.0f - dielectric_specular_red) / MAX(one_minus_metallic, CMP_EPSILON));
+	const Color base_color_from_specular = (specular - (DIELECTRIC_SPECULAR * (one_minus_metallic))) * static_cast<float>(1.0f / MAX(r_metallic, CMP_EPSILON));
 	r_base_color.r = Math::lerp(base_color_from_diffuse.r, base_color_from_specular.r, r_metallic * r_metallic);
 	r_base_color.g = Math::lerp(base_color_from_diffuse.g, base_color_from_specular.g, r_metallic * r_metallic);
 	r_base_color.b = Math::lerp(base_color_from_diffuse.b, base_color_from_specular.b, r_metallic * r_metallic);
@@ -3542,7 +3547,7 @@ Error GLTFDocument::_serialize_lights(Ref<GLTFState> p_state) {
 
 Error GLTFDocument::_serialize_cameras(Ref<GLTFState> p_state) {
 	Array cameras;
-	cameras.resize(p_state->cameras.size());
+	cameras.resize(static_cast<int>(p_state->cameras.size()));
 	for (GLTFCameraIndex i = 0; i < p_state->cameras.size(); i++) {
 		cameras[i] = p_state->cameras[i]->to_dictionary();
 	}
@@ -3707,7 +3712,7 @@ Error GLTFDocument::_serialize_animations(Ref<GLTFState> p_state) {
 				double length = 0.0f;
 
 				for (int32_t track_idx = 0; track_idx < track.weight_tracks.size(); track_idx++) {
-					int32_t last_time_index = track.weight_tracks[track_idx].times.size() - 1;
+					int64_t last_time_index = track.weight_tracks[track_idx].times.size() - 1;
 					length = MAX(length, track.weight_tracks[track_idx].times[last_time_index]);
 				}
 
@@ -3739,7 +3744,7 @@ Error GLTFDocument::_serialize_animations(Ref<GLTFState> p_state) {
 					while (true) {
 						float weight = _interpolate_track<real_t>(track.weight_tracks[track_idx].times,
 								track.weight_tracks[track_idx].values,
-								time,
+								static_cast<float>(time),
 								track.weight_tracks[track_idx].interpolation);
 						weight_track.push_back(weight);
 						if (last) {
@@ -3757,13 +3762,13 @@ Error GLTFDocument::_serialize_animations(Ref<GLTFState> p_state) {
 
 				Vector<double> all_track_times = times;
 				Vector<double> all_track_values;
-				int32_t values_size = track.weight_tracks[0].values.size();
-				int32_t weight_tracks_size = track.weight_tracks.size();
+				int64_t values_size = track.weight_tracks[0].values.size();
+				int64_t weight_tracks_size = track.weight_tracks.size();
 				all_track_values.resize(weight_tracks_size * values_size);
 				for (int k = 0; k < track.weight_tracks.size(); k++) {
 					Vector<real_t> wdata = track.weight_tracks[k].values;
 					for (int l = 0; l < wdata.size(); l++) {
-						int32_t index = l * weight_tracks_size + k;
+						int64_t index = l * weight_tracks_size + k;
 						ERR_BREAK(index >= all_track_values.size());
 						all_track_values.write[index] = wdata.write[l];
 					}
@@ -3940,22 +3945,22 @@ Error GLTFDocument::_parse_animations(Ref<GLTFState> p_state) {
 
 					ERR_FAIL_INDEX_V(p_state->nodes[node]->mesh, p_state->meshes.size(), ERR_PARSE_ERROR);
 					Ref<GLTFMesh> mesh = p_state->meshes[p_state->nodes[node]->mesh];
-					const int wc = mesh->get_blend_weights().size();
+					const int64_t wc = mesh->get_blend_weights().size();
 					ERR_CONTINUE_MSG(wc == 0, "glTF: Animation tried to animate weights, but mesh has no weights.");
 
 					track->weight_tracks.resize(wc);
 
-					const int expected_value_count = times.size() * output_count * wc;
+					const int64_t expected_value_count = times.size() * output_count * wc;
 					ERR_CONTINUE_MSG(weights.size() != expected_value_count, "Invalid weight data, expected " + itos(expected_value_count) + " weight values, got " + itos(weights.size()) + " instead.");
 
-					const int wlen = weights.size() / wc;
-					for (int k = 0; k < wc; k++) { //separate tracks, having them together is not such a good idea
+					const int64_t wlen = weights.size() / wc;
+					for (int64_t k = 0; k < wc; k++) { //separate tracks, having them together is not such a good idea
 						GLTFAnimation::Channel<real_t> cf;
 						cf.interpolation = interp;
 						cf.times = Variant(times);
 						Vector<real_t> wdata;
 						wdata.resize(wlen);
-						for (int l = 0; l < wlen; l++) {
+						for (int64_t l = 0; l < wlen; l++) {
 							wdata.write[l] = weights[l * wc + k];
 						}
 
@@ -3985,7 +3990,9 @@ void GLTFDocument::_parse_animation_pointer(Ref<GLTFState> p_state, const String
 	// Note that TRS still needs to be handled in the general case as well, for KHR_interactivity.
 	const PackedStringArray split = p_animation_json_pointer.split("/", false, 3);
 	if (unlikely(split.size() == 3 && split[0] == "nodes" && (split[2] == "translation" || split[2] == "rotation" || split[2] == "scale" || split[2] == "matrix" || split[2] == "weights"))) {
-		const GLTFNodeIndex node_index = split[1].to_int();
+		const int64_t node_index_64 = split[1].to_int();
+		ERR_FAIL_COND_MSG(node_index_64 < INT32_MIN || node_index_64 > INT32_MAX, "glTF: The node index in animation pointer '" + p_animation_json_pointer + "' is out of range.");
+		const GLTFNodeIndex node_index = static_cast<GLTFNodeIndex>(node_index_64);
 		HashMap<int, GLTFAnimation::NodeTrack> &node_tracks = p_gltf_animation->get_node_tracks();
 		if (!node_tracks.has(node_index)) {
 			node_tracks[node_index] = GLTFAnimation::NodeTrack();
@@ -4029,18 +4036,18 @@ void GLTFDocument::_parse_animation_pointer(Ref<GLTFState> p_state, const String
 			ERR_FAIL_INDEX(mesh_index, p_state->meshes.size());
 			const Ref<GLTFMesh> gltf_mesh = p_state->meshes[mesh_index];
 			const Vector<float> &blend_weights = gltf_mesh->get_blend_weights();
-			const int blend_weight_count = gltf_mesh->get_blend_weights().size();
-			const int anim_weights_size = accessor_weights.size();
+			const int64_t blend_weight_count = gltf_mesh->get_blend_weights().size();
+			const int64_t anim_weights_size = accessor_weights.size();
 			// For example, if a mesh has 2 blend weights, and the accessor provides 10 values, then there are 5 frames of animation, each with 2 blend weights.
 			ERR_FAIL_COND_MSG(blend_weight_count == 0 || ((anim_weights_size % blend_weight_count) != 0), "glTF: Cannot apply " + itos(accessor_weights.size()) + " weights to a mesh with " + itos(blend_weights.size()) + " blend weights.");
-			const int frame_count = anim_weights_size / blend_weight_count;
+			const int64_t frame_count = anim_weights_size / blend_weight_count;
 			track->weight_tracks.resize(blend_weight_count);
-			for (int blend_weight_index = 0; blend_weight_index < blend_weight_count; blend_weight_index++) {
+			for (int64_t blend_weight_index = 0; blend_weight_index < blend_weight_count; blend_weight_index++) {
 				GLTFAnimation::Channel<real_t> weight_track;
 				weight_track.interpolation = p_interp;
 				weight_track.times = p_times;
 				weight_track.values.resize(frame_count);
-				for (int frame_index = 0; frame_index < frame_count; frame_index++) {
+				for (int64_t frame_index = 0; frame_index < frame_count; frame_index++) {
 					// For example, if a mesh has 2 blend weights, and the accessor provides 10 values,
 					// then the first frame has indices [0, 1], the second frame has [2, 3], and so on.
 					// Here we process all frames of one blend weight, so we want [0, 2, 4, 6, 8] or [1, 3, 5, 7, 9].
@@ -4148,7 +4155,7 @@ GLTFMeshIndex GLTFDocument::_convert_mesh_to_gltf(Ref<GLTFState> p_state, MeshIn
 	gltf_mesh->set_instance_materials(instance_materials);
 	gltf_mesh->set_mesh(ImporterMesh::from_mesh(mesh_resource));
 	gltf_mesh->set_blend_weights(blend_weights);
-	GLTFMeshIndex mesh_i = p_state->meshes.size();
+	GLTFMeshIndex mesh_i = static_cast<GLTFMeshIndex>(p_state->meshes.size());
 	p_state->meshes.push_back(gltf_mesh);
 	return mesh_i;
 }
@@ -4201,7 +4208,7 @@ GLTFCameraIndex GLTFDocument::_convert_camera(Ref<GLTFState> p_state, Camera3D *
 	print_verbose("glTF: Converting camera: " + p_camera->get_name());
 
 	Ref<GLTFCamera> c = GLTFCamera::from_node(p_camera);
-	GLTFCameraIndex camera_index = p_state->cameras.size();
+	GLTFCameraIndex camera_index = static_cast<GLTFCameraIndex>(p_state->cameras.size());
 	p_state->cameras.push_back(c);
 	return camera_index;
 }
@@ -4211,7 +4218,7 @@ GLTFLightIndex GLTFDocument::_convert_light(Ref<GLTFState> p_state, Light3D *p_l
 
 	Ref<GLTFLight> l = GLTFLight::from_node(p_light);
 
-	GLTFLightIndex light_index = p_state->lights.size();
+	GLTFLightIndex light_index = static_cast<GLTFLightIndex>(p_state->lights.size());
 	p_state->lights.push_back(l);
 	return light_index;
 }
@@ -4304,7 +4311,7 @@ void GLTFDocument::_convert_scene_node(Ref<GLTFState> p_state, Node *p_current, 
 	} else if (gltf_node->get_parent() < -1) {
 		return;
 	} else {
-		current_node_i = p_state->nodes.size() - 1;
+		current_node_i = static_cast<GLTFNodeIndex>(p_state->nodes.size() - 1);
 		while (gltf_node != p_state->nodes[current_node_i]) {
 			current_node_i--;
 		}
@@ -4365,7 +4372,7 @@ void GLTFDocument::_convert_csg_shape_to_gltf(CSGShape3D *p_current, GLTFNodeInd
 	gltf_mesh->set_original_name(csg->get_name());
 	const String unique_name = _gen_unique_name(p_state, csg->get_name());
 	gltf_mesh->set_name(unique_name);
-	GLTFMeshIndex mesh_i = p_state->meshes.size();
+	GLTFMeshIndex mesh_i = static_cast<GLTFMeshIndex>(p_state->meshes.size());
 	p_state->meshes.push_back(gltf_mesh);
 	p_gltf_node->mesh = mesh_i;
 	p_gltf_node->transform = csg->get_transform();
@@ -4398,7 +4405,7 @@ void GLTFDocument::_convert_grid_map_to_gltf(GridMap *p_grid_map, GLTFNodeIndex,
 	for (int32_t k = 0; k < cells.size(); k++) {
 		Ref<GLTFNode> new_gltf_node;
 		new_gltf_node.instantiate();
-		p_gltf_node->children.push_back(p_state->nodes.size());
+		p_gltf_node->children.push_back(static_cast<GLTFNodeIndex>(p_state->nodes.size()));
 		p_state->nodes.push_back(new_gltf_node);
 		Vector3 cell_location = cells[k];
 		int32_t cell = p_grid_map->get_cell_item(
@@ -4418,7 +4425,7 @@ void GLTFDocument::_convert_grid_map_to_gltf(GridMap *p_grid_map, GLTFNodeIndex,
 		gltf_mesh->set_original_name(p_grid_map->get_mesh_library()->get_item_name(cell));
 		const String unique_name = _gen_unique_name(p_state, p_grid_map->get_mesh_library()->get_item_name(cell));
 		gltf_mesh->set_name(unique_name);
-		new_gltf_node->mesh = p_state->meshes.size();
+		new_gltf_node->mesh = static_cast<GLTFMeshIndex>(p_state->meshes.size());
 		p_state->meshes.push_back(gltf_mesh);
 		new_gltf_node->transform = cell_xform * p_grid_map->get_transform();
 		new_gltf_node->set_original_name(p_grid_map->get_mesh_library()->get_item_name(cell));
@@ -4446,7 +4453,7 @@ void GLTFDocument::_convert_multi_mesh_instance_to_gltf(
 	gltf_mesh->set_original_name(multi_mesh->get_name());
 	gltf_mesh->set_name(multi_mesh->get_name());
 	gltf_mesh->set_mesh(ImporterMesh::from_mesh(mesh));
-	GLTFMeshIndex mesh_index = p_state->meshes.size();
+	GLTFMeshIndex mesh_index = static_cast<GLTFMeshIndex>(p_state->meshes.size());
 	p_state->meshes.push_back(gltf_mesh);
 	for (int32_t instance_i = 0; instance_i < multi_mesh->get_instance_count();
 			instance_i++) {
@@ -4471,7 +4478,7 @@ void GLTFDocument::_convert_multi_mesh_instance_to_gltf(
 		new_gltf_node->transform = transform;
 		new_gltf_node->set_original_name(p_multi_mesh_instance->get_name());
 		new_gltf_node->set_name(_gen_unique_name(p_state, p_multi_mesh_instance->get_name()));
-		p_gltf_node->children.push_back(p_state->nodes.size());
+		p_gltf_node->children.push_back(static_cast<GLTFNodeIndex>(p_state->nodes.size()));
 		p_state->nodes.push_back(new_gltf_node);
 	}
 }
@@ -4483,7 +4490,7 @@ void GLTFDocument::_convert_skeleton_to_gltf(Skeleton3D *p_skeleton3d, Ref<GLTFS
 	// GLTFSkeleton is only used to hold internal p_state data. It will not be written to the document.
 	//
 	gltf_skeleton->godot_skeleton = skeleton;
-	GLTFSkeletonIndex skeleton_i = p_state->skeletons.size();
+	GLTFSkeletonIndex skeleton_i = static_cast<GLTFSkeletonIndex>(p_state->skeletons.size());
 	p_state->skeleton3d_to_gltf_skeleton[skeleton->get_instance_id()] = skeleton_i;
 	p_state->skeletons.push_back(gltf_skeleton);
 
@@ -4501,7 +4508,7 @@ void GLTFDocument::_convert_skeleton_to_gltf(Skeleton3D *p_skeleton3d, Ref<GLTFS
 		if (p_skeleton3d->has_bone_meta(bone_i, "extras")) {
 			joint_node->set_meta("extras", p_skeleton3d->get_bone_meta(bone_i, "extras"));
 		}
-		GLTFNodeIndex current_node_i = p_state->nodes.size();
+		GLTFNodeIndex current_node_i = static_cast<GLTFNodeIndex>(p_state->nodes.size());
 		p_state->scene_nodes.insert(current_node_i, skeleton);
 		p_state->nodes.push_back(joint_node);
 
@@ -4988,9 +4995,9 @@ struct SceneFormatImporterGLTFInterpolate {
 		const real_t t2 = t * t;
 		const real_t t3 = t2 * t;
 
-		const real_t h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
-		const real_t h10 = t3 - 2.0 * t2 + t;
-		const real_t h01 = -2.0 * t3 + 3.0 * t2;
+		const real_t h00 = static_cast<real_t>(2.0 * t3 - 3.0 * t2 + 1.0);
+		const real_t h10 = static_cast<real_t>(t3 - 2.0 * t2 + t);
+		const real_t h01 = static_cast<real_t>(-2.0 * t3 + 3.0 * t2);
 		const real_t h11 = t3 - t2;
 
 		return start * h00 + tan_start * h10 + end * h01 + tan_end * h11;
@@ -5048,7 +5055,7 @@ T GLTFDocument::_interpolate_track(const Vector<double> &p_times, const Vector<T
 				return p_values[p_times.size() - 1];
 			}
 
-			const float c = (p_time - p_times[idx]) / (p_times[idx + 1] - p_times[idx]);
+			const float c = static_cast<float>((p_time - p_times[idx]) / (p_times[idx + 1] - p_times[idx]));
 
 			return interp.lerp(p_values[idx], p_values[idx + 1], c);
 		} break;
@@ -5068,7 +5075,7 @@ T GLTFDocument::_interpolate_track(const Vector<double> &p_times, const Vector<T
 				return p_values[1 + p_times.size() - 1];
 			}
 
-			const float c = (p_time - p_times[idx]) / (p_times[idx + 1] - p_times[idx]);
+			const float c = static_cast<float>((p_time - p_times[idx]) / (p_times[idx + 1] - p_times[idx]));
 
 			return interp.catmull_rom(p_values[idx - 1], p_values[idx], p_values[idx + 1], p_values[idx + 3], c);
 		} break;
@@ -5079,8 +5086,8 @@ T GLTFDocument::_interpolate_track(const Vector<double> &p_times, const Vector<T
 				return p_values[(p_times.size() - 1) * 3 + 1];
 			}
 
-			const float td = (p_times[idx + 1] - p_times[idx]);
-			const float c = (p_time - p_times[idx]) / td;
+			const float td = static_cast<float>(p_times[idx + 1] - p_times[idx]);
+			const float c = static_cast<float>((p_time - p_times[idx]) / td);
 
 			const T &from = p_values[idx * 3 + 1];
 			const T tan_from = td * p_values[idx * 3 + 2];
@@ -5131,7 +5138,7 @@ Ref<GLTFObjectModelProperty> GLTFDocument::import_object_model_property(Ref<GLTF
 	// Partial paths are passed to GLTFDocumentExtension classes if GLTFDocument cannot handle a given JSON pointer.
 	TypedArray<NodePath> partial_paths;
 	// Note: This might not be an integer, but in that case, we don't use this value anyway.
-	const int top_level_index = split[1].to_int();
+	const int64_t top_level_index = split[1].to_int();
 	// For JSON pointers present in the core glTF Object Model, hard-code them in GLTFDocument.
 	// https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/ObjectModel.adoc
 	if (split[0] == "nodes") {
@@ -5295,7 +5302,7 @@ Ref<GLTFObjectModelProperty> GLTFDocument::import_object_model_property(Ref<GLTF
 		}
 	} else if (split[0] == "extensions") {
 		if (split[1] == "KHR_lights_punctual" && split[2] == "lights" && split.size() > 4) {
-			const int light_index = split[3].to_int();
+			const int64_t light_index = split[3].to_int();
 			ERR_FAIL_INDEX_V_MSG(light_index, p_state->lights.size(), ret, vformat("glTF: Unable to find light %d for JSON pointer '%s'.", light_index, p_json_pointer));
 			const String &light_prop = split[4];
 			const Ref<GLTFLight> pointed_light = p_state->lights[light_index];
@@ -5617,7 +5624,7 @@ void GLTFDocument::_import_animation(Ref<GLTFState> p_state, AnimationPlayer *p_
 	Ref<Animation> animation;
 	animation.instantiate();
 	animation->set_name(anim_name);
-	animation->set_step(1.0 / p_state->get_bake_fps());
+	animation->set_step(static_cast<real_t>(1.0 / p_state->get_bake_fps()));
 
 	if (anim->get_loop()) {
 		animation->set_loop_mode(Animation::LOOP_LINEAR);
@@ -5808,17 +5815,17 @@ void GLTFDocument::_import_animation(Ref<GLTFState> p_state, AnimationPlayer *p_
 				Vector3 scale = base_scale;
 
 				if (position_idx >= 0) {
-					pos = _interpolate_track<Vector3>(track.position_track.times, track.position_track.values, time, track.position_track.interpolation);
+					pos = _interpolate_track<Vector3>(track.position_track.times, track.position_track.values, static_cast<float>(time), track.position_track.interpolation);
 					animation->position_track_insert_key(position_idx, time - anim_start, pos);
 				}
 
 				if (rotation_idx >= 0) {
-					rot = _interpolate_track<Quaternion>(track.rotation_track.times, track.rotation_track.values, time, track.rotation_track.interpolation);
+					rot = _interpolate_track<Quaternion>(track.rotation_track.times, track.rotation_track.values, static_cast<float>(time), track.rotation_track.interpolation);
 					animation->rotation_track_insert_key(rotation_idx, time - anim_start, rot);
 				}
 
 				if (scale_idx >= 0) {
-					scale = _interpolate_track<Vector3>(track.scale_track.times, track.scale_track.values, time, track.scale_track.interpolation);
+					scale = _interpolate_track<Vector3>(track.scale_track.times, track.scale_track.values, static_cast<float>(time), track.scale_track.interpolation);
 					animation->scale_track_insert_key(scale_idx, time - anim_start, scale);
 				}
 
@@ -5853,7 +5860,7 @@ void GLTFDocument::_import_animation(Ref<GLTFState> p_state, AnimationPlayer *p_
 			if (gltf_interp == GLTFAnimation::INTERP_LINEAR || gltf_interp == GLTFAnimation::INTERP_STEP) {
 				animation->track_set_interpolation_type(track_idx, gltf_interp == GLTFAnimation::INTERP_STEP ? Animation::INTERPOLATION_NEAREST : Animation::INTERPOLATION_LINEAR);
 				for (int j = 0; j < track.weight_tracks[i].times.size(); j++) {
-					const float t = track.weight_tracks[i].times[j];
+					const float t = static_cast<float>(track.weight_tracks[i].times[j]);
 					const float attribs = track.weight_tracks[i].values[j];
 					animation->blend_shape_track_insert_key(track_idx, t, attribs);
 				}
@@ -5863,7 +5870,7 @@ void GLTFDocument::_import_animation(Ref<GLTFState> p_state, AnimationPlayer *p_
 				double time = 0.0;
 				bool last = false;
 				while (true) {
-					real_t blend = _interpolate_track<real_t>(track.weight_tracks[i].times, track.weight_tracks[i].values, time, gltf_interp);
+					real_t blend = _interpolate_track<real_t>(track.weight_tracks[i].times, track.weight_tracks[i].values, static_cast<float>(time), gltf_interp);
 					animation->blend_shape_track_insert_key(track_idx, time - anim_start, blend);
 					if (last) {
 						break;
@@ -6023,7 +6030,7 @@ void GLTFDocument::_convert_mesh_instances(Ref<GLTFState> p_state) {
 					gltf_skin->joint_i_to_bone_i[bind_i] = bone_i;
 					gltf_skin->joint_i_to_name[bind_i] = bind_name;
 				}
-				skin_gltf_i = p_state->skins.size();
+				skin_gltf_i = static_cast<GLTFSkinIndex>(p_state->skins.size());
 				p_state->skins.push_back(gltf_skin);
 				p_state->skin_and_skeleton3d_to_gltf_skin[gltf_skin_key][gltf_skel_key] = skin_gltf_i;
 			}
@@ -6320,7 +6327,7 @@ bool GLTFDocument::_convert_animation_node_track(Ref<GLTFState> p_state, GLTFAni
 							Vector3 rotation_euler;
 							err = _try_interpolate_value_track(p_godot_animation, p_godot_anim_track_index, time, rotation_euler);
 							if (node_prop == "rotation_degrees") {
-								rotation_euler *= Math::TAU / 360.0;
+								rotation_euler *= static_cast<real_t>(Math::TAU / 360.0);
 							}
 							rotation = Quaternion::from_euler(rotation_euler);
 						}
@@ -6347,7 +6354,7 @@ bool GLTFDocument::_convert_animation_node_track(Ref<GLTFState> p_state, GLTFAni
 						} else {
 							Vector3 rotation_euler = p_godot_animation->track_get_key_value(p_godot_anim_track_index, key_i);
 							if (node_prop == "rotation_degrees") {
-								rotation_euler *= Math::TAU / 360.0;
+								rotation_euler *= static_cast<real_t>(Math::TAU / 360.0);
 							}
 							rotation_quaternion = Quaternion::from_euler(rotation_euler);
 						}
@@ -6451,7 +6458,7 @@ bool GLTFDocument::_convert_animation_node_track(Ref<GLTFState> p_state, GLTFAni
 				return false;
 			}
 		} else if (track_type == Animation::TYPE_BEZIER) {
-			const int32_t keys = anim_end * p_state->get_bake_fps();
+			const int32_t keys = static_cast<int32_t>(anim_end * p_state->get_bake_fps());
 			if (node_prop == "scale") {
 				if (p_gltf_node_track.scale_track.times.is_empty()) {
 					p_gltf_node_track.scale_track.interpolation = gltf_interpolation;
@@ -6792,8 +6799,8 @@ Dictionary GLTFDocument::_serialize_texture_transform_uv2(const Ref<BaseMaterial
 
 Error GLTFDocument::_serialize_asset_header(Ref<GLTFState> p_state) {
 	const String version = "2.0";
-	p_state->major_version = version.get_slicec('.', 0).to_int();
-	p_state->minor_version = version.get_slicec('.', 1).to_int();
+	p_state->major_version = static_cast<int>(version.get_slicec('.', 0).to_int());
+	p_state->minor_version = static_cast<int>(version.get_slicec('.', 1).to_int());
 	Dictionary asset;
 	asset["version"] = version;
 	if (!p_state->copyright.is_empty()) {
@@ -6855,10 +6862,10 @@ Error GLTFDocument::_serialize_file(Ref<GLTFState> p_state) {
 
 		file->store_32(magic);
 		file->store_32(p_state->major_version); // version
-		file->store_32(total_file_length);
+		file->store_32(static_cast<uint32_t>(total_file_length));
 
 		// Write the JSON text chunk.
-		file->store_32(text_chunk_length);
+		file->store_32(static_cast<uint32_t>(text_chunk_length));
 		file->store_32(text_chunk_type);
 		file->store_buffer((uint8_t *)&cs[0], text_data_length);
 		for (uint64_t pad_i = text_data_length; pad_i < text_chunk_length; pad_i++) {
@@ -6870,7 +6877,7 @@ Error GLTFDocument::_serialize_file(Ref<GLTFState> p_state) {
 			file->store_32((uint32_t)binary_chunk_length);
 			file->store_32(binary_chunk_type);
 			file->store_buffer(p_state->buffers[0].ptr(), binary_data_length);
-			for (uint32_t pad_i = binary_data_length; pad_i < binary_chunk_length; pad_i++) {
+			for (uint64_t pad_i = binary_data_length; pad_i < binary_chunk_length; pad_i++) {
 				file->store_8(0);
 			}
 		}
@@ -7052,7 +7059,9 @@ PackedByteArray GLTFDocument::_serialize_glb_buffer(Ref<GLTFState> p_state, Erro
 	}
 	ERR_FAIL_COND_V_MSG(total_file_length > (uint64_t)UINT32_MAX, PackedByteArray(),
 			"glTF: File size exceeds glTF Binary's maximum of 4 GiB. Cannot serialize as a single GLB in-memory buffer.");
-	const uint32_t binary_chunk_length = binary_data_length;
+	ERR_FAIL_COND_V_MSG(text_data_length > INT32_MAX || binary_data_length > INT32_MAX, PackedByteArray(),
+			"glTF: A GLB chunk exceeds the 2 GiB that StreamPeerBuffer can write. Cannot serialize as a single GLB in-memory buffer.");
+	const uint32_t binary_chunk_length = static_cast<uint32_t>(binary_data_length);
 
 	Ref<StreamPeerBuffer> buffer;
 	buffer.instantiate();
@@ -7061,14 +7070,14 @@ PackedByteArray GLTFDocument::_serialize_glb_buffer(Ref<GLTFState> p_state, Erro
 	buffer->put_32((uint32_t)total_file_length); // length
 	buffer->put_32((uint32_t)text_chunk_length);
 	buffer->put_32(text_chunk_type);
-	buffer->put_data((uint8_t *)&cs[0], text_data_length);
+	buffer->put_data((uint8_t *)&cs[0], static_cast<int>(text_data_length));
 	for (uint64_t pad_i = text_data_length; pad_i < text_chunk_length; pad_i++) {
 		buffer->put_8(' ');
 	}
 	if (binary_chunk_length) {
 		buffer->put_32(binary_chunk_length);
 		buffer->put_32(binary_chunk_type);
-		buffer->put_data(p_state->buffers[0].ptr(), binary_data_length);
+		buffer->put_data(p_state->buffers[0].ptr(), static_cast<int>(binary_data_length));
 	}
 	return buffer->get_data_array();
 }
@@ -7133,8 +7142,11 @@ Error GLTFDocument::_parse_asset_header(Ref<GLTFState> p_state) {
 		return ERR_PARSE_ERROR;
 	}
 	String version = asset["version"];
-	p_state->major_version = version.get_slicec('.', 0).to_int();
-	p_state->minor_version = version.get_slicec('.', 1).to_int();
+	const int64_t major_version = version.get_slicec('.', 0).to_int();
+	const int64_t minor_version = version.get_slicec('.', 1).to_int();
+	ERR_FAIL_COND_V_MSG(major_version < INT32_MIN || major_version > INT32_MAX || minor_version < INT32_MIN || minor_version > INT32_MAX, ERR_PARSE_ERROR, "glTF: Invalid asset version '" + version + "'.");
+	p_state->major_version = static_cast<int>(major_version);
+	p_state->minor_version = static_cast<int>(minor_version);
 	if (asset.has("copyright")) {
 		p_state->copyright = asset["copyright"];
 	}

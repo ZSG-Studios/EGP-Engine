@@ -114,9 +114,9 @@ private:
 			static_assert(alloc_size < UINT32_MAX, "Type too large to fit in the command queue.");
 
 			uint64_t size = command_mem.size();
-			command_mem.resize(size + alloc_size + sizeof(uint64_t));
-			*(uint64_t *)&command_mem[size] = alloc_size;
-			void *cmd = &command_mem[size + sizeof(uint64_t)];
+			command_mem.resize(static_cast<uint32_t>(size + alloc_size + sizeof(uint64_t)));
+			*(uint64_t *)&command_mem[static_cast<uint32_t>(size)] = alloc_size;
+			void *cmd = &command_mem[static_cast<uint32_t>(size + sizeof(uint64_t))];
 			new (cmd) T(p_method_name, std::forward<Args>(p_args)...);
 		}
 
@@ -131,10 +131,10 @@ private:
 
 			uint64_t read_ptr = 0;
 			while (read_ptr < command_mem.size()) {
-				uint64_t size = *(uint64_t *)&command_mem[read_ptr];
+				uint64_t size = *(uint64_t *)&command_mem[static_cast<uint32_t>(read_ptr)];
 				read_ptr += sizeof(uint64_t);
 
-				CommandBase *cmd = reinterpret_cast<CommandBase *>(&command_mem[read_ptr]);
+				CommandBase *cmd = reinterpret_cast<CommandBase *>(&command_mem[static_cast<uint32_t>(read_ptr)]);
 
 				// Copy command to local buffer so we can safely unlock during execution.
 				// The copy is shallow - complex types like Callable share internal data with the original.
@@ -151,7 +151,7 @@ private:
 				// We must not destroy before call() because the backup is a shallow copy
 				// that shares internal data (e.g., Callable's bound arguments).
 				// Handle potential realloc that may have happened during unlock.
-				cmd = reinterpret_cast<CommandBase *>(&command_mem[read_ptr - size]);
+				cmd = reinterpret_cast<CommandBase *>(&command_mem[static_cast<uint32_t>(read_ptr - size)]);
 				cmd->~CommandBase();
 			}
 

@@ -50,7 +50,7 @@ private:
 	String light_type;
 	float range = Math::INF;
 	float inner_cone_angle = 0.0f;
-	float outer_cone_angle = Math::TAU / 8.0f;
+	float outer_cone_angle = static_cast<float>(Math::TAU / 8.0f);
 	Dictionary additional_data;
 
 public:

@@ -80,8 +80,8 @@ int godotsharp::SemVer::cmp(const godotsharp::SemVer &p_a, const godotsharp::Sem
 		Vector<String> a_field_set = p_a.prerelease.split(".");
 		Vector<String> b_field_set = p_b.prerelease.split(".");
 
-		int a_field_count = a_field_set.size();
-		int b_field_count = b_field_set.size();
+		int a_field_count = static_cast<int>(a_field_set.size());
+		int b_field_count = static_cast<int>(b_field_set.size());
 
 		int min_field_count = MIN(a_field_count, b_field_count);
 
@@ -136,10 +136,15 @@ bool godotsharp::SemVerParser::parse(const String &p_ver_text, godotsharp::SemVe
 	Ref<RegExMatch> match = regex.search(p_ver_text);
 
 	if (match.is_valid()) {
+		int64_t major = match->get_string("major").to_int();
+		int64_t minor = match->get_string("minor").to_int();
+		int64_t patch = match->get_string("patch").to_int();
+		ERR_FAIL_COND_V(major > INT32_MAX || minor > INT32_MAX || patch > INT32_MAX, false);
+
 		r_semver = SemVer(
-				match->get_string("major").to_int(),
-				match->get_string("minor").to_int(),
-				match->get_string("patch").to_int(),
+				static_cast<int>(major),
+				static_cast<int>(minor),
+				static_cast<int>(patch),
 				match->get_string("prerelease"),
 				match->get_string("buildmetadata"));
 		return true;

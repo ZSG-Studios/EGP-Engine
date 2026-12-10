@@ -155,7 +155,7 @@ bool OggPacketSequencePlayback::next_ogg_packet(ogg_packet **p_packet) const {
 	packet->e_o_s = page_cursor == ogg_packet_sequence->page_data.size() - 1 && packet_cursor == ogg_packet_sequence->page_data[page_cursor].size() - 1;
 	packet->granulepos = packet_cursor == ogg_packet_sequence->page_data[page_cursor].size() - 1 ? ogg_packet_sequence->page_granule_positions[page_cursor] : -1;
 	packet->packetno = packetno++;
-	packet->bytes = ogg_packet_sequence->page_data[page_cursor][packet_cursor].size();
+	packet->bytes = static_cast<long>(ogg_packet_sequence->page_data[page_cursor][packet_cursor].size());
 	packet->packet = (unsigned char *)(ogg_packet_sequence->page_data[page_cursor][packet_cursor].ptr());
 
 	*p_packet = packet;
@@ -173,7 +173,7 @@ uint32_t OggPacketSequencePlayback::seek_page_internal(int64_t granule, uint32_t
 	uint32_t actual_middle_page = after_page_inclusive + (before_page_inclusive - after_page_inclusive) / 2;
 	// Complicating the bisection search algorithm, the middle page might not have a packet that ends on it,
 	// which means it might not have a correct granule position. Find a nearby page that does have a packet ending on it.
-	uint32_t bisection_page = -1;
+	uint32_t bisection_page = UINT32_MAX;
 	// Don't include before_page_inclusive because that always succeeds and will cause infinite recursion later.
 	for (uint32_t test_page = actual_middle_page; test_page < before_page_inclusive; test_page++) {
 		if (ogg_packet_sequence->page_data[test_page].size() > 0) {
@@ -191,7 +191,7 @@ uint32_t OggPacketSequencePlayback::seek_page_internal(int64_t granule, uint32_t
 		}
 	}
 	if (bisection_page == (unsigned int)-1) {
-		return -1;
+		return UINT32_MAX;
 	}
 
 	int64_t bisection_granule_pos = ogg_packet_sequence->page_granule_positions[bisection_page];
@@ -203,7 +203,7 @@ uint32_t OggPacketSequencePlayback::seek_page_internal(int64_t granule, uint32_t
 }
 
 bool OggPacketSequencePlayback::seek_page(int64_t p_granule_pos) {
-	int correct_page = seek_page_internal(p_granule_pos, 0, ogg_packet_sequence->page_data.size() - 1);
+	int correct_page = seek_page_internal(p_granule_pos, 0, static_cast<uint32_t>(ogg_packet_sequence->page_data.size() - 1));
 	if (correct_page == -1) {
 		return false;
 	}

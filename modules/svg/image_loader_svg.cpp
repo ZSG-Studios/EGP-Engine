@@ -91,8 +91,9 @@ Error ImageLoaderSVG::create_image_from_utf8_buffer(Ref<Image> p_image, const ui
 	float fw, fh;
 	picture->size(&fw, &fh);
 
-	uint32_t width = MAX(1, std::round(fw * p_scale));
-	uint32_t height = MAX(1, std::round(fh * p_scale));
+	// Clamp to a range uint32_t can hold before converting; the size is limited further below.
+	uint32_t width = static_cast<uint32_t>(CLAMP(std::round(fw * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
+	uint32_t height = static_cast<uint32_t>(CLAMP(std::round(fh * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
 
 	const uint32_t max_dimension = 16384;
 	if (width > max_dimension || height > max_dimension) {
@@ -103,7 +104,7 @@ Error ImageLoaderSVG::create_image_from_utf8_buffer(Ref<Image> p_image, const ui
 		height = MIN(height, max_dimension);
 	}
 
-	picture->size(width, height);
+	picture->size(static_cast<float>(width), static_cast<float>(height));
 
 	std::unique_ptr<tvg::SwCanvas> sw_canvas(tvg::SwCanvas::gen());
 	Vector<uint8_t> buffer;
@@ -136,7 +137,8 @@ Error ImageLoaderSVG::create_image_from_utf8_buffer(Ref<Image> p_image, const ui
 }
 
 Error ImageLoaderSVG::create_image_from_utf8_buffer(Ref<Image> p_image, const PackedByteArray &p_buffer, float p_scale, bool p_upsample) {
-	return create_image_from_utf8_buffer(p_image, p_buffer.ptr(), p_buffer.size(), p_scale, p_upsample);
+	ERR_FAIL_COND_V_MSG(p_buffer.size() > INT32_MAX, ERR_INVALID_DATA, "SVG data is too large.");
+	return create_image_from_utf8_buffer(p_image, p_buffer.ptr(), static_cast<int>(p_buffer.size()), p_scale, p_upsample);
 }
 
 Error ImageLoaderSVG::create_image_from_string(Ref<Image> p_image, String p_string, float p_scale, bool p_upsample, const HashMap<Color, Color> &p_color_map) {

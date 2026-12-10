@@ -132,6 +132,7 @@ RID TextureStreaming::texture_configure_streaming(RID p_texture, Image::Format p
 	ERR_FAIL_COND_V(p_texture.is_null(), RID());
 	ERR_FAIL_COND_V(p_width == 0, RID());
 	ERR_FAIL_COND_V(p_height == 0, RID());
+	ERR_FAIL_COND_V(p_width < 0 || p_width > UINT16_MAX || p_height < 0 || p_height > UINT16_MAX, RID());
 	ERR_FAIL_COND_V(!p_reload_callable.is_valid(), RID());
 
 	return push_and_wait<RID>("_texture_configure_streaming_impl", this, &TextureStreaming::_texture_configure_streaming_impl,
@@ -146,8 +147,8 @@ void TextureStreaming::_texture_configure_streaming_impl(Completion<RID> *p_comp
 	StreamingState state;
 	state.texture = p_texture;
 	state.format = p_format;
-	state.width = p_width;
-	state.height = p_height;
+	state.width = static_cast<uint16_t>(p_width);
+	state.height = static_cast<uint16_t>(p_height);
 	state.min_lod_override = uint8_t(CLAMP(p_min_lod, int(LOD_NO_OVERRIDE), int(MAX_LOD_OVERRIDE)));
 	state.max_lod_override = uint8_t(CLAMP(p_max_lod, int(LOD_NO_OVERRIDE), int(MAX_LOD_OVERRIDE)));
 	state.reload_callable = p_reload_callable;
@@ -190,14 +191,15 @@ void TextureStreaming::_texture_remove_impl(CompletionVoid *p_completion, RID p_
 }
 
 void TextureStreaming::texture_update(RID p_rid, int p_width, int p_height, int p_min_lod, int p_max_lod) {
+	ERR_FAIL_COND(p_width < 0 || p_width > UINT16_MAX || p_height < 0 || p_height > UINT16_MAX);
 	push_and_sync("_texture_update_impl", this, &TextureStreaming::_texture_update_impl, p_rid, p_width, p_height, p_min_lod, p_max_lod);
 }
 
 void TextureStreaming::_texture_update_impl(CompletionVoid *p_completion, RID p_rid, int p_width, int p_height, int p_min_lod, int p_max_lod) {
 	StreamingState *state = streaming_info_owner.get_or_null(p_rid);
 	if (state) {
-		state->width = p_width;
-		state->height = p_height;
+		state->width = static_cast<uint16_t>(p_width);
+		state->height = static_cast<uint16_t>(p_height);
 		state->min_lod_override = uint8_t(CLAMP(p_min_lod, int(LOD_NO_OVERRIDE), int(MAX_LOD_OVERRIDE)));
 		state->max_lod_override = uint8_t(CLAMP(p_max_lod, int(LOD_NO_OVERRIDE), int(MAX_LOD_OVERRIDE)));
 	}
@@ -633,7 +635,7 @@ void TextureStreaming::_feedback_buffer_process(uint64_t p_ticks_msec) {
 		}
 
 		uint8_t raw_request_mip = state->feedback_mip;
-		state->request_mip = state->update(raw_request_mip, p_ticks_msec, 0.00005f);
+		state->request_mip = static_cast<uint8_t>(state->update(raw_request_mip, p_ticks_msec, 0.00005f));
 		uint8_t desired_mip = CLAMP(state->request_mip, selected_min_lod, selected_max_lod);
 
 		// Only allow improvements freely; reductions happen via budget fitting or decay.
@@ -697,7 +699,7 @@ void TextureStreaming::_feedback_buffer_process(uint64_t p_ticks_msec) {
 			SortArray<FitCandidate *, FitCandidateComparator> heap_sorter{};
 			heap_sorter.make_heap(0, reduction_heap.size(), reduction_heap.ptr());
 
-			int64_t heap_size = reduction_heap.size();
+			uint32_t heap_size = reduction_heap.size();
 			while (assigned_bytes > budget_low && heap_size > 0) {
 				heap_sorter.pop_heap(0, heap_size, reduction_heap.ptr());
 				heap_size--;
@@ -823,7 +825,7 @@ void TextureStreaming::_do_texture_reload(RID p_state_rid) {
 			if (next_io_op_ticks > current_ticks) {
 				const uint64_t ahead = next_io_op_ticks - current_ticks;
 				if (ahead >= sleep_threshold_usec) {
-					OS::get_singleton()->delay_usec(ahead);
+					OS::get_singleton()->delay_usec(static_cast<uint32_t>(ahead));
 				}
 			} else {
 				// reset so credit can't accumulate across I/O stalls.

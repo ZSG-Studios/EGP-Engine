@@ -151,6 +151,7 @@ Error read_all_file_utf8(const String &p_path, String &r_content) {
 	ERR_FAIL_COND_V_MSG(err != OK, err, "Cannot open file '" + p_path + "'.");
 
 	uint64_t len = f->get_length();
+	ERR_FAIL_COND_V(len > INT32_MAX, ERR_INVALID_DATA);
 	sourcef.resize(len + 1);
 	uint8_t *w = sourcef.ptrw();
 	uint64_t r = f->get_buffer(w, len);
@@ -158,7 +159,7 @@ Error read_all_file_utf8(const String &p_path, String &r_content) {
 	w[len] = 0;
 
 	String source;
-	if (source.append_utf8((const char *)w, len) != OK) {
+	if (source.append_utf8((const char *)w, static_cast<int>(len)) != OK) {
 		ERR_FAIL_V(ERR_INVALID_DATA);
 	}
 

@@ -314,7 +314,7 @@ PackedStringArray AudioStreamInteractive::_get_linked_undo_properties(const Stri
 	PackedStringArray ret;
 
 	if (p_property.begins_with("clip_") && p_property.ends_with("/stream")) {
-		int clip = p_property.get_slicec('_', 1).to_int();
+		int64_t clip = p_property.get_slicec('_', 1).to_int();
 		if (clip < clip_count) {
 			ret.push_back("clip_" + itos(clip) + "/name");
 		}
@@ -436,7 +436,7 @@ void AudioStreamInteractive::_validate_property(PropertyInfo &r_property) const 
 		r_property.hint_string = _get_streams_hint();
 #endif
 	} else if (prop.begins_with("clip_") && prop != "clip_count") {
-		int clip = prop.get_slicec('_', 1).to_int();
+		int64_t clip = prop.get_slicec('_', 1).to_int();
 		if (clip >= clip_count) {
 			r_property.usage = PROPERTY_USAGE_INTERNAL;
 		} else if (prop == "clip_" + itos(clip) + "/next_clip") {
@@ -647,9 +647,9 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 
 	AudioStreamInteractive::TransitionKey tkeys[4] = {
 		AudioStreamInteractive::TransitionKey(playback_current, p_to_clip_index),
-		AudioStreamInteractive::TransitionKey(playback_current, AudioStreamInteractive::CLIP_ANY),
-		AudioStreamInteractive::TransitionKey(AudioStreamInteractive::CLIP_ANY, p_to_clip_index),
-		AudioStreamInteractive::TransitionKey(AudioStreamInteractive::CLIP_ANY, AudioStreamInteractive::CLIP_ANY)
+		AudioStreamInteractive::TransitionKey(playback_current, static_cast<uint32_t>(AudioStreamInteractive::CLIP_ANY)),
+		AudioStreamInteractive::TransitionKey(static_cast<uint32_t>(AudioStreamInteractive::CLIP_ANY), p_to_clip_index),
+		AudioStreamInteractive::TransitionKey(static_cast<uint32_t>(AudioStreamInteractive::CLIP_ANY), static_cast<uint32_t>(AudioStreamInteractive::CLIP_ANY))
 	};
 
 	for (int i = 0; i < 4; i++) {
@@ -676,7 +676,7 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 	}
 
 	// Prepare the fadeout
-	float current_pos = from_state.playback->get_playback_position();
+	float current_pos = static_cast<float>(from_state.playback->get_playback_position());
 
 	float src_fade_wait = 0;
 	float dst_seek_to = 0;
@@ -705,7 +705,7 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 				}
 			} break;
 			case AudioStreamInteractive::TRANSITION_FROM_TIME_END: {
-				float end = from_state.stream->get_beat_count() > 0 ? float(from_state.stream->get_beat_count() * beat_sec) : from_state.stream->get_length();
+				float end = from_state.stream->get_beat_count() > 0 ? float(from_state.stream->get_beat_count() * beat_sec) : static_cast<float>(from_state.stream->get_length());
 				if (end == 0) {
 					// Stream does not have a length.
 					src_fade_wait = 0;
@@ -722,11 +722,11 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 			}
 		}
 		// Fade speed also aligned to BPM
-		fade_speed = 1.0 / (transition.fade_beats * beat_sec);
+		fade_speed = static_cast<float>(1.0 / (transition.fade_beats * beat_sec));
 	} else {
 		// Source has no BPM, so just simple transition.
 		if (transition.from_time == AudioStreamInteractive::TRANSITION_FROM_TIME_END && from_state.stream->get_length() > 0) {
-			float end = from_state.stream->get_length();
+			float end = static_cast<float>(from_state.stream->get_length());
 			src_fade_wait = end - current_pos;
 			if (!from_state.stream->has_loop()) {
 				src_no_loop = true;
@@ -734,11 +734,11 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 		} else {
 			src_fade_wait = 0;
 		}
-		fade_speed = 1.0 / transition.fade_beats;
+		fade_speed = static_cast<float>(1.0 / transition.fade_beats);
 	}
 
 	if (transition.to_time == AudioStreamInteractive::TRANSITION_TO_TIME_PREVIOUS_POSITION && to_state.stream->get_length() > 0.0) {
-		dst_seek_to = to_state.previous_position;
+		dst_seek_to = static_cast<float>(to_state.previous_position);
 	} else if (transition.to_time == AudioStreamInteractive::TRANSITION_TO_TIME_SAME_POSITION && transition.from_time != AudioStreamInteractive::TRANSITION_FROM_TIME_END && to_state.stream->get_length() > 0.0) {
 		// Seeking to basically same position as when we start fading.
 		dst_seek_to = current_pos + src_fade_wait;
@@ -747,7 +747,7 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 			float beat_sec = 60 / float(to_state.stream->get_bpm());
 			end = to_state.stream->get_beat_count() * beat_sec;
 		} else {
-			end = to_state.stream->get_length();
+			end = static_cast<float>(to_state.stream->get_length());
 		}
 
 		if (dst_seek_to > end) {
@@ -818,7 +818,7 @@ void AudioStreamPlaybackInteractive::_queue(int p_to_clip_index, bool p_is_auto_
 			float filler_beat_sec = 60 / float(filler_state.stream->get_bpm());
 			filler_end = filler_beat_sec * filler_state.stream->get_beat_count();
 		} else {
-			filler_end = filler_state.stream->get_length();
+			filler_end = static_cast<float>(filler_state.stream->get_length());
 		}
 
 		if (transition.fade_mode == AudioStreamInteractive::FADE_DISABLED || transition.fade_mode == AudioStreamInteractive::FADE_OUT) {
@@ -915,7 +915,7 @@ void AudioStreamPlaybackInteractive::_mix_internal_state(int p_state_idx, int p_
 		double mix_time = p_frames * frame_inc;
 		if (state.fade_wait < mix_time) {
 			// time to start!
-			from_frame = state.fade_wait * mix_rate;
+			from_frame = static_cast<int>(state.fade_wait * mix_rate);
 			state.fade_wait = 0;
 			if (state.fade_speed == 0.0) {
 				queue_next = state.auto_advance;
@@ -959,7 +959,7 @@ void AudioStreamPlaybackInteractive::_mix_internal_state(int p_state_idx, int p_
 			}
 		}
 
-		mix_buffer[i] += temp_buffer[i] * state.fade_volume;
+		mix_buffer[i] += temp_buffer[i] * static_cast<float>(state.fade_volume);
 		state.previous_position += frame_inc;
 	}
 
@@ -975,7 +975,7 @@ void AudioStreamPlaybackInteractive::_mix_internal_state(int p_state_idx, int p_
 void AudioStreamPlaybackInteractive::tag_used_streams() {
 	for (int i = 0; i < stream->clip_count; i++) {
 		if (states[i].active && !states[i].first_mix && states[i].playback->is_playing()) {
-			states[i].stream->tag_used(states[i].playback->get_playback_position());
+			states[i].stream->tag_used(static_cast<float>(states[i].playback->get_playback_position()));
 		}
 	}
 	stream->tag_used(0);

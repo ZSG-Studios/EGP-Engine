@@ -67,7 +67,7 @@ void RaycastOcclusionCull::RaycastHZBuffer::resize(const Size2i &p_size) {
 
 	HZBuffer::resize(p_size);
 
-	tile_grid_size = Size2i(Math::ceil(p_size.x / (float)TILE_SIZE), Math::ceil(p_size.y / (float)TILE_SIZE));
+	tile_grid_size = Size2i(static_cast<int32_t>(Math::ceil(p_size.x / (float)TILE_SIZE)), static_cast<int32_t>(Math::ceil(p_size.y / (float)TILE_SIZE)));
 	camera_rays_tile_count = tile_grid_size.x * tile_grid_size.y;
 
 	if (camera_rays_unaligned_buffer) {
@@ -333,7 +333,7 @@ void RaycastOcclusionCull::Scenario::_update_dirty_instance(int p_idx, RID *p_in
 		return;
 	}
 
-	int vertices_size = occ->vertices.size();
+	int vertices_size = static_cast<int>(occ->vertices.size());
 
 	// Embree requires the last element to be readable by a 16-byte SSE load instruction, so we add padding to be safe.
 	occ_inst->xformed_vertices.resize(3 * vertices_size + 3);
@@ -355,7 +355,7 @@ void RaycastOcclusionCull::Scenario::_update_dirty_instance(int p_idx, RID *p_in
 		_transform_vertices_range(read_ptr, write_ptr, occ_inst->xform, 0, vertices_size);
 	}
 
-	occ_inst->indices.resize(occ->indices.size());
+	occ_inst->indices.resize(static_cast<uint32_t>(occ->indices.size()));
 	memcpy(occ_inst->indices.ptr(), occ->indices.ptr(), occ->indices.size() * sizeof(int32_t));
 }
 
@@ -538,7 +538,7 @@ Vector2 RaycastOcclusionCull::_get_jitter(const Rect2 &p_viewport_rect, const Si
 		return Vector2();
 	}
 
-	int32_t frame = Engine::get_singleton()->get_frames_drawn();
+	int32_t frame = static_cast<int32_t>(Engine::get_singleton()->get_frames_drawn());
 	frame %= 9;
 
 	Vector2 jitter;

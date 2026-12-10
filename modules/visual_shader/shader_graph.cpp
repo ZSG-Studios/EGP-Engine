@@ -80,7 +80,9 @@ bool ShaderGraph::_set(const StringName &p_name, const Variant &p_value) {
 			return true;
 		}
 
-		const int id = index.to_int();
+		const int64_t id_i64 = index.to_int();
+		ERR_FAIL_COND_V(id_i64 < INT32_MIN || id_i64 > INT32_MAX, false);
+		const int id = static_cast<int>(id_i64);
 		const String node_info = prop_name_str.get_slicec('/', 2);
 
 		if (node_info == "node") {
@@ -135,7 +137,9 @@ bool ShaderGraph::_get(const StringName &p_name, Variant &r_ret) const {
 			return true;
 		}
 
-		const int id = index.to_int();
+		const int64_t id_i64 = index.to_int();
+		ERR_FAIL_COND_V(id_i64 < INT32_MIN || id_i64 > INT32_MAX, false);
+		const int id = static_cast<int>(id_i64);
 		const String node_info = prop_name.get_slicec('/', 2);
 
 		if (node_info == "node") {

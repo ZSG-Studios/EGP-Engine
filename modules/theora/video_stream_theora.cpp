@@ -41,8 +41,8 @@ int VideoStreamPlaybackTheora::buffer_data() {
 	char *buffer = ogg_sync_buffer(&oy, 4096);
 
 	uint64_t bytes = file->get_buffer((uint8_t *)buffer, 4096);
-	ogg_sync_wrote(&oy, bytes);
-	return bytes;
+	ogg_sync_wrote(&oy, static_cast<long>(bytes));
+	return static_cast<int>(bytes);
 }
 
 int VideoStreamPlaybackTheora::queue_page(ogg_page *page) {
@@ -133,10 +133,10 @@ int64_t VideoStreamPlaybackTheora::seek_streams(double p_time, int64_t &cur_vide
 		int64_t video_frame = (int64_t)(p_time / frame_duration);
 		target_video_granulepos = MAX(1LL, video_frame - (1LL << ti.keyframe_granule_shift)) << ti.keyframe_granule_shift;
 		target_audio_granulepos = 0;
-		seek_pos = MAX(((target_video_granulepos >> ti.keyframe_granule_shift) - 1) * frame_duration * stream_data_size / stream_length, stream_data_offset);
+		seek_pos = static_cast<int64_t>(MAX(((target_video_granulepos >> ti.keyframe_granule_shift) - 1) * frame_duration * stream_data_size / stream_length, stream_data_offset));
 		target_time = th_granule_time(td, target_video_granulepos);
 		if (has_audio) {
-			target_audio_granulepos = video_frame * frame_duration * vi.rate;
+			target_audio_granulepos = static_cast<int64_t>(video_frame * frame_duration * vi.rate);
 			target_time = MIN(target_time, vorbis_granule_time(&vd, target_audio_granulepos));
 		}
 	}
@@ -208,7 +208,7 @@ int64_t VideoStreamPlaybackTheora::seek_streams(double p_time, int64_t &cur_vide
 			if (seek_pos <= stream_data_offset) {
 				break;
 			}
-			int64_t delta_seek = MAX(backtrack_time * stream_data_size / stream_length, min_seek);
+			int64_t delta_seek = static_cast<int64_t>(MAX(backtrack_time * stream_data_size / stream_length, min_seek));
 			seek_pos -= delta_seek;
 		}
 		video_catch = cur_video_granulepos != -1;
@@ -717,7 +717,7 @@ void VideoStreamPlaybackTheora::seek(double p_time) {
 				if (vorbis_synthesis(&vb, &op) == 0) { /* test for success! */
 					vorbis_synthesis_blockin(&vd, &vb);
 					float **pcm;
-					int samples_left = ceil((p_time - last_audio_time) * vi.rate);
+					int samples_left = static_cast<int>(ceil((p_time - last_audio_time) * vi.rate));
 					int samples_read = vorbis_synthesis_pcmout(&vd, &pcm);
 					int samples_consumed = MIN(samples_left, samples_read);
 					vorbis_synthesis_read(&vd, samples_consumed);

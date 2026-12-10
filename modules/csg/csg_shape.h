@@ -64,7 +64,7 @@ private:
 
 	bool dirty = false;
 	bool last_visible = false;
-	float snap = 0.001;
+	float snap = 0.001f;
 
 	bool autosmooth = false;
 	float smoothing_angle = 50.0;

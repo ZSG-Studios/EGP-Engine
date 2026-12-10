@@ -102,12 +102,12 @@ void SnapshotObjectView::show_snapshot(GameStateSnapshot *p_data, GameStateSnaps
 	object_list->set_column_expand(offset + 2, false);
 	object_list->set_column_clip_content(offset + 2, false);
 	object_list->set_column_title_tooltip_text(offset + 2, TTRC("Number of inbound references"));
-	object_list->set_column_custom_minimum_width(offset + 2, 30 * EDSCALE);
+	object_list->set_column_custom_minimum_width(offset + 2, static_cast<int>(30 * EDSCALE));
 	object_list->set_column_title(offset + 3, TTRC("Out"));
 	object_list->set_column_expand(offset + 3, false);
 	object_list->set_column_clip_content(offset + 3, false);
 	object_list->set_column_title_tooltip_text(offset + 3, TTRC("Number of outbound references"));
-	object_list->set_column_custom_minimum_width(offset + 2, 30 * EDSCALE);
+	object_list->set_column_custom_minimum_width(offset + 2, static_cast<int>(30 * EDSCALE));
 	object_list->connect(SceneStringName(item_selected), callable_mp(this, &SnapshotObjectView::_object_selected));
 	object_list->set_h_size_flags(SizeFlags::SIZE_EXPAND_FILL);
 	object_list->set_v_size_flags(SizeFlags::SIZE_EXPAND_FILL);
@@ -130,7 +130,7 @@ void SnapshotObjectView::show_snapshot(GameStateSnapshot *p_data, GameStateSnaps
 	// Expand the left panel as wide as we can. Passing `INT_MAX` or any very large int will have the opposite effect
 	// and shrink the left panel as small as it can go. So, pass an int we know is larger than the current panel, but not
 	// 'very' large (whatever that exact number is).
-	objects_view->set_split_offset(get_viewport_rect().size.x);
+	objects_view->set_split_offset(static_cast<int>(get_viewport_rect().size.x));
 }
 
 void SnapshotObjectView::_insert_data(GameStateSnapshot *p_snapshot, const String &p_name) {

@@ -57,7 +57,7 @@ private:
 	bool in_3d_space = false;
 	bool generate_mipmaps = true;
 	bool seamless = false;
-	real_t seamless_blend_skirt = 0.1;
+	real_t seamless_blend_skirt = real_t(0.1);
 	bool as_normal_map = false;
 	float bump_strength = 8.0;
 	bool normalize = true;

@@ -54,7 +54,7 @@ private:
 	int depth = 64;
 	bool invert = false;
 	bool seamless = false;
-	real_t seamless_blend_skirt = 0.1;
+	real_t seamless_blend_skirt = real_t(0.1);
 	bool normalize = true;
 
 	Ref<Gradient> color_ramp;

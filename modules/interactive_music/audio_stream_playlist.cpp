@@ -106,7 +106,7 @@ void AudioStreamPlaylist::set_fade_time(float p_time) {
 }
 
 float AudioStreamPlaylist::get_fade_time() const {
-	return fade_time;
+	return static_cast<float>(fade_time);
 }
 
 void AudioStreamPlaylist::set_shuffle(bool p_shuffle) {
@@ -127,7 +127,7 @@ bool AudioStreamPlaylist::has_loop() const {
 
 void AudioStreamPlaylist::_validate_property(PropertyInfo &r_property) const {
 	if (r_property.name != "stream_count" && r_property.name.begins_with("stream_")) {
-		int stream = r_property.name.get_slicec('/', 0).get_slicec('_', 1).to_int();
+		int64_t stream = r_property.name.get_slicec('/', 0).get_slicec('_', 1).to_int();
 		if (stream >= stream_count) {
 			r_property.usage = PROPERTY_USAGE_INTERNAL;
 		}
@@ -203,7 +203,7 @@ void AudioStreamPlaybackPlaylist::start(double p_from_pos) {
 
 	p_from_pos = MAX(0, p_from_pos);
 
-	float pl_length = playlist->get_length();
+	float pl_length = static_cast<float>(playlist->get_length());
 	if (p_from_pos >= pl_length) {
 		if (!playlist->loop) {
 			return; // No loop, end.
@@ -352,7 +352,7 @@ int AudioStreamPlaybackPlaylist::mix(AudioFrame *p_buffer, float, int p_frames) 
 			}
 
 			if (fade_index != -1) {
-				*p_buffer += fade_buffer[i] * fade_volume;
+				*p_buffer += fade_buffer[i] * static_cast<float>(fade_volume);
 				fade_volume -= fade_dec;
 				if (fade_volume <= 0.0) {
 					playback[fade_index]->stop();
@@ -371,7 +371,7 @@ int AudioStreamPlaybackPlaylist::mix(AudioFrame *p_buffer, float, int p_frames) 
 
 void AudioStreamPlaybackPlaylist::tag_used_streams() {
 	if (active) {
-		playlist->audio_streams[play_order[play_index]]->tag_used(playback[play_order[play_index]]->get_playback_position());
+		playlist->audio_streams[play_order[play_index]]->tag_used(static_cast<float>(playback[play_order[play_index]]->get_playback_position()));
 	}
 
 	playlist->tag_used(0);

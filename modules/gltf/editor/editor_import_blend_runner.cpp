@@ -268,7 +268,8 @@ Error EditorImportBlendRunner::do_import_rpc(const Dictionary &p_options) {
 
 	// Send XML request.
 	PackedByteArray xml_buffer = xml_body.to_utf8_buffer();
-	Error err = client->request(HTTPClient::METHOD_POST, "/", Vector<String>(), xml_buffer.ptr(), xml_buffer.size());
+	ERR_FAIL_COND_V_MSG(xml_buffer.size() > INT32_MAX, ERR_INVALID_DATA, "Blender RPC request is too large.");
+	Error err = client->request(HTTPClient::METHOD_POST, "/", Vector<String>(), xml_buffer.ptr(), static_cast<int>(xml_buffer.size()));
 	if (err != OK) {
 		ERR_FAIL_V_MSG(err, vformat("Unable to send RPC request: %d", err));
 	}
@@ -300,7 +301,8 @@ Error EditorImportBlendRunner::do_import_rpc(const Dictionary &p_options) {
 
 	String response_text = "No response from Blender.";
 	if (response.size() > 0) {
-		response_text = String::utf8((const char *)response.ptr(), response.size());
+		ERR_FAIL_COND_V_MSG(response.size() > INT32_MAX, ERR_INVALID_DATA, "Blender RPC response is too large.");
+		response_text = String::utf8((const char *)response.ptr(), static_cast<int>(response.size()));
 	}
 
 	if (client->get_response_code() != HTTPClient::RESPONSE_OK) {

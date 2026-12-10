@@ -84,7 +84,7 @@ Node *EditorSceneFormatImporterUFBX::import_scene(const String &p_path, uint32_t
 		}
 		return nullptr;
 	}
-	return fbx->generate_scene(state, state->get_bake_fps(), (bool)p_options["animation/trimming"], false);
+	return fbx->generate_scene(state, static_cast<float>(state->get_bake_fps()), (bool)p_options["animation/trimming"], false);
 }
 
 Variant EditorSceneFormatImporterUFBX::get_option_visibility(const String &, const String &,

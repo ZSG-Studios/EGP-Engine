@@ -178,11 +178,11 @@ Error MovieWriterMJPEG::write_begin(const Size2i &p_movie_size, uint32_t p_fps, 
 	f->store_buffer((const uint8_t *)"strf", 4);
 	f->store_32(16); // Standard format, no extra fields
 	f->store_16(1); // Compression code, standard PCM
-	f->store_16(channels);
+	f->store_16(static_cast<uint16_t>(channels));
 	f->store_32(mix_rate); // Samples (frames) / Sec
 	f->store_32(mix_rate * blockalign); // Bytes / sec
-	f->store_16(blockalign); // Bytes / sec
-	f->store_16(bit_depth); // Bytes / sec
+	f->store_16(static_cast<uint16_t>(blockalign)); // Bytes / sec
+	f->store_16(static_cast<uint16_t>(bit_depth)); // Bytes / sec
 
 	f->store_buffer((const uint8_t *)"LIST", 4);
 	movi_data_ofs = f->get_position();
@@ -196,10 +196,10 @@ Error MovieWriterMJPEG::write_frame(const Ref<Image> &p_image, const int32_t *p_
 	ERR_FAIL_COND_V(f.is_null(), ERR_UNCONFIGURED);
 
 	Vector<uint8_t> jpg_buffer = p_image->save_jpg_to_buffer(quality);
-	uint32_t s = jpg_buffer.size();
+	uint32_t s = static_cast<uint32_t>(jpg_buffer.size());
 
 	f->store_buffer((const uint8_t *)"00db", 4); // Stream 0, Video
-	f->store_32(jpg_buffer.size()); // sizes
+	f->store_32(s); // sizes
 	f->store_buffer(jpg_buffer.ptr(), jpg_buffer.size());
 	if (jpg_buffer.size() & 1) {
 		f->store_8(0);
@@ -251,9 +251,12 @@ void MovieWriterMJPEG::write_end() {
 			all_data_size += jpg_frame_sizes[i] + audio_block_size;
 		}
 
-		uint32_t file_size = f->get_position();
+		const uint64_t file_size = f->get_position();
+		if (file_size > UINT32_MAX) {
+			ERR_PRINT("The AVI file is larger than 4 GiB; its RIFF size field cannot represent it.");
+		}
 		f->seek(4);
-		f->store_32(file_size - 78);
+		f->store_32(static_cast<uint32_t>(file_size - 78));
 		f->seek(total_frames_ofs);
 		f->store_32(frame_count);
 		f->seek(total_frames_ofs2);

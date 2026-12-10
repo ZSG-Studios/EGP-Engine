@@ -289,7 +289,7 @@ static void _unpack_manifold(
 	constexpr int32_t order[3] = { 0, 2, 1 };
 
 	for (size_t run_i = 0; run_i < mesh.runIndex.size() - 1; run_i++) {
-		uint32_t original_id = -1;
+		uint32_t original_id = UINT32_MAX;
 		if (run_i < mesh.runOriginalID.size()) {
 			original_id = mesh.runOriginalID[run_i];
 		}
@@ -299,9 +299,9 @@ static void _unpack_manifold(
 			material = p_mesh_materials[original_id];
 		}
 		// Find or reserve a material ID in the brush.
-		int32_t material_id = r_mesh_merge->materials.find(material);
+		int32_t material_id = static_cast<int32_t>(r_mesh_merge->materials.find(material));
 		if (material_id == -1) {
-			material_id = r_mesh_merge->materials.size();
+			material_id = static_cast<int32_t>(r_mesh_merge->materials.size());
 			r_mesh_merge->materials.push_back(material);
 		}
 
@@ -310,20 +310,20 @@ static void _unpack_manifold(
 		for (size_t vert_i = begin; vert_i < end; vert_i += 3) {
 			CSGBrush::Face face;
 			face.material = material_id;
-			int32_t first_property_index = mesh.triVerts[vert_i + order[0]];
+			size_t first_property_index = mesh.triVerts[vert_i + order[0]];
 			face.smooth = mesh.vertProperties[first_property_index * mesh.numProp + MANIFOLD_PROPERTY_SMOOTH_GROUP] > 0.5f;
 			face.invert = mesh.vertProperties[first_property_index * mesh.numProp + MANIFOLD_PROPERTY_INVERT] > 0.5f;
 
 			for (int32_t tri_order_i = 0; tri_order_i < 3; tri_order_i++) {
-				int32_t property_i = mesh.triVerts[vert_i + order[tri_order_i]];
+				size_t property_i = mesh.triVerts[vert_i + order[tri_order_i]];
 				ERR_FAIL_COND_MSG(property_i * mesh.numProp >= mesh.vertProperties.size(), "Invalid index into vertex properties");
 				face.vertices[tri_order_i] = Vector3(
-						mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_X],
-						mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_Y],
-						mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_Z]);
+						static_cast<real_t>(mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_X]),
+						static_cast<real_t>(mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_Y]),
+						static_cast<real_t>(mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_POSITION_Z]));
 				face.uvs[tri_order_i] = Vector2(
-						mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_UV_X_0],
-						mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_UV_Y_0]);
+						static_cast<real_t>(mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_UV_X_0]),
+						static_cast<real_t>(mesh.vertProperties[property_i * mesh.numProp + MANIFOLD_PROPERTY_UV_Y_0]));
 			}
 			r_mesh_merge->faces.push_back(face);
 		}
@@ -557,7 +557,7 @@ static void _generate_tangents_unindexed(float *p_tangents, size_t p_count, cons
 
 	// We can't operate on input arrays directly because in double-precision builds, vectors use double components
 	// So we convert the inputs to single precision floats before generating tangents.
-	LocalVector<TangentVertex> tangent_vertices;
+	LocalVector<TangentVertex, size_t> tangent_vertices;
 	tangent_vertices.resize(p_count);
 
 	for (size_t i = 0; i < p_count; i++) {
@@ -645,10 +645,12 @@ void CSGShape3D::update_shape() {
 }
 
 void CSGShape3D::_build_surfaces_smoothed(CSGBrush *p_brush, Vector<CSGShape3D::ShapeUpdateSurface> &r_surfaces, Vector<int> &r_face_count) {
+	// Face vertex indices below are computed as int (face * 3 + vertex).
+	ERR_FAIL_COND(p_brush->faces.size() > INT32_MAX / 3);
 	Vector<Vector3> smooth_faces;
 	LocalVector<Vector3> smooth_vertex;
 	smooth_faces.resize(p_brush->faces.size());
-	smooth_vertex.resize(p_brush->faces.size() * 3);
+	smooth_vertex.resize(static_cast<uint32_t>(p_brush->faces.size() * 3));
 
 	Vector3 *smooth_faces_ptrw = smooth_faces.ptrw();
 	int *face_count_ptrw = r_face_count.ptrw();
@@ -656,7 +658,7 @@ void CSGShape3D::_build_surfaces_smoothed(CSGBrush *p_brush, Vector<CSGShape3D::
 	for (int i = 0; i < p_brush->faces.size(); i++) {
 		int mat = p_brush->faces[i].material;
 		ERR_CONTINUE(mat < -1 || mat >= r_face_count.size());
-		int idx = mat == -1 ? r_face_count.size() - 1 : mat;
+		int idx = static_cast<int>(mat == -1 ? r_face_count.size() - 1 : mat);
 
 		Plane p(p_brush->faces[i].vertices[0], p_brush->faces[i].vertices[1], p_brush->faces[i].vertices[2]);
 
@@ -670,7 +672,7 @@ void CSGShape3D::_build_surfaces_smoothed(CSGBrush *p_brush, Vector<CSGShape3D::
 	}
 
 	const Vector3 *smooth_faces_ptr = smooth_faces.ptr();
-	const int smooth_faces_size = smooth_faces.size();
+	const int64_t smooth_faces_size = smooth_faces.size();
 
 	// We could add a `use_groups` property later to only apply autosmooth on smooth faces or respect smoothing groups in some way.
 	if (smoothing_angle > 0.1) {
@@ -733,7 +735,7 @@ void CSGShape3D::_build_surfaces_smoothed(CSGBrush *p_brush, Vector<CSGShape3D::
 
 			int mat = p_brush->faces[i].material;
 			ERR_CONTINUE(mat < -1 || mat >= r_face_count.size());
-			int idx = mat == -1 ? r_face_count.size() - 1 : mat;
+			int idx = static_cast<int>(mat == -1 ? r_face_count.size() - 1 : mat);
 
 			int last = r_surfaces[idx].last_added;
 
@@ -769,13 +771,15 @@ void CSGShape3D::_build_surfaces_smoothed(CSGBrush *p_brush, Vector<CSGShape3D::
 }
 
 void CSGShape3D::_build_surfaces_default(CSGBrush *p_brush, Vector<CSGShape3D::ShapeUpdateSurface> &r_surfaces, Vector<int> &r_face_count) {
+	// Face vertex indices below are computed as int (face * 3 + vertex).
+	ERR_FAIL_COND(p_brush->faces.size() > INT32_MAX / 3);
 	AHashMap<Vector3, Vector3> vec_map;
-	vec_map.reserve(p_brush->faces.size() * 3);
+	vec_map.reserve(static_cast<uint32_t>(p_brush->faces.size() * 3));
 
 	for (int i = 0; i < p_brush->faces.size(); i++) {
 		int mat = p_brush->faces[i].material;
 		ERR_CONTINUE(mat < -1 || mat >= r_face_count.size());
-		int idx = mat == -1 ? r_face_count.size() - 1 : mat;
+		int idx = static_cast<int>(mat == -1 ? r_face_count.size() - 1 : mat);
 
 		if (p_brush->faces[i].smooth) {
 			Plane p(p_brush->faces[i].vertices[0], p_brush->faces[i].vertices[1], p_brush->faces[i].vertices[2]);
@@ -827,7 +831,7 @@ void CSGShape3D::_build_surfaces_default(CSGBrush *p_brush, Vector<CSGShape3D::S
 
 			int mat = p_brush->faces[i].material;
 			ERR_CONTINUE(mat < -1 || mat >= r_face_count.size());
-			int idx = mat == -1 ? r_face_count.size() - 1 : mat;
+			int idx = static_cast<int>(mat == -1 ? r_face_count.size() - 1 : mat);
 
 			int last = r_surfaces[idx].last_added;
 
@@ -980,11 +984,11 @@ Vector<Vector3> CSGShape3D::get_brush_faces() {
 	}
 
 	Vector<Vector3> faces;
-	int fc = b->faces.size();
+	int64_t fc = b->faces.size();
 	faces.resize(fc * 3);
 	{
 		Vector3 *w = faces.ptrw();
-		for (int i = 0; i < fc; i++) {
+		for (int64_t i = 0; i < fc; i++) {
 			w[i * 3 + 0] = b->faces[i].vertices[0];
 			w[i * 3 + 1] = b->faces[i].vertices[1];
 			w[i * 3 + 2] = b->faces[i].vertices[2];
@@ -1256,9 +1260,9 @@ CSGBrush *CSGPrimitive3D::_create_brush_from_arrays(const Vector<Vector3> &p_ver
 	Vector<bool> invert;
 	invert.resize(p_vertices.size() / 3);
 	{
-		int ic = invert.size();
+		int64_t ic = invert.size();
 		bool *w = invert.ptrw();
-		for (int i = 0; i < ic; i++) {
+		for (int64_t i = 0; i < ic; i++) {
 			w[i] = flip_faces;
 		}
 	}
@@ -1345,8 +1349,8 @@ CSGBrush *CSGMesh3D::_build_brush() {
 
 		Vector<int> aindices = arrays[Mesh::ARRAY_INDEX];
 		if (aindices.size()) {
-			int as = vertices.size();
-			int is = aindices.size();
+			int64_t as = vertices.size();
+			int64_t is = aindices.size();
 
 			vertices.resize(as + is);
 			smooth.resize((as + is) / 3);
@@ -1360,7 +1364,7 @@ CSGBrush *CSGMesh3D::_build_brush() {
 
 			const int *ir = aindices.ptr();
 
-			for (int j = 0; j < is; j += 3) {
+			for (int64_t j = 0; j < is; j += 3) {
 				Vector3 vertex[3];
 				Vector3 normal[3];
 				Vector2 uv[3];
@@ -1390,8 +1394,8 @@ CSGBrush *CSGMesh3D::_build_brush() {
 				mw[(as + j) / 3] = mat;
 			}
 		} else {
-			int as = vertices.size();
-			int is = avertices.size();
+			int64_t as = vertices.size();
+			int64_t is = avertices.size();
 
 			vertices.resize(as + is);
 			smooth.resize((as + is) / 3);
@@ -1403,7 +1407,7 @@ CSGBrush *CSGMesh3D::_build_brush() {
 			Vector2 *uvw = uvs.ptrw();
 			Ref<Material> *mw = materials.ptrw();
 
-			for (int j = 0; j < is; j += 3) {
+			for (int64_t j = 0; j < is; j += 3) {
 				Vector3 vertex[3];
 				Vector3 normal[3];
 				Vector2 uv[3];
@@ -1565,17 +1569,17 @@ CSGBrush *CSGSphere3D::_build_brush() {
 				double u1 = double(j + 1) / radial_segments;
 
 				Vector3 v[4] = {
-					Vector3(x0 * cos0, sin0, z0 * cos0) * radius,
-					Vector3(x1 * cos0, sin0, z1 * cos0) * radius,
-					Vector3(x1 * cos1, sin1, z1 * cos1) * radius,
-					Vector3(x0 * cos1, sin1, z0 * cos1) * radius,
+					Vector3(static_cast<real_t>(x0 * cos0), static_cast<real_t>(sin0), static_cast<real_t>(z0 * cos0)) * radius,
+					Vector3(static_cast<real_t>(x1 * cos0), static_cast<real_t>(sin0), static_cast<real_t>(z1 * cos0)) * radius,
+					Vector3(static_cast<real_t>(x1 * cos1), static_cast<real_t>(sin1), static_cast<real_t>(z1 * cos1)) * radius,
+					Vector3(static_cast<real_t>(x0 * cos1), static_cast<real_t>(sin1), static_cast<real_t>(z0 * cos1)) * radius,
 				};
 
 				Vector2 u[4] = {
-					Vector2(u0, v0),
-					Vector2(u1, v0),
-					Vector2(u1, v1),
-					Vector2(u0, v1),
+					Vector2(static_cast<real_t>(u0), static_cast<real_t>(v0)),
+					Vector2(static_cast<real_t>(u1), static_cast<real_t>(v0)),
+					Vector2(static_cast<real_t>(u1), static_cast<real_t>(v1)),
+					Vector2(static_cast<real_t>(u0), static_cast<real_t>(v1)),
 				};
 
 				// Draw the first face, but skip this at the north pole (i == 0).
@@ -1747,7 +1751,7 @@ CSGBrush *CSGBox3D::_build_brush() {
 				for (int j = 0; j < 4; j++) {
 					float v[3];
 					v[0] = 1.0;
-					v[1] = 1 - 2 * ((j >> 1) & 1);
+					v[1] = static_cast<float>(1 - 2 * ((j >> 1) & 1));
 					v[2] = v[1] * (1 - 2 * (j & 1));
 
 					for (int k = 0; k < 3; k++) {
@@ -1894,7 +1898,7 @@ CSGBrush *CSGCylinder3D::_build_brush() {
 
 		int face = 0;
 
-		Vector3 vertex_mul(radius, height * 0.5, radius);
+		Vector3 vertex_mul(radius, static_cast<real_t>(height * 0.5), radius);
 
 		{
 			for (int i = 0; i < sides; i++) {
@@ -1904,8 +1908,8 @@ CSGBrush *CSGCylinder3D::_build_brush() {
 					inc_n = 0;
 				}
 
-				float ang = inc * Math::TAU;
-				float ang_n = inc_n * Math::TAU;
+				float ang = static_cast<float>(inc * Math::TAU);
+				float ang_n = static_cast<float>(inc_n * Math::TAU);
 
 				Vector3 face_base(Math::cos(ang), 0, Math::sin(ang));
 				Vector3 face_base_n(Math::cos(ang_n), 0, Math::sin(ang_n));
@@ -1913,8 +1917,8 @@ CSGBrush *CSGCylinder3D::_build_brush() {
 				Vector3 face_points[4] = {
 					face_base + Vector3(0, -1, 0),
 					face_base_n + Vector3(0, -1, 0),
-					face_base_n * (cone ? 0.0 : 1.0) + Vector3(0, 1, 0),
-					face_base * (cone ? 0.0 : 1.0) + Vector3(0, 1, 0),
+					face_base_n * (cone ? real_t(0.0) : real_t(1.0)) + Vector3(0, 1, 0),
+					face_base * (cone ? real_t(0.0) : real_t(1.0)) + Vector3(0, 1, 0),
 				};
 
 				Vector2 u[4] = {
@@ -2108,7 +2112,7 @@ CSGBrush *CSGTorus3D::_build_brush() {
 		SWAP(min_radius, max_radius);
 	}
 
-	float radius = (max_radius - min_radius) * 0.5;
+	float radius = static_cast<float>((max_radius - min_radius) * 0.5);
 
 	CSGBrush *new_brush = memnew(CSGBrush);
 
@@ -2147,8 +2151,8 @@ CSGBrush *CSGTorus3D::_build_brush() {
 					inci_n = 0;
 				}
 
-				float angi = inci * Math::TAU;
-				float angi_n = inci_n * Math::TAU;
+				float angi = static_cast<float>(inci * Math::TAU);
+				float angi_n = static_cast<float>(inci_n * Math::TAU);
 
 				Vector3 normali = Vector3(Math::cos(angi), 0, Math::sin(angi));
 				Vector3 normali_n = Vector3(Math::cos(angi_n), 0, Math::sin(angi_n));
@@ -2160,8 +2164,8 @@ CSGBrush *CSGTorus3D::_build_brush() {
 						incj_n = 0;
 					}
 
-					float angj = incj * Math::TAU;
-					float angj_n = incj_n * Math::TAU;
+					float angj = static_cast<float>(incj * Math::TAU);
+					float angj_n = static_cast<float>(incj_n * Math::TAU);
 
 					Vector2 normalj = Vector2(Math::cos(angj), Math::sin(angj)) * radius + Vector2(min_radius + radius, 0);
 					Vector2 normalj_n = Vector2(Math::cos(angj_n), Math::sin(angj_n)) * radius + Vector2(min_radius + radius, 0);
@@ -2332,7 +2336,7 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 	if (Triangulate::get_area(shape_polygon) > 0) {
 		shape_polygon.reverse();
 	}
-	int shape_sides = shape_polygon.size();
+	int shape_sides = static_cast<int>(shape_polygon.size());
 	Vector<int> shape_faces = Geometry2D::triangulate_polygon(shape_polygon);
 	ERR_FAIL_COND_V_MSG(shape_faces.size() < 3, new_brush, "Failed to triangulate CSGPolygon. Make sure the polygon doesn't have any intersecting edges.");
 
@@ -2374,7 +2378,7 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 	int extrusions = 0;
 	int extrusion_face_count = shape_sides * 2;
 	int end_count = 0;
-	int shape_face_count = shape_faces.size() / 3;
+	int shape_face_count = static_cast<int>(shape_faces.size() / 3);
 	real_t curve_length = 1.0;
 	switch (mode) {
 		case MODE_DEPTH:
@@ -2390,9 +2394,13 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 		case MODE_PATH: {
 			curve_length = curve->get_baked_length();
 			if (path_interval_type == PATH_INTERVAL_DISTANCE) {
-				extrusions = MAX(1, Math::ceil(curve_length / path_interval)) + 1;
+				const real_t extrusion_count = MAX(1, Math::ceil(curve_length / path_interval)) + 1;
+				ERR_FAIL_COND_V_MSG(!(extrusion_count < static_cast<real_t>(INT32_MAX)), new_brush, "Too many CSGPolygon3D path extrusions. Increase path_interval.");
+				extrusions = static_cast<int>(extrusion_count);
 			} else {
-				extrusions = Math::ceil(1.0 * curve->get_point_count() / path_interval);
+				const double extrusion_count = Math::ceil(1.0 * curve->get_point_count() / path_interval);
+				ERR_FAIL_COND_V_MSG(!(extrusion_count < INT32_MAX), new_brush, "Too many CSGPolygon3D path extrusions. Increase path_interval.");
+				extrusions = static_cast<int>(extrusion_count);
 			}
 			if (!path_joined) {
 				end_count = 2;
@@ -2462,7 +2470,7 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 				case PATH_ROTATION_PATH_FOLLOW:
 					if (!path_rotation_accurate) {
 						current_point = curve->sample_baked(0);
-						Vector3 next_point = curve->sample_baked(extrusion_step);
+						Vector3 next_point = curve->sample_baked(static_cast<real_t>(extrusion_step));
 						direction = next_point - current_point;
 
 						if (path_joined) {
@@ -2527,7 +2535,7 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 					if (end_count == 0 && x0 == extrusions - 1) {
 						current_xform = base_xform;
 					} else {
-						current_xform.rotate(Vector3(0, 1, 0), spin_step);
+						current_xform.rotate(Vector3(0, 1, 0), static_cast<real_t>(spin_step));
 					}
 				} break;
 				case MODE_PATH: {
@@ -2537,8 +2545,8 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 						current_offset = 0;
 					}
 
-					Vector3 previous_point = curve->sample_baked(previous_offset);
-					Transform3D current_sample_xform = curve->sample_baked_with_rotation(current_offset);
+					Vector3 previous_point = curve->sample_baked(static_cast<real_t>(previous_offset));
+					Transform3D current_sample_xform = curve->sample_baked_with_rotation(static_cast<real_t>(current_offset));
 					Vector3 current_point = current_sample_xform.get_origin();
 					Vector3 current_up = Vector3(0, 1, 0);
 					Vector3 current_extrusion_dir = (current_point - previous_point).normalized();
@@ -2566,14 +2574,14 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 								if (x0 == extrusions - 1) {
 									next_offset = path_joined ? extrusion_step : current_offset;
 								}
-								Vector3 next_point = curve->sample_baked(next_offset);
+								Vector3 next_point = curve->sample_baked(static_cast<real_t>(next_offset));
 								direction = next_point - previous_point;
 							} else {
 								direction = current_sample_xform.get_basis().xform(Vector3(0, 0, -1));
 							}
 
 							if (path_rotation == PATH_ROTATION_PATH_FOLLOW) {
-								current_up = curve->sample_baked_up_vector(current_offset, true);
+								current_up = curve->sample_baked_up_vector(static_cast<real_t>(current_offset), true);
 							}
 							break;
 					}
@@ -2604,10 +2612,10 @@ CSGBrush *CSGPolygon3D::_build_brush() {
 				};
 
 				Vector2 u[4] = {
-					Vector2(u0, v0),
-					Vector2(u1, v0),
-					Vector2(u1, v1),
-					Vector2(u0, v1),
+					Vector2(static_cast<real_t>(u0), static_cast<real_t>(v0)),
+					Vector2(static_cast<real_t>(u1), static_cast<real_t>(v0)),
+					Vector2(static_cast<real_t>(u1), static_cast<real_t>(v1)),
+					Vector2(static_cast<real_t>(u0), static_cast<real_t>(v1)),
 				};
 
 				// Face 1

@@ -103,12 +103,12 @@ class Noise : public Resource {
 		*/
 		ERR_FAIL_COND_V(p_blend_skirt < 0, Vector<Ref<Image>>());
 
-		int skirt_width = MAX(1, p_width * p_blend_skirt);
-		int skirt_height = MAX(1, p_height * p_blend_skirt);
+		int skirt_width = static_cast<int>(MAX(1, p_width * p_blend_skirt));
+		int skirt_height = static_cast<int>(MAX(1, p_height * p_blend_skirt));
 		int src_width = p_width + skirt_width;
 		int src_height = p_height + skirt_height;
-		int half_width = p_width * 0.5;
-		int half_height = p_height * 0.5;
+		int half_width = p_width / 2;
+		int half_height = p_height / 2;
 		int skirt_edge_x = half_width + skirt_width;
 		int skirt_edge_y = half_height + skirt_height;
 
@@ -154,7 +154,7 @@ class Noise : public Resource {
 
 			// Blend the vertical skirt over the middle seam.
 			for (int x = half_width; x < skirt_edge_x; x++) {
-				int alpha = 255 * (1 - Math::smoothstep(0.1f, 0.9f, float(x - half_width) / float(skirt_width)));
+				int alpha = static_cast<int>(255 * (1 - Math::smoothstep(0.1f, 0.9f, float(x - half_width) / float(skirt_width))));
 				for (int y = 0; y < p_height; y++) {
 					// Skip the center square
 					if (y == half_height) {
@@ -168,7 +168,7 @@ class Noise : public Resource {
 
 			// Blend the horizontal skirt over the middle seam.
 			for (int y = half_height; y < skirt_edge_y; y++) {
-				int alpha = 255 * (1 - Math::smoothstep(0.1f, 0.9f, float(y - half_height) / float(skirt_height)));
+				int alpha = static_cast<int>(255 * (1 - Math::smoothstep(0.1f, 0.9f, float(y - half_height) / float(skirt_height))));
 				for (int x = 0; x < p_width; x++) {
 					// Skip the center square
 					if (x == half_width) {
@@ -183,8 +183,8 @@ class Noise : public Resource {
 			// Fill in the center square. Wr starts at the top left of Q4, which is the equivalent of the top left of s3, unless a modulo is used.
 			for (int y = half_height; y < skirt_edge_y; y++) {
 				for (int x = half_width; x < skirt_edge_x; x++) {
-					int xpos = 255 * (1 - Math::smoothstep(0.1f, 0.9f, float(x - half_width) / float(skirt_width)));
-					int ypos = 255 * (1 - Math::smoothstep(0.1f, 0.9f, float(y - half_height) / float(skirt_height)));
+					int xpos = static_cast<int>(255 * (1 - Math::smoothstep(0.1f, 0.9f, float(x - half_width) / float(skirt_width))));
+					int ypos = static_cast<int>(255 * (1 - Math::smoothstep(0.1f, 0.9f, float(y - half_height) / float(skirt_height))));
 
 					// Blend s3(Q1) onto s5(Q2) for the top half.
 					T top_blend = _alpha_blend<T>(rd_src(x, y, img_buff<T>::ALT_X), rd_src(x, y, img_buff<T>::DEFAULT), xpos);
@@ -201,8 +201,8 @@ class Noise : public Resource {
 
 		// Now blend across z.
 		if (p_depth > 1) {
-			int skirt_depth = MAX(1, p_depth * p_blend_skirt);
-			int half_depth = p_depth * 0.5;
+			int skirt_depth = static_cast<int>(MAX(1, p_depth * p_blend_skirt));
+			int half_depth = p_depth / 2;
 			int skirt_edge_z = half_depth + skirt_depth;
 
 			// Swap halves on depth.
@@ -217,7 +217,7 @@ class Noise : public Resource {
 
 			// Scale seamless generation to third dimension.
 			for (int z = half_depth; z < skirt_edge_z; z++) {
-				int alpha = 255 * (1 - Math::smoothstep(0.1f, 0.9f, float(z - half_depth) / float(skirt_depth)));
+				int alpha = static_cast<int>(255 * (1 - Math::smoothstep(0.1f, 0.9f, float(z - half_depth) / float(skirt_depth))));
 
 				Vector<uint8_t> img = images[z % p_depth]->get_data();
 				Vector<uint8_t> skirt = images[(z - half_depth) + p_depth]->get_data();
@@ -231,8 +231,8 @@ class Noise : public Resource {
 					fg = skirt[i];
 					bg = img[i];
 
-					uint16_t a = alpha + 1;
-					uint16_t inv_a = 256 - alpha;
+					uint16_t a = static_cast<uint16_t>(alpha + 1);
+					uint16_t inv_a = static_cast<uint16_t>(256 - alpha);
 
 					out = (uint8_t)((a * fg + inv_a * bg) >> 8);
 
@@ -262,8 +262,8 @@ class Noise : public Resource {
 			alpha = fg.c[3] + 1;
 			inv_alpha = 256 - fg.c[3];
 		} else {
-			alpha = p_alpha + 1;
-			inv_alpha = 256 - p_alpha;
+			alpha = static_cast<uint16_t>(p_alpha + 1);
+			inv_alpha = static_cast<uint16_t>(256 - p_alpha);
 		}
 
 		out.c[0] = (uint8_t)((alpha * fg.c[0] + inv_alpha * bg.c[0]) >> 8);

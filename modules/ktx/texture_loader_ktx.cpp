@@ -554,7 +554,7 @@ static Ref<Image> load_from_file_access(Ref<FileAccess> f, Error *r_error) {
 			ktxTexture_Destroy(ktx_texture);
 			ERR_FAIL_V_MSG(Ref<Resource>(), "Invalid KTX texture file.");
 		}
-		int prev_size = src_data.size();
+		int64_t prev_size = src_data.size();
 		src_data.resize(prev_size + mip_size);
 		memcpy(src_data.ptrw() + prev_size, ktxTexture_GetData(ktx_texture) + offset, mip_size);
 	}

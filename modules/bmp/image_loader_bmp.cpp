@@ -58,10 +58,11 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 		size_t width = (size_t)p_header.bmp_info_header.bmp_width;
 		size_t height = (size_t)p_header.bmp_info_header.bmp_height;
 		size_t bits_per_pixel = (size_t)p_header.bmp_info_header.bmp_bit_count;
+		ERR_FAIL_COND_V_MSG(width > Image::MAX_WIDTH || height > Image::MAX_HEIGHT || width * height > Image::MAX_PIXELS, ERR_UNAVAILABLE, "BMP image dimensions are too large.");
 
 		// Image data (might be indexed)
 		Vector<uint8_t> data;
-		int data_len = 0;
+		int64_t data_len = 0;
 
 		if (bits_per_pixel <= 8) { // indexed
 			data_len = width * height;
@@ -74,8 +75,8 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 		uint8_t *data_w = data.ptrw();
 		uint8_t *write_buffer = data_w;
 
-		const uint32_t width_bytes = (width * bits_per_pixel + 7) / 8;
-		const uint32_t line_width = (width_bytes + 3) & ~3; // Padded to 4 bytes.
+		const size_t width_bytes = (width * bits_per_pixel + 7) / 8;
+		const size_t line_width = (width_bytes + 3) & ~3; // Padded to 4 bytes.
 
 		const uint8_t *line = p_buffer + (line_width * (height - 1));
 		const uint8_t *end_buffer = p_buffer + p_header.bmp_file_header.bmp_file_size - p_header.bmp_file_header.bmp_file_offset;
@@ -113,10 +114,10 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 						uint16_t rgb = (static_cast<uint16_t>(line_ptr[1]) << 8) | line_ptr[0];
 						// A1R5G5B5/X1R5G5B5 => uint16_t
 						// [A/X]1R5G2 | G3B5 => uint8_t | uint8_t
-						uint8_t ba = (rgb & p_header.bmp_bitfield.alpha_mask) >> p_header.bmp_bitfield.alpha_offset; // Alpha 0b 1000 ...
-						uint8_t b0 = (rgb & p_header.bmp_bitfield.red_mask) >> p_header.bmp_bitfield.red_offset; // Red   0b 0111 1100 ...
-						uint8_t b1 = (rgb & p_header.bmp_bitfield.green_mask) >> p_header.bmp_bitfield.green_offset; // Green 0b 0000 0011 1110 ...
-						uint8_t b2 = (rgb & p_header.bmp_bitfield.blue_mask); // >> p_header.bmp_bitfield.blue_offset; // Blue  0b  ... 0001 1111
+						uint8_t ba = static_cast<uint8_t>((rgb & p_header.bmp_bitfield.alpha_mask) >> p_header.bmp_bitfield.alpha_offset); // Alpha 0b 1000 ...
+						uint8_t b0 = static_cast<uint8_t>((rgb & p_header.bmp_bitfield.red_mask) >> p_header.bmp_bitfield.red_offset); // Red   0b 0111 1100 ...
+						uint8_t b1 = static_cast<uint8_t>((rgb & p_header.bmp_bitfield.green_mask) >> p_header.bmp_bitfield.green_offset); // Green 0b 0000 0011 1110 ...
+						uint8_t b2 = static_cast<uint8_t>(rgb & p_header.bmp_bitfield.blue_mask); // >> p_header.bmp_bitfield.blue_offset; // Blue  0b  ... 0001 1111
 
 						// Next we apply some color scaling going from a variable value space to a 256 value space.
 						// This may be simplified some but left as is for legibility.
@@ -162,7 +163,7 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 
 		if (p_color_buffer == nullptr || color_table_size == 0) { // regular pixels
 
-			p_image->set_data(width, height, false, Image::FORMAT_RGBA8, data);
+			p_image->set_data(static_cast<int>(width), static_cast<int>(height), false, Image::FORMAT_RGBA8, data);
 
 		} else { // data is in indexed format, extend it
 
@@ -190,9 +191,9 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 			uint8_t *ex_w = extended_data.ptrw();
 			uint8_t *dest = ex_w;
 
-			const int num_pixels = width * height;
+			const size_t num_pixels = width * height;
 
-			for (int i = 0; i < num_pixels; i++) {
+			for (size_t i = 0; i < num_pixels; i++) {
 				dest[0] = pal[write_buffer[i] * 4 + 0];
 				dest[1] = pal[write_buffer[i] * 4 + 1];
 				dest[2] = pal[write_buffer[i] * 4 + 2];
@@ -200,7 +201,7 @@ Error ImageLoaderBMP::convert_to_image(Ref<Image> p_image,
 
 				dest += 4;
 			}
-			p_image->set_data(width, height, false, Image::FORMAT_RGBA8, extended_data);
+			p_image->set_data(static_cast<int>(width), static_cast<int>(height), false, Image::FORMAT_RGBA8, extended_data);
 		}
 	}
 	return err;
@@ -242,19 +243,20 @@ Error ImageLoaderBMP::load_image(Ref<Image> p_image, Ref<FileAccess> f, BitField
 
 			switch (bmp_header.bmp_info_header.bmp_compression) {
 				case BI_BITFIELDS: {
-					bmp_header.bmp_bitfield.red_mask = f->get_32();
-					bmp_header.bmp_bitfield.green_mask = f->get_32();
-					bmp_header.bmp_bitfield.blue_mask = f->get_32();
-					bmp_header.bmp_bitfield.alpha_mask = f->get_32();
+					// Only 16-bit pixels use the masks, so only their low 16 bits matter.
+					bmp_header.bmp_bitfield.red_mask = static_cast<uint16_t>(f->get_32());
+					bmp_header.bmp_bitfield.green_mask = static_cast<uint16_t>(f->get_32());
+					bmp_header.bmp_bitfield.blue_mask = static_cast<uint16_t>(f->get_32());
+					bmp_header.bmp_bitfield.alpha_mask = static_cast<uint16_t>(f->get_32());
 
 					bmp_header.bmp_bitfield.red_mask_width = get_mask_width(bmp_header.bmp_bitfield.red_mask);
 					bmp_header.bmp_bitfield.green_mask_width = get_mask_width(bmp_header.bmp_bitfield.green_mask);
 					bmp_header.bmp_bitfield.blue_mask_width = get_mask_width(bmp_header.bmp_bitfield.blue_mask);
 					bmp_header.bmp_bitfield.alpha_mask_width = get_mask_width(bmp_header.bmp_bitfield.alpha_mask);
 
-					bmp_header.bmp_bitfield.alpha_offset = bmp_header.bmp_bitfield.red_mask_width + bmp_header.bmp_bitfield.green_mask_width + bmp_header.bmp_bitfield.blue_mask_width;
-					bmp_header.bmp_bitfield.red_offset = bmp_header.bmp_bitfield.green_mask_width + bmp_header.bmp_bitfield.blue_mask_width;
-					bmp_header.bmp_bitfield.green_offset = bmp_header.bmp_bitfield.blue_mask_width;
+					bmp_header.bmp_bitfield.alpha_offset = static_cast<uint8_t>(bmp_header.bmp_bitfield.red_mask_width + bmp_header.bmp_bitfield.green_mask_width + bmp_header.bmp_bitfield.blue_mask_width);
+					bmp_header.bmp_bitfield.red_offset = static_cast<uint8_t>(bmp_header.bmp_bitfield.green_mask_width + bmp_header.bmp_bitfield.blue_mask_width);
+					bmp_header.bmp_bitfield.green_offset = static_cast<uint8_t>(bmp_header.bmp_bitfield.blue_mask_width);
 
 					bmp_header.bmp_bitfield.red_max = (1 << bmp_header.bmp_bitfield.red_mask_width) - 1;
 					bmp_header.bmp_bitfield.green_max = (1 << bmp_header.bmp_bitfield.green_mask_width) - 1;

@@ -41,7 +41,9 @@ GLTFBufferViewIndex GLTFAccessor::_get_buffer_view_bind_compat_106220() {
 }
 
 int GLTFAccessor::_get_byte_offset_bind_compat_106220() {
-	return get_byte_offset();
+	const int64_t value = get_byte_offset();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_byte_offset() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 int GLTFAccessor::_get_component_type_bind_compat_106220() {
@@ -57,7 +59,9 @@ bool GLTFAccessor::_get_normalized_bind_compat_106220() {
 }
 
 int GLTFAccessor::_get_count_bind_compat_106220() {
-	return get_count();
+	const int64_t value = get_count();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_count() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 GLTFAccessor::GLTFAccessorType GLTFAccessor::_get_accessor_type_bind_compat_106220() {
@@ -77,7 +81,9 @@ Vector<double> GLTFAccessor::_get_max_bind_compat_106220() {
 }
 
 int GLTFAccessor::_get_sparse_count_bind_compat_106220() {
-	return get_sparse_count();
+	const int64_t value = get_sparse_count();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_sparse_count() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 int GLTFAccessor::_get_sparse_indices_buffer_view_bind_compat_106220() {
@@ -85,7 +91,9 @@ int GLTFAccessor::_get_sparse_indices_buffer_view_bind_compat_106220() {
 }
 
 int GLTFAccessor::_get_sparse_indices_byte_offset_bind_compat_106220() {
-	return get_sparse_indices_byte_offset();
+	const int64_t value = get_sparse_indices_byte_offset();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_sparse_indices_byte_offset() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 int GLTFAccessor::_get_sparse_indices_component_type_bind_compat_106220() {
@@ -101,7 +109,9 @@ int GLTFAccessor::_get_sparse_values_buffer_view_bind_compat_106220() {
 }
 
 int GLTFAccessor::_get_sparse_values_byte_offset_bind_compat_106220() {
-	return get_sparse_values_byte_offset();
+	const int64_t value = get_sparse_values_byte_offset();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, -1, "glTF: The value of get_sparse_values_byte_offset() does not fit in the deprecated 32-bit getter; use the 64-bit getter instead.");
+	return static_cast<int>(value);
 }
 
 void GLTFAccessor::_bind_compatibility_methods() {

@@ -103,7 +103,7 @@ void SnapshotClassView::show_snapshot(GameStateSnapshot *p_data, GameStateSnapsh
 	class_tree->set_column_titles_visible(true);
 	class_tree->set_column_title(0, TTRC("Class"));
 	class_tree->set_column_expand(0, true);
-	class_tree->set_column_custom_minimum_width(0, 200 * EDSCALE);
+	class_tree->set_column_custom_minimum_width(0, static_cast<int>(200 * EDSCALE));
 	class_tree->set_column_title(1, diff_data ? TTRC("A Count") : TTRC("Count"));
 	class_tree->set_column_expand(1, false);
 	class_tree->set_theme_type_variation("TreeSecondary");

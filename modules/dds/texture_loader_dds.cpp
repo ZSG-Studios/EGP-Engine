@@ -295,10 +295,10 @@ static Ref<Image> _dds_load_layer(Ref<FileAccess> p_file, DDSFormat p_dds_format
 
 					// This method follows the 'standard' way of decoding 10-bit dds files,
 					// which means the ones created with DirectXTex will be loaded incorrectly.
-					uint8_t a = (w32 & 0xc0000000) >> 24;
-					uint8_t r = (w32 & 0x3ff) >> 2;
-					uint8_t g = (w32 & 0xffc00) >> 12;
-					uint8_t b = (w32 & 0x3ff00000) >> 22;
+					uint8_t a = static_cast<uint8_t>((w32 & 0xc0000000) >> 24);
+					uint8_t r = static_cast<uint8_t>((w32 & 0x3ff) >> 2);
+					uint8_t g = static_cast<uint8_t>((w32 & 0xffc00) >> 12);
+					uint8_t b = static_cast<uint8_t>((w32 & 0x3ff00000) >> 22);
 
 					wb[ofs + 0] = r;
 					wb[ofs + 1] = g;
@@ -318,10 +318,10 @@ static Ref<Image> _dds_load_layer(Ref<FileAccess> p_file, DDSFormat p_dds_format
 
 					// This method follows the 'standard' way of decoding 10-bit dds files,
 					// which means the ones created with DirectXTex will be loaded incorrectly.
-					uint8_t a = (w32 & 0xc0000000) >> 24;
-					uint8_t r = (w32 & 0x3ff00000) >> 22;
-					uint8_t g = (w32 & 0xffc00) >> 12;
-					uint8_t b = (w32 & 0x3ff) >> 2;
+					uint8_t a = static_cast<uint8_t>((w32 & 0xc0000000) >> 24);
+					uint8_t r = static_cast<uint8_t>((w32 & 0x3ff00000) >> 22);
+					uint8_t g = static_cast<uint8_t>((w32 & 0xffc00) >> 12);
+					uint8_t b = static_cast<uint8_t>((w32 & 0x3ff) >> 2);
 
 					wb[ofs + 0] = r;
 					wb[ofs + 1] = g;

@@ -36,10 +36,11 @@
 
 Vector<Ref<Image>> Noise::_get_seamless_image(int p_width, int p_height, int p_depth, bool p_invert, bool p_in_3d_space, real_t p_blend_skirt, bool p_normalize) const {
 	ERR_FAIL_COND_V(p_width <= 0 || p_height <= 0 || p_depth <= 0, Vector<Ref<Image>>());
+	ERR_FAIL_COND_V(p_width * p_blend_skirt >= static_cast<real_t>(INT32_MAX) || p_height * p_blend_skirt >= static_cast<real_t>(INT32_MAX) || p_depth * p_blend_skirt >= static_cast<real_t>(INT32_MAX), Vector<Ref<Image>>());
 
-	int skirt_width = MAX(1, p_width * p_blend_skirt);
-	int skirt_height = MAX(1, p_height * p_blend_skirt);
-	int skirt_depth = MAX(1, p_depth * p_blend_skirt);
+	int skirt_width = static_cast<int>(MAX(1, p_width * p_blend_skirt));
+	int skirt_height = static_cast<int>(MAX(1, p_height * p_blend_skirt));
+	int skirt_depth = static_cast<int>(MAX(1, p_depth * p_blend_skirt));
 	int src_width = p_width + skirt_width;
 	int src_height = p_height + skirt_height;
 	int src_depth = p_depth + skirt_depth;
@@ -66,7 +67,7 @@ TypedArray<Image> Noise::get_seamless_image_3d(int p_width, int p_height, int p_
 	Vector<Ref<Image>> images = _get_seamless_image(p_width, p_height, p_depth, p_invert, true, p_blend_skirt, p_normalize);
 
 	TypedArray<Image> ret;
-	ret.resize(images.size());
+	ret.resize(static_cast<int>(images.size()));
 	for (int i = 0; i < images.size(); i++) {
 		ret[i] = images[i];
 	}
@@ -76,8 +77,8 @@ TypedArray<Image> Noise::get_seamless_image_3d(int p_width, int p_height, int p_
 // Template specialization for faster grayscale blending.
 template <>
 uint8_t Noise::_alpha_blend<uint8_t>(uint8_t p_bg, uint8_t p_fg, int p_alpha) const {
-	uint16_t alpha = p_alpha + 1;
-	uint16_t inv_alpha = 256 - p_alpha;
+	uint16_t alpha = static_cast<uint16_t>(p_alpha + 1);
+	uint16_t inv_alpha = static_cast<uint16_t>(256 - p_alpha);
 
 	return (uint8_t)((alpha * p_fg + inv_alpha * p_bg) >> 8);
 }
@@ -99,7 +100,7 @@ Vector<Ref<Image>> Noise::_get_image(int p_width, int p_height, int p_depth, boo
 		for (int d = 0; d < p_depth; d++) {
 			for (int y = 0; y < p_height; y++) {
 				for (int x = 0; x < p_width; x++) {
-					values[idx] = p_in_3d_space ? get_noise_3d(x, y, d) : get_noise_2d(x, y);
+					values[idx] = p_in_3d_space ? get_noise_3d(static_cast<real_t>(x), static_cast<real_t>(y), static_cast<real_t>(d)) : get_noise_2d(static_cast<real_t>(x), static_cast<real_t>(y));
 					if (values[idx] > max_val) {
 						max_val = values[idx];
 					}
@@ -151,7 +152,7 @@ Vector<Ref<Image>> Noise::_get_image(int p_width, int p_height, int p_depth, boo
 			int idx = 0;
 			for (int y = 0; y < p_height; y++) {
 				for (int x = 0; x < p_width; x++) {
-					float value = (p_in_3d_space ? get_noise_3d(x, y, d) : get_noise_2d(x, y));
+					float value = (p_in_3d_space ? get_noise_3d(static_cast<real_t>(x), static_cast<real_t>(y), static_cast<real_t>(d)) : get_noise_2d(static_cast<real_t>(x), static_cast<real_t>(y)));
 					ivalue = static_cast<uint8_t>(CLAMP(value * 127.5f + 127.5f, 0.0f, 255.0f));
 					wd8[idx] = p_invert ? (255 - ivalue) : ivalue;
 					idx++;
@@ -178,7 +179,7 @@ TypedArray<Image> Noise::get_image_3d(int p_width, int p_height, int p_depth, bo
 	Vector<Ref<Image>> images = _get_image(p_width, p_height, p_depth, p_invert, true, p_normalize);
 
 	TypedArray<Image> ret;
-	ret.resize(images.size());
+	ret.resize(static_cast<int>(images.size()));
 	for (int i = 0; i < images.size(); i++) {
 		ret[i] = images[i];
 	}

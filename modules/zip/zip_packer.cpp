@@ -76,7 +76,7 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 
 	uint64_t time = p_modified_time;
 	if (time == 0) {
-		time = Time::get_singleton()->get_unix_time_from_system();
+		time = static_cast<uint64_t>(Time::get_singleton()->get_unix_time_from_system());
 	}
 	Dictionary tz = Time::get_singleton()->get_time_zone_from_system();
 	time += tz["bias"].operator int() * 60;
@@ -126,7 +126,8 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 Error ZIPPacker::write_file(const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), FAILED, "ZIPPacker must be opened before use.");
 
-	return zipWriteInFileInZip(zf, p_data.ptr(), p_data.size()) == ZIP_OK ? OK : FAILED;
+	ERR_FAIL_COND_V_MSG(p_data.size() > UINT32_MAX, ERR_INVALID_PARAMETER, "ZIPPacker cannot write more than 4 GiB in one call.");
+	return zipWriteInFileInZip(zf, p_data.ptr(), static_cast<unsigned int>(p_data.size())) == ZIP_OK ? OK : FAILED;
 }
 
 Error ZIPPacker::close_file() {
@@ -142,7 +143,7 @@ Error ZIPPacker::add_directory(const String &p_path, BitField<FileAccess::UnixPe
 
 	uint64_t time = p_modified_time;
 	if (time == 0) {
-		time = Time::get_singleton()->get_unix_time_from_system();
+		time = static_cast<uint64_t>(Time::get_singleton()->get_unix_time_from_system());
 	}
 	Dictionary tz = Time::get_singleton()->get_time_zone_from_system();
 	time += tz["bias"].operator int() * 60;

@@ -85,7 +85,14 @@ static bool _get_blender_version(const String &p_path, int &r_major, int &r_mino
 		return false;
 	}
 	String v = pipe.substr(0, pp);
-	r_major = v.to_int();
+	const int64_t version_major = v.to_int();
+	if (version_major < INT32_MIN || version_major > INT32_MAX) {
+		if (r_err) {
+			*r_err = vformat(TTR("Couldn't extract version information from Blender executable at: %s."), p_path);
+		}
+		return false;
+	}
+	r_major = static_cast<int>(version_major);
 	if (r_major < 3) {
 		if (r_err) {
 			*r_err = vformat(TTR("Found Blender version %d.x, which is too old for this importer (3.0+ is required)."), r_major);
@@ -94,7 +101,14 @@ static bool _get_blender_version(const String &p_path, int &r_major, int &r_mino
 	}
 
 	int pp2 = pipe.find_char('.', pp + 1);
-	r_minor = pp2 > pp ? pipe.substr(pp + 1, pp2 - pp - 1).to_int() : 0;
+	const int64_t version_minor = pp2 > pp ? pipe.substr(pp + 1, pp2 - pp - 1).to_int() : 0;
+	if (version_minor < INT32_MIN || version_minor > INT32_MAX) {
+		if (r_err) {
+			*r_err = vformat(TTR("Couldn't extract version information from Blender executable at: %s."), p_path);
+		}
+		return false;
+	}
+	r_minor = static_cast<int>(version_minor);
 
 	return true;
 }

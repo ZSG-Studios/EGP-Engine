@@ -80,11 +80,12 @@ Error CryptoKeyMbedTLS::load(const String &p_path, bool p_public_only) {
 	ERR_FAIL_COND_V_MSG(f.is_null(), ERR_FILE_CANT_OPEN, "Cannot open CryptoKeyMbedTLS file '" + p_path + "'.");
 
 	uint64_t flen = f->get_length();
+	ERR_FAIL_COND_V_MSG(flen >= INT32_MAX, ERR_FILE_CORRUPT, "CryptoKeyMbedTLS file '" + p_path + "' is too large.");
 	out.resize(flen + 1);
 	f->get_buffer(out.ptrw(), flen);
 	out.write[flen] = 0; // string terminator
 
-	int ret = _parse_key(out.ptr(), out.size(), p_public_only);
+	int ret = _parse_key(out.ptr(), static_cast<int>(out.size()), p_public_only);
 	// We MUST zeroize the memory for safety!
 	mbedtls_platform_zeroize(out.ptrw(), out.size());
 	ERR_FAIL_COND_V_MSG(ret, FAILED, "Error parsing key '" + itos(ret) + "'.");
@@ -177,7 +178,7 @@ psa_key_id_t CryptoKeyMbedTLS::reimport(psa_key_usage_t p_usage, psa_algorithm_t
 	// We can't copy the key, as we are not allowed to change the usage/algorithm.
 	// We will need to export and reimport the key.
 	psa_key_id_t slot = PSA_KEY_ID_NULL;
-	int size = PSA_EXPORT_KEY_OUTPUT_SIZE(pk_type, pk_size);
+	size_t size = PSA_EXPORT_KEY_OUTPUT_SIZE(pk_type, pk_size);
 	uint8_t *buf = (uint8_t *)alloca(size);
 	size_t out_size = 0;
 	int ret = psa_export_key(pk_slot, buf, size, &out_size);
@@ -467,7 +468,7 @@ void CryptoMbedTLS::load_default_certificates(const String &p_path) {
 			const int64_t decompressed_size = Compression::decompress(certs.ptrw(), _certs_uncompressed_size, _certs_compressed, _certs_compressed_size, Compression::MODE_ZSTD);
 			ERR_FAIL_COND_MSG(decompressed_size != _certs_uncompressed_size, "Error decompressing builtin CA certificates. Decompressed size did not match expected size.");
 			certs.write[_certs_uncompressed_size] = 0; // Make sure it ends with string terminator
-			default_certs->load_from_memory(certs.ptr(), certs.size());
+			default_certs->load_from_memory(certs.ptr(), static_cast<int>(certs.size()));
 			print_verbose("Loaded builtin CA certificates");
 		}
 #endif
@@ -517,7 +518,7 @@ Ref<X509Certificate> CryptoMbedTLS::generate_self_signed_certificate(Ref<CryptoK
 
 	Ref<X509CertificateMbedTLS> out;
 	out.instantiate();
-	out->load_from_memory(buf, strlen((char *)buf) + 1); // Use strlen to find correct output size.
+	out->load_from_memory(buf, static_cast<int>(strlen((char *)buf) + 1)); // Use strlen to find correct output size.
 	return out;
 }
 
