@@ -345,7 +345,7 @@ namespace embree
     __forceinline void checkPadding16() const
     {
       if (ptr_ofs && num)
-        [[maybe_unused]] volatile int w = *((int*)getPtr(size()-1)+3); // FIXME: is failing hard avoidable?
+        *(reinterpret_cast<volatile int*>(getPtr(size()-1))+3); // volatile load: reading the last element's padding fails hard if it is missing. FIXME: is failing hard avoidable?
     }
 
   public:
