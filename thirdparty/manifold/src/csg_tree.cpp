@@ -422,7 +422,8 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
       if (node->transform_ != mat3x4(la::identity)) {
         rel.transform = node->transform_ * Mat4(rel.transform);
       }
-      combined.meshRelation_.meshIDtransform[pair.first + offset] = rel;
+      combined.meshRelation_.meshIDtransform[CheckedCast<int>(
+          static_cast<int64_t>(pair.first) + offset)] = rel;
     }
   }
 
