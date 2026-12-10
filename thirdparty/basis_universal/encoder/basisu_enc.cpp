@@ -271,7 +271,7 @@ namespace basisu
 		Sleep(ms);
 	}
 #else
-	void platform_sleep(uint32_t ms)
+	void platform_sleep(uint32_t)
 	{
 		// TODO
 	}
@@ -448,7 +448,7 @@ namespace basisu
 		return true;
 	}
 
-	bool load_qoi(const char* pFilename, image& img)
+	bool load_qoi(const char*, image&)
 	{
 		return false;
 	}

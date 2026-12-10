@@ -2044,7 +2044,7 @@ namespace basisu
 	// For cubemap arrays, # of face/layers must be a multiple of 6.
 	// Accepts 2D, 2D mipmapped, 2D array, 2D array mipmapped
 	// and cubemap, cubemap mipmapped, and cubemap array mipmapped.
-	bool write_dds_file(uint8_vec &dds_data, const basisu::vector<gpu_image_vec>& gpu_images, bool cubemap_flag, bool use_srgb_format)
+	bool write_dds_file(uint8_vec &, const basisu::vector<gpu_image_vec>&, bool, bool)
 	{
 		return false;
 	}
@@ -2065,7 +2065,7 @@ namespace basisu
 		return true;
 	}
 		
-	bool read_uncompressed_dds_file(const char* pFilename, basisu::vector<image> &ldr_mips,	basisu::vector<imagef>& hdr_mips)
+	bool read_uncompressed_dds_file(const char*, basisu::vector<image> &,	basisu::vector<imagef>&)
 	{
 		return false;
 	}
