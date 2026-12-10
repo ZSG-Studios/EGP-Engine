@@ -533,8 +533,8 @@ void _rescale_importer_mesh(Vector3 p_scale, Ref<ImporterMesh> p_mesh, bool is_s
 		for (int bsidx = 0; bsidx < blendshape_count; bsidx++) {
 			Array current_bsarr = p_mesh->get_surface_blend_shape_arrays(surf_idx, bsidx);
 			Vector<Vector3> current_bs_vertex_array = current_bsarr[ArrayMesh::ARRAY_VERTEX];
-			int current_bs_vert_arr_len = current_bs_vertex_array.size();
-			for (int32_t bs_vert_arr_i = 0; bs_vert_arr_i < current_bs_vert_arr_len; bs_vert_arr_i++) {
+			int64_t current_bs_vert_arr_len = current_bs_vertex_array.size();
+			for (int64_t bs_vert_arr_i = 0; bs_vert_arr_i < current_bs_vert_arr_len; bs_vert_arr_i++) {
 				current_bs_vertex_array.write[bs_vert_arr_i] = current_bs_vertex_array[bs_vert_arr_i] * p_scale;
 			}
 			current_bsarr[ArrayMesh::ARRAY_VERTEX] = current_bs_vertex_array;
@@ -906,7 +906,7 @@ Node *ResourceImporterScene::_pre_fix_node(Node *p_node, Node *p_root, HashMap<R
 				rayShape.instantiate();
 				rayShape->set_length(1);
 				colshape->set_shape(rayShape);
-				Object::cast_to<Node3D>(sb)->rotate_x(Math::PI / 2);
+				Object::cast_to<Node3D>(sb)->rotate_x(real_t(Math::PI / 2));
 			} else if (empty_draw_type == "IMAGE") {
 				Ref<WorldBoundaryShape3D> world_boundary_shape;
 				world_boundary_shape.instantiate();
@@ -1569,7 +1569,7 @@ Node *ResourceImporterScene::_post_fix_node(Node *p_node, Node *p_root, HashMap<
 					}
 				}
 			}
-			rest_animation_timestamp = double(node_settings.get("rest_pose/selected_timestamp", 0.0));
+			rest_animation_timestamp = static_cast<float>(double(node_settings.get("rest_pose/selected_timestamp", 0.0)));
 			if (rest_animation.is_valid()) {
 				for (int track_i = 0; track_i < rest_animation->get_track_count(); track_i++) {
 					NodePath path = rest_animation->track_get_path(track_i);
@@ -2026,7 +2026,7 @@ void ResourceImporterScene::_create_slices(AnimationPlayer *ap, Ref<Animation> a
 			int kc = anim->track_get_key_count(j);
 			int dtrack = -1;
 			for (int k = 0; k < kc; k++) {
-				float kt = anim->track_get_key_time(j, k);
+				float kt = static_cast<float>(anim->track_get_key_time(j, k));
 				if (kt >= from && kt < to) {
 					//found a key within range, so create track
 					if (dtrack == -1) {
@@ -2532,7 +2532,7 @@ bool ResourceImporterScene::get_internal_option_visibility(InternalImportCategor
 			}
 			if (p_option.begins_with("slice_")) {
 				int max_slice = p_options["slices/amount"];
-				int slice = p_option.get_slicec('_', 1).to_int() - 1;
+				int64_t slice = p_option.get_slicec('_', 1).to_int() - 1;
 				if (slice >= max_slice) {
 					return false;
 				}
@@ -3406,7 +3406,7 @@ Error ResourceImporterScene::import(ResourceUID::ID p_source_id, const String &p
 	}
 	bool remove_immutable_tracks = p_options.has("animation/remove_immutable_tracks") ? (bool)p_options["animation/remove_immutable_tracks"] : true;
 	_pre_fix_animations(scene, scene, node_data, animation_data, fps);
-	_post_fix_node(scene, scene, collision_map, occluder_arrays, scanned_meshes, node_data, material_data, animation_data, fps, apply_root ? root_scale : 1.0, p_source_file, p_options);
+	_post_fix_node(scene, scene, collision_map, occluder_arrays, scanned_meshes, node_data, material_data, animation_data, fps, apply_root ? root_scale : 1.0f, p_source_file, p_options);
 	_post_fix_animations(scene, scene, node_data, animation_data, fps, remove_immutable_tracks);
 
 	String root_type = p_options["nodes/root_type"];
@@ -3436,7 +3436,7 @@ Error ResourceImporterScene::import(ResourceUID::ID p_source_id, const String &p
 	bool create_shadow_meshes = bool(p_options["meshes/create_shadow_meshes"]);
 	int light_bake_mode = p_options["meshes/light_baking"];
 	float texel_size = p_options["meshes/lightmap_texel_size"];
-	float lightmap_texel_size = MAX(0.001, texel_size);
+	float lightmap_texel_size = MAX(0.001f, texel_size);
 
 	Vector<uint8_t> src_lightmap_cache;
 	Vector<Vector<uint8_t>> mesh_lightmap_caches;
@@ -3453,7 +3453,7 @@ Error ResourceImporterScene::import(ResourceUID::ID p_source_id, const String &p
 	if (mesh_lightmap_caches.size()) {
 		Ref<FileAccess> f = FileAccess::open(p_source_file + ".unwrap_cache", FileAccess::WRITE);
 		if (f.is_valid()) {
-			f->store_32(mesh_lightmap_caches.size());
+			f->store_32(static_cast<uint32_t>(mesh_lightmap_caches.size()));
 			for (int i = 0; i < mesh_lightmap_caches.size(); i++) {
 				f->store_buffer(mesh_lightmap_caches[i].ptr(), mesh_lightmap_caches[i].size());
 			}

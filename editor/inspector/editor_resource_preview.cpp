@@ -194,7 +194,7 @@ void EditorResourcePreview::_generate_preview(Ref<ImageTexture> &r_texture, Ref<
 	}
 
 	int thumbnail_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-	thumbnail_size *= EDSCALE;
+	thumbnail_size = static_cast<int>(thumbnail_size * EDSCALE);
 
 	r_texture = Ref<ImageTexture>();
 	r_small_texture = Ref<ImageTexture>();
@@ -206,9 +206,9 @@ void EditorResourcePreview::_generate_preview(Ref<ImageTexture> &r_texture, Ref<
 
 		Ref<Texture2D> generated;
 		if (p_item.resource.is_valid()) {
-			generated = preview_generators.write[i]->generate(p_item.resource, Vector2(thumbnail_size, thumbnail_size), p_metadata);
+			generated = preview_generators.write[i]->generate(p_item.resource, Vector2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size)), p_metadata);
 		} else {
-			generated = preview_generators.write[i]->generate_from_path(p_item.path, Vector2(thumbnail_size, thumbnail_size), p_metadata);
+			generated = preview_generators.write[i]->generate_from_path(p_item.path, Vector2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size)), p_metadata);
 		}
 		r_texture = generated;
 
@@ -216,9 +216,9 @@ void EditorResourcePreview::_generate_preview(Ref<ImageTexture> &r_texture, Ref<
 			Ref<Texture2D> generated_small;
 			Dictionary d;
 			if (p_item.resource.is_valid()) {
-				generated_small = preview_generators.write[i]->generate(p_item.resource, Vector2(small_thumbnail_size, small_thumbnail_size), d);
+				generated_small = preview_generators.write[i]->generate(p_item.resource, Vector2(static_cast<real_t>(small_thumbnail_size), static_cast<real_t>(small_thumbnail_size)), d);
 			} else {
-				generated_small = preview_generators.write[i]->generate_from_path(p_item.path, Vector2(small_thumbnail_size, small_thumbnail_size), d);
+				generated_small = preview_generators.write[i]->generate_from_path(p_item.path, Vector2(static_cast<real_t>(small_thumbnail_size), static_cast<real_t>(small_thumbnail_size)), d);
 			}
 			r_small_texture = generated_small;
 		}
@@ -228,9 +228,9 @@ void EditorResourcePreview::_generate_preview(Ref<ImageTexture> &r_texture, Ref<
 			Vector2i new_size = Vector2i(1, 1) * small_thumbnail_size;
 			const real_t aspect = small_image->get_size().aspect();
 			if (aspect > 1.0) {
-				new_size.y = MAX(1, new_size.y / aspect);
+				new_size.y = static_cast<int32_t>(MAX(1, new_size.y / aspect));
 			} else if (aspect < 1.0) {
-				new_size.x = MAX(1, new_size.x * aspect);
+				new_size.x = static_cast<int32_t>(MAX(1, new_size.x * aspect));
 			}
 			small_image->resize(new_size.x, new_size.y, Image::INTERPOLATE_CUBIC);
 
@@ -308,7 +308,7 @@ void EditorResourcePreview::_iterate() {
 	Ref<ImageTexture> small_texture;
 
 	int thumbnail_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-	thumbnail_size *= EDSCALE;
+	thumbnail_size = static_cast<int>(thumbnail_size * EDSCALE);
 
 	if (item.resource.is_valid()) {
 		Dictionary preview_metadata;

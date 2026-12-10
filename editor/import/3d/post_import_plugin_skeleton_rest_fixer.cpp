@@ -326,12 +326,12 @@ void PostImportPluginSkeletonRestFixer::internal_process(InternalImportCategory 
 				Vector3 src_tail;
 				if (profile->get_tail_direction(prof_idx) == SkeletonProfile::TAIL_DIRECTION_AVERAGE_CHILDREN) {
 					PackedInt32Array prof_bone_children = prof_skeleton->get_bone_children(prof_idx);
-					int children_size = prof_bone_children.size();
+					int64_t children_size = prof_bone_children.size();
 					if (children_size == 0) {
 						continue;
 					}
 					bool exist_all_children = true;
-					for (int i = 0; i < children_size; i++) {
+					for (int64_t i = 0; i < children_size; i++) {
 						int prof_child_idx = prof_bone_children[i];
 						int src_child_idx = src_skeleton->find_bone(is_renamed ? prof_skeleton->get_bone_name(prof_child_idx) : String(bone_map->get_skeleton_bone_name(prof_skeleton->get_bone_name(prof_child_idx))));
 						if (src_child_idx < 0) {
@@ -344,8 +344,8 @@ void PostImportPluginSkeletonRestFixer::internal_process(InternalImportCategory 
 					if (!exist_all_children) {
 						continue;
 					}
-					prof_tail = prof_tail / children_size;
-					src_tail = src_tail / children_size;
+					prof_tail = prof_tail / static_cast<real_t>(children_size);
+					src_tail = src_tail / static_cast<real_t>(children_size);
 				}
 				if (profile->get_tail_direction(prof_idx) == SkeletonProfile::TAIL_DIRECTION_SPECIFIC_CHILD) {
 					int prof_tail_idx = prof_skeleton->find_bone(profile->get_bone_tail(prof_idx));

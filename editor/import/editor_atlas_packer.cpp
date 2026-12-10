@@ -48,10 +48,10 @@ void EditorAtlasPacker::chart_pack(Vector<Chart> &charts, int &r_width, int &r_h
 		//generate aabb
 
 		Rect2i aabb;
-		int vertex_count = chart.vertices.size();
+		int64_t vertex_count = chart.vertices.size();
 		const Vector2 *vertices = chart.vertices.ptr();
 
-		for (int j = 0; j < vertex_count; j++) {
+		for (int64_t j = 0; j < vertex_count; j++) {
 			if (j == 0) {
 				aabb.position = vertices[j];
 			} else {
@@ -61,7 +61,7 @@ void EditorAtlasPacker::chart_pack(Vector<Chart> &charts, int &r_width, int &r_h
 
 		Ref<BitMap> src_bitmap;
 		src_bitmap.instantiate();
-		src_bitmap->create((aabb.size + Vector2(divide_by - 1, divide_by - 1)) / divide_by);
+		src_bitmap->create((aabb.size + Vector2(static_cast<real_t>(divide_by - 1), static_cast<real_t>(divide_by - 1))) / static_cast<real_t>(divide_by));
 
 		int w = src_bitmap->get_size().width;
 		int h = src_bitmap->get_size().height;
@@ -73,8 +73,8 @@ void EditorAtlasPacker::chart_pack(Vector<Chart> &charts, int &r_width, int &r_h
 			for (int k = 0; k < 3; k++) {
 				Vector2 vtx = chart.vertices[chart.faces[j].vertex[k]];
 				vtx -= aabb.position;
-				vtx /= divide_by;
-				vtx = vtx.min(Vector2(w - 1, h - 1));
+				vtx /= static_cast<real_t>(divide_by);
+				vtx = vtx.min(Vector2(static_cast<real_t>(w - 1), static_cast<real_t>(h - 1)));
 				v[k] = vtx;
 			}
 
@@ -190,7 +190,8 @@ void EditorAtlasPacker::chart_pack(Vector<Chart> &charts, int &r_width, int &r_h
 		for (int i = 0; i < bitmaps.size(); i++) {
 			int best_height = 0x7FFFFFFF;
 			int best_height_offset = -1;
-			int w = bitmaps[i].top_heights.size();
+			// top_heights was resized to an int heights_size, so this fits in int.
+			int w = static_cast<int>(bitmaps[i].top_heights.size());
 
 			const int *top_heights = bitmaps[i].top_heights.ptr();
 			const int *bottom_heights = bitmaps[i].bottom_heights.ptr();
@@ -231,7 +232,7 @@ void EditorAtlasPacker::chart_pack(Vector<Chart> &charts, int &r_width, int &r_h
 				SWAP(offset.x, offset.y);
 			}
 
-			Vector2 final_pos = Vector2(best_height_offset * divide_by, best_height * divide_by) + Vector2(divide_by, divide_by) - offset;
+			Vector2 final_pos = Vector2(static_cast<real_t>(best_height_offset * divide_by), static_cast<real_t>(best_height * divide_by)) + Vector2(static_cast<real_t>(divide_by), static_cast<real_t>(divide_by)) - offset;
 			charts.write[bitmaps[i].chart_index].final_offset = final_pos;
 			charts.write[bitmaps[i].chart_index].transposed = bitmaps[i].transposed;
 		}

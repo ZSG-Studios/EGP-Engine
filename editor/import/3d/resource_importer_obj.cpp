@@ -65,18 +65,18 @@ static Error _parse_material_library(const String &p_path, HashMap<String, Ref<S
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() < 4, ERR_INVALID_DATA);
 			Color c = current->get_albedo();
-			c.r = v[1].to_float();
-			c.g = v[2].to_float();
-			c.b = v[3].to_float();
+			c.r = static_cast<float>(v[1].to_float());
+			c.g = static_cast<float>(v[2].to_float());
+			c.b = static_cast<float>(v[3].to_float());
 			current->set_albedo(c);
 		} else if (l.begins_with("Ks ")) {
 			// Specular color.
 			ERR_FAIL_COND_V(current.is_null(), ERR_FILE_CORRUPT);
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() < 4, ERR_INVALID_DATA);
-			float r = v[1].to_float();
-			float g = v[2].to_float();
-			float b = v[3].to_float();
+			float r = static_cast<float>(v[1].to_float());
+			float g = static_cast<float>(v[2].to_float());
+			float b = static_cast<float>(v[3].to_float());
 			float metalness = MAX(r, MAX(g, b));
 			current->set_metallic(metalness);
 		} else if (l.begins_with("Ns ")) {
@@ -84,14 +84,14 @@ static Error _parse_material_library(const String &p_path, HashMap<String, Ref<S
 			ERR_FAIL_COND_V(current.is_null(), ERR_FILE_CORRUPT);
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() != 2, ERR_INVALID_DATA);
-			float s = v[1].to_float();
-			current->set_metallic((1000.0 - s) / 1000.0);
+			float s = static_cast<float>(v[1].to_float());
+			current->set_metallic(static_cast<float>((1000.0 - s) / 1000.0));
 		} else if (l.begins_with("d ")) {
 			// Dissolve (1.0 is fully opaque, 0.0 is completely transparent).
 			ERR_FAIL_COND_V(current.is_null(), ERR_FILE_CORRUPT);
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() != 2, ERR_INVALID_DATA);
-			float d = v[1].to_float();
+			float d = static_cast<float>(v[1].to_float());
 			Color c = current->get_albedo();
 			c.a = d;
 			current->set_albedo(c);
@@ -103,9 +103,9 @@ static Error _parse_material_library(const String &p_path, HashMap<String, Ref<S
 			ERR_FAIL_COND_V(current.is_null(), ERR_FILE_CORRUPT);
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() != 2, ERR_INVALID_DATA);
-			float d = v[1].to_float();
+			float d = static_cast<float>(v[1].to_float());
 			Color c = current->get_albedo();
-			c.a = 1.0 - d;
+			c.a = static_cast<float>(1.0 - d);
 			current->set_albedo(c);
 			if (c.a < 0.99) {
 				current->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
@@ -189,10 +189,10 @@ static Error _parse_material_library(const String &p_path, HashMap<String, Ref<S
 				int bm_start = bm_pos + 4;
 				int bm_end = l.find_char(' ', bm_start);
 				if (bm_end >= 0) {
-					bm = l.substr(bm_start, bm_end - bm_start).to_float();
+					bm = static_cast<float>(l.substr(bm_start, bm_end - bm_start).to_float());
 					p = l.substr(bm_end + 1);
 				} else { // Bump multiplier ends at end of line.
-					bm = l.substr(bm_start).to_float();
+					bm = static_cast<float>(l.substr(bm_start).to_float());
 					p = l.substr(0, bm_pos);
 				}
 			} else {
@@ -285,9 +285,9 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() < 4, ERR_FILE_CORRUPT);
 			Vector3 vtx;
-			vtx.x = v[1].to_float() * scale_mesh.x + offset_mesh.x;
-			vtx.y = v[2].to_float() * scale_mesh.y + offset_mesh.y;
-			vtx.z = v[3].to_float() * scale_mesh.z + offset_mesh.z;
+			vtx.x = static_cast<real_t>(v[1].to_float() * scale_mesh.x + offset_mesh.x);
+			vtx.y = static_cast<real_t>(v[2].to_float() * scale_mesh.y + offset_mesh.y);
+			vtx.z = static_cast<real_t>(v[3].to_float() * scale_mesh.z + offset_mesh.z);
 			vertices.push_back(vtx);
 			//vertex color
 			if (v.size() >= 7) {
@@ -295,11 +295,11 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 					colors.push_back(Color(1.0, 1.0, 1.0));
 				}
 				Color c;
-				c.r = v[4].to_float();
-				c.g = v[5].to_float();
-				c.b = v[6].to_float();
+				c.r = static_cast<float>(v[4].to_float());
+				c.g = static_cast<float>(v[5].to_float());
+				c.b = static_cast<float>(v[6].to_float());
 				if (v.size() >= 8) {
-					c.a = v[7].to_float();
+					c.a = static_cast<float>(v[7].to_float());
 				}
 				colors.push_back(c);
 			} else if (!colors.is_empty()) {
@@ -310,17 +310,17 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() < 3, ERR_FILE_CORRUPT);
 			Vector2 uv;
-			uv.x = v[1].to_float();
-			uv.y = 1.0 - v[2].to_float();
+			uv.x = static_cast<real_t>(v[1].to_float());
+			uv.y = static_cast<real_t>(1.0 - v[2].to_float());
 			uvs.push_back(uv);
 		} else if (l.begins_with("vn ")) {
 			//normal
 			Vector<String> v = l.split(" ", false);
 			ERR_FAIL_COND_V(v.size() < 4, ERR_FILE_CORRUPT);
 			Vector3 nrm;
-			nrm.x = v[1].to_float();
-			nrm.y = v[2].to_float();
-			nrm.z = v[3].to_float();
+			nrm.x = static_cast<real_t>(v[1].to_float());
+			nrm.y = static_cast<real_t>(v[2].to_float());
+			nrm.z = static_cast<real_t>(v[3].to_float());
 			normals.push_back(nrm);
 		} else if (l.begins_with("f ")) {
 			//vertex
@@ -586,7 +586,7 @@ Node *EditorOBJImporter::import_scene(const String &p_path, uint32_t p_flags, co
 	// LOD, shadow mesh and lightmap UV2 generation are handled by ResourceImporterScene in this case,
 	// so disable it within the OBJ mesh import.
 	Vector<Vector<uint8_t>> mesh_lightmap_caches;
-	Error err = _parse_obj(p_path, meshes, false, p_flags & IMPORT_GENERATE_TANGENT_ARRAYS, false, false, false, 0.2, PackedByteArray(), Vector3(1, 1, 1), Vector3(0, 0, 0), p_flags & IMPORT_FORCE_DISABLE_MESH_COMPRESSION, mesh_lightmap_caches, r_missing_deps);
+	Error err = _parse_obj(p_path, meshes, false, p_flags & IMPORT_GENERATE_TANGENT_ARRAYS, false, false, false, 0.2f, PackedByteArray(), Vector3(1, 1, 1), Vector3(0, 0, 0), p_flags & IMPORT_FORCE_DISABLE_MESH_COMPRESSION, mesh_lightmap_caches, r_missing_deps);
 
 	if (err != OK) {
 		if (r_err) {
@@ -689,7 +689,7 @@ Error ResourceImporterOBJ::import(ResourceUID::ID, const String &p_source_file, 
 	if (mesh_lightmap_caches.size()) {
 		Ref<FileAccess> f = FileAccess::open(p_source_file + ".unwrap_cache", FileAccess::WRITE);
 		if (f.is_valid()) {
-			f->store_32(mesh_lightmap_caches.size());
+			f->store_32(static_cast<uint32_t>(mesh_lightmap_caches.size()));
 			for (int i = 0; i < mesh_lightmap_caches.size(); i++) {
 				f->store_buffer(mesh_lightmap_caches[i].ptr(), mesh_lightmap_caches[i].size());
 			}

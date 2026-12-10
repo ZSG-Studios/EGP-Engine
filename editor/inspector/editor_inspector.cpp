@@ -385,7 +385,7 @@ void EditorProperty::_notification(int p_what) {
 			Size2 right_container_ms = right_container->get_combined_minimum_size();
 
 			{
-				int child_room = size.width * (1.0 - split_ratio) - name_fixed_size;
+				int child_room = static_cast<int>(size.width * (1.0 - split_ratio) - name_fixed_size);
 				int separation = theme_cache.horizontal_separation;
 				int height = theme_cache.inspector_property_height;
 				int half_padding = theme_cache.padding / 2;
@@ -406,27 +406,27 @@ void EditorProperty::_notification(int p_what) {
 					if (c != left_container && c != right_container) {
 						minsize = c->get_combined_minimum_size();
 						minw = MAX(minw, minsize.width);
-						child_room = MAX(child_room, minw);
+						child_room = static_cast<int>(MAX(child_room, minw));
 						no_children = false;
 					} else {
 						minsize = c == left_container ? left_container_ms : right_container_ms;
 					}
 
-					height = MAX(height, minsize.height);
+					height = static_cast<int>(MAX(height, minsize.height));
 				}
 
 				if (no_children) {
-					text_size = size.width;
-					rect = Rect2(size.width - 1, 0, 1, height);
+					text_size = static_cast<int>(size.width);
+					rect = Rect2(size.width - 1, 0, 1, static_cast<real_t>(height));
 				} else if (!draw_label) {
 					text_size = 0;
-					rect = Rect2(1, 0, size.width - 1, height);
+					rect = Rect2(1, 0, size.width - 1, static_cast<real_t>(height));
 				} else {
-					text_size = MAX(0, size.width - (child_room + separation));
+					text_size = static_cast<int>(MAX(0, size.width - (child_room + separation)));
 					if (is_layout_rtl()) {
-						rect = Rect2(1, 0, child_room, height);
+						rect = Rect2(1, 0, static_cast<real_t>(child_room), static_cast<real_t>(height));
 					} else {
-						rect = Rect2(size.width - child_room, 0, child_room, height);
+						rect = Rect2(size.width - child_room, 0, static_cast<real_t>(child_room), static_cast<real_t>(height));
 					}
 				}
 
@@ -461,7 +461,7 @@ void EditorProperty::_notification(int p_what) {
 
 					if (no_children) {
 						// Use full padding to avoid overlapping with the revert button.
-						text_size -= key->get_width() + half_padding * (2 * EDSCALE) + separation;
+						text_size = static_cast<int>(text_size - (key->get_width() + half_padding * (2 * EDSCALE) + separation));
 					}
 				}
 
@@ -491,7 +491,7 @@ void EditorProperty::_notification(int p_what) {
 				// of the properties are respected.
 				real_t diff = rect.size.x - minw;
 				if (diff < 0) {
-					text_size += diff;
+					text_size = static_cast<int>(text_size + diff);
 
 					rect.size.x = minw;
 					if (!is_layout_rtl()) {
@@ -605,7 +605,7 @@ void EditorProperty::_notification(int p_what) {
 			int padding = theme_cache.padding;
 			int half_padding = theme_cache.padding / 2;
 
-			int left_ofs = left_container->get_combined_minimum_size().x;
+			int left_ofs = static_cast<int>(left_container->get_combined_minimum_size().x);
 			ofs += left_ofs;
 			text_limit -= left_ofs;
 
@@ -617,7 +617,7 @@ void EditorProperty::_notification(int p_what) {
 					checkbox = theme_cache.unchecked_icon;
 				}
 
-				check_rect = Rect2(ofs, 0, checkbox->get_width() + padding, size.height);
+				check_rect = Rect2(static_cast<real_t>(ofs), 0, static_cast<real_t>(checkbox->get_width() + padding), size.height);
 
 				Point2 rtl_pos;
 				if (rtl) {
@@ -626,9 +626,9 @@ void EditorProperty::_notification(int p_what) {
 
 				Color color2(1, 1, 1);
 				if (check_hover) {
-					color2.r *= 1.2;
-					color2.g *= 1.2;
-					color2.b *= 1.2;
+					color2.r = static_cast<float>(color2.r * 1.2);
+					color2.g = static_cast<float>(color2.g * 1.2);
+					color2.b = static_cast<float>(color2.b * 1.2);
 
 					if (rtl) {
 						draw_style_box(theme_cache.hover, Rect2(rtl_pos, check_rect.size));
@@ -637,7 +637,7 @@ void EditorProperty::_notification(int p_what) {
 					}
 				}
 
-				Point2 icon_ofs = (Point2(padding, size.height - checkbox->get_height()) / 2).round();
+				Point2 icon_ofs = (Point2(static_cast<real_t>(padding), size.height - checkbox->get_height()) / 2).round();
 				if (rtl) {
 					draw_texture(checkbox, rtl_pos + icon_ofs, color2);
 				} else {
@@ -655,7 +655,7 @@ void EditorProperty::_notification(int p_what) {
 				const Ref<Texture2D> &reload_icon = theme_cache.revert_icon;
 				int rectw = reload_icon->get_width() + half_padding + theme_cache.horizontal_separation;
 				text_limit -= rectw;
-				revert_rect = Rect2(ofs + text_limit, 0, rectw, size.height);
+				revert_rect = Rect2(static_cast<real_t>(ofs + text_limit), 0, static_cast<real_t>(rectw), size.height);
 
 				Point2 rtl_pos;
 				if (rtl) {
@@ -664,9 +664,9 @@ void EditorProperty::_notification(int p_what) {
 
 				Color color2(1, 1, 1);
 				if (revert_hover) {
-					color2.r *= 1.2;
-					color2.g *= 1.2;
-					color2.b *= 1.2;
+					color2.r = static_cast<float>(color2.r * 1.2);
+					color2.g = static_cast<float>(color2.g * 1.2);
+					color2.b = static_cast<float>(color2.b * 1.2);
 
 					if (rtl) {
 						draw_style_box(theme_cache.hover, Rect2(rtl_pos, revert_rect.size));
@@ -675,7 +675,7 @@ void EditorProperty::_notification(int p_what) {
 					}
 				}
 
-				Point2 icon_ofs = (Point2(padding, size.height - reload_icon->get_height()) / 2).round();
+				Point2 icon_ofs = (Point2(static_cast<real_t>(padding), size.height - reload_icon->get_height()) / 2).round();
 				if (rtl) {
 					draw_texture(reload_icon, rtl_pos + icon_ofs, color2);
 				} else {
@@ -691,25 +691,25 @@ void EditorProperty::_notification(int p_what) {
 				const Ref<Texture2D> &pinned_icon = theme_cache.pin_icon;
 				int margin_w = theme_cache.horizontal_separation;
 				int total_icon_w = margin_w + pinned_icon->get_width();
-				int text_w = font->get_string_size(label, rtl ? HORIZONTAL_ALIGNMENT_RIGHT : HORIZONTAL_ALIGNMENT_LEFT, text_limit - total_icon_w, font_size).x;
-				int y = (size.height - pinned_icon->get_height()) / 2;
+				int text_w = static_cast<int>(font->get_string_size(label, rtl ? HORIZONTAL_ALIGNMENT_RIGHT : HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(text_limit - total_icon_w), font_size).x);
+				int y = static_cast<int>((size.height - pinned_icon->get_height()) / 2);
 				if (rtl) {
-					draw_texture(pinned_icon, Vector2(size.width - ofs - text_w - total_icon_w, y), color);
+					draw_texture(pinned_icon, Vector2(size.width - ofs - text_w - total_icon_w, static_cast<real_t>(y)), color);
 				} else {
-					draw_texture(pinned_icon, Vector2(ofs + text_w + margin_w, y), color);
+					draw_texture(pinned_icon, Vector2(static_cast<real_t>(ofs + text_w + margin_w), static_cast<real_t>(y)), color);
 				}
 				text_limit -= total_icon_w;
 			}
 
-			int v_ofs = (size.height - font->get_height(font_size)) / 2;
+			int v_ofs = static_cast<int>((size.height - font->get_height(font_size)) / 2);
 			if (rtl) {
-				draw_string(font, Point2(size.width - ofs - text_limit, v_ofs + font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_RIGHT, text_limit, font_size, color);
+				draw_string(font, Point2(size.width - ofs - text_limit, v_ofs + font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_RIGHT, static_cast<float>(text_limit), font_size, color);
 			} else {
-				draw_string(font, Point2(ofs, v_ofs + font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_LEFT, text_limit, font_size, color);
+				draw_string(font, Point2(static_cast<real_t>(ofs), v_ofs + font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(text_limit), font_size, color);
 			}
 
-			ofs = size.width;
-			ofs -= right_container->get_minimum_size().x;
+			ofs = static_cast<int>(size.width);
+			ofs = static_cast<int>(ofs - right_container->get_minimum_size().x);
 
 			if (keying) {
 				Ref<Texture2D> key;
@@ -721,7 +721,7 @@ void EditorProperty::_notification(int p_what) {
 				}
 
 				ofs -= key->get_width() + half_padding + theme_cache.horizontal_separation;
-				keying_rect = Rect2(ofs, 0, key->get_width() + padding, size.height);
+				keying_rect = Rect2(static_cast<real_t>(ofs), 0, static_cast<real_t>(key->get_width() + padding), size.height);
 
 				Point2 rtl_pos;
 				if (rtl) {
@@ -730,9 +730,9 @@ void EditorProperty::_notification(int p_what) {
 
 				Color color2(1, 1, 1);
 				if (keying_hover) {
-					color2.r *= 1.2;
-					color2.g *= 1.2;
-					color2.b *= 1.2;
+					color2.r = static_cast<float>(color2.r * 1.2);
+					color2.g = static_cast<float>(color2.g * 1.2);
+					color2.b = static_cast<float>(color2.b * 1.2);
 
 					if (rtl) {
 						draw_style_box(theme_cache.hover, Rect2(rtl_pos, keying_rect.size));
@@ -741,7 +741,7 @@ void EditorProperty::_notification(int p_what) {
 					}
 				}
 
-				Point2 icon_ofs = (Point2(padding, size.height - key->get_height()) / 2).round();
+				Point2 icon_ofs = (Point2(static_cast<real_t>(padding), size.height - key->get_height()) / 2).round();
 				if (rtl) {
 					draw_texture(key, rtl_pos + icon_ofs, color2);
 				} else {
@@ -756,7 +756,7 @@ void EditorProperty::_notification(int p_what) {
 				const Ref<Texture2D> &close = theme_cache.delete_icon;
 
 				ofs -= close->get_width() + half_padding + theme_cache.horizontal_separation;
-				delete_rect = Rect2(ofs, 0, close->get_width() + padding, size.height);
+				delete_rect = Rect2(static_cast<real_t>(ofs), 0, static_cast<real_t>(close->get_width() + padding), size.height);
 
 				Point2 rtl_pos;
 				if (rtl) {
@@ -765,9 +765,9 @@ void EditorProperty::_notification(int p_what) {
 
 				Color color2(1, 1, 1);
 				if (delete_hover) {
-					color2.r *= 1.2;
-					color2.g *= 1.2;
-					color2.b *= 1.2;
+					color2.r = static_cast<float>(color2.r * 1.2);
+					color2.g = static_cast<float>(color2.g * 1.2);
+					color2.b = static_cast<float>(color2.b * 1.2);
 
 					if (rtl) {
 						draw_style_box(theme_cache.hover, Rect2(rtl_pos, delete_rect.size));
@@ -776,7 +776,7 @@ void EditorProperty::_notification(int p_what) {
 					}
 				}
 
-				Point2 icon_ofs = (Point2(padding, size.height - close->get_height()) / 2).round();
+				Point2 icon_ofs = (Point2(static_cast<real_t>(padding), size.height - close->get_height()) / 2).round();
 				if (rtl) {
 					draw_texture(close, rtl_pos + icon_ofs, color2);
 				} else {
@@ -1985,19 +1985,19 @@ void EditorInspectorCategory::_notification(int p_what) {
 			int hs = theme_cache.horizontal_separation;
 			int icon_size = theme_cache.class_icon_size;
 
-			int w = font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).width;
+			int w = static_cast<int>(font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).width);
 			if (icon.is_valid()) {
 				w += hs + icon_size;
 			}
-			w = MIN(w, get_size().width - sb->get_minimum_size().width);
+			w = static_cast<int>(MIN(w, get_size().width - sb->get_minimum_size().width));
 
-			int ofs = (get_size().width - w) / 2;
+			int ofs = static_cast<int>((get_size().width - w) / 2);
 
 			float v_margin_offset = sb->get_content_margin(SIDE_TOP) - sb->get_content_margin(SIDE_BOTTOM);
 
 			if (icon.is_valid()) {
-				Size2 rect_size = Size2(icon_size, icon_size);
-				Point2 rect_pos = Point2(ofs, (get_size().height - icon_size) / 2 + v_margin_offset).round();
+				Size2 rect_size = Size2(static_cast<real_t>(icon_size), static_cast<real_t>(icon_size));
+				Point2 rect_pos = Point2(static_cast<real_t>(ofs), (get_size().height - icon_size) / 2 + v_margin_offset).round();
 				if (is_layout_rtl()) {
 					rect_pos.x = get_size().width - rect_pos.x - icon_size;
 				}
@@ -2008,7 +2008,7 @@ void EditorInspectorCategory::_notification(int p_what) {
 			}
 
 			if (is_layout_rtl()) {
-				ofs = get_size().width - ofs - w;
+				ofs = static_cast<int>(get_size().width - ofs - w);
 			}
 
 			// Use TextLine so we have access to accurate font metrics. This way,
@@ -2017,10 +2017,10 @@ void EditorInspectorCategory::_notification(int p_what) {
 			Ref<TextLine> tl;
 			tl.instantiate();
 			tl->add_string(label, font, font_size);
-			tl->set_width(w);
+			tl->set_width(static_cast<float>(w));
 			tl->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_LEFT);
 			float text_pos_y = (get_size().height - tl->get_size().height) / 2 + v_margin_offset;
-			Point2 text_pos = Point2(ofs, text_pos_y).round();
+			Point2 text_pos = Point2(static_cast<real_t>(ofs), text_pos_y).round();
 			tl->draw(get_canvas_item(), text_pos, theme_cache.font_color);
 		} break;
 	}
@@ -2259,7 +2259,7 @@ Ref<Texture2D> EditorInspectorSection::_get_checkbox() {
 }
 
 int EditorInspectorSection::_get_header_height() {
-	int header_height = theme_cache.bold_font->get_height(theme_cache.bold_font_size);
+	int header_height = static_cast<int>(theme_cache.bold_font->get_height(theme_cache.bold_font_size));
 	Ref<Texture2D> arrow = _get_arrow();
 	if (arrow.is_valid()) {
 		header_height = MAX(header_height, arrow->get_height());
@@ -2321,12 +2321,12 @@ void EditorInspectorSection::_notification(int p_what) {
 				inspector_margin += indent_depth * theme_cache.indent_size;
 			}
 			if (indent_depth > 0 && theme_cache.indent_box.is_valid()) {
-				inspector_margin += theme_cache.indent_box->get_margin(SIDE_LEFT) + theme_cache.indent_box->get_margin(SIDE_RIGHT);
+				inspector_margin = static_cast<int>(inspector_margin + (theme_cache.indent_box->get_margin(SIDE_LEFT) + theme_cache.indent_box->get_margin(SIDE_RIGHT)));
 			}
 
-			Size2 size = get_size() - Vector2(inspector_margin, 0);
+			Size2 size = get_size() - Vector2(static_cast<real_t>(inspector_margin), 0);
 			int header_height = _get_header_height();
-			Vector2 offset = Vector2(is_layout_rtl() ? 0 : inspector_margin, header_height);
+			Vector2 offset = Vector2(static_cast<real_t>(is_layout_rtl() ? 0 : inspector_margin), static_cast<real_t>(header_height));
 			for (int i = 0; i < get_child_count(); i++) {
 				Control *c = as_sortable_control(get_child(i));
 				if (!c) {
@@ -2344,11 +2344,11 @@ void EditorInspectorSection::_notification(int p_what) {
 			}
 			Ref<StyleBoxFlat> section_indent_style = theme_cache.indent_box;
 			if (indent_depth > 0 && section_indent_style.is_valid()) {
-				section_indent += section_indent_style->get_margin(SIDE_LEFT) + section_indent_style->get_margin(SIDE_RIGHT);
+				section_indent = static_cast<int>(section_indent + (section_indent_style->get_margin(SIDE_LEFT) + section_indent_style->get_margin(SIDE_RIGHT)));
 			}
 
-			int header_width = get_size().width - section_indent;
-			int header_offset_x = 0.0;
+			int header_width = static_cast<int>(get_size().width - section_indent);
+			int header_offset_x = 0;
 			bool rtl = is_layout_rtl();
 			if (!rtl) {
 				header_offset_x += section_indent;
@@ -2358,17 +2358,17 @@ void EditorInspectorSection::_notification(int p_what) {
 
 			// Draw header area.
 			int header_height = _get_header_height();
-			Rect2 header_rect = Rect2(Vector2(header_offset_x, 0.0), Vector2(header_width, header_height));
+			Rect2 header_rect = Rect2(Vector2(static_cast<real_t>(header_offset_x), 0.0), Vector2(static_cast<real_t>(header_width), static_cast<real_t>(header_height)));
 			Color c = bg_color;
-			c.a *= 0.4;
+			c.a = static_cast<float>(c.a * 0.4);
 			if (header_hover) {
-				c = c.lightened(Input::get_singleton()->is_mouse_button_pressed(MouseButton::LEFT) ? -0.05 : 0.2);
+				c = c.lightened(Input::get_singleton()->is_mouse_button_pressed(MouseButton::LEFT) ? -0.05f : 0.2f);
 			}
 			draw_rect(header_rect, c);
 
 			// Draw header title, folding arrow and count of revertable properties.
 			{
-				int outer_margin = Math::round(2 * EDSCALE);
+				int outer_margin = static_cast<int>(Math::round(2 * EDSCALE));
 
 				int margin_start = section_indent + outer_margin;
 				int margin_end = outer_margin;
@@ -2380,11 +2380,11 @@ void EditorInspectorSection::_notification(int p_what) {
 					if (rtl) {
 						arrow_position.x = get_size().width - (margin_start + arrow->get_width());
 					} else {
-						arrow_position.x = margin_start;
+						arrow_position.x = static_cast<real_t>(margin_start);
 					}
-					arrow_position.y = (header_height - arrow->get_height()) / 2;
+					arrow_position.y = static_cast<real_t>((header_height - arrow->get_height()) / 2);
 					if (can_click_unfold) {
-						draw_texture(arrow, arrow_position, Color(1, 1, 1, header_hover ? 1.0 : 0.85));
+						draw_texture(arrow, arrow_position, Color(1, 1, 1, header_hover ? 1.0f : 0.85f));
 					}
 					margin_start += arrow->get_width() + theme_cache.horizontal_separation;
 				}
@@ -2401,20 +2401,20 @@ void EditorInspectorSection::_notification(int p_what) {
 				if (keying && key.is_valid()) {
 					Point2 key_position;
 					key_position.x = rtl ? margin_end + theme_cache.padding_size / 2 : (get_size().width - key->get_width() - margin_end - theme_cache.padding_size / 2);
-					keying_rect = Rect2(key_position.x - theme_cache.padding_size / 2, 0, key->get_width() + theme_cache.padding_size, header_height);
+					keying_rect = Rect2(key_position.x - theme_cache.padding_size / 2, 0, static_cast<real_t>(key->get_width() + theme_cache.padding_size), static_cast<real_t>(header_height));
 
 					Color key_color(1, 1, 1);
 					if (keying_hover) {
-						key_color.r *= 1.2;
-						key_color.g *= 1.2;
-						key_color.b *= 1.2;
+						key_color.r = static_cast<float>(key_color.r * 1.2);
+						key_color.g = static_cast<float>(key_color.g * 1.2);
+						key_color.b = static_cast<float>(key_color.b * 1.2);
 
 						draw_style_box(theme_cache.icon_hover, keying_rect);
 					}
-					key_position.y = (header_height - key->get_height()) / 2;
+					key_position.y = static_cast<real_t>((header_height - key->get_height()) / 2);
 
 					draw_texture(key, key_position, key_color);
-					margin_end += keying_rect.size.width + theme_cache.horizontal_separation;
+					margin_end = static_cast<int>(margin_end + (keying_rect.size.width + theme_cache.horizontal_separation));
 				} else {
 					keying_rect = Rect2();
 				}
@@ -2427,23 +2427,23 @@ void EditorInspectorSection::_notification(int p_what) {
 					Point2 checkbox_position;
 					Point2 label_position;
 					if (rtl) {
-						label_position.x = margin_end;
+						label_position.x = static_cast<real_t>(margin_end);
 						checkbox_position.x = margin_end + label_size.width + 2 * EDSCALE;
 					} else {
 						label_position.x = get_size().width - (margin_end + label_size.width);
 						checkbox_position.x = label_position.x - checkbox->get_width() - 2 * EDSCALE;
 					}
-					checkbox_position.y = (header_height - checkbox->get_height()) / 2;
+					checkbox_position.y = static_cast<real_t>((header_height - checkbox->get_height()) / 2);
 					label_position.y = light_font->get_ascent(light_font_size) + (header_height - light_font->get_height(light_font_size)) / 2;
 
-					check_rect = Rect2(checkbox_position.x, 0, checkbox->get_width() + label_size.width + 2 * EDSCALE, header_height);
+					check_rect = Rect2(checkbox_position.x, 0, checkbox->get_width() + label_size.width + 2 * EDSCALE, static_cast<real_t>(header_height));
 
 					Color check_font_color = font_color;
 					Color checkbox_color(1, 1, 1);
 					if (check_hover) {
-						checkbox_color.r *= 1.2;
-						checkbox_color.g *= 1.2;
-						checkbox_color.b *= 1.2;
+						checkbox_color.r = static_cast<float>(checkbox_color.r * 1.2);
+						checkbox_color.g = static_cast<float>(checkbox_color.g * 1.2);
+						checkbox_color.b = static_cast<float>(checkbox_color.b * 1.2);
 						check_font_color = checked ? theme_cache.font_hover_pressed_color : theme_cache.font_hover_color;
 					} else if (checked) {
 						check_font_color = theme_cache.font_pressed_color;
@@ -2451,7 +2451,7 @@ void EditorInspectorSection::_notification(int p_what) {
 
 					draw_texture(checkbox, checkbox_position, checkbox_color);
 					draw_string(light_font, label_position, checkbox_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, light_font_size, check_font_color, TextServer::JUSTIFICATION_NONE);
-					margin_end += label_size.width + checkbox->get_width() + 6 * EDSCALE;
+					margin_end = static_cast<int>(margin_end + (label_size.width + checkbox->get_width() + 6 * EDSCALE));
 				} else {
 					check_rect = Rect2();
 				}
@@ -2461,26 +2461,26 @@ void EditorInspectorSection::_notification(int p_what) {
 				if (can_revert && revert.is_valid()) {
 					Point2 revert_position;
 					revert_position.x = rtl ? margin_end + theme_cache.padding_size / 2 : (get_size().width - revert->get_width() - margin_end - theme_cache.padding_size / 2);
-					revert_rect = Rect2(revert_position.x - theme_cache.padding_size / 2, 0, revert->get_width() + theme_cache.padding_size, header_height);
+					revert_rect = Rect2(revert_position.x - theme_cache.padding_size / 2, 0, static_cast<real_t>(revert->get_width() + theme_cache.padding_size), static_cast<real_t>(header_height));
 
 					Color revert_color(1, 1, 1);
 					if (revert_hover) {
-						revert_color.r *= 1.2;
-						revert_color.g *= 1.2;
-						revert_color.b *= 1.2;
+						revert_color.r = static_cast<float>(revert_color.r * 1.2);
+						revert_color.g = static_cast<float>(revert_color.g * 1.2);
+						revert_color.b = static_cast<float>(revert_color.b * 1.2);
 
 						draw_style_box(theme_cache.icon_hover, revert_rect);
 					}
 
-					revert_position.y = (header_height - revert->get_height()) / 2;
+					revert_position.y = static_cast<real_t>((header_height - revert->get_height()) / 2);
 
 					draw_texture(revert, revert_position, revert_color);
-					margin_end += revert_rect.size.width + theme_cache.horizontal_separation;
+					margin_end = static_cast<int>(margin_end + (revert_rect.size.width + theme_cache.horizontal_separation));
 				} else {
 					revert_rect = Rect2();
 				}
 
-				int available = get_size().width - (margin_start + margin_end);
+				int available = static_cast<int>(get_size().width - (margin_start + margin_end));
 
 				// - Count of revertable properties.
 				String num_revertable_str;
@@ -2488,19 +2488,19 @@ void EditorInspectorSection::_notification(int p_what) {
 
 				bool folded = (foldable || !checkbox_only) && !vbox->is_visible();
 				if (folded && revertable_properties.size()) {
-					int label_width = theme_cache.bold_font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, available, theme_cache.bold_font_size, TextServer::JUSTIFICATION_KASHIDA | TextServer::JUSTIFICATION_CONSTRAIN_ELLIPSIS).x;
+					int label_width = static_cast<int>(theme_cache.bold_font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(available), theme_cache.bold_font_size, TextServer::JUSTIFICATION_KASHIDA | TextServer::JUSTIFICATION_CONSTRAIN_ELLIPSIS).x);
 
 					// Can we fit the long version of the revertable count text?
 					num_revertable_str = vformat(TTRN("(%d change)", "(%d changes)", revertable_properties.size()), revertable_properties.size());
-					num_revertable_width = light_font->get_string_size(num_revertable_str, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, light_font_size, TextServer::JUSTIFICATION_NONE).x;
+					num_revertable_width = static_cast<int>(light_font->get_string_size(num_revertable_str, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, light_font_size, TextServer::JUSTIFICATION_NONE).x);
 					if (label_width + outer_margin + num_revertable_width > available) {
 						// We'll have to use the short version.
 						num_revertable_str = vformat("(%d)", revertable_properties.size());
-						num_revertable_width = light_font->get_string_size(num_revertable_str, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, light_font_size, TextServer::JUSTIFICATION_NONE).x;
+						num_revertable_width = static_cast<int>(light_font->get_string_size(num_revertable_str, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, light_font_size, TextServer::JUSTIFICATION_NONE).x);
 					}
 
 					float text_offset_y = light_font->get_ascent(light_font_size) + (header_height - light_font->get_height(light_font_size)) / 2;
-					Point2 text_offset = Point2(margin_end, text_offset_y).round();
+					Point2 text_offset = Point2(static_cast<real_t>(margin_end), text_offset_y).round();
 					if (!rtl) {
 						text_offset.x = get_size().width - (text_offset.x + num_revertable_width);
 					}
@@ -2511,21 +2511,21 @@ void EditorInspectorSection::_notification(int p_what) {
 
 				// - Label.
 				float text_offset_y = font->get_ascent(font_size) + (header_height - font->get_height(font_size)) / 2;
-				Point2 text_offset = Point2(margin_start, text_offset_y).round();
+				Point2 text_offset = Point2(static_cast<real_t>(margin_start), text_offset_y).round();
 				if (rtl) {
-					text_offset.x = margin_end;
+					text_offset.x = static_cast<real_t>(margin_end);
 				}
 				if (!EditorProperty::get_property_warning(object, related_enable_property).is_empty()) {
 					font_color = theme_cache.warning_color;
 				}
 				const Color string_color = header_hover ? theme_cache.font_hover_mono_color : font_color;
 				HorizontalAlignment text_align = rtl ? HORIZONTAL_ALIGNMENT_RIGHT : HORIZONTAL_ALIGNMENT_LEFT;
-				draw_string(font, text_offset, label, text_align, available, font_size, string_color, TextServer::JUSTIFICATION_KASHIDA | TextServer::JUSTIFICATION_CONSTRAIN_ELLIPSIS);
+				draw_string(font, text_offset, label, text_align, static_cast<float>(available), font_size, string_color, TextServer::JUSTIFICATION_KASHIDA | TextServer::JUSTIFICATION_CONSTRAIN_ELLIPSIS);
 			}
 
 			// Draw section indentation.
 			if (section_indent_style.is_valid() && section_indent > 0) {
-				Rect2 indent_rect = Rect2(Vector2(), Vector2(indent_depth * section_indent_size, get_size().height));
+				Rect2 indent_rect = Rect2(Vector2(), Vector2(static_cast<real_t>(indent_depth * section_indent_size), get_size().height));
 				if (rtl) {
 					indent_rect.position.x = get_size().width - section_indent + section_indent_style->get_margin(SIDE_RIGHT);
 				} else {
@@ -3550,7 +3550,7 @@ void EditorInspectorArray::_setup() {
 			test += "8";
 			digits_found /= 10;
 		}
-		numbers_min_w = numbers_font->get_string_size(test).width;
+		numbers_min_w = static_cast<int>(numbers_font->get_string_size(test).width);
 	}
 
 	for (int i = 0; i < (int)array_elements.size(); i++) {
@@ -3581,10 +3581,10 @@ void EditorInspectorArray::_setup() {
 		if (is_inside_tree()) {
 			Size2 min_size = get_theme_stylebox(SNAME("Focus"), EditorStringName(EditorStyles))->get_minimum_size();
 			ae.margin->begin_bulk_theme_override();
-			ae.margin->add_theme_constant_override("margin_left", min_size.x / 2);
-			ae.margin->add_theme_constant_override("margin_top", min_size.y / 2);
-			ae.margin->add_theme_constant_override("margin_right", min_size.x / 2);
-			ae.margin->add_theme_constant_override("margin_bottom", min_size.y / 2);
+			ae.margin->add_theme_constant_override("margin_left", static_cast<int>(min_size.x / 2));
+			ae.margin->add_theme_constant_override("margin_top", static_cast<int>(min_size.y / 2));
+			ae.margin->add_theme_constant_override("margin_right", static_cast<int>(min_size.x / 2));
+			ae.margin->add_theme_constant_override("margin_bottom", static_cast<int>(min_size.y / 2));
 			ae.margin->end_bulk_theme_override();
 		}
 		ae.panel->add_child(ae.margin);
@@ -3630,7 +3630,7 @@ void EditorInspectorArray::_setup() {
 		if (numbered) {
 			ae.number = memnew(Label);
 			ae.number->add_theme_font_override(SceneStringName(font), numbers_font);
-			ae.number->set_custom_minimum_size(Size2(numbers_min_w, 0));
+			ae.number->set_custom_minimum_size(Size2(static_cast<real_t>(numbers_min_w), 0));
 			ae.number->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_RIGHT);
 			ae.number->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
 			ae.number->set_text(itos(element_position));
@@ -3755,8 +3755,8 @@ void EditorInspectorArray::_notification(int p_what) {
 
 		case NOTIFICATION_THEME_CHANGED: {
 			Color color = get_theme_color(SNAME("bg"), SNAME("EditorInspectorArray"));
-			odd_style->set_bg_color(color.darkened(-0.1));
-			even_style->set_bg_color(color.darkened(0.1));
+			odd_style->set_bg_color(color.darkened(-0.1f));
+			even_style->set_bg_color(color.darkened(0.1f));
 
 			for (ArrayElement &ae : array_elements) {
 				if (ae.move_texture_rect) {
@@ -3770,10 +3770,10 @@ void EditorInspectorArray::_notification(int p_what) {
 				}
 				Size2 min_size = get_theme_stylebox(SNAME("Focus"), EditorStringName(EditorStyles))->get_minimum_size();
 				ae.margin->begin_bulk_theme_override();
-				ae.margin->add_theme_constant_override("margin_left", min_size.x / 2);
-				ae.margin->add_theme_constant_override("margin_top", min_size.y / 2);
-				ae.margin->add_theme_constant_override("margin_right", min_size.x / 2);
-				ae.margin->add_theme_constant_override("margin_bottom", min_size.y / 2);
+				ae.margin->add_theme_constant_override("margin_left", static_cast<int>(min_size.x / 2));
+				ae.margin->add_theme_constant_override("margin_top", static_cast<int>(min_size.y / 2));
+				ae.margin->add_theme_constant_override("margin_right", static_cast<int>(min_size.x / 2));
+				ae.margin->add_theme_constant_override("margin_bottom", static_cast<int>(min_size.y / 2));
 				ae.margin->end_bulk_theme_override();
 
 				if (ae.erase) {
@@ -4049,7 +4049,7 @@ void EditorInspector::initialize_section_theme(EditorInspectorSection::ThemeCach
 	p_cache.font_hover_color = p_control->get_theme_color(SNAME("font_hover_color"), EditorStringName(Editor));
 	p_cache.font_pressed_color = p_control->get_theme_color(SNAME("font_pressed_color"), EditorStringName(Editor));
 	p_cache.font_hover_pressed_color = p_control->get_theme_color(SNAME("font_hover_pressed_color"), EditorStringName(Editor));
-	p_cache.font_hover_mono_color = p_control->get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.925);
+	p_cache.font_hover_mono_color = p_control->get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.925f);
 
 	p_cache.font = p_control->get_theme_font(SceneStringName(font), SNAME("Tree"));
 	p_cache.font_size = p_control->get_theme_font_size(SceneStringName(font_size), SNAME("Tree"));
@@ -6331,7 +6331,7 @@ void EditorInspector::_notification(int p_what) {
 			if (update_tree_pending) {
 				refresh_countdown = float(EDITOR_GET("docks/property_editor/auto_refresh_interval"));
 			} else if (refresh_countdown > 0) {
-				refresh_countdown -= get_process_delta_time();
+				refresh_countdown = static_cast<float>(refresh_countdown - get_process_delta_time());
 				if (refresh_countdown <= 0) {
 					for (const KeyValue<StringName, List<EditorProperty *>> &F : editor_property_map) {
 						for (EditorProperty *E : F.value) {
@@ -6408,7 +6408,7 @@ void EditorInspector::_vscroll_changed(double p_offset) {
 	}
 
 	if (edited_object_id.is_valid()) {
-		scroll_cache[edited_object_id] = p_offset;
+		scroll_cache[edited_object_id] = static_cast<int>(p_offset);
 	}
 }
 
@@ -6610,7 +6610,7 @@ EditorInspector::EditorInspector() {
 		refresh_countdown = float(EDITOR_GET("docks/property_editor/auto_refresh_interval"));
 	} else {
 		//used when class is created by the docgen to dump default values of everything bindable, editorsettings may not be created
-		refresh_countdown = 0.33;
+		refresh_countdown = 0.33f;
 	}
 
 	ED_SHORTCUT("property_editor/copy_value", TTRC("Copy Value"), KeyModifierMask::CMD_OR_CTRL | Key::C);

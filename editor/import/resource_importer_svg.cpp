@@ -82,8 +82,8 @@ Error ResourceImporterSVG::import(ResourceUID::ID, const String &p_source_file, 
 	String source = FileAccess::get_file_as_string(p_source_file);
 	ERR_FAIL_COND_V_MSG(source.is_empty(), ERR_CANT_OPEN, vformat("Cannot open file from path \"%s\".", p_source_file));
 
-	double base_scale = p_options["base_scale"];
-	double saturation = p_options["saturation"];
+	float base_scale = p_options["base_scale"];
+	float saturation = p_options["saturation"];
 	bool fix_alpha_border = p_options["fix_alpha_border"];
 	bool premult_alpha = p_options["premult_alpha"];
 	Dictionary color_map = p_options["color_map"];

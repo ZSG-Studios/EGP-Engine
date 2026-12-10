@@ -218,6 +218,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 							if (next < c) {
 								next = range.length();
 							}
+							const int64_t value = range.substr(c + 1, next - (c + 1)).to_int();
 							if (step == STEP_OFF_X_BEGIN) {
 								ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, ERR_PARSE_ERROR, vformat("Character offset out of range in the range: \"%s\"", range));
 								chr_off.x = static_cast<int32_t>(value);
@@ -227,7 +228,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 								chr_off.y = static_cast<int32_t>(value);
 								step = STEP_FINISHED;
 							} else {
-								chr_adv = range.substr(c + 1, next - (c + 1)).to_int();
+								chr_adv = value;
 								step = STEP_OFF_X_BEGIN;
 							}
 							c = next - 1;
@@ -308,23 +309,23 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 			for (int32_t idx : list) {
 				int x = pos % columns;
 				int y = pos / columns;
-				font->set_glyph_advance(0, chr_height, idx, Vector2(chr_width + chr_adv, 0));
-				font->set_glyph_offset(0, Vector2i(chr_height, 0), idx, Vector2i(0, -0.5 * chr_height) + chr_off);
-				font->set_glyph_size(0, Vector2i(chr_height, 0), idx, Vector2(chr_width, chr_height));
-				font->set_glyph_uv_rect(0, Vector2i(chr_height, 0), idx, Rect2(img_margin.position.x + chr_cell_width * x + char_margin.position.x, img_margin.position.y + chr_cell_height * y + char_margin.position.y, chr_width, chr_height));
+				font->set_glyph_advance(0, chr_height, idx, Vector2(static_cast<real_t>(chr_width + chr_adv), 0));
+				font->set_glyph_offset(0, Vector2i(chr_height, 0), idx, Vector2i(0, static_cast<int32_t>(-0.5 * chr_height)) + chr_off);
+				font->set_glyph_size(0, Vector2i(chr_height, 0), idx, Vector2(static_cast<real_t>(chr_width), static_cast<real_t>(chr_height)));
+				font->set_glyph_uv_rect(0, Vector2i(chr_height, 0), idx, Rect2(Rect2i(img_margin.position.x + chr_cell_width * x + char_margin.position.x, img_margin.position.y + chr_cell_height * y + char_margin.position.y, chr_width, chr_height)));
 				font->set_glyph_texture_idx(0, Vector2i(chr_height, 0), idx, 0);
 				pos++;
 			}
-			remaining -= list.size();
+			remaining -= static_cast<int>(list.size());
 		} else {
 			ERR_FAIL_COND_V_MSG(Math::abs(end - start) > remaining, ERR_CANT_CREATE, vformat("Too many characters in range \"%s\", got %d but expected %d.", range, Math::abs(end - start), remaining));
 			for (int32_t idx = MIN(start, end); idx <= MAX(start, end); idx++) {
 				int x = pos % columns;
 				int y = pos / columns;
-				font->set_glyph_advance(0, chr_height, idx, Vector2(chr_width + chr_adv, 0));
-				font->set_glyph_offset(0, Vector2i(chr_height, 0), idx, Vector2i(0, -0.5 * chr_height) + chr_off);
-				font->set_glyph_size(0, Vector2i(chr_height, 0), idx, Vector2(chr_width, chr_height));
-				font->set_glyph_uv_rect(0, Vector2i(chr_height, 0), idx, Rect2(img_margin.position.x + chr_cell_width * x + char_margin.position.x, img_margin.position.y + chr_cell_height * y + char_margin.position.y, chr_width, chr_height));
+				font->set_glyph_advance(0, chr_height, idx, Vector2(static_cast<real_t>(chr_width + chr_adv), 0));
+				font->set_glyph_offset(0, Vector2i(chr_height, 0), idx, Vector2i(0, static_cast<int32_t>(-0.5 * chr_height)) + chr_off);
+				font->set_glyph_size(0, Vector2i(chr_height, 0), idx, Vector2(static_cast<real_t>(chr_width), static_cast<real_t>(chr_height)));
+				font->set_glyph_uv_rect(0, Vector2i(chr_height, 0), idx, Rect2(Rect2i(img_margin.position.x + chr_cell_width * x + char_margin.position.x, img_margin.position.y + chr_cell_height * y + char_margin.position.y, chr_width, chr_height)));
 				font->set_glyph_texture_idx(0, Vector2i(chr_height, 0), idx, 0);
 				pos++;
 			}
@@ -340,7 +341,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 		String from_tokens;
 		for (int i = 0; i < kp_tokens[0].length(); i++) {
 			if (i <= kp_tokens[0].length() - 6 && kp_tokens[0][i] == '\\' && kp_tokens[0][i + 1] == 'u' && is_hex_digit(kp_tokens[0][i + 2]) && is_hex_digit(kp_tokens[0][i + 3]) && is_hex_digit(kp_tokens[0][i + 4]) && is_hex_digit(kp_tokens[0][i + 5])) {
-				char32_t charcode = kp_tokens[0].substr(i + 2, 4).hex_to_int();
+				char32_t charcode = static_cast<char32_t>(kp_tokens[0].substr(i + 2, 4).hex_to_int());
 				from_tokens += charcode;
 				i += 5;
 			} else {
@@ -350,7 +351,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 		String to_tokens;
 		for (int i = 0; i < kp_tokens[1].length(); i++) {
 			if (i <= kp_tokens[1].length() - 6 && kp_tokens[1][i] == '\\' && kp_tokens[1][i + 1] == 'u' && is_hex_digit(kp_tokens[1][i + 2]) && is_hex_digit(kp_tokens[1][i + 3]) && is_hex_digit(kp_tokens[1][i + 4]) && is_hex_digit(kp_tokens[1][i + 5])) {
-				char32_t charcode = kp_tokens[1].substr(i + 2, 4).hex_to_int();
+				char32_t charcode = static_cast<char32_t>(kp_tokens[1].substr(i + 2, 4).hex_to_int());
 				to_tokens += charcode;
 				i += 5;
 			} else {
@@ -361,21 +362,21 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 
 		for (int a = 0; a < from_tokens.length(); a++) {
 			for (int b = 0; b < to_tokens.length(); b++) {
-				font->set_kerning(0, chr_height, Vector2i(from_tokens.unicode_at(a), to_tokens.unicode_at(b)), Vector2(offset, 0));
+				font->set_kerning(0, chr_height, Vector2i(from_tokens.unicode_at(a), to_tokens.unicode_at(b)), Vector2(static_cast<real_t>(offset), 0));
 			}
 		}
 	}
 
 	if (ascent > 0) {
-		font->set_cache_ascent(0, chr_height, ascent);
+		font->set_cache_ascent(0, chr_height, static_cast<real_t>(ascent));
 	} else {
-		font->set_cache_ascent(0, chr_height, 0.5 * chr_height);
+		font->set_cache_ascent(0, chr_height, real_t(0.5) * chr_height);
 	}
 
 	if (descent > 0) {
-		font->set_cache_descent(0, chr_height, descent);
+		font->set_cache_descent(0, chr_height, static_cast<real_t>(descent));
 	} else {
-		font->set_cache_descent(0, chr_height, 0.5 * chr_height);
+		font->set_cache_descent(0, chr_height, real_t(0.5) * chr_height);
 	}
 
 	int flg = 0;

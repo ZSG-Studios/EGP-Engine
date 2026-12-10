@@ -340,7 +340,7 @@ void EditorPropertyMultilineText::_open_big_text() {
 		add_child(big_text_dialog);
 	}
 
-	big_text_dialog->popup_centered_clamped(Size2(1000, 900) * EDSCALE, 0.8);
+	big_text_dialog->popup_centered_clamped(Size2(1000, 900) * EDSCALE, 0.8f);
 	big_text->set_text(text->get_text());
 	big_text->grab_focus();
 
@@ -499,7 +499,7 @@ void EditorPropertyTextEnum::_custom_value_canceled() {
 
 void EditorPropertyTextEnum::update_property() {
 	String current_value = get_edited_property_value();
-	int default_option = options.find(current_value);
+	int default_option = static_cast<int>(options.find(current_value));
 
 	// The list can change in the loose mode.
 	if (loose_mode) {
@@ -508,7 +508,7 @@ void EditorPropertyTextEnum::update_property() {
 
 		// Manually entered value.
 		if (default_option < 0 && !current_value.is_empty()) {
-			option_button->add_item(current_value, options.size() + 1001);
+			option_button->add_item(current_value, static_cast<int>(options.size()) + 1001);
 			option_button->set_item_metadata(-1, current_value);
 			option_button->select(0);
 
@@ -516,7 +516,7 @@ void EditorPropertyTextEnum::update_property() {
 		}
 
 		// Add an explicit empty value for clearing the property.
-		option_button->add_item("", options.size() + 1000);
+		option_button->add_item("", static_cast<int>(options.size()) + 1000);
 		option_button->set_item_metadata(-1, String());
 
 		for (int i = 0; i < options.size(); i++) {
@@ -549,7 +549,7 @@ void EditorPropertyTextEnum::setup(const Vector<String> &p_options, const Vector
 
 	if (loose_mode) {
 		// Add an explicit empty value for clearing the property in the loose mode.
-		option_button->add_item("", options.size() + 1000);
+		option_button->add_item("", static_cast<int>(options.size()) + 1000);
 		option_button->set_item_metadata(-1, String());
 	}
 
@@ -1053,7 +1053,7 @@ void EditorPropertyFlags::setup(const Vector<String> &p_options) {
 		if (option.is_empty()) {
 			continue;
 		}
-		const int flag_index = flags.size(); // Index of the next element (added by the code below).
+		const int flag_index = static_cast<int>(flags.size()); // Index of the next element (added by the code below).
 
 		// Value for a flag can be explicitly overridden.
 		Vector<String> text_split = option.split(":");
@@ -1151,7 +1151,7 @@ Size2 EditorPropertyLayersGrid::get_minimum_size() const {
 
 	// Add extra rows when expanded.
 	if (expanded) {
-		const int bsize = (min_size.height * 80 / 100) / 2;
+		const int bsize = static_cast<int>((min_size.height * 80 / 100) / 2);
 		for (int i = 0; i < expansion_rows; ++i) {
 			min_size.y += 2 * (bsize + 1) + 3;
 		}
@@ -1284,7 +1284,7 @@ void EditorPropertyLayersGrid::_notification(int p_what) {
 			int prev_expansion_rows = expansion_rows;
 			expansion_rows = 0;
 
-			const int bsize = (grid_size.height * 80 / 100) / 2;
+			const int bsize = static_cast<int>((grid_size.height * 80 / 100) / 2);
 			const int h = bsize * 2 + 1;
 
 			Color color = get_theme_color(read_only ? SNAME("highlight_disabled_color") : SNAME("highlight_color"), EditorStringName(Editor));
@@ -1293,15 +1293,15 @@ void EditorPropertyLayersGrid::_notification(int p_what) {
 			text_color.a *= 0.5;
 
 			Color text_color_on = get_theme_color(read_only ? SNAME("font_disabled_color") : SNAME("font_hover_color"), EditorStringName(Editor));
-			text_color_on.a *= 0.7;
+			text_color_on.a = static_cast<float>(text_color_on.a * 0.7);
 
-			const int vofs = (grid_size.height - h) / 2;
+			const int vofs = static_cast<int>((grid_size.height - h) / 2);
 
 			uint32_t layer_index = 0;
 
 			Point2 arrow_pos;
 
-			Point2 block_ofs(4, vofs);
+			Point2 block_ofs(4, static_cast<real_t>(vofs));
 
 			while (true) {
 				Point2 ofs = block_ofs;
@@ -1309,12 +1309,12 @@ void EditorPropertyLayersGrid::_notification(int p_what) {
 				for (int i = 0; i < 2; i++) {
 					for (int j = 0; j < layer_group_size; j++) {
 						const bool on = value & (1u << layer_index);
-						Rect2 rect2 = Rect2(ofs, Size2(bsize, bsize));
+						Rect2 rect2 = Rect2(ofs, Size2(static_cast<real_t>(bsize), static_cast<real_t>(bsize)));
 
-						color.a = on ? 0.6 : 0.2;
+						color.a = on ? 0.6f : 0.2f;
 						if (layer_index == hovered_index) {
 							// Add visual feedback when hovering a flag.
-							color.a += 0.15;
+							color.a = static_cast<float>(color.a + 0.15);
 						}
 
 						draw_rect(rect2, color);
@@ -1323,7 +1323,7 @@ void EditorPropertyLayersGrid::_notification(int p_what) {
 						Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 						int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 						Vector2 offset;
-						offset.y = rect2.size.y * 0.75;
+						offset.y = rect2.size.y * real_t(0.75);
 
 						draw_string(font, rect2.position + offset, itos(layer_index + 1), HORIZONTAL_ALIGNMENT_CENTER, rect2.size.x, font_size, on ? text_color_on : text_color);
 
@@ -1379,7 +1379,7 @@ void EditorPropertyLayersGrid::_notification(int p_what) {
 			ERR_FAIL_COND(arrow.is_null());
 
 			Color arrow_color = get_theme_color(SNAME("highlight_color"), EditorStringName(Editor));
-			arrow_color.a = expand_hovered ? 1.0 : 0.6;
+			arrow_color.a = expand_hovered ? 1.0f : 0.6f;
 
 			arrow_pos.x += 2.0;
 			arrow_pos.y -= arrow->get_height();
@@ -1612,7 +1612,7 @@ void EditorPropertyInteger::set_deferred_drag_mode_enabled(bool p_enabled) {
 
 void EditorPropertyInteger::update_property() {
 	int64_t val = get_edited_property_display_value();
-	spin->set_value_no_signal(val);
+	spin->set_value_no_signal(static_cast<double>(val));
 #ifdef DEBUG_ENABLED
 	// If spin (currently EditorSplinSlider : Range) is changed so that it can use int64_t, then the below warning wouldn't be a problem.
 	if (val != (int64_t)(double)(val)) {
@@ -1850,7 +1850,7 @@ void EditorPropertyEasing::_drag_easing(const Ref<InputEvent> &p_ev) {
 
 		val = Math::log(val) / Math::log((float)2.0);
 		// Logarithmic space.
-		val += rel * 0.05;
+		val = static_cast<float>(val + rel * 0.05);
 
 		val = Math::pow(2.0f, val);
 		if (sg) {
@@ -1860,7 +1860,7 @@ void EditorPropertyEasing::_drag_easing(const Ref<InputEvent> &p_ev) {
 		// 0 is a singularity, but both positive and negative values
 		// are otherwise allowed. Enforce 0+ as workaround.
 		if (Math::is_zero_approx(val)) {
-			val = 0.00001;
+			val = 0.00001f;
 		}
 
 		// Limit to a reasonable value to prevent the curve going into infinity,
@@ -1887,17 +1887,17 @@ void EditorPropertyEasing::_draw_easing() {
 	if (dragging) {
 		line_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 	} else {
-		line_color = get_theme_color(is_read_only() ? SNAME("font_uneditable_color") : SceneStringName(font_color), SNAME("LineEdit")) * Color(1, 1, 1, 0.9);
+		line_color = get_theme_color(is_read_only() ? SNAME("font_uneditable_color") : SceneStringName(font_color), SNAME("LineEdit")) * Color(1, 1, 1, 0.9f);
 	}
 
 	Vector<Point2> points;
 	for (int i = 0; i <= point_count; i++) {
 		float ifl = i / float(point_count);
 
-		const float h = 1.0 - Math::ease(ifl, exp);
+		const float h = static_cast<float>(1.0 - Math::ease(ifl, exp));
 
 		if (flip) {
-			ifl = 1.0 - ifl;
+			ifl = 1.0f - ifl;
 		}
 
 		points.push_back(Point2(ifl * s.width, h * s.height));
@@ -2038,10 +2038,10 @@ void EditorPropertyRect2::_set_read_only(bool p_read_only) {
 
 void EditorPropertyRect2::_value_changed(double, const String &p_name) {
 	Rect2 r2;
-	r2.position.x = spin[0]->get_value();
-	r2.position.y = spin[1]->get_value();
-	r2.size.x = spin[2]->get_value();
-	r2.size.y = spin[3]->get_value();
+	r2.position.x = static_cast<real_t>(spin[0]->get_value());
+	r2.position.y = static_cast<real_t>(spin[1]->get_value());
+	r2.size.x = static_cast<real_t>(spin[2]->get_value());
+	r2.size.y = static_cast<real_t>(spin[3]->get_value());
 	emit_changed(get_edited_property(), r2, p_name);
 }
 
@@ -2137,10 +2137,10 @@ void EditorPropertyRect2i::_value_changed(double, const String &p_name) {
 		ERR_FAIL_COND_MSG(spin[i]->get_value() < INT32_MIN || spin[i]->get_value() > INT32_MAX, "Rect2i component is out of the 32-bit integer range.");
 	}
 	Rect2i r2;
-	r2.position.x = spin[0]->get_value();
-	r2.position.y = spin[1]->get_value();
-	r2.size.x = spin[2]->get_value();
-	r2.size.y = spin[3]->get_value();
+	r2.position.x = static_cast<int32_t>(spin[0]->get_value());
+	r2.position.y = static_cast<int32_t>(spin[1]->get_value());
+	r2.size.x = static_cast<int32_t>(spin[2]->get_value());
+	r2.size.y = static_cast<int32_t>(spin[3]->get_value());
 	emit_changed(get_edited_property(), r2, p_name);
 }
 
@@ -2231,10 +2231,10 @@ void EditorPropertyPlane::_set_read_only(bool p_read_only) {
 
 void EditorPropertyPlane::_value_changed(double, const String &p_name) {
 	Plane p;
-	p.normal.x = spin[0]->get_value();
-	p.normal.y = spin[1]->get_value();
-	p.normal.z = spin[2]->get_value();
-	p.d = spin[3]->get_value();
+	p.normal.x = static_cast<real_t>(spin[0]->get_value());
+	p.normal.y = static_cast<real_t>(spin[1]->get_value());
+	p.normal.z = static_cast<real_t>(spin[2]->get_value());
+	p.d = static_cast<real_t>(spin[3]->get_value());
 	emit_changed(get_edited_property(), p, p_name);
 }
 
@@ -2334,9 +2334,9 @@ void EditorPropertyQuaternion::_edit_custom_value() {
 }
 
 void EditorPropertyQuaternion::_custom_value_changed(double) {
-	edit_euler.x = euler[0]->get_value();
-	edit_euler.y = euler[1]->get_value();
-	edit_euler.z = euler[2]->get_value();
+	edit_euler.x = static_cast<real_t>(euler[0]->get_value());
+	edit_euler.y = static_cast<real_t>(euler[1]->get_value());
+	edit_euler.z = static_cast<real_t>(euler[2]->get_value());
 
 	Vector3 v;
 	v.x = Math::deg_to_rad(edit_euler.x);
@@ -2353,10 +2353,10 @@ void EditorPropertyQuaternion::_custom_value_changed(double) {
 
 void EditorPropertyQuaternion::_value_changed(double, const String &p_name) {
 	Quaternion p;
-	p.x = spin[0]->get_value();
-	p.y = spin[1]->get_value();
-	p.z = spin[2]->get_value();
-	p.w = spin[3]->get_value();
+	p.x = static_cast<real_t>(spin[0]->get_value());
+	p.y = static_cast<real_t>(spin[1]->get_value());
+	p.z = static_cast<real_t>(spin[2]->get_value());
+	p.w = static_cast<real_t>(spin[3]->get_value());
 
 	emit_changed(get_edited_property(), p, p_name);
 }
@@ -2528,12 +2528,12 @@ void EditorPropertyAABB::_set_read_only(bool p_read_only) {
 
 void EditorPropertyAABB::_value_changed(double, const String &p_name) {
 	AABB p;
-	p.position.x = spin[0]->get_value();
-	p.position.y = spin[1]->get_value();
-	p.position.z = spin[2]->get_value();
-	p.size.x = spin[3]->get_value();
-	p.size.y = spin[4]->get_value();
-	p.size.z = spin[5]->get_value();
+	p.position.x = static_cast<real_t>(spin[0]->get_value());
+	p.position.y = static_cast<real_t>(spin[1]->get_value());
+	p.position.z = static_cast<real_t>(spin[2]->get_value());
+	p.size.x = static_cast<real_t>(spin[3]->get_value());
+	p.size.y = static_cast<real_t>(spin[4]->get_value());
+	p.size.z = static_cast<real_t>(spin[5]->get_value());
 	emit_changed(get_edited_property(), p, p_name);
 }
 
@@ -2602,12 +2602,12 @@ void EditorPropertyTransform2D::_set_read_only(bool p_read_only) {
 
 void EditorPropertyTransform2D::_value_changed(double, const String &p_name) {
 	Transform2D p;
-	p[0][0] = spin[0]->get_value();
-	p[1][0] = spin[1]->get_value();
-	p[2][0] = spin[2]->get_value();
-	p[0][1] = spin[3]->get_value();
-	p[1][1] = spin[4]->get_value();
-	p[2][1] = spin[5]->get_value();
+	p[0][0] = static_cast<real_t>(spin[0]->get_value());
+	p[1][0] = static_cast<real_t>(spin[1]->get_value());
+	p[2][0] = static_cast<real_t>(spin[2]->get_value());
+	p[0][1] = static_cast<real_t>(spin[3]->get_value());
+	p[1][1] = static_cast<real_t>(spin[4]->get_value());
+	p[2][1] = static_cast<real_t>(spin[5]->get_value());
 
 	emit_changed(get_edited_property(), p, p_name);
 }
@@ -2685,15 +2685,15 @@ void EditorPropertyBasis::_set_read_only(bool p_read_only) {
 
 void EditorPropertyBasis::_value_changed(double, const String &p_name) {
 	Basis p;
-	p[0][0] = spin[0]->get_value();
-	p[0][1] = spin[1]->get_value();
-	p[0][2] = spin[2]->get_value();
-	p[1][0] = spin[3]->get_value();
-	p[1][1] = spin[4]->get_value();
-	p[1][2] = spin[5]->get_value();
-	p[2][0] = spin[6]->get_value();
-	p[2][1] = spin[7]->get_value();
-	p[2][2] = spin[8]->get_value();
+	p[0][0] = static_cast<real_t>(spin[0]->get_value());
+	p[0][1] = static_cast<real_t>(spin[1]->get_value());
+	p[0][2] = static_cast<real_t>(spin[2]->get_value());
+	p[1][0] = static_cast<real_t>(spin[3]->get_value());
+	p[1][1] = static_cast<real_t>(spin[4]->get_value());
+	p[1][2] = static_cast<real_t>(spin[5]->get_value());
+	p[2][0] = static_cast<real_t>(spin[6]->get_value());
+	p[2][1] = static_cast<real_t>(spin[7]->get_value());
+	p[2][2] = static_cast<real_t>(spin[8]->get_value());
 
 	emit_changed(get_edited_property(), p, p_name);
 }
@@ -2767,18 +2767,18 @@ void EditorPropertyTransform3D::_set_read_only(bool p_read_only) {
 
 void EditorPropertyTransform3D::_value_changed(double, const String &p_name) {
 	Transform3D p;
-	p.basis[0][0] = spin[0]->get_value();
-	p.basis[0][1] = spin[1]->get_value();
-	p.basis[0][2] = spin[2]->get_value();
-	p.origin[0] = spin[3]->get_value();
-	p.basis[1][0] = spin[4]->get_value();
-	p.basis[1][1] = spin[5]->get_value();
-	p.basis[1][2] = spin[6]->get_value();
-	p.origin[1] = spin[7]->get_value();
-	p.basis[2][0] = spin[8]->get_value();
-	p.basis[2][1] = spin[9]->get_value();
-	p.basis[2][2] = spin[10]->get_value();
-	p.origin[2] = spin[11]->get_value();
+	p.basis[0][0] = static_cast<real_t>(spin[0]->get_value());
+	p.basis[0][1] = static_cast<real_t>(spin[1]->get_value());
+	p.basis[0][2] = static_cast<real_t>(spin[2]->get_value());
+	p.origin[0] = static_cast<real_t>(spin[3]->get_value());
+	p.basis[1][0] = static_cast<real_t>(spin[4]->get_value());
+	p.basis[1][1] = static_cast<real_t>(spin[5]->get_value());
+	p.basis[1][2] = static_cast<real_t>(spin[6]->get_value());
+	p.origin[1] = static_cast<real_t>(spin[7]->get_value());
+	p.basis[2][0] = static_cast<real_t>(spin[8]->get_value());
+	p.basis[2][1] = static_cast<real_t>(spin[9]->get_value());
+	p.basis[2][2] = static_cast<real_t>(spin[10]->get_value());
+	p.origin[2] = static_cast<real_t>(spin[11]->get_value());
 
 	emit_changed(get_edited_property(), p, p_name);
 }
@@ -2858,22 +2858,22 @@ void EditorPropertyProjection::_set_read_only(bool p_read_only) {
 
 void EditorPropertyProjection::_value_changed(double, const String &p_name) {
 	Projection p;
-	p.columns[0][0] = spin[0]->get_value();
-	p.columns[0][1] = spin[1]->get_value();
-	p.columns[0][2] = spin[2]->get_value();
-	p.columns[0][3] = spin[3]->get_value();
-	p.columns[1][0] = spin[4]->get_value();
-	p.columns[1][1] = spin[5]->get_value();
-	p.columns[1][2] = spin[6]->get_value();
-	p.columns[1][3] = spin[7]->get_value();
-	p.columns[2][0] = spin[8]->get_value();
-	p.columns[2][1] = spin[9]->get_value();
-	p.columns[2][2] = spin[10]->get_value();
-	p.columns[2][3] = spin[11]->get_value();
-	p.columns[3][0] = spin[12]->get_value();
-	p.columns[3][1] = spin[13]->get_value();
-	p.columns[3][2] = spin[14]->get_value();
-	p.columns[3][3] = spin[15]->get_value();
+	p.columns[0][0] = static_cast<real_t>(spin[0]->get_value());
+	p.columns[0][1] = static_cast<real_t>(spin[1]->get_value());
+	p.columns[0][2] = static_cast<real_t>(spin[2]->get_value());
+	p.columns[0][3] = static_cast<real_t>(spin[3]->get_value());
+	p.columns[1][0] = static_cast<real_t>(spin[4]->get_value());
+	p.columns[1][1] = static_cast<real_t>(spin[5]->get_value());
+	p.columns[1][2] = static_cast<real_t>(spin[6]->get_value());
+	p.columns[1][3] = static_cast<real_t>(spin[7]->get_value());
+	p.columns[2][0] = static_cast<real_t>(spin[8]->get_value());
+	p.columns[2][1] = static_cast<real_t>(spin[9]->get_value());
+	p.columns[2][2] = static_cast<real_t>(spin[10]->get_value());
+	p.columns[2][3] = static_cast<real_t>(spin[11]->get_value());
+	p.columns[3][0] = static_cast<real_t>(spin[12]->get_value());
+	p.columns[3][1] = static_cast<real_t>(spin[13]->get_value());
+	p.columns[3][2] = static_cast<real_t>(spin[14]->get_value());
+	p.columns[3][3] = static_cast<real_t>(spin[15]->get_value());
 
 	emit_changed(get_edited_property(), p, p_name);
 }
@@ -3123,8 +3123,8 @@ void EditorPropertyNodePath::_popup_menu(const Vector2i &p_pos) {
 	if (p_pos.x >= 0) {
 		menu->set_position(p_pos);
 	} else {
-		int ms = menu->get_contents_minimum_size().width;
-		Vector2 popup_pos = menu_button->get_screen_rect().get_end() - Vector2(ms, 0);
+		int ms = static_cast<int>(menu->get_contents_minimum_size().width);
+		Vector2 popup_pos = menu_button->get_screen_rect().get_end() - Vector2(static_cast<real_t>(ms), 0);
 		menu->set_position(popup_pos);
 	}
 	menu->popup();

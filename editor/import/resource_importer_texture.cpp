@@ -316,8 +316,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 			bool use_webp = !lossless_force_png && p_image->get_width() <= 16383 && p_image->get_height() <= 16383; // WebP has a size limit.
 
 			f->store_32(use_webp ? CompressedTexture2D::DATA_FORMAT_WEBP : CompressedTexture2D::DATA_FORMAT_PNG);
-			f->store_16(p_image->get_width());
-			f->store_16(p_image->get_height());
+			f->store_16(static_cast<uint16_t>(p_image->get_width()));
+			f->store_16(static_cast<uint16_t>(p_image->get_height()));
 			f->store_32(p_image->get_mipmap_count());
 			f->store_32(p_image->get_format());
 
@@ -339,8 +339,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 		} break;
 		case COMPRESS_LOSSY: {
 			f->store_32(CompressedTexture2D::DATA_FORMAT_WEBP);
-			f->store_16(p_image->get_width());
-			f->store_16(p_image->get_height());
+			f->store_16(static_cast<uint16_t>(p_image->get_width()));
+			f->store_16(static_cast<uint16_t>(p_image->get_height()));
 			f->store_32(p_image->get_mipmap_count());
 			f->store_32(p_image->get_format());
 
@@ -359,8 +359,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 			image->_compress_from_channels(p_compress_format, p_channels, p_compress_profile, p_bptc_format);
 
 			f->store_32(CompressedTexture2D::DATA_FORMAT_IMAGE);
-			f->store_16(image->get_width());
-			f->store_16(image->get_height());
+			f->store_16(static_cast<uint16_t>(image->get_width()));
+			f->store_16(static_cast<uint16_t>(image->get_height()));
 			f->store_32(image->get_mipmap_count());
 			f->store_32(image->get_format());
 			f->store_buffer(image->get_data());
@@ -368,8 +368,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 		} break;
 		case COMPRESS_VRAM_UNCOMPRESSED: {
 			f->store_32(CompressedTexture2D::DATA_FORMAT_IMAGE);
-			f->store_16(p_image->get_width());
-			f->store_16(p_image->get_height());
+			f->store_16(static_cast<uint16_t>(p_image->get_width()));
+			f->store_16(static_cast<uint16_t>(p_image->get_height()));
 			f->store_32(p_image->get_mipmap_count());
 			f->store_32(p_image->get_format());
 			f->store_buffer(p_image->get_data());
@@ -377,8 +377,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 		} break;
 		case COMPRESS_BASIS_UNIVERSAL: {
 			f->store_32(CompressedTexture2D::DATA_FORMAT_BASIS_UNIVERSAL);
-			f->store_16(p_image->get_width());
-			f->store_16(p_image->get_height());
+			f->store_16(static_cast<uint16_t>(p_image->get_width()));
+			f->store_16(static_cast<uint16_t>(p_image->get_height()));
 			f->store_32(p_image->get_mipmap_count());
 			f->store_32(p_image->get_format());
 

@@ -179,7 +179,7 @@ void DynamicFontImportSettingsDialog::_main_prop_changed(const String &p_edited_
 	}
 
 	font_preview_label->add_theme_font_override(SceneStringName(font), font_preview);
-	font_preview_label->add_theme_font_size_override(SceneStringName(font_size), 200 * EDSCALE);
+	font_preview_label->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(200 * EDSCALE));
 	font_preview_label->queue_redraw();
 }
 
@@ -397,7 +397,7 @@ void DynamicFontImportSettingsDialog::_glyph_text_selected() {
 		TS->shaped_text_add_string(text_rid, text_edit->get_text(), font_main->get_rids(), 16, text_settings_data->get("opentype_features"), text_settings_data->get("language"));
 		TS->shaped_text_shape(text_rid);
 		const Glyph *gl = TS->shaped_text_get_glyphs(text_rid);
-		const int gl_size = TS->shaped_text_get_glyph_count(text_rid);
+		const int gl_size = static_cast<int>(TS->shaped_text_get_glyph_count(text_rid));
 
 		for (int i = 0; i < gl_size; i++) {
 			if (gl[i].font_rid.is_valid() && gl[i].index != 0) {
@@ -741,7 +741,7 @@ void DynamicFontImportSettingsDialog::_process_locales() {
 							TS->shaped_text_add_string(text_rid, E, font_main->get_rids(), 16, Dictionary(), tr->get_locale());
 							TS->shaped_text_shape(text_rid);
 							const Glyph *gl = TS->shaped_text_get_glyphs(text_rid);
-							const int gl_size = TS->shaped_text_get_glyph_count(text_rid);
+							const int gl_size = static_cast<int>(TS->shaped_text_get_glyph_count(text_rid));
 
 							for (int j = 0; j < gl_size; j++) {
 								if (gl[j].font_rid.is_valid() && gl[j].index != 0) {
@@ -982,7 +982,7 @@ void DynamicFontImportSettingsDialog::open_settings(const String &p_path) {
 		font_preview->set_oversampling(import_settings_data->get("oversampling"));
 	}
 	font_preview_label->add_theme_font_override(SceneStringName(font), font_preview);
-	font_preview_label->add_theme_font_size_override(SceneStringName(font_size), 200 * EDSCALE);
+	font_preview_label->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(200 * EDSCALE));
 	font_preview_label->queue_redraw();
 
 	_variations_validate();
@@ -1142,9 +1142,9 @@ DynamicFontImportSettingsDialog::DynamicFontImportSettingsDialog() {
 	vars_list->set_hide_root(true);
 	vars_list->set_columns(2);
 	vars_list->set_column_expand(0, true);
-	vars_list->set_column_custom_minimum_width(0, 80 * EDSCALE);
+	vars_list->set_column_custom_minimum_width(0, static_cast<int>(80 * EDSCALE));
 	vars_list->set_column_expand(1, false);
-	vars_list->set_column_custom_minimum_width(1, 50 * EDSCALE);
+	vars_list->set_column_custom_minimum_width(1, static_cast<int>(50 * EDSCALE));
 	vars_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	vars_list->set_theme_type_variation("TreeSecondary");
 	page2_side_vb->add_child(vars_list);
@@ -1198,7 +1198,7 @@ DynamicFontImportSettingsDialog::DynamicFontImportSettingsDialog() {
 	locale_tree->set_columns(1);
 	locale_tree->set_hide_root(true);
 	locale_tree->set_column_expand(0, true);
-	locale_tree->set_column_custom_minimum_width(0, 120 * EDSCALE);
+	locale_tree->set_column_custom_minimum_width(0, static_cast<int>(120 * EDSCALE));
 	locale_tree->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	locale_tree->set_theme_type_variation("TreeSecondary");
 	page2_0_vb->add_child(locale_tree);

@@ -96,7 +96,7 @@ void EditorPropertyVectorN::update_property() {
 }
 
 void EditorPropertyVectorN::_update_ratio() {
-	linked->set_modulate(Color(1, 1, 1, linked->is_pressed() ? 1.0 : 0.5));
+	linked->set_modulate(Color(1, 1, 1, linked->is_pressed() ? 1.0f : 0.5f));
 
 	double *ratio_write = ratio.ptrw();
 	for (int i = 0; i < ratio.size(); i++) {

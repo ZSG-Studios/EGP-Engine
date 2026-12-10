@@ -89,11 +89,11 @@ void AudioStreamImportSettingsDialog::_notification(int p_what) {
 void AudioStreamImportSettingsDialog::_draw_preview() {
 	Rect2 rect = _preview->get_rect();
 	Size2 rect_size = rect.size;
-	int width = rect_size.width;
+	int width = static_cast<int>(rect_size.width);
 
 	Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
-	float preview_offset = zoom_bar->get_value();
-	float preview_len = zoom_bar->get_page();
+	float preview_offset = static_cast<float>(zoom_bar->get_value());
+	float preview_len = static_cast<float>(zoom_bar->get_page());
 
 	Ref<Font> beat_font = get_theme_font(SNAME("main"), EditorStringName(EditorFonts));
 	int main_size = get_theme_font_size(SNAME("main_size"), EditorStringName(EditorFonts));
@@ -105,12 +105,12 @@ void AudioStreamImportSettingsDialog::_draw_preview() {
 	Vector<Color> colors;
 	colors.resize(width);
 
-	float inactive_from = 1e20;
+	float inactive_from = 1e20f;
 	float beat_size = 0;
 	int last_beat = 0;
 	if (stream->get_bpm() > 0) {
 		beat_size = 60 / float(stream->get_bpm());
-		int y_ofs = beat_font->get_height(main_size) + 4 * EDSCALE;
+		int y_ofs = static_cast<int>(beat_font->get_height(main_size) + 4 * EDSCALE);
 		rect.position.y += y_ofs;
 		rect.size.y -= y_ofs;
 
@@ -123,12 +123,12 @@ void AudioStreamImportSettingsDialog::_draw_preview() {
 	for (int i = 0; i < width; i++) {
 		float ofs = preview_offset + i * preview_len / rect_size.width;
 		float ofs_n = preview_offset + (i + 1) * preview_len / rect_size.width;
-		float max = preview->get_max(ofs, ofs_n) * 0.5 + 0.5;
-		float min = preview->get_min(ofs, ofs_n) * 0.5 + 0.5;
+		float max = static_cast<float>(preview->get_max(ofs, ofs_n) * 0.5 + 0.5);
+		float min = static_cast<float>(preview->get_min(ofs, ofs_n) * 0.5 + 0.5);
 
 		int idx = i;
-		points.write[idx * 2 + 0] = Vector2(i + 1, rect.position.y + min * rect.size.y);
-		points.write[idx * 2 + 1] = Vector2(i + 1, rect.position.y + max * rect.size.y);
+		points.write[idx * 2 + 0] = Vector2(static_cast<real_t>(i + 1), rect.position.y + min * rect.size.y);
+		points.write[idx * 2 + 1] = Vector2(static_cast<real_t>(i + 1), rect.position.y + max * rect.size.y);
 
 		colors.write[idx] = ofs > inactive_from ? color_inactive : color_active;
 	}
@@ -141,12 +141,12 @@ void AudioStreamImportSettingsDialog::_draw_preview() {
 		Color beat_color = Color(1, 1, 1, 1);
 		Color final_beat_color = beat_color;
 		Color bar_color = beat_color;
-		beat_color.a *= 0.4;
-		bar_color.a *= 0.6;
+		beat_color.a = static_cast<float>(beat_color.a * 0.4);
+		bar_color.a = static_cast<float>(bar_color.a * 0.6);
 
 		int prev_beat = 0; // Do not draw beat zero
 		Color color_bg = color_active;
-		color_bg.a *= 0.2;
+		color_bg.a = static_cast<float>(color_bg.a * 0.2);
 		_preview->draw_rect(Rect2(0, 0, rect.size.width, rect.position.y), color_bg);
 		int bar_beats = stream->get_bar_beats();
 
@@ -156,20 +156,20 @@ void AudioStreamImportSettingsDialog::_draw_preview() {
 			int beat = int(ofs / beat_size);
 			if (beat != prev_beat) {
 				String text = itos(beat);
-				int text_w = beat_font->get_string_size(text).width;
+				int text_w = static_cast<int>(beat_font->get_string_size(text).width);
 				if (i - text_w / 2 > last_text_end_x + 2 * EDSCALE) {
 					int x_ofs = i - text_w / 2;
-					_preview->draw_string(beat_font, Point2(x_ofs, 2 * EDSCALE + beat_font->get_ascent(main_size)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.width - x_ofs, Font::DEFAULT_FONT_SIZE, color_active);
+					_preview->draw_string(beat_font, Point2(static_cast<real_t>(x_ofs), 2 * EDSCALE + beat_font->get_ascent(main_size)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.width - x_ofs, Font::DEFAULT_FONT_SIZE, color_active);
 					last_text_end_x = i + text_w / 2;
 				}
 
 				if (beat == last_beat) {
-					_preview->draw_rect(Rect2i(i, rect.position.y, 2, rect.size.height), final_beat_color);
+					_preview->draw_rect(Rect2i(i, static_cast<int>(rect.position.y), 2, static_cast<int>(rect.size.height)), final_beat_color);
 					// Darken subsequent beats
-					beat_color.a *= 0.3;
-					color_active.a *= 0.3;
+					beat_color.a = static_cast<float>(beat_color.a * 0.3);
+					color_active.a = static_cast<float>(color_active.a * 0.3);
 				} else {
-					_preview->draw_rect(Rect2i(i, rect.position.y, 1, rect.size.height), (beat % bar_beats) == 0 ? bar_color : beat_color);
+					_preview->draw_rect(Rect2i(i, static_cast<int>(rect.position.y), 1, static_cast<int>(rect.size.height)), (beat % bar_beats) == 0 ? bar_color : beat_color);
 				}
 				prev_beat = beat;
 			}
@@ -187,7 +187,7 @@ void AudioStreamImportSettingsDialog::_preview_zoom_in() {
 	if (stream.is_null()) {
 		return;
 	}
-	float page_size = zoom_bar->get_page();
+	float page_size = static_cast<float>(zoom_bar->get_page());
 	zoom_bar->set_page(page_size * 0.5);
 	zoom_bar->set_value(zoom_bar->get_value() + page_size * 0.25);
 	zoom_bar->show();
@@ -200,7 +200,7 @@ void AudioStreamImportSettingsDialog::_preview_zoom_out() {
 	if (stream.is_null()) {
 		return;
 	}
-	float page_size = zoom_bar->get_page();
+	float page_size = static_cast<float>(zoom_bar->get_page());
 	zoom_bar->set_page(MIN(zoom_bar->get_max(), page_size * 2.0));
 	zoom_bar->set_value(zoom_bar->get_value() - page_size * 0.5);
 	if (zoom_bar->get_value() == 0) {
@@ -314,14 +314,14 @@ void AudioStreamImportSettingsDialog::_draw_indicator() {
 	int main_size = get_theme_font_size(SNAME("main_size"), EditorStringName(EditorFonts));
 
 	if (stream->get_bpm() > 0) {
-		int y_ofs = beat_font->get_height(main_size) + 4 * EDSCALE;
+		int y_ofs = static_cast<int>(beat_font->get_height(main_size) + 4 * EDSCALE);
 		rect.position.y += y_ofs;
 		rect.size.height -= y_ofs;
 	}
 
 	_current_label->set_text(String::num(_current, 2).pad_decimals(2) + " /");
 
-	float ofs_x = (_current - zoom_bar->get_value()) * rect.size.width / zoom_bar->get_page();
+	float ofs_x = static_cast<float>((_current - zoom_bar->get_value()) * rect.size.width / zoom_bar->get_page());
 	if (ofs_x < 0 || ofs_x > rect.size.width) {
 		return;
 	}
@@ -330,13 +330,13 @@ void AudioStreamImportSettingsDialog::_draw_indicator() {
 	_indicator->draw_line(Point2(ofs_x, rect.position.y), Point2(ofs_x, rect.position.y + rect.size.height), color, Math::round(2 * EDSCALE));
 	_indicator->draw_texture(
 			get_editor_theme_icon(SNAME("TimelineIndicator")),
-			Point2(ofs_x - get_editor_theme_icon(SNAME("TimelineIndicator"))->get_width() * 0.5, rect.position.y),
+			Point2(static_cast<real_t>(ofs_x - get_editor_theme_icon(SNAME("TimelineIndicator"))->get_width() * 0.5), rect.position.y),
 			color);
 
 	if (stream->get_bpm() > 0 && _hovering_beat != -1) {
 		// Draw hovered beat.
-		float preview_offset = zoom_bar->get_value();
-		float preview_len = zoom_bar->get_page();
+		float preview_offset = static_cast<float>(zoom_bar->get_value());
+		float preview_len = static_cast<float>(zoom_bar->get_page());
 		float beat_size = 60 / float(stream->get_bpm());
 		int prev_beat = 0;
 		for (int i = 0; i < rect.size.width; i++) {
@@ -344,10 +344,10 @@ void AudioStreamImportSettingsDialog::_draw_indicator() {
 			int beat = int(ofs / beat_size);
 			if (beat != prev_beat) {
 				String text = itos(beat);
-				int text_w = beat_font->get_string_size(text).width;
+				int text_w = static_cast<int>(beat_font->get_string_size(text).width);
 				if (i - text_w / 2 > 2 * EDSCALE && beat == _hovering_beat) {
 					int x_ofs = i - text_w / 2;
-					_indicator->draw_string(beat_font, Point2(x_ofs, 2 * EDSCALE + beat_font->get_ascent(main_size)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.width - x_ofs, Font::DEFAULT_FONT_SIZE, color);
+					_indicator->draw_string(beat_font, Point2(static_cast<real_t>(x_ofs), 2 * EDSCALE + beat_font->get_ascent(main_size)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.width - x_ofs, Font::DEFAULT_FONT_SIZE, color);
 					break;
 				}
 				prev_beat = beat;
@@ -367,7 +367,7 @@ void AudioStreamImportSettingsDialog::_on_input_indicator(Ref<InputEvent> p_even
 		if (stream->get_bpm() > 0) {
 			int main_size = get_theme_font_size(SNAME("main_size"), EditorStringName(EditorFonts));
 			Ref<Font> beat_font = get_theme_font(SNAME("main"), EditorStringName(EditorFonts));
-			int y_ofs = beat_font->get_height(main_size) + 4 * EDSCALE;
+			int y_ofs = static_cast<int>(beat_font->get_height(main_size) + 4 * EDSCALE);
 			if ((!_dragging && mb->get_position().y < y_ofs) || _beat_len_dragging) {
 				if (mb->is_pressed()) {
 					_set_beat_len_to(mb->get_position().x);
@@ -396,7 +396,7 @@ void AudioStreamImportSettingsDialog::_on_input_indicator(Ref<InputEvent> p_even
 		if (stream->get_bpm() > 0) {
 			int main_size = get_theme_font_size(SNAME("main_size"), EditorStringName(EditorFonts));
 			Ref<Font> beat_font = get_theme_font(SNAME("main"), EditorStringName(EditorFonts));
-			int y_ofs = beat_font->get_height(main_size) + 4 * EDSCALE;
+			int y_ofs = static_cast<int>(beat_font->get_height(main_size) + 4 * EDSCALE);
 			if (mm->get_position().y < y_ofs) {
 				int new_hovering_beat = _get_beat_at_pos(mm->get_position().x);
 				if (new_hovering_beat != _hovering_beat) {
@@ -412,8 +412,8 @@ void AudioStreamImportSettingsDialog::_on_input_indicator(Ref<InputEvent> p_even
 }
 
 int AudioStreamImportSettingsDialog::_get_beat_at_pos(real_t p_x) {
-	float ofs_sec = zoom_bar->get_value() + p_x * zoom_bar->get_page() / _preview->get_size().width;
-	ofs_sec = CLAMP(ofs_sec, 0, stream->get_length());
+	float ofs_sec = static_cast<float>(zoom_bar->get_value() + p_x * zoom_bar->get_page() / _preview->get_size().width);
+	ofs_sec = static_cast<float>(CLAMP(ofs_sec, 0, stream->get_length()));
 	float beat_size = 60 / float(stream->get_bpm());
 	int beat = int(ofs_sec / beat_size + 0.5);
 
@@ -436,8 +436,8 @@ void AudioStreamImportSettingsDialog::_set_beat_len_to(real_t p_x) {
 }
 
 void AudioStreamImportSettingsDialog::_seek_to(real_t p_x) {
-	_current = zoom_bar->get_value() + p_x / _preview->get_rect().size.x * zoom_bar->get_page();
-	_current = CLAMP(_current, 0, stream->get_length());
+	_current = static_cast<float>(zoom_bar->get_value() + p_x / _preview->get_rect().size.x * zoom_bar->get_page());
+	_current = static_cast<float>(CLAMP(_current, 0, stream->get_length()));
 	_player->seek(_current);
 	_indicator->queue_redraw();
 }
@@ -529,7 +529,7 @@ void AudioStreamImportSettingsDialog::_settings_changed() {
 		if (bpm > 0) {
 			float beat_size = 60 / float(bpm);
 			int beat_max = int((stream->get_length() + 0.001) / beat_size);
-			int current_beat = beats_edit->get_value();
+			int current_beat = static_cast<int>(beats_edit->get_value());
 			beats_edit->set_max(beat_max);
 			if (current_beat > beat_max) {
 				beats_edit->set_value(beat_max);
@@ -575,7 +575,7 @@ AudioStreamImportSettingsDialog::AudioStreamImportSettingsDialog() {
 	add_child(main_vbox);
 
 	HBoxContainer *loop_hb = memnew(HBoxContainer);
-	loop_hb->add_theme_constant_override("separation", 4 * EDSCALE);
+	loop_hb->add_theme_constant_override("separation", static_cast<int>(4 * EDSCALE));
 	loop = memnew(CheckBox);
 	loop->set_text(TTR("Enable"));
 	loop->set_tooltip_text(TTR("Enables looping."));
@@ -589,14 +589,14 @@ AudioStreamImportSettingsDialog::AudioStreamImportSettingsDialog() {
 	loop_offset->set_step(0.001);
 	loop_offset->set_format("%s s");
 	loop_offset->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	loop_offset->set_stretch_ratio(0.33);
+	loop_offset->set_stretch_ratio(real_t(0.33));
 	loop_offset->set_tooltip_text(TTR("The loop start position, in seconds.\nThis is the position the stream's playback will return to when the end of the loop is reached."));
 	loop_offset->connect(SceneStringName(value_changed), callable_mp(this, &AudioStreamImportSettingsDialog::_settings_changed).unbind(1));
 	loop_hb->add_child(loop_offset);
 	main_vbox->add_margin_child(TTR("Loop:"), loop_hb);
 
 	HBoxContainer *interactive_hb = memnew(HBoxContainer);
-	interactive_hb->add_theme_constant_override("separation", 4 * EDSCALE);
+	interactive_hb->add_theme_constant_override("separation", static_cast<int>(4 * EDSCALE));
 	bpm_enabled = memnew(CheckBox);
 	bpm_enabled->set_text((TTR("BPM:")));
 	bpm_enabled->connect(SceneStringName(toggled), callable_mp(this, &AudioStreamImportSettingsDialog::_settings_changed).unbind(1));

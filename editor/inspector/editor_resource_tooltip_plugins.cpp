@@ -59,7 +59,7 @@ VBoxContainer *EditorResourceTooltipPlugin::make_default_tooltip(const String &p
 	VBoxContainer *vb = memnew(VBoxContainer);
 	Ref<StyleBox> sb = EditorNode::get_singleton()->get_gui_base()->get_theme_stylebox(SceneStringName(panel), SNAME("TooltipLabel"));
 	if (sb.is_valid()) {
-		vb->add_theme_constant_override(SNAME("separation"), -sb->get_offset().y);
+		vb->add_theme_constant_override(SNAME("separation"), static_cast<int>(-sb->get_offset().y));
 	}
 
 	{
@@ -134,7 +134,7 @@ Control *EditorTextureTooltipPlugin::make_tooltip_for_path(const String &p_resou
 	HBoxContainer *hb = memnew(HBoxContainer);
 	Ref<StyleBox> sb = EditorNode::get_singleton()->get_gui_base()->get_theme_stylebox(SceneStringName(panel), SNAME("TooltipLabel"));
 	if (sb.is_valid()) {
-		hb->add_theme_constant_override(SNAME("separation"), sb->get_offset().x);
+		hb->add_theme_constant_override(SNAME("separation"), static_cast<int>(sb->get_offset().x));
 	}
 
 	VBoxContainer *vb = Object::cast_to<VBoxContainer>(p_base);

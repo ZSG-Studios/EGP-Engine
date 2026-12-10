@@ -44,6 +44,14 @@
 
 /* HELPERS */
 
+// COLLADA integer attributes (stride, count, offset, version) are stored as int.
+// A value outside the int range is malformed input: it is rejected and read as 0.
+static int _collada_string_to_int(const String &p_value) {
+	const int64_t value = p_value.to_int();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, 0, "COLLADA integer value out of range: \"" + p_value + "\".");
+	return static_cast<int>(value);
+}
+
 String Collada::Effect::get_texture_path(const String &p_source, Collada &p_state) const {
 	const String &image = p_source;
 	ERR_FAIL_COND_V(!p_state.state.image_map.has(image), "");
@@ -231,7 +239,7 @@ Vector<float> Collada::AnimationTrack::get_value_at_time(float p_time) const {
 				Vector<float> dest;
 				dest.resize(keys[i].data.size());
 				for (int j = 0; j < dest.size(); j++) {
-					dest.write[j] = keys[i].data[j] * c + keys[i - 1].data[j] * (1.0 - c);
+					dest.write[j] = static_cast<float>(keys[i].data[j] * c + keys[i - 1].data[j] * (1.0 - c));
 				}
 				return dest;
 				//interpolate one by one
@@ -261,7 +269,7 @@ void Collada::_parse_asset(XMLParser &p_parser) {
 
 				COLLADA_PRINT("up axis: " + p_parser.get_node_data());
 			} else if (name == "unit") {
-				state.unit_scale = p_parser.get_named_attribute_value("meter").to_float();
+				state.unit_scale = static_cast<float>(p_parser.get_named_attribute_value("meter").to_float());
 				COLLADA_PRINT("unit scale: " + rtos(state.unit_scale));
 			}
 
@@ -432,7 +440,7 @@ Transform3D Collada::_read_transform(XMLParser &p_parser) {
 	Vector<float> farr;
 	farr.resize(16);
 	for (int i = 0; i < 16; i++) {
-		farr.write[i] = array[i].to_float();
+		farr.write[i] = static_cast<float>(array[i].to_float());
 	}
 
 	return _read_transform_from_array(farr);
@@ -738,29 +746,29 @@ void Collada::_parse_camera(XMLParser &p_parser) {
 				camera.mode = CameraData::MODE_ORTHOGONAL;
 			} else if (name == "xfov") {
 				p_parser.read();
-				camera.perspective.x_fov = p_parser.get_node_data().to_float();
+				camera.perspective.x_fov = static_cast<float>(p_parser.get_node_data().to_float());
 
 			} else if (name == "yfov") {
 				p_parser.read();
-				camera.perspective.y_fov = p_parser.get_node_data().to_float();
+				camera.perspective.y_fov = static_cast<float>(p_parser.get_node_data().to_float());
 			} else if (name == "xmag") {
 				p_parser.read();
-				camera.orthogonal.x_mag = p_parser.get_node_data().to_float();
+				camera.orthogonal.x_mag = static_cast<float>(p_parser.get_node_data().to_float());
 
 			} else if (name == "ymag") {
 				p_parser.read();
-				camera.orthogonal.y_mag = p_parser.get_node_data().to_float();
+				camera.orthogonal.y_mag = static_cast<float>(p_parser.get_node_data().to_float());
 			} else if (name == "aspect_ratio") {
 				p_parser.read();
-				camera.aspect = p_parser.get_node_data().to_float();
+				camera.aspect = static_cast<float>(p_parser.get_node_data().to_float());
 
 			} else if (name == "znear") {
 				p_parser.read();
-				camera.z_near = p_parser.get_node_data().to_float();
+				camera.z_near = static_cast<float>(p_parser.get_node_data().to_float());
 
 			} else if (name == "zfar") {
 				p_parser.read();
-				camera.z_far = p_parser.get_node_data().to_float();
+				camera.z_far = static_cast<float>(p_parser.get_node_data().to_float());
 			}
 
 		} else if (p_parser.get_node_type() == XMLParser::NODE_ELEMENT_END && p_parser.get_node_name() == "camera") {
@@ -809,20 +817,20 @@ void Collada::_parse_light(XMLParser &p_parser) {
 
 			} else if (name == "constant_attenuation") {
 				p_parser.read();
-				light.constant_att = p_parser.get_node_data().to_float();
+				light.constant_att = static_cast<float>(p_parser.get_node_data().to_float());
 			} else if (name == "linear_attenuation") {
 				p_parser.read();
-				light.linear_att = p_parser.get_node_data().to_float();
+				light.linear_att = static_cast<float>(p_parser.get_node_data().to_float());
 			} else if (name == "quadratic_attenuation") {
 				p_parser.read();
-				light.quad_att = p_parser.get_node_data().to_float();
+				light.quad_att = static_cast<float>(p_parser.get_node_data().to_float());
 			} else if (name == "falloff_angle") {
 				p_parser.read();
-				light.spot_angle = p_parser.get_node_data().to_float();
+				light.spot_angle = static_cast<float>(p_parser.get_node_data().to_float());
 
 			} else if (name == "falloff_exponent") {
 				p_parser.read();
-				light.spot_exp = p_parser.get_node_data().to_float();
+				light.spot_exp = static_cast<float>(p_parser.get_node_data().to_float());
 			}
 
 		} else if (p_parser.get_node_type() == XMLParser::NODE_ELEMENT_END && p_parser.get_node_name() == "light") {
@@ -887,7 +895,7 @@ void Collada::_parse_curve_geometry(XMLParser &p_parser, const String &p_id, con
 			} else if (section == "accessor") { // child of source (below a technique tag)
 
 				if (curvedata.sources.has(current_source)) {
-					curvedata.sources[current_source].stride = p_parser.get_named_attribute_value("stride").to_int();
+					curvedata.sources[current_source].stride = _collada_string_to_int(p_parser.get_named_attribute_value("stride"));
 					COLLADA_PRINT("section: " + current_source + " stride " + itos(curvedata.sources[current_source].stride));
 				}
 			} else if (section == "control_vertices") {
@@ -960,7 +968,7 @@ void Collada::_parse_mesh_geometry(XMLParser &p_parser, const String &p_id, cons
 			} else if (section == "accessor") { // child of source (below a technique tag)
 
 				if (meshdata.sources.has(current_source)) {
-					meshdata.sources[current_source].stride = p_parser.get_named_attribute_value("stride").to_int();
+					meshdata.sources[current_source].stride = _collada_string_to_int(p_parser.get_named_attribute_value("stride"));
 					COLLADA_PRINT("section: " + current_source + " stride " + itos(meshdata.sources[current_source].stride));
 				}
 			} else if (section == "vertices") {
@@ -999,7 +1007,7 @@ void Collada::_parse_mesh_geometry(XMLParser &p_parser, const String &p_id, cons
 				if (p_parser.has_attribute("material")) {
 					prim.material = p_parser.get_named_attribute_value("material");
 				}
-				prim.count = p_parser.get_named_attribute_value("count").to_int();
+				prim.count = _collada_string_to_int(p_parser.get_named_attribute_value("count"));
 				prim.vertex_size = 0;
 				int last_ref = 0;
 
@@ -1012,7 +1020,7 @@ void Collada::_parse_mesh_geometry(XMLParser &p_parser, const String &p_id, cons
 							if (semantic == "TEXCOORD") {
 								semantic = "TEXCOORD" + itos(last_ref++);
 							}
-							int offset = p_parser.get_named_attribute_value("offset").to_int();
+							int offset = _collada_string_to_int(p_parser.get_named_attribute_value("offset"));
 
 							MeshData::Primitives::SourceRef sref;
 							sref.source = source;
@@ -1027,8 +1035,8 @@ void Collada::_parse_mesh_geometry(XMLParser &p_parser, const String &p_id, cons
 							Vector<float> values = _read_float_array(p_parser);
 							if (polygons) {
 								ERR_CONTINUE(prim.vertex_size == 0);
-								prim.polygons.push_back(values.size() / prim.vertex_size);
-								int from = prim.indices.size();
+								prim.polygons.push_back(static_cast<float>(values.size() / prim.vertex_size));
+								int64_t from = prim.indices.size();
 								prim.indices.resize(from + values.size());
 								for (int i = 0; i < values.size(); i++) {
 									prim.indices.write[from + i] = values[i];
@@ -1124,7 +1132,7 @@ void Collada::_parse_skin_controller(XMLParser &p_parser, const String &p_id) {
 				if (skindata.sources.has(current_source)) {
 					int stride = 1;
 					if (p_parser.has_attribute("stride")) {
-						stride = p_parser.get_named_attribute_value("stride").to_int();
+						stride = _collada_string_to_int(p_parser.get_named_attribute_value("stride"));
 					}
 
 					skindata.sources[current_source].stride = stride;
@@ -1154,7 +1162,7 @@ void Collada::_parse_skin_controller(XMLParser &p_parser, const String &p_id) {
 			} else if (section == "vertex_weights") {
 				SkinControllerData::Weights weights;
 
-				weights.count = p_parser.get_named_attribute_value("count").to_int();
+				weights.count = _collada_string_to_int(p_parser.get_named_attribute_value("count"));
 
 				while (p_parser.read() == OK) {
 					if (p_parser.get_node_type() == XMLParser::NODE_ELEMENT) {
@@ -1162,7 +1170,7 @@ void Collada::_parse_skin_controller(XMLParser &p_parser, const String &p_id) {
 							String semantic = p_parser.get_named_attribute_value("semantic");
 							String source = _uri_to_id(p_parser.get_named_attribute_value("source"));
 
-							int offset = p_parser.get_named_attribute_value("offset").to_int();
+							int offset = _collada_string_to_int(p_parser.get_named_attribute_value("offset"));
 
 							SkinControllerData::Weights::SourceRef sref;
 							sref.source = source;
@@ -1259,7 +1267,7 @@ void Collada::_parse_morph_controller(XMLParser &p_parser, const String &p_id) {
 				if (morphdata.sources.has(current_source)) {
 					int stride = 1;
 					if (p_parser.has_attribute("stride")) {
-						stride = p_parser.get_named_attribute_value("stride").to_int();
+						stride = _collada_string_to_int(p_parser.get_named_attribute_value("stride"));
 					}
 
 					morphdata.sources[current_source].stride = stride;
@@ -1371,7 +1379,7 @@ Collada::Node *Collada::_parse_visual_instance_camera(XMLParser &p_parser) {
 	cam->camera = _uri_to_id(p_parser.get_named_attribute_value_safe("url"));
 
 	if (state.up_axis == Vector3::AXIS_Z) { //collada weirdness
-		cam->post_transform.basis.rotate(Vector3(1, 0, 0), -Math::PI * 0.5);
+		cam->post_transform.basis.rotate(Vector3(1, 0, 0), static_cast<real_t>(-Math::PI * 0.5));
 	}
 
 	if (p_parser.is_empty()) { //nothing else to parse...
@@ -1392,7 +1400,7 @@ Collada::Node *Collada::_parse_visual_instance_light(XMLParser &p_parser) {
 	cam->light = _uri_to_id(p_parser.get_named_attribute_value_safe("url"));
 
 	if (state.up_axis == Vector3::AXIS_Z) { //collada weirdness
-		cam->post_transform.basis.rotate(Vector3(1, 0, 0), -Math::PI * 0.5);
+		cam->post_transform.basis.rotate(Vector3(1, 0, 0), static_cast<real_t>(-Math::PI * 0.5));
 	}
 
 	if (p_parser.is_empty()) { //nothing else to parse...
@@ -1681,7 +1689,7 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 				}
 			} else if (name == "accessor") {
 				if (!current_source.is_empty() && p_parser.has_attribute("stride")) {
-					source_strides[current_source] = p_parser.get_named_attribute_value("stride").to_int();
+					source_strides[current_source] = _collada_string_to_int(p_parser.get_named_attribute_value("stride"));
 				}
 			} else if (name == "sampler") {
 				current_sampler = p_parser.get_named_attribute_value("id");
@@ -1737,14 +1745,14 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 			String name = names[l];
 
 			Vector<float> &time_keys = float_sources[input_id];
-			int key_count = time_keys.size();
+			int64_t key_count = time_keys.size();
 
 			AnimationTrack track; //begin crating track
 			track.id = id;
 
 			track.keys.resize(key_count);
 
-			for (int j = 0; j < key_count; j++) {
+			for (int64_t j = 0; j < key_count; j++) {
 				track.keys.write[j].time = time_keys[j];
 				state.animation_length = MAX(state.animation_length, time_keys[j]);
 			}
@@ -1756,7 +1764,8 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 			if (source_strides.has(output_id)) {
 				stride = source_strides[output_id];
 			}
-			int output_len = stride / names.size();
+			// names is not empty here and |stride / names.size()| <= |stride|, so the quotient fits in int.
+			int output_len = static_cast<int>(stride / names.size());
 
 			ERR_CONTINUE(output_len == 0);
 			ERR_CONTINUE(!float_sources.has(output_id));
@@ -1765,7 +1774,7 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 
 			ERR_CONTINUE_MSG((output.size() / stride) != key_count, "Wrong number of keys in output.");
 
-			for (int j = 0; j < key_count; j++) {
+			for (int64_t j = 0; j < key_count; j++) {
 				track.keys.write[j].data.resize(output_len);
 				for (int k = 0; k < output_len; k++) {
 					track.keys.write[j].data.write[k] = output[l + j * stride + k]; //super weird but should work:
@@ -1778,7 +1787,7 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 				Vector<String> &interps = string_sources[interp_id];
 				ERR_CONTINUE(interps.size() != key_count);
 
-				for (int j = 0; j < key_count; j++) {
+				for (int64_t j = 0; j < key_count; j++) {
 					if (interps[j] == "BEZIER") {
 						track.keys.write[j].interp_type = AnimationTrack::INTERP_BEZIER;
 					} else {
@@ -1800,7 +1809,7 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 				Vector<float> &outangents = float_sources[outangent_id];
 				ERR_CONTINUE(outangents.size() != key_count * 2 * names.size());
 
-				for (int j = 0; j < key_count; j++) {
+				for (int64_t j = 0; j < key_count; j++) {
 					track.keys.write[j].in_tangent = Vector2(intangents[j * 2 * names.size() + 0 + l * 2], intangents[j * 2 * names.size() + 1 + l * 2]);
 					track.keys.write[j].out_tangent = Vector2(outangents[j * 2 * names.size() + 0 + l * 2], outangents[j * 2 * names.size() + 1 + l * 2]);
 				}
@@ -1822,20 +1831,23 @@ void Collada::_parse_animation(XMLParser &p_parser) {
 				track.target = target;
 			}
 
+			// Track indices are stored as int.
+			ERR_CONTINUE(state.animation_tracks.size() >= INT32_MAX);
 			state.animation_tracks.push_back(track);
+			const int track_index = static_cast<int>(state.animation_tracks.size() - 1);
 
 			if (!state.referenced_tracks.has(target)) {
 				state.referenced_tracks[target] = Vector<int>();
 			}
 
-			state.referenced_tracks[target].push_back(state.animation_tracks.size() - 1);
+			state.referenced_tracks[target].push_back(track_index);
 
 			if (!id.is_empty()) {
 				if (!state.by_id_tracks.has(id)) {
 					state.by_id_tracks[id] = Vector<int>();
 				}
 
-				state.by_id_tracks[id].push_back(state.animation_tracks.size() - 1);
+				state.by_id_tracks[id].push_back(track_index);
 			}
 
 			COLLADA_PRINT("loaded animation with " + itos(key_count) + " keys");
@@ -1860,10 +1872,10 @@ void Collada::_parse_animation_clip(XMLParser &p_parser) {
 		clip.name = p_parser.get_named_attribute_value("id");
 	}
 	if (p_parser.has_attribute("start")) {
-		clip.begin = p_parser.get_named_attribute_value("start").to_float();
+		clip.begin = static_cast<float>(p_parser.get_named_attribute_value("start").to_float());
 	}
 	if (p_parser.has_attribute("end")) {
-		clip.end = p_parser.get_named_attribute_value("end").to_float();
+		clip.end = static_cast<float>(p_parser.get_named_attribute_value("end").to_float());
 	}
 
 	while (p_parser.read() == OK) {
@@ -2345,9 +2357,9 @@ Error Collada::load(const String &p_path, int p_flags) {
 	{
 		//version
 		String version = parser.get_named_attribute_value("version");
-		state.version.major = version.get_slicec('.', 0).to_int();
-		state.version.minor = version.get_slicec('.', 1).to_int();
-		state.version.rev = version.get_slicec('.', 2).to_int();
+		state.version.major = _collada_string_to_int(version.get_slicec('.', 0));
+		state.version.minor = _collada_string_to_int(version.get_slicec('.', 1));
+		state.version.rev = _collada_string_to_int(version.get_slicec('.', 2));
 		COLLADA_PRINT("Collada VERSION: " + version);
 	}
 

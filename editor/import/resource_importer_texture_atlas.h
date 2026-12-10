@@ -39,7 +39,7 @@ class ResourceImporterTextureAtlas : public ResourceImporter {
 		Rect2 region;
 		bool is_cropped = false;
 		bool is_mesh = false;
-		Vector<int> chart_pieces; //one for region, many for mesh
+		Vector<int64_t> chart_pieces; //one for region, many for mesh
 		Vector<Vector<Vector2>> chart_vertices; //for mesh
 		Ref<Image> image;
 	};

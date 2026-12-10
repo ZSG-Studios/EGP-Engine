@@ -216,7 +216,7 @@ Ref<Texture2D> EditorImagePreviewPlugin::generate(const Ref<Resource> &p_from, c
 	if (new_size.y > p_size.y) {
 		new_size = Vector2(new_size.x * p_size.y / new_size.y, p_size.y);
 	}
-	img->resize(new_size.x, new_size.y, Image::INTERPOLATE_CUBIC);
+	img->resize(static_cast<int>(new_size.x), static_cast<int>(new_size.y), Image::INTERPOLATE_CUBIC);
 	post_process_preview(img);
 
 	return ImageTexture::create_from_image(img);
@@ -277,7 +277,7 @@ Ref<Texture2D> EditorBitmapPreviewPlugin::generate(const Ref<Resource> &p_from, 
 	if (new_size.y > p_size.y) {
 		new_size = Vector2(new_size.x * p_size.y / new_size.y, p_size.y);
 	}
-	img->resize(new_size.x, new_size.y, Image::INTERPOLATE_CUBIC);
+	img->resize(static_cast<int>(new_size.x), static_cast<int>(new_size.y), Image::INTERPOLATE_CUBIC);
 	post_process_preview(img);
 
 	return ImageTexture::create_from_image(img);
@@ -351,7 +351,7 @@ Ref<Texture2D> EditorMaterialPreviewPlugin::generate(const Ref<Resource> &p_from
 		ERR_FAIL_COND_V(img.is_null(), Ref<ImageTexture>());
 
 		img->convert(Image::FORMAT_RGBA8);
-		int thumbnail_size = MAX(p_size.x, p_size.y);
+		int thumbnail_size = static_cast<int>(MAX(p_size.x, p_size.y));
 		img->resize(thumbnail_size, thumbnail_size, Image::INTERPOLATE_CUBIC);
 		post_process_preview(img);
 		return ImageTexture::create_from_image(img);
@@ -374,11 +374,11 @@ EditorMaterialPreviewPlugin::EditorMaterialPreviewPlugin() {
 	camera = RS::get_singleton()->camera_create();
 	RS::get_singleton()->viewport_attach_camera(viewport, camera);
 	RS::get_singleton()->camera_set_transform(camera, Transform3D(Basis(), Vector3(0, 0, 3)));
-	RS::get_singleton()->camera_set_perspective(camera, 45, 0.1, 10);
+	RS::get_singleton()->camera_set_perspective(camera, 45, 0.1f, 10);
 
 	if (GLOBAL_GET("rendering/lights_and_shadows/use_physical_light_units")) {
 		camera_attributes = RS::get_singleton()->camera_attributes_create();
-		RS::get_singleton()->camera_attributes_set_exposure(camera_attributes, 1.0, 0.000032552); // Matches default CameraAttributesPhysical to work well with default DirectionalLight3Ds.
+		RS::get_singleton()->camera_attributes_set_exposure(camera_attributes, 1.0f, 0.000032552f); // Matches default CameraAttributesPhysical to work well with default DirectionalLight3Ds.
 		RS::get_singleton()->camera_set_camera_attributes(camera, camera_attributes);
 	}
 
@@ -387,7 +387,7 @@ EditorMaterialPreviewPlugin::EditorMaterialPreviewPlugin() {
 	RS::get_singleton()->instance_set_transform(light_instance, Transform3D().looking_at(Vector3(-1, -1, -1), Vector3(0, 1, 0)));
 
 	light2 = RS::get_singleton()->directional_light_create();
-	RS::get_singleton()->light_set_color(light2, Color(0.7, 0.7, 0.7));
+	RS::get_singleton()->light_set_color(light2, Color(0.7f, 0.7f, 0.7f));
 	//RS::get_singleton()->light_set_color(light2, Color(0.7, 0.7, 0.7));
 
 	light_instance2 = RS::get_singleton()->instance_create2(light2, scenario);
@@ -407,7 +407,7 @@ EditorMaterialPreviewPlugin::EditorMaterialPreviewPlugin() {
 	Vector<Vector3> normals;
 	Vector<Vector2> uvs;
 	Vector<real_t> tangents;
-	Basis tt = Basis(Vector3(0, 1, 0), Math::PI * 0.5);
+	Basis tt = Basis(Vector3(0, 1, 0), static_cast<real_t>(Math::PI * 0.5));
 
 	for (int i = 1; i <= lats; i++) {
 		double lat0 = lat_step * (i - 1) - Math::TAU / 4;
@@ -428,10 +428,10 @@ EditorMaterialPreviewPlugin::EditorMaterialPreviewPlugin() {
 			double y1 = Math::sin(lng1);
 
 			Vector3 v[4] = {
-				Vector3(x1 * zr0, z0, y1 * zr0),
-				Vector3(x1 * zr1, z1, y1 * zr1),
-				Vector3(x0 * zr1, z1, y0 * zr1),
-				Vector3(x0 * zr0, z0, y0 * zr0)
+				Vector3(static_cast<real_t>(x1 * zr0), static_cast<real_t>(z0), static_cast<real_t>(y1 * zr0)),
+				Vector3(static_cast<real_t>(x1 * zr1), static_cast<real_t>(z1), static_cast<real_t>(y1 * zr1)),
+				Vector3(static_cast<real_t>(x0 * zr1), static_cast<real_t>(z1), static_cast<real_t>(y0 * zr1)),
+				Vector3(static_cast<real_t>(x0 * zr0), static_cast<real_t>(z0), static_cast<real_t>(y0 * zr0))
 			};
 
 #define ADD_POINT(m_idx) \
@@ -444,7 +444,7 @@ EditorMaterialPreviewPlugin::EditorMaterialPreviewPlugin() {
 		} else { \
 			uv = Vector2(Math::atan2(v[m_idx].x, v[m_idx].z), Math::atan2(-v[m_idx].y, v[m_idx].z)); \
 		} \
-		uv /= Math::PI; \
+		uv /= static_cast<real_t>(Math::PI); \
 		uv *= 4.0; \
 		uv = uv * 0.5 + Vector2(0.5, 0.5); \
 		uvs.push_back(uv); \
@@ -537,7 +537,7 @@ Ref<Texture2D> EditorScriptPreviewPlugin::_generate_from_source_code(const Scrip
 
 	int line = 0;
 	int col = 0;
-	int thumbnail_size = MAX(p_size.x, p_size.y);
+	int thumbnail_size = static_cast<int>(MAX(p_size.x, p_size.y));
 	Ref<Image> img = Image::create_empty(thumbnail_size, thumbnail_size, false, Image::FORMAT_RGBA8);
 
 	Color bg_color = EDITOR_GET("text_editor/theme/highlighting/background_color");
@@ -551,7 +551,7 @@ Ref<Texture2D> EditorScriptPreviewPlugin::_generate_from_source_code(const Scrip
 	if (bg_color.a == 0) {
 		bg_color = Color(0, 0, 0, 0);
 	}
-	bg_color.a = MAX(bg_color.a, 0.2); // Ensure we have some background, regardless of the text editor setting.
+	bg_color.a = MAX(bg_color.a, 0.2f); // Ensure we have some background, regardless of the text editor setting.
 
 	img->fill(bg_color);
 
@@ -657,8 +657,8 @@ Ref<Texture2D> EditorAudioStreamPreviewPlugin::generate(const Ref<Resource> &p_f
 
 	Vector<uint8_t> img;
 
-	int w = p_size.x;
-	int h = p_size.y;
+	int w = static_cast<int>(p_size.x);
+	int h = static_cast<int>(p_size.y);
 	img.resize(w * h * 3);
 
 	uint8_t *imgdata = img.ptrw();
@@ -667,7 +667,7 @@ Ref<Texture2D> EditorAudioStreamPreviewPlugin::generate(const Ref<Resource> &p_f
 	Ref<AudioStreamPlayback> playback = stream->instantiate_playback();
 	ERR_FAIL_COND_V(playback.is_null(), Ref<Texture2D>());
 
-	real_t len_s = stream->get_length();
+	real_t len_s = static_cast<real_t>(stream->get_length());
 	if (len_s == 0) {
 		len_s = 60; //one minute audio if no length specified
 	}
@@ -679,7 +679,7 @@ Ref<Texture2D> EditorAudioStreamPreviewPlugin::generate(const Ref<Resource> &p_f
 	frames.resize(frame_length);
 
 	playback->start();
-	playback->mix(frames.ptrw(), 1, frames.size());
+	playback->mix(frames.ptrw(), 1, static_cast<int>(frames.size()));
 	playback->stop();
 
 	for (int i = 0; i < w; i++) {
@@ -701,8 +701,8 @@ Ref<Texture2D> EditorAudioStreamPreviewPlugin::generate(const Ref<Resource> &p_f
 			min = MIN(min, frames[j].right);
 		}
 
-		int pfrom = CLAMP((min * 0.5 + 0.5) * h / 2, 0, h / 2) + h / 4;
-		int pto = CLAMP((max * 0.5 + 0.5) * h / 2, 0, h / 2) + h / 4;
+		int pfrom = static_cast<int>(CLAMP((min * 0.5 + 0.5) * h / 2, 0, h / 2) + h / 4);
+		int pto = static_cast<int>(CLAMP((max * 0.5 + 0.5) * h / 2, 0, h / 2) + h / 4);
 
 		for (int j = 0; j < h; j++) {
 			uint8_t *p = &imgw[(j * w + i) * 3];
@@ -746,14 +746,14 @@ Ref<Texture2D> EditorMeshPreviewPlugin::generate(const Ref<Resource> &p_from, co
 	Vector3 ofs = aabb.get_center();
 	aabb.position -= ofs;
 	Transform3D xform;
-	xform.basis = Basis().rotated(Vector3(0, 1, 0), -Math::PI * 0.125);
-	xform.basis = Basis().rotated(Vector3(1, 0, 0), Math::PI * 0.125) * xform.basis;
+	xform.basis = Basis().rotated(Vector3(0, 1, 0), static_cast<real_t>(-Math::PI * 0.125));
+	xform.basis = Basis().rotated(Vector3(1, 0, 0), static_cast<real_t>(Math::PI * 0.125)) * xform.basis;
 	AABB rot_aabb = xform.xform(aabb);
-	real_t m = MAX(rot_aabb.size.x, rot_aabb.size.y) * 0.5;
+	real_t m = MAX(rot_aabb.size.x, rot_aabb.size.y) * real_t(0.5);
 	if (m == 0) {
 		return Ref<Texture2D>();
 	}
-	m = 1.0 / m;
+	m = real_t(1.0) / m;
 	m *= 0.5;
 	xform.basis.scale(Vector3(m, m, m));
 	xform.origin = -xform.basis.xform(ofs); //-ofs*m;
@@ -776,7 +776,7 @@ Ref<Texture2D> EditorMeshPreviewPlugin::generate(const Ref<Resource> &p_from, co
 	if (new_size.y > p_size.y) {
 		new_size = Vector2(new_size.x * p_size.y / new_size.y, p_size.y);
 	}
-	img->resize(new_size.x, new_size.y, Image::INTERPOLATE_CUBIC);
+	img->resize(static_cast<int>(new_size.x), static_cast<int>(new_size.y), Image::INTERPOLATE_CUBIC);
 	post_process_preview(img);
 
 	return ImageTexture::create_from_image(img);
@@ -797,11 +797,11 @@ EditorMeshPreviewPlugin::EditorMeshPreviewPlugin() {
 	RS::get_singleton()->viewport_attach_camera(viewport, camera);
 	RS::get_singleton()->camera_set_transform(camera, Transform3D(Basis(), Vector3(0, 0, 3)));
 	//RS::get_singleton()->camera_set_perspective(camera,45,0.1,10);
-	RS::get_singleton()->camera_set_orthogonal(camera, 1.0, 0.01, 1000.0);
+	RS::get_singleton()->camera_set_orthogonal(camera, 1.0f, 0.01f, 1000.0f);
 
 	if (GLOBAL_GET("rendering/lights_and_shadows/use_physical_light_units")) {
 		camera_attributes = RS::get_singleton()->camera_attributes_create();
-		RS::get_singleton()->camera_attributes_set_exposure(camera_attributes, 1.0, 0.000032552); // Matches default CameraAttributesPhysical to work well with default DirectionalLight3Ds.
+		RS::get_singleton()->camera_attributes_set_exposure(camera_attributes, 1.0f, 0.000032552f); // Matches default CameraAttributesPhysical to work well with default DirectionalLight3Ds.
 		RS::get_singleton()->camera_set_camera_attributes(camera, camera_attributes);
 	}
 
@@ -810,7 +810,7 @@ EditorMeshPreviewPlugin::EditorMeshPreviewPlugin() {
 	RS::get_singleton()->instance_set_transform(light_instance, Transform3D().looking_at(Vector3(-1, -1, -1), Vector3(0, 1, 0)));
 
 	light2 = RS::get_singleton()->directional_light_create();
-	RS::get_singleton()->light_set_color(light2, Color(0.7, 0.7, 0.7));
+	RS::get_singleton()->light_set_color(light2, Color(0.7f, 0.7f, 0.7f));
 	//RS::get_singleton()->light_set_color(light2, RSE::LIGHT_COLOR_SPECULAR, Color(0.0, 0.0, 0.0));
 	light_instance2 = RS::get_singleton()->instance_create2(light2, scenario);
 
@@ -867,7 +867,7 @@ Ref<Texture2D> EditorFontPreviewPlugin::generate_from_path(const String &p_path,
 	pos.y = 80;
 
 	const Color c = GLOBAL_GET("rendering/environment/defaults/default_clear_color");
-	const float fg = c.get_luminance() < 0.5 ? 1.0 : 0.0;
+	const float fg = c.get_luminance() < 0.5f ? 1.0f : 0.0f;
 	sampled_font->draw_string(canvas_item, pos, sample, HORIZONTAL_ALIGNMENT_LEFT, -1.f, 50, Color(fg, fg, fg));
 
 	draw_requester.request_and_wait(viewport);
@@ -886,7 +886,7 @@ Ref<Texture2D> EditorFontPreviewPlugin::generate_from_path(const String &p_path,
 	if (new_size.y > p_size.y) {
 		new_size = Vector2(new_size.x * p_size.y / new_size.y, p_size.y);
 	}
-	img->resize(new_size.x, new_size.y, Image::INTERPOLATE_CUBIC);
+	img->resize(static_cast<int>(new_size.x), static_cast<int>(new_size.y), Image::INTERPOLATE_CUBIC);
 	post_process_preview(img);
 
 	return ImageTexture::create_from_image(img);
@@ -938,7 +938,7 @@ Ref<Texture2D> EditorGradientPreviewPlugin::generate(const Ref<Resource> &p_from
 	if (gradient.is_valid()) {
 		Ref<GradientTexture1D> ptex;
 		ptex.instantiate();
-		ptex->set_width(p_size.width * GRADIENT_PREVIEW_TEXTURE_SCALE_FACTOR * EDSCALE);
+		ptex->set_width(static_cast<int>(p_size.width * GRADIENT_PREVIEW_TEXTURE_SCALE_FACTOR * EDSCALE));
 		ptex->set_gradient(gradient);
 		return ImageTexture::create_from_image(ptex->get_image());
 	}

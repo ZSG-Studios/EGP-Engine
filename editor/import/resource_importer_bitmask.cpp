@@ -84,7 +84,7 @@ Error ResourceImporterBitMap::import(ResourceUID::ID, const String &p_source_fil
 
 	Ref<BitMap> bitmap;
 	bitmap.instantiate();
-	bitmap->create(Size2(w, h));
+	bitmap->create(Size2i(w, h));
 
 	for (int i = 0; i < h; i++) {
 		for (int j = 0; j < w; j++) {

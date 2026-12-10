@@ -57,7 +57,7 @@ bool EditorPropertyArrayObject::_set(const StringName &p_name, const Variant &p_
 		return false;
 	}
 
-	int index;
+	int64_t index;
 	if (name.begins_with("metadata/")) {
 		index = name.get_slicec('/', 2).to_int();
 	} else {
@@ -75,7 +75,7 @@ bool EditorPropertyArrayObject::_get(const StringName &p_name, Variant &r_ret) c
 		return false;
 	}
 
-	int index;
+	int64_t index;
 	if (name.begins_with("metadata/")) {
 		index = name.get_slicec('/', 2).to_int();
 	} else {
@@ -117,7 +117,7 @@ bool EditorPropertyDictionaryObject::_set(const StringName &p_name, const Varian
 
 	if (name.begins_with("indices")) {
 		dict = dict.duplicate();
-		int index = name.get_slicec('/', 1).to_int();
+		int index = static_cast<int>(name.get_slicec('/', 1).to_int());
 		Variant key = dict.get_key_at_index(index);
 		dict[key] = p_value;
 		return true;
@@ -160,14 +160,14 @@ bool EditorPropertyDictionaryObject::get_by_property_name(const String &p_name, 
 	}
 
 	if (name.begins_with("indices")) {
-		int index = name.get_slicec('/', 1).to_int();
+		int index = static_cast<int>(name.get_slicec('/', 1).to_int());
 		Variant key = dict.get_key_at_index(index);
 		r_ret = dict[key];
 		return true;
 	}
 
 	if (name.begins_with("keys")) {
-		int index = name.get_slicec('/', 1).to_int();
+		int index = static_cast<int>(name.get_slicec('/', 1).to_int());
 		Variant key = dict.get_key_at_index(index);
 		r_ret = key;
 		return true;
@@ -280,7 +280,7 @@ void EditorPropertyArray::_property_changed(const String &p_property, Variant p_
 		p_value = Variant(); // `EditorResourcePicker` resets to `Ref<Resource>()`. See GH-82716.
 	}
 
-	int index = p_property.get_slicec('/', 1).to_int();
+	int64_t index = p_property.get_slicec('/', 1).to_int();
 
 	Variant array = object->get_array().duplicate();
 	array.set(index, p_value);
@@ -1641,7 +1641,7 @@ EditorPropertyDictionary::EditorPropertyDictionary() {
 
 void EditorPropertyLocalizableString::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("indices")) {
-		int index = p_property.get_slicec('/', 1).to_int();
+		int index = static_cast<int>(p_property.get_slicec('/', 1).to_int());
 
 		Dictionary dict = object->get_dict().duplicate();
 		Variant key = dict.get_key_at_index(index);

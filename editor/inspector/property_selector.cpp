@@ -552,7 +552,7 @@ void PropertySelector::select_method_from_base_type(const String &p_base, const 
 	instance = nullptr;
 	virtuals_only = p_virtuals_only;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -568,7 +568,7 @@ void PropertySelector::select_method_from_script(const Ref<Script> &p_script, co
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -584,7 +584,7 @@ void PropertySelector::select_method_from_basic_type(Variant::Type p_type, const
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -605,7 +605,7 @@ void PropertySelector::select_method_from_instance(Object *p_instance, const Str
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -620,7 +620,7 @@ void PropertySelector::select_property_from_base_type(const String &p_base, cons
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -637,7 +637,7 @@ void PropertySelector::select_property_from_script(const Ref<Script> &p_script, 
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -653,7 +653,7 @@ void PropertySelector::select_property_from_basic_type(Variant::Type p_type, con
 	instance = nullptr;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();
@@ -668,7 +668,7 @@ void PropertySelector::select_property_from_instance(Object *p_instance, const S
 	instance = p_instance;
 	virtuals_only = false;
 
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	search_box->set_text("");
 	search_box->grab_focus();
 	_update_search();

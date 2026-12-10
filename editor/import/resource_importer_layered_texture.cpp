@@ -189,7 +189,8 @@ void ResourceImporterLayeredTexture::_save_tex(Vector<Ref<Image>> p_images, cons
 			//create 3D mipmaps, this is horrible, though not used very often
 			int w = p_images[0]->get_width();
 			int h = p_images[0]->get_height();
-			int d = p_images.size();
+			// Layer or depth count of an imported texture; always far below INT32_MAX.
+			int d = static_cast<int>(p_images.size());
 
 			while (w > 1 || h > 1 || d > 1) {
 				Vector<Ref<Image>> mipmaps;
@@ -200,11 +201,11 @@ void ResourceImporterLayeredTexture::_save_tex(Vector<Ref<Image>> p_images, cons
 				for (int i = 0; i < mm_d; i++) {
 					Ref<Image> mm = Image::create_empty(mm_w, mm_h, false, p_images[0]->get_format());
 					Vector3 pos;
-					pos.z = float(i) * float(d) / float(mm_d) + 0.5;
+					pos.z = float(i) * float(d) / float(mm_d) + real_t(0.5);
 					for (int x = 0; x < mm_w; x++) {
 						for (int y = 0; y < mm_h; y++) {
-							pos.x = float(x) * float(w) / float(mm_w) + 0.5;
-							pos.y = float(y) * float(h) / float(mm_h) + 0.5;
+							pos.x = float(x) * float(w) / float(mm_w) + real_t(0.5);
+							pos.y = float(y) * float(h) / float(mm_h) + real_t(0.5);
 
 							Vector3i posi = Vector3i(pos);
 							Vector3 fract = pos - Vector3(posi);
@@ -270,12 +271,12 @@ void ResourceImporterLayeredTexture::_save_tex(Vector<Ref<Image>> p_images, cons
 	f->store_8('L');
 
 	f->store_32(CompressedTextureLayered::FORMAT_VERSION);
-	f->store_32(p_images.size()); // For 2d layers or 3d depth.
+	f->store_32(static_cast<uint32_t>(p_images.size())); // For 2d layers or 3d depth.
 	f->store_32(mode);
 	f->store_32(0);
 
 	f->store_32(0);
-	f->store_32(mipmap_images.size()); // Adjust the amount of mipmaps.
+	f->store_32(static_cast<uint32_t>(mipmap_images.size())); // Adjust the amount of mipmaps.
 	f->store_32(0);
 	f->store_32(0);
 

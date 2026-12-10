@@ -402,15 +402,15 @@ Vector<Ref<Shape3D>> ResourceImporterScene::get_collision_shapes(const Ref<Impor
 			}
 			ERR_FAIL_COND_V_MSG(precision_level < 1 || precision_level > 10, Vector<Ref<Shape3D>>(), vformat("Convex decomposition precision must be between 1 and 10, got %d.", precision_level));
 
-			const real_t precision = real_t(precision_level - 1) / 9.0;
+			const real_t precision = static_cast<real_t>(real_t(precision_level - 1) / 9.0);
 
 			decomposition_settings->set_max_concavity(Math::lerp(real_t(1.0), real_t(0.001), precision));
 			decomposition_settings->set_min_volume_per_convex_hull(Math::lerp(real_t(0.01), real_t(0.0001), precision));
-			decomposition_settings->set_resolution(Math::lerp(10'000, 100'000, precision));
-			decomposition_settings->set_max_num_vertices_per_convex_hull(Math::lerp(32, 64, precision));
-			decomposition_settings->set_plane_downsampling(Math::lerp(3, 16, precision));
-			decomposition_settings->set_convex_hull_downsampling(Math::lerp(3, 16, precision));
-			decomposition_settings->set_max_convex_hulls(Math::lerp(1, 32, precision));
+			decomposition_settings->set_resolution(static_cast<uint32_t>(Math::lerp(10'000, 100'000, precision)));
+			decomposition_settings->set_max_num_vertices_per_convex_hull(static_cast<uint32_t>(Math::lerp(32, 64, precision)));
+			decomposition_settings->set_plane_downsampling(static_cast<uint32_t>(Math::lerp(3, 16, precision)));
+			decomposition_settings->set_convex_hull_downsampling(static_cast<uint32_t>(Math::lerp(3, 16, precision)));
+			decomposition_settings->set_max_convex_hulls(static_cast<uint32_t>(Math::lerp(1, 32, precision)));
 		}
 
 		return p_mesh->convex_decompose(decomposition_settings);
@@ -512,7 +512,7 @@ Transform3D ResourceImporterScene::get_collision_shapes_transform(const M &p_opt
 		}
 
 		if (p_options.has(SNAME("primitive/rotation"))) {
-			transform.basis = Basis::from_euler(p_options[SNAME("primitive/rotation")].operator Vector3() * (Math::PI / 180.0));
+			transform.basis = Basis::from_euler(p_options[SNAME("primitive/rotation")].operator Vector3() * real_t(Math::PI / 180.0));
 		}
 	}
 	return transform;

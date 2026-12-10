@@ -272,7 +272,7 @@ Error ResourceImporterDynamicFont::import(ResourceUID::ID, const String &p_sourc
 		Dictionary preload_config = preload_configurations[i];
 
 		Dictionary variation = preload_config.has("variation_opentype") ? preload_config["variation_opentype"].operator Dictionary() : Dictionary();
-		double embolden = preload_config.has("variation_embolden") ? preload_config["variation_embolden"].operator double() : 0;
+		float embolden = preload_config.has("variation_embolden") ? preload_config["variation_embolden"].operator float() : 0;
 		int face_index = preload_config.has("variation_face_index") ? preload_config["variation_face_index"].operator int() : 0;
 		Transform2D transform = preload_config.has("variation_transform") ? preload_config["variation_transform"].operator Transform2D() : Transform2D();
 		Vector2i size = preload_config.has("size") ? preload_config["size"].operator Vector2i() : Vector2i(16, 0);

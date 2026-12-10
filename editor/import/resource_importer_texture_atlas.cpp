@@ -350,8 +350,8 @@ Error ResourceImporterTextureAtlas::import_group_file(const String &p_group_file
 				Vector<Vector2> vertices;
 				Vector<int> indices;
 				Vector<Vector2> uvs;
-				int vc = chart.vertices.size();
-				int fc = chart.faces.size();
+				int64_t vc = chart.vertices.size();
+				int64_t fc = chart.faces.size();
 				vertices.resize(vc);
 				uvs.resize(vc);
 				indices.resize(fc * 3);
@@ -361,7 +361,7 @@ Error ResourceImporterTextureAtlas::import_group_file(const String &p_group_file
 					int *iw = indices.ptrw();
 					Vector2 *uvw = uvs.ptrw();
 
-					for (int j = 0; j < vc; j++) {
+					for (int64_t j = 0; j < vc; j++) {
 						vw[j] = chart.vertices[j];
 						Vector2 uv = chart.vertices[j];
 						if (chart.transposed) {
@@ -372,7 +372,7 @@ Error ResourceImporterTextureAtlas::import_group_file(const String &p_group_file
 						uvw[j] = uv;
 					}
 
-					for (int j = 0; j < fc; j++) {
+					for (int64_t j = 0; j < fc; j++) {
 						iw[j * 3 + 0] = chart.faces[j].vertex[0];
 						iw[j * 3 + 1] = chart.faces[j].vertex[1];
 						iw[j * 3 + 2] = chart.faces[j].vertex[2];

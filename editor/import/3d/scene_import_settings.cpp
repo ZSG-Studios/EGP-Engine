@@ -700,7 +700,7 @@ void SceneImportSettingsDialog::_update_camera() {
 	Vector3 center = camera_aabb.get_center();
 	float camera_size = camera_aabb.get_longest_axis_size();
 
-	camera->set_orthogonal(camera_size * zoom, 0.0001, camera_size * 2);
+	camera->set_orthogonal(camera_size * zoom, real_t(0.0001), camera_size * 2);
 
 	Transform3D xf;
 	xf.basis = Basis(Vector3(0, 1, 0), rot_y) * Basis(Vector3(1, 0, 0), rot_x);
@@ -775,8 +775,8 @@ void SceneImportSettingsDialog::open_settings(const String &p_path, const String
 	selected_id = "";
 	selected_type = "";
 
-	cam_rot_x = -Math::PI / 4;
-	cam_rot_y = -Math::PI / 4;
+	cam_rot_x = static_cast<float>(-Math::PI / 4);
+	cam_rot_y = static_cast<float>(-Math::PI / 4);
 	cam_zoom = 1;
 
 	{
@@ -1255,9 +1255,9 @@ void SceneImportSettingsDialog::_viewport_input(const Ref<InputEvent> &p_input) 
 	}
 	Ref<InputEventMouseMotion> mm = p_input;
 	if (mm.is_valid() && (mm->get_button_mask().has_flag(MouseButtonMask::LEFT))) {
-		(*rot_x) -= mm->get_relative().y * 0.01 * EDSCALE;
-		(*rot_y) -= mm->get_relative().x * 0.01 * EDSCALE;
-		(*rot_x) = CLAMP((*rot_x), -Math::PI / 2, Math::PI / 2);
+		(*rot_x) = static_cast<float>((*rot_x) - mm->get_relative().y * 0.01 * EDSCALE);
+		(*rot_y) = static_cast<float>((*rot_y) - mm->get_relative().x * 0.01 * EDSCALE);
+		(*rot_x) = static_cast<float>(CLAMP((*rot_x), -Math::PI / 2, Math::PI / 2));
 		_update_camera();
 	}
 	if (mm.is_valid() && DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_CURSOR_SHAPE)) {
@@ -1265,16 +1265,16 @@ void SceneImportSettingsDialog::_viewport_input(const Ref<InputEvent> &p_input) 
 	}
 	Ref<InputEventMouseButton> mb = p_input;
 	if (mb.is_valid() && mb->get_button_index() == MouseButton::WHEEL_DOWN) {
-		(*zoom) *= 1.1;
+		(*zoom) = static_cast<float>((*zoom) * 1.1);
 		if ((*zoom) > 10.0) {
 			(*zoom) = 10.0;
 		}
 		_update_camera();
 	}
 	if (mb.is_valid() && mb->get_button_index() == MouseButton::WHEEL_UP) {
-		(*zoom) /= 1.1;
+		(*zoom) = static_cast<float>((*zoom) / 1.1);
 		if ((*zoom) < 0.1) {
-			(*zoom) = 0.1;
+			(*zoom) = 0.1f;
 		}
 		_update_camera();
 	}
@@ -1286,7 +1286,7 @@ void SceneImportSettingsDialog::_viewport_input(const Ref<InputEvent> &p_input) 
 		}
 		(*zoom) /= mg_factor;
 		if ((*zoom) < 0.1) {
-			(*zoom) = 0.1;
+			(*zoom) = 0.1f;
 		} else if ((*zoom) > 10.0) {
 			(*zoom) = 10.0;
 		}
@@ -1884,7 +1884,7 @@ SceneImportSettingsDialog::SceneImportSettingsDialog() {
 		selection_mat.instantiate();
 		selection_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		selection_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
-		selection_mat->set_albedo(Color(1, 0.8, 1.0));
+		selection_mat->set_albedo(Color(1, 0.8f, 1.0f));
 
 		Ref<SurfaceTool> st;
 		st.instantiate();
@@ -1898,9 +1898,9 @@ SceneImportSettingsDialog::SceneImportSettingsDialog() {
 			base_aabb.get_edge(i, a, b);
 
 			st->add_vertex(a);
-			st->add_vertex(a.lerp(b, 0.2));
+			st->add_vertex(a.lerp(b, real_t(0.2)));
 			st->add_vertex(b);
-			st->add_vertex(b.lerp(a, 0.2));
+			st->add_vertex(b.lerp(a, real_t(0.2)));
 		}
 
 		selection_mesh.instantiate();
@@ -1961,13 +1961,13 @@ SceneImportSettingsDialog::SceneImportSettingsDialog() {
 	external_path_tree->set_columns(3);
 	external_path_tree->set_column_titles_visible(true);
 	external_path_tree->set_column_expand(0, true);
-	external_path_tree->set_column_custom_minimum_width(0, 100 * EDSCALE);
+	external_path_tree->set_column_custom_minimum_width(0, static_cast<int>(100 * EDSCALE));
 	external_path_tree->set_column_title(0, TTR("Resource"));
 	external_path_tree->set_column_expand(1, true);
-	external_path_tree->set_column_custom_minimum_width(1, 100 * EDSCALE);
+	external_path_tree->set_column_custom_minimum_width(1, static_cast<int>(100 * EDSCALE));
 	external_path_tree->set_column_title(1, TTR("Path"));
 	external_path_tree->set_column_expand(2, false);
-	external_path_tree->set_column_custom_minimum_width(2, 200 * EDSCALE);
+	external_path_tree->set_column_custom_minimum_width(2, static_cast<int>(200 * EDSCALE));
 	external_path_tree->set_column_title(2, TTR("Status"));
 	save_path = memnew(EditorFileDialog);
 	save_path->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_DIR);

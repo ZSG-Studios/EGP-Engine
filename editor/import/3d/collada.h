@@ -91,7 +91,7 @@ public:
 		};
 
 		float aspect = 1;
-		float z_near = 0.05;
+		float z_near = 0.05f;
 		float z_far = 4000;
 
 		CameraData() {}

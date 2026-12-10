@@ -196,7 +196,7 @@ void EditorResourcePicker::_update_resource_preview(const String &, const Ref<Te
 		}
 
 		if (p_preview.is_valid()) {
-			int thumbnail_size = (int)EDITOR_GET("filesystem/file_dialog/thumbnail_size") * EDSCALE;
+			int thumbnail_size = static_cast<int>(static_cast<int>(EDITOR_GET("filesystem/file_dialog/thumbnail_size")) * EDSCALE);
 			if (assign_button->get_button_icon().is_valid()) {
 				preview_rect->set_offset(SIDE_LEFT, assign_button->get_button_icon()->get_width() + assign_button->get_theme_stylebox(CoreStringName(normal))->get_content_margin(SIDE_LEFT) + get_theme_constant(SNAME("h_separation"), SNAME("Button")));
 			}
@@ -207,7 +207,7 @@ void EditorResourcePicker::_update_resource_preview(const String &, const Ref<Te
 				assign_button->set_custom_minimum_size(assign_button_min_size);
 			} else {
 				preview_rect->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
-				assign_button->set_custom_minimum_size(assign_button_min_size.max(Size2(1, thumbnail_size)));
+				assign_button->set_custom_minimum_size(assign_button_min_size.max(Size2(1, static_cast<real_t>(thumbnail_size))));
 			}
 			preview_rect->set_texture(p_preview);
 			assign_button->set_text("");
@@ -291,8 +291,8 @@ void EditorResourcePicker::_update_menu() {
 
 	Rect2 gt = edit_button->get_screen_rect();
 	edit_menu->reset_size();
-	int ms = edit_menu->get_contents_minimum_size().width;
-	Vector2 popup_pos = gt.get_end() - Vector2(ms, 0);
+	int ms = static_cast<int>(edit_menu->get_contents_minimum_size().width);
+	Vector2 popup_pos = gt.get_end() - Vector2(static_cast<real_t>(ms), 0);
 	edit_menu->set_position(popup_pos);
 	edit_menu->popup();
 }
@@ -857,7 +857,7 @@ void EditorResourcePicker::_ensure_allowed_types() const {
 	List<StringName> final_allowed;
 
 	Vector<String> allowed_types = base_type.split(",");
-	int size = allowed_types.size();
+	int size = static_cast<int>(allowed_types.size());
 
 	for (const String &S : allowed_types) {
 		const String base = S.strip_edges();
@@ -1679,7 +1679,7 @@ void EditorAudioStreamPicker::_notification(int p_what) {
 
 				uint64_t tagged_frame = audio_stream->get_tagged_frame();
 				uint64_t diff_frames = AudioServer::get_singleton()->get_mixed_frames() - tagged_frame;
-				uint64_t diff_msec = diff_frames * 1000 / AudioServer::get_singleton()->get_mix_rate();
+				uint64_t diff_msec = static_cast<uint64_t>(diff_frames * 1000 / AudioServer::get_singleton()->get_mix_rate());
 
 				if (diff_msec < 300) {
 					uint32_t count = audio_stream->get_tagged_frame_count();
@@ -1726,7 +1726,7 @@ void EditorAudioStreamPicker::_update_resource() {
 	if (audio_stream.is_valid() && audio_stream->get_length() > 0.0) {
 		set_assign_button_min_size(Size2(1, font->get_height(font_size) * 3));
 	} else {
-		set_assign_button_min_size(Size2(1, font->get_height(font_size) * 1.5));
+		set_assign_button_min_size(Size2(1, font->get_height(font_size) * real_t(1.5)));
 	}
 
 	stream_preview_rect->queue_redraw();
@@ -1760,12 +1760,12 @@ void EditorAudioStreamPicker::_preview_draw() {
 		for (int i = 0; i < size.width; i++) {
 			float ofs = i * preview_len / size.width;
 			float ofs_n = (i + 1) * preview_len / size.width;
-			float max = preview->get_max(ofs, ofs_n) * 0.5 + 0.5;
-			float min = preview->get_min(ofs, ofs_n) * 0.5 + 0.5;
+			float max = static_cast<float>(preview->get_max(ofs, ofs_n) * 0.5 + 0.5);
+			float min = static_cast<float>(preview->get_min(ofs, ofs_n) * 0.5 + 0.5);
 
 			int idx = i;
-			points.write[idx * 2 + 0] = Vector2(i + 1, rect.position.y + min * rect.size.y);
-			points.write[idx * 2 + 1] = Vector2(i + 1, rect.position.y + max * rect.size.y);
+			points.write[idx * 2 + 0] = Vector2(static_cast<real_t>(i + 1), rect.position.y + min * rect.size.y);
+			points.write[idx * 2 + 1] = Vector2(static_cast<real_t>(i + 1), rect.position.y + max * rect.size.y);
 		}
 
 		Vector<Color> colors = { get_theme_color(SNAME("contrast_color_2"), EditorStringName(Editor)) };
@@ -1776,11 +1776,11 @@ void EditorAudioStreamPicker::_preview_draw() {
 			Color accent = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 
 			for (uint32_t i = 0; i < tagged_frame_offset_count; i++) {
-				int x = CLAMP(tagged_frame_offsets[i] * size.width / preview_len, 0, size.width);
+				int x = static_cast<int>(CLAMP(tagged_frame_offsets[i] * size.width / preview_len, 0, size.width));
 				if (x == 0) {
 					continue; // Because some may always return 0, ignore offset 0.
 				}
-				stream_preview_rect->draw_rect(Rect2i(x, 0, 2, rect.size.height), accent);
+				stream_preview_rect->draw_rect(Rect2i(x, 0, 2, static_cast<int>(rect.size.height)), accent);
 			}
 		}
 		rect.position.y += rect.size.height;
@@ -1808,11 +1808,11 @@ void EditorAudioStreamPicker::_preview_draw() {
 		text = audio_stream->get_class();
 	}
 
-	stream_preview_rect->draw_texture(icon, Point2i(EDSCALE * 4, rect.position.y + (rect.size.height - icon->get_height()) / 2), icon_modulate);
+	stream_preview_rect->draw_texture(icon, Point2i(static_cast<int>(EDSCALE * 4), static_cast<int>(rect.position.y + (rect.size.height - icon->get_height()) / 2)), icon_modulate);
 
 	float text_width = size.width - 4 * EDSCALE - icon->get_width();
 	if (text_width > 0) {
-		stream_preview_rect->draw_string(font, Point2i(size.width - text_width, rect.position.y + font->get_ascent(font_size) + (rect.size.height - font->get_height(font_size)) / 2), text, HORIZONTAL_ALIGNMENT_CENTER, text_width, font_size, get_theme_color(SceneStringName(font_color), EditorStringName(Editor)));
+		stream_preview_rect->draw_string(font, Point2i(static_cast<int>(size.width - text_width), static_cast<int>(rect.position.y + font->get_ascent(font_size) + (rect.size.height - font->get_height(font_size)) / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, text_width, font_size, get_theme_color(SceneStringName(font_color), EditorStringName(Editor)));
 	}
 }
 

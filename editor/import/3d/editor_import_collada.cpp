@@ -261,11 +261,11 @@ Error ColladaImport::_create_scene(Collada::Node *p_node, Node3D *p_parent) {
 					case Collada::CameraData::MODE_ORTHOGONAL: {
 						if (cd.orthogonal.y_mag) {
 							camera->set_keep_aspect_mode(Camera3D::KEEP_HEIGHT);
-							camera->set_orthogonal(cd.orthogonal.y_mag * 2.0, cd.z_near, cd.z_far);
+							camera->set_orthogonal(cd.orthogonal.y_mag * real_t(2.0), cd.z_near, cd.z_far);
 
 						} else if (!cd.orthogonal.y_mag && cd.orthogonal.x_mag) {
 							camera->set_keep_aspect_mode(Camera3D::KEEP_WIDTH);
-							camera->set_orthogonal(cd.orthogonal.x_mag * 2.0, cd.z_near, cd.z_far);
+							camera->set_orthogonal(cd.orthogonal.x_mag * real_t(2.0), cd.z_near, cd.z_far);
 						}
 
 					} break;
@@ -449,7 +449,7 @@ Error ColladaImport::_create_material(const String &p_target) {
 		}
 	}
 
-	float roughness = (effect.shininess - 1.0) / 510;
+	float roughness = static_cast<float>((effect.shininess - 1.0) / 510);
 	material->set_roughness(roughness);
 
 	if (effect.double_sided) {
@@ -471,8 +471,8 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 		ERR_FAIL_COND_V(!p_morph_data->targets.has("MORPH_TARGET"), ERR_INVALID_DATA);
 		String mt = p_morph_data->targets["MORPH_TARGET"];
 		ERR_FAIL_COND_V(!p_morph_data->sources.has(mt), ERR_INVALID_DATA);
-		int morph_targets = p_morph_data->sources[mt].sarray.size();
-		for (int i = 0; i < morph_targets; i++) {
+		int64_t morph_targets = p_morph_data->sources[mt].sarray.size();
+		for (int64_t i = 0; i < morph_targets; i++) {
 			String target = p_morph_data->sources[mt].sarray[i];
 			ERR_FAIL_COND_V(!collada.state.mesh_data_map.has(target), ERR_INVALID_DATA);
 			String name = collada.state.mesh_data_map[target].name;
@@ -660,7 +660,8 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 			int index_ofs = 0;
 			int wstride = p_skin_controller->weights.sources.size();
 			for (int w_i = 0; w_i < p_skin_controller->weights.sets.size(); w_i++) {
-				int amount = p_skin_controller->weights.sets[w_i];
+				ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.sets[w_i]), ERR_INVALID_DATA);
+				int amount = static_cast<int>(p_skin_controller->weights.sets[w_i]);
 
 				Vector<Collada::Vertex::Weight> weights;
 
@@ -669,12 +670,14 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 					int read_from = index_ofs + a_i * wstride;
 					ERR_FAIL_INDEX_V(read_from + wstride - 1, p_skin_controller->weights.indices.size(), ERR_INVALID_DATA);
-					int weight_index = p_skin_controller->weights.indices[read_from + weight_ofs];
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.indices[read_from + weight_ofs]), ERR_INVALID_DATA);
+					int weight_index = static_cast<int>(p_skin_controller->weights.indices[read_from + weight_ofs]);
 					ERR_FAIL_INDEX_V(weight_index, weight_src->array.size(), ERR_INVALID_DATA);
 
 					w.weight = weight_src->array[weight_index];
 
-					int bone_index = p_skin_controller->weights.indices[read_from + joint_ofs];
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.indices[read_from + joint_ofs]), ERR_INVALID_DATA);
+					int bone_index = static_cast<int>(p_skin_controller->weights.indices[read_from + joint_ofs]);
 					if (bone_index == -1) {
 						continue; //ignore this weight (refers to bind shape)
 					}
@@ -741,7 +744,8 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 			int amount;
 			if (p.polygons.size()) {
 				ERR_FAIL_INDEX_V(p_j, p.polygons.size(), ERR_INVALID_DATA);
-				amount = p.polygons[p_j];
+				ERR_FAIL_COND_V(!_collada_float_fits_int(p.polygons[p_j]), ERR_INVALID_DATA);
+				amount = static_cast<int>(p.polygons[p_j]);
 			} else {
 				amount = 3; //triangles;
 			}
@@ -761,7 +765,8 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 					vertex.uid = vertidx++;
 				}
 
-				int vertex_index = p.indices[src + vertex_ofs]; //used for index field (later used by controllers)
+				ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + vertex_ofs]), ERR_INVALID_DATA);
+				int vertex_index = static_cast<int>(p.indices[src + vertex_ofs]); //used for index field (later used by controllers)
 				int vertex_pos = (vertex_src->stride ? vertex_src->stride : 3) * vertex_index;
 				ERR_FAIL_INDEX_V(vertex_pos + 0, vertex_src->array.size(), ERR_INVALID_DATA);
 				ERR_FAIL_INDEX_V(vertex_pos + 2, vertex_src->array.size(), ERR_INVALID_DATA);
@@ -792,7 +797,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 						Vector3 tangent = Vector3(tangent_src->array[tangent_pos + 0], tangent_src->array[tangent_pos + 1], tangent_src->array[tangent_pos + 2]);
 
 						vertex.tangent.normal = tangent;
-						vertex.tangent.d = vertex.normal.cross(tangent).dot(binormal) > 0 ? 1 : -1;
+						vertex.tangent.d = vertex.normal.cross(tangent).dot(binormal) > 0 ? real_t(1.0) : real_t(-1.0);
 					}
 				}
 
@@ -801,7 +806,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 					int64_t uv_pos = static_cast<int64_t>(uv_src->stride ? uv_src->stride : 2) * static_cast<int>(p.indices[src + uv_ofs]);
 					ERR_FAIL_INDEX_V(uv_pos + 0, uv_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(uv_pos + 1, uv_src->array.size(), ERR_INVALID_DATA);
-					vertex.uv = Vector3(uv_src->array[uv_pos + 0], 1.0 - uv_src->array[uv_pos + 1], 0);
+					vertex.uv = Vector3(uv_src->array[uv_pos + 0], real_t(1.0) - uv_src->array[uv_pos + 1], 0);
 				}
 
 				if (uv2_src) {
@@ -809,7 +814,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 					int64_t uv2_pos = static_cast<int64_t>(uv2_src->stride ? uv2_src->stride : 2) * static_cast<int>(p.indices[src + uv2_ofs]);
 					ERR_FAIL_INDEX_V(uv2_pos + 0, uv2_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(uv2_pos + 1, uv2_src->array.size(), ERR_INVALID_DATA);
-					vertex.uv2 = Vector3(uv2_src->array[uv2_pos + 0], 1.0 - uv2_src->array[uv2_pos + 1], 0);
+					vertex.uv2 = Vector3(uv2_src->array[uv2_pos + 0], real_t(1.0) - uv2_src->array[uv2_pos + 1], 0);
 				}
 
 				if (color_src) {
@@ -817,7 +822,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 					int64_t color_pos = static_cast<int64_t>(color_src->stride ? color_src->stride : 3) * static_cast<int>(p.indices[src + color_ofs]); // colors are RGB in collada..
 					ERR_FAIL_INDEX_V(color_pos + 0, color_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(color_pos + ((color_src->stride > 3) ? 3 : 2), color_src->array.size(), ERR_INVALID_DATA);
-					vertex.color = Color(color_src->array[color_pos + 0], color_src->array[color_pos + 1], color_src->array[color_pos + 2], (color_src->stride > 3) ? color_src->array[color_pos + 3] : 1.0);
+					vertex.color = Color(color_src->array[color_pos + 0], color_src->array[color_pos + 1], color_src->array[color_pos + 2], (color_src->stride > 3) ? color_src->array[color_pos + 3] : 1.0f);
 				}
 
 #ifndef NO_UP_AXIS_SWAP
@@ -833,7 +838,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 					SWAP(bn.z, bn.y);
 					bn.z = -bn.z;
 
-					vertex.tangent.d = vertex.normal.cross(vertex.tangent.normal).dot(bn) > 0 ? 1 : -1;
+					vertex.tangent.d = vertex.normal.cross(vertex.tangent.normal).dot(bn) > 0 ? real_t(1.0) : real_t(-1.0);
 				}
 
 #endif
@@ -1113,7 +1118,8 @@ Error ColladaImport::_create_resources(Collada::Node *p_node, bool p_use_compres
 					tilts = &cd.sources[cd.control_vertices["TILT"]];
 				}
 
-				int pc = vertices.array.size() / 3;
+				ERR_FAIL_COND_V(vertices.array.size() / 3 > INT32_MAX, ERR_INVALID_DATA);
+				int pc = static_cast<int>(vertices.array.size() / 3);
 				for (int i = 0; i < pc; i++) {
 					Vector3 pos(vertices.array[i * 3 + 0], vertices.array[i * 3 + 1], vertices.array[i * 3 + 2]);
 					Vector3 in(in_tangents.array[i * 3 + 0], in_tangents.array[i * 3 + 1], in_tangents.array[i * 3 + 2]);
@@ -1507,8 +1513,8 @@ void ColladaImport::create_animation(int p_clip, bool p_import_value_tracks) {
 
 	if (p_clip == -1) {
 		for (int i = 0; i < collada.state.animation_clips.size(); i++) {
-			int tc = collada.state.animation_clips[i].tracks.size();
-			for (int j = 0; j < tc; j++) {
+			int64_t tc = collada.state.animation_clips[i].tracks.size();
+			for (int64_t j = 0; j < tc; j++) {
 				String n = collada.state.animation_clips[i].tracks[j];
 				if (collada.state.by_id_tracks.has(n)) {
 					const Vector<int> &ti = collada.state.by_id_tracks[n];
@@ -1519,8 +1525,8 @@ void ColladaImport::create_animation(int p_clip, bool p_import_value_tracks) {
 			}
 		}
 	} else {
-		int tc = collada.state.animation_clips[p_clip].tracks.size();
-		for (int j = 0; j < tc; j++) {
+		int64_t tc = collada.state.animation_clips[p_clip].tracks.size();
+		for (int64_t j = 0; j < tc; j++) {
 			String n = collada.state.animation_clips[p_clip].tracks[j];
 			if (collada.state.by_id_tracks.has(n)) {
 				const Vector<int> &ti = collada.state.by_id_tracks[n];
@@ -1537,7 +1543,7 @@ void ColladaImport::create_animation(int p_clip, bool p_import_value_tracks) {
 	Vector<real_t> base_snapshots;
 
 	float f = 0;
-	float snapshot_interval = 1.0 / bake_fps; //should be customizable somewhere...
+	float snapshot_interval = 1.0f / bake_fps; //should be customizable somewhere...
 
 	float anim_length = collada.state.animation_length;
 	if (p_clip >= 0 && collada.state.animation_clips[p_clip].end) {
