@@ -191,7 +191,7 @@ struct HBInt<BE, Type, 3>
 				BE ? uint8_t ((V      ) & 0xFF) : uint8_t ((V      ) & 0xFF)} {}
 
   constexpr operator Type () const { return (BE ? (v[0] << 16) : (v[0]      ))
-					  + (BE ? (v[1] <<  8) : (v[1] <<  8))
+					  + (v[1] <<  8)
 					  + (BE ? (v[2]      ) : (v[2] << 16)); }
   private: uint8_t v[3];
 };

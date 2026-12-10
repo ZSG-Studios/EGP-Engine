@@ -807,7 +807,7 @@ retry:
     if (unlikely (FAILED (hr)))
       FAIL ("ScriptPlaceOpenType() failed: 0x%08lx", (unsigned long) hr);
 
-    if (DEBUG_ENABLED (UNISCRIBE))
+    if (HB_DEBUG_ENABLED (UNISCRIBE))
       fprintf (stderr, "Item %d RTL %d LayoutRTL %d LogicalOrder %d ScriptTag %c%c%c%c\n",
 	       i,
 	       items[i].a.fRTL,

@@ -272,7 +272,7 @@ struct hb_is_iterator_of
 template <typename T>
 struct hb_is_iterable
 {
-  private:
+  /* public: only named inside decltype (-Wctor-dtor-privacy) */
 
   template <typename U>
   static auto impl (hb_priority<1>) -> decltype (hb_declval (U).iter (), hb_true_type ());
@@ -280,7 +280,6 @@ struct hb_is_iterable
   template <typename>
   static hb_false_type impl (hb_priority<0>);
 
-  public:
   static constexpr bool value = decltype (impl<T> (hb_prioritize))::value;
 };
 #define hb_is_iterable(Iterable) hb_is_iterable<Iterable>::value
@@ -290,7 +289,7 @@ struct hb_is_iterable
 template<typename Iter, typename Item>
 struct hb_is_source_of
 {
-  private:
+  /* public: only named inside decltype (-Wctor-dtor-privacy) */
   template <typename Iter2 = Iter,
 	    hb_enable_if (hb_is_convertible (typename Iter2::item_t, hb_add_lvalue_reference<const Item>))>
   static hb_true_type impl (hb_priority<2>);
@@ -298,7 +297,6 @@ struct hb_is_source_of
   static auto impl (hb_priority<1>) -> decltype (hb_declval (Iter2) >> hb_declval (Item &), hb_true_type ());
   static hb_false_type impl (hb_priority<0>);
 
-  public:
   static constexpr bool value = decltype (impl (hb_prioritize))::value;
 };
 #define hb_is_source_of(Iter, Item) hb_is_source_of<Iter, Item>::value
@@ -306,7 +304,7 @@ struct hb_is_source_of
 template<typename Iter, typename Item>
 struct hb_is_sink_of
 {
-  private:
+  /* public: only named inside decltype (-Wctor-dtor-privacy) */
   template <typename Iter2 = Iter,
 	    hb_enable_if (hb_is_convertible (typename Iter2::item_t, hb_add_lvalue_reference<Item>))>
   static hb_true_type impl (hb_priority<2>);
@@ -314,7 +312,6 @@ struct hb_is_sink_of
   static auto impl (hb_priority<1>) -> decltype (hb_declval (Iter2) << hb_declval (Item), hb_true_type ());
   static hb_false_type impl (hb_priority<0>);
 
-  public:
   static constexpr bool value = decltype (impl (hb_prioritize))::value;
 };
 #define hb_is_sink_of(Iter, Item) hb_is_sink_of<Iter, Item>::value

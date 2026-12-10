@@ -49,7 +49,7 @@ _hb_debug (unsigned int level,
 }
 
 #define DEBUG_LEVEL_ENABLED(WHAT, LEVEL) (_hb_debug ((LEVEL), HB_DEBUG_##WHAT))
-#define DEBUG_ENABLED(WHAT) (DEBUG_LEVEL_ENABLED (WHAT, 0))
+#define HB_DEBUG_ENABLED(WHAT) (DEBUG_LEVEL_ENABLED (WHAT, 0)) /* EGP: not DEBUG_ENABLED, which the engine defines */
 
 static inline void
 _hb_print_func (const char *func)

@@ -147,7 +147,7 @@ inline
 void print_overflows (graph_t& graph,
                       const hb_vector_t<overflow_record_t>& overflows)
 {
-  if (!DEBUG_ENABLED(SUBSET_REPACK)) return;
+  if (!HB_DEBUG_ENABLED(SUBSET_REPACK)) return;
 
   auto r = graph.update_parents ();
   if (r.is_err()) {

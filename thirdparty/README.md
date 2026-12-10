@@ -432,6 +432,9 @@ Files extracted from upstream source:
   - All the `.cc`, `.h`, `.hh` files
   - Except `main.cc`, `harfbuzz*.cc`, `harfrust.cc`, `failing-alloc.c`, `test*.cc`, `hb-gpu*.*`, `hb-wasm*.*`, `hb-harfrust.cc`, `wasm/*`, `ms-use/*`, `rust/*`
 
+Patches:
+
+- `0001-warning-set-fixes.patch` (EGP: GCC warning set, see the commit)
 
 ## icu4c
 
