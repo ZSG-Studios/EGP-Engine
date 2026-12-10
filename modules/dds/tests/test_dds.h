@@ -87,17 +87,21 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap") {
 	REQUIRE_OR_RETURN(image->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to S3TC.");
 	REQUIRE_OR_RETURN(image->get_format() == Image::FORMAT_DXT5 && image->has_mipmaps(), vformat("S3TC compression gave %s, mipmaps %s, not DXT5 with mipmaps.", Image::get_format_name(image->get_format()), image->has_mipmaps() ? "kept" : "lost"));
 	Error err = save_dds("res://valid_image_with_mipmap.dds", image);
-	CHECK(err == OK);
+	REQUIRE_OR_RETURN(err == OK, vformat("Saving the DDS failed with error %d.", err));
 
 	Ref<Image> loaded_image;
 	loaded_image.instantiate();
 	Vector<uint8_t> buffer = FileAccess::get_file_as_bytes("res://valid_image_with_mipmap.dds", &err);
-	CHECK(err == OK);
+	REQUIRE_OR_RETURN(err == OK, vformat("Reading the saved DDS failed with error %d.", err));
+	// A compressed file gives the top level's linear size in the header flags (byte 8), never a row pitch.
+	REQUIRE_OR_RETURN(buffer.size() > 12, vformat("The saved DDS has %d bytes, too few for a header.", buffer.size()));
+	CHECK((decode_uint32(buffer.ptr() + 8) & DDSD_LINEARSIZE) != 0);
+	CHECK((decode_uint32(buffer.ptr() + 8) & DDSD_PITCH) == 0);
 	err = loaded_image->load_dds_from_buffer(buffer);
-	CHECK(err == OK);
+	REQUIRE_OR_RETURN(err == OK, vformat("Loading the saved DDS failed with error %d.", err));
 	Dictionary metrics = image->compute_image_metrics(loaded_image, false);
-	CHECK(metrics.size() > 0);
-	CHECK_MESSAGE(metrics.has("root_mean_squared"), "Metrics dictionary contains 'root_mean_squared'.");
+	REQUIRE_OR_RETURN(metrics.size() > 0, "The image metrics are empty.");
+	REQUIRE_OR_RETURN(metrics.has("root_mean_squared"), "The image metrics have no 'root_mean_squared'.");
 	float rms = metrics["root_mean_squared"];
 	CHECK(rms == 0.0f);
 }
@@ -110,25 +114,25 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC 
 	REQUIRE_OR_RETURN(image_bptc->compress_from_channels(Image::COMPRESS_BPTC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to BPTC.");
 	REQUIRE_OR_RETURN(image_bptc->get_format() == Image::FORMAT_BPTC_RGBA, vformat("BPTC compression gave %s, not BPTC_RGBA.", Image::get_format_name(image_bptc->get_format())));
 	Error err_bptc = image_bptc->save_dds("res://valid_image_bptc.dds");
-	CHECK(err_bptc == OK);
+	REQUIRE_OR_RETURN(err_bptc == OK, vformat("Saving the BPTC DDS failed with error %d.", err_bptc));
 
 	Ref<Image> image_s3tc = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image_s3tc->fill(Color(1, 1, 1)); // Fill with white color
 	REQUIRE_OR_RETURN(image_s3tc->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to S3TC.");
 	REQUIRE_OR_RETURN(image_s3tc->get_format() == Image::FORMAT_DXT5, vformat("S3TC compression gave %s, not DXT5.", Image::get_format_name(image_s3tc->get_format())));
 	Error err_s3tc = image_s3tc->save_dds("res://valid_image_s3tc_combined.dds");
-	CHECK(err_s3tc == OK);
+	REQUIRE_OR_RETURN(err_s3tc == OK, vformat("Saving the S3TC DDS failed with error %d.", err_s3tc));
 
 	// Validate BPTC image
 	Ref<Image> loaded_image_bptc;
 	loaded_image_bptc.instantiate();
 	Vector<uint8_t> buffer_bptc = FileAccess::get_file_as_bytes("res://valid_image_bptc.dds", &err_bptc);
-	CHECK(err_bptc == OK);
+	REQUIRE_OR_RETURN(err_bptc == OK, vformat("Reading the saved BPTC DDS failed with error %d.", err_bptc));
 	err_bptc = loaded_image_bptc->load_dds_from_buffer(buffer_bptc);
-	CHECK(err_bptc == OK);
+	REQUIRE_OR_RETURN(err_bptc == OK, vformat("Loading the saved BPTC DDS failed with error %d.", err_bptc));
 	Dictionary metrics_bptc = image_bptc->compute_image_metrics(loaded_image_bptc, false);
-	CHECK(metrics_bptc.size() > 0);
-	CHECK_MESSAGE(metrics_bptc.has("root_mean_squared"), "Metrics dictionary contains 'root_mean_squared' for BPTC.");
+	REQUIRE_OR_RETURN(metrics_bptc.size() > 0, "The image metrics are empty.");
+	REQUIRE_OR_RETURN(metrics_bptc.has("root_mean_squared"), "The image metrics have no 'root_mean_squared' for BPTC.");
 	float rms_bptc = metrics_bptc["root_mean_squared"];
 	CHECK(rms_bptc == 0.0f);
 
@@ -136,12 +140,12 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC 
 	Ref<Image> loaded_image_s3tc;
 	loaded_image_s3tc.instantiate();
 	Vector<uint8_t> buffer_s3tc = FileAccess::get_file_as_bytes("res://valid_image_s3tc_combined.dds", &err_s3tc);
-	CHECK(err_s3tc == OK);
+	REQUIRE_OR_RETURN(err_s3tc == OK, vformat("Reading the saved S3TC DDS failed with error %d.", err_s3tc));
 	err_s3tc = loaded_image_s3tc->load_dds_from_buffer(buffer_s3tc);
-	CHECK(err_s3tc == OK);
+	REQUIRE_OR_RETURN(err_s3tc == OK, vformat("Loading the saved S3TC DDS failed with error %d.", err_s3tc));
 	Dictionary metrics_s3tc = image_s3tc->compute_image_metrics(loaded_image_s3tc, false);
-	CHECK(metrics_s3tc.size() > 0);
-	CHECK_MESSAGE(metrics_s3tc.has("root_mean_squared"), "Metrics dictionary contains 'root_mean_squared' for S3TC.");
+	REQUIRE_OR_RETURN(metrics_s3tc.size() > 0, "The image metrics are empty.");
+	REQUIRE_OR_RETURN(metrics_s3tc.has("root_mean_squared"), "The image metrics have no 'root_mean_squared' for S3TC.");
 	float rms_s3tc = metrics_s3tc["root_mean_squared"];
 	CHECK(rms_s3tc == 0.0f);
 }
@@ -176,6 +180,11 @@ TEST_CASE("[DDSSaver] Save DDS - The header's caps1 is DDSCAPS_TEXTURE, with COM
 	Vector<uint8_t> buffer = save_dds_buffer(image);
 	REQUIRE_OR_RETURN(buffer.size() > caps1_offset + 4, vformat("The DDS buffer has %d bytes, too few for a header.", buffer.size()));
 	CHECK(decode_uint32(buffer.ptr() + caps1_offset) == uint32_t(DDSC_TEXTURE));
+	// The header flags follow the magic and the header size, at byte 8. An uncompressed file gives a row pitch,
+	// never a linear size.
+	const uint32_t flags = decode_uint32(buffer.ptr() + 8);
+	CHECK((flags & DDSD_PITCH) != 0);
+	CHECK((flags & DDSD_LINEARSIZE) == 0);
 
 	image->generate_mipmaps();
 	REQUIRE_OR_RETURN(image->has_mipmaps(), "The image has no mipmaps.");

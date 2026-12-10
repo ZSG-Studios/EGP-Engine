@@ -346,7 +346,14 @@ Vector<uint8_t> save_dds_buffer(const Ref<Image> &p_img) {
 	stream_buffer->put_u32(DDS_MAGIC);
 	stream_buffer->put_u32(DDS_HEADER_SIZE);
 
-	uint32_t flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_PITCH | DDSD_LINEARSIZE;
+	DDSFormat dds_format = _image_format_to_dds_format(image->get_format());
+	ERR_FAIL_COND_V_MSG(dds_format == DDS_MAX, Vector<uint8_t>(), vformat("DDS: Cannot save image with format %s.", Image::get_format_name(image->get_format())));
+
+	const DDSFormatInfo &info = dds_format_info[dds_format];
+
+	// The pitch field holds the top level's linear size for a compressed format and its row pitch otherwise; the
+	// header flags say which, and never both.
+	uint32_t flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | (info.compressed ? DDSD_LINEARSIZE : DDSD_PITCH);
 
 	if (image->has_mipmaps()) {
 		flags |= DDSD_MIPMAPCOUNT;
@@ -359,11 +366,6 @@ Vector<uint8_t> save_dds_buffer(const Ref<Image> &p_img) {
 
 	uint32_t width = image->get_width();
 	stream_buffer->put_u32(width);
-
-	DDSFormat dds_format = _image_format_to_dds_format(image->get_format());
-	ERR_FAIL_COND_V_MSG(dds_format == DDS_MAX, Vector<uint8_t>(), vformat("DDS: Cannot save image with format %s.", Image::get_format_name(image->get_format())));
-
-	const DDSFormatInfo &info = dds_format_info[dds_format];
 
 	uint32_t depth = 1; // Default depth for 2D textures
 
