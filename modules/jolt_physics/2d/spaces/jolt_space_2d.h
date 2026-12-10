@@ -205,6 +205,8 @@ public:
 	void flush_pending_objects();
 
 	void set_is_object_sleeping(const JPH::BodyID &p_jolt_id, bool p_enable);
+	// Whether a body added since the last step, and not yet in Jolt's system, joins it asleep.
+	bool is_object_pending_sleeping(const JPH::BodyID &p_jolt_id) const { return pending_objects_sleeping.has(p_jolt_id); }
 
 	void enqueue_call_queries(SelfList<JoltBody2D> *p_body);
 	void enqueue_call_queries(SelfList<JoltArea2D> *p_area);

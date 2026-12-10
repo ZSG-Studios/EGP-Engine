@@ -626,6 +626,12 @@ bool JoltBody2D::is_sleeping() const {
 		return sleep_initially;
 	}
 
+	// A body added since the last step is not in Jolt's system yet, so Jolt reports it inactive whatever state it will join
+	// in: until then, the state it is waiting to join in. A static body is never active, in Jolt as in GodotBody2D.
+	if (!jolt_body->IsInBroadPhase()) {
+		return is_static() || space->is_object_pending_sleeping(jolt_body->GetID());
+	}
+
 	return !jolt_body->IsActive();
 }
 
