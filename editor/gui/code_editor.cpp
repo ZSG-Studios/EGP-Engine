@@ -77,14 +77,15 @@ void GotoLinePopup::_goto_line() {
 
 	PackedStringArray line_col_strings = line_input->get_text().split(":");
 	// Subtract 1 because the editor user interface starts from 1, but the TextEdit starts from 0.
-	const int64_t line_number = line_col_strings[0].to_int() - 1;
-	if (line_number < 0 || line_number >= text_editor->get_text_editor()->get_line_count()) {
+	const int64_t line_value = line_col_strings[0].to_int();
+	if (line_value < 1 || line_value > text_editor->get_text_editor()->get_line_count()) {
 		return;
 	}
+	const int64_t line_number = line_value - 1;
 
 	int column_number = 0;
 	if (line_col_strings.size() >= 2) {
-		column_number = static_cast<int>(CLAMP(line_col_strings[1].to_int() - 1, static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
+		column_number = static_cast<int>(CLAMP(line_col_strings[1].to_int(), static_cast<int64_t>(INT32_MIN) + 1, static_cast<int64_t>(INT32_MAX) + 1) - 1);
 	}
 	text_editor->goto_line_centered(static_cast<int>(line_number), column_number);
 }
