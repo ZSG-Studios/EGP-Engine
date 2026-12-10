@@ -530,6 +530,7 @@ Patches:
 - `0001-external-basisu.patch` ([GH-76572](https://github.com/godotengine/godot/pull/76572))
 - `0002-disable-astc-block-ext.patch` ([GH-76572](https://github.com/godotengine/godot/pull/76572))
 - `0003-basisu-1.60.patch` ([GH-103968](https://github.com/godotengine/godot/pull/103968))
+- `0004-printdfd-identical-branches.patch` (EGP: GCC warning set, see the commit)
 
 
 ## libogg
