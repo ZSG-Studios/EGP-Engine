@@ -30,6 +30,8 @@
 
 #include "property_list_helper.h"
 
+#include <climits>
+
 HashMap<StringName, Vector<PropertyListHelper *>> PropertyListHelper::base_helpers; // static
 
 void PropertyListHelper::clear_base_helpers() { // static
@@ -64,12 +66,12 @@ const PropertyListHelper::Property *PropertyListHelper::_get_property(const Stri
 		return nullptr;
 	}
 
-	int index = index_string.to_int();
-	if (index < 0 || (!p_allow_oob && index >= _call_array_length_getter())) {
+	const int64_t index = index_string.to_int();
+	if (index < 0 || index > INT_MAX || (!p_allow_oob && index >= _call_array_length_getter())) {
 		return nullptr;
 	}
 
-	*r_index = index;
+	*r_index = static_cast<int>(index);
 	return property_list.getptr(components[1]);
 }
 
@@ -138,8 +140,13 @@ bool PropertyListHelper::is_property_valid(const String &p_property, int *r_inde
 			return false;
 		}
 
+		const int64_t index = index_string.to_int();
+		if (index < INT_MIN || index > INT_MAX) {
+			return false;
+		}
+
 		if (r_index) {
-			*r_index = index_string.to_int();
+			*r_index = static_cast<int>(index);
 		}
 	}
 
