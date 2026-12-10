@@ -234,6 +234,10 @@ public:
 	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	void						GetBodies(BodyIDVector &outBodyIDs) const					{ return mBodyManager.GetBodyIDs(outBodyIDs); }
 
+	/// EGP: Reset the InvalidateContactCache flag of every body, as the end of a step does. SaveState does not record the
+	/// flag, so a rollback restore clears it and puts back its own record of the pending invalidations. Call between steps.
+	void						ValidateContactCacheForAllBodies()							{ mBodyManager.ValidateContactCacheForAllBodies(); }
+
 	/// Get copy of the list of active bodies under protection of a lock.
 	/// @param inType The type of bodies to get
 	/// @param outBodyIDs On return, this will contain the list of BodyIDs

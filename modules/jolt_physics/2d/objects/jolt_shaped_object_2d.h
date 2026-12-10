@@ -117,9 +117,10 @@ protected:
 	void _set_transform_linear(const Transform2D &p_linear);
 
 public:
-	// Jolt drops this object's cached pairs at the next step. Jolt's own flag (Body::InvalidateContactCache) is set
-	// only in JoltSpace2D::_pre_step: Jolt's SaveState does not record it, so between steps, where snapshots are taken, the
-	// request lives here and the rollback record holds it.
+	// Jolt drops this object's cached pairs at the next step. Jolt's SaveState does not record its own flag
+	// (Body::InvalidateContactCache), so the request lives here, where the rollback record holds it: every adapter call
+	// that sets Jolt's flag (SetShape, SetUseManifoldReduction) also makes a request, JoltSpace2D::_pre_step applies them,
+	// and a restore clears Jolt's flags and puts back the saved requests.
 	void invalidate_contact_cache();
 	bool is_contact_cache_invalid() const { return contact_cache_element.in_list(); }
 	// For a rollback restore: puts back the saved request, or drops one made since.

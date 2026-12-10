@@ -164,4 +164,18 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reporte
 	CHECK(state->get_contact_count() > 0);
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact count wakes it, even to the same count") {
+	// GodotBody2D::set_max_contacts_reported wakes a kinematic body for any non-zero count.
+	ServerScope scope;
+	const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
+	scope.server->body_set_max_contacts_reported(box, 4);
+	scope.step();
+
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_SLEEPING, true);
+	REQUIRE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
+
+	scope.server->body_set_max_contacts_reported(box, 4);
+	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
+}
+
 } // namespace TestJolt2DContacts

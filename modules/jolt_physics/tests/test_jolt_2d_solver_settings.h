@@ -425,6 +425,46 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 		CHECK_FALSE(box_object->is_contact_cache_invalid());
 	}
 
+	SUBCASE("A scale change sets Jolt's own flag, which a restore replaces with the saved request") {
+		// Jolt's SetShape sets its contact-cache flag itself. Between steps after a restore, Jolt's flag is clear and the
+		// adapter's request is the snapshot's; the next step turns the request into Jolt's flag.
+		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(60, -40)), scope.rectangle(Vector2(10, 10)));
+		scope.step();
+		const JoltBody2D *plank_object = jolt->get_body(plank);
+		REQUIRE(plank_object != nullptr);
+		const auto jolt_flag = [&]() {
+			return plank_object->get_jolt_body()->IsCollisionCacheInvalid();
+		};
+		REQUIRE_FALSE(jolt_flag());
+		const Transform2D scaled = Transform2D(real_t(0.0), Vector2(60, -40)).scaled_local(Vector2(2, 1));
+
+		SUBCASE("Changed before the snapshot") {
+			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, scaled);
+			CHECK(jolt_flag());
+			CHECK(plank_object->is_contact_cache_invalid());
+			const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+			scope.step();
+			CHECK_FALSE(jolt_flag());
+			CHECK_FALSE(plank_object->is_contact_cache_invalid());
+
+			REQUIRE(jolt->space_restore(scope.space, snapshot));
+			CHECK_FALSE(jolt_flag());
+			CHECK(plank_object->is_contact_cache_invalid());
+		}
+
+		SUBCASE("Changed after the snapshot, so the restore rebuilds the shape back") {
+			const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, scaled);
+			CHECK(jolt_flag());
+
+			REQUIRE(jolt->space_restore(scope.space, snapshot));
+			CHECK_FALSE(jolt_flag());
+			CHECK_FALSE(plank_object->is_contact_cache_invalid());
+		}
+	}
+
 	scope.server->free_rid(area);
 }
 
@@ -512,6 +552,43 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		CHECK(is_sleeping());
 
 		scope.server->free_rid(joint);
+	}
+
+	SUBCASE("A skewed static plank grooved or sprung to the box, and woken outside a restore") {
+		// The groove and damped spring keep their constraints through a restore as the pin does. Outside a restore the
+		// plank's shape change wakes the box jointed to it, as GodotBody2D::_shapes_changed (wakeup_neighbours) does.
+		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, skewed, scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_collision_layer(plank, 0);
+		scope.server->body_set_collision_mask(plank, 0);
+
+		for (int kind = 0; kind < 2; kind++) {
+			CAPTURE(kind);
+			const RID joint = scope.server->joint_create();
+			if (kind == 0) {
+				scope.server->joint_make_groove(joint, box_origin + Vector2(-10, 0), box_origin + Vector2(10, 0), box_origin, plank, box);
+			} else {
+				scope.server->joint_make_damped_spring(joint, box_origin + Vector2(5, 0), box_origin, plank, box);
+			}
+
+			scope.step(120);
+			REQUIRE(is_sleeping());
+			const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
+			CHECK_FALSE(is_sleeping());
+
+			REQUIRE(jolt->space_restore(scope.space, snapshot));
+			CHECK(is_sleeping());
+
+			scope.step();
+			CHECK(is_sleeping());
+
+			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
+			CHECK(jolt->space_restore(scope.space, snapshot));
+			CHECK(is_sleeping());
+
+			scope.server->free_rid(joint);
+		}
 	}
 
 	CHECK(is_near(scope.get_transform(box).get_origin(), box_origin, real_t(0.5)));

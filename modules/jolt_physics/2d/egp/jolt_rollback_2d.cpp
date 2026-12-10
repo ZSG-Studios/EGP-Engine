@@ -305,6 +305,11 @@ bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies,
 	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
 	ERR_FAIL_COND_V_MSG(!p_space.restore_godot_broad_phase_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D broad phase state.");
 
+	// Jolt's SaveState does not record its contact-cache flags: they may hold changes made since the snapshot, and the
+	// shape rebuilds above set them too. Clear them all; the restored objects hold the snapshot's pending requests, which
+	// the next step applies (JoltShapedObject2D::invalidate_contact_cache).
+	p_space.get_physics_system().ValidateContactCacheForAllBodies();
+
 	return true;
 }
 

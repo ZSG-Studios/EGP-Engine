@@ -564,6 +564,8 @@ void JoltShapedObject2D::commit_shapes(bool p_optimize_compound) {
 	jolt_shape = new_shape;
 
 	space->get_body_iface().SetShape(jolt_body->GetID(), jolt_shape, false, JPH::EActivation::DontActivate);
+	// SetShape also sets Jolt's contact-cache flag, which snapshots cannot see: keep the request here as well.
+	invalidate_contact_cache();
 
 	_enqueue_shapes_changed();
 

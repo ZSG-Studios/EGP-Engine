@@ -297,9 +297,19 @@ void JoltBody2D::_shapes_committed() {
 		joint->refresh_anchors();
 	}
 
-	// A restore puts back the saved sleep state itself.
-	if (!restoring_shape) {
-		wake_up();
+	// A restore puts back the saved sleep state itself. Otherwise, as GodotBody2D::_shapes_changed (wakeup_neighbours),
+	// the body and the rigid bodies jointed to it wake: their anchors may have moved.
+	if (restoring_shape) {
+		return;
+	}
+
+	wake_up();
+
+	for (JoltJoint2D *joint : joints) {
+		JoltBody2D *partner = joint->get_body_a() == this ? joint->get_body_b() : joint->get_body_a();
+		if (partner != nullptr && partner->is_rigid()) {
+			partner->wake_up();
+		}
 	}
 }
 
@@ -779,6 +789,8 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 		jolt_settings->mCollideKinematicVsNonDynamic = collide_kinematic_vs_non_dynamic;
 	} else {
 		space->get_body_iface().SetUseManifoldReduction(jolt_body->GetID(), !reports_contacts());
+		// It may set Jolt's contact-cache flag, which snapshots cannot see: keep the request here as well.
+		invalidate_contact_cache();
 		jolt_body->SetCollideKinematicVsNonDynamic(collide_kinematic_vs_non_dynamic);
 	}
 

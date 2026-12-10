@@ -164,8 +164,8 @@ void JoltSpace2D::_pre_step(float p_step) {
 		object->commit_shapes(true);
 	}
 
-	// Jolt's flag is set only here, after every shape is committed, and Jolt clears it after the step: between steps
-	// the requests are the adapter's, which snapshots record.
+	// The adapter's requests, which snapshots record, become Jolt's flags here, after every shape is committed; Jolt clears
+	// them after the step.
 	while (contact_cache_invalid_list.first()) {
 		JoltShapedObject2D *object = contact_cache_invalid_list.first()->self();
 		contact_cache_invalid_list.remove(contact_cache_invalid_list.first());
