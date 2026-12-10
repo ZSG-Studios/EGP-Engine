@@ -60,6 +60,7 @@ bool SkeletonModificationStack2D::_get(const StringName &p_path, Variant &r_ret)
 
 	if (path.begins_with("modifications/")) {
 		const int64_t mod_idx = path.get_slicec('/', 1).to_int();
+		r_ret = Ref<SkeletonModification2D>();
 		ERR_FAIL_INDEX_V(mod_idx, modifications.size(), true);
 		r_ret = get_modification(static_cast<int>(mod_idx));
 		return true;

@@ -396,7 +396,7 @@ void CapsuleMesh::_update_lightmap_size() {
 		float padding = get_uv2_padding();
 
 		float radial_length = static_cast<float>(radius * Math::PI * 0.5); // circumference of 90 degree bend
-		float vertical_length = radial_length * 2 + (height - 2.0f * radius); // total vertical length
+		float vertical_length = static_cast<float>(radial_length * 2 + (height - 2.0 * radius)); // total vertical length
 
 		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, 4.0 * radial_length / texel_size) + padding);
 		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, vertical_length / texel_size) + padding);
@@ -422,9 +422,9 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 	float radial_width = static_cast<float>(2.0 * radius * Math::PI);
 	float radial_h = radial_width / (radial_width + p_uv2_padding);
 	float radial_length = static_cast<float>(radius * Math::PI * 0.5); // circumference of 90 degree bend
-	float vertical_length = radial_length * 2 + (height - 2.0f * radius) + p_uv2_padding; // total vertical length
+	float vertical_length = static_cast<float>(radial_length * 2 + (height - 2.0 * radius) + p_uv2_padding); // total vertical length
 	float radial_v = radial_length / vertical_length; // v size of top and bottom section
-	float height_v = (height - 2.0f * radius) / vertical_length; // v size of height section
+	float height_v = static_cast<float>((height - 2.0 * radius) / vertical_length); // v size of height section
 
 	// Use LocalVector for operations and copy to Vector at the end to save the cost of CoW semantics which aren't
 	// needed here and are very expensive in such a hot loop. Use reserve to avoid repeated memory allocations.
@@ -481,7 +481,7 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 			}
 
 			Vector3 p = Vector3(x * w, y, -z * w);
-			points.push_back(p * radius + Vector3(0.0, 0.5f * height - radius, 0.0));
+			points.push_back(p * radius + Vector3(0.0, static_cast<real_t>(0.5 * height - radius), 0.0));
 			normals.push_back(p);
 			ADD_TANGENT(-z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, v * onethird));
@@ -512,8 +512,8 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 		v = static_cast<float>(j);
 		v /= (rings + 1);
 
-		y = (height - 2.0f * radius) * v;
-		y = (0.5f * height - radius) - y;
+		y = static_cast<float>((height - 2.0 * radius) * v);
+		y = static_cast<float>((0.5 * height - radius) - y);
 
 		for (i = 0; i <= radial_segments; i++) {
 			u = static_cast<float>(i);
@@ -580,7 +580,7 @@ void CapsuleMesh::create_mesh_array(Array &p_arr, const float radius, const floa
 			}
 
 			Vector3 p = Vector3(x * w, y, -z * w);
-			points.push_back(p * radius + Vector3(0.0, -0.5f * height + radius, 0.0));
+			points.push_back(p * radius + Vector3(0.0, static_cast<real_t>(-0.5 * height + radius), 0.0));
 			normals.push_back(p);
 			ADD_TANGENT(-z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, twothirds + v * onethird));
@@ -738,7 +738,7 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	float padding_h = p_uv2_padding / total_h;
 	float width_h = size.x / total_h;
 	float depth_h = size.z / total_h;
-	float total_v = (size.y + size.y + MAX(size.x, size.z) + (3.0f * p_uv2_padding));
+	float total_v = static_cast<float>(size.y + size.y + MAX(size.x, size.z) + (3.0 * p_uv2_padding));
 	float padding_v = p_uv2_padding / total_v;
 	float width_v = size.x / total_v;
 	float height_v = size.y / total_v;
@@ -826,10 +826,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0f);
+			x = static_cast<float>(x + size.x / (subdivide_w + 1.0));
 		}
 
-		y += size.y / (subdivide_h + 1.0f);
+		y = static_cast<float>(y + size.y / (subdivide_h + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -863,7 +863,7 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 			points.push_back(Vector3(start_pos.x, -y, z));
 			normals.push_back(Vector3(-1.0, 0.0, 0.0));
 			ADD_TANGENT(0.0, 0.0, 1.0, 1.0);
-			uvs.push_back(Vector2(u, 0.5f + v));
+			uvs.push_back(Vector2(u, static_cast<real_t>(0.5 + v)));
 			if (p_add_uv2) {
 				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), height_v + padding_v + (v2 * height_v)));
 			}
@@ -889,10 +889,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			z += size.z / (subdivide_d + 1.0f);
+			z = static_cast<float>(z + size.z / (subdivide_d + 1.0));
 		}
 
-		y += size.y / (subdivide_h + 1.0f);
+		y = static_cast<float>(y + size.y / (subdivide_h + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -916,9 +916,9 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 			points.push_back(Vector3(-x, -start_pos.y, -z));
 			normals.push_back(Vector3(0.0, 1.0, 0.0));
 			ADD_TANGENT(-1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(onethird + u, 0.5f + v));
+			uvs.push_back(Vector2(onethird + u, static_cast<real_t>(0.5 + v)));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(u2 * width_h, ((height_v + padding_v) * 2.0f) + (v2 * depth_v)));
+				uv2s.push_back(Vector2(u2 * width_h, static_cast<real_t>(((height_v + padding_v) * 2.0) + (v2 * depth_v))));
 			}
 			point++;
 
@@ -926,9 +926,9 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 			points.push_back(Vector3(x, start_pos.y, -z));
 			normals.push_back(Vector3(0.0, -1.0, 0.0));
 			ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(twothirds + u, 0.5f + v));
+			uvs.push_back(Vector2(twothirds + u, static_cast<real_t>(0.5 + v)));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), ((height_v + padding_v) * 2.0f) + (v2 * width_v)));
+				uv2s.push_back(Vector2(width_h + padding_h + (u2 * depth_h), static_cast<real_t>(((height_v + padding_v) * 2.0) + (v2 * width_v))));
 			}
 			point++;
 
@@ -952,10 +952,10 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0f);
+			x = static_cast<float>(x + size.x / (subdivide_w + 1.0));
 		}
 
-		z += size.z / (subdivide_d + 1.0f);
+		z = static_cast<float>(z + size.z / (subdivide_d + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1057,7 +1057,7 @@ void CylinderMesh::_update_lightmap_size() {
 		_width = MAX(_width, (((top_radius + bottom_radius) / texel_size) + padding) * 2.0f); // this is extremely unlikely to be larger, will only happen if padding is larger then our diameter.
 		_lightmap_size_hint.x = static_cast<int32_t>(MAX(1.0, _width));
 
-		float _height = ((height + (MAX(top_radius, bottom_radius) * 2.0f)) / texel_size) + (2.0f * padding);
+		float _height = static_cast<float>(((height + (MAX(top_radius, bottom_radius) * 2.0)) / texel_size) + (2.0 * padding));
 
 		_lightmap_size_hint.y = static_cast<int32_t>(MAX(1.0, _height));
 
@@ -1079,7 +1079,7 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 	// Only used if we calculate UV2
 	float top_circumference = static_cast<float>(top_radius * Math::PI * 2.0);
 	float bottom_circumference = static_cast<float>(bottom_radius * Math::PI * 2.0);
-	float vertical_length = height + MAX(2.0f * top_radius, 2.0f * bottom_radius) + (2.0f * p_uv2_padding);
+	float vertical_length = static_cast<float>(height + MAX(2.0 * top_radius, 2.0 * bottom_radius) + (2.0 * p_uv2_padding));
 	float height_v = height / vertical_length;
 	float padding_v = p_uv2_padding / vertical_length;
 
@@ -1145,7 +1145,7 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 			ADD_TANGENT(z, 0.0, -x, 1.0)
 			uvs.push_back(Vector2(u, v * 0.5f));
 			if (p_add_uv2) {
-				uv2s.push_back(Vector2(center_h + (u - 0.5f) * radius_h, v * height_v));
+				uv2s.push_back(Vector2(static_cast<real_t>(center_h + (u - 0.5) * radius_h), v * height_v));
 			}
 			point++;
 
@@ -1197,7 +1197,7 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 			}
 
 			u = ((x + 1.0f) * 0.25f);
-			v = 0.5f + ((z + 1.0f) * 0.25f);
+			v = static_cast<float>(0.5 + ((z + 1.0) * 0.25));
 
 			Vector3 p = Vector3(x * top_radius, y, z * top_radius);
 			points.push_back(p);
@@ -1243,8 +1243,8 @@ void CylinderMesh::create_mesh_array(Array &p_arr, float top_radius, float botto
 				z = static_cast<float>(Math::cos(r * Math::TAU));
 			}
 
-			u = 0.5f + ((x + 1.0f) * 0.25f);
-			v = 1.0f - ((z + 1.0f) * 0.25f);
+			u = static_cast<float>(0.5 + ((x + 1.0) * 0.25));
+			v = static_cast<float>(1.0 - ((z + 1.0) * 0.25));
 
 			Vector3 p = Vector3(x * bottom_radius, y, z * bottom_radius);
 			points.push_back(p);
@@ -1475,7 +1475,7 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 			} else {
 				ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
 			}
-			uvs.push_back(Vector2(1.0f - u, 1.0f - v)); /* 1.0 - uv to match orientation with Quad */
+			uvs.push_back(Vector2(static_cast<real_t>(1.0 - u), static_cast<real_t>(1.0 - v))); /* 1.0 - uv to match orientation with Quad */
 			point++;
 
 			if (i > 0 && j > 0) {
@@ -1487,10 +1487,10 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0f);
+			x = static_cast<float>(x + size.x / (subdivide_w + 1.0));
 		}
 
-		z += size.y / (subdivide_d + 1.0f);
+		z = static_cast<float>(z + size.y / (subdivide_d + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1627,7 +1627,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	float depth_h = size.z / horizontal_total;
 	float padding_h = _uv2_padding / horizontal_total;
 
-	float vertical_total = (size.y + size.y + size.z) + (3.0f * _uv2_padding);
+	float vertical_total = static_cast<float>((size.y + size.y + size.z) + (3.0 * _uv2_padding));
 	float height_v = size.y / vertical_total;
 	float depth_v = size.z / vertical_total;
 	float padding_v = _uv2_padding / vertical_total;
@@ -1672,9 +1672,9 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	for (j = 0; j <= (subdivide_h + 1); j++) {
 		float scale = j / (subdivide_h + 1.0f);
 		float scaled_size_x = size.x * scale;
-		float start_x = start_pos.x + (1.0f - scale) * size.x * left_to_right;
-		float offset_front = (1.0f - scale) * onethird * left_to_right;
-		float offset_back = (1.0f - scale) * onethird * (1.0f - left_to_right);
+		float start_x = static_cast<float>(start_pos.x + (1.0 - scale) * size.x * left_to_right);
+		float offset_front = static_cast<float>((1.0 - scale) * onethird * left_to_right);
+		float offset_back = static_cast<float>((1.0 - scale) * onethird * (1.0 - left_to_right));
 
 		float v = static_cast<float>(j);
 		float v2 = scale;
@@ -1740,10 +1740,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			x += scale * size.x / (subdivide_w + 1.0f);
+			x = static_cast<float>(x + scale * size.x / (subdivide_w + 1.0));
 		}
 
-		y += size.y / (subdivide_h + 1.0f);
+		y = static_cast<float>(y + size.y / (subdivide_h + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1752,7 +1752,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	Vector3 normal_left, normal_right;
 
 	normal_left = Vector3(-size.y, size.x * left_to_right, 0.0);
-	normal_right = Vector3(size.y, size.x * (1.0f - left_to_right), 0.0);
+	normal_right = Vector3(size.y, static_cast<real_t>(size.x * (1.0 - left_to_right)), 0.0);
 	normal_left.normalize();
 	normal_right.normalize();
 
@@ -1763,7 +1763,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 		float left, right;
 		float scale = j / (subdivide_h + 1.0f);
 
-		left = start_pos.x + (size.x * (1.0f - scale) * left_to_right);
+		left = static_cast<float>(start_pos.x + (size.x * (1.0 - scale) * left_to_right));
 		right = left + (size.x * scale);
 
 		float v = static_cast<float>(j);
@@ -1790,7 +1790,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 			points.push_back(Vector3(left, -y, z));
 			normals.push_back(normal_left);
 			ADD_TANGENT(0.0, 0.0, 1.0, 1.0);
-			uvs.push_back(Vector2(u, 0.5f + v));
+			uvs.push_back(Vector2(u, static_cast<real_t>(0.5 + v)));
 			if (_add_uv2) {
 				uv2s.push_back(Vector2(width_h + padding_h + u2 * depth_h, height_v + padding_v + v2 * height_v));
 			}
@@ -1816,10 +1816,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i2 - 1);
 			}
 
-			z += size.z / (subdivide_d + 1.0f);
+			z = static_cast<float>(z + size.z / (subdivide_d + 1.0));
 		}
 
-		y += size.y / (subdivide_h + 1.0f);
+		y = static_cast<float>(y + size.y / (subdivide_h + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -1843,9 +1843,9 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 			points.push_back(Vector3(x, start_pos.y, -z));
 			normals.push_back(Vector3(0.0, -1.0, 0.0));
 			ADD_TANGENT(1.0, 0.0, 0.0, 1.0);
-			uvs.push_back(Vector2(twothirds + u, 0.5f + v));
+			uvs.push_back(Vector2(twothirds + u, static_cast<real_t>(0.5 + v)));
 			if (_add_uv2) {
-				uv2s.push_back(Vector2(u2 * width_h, 2.0f * (height_v + padding_v) + v2 * depth_v));
+				uv2s.push_back(Vector2(u2 * width_h, static_cast<real_t>(2.0 * (height_v + padding_v) + v2 * depth_v)));
 			}
 			point++;
 
@@ -1859,10 +1859,10 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 				indices.push_back(thisrow + i - 1);
 			}
 
-			x += size.x / (subdivide_w + 1.0f);
+			x = static_cast<float>(x + size.x / (subdivide_w + 1.0));
 		}
 
-		z += size.z / (subdivide_d + 1.0f);
+		z = static_cast<float>(z + size.z / (subdivide_d + 1.0));
 		prevrow = thisrow;
 		thisrow = point;
 	}
@@ -2063,7 +2063,7 @@ void SphereMesh::create_mesh_array(Array &p_arr, float radius, float height, int
 			uvs.push_back(Vector2(u, v));
 			if (p_add_uv2) {
 				float w_h = w * 2.0f * center_h;
-				uv2s.push_back(Vector2(center_h + ((u - 0.5f) * w_h), v * height_v));
+				uv2s.push_back(Vector2(static_cast<real_t>(center_h + ((u - 0.5) * w_h)), v * height_v));
 			}
 			point++;
 
@@ -2269,7 +2269,7 @@ void TorusMesh::_create_mesh_array(Array &p_arr) const {
 			Vector2 normalj = (j == ring_segments) ? Vector2(-1.0, 0.0) : Vector2(-Math::cos(angj), Math::sin(angj));
 			Vector2 normalk = normalj * radius + Vector2(min_radius + radius, 0);
 
-			float offset_h = 0.5f * (1.0f - normalj.x) * delta_h;
+			float offset_h = static_cast<float>(0.5 * (1.0 - normalj.x) * delta_h);
 			float adj_h = max_h - offset_h;
 			offset_h *= 0.5;
 
@@ -2499,7 +2499,7 @@ Transform3D TubeTrailMesh::get_builtin_bind_pose(int p_index) const {
 	float depth = section_length * sections;
 
 	Transform3D xform;
-	xform.origin.y = depth / 2.0f - section_length * float(p_index);
+	xform.origin.y = static_cast<real_t>(depth / 2.0 - section_length * float(p_index));
 	xform.origin.y = -xform.origin.y; //bind is an inverse transform, so negate y
 
 	return xform;
@@ -2639,7 +2639,7 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 				}
 
 				float u = ((x + 1.0f) * 0.25f);
-				float v = 0.5f + ((z + 1.0f) * 0.25f);
+				float v = static_cast<float>(0.5 + ((z + 1.0) * 0.25));
 
 				Vector3 p = Vector3(x * rm, y, z * rm);
 				points.push_back(p);
@@ -2707,8 +2707,8 @@ void TubeTrailMesh::_create_mesh_array(Array &p_arr) const {
 					z = static_cast<float>(Math::cos(r * Math::TAU));
 				}
 
-				float u = 0.5f + ((x + 1.0f) * 0.25f);
-				float v = 1.0f - ((z + 1.0f) * 0.25f);
+				float u = static_cast<float>(0.5 + ((x + 1.0) * 0.25));
+				float v = static_cast<float>(1.0 - ((z + 1.0) * 0.25));
 
 				Vector3 p = Vector3(x * rm, y, z * rm);
 				points.push_back(p);
@@ -2875,7 +2875,7 @@ Transform3D RibbonTrailMesh::get_builtin_bind_pose(int p_index) const {
 	float depth = section_length * sections;
 
 	Transform3D xform;
-	xform.origin.y = depth / 2.0f - section_length * float(p_index);
+	xform.origin.y = static_cast<real_t>(depth / 2.0 - section_length * float(p_index));
 	xform.origin.y = -xform.origin.y; //bind is an inverse transform, so negate y
 
 	return xform;
