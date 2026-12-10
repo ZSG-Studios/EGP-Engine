@@ -2493,6 +2493,7 @@
 		</member>
 		<member name="physics/2d/solver/contact_max_separation" type="float" setter="" getter="" default="1.5">
 			Maximum distance a shape can be from another before they are considered separated and the contact is discarded. See [constant PhysicsServer2D.SPACE_PARAM_CONTACT_MAX_SEPARATION].
+			[b]Note:[/b] With Jolt Physics 2D, this value has no effect. Godot's own solver kept a separated contact for reuse up to this distance, but never solved it; Jolt Physics 2D solves a contact only while the shapes touch and keeps no separated contacts, so there is nothing for this value to limit. It is still stored and read back.
 		</member>
 		<member name="physics/2d/solver/contact_recycle_radius" type="float" setter="" getter="" default="1.0">
 			Maximum distance a pair of bodies has to move before their collision status has to be recalculated. See [constant PhysicsServer2D.SPACE_PARAM_CONTACT_RECYCLE_RADIUS].
