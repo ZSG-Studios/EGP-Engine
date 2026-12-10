@@ -1578,7 +1578,7 @@ void ParticlesStorage::update_particles() {
 				frame_time = 1.0 / 30.0;
 			}
 
-			float tmp_scale = particles->speed_scale;
+			double tmp_scale = particles->speed_scale;
 			// We need this otherwise the speed scale of the particle system influences the TODO.
 			particles->speed_scale = 1.0;
 			if (particles->clear) {
