@@ -1994,7 +1994,7 @@ bool LightmapGI::is_supersampling_enabled() const {
 }
 
 void LightmapGI::set_supersampling_factor(float p_factor) {
-	ERR_FAIL_COND(p_factor < 1);
+	ERR_FAIL_COND_MSG(!(p_factor >= 1.0f), "The supersampling factor must be a number of at least 1.");
 
 	supersampling_factor = p_factor;
 }
