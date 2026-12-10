@@ -37,11 +37,25 @@
 #include <Jolt/Physics/Collision/Shape/PlaneShape.h>
 
 JPH::ShapeRefC JoltWorldBoundaryShape2D::_build() const {
-	const real_t normal_length = normal.length();
-	ERR_FAIL_COND_V_MSG(Math::is_zero_approx(normal_length), nullptr, vformat("Failed to build Jolt Physics 2D world boundary shape with normal %v and distance %f. The normal must not be zero. This shape belongs to %s.", normal, distance, _owners_to_string()));
+	return _build_plane(Transform2D());
+}
 
-	// Jolt's plane holds the points p with n · p + c = 0, so c = -d, both divided by |normal| to make n a unit vector.
-	const JPH::Plane plane(JoltConv2D::dir_to_jolt(normal / normal_length), -JoltUnits2D::length_to_jolt(distance / normal_length));
+JPH::ShapeRefC JoltWorldBoundaryShape2D::_build_linear(const JPH::Shape *, const Transform2D &p_linear) const {
+	return _build_plane(p_linear);
+}
+
+JPH::ShapeRefC JoltWorldBoundaryShape2D::_build_plane(const Transform2D &p_linear) const {
+	// Godot's line has the normal mapped by the transform (then normalized) and goes through the mapped point
+	// normal * d. The normal is not normalized before that, so a normal of length k puts the line k * d from the origin.
+	const Vector2 mapped_normal = p_linear.basis_xform(normal);
+	const real_t mapped_normal_length = mapped_normal.length();
+	ERR_FAIL_COND_V_MSG(Math::is_zero_approx(mapped_normal_length), nullptr, vformat("Failed to build Jolt Physics 2D world boundary shape with normal %v and distance %f. The normal must not be zero. This shape belongs to %s.", normal, distance, _owners_to_string()));
+
+	const Vector2 unit_normal = mapped_normal / mapped_normal_length;
+	const real_t line_distance = unit_normal.dot(p_linear.basis_xform(normal * distance));
+
+	// Jolt's plane holds the points p with n · p + c = 0, so c = -d.
+	const JPH::Plane plane(JoltConv2D::dir_to_jolt(unit_normal), -JoltUnits2D::length_to_jolt(line_distance));
 	const float half_size = JoltProjectSettings2D::world_boundary_shape_size / 2.0f;
 
 	const JPH::PlaneShapeSettings shape_settings(plane, nullptr, half_size);

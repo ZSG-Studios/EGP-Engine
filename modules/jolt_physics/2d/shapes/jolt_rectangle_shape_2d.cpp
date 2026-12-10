@@ -48,6 +48,16 @@ JPH::ShapeRefC JoltRectangleShape2D::_build() const {
 	return shape_result.Get();
 }
 
+JPH::ShapeRefC JoltRectangleShape2D::_build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const {
+	// Jolt scales a box exactly; a skew makes it a parallelogram, which GodotRectangleShape2D projects exactly too.
+	if (_is_scale(p_linear)) {
+		return with_scale(p_built, Vector2(p_linear.columns[0].x, p_linear.columns[1].y));
+	}
+
+	const Vector<Vector2> corners = { -half_extents, Vector2(half_extents.x, -half_extents.y), half_extents, Vector2(-half_extents.x, half_extents.y) };
+	return _build_prism_hull(corners, p_linear, "rectangle");
+}
+
 void JoltRectangleShape2D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(p_data.get_type() != Variant::VECTOR2);
 

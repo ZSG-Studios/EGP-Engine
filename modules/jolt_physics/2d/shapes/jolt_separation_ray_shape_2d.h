@@ -39,6 +39,10 @@ class JoltSeparationRayShape2D final : public JoltShape2D {
 	bool slide_on_slope = false;
 
 	virtual JPH::ShapeRefC _build() const override;
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const override;
+
+	// The ray along +Y, `p_length` metres long.
+	JPH::ShapeRefC _build_ray(float p_length) const;
 
 public:
 	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_SEPARATION_RAY; }

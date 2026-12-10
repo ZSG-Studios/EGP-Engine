@@ -59,6 +59,22 @@ protected:
 	// Builds the Jolt shape from the current data, or returns nullptr when the data cannot form a shape.
 	virtual JPH::ShapeRefC _build() const = 0;
 
+	// Builds the shape with the 2D linear map `p_linear` applied in its own space, as Godot applies the shape's transform,
+	// starting from `p_built` (what _build returned). `p_linear` comes from try_build_with_basis, which has taken the
+	// rotation out of it, so it is a scale (see _is_scale) or a scale with a skew. Returns nullptr when it fails.
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const = 0;
+
+	// True when `p_linear`, as _build_linear gets it, is a scale without a skew.
+	static bool _is_scale(const Transform2D &p_linear);
+
+	// A convex prism over 2D points in pixels mapped by `p_linear`, with corners rounded as _get_convex_radius says;
+	// nullptr when the points do not span an area. `p_kind` names the shape in errors.
+	JPH::ShapeRefC _build_prism_hull(const Vector<Vector2> &p_points, const Transform2D &p_linear, const char *p_kind) const;
+
+	// A circle or capsule (`p_half_height` is the half height of its straight part, 0 for a circle) mapped by `p_linear`;
+	// lengths in metres.
+	JPH::ShapeRefC _build_round(float p_radius, float p_half_height, const Transform2D &p_linear, const char *p_kind) const;
+
 	String _owners_to_string() const;
 
 	// Half depth of every prism in metres (PLAN-B D6).
@@ -95,8 +111,13 @@ public:
 	virtual Variant get_data() const = 0;
 	virtual void set_data(const Variant &p_data) = 0;
 
-	// Local bounds in pixels, before the instance transform.
+	// Local bounds in pixels, before the instance transform: GodotShape2D::get_aabb() for every shape type.
 	virtual Rect2 get_rect() const = 0;
+
+	// Godot's bounds of the shape under `p_xform` (body transform * shape transform), in pixels: the local bounds mapped
+	// as GodotCollisionObject2D::_update_shapes maps them for the broad phase, before it grows them. Unlike Jolt's world
+	// bounds, they have no convex radius.
+	Rect2 get_godot_aabb(const Transform2D &p_xform) const { return p_xform.xform(get_rect()); }
 
 	// The area that splits a body's mass between its shapes, in square pixels. Godot 2D uses the area of the shape's
 	// bounding rectangle (GodotBody2D::update_mass_properties), not its exact area, so this does too. The moment of
@@ -110,6 +131,11 @@ public:
 
 	JPH::ShapeRefC try_build() const;
 
+	// The shape under the 2x2 part `p_basis` of its transform, rotation, scale and skew alike: Godot projects every
+	// shape through its full transform. The rotation is taken out into `r_rotation`, for the caller to apply with the
+	// origin, and the rest is applied here. Returns nullptr when the shape cannot be built.
+	JPH::ShapeRefC try_build_with_basis(const Transform2D &p_basis, real_t &r_rotation) const;
+
 	// Drops the built shape after a data change and tells every owner to rebuild.
 	void destroy();
 
@@ -120,10 +146,4 @@ public:
 	static JPH::ShapeRefC with_transform(const JPH::Shape *p_shape, const Transform2D &p_transform_unscaled);
 	static JPH::ShapeRefC with_center_of_mass(const JPH::Shape *p_shape, const Vector2 &p_center_of_mass);
 	static JPH::ShapeRefC with_instance_overrides(const JPH::Shape *p_shape, uint64_t p_user_data);
-
-	// The 3D scale for a 2D scale: (sx, sy, 1) keeps the prism depth. Jolt scales spheres and capsules only uniformly, so a
-	// circle or capsule under a non-uniform scale does not become an ellipse or a stretched capsule: it takes the larger
-	// of |sx| and |sy| on every axis, signs kept, and stays round (PLAN-B 5.1).
-	static JPH::Vec3 scale_to_jolt(const JPH::Shape *p_shape, const Vector2 &p_scale);
-	static Vector2 make_scale_valid(const JPH::Shape *p_shape, const Vector2 &p_scale);
 };

@@ -32,6 +32,9 @@
 
 #include "test_jolt_2d_helpers.h"
 
+#include "../2d/jolt_physics_server_2d.h"
+#include "../2d/shapes/jolt_shape_2d.h"
+
 #include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
 
 // T-SH1 … T-SH8 (PLAN-B 9): the 2D shapes, their contacts and their mass. Owned by WP2.
@@ -269,8 +272,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH6 A segment collides like Godot's segmen
 
 	const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
 
-	// The segment is a thin convex slab, so unlike the mesh planned in PLAN-B 5.1 it also meets segments and concave
-	// polygons, as GodotPhysics2D's segment does.
+	// The segment is a convex shape with no thickness, so unlike the mesh planned in PLAN-B 5.1 it also meets segments
+	// and concave polygons, as GodotPhysics2D's segment does.
 	CHECK(collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(10, 4)), segment, Transform2D()).hit);
 	CHECK_FALSE(collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(10, 6)), segment, Transform2D()).hit);
 
@@ -391,13 +394,6 @@ TEST_CASE("[Modules][JoltPhysics2D] Shape scale and motion in shape_collide") {
 	const RID circle = scope.circle(real_t(10.0));
 	const RID probe = scope.circle(real_t(0.5));
 
-	SUBCASE("A non-uniformly scaled circle uses its larger scale on both axes") {
-		const Transform2D scaled = Transform2D().scaled(Vector2(2, 1));
-		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(real_t(19.8), 0)), circle, scaled).hit);
-		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, real_t(19.8))), circle, scaled).hit);
-		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, 21)), circle, scaled).hit);
-	}
-
 	SUBCASE("A scaled rectangle keeps its aspect") {
 		const RID box = scope.rectangle(Vector2(10, 10));
 		const Transform2D scaled = Transform2D().scaled(Vector2(3, 1));
@@ -446,6 +442,190 @@ TEST_CASE("[Modules][JoltPhysics2D] Contacts stay in the plane when an overlap i
 		const Vector2 separation = results[i * 2 + 1] - results[i * 2 + 0];
 		CHECK(is_near(Math::abs(separation.x), real_t(300.0), real_t(1.0)));
 		CHECK(is_near(separation.y, real_t(0.0), real_t(1.0)));
+	}
+}
+
+// The distance between the two points of the first contact pair: the depth for a pair with one contact.
+inline real_t contact_depth(const Contact &p_contact) {
+	return (p_contact.point_b - p_contact.point_a).length();
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as in Godot") {
+	// Expected numbers are GodotPhysics2D's: GodotCircleShape2D and GodotCapsuleShape2D project through the whole 2x2
+	// part of the transform (an ellipse for a circle), polygons map their points, a segment maps its two points, and a
+	// world boundary goes through the mapped point normal * d.
+	ServerScope scope;
+
+	const RID probe = scope.circle(real_t(0.5));
+
+	SUBCASE("A circle under a non-uniform scale is an ellipse") {
+		const RID circle = scope.circle(real_t(10.0));
+		const Transform2D scaled = Transform2D().scaled(Vector2(2, 1));
+
+		// Half axes 20 along X and 10 along Y.
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(real_t(20.3), 0)), circle, scaled).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(21, 0)), circle, scaled).hit);
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, real_t(10.3))), circle, scaled).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, 11)), circle, scaled).hit);
+
+		// A wide box 2 px into the top of the ellipse: Godot's half width along Y is r * |A^T n| = 10.
+		const RID box = scope.rectangle(Vector2(100, 10));
+		const Contact contact = collide(scope, box, Transform2D(real_t(0.0), Vector2(0, 18)), circle, scaled);
+		REQUIRE(contact.hit);
+		CHECK(is_near(contact_depth(contact), real_t(2.0), real_t(0.02)));
+	}
+
+	SUBCASE("A capsule under a non-uniform scale is stretched") {
+		const RID capsule = make_shape(scope, PS2DE::SHAPE_CAPSULE, Vector2(10, 40));
+		const Transform2D scaled = Transform2D().scaled(Vector2(1, 2));
+
+		// Half width 10, half height 40.
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(real_t(10.3), 0)), capsule, scaled).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(11, 0)), capsule, scaled).hit);
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, real_t(40.3))), capsule, scaled).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, 41)), capsule, scaled).hit);
+	}
+
+	// A skew of 45 degrees: the Y axis is (1, 1).
+	const Transform2D skewed(Vector2(1, 0), Vector2(1, 1), Vector2());
+
+	SUBCASE("A skewed rectangle is a parallelogram") {
+		// Corners (-20, -10), (0, -10), (20, 10) and (0, 10): the bottom edge (y = 10) runs from x = 0 to x = 20.
+		const RID box = scope.rectangle(Vector2(10, 10));
+		const Contact contact = collide(scope, probe, Transform2D(real_t(0.0), Vector2(15, real_t(10.3))), box, skewed);
+		REQUIRE(contact.hit);
+		CHECK(is_near(contact_depth(contact), real_t(0.2), real_t(0.02)));
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(-15, real_t(10.3))), box, skewed).hit);
+	}
+
+	SUBCASE("A skewed convex polygon maps its points") {
+		const RID polygon = make_shape(scope, PS2DE::SHAPE_CONVEX_POLYGON, make_points({ Vector2(-10, -10), Vector2(10, -10), Vector2(10, 10), Vector2(-10, 10) }));
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(15, real_t(10.3))), polygon, skewed).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(-15, real_t(10.3))), polygon, skewed).hit);
+	}
+
+	SUBCASE("A skewed circle is an ellipse") {
+		// Godot's support along +X is A * r * normalize(A^T (1, 0)) = (2, 1) * 10 / sqrt(2): x = 14.14 at y = 7.07.
+		const RID circle = scope.circle(real_t(10.0));
+		const real_t support_y = real_t(10.0 / Math::SQRT2);
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(real_t(14.4), support_y)), circle, skewed).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(15, support_y)), circle, skewed).hit);
+	}
+
+	SUBCASE("A segment has no thickness") {
+		// Godot reports a circle of radius 5 whose centre is 4 px from the line as 1 px deep.
+		const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
+		const Contact contact = collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(10, 4)), segment, Transform2D());
+		REQUIRE(contact.hit);
+		CHECK(is_near(contact_depth(contact), real_t(1.0), real_t(0.01)));
+
+		// Under the skew the vertical segment (0, -50) to (0, 50) becomes the diagonal from (-50, -50) to (50, 50).
+		const RID vertical = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(0, -50), Vector2(0, 50)));
+		const Contact diagonal = collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(0, real_t(4.0 * Math::SQRT2))), vertical, skewed);
+		REQUIRE(diagonal.hit);
+		CHECK(is_near(contact_depth(diagonal), real_t(1.0), real_t(0.01)));
+	}
+
+	SUBCASE("A world boundary with a normal that is not a unit vector") {
+		// Normal (0, -2) and d = 10: Godot's line goes through (0, -20), not 5 px from the origin.
+		Array data;
+		data.push_back(Vector2(0, -2));
+		data.push_back(real_t(10.0));
+		const RID boundary = make_shape(scope, PS2DE::SHAPE_WORLD_BOUNDARY, data);
+		CHECK(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, real_t(-20.3))), boundary, Transform2D()).hit);
+		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(0, -21)), boundary, Transform2D()).hit);
+	}
+
+	SUBCASE("A separation ray reaches along the Y column of its transform") {
+		// solve_separation_ray casts from the origin to the origin + Y column * length: 3 * 10 = 30 px here.
+		const RID ray = make_ray(scope, real_t(10.0), false);
+		const RID box = scope.rectangle(Vector2(50, 10));
+		const Transform2D box_transform(real_t(0.0), Vector2(0, 35));
+		CHECK_FALSE(collide(scope, ray, Transform2D(), box, box_transform).hit);
+		CHECK(collide(scope, ray, Transform2D().scaled(Vector2(1, 3)), box, box_transform).hit);
+	}
+}
+TEST_CASE("[Modules][JoltPhysics2D] Shape bounds are Godot's broad-phase bounds") {
+	// GodotCollisionObject2D::_update_shapes maps GodotShape2D::get_aabb() through body * shape transform.
+	ServerScope scope;
+	const JoltPhysicsServer2D *server = static_cast<const JoltPhysicsServer2D *>(scope.server);
+
+	SUBCASE("A rectangle under a rotation of 45 degrees") {
+		const JoltShape2D *box = server->get_shape(scope.rectangle(Vector2(10, 10)));
+		REQUIRE(box != nullptr);
+		const Rect2 aabb = box->get_godot_aabb(Transform2D(real_t(Math::PI / 4.0), Vector2(100, 50)));
+		const real_t half = real_t(10.0 * Math::SQRT2);
+		CHECK(is_near(aabb.position, Vector2(100 - half, 50 - half), real_t(1.0e-3)));
+		CHECK(is_near(aabb.size, Vector2(2 * half, 2 * half), real_t(1.0e-3)));
+	}
+
+	SUBCASE("A capsule has no convex radius around it") {
+		const JoltShape2D *capsule = server->get_shape(make_shape(scope, PS2DE::SHAPE_CAPSULE, Vector2(5, 30)));
+		REQUIRE(capsule != nullptr);
+		CHECK(capsule->get_godot_aabb(Transform2D(real_t(0.0), Vector2(1, 2))) == Rect2(-4, -13, 10, 30));
+	}
+
+	SUBCASE("A horizontal segment is 0.001 px tall") {
+		const JoltShape2D *segment = server->get_shape(make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0))));
+		REQUIRE(segment != nullptr);
+		CHECK(segment->get_godot_aabb(Transform2D()) == Rect2(-50, 0, 100, real_t(0.001)));
+	}
+
+	SUBCASE("A scaled separation ray") {
+		const JoltShape2D *ray = server->get_shape(make_ray(scope, real_t(10.0), false));
+		REQUIRE(ray != nullptr);
+		CHECK(ray->get_godot_aabb(Transform2D().scaled(Vector2(1, 3))) == Rect2(0, 0, real_t(0.001), 30));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Two segments give GodotPhysics2D's answer") {
+	// The expected values are what GodotCollisionSolver2D's separating axis test gives in shape_collide (no margin),
+	// except for collinear segments. Godot reports any collinear pair as colliding with no points, even when the
+	// segments are apart along the line; both are upstream bugs (COMPAT_OVERLOADS). Here collinear segments collide
+	// only when they overlap or touch, with a point at each end of the overlap.
+	ServerScope scope;
+
+	const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
+
+	SUBCASE("Collinear segments that overlap") {
+		// The overlap runs from x = -20 (B's start) to x = 50 (A's end).
+		Vector2 results[16];
+		int count = 0;
+		REQUIRE(scope.server->shape_collide(segment, Transform2D(), Vector2(), segment, Transform2D(real_t(0.0), Vector2(30, 0)), Vector2(), results, 8, count));
+		REQUIRE(count == 2);
+		CHECK(results[0] == Vector2(-20, 0));
+		CHECK(results[1] == Vector2(-20, 0));
+		CHECK(results[2] == Vector2(50, 0));
+		CHECK(results[3] == Vector2(50, 0));
+	}
+
+	SUBCASE("Collinear segments that touch at their ends") {
+		const Contact contact = collide(scope, segment, Transform2D(), segment, Transform2D(real_t(0.0), Vector2(100, 0)));
+		REQUIRE(contact.hit);
+		CHECK(contact.count == 1);
+		CHECK(contact.point_a == Vector2(50, 0));
+		CHECK(contact.point_b == Vector2(50, 0));
+	}
+
+	SUBCASE("Collinear segments apart along the line") {
+		const Contact contact = collide(scope, segment, Transform2D(), segment, Transform2D(real_t(0.0), Vector2(200, 0)));
+		CHECK_FALSE(contact.hit);
+		CHECK(contact.count == 0);
+	}
+
+
+	SUBCASE("Parallel segments apart") {
+		CHECK_FALSE(collide(scope, segment, Transform2D(), segment, Transform2D(real_t(0.0), Vector2(0, 1))).hit);
+	}
+
+	SUBCASE("Crossing segments") {
+		// The smaller overlap is along X, 40 px: Godot pairs A's end (50, 0) with its projection onto B, (10, 0).
+		const RID vertical = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(0, -50), Vector2(0, 50)));
+		const Contact contact = collide(scope, segment, Transform2D(), vertical, Transform2D(real_t(0.0), Vector2(10, 0)));
+		REQUIRE(contact.hit);
+		CHECK(contact.count == 1);
+		CHECK(is_near(contact.point_a, Vector2(50, 0), real_t(1.0e-4)));
+		CHECK(is_near(contact.point_b, Vector2(10, 0), real_t(1.0e-4)));
 	}
 }
 

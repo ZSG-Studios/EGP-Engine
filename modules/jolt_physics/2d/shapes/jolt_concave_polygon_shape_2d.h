@@ -40,6 +40,10 @@ class JoltConcavePolygonShape2D final : public JoltShape2D {
 	Vector<Vector2> segments;
 
 	virtual JPH::ShapeRefC _build() const override;
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const override;
+
+	// The mesh of the segments mapped by `p_linear`.
+	JPH::ShapeRefC _build_mesh(const Transform2D &p_linear) const;
 
 public:
 	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_CONCAVE_POLYGON; }

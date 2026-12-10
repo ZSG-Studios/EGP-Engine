@@ -41,9 +41,9 @@ class JoltShapedObject2D;
 class JoltShape2D;
 
 // Contract (PLAN-B WP1, owned by WP2 after WP1's first commit). One shape attached to a body or area: the shape, its
-// transform (rotation and origin; the scale is kept apart because Jolt bodies have none), whether it is disabled,
-// and its one-way collision settings (PLAN-B 5.5). Its Jolt shape is wrapped so that sub-shape user data is the
-// instance id, which `JoltShapedObject2D::find_shape_index` maps back to the Godot shape index.
+// transform (rotation and origin; the rest of the 2x2, scale and skew, is kept apart in `linear`), whether it is
+// disabled, and its one-way collision settings (PLAN-B 5.5). Its Jolt shape is wrapped so that sub-shape user data is
+// the instance id, which `JoltShapedObject2D::find_shape_index` maps back to the Godot shape index.
 class JoltShapeInstance2D {
 	// RAII owner registration, as in JoltShapeInstance3D.
 	struct ShapeReference {
@@ -67,7 +67,11 @@ class JoltShapeInstance2D {
 	inline static uint32_t next_id = 1;
 
 	Transform2D transform;
-	Vector2 scale = Vector2(1, 1);
+	Transform2D linear;
+	// Godot's broad-phase rect for this shape (GodotCollisionObject2D::Shape::aabb_cache), in pixels; the owner updates it.
+	Rect2 godot_aabb;
+	// Its item in the space's Godot broad phase (GodotCollisionObject2D::Shape::bpid); 0 when it has none.
+	uint32_t broad_phase_id = 0;
 	ShapeReference shape;
 	JPH::ShapeRefC jolt_ref;
 	Vector2 one_way_direction = Vector2(0, 1);
@@ -78,7 +82,7 @@ class JoltShapeInstance2D {
 
 public:
 	JoltShapeInstance2D() = default;
-	JoltShapeInstance2D(JoltShapedObject2D *p_parent, JoltShape2D *p_shape, const Transform2D &p_transform = Transform2D(), const Vector2 &p_scale = Vector2(1, 1), bool p_disabled = false);
+	JoltShapeInstance2D(JoltShapedObject2D *p_parent, JoltShape2D *p_shape, const Transform2D &p_transform = Transform2D(), const Transform2D &p_linear = Transform2D(), bool p_disabled = false);
 
 	uint32_t get_id() const { return id; }
 
@@ -86,13 +90,20 @@ public:
 
 	const JPH::Shape *get_jolt_ref() const { return jolt_ref; }
 
-	// Rotation and origin only; `get_transform_scaled` is what Godot passed in.
+	// Rotation and origin only; `get_transform_scaled` is what Godot passed in, skew included.
 	const Transform2D &get_transform_unscaled() const { return transform; }
-	Transform2D get_transform_scaled() const { return transform.scaled_local(scale); }
+	Transform2D get_transform_scaled() const { return transform * linear; }
 	void set_transform(const Transform2D &p_transform) { transform = p_transform; }
 
-	const Vector2 &get_scale() const { return scale; }
-	void set_scale(const Vector2 &p_scale) { scale = p_scale; }
+	// The 2x2 part after the rotation: scale and skew. get_scale() is Godot's Transform2D::get_scale() of it.
+	const Transform2D &get_linear() const { return linear; }
+	void set_linear(const Transform2D &p_linear) { linear = p_linear; }
+	Vector2 get_scale() const { return linear.get_scale(); }
+
+	const Rect2 &get_godot_aabb() const { return godot_aabb; }
+	void set_godot_aabb(const Rect2 &p_aabb) { godot_aabb = p_aabb; }
+	uint32_t get_broad_phase_id() const { return broad_phase_id; }
+	void set_broad_phase_id(uint32_t p_id) { broad_phase_id = p_id; }
 
 	// Bounds in the owner's local space, in pixels.
 	Rect2 get_rect() const;

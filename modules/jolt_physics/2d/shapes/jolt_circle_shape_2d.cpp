@@ -45,6 +45,15 @@ JPH::ShapeRefC JoltCircleShape2D::_build() const {
 	return shape_result.Get();
 }
 
+JPH::ShapeRefC JoltCircleShape2D::_build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const {
+	// A uniform scale keeps the circle a sphere; anything else makes it an ellipse, as GodotCircleShape2D projects it.
+	if (_is_scale(p_linear) && Math::is_equal_approx(Math::abs(p_linear.columns[1].y), p_linear.columns[0].x)) {
+		return with_scale(p_built, Vector2(p_linear.columns[0].x, p_linear.columns[1].y));
+	}
+
+	return _build_round(JoltUnits2D::length_to_jolt(radius), 0.0f, p_linear, "circle");
+}
+
 void JoltCircleShape2D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(!p_data.is_num());
 

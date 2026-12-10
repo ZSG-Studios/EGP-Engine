@@ -32,21 +32,26 @@
 
 #include "jolt_shape_2d.h"
 
-// SegmentShape2D: a thin convex slab around the segment, from z = -half depth to +half depth. PLAN-B 5.1 planned a
-// mesh, but a convex slab collides with every shape type, as Godot's segment does (also segment vs segment and vs
-// concave polygons), can be cast in queries and needs no back-face handling. Its half thickness,
-// SEGMENT_HALF_THICKNESS, is 1 mm: 0.1 px at the default 100 px/m.
+// SegmentShape2D: the line from A to B with no thickness, extruded from z = -half depth to +half depth
+// (JoltCustomSegmentShape2D), so contacts are where GodotSegmentShape2D reports them. PLAN-B 5.1 planned a mesh, but a
+// convex shape collides with every shape type, as Godot's segment does (also segment vs segment and vs concave
+// polygons), and can be cast in queries.
 class JoltSegmentShape2D final : public JoltShape2D {
 	Vector2 a;
 	Vector2 b;
 
 	virtual JPH::ShapeRefC _build() const override;
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const override;
+
+	// The segment from A and B mapped by `p_linear`.
+	JPH::ShapeRefC _build_segment(const Transform2D &p_linear) const;
 
 public:
-	static constexpr float SEGMENT_HALF_THICKNESS = 1.0e-3f;
-
 	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_SEGMENT; }
 	virtual bool is_convex() const override { return true; }
+
+	const Vector2 &get_a() const { return a; }
+	const Vector2 &get_b() const { return b; }
 
 	// Godot packs the two points into a Rect2: position is A, size is B.
 	virtual Variant get_data() const override { return Rect2(a, b); }

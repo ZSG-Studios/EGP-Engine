@@ -34,15 +34,16 @@
 #include "../../shapes/jolt_custom_instance_overrides_shape.h"
 #include "../jolt_project_settings_2d.h"
 #include "../misc/jolt_2d_conversions.h"
+#include "../misc/jolt_2d_units.h"
 #include "../objects/jolt_shaped_object_2d.h"
+#include "jolt_custom_round_shape_2d.h"
 
 #include "core/math/math_funcs.h"
 
+#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 #include <Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <Jolt/Physics/Collision/Shape/ScaledShape.h>
-
-#include <cmath>
 
 String JoltShape2D::_owners_to_string() const {
 	const uint32_t owner_count = ref_counts_by_owner.size();
@@ -103,6 +104,71 @@ JPH::ShapeRefC JoltShape2D::try_build() const {
 	return jolt_ref;
 }
 
+JPH::ShapeRefC JoltShape2D::try_build_with_basis(const Transform2D &p_basis, real_t &r_rotation) const {
+	r_rotation = p_basis.get_rotation();
+
+	const JPH::ShapeRefC built = try_build();
+	if (built == nullptr) {
+		return nullptr;
+	}
+
+	// What is left after the rotation: the X column lies on +X, so this is a scale, possibly with a skew.
+	const Transform2D linear = Transform2D(-r_rotation, Vector2()) * Transform2D(p_basis.columns[0], p_basis.columns[1], Vector2());
+	if (linear.is_equal_approx(Transform2D())) {
+		return built;
+	}
+
+	return _build_linear(built, linear);
+}
+
+bool JoltShape2D::_is_scale(const Transform2D &p_linear) {
+	return Math::is_zero_approx(p_linear.columns[1].x);
+}
+
+JPH::ShapeRefC JoltShape2D::_build_prism_hull(const Vector<Vector2> &p_points, const Transform2D &p_linear, const char *p_kind) const {
+	ERR_FAIL_COND_V(p_points.is_empty(), nullptr);
+
+	const float half_depth = _get_half_depth();
+
+	JPH::Array<JPH::Vec3> jolt_points;
+	jolt_points.reserve(static_cast<size_t>(p_points.size()) * 2);
+
+	Rect2 bounds(p_linear.basis_xform(p_points[0]), Size2());
+	for (const Vector2 &point : p_points) {
+		const Vector2 mapped = p_linear.basis_xform(point);
+		bounds.expand_to(mapped);
+
+		const JPH::Vec3 jolt_point = JoltConv2D::vec_to_jolt(mapped);
+		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), -half_depth);
+		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), half_depth);
+	}
+
+	// Jolt makes the radius smaller where the hull is thinner than these bounds suggest.
+	const float min_half_extent = MIN(JoltUnits2D::length_to_jolt(MIN(bounds.size.x, bounds.size.y) * real_t(0.5)), half_depth);
+	const JPH::ConvexHullShapeSettings shape_settings(jolt_points, _get_convex_radius(min_half_extent));
+	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
+	// Collinear points give a flat hull, which Jolt rejects: the shape stays empty, as in Godot.
+	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D %s shape with %d points. It returned the following error: '%s'. This shape belongs to %s.", p_kind, p_points.size(), to_godot(shape_result.GetError()), _owners_to_string()));
+
+	return shape_result.Get();
+}
+
+JPH::ShapeRefC JoltShape2D::_build_round(float p_radius, float p_half_height, const Transform2D &p_linear, const char *p_kind) const {
+	JoltCustomRoundShape2D::ensure_registered();
+
+	JPH::Mat44 linear = JPH::Mat44::sIdentity();
+	linear(0, 0) = static_cast<float>(p_linear.columns[0].x);
+	linear(1, 0) = static_cast<float>(p_linear.columns[0].y);
+	linear(0, 1) = static_cast<float>(p_linear.columns[1].x);
+	linear(1, 1) = static_cast<float>(p_linear.columns[1].y);
+
+	const JoltCustomRoundShape2DSettings shape_settings(p_radius, p_half_height, linear);
+	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
+	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D %s shape with the linear map %s. It returned the following error: '%s'. This shape belongs to %s.", p_kind, p_linear, to_godot(shape_result.GetError()), _owners_to_string()));
+
+	return shape_result.Get();
+}
+
 void JoltShape2D::destroy() {
 	{
 		MutexLock jolt_ref_lock(jolt_ref_mutex);
@@ -111,13 +177,24 @@ void JoltShape2D::destroy() {
 
 	for (const KeyValue<JoltShapedObject2D *, int> &E : ref_counts_by_owner) {
 		E.key->_shapes_changed();
+		// GodotShape2D::configure: each owner's _shape_changed moves its shapes in the broad phase at once.
+		E.key->godot_shape_changed();
 	}
 }
 
 JPH::ShapeRefC JoltShape2D::with_scale(const JPH::Shape *p_shape, const Vector2 &p_scale) {
 	ERR_FAIL_NULL_V(p_shape, nullptr);
 
-	const JPH::ScaledShapeSettings shape_settings(p_shape, p_shape->MakeScaleValid(scale_to_jolt(p_shape, p_scale)));
+	// (sx, sy, 1) keeps a prism's depth. Jolt scales a sphere or capsule only uniformly, and _build_linear hands them only
+	// a uniform 2D scale (|sx| = |sy|), so Z takes |sx| as well: the shape reaches +-r |sx| along Z, as it is round.
+	const float scale_x = static_cast<float>(p_scale.x);
+	const float scale_y = static_cast<float>(p_scale.y);
+	JPH::Vec3 scale(scale_x, scale_y, 1.0f);
+	if (!p_shape->IsValidScale(scale)) {
+		scale.SetZ(Math::abs(scale_x));
+	}
+
+	const JPH::ScaledShapeSettings shape_settings(p_shape, p_shape->MakeScaleValid(scale));
 	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to scale shape with {scale=%v}. It returned the following error: '%s'.", p_scale, to_godot(shape_result.GetError())));
 
@@ -165,22 +242,4 @@ JPH::ShapeRefC JoltShape2D::with_instance_overrides(const JPH::Shape *p_shape, u
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to set instance overrides on shape. It returned the following error: '%s'.", to_godot(shape_result.GetError())));
 
 	return shape_result.Get();
-}
-
-JPH::Vec3 JoltShape2D::scale_to_jolt(const JPH::Shape *p_shape, const Vector2 &p_scale) {
-	const float scale_x = static_cast<float>(p_scale.x);
-	const float scale_y = static_cast<float>(p_scale.y);
-	const JPH::Vec3 prism_scale(scale_x, scale_y, 1.0f);
-
-	if (p_shape->IsValidScale(prism_scale)) {
-		return prism_scale;
-	}
-
-	const float uniform = MAX(Math::abs(scale_x), Math::abs(scale_y));
-	return JPH::Vec3(std::copysign(uniform, scale_x), std::copysign(uniform, scale_y), uniform);
-}
-
-Vector2 JoltShape2D::make_scale_valid(const JPH::Shape *p_shape, const Vector2 &p_scale) {
-	const JPH::Vec3 valid_scale = p_shape->MakeScaleValid(scale_to_jolt(p_shape, p_scale));
-	return Vector2(static_cast<real_t>(valid_scale.GetX()), static_cast<real_t>(valid_scale.GetY()));
 }

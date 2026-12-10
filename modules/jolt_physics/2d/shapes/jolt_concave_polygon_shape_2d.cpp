@@ -42,14 +42,27 @@ JPH::ShapeRefC JoltConcavePolygonShape2D::_build() const {
 		return nullptr;
 	}
 
+	return _build_mesh(Transform2D());
+}
+
+JPH::ShapeRefC JoltConcavePolygonShape2D::_build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const {
+	// Jolt scales a mesh exactly; a skew is applied to the points, as GodotConcavePolygonShape2D projects them.
+	if (_is_scale(p_linear)) {
+		return with_scale(p_built, Vector2(p_linear.columns[0].x, p_linear.columns[1].y));
+	}
+
+	return _build_mesh(p_linear);
+}
+
+JPH::ShapeRefC JoltConcavePolygonShape2D::_build_mesh(const Transform2D &p_linear) const {
 	const float half_depth = _get_half_depth();
 
 	JPH::TriangleList triangles;
 	triangles.reserve(static_cast<size_t>(segments.size()) * 2);
 
 	for (int64_t i = 0; i + 1 < segments.size(); i += 2) {
-		const JPH::Vec3 a = JoltConv2D::vec_to_jolt(segments[i]);
-		const JPH::Vec3 b = JoltConv2D::vec_to_jolt(segments[i + 1]);
+		const JPH::Vec3 a = JoltConv2D::vec_to_jolt(p_linear.basis_xform(segments[i]));
+		const JPH::Vec3 b = JoltConv2D::vec_to_jolt(p_linear.basis_xform(segments[i + 1]));
 
 		const JPH::Float3 a_back(a.GetX(), a.GetY(), -half_depth);
 		const JPH::Float3 a_front(a.GetX(), a.GetY(), half_depth);

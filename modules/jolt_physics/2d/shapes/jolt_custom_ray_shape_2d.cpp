@@ -132,7 +132,12 @@ void collide_ray_2d_vs_shape(const JPH::Shape *p_shape1, const JPH::Shape *p_sha
 	// The surface normal in world space: normals transform by the inverse transpose, which also covers a non-uniform
 	// scale.
 	const JPH::Vec3 surface_normal2 = p_shape2->GetSurfaceNormal(local_sub_shape_id2, hit_point2);
-	const JPH::Vec3 surface_normal = transform_inv2.Multiply3x3Transposed(surface_normal2).NormalizedOr(-ray_direction);
+	JPH::Vec3 surface_normal = transform_inv2.Multiply3x3Transposed(surface_normal2).NormalizedOr(-ray_direction);
+
+	// A segment has two sides: the one the ray comes from faces it.
+	if (p_shape2->GetSubType() == JoltCustomShapeSubType::SEGMENT_2D && surface_normal.Dot(ray_direction) > 0.0f) {
+		surface_normal = -surface_normal;
+	}
 
 	// Godot discards a hit whose face does not oppose the ray (n · (from - to) < CMP_EPSILON).
 	if (-surface_normal.Dot(ray_direction) < static_cast<float>(CMP_EPSILON)) {
@@ -194,7 +199,9 @@ void JoltCustomRayShape2D::_register_type() {
 		JPH::EShapeSubType::Mesh,
 		JPH::EShapeSubType::HeightField,
 		JPH::EShapeSubType::Plane,
-		JPH::EShapeSubType::TaperedCylinder
+		JPH::EShapeSubType::TaperedCylinder,
+		JoltCustomShapeSubType::ROUND_2D,
+		JoltCustomShapeSubType::SEGMENT_2D
 	};
 
 	for (const JPH::EShapeSubType concrete_sub_type : concrete_sub_types) {

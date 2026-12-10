@@ -41,6 +41,7 @@ class JoltCapsuleShape2D final : public JoltShape2D {
 	real_t height = real_t(0.0);
 
 	virtual JPH::ShapeRefC _build() const override;
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const override;
 
 public:
 	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_CAPSULE; }

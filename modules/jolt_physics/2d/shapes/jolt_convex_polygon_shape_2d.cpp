@@ -30,11 +30,6 @@
 
 #include "jolt_convex_polygon_shape_2d.h"
 
-#include "../../misc/jolt_type_conversions.h"
-#include "../misc/jolt_2d_conversions.h"
-
-#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
-
 JPH::ShapeRefC JoltConvexPolygonShape2D::_build() const {
 	if (unlikely(points.is_empty())) {
 		return nullptr;
@@ -42,27 +37,16 @@ JPH::ShapeRefC JoltConvexPolygonShape2D::_build() const {
 
 	ERR_FAIL_COND_V_MSG(points.size() < 3, nullptr, vformat("Failed to build Jolt Physics 2D convex polygon shape with %d points. It must have at least 3 points. This shape belongs to %s.", points.size(), _owners_to_string()));
 
-	const float half_depth = _get_half_depth();
+	return _build_prism_hull(points, Transform2D(), "convex polygon");
+}
 
-	JPH::Array<JPH::Vec3> jolt_points;
-	jolt_points.reserve(static_cast<size_t>(points.size()) * 2);
-
-	for (const Vector2 &point : points) {
-		const JPH::Vec3 jolt_point = JoltConv2D::vec_to_jolt(point);
-		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), -half_depth);
-		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), half_depth);
+JPH::ShapeRefC JoltConvexPolygonShape2D::_build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const {
+	// Jolt scales a hull exactly; a skew is applied to the points, as GodotConvexPolygonShape2D projects them.
+	if (_is_scale(p_linear)) {
+		return with_scale(p_built, Vector2(p_linear.columns[0].x, p_linear.columns[1].y));
 	}
 
-	const Size2 size = get_rect().size;
-	const float min_half_extent = MIN(JoltUnits2D::length_to_jolt(MIN(size.x, size.y) * real_t(0.5)), half_depth);
-
-	const JPH::ConvexHullShapeSettings shape_settings(jolt_points, _get_convex_radius(min_half_extent));
-	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
-
-	// Collinear points give a flat hull, which Jolt rejects: the shape stays empty, as in Godot.
-	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D convex polygon shape with %d points. It returned the following error: '%s'. This shape belongs to %s.", points.size(), to_godot(shape_result.GetError()), _owners_to_string()));
-
-	return shape_result.Get();
+	return _build_prism_hull(points, p_linear, "convex polygon");
 }
 
 void JoltConvexPolygonShape2D::set_data(const Variant &p_data) {

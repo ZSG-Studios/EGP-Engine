@@ -39,12 +39,17 @@ class JoltWorldBoundaryShape2D final : public JoltShape2D {
 	real_t distance = real_t(0.0);
 
 	virtual JPH::ShapeRefC _build() const override;
+	virtual JPH::ShapeRefC _build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const override;
+
+	// The plane of the line mapped by `p_linear`, as GodotCollisionSolver2D::solve_static_world_boundary maps it.
+	JPH::ShapeRefC _build_plane(const Transform2D &p_linear) const;
 
 public:
 	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_WORLD_BOUNDARY; }
 	virtual bool is_convex() const override { return false; }
 
-	// [normal, d]: the boundary holds the points p with normal · p = d.
+	// [normal, d]: the boundary is the line through normal * d across the normal, as in Godot; for a unit normal, the
+	// points p with normal · p = d.
 	virtual Variant get_data() const override;
 	virtual void set_data(const Variant &p_data) override;
 

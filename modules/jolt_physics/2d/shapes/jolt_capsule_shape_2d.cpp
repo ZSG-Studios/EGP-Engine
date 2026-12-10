@@ -54,6 +54,17 @@ JPH::ShapeRefC JoltCapsuleShape2D::_build() const {
 	return shape_result.Get();
 }
 
+JPH::ShapeRefC JoltCapsuleShape2D::_build_linear(const JPH::Shape *p_built, const Transform2D &p_linear) const {
+	// A uniform scale keeps the Jolt capsule; anything else stretches or skews it, as GodotCapsuleShape2D projects it.
+	if (_is_scale(p_linear) && Math::is_equal_approx(Math::abs(p_linear.columns[1].y), p_linear.columns[0].x)) {
+		return with_scale(p_built, Vector2(p_linear.columns[0].x, p_linear.columns[1].y));
+	}
+
+	const float jolt_radius = JoltUnits2D::length_to_jolt(radius);
+	const float jolt_half_height = JoltUnits2D::length_to_jolt(height) / 2.0f;
+	return _build_round(jolt_radius, MAX(jolt_half_height - jolt_radius, 0.0f), p_linear, "capsule");
+}
+
 void JoltCapsuleShape2D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(p_data.get_type() != Variant::ARRAY && p_data.get_type() != Variant::VECTOR2);
 

@@ -64,9 +64,9 @@ JoltShapeInstance2D::ShapeReference &JoltShapeInstance2D::ShapeReference::operat
 	return *this;
 }
 
-JoltShapeInstance2D::JoltShapeInstance2D(JoltShapedObject2D *p_parent, JoltShape2D *p_shape, const Transform2D &p_transform, const Vector2 &p_scale, bool p_disabled) :
+JoltShapeInstance2D::JoltShapeInstance2D(JoltShapedObject2D *p_parent, JoltShape2D *p_shape, const Transform2D &p_transform, const Transform2D &p_linear, bool p_disabled) :
 		transform(p_transform),
-		scale(p_scale),
+		linear(p_linear),
 		shape(p_parent, p_shape),
 		disabled(p_disabled) {
 }

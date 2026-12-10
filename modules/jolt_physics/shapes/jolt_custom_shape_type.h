@@ -40,5 +40,7 @@ constexpr JPH::EShapeSubType INSTANCE_OVERRIDES = JPH::EShapeSubType::User1;
 constexpr JPH::EShapeSubType RAY = JPH::EShapeSubType::UserConvex1;
 constexpr JPH::EShapeSubType MOTION = JPH::EShapeSubType::UserConvex2;
 constexpr JPH::EShapeSubType RAY_2D = JPH::EShapeSubType::UserConvex3; // Reserved for the 2D separation ray.
+constexpr JPH::EShapeSubType ROUND_2D = JPH::EShapeSubType::UserConvex4; // A 2D circle or capsule under any linear map.
+constexpr JPH::EShapeSubType SEGMENT_2D = JPH::EShapeSubType::UserConvex5; // A 2D segment, a line extruded along Z.
 
 } // namespace JoltCustomShapeSubType
