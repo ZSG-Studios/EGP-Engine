@@ -615,7 +615,7 @@ void EditorThemeManager::_populate_text_editor_styles(const Ref<EditorTheme> &p_
 	/* clang-format on */
 }
 
-void EditorThemeManager::_populate_visual_shader_styles(const Ref<EditorTheme> &p_theme, ThemeConfiguration &p_config) {
+void EditorThemeManager::_populate_visual_shader_styles(const Ref<EditorTheme> &p_theme, ThemeConfiguration &) {
 	EditorSettings *ed_settings = EditorSettings::get_singleton();
 	String visual_shader_color_theme = ed_settings->get("editors/visual_editors/color_theme");
 	if (visual_shader_color_theme == "Default") {
