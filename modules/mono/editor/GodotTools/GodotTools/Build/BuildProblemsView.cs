@@ -13,22 +13,24 @@ namespace GodotTools.Build
 {
     public partial class BuildProblemsView : HBoxContainer
     {
-#nullable disable
-        private Button _clearButton;
-        private Button _copyButton;
+        private Button? _clearButton;
+        private Button? _copyButton;
 
-        private Button _toggleLayoutButton;
+        private Button? _toggleLayoutButton;
 
-        private Button _showSearchButton;
-        private LineEdit _searchBox;
-#nullable enable
+        private Button? _showSearchButton;
+        private LineEdit? _searchBox;
 
         private readonly Dictionary<BuildDiagnostic.DiagnosticType, BuildProblemsFilter> _filtersByType = new();
 
-#nullable disable
-        private Tree _problemsTree;
-        private PopupMenu _problemsContextMenu;
-#nullable enable
+        private Tree? _problemsTree;
+        private PopupMenu? _problemsContextMenu;
+
+        // Created in _Ready.
+        private Button ToggleLayoutButton => _toggleLayoutButton ?? throw new InvalidOperationException("_toggleLayoutButton used before _Ready");
+        private LineEdit SearchBox => _searchBox ?? throw new InvalidOperationException("_searchBox used before _Ready");
+        private Tree ProblemsTree => _problemsTree ?? throw new InvalidOperationException("_problemsTree used before _Ready");
+        private PopupMenu ProblemsContextMenu => _problemsContextMenu ?? throw new InvalidOperationException("_problemsContextMenu used before _Ready");
 
         public enum ProblemsLayout { List, Tree }
         private ProblemsLayout _layout = ProblemsLayout.Tree;
@@ -120,7 +122,7 @@ namespace GodotTools.Build
 
         public void Clear()
         {
-            _problemsTree.Clear();
+            ProblemsTree.Clear();
             _diagnostics.Clear();
             _problemCountByType.Clear();
 
@@ -129,7 +131,7 @@ namespace GodotTools.Build
 
         private void CopySelectedProblems()
         {
-            var selectedItem = _problemsTree.GetNextSelected(null);
+            var selectedItem = ProblemsTree.GetNextSelected(null);
             if (selectedItem == null)
                 return;
 
@@ -139,7 +141,7 @@ namespace GodotTools.Build
                 int selectedIdx = (int)selectedItem.GetMetadata(0);
                 selectedIdxs.Add(selectedIdx);
 
-                selectedItem = _problemsTree.GetNextSelected(selectedItem);
+                selectedItem = ProblemsTree.GetNextSelected(selectedItem);
             }
 
             if (selectedIdxs.Count == 0)
@@ -170,8 +172,8 @@ namespace GodotTools.Build
             var editorSettings = EditorInterface.Singleton.GetEditorSettings();
             editorSettings.SetSetting(GodotSharpEditor.Settings.ProblemsLayout, Variant.From(_layout));
 
-            _toggleLayoutButton.Icon = GetToggleLayoutIcon();
-            _toggleLayoutButton.TooltipText = GetToggleLayoutTooltipText();
+            ToggleLayoutButton.Icon = GetToggleLayoutIcon();
+            ToggleLayoutButton.TooltipText = GetToggleLayoutTooltipText();
 
             UpdateProblemsView();
         }
@@ -203,10 +205,10 @@ namespace GodotTools.Build
 
         private void ToggleSearchBoxVisibility(bool pressed)
         {
-            _searchBox.Visible = pressed;
+            SearchBox.Visible = pressed;
             if (pressed)
             {
-                _searchBox.GrabFocus();
+                SearchBox.GrabFocus();
             }
         }
 
@@ -222,7 +224,7 @@ namespace GodotTools.Build
 
         private void GoToSelectedProblem()
         {
-            var selectedItem = _problemsTree.GetSelected();
+            var selectedItem = ProblemsTree.GetSelected();
             if (selectedItem == null)
                 throw new InvalidOperationException("Item tree has no selected items.");
 
@@ -267,21 +269,21 @@ namespace GodotTools.Build
             if (mouseButtonIndex != (long)MouseButton.Right)
                 return;
 
-            _problemsContextMenu.Clear();
-            _problemsContextMenu.Size = new Vector2I(1, 1);
+            ProblemsContextMenu.Clear();
+            ProblemsContextMenu.Size = new Vector2I(1, 1);
 
-            var selectedItem = _problemsTree.GetSelected();
+            var selectedItem = ProblemsTree.GetSelected();
             if (selectedItem != null)
             {
                 // Add menu entries for the selected item.
-                _problemsContextMenu.AddIconItem(GetThemeIcon("ActionCopy", "EditorIcons"),
+                ProblemsContextMenu.AddIconItem(GetThemeIcon("ActionCopy", "EditorIcons"),
                     label: "Copy Error".TTR(), (int)ProblemContextMenuOption.Copy);
             }
 
-            if (_problemsContextMenu.ItemCount > 0)
+            if (ProblemsContextMenu.ItemCount > 0)
             {
-                _problemsContextMenu.Position = (Vector2I)(GetScreenPosition() + position);
-                _problemsContextMenu.Popup();
+                ProblemsContextMenu.Position = (Vector2I)(GetScreenPosition() + position);
+                ProblemsContextMenu.Popup();
             }
         }
 
@@ -308,7 +310,7 @@ namespace GodotTools.Build
             if (!_filtersByType[diagnostic.Type].IsActive)
                 return false;
 
-            string searchText = _searchBox.Text;
+            string searchText = SearchBox.Text;
             if (string.IsNullOrEmpty(searchText))
                 return true;
             if (diagnostic.Message.Contains(searchText, StringComparison.OrdinalIgnoreCase))
@@ -357,9 +359,9 @@ namespace GodotTools.Build
 
         private void UpdateProblemsList()
         {
-            _problemsTree.Clear();
+            ProblemsTree.Clear();
 
-            var root = _problemsTree.CreateItem();
+            var root = ProblemsTree.CreateItem();
 
             for (int i = 0; i < _diagnostics.Count; i++)
             {
@@ -370,7 +372,7 @@ namespace GodotTools.Build
 
                 var item = CreateProblemItem(diagnostic, includeFileInText: true);
 
-                var problemItem = _problemsTree.CreateItem(root);
+                var problemItem = ProblemsTree.CreateItem(root);
                 problemItem.SetIcon(0, item.Icon);
                 problemItem.SetText(0, item.Text);
                 problemItem.SetTooltipText(0, item.TooltipText);
@@ -384,9 +386,9 @@ namespace GodotTools.Build
 
         private void UpdateProblemsTree()
         {
-            _problemsTree.Clear();
+            ProblemsTree.Clear();
 
-            var root = _problemsTree.CreateItem();
+            var root = ProblemsTree.CreateItem();
 
             var groupedDiagnostics = _diagnostics.Select((d, i) => (Diagnostic: d, Index: i))
                 .Where(x => ShouldDisplayDiagnostic(x.Diagnostic))
@@ -412,7 +414,7 @@ namespace GodotTools.Build
                     string projectFilePath = !string.IsNullOrEmpty(projectFile)
                         ? projectFile
                         : "Unknown project".TTR();
-                    projectItem = _problemsTree.CreateItem(root);
+                    projectItem = ProblemsTree.CreateItem(root);
                     projectItem.SetText(0, projectFilePath);
                     projectItem.SetSelectable(0, false);
                 }
@@ -429,7 +431,7 @@ namespace GodotTools.Build
 
                     string fileItemText = string.Format(CultureInfo.InvariantCulture, "{0} ({1} issues)".TTR(), relativeFilePath, fileDiagnostics.Length);
 
-                    var fileItem = _problemsTree.CreateItem(projectItem);
+                    var fileItem = ProblemsTree.CreateItem(projectItem);
                     fileItem.SetText(0, fileItemText);
                     fileItem.SetSelectable(0, false);
 
@@ -437,7 +439,7 @@ namespace GodotTools.Build
                     {
                         var item = CreateProblemItem(diagnostic);
 
-                        var problemItem = _problemsTree.CreateItem(fileItem);
+                        var problemItem = ProblemsTree.CreateItem(fileItem);
                         problemItem.SetIcon(0, item.Icon);
                         problemItem.SetText(0, item.Text);
                         problemItem.SetTooltipText(0, item.TooltipText);
@@ -658,7 +660,7 @@ namespace GodotTools.Build
                 case EditorSettings.NotificationEditorSettingsChanged:
                     var editorSettings = EditorInterface.Singleton.GetEditorSettings();
                     _layout = editorSettings.GetSetting(GodotSharpEditor.Settings.ProblemsLayout).As<ProblemsLayout>();
-                    _toggleLayoutButton.ButtonPressed = GetToggleLayoutPressedState();
+                    ToggleLayoutButton.ButtonPressed = GetToggleLayoutPressedState();
                     UpdateProblemsView();
                     break;
 
@@ -670,8 +672,9 @@ namespace GodotTools.Build
 
         private void UpdateTheme()
         {
-            // Nodes will be null until _Ready is called.
-            if (_clearButton == null)
+            // The theme can change before _Ready creates the nodes.
+            if (_clearButton == null || _copyButton == null || _toggleLayoutButton == null
+                || _showSearchButton == null || _searchBox == null)
                 return;
 
             foreach (var (type, filter) in _filtersByType)
