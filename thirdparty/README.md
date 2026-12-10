@@ -244,6 +244,7 @@ Patches:
 - `0013-unused-names.patch` (EGP: GCC warning set, see the commit)
 - `0014-rtcbuildbvh-free-morton-arrays.patch` (EGP: bug fix, see the commit)
 - `0015-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0016-trianglemi-id-init.patch` (EGP: bug fix, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
