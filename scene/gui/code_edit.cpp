@@ -74,7 +74,7 @@ void CodeEdit::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			_update_draw_main_gutter();
 			_update_line_number_gutter_width();
-			set_gutter_width(fold_gutter, get_line_height() / 1.2);
+			set_gutter_width(fold_gutter, static_cast<int>(get_line_height() / 1.2));
 			_clear_line_number_text_cache();
 		} break;
 
@@ -106,39 +106,39 @@ void CodeEdit::_notification(int p_what) {
 
 			bool draw_code_completion = code_completion_active && !code_completion_options.is_empty();
 			if (draw_code_completion && code_completion_current_selected >= 0 && code_completion_current_selected < code_completion_options.size()) {
-				int options_count = code_completion_options.size();
+				int options_count = static_cast<int>(code_completion_options.size());
 				int row_height = get_line_height();
 				const bool draw_code_hint = !code_hint.is_empty();
 
 				Size2 code_hint_minsize;
 				if (draw_code_hint) {
-					const int font_height = theme_cache.font->get_height(theme_cache.font_size);
+					const int font_height = static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
 
 					Vector<String> code_hint_lines = code_hint.split("\n");
-					int line_count = code_hint_lines.size();
+					int line_count = static_cast<int>(code_hint_lines.size());
 
 					int max_width = 0;
 					for (int i = 0; i < line_count; i++) {
-						max_width = MAX(max_width, theme_cache.font->get_string_size(code_hint_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
+						max_width = static_cast<int>(MAX(max_width, theme_cache.font->get_string_size(code_hint_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x));
 					}
-					code_hint_minsize = theme_cache.code_hint_style->get_minimum_size() + Size2(max_width, line_count * font_height + (theme_cache.line_spacing * line_count - 1));
+					code_hint_minsize = theme_cache.code_hint_style->get_minimum_size() + Size2(static_cast<real_t>(max_width), static_cast<real_t>(line_count * font_height + (theme_cache.line_spacing * line_count - 1)));
 				}
 
 				int lines = MIN(options_count, theme_cache.code_completion_max_lines);
-				const Size2 icon_area_size(row_height, row_height);
+				const Size2 icon_area_size(static_cast<real_t>(row_height), static_cast<real_t>(row_height));
 
-				code_completion_rect.size.width = code_completion_longest_line + theme_cache.code_completion_icon_separation + icon_area_size.width + 2;
+				code_completion_rect.size.width = static_cast<int32_t>(code_completion_longest_line + theme_cache.code_completion_icon_separation + icon_area_size.width + 2);
 				code_completion_rect.size.height = lines * row_height;
 
 				const Point2 caret_pos = get_caret_draw_pos();
-				int total_height = theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height;
-				int min_y = caret_pos.y - row_height;
-				int max_y = caret_pos.y + row_height + total_height;
+				int total_height = static_cast<int>(theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height);
+				int min_y = static_cast<int>(caret_pos.y - row_height);
+				int max_y = static_cast<int>(caret_pos.y + row_height + total_height);
 				if (draw_code_hint) {
 					if (code_hint_draw_below) {
-						max_y += code_hint_minsize.y;
+						max_y = static_cast<int>(max_y + code_hint_minsize.y);
 					} else {
-						min_y -= code_hint_minsize.y;
+						min_y = static_cast<int>(min_y - code_hint_minsize.y);
 					}
 				}
 
@@ -148,42 +148,42 @@ void CodeEdit::_notification(int p_what) {
 				bool should_place_above = !can_fit_completion_below && can_fit_completion_above;
 
 				if (!can_fit_completion_below && !can_fit_completion_above) {
-					const int space_above = caret_pos.y - row_height;
-					const int space_below = get_size().height - caret_pos.y;
+					const int space_above = static_cast<int>(caret_pos.y - row_height);
+					const int space_below = static_cast<int>(get_size().height - caret_pos.y);
 					should_place_above = space_above > space_below;
 
 					// Reduce the line count and recalculate heights to better fit the completion popup.
 					int space_avail;
 					if (should_place_above) {
-						space_avail = space_above - theme_cache.code_completion_style->get_minimum_size().y;
+						space_avail = static_cast<int>(space_above - theme_cache.code_completion_style->get_minimum_size().y);
 					} else {
-						space_avail = space_below - theme_cache.code_completion_style->get_minimum_size().y;
+						space_avail = static_cast<int>(space_below - theme_cache.code_completion_style->get_minimum_size().y);
 					}
 
 					int max_lines_fit = MAX(1, space_avail / row_height);
 					lines = MIN(lines, max_lines_fit);
 					code_completion_rect.size.height = lines * row_height;
-					total_height = theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height;
+					total_height = static_cast<int>(theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height);
 				}
 
 				if (should_place_above) {
-					code_completion_rect.position.y = (caret_pos.y - total_height - row_height) + theme_cache.line_spacing;
+					code_completion_rect.position.y = static_cast<int32_t>((caret_pos.y - total_height - row_height) + theme_cache.line_spacing);
 					if (draw_code_hint && !code_hint_draw_below) {
-						code_completion_rect.position.y -= code_hint_minsize.y;
+						code_completion_rect.position.y = static_cast<int32_t>(code_completion_rect.position.y - code_hint_minsize.y);
 					}
 				} else {
-					code_completion_rect.position.y = caret_pos.y + (theme_cache.line_spacing / 2.0f);
+					code_completion_rect.position.y = static_cast<int32_t>(caret_pos.y + (theme_cache.line_spacing / 2.0f));
 					if (draw_code_hint && code_hint_draw_below) {
-						code_completion_rect.position.y += code_hint_minsize.y;
+						code_completion_rect.position.y = static_cast<int32_t>(code_completion_rect.position.y + code_hint_minsize.y);
 					}
 				}
 
 				const int scroll_width = options_count > theme_cache.code_completion_max_lines ? theme_cache.code_completion_scroll_width : 0;
-				const int code_completion_base_width = theme_cache.font->get_string_size(code_completion_base, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width;
+				const int code_completion_base_width = static_cast<int>(theme_cache.font->get_string_size(code_completion_base, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width);
 				if (caret_pos.x - code_completion_base_width + code_completion_rect.size.width + scroll_width > get_size().width) {
-					code_completion_rect.position.x = get_size().width - code_completion_rect.size.width - scroll_width;
+					code_completion_rect.position.x = static_cast<int32_t>(get_size().width - code_completion_rect.size.width - scroll_width);
 				} else {
-					code_completion_rect.position.x = caret_pos.x - code_completion_base_width;
+					code_completion_rect.position.x = static_cast<int32_t>(caret_pos.x - code_completion_base_width);
 				}
 
 				code_completion_line_ofs = CLAMP((code_completion_force_item_center < 0 ? code_completion_current_selected : code_completion_force_item_center) - lines / 2, 0, options_count - lines);
@@ -210,7 +210,7 @@ void CodeEdit::_notification(int p_what) {
 					AccessibilityServer::get_singleton()->update_set_list_item_level(item, 0);
 					AccessibilityServer::get_singleton()->update_set_list_item_selected(item, i == code_completion_current_selected);
 					AccessibilityServer::get_singleton()->update_set_name(item, code_completion_options[i].display);
-					AccessibilityServer::get_singleton()->update_set_bounds(item, Rect2(code_completion_rect.position.x, code_completion_rect.position.y + row_height * i, code_completion_rect.size.x, row_height));
+					AccessibilityServer::get_singleton()->update_set_bounds(item, Rect2(static_cast<real_t>(code_completion_rect.position.x), static_cast<real_t>(code_completion_rect.position.y + row_height * i), static_cast<real_t>(code_completion_rect.size.x), static_cast<real_t>(row_height)));
 				}
 			} else {
 				AccessibilityServer::get_singleton()->update_set_flag(code_completion_ac_root_element, AccessibilityServerEnums::AccessibilityFlags::FLAG_HIDDEN, true);
@@ -235,22 +235,22 @@ void CodeEdit::_notification(int p_what) {
 				/* Code hint */
 				Size2 code_hint_minsize;
 				if (draw_code_hint) {
-					const int font_height = theme_cache.font->get_height(theme_cache.font_size);
+					const int font_height = static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
 
 					Vector<String> code_hint_lines = code_hint.split("\n");
-					int line_count = code_hint_lines.size();
+					int line_count = static_cast<int>(code_hint_lines.size());
 
 					int max_width = 0;
 					for (int i = 0; i < line_count; i++) {
-						max_width = MAX(max_width, theme_cache.font->get_string_size(code_hint_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
+						max_width = static_cast<int>(MAX(max_width, theme_cache.font->get_string_size(code_hint_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x));
 					}
-					code_hint_minsize = theme_cache.code_hint_style->get_minimum_size() + Size2(max_width, line_count * font_height + (theme_cache.line_spacing * line_count - 1));
+					code_hint_minsize = theme_cache.code_hint_style->get_minimum_size() + Size2(static_cast<real_t>(max_width), static_cast<real_t>(line_count * font_height + (theme_cache.line_spacing * line_count - 1)));
 
-					int offset = theme_cache.font->get_string_size(code_hint_lines[0].substr(0, code_hint_lines[0].find(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x;
+					int offset = static_cast<int>(theme_cache.font->get_string_size(code_hint_lines[0].substr(0, code_hint_lines[0].find(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
 					if (code_hint_xpos == -0xFFFF) {
-						code_hint_xpos = get_caret_draw_pos().x - offset;
+						code_hint_xpos = static_cast<int>(get_caret_draw_pos().x - offset);
 					}
-					Point2 hint_ofs = Vector2(code_hint_xpos, get_caret_draw_pos().y);
+					Point2 hint_ofs = Vector2(static_cast<real_t>(code_hint_xpos), get_caret_draw_pos().y);
 					if (code_hint_draw_below) {
 						hint_ofs.y += theme_cache.line_spacing / 2.0f;
 					} else {
@@ -266,8 +266,8 @@ void CodeEdit::_notification(int p_what) {
 						int begin = 0;
 						int end = 0;
 						if (line.contains(String::chr(0xFFFF))) {
-							begin = theme_cache.font->get_string_size(line.substr(0, line.find(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x;
-							end = theme_cache.font->get_string_size(line.substr(0, line.rfind(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x;
+							begin = static_cast<int>(theme_cache.font->get_string_size(line.substr(0, line.find(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
+							end = static_cast<int>(theme_cache.font->get_string_size(line.substr(0, line.rfind(String::chr(0xFFFF))), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
 						}
 
 						Point2 round_ofs = hint_ofs + theme_cache.code_hint_style->get_offset() + Vector2(0, theme_cache.font->get_ascent(theme_cache.font_size) + font_height * i + yofs);
@@ -275,14 +275,14 @@ void CodeEdit::_notification(int p_what) {
 						theme_cache.font->draw_string(ci, round_ofs, line.remove_char(0xFFFF), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size, theme_cache.code_hint_color);
 						if (end > 0) {
 							// Draw an underline for the currently edited function parameter.
-							const Vector2 b = hint_ofs + theme_cache.code_hint_style->get_offset() + Vector2(begin, font_height + font_height * i + yofs);
-							RS::get_singleton()->canvas_item_add_line(ci, b, b + Vector2(end - begin, 0), theme_cache.code_hint_color, 2);
+							const Vector2 b = hint_ofs + theme_cache.code_hint_style->get_offset() + Vector2(static_cast<real_t>(begin), static_cast<real_t>(font_height + font_height * i + yofs));
+							RS::get_singleton()->canvas_item_add_line(ci, b, b + Vector2(static_cast<real_t>(end - begin), 0), theme_cache.code_hint_color, 2);
 
 							// Draw a translucent text highlight as well.
 							const Rect2 highlight_rect = Rect2(
-									b - Vector2(0, font_height),
-									Vector2(end - begin, font_height));
-							RS::get_singleton()->canvas_item_add_rect(ci, highlight_rect, theme_cache.code_hint_color * Color(1, 1, 1, 0.2));
+									b - Vector2(0, static_cast<real_t>(font_height)),
+									Vector2(static_cast<real_t>(end - begin), static_cast<real_t>(font_height)));
+							RS::get_singleton()->canvas_item_add_rect(ci, highlight_rect, theme_cache.code_hint_color * Color(1, 1, 1, 0.2f));
 						}
 						yofs += theme_cache.line_spacing;
 					}
@@ -290,22 +290,22 @@ void CodeEdit::_notification(int p_what) {
 
 				/* Code completion */
 				if (draw_code_completion) {
-					const int code_completion_options_count = code_completion_options.size();
+					const int code_completion_options_count = static_cast<int>(code_completion_options.size());
 					int lines = MIN(code_completion_options_count, theme_cache.code_completion_max_lines);
-					const Size2 icon_area_size(row_height, row_height);
+					const Size2 icon_area_size(static_cast<real_t>(row_height), static_cast<real_t>(row_height));
 
-					code_completion_rect.size.width = code_completion_longest_line + theme_cache.code_completion_icon_separation + icon_area_size.width + 2;
+					code_completion_rect.size.width = static_cast<int32_t>(code_completion_longest_line + theme_cache.code_completion_icon_separation + icon_area_size.width + 2);
 					code_completion_rect.size.height = lines * row_height;
 
 					const Point2 caret_pos = get_caret_draw_pos();
-					int total_height = theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height;
-					int min_y = caret_pos.y - row_height;
-					int max_y = caret_pos.y + row_height + total_height;
+					int total_height = static_cast<int>(theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height);
+					int min_y = static_cast<int>(caret_pos.y - row_height);
+					int max_y = static_cast<int>(caret_pos.y + row_height + total_height);
 					if (draw_code_hint) {
 						if (code_hint_draw_below) {
-							max_y += code_hint_minsize.y;
+							max_y = static_cast<int>(max_y + code_hint_minsize.y);
 						} else {
-							min_y -= code_hint_minsize.y;
+							min_y = static_cast<int>(min_y - code_hint_minsize.y);
 						}
 					}
 
@@ -315,56 +315,56 @@ void CodeEdit::_notification(int p_what) {
 					bool should_place_above = !can_fit_completion_below && can_fit_completion_above;
 
 					if (!can_fit_completion_below && !can_fit_completion_above) {
-						const int space_above = caret_pos.y - row_height;
-						const int space_below = get_size().height - caret_pos.y;
+						const int space_above = static_cast<int>(caret_pos.y - row_height);
+						const int space_below = static_cast<int>(get_size().height - caret_pos.y);
 						should_place_above = space_above > space_below;
 
 						// Reduce the line count and recalculate heights to better fit the completion popup.
 						int space_avail;
 						if (should_place_above) {
-							space_avail = space_above - theme_cache.code_completion_style->get_minimum_size().y;
+							space_avail = static_cast<int>(space_above - theme_cache.code_completion_style->get_minimum_size().y);
 						} else {
-							space_avail = space_below - theme_cache.code_completion_style->get_minimum_size().y;
+							space_avail = static_cast<int>(space_below - theme_cache.code_completion_style->get_minimum_size().y);
 						}
 
 						int max_lines_fit = MAX(1, space_avail / row_height);
 						lines = MIN(lines, max_lines_fit);
 						code_completion_rect.size.height = lines * row_height;
-						total_height = theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height;
+						total_height = static_cast<int>(theme_cache.code_completion_style->get_minimum_size().y + code_completion_rect.size.height);
 					}
 
 					if (should_place_above) {
-						code_completion_rect.position.y = (caret_pos.y - total_height - row_height) + theme_cache.line_spacing;
+						code_completion_rect.position.y = static_cast<int32_t>((caret_pos.y - total_height - row_height) + theme_cache.line_spacing);
 						if (draw_code_hint && !code_hint_draw_below) {
-							code_completion_rect.position.y -= code_hint_minsize.y;
+							code_completion_rect.position.y = static_cast<int32_t>(code_completion_rect.position.y - code_hint_minsize.y);
 						}
 					} else {
-						code_completion_rect.position.y = caret_pos.y + (theme_cache.line_spacing / 2.0f);
+						code_completion_rect.position.y = static_cast<int32_t>(caret_pos.y + (theme_cache.line_spacing / 2.0f));
 						if (draw_code_hint && code_hint_draw_below) {
-							code_completion_rect.position.y += code_hint_minsize.y;
+							code_completion_rect.position.y = static_cast<int32_t>(code_completion_rect.position.y + code_hint_minsize.y);
 						}
 					}
 
 					const int scroll_width = code_completion_options_count > theme_cache.code_completion_max_lines ? theme_cache.code_completion_scroll_width : 0;
-					const int code_completion_base_width = theme_cache.font->get_string_size(code_completion_base, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width;
+					const int code_completion_base_width = static_cast<int>(theme_cache.font->get_string_size(code_completion_base, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width);
 					if (caret_pos.x - code_completion_base_width + code_completion_rect.size.width + scroll_width > get_size().width) {
-						code_completion_rect.position.x = get_size().width - code_completion_rect.size.width - scroll_width;
+						code_completion_rect.position.x = static_cast<int32_t>(get_size().width - code_completion_rect.size.width - scroll_width);
 					} else {
-						code_completion_rect.position.x = caret_pos.x - code_completion_base_width;
+						code_completion_rect.position.x = static_cast<int32_t>(caret_pos.x - code_completion_base_width);
 					}
 
 					code_completion_rect.position.x = MAX(0, code_completion_rect.position.x);
 
-					theme_cache.code_completion_style->draw(ci, Rect2(code_completion_rect.position - theme_cache.code_completion_style->get_offset(), code_completion_rect.size + theme_cache.code_completion_style->get_minimum_size() + Size2(scroll_width, 0)));
+					theme_cache.code_completion_style->draw(ci, Rect2(code_completion_rect.position - theme_cache.code_completion_style->get_offset(), code_completion_rect.size + theme_cache.code_completion_style->get_minimum_size() + Size2(static_cast<real_t>(scroll_width), 0)));
 					if (theme_cache.code_completion_background_color.a > 0.01) {
-						RenderingServer::get_singleton()->canvas_item_add_rect(ci, Rect2(code_completion_rect.position, code_completion_rect.size + Size2(scroll_width, 0)), theme_cache.code_completion_background_color);
+						RenderingServer::get_singleton()->canvas_item_add_rect(ci, Rect2(code_completion_rect.position, code_completion_rect.size + Size2(static_cast<real_t>(scroll_width), 0)), theme_cache.code_completion_background_color);
 					}
 
-					code_completion_scroll_rect.position = code_completion_rect.position + Vector2(code_completion_rect.size.width, 0);
-					code_completion_scroll_rect.size = Vector2(scroll_width, code_completion_rect.size.height);
+					code_completion_scroll_rect.position = code_completion_rect.position + Vector2(static_cast<real_t>(code_completion_rect.size.width), 0);
+					code_completion_scroll_rect.size = Vector2(static_cast<real_t>(scroll_width), static_cast<real_t>(code_completion_rect.size.height));
 
 					code_completion_line_ofs = CLAMP((code_completion_force_item_center < 0 ? code_completion_current_selected : code_completion_force_item_center) - lines / 2, 0, code_completion_options_count - lines);
-					RenderingServer::get_singleton()->canvas_item_add_rect(ci, Rect2(Point2(code_completion_rect.position.x, code_completion_rect.position.y + (code_completion_current_selected - code_completion_line_ofs) * row_height), Size2(code_completion_rect.size.width, row_height)), theme_cache.code_completion_selected_color);
+					RenderingServer::get_singleton()->canvas_item_add_rect(ci, Rect2(Point2(static_cast<real_t>(code_completion_rect.position.x), static_cast<real_t>(code_completion_rect.position.y + (code_completion_current_selected - code_completion_line_ofs) * row_height)), Size2(static_cast<real_t>(code_completion_rect.size.width), static_cast<real_t>(row_height))), theme_cache.code_completion_selected_color);
 
 					const String &lang = _get_locale();
 					for (int i = 0; i < lines; i++) {
@@ -375,14 +375,14 @@ void CodeEdit::_notification(int p_what) {
 						tl.instantiate();
 						tl->add_string(code_completion_options[l].display, theme_cache.font, theme_cache.font_size, lang);
 
-						int yofs = (row_height - tl->get_size().y) / 2;
-						Point2 title_pos(code_completion_rect.position.x, code_completion_rect.position.y + i * row_height + yofs);
+						int yofs = static_cast<int>((row_height - tl->get_size().y) / 2);
+						Point2 title_pos(static_cast<real_t>(code_completion_rect.position.x), static_cast<real_t>(code_completion_rect.position.y + i * row_height + yofs));
 
 						/* Draw completion icon if it is valid. */
 						const Ref<Texture2D> &icon = code_completion_options[l].icon;
-						Rect2 icon_area(code_completion_rect.position.x, code_completion_rect.position.y + i * row_height, icon_area_size.width, icon_area_size.height);
+						Rect2 icon_area(static_cast<real_t>(code_completion_rect.position.x), static_cast<real_t>(code_completion_rect.position.y + i * row_height), icon_area_size.width, icon_area_size.height);
 						if (icon.is_valid()) {
-							Size2 icon_size = icon_area.size * 0.7;
+							Size2 icon_size = icon_area.size * real_t(0.7);
 							icon->draw_rect(ci, Rect2(icon_area.position + (icon_area.size - icon_size) / 2, icon_size));
 						}
 						title_pos.x = icon_area.position.x + icon_area.size.width + theme_cache.code_completion_icon_separation;
@@ -390,7 +390,7 @@ void CodeEdit::_notification(int p_what) {
 						tl->set_width(code_completion_rect.size.width - (icon_area_size.x + theme_cache.code_completion_icon_separation));
 						if (rtl) {
 							if (code_completion_options[l].default_value.get_type() == Variant::COLOR) {
-								RS::get_singleton()->canvas_item_add_rect(ci, Rect2(Point2(code_completion_rect.position.x, icon_area.position.y), icon_area_size), (Color)code_completion_options[l].default_value);
+								RS::get_singleton()->canvas_item_add_rect(ci, Rect2(Point2(static_cast<real_t>(code_completion_rect.position.x), icon_area.position.y), icon_area_size), (Color)code_completion_options[l].default_value);
 							}
 							tl->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_RIGHT);
 						} else {
@@ -406,14 +406,14 @@ void CodeEdit::_notification(int p_what) {
 							tl->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_LEFT);
 						}
 
-						Point2 match_pos = Point2(code_completion_rect.position.x + icon_area_size.x + theme_cache.code_completion_icon_separation, code_completion_rect.position.y + i * row_height);
+						Point2 match_pos = Point2(code_completion_rect.position.x + icon_area_size.x + theme_cache.code_completion_icon_separation, static_cast<real_t>(code_completion_rect.position.y + i * row_height));
 
 						for (int j = 0; j < code_completion_options[l].matches.size(); j++) {
 							Pair<int, int> match_segment = code_completion_options[l].matches[j];
-							int match_offset = theme_cache.font->get_string_size(code_completion_options[l].display.substr(0, match_segment.first), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width;
-							int match_len = theme_cache.font->get_string_size(code_completion_options[l].display.substr(match_segment.first, match_segment.second), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width;
+							int match_offset = static_cast<int>(theme_cache.font->get_string_size(code_completion_options[l].display.substr(0, match_segment.first), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width);
+							int match_len = static_cast<int>(theme_cache.font->get_string_size(code_completion_options[l].display.substr(match_segment.first, match_segment.second), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width);
 
-							RS::get_singleton()->canvas_item_add_rect(ci, Rect2(match_pos + Point2(match_offset, 0), Size2(match_len, row_height)), theme_cache.code_completion_existing_color);
+							RS::get_singleton()->canvas_item_add_rect(ci, Rect2(match_pos + Point2(static_cast<real_t>(match_offset), 0), Size2(static_cast<real_t>(match_len), static_cast<real_t>(row_height))), theme_cache.code_completion_existing_color);
 						}
 						tl->draw(ci, title_pos, code_completion_options[l].font_color);
 					}
@@ -424,7 +424,7 @@ void CodeEdit::_notification(int p_what) {
 
 						float r = (float)theme_cache.code_completion_max_lines / code_completion_options_count;
 						float o = (float)code_completion_line_ofs / code_completion_options_count;
-						RS::get_singleton()->canvas_item_add_rect(ci, Rect2(code_completion_rect.position.x + code_completion_rect.size.width, code_completion_rect.position.y + o * code_completion_rect.size.y, scroll_width, code_completion_rect.size.y * r), scroll_color);
+						RS::get_singleton()->canvas_item_add_rect(ci, Rect2(static_cast<real_t>(code_completion_rect.position.x + code_completion_rect.size.width), code_completion_rect.position.y + o * code_completion_rect.size.y, static_cast<real_t>(scroll_width), code_completion_rect.size.y * r), scroll_color);
 					}
 				}
 			}
@@ -450,19 +450,19 @@ void CodeEdit::_draw_guidelines() {
 	const bool rtl = is_layout_rtl();
 
 	Ref<StyleBox> style = is_editable() ? theme_cache.style_normal : theme_cache.style_readonly;
-	const int xmargin_beg = style->get_margin(SIDE_LEFT) + get_total_gutter_width();
-	const int xmargin_end = size.width - style->get_margin(SIDE_RIGHT) - (is_drawing_minimap() ? get_minimap_width() : 0);
+	const int xmargin_beg = static_cast<int>(style->get_margin(SIDE_LEFT) + get_total_gutter_width());
+	const int xmargin_end = static_cast<int>(size.width - style->get_margin(SIDE_RIGHT) - (is_drawing_minimap() ? get_minimap_width() : 0));
 
 	for (int i = 0; i < line_length_guideline_columns.size(); i++) {
-		const int column_pos = theme_cache.font->get_string_size(String("0").repeat((int)line_length_guideline_columns[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x;
+		const int column_pos = static_cast<int>(theme_cache.font->get_string_size(String("0").repeat(static_cast<int>(line_length_guideline_columns[i])), HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).x);
 		const int xoffset = xmargin_beg + column_pos - get_h_scroll();
 		if (xoffset > xmargin_beg && xoffset < xmargin_end) {
-			Color guideline_color = (i == 0) ? theme_cache.line_length_guideline_color : theme_cache.line_length_guideline_color * Color(1, 1, 1, 0.6);
+			Color guideline_color = (i == 0) ? theme_cache.line_length_guideline_color : theme_cache.line_length_guideline_color * Color(1, 1, 1, 0.6f);
 			if (rtl) {
 				RenderingServer::get_singleton()->canvas_item_add_line(ci, Point2(size.width - xoffset, 0), Point2(size.width - xoffset, size.height), guideline_color);
 				continue;
 			}
-			RenderingServer::get_singleton()->canvas_item_add_line(ci, Point2(xoffset, 0), Point2(xoffset, size.height), guideline_color);
+			RenderingServer::get_singleton()->canvas_item_add_line(ci, Point2(static_cast<real_t>(xoffset), 0), Point2(static_cast<real_t>(xoffset), size.height), guideline_color);
 		}
 	}
 }
@@ -480,7 +480,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 						code_completion_force_item_center = code_completion_current_selected;
 					}
 
-					code_completion_current_selected = CLAMP(code_completion_line_ofs + (touch_pos.y - code_completion_rect.position.y) / get_line_height(), 0, code_completion_options.size() - 1);
+					code_completion_current_selected = static_cast<int>(CLAMP(code_completion_line_ofs + (touch_pos.y - code_completion_rect.position.y) / get_line_height(), 0, code_completion_options.size() - 1));
 					code_completion_pan_offset = 0.0f;
 					if (touch->is_double_tap()) {
 						confirm_code_completion();
@@ -598,7 +598,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 						code_completion_force_item_center = code_completion_current_selected;
 					}
 
-					code_completion_current_selected = CLAMP(code_completion_line_ofs + (mb->get_position().y - code_completion_rect.position.y) / get_line_height(), 0, code_completion_options.size() - 1);
+					code_completion_current_selected = static_cast<int>(CLAMP(code_completion_line_ofs + (mb->get_position().y - code_completion_rect.position.y) / get_line_height(), 0, code_completion_options.size() - 1));
 					code_completion_pan_offset = 0.0f;
 					if (mb->is_double_click()) {
 						confirm_code_completion();
@@ -637,7 +637,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 		if (mb->is_pressed()) {
 			Vector2i mpos = mb->get_position();
 			if (is_layout_rtl()) {
-				mpos.x = get_size().x - mpos.x;
+				mpos.x = static_cast<int32_t>(get_size().x - mpos.x);
 			}
 
 			Point2i pos = get_line_column_at_pos(mpos, false);
@@ -662,7 +662,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 				if (mb->is_command_or_control_pressed() && !symbol_lookup_word.is_empty()) {
 					Vector2i mpos = mb->get_position();
 					if (is_layout_rtl()) {
-						mpos.x = get_size().x - mpos.x;
+						mpos.x = static_cast<int32_t>(get_size().x - mpos.x);
 					}
 
 					Point2i pos = get_line_column_at_pos(mpos, false, false);
@@ -682,7 +682,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 	if (mm.is_valid() && event_device_id != InputEvent::DEVICE_ID_EMULATION) {
 		Vector2i mpos = mm->get_position();
 		if (is_layout_rtl()) {
-			mpos.x = get_size().x - mpos.x;
+			mpos.x = static_cast<int32_t>(get_size().x - mpos.x);
 		}
 
 		if (symbol_lookup_on_click_enabled) {
@@ -714,7 +714,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 		}
 
 		if (is_code_completion_scroll_pressed) {
-			_update_scroll_selected_line(mpos.y);
+			_update_scroll_selected_line(static_cast<float>(mpos.y));
 			accept_event();
 			queue_accessibility_update();
 			queue_redraw();
@@ -782,7 +782,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 			if (code_completion_current_selected > 0) {
 				code_completion_current_selected--;
 			} else {
-				code_completion_current_selected = code_completion_options.size() - 1;
+				code_completion_current_selected = static_cast<int>(code_completion_options.size() - 1);
 			}
 			code_completion_force_item_center = -1;
 			code_completion_pan_offset = 0.0f;
@@ -814,7 +814,7 @@ void CodeEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 			return;
 		}
 		if (k->is_action("ui_page_down", true)) {
-			code_completion_current_selected = MIN(code_completion_options.size() - 1, code_completion_current_selected + theme_cache.code_completion_max_lines);
+			code_completion_current_selected = static_cast<int>(MIN(code_completion_options.size() - 1, code_completion_current_selected + theme_cache.code_completion_max_lines));
 			code_completion_force_item_center = -1;
 			code_completion_pan_offset = 0.0f;
 			queue_accessibility_update();
@@ -1599,15 +1599,15 @@ void CodeEdit::_main_gutter_draw_callback(int p_line, int, const Rect2 &p_region
 		bool shift_pressed = Input::get_singleton()->is_key_pressed(Key::SHIFT);
 
 		if (breakpointed || (hovering && !is_dragging_cursor() && !shift_pressed)) {
-			int padding = p_region.size.x / 6;
+			int padding = static_cast<int>(p_region.size.x / 6);
 
 			Color use_color = theme_cache.breakpoint_color;
 			if (hovering && !shift_pressed) {
-				use_color = breakpointed ? use_color.lightened(0.3) : use_color.darkened(0.5);
+				use_color = breakpointed ? use_color.lightened(0.3f) : use_color.darkened(0.5);
 			}
 			Rect2 icon_region = p_region;
-			icon_region.position += Point2(padding, padding);
-			icon_region.size -= Point2(padding, padding) * 2;
+			icon_region.position += Point2(static_cast<real_t>(padding), static_cast<real_t>(padding));
+			icon_region.size -= Point2(static_cast<real_t>(padding), static_cast<real_t>(padding)) * 2;
 			theme_cache.breakpoint_icon->draw_rect(ci, icon_region, false, use_color);
 		}
 	}
@@ -1617,27 +1617,27 @@ void CodeEdit::_main_gutter_draw_callback(int p_line, int, const Rect2 &p_region
 		bool shift_pressed = Input::get_singleton()->is_key_pressed(Key::SHIFT);
 
 		if (bookmarked || (hovering && !is_dragging_cursor() && shift_pressed)) {
-			int horizontal_padding = p_region.size.x / (_is_bookmark_only() ? 8 : 2);
-			int vertical_padding = p_region.size.y / 4;
+			int horizontal_padding = static_cast<int>(p_region.size.x / (_is_bookmark_only() ? 8 : 2));
+			int vertical_padding = static_cast<int>(p_region.size.y / 4);
 
 			Color use_color = theme_cache.bookmark_color;
 			if (hovering && shift_pressed) {
-				use_color = bookmarked ? use_color.lightened(0.3) : use_color.darkened(0.5);
+				use_color = bookmarked ? use_color.lightened(0.3f) : use_color.darkened(0.5);
 			}
 			Rect2 icon_region = p_region;
-			icon_region.position += Point2(horizontal_padding, 0);
-			icon_region.size -= Point2(horizontal_padding * 1.1, vertical_padding);
+			icon_region.position += Point2(static_cast<real_t>(horizontal_padding), 0);
+			icon_region.size -= Point2(static_cast<real_t>(horizontal_padding * 1.1), static_cast<real_t>(vertical_padding));
 			theme_cache.bookmark_icon->draw_rect(ci, icon_region, false, use_color);
 		}
 	}
 
 	if (draw_executing_lines && is_line_executing(p_line) && theme_cache.executing_line_icon.is_valid()) {
-		int horizontal_padding = p_region.size.x / 10;
-		int vertical_padding = p_region.size.y / 4;
+		int horizontal_padding = static_cast<int>(p_region.size.x / 10);
+		int vertical_padding = static_cast<int>(p_region.size.y / 4);
 
 		Rect2 icon_region = p_region;
-		icon_region.position += Point2(horizontal_padding, vertical_padding);
-		icon_region.size -= Point2(horizontal_padding, vertical_padding) * 2;
+		icon_region.position += Point2(static_cast<real_t>(horizontal_padding), static_cast<real_t>(vertical_padding));
+		icon_region.size -= Point2(static_cast<real_t>(horizontal_padding), static_cast<real_t>(vertical_padding)) * 2;
 		theme_cache.executing_line_icon->draw_rect(ci, icon_region, false, theme_cache.executing_line_color);
 	}
 }
@@ -1767,7 +1767,7 @@ void CodeEdit::set_line_numbers_min_digits(int p_count) {
 	}
 	line_numbers_min_digits = p_count;
 
-	int digits = MAX(line_numbers_min_digits, std::log10(get_line_count()) + 1);
+	int digits = static_cast<int>(MAX(line_numbers_min_digits, std::log10(get_line_count()) + 1));
 	if (digits == line_number_digits) {
 		return;
 	}
@@ -1807,7 +1807,7 @@ void CodeEdit::_line_number_draw_callback(int p_line, int, const Rect2 &p_region
 
 	Size2 text_size = TS->shaped_text_get_size(text_rid);
 	Point2 ofs = p_region.get_center() - text_size / 2;
-	ofs.y += TS->shaped_text_get_ascent(text_rid);
+	ofs.y = static_cast<real_t>(ofs.y + TS->shaped_text_get_ascent(text_rid));
 
 	if (rtl) {
 		ofs.x = p_region.get_end().x - text_size.width;
@@ -1832,7 +1832,7 @@ void CodeEdit::_clear_line_number_text_cache() {
 
 void CodeEdit::_update_line_number_gutter_width() {
 	int width_in_chars = line_number_digits + (!is_drawing_fold_gutter() ? 1 : 0); // Extra padding if there is no fold gutter.
-	set_gutter_width(line_number_gutter, width_in_chars * theme_cache.font->get_char_size('0', theme_cache.font_size).width);
+	set_gutter_width(line_number_gutter, static_cast<int>(width_in_chars * theme_cache.font->get_char_size('0', theme_cache.font_size).width));
 }
 
 /* Fold Gutter */
@@ -1853,11 +1853,11 @@ void CodeEdit::_fold_gutter_draw_callback(int p_line, int, Rect2 p_region) {
 	set_line_gutter_clickable(p_line, fold_gutter, true);
 	RID ci = get_text_canvas_item();
 
-	int horizontal_padding = p_region.size.x / 10;
-	int vertical_padding = p_region.size.y / 6;
+	int horizontal_padding = static_cast<int>(p_region.size.x / 10);
+	int vertical_padding = static_cast<int>(p_region.size.y / 6);
 
-	p_region.position += Point2(horizontal_padding, vertical_padding);
-	p_region.size -= Point2(horizontal_padding, vertical_padding) * 2;
+	p_region.position += Point2(static_cast<real_t>(horizontal_padding), static_cast<real_t>(vertical_padding));
+	p_region.size -= Point2(static_cast<real_t>(horizontal_padding), static_cast<real_t>(vertical_padding)) * 2;
 
 	bool can_fold = can_fold_line(p_line);
 
@@ -1931,7 +1931,7 @@ bool CodeEdit::can_fold_line(int p_line) const {
 			return false;
 		}
 
-		int delimiter_end_line = get_delimiter_end_position(p_line, get_line(p_line).size() - 1).y;
+		int delimiter_end_line = static_cast<int>(get_delimiter_end_position(p_line, get_line(p_line).size() - 1).y);
 		/* No end line, therefore we have a multiline region over the rest of the file. */
 		if (delimiter_end_line == -1) {
 			return true;
@@ -1993,7 +1993,7 @@ bool CodeEdit::_fold_line(int p_line) {
 	int in_string = (in_comment == -1) ? is_in_string(p_line) : -1;
 	if (!is_line_code_region_start(p_line)) {
 		if (in_string != -1 || in_comment != -1) {
-			end_line = get_delimiter_end_position(p_line, get_line(p_line).size() - 1).y;
+			end_line = static_cast<int>(get_delimiter_end_position(p_line, get_line(p_line).size() - 1).y);
 			// End line is the same therefore we have a block of single line delimiters.
 			if (end_line == p_line) {
 				for (int i = p_line + 1; i <= line_count; i++) {
@@ -2328,13 +2328,13 @@ Point2 CodeEdit::get_delimiter_start_position(int p_line, int p_column) const {
 			break;
 		}
 		in_region = E.value != -1;
-		start_position.x = in_region ? E.key : -1;
+		start_position.x = static_cast<real_t>(in_region ? E.key : -1);
 	}
 
 	/* Region was found on this line and is not a multiline continuation. */
 	int line_length = get_line(p_line).length();
 	if (start_position.x != -1 && line_length > 0 && start_position.x != line_length + 1) {
-		start_position.y = p_line;
+		start_position.y = static_cast<real_t>(p_line);
 		return start_position;
 	}
 
@@ -2348,8 +2348,8 @@ Point2 CodeEdit::get_delimiter_start_position(int p_line, int p_column) const {
 		if (delimiter_cache[i].size() < 1) {
 			continue;
 		}
-		start_position.y = i;
-		start_position.x = delimiter_cache[i].back()->key();
+		start_position.y = static_cast<real_t>(i);
+		start_position.x = static_cast<real_t>(delimiter_cache[i].back()->key());
 
 		/* Make sure it's not a multiline continuation. */
 		line_length = get_line(i).length();
@@ -2375,7 +2375,7 @@ Point2 CodeEdit::get_delimiter_end_position(int p_line, int p_column) const {
 
 	/* Check the keys for this line. */
 	for (const KeyValue<int, int> &E : delimiter_cache[p_line]) {
-		end_position.x = (E.value == -1) ? E.key : -1;
+		end_position.x = static_cast<real_t>((E.value == -1) ? E.key : -1);
 		if (E.key > p_column) {
 			break;
 		}
@@ -2384,7 +2384,7 @@ Point2 CodeEdit::get_delimiter_end_position(int p_line, int p_column) const {
 
 	/* Region was found on this line and is not a multiline continuation. */
 	if (region != -1 && end_position.x != -1 && (delimiters[region].line_only || end_position.x != get_line(p_line).length() + 1)) {
-		end_position.y = p_line;
+		end_position.y = static_cast<real_t>(p_line);
 		return end_position;
 	}
 
@@ -2399,11 +2399,11 @@ Point2 CodeEdit::get_delimiter_end_position(int p_line, int p_column) const {
 		if (delimiter_cache[i].size() < 1 || delimiter_cache[i].front()->value() != -1) {
 			continue;
 		}
-		end_position.x = delimiter_cache[i].front()->key();
+		end_position.x = static_cast<real_t>(delimiter_cache[i].front()->key());
 
 		/* Make sure it's not a multiline continuation. */
 		if (get_line(i).length() > 0 && end_position.x != get_line(i).length() + 1) {
-			end_position.y = i;
+			end_position.y = static_cast<real_t>(i);
 			break;
 		}
 		end_position.x = -1;
@@ -2548,7 +2548,7 @@ TypedArray<Dictionary> CodeEdit::get_code_completion_options() const {
 	}
 
 	TypedArray<Dictionary> completion_options;
-	completion_options.resize(code_completion_options.size());
+	completion_options.resize(static_cast<int>(code_completion_options.size()));
 	for (int i = 0; i < code_completion_options.size(); i++) {
 		Dictionary option;
 		option["kind"] = code_completion_options[i].kind;
@@ -2630,8 +2630,8 @@ void CodeEdit::confirm_code_completion(bool p_replace) {
 				Point2 string_end = get_delimiter_end_position(caret_line, caret_col);
 				if (string_end.x != -1) {
 					merge_text = false;
-					caret_remove_line = string_end.y;
-					caret_col = string_end.x - 1;
+					caret_remove_line = static_cast<int>(string_end.y);
+					caret_col = static_cast<int>(string_end.x - 1);
 				}
 			}
 
@@ -2791,10 +2791,10 @@ String CodeEdit::get_lookup_word(int p_line, int p_column) const {
 		// Return the string in case it is a path.
 		Point2 start_pos = get_delimiter_start_position(p_line, p_column);
 		Point2 end_pos = get_delimiter_end_position(p_line, p_column);
-		int start_line = start_pos.y;
-		int start_column = start_pos.x;
-		int end_line = end_pos.y;
-		int end_column = end_pos.x;
+		int start_line = static_cast<int>(start_pos.y);
+		int start_column = static_cast<int>(start_pos.x);
+		int end_line = static_cast<int>(end_pos.y);
+		int end_column = static_cast<int>(end_pos.x);
 		if (start_line == end_line && start_column >= 0 && end_column >= 0) {
 			return get_line(start_line).substr(start_column, end_column - start_column - 1);
 		}
@@ -3468,7 +3468,7 @@ void CodeEdit::_update_code_region_tags() {
 	}
 
 	// A shorter delimiter has higher priority.
-	for (int i = delimiters.size() - 1; i >= 0; i--) {
+	for (int i = static_cast<int>(delimiters.size() - 1); i >= 0; i--) {
 		if (delimiters[i].type != DelimiterType::TYPE_COMMENT) {
 			continue;
 		}
@@ -3782,7 +3782,7 @@ void CodeEdit::_set_delimiters(const TypedArray<String> &p_delimiters, Delimiter
 }
 
 void CodeEdit::_clear_delimiters(DelimiterType p_type) {
-	for (int i = delimiters.size() - 1; i >= 0; i--) {
+	for (int i = static_cast<int>(delimiters.size() - 1); i >= 0; i--) {
 		if (delimiters[i].type == p_type) {
 			delimiters.remove_at(i);
 		}
@@ -3920,7 +3920,7 @@ void CodeEdit::_filter_code_completion_candidates_impl() {
 			}
 
 			if (theme_cache.font.is_valid()) {
-				max_width = MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset);
+				max_width = static_cast<int>(MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset));
 			}
 			code_completion_options_new.push_back(option);
 		}
@@ -3958,7 +3958,7 @@ void CodeEdit::_filter_code_completion_candidates_impl() {
 	int first_quote_col = -1;
 	if (in_string != -1) {
 		Point2 string_start_pos = get_delimiter_start_position(caret_line, caret_column);
-		first_quote_col = (string_start_pos.y == caret_line) ? string_start_pos.x : -1;
+		first_quote_col = static_cast<int>((string_start_pos.y == caret_line) ? string_start_pos.x : -1);
 	} else if (caret_column > 0) {
 		if (is_in_string(caret_line, caret_column - 1) != -1) {
 			first_quote_col = caret_column - 1;
@@ -4054,7 +4054,7 @@ void CodeEdit::_filter_code_completion_candidates_impl() {
 			code_completion_options_new.push_back(option);
 
 			if (theme_cache.font.is_valid()) {
-				max_width = MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset);
+				max_width = static_cast<int>(MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset));
 			}
 			continue;
 		}
@@ -4131,7 +4131,7 @@ void CodeEdit::_filter_code_completion_candidates_impl() {
 
 			code_completion_options_new.push_back(option);
 			if (theme_cache.font.is_valid()) {
-				max_width = MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset);
+				max_width = static_cast<int>(MAX(max_width, theme_cache.font->get_string_size(option.display, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + offset));
 			}
 		}
 	}
@@ -4216,7 +4216,7 @@ void CodeEdit::_text_changed() {
 	}
 
 	int lc = get_line_count();
-	int new_line_number_digits = MAX(line_numbers_min_digits, std::log10(lc) + 1);
+	int new_line_number_digits = static_cast<int>(MAX(line_numbers_min_digits, std::log10(lc) + 1));
 	if (line_number_digits != new_line_number_digits) {
 		_clear_line_number_text_cache();
 	}
