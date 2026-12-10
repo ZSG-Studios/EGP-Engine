@@ -559,6 +559,9 @@ Files extracted from upstream source:
 - `scripts/pnglibconf.h.prebuilt` as `pnglibconf.h`
 - `LICENSE`
 
+Patches:
+
+- `0001-plte-identical-branches.patch` (EGP: GCC warning set, see the commit)
 
 ## libtheora
 

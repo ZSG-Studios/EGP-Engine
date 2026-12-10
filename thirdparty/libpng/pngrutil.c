@@ -1077,10 +1077,7 @@ png_handle_PLTE(png_structrp png_ptr, png_inforp info_ptr, png_uint_32 length)
       png_chunk_benign_error(png_ptr, errmsg);
    }
 
-   /* Because PNG_UNUSED(errmsg) does not work if all the uses are compiled out
-    * (this does happen).
-    */
-   return errmsg != NULL ? handled_error : handled_error;
+   return handled_error;
 }
 
 /* On read the IDAT chunk is always handled specially, even if marked for
