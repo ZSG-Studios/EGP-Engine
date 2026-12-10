@@ -65,12 +65,12 @@ static int cull_box(TManager &p_bvh, const Vector3 &p_position, int **r_results,
 }
 
 // Walks the tree from the root. Every child id must name a node in the pool whose parent is the node that holds it,
-// and the walk must reach every node in use.
+// and the walk must reach every node in use. Returns false when the root id is outside the pool, so the caller stops.
 template <typename TStateTree>
-static void check_tree_links(TStateTree &p_tree) {
+static bool check_tree_links(TStateTree &p_tree) {
 	const uint32_t reserved = p_tree._nodes.reserved_size();
 	const uint32_t root = p_tree._root_node_id[0];
-	REQUIRE_OR_RETURN(root < reserved, "The root id is in the pool.");
+	REQUIRE_OR_RETURN_VALUE(root < reserved, "The root id is in the pool.", false);
 	CHECK(p_tree._nodes[root].parent_id == BVHCommon::INVALID);
 	uint32_t bad_links = 0;
 	uint32_t visited = 0;
@@ -95,6 +95,7 @@ static void check_tree_links(TStateTree &p_tree) {
 	}
 	CHECK(bad_links == 0);
 	CHECK(visited == p_tree._nodes.used_size());
+	return true;
 }
 
 TEST_CASE("[BVH] state_restore returns the tree to the state state_save took") {
@@ -161,7 +162,9 @@ TEST_CASE("[BVH] A tree with more than 65536 nodes keeps every parent and child 
 	uint32_t tick = 0;
 	bvh.state_save(tree, changed_items, tick);
 	REQUIRE_OR_RETURN(tree._nodes.used_size() > 65536u, "The tree has the expected number of nodes.");
-	check_tree_links(tree);
+	if (!check_tree_links(tree)) {
+		return;
+	}
 
 	// The last items added are found where they were placed.
 	int *results[4] = {};
@@ -193,7 +196,9 @@ TEST_CASE("[BVH] Leaves of two items split and keep every item findable") {
 	bvh.state_save(tree, changed_items, tick);
 	// Two items per leaf: 64 items need at least 32 leaves under internal nodes.
 	REQUIRE_OR_RETURN(tree._nodes.used_size() >= 63u, "The tree has the expected number of nodes.");
-	check_tree_links(tree);
+	if (!check_tree_links(tree)) {
+		return;
+	}
 
 	int *results[4] = {};
 	for (int i = 0; i < ITEM_COUNT; i++) {

@@ -95,8 +95,21 @@
 
 // Provide aliases to conform with Godot naming conventions (see error macros).
 #define TEST_COND(cond, ...) DOCTEST_CHECK_FALSE_MESSAGE(cond, __VA_ARGS__)
-#define TEST_FAIL(cond, ...) DOCTEST_FAIL(cond, __VA_ARGS__)
-#define TEST_FAIL_COND(cond, ...) DOCTEST_REQUIRE_FALSE_MESSAGE(cond, __VA_ARGS__)
+// EGP: TEST_FAIL and TEST_FAIL_COND were a FAIL and a REQUIRE_FALSE, which do not stop a test in this build (see
+// above). TEST_FAIL_COND_OR_RETURN(condition, message...) records the same failure when condition is true, then
+// returns from the enclosing function; TEST_FAIL_COND_OR_RETURN_VALUE(condition, value, message...) returns value. The
+// message is only built for a failure, so it must not use what the condition rejects (a null pointer, for example).
+#define EGP_TEST_FAIL_COND_IMPL(m_condition, m_return_statement, ...) \
+	do { \
+		const bool egp_test_fail_cond = static_cast<bool>(m_condition); \
+		INFO("Condition: " #m_condition); \
+		DOCTEST_REQUIRE_FALSE_MESSAGE(egp_test_fail_cond, __VA_ARGS__); \
+		if (egp_test_fail_cond) { \
+			m_return_statement; \
+		} \
+	} while (false)
+#define TEST_FAIL_COND_OR_RETURN(m_condition, ...) EGP_TEST_FAIL_COND_IMPL(m_condition, return, __VA_ARGS__)
+#define TEST_FAIL_COND_OR_RETURN_VALUE(m_condition, m_value, ...) EGP_TEST_FAIL_COND_IMPL(m_condition, return m_value, __VA_ARGS__)
 #define TEST_FAIL_COND_WARN(cond, ...) DOCTEST_WARN_FALSE_MESSAGE(cond, __VA_ARGS__)
 
 // Temporarily disable error prints to test failure paths.

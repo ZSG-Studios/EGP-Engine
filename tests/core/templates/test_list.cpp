@@ -310,14 +310,15 @@ TEST_CASE("[List] Move before") {
 	CHECK(list.front()->next()->get() == n[3]->get());
 }
 
+// Returns false when a list ends before its size says, so the caller stops.
 template <typename T>
-static void compare_lists(const List<T> &p_result, const List<T> &p_expected) {
+static bool compare_lists(const List<T> &p_result, const List<T> &p_expected) {
 	CHECK_EQ(p_result.size(), p_expected.size());
 	const typename List<T>::Element *result_it = p_result.front();
 	const typename List<T>::Element *expected_it = p_expected.front();
 	for (int i = 0; i < p_result.size(); i++) {
-		REQUIRE_OR_RETURN(result_it, "The iterator is valid.");
-		REQUIRE_OR_RETURN(expected_it, "The iterator is valid.");
+		REQUIRE_OR_RETURN_VALUE(result_it, "The iterator is valid.", false);
+		REQUIRE_OR_RETURN_VALUE(expected_it, "The iterator is valid.", false);
 		CHECK_EQ(result_it->get(), expected_it->get());
 		result_it = result_it->next();
 		expected_it = expected_it->next();
@@ -328,46 +329,59 @@ static void compare_lists(const List<T> &p_result, const List<T> &p_expected) {
 	result_it = p_result.back();
 	expected_it = p_expected.back();
 	for (int i = 0; i < p_result.size(); i++) {
-		REQUIRE_OR_RETURN(result_it, "The iterator is valid.");
-		REQUIRE_OR_RETURN(expected_it, "The iterator is valid.");
+		REQUIRE_OR_RETURN_VALUE(result_it, "The iterator is valid.", false);
+		REQUIRE_OR_RETURN_VALUE(expected_it, "The iterator is valid.", false);
 		CHECK_EQ(result_it->get(), expected_it->get());
 		result_it = result_it->prev();
 		expected_it = expected_it->prev();
 	}
 	CHECK(!result_it);
 	CHECK(!expected_it);
+	return true;
 }
 
 TEST_CASE("[List] Sort") {
 	List<String> result{ "D", "B", "A", "C" };
 	result.sort();
 	List<String> expected{ "A", "B", "C", "D" };
-	compare_lists(result, expected);
+	if (!compare_lists(result, expected)) {
+		return;
+	}
 
 	List<int> empty_result{};
 	empty_result.sort();
 	List<int> empty_expected{};
-	compare_lists(empty_result, empty_expected);
+	if (!compare_lists(empty_result, empty_expected)) {
+		return;
+	}
 
 	List<int> one_result{ 1 };
 	one_result.sort();
 	List<int> one_expected{ 1 };
-	compare_lists(one_result, one_expected);
+	if (!compare_lists(one_result, one_expected)) {
+		return;
+	}
 
 	List<float> reversed_result{ 2.0, 1.5, 1.0 };
 	reversed_result.sort();
 	List<float> reversed_expected{ 1.0, 1.5, 2.0 };
-	compare_lists(reversed_result, reversed_expected);
+	if (!compare_lists(reversed_result, reversed_expected)) {
+		return;
+	}
 
 	List<int> already_sorted_result{ 1, 2, 3, 4, 5 };
 	already_sorted_result.sort();
 	List<int> already_sorted_expected{ 1, 2, 3, 4, 5 };
-	compare_lists(already_sorted_result, already_sorted_expected);
+	if (!compare_lists(already_sorted_result, already_sorted_expected)) {
+		return;
+	}
 
 	List<int> with_duplicates_result{ 1, 2, 3, 1, 2, 3 };
 	with_duplicates_result.sort();
 	List<int> with_duplicates_expected{ 1, 1, 2, 2, 3, 3 };
-	compare_lists(with_duplicates_result, with_duplicates_expected);
+	if (!compare_lists(with_duplicates_result, with_duplicates_expected)) {
+		return;
+	}
 }
 
 TEST_CASE("[List] Swap adjacent front and back") {

@@ -320,14 +320,16 @@ bool arg_default_value_is_valid_data(const Variant &p_val, String *r_err_msg = n
 	return false;
 }
 
-void validate_property(const Context &p_context, const ExposedClass &p_class, const PropertyData &p_prop) {
+bool validate_property(const Context &p_context, const ExposedClass &p_class, const PropertyData &p_prop) {
 	const MethodData *setter = p_class.find_method_by_name(p_prop.setter);
 
 	// Search it in base classes too
 	const ExposedClass *top = &p_class;
 	while (!setter && top->base != StringName()) {
-		top = p_context.find_exposed_class(top->base);
-		TEST_FAIL_COND(!top, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		const StringName base_name = top->base;
+		const StringName inheritor_name = top->name;
+		top = p_context.find_exposed_class(base_name);
+		TEST_FAIL_COND_OR_RETURN_VALUE(!top, false, "Class not found '", base_name, "'. Inherited by '", inheritor_name, "'.");
 		setter = top->find_method_by_name(p_prop.setter);
 	}
 
@@ -336,32 +338,32 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 	// Search it in base classes too
 	top = &p_class;
 	while (!getter && top->base != StringName()) {
-		top = p_context.find_exposed_class(top->base);
-		TEST_FAIL_COND(!top, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		const StringName base_name = top->base;
+		const StringName inheritor_name = top->name;
+		top = p_context.find_exposed_class(base_name);
+		TEST_FAIL_COND_OR_RETURN_VALUE(!top, false, "Class not found '", base_name, "'. Inherited by '", inheritor_name, "'.");
 		getter = top->find_method_by_name(p_prop.getter);
 	}
 
-	TEST_FAIL_COND((!setter && !getter),
+	TEST_FAIL_COND_OR_RETURN_VALUE((!setter && !getter), false,
 			"Couldn't find neither the setter nor the getter for property: '", p_class.name, ".", String(p_prop.name), "'.");
 
 	if (setter) {
 		int setter_argc = p_prop.index != -1 ? 2 : 1;
-		TEST_FAIL_COND(setter->arguments.size() != setter_argc,
+		TEST_FAIL_COND_OR_RETURN_VALUE(setter->arguments.size() != setter_argc, false,
 				"Invalid property setter argument count: '", p_class.name, ".", String(p_prop.name), "'.");
 	}
 
 	if (getter) {
 		int getter_argc = p_prop.index != -1 ? 1 : 0;
-		TEST_FAIL_COND(getter->arguments.size() != getter_argc,
+		TEST_FAIL_COND_OR_RETURN_VALUE(getter->arguments.size() != getter_argc, false,
 				"Invalid property setter argument count: '", p_class.name, ".", String(p_prop.name), "'.");
 	}
 
 	if (getter && setter) {
 		const ArgumentData &setter_first_arg = setter->arguments.back()->get();
-		if (getter->return_type.name != setter_first_arg.type.name) {
-			TEST_FAIL(
-					"Return type from getter doesn't match first argument of setter, for property: '", p_class.name, ".", String(p_prop.name), "'.");
-		}
+		TEST_FAIL_COND_OR_RETURN_VALUE(getter->return_type.name != setter_first_arg.type.name, false,
+				"Return type from getter doesn't match first argument of setter, for property: '", p_class.name, ".", String(p_prop.name), "'.");
 	}
 
 	const TypeReference &prop_type_ref = getter ? getter->return_type : setter->arguments.back()->get().type;
@@ -378,7 +380,7 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 		}
 	} else {
 		// Look for types that don't inherit Object
-		TEST_FAIL_COND(!p_context.has_type(prop_type_ref),
+		TEST_FAIL_COND_OR_RETURN_VALUE(!p_context.has_type(prop_type_ref), false,
 				"Property type '", prop_type_ref.name, "' not found: '", p_class.name, ".", String(p_prop.name), "'.");
 	}
 
@@ -404,14 +406,15 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 			}
 		}
 	}
+	return true;
 }
 
-void validate_argument(const Context &p_context, const ExposedClass &p_class, const String &p_owner_name, const String &p_owner_type, const ArgumentData &p_arg) {
+bool validate_argument(const Context &p_context, const ExposedClass &p_class, const String &p_owner_name, const String &p_owner_type, const ArgumentData &p_arg) {
 #ifdef DEBUG_ENABLED
 	TEST_COND((p_arg.name.is_empty() || p_arg.name.begins_with("_unnamed_arg")),
 			vformat("Unnamed argument in position %d of %s '%s.%s'.", p_arg.position, p_owner_type, p_class.name, p_owner_name));
 
-	TEST_FAIL_COND((p_arg.name != "@varargs@" && !p_arg.name.is_valid_ascii_identifier()),
+	TEST_FAIL_COND_OR_RETURN_VALUE((p_arg.name != "@varargs@" && !p_arg.name.is_valid_ascii_identifier()), false,
 			vformat("Invalid argument name '%s' of %s '%s.%s'.", p_arg.name, p_owner_type, p_class.name, p_owner_name));
 #endif // DEBUG_ENABLED
 
@@ -427,7 +430,7 @@ void validate_argument(const Context &p_context, const ExposedClass &p_class, co
 		}
 	} else {
 		// Look for types that don't inherit Object.
-		TEST_FAIL_COND(!p_context.has_type(p_arg.type),
+		TEST_FAIL_COND_OR_RETURN_VALUE(!p_context.has_type(p_arg.type), false,
 				vformat("Argument type '%s' not found: '%s' of %s '%s.%s'.", p_arg.type.name, p_arg.name, p_owner_type, p_class.name, p_owner_name));
 	}
 
@@ -450,9 +453,10 @@ void validate_argument(const Context &p_context, const ExposedClass &p_class, co
 
 		TEST_COND(!arg_defval_valid_data, err_msg);
 	}
+	return true;
 }
 
-void validate_method(const Context &p_context, const ExposedClass &p_class, const MethodData &p_method) {
+bool validate_method(const Context &p_context, const ExposedClass &p_class, const MethodData &p_method) {
 	if (p_method.return_type.name != StringName()) {
 		const ExposedClass *return_class = p_context.find_exposed_class(p_method.return_type);
 		if (return_class) {
@@ -463,56 +467,69 @@ void validate_method(const Context &p_context, const ExposedClass &p_class, cons
 			}
 		} else {
 			// Look for types that don't inherit Object
-			TEST_FAIL_COND(!p_context.has_type(p_method.return_type),
+			TEST_FAIL_COND_OR_RETURN_VALUE(!p_context.has_type(p_method.return_type), false,
 					"Method return type '", p_method.return_type.name, "' not found: '", p_class.name, ".", p_method.name, "'.");
 		}
 	}
 
 	for (const ArgumentData &F : p_method.arguments) {
 		const ArgumentData &arg = F;
-		validate_argument(p_context, p_class, p_method.name, "method", arg);
+		if (!validate_argument(p_context, p_class, p_method.name, "method", arg)) {
+			return false;
+		}
 	}
+	return true;
 }
 
-void validate_signal(const Context &p_context, const ExposedClass &p_class, const SignalData &p_signal) {
+bool validate_signal(const Context &p_context, const ExposedClass &p_class, const SignalData &p_signal) {
 	for (const ArgumentData &F : p_signal.arguments) {
 		const ArgumentData &arg = F;
-		validate_argument(p_context, p_class, p_signal.name, "signal", arg);
+		if (!validate_argument(p_context, p_class, p_signal.name, "signal", arg)) {
+			return false;
+		}
 	}
+	return true;
 }
 
-void validate_class(const Context &p_context, const ExposedClass &p_exposed_class) {
+bool validate_class(const Context &p_context, const ExposedClass &p_exposed_class) {
 	bool is_derived_type = p_exposed_class.base != StringName();
 
 	if (!is_derived_type) {
 		// Asserts about the base Object class
-		TEST_FAIL_COND(p_exposed_class.name != p_context.names_cache.object_class,
+		TEST_FAIL_COND_OR_RETURN_VALUE(p_exposed_class.name != p_context.names_cache.object_class, false,
 				"Class '", p_exposed_class.name, "' has no base class.");
-		TEST_FAIL_COND(!p_exposed_class.is_instantiable,
+		TEST_FAIL_COND_OR_RETURN_VALUE(!p_exposed_class.is_instantiable, false,
 				"Object class is not instantiable.");
-		TEST_FAIL_COND(p_exposed_class.api_type != ClassDB::API_CORE,
+		TEST_FAIL_COND_OR_RETURN_VALUE(p_exposed_class.api_type != ClassDB::API_CORE, false,
 				"Object class is API is not API_CORE.");
-		TEST_FAIL_COND(p_exposed_class.is_singleton,
+		TEST_FAIL_COND_OR_RETURN_VALUE(p_exposed_class.is_singleton, false,
 				"Object class is registered as a singleton.");
 	}
 
-	TEST_FAIL_COND((is_derived_type && !p_context.exposed_classes.has(p_exposed_class.base)),
+	TEST_FAIL_COND_OR_RETURN_VALUE((is_derived_type && !p_context.exposed_classes.has(p_exposed_class.base)), false,
 			"Base type '", p_exposed_class.base.string(), "' does not exist, for class '", p_exposed_class.name, "'.");
 
 	for (const PropertyData &F : p_exposed_class.properties) {
-		validate_property(p_context, p_exposed_class, F);
+		if (!validate_property(p_context, p_exposed_class, F)) {
+			return false;
+		}
 	}
 
 	for (const MethodData &F : p_exposed_class.methods) {
-		validate_method(p_context, p_exposed_class, F);
+		if (!validate_method(p_context, p_exposed_class, F)) {
+			return false;
+		}
 	}
 
 	for (const SignalData &F : p_exposed_class.signals_) {
-		validate_signal(p_context, p_exposed_class, F);
+		if (!validate_signal(p_context, p_exposed_class, F)) {
+			return false;
+		}
 	}
+	return true;
 }
 
-void add_exposed_classes(Context &r_context) {
+bool add_exposed_classes(Context &r_context) {
 	LocalVector<StringName> class_list;
 	ClassDB::get_class_list(class_list);
 
@@ -571,7 +588,7 @@ void add_exposed_classes(Context &r_context) {
 
 			bool valid = false;
 			prop.index = ClassDB::get_property_index(class_name, prop.name, &valid);
-			TEST_FAIL_COND(!valid, "Invalid property: '", exposed_class.name, ".", String(prop.name), "'.");
+			TEST_FAIL_COND_OR_RETURN_VALUE(!valid, false, "Invalid property: '", exposed_class.name, ".", String(prop.name), "'.");
 
 			exposed_class.properties.push_back(prop);
 		}
@@ -594,7 +611,7 @@ void add_exposed_classes(Context &r_context) {
 
 			MethodData method;
 			method.name = method_info.name;
-			TEST_FAIL_COND(!String(method.name).is_valid_ascii_identifier(),
+			TEST_FAIL_COND_OR_RETURN_VALUE(!String(method.name).is_valid_ascii_identifier(), false,
 					"Method name is not a valid identifier: '", exposed_class.name, ".", method.name, "'.");
 
 			if (method_info.flags & METHOD_FLAG_VIRTUAL) {
@@ -608,7 +625,7 @@ void add_exposed_classes(Context &r_context) {
 			method.is_vararg = m && m->is_vararg();
 
 			if (!m && !method.is_virtual) {
-				TEST_FAIL_COND(!virtual_method_list.find(method_info),
+				TEST_FAIL_COND_OR_RETURN_VALUE(!virtual_method_list.find(method_info), false,
 						"Missing MethodBind for non-virtual method: '", exposed_class.name, ".", method.name, "'.");
 
 				// A virtual method without the virtual flag. This is a special case.
@@ -722,7 +739,7 @@ void add_exposed_classes(Context &r_context) {
 			const MethodInfo &method_info = *K.value.payload.signal;
 
 			signal.name = method_info.name;
-			TEST_FAIL_COND(!String(signal.name).is_valid_ascii_identifier(),
+			TEST_FAIL_COND_OR_RETURN_VALUE(!String(signal.name).is_valid_ascii_identifier(), false,
 					"Signal name is not a valid identifier: '", exposed_class.name, ".", signal.name, "'.");
 
 			for (int64_t i = 0; i < method_info.arguments.size(); ++i) {
@@ -756,7 +773,7 @@ void add_exposed_classes(Context &r_context) {
 			String warn_msg = vformat(
 					"Signal name conflicts with %s: '%s.%s.",
 					method_conflict ? "method" : "property", class_name, signal.name);
-			TEST_FAIL_COND((method_conflict || exposed_class.find_method_by_name(signal.name)),
+			TEST_FAIL_COND_OR_RETURN_VALUE((method_conflict || exposed_class.find_method_by_name(signal.name)), false,
 					warn_msg);
 
 			exposed_class.signals_.push_back(signal);
@@ -776,11 +793,11 @@ void add_exposed_classes(Context &r_context) {
 
 			for (const KeyValue<StringName, int64_t> &kv_case : kv_enum.value.payload.enum_info->values) {
 				const StringName &constant_name = kv_case.key;
-				TEST_FAIL_COND(String(constant_name).contains("::"),
+				TEST_FAIL_COND_OR_RETURN_VALUE(String(constant_name).contains("::"), false,
 						"Enum constant contains '::', check bindings to remove the scope: '",
 						String(class_name), ".", String(enum_.name), ".", String(constant_name), "'.");
 				const GDType::Member *constant_member = property_map.getptr(constant_name);
-				TEST_FAIL_COND(!constant_member, "Missing enum constant value: '",
+				TEST_FAIL_COND_OR_RETURN_VALUE(!constant_member, false, "Missing enum constant value: '",
 						String(class_name), ".", String(enum_.name), ".", String(constant_name), "'.");
 				constants.erase(constant_name);
 
@@ -798,11 +815,11 @@ void add_exposed_classes(Context &r_context) {
 
 		for (const String &E : constants) {
 			const String &constant_name = E;
-			TEST_FAIL_COND(constant_name.contains("::"),
+			TEST_FAIL_COND_OR_RETURN_VALUE(constant_name.contains("::"), false,
 					"Constant contains '::', check bindings to remove the scope: '",
 					String(class_name), ".", constant_name, "'.");
 			const GDType::Member *constant_member = property_map.getptr(constant_name);
-			TEST_FAIL_COND(!constant_member, "Missing constant value: '", String(class_name), ".", String(constant_name), "'.");
+			TEST_FAIL_COND_OR_RETURN_VALUE(!constant_member, false, "Missing constant value: '", String(class_name), ".", String(constant_name), "'.");
 
 			ConstantData constant;
 			constant.name = constant_name;
@@ -813,6 +830,7 @@ void add_exposed_classes(Context &r_context) {
 
 		r_context.exposed_classes.insert(class_name, exposed_class);
 	}
+	return true;
 }
 
 void add_builtin_types(Context &r_context) {
@@ -875,18 +893,23 @@ TEST_SUITE("[ClassDB]") {
 	TEST_CASE("[ClassDB] Add exposed classes, builtin types, and global enums") {
 		Context context;
 
-		add_exposed_classes(context);
+		// A failed check in add_exposed_classes() has already been recorded.
+		if (!add_exposed_classes(context)) {
+			return;
+		}
 		add_builtin_types(context);
 		add_global_enums(context);
 
 		SUBCASE("[ClassDB] Validate exposed classes") {
 			const ExposedClass *object_class = context.find_exposed_class(context.names_cache.object_class);
-			TEST_FAIL_COND(!object_class, "Object class not found.");
-			TEST_FAIL_COND(object_class->base != StringName(),
+			TEST_FAIL_COND_OR_RETURN(!object_class, "Object class not found.");
+			TEST_FAIL_COND_OR_RETURN(object_class->base != StringName(),
 					"Object class derives from another class: '", object_class->base, "'.");
 
 			for (const KeyValue<StringName, ExposedClass> &E : context.exposed_classes) {
-				validate_class(context, E.value);
+				if (!validate_class(context, E.value)) {
+					return;
+				}
 			}
 		}
 	}

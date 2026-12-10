@@ -107,16 +107,18 @@ static Vector<uint8_t> pattern(uint32_t p_size, uint32_t p_salt) {
 	return result;
 }
 
-static void check_bytes(const PackedByteArray &p_actual, const Vector<uint8_t> &p_expected) {
-	REQUIRE_OR_RETURN(p_actual.size() == p_expected.size(), "The data has the expected size.");
+// Returns false when the sizes differ, so the caller stops; a differing byte is a CHECK failure and returns true.
+static bool check_bytes(const PackedByteArray &p_actual, const Vector<uint8_t> &p_expected) {
+	REQUIRE_OR_RETURN_VALUE(p_actual.size() == p_expected.size(), "The data has the expected size.", false);
 	// One assertion, but compare every byte and report the first bad offset.
 	for (int64_t i = 0; i < p_expected.size(); i++) {
 		if (p_actual[i] != p_expected[i]) {
 			INFO("first differing byte: ", i);
 			CHECK(p_actual[i] == p_expected[i]);
-			return;
+			return true;
 		}
 	}
+	return true;
 }
 
 void run_buffer_regression() {
@@ -147,8 +149,9 @@ void run_buffer_regression() {
 		if (size > 1024 * 1024) {
 			CHECK(harness.internal_flush_count(scope.device) > flushes_before);
 		}
-		check_bytes(first.bytes, expected);
-		check_bytes(second.bytes, expected);
+		if (!check_bytes(first.bytes, expected) || !check_bytes(second.bytes, expected)) {
+			return;
+		}
 		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(first.calls == 1);
 		CHECK(second.calls == 1);
@@ -193,7 +196,9 @@ void run_texture_regression() {
 		if (bytes > 1024 * 1024) {
 			CHECK(harness.internal_flush_count(scope.device) > flushes_before);
 		}
-		check_bytes(capture.bytes, expected);
+		if (!check_bytes(capture.bytes, expected)) {
+			return;
+		}
 		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(capture.calls == 1);
 	}

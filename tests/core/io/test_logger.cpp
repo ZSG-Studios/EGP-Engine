@@ -82,9 +82,10 @@ TEST_CASE("[Logger][RotatedFileLogger] Creates the first log file and logs on it
 	CHECK_EQ(log->get_as_text(), waiting_for_godot);
 }
 
-void get_log_files(Vector<String> &log_files) {
+// Returns false when user://logs did not open, so the caller stops.
+bool get_log_files(Vector<String> &log_files) {
 	Ref<DirAccess> dir = DirAccess::open("user://logs");
-	REQUIRE_OR_RETURN(dir.is_valid(), "The log folder opened.");
+	REQUIRE_OR_RETURN_VALUE(dir.is_valid(), "The log folder opened.", false);
 	dir->list_dir_begin();
 	String file = dir->get_next();
 	while (file != "") {
@@ -97,6 +98,7 @@ void get_log_files(Vector<String> &log_files) {
 	if (FileAccess::exists("user://logs/godot.log")) {
 		log_files.push_back("godot.log");
 	}
+	return true;
 }
 
 // All things related to log file rotation are in the same test because testing it require some sleeps.
@@ -121,7 +123,9 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 	}
 
 	Vector<String> log_files;
-	get_log_files(log_files);
+	if (!get_log_files(log_files)) {
+		return;
+	}
 	REQUIRE_OR_RETURN(log_files.size() == number_of_files, "Did not rotate all files");
 
 	for (int i = 0; i < log_files.size(); i++) {
@@ -142,7 +146,9 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 	logger.logf("%s", new_waiting_for_godot.ascii().get_data());
 
 	log_files.clear();
-	get_log_files(log_files);
+	if (!get_log_files(log_files)) {
+		return;
+	}
 	REQUIRE_OR_RETURN(log_files.size() == number_of_files, "Did not remove old log file");
 
 	for (int i = 0; i < log_files.size(); i++) {
