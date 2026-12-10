@@ -36,8 +36,105 @@
 #include "jolt_body_2d.h"
 #include "jolt_group_filter_2d.h"
 
-// WP1 version: the area joins its space as a Jolt sensor, keeps its transform and parameters and computes its
-// gravity. WP4 adds the overlap bookkeeping, the monitor callbacks and the gravity and damping overrides on bodies.
+// The area joins its space as a Jolt sensor (WP1). Overlaps arrive from the contact listener per shape pair, already
+// sorted, in post_step; they are counted per Godot shape index pair and reported from call_queries, exits before
+// enters, with Godot's monitor callback arguments (PLAN-B 5.4). Bodies inside the area keep it in their area list for
+// the gravity and damping overrides (WP3 reads them through apply_override and compute_gravity).
+
+namespace {
+
+// Records one Jolt shape pair of an overlap and queues its enter event. The private overlap types come in as template
+// arguments from JoltArea2D's own members.
+template <typename TShapeIDPair, typename TShapeIndexPair, typename TOverlap>
+void add_shape_pair(const JoltArea2D &p_area, const JoltSpace2D &p_space, TOverlap &p_overlap, const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	const JoltObject2D *other_object = p_space.try_get_object(p_body_id);
+	ERR_FAIL_NULL(other_object);
+
+	p_overlap.rid = other_object->get_rid();
+	p_overlap.instance_id = other_object->get_instance_id();
+
+	const TShapeIDPair shape_ids(p_other_shape_id, p_self_shape_id);
+
+	auto shape_pair = p_overlap.shape_pairs.find(shape_ids);
+	if (shape_pair == p_overlap.shape_pairs.end()) {
+		int other_shape_index = 0;
+		if (const JoltShapedObject2D *other_shaped = other_object->as_shaped()) {
+			other_shape_index = other_shaped->find_shape_index(p_other_shape_id);
+		}
+
+		const int self_shape_index = p_area.find_shape_index(p_self_shape_id);
+
+		shape_pair = p_overlap.shape_pairs.insert(shape_ids, TShapeIndexPair(other_shape_index, self_shape_index));
+	}
+
+	p_overlap.pending_added.push_back(shape_pair->value);
+}
+
+// Drops one Jolt shape pair of an overlap and queues its exit event. Returns false if the pair was not recorded.
+template <typename TShapeIDPair, typename TOverlap>
+bool remove_shape_pair(TOverlap &p_overlap, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	auto shape_pair = p_overlap.shape_pairs.find(TShapeIDPair(p_other_shape_id, p_self_shape_id));
+	if (shape_pair == p_overlap.shape_pairs.end()) {
+		return false;
+	}
+
+	p_overlap.pending_removed.push_back(shape_pair->value);
+	p_overlap.shape_pairs.remove(shape_pair);
+
+	return true;
+}
+
+// Rollback stream helpers: Jolt ids and shape indices only (PLAN-B 6.9, WP6 rules).
+void write_body_id(JPH::StateRecorder &p_recorder, const JPH::BodyID &p_body_id) {
+	p_recorder.Write(p_body_id.GetIndexAndSequenceNumber());
+}
+
+bool read_body_id(JPH::StateRecorder &p_recorder, JPH::BodyID &r_body_id) {
+	JPH::uint32 value = JPH::BodyID::cInvalidBodyID;
+	p_recorder.Read(value);
+
+	if (p_recorder.IsFailed() || (value & JPH::BodyID::cBroadPhaseBit) != 0) {
+		return false;
+	}
+
+	r_body_id = JPH::BodyID(value);
+	return true;
+}
+
+void write_sub_shape_id(JPH::StateRecorder &p_recorder, const JPH::SubShapeID &p_sub_shape_id) {
+	p_recorder.Write(p_sub_shape_id.GetValue());
+}
+
+bool read_sub_shape_id(JPH::StateRecorder &p_recorder, JPH::SubShapeID &r_sub_shape_id) {
+	JPH::SubShapeID::Type value = 0;
+	p_recorder.Read(value);
+
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
+	r_sub_shape_id.SetValue(value);
+	return true;
+}
+
+void write_int(JPH::StateRecorder &p_recorder, int p_value) {
+	const int32_t value = p_value;
+	p_recorder.Write(value);
+}
+
+bool read_int(JPH::StateRecorder &p_recorder, int &r_value) {
+	int32_t value = 0;
+	p_recorder.Read(value);
+
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
+	r_value = value;
+	return true;
+}
+
+} // namespace
 
 JPH::BroadPhaseLayer JoltArea2D::_get_broad_phase_layer() const {
 	return monitorable ? JoltBroadPhaseLayer::AREA_DETECTABLE : JoltBroadPhaseLayer::AREA_UNDETECTABLE;
@@ -98,6 +195,16 @@ void JoltArea2D::_dequeue_call_queries() {
 }
 
 void JoltArea2D::_remove_all_overlaps() {
+	// The bodies drop this area's overrides. No exit events: Godot reports none when an area leaves its space
+	// (PLAN-B 6.5).
+	if (space != nullptr) {
+		for (const KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			if (JoltBody2D *body = space->try_get_body(E.key)) {
+				body->remove_area(this);
+			}
+		}
+	}
+
 	bodies_by_id.clear();
 	areas_by_id.clear();
 }
@@ -231,7 +338,33 @@ void JoltArea2D::set_body_monitor_callback(const Callable &p_callback) {
 		return;
 	}
 
+	const bool was_monitoring = !body_monitor_callback.is_null();
+
 	body_monitor_callback = p_callback;
+
+	if (was_monitoring != !p_callback.is_null()) {
+		// Bodies can be tracked without monitoring, for the overrides (see `can_interact_with`). Their counts restart
+		// here: when monitoring starts, every body already inside enters, as Godot reports when the callback is set.
+		const bool monitoring = !p_callback.is_null();
+
+		for (KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			Overlap &overlap = E.value;
+			overlap.ref_counts.clear();
+			overlap.pending_added.clear();
+			overlap.pending_removed.clear();
+
+			if (monitoring) {
+				for (const KeyValue<ShapeIDPair, ShapeIndexPair> &shape_pair : overlap.shape_pairs) {
+					overlap.pending_added.push_back(shape_pair.value);
+				}
+			}
+		}
+
+		if (monitoring && !bodies_by_id.is_empty()) {
+			_events_changed();
+		}
+	}
+
 	_update_sleeping();
 }
 
@@ -262,7 +395,15 @@ bool JoltArea2D::can_monitor(const JoltArea2D &p_other) const {
 }
 
 bool JoltArea2D::can_interact_with(const JoltBody2D &p_other) const {
-	return can_monitor(p_other);
+	if (can_monitor(p_other)) {
+		return true;
+	}
+
+	// Godot 2D applies an area's gravity and damping overrides whether or not it monitors (GodotAreaPair2D), so an
+	// overriding area keeps track of the bodies in its mask too. It reports them only while monitoring.
+	const bool overrides = gravity_mode != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || linear_damp_mode != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || angular_damp_mode != PS2DE::AREA_SPACE_OVERRIDE_DISABLED;
+
+	return overrides && (collision_mask & p_other.get_collision_layer()) != 0;
 }
 
 bool JoltArea2D::can_interact_with(const JoltArea2D &p_other) const {
@@ -270,7 +411,20 @@ bool JoltArea2D::can_interact_with(const JoltArea2D &p_other) const {
 }
 
 void JoltArea2D::set_priority(real_t p_priority) {
+	if (p_priority == priority) {
+		return;
+	}
+
 	priority = p_priority;
+
+	// Bodies keep their areas sorted by priority (JoltBody2D::add_area).
+	if (in_space() && space->get_default_area() != this) {
+		for (const KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			if (JoltBody2D *body = space->try_get_body(E.key)) {
+				body->update_area(this, true);
+			}
+		}
+	}
 }
 
 void JoltArea2D::set_gravity(real_t p_gravity) {
@@ -314,37 +468,82 @@ Vector2 JoltArea2D::compute_gravity(const Vector2 &p_position) const {
 		return gravity_vector * gravity;
 	}
 
-	// Point gravity: the vector is the centre in the area's local frame.
-	const Vector2 point = get_transform().xform(gravity_vector);
-	const Vector2 to_point = point - p_position;
-	const real_t to_point_dist_sq = MAX(to_point.length_squared(), real_t(CMP_EPSILON));
-	const Vector2 to_point_dir = to_point / Math::sqrt(to_point_dist_sq);
+	// Point gravity, exactly GodotArea2D::compute_gravity: the vector is the centre in the area's local frame. With a
+	// unit distance the strength falls off with the squared distance and is zero at the centre; without one it is
+	// constant. Distances are in pixels on both sides, so the unit scale cancels out.
+	const Vector2 to_point = get_transform().xform(gravity_vector) - p_position;
 
-	if (point_gravity_distance == real_t(0.0)) {
-		return to_point_dir * gravity;
+	if (point_gravity_distance > real_t(0.0)) {
+		const real_t to_point_dist_sq = to_point.length_squared();
+		if (to_point_dist_sq > real_t(0.0)) {
+			const real_t gravity_strength = gravity * point_gravity_distance * point_gravity_distance / to_point_dist_sq;
+			return to_point.normalized() * gravity_strength;
+		}
+
+		return Vector2();
 	}
 
-	const real_t gravity_dist_sq = point_gravity_distance * point_gravity_distance;
-
-	return to_point_dir * (gravity * gravity_dist_sq / to_point_dist_sq);
+	return to_point.normalized() * gravity;
 }
 
-void JoltArea2D::body_shape_entered(const JPH::BodyID &, const JPH::SubShapeID &, const JPH::SubShapeID &) {
-	// WP4: record the shape pair and queue the enter event.
+void JoltArea2D::body_shape_entered(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	ERR_FAIL_NULL(space);
+
+	Overlap &overlap = bodies_by_id[p_body_id];
+
+	if (overlap.shape_pairs.is_empty()) {
+		if (JoltBody2D *body = space->try_get_body(p_body_id)) {
+			body->add_area(this);
+		}
+	}
+
+	add_shape_pair<ShapeIDPair, ShapeIndexPair>(*this, *space, overlap, p_body_id, p_other_shape_id, p_self_shape_id);
+
+	_events_changed();
 }
 
-bool JoltArea2D::body_shape_exited(const JPH::BodyID &, const JPH::SubShapeID &, const JPH::SubShapeID &) {
-	// WP4: drop the shape pair and queue the exit event.
-	return false;
+bool JoltArea2D::body_shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	Overlap *overlap = bodies_by_id.getptr(p_body_id);
+	if (overlap == nullptr) {
+		return false;
+	}
+
+	if (!remove_shape_pair<ShapeIDPair>(*overlap, p_other_shape_id, p_self_shape_id)) {
+		return false;
+	}
+
+	if (overlap->shape_pairs.is_empty() && space != nullptr) {
+		if (JoltBody2D *body = space->try_get_body(p_body_id)) {
+			body->remove_area(this);
+		}
+	}
+
+	_events_changed();
+
+	return true;
 }
 
-void JoltArea2D::area_shape_entered(const JPH::BodyID &, const JPH::SubShapeID &, const JPH::SubShapeID &) {
-	// WP4: record the shape pair and queue the enter event.
+void JoltArea2D::area_shape_entered(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	ERR_FAIL_NULL(space);
+
+	add_shape_pair<ShapeIDPair, ShapeIndexPair>(*this, *space, areas_by_id[p_body_id], p_body_id, p_other_shape_id, p_self_shape_id);
+
+	_events_changed();
 }
 
-bool JoltArea2D::area_shape_exited(const JPH::BodyID &, const JPH::SubShapeID &, const JPH::SubShapeID &) {
-	// WP4: drop the shape pair and queue the exit event.
-	return false;
+bool JoltArea2D::area_shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
+	Overlap *overlap = areas_by_id.getptr(p_body_id);
+	if (overlap == nullptr) {
+		return false;
+	}
+
+	if (!remove_shape_pair<ShapeIDPair>(*overlap, p_other_shape_id, p_self_shape_id)) {
+		return false;
+	}
+
+	_events_changed();
+
+	return true;
 }
 
 bool JoltArea2D::shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
@@ -352,5 +551,296 @@ bool JoltArea2D::shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeI
 }
 
 void JoltArea2D::call_queries() {
-	// WP4: flush the queued enter and exit events to the monitor callbacks.
+	struct Event {
+		RID rid;
+		ObjectID instance_id;
+		int other_shape_index = 0;
+		int self_shape_index = 0;
+	};
+
+	// Folds the queued shape pair changes into the per-index-pair counts. Like GodotArea2D, only the net change of a
+	// flush is reported: a pair that entered and left (or left and re-entered) within it reports nothing.
+	const auto collect_events = [](OverlapsById &p_objects, bool p_report, LocalVector<Event> &r_exits, LocalVector<Event> &r_enters) {
+		for (OverlapsById::Iterator E = p_objects.begin(); E;) {
+			Overlap &overlap = E->value;
+
+			if (p_report) {
+				HashMap<ShapeIndexPair, int, ShapeIndexPair> deltas;
+
+				for (const ShapeIndexPair &shape_indices : overlap.pending_added) {
+					deltas[shape_indices] += 1;
+				}
+
+				for (const ShapeIndexPair &shape_indices : overlap.pending_removed) {
+					deltas[shape_indices] -= 1;
+				}
+
+				for (const KeyValue<ShapeIndexPair, int> &delta : deltas) {
+					const int *ref_count = overlap.ref_counts.getptr(delta.key);
+					const int old_count = ref_count != nullptr ? *ref_count : 0;
+					int new_count = old_count + delta.value;
+
+					if (unlikely(new_count < 0)) {
+						ERR_PRINT_ONCE("An area shape pair left more often than it entered. This should not happen. Please report this.");
+						new_count = 0;
+					}
+
+					Event event;
+					event.rid = overlap.rid;
+					event.instance_id = overlap.instance_id;
+					event.other_shape_index = delta.key.other;
+					event.self_shape_index = delta.key.self;
+
+					if (old_count == 0 && new_count > 0) {
+						r_enters.push_back(event);
+					} else if (old_count > 0 && new_count == 0) {
+						r_exits.push_back(event);
+					}
+
+					if (new_count == 0) {
+						overlap.ref_counts.erase(delta.key);
+					} else {
+						overlap.ref_counts[delta.key] = new_count;
+					}
+				}
+			}
+
+			overlap.pending_removed.clear();
+			overlap.pending_added.clear();
+
+			OverlapsById::Iterator next = E;
+			++next;
+
+			if (overlap.shape_pairs.is_empty()) {
+				p_objects.remove(E);
+			}
+
+			E = next;
+		}
+	};
+
+	const auto report_event = [this](Callable &p_callback, PS2DE::AreaBodyStatus p_status, const Event &p_event) {
+		if (p_callback.is_null()) {
+			return;
+		}
+
+		const Variant arg1 = p_status;
+		const Variant arg2 = p_event.rid;
+		const Variant arg3 = p_event.instance_id;
+		const Variant arg4 = p_event.other_shape_index;
+		const Variant arg5 = p_event.self_shape_index;
+		const Variant *args[5] = { &arg1, &arg2, &arg3, &arg4, &arg5 };
+
+		Callable::CallError ce;
+		Variant ret;
+		p_callback.callp(args, 5, ret, ce);
+
+		if (unlikely(ce.error != Callable::CallError::CALL_OK)) {
+			if (ce.error == Callable::CallError::CALL_ERROR_INSTANCE_IS_NULL) {
+				// Godot's own servers check `is_valid` before calling, so a freed target is dropped silently.
+				p_callback = Callable();
+			} else {
+				ERR_PRINT_ONCE(vformat("Failed to call area monitor callback for '%s'. It returned the following error: '%s'.", to_string(), Variant::get_callable_error_text(p_callback, args, 5, ce)));
+			}
+		}
+	};
+
+	const auto flush = [&collect_events, &report_event](OverlapsById &p_objects, Callable &p_callback) {
+		LocalVector<Event> exits;
+		LocalVector<Event> enters;
+		collect_events(p_objects, !p_callback.is_null(), exits, enters);
+
+		// Exits before enters (PLAN-B 5.4).
+		for (const Event &event : exits) {
+			report_event(p_callback, PS2DE::AREA_BODY_REMOVED, event);
+		}
+
+		for (const Event &event : enters) {
+			report_event(p_callback, PS2DE::AREA_BODY_ADDED, event);
+		}
+	};
+
+	flush(bodies_by_id, body_monitor_callback);
+	flush(areas_by_id, area_monitor_callback);
+}
+
+void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	struct SavedShapePair {
+		JPH::SubShapeID other;
+		JPH::SubShapeID self;
+		ShapeIndexPair indices;
+
+		bool operator<(const SavedShapePair &p_other) const {
+			if (other.GetValue() != p_other.other.GetValue()) {
+				return other.GetValue() < p_other.other.GetValue();
+			}
+			return self.GetValue() < p_other.self.GetValue();
+		}
+	};
+
+	struct SavedRefCount {
+		ShapeIndexPair indices;
+		int count = 0;
+
+		bool operator<(const SavedRefCount &p_other) const {
+			if (indices.other != p_other.indices.other) {
+				return indices.other < p_other.indices.other;
+			}
+			return indices.self < p_other.indices.self;
+		}
+	};
+
+	// Everything in a fixed order: bodies by id, shape pairs by sub-shape ids, counts by shape indices.
+	const auto save_overlaps = [&p_recorder](const OverlapsById &p_objects) {
+		LocalVector<JPH::BodyID> body_ids;
+		body_ids.reserve(p_objects.size());
+		for (const KeyValue<JPH::BodyID, Overlap> &E : p_objects) {
+			body_ids.push_back(E.key);
+		}
+		body_ids.sort();
+
+		p_recorder.Write(body_ids.size());
+
+		for (const JPH::BodyID &body_id : body_ids) {
+			const Overlap &overlap = p_objects[body_id];
+
+			write_body_id(p_recorder, body_id);
+
+			LocalVector<SavedShapePair> shape_pairs;
+			shape_pairs.reserve(overlap.shape_pairs.size());
+			for (const KeyValue<ShapeIDPair, ShapeIndexPair> &E : overlap.shape_pairs) {
+				SavedShapePair saved;
+				saved.other = E.key.other;
+				saved.self = E.key.self;
+				saved.indices = E.value;
+				shape_pairs.push_back(saved);
+			}
+			shape_pairs.sort();
+
+			p_recorder.Write(shape_pairs.size());
+			for (const SavedShapePair &saved : shape_pairs) {
+				write_sub_shape_id(p_recorder, saved.other);
+				write_sub_shape_id(p_recorder, saved.self);
+				write_int(p_recorder, saved.indices.other);
+				write_int(p_recorder, saved.indices.self);
+			}
+
+			LocalVector<SavedRefCount> ref_counts;
+			ref_counts.reserve(overlap.ref_counts.size());
+			for (const KeyValue<ShapeIndexPair, int> &E : overlap.ref_counts) {
+				SavedRefCount saved;
+				saved.indices = E.key;
+				saved.count = E.value;
+				ref_counts.push_back(saved);
+			}
+			ref_counts.sort();
+
+			p_recorder.Write(ref_counts.size());
+			for (const SavedRefCount &saved : ref_counts) {
+				write_int(p_recorder, saved.indices.other);
+				write_int(p_recorder, saved.indices.self);
+				write_int(p_recorder, saved.count);
+			}
+		}
+	};
+
+	save_overlaps(bodies_by_id);
+	save_overlaps(areas_by_id);
+}
+
+bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	// Reads one overlap list into `r_objects`. The other objects must exist: they give the RID and instance id that
+	// the monitor callbacks report (those are not in the stream).
+	const auto restore_overlaps = [this, &p_recorder](OverlapsById &r_objects) -> bool {
+		uint32_t object_count = 0;
+		p_recorder.Read(object_count);
+		if (p_recorder.IsFailed()) {
+			return false;
+		}
+
+		ERR_FAIL_COND_V(object_count > 0 && space == nullptr, false);
+
+		for (uint32_t i = 0; i < object_count; i++) {
+			JPH::BodyID body_id;
+			if (!read_body_id(p_recorder, body_id)) {
+				return false;
+			}
+
+			const JoltObject2D *other_object = space->try_get_object(body_id);
+			if (other_object == nullptr || r_objects.has(body_id)) {
+				return false;
+			}
+
+			Overlap overlap;
+			overlap.rid = other_object->get_rid();
+			overlap.instance_id = other_object->get_instance_id();
+
+			uint32_t shape_pair_count = 0;
+			p_recorder.Read(shape_pair_count);
+			if (p_recorder.IsFailed()) {
+				return false;
+			}
+
+			for (uint32_t j = 0; j < shape_pair_count; j++) {
+				JPH::SubShapeID other_shape_id;
+				JPH::SubShapeID self_shape_id;
+				ShapeIndexPair indices;
+
+				if (!read_sub_shape_id(p_recorder, other_shape_id) || !read_sub_shape_id(p_recorder, self_shape_id) || !read_int(p_recorder, indices.other) || !read_int(p_recorder, indices.self)) {
+					return false;
+				}
+
+				overlap.shape_pairs.insert(ShapeIDPair(other_shape_id, self_shape_id), indices);
+			}
+
+			uint32_t ref_count_count = 0;
+			p_recorder.Read(ref_count_count);
+			if (p_recorder.IsFailed()) {
+				return false;
+			}
+
+			for (uint32_t j = 0; j < ref_count_count; j++) {
+				ShapeIndexPair indices;
+				int count = 0;
+
+				if (!read_int(p_recorder, indices.other) || !read_int(p_recorder, indices.self) || !read_int(p_recorder, count) || count <= 0) {
+					return false;
+				}
+
+				overlap.ref_counts.insert(indices, count);
+			}
+
+			r_objects.insert(body_id, overlap);
+		}
+
+		return true;
+	};
+
+	OverlapsById new_bodies_by_id;
+	OverlapsById new_areas_by_id;
+
+	if (!restore_overlaps(new_bodies_by_id) || !restore_overlaps(new_areas_by_id)) {
+		return false;
+	}
+
+	// The bodies' area lists follow the restored overlaps; the overrides come back with them.
+	if (space != nullptr) {
+		for (const KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			if (JoltBody2D *body = space->try_get_body(E.key)) {
+				body->remove_area(this);
+			}
+		}
+
+		for (const KeyValue<JPH::BodyID, Overlap> &E : new_bodies_by_id) {
+			if (JoltBody2D *body = space->try_get_body(E.key)) {
+				body->add_area(this);
+			}
+		}
+	}
+
+	// The restored overlaps have no pending events, so nothing is reported for the restore itself.
+	bodies_by_id = std::move(new_bodies_by_id);
+	areas_by_id = std::move(new_areas_by_id);
+
+	return true;
 }

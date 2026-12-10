@@ -224,6 +224,11 @@ public:
 
 	void call_queries();
 
+	// Rollback (WP6): the overlaps by Jolt body and sub-shape id, with their shape index pairs and reported counts.
+	// Restoring fires and queues no monitor events; queued, not yet reported events are dropped.
+	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
+	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
+
 	virtual bool has_custom_center_of_mass() const override { return false; }
 	virtual Vector2 get_center_of_mass_custom() const override { return Vector2(); }
 
