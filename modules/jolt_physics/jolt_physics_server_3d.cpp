@@ -906,6 +906,11 @@ void JoltPhysicsServer3D::body_add_collision_exception(RID p_body, RID p_excepte
 	JoltBody3D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
 
+	// A call that changes nothing wakes nothing (see _wake_exception_pair).
+	if (body->has_collision_exception(p_excepted_body)) {
+		return;
+	}
+
 	body->add_collision_exception(p_excepted_body);
 	_exception_added(p_body, p_excepted_body);
 	_wake_exception_pair(p_body, p_excepted_body);
@@ -914,6 +919,10 @@ void JoltPhysicsServer3D::body_add_collision_exception(RID p_body, RID p_excepte
 void JoltPhysicsServer3D::body_remove_collision_exception(RID p_body, RID p_excepted_body) {
 	JoltBody3D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
+
+	if (!body->has_collision_exception(p_excepted_body)) {
+		return;
+	}
 
 	body->remove_collision_exception(p_excepted_body);
 	_exception_removed(p_body, p_excepted_body);
@@ -1098,6 +1107,11 @@ void JoltPhysicsServer3D::soft_body_add_collision_exception(RID p_body, RID p_ex
 	JoltSoftBody3D *body = soft_body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
 
+	// A call that changes nothing wakes nothing (see _wake_exception_pair).
+	if (body->has_collision_exception(p_excepted_body)) {
+		return;
+	}
+
 	body->add_collision_exception(p_excepted_body);
 	_exception_added(p_body, p_excepted_body);
 	_wake_exception_pair(p_body, p_excepted_body);
@@ -1106,6 +1120,10 @@ void JoltPhysicsServer3D::soft_body_add_collision_exception(RID p_body, RID p_ex
 void JoltPhysicsServer3D::soft_body_remove_collision_exception(RID p_body, RID p_excepted_body) {
 	JoltSoftBody3D *body = soft_body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
+
+	if (!body->has_collision_exception(p_excepted_body)) {
+		return;
+	}
 
 	body->remove_collision_exception(p_excepted_body);
 	_exception_removed(p_body, p_excepted_body);
@@ -1772,11 +1790,16 @@ void JoltPhysicsServer3D::_exception_removed(const RID &p_owner, const RID &p_ex
 }
 
 void JoltPhysicsServer3D::_wake_exception_pair(const RID &p_owner, const RID &p_excepted) {
-	// EGP: wake both sides when an exception changes, as Godot Physics wakes the body; otherwise sleeping bodies that
-	// overlap stay inside each other after the exception is removed. Upstream Jolt woke neither.
+	// EGP: a changed exception wakes both sides, so sleeping bodies that overlap do not stay inside each other after it
+	// is removed; upstream Jolt woke neither. This departs from Godot Physics 3D, which wakes only the owner, wakes it
+	// on every call (EGP returns before this when nothing changes, as the 2D server does) and never wakes on soft-body
+	// exception calls (see COMPAT). Like GodotBody3D::wakeup, a body that is out of a space, static or kinematic is left
+	// alone; a soft body out of a space ignores the wake.
 	for (const RID &rid : { p_owner, p_excepted }) {
 		if (JoltBody3D *body = body_owner.get_or_null(rid)) {
-			body->wake_up();
+			if (body->in_space() && body->is_rigid()) {
+				body->wake_up();
+			}
 		} else if (JoltSoftBody3D *soft_body = soft_body_owner.get_or_null(rid)) {
 			soft_body->wake_up();
 		}
