@@ -633,6 +633,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0002-vp3-compatible-nonzero.patch` (EGP: real bug found by MSVC /W4, see the commit)
 
 
 ## libvorbis
