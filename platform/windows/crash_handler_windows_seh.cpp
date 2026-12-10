@@ -158,9 +158,9 @@ DWORD CrashHandlerException(EXCEPTION_POINTERS *ep) {
 	}
 
 	SymSetOptions(SymGetOptions() | SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_EXACT_SYMBOLS);
-	EnumProcessModules(process, &module_handles[0], module_handles.size() * sizeof(HMODULE), &cbNeeded);
+	EnumProcessModules(process, &module_handles[0], static_cast<DWORD>(module_handles.size() * sizeof(HMODULE)), &cbNeeded);
 	module_handles.resize(cbNeeded / sizeof(HMODULE));
-	EnumProcessModules(process, &module_handles[0], module_handles.size() * sizeof(HMODULE), &cbNeeded);
+	EnumProcessModules(process, &module_handles[0], static_cast<DWORD>(module_handles.size() * sizeof(HMODULE)), &cbNeeded);
 	std::transform(module_handles.begin(), module_handles.end(), std::back_inserter(modules), get_mod_info(process));
 	void *base = modules[0].base_address;
 

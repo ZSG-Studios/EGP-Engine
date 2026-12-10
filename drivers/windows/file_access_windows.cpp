@@ -334,8 +334,8 @@ bool FileAccessWindows::eof_reached() const {
 }
 
 uint64_t FileAccessWindows::get_buffer(uint8_t *p_dst, uint64_t p_length) const {
-	ERR_FAIL_NULL_V(f, -1);
-	ERR_FAIL_COND_V(!p_dst && p_length > 0, -1);
+	ERR_FAIL_NULL_V(f, UINT64_MAX);
+	ERR_FAIL_COND_V(!p_dst && p_length > 0, UINT64_MAX);
 
 	if (flags == READ_WRITE || flags == WRITE_READ) {
 		if (prev_op == WRITE) {
@@ -614,6 +614,7 @@ PackedByteArray FileAccessWindows::_get_extended_attribute(const String &p_file,
 
 Error FileAccessWindows::_set_extended_attribute(const String &p_file, const String &p_attribute_name, const PackedByteArray &p_data) {
 	ERR_FAIL_COND_V(p_attribute_name.is_empty(), FAILED);
+	ERR_FAIL_COND_V(p_data.size() > UINT32_MAX, FAILED);
 
 	String file = fix_path(p_file);
 	file += ":" + p_attribute_name;
@@ -627,7 +628,7 @@ Error FileAccessWindows::_set_extended_attribute(const String &p_file, const Str
 	DWORD written = 0;
 	bool ok = true;
 	if (p_data.size() > 0) {
-		ok = WriteFile(h, p_data.ptr(), p_data.size(), &written, nullptr);
+		ok = WriteFile(h, p_data.ptr(), static_cast<DWORD>(p_data.size()), &written, nullptr);
 	}
 	CloseHandle(h);
 

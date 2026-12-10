@@ -99,8 +99,8 @@ Error EditorExportPlatformWindows::_process_icon(const Ref<EditorExportPreset> &
 
 		for (uint16_t i = 0; i < icon_count; i++) {
 			// Read ICONDIRENTRY.
-			uint16_t w = f->get_8(); // Width in pixels.
-			uint16_t h = f->get_8(); // Height in pixels.
+			uint8_t w = f->get_8(); // Width in pixels.
+			uint8_t h = f->get_8(); // Height in pixels.
 			uint8_t pal_colors = f->get_8(); // Number of colors in the palette (0 - no palette).
 			f->get_8(); // Reserved.
 			uint16_t planes = f->get_16(); // Number of color planes.
@@ -167,10 +167,10 @@ Error EditorExportPlatformWindows::_process_icon(const Ref<EditorExportPreset> &
 			fw->store_8(0); // Reserved.
 			fw->store_16(di.planes); // Number of color planes.
 			fw->store_16(di.bpp); // Bits per pixel.
-			fw->store_32(di.data.size()); // Image data size in bytes.
+			fw->store_32(static_cast<uint32_t>(di.data.size())); // Image data size in bytes.
 			fw->store_32(img_offset); // Image data offset.
 
-			img_offset += di.data.size();
+			img_offset += static_cast<uint32_t>(di.data.size());
 		}
 	}
 
@@ -775,7 +775,7 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 
 	// New debug symbols link data.
 	CharString cs_link = p_symbol_file.utf8();
-	uint32_t new_link_size = cs_link.size() + _padding(cs_link.size(), 4) + 4;
+	uint32_t new_link_size = static_cast<uint32_t>(cs_link.size() + _padding(cs_link.size(), 4) + 4);
 
 	// Jump to the PE header and check the magic number.
 	{
@@ -857,7 +857,7 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 		section_name[8] = 0x00;
 
 		if (section_name[0] == '/') {
-			uint32_t string_table_off = String::utf8((const char *)&section_name[1], 7).to_int();
+			uint32_t string_table_off = static_cast<uint32_t>(String::utf8((const char *)&section_name[1], 7).to_int());
 			if (strcmp((char *)strings + string_table_off, ".gnu_debuglink") == 0) {
 				// ".gnu_debuglink" section found.
 
@@ -873,7 +873,7 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 					uint8_t c = f->get_8();
 					link_off++;
 					if (c == 0x00) {
-						uint32_t pad = _padding(link_off, 4);
+						uint32_t pad = static_cast<uint32_t>(_padding(link_off, 4));
 						f->seek(f->get_position() + pad);
 						link_crc32 = f->get_32();
 						break;
@@ -923,6 +923,11 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 		// Append new data.
 		f->seek_end();
 		uint64_t link_pos = f->get_position();
+		if (link_pos > UINT32_MAX) {
+			memfree(strings);
+			add_message(EXPORT_MESSAGE_ERROR, TTR("Debug Symbols Link"), TTR("Windows executables cannot be >= 4 GiB."));
+			return ERR_INVALID_DATA;
+		}
 		f->store_buffer((const uint8_t *)cs_link.get_data(), cs_link.size());
 		for (uint32_t j = 0; j < _padding(cs_link.size(), 4); j++) {
 			f->store_8(0x00);
@@ -935,7 +940,7 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 		f->store_32(new_link_size); // VirtualSize.
 		f->store_32(image_size); // VirtualAddress.
 		f->store_32(new_link_size); // SizeOfRawData.
-		f->store_32(link_pos); // PointerToRawData.
+		f->store_32(static_cast<uint32_t>(link_pos)); // PointerToRawData.
 		f->store_32(0); // PointerToRelocations, not used.
 		f->store_32(0); // PointerToLinenumbers, not used.
 		f->store_16(0); // NumberOfRelocations.
@@ -1049,8 +1054,8 @@ Error EditorExportPlatformWindows::fixup_embedded_pck(const String &p_path, int6
 		f->store_buffer(section_name, 8); // Name.
 		f->store_32(8); // VirtualSize, set to a little to avoid it taking memory (zero would give issues).
 		f->store_32(image_size); // VirtualAddress.
-		f->store_32(p_embedded_size); // SizeOfRawData.
-		f->store_32(p_embedded_start); // PointerToRawData.
+		f->store_32(static_cast<uint32_t>(p_embedded_size)); // SizeOfRawData.
+		f->store_32(static_cast<uint32_t>(p_embedded_start)); // PointerToRawData.
 		f->store_32(0); // PointerToRelocations, not used.
 		f->store_32(0); // PointerToLinenumbers, not used.
 		f->store_16(0); // NumberOfRelocations.

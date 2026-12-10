@@ -537,7 +537,7 @@ Error RenderingContextDriverVulkan::_find_validation_layers(TightLocalVector<con
 			}
 
 			if (layers_found) {
-				r_layer_names.reserve(list.size());
+				r_layer_names.reserve(static_cast<uint32_t>(list.size()));
 				for (const char *layer_name : list) {
 					r_layer_names.push_back(layer_name);
 				}

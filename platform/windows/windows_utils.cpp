@@ -166,7 +166,7 @@ Error WindowsUtils::copy_and_rename_pdb(const String &p_dll_path) {
 	// and trying to shorten it if there is not much space.
 	{
 		// e.g. 999.pdb
-		const uint8_t suffix_size = String::num_characters((int64_t)max_pdb_names - 1) + 4;
+		const uint8_t suffix_size = static_cast<uint8_t>(String::num_characters((int64_t)max_pdb_names - 1) + 4);
 		// e.g. ~lib_ + 1 for the \0
 		const uint8_t min_base_size = 5 + 1;
 		int original_path_size = pdb_info.path.utf8().length();

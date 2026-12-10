@@ -282,7 +282,7 @@ Error NetSocketWinSock::bind(Address p_addr) {
 	ERR_FAIL_COND_V(!_can_use_ip(p_addr.ip(), true), ERR_INVALID_PARAMETER);
 
 	sockaddr_storage addr;
-	size_t addr_size = _set_addr_storage(&addr, p_addr.ip(), p_addr.port(), _ip_type);
+	int addr_size = static_cast<int>(_set_addr_storage(&addr, p_addr.ip(), p_addr.port(), _ip_type));
 
 	if (::bind(_sock, (struct sockaddr *)&addr, addr_size) != 0) {
 		NetError err = _get_socket_error();
@@ -313,7 +313,7 @@ Error NetSocketWinSock::connect_to_host(Address p_addr) {
 	ERR_FAIL_COND_V(!_can_use_ip(p_addr.ip(), false), ERR_INVALID_PARAMETER);
 
 	struct sockaddr_storage addr;
-	size_t addr_size = _set_addr_storage(&addr, p_addr.ip(), p_addr.port(), _ip_type);
+	int addr_size = static_cast<int>(_set_addr_storage(&addr, p_addr.ip(), p_addr.port(), _ip_type));
 
 	if (::WSAConnect(_sock, (struct sockaddr *)&addr, addr_size, nullptr, nullptr, nullptr, nullptr) != 0) {
 		NetError err = _get_socket_error();
@@ -481,7 +481,7 @@ Error NetSocketWinSock::sendto(const uint8_t *p_buffer, int p_len, int &r_sent, 
 	ERR_FAIL_COND_V(!is_open(), ERR_UNCONFIGURED);
 
 	struct sockaddr_storage addr;
-	size_t addr_size = _set_addr_storage(&addr, p_ip, p_port, _ip_type);
+	int addr_size = static_cast<int>(_set_addr_storage(&addr, p_ip, p_port, _ip_type));
 	r_sent = ::sendto(_sock, (const char *)p_buffer, p_len, 0, (struct sockaddr *)&addr, addr_size);
 
 	if (r_sent < 0) {

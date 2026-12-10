@@ -66,7 +66,8 @@ Ref<Image> ImageLoaderPNG::unpack_mem_png(const uint8_t *p_png, int p_size) {
 }
 
 Ref<Image> ImageLoaderPNG::lossless_unpack_png(const Vector<uint8_t> &p_data) {
-	return unpack_mem_png(p_data.ptr(), p_data.size());
+	ERR_FAIL_COND_V(p_data.size() > INT32_MAX, Ref<Image>());
+	return unpack_mem_png(p_data.ptr(), static_cast<int>(p_data.size()));
 }
 
 Vector<uint8_t> ImageLoaderPNG::lossless_pack_png(const Ref<Image> &p_image) {

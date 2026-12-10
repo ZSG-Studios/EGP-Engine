@@ -107,10 +107,10 @@ void WindowsTerminalLogger::log_error(const char *p_function, const char *p_file
 
 		basecol |= current_bg;
 
-		SetConsoleTextAttribute(hCon, basecol | FOREGROUND_INTENSITY);
+		SetConsoleTextAttribute(hCon, static_cast<WORD>(basecol | FOREGROUND_INTENSITY));
 		logf_error("%s:", error_type_string(p_type));
 
-		SetConsoleTextAttribute(hCon, basecol);
+		SetConsoleTextAttribute(hCon, static_cast<WORD>(basecol));
 		if (p_rationale && p_rationale[0]) {
 			logf_error(" %s\n", p_rationale);
 		} else {
@@ -127,7 +127,7 @@ void WindowsTerminalLogger::log_error(const char *p_function, const char *p_file
 
 		for (const Ref<ScriptBacktrace> &backtrace : p_script_backtraces) {
 			if (!backtrace->is_empty()) {
-				logf_error("%s\n", backtrace->format(strlen(error_type_indent(p_type))).utf8().get_data());
+				logf_error("%s\n", backtrace->format(static_cast<int>(strlen(error_type_indent(p_type)))).utf8().get_data());
 			}
 		}
 

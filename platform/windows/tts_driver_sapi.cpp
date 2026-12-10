@@ -68,7 +68,7 @@ void TTSDriverSAPI::process_events() {
 
 		String text;
 		DWORD flags = SPF_ASYNC | SPF_PURGEBEFORESPEAK | SPF_IS_XML;
-		String pitch_tag = String("<pitch absmiddle=\"") + String::num_int64(message.pitch * 10 - 10, 10) + String("\">");
+		String pitch_tag = String("<pitch absmiddle=\"") + String::num_int64(static_cast<int64_t>(message.pitch * 10 - 10), 10) + String("\">");
 		text = pitch_tag + message.text + String("</pitch>");
 
 		IEnumSpObjectTokens *cpEnum;
@@ -105,8 +105,8 @@ void TTSDriverSAPI::process_events() {
 		ut.offset = pitch_tag.length(); // Subtract injected <pitch> tag offset.
 		ut.id = message.id;
 
-		synth->SetVolume(message.volume);
-		synth->SetRate(10.f * std::log10(message.rate) / std::log10(3.f));
+		synth->SetVolume(static_cast<USHORT>(message.volume));
+		synth->SetRate(static_cast<long>(10.f * std::log10(message.rate) / std::log10(3.f)));
 		synth->Speak((LPCWSTR)ut.string.get_data(), flags, &stream_number);
 
 		ids[(uint32_t)stream_number] = ut;

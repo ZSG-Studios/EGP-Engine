@@ -316,7 +316,7 @@ Error EditorExportPlatformLinuxBSD::fixup_debug_symbol_link(const String &p_path
 
 	// New debug symbols link data.
 	CharString cs_link = p_symbol_file.utf8();
-	uint32_t new_link_size = cs_link.size() + _padding(cs_link.size(), 4) + 4;
+	uint32_t new_link_size = static_cast<uint32_t>(cs_link.size() + _padding(cs_link.size(), 4) + 4);
 
 	// Read and check ELF magic number.
 	{
@@ -409,7 +409,7 @@ Error EditorExportPlatformLinuxBSD::fixup_debug_symbol_link(const String &p_path
 				uint8_t c = f->get_8();
 				link_off++;
 				if (c == 0x00) {
-					uint32_t pad = _padding(link_off, 4);
+					uint32_t pad = static_cast<uint32_t>(_padding(link_off, 4));
 					f->seek(f->get_position() + pad);
 					link_crc32 = f->get_32();
 					break;
@@ -449,8 +449,13 @@ Error EditorExportPlatformLinuxBSD::fixup_debug_symbol_link(const String &p_path
 				f->store_32(link_crc32);
 				// Update section data.
 				if (bits == 32) {
+					if (link_pos > UINT32_MAX) {
+						memfree(strings);
+						add_message(EXPORT_MESSAGE_ERROR, TTR("Debug Symbols Link"), TTR("Executable file is too large for a 32-bit ELF."));
+						return ERR_INVALID_DATA;
+					}
 					f->seek(section_header_pos + 0x10);
-					f->store_32(link_pos);
+					f->store_32(static_cast<uint32_t>(link_pos));
 					f->store_32(new_link_size);
 				} else { // 64
 					f->seek(section_header_pos + 0x18);
@@ -557,9 +562,14 @@ Error EditorExportPlatformLinuxBSD::fixup_embedded_pck(const String &p_path, int
 			// "pck" section found, let's patch!
 
 			if (bits == 32) {
+				if (p_embedded_start < 0 || p_embedded_start > UINT32_MAX || p_embedded_size < 0 || p_embedded_size > UINT32_MAX) {
+					memfree(strings);
+					add_message(EXPORT_MESSAGE_ERROR, TTR("PCK Embedding"), TTR("Embedded PCK is too large for a 32-bit ELF."));
+					return ERR_INVALID_DATA;
+				}
 				f->seek(section_header_pos + 0x10);
-				f->store_32(p_embedded_start);
-				f->store_32(p_embedded_size);
+				f->store_32(static_cast<uint32_t>(p_embedded_start));
+				f->store_32(static_cast<uint32_t>(p_embedded_size));
 			} else { // 64
 				f->seek(section_header_pos + 0x18);
 				f->store_64(p_embedded_start);

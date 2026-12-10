@@ -125,10 +125,10 @@ static String fix_path(const String &p_path) {
 
 static String format_error_message(DWORD id) {
 	LPWSTR messageBuffer = nullptr;
-	size_t size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+	DWORD size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 			nullptr, id, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPWSTR)&messageBuffer, 0, nullptr);
 
-	String msg = "Error " + itos(id) + ": " + String::utf16((const char16_t *)messageBuffer, size);
+	String msg = "Error " + itos(id) + ": " + String::utf16((const char16_t *)messageBuffer, static_cast<int>(size));
 
 	LocalFree(messageBuffer);
 
@@ -847,7 +847,7 @@ bool OS_Windows::get_user_prefers_integrated_gpu() const {
 			GetCurrentApplicationUserModelIdPtr GetCurrentApplicationUserModelId = (GetCurrentApplicationUserModelIdPtr)(void *)GetProcAddress(kernel32, "GetCurrentApplicationUserModelId");
 
 			if (GetCurrentApplicationUserModelId) {
-				UINT32 length = std_size(value_name);
+				UINT32 length = static_cast<UINT32>(std_size(value_name));
 				LONG result = GetCurrentApplicationUserModelId(&length, value_name);
 				if (result == ERROR_SUCCESS) {
 					is_packaged = true;
@@ -911,11 +911,11 @@ OS::DateTime OS_Windows::get_datetime(bool p_utc) const {
 	DateTime dt;
 	dt.year = systemtime.wYear;
 	dt.month = Month(systemtime.wMonth);
-	dt.day = systemtime.wDay;
+	dt.day = static_cast<uint8_t>(systemtime.wDay);
 	dt.weekday = Weekday(systemtime.wDayOfWeek);
-	dt.hour = systemtime.wHour;
-	dt.minute = systemtime.wMinute;
-	dt.second = systemtime.wSecond;
+	dt.hour = static_cast<uint8_t>(systemtime.wHour);
+	dt.minute = static_cast<uint8_t>(systemtime.wMinute);
+	dt.second = static_cast<uint8_t>(systemtime.wSecond);
 	dt.dst = is_daylight;
 	return dt;
 }
@@ -1194,15 +1194,16 @@ void OS_Windows::_init_encodings() {
 String OS_Windows::multibyte_to_string(const String &p_encoding, const PackedByteArray &p_array) const {
 	const int *encoding = encodings.getptr(p_encoding.to_upper());
 	ERR_FAIL_NULL_V_MSG(encoding, String(), "Conversion failed: Unknown encoding");
+	ERR_FAIL_COND_V_MSG(p_array.size() > INT32_MAX, String(), "Conversion failed: Input is too large.");
 
 	LocalVector<wchar_t> wchars;
-	int total_wchars = MultiByteToWideChar(*encoding, 0, (const char *)p_array.ptr(), p_array.size(), nullptr, 0);
+	int total_wchars = MultiByteToWideChar(*encoding, 0, (const char *)p_array.ptr(), static_cast<int>(p_array.size()), nullptr, 0);
 	if (total_wchars == 0) {
 		DWORD err_code = GetLastError();
 		ERR_FAIL_V_MSG(String(), vformat("Conversion failed: %s", format_error_message(err_code)));
 	}
 	wchars.resize(total_wchars);
-	if (MultiByteToWideChar(*encoding, 0, (const char *)p_array.ptr(), p_array.size(), wchars.ptr(), total_wchars) == 0) {
+	if (MultiByteToWideChar(*encoding, 0, (const char *)p_array.ptr(), static_cast<int>(p_array.size()), wchars.ptr(), total_wchars) == 0) {
 		DWORD err_code = GetLastError();
 		ERR_FAIL_V_MSG(String(), vformat("Conversion failed: %s", format_error_message(err_code)));
 	}
@@ -1223,7 +1224,7 @@ PackedByteArray OS_Windows::string_to_multibyte(const String &p_encoding, const 
 	}
 
 	ret.resize(total_mbchars);
-	if (WideCharToMultiByte(*encoding, 0, (const wchar_t *)charstr.ptr(), charstr.size(), (char *)ret.ptrw(), ret.size(), nullptr, nullptr) == 0) {
+	if (WideCharToMultiByte(*encoding, 0, (const wchar_t *)charstr.ptr(), charstr.size(), (char *)ret.ptrw(), static_cast<int>(ret.size()), nullptr, nullptr) == 0) {
 		DWORD err_code = GetLastError();
 		ERR_FAIL_V_MSG(PackedByteArray(), vformat("Conversion failed: %s", format_error_message(err_code)));
 	}
@@ -2110,10 +2111,11 @@ String OS_Windows::get_stdin_string(int64_t p_buffer_size) {
 		return String();
 	}
 
+	ERR_FAIL_COND_V(p_buffer_size > UINT32_MAX, String());
 	Vector<uint8_t> data;
 	data.resize(p_buffer_size);
 	DWORD count = 0;
-	if (ReadFile(GetStdHandle(STD_INPUT_HANDLE), data.ptrw(), data.size(), &count, nullptr)) {
+	if (ReadFile(GetStdHandle(STD_INPUT_HANDLE), data.ptrw(), static_cast<DWORD>(data.size()), &count, nullptr)) {
 		return String::utf8((const char *)data.ptr(), count).replace("\r\n", "\n").rstrip("\n");
 	}
 
@@ -2121,10 +2123,11 @@ String OS_Windows::get_stdin_string(int64_t p_buffer_size) {
 }
 
 PackedByteArray OS_Windows::get_stdin_buffer(int64_t p_buffer_size) {
+	ERR_FAIL_COND_V(p_buffer_size > UINT32_MAX, PackedByteArray());
 	Vector<uint8_t> data;
 	data.resize(p_buffer_size);
 	DWORD count = 0;
-	if (ReadFile(GetStdHandle(STD_INPUT_HANDLE), data.ptrw(), data.size(), &count, nullptr)) {
+	if (ReadFile(GetStdHandle(STD_INPUT_HANDLE), data.ptrw(), static_cast<DWORD>(data.size()), &count, nullptr)) {
 		return data;
 	}
 
@@ -2467,11 +2470,11 @@ String OS_Windows::get_temp_path() const {
 			Vector<WCHAR> temp_path;
 			// The maximum possible size is MAX_PATH+1 (261) + terminating null character.
 			temp_path.resize(MAX_PATH + 2);
-			DWORD temp_path_length = GetTempPathW(temp_path.size(), temp_path.ptrw());
+			DWORD temp_path_length = GetTempPathW(static_cast<DWORD>(temp_path.size()), temp_path.ptrw());
 			if (temp_path_length > 0 && temp_path_length < temp_path.size()) {
 				temp_path_cache = String::utf16((const char16_t *)temp_path.ptr());
 				// Let's try to get the long path instead of the short path (with tildes ~).
-				DWORD temp_path_long_length = GetLongPathNameW(temp_path.ptr(), temp_path.ptrw(), temp_path.size());
+				DWORD temp_path_long_length = GetLongPathNameW(temp_path.ptr(), temp_path.ptrw(), static_cast<DWORD>(temp_path.size()));
 				if (temp_path_long_length > 0 && temp_path_long_length < temp_path.size()) {
 					temp_path_cache = String::utf16((const char16_t *)temp_path.ptr());
 				}
@@ -2670,7 +2673,7 @@ void OS_Windows::add_frame_delay(bool p_can_draw, bool p_wake_for_events) {
 		DisplayServer *ds = DisplayServer::get_singleton();
 		DisplayServerWindows *ds_win = Object::cast_to<DisplayServerWindows>(ds);
 		if (ds_win) {
-			MsgWaitForMultipleObjects(0, nullptr, false, Math::floor(double(delay) / 1000.0), QS_ALLINPUT);
+			MsgWaitForMultipleObjects(0, nullptr, false, static_cast<DWORD>(Math::floor(static_cast<double>(delay) / 1000.0)), QS_ALLINPUT);
 			return;
 		}
 	}
@@ -2707,7 +2710,7 @@ void OS_Windows::add_frame_delay(bool p_can_draw, bool p_wake_for_events) {
 				// Refer to: https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-sleep#remarks
 				delay_time = (delay_time / delay_resolution) * delay_resolution;
 				if (delay_time > 0) {
-					delay_usec(delay_time);
+					delay_usec(static_cast<uint32_t>(delay_time));
 				}
 			}
 			// Busy wait for the remainder of time.
@@ -2718,7 +2721,7 @@ void OS_Windows::add_frame_delay(bool p_can_draw, bool p_wake_for_events) {
 			// Use a more relaxed approach for low processor usage mode.
 			// This has worse frame pacing but is more power efficient.
 			if (current_ticks < target_ticks) {
-				delay_usec(target_ticks - current_ticks);
+				delay_usec(static_cast<uint32_t>(target_ticks - current_ticks));
 			}
 		}
 

@@ -49,7 +49,7 @@ bool RenderingShaderContainerVulkan::_set_code_from_spirv(const ReflectShader &p
 
 	PackedByteArray code_bytes;
 	shaders.resize(p_spirv.size());
-	for (uint64_t i = 0; i < p_spirv.size(); i++) {
+	for (uint32_t i = 0; i < p_spirv.size(); i++) {
 		RenderingShaderContainer::Shader &shader = shaders.ptrw()[i];
 		if (debug_info_enabled || !code_compression_enabled) {
 			// Store SPIR-V as is when debug info is required or compression is disabled.
@@ -68,10 +68,10 @@ bool RenderingShaderContainerVulkan::_set_code_from_spirv(const ReflectShader &p
 
 			// Compress.
 			uint32_t compressed_size = 0;
-			shader.code_decompressed_size = code_bytes.size();
+			shader.code_decompressed_size = static_cast<uint32_t>(code_bytes.size());
 			shader.code_compressed_bytes.resize(code_bytes.size());
 
-			bool compressed = compress_code(code_bytes.ptr(), code_bytes.size(), shader.code_compressed_bytes.ptrw(), &compressed_size, &shader.code_compression_flags);
+			bool compressed = compress_code(code_bytes.ptr(), static_cast<uint32_t>(code_bytes.size()), shader.code_compressed_bytes.ptrw(), &compressed_size, &shader.code_compression_flags);
 			ERR_FAIL_COND_V_MSG(!compressed, false, vformat("Failed to compress native code to native for SPIR-V #%d.", i));
 
 			shader.code_compressed_bytes.resize(compressed_size);

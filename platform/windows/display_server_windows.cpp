@@ -159,10 +159,10 @@ thread_local NoFocusWindowActivationGuard *NoFocusWindowActivationGuard::current
 
 static String format_error_message(DWORD id) {
 	LPWSTR messageBuffer = nullptr;
-	size_t size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+	DWORD size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 			nullptr, id, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPWSTR)&messageBuffer, 0, nullptr);
 
-	String msg = "Error " + itos(id) + ": " + String::utf16((const char16_t *)messageBuffer, size);
+	String msg = "Error " + itos(id) + ": " + String::utf16((const char16_t *)messageBuffer, static_cast<int>(size));
 
 	LocalFree(messageBuffer);
 
@@ -303,8 +303,8 @@ Vector2i DisplayServerWindows::_get_screen_expand_offset(int p_screen) const {
 	} else if (screen_right == -1) {
 		return Vector2i(FS_TRANSP_BORDER, 0);
 	} else {
-		int diff_d = screen_get_refresh_rate(p_screen) - screen_get_refresh_rate(screen_down);
-		int diff_r = screen_get_refresh_rate(p_screen) - screen_get_refresh_rate(screen_right);
+		int diff_d = static_cast<int>(screen_get_refresh_rate(p_screen) - screen_get_refresh_rate(screen_down));
+		int diff_r = static_cast<int>(screen_get_refresh_rate(p_screen) - screen_get_refresh_rate(screen_right));
 		if (diff_d < diff_r) {
 			return Vector2i(0, FS_TRANSP_BORDER);
 		} else {
@@ -642,10 +642,10 @@ void DisplayServerWindows::_thread_fd_monitor(void *p_ud) {
 	}
 	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
-	int64_t x = fd->wrect.position.x;
-	int64_t y = fd->wrect.position.y;
-	int64_t w = fd->wrect.size.x;
-	int64_t h = fd->wrect.size.y;
+	int x = fd->wrect.position.x;
+	int y = fd->wrect.position.y;
+	int w = fd->wrect.size.x;
+	int h = fd->wrect.size.y;
 
 	WNDCLASSW wc = {};
 	wc.lpfnWndProc = (WNDPROC)::WndProcFileDialog;
@@ -784,7 +784,7 @@ void DisplayServerWindows::_thread_fd_monitor(void *p_ud) {
 		}
 
 		pfd->SetFileName((LPCWSTR)fd->filename.utf16().get_data());
-		pfd->SetFileTypes(filters.size(), filters.ptr());
+		pfd->SetFileTypes(static_cast<UINT>(filters.size()), filters.ptr());
 		pfd->SetFileTypeIndex(0);
 
 		hr = pfd->Show(hwnd_dialog);
@@ -1423,8 +1423,8 @@ typedef struct {
 static BOOL CALLBACK _MonitorEnumProcPos(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumPosData *data = (EnumPosData *)dwData;
 	if (data->count == data->screen) {
-		data->pos.x = lprcMonitor->left;
-		data->pos.y = lprcMonitor->top;
+		data->pos.x = static_cast<real_t>(lprcMonitor->left);
+		data->pos.y = static_cast<real_t>(lprcMonitor->top);
 	}
 
 	data->count++;
@@ -1433,7 +1433,7 @@ static BOOL CALLBACK _MonitorEnumProcPos(HMONITOR, HDC, LPRECT lprcMonitor, LPAR
 
 static BOOL CALLBACK _MonitorEnumProcOrigin(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumPosData *data = (EnumPosData *)dwData;
-	data->pos = data->pos.min(Point2(lprcMonitor->left, lprcMonitor->top));
+	data->pos = data->pos.min(Point2(static_cast<real_t>(lprcMonitor->left), static_cast<real_t>(lprcMonitor->top)));
 
 	return TRUE;
 }
@@ -1496,8 +1496,8 @@ typedef struct {
 static BOOL CALLBACK _MonitorEnumProcSize(HMONITOR, HDC, LPRECT lprcMonitor, LPARAM dwData) {
 	EnumSizeData *data = (EnumSizeData *)dwData;
 	if (data->count == data->screen) {
-		data->size.x = lprcMonitor->right - lprcMonitor->left;
-		data->size.y = lprcMonitor->bottom - lprcMonitor->top;
+		data->size.x = static_cast<real_t>(lprcMonitor->right - lprcMonitor->left);
+		data->size.y = static_cast<real_t>(lprcMonitor->bottom - lprcMonitor->top);
 	}
 
 	data->count++;
@@ -1552,7 +1552,7 @@ static BOOL CALLBACK _MonitorEnumProcRefreshRate(HMONITOR hMonitor, HDC, LPRECT,
 			source_name.header.id = path.sourceInfo.id;
 			if (DisplayConfigGetDeviceInfo(&source_name.header) == ERROR_SUCCESS) {
 				if (wcscmp(minfo.szDevice, source_name.viewGdiDeviceName) == 0 && path.targetInfo.refreshRate.Numerator != 0 && path.targetInfo.refreshRate.Denominator != 0) {
-					data->rate = (double)path.targetInfo.refreshRate.Numerator / (double)path.targetInfo.refreshRate.Denominator;
+					data->rate = static_cast<float>((double)path.targetInfo.refreshRate.Numerator / (double)path.targetInfo.refreshRate.Denominator);
 					found = true;
 					break;
 				}
@@ -1564,7 +1564,7 @@ static BOOL CALLBACK _MonitorEnumProcRefreshRate(HMONITOR hMonitor, HDC, LPRECT,
 			dm.dmSize = sizeof(dm);
 			EnumDisplaySettingsW(minfo.szDevice, ENUM_CURRENT_SETTINGS, &dm);
 
-			data->rate = dm.dmDisplayFrequency;
+			data->rate = static_cast<float>(dm.dmDisplayFrequency);
 		}
 	}
 
@@ -2262,14 +2262,14 @@ void DisplayServerWindows::_update_window_mouse_passthrough(DisplayServerEnums::
 			POINT *points_ptr = points.ptrw();
 			for (int i = 0; i < wd.mpath.size(); i++) {
 				if (wd.borderless) {
-					points_ptr[i].x = wd.mpath[i].x;
-					points_ptr[i].y = wd.mpath[i].y;
+					points_ptr[i].x = static_cast<LONG>(wd.mpath[i].x);
+					points_ptr[i].y = static_cast<LONG>(wd.mpath[i].y);
 				} else {
-					points_ptr[i].x = wd.mpath[i].x + GetSystemMetrics(SM_CXSIZEFRAME);
-					points_ptr[i].y = wd.mpath[i].y + GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CYCAPTION);
+					points_ptr[i].x = static_cast<LONG>(wd.mpath[i].x + GetSystemMetrics(SM_CXSIZEFRAME));
+					points_ptr[i].y = static_cast<LONG>(wd.mpath[i].y + GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CYCAPTION));
 				}
 			}
-			region = CreatePolygonRgn(points.ptr(), points.size(), ALTERNATE);
+			region = CreatePolygonRgn(points.ptr(), static_cast<int>(points.size()), ALTERNATE);
 		} else {
 			region = CreateRectRgn(0, 0, wd.width, wd.height);
 		}
@@ -2318,14 +2318,14 @@ void DisplayServerWindows::window_set_current_screen(int p_screen, DisplayServer
 		Size2 size = screen_get_size(p_screen);
 		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(p_screen) : Vector2i();
 
-		MoveWindow(wd.hWnd, pos.x, pos.y, size.width + off.x, size.height + off.y, TRUE);
+		MoveWindow(wd.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width + off.x), static_cast<int>(size.height + off.y), TRUE);
 	} else if (wd.maximized) {
 		Point2 pos = screen_get_position(p_screen) + _get_screens_origin();
 		Size2 size = screen_get_size(p_screen);
 		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(p_screen) : Vector2i();
 
 		ShowWindow(wd.hWnd, SW_RESTORE);
-		MoveWindow(wd.hWnd, pos.x, pos.y, size.width + off.x, size.height + off.y, TRUE);
+		MoveWindow(wd.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width + off.x), static_cast<int>(size.height + off.y), TRUE);
 		ShowWindow(wd.hWnd, SW_MAXIMIZE);
 	} else {
 		Rect2i srect = screen_get_usable_rect(p_screen);
@@ -2412,8 +2412,8 @@ void DisplayServerWindows::window_set_position(const Point2i &p_position, Displa
 	rc.bottom = p_position.y + wd.height + offset.y;
 	rc.top = p_position.y + offset.y;
 
-	const DWORD style = GetWindowLongPtr(wd.hWnd, GWL_STYLE);
-	const DWORD exStyle = GetWindowLongPtr(wd.hWnd, GWL_EXSTYLE);
+	const DWORD style = static_cast<DWORD>(GetWindowLongPtr(wd.hWnd, GWL_STYLE));
+	const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtr(wd.hWnd, GWL_EXSTYLE));
 
 	AdjustWindowRectEx(&rc, style, false, exStyle);
 	MoveWindow(wd.hWnd, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, TRUE);
@@ -2569,13 +2569,13 @@ Size2i DisplayServerWindows::window_get_size(DisplayServerEnums::WindowID p_wind
 
 	// GetClientRect() returns a zero rect for a minimized window, so we need to get the size in another way.
 	if (wd.minimized) {
-		return Size2(wd.width, wd.height);
+		return Size2i(wd.width, wd.height);
 	}
 
 	RECT r;
 	if (GetClientRect(wd.hWnd, &r)) { // Retrieves area inside of window border, including decoration.
 		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(window_get_current_screen(p_window)) : Vector2i();
-		return Size2(r.right - r.left - off.x, r.bottom - r.top - off.y);
+		return Size2i(r.right - r.left - off.x, r.bottom - r.top - off.y);
 	}
 	return Size2();
 }
@@ -2588,13 +2588,13 @@ Size2i DisplayServerWindows::window_get_size_with_decorations(DisplayServerEnums
 
 	// GetWindowRect() returns a zero rect for a minimized window, so we need to get the size in another way.
 	if (wd.minimized) {
-		return Size2(wd.width_with_decorations, wd.height_with_decorations);
+		return Size2i(wd.width_with_decorations, wd.height_with_decorations);
 	}
 
 	RECT r;
 	if (GetWindowRect(wd.hWnd, &r)) { // Retrieves area inside of window border, including decoration.
 		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(window_get_current_screen(p_window)) : Vector2i();
-		return Size2(r.right - r.left - off.x, r.bottom - r.top - off.y);
+		return Size2i(r.right - r.left - off.x, r.bottom - r.top - off.y);
 	}
 	return Size2();
 }
@@ -2837,7 +2837,7 @@ void DisplayServerWindows::window_set_mode(DisplayServerEnums::WindowMode p_mode
 		Rect2i usable = screen_get_usable_rect(cs);
 		Point2 pos = usable.position + _get_screens_origin();
 		Size2 size = usable.size;
-		MoveWindow(wd.hWnd, pos.x, pos.y, size.width, size.height, TRUE);
+		MoveWindow(wd.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width), static_cast<int>(size.height), TRUE);
 	}
 
 	if (p_mode == DisplayServerEnums::WINDOW_MODE_MINIMIZED) {
@@ -2879,7 +2879,7 @@ void DisplayServerWindows::window_set_mode(DisplayServerEnums::WindowMode p_mode
 		_update_window_style(p_window, false);
 
 		Vector2i off = (wd.multiwindow_fs || (!wd.fullscreen && wd.borderless && wd.maximized)) ? _get_screen_expand_offset(cs) : Vector2i();
-		MoveWindow(wd.hWnd, pos.x, pos.y, size.width + off.x, size.height + off.y, TRUE);
+		MoveWindow(wd.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width + off.x), static_cast<int>(size.height + off.y), TRUE);
 
 		// If the user has mouse trails enabled in windows, then sometimes the cursor disappears in fullscreen mode.
 		// Save number of trails so we can restore when exiting, then turn off mouse trails
@@ -2918,7 +2918,7 @@ bool DisplayServerWindows::window_is_maximize_allowed(DisplayServerEnums::Window
 	ERR_FAIL_COND_V(!windows.has(p_window), false);
 	const WindowData &wd = windows[p_window];
 
-	const DWORD style = GetWindowLongPtr(wd.hWnd, GWL_STYLE);
+	const DWORD style = static_cast<DWORD>(GetWindowLongPtr(wd.hWnd, GWL_STYLE));
 	return (style & WS_MAXIMIZEBOX) == WS_MAXIMIZEBOX;
 }
 
@@ -3111,7 +3111,7 @@ void DisplayServerWindows::window_set_taskbar_progress_value(float p_value, Disp
 		}
 	}
 
-	taskbar->SetProgressValue(wd.hWnd, Math::round(p_value * 100000), 100000);
+	taskbar->SetProgressValue(wd.hWnd, static_cast<ULONGLONG>(Math::round(p_value * 100000)), 100000);
 }
 
 void DisplayServerWindows::window_set_taskbar_progress_state(DisplayServerEnums::ProgressState p_state, DisplayServerEnums::WindowID p_window) {
@@ -3152,7 +3152,7 @@ void DisplayServerWindows::window_set_taskbar_progress_state(DisplayServerEnums:
 
 	taskbar->SetProgressState(wd.hWnd, tbpf);
 	if (p_state != DisplayServerEnums::PROGRESS_STATE_INDETERMINATE) {
-		taskbar->SetProgressValue(wd.hWnd, Math::round(wd.progress_value * 100000), 100000);
+		taskbar->SetProgressValue(wd.hWnd, static_cast<ULONGLONG>(Math::round(wd.progress_value * 100000)), 100000);
 	}
 }
 
@@ -3456,7 +3456,7 @@ void DisplayServerWindows::cursor_set_custom_image(const Ref<Resource> &p_cursor
 
 		bool fully_transparent = true;
 		for (UINT index = 0; index < image_size; index++) {
-			int row_index = std::floor(index / texture_size.width);
+			int row_index = static_cast<int>(index / texture_size.width);
 			int column_index = index % int(texture_size.width);
 
 			const Color &c = image->get_pixel(column_index, row_index);
@@ -3475,8 +3475,8 @@ void DisplayServerWindows::cursor_set_custom_image(const Ref<Resource> &p_cursor
 		} else {
 			ICONINFO iconinfo;
 			iconinfo.fIcon = FALSE;
-			iconinfo.xHotspot = p_hotspot.x;
-			iconinfo.yHotspot = p_hotspot.y;
+			iconinfo.xHotspot = static_cast<DWORD>(p_hotspot.x);
+			iconinfo.yHotspot = static_cast<DWORD>(p_hotspot.y);
 			iconinfo.hbmMask = mask;
 			iconinfo.hbmColor = bitmap;
 			cursors[p_shape] = CreateIconIndirect(&iconinfo);
@@ -3524,7 +3524,7 @@ bool DisplayServerWindows::get_swap_cancel_ok() {
 void DisplayServerWindows::enable_for_stealing_focus(ProcessID pid) {
 	_THREAD_SAFE_METHOD_
 
-	AllowSetForegroundWindow(pid);
+	AllowSetForegroundWindow(static_cast<DWORD>(pid));
 }
 
 struct WindowEnumData {
@@ -3553,7 +3553,7 @@ static BOOL CALLBACK _enum_proc_find_window_from_process_id_callback(HWND hWnd, 
 }
 
 HWND DisplayServerWindows::_find_window_from_process_id(ProcessID p_pid, HWND p_current_hwnd) {
-	DWORD pid = p_pid;
+	DWORD pid = static_cast<DWORD>(p_pid);
 	WindowEnumData ed = { pid, p_current_hwnd, nullptr };
 
 	// First, check our own child, maybe it's already embedded.
@@ -3699,7 +3699,7 @@ Error DisplayServerWindows::embed_process(DisplayServerEnums::WindowID p_window,
 			return ERR_DOES_NOT_EXIST;
 		}
 
-		const DWORD style = GetWindowLongPtr(handle_to_embed, GWL_STYLE);
+		const DWORD style = static_cast<DWORD>(GetWindowLongPtr(handle_to_embed, GWL_STYLE));
 
 		ep = memnew(EmbeddedProcessData);
 		ep->window_handle = handle_to_embed;
@@ -4343,7 +4343,7 @@ String DisplayServerWindows::keyboard_get_layout_name(int p_index) const {
 
 Vector2 DisplayServerWindows::_get_raw_mouse_motion(const RAWINPUT &p_raw, DisplayServerEnums::WindowID p_window_id) {
 	if (p_raw.data.mouse.usFlags == MOUSE_MOVE_RELATIVE) {
-		return Vector2(p_raw.data.mouse.lLastX, p_raw.data.mouse.lLastY);
+		return Vector2(static_cast<real_t>(p_raw.data.mouse.lLastX), static_cast<real_t>(p_raw.data.mouse.lLastY));
 	} else if (p_raw.data.mouse.usFlags == MOUSE_MOVE_ABSOLUTE) {
 		int n_screen_width = GetSystemMetrics(SM_CXVIRTUALSCREEN);
 		int n_screen_height = GetSystemMetrics(SM_CYVIRTUALSCREEN);
@@ -4351,16 +4351,16 @@ Vector2 DisplayServerWindows::_get_raw_mouse_motion(const RAWINPUT &p_raw, Displ
 		int n_screen_top = GetSystemMetrics(SM_YVIRTUALSCREEN);
 
 		Vector2 abs_pos = Vector2(
-				(double(p_raw.data.mouse.lLastX) - 65536.0 / (n_screen_width)) * n_screen_width / 65536.0 + n_screen_left,
-				(double(p_raw.data.mouse.lLastY) - 65536.0 / (n_screen_height)) * n_screen_height / 65536.0 + n_screen_top);
+				static_cast<real_t>((static_cast<double>(p_raw.data.mouse.lLastX) - 65536.0 / (n_screen_width)) * n_screen_width / 65536.0 + n_screen_left),
+				static_cast<real_t>((static_cast<double>(p_raw.data.mouse.lLastY) - 65536.0 / (n_screen_height)) * n_screen_height / 65536.0 + n_screen_top));
 
 		POINT coords; // Client coords.
-		coords.x = abs_pos.x;
-		coords.y = abs_pos.y;
+		coords.x = static_cast<LONG>(abs_pos.x);
+		coords.y = static_cast<LONG>(abs_pos.y);
 
 		ScreenToClient(windows[p_window_id].hWnd, &coords);
 
-		Vector2 relative(coords.x - old_x, coords.y - old_y);
+		Vector2 relative(static_cast<real_t>(coords.x - old_x), static_cast<real_t>(coords.y - old_y));
 		old_x = coords.x;
 		old_y = coords.y;
 		return relative;
@@ -4684,17 +4684,17 @@ void DisplayServerWindows::_window_set_native_icon(const String &p_filename, Dis
 	ICONDIR *icon_dir = (ICONDIR *)memalloc(sizeof(ICONDIR));
 	int pos = 0;
 
-	icon_dir->idReserved = f->get_32();
+	icon_dir->idReserved = static_cast<WORD>(f->get_32());
 	pos += sizeof(WORD);
 	f->seek(pos);
 
-	icon_dir->idType = f->get_32();
+	icon_dir->idType = static_cast<WORD>(f->get_32());
 	pos += sizeof(WORD);
 	f->seek(pos);
 
 	ERR_FAIL_COND_MSG(icon_dir->idType != 1, "Invalid icon file format!");
 
-	icon_dir->idCount = f->get_32();
+	icon_dir->idCount = static_cast<WORD>(f->get_32());
 	pos += sizeof(WORD);
 	f->seek(pos);
 
@@ -5043,7 +5043,7 @@ Rect2 DisplayServerWindows::status_indicator_get_rect(DisplayServerEnums::Indica
 	if (Shell_NotifyIconGetRect(&nid, &rect) != S_OK) {
 		return Rect2();
 	}
-	Rect2 ind_rect = Rect2(Point2(rect.left, rect.top) - _get_screens_origin(), Size2(rect.right - rect.left, rect.bottom - rect.top));
+	Rect2 ind_rect = Rect2(Point2(static_cast<real_t>(rect.left), static_cast<real_t>(rect.top)) - _get_screens_origin(), Size2(static_cast<real_t>(rect.right - rect.left), static_cast<real_t>(rect.bottom - rect.top)));
 	for (int i = 0; i < get_screen_count(); i++) {
 		Rect2 screen_rect = Rect2(screen_get_position(i), screen_get_size(i));
 		if (screen_rect.encloses(ind_rect)) {
@@ -5304,7 +5304,7 @@ void DisplayServerWindows::window_start_drag(DisplayServerEnums::WindowID p_wind
 			mb->set_window_id(p_window);
 			mb->set_pressed(false);
 			mb->set_button_index(MouseButton::LEFT);
-			mb->set_position(Vector2(coords.x, coords.y));
+			mb->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 			mb->set_global_position(mb->get_position());
 			Input::get_singleton()->parse_input_event(mb);
 		}
@@ -5367,7 +5367,7 @@ void DisplayServerWindows::window_start_resize(DisplayServerEnums::WindowResizeE
 			mb->set_window_id(p_window);
 			mb->set_pressed(false);
 			mb->set_button_index(MouseButton::LEFT);
-			mb->set_position(Vector2(coords.x, coords.y));
+			mb->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 			mb->set_global_position(mb->get_position());
 			Input::get_singleton()->parse_input_event(mb);
 		}
@@ -5473,8 +5473,8 @@ void DisplayServerWindows::_dispatch_input_event(const Ref<InputEvent> &p_event)
 	Ref<InputEventFromWindow> event_from_window = p_event;
 	if (event_from_window.is_valid() && event_from_window->get_window_id() != DisplayServerEnums::INVALID_WINDOW_ID) {
 		// Send to a single window.
-		if (windows.has(event_from_window->get_window_id())) {
-			Callable callable = windows[event_from_window->get_window_id()].input_event_callback;
+		if (windows.has(static_cast<DisplayServerEnums::WindowID>(event_from_window->get_window_id()))) {
+			Callable callable = windows[static_cast<DisplayServerEnums::WindowID>(event_from_window->get_window_id())].input_event_callback;
 			if (callable.is_valid()) {
 				callable.call(p_event);
 			}
@@ -5787,7 +5787,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 			if (windows[window_id].first_activation_done && (windows[window_id].activate_state == WA_ACTIVE || windows[window_id].activate_state == WA_CLICKACTIVE)) {
 				_process_activate_event(window_id);
 			} else {
-				windows[window_id].activate_timer_id = SetTimer(windows[window_id].hWnd, DisplayServerWindows::TIMER_ID_WINDOW_ACTIVATION, USER_TIMER_MINIMUM, (TIMERPROC) nullptr);
+				windows[window_id].activate_timer_id = static_cast<uint32_t>(SetTimer(windows[window_id].hWnd, DisplayServerWindows::TIMER_ID_WINDOW_ACTIVATION, USER_TIMER_MINIMUM, (TIMERPROC) nullptr));
 			}
 			return 0;
 		} break;
@@ -5798,12 +5798,12 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 				MINMAXINFO *min_max_info = (MINMAXINFO *)lParam;
 				if (windows[window_id].min_size != Size2()) {
-					min_max_info->ptMinTrackSize.x = windows[window_id].min_size.x + decor.x;
-					min_max_info->ptMinTrackSize.y = windows[window_id].min_size.y + decor.y;
+					min_max_info->ptMinTrackSize.x = static_cast<LONG>(windows[window_id].min_size.x + decor.x);
+					min_max_info->ptMinTrackSize.y = static_cast<LONG>(windows[window_id].min_size.y + decor.y);
 				}
 				if (windows[window_id].max_size != Size2()) {
-					min_max_info->ptMaxTrackSize.x = windows[window_id].max_size.x + decor.x;
-					min_max_info->ptMaxTrackSize.y = windows[window_id].max_size.y + decor.y;
+					min_max_info->ptMaxTrackSize.x = static_cast<LONG>(windows[window_id].max_size.x + decor.x);
+					min_max_info->ptMaxTrackSize.y = static_cast<LONG>(windows[window_id].max_size.y + decor.y);
 				}
 				if (windows[window_id].borderless) {
 					Rect2i screen_rect = screen_get_usable_rect(window_get_current_screen(window_id));
@@ -5981,7 +5981,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 		case WT_PACKET: {
 			if ((tablet_get_current_driver() == "wintab") && wintab_available && windows[window_id].wtctx) {
 				PACKET packet;
-				if (wintab_WTPacket(windows[window_id].wtctx, wParam, &packet)) {
+				if (wintab_WTPacket(windows[window_id].wtctx, static_cast<UINT>(wParam), &packet)) {
 					POINT coords;
 					GetCursorPos(&coords);
 					ScreenToClient(windows[window_id].hWnd, &coords);
@@ -5993,7 +5993,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					double alt = Math::tan((Math::abs(packet.pkOrientation.orAltitude / 10.0f)) * (Math::PI / 180));
 					bool inverted = packet.pkStatus & TPS_INVERT;
 
-					Vector2 tilt = (windows[window_id].tilt_supported) ? Vector2(Math::atan(Math::sin(azim) / alt), Math::atan(Math::cos(azim) / alt)) : Vector2();
+					Vector2 tilt = (windows[window_id].tilt_supported) ? Vector2(static_cast<real_t>(Math::atan(Math::sin(azim) / alt)), static_cast<real_t>(Math::atan(Math::cos(azim) / alt))) : Vector2();
 
 					// Nothing changed, ignore event.
 					if (!old_invalid && coords.x == old_x && coords.y == old_y && windows[window_id].last_pressure == pressure && windows[window_id].last_tilt == tilt && windows[window_id].last_pen_inverted == inverted) {
@@ -6024,8 +6024,8 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 					mm->set_button_mask(mouse_get_button_state());
 
-					mm->set_position(Vector2(coords.x, coords.y));
-					mm->set_global_position(Vector2(coords.x, coords.y));
+					mm->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
+					mm->set_global_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 
 					if (mouse_mode == DisplayServerEnums::MOUSE_MODE_CAPTURED) {
 						Point2i c(windows[window_id].width / 2, windows[window_id].height / 2);
@@ -6048,15 +6048,15 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					mm->set_screen_velocity(mm->get_velocity());
 
 					if (old_invalid) {
-						old_x = mm->get_position().x;
-						old_y = mm->get_position().y;
+						old_x = static_cast<int>(mm->get_position().x);
+						old_y = static_cast<int>(mm->get_position().y);
 						old_invalid = false;
 					}
 
-					mm->set_relative(Vector2(mm->get_position() - Vector2(old_x, old_y)));
+					mm->set_relative(Vector2(mm->get_position() - Vector2(static_cast<real_t>(old_x), static_cast<real_t>(old_y))));
 					mm->set_relative_screen_position(mm->get_relative());
-					old_x = mm->get_position().x;
-					old_y = mm->get_position().y;
+					old_x = static_cast<int>(mm->get_position().x);
+					old_y = static_cast<int>(mm->get_position().y);
 
 					if (windows[window_id].window_focused || window_get_active_popup() == window_id) {
 						Input::get_singleton()->parse_input_event(mm);
@@ -6185,7 +6185,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 				} else {
 					pointer_down_time[pen_id] = GetMessageTime();
 					pointer_prev_button[pen_id] = mb->get_button_index();
-					pointer_last_pos[pen_id] = Vector2(coords.x, coords.y);
+					pointer_last_pos[pen_id] = Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y));
 				}
 				pointer_button[pen_id] = mb->get_button_index();
 			} else {
@@ -6199,8 +6199,8 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 			ScreenToClient(windows[window_id].hWnd, &coords);
 
-			mb->set_position(Vector2(coords.x, coords.y));
-			mb->set_global_position(Vector2(coords.x, coords.y));
+			mb->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
+			mb->set_global_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 
 			Input::get_singleton()->parse_input_event(mb);
 
@@ -6307,8 +6307,8 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 			ScreenToClient(windows[window_id].hWnd, &coords);
 
-			mm->set_position(Vector2(coords.x, coords.y));
-			mm->set_global_position(Vector2(coords.x, coords.y));
+			mm->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
+			mm->set_global_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 
 			if (mouse_mode == DisplayServerEnums::MOUSE_MODE_CAPTURED) {
 				Point2i c(windows[window_id].width / 2, windows[window_id].height / 2);
@@ -6331,15 +6331,15 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 			mm->set_screen_velocity(mm->get_velocity());
 
 			if (old_invalid) {
-				old_x = mm->get_position().x;
-				old_y = mm->get_position().y;
+				old_x = static_cast<int>(mm->get_position().x);
+				old_y = static_cast<int>(mm->get_position().y);
 				old_invalid = false;
 			}
 
-			mm->set_relative(Vector2(mm->get_position() - Vector2(old_x, old_y)));
+			mm->set_relative(Vector2(mm->get_position() - Vector2(static_cast<real_t>(old_x), static_cast<real_t>(old_y))));
 			mm->set_relative_screen_position(mm->get_relative());
-			old_x = mm->get_position().x;
-			old_y = mm->get_position().y;
+			old_x = static_cast<int>(mm->get_position().x);
+			old_y = static_cast<int>(mm->get_position().y);
 			if (windows[window_id].window_focused || window_get_active_popup() == window_id) {
 				Input::get_singleton()->parse_input_event(mm);
 			}
@@ -6364,7 +6364,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 			}
 
 			DisplayServerEnums::WindowID over_id = get_window_at_screen_position(mouse_get_position());
-			if (windows.has(over_id) && !Rect2(window_get_position(over_id), Point2(windows[over_id].width, windows[over_id].height)).has_point(mouse_get_position())) {
+			if (windows.has(over_id) && !Rect2(window_get_position(over_id), Point2(static_cast<real_t>(windows[over_id].width), static_cast<real_t>(windows[over_id].height))).has_point(mouse_get_position())) {
 				// Don't consider the windowborder as part of the window.
 				over_id = DisplayServerEnums::INVALID_WINDOW_ID;
 			}
@@ -6434,8 +6434,8 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 			mm->set_button_mask(mouse_get_button_state());
 
-			mm->set_position(Vector2(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)));
-			mm->set_global_position(Vector2(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)));
+			mm->set_position(Vector2(static_cast<real_t>(GET_X_LPARAM(lParam)), static_cast<real_t>(GET_Y_LPARAM(lParam))));
+			mm->set_global_position(Vector2(static_cast<real_t>(GET_X_LPARAM(lParam)), static_cast<real_t>(GET_Y_LPARAM(lParam))));
 
 			if (mouse_mode == DisplayServerEnums::MOUSE_MODE_CAPTURED) {
 				Point2i c(windows[window_id].width / 2, windows[window_id].height / 2);
@@ -6458,15 +6458,15 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 			mm->set_screen_velocity(mm->get_velocity());
 
 			if (old_invalid) {
-				old_x = mm->get_position().x;
-				old_y = mm->get_position().y;
+				old_x = static_cast<int>(mm->get_position().x);
+				old_y = static_cast<int>(mm->get_position().y);
 				old_invalid = false;
 			}
 
-			mm->set_relative(Vector2(mm->get_position() - Vector2(old_x, old_y)));
+			mm->set_relative(Vector2(mm->get_position() - Vector2(static_cast<real_t>(old_x), static_cast<real_t>(old_y))));
 			mm->set_relative_screen_position(mm->get_relative());
-			old_x = mm->get_position().x;
-			old_y = mm->get_position().y;
+			old_x = static_cast<int>(mm->get_position().x);
+			old_y = static_cast<int>(mm->get_position().y);
 
 			if (receiving_window_id != window_id) {
 				// Adjust event position relative to window distance when event is sent to a different window.
@@ -6555,7 +6555,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					} else {
 						mb->set_button_index(MouseButton::WHEEL_DOWN);
 					}
-					mb->set_factor(std::fabs((double)motion / (double)WHEEL_DELTA));
+					mb->set_factor(static_cast<float>(std::fabs((double)motion / (double)WHEEL_DELTA)));
 				} break;
 				case WM_MOUSEHWHEEL: {
 					mb->set_pressed(true);
@@ -6569,7 +6569,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					} else {
 						mb->set_button_index(MouseButton::WHEEL_RIGHT);
 					}
-					mb->set_factor(std::fabs((double)motion / (double)WHEEL_DELTA));
+					mb->set_factor(static_cast<float>(std::fabs((double)motion / (double)WHEEL_DELTA)));
 				} break;
 				case WM_XBUTTONDOWN: {
 					mb->set_pressed(true);
@@ -6616,10 +6616,10 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 				mb->set_button_mask(mouse_get_button_state());
 			}
 
-			mb->set_position(Vector2(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)));
+			mb->set_position(Vector2(static_cast<real_t>(GET_X_LPARAM(lParam)), static_cast<real_t>(GET_Y_LPARAM(lParam))));
 
 			if (mouse_mode == DisplayServerEnums::MOUSE_MODE_CAPTURED && !use_raw_input) {
-				mb->set_position(Vector2(old_x, old_y));
+				mb->set_position(Vector2(static_cast<real_t>(old_x), static_cast<real_t>(old_y)));
 			}
 
 			if (uMsg != WM_MOUSEWHEEL && uMsg != WM_MOUSEHWHEEL) {
@@ -6638,12 +6638,12 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 			} else {
 				// For reasons unknown to humanity, wheel comes in screen coordinates.
 				POINT coords;
-				coords.x = mb->get_position().x;
-				coords.y = mb->get_position().y;
+				coords.x = static_cast<LONG>(mb->get_position().x);
+				coords.y = static_cast<LONG>(mb->get_position().y);
 
 				ScreenToClient(hWnd, &coords);
 
-				mb->set_position(Vector2(coords.x, coords.y));
+				mb->set_position(Vector2(static_cast<real_t>(coords.x), static_cast<real_t>(coords.y)));
 			}
 
 			mb->set_global_position(mb->get_position());
@@ -6764,7 +6764,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 					if (window.borderless && (screen_size != usable.size || screen_position != usable.position)) {
 						Point2 pos = usable.position + _get_screens_origin();
 						Size2 size = usable.size;
-						MoveWindow(window.hWnd, pos.x, pos.y, size.width, size.height, TRUE);
+						MoveWindow(window.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width), static_cast<int>(size.height), TRUE);
 					}
 				} else if (window_rect.position == screen_position && window_rect.size == screen_size) {
 					window.fullscreen = true;
@@ -6805,7 +6805,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 			if (rect_changed) {
 				if (window.rect_changed_callback.is_valid()) {
-					window.rect_changed_callback.call(Rect2i(window.last_pos.x, window.last_pos.y, window.width, window.height));
+					window.rect_changed_callback.call(Rect2i(static_cast<int>(window.last_pos.x), static_cast<int>(window.last_pos.y), window.width, window.height));
 				}
 
 				// Update cursor clip region after window rect has changed.
@@ -6832,7 +6832,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 					_update_window_style(window_id, false);
 
-					MoveWindow(window.hWnd, pos.x, pos.y, size.width, size.height, TRUE);
+					MoveWindow(window.hWnd, static_cast<int>(pos.x), static_cast<int>(pos.y), static_cast<int>(size.width), static_cast<int>(size.height), TRUE);
 				}
 			} else {
 				if (window.parent_hwnd) {
@@ -6858,7 +6858,7 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
 		case WM_ENTERSIZEMOVE: {
 			Input::get_singleton()->release_pressed_events();
-			windows[window_id].move_timer_id = SetTimer(windows[window_id].hWnd, DisplayServerWindows::TIMER_ID_MOVE_REDRAW, USER_TIMER_MINIMUM, (TIMERPROC) nullptr);
+			windows[window_id].move_timer_id = static_cast<uint32_t>(SetTimer(windows[window_id].hWnd, DisplayServerWindows::TIMER_ID_MOVE_REDRAW, USER_TIMER_MINIMUM, (TIMERPROC) nullptr));
 		} break;
 		case WM_EXITSIZEMOVE: {
 			KillTimer(windows[window_id].hWnd, windows[window_id].move_timer_id);
@@ -6980,9 +6980,9 @@ LRESULT DisplayServerWindows::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 						ScreenToClient(hWnd, &touch_pos);
 						// Do something with each touch input entry.
 						if (ti.dwFlags & TOUCHEVENTF_MOVE) {
-							_drag_event(window_id, touch_pos.x, touch_pos.y, ti.dwID);
+							_drag_event(window_id, static_cast<float>(touch_pos.x), static_cast<float>(touch_pos.y), ti.dwID);
 						} else if (ti.dwFlags & (TOUCHEVENTF_UP | TOUCHEVENTF_DOWN)) {
-							_touch_event(window_id, ti.dwFlags & TOUCHEVENTF_DOWN, touch_pos.x, touch_pos.y, ti.dwID);
+							_touch_event(window_id, ti.dwFlags & TOUCHEVENTF_DOWN, static_cast<float>(touch_pos.x), static_cast<float>(touch_pos.y), ti.dwID);
 						}
 					}
 					bHandled = TRUE;
@@ -7088,9 +7088,9 @@ void DisplayServerWindows::_process_key_events() {
 		switch (ke.uMsg) {
 			case WM_CHAR: {
 				// Extended keys should only be processed as WM_KEYDOWN message.
-				if (!KeyMappingWindows::is_extended_key(ke.wParam) && ((i == 0 && ke.uMsg == WM_CHAR) || (i > 0 && key_event_buffer[i - 1].uMsg == WM_CHAR))) {
+				if (!KeyMappingWindows::is_extended_key(static_cast<unsigned int>(ke.wParam)) && ((i == 0 && ke.uMsg == WM_CHAR) || (i > 0 && key_event_buffer[i - 1].uMsg == WM_CHAR))) {
 					static char32_t prev_wc = 0;
-					char32_t unicode = ke.wParam;
+					char32_t unicode = static_cast<char32_t>(ke.wParam);
 					if ((unicode & 0xfffffc00) == 0xd800) {
 						if (prev_wc != 0) {
 							ERR_PRINT("invalid utf16 surrogate input");
@@ -7169,7 +7169,7 @@ void DisplayServerWindows::_process_key_events() {
 				k->set_pressed(ke.uMsg == WM_KEYDOWN);
 
 				bool is_oem = (ke.wParam >= 0xB8) && (ke.wParam <= 0xE6);
-				Key keycode = KeyMappingWindows::get_keysym(ke.wParam);
+				Key keycode = KeyMappingWindows::get_keysym(static_cast<unsigned int>(ke.wParam));
 				if ((ke.lParam & (1 << 24)) && (ke.wParam == VK_RETURN)) {
 					// Special case for Numpad Enter key.
 					keycode = Key::KP_ENTER;
@@ -7212,7 +7212,7 @@ void DisplayServerWindows::_process_key_events() {
 				k->set_key_label(key_label);
 
 				if (i + 1 < key_event_pos && key_event_buffer[i + 1].uMsg == WM_CHAR) {
-					char32_t unicode = key_event_buffer[i + 1].wParam;
+					char32_t unicode = static_cast<char32_t>(key_event_buffer[i + 1].wParam);
 					static char32_t prev_wck = 0;
 					if ((unicode & 0xfffffc00) == 0xd800) {
 						if (prev_wck != 0) {
@@ -7657,7 +7657,7 @@ void DisplayServerWindows::set_system_theme_change_callback(const Callable &p_ca
 }
 
 int DisplayServerWindows::tablet_get_driver_count() const {
-	return tablet_drivers.size();
+	return static_cast<int>(tablet_drivers.size());
 }
 
 String DisplayServerWindows::tablet_get_driver_name(int p_driver) const {

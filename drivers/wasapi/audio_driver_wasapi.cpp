@@ -721,8 +721,8 @@ void AudioDriverWASAPI::write_sample(WORD format_tag, int bits_per_sample, BYTE 
 
 			case 24:
 				((int8_t *)buffer)[i * 3 + 2] = sample >> 24;
-				((int8_t *)buffer)[i * 3 + 1] = sample >> 16;
-				((int8_t *)buffer)[i * 3 + 0] = sample >> 8;
+				((int8_t *)buffer)[i * 3 + 1] = static_cast<int8_t>(sample >> 16);
+				((int8_t *)buffer)[i * 3 + 0] = static_cast<int8_t>(sample >> 8);
 				break;
 
 			case 32:

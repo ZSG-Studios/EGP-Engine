@@ -265,8 +265,8 @@ cleanup:
 
 DropTargetWindows::DropTargetWindows(DisplayServerWindows::WindowData *p_window_data) :
 		ref_count(1), window_data(p_window_data) {
-	cf_filedescriptor = RegisterClipboardFormat(CFSTR_FILEDESCRIPTORW);
-	cf_filecontents = RegisterClipboardFormat(CFSTR_FILECONTENTS);
+	cf_filedescriptor = static_cast<CLIPFORMAT>(RegisterClipboardFormat(CFSTR_FILEDESCRIPTORW));
+	cf_filecontents = static_cast<CLIPFORMAT>(RegisterClipboardFormat(CFSTR_FILECONTENTS));
 }
 
 HRESULT STDMETHODCALLTYPE DropTargetWindows::QueryInterface(REFIID riid, void **ppvObject) {

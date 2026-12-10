@@ -120,8 +120,8 @@ void TemplateModifier::FixedFileInfo::set_file_version(const String &p_file_vers
 	while (parts.size() < 4) {
 		parts.append("0");
 	}
-	file_version_ms = parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff);
-	file_version_ls = parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff);
+	file_version_ms = static_cast<uint32_t>(parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff));
+	file_version_ls = static_cast<uint32_t>(parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff));
 }
 
 void TemplateModifier::FixedFileInfo::set_product_version(const String &p_product_version) {
@@ -129,8 +129,8 @@ void TemplateModifier::FixedFileInfo::set_product_version(const String &p_produc
 	while (parts.size() < 4) {
 		parts.append("0");
 	}
-	product_version_ms = parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff);
-	product_version_ls = parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff);
+	product_version_ms = static_cast<uint32_t>(parts[0].to_int() << 16 | (parts[1].to_int() & 0xffff));
+	product_version_ls = static_cast<uint32_t>(parts[2].to_int() << 16 | (parts[3].to_int() & 0xffff));
 }
 
 Vector<uint8_t> TemplateModifier::StringStructure::save() const {
@@ -145,7 +145,8 @@ TemplateModifier::StringStructure::StringStructure() {
 
 TemplateModifier::StringStructure::StringStructure(const String &p_key, const String &p_value) {
 	type = 1;
-	value_length = p_value.length() + 1;
+	ERR_FAIL_COND_MSG(p_value.length() >= UINT16_MAX, "Version info string is too long.");
+	value_length = static_cast<uint16_t>(p_value.length() + 1);
 	key = p_key;
 	value = p_value;
 }
@@ -343,7 +344,7 @@ Vector<uint8_t> TemplateModifier::_create_resources(uint32_t p_virtual_address, 
 	// 0x04, 0x00 as string length ICON in UTF16 and padding to 32 bits
 	const uint8_t ICON_DIRECTORY_STRING[] = { 0x04, 0x00, 0x49, 0x00, 0x43, 0x00, 0x4f, 0x00, 0x4e, 0x00, 0x00, 0x00 };
 	const uint16_t RT_ENTRY_COUNT = 4;
-	const uint32_t icon_count = p_group_icon.images.size();
+	const uint32_t icon_count = static_cast<uint32_t>(p_group_icon.images.size());
 
 	ResourceDirectoryTable root_directory_table;
 	root_directory_table.id_entry_count = RT_ENTRY_COUNT;
@@ -375,7 +376,7 @@ Vector<uint8_t> TemplateModifier::_create_resources(uint32_t p_virtual_address, 
 	resources.append_array(rt_manifest_entry.save());
 
 	ResourceDirectoryTable icon_table;
-	icon_table.id_entry_count = icon_count;
+	icon_table.id_entry_count = static_cast<uint16_t>(icon_count);
 	resources.append_array(icon_table.save());
 
 	for (uint32_t i = 0; i < icon_count; i++) {
@@ -468,12 +469,12 @@ Vector<uint8_t> TemplateModifier::_create_resources(uint32_t p_virtual_address, 
 	data_entries.append(p_version_info.save());
 	data_entries.append(p_manifest_info.save());
 
-	uint32_t offset = resources.size() + data_entries.size() * ResourceDataEntry::SIZE;
+	uint32_t offset = static_cast<uint32_t>(resources.size() + data_entries.size() * ResourceDataEntry::SIZE);
 
 	for (const Vector<uint8_t> &data_entry : data_entries) {
 		ResourceDataEntry resource_data_entry;
 		resource_data_entry.rva = p_virtual_address + offset;
-		resource_data_entry.size = data_entry.size();
+		resource_data_entry.size = static_cast<uint32_t>(data_entry.size());
 		resources.append_array(resource_data_entry.save());
 		offset += resource_data_entry.size;
 		while (offset % 4) {
@@ -618,8 +619,8 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 	ERR_FAIL_COND_V(section_entries.size() < 2, ERR_CANT_OPEN);
 
 	// Find resource (".rsrc") and relocation (".reloc") sections, usually last two, but ".debug_*" sections (referenced as "/[n]"), symbol table, and string table can follow.
-	int resource_index = section_entries.size() - 2;
-	int relocations_index = section_entries.size() - 1;
+	int resource_index = static_cast<int>(section_entries.size() - 2);
+	int relocations_index = static_cast<int>(section_entries.size() - 1);
 	for (int i = 0; i < section_entries.size(); i++) {
 		if (section_entries[i].name == ".rsrc") {
 			resource_index = i;
@@ -641,9 +642,9 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 	SectionEntry &resources_section_entry = section_entries.write[resource_index];
 	uint32_t old_resources_size_of_raw_data = resources_section_entry.size_of_raw_data;
 	Vector<uint8_t> resources = _create_resources(resources_section_entry.virtual_address, group_icon, version_info, manifest_info);
-	resources_section_entry.virtual_size = resources.size();
-	resources.resize_initialized(_snap(resources.size(), BLOCK_SIZE));
-	resources_section_entry.size_of_raw_data = resources.size();
+	resources_section_entry.virtual_size = static_cast<uint32_t>(resources.size());
+	resources.resize_initialized(_snap(static_cast<uint32_t>(resources.size()), BLOCK_SIZE));
+	resources_section_entry.size_of_raw_data = static_cast<uint32_t>(resources.size());
 
 	int32_t raw_size_delta = resources_section_entry.size_of_raw_data - old_resources_size_of_raw_data;
 	uint32_t old_last_section_virtual_address = section_entries.get(section_entries.size() - 1).virtual_address;
@@ -667,7 +668,7 @@ Error TemplateModifier::_modify_template(const Ref<EditorExportPreset> &p_preset
 	}
 
 	// Copy COFF symbol table and string table after the last section.
-	uint32_t footer_size = template_file->get_length() - old_footer_offset;
+	uint32_t footer_size = static_cast<uint32_t>(template_file->get_length() - old_footer_offset);
 	template_file->seek(old_footer_offset);
 	Vector<uint8_t> footer;
 	if (footer_size > 0) {

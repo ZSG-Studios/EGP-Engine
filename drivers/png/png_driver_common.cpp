@@ -170,7 +170,7 @@ Error image_to_png(const Ref<Image> &p_image, Vector<uint8_t> &p_buffer, bool p_
 	const uint8_t *reader = image_data.ptr();
 
 	// we may be passed a buffer with existing content we're expected to append to
-	const int buffer_offset = p_buffer.size();
+	const int64_t buffer_offset = p_buffer.size();
 
 	const size_t png_size_estimate = PNG_IMAGE_PNG_SIZE_MAX(png_img);
 
