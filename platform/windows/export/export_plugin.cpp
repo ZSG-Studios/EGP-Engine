@@ -846,9 +846,10 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 
 	// Load the strings table.
 	uint8_t *strings = nullptr;
+	uint32_t string_data_size = 0;
 	{
 		f->seek(string_table_pos);
-		uint32_t string_data_size = f->get_32();
+		string_data_size = f->get_32();
 
 		// Read strings data.
 		f->seek(string_table_pos);
@@ -875,7 +876,9 @@ Error EditorExportPlatformWindows::fixup_debug_symbol_link(const String &p_path,
 
 		if (section_name[0] == '/') {
 			const int64_t string_table_off_raw = String::utf8((const char *)&section_name[1], 7).to_int();
-			if (string_table_off_raw < 0 || string_table_off_raw > UINT32_MAX) {
+			// The name must start inside the string table and end there with a NUL.
+			if (string_table_off_raw < 0 || string_table_off_raw >= static_cast<int64_t>(string_data_size) ||
+					memchr(strings + string_table_off_raw, 0, string_data_size - static_cast<size_t>(string_table_off_raw)) == nullptr) {
 				memfree(strings);
 				add_message(EXPORT_MESSAGE_ERROR, TTR("Debug Symbols Link"), TTR("Executable file header corrupted."));
 				return ERR_FILE_CORRUPT;
