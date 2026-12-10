@@ -149,12 +149,14 @@ public:
 
 private:
 	struct ConnectionType {
+		struct Types {
+			uint32_t type_a;
+			uint32_t type_b;
+		};
+
 		union {
 			uint64_t key = 0;
-			struct {
-				uint32_t type_a;
-				uint32_t type_b;
-			};
+			Types types;
 		};
 
 		static uint32_t hash(const ConnectionType &p_conn) {
@@ -165,10 +167,15 @@ private:
 		}
 
 		ConnectionType(uint32_t a = 0, uint32_t b = 0) {
-			type_a = a;
-			type_b = b;
+			types.type_a = a;
+			types.type_b = b;
 		}
 	};
+	static_assert(sizeof(ConnectionType) == 8);
+	static_assert(offsetof(ConnectionType, key) == 0);
+	static_assert(offsetof(ConnectionType, types) == 0);
+	static_assert(offsetof(ConnectionType::Types, type_a) == 0);
+	static_assert(offsetof(ConnectionType::Types, type_b) == 4);
 
 	Label *zoom_label = nullptr;
 	Button *zoom_minus_button = nullptr;
