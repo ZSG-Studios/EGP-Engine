@@ -1359,7 +1359,7 @@ void GridMap::clear() {
 }
 
 #ifndef DISABLE_DEPRECATED
-void GridMap::resource_changed(const Ref<Resource> &p_res) {
+void GridMap::resource_changed(const Ref<Resource> &) {
 }
 #endif
 

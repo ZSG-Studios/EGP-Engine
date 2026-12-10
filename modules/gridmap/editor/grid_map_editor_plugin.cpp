@@ -1111,7 +1111,7 @@ void GridMapEditor::_set_display_mode(int p_mode) {
 	update_palette();
 }
 
-void GridMapEditor::_text_changed(const String &p_text) {
+void GridMapEditor::_text_changed(const String &) {
 	update_palette();
 }
 
@@ -1139,7 +1139,7 @@ void GridMapEditor::_icon_size_changed(float p_value) {
 	update_palette();
 }
 
-void GridMapEditor::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void GridMapEditor::update_layout(EditorDock::DockLayout, int p_slot) {
 	if (categories->is_visible()) {
 		item_palette_mc->set_theme_type_variation("");
 		mesh_library_palette->set_scroll_hint_mode(ItemList::SCROLL_HINT_MODE_DISABLED);
@@ -1368,7 +1368,7 @@ void GridMapEditor::_add_child_categories_recursive(Tree *p_item_tree, TreeItem 
 	}
 }
 
-void GridMapEditor::_update_resource_preview(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, int p_idx) {
+void GridMapEditor::_update_resource_preview(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, int p_idx) {
 	if (p_idx < mesh_library_palette->get_item_count()) {
 		mesh_library_palette->set_item_icon(p_idx, p_preview);
 	}
