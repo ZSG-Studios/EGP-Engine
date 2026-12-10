@@ -407,7 +407,8 @@ static _FORCE_INLINE_ uint32_t fastmod(const uint32_t p_n, const uint64_t p_c, c
 	// Returns the upper 64 bits of the product of two 64-bit unsigned integers.
 	// This intrinsic function is required since MSVC does not support unsigned 128-bit integers.
 #if defined(_M_X64) || defined(_M_ARM64)
-	return __umulh(p_c * p_n, p_d);
+	// The result is (p_n mod p_d) < p_d, so it fits in uint32_t.
+	return static_cast<uint32_t>(__umulh(p_c * p_n, p_d));
 #else
 	// Fallback to the slower method for 32-bit platforms.
 	return p_n % p_d;
