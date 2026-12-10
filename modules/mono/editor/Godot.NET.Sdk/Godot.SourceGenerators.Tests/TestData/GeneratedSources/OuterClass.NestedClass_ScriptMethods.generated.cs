@@ -5,7 +5,6 @@ partial struct OuterClass
 {
 partial class NestedClass
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the methods contained in this class, for fast lookup.
     /// </summary>
@@ -21,13 +20,13 @@ partial class NestedClass
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo> GetGodotMethodList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo> GetGodotMethodList()
     {
         var methods = new global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo>(1);
         methods.Add(new(name: MethodName.@_Get, returnVal: new(type: (global::Godot.Variant.Type)0, name: "", hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)131078, exported: false), flags: (global::Godot.MethodFlags)1, arguments: new() { new(type: (global::Godot.Variant.Type)21, name: "property", hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)6, exported: false),  }, defaultArguments: null));
         return methods;
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotMethodTrampolines(global::Godot.Bridge.MethodTrampolineCollector collector)
         {
@@ -45,6 +44,5 @@ partial class NestedClass
             collector.TryAdd(new(global::Godot.GodotObject.MethodName.@_Get, 1), new(aux_delegate_1__Get.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
         }
     }
-#pragma warning restore CS0109
 }
 }

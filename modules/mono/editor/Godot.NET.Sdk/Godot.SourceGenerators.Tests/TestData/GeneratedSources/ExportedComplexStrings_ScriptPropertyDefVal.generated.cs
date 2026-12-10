@@ -1,6 +1,5 @@
 partial class ExportedComplexStrings
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
 #if TOOLS
     /// <summary>
     /// Get the default values for all properties declared in this class.
@@ -9,7 +8,7 @@ partial class ExportedComplexStrings
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant> GetGodotPropertyDefaultValues()
+    internal static global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant> GetGodotPropertyDefaultValues()
     {
         var values = new global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant>(5);
         string __PropertyInterpolated1_default_value = $"The quick brown fox jumps over {(global::Godot.GD.VarToStr($"the lazy {(global::Godot.Engine.GetVersionInfo())} do"))}g.";
@@ -25,5 +24,4 @@ partial class ExportedComplexStrings
         return values;
     }
 #endif // TOOLS
-#pragma warning restore CS0109
 }

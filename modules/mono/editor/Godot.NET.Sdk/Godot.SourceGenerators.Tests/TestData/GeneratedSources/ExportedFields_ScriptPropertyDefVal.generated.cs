@@ -1,6 +1,5 @@
 partial class ExportedFields
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
 #if TOOLS
     /// <summary>
     /// Get the default values for all properties declared in this class.
@@ -9,7 +8,7 @@ partial class ExportedFields
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant> GetGodotPropertyDefaultValues()
+    internal static global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant> GetGodotPropertyDefaultValues()
     {
         var values = new global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant>(62);
         bool ___fieldBoolean_default_value = true;
@@ -139,5 +138,4 @@ partial class ExportedFields
         return values;
     }
 #endif // TOOLS
-#pragma warning restore CS0109
 }

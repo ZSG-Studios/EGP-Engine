@@ -70,6 +70,20 @@ namespace Godot.SourceGenerators
             }
         }
 
+        /// <summary>
+        /// The methods of <paramref name="symbol"/> that this generator registers, one per name and argument count.
+        /// </summary>
+        internal static GodotMethodData[] GetGodotClassMethods(INamedTypeSymbol symbol, MarshalUtils.TypeCache typeCache)
+            => symbol.GetMembers()
+                .Where(s => s.Kind == SymbolKind.Method && !s.IsImplicitlyDeclared)
+                .Cast<IMethodSymbol>()
+                .Where(m => !m.GetAttributes()
+                    .Any(a => a.AttributeClass?.IsGodotIgnoreMemberAttribute() ?? false))
+                .Where(m => m.MethodKind == MethodKind.Ordinary)
+                .WhereHasGodotCompatibleSignature(typeCache)
+                .Distinct(new MethodOverloadEqualityComparer())
+                .ToArray();
+
         private static void VisitGodotScriptClass(
             GeneratorExecutionContext context,
             MarshalUtils.TypeCache typeCache,
@@ -124,26 +138,17 @@ namespace Godot.SourceGenerators
             source.Append(symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
             source.Append("\n{\n");
 
-            var members = symbol.GetMembers();
+            var godotClassMethods = GetGodotClassMethods(symbol, typeCache);
 
-            var methodSymbols = members
-                .Where(s => s.Kind == SymbolKind.Method && !s.IsImplicitlyDeclared)
-                .Cast<IMethodSymbol>()
-                .Where(m => !m.GetAttributes()
-                    .Any(a => a.AttributeClass?.IsGodotIgnoreMemberAttribute() ?? false))
-                .Where(m => m.MethodKind == MethodKind.Ordinary);
-
-            var godotClassMethods = methodSymbols.WhereHasGodotCompatibleSignature(typeCache)
-                .Distinct(new MethodOverloadEqualityComparer())
-                .ToArray();
-
-            source.Append("#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword\n");
+            var inherited = new InheritedMemberLookup(context, typeCache);
 
             source.Append("    /// <summary>\n")
                 .Append("    /// Cached StringNames for the methods contained in this class, for fast lookup.\n")
                 .Append("    /// </summary>\n");
 
-            source.Append("    public new class MethodName : ")
+            source.Append("    public ")
+                .Append(inherited.NewModifier(symbol, GodotClassMemberNames.MethodName))
+                .Append("class MethodName : ")
                 .Append(symbol.BaseType!.FullQualifiedNameIncludeGlobal())
                 .Append(".MethodName {\n");
 
@@ -162,7 +167,9 @@ namespace Godot.SourceGenerators
                     .Append("' method.\n")
                     .Append("        /// </summary>\n");
 
-                source.Append("        public new static readonly global::Godot.StringName @");
+                source.Append("        public ")
+                    .Append(inherited.NewModifierInNested(symbol, GodotClassMemberNames.MethodName, methodName))
+                    .Append("static readonly global::Godot.StringName @");
                 source.Append(methodName);
                 source.Append(" = \"");
                 source.Append(methodName);
@@ -186,7 +193,9 @@ namespace Godot.SourceGenerators
                 source.Append(
                     "    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
 
-                source.Append("    internal new static ")
+                source.Append("    internal ")
+                    .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GetGodotMethodList))
+                    .Append("static ")
                     .Append(ListType)
                     .Append(" GetGodotMethodList()\n    {\n");
 
@@ -207,7 +216,9 @@ namespace Godot.SourceGenerators
             }
 
             source.Append("    ").Append(symbol.IsSealed ? "" : "protected ")
-                .Append("internal new static partial class GodotInternal\n    {\n");
+                .Append("internal ")
+                .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GodotInternal))
+                .Append("static partial class GodotInternal\n    {\n");
 
             // Generate GetGodotMethodTrampolines
             {
@@ -226,8 +237,6 @@ namespace Godot.SourceGenerators
             }
 
             source.Append("    }\n"); // partial class GodotInternal
-
-            source.Append("#pragma warning restore CS0109\n");
 
             source.Append("}\n"); // partial class
 

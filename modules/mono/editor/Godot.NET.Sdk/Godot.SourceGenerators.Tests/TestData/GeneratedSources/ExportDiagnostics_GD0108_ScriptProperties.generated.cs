@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class ExportDiagnostics_GD0108
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the properties and fields contained in this class, for fast lookup.
     /// </summary>
@@ -11,9 +10,9 @@ partial class ExportDiagnostics_GD0108
         /// <summary>
         /// Cached name for the 'MyButton' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButton = "MyButton";
+        public static readonly global::Godot.StringName @MyButton = "MyButton";
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
@@ -32,10 +31,9 @@ partial class ExportDiagnostics_GD0108
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
     {
         var properties = new global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo>();
         return properties;
     }
-#pragma warning restore CS0109
 }

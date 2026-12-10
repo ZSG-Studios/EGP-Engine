@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class EventSignals
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the signals contained in this class, for fast lookup.
     /// </summary>
@@ -11,7 +10,7 @@ partial class EventSignals
         /// <summary>
         /// Cached name for the 'MySignal' signal.
         /// </summary>
-        public new static readonly global::Godot.StringName @MySignal = "MySignal";
+        public static readonly global::Godot.StringName @MySignal = "MySignal";
     }
     /// <summary>
     /// Get the signal information for all the signals declared in this class.
@@ -19,13 +18,13 @@ partial class EventSignals
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo> GetGodotSignalList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo> GetGodotSignalList()
     {
         var signals = new global::System.Collections.Generic.List<global::Godot.Bridge.MethodInfo>(1);
         signals.Add(new(name: SignalName.@MySignal, returnVal: new(type: (global::Godot.Variant.Type)0, name: "", hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)6, exported: false), flags: (global::Godot.MethodFlags)1, arguments: new() { new(type: (global::Godot.Variant.Type)4, name: "str", hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)6, exported: false), new(type: (global::Godot.Variant.Type)2, name: "num", hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)6, exported: false),  }, defaultArguments: null));
         return signals;
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotRaiseSignalTrampolines(global::Godot.Bridge.RaiseSignalTrampolineCollector collector)
         {
@@ -41,7 +40,6 @@ partial class EventSignals
             collector.TryAdd(new(SignalName.@MySignal, 2), new(aux_delegate_2_MySignal.Method.MethodHandle.GetFunctionPointer()));
         }
     }
-#pragma warning restore CS0109
     private global::EventSignals.MySignalEventHandler backing_MySignal;
     /// <inheritdoc cref="global::EventSignals.MySignalEventHandler"/>
     public event global::EventSignals.MySignalEventHandler @MySignal {

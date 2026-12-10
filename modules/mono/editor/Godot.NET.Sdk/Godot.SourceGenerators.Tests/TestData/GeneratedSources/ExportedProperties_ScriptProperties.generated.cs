@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class ExportedProperties
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the properties and fields contained in this class, for fast lookup.
     /// </summary>
@@ -11,321 +10,321 @@ partial class ExportedProperties
         /// <summary>
         /// Cached name for the 'NotGenerateComplexLamdaProperty' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @NotGenerateComplexLamdaProperty = "NotGenerateComplexLamdaProperty";
+        public static readonly global::Godot.StringName @NotGenerateComplexLamdaProperty = "NotGenerateComplexLamdaProperty";
         /// <summary>
         /// Cached name for the 'NotGenerateLamdaNoFieldProperty' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @NotGenerateLamdaNoFieldProperty = "NotGenerateLamdaNoFieldProperty";
+        public static readonly global::Godot.StringName @NotGenerateLamdaNoFieldProperty = "NotGenerateLamdaNoFieldProperty";
         /// <summary>
         /// Cached name for the 'NotGenerateComplexReturnProperty' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @NotGenerateComplexReturnProperty = "NotGenerateComplexReturnProperty";
+        public static readonly global::Godot.StringName @NotGenerateComplexReturnProperty = "NotGenerateComplexReturnProperty";
         /// <summary>
         /// Cached name for the 'NotGenerateReturnsProperty' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @NotGenerateReturnsProperty = "NotGenerateReturnsProperty";
+        public static readonly global::Godot.StringName @NotGenerateReturnsProperty = "NotGenerateReturnsProperty";
         /// <summary>
         /// Cached name for the 'FullPropertyString' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @FullPropertyString = "FullPropertyString";
+        public static readonly global::Godot.StringName @FullPropertyString = "FullPropertyString";
         /// <summary>
         /// Cached name for the 'FullPropertyString_Complex' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @FullPropertyString_Complex = "FullPropertyString_Complex";
+        public static readonly global::Godot.StringName @FullPropertyString_Complex = "FullPropertyString_Complex";
         /// <summary>
         /// Cached name for the 'FullPropertyStaticImport' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @FullPropertyStaticImport = "FullPropertyStaticImport";
+        public static readonly global::Godot.StringName @FullPropertyStaticImport = "FullPropertyStaticImport";
         /// <summary>
         /// Cached name for the 'LamdaPropertyString' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @LamdaPropertyString = "LamdaPropertyString";
+        public static readonly global::Godot.StringName @LamdaPropertyString = "LamdaPropertyString";
         /// <summary>
         /// Cached name for the 'LambdaPropertyStaticImport' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @LambdaPropertyStaticImport = "LambdaPropertyStaticImport";
+        public static readonly global::Godot.StringName @LambdaPropertyStaticImport = "LambdaPropertyStaticImport";
         /// <summary>
         /// Cached name for the 'PrimaryCtorParameter' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PrimaryCtorParameter = "PrimaryCtorParameter";
+        public static readonly global::Godot.StringName @PrimaryCtorParameter = "PrimaryCtorParameter";
         /// <summary>
         /// Cached name for the 'ConstantMath' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @ConstantMath = "ConstantMath";
+        public static readonly global::Godot.StringName @ConstantMath = "ConstantMath";
         /// <summary>
         /// Cached name for the 'ConstantMathStaticImport' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @ConstantMathStaticImport = "ConstantMathStaticImport";
+        public static readonly global::Godot.StringName @ConstantMathStaticImport = "ConstantMathStaticImport";
         /// <summary>
         /// Cached name for the 'StaticStringAddition' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @StaticStringAddition = "StaticStringAddition";
+        public static readonly global::Godot.StringName @StaticStringAddition = "StaticStringAddition";
         /// <summary>
         /// Cached name for the 'PropertyBoolean' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyBoolean = "PropertyBoolean";
+        public static readonly global::Godot.StringName @PropertyBoolean = "PropertyBoolean";
         /// <summary>
         /// Cached name for the 'PropertyChar' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyChar = "PropertyChar";
+        public static readonly global::Godot.StringName @PropertyChar = "PropertyChar";
         /// <summary>
         /// Cached name for the 'PropertySByte' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertySByte = "PropertySByte";
+        public static readonly global::Godot.StringName @PropertySByte = "PropertySByte";
         /// <summary>
         /// Cached name for the 'PropertyInt16' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyInt16 = "PropertyInt16";
+        public static readonly global::Godot.StringName @PropertyInt16 = "PropertyInt16";
         /// <summary>
         /// Cached name for the 'PropertyInt32' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyInt32 = "PropertyInt32";
+        public static readonly global::Godot.StringName @PropertyInt32 = "PropertyInt32";
         /// <summary>
         /// Cached name for the 'PropertyInt64' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyInt64 = "PropertyInt64";
+        public static readonly global::Godot.StringName @PropertyInt64 = "PropertyInt64";
         /// <summary>
         /// Cached name for the 'PropertyByte' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyByte = "PropertyByte";
+        public static readonly global::Godot.StringName @PropertyByte = "PropertyByte";
         /// <summary>
         /// Cached name for the 'PropertyUInt16' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyUInt16 = "PropertyUInt16";
+        public static readonly global::Godot.StringName @PropertyUInt16 = "PropertyUInt16";
         /// <summary>
         /// Cached name for the 'PropertyUInt32' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyUInt32 = "PropertyUInt32";
+        public static readonly global::Godot.StringName @PropertyUInt32 = "PropertyUInt32";
         /// <summary>
         /// Cached name for the 'PropertyUInt64' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyUInt64 = "PropertyUInt64";
+        public static readonly global::Godot.StringName @PropertyUInt64 = "PropertyUInt64";
         /// <summary>
         /// Cached name for the 'PropertySingle' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertySingle = "PropertySingle";
+        public static readonly global::Godot.StringName @PropertySingle = "PropertySingle";
         /// <summary>
         /// Cached name for the 'PropertyDouble' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyDouble = "PropertyDouble";
+        public static readonly global::Godot.StringName @PropertyDouble = "PropertyDouble";
         /// <summary>
         /// Cached name for the 'PropertyString' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyString = "PropertyString";
+        public static readonly global::Godot.StringName @PropertyString = "PropertyString";
         /// <summary>
         /// Cached name for the 'PropertyVector2' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector2 = "PropertyVector2";
+        public static readonly global::Godot.StringName @PropertyVector2 = "PropertyVector2";
         /// <summary>
         /// Cached name for the 'PropertyVector2I' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector2I = "PropertyVector2I";
+        public static readonly global::Godot.StringName @PropertyVector2I = "PropertyVector2I";
         /// <summary>
         /// Cached name for the 'PropertyRect2' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyRect2 = "PropertyRect2";
+        public static readonly global::Godot.StringName @PropertyRect2 = "PropertyRect2";
         /// <summary>
         /// Cached name for the 'PropertyRect2I' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyRect2I = "PropertyRect2I";
+        public static readonly global::Godot.StringName @PropertyRect2I = "PropertyRect2I";
         /// <summary>
         /// Cached name for the 'PropertyTransform2D' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyTransform2D = "PropertyTransform2D";
+        public static readonly global::Godot.StringName @PropertyTransform2D = "PropertyTransform2D";
         /// <summary>
         /// Cached name for the 'PropertyVector3' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector3 = "PropertyVector3";
+        public static readonly global::Godot.StringName @PropertyVector3 = "PropertyVector3";
         /// <summary>
         /// Cached name for the 'PropertyVector3I' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector3I = "PropertyVector3I";
+        public static readonly global::Godot.StringName @PropertyVector3I = "PropertyVector3I";
         /// <summary>
         /// Cached name for the 'PropertyBasis' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyBasis = "PropertyBasis";
+        public static readonly global::Godot.StringName @PropertyBasis = "PropertyBasis";
         /// <summary>
         /// Cached name for the 'PropertyQuaternion' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyQuaternion = "PropertyQuaternion";
+        public static readonly global::Godot.StringName @PropertyQuaternion = "PropertyQuaternion";
         /// <summary>
         /// Cached name for the 'PropertyTransform3D' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyTransform3D = "PropertyTransform3D";
+        public static readonly global::Godot.StringName @PropertyTransform3D = "PropertyTransform3D";
         /// <summary>
         /// Cached name for the 'PropertyVector4' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector4 = "PropertyVector4";
+        public static readonly global::Godot.StringName @PropertyVector4 = "PropertyVector4";
         /// <summary>
         /// Cached name for the 'PropertyVector4I' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector4I = "PropertyVector4I";
+        public static readonly global::Godot.StringName @PropertyVector4I = "PropertyVector4I";
         /// <summary>
         /// Cached name for the 'PropertyProjection' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyProjection = "PropertyProjection";
+        public static readonly global::Godot.StringName @PropertyProjection = "PropertyProjection";
         /// <summary>
         /// Cached name for the 'PropertyAabb' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyAabb = "PropertyAabb";
+        public static readonly global::Godot.StringName @PropertyAabb = "PropertyAabb";
         /// <summary>
         /// Cached name for the 'PropertyColor' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyColor = "PropertyColor";
+        public static readonly global::Godot.StringName @PropertyColor = "PropertyColor";
         /// <summary>
         /// Cached name for the 'PropertyPlane' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyPlane = "PropertyPlane";
+        public static readonly global::Godot.StringName @PropertyPlane = "PropertyPlane";
         /// <summary>
         /// Cached name for the 'PropertyCallable' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyCallable = "PropertyCallable";
+        public static readonly global::Godot.StringName @PropertyCallable = "PropertyCallable";
         /// <summary>
         /// Cached name for the 'PropertySignal' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertySignal = "PropertySignal";
+        public static readonly global::Godot.StringName @PropertySignal = "PropertySignal";
         /// <summary>
         /// Cached name for the 'PropertyEnum' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyEnum = "PropertyEnum";
+        public static readonly global::Godot.StringName @PropertyEnum = "PropertyEnum";
         /// <summary>
         /// Cached name for the 'PropertyFlagsEnum' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyFlagsEnum = "PropertyFlagsEnum";
+        public static readonly global::Godot.StringName @PropertyFlagsEnum = "PropertyFlagsEnum";
         /// <summary>
         /// Cached name for the 'PropertyByteArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyByteArray = "PropertyByteArray";
+        public static readonly global::Godot.StringName @PropertyByteArray = "PropertyByteArray";
         /// <summary>
         /// Cached name for the 'PropertyInt32Array' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyInt32Array = "PropertyInt32Array";
+        public static readonly global::Godot.StringName @PropertyInt32Array = "PropertyInt32Array";
         /// <summary>
         /// Cached name for the 'PropertyInt64Array' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyInt64Array = "PropertyInt64Array";
+        public static readonly global::Godot.StringName @PropertyInt64Array = "PropertyInt64Array";
         /// <summary>
         /// Cached name for the 'PropertySingleArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertySingleArray = "PropertySingleArray";
+        public static readonly global::Godot.StringName @PropertySingleArray = "PropertySingleArray";
         /// <summary>
         /// Cached name for the 'PropertyDoubleArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyDoubleArray = "PropertyDoubleArray";
+        public static readonly global::Godot.StringName @PropertyDoubleArray = "PropertyDoubleArray";
         /// <summary>
         /// Cached name for the 'PropertyStringArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyStringArray = "PropertyStringArray";
+        public static readonly global::Godot.StringName @PropertyStringArray = "PropertyStringArray";
         /// <summary>
         /// Cached name for the 'PropertyStringArrayEnum' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyStringArrayEnum = "PropertyStringArrayEnum";
+        public static readonly global::Godot.StringName @PropertyStringArrayEnum = "PropertyStringArrayEnum";
         /// <summary>
         /// Cached name for the 'PropertyVector2Array' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector2Array = "PropertyVector2Array";
+        public static readonly global::Godot.StringName @PropertyVector2Array = "PropertyVector2Array";
         /// <summary>
         /// Cached name for the 'PropertyVector3Array' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVector3Array = "PropertyVector3Array";
+        public static readonly global::Godot.StringName @PropertyVector3Array = "PropertyVector3Array";
         /// <summary>
         /// Cached name for the 'PropertyColorArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyColorArray = "PropertyColorArray";
+        public static readonly global::Godot.StringName @PropertyColorArray = "PropertyColorArray";
         /// <summary>
         /// Cached name for the 'PropertyGodotObjectOrDerivedArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotObjectOrDerivedArray = "PropertyGodotObjectOrDerivedArray";
+        public static readonly global::Godot.StringName @PropertyGodotObjectOrDerivedArray = "PropertyGodotObjectOrDerivedArray";
         /// <summary>
         /// Cached name for the 'field_StringNameArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @field_StringNameArray = "field_StringNameArray";
+        public static readonly global::Godot.StringName @field_StringNameArray = "field_StringNameArray";
         /// <summary>
         /// Cached name for the 'field_NodePathArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @field_NodePathArray = "field_NodePathArray";
+        public static readonly global::Godot.StringName @field_NodePathArray = "field_NodePathArray";
         /// <summary>
         /// Cached name for the 'field_RidArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @field_RidArray = "field_RidArray";
+        public static readonly global::Godot.StringName @field_RidArray = "field_RidArray";
         /// <summary>
         /// Cached name for the 'PropertyVariant' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyVariant = "PropertyVariant";
+        public static readonly global::Godot.StringName @PropertyVariant = "PropertyVariant";
         /// <summary>
         /// Cached name for the 'PropertyGodotObjectOrDerived' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotObjectOrDerived = "PropertyGodotObjectOrDerived";
+        public static readonly global::Godot.StringName @PropertyGodotObjectOrDerived = "PropertyGodotObjectOrDerived";
         /// <summary>
         /// Cached name for the 'PropertyGodotResourceTexture' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotResourceTexture = "PropertyGodotResourceTexture";
+        public static readonly global::Godot.StringName @PropertyGodotResourceTexture = "PropertyGodotResourceTexture";
         /// <summary>
         /// Cached name for the 'PropertyGodotResourceTextureWithInitializer' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotResourceTextureWithInitializer = "PropertyGodotResourceTextureWithInitializer";
+        public static readonly global::Godot.StringName @PropertyGodotResourceTextureWithInitializer = "PropertyGodotResourceTextureWithInitializer";
         /// <summary>
         /// Cached name for the 'PropertyStringName' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyStringName = "PropertyStringName";
+        public static readonly global::Godot.StringName @PropertyStringName = "PropertyStringName";
         /// <summary>
         /// Cached name for the 'PropertyNodePath' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyNodePath = "PropertyNodePath";
+        public static readonly global::Godot.StringName @PropertyNodePath = "PropertyNodePath";
         /// <summary>
         /// Cached name for the 'PropertyRid' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyRid = "PropertyRid";
+        public static readonly global::Godot.StringName @PropertyRid = "PropertyRid";
         /// <summary>
         /// Cached name for the 'PropertyGodotDictionary' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotDictionary = "PropertyGodotDictionary";
+        public static readonly global::Godot.StringName @PropertyGodotDictionary = "PropertyGodotDictionary";
         /// <summary>
         /// Cached name for the 'PropertyGodotArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotArray = "PropertyGodotArray";
+        public static readonly global::Godot.StringName @PropertyGodotArray = "PropertyGodotArray";
         /// <summary>
         /// Cached name for the 'PropertyGodotGenericDictionary' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotGenericDictionary = "PropertyGodotGenericDictionary";
+        public static readonly global::Godot.StringName @PropertyGodotGenericDictionary = "PropertyGodotGenericDictionary";
         /// <summary>
         /// Cached name for the 'PropertyGodotGenericArray' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @PropertyGodotGenericArray = "PropertyGodotGenericArray";
+        public static readonly global::Godot.StringName @PropertyGodotGenericArray = "PropertyGodotGenericArray";
         /// <summary>
         /// Cached name for the 'NotIgnoredProperty' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @NotIgnoredProperty = "NotIgnoredProperty";
+        public static readonly global::Godot.StringName @NotIgnoredProperty = "NotIgnoredProperty";
         /// <summary>
         /// Cached name for the '_notGeneratePropertyString' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_notGeneratePropertyString = "_notGeneratePropertyString";
+        public static readonly global::Godot.StringName @_notGeneratePropertyString = "_notGeneratePropertyString";
         /// <summary>
         /// Cached name for the '_notGeneratePropertyInt' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_notGeneratePropertyInt = "_notGeneratePropertyInt";
+        public static readonly global::Godot.StringName @_notGeneratePropertyInt = "_notGeneratePropertyInt";
         /// <summary>
         /// Cached name for the '_fullPropertyString' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fullPropertyString = "_fullPropertyString";
+        public static readonly global::Godot.StringName @_fullPropertyString = "_fullPropertyString";
         /// <summary>
         /// Cached name for the '_fullPropertyStringComplex' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fullPropertyStringComplex = "_fullPropertyStringComplex";
+        public static readonly global::Godot.StringName @_fullPropertyStringComplex = "_fullPropertyStringComplex";
         /// <summary>
         /// Cached name for the '_fullPropertyStaticImport' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fullPropertyStaticImport = "_fullPropertyStaticImport";
+        public static readonly global::Godot.StringName @_fullPropertyStaticImport = "_fullPropertyStaticImport";
         /// <summary>
         /// Cached name for the '_lamdaPropertyString' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_lamdaPropertyString = "_lamdaPropertyString";
+        public static readonly global::Godot.StringName @_lamdaPropertyString = "_lamdaPropertyString";
         /// <summary>
         /// Cached name for the '_lambdaPropertyStaticImport' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_lambdaPropertyStaticImport = "_lambdaPropertyStaticImport";
+        public static readonly global::Godot.StringName @_lambdaPropertyStaticImport = "_lambdaPropertyStaticImport";
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
@@ -1285,7 +1284,7 @@ partial class ExportedProperties
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
     {
         var properties = new global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo>();
         properties.Add(new(type: (global::Godot.Variant.Type)4, name: PropertyName.@_notGeneratePropertyString, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4096, exported: false));
@@ -1369,5 +1368,4 @@ partial class ExportedProperties
         properties.Add(new(type: (global::Godot.Variant.Type)2, name: PropertyName.@NotIgnoredProperty, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4096, exported: false));
         return properties;
     }
-#pragma warning restore CS0109
 }

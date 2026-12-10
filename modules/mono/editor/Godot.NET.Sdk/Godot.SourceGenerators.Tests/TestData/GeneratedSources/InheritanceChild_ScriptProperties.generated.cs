@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class InheritanceChild
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the properties and fields contained in this class, for fast lookup.
     /// </summary>
@@ -60,5 +59,4 @@ partial class InheritanceChild
         properties.Add(new(type: (global::Godot.Variant.Type)2, name: PropertyName.@MyInteger, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4102, exported: true));
         return properties;
     }
-#pragma warning restore CS0109
 }

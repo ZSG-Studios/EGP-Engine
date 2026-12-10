@@ -58,6 +58,29 @@ namespace Godot.SourceGenerators
             }
         }
 
+        /// <summary>
+        /// The instance properties and fields of <paramref name="symbol"/> that this generator registers.
+        /// </summary>
+        internal static (GodotPropertyData[] Properties, GodotFieldData[] Fields) GetGodotClassPropertiesAndFields(
+            INamedTypeSymbol symbol, MarshalUtils.TypeCache typeCache)
+        {
+            var members = symbol.GetMembers()
+                .Where(m => !m.GetAttributes()
+                    .Any(a => a.AttributeClass?.IsGodotIgnoreMemberAttribute() ?? false));
+
+            var propertySymbols = members
+                .Where(s => !s.IsStatic && s.Kind == SymbolKind.Property)
+                .Cast<IPropertySymbol>()
+                .Where(s => !s.IsIndexer && s.ExplicitInterfaceImplementations.Length == 0);
+
+            var fieldSymbols = members
+                .Where(s => !s.IsStatic && s.Kind == SymbolKind.Field && !s.IsImplicitlyDeclared)
+                .Cast<IFieldSymbol>();
+
+            return (propertySymbols.WhereIsGodotCompatibleType(typeCache).ToArray(),
+                fieldSymbols.WhereIsGodotCompatibleType(typeCache).ToArray());
+        }
+
         private static void VisitGodotScriptClass(
             GeneratorExecutionContext context,
             MarshalUtils.TypeCache typeCache,
@@ -113,30 +136,18 @@ namespace Godot.SourceGenerators
             source.Append(symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
             source.Append("\n{\n");
 
-            var members = symbol.GetMembers()
-                .Where(m => !m.GetAttributes()
-                    .Any(a => a.AttributeClass?.IsGodotIgnoreMemberAttribute() ?? false));
+            var (godotClassProperties, godotClassFields) = GetGodotClassPropertiesAndFields(symbol, typeCache);
 
-            var propertySymbols = members
-                .Where(s => !s.IsStatic && s.Kind == SymbolKind.Property)
-                .Cast<IPropertySymbol>()
-                .Where(s => !s.IsIndexer && s.ExplicitInterfaceImplementations.Length == 0);
-
-            var fieldSymbols = members
-                .Where(s => !s.IsStatic && s.Kind == SymbolKind.Field && !s.IsImplicitlyDeclared)
-                .Cast<IFieldSymbol>();
-
-            var godotClassProperties = propertySymbols.WhereIsGodotCompatibleType(typeCache).ToArray();
-            var godotClassFields = fieldSymbols.WhereIsGodotCompatibleType(typeCache).ToArray();
-
-            source.Append("#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword\n");
+            var inherited = new InheritedMemberLookup(context, typeCache);
 
             source.Append("    /// <summary>\n")
                 .Append(
                     "    /// Cached StringNames for the properties and fields contained in this class, for fast lookup.\n")
                 .Append("    /// </summary>\n");
 
-            source.Append("    public new class PropertyName : ")
+            source.Append("    public ")
+                .Append(inherited.NewModifier(symbol, GodotClassMemberNames.PropertyName))
+                .Append("class PropertyName : ")
                 .Append(symbol.BaseType!.FullQualifiedNameIncludeGlobal())
                 .Append(".PropertyName {\n");
 
@@ -152,7 +163,9 @@ namespace Godot.SourceGenerators
                     .Append("' property.\n")
                     .Append("        /// </summary>\n");
 
-                source.Append("        public new static readonly global::Godot.StringName @");
+                source.Append("        public ")
+                    .Append(inherited.NewModifierInNested(symbol, GodotClassMemberNames.PropertyName, propertyName))
+                    .Append("static readonly global::Godot.StringName @");
                 source.Append(propertyName);
                 source.Append(" = \"");
                 source.Append(propertyName);
@@ -169,7 +182,9 @@ namespace Godot.SourceGenerators
                     .Append("' field.\n")
                     .Append("        /// </summary>\n");
 
-                source.Append("        public new static readonly global::Godot.StringName @");
+                source.Append("        public ")
+                    .Append(inherited.NewModifierInNested(symbol, GodotClassMemberNames.PropertyName, fieldName))
+                    .Append("static readonly global::Godot.StringName @");
                 source.Append(fieldName);
                 source.Append(" = \"");
                 source.Append(fieldName);
@@ -179,7 +194,9 @@ namespace Godot.SourceGenerators
             source.Append("    }\n"); // end of class PropertyName
 
             source.Append("    ").Append(symbol.IsSealed ? "" : "protected ")
-                .Append("internal new static partial class GodotInternal\n    {\n");
+                .Append("internal ")
+                .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GodotInternal))
+                .Append("static partial class GodotInternal\n    {\n");
 
             // Generate GetGodotPropertyTrampolines
             {
@@ -255,7 +272,9 @@ namespace Godot.SourceGenerators
                 source.Append(
                     "    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
 
-                source.Append("    internal new static ")
+                source.Append("    internal ")
+                    .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GetGodotPropertyList))
+                    .Append("static ")
                     .Append(DictionaryType)
                     .Append(" GetGodotPropertyList()\n    {\n");
 
@@ -298,8 +317,6 @@ namespace Godot.SourceGenerators
                 source.Append("        return properties;\n");
                 source.Append("    }\n");
             }
-
-            source.Append("#pragma warning restore CS0109\n");
 
             source.Append("}\n"); // partial class
 

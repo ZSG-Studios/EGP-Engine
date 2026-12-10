@@ -58,6 +58,28 @@ namespace Godot.SourceGenerators
 
         internal static string SignalDelegateSuffix = "EventHandler";
 
+        /// <summary>
+        /// The nested delegate types of <paramref name="symbol"/> marked with the Signal attribute.
+        /// </summary>
+        private static IEnumerable<INamedTypeSymbol> GetSignalDelegateSymbols(INamedTypeSymbol symbol)
+            => symbol.GetMembers()
+                .Where(s => s.Kind == SymbolKind.NamedType)
+                .Cast<INamedTypeSymbol>()
+                .Where(namedTypeSymbol => namedTypeSymbol.TypeKind == TypeKind.Delegate)
+                .Where(s => s.GetAttributes()
+                    .Any(a => a.AttributeClass?.IsGodotSignalAttribute() ?? false));
+
+        /// <summary>
+        /// The names of the signals this generator registers for <paramref name="symbol"/>: the signal delegates
+        /// that end with <see cref="SignalDelegateSuffix"/> and have a signature Godot supports.
+        /// </summary>
+        internal static IEnumerable<string> GetGodotClassSignalNames(INamedTypeSymbol symbol,
+            MarshalUtils.TypeCache typeCache)
+            => GetSignalDelegateSymbols(symbol)
+                .Where(s => s.Name.EndsWith(SignalDelegateSuffix) &&
+                            s.DelegateInvokeMethod?.HasGodotCompatibleSignature(typeCache) != null)
+                .Select(s => s.Name.Substring(0, s.Name.Length - SignalDelegateSuffix.Length));
+
         private static void VisitGodotScriptClass(
             GeneratorExecutionContext context,
             MarshalUtils.TypeCache typeCache,
@@ -112,14 +134,7 @@ namespace Godot.SourceGenerators
             source.Append(symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
             source.Append("\n{\n");
 
-            var members = symbol.GetMembers();
-
-            var signalDelegateSymbols = members
-                .Where(s => s.Kind == SymbolKind.NamedType)
-                .Cast<INamedTypeSymbol>()
-                .Where(namedTypeSymbol => namedTypeSymbol.TypeKind == TypeKind.Delegate)
-                .Where(s => s.GetAttributes()
-                    .Any(a => a.AttributeClass?.IsGodotSignalAttribute() ?? false));
+            var signalDelegateSymbols = GetSignalDelegateSymbols(symbol);
 
             List<GodotSignalDelegateData> godotSignalDelegates = new();
 
@@ -186,13 +201,15 @@ namespace Godot.SourceGenerators
                 godotSignalDelegates.Add(new(signalName, signalDelegateSymbol, invokeMethodData.Value));
             }
 
-            source.Append("#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword\n");
+            var inherited = new InheritedMemberLookup(context, typeCache);
 
             source.Append("    /// <summary>\n")
                 .Append("    /// Cached StringNames for the signals contained in this class, for fast lookup.\n")
                 .Append("    /// </summary>\n");
 
-            source.Append("    public new class SignalName : ")
+            source.Append("    public ")
+                .Append(inherited.NewModifier(symbol, GodotClassMemberNames.SignalName))
+                .Append("class SignalName : ")
                 .Append(symbol.BaseType!.FullQualifiedNameIncludeGlobal())
                 .Append(".SignalName {\n");
 
@@ -208,7 +225,9 @@ namespace Godot.SourceGenerators
                     .Append("' signal.\n")
                     .Append("        /// </summary>\n");
 
-                source.Append("        public new static readonly global::Godot.StringName @");
+                source.Append("        public ")
+                    .Append(inherited.NewModifierInNested(symbol, GodotClassMemberNames.SignalName, signalName))
+                    .Append("static readonly global::Godot.StringName @");
                 source.Append(signalName);
                 source.Append(" = \"");
                 source.Append(signalName);
@@ -232,7 +251,9 @@ namespace Godot.SourceGenerators
                 source.Append(
                     "    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
 
-                source.Append("    internal new static ")
+                source.Append("    internal ")
+                    .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GetGodotSignalList))
+                    .Append("static ")
                     .Append(ListType)
                     .Append(" GetGodotSignalList()\n    {\n");
 
@@ -256,7 +277,9 @@ namespace Godot.SourceGenerators
 
             {
                 source.Append("    ").Append(symbol.IsSealed ? "" : "protected ")
-                    .Append("internal new static partial class GodotInternal\n    {\n");
+                    .Append("internal ")
+                    .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GodotInternal))
+                    .Append("static partial class GodotInternal\n    {\n");
 
                 const string CollectorType = "global::Godot.Bridge.RaiseSignalTrampolineCollector";
 
@@ -273,8 +296,6 @@ namespace Godot.SourceGenerators
 
                 source.Append("    }\n"); // partial class GodotInternal
             }
-
-            source.Append("#pragma warning restore CS0109\n");
 
             // Generate signal event
 

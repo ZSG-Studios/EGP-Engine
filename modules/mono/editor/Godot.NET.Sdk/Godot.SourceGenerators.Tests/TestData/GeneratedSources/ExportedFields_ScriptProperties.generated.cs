@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class ExportedFields
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the properties and fields contained in this class, for fast lookup.
     /// </summary>
@@ -11,257 +10,257 @@ partial class ExportedFields
         /// <summary>
         /// Cached name for the '_fieldBoolean' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldBoolean = "_fieldBoolean";
+        public static readonly global::Godot.StringName @_fieldBoolean = "_fieldBoolean";
         /// <summary>
         /// Cached name for the '_fieldChar' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldChar = "_fieldChar";
+        public static readonly global::Godot.StringName @_fieldChar = "_fieldChar";
         /// <summary>
         /// Cached name for the '_fieldSByte' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldSByte = "_fieldSByte";
+        public static readonly global::Godot.StringName @_fieldSByte = "_fieldSByte";
         /// <summary>
         /// Cached name for the '_fieldInt16' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldInt16 = "_fieldInt16";
+        public static readonly global::Godot.StringName @_fieldInt16 = "_fieldInt16";
         /// <summary>
         /// Cached name for the '_fieldInt32' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldInt32 = "_fieldInt32";
+        public static readonly global::Godot.StringName @_fieldInt32 = "_fieldInt32";
         /// <summary>
         /// Cached name for the '_fieldInt64' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldInt64 = "_fieldInt64";
+        public static readonly global::Godot.StringName @_fieldInt64 = "_fieldInt64";
         /// <summary>
         /// Cached name for the '_fieldByte' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldByte = "_fieldByte";
+        public static readonly global::Godot.StringName @_fieldByte = "_fieldByte";
         /// <summary>
         /// Cached name for the '_fieldUInt16' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldUInt16 = "_fieldUInt16";
+        public static readonly global::Godot.StringName @_fieldUInt16 = "_fieldUInt16";
         /// <summary>
         /// Cached name for the '_fieldUInt32' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldUInt32 = "_fieldUInt32";
+        public static readonly global::Godot.StringName @_fieldUInt32 = "_fieldUInt32";
         /// <summary>
         /// Cached name for the '_fieldUInt64' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldUInt64 = "_fieldUInt64";
+        public static readonly global::Godot.StringName @_fieldUInt64 = "_fieldUInt64";
         /// <summary>
         /// Cached name for the '_fieldSingle' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldSingle = "_fieldSingle";
+        public static readonly global::Godot.StringName @_fieldSingle = "_fieldSingle";
         /// <summary>
         /// Cached name for the '_fieldDouble' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldDouble = "_fieldDouble";
+        public static readonly global::Godot.StringName @_fieldDouble = "_fieldDouble";
         /// <summary>
         /// Cached name for the '_fieldString' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldString = "_fieldString";
+        public static readonly global::Godot.StringName @_fieldString = "_fieldString";
         /// <summary>
         /// Cached name for the '_fieldStaticImport' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldStaticImport = "_fieldStaticImport";
+        public static readonly global::Godot.StringName @_fieldStaticImport = "_fieldStaticImport";
         /// <summary>
         /// Cached name for the '_fieldVector2' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector2 = "_fieldVector2";
+        public static readonly global::Godot.StringName @_fieldVector2 = "_fieldVector2";
         /// <summary>
         /// Cached name for the '_fieldVector2I' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector2I = "_fieldVector2I";
+        public static readonly global::Godot.StringName @_fieldVector2I = "_fieldVector2I";
         /// <summary>
         /// Cached name for the '_fieldRect2' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldRect2 = "_fieldRect2";
+        public static readonly global::Godot.StringName @_fieldRect2 = "_fieldRect2";
         /// <summary>
         /// Cached name for the '_fieldRect2I' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldRect2I = "_fieldRect2I";
+        public static readonly global::Godot.StringName @_fieldRect2I = "_fieldRect2I";
         /// <summary>
         /// Cached name for the '_fieldTransform2D' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldTransform2D = "_fieldTransform2D";
+        public static readonly global::Godot.StringName @_fieldTransform2D = "_fieldTransform2D";
         /// <summary>
         /// Cached name for the '_fieldVector3' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector3 = "_fieldVector3";
+        public static readonly global::Godot.StringName @_fieldVector3 = "_fieldVector3";
         /// <summary>
         /// Cached name for the '_fieldVector3I' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector3I = "_fieldVector3I";
+        public static readonly global::Godot.StringName @_fieldVector3I = "_fieldVector3I";
         /// <summary>
         /// Cached name for the '_fieldBasis' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldBasis = "_fieldBasis";
+        public static readonly global::Godot.StringName @_fieldBasis = "_fieldBasis";
         /// <summary>
         /// Cached name for the '_fieldQuaternion' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldQuaternion = "_fieldQuaternion";
+        public static readonly global::Godot.StringName @_fieldQuaternion = "_fieldQuaternion";
         /// <summary>
         /// Cached name for the '_fieldTransform3D' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldTransform3D = "_fieldTransform3D";
+        public static readonly global::Godot.StringName @_fieldTransform3D = "_fieldTransform3D";
         /// <summary>
         /// Cached name for the '_fieldVector4' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector4 = "_fieldVector4";
+        public static readonly global::Godot.StringName @_fieldVector4 = "_fieldVector4";
         /// <summary>
         /// Cached name for the '_fieldVector4I' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector4I = "_fieldVector4I";
+        public static readonly global::Godot.StringName @_fieldVector4I = "_fieldVector4I";
         /// <summary>
         /// Cached name for the '_fieldProjection' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldProjection = "_fieldProjection";
+        public static readonly global::Godot.StringName @_fieldProjection = "_fieldProjection";
         /// <summary>
         /// Cached name for the '_fieldAabb' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldAabb = "_fieldAabb";
+        public static readonly global::Godot.StringName @_fieldAabb = "_fieldAabb";
         /// <summary>
         /// Cached name for the '_fieldColor' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldColor = "_fieldColor";
+        public static readonly global::Godot.StringName @_fieldColor = "_fieldColor";
         /// <summary>
         /// Cached name for the '_fieldPlane' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldPlane = "_fieldPlane";
+        public static readonly global::Godot.StringName @_fieldPlane = "_fieldPlane";
         /// <summary>
         /// Cached name for the '_fieldCallable' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldCallable = "_fieldCallable";
+        public static readonly global::Godot.StringName @_fieldCallable = "_fieldCallable";
         /// <summary>
         /// Cached name for the '_fieldSignal' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldSignal = "_fieldSignal";
+        public static readonly global::Godot.StringName @_fieldSignal = "_fieldSignal";
         /// <summary>
         /// Cached name for the '_fieldEnum' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldEnum = "_fieldEnum";
+        public static readonly global::Godot.StringName @_fieldEnum = "_fieldEnum";
         /// <summary>
         /// Cached name for the '_fieldFlagsEnum' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldFlagsEnum = "_fieldFlagsEnum";
+        public static readonly global::Godot.StringName @_fieldFlagsEnum = "_fieldFlagsEnum";
         /// <summary>
         /// Cached name for the '_fieldByteArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldByteArray = "_fieldByteArray";
+        public static readonly global::Godot.StringName @_fieldByteArray = "_fieldByteArray";
         /// <summary>
         /// Cached name for the '_fieldInt32Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldInt32Array = "_fieldInt32Array";
+        public static readonly global::Godot.StringName @_fieldInt32Array = "_fieldInt32Array";
         /// <summary>
         /// Cached name for the '_fieldInt64Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldInt64Array = "_fieldInt64Array";
+        public static readonly global::Godot.StringName @_fieldInt64Array = "_fieldInt64Array";
         /// <summary>
         /// Cached name for the '_fieldSingleArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldSingleArray = "_fieldSingleArray";
+        public static readonly global::Godot.StringName @_fieldSingleArray = "_fieldSingleArray";
         /// <summary>
         /// Cached name for the '_fieldDoubleArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldDoubleArray = "_fieldDoubleArray";
+        public static readonly global::Godot.StringName @_fieldDoubleArray = "_fieldDoubleArray";
         /// <summary>
         /// Cached name for the '_fieldStringArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldStringArray = "_fieldStringArray";
+        public static readonly global::Godot.StringName @_fieldStringArray = "_fieldStringArray";
         /// <summary>
         /// Cached name for the '_fieldStringArrayEnum' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldStringArrayEnum = "_fieldStringArrayEnum";
+        public static readonly global::Godot.StringName @_fieldStringArrayEnum = "_fieldStringArrayEnum";
         /// <summary>
         /// Cached name for the '_fieldVector2Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector2Array = "_fieldVector2Array";
+        public static readonly global::Godot.StringName @_fieldVector2Array = "_fieldVector2Array";
         /// <summary>
         /// Cached name for the '_fieldVector3Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVector3Array = "_fieldVector3Array";
+        public static readonly global::Godot.StringName @_fieldVector3Array = "_fieldVector3Array";
         /// <summary>
         /// Cached name for the '_fieldColorArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldColorArray = "_fieldColorArray";
+        public static readonly global::Godot.StringName @_fieldColorArray = "_fieldColorArray";
         /// <summary>
         /// Cached name for the '_fieldGodotObjectOrDerivedArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotObjectOrDerivedArray = "_fieldGodotObjectOrDerivedArray";
+        public static readonly global::Godot.StringName @_fieldGodotObjectOrDerivedArray = "_fieldGodotObjectOrDerivedArray";
         /// <summary>
         /// Cached name for the '_fieldStringNameArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldStringNameArray = "_fieldStringNameArray";
+        public static readonly global::Godot.StringName @_fieldStringNameArray = "_fieldStringNameArray";
         /// <summary>
         /// Cached name for the '_fieldNodePathArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldNodePathArray = "_fieldNodePathArray";
+        public static readonly global::Godot.StringName @_fieldNodePathArray = "_fieldNodePathArray";
         /// <summary>
         /// Cached name for the '_fieldRidArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldRidArray = "_fieldRidArray";
+        public static readonly global::Godot.StringName @_fieldRidArray = "_fieldRidArray";
         /// <summary>
         /// Cached name for the '_fieldEmptyInt32Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldEmptyInt32Array = "_fieldEmptyInt32Array";
+        public static readonly global::Godot.StringName @_fieldEmptyInt32Array = "_fieldEmptyInt32Array";
         /// <summary>
         /// Cached name for the '_fieldArrayFromList' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldArrayFromList = "_fieldArrayFromList";
+        public static readonly global::Godot.StringName @_fieldArrayFromList = "_fieldArrayFromList";
         /// <summary>
         /// Cached name for the '_fieldVariant' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldVariant = "_fieldVariant";
+        public static readonly global::Godot.StringName @_fieldVariant = "_fieldVariant";
         /// <summary>
         /// Cached name for the '_fieldGodotObjectOrDerived' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotObjectOrDerived = "_fieldGodotObjectOrDerived";
+        public static readonly global::Godot.StringName @_fieldGodotObjectOrDerived = "_fieldGodotObjectOrDerived";
         /// <summary>
         /// Cached name for the '_fieldGodotResourceTexture' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotResourceTexture = "_fieldGodotResourceTexture";
+        public static readonly global::Godot.StringName @_fieldGodotResourceTexture = "_fieldGodotResourceTexture";
         /// <summary>
         /// Cached name for the '_fieldGodotResourceTextureWithInitializer' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotResourceTextureWithInitializer = "_fieldGodotResourceTextureWithInitializer";
+        public static readonly global::Godot.StringName @_fieldGodotResourceTextureWithInitializer = "_fieldGodotResourceTextureWithInitializer";
         /// <summary>
         /// Cached name for the '_fieldStringName' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldStringName = "_fieldStringName";
+        public static readonly global::Godot.StringName @_fieldStringName = "_fieldStringName";
         /// <summary>
         /// Cached name for the '_fieldNodePath' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldNodePath = "_fieldNodePath";
+        public static readonly global::Godot.StringName @_fieldNodePath = "_fieldNodePath";
         /// <summary>
         /// Cached name for the '_fieldRid' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldRid = "_fieldRid";
+        public static readonly global::Godot.StringName @_fieldRid = "_fieldRid";
         /// <summary>
         /// Cached name for the '_fieldGodotDictionary' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotDictionary = "_fieldGodotDictionary";
+        public static readonly global::Godot.StringName @_fieldGodotDictionary = "_fieldGodotDictionary";
         /// <summary>
         /// Cached name for the '_fieldGodotArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotArray = "_fieldGodotArray";
+        public static readonly global::Godot.StringName @_fieldGodotArray = "_fieldGodotArray";
         /// <summary>
         /// Cached name for the '_fieldGodotGenericDictionary' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotGenericDictionary = "_fieldGodotGenericDictionary";
+        public static readonly global::Godot.StringName @_fieldGodotGenericDictionary = "_fieldGodotGenericDictionary";
         /// <summary>
         /// Cached name for the '_fieldGodotGenericArray' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldGodotGenericArray = "_fieldGodotGenericArray";
+        public static readonly global::Godot.StringName @_fieldGodotGenericArray = "_fieldGodotGenericArray";
         /// <summary>
         /// Cached name for the '_notIgnoredField' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_notIgnoredField = "_notIgnoredField";
+        public static readonly global::Godot.StringName @_notIgnoredField = "_notIgnoredField";
         /// <summary>
         /// Cached name for the '_fieldEmptyInt64Array' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_fieldEmptyInt64Array = "_fieldEmptyInt64Array";
+        public static readonly global::Godot.StringName @_fieldEmptyInt64Array = "_fieldEmptyInt64Array";
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
@@ -1029,7 +1028,7 @@ partial class ExportedFields
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
     {
         var properties = new global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo>();
         properties.Add(new(type: (global::Godot.Variant.Type)1, name: PropertyName.@_fieldBoolean, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4102, exported: true));
@@ -1097,5 +1096,4 @@ partial class ExportedFields
         properties.Add(new(type: (global::Godot.Variant.Type)31, name: PropertyName.@_fieldEmptyInt64Array, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4102, exported: true));
         return properties;
     }
-#pragma warning restore CS0109
 }

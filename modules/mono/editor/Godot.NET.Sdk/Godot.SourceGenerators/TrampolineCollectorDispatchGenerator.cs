@@ -105,12 +105,12 @@ public class TrampolineCollectorDispatchGenerator : ISourceGenerator
         source.Append(symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
         source.Append("\n{\n");
 
-        source.Append("#pragma warning disable CS0628 // Disable warning about redundant 'new' keyword\n");
-        source.Append("#pragma warning disable CS0109")
-            .Append(" // Disable warning about new protected member declared in sealed type\n");
+        var inherited = new InheritedMemberLookup(context, new MarshalUtils.TypeCache(context.Compilation));
 
         source.Append("    ").Append(symbol.IsSealed ? "" : "protected ")
-            .Append("internal new static partial class GodotInternal\n    {\n");
+            .Append("internal ")
+            .Append(inherited.NewModifier(symbol, GodotClassMemberNames.GodotInternal))
+            .Append("static partial class GodotInternal\n    {\n");
 
         const string CollectorType = "global::Godot.Bridge.TrampolineCollectors";
         const string OptionsType = "global::Godot.Bridge.TrampolineCollectionOptions";
@@ -164,17 +164,13 @@ public class TrampolineCollectorDispatchGenerator : ISourceGenerator
         // When GodotSharp calls `GetNestedType("GodotInternal")`, that method returns a generic type definition,
         // even though we're calling it on a constructed generic type. This is an AOT-compatible workaround.
         // This workaround should no longer be needed once assemblies and generated code are trim-compatible.
+        // The method is private, so it never hides the one of a base class and takes no 'new' modifier.
         if (symbol.IsGenericType)
         {
-            source.Append("#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword\n");
-            source.Append("    private new static global::System.Type GetGodotClassGodotInternalType()\n    {\n");
+            source.Append("    private static global::System.Type GetGodotClassGodotInternalType()\n    {\n");
             source.Append("        return typeof(GodotInternal);\n");
             source.Append("    }\n");
-            source.Append("#pragma warning restore CS0109\n");
         }
-
-        source.Append("#pragma warning restore CS0109\n");
-        source.Append("#pragma warning restore CS0628\n");
 
         source.Append("}\n"); // partial class
 

@@ -3,7 +3,6 @@ using Godot.NativeInterop;
 
 partial class ExportDiagnostics_GD0111
 {
-#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword
     /// <summary>
     /// Cached StringNames for the properties and fields contained in this class, for fast lookup.
     /// </summary>
@@ -11,37 +10,37 @@ partial class ExportDiagnostics_GD0111
         /// <summary>
         /// Cached name for the 'MyButtonGet' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonGet = "MyButtonGet";
+        public static readonly global::Godot.StringName @MyButtonGet = "MyButtonGet";
         /// <summary>
         /// Cached name for the 'MyButtonGetSet' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonGetSet = "MyButtonGetSet";
+        public static readonly global::Godot.StringName @MyButtonGetSet = "MyButtonGetSet";
         /// <summary>
         /// Cached name for the 'MyButtonGetWithBackingField' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonGetWithBackingField = "MyButtonGetWithBackingField";
+        public static readonly global::Godot.StringName @MyButtonGetWithBackingField = "MyButtonGetWithBackingField";
         /// <summary>
         /// Cached name for the 'MyButtonGetSetWithBackingField' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonGetSetWithBackingField = "MyButtonGetSetWithBackingField";
+        public static readonly global::Godot.StringName @MyButtonGetSetWithBackingField = "MyButtonGetSetWithBackingField";
         /// <summary>
         /// Cached name for the 'MyButtonOkWithCallableCreationExpression' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonOkWithCallableCreationExpression = "MyButtonOkWithCallableCreationExpression";
+        public static readonly global::Godot.StringName @MyButtonOkWithCallableCreationExpression = "MyButtonOkWithCallableCreationExpression";
         /// <summary>
         /// Cached name for the 'MyButtonOkWithImplicitCallableCreationExpression' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonOkWithImplicitCallableCreationExpression = "MyButtonOkWithImplicitCallableCreationExpression";
+        public static readonly global::Godot.StringName @MyButtonOkWithImplicitCallableCreationExpression = "MyButtonOkWithImplicitCallableCreationExpression";
         /// <summary>
         /// Cached name for the 'MyButtonOkWithCallableFromExpression' property.
         /// </summary>
-        public new static readonly global::Godot.StringName @MyButtonOkWithCallableFromExpression = "MyButtonOkWithCallableFromExpression";
+        public static readonly global::Godot.StringName @MyButtonOkWithCallableFromExpression = "MyButtonOkWithCallableFromExpression";
         /// <summary>
         /// Cached name for the '_backingField' field.
         /// </summary>
-        public new static readonly global::Godot.StringName @_backingField = "_backingField";
+        public static readonly global::Godot.StringName @_backingField = "_backingField";
     }
-    protected internal new static partial class GodotInternal
+    protected internal static partial class GodotInternal
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
@@ -124,7 +123,7 @@ partial class ExportDiagnostics_GD0111
     /// Do not call this method.
     /// </summary>
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    internal new static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
+    internal static global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo> GetGodotPropertyList()
     {
         var properties = new global::System.Collections.Generic.List<global::Godot.Bridge.PropertyInfo>();
         properties.Add(new(type: (global::Godot.Variant.Type)25, name: PropertyName.@_backingField, hint: (global::Godot.PropertyHint)0, hintString: "", usage: (global::Godot.PropertyUsageFlags)4096, exported: false));
@@ -133,5 +132,4 @@ partial class ExportDiagnostics_GD0111
         properties.Add(new(type: (global::Godot.Variant.Type)25, name: PropertyName.@MyButtonOkWithCallableFromExpression, hint: (global::Godot.PropertyHint)39, hintString: "", usage: (global::Godot.PropertyUsageFlags)4, exported: true));
         return properties;
     }
-#pragma warning restore CS0109
 }

@@ -57,6 +57,19 @@ namespace Godot.SourceGenerators
             }
         }
 
+        /// <summary>
+        /// Whether <paramref name="symbol"/> declares exported properties or fields, so that this generator emits
+        /// GetGodotPropertyDefaultValues for it. An exported member this generator rejects is a compile error.
+        /// </summary>
+        internal static bool HasExportedMembers(INamedTypeSymbol symbol)
+            => symbol.GetMembers()
+                .Where(m => !m.GetAttributes()
+                    .Any(a => a.AttributeClass?.IsGodotIgnoreMemberAttribute() ?? false))
+                .Where(s => s.Kind == SymbolKind.Property ||
+                            (s.Kind == SymbolKind.Field && !s.IsImplicitlyDeclared))
+                .Any(s => s.GetAttributes()
+                    .Any(a => a.AttributeClass?.IsGodotExportAttribute() ?? false));
+
         private static void VisitGodotScriptClass(
             GeneratorExecutionContext context,
             MarshalUtils.TypeCache typeCache,
@@ -353,7 +366,7 @@ namespace Godot.SourceGenerators
 
             if (exportedMembers.Count > 0)
             {
-                source.Append("#pragma warning disable CS0109 // Disable warning about redundant 'new' keyword\n");
+                var inherited = new InheritedMemberLookup(context, typeCache);
 
                 const string DictionaryType =
                     "global::System.Collections.Generic.Dictionary<global::Godot.StringName, global::Godot.Variant>";
@@ -369,7 +382,9 @@ namespace Godot.SourceGenerators
 
                 source.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
 
-                source.Append("    internal new static ");
+                source.Append("    internal ");
+                source.Append(inherited.NewModifier(symbol, GodotClassMemberNames.GetGodotPropertyDefaultValues));
+                source.Append("static ");
                 source.Append(DictionaryType);
                 source.Append(" GetGodotPropertyDefaultValues()\n    {\n");
 
@@ -402,8 +417,6 @@ namespace Godot.SourceGenerators
                 source.Append("    }\n");
 
                 source.Append("#endif // TOOLS\n");
-
-                source.Append("#pragma warning restore CS0109\n");
             }
 
             source.Append("}\n"); // partial class
