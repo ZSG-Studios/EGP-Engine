@@ -66,7 +66,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // 8: the body and area records each end with whether the shape is a mutable compound waiting for its optimization; the
 //    topology stamp no longer tells a mutable compound from a static one (EGP-Review r78).
 // 9: the body and area records each end with whether the shapes changed since the last step (EGP-Review r79).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 9;
+// 10: each broad phase tree node stores its child node ids in 32 bits, not 16 (BVH TNode::children, adc878858).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 10;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
