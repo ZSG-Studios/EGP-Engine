@@ -1096,22 +1096,6 @@ Files extracted from upstream source:
 - Textures generated using the Python scripts in the `Scripts` folder
 
 
-## spirv-cross
-
-- Upstream: https://github.com/KhronosGroup/SPIRV-Cross
-- Version: vulkan-sdk-1.4.335.0 (fb0c1a307cca4b4a9d891837bf4c44d17fe2d324, 2025)
-- License: Apache 2.0
-
-Files extracted from upstream source:
-
-- All `.cpp`, `.hpp` and `.h` files, minus `main.cpp`, `spirv.h*`, `spirv_cross_c.*`, `spirv_hlsl.*`, `spirv_cpp.*`
-- `include/` folder
-- `LICENSE` and `LICENSES/` folder, minus `CC-BY-4.0.txt`
-
-Versions of this SDK do not have to match the `vulkan` section, as this SDK is required
-to generate Metal source from Vulkan SPIR-V.
-
-
 ## spirv-headers
 
 - Upstream: https://github.com/KhronosGroup/SPIRV-Headers
@@ -1252,7 +1236,6 @@ to tagged SDK releases. All Vulkan libraries and headers should be kept in sync 
 - Update volk (see "volk")
 - Update glslang (see "glslang")
 - Update spirv-headers (see "spirv-headers")
-- Update spirv-cross (see "spirv-cross")
 - Update spirv-reflect (see "spirv-reflect")
 
 Files extracted from upstream source:
