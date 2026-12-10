@@ -356,7 +356,7 @@ namespace Godot
             using godot_string messageStr = Marshaling.ConvertStringToNative(message);
             using godot_string callerNameStr = Marshaling.ConvertStringToNative(callerName);
             using godot_string callerFilePathStr = Marshaling.ConvertStringToNative(callerFilePath);
-            NativeFuncs.godotsharp_err_print_error(callerNameStr, callerFilePathStr, callerLineNumber, messageStr, p_type: type);
+            NativeFuncs.godotsharp_err_print_error(callerNameStr, callerFilePathStr, callerLineNumber, messageStr, type: type);
         }
 
         /// <summary>

@@ -1,5 +1,10 @@
-# This file should only contain severity override to diagnostics, in order to make generated and
-# interop code compilation readable. We want to limit the scope of suppression as much as possible.
+# Severity overrides for the glue. The generated Godot API keeps Godot's public names, so the naming
+# rules below are off only for **/Generated/**.cs; each kept rule has an entry in COMPAT_OVERLOADS.md.
+# Hand-written glue keeps every rule on.
+
+[*.cs]
+# IDE1006: Naming rule violation
+dotnet_diagnostic.IDE1006.severity = warning
 
 [**/Generated/**.cs]
 # IDE1006: Naming rule violation
@@ -21,8 +26,3 @@ dotnet_diagnostic.CA1711.severity = none
 dotnet_diagnostic.CA1716.severity = none
 # CA1720: Identifiers should not contain type names
 dotnet_diagnostic.CA1720.severity = none
-
-[GodotSharp/Core/NativeInterop/**.cs]
-# CA1720: Identifiers should not contain type names
-dotnet_diagnostic.CA1720.severity = none
-

@@ -1363,6 +1363,14 @@ void godotsharp_string_to_kebab_case(const String *p_self, String *r_kebab_case)
 	memnew_placement(r_kebab_case, String(p_self->to_kebab_case()));
 }
 
+int32_t godotsharp_string_casecmp_to(const String *p_self, const String *p_to) {
+	return p_self->casecmp_to(*p_to);
+}
+
+int32_t godotsharp_string_nocasecmp_to(const String *p_self, const String *p_to) {
+	return p_self->nocasecmp_to(*p_to);
+}
+
 void godotsharp_node_path_get_as_property_path(const NodePath *p_ptr, NodePath *r_dest) {
 	memnew_placement(r_dest, NodePath(p_ptr->get_as_property_path()));
 }
@@ -1787,6 +1795,8 @@ static const void *unmanaged_callbacks[]{
 	(void *)godotsharp_string_to_pascal_case,
 	(void *)godotsharp_string_to_snake_case,
 	(void *)godotsharp_string_to_kebab_case,
+	(void *)godotsharp_string_casecmp_to,
+	(void *)godotsharp_string_nocasecmp_to,
 	(void *)godotsharp_node_path_get_as_property_path,
 	(void *)godotsharp_node_path_get_concatenated_names,
 	(void *)godotsharp_node_path_get_concatenated_subnames,

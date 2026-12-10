@@ -1,5 +1,3 @@
-#pragma warning disable CA1707 // Identifiers should not contain underscores
-#pragma warning disable IDE1006 // Naming rule violation
 // ReSharper disable InconsistentNaming
 
 using System;
@@ -535,512 +533,512 @@ namespace Godot.NativeInterop
         // We avoid the internal call if the stored type is the same we want.
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Bool: the stored value if it is a Bool, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Bool: the stored value if it is a Bool, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static bool ConvertToBool(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Bool ?
-                p_var.Bool.ToBool() :
-                NativeFuncs.godotsharp_variant_as_bool(p_var).ToBool();
+        public static bool ConvertToBool(in godot_variant variant)
+            => variant.Type == Variant.Type.Bool ?
+                variant.Bool.ToBool() :
+                NativeFuncs.godotsharp_variant_as_bool(variant).ToBool();
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>char</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>char</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>char</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>char</c>.
         /// </summary>
-        public static char ConvertToChar(in godot_variant p_var)
-            => (char)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static char ConvertToChar(in godot_variant variant)
+            => (char)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>sbyte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>sbyte</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>sbyte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>sbyte</c>.
         /// </summary>
-        public static sbyte ConvertToInt8(in godot_variant p_var)
-            => (sbyte)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static sbyte ConvertToInt8(in godot_variant variant)
+            => (sbyte)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>short</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>short</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>short</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>short</c>.
         /// </summary>
-        public static short ConvertToInt16(in godot_variant p_var)
-            => (short)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static short ConvertToInt16(in godot_variant variant)
+            => (short)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>int</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>int</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>int</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>int</c>.
         /// </summary>
-        public static int ConvertToInt32(in godot_variant p_var)
-            => (int)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static int ConvertToInt32(in godot_variant variant)
+            => (int)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>long</c>: its integer value, through Godot's Variant conversion if it is not an Int.
+        /// Converts the native Variant <paramref name="variant"/> to <c>long</c>: its integer value, through Godot's Variant conversion if it is not an Int.
         /// </summary>
-        public static long ConvertToInt64(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Int ? p_var.Int : NativeFuncs.godotsharp_variant_as_int(p_var);
+        public static long ConvertToInt64(in godot_variant variant)
+            => variant.Type == Variant.Type.Int ? variant.Int : NativeFuncs.godotsharp_variant_as_int(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>byte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>byte</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>byte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>byte</c>.
         /// </summary>
-        public static byte ConvertToUInt8(in godot_variant p_var)
-            => (byte)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static byte ConvertToUInt8(in godot_variant variant)
+            => (byte)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>ushort</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>ushort</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>ushort</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>ushort</c>.
         /// </summary>
-        public static ushort ConvertToUInt16(in godot_variant p_var)
-            => (ushort)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static ushort ConvertToUInt16(in godot_variant variant)
+            => (ushort)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>uint</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>uint</c>.
+        /// Converts the native Variant <paramref name="variant"/> to <c>uint</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>uint</c>.
         /// </summary>
-        public static uint ConvertToUInt32(in godot_variant p_var)
-            => (uint)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static uint ConvertToUInt32(in godot_variant variant)
+            => (uint)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>ulong</c>: its integer value (through Godot's Variant conversion if it is not an Int), reinterpreted as unsigned, so a negative value wraps around.
+        /// Converts the native Variant <paramref name="variant"/> to <c>ulong</c>: its integer value (through Godot's Variant conversion if it is not an Int), reinterpreted as unsigned, so a negative value wraps around.
         /// </summary>
-        public static ulong ConvertToUInt64(in godot_variant p_var)
-            => (ulong)(p_var.Type == Variant.Type.Int ?
-                p_var.Int :
-                NativeFuncs.godotsharp_variant_as_int(p_var));
+        public static ulong ConvertToUInt64(in godot_variant variant)
+            => (ulong)(variant.Type == Variant.Type.Int ?
+                variant.Int :
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>float</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
+        /// Converts the native Variant <paramref name="variant"/> to <c>float</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
         /// </summary>
-        public static float ConvertToFloat32(in godot_variant p_var)
-            => (float)(p_var.Type == Variant.Type.Float ?
-                p_var.Float :
-                NativeFuncs.godotsharp_variant_as_float(p_var));
+        public static float ConvertToFloat32(in godot_variant variant)
+            => (float)(variant.Type == Variant.Type.Float ?
+                variant.Float :
+                NativeFuncs.godotsharp_variant_as_float(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>double</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
+        /// Converts the native Variant <paramref name="variant"/> to <c>double</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
         /// </summary>
-        public static double ConvertToFloat64(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Float ?
-                p_var.Float :
-                NativeFuncs.godotsharp_variant_as_float(p_var);
+        public static double ConvertToFloat64(in godot_variant variant)
+            => variant.Type == Variant.Type.Float ?
+                variant.Float :
+                NativeFuncs.godotsharp_variant_as_float(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector2: the stored value if it is a Vector2, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector2: the stored value if it is a Vector2, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Vector2 ConvertToVector2(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector2 ?
-                p_var.Vector2 :
-                NativeFuncs.godotsharp_variant_as_vector2(p_var);
+        public static Vector2 ConvertToVector2(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector2 ?
+                variant.Vector2 :
+                NativeFuncs.godotsharp_variant_as_vector2(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector2I: the stored value if it is a Vector2I, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector2I: the stored value if it is a Vector2I, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Vector2I ConvertToVector2I(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector2I ?
-                p_var.Vector2I :
-                NativeFuncs.godotsharp_variant_as_vector2i(p_var);
+        public static Vector2I ConvertToVector2I(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector2I ?
+                variant.Vector2I :
+                NativeFuncs.godotsharp_variant_as_vector2i(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Rect2: the stored value if it is a Rect2, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Rect2: the stored value if it is a Rect2, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Rect2 ConvertToRect2(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Rect2 ?
-                p_var.Rect2 :
-                NativeFuncs.godotsharp_variant_as_rect2(p_var);
+        public static Rect2 ConvertToRect2(in godot_variant variant)
+            => variant.Type == Variant.Type.Rect2 ?
+                variant.Rect2 :
+                NativeFuncs.godotsharp_variant_as_rect2(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Rect2I: the stored value if it is a Rect2I, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Rect2I: the stored value if it is a Rect2I, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Rect2I ConvertToRect2I(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Rect2I ?
-                p_var.Rect2I :
-                NativeFuncs.godotsharp_variant_as_rect2i(p_var);
+        public static Rect2I ConvertToRect2I(in godot_variant variant)
+            => variant.Type == Variant.Type.Rect2I ?
+                variant.Rect2I :
+                NativeFuncs.godotsharp_variant_as_rect2i(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Transform2D: the stored value if it is a Transform2D, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Transform2D: the stored value if it is a Transform2D, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Transform2D ConvertToTransform2D(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Transform2D ?
-                *p_var.Transform2D :
-                NativeFuncs.godotsharp_variant_as_transform2d(p_var);
+        public static unsafe Transform2D ConvertToTransform2D(in godot_variant variant)
+            => variant.Type == Variant.Type.Transform2D ?
+                *variant.Transform2D :
+                NativeFuncs.godotsharp_variant_as_transform2d(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector3: the stored value if it is a Vector3, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector3: the stored value if it is a Vector3, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Vector3 ConvertToVector3(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector3 ?
-                p_var.Vector3 :
-                NativeFuncs.godotsharp_variant_as_vector3(p_var);
+        public static Vector3 ConvertToVector3(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector3 ?
+                variant.Vector3 :
+                NativeFuncs.godotsharp_variant_as_vector3(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector3I: the stored value if it is a Vector3I, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector3I: the stored value if it is a Vector3I, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Vector3I ConvertToVector3I(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector3I ?
-                p_var.Vector3I :
-                NativeFuncs.godotsharp_variant_as_vector3i(p_var);
+        public static Vector3I ConvertToVector3I(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector3I ?
+                variant.Vector3I :
+                NativeFuncs.godotsharp_variant_as_vector3i(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector4: the stored value if it is a Vector4, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector4: the stored value if it is a Vector4, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Vector4 ConvertToVector4(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector4 ?
-                p_var.Vector4 :
-                NativeFuncs.godotsharp_variant_as_vector4(p_var);
+        public static unsafe Vector4 ConvertToVector4(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector4 ?
+                variant.Vector4 :
+                NativeFuncs.godotsharp_variant_as_vector4(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Vector4I: the stored value if it is a Vector4I, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Vector4I: the stored value if it is a Vector4I, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Vector4I ConvertToVector4I(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Vector4I ?
-                p_var.Vector4I :
-                NativeFuncs.godotsharp_variant_as_vector4i(p_var);
+        public static unsafe Vector4I ConvertToVector4I(in godot_variant variant)
+            => variant.Type == Variant.Type.Vector4I ?
+                variant.Vector4I :
+                NativeFuncs.godotsharp_variant_as_vector4i(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Basis: the stored value if it is a Basis, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Basis: the stored value if it is a Basis, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Basis ConvertToBasis(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Basis ?
-                *p_var.Basis :
-                NativeFuncs.godotsharp_variant_as_basis(p_var);
+        public static unsafe Basis ConvertToBasis(in godot_variant variant)
+            => variant.Type == Variant.Type.Basis ?
+                *variant.Basis :
+                NativeFuncs.godotsharp_variant_as_basis(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Quaternion: the stored value if it is a Quaternion, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Quaternion: the stored value if it is a Quaternion, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Quaternion ConvertToQuaternion(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Quaternion ?
-                p_var.Quaternion :
-                NativeFuncs.godotsharp_variant_as_quaternion(p_var);
+        public static Quaternion ConvertToQuaternion(in godot_variant variant)
+            => variant.Type == Variant.Type.Quaternion ?
+                variant.Quaternion :
+                NativeFuncs.godotsharp_variant_as_quaternion(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Transform3D: the stored value if it is a Transform3D, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Transform3D: the stored value if it is a Transform3D, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Transform3D ConvertToTransform3D(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Transform3D ?
-                *p_var.Transform3D :
-                NativeFuncs.godotsharp_variant_as_transform3d(p_var);
+        public static unsafe Transform3D ConvertToTransform3D(in godot_variant variant)
+            => variant.Type == Variant.Type.Transform3D ?
+                *variant.Transform3D :
+                NativeFuncs.godotsharp_variant_as_transform3d(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Projection: the stored value if it is a Projection, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Projection: the stored value if it is a Projection, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Projection ConvertToProjection(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Projection ?
-                *p_var.Projection :
-                NativeFuncs.godotsharp_variant_as_projection(p_var);
+        public static unsafe Projection ConvertToProjection(in godot_variant variant)
+            => variant.Type == Variant.Type.Projection ?
+                *variant.Projection :
+                NativeFuncs.godotsharp_variant_as_projection(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Aabb: the stored value if it is a Aabb, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Aabb: the stored value if it is a Aabb, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static unsafe Aabb ConvertToAabb(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Aabb ?
-                *p_var.Aabb :
-                NativeFuncs.godotsharp_variant_as_aabb(p_var);
+        public static unsafe Aabb ConvertToAabb(in godot_variant variant)
+            => variant.Type == Variant.Type.Aabb ?
+                *variant.Aabb :
+                NativeFuncs.godotsharp_variant_as_aabb(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Color: the stored value if it is a Color, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Color: the stored value if it is a Color, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Color ConvertToColor(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Color ?
-                p_var.Color :
-                NativeFuncs.godotsharp_variant_as_color(p_var);
+        public static Color ConvertToColor(in godot_variant variant)
+            => variant.Type == Variant.Type.Color ?
+                variant.Color :
+                NativeFuncs.godotsharp_variant_as_color(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Plane: the stored value if it is a Plane, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Plane: the stored value if it is a Plane, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Plane ConvertToPlane(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Plane ?
-                p_var.Plane :
-                NativeFuncs.godotsharp_variant_as_plane(p_var);
+        public static Plane ConvertToPlane(in godot_variant variant)
+            => variant.Type == Variant.Type.Plane ?
+                variant.Plane :
+                NativeFuncs.godotsharp_variant_as_plane(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Rid: the stored value if it is a Rid, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Rid: the stored value if it is a Rid, otherwise the result of Godot's Variant conversion.
         /// </summary>
-        public static Rid ConvertToRid(in godot_variant p_var)
-            => p_var.Type == Variant.Type.Rid ?
-                p_var.Rid :
-                NativeFuncs.godotsharp_variant_as_rid(p_var);
+        public static Rid ConvertToRid(in godot_variant variant)
+            => variant.Type == Variant.Type.Rid ?
+                variant.Rid :
+                NativeFuncs.godotsharp_variant_as_rid(variant);
 
         /// <summary>
-        /// Returns the native pointer of the object in the native Variant <paramref name="p_var"/>, or <see cref="IntPtr.Zero"/> if it holds no live object.
+        /// Returns the native pointer of the object in the native Variant <paramref name="variant"/>, or <see cref="IntPtr.Zero"/> if it holds no live object.
         /// </summary>
-        public static IntPtr ConvertToGodotObjectPtr(in godot_variant p_var)
+        public static IntPtr ConvertToGodotObjectPtr(in godot_variant variant)
         {
-            if (p_var.Type != Variant.Type.Object || p_var.ObjectId == 0)
+            if (variant.Type != Variant.Type.Object || variant.ObjectId == 0)
             {
                 return IntPtr.Zero;
             }
 
-            return NativeFuncs.godotsharp_instance_from_id(p_var.ObjectId);
+            return NativeFuncs.godotsharp_instance_from_id(variant.ObjectId);
         }
 
         /// <summary>
-        /// Returns the managed <see cref="GodotObject"/> for the object in the native Variant <paramref name="p_var"/>, or <see langword="null"/> if it holds no live object.
+        /// Returns the managed <see cref="GodotObject"/> for the object in the native Variant <paramref name="variant"/>, or <see langword="null"/> if it holds no live object.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static GodotObject ConvertToGodotObject(in godot_variant p_var)
-            => InteropUtils.UnmanagedGetManaged(ConvertToGodotObjectPtr(p_var));
+        public static GodotObject ConvertToGodotObject(in godot_variant variant)
+            => InteropUtils.UnmanagedGetManaged(ConvertToGodotObjectPtr(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a .NET string: a Nil Variant gives an empty string, a String gives its text, any other type its text form.
+        /// Converts the native Variant <paramref name="variant"/> to a .NET string: a Nil Variant gives an empty string, a String gives its text, any other type its text form.
         /// </summary>
-        public static string ConvertToString(in godot_variant p_var)
+        public static string ConvertToString(in godot_variant variant)
         {
-            switch (p_var.Type)
+            switch (variant.Type)
             {
                 case Variant.Type.Nil:
                     return ""; // Otherwise, Variant -> String would return the string "Null"
                 case Variant.Type.String:
                 {
                     // We avoid the internal call if the stored type is the same we want.
-                    return Marshaling.ConvertStringToManaged(p_var.String);
+                    return Marshaling.ConvertStringToManaged(variant.String);
                 }
                 default:
                 {
-                    using godot_string godotString = NativeFuncs.godotsharp_variant_as_string(p_var);
+                    using godot_string godotString = NativeFuncs.godotsharp_variant_as_string(variant);
                     return Marshaling.ConvertStringToManaged(godotString);
                 }
             }
         }
 
         /// <summary>
-        /// Returns a native StringName from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Returns a native StringName from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_string_name ConvertToNativeStringName(scoped in godot_variant p_var)
-            => p_var.Type == Variant.Type.StringName ?
-                NativeFuncs.godotsharp_string_name_new_copy(p_var.StringName) :
-                NativeFuncs.godotsharp_variant_as_string_name(p_var);
+        public static godot_string_name ConvertToNativeStringName(scoped in godot_variant variant)
+            => variant.Type == Variant.Type.StringName ?
+                NativeFuncs.godotsharp_string_name_new_copy(variant.StringName) :
+                NativeFuncs.godotsharp_variant_as_string_name(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to StringName: the stored value if it is a StringName, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to StringName: the stored value if it is a StringName, otherwise the result of Godot's Variant conversion.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StringName ConvertToStringName(in godot_variant p_var)
-            => StringName.CreateTakingOwnershipOfDisposableValue(ConvertToNativeStringName(p_var));
+        public static StringName ConvertToStringName(in godot_variant variant)
+            => StringName.CreateTakingOwnershipOfDisposableValue(ConvertToNativeStringName(variant));
 
         /// <summary>
-        /// Returns a native NodePath from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Returns a native NodePath from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_node_path ConvertToNativeNodePath(scoped in godot_variant p_var)
-            => p_var.Type == Variant.Type.NodePath ?
-                NativeFuncs.godotsharp_node_path_new_copy(p_var.NodePath) :
-                NativeFuncs.godotsharp_variant_as_node_path(p_var);
+        public static godot_node_path ConvertToNativeNodePath(scoped in godot_variant variant)
+            => variant.Type == Variant.Type.NodePath ?
+                NativeFuncs.godotsharp_node_path_new_copy(variant.NodePath) :
+                NativeFuncs.godotsharp_variant_as_node_path(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to NodePath: the stored value if it is a NodePath, otherwise the result of Godot's Variant conversion.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NodePath ConvertToNodePath(in godot_variant p_var)
-            => NodePath.CreateTakingOwnershipOfDisposableValue(ConvertToNativeNodePath(p_var));
-
-        /// <summary>
-        /// Returns a native Callable from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Converts the native Variant <paramref name="variant"/> to NodePath: the stored value if it is a NodePath, otherwise the result of Godot's Variant conversion.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static godot_callable ConvertToNativeCallable(scoped in godot_variant p_var)
-            => NativeFuncs.godotsharp_variant_as_callable(p_var);
+        public static NodePath ConvertToNodePath(in godot_variant variant)
+            => NodePath.CreateTakingOwnershipOfDisposableValue(ConvertToNativeNodePath(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Callable: the stored value if it is a Callable, otherwise the result of Godot's Variant conversion.
+        /// Returns a native Callable from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Callable ConvertToCallable(in godot_variant p_var)
+        public static godot_callable ConvertToNativeCallable(scoped in godot_variant variant)
+            => NativeFuncs.godotsharp_variant_as_callable(variant);
+
+        /// <summary>
+        /// Converts the native Variant <paramref name="variant"/> to Callable: the stored value if it is a Callable, otherwise the result of Godot's Variant conversion.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Callable ConvertToCallable(in godot_variant variant)
         {
-            using var callable = ConvertToNativeCallable(p_var);
+            using var callable = ConvertToNativeCallable(variant);
             return Marshaling.ConvertCallableToManaged(callable);
         }
 
         /// <summary>
-        /// Returns a native Signal from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Returns a native Signal from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static godot_signal ConvertToNativeSignal(scoped in godot_variant p_var)
-            => NativeFuncs.godotsharp_variant_as_signal(p_var);
+        public static godot_signal ConvertToNativeSignal(scoped in godot_variant variant)
+            => NativeFuncs.godotsharp_variant_as_signal(variant);
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to Signal: the stored value if it is a Signal, otherwise the result of Godot's Variant conversion.
+        /// Converts the native Variant <paramref name="variant"/> to Signal: the stored value if it is a Signal, otherwise the result of Godot's Variant conversion.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Signal ConvertToSignal(in godot_variant p_var)
+        public static Signal ConvertToSignal(in godot_variant variant)
         {
-            using var signal = ConvertToNativeSignal(p_var);
+            using var signal = ConvertToNativeSignal(variant);
             return Marshaling.ConvertSignalToManaged(signal);
         }
 
         /// <summary>
-        /// Returns a native Array from the native Variant <paramref name="p_var"/>: a new reference to the same array if it holds one, otherwise the result of Godot's Variant conversion (a packed array gives a new array with its elements, any other value a new empty array). The caller owns the returned native value and must dispose it.
+        /// Returns a native Array from the native Variant <paramref name="variant"/>: a new reference to the same array if it holds one, otherwise the result of Godot's Variant conversion (a packed array gives a new array with its elements, any other value a new empty array). The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_array ConvertToNativeArray(scoped in godot_variant p_var)
-            => p_var.Type == Variant.Type.Array ?
-                NativeFuncs.godotsharp_array_new_copy(p_var.Array) :
-                NativeFuncs.godotsharp_variant_as_array(p_var);
+        public static godot_array ConvertToNativeArray(scoped in godot_variant variant)
+            => variant.Type == Variant.Type.Array ?
+                NativeFuncs.godotsharp_array_new_copy(variant.Array) :
+                NativeFuncs.godotsharp_variant_as_array(variant);
 
         /// <summary>
-        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
+        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="variant"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Collections.Array ConvertToArray(in godot_variant p_var)
-            => Collections.Array.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(p_var));
+        public static Collections.Array ConvertToArray(in godot_variant variant)
+            => Collections.Array.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(variant));
 
         /// <summary>
-        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
+        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="variant"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Array<T> ConvertToArray<[MustBeVariant] T>(in godot_variant p_var)
-            => Array<T>.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(p_var));
+        public static Array<T> ConvertToArray<[MustBeVariant] T>(in godot_variant variant)
+            => Array<T>.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(variant));
 
         /// <summary>
-        /// Returns a native Dictionary from the native Variant <paramref name="p_var"/>: a new reference to the same dictionary if it holds one, otherwise a new empty dictionary. The caller owns the returned native value and must dispose it.
+        /// Returns a native Dictionary from the native Variant <paramref name="variant"/>: a new reference to the same dictionary if it holds one, otherwise a new empty dictionary. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_dictionary ConvertToNativeDictionary(scoped in godot_variant p_var)
-            => p_var.Type == Variant.Type.Dictionary ?
-                NativeFuncs.godotsharp_dictionary_new_copy(p_var.Dictionary) :
-                NativeFuncs.godotsharp_variant_as_dictionary(p_var);
+        public static godot_dictionary ConvertToNativeDictionary(scoped in godot_variant variant)
+            => variant.Type == Variant.Type.Dictionary ?
+                NativeFuncs.godotsharp_dictionary_new_copy(variant.Dictionary) :
+                NativeFuncs.godotsharp_variant_as_dictionary(variant);
 
         /// <summary>
-        /// Returns a managed Godot dictionary that refers to the dictionary in the native Variant <paramref name="p_var"/>, or a new empty one if it holds none.
+        /// Returns a managed Godot dictionary that refers to the dictionary in the native Variant <paramref name="variant"/>, or a new empty one if it holds none.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Dictionary ConvertToDictionary(in godot_variant p_var)
-            => Dictionary.CreateTakingOwnershipOfDisposableValue(ConvertToNativeDictionary(p_var));
+        public static Dictionary ConvertToDictionary(in godot_variant variant)
+            => Dictionary.CreateTakingOwnershipOfDisposableValue(ConvertToNativeDictionary(variant));
 
         /// <summary>
         /// Returns a managed typed Godot dictionary that refers to the dictionary in the native Variant
-        /// <paramref name="p_var"/>, or a new empty one if it holds none.
+        /// <paramref name="variant"/>, or a new empty one if it holds none.
         /// </summary>
         /// <typeparam name="TKey">The type of the keys.</typeparam>
         /// <typeparam name="TValue">The type of the values.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Dictionary<TKey, TValue> ConvertToDictionary<[MustBeVariant] TKey, [MustBeVariant] TValue>(in godot_variant p_var)
-            => Dictionary<TKey, TValue>.CreateTakingOwnershipOfDisposableValue(ConvertToNativeDictionary(p_var));
+        public static Dictionary<TKey, TValue> ConvertToDictionary<[MustBeVariant] TKey, [MustBeVariant] TValue>(in godot_variant variant)
+            => Dictionary<TKey, TValue>.CreateTakingOwnershipOfDisposableValue(ConvertToNativeDictionary(variant));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedByteArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedByteArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static byte[] ConvertAsPackedByteArrayToSystemArray(in godot_variant p_var)
+        public static byte[] ConvertAsPackedByteArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_byte_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_byte_array(variant);
             return Marshaling.ConvertNativePackedByteArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedInt32Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedInt32Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static int[] ConvertAsPackedInt32ArrayToSystemArray(in godot_variant p_var)
+        public static int[] ConvertAsPackedInt32ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int32_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int32_array(variant);
             return Marshaling.ConvertNativePackedInt32ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedInt64Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedInt64Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static long[] ConvertAsPackedInt64ArrayToSystemArray(in godot_variant p_var)
+        public static long[] ConvertAsPackedInt64ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int64_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int64_array(variant);
             return Marshaling.ConvertNativePackedInt64ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedFloat32Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedFloat32Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static float[] ConvertAsPackedFloat32ArrayToSystemArray(in godot_variant p_var)
+        public static float[] ConvertAsPackedFloat32ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float32_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float32_array(variant);
             return Marshaling.ConvertNativePackedFloat32ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedFloat64Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedFloat64Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static double[] ConvertAsPackedFloat64ArrayToSystemArray(in godot_variant p_var)
+        public static double[] ConvertAsPackedFloat64ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float64_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float64_array(variant);
             return Marshaling.ConvertNativePackedFloat64ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedStringArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedStringArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static string[] ConvertAsPackedStringArrayToSystemArray(in godot_variant p_var)
+        public static string[] ConvertAsPackedStringArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_string_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_string_array(variant);
             return Marshaling.ConvertNativePackedStringArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedVector2Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedVector2Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static Vector2[] ConvertAsPackedVector2ArrayToSystemArray(in godot_variant p_var)
+        public static Vector2[] ConvertAsPackedVector2ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector2_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector2_array(variant);
             return Marshaling.ConvertNativePackedVector2ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedVector3Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedVector3Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static Vector3[] ConvertAsPackedVector3ArrayToSystemArray(in godot_variant p_var)
+        public static Vector3[] ConvertAsPackedVector3ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector3_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector3_array(variant);
             return Marshaling.ConvertNativePackedVector3ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedVector4Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedVector4Array by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static Vector4[] ConvertAsPackedVector4ArrayToSystemArray(in godot_variant p_var)
+        public static Vector4[] ConvertAsPackedVector4ArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector4_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector4_array(variant);
             return Marshaling.ConvertNativePackedVector4ArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a PackedColorArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
+        /// Converts the native Variant <paramref name="variant"/> to a PackedColorArray by Godot's Variant rules and returns a new .NET array with a copy of its elements.
         /// </summary>
-        public static Color[] ConvertAsPackedColorArrayToSystemArray(in godot_variant p_var)
+        public static Color[] ConvertAsPackedColorArrayToSystemArray(in godot_variant variant)
         {
-            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_color_array(p_var);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_color_array(variant);
             return Marshaling.ConvertNativePackedColorArrayToSystemArray(packedArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a Godot Array and returns a new .NET array with its elements as StringName.
+        /// Converts the native Variant <paramref name="variant"/> to a Godot Array and returns a new .NET array with its elements as StringName.
         /// </summary>
-        public static StringName[] ConvertToSystemArrayOfStringName(in godot_variant p_var)
+        public static StringName[] ConvertToSystemArrayOfStringName(in godot_variant variant)
         {
-            using var godotArray = NativeFuncs.godotsharp_variant_as_array(p_var);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfStringName(godotArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a Godot Array and returns a new .NET array with its elements as NodePath.
+        /// Converts the native Variant <paramref name="variant"/> to a Godot Array and returns a new .NET array with its elements as NodePath.
         /// </summary>
-        public static NodePath[] ConvertToSystemArrayOfNodePath(in godot_variant p_var)
+        public static NodePath[] ConvertToSystemArrayOfNodePath(in godot_variant variant)
         {
-            using var godotArray = NativeFuncs.godotsharp_variant_as_array(p_var);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfNodePath(godotArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a Godot Array and returns a new .NET array with its elements as Rid.
+        /// Converts the native Variant <paramref name="variant"/> to a Godot Array and returns a new .NET array with its elements as Rid.
         /// </summary>
-        public static Rid[] ConvertToSystemArrayOfRid(in godot_variant p_var)
+        public static Rid[] ConvertToSystemArrayOfRid(in godot_variant variant)
         {
-            using var godotArray = NativeFuncs.godotsharp_variant_as_array(p_var);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfRid(godotArray);
         }
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to a Godot Array and returns a new .NET array with its elements as GodotObject.
+        /// Converts the native Variant <paramref name="variant"/> to a Godot Array and returns a new .NET array with its elements as GodotObject.
         /// </summary>
-        public static T[] ConvertToSystemArrayOfGodotObject<T>(in godot_variant p_var)
+        public static T[] ConvertToSystemArrayOfGodotObject<T>(in godot_variant variant)
             where T : GodotObject
         {
-            using var godotArray = NativeFuncs.godotsharp_variant_as_array(p_var);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfGodotObjectType<T>(godotArray);
         }
     }
