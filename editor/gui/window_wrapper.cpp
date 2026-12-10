@@ -311,7 +311,7 @@ Size2 WindowWrapper::get_margins_size() {
 		return Size2();
 	}
 
-	return Size2(static_cast<real_t>(margins->get_margin_size(SIDE_LEFT) + margins->get_margin_size(SIDE_RIGHT)), static_cast<real_t>(margins->get_margin_size(SIDE_TOP) + margins->get_margin_size(SIDE_RIGHT)));
+	return Size2(static_cast<real_t>(margins->get_margin_size(SIDE_LEFT) + margins->get_margin_size(SIDE_RIGHT)), static_cast<real_t>(margins->get_margin_size(SIDE_TOP) + margins->get_margin_size(SIDE_BOTTOM)));
 }
 
 Size2 WindowWrapper::get_margins_top_left() {
