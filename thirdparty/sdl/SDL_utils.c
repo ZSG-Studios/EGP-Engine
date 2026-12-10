@@ -148,7 +148,7 @@ static SDL_InitState SDL_objects_init;
 static SDL_HashTable *SDL_objects;
 bool SDL_object_validation = true;
 
-static void SDLCALL SDL_InvalidParamChecksChanged(void *, [[maybe_unused]] const char *name, const char *, const char *hint)
+static void SDLCALL SDL_InvalidParamChecksChanged(void *, const char *, const char *, const char *hint)
 {
     bool validation_enabled = true;
 

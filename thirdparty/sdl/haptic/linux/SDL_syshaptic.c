@@ -1038,8 +1038,8 @@ void SDL_SYS_HapticDestroyEffect(SDL_Haptic *haptic, struct haptic_effect *effec
 /*
  * Gets the status of a haptic effect.
  */
-int SDL_SYS_HapticGetEffectStatus([[maybe_unused]] SDL_Haptic *haptic,
-                                  [[maybe_unused]] struct haptic_effect *effect)
+int SDL_SYS_HapticGetEffectStatus(SDL_Haptic *,
+                                  struct haptic_effect *)
 {
 #if 0 // Not supported atm.
     struct input_event ie;

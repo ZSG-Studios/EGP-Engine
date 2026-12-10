@@ -835,7 +835,7 @@ static bool HIDAPI_DriverSInput_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Jo
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSInput_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, [[maybe_unused]] const void *data, int)
+static bool HIDAPI_DriverSInput_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }

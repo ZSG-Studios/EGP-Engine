@@ -205,7 +205,7 @@ index b3753451f..8765c5be7 100644
      switch (SDL_GetPropertyType(props, name)) {
      case SDL_PROPERTY_TYPE_POINTER:
 diff --git a/thirdparty/sdl/SDL_utils.c b/thirdparty/sdl/SDL_utils.c
-index 50bfc8f5d..41ff20589 100644
+index 50bfc8f5d..8ae70a242 100644
 --- a/thirdparty/sdl/SDL_utils.c
 +++ b/thirdparty/sdl/SDL_utils.c
 @@ -148,7 +148,7 @@ static SDL_InitState SDL_objects_init;
@@ -213,7 +213,7 @@ index 50bfc8f5d..41ff20589 100644
  bool SDL_object_validation = true;
  
 -static void SDLCALL SDL_InvalidParamChecksChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
-+static void SDLCALL SDL_InvalidParamChecksChanged(void *, [[maybe_unused]] const char *name, const char *, const char *hint)
++static void SDLCALL SDL_InvalidParamChecksChanged(void *, const char *, const char *, const char *hint)
  {
      bool validation_enabled = true;
  
@@ -360,7 +360,7 @@ index 7e6b3dc48..f3faaeb98 100644
      return SDL_Unsupported();
  }
 diff --git a/thirdparty/sdl/haptic/linux/SDL_syshaptic.c b/thirdparty/sdl/haptic/linux/SDL_syshaptic.c
-index e10756256..d90c7674b 100644
+index e10756256..9fa1f2117 100644
 --- a/thirdparty/sdl/haptic/linux/SDL_syshaptic.c
 +++ b/thirdparty/sdl/haptic/linux/SDL_syshaptic.c
 @@ -1038,8 +1038,8 @@ void SDL_SYS_HapticDestroyEffect(SDL_Haptic *haptic, struct haptic_effect *effec
@@ -369,8 +369,8 @@ index e10756256..d90c7674b 100644
   */
 -int SDL_SYS_HapticGetEffectStatus(SDL_Haptic *haptic,
 -                                  struct haptic_effect *effect)
-+int SDL_SYS_HapticGetEffectStatus([[maybe_unused]] SDL_Haptic *haptic,
-+                                  [[maybe_unused]] struct haptic_effect *effect)
++int SDL_SYS_HapticGetEffectStatus(SDL_Haptic *,
++                                  struct haptic_effect *)
  {
  #if 0 // Not supported atm.
      struct input_event ie;
