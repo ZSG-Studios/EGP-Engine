@@ -148,10 +148,15 @@ Error String::parse_url(String &r_scheme, String &r_host, int &r_port, String &r
 			return ERR_INVALID_PARAMETER;
 		}
 		const int64_t port = base.to_int();
-		if (port < 1 || port > 65535) {
+		if (port < INT32_MIN || port > INT32_MAX) {
+			// Beyond int's range r_port stays 0: truncating could turn the value into a valid-looking port.
 			return ERR_INVALID_PARAMETER;
 		}
+		// Like upstream, an out-of-range port within int's range is still reported in r_port.
 		r_port = static_cast<int>(port);
+		if (r_port < 1 || r_port > 65535) {
+			return ERR_INVALID_PARAMETER;
+		}
 	}
 	return OK;
 }

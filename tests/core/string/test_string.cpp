@@ -2272,6 +2272,8 @@ TEST_CASE("[String][URL] Parse URL") {
 	CHECK_URL("https://godotengine.org:notaport", "https://", "godotengine.org", 0, "", "", Error::ERR_INVALID_PARAMETER);
 	CHECK_URL("https://godotengine.org:-8080", "https://", "godotengine.org", -8080, "", "", Error::ERR_INVALID_PARAMETER);
 	CHECK_URL("https://godotengine.org:88888", "https://", "godotengine.org", 88888, "", "", Error::ERR_INVALID_PARAMETER);
+	// Beyond int's range: 4294967376 must not wrap to the valid port 80.
+	CHECK_URL("https://godotengine.org:4294967376", "https://", "godotengine.org", 0, "", "", Error::ERR_INVALID_PARAMETER);
 
 #undef CHECK_URL
 }
