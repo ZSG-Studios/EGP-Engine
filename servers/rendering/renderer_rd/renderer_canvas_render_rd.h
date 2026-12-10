@@ -114,16 +114,21 @@ class RendererCanvasRenderRD : public RendererCanvasRender {
 	/****************/
 
 	struct ShaderSpecialization {
+		struct Bits0 {
+			uint32_t use_lighting : 1;
+			uint32_t use_msdf : 1;
+			uint32_t use_lcd : 1;
+		};
+
 		union {
 			uint32_t packed_0;
-
-			struct {
-				uint32_t use_lighting : 1;
-				uint32_t use_msdf : 1;
-				uint32_t use_lcd : 1;
-			};
+			Bits0 bits_0;
 		};
 	};
+	static_assert(sizeof(ShaderSpecialization::Bits0) == 4);
+	static_assert(sizeof(ShaderSpecialization) == 4);
+	static_assert(offsetof(ShaderSpecialization, packed_0) == 0);
+	static_assert(offsetof(ShaderSpecialization, bits_0) == 0);
 
 	struct PipelineKey {
 		ShaderVariant variant = SHADER_VARIANT_MAX;
@@ -354,23 +359,25 @@ class RendererCanvasRenderRD : public RendererCanvasRender {
 	//state that does not vary across rendering all items
 
 	struct InstanceData {
+		struct RectData {
+			float modulation[4];
+			float ninepatch_margins[4];
+			float dst_rect[4];
+			float src_rect[4];
+			float pad[2];
+		};
+
+		struct PrimitiveData {
+			float points[6]; // vec2 points[3]
+			float uvs[6]; // vec2 points[3]
+			uint32_t colors[6]; // colors encoded as half
+		};
+
 		float world[6];
 		float ninepatch_pixel_size[2];
 		union {
-			//rect
-			struct {
-				float modulation[4];
-				float ninepatch_margins[4];
-				float dst_rect[4];
-				float src_rect[4];
-				float pad[2];
-			};
-			//primitive
-			struct {
-				float points[6]; // vec2 points[3]
-				float uvs[6]; // vec2 points[3]
-				uint32_t colors[6]; // colors encoded as half
-			};
+			RectData rect;
+			PrimitiveData primitive;
 		};
 		uint32_t flags;
 		uint32_t instance_uniforms_ofs;
@@ -378,6 +385,23 @@ class RendererCanvasRenderRD : public RendererCanvasRender {
 	};
 
 	static_assert(sizeof(InstanceData) == 128, "2D instance data struct size must be 128 bytes");
+	static_assert(sizeof(InstanceData::RectData) == 72);
+	static_assert(offsetof(InstanceData::RectData, modulation) == 0);
+	static_assert(offsetof(InstanceData::RectData, ninepatch_margins) == 16);
+	static_assert(offsetof(InstanceData::RectData, dst_rect) == 32);
+	static_assert(offsetof(InstanceData::RectData, src_rect) == 48);
+	static_assert(offsetof(InstanceData::RectData, pad) == 64);
+	static_assert(sizeof(InstanceData::PrimitiveData) == 72);
+	static_assert(offsetof(InstanceData::PrimitiveData, points) == 0);
+	static_assert(offsetof(InstanceData::PrimitiveData, uvs) == 24);
+	static_assert(offsetof(InstanceData::PrimitiveData, colors) == 48);
+	static_assert(offsetof(InstanceData, world) == 0);
+	static_assert(offsetof(InstanceData, ninepatch_pixel_size) == 24);
+	static_assert(offsetof(InstanceData, rect) == 32);
+	static_assert(offsetof(InstanceData, primitive) == 32);
+	static_assert(offsetof(InstanceData, flags) == 104);
+	static_assert(offsetof(InstanceData, instance_uniforms_ofs) == 108);
+	static_assert(offsetof(InstanceData, lights) == 112);
 
 	struct PushConstant {
 		ShaderSpecialization shader_specialization;
@@ -569,7 +593,7 @@ class RendererCanvasRenderRD : public RendererCanvasRender {
 			PushConstantAttributes pc;
 			pc.base = push_constant();
 			memcpy(pc.world, push_data.world, sizeof(pc.world));
-			memcpy(pc.modulation, push_data.modulation, sizeof(pc.modulation));
+			memcpy(pc.modulation, push_data.rect.modulation, sizeof(pc.modulation));
 			memcpy(pc.lights, push_data.lights, sizeof(pc.lights));
 			pc.flags = push_data.flags;
 			pc.instance_uniforms_ofs = push_data.instance_uniforms_ofs;

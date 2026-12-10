@@ -456,22 +456,28 @@ private:
 
 	struct RenderElementInfo {
 		enum { MAX_REPEATS = (1 << 20) - 1 };
-		union {
-			struct {
-				uint32_t lod_index : 8;
-				uint32_t uses_softshadow : 1;
-				uint32_t uses_projector : 1;
-				uint32_t uses_forward_gi : 1;
-				uint32_t uses_lightmap : 1;
+		struct Bits {
+			uint32_t lod_index : 8;
+			uint32_t uses_softshadow : 1;
+			uint32_t uses_projector : 1;
+			uint32_t uses_forward_gi : 1;
+			uint32_t uses_lightmap : 1;
 
-				// This value is not part of the sort key as there are no more available bits.
-				uint32_t uses_lightmap_specular : 1;
-			};
+			// This value is not part of the sort key as there are no more available bits.
+			uint32_t uses_lightmap_specular : 1;
+		};
+		union {
+			Bits bits;
 			uint32_t value;
 		};
 		uint32_t repeat;
 	};
 
+	static_assert(sizeof(RenderElementInfo::Bits) == 4);
+	static_assert(sizeof(RenderElementInfo) == 8);
+	static_assert(offsetof(RenderElementInfo, bits) == 0);
+	static_assert(offsetof(RenderElementInfo, value) == 0);
+	static_assert(offsetof(RenderElementInfo, repeat) == 4);
 	static_assert(std::is_trivially_destructible_v<RenderElementInfo>);
 	static_assert(std::is_trivially_constructible_v<RenderElementInfo>);
 
@@ -510,33 +516,45 @@ private:
 			FLAG_USES_STENCIL = 262144,
 		};
 
-		union {
-			struct {
-				uint64_t sort_key1;
-				uint64_t sort_key2;
-			};
-			struct {
-				// Needs to be grouped together to be used in RenderElementInfo, as the value is masked directly.
-				uint64_t lod_index : 8;
-				uint64_t uses_softshadow : 1;
-				uint64_t uses_projector : 1;
-				uint64_t uses_forward_gi : 1;
-				uint64_t uses_lightmap : 1;
-				// "uses_lightmap_specular" is excluded as there are no more available bits.
+		struct SortKeys {
+			uint64_t sort_key1;
+			uint64_t sort_key2;
+		};
 
-				// Sorted based on optimal order for respecting priority and reducing the amount of rebinding of shaders, materials,
-				// and geometry. This current order was found to be the most optimal in large projects. If you wish to measure
-				// differences, refer to RenderingDeviceGraph and the methods available to print statistics for draw lists.
-				uint64_t depth_layer : 4;
-				uint64_t surface_index : 8;
-				uint64_t geometry_id : 32;
-				uint64_t material_id_hi : 8;
+		struct SortBits {
+			// Needs to be grouped together to be used in RenderElementInfo, as the value is masked directly.
+			uint64_t lod_index : 8;
+			uint64_t uses_softshadow : 1;
+			uint64_t uses_projector : 1;
+			uint64_t uses_forward_gi : 1;
+			uint64_t uses_lightmap : 1;
+			// "uses_lightmap_specular" is excluded as there are no more available bits.
 
-				uint64_t material_id_lo : 24;
-				uint64_t shader_id : 32;
-				uint64_t priority : 8;
-			};
+			// Sorted based on optimal order for respecting priority and reducing the amount of rebinding of shaders, materials,
+			// and geometry. This current order was found to be the most optimal in large projects. If you wish to measure
+			// differences, refer to RenderingDeviceGraph and the methods available to print statistics for draw lists.
+			uint64_t depth_layer : 4;
+			uint64_t surface_index : 8;
+			uint64_t geometry_id : 32;
+			uint64_t material_id_hi : 8;
+
+			uint64_t material_id_lo : 24;
+			uint64_t shader_id : 32;
+			uint64_t priority : 8;
+		};
+
+		union SortKey {
+			SortKeys keys;
+			SortBits bits;
 		} sort;
+
+		static_assert(sizeof(SortKeys) == 16);
+		static_assert(offsetof(SortKeys, sort_key1) == 0);
+		static_assert(offsetof(SortKeys, sort_key2) == 8);
+		static_assert(sizeof(SortBits) == 16);
+		static_assert(sizeof(SortKey) == 16);
+		static_assert(offsetof(SortKey, keys) == 0);
+		static_assert(offsetof(SortKey, bits) == 0);
 
 		RSE::PrimitiveType primitive = RSE::PRIMITIVE_MAX;
 		uint32_t flags = 0;
@@ -640,26 +658,31 @@ private:
 	};
 
 	struct GlobalPipelineData {
+		struct Bits {
+			uint32_t texture_samples : 3;
+			uint32_t use_reflection_probes : 1;
+			uint32_t use_separate_specular : 1;
+			uint32_t use_motion_vectors : 1;
+			uint32_t use_normal_and_roughness : 1;
+			uint32_t use_lightmaps : 1;
+			uint32_t use_voxelgi : 1;
+			uint32_t use_sdfgi : 1;
+			uint32_t use_multiview : 1;
+			uint32_t use_16_bit_shadows : 1;
+			uint32_t use_32_bit_shadows : 1;
+			uint32_t use_shadow_cubemaps : 1;
+			uint32_t use_shadow_dual_paraboloid : 1;
+		};
+
 		union {
 			uint32_t key;
-
-			struct {
-				uint32_t texture_samples : 3;
-				uint32_t use_reflection_probes : 1;
-				uint32_t use_separate_specular : 1;
-				uint32_t use_motion_vectors : 1;
-				uint32_t use_normal_and_roughness : 1;
-				uint32_t use_lightmaps : 1;
-				uint32_t use_voxelgi : 1;
-				uint32_t use_sdfgi : 1;
-				uint32_t use_multiview : 1;
-				uint32_t use_16_bit_shadows : 1;
-				uint32_t use_32_bit_shadows : 1;
-				uint32_t use_shadow_cubemaps : 1;
-				uint32_t use_shadow_dual_paraboloid : 1;
-			};
+			Bits bits;
 		};
 	};
+	static_assert(sizeof(GlobalPipelineData::Bits) == 4);
+	static_assert(sizeof(GlobalPipelineData) == 4);
+	static_assert(offsetof(GlobalPipelineData, key) == 0);
+	static_assert(offsetof(GlobalPipelineData, bits) == 0);
 
 	GlobalPipelineData global_pipeline_data_compiled = {};
 	GlobalPipelineData global_pipeline_data_required = {};
@@ -701,7 +724,7 @@ private:
 
 		struct SortByKey {
 			_FORCE_INLINE_ bool operator()(const GeometryInstanceSurfaceDataCache *A, const GeometryInstanceSurfaceDataCache *B) const {
-				return (A->sort.sort_key2 == B->sort.sort_key2) ? (A->sort.sort_key1 < B->sort.sort_key1) : (A->sort.sort_key2 < B->sort.sort_key2);
+				return (A->sort.keys.sort_key2 == B->sort.keys.sort_key2) ? (A->sort.keys.sort_key1 < B->sort.keys.sort_key1) : (A->sort.keys.sort_key2 < B->sort.keys.sort_key2);
 			}
 		};
 
@@ -729,7 +752,7 @@ private:
 
 		struct SortByReverseDepthAndPriority {
 			_FORCE_INLINE_ bool operator()(const GeometryInstanceSurfaceDataCache *A, const GeometryInstanceSurfaceDataCache *B) const {
-				return (A->sort.priority == B->sort.priority) ? (A->owner->depth > B->owner->depth) : (A->sort.priority < B->sort.priority);
+				return (A->sort.bits.priority == B->sort.bits.priority) ? (A->owner->depth > B->owner->depth) : (A->sort.bits.priority < B->sort.bits.priority);
 			}
 		};
 

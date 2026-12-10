@@ -99,52 +99,67 @@ public:
 	};
 
 	struct ShaderSpecialization {
+		struct Bits0 {
+			uint32_t use_forward_gi : 1;
+			uint32_t use_light_projector : 1;
+			uint32_t use_light_soft_shadows : 1;
+			uint32_t use_directional_soft_shadows : 1;
+			uint32_t decal_use_mipmaps : 1;
+			uint32_t projector_use_mipmaps : 1;
+			uint32_t use_depth_fog : 1;
+			uint32_t use_lightmap_bicubic_filter : 1;
+			uint32_t soft_shadow_samples : 6;
+			uint32_t penumbra_shadow_samples : 6;
+			uint32_t directional_soft_shadow_samples : 6;
+			uint32_t directional_penumbra_shadow_samples : 6;
+		};
+
+		struct Bits1 {
+			uint32_t multimesh : 1;
+			uint32_t multimesh_format_2d : 1;
+			uint32_t multimesh_has_color : 1;
+			uint32_t multimesh_has_custom_data : 1;
+			uint32_t fog_use_legacy_blending : 1;
+			uint32_t cluster_has_area_light : 1;
+			uint32_t use_lightmap_specular : 1;
+			uint32_t material_feedback : 1;
+		};
+
 		union {
 			uint32_t packed_0;
-
-			struct {
-				uint32_t use_forward_gi : 1;
-				uint32_t use_light_projector : 1;
-				uint32_t use_light_soft_shadows : 1;
-				uint32_t use_directional_soft_shadows : 1;
-				uint32_t decal_use_mipmaps : 1;
-				uint32_t projector_use_mipmaps : 1;
-				uint32_t use_depth_fog : 1;
-				uint32_t use_lightmap_bicubic_filter : 1;
-				uint32_t soft_shadow_samples : 6;
-				uint32_t penumbra_shadow_samples : 6;
-				uint32_t directional_soft_shadow_samples : 6;
-				uint32_t directional_penumbra_shadow_samples : 6;
-			};
+			Bits0 bits_0;
 		};
 
 		union {
 			uint32_t packed_1;
-
-			struct {
-				uint32_t multimesh : 1;
-				uint32_t multimesh_format_2d : 1;
-				uint32_t multimesh_has_color : 1;
-				uint32_t multimesh_has_custom_data : 1;
-				uint32_t fog_use_legacy_blending : 1;
-				uint32_t cluster_has_area_light : 1;
-				uint32_t use_lightmap_specular : 1;
-				uint32_t material_feedback : 1;
-			};
+			Bits1 bits_1;
 		};
 
 		uint32_t packed_2;
 	};
+	static_assert(sizeof(ShaderSpecialization::Bits0) == 4);
+	static_assert(sizeof(ShaderSpecialization::Bits1) == 4);
+	static_assert(sizeof(ShaderSpecialization) == 12);
+	static_assert(offsetof(ShaderSpecialization, packed_0) == 0);
+	static_assert(offsetof(ShaderSpecialization, bits_0) == 0);
+	static_assert(offsetof(ShaderSpecialization, packed_1) == 4);
+	static_assert(offsetof(ShaderSpecialization, bits_1) == 4);
+	static_assert(offsetof(ShaderSpecialization, packed_2) == 8);
 
 	struct UbershaderConstants {
+		struct Bits0 {
+			uint32_t cull_mode : 2;
+		};
+
 		union {
 			uint32_t packed_0;
-
-			struct {
-				uint32_t cull_mode : 2;
-			};
+			Bits0 bits_0;
 		};
 	};
+	static_assert(sizeof(UbershaderConstants::Bits0) == 4);
+	static_assert(sizeof(UbershaderConstants) == 4);
+	static_assert(offsetof(UbershaderConstants, packed_0) == 0);
+	static_assert(offsetof(UbershaderConstants, bits_0) == 0);
 
 	struct ShaderData : public RendererRD::MaterialStorage::ShaderData {
 		enum DepthDraw {

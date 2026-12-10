@@ -2521,20 +2521,20 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					src_rect = Rect2(0, 0, 1, 1);
 				}
 
-				instance_data->modulation[0] = modulated.r;
-				instance_data->modulation[1] = modulated.g;
-				instance_data->modulation[2] = modulated.b;
-				instance_data->modulation[3] = modulated.a;
+				instance_data->rect.modulation[0] = modulated.r;
+				instance_data->rect.modulation[1] = modulated.g;
+				instance_data->rect.modulation[2] = modulated.b;
+				instance_data->rect.modulation[3] = modulated.a;
 
-				instance_data->src_rect[0] = src_rect.position.x;
-				instance_data->src_rect[1] = src_rect.position.y;
-				instance_data->src_rect[2] = src_rect.size.width;
-				instance_data->src_rect[3] = src_rect.size.height;
+				instance_data->rect.src_rect[0] = src_rect.position.x;
+				instance_data->rect.src_rect[1] = src_rect.position.y;
+				instance_data->rect.src_rect[2] = src_rect.size.width;
+				instance_data->rect.src_rect[3] = src_rect.size.height;
 
-				instance_data->dst_rect[0] = dst_rect.position.x;
-				instance_data->dst_rect[1] = dst_rect.position.y;
-				instance_data->dst_rect[2] = dst_rect.size.width;
-				instance_data->dst_rect[3] = dst_rect.size.height;
+				instance_data->rect.dst_rect[0] = dst_rect.position.x;
+				instance_data->rect.dst_rect[1] = dst_rect.position.y;
+				instance_data->rect.dst_rect[2] = dst_rect.size.width;
+				instance_data->rect.dst_rect[3] = dst_rect.size.height;
 
 				_add_to_batch(r_batch_broken, r_current_batch);
 			} break;
@@ -2587,20 +2587,20 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					modulated = modulated.srgb_to_linear();
 				}
 
-				instance_data->modulation[0] = modulated.r;
-				instance_data->modulation[1] = modulated.g;
-				instance_data->modulation[2] = modulated.b;
-				instance_data->modulation[3] = modulated.a;
+				instance_data->rect.modulation[0] = modulated.r;
+				instance_data->rect.modulation[1] = modulated.g;
+				instance_data->rect.modulation[2] = modulated.b;
+				instance_data->rect.modulation[3] = modulated.a;
 
-				instance_data->src_rect[0] = src_rect.position.x;
-				instance_data->src_rect[1] = src_rect.position.y;
-				instance_data->src_rect[2] = src_rect.size.width;
-				instance_data->src_rect[3] = src_rect.size.height;
+				instance_data->rect.src_rect[0] = src_rect.position.x;
+				instance_data->rect.src_rect[1] = src_rect.position.y;
+				instance_data->rect.src_rect[2] = src_rect.size.width;
+				instance_data->rect.src_rect[3] = src_rect.size.height;
 
-				instance_data->dst_rect[0] = dst_rect.position.x;
-				instance_data->dst_rect[1] = dst_rect.position.y;
-				instance_data->dst_rect[2] = dst_rect.size.width;
-				instance_data->dst_rect[3] = dst_rect.size.height;
+				instance_data->rect.dst_rect[0] = dst_rect.position.x;
+				instance_data->rect.dst_rect[1] = dst_rect.position.y;
+				instance_data->rect.dst_rect[2] = dst_rect.size.width;
+				instance_data->rect.dst_rect[3] = dst_rect.size.height;
 
 				instance_data->flags |= int(np->axis_x) << INSTANCE_FLAGS_NINEPATCH_H_MODE_SHIFT;
 				instance_data->flags |= int(np->axis_y) << INSTANCE_FLAGS_NINEPATCH_V_MODE_SHIFT;
@@ -2609,10 +2609,10 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					instance_data->flags |= INSTANCE_FLAGS_NINEPACH_DRAW_CENTER;
 				}
 
-				instance_data->ninepatch_margins[0] = np->margin[SIDE_LEFT];
-				instance_data->ninepatch_margins[1] = np->margin[SIDE_TOP];
-				instance_data->ninepatch_margins[2] = np->margin[SIDE_RIGHT];
-				instance_data->ninepatch_margins[3] = np->margin[SIDE_BOTTOM];
+				instance_data->rect.ninepatch_margins[0] = np->margin[SIDE_LEFT];
+				instance_data->rect.ninepatch_margins[1] = np->margin[SIDE_TOP];
+				instance_data->rect.ninepatch_margins[2] = np->margin[SIDE_RIGHT];
+				instance_data->rect.ninepatch_margins[3] = np->margin[SIDE_BOTTOM];
 
 				_add_to_batch(r_batch_broken, r_current_batch);
 			} break;
@@ -2656,10 +2656,10 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					color = color.srgb_to_linear();
 				}
 
-				instance_data->modulation[0] = color.r;
-				instance_data->modulation[1] = color.g;
-				instance_data->modulation[2] = color.b;
-				instance_data->modulation[3] = color.a;
+				instance_data->rect.modulation[0] = color.r;
+				instance_data->rect.modulation[1] = color.g;
+				instance_data->rect.modulation[2] = color.b;
+				instance_data->rect.modulation[3] = color.a;
 			} break;
 
 			case Item::Command::TYPE_PRIMITIVE: {
@@ -2710,16 +2710,16 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 				InstanceData *instance_data = new_instance_data(*r_current_batch, template_instance);
 
 				for (uint32_t j = 0; j < MIN(3u, primitive->point_count); j++) {
-					instance_data->points[j * 2 + 0] = primitive->points[j].x;
-					instance_data->points[j * 2 + 1] = primitive->points[j].y;
-					instance_data->uvs[j * 2 + 0] = primitive->uvs[j].x;
-					instance_data->uvs[j * 2 + 1] = primitive->uvs[j].y;
+					instance_data->primitive.points[j * 2 + 0] = primitive->points[j].x;
+					instance_data->primitive.points[j * 2 + 1] = primitive->points[j].y;
+					instance_data->primitive.uvs[j * 2 + 0] = primitive->uvs[j].x;
+					instance_data->primitive.uvs[j * 2 + 1] = primitive->uvs[j].y;
 					Color col = primitive->colors[j] * base_color;
 					if (use_linear_colors) {
 						col = col.srgb_to_linear();
 					}
-					instance_data->colors[j * 2 + 0] = (uint32_t(Math::make_half_float(col.g)) << 16) | Math::make_half_float(col.r);
-					instance_data->colors[j * 2 + 1] = (uint32_t(Math::make_half_float(col.a)) << 16) | Math::make_half_float(col.b);
+					instance_data->primitive.colors[j * 2 + 0] = (uint32_t(Math::make_half_float(col.g)) << 16) | Math::make_half_float(col.r);
+					instance_data->primitive.colors[j * 2 + 1] = (uint32_t(Math::make_half_float(col.a)) << 16) | Math::make_half_float(col.b);
 				}
 
 				_add_to_batch(r_batch_broken, r_current_batch);
@@ -2730,16 +2730,16 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					for (uint32_t j = 0; j < 3; j++) {
 						int offset = j == 0 ? 0 : 1;
 						// Second triangle in the quad. Uses vertices 0, 2, 3.
-						instance_data->points[j * 2 + 0] = primitive->points[j + offset].x;
-						instance_data->points[j * 2 + 1] = primitive->points[j + offset].y;
-						instance_data->uvs[j * 2 + 0] = primitive->uvs[j + offset].x;
-						instance_data->uvs[j * 2 + 1] = primitive->uvs[j + offset].y;
+						instance_data->primitive.points[j * 2 + 0] = primitive->points[j + offset].x;
+						instance_data->primitive.points[j * 2 + 1] = primitive->points[j + offset].y;
+						instance_data->primitive.uvs[j * 2 + 0] = primitive->uvs[j + offset].x;
+						instance_data->primitive.uvs[j * 2 + 1] = primitive->uvs[j + offset].y;
 						Color col = primitive->colors[j + offset] * base_color;
 						if (use_linear_colors) {
 							col = col.srgb_to_linear();
 						}
-						instance_data->colors[j * 2 + 0] = (uint32_t(Math::make_half_float(col.g)) << 16) | Math::make_half_float(col.r);
-						instance_data->colors[j * 2 + 1] = (uint32_t(Math::make_half_float(col.a)) << 16) | Math::make_half_float(col.b);
+						instance_data->primitive.colors[j * 2 + 0] = (uint32_t(Math::make_half_float(col.g)) << 16) | Math::make_half_float(col.r);
+						instance_data->primitive.colors[j * 2 + 1] = (uint32_t(Math::make_half_float(col.a)) << 16) | Math::make_half_float(col.b);
 					}
 
 					_add_to_batch(r_batch_broken, r_current_batch);
@@ -2857,10 +2857,10 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 					modulated = modulated.srgb_to_linear();
 				}
 
-				instance_data->modulation[0] = modulated.r;
-				instance_data->modulation[1] = modulated.g;
-				instance_data->modulation[2] = modulated.b;
-				instance_data->modulation[3] = modulated.a;
+				instance_data->rect.modulation[0] = modulated.r;
+				instance_data->rect.modulation[1] = modulated.g;
+				instance_data->rect.modulation[2] = modulated.b;
+				instance_data->rect.modulation[3] = modulated.a;
 			} break;
 
 			case Item::Command::TYPE_TRANSFORM: {
@@ -2958,20 +2958,20 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 
 		src_rect = Rect2(0, 0, 1, 1);
 
-		instance_data->modulation[0] = dc.r;
-		instance_data->modulation[1] = dc.g;
-		instance_data->modulation[2] = dc.b;
-		instance_data->modulation[3] = dc.a;
+		instance_data->rect.modulation[0] = dc.r;
+		instance_data->rect.modulation[1] = dc.g;
+		instance_data->rect.modulation[2] = dc.b;
+		instance_data->rect.modulation[3] = dc.a;
 
-		instance_data->src_rect[0] = src_rect.position.x;
-		instance_data->src_rect[1] = src_rect.position.y;
-		instance_data->src_rect[2] = src_rect.size.width;
-		instance_data->src_rect[3] = src_rect.size.height;
+		instance_data->rect.src_rect[0] = src_rect.position.x;
+		instance_data->rect.src_rect[1] = src_rect.position.y;
+		instance_data->rect.src_rect[2] = src_rect.size.width;
+		instance_data->rect.src_rect[3] = src_rect.size.height;
 
-		instance_data->dst_rect[0] = dst_rect.position.x;
-		instance_data->dst_rect[1] = dst_rect.position.y;
-		instance_data->dst_rect[2] = dst_rect.size.width;
-		instance_data->dst_rect[3] = dst_rect.size.height;
+		instance_data->rect.dst_rect[0] = dst_rect.position.x;
+		instance_data->rect.dst_rect[1] = dst_rect.position.y;
+		instance_data->rect.dst_rect[2] = dst_rect.size.width;
+		instance_data->rect.dst_rect[3] = dst_rect.size.height;
 
 		_add_to_batch(r_batch_broken, r_current_batch);
 
@@ -3058,9 +3058,9 @@ void RendererCanvasRenderRD::_render_batch(RD::DrawListID p_draw_list, CanvasSha
 	pipeline_key.framebuffer_format_id = p_framebuffer_format;
 	pipeline_key.variant = p_batch->shader_variant;
 	pipeline_key.render_primitive = p_batch->render_primitive;
-	pipeline_key.shader_specialization.use_lighting = p_batch->use_lighting;
-	pipeline_key.shader_specialization.use_msdf = p_batch->use_msdf;
-	pipeline_key.shader_specialization.use_lcd = p_batch->use_lcd;
+	pipeline_key.shader_specialization.bits_0.use_lighting = p_batch->use_lighting;
+	pipeline_key.shader_specialization.bits_0.use_msdf = p_batch->use_msdf;
+	pipeline_key.shader_specialization.bits_0.use_lcd = p_batch->use_lcd;
 	pipeline_key.lcd_blend = p_batch->has_blend;
 
 	switch (p_batch->command_type) {
