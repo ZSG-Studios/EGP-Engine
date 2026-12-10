@@ -17,6 +17,8 @@ Files extracted from upstream source:
 - `LICENSE-MIT`
 - `LICENSE.chromium`
 
+The prebuilt static library (godot-accesskit-c-static 0.23.1) compiles in the Rust crates from accesskit-c's `Cargo.lock`: 17 crates on Windows and 68 on Linux. Their copyright notices and licences (MIT, Apache-2.0, Zlib and Unicode-DFS-2016) are listed in `COPYRIGHT.txt` under AccessKit.
+
 
 ## amd-fsr
 
@@ -52,6 +54,7 @@ Patches:
 - `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0007-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0008-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0009-remove-warning-silencers.patch` (EGP: removes the MSVC off-by-default warning disables and the leaking GCC `-Wunused-function` ignore in `ffx_types.h`; the HLSL-only pragmas under `FFX_GPU`/`FFX_HLSL` stay, as no EGP compiler reads them, see the commit)
 
 
 ## astcenc
@@ -75,7 +78,7 @@ Files extracted from upstream source:
 Files extracted from upstream source:
 
 - `encoder/` and `transcoder/` folders, with the following files removed from `encoder`:
-  `3rdparty/{qoi.h,tinydds.h,tinyexr.cpp,tinyexr.h}`
+  `3rdparty/{qoi.h,tinydds.h,tinyexr.cpp,tinyexr.h}` and (EGP) `jpgd.cpp`, `jpgd.h`
 - `LICENSE`
 
 Patches:
@@ -89,6 +92,8 @@ Patches:
 - `0007-unused-value.patch` ([GH-125561](https://github.com/godotengine/godot/pull/125561))
 - `0008-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0009-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0010-remove-warning-silencers.patch` (EGP: removes the C4127, C4204, C4505, C4530 and GCC fallthrough/unused-function/class-memaccess silencers and fixes their causes: constant conditions use `if constexpr` or `#if BASISU_SUPPORT_SSE`, `[[fallthrough]]`, assert-only helpers under `#ifndef NDEBUG`; also fixes `vec::set(v0, v1, v2, v3)`, which cleared from element 5 instead of 4, see the commit)
+- `0011-remove-jpgd.patch` (EGP: removes the jpgd JPEG decoder (`encoder/jpgd.cpp`, `jpgd.h`) and basisu's `load_jpg`; EGP never reads source images through basisu's loaders, so `load_image` and `load_image_hdr` now return false for JPEG input like any other unsupported format. Removing it also removes jpgd's setjmp/longjmp error handling and its C4611 pragma, see the commit)
 
 
 ## brotli
@@ -183,6 +188,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-unused-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0002-remove-warning-silencers.patch` (EGP: removes the GCC `-Wlong-long` and `-Wstringop-overflow` silencers in `dr_mp3.h`; long long is standard in the C17 and C++17 it is built as, and a `-Wstringop-overflow` report from GCC 16 gets a fix, see the commit)
 
 ## embree
 
@@ -216,6 +222,7 @@ Patches:
 - `0015-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0016-trianglemi-id-init.patch` (EGP: bug fix: `TriangleMi` initialises its geometry and primitive IDs from the constructor arguments again, instead of from themselves as `0008-shadowing.patch` left it; found by MSVC C4100)
 - `0017-msvc-w5d.patch` (EGP: MSVC warning set (W5d), see the commit)
+- `0018-remove-warning-silencers.patch` (EGP: removes the warning silencers in `common/sys/platform.h`: MSVC `#pragma warning(disable)` for 4180, 4244, 4258, 4267, 4503 and 4800, the Intel compiler and pre-VS2017 entries, the GCC `diagnostic ignored` lines for -Wattributes, -Wmaybe-uninitialized, -Wmisleading-indentation, -Wparentheses, -Wpragmas and -Wsign-compare, and `_CRT_SECURE_NO_WARNINGS` there and in `bvh_builder_twolevel.cpp`. Fixes for what they hid are added here as the Linux and Windows builds report them. The clang-only lines, the ARM `sse2neon.h` pragmas and the SYCL-only one in `device.cpp` stay; EGP's x86-64 GCC and MSVC builds never compile them)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
@@ -336,6 +343,8 @@ Patches:
 
 - `0001-pcf-duplicate-format-test.patch` (EGP: GCC warning set, see the commit)
 - `0002-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0003-remove-warning-silencers.patch` (EGP: removes the C4127, C4244 and GCC strict-prototypes/fallthrough/redundant-decls/pedantic silencers: the SDF squared-distance switch is an `#if`, and the dynamic-HarfBuzz `dlsym` result is read through a union, see the commit)
+- `0004-explicit-validator-padding.patch` (EGP: removes the C4324 silencers: `FT_ValidatorRec` names its 8 bytes of MSVC x64 tail padding, with compile-time checks that size, alignment and offsets are unchanged on MSVC x64 and GCC x86_64; `gray_TWorker` has no over-aligned member, so its pragma hid nothing, see the commit)
 
 ## gamepadmotionhelpers
 
@@ -385,6 +394,8 @@ Patches:
 - `0006-basic-debug-type-lookup.patch` (EGP: bug fix, see the commit)
 - `0007-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0008-tolower-unsigned-char.patch` (EGP: MSVC warning set, see the commit)
+- `0009-remove-warning-silencers.patch` (EGP: removes the obsolete or off-by-default C4786/C4514 pragmas and the preprocessor sources' `_CRT_SECURE_NO_WARNINGS` defines, which hid no deprecated calls, see the commit)
+- `0010-remove-c4201-pragma.patch` (EGP: removes the `#pragma warning(disable : 4201)` in `Include/Common.h`, which had no push/pop; glslang has no anonymous structs, only anonymous unions, which are standard C++, so no code changes, see the commit)
 
 
 ## graphite
@@ -410,6 +421,7 @@ Patches:
 - `0007-feature-value-width.patch` (EGP: bug fix, see the commit)
 - `0008-maybe-unused-cleanup.patch` (EGP: maybe_unused cleanup, see the commit)
 - `0009-unsigned-slot-attributes.patch` (EGP: bug fix, see the commit)
+- `0010-remove-warning-silencers.patch` (EGP: removes the MSVC C4800/C4355 (off by default at /W4) and GCC `-Wunused-parameter` pragmas, which hid nothing, see the commit)
 
 ## grisu2
 
@@ -458,6 +470,7 @@ Patches:
 - `0013-graph-split-limit-before-change.patch` (EGP: bug found in review, see the commit)
 - `0014-check-assign-class-targets.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
 - `0015-check-assign-copy-only-wrappers.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
+- `0016-remove-warning-silencers.patch` (EGP: removes every MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` line (`hb.hh` 4068, -Wpragmas, the TODO and "ignored intentionally" lists, -Wmaybe-uninitialized and -Wuninitialized; -Wcast-align in `hb-algs.hh`, `hb-bit-set.hh`, `hb-machinery.hh` and `hb-mutex.hh`; 4200 and 4800; -Wunused-macros; the ICU, CoreText, kbts and Uniscribe blocks). The upstream error and warning lists stay, with the names GCC does not know for C++ moved under `__clang__`; Uniscribe casts `GetProcAddress` results through `void (*) ()`, see the commit)
 
 ## icu4c
 
@@ -495,6 +508,7 @@ Patches:
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0006-utext-length-limit.patch` (EGP: bug fix, see the commit)
+- `0007-remove-warning-silencers.patch` (EGP: removes the never-called `uprv_UnicodeStringDummy` and its GCC `-Wunused-function` pragma, see the commit)
 
 
 ## jolt_physics
@@ -568,6 +582,7 @@ Patches:
 - `0002-disable-astc-block-ext.patch` ([GH-76572](https://github.com/godotengine/godot/pull/76572))
 - `0003-basisu-1.60.patch` ([GH-103968](https://github.com/godotengine/godot/pull/103968))
 - `0004-printdfd-identical-branches.patch` (EGP: GCC warning set, see the commit)
+- `0005-remove-warning-silencers.patch` (EGP: removes the GCC fallthrough/-Wextra pragmas (uthash `HASH_JEN` marks its fall-throughs with `UTHASH_FALLTHROUGH`) and the `_CRT_SECURE_NO_WARNINGS` defines; KTX1 orientation parsing uses `sscanf_s` under MSVC, see the commit)
 
 
 ## libogg
@@ -622,6 +637,7 @@ Patches:
 - `0005-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 - `0006-named-unused-parameters.patch` (EGP: MSVC C compiler build fix, see the commit)
 - `0007-named-unused-parameters-x86.patch` (EGP: MSVC C compiler build fix, see the commit)
+- `0008-remove-warning-silencers.patch` (EGP: removes the MSVC 4799 and 4554 and GCC `-Wparentheses` silencers in `internal.h` and adds the parentheses those warnings ask for (443 pairs in 25 files), which only spell out the precedence C already applies, see the commit)
 
 
 ## libvorbis
@@ -730,6 +746,7 @@ Patches:
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-ssl-set-cid-enable-check.patch` (EGP: bug fix, see the commit)
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0005-remove-warning-silencers.patch` (EGP: removes the C4146, `-Wredundant-decls` and `-Wvla` pragmas (`mbedtls_ct_bool` negates as `0 - x`) and both `_CRT_SECURE_NO_DEPRECATE` defines; under MSVC files open through `mbedtls_fopen` (`_fsopen` with `_SH_DENYNO`, as `fopen` does) and `mbedtls_setbuf` uses `setvbuf`, and `x509write_crt.c` copies the length-checked times with `memcpy`, see the commit)
 
 
 ## meshoptimizer
@@ -760,6 +777,7 @@ Patches:
 
 - `0001-godot-seek.patch` ([GH-10428](https://github.com/godotengine/godot/pull/10428))
 - `0002-seek-sign-compare.patch` (EGP: GCC warning set; behaviour change: `unzSeekCurrentFile` rejects a negative position with `UNZ_PARAMERROR`)
+- `0003-remove-crt-secure-no-warnings.patch` (EGP: removes the `_CRT_SECURE_NO_WARNINGS` define; its only `fopen` users are already under `#if 0`, see the commit)
 
 
 ## misc
@@ -787,6 +805,7 @@ Collection of single-file libraries used in Godot components.
   * License: MIT
   * Patches:
     - `FastNoiseLite-0001-namespace-warnings.patch` ([GH-88526](https://github.com/godotengine/godot/pull/88526))
+    - `FastNoiseLite-0002-wrapping-prime-steps.patch` (EGP: removes 0001's GCC `-Waggressive-loop-optimizations` pragma and fixes its cause: the 3D cellular loops stepped their `int` primed coordinates with signed overflow, which is undefined behaviour; they now step through `PrimeAdd`, an unsigned add converted back, with the same two's-complement results)
 - `ok_color.h`
   * Upstream: https://github.com/bottosson/bottosson.github.io/blob/master/misc/ok_color.h
   * Version: git (7561fbab5c8b982020ed212aebb0b8620c44b228, 2025)
@@ -871,6 +890,7 @@ Patches:
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0005-remove-crt-secure-no-warnings.patch` (EGP: removes the `_CRT_SECURE_NO_WARNINGS` define; shape-description parsing uses `fscanf_s` under MSVC, see the commit)
 
 
 ## openxr
@@ -906,6 +926,7 @@ Additional:
 Patches:
 
 - `0001-remove-try-catch.patch` ([GH-123123](https://github.com/godotengine/godot/pull/123123))
+- `0002-remove-warning-silencers.patch` (EGP: removes the warning pragmas in the bundled jsoncpp (C4251/C4275 cannot fire in the static build; C4996 and C4702 had nothing to hide) and the loader's `_CRT_SECURE_NO_WARNINGS` defines; `strncpy` becomes a zero-padding copy helper with the same bytes, and `sscanf` uses `sscanf_s` under MSVC, see the commit)
 
 
 ## pcre2
@@ -1015,6 +1036,7 @@ Patches:
 - `0013-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 - `0014-named-unused-parameters.patch` (EGP: MSVC C compiler build fix, see the commit)
 - `0015-named-unused-parameters-rest.patch` (EGP: MSVC C compiler build fix, see the commit)
+- `0016-remove-warning-silencers.patch` (EGP: removes the MSVC `#pragma warning(disable)` lines (/analyze-only 6326 and 6255, 4028 and 4113 for old WGI headers, 4146, 4200, 4201, 4214, 4723, 4756) and the GCC `diagnostic ignored` lines (SDL_log.c, hidapi). Unsigned negations in `SDL_malloc.c` are written as subtractions from zero; libm constants that divide by zero or overflow on purpose are volatile, so the same results and flags come at run time; the hidapi preparsed data ends in one flexible array member instead of a union of two; `GetProcAddress` results go through `void (*)(void)`; hidapi no longer defines `_CRT_SECURE_NO_WARNINGS`, since `SDL_hidapi_windows.h` already maps its CRT string calls to SDL's. `SDL_begin_code.h` and `SDL_close_code.h` leave out the pack(8) push and pop on 64-bit MSVC, where 8 is the default, so no C4103 arises; static asserts in `SDL.c` check public struct layouts, see the commit)
 
 
 ## smaa
@@ -1104,6 +1126,7 @@ Patches:
 - `0003-unused-functions-and-parameters.patch` (EGP: GCC warning set; removes the uncalled `EXRChannelInfo` overloads of `CompressPxr24`/`CompressB44` and `AddIntAttribute`)
 - `0004-save-error-returns-zero.patch` (EGP: bug fix, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0006-remove-warning-silencers.patch` (EGP: removes upstream's MSVC `#pragma warning(disable : 4204 4244 4267 4996)` block around the RLE, ZIP and PIZ code and the GCC `-Wunused-function` pragma around `cpy4`; fixes for what they hid are added here as the Linux and Windows builds report them)
 
 
 ## ufbx
@@ -1116,6 +1139,11 @@ Files extracted from upstream source:
 
 - `ufbx.{c,h}`
 - `LICENSE`
+
+Patches:
+
+- `0001-remove-warning-silencers.patch` (EGP: removes the MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` blocks at the top of `ufbx.c` and `ufbx.h`, and their pops, keeping the clang-only blocks. Fixes for what they hid are added here as the Linux and Windows builds report them)
+- `0002-cpp-named-members.patch` (EGP: in C++, declares the types that C builds from a union with a nameless struct (`ufbx_vec2/3/4`, `ufbx_quat`, `ufbx_matrix`, `ufbx_edge`, the material map and feature tables, and `ufbx_scene`'s element lists) with plain named members instead, which standard C++ allows (MSVC C4201), with `static_assert`s that each layout equals the C array alias that `ufbx.c` fills. C keeps the unions, standard since C11)
 
 
 ## vhacd
@@ -1139,6 +1167,7 @@ Patches:
 - `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0007-warning-set.patch` (EGP: GCC warning set; also makes `VHACD_VERIFY` run its call when `NDEBUG` is defined, so the cancel mutex is really initialised and locked; see the commit)
 - `0008-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0009-remove-warning-silencers.patch` (EGP: removes upstream's MSVC `#pragma warning(disable)` lines and `_CRT_SECURE_NO_WARNINGS` defines, and fixes what they hid: an assignment in `MakeConeFace`'s condition, `fopen` in `saveAsObj` (`fopen_s` under MSVC) and an unbounded `sprintf` into the 256-byte log buffer (`snprintf`))
 
 
 ## volk
@@ -1300,6 +1329,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-undef-configure-macros.patch` (EGP: GCC warning set, see the commit)
+- `0002-remove-warning-silencers.patch` (EGP: removes the MSVC `#pragma warning(disable: 4127)` in `fill_window()` and tests the 16-bit `int` case with `#if UINT_MAX <= 0xffffU` instead of a constant `sizeof` condition; `gzguts.h` no longer defines `_CRT_SECURE_NO_WARNINGS` or `_CRT_NONSTDC_NO_DEPRECATE`, whose CRT calls are only in the gz*.c files EGP does not vendor, see the commit)
 
 ## zstd
 
@@ -1315,4 +1345,5 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-static-linking-only-guard.patch` (EGP: GCC warning set, see the commit)
+- `0002-remove-warning-silencers.patch` (EGP: removes the MSVC `#pragma warning(disable)` lines for 4100, 4127, 4204, 4214 and 4324 in `compiler.h`, `pool.c`, `xxhash.h`, `huf_compress.c` and `zstdmt_compress.c`; the constant `sizeof` conditions they hid are preprocessor tests now (`UINTPTR_MAX`, `SIZE_MAX`, `PTRDIFF_MAX`, and an `EGP_FSE_CONTAINER_BITS` checked against the bit container by a static assert), with the same branches taken, see the commit)
 
