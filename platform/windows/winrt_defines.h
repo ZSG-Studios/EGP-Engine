@@ -173,14 +173,6 @@ enum class ROToastTemplateType : int32_t {
 	ToastText04 = 7,
 };
 
-GODOT_GCC_WARNING_PUSH
-GODOT_GCC_WARNING_IGNORE("-Wnon-virtual-dtor")
-GODOT_GCC_WARNING_IGNORE("-Wctor-dtor-privacy")
-GODOT_GCC_WARNING_IGNORE("-Wshadow")
-GODOT_GCC_WARNING_IGNORE("-Wstrict-aliasing")
-GODOT_CLANG_WARNING_PUSH
-GODOT_CLANG_WARNING_IGNORE("-Wnon-virtual-dtor")
-
 // clang-format off
 
 MIDL_INTERFACE("997439FE-F681-4A11-B416-C13A47E8BA36")
@@ -800,6 +792,3 @@ __CRT_UUID_DECL(ROTypedEventHandler_ToastNotification_IInspectable, 0xAB54DE2D, 
 __CRT_UUID_DECL(ROTypedEventHandler_ToastNotification_ToastFailedEventArgs, 0x95E3E803, 0xC969, 0x5E3A, 0x97, 0x53, 0xEA, 0x2A, 0xD2, 0x2A, 0x9A, 0x33)
 
 #endif // __CRT_UUID_DECL
-
-GODOT_GCC_WARNING_POP
-GODOT_CLANG_WARNING_POP

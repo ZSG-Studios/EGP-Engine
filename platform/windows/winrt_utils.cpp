@@ -117,14 +117,6 @@ HashMap<DisplayServerEnums::NotificationID, Ref<WinRTNotificationData>> notifica
 ComPtr<ROToastNotifier> notifier;
 Mutex noti_mutex;
 
-GODOT_GCC_WARNING_PUSH
-GODOT_GCC_WARNING_IGNORE("-Wnon-virtual-dtor")
-GODOT_GCC_WARNING_IGNORE("-Wctor-dtor-privacy")
-GODOT_GCC_WARNING_IGNORE("-Wshadow")
-GODOT_GCC_WARNING_IGNORE("-Wstrict-aliasing")
-GODOT_CLANG_WARNING_PUSH
-GODOT_CLANG_WARNING_IGNORE("-Wnon-virtual-dtor")
-
 /**************************************************************************/
 /* DisplayInformation5 events                                             */
 /**************************************************************************/
@@ -226,9 +218,6 @@ public:
 		nid = p_nid;
 	}
 };
-
-GODOT_GCC_WARNING_POP
-GODOT_CLANG_WARNING_POP
 
 /**************************************************************************/
 /* WinRTUtils                                                             */

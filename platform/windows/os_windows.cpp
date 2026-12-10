@@ -1777,8 +1777,6 @@ Vector<String> OS_Windows::get_system_fonts() const {
 	return ret;
 }
 
-GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Wnon-virtual-dtor") // Silence warning due to a COM API weirdness.
-
 class FallbackTextAnalysisSource : public IDWriteTextAnalysisSource {
 	LONG _cRef = 1;
 
@@ -1860,8 +1858,6 @@ public:
 
 	virtual ~FallbackTextAnalysisSource() {}
 };
-
-GODOT_GCC_WARNING_POP
 
 String OS_Windows::_get_default_fontname(const String &p_font_name) const {
 	String font_name = p_font_name;
