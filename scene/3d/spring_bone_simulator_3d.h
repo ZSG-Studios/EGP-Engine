@@ -98,7 +98,7 @@ public:
 			return ret;
 		}
 
-		float radius = 0.1;
+		float radius = 0.1f;
 		float stiffness = 1.0;
 		float drag = 0.0;
 		float gravity = 0.0;
@@ -129,11 +129,11 @@ public:
 
 		// Cache into joints.
 		bool individual_config = false;
-		float radius = 0.02;
+		float radius = 0.02f;
 		Ref<Curve> radius_damping_curve;
 		float stiffness = 1.0;
 		Ref<Curve> stiffness_damping_curve;
-		float drag = 0.4;
+		float drag = 0.4f;
 		Ref<Curve> drag_damping_curve;
 		float gravity = 0.0;
 		Ref<Curve> gravity_damping_curve;

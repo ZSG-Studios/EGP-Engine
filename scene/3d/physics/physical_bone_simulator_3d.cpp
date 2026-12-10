@@ -265,7 +265,7 @@ void _pb_start_simulation_compat(const PhysicalBoneSimulator3D *p_simulator, Nod
 		if (p_sim_bones.is_empty()) { // If no bones are specified, activate ragdoll on full body.
 			pb->set_simulate_physics(true);
 		} else {
-			for (int i = p_sim_bones.size() - 1; i >= 0; --i) {
+			for (int64_t i = p_sim_bones.size() - 1; i >= 0; --i) {
 				if (p_sim_bones[i] == pb->get_bone_id() || p_simulator->is_bone_parent_of(pb->get_bone_id(), p_sim_bones[i])) {
 					pb->set_simulate_physics(true);
 					break;
@@ -289,7 +289,7 @@ void _pb_start_simulation(const PhysicalBoneSimulator3D *p_simulator, Node *p_no
 		if (p_sim_bones.is_empty()) { // If no bones are specified, activate ragdoll on full body.
 			pb->set_simulate_physics(true);
 		} else {
-			for (int i = p_sim_bones.size() - 1; i >= 0; --i) {
+			for (int64_t i = p_sim_bones.size() - 1; i >= 0; --i) {
 				if (p_sim_bones[i] == pb->get_bone_id() || p_simulator->is_bone_parent_of(pb->get_bone_id(), p_sim_bones[i])) {
 					pb->set_simulate_physics(true);
 					break;
@@ -309,7 +309,7 @@ void PhysicalBoneSimulator3D::physical_bones_start_simulation_on(const TypedArra
 	if (p_bones.size() > 0) {
 		sim_bones.resize(p_bones.size());
 		int c = 0;
-		for (int i = sim_bones.size() - 1; i >= 0; --i) {
+		for (int64_t i = sim_bones.size() - 1; i >= 0; --i) {
 			int bone_id = find_bone(p_bones[i]);
 			if (bone_id != -1) {
 				sim_bones.write[c++] = bone_id;

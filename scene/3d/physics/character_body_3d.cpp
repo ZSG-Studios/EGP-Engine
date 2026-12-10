@@ -98,7 +98,7 @@ bool CharacterBody3D::move_and_slide() {
 	last_motion = Vector3();
 
 	if (!current_platform_velocity.is_zero_approx()) {
-		PS3DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * delta, margin);
+		PS3DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * static_cast<real_t>(delta), margin);
 		parameters.recovery_as_collision = true; // Also report collisions generated only from recovery.
 
 		parameters.exclude_bodies.insert(platform_rid);
@@ -122,7 +122,7 @@ bool CharacterBody3D::move_and_slide() {
 	}
 
 	// Compute real velocity.
-	real_velocity = get_position_delta() / delta;
+	real_velocity = get_position_delta() / static_cast<real_t>(delta);
 
 	if (platform_on_leave != PLATFORM_ON_LEAVE_DO_NOTHING) {
 		// Add last platform velocity when just left a moving platform.
@@ -138,7 +138,7 @@ bool CharacterBody3D::move_and_slide() {
 }
 
 void CharacterBody3D::_move_and_slide_grounded(double p_delta, bool p_was_on_floor) {
-	Vector3 motion = velocity * p_delta;
+	Vector3 motion = velocity * static_cast<real_t>(p_delta);
 	Vector3 motion_slide_up = motion.slide(up_direction);
 	Vector3 prev_floor_normal = floor_normal;
 
@@ -400,7 +400,7 @@ void CharacterBody3D::_move_and_slide_grounded(double p_delta, bool p_was_on_flo
 }
 
 void CharacterBody3D::_move_and_slide_floating(double p_delta) {
-	Vector3 motion = velocity * p_delta;
+	Vector3 motion = velocity * static_cast<real_t>(p_delta);
 
 	platform_rid = RID();
 	platform_object_id = ObjectID();
@@ -714,7 +714,7 @@ Vector3 CharacterBody3D::get_linear_velocity() const {
 }
 
 int CharacterBody3D::get_slide_collision_count() const {
-	return motion_results.size();
+	return static_cast<int>(motion_results.size());
 }
 
 PS3DT::MotionResult CharacterBody3D::get_slide_collision(int p_bounce) const {
@@ -742,7 +742,7 @@ Ref<KinematicCollision3D> CharacterBody3D::_get_last_slide_collision() {
 	if (motion_results.is_empty()) {
 		return Ref<KinematicCollision3D>();
 	}
-	return _get_slide_collision(motion_results.size() - 1);
+	return _get_slide_collision(static_cast<int>(motion_results.size()) - 1);
 }
 
 bool CharacterBody3D::is_floor_stop_on_slope_enabled() const {

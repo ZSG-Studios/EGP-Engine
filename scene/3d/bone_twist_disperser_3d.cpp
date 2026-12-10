@@ -37,7 +37,7 @@ bool BoneTwistDisperser3D::_set(const StringName &p_path, const Variant &p_value
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -66,7 +66,7 @@ bool BoneTwistDisperser3D::_set(const StringName &p_path, const Variant &p_value
 		} else if (what == "joint_count") {
 			set_joint_count(which, p_value);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			String prop = path.get_slicec('/', 4);
 			if (prop == "twist_amount") {
 				set_joint_twist_amount(which, idx, p_value);
@@ -84,7 +84,7 @@ bool BoneTwistDisperser3D::_get(const StringName &p_path, Variant &r_ret) const 
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -115,7 +115,7 @@ bool BoneTwistDisperser3D::_get(const StringName &p_path, Variant &r_ret) const 
 		} else if (what == "joint_count") {
 			r_ret = get_joint_count(which);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			String prop = path.get_slicec('/', 4);
 			if (prop == "bone_name") {
 				r_ret = get_joint_bone_name(which, idx);
@@ -176,7 +176,7 @@ void BoneTwistDisperser3D::_get_property_list(List<PropertyInfo> *p_list) const 
 void BoneTwistDisperser3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 
 		// Extended end bone option.
 		bool force_hide = false;
@@ -205,7 +205,7 @@ void BoneTwistDisperser3D::_validate_dynamic_prop(PropertyInfo &p_property) cons
 			if (get_disperse_mode(which) != DISPERSE_MODE_CUSTOM) {
 				mutable_amount = false;
 			} else if (!is_end_bone_extended(which)) {
-				int joint = split[3].to_int();
+				int joint = static_cast<int>(split[3].to_int());
 				mutable_amount = joint < get_joint_count(which) - 1; // Hide child of reference bone.
 			}
 			if (get_damping_curve(which).is_valid()) {
@@ -395,7 +395,7 @@ void BoneTwistDisperser3D::_update_curve(int p_index) {
 		return;
 	}
 	LocalVector<DisperseJointSetting> &joints = settings[p_index]->joints;
-	float unit = (int)joints.size() > 0 ? (1.0 / float((int)joints.size() - 1)) : 0.0;
+	float unit = joints.size() > 0 ? (1.0f / static_cast<float>(joints.size() - 1)) : 0.0f;
 	for (uint32_t i = 0; i < joints.size(); i++) {
 		joints[i].custom_amount = curve->sample_baked(i * unit);
 	}
@@ -510,7 +510,7 @@ float BoneTwistDisperser3D::get_joint_twist_amount(int p_index, int p_joint) con
 	ERR_FAIL_INDEX_V(p_index, (int)settings.size(), 0);
 	const LocalVector<DisperseJointSetting> &joints = settings[p_index]->joints;
 	ERR_FAIL_INDEX_V(p_joint, (int)joints.size(), 0);
-	return joints[p_joint].custom_amount;
+	return static_cast<float>(joints[p_joint].custom_amount);
 }
 
 void BoneTwistDisperser3D::_bind_methods() {
@@ -636,7 +636,7 @@ void BoneTwistDisperser3D::_update_joints(int p_index) {
 	new_joints.push_back(current_bone);
 	new_joints.reverse();
 
-	set_joint_count(p_index, new_joints.size());
+	set_joint_count(p_index, static_cast<int>(new_joints.size()));
 	for (uint32_t i = 0; i < new_joints.size(); i++) {
 		_set_joint_bone(p_index, i, new_joints[i]);
 	}
@@ -781,14 +781,14 @@ void BoneTwistDisperser3D::_process_modification(double) {
 		if (mutable_bone_axes) {
 			for (int i = 0; i < actual_joint_size; i++) {
 				int bn = joints[i].joint.bone;
-				Quaternion cur_rot = Quaternion(joints[i].axis, twist * joints[i].amount);
+				Quaternion cur_rot = Quaternion(joints[i].axis, static_cast<real_t>(twist * joints[i].amount));
 				skeleton->set_bone_pose_rotation(bn, prev_rot.inverse() * skeleton->get_bone_pose_rotation(bn) * cur_rot);
 				prev_rot = cur_rot;
 			}
 		} else {
 			for (int i = 0; i < actual_joint_size; i++) {
 				int bn = joints[i].joint.bone;
-				Quaternion cur_rot = Quaternion(joints[i].axis, twist * joints[i].amount);
+				Quaternion cur_rot = Quaternion(joints[i].axis, static_cast<real_t>(twist * joints[i].amount));
 				skeleton->set_bone_pose_rotation(bn, prev_rot.inverse() * skeleton->get_bone_pose_rotation(bn) * cur_rot);
 				prev_rot = cur_rot;
 			}

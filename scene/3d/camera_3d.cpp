@@ -72,7 +72,7 @@ void Camera3D::fti_pump_property() {
 
 void Camera3D::fti_update_servers_property() {
 	if (camera.is_valid()) {
-		float f = Engine::get_singleton()->get_physics_interpolation_fraction();
+		float f = static_cast<float>(Engine::get_singleton()->get_physics_interpolation_fraction());
 
 		bool update_fov = fov.interpolate(f);
 		bool update_near = _near.interpolate(f);
@@ -424,7 +424,7 @@ Vector3 Camera3D::project_local_ray_normal(const Point2 &p_pos) const {
 	} else {
 		Projection cm = _get_camera_projection(_near);
 		Vector2 screen_he = cm.get_viewport_half_extents();
-		ray = Vector3(((cpos.x / viewport_size.width) * 2.0 - 1.0) * screen_he.x, ((1.0 - (cpos.y / viewport_size.height)) * 2.0 - 1.0) * screen_he.y, -_near).normalized();
+		ray = Vector3(((cpos.x / viewport_size.width) * real_t(2.0) - real_t(1.0)) * screen_he.x, ((real_t(1.0) - (cpos.y / viewport_size.height)) * real_t(2.0) - real_t(1.0)) * screen_he.y, -_near).normalized();
 	}
 
 	return ray;
@@ -450,7 +450,7 @@ Vector3 Camera3D::project_ray_origin(const Point2 &p_pos) const {
 
 		Vector3 ray;
 		ray.x = pos.x * (hsize)-hsize / 2;
-		ray.y = (1.0 - pos.y) * (vsize)-vsize / 2;
+		ray.y = (real_t(1.0) - pos.y) * (vsize)-vsize / 2;
 		ray.z = -_near;
 		ray = get_camera_transform().xform(ray);
 		return ray;
@@ -539,8 +539,8 @@ bool Camera3D::safe_unproject_position(const Vector3 &p_pos, Point2 &r_result) c
 	}
 	p.normal /= p.d;
 
-	r_result.x = (p.normal.x * 0.5 + 0.5) * viewport_size.x;
-	r_result.y = (-p.normal.y * 0.5 + 0.5) * viewport_size.y;
+	r_result.x = (p.normal.x * real_t(0.5) + real_t(0.5)) * viewport_size.x;
+	r_result.y = (-p.normal.y * real_t(0.5) + real_t(0.5)) * viewport_size.y;
 
 	return true;
 }
@@ -578,8 +578,8 @@ Vector3 Camera3D::project_position(const Point2 &p_point, real_t p_z_depth) cons
 	Vector2 vp_he(res.x, res.y);
 
 	Vector2 point;
-	point.x = (p_point.x / viewport_size.x) * 2.0 - 1.0;
-	point.y = (1.0 - (p_point.y / viewport_size.y)) * 2.0 - 1.0;
+	point.x = (p_point.x / viewport_size.x) * real_t(2.0) - real_t(1.0);
+	point.y = (real_t(1.0) - (p_point.y / viewport_size.y)) * real_t(2.0) - real_t(1.0);
 	point *= vp_he;
 
 	Vector3 p(point.x, point.y, -p_z_depth);
@@ -929,7 +929,7 @@ RID Camera3D::get_pyramid_shape_rid() {
 
 Camera3D::Camera3D() {
 	camera = RenderingServer::get_singleton()->camera_create();
-	set_perspective(75.0, 0.05, 4000.0);
+	set_perspective(real_t(75.0), real_t(0.05), real_t(4000.0));
 	RenderingServer::get_singleton()->camera_set_cull_mask(camera, layers);
 	//active=false;
 	velocity_tracker.instantiate();

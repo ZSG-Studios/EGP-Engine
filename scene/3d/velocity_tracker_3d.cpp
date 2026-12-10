@@ -50,7 +50,7 @@ void VelocityTracker3D::update_position(const Vector3 &p_position) {
 	}
 
 	if (position_history_len == 0 || position_history[0].frame != ph.frame) { //in same frame, use latest
-		position_history_len = MIN(position_history.size(), position_history_len + 1);
+		position_history_len = static_cast<int>(MIN(position_history.size(), position_history_len + 1));
 		for (int i = position_history_len - 1; i > 0; i--) {
 			position_history.write[i] = position_history[i - 1];
 		}
@@ -98,7 +98,7 @@ Vector3 VelocityTracker3D::get_tracked_linear_velocity() const {
 	}
 
 	if (time_accum) {
-		linear_velocity = distance_accum / time_accum;
+		linear_velocity = distance_accum / static_cast<real_t>(time_accum);
 	}
 
 	return linear_velocity;

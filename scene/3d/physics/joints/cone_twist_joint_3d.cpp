@@ -89,9 +89,9 @@ void ConeTwistJoint3D::_configure_joint(RID p_joint, PhysicsBody3D *body_a, Phys
 }
 
 ConeTwistJoint3D::ConeTwistJoint3D() {
-	params[PARAM_SWING_SPAN] = Math::PI * 0.25;
-	params[PARAM_TWIST_SPAN] = Math::PI;
-	params[PARAM_BIAS] = 0.3;
-	params[PARAM_SOFTNESS] = 0.8;
+	params[PARAM_SWING_SPAN] = static_cast<real_t>(Math::PI * 0.25);
+	params[PARAM_TWIST_SPAN] = static_cast<real_t>(Math::PI);
+	params[PARAM_BIAS] = real_t(0.3);
+	params[PARAM_SOFTNESS] = real_t(0.8);
 	params[PARAM_RELAXATION] = 1.0;
 }

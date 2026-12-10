@@ -34,7 +34,7 @@
 #include "core/object/class_db.h"
 
 FabrikInverseKinematic::ChainItem *FabrikInverseKinematic::ChainItem::find_child(const BoneId p_bone_id) {
-	for (int i = children.size() - 1; 0 <= i; --i) {
+	for (int64_t i = children.size() - 1; 0 <= i; --i) {
 		if (p_bone_id == children[i].bone) {
 			return &children.write[i];
 		}
@@ -43,7 +43,7 @@ FabrikInverseKinematic::ChainItem *FabrikInverseKinematic::ChainItem::find_child
 }
 
 FabrikInverseKinematic::ChainItem *FabrikInverseKinematic::ChainItem::add_child(const BoneId p_bone_id) {
-	const int infant_child_id = children.size();
+	const int64_t infant_child_id = children.size();
 	children.resize(infant_child_id + 1);
 	children.write[infant_child_id].bone = p_bone_id;
 	children.write[infant_child_id].parent_item = this;
@@ -69,7 +69,7 @@ bool FabrikInverseKinematic::build_chain(Task *p_task, bool p_force_simple_chain
 	// Resize only one time in order to fit all joints for performance reason
 	chain_ids.resize(p_task->skeleton->get_bone_count());
 
-	for (int x = p_task->end_effectors.size() - 1; 0 <= x; --x) {
+	for (int64_t x = p_task->end_effectors.size() - 1; 0 <= x; --x) {
 		const EndEffector *ee(&p_task->end_effectors[x]);
 		ERR_FAIL_COND_V(p_task->root_bone >= ee->tip_bone, false);
 		ERR_FAIL_INDEX_V(ee->tip_bone, p_task->skeleton->get_bone_count(), false);

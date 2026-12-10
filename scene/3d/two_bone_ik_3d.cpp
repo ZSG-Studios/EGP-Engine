@@ -36,7 +36,7 @@ bool TwoBoneIK3D::_set(const StringName &p_path, const Variant &p_value) {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -84,7 +84,7 @@ bool TwoBoneIK3D::_get(const StringName &p_path, Variant &r_ret) const {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -164,7 +164,7 @@ void TwoBoneIK3D::_get_property_list(List<PropertyInfo> *p_list) const {
 void TwoBoneIK3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 
 		bool force_hide = false;
 		if ((split[2] == "end_bone" || split[2] == "end_bone_name") && split.size() == 3 && is_using_virtual_end(which)) {
@@ -800,7 +800,7 @@ void TwoBoneIK3D::_process_joints(double, Skeleton3D *p_skeleton, TwoBoneIK3DSet
 		double sub = p_setting->root_joint_solver_info->length - p_setting->mid_joint_solver_info->length;
 		if (rd_len_sq < sub * sub) {
 			Vector3 push_nrm = (destination - p_setting->root_pos).normalized();
-			destination = p_setting->root_pos + push_nrm * Math::abs(sub);
+			destination = p_setting->root_pos + push_nrm * static_cast<real_t>(Math::abs(sub));
 			root_to_destination = destination - p_setting->root_pos;
 		}
 
@@ -825,8 +825,8 @@ void TwoBoneIK3D::_process_joints(double, Skeleton3D *p_skeleton, TwoBoneIK3DSet
 		}
 		double h = Math::sqrt(h2);
 
-		Vector3 det_plus = (p_setting->root_pos + u * a) + pole_vec * h;
-		Vector3 det_minus = (p_setting->root_pos + u * a) - pole_vec * h;
+		Vector3 det_plus = (p_setting->root_pos + u * static_cast<real_t>(a)) + pole_vec * static_cast<real_t>(h);
+		Vector3 det_minus = (p_setting->root_pos + u * static_cast<real_t>(a)) - pole_vec * static_cast<real_t>(h);
 
 		// Pick the intersection that is closest to the pole target.
 		p_setting->mid_pos = p_pole_destination.distance_squared_to(det_plus) < p_pole_destination.distance_squared_to(det_minus) ? det_plus : det_minus;

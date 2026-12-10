@@ -120,7 +120,7 @@ public:
 			// If use_rest_for_limitation is enabled, reference pose is bone_rest instead of the bone_pose immediately before processing IK.
 			Quaternion offset = p_offset * limitation_offset_delta;
 			Vector3 local_vector = offset.xform_inv(p_vector);
-			double length = local_vector.length();
+			real_t length = local_vector.length();
 			Vector3 projected = snap_vector_to_plane(axis, local_vector.normalized());
 			if (!Math::is_zero_approx(length)) {
 				projected = projected.normalized() * length;
@@ -198,7 +198,7 @@ public:
 					Quaternion twist;
 					if (!from.is_zero_approx()) {
 						Vector3 forward_nrm = from.normalized();
-						twist = Quaternion(forward_nrm, get_roll_angle(pose_from_rest, forward_nrm));
+						twist = Quaternion(forward_nrm, static_cast<real_t>(get_roll_angle(pose_from_rest, forward_nrm)));
 					}
 					solver_info->current_lpose = solver_info->current_lrest * joint_settings[HEAD]->limitation_offset_delta * get_from_to_rotation_by_axis(from, to_rest, axis) * twist;
 				} else {
@@ -207,7 +207,7 @@ public:
 				}
 				double diff = prev.angle_to(solver_info->current_lpose);
 				if (!Math::is_zero_approx(diff)) {
-					solver_info->current_lpose = prev.slerp(solver_info->current_lpose, MIN(1.0, p_angular_delta_limit / diff));
+					solver_info->current_lpose = prev.slerp(solver_info->current_lpose, static_cast<real_t>(MIN(1.0, p_angular_delta_limit / diff)));
 				}
 				solver_info->current_gpose = parent_gpose * solver_info->current_lpose;
 				solver_info->current_gpose.normalize();

@@ -301,9 +301,9 @@ Quaternion SkeletonModifier3D::get_from_to_rotation_by_axis(const Vector3 &p_fro
 		return Quaternion();
 	}
 	if (dot < -ALMOST_ONE) {
-		return Quaternion(p_axis, Math::PI);
+		return Quaternion(p_axis, static_cast<real_t>(Math::PI));
 	}
-	double angle = p_from.angle_to(p_to);
+	real_t angle = p_from.angle_to(p_to);
 	Vector3 cross = p_from.cross(p_to);
 	if (std::signbit(cross.dot(p_axis))) {
 		angle = -angle;
@@ -339,7 +339,7 @@ Vector3 SkeletonModifier3D::snap_vector_to_plane(const Vector3 &p_plane_normal, 
 	if (Math::is_zero_approx(p_plane_normal.length_squared())) {
 		return p_vector;
 	}
-	double length = p_vector.length();
+	real_t length = p_vector.length();
 	Vector3 normalized_vec = p_vector.normalized();
 	Vector3 normal = p_plane_normal.normalized();
 	return normalized_vec.slide(normal) * length;
@@ -356,7 +356,7 @@ double SkeletonModifier3D::get_roll_angle(const Quaternion &p_rotation, const Ve
 
 	// Project the quaternion rotation onto the roll axis.
 	// This gives us the component of rotation around that axis.
-	double dot = p_rotation.x * roll_axis.x +
+	real_t dot = p_rotation.x * roll_axis.x +
 			p_rotation.y * roll_axis.y +
 			p_rotation.z * roll_axis.z;
 
@@ -368,7 +368,7 @@ double SkeletonModifier3D::get_roll_angle(const Quaternion &p_rotation, const Ve
 	roll_component.w = p_rotation.w;
 
 	// Normalize this component.
-	double length = roll_component.length();
+	real_t length = roll_component.length();
 	if (length > CMP_EPSILON) {
 		roll_component = roll_component / length;
 	} else {

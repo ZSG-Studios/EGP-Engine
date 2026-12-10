@@ -69,7 +69,7 @@ public:
 				dir(p_dir),
 				time(0.0f),
 				tfar(p_tfar),
-				mask(-1),
+				mask(UINT32_MAX),
 				u(0.0),
 				v(0.0),
 				primID(INVALID_GEOMETRY_ID),

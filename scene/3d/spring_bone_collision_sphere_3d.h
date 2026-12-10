@@ -39,7 +39,7 @@ class SpringBoneCollisionSphere3D : public SpringBoneCollision3D {
 
 	friend class SpringBoneCollisionCapsule3D;
 
-	float radius = 0.1;
+	float radius = 0.1f;
 	bool inside = false;
 
 protected:

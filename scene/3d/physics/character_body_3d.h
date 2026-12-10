@@ -114,7 +114,7 @@ public:
 	CharacterBody3D();
 
 private:
-	real_t margin = 0.001;
+	real_t margin = real_t(0.001);
 	MotionMode motion_mode = MOTION_MODE_GROUNDED;
 	PlatformOnLeave platform_on_leave = PLATFORM_ON_LEAVE_ADD_VELOCITY;
 	union CollisionState {
@@ -146,7 +146,7 @@ private:
 	ObjectID platform_object_id;
 	uint32_t platform_floor_layers = UINT32_MAX;
 	uint32_t platform_wall_layers = 0;
-	real_t floor_snap_length = 0.1;
+	real_t floor_snap_length = real_t(0.1);
 	real_t floor_max_angle = Math::deg_to_rad((real_t)45.0);
 	real_t wall_min_slide_angle = Math::deg_to_rad((real_t)15.0);
 	Vector3 up_direction = Vector3(0.0, 1.0, 0.0);

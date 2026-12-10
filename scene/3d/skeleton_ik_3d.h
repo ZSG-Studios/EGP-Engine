@@ -82,7 +82,7 @@ public:
 		Chain chain;
 
 		// Settings
-		real_t min_distance = 0.01;
+		real_t min_distance = real_t(0.01);
 		int max_iterations = 10;
 
 		// Bone data
@@ -125,7 +125,7 @@ class SkeletonIK3D : public SkeletonModifier3D {
 	bool use_magnet = false;
 	Vector3 magnet_position;
 
-	real_t min_distance = 0.01;
+	real_t min_distance = real_t(0.01);
 	int max_iterations = 10;
 
 	Variant target_node_override_ref;

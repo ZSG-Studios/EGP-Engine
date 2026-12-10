@@ -77,7 +77,7 @@ public:
 		angvela += angvelb;
 		angvela += linrel;
 		real_t rel_vel2 = angvela[0] + angvela[1] + angvela[2];
-		return rel_vel2 + CMP_EPSILON;
+		return rel_vel2 + static_cast<real_t>(CMP_EPSILON);
 	}
 };
 
@@ -631,7 +631,7 @@ void VehicleBody3D::_resolve_single_bilateral(PhysicsDirectBodyState3D *s, const
 			rel_pos2,
 			normal,
 			s->get_inverse_inertia_tensor().get_main_diagonal(),
-			1.0 / get_mass(),
+			real_t(1.0) / get_mass(),
 			b2invinertia,
 			b2invmass);
 
@@ -657,7 +657,7 @@ void VehicleBody3D::_resolve_single_bilateral(PhysicsDirectBodyState3D *s, const
 
 #define ONLY_USE_LINEAR_MASS
 #ifdef ONLY_USE_LINEAR_MASS
-	real_t massTerm = real_t(1.) / ((1.0 / get_mass()) + b2invmass);
+	real_t massTerm = real_t(1.) / ((real_t(1.0) / get_mass()) + b2invmass);
 	impulse = -contactDamping * rel_vel * massTerm;
 #else
 	real_t velocityImpulse = -contactDamping * rel_vel * jacDiagABInv;
@@ -728,7 +728,7 @@ real_t VehicleBody3D::_calc_rolling_friction(btVehicleWheelContactPoint &contact
 static const real_t sideFrictionStiffness2 = real_t(1.0);
 void VehicleBody3D::_update_friction(PhysicsDirectBodyState3D *s) {
 	//calculate the impulse, so that the wheels don't move sidewards
-	int numWheel = wheels.size();
+	int numWheel = static_cast<int>(wheels.size());
 	if (!numWheel) {
 		return;
 	}
@@ -904,7 +904,7 @@ void VehicleBody3D::_notification(int p_what) {
 				WARN_PRINT_ONCE("VehicleBody NOTIFICATION_INTERNAL_PROCESS with physics interpolation OFF. (benign)");
 			}
 #endif
-			real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+			real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 
 			Transform3D xform;
 			Transform3D inv_vehicle_xform = get_global_transform_interpolated().affine_inverse();
@@ -998,7 +998,7 @@ void VehicleBody3D::_body_state_changed(PhysicsDirectBodyState3D *p_state) {
 		if (use_fti) {
 			wheel.fti_data.rotate(wheel.m_deltaRotation);
 		}
-		wheel.m_rpm = ((wheel.m_deltaRotation / step) * 60) / Math::TAU;
+		wheel.m_rpm = ((wheel.m_deltaRotation / step) * 60) / static_cast<real_t>(Math::TAU);
 
 		wheel.m_deltaRotation *= real_t(0.99); //damping of rotation when not in contact
 	}

@@ -237,7 +237,7 @@ Vector3 XRCamera3D::project_local_ray_normal(const Point2 &p_pos) const {
 	ERR_FAIL_COND_V(cms.is_empty(), Vector3());
 	Projection cm = cms.front();
 	Vector2 screen_he = cm.get_viewport_half_extents();
-	ray = Vector3(((cpos.x / viewport_size.width) * 2.0 - 1.0) * screen_he.x, ((1.0 - (cpos.y / viewport_size.height)) * 2.0 - 1.0) * screen_he.y, -get_near()).normalized();
+	ray = Vector3(((cpos.x / viewport_size.width) * real_t(2.0) - real_t(1.0)) * screen_he.x, ((real_t(1.0) - (cpos.y / viewport_size.height)) * real_t(2.0) - real_t(1.0)) * screen_he.y, -get_near()).normalized();
 
 	return ray;
 }
@@ -268,8 +268,8 @@ Point2 XRCamera3D::unproject_position(const Vector3 &p_pos) const {
 	p.normal /= p.d;
 
 	Point2 res;
-	res.x = (p.normal.x * 0.5 + 0.5) * viewport_size.x;
-	res.y = (-p.normal.y * 0.5 + 0.5) * viewport_size.y;
+	res.x = (p.normal.x * real_t(0.5) + real_t(0.5)) * viewport_size.x;
+	res.y = (-p.normal.y * real_t(0.5) + real_t(0.5)) * viewport_size.y;
 
 	return res;
 }
@@ -297,8 +297,8 @@ Vector3 XRCamera3D::project_position(const Point2 &p_point, real_t p_z_depth) co
 	Vector2 vp_he = cm.get_viewport_half_extents();
 
 	Vector2 point;
-	point.x = (p_point.x / viewport_size.x) * 2.0 - 1.0;
-	point.y = (1.0 - (p_point.y / viewport_size.y)) * 2.0 - 1.0;
+	point.x = (p_point.x / viewport_size.x) * real_t(2.0) - real_t(1.0);
+	point.y = (real_t(1.0) - (p_point.y / viewport_size.y)) * real_t(2.0) - real_t(1.0);
 	point *= vp_he;
 
 	Vector3 p(point.x, point.y, -p_z_depth);
@@ -726,7 +726,7 @@ float XRController3D::get_float(const StringName &p_name) const {
 		switch (input.get_type()) {
 			case Variant::BOOL: {
 				bool value = input;
-				return value ? 1.0 : 0.0;
+				return value ? 1.0f : 0.0f;
 			} break;
 			case Variant::FLOAT: {
 				float value = input;
@@ -747,7 +747,7 @@ Vector2 XRController3D::get_vector2(const StringName &p_name) const {
 		switch (input.get_type()) {
 			case Variant::BOOL: {
 				bool value = input;
-				return Vector2(value ? 1.0 : 0.0, 0.0);
+				return Vector2(value ? real_t(1.0) : real_t(0.0), real_t(0.0));
 			} break;
 			case Variant::FLOAT: {
 				float value = input;
@@ -842,7 +842,7 @@ real_t XROrigin3D::get_world_scale() const {
 	XRServer *xr_server = XRServer::get_singleton();
 	ERR_FAIL_NULL_V(xr_server, 1.0);
 
-	return xr_server->get_world_scale();
+	return static_cast<real_t>(xr_server->get_world_scale());
 }
 
 void XROrigin3D::set_world_scale(real_t p_world_scale) {

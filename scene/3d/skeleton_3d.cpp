@@ -82,7 +82,7 @@ bool Skeleton3D::_set(const StringName &p_path, const Variant &p_value) {
 		return false;
 	}
 
-	uint32_t which = path.get_slicec('/', 1).to_int();
+	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
 	String what = path.get_slicec('/', 2);
 
 	if (which == bones.size() && what == "name") {
@@ -156,7 +156,7 @@ bool Skeleton3D::_get(const StringName &p_path, Variant &r_ret) const {
 		return false;
 	}
 
-	uint32_t which = path.get_slicec('/', 1).to_int();
+	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
 	String what = path.get_slicec('/', 2);
 
 	ERR_FAIL_UNSIGNED_INDEX_V(which, bones.size(), false);
@@ -191,7 +191,7 @@ bool Skeleton3D::_property_can_revert(const StringName &p_name) const {
 	if (!path.begins_with("bones/")) {
 		return false;
 	}
-	uint32_t which = path.get_slicec('/', 1).to_int();
+	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
 	if (which >= bones.size()) {
 		return false;
 	}
@@ -207,7 +207,7 @@ bool Skeleton3D::_property_get_revert(const StringName &p_name, Variant &r_prope
 	if (!path.begins_with("bones/")) {
 		return false;
 	}
-	uint32_t which = path.get_slicec('/', 1).to_int();
+	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
 	if (which >= bones.size()) {
 		return false;
 	}
@@ -1034,7 +1034,7 @@ void Skeleton3D::localize_rests() {
 		}
 
 		// Add the bone's children to the list of bones to be processed.
-		int child_bone_size = bones[current_bone_idx].child_bones.size();
+		int64_t child_bone_size = bones[current_bone_idx].child_bones.size();
 		for (int i = 0; i < child_bone_size; i++) {
 			bones_to_process.push_back(bones[current_bone_idx].child_bones[i]);
 		}

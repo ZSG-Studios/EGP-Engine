@@ -650,7 +650,7 @@ void CollisionObject3D::shape_owner_add_shape(uint32_t p_owner, RequiredParam<Sh
 int CollisionObject3D::shape_owner_get_shape_count(uint32_t p_owner) const {
 	ERR_FAIL_COND_V(!shapes.has(p_owner), 0);
 
-	return shapes[p_owner].shapes.size();
+	return static_cast<int>(shapes[p_owner].shapes.size());
 }
 
 Ref<Shape3D> CollisionObject3D::shape_owner_get_shape(uint32_t p_owner, int p_shape) const {

@@ -71,7 +71,7 @@ public:
 		virtual bool _get(const StringName &p_name, Variant &r_ret) const;
 		virtual void _get_property_list(List<PropertyInfo> *p_list) const;
 
-		real_t bias = 0.3;
+		real_t bias = real_t(0.3);
 		real_t damping = 1.0;
 		real_t impulse_clamp = 0.0;
 	};
@@ -83,10 +83,10 @@ public:
 		virtual bool _get(const StringName &p_name, Variant &r_ret) const;
 		virtual void _get_property_list(List<PropertyInfo> *p_list) const;
 
-		real_t swing_span = Math::PI * 0.25;
-		real_t twist_span = Math::PI;
-		real_t bias = 0.3;
-		real_t softness = 0.8;
+		real_t swing_span = static_cast<real_t>(Math::PI * 0.25);
+		real_t twist_span = static_cast<real_t>(Math::PI);
+		real_t bias = real_t(0.3);
+		real_t softness = real_t(0.8);
 		real_t relaxation = 1.;
 	};
 
@@ -98,10 +98,10 @@ public:
 		virtual void _get_property_list(List<PropertyInfo> *p_list) const;
 
 		bool angular_limit_enabled = false;
-		real_t angular_limit_upper = Math::PI * 0.5;
-		real_t angular_limit_lower = -Math::PI * 0.5;
-		real_t angular_limit_bias = 0.3;
-		real_t angular_limit_softness = 0.9;
+		real_t angular_limit_upper = static_cast<real_t>(Math::PI * 0.5);
+		real_t angular_limit_lower = static_cast<real_t>(-Math::PI * 0.5);
+		real_t angular_limit_bias = real_t(0.3);
+		real_t angular_limit_softness = real_t(0.9);
 		real_t angular_limit_relaxation = 1.;
 	};
 
@@ -115,12 +115,12 @@ public:
 		real_t linear_limit_upper = 1.0;
 		real_t linear_limit_lower = -1.0;
 		real_t linear_limit_softness = 1.0;
-		real_t linear_limit_restitution = 0.7;
+		real_t linear_limit_restitution = real_t(0.7);
 		real_t linear_limit_damping = 1.0;
 		real_t angular_limit_upper = 0.0;
 		real_t angular_limit_lower = 0.0;
 		real_t angular_limit_softness = 1.0;
-		real_t angular_limit_restitution = 0.7;
+		real_t angular_limit_restitution = real_t(0.7);
 		real_t angular_limit_damping = 1.0;
 	};
 
@@ -129,7 +129,7 @@ public:
 			bool linear_limit_enabled = true;
 			real_t linear_limit_upper = 0.0;
 			real_t linear_limit_lower = 0.0;
-			real_t linear_limit_softness = 0.7;
+			real_t linear_limit_softness = real_t(0.7);
 			real_t linear_restitution = 0.5;
 			real_t linear_damping = 1.0;
 			bool linear_spring_enabled = false;

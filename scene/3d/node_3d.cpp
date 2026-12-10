@@ -591,7 +591,7 @@ Transform3D Node3D::get_global_transform_interpolated() {
 			}
 
 			// Now calculate the interpolated chain forwards.
-			float interpolation_fraction = Engine::get_singleton()->get_physics_interpolation_fraction();
+			float interpolation_fraction = static_cast<float>(Engine::get_singleton()->get_physics_interpolation_fraction());
 
 			// Seed the xform with the visible parent.
 			Transform3D xform = visible_parent->data.fti_global_xform_interp_set ? visible_parent->data.global_transform_interpolated : visible_parent->get_global_transform();
@@ -927,7 +927,7 @@ void Node3D::add_gizmo(Ref<Node3DGizmo> p_gizmo) {
 void Node3D::remove_gizmo(Ref<Node3DGizmo> p_gizmo) {
 	ERR_THREAD_GUARD;
 #ifdef TOOLS_ENABLED
-	int idx = data.gizmos.find(p_gizmo);
+	int64_t idx = data.gizmos.find(p_gizmo);
 	if (idx != -1) {
 		p_gizmo->free();
 		data.gizmos.remove_at(idx);

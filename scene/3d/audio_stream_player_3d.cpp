@@ -70,7 +70,7 @@ public:
 		}
 		for (unsigned int speaker_num = 0; speaker_num < speaker_count; speaker_num++) {
 			for (unsigned int other_speaker_num = 0; other_speaker_num < speaker_count; other_speaker_num++) {
-				w[speaker_num].effective_number_of_speakers += 0.5 * (1.0 + w[speaker_num].direction.dot(w[other_speaker_num].direction));
+				w[speaker_num].effective_number_of_speakers += real_t(0.5) * (real_t(1.0) + w[speaker_num].direction.dot(w[other_speaker_num].direction));
 			}
 		}
 	}
@@ -87,7 +87,7 @@ public:
 		const Speaker *r = speakers.ptr();
 		real_t sum_squared_gains = 0.0;
 		for (unsigned int speaker_num = 0; speaker_num < (unsigned int)speakers.size(); speaker_num++) {
-			real_t initial_gain = 0.5 * std::pow(1.0 + r[speaker_num].direction.dot(source_direction), tightness) / r[speaker_num].effective_number_of_speakers;
+			real_t initial_gain = real_t(0.5) * Math::pow(real_t(1.0) + r[speaker_num].direction.dot(source_direction), tightness) / r[speaker_num].effective_number_of_speakers;
 			r[speaker_num].squared_gain = initial_gain * initial_gain;
 			sum_squared_gains += r[speaker_num].squared_gain;
 		}
@@ -159,7 +159,7 @@ AudioFrame AudioStreamPlayer3D::_calc_output_vol_stereo(const Vector3 &source_di
 	double f = (1.0 - g) / (1.0 + g);
 	double cosx = CLAMP(source_dir.x / (flatrad == 0.0 ? 1.0 : flatrad), -1.0, 1.0);
 	double fcosx = cosx * f;
-	return AudioFrame(sqrt((-fcosx + 1.0) / 2.0), sqrt((fcosx + 1.0) / 2.0));
+	return AudioFrame(static_cast<float>(sqrt((-fcosx + 1.0) / 2.0)), static_cast<float>(sqrt((fcosx + 1.0) / 2.0)));
 }
 
 #ifndef PHYSICS_3D_DISABLED
@@ -188,25 +188,25 @@ void AudioStreamPlayer3D::_calc_reverb_vol(Area3D *area, Vector3 listener_area_p
 			rev_pos.normalize();
 
 			// Stereo pair.
-			float c = rev_pos.x * 0.5 + 0.5;
-			reverb_vol[0].left = 1.0 - c;
+			float c = rev_pos.x * real_t(0.5) + real_t(0.5);
+			reverb_vol[0].left = 1.0f - c;
 			reverb_vol[0].right = c;
 
 			if (channel_count >= 3) {
 				// Center pair + Side pair
-				float xl = Vector3(-1, 0, -1).normalized().dot(rev_pos) * 0.5 + 0.5;
-				float xr = Vector3(1, 0, -1).normalized().dot(rev_pos) * 0.5 + 0.5;
+				float xl = Vector3(-1, 0, -1).normalized().dot(rev_pos) * real_t(0.5) + real_t(0.5);
+				float xr = Vector3(1, 0, -1).normalized().dot(rev_pos) * real_t(0.5) + real_t(0.5);
 
 				reverb_vol[1].left = xl;
 				reverb_vol[1].right = xr;
-				reverb_vol[2].left = 1.0 - xr;
-				reverb_vol[2].right = 1.0 - xl;
+				reverb_vol[2].left = 1.0f - xr;
+				reverb_vol[2].right = 1.0f - xl;
 			}
 
 			if (channel_count >= 4) {
 				// Rear pair
 				// FIXME: Not sure what math should be done here
-				reverb_vol[3].left = 1.0 - c;
+				reverb_vol[3].left = 1.0f - c;
 				reverb_vol[3].right = c;
 			}
 
@@ -236,15 +236,15 @@ float AudioStreamPlayer3D::_get_attenuation_db(float p_distance) const {
 	float att = 0;
 	switch (attenuation_model) {
 		case ATTENUATION_INVERSE_DISTANCE: {
-			att = Math::linear_to_db(1.0 / ((p_distance / unit_size) + CMP_EPSILON));
+			att = Math::linear_to_db(1.0f / ((p_distance / unit_size) + static_cast<float>(CMP_EPSILON)));
 		} break;
 		case ATTENUATION_INVERSE_SQUARE_DISTANCE: {
 			float d = (p_distance / unit_size);
 			d *= d;
-			att = Math::linear_to_db(1.0 / (d + CMP_EPSILON));
+			att = Math::linear_to_db(1.0f / (d + static_cast<float>(CMP_EPSILON)));
 		} break;
 		case ATTENUATION_LOGARITHMIC: {
-			att = -20 * Math::log(p_distance / unit_size + CMP_EPSILON);
+			att = -20 * Math::log(p_distance / unit_size + static_cast<float>(CMP_EPSILON));
 		} break;
 		case ATTENUATION_DISABLED:
 			break;
@@ -473,10 +473,10 @@ Vector<AudioFrame> AudioStreamPlayer3D::_update_panning() {
 
 		float multiplier = Math::db_to_linear(_get_attenuation_db(dist));
 		if (max_distance > 0) {
-			multiplier *= MAX(0, 1.0 - (dist / max_distance));
+			multiplier *= MAX(0.0f, 1.0f - (dist / max_distance));
 		}
 
-		float db_att = (1.0 - MIN(1.0, multiplier)) * attenuation_filter_db;
+		float db_att = (1.0f - MIN(1.0f, multiplier)) * attenuation_filter_db;
 
 		if (emission_angle_enabled) {
 			Vector3 listenertopos = global_pos - listener_node->get_global_transform().origin;

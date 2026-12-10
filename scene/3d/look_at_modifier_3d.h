@@ -61,7 +61,7 @@ private:
 	NodePath origin_external_node;
 
 	Vector3 origin_offset;
-	float origin_safe_margin = 0.1;
+	float origin_safe_margin = 0.1f;
 
 	NodePath target_node;
 
@@ -73,18 +73,18 @@ private:
 	bool symmetry_limitation = true;
 	bool use_rest_for_limitation = false;
 
-	float primary_limit_angle = Math::TAU;
+	float primary_limit_angle = static_cast<float>(Math::TAU);
 	float primary_damp_threshold = 1.0f;
-	float primary_positive_limit_angle = Math::PI;
+	float primary_positive_limit_angle = static_cast<float>(Math::PI);
 	float primary_positive_damp_threshold = 1.0f;
-	float primary_negative_limit_angle = Math::PI;
+	float primary_negative_limit_angle = static_cast<float>(Math::PI);
 	float primary_negative_damp_threshold = 1.0f;
 
-	float secondary_limit_angle = Math::TAU;
+	float secondary_limit_angle = static_cast<float>(Math::TAU);
 	float secondary_damp_threshold = 1.0f;
-	float secondary_positive_limit_angle = Math::PI;
+	float secondary_positive_limit_angle = static_cast<float>(Math::PI);
 	float secondary_positive_damp_threshold = 1.0f;
-	float secondary_negative_limit_angle = Math::PI;
+	float secondary_negative_limit_angle = static_cast<float>(Math::PI);
 	float secondary_negative_damp_threshold = 1.0f;
 
 	bool is_within_limitations = false;

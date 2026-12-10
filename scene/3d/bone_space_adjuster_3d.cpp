@@ -36,7 +36,7 @@ bool BoneSpaceAdjuster3D::_set(const StringName &p_path, const Variant &p_value)
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -59,7 +59,7 @@ bool BoneSpaceAdjuster3D::_get(const StringName &p_path, Variant &r_ret) const {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -114,7 +114,7 @@ void BoneSpaceAdjuster3D::_validate_property(PropertyInfo &p_property) const {
 void BoneSpaceAdjuster3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 		if (split[2] == "bone_scale" && is_using_bone_skin_scale(which)) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 		}

@@ -187,12 +187,12 @@ void Voxelizer::_plot_face(int p_idx, int p_level, int p_x, int p_y, int p_z, co
 				lnormal = normal;
 			}
 
-			int uv_x = CLAMP(Math::fposmod(uv.x, (real_t)1.0) * bake_texture_size, 0, bake_texture_size - 1);
-			int uv_y = CLAMP(Math::fposmod(uv.y, (real_t)1.0) * bake_texture_size, 0, bake_texture_size - 1);
+			int uv_x = static_cast<int>(CLAMP(Math::fposmod(uv.x, real_t(1.0)) * bake_texture_size, 0, bake_texture_size - 1));
+			int uv_y = static_cast<int>(CLAMP(Math::fposmod(uv.y, real_t(1.0)) * bake_texture_size, 0, bake_texture_size - 1));
 
 			int ofs = uv_y * bake_texture_size + uv_x;
 
-			alpha = 1.0 / (color_scan_cell_width * color_scan_cell_width);
+			alpha = 1.0f / (color_scan_cell_width * color_scan_cell_width);
 
 			albedo_accum.r = p_material.albedo[ofs].r * alpha;
 			albedo_accum.g = p_material.albedo[ofs].g * alpha;
@@ -206,7 +206,7 @@ void Voxelizer::_plot_face(int p_idx, int p_level, int p_x, int p_y, int p_z, co
 			normal_accum = lnormal * alpha;
 
 		} else {
-			float accdiv = 1.0 / (color_scan_cell_width * color_scan_cell_width);
+			float accdiv = 1.0f / (color_scan_cell_width * color_scan_cell_width);
 			alpha *= accdiv;
 
 			albedo_accum.r *= accdiv;
@@ -277,13 +277,13 @@ void Voxelizer::_plot_face(int p_idx, int p_level, int p_x, int p_y, int p_z, co
 			if (bake_cells[p_idx].children[i] == CHILD_EMPTY) {
 				//sub cell must be created
 
-				uint32_t child_idx = bake_cells.size();
+				uint32_t child_idx = static_cast<uint32_t>(bake_cells.size());
 				bake_cells.write[p_idx].children[i] = child_idx;
 				bake_cells.resize(bake_cells.size() + 1);
-				bake_cells.write[child_idx].level = p_level + 1;
-				bake_cells.write[child_idx].x = nx / half;
-				bake_cells.write[child_idx].y = ny / half;
-				bake_cells.write[child_idx].z = nz / half;
+				bake_cells.write[child_idx].level = static_cast<uint16_t>(p_level + 1);
+				bake_cells.write[child_idx].x = static_cast<uint16_t>(nx / half);
+				bake_cells.write[child_idx].y = static_cast<uint16_t>(ny / half);
+				bake_cells.write[child_idx].z = static_cast<uint16_t>(nz / half);
 			}
 
 			_plot_face(bake_cells[p_idx].children[i], p_level + 1, nx, ny, nz, p_vtx, p_normal, p_uv, p_material, aabb);
@@ -316,10 +316,10 @@ Vector<Color> Voxelizer::_get_bake_texture(Ref<Image> p_image, const Color &p_co
 	for (int i = 0; i < bake_texture_size * bake_texture_size; i++) {
 		Color c;
 		Color src = Color(
-				r[i * 4 + 0] / 255.0,
-				r[i * 4 + 1] / 255.0,
-				r[i * 4 + 2] / 255.0,
-				r[i * 4 + 3] / 255.0);
+				r[i * 4 + 0] / 255.0f,
+				r[i * 4 + 1] / 255.0f,
+				r[i * 4 + 2] / 255.0f,
+				r[i * 4 + 3] / 255.0f);
 		src = src.srgb_to_linear();
 
 		c.r = src.r * p_color_mul.r + p_color_add.r;
@@ -400,7 +400,7 @@ int Voxelizer::get_bake_steps(Ref<Mesh> &p_mesh) const {
 		Array a = p_mesh->surface_get_arrays(i);
 		Vector<Vector3> vertices = a[Mesh::ARRAY_VERTEX];
 		Vector<int> index = a[Mesh::ARRAY_INDEX];
-		bake_total += (index.size() > 0 ? index.size() : vertices.size()) / 3;
+		bake_total += static_cast<int>((index.size() > 0 ? index.size() : vertices.size()) / 3);
 	}
 	return bake_total;
 }
@@ -448,7 +448,7 @@ Voxelizer::BakeResult Voxelizer::plot_mesh(const Transform3D &p_xform, Ref<Mesh>
 		}
 
 		if (index.size()) {
-			int facecount = index.size() / 3;
+			int64_t facecount = index.size() / 3;
 			const int *ir = index.ptr();
 
 			for (int j = 0; j < facecount; j++) {
@@ -488,7 +488,7 @@ Voxelizer::BakeResult Voxelizer::plot_mesh(const Transform3D &p_xform, Ref<Mesh>
 			}
 
 		} else {
-			int facecount = vertices.size() / 3;
+			int64_t facecount = vertices.size() / 3;
 
 			for (int j = 0; j < facecount; j++) {
 				Vector3 vtxs[3];
@@ -528,7 +528,7 @@ Voxelizer::BakeResult Voxelizer::plot_mesh(const Transform3D &p_xform, Ref<Mesh>
 		}
 	}
 
-	max_original_cells = bake_cells.size();
+	max_original_cells = static_cast<int>(bake_cells.size());
 
 	return BAKE_RESULT_OK;
 }
@@ -539,7 +539,7 @@ void Voxelizer::_sort() {
 	// given it may aid older implementations plot using GPU
 
 	Vector<CellSort> sorted_cells;
-	uint32_t cell_count = bake_cells.size();
+	uint32_t cell_count = static_cast<uint32_t>(bake_cells.size());
 	sorted_cells.resize(cell_count);
 	{
 		CellSort *sort_cellsp = sorted_cells.ptrw();
@@ -659,7 +659,7 @@ void Voxelizer::_fixup_plot(int p_idx, int p_level) {
 			alpha_average += bake_cells[child].alpha;
 		}
 
-		bake_cells.write[p_idx].alpha = alpha_average / 8.0;
+		bake_cells.write[p_idx].alpha = alpha_average / 8.0f;
 	}
 }
 
@@ -699,7 +699,7 @@ void Voxelizer::begin_bake(int p_subdiv, const AABB &p_bounds, float p_exposure_
 	to_bounds.origin = po2_bounds.position;
 
 	Transform3D to_grid;
-	to_grid.basis.scale(Vector3(axis_cell_size[longest_axis], axis_cell_size[longest_axis], axis_cell_size[longest_axis]));
+	to_grid.basis.scale(Vector3(static_cast<real_t>(axis_cell_size[longest_axis]), static_cast<real_t>(axis_cell_size[longest_axis]), static_cast<real_t>(axis_cell_size[longest_axis])));
 
 	to_cell_space = to_grid * to_bounds.affine_inverse();
 
@@ -724,7 +724,7 @@ Vector3i Voxelizer::get_voxel_gi_octree_size() const {
 }
 
 int Voxelizer::get_voxel_gi_cell_count() const {
-	return bake_cells.size();
+	return static_cast<int>(bake_cells.size());
 }
 
 Vector<uint8_t> Voxelizer::get_voxel_gi_octree_cells() const {
@@ -735,7 +735,7 @@ Vector<uint8_t> Voxelizer::get_voxel_gi_octree_cells() const {
 		uint32_t *children_cells = (uint32_t *)w;
 		const Cell *cells = bake_cells.ptr();
 
-		uint32_t cell_count = bake_cells.size();
+		uint32_t cell_count = static_cast<uint32_t>(bake_cells.size());
 
 		for (uint32_t i = 0; i < cell_count; i++) {
 			for (uint32_t j = 0; j < 8; j++) {
@@ -755,7 +755,7 @@ Vector<uint8_t> Voxelizer::get_voxel_gi_data_cells() const {
 		uint32_t *dataptr = (uint32_t *)w;
 		const Cell *cells = bake_cells.ptr();
 
-		uint32_t cell_count = bake_cells.size();
+		uint32_t cell_count = static_cast<uint32_t>(bake_cells.size());
 
 		for (uint32_t i = 0; i < cell_count; i++) {
 			{ //position
@@ -803,7 +803,7 @@ Vector<uint8_t> Voxelizer::get_voxel_gi_data_cells() const {
 }
 
 Vector<int> Voxelizer::get_voxel_gi_level_cell_count() const {
-	uint32_t cell_count = bake_cells.size();
+	uint32_t cell_count = static_cast<uint32_t>(bake_cells.size());
 	const Cell *cells = bake_cells.ptr();
 	Vector<int> level_count;
 	level_count.resize(cell_subdiv + 1); //remember, always x+1 levels for x subdivisions
@@ -825,7 +825,7 @@ Vector<int> Voxelizer::get_voxel_gi_level_cell_count() const {
 // https://prideout.net/blog/distance_fields/
 
 #define square(m_s) ((m_s) * (m_s))
-#define BIG_VAL 1e20
+#define BIG_VAL 1e20f
 
 /* dt of 1d function using squared distance */
 static void edt(float *f, int stride, int n) {
@@ -880,7 +880,7 @@ Voxelizer::BakeResult Voxelizer::get_sdf_3d_image(Vector<uint8_t> &r_image, Bake
 	//plot solid cells
 	{
 		const Cell *cells = bake_cells.ptr();
-		uint32_t cell_count = bake_cells.size();
+		uint32_t cell_count = static_cast<uint32_t>(bake_cells.size());
 
 		for (uint32_t i = 0; i < cell_count; i++) {
 			if (cells[i].level < cell_subdiv) {
@@ -944,7 +944,7 @@ Voxelizer::BakeResult Voxelizer::get_sdf_3d_image(Vector<uint8_t> &r_image, Bake
 			if (d == 0) {
 				w[i] = 0;
 			} else {
-				w[i] = MIN(d, 254u) + 1;
+				w[i] = static_cast<uint8_t>(MIN(d, 254u) + 1);
 			}
 		}
 	}
@@ -1024,7 +1024,7 @@ Ref<MultiMesh> Voxelizer::create_debug_multimesh() {
 			for (int j = 0; j < 4; j++) {
 				real_t v[3];
 				v[0] = 1.0;
-				v[1] = 1 - 2 * ((j >> 1) & 1);
+				v[1] = static_cast<real_t>(1 - 2 * ((j >> 1) & 1));
 				v[2] = v[1] * (1 - 2 * (j & 1));
 
 				for (int k = 0; k < 3; k++) {

@@ -76,7 +76,7 @@ void PinJoint3D::_configure_joint(RID p_joint, PhysicsBody3D *body_a, PhysicsBod
 }
 
 PinJoint3D::PinJoint3D() {
-	params[PARAM_BIAS] = 0.3;
+	params[PARAM_BIAS] = real_t(0.3);
 	params[PARAM_DAMPING] = 1;
 	params[PARAM_IMPULSE_CLAMP] = 0;
 }

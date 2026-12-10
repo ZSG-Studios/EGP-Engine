@@ -68,7 +68,7 @@ void LightmapGIData::add_user(const NodePath &p_path, const Rect2 &p_uv_scale, i
 }
 
 int LightmapGIData::get_user_count() const {
-	return users.size();
+	return static_cast<int>(users.size());
 }
 
 NodePath LightmapGIData::get_user_path(int p_user) const {
@@ -241,7 +241,7 @@ void LightmapGIData::update_specular_intensity(float p_intensity) {
 void LightmapGIData::set_capture_data(const AABB &p_bounds, bool p_interior, const PackedVector3Array &p_points, const PackedColorArray &p_point_sh, const PackedInt32Array &p_tetrahedra, const PackedInt32Array &p_bsp_tree, float p_baked_exposure, uint32_t p_lightprobe_hash) {
 	const bool has_points = !p_points.is_empty();
 	if (has_points) {
-		int pc = p_points.size();
+		int64_t pc = p_points.size();
 		ERR_FAIL_COND(pc * 9 != p_point_sh.size());
 		ERR_FAIL_COND((p_tetrahedra.size() % 4) != 0);
 		ERR_FAIL_COND((p_bsp_tree.size() % 6) != 0);
@@ -705,7 +705,7 @@ int32_t LightmapGI::_compute_bsp_tree(const LocalVector<Vector3> &p_points, cons
 
 		//find the simplex that will go under
 		uint32_t min_d_idx = 0xFFFFFFFF;
-		float min_d_dist = 1e20;
+		float min_d_dist = 1e20f;
 
 		for (uint32_t i = 0; i < centers.size(); i++) {
 			if (centers[i][longest_axis] < min_d_dist) {
@@ -782,7 +782,7 @@ void LightmapGI::_plot_triangle_into_octree(GenProbesOctree *p_cell, float p_cel
 
 		AABB subcell;
 		subcell.position = Vector3(pos) * p_cell_size;
-		subcell.size = Vector3(half_size, half_size, half_size) * p_cell_size;
+		subcell.size = Vector3(static_cast<real_t>(half_size), static_cast<real_t>(half_size), static_cast<real_t>(half_size)) * p_cell_size;
 
 		if (!Geometry3D::triangle_box_overlap(subcell.get_center(), subcell.size * 0.5, p_triangle)) {
 			continue;
@@ -819,7 +819,7 @@ void LightmapGI::_gen_new_positions_from_octree(const GenProbesOctree *p_cell, f
 			//new position to insert!
 			Vector3 real_pos = p_bounds.position + Vector3(pos) * p_cell_size;
 			//see if a user submitted probe is too close
-			int ppcount = probe_positions.size();
+			int64_t ppcount = probe_positions.size();
 			const Vector3 *pp = probe_positions.ptr();
 			bool exists = false;
 			for (int j = 0; j < ppcount; j++) {
@@ -850,13 +850,13 @@ LightmapGI::BakeError LightmapGI::_save_and_reimport_atlas_textures(const Ref<Li
 		images.set(i, p_is_shadowmask ? p_lightmapper->get_shadowmask_texture(i) : p_lightmapper->get_bake_texture(i));
 	}
 
-	const int slice_count = images.size();
+	const int slice_count = static_cast<int>(images.size());
 	const int slice_width = images[0]->get_width();
 	const int slice_height = images[0]->get_height();
 	const int slice_pixels = slice_width * slice_height;
 
 	const int slices_per_texture = Image::MAX_PIXELS / slice_pixels;
-	const int texture_count = Math::ceil(slice_count / (float)slices_per_texture);
+	const int texture_count = static_cast<int>(Math::ceil(static_cast<float>(slice_count) / static_cast<float>(slices_per_texture)));
 	const int last_count = slice_count % slices_per_texture;
 
 	r_textures.resize(texture_count);
@@ -895,7 +895,7 @@ LightmapGI::BakeError LightmapGI::_save_and_reimport_atlas_textures(const Ref<Li
 		config->save(config_path);
 
 		if (supersampling_enabled) {
-			texture_image->resize(texture_image->get_width() / supersampling_factor, texture_image->get_height() / supersampling_factor, Image::INTERPOLATE_TRILINEAR);
+			texture_image->resize(static_cast<int>(texture_image->get_width() / supersampling_factor), static_cast<int>(texture_image->get_height() / supersampling_factor), Image::INTERPOLATE_TRILINEAR);
 		}
 
 		// Save the file.
@@ -923,7 +923,7 @@ LightmapGI::BakeError LightmapGI::_save_and_reimport_atlas_textures(const Ref<Li
 void LightmapGI::_build_area_light_texture_atlas(const Vector<LightmapGI::LightsFound> &lights_found, HashMap<Ref<Texture2D>, AreaLightAtlasTexture> &r_textures, Size2i &r_atlas_size, int &r_mipmaps) const {
 	if (RenderingServer::get_singleton()->get_current_rendering_method() != "gl_compatibility") { // area light textures unsupported in compat
 		r_mipmaps = 8;
-		r_atlas_size = Size2i(pow(2, r_mipmaps), pow(2, r_mipmaps));
+		r_atlas_size = Size2i(1 << r_mipmaps, 1 << r_mipmaps);
 
 		for (int i = 0; i < lights_found.size(); i++) {
 			Light3D *light = lights_found[i].light;
@@ -972,7 +972,7 @@ void LightmapGI::_build_area_light_texture_atlas(const Vector<LightmapGI::Lights
 
 		SortItem &si = itemsv.write[idx];
 
-		Vector2i b_size = Vector2i(Math::ceil(float(tex_size.width) / border), Math::ceil(float(tex_size.height) / border));
+		Vector2i b_size = Vector2i(static_cast<int32_t>(Math::ceil(static_cast<float>(tex_size.width) / static_cast<float>(border))), static_cast<int32_t>(Math::ceil(static_cast<float>(tex_size.height) / static_cast<float>(border))));
 		si.size.width = b_size.width + 1;
 		si.size.height = b_size.height + 1;
 		si.pixel_size = b_size * border; // components are either small powers of 2 or N * border
@@ -995,7 +995,7 @@ void LightmapGI::_build_area_light_texture_atlas(const Vector<LightmapGI::Lights
 	itemsv.sort();
 
 	//attempt to create atlas
-	int item_count = itemsv.size();
+	int64_t item_count = itemsv.size();
 	SortItem *items = itemsv.ptrw();
 
 	int atlas_height = 0;
@@ -1087,8 +1087,8 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	BakeStepUD bsud;
 	bsud.func = p_bake_step;
 	bsud.ud = p_bake_userdata;
-	bsud.from_percent = 0.2;
-	bsud.to_percent = 0.8;
+	bsud.from_percent = 0.2f;
+	bsud.to_percent = 0.8f;
 
 	if (p_bake_step) {
 		p_bake_step(0.0, RTR("Finding meshes, lights and probes"), p_bake_userdata, true);
@@ -1111,7 +1111,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 		for (int m_i = 0; m_i < meshes_found.size(); m_i++) {
 			if (p_bake_step) {
 				float p = (float)(m_i) / meshes_found.size();
-				p_bake_step(p * 0.1, vformat(RTR("Preparing geometry %d/%d"), m_i, meshes_found.size()), p_bake_userdata, false);
+				p_bake_step(p * 0.1f, vformat(RTR("Preparing geometry %d/%d"), m_i, meshes_found.size()), p_bake_userdata, false);
 			}
 
 			MeshesFound &mf = meshes_found.write[m_i];
@@ -1123,11 +1123,11 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 				mesh_lightmap_size = Size2i(64, 64);
 			}
 			// Double lightmap texel density if downsampling is enabled, as the final texture size will be halved before saving lightmaps.
-			Size2i lightmap_size = Size2i(Size2(mesh_lightmap_size) * mf.lightmap_scale * texel_scale) * (supersampling_enabled ? supersampling_factor : 1.0);
+			Size2i lightmap_size = Size2i(Size2(mesh_lightmap_size) * mf.lightmap_scale * texel_scale) * static_cast<int32_t>(supersampling_enabled ? supersampling_factor : 1.0f);
 			ERR_FAIL_COND_V(lightmap_size.x == 0 || lightmap_size.y == 0, BAKE_ERROR_LIGHTMAP_TOO_SMALL);
 
 			TypedArray<RID> overrides;
-			overrides.resize(mf.overrides.size());
+			overrides.resize(static_cast<int>(mf.overrides.size()));
 			for (int i = 0; i < mf.overrides.size(); i++) {
 				if (mf.overrides[i].is_valid()) {
 					overrides[i] = mf.overrides[i]->get_rid();
@@ -1164,7 +1164,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 				Vector<uint8_t> orm_data = orm->get_data();
 
 				Vector<uint8_t> albedom;
-				uint32_t len = albedo_alpha.size();
+				int64_t len = albedo_alpha.size();
 				albedom.resize(len);
 				const uint8_t *r_aa = albedo_alpha.ptr();
 				const uint8_t *r_orm = orm_data.ptr();
@@ -1215,7 +1215,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 				uvr = uv.ptr();
 				nr = normals.ptr();
 
-				int facecount;
+				int64_t facecount;
 				const int *ir = nullptr;
 
 				if (index.size()) {
@@ -1261,7 +1261,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	/* STEP 2, CREATE PROBES */
 
 	if (p_bake_step) {
-		p_bake_step(0.3, RTR("Creating probes"), p_bake_userdata, true);
+		p_bake_step(0.3f, RTR("Creating probes"), p_bake_userdata, true);
 	}
 
 	//bounds need to include the user probes
@@ -1269,7 +1269,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 		bounds.expand_to(probes_found[i]);
 	}
 
-	bounds.grow_by(bounds.size.length() * 0.001);
+	bounds.grow_by(bounds.size.length() * real_t(0.001));
 
 	if (gen_probes == GENERATE_PROBES_DISABLED) {
 		// generate 8 probes on bound endpoints
@@ -1300,11 +1300,11 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 		GenProbesOctree octree;
 		octree.size = subdiv;
 
-		const int mesh_data_size = mesh_data.size();
+		const int64_t mesh_data_size = mesh_data.size();
 		for (int i = 0; i < mesh_data_size; i++) {
 			if (p_bake_step) {
 				float p = (float)(i) / mesh_data_size;
-				p_bake_step(0.3 + p * 0.1, vformat(RTR("Creating probes from mesh %d/%d"), i, mesh_data_size), p_bake_userdata, false);
+				p_bake_step(0.3f + p * 0.1f, vformat(RTR("Creating probes from mesh %d/%d"), i, mesh_data_size), p_bake_userdata, false);
 			}
 
 			for (int j = 0; j < mesh_data[i].points.size(); j += 3) {
@@ -1346,7 +1346,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	// Add everything to lightmapper
 	const bool use_physical_light_units = GLOBAL_GET("rendering/lights_and_shadows/use_physical_light_units");
 	if (p_bake_step) {
-		p_bake_step(0.4, RTR("Preparing Lightmapper"), p_bake_userdata, true);
+		p_bake_step(0.4f, RTR("Preparing Lightmapper"), p_bake_userdata, true);
 	}
 
 	{
@@ -1388,7 +1388,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 			if (use_physical_light_units) {
 				energy *= light->get_param(Light3D::PARAM_INTENSITY);
 				linear_color *= light->get_correlated_color().srgb_to_linear();
-				energy *= 1.0 / Math::PI;
+				energy *= static_cast<float>(1.0 / Math::PI);
 			}
 
 			if (Object::cast_to<DirectionalLight3D>(light)) {
@@ -1399,19 +1399,19 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 			} else if (Object::cast_to<OmniLight3D>(light)) {
 				OmniLight3D *l = Object::cast_to<OmniLight3D>(light);
 				if (use_physical_light_units) {
-					energy *= (1.0 / (Math::PI * 4.0));
+					energy *= static_cast<float>(1.0 / (Math::PI * 4.0));
 				}
 				lightmapper->add_omni_light(light->get_name(), light->get_bake_mode() == Light3D::BAKE_STATIC, xf.origin, linear_color, energy, indirect_energy, l->get_param(Light3D::PARAM_RANGE), l->get_param(Light3D::PARAM_ATTENUATION), l->get_param(Light3D::PARAM_SIZE), l->get_param(Light3D::PARAM_SHADOW_BLUR));
 			} else if (Object::cast_to<SpotLight3D>(light)) {
 				SpotLight3D *l = Object::cast_to<SpotLight3D>(light);
 				if (use_physical_light_units) {
-					energy *= (1.0 / Math::PI);
+					energy *= static_cast<float>(1.0 / Math::PI);
 				}
 				lightmapper->add_spot_light(light->get_name(), light->get_bake_mode() == Light3D::BAKE_STATIC, xf.origin, -xf.basis.get_column(Vector3::AXIS_Z).normalized(), linear_color, energy, indirect_energy, l->get_param(Light3D::PARAM_RANGE), l->get_param(Light3D::PARAM_ATTENUATION), l->get_param(Light3D::PARAM_SPOT_ANGLE), l->get_param(Light3D::PARAM_SPOT_ATTENUATION), l->get_param(Light3D::PARAM_SIZE), l->get_param(Light3D::PARAM_SHADOW_BLUR));
 			} else if (Object::cast_to<AreaLight3D>(light)) {
 				AreaLight3D *l = Object::cast_to<AreaLight3D>(light);
 				if (use_physical_light_units) {
-					energy *= (1.0 / Math::PI * 2.0);
+					energy *= static_cast<float>(1.0 / Math::PI * 2.0);
 				}
 				Vector3 area_vec_x = xf.basis.get_column(Vector3::AXIS_X).normalized() * l->get_area_size().x;
 				Vector3 area_vec_y = xf.basis.get_column(Vector3::AXIS_Y).normalized() * l->get_area_size().y;
@@ -1437,7 +1437,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	// Add everything to lightmapper
 	if (environment_mode != ENVIRONMENT_MODE_DISABLED) {
 		if (p_bake_step) {
-			p_bake_step(4.1, RTR("Preparing Environment"), p_bake_userdata, true);
+			p_bake_step(4.1f, RTR("Preparing Environment"), p_bake_userdata, true);
 		}
 
 		environment_transform = get_global_transform().basis;
@@ -1585,7 +1585,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	if (bake_probe_hash != gi_data->get_lightprobe_hash()) {
 		// Obtain solved simplices.
 		if (p_bake_step) {
-			p_bake_step(0.8, RTR("Generating Probe Volumes"), p_bake_userdata, true);
+			p_bake_step(0.8f, RTR("Generating Probe Volumes"), p_bake_userdata, true);
 		}
 
 		Vector<Delaunay3D::OutputSimplex> solved_simplices = Delaunay3D::tetrahedralize(Vector<Vector3>(probe_points));
@@ -1670,7 +1670,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 		}
 
 		if (p_bake_step) {
-			p_bake_step(0.9, RTR("Generating Probe Acceleration Structures"), p_bake_userdata, true);
+			p_bake_step(0.9f, RTR("Generating Probe Acceleration Structures"), p_bake_userdata, true);
 		}
 
 		// Compute a BSP tree of the simplices, so it's easy to find the exact one.

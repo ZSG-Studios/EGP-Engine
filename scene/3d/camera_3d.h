@@ -69,7 +69,7 @@ private:
 	InterpolatedProperty<real_t> size = 1.0;
 	InterpolatedProperty<Vector2> frustum_offset;
 	// _ prefix to avoid conflict with Windows defines.
-	InterpolatedProperty<real_t> _near = 0.05;
+	InterpolatedProperty<real_t> _near = real_t(0.05);
 	InterpolatedProperty<real_t> _far = 4000.0;
 	real_t v_offset = 0.0;
 	real_t h_offset = 0.0;

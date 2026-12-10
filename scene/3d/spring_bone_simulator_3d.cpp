@@ -42,7 +42,7 @@ bool SpringBoneSimulator3D::_set(const StringName &p_path, const Variant &p_valu
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -122,7 +122,7 @@ bool SpringBoneSimulator3D::_set(const StringName &p_path, const Variant &p_valu
 		} else if (what == "joint_count") {
 			set_joint_count(which, p_value);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			String prop = path.get_slicec('/', 4);
 			if (prop == "rotation_axis") {
 				set_joint_rotation_axis(which, idx, static_cast<RotationAxis>((int)p_value));
@@ -144,12 +144,12 @@ bool SpringBoneSimulator3D::_set(const StringName &p_path, const Variant &p_valu
 		} else if (what == "exclude_collision_count") {
 			set_exclude_collision_count(which, p_value);
 		} else if (what == "exclude_collisions") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			set_exclude_collision_path(which, idx, p_value);
 		} else if (what == "collision_count") {
 			set_collision_count(which, p_value);
 		} else if (what == "collisions") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			set_collision_path(which, idx, p_value);
 		} else {
 			return false;
@@ -162,7 +162,7 @@ bool SpringBoneSimulator3D::_get(const StringName &p_path, Variant &r_ret) const
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
 
@@ -242,7 +242,7 @@ bool SpringBoneSimulator3D::_get(const StringName &p_path, Variant &r_ret) const
 		} else if (what == "joint_count") {
 			r_ret = get_joint_count(which);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			String prop = path.get_slicec('/', 4);
 			if (prop == "bone_name") {
 				r_ret = get_joint_bone_name(which, idx);
@@ -268,12 +268,12 @@ bool SpringBoneSimulator3D::_get(const StringName &p_path, Variant &r_ret) const
 		} else if (what == "exclude_collision_count") {
 			r_ret = get_exclude_collision_count(which);
 		} else if (what == "exclude_collisions") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			r_ret = get_exclude_collision_path(which, idx);
 		} else if (what == "collision_count") {
 			r_ret = get_collision_count(which);
 		} else if (what == "collisions") {
-			int idx = path.get_slicec('/', 3).to_int();
+			int idx = static_cast<int>(path.get_slicec('/', 3).to_int());
 			r_ret = get_collision_path(which, idx);
 		} else {
 			return false;
@@ -351,7 +351,7 @@ void SpringBoneSimulator3D::_get_property_list(List<PropertyInfo> *p_list) const
 void SpringBoneSimulator3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 
 		// Extended end bone option.
 		bool force_hide = false;
@@ -402,8 +402,8 @@ void SpringBoneSimulator3D::_validate_dynamic_prop(PropertyInfo &p_property) con
 		}
 	}
 	if (split.size() > 3 && split[0] == "settings") {
-		int which = split[1].to_int();
-		int joint = split[3].to_int();
+		int which = static_cast<int>(split[1].to_int());
+		int joint = static_cast<int>(split[3].to_int());
 		// Joints option.
 		if (split[2] == "joints" && split.size() > 4) {
 			if (split[4] == "rotation_axis_vector" && get_joint_rotation_axis(which, joint) != ROTATION_AXIS_CUSTOM) {
@@ -1480,7 +1480,7 @@ void SpringBoneSimulator3D::_find_collisions() {
 					continue;
 				}
 				ObjectID id = n->get_instance_id();
-				int find = collisions.find(id);
+				int64_t find = collisions.find(id);
 				if (find < 0) {
 					setting_exclude_collisions[j] = NodePath(); // Clear path if not found.
 				} else {
@@ -1578,7 +1578,7 @@ void SpringBoneSimulator3D::_update_joints(bool p_reset) {
 			continue; // Abort.
 		}
 		LocalVector<SpringBone3DJointSetting *> &joints = settings[i]->joints;
-		float unit = joints.size() > 0 ? (1.0 / float(joints.size() - 1)) : 0.0;
+		float unit = joints.size() > 0 ? (1.0f / static_cast<float>(joints.size() - 1)) : 0.0f;
 		for (uint32_t j = 0; j < joints.size(); j++) {
 			float offset = j * unit;
 
@@ -1827,12 +1827,12 @@ void SpringBoneSimulator3D::_process_joints(double p_delta, Skeleton3D *p_skelet
 		Transform3D current_world_pose = p_center_transform * current_global_pose;
 		Quaternion current_rot = current_global_pose.basis.get_rotation_quaternion();
 		Vector3 current_origin = p_center_transform.xform(current_global_pose.origin);
-		Vector3 external = p_inverted_center_rotation.xform((external_force + p_joints[i]->gravity_direction * p_joints[i]->gravity) * p_delta);
+		Vector3 external = p_inverted_center_rotation.xform((external_force + p_joints[i]->gravity_direction * p_joints[i]->gravity) * static_cast<real_t>(p_delta));
 
 		// Integration of velocity by verlet.
 		Vector3 next_tail = verlet->current_tail +
-				(verlet->current_tail - verlet->prev_tail) * (1.0 - p_joints[i]->drag) +
-				p_center_transform.basis.get_rotation_quaternion().xform(current_rot.xform(verlet->forward_vector * (p_joints[i]->stiffness * p_delta)) + external);
+				(verlet->current_tail - verlet->prev_tail) * (1.0f - p_joints[i]->drag) +
+				p_center_transform.basis.get_rotation_quaternion().xform(current_rot.xform(verlet->forward_vector * static_cast<real_t>(p_joints[i]->stiffness * p_delta)) + external);
 		// Snap to plane if axis locked.
 		if (p_joints[i]->rotation_axis != ROTATION_AXIS_ALL) {
 			next_tail = current_world_pose.origin + current_world_pose.basis.get_rotation_quaternion().xform(snap_vector_to_plane(p_joints[i]->get_rotation_axis_vector(), current_world_pose.basis.get_rotation_quaternion().xform_inv(next_tail - current_world_pose.origin)));

@@ -56,7 +56,7 @@ public:
 	};
 
 private:
-	real_t pixel_size = 0.005;
+	real_t pixel_size = real_t(0.005);
 	bool flags[FLAG_MAX] = {};
 	AlphaCutMode alpha_cut = ALPHA_CUT_DISABLED;
 	float alpha_scissor_threshold = 0.5;

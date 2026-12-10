@@ -488,7 +488,7 @@ void Trail3D::_do_rebuild() {
 		return;
 	}
 
-	int points_count = points.size();
+	int points_count = static_cast<int>(points.size());
 
 	if (points_count < 2) {
 		return;
@@ -567,7 +567,7 @@ void Trail3D::_do_rebuild() {
 			dist += points[i - 1].distance_to(p);
 		}
 
-		real_t ratio = length > 0.0 ? dist / length : 0.0;
+		real_t ratio = length > 0.0 ? dist / length : real_t(0.0);
 		real_t length_uv = 0;
 
 		switch (tiling_mode) {
@@ -585,7 +585,7 @@ void Trail3D::_do_rebuild() {
 			}
 		}
 
-		real_t half_width = width * 0.5;
+		real_t half_width = width * 0.5f;
 
 		if (width_curve.is_valid()) {
 			half_width *= width_curve->sample(ratio);
@@ -608,7 +608,7 @@ void Trail3D::_do_rebuild() {
 		uint32_t vnormal = _encode_normal(normal);
 
 		// we don't actually add the side offset if we're billboarding
-		real_t is_billboard = alignment == MESH_ALIGNMENT_BILLBOARD ? 0.0 : 1.0;
+		real_t is_billboard = alignment == MESH_ALIGNMENT_BILLBOARD ? real_t(0.0) : real_t(1.0);
 		_encode_vertex(p + curve_binormal * is_billboard, j2, write_vert);
 		_encode_vertex(p, j1, write_vert);
 		_encode_vertex(p - curve_binormal * is_billboard, j0, write_vert);
@@ -694,9 +694,9 @@ void Trail3D::_process_trail() {
 	// scale, but this should be first proven with a usecase. Most of "wobbly edges" can be achieved via shader.
 	Vector3 up = tf.basis.get_column(1).normalized();
 	Vector3 fw = tf.basis.get_column(2).normalized();
-	real_t delta = get_process_delta_time();
+	real_t delta = static_cast<real_t>(get_process_delta_time());
 	_time += delta;
-	real_t head_velocity = (get_global_position() - _previous_position).length() / MAX(delta, CMP_EPSILON);
+	real_t head_velocity = (get_global_position() - _previous_position).length() / MAX(delta, static_cast<real_t>(CMP_EPSILON));
 
 	if (points.size() < 2) {
 		while (points.size() < 2) {
@@ -798,7 +798,7 @@ void Trail3D::_process_trail() {
 	}
 
 	if (limit_mode == LIMIT_MODE_MAX_LENGTH) {
-		int last_index = points.size() - 1;
+		int64_t last_index = points.size() - 1;
 		real_t total_length = 0.0;
 		for (int i = 0; i < last_index; i++) {
 			total_length += points[i].distance_to(points[i + 1]);
@@ -828,7 +828,7 @@ void Trail3D::_process_trail() {
 	} else if (limit_mode == LIMIT_MODE_LIFETIME) {
 		// ATTEMPTS: 12
 		// Add +1 to this counter for every failed attempt to improve this code
-		int last_index = _times.size() - 1;
+		int64_t last_index = _times.size() - 1;
 		real_t second_last_time = _times.get(last_index - 1);
 		while ((second_last_time < _time - lifetime) && points.size() > 2) {
 			points.remove_at(last_index);
@@ -849,8 +849,8 @@ void Trail3D::_process_trail() {
 			if (distance > 0.) {
 				points.write[last_index] += dir / distance * MIN(distance, speed_distance);
 				real_t time_until_touch = speed_distance / _velocities[last_index];
-				tangents.write[last_index] = tangents[last_index].slerp(tangents[last_index - 1], MIN(delta / time_until_touch, 1.));
-				normals.write[last_index] = normals[last_index].slerp(normals[last_index - 1], MIN(delta / time_until_touch, 1.));
+				tangents.write[last_index] = tangents[last_index].slerp(tangents[last_index - 1], MIN(delta / time_until_touch, real_t(1.0)));
+				normals.write[last_index] = normals[last_index].slerp(normals[last_index - 1], MIN(delta / time_until_touch, real_t(1.0)));
 			}
 			if (speed_distance > distance) {
 				points.remove_at(last_index);
@@ -868,8 +868,8 @@ void Trail3D::_process_trail() {
 				if (distance > CMP_EPSILON) {
 					real_t speed_distance = _velocities[1] * delta;
 					real_t time_until_touch = speed_distance / _velocities[1];
-					tangents.write[1] = tangents[1].slerp(tangents[0], MIN(delta / time_until_touch, 1.));
-					normals.write[1] = normals[1].slerp(normals[0], MIN(delta / time_until_touch, 1.));
+					tangents.write[1] = tangents[1].slerp(tangents[0], MIN(delta / time_until_touch, real_t(1.0)));
+					normals.write[1] = normals[1].slerp(normals[0], MIN(delta / time_until_touch, real_t(1.0)));
 					points.write[1] += dir / distance * MIN(distance, speed_distance);
 				} else {
 					points.write[1] = points[0];

@@ -79,7 +79,7 @@ private:
 	bool fractional_delta = false;
 	bool interpolate = true;
 	NodePath sub_emitter;
-	real_t collision_base_size = 0.01;
+	real_t collision_base_size = real_t(0.01);
 	uint32_t seed = 0;
 	bool use_fixed_seed = false;
 

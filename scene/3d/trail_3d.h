@@ -114,7 +114,7 @@ public:
 private:
 	// Ribbon
 	bool emitting = true;
-	float width = 0.3;
+	float width = 0.3f;
 	Ref<Curve> width_curve;
 	Color color = Color(1.0, 1.0, 1.0, 1.0);
 	Ref<Gradient> color_gradient;
@@ -139,7 +139,7 @@ private:
 	uint32_t normal_tangent_stride = 0;
 	uint32_t attrib_stride = 0;
 	uint32_t skin_stride = 0;
-	uint32_t mesh_surface_format = 0;
+	uint64_t mesh_surface_format = 0;
 
 	bool _needs_rebuilding = false;
 	real_t _time = 0.0;
@@ -159,10 +159,10 @@ private:
 	static inline Ref<ShaderMaterial> local_additive_material;
 	static inline Ref<ShaderMaterial> local_material;
 
-	real_t min_section_length = 0.2;
+	real_t min_section_length = real_t(0.2);
 
 	//Trail3D
-	real_t lifetime = 0.2;
+	real_t lifetime = real_t(0.2);
 	real_t max_length = 5.0;
 	LimitMode limit_mode = LIMIT_MODE_LIFETIME;
 	bool pin_uv = false;

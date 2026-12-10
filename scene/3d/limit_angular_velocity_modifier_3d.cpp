@@ -37,7 +37,7 @@ bool LimitAngularVelocityModifier3D::_set(const StringName &p_path, const Varian
 	String path = p_path;
 
 	if (path.begins_with("chains/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		String what = path.get_slicec('/', 2);
 		ERR_FAIL_INDEX_V(which, (int)chains.size(), false);
 
@@ -60,7 +60,7 @@ bool LimitAngularVelocityModifier3D::_get(const StringName &p_path, Variant &r_r
 	String path = p_path;
 
 	if (path.begins_with("chains/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		ERR_FAIL_INDEX_V(which, (int)chains.size(), false);
 		String what = path.get_slicec('/', 2);
 		if (what == "root_bone_name") {
@@ -76,7 +76,7 @@ bool LimitAngularVelocityModifier3D::_get(const StringName &p_path, Variant &r_r
 		}
 	}
 	if (path.begins_with("joints/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
 		ERR_FAIL_INDEX_V(which, (int)joints.size(), false);
 		String what = path.get_slicec('/', 2);
 		if (what == "bone_name") {
@@ -423,7 +423,7 @@ void LimitAngularVelocityModifier3D::_process_modification(double p_delta) {
 		Quaternion dest = skeleton->get_bone_pose_rotation(bn);
 		double diff = bones[i].second.angle_to(dest);
 		if (!Math::is_zero_approx(diff)) {
-			bones[i].second = bones[i].second.slerp(dest, MIN(1.0, limit_in_frame / diff));
+			bones[i].second = bones[i].second.slerp(dest, static_cast<real_t>(MIN(1.0, limit_in_frame / diff)));
 		}
 		skeleton->set_bone_pose_rotation(bn, bones[i].second);
 	}

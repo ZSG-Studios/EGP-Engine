@@ -182,7 +182,7 @@ void RetargetModifier3D::_update_child_skeletons() {
 		RetargetInfo ri;
 		Skeleton3D *c = Object::cast_to<Skeleton3D>(get_child(i));
 		if (c) {
-			int id = child_skeletons.size();
+			int id = static_cast<int>(child_skeletons.size());
 			ri.skeleton_id = c->get_instance_id();
 			child_skeletons.push_back(ri);
 			c->connect(SNAME("rest_updated"), callable_mp(this, &RetargetModifier3D::_update_child_skeleton_rests).bind(id));

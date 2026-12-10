@@ -331,13 +331,13 @@ void SphereOccluder3D::_update_arrays(PackedVector3Array &r_vertices, PackedInt3
 	int point = 0;
 	for (int j = 0; j <= (RINGS + 1); j++) {
 		float v = j / float(RINGS + 1);
-		float w = Math::sin(Math::PI * v);
-		float y = Math::cos(Math::PI * v);
+		float w = Math::sin(static_cast<float>(Math::PI) * v);
+		float y = Math::cos(static_cast<float>(Math::PI) * v);
 		for (int i = 0; i <= RADIAL_SEGMENTS; i++) {
 			float u = i / float(RADIAL_SEGMENTS);
 
-			float x = Math::cos(u * Math::TAU);
-			float z = Math::sin(u * Math::TAU);
+			float x = Math::cos(u * static_cast<float>(Math::TAU));
+			float z = Math::sin(u * static_cast<float>(Math::TAU));
 			vertex_ptr[vertex_i++] = Vector3(x * w, y, z * w) * radius;
 
 			if (i > 0 && j > 0) {
@@ -547,11 +547,11 @@ void OccluderInstance3D::_bake_surface(const Transform3D &p_transform, Array p_s
 		float error_scale = SurfaceTool::simplify_scale_func(vertices_f32.ptr(), vertices.size(), sizeof(float) * 3);
 		float target_error = p_simplification_dist / error_scale;
 		float error = -1.0f;
-		int target_index_count = MIN(indices.size(), 36);
+		int64_t target_index_count = MIN(indices.size(), 36);
 
 		const int simplify_options = SurfaceTool::SIMPLIFY_LOCK_BORDER;
 
-		uint32_t index_count = SurfaceTool::simplify_func(
+		size_t index_count = SurfaceTool::simplify_func(
 				(unsigned int *)indices.ptrw(),
 				(unsigned int *)indices.ptr(),
 				indices.size(),
@@ -562,11 +562,11 @@ void OccluderInstance3D::_bake_surface(const Transform3D &p_transform, Array p_s
 
 	SurfaceTool::strip_mesh_arrays(vertices, indices);
 
-	int vertex_offset = r_vertices.size();
+	int vertex_offset = static_cast<int>(r_vertices.size());
 	r_vertices.resize(vertex_offset + vertices.size());
 	memcpy(r_vertices.ptrw() + vertex_offset, vertices.ptr(), vertices.size() * sizeof(Vector3));
 
-	int index_offset = r_indices.size();
+	int64_t index_offset = r_indices.size();
 	r_indices.resize(index_offset + indices.size());
 	int *idx_ptr = r_indices.ptrw();
 	for (int j = 0; j < indices.size(); j++) {
