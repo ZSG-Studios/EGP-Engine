@@ -201,8 +201,9 @@ JoltJobSystem::~JoltJobSystem() {
 
 	_reclaim_jobs();
 
-	// A job still alive now is held by a JobHandle or barrier that was never released, which may yet drop it. Report it,
-	// and leave the jobs' memory allocated rather than free memory that its holder can still write.
+	// A job still alive now is held by a JobHandle or barrier that was never released: a bug, reported here. The jobs'
+	// memory is left allocated, so the holder can still read and write its job, but releasing it afterwards calls FreeJob on
+	// this destroyed job system, which is undefined.
 	const uint32_t leaked = live_jobs.load(std::memory_order_acquire);
 	ERR_FAIL_COND_MSG(leaked > 0, vformat("Jolt Physics job system destroyed with %d jobs never released: a JobHandle or barrier was leaked. Their memory is left allocated.", leaked));
 
