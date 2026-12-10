@@ -420,7 +420,7 @@ UBool RuleBasedBreakIterator::BreakCache::populateNear(int32_t position, UErrorC
                 // Note (Andy Heninger): I don't think this condition can occur, but it's hard
                 // to prove that it can't. We ran off the end of the string looking a boundary
                 // following a safe point; choose the end of the string as that boundary.
-                aBoundary = static_cast<int32_t>(utext_nativeLength(&fBI->fText));  // break positions are int32_t, as UTEXT_GETNATIVEINDEX above
+                aBoundary = static_cast<int32_t>(utext_nativeLength(&fBI->fText));  // setText and refreshInputText reject text longer than INT32_MAX
             }
             ruleStatusIndex = fBI->fRuleStatusIndex;
         }

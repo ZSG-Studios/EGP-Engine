@@ -465,6 +465,9 @@ public:
      * Utext that was passed as a parameter, but that the underlying text itself
      * must not be altered while being referenced by the break iterator.
      *
+     * Break positions are int32_t: text longer than INT32_MAX native units
+     * sets U_INDEX_OUTOFBOUNDS_ERROR and leaves the iterator unchanged.
+     *
      * @param text    The UText used to change the text.
      * @param status  Receives any error codes.
      * @stable ICU 3.4

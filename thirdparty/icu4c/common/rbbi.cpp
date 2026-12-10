@@ -409,6 +409,11 @@ void RuleBasedBreakIterator::setText(UText *ut, UErrorCode &status) {
     if (U_FAILURE(status)) {
         return;
     }
+    // Break positions are int32_t; text longer than that cannot be iterated.
+    if (ut != nullptr && utext_nativeLength(ut) > INT32_MAX) {
+        status = U_INDEX_OUTOFBOUNDS_ERROR;
+        return;
+    }
     fBreakCache->reset();
     fDictionaryCache->reset();
     utext_clone(&fText, ut, false, true, &status);
@@ -517,6 +522,11 @@ RuleBasedBreakIterator::refreshInputText(UText* input, UErrorCode& status) U_LIF
     }
     if (input == nullptr) {
         status = U_ILLEGAL_ARGUMENT_ERROR;
+        return *this;
+    }
+    // Break positions are int32_t; text longer than that cannot be iterated.
+    if (utext_nativeLength(input) > INT32_MAX) {
+        status = U_INDEX_OUTOFBOUNDS_ERROR;
         return *this;
     }
     int64_t pos = utext_getNativeIndex(&fText);

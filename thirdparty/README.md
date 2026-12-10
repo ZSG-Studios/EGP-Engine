@@ -516,6 +516,7 @@ Patches:
 - `0003-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0006-utext-length-limit.patch` (EGP: bug fix, see the commit)
 
 
 ## jolt_physics
