@@ -385,7 +385,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8c A kinematic body sleeps once it stops 
 	CHECK(is_near(get_position(scope, kinematic), Vector2(10, 0)));
 	CHECK_FALSE(is_sleeping(scope, kinematic));
 
-	// Still again: asleep after the next step.
+	// Still again: asleep within two steps.
 	scope.step(2);
 	CHECK(is_sleeping(scope, kinematic));
 
@@ -433,7 +433,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant veloc
 	CHECK_FALSE(is_sleeping(scope, kinematic));
 	CHECK(scope.get_transform(kinematic).is_equal_approx(Transform2D()));
 
-	// The velocity set back to zero: asleep after the next step.
+	// The velocity set back to zero: asleep within two steps.
 	scope.server->body_set_state(kinematic, state, still);
 	scope.step(2);
 	CHECK(is_sleeping(scope, kinematic));
