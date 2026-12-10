@@ -401,6 +401,43 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8c A kinematic body sleeps once it stops 
 	CHECK(is_sleeping(scope, kinematic));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant velocity stays awake, and sleeps when it stops") {
+	// GodotBody2D::integrate_velocities moves a kinematic body by its velocity every step and deactivates it only when
+	// both velocities are zero; GodotBody2D::set_state wakes it when either velocity is set.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+
+	const RID kinematic = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+	scope.step(2);
+	REQUIRE_OR_RETURN(is_sleeping(scope, kinematic), "The still kinematic body did not fall asleep.");
+
+	PS2DE::BodyState state = PS2DE::BODY_STATE_LINEAR_VELOCITY;
+	Variant moving = Vector2(50, 0);
+	Variant still = Vector2();
+	SUBCASE("Linear velocity") {
+		state = PS2DE::BODY_STATE_LINEAR_VELOCITY;
+		moving = Vector2(50, 0);
+		still = Vector2();
+	}
+	SUBCASE("Angular velocity") {
+		state = PS2DE::BODY_STATE_ANGULAR_VELOCITY;
+		moving = real_t(1.0);
+		still = real_t(0.0);
+	}
+
+	// Setting a velocity wakes it at once, and it stays awake while the velocity moves it, never moved by hand.
+	scope.server->body_set_state(kinematic, state, moving);
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+	scope.step(5);
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+	CHECK_FALSE(scope.get_transform(kinematic).is_equal_approx(Transform2D()));
+
+	// The velocity set back to zero: asleep after the next step.
+	scope.server->body_set_state(kinematic, state, still);
+	scope.step(2);
+	CHECK(is_sleeping(scope, kinematic));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.
