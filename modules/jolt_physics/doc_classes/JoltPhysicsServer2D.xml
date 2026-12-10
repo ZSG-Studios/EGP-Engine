@@ -53,7 +53,7 @@
 			<return type="PackedByteArray" />
 			<param index="0" name="space" type="RID" />
 			<description>
-				Returns the full simulated state of [param space]: positions, velocities, sleep states, cached contacts, joints, area overlaps and the one-way contact decisions. Body state the server keeps outside Jolt, such as constant forces and reported contacts, is not saved yet. Pass it to [method space_restore] to roll the space back. The bytes are only meaningful for this space in this process; do not send them to another peer.
+				Returns the full simulated state of [param space]: positions, velocities, sleep states, cached contacts, joints, area overlaps, the one-way contact decisions, and the body state the server keeps outside Jolt: constant forces and torques, kinematic targets, surface velocities and transform scales. The contacts a body reports to scripts are not saved: they are rebuilt by the next step. Pass it to [method space_restore] to roll the space back. The bytes are only meaningful for this space in this process; do not send them to another peer.
 			</description>
 		</method>
 		<method name="space_step">

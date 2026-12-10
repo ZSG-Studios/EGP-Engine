@@ -1,20 +1,3 @@
-	// Bodies before areas, in the order `save_state` wrote them.
-	for (const bool areas : { false, true }) {
-		for (const JPH::BodyID &id : bodies) {
-			JoltObject2D *object = p_space.try_get_object(id);
-			if ((object != nullptr && object->is_area()) != areas) {
-				continue;
-			}
-
-			JPH::BodyID saved_id;
-			adapter_recorder.Read(saved_id);
-			ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
-
-			if (object != nullptr) {
-				ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
-			}
-		}
-	}
 /**************************************************************************/
 /*  jolt_rollback_2d.cpp                                                  */
 /**************************************************************************/
@@ -348,13 +331,21 @@ bool JoltRollback2D::restore(JoltSpace2D &p_space, const PackedByteArray &p_byte
 	adapter_recorder.WriteBytes(data + SNAPSHOT_HEADER_SIZE + jolt_size, adapter_size);
 	adapter_recorder.Rewind();
 
-	for (const JPH::BodyID &id : bodies) {
-		JPH::BodyID saved_id;
-		adapter_recorder.Read(saved_id);
-		ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
+	// Bodies before areas, in the order `save_state` wrote them.
+	for (const bool areas : { false, true }) {
+		for (const JPH::BodyID &id : bodies) {
+			JoltObject2D *object = p_space.try_get_object(id);
+			if ((object != nullptr && object->is_area()) != areas) {
+				continue;
+			}
 
-		if (JoltObject2D *object = p_space.try_get_object(id)) {
-			ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
+			JPH::BodyID saved_id;
+			adapter_recorder.Read(saved_id);
+			ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
+
+			if (object != nullptr) {
+				ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
+			}
 		}
 	}
 

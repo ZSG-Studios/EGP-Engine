@@ -214,6 +214,41 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1c A restore across a scale change puts
 	CHECK(is_near(scope.get_transform(body).get_origin(), after_restore.get_origin(), real_t(0.01)));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP1d A restore reads bodies before areas whatever their IDs") {
+	// The area is made first, so its body ID comes before the bodies' IDs; the snapshot holds the bodies first.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	const RID area = scope.server->area_create();
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(50, 50)));
+	scope.server->area_set_monitor_callback(area, callable_mp_static(&count_area_monitor));
+	scope.server->area_set_space(area, scope.space);
+
+	scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), scope.circle(real_t(5.0)));
+	const RID passing = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-100, 0)), scope.circle(real_t(5.0)));
+	scope.server->body_set_state(passing, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(120, 0));
+	scope.step(2);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
+
+	area_monitor_calls = 0;
+	scope.step(60);
+	const int area_calls_in_first_run = area_monitor_calls;
+	const uint64_t hash_after_first_run = jolt->space_get_state_hash(scope.space);
+
+	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
+
+	area_monitor_calls = 0;
+	scope.step(60);
+	CHECK(area_calls_in_first_run > 0);
+	CHECK(area_monitor_calls == area_calls_in_first_run);
+	CHECK(jolt->space_get_state_hash(scope.space) == hash_after_first_run);
+
+	scope.server->free_rid(area);
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another topology and leaves the space as it is") {
 	ServerScope scope;
 	JoltPhysicsServer2D *jolt = jolt_server();
