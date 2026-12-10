@@ -30,6 +30,8 @@
 
 #pragma once
 
+#include "core/templates/hash_map.h"
+#include "core/templates/local_vector.h"
 #include "core/templates/rid_owner.h"
 #include "servers/physics_3d/physics_server_3d.h"
 
@@ -55,6 +57,15 @@ class JoltPhysicsServer3D final : public PhysicsServer3D {
 	mutable RID_PtrOwner<JoltJoint3D, true> joint_owner;
 
 	HashSet<JoltSpace3D *> active_spaces;
+
+	// For each object RID, the bodies and soft bodies that have it as a collision exception, so freeing it can remove it
+	// from their lists.
+	HashMap<RID, LocalVector<RID>> exception_owners;
+
+	void _exception_added(const RID &p_owner, const RID &p_excepted);
+	void _exception_removed(const RID &p_owner, const RID &p_excepted);
+	void _release_collision_exceptions(const RID &p_freed, const LocalVector<RID> &p_own_exceptions);
+	void _detach_space_objects(JoltSpace3D *p_space);
 
 	JoltJobSystem *job_system = nullptr;
 	JoltTempAllocator *temp_allocator = nullptr;

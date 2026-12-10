@@ -880,6 +880,7 @@ void JoltPhysicsServer3D::body_add_collision_exception(RID p_body, RID p_excepte
 	ERR_FAIL_NULL(body);
 
 	body->add_collision_exception(p_excepted_body);
+	_exception_added(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::body_remove_collision_exception(RID p_body, RID p_excepted_body) {
@@ -887,6 +888,7 @@ void JoltPhysicsServer3D::body_remove_collision_exception(RID p_body, RID p_exce
 	ERR_FAIL_NULL(body);
 
 	body->remove_collision_exception(p_excepted_body);
+	_exception_removed(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::body_get_collision_exceptions(RID p_body, List<RID> *p_exceptions) {
@@ -1067,6 +1069,7 @@ void JoltPhysicsServer3D::soft_body_add_collision_exception(RID p_body, RID p_ex
 	ERR_FAIL_NULL(body);
 
 	body->add_collision_exception(p_excepted_body);
+	_exception_added(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::soft_body_remove_collision_exception(RID p_body, RID p_excepted_body) {
@@ -1074,6 +1077,7 @@ void JoltPhysicsServer3D::soft_body_remove_collision_exception(RID p_body, RID p
 	ERR_FAIL_NULL(body);
 
 	body->remove_collision_exception(p_excepted_body);
+	_exception_removed(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::soft_body_get_collision_exceptions(RID p_body, List<RID> *p_exceptions) {
@@ -1688,9 +1692,79 @@ int JoltPhysicsServer3D::get_process_info(PS3DE::ProcessInfo) {
 	return 0;
 }
 
+void JoltPhysicsServer3D::_exception_added(const RID &p_owner, const RID &p_excepted) {
+	LocalVector<RID> &owners = exception_owners[p_excepted];
+	if (!owners.has(p_owner)) {
+		owners.push_back(p_owner);
+	}
+}
+
+void JoltPhysicsServer3D::_exception_removed(const RID &p_owner, const RID &p_excepted) {
+	LocalVector<RID> *owners = exception_owners.getptr(p_excepted);
+	if (owners == nullptr) {
+		return;
+	}
+
+	owners->erase(p_owner);
+	if (owners->is_empty()) {
+		exception_owners.erase(p_excepted);
+	}
+}
+
+void JoltPhysicsServer3D::_release_collision_exceptions(const RID &p_freed, const LocalVector<RID> &p_own_exceptions) {
+	// The freed object's own exceptions no longer have an owner.
+	for (const RID &excepted : p_own_exceptions) {
+		_exception_removed(p_freed, excepted);
+	}
+
+	// Nothing keeps the freed RID as an exception.
+	LocalVector<RID> *owners = exception_owners.getptr(p_freed);
+	if (owners == nullptr) {
+		return;
+	}
+
+	const LocalVector<RID> owners_to_update = *owners;
+	exception_owners.erase(p_freed);
+
+	for (const RID &owner : owners_to_update) {
+		if (JoltBody3D *body = body_owner.get_or_null(owner)) {
+			body->remove_collision_exception(p_freed);
+		} else if (JoltSoftBody3D *soft_body = soft_body_owner.get_or_null(owner)) {
+			soft_body->remove_collision_exception(p_freed);
+		}
+	}
+}
+
+void JoltPhysicsServer3D::_detach_space_objects(JoltSpace3D *p_space) {
+	// Objects keep a pointer to their space, and joints reach the space through their bodies. Take every object out while
+	// the space still exists: a body leaving it also removes its joints' constraints, so nothing points into the freed
+	// space afterwards. The default area is freed with the space.
+	for (const RID &rid : body_owner.get_owned_list()) {
+		JoltBody3D *body = body_owner.get_or_null(rid);
+		if (body != nullptr && body->get_space() == p_space) {
+			body->set_space(nullptr);
+		}
+	}
+
+	for (const RID &rid : soft_body_owner.get_owned_list()) {
+		JoltSoftBody3D *soft_body = soft_body_owner.get_or_null(rid);
+		if (soft_body != nullptr && soft_body->get_space() == p_space) {
+			soft_body->set_space(nullptr);
+		}
+	}
+
+	for (const RID &rid : area_owner.get_owned_list()) {
+		JoltArea3D *area = area_owner.get_or_null(rid);
+		if (area != nullptr && area != p_space->get_default_area() && area->get_space() == p_space) {
+			area->set_space(nullptr);
+		}
+	}
+}
+
 void JoltPhysicsServer3D::free_space(JoltSpace3D *p_space) {
 	ERR_FAIL_NULL(p_space);
 
+	_detach_space_objects(p_space);
 	free_area(p_space->get_default_area());
 	space_set_active(p_space->get_rid(), false);
 	space_owner.free(p_space->get_rid());
@@ -1708,6 +1782,7 @@ void JoltPhysicsServer3D::free_area(JoltArea3D *p_area) {
 void JoltPhysicsServer3D::free_body(JoltBody3D *p_body) {
 	ERR_FAIL_NULL(p_body);
 
+	_release_collision_exceptions(p_body->get_rid(), p_body->get_collision_exceptions());
 	p_body->set_space(nullptr);
 	body_owner.free(p_body->get_rid());
 	memdelete(p_body);
@@ -1716,6 +1791,7 @@ void JoltPhysicsServer3D::free_body(JoltBody3D *p_body) {
 void JoltPhysicsServer3D::free_soft_body(JoltSoftBody3D *p_body) {
 	ERR_FAIL_NULL(p_body);
 
+	_release_collision_exceptions(p_body->get_rid(), p_body->get_collision_exceptions());
 	p_body->set_space(nullptr);
 	soft_body_owner.free(p_body->get_rid());
 	memdelete(p_body);
