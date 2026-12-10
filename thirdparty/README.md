@@ -646,6 +646,7 @@ Patches:
 - `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0003-granule-trim-int64.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0004-fseek-64-bit-on-windows.patch` (EGP: real bug found by MSVC /W4, see the commit)
+- `0005-refuse-oversized-comment.patch` (EGP: real bug found by MSVC /W4, see the commit)
 
 
 ## libwebp
