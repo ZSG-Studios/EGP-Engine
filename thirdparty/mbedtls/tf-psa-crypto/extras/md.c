@@ -999,7 +999,7 @@ int mbedtls_md_file(const mbedtls_md_info_t *md_info, const char *path, unsigned
         return MBEDTLS_ERR_MD_BAD_INPUT_DATA;
     }
 
-    if ((f = fopen(path, "rb")) == NULL) {
+    if ((f = mbedtls_fopen(path, "rb")) == NULL) {
         return MBEDTLS_ERR_MD_FILE_IO_ERROR;
     }
 

@@ -255,7 +255,7 @@ int mbedtls_platform_std_nv_seed_read(unsigned char *buf, size_t buf_len)
     FILE *file;
     size_t n;
 
-    if ((file = fopen(MBEDTLS_PLATFORM_STD_NV_SEED_FILE, "rb")) == NULL) {
+    if ((file = mbedtls_fopen(MBEDTLS_PLATFORM_STD_NV_SEED_FILE, "rb")) == NULL) {
         return -1;
     }
 
@@ -277,7 +277,7 @@ int mbedtls_platform_std_nv_seed_write(unsigned char *buf, size_t buf_len)
     FILE *file;
     size_t n;
 
-    if ((file = fopen(MBEDTLS_PLATFORM_STD_NV_SEED_FILE, "w")) == NULL) {
+    if ((file = mbedtls_fopen(MBEDTLS_PLATFORM_STD_NV_SEED_FILE, "w")) == NULL) {
         return -1;
     }
 

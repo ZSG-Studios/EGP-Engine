@@ -411,7 +411,7 @@ int mbedtls_entropy_write_seed_file(mbedtls_entropy_context *ctx, const char *pa
         goto exit;
     }
 
-    if ((f = fopen(path, "wb")) == NULL) {
+    if ((f = mbedtls_fopen(path, "wb")) == NULL) {
         ret = MBEDTLS_ERR_ENTROPY_FILE_IO_ERROR;
         goto exit;
     }
@@ -443,7 +443,7 @@ int mbedtls_entropy_update_seed_file(mbedtls_entropy_context *ctx, const char *p
     size_t n;
     unsigned char buf[MBEDTLS_ENTROPY_MAX_SEED_SIZE];
 
-    if ((f = fopen(path, "rb")) == NULL) {
+    if ((f = mbedtls_fopen(path, "rb")) == NULL) {
         return MBEDTLS_ERR_ENTROPY_FILE_IO_ERROR;
     }
 

@@ -85,7 +85,7 @@ static psa_status_t psa_its_read_file(psa_storage_uid_t uid,
 
     *p_stream = NULL;
     psa_its_fill_filename(uid, filename);
-    *p_stream = fopen(filename, "rb");
+    *p_stream = mbedtls_fopen(filename, "rb");
     if (*p_stream == NULL) {
         return PSA_ERROR_DOES_NOT_EXIST;
     }
@@ -196,7 +196,7 @@ psa_status_t psa_its_set(psa_storage_uid_t uid,
     MBEDTLS_PUT_UINT32_LE(create_flags, header.flags, 0);
 
     psa_its_fill_filename(uid, filename);
-    stream = fopen(PSA_ITS_STORAGE_TEMP, "wb");
+    stream = mbedtls_fopen(PSA_ITS_STORAGE_TEMP, "wb");
 
     if (stream == NULL) {
         goto exit;
@@ -249,7 +249,7 @@ psa_status_t psa_its_remove(psa_storage_uid_t uid)
     }
 
     psa_its_fill_filename(uid, filename);
-    stream = fopen(filename, "rb");
+    stream = mbedtls_fopen(filename, "rb");
     if (stream == NULL) {
         return PSA_ERROR_DOES_NOT_EXIST;
     }

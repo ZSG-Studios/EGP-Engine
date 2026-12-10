@@ -63,6 +63,17 @@
 #define MBEDTLS_PLATFORM_IS_UNIXLIKE
 #endif
 
+/* Open a file like fopen(). MSVC deprecates fopen() in favour of fopen_s(),
+ * but fopen_s() opens the file without sharing. The MSVC runtime implements
+ * fopen() as _fsopen() with _SH_DENYNO, so that is the same call. */
+#if defined(_MSC_VER)
+#include <share.h>
+#include <stdio.h>
+#define mbedtls_fopen(path, mode) _fsopen((path), (mode), _SH_DENYNO)
+#else
+#define mbedtls_fopen(path, mode) fopen((path), (mode))
+#endif
+
 /** Helper to define a function as static except when building invasive tests.
  *
  * If a function is only used inside its own source file and should be

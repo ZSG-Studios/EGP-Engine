@@ -307,6 +307,13 @@ int mbedtls_platform_set_setbuf(void (*setbuf_func)(
  * \return                 \c 0 on success, negative on error.
  */
 #define mbedtls_setbuf    MBEDTLS_PLATFORM_SETBUF_MACRO
+#elif defined(_MSC_VER)
+/* MSVC deprecates setbuf() in favour of setvbuf(). The C standard defines
+ * setbuf(stream, buf) as setvbuf() with mode _IONBF for a null buf, else
+ * _IOFBF with size BUFSIZ; the MSVC runtime implements it that way. */
+#define mbedtls_setbuf(stream, buf)                                  \
+    setvbuf((stream), (buf), ((buf) == NULL) ? _IONBF : _IOFBF,      \
+            ((buf) == NULL) ? 0 : BUFSIZ)
 #else
 #define mbedtls_setbuf    setbuf
 #endif /* MBEDTLS_PLATFORM_SETBUF_MACRO */

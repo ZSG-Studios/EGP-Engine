@@ -113,8 +113,10 @@ int mbedtls_x509write_crt_set_validity(mbedtls_x509write_cert *ctx,
         strlen(not_after)  != MBEDTLS_X509_RFC5280_UTC_TIME_LEN - 1) {
         return MBEDTLS_ERR_X509_BAD_INPUT_DATA;
     }
-    strncpy(ctx->not_before, not_before, MBEDTLS_X509_RFC5280_UTC_TIME_LEN);
-    strncpy(ctx->not_after, not_after, MBEDTLS_X509_RFC5280_UTC_TIME_LEN);
+    /* Both strings are exactly MBEDTLS_X509_RFC5280_UTC_TIME_LEN - 1 long:
+     * copy each with its terminating null byte. */
+    memcpy(ctx->not_before, not_before, MBEDTLS_X509_RFC5280_UTC_TIME_LEN);
+    memcpy(ctx->not_after, not_after, MBEDTLS_X509_RFC5280_UTC_TIME_LEN);
     ctx->not_before[MBEDTLS_X509_RFC5280_UTC_TIME_LEN - 1] = 'Z';
     ctx->not_after[MBEDTLS_X509_RFC5280_UTC_TIME_LEN - 1] = 'Z';
 

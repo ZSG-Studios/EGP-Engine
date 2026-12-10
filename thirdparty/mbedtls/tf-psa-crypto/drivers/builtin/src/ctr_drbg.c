@@ -725,7 +725,7 @@ int mbedtls_ctr_drbg_write_seed_file(mbedtls_ctr_drbg_context *ctx,
     FILE *f;
     unsigned char buf[MBEDTLS_CTR_DRBG_MAX_INPUT];
 
-    if ((f = fopen(path, "wb")) == NULL) {
+    if ((f = mbedtls_fopen(path, "wb")) == NULL) {
         return MBEDTLS_ERR_CTR_DRBG_FILE_IO_ERROR;
     }
 
@@ -760,7 +760,7 @@ int mbedtls_ctr_drbg_update_seed_file(mbedtls_ctr_drbg_context *ctx,
     unsigned char buf[MBEDTLS_CTR_DRBG_MAX_INPUT];
     unsigned char c;
 
-    if ((f = fopen(path, "rb")) == NULL) {
+    if ((f = mbedtls_fopen(path, "rb")) == NULL) {
         return MBEDTLS_ERR_CTR_DRBG_FILE_IO_ERROR;
     }
 

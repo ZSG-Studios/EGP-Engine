@@ -22,15 +22,8 @@
  * when constant_time_internal.h is included.
  *
  * This appears to behave as if the declaration-without-definition was not present
- * (except for warnings if gcc -Wredundant-decls or similar is used).
- *
- * Disable -Wredundant-decls so that gcc does not warn about this. This is re-enabled
- * at the bottom of this file.
+ * (gcc -Wredundant-decls does not warn about a declaration followed by its definition).
  */
-#if defined(MBEDTLS_COMPILER_IS_GCC) && (__GNUC__ > 4)
-    #pragma GCC diagnostic push
-    #pragma GCC diagnostic ignored "-Wredundant-decls"
-#endif
 
 /* armcc5 --gnu defines __GNUC__ but doesn't support GNU's extended asm */
 #if defined(MBEDTLS_HAVE_ASM) && defined(__GNUC__) && (!defined(__ARMCC_VERSION) || \
@@ -178,23 +171,15 @@ static inline mbedtls_ct_condition_t mbedtls_ct_bool(mbedtls_ct_uint_t x)
     return (mbedtls_ct_condition_t) x;
 #else
     const mbedtls_ct_uint_t xo = mbedtls_ct_compiler_opaque(x);
-#if defined(_MSC_VER)
-    /* MSVC has a warning about unary minus on unsigned, but this is
-     * well-defined and precisely what we want to do here */
-#pragma warning( push )
-#pragma warning( disable : 4146 )
-#endif
     // y is negative (i.e., top bit set) iff x is non-zero
-    mbedtls_ct_int_t y = (-xo) | -(xo >> 1);
+    // (0 - v in unsigned arithmetic is the two's complement negation of v)
+    mbedtls_ct_int_t y = ((mbedtls_ct_uint_t) 0 - xo) | ((mbedtls_ct_uint_t) 0 - (xo >> 1));
 
     // extract only the sign bit of y so that y == 1 (if x is non-zero) or 0 (if x is zero)
     y = (((mbedtls_ct_uint_t) y) >> (MBEDTLS_CT_SIZE - 1));
 
     // -y has all bits set (if x is non-zero), or all bits clear (if x is zero)
     return (mbedtls_ct_condition_t) (-y);
-#if defined(_MSC_VER)
-#pragma warning( pop )
-#endif
 #endif
 }
 
@@ -505,11 +490,6 @@ static inline mbedtls_ct_condition_t mbedtls_ct_bool_not(mbedtls_ct_condition_t 
 {
     return (mbedtls_ct_condition_t) (~x);
 }
-
-#if defined(MBEDTLS_COMPILER_IS_GCC) && (__GNUC__ > 4)
-/* Restore warnings for -Wredundant-decls on gcc */
-    #pragma GCC diagnostic pop
-#endif
 
 #if defined(MBEDTLS_SPECTRE_V1_COUNTERMEASURES)
 static inline uintptr_t mbedtls_ct_nullify_if_speculating(uintptr_t value,
