@@ -716,7 +716,7 @@ static bool SDL_GetDriverAndJoystickIndex(SDL_JoystickID instance_id, SDL_Joysti
     SDL_AssertJoysticksLocked();
 
     if (instance_id > 0) {
-        for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
             num_joysticks = SDL_joystick_drivers[i]->GetCount();
             for (device_index = 0; device_index < num_joysticks; ++device_index) {
                 SDL_JoystickID joystick_id = SDL_joystick_drivers[i]->GetDeviceInstanceID(device_index);
@@ -819,7 +819,7 @@ static bool SDL_SetJoystickIDForPlayerIndex(int player_index, SDL_JoystickID ins
     return true;
 }
 
-static void SDLCALL SDL_JoystickAllowBackgroundEventsChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_JoystickAllowBackgroundEventsChanged(void *, const char *, const char *, const char *hint)
 {
     if (SDL_GetStringBoolean(hint, false)) {
         SDL_joystick_allows_background_events = true;
@@ -866,7 +866,7 @@ bool SDL_InitJoysticks(void)
 
     SDL_InitSteamVirtualGamepadInfo();
 
-    for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
         if (SDL_joystick_drivers[i]->Init()) {
             result = true;
         }
@@ -904,7 +904,7 @@ bool SDL_JoystickHandledByAnotherDriver(struct SDL_JoystickDriver *driver, Uint1
 
     SDL_LockJoysticks();
     {
-        for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
             if (driver == SDL_joystick_drivers[i]) {
                 // Higher priority drivers do not have this device
                 break;
@@ -927,7 +927,7 @@ bool SDL_HasJoystick(void)
 
     SDL_LockJoysticks();
     {
-        for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
             total_joysticks += SDL_joystick_drivers[i]->GetCount();
         }
     }
@@ -947,7 +947,7 @@ SDL_JoystickID *SDL_GetJoysticks(int *count)
 
     SDL_LockJoysticks();
     {
-        for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+        for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
             total_joysticks += SDL_joystick_drivers[i]->GetCount();
         }
 
@@ -957,7 +957,7 @@ SDL_JoystickID *SDL_GetJoysticks(int *count)
                 *count = total_joysticks;
             }
 
-            for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+            for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
                 num_joysticks = SDL_joystick_drivers[i]->GetCount();
                 for (device_index = 0; device_index < num_joysticks; ++device_index) {
                     SDL_assert(joystick_index < total_joysticks);
@@ -1476,7 +1476,7 @@ SDL_Joystick *SDL_OpenJoystick(SDL_JoystickID instance_id)
     return joystick;
 }
 
-SDL_JoystickID SDL_AttachVirtualJoystick(const SDL_VirtualJoystickDesc *desc)
+SDL_JoystickID SDL_AttachVirtualJoystick([[maybe_unused]] const SDL_VirtualJoystickDesc *desc)
 {
 #ifdef SDL_JOYSTICK_VIRTUAL
     SDL_JoystickID result;
@@ -1491,7 +1491,7 @@ SDL_JoystickID SDL_AttachVirtualJoystick(const SDL_VirtualJoystickDesc *desc)
 #endif
 }
 
-bool SDL_DetachVirtualJoystick(SDL_JoystickID instance_id)
+bool SDL_DetachVirtualJoystick([[maybe_unused]] SDL_JoystickID instance_id)
 {
 #ifdef SDL_JOYSTICK_VIRTUAL
     bool result;
@@ -1505,7 +1505,7 @@ bool SDL_DetachVirtualJoystick(SDL_JoystickID instance_id)
 #endif
 }
 
-bool SDL_IsJoystickVirtual(SDL_JoystickID instance_id)
+bool SDL_IsJoystickVirtual([[maybe_unused]] SDL_JoystickID instance_id)
 {
 #ifdef SDL_JOYSTICK_VIRTUAL
     SDL_JoystickDriver *driver;
@@ -1526,7 +1526,7 @@ bool SDL_IsJoystickVirtual(SDL_JoystickID instance_id)
 #endif
 }
 
-bool SDL_SetJoystickVirtualAxis(SDL_Joystick *joystick, int axis, Sint16 value)
+bool SDL_SetJoystickVirtualAxis(SDL_Joystick *joystick, [[maybe_unused]] int axis, [[maybe_unused]] Sint16 value)
 {
     bool result;
 
@@ -1546,7 +1546,7 @@ bool SDL_SetJoystickVirtualAxis(SDL_Joystick *joystick, int axis, Sint16 value)
     return result;
 }
 
-bool SDL_SetJoystickVirtualBall(SDL_Joystick *joystick, int ball, Sint16 xrel, Sint16 yrel)
+bool SDL_SetJoystickVirtualBall(SDL_Joystick *joystick, [[maybe_unused]] int ball, [[maybe_unused]] Sint16 xrel, [[maybe_unused]] Sint16 yrel)
 {
     bool result;
 
@@ -1566,7 +1566,7 @@ bool SDL_SetJoystickVirtualBall(SDL_Joystick *joystick, int ball, Sint16 xrel, S
     return result;
 }
 
-bool SDL_SetJoystickVirtualButton(SDL_Joystick *joystick, int button, bool down)
+bool SDL_SetJoystickVirtualButton(SDL_Joystick *joystick, [[maybe_unused]] int button, [[maybe_unused]] bool down)
 {
     bool result;
 
@@ -1586,7 +1586,7 @@ bool SDL_SetJoystickVirtualButton(SDL_Joystick *joystick, int button, bool down)
     return result;
 }
 
-bool SDL_SetJoystickVirtualHat(SDL_Joystick *joystick, int hat, Uint8 value)
+bool SDL_SetJoystickVirtualHat(SDL_Joystick *joystick, [[maybe_unused]] int hat, [[maybe_unused]] Uint8 value)
 {
     bool result;
 
@@ -1606,7 +1606,7 @@ bool SDL_SetJoystickVirtualHat(SDL_Joystick *joystick, int hat, Uint8 value)
     return result;
 }
 
-bool SDL_SetJoystickVirtualTouchpad(SDL_Joystick *joystick, int touchpad, int finger, bool down, float x, float y, float pressure)
+bool SDL_SetJoystickVirtualTouchpad(SDL_Joystick *joystick, [[maybe_unused]] int touchpad, [[maybe_unused]] int finger, [[maybe_unused]] bool down, [[maybe_unused]] float x, [[maybe_unused]] float y, [[maybe_unused]] float pressure)
 {
     bool result;
 
@@ -1626,7 +1626,7 @@ bool SDL_SetJoystickVirtualTouchpad(SDL_Joystick *joystick, int touchpad, int fi
     return result;
 }
 
-bool SDL_SendJoystickVirtualSensorData(SDL_Joystick *joystick, SDL_SensorType type, Uint64 sensor_timestamp, const float *data, int num_values)
+bool SDL_SendJoystickVirtualSensorData(SDL_Joystick *joystick, [[maybe_unused]] SDL_SensorType type, [[maybe_unused]] Uint64 sensor_timestamp, [[maybe_unused]] const float *data, [[maybe_unused]] int num_values)
 {
     bool result;
 
@@ -2817,7 +2817,7 @@ void SDL_UpdateJoysticks(void)
     /* this needs to happen AFTER walking the joystick list above, so that any
        dangling hardware data from removed devices can be free'd
      */
-    for (i = 0; i < SDL_arraysize(SDL_joystick_drivers); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(SDL_joystick_drivers); ++i) {
         SDL_joystick_drivers[i]->Detect();
     }
 
@@ -3270,7 +3270,7 @@ bool SDL_IsJoystickNVIDIASHIELDController(Uint16 vendor_id, Uint16 product_id)
              product_id == USB_PRODUCT_NVIDIA_SHIELD_CONTROLLER_V104));
 }
 
-bool SDL_IsJoystickSteamVirtualGamepad(Uint16 vendor_id, Uint16 product_id, Uint16 version)
+bool SDL_IsJoystickSteamVirtualGamepad(Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version)
 {
 #ifdef SDL_PLATFORM_MACOS
     return (vendor_id == USB_VENDOR_MICROSOFT && product_id == USB_PRODUCT_XBOX360_WIRED_CONTROLLER && version == 0);
@@ -3846,7 +3846,7 @@ void SDL_SendJoystickSensor(Uint64 timestamp, SDL_Joystick *joystick, SDL_Sensor
 
         if (sensor->type == type) {
             if (sensor->enabled) {
-                num_values = SDL_min(num_values, SDL_arraysize(sensor->data));
+                num_values = SDL_clamp(num_values, 0, (int)SDL_arraysize(sensor->data));
 
                 // Update internal sensor state
                 SDL_memcpy(sensor->data, data, num_values * sizeof(*data));
@@ -3859,8 +3859,8 @@ void SDL_SendJoystickSensor(Uint64 timestamp, SDL_Joystick *joystick, SDL_Sensor
                     event.common.timestamp = timestamp;
                     event.gsensor.which = joystick->instance_id;
                     event.gsensor.sensor = type;
-                    num_values = SDL_min(num_values,
-                                         SDL_arraysize(event.gsensor.data));
+                    num_values = SDL_clamp(num_values, 0,
+                                         (int)SDL_arraysize(event.gsensor.data));
                     SDL_memset(event.gsensor.data, 0,
                                sizeof(event.gsensor.data));
                     SDL_memcpy(event.gsensor.data, data,
@@ -3941,7 +3941,7 @@ void SDL_LoadVIDPIDListFromHints(SDL_vidpid_list *list, const char *included_lis
     SDL_LoadVIDPIDListFromHint(excluded_list, &list->num_excluded_entries, &list->max_excluded_entries, &list->excluded_entries);
 }
 
-static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, const char *, const char *, const char *hint)
 {
     SDL_vidpid_list *list = (SDL_vidpid_list *)userdata;
     const char *included_list = hint;
@@ -3957,7 +3957,7 @@ static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, const char *na
     SDL_LoadVIDPIDListFromHints(list, included_list, excluded_list);
 }
 
-static void SDLCALL SDL_VIDPIDExcludedHintChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL SDL_VIDPIDExcludedHintChanged(void *userdata, const char *, const char *, const char *hint)
 {
     SDL_vidpid_list *list = (SDL_vidpid_list *)userdata;
     const char *included_list = NULL;

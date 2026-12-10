@@ -472,7 +472,7 @@ static void SDL_PrivateGamepadRemapped(SDL_JoystickID instance_id)
 /*
  * Event filter to fire gamepad events from joystick ones
  */
-static bool SDLCALL SDL_GamepadEventWatcher(void *userdata, SDL_Event *event)
+static bool SDLCALL SDL_GamepadEventWatcher(void *, SDL_Event *event)
 {
     SDL_Gamepad *gamepad;
 
@@ -564,7 +564,7 @@ static void AdjustSensorOrientation(const SDL_Joystick *joystick, const float *s
  * event delivery would lock the event queue and then from within the
  * event watcher function lock the joysticks.
  */
-void SDL_GamepadSensorWatcher(Uint64 timestamp, SDL_SensorID sensor, Uint64 sensor_timestamp, float *data, int num_values)
+void SDL_GamepadSensorWatcher(Uint64 timestamp, SDL_SensorID sensor, Uint64 sensor_timestamp, float *data, int)
 {
     SDL_Gamepad *gamepad;
 
@@ -1052,7 +1052,7 @@ static inline void SDL_SInputStylesMapExtraction(SDL_SInputStyles_t* styles, cha
 /*
 * Helper function to decode SInput features information packed into version
 */
-static void SDL_CreateMappingStringForSInputGamepad(Uint16 vendor, Uint16 product, Uint8 sub_product, Uint16 version, Uint8 face_style, char* mapping_string, size_t mapping_string_len)
+static void SDL_CreateMappingStringForSInputGamepad(Uint16, Uint16, Uint8, Uint16 version, Uint8 face_style, char* mapping_string, size_t mapping_string_len)
 {
     SDL_SInputStyles_t decoded = { 0 };
 
@@ -1511,7 +1511,7 @@ SDL_GamepadType SDL_GetGamepadTypeFromString(const char *str)
         ++str;
     }
 
-    for (i = 0; i < SDL_arraysize(map_StringForGamepadType); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(map_StringForGamepadType); ++i) {
         if (SDL_strcasecmp(str, map_StringForGamepadType[i]) == 0) {
             return (SDL_GamepadType)i;
         }
@@ -1555,7 +1555,7 @@ SDL_GamepadAxis SDL_GetGamepadAxisFromString(const char *str)
         ++str;
     }
 
-    for (i = 0; i < SDL_arraysize(map_StringForGamepadAxis); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(map_StringForGamepadAxis); ++i) {
         if (SDL_strcasecmp(str, map_StringForGamepadAxis[i]) == 0) {
             return (SDL_GamepadAxis)i;
         }
@@ -1615,7 +1615,7 @@ static SDL_GamepadButton SDL_PrivateGetGamepadButtonFromString(const char *str, 
         return SDL_GAMEPAD_BUTTON_INVALID;
     }
 
-    for (i = 0; i < SDL_arraysize(map_StringForGamepadButton); ++i) {
+    for (i = 0; i < (int)SDL_arraysize(map_StringForGamepadButton); ++i) {
         if (SDL_strcasecmp(str, map_StringForGamepadButton[i]) == 0) {
             if (axby) {
                 // Need to swap face buttons
@@ -1811,14 +1811,14 @@ static bool SDL_PrivateParseGamepadConfigString(SDL_Gamepad *gamepad, const char
             SDL_zeroa(szJoystickButton);
 
         } else if (bGameButton) {
-            if (i >= sizeof(szGameButton)) {
+            if (i >= (int)sizeof(szGameButton)) {
                 szGameButton[sizeof(szGameButton) - 1] = '\0';
                 return SDL_SetError("Button name too large: %s", szGameButton);
             }
             szGameButton[i] = *pchPos;
             i++;
         } else {
-            if (i >= sizeof(szJoystickButton)) {
+            if (i >= (int)sizeof(szJoystickButton)) {
                 szJoystickButton[sizeof(szJoystickButton) - 1] = '\0';
                 return SDL_SetError("Joystick button name too large: %s", szJoystickButton);
             }
@@ -2159,7 +2159,7 @@ static GamepadMapping_t *SDL_PrivateAddMappingForGUID(SDL_GUID jGUID, const char
         char *new_mapping;
         const char *optional_comma;
         size_t mapping_length;
-        char *crc_end = "";
+        const char *crc_end = "";
         char *crc_string = SDL_strstr(pchMapping, SDL_GAMEPAD_CRC_FIELD);
         if (crc_string) {
             crc_end = SDL_strchr(crc_string, ',');
@@ -2258,7 +2258,7 @@ static GamepadMapping_t *SDL_PrivateAddMappingForGUID(SDL_GUID jGUID, const char
 /*
  * Helper function to determine pre-calculated offset to certain joystick mappings
  */
-static GamepadMapping_t *SDL_PrivateGetGamepadMappingForNameAndGUID(const char *name, SDL_GUID guid)
+static GamepadMapping_t *SDL_PrivateGetGamepadMappingForNameAndGUID(const char *, SDL_GUID guid)
 {
     GamepadMapping_t *mapping;
 
@@ -2623,7 +2623,7 @@ static int SDL_PrivateAddGamepadMapping(const char *mappingString, SDL_GamepadMa
             }
 
             len = 0;
-            while (*tmp && *tmp != ',' && *tmp != ':' && len < (sizeof(hint) - 1)) {
+            while (*tmp && *tmp != ',' && *tmp != ':' && len < (int)(sizeof(hint) - 1)) {
                 hint[len++] = *tmp++;
             }
             hint[len] = '\0';
@@ -3260,7 +3260,7 @@ bool SDL_IsGamepad(SDL_JoystickID instance_id)
 bool SDL_ShouldIgnoreGamepad(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *name)
 {
     if (name) {
-        for (int i = 0; i < SDL_arraysize(SDL_gamepad_blacklist_words); i++) {
+        for (int i = 0; i < (int)SDL_arraysize(SDL_gamepad_blacklist_words); i++) {
             const struct SDL_GamepadBlacklistWords *blacklist_word = &SDL_gamepad_blacklist_words[i];
 
             switch (blacklist_word->pos) {
@@ -3940,7 +3940,7 @@ bool SDL_GetGamepadSensorData(SDL_Gamepad *gamepad, SDL_SensorType type, float *
                 SDL_JoystickSensorInfo *sensor = &joystick->sensors[i];
 
                 if (sensor->type == type) {
-                    num_values = SDL_min(num_values, SDL_arraysize(sensor->data));
+                    num_values = SDL_clamp(num_values, 0, (int)SDL_arraysize(sensor->data));
                     SDL_memcpy(data, sensor->data, num_values * sizeof(*data));
                     SDL_UnlockJoysticks();
                     return true;
@@ -4515,7 +4515,7 @@ void SDL_GamepadHandleDelayedGuideButton(SDL_Joystick *joystick)
     }
 }
 
-const char *SDL_GetGamepadAppleSFSymbolsNameForButton(SDL_Gamepad *gamepad, SDL_GamepadButton button)
+const char *SDL_GetGamepadAppleSFSymbolsNameForButton([[maybe_unused]] SDL_Gamepad *gamepad, [[maybe_unused]] SDL_GamepadButton button)
 {
     const char *result = NULL;
 #ifdef SDL_JOYSTICK_MFI
@@ -4532,7 +4532,7 @@ const char *SDL_GetGamepadAppleSFSymbolsNameForButton(SDL_Gamepad *gamepad, SDL_
     return result;
 }
 
-const char *SDL_GetGamepadAppleSFSymbolsNameForAxis(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
+const char *SDL_GetGamepadAppleSFSymbolsNameForAxis([[maybe_unused]] SDL_Gamepad *gamepad, [[maybe_unused]] SDL_GamepadAxis axis)
 {
     const char *result = NULL;
 #ifdef SDL_JOYSTICK_MFI

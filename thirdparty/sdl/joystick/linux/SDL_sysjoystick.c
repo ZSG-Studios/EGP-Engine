@@ -988,7 +988,7 @@ static void LINUX_JoystickDetect(void)
     HandlePendingRemovals();
 }
 
-static bool LINUX_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *name)
+static bool LINUX_JoystickIsDevicePresent(Uint16, Uint16, Uint16, const char *)
 {
     // We don't override any other drivers
     return false;
@@ -1139,12 +1139,12 @@ static int LINUX_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
     return GetJoystickByDevIndex(device_index)->steam_virtual_gamepad_slot;
 }
 
-static int LINUX_JoystickGetDevicePlayerIndex(int device_index)
+static int LINUX_JoystickGetDevicePlayerIndex(int)
 {
     return -1;
 }
 
-static void LINUX_JoystickSetDevicePlayerIndex(int device_index, int player_index)
+static void LINUX_JoystickSetDevicePlayerIndex(int, int)
 {
 }
 
@@ -1682,17 +1682,17 @@ static bool LINUX_JoystickRumble(SDL_Joystick *joystick, Uint16 low_frequency_ru
     return true;
 }
 
-static bool LINUX_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
+static bool LINUX_JoystickRumbleTriggers(SDL_Joystick *, Uint16, Uint16)
 {
     return SDL_Unsupported();
 }
 
-static bool LINUX_JoystickSetLED(SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
+static bool LINUX_JoystickSetLED(SDL_Joystick *, Uint8, Uint8, Uint8)
 {
     return SDL_Unsupported();
 }
 
-static bool LINUX_JoystickSendEffect(SDL_Joystick *joystick, const void *data, int size)
+static bool LINUX_JoystickSendEffect(SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
