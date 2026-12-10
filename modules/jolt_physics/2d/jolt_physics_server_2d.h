@@ -32,6 +32,7 @@
 
 #include "egp/jolt_space_egp_2d.h"
 
+#include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
 #include "core/templates/rid_owner.h"
 #include "servers/physics_2d/physics_server_2d.h"
@@ -59,6 +60,15 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 
 	// Stepped in activation order, so runs repeat exactly (PLAN-B D9).
 	LocalVector<JoltSpace2D *> active_spaces;
+
+	// For each body RID, the bodies that have it as a collision exception through the server, so freeing it can remove it
+	// from their lists. Joints keep their own exceptions and release them in JoltJoint2D::body_freed().
+	HashMap<RID, LocalVector<RID>> exception_owners;
+
+	void _exception_added(const RID &p_owner, const RID &p_excepted);
+	void _exception_removed(const RID &p_owner, const RID &p_excepted);
+	void _release_collision_exceptions(const RID &p_freed, const LocalVector<RID> &p_own_exceptions);
+	void _detach_space_objects(JoltSpace2D *p_space);
 
 	JoltSpaceEgp2D egp;
 
