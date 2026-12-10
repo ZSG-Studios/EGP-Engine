@@ -625,7 +625,7 @@ bool DirAccess::get_include_hidden() const {
 	return include_hidden;
 }
 
-bool DirAccess::is_case_sensitive(const String &p_path) const {
+bool DirAccess::is_case_sensitive(const String &) const {
 	return true;
 }
 

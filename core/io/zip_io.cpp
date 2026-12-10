@@ -97,7 +97,7 @@ void *zipio_open(voidpf p_opaque, const char *p_fname, int p_mode) {
 	return p_opaque;
 }
 
-uLong zipio_read(voidpf p_opaque, voidpf p_stream, void *p_buf, uLong p_size) {
+uLong zipio_read(voidpf p_opaque, voidpf, void *p_buf, uLong p_size) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -105,7 +105,7 @@ uLong zipio_read(voidpf p_opaque, voidpf p_stream, void *p_buf, uLong p_size) {
 	return (*fa)->get_buffer((uint8_t *)p_buf, p_size);
 }
 
-uLong zipio_write(voidpf p_opaque, voidpf p_stream, const void *p_buf, uLong p_size) {
+uLong zipio_write(voidpf p_opaque, voidpf, const void *p_buf, uLong p_size) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -119,7 +119,7 @@ uLong zipio_write(voidpf p_opaque, voidpf p_stream, const void *p_buf, uLong p_s
 	return 0;
 }
 
-long zipio_tell(voidpf p_opaque, voidpf p_stream) {
+long zipio_tell(voidpf p_opaque, voidpf) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -127,7 +127,7 @@ long zipio_tell(voidpf p_opaque, voidpf p_stream) {
 	return (*fa)->get_position();
 }
 
-long zipio_seek(voidpf p_opaque, voidpf p_stream, uLong p_offset, int p_origin) {
+long zipio_seek(voidpf p_opaque, voidpf, uLong p_offset, int p_origin) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -148,7 +148,7 @@ long zipio_seek(voidpf p_opaque, voidpf p_stream, uLong p_offset, int p_origin) 
 	return 0;
 }
 
-int zipio_close(voidpf p_opaque, voidpf p_stream) {
+int zipio_close(voidpf p_opaque, voidpf) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -157,7 +157,7 @@ int zipio_close(voidpf p_opaque, voidpf p_stream) {
 	return 0;
 }
 
-int zipio_testerror(voidpf p_opaque, voidpf p_stream) {
+int zipio_testerror(voidpf p_opaque, voidpf) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 1);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -165,12 +165,12 @@ int zipio_testerror(voidpf p_opaque, voidpf p_stream) {
 	return (fa->is_valid() && (*fa)->get_error() != OK) ? 1 : 0;
 }
 
-voidpf zipio_alloc(voidpf p_opaque, uInt p_items, uInt p_size) {
+voidpf zipio_alloc(voidpf, uInt p_items, uInt p_size) {
 	voidpf ptr = memalloc_zeroed((size_t)p_items * p_size);
 	return ptr;
 }
 
-void zipio_free(voidpf p_opaque, voidpf r_address) {
+void zipio_free(voidpf, voidpf r_address) {
 	memfree(r_address);
 }
 

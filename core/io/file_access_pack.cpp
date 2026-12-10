@@ -389,7 +389,7 @@ Ref<FileAccess> PackedSourcePCK::get_file(const String &p_path, PackedData::Pack
 
 //////////////////////////////////////////////////////////////////
 
-bool PackedSourceDirectory::try_open_pack(const String &p_path, bool p_replace_files, uint64_t p_offset, const Vector<uint8_t> &p_decryption_key) {
+bool PackedSourceDirectory::try_open_pack(const String &p_path, bool p_replace_files, uint64_t p_offset, const Vector<uint8_t> &) {
 	// Load with offset feature only supported for PCK files.
 	ERR_FAIL_COND_V_MSG(p_offset != 0, false, "Invalid PCK data. Note that loading files with a non-zero offset isn't supported with directories.");
 
@@ -400,7 +400,7 @@ bool PackedSourceDirectory::try_open_pack(const String &p_path, bool p_replace_f
 	return true;
 }
 
-Ref<FileAccess> PackedSourceDirectory::get_file(const String &p_path, PackedData::PackedFile *p_file, const Vector<uint8_t> &p_decryption_key) {
+Ref<FileAccess> PackedSourceDirectory::get_file(const String &p_path, PackedData::PackedFile *, const Vector<uint8_t> &) {
 	Ref<FileAccess> ret = FileAccess::create_for_path(p_path);
 	ret->reopen(p_path, FileAccess::READ);
 	return ret;
@@ -427,7 +427,7 @@ void PackedSourceDirectory::add_directory(const String &p_path, bool p_replace_f
 
 //////////////////////////////////////////////////////////////////
 
-Error FileAccessPack::open_internal(const String &p_path, int p_mode_flags) {
+Error FileAccessPack::open_internal(const String &, int) {
 	ERR_PRINT("Can't open pack-referenced file.");
 	return ERR_UNAVAILABLE;
 }
@@ -511,11 +511,11 @@ void FileAccessPack::flush() {
 	ERR_FAIL();
 }
 
-bool FileAccessPack::store_buffer(const uint8_t *p_src, uint64_t p_length) {
+bool FileAccessPack::store_buffer(const uint8_t *, uint64_t) {
 	ERR_FAIL_V(false);
 }
 
-bool FileAccessPack::file_exists(const String &p_name) {
+bool FileAccessPack::file_exists(const String &) {
 	return false;
 }
 
@@ -633,7 +633,7 @@ int DirAccessPack::get_drive_count() {
 	return 0;
 }
 
-String DirAccessPack::get_drive(int p_drive) {
+String DirAccessPack::get_drive(int) {
 	return "";
 }
 
@@ -701,7 +701,7 @@ Error DirAccessPack::change_dir(String p_dir) {
 	}
 }
 
-String DirAccessPack::get_current_dir(bool p_include_drive) const {
+String DirAccessPack::get_current_dir(bool) const {
 	PackedData::PackedDir *pd = current;
 	String p = current->name;
 
@@ -725,15 +725,15 @@ bool DirAccessPack::dir_exists(String p_dir) {
 	return _find_dir(p_dir) != nullptr;
 }
 
-Error DirAccessPack::make_dir(String p_dir) {
+Error DirAccessPack::make_dir(String) {
 	return ERR_UNAVAILABLE;
 }
 
-Error DirAccessPack::rename(String p_from, String p_to) {
+Error DirAccessPack::rename(String, String) {
 	return ERR_UNAVAILABLE;
 }
 
-Error DirAccessPack::remove(String p_name) {
+Error DirAccessPack::remove(String) {
 	return ERR_UNAVAILABLE;
 }
 

@@ -1210,7 +1210,7 @@ void ResourceFormatLoaderBinary::get_recognized_extensions(List<String> *p_exten
 	}
 }
 
-bool ResourceFormatLoaderBinary::handles_type(const String &p_type) const {
+bool ResourceFormatLoaderBinary::handles_type(const String &) const {
 	return true; //handles all
 }
 
@@ -1543,7 +1543,7 @@ void ResourceFormatSaverBinaryInstance::_pad_buffer(Ref<FileAccess> r_file, int 
 	}
 }
 
-void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, const Variant &p_property, HashMap<Ref<Resource>, int> &r_resource_map, HashMap<Ref<Resource>, int> &r_external_resources, HashMap<StringName, int> &r_string_map, const PropertyInfo &p_hint) {
+void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, const Variant &p_property, HashMap<Ref<Resource>, int> &r_resource_map, HashMap<Ref<Resource>, int> &r_external_resources, HashMap<StringName, int> &r_string_map, const PropertyInfo &) {
 	switch (p_property.get_type()) {
 		case Variant::NIL: {
 			r_file->store_32(VARIANT_NIL);
@@ -2455,7 +2455,7 @@ Error ResourceFormatSaverBinary::set_uid(const String &p_path, ResourceUID::ID p
 	return saver.set_uid(local_path, p_uid);
 }
 
-bool ResourceFormatSaverBinary::recognize(const Ref<Resource> &p_resource) const {
+bool ResourceFormatSaverBinary::recognize(const Ref<Resource> &) const {
 	return true; //all recognized
 }
 

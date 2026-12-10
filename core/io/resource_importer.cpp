@@ -155,7 +155,7 @@ Error ResourceFormatImporter::_get_path_and_type(const String &p_path, PathAndTy
 	return OK;
 }
 
-Ref<Resource> ResourceFormatImporter::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatImporter::load(const String &p_path, const String &, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
 #ifdef TOOLS_ENABLED
 	// When loading a resource on startup, we use the load_on_startup callback,
 	// which executes the loading in the EditorFileSystem. It can reimport
@@ -248,7 +248,7 @@ bool ResourceFormatImporter::exists(const String &p_path) const {
 	return FileAccess::exists(p_path + ".import");
 }
 
-bool ResourceFormatImporter::recognize_path(const String &p_path, const String &p_for_type) const {
+bool ResourceFormatImporter::recognize_path(const String &p_path, const String &) const {
 	return FileAccess::exists(p_path + ".import");
 }
 

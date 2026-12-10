@@ -34,7 +34,7 @@
 #include "core/io/file_access.h"
 #include "core/io/json.h"
 
-Ref<Resource> ResourceFormatLoaderJSON::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatLoaderJSON::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	if (r_error) {
 		*r_error = ERR_FILE_CANT_OPEN;
 	}
@@ -87,7 +87,7 @@ String ResourceFormatLoaderJSON::get_resource_type(const String &p_path) const {
 	return "";
 }
 
-Error ResourceFormatSaverJSON::save(const Ref<Resource> &p_resource, const String &p_path, uint32_t p_flags) {
+Error ResourceFormatSaverJSON::save(const Ref<Resource> &p_resource, const String &p_path, uint32_t) {
 	Ref<JSON> json = p_resource;
 	ERR_FAIL_COND_V(json.is_null(), ERR_INVALID_PARAMETER);
 

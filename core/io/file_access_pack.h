@@ -190,16 +190,16 @@ class FileAccessPack : public FileAccess {
 
 	Ref<FileAccess> f;
 	virtual Error open_internal(const String &p_path, int p_mode_flags) override;
-	virtual uint64_t _get_modified_time(const String &p_file) override { return 0; }
-	virtual uint64_t _get_access_time(const String &p_file) override { return 0; }
-	virtual int64_t _get_size(const String &p_file) override { return -1; }
-	virtual BitField<FileAccess::UnixPermissionFlags> _get_unix_permissions(const String &p_file) override { return 0; }
-	virtual Error _set_unix_permissions(const String &p_file, BitField<FileAccess::UnixPermissionFlags> p_permissions) override { return FAILED; }
+	virtual uint64_t _get_modified_time([[maybe_unused]] const String &p_file) override { return 0; }
+	virtual uint64_t _get_access_time([[maybe_unused]] const String &p_file) override { return 0; }
+	virtual int64_t _get_size([[maybe_unused]] const String &p_file) override { return -1; }
+	virtual BitField<FileAccess::UnixPermissionFlags> _get_unix_permissions([[maybe_unused]] const String &p_file) override { return 0; }
+	virtual Error _set_unix_permissions([[maybe_unused]] const String &p_file, [[maybe_unused]] BitField<FileAccess::UnixPermissionFlags> p_permissions) override { return FAILED; }
 
-	virtual bool _get_hidden_attribute(const String &p_file) override { return false; }
-	virtual Error _set_hidden_attribute(const String &p_file, bool p_hidden) override { return ERR_UNAVAILABLE; }
-	virtual bool _get_read_only_attribute(const String &p_file) override { return false; }
-	virtual Error _set_read_only_attribute(const String &p_file, bool p_ro) override { return ERR_UNAVAILABLE; }
+	virtual bool _get_hidden_attribute([[maybe_unused]] const String &p_file) override { return false; }
+	virtual Error _set_hidden_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_hidden) override { return ERR_UNAVAILABLE; }
+	virtual bool _get_read_only_attribute([[maybe_unused]] const String &p_file) override { return false; }
+	virtual Error _set_read_only_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_ro) override { return ERR_UNAVAILABLE; }
 
 public:
 	virtual bool is_open() const override;
@@ -220,7 +220,7 @@ public:
 
 	virtual Error get_error() const override;
 
-	virtual Error resize(int64_t p_length) override { return ERR_UNAVAILABLE; }
+	virtual Error resize([[maybe_unused]] int64_t p_length) override { return ERR_UNAVAILABLE; }
 	virtual void flush() override;
 	virtual bool store_buffer(const uint8_t *p_src, uint64_t p_length) override;
 
@@ -297,9 +297,9 @@ public:
 
 	uint64_t get_space_left() override;
 
-	virtual bool is_link(String p_file) override { return false; }
+	virtual bool is_link([[maybe_unused]] String p_file) override { return false; }
 	virtual String read_link(String p_file) override { return p_file; }
-	virtual Error create_link(String p_source, String p_target) override { return FAILED; }
+	virtual Error create_link([[maybe_unused]] String p_source, [[maybe_unused]] String p_target) override { return FAILED; }
 
 	virtual String get_filesystem_type() const override;
 

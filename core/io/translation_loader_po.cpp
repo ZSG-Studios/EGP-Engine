@@ -347,7 +347,7 @@ Ref<Resource> TranslationLoaderPO::load_translation(Ref<FileAccess> r_file, Erro
 	return translation;
 }
 
-Ref<Resource> TranslationLoaderPO::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> TranslationLoaderPO::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	if (r_error) {
 		*r_error = ERR_CANT_OPEN;
 	}

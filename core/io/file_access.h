@@ -99,10 +99,10 @@ public:
 	virtual bool _get_read_only_attribute(const String &p_file) = 0;
 	virtual Error _set_read_only_attribute(const String &p_file, bool p_ro) = 0;
 
-	virtual PackedByteArray _get_extended_attribute(const String &p_file, const String &p_attribute_name) { return PackedByteArray(); }
-	virtual Error _set_extended_attribute(const String &p_file, const String &p_attribute_name, const PackedByteArray &p_data) { return ERR_UNAVAILABLE; }
-	virtual Error _remove_extended_attribute(const String &p_file, const String &p_attribute_name) { return ERR_UNAVAILABLE; }
-	virtual PackedStringArray _get_extended_attributes_list(const String &p_file) { return PackedStringArray(); }
+	virtual PackedByteArray _get_extended_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] const String &p_attribute_name) { return PackedByteArray(); }
+	virtual Error _set_extended_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] const String &p_attribute_name, [[maybe_unused]] const PackedByteArray &p_data) { return ERR_UNAVAILABLE; }
+	virtual Error _remove_extended_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] const String &p_attribute_name) { return ERR_UNAVAILABLE; }
+	virtual PackedStringArray _get_extended_attributes_list([[maybe_unused]] const String &p_file) { return PackedStringArray(); }
 
 protected:
 	static void _bind_methods();

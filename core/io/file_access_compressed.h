@@ -87,7 +87,7 @@ public:
 
 	virtual Error get_error() const override; ///< get last error
 
-	virtual Error resize(int64_t p_length) override { return ERR_UNAVAILABLE; }
+	virtual Error resize([[maybe_unused]] int64_t p_length) override { return ERR_UNAVAILABLE; }
 	virtual void flush() override;
 	virtual bool store_buffer(const uint8_t *p_src, uint64_t p_length) override;
 

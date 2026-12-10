@@ -40,7 +40,7 @@ void StreamPeerUDS::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_connected_path"), &StreamPeerUDS::get_connected_path);
 }
 
-void StreamPeerUDS::accept_socket(Ref<NetSocket> p_sock, const NetSocket::Address &p_addr) {
+void StreamPeerUDS::accept_socket(Ref<NetSocket> p_sock, const NetSocket::Address &) {
 	_sock = p_sock;
 	_sock->set_blocking_enabled(false);
 

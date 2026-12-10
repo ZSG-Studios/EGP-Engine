@@ -91,7 +91,7 @@ public:
 
 	virtual int get_drive_count() = 0;
 	virtual String get_drive(int p_drive) = 0;
-	virtual String get_drive_label(int p_drive) { return String(); }
+	virtual String get_drive_label([[maybe_unused]] int p_drive) { return String(); }
 	virtual int get_current_drive();
 	virtual bool drives_are_shortcuts();
 
@@ -103,8 +103,8 @@ public:
 
 	virtual bool file_exists(String p_file) = 0;
 	virtual bool dir_exists(String p_dir) = 0;
-	virtual bool is_readable(String p_dir) { return true; }
-	virtual bool is_writable(String p_dir) { return true; }
+	virtual bool is_readable([[maybe_unused]] String p_dir) { return true; }
+	virtual bool is_writable([[maybe_unused]] String p_dir) { return true; }
 	static bool exists(const String &p_dir);
 	virtual uint64_t get_space_left() = 0;
 
@@ -169,7 +169,7 @@ public:
 	bool get_include_hidden() const;
 
 	virtual bool is_case_sensitive(const String &p_path) const;
-	virtual bool is_bundle(const String &p_file) const { return false; }
+	virtual bool is_bundle([[maybe_unused]] const String &p_file) const { return false; }
 	virtual bool is_equivalent(const String &p_path_a, const String &p_path_b) const;
 
 public:

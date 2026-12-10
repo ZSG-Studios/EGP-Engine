@@ -51,11 +51,11 @@ HTTPClient *HTTPClient::create(bool p_notify_postinitialize) {
 	return nullptr;
 }
 
-void HTTPClient::set_http_proxy(const String &p_host, int p_port) {
+void HTTPClient::set_http_proxy(const String &, int) {
 	WARN_PRINT("HTTP proxy feature is not available");
 }
 
-void HTTPClient::set_https_proxy(const String &p_host, int p_port) {
+void HTTPClient::set_https_proxy(const String &, int) {
 	WARN_PRINT("HTTPS proxy feature is not available");
 }
 

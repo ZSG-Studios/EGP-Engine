@@ -86,10 +86,10 @@ public:
 	virtual bool has_custom_uid_support() const;
 	virtual void get_dependencies(const String &p_path, List<String> *p_dependencies, bool p_add_types = false);
 	virtual Error rename_dependencies(const String &p_path, const HashMap<String, String> &p_map);
-	virtual bool is_import_valid(const String &p_path) const { return true; }
-	virtual bool is_imported(const String &p_path) const { return false; }
-	virtual int get_import_order(const String &p_path) const { return 0; }
-	virtual String get_import_group_file(const String &p_path) const { return ""; } //no group
+	virtual bool is_import_valid([[maybe_unused]] const String &p_path) const { return true; }
+	virtual bool is_imported([[maybe_unused]] const String &p_path) const { return false; }
+	virtual int get_import_order([[maybe_unused]] const String &p_path) const { return 0; }
+	virtual String get_import_group_file([[maybe_unused]] const String &p_path) const { return ""; } //no group
 
 	virtual ~ResourceFormatLoader() {}
 };
