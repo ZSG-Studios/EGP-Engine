@@ -65,7 +65,7 @@ BVHABB_CLASS _logic_abb_merge(const BVHABB_CLASS &p_left, const BVHABB_CLASS &p_
 // https://github.com/RandyGaul/qu3e
 // It is MODIFIED from qu3e version.
 // This is the only function used (and _logic_abb_merge helper function).
-int32_t _logic_balance(int32_t iA, uint32_t p_tree_id) { // NOLINT(readability-identifier-naming)
+uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) { // NOLINT(readability-identifier-naming)
 	//return iA; // uncomment this to bypass balance
 
 	TNode *A = &_nodes[iA];
@@ -82,8 +82,8 @@ int32_t _logic_balance(int32_t iA, uint32_t p_tree_id) { // NOLINT(readability-i
 	 */
 
 	CRASH_COND(A->num_children != 2);
-	int32_t iB = A->children[0];
-	int32_t iC = A->children[1];
+	uint32_t iB = A->children[0];
+	uint32_t iC = A->children[1];
 	TNode *B = &_nodes[iB];
 	TNode *C = &_nodes[iC];
 
@@ -91,8 +91,8 @@ int32_t _logic_balance(int32_t iA, uint32_t p_tree_id) { // NOLINT(readability-i
 
 	// C is higher, promote C
 	if (balance > 1) {
-		int32_t iF = C->children[0];
-		int32_t iG = C->children[1];
+		uint32_t iF = C->children[0];
+		uint32_t iG = C->children[1];
 		TNode *F = &_nodes[iF];
 		TNode *G = &_nodes[iG];
 
@@ -142,8 +142,8 @@ int32_t _logic_balance(int32_t iA, uint32_t p_tree_id) { // NOLINT(readability-i
 
 	// B is higher, promote B
 	else if (balance < -1) {
-		int32_t iD = B->children[0];
-		int32_t iE = B->children[1];
+		uint32_t iD = B->children[0];
+		uint32_t iE = B->children[1];
 		TNode *D = &_nodes[iD];
 		TNode *E = &_nodes[iE];
 

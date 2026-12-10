@@ -117,7 +117,7 @@ struct TNode {
 		int32_t neg_leaf_id;
 	};
 	uint32_t parent_id; // or -1
-	uint16_t children[MAX_CHILDREN];
+	uint32_t children[MAX_CHILDREN];
 
 	// height in the tree, where leaves are 0, and all above are 1+
 	// (or the highest where there is a tie off)
