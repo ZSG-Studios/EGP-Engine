@@ -574,7 +574,7 @@ Size2 ScrollBar::get_minimum_size() const {
 		minsize.height += incr_size.height;
 		minsize.height += decr_size.height;
 		minsize.height += bg->get_minimum_size().height;
-		minsize.height += static_cast<real_t>(get_grabber_min_size());
+		minsize.height = static_cast<real_t>(minsize.height + get_grabber_min_size());
 	}
 
 	if (orientation == HORIZONTAL) {
@@ -585,7 +585,7 @@ Size2 ScrollBar::get_minimum_size() const {
 		minsize.width += incr_size.width;
 		minsize.width += decr_size.width;
 		minsize.width += bg->get_minimum_size().width;
-		minsize.width += static_cast<real_t>(get_grabber_min_size());
+		minsize.width = static_cast<real_t>(minsize.width + get_grabber_min_size());
 	}
 
 	return minsize;

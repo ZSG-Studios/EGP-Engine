@@ -204,7 +204,7 @@ bool Control::_edit_use_rotation() const {
 
 void Control::_edit_set_pivot(const Point2 &p_pivot) {
 	Vector2 delta_pivot = p_pivot - get_pivot_offset();
-	Vector2 move = Vector2((std::cos(data.rotation) - real_t(1.0)) * delta_pivot.x - std::sin(data.rotation) * delta_pivot.y, std::sin(data.rotation) * delta_pivot.x + (std::cos(data.rotation) - real_t(1.0)) * delta_pivot.y);
+	Vector2 move = Vector2(static_cast<real_t>((std::cos(data.rotation) - 1.0) * delta_pivot.x - std::sin(data.rotation) * delta_pivot.y), static_cast<real_t>(std::sin(data.rotation) * delta_pivot.x + (std::cos(data.rotation) - 1.0) * delta_pivot.y));
 	set_position(get_position() + move);
 	set_pivot_offset(p_pivot);
 	set_pivot_offset_ratio(Vector2());
@@ -1376,21 +1376,21 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_LEFT_WIDE:
 		case PRESET_HCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[0] = x * (real_t(0.0) - data.anchor[0]) + p_margin;
+			data.offset[0] = static_cast<real_t>(x * (0.0 - data.anchor[0]) + p_margin);
 			break;
 
 		case PRESET_CENTER_TOP:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_CENTER:
 		case PRESET_VCENTER_WIDE:
-			data.offset[0] = x * (real_t(0.5) - data.anchor[0]) - new_size.x / 2;
+			data.offset[0] = static_cast<real_t>(x * (0.5 - data.anchor[0]) - new_size.x / 2);
 			break;
 
 		case PRESET_TOP_RIGHT:
 		case PRESET_BOTTOM_RIGHT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_RIGHT_WIDE:
-			data.offset[0] = x * (real_t(1.0) - data.anchor[0]) - new_size.x - p_margin;
+			data.offset[0] = static_cast<real_t>(x * (1.0 - data.anchor[0]) - new_size.x - p_margin);
 			break;
 	}
 
@@ -1404,21 +1404,21 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_TOP_WIDE:
 		case PRESET_VCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[1] = parent_rect.size.y * (real_t(0.0) - data.anchor[1]) + p_margin;
+			data.offset[1] = static_cast<real_t>(parent_rect.size.y * (0.0 - data.anchor[1]) + p_margin);
 			break;
 
 		case PRESET_CENTER_LEFT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_CENTER:
 		case PRESET_HCENTER_WIDE:
-			data.offset[1] = parent_rect.size.y * (real_t(0.5) - data.anchor[1]) - new_size.y / 2;
+			data.offset[1] = static_cast<real_t>(parent_rect.size.y * (0.5 - data.anchor[1]) - new_size.y / 2);
 			break;
 
 		case PRESET_BOTTOM_LEFT:
 		case PRESET_BOTTOM_RIGHT:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_BOTTOM_WIDE:
-			data.offset[1] = parent_rect.size.y * (real_t(1.0) - data.anchor[1]) - new_size.y - p_margin;
+			data.offset[1] = static_cast<real_t>(parent_rect.size.y * (1.0 - data.anchor[1]) - new_size.y - p_margin);
 			break;
 	}
 
@@ -1428,14 +1428,14 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_LEFT:
 		case PRESET_CENTER_LEFT:
 		case PRESET_LEFT_WIDE:
-			data.offset[2] = x * (real_t(0.0) - data.anchor[2]) + new_size.x + p_margin;
+			data.offset[2] = static_cast<real_t>(x * (0.0 - data.anchor[2]) + new_size.x + p_margin);
 			break;
 
 		case PRESET_CENTER_TOP:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_CENTER:
 		case PRESET_VCENTER_WIDE:
-			data.offset[2] = x * (real_t(0.5) - data.anchor[2]) + new_size.x / 2;
+			data.offset[2] = static_cast<real_t>(x * (0.5 - data.anchor[2]) + new_size.x / 2);
 			break;
 
 		case PRESET_TOP_RIGHT:
@@ -1446,7 +1446,7 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_WIDE:
 		case PRESET_HCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[2] = x * (real_t(1.0) - data.anchor[2]) - p_margin;
+			data.offset[2] = static_cast<real_t>(x * (1.0 - data.anchor[2]) - p_margin);
 			break;
 	}
 
@@ -1456,14 +1456,14 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_TOP_RIGHT:
 		case PRESET_CENTER_TOP:
 		case PRESET_TOP_WIDE:
-			data.offset[3] = parent_rect.size.y * (real_t(0.0) - data.anchor[3]) + new_size.y + p_margin;
+			data.offset[3] = static_cast<real_t>(parent_rect.size.y * (0.0 - data.anchor[3]) + new_size.y + p_margin);
 			break;
 
 		case PRESET_CENTER_LEFT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_CENTER:
 		case PRESET_HCENTER_WIDE:
-			data.offset[3] = parent_rect.size.y * (real_t(0.5) - data.anchor[3]) + new_size.y / 2;
+			data.offset[3] = static_cast<real_t>(parent_rect.size.y * (0.5 - data.anchor[3]) + new_size.y / 2);
 			break;
 
 		case PRESET_BOTTOM_LEFT:
@@ -1474,7 +1474,7 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_WIDE:
 		case PRESET_VCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[3] = parent_rect.size.y * (real_t(1.0) - data.anchor[3]) - p_margin;
+			data.offset[3] = static_cast<real_t>(parent_rect.size.y * (1.0 - data.anchor[3]) - p_margin);
 			break;
 	}
 
@@ -2280,7 +2280,7 @@ void Control::_size_changed() {
 		if (data.h_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.x += new_size_cache.width - minimum_size.width;
 		} else if (data.h_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.x += real_t(0.5) * (new_size_cache.width - minimum_size.width);
+			new_pos_cache.x = static_cast<real_t>(new_pos_cache.x + 0.5 * (new_size_cache.width - minimum_size.width));
 		}
 
 		new_size_cache.width = minimum_size.width;
@@ -2290,7 +2290,7 @@ void Control::_size_changed() {
 		if (data.h_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.x += new_size_cache.width - maximum_size.width;
 		} else if (data.h_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.x += real_t(0.5) * (new_size_cache.width - maximum_size.width);
+			new_pos_cache.x = static_cast<real_t>(new_pos_cache.x + 0.5 * (new_size_cache.width - maximum_size.width));
 		}
 
 		new_size_cache.width = maximum_size.width;
@@ -2304,7 +2304,7 @@ void Control::_size_changed() {
 		if (data.v_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.y += new_size_cache.height - minimum_size.height;
 		} else if (data.v_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.y += real_t(0.5) * (new_size_cache.height - minimum_size.height);
+			new_pos_cache.y = static_cast<real_t>(new_pos_cache.y + 0.5 * (new_size_cache.height - minimum_size.height));
 		}
 
 		new_size_cache.height = minimum_size.height;
@@ -2314,7 +2314,7 @@ void Control::_size_changed() {
 		if (data.v_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.y += new_size_cache.height - maximum_size.height;
 		} else if (data.v_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.y += real_t(0.5) * (new_size_cache.height - maximum_size.height);
+			new_pos_cache.y = static_cast<real_t>(new_pos_cache.y + 0.5 * (new_size_cache.height - maximum_size.height));
 		}
 
 		new_size_cache.height = maximum_size.height;
