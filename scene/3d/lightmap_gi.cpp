@@ -1123,7 +1123,13 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 				mesh_lightmap_size = Size2i(64, 64);
 			}
 			// Double lightmap texel density if downsampling is enabled, as the final texture size will be halved before saving lightmaps.
-			Size2i lightmap_size = Size2i(Size2(mesh_lightmap_size) * mf.lightmap_scale * texel_scale) * static_cast<int32_t>(supersampling_enabled ? supersampling_factor : 1.0f);
+			// In 64 bits: the factor is below INT32_MAX, but its product with the size may not be.
+			const Size2i base_size = Size2i(Size2(mesh_lightmap_size) * mf.lightmap_scale * texel_scale);
+			const int64_t factor = static_cast<int64_t>(supersampling_enabled ? supersampling_factor : 1.0f);
+			const int64_t width = static_cast<int64_t>(base_size.x) * factor;
+			const int64_t height = static_cast<int64_t>(base_size.y) * factor;
+			ERR_FAIL_COND_V_MSG(width > INT32_MAX || height > INT32_MAX, BAKE_ERROR_TEXTURE_EXCEEDS_DEVICE_LIMIT, "The supersampled lightmap size is too large.");
+			Size2i lightmap_size = Size2i(static_cast<int32_t>(width), static_cast<int32_t>(height));
 			ERR_FAIL_COND_V(lightmap_size.x == 0 || lightmap_size.y == 0, BAKE_ERROR_LIGHTMAP_TOO_SMALL);
 
 			TypedArray<RID> overrides;
