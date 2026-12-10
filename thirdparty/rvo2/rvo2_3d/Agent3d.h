@@ -60,12 +60,12 @@ namespace RVO3D {
 		/**
 		 * \brief   Computes the neighbors of this agent.
 		 */
-		void computeNeighbors(RVOSimulator3D *sim_);
+		void computeNeighbors(RVOSimulator3D *sim);
 
 		/**
 		 * \brief   Computes the new velocity of this agent.
 		 */
-		void computeNewVelocity(RVOSimulator3D *sim_);
+		void computeNewVelocity(RVOSimulator3D *sim);
 
 		/**
 		 * \brief   Inserts an agent neighbor into the set of neighbors of this agent.
@@ -77,7 +77,7 @@ namespace RVO3D {
 		/**
 		 * \brief   Updates the three-dimensional position and three-dimensional velocity of this agent.
 		 */
-		void update(RVOSimulator3D *sim_);
+		void update(RVOSimulator3D *sim);
 
 		Vector3 newVelocity_;
 		Vector3 position_;

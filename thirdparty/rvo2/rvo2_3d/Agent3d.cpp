@@ -107,16 +107,16 @@ namespace RVO3D {
 
 	Agent3D::Agent3D() : id_(0), maxNeighbors_(0), maxSpeed_(0.0f), neighborDist_(0.0f), radius_(0.0f), timeHorizon_(0.0f) { }
 
-	void Agent3D::computeNeighbors(RVOSimulator3D *sim_)
+	void Agent3D::computeNeighbors(RVOSimulator3D *sim)
 	{
 		agentNeighbors_.clear();
 
 		if (maxNeighbors_ > 0) {
-			sim_->kdTree_->computeAgentNeighbors(this, neighborDist_ * neighborDist_);
+			sim->kdTree_->computeAgentNeighbors(this, neighborDist_ * neighborDist_);
 		}
 	}
 
-	void Agent3D::computeNewVelocity(RVOSimulator3D *sim_)
+	void Agent3D::computeNewVelocity(RVOSimulator3D *sim)
 	{
 		orcaPlanes_.clear();
 
@@ -160,9 +160,9 @@ namespace RVO3D {
 					const float b = relativePosition * relativeVelocity;
 					const float c = absSq(relativeVelocity) - absSq(cross(relativePosition, relativeVelocity)) / (distSq - combinedRadiusSq);
 					const float t = (b + std::sqrt(sqr(b) - a * c)) / a;
-					const Vector3 w = relativeVelocity - t * relativePosition;
-					const float wLength = abs(w);
-					const Vector3 unitW = w / wLength;
+					const Vector3 wCone = relativeVelocity - t * relativePosition;
+					const float wLength = abs(wCone);
+					const Vector3 unitW = wCone / wLength;
 
 					plane.normal = unitW;
 					u = (combinedRadius * t - wLength) * unitW;
@@ -170,7 +170,7 @@ namespace RVO3D {
 			}
 			else {
 				/* Collision. */
-				const float invTimeStep = 1.0f / sim_->timeStep_;
+				const float invTimeStep = 1.0f / sim->timeStep_;
 				const Vector3 w = relativeVelocity - invTimeStep * relativePosition;
 				const float wLength = abs(w);
 				const Vector3 unitW = w / wLength;
@@ -227,10 +227,10 @@ namespace RVO3D {
 		}
 	}
 
-	void Agent3D::update(RVOSimulator3D *sim_)
+	void Agent3D::update(RVOSimulator3D *sim)
 	{
 		velocity_ = newVelocity_;
-		position_ += velocity_ * sim_->timeStep_;
+		position_ += velocity_ * sim->timeStep_;
 	}
 
 	bool linearProgram1(const std::vector<Plane> &planes, size_t planeNo, const Line3D &line, float radius, const Vector3 &optVelocity, bool directionOpt, Vector3 &result)

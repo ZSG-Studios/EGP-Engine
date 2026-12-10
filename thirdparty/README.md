@@ -970,6 +970,9 @@ to make the 2D and 3D rvo libraries compatible with each other
 and solve conflicts and also enrich the feature set originally
 proposed by these libraries and better integrate them with Godot.
 
+Patches:
+
+- `0001-agent3d-shadowing.patch` (EGP: GCC warning set, see the commit)
 
 ## sdl
 
