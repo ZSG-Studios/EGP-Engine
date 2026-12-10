@@ -111,9 +111,11 @@ typedef struct hid_pp_link_collection_node_ {
 	USHORT NumberOfChildren;
 	USHORT NextSibling;
 	USHORT FirstChild;
-	ULONG  CollectionType : 8;
-	ULONG  IsAlias : 1;
-	ULONG  Reserved : 23;
+	// EGP: unsigned int instead of ULONG (both 32 bits, so the same unit and bit positions), the
+	// bit-field type standard C allows (MSVC C4214); the size assert below checks it.
+	unsigned int CollectionType : 8;
+	unsigned int IsAlias : 1;
+	unsigned int Reserved : 23;
 	// Same as the public API structure HIDP_LINK_COLLECTION_NODE, but without PVOID UserContext at the end
 } hid_pp_link_collection_node, *phid_pp_link_collection_node;
 
@@ -146,15 +148,19 @@ typedef struct hid_pp_cap_ {
 	USAGE   LinkUsage;
 
 	// Start of 8 Flags in one byte
-	BOOLEAN IsMultipleItemsForArray:1;
+	// EGP: _Bool instead of BOOLEAN (unsigned char): a bit-field type standard C allows (MSVC
+	// C4214), one byte wide like BOOLEAN, so the flags keep their byte and bit positions; the
+	// asserts after the struct check the offsets. The flags are only read, and a 1-bit field reads
+	// 0 or 1 either way.
+	_Bool IsMultipleItemsForArray:1;
 
-	BOOLEAN IsPadding:1;
-	BOOLEAN IsButtonCap:1;
-	BOOLEAN IsAbsolute:1;
-	BOOLEAN IsRange:1;
-	BOOLEAN IsAlias:1; // IsAlias is set to TRUE in the first n-1 capability structures added to the capability array. IsAlias set to FALSE in the nth capability structure.
-	BOOLEAN IsStringRange:1;
-	BOOLEAN IsDesignatorRange:1;
+	_Bool IsPadding:1;
+	_Bool IsButtonCap:1;
+	_Bool IsAbsolute:1;
+	_Bool IsRange:1;
+	_Bool IsAlias:1; // IsAlias is set to TRUE in the first n-1 capability structures added to the capability array. IsAlias set to FALSE in the nth capability structure.
+	_Bool IsStringRange:1;
+	_Bool IsDesignatorRange:1;
 	// End of 8 Flags in one byte
 	BOOLEAN Reserved1[3];
 
@@ -200,6 +206,11 @@ typedef struct hid_pp_cap_ {
 	ULONG   UnitsExp;
 
 } hid_pp_cap, *phid_pp_cap;
+
+// EGP: the layout the Windows preparsed data has (0x68 bytes), checked now that the flags are _Bool.
+SDL_COMPILE_TIME_ASSERT(hid_pp_cap_size, sizeof(hid_pp_cap) == 104);
+SDL_COMPILE_TIME_ASSERT(hid_pp_cap_flags_byte, offsetof(hid_pp_cap, Reserved1) == 25);
+SDL_COMPILE_TIME_ASSERT(hid_pp_cap_unknown_tokens, offsetof(hid_pp_cap, UnknownTokens) == 28);
 
 typedef struct hidp_preparsed_data_ {
 	UCHAR MagicKey[8];

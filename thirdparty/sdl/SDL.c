@@ -85,9 +85,10 @@ SDL_COMPILE_TIME_ASSERT(SDL_BUILD_MICRO_VERSION,
                         SDL_MICRO_VERSION == SDL_BUILD_MICRO_VERSION);
 #endif
 
-/* EGP: SDL_begin_code.h no longer pushes pack(8) on 64-bit MSVC, where 8 is the default. These
-   public layouts, with pointers and 64-bit members after 32-bit ones, are the ones that packing
-   would change; they must stay as they were on every 64-bit target. */
+/* EGP: SDL_begin_code.h no longer pushes pack(8) on 64-bit MSVC (default 16), which changes nothing
+   while no SDL public struct has a member aligned above 8. These
+   public layouts, with pointers and 64-bit members after 32-bit ones, are the ones a packing change
+   would move; they must stay as they were on every 64-bit target. */
 #if defined(_WIN64) || defined(__x86_64__)
 SDL_COMPILE_TIME_ASSERT(egp_layout_palette_size, sizeof(SDL_Palette) == 24);
 SDL_COMPILE_TIME_ASSERT(egp_layout_palette_colors, offsetof(SDL_Palette, colors) == 8);

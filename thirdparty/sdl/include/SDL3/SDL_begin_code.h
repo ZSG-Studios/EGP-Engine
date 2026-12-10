@@ -393,10 +393,12 @@
    packing set to an alternate value, say for loading structures from disk.
    The packing is reset to the previous value in SDL_close_code.h
 
-   EGP: not on 64-bit MSVC, whose default packing is already 8, so the push and pop were no-ops
-   there. Leaving them out removes the C4103 that MSVC reported for a push in one header and its
-   pop in another, which upstream disabled here. Static asserts in SDL.c check that public struct
-   layouts are unchanged. SDL_close_code.h uses the same condition.
+   EGP: not on 64-bit MSVC. Its default packing is 16, and pack(8) only differs from that for
+   members aligned above 8; no SDL public struct has one (they hold integers, floats, doubles
+   and pointers, and SDL_ALIGNED is not used in them), so the push and pop left every layout as
+   it is. Leaving them out removes the C4103 that MSVC reported for a push in one header and its
+   pop in another, which upstream disabled here. Static asserts in SDL.c check public struct
+   layouts. SDL_close_code.h uses the same condition.
  */
 #if (defined(_MSC_VER) && !defined(_WIN64)) || defined(__MWERKS__) || defined(__BORLANDC__)
 #ifdef __clang__
