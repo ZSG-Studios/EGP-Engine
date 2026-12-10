@@ -2314,7 +2314,8 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 					output_name = vformat("%s_%s.zip", output_name, datetime_safe);
 				}
 				const String output_path = String("/tmp").path_join(output_name);
-				ProjectZIPPacker::pack_zip_absolute_path(output_path, fpath);
+				const Error zip_err = ProjectZIPPacker::pack_zip_absolute_path(output_path, fpath);
+				ERR_FAIL_COND_MSG(zip_err != OK, "Unable to create ZIP file.");
 
 				{
 					Ref<FileAccess> f = FileAccess::open(output_path, FileAccess::READ);

@@ -298,9 +298,25 @@ Error EditorExportPlatformWindows::export_project(const Ref<EditorExportPreset> 
 		zlib_filefunc64_def io_dst = zipio_create_io(&io_fa_dst);
 		zipFile zip = zipOpen2_64(p_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io_dst);
 
-		zip_folder_recursive(zip, tmp_dir_path, "", pkg_name);
-
-		zipClose(zip, nullptr);
+		Error zip_err = OK;
+		if (zip == nullptr) {
+			add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not create the ZIP archive \"%s\"."), p_path));
+			zip_err = ERR_CANT_CREATE;
+		} else {
+			zip_err = zip_folder_recursive(zip, tmp_dir_path, "", pkg_name);
+			const int close_err = zipClose(zip, nullptr);
+			if (zip_err == OK && close_err != ZIP_OK) {
+				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not finish the ZIP archive \"%s\" (minizip error %d)."), p_path, close_err));
+				zip_err = ERR_FILE_CANT_WRITE;
+			}
+			if (zip_err != OK) {
+				// Don't leave an incomplete archive at the export path.
+				DirAccess::remove_file_or_error(p_path);
+			}
+		}
+		if (zip_err != OK) {
+			err = zip_err;
+		}
 
 		if (tmp_app_dir->change_dir(tmp_dir_path) == OK) {
 			tmp_app_dir->erase_contents_recursive();

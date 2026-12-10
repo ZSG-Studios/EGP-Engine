@@ -559,7 +559,7 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 	// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
 	// plain ZIP format.
 	const int zip64 = godot_zip_entry_zip64(static_cast<uint64_t>(p_data.size()));
-	zipOpenNewFileInZip64(zip,
+	const int open_err = zipOpenNewFileInZip64(zip,
 			path.utf8().get_data(),
 			nullptr,
 			nullptr,
@@ -571,8 +571,12 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 			Z_DEFAULT_COMPRESSION,
 			zip64);
 
-	godot_zip_write_in_file(zip, p_data.ptr(), static_cast<uint64_t>(p_data.size()));
-	zipCloseFileInZip(zip);
+	ERR_FAIL_COND_V_MSG(open_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not add \"%s\" to the ZIP archive (minizip error %d).", path, open_err));
+
+	const int write_err = godot_zip_write_in_file(zip, p_data.ptr(), static_cast<uint64_t>(p_data.size()));
+	const int close_err = zipCloseFileInZip(zip);
+	ERR_FAIL_COND_V_MSG(write_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not write \"%s\" to the ZIP archive (minizip error %d).", path, write_err));
+	ERR_FAIL_COND_V_MSG(close_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not finish \"%s\" in the ZIP archive (minizip error %d).", path, close_err));
 
 	zd->file_count += 1;
 
@@ -1947,11 +1951,14 @@ Error EditorExportPlatform::_zip_add_shared_object(const Ref<EditorExportPreset>
 	return OK;
 }
 
-void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_root_path, const String &p_folder, const String &p_pkg_name) {
+Error EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_root_path, const String &p_folder, const String &p_pkg_name) {
 	String dir = p_folder.is_empty() ? p_root_path : p_root_path.path_join(p_folder);
 
 	Ref<DirAccess> da = DirAccess::open(dir);
-	ERR_FAIL_COND(da.is_null());
+	if (da.is_null()) {
+		add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not open the directory \"%s\"."), dir));
+		return ERR_CANT_OPEN;
+	}
 
 	da->list_dir_begin();
 	String f = da->get_next();
@@ -1978,7 +1985,7 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUUUUUUUUUU0000000000ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 			zipfi.internal_fa = 0;
 
-			zipOpenNewFileInZip4(p_zip,
+			int zip_err = zipOpenNewFileInZip4(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,
 					nullptr,
@@ -1997,11 +2004,23 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 					1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 
-			const CharString target_utf8 = da->read_link(f).utf8();
-			zipWriteInFileInZip(p_zip, target_utf8.get_data(), target_utf8.size());
-			zipCloseFileInZip(p_zip);
+			if (zip_err == ZIP_OK) {
+				const CharString target_utf8 = da->read_link(f).utf8();
+				zip_err = zipWriteInFileInZip(p_zip, target_utf8.get_data(), target_utf8.size());
+				const int close_err = zipCloseFileInZip(p_zip);
+				if (zip_err == ZIP_OK) {
+					zip_err = close_err;
+				}
+			}
+			if (zip_err != ZIP_OK) {
+				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not write \"%s\" to the ZIP archive (minizip error %d)."), p_folder.path_join(f), zip_err));
+				return ERR_FILE_CANT_WRITE;
+			}
 		} else if (da->current_is_dir()) {
-			zip_folder_recursive(p_zip, p_root_path, p_folder.path_join(f), p_pkg_name);
+			const Error sub_err = zip_folder_recursive(p_zip, p_root_path, p_folder.path_join(f), p_pkg_name);
+			if (sub_err != OK) {
+				return sub_err;
+			}
 		} else {
 			bool _is_executable = is_executable(dir.path_join(f));
 
@@ -2025,13 +2044,13 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			Ref<FileAccess> fa = FileAccess::open(dir.path_join(f), FileAccess::READ);
 			if (fa.is_null()) {
 				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not open file to read from path \"%s\"."), dir.path_join(f)));
-				return;
+				return ERR_FILE_CANT_OPEN;
 			}
 
 			// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
 			// plain ZIP format.
 			const int zip64 = godot_zip_entry_zip64(fa->get_length());
-			zipOpenNewFileInZip4_64(p_zip,
+			int zip_err = zipOpenNewFileInZip4_64(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,
 					nullptr,
@@ -2051,22 +2070,39 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 					zip64);
 
-			const int bufsize = 16384;
-			uint8_t buf[bufsize];
+			const uint64_t length = fa->get_length();
+			uint64_t total = 0;
+			if (zip_err == ZIP_OK) {
+				const int bufsize = 16384;
+				uint8_t buf[bufsize];
 
-			while (true) {
-				uint64_t got = fa->get_buffer(buf, bufsize);
-				if (got == 0) {
-					break;
+				while (zip_err == ZIP_OK) {
+					uint64_t got = fa->get_buffer(buf, bufsize);
+					if (got == 0) {
+						break;
+					}
+					total += got;
+					zip_err = zipWriteInFileInZip(p_zip, buf, static_cast<unsigned int>(got));
 				}
-				zipWriteInFileInZip(p_zip, buf, static_cast<unsigned int>(got));
-			}
 
-			zipCloseFileInZip(p_zip);
+				const int close_err = zipCloseFileInZip(p_zip);
+				if (zip_err == ZIP_OK) {
+					zip_err = close_err;
+				}
+			}
+			if (zip_err != ZIP_OK) {
+				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not write \"%s\" to the ZIP archive (minizip error %d)."), dir.path_join(f), zip_err));
+				return ERR_FILE_CANT_WRITE;
+			}
+			if (total != length) {
+				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not read all of \"%s\" (%d of %d bytes)."), dir.path_join(f), total, length));
+				return ERR_FILE_CANT_READ;
+			}
 		}
 		f = da->get_next();
 	}
 	da->list_dir_end();
+	return OK;
 }
 
 Dictionary EditorExportPlatform::_save_pack(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, bool p_embed) {
@@ -2409,6 +2445,10 @@ Error EditorExportPlatform::save_zip(const Ref<EditorExportPreset> &p_preset, bo
 	Ref<FileAccess> io_fa;
 	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 	zipFile zip = zipOpen2_64(tmppath.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
+	if (zip == nullptr) {
+		add_message(EXPORT_MESSAGE_ERROR, TTR("Save ZIP"), vformat(TTR("Could not create the temporary file \"%s\"."), tmppath));
+		return ERR_CANT_CREATE;
+	}
 
 	ZipData zd;
 	zd.ep = &ep;
@@ -2422,9 +2462,15 @@ Error EditorExportPlatform::save_zip(const Ref<EditorExportPreset> &p_preset, bo
 		return err;
 	}
 
-	zipClose(zip, nullptr);
+	const int close_err = zipClose(zip, nullptr);
 
 	Ref<DirAccess> da = DirAccess::create(DirAccess::ACCESS_FILESYSTEM);
+
+	if (close_err != ZIP_OK) {
+		da->remove(tmppath);
+		add_message(EXPORT_MESSAGE_ERROR, TTR("Save ZIP"), vformat(TTR("Could not finish the ZIP archive \"%s\" (minizip error %d)."), tmppath, close_err));
+		return ERR_FILE_CANT_WRITE;
+	}
 
 	if (zd.file_count == 0) {
 		da->remove(tmppath);

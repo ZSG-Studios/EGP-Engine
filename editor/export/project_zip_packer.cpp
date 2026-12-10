@@ -51,7 +51,7 @@ String ProjectZIPPacker::get_project_zip_safe_name() {
 	return output_name;
 }
 
-void ProjectZIPPacker::pack_project_zip(const String &p_path) {
+Error ProjectZIPPacker::pack_project_zip(const String &p_path) {
 	Ref<FileAccess> io_fa;
 	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
@@ -59,12 +59,12 @@ void ProjectZIPPacker::pack_project_zip(const String &p_path) {
 	const String base_path = resource_path.substr(0, resource_path.rfind_char('/')) + "/";
 
 	zipFile zip = zipOpen2_64(p_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
-	_zip_recursive(resource_path, base_path, zip);
-	zipClose(zip, nullptr);
+	ERR_FAIL_NULL_V_MSG(zip, ERR_CANT_CREATE, vformat("Could not create the ZIP archive \"%s\".", p_path));
+	return _finish_zip(zip, _zip_recursive(resource_path, base_path, zip), p_path);
 }
 
-void ProjectZIPPacker::pack_zip_absolute_path(const String &p_output_path, const String &p_source_absolute_path) {
-	ERR_FAIL_COND_MSG(!DirAccess::dir_exists_absolute(p_source_absolute_path), vformat("Path %s doesn't exist or is not a directory.", p_source_absolute_path));
+Error ProjectZIPPacker::pack_zip_absolute_path(const String &p_output_path, const String &p_source_absolute_path) {
+	ERR_FAIL_COND_V_MSG(!DirAccess::dir_exists_absolute(p_source_absolute_path), ERR_FILE_NOT_FOUND, vformat("Path %s doesn't exist or is not a directory.", p_source_absolute_path));
 	Ref<FileAccess> io_fa;
 	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
@@ -76,21 +76,35 @@ void ProjectZIPPacker::pack_zip_absolute_path(const String &p_output_path, const
 	base_path = base_path.get_base_dir(); // This will force to include the root dir in the zip
 
 	zipFile zip = zipOpen2_64(p_output_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
+	ERR_FAIL_NULL_V_MSG(zip, ERR_CANT_CREATE, vformat("Could not create the ZIP archive \"%s\".", p_output_path));
 
-	_zip_recursive(p_source_absolute_path, base_path + "/", zip);
-	zipClose(zip, nullptr);
+	return _finish_zip(zip, _zip_recursive(p_source_absolute_path, base_path + "/", zip), p_output_path);
 }
 
-void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path, zipFile p_zip) {
+Error ProjectZIPPacker::_finish_zip(zipFile p_zip, Error p_err, const String &p_path) {
+	const int close_err = zipClose(p_zip, nullptr);
+	Error err = p_err;
+	if (err == OK && close_err != ZIP_OK) {
+		ERR_PRINT(vformat("Could not finish the ZIP archive \"%s\" (minizip error %d).", p_path, close_err));
+		err = ERR_FILE_CANT_WRITE;
+	}
+	if (err != OK) {
+		// Don't leave an incomplete archive behind.
+		DirAccess::remove_file_or_error(p_path);
+	}
+	return err;
+}
+
+Error ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path, zipFile p_zip) {
 	Ref<FileAccess> f = FileAccess::open(p_path, FileAccess::READ);
 	if (f.is_null()) {
 		WARN_PRINT("Unable to open file for zipping: " + p_path);
-		return;
+		return OK;
 	}
 	Vector<uint8_t> data;
 	uint64_t len = f->get_length();
-	data.resize(len);
-	f->get_buffer(data.ptrw(), len);
+	ERR_FAIL_COND_V_MSG(data.resize(len) != OK, ERR_OUT_OF_MEMORY, vformat("Could not allocate %d bytes to zip \"%s\".", len, p_path));
+	ERR_FAIL_COND_V_MSG(f->get_buffer(data.ptrw(), len) != len, ERR_FILE_CANT_READ, vformat("Could not read all of \"%s\".", p_path));
 
 	uint64_t time = FileAccess::get_modified_time(p_path);
 	if (time == 0) {
@@ -125,7 +139,7 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 	// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
 	// plain ZIP format.
 	const int zip64 = godot_zip_entry_zip64(len);
-	zipOpenNewFileInZip4_64(p_zip,
+	const int open_err = zipOpenNewFileInZip4_64(p_zip,
 			path.utf8().get_data(),
 			&zipfi,
 			nullptr,
@@ -144,15 +158,19 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 			1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 			zip64);
-	godot_zip_write_in_file(p_zip, data.ptr(), static_cast<uint64_t>(data.size()));
-	zipCloseFileInZip(p_zip);
+	ERR_FAIL_COND_V_MSG(open_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not add \"%s\" to the ZIP archive (minizip error %d).", path, open_err));
+	const int write_err = godot_zip_write_in_file(p_zip, data.ptr(), static_cast<uint64_t>(data.size()));
+	const int close_err = zipCloseFileInZip(p_zip);
+	ERR_FAIL_COND_V_MSG(write_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not write \"%s\" to the ZIP archive (minizip error %d).", path, write_err));
+	ERR_FAIL_COND_V_MSG(close_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not finish \"%s\" in the ZIP archive (minizip error %d).", path, close_err));
+	return OK;
 }
 
-void ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_base_path, zipFile p_zip) {
+Error ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_base_path, zipFile p_zip) {
 	Ref<DirAccess> dir = DirAccess::open(p_path);
 	if (dir.is_null()) {
 		WARN_PRINT("Unable to open directory for zipping: " + p_path);
-		return;
+		return OK;
 	}
 	dir->list_dir_begin();
 	String cur = dir->get_next();
@@ -163,7 +181,7 @@ void ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_base
 			// Skip
 		} else if (dir->current_is_dir()) {
 			String path = cs.trim_prefix(p_base_path) + "/";
-			zipOpenNewFileInZip4(p_zip,
+			const int open_err = zipOpenNewFileInZip4(p_zip,
 					path.utf8().get_data(),
 					nullptr,
 					nullptr,
@@ -181,11 +199,20 @@ void ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_base
 					0,
 					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 					1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-			zipCloseFileInZip(p_zip);
-			_zip_recursive(cs, p_base_path, p_zip);
+			ERR_FAIL_COND_V_MSG(open_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not add \"%s\" to the ZIP archive (minizip error %d).", path, open_err));
+			const int close_err = zipCloseFileInZip(p_zip);
+			ERR_FAIL_COND_V_MSG(close_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not finish \"%s\" in the ZIP archive (minizip error %d).", path, close_err));
+			const Error err = _zip_recursive(cs, p_base_path, p_zip);
+			if (err != OK) {
+				return err;
+			}
 		} else {
-			_zip_file(cs, p_base_path, p_zip);
+			const Error err = _zip_file(cs, p_base_path, p_zip);
+			if (err != OK) {
+				return err;
+			}
 		}
 		cur = dir->get_next();
 	}
+	return OK;
 }

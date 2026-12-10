@@ -2840,7 +2840,8 @@ void EditorNode::_dialog_action(String p_file) {
 		} break;
 
 		case PROJECT_PACK_AS_ZIP: {
-			ProjectZIPPacker::pack_project_zip(p_file);
+			const Error zip_err = ProjectZIPPacker::pack_project_zip(p_file);
+			ERR_FAIL_COND_MSG(zip_err != OK, vformat("Could not create the ZIP file at: %s (%s).", p_file, error_names[zip_err]));
 			{
 				Ref<FileAccess> f = FileAccess::open(p_file, FileAccess::READ);
 				ERR_FAIL_COND_MSG(f.is_null(), vformat("Unable to create ZIP file at: %s. Check for write permissions and whether you have enough disk space left.", p_file));

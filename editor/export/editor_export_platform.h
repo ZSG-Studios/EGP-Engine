@@ -202,7 +202,7 @@ protected:
 	String find_export_template(const String &p_template_file_name, String *r_err = nullptr) const;
 	Vector<String> gen_export_flags(BitField<EditorExportPlatform::DebugFlags> p_flags);
 
-	virtual void zip_folder_recursive(zipFile &p_zip, const String &p_root_path, const String &p_folder, const String &p_pkg_name);
+	virtual Error zip_folder_recursive(zipFile &p_zip, const String &p_root_path, const String &p_folder, const String &p_pkg_name);
 
 	Error _ssh_run_on_remote(const String &p_host, const String &p_port, const Vector<String> &p_ssh_args, const String &p_cmd_args, Array r_output = Array(), int p_port_fwd = -1) const {
 		String pipe;

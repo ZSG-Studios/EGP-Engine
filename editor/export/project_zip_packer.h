@@ -30,16 +30,20 @@
 
 #pragma once
 
+#include "core/error/error_list.h"
+
 class String;
 
 typedef void *zipFile;
 
 class ProjectZIPPacker {
-	static void _zip_file(const String &p_path, const String &p_base_path, zipFile p_zip);
-	static void _zip_recursive(const String &p_path, const String &p_base_path, zipFile p_zip);
+	static Error _zip_file(const String &p_path, const String &p_base_path, zipFile p_zip);
+	static Error _zip_recursive(const String &p_path, const String &p_base_path, zipFile p_zip);
+	// Closes p_zip; on p_err or a close error, removes the incomplete archive at p_path. Returns the first error.
+	static Error _finish_zip(zipFile p_zip, Error p_err, const String &p_path);
 
 public:
 	static String get_project_zip_safe_name();
-	static void pack_project_zip(const String &p_path);
-	static void pack_zip_absolute_path(const String &p_output_path, const String &p_source_absolute_path);
+	static Error pack_project_zip(const String &p_path);
+	static Error pack_zip_absolute_path(const String &p_output_path, const String &p_source_absolute_path);
 };
