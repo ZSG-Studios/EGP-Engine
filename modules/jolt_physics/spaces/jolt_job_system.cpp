@@ -148,6 +148,8 @@ void JoltJobSystem::QueueJobs(JPH::JobSystem::Job **p_jobs, JPH::uint p_job_coun
 
 void JoltJobSystem::FreeJob(JPH::JobSystem::Job *p_job) {
 	// Called by whichever thread drops the job's last reference, often a worker after the step.
+	// Jolt frees a job through the job system that made it, and only that system's free list may destroy it.
+	JPH_ASSERT(p_job->GetJobSystem() == this);
 	_push_completed(static_cast<Job *>(p_job));
 }
 
@@ -187,10 +189,18 @@ JoltJobSystem::~JoltJobSystem() {
 	// every job this system made before its free list and its completed list go away.
 	_reclaim_jobs();
 
-	while (live_jobs.load(std::memory_order_acquire) > 0) {
+	// Every job ran during a step (the step waits on its barrier), so only its last release, on a worker, can still be on
+	// its way. A job still unreleased after five seconds is held by a leaked JobHandle or barrier, which will not write to
+	// it: report the leak, which fails a test, instead of hanging shutdown.
+	constexpr uint64_t WAIT_LIMIT_USEC = 5000000;
+	uint64_t waited_usec = 0;
+	while (live_jobs.load(std::memory_order_acquire) > 0 && waited_usec < WAIT_LIMIT_USEC) {
 		OS::get_singleton()->delay_usec(100);
+		waited_usec += 100;
 		_reclaim_jobs();
 	}
+
+	ERR_FAIL_COND_MSG(live_jobs.load(std::memory_order_acquire) > 0, vformat("Jolt Physics job system destroyed with %d jobs never released: a JobHandle or barrier was leaked.", live_jobs.load(std::memory_order_acquire)));
 }
 
 void JoltJobSystem::pre_step() {
