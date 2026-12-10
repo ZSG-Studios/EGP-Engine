@@ -257,7 +257,7 @@ String OptimizedTranslation::_get_string(const Bucket::Elem &p_elem) const {
 	return String::utf8(uncomp.get_data(), len);
 }
 
-StringName OptimizedTranslation::get_message(const StringName &p_src_text, const StringName &p_context) const {
+StringName OptimizedTranslation::get_message(const StringName &p_src_text, const StringName &) const {
 	// p_context passed in is ignore. The use of context is not yet supported in OptimizedTranslation.
 
 	int htsize = hash_table.size();
@@ -322,7 +322,7 @@ Vector<String> OptimizedTranslation::get_translated_message_list() const {
 	return msgs;
 }
 
-StringName OptimizedTranslation::get_plural_message(const StringName &p_src_text, const StringName &p_plural_text, int p_n, const StringName &p_context) const {
+StringName OptimizedTranslation::get_plural_message(const StringName &p_src_text, const StringName &, int, const StringName &p_context) const {
 	// The use of plurals translation is not yet supported in OptimizedTranslation.
 	return get_message(p_src_text, p_context);
 }
@@ -332,7 +332,7 @@ Vector<String> OptimizedTranslation::_get_message_list() const {
 	return {};
 }
 
-void OptimizedTranslation::get_message_list(List<StringName> *r_messages) const {
+void OptimizedTranslation::get_message_list(List<StringName> *) const {
 	WARN_PRINT_ONCE("OptimizedTranslation does not store the message texts to be translated.");
 }
 

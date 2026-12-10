@@ -44,11 +44,11 @@
 
 #include <thirdparty/pcre2/src/pcre2.h>
 
-static void *_regex_malloc(PCRE2_SIZE p_size, void *p_user) {
+static void *_regex_malloc(PCRE2_SIZE p_size, void *) {
 	return memalloc(p_size);
 }
 
-static void _regex_free(void *p_ptr, void *p_user) {
+static void _regex_free(void *p_ptr, void *) {
 	if (p_ptr) {
 		memfree(p_ptr);
 	}
