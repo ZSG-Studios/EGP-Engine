@@ -1077,6 +1077,7 @@
 			<description>
 				Rounds [param x] to the nearest whole number, with halfway cases rounded away from 0.
 				A type-safe version of [method round], returning a [float].
+				[b]Note:[/b] In C#, [code]Mathf.Round[/code] rounds halfway cases to the nearest even number, like [code]Math.Round[/code]: [code]Mathf.Round(2.5f)[/code] returns [code]2[/code]. Use [code]MathF.Round(x, MidpointRounding.AwayFromZero)[/code] to round halfway cases away from 0.
 			</description>
 		</method>
 		<method name="roundi">
@@ -1085,6 +1086,7 @@
 			<description>
 				Rounds [param x] to the nearest whole number, with halfway cases rounded away from 0.
 				A type-safe version of [method round], returning an [int].
+				[b]Note:[/b] In C#, [code]Mathf.RoundToInt[/code] rounds halfway cases to the nearest even number, like [code]Math.Round[/code]: [code]Mathf.RoundToInt(2.5f)[/code] returns [code]2[/code]. Use [code](int)MathF.Round(x, MidpointRounding.AwayFromZero)[/code] to round halfway cases away from 0.
 			</description>
 		</method>
 		<method name="seed">
