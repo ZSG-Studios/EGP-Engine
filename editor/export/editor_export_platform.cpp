@@ -556,8 +556,9 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 
 	zipFile zip = (zipFile)zd->zip;
 
-	// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
-	const int zip64 = static_cast<uint64_t>(p_data.size()) >= 0xFFFFFFFF ? 1 : 0;
+	// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
+	// plain ZIP format.
+	const int zip64 = godot_zip_entry_zip64(static_cast<uint64_t>(p_data.size()));
 	zipOpenNewFileInZip64(zip,
 			path.utf8().get_data(),
 			nullptr,
@@ -2027,8 +2028,9 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 				return;
 			}
 
-			// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
-			const int zip64 = fa->get_length() >= 0xFFFFFFFF ? 1 : 0;
+			// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
+			// plain ZIP format.
+			const int zip64 = godot_zip_entry_zip64(fa->get_length());
 			zipOpenNewFileInZip4_64(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,

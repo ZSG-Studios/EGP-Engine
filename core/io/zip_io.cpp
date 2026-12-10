@@ -111,6 +111,18 @@ int godot_zip_write_in_file(zipFile p_zip_file, const uint8_t *p_data, uint64_t 
 	return ZIP_OK;
 }
 
+uint64_t godot_zip_deflate_bound(uint64_t p_size) {
+	// zlib's deflateBound_z() for its default parameters (w_bits 15, hash_bits = memLevel + 7 = 15), with no
+	// wrapper (raw deflate): about 0.03% plus 7 bytes.
+	static_assert(MAX_WBITS == 15 && DEF_MEM_LEVEL == 8, "The bound below holds for windowBits 15 and memLevel 8 only.");
+	const uint64_t bound = p_size + (p_size >> 12) + (p_size >> 14) + (p_size >> 25) + 7;
+	return bound < p_size ? UINT64_MAX : bound;
+}
+
+int godot_zip_entry_zip64(uint64_t p_size) {
+	return (p_size >= 0xFFFFFFFF || godot_zip_deflate_bound(p_size) >= 0xFFFFFFFF) ? 1 : 0;
+}
+
 //
 
 void *zipio_open(voidpf p_opaque, const void *p_fname, int p_mode) {

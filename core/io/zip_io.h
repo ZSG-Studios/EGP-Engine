@@ -48,6 +48,15 @@ int godot_unzip_read_current_file(unzFile p_zip_file, ZPOS64_T p_uncompressed_si
 // Write p_size bytes to the file open in p_zip_file, in chunks, so 4 GiB or more can be written at once
 // (zipWriteInFileInZip takes an unsigned int). Returns ZIP_OK or minizip's error.
 int godot_zip_write_in_file(zipFile p_zip_file, const uint8_t *p_data, uint64_t p_size);
+// The largest compressed size deflate can produce from p_size bytes, computed in 64 bits. It is zlib's
+// deflateBound for raw deflate with windowBits 15 and memLevel 8 (the -MAX_WBITS and DEF_MEM_LEVEL every
+// Godot ZIP writer passes, at any level and strategy), which covers deflate's stored-block overhead for
+// data that doesn't compress. zlib's own deflateBound returns a uLong, 32 bits on Windows.
+uint64_t godot_zip_deflate_bound(uint64_t p_size);
+// The zip64 argument for zipOpenNewFileInZip*_64 for a deflated entry of p_size bytes: 1 when its size or
+// its worst-case compressed size can reach 0xFFFFFFFF, which minizip can only record with Zip64 (with
+// zip64 = 0 it fails at zipCloseFileInZip), else 0, so smaller entries keep the plain ZIP format.
+int godot_zip_entry_zip64(uint64_t p_size);
 
 //
 

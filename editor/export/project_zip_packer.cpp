@@ -122,8 +122,9 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 	zipfi.internal_fa = 0;
 
 	String path = p_path.trim_prefix(p_base_path);
-	// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
-	const int zip64 = len >= 0xFFFFFFFF ? 1 : 0;
+	// Zip64 only when the entry or its worst-case deflated size can reach 4 GiB, so smaller entries keep the
+	// plain ZIP format.
+	const int zip64 = godot_zip_entry_zip64(len);
 	zipOpenNewFileInZip4_64(p_zip,
 			path.utf8().get_data(),
 			&zipfi,
