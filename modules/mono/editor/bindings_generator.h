@@ -64,6 +64,8 @@ class BindingsGenerator {
 		String proxy_name;
 		List<ConstantInterface> constants;
 		bool is_flags = false;
+		// The class reference entry of this enum, or null when the reference has none.
+		const DocData::EnumDoc *enum_doc = nullptr;
 
 		_FORCE_INLINE_ bool operator==(const EnumInterface &p_ienum) const {
 			return p_ienum.cname == cname;

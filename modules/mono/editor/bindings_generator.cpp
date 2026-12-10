@@ -129,6 +129,37 @@ const Vector<String> ignored_types = {};
 // Don't check against all C# reserved words, as many cases are GDScript-specific.
 const Vector<String> langword_check = { "true", "false", "null" };
 
+// Escapes text for use inside an XML doc comment.
+static String _xml_doc_escape(const String &p_text) {
+	return p_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+}
+
+// Builds a `/// <summary>` block in which every line starts with `p_indent`; the block has no
+// trailing newline. The text is `p_xml_summary` (class reference text already converted to XML),
+// or `p_fallback` (valid XML that says what the generated member is) when the reference has none,
+// so that every public generated member has a summary.
+static String _make_summary_block(const String &p_indent, const String &p_xml_summary, const String &p_fallback) {
+	Vector<String> lines;
+	if (!p_xml_summary.strip_edges().is_empty()) {
+		lines = p_xml_summary.split("\n");
+	} else {
+		lines.push_back(p_fallback);
+	}
+
+	String block = p_indent + "/// <summary>\n";
+	for (const String &line : lines) {
+		block += p_indent + "/// " + line + "\n";
+	}
+	return block + p_indent + "/// </summary>";
+}
+
+// Builds a `/// <param>` line for a generated parameter named `p_cs_name`; `@` is not part of
+// the tag's name attribute.
+static String _make_param_doc(const String &p_indent, const String &p_cs_name, const String &p_xml_text) {
+	String tag_name = p_cs_name.begins_with("@") ? p_cs_name.substr(1) : p_cs_name;
+	return p_indent + "/// <param name=\"" + tag_name + "\">" + p_xml_text + "</param>";
+}
+
 // The following properties currently need to be defined with `new` to avoid warnings. We treat
 // them as a special case instead of silencing the warnings altogether, to be warned if more
 // shadowing appears.
@@ -1646,22 +1677,14 @@ void BindingsGenerator::_generate_global_constants(StringBuilder &p_output) {
 	p_output.append("public static partial class " BINDINGS_GLOBAL_SCOPE_CLASS "\n" OPEN_BLOCK);
 
 	for (const ConstantInterface &iconstant : global_constants) {
+		String xml_summary;
 		if (iconstant.const_doc && iconstant.const_doc->description.size()) {
-			String xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), nullptr);
-			Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-			if (summary_lines.size()) {
-				p_output.append(MEMBER_BEGIN "/// <summary>\n");
-
-				for (int i = 0; i < summary_lines.size(); i++) {
-					p_output.append(INDENT1 "/// ");
-					p_output.append(summary_lines[i]);
-					p_output.append("\n");
-				}
-
-				p_output.append(INDENT1 "/// </summary>");
-			}
+			xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), nullptr);
 		}
+
+		p_output.append("\n");
+		p_output.append(_make_summary_block(INDENT1, xml_summary,
+				"The global engine constant <c>" + iconstant.name + "</c>, equal to " + itos(iconstant.value) + "."));
 
 		p_output.append(MEMBER_BEGIN "public const long ");
 		p_output.append(iconstant.proxy_name);
@@ -1699,6 +1722,18 @@ void BindingsGenerator::_generate_global_constants(StringBuilder &p_output) {
 
 		const String maybe_indent = !enum_in_static_class ? "" : INDENT1;
 
+		{
+			String xml_summary;
+			if (ienum.enum_doc && ienum.enum_doc->description.size()) {
+				xml_summary = bbcode_to_xml(fix_doc_description(ienum.enum_doc->description), nullptr);
+			}
+			String fallback = ienum.is_flags
+					? "Bit flags of the engine's global <c>" + String(ienum.cname) + "</c> bitfield; values can be combined with <c>|</c>."
+					: "Values of the engine's global <c>" + String(ienum.cname) + "</c> enumeration.";
+			p_output << "\n"
+					 << _make_summary_block(maybe_indent, xml_summary, fallback);
+		}
+
 		if (ienum.is_flags) {
 			p_output << "\n"
 					 << maybe_indent << "[System.Flags]";
@@ -1710,20 +1745,13 @@ void BindingsGenerator::_generate_global_constants(StringBuilder &p_output) {
 				 << maybe_indent << OPEN_BLOCK;
 
 		for (const ConstantInterface &iconstant : ienum.constants) {
+			String xml_summary;
 			if (iconstant.const_doc && iconstant.const_doc->description.size()) {
-				String xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), nullptr);
-				Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-				if (summary_lines.size()) {
-					p_output << maybe_indent << INDENT1 "/// <summary>\n";
-
-					for (int i = 0; i < summary_lines.size(); i++) {
-						p_output << maybe_indent << INDENT1 "/// " << summary_lines[i] << "\n";
-					}
-
-					p_output << maybe_indent << INDENT1 "/// </summary>\n";
-				}
+				xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), nullptr);
 			}
+			p_output << _make_summary_block(maybe_indent + INDENT1, xml_summary,
+								"The engine value <c>" + iconstant.name + "</c>, equal to " + itos(iconstant.value) + ".")
+					 << "\n";
 
 			p_output << maybe_indent << INDENT1
 					 << iconstant.proxy_name
@@ -2140,21 +2168,16 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 
 	const DocData::ClassDoc *class_doc = itype.class_doc;
 
-	if (class_doc && class_doc->description.size()) {
-		String xml_summary = bbcode_to_xml(fix_doc_description(class_doc->description), &itype);
-		Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-		if (summary_lines.size()) {
-			output.append("/// <summary>\n");
-
-			for (int i = 0; i < summary_lines.size(); i++) {
-				output.append("/// ");
-				output.append(summary_lines[i]);
-				output.append("\n");
-			}
-
-			output.append("/// </summary>\n");
+	{
+		String xml_summary;
+		if (class_doc && class_doc->description.size()) {
+			xml_summary = bbcode_to_xml(fix_doc_description(class_doc->description), &itype);
 		}
+		String fallback = itype.is_singleton
+				? "Static access to the engine singleton <c>" + itype.name + "</c>."
+				: "C# wrapper of the engine class <c>" + itype.name + "</c>.";
+		output.append(_make_summary_block("", xml_summary, fallback));
+		output.append("\n");
 	}
 
 	if (itype.is_deprecated) {
@@ -2202,21 +2225,14 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 	// Add constants
 
 	for (const ConstantInterface &iconstant : itype.constants) {
-		if (iconstant.const_doc && iconstant.const_doc->description.size()) {
-			String xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), &itype);
-			Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-			if (summary_lines.size()) {
-				output.append(MEMBER_BEGIN "/// <summary>\n");
-
-				for (int i = 0; i < summary_lines.size(); i++) {
-					output.append(INDENT1 "/// ");
-					output.append(summary_lines[i]);
-					output.append("\n");
-				}
-
-				output.append(INDENT1 "/// </summary>");
+		{
+			String xml_summary;
+			if (iconstant.const_doc && iconstant.const_doc->description.size()) {
+				xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), &itype);
 			}
+			output.append("\n");
+			output.append(_make_summary_block(INDENT1, xml_summary,
+					"The engine constant <c>" + itype.name + "." + iconstant.name + "</c>, equal to " + itos(iconstant.value) + "."));
 		}
 
 		if (iconstant.is_deprecated) {
@@ -2241,6 +2257,18 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 	for (const EnumInterface &ienum : itype.enums) {
 		ERR_FAIL_COND_V(ienum.constants.is_empty(), ERR_BUG);
 
+		{
+			String xml_summary;
+			if (ienum.enum_doc && ienum.enum_doc->description.size()) {
+				xml_summary = bbcode_to_xml(fix_doc_description(ienum.enum_doc->description), &itype);
+			}
+			String fallback = ienum.is_flags
+					? "Bit flags of the engine's <c>" + itype.name + "." + String(ienum.cname) + "</c> bitfield; values can be combined with <c>|</c>."
+					: "Values of the engine's <c>" + itype.name + "." + String(ienum.cname) + "</c> enumeration.";
+			output.append("\n");
+			output.append(_make_summary_block(INDENT1, xml_summary, fallback));
+		}
+
 		if (ienum.is_flags) {
 			output.append(MEMBER_BEGIN "[System.Flags]");
 		}
@@ -2252,21 +2280,14 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 
 		const ConstantInterface &last = ienum.constants.back()->get();
 		for (const ConstantInterface &iconstant : ienum.constants) {
-			if (iconstant.const_doc && iconstant.const_doc->description.size()) {
-				String xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), &itype);
-				Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-				if (summary_lines.size()) {
-					output.append(INDENT2 "/// <summary>\n");
-
-					for (int i = 0; i < summary_lines.size(); i++) {
-						output.append(INDENT2 "/// ");
-						output.append(summary_lines[i]);
-						output.append("\n");
-					}
-
-					output.append(INDENT2 "/// </summary>\n");
+			{
+				String xml_summary;
+				if (iconstant.const_doc && iconstant.const_doc->description.size()) {
+					xml_summary = bbcode_to_xml(fix_doc_description(iconstant.const_doc->description), &itype);
 				}
+				output.append(_make_summary_block(INDENT2, xml_summary,
+						"The engine value <c>" + itype.name + "." + iconstant.name + "</c>, equal to " + itos(iconstant.value) + "."));
+				output.append("\n");
 			}
 
 			if (iconstant.is_deprecated) {
@@ -2320,6 +2341,9 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 
 		output.append(MEMBER_BEGIN "private static " + instance_type_name + " singleton;\n");
 
+		output << "\n"
+			   << _make_summary_block(INDENT1, String(),
+						  "The engine's single <c>" + itype.name + "</c> object. It is fetched from the engine on first use and cached.");
 		output << MEMBER_BEGIN "public static " + instance_type_name + " " CS_PROPERTY_SINGLETON " =>\n"
 			   << INDENT2 "singleton \?\?= (" + instance_type_name + ")"
 			   << C_METHOD_ENGINE_GET_SINGLETON "(\"" << itype.name << "\");\n";
@@ -2344,6 +2368,11 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 		if (is_derived_type) {
 			// Add default constructor
 			if (itype.is_instantiable) {
+				output << "\n"
+					   << _make_summary_block(INDENT1, String(),
+								  itype.is_ref_counted
+										  ? "Creates a new engine <c>" + itype.name + "</c> object and this wrapper for it. The object is reference-counted: the engine frees it when no references to it remain."
+										  : "Creates a new engine <c>" + itype.name + "</c> object and this wrapper for it. The object is not reference-counted: free it with <c>Free()</c> (or <c>QueueFree()</c> for a node) when it is no longer needed.");
 				output << MEMBER_BEGIN "public " << itype.proxy_name << "() : this("
 					   << (itype.memory_own ? "true" : "false") << ")\n" OPEN_BLOCK_L1
 					   << INDENT2 "unsafe\n" INDENT2 OPEN_BLOCK
@@ -2734,21 +2763,15 @@ Error BindingsGenerator::_generate_cs_property(const BindingsGenerator::TypeInte
 						"' from the editor API. Core API cannot have dependencies on the editor API.");
 	}
 
-	if (p_iprop.prop_doc && p_iprop.prop_doc->description.size()) {
-		String xml_summary = bbcode_to_xml(fix_doc_description(p_iprop.prop_doc->description), &p_itype);
-		Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-		if (summary_lines.size()) {
-			p_output.append(MEMBER_BEGIN "/// <summary>\n");
-
-			for (int i = 0; i < summary_lines.size(); i++) {
-				p_output.append(INDENT1 "/// ");
-				p_output.append(summary_lines[i]);
-				p_output.append("\n");
-			}
-
-			p_output.append(INDENT1 "/// </summary>");
+	{
+		String xml_summary;
+		if (p_iprop.prop_doc && p_iprop.prop_doc->description.size()) {
+			xml_summary = bbcode_to_xml(fix_doc_description(p_iprop.prop_doc->description), &p_itype);
 		}
+		String access = getter && setter ? "Gets or sets" : (getter ? "Gets" : "Sets");
+		p_output.append("\n");
+		p_output.append(_make_summary_block(INDENT1, xml_summary,
+				access + " the engine property <c>" + p_itype.name + "." + String(p_iprop.cname) + "</c>."));
 	}
 
 	if (p_iprop.is_deprecated) {
@@ -2890,7 +2913,7 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 		icall_params += ", " + sformat(p_itype.cs_in_expr, self_reference);
 	}
 
-	StringBuilder default_args_doc;
+	StringBuilder params_doc;
 
 	// Retrieve information from the arguments
 	const ArgumentInterface &first = p_imethod.arguments.front()->get();
@@ -2994,13 +3017,21 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 				icall_params += sformat(arg_type->cs_in_expr, arg_or_defval_local, arg_type->c_type);
 			}
 
-			// Apparently the name attribute must not include the @
-			String param_tag_name = iarg.name.begins_with("@") ? iarg.name.substr(1) : iarg.name;
 			// Escape < and > in the attribute default value
 			String param_def_arg = def_arg.replacen("<", "&lt;").replacen(">", "&gt;");
 
-			default_args_doc.append(MEMBER_BEGIN "/// <param name=\"" + param_tag_name + "\">If the parameter is null, then the default value is <c>" + param_def_arg + "</c>.</param>");
+			params_doc.append("\n");
+			params_doc.append(_make_param_doc(INDENT1, iarg.name,
+					"Argument of type <c>" + _xml_doc_escape(arg_cs_type) + "</c>, passed to the engine. If the parameter is null, then the default value is <c>" + param_def_arg + "</c>."));
 		} else {
+			String arg_doc_type = use_span_for_arg ? arg_type->c_type_in : arg_cs_type;
+			String text = "Argument of type <c>" + _xml_doc_escape(arg_doc_type) + "</c>, passed to the engine.";
+			if (iarg.default_argument.size() && !p_use_span && !p_imethod.is_compat) {
+				text += " When omitted, it is <c>" + _xml_doc_escape(sformat(iarg.default_argument, arg_type->cs_type)) + "</c>.";
+			}
+			params_doc.append("\n");
+			params_doc.append(_make_param_doc(INDENT1, iarg.name, text));
+
 			if (arg_type->cs_in.size()) {
 				cs_in_statements << sformat(arg_type->cs_in, arg_type->c_type, iarg.name,
 						String(), String(), String(), INDENT2);
@@ -3038,25 +3069,22 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 					 << ");\n";
 		}
 
-		if (p_imethod.method_doc && p_imethod.method_doc->description.size()) {
-			String xml_summary = bbcode_to_xml(fix_doc_description(p_imethod.method_doc->description), &p_itype);
-			Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-			if (summary_lines.size()) {
-				p_output.append(MEMBER_BEGIN "/// <summary>\n");
-
-				for (int i = 0; i < summary_lines.size(); i++) {
-					p_output.append(INDENT1 "/// ");
-					p_output.append(summary_lines[i]);
-					p_output.append("\n");
-				}
-
-				p_output.append(INDENT1 "/// </summary>");
+		{
+			String xml_summary;
+			if (p_imethod.method_doc && p_imethod.method_doc->description.size()) {
+				xml_summary = bbcode_to_xml(fix_doc_description(p_imethod.method_doc->description), &p_itype);
 			}
+			String engine_method = "<c>" + p_itype.name + "." + p_imethod.name + "</c>";
+			String fallback = p_imethod.is_virtual
+					? "Virtual method that the engine calls as " + engine_method + "; override it to provide the behavior. This implementation does nothing" + String(return_type->cname == name_cache.type_void ? "." : " and returns the default value.")
+					: "Calls the engine method " + engine_method + ".";
+			p_output.append("\n");
+			p_output.append(_make_summary_block(INDENT1, xml_summary, fallback));
 		}
 
-		if (default_args_doc.get_string_length()) {
-			p_output.append(default_args_doc.as_string());
+		// Every parameter gets a <param> tag (CS1573 requires all of them once one exists).
+		if (params_doc.get_string_length()) {
+			p_output.append(params_doc.as_string());
 		}
 
 		if (p_imethod.is_deprecated) {
@@ -3161,6 +3189,7 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 
 Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterface &p_itype, const BindingsGenerator::SignalInterface &p_isignal, StringBuilder &p_output) {
 	String arguments_sig;
+	StringBuilder params_doc;
 
 	// Retrieve information from the arguments
 	const ArgumentInterface &first = p_isignal.arguments.front()->get();
@@ -3188,6 +3217,11 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 		arguments_sig += arg_cs_type;
 		arguments_sig += " ";
 		arguments_sig += iarg.name;
+
+		// The handler and the emitting method take the same parameters, so they share these tags.
+		params_doc.append("\n");
+		params_doc.append(_make_param_doc(INDENT1, iarg.name,
+				"Signal argument of type <c>" + _xml_doc_escape(arg_cs_type) + "</c>, in the position the engine emits it."));
 	}
 
 	// Generate signal
@@ -3206,6 +3240,7 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 			p_output.append("<see cref=\"" BINDINGS_NAMESPACE "." + p_itype.proxy_name + "\"/>");
 			p_output.append(" class.\n");
 			p_output.append(INDENT1 "/// </summary>");
+			p_output.append(params_doc.as_string());
 
 			// Generate delegate
 			if (p_isignal.is_deprecated) {
@@ -3257,21 +3292,14 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 					 << INDENT1 "}\n";
 		}
 
-		if (p_isignal.method_doc && p_isignal.method_doc->description.size()) {
-			String xml_summary = bbcode_to_xml(fix_doc_description(p_isignal.method_doc->description), &p_itype, true);
-			Vector<String> summary_lines = xml_summary.length() ? xml_summary.split("\n") : Vector<String>();
-
-			if (summary_lines.size()) {
-				p_output.append(MEMBER_BEGIN "/// <summary>\n");
-
-				for (int i = 0; i < summary_lines.size(); i++) {
-					p_output.append(INDENT1 "/// ");
-					p_output.append(summary_lines[i]);
-					p_output.append("\n");
-				}
-
-				p_output.append(INDENT1 "/// </summary>");
+		{
+			String xml_summary;
+			if (p_isignal.method_doc && p_isignal.method_doc->description.size()) {
+				xml_summary = bbcode_to_xml(fix_doc_description(p_isignal.method_doc->description), &p_itype, true);
 			}
+			p_output.append("\n");
+			p_output.append(_make_summary_block(INDENT1, xml_summary,
+					"Raised when the engine emits the <c>" + p_itype.name + "." + p_isignal.name + "</c> signal."));
 		}
 
 		// TODO:
@@ -3333,6 +3361,10 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 
 		// Generate EmitSignal{EventName} method to raise the event.
 		if (!p_itype.is_singleton) {
+			p_output.append("\n");
+			p_output.append(_make_summary_block(INDENT1, String(),
+					"Emits the <c>" + p_isignal.name + "</c> signal from this object, which calls every handler connected to the <c>" + p_isignal.proxy_name + "</c> event and to the signal."));
+			p_output.append(params_doc.as_string());
 			if (p_isignal.is_deprecated) {
 				p_output.append(MEMBER_BEGIN "[Obsolete(\"");
 				p_output.append(bbcode_to_text(p_isignal.deprecation_message, &p_itype));
@@ -4361,6 +4393,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				enum_proxy_cname = StringName(enum_proxy_name);
 			}
 			EnumInterface ienum(enum_proxy_cname, enum_proxy_name, kv.value.payload.enum_info->is_bitfield);
+			ienum.enum_doc = itype.class_doc->enums.getptr(String(kv.key));
 			for (const KeyValue<StringName, int64_t> &kv_case : kv.value.payload.enum_info->values) {
 				String constant_name = kv_case.key.string();
 				constants.erase(kv_case.key);
@@ -5094,6 +5127,7 @@ void BindingsGenerator::_populate_global_constants() {
 
 			if (enum_name != StringName()) {
 				EnumInterface ienum(enum_name, pascal_to_pascal_case(enum_name.string()), CoreConstants::is_global_constant_bitfield(i));
+				ienum.enum_doc = global_scope_doc.enums.getptr(String(enum_name));
 				List<EnumInterface>::Element *enum_match = global_enums.find(ienum);
 				if (enum_match) {
 					enum_match->get().constants.push_back(iconstant);
