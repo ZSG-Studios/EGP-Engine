@@ -744,28 +744,6 @@ Files extracted from upstream repository:
 - `LICENSE.md`
 
 
-## mingw-std-threads
-
-- Upstream: https://github.com/meganz/mingw-std-threads
-- Version: git (c931bac289dd431f1dd30fc4a5d1a7be36668073, 2023)
-- License: BSD-2-clause
-
-Files extracted from upstream repository:
-
-- `LICENSE`
-- `mingw.condition_variable.h`
-- `mingw.invoke.h`
-- `mingw.mutex.h`
-- `mingw.shared_mutex.h`
-- `mingw.thread.h`
-
-Patches:
-
-- `0001-disable-exceptions.patch` ([GH-85039](https://github.com/godotengine/godot/pull/85039))
-- `0002-clang-std-replacements-leak.patch` ([GH-85208](https://github.com/godotengine/godot/pull/85208))
-- `0003-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
-
-
 ## minizip
 
 - Upstream: https://github.com/madler/zlib

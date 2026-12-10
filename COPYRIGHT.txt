@@ -362,11 +362,6 @@ Comment: meshoptimizer
 Copyright: 2016-2026, Arseny Kapoulkine
 License: Expat
 
-Files: thirdparty/mingw-std-threads/*
-Comment: mingw-std-threads
-Copyright: 2016, Mega Limited
-License: BSD-2-clause
-
 Files: thirdparty/minizip/*
 Comment: MiniZip
 Copyright: 1998-2026, Gilles Vollant
