@@ -1,0 +1,82 @@
+diff --git a/thirdparty/graphite/src/Collider.cpp b/thirdparty/graphite/src/Collider.cpp
+index ca36d4550..0cd64df06 100644
+--- a/thirdparty/graphite/src/Collider.cpp
++++ b/thirdparty/graphite/src/Collider.cpp
+@@ -580,7 +580,7 @@ Position ShiftCollider::resolve(GR_MAYBE_UNUSED Segment *seg, bool &isCol, GR_MA
+             case 2 :	// sum (negatively-sloped diagonals)
+                 tbase = _currOffset.x + _currOffset.y;
+                 break;
+-            case 3 :	// diff (positively-sloped diagonals)
++            default :	// 3: diff (positively-sloped diagonals); the loop runs i = 0..3
+                 tbase = _currOffset.x - _currOffset.y;
+                 break;
+         }
+diff --git a/thirdparty/graphite/src/Face.cpp b/thirdparty/graphite/src/Face.cpp
+index 4dd5a780c..6a2769d87 100644
+--- a/thirdparty/graphite/src/Face.cpp
++++ b/thirdparty/graphite/src/Face.cpp
+@@ -194,14 +194,12 @@ void Face::setLogger(FILE * log_file GR_MAYBE_UNUSED)
+ #endif
+ }
+ 
+-const Silf *Face::chooseSilf(uint32 script) const
++const Silf *Face::chooseSilf([[maybe_unused]] uint32 script) const
+ {
+     if (m_numSilf == 0)
+         return NULL;
+-    else if (m_numSilf == 1 || script == 0)
+-        return m_silfs;
+-    else // do more work here
+-        return m_silfs;
++    // The first Silf serves every script for now (upstream: "do more work here").
++    return m_silfs;
+ }
+ 
+ uint16 Face::findPseudo(uint32 uid) const
+diff --git a/thirdparty/graphite/src/Slot.cpp b/thirdparty/graphite/src/Slot.cpp
+index 040e90d10..baec2815f 100644
+--- a/thirdparty/graphite/src/Slot.cpp
++++ b/thirdparty/graphite/src/Slot.cpp
+@@ -52,7 +52,9 @@ void Slot::set(const Slot & orig, int charOffset, size_t sizeAttr, size_t justLe
+     if (m_userAttr && orig.m_userAttr)
+         memcpy(m_userAttr, orig.m_userAttr, sizeAttr * sizeof(*m_userAttr));
+     if (m_justs && orig.m_justs)
+-        memcpy(m_justs, orig.m_justs, SlotJustify::size_of(justLevels));
++        // SlotJustify is a variable-length record (size_of) that forbids copying by assignment;
++        // it is copied as raw bytes into raw storage.
++        memcpy(static_cast<void *>(m_justs), orig.m_justs, SlotJustify::size_of(justLevels));
+ }
+ 
+ void Slot::update(int /*numGrSlots*/, int numCharInfo, Position &relpos)
+diff --git a/thirdparty/graphite/src/inc/List.h b/thirdparty/graphite/src/inc/List.h
+index 3a36c17a7..c3aa5f0e6 100644
+--- a/thirdparty/graphite/src/inc/List.h
++++ b/thirdparty/graphite/src/inc/List.h
+@@ -84,7 +84,8 @@ void Vector<T>::reserve(size_t n)
+         const ptrdiff_t sz = size();
+         size_t requested;
+         if (checked_mul(n,sizeof(T), requested))  std::abort();
+-        m_first = static_cast<T*>(realloc(m_first, requested));
++        // Elements are relocated bitwise (graphite's Vector requires relocatable T); the storage is raw.
++        m_first = static_cast<T*>(realloc(static_cast<void *>(m_first), requested));
+         if (!m_first)   std::abort();
+         m_last  = m_first + sz;
+         m_end   = m_first + n;
+@@ -108,7 +109,7 @@ typename Vector<T>::iterator Vector<T>::_insert_default(iterator p, size_t n)
+     reserve(((size() + n + 7) >> 3) << 3);
+     p = begin() + i;
+     // Move tail if there is one
+-    if (p != end()) memmove(p + n, p, distance(p,end())*sizeof(T));
++    if (p != end()) memmove(static_cast<void *>(p + n), static_cast<const void *>(p), distance(p,end())*sizeof(T));
+     m_last += n;
+     return p;
+ }
+@@ -137,7 +138,7 @@ typename Vector<T>::iterator Vector<T>::erase(iterator first, iterator last)
+ {
+     for (iterator e = first; e != last; ++e) e->~T();
+     const size_t sz = distance(first, last);
+-    if (m_last != last) memmove(first, last, distance(last,end())*sizeof(T));
++    if (m_last != last) memmove(static_cast<void *>(first), static_cast<const void *>(last), distance(last,end())*sizeof(T));
+     m_last -= sz;
+     return first;
+ }

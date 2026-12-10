@@ -52,7 +52,9 @@ void Slot::set(const Slot & orig, int charOffset, size_t sizeAttr, size_t justLe
     if (m_userAttr && orig.m_userAttr)
         memcpy(m_userAttr, orig.m_userAttr, sizeAttr * sizeof(*m_userAttr));
     if (m_justs && orig.m_justs)
-        memcpy(m_justs, orig.m_justs, SlotJustify::size_of(justLevels));
+        // SlotJustify is a variable-length record (size_of) that forbids copying by assignment;
+        // it is copied as raw bytes into raw storage.
+        memcpy(static_cast<void *>(m_justs), orig.m_justs, SlotJustify::size_of(justLevels));
 }
 
 void Slot::update(int /*numGrSlots*/, int numCharInfo, Position &relpos)

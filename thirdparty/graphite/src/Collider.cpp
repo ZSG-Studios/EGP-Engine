@@ -580,7 +580,7 @@ Position ShiftCollider::resolve(GR_MAYBE_UNUSED Segment *seg, bool &isCol, GR_MA
             case 2 :	// sum (negatively-sloped diagonals)
                 tbase = _currOffset.x + _currOffset.y;
                 break;
-            case 3 :	// diff (positively-sloped diagonals)
+            default :	// 3: diff (positively-sloped diagonals); the loop runs i = 0..3
                 tbase = _currOffset.x - _currOffset.y;
                 break;
         }

@@ -194,14 +194,12 @@ void Face::setLogger(FILE * log_file GR_MAYBE_UNUSED)
 #endif
 }
 
-const Silf *Face::chooseSilf(uint32 script) const
+const Silf *Face::chooseSilf([[maybe_unused]] uint32 script) const
 {
     if (m_numSilf == 0)
         return NULL;
-    else if (m_numSilf == 1 || script == 0)
-        return m_silfs;
-    else // do more work here
-        return m_silfs;
+    // The first Silf serves every script for now (upstream: "do more work here").
+    return m_silfs;
 }
 
 uint16 Face::findPseudo(uint32 uid) const

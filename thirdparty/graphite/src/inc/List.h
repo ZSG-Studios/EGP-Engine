@@ -84,7 +84,8 @@ void Vector<T>::reserve(size_t n)
         const ptrdiff_t sz = size();
         size_t requested;
         if (checked_mul(n,sizeof(T), requested))  std::abort();
-        m_first = static_cast<T*>(realloc(m_first, requested));
+        // Elements are relocated bitwise (graphite's Vector requires relocatable T); the storage is raw.
+        m_first = static_cast<T*>(realloc(static_cast<void *>(m_first), requested));
         if (!m_first)   std::abort();
         m_last  = m_first + sz;
         m_end   = m_first + n;
@@ -108,7 +109,7 @@ typename Vector<T>::iterator Vector<T>::_insert_default(iterator p, size_t n)
     reserve(((size() + n + 7) >> 3) << 3);
     p = begin() + i;
     // Move tail if there is one
-    if (p != end()) memmove(p + n, p, distance(p,end())*sizeof(T));
+    if (p != end()) memmove(static_cast<void *>(p + n), static_cast<const void *>(p), distance(p,end())*sizeof(T));
     m_last += n;
     return p;
 }
@@ -137,7 +138,7 @@ typename Vector<T>::iterator Vector<T>::erase(iterator first, iterator last)
 {
     for (iterator e = first; e != last; ++e) e->~T();
     const size_t sz = distance(first, last);
-    if (m_last != last) memmove(first, last, distance(last,end())*sizeof(T));
+    if (m_last != last) memmove(static_cast<void *>(first), static_cast<const void *>(last), distance(last,end())*sizeof(T));
     m_last -= sz;
     return first;
 }

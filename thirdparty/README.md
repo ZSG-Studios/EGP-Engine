@@ -398,6 +398,9 @@ Files extracted from upstream source:
 - The `src` folder (minus `CMakeLists.txt` and `files.mk`)
 - `COPYING`
 
+Patches:
+
+- `0001-warning-set-fixes.patch` (EGP: GCC warning set, see the commit)
 
 ## grisu2
 
