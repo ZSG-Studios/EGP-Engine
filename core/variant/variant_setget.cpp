@@ -538,7 +538,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 		static uint32_t get_index_usage() { \
 			return GetTypeInfo<m_elem_type>::get_class_info().usage; \
 		} \
-		static uint64_t get_indexed_size(const Variant *p_base) { \
+		static uint64_t get_indexed_size(const Variant *) { \
 			return m_max; \
 		} \
 	};
@@ -594,7 +594,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 		static uint32_t get_index_usage() { \
 			return GetTypeInfo<m_elem_type>::get_class_info().usage; \
 		} \
-		static uint64_t get_indexed_size(const Variant *p_base) { \
+		static uint64_t get_indexed_size(const Variant *) { \
 			return m_max; \
 		} \
 	};
@@ -650,7 +650,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 		static uint32_t get_index_usage() { \
 			return GetTypeInfo<m_elem_type>::get_class_info().usage; \
 		} \
-		static uint64_t get_indexed_size(const Variant *p_base) { \
+		static uint64_t get_indexed_size(const Variant *) { \
 			return m_max; \
 		} \
 	};
@@ -723,7 +723,7 @@ struct VariantIndexedSetGet_Array {
 	}
 	static Variant::Type get_index_type() { return Variant::NIL; }
 	static uint32_t get_index_usage() { return PROPERTY_USAGE_NIL_IS_VARIANT; }
-	static uint64_t get_indexed_size(const Variant *p_base) { return 0; }
+	static uint64_t get_indexed_size(const Variant *) { return 0; }
 };
 
 struct VariantIndexedSetGet_Dictionary {

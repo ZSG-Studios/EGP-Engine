@@ -1203,17 +1203,17 @@ static _FORCE_INLINE_ void ptr_call_helperr(R (*p_func)(P...), void *r_ret, cons
 }
 
 template <typename R, typename... P>
-static _FORCE_INLINE_ int get_arg_count_helperr(R (*p_func)(P...)) {
+static _FORCE_INLINE_ int get_arg_count_helperr(R (*)(P...)) {
 	return sizeof...(P);
 }
 
 template <typename R, typename... P>
-static _FORCE_INLINE_ Variant::Type get_arg_type_helperr(R (*p_func)(P...), int p_arg) {
+static _FORCE_INLINE_ Variant::Type get_arg_type_helperr(R (*)(P...), int p_arg) {
 	return call_get_argument_type<P...>(p_arg);
 }
 
 template <typename R, typename... P>
-static _FORCE_INLINE_ Variant::Type get_ret_type_helperr(R (*p_func)(P...)) {
+static _FORCE_INLINE_ Variant::Type get_ret_type_helperr(R (*)(P...)) {
 	return GetTypeInfo<R>::VARIANT_TYPE;
 }
 
@@ -1255,30 +1255,30 @@ static _FORCE_INLINE_ void ptr_call_helper(void (*p_func)(P...), const void **p_
 }
 
 template <typename... P>
-static _FORCE_INLINE_ int get_arg_count_helper(void (*p_func)(P...)) {
+static _FORCE_INLINE_ int get_arg_count_helper(void (*)(P...)) {
 	return sizeof...(P);
 }
 
 template <typename... P>
-static _FORCE_INLINE_ Variant::Type get_arg_type_helper(void (*p_func)(P...), int p_arg) {
+static _FORCE_INLINE_ Variant::Type get_arg_type_helper(void (*)(P...), int p_arg) {
 	return call_get_argument_type<P...>(p_arg);
 }
 
 template <typename... P>
-static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
+static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*)(P...)) {
 	return Variant::NIL;
 }
 
 #define FUNCBINDR(m_func, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *r_ret, const Variant **p_args, int, Callable::CallError &r_error) { \
 			call_helperr(VariantUtilityFunctions::m_func, r_ret, p_args, r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *r_ret, const Variant **p_args, int) { \
 			validated_call_helperr(VariantUtilityFunctions::m_func, r_ret, p_args); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *r_ret, const void **p_args, int) { \
 			ptr_call_helperr(VariantUtilityFunctions::m_func, r_ret, p_args); \
 		} \
 		static int get_argument_count() { \
@@ -1305,22 +1305,22 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 #define FUNCBINDVR(m_func, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *r_ret, const Variant **p_args, int, Callable::CallError &r_error) { \
 			r_error.error = Callable::CallError::CALL_OK; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *r_ret, const Variant **p_args, int) { \
 			Callable::CallError ce; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], ce); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *r_ret, const void **p_args, int) { \
 			Callable::CallError ce; \
 			PtrToArg<Variant>::encode(VariantUtilityFunctions::m_func(PtrToArg<Variant>::convert(p_args[0]), ce), r_ret); \
 		} \
 		static int get_argument_count() { \
 			return 1; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1341,15 +1341,15 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 #define FUNCBINDVR2(m_func, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *r_ret, const Variant **p_args, int, Callable::CallError &r_error) { \
 			r_error.error = Callable::CallError::CALL_OK; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], *p_args[1], r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *r_ret, const Variant **p_args, int) { \
 			Callable::CallError ce; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], *p_args[1], ce); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *r_ret, const void **p_args, int) { \
 			Callable::CallError ce; \
 			Variant r; \
 			r = VariantUtilityFunctions::m_func(PtrToArg<Variant>::convert(p_args[0]), PtrToArg<Variant>::convert(p_args[1]), ce); \
@@ -1358,7 +1358,7 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 		static int get_argument_count() { \
 			return 2; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1379,15 +1379,15 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 #define FUNCBINDVR3(m_func, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *r_ret, const Variant **p_args, int, Callable::CallError &r_error) { \
 			r_error.error = Callable::CallError::CALL_OK; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], *p_args[1], *p_args[2], r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *r_ret, const Variant **p_args, int) { \
 			Callable::CallError ce; \
 			*r_ret = VariantUtilityFunctions::m_func(*p_args[0], *p_args[1], *p_args[2], ce); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *r_ret, const void **p_args, int) { \
 			Callable::CallError ce; \
 			Variant r; \
 			r = VariantUtilityFunctions::m_func(PtrToArg<Variant>::convert(p_args[0]), PtrToArg<Variant>::convert(p_args[1]), PtrToArg<Variant>::convert(p_args[2]), ce); \
@@ -1396,7 +1396,7 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 		static int get_argument_count() { \
 			return 3; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1441,7 +1441,7 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 		static int get_argument_count() { \
 			return 2; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1486,7 +1486,7 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 		static int get_argument_count() { \
 			return 1; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1507,15 +1507,15 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 #define FUNCBINDVARARGV_CNAME(m_func, m_func_cname, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
 			r_error.error = Callable::CallError::CALL_OK; \
 			VariantUtilityFunctions::m_func_cname(p_args, p_argcount, r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *, const Variant **p_args, int p_argcount) { \
 			Callable::CallError c; \
 			VariantUtilityFunctions::m_func_cname(p_args, p_argcount, c); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *, const void **p_args, int p_argcount) { \
 			Vector<Variant> args; \
 			for (int i = 0; i < p_argcount; i++) { \
 				args.push_back(PtrToArg<Variant>::convert(p_args[i])); \
@@ -1530,7 +1530,7 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 		static int get_argument_count() { \
 			return 1; \
 		} \
-		static Variant::Type get_argument_type(int p_arg) { \
+		static Variant::Type get_argument_type(int) { \
 			return Variant::NIL; \
 		} \
 		static Variant::Type get_return_type() { \
@@ -1553,13 +1553,13 @@ static _FORCE_INLINE_ Variant::Type get_ret_type_helper(void (*p_func)(P...)) {
 #define FUNCBIND(m_func, m_args, m_category) \
 	class Func_##m_func { \
 	public: \
-		static void call(Variant *r_ret, const Variant **p_args, int p_argcount, Callable::CallError &r_error) { \
+		static void call(Variant *, const Variant **p_args, int, Callable::CallError &r_error) { \
 			call_helper(VariantUtilityFunctions::m_func, p_args, r_error); \
 		} \
-		static void validated_call(Variant *r_ret, const Variant **p_args, int p_argcount) { \
+		static void validated_call(Variant *, const Variant **p_args, int) { \
 			validated_call_helper(VariantUtilityFunctions::m_func, p_args); \
 		} \
-		static void ptrcall(void *r_ret, const void **p_args, int p_argcount) { \
+		static void ptrcall(void *, const void **p_args, int) { \
 			ptr_call_helper(VariantUtilityFunctions::m_func, p_args); \
 		} \
 		static int get_argument_count() { \

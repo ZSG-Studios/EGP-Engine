@@ -3525,7 +3525,7 @@ void Variant::_variant_call_error(const String &p_method, Callable::CallError &r
 	}
 }
 
-void Variant::construct_from_string(const String &p_string, Variant &r_value, ObjectConstruct p_obj_construct, void *p_construct_ud) {
+void Variant::construct_from_string(const String &, Variant &r_value, ObjectConstruct, void *) {
 	r_value = Variant();
 }
 

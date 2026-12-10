@@ -976,7 +976,7 @@ struct VariantTypeAdjust {
 
 template <>
 struct VariantTypeAdjust<Variant> {
-	_FORCE_INLINE_ static void adjust(Variant *r_ret) {
+	_FORCE_INLINE_ static void adjust([[maybe_unused]] Variant *r_ret) {
 		// Do nothing for variant.
 	}
 };

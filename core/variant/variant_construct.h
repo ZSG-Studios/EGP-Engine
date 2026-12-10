@@ -176,7 +176,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::OBJECT;
 	}
 
@@ -199,12 +199,12 @@ public:
 		VariantInternal::object_reset_data(&r_ret);
 	}
 
-	static inline void validated_construct(Variant *r_ret, const Variant **p_args) {
+	static inline void validated_construct(Variant *r_ret, [[maybe_unused]] const Variant **p_args) {
 		VariantInternal::clear(r_ret);
 		VariantTypeChanger<Object *>::change(r_ret);
 		VariantInternal::object_reset_data(r_ret);
 	}
-	static void ptr_construct(void *p_base, const void **p_args) {
+	static void ptr_construct(void *p_base, [[maybe_unused]] const void **p_args) {
 		PtrConstruct<Object *>::construct(nullptr, p_base);
 	}
 
@@ -212,7 +212,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::NIL;
 	}
 
@@ -270,7 +270,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::STRING;
 	}
 
@@ -624,7 +624,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return GetTypeInfo<T>::VARIANT_TYPE;
 	}
 
@@ -683,7 +683,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::ARRAY;
 	}
 
@@ -706,10 +706,10 @@ public:
 		VariantInternal::clear(&r_ret);
 	}
 
-	static inline void validated_construct(Variant *r_ret, const Variant **p_args) {
+	static inline void validated_construct(Variant *r_ret, [[maybe_unused]] const Variant **p_args) {
 		VariantInternal::clear(r_ret);
 	}
-	static void ptr_construct(void *p_base, const void **p_args) {
+	static void ptr_construct(void *p_base, [[maybe_unused]] const void **p_args) {
 		PtrConstruct<Variant>::construct(Variant(), p_base);
 	}
 
@@ -717,7 +717,7 @@ public:
 		return 1;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::NIL;
 	}
 
@@ -729,15 +729,15 @@ public:
 template <typename T>
 class VariantConstructNoArgs {
 public:
-	static void construct(Variant &r_ret, const Variant **p_args, Callable::CallError &r_error) {
+	static void construct(Variant &r_ret, [[maybe_unused]] const Variant **p_args, Callable::CallError &r_error) {
 		VariantTypeChanger<T>::change_and_reset(&r_ret);
 		r_error.error = Callable::CallError::CALL_OK;
 	}
 
-	static inline void validated_construct(Variant *r_ret, const Variant **p_args) {
+	static inline void validated_construct(Variant *r_ret, [[maybe_unused]] const Variant **p_args) {
 		VariantTypeChanger<T>::change_and_reset(r_ret);
 	}
-	static void ptr_construct(void *p_base, const void **p_args) {
+	static void ptr_construct(void *p_base, [[maybe_unused]] const void **p_args) {
 		PtrConstruct<T>::construct(T(), p_base);
 	}
 
@@ -745,7 +745,7 @@ public:
 		return 0;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::NIL;
 	}
 
@@ -756,15 +756,15 @@ public:
 
 class VariantConstructNoArgsNil {
 public:
-	static void construct(Variant &r_ret, const Variant **p_args, Callable::CallError &r_error) {
+	static void construct(Variant &r_ret, [[maybe_unused]] const Variant **p_args, Callable::CallError &r_error) {
 		VariantInternal::clear(&r_ret);
 		r_error.error = Callable::CallError::CALL_OK;
 	}
 
-	static inline void validated_construct(Variant *r_ret, const Variant **p_args) {
+	static inline void validated_construct(Variant *r_ret, [[maybe_unused]] const Variant **p_args) {
 		VariantInternal::clear(r_ret);
 	}
-	static void ptr_construct(void *p_base, const void **p_args) {
+	static void ptr_construct([[maybe_unused]] void *p_base, [[maybe_unused]] const void **p_args) {
 		ERR_FAIL_MSG("Cannot ptrcall nil constructor");
 	}
 
@@ -772,7 +772,7 @@ public:
 		return 0;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::NIL;
 	}
 
@@ -783,15 +783,15 @@ public:
 
 class VariantConstructNoArgsObject {
 public:
-	static void construct(Variant &r_ret, const Variant **p_args, Callable::CallError &r_error) {
+	static void construct(Variant &r_ret, [[maybe_unused]] const Variant **p_args, Callable::CallError &r_error) {
 		r_ret = (Object *)nullptr; // Must construct a TYPE_OBJECT containing nullptr.
 		r_error.error = Callable::CallError::CALL_OK;
 	}
 
-	static inline void validated_construct(Variant *r_ret, const Variant **p_args) {
+	static inline void validated_construct(Variant *r_ret, [[maybe_unused]] const Variant **p_args) {
 		*r_ret = (Object *)nullptr; // Must construct a TYPE_OBJECT containing nullptr.
 	}
-	static void ptr_construct(void *p_base, const void **p_args) {
+	static void ptr_construct(void *p_base, [[maybe_unused]] const void **p_args) {
 		PtrConstruct<Object *>::construct(nullptr, p_base);
 	}
 
@@ -799,7 +799,7 @@ public:
 		return 0;
 	}
 
-	static Variant::Type get_argument_type(int p_arg) {
+	static Variant::Type get_argument_type([[maybe_unused]] int p_arg) {
 		return Variant::NIL;
 	}
 

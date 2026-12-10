@@ -382,10 +382,10 @@ public:
 template <typename R, typename A>
 class OperatorEvaluatorNeg : public CommonEvaluate<OperatorEvaluatorNeg<R, A>> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<R>::get(r_ret) = -VariantInternalAccessor<A>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<R>::encode(-PtrToArg<A>::convert(p_left), r_ret);
 	}
 	using ReturnType = R;
@@ -394,10 +394,10 @@ public:
 template <typename R, typename A>
 class OperatorEvaluatorPos : public CommonEvaluate<OperatorEvaluatorPos<R, A>> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left), r_ret);
 	}
 	using ReturnType = R;
@@ -494,10 +494,10 @@ public:
 template <typename R, typename A>
 class OperatorEvaluatorBitNeg : public CommonEvaluate<OperatorEvaluatorBitNeg<R, A>> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<R>::get(r_ret) = ~VariantInternalAccessor<A>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<R>::encode(~PtrToArg<A>::convert(p_left), r_ret);
 	}
 	using ReturnType = R;
@@ -530,11 +530,11 @@ public:
 
 class OperatorEvaluatorEqualObjectNil : public CommonEvaluate<OperatorEvaluatorEqualObjectNil> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		const Object *a = p_left->get_validated_object();
 		VariantInternalAccessor<bool>::get(r_ret) = a == nullptr;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<Object *>::convert(p_left) == nullptr, r_ret);
 	}
 	using ReturnType = bool;
@@ -542,11 +542,11 @@ public:
 
 class OperatorEvaluatorEqualNilObject : public CommonEvaluate<OperatorEvaluatorEqualNilObject> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		const Object *b = p_right->get_validated_object();
 		VariantInternalAccessor<bool>::get(r_ret) = nullptr == b;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(nullptr == PtrToArg<Object *>::convert(p_right), r_ret);
 	}
 	using ReturnType = bool;
@@ -579,11 +579,11 @@ public:
 
 class OperatorEvaluatorNotEqualObjectNil : public CommonEvaluate<OperatorEvaluatorNotEqualObjectNil> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		Object *a = p_left->get_validated_object();
 		VariantInternalAccessor<bool>::get(r_ret) = a != nullptr;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<Object *>::convert(p_left) != nullptr, r_ret);
 	}
 	using ReturnType = bool;
@@ -591,11 +591,11 @@ public:
 
 class OperatorEvaluatorNotEqualNilObject : public CommonEvaluate<OperatorEvaluatorNotEqualNilObject> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		Object *b = p_right->get_validated_object();
 		VariantInternalAccessor<bool>::get(r_ret) = nullptr != b;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(nullptr != PtrToArg<Object *>::convert(p_right), r_ret);
 	}
 	using ReturnType = bool;
@@ -692,10 +692,10 @@ public:
 template <typename A>
 class OperatorEvaluatorNot : public CommonEvaluate<OperatorEvaluatorNot<A>> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) == A();
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<A>::convert(p_left) == A(), r_ret);
 	}
 	using ReturnType = bool;
@@ -778,10 +778,10 @@ public:
 		}
 		return a;
 	}
-	static void evaluate(const Variant &p_left, const Variant &p_right, Variant *r_ret, bool &r_valid) {
+	static void evaluate(const Variant &p_left, [[maybe_unused]] const Variant &p_right, Variant *r_ret, bool &r_valid) {
 		*r_ret = do_mod(VariantInternalAccessor<S>::get(&p_left), &r_valid);
 	}
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		bool valid = true;
 		String result = do_mod(VariantInternalAccessor<S>::get(p_left), &valid);
 		if (unlikely(!valid)) {
@@ -790,7 +790,7 @@ public:
 		}
 		VariantInternalAccessor<String>::get(r_ret) = result;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<String>::encode(do_mod(PtrToArg<S>::convert(p_left), nullptr), r_ret);
 	}
 	static Variant::Type get_return_type() { return Variant::STRING; }
@@ -885,10 +885,10 @@ public:
 
 class OperatorEvaluatorAlwaysTrue : public CommonEvaluate<OperatorEvaluatorAlwaysTrue> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = true;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(true, r_ret);
 	}
 	using ReturnType = bool;
@@ -896,10 +896,10 @@ public:
 
 class OperatorEvaluatorAlwaysFalse : public CommonEvaluate<OperatorEvaluatorAlwaysFalse> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = false;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(false, r_ret);
 	}
 	using ReturnType = bool;
@@ -939,7 +939,7 @@ _FORCE_INLINE_ static bool _operate_get_object(const Variant *p_ptr) {
 	return p_ptr->get_validated_object() != nullptr;
 }
 
-_FORCE_INLINE_ static bool _operate_get_ptr_nil(const void *p_ptr) {
+_FORCE_INLINE_ static bool _operate_get_ptr_nil([[maybe_unused]] const void *p_ptr) {
 	return false;
 }
 
@@ -1110,10 +1110,10 @@ OP_EVALUATOR(OperatorEvaluatorObjectXObjectXor, object, object, _operate_xor)
 
 class OperatorEvaluatorNotBool : public CommonEvaluate<OperatorEvaluatorNotBool> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = !VariantInternalAccessor<bool>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(!PtrToArg<bool>::convert(p_left), r_ret);
 	}
 	using ReturnType = bool;
@@ -1121,10 +1121,10 @@ public:
 
 class OperatorEvaluatorNotInt : public CommonEvaluate<OperatorEvaluatorNotInt> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = !VariantInternalAccessor<int64_t>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(!PtrToArg<int64_t>::convert(p_left), r_ret);
 	}
 	using ReturnType = bool;
@@ -1132,10 +1132,10 @@ public:
 
 class OperatorEvaluatorNotFloat : public CommonEvaluate<OperatorEvaluatorNotFloat> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = !VariantInternalAccessor<double>::get(p_left);
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(!PtrToArg<double>::convert(p_left), r_ret);
 	}
 	using ReturnType = bool;
@@ -1143,10 +1143,10 @@ public:
 
 class OperatorEvaluatorNotObject : public CommonEvaluate<OperatorEvaluatorNotObject> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate(const Variant *p_left, [[maybe_unused]] const Variant *p_right, Variant *r_ret) {
 		VariantInternalAccessor<bool>::get(r_ret) = p_left->get_validated_object() == nullptr;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate(const void *p_left, [[maybe_unused]] const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<Object *>::convert(p_left) == nullptr, r_ret);
 	}
 	using ReturnType = bool;
@@ -1201,11 +1201,11 @@ public:
 
 class OperatorEvaluatorInArrayFindNil : public CommonEvaluate<OperatorEvaluatorInArrayFindNil> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		const Array &b = VariantInternalAccessor<Array>::get(p_right);
 		VariantInternalAccessor<bool>::get(r_ret) = b.find(Variant()) != -1;
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<Array>::convert(p_right).find(Variant()) != -1, r_ret);
 	}
 	using ReturnType = bool;
@@ -1239,11 +1239,11 @@ public:
 
 class OperatorEvaluatorInDictionaryHasNil : public CommonEvaluate<OperatorEvaluatorInDictionaryHasNil> {
 public:
-	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
+	static inline void validated_evaluate([[maybe_unused]] const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		const Dictionary &b = VariantInternalAccessor<Dictionary>::get(p_right);
 		VariantInternalAccessor<bool>::get(r_ret) = b.has(Variant());
 	}
-	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
+	static void ptr_evaluate([[maybe_unused]] const void *p_left, const void *p_right, void *r_ret) {
 		PtrToArg<bool>::encode(PtrToArg<Dictionary>::convert(p_right).has(Variant()), r_ret);
 	}
 	using ReturnType = bool;
