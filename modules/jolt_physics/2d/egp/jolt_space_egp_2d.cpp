@@ -156,7 +156,7 @@ void JoltSpaceEgp2D::defer_free(const RID &p_rid) {
 
 LocalVector<RID> JoltSpaceEgp2D::take_deferred_frees() {
 	MutexLock lock(deferred_frees_mutex);
-	LocalVector<RID> frees = deferred_frees;
+	LocalVector<RID> frees(std::move(deferred_frees));
 	deferred_frees.clear();
 
 	// Newest RID first, whatever order the threads asked in, so the result is the same on every run. Newest first frees

@@ -102,7 +102,6 @@ public:
 	explicit JoltPhysicsServer2D(bool p_on_separate_thread = false);
 	~JoltPhysicsServer2D();
 	JoltPhysicsServer2D(const JoltPhysicsServer2D &) = delete;
-	JoltPhysicsServer2D &operator=(const JoltPhysicsServer2D &) = delete;
 
 	static JoltPhysicsServer2D *get_singleton() { return singleton; }
 

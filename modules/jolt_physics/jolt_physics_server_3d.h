@@ -146,7 +146,6 @@ public:
 	explicit JoltPhysicsServer3D(bool p_on_separate_thread);
 	~JoltPhysicsServer3D();
 	JoltPhysicsServer3D(const JoltPhysicsServer3D &) = delete;
-	JoltPhysicsServer3D &operator=(const JoltPhysicsServer3D &) = delete;
 
 	static JoltPhysicsServer3D *get_singleton() { return singleton; }
 

@@ -1420,7 +1420,7 @@ void JoltPhysicsServer2D::_exception_removed(const RID &p_owner, const RID &p_ex
 void JoltPhysicsServer2D::_release_collision_exceptions(const RID &p_freed, const LocalVector<RID> &p_own_exceptions) {
 	// The freed body's own exceptions no longer have an owner. Copied first: _exception_removed does not touch the body's
 	// list, but the list goes with the body.
-	const LocalVector<RID> own_exceptions = p_own_exceptions;
+	const LocalVector<RID> own_exceptions(p_own_exceptions);
 	for (const RID &excepted : own_exceptions) {
 		_exception_removed(p_freed, excepted);
 	}
