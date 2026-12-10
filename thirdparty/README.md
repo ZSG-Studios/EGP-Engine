@@ -511,7 +511,7 @@ Files extracted from upstream source:
 
 Patches:
 
-- `0001-warning-set.patch` (EGP: no GCC or MSVC warning suppression in Jolt, see warnings.lua; the sites it exposes are fixed in this patch)
+- `0001-warning-set.patch` (EGP: removes Jolt's GCC and MSVC warning suppression so EGP's warning set, see warnings.lua, applies to Jolt; fixes for the warnings this exposes are added to this patch as the Linux and Windows builds report them)
 
 Build settings (EGP):
 
