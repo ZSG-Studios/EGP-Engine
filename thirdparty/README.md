@@ -1162,6 +1162,7 @@ Patches:
 - `0001-let-delete-be-delete.patch` ([GH-116024](https://github.com/godotengine/godot/pull/116024))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set: shadowing renames, `_OPENMP`-guarded OpenMP pragmas, full `TexmapCtx` initialiser; see the commit)
+- `0004-svg-opacity-clamp.patch` (EGP: bug fix, see the commit)
 
 
 ## tinyexr
