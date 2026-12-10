@@ -161,7 +161,7 @@ void TreeSortAndFilterBar::_sort_changed(int p_id) {
 	_apply_sort();
 }
 
-void TreeSortAndFilterBar::_filter_changed(const String &p_filter) {
+void TreeSortAndFilterBar::_filter_changed(const String &) {
 	_apply_filter();
 }
 
@@ -197,7 +197,7 @@ void TreeSortAndFilterBar::_notification(int p_what) {
 	}
 }
 
-TreeSortAndFilterBar::SortOptionIndexes TreeSortAndFilterBar::add_sort_option(const String &p_new_option, SortType p_sort_type, int p_sort_column, bool p_is_default) {
+TreeSortAndFilterBar::SortOptionIndexes TreeSortAndFilterBar::add_sort_option(const String &p_new_option, SortType p_sort_type, int p_sort_column, bool) {
 	sort_button->set_visible(true);
 	bool is_first_item = sort_items.is_empty();
 	SortItem item_ascending(sort_items.size(), vformat(TTR("Sort By %s (Ascending)"), p_new_option), p_sort_type, true, p_sort_column);

@@ -261,7 +261,7 @@ void SnapshotNodeView::clear_snapshot() {
 	active_tree = nullptr;
 }
 
-void SnapshotNodeView::_choose_object_pressed(int p_object_idx, bool p_confirm_override) {
+void SnapshotNodeView::_choose_object_pressed(int p_object_idx, bool) {
 	EditorNode::get_singleton()->push_item(static_cast<Object *>(tree_item_data[active_tree->get_selected()][p_object_idx]));
 }
 

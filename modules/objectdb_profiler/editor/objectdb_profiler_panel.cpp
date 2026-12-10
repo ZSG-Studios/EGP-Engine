@@ -72,7 +72,7 @@ void ObjectDBProfilerPanel::_request_object_snapshot() {
 	}
 }
 
-void ObjectDBProfilerPanel::_on_debug_breaked(bool p_reallydid, bool p_can_debug, const String &p_reason, bool p_has_stackdump) {
+void ObjectDBProfilerPanel::_on_debug_breaked(bool p_reallydid, bool, const String &, bool) {
 	if (p_reallydid && awaiting_debug_break) {
 		awaiting_debug_break = false;
 		_begin_object_snapshot();
@@ -84,7 +84,7 @@ void ObjectDBProfilerPanel::_begin_object_snapshot() {
 	EditorDebuggerNode::get_singleton()->get_current_debugger()->send_message("snapshot:request_prepare_snapshot", args);
 }
 
-bool ObjectDBProfilerPanel::handle_debug_message(const String &p_message, const Array &p_data, int p_index) {
+bool ObjectDBProfilerPanel::handle_debug_message(const String &p_message, const Array &p_data, int) {
 	if (p_message == "snapshot:snapshot_prepared") {
 		int request_id = p_data[0];
 		int total_size = p_data[1];
@@ -232,7 +232,7 @@ void ObjectDBProfilerPanel::show_snapshot(const String &p_snapshot_file_name, co
 	_view_tab_changed(view_tabs->get_current_tab());
 }
 
-void ObjectDBProfilerPanel::_view_tab_changed(int p_tab_idx) {
+void ObjectDBProfilerPanel::_view_tab_changed(int) {
 	// Populating tabs only on tab changed because we're handling a lot of data,
 	// and the editor freezes for a while if we try to populate every tab at once.
 	SnapshotView *view = cast_to<SnapshotView>(view_tabs->get_current_tab_control());
@@ -281,7 +281,7 @@ void ObjectDBProfilerPanel::_snapshot_rmb(const Vector2 &p_pos, MouseButton p_bu
 	rmb_menu->popup();
 }
 
-void ObjectDBProfilerPanel::_rmb_menu_pressed(int p_tool, bool p_confirm_override) {
+void ObjectDBProfilerPanel::_rmb_menu_pressed(int p_tool, bool) {
 	String file_path = snapshot_list->get_selected()->get_metadata(0);
 	String global_path = ProjectSettings::get_singleton()->globalize_path(file_path);
 	switch (rmb_menu->get_item_id(p_tool)) {

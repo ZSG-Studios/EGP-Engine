@@ -126,7 +126,7 @@ void SnapshotCollector::snapshot_objects(Array *p_arr, Dictionary &p_snapshot_co
 	print_verbose("Snapshot size: " + String::num_uint64(p_arr->size()));
 }
 
-Error SnapshotCollector::parse_message(void *p_user, const String &p_msg, const Array &p_args, bool &r_captured) {
+Error SnapshotCollector::parse_message(void *, const String &p_msg, const Array &p_args, bool &r_captured) {
 	r_captured = true;
 	if (p_msg == "request_prepare_snapshot") {
 		int request_id = p_args[0];
