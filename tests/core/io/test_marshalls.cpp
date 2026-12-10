@@ -403,7 +403,7 @@ TEST_CASE("[Marshalls] Typed array decoding") {
 	CHECK(variant.get_type() == Variant::ARRAY);
 	Array array = variant;
 	CHECK(array.get_typed_builtin() == Variant::INT);
-	CHECK(array.size() == 1);
+	REQUIRE_OR_RETURN(array.size() == 1, vformat("array has %d elements.", array.size()));
 	CHECK(array[0] == Variant(uint64_t(0x0f123456789abcdef)));
 }
 

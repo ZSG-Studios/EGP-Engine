@@ -1807,7 +1807,7 @@ TEST_CASE("[String] Bigrams") {
 	String s = "abcd";
 	Vector<String> bigr = s.bigrams();
 
-	CHECK(bigr.size() == 3);
+	REQUIRE_OR_RETURN(bigr.size() == 3, vformat("bigr has %d elements.", bigr.size()));
 	CHECK(bigr[0] == "ab");
 	CHECK(bigr[1] == "bc");
 	CHECK(bigr[2] == "cd");

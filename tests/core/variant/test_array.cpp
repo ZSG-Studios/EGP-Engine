@@ -41,7 +41,7 @@ namespace TestArray {
 
 TEST_CASE("[Array] initializer list") {
 	Array arr = { 0, 1, "test", true, { 0.0, 1.0 } };
-	CHECK(arr.size() == 5);
+	REQUIRE_OR_RETURN(arr.size() == 5, vformat("arr has %d elements.", arr.size()));
 	CHECK(arr[0] == Variant(0));
 	CHECK(arr[1] == Variant(1));
 	CHECK(arr[2] == Variant("test"));
@@ -49,11 +49,11 @@ TEST_CASE("[Array] initializer list") {
 	CHECK(arr[4] == Variant({ 0.0, 1.0 }));
 
 	arr = { "reassign" };
-	CHECK(arr.size() == 1);
+	REQUIRE_OR_RETURN(arr.size() == 1, vformat("arr has %d elements.", arr.size()));
 	CHECK(arr[0] == Variant("reassign"));
 
 	TypedArray<int> typed_arr = { 0, 1, 2 };
-	CHECK(typed_arr.size() == 3);
+	REQUIRE_OR_RETURN(typed_arr.size() == 3, vformat("typed_arr has %d elements.", typed_arr.size()));
 	CHECK(typed_arr[0] == Variant(0));
 	CHECK(typed_arr[1] == Variant(1));
 	CHECK(typed_arr[2] == Variant(2));
@@ -135,7 +135,7 @@ TEST_CASE("[Array] append_array()") {
 	CHECK(arr1.size() == 1);
 	arr2.push_back(2);
 	arr1.append_array(arr2);
-	CHECK(arr1.size() == 2);
+	REQUIRE_OR_RETURN(arr1.size() == 2, vformat("arr1 has %d elements.", arr1.size()));
 	CHECK(int(arr1[0]) == 1);
 	CHECK(int(arr1[1]) == 2);
 }
@@ -143,7 +143,7 @@ TEST_CASE("[Array] append_array()") {
 TEST_CASE("[Array] resize(), insert(), and erase()") {
 	Array arr;
 	arr.resize(2);
-	CHECK(arr.size() == 2);
+	REQUIRE_OR_RETURN(arr.size() == 2, vformat("arr has %d elements.", arr.size()));
 	arr.insert(0, 1);
 	CHECK(int(arr[0]) == 1);
 	arr.insert(0, 2);
@@ -153,7 +153,7 @@ TEST_CASE("[Array] resize(), insert(), and erase()") {
 	arr.resize(0);
 	CHECK(arr.size() == 0);
 	arr.insert(0, 8);
-	CHECK(arr.size() == 1);
+	REQUIRE_OR_RETURN(arr.size() == 1, vformat("arr has %d elements.", arr.size()));
 	arr.insert(1, 16);
 	CHECK(int(arr[1]) == 16);
 	arr.insert(-1, 3);
@@ -181,7 +181,7 @@ TEST_CASE("[Array] has() and count()") {
 TEST_CASE("[Array] remove_at()") {
 	Array arr = { 1, 2 };
 	arr.remove_at(0);
-	CHECK(arr.size() == 1);
+	REQUIRE_OR_RETURN(arr.size() == 1, vformat("arr has %d elements.", arr.size()));
 	CHECK(int(arr[0]) == 2);
 	arr.remove_at(0);
 	CHECK(arr.size() == 0);
@@ -190,7 +190,7 @@ TEST_CASE("[Array] remove_at()") {
 	arr.push_back(3);
 	arr.push_back(4);
 	arr.remove_at(-1);
-	CHECK(arr.size() == 1);
+	REQUIRE_OR_RETURN(arr.size() == 1, vformat("arr has %d elements.", arr.size()));
 	CHECK(int(arr[0]) == 3);
 	arr.remove_at(-1);
 	CHECK(arr.size() == 0);
@@ -364,59 +364,59 @@ TEST_CASE("[Array] slice()") {
 	CHECK(slice0.size() == 0);
 
 	Array slice1 = array.slice(1, 3);
-	CHECK(slice1.size() == 2);
+	REQUIRE_OR_RETURN(slice1.size() == 2, vformat("slice1 has %d elements.", slice1.size()));
 	CHECK(slice1[0] == Variant(1));
 	CHECK(slice1[1] == Variant(2));
 
 	Array slice2 = array.slice(1, -1);
-	CHECK(slice2.size() == 4);
+	REQUIRE_OR_RETURN(slice2.size() == 4, vformat("slice2 has %d elements.", slice2.size()));
 	CHECK(slice2[0] == Variant(1));
 	CHECK(slice2[1] == Variant(2));
 	CHECK(slice2[2] == Variant(3));
 	CHECK(slice2[3] == Variant(4));
 
 	Array slice3 = array.slice(3);
-	CHECK(slice3.size() == 3);
+	REQUIRE_OR_RETURN(slice3.size() == 3, vformat("slice3 has %d elements.", slice3.size()));
 	CHECK(slice3[0] == Variant(3));
 	CHECK(slice3[1] == Variant(4));
 	CHECK(slice3[2] == Variant(5));
 
 	Array slice4 = array.slice(2, -2);
-	CHECK(slice4.size() == 2);
+	REQUIRE_OR_RETURN(slice4.size() == 2, vformat("slice4 has %d elements.", slice4.size()));
 	CHECK(slice4[0] == Variant(2));
 	CHECK(slice4[1] == Variant(3));
 
 	Array slice5 = array.slice(-2);
-	CHECK(slice5.size() == 2);
+	REQUIRE_OR_RETURN(slice5.size() == 2, vformat("slice5 has %d elements.", slice5.size()));
 	CHECK(slice5[0] == Variant(4));
 	CHECK(slice5[1] == Variant(5));
 
 	Array slice6 = array.slice(2, 42);
-	CHECK(slice6.size() == 4);
+	REQUIRE_OR_RETURN(slice6.size() == 4, vformat("slice6 has %d elements.", slice6.size()));
 	CHECK(slice6[0] == Variant(2));
 	CHECK(slice6[1] == Variant(3));
 	CHECK(slice6[2] == Variant(4));
 	CHECK(slice6[3] == Variant(5));
 
 	Array slice7 = array.slice(4, 0, -2);
-	CHECK(slice7.size() == 2);
+	REQUIRE_OR_RETURN(slice7.size() == 2, vformat("slice7 has %d elements.", slice7.size()));
 	CHECK(slice7[0] == Variant(4));
 	CHECK(slice7[1] == Variant(2));
 
 	Array slice8 = array.slice(5, 0, -2);
-	CHECK(slice8.size() == 3);
+	REQUIRE_OR_RETURN(slice8.size() == 3, vformat("slice8 has %d elements.", slice8.size()));
 	CHECK(slice8[0] == Variant(5));
 	CHECK(slice8[1] == Variant(3));
 	CHECK(slice8[2] == Variant(1));
 
 	Array slice9 = array.slice(10, 0, -2);
-	CHECK(slice9.size() == 3);
+	REQUIRE_OR_RETURN(slice9.size() == 3, vformat("slice9 has %d elements.", slice9.size()));
 	CHECK(slice9[0] == Variant(5));
 	CHECK(slice9[1] == Variant(3));
 	CHECK(slice9[2] == Variant(1));
 
 	Array slice10 = array.slice(2, -10, -1);
-	CHECK(slice10.size() == 3);
+	REQUIRE_OR_RETURN(slice10.size() == 3, vformat("slice10 has %d elements.", slice10.size()));
 	CHECK(slice10[0] == Variant(2));
 	CHECK(slice10[1] == Variant(1));
 	CHECK(slice10[2] == Variant(0));

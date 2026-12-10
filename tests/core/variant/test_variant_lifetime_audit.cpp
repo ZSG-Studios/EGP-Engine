@@ -150,7 +150,7 @@ TEST_CASE("[VariantLifetimeAudit] Shared containers and duplicated slots release
 	// contract is independence after mutation; duplication may defer slot copies.
 	independent.push_back(73);
 	CHECK(items.size() == 1);
-	CHECK(independent.size() == 2);
+	REQUIRE_OR_RETURN(independent.size() == 2, vformat("independent has %d elements.", independent.size()));
 	CHECK(independent[1] == Variant(73));
 	CHECK(raw->get_reference_count() == 3);
 	Dictionary mapping;

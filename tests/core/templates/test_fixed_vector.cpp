@@ -69,7 +69,7 @@ TEST_CASE("[FixedVector] Basic Checks") {
 	CHECK(!vector.is_full());
 
 	vector.push_back(5);
-	CHECK_EQ(vector.size(), 1);
+	REQUIRE_OR_RETURN(vector.size() == 1, vformat("vector has %d elements.", vector.size()));
 	CHECK_EQ(vector[0], 5);
 	CHECK_EQ(vector.ptr()[0], 5);
 	CHECK(!vector.is_empty());
@@ -82,7 +82,7 @@ TEST_CASE("[FixedVector] Basic Checks") {
 
 	FixedVector<uint16_t, 2> vector1 = { 1, 2 };
 	CHECK_EQ(vector1.capacity(), 2);
-	CHECK_EQ(vector1.size(), 2);
+	REQUIRE_OR_RETURN(vector1.size() == 2, vformat("vector1 has %d elements.", vector1.size()));
 	CHECK_EQ(vector1[0], 1);
 	CHECK_EQ(vector1[1], 2);
 
@@ -93,7 +93,7 @@ TEST_CASE("[FixedVector] Basic Checks") {
 	vector_variant[0] = "Test";
 	vector_variant[1] = 1;
 	CHECK_EQ(vector_variant.capacity(), 3);
-	CHECK_EQ(vector_variant.size(), 3);
+	REQUIRE_OR_RETURN(vector_variant.size() == 3, vformat("vector_variant has %d elements.", vector_variant.size()));
 	CHECK_EQ(vector_variant[0], "Test");
 	CHECK_EQ(vector_variant[1], Variant(1));
 	CHECK_EQ(vector_variant[2].get_type(), Variant::NIL);

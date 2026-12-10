@@ -55,7 +55,7 @@ TEST_CASE("[VSet] _find and _find_exact correctness.") {
 	set.insert(50);
 
 	// data should be sorted
-	CHECK(set.size() == 5);
+	REQUIRE_OR_RETURN(set.size() == 5, vformat("set has %d elements.", set.size()));
 	CHECK(set[0] == 10);
 	CHECK(set[1] == 20);
 	CHECK(set[2] == 30);

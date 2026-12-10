@@ -39,7 +39,7 @@ namespace TestLocalVector {
 TEST_CASE("[LocalVector] List Initialization.") {
 	LocalVector<int> vector{ 0, 1, 2, 3, 4 };
 
-	CHECK(vector.size() == 5);
+	REQUIRE_OR_RETURN(vector.size() == 5, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 0);
 	CHECK(vector[1] == 1);
 	CHECK(vector[2] == 2);
@@ -191,7 +191,7 @@ TEST_CASE("[LocalVector] Erase Unordered.") {
 	vector.erase_unordered(1);
 
 	CHECK(vector.find(1) == -1);
-	CHECK(vector.size() == 4);
+	REQUIRE_OR_RETURN(vector.size() == 4, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 4);
 }
 

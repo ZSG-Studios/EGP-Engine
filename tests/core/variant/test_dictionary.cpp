@@ -105,7 +105,7 @@ TEST_CASE("[Dictionary] get_key_list()") {
 	CHECK(keys.is_empty());
 	map[1] = 3;
 	keys = map.get_key_list();
-	CHECK(keys.size() == 1);
+	REQUIRE_OR_RETURN(keys.size() == 1, vformat("keys has %d elements.", keys.size()));
 	CHECK(int(keys[0]) == 1);
 	map[2] = 4;
 	keys = map.get_key_list();

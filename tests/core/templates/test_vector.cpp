@@ -39,7 +39,7 @@ namespace TestVector {
 TEST_CASE("[Vector] List initialization") {
 	Vector<int> vector{ 0, 1, 2, 3, 4 };
 
-	CHECK(vector.size() == 5);
+	REQUIRE_OR_RETURN(vector.size() == 5, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 0);
 	CHECK(vector[1] == 1);
 	CHECK(vector[2] == 2);
@@ -73,7 +73,7 @@ TEST_CASE("[Vector] Append array") {
 	vector_other.push_back(129);
 	vector.append_array(vector_other);
 
-	CHECK(vector.size() == 4);
+	REQUIRE_OR_RETURN(vector.size() == 4, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 1);
 	CHECK(vector[1] == 2);
 	CHECK(vector[2] == 128);
@@ -88,7 +88,7 @@ TEST_CASE("[Vector] Insert") {
 	vector.insert(1, 5);
 	vector.insert(0, -2);
 
-	CHECK(vector.size() == 5);
+	REQUIRE_OR_RETURN(vector.size() == 5, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == -2);
 	CHECK(vector[1] == 8);
 	CHECK(vector[2] == 5);
@@ -104,7 +104,7 @@ TEST_CASE("[Vector] Ordered insert") {
 	vector.ordered_insert(5);
 	vector.ordered_insert(-2);
 
-	CHECK(vector.size() == 5);
+	REQUIRE_OR_RETURN(vector.size() == 5, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == -2);
 	CHECK(vector[1] == 2);
 	CHECK(vector[2] == 5);
@@ -120,7 +120,7 @@ TEST_CASE("[Vector] Insert + Ordered insert") {
 	vector.ordered_insert(5);
 	vector.insert(1, -2);
 
-	CHECK(vector.size() == 5);
+	REQUIRE_OR_RETURN(vector.size() == 5, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 5);
 	CHECK(vector[1] == -2);
 	CHECK(vector[2] == 2);
@@ -134,7 +134,7 @@ TEST_CASE("[Vector] Fill large array and modify it") {
 	vector.fill(0x60d07);
 
 	vector.write[200] = 0;
-	CHECK(vector.size() == 1'000'000);
+	REQUIRE_OR_RETURN(vector.size() == 1'000'000, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == 0x60d07);
 	CHECK(vector[200] == 0);
 	CHECK(vector[499'999] == 0x60d07);
@@ -370,7 +370,7 @@ TEST_CASE("[Vector] To byte array") {
 	vector.push_back(999999999);
 
 	Vector<uint8_t> byte_array = vector.to_byte_array();
-	CHECK(byte_array.size() == 16);
+	REQUIRE_OR_RETURN(byte_array.size() == 16, vformat("byte_array has %d elements.", byte_array.size()));
 	// vector[0]
 	CHECK(byte_array[0] == 0);
 	CHECK(byte_array[1] == 0);
@@ -408,32 +408,32 @@ TEST_CASE("[Vector] Slice") {
 	CHECK(slice0.size() == 0);
 
 	Vector<int> slice1 = vector.slice(1, 3);
-	CHECK(slice1.size() == 2);
+	REQUIRE_OR_RETURN(slice1.size() == 2, vformat("slice1 has %d elements.", slice1.size()));
 	CHECK(slice1[0] == 1);
 	CHECK(slice1[1] == 2);
 
 	Vector<int> slice2 = vector.slice(1, -1);
-	CHECK(slice2.size() == 3);
+	REQUIRE_OR_RETURN(slice2.size() == 3, vformat("slice2 has %d elements.", slice2.size()));
 	CHECK(slice2[0] == 1);
 	CHECK(slice2[1] == 2);
 	CHECK(slice2[2] == 3);
 
 	Vector<int> slice3 = vector.slice(3);
-	CHECK(slice3.size() == 2);
+	REQUIRE_OR_RETURN(slice3.size() == 2, vformat("slice3 has %d elements.", slice3.size()));
 	CHECK(slice3[0] == 3);
 	CHECK(slice3[1] == 4);
 
 	Vector<int> slice4 = vector.slice(2, -2);
-	CHECK(slice4.size() == 1);
+	REQUIRE_OR_RETURN(slice4.size() == 1, vformat("slice4 has %d elements.", slice4.size()));
 	CHECK(slice4[0] == 2);
 
 	Vector<int> slice5 = vector.slice(-2);
-	CHECK(slice5.size() == 2);
+	REQUIRE_OR_RETURN(slice5.size() == 2, vformat("slice5 has %d elements.", slice5.size()));
 	CHECK(slice5[0] == 3);
 	CHECK(slice5[1] == 4);
 
 	Vector<int> slice6 = vector.slice(2, 42);
-	CHECK(slice6.size() == 3);
+	REQUIRE_OR_RETURN(slice6.size() == 3, vformat("slice6 has %d elements.", slice6.size()));
 	CHECK(slice6[0] == 2);
 	CHECK(slice6[1] == 3);
 	CHECK(slice6[2] == 4);
@@ -617,7 +617,7 @@ TEST_CASE("[Vector] Sort") {
 	vector.push_back(5);
 	vector.sort();
 
-	CHECK(vector.size() == 4);
+	REQUIRE_OR_RETURN(vector.size() == 4, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == -4);
 	CHECK(vector[1] == 2);
 	CHECK(vector[2] == 5);
@@ -636,7 +636,7 @@ TEST_CASE("[Vector] Sort custom") {
 	vector.push_back(".Hello");
 	vector.sort_custom<NaturalNoCaseComparator>();
 
-	CHECK(vector.size() == 8);
+	REQUIRE_OR_RETURN(vector.size() == 8, vformat("vector has %d elements.", vector.size()));
 	CHECK(vector[0] == ".Hello");
 	CHECK(vector[1] == "01Hello");
 	CHECK(vector[2] == "1Hello");

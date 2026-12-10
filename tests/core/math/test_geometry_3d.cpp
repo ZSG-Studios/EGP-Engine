@@ -50,7 +50,7 @@ TEST_CASE("[Geometry3D] Closest Distance Between Segments") {
 TEST_CASE("[Geometry3D] Build Box Planes") {
 	constexpr Vector3 extents = Vector3(5, 5, 20);
 	Vector<Plane> box = Geometry3D::build_box_planes(extents);
-	CHECK(box.size() == 6);
+	REQUIRE_OR_RETURN(box.size() == 6, vformat("box has %d elements.", box.size()));
 	CHECK(extents.x == box[0].d);
 	CHECK(box[0].normal == Vector3(1, 0, 0));
 	CHECK(extents.x == box[1].d);

@@ -1721,7 +1721,7 @@ TEST_CASE("[Variant] array initializer list") {
 	Variant arr_v = { 0, 1, "test", true, { 0.0, 1.0 } };
 	CHECK(arr_v.get_type() == Variant::ARRAY);
 	Array arr = (Array)arr_v;
-	CHECK(arr.size() == 5);
+	REQUIRE_OR_RETURN(arr.size() == 5, vformat("arr has %d elements.", arr.size()));
 	CHECK(arr[0] == Variant(0));
 	CHECK(arr[1] == Variant(1));
 	CHECK(arr[2] == Variant("test"));
@@ -1729,7 +1729,7 @@ TEST_CASE("[Variant] array initializer list") {
 	CHECK(arr[4] == Variant({ 0.0, 1.0 }));
 
 	PackedInt32Array packed_arr = { 2, 1, 0 };
-	CHECK(packed_arr.size() == 3);
+	REQUIRE_OR_RETURN(packed_arr.size() == 3, vformat("packed_arr has %d elements.", packed_arr.size()));
 	CHECK(packed_arr[0] == 2);
 	CHECK(packed_arr[1] == 1);
 	CHECK(packed_arr[2] == 0);
