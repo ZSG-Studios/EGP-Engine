@@ -298,7 +298,7 @@ EditorRun::WindowPlacement EditorRun::get_window_placement() {
 	if (screen_rect != Rect2()) {
 		if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_HIDPI)) {
 			bool hidpi_proj = GET_CONFIG_WITH_OVERRIDE("display", "window/dpi/allow_hidpi");
-			int display_scale = 1;
+			float display_scale = 1;
 
 			if (OS::get_singleton()->is_hidpi_allowed()) {
 				if (hidpi_proj) {
