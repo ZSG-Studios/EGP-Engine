@@ -35,12 +35,26 @@
 #include "core/variant/typed_array.h"
 #include "servers/physics_3d/queries/physics_shape_query_parameters_3d.h"
 
-// EGP shape casts, the same as the 2D server's (PLAN-B 6.9, PLAN-C D4). They are built on the public `cast_motion` and
-// `rest_info` queries: each cast finds the nearest object along the motion, and `cast_shape_all` repeats it with the
-// objects already found excluded, so it reports each object once, at its first hit, in order of distance. Results use
-// the 2D server's keys: point, destination, normal, shape, rid, collider_id and collider.
+// EGP shape casts, the same as the 2D server's (PLAN-B 6.9, PLAN-C D4). They are built on the public `cast_motion`,
+// `intersect_shape` and `rest_info` queries: each cast finds the object the motion reaches first, and `cast_shape_all`
+// repeats it with the objects already found excluded, so it reports each object once, at its first hit, in order of
+// distance. Results use the 2D server's keys: point, destination, normal, shape, rid, collider_id and collider.
 
 namespace {
+
+// Most objects the shape can overlap at once when a cast stops; more are not considered.
+constexpr int MAX_CAST_CANDIDATES = 32;
+
+// `p_parameters` with every candidate but `p_keep` excluded.
+PS3DT::ShapeParameters with_only_candidate(const PS3DT::ShapeParameters &p_parameters, const PS3DT::ShapeResult *p_candidates, int p_count, int p_keep) {
+	PS3DT::ShapeParameters parameters = p_parameters;
+	for (int i = 0; i < p_count; i++) {
+		if (i != p_keep) {
+			parameters.exclude.insert(p_candidates[i].rid);
+		}
+	}
+	return parameters;
+}
 
 // The nearest hit of `p_parameters`, or an empty dictionary.
 Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::ShapeParameters &p_parameters) {
@@ -51,29 +65,59 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::Sha
 		return Dictionary();
 	}
 
-	// The shape touches the other object just past the safe fraction; rest_info there gives the contact.
-	PS3DT::ShapeParameters touching = p_parameters;
-	touching.transform.origin += p_parameters.motion * closest_unsafe;
-	touching.motion = Vector3();
+	// The objects the shape overlaps a little past where the cast stopped include the one it stopped at, and maybe
+	// others it touches there or soon after. Each is cast against with the others excluded: the one reached first is the
+	// hit. (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
+	PS3DT::ShapeParameters past_stop = p_parameters;
+	past_stop.transform.origin += p_parameters.motion * MIN(closest_unsafe + real_t(0.01), real_t(1.0));
+	past_stop.motion = Vector3D();
+
+	PS3DT::ShapeResult candidates[MAX_CAST_CANDIDATES];
+	const int candidate_count = p_state.intersect_shape(past_stop, candidates, MAX_CAST_CANDIDATES);
+
+	int hit = -1;
+	real_t hit_safe = real_t(1.0);
+	real_t hit_unsafe = real_t(1.0);
+	for (int i = 0; i < candidate_count; i++) {
+		real_t safe = real_t(1.0);
+		real_t unsafe = real_t(1.0);
+		if (p_state.cast_motion(with_only_candidate(p_parameters, candidates, candidate_count, i), safe, unsafe) && unsafe < hit_unsafe) {
+			hit = i;
+			hit_safe = safe;
+			hit_unsafe = unsafe;
+		}
+	}
+
+	ERR_FAIL_COND_V_MSG(hit < 0, Dictionary(), "The shape cast hit an object it could not identify.");
+
+	const PS3DT::ShapeResult &candidate = candidates[hit];
+
+	Dictionary result;
+	result["destination"] = p_parameters.transform.origin + p_parameters.motion * hit_safe;
+	result["shape"] = candidate.shape;
+	result["rid"] = candidate.rid;
+	result["collider_id"] = candidate.collider_id;
+	if (candidate.collider_id.is_valid()) {
+		result["collider"] = ObjectDB::get_instance(candidate.collider_id);
+	}
+
+	// The contact with that object alone, where the cast reaches it.
+	PS3DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, candidate_count, hit);
+	touching.transform.origin += p_parameters.motion * hit_unsafe;
+	touching.motion = Vector3D();
 
 	PS3DT::ShapeRestInfo rest_info;
-	if (!p_state.rest_info(touching, &rest_info)) {
-		return Dictionary();
+	if (p_state.rest_info(touching, &rest_info) && rest_info.rid == candidate.rid) {
+		result["point"] = rest_info.point;
+		result["normal"] = rest_info.normal;
+		result["shape"] = rest_info.shape;
+	} else {
+		// Within the query margin, but not touching: the contact is where the shape stops, facing back along the motion.
+		result["point"] = touching.transform.origin;
+		result["normal"] = -p_parameters.motion.normalized();
 	}
 
-	Dictionary hit;
-	hit["point"] = rest_info.point;
-	hit["destination"] = p_parameters.transform.origin + p_parameters.motion * closest_safe;
-	hit["normal"] = rest_info.normal;
-	hit["shape"] = rest_info.shape;
-	hit["rid"] = rest_info.rid;
-	hit["collider_id"] = rest_info.collider_id;
-
-	if (rest_info.collider_id.is_valid()) {
-		hit["collider"] = ObjectDB::get_instance(rest_info.collider_id);
-	}
-
-	return hit;
+	return result;
 }
 
 } // namespace
