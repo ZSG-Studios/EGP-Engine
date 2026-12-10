@@ -728,6 +728,7 @@ Files extracted from the upstream source:
 Patches:
 
 - `0001-godot-seek.patch` ([GH-10428](https://github.com/godotengine/godot/pull/10428))
+- `0002-seek-sign-compare.patch` (EGP: GCC warning set, see the commit)
 
 
 ## misc
