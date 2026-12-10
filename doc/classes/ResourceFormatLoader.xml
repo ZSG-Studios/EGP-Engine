@@ -15,12 +15,16 @@
 			<return type="bool" />
 			<param index="0" name="path" type="String" />
 			<description>
+				Should return [code]true[/code] if a resource that this loader can read exists at the given [param path]. Called by [method ResourceLoader.exists] for loaders whose [method _recognize_path] accepts the path.
+				If this method is not overridden, the engine checks whether a file exists at [param path], as [method FileAccess.file_exists] does.
 			</description>
 		</method>
 		<method name="_get_classes_used" qualifiers="virtual const">
 			<return type="PackedStringArray" />
 			<param index="0" name="path" type="String" />
 			<description>
+				Should return the names of all classes used by the resource at the given [param path], including the classes of its embedded subresources. The editor uses this to detect which engine classes a project uses, for example when building an editor build profile from the project.
+				If this method is not overridden, the engine uses the result of [method _get_resource_type] as the only class, when it is not empty.
 			</description>
 		</method>
 		<method name="_get_dependencies" qualifiers="virtual const">

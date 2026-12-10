@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="ScriptLanguage" inherits="Object" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
 	<brief_description>
+		Abstract base class for a scripting language registered with the engine.
 	</brief_description>
 	<description>
+		[ScriptLanguage] is the base class for scripting languages, such as the built-in C# language. Each registered language handles one script type and file extension, and provides the editor and debugger support for its scripts.
+		Registered languages can be obtained with [method Engine.get_script_language]. This class cannot be extended directly; a GDExtension adds a new language by extending [ScriptLanguageExtension] and registering it with [method Engine.register_script_language].
 	</description>
 	<tutorials>
 	</tutorials>
