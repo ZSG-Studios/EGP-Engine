@@ -273,6 +273,10 @@ void JoltSpace2D::_update_sleep(float p_step) {
 
 		for (JoltBody2D *body : island) {
 			if (body->is_rigid() && body->is_sleeping() != can_sleep) {
+				if (can_sleep) {
+					// Godot keeps a body's velocities when its island goes to sleep; Jolt's deactivation zeroes them.
+					body->save_sleep_velocities();
+				}
 				set_is_object_sleeping(body->get_jolt_id(), can_sleep);
 			}
 		}
