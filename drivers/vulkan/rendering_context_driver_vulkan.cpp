@@ -669,7 +669,7 @@ VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_report_callb
 	switch (p_flags) {
 		case VK_DEBUG_REPORT_DEBUG_BIT_EXT:
 		case VK_DEBUG_REPORT_INFORMATION_BIT_EXT:
-			print_line(debug_message);
+			print_verbose(debug_message);
 			break;
 		case VK_DEBUG_REPORT_WARNING_BIT_EXT:
 		case VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT:
@@ -734,7 +734,12 @@ Error RenderingContextDriverVulkan::_initialize_instance() {
 		instance_info.pNext = &debug_messenger_create_info;
 	} else if (has_debug_report_extension) {
 		debug_report_callback_create_info.sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT;
-		debug_report_callback_create_info.flags = VK_DEBUG_REPORT_INFORMATION_BIT_EXT | VK_DEBUG_REPORT_WARNING_BIT_EXT | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT | VK_DEBUG_REPORT_ERROR_BIT_EXT | VK_DEBUG_REPORT_DEBUG_BIT_EXT;
+		// Like the debug utils messenger above: warnings and errors always, information and debug
+		// messages (the loader's and the layers' notes on instance creation) only in verbose mode.
+		debug_report_callback_create_info.flags = VK_DEBUG_REPORT_WARNING_BIT_EXT | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT | VK_DEBUG_REPORT_ERROR_BIT_EXT;
+		if (OS::get_singleton()->is_stdout_verbose()) {
+			debug_report_callback_create_info.flags |= VK_DEBUG_REPORT_INFORMATION_BIT_EXT | VK_DEBUG_REPORT_DEBUG_BIT_EXT;
+		}
 		debug_report_callback_create_info.pfnCallback = _debug_report_callback;
 		debug_report_callback_create_info.pUserData = this;
 		instance_info.pNext = &debug_report_callback_create_info;
