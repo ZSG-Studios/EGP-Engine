@@ -188,7 +188,7 @@ namespace Godot
         /// </summary>
         public static Color Bisque => new Color(0xFFE4C4FF);
         /// <summary>
-        /// Black color. In GDScript, this is the default value of any color.
+        /// Black color. Note that <c>default(Color)</c> is transparent black, with an alpha of 0, not this color.
         /// </summary>
         public static Color Black => new Color(0x000000FF);
         /// <summary>

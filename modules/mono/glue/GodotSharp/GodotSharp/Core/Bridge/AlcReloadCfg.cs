@@ -1,7 +1,7 @@
 namespace Godot.Bridge;
 
 /// <summary>
-/// Configures whether script assemblies are loaded in a collectible context so they can be reloaded.
+/// Configures whether assembly reloading support is on: it switches the tracking that lets script assembly load contexts unload (see <see cref="CustomGCHandle"/> and <see cref="ScriptManagerBridge"/>). It does not decide whether a context is collectible; GodotPlugins does that when it loads the project.
 /// </summary>
 public static class AlcReloadCfg
 {

@@ -4,12 +4,12 @@ using Godot.NativeInterop;
 
 namespace Godot.Bridge
 {
-    [StructLayout(LayoutKind.Sequential)]
     /// <summary>
     /// The table of managed functions the engine calls into (for script instances, signals, delegates and
     /// debugging). <see cref="Create()"/> fills it; its layout must match <c>ManagedCallbacks</c> in
     /// <c>modules/mono/mono_gd/gd_mono_cache.h</c>.
     /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
     public unsafe struct ManagedCallbacks
     {
         // @formatter:off

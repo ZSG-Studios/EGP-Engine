@@ -6,8 +6,8 @@ namespace Godot.NativeInterop;
 // As a workaround we create our own overloads for our structs with some tricks under the hood.
 
 /// <summary>
-/// Pointer and reference conversions for the native interop structs. They are ref structs, which cannot be
-/// generic arguments, so <see cref="Unsafe.AsPointer{T}(ref T)"/> and <see cref="Unsafe.AsRef{T}(void*)"/> cannot be used.
+/// Non-generic pointer and reference conversions for each native interop struct, the counterparts of
+/// <see cref="Unsafe.AsPointer{T}(ref T)"/> and <see cref="Unsafe.AsRef{T}(void*)"/> for these types.
 /// </summary>
 public static class CustomUnsafe
 {

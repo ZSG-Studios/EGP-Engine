@@ -156,11 +156,8 @@ namespace Godot.NativeInterop
             scoped in godot_string p_name);
 
         /// <summary>
-
         /// Writes the text of a native StringName to a new native String. The caller owns the result and must dispose it.
-
         /// </summary>
-
         public static partial void
             godotsharp_string_name_as_string(out godot_string r_dest, scoped in godot_string_name p_name);
 
@@ -271,11 +268,8 @@ namespace Godot.NativeInterop
         // variant.h
 
         /// <summary>
-
         /// Creates a native Variant holding a native StringName. The caller owns the result and must dispose it.
-
         /// </summary>
-
         public static partial void
             godotsharp_variant_new_string_name(out godot_variant r_dest, scoped in godot_string_name p_s);
 
@@ -320,13 +314,13 @@ namespace Godot.NativeInterop
         public static partial void godotsharp_variant_new_aabb(out godot_variant r_dest, scoped in Aabb p_aabb);
 
         /// <summary>
-        /// Creates a native Variant holding a copy of a native Dictionary. The caller owns the result and must dispose it.
+        /// Creates a native Variant that refers to the same dictionary as a native Dictionary; dictionaries are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_dictionary(out godot_variant r_dest,
             scoped in godot_dictionary p_dict);
 
         /// <summary>
-        /// Creates a native Variant holding a copy of a native Array. The caller owns the result and must dispose it.
+        /// Creates a native Variant that refers to the same array as a native Array; arrays are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_array(out godot_variant r_dest, scoped in godot_array p_arr);
 

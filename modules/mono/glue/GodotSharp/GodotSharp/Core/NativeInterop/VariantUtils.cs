@@ -431,7 +431,7 @@ namespace Godot.NativeInterop
         }
 
         /// <summary>
-        /// Creates a native Variant holding a Godot Array with the elements of <paramref name="from"/>. The caller owns the returned native value and must dispose it.
+        /// Creates a native Variant holding a Godot Array with the elements of <paramref name="from"/>, or a Nil Variant if <paramref name="from"/> is <see langword="null"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
         public static godot_variant CreateFromSystemArrayOfGodotObject(GodotObject[]? from)
         {
@@ -580,7 +580,7 @@ namespace Godot.NativeInterop
                 NativeFuncs.godotsharp_variant_as_int(p_var));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>long</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>long</c>.
+        /// Converts the native Variant <paramref name="p_var"/> to <c>long</c>: its integer value, through Godot's Variant conversion if it is not an Int.
         /// </summary>
         public static long ConvertToInt64(in godot_variant p_var)
             => p_var.Type == Variant.Type.Int ? p_var.Int : NativeFuncs.godotsharp_variant_as_int(p_var);
@@ -610,7 +610,7 @@ namespace Godot.NativeInterop
                 NativeFuncs.godotsharp_variant_as_int(p_var));
 
         /// <summary>
-        /// Converts the native Variant <paramref name="p_var"/> to <c>ulong</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>ulong</c>.
+        /// Converts the native Variant <paramref name="p_var"/> to <c>ulong</c>: its integer value (through Godot's Variant conversion if it is not an Int), reinterpreted as unsigned, so a negative value wraps around.
         /// </summary>
         public static ulong ConvertToUInt64(in godot_variant p_var)
             => (ulong)(p_var.Type == Variant.Type.Int ?
@@ -876,7 +876,7 @@ namespace Godot.NativeInterop
         }
 
         /// <summary>
-        /// Returns a native Array from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Returns a native Array from the native Variant <paramref name="p_var"/>: a new reference to the same array if it holds one, otherwise the result of Godot's Variant conversion (a packed array gives a new array with its elements, any other value a new empty array). The caller owns the returned native value and must dispose it.
         /// </summary>
         public static godot_array ConvertToNativeArray(scoped in godot_variant p_var)
             => p_var.Type == Variant.Type.Array ?
@@ -884,21 +884,21 @@ namespace Godot.NativeInterop
                 NativeFuncs.godotsharp_variant_as_array(p_var);
 
         /// <summary>
-        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>, or a new empty one if it holds none.
+        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Collections.Array ConvertToArray(in godot_variant p_var)
             => Collections.Array.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(p_var));
 
         /// <summary>
-        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>, or a new empty one if it holds none.
+        /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="p_var"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Array<T> ConvertToArray<[MustBeVariant] T>(in godot_variant p_var)
             => Array<T>.CreateTakingOwnershipOfDisposableValue(ConvertToNativeArray(p_var));
 
         /// <summary>
-        /// Returns a native Dictionary from the native Variant <paramref name="p_var"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
+        /// Returns a native Dictionary from the native Variant <paramref name="p_var"/>: a new reference to the same dictionary if it holds one, otherwise a new empty dictionary. The caller owns the returned native value and must dispose it.
         /// </summary>
         public static godot_dictionary ConvertToNativeDictionary(scoped in godot_variant p_var)
             => p_var.Type == Variant.Type.Dictionary ?

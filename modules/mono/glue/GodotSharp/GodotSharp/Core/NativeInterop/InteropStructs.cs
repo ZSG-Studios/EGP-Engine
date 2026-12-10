@@ -823,7 +823,7 @@ namespace Godot.NativeInterop
         }
 
         /// <summary>
-        /// Returns whether <paramref name="obj"/> is a <see cref="godot_string_name"/> that refers to the same name.
+        /// Returns whether <paramref name="obj"/> is a managed <see cref="StringName"/> that refers to the same name.
         /// </summary>
         public override bool Equals(object obj)
         {

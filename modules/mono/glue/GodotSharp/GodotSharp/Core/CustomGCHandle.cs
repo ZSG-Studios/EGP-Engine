@@ -53,9 +53,10 @@ public static class CustomGCHandle
         => AllocStrong(value, value.GetType());
 
     /// <summary>
-    /// Allocates a handle that keeps <paramref name="value"/> alive. With assembly reloading enabled and
-    /// <paramref name="valueType"/> from a collectible context, the handle is weak and a static table holds the strong
-    /// reference until that context starts unloading; otherwise it is a normal strong handle.
+    /// Allocates a handle that keeps <paramref name="value"/> alive. With assembly reloading disabled it is a normal
+    /// strong handle. With reloading enabled it is a weak handle, and a static table, grouped by the assembly load
+    /// context of <paramref name="valueType"/>, holds the strong reference until that context starts unloading; if the
+    /// context is already unloading, no strong reference is kept and the value can be collected.
     /// </summary>
     public static GCHandle AllocStrong(object value, Type valueType)
     {

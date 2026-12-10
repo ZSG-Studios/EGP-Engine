@@ -491,7 +491,7 @@ public partial struct Variant : IDisposable
         VariantUtils.ConvertAsPackedColorArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
-    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/> of objects, to a new array of <typeparamref name="T"/>. A value that is not an array gives an empty array.
+    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/> of objects, to a new array of <typeparamref name="T"/>. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     /// <typeparam name="T">The type of the array elements.</typeparam>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -500,35 +500,35 @@ public partial struct Variant : IDisposable
         VariantUtils.ConvertToSystemArrayOfGodotObject<T>((godot_variant)NativeVar);
 
     /// <summary>
-    /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary{TKey, TValue}"/>. Godot dictionarys are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
+    /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary{TKey, TValue}"/>. Godot dictionaries are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Dictionary<TKey, TValue> AsGodotDictionary<[MustBeVariant] TKey, [MustBeVariant] TValue>() =>
         VariantUtils.ConvertToDictionary<TKey, TValue>((godot_variant)NativeVar);
 
     /// <summary>
-    /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array{T}"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A value that is not a array gives a new empty array.
+    /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array{T}"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Array<T> AsGodotArray<[MustBeVariant] T>() =>
         VariantUtils.ConvertToArray<T>((godot_variant)NativeVar);
 
     /// <summary>
-    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>StringName[]</c> with a copy of its elements. A value that is not an array gives an empty array.
+    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>StringName[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public StringName[] AsSystemArrayOfStringName() =>
         VariantUtils.ConvertToSystemArrayOfStringName((godot_variant)NativeVar);
 
     /// <summary>
-    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>NodePath[]</c> with a copy of its elements. A value that is not an array gives an empty array.
+    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>NodePath[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public NodePath[] AsSystemArrayOfNodePath() =>
         VariantUtils.ConvertToSystemArrayOfNodePath((godot_variant)NativeVar);
 
     /// <summary>
-    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>Rid[]</c> with a copy of its elements. A value that is not an array gives an empty array.
+    /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>Rid[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rid[] AsSystemArrayOfRid() =>
@@ -563,14 +563,14 @@ public partial struct Variant : IDisposable
         VariantUtils.ConvertToRid((godot_variant)NativeVar);
 
     /// <summary>
-    /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary"/>. Godot dictionarys are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
+    /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary"/>. Godot dictionaries are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Dictionary AsGodotDictionary() =>
         VariantUtils.ConvertToDictionary((godot_variant)NativeVar);
 
     /// <summary>
-    /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A value that is not a array gives a new empty array.
+    /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Array AsGodotArray() =>

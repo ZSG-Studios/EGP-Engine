@@ -20,15 +20,15 @@ namespace Godot.NativeInterop
     public static class Marshaling
     {
         /// <summary>
-        /// The offset, in bytes, of the reference count before the data of a native copy-on-write buffer (String and packed arrays). Set by <see cref="Initialize"/>.
+        /// The offset, in bytes, from the start of a native copy-on-write allocation (String and packed arrays) to its reference count. Set by <see cref="Initialize"/>.
         /// </summary>
         public static ulong RefCountOffset { get; set; }
         /// <summary>
-        /// The offset, in bytes, of the capacity before the data of a native copy-on-write buffer. Set by <see cref="Initialize"/>.
+        /// The offset, in bytes, from the start of a native copy-on-write allocation to its capacity. Set by <see cref="Initialize"/>.
         /// </summary>
         public static ulong CapacityOffset { get; set; } = RefCountOffset + (ulong)IntPtr.Size;
         /// <summary>
-        /// The offset, in bytes, of the element count before the data of a native copy-on-write buffer. Set by <see cref="Initialize"/>.
+        /// The offset, in bytes, from the start of a native copy-on-write allocation to its element count. Set by <see cref="Initialize"/>.
         /// </summary>
         public static ulong SizeOffset { get; set; } = CapacityOffset + (ulong)IntPtr.Size;
         /// <summary>
@@ -348,7 +348,7 @@ namespace Godot.NativeInterop
         }
 
         /// <summary>
-        /// Converts the native Callable <paramref name="p_callable"/> to a managed <see cref="Callable"/>: its delegate if it wraps one, otherwise its target object and method name.
+        /// Converts the native Callable <paramref name="p_callable"/> to a managed <see cref="Callable"/>: its delegate if it wraps one, otherwise its target object and method name; a callable that can be represented as neither (such as a custom native callable) gives an empty <see cref="Callable"/>.
         /// </summary>
         public static Callable ConvertCallableToManaged(in godot_callable p_callable)
         {
