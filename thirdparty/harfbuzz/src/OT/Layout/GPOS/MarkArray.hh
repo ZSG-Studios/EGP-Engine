@@ -55,15 +55,16 @@ apply_mark_attachment (hb_ot_apply_context_t *c,
 						      buffer->props.direction);
 
   hb_glyph_position_t &mark = buffer->cur_pos();
-  mark.attach_chain() = (int) glyph_pos - (int) buffer->idx;
+  /* Truncation is detected right below and handled as overflow. */
+  mark.attach_chain() = static_cast<int16_t> (static_cast<int> (glyph_pos) - static_cast<int> (buffer->idx));
   if (mark.attach_chain() != (int) glyph_pos - (int) buffer->idx)
   {
     mark.attach_chain() = 0;
     goto overflow;
   }
   mark.attach_type() = ATTACH_TYPE_MARK;
-  mark.x_offset = roundf (base_x - mark_x);
-  mark.y_offset = roundf (base_y - mark_y);
+  mark.x_offset = static_cast<hb_position_t> (roundf (base_x - mark_x));
+  mark.y_offset = static_cast<hb_position_t> (roundf (base_y - mark_y));
   if (HB_DIRECTION_IS_HORIZONTAL (buffer->props.direction))
     mark.y_offset = hb_saturate_add (mark.y_offset, base_offset);
   else

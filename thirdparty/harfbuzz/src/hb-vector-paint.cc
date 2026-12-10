@@ -276,13 +276,13 @@ hb_vector_paint_set_extents (hb_vector_paint_t *paint,
 
   if (paint->has_extents)
   {
-    float x0 = hb_min (paint->extents.x, e.x);
-    float y0 = hb_min (paint->extents.y, e.y);
-    float x1 = hb_max (paint->extents.x + paint->extents.width,
-		       e.x + e.width);
-    float y1 = hb_max (paint->extents.y + paint->extents.height,
-		       e.y + e.height);
-    paint->extents = {x0, y0, x1 - x0, y1 - y0};
+    float ux0 = hb_min (paint->extents.x, e.x);
+    float uy0 = hb_min (paint->extents.y, e.y);
+    float ux1 = hb_max (paint->extents.x + paint->extents.width,
+			e.x + e.width);
+    float uy1 = hb_max (paint->extents.y + paint->extents.height,
+			e.y + e.height);
+    paint->extents = {ux0, uy0, ux1 - ux0, uy1 - uy0};
   }
   else
   {

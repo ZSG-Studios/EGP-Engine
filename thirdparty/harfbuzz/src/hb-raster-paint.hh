@@ -83,7 +83,7 @@ struct hb_raster_clip_t
     if (height && stride > (size_t) -1 / height) return 0;
     size_t idx = (size_t) y * stride + x;
     if (!alpha.arrayZ || idx >= alpha.length) return 0;
-    return alpha[idx];
+    return alpha.arrayZ[idx]; /* idx < alpha.length, checked above */
   }
 
   bool has_valid_alpha_mask () const

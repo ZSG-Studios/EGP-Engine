@@ -71,7 +71,7 @@ hb_ot_map_builder_t::hb_ot_map_builder_t (hb_face_t *face_,
 
   for (unsigned int table_index = 0; table_index < 2; table_index++)
   {
-    hb_tag_t table_tag = table_tags[table_index];
+    hb_tag_t table_tag = ot_map_table_tags[table_index];
     found_script[table_index] = (bool) hb_ot_layout_table_select_script (face,
 									 table_tag,
 									 script_count,
@@ -114,7 +114,7 @@ bool hb_ot_map_builder_t::has_feature (hb_tag_t tag)
   for (unsigned int table_index = 0; table_index < 2; table_index++)
   {
     if (hb_ot_layout_language_find_feature (face,
-					    table_tags[table_index],
+					    ot_map_table_tags[table_index],
 					    script_index[table_index],
 					    language_index[table_index],
 					    tag,
@@ -140,7 +140,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
   unsigned int offset, len;
   unsigned int table_lookup_count;
 
-  table_lookup_count = hb_ot_layout_table_get_lookup_count (face, table_tags[table_index]);
+  table_lookup_count = hb_ot_layout_table_get_lookup_count (face, ot_map_table_tags[table_index]);
 
   hb_set_t varied_lookups;
   if (key.get_lookup_variations (face, table_index, feature_index, &varied_lookups))
@@ -156,7 +156,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
 	continue;
       hb_ot_map_t::lookup_map_t *lookup = m.lookups[table_index].push ();
       lookup->mask = mask;
-      lookup->index = lookup_index;
+      lookup->index = static_cast<unsigned short> (lookup_index);
       lookup->auto_zwnj = auto_zwnj;
       lookup->auto_zwj = auto_zwj;
       lookup->random = random;
@@ -170,7 +170,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
   do {
     len = ARRAY_LENGTH (lookup_indices);
     hb_ot_layout_feature_with_variations_get_lookups (face,
-					      table_tags[table_index],
+					      ot_map_table_tags[table_index],
 					      feature_index,
 					      key.variations_index[table_index],
 						      offset, &len,
@@ -182,7 +182,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
 	continue;
       hb_ot_map_t::lookup_map_t *lookup = m.lookups[table_index].push ();
       lookup->mask = mask;
-      lookup->index = lookup_indices[i];
+      lookup->index = static_cast<unsigned short> (lookup_indices[i]);
       lookup->auto_zwnj = auto_zwnj;
       lookup->auto_zwj = auto_zwj;
       lookup->random = random;
@@ -227,7 +227,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
     m.found_script[table_index] = found_script[table_index];
 
     hb_ot_layout_language_get_required_feature (face,
-						table_tags[table_index],
+						ot_map_table_tags[table_index],
 						script_index[table_index],
 						language_index[table_index],
 						&required_feature_index[table_index],
@@ -266,7 +266,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
   hb_map_t feature_indices[2];
   for (unsigned int table_index = 0; table_index < 2; table_index++)
     hb_ot_layout_collect_features_map (face,
-				       table_tags[table_index],
+				       ot_map_table_tags[table_index],
 				       script_index[table_index],
 				       language_index[table_index],
 				       &feature_indices[table_index]);
@@ -313,7 +313,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       for (unsigned int table_index = 0; table_index < 2; table_index++)
       {
 	found |= (bool) hb_ot_layout_table_find_feature (face,
-							 table_tags[table_index],
+							 ot_map_table_tags[table_index],
 							 info->tag,
 							 &feature_index[table_index]);
       }

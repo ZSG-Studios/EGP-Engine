@@ -47,9 +47,9 @@
 #include "hb-aat-layout-morx-table.hh"
 
 
-void hb_ot_face_t::init0 (hb_face_t *face)
+void hb_ot_face_t::init0 (hb_face_t *parent_face)
 {
-  this->face = face;
+  this->face = parent_face;
 #define HB_OT_TABLE(Namespace, Type) Type.init0 ();
 #include "hb-ot-face-table-list.hh"
 #undef HB_OT_TABLE

@@ -51,7 +51,7 @@ struct CFF2FDSelect
   bool serialize (hb_serialize_context_t *c, const CFF2FDSelect &src, unsigned int num_glyphs)
   {
     TRACE_SERIALIZE (this);
-    unsigned int size = src.get_size (num_glyphs);
+    unsigned int size = static_cast<unsigned int> (src.get_size (num_glyphs));
     CFF2FDSelect *dest = c->allocate_size<CFF2FDSelect> (size);
     if (unlikely (!dest)) return_trace (false);
     hb_memcpy (dest, &src, size);
@@ -121,17 +121,17 @@ struct CFF2ItemVariationStore
 		  varStore.sanitize (c));
   }
 
-  bool serialize (hb_serialize_context_t *c, const CFF2ItemVariationStore *varStore)
+  bool serialize (hb_serialize_context_t *c, const CFF2ItemVariationStore *src_store)
   {
     TRACE_SERIALIZE (this);
-    unsigned int size_ = varStore->get_size ();
+    unsigned int size_ = src_store->get_size ();
     CFF2ItemVariationStore *dest = c->allocate_size<CFF2ItemVariationStore> (size_);
     if (unlikely (!dest)) return_trace (false);
-    hb_memcpy (dest, varStore, size_);
+    hb_memcpy (dest, src_store, size_);
     return_trace (true);
   }
 
-  size_t get_size () const { return HBUINT16::static_size + size; }
+  unsigned get_size () const { return HBUINT16::static_size + size; }
 
   HBUINT16	size;
   ItemVariationStore  varStore;

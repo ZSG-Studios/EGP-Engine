@@ -55,14 +55,15 @@ VarComponent::decompile_record (const VARC &varc,
   } HB_STMT_END
 #define READ_UINT32VAR_FIELD(name, field) \
   HB_STMT_START { \
-    decoded->field##_offset = record - start; \
+    decoded->field##_offset = static_cast<unsigned> (record - start); \
     READ_UINT32VAR (name); \
-    decoded->field##_size = record - start - decoded->field##_offset; \
+    decoded->field##_size = static_cast<unsigned> (record - start) - decoded->field##_offset; \
   } HB_STMT_END
 
   READ_UINT32VAR (decoded->flags);
 
-  decoded->gid_offset = record - start;
+  /* record stays within [start, end], total_record.length is unsigned. */
+  decoded->gid_offset = static_cast<unsigned> (record - start);
   if (decoded->flags & (unsigned) flags_t::GID_IS_24BIT)
   {
     decoded->gid_size = HBGlyphID24::static_size;
@@ -125,7 +126,7 @@ VarComponent::decompile_record (const VARC &varc,
     static_assert (type::static_size == HBINT16::static_size, ""); \
     if (unlikely (unsigned (end - record) < HBINT16::static_size)) return false; \
     hb_barrier (); \
-    decoded->transform.name = * (const HBINT16 *) record; \
+    decoded->transform.name = static_cast<decltype (decoded->transform.name)> (* (const HBINT16 *) record); \
     record += HBINT16::static_size; \
   }
   VARC_PROCESS_TRANSFORM_COMPONENTS;
@@ -139,7 +140,7 @@ VarComponent::decompile_record (const VARC &varc,
     reserved &= reserved - 1;
   }
 
-  decoded->size = record - start;
+  decoded->size = static_cast<unsigned> (record - start);
 #undef READ_UINT32VAR_FIELD
 #undef READ_UINT32VAR
   return true;
@@ -456,7 +457,7 @@ VarComponent::get_path_at (const hb_varc_context_t &c,
     c.depth_left++;
   }
 
-  return hb_ubytes_t (record, end - record);
+  return hb_ubytes_t (record, static_cast<unsigned> (end - record));
 }
 
 bool

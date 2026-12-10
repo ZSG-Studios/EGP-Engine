@@ -58,7 +58,7 @@ hb_raster_div255 (unsigned a)
   {
     // An approximation. Slightly faster.
     // https://github.com/linebender/vello/blob/ab58009c8289e83689cd0effc4e34d1c6e8b51f5/sparse_strips/vello_cpu/src/util.rs#L10-L63
-    return (a + 255) >> 8;
+    return static_cast<uint8_t> ((a + 255) >> 8); /* a <= 255 * 255 */
   }
 
   return (uint8_t) ((a + 128 + ((a + 128) >> 8)) >> 8);

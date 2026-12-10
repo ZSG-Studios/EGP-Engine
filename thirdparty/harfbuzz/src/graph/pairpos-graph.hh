@@ -40,11 +40,11 @@ struct PairPosFormat1 : public OT::Layout::GPOS_impl::PairPosFormat1_3<SmallType
   graph_result_t<void> sanitize (const graph_t::vertex_t& vertex) const
   {
     size_t vertex_len = vertex.table_size ();
-    unsigned min_size = OT::Layout::GPOS_impl::PairPosFormat1_3<SmallTypes>::min_size;
-    if (unlikely (vertex_len < min_size)) return Err(SANITIZE_FAILURE);
+    unsigned base_min_size = OT::Layout::GPOS_impl::PairPosFormat1_3<SmallTypes>::min_size;
+    if (unlikely (vertex_len < base_min_size)) return Err(SANITIZE_FAILURE);
     hb_barrier ();
 
-    if (unlikely (vertex_len < min_size + pairSet.get_size () - pairSet.len.get_size()))
+    if (unlikely (vertex_len < base_min_size + pairSet.get_size () - pairSet.len.get_size()))
       return Err(SANITIZE_FAILURE);
     return Ok();
   }
@@ -64,8 +64,9 @@ struct PairPosFormat1 : public OT::Layout::GPOS_impl::PairPosFormat1_3<SmallType
     for (unsigned i = 0; i < pairSet.len; i++)
     {
       TRY_ASSIGN (unsigned pair_set_index, pair_set_graph_index (c, this_index, i));
+      /* Objects come from one serializer buffer, whose size is unsigned. */
       unsigned accumulated_delta =
-          c.graph.find_subgraph_size (pair_set_index, visited).value_or (0) +
+          static_cast<unsigned> (c.graph.find_subgraph_size (pair_set_index, visited).value_or (0)) +
           SmallTypes::size; // for PairSet offset.
       partial_coverage_size += OT::HBUINT16::static_size;
 
@@ -126,21 +127,21 @@ struct PairPosFormat1 : public OT::Layout::GPOS_impl::PairPosFormat1_3<SmallType
     if (count >= old_count)
       return Ok();
 
-    pairSet.len = count;
+    pairSet.len = static_cast<uint16_t> (count); /* count < old_count */
     c.graph.vertices_[this_index].shrink_buffer ((old_count - count) * SmallTypes::size);
 
-    TRY_ASSIGN (auto coverage, c.graph.as_mutable_table<Coverage> (this_index, &this->coverage));
+    TRY_ASSIGN (auto coverage_table, c.graph.as_mutable_table<Coverage> (this_index, &this->coverage));
 
-    unsigned coverage_size = coverage.vertex->table_size ();
+    unsigned coverage_size = coverage_table.vertex->table_size ();
     auto new_coverage =
-        + hb_zip (coverage.table->iter (), hb_range ())
+        + hb_zip (coverage_table.table->iter (), hb_range ())
         | hb_filter ([&] (hb_pair_t<unsigned, unsigned> p) {
           return p.second < count;
         })
         | hb_map_retains_sorting (hb_first)
         ;
 
-    return Coverage::make_coverage (c, new_coverage, coverage.index, coverage_size);
+    return Coverage::make_coverage (c, new_coverage, coverage_table.index, coverage_size);
   }
 
   // Create a new PairPos including PairSet's from start (inclusive) to end (exclusive).
@@ -162,7 +163,7 @@ struct PairPosFormat1 : public OT::Layout::GPOS_impl::PairPosFormat1_3<SmallType
     pair_pos_prime->format = this->format;
     pair_pos_prime->valueFormat[0] = this->valueFormat[0];
     pair_pos_prime->valueFormat[1] = this->valueFormat[1];
-    pair_pos_prime->pairSet.len = num_pair_sets;
+    pair_pos_prime->pairSet.len = static_cast<uint16_t> (num_pair_sets); /* end - start <= pairSet.len */
 
     for (unsigned i = start; i < end; i++)
     {
@@ -198,12 +199,12 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
   graph_result_t<void> sanitize (const graph_t::vertex_t& vertex) const
   {
     size_t vertex_len = vertex.table_size ();
-    unsigned min_size = OT::Layout::GPOS_impl::PairPosFormat2_4<SmallTypes>::min_size;
-    if (unlikely (vertex_len < min_size)) return Err(SANITIZE_FAILURE);
+    unsigned base_min_size = OT::Layout::GPOS_impl::PairPosFormat2_4<SmallTypes>::min_size;
+    if (unlikely (vertex_len < base_min_size)) return Err(SANITIZE_FAILURE);
     hb_barrier ();
 
     const unsigned class1_count = class1Count;
-    if (unlikely (vertex_len < min_size + class1_count * get_class1_record_size ()))
+    if (unlikely (vertex_len < base_min_size + class1_count * get_class1_record_size ()))
       return Err(SANITIZE_FAILURE);
     return Ok();
   }
@@ -213,10 +214,10 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
   {
     const unsigned base_size = OT::Layout::GPOS_impl::PairPosFormat2_4<SmallTypes>::min_size;
     TRY_ASSIGN (const unsigned class_def_2_size, size_of (c, this_index, &classDef2));
-    TRY_ASSIGN (const Coverage* coverage, get_coverage (c, this_index));
+    TRY_ASSIGN (const Coverage* coverage_table, get_coverage (c, this_index));
     TRY_ASSIGN (const ClassDef* class_def_1, get_class_def_1 (c, this_index));
     auto gid_and_class =
-        + coverage->iter ()
+        + coverage_table->iter ()
         | hb_map_retains_sorting ([&] (hb_codepoint_t gid) {
           return hb_codepoint_pair_t (gid, class_def_1->get_class (gid));
         })
@@ -225,7 +226,8 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
 
     const unsigned class1_count = class1Count;
     const unsigned class2_count = class2Count;
-    const unsigned class1_record_size = get_class1_record_size ();
+    /* At most 65535 class2 records of at most 32 bytes. */
+    const unsigned class1_record_size = static_cast<unsigned> (get_class1_record_size ());
 
     const unsigned value_1_len = valueFormat1.get_len ();
     const unsigned value_2_len = valueFormat2.get_len ();
@@ -367,7 +369,7 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
     pair_pos_prime->format = this->format;
     pair_pos_prime->valueFormat1 = this->valueFormat1;
     pair_pos_prime->valueFormat2 = this->valueFormat2;
-    pair_pos_prime->class1Count = num_records;
+    pair_pos_prime->class1Count = static_cast<uint16_t> (num_records); /* end - start <= class1Count */
     pair_pos_prime->class2Count = this->class2Count;
     TRY (clone_class1_records (split_context,
                                pair_pos_prime_id,
@@ -482,7 +484,7 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
     for (unsigned i : device_table_indices)
     {
       OT::Offset16* record = (OT::Offset16*) &values[old_value_record_index + i];
-      unsigned record_position = ((char*) record) - ((char*) this);
+      unsigned record_position = static_cast<unsigned> (((char*) record) - ((char*) this)); /* within this table */
       if (!split_context.device_tables.has (record_position)) continue;
 
       TRY (split_context.c.graph.move_child (
@@ -510,18 +512,18 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
       return Ok();
 
     graph_t& graph = split_context.c.graph;
-    class1Count = count;
+    class1Count = static_cast<uint16_t> (count); /* count < old_count */
     graph.vertices_[split_context.this_index].shrink_buffer(
         (old_count - count) * split_context.class1_record_size);
 
-    TRY_ASSIGN (auto coverage,
+    TRY_ASSIGN (auto coverage_table,
          graph.as_mutable_table<Coverage> (split_context.this_index, &this->coverage));
 
     TRY_ASSIGN (auto class_def_1,
          graph.as_mutable_table<ClassDef> (split_context.this_index, &classDef1));
 
     auto klass_map =
-    + coverage.table->iter ()
+    + coverage_table.table->iter ()
     | hb_map_retains_sorting ([&] (hb_codepoint_t gid) {
       return hb_codepoint_pair_t (gid, class_def_1.table->get_class (gid));
     })
@@ -533,7 +535,7 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
     auto new_coverage = + klass_map | hb_map_retains_sorting (hb_first);
     TRY (Coverage::make_coverage (split_context.c,
                                   + new_coverage,
-                                  coverage.index,
+                                  coverage_table.index,
                                   // existing ranges my not be kept, worst case size is a format 1
                                   // coverage table.
                                   4 + new_coverage.len() * 2));
@@ -587,10 +589,11 @@ struct PairPosFormat2 : public OT::Layout::GPOS_impl::PairPosFormat2_4<SmallType
     for (unsigned i : device_table_indices)
     {
       OT::Layout::GPOS_impl::Value* record = &values[value_record_index + i];
-      unsigned record_position = ((char*) record) - ((char*) this);
+      unsigned record_position = static_cast<unsigned> (((char*) record) - ((char*) this)); /* within this table */
       unsigned* obj_idx;
       if (!device_tables.has (record_position, &obj_idx)) continue;
-      size += c.graph.find_subgraph_size (*obj_idx, visited).value_or (0);
+      /* Objects come from one serializer buffer, whose size is unsigned. */
+      size += static_cast<unsigned> (c.graph.find_subgraph_size (*obj_idx, visited).value_or (0));
     }
     return size;
   }

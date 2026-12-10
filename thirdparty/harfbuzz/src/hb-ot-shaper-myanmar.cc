@@ -245,7 +245,7 @@ initial_reordering_consonant_syllable (hb_buffer_t *buffer,
       if (pos == POS_AFTER_MAIN && info[i].myanmar_category() == M_Cat(VBlw))
       {
 	pos = POS_BELOW_C;
-	info[i].myanmar_position() = pos;
+	info[i].myanmar_position() = static_cast<uint8_t> (pos);
 	continue;
       }
 
@@ -256,16 +256,16 @@ initial_reordering_consonant_syllable (hb_buffer_t *buffer,
       }
       if (pos == POS_BELOW_C && info[i].myanmar_category() == M_Cat(VBlw))
       {
-	info[i].myanmar_position() = pos;
+	info[i].myanmar_position() = static_cast<uint8_t> (pos);
 	continue;
       }
       if (pos == POS_BELOW_C && info[i].myanmar_category() != M_Cat(A))
       {
 	pos = POS_AFTER_SUB;
-	info[i].myanmar_position() = pos;
+	info[i].myanmar_position() = static_cast<uint8_t> (pos);
 	continue;
       }
-      info[i].myanmar_position() = pos;
+      info[i].myanmar_position() = static_cast<uint8_t> (pos);
     }
   }
 

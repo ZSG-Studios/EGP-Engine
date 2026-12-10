@@ -153,7 +153,7 @@ struct post
       for (const uint8_t *data = pool;
 	   index_to_offset.length < 65535 && data < end && data + *data < end;
 	   data += 1 + *data)
-	index_to_offset.push (data - pool);
+	index_to_offset.push (static_cast<uint32_t> (data - pool)); /* inside the post table, unsigned length */
     }
     ~accelerator_t ()
     {
@@ -168,7 +168,11 @@ struct post
       if (!s.length) return false;
       if (!buf_len) return true;
       unsigned int len = hb_min (buf_len - 1, s.length);
-      strncpy (buf, s.arrayZ, len);
+      /* Same bytes as strncpy: copy up to the first NUL, zero-fill the rest. */
+      unsigned int copy_len = 0;
+      while (copy_len < len && s.arrayZ[copy_len]) copy_len++;
+      hb_memcpy (buf, s.arrayZ, copy_len);
+      hb_memset (buf + copy_len, 0, len - copy_len);
       buf[len] = '\0';
       return true;
     }
@@ -198,7 +202,7 @@ struct post
 	  return false; /* Anything better?! */
 
 	for (unsigned int i = 0; i < count; i++)
-	  gids[i] = i;
+	  gids[i] = static_cast<uint16_t> (i);
 	auto thiz = this;
 	hb_array_t<uint16_t> (gids, count)
 	  .qsort ([thiz] (const uint16_t &a, const uint16_t &b) {

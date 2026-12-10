@@ -101,8 +101,8 @@ struct maxp_MAXP
     maxp_MAXP *maxp_prime = c->serializer->embed (this);
     if (unlikely (!maxp_prime)) return_trace (false);
 
-    maxp_prime->numGlyphs = hb_min (c->plan->num_output_glyphs (),
-				    (1u << (8 * Types::size)) - 1);
+    maxp_prime->numGlyphs = static_cast<typename Types::HBUINT::type> (hb_min (c->plan->num_output_glyphs (),
+				    (1u << (8 * Types::size)) - 1));
     if (maxp_prime->version.major == 1)
     {
       hb_barrier ();
@@ -122,12 +122,12 @@ struct maxp_MAXP
 
   void instancing_update_fields (head_maxp_info_t& maxp_info, maxpV1Tail* dest_v1) const
   {
-    dest_v1->maxPoints = maxp_info.maxPoints;
-    dest_v1->maxContours = maxp_info.maxContours;
-    dest_v1->maxCompositePoints = maxp_info.maxCompositePoints;
-    dest_v1->maxCompositeContours = maxp_info.maxCompositeContours;
-    dest_v1->maxComponentElements = maxp_info.maxComponentElements;
-    dest_v1->maxComponentDepth = maxp_info.maxComponentDepth;
+    dest_v1->maxPoints = static_cast<uint16_t> (maxp_info.maxPoints);
+    dest_v1->maxContours = static_cast<uint16_t> (maxp_info.maxContours);
+    dest_v1->maxCompositePoints = static_cast<uint16_t> (maxp_info.maxCompositePoints);
+    dest_v1->maxCompositeContours = static_cast<uint16_t> (maxp_info.maxCompositeContours);
+    dest_v1->maxComponentElements = static_cast<uint16_t> (maxp_info.maxComponentElements);
+    dest_v1->maxComponentDepth = static_cast<uint16_t> (maxp_info.maxComponentDepth);
   }
 
   static void drop_hint_fields (maxpV1Tail* dest_v1)

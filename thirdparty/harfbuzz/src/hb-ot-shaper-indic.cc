@@ -46,7 +46,7 @@ set_indic_properties (hb_glyph_info_t &info)
   unsigned int type = hb_indic_get_categories (u);
 
   info.indic_category() = (indic_category_t) (type & 0xFFu);
-  info.indic_position() = (indic_position_t) (type >> 8);
+  info.indic_position() = static_cast<uint8_t> (type >> 8);
 }
 
 
@@ -322,7 +322,7 @@ data_create_indic (const hb_ot_shape_plan_t *plan)
     }
 
   indic_plan->is_old_spec = indic_plan->config->has_old_spec && ((plan->map.chosen_script[0] & 0x000000FFu) != '2');
-  indic_plan->virama_glyph = -1;
+  indic_plan->virama_glyph = HB_CODEPOINT_INVALID;
 
   /* Use zero-context would_substitute() matching for new-spec of the main
    * Indic scripts, and scripts with one spec only, but not for old-specs.
@@ -445,7 +445,7 @@ update_consonant_positions_indic (const hb_ot_shape_plan_t *plan,
       if (info[i].indic_position() == POS_BASE_C)
       {
 	hb_codepoint_t consonant = info[i].codepoint;
-	info[i].indic_position() = consonant_position_from_face (indic_plan, consonant, virama, face);
+	info[i].indic_position() = static_cast<uint8_t> (consonant_position_from_face (indic_plan, consonant, virama, face));
       }
   }
 }
@@ -624,7 +624,7 @@ initial_reordering_consonant_syllable (const hb_ot_shape_plan_t *plan,
   /* Reorder characters */
 
   for (unsigned int i = start; i < base; i++)
-    info[i].indic_position() = hb_min (POS_PRE_C, (indic_position_t) info[i].indic_position());
+    info[i].indic_position() = static_cast<uint8_t> (hb_min (POS_PRE_C, (indic_position_t) info[i].indic_position()));
 
   if (base < end)
     info[base].indic_position() = POS_BASE_C;
@@ -689,7 +689,7 @@ initial_reordering_consonant_syllable (const hb_ot_shape_plan_t *plan,
     {
       if ((FLAG_UNSAFE (info[i].indic_category()) & (JOINER_FLAGS | FLAG (I_Cat(N)) | FLAG (I_Cat(RS)) | FLAG (I_Cat(CM)) | FLAG (I_Cat(H)))))
       {
-	info[i].indic_position() = last_pos;
+	info[i].indic_position() = static_cast<uint8_t> (last_pos);
 	if (unlikely (info[i].indic_category() == I_Cat(H) &&
 		      info[i].indic_position() == POS_PRE_M))
 	{
@@ -730,9 +730,9 @@ initial_reordering_consonant_syllable (const hb_ot_shape_plan_t *plan,
 
   {
     /* Use syllable() for sort accounting temporarily. */
-    unsigned int syllable = info[start].syllable();
+    uint8_t syllable = info[start].syllable();
     for (unsigned int i = start; i < end; i++)
-      info[i].syllable() = i - start;
+      info[i].syllable() = static_cast<uint8_t> (i - start);
 
     /* Sit tight, rock 'n roll! */
     hb_stable_sort (info + start, end - start, compare_indic_order);

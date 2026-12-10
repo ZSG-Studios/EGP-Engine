@@ -77,7 +77,7 @@ static bool _filter_tag_list(hb_vector_t<hb_tag_t>* tags, /* IN/OUT */
                              const hb_set_t* filter)
 {
   hb_vector_t<hb_tag_t> out;
-  out.alloc (tags->get_size() + 1); // +1 is to allocate room for the null terminator.
+  out.alloc (static_cast<unsigned> (tags->get_size() + 1)); // +1 is to allocate room for the null terminator.
 
   bool removed = false;
   hb_set_t visited;

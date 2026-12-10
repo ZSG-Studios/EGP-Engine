@@ -172,17 +172,17 @@ GPOS::position_finish_offsets (hb_font_t *font, hb_buffer_t *buffer)
   /* Handle attachments */
   if (buffer->scratch_flags & HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT)
   {
-    auto *pos = buffer->pos;
+    auto *attach_pos = buffer->pos;
     // https://github.com/harfbuzz/harfbuzz/issues/5514
     if (HB_DIRECTION_IS_FORWARD (direction))
     {
       for (unsigned i = 0; i < len; i++)
-	if (pos[i].attach_chain())
-	  propagate_attachment_offsets (pos, len, i, direction);
+	if (attach_pos[i].attach_chain())
+	  propagate_attachment_offsets (attach_pos, len, i, direction);
     } else {
       for (unsigned i = len; i-- > 0; )
-	if (pos[i].attach_chain())
-	  propagate_attachment_offsets (pos, len, i, direction);
+	if (attach_pos[i].attach_chain())
+	  propagate_attachment_offsets (attach_pos, len, i, direction);
     }
   }
 

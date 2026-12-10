@@ -108,9 +108,9 @@ template <enum hb_shaper_order_t order, typename Object> struct hb_shaper_object
 template <typename Object>
 struct hb_shaper_object_dataset_t
 {
-  void init0 (Object *parent_data)
+  void init0 (Object *parent)
   {
-    this->parent_data = parent_data;
+    this->parent_data = parent;
 #define HB_SHAPER_IMPLEMENT(shaper) shaper.init0 ();
 #include "hb-shaper-list.hh"
 #undef HB_SHAPER_IMPLEMENT

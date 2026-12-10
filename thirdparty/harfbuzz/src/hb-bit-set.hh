@@ -216,10 +216,10 @@ struct hb_bit_set_t
     hb_codepoint_t g = *array;
     while (count)
     {
-      unsigned int m = get_major (g);
+      unsigned int g_major = get_major (g);
       page_t *page = page_for (g, v); if (unlikely (v && !page)) return;
-      unsigned int start = major_start (m);
-      unsigned int end = major_start (m + 1);
+      unsigned int start = major_start (g_major);
+      unsigned int end = major_start (g_major + 1);
       do
       {
         if (g != INVALID && (v || page)) /* The v check is to optimize out the page check if v is true. */
@@ -728,11 +728,11 @@ struct hb_bit_set_t
 
     for (; i < page_map.length; i++)
     {
-      const page_map_t &current = page_map_array[i];
-      hb_codepoint_t m = pages_array[current.index].get_min ();
+      const page_map_t &next_map = page_map_array[i];
+      hb_codepoint_t m = pages_array[next_map.index].get_min ();
       if (m != INVALID)
       {
-	*codepoint = current.major * page_t::PAGE_BITS + m;
+	*codepoint = next_map.major * page_t::PAGE_BITS + m;
         last_page_lookup = i;
 	return true;
       }
@@ -931,8 +931,8 @@ struct hb_bit_set_t
           *first -= page_t::ELT_BITS;
           continue;
         }
-        uint64_t inv = ~w;
-        unsigned int zeros = hb_bit_storage (inv) ? (page_t::ELT_BITS - hb_bit_storage (inv)) : page_t::ELT_BITS;
+        uint64_t inv_w = ~w;
+        unsigned int zeros = hb_bit_storage (inv_w) ? (page_t::ELT_BITS - hb_bit_storage (inv_w)) : page_t::ELT_BITS;
         *first -= zeros;
         return true;
       }

@@ -485,7 +485,7 @@ struct glyf_accelerator_t
     float result = is_vertical
 		 ? phantoms[glyf_impl::PHANTOM_TOP].y - phantoms[glyf_impl::PHANTOM_BOTTOM].y
 		 : phantoms[glyf_impl::PHANTOM_RIGHT].x - phantoms[glyf_impl::PHANTOM_LEFT].x;
-    return hb_clamp (roundf (result), 0.f, (float) UINT_MAX / 2);
+    return static_cast<unsigned> (hb_clamp (roundf (result), 0.f, (float) UINT_MAX / 2));
   }
 #endif
 
@@ -506,7 +506,7 @@ struct glyf_accelerator_t
 			  scratch, gvar_cache);
     if (unlikely (!success))
     {
-      return font->face->get_upem ();
+      return static_cast<float> (font->face->get_upem ());
     }
 
     return phantoms[glyf_impl::PHANTOM_TOP].y;

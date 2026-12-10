@@ -97,7 +97,7 @@ hb_style_get_value (hb_font_t *font, hb_style_tag_t style_tag)
   switch ((unsigned) style_tag)
   {
   case HB_STYLE_TAG_ITALIC:
-    return face->table.OS2->is_italic () || face->table.head->is_italic () ? 1 : 0;
+    return face->table.OS2->is_italic () || face->table.head->is_italic () ? 1.f : 0.f;
   case HB_STYLE_TAG_OPTICAL_SIZE:
   {
     unsigned int lower, design, upper;
@@ -123,9 +123,9 @@ hb_style_get_value (hb_font_t *font, hb_style_tag_t style_tag)
 	      face->table.head->is_expanded () ? 125 :
 	      100);
   case HB_STYLE_TAG_WEIGHT:
-    return face->table.OS2->has_data ()
-	   ? face->table.OS2->usWeightClass
-	   : (face->table.head->is_bold () ? 700 : 400);
+    return static_cast<float> (face->table.OS2->has_data ()
+			       ? face->table.OS2->usWeightClass
+			       : (face->table.head->is_bold () ? 700 : 400));
   default:
     return 0;
   }

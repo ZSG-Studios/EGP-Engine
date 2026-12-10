@@ -71,7 +71,7 @@ struct SingleSubst
       if (!hb_all (++(+glyphs), delta, get_delta)) format += 1;
     }
 
-    u.format.v = format;
+    u.format.v = static_cast<uint16_t> (format); /* 1 to 4 */
     switch (u.format.v) {
     case 1: hb_barrier (); return_trace (u.format1.serialize (c,
                                                + glyphs

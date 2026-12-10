@@ -59,11 +59,11 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
   graph_result_t<void> sanitize (const graph_t::vertex_t& vertex) const
   {
     size_t vertex_len = vertex.table_size ();
-    unsigned min_size = OT::Layout::GSUB_impl::LigatureSubstFormat1_2<SmallTypes>::min_size;
-    if (unlikely (vertex_len < min_size)) return Err(SANITIZE_FAILURE);
+    unsigned base_min_size = OT::Layout::GSUB_impl::LigatureSubstFormat1_2<SmallTypes>::min_size;
+    if (unlikely (vertex_len < base_min_size)) return Err(SANITIZE_FAILURE);
     hb_barrier ();
 
-    if (unlikely (vertex_len < min_size + ligatureSet.get_size() - ligatureSet.len.get_size()))
+    if (unlikely (vertex_len < base_min_size + ligatureSet.get_size() - ligatureSet.len.get_size()))
       return Err(SANITIZE_FAILURE);
     return Ok();
   }
@@ -207,7 +207,7 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
     TRY_ASSIGN (unsigned prime_id, c.create_node (prime_size));
 
     LigatureSet* prime = (LigatureSet*) c.graph.object (prime_id).head;
-    prime->ligature.len = count;
+    prime->ligature.len = static_cast<uint16_t> (count); /* a part of one existing liga set */
     return Ok(hb_pair(prime_id, prime));
   }
 
@@ -262,7 +262,7 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
       new_position += SmallTypes::size;
     }
 
-    table->ligature.len = obj.real_links.length;
+    table->ligature.len = static_cast<uint16_t> (obj.real_links.length); /* < ligature.len, see above */
     v->shrink_buffer (to_remove * SmallTypes::size);
   }
 
@@ -277,8 +277,9 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
     // Create an oversized new liga subst, we'll adjust the size down later. We don't know
     // the final size until we process it but we also need it to exist while we're processing
     // so that nodes can be moved to it as needed.
-    unsigned prime_size = OT::Layout::GSUB_impl::LigatureSubstFormat1_2<SmallTypes>::min_size
-                          + ligatureSet.get_size() - ligatureSet.len.get_size();
+    /* A 16-bit count of 16-bit offsets: the size fits unsigned. */
+    unsigned prime_size = static_cast<unsigned> (OT::Layout::GSUB_impl::LigatureSubstFormat1_2<SmallTypes>::min_size
+                          + ligatureSet.get_size() - ligatureSet.len.get_size());
 
     TRY_ASSIGN (unsigned liga_subst_prime_id, c.create_node (prime_size));
 
@@ -369,7 +370,7 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
     }
 
     c.graph.vertices_[liga_subst_prime_id].shrink_buffer ((liga_subst_prime->ligatureSet.len - liga_set_count) * SmallTypes::size);
-    liga_subst_prime->ligatureSet.len = liga_set_count;
+    liga_subst_prime->ligatureSet.len = static_cast<uint16_t> (liga_set_count); /* <= ligatureSet.len */
 
     TRY (Coverage::filter_coverage (c,
                                     coverage_prime_id,
@@ -405,8 +406,8 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
 
       TRY_ASSIGN (auto index_to_id, ligature_index_to_object_id (liga_set));
 
-      for (unsigned i = 0; i < liga_set.table->ligature.len; i++) {
-        unsigned liga_index = index_to_id[i];
+      for (unsigned liga_i = 0; liga_i < liga_set.table->ligature.len; liga_i++) {
+        unsigned liga_index = index_to_id[liga_i];
         if (liga_index != HB_GRAPH_INVALID) {
           clear_virtual_links(c, liga_index);
           retained_indices.add(liga_index);
@@ -419,7 +420,7 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
         unsigned num_ligas_to_remove = num_ligas - count;
         new_liga_set_count = i + 1;
         c.graph.vertices_[liga_set.index].shrink_buffer (num_ligas_to_remove * SmallTypes::size);
-        liga_set.table->ligature.len = count;
+        liga_set.table->ligature.len = static_cast<uint16_t> (count); /* count <= num_ligas */
         break;
       } else {
         count -= num_ligas;
@@ -429,7 +430,7 @@ struct LigatureSubstFormat1 : public OT::Layout::GSUB_impl::LigatureSubstFormat1
     // Adjust liga set array
     auto& this_vertex = c.graph.vertices_[this_index];
     this_vertex.shrink_buffer ((ligatureSet.len - new_liga_set_count) * SmallTypes::size);
-    ligatureSet.len = new_liga_set_count;
+    ligatureSet.len = static_cast<uint16_t> (new_liga_set_count); /* <= ligatureSet.len */
 
     // Coverage matches the number of liga sets so rebuild as needed
     TRY_ASSIGN (unsigned coverage_idx, c.graph.index_for_offset (this_index, &this->coverage));

@@ -74,25 +74,25 @@ hb_shape_plan_t::~hb_shape_plan_t ()
 bool
 hb_shape_plan_key_t::init (bool                           copy,
 			   hb_face_t                     *face,
-			   const hb_segment_properties_t *props,
-			   const hb_feature_t            *user_features,
-			   unsigned int                   num_user_features,
+			   const hb_segment_properties_t *key_props,
+			   const hb_feature_t            *key_user_features,
+			   unsigned int                   key_num_user_features,
 			   const int                     *coords,
 			   unsigned int                   num_coords,
 			   const char * const            *shaper_list)
 {
   hb_feature_t *features = nullptr;
-  if (copy && num_user_features && !(features = (hb_feature_t *) hb_calloc (num_user_features, sizeof (hb_feature_t))))
+  if (copy && key_num_user_features && !(features = (hb_feature_t *) hb_calloc (key_num_user_features, sizeof (hb_feature_t))))
     goto bail;
 
-  this->props = *props;
-  this->num_user_features = num_user_features;
-  this->user_features = copy ? features : user_features;
-  if (copy && num_user_features)
+  this->props = *key_props;
+  this->num_user_features = key_num_user_features;
+  this->user_features = copy ? features : key_user_features;
+  if (copy && key_num_user_features)
   {
-    hb_memcpy (features, user_features, num_user_features * sizeof (hb_feature_t));
+    hb_memcpy (features, key_user_features, key_num_user_features * sizeof (hb_feature_t));
     /* Make start/end uniform to easier catch bugs. */
-    for (unsigned int i = 0; i < num_user_features; i++)
+    for (unsigned int i = 0; i < key_num_user_features; i++)
     {
       if (features[0].start != HB_FEATURE_GLOBAL_START)
 	features[0].start = 1;

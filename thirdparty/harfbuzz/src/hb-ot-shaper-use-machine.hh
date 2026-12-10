@@ -837,7 +837,7 @@ static const int use_syllable_machine_en_main = 1;
   HB_STMT_START { \
     if (0) fprintf (stderr, "syllable %u..%u %s\n", (*ts).second.first, (*te).second.first, #syllable_type); \
     for (unsigned i = (*ts).second.first; i < (*te).second.first; ++i) \
-      info[i].syllable() = (syllable_serial << 4) | syllable_type; \
+      info[i].syllable() = static_cast<uint8_t> ((syllable_serial << 4) | syllable_type); \
     syllable_serial++; \
     if (syllable_serial == 16) syllable_serial = 1; \
   } HB_STMT_END

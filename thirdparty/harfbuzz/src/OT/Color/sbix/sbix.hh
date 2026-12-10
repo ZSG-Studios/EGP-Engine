@@ -79,7 +79,8 @@ struct SBIXGlyph
 
 struct SBIXStrike
 {
-  static size_t get_size (unsigned num_glyphs)
+  /* Computed in unsigned arithmetic, so return it as unsigned. */
+  static unsigned get_size (unsigned num_glyphs)
   { return min_size + num_glyphs * HBUINT32::static_size; }
 
   bool sanitize (hb_sanitize_context_t *c) const
@@ -101,7 +102,8 @@ struct SBIXStrike
 
     unsigned int retry_count = 8;
     unsigned int sbix_len = sbix_blob->length;
-    unsigned int strike_offset = (const char *) this - (const char *) sbix_blob->data;
+    /* This strike lies inside the blob, so the difference is in [0, sbix_len). */
+    unsigned int strike_offset = static_cast<unsigned int> ((const char *) this - (const char *) sbix_blob->data);
     assert (strike_offset < sbix_len);
 
   retry:
@@ -344,11 +346,11 @@ struct sbix
       /* Convert to font units. */
       if (strike_ppem && scale)
       {
-	float scale = font->face->get_upem () / (float) strike_ppem;
-	extents->x_bearing = hb_clamp_to<hb_position_t> (roundf (extents->x_bearing * scale));
-	extents->y_bearing = hb_clamp_to<hb_position_t> (roundf (extents->y_bearing * scale));
-	extents->width = hb_clamp_to<hb_position_t> (roundf (extents->width * scale));
-	extents->height = hb_clamp_to<hb_position_t> (roundf (extents->height * scale));
+	float ppem_scale = font->face->get_upem () / static_cast<float> (strike_ppem);
+	extents->x_bearing = hb_clamp_to<hb_position_t> (roundf (extents->x_bearing * ppem_scale));
+	extents->y_bearing = hb_clamp_to<hb_position_t> (roundf (extents->y_bearing * ppem_scale));
+	extents->width = hb_clamp_to<hb_position_t> (roundf (extents->width * ppem_scale));
+	extents->height = hb_clamp_to<hb_position_t> (roundf (extents->height * ppem_scale));
       }
 
       if (scale)

@@ -172,7 +172,7 @@ typedef struct OpenTypeOffsetTable
 	*checksum_adjustment = 0;
       }
 
-      rec.checkSum.set_for_data (start, end - start);
+      rec.checkSum.set_for_data (start, static_cast<unsigned> (end - start)); /* inside the serializer buffer */
       i++;
     }
 
@@ -184,10 +184,10 @@ typedef struct OpenTypeOffsetTable
 
       /* The following line is a slower version of the following block. */
       //checksum.set_for_data (this, (const char *) c->head - (const char *) this);
-      checksum.set_for_data (this, dir_end - (const char *) this);
-      for (unsigned int i = 0; i < num_items; i++)
+      checksum.set_for_data (this, static_cast<unsigned> (dir_end - reinterpret_cast<const char *> (this))); /* inside the serializer buffer */
+      for (unsigned int j = 0; j < num_items; j++)
       {
-	TableRecord &rec = tables.arrayZ[i];
+	TableRecord &rec = tables.arrayZ[j];
 	checksum = checksum + rec.checkSum;
       }
 
@@ -454,7 +454,7 @@ struct ResourceForkHeader
   {
     const OpenTypeFontFace &face = (this+map).get_face (idx, &(this+data));
     if (base_offset)
-      *base_offset = (const char *) &face - (const char *) this;
+      *base_offset = static_cast<unsigned> (reinterpret_cast<const char *> (&face) - reinterpret_cast<const char *> (this)); /* inside the blob */
     return face;
   }
 

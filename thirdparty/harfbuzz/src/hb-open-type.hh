@@ -75,8 +75,9 @@ struct NumType
   bool operator == (const NumType &o) const { return (Type) v == (Type) o.v; }
   bool operator != (const NumType &o) const { return !(*this == o); }
 
-  NumType& operator += (WideType count) { *this = *this + count; return *this; }
-  NumType& operator -= (WideType count) { *this = *this - count; return *this; }
+  /* Wraps around like the fixed-width field it is. */
+  NumType& operator += (WideType count) { *this = static_cast<Type> (*this + count); return *this; }
+  NumType& operator -= (WideType count) { *this = static_cast<Type> (*this - count); return *this; }
   NumType& operator ++ () { *this += 1; return *this; }
   NumType& operator -- () { *this -= 1; return *this; }
   NumType operator ++ (int) { NumType c (*this); ++*this; return c; }
@@ -148,7 +149,7 @@ struct HBUINT15 : HBUINT16
 /* 32-bit unsigned integer with variable encoding. */
 struct HBUINT32VAR
 {
-  size_t get_size () const
+  unsigned get_size () const
   {
     unsigned b0 = v[0];
     if (b0 < 0x80)
@@ -163,7 +164,7 @@ struct HBUINT32VAR
       return 5;
   }
 
-  static size_t get_size (uint32_t v)
+  static unsigned get_size (uint32_t v)
   {
     if (v < 0x80)
       return 1;
@@ -255,7 +256,7 @@ struct HBFixed : Type
   typename Type::type to_int () const { return Type::v; }
   void set_int (typename Type::type i ) { Type::v = i; }
   float to_float (float offset = 0) const  { return ((int32_t) Type::v + offset) * mult; }
-  void set_float (float f) { Type::v = roundf (f / mult); }
+  void set_float (float f) { Type::v = static_cast<typename Type::type> (roundf (f / mult)); }
   public:
   DEFINE_SIZE_STATIC (Type::static_size);
 };
@@ -1118,13 +1119,16 @@ struct BinSearchHeader
 
   BinSearchHeader& operator = (unsigned int v)
   {
-    len = v;
+    len = static_cast<typename LenType::type> (v);
     assert (len == v);
-    entrySelector = hb_max (1u, hb_bit_storage (v)) - 1;
-    searchRange = 16 * (1u << entrySelector);
-    rangeShift = v * 16 > searchRange
-		 ? 16 * v - searchRange
-		 : 0;
+    entrySelector = static_cast<typename LenType::type> (hb_max (1u, hb_bit_storage (v)) - 1); /* <= 31 */
+    /* searchRange and rangeShift are written mod 2^16 (LenType), exactly as
+     * upstream harfbuzz writes them: they are advisory search hints that
+     * readers recompute. */
+    searchRange = static_cast<typename LenType::type> (16 * (1u << entrySelector));
+    rangeShift = static_cast<typename LenType::type> (v * 16 > searchRange
+						      ? 16 * v - searchRange
+						      : 0);
     return *this;
   }
 
@@ -1325,7 +1329,7 @@ struct CFFIndex
     if (unlikely (!c->check_assign (this->count, hb_len (it), HB_SERIALIZE_ERROR_INT_OVERFLOW))) return_trace (false);
     if (!this->count) return_trace (true);
     if (unlikely (!c->extend (this->offSize))) return_trace (false);
-    this->offSize = off_size;
+    this->offSize = static_cast<uint8_t> (off_size); /* 1..4 */
     if (unlikely (!c->allocate_size<HBUINT8> (off_size * (this->count + 1), false)))
       return_trace (false);
 
@@ -1349,10 +1353,10 @@ struct CFFIndex
 	  HBUINT8 *p = (HBUINT8 *) offsets;
 	  for (const auto &_ : +it)
 	  {
-	    *p++ = offset;
+	    *p++ = static_cast<uint8_t> (offset); /* off_size fits data_size + 1 */
 	    offset += hb_len_of (_);
 	  }
-	  *p = offset;
+	  *p = static_cast<uint8_t> (offset);
 	}
 	break;
 	case 2:
@@ -1360,10 +1364,10 @@ struct CFFIndex
 	  HBUINT16 *p = (HBUINT16 *) offsets;
 	  for (const auto &_ : +it)
 	  {
-	    *p++ = offset;
+	    *p++ = static_cast<uint16_t> (offset); /* off_size fits data_size + 1 */
 	    offset += hb_len_of (_);
 	  }
-	  *p = offset;
+	  *p = static_cast<uint16_t> (offset);
 	}
 	break;
 	case 3:
@@ -1427,8 +1431,9 @@ struct CFFIndex
     const HBUINT8 *p = offsets;
     switch (size)
     {
-      case 1: ((HBUINT8  *) p)[index] = offset; break;
-      case 2: ((HBUINT16 *) p)[index] = offset; break;
+      /* offSize was chosen so every offset fits it. */
+      case 1: ((HBUINT8  *) p)[index] = static_cast<uint8_t> (offset); break;
+      case 2: ((HBUINT16 *) p)[index] = static_cast<uint16_t> (offset); break;
       case 3: ((HBUINT24 *) p)[index] = offset; break;
       case 4: ((HBUINT32 *) p)[index] = offset; break;
       default: return;
@@ -1550,7 +1555,7 @@ struct TupleValues
 
     while (run_length >= 64)
     {
-      *it++ = char (VALUES_ARE_ZEROS | 63);
+      *it++ = VALUES_ARE_ZEROS | 63;
       run_length -= 64;
       encoded_len++;
     }
@@ -1602,7 +1607,7 @@ struct TupleValues
 
     if (run_length)
     {
-      *it++ = (VALUES_ARE_BYTES | (run_length - 1));
+      *it++ = static_cast<unsigned char> (VALUES_ARE_BYTES | (run_length - 1)); /* run_length <= 63 */
       encoded_len++;
 
       for (unsigned j = 0; j < run_length; j++)
@@ -1649,7 +1654,7 @@ struct TupleValues
 
       for (unsigned j = 0; j < 64; j++)
       {
-        int16_t value_val = values.arrayZ[start + j];
+        int value_val = values.arrayZ[start + j];
         *it++ = static_cast<char> (value_val >> 8);
         *it++ = static_cast<char> (value_val & 0xFF);
 
@@ -1662,11 +1667,11 @@ struct TupleValues
 
     if (run_length)
     {
-      *it++ = (VALUES_ARE_WORDS | (run_length - 1));
+      *it++ = static_cast<unsigned char> (VALUES_ARE_WORDS | (run_length - 1)); /* run_length <= 63 */
       encoded_len++;
       while (start < i)
       {
-        int16_t value_val = values.arrayZ[start++];
+        int value_val = values.arrayZ[start++];
         *it++ = static_cast<char> (value_val >> 8);
         *it++ = static_cast<char> (value_val & 0xFF);
 
@@ -1716,7 +1721,7 @@ struct TupleValues
 
     if (run_length)
     {
-      *it++ = (VALUES_ARE_LONGS | (run_length - 1));
+      *it++ = static_cast<unsigned char> (VALUES_ARE_LONGS | (run_length - 1)); /* run_length <= 63 */
       encoded_len++;
       while (start < i)
       {
@@ -1745,7 +1750,7 @@ struct TupleValues
     unsigned i = 0;
     unsigned count = consume_all ? UINT_MAX : values.length;
     if (consume_all)
-      values.alloc ((end - p) / 2);
+      values.alloc (static_cast<unsigned> ((end - p) / 2)); /* within one blob */
     while (i < count)
     {
       if (unlikely (p + 1 > end)) return consume_all;

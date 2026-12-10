@@ -205,8 +205,9 @@ struct PairPosFormat1_3
       newFormats = compute_effective_value_formats (glyphset, strip, true);
     }
 
-    out->valueFormat[0] = newFormats.first;
-    out->valueFormat[1] = newFormats.second;
+    /* Effective formats keep a subset of the 16-bit source format bits. */
+    out->valueFormat[0] = static_cast<uint16_t> (newFormats.first);
+    out->valueFormat[1] = static_cast<uint16_t> (newFormats.second);
 
     hb_sorted_vector_t<hb_codepoint_t> new_coverage;
 

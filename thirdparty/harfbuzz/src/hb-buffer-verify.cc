@@ -169,7 +169,7 @@ buffer_verify_unsafe_to_break (hb_buffer_t  *buffer,
     if (!hb_shape_full (font, fragment, features, num_features, shapers) ||
 	!fragment->successful)
       return true;
-    hb_buffer_append (reconstruction, fragment, 0, -1);
+    hb_buffer_append (reconstruction, fragment, 0, UINT_MAX);
 
     start = end;
     if (forward)
@@ -189,7 +189,7 @@ buffer_verify_unsafe_to_break (hb_buffer_t  *buffer,
 
       /* Return the reconstructed result instead so it can be inspected. */
       hb_buffer_set_length (buffer, 0);
-      hb_buffer_append (buffer, reconstruction, 0, -1);
+      hb_buffer_append (buffer, reconstruction, 0, UINT_MAX);
     }
   }
 
@@ -369,7 +369,7 @@ buffer_verify_unsafe_to_concat (hb_buffer_t        *buffer,
 
       /* Return the reconstructed result instead so it can be inspected. */
       hb_buffer_set_length (buffer, 0);
-      hb_buffer_append (buffer, reconstruction, 0, -1);
+      hb_buffer_append (buffer, reconstruction, 0, UINT_MAX);
     }
   }
 
@@ -397,14 +397,14 @@ hb_buffer_t::verify (hb_buffer_t        *text_buffer,
   if (!ret)
   {
 #ifndef HB_NO_BUFFER_SERIALIZE
-    unsigned len = text_buffer->len;
+    unsigned text_len = text_buffer->len;
     hb_vector_t<char> bytes;
-    if (likely (bytes.resize (len * 10 + 16)))
+    if (likely (bytes.resize (text_len * 10 + 16)))
     {
       hb_buffer_serialize_unicode (text_buffer,
-				   0, len,
+				   0, text_len,
 				   bytes.arrayZ, bytes.length,
-				   &len,
+				   &text_len,
 				   HB_BUFFER_SERIALIZE_FORMAT_TEXT,
 				   HB_BUFFER_SERIALIZE_FLAG_NO_CLUSTERS);
       buffer_verify_error (this, font, BUFFER_VERIFY_ERROR "text was: %s.", bytes.arrayZ ? bytes.arrayZ : "");

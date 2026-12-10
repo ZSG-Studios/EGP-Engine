@@ -1127,7 +1127,7 @@ struct MathVariants
 
   hb_position_t get_min_connector_overlap (hb_direction_t direction,
 						  hb_font_t *font) const
-  { return font->em_scale_dir (minConnectorOverlap, direction); }
+  { return font->em_scale_dir (static_cast<int16_t> (minConnectorOverlap), direction); }
 
   unsigned int get_glyph_variants (hb_codepoint_t glyph,
 				   hb_direction_t direction,

@@ -414,9 +414,9 @@ struct CmapSubtableFormat4
       void operator() (hb_codepoint_t start,
                        hb_codepoint_t end,
                        int delta) {
-        start_code_[index_] = start;
-        end_code_[index_] = end;
-        id_delta_[index_] = delta;
+        start_code_[index_] = static_cast<uint16_t> (start);
+        end_code_[index_] = static_cast<uint16_t> (end);
+        id_delta_[index_] = static_cast<int16_t> (delta);
         index_++;
       }
     } writer(c);
@@ -470,11 +470,11 @@ struct CmapSubtableFormat4
       if (use_delta)
 	continue;
 
-      idRangeOffset[i] = 2 * (c->start_embed<HBUINT16> () - idRangeOffset - i);
+      idRangeOffset[i] = static_cast<uint16_t> (2 * (c->start_embed<HBUINT16> () - idRangeOffset - i));
       for (hb_codepoint_t cp = startCode[i]; cp <= endCode[i]; cp++)
       {
         HBUINT16 gid;
-        gid = cp_to_gid[cp];
+        gid = static_cast<uint16_t> (cp_to_gid[cp]);
         c->copy<HBUINT16> (gid);
       }
     }
@@ -520,19 +520,19 @@ struct CmapSubtableFormat4
                                                            segcount);
     if (unlikely (!c->check_success (idRangeOffset))) return;
 
-    this->length = c->length () - table_initpos;
+    this->length = static_cast<uint16_t> (c->length () - table_initpos);
     if ((long long) this->length != (long long) c->length () - table_initpos)
     {
       c->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
       return;
     }
 
-    this->segCountX2 = segcount * 2;
-    this->entrySelector = hb_max (1u, hb_bit_storage (segcount)) - 1;
+    this->segCountX2 = static_cast<uint16_t> (segcount * 2);
+    this->entrySelector = static_cast<uint16_t> (hb_max (1u, hb_bit_storage (segcount)) - 1);
     this->searchRange = 2 * (1u << this->entrySelector);
-    this->rangeShift = segcount * 2 > this->searchRange
+    this->rangeShift = static_cast<uint16_t> (segcount * 2 > this->searchRange
 		       ? 2 * segcount - this->searchRange
-		       : 0;
+		       : 0);
   }
 
   unsigned get_language () const
@@ -583,7 +583,7 @@ struct CmapSubtableFormat4
 					  this->segCount + 1);
       if (unlikely (!found))
 	return false;
-      unsigned int i = found - endCount;
+      unsigned int i = static_cast<unsigned int> (found - endCount);
 
       hb_codepoint_t gid;
       unsigned int rangeOffset = this->idRangeOffset[i];
@@ -1094,9 +1094,9 @@ struct DefaultUVS : SortedArray32Of<UnicodeValueRange>
     auto *out = c->start_embed<DefaultUVS> ();
     auto snap = c->snapshot ();
 
-    HBUINT32 len;
-    len = 0;
-    if (unlikely (!c->copy<HBUINT32> (len))) return nullptr;
+    HBUINT32 len_placeholder;
+    len_placeholder = 0;
+    if (unlikely (!c->copy<HBUINT32> (len_placeholder))) return nullptr;
     unsigned init_len = c->length ();
 
     if (this->len > unicodes->get_population () * hb_bit_storage ((unsigned) this->len))
@@ -1117,7 +1117,7 @@ struct DefaultUVS : SortedArray32Of<UnicodeValueRange>
         {
 	  UnicodeValueRange rec;
 	  rec.startUnicodeValue = start;
-	  rec.additionalCount = end - start;
+	  rec.additionalCount = static_cast<uint8_t> (end - start);
 	  c->copy<UnicodeValueRange> (rec);
 	  start = u;
 	}
@@ -1127,7 +1127,7 @@ struct DefaultUVS : SortedArray32Of<UnicodeValueRange>
       {
 	UnicodeValueRange rec;
 	rec.startUnicodeValue = start;
-	rec.additionalCount = end - start;
+	rec.additionalCount = static_cast<uint8_t> (end - start);
 	c->copy<UnicodeValueRange> (rec);
       }
 
@@ -1151,7 +1151,7 @@ struct DefaultUVS : SortedArray32Of<UnicodeValueRange>
 	  {
 	    UnicodeValueRange rec;
 	    rec.startUnicodeValue = lastCode;
-	    rec.additionalCount = count - 1;
+	    rec.additionalCount = static_cast<uint8_t> (count - 1);
 	    c->copy<UnicodeValueRange> (rec);
 
 	    lastCode = curEntry;
@@ -1164,7 +1164,7 @@ struct DefaultUVS : SortedArray32Of<UnicodeValueRange>
       {
 	UnicodeValueRange rec;
 	rec.startUnicodeValue = lastCode;
-	rec.additionalCount = count;
+	rec.additionalCount = static_cast<uint8_t> (count);
 	c->copy<UnicodeValueRange> (rec);
       }
     }
@@ -1265,7 +1265,7 @@ struct NonDefaultUVS : SortedArray32Of<UVSMapping<Types>>
     {
       Mapping mapping;
       mapping.unicodeValue = _.unicodeValue;
-      mapping.glyphID = glyph_map->get (_.glyphID);
+      mapping.glyphID = static_cast<uint16_t> (glyph_map->get (_.glyphID));
       c->copy<Mapping> (mapping);
     }
 
@@ -1451,7 +1451,7 @@ struct CmapSubtableFormat14_15
     if (unlikely (!c->check_success (!obj_indices.in_error ())))
       return;
 
-    int tail_len = init_tail - c->tail;
+    int tail_len = static_cast<int> (init_tail - c->tail);
     c->check_assign (this->length, c->length () - table_initpos + tail_len,
                      HB_SERIALIZE_ERROR_INT_OVERFLOW);
     c->check_assign (this->record.len,
@@ -1889,7 +1889,7 @@ _hb_symbol_pua_map (unsigned codepoint)
      * Windows seems to do, and that's hinted about at:
      * https://docs.microsoft.com/en-us/typography/opentype/spec/recom
      * under "Non-Standard (Symbol) Fonts". */
-    return 0xF000u + codepoint;
+    return static_cast<uint16_t> (0xF000u + codepoint);
   }
   return 0;
 }
@@ -2042,16 +2042,16 @@ struct cmap
 
       const hb_set_t* sibling_unicodes = unicodes_cache.set_for (&_, local_unicodes_cache);
 
-      auto cmap12 = + subset_unicodes | hb_filter (cmap12_unicodes);
+      auto cmap12_it = + subset_unicodes | hb_filter (cmap12_unicodes);
       auto sibling = + subset_unicodes | hb_filter (*sibling_unicodes);
-      for (; cmap12 && sibling; cmap12++, sibling++)
+      for (; cmap12_it && sibling; cmap12_it++, sibling++)
       {
-        unsigned a = *cmap12;
+        unsigned a = *cmap12_it;
         unsigned b = *sibling;
         if (a != b) return false;
       }
 
-      return !cmap12 && !sibling;
+      return !cmap12_it && !sibling;
     }
 
     return false;
@@ -2420,11 +2420,11 @@ struct cmap
       return c && typed_obj->get_glyph (c, glyph);
     }
 
-    unsigned int get_subtable_data_size (const CmapSubtable *subtable) const
+    unsigned int get_subtable_data_size (const CmapSubtable *sub) const
     {
       unsigned int table_length = this->table.get_length ();
       uintptr_t table_start = (uintptr_t) (const void *) this->table.get ();
-      uintptr_t subtable_addr = (uintptr_t) (const void *) subtable;
+      uintptr_t subtable_addr = (uintptr_t) (const void *) sub;
       if (unlikely (subtable_addr < table_start))
 	return 0;
 
@@ -2458,8 +2458,8 @@ struct cmap
 				     unsigned int encoding_id) const
   {
     EncodingRecord key;
-    key.platformID = platform_id;
-    key.encodingID = encoding_id;
+    key.platformID = static_cast<uint16_t> (platform_id);
+    key.encodingID = static_cast<uint16_t> (encoding_id);
 
     const EncodingRecord &result = encodingRecord.bsearch (key);
     if (!result.subtable)

@@ -254,7 +254,7 @@ inline graph_result_t<hb_blob_t*> serialize (const graph_t& graph)
     DEBUG_MSG (SUBSET_REPACK, nullptr, "Output too large.");
     return Err(LIMIT_EXCEEDED);
   }
-  if (unlikely (!buffer.alloc (size))) {
+  if (unlikely (!buffer.alloc (static_cast<unsigned> (size)))) {
     DEBUG_MSG (SUBSET_REPACK, nullptr, "Unable to allocate output buffer.");
     return Err(ALLOCATION_FAILURE);
   }
@@ -279,19 +279,19 @@ inline graph_result_t<hb_blob_t*> serialize (const graph_t& graph)
 
     auto& v = vertices[i];
 
-    size_t size = v.table_size ();
+    unsigned obj_size = v.table_size ();
 
-    char* start = c.allocate_size <char> (size);
+    char* start = c.allocate_size <char> (obj_size);
     if (unlikely (!start)) {
       DEBUG_MSG (SUBSET_REPACK, nullptr, "Buffer out of space.");
       return Err(ALLOCATION_FAILURE);
     }
 
-    hb_memcpy (start, v.obj ().head, size);
+    hb_memcpy (start, v.obj ().head, obj_size);
 
     // Only real links needs to be serialized.
     for (const auto& link : v.obj ().real_links)
-      serialize_link (link, start, size, id_map, &c);
+      serialize_link (link, start, obj_size, id_map, &c);
 
     // All duplications are already encoded in the graph, so don't
     // enable sharing during packing.

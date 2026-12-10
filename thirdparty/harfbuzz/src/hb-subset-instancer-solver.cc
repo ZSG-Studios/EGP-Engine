@@ -189,10 +189,10 @@ _solve (Triple tent, Triple axisLimit, rebase_tent_result_t &out, bool negative 
      */
     if (upper >= axisMax)
     {
-      Triple loc {crossing, axisMax, axisMax};
-      float scalar = outGain;
+      Triple loc_after {crossing, axisMax, axisMax};
+      float scalar_after = outGain;
 
-      out.push (hb_pair (scalar - gain, loc));
+      out.push (hb_pair (scalar_after - gain, loc_after));
     }
 
     /* Case 3a2: Similar to case 2neg; two tents needed, to keep

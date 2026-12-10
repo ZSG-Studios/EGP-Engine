@@ -603,7 +603,8 @@ struct GDEF
     ComponentGlyph	= 4
   };
 
-  size_t get_size () const
+  /* A sum of a few static sizes; unsigned like the sanitizer's ranges. */
+  unsigned get_size () const
   {
     if (version.major != 1) return version.static_size;
 

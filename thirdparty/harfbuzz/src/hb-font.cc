@@ -2633,11 +2633,26 @@ static const char *get_default_funcs_name ()
   const char *name = static_funcs_name.get_acquire ();
   if (!name)
   {
+#if defined(_WIN32) && !defined(HB_NO_GETENV)
+    /* _dupenv_s () returns a malloc ()ed copy; the one that wins the cmpexch
+     * below stays cached for the life of the process, like getenv ()'s. */
+    char *env = nullptr;
+    size_t env_size = 0;
+    if (_dupenv_s (&env, &env_size, "HB_FONT_FUNCS") != 0)
+      env = nullptr;
+    name = env;
+#else
     name = getenv ("HB_FONT_FUNCS");
+#endif
     if (!name)
       name = "";
     if (!static_funcs_name.cmpexch (nullptr, name))
+    {
+#if defined(_WIN32) && !defined(HB_NO_GETENV)
+      free (env);
+#endif
       name = static_funcs_name.get_acquire ();
+    }
   }
   return name;
 }

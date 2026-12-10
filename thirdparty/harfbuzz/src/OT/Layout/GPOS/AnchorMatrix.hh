@@ -137,7 +137,8 @@ struct AnchorMatrix
     if (!index_iter) return_trace (false);
     if (unlikely (!c->serializer->extend_min (out)))  return_trace (false);
 
-    out->rows = num_rows;
+    /* Callers keep a subset of this matrix's rows, so num_rows <= rows. */
+    out->rows = static_cast<typename RowCount::type> (num_rows);
     for (const unsigned i : index_iter)
     {
       auto *offset = c->serializer->embed (matrixZ[i]);

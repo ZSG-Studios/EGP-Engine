@@ -238,7 +238,7 @@ struct hb_depend_data_t
       *layout_tag = d.layout_tag;
       *ligature_set = d.ligature_set;
       *context_set = d.context_set;
-      if (flags) *flags = d.flags;
+      if (flags) *flags = static_cast<uint8_t> (d.flags); /* flag bits 0..1 */
       return true;
     }
     return false;
@@ -464,7 +464,7 @@ struct hb_depend_data_builder_t
 			       unsigned int *index)
   {
     *source = (ref >> 32) - 1;
-    *index = ref;
+    *index = static_cast<unsigned int> (ref); /* the low 32 bits hold the index */
   }
 
   uint32_t edge_hash (hb_codepoint_t source, const hb_depend_edge_t &record) const

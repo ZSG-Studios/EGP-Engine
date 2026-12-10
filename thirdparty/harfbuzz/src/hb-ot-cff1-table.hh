@@ -176,7 +176,7 @@ struct Encoding
 
   /* serialize a subset Encoding */
   bool serialize (hb_serialize_context_t *c,
-		  uint8_t format,
+		  uint8_t fmt,
 		  unsigned int enc_count,
 		  const hb_vector_t<code_pair_t>& code_ranges,
 		  const hb_vector_t<code_pair_t>& supp_codes)
@@ -184,19 +184,19 @@ struct Encoding
     TRACE_SERIALIZE (this);
     Encoding *dest = c->extend_min (this);
     if (unlikely (!dest)) return_trace (false);
-    dest->format = format | ((supp_codes.length > 0) ? 0x80 : 0);
-    switch (format) {
+    dest->format = fmt | ((supp_codes.length > 0) ? 0x80 : 0);
+    switch (fmt) {
     case 0:
     {
       Encoding0 *fmt0 = c->allocate_size<Encoding0> (Encoding0::min_size + HBUINT8::static_size * enc_count);
       if (unlikely (!fmt0)) return_trace (false);
-      fmt0->nCodes () = enc_count;
+      fmt0->nCodes () = static_cast<uint8_t> (enc_count);
       unsigned int glyph = 0;
       for (unsigned int i = 0; i < code_ranges.length; i++)
       {
 	hb_codepoint_t code = code_ranges[i].code;
 	for (int left = (int)code_ranges[i].glyph; left >= 0; left--)
-	  fmt0->codes[glyph++] = code++;
+	  fmt0->codes[glyph++] = static_cast<uint8_t> (code++);
 	if (unlikely (!((glyph <= 0x100) && (code <= 0x100))))
 	  return_trace (false);
       }
@@ -207,13 +207,13 @@ struct Encoding
     {
       Encoding1 *fmt1 = c->allocate_size<Encoding1> (Encoding1::min_size + Encoding1_Range::static_size * code_ranges.length);
       if (unlikely (!fmt1)) return_trace (false);
-      fmt1->nRanges () = code_ranges.length;
+      fmt1->nRanges () = static_cast<uint8_t> (code_ranges.length);
       for (unsigned int i = 0; i < code_ranges.length; i++)
       {
 	if (unlikely (!((code_ranges[i].code <= 0xFF) && (code_ranges[i].glyph <= 0xFF))))
 	  return_trace (false);
-	fmt1->ranges[i].first = code_ranges[i].code;
-	fmt1->ranges[i].nLeft = code_ranges[i].glyph;
+	fmt1->ranges[i].first = static_cast<uint8_t> (code_ranges[i].code);
+	fmt1->ranges[i].nLeft = static_cast<uint8_t> (code_ranges[i].glyph);
       }
     }
     break;
@@ -226,11 +226,11 @@ struct Encoding
       if (unlikely (supp_codes.length > 0xFFu)) return_trace (false);
       CFF1SuppEncData *suppData = c->allocate_size<CFF1SuppEncData> (CFF1SuppEncData::min_size + SuppEncoding::static_size * supp_codes.length);
       if (unlikely (!suppData)) return_trace (false);
-      suppData->nSups () = supp_codes.length;
+      suppData->nSups () = static_cast<uint8_t> (supp_codes.length);
       for (unsigned int i = 0; i < supp_codes.length; i++)
       {
-	suppData->supps[i].code = supp_codes[i].code;
-	suppData->supps[i].glyph = supp_codes[i].glyph; /* actually SID */
+	suppData->supps[i].code = static_cast<uint8_t> (supp_codes[i].code);
+	suppData->supps[i].glyph = static_cast<uint16_t> (supp_codes[i].glyph); /* actually SID */
       }
     }
 
@@ -423,8 +423,6 @@ struct Charset1_2 {
       start_glyph += count;
       glyph -= count;
     }
-
-    return 0;
   }
 
   void collect_glyph_to_sid_map (glyph_to_sid_map_t *mapping, unsigned int num_glyphs) const
@@ -460,8 +458,6 @@ struct Charset1_2 {
 	return glyph + (sid - ranges[i].first);
       glyph += (ranges[i].nLeft + 1);
     }
-
-    return 0;
   }
 
   size_t get_size (unsigned int num_glyphs) const
@@ -501,20 +497,20 @@ struct Charset
   bool serialize (hb_serialize_context_t *c, const Charset &src, unsigned int num_glyphs)
   {
     TRACE_SERIALIZE (this);
-    return_trace (c->embed ((const char *) &src, src.get_size (num_glyphs)));
+    return_trace (c->embed ((const char *) &src, static_cast<unsigned> (src.get_size (num_glyphs))));
   }
 
   /* serialize a subset Charset */
   bool serialize (hb_serialize_context_t *c,
-		  uint8_t format,
+		  uint8_t fmt,
 		  unsigned int num_glyphs,
 		  const hb_vector_t<code_pair_t>& sid_ranges)
   {
     TRACE_SERIALIZE (this);
     Charset *dest = c->extend_min (this);
     if (unlikely (!dest)) return_trace (false);
-    dest->format = format;
-    switch (format)
+    dest->format = fmt;
+    switch (fmt)
     {
     case 0:
     {
@@ -525,7 +521,7 @@ struct Charset
       {
 	hb_codepoint_t sid = sid_ranges.arrayZ[i].code;
 	for (int left = (int)sid_ranges.arrayZ[i].glyph; left >= 0; left--)
-	  fmt0->sids[glyph++] = sid++;
+	  fmt0->sids[glyph++] = static_cast<uint16_t> (sid++);
       }
     }
     break;
@@ -539,8 +535,8 @@ struct Charset
       {
         auto &_ = sid_ranges.arrayZ[i];
         all_glyphs |= _.glyph;
-	fmt1->ranges[i].first = _.code;
-	fmt1->ranges[i].nLeft = _.glyph;
+	fmt1->ranges[i].first = static_cast<uint16_t> (_.code);
+	fmt1->ranges[i].nLeft = static_cast<uint8_t> (_.glyph);
       }
       if (unlikely (!(all_glyphs <= 0xFF)))
 	return_trace (false);
@@ -556,8 +552,8 @@ struct Charset
       {
         auto &_ = sid_ranges.arrayZ[i];
         all_glyphs |= _.glyph;
-	fmt2->ranges[i].first = _.code;
-	fmt2->ranges[i].nLeft = _.glyph;
+	fmt2->ranges[i].first = static_cast<uint16_t> (_.code);
+	fmt2->ranges[i].nLeft = static_cast<uint16_t> (_.glyph);
       }
       if (unlikely (!(all_glyphs <= 0xFFFF)))
 	return_trace (false);
@@ -1095,8 +1091,7 @@ struct cff1
       hb_barrier ();
 
       if (unlikely (nameIndex->get_size () > INT_MAX)) goto fail;
-
-      topDictIndex = &StructAtOffsetOrNull<CFF1TopDictIndex> (nameIndex, nameIndex->get_size (), sc);
+      topDictIndex = &StructAtOffsetOrNull<CFF1TopDictIndex> (nameIndex, static_cast<int> (nameIndex->get_size ()), sc);
       if (topDictIndex == &Null (CFF1TopDictIndex) || (topDictIndex->count == 0))
         goto fail;
       hb_barrier ();
@@ -1150,14 +1145,12 @@ struct cff1
       }
 
       if (unlikely (topDictIndex->get_size () > INT_MAX)) goto fail;
-
-      stringIndex = &StructAtOffsetOrNull<CFF1StringIndex> (topDictIndex, topDictIndex->get_size (), sc);
+      stringIndex = &StructAtOffsetOrNull<CFF1StringIndex> (topDictIndex, static_cast<int> (topDictIndex->get_size ()), sc);
       if (stringIndex == &Null (CFF1StringIndex))
         goto fail;
 
       if (unlikely (stringIndex->get_size () > INT_MAX)) goto fail;
-
-      globalSubrs = &StructAtOffsetOrNull<CFF1Subrs> (stringIndex, stringIndex->get_size (), sc);
+      globalSubrs = &StructAtOffsetOrNull<CFF1Subrs> (stringIndex, static_cast<int> (stringIndex->get_size ()), sc);
       charStrings = &StructAtOffsetOrNull<CFF1CharStrings> (cff, topDict.charStringsOffset, sc);
       if (charStrings == &Null (CFF1CharStrings))
         goto fail;
@@ -1398,7 +1391,7 @@ struct cff1
       if (unlikely (!buf_len)) return true;
       hb_codepoint_t sid = glyph_to_sid (glyph);
       const char *str;
-      size_t str_len;
+      unsigned int str_len;
       if (sid < cff1_std_strings_length)
       {
 	hb_bytes_t byte_str = cff1_std_strings (sid);
@@ -1413,7 +1406,11 @@ struct cff1
       }
       if (!str_len) return false;
       unsigned int len = hb_min (buf_len - 1, str_len);
-      strncpy (buf, (const char*)str, len);
+      /* Same bytes as strncpy: copy up to the first NUL, zero-fill the rest. */
+      unsigned int copy_len = 0;
+      while (copy_len < len && str[copy_len]) copy_len++;
+      hb_memcpy (buf, str, copy_len);
+      hb_memset (buf + copy_len, 0, len - copy_len);
       buf[len] = '\0';
       return true;
     }
@@ -1447,7 +1444,7 @@ struct cff1
 	  {
 	    hb_codepoint_t	sid = glyph_to_sid (gid, &glyph_to_sid_cache);
 	    gname_t	gname;
-	    gname.sid = sid;
+	    gname.sid = static_cast<uint16_t> (sid);
 	    if (sid < cff1_std_strings_length)
 	      gname.name = cff1_std_strings (sid);
 	    else

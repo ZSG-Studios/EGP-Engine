@@ -127,14 +127,14 @@ struct hb_serialize_context_t
       // of the object.
       return (tail - head == o.tail - o.head)
 	  && (real_links.length == o.real_links.length)
-	  && 0 == hb_memcmp (head, o.head, tail - head)
+	  && 0 == hb_memcmp (head, o.head, static_cast<size_t> (tail - head))
 	  && real_links.as_bytes () == o.real_links.as_bytes ();
     }
     uint32_t hash () const
     {
       // Virtual links aren't considered for equality since they don't affect the functionality
       // of the object.
-      return hb_bytes_t (head, hb_min (128, tail - head)).hash () ^
+      return hb_bytes_t (head, hb_min (128u, static_cast<unsigned> (tail - head))).hash () ^
           real_links.as_bytes ().hash ();
     }
 
@@ -200,6 +200,8 @@ struct hb_serialize_context_t
      };
   }
 
+  /* Every caller passes a buffer of unsigned size, so distances inside it
+   * fit the unsigned lengths, positions and offsets used below. */
   hb_serialize_context_t (void *start_, size_t size) :
     start ((char *) start_),
     end (start + size),
@@ -275,7 +277,7 @@ struct hb_serialize_context_t
 
   template <typename T1, typename T2>
   bool check_assign (T1 &v1, T2 &&v2, hb_serialize_error_t err_type)
-  { return check_equal (v1 = v2, v2, err_type); }
+  { return check_equal (v1 = static_cast<hb_unwrap_type (T1)> (v2), v2, err_type); }
 
   template <typename T> bool propagate_error (T &&obj)
   { return check_success (!hb_deref (obj).in_error ()); }
@@ -377,7 +379,7 @@ struct hb_serialize_context_t
     obj->tail = head;
     obj->next = nullptr;
     assert (obj->head <= obj->tail);
-    unsigned len = obj->tail - obj->head;
+    unsigned len = static_cast<unsigned> (obj->tail - obj->head);
     head = zerocopy ? zerocopy : obj->head; /* Rewind head. */
     bool was_zerocopy = zerocopy;
     zerocopy = nullptr;
@@ -559,7 +561,7 @@ struct hb_serialize_context_t
 
     link.is_signed = std::is_signed<hb_unwrap_type (T)>::value;
     link.whence = (unsigned) whence;
-    link.position = (const char *) &ofs - current->head;
+    link.position = static_cast<unsigned> (reinterpret_cast<const char *> (&ofs) - current->head);
     link.bias = bias;
   }
 
@@ -569,7 +571,7 @@ struct hb_serialize_context_t
     if (!base) return 0;
     assert (current);
     assert (current->head <= (const char *) base);
-    return (const char *) base - current->head;
+    return static_cast<unsigned> (static_cast<const char *> (base) - current->head);
   }
 
   void resolve_links ()
@@ -586,9 +588,9 @@ struct hb_serialize_context_t
 	if (unlikely (!child)) { err (HB_SERIALIZE_ERROR_OTHER); return; }
 	unsigned offset = 0;
 	switch ((whence_t) link.whence) {
-	case Head:     offset = child->head - parent->head; break;
-	case Tail:     offset = child->head - parent->tail; break;
-	case Absolute: offset = (head - start) + (child->head - tail); break;
+	case Head:     offset = static_cast<unsigned> (child->head - parent->head); break;
+	case Tail:     offset = static_cast<unsigned> (child->head - parent->tail); break;
+	case Absolute: offset = static_cast<unsigned> ((head - start) + (child->head - tail)); break;
 	}
 
 	assert (offset >= link.bias);
@@ -617,7 +619,7 @@ struct hb_serialize_context_t
   unsigned int length () const
   {
     if (unlikely (!current)) return 0;
-    return this->head - current->head;
+    return static_cast<unsigned> (this->head - current->head);
   }
 
   void align (unsigned int alignment)
@@ -768,8 +770,8 @@ struct hb_serialize_context_t
   {
     assert (successful ());
     /* Copy both items from head side and tail side... */
-    unsigned int len = (this->head - this->start)
-		     + (this->end  - this->tail);
+    unsigned int len = static_cast<unsigned> ((this->head - this->start)
+					      + (this->end  - this->tail));
 
     // If len is zero don't hb_malloc as the memory won't get properly
     // cleaned up later.

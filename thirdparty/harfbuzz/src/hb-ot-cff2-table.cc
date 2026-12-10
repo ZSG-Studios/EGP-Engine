@@ -170,16 +170,16 @@ struct cff2_path_param_t
   }
 
   void move_to (const point_t &p)
-  { draw_session->move_to (font->em_fscalef_x (p.x.to_real ()), font->em_fscalef_y (p.y.to_real ())); }
+  { draw_session->move_to (font->em_fscalef_x (static_cast<float> (p.x.to_real ())), font->em_fscalef_y (static_cast<float> (p.y.to_real ()))); }
 
   void line_to (const point_t &p)
-  { draw_session->line_to (font->em_fscalef_x (p.x.to_real ()), font->em_fscalef_y (p.y.to_real ())); }
+  { draw_session->line_to (font->em_fscalef_x (static_cast<float> (p.x.to_real ())), font->em_fscalef_y (static_cast<float> (p.y.to_real ()))); }
 
   void cubic_to (const point_t &p1, const point_t &p2, const point_t &p3)
   {
-    draw_session->cubic_to (font->em_fscalef_x (p1.x.to_real ()), font->em_fscalef_y (p1.y.to_real ()),
-			   font->em_fscalef_x (p2.x.to_real ()), font->em_fscalef_y (p2.y.to_real ()),
-			   font->em_fscalef_x (p3.x.to_real ()), font->em_fscalef_y (p3.y.to_real ()));
+    draw_session->cubic_to (font->em_fscalef_x (static_cast<float> (p1.x.to_real ())), font->em_fscalef_y (static_cast<float> (p1.y.to_real ())),
+			   font->em_fscalef_x (static_cast<float> (p2.x.to_real ())), font->em_fscalef_y (static_cast<float> (p2.y.to_real ())),
+			   font->em_fscalef_x (static_cast<float> (p3.x.to_real ())), font->em_fscalef_y (static_cast<float> (p3.y.to_real ())));
   }
 
   protected:

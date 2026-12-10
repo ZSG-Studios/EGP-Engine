@@ -125,7 +125,7 @@ struct hb_utf8_t
 
   static unsigned int
   strlen (const codepoint_t *text)
-  { return ::strlen ((const char *) text); }
+  { return static_cast<unsigned int> (::strlen (reinterpret_cast<const char *> (text))); }
 
   static unsigned int
   encode_len (hb_codepoint_t unicode)
@@ -145,7 +145,7 @@ struct hb_utf8_t
     if (unlikely (unicode >= 0xD800u && (unicode <= 0xDFFFu || unicode > 0x10FFFFu)))
       unicode = 0xFFFDu;
     if (unicode < 0x0080u)
-     *text++ = unicode;
+     *text++ = static_cast<codepoint_t> (unicode);
     else if (unicode < 0x0800u)
     {
       if (end - text >= 2)
@@ -272,11 +272,11 @@ struct hb_utf16_xe_t
     if (unlikely (unicode >= 0xD800u && (unicode <= 0xDFFFu || unicode > 0x10FFFFu)))
       unicode = 0xFFFDu;
     if (unicode < 0x10000u)
-     *text++ = unicode;
+     *text++ = static_cast<codepoint_t> (unicode);
     else if (end - text >= 2)
     {
       unicode -= 0x10000u;
-      *text++ =  0xD800u + (unicode >> 10);
+      *text++ =  static_cast<codepoint_t> (0xD800u + (unicode >> 10)); /* unicode < 0x100000 */
       *text++ =  0xDC00u + (unicode & 0x03FFu);
     }
     return text;
@@ -394,7 +394,7 @@ struct hb_latin1_t
   {
     if (unlikely (unicode >= 0x0100u))
       unicode = '?';
-    *text++ = unicode;
+    *text++ = static_cast<codepoint_t> (unicode);
     return text;
   }
 };
@@ -450,7 +450,7 @@ struct hb_ascii_t
   {
     if (unlikely (unicode >= 0x0080u))
       unicode = '?';
-    *text++ = unicode;
+    *text++ = static_cast<codepoint_t> (unicode);
     return text;
   }
 };

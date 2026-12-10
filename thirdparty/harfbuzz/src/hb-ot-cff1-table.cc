@@ -44,10 +44,12 @@ struct sid_to_gid_t
   uint16_t  sid;
   uint8_t   gid;
 
-  int cmp (uint16_t a) const
+  int cmp (hb_codepoint_t a) const
   {
-    if (a == sid) return 0;
-    return (a < sid) ? -1 : 1;
+    /* Compare the full key: a SID above 0xFFFF must not match a truncated one. */
+    unsigned s = sid;
+    if (a == s) return 0;
+    return (a < s) ? -1 : 1;
   }
 };
 
@@ -465,14 +467,14 @@ struct cff1_path_param_t
   {
     point_t point = p;
     if (delta) point.move (*delta);
-    draw_session->move_to (font->em_fscalef_x (point.x.to_real ()), font->em_fscalef_y (point.y.to_real ()));
+    draw_session->move_to (font->em_fscalef_x (static_cast<float> (point.x.to_real ())), font->em_fscalef_y (static_cast<float> (point.y.to_real ())));
   }
 
   void line_to (const point_t &p)
   {
     point_t point = p;
     if (delta) point.move (*delta);
-    draw_session->line_to (font->em_fscalef_x (point.x.to_real ()), font->em_fscalef_y (point.y.to_real ()));
+    draw_session->line_to (font->em_fscalef_x (static_cast<float> (point.x.to_real ())), font->em_fscalef_y (static_cast<float> (point.y.to_real ())));
   }
 
   void cubic_to (const point_t &p1, const point_t &p2, const point_t &p3)
@@ -484,9 +486,9 @@ struct cff1_path_param_t
       point2.move (*delta);
       point3.move (*delta);
     }
-    draw_session->cubic_to (font->em_fscalef_x (point1.x.to_real ()), font->em_fscalef_y (point1.y.to_real ()),
-			   font->em_fscalef_x (point2.x.to_real ()), font->em_fscalef_y (point2.y.to_real ()),
-			   font->em_fscalef_x (point3.x.to_real ()), font->em_fscalef_y (point3.y.to_real ()));
+    draw_session->cubic_to (font->em_fscalef_x (static_cast<float> (point1.x.to_real ())), font->em_fscalef_y (static_cast<float> (point1.y.to_real ())),
+			   font->em_fscalef_x (static_cast<float> (point2.x.to_real ())), font->em_fscalef_y (static_cast<float> (point2.y.to_real ())),
+			   font->em_fscalef_x (static_cast<float> (point3.x.to_real ())), font->em_fscalef_y (static_cast<float> (point3.y.to_real ())));
   }
 
   void end_path () { draw_session->close_path (); }

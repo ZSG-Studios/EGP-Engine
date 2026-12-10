@@ -506,49 +506,46 @@ hb_raster_image_t::bytes_per_pixel (hb_raster_format_t format)
 }
 
 bool
-hb_raster_image_t::configure (hb_raster_format_t format,
-			      hb_raster_extents_t extents)
+hb_raster_image_t::configure (hb_raster_format_t new_format,
+			      hb_raster_extents_t new_extents)
 {
-  if (format != HB_RASTER_FORMAT_A8 &&
-      format != HB_RASTER_FORMAT_BGRA32)
-    format = HB_RASTER_FORMAT_A8;
+  if (new_format != HB_RASTER_FORMAT_A8 &&
+      new_format != HB_RASTER_FORMAT_BGRA32)
+    new_format = HB_RASTER_FORMAT_A8;
 
-  unsigned bpp = bytes_per_pixel (format);
-  if (extents.width > UINT_MAX / bpp)
+  unsigned bpp = bytes_per_pixel (new_format);
+  if (new_extents.width > UINT_MAX / bpp)
     return false;
 
-  unsigned min_stride = extents.width * bpp;
-  if (extents.stride == 0 || extents.stride < min_stride)
-    extents.stride = min_stride;
+  unsigned min_stride = new_extents.width * bpp;
+  if (new_extents.stride == 0 || new_extents.stride < min_stride)
+    new_extents.stride = min_stride;
 
-  if (extents.height && extents.stride > (size_t) -1 / extents.height)
+  if (new_extents.height && new_extents.stride > (size_t) -1 / new_extents.height)
     return false;
 
-  size_t buf_size = (size_t) extents.stride * extents.height;
+  size_t buf_size = (size_t) new_extents.stride * new_extents.height;
   if (buf_size > HB_RASTER_MAX_BUFFER_SIZE)
     return false;
-  if (unlikely (!buffer.resize_dirty (buf_size)))
+  if (unlikely (!buffer.resize_dirty (static_cast<int> (buf_size)))) /* <= HB_RASTER_MAX_BUFFER_SIZE */
     return false;
 
-  this->format = format;
-  this->extents = extents;
+  this->format = new_format;
+  this->extents = new_extents;
   return true;
 }
 
-bool
-hb_raster_image_t::deserialize_from_png (hb_blob_t *blob)
+#ifdef HAVE_PNG
+/* Decodes PNG data to 8-bit RGBA rows in a new reader.  libpng reports errors
+ * by longjmp () back to the setjmp () here, so this function must not hold
+ * objects with destructors; deserialize_from_png () does the rest.  On
+ * failure the reader is freed and false is returned. */
+static bool
+hb_raster_png_decode_rgba (const uint8_t *blob_data, unsigned blob_len,
+			   hb_raster_png_read_blob_t **out_reader,
+			   png_uint_32 *out_w, png_uint_32 *out_h,
+			   png_size_t *out_rowbytes)
 {
-#ifndef HAVE_PNG
-  return false;
-#else
-  if (!blob)
-    return false;
-
-  unsigned blob_len = 0;
-  const uint8_t *blob_data = (const uint8_t *) hb_blob_get_data (blob, &blob_len);
-  if (!blob_data || !blob_len)
-    return false;
-
   png_structp png = png_create_read_struct (PNG_LIBPNG_VER_STRING, nullptr,
 					    hb_raster_png_error,
 					    hb_raster_png_warning);
@@ -667,6 +664,34 @@ hb_raster_image_t::deserialize_from_png (hb_blob_t *blob)
   png_read_image (png, reader->rows);
   png_read_end (png, nullptr);
   png_destroy_read_struct (&png, &info, nullptr);
+
+  *out_reader = reader;
+  *out_w = w;
+  *out_h = h;
+  *out_rowbytes = rowbytes;
+  return true;
+}
+#endif
+
+bool
+hb_raster_image_t::deserialize_from_png (hb_blob_t *blob)
+{
+#ifndef HAVE_PNG
+  return false;
+#else
+  if (!blob)
+    return false;
+
+  unsigned blob_len = 0;
+  const uint8_t *blob_data = (const uint8_t *) hb_blob_get_data (blob, &blob_len);
+  if (!blob_data || !blob_len)
+    return false;
+
+  hb_raster_png_read_blob_t *reader = nullptr;
+  png_uint_32 w = 0, h = 0;
+  png_size_t rowbytes = 0;
+  if (!hb_raster_png_decode_rgba (blob_data, blob_len, &reader, &w, &h, &rowbytes))
+    return false;
 
   hb_raster_image_t decoded;
   hb_raster_extents_t decoded_extents = {0, 0, (unsigned) w, (unsigned) h, 0};

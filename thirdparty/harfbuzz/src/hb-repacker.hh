@@ -119,7 +119,7 @@ graph_result_t<void> _promote_extensions_if_needed (graph::gsubgpos_graph_contex
   // TODO(grieger): skip this for the 24 bit case.
   if (!ext_context.lookups) return Ok();
 
-  unsigned total_lookup_table_sizes = 0;
+  size_t total_lookup_table_sizes = 0;
   hb_vector_t<lookup_size_t> lookup_sizes;
   lookup_sizes.alloc (ext_context.lookups.get_population (), true);
 

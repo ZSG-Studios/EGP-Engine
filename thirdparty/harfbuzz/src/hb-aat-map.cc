@@ -120,7 +120,7 @@ hb_aat_map_builder_t::compile (hb_aat_map_t  &m)
     feature.seq = features.length + 1;
 
     feature_event_t *event = feature_events.push ();
-    event->index = -1; /* This value does magic. */
+    event->index = UINT_MAX; /* This value does magic. */
     event->start = false;
     event->feature = feature;
   }
@@ -144,13 +144,13 @@ hb_aat_map_builder_t::compile (hb_aat_map_t  &m)
       {
 	current_features.qsort ();
 	unsigned int j = 0;
-	for (unsigned int i = 1; i < current_features.length; i++)
-	  if (current_features.arrayZ[i].type != current_features.arrayZ[j].type ||
+	for (unsigned int k = 1; k < current_features.length; k++)
+	  if (current_features.arrayZ[k].type != current_features.arrayZ[j].type ||
 	      /* Nonexclusive feature selectors come in even/odd pairs to turn a setting on/off
 	       * respectively, so we mask out the low-order bit when checking for "duplicates"
 	       * (selectors referring to the same feature setting) here. */
-	      (!current_features.arrayZ[i].is_exclusive && ((current_features.arrayZ[i].setting & ~1) != (current_features.arrayZ[j].setting & ~1))))
-	    current_features.arrayZ[++j] = current_features.arrayZ[i];
+	      (!current_features.arrayZ[k].is_exclusive && ((current_features.arrayZ[k].setting & ~1) != (current_features.arrayZ[j].setting & ~1))))
+	    current_features.arrayZ[++j] = current_features.arrayZ[k];
 	current_features.shrink (j + 1);
       }
 
@@ -165,7 +165,7 @@ hb_aat_map_builder_t::compile (hb_aat_map_t  &m)
     } else {
       feature_info_t *feature = active_features.lsearch (event->feature);
       if (feature)
-	active_features.remove_ordered (feature - active_features.arrayZ);
+	active_features.remove_ordered (static_cast<unsigned> (feature - active_features.arrayZ)); /* index into the vector */
     }
   }
 

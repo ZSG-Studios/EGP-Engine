@@ -157,7 +157,7 @@ struct hb_bit_page_t
       *la |= ~(mask (a) - 1llu);
       la++;
 
-      hb_memset (la, 0xff, (char *) lb - (char *) la);
+      hb_memset (la, 0xff, static_cast<size_t> ((char *) lb - (char *) la));
 
       *lb |= ((mask (b) << 1) - 1llu);
     }
@@ -176,7 +176,7 @@ struct hb_bit_page_t
       *la &= mask (a) - 1;
       la++;
 
-      hb_memset (la, 0, (char *) lb - (char *) la);
+      hb_memset (la, 0, static_cast<size_t> ((char *) lb - (char *) la));
 
       *lb &= ~((mask (b) << 1) - 1llu);
     }
@@ -184,8 +184,8 @@ struct hb_bit_page_t
       return;
     dirty ();
   }
-  void set_range (hb_codepoint_t a, hb_codepoint_t b, bool v)
-  { if (v) add_range (a, b); else del_range (a, b); }
+  void set_range (hb_codepoint_t a, hb_codepoint_t b, bool value)
+  { if (value) add_range (a, b); else del_range (a, b); }
 
 
   // Writes out page values to the array p. Returns the number of values

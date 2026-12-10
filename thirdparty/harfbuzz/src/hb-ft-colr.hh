@@ -87,7 +87,7 @@ _hb_ft_unscale_clip_box (hb_font_t *font,
   /* The FreeType ClipBox is in scaled coordinates. Convert it back to
    * font units before pushing it under the font transform.
    */
-  float upem = font->face->get_upem ();
+  float upem = static_cast<float> (font->face->get_upem ()); /* 16..16384, exact */
   float xscale = upem / (font->x_scale ? font->x_scale : upem);
   float yscale = upem / (font->y_scale ? font->y_scale : upem);
 

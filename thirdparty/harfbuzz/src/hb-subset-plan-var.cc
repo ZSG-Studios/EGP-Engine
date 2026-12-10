@@ -159,7 +159,7 @@
        unsigned inner = varidx & 0xFFFF;
        const OT::VarData &vd = var_store->get_sub_table (outer);
        const OT::HBUINT8 *delta_bytes = vd.get_delta_bytes ();
-       unsigned row_size = vd.get_row_size ();
+       unsigned row_size = static_cast<unsigned> (vd.get_row_size ()); /* at most (32767 + 65535) * 2 */
        unsigned region_count = vd.get_region_index_count ();
        for (unsigned r = 0; r < region_count; r++)
        {
@@ -336,7 +336,9 @@
      hi = ceil (hi * 16384.0) / 16384.0;
      if (lo <= -1.0 && hi >= +1.0)
        continue; /* not constraining */
-     if (!plan->avar2_reachable_ranges.set (tag, Triple (lo, hb_clamp (0.0, lo, hi), hi)))
+     if (!plan->avar2_reachable_ranges.set (tag, Triple (static_cast<float> (lo),
+							   static_cast<float> (hb_clamp (0.0, lo, hi)),
+							   static_cast<float> (hi))))
        return false;
    }
    return true;
@@ -397,8 +399,8 @@
    {
      int delta = 0;
      if (calculate_delta)
-       delta = roundf (var_store.get_delta (idx, normalized_coords.arrayZ,
-                                            normalized_coords.length, store_cache));
+       delta = static_cast<int> (roundf (var_store.get_delta (idx, normalized_coords.arrayZ,
+                                                              normalized_coords.length, store_cache)));
 
      if (no_variations)
      {
@@ -547,15 +549,15 @@ normalize_axes_location (hb_face_t *face, hb_subset_plan_t *plan)
       }
       else
       {
-        plan->axes_location.set (axis_tag, Triple ((double) normalized_min,
-                                                   (double) normalized_default,
-                                                   (double) normalized_max));
+        plan->axes_location.set (axis_tag, Triple (normalized_min,
+                                                   normalized_default,
+                                                   normalized_max));
         if (normalized_default == -0.f)
           normalized_default = 0.f; // Normalize -0 to 0
         if (normalized_default != 0.f)
           plan->pinned_at_default = false;
 
-        plan->normalized_coords[i] = roundf (normalized_default * 16384.f);
+        plan->normalized_coords[i] = static_cast<int> (roundf (normalized_default * 16384.f));
       }
     }
   }
@@ -587,9 +589,9 @@ normalize_axes_location (hb_face_t *face, hb_subset_plan_t *plan)
         {
           /* Store intermediate-space coords for offset compensation,
            * segment-map renormalization, and IVS rebasing. */
-          plan->old_intermediates.set (axis_tag, Triple ((double) normalized_mins[i],
-                                                         (double) normalized_defaults[i],
-                                                         (double) normalized_maxs[i]));
+          plan->old_intermediates.set (axis_tag, Triple (normalized_mins[i],
+                                                         normalized_defaults[i],
+                                                         normalized_maxs[i]));
         }
       }
 
@@ -646,7 +648,8 @@ normalize_axes_location (hb_face_t *face, hb_subset_plan_t *plan)
         bool sc_pinned_at_default = true;
         for (auto _ : plan->avar2_self_contained)
         {
-          plan->axes_location.set (_.first, Triple (_.second, _.second, _.second));
+          float coord = static_cast<float> (_.second);
+          plan->axes_location.set (_.first, Triple (coord, coord, coord));
           if (_.second != 0.0)
             sc_pinned_at_default = false;
         }
@@ -676,16 +679,16 @@ normalize_axes_location (hb_face_t *face, hb_subset_plan_t *plan)
         hb_tag_t axis_tag = _.second.get_axis_tag ();
         if (plan->user_axes_location.has (axis_tag))
         {
-          plan->axes_location.set (axis_tag, Triple ((double) normalized_mins[i],
-                                                     (double) normalized_defaults[i],
-                                                     (double) normalized_maxs[i]));
+          plan->axes_location.set (axis_tag, Triple (normalized_mins[i],
+                                                     normalized_defaults[i],
+                                                     normalized_maxs[i]));
           float normalized_default = normalized_defaults[i];
           if (normalized_default == -0.f)
             normalized_default = 0.f;
           if (normalized_default != 0.f)
             plan->pinned_at_default = false;
 
-          plan->normalized_coords[i] = roundf (normalized_default * 16384.f);
+          plan->normalized_coords[i] = static_cast<int> (roundf (normalized_default * 16384.f));
         }
       }
     }

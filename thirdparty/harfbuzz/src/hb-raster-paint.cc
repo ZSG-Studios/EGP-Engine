@@ -834,7 +834,7 @@ hb_raster_paint_solid (hb_raster_paint_t *c,
   unsigned ix0 = clip.min_x, iy0 = clip.min_y;
   unsigned ix1 = clip.max_x, iy1 = clip.max_y;
   const uint8_t *mask_buf = nullptr;
-  hb_raster_extents_t mask_ext;
+  hb_raster_extents_t mask_ext = {}; /* Only read when mask_buf is set. */
   int64_t mask_x0 = 0, mask_y0 = 0;
   if (mask_img)
   {
@@ -1053,8 +1053,8 @@ hb_raster_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
   int oy = surf->extents.y_origin;
 
   /* Image source rectangle in glyph space */
-  float img_x = extents->x_bearing;
-  float img_y = extents->y_bearing;
+  float img_x = static_cast<float> (extents->x_bearing);
+  float img_y = static_cast<float> (extents->y_bearing);
   float img_sx = (float) extents->width / src_width;
   float img_sy = (float) extents->height / src_height;
   if (fabsf (img_sx) < 1e-10f || fabsf (img_sy) < 1e-10f)

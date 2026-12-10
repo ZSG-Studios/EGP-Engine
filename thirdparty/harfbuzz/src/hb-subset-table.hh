@@ -197,7 +197,7 @@ _hb_subset_table (hb_subset_plan_t *plan, hb_vector_t<char> &buf)
   return result;
 }
 
-static HB_UNUSED bool
+static inline HB_UNUSED bool
 _hb_subset_table_passthrough (hb_subset_plan_t *plan, hb_tag_t tag)
 {
   hb_blob_t *source_table = hb_face_reference_table (plan->source, tag);

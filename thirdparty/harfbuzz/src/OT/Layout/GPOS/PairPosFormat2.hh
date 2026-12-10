@@ -421,8 +421,9 @@ struct PairPosFormat2_4 : ValueBase
       newFormats = class_values.compute_effective_value_formats (klass1_map, klass2_map, strip, true);
     }
 
-    out->valueFormat1 = newFormats.first;
-    out->valueFormat2 = newFormats.second;
+    /* Effective formats keep a subset of the 16-bit source format bits. */
+    out->valueFormat1 = static_cast<uint16_t> (newFormats.first);
+    out->valueFormat2 = static_cast<uint16_t> (newFormats.second);
 
     if (!class_values.serialize (c, klass1_map, klass2_map,
                                  out->valueFormat1, out->valueFormat2))

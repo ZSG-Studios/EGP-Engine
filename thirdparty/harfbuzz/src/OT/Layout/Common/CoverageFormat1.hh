@@ -72,7 +72,10 @@ struct CoverageFormat1_3
   bool serialize (hb_serialize_context_t *c, Iterator glyphs)
   {
     TRACE_SERIALIZE (this);
-    return_trace (glyphArray.serialize (c, glyphs));
+    /* Coverage::serialize picks this format only when every id fits. */
+    using glyph_t = typename Types::HBGlyphID::type;
+    return_trace (glyphArray.serialize (c, + glyphs
+					   | hb_map_sorted ([] (hb_codepoint_t g) { return static_cast<glyph_t> (g); })));
   }
 
   bool intersects (const hb_set_t *glyphs) const

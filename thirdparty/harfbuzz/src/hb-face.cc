@@ -143,7 +143,7 @@ hb_face_create_for_tables (hb_reference_table_func_t  reference_table_func,
   face->user_data = user_data;
   face->destroy = destroy;
 
-  face->num_glyphs = -1;
+  face->num_glyphs = UINT_MAX; /* Not loaded yet. */
 
   face->data.init0 (face);
   face->table.init0 (face);
@@ -368,11 +368,26 @@ static const char *get_default_loader_name ()
   const char *loader_name = static_loader_name.get_acquire ();
   if (!loader_name)
   {
+#if defined(_WIN32) && !defined(HB_NO_GETENV)
+    /* _dupenv_s () returns a malloc ()ed copy; the one that wins the cmpexch
+     * below stays cached for the life of the process, like getenv ()'s. */
+    char *env = nullptr;
+    size_t env_size = 0;
+    if (_dupenv_s (&env, &env_size, "HB_FACE_LOADER") != 0)
+      env = nullptr;
+    loader_name = env;
+#else
     loader_name = getenv ("HB_FACE_LOADER");
+#endif
     if (!loader_name)
       loader_name = "";
     if (!static_loader_name.cmpexch (nullptr, loader_name))
+    {
+#if defined(_WIN32) && !defined(HB_NO_GETENV)
+      free (env);
+#endif
       loader_name = static_loader_name.get_acquire ();
+    }
   }
   return loader_name;
 }

@@ -297,7 +297,8 @@ struct CPAL
 
 
     out->version = version;
-    out->numColors = retained_color_indices.get_population ();
+    /* Distinct 16-bit indices other than 0xFFFF: at most 0xFFFF of them. */
+    out->numColors = static_cast<uint16_t> (retained_color_indices.get_population ());
     out->numPalettes = numPalettes;
 
     hb_vector_t<unsigned> first_color_index_for_layer;

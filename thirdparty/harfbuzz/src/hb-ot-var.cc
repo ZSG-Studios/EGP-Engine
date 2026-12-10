@@ -286,7 +286,7 @@ hb_ot_var_normalize_variations (hb_face_t            *face,
     hb_ot_var_axis_info_t info;
     if (hb_ot_var_find_axis_info (face, variations[i].tag, &info) &&
 	info.axis_index < coords_length)
-      coords[info.axis_index] = roundf (fvar.normalize_axis_value (info.axis_index, variations[i].value) * 65536.0f);
+      coords[info.axis_index] = static_cast<int> (roundf (fvar.normalize_axis_value (info.axis_index, variations[i].value) * 65536.0f));
   }
 
   face->table.avar->map_coords_16_16 (coords, coords_length);
@@ -327,7 +327,7 @@ hb_ot_var_normalize_coords (hb_face_t    *face,
 {
   const OT::fvar &fvar = *face->table.fvar;
   for (unsigned int i = 0; i < coords_length; i++)
-    normalized_coords[i] = roundf (fvar.normalize_axis_value (i, design_coords[i]) * 65536.0f);
+    normalized_coords[i] = static_cast<int> (roundf (fvar.normalize_axis_value (i, design_coords[i]) * 65536.0f));
 
   face->table.avar->map_coords_16_16 (normalized_coords, coords_length);
 

@@ -63,18 +63,14 @@ template <unsigned int key_bits=16,
 	 bool thread_safe=true>
 struct hb_cache_t
 {
+  using raw_item_t = typename std::conditional<key_bits + value_bits - cache_bits <= 8,
+					       unsigned char,
+					       typename std::conditional<key_bits + value_bits - cache_bits <= 16,
+									 unsigned short,
+									 unsigned int>::type>::type;
   using item_t = typename std::conditional<thread_safe,
-					   typename std::conditional<key_bits + value_bits - cache_bits <= 8,
-								     hb_atomic_t<unsigned char>,
-								     typename std::conditional<key_bits + value_bits - cache_bits <= 16,
-											       hb_atomic_t<unsigned short>,
-											       hb_atomic_t<unsigned int>>::type>::type,
-					   typename std::conditional<key_bits + value_bits - cache_bits <= 8,
-								     unsigned char,
-								     typename std::conditional<key_bits + value_bits - cache_bits <= 16,
-											       unsigned short,
-											       unsigned int>::type>::type
-					  >::type;
+					   hb_atomic_t<raw_item_t>,
+					   raw_item_t>::type;
 
   static_assert ((key_bits >= cache_bits), "");
   static_assert ((key_bits + value_bits <= cache_bits + 8 * sizeof (item_t)), "");
@@ -86,7 +82,7 @@ struct hb_cache_t
   void clear ()
   {
     for (auto &v : values)
-      v = -1;
+      v = static_cast<raw_item_t> (~0u); /* All bits set: empty. */
   }
 
   HB_HOT
@@ -111,7 +107,9 @@ struct hb_cache_t
       return; /* Overflows */
     unsigned int k = key & ((1u<<cache_bits)-1);
     unsigned int v = ((key>>cache_bits)<<value_bits) | value;
-    values[k] = v;
+    /* key and value passed the overflow check above, so v fits item_t
+     * (see the static_assert on key_bits + value_bits). */
+    values[k] = static_cast<raw_item_t> (v);
   }
 
   private:

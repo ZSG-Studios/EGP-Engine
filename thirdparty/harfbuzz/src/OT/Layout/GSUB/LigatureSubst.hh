@@ -46,7 +46,7 @@ struct LigatureSubst
   {
     TRACE_SERIALIZE (this);
     if (unlikely (!c->extend_min (u.format.v))) return_trace (false);
-    unsigned int format = 1;
+    uint16_t format = 1;
     u.format.v = format;
     switch (u.format.v) {
     case 1: hb_barrier (); return_trace (u.format1.serialize (c,

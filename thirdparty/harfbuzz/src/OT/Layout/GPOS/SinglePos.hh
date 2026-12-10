@@ -48,7 +48,8 @@ struct SinglePos
     if (unlikely (!c->extend_min (u.format.v))) return;
     unsigned format = 2;
     ValueFormat new_format;
-    new_format = newFormat;
+    /* newFormat keeps a subset of the 16-bit source format bits. */
+    new_format = static_cast<uint16_t> (newFormat);
 
     if (glyph_val_iter_pairs)
       format = get_format (glyph_val_iter_pairs);
@@ -60,7 +61,7 @@ struct SinglePos
       format += 2;
 #endif
 
-    u.format.v = format;
+    u.format.v = static_cast<uint16_t> (format); /* 1 to 4 */
     switch (u.format.v) {
     case 1: hb_barrier (); u.format1.serialize (c,
                                  src, src_format,

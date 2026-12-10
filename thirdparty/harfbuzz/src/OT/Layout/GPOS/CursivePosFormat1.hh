@@ -66,7 +66,8 @@ reverse_cursive_minor_offset (hb_glyph_position_t *pos,
   if (nesting_level > HB_MAX_NESTING_LEVEL)
     return;
 
-  int chain = pos[i].attach_chain(), type = pos[i].attach_type();
+  int chain = pos[i].attach_chain();
+  uint8_t type = pos[i].attach_type();
   if (likely (!chain || 0 == (type & ATTACH_TYPE_CURSIVE)))
     return;
 
@@ -81,7 +82,7 @@ reverse_cursive_minor_offset (hb_glyph_position_t *pos,
   if (j == new_parent)
     return;
 
-  int16_t reversed_chain = -chain;
+  int16_t reversed_chain = static_cast<int16_t> (-chain);
   /* The old edge was cleared above; if the reversed distance truncates,
    * keep it detached instead of storing a poisoned chain.
    */
@@ -187,7 +188,8 @@ apply_cursive_attachment (hb_ot_apply_context_t *c,
    */
   reverse_cursive_minor_offset (pos, buffer->len, child, c->direction, parent);
 
-  pos[child].attach_chain() = (int) parent - (int) child;
+  /* Truncation is detected right below and handled as overflow. */
+  pos[child].attach_chain() = static_cast<int16_t> (static_cast<int> (parent) - static_cast<int> (child));
   if (pos[child].attach_chain() != (int) parent - (int) child)
   {
     pos[child].attach_chain() = 0;
@@ -314,7 +316,8 @@ struct CursivePosFormat1_2
   {
     if (unlikely (!c->serializer->extend_min ((*this)))) return;
     this->format = src_base->format;
-    this->entryExitRecord.len = it.len ();
+    /* it filters src_base->entryExitRecord, so its length fits the same count type. */
+    this->entryExitRecord.len = static_cast<typename Types::HBUINT::type> (it.len ());
 
     for (const EntryExitRecord<Types>& entry_record : + it
                                                       | hb_map (hb_second))

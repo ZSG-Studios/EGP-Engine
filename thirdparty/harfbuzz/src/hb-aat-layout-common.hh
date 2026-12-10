@@ -652,7 +652,7 @@ struct LookupFormat10
   const typename T::type get_value_or_null (hb_codepoint_t glyph_id) const
   {
     if (!(firstGlyph <= glyph_id && glyph_id - firstGlyph < glyphCount))
-      return Null (T);
+      return static_cast<typename T::type> (Null (T));
 
     const HBUINT8 *p = &valueArrayZ[(glyph_id - firstGlyph) * valueSize];
 
@@ -661,7 +661,8 @@ struct LookupFormat10
     for (unsigned int i = 0; i < count; i++)
       v = (v << 8) | *p++;
 
-    return v;
+    /* Keeps the low bytes when a (malformed) valueSize exceeds T::type. */
+    return static_cast<typename T::type> (v);
   }
 
   template <typename set_t>
@@ -733,7 +734,7 @@ struct Lookup
       case 10: hb_barrier (); return u.format10.get_value_or_null (glyph_id);
       default:
       const T *v = get_value (glyph_id, num_glyphs);
-      return v ? *v : Null (T);
+      return static_cast<typename T::type> (v ? *v : Null (T));
     }
   }
 
@@ -769,7 +770,8 @@ struct Lookup
 			      unsigned int outOfRange) const
   {
     const T *v = get_value (glyph_id, num_glyphs);
-    return v ? *v : outOfRange;
+    /* Callers pass small outOfRange constants (0, CLASS_OUT_OF_BOUNDS). */
+    return static_cast<typename T::type> (v ? *v : outOfRange);
   }
 
   bool sanitize (hb_sanitize_context_t *c) const
@@ -1176,7 +1178,7 @@ struct ObsoleteTypes
     int64_t index = (offset - array_offset) / T::static_size;
     if (unlikely (index > bad_index))
       return bad_index;
-    return index;
+    return static_cast<int> (index); /* 0 <= index <= bad_index */
   }
   template <typename T>
   static int byteOffsetToIndex (int64_t offset,

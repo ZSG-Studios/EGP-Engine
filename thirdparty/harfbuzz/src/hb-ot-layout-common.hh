@@ -451,7 +451,7 @@ struct IndexArray : Array16Of<Index>
       if (!l->visitLookupIndex()) break;
 
       Index i;
-      i = _;
+      i = static_cast<uint16_t> (_);
       c->copy (i);
       this->len++;
     }
@@ -1086,7 +1086,7 @@ struct LangSys
     if (unlikely (!c->serializer->extend_min (out))) return_trace (false);
 
     const uint32_t *v;
-    out->reqFeatureIndex = l->feature_map_w_duplicates->has (reqFeatureIndex, &v) ? *v : 0xFFFFu;
+    out->reqFeatureIndex = static_cast<uint16_t> (l->feature_map_w_duplicates->has (reqFeatureIndex, &v) ? *v : 0xFFFFu);
 
     if (!l->visitFeatureIndex (featureIndex.len))
       return_trace (false);
@@ -1355,7 +1355,7 @@ struct Lookup
   {
     TRACE_SERIALIZE (this);
     if (unlikely (!c->extend_min (this))) return_trace (false);
-    lookupType = lookup_type;
+    lookupType = static_cast<uint16_t> (lookup_type);
     lookupFlag = lookup_props & 0xFFFFu;
     if (unlikely (!subTable.serialize (c, num_subtables))) return_trace (false);
     if (lookupFlag & LookupFlag::UseMarkFilteringSet)
@@ -1396,13 +1396,13 @@ struct Lookup
         // we need to add IgnoreMarks flag, otherwise the lookup will not
         // ignore any marks, which changes the behavior.
         new_flag |= LookupFlag::IgnoreMarks;
-        out->lookupFlag = new_flag;
+        out->lookupFlag = static_cast<uint16_t> (new_flag);
       }
       else
       {
         if (unlikely (!c->serializer->extend (out))) return_trace (false);
         HBUINT16 &outMarkFilteringSet = StructAfter<HBUINT16> (out->subTable);
-        outMarkFilteringSet = *idx;
+        outMarkFilteringSet = static_cast<uint16_t> (*idx);
       }
     }
 
@@ -1574,12 +1574,12 @@ struct ClassDefFormat1_3
 			       | hb_reduce (hb_max, 0u);
     unsigned glyph_count = glyph_max - glyph_min + 1;
 
-    startGlyph = glyph_min;
+    startGlyph = static_cast<typename Types::HBGlyphID::type> (glyph_min);
     if (unlikely (!classValue.serialize (c, glyph_count))) return_trace (false);
     for (const hb_pair_t<hb_codepoint_t, uint32_t> gid_klass_pair : + it)
     {
       unsigned idx = gid_klass_pair.first - glyph_min;
-      classValue[idx] = gid_klass_pair.second;
+      classValue[idx] = static_cast<typename Types::HBUINT::type> (gid_klass_pair.second);
     }
     return_trace (true);
   }
@@ -1809,9 +1809,9 @@ struct ClassDefFormat2_4
     unsigned prev_klass = (*it).second;
 
     RangeRecord<Types> range_rec;
-    range_rec.first = prev_gid;
-    range_rec.last = prev_gid;
-    range_rec.value = prev_klass;
+    range_rec.first = static_cast<typename Types::HBGlyphID::type> (prev_gid);
+    range_rec.last = static_cast<typename Types::HBGlyphID::type> (prev_gid);
+    range_rec.value = static_cast<uint16_t> (prev_klass);
 
     auto *record = c->copy (range_rec);
     if (unlikely (!record)) return_trace (false);
@@ -1829,12 +1829,12 @@ struct ClassDefFormat2_4
 	  unsorted = true;
 
 	if (unlikely (!record)) break;
-	record->last = prev_gid;
+	record->last = static_cast<typename Types::HBGlyphID::type> (prev_gid);
 	num_ranges++;
 
-	range_rec.first = cur_gid;
-	range_rec.last = cur_gid;
-	range_rec.value = cur_klass;
+	range_rec.first = static_cast<typename Types::HBGlyphID::type> (cur_gid);
+	range_rec.last = static_cast<typename Types::HBGlyphID::type> (cur_gid);
+	range_rec.value = static_cast<uint16_t> (cur_klass);
 
 	record = c->copy (range_rec);
       }
@@ -1845,8 +1845,8 @@ struct ClassDefFormat2_4
 
     if (unlikely (c->in_error ())) return_trace (false);
 
-    if (likely (record)) record->last = prev_gid;
-    rangeRecord.len = num_ranges;
+    if (likely (record)) record->last = static_cast<typename Types::HBGlyphID::type> (prev_gid);
+    rangeRecord.len = static_cast<typename Types::HBUINT::type> (num_ranges);
 
     if (unlikely (unsorted))
       rangeRecord.as_array ().qsort (RangeRecord<Types>::cmp_range);
@@ -2197,7 +2197,7 @@ struct ClassDef
       }
     }
 
-    u.format.v = format;
+    u.format.v = static_cast<uint16_t> (format);
 
     switch (u.format.v)
     {
@@ -2380,15 +2380,15 @@ struct delta_row_encoding_t
 
     hb_pair_t<unsigned, unsigned> get_width ()
     {
-      unsigned width = 0;
+      unsigned total_width = 0;
       unsigned columns = 0;
       for (unsigned i = 0; i < length; i++)
       {
 	unsigned v = arrayZ[i];
-	width += v;
+	total_width += v;
 	columns += (v != 0);
       }
-      return hb_pair (width, columns);
+      return hb_pair (total_width, columns);
     }
 
     HB_HOT
@@ -2467,12 +2467,12 @@ struct delta_row_encoding_t
 	else if (v > 32767 || v < -32768)
 	{
 	  long_words = true;
-	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], 4);
+	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], uint8_t (4));
 	}
 	else if (v > 127 || v < -128)
-	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], 2);
+	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], uint8_t (2));
 	else
-	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], 1);
+	  chars.arrayZ[i] = hb_max (chars.arrayZ[i], uint8_t (1));
       }
     }
 
@@ -2859,7 +2859,7 @@ struct VarRegionList
       float max_val = axis_region->endCoord.to_float ();
 
       if (def_val != 0.f)
-        axis_tuples.set (*axis_tag, Triple ((double) min_val, (double) def_val, (double) max_val));
+        axis_tuples.set (*axis_tag, Triple (min_val, def_val, max_val));
       axis_region++;
     }
     return !axis_tuples.in_error ();
@@ -3130,7 +3130,7 @@ struct VarData
 		  wordCount () <= regionIndices.len &&
 		  c->check_range (get_delta_bytes (),
 				  itemCount,
-				  get_row_size ()));
+				  static_cast<unsigned> (get_row_size ())));
   }
 
   bool serialize (hb_serialize_context_t *c,
@@ -3188,10 +3188,10 @@ struct VarData
         return_trace (false);
     }
 
-    wordSizeCount = word_count | (has_long ? 0x8000u /* LONG_WORDS */ : 0);
+    wordSizeCount = static_cast<uint16_t> (word_count | (has_long ? 0x8000u /* LONG_WORDS */ : 0));
 
     unsigned ri_count = ri_map.get_population ();
-    regionIndices.len = ri_count;
+    regionIndices.len = static_cast<uint16_t> (ri_count);
     if (unlikely (!c->extend (this))) return_trace (false);
 
     for (unsigned r = 0; r < ri_count; r++)
@@ -3199,11 +3199,11 @@ struct VarData
       hb_codepoint_t *idx;
       if (!ri_map.has (r, &idx))
         return_trace (false);
-      regionIndices[r] = *idx;
+      regionIndices[r] = static_cast<uint16_t> (*idx);
     }
 
     HBUINT8 *delta_bytes = get_delta_bytes ();
-    unsigned row_size = get_row_size ();
+    unsigned row_size = static_cast<unsigned> (get_row_size ());
     for (unsigned int i = 0; i < row_count; i++)
     {
       for (unsigned int r = 0; r < ri_count; r++)
@@ -3223,7 +3223,7 @@ struct VarData
   {
     TRACE_SERIALIZE (this);
     if (unlikely (!c->extend_min (this))) return_trace (false);
-    itemCount = inner_map.get_next_value ();
+    itemCount = static_cast<uint16_t> (inner_map.get_next_value ());
 
     /* Optimize word count */
     unsigned ri_count = src->regionIndices.len;
@@ -3236,7 +3236,7 @@ struct VarData
     unsigned int r;
 
     const HBUINT8 *src_delta_bytes = src->get_delta_bytes ();
-    unsigned src_row_size = src->get_row_size ();
+    unsigned src_row_size = static_cast<unsigned> (src->get_row_size ());
     unsigned src_word_count = src->wordCount ();
     bool     src_long_words = src->longWords ();
 
@@ -3295,24 +3295,24 @@ struct VarData
 	new_ri_count++;
       }
 
-    wordSizeCount = new_word_count | (has_long ? 0x8000u /* LONG_WORDS */ : 0);
+    wordSizeCount = static_cast<uint16_t> (new_word_count | (has_long ? 0x8000u /* LONG_WORDS */ : 0));
 
-    regionIndices.len = new_ri_count;
+    regionIndices.len = static_cast<uint16_t> (new_ri_count);
 
     if (unlikely (!c->extend (this))) return_trace (false);
 
     for (r = 0; r < new_ri_count; r++)
-      regionIndices[r] = region_map[src->regionIndices[ri_map[r]]];
+      regionIndices[r] = static_cast<uint16_t> (region_map[src->regionIndices[ri_map[r]]]);
 
     HBUINT8 *delta_bytes = get_delta_bytes ();
-    unsigned row_size = get_row_size ();
+    unsigned row_size = static_cast<unsigned> (get_row_size ());
     unsigned count = itemCount;
     for (unsigned int i = 0; i < count; i++)
     {
       unsigned int old = inner_map.backward (i);
-      for (unsigned int r = 0; r < new_ri_count; r++)
-	set_item_delta_fast (i, r,
-			     src->get_item_delta_fast (old, ri_map[r],
+      for (unsigned int ri = 0; ri < new_ri_count; ri++)
+	set_item_delta_fast (i, ri,
+			     src->get_item_delta_fast (old, ri_map[ri],
 						       src_delta_bytes, src_row_size),
 			     delta_bytes, row_size);
     }
@@ -3323,7 +3323,7 @@ struct VarData
   void collect_region_refs (hb_set_t &region_indices, const hb_inc_bimap_t &inner_map) const
   {
     const HBUINT8 *delta_bytes = get_delta_bytes ();
-    unsigned row_size = get_row_size ();
+    unsigned row_size = static_cast<unsigned> (get_row_size ());
 
     for (unsigned int r = 0; r < regionIndices.len; r++)
     {
@@ -3374,7 +3374,7 @@ struct VarData
   {
      return get_item_delta_fast (item, region,
 				 get_delta_bytes (),
-				 get_row_size ());
+				 static_cast<unsigned> (get_row_size ()));
   }
 
   protected:
@@ -3389,21 +3389,21 @@ struct VarData
       if (region < word_count)
 	((HBINT32 *) p)[region] = delta;
       else
-	((HBINT16 *)(p + HBINT32::static_size * word_count))[region - word_count] = delta;
+	((HBINT16 *)(p + HBINT32::static_size * word_count))[region - word_count] = static_cast<int16_t> (delta);
     }
     else
     {
       if (region < word_count)
-	((HBINT16 *) p)[region] = delta;
+	((HBINT16 *) p)[region] = static_cast<int16_t> (delta);
       else
-	(p + HBINT16::static_size * word_count)[region - word_count] = delta;
+	(p + HBINT16::static_size * word_count)[region - word_count] = static_cast<int8_t> (delta);
     }
   }
   void set_item_delta (unsigned int item, unsigned int region, int32_t delta)
   {
     set_item_delta_fast (item, region, delta,
 			 get_delta_bytes (),
-			 get_row_size ());
+			 static_cast<unsigned> (get_row_size ()));
   }
 
   bool longWords () const { return wordSizeCount & 0x8000u /* LONG_WORDS */; }
@@ -3492,13 +3492,13 @@ struct MultiVarData
     if (unlikely (!c->extend_size (this, header_size, false)))
       return_trace (false);
     format = 1;
-    regionIndices.len = region_count;
+    regionIndices.len = static_cast<uint16_t> (region_count);
     for (unsigned i = 0; i < regionIndices.len; i++)
     {
       unsigned old_region = src->regionIndices[i];
       if (unlikely (!region_map.has (old_region)))
 	return_trace (false);
-      regionIndices[i] = region_map.get (old_region);
+      regionIndices[i] = static_cast<uint16_t> (region_map.get (old_region));
     }
 
     const auto &src_delta_sets = src->get_delta_sets ();
@@ -3685,7 +3685,7 @@ struct ItemVariationStore
     if (unlikely (!regions.serialize_serialize (c, &src_regions, region_map)))
       return_trace (false);
 
-    dataSets.len = set_count;
+    dataSets.len = static_cast<uint16_t> (set_count);
     if (unlikely (!c->extend (dataSets))) return_trace (false);
 
     /* TODO: The following code could be simplified when
@@ -3969,7 +3969,7 @@ struct MultiItemVariationStore
 		  !regions.serialize_serialize (c, &src_regions, region_map, axis_map)))
       return_trace (false);
 
-    dataSets.len = set_count;
+    dataSets.len = static_cast<uint16_t> (set_count);
     if (unlikely (!c->extend (dataSets))) return_trace (false);
     unsigned set_index = 0;
     for (unsigned i = 0; i < src->dataSets.len; i++)
@@ -4017,8 +4017,8 @@ struct DeltaSetIndexMapFormat01
       return_trace (false);
     if (unlikely (!c->extend_min (this))) return_trace (false);
 
-    entryFormat = ((width-1)<<4)|(inner_bit_count-1);
-    mapCount = output_map.length;
+    entryFormat = static_cast<uint8_t> (((width-1)<<4)|(inner_bit_count-1));
+    mapCount = static_cast<typename MapCountT::type> (output_map.length);
     HBUINT8 *p = c->allocate_size<HBUINT8> (width * output_map.length);
     if (unlikely (!p)) return_trace (false);
     for (unsigned int i = 0; i < output_map.length; i++)
@@ -4031,7 +4031,7 @@ struct DeltaSetIndexMapFormat01
 	unsigned int u = (outer << inner_bit_count) | inner;
 	for (unsigned int w = width; w > 0;)
 	{
-	  p[--w] = u;
+	  p[--w] = static_cast<uint8_t> (u & 0xFFu);
 	  u >>= 8;
 	}
       }
@@ -4336,8 +4336,8 @@ struct ConditionAxisRange
     if (axes_triple_distances.has (*axis_tag, &triple_dists))
       axis_triple_distances = *triple_dists;
 
-    float normalized_min = renormalizeValue ((double) filterRangeMinValue.to_float (), axis_limit, axis_triple_distances, false);
-    float normalized_max = renormalizeValue ((double) filterRangeMaxValue.to_float (), axis_limit, axis_triple_distances, false);
+    float normalized_min = renormalizeValue (filterRangeMinValue.to_float (), axis_limit, axis_triple_distances, false);
+    float normalized_max = renormalizeValue (filterRangeMaxValue.to_float (), axis_limit, axis_triple_distances, false);
     out->filterRangeMinValue.set_float (normalized_min);
     out->filterRangeMaxValue.set_float (normalized_max);
 
@@ -4438,7 +4438,7 @@ struct ConditionValue
     hb_pair_t<unsigned, int> *condition_value;
     if (c->plan->layout_condition_idx_value_map.has ((uintptr_t) this, &condition_value))
     {
-      out->defaultValue = condition_value->second;
+      out->defaultValue = static_cast<int16_t> (condition_value->second);
       out->varIdx = condition_value->first;
       return_trace (true);
     }
@@ -5088,7 +5088,7 @@ Condition::subset_lookup_condition_impl (hb_subset_context_t *c,
       hb_pair_t<unsigned, int> *condition_value;
       if (c->plan->layout_condition_idx_value_map.has ((uintptr_t) &src, &condition_value))
       {
-        out->defaultValue = condition_value->second;
+        out->defaultValue = static_cast<int16_t> (condition_value->second);
         out->varIdx = condition_value->first;
         if (out->varIdx == VarIdx::NO_VARIATION)
           return out->defaultValue > 0 ? LOOKUP_CONDITION_SUBSET_TRUE :
@@ -5397,7 +5397,7 @@ struct FeatureTableSubstitutionRecord
     auto *out = c->subset_context->serializer->embed (this);
     if (unlikely (!out)) return_trace (false);
 
-    out->featureIndex = *new_feature_index;
+    out->featureIndex = static_cast<uint16_t> (*new_feature_index);
     hb_pair_t<const void*, const void*> *original;
     if (!c->feature_idx_tag_map->has (featureIndex, &original))
       return_trace (false);
@@ -5661,7 +5661,7 @@ struct LookupIndexList
 struct LookupConditionRecord
 {
   unsigned get_condition_offset (const void *base, const void *variations) const
-  { return (const char *) &(base+condition) - (const char *) variations; }
+  { return static_cast<unsigned> ((const char *) &(base+condition) - (const char *) variations); }
 
   template <typename Instancer>
   bool evaluate (const void *base,
@@ -6196,7 +6196,7 @@ struct HintingDevice
 
   public:
 
-  size_t get_size () const
+  unsigned get_size () const
   {
     unsigned int f = deltaFormat;
     if (unlikely (f < 1 || f > 3 || startSize > endSize)) return 3 * HBUINT16::static_size;
@@ -6365,7 +6365,7 @@ struct Device
       return u.variation.get_x_delta_f (font, store, store_cache);
     }
 #endif
-    return get_x_delta (font, store, store_cache);
+    return static_cast<float> (get_x_delta (font, store, store_cache));
   }
 
   float get_y_delta_f (hb_font_t *font,
@@ -6379,7 +6379,7 @@ struct Device
       return u.variation.get_y_delta_f (font, store, store_cache);
     }
 #endif
-    return get_y_delta (font, store, store_cache);
+    return static_cast<float> (get_y_delta (font, store, store_cache));
   }
 
   hb_position_t get_x_delta (hb_font_t *font,

@@ -472,7 +472,7 @@ record_stch (const hb_ot_shape_plan_t *plan,
     if (unlikely (_hb_glyph_info_multiplied (&info[i])))
     {
       unsigned int comp = _hb_glyph_info_get_lig_comp (&info[i]);
-      info[i].arabic_shaping_action() = comp % 2 ? STCH_REPEATING : STCH_FIXED;
+      info[i].arabic_shaping_action() = static_cast<uint8_t> (comp % 2 ? STCH_REPEATING : STCH_FIXED);
       buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_ARABIC_HAS_STCH;
     }
   return false;
@@ -583,7 +583,7 @@ apply_stch (const hb_ot_shape_plan_t *plan HB_UNUSED,
       }
       hb_position_t w_remaining = hb_saturate_sub (w_total, w_fixed);
       if (w_remaining_signed > w_repeating_signed && w_repeating_signed > 0)
-	n_copies = w_remaining_signed / w_repeating_signed - 1;
+	n_copies = static_cast<unsigned int> (w_remaining_signed / w_repeating_signed - 1);
 
       /* See if we can improve the fit by adding an extra repeat and squeezing them together a bit. */
       hb_position_t extra_repeat_overlap = 0;

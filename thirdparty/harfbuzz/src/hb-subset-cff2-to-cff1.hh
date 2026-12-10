@@ -96,7 +96,7 @@ struct cff1_subset_plan_from_cff2_t
     cff2_plan = &cff2_plan_;
 
     // Create a simple font name (CFF1 requires a Name INDEX)
-    fontName.resize (strlen (CFF1_DEFAULT_FONT_NAME));
+    fontName.resize (static_cast<int> (strlen (CFF1_DEFAULT_FONT_NAME))); /* a short literal */
     if (fontName.in_error ()) return false;
     memcpy (fontName.arrayZ, CFF1_DEFAULT_FONT_NAME, strlen (CFF1_DEFAULT_FONT_NAME));
 

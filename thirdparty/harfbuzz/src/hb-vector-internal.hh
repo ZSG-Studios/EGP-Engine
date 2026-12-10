@@ -213,11 +213,11 @@ hb_vector_set_glyph_extents_common (const hb_transform_t<> &transform,
 
   if (*has_extents)
   {
-    float x0 = hb_min (extents->x, tx_min);
-    float y0 = hb_min (extents->y, ty_min);
-    float x1 = hb_max (extents->x + extents->width, tx_max);
-    float y1 = hb_max (extents->y + extents->height, ty_max);
-    *extents = {x0, y0, x1 - x0, y1 - y0};
+    float ux0 = hb_min (extents->x, tx_min);
+    float uy0 = hb_min (extents->y, ty_min);
+    float ux1 = hb_max (extents->x + extents->width, tx_max);
+    float uy1 = hb_max (extents->y + extents->height, ty_max);
+    *extents = {ux0, uy0, ux1 - ux0, uy1 - uy0};
   }
   else
   {

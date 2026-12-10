@@ -68,7 +68,7 @@ struct cbdt_dedup_context_t
 
   bool find (uint64_t key,
 	     const hb_vector_t<char> &data,
-	     const hb_vector_t<unsigned int> &lengths,
+	     const hb_vector_t<unsigned int> &glyph_lengths,
 	     const hb_vector_t<char> &cbdt_prime,
 	     unsigned int *base /* OUT */) const
   {
@@ -77,11 +77,11 @@ struct cbdt_dedup_context_t
     const entry_t &e = entries[*idx_p];
     /* The data and the per-glyph lengths must both match, otherwise the
      * glyph extents implied by the offset array would differ. */
-    if (e.lcount != lengths.length) return false;
+    if (e.lcount != glyph_lengths.length) return false;
     if (unlikely (e.base + data.length > (unsigned int) cbdt_prime.length)) return false;
     if (hb_memcmp (cbdt_prime.arrayZ + e.base, data.arrayZ, data.length)) return false;
     if (hb_memcmp (this->lengths.arrayZ + e.lstart,
-		   lengths.arrayZ, lengths.length * sizeof (unsigned int)))
+		   glyph_lengths.arrayZ, glyph_lengths.length * sizeof (unsigned int)))
       return false;
     *base = e.base;
     return true;
@@ -89,13 +89,13 @@ struct cbdt_dedup_context_t
 
   bool add (uint64_t key,
 	    unsigned int base,
-	    const hb_vector_t<unsigned int> &lengths)
+	    const hb_vector_t<unsigned int> &glyph_lengths)
   {
     if (unlikely (entries.in_error () || this->lengths.in_error () || map.in_error ()))
       return false;
-    entry_t e = {base, this->lengths.length, lengths.length};
+    entry_t e = {base, this->lengths.length, glyph_lengths.length};
     if (unlikely (!entries.push_or_fail (e))) return false;
-    for (unsigned int length : lengths)
+    for (unsigned int length : glyph_lengths)
       if (unlikely (!this->lengths.push_or_fail (length))) return false;
     return map.set (key, entries.length - 1);
   }
@@ -348,8 +348,9 @@ struct IndexSubtable
 			unsigned int image_data_offset,
 			unsigned int *size)
   {
-    u.header.indexFormat = index_format;
-    u.header.imageFormat = image_format;
+    /* Both formats are copied from 16-bit fields of the source header. */
+    u.header.indexFormat = static_cast<uint16_t> (index_format);
+    u.header.imageFormat = static_cast<uint16_t> (image_format);
     u.header.imageDataOffset = image_data_offset;
     switch (u.header.indexFormat)
     {
@@ -460,7 +461,7 @@ struct IndexSubtableRecord
       *start = lookup->length;
 
     /* Find or append the data block for this subtable. */
-    unsigned int image_data_offset;
+    unsigned int image_data_offset = 0;
     cbdt_dedup_context_t *dedup = bitmap_size_context->dedup;
     bool shared = false;
     uint64_t key = 0;
@@ -544,17 +545,18 @@ struct IndexSubtableRecord
 
   unsigned int add_glyph_for_subset (hb_codepoint_t gid)
   {
+    /* build_lookup () only passes glyph ids that fit 16 bits. */
     if (firstGlyphIndex > lastGlyphIndex)
     {
-      firstGlyphIndex = gid;
-      lastGlyphIndex = gid;
+      firstGlyphIndex = static_cast<uint16_t> (gid);
+      lastGlyphIndex = static_cast<uint16_t> (gid);
       return 0;
     }
     // TODO maybe assert? this shouldn't occur.
     if (lastGlyphIndex > gid)
       return 0;
     unsigned int num_missing = (unsigned int) (gid - lastGlyphIndex - 1);
-    lastGlyphIndex = gid;
+    lastGlyphIndex = static_cast<uint16_t> (gid);
     return num_missing;
   }
 
@@ -738,8 +740,9 @@ struct BitmapSizeTable
 
     out_table->indexTablesSize = bitmap_size_context.size;
     out_table->numberOfIndexSubtables = bitmap_size_context.num_tables;
-    out_table->startGlyphIndex = bitmap_size_context.start_glyph;
-    out_table->endGlyphIndex = bitmap_size_context.end_glyph;
+    /* build_lookup () only records glyph ids that fit 16 bits. */
+    out_table->startGlyphIndex = static_cast<uint16_t> (bitmap_size_context.start_glyph);
+    out_table->endGlyphIndex = static_cast<uint16_t> (bitmap_size_context.end_glyph);
     return_trace (true);
   }
 

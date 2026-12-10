@@ -287,17 +287,17 @@ struct glyph_variations_t
           ((HBUINT32 *) glyph_var_data_offsets)[last_gid] = glyph_offset;
       else
         for (; last_gid < gid; last_gid++)
-          ((HBUINT16 *) glyph_var_data_offsets)[last_gid] = glyph_offset / 2;
+          ((HBUINT16 *) glyph_var_data_offsets)[last_gid] = static_cast<uint16_t> (glyph_offset / 2);
 
       if (idx >= glyph_variations.length) return_trace (false);
       if (!cur_glyph->serialize (c, true, glyph_variations[idx])) return_trace (false);
       GlyphVariationData* next_glyph = c->start_embed<GlyphVariationData> ();
-      glyph_offset += (char *) next_glyph - (char *) cur_glyph;
+      glyph_offset += static_cast<unsigned> ((char *) next_glyph - (char *) cur_glyph);
 
       if (long_offset)
         ((HBUINT32 *) glyph_var_data_offsets)[gid] = glyph_offset;
       else
-        ((HBUINT16 *) glyph_var_data_offsets)[gid] = glyph_offset / 2;
+        ((HBUINT16 *) glyph_var_data_offsets)[gid] = static_cast<uint16_t> (glyph_offset / 2);
 
       last_gid++;
       idx++;
@@ -309,7 +309,7 @@ struct glyph_variations_t
         ((HBUINT32 *) glyph_var_data_offsets)[last_gid] = glyph_offset;
     else
       for (; last_gid < num_glyphs; last_gid++)
-        ((HBUINT16 *) glyph_var_data_offsets)[last_gid] = glyph_offset / 2;
+        ((HBUINT16 *) glyph_var_data_offsets)[last_gid] = static_cast<uint16_t> (glyph_offset / 2);
     return_trace (true);
   }
 };
@@ -381,8 +381,8 @@ struct gvar_GVAR
 
     out->version.major = 1;
     out->version.minor = 0;
-    out->axisCount = axis_count;
-    out->glyphCountX = hb_min (glyph_count_max (), num_glyphs);
+    out->axisCount = static_cast<uint16_t> (axis_count);
+    out->glyphCountX = static_cast<typename GlyphCountType::type> (hb_min (glyph_count_max (), num_glyphs));
 
     unsigned glyph_var_data_size = glyph_vars.compiled_byte_size ();
     /* According to the spec: If the short format (Offset16) is used for offsets,
@@ -397,20 +397,20 @@ struct gvar_GVAR
 
     /* shared tuples */
     unsigned shared_tuple_count = glyph_vars.compiled_shared_tuples_count ();
-    out->sharedTupleCount = shared_tuple_count;
+    out->sharedTupleCount = static_cast<uint16_t> (shared_tuple_count);
 
     if (!shared_tuple_count)
-      out->sharedTuples = (char *) glyph_var_data_offsets + glyph_var_data_offsets_size - (char *) out;
+      out->sharedTuples = static_cast<uint32_t> ((char *) glyph_var_data_offsets + glyph_var_data_offsets_size - (char *) out);
     else
     {
       hb_array_t<const F2DOT14> shared_tuples = glyph_vars.compiled_shared_tuples.as_array ().copy (c);
       if (!shared_tuples.arrayZ) return_trace (false);
-      out->sharedTuples = (const char *) shared_tuples.arrayZ - (char *) out;
+      out->sharedTuples = static_cast<uint32_t> ((const char *) shared_tuples.arrayZ - (char *) out);
     }
 
     char *glyph_var_data = c->start_embed<char> ();
     if (!glyph_var_data) return_trace (false);
-    out->dataZ = glyph_var_data - (char *) out;
+    out->dataZ = static_cast<uint32_t> (glyph_var_data - (char *) out);
 
     return_trace (glyph_vars.serialize_glyph_var_data (c, it, long_offset, num_glyphs,
                                                        (char *) glyph_var_data_offsets));
@@ -458,7 +458,7 @@ struct gvar_GVAR
     out->sharedTupleCount = sharedTupleCount;
 
     unsigned int num_glyphs = c->plan->num_output_glyphs ();
-    out->glyphCountX = hb_min (glyph_count_max (), num_glyphs);
+    out->glyphCountX = static_cast<typename GlyphCountType::type> (hb_min (glyph_count_max (), num_glyphs));
 
     /* avar2 partial instancing: cull tuple variations whose region falls
      * outside the reachable old-space final-coord ranges. Rewritten glyph
@@ -526,13 +526,13 @@ struct gvar_GVAR
 
     /* shared tuples */
     if (!sharedTupleCount || !sharedTuples)
-      out->sharedTuples = (char *) subset_offsets + subset_offsets_size - (char *) out;
+      out->sharedTuples = static_cast<uint32_t> ((char *) subset_offsets + subset_offsets_size - (char *) out);
     else
     {
       unsigned int shared_tuple_size = F2DOT14::static_size * axisCount * sharedTupleCount;
       F2DOT14 *tuples = c->serializer->allocate_size<F2DOT14> (shared_tuple_size);
       if (!tuples) return_trace (false);
-      out->sharedTuples = (char *) tuples - (char *) out;
+      out->sharedTuples = static_cast<uint32_t> ((char *) tuples - (char *) out);
       hb_memcpy (tuples, this+sharedTuples, shared_tuple_size);
     }
 
@@ -542,7 +542,7 @@ struct gvar_GVAR
       subset_data_size -= padding_size;
     char *subset_data = c->serializer->allocate_size<char> (subset_data_size, false);
     if (!subset_data) return_trace (false);
-    out->dataZ = subset_data - (char *) out;
+    out->dataZ = static_cast<uint32_t> (subset_data - (char *) out);
 
 
     if (long_offset)
@@ -571,7 +571,7 @@ struct gvar_GVAR
 	  ((HBUINT32 *) subset_offsets)[last] = glyph_offset;
       else
 	for (; last < gid; last++)
-	  ((HBUINT16 *) subset_offsets)[last] = glyph_offset / 2;
+	  ((HBUINT16 *) subset_offsets)[last] = static_cast<uint16_t> (glyph_offset / 2);
 
       hb_bytes_t var_data_bytes = culled_gids.has (gid)
 				  ? hb_bytes_t (culled_vars[gid].arrayZ,
@@ -595,7 +595,7 @@ struct gvar_GVAR
       if (long_offset)
 	((HBUINT32 *) subset_offsets)[gid] = glyph_offset;
       else
-	((HBUINT16 *) subset_offsets)[gid] = glyph_offset / 2;
+	((HBUINT16 *) subset_offsets)[gid] = static_cast<uint16_t> (glyph_offset / 2);
 
       last++; // Skip over gid
     }
@@ -605,7 +605,7 @@ struct gvar_GVAR
 	((HBUINT32 *) subset_offsets)[last] = glyph_offset;
     else
       for (; last < num_glyphs; last++)
-	((HBUINT16 *) subset_offsets)[last] = glyph_offset / 2;
+	((HBUINT16 *) subset_offsets)[last] = static_cast<uint16_t> (glyph_offset / 2);
 
     return_trace (true);
   }
@@ -948,8 +948,8 @@ struct gvar_GVAR
 	      for (unsigned int i = phantom_only ? count - 4 : 0; i < count; i++)
 	      {
 		auto &delta = deltas.arrayZ[i];
-		delta.add_delta (x_deltas.arrayZ[i],
-				 y_deltas.arrayZ[i]);
+		delta.add_delta (static_cast<float> (x_deltas.arrayZ[i]),
+				 static_cast<float> (y_deltas.arrayZ[i]));
 	      }
 	    else
 	      for (unsigned int i = 0; i < num_deltas; i++)
@@ -959,8 +959,8 @@ struct gvar_GVAR
 		if (phantom_only && pt_index < count - 4) continue;
 		auto &delta = deltas.arrayZ[pt_index];
 		delta.flag = 1;	/* this point is referenced, i.e., explicit deltas specified */
-		delta.add_delta (x_deltas.arrayZ[i],
-				 y_deltas.arrayZ[i]);
+		delta.add_delta (static_cast<float> (x_deltas.arrayZ[i]),
+				 static_cast<float> (y_deltas.arrayZ[i]));
 	      }
 	  }
 	}

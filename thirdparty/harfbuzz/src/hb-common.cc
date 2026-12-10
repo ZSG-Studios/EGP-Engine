@@ -400,8 +400,8 @@ hb_language_matches (hb_language_t language,
 
   const char *l = language->s;
   const char *s = specific->s;
-  unsigned ll = strlen (l);
-  unsigned sl = strlen (s);
+  size_t ll = strlen (l);
+  size_t sl = strlen (s);
 
   if (ll > sl)
     return false;
@@ -787,7 +787,7 @@ parse_tag (const char **pp, const char *end, hb_tag_t *tag)
   if (p == *pp || *pp - p > 4)
     return false;
 
-  *tag = hb_tag_from_string (p, *pp - p);
+  *tag = hb_tag_from_string (p, static_cast<int> (*pp - p)); /* at most 4 */
 
   if (quote)
   {
@@ -981,7 +981,7 @@ parse_variation_value (const char **pp, const char *end, hb_variation_t *variati
   double v;
   if (unlikely (!hb_parse_double (pp, end, &v))) return false;
 
-  variation->value = v;
+  variation->value = static_cast<float> (v);
   return true;
 }
 

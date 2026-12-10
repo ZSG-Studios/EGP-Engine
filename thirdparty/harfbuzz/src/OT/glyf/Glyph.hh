@@ -128,10 +128,10 @@ struct Glyph
                        - face->get_upem ()
 #endif
                        ;
-      phantoms[PHANTOM_LEFT].x = h_delta;
-      phantoms[PHANTOM_RIGHT].x = (int) h_adv + h_delta;
-      phantoms[PHANTOM_TOP].y = v_orig;
-      phantoms[PHANTOM_BOTTOM].y = v_orig - (int) v_adv;
+      phantoms[PHANTOM_LEFT].x = static_cast<float> (h_delta);
+      phantoms[PHANTOM_RIGHT].x = static_cast<float> (static_cast<int> (h_adv) + h_delta);
+      phantoms[PHANTOM_TOP].y = static_cast<float> (v_orig);
+      phantoms[PHANTOM_BOTTOM].y = static_cast<float> (v_orig - static_cast<int> (v_adv));
     }
     return true;
   }
@@ -159,17 +159,17 @@ struct Glyph
 
     uint32_t hash = hb_hash (new_gid);
 
-    signed hori_aw = roundf (rightSideX - leftSideX);
+    signed hori_aw = static_cast<signed> (roundf (rightSideX - leftSideX));
     if (hori_aw < 0) hori_aw = 0;
-    int lsb = roundf (xMin - leftSideX);
+    int lsb = static_cast<int> (roundf (xMin - leftSideX));
     plan->hmtx_map.set_with_hash (new_gid, hash, hb_pair ((unsigned) hori_aw, lsb));
     //flag value should be computed using non-empty glyphs
     if (type != EMPTY && lsb != xMin)
       plan->head_maxp_info.allXMinIsLsb = false;
 
-    signed vert_aw = roundf (topSideY - bottomSideY);
+    signed vert_aw = static_cast<signed> (roundf (topSideY - bottomSideY));
     if (vert_aw < 0) vert_aw = 0;
-    int tsb = roundf (topSideY - yMax);
+    int tsb = static_cast<int> (roundf (topSideY - yMax));
     plan->vmtx_map.set_with_hash (new_gid, hash, hb_pair ((unsigned) vert_aw, tsb));
   }
 
@@ -206,10 +206,10 @@ struct Glyph
 
     // These are destined for storage in a 16 bit field to clamp the values to
     // fit into a 16 bit signed integer.
-    int rounded_xMin = hb_clamp (roundf (xMin), -32768.0f, 32767.0f);
-    int rounded_xMax = hb_clamp (roundf (xMax), -32768.0f, 32767.0f);
-    int rounded_yMin = hb_clamp (roundf (yMin), -32768.0f, 32767.0f);
-    int rounded_yMax = hb_clamp (roundf (yMax), -32768.0f, 32767.0f);
+    int rounded_xMin = static_cast<int> (hb_clamp (roundf (xMin), -32768.0f, 32767.0f));
+    int rounded_xMax = static_cast<int> (hb_clamp (roundf (xMax), -32768.0f, 32767.0f));
+    int rounded_yMin = static_cast<int> (hb_clamp (roundf (yMin), -32768.0f, 32767.0f));
+    int rounded_yMax = static_cast<int> (hb_clamp (roundf (yMax), -32768.0f, 32767.0f));
 
     update_mtx (plan, rounded_xMin, rounded_xMax, rounded_yMin, rounded_yMax, all_points);
 
@@ -229,10 +229,11 @@ struct Glyph
 
     glyph_header->numberOfContours = header->numberOfContours;
 
-    glyph_header->xMin = rounded_xMin;
-    glyph_header->yMin = rounded_yMin;
-    glyph_header->xMax = rounded_xMax;
-    glyph_header->yMax = rounded_yMax;
+    /* Clamped to the int16 range above. */
+    glyph_header->xMin = static_cast<int16_t> (rounded_xMin);
+    glyph_header->yMin = static_cast<int16_t> (rounded_yMin);
+    glyph_header->xMax = static_cast<int16_t> (rounded_xMax);
+    glyph_header->yMax = static_cast<int16_t> (rounded_yMax);
 
     dest_bytes = hb_bytes_t ((const char *)glyph_header, GlyphHeader::static_size);
     return true;
@@ -411,10 +412,10 @@ struct Glyph
                        - font->face->get_upem ()
 #endif
                        ;
-      phantoms[PHANTOM_LEFT].x = h_delta;
-      phantoms[PHANTOM_RIGHT].x = (int) h_adv + h_delta;
-      phantoms[PHANTOM_TOP].y = v_orig;
-      phantoms[PHANTOM_BOTTOM].y = v_orig - (int) v_adv;
+      phantoms[PHANTOM_LEFT].x = static_cast<float> (h_delta);
+      phantoms[PHANTOM_RIGHT].x = static_cast<float> (static_cast<int> (h_adv) + h_delta);
+      phantoms[PHANTOM_TOP].y = static_cast<float> (v_orig);
+      phantoms[PHANTOM_BOTTOM].y = static_cast<float> (v_orig - static_cast<int> (v_adv));
     }
 
 #ifndef HB_NO_VAR
@@ -588,7 +589,7 @@ struct Glyph
 
   Glyph () : bytes (),
              header (bytes.as<GlyphHeader> ()),
-             gid (-1),
+             gid (HB_CODEPOINT_INVALID),
              type(EMPTY),
 	     extended (false)
   {}

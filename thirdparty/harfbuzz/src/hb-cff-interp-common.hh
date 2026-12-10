@@ -277,7 +277,7 @@ struct UnsizedByteStr : UnsizedArrayOf <HBUINT8>
 
     HBUINT8 *p = c->allocate_size<HBUINT8> (1);
     if (unlikely (!p)) return_trace (false);
-    *p = intOp;
+    *p = static_cast<uint8_t> (intOp); /* a one-byte CFF operator */
 
     T *ip = c->allocate_size<T> (T::static_size);
     if (unlikely (!ip)) return_trace (false);
@@ -430,8 +430,8 @@ struct cff_stack_t
   unsigned int get_count () const { return length; }
   bool is_empty () const          { return !length; }
 
-  hb_array_t<const ELEM> sub_array (unsigned start, unsigned length) const
-  { return hb_array_t<const ELEM> (arrayZ).sub_array (start, length); }
+  hb_array_t<const ELEM> sub_array (unsigned start, unsigned sub_length) const
+  { return hb_array_t<const ELEM> (arrayZ).sub_array (start, sub_length); }
 
   bool error = false;
   unsigned int length = 0;

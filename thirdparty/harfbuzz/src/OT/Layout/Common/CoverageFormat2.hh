@@ -93,6 +93,10 @@ struct CoverageFormat2_4
     if (unlikely (!rangeRecord.serialize (c, num_ranges))) return_trace (false);
     if (!num_ranges) return_trace (true);
 
+    /* Coverage::serialize () picks this format only when every glyph fits
+     * Types::HBGlyphID, so glyph ids and coverage indices fit these types. */
+    using glyph_t = typename Types::HBGlyphID::type;
+    using index_t = typename Types::HBUINT::type;
     unsigned count = 0;
     unsigned range = (unsigned) -1;
     last = (hb_codepoint_t) -2;
@@ -105,10 +109,10 @@ struct CoverageFormat2_4
 	  unsorted = true;
 
         range++;
-        rangeRecord.arrayZ[range].first = g;
-        rangeRecord.arrayZ[range].value = count;
+        rangeRecord.arrayZ[range].first = static_cast<glyph_t> (g);
+        rangeRecord.arrayZ[range].value = static_cast<index_t> (count);
       }
-      rangeRecord.arrayZ[range].last = g;
+      rangeRecord.arrayZ[range].last = static_cast<glyph_t> (g);
       last = g;
       count++;
     }

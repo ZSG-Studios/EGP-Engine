@@ -40,14 +40,14 @@ using rebase_tent_result_scratch_t = hb_pair_t<rebase_tent_result_t, rebase_tent
 struct TupleVariationHeader
 {
   friend struct tuple_delta_t;
-  size_t get_size (unsigned axis_count_times_2) const
+  unsigned get_size (unsigned axis_count_times_2) const
   {
     // This function is super hot in mega-var-fonts with hundreds of masters.
     unsigned ti = tupleIndex;
     if (unlikely ((ti & (TupleIndex::EmbeddedPeakTuple | TupleIndex::IntermediateRegion))))
     {
       unsigned count = ((ti & TupleIndex::EmbeddedPeakTuple) != 0) + ((ti & TupleIndex::IntermediateRegion) != 0) * 2;
-      return hb_unsigned_mul_add_saturate (count, axis_count_times_2, min_size);
+      return static_cast<unsigned> (hb_unsigned_mul_add_saturate (count, axis_count_times_2, min_size));
     }
     return min_size;
   }
@@ -501,8 +501,8 @@ struct tuple_delta_t
 	    {
 	      signed peak = compiled_peak_coords.arrayZ[k].to_int ();
 	      if (!peak) continue;
-	      start_coords.arrayZ[k].set_int (hb_min (peak, 0));
-	      end_coords.arrayZ[k].set_int (hb_max (peak, 0));
+	      start_coords.arrayZ[k].set_int (static_cast<int16_t> (hb_min (peak, 0)));
+	      end_coords.arrayZ[k].set_int (static_cast<int16_t> (hb_max (peak, 0)));
 	    }
 	  }
 
@@ -543,7 +543,7 @@ struct tuple_delta_t
     /* skip the first 4 header bytes: variationDataSize+tupleIndex */
     F2DOT14* p = reinterpret_cast<F2DOT14 *> (compiled_tuple_header.begin () + 4);
     F2DOT14* end = reinterpret_cast<F2DOT14 *> (compiled_tuple_header.end ());
-    hb_array_t<F2DOT14> coords (p, end - p);
+    hb_array_t<F2DOT14> coords (p, static_cast<unsigned int> (end - p));
 
     if (!shared_tuples_idx_map)
       compile_coords (axes_index_map, axes_old_index_tag_map); // non-gvar tuples do not have compiled coords yet
@@ -573,8 +573,8 @@ struct tuple_delta_t
     /* varDataSize is a 16-bit field. */
     if (unlikely (serialized_data_size > 0xFFFFu)) return false;
     TupleVariationHeader *o = reinterpret_cast<TupleVariationHeader *> (compiled_tuple_header.begin ());
-    o->varDataSize = serialized_data_size;
-    o->tupleIndex = flag;
+    o->varDataSize = static_cast<uint16_t> (serialized_data_size);
+    o->tupleIndex = static_cast<uint16_t> (flag);
 
     unsigned total_header_len = 4 + (peak_count + interim_count) * (F2DOT14::static_size);
     compiled_tuple_header.shrink_back_to_pool (pool, total_header_len);
@@ -640,18 +640,18 @@ struct tuple_delta_t
     if (y_deltas)
     {
       /* reuse the rounded_deltas vector, check that y_deltas have the same num of deltas as x_deltas */
-      unsigned j = 0;
+      unsigned k = 0;
       for (unsigned idx = 0; idx < point_indices.length; idx++)
       {
         if (!point_indices[idx]) continue;
         int rounded_delta = hb_clamp_to<int> (roundf ((double) y_deltas.arrayZ[idx]));
 
-        if (j >= rounded_deltas.length) return false;
+        if (k >= rounded_deltas.length) return false;
 
-        rounded_deltas[j++] = rounded_delta;
+        rounded_deltas[k++] = rounded_delta;
       }
 
-      if (j != rounded_deltas.length) return false;
+      if (k != rounded_deltas.length) return false;
       encoded_len += compile_deltas (compiled_deltas.as_array ().sub_array (encoded_len), rounded_deltas);
     }
     compiled_deltas.shrink_back_to_pool (pool, encoded_len);
@@ -860,11 +860,11 @@ struct tuple_delta_t
     unsigned pos = 0;
     /* binary data starts with the total number of reference points */
     if (num_points < 0x80)
-      compiled_points.arrayZ[pos++] = num_points;
+      compiled_points.arrayZ[pos++] = static_cast<unsigned char> (num_points);
     else
     {
-      compiled_points.arrayZ[pos++] = ((num_points >> 8) | 0x80);
-      compiled_points.arrayZ[pos++] = num_points & 0xFF;
+      compiled_points.arrayZ[pos++] = static_cast<unsigned char> ((num_points >> 8) | 0x80);
+      compiled_points.arrayZ[pos++] = static_cast<unsigned char> (num_points & 0xFF);
     }
 
     const unsigned max_run_length = 0x7F;
@@ -901,11 +901,11 @@ struct tuple_delta_t
           break;
 
         if (use_byte_encoding)
-          compiled_points.arrayZ[pos++] = delta;
+          compiled_points.arrayZ[pos++] = static_cast<unsigned char> (delta);
         else
         {
-          compiled_points.arrayZ[pos++] = delta >> 8;
-          compiled_points.arrayZ[pos++] = delta & 0xFF;
+          compiled_points.arrayZ[pos++] = static_cast<unsigned char> (delta >> 8);
+          compiled_points.arrayZ[pos++] = static_cast<unsigned char> (delta & 0xFF);
         }
         i++;
         last_value = cur_value;
@@ -914,9 +914,9 @@ struct tuple_delta_t
       }
 
       if (use_byte_encoding)
-        compiled_points.arrayZ[header_pos] = run_length - 1;
+        compiled_points.arrayZ[header_pos] = static_cast<unsigned char> (run_length - 1);
       else
-        compiled_points.arrayZ[header_pos] = (run_length - 1) | 0x80;
+        compiled_points.arrayZ[header_pos] = static_cast<unsigned char> ((run_length - 1) | 0x80);
     }
     return compiled_points.resize_dirty  (pos);
   }
@@ -1078,9 +1078,9 @@ struct TupleVariationData
           unsigned idx = apply_to_all ? i : indices[i];
           if (idx >= point_count) continue;
           var.indices[idx] = true;
-          var.deltas_x[idx] = deltas_x[i];
+          var.deltas_x[idx] = static_cast<float> (deltas_x[i]);
           if (is_gvar)
-            var.deltas_y[idx] = deltas_y[i];
+            var.deltas_y[idx] = static_cast<float> (deltas_y[i]);
         }
         tuple_vars.push (std::move (var));
       } while (iterator.move_to_next ());
@@ -1104,7 +1104,7 @@ struct TupleVariationData
 
       item_count = inner_map ? inner_map->get_population () : var_data.get_item_count ();
       if (!item_count) return true;
-      unsigned row_size = var_data.get_row_size ();
+      unsigned row_size = static_cast<unsigned> (var_data.get_row_size ());
       const HBUINT8 *delta_bytes = var_data.get_delta_bytes ();
 
       for (unsigned r = 0; r < num_regions; r++)
@@ -1119,8 +1119,8 @@ struct TupleVariationData
         for (unsigned i = 0; i < item_count; i++)
         {
           tuple.indices.arrayZ[i] = true;
-          tuple.deltas_x.arrayZ[i] = var_data.get_item_delta_fast (inner_map ? inner_map->backward (i) : i,
-                                                                   r, delta_bytes, row_size);
+          tuple.deltas_x.arrayZ[i] = static_cast<float> (var_data.get_item_delta_fast (inner_map ? inner_map->backward (i) : i,
+                                                                   r, delta_bytes, row_size));
         }
 
         unsigned region_index = var_data.get_region_index (r);
@@ -1194,7 +1194,7 @@ struct TupleVariationData
       // we store in the hashmap.
       if (unlikely (!new_vars.alloc (tuple_vars.length)))
 	return false;
-      hb_hashmap_t<const hb_hashmap_t<hb_tag_t, Triple>*, unsigned> m;
+      hb_hashmap_t<const hb_hashmap_t<hb_tag_t, Triple>*, unsigned> tuple_index_map;
       for (tuple_delta_t& var : tuple_vars)
       {
         /* if all axes are pinned, drop the tuple variation */
@@ -1209,7 +1209,7 @@ struct TupleVariationData
         }
 
         unsigned *idx;
-        if (m.has (&(var.axis_tuples), &idx))
+        if (tuple_index_map.has (&(var.axis_tuples), &idx))
         {
           new_vars[*idx] += var;
         }
@@ -1219,11 +1219,11 @@ struct TupleVariationData
 	  if (unlikely (new_vars.in_error ()))
 	    return false;
           hb_swap (*new_var, var);
-          if (unlikely (!m.set (&(new_var->axis_tuples), new_vars.length - 1)))
+          if (unlikely (!tuple_index_map.set (&(new_var->axis_tuples), new_vars.length - 1)))
             return false;
         }
       }
-      m.fini (); // Just in case, since it points into new_vars data.
+      tuple_index_map.fini (); // Just in case, since it points into new_vars data.
 		 // Shouldn't be necessary though, since we only move new_vars, not its
 		 // contents.
       tuple_vars = std::move (new_vars);
@@ -1336,8 +1336,8 @@ struct TupleVariationData
       /* compute inferred deltas only for gvar */
       if (contour_points)
       {
-	hb_vector_t<unsigned> scratch;
-	if (!calc_inferred_deltas (*contour_points, scratch))
+	hb_vector_t<unsigned> inferred_scratch;
+	if (!calc_inferred_deltas (*contour_points, inferred_scratch))
 	  return false;
       }
 
@@ -1483,7 +1483,7 @@ struct TupleVariationData
         const HBUINT8 *base = &(table_base+var_data->data);
         const HBUINT8 *p = base;
         if (!decompile_points (p, shared_indices, (const HBUINT8 *) (var_data_bytes.arrayZ + var_data_bytes.length))) return false;
-        data_offset = p - base;
+        data_offset = static_cast<unsigned int> (p - base);
       }
       return true;
     }
@@ -1616,7 +1616,7 @@ struct TupleVariationData
     *changed = true;
     if (!kept.length) return true; /* everything culled: no variation data */
 
-    unsigned shared_points_size = shared_points_end - serialized_base;
+    unsigned shared_points_size = static_cast<unsigned> (shared_points_end - serialized_base);
     unsigned data_offset = min_size + kept_headers_size;
     unsigned new_size = data_offset + shared_points_size + kept_data_size;
     if (unlikely (!out.resize (new_size)))
@@ -1625,7 +1625,7 @@ struct TupleVariationData
     TupleVariationData *out_data = (TupleVariationData *) out.arrayZ;
     out_data->tupleVarCount = (uint16_t) (kept.length |
 					  (has_shared_point_numbers () ? 0x8000u : 0u));
-    out_data->data = data_offset;
+    out_data->data = static_cast<uint16_t> (data_offset);
 
     char *p = out.arrayZ + min_size;
     for (const auto &t : kept)

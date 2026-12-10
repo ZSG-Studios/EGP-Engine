@@ -64,8 +64,8 @@ struct TrackTableEntry
     // Deal with font bugs.
     if (unlikely (s1 < s0))
     { hb_swap (s0, s1); hb_swap (v0, v1); }
-    if (unlikely (ptem < s0)) return v0;
-    if (unlikely (ptem > s1)) return v1;
+    if (unlikely (ptem < s0)) return static_cast<float> (v0);
+    if (unlikely (ptem > s1)) return static_cast<float> (v1);
     if (unlikely (s0 == s1)) return (v0 + v1) * 0.5f;
 
     float t = (ptem - s0) / (s1 - s0);
@@ -84,7 +84,7 @@ struct TrackTableEntry
      * Choose size.
      */
     if (!n_sizes) return 0.f;
-    if (n_sizes == 1) return values[0];
+    if (n_sizes == 1) return static_cast<float> (values[0]);
 
     // At least two entries.
 
@@ -94,11 +94,11 @@ struct TrackTableEntry
 	break;
 
     // Boundary conditions.
-    if (i == 0)       return values[0];
-    if (i == n_sizes) return values[n_sizes - 1];
+    if (i == 0)       return static_cast<float> (values[0]);
+    if (i == n_sizes) return static_cast<float> (values[n_sizes - 1]);
 
     // Exact match.
-    if (size_table[i].to_float () == ptem) return values[i];
+    if (size_table[i].to_float () == ptem) return static_cast<float> (values[i]);
 
     // Interpolate.
     return interpolate_at (i - 1, ptem, base, size_table);

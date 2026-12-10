@@ -347,7 +347,7 @@ hb_ot_tags_from_language (const char   *lang_str,
     }
 #endif
     const char *dash = strchr (lang_str, '-');
-    unsigned first_len = dash ? dash - lang_str : limit - lang_str;
+    unsigned first_len = static_cast<unsigned> (dash ? dash - lang_str : limit - lang_str);
     hb_tag_t lang_tag = hb_tag_from_string (lang_str, first_len);
 
     if (first_len == 2)
@@ -431,7 +431,7 @@ hb_ot_tags_from_language (const char   *lang_str,
     s = lang_str + strlen (lang_str);
   if (s - lang_str == 3) {
     /* Assume it's ISO-639-3 and upper-case and use it. */
-    tags[0] = hb_tag_from_string (lang_str, s - lang_str) & ~0x20202000u;
+    tags[0] = hb_tag_from_string (lang_str, static_cast<int> (s - lang_str)) & ~0x20202000u;
     *count = 1;
     return;
   }
@@ -618,21 +618,21 @@ hb_ot_tag_to_language (hb_tag_t tag)
    * the same tag as the original tag).
    */
   {
-    char buf[20];
-    char *str = buf;
+    char custom_buf[20];
+    char *str = custom_buf;
     if (ISALPHA (tag >> 24)
 	&& ISALPHA ((tag >> 16) & 0xFF)
 	&& ISALPHA ((tag >> 8) & 0xFF)
 	&& (tag & 0xFF) == ' ')
     {
-      buf[0] = TOLOWER (tag >> 24);
-      buf[1] = TOLOWER ((tag >> 16) & 0xFF);
-      buf[2] = TOLOWER ((tag >> 8) & 0xFF);
-      buf[3] = '-';
+      custom_buf[0] = TOLOWER (tag >> 24);
+      custom_buf[1] = TOLOWER ((tag >> 16) & 0xFF);
+      custom_buf[2] = TOLOWER ((tag >> 8) & 0xFF);
+      custom_buf[3] = '-';
       str += 4;
     }
     snprintf (str, 16, "x-hbot-%08" PRIx32, tag);
-    return hb_language_from_string (&*buf, -1);
+    return hb_language_from_string (&*custom_buf, -1);
   }
 }
 
@@ -693,8 +693,8 @@ hb_ot_tags_to_script_and_language (hb_tag_t       script_tag,
 	buf[len++] = 'c';
 	buf[len++] = '-';
 	for (shift = 28; shift >= 0; shift -= 4)
-	  buf[len++] = TOHEX (script_tag >> shift);
-	*language = hb_language_from_string ((char *) buf, len);
+	  buf[len++] = TOHEX (static_cast<uint8_t> (script_tag >> shift));
+	*language = hb_language_from_string ((char *) buf, static_cast<int> (len));
 	hb_free (buf);
       }
     }

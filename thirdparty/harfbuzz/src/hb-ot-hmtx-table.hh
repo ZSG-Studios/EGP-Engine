@@ -132,12 +132,12 @@ struct hmtxvmtx
         }
       }
 
-      table->advanceMax = max_adv;
+      table->advanceMax = static_cast<uint16_t> (max_adv);
       if (!empty)
       {
-        table->minLeadingBearing = min_lsb;
-        table->minTrailingBearing = min_rsb;
-        table->maxExtent = max_extent;
+        table->minLeadingBearing = static_cast<int16_t> (min_lsb);
+        table->minTrailingBearing = static_cast<int16_t> (min_rsb);
+        table->maxExtent = static_cast<int16_t> (max_extent);
       }
 
       if (T::is_horizontal)
@@ -148,18 +148,18 @@ struct hmtxvmtx
             table->descender == OS2.sTypoDescender &&
             table->lineGap == OS2.sTypoLineGap)
         {
-          table->ascender = static_cast<int> (roundf (OS2.sTypoAscender +
+          table->ascender = static_cast<int16_t> (static_cast<int> (roundf (OS2.sTypoAscender +
                                                       MVAR.get_var (HB_OT_METRICS_TAG_HORIZONTAL_ASCENDER,
                                                                     c->plan->normalized_coords.arrayZ,
-                                                                    c->plan->normalized_coords.length)));
-          table->descender = static_cast<int> (roundf (OS2.sTypoDescender +
+                                                                    c->plan->normalized_coords.length))));
+          table->descender = static_cast<int16_t> (static_cast<int> (roundf (OS2.sTypoDescender +
                                                        MVAR.get_var (HB_OT_METRICS_TAG_HORIZONTAL_DESCENDER,
                                                                      c->plan->normalized_coords.arrayZ,
-                                                                     c->plan->normalized_coords.length)));
-          table->lineGap = static_cast<int> (roundf (OS2.sTypoLineGap +
+                                                                     c->plan->normalized_coords.length))));
+          table->lineGap = static_cast<int16_t> (static_cast<int> (roundf (OS2.sTypoLineGap +
                                                      MVAR.get_var (HB_OT_METRICS_TAG_HORIZONTAL_LINE_GAP,
                                                                    c->plan->normalized_coords.arrayZ,
-                                                                   c->plan->normalized_coords.length)));
+                                                                   c->plan->normalized_coords.length))));
         }
       }
     }
@@ -193,11 +193,11 @@ struct hmtxvmtx
       if (gid < num_long_metrics)
       {
 	LongMetric& lm = long_metrics[gid];
-	lm.advance = mtx.first;
-	lm.sb = mtx.second;
+	lm.advance = static_cast<uint16_t> (mtx.first);
+	lm.sb = static_cast<int16_t> (mtx.second);
       }
       else
-        short_metrics[gid] = mtx.second;
+        short_metrics[gid] = static_cast<int16_t> (mtx.second);
     }
   }
 

@@ -28,6 +28,10 @@
 #include "hb.hh"
 #include "hb-blob.hh"
 
+#ifdef _WIN32
+#include <share.h>
+#endif
+
 #ifdef HAVE_SYS_MMAN_H
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -668,12 +672,13 @@ _hb_blob_try_mmap (const char *file_name)
   if (unlikely (!wchar_file_name)) return nullptr;
 
   /* Assume file name is given in UTF-8 encoding */
-  int conversion = MultiByteToWideChar (CP_UTF8, MB_ERR_INVALID_CHARS, file_name, -1, wchar_file_name, size);
+  int conversion = MultiByteToWideChar (CP_UTF8, MB_ERR_INVALID_CHARS, file_name, -1, wchar_file_name, static_cast<int> (size));
   if (conversion <= 0)
   {
     /* Conversion failed due to invalid UTF-8 characters,
        Repeat conversion based on system code page */
-    mbstowcs (wchar_file_name, file_name, size);
+    size_t converted = 0;
+    mbstowcs_s (&converted, wchar_file_name, size, file_name, _TRUNCATE);
   }
 
   HANDLE fd;
@@ -737,7 +742,12 @@ _hb_blob_read_file (const char *file_name)
   if (unlikely (!data)) return nullptr;
   auto data_guard = hb_make_scope_guard ([&]() { hb_free (data); });
 
+#ifdef _WIN32
+  /* Same sharing as fopen (); fopen_s () would open the file exclusively. */
+  FILE *fp = _fsopen (file_name, "rb", _SH_DENYNO);
+#else
   FILE *fp = fopen (file_name, "rb");
+#endif
   if (unlikely (!fp)) return nullptr;
   HB_SCOPE_GUARD (fclose (fp));
 
@@ -754,7 +764,7 @@ _hb_blob_read_file (const char *file_name)
       data = new_data;
     }
 
-    unsigned long addition = fread (data + len, 1, allocated - len, fp);
+    unsigned long addition = static_cast<unsigned long> (fread (data + len, 1, allocated - len, fp)); /* <= allocated - len */
 
     int err = ferror (fp);
 #ifdef EINTR // armcc doesn't have it

@@ -74,7 +74,7 @@ struct AnchorMatrix : public OT::Layout::GPOS_impl::AnchorMatrix<SmallTypes>
 
       unsigned new_index = base * new_class_count + klass;
 
-      link.position = (char*) &(this->matrixZ[new_index]) - (char*) this;
+      link.position = static_cast<unsigned> ((char*) &(this->matrixZ[new_index]) - (char*) this); /* within this table */
     }
 
     return Ok();
@@ -86,13 +86,12 @@ struct AnchorMatrix : public OT::Layout::GPOS_impl::AnchorMatrix<SmallTypes>
                                   unsigned end,
                                   unsigned class_count)
   {
-    unsigned base_count = rows;
     unsigned new_class_count = end - start;
     unsigned size = AnchorMatrix::min_size +
                     OT::Offset16::static_size * new_class_count * rows;
     TRY_ASSIGN (unsigned prime_id, c.create_node (size));
     AnchorMatrix* prime = (AnchorMatrix*) c.graph.object (prime_id).head;
-    prime->rows = base_count;
+    prime->rows = rows;
 
     auto& v = c.graph.vertices_[this_index];
     const auto& o = v.obj ();
@@ -135,8 +134,8 @@ struct MarkArray : public OT::Layout::GPOS_impl::MarkArray<SmallTypes>
   graph_result_t<void> sanitize (const graph_t::vertex_t& vertex) const
   {
     size_t vertex_len = vertex.table_size();
-    unsigned min_size = MarkArray::min_size;
-    if (unlikely (vertex_len < min_size)) return Err(SANITIZE_FAILURE);
+    unsigned base_min_size = MarkArray::min_size;
+    if (unlikely (vertex_len < base_min_size)) return Err(SANITIZE_FAILURE);
     hb_barrier ();
 
     if (unlikely (vertex_len < get_size ())) return Err(SANITIZE_FAILURE);
@@ -160,8 +159,8 @@ struct MarkArray : public OT::Layout::GPOS_impl::MarkArray<SmallTypes>
       unsigned klass = record.klass;
       if (klass >= new_class_count) continue;
 
-      (*this)[new_index].klass = klass;
-      unsigned position = (char*) &record.markAnchor - (char*) this;
+      (*this)[new_index].klass = static_cast<uint16_t> (klass); /* read from a 16-bit klass */
+      unsigned position = static_cast<unsigned> ((char*) &record.markAnchor - (char*) this); /* within this table */
       unsigned* objidx;
       if (!mark_array_links.has (position, &objidx))
       {
@@ -173,7 +172,7 @@ struct MarkArray : public OT::Layout::GPOS_impl::MarkArray<SmallTypes>
       new_index++;
     }
 
-    this->len = new_index;
+    this->len = static_cast<uint16_t> (new_index); /* <= len */
     v.set_buffer (o.head, o.head + MarkArray::min_size +
                   OT::Layout::GPOS_impl::MarkRecord<SmallTypes>::static_size * new_index);
 
@@ -191,14 +190,15 @@ struct MarkArray : public OT::Layout::GPOS_impl::MarkArray<SmallTypes>
                     marks.get_population ();
     TRY_ASSIGN (unsigned prime_id, c.create_node (size));
     MarkArray* prime = (MarkArray*) c.graph.object (prime_id).head;
-    prime->len = marks.get_population ();
+    prime->len = static_cast<uint16_t> (marks.get_population ()); /* marks index this array */
 
 
     unsigned i = 0;
     for (hb_codepoint_t mark : marks)
     {
-      (*prime)[i].klass = (*this)[mark].klass - start_class;
-      unsigned offset_pos = (char*) &((*this)[mark].markAnchor) - (char*) this;
+      /* marks only holds marks of classes in [start_class, classCount). */
+      (*prime)[i].klass = static_cast<uint16_t> ((*this)[mark].klass - start_class);
+      unsigned offset_pos = static_cast<unsigned> ((char*) &((*this)[mark].markAnchor) - (char*) this); /* within this table */
       unsigned* anchor_index;
       if (pos_to_index.has (offset_pos, &anchor_index))
         TRY (c.graph.move_child (this_index,
@@ -260,7 +260,8 @@ struct MarkBasePosFormat1 : public OT::Layout::GPOS_impl::MarkBasePosFormat1_2<S
           OT::Offset16::static_size * base_count;
 
       for (unsigned objidx : info.child_indices)
-        accumulated_delta += c.graph.find_subgraph_size (objidx, visited).value_or (0);
+        /* Objects come from one serializer buffer, whose size is unsigned. */
+        accumulated_delta += static_cast<unsigned> (c.graph.find_subgraph_size (objidx, visited).value_or (0));
 
       accumulated += accumulated_delta;
       unsigned total = accumulated + partial_coverage_size;
@@ -390,7 +391,7 @@ struct MarkBasePosFormat1 : public OT::Layout::GPOS_impl::MarkBasePosFormat1_2<S
     if (count >= old_count)
       return Ok();
 
-    classCount = count;
+    classCount = static_cast<uint16_t> (count); /* count < old_count */
 
     TRY_ASSIGN (auto mark_coverage, sc.c.graph.as_mutable_table<Coverage> (this_index,
                                                                     &markCoverage));
@@ -442,7 +443,7 @@ struct MarkBasePosFormat1 : public OT::Layout::GPOS_impl::MarkBasePosFormat1_2<S
     MarkBasePosFormat1* prime = (MarkBasePosFormat1*) graph.object (prime_id).head;
     prime->format = this->format;
     unsigned new_class_count = end - start;
-    prime->classCount = new_class_count;
+    prime->classCount = static_cast<uint16_t> (new_class_count); /* end - start <= classCount */
 
     TRY_ASSIGN (unsigned base_coverage_id,
          graph.index_for_offset (sc.this_index, &baseCoverage));

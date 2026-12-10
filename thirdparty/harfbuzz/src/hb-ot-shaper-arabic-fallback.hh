@@ -72,8 +72,8 @@ arabic_fallback_synthesize_lookup_single (const hb_ot_shape_plan_t *plan HB_UNUS
 	u_glyph > 0xFFFFu || s_glyph > 0xFFFFu)
       continue;
 
-    glyphs[num_glyphs] = u_glyph;
-    substitutes[num_glyphs] = s_glyph;
+    glyphs[num_glyphs] = static_cast<uint16_t> (u_glyph);
+    substitutes[num_glyphs] = static_cast<uint16_t> (s_glyph);
 
     num_glyphs++;
   }
@@ -130,7 +130,7 @@ arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UN
     hb_codepoint_t first_glyph;
     if (!hb_font_get_glyph (font, first_u, 0, &first_glyph) || first_glyph > 0xFFFFu)
       continue;
-    first_glyphs[num_first_glyphs] = first_glyph;
+    first_glyphs[num_first_glyphs] = static_cast<uint16_t> (first_glyph);
     ligature_per_first_glyph_count_list[num_first_glyphs] = 0;
     first_glyphs_indirection[num_first_glyphs] = first_glyph_idx;
     num_first_glyphs++;
@@ -167,13 +167,13 @@ arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UN
 	  break;
 	}
 
-	component_list[num_components++] = component_glyph;
+	component_list[num_components++] = static_cast<uint16_t> (component_glyph);
       }
       if (!matched)
         continue;
 
       component_count_list[num_ligatures] = 1 + component_count;
-      ligature_list[num_ligatures] = ligature_glyph;
+      ligature_list[num_ligatures] = static_cast<uint16_t> (ligature_glyph);
 
       ligature_per_first_glyph_count_list[i]++;
 

@@ -65,17 +65,17 @@ struct str_encoder_t
     if ((-1131 <= v) && (v <= 1131))
     {
       if ((-107 <= v) && (v <= 107))
-	encode_byte (v + 139);
+	encode_byte (static_cast<unsigned char> (v + 139)); /* 32..246 */
       else if (v > 0)
       {
 	v -= 108;
-	encode_byte ((v >> 8) + OpCode_TwoBytePosInt0);
+	encode_byte (static_cast<unsigned char> ((v >> 8) + OpCode_TwoBytePosInt0)); /* v <= 1023 */
 	encode_byte (v & 0xFF);
       }
       else
       {
 	v = -v - 108;
-	encode_byte ((v >> 8) + OpCode_TwoByteNegInt0);
+	encode_byte (static_cast<unsigned char> ((v >> 8) + OpCode_TwoByteNegInt0)); /* v <= 1023 */
 	encode_byte (v & 0xFF);
       }
     }
@@ -156,7 +156,7 @@ struct str_encoder_t
       }
       else if ((len = strlen (s)) > 3 && !strcmp (s + len - 3, "000"))
       {
-	unsigned exponent = len - 3;
+	unsigned exponent = static_cast<unsigned> (len - 3); /* len < sizeof (buf) */
 	char *s2 = s + exponent - 1;
 	while (*s2 == '0' && exponent > 1)
 	{
@@ -173,7 +173,7 @@ struct str_encoder_t
 	{
 	  memmove (dot, dot + 1, e - (dot + 1));
 	  int exponent = atoi (e + 1);
-	  int new_exponent = exponent - (e - (dot + 1));
+	  int new_exponent = exponent - static_cast<int> (e - (dot + 1)); /* both in buf */
 	  if (new_exponent == 1)
 	  {
 	    e[-1] = '0';
@@ -207,11 +207,11 @@ struct str_encoder_t
 	    if (c2 == '-')
 	    {
 	      s++;
-	      nibbles.push (0x0C); // E-
+	      nibbles.push ('\x0C'); // E-
 	    } else {
 	      if (c2 == '+')
 		s++;
-	      nibbles.push (0x0B); // E
+	      nibbles.push ('\x0B'); // E
 	    }
 	    if (*s == '0')
 	      s++;
@@ -219,19 +219,19 @@ struct str_encoder_t
 	  }
 
 	  case '.':
-	    nibbles.push (0x0A); // .
+	    nibbles.push ('\x0A'); // .
 	    continue;
 
 	  case '-':
-	    nibbles.push (0x0E); // -
+	    nibbles.push ('\x0E'); // -
 	    continue;
 	}
 
-	nibbles.push (c - '0');
+	nibbles.push (static_cast<char> (c - '0')); /* a digit: 0..9 */
       }
-      nibbles.push (0x0F);
+      nibbles.push ('\x0F');
       if (nibbles.length % 2)
-	nibbles.push (0x0F);
+	nibbles.push ('\x0F');
 
       unsigned count = nibbles.length;
       for (unsigned i = 0; i < count; i += 2)
@@ -244,10 +244,10 @@ struct str_encoder_t
     if (Is_OpCode_ESC (op))
     {
       encode_byte (OpCode_escape);
-      encode_byte (Unmake_OpCode_ESC (op));
+      encode_byte (static_cast<unsigned char> (Unmake_OpCode_ESC (op)));
     }
     else
-      encode_byte (op);
+      encode_byte (static_cast<unsigned char> (op)); /* one-byte operator */
   }
 
   void copy_str (const unsigned char *str, unsigned length)
@@ -300,7 +300,6 @@ struct cff_top_dict_op_serializer_t : op_serializer_t
       default:
 	return_trace (copy_opstr (c, opstr));
     }
-    return_trace (true);
   }
 };
 
@@ -386,7 +385,7 @@ struct subr_flattener_t
       if (!plan->old_gid_for_new_gid (i, &glyph))
       {
 	/* add an endchar only charstring for a missing glyph if CFF1 */
-	if (endchar_op != OpCode_Invalid) flat_charstrings[i].push (endchar_op);
+	if (endchar_op != OpCode_Invalid) flat_charstrings[i].push (static_cast<unsigned char> (endchar_op)); /* a one-byte operator */
 	continue;
       }
       const hb_ubytes_t str = (*acc.charStrings)[glyph];
@@ -435,8 +434,10 @@ struct subr_closures_t
 
 struct parsed_cs_op_t : op_str_t
 {
+  /* Biased subroutine numbers come from 16-bit charstring operands plus a
+   * bias of at most 32768, so they fit uint16_t. */
   parsed_cs_op_t (unsigned int subr_num_ = 0) :
-    subr_num (subr_num_) {}
+    subr_num (static_cast<uint16_t> (subr_num_)) {}
 
   bool is_hinting () const { return hinting_flag; }
   void set_hinting ()       { hinting_flag = true; }
@@ -930,15 +931,15 @@ struct subr_subsetter_t
       /* mark hint ops and arguments for drop */
       if ((plan->flags & HB_SUBSET_FLAGS_NO_HINTING) || plan->inprogress_accelerator)
       {
-	subr_subset_param_t  param (&parsed_charstrings[new_glyph],
-				    &parsed_global_subrs_storage,
-				    &parsed_local_subrs_storage[fd],
-				    &closures.global_closure,
-				    &closures.local_closures[fd],
-				    plan->flags & HB_SUBSET_FLAGS_NO_HINTING);
+	subr_subset_param_t  drop_param (&parsed_charstrings[new_glyph],
+					 &parsed_global_subrs_storage,
+					 &parsed_local_subrs_storage[fd],
+					 &closures.global_closure,
+					 &closures.local_closures[fd],
+					 plan->flags & HB_SUBSET_FLAGS_NO_HINTING);
 
 	drop_hints_param_t  drop;
-	if (drop_hints_in_str (parsed_charstrings[new_glyph], param, drop))
+	if (drop_hints_in_str (parsed_charstrings[new_glyph], drop_param, drop))
 	{
 	  parsed_charstrings[new_glyph].set_hint_dropped ();
 	  if (drop.vsindex_dropped)

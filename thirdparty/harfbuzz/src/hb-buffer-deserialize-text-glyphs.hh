@@ -430,7 +430,7 @@ _resume:
 	{
 	/* TODO Unescape delimiters. */
 	if (!hb_font_glyph_from_string (font,
-					tok, p - tok,
+					tok, static_cast<int> (p - tok), /* within buf_len, an int */
 					&info.codepoint))
 	  return false;
 }
@@ -484,7 +484,7 @@ _resume:
 	{
 	/* TODO Unescape delimiters. */
 	if (!hb_font_glyph_from_string (font,
-					tok, p - tok,
+					tok, static_cast<int> (p - tok), /* within buf_len, an int */
 					&info.codepoint))
 	  return false;
 }
@@ -512,7 +512,7 @@ _resume:
 	{
 	/* TODO Unescape delimiters. */
 	if (!hb_font_glyph_from_string (font,
-					tok, p - tok,
+					tok, static_cast<int> (p - tok), /* within buf_len, an int */
 					&info.codepoint))
 	  return false;
 }
@@ -547,7 +547,7 @@ _resume:
 	{
 	/* TODO Unescape delimiters. */
 	if (!hb_font_glyph_from_string (font,
-					tok, p - tok,
+					tok, static_cast<int> (p - tok), /* within buf_len, an int */
 					&info.codepoint))
 	  return false;
 }

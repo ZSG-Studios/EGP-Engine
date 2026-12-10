@@ -635,11 +635,11 @@ struct path_procs_t
     unsigned int i = 0;
     if ((env.argStack.get_count () % 8) >= 4)
     {
-      point_t pt1 = env.get_pt ();
+      pt1 = env.get_pt ();
       pt1.move_y (env.eval_arg (i));
-      point_t pt2 = pt1;
+      pt2 = pt1;
       pt2.move (env.eval_arg (i+1), env.eval_arg (i+2));
-      point_t pt3 = pt2;
+      pt3 = pt2;
       pt3.move_x (env.eval_arg (i+3));
       i += 4;
 
@@ -696,11 +696,11 @@ struct path_procs_t
     unsigned int i = 0;
     if ((env.argStack.get_count () % 8) >= 4)
     {
-      point_t pt1 = env.get_pt ();
+      pt1 = env.get_pt ();
       pt1.move_x (env.eval_arg (i));
-      point_t pt2 = pt1;
+      pt2 = pt1;
       pt2.move (env.eval_arg (i+1), env.eval_arg (i+2));
-      point_t pt3 = pt2;
+      pt3 = pt2;
       pt3.move_y (env.eval_arg (i+3));
       i += 4;
 

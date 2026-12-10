@@ -42,7 +42,7 @@ namespace OT {
 struct DeviceRecord
 {
   static size_t get_size (unsigned count)
-  { return hb_ceil_to_4 (hb_unsigned_mul_add_saturate (count, HBUINT8::static_size, min_size)); }
+  { return hb_ceil_to_4 (static_cast<unsigned> (hb_unsigned_mul_add_saturate (count, HBUINT8::static_size, min_size))); }
 
   template<typename Iterator,
 	   hb_requires (hb_is_iterator (Iterator))>
@@ -56,10 +56,10 @@ struct DeviceRecord
 
     if (unlikely (!c->extend (this, num_glyphs)))  return_trace (false);
 
-    this->pixelSize = pixelSize;
-    this->maxWidth =
+    this->pixelSize = static_cast<uint8_t> (pixelSize);
+    this->maxWidth = static_cast<uint8_t> (
     + it
-    | hb_reduce (hb_max, 0u);
+    | hb_reduce (hb_max, 0u));
 
     for (auto &_ : new_to_old_gid_list)
       widthsZ[_.first] = *it++;
@@ -102,9 +102,9 @@ struct hdmx
 
     if (unlikely (!c->extend_min ((*this))))  return_trace (false);
 
-    this->version = version;
-    this->numRecords = it.len ();
-    this->sizeDeviceRecord = DeviceRecord::get_size (num_glyphs);
+    this->version = static_cast<uint16_t> (version);
+    this->numRecords = static_cast<uint16_t> (it.len ());
+    this->sizeDeviceRecord = static_cast<uint32_t> (DeviceRecord::get_size (num_glyphs));
 
     for (const hb_item_type<Iterator>& _ : +it)
       c->start_embed<DeviceRecord> ()->serialize (c, _.first, _.second, new_to_old_gid_list, num_glyphs);
@@ -157,7 +157,7 @@ struct hdmx
 		  !hb_unsigned_mul_overflows (numRecords, sizeDeviceRecord) &&
                   min_size + numRecords * sizeDeviceRecord > numRecords * sizeDeviceRecord &&
 		  sizeDeviceRecord >= DeviceRecord::min_size &&
-		  c->check_range (this, get_size ()));
+		  c->check_range (this, static_cast<unsigned> (get_size ())));
   }
 
   protected:

@@ -236,7 +236,7 @@ struct hb_hashmap_t
     population = occupancy = 0;
     mask = new_size - 1;
     prime = prime_for (power);
-    max_chain_length = power * 2;
+    max_chain_length = static_cast<unsigned short> (power * 2); /* power <= 32 */
     items = new_items;
 
     /* Insert back old items. */

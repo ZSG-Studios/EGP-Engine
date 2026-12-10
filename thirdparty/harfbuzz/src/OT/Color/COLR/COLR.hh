@@ -126,7 +126,7 @@ public:
   {
     /* Font-supplied alpha is F2DOT14 plus variation deltas, so it can be
      * negative or greater than one; converting that to unsigned is UB. */
-    return roundf (hb_color_get_alpha (color) * hb_clamp (alpha, 0.f, 1.f));
+    return static_cast<unsigned> (roundf (hb_color_get_alpha (color) * hb_clamp (alpha, 0.f, 1.f)));
   }
 
   hb_color_t get_color (unsigned int color_index, float alpha, hb_bool_t *is_foreground)
@@ -681,7 +681,7 @@ struct Affine2x3
     if (unlikely (!out)) return_trace (false);
     if (instancer && !c->plan->pinned_at_default && varIdxBase != VarIdx::NO_VARIATION)
     {
-      auto fold = [&] (F16DOT16 &target, F16DOT16 source, unsigned offset) {
+      auto fold = [&] (F16DOT16 &target, F16DOT16 source, unsigned short offset) {
         // Keep the stored integer precise while applying the float delta.
         target.set_int (hb_clamp_to<int32_t> (roundf ((double) source.to_int () +
                                                     (double) instancer (varIdxBase, offset))));
@@ -1021,13 +1021,14 @@ struct PaintRadialGradient
         auto *out = c->serializer->allocate_size<PaintRadialGradient<NoVariable>> (16);
         if (!out) return false;
         out->format = 6;
-        out->x0 = (int) geometry[0]; out->y0 = (int) geometry[1]; out->radius0 = (unsigned) geometry[2];
-        out->x1 = (int) geometry[3]; out->y1 = (int) geometry[4]; out->radius1 = (unsigned) geometry[5];
+        /* The fits check above keeps x/y in int16 and radii in uint16 range. */
+        out->x0 = static_cast<int16_t> (geometry[0]); out->y0 = static_cast<int16_t> (geometry[1]); out->radius0 = static_cast<uint16_t> (geometry[2]);
+        out->x1 = static_cast<int16_t> (geometry[3]); out->y1 = static_cast<int16_t> (geometry[4]); out->radius1 = static_cast<uint16_t> (geometry[5]);
         c->serializer->push ();
         auto *out_line = c->serializer->allocate_size<ColorLine<NoVariable>> (3 + count * ColorStop::static_size);
         if (!out_line) { c->serializer->pop_discard (); return false; }
         out_line->extend = line.extend;
-        out_line->stops.len = count;
+        out_line->stops.len = static_cast<uint16_t> (count); /* count <= line.stops.len, a 16-bit count. */
         for (unsigned j = 0; j < count; j++)
         {
           const auto &stop = stops[first + j];
@@ -2148,8 +2149,8 @@ struct ClipList
       }
 
       ClipRecord record;
-      record.startGlyphID = start_gid;
-      record.endGlyphID = prev_gid;
+      record.startGlyphID = static_cast<uint16_t> (start_gid);
+      record.endGlyphID = static_cast<uint16_t> (prev_gid);
       record.clipBox = prev_offset;
 
       if (!record.subset (c, this, instancer)) return_trace (0);
@@ -2163,8 +2164,8 @@ struct ClipList
     //last one
     {
       ClipRecord record;
-      record.startGlyphID = start_gid;
-      record.endGlyphID = prev_gid;
+      record.startGlyphID = static_cast<uint16_t> (start_gid);
+      record.endGlyphID = static_cast<uint16_t> (prev_gid);
       record.clipBox = prev_offset;
       if (!record.subset (c, this, instancer)) return_trace (0);
       count++;
@@ -2813,9 +2814,11 @@ struct COLR
     if (unlikely (base_it.len () != layer_it.len ()))
       return_trace (false);
 
-    this->version = version;
+    /* version is 0 or the source's 16-bit version; base_it keeps at most
+     * one record per source base glyph record. */
+    this->version = static_cast<uint16_t> (version);
     numLayers = 0;
-    numBaseGlyphs = base_it.len ();
+    numBaseGlyphs = static_cast<uint16_t> (base_it.len ());
     if (numBaseGlyphs == 0)
     {
       baseGlyphsZ = 0;
@@ -2984,7 +2987,7 @@ struct COLR
 				  return hb_pair_t<bool, BaseGlyphRecord> (false, Null (BaseGlyphRecord));
 				}
 				BaseGlyphRecord new_record = {};
-				new_record.glyphId = new_gid;
+				new_record.glyphId = static_cast<uint16_t> (new_gid);
 				new_record.numLayers = old_record->numLayers;
 				return hb_pair_t<bool, BaseGlyphRecord> (true, new_record);
 			      })
@@ -3020,8 +3023,9 @@ struct COLR
 				    c->serializer->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
 				    return hb_pair_t<bool, hb_vector_t<LayerRecord>> (false, out_layers);
 				  }
-				  out_layers[i].glyphId = new_gid;
-				  out_layers[i].colorIdx = c->plan->colr_palettes.get (layers[i].colorIdx);
+				  out_layers[i].glyphId = static_cast<uint16_t> (new_gid);
+				  /* Remapped palette indices stay below 0xFFFF or keep 0xFFFF. */
+				  out_layers[i].colorIdx = static_cast<uint16_t> (c->plan->colr_palettes.get (layers[i].colorIdx));
 				}
 
 				return hb_pair_t<bool, hb_vector_t<LayerRecord>> (true, out_layers);

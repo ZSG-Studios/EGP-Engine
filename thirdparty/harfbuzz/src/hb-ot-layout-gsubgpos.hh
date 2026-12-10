@@ -885,7 +885,7 @@ struct matcher_t
 
   public:
   unsigned int lookup_props = 0;
-  hb_mask_t mask = -1;
+  hb_mask_t mask = UINT32_MAX;
   bool ignore_zwnj = false;
   bool ignore_zwj = false;
   bool ignore_hidden = false;
@@ -1323,7 +1323,7 @@ struct hb_ot_apply_context_t :
     buffer->digest.add (glyph_index);
 
     if (new_syllables != (unsigned) -1)
-      buffer->cur().syllable() = new_syllables;
+      buffer->cur().syllable() = static_cast<uint8_t> (new_syllables);
 
     unsigned int props = _hb_glyph_info_get_glyph_props (&buffer->cur());
     props |= HB_OT_LAYOUT_GLYPH_PROPS_SUBSTITUTED;
@@ -1840,7 +1840,7 @@ static inline unsigned get_class_cached (const ClassDef &class_def, hb_glyph_inf
     return klass;
   klass = class_def.get_class (info.codepoint);
   if (likely (klass < 255))
-    info.syllable() = klass;
+    info.syllable() = static_cast<uint8_t> (klass);
   return klass;
 }
 static inline bool match_class_cached (hb_glyph_info_t &info, unsigned value, const void *data)
@@ -1860,7 +1860,7 @@ static inline unsigned get_class_cached1 (const ClassDef &class_def, hb_glyph_in
     return klass;
   klass = class_def.get_class (info.codepoint);
   if (likely (klass < 15))
-    info.syllable() = (info.syllable() & 0xF0) | klass;
+    info.syllable() = static_cast<uint8_t> ((info.syllable() & 0xF0) | klass);
   return klass;
 }
 static inline bool match_class_cached1 (hb_glyph_info_t &info, unsigned value, const void *data)
@@ -1875,7 +1875,7 @@ static inline unsigned get_class_cached2 (const ClassDef &class_def, hb_glyph_in
     return klass;
   klass = class_def.get_class (info.codepoint);
   if (likely (klass < 15))
-    info.syllable() = (info.syllable() & 0x0F) | (klass << 4);
+    info.syllable() = static_cast<uint8_t> ((info.syllable() & 0x0F) | (klass << 4));
   return klass;
 }
 static inline bool match_class_cached2 (hb_glyph_info_t &info, unsigned value, const void *data)
@@ -3184,7 +3184,7 @@ struct Rule
     for (const auto org : input)
     {
       typename Types::HBUINT d;
-      d = input_mapping->get (org);
+      d = static_cast<typename Types::HBUINT::type> (input_mapping->get (org));
       c->copy (d);
     }
 
@@ -4734,7 +4734,7 @@ struct ChainRule
     for (const auto g : it)
     {
       typename Types::HBUINT d;
-      d = g;
+      d = static_cast<typename Types::HBUINT::type> (g);
       c->copy (d);
     }
   }
@@ -5705,7 +5705,7 @@ struct ChainContextFormat2_5
     // prune empty trailing ruleSets
     if (index > non_zero_index) {
       c->serializer->revert (last_non_zero);
-      out->ruleSet.len = non_zero_index + 1;
+      out->ruleSet.len = static_cast<uint16_t> (non_zero_index + 1);
     }
 
     return_trace (bool (out->ruleSet));
@@ -6246,7 +6246,6 @@ struct hb_ot_layout_lookup_accelerator_t
       | hb_any
       ;
     }
-    return false;
   }
 
   bool cache_enter (hb_ot_apply_context_t *c) const
@@ -6289,7 +6288,7 @@ struct GSUBGPOS
   template <typename TLookup>
   using TLookupOffsetList2 = LookupOffsetList<TLookup, typename MediumTypes::HBLUINT>;
 
-  size_t get_size () const
+  unsigned get_size () const
   {
     if (version.major != 1) return version.static_size;
 

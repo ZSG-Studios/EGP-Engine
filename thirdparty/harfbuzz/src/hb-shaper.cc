@@ -45,7 +45,15 @@ static struct hb_shapers_lazy_loader_t : hb_lazy_loader_t<hb_shaper_entry_t,
 {
   static hb_shaper_entry_t *create ()
   {
+#if defined(_WIN32) && !defined(HB_NO_GETENV)
+    char *env = nullptr;
+    size_t env_size = 0;
+    if (_dupenv_s (&env, &env_size, "HB_SHAPER_LIST") != 0)
+      env = nullptr;
+    auto env_guard = hb_make_scope_guard ([&]() { free (env); });
+#else
     char *env = getenv ("HB_SHAPER_LIST");
+#endif
     if (!env || !*env)
       return nullptr;
 

@@ -81,7 +81,7 @@ struct AxisValueMap
 
   bool is_outside_axis_range (const Triple& axis_range) const
   {
-    double from_coord = (double) coords[0].to_float ();
+    float from_coord = coords[0].to_float ();
     return !axis_range.contains (from_coord);
   }
 
@@ -101,8 +101,8 @@ struct AxisValueMap
     float from_coord = coords[0].to_float ();
     float to_coord = coords[1].to_float ();
 
-    from_coord = renormalizeValue ((double) from_coord, unmapped_range, triple_distances);
-    to_coord = renormalizeValue ((double) to_coord, axis_range, triple_distances);
+    from_coord = renormalizeValue (from_coord, unmapped_range, triple_distances);
+    to_coord = renormalizeValue (to_coord, axis_range, triple_distances);
 
     /* Malformed input can renormalize outside [-1,1], which would
      * overflow F2DOT14. */
@@ -211,12 +211,6 @@ struct SegmentMaps : Array16Of<AxisValueMap>
       // Mapping 0? CoreText seems confused. It seems to prefer 0 here...
       // So we'll just return the smallest one. lol
       return fabsf (map[i].toCoord) < fabsf (map[j].toCoord) ? map[i].toCoord : map[j].toCoord;
-
-      // Mapping 0? Return one not mapping to 0.
-      if (map[i].toCoord == 0)
-	return map[j].toCoord;
-      else
-	return map[i].toCoord;
     }
 
     /* There's at least two and we're not an exact match. Prepare to lerp. */
@@ -549,7 +543,7 @@ struct avar
     const SegmentMaps *map = &firstAxisSegmentMaps;
     for (unsigned int i = 0; i < count; i++)
     {
-      coords[i] = roundf (map->map_float (coords[i] / 65536.f) * 65536.f);
+      coords[i] = static_cast<int> (roundf (map->map_float (coords[i] / 65536.f) * 65536.f));
       map = &StructAfter<SegmentMaps> (*map);
     }
 
@@ -570,7 +564,7 @@ struct avar
     hb_vector_t<int> coords_2_14;
     coords_2_14.resize (coords_length);
     for (unsigned i = 0; i < coords_length; i++)
-      coords_2_14[i] = roundf (coords[i] / 4.f); // 16.16 -> 2.14
+      coords_2_14[i] = static_cast<int> (roundf (coords[i] / 4.f)); // 16.16 -> 2.14
 
     hb_vector_t<int> out;
     out.alloc (coords_length);
@@ -632,7 +626,7 @@ struct avar
     const SegmentMaps *map = &firstAxisSegmentMaps;
     for (unsigned int i = 0; i < count; i++)
     {
-      int v = roundf (map->map_float (coords[i]) * 16384.f);
+      int v = static_cast<int> (roundf (map->map_float (coords[i]) * 16384.f));
       if (!v1_only)
 	coords_2_14[i] = v;
       coords[i] = v / 16384.f;
@@ -834,7 +828,7 @@ struct avar
           c->plan->old_intermediates.has (*axis_tag))
       {
         float d_i = (float) c->plan->old_intermediates.get (*axis_tag).middle;
-        default_coords[i] = roundf (d_i * 16384.f);
+        default_coords[i] = static_cast<int> (roundf (d_i * 16384.f));
       }
       else
         default_coords[i] = 0;
@@ -961,7 +955,7 @@ struct avar
         float d_i = (float) old_int->middle;
         float b_i = (float) old_int->maximum;
 
-        int d_int = roundf (d_i * 16384.f);
+        int d_int = static_cast<int> (roundf (d_i * 16384.f));
 
         bool is_pinned = new_user->is_point ();
 
@@ -1119,7 +1113,7 @@ struct avar
               lower = k > 0 ? knots.arrayZ[k - 1].z : z;
             }
             hb_hashmap_t<hb_tag_t, Triple> region;
-            if (unlikely (!region.set (axis_tag, Triple (lower, z, upper))))
+            if (unlikely (!region.set (axis_tag, Triple (static_cast<float> (lower), static_cast<float> (z), static_cast<float> (upper)))))
               return false;
             item_vars.add_tuple (outer, std::move (region),
                                  inner, delta, item_count);

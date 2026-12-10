@@ -56,9 +56,9 @@ hb_syllabic_insert_dotted_circles (hb_font_t *font,
 
   hb_glyph_info_t dottedcircle = {0};
   dottedcircle.codepoint = 0x25CCu;
-  dottedcircle.ot_shaper_var_u8_category() = dottedcircle_category;
+  dottedcircle.ot_shaper_var_u8_category() = static_cast<uint8_t> (dottedcircle_category);
   if (dottedcircle_position != -1)
-    dottedcircle.ot_shaper_var_u8_auxiliary() = dottedcircle_position;
+    dottedcircle.ot_shaper_var_u8_auxiliary() = static_cast<uint8_t> (dottedcircle_position);
   dottedcircle.codepoint = dottedcircle_glyph;
 
   buffer->clear_output ();

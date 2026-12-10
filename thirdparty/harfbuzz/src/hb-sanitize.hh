@@ -209,7 +209,7 @@ struct hb_sanitize_context_t :
     {
       this->start = obj_start;
       this->end   = obj_start + hb_min (size_t (this->end - obj_start), obj->get_size ());
-      this->length = this->end - this->start;
+      this->length = static_cast<unsigned> (this->end - this->start); /* within the blob */
     }
   }
 
@@ -220,7 +220,7 @@ struct hb_sanitize_context_t :
       this->start = this->blob->data;
       this->end = this->start + this->blob->length;
     }
-    this->length = this->end - this->start;
+    this->length = static_cast<unsigned> (this->end - this->start); /* within the blob */
     assert (this->start <= this->end); /* Must not overflow. */
   }
 
@@ -233,7 +233,7 @@ struct hb_sanitize_context_t :
     }
     reset_object ();
     unsigned m;
-    if (unlikely (hb_unsigned_mul_overflows (this->end - this->start, HB_SANITIZE_MAX_OPS_FACTOR, &m)))
+    if (unlikely (hb_unsigned_mul_overflows (this->length, HB_SANITIZE_MAX_OPS_FACTOR, &m)))
       this->max_ops = HB_SANITIZE_MAX_OPS_MAX;
     else
       this->max_ops = hb_clamp (m,
@@ -335,9 +335,9 @@ struct hb_sanitize_context_t :
 		    unsigned int a,
 		    unsigned int b) const
   {
-    unsigned m;
-    return !hb_unsigned_mul_overflows (a, b, &m) &&
-	   this->check_range (base, m);
+    unsigned size;
+    return !hb_unsigned_mul_overflows (a, b, &size) &&
+	   this->check_range (base, size);
   }
 
   template <typename T>
@@ -346,9 +346,9 @@ struct hb_sanitize_context_t :
 		    unsigned int b,
 		    unsigned int c) const
   {
-    unsigned m;
-    return !hb_unsigned_mul_overflows (a, b, &m) &&
-	   this->check_range (base, m, c);
+    unsigned size;
+    return !hb_unsigned_mul_overflows (a, b, &size) &&
+	   this->check_range (base, size, c);
   }
 
   template <typename T>

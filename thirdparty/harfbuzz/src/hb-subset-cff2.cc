@@ -282,13 +282,13 @@ struct cff2_instancing_plan_t
     HBUINT16 *size_field = c->allocate_size<HBUINT16> (HBUINT16::static_size);
     if (unlikely (!size_field)) return false;
     /* OFF 2026 5.3.3.11.2 permits larger stores with length=65535. */
-    *size_field = hb_min (total, (uint64_t) 0xFFFFu);
+    *size_field = static_cast<uint16_t> (hb_min (total, (uint64_t) 0xFFFFu));
 
     char *header = c->allocate_size<char> (header_size);
     if (unlikely (!header)) return false;
     * (HBUINT16 *) (header + 0) = 1;			/* format */
     * (HBUINT32 *) (header + 2) = regions_offset;
-    * (HBUINT16 *) (header + 6) = data_count;
+    * (HBUINT16 *) (header + 6) = static_cast<uint16_t> (data_count);
     for (unsigned i = 0; i < data_count; i++)
       * (HBUINT32 *) (header + 8 + 4 * i) = data_offsets.arrayZ[i];
 
@@ -301,9 +301,9 @@ struct cff2_instancing_plan_t
       if (unlikely (!v)) return false;
       v[0] = 0;						/* itemCount */
       v[1] = 0;						/* wordSizeCount */
-      v[2] = k;						/* regionIndices.len */
+      v[2] = static_cast<uint16_t> (k);			/* regionIndices.len */
       for (unsigned j = 0; j < k; j++)
-	v[3 + j] = t.region_indices.arrayZ[j];
+	v[3 + j] = static_cast<uint16_t> (t.region_indices.arrayZ[j]); /* < new_regions.length, checked above */
     }
 
     hb_vector_t<const hb_hashmap_t<hb_tag_t, Triple>*> region_ptrs;
@@ -915,7 +915,7 @@ struct cff2_private_dict_blend_opset_t : dict_opset_t
 				 const hb_array_t<const number_t> blends,
 				 unsigned n, unsigned i)
   {
-    arg.set_int (round (arg.to_real () + param.blend_deltas (blends)));
+    arg.set_int (static_cast<int> (round (arg.to_real () + param.blend_deltas (blends))));
   }
 
   /* The fold added to a value, error-compensated across the operator: most
@@ -1642,7 +1642,7 @@ serialize_cff2_to_cff1 (hb_serialize_context_t *c,
     auto it =
     + hb_zip (+ hb_iter (acc.fontDicts)
               | hb_filter ([&] (const cff2_font_dict_values_t &_)
-                { return plan.fdmap.has (&_ - &acc.fontDicts[0]); }),
+                { return plan.fdmap.has (static_cast<hb_codepoint_t> (&_ - &acc.fontDicts[0])); }), /* index into fontDicts */
               hb_iter (private_dict_infos))
     ;
     // Explicitly specify template parameters: DICTVAL, INFO
@@ -1711,7 +1711,7 @@ serialize_cff2_to_cff1 (hb_serialize_context_t *c,
 
     // Sentinel (number of glyphs)
     HBUINT16 sentinel;
-    sentinel = plan.num_glyphs;
+    sentinel = static_cast<uint16_t> (plan.num_glyphs); /* glyph counts are 16-bit (maxp) */
     if (unlikely (!c->embed (sentinel)))
     {
       c->pop_discard ();
@@ -1774,7 +1774,7 @@ serialize_cff2_to_cff1 (hb_serialize_context_t *c,
 
   // 9. Name INDEX (single entry)
   {
-    unsigned name_len = strlen (CFF1_DEFAULT_FONT_NAME);
+    unsigned name_len = static_cast<unsigned> (strlen (CFF1_DEFAULT_FONT_NAME)); /* a short literal */
 
     CFF1Index *idx = c->start_embed<CFF1Index> ();
     if (unlikely (!idx)) return_trace (false);
@@ -1958,7 +1958,7 @@ OT::cff2::accelerator_subset_t::serialize (hb_serialize_context_t *c,
     auto it =
     + hb_zip (+ hb_iter (fontDicts)
 	      | hb_filter ([&] (const cff2_font_dict_values_t &_)
-		{ return plan.fdmap.has (&_ - &fontDicts[0]); }),
+		{ return plan.fdmap.has (static_cast<hb_codepoint_t> (&_ - &fontDicts[0])); }), /* index into fontDicts */
 	      hb_iter (private_dict_infos))
     ;
     if (unlikely (!fda->serialize (c, it, fontSzr)))

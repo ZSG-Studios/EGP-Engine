@@ -37,7 +37,7 @@
 
 struct hb_ot_shape_plan_t;
 
-static const hb_tag_t table_tags[2] = {HB_OT_TAG_GSUB, HB_OT_TAG_GPOS};
+static const hb_tag_t ot_map_table_tags[2] = {HB_OT_TAG_GSUB, HB_OT_TAG_GPOS};
 
 struct hb_ot_map_t
 {

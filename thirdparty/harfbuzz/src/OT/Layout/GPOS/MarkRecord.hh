@@ -35,7 +35,9 @@ struct MarkRecord
     auto *out = c->serializer->embed (this);
     if (unlikely (!out)) return_trace (false);
 
-    out->klass = klass_mapping->get (klass);
+    /* New classes index the mapping, whose population the caller checked
+     * to fit the 16-bit classCount. */
+    out->klass = static_cast<uint16_t> (klass_mapping->get (klass));
     return_trace (out->markAnchor.serialize_subset (c, markAnchor, src_base));
   }
 

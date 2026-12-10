@@ -102,11 +102,11 @@ HB_INTERNAL bool postV2Tail::subset (hb_subset_context_t *c) const
       if (new_index == (unsigned)-1)
       {
         int standard_glyph_index = -1;
-        for (unsigned i = 0; i < format1_names_length; i++)
+        for (unsigned name_i = 0; name_i < format1_names_length; name_i++)
         {
-          if (s == format1_names (i))
+          if (s == format1_names (name_i))
           {
-            standard_glyph_index = i;
+            standard_glyph_index = name_i;
             break;
           }
         }

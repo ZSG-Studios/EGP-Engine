@@ -72,17 +72,17 @@ struct hb_ot_shape_normalize_context_t
   }
 
   void
-  override_decompose_and_compose (bool (*decompose) (const hb_ot_shape_normalize_context_t *c,
+  override_decompose_and_compose (bool (*decompose_func) (const hb_ot_shape_normalize_context_t *c,
 						      hb_codepoint_t  ab,
 						      hb_codepoint_t *a,
 						      hb_codepoint_t *b),
-				  bool (*compose) (const hb_ot_shape_normalize_context_t *c,
+				  bool (*compose_func) (const hb_ot_shape_normalize_context_t *c,
 						   hb_codepoint_t  a,
 						   hb_codepoint_t  b,
 						   hb_codepoint_t *ab))
   {
-    this->decompose = decompose ? decompose : decompose_unicode;
-    this->compose = compose ? compose : compose_unicode;
+    this->decompose = decompose_func ? decompose_func : decompose_unicode;
+    this->compose = compose_func ? compose_func : compose_unicode;
   }
 
   const hb_ot_shape_plan_t *plan;

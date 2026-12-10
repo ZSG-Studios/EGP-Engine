@@ -33,7 +33,7 @@ struct CompositeGlyphRecord
   };
 
   public:
-  size_t get_size (bool extended) const
+  unsigned int get_size (bool extended) const
   {
     unsigned int size = min_size;
     /* glyphIndex is 24bit instead of 16bit */
@@ -161,7 +161,7 @@ struct CompositeGlyphRecord
       p += HBGlyphID16::static_size;
 
     unsigned len = get_size (extended);
-    unsigned len_before_val = (const char *)p - (const char *)this;
+    unsigned len_before_val = static_cast<unsigned> ((const char *)p - (const char *)this); /* within this record */
     if (flags & ARG_1_AND_2_ARE_WORDS)
     {
       // no overflow, copy value
@@ -175,15 +175,15 @@ struct CompositeGlyphRecord
     else
     {
       /* Saturate instead of overflowing the 16-bit arguments. */
-      int new_x = hb_clamp_to<int16_t> (roundf (point.x));
-      int new_y = hb_clamp_to<int16_t> (roundf (point.y));
+      int16_t new_x = hb_clamp_to<int16_t> (roundf (point.x));
+      int16_t new_y = hb_clamp_to<int16_t> (roundf (point.y));
       if (new_x <= 127 && new_x >= -128 &&
           new_y <= 127 && new_y >= -128)
       {
         hb_memcpy (out, this, len);
         HBINT8 *o = reinterpret_cast<HBINT8 *> (out + len_before_val);
-        o[0] = new_x;
-        o[1] = new_y;
+        o[0] = static_cast<int8_t> (new_x);
+        o[1] = static_cast<int8_t> (new_y);
       }
       else
       {
@@ -192,7 +192,7 @@ struct CompositeGlyphRecord
         
         //update flags
         CompositeGlyphRecord *o = reinterpret_cast<CompositeGlyphRecord *> (out);
-        o->flags = flags | ARG_1_AND_2_ARE_WORDS;
+        o->flags = static_cast<uint16_t> (flags | ARG_1_AND_2_ARE_WORDS); /* 16-bit flags */
         out += len_before_val;
 
         HBINT16 new_value;
@@ -291,7 +291,7 @@ struct CompositeGlyphRecord
     }
 #endif
     if (unlikely (gid > 0xFFFFu)) return false;
-    StructAfter<HBGlyphID16> (flags) = gid;
+    StructAfter<HBGlyphID16> (flags) = static_cast<uint16_t> (gid);
     return true;
   }
 
@@ -336,17 +336,18 @@ struct CompositeGlyph
   composite_iter_t iter () const
   { return composite_iter_t (bytes, &StructAfter<CompositeGlyphRecord, GlyphHeader> (header), extended); }
 
-  unsigned int instructions_length (hb_bytes_t bytes) const
+  unsigned int instructions_length (hb_bytes_t glyph_bytes) const
   {
-    unsigned int start = bytes.length;
-    unsigned int end = bytes.length;
+    unsigned int start = glyph_bytes.length;
+    unsigned int end = glyph_bytes.length;
     const CompositeGlyphRecord *last = nullptr;
     for (auto &item : iter ())
       last = &item;
     if (unlikely (!last)) return 0;
 
+    /* last lies within glyph_bytes, whose length is unsigned. */
     if (last->has_instructions ())
-      start = (char *) last - &bytes + last->get_size (extended);
+      start = static_cast<unsigned int> ((char *) last - &glyph_bytes) + last->get_size (extended);
     if (unlikely (start > end)) return 0;
     return end - start;
   }
@@ -429,7 +430,7 @@ struct CompositeGlyph
       p += instr_len;
     }
 
-    unsigned len = p - o;
+    unsigned len = static_cast<unsigned> (p - o); /* within the allocated buffer */
     dest_bytes = hb_bytes_t (o, len);
     return true;
   }

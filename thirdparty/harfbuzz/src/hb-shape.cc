@@ -139,7 +139,7 @@ hb_shape_full (hb_font_t          *font,
   if (buffer->flags & HB_BUFFER_FLAG_VERIFY)
   {
     text_buffer = hb_buffer_create ();
-    hb_buffer_append (text_buffer, buffer, 0, -1);
+    hb_buffer_append (text_buffer, buffer, 0, UINT_MAX);
   }
 
   hb_shape_plan_t *shape_plan = hb_shape_plan_create_cached2 (font->face, &buffer->props,

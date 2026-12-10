@@ -202,7 +202,6 @@ struct cff1_top_dict_op_serializer_t : cff_top_dict_op_serializer_t<cff1_top_dic
       default:
 	return_trace (cff_top_dict_op_serializer_t<cff1_top_dict_val_t>::serialize (c, opstr, mod.info));
     }
-    return_trace (true);
   }
 
 };
@@ -499,7 +498,7 @@ struct cff1_subset_plan
 
   bool plan_subset_charset (const OT::cff1::accelerator_subset_t &acc, hb_subset_plan_t *plan)
   {
-    unsigned int  size0, size_ranges;
+    size_t  size0, size_ranges;
     unsigned last_sid = CFF_UNDEF_CODE - 1;
 
     subset_charset_ranges.clear ();
@@ -511,9 +510,9 @@ struct cff1_subset_plan
 
     code_pair_t glyph_to_sid_cache {0, HB_CODEPOINT_INVALID};
 
-    unsigned num_glyphs = plan->num_output_glyphs ();
+    unsigned subset_num_glyphs = plan->num_output_glyphs ();
 
-    if (unlikely (!subset_charset_ranges.alloc (hb_min (num_glyphs,
+    if (unlikely (!subset_charset_ranges.alloc (hb_min (subset_num_glyphs,
 							acc.num_charset_entries))))
     {
       plan->check_success (false);
@@ -543,8 +542,8 @@ struct cff1_subset_plan
     bool not_is_cid = !acc.is_CID ();
     bool skip = !not_is_cid && glyph_to_sid_map && !identity_charset;
     if (not_is_cid)
-      sidmap.alloc (num_glyphs);
-    for (hb_codepoint_t glyph = 1; glyph < num_glyphs; glyph++)
+      sidmap.alloc (subset_num_glyphs);
+    for (hb_codepoint_t glyph = 1; glyph < subset_num_glyphs; glyph++)
     {
       hb_codepoint_t old_glyph;
       if (glyph == _.first)
@@ -591,7 +590,7 @@ struct cff1_subset_plan
       }
     }
 
-    bool two_byte = subset_charset_ranges.complete (num_glyphs);
+    bool two_byte = subset_charset_ranges.complete (subset_num_glyphs);
 
     size0 = Charset0::get_size (plan->num_output_glyphs ());
     if (!two_byte)
@@ -755,7 +754,7 @@ struct cff1_subset_plan
     {
       + hb_iter (acc.fontDicts)
       | hb_filter ([&] (const cff1_font_dict_values_t &_)
-	{ return fdmap.has (&_ - &acc.fontDicts[0]); } )
+	{ return fdmap.has (static_cast<hb_codepoint_t> (&_ - &acc.fontDicts[0])); } ) /* index into fontDicts */
       | hb_map ([&] (const cff1_font_dict_values_t &_)
 	{
 	  cff1_font_dict_values_mod_t mod;

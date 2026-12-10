@@ -101,7 +101,7 @@ struct Dict : UnsizedByteStr
       op = Unmake_OpCode_ESC (op);
       p++;
     }
-    *p = op;
+    *p = static_cast<uint8_t> (op);
     return_trace (true);
   }
 
@@ -168,7 +168,7 @@ struct FDArray : CFFIndex<COUNT>
 	      })
     | hb_sink (sizes)
     ;
-    unsigned data_size = c->head - data_base;
+    unsigned data_size = static_cast<unsigned> (c->head - data_base);
     c->pop_pack (false);
 
     if (unlikely (sizes.in_error ())) return_trace (false);
@@ -303,7 +303,7 @@ struct FDSelect
   bool serialize (hb_serialize_context_t *c, const FDSelect &src, unsigned int num_glyphs)
   {
     TRACE_SERIALIZE (this);
-    unsigned int size = src.get_size (num_glyphs);
+    unsigned int size = static_cast<unsigned int> (src.get_size (num_glyphs));
     FDSelect *dest = c->allocate_size<FDSelect> (size, false);
     if (unlikely (!dest)) return_trace (false);
     hb_memcpy (dest, &src, size);

@@ -46,7 +46,7 @@ struct ExtensionFormat1 : public OT::ExtensionFormat1<T>
   void reset(unsigned type)
   {
     this->format = 1;
-    this->extensionLookupType = type;
+    this->extensionLookupType = static_cast<uint16_t> (type); /* a 16-bit lookup type */
     this->extensionOffset = 0;
   }
 
@@ -128,7 +128,7 @@ struct Lookup : public OT::Lookup
     for (unsigned subtable_index : subtables)
       TRY (make_subtable_extension (c, this_index, subtable_index));
 
-    lookupType = ext_type;
+    lookupType = static_cast<uint16_t> (ext_type); /* 7 or 9 */
     return Ok();
   }
 
@@ -270,7 +270,7 @@ struct Lookup : public OT::Lookup
     Lookup* new_lookup = (Lookup*) buffer;
 
     unsigned shift = 0;
-    new_lookup->subTable.len = subTable.len + new_subtable_count;
+    new_lookup->subTable.len = static_cast<uint16_t> (subTable.len + new_subtable_count); /* checked above */
     for (const auto& p : subtable_ids)
     {
       unsigned offset_index = p.first + shift + 1;
@@ -288,7 +288,7 @@ struct Lookup : public OT::Lookup
         }
 
         TRY(v->add_real_link(2, subtable_id,
-          (char*) &new_lookup->subTable[offset_index++] - (char*) new_lookup));
+          static_cast<unsigned> ((char*) &new_lookup->subTable[offset_index++] - (char*) new_lookup)));
         TRY(c.graph.vertices_[subtable_id].add_parent (this_index, false));
       }
     }
@@ -472,14 +472,14 @@ struct GSTAR : public OT::GSUBGPOS
                                      hb_hashmap_t<unsigned, Lookup*>& lookups /* OUT */) const
   {
     TRY_ASSIGN (unsigned lookup_list_idx, get_lookup_list_index (graph));
-    const LookupList<Types>* lookupList =
+    const LookupList<Types>* lookup_list =
         (const LookupList<Types>*) graph.object (lookup_list_idx).head;
-    if (unlikely (!lookupList)) return Err(INVALID_ARGUMENT);
-    TRY(lookupList->sanitize (graph.vertices_[lookup_list_idx]));
+    if (unlikely (!lookup_list)) return Err(INVALID_ARGUMENT);
+    TRY(lookup_list->sanitize (graph.vertices_[lookup_list_idx]));
 
-    for (unsigned i = 0; i < lookupList->len; i++)
+    for (unsigned i = 0; i < lookup_list->len; i++)
     {
-      TRY_ASSIGN (unsigned lookup_idx, graph.index_for_offset (lookup_list_idx, &(lookupList->arrayZ[i])));
+      TRY_ASSIGN (unsigned lookup_idx, graph.index_for_offset (lookup_list_idx, &(lookup_list->arrayZ[i])));
       Lookup* lookup = (Lookup*) graph.object (lookup_idx).head;
       if (!lookup || !lookup->sanitize (graph.vertices_[lookup_idx]).is_ok ()) continue;
       lookups.set (lookup_idx, lookup);

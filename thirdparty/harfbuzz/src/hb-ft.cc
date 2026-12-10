@@ -524,7 +524,7 @@ hb_ft_get_glyph_h_advances (hb_font_t* font, void* font_data,
   else
 #endif
   {
-    x_mult = font->x_scale < 0 ? -1 : +1;
+    x_mult = font->x_scale < 0 ? -1.f : +1.f;
   }
 
   for (unsigned int i = 0; i < count; i++)
@@ -576,7 +576,7 @@ hb_ft_get_glyph_v_advance (hb_font_t *font,
   else
 #endif
   {
-    y_mult = font->y_scale < 0 ? -1 : +1;
+    y_mult = font->y_scale < 0 ? -1.f : +1.f;
   }
 
   if (unlikely (FT_Get_Advance (ft_font->ft_face, glyph, ft_font->load_flags | FT_LOAD_VERTICAL_LAYOUT, &v)))
@@ -618,8 +618,8 @@ hb_ft_get_glyph_v_origin (hb_font_t *font,
   else
 #endif
   {
-    x_mult = font->x_scale < 0 ? -1 : +1;
-    y_mult = font->y_scale < 0 ? -1 : +1;
+    x_mult = font->x_scale < 0 ? -1.f : +1.f;
+    y_mult = font->y_scale < 0 ? -1.f : +1.f;
   }
 
   if (unlikely (FT_Load_Glyph (ft_face, glyph, ft_font->load_flags)))
@@ -726,8 +726,8 @@ hb_ft_get_glyph_extents (hb_font_t *font,
   else
 #endif
   {
-    x_mult = font->x_scale < 0 ? -1 : +1;
-    y_mult = font->y_scale < 0 ? -1 : +1;
+    x_mult = font->x_scale < 0 ? -1.f : +1.f;
+    y_mult = font->y_scale < 0 ? -1.f : +1.f;
   }
 
   if (unlikely (FT_Load_Glyph (ft_face, glyph, ft_font->load_flags)))
@@ -824,8 +824,13 @@ hb_ft_get_glyph_from_name (hb_font_t *font HB_UNUSED,
     /* Make a nul-terminated version. */
     char buf[128];
     len = hb_min (len, (int) sizeof (buf) - 1);
-    strncpy (buf, name, len);
-    buf[len] = '\0';
+    /* Copy up to len bytes, stopping at a nul like strncpy did. */
+    size_t copy_len = static_cast<size_t> (len);
+    const char *nul = static_cast<const char *> (memchr (name, '\0', copy_len));
+    if (nul)
+      copy_len = static_cast<size_t> (nul - name);
+    memcpy (buf, name, copy_len);
+    buf[copy_len] = '\0';
     *glyph = FT_Get_Name_Index (ft_face, buf);
   }
 
@@ -864,7 +869,7 @@ hb_ft_get_font_h_extents (hb_font_t *font HB_UNUSED,
   else
 #endif
   {
-    y_mult = font->y_scale < 0 ? -1 : +1;
+    y_mult = font->y_scale < 0 ? -1.f : +1.f;
   }
 
   if (ft_face->units_per_EM != 0)
@@ -897,7 +902,7 @@ _hb_ft_move_to (const FT_Vector *to,
 		void *arg)
 {
   hb_draw_session_t *drawing = (hb_draw_session_t *) arg;
-  drawing->move_to (to->x, to->y);
+  drawing->move_to (static_cast<float> (to->x), static_cast<float> (to->y));
   return FT_Err_Ok;
 }
 
@@ -906,7 +911,7 @@ _hb_ft_line_to (const FT_Vector *to,
 		void *arg)
 {
   hb_draw_session_t *drawing = (hb_draw_session_t *) arg;
-  drawing->line_to (to->x, to->y);
+  drawing->line_to (static_cast<float> (to->x), static_cast<float> (to->y));
   return FT_Err_Ok;
 }
 
@@ -916,8 +921,8 @@ _hb_ft_conic_to (const FT_Vector *control,
 		 void *arg)
 {
   hb_draw_session_t *drawing = (hb_draw_session_t *) arg;
-  drawing->quadratic_to (control->x, control->y,
-			 to->x, to->y);
+  drawing->quadratic_to (static_cast<float> (control->x), static_cast<float> (control->y),
+			 static_cast<float> (to->x), static_cast<float> (to->y));
   return FT_Err_Ok;
 }
 
@@ -928,9 +933,9 @@ _hb_ft_cubic_to (const FT_Vector *control1,
 		 void *arg)
 {
   hb_draw_session_t *drawing = (hb_draw_session_t *) arg;
-  drawing->cubic_to (control1->x, control1->y,
-		     control2->x, control2->y,
-		     to->x, to->y);
+  drawing->cubic_to (static_cast<float> (control1->x), static_cast<float> (control1->y),
+		     static_cast<float> (control2->x), static_cast<float> (control2->y),
+		     static_cast<float> (to->x), static_cast<float> (to->y));
   return FT_Err_Ok;
 }
 

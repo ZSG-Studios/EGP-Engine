@@ -63,7 +63,7 @@ struct hb_ot_shape_plan_key_t
     for (unsigned int table_index = 0; table_index < 2; table_index++)
       if (unlikely (!_hb_ot_layout_table_get_feature_variations_state (
 			face,
-			table_tags[table_index],
+			ot_map_table_tags[table_index],
 			coords,
 			num_coords,
 			&variations_index[table_index],
@@ -88,7 +88,7 @@ struct hb_ot_shape_plan_key_t
 			      hb_set_t *lookups) const
   {
     return _hb_ot_layout_feature_get_lookup_variations (
-	face, table_tags[table_index], feature_index, variations_index[table_index],
+	face, ot_map_table_tags[table_index], feature_index, variations_index[table_index],
 	lookup_conditions[table_index].as_sorted_array (), lookups);
   }
 

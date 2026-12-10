@@ -56,7 +56,7 @@ _hb_print_func (const char *func)
 {
   if (func)
   {
-    unsigned int func_len = strlen (func);
+    size_t func_len = strlen (func);
     /* Skip "static" */
     if (0 == strncmp (func, "static ", 7))
       func += 7;
@@ -70,7 +70,7 @@ _hb_print_func (const char *func)
     /* Skip parameter list */
     const char *paren = strchr (func, '(');
     if (paren)
-      func_len = paren - func;
+      func_len = static_cast<size_t> (paren - func);
     fprintf (stderr, "%.*s", (int) func_len, func);
   }
 }

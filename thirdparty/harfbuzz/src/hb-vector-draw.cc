@@ -435,13 +435,13 @@ hb_vector_draw_set_extents (hb_vector_draw_t *draw,
 
   if (draw->has_extents)
   {
-    float x0 = hb_min (draw->extents.x, e.x);
-    float y0 = hb_min (draw->extents.y, e.y);
-    float x1 = hb_max (draw->extents.x + draw->extents.width,
-                       e.x + e.width);
-    float y1 = hb_max (draw->extents.y + draw->extents.height,
-                       e.y + e.height);
-    draw->extents = {x0, y0, x1 - x0, y1 - y0};
+    float ux0 = hb_min (draw->extents.x, e.x);
+    float uy0 = hb_min (draw->extents.y, e.y);
+    float ux1 = hb_max (draw->extents.x + draw->extents.width,
+                        e.x + e.width);
+    float uy1 = hb_max (draw->extents.y + draw->extents.height,
+                        e.y + e.height);
+    draw->extents = {ux0, uy0, ux1 - ux0, uy1 - uy0};
   }
   else
   {

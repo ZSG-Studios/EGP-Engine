@@ -311,8 +311,8 @@ _populate_unicodes_to_retain (const hb_set_t *unicodes_in,
 
       for (hb_codepoint_t gid : *glyphs)
       {
-        auto unicodes = gid_to_unicodes.get (gid);
-        _fill_unicode_and_glyph_map<true>(plan, unicodes, [&] (hb_codepoint_t cp) {
+        auto gid_unicodes = gid_to_unicodes.get (gid);
+        _fill_unicode_and_glyph_map<true>(plan, gid_unicodes, [&] (hb_codepoint_t cp) {
           return gid;
         },
         [&] (hb_codepoint_t cp) {

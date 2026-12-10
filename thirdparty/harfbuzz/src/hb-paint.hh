@@ -206,7 +206,7 @@ struct hb_paint_funcs_t
   void push_font_transform (void *paint_data,
                             const hb_font_t *font)
   {
-    float upem = font->face->get_upem ();
+    float upem = static_cast<float> (font->face->get_upem ()); /* 16..16384, exact */
     int xscale = font->x_scale, yscale = font->y_scale;
 
     push_transform (paint_data,
@@ -218,9 +218,9 @@ struct hb_paint_funcs_t
   void push_inverse_font_transform (void *paint_data,
                                     const hb_font_t *font)
   {
-    float upem = font->face->get_upem ();
-    int xscale = font->x_scale ? font->x_scale : upem;
-    int yscale = font->y_scale ? font->y_scale : upem;
+    float upem = static_cast<float> (font->face->get_upem ()); /* 16..16384, exact */
+    int xscale = static_cast<int> (font->x_scale ? font->x_scale : upem);
+    int yscale = static_cast<int> (font->y_scale ? font->y_scale : upem);
 
     push_transform (paint_data,
 		    upem/xscale, 0,

@@ -369,7 +369,7 @@ struct AxisValue
     case 2: hb_barrier (); return u.format2.get_axis_index ();
     case 3: hb_barrier (); return u.format3.get_axis_index ();
     /* case 4: Makes more sense for variable fonts which are handled by fvar in hb-style */
-    default:return -1;
+    default:return UINT_MAX;
     }
   }
 

@@ -317,7 +317,7 @@ struct varc_subset_plan_t
       return false;
     unsigned char *out = record_data.arrayZ + gid_offset;
     if (gid_size == HBGlyphID16::static_size)
-      * (HBGlyphID16 *) out = new_gid;
+      * (HBGlyphID16 *) out = static_cast<uint16_t> (new_gid); /* gid_size 2 means new_gid <= 0xFFFF */
     else
       * (HBGlyphID24 *) out = new_gid;
 

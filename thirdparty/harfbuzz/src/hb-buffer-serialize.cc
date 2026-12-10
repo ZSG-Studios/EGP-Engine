@@ -132,7 +132,7 @@ _hb_buffer_serialize_glyphs_json (hb_buffer_t *buffer,
 
     /* In the following code, we know b is large enough that no overflow can happen. */
 
-#define APPEND(s) HB_STMT_START { strcpy (p, s); p += strlen (s); } HB_STMT_END
+#define APPEND(s) HB_STMT_START { size_t s_len = strlen (s); memcpy (p, s, s_len + 1); p += s_len; } HB_STMT_END
 
     if (i)
       *p++ = ',';
@@ -195,7 +195,7 @@ _hb_buffer_serialize_glyphs_json (hb_buffer_t *buffer,
     if (i == end-1)
       *p++ = ']';
 
-    unsigned int l = p - b;
+    unsigned int l = static_cast<unsigned int> (p - b); /* within b */
     if (buf_size > l)
     {
       hb_memcpy (buf, b, l);
@@ -253,7 +253,7 @@ _hb_buffer_serialize_unicode_json (hb_buffer_t *buffer,
     if (i == end-1)
       *p++ = ']';
 
-    unsigned int l = p - b;
+    unsigned int l = static_cast<unsigned int> (p - b); /* within b */
     if (buf_size > l)
     {
       hb_memcpy (buf, b, l);
@@ -354,7 +354,7 @@ _hb_buffer_serialize_glyphs_text (hb_buffer_t *buffer,
       *p++ = ']';
     }
 
-    unsigned int l = p - b;
+    unsigned int l = static_cast<unsigned int> (p - b); /* within b */
     if (buf_size > l)
     {
       hb_memcpy (buf, b, l);
@@ -406,7 +406,7 @@ _hb_buffer_serialize_unicode_text (hb_buffer_t *buffer,
     if (i == end-1)
       *p++ = '>';
 
-    unsigned int l = p - b;
+    unsigned int l = static_cast<unsigned int> (p - b); /* within b */
     if (buf_size > l)
     {
       hb_memcpy (buf, b, l);

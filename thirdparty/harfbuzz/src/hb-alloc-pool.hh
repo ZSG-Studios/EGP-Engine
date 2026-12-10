@@ -85,7 +85,7 @@ struct hb_alloc_pool_t
 
     assert (current_chunk.length >= size);
     void *ret = current_chunk.arrayZ;
-    current_chunk += size;
+    current_chunk += static_cast<unsigned> (size); /* size <= current_chunk.length */
     return ret;
   }
 
@@ -94,7 +94,7 @@ struct hb_alloc_pool_t
     // Reclaim memory if we can.
     char *p = (char *) p_;
     if (current_chunk.arrayZ == p + size && current_chunk.backwards_length >= size)
-      current_chunk -= size;
+      current_chunk -= static_cast<unsigned> (size); /* size <= backwards_length */
   }
 
   private:

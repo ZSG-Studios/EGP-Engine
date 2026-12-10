@@ -175,8 +175,8 @@ struct graph_t
           return Err(INVALID_ARGUMENT);
         }
 
-        unsigned start = l.position;
-        unsigned end = start + l.width - 1;
+        unsigned link_start = l.position;
+        unsigned link_end = link_start + l.width - 1;
 
         if (unlikely (l.width < 2 || l.width > 4))
         {
@@ -185,21 +185,21 @@ struct graph_t
           return Err(INVALID_ARGUMENT);
         }
 
-        if (unlikely (end >= table_size ()))
+        if (unlikely (link_end >= table_size ()))
         {
           DEBUG_MSG (SUBSET_REPACK, nullptr,
                      "Invalid graph. Link position is out of bounds.");
           return Err(OUT_OF_BOUNDS);
         }
 
-        if (unlikely (assigned_bytes.intersects (start, end)))
+        if (unlikely (assigned_bytes.intersects (link_start, link_end)))
         {
           DEBUG_MSG (SUBSET_REPACK, nullptr,
                      "Invalid graph. Found offsets whose positions overlap.");
           return Err(INVALID_ARGUMENT);
         }
 
-        assigned_bytes.add_range (start, end);
+        assigned_bytes.add_range (link_start, link_end);
       }
 
       return graph_result_t<void>::from (assigned_bytes, ALLOCATION_FAILURE);
@@ -465,8 +465,9 @@ struct graph_t
       return priority >= 3;
     }
 
-    size_t table_size () const {
-      return obj_.tail - obj_.head;
+    /* Objects live in a serializer buffer, whose size is unsigned. */
+    unsigned table_size () const {
+      return static_cast<unsigned> (obj_.tail - obj_.head);
     }
 
     int64_t modified_distance (unsigned order) const
@@ -717,7 +718,8 @@ public:
     if (unlikely (parent_id >= vertices_.length || child_id >= vertices_.length))
       return Err(OUT_OF_BOUNDS);
     auto& v = vertices_[parent_id];
-    TRY(v.add_real_link(2, child_id, (char*) offset - (char*) v.obj().head));
+    /* offset lies within the parent object. */
+    TRY(v.add_real_link(2, child_id, static_cast<unsigned> ((char*) offset - (char*) v.obj().head)));
     return vertices_[child_id].add_parent (parent_id, false);
   }
 
@@ -1125,10 +1127,10 @@ public:
         for (unsigned i = 0; i < total_links; i++)
         {
           // vertices_ may have re-alloc'd inside an op() call, so reassign the v ref.
-          const auto& v = vertices_[node_idx];
+          const auto& node_v = vertices_[node_idx];
           const auto& link = (i < num_real)
-                             ? v.obj().real_links[i]
-                             : v.obj().virtual_links[i - num_real];
+                             ? node_v.obj().real_links[i]
+                             : node_v.obj().virtual_links[i - num_real];
           unsigned child_idx = link.objidx;
 
           if (!visit_edge (node_idx, &link, child_idx, depth + 1))
@@ -1148,8 +1150,8 @@ public:
   graph_result_t<void> find_subgraph (unsigned node_idx, hb_map_t& subgraph)
   {
     return traverse_directed_bfs (node_idx, [&] (
-      unsigned parent,
-      const hb_serialize_context_t::object_t::link_t* link,
+      unsigned /*parent*/,
+      const hb_serialize_context_t::object_t::link_t* /*link*/,
       unsigned child,
       unsigned depth) {
       if (depth == 0) return true;
@@ -1167,10 +1169,10 @@ public:
   graph_result_t<void> find_subgraph (unsigned node_idx, hb_set_t& subgraph)
   {
     return traverse_directed_bfs (node_idx, [&] (
-      unsigned parent,
-      const hb_serialize_context_t::object_t::link_t* link,
+      unsigned /*parent*/,
+      const hb_serialize_context_t::object_t::link_t* /*link*/,
       unsigned child,
-      unsigned depth) {
+      unsigned /*depth*/) {
       if (subgraph.has (child)) return false;
       subgraph.add (child);
       return true;
@@ -1181,8 +1183,8 @@ public:
   {
     size_t size = 0;
     TRY (traverse_directed_bfs (node_idx, [&] (
-      unsigned parent,
-      const hb_serialize_context_t::object_t::link_t* link,
+      unsigned /*parent*/,
+      const hb_serialize_context_t::object_t::link_t* /*link*/,
       unsigned child,
       unsigned depth) {
       if (subgraph.has (child)) return false;
@@ -1208,7 +1210,7 @@ public:
       unsigned parent,
       const hb_serialize_context_t::object_t::link_t* link,
       unsigned child,
-      unsigned _) {
+      unsigned /*depth*/) {
 
       if (link && found.has(parent))
         // Don't traverse from something that's already marked as a root.
@@ -1254,7 +1256,8 @@ public:
     if (unlikely (child_id >= vertices_.length))
       return Err(OUT_OF_BOUNDS);
 
-    TRY(new_v.add_real_link(O::static_size, child_id, (const char*) new_offset - (const char*) new_v.obj().head));
+    /* new_offset lies within the new parent object. */
+    TRY(new_v.add_real_link(O::static_size, child_id, static_cast<unsigned> ((const char*) new_offset - (const char*) new_v.obj().head)));
 
     auto& child = vertices_[child_id];
     TRY(child.add_parent (new_parent_idx, false));
@@ -1323,10 +1326,10 @@ public:
   {
     graph_result_t<void> result = Ok();
     TRY (traverse_directed_bfs (node_idx, [&] (
-      unsigned parent,
-      const hb_serialize_context_t::object_t::link_t* link,
+      unsigned /*parent*/,
+      const hb_serialize_context_t::object_t::link_t* /*link*/,
       unsigned child,
-      unsigned _) {
+      unsigned /*depth*/) {
       if (result.is_err () || index_map.has (child)) return false;
       auto r = duplicate (child);
       if (unlikely (r.is_err ()))
@@ -1369,7 +1372,7 @@ public:
 
     auto& child = vertices_[node_idx];
 
-    unsigned table_size = child.obj().tail - child.obj().head;
+    unsigned table_size = child.table_size ();
     if (copy_table && table_size)
     {
       char* buffer = (char*) hb_malloc (table_size);
@@ -1835,7 +1838,7 @@ public:
     {
       auto& v = vertices_[i];
       v.start = current_pos;
-      current_pos += v.obj().tail - v.obj().head;
+      current_pos += v.table_size ();
       v.end = current_pos;
     }
 

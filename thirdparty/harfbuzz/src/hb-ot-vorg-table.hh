@@ -87,7 +87,7 @@ struct VORGFormat1_2
     this->version.minor = 0;
 
     this->defaultVertOriginY = defaultVertOriginY;
-    this->vertYOrigins.len = it.len ();
+    this->vertYOrigins.len = static_cast<typename Types::HBUINT::type> (it.len ());
 
     c->copy_all (it);
   }
@@ -107,7 +107,7 @@ struct VORGFormat1_2
 		c->plan->new_gid_for_old_gid (_.glyph, &new_glyph);
 
 		VertOriginMetric<Types> metric;
-		metric.glyph = new_glyph;
+		metric.glyph = static_cast<typename Types::HBGlyphID::type> (new_glyph);
 		metric.vertOriginY = _.vertOriginY;
 		return metric;
 	      })

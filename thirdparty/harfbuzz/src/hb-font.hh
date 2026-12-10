@@ -205,10 +205,10 @@ struct hb_font_t
     float x2 = x1 + em_fscale_x (extents->width);
     float y2 = y1 + em_fscale_y (extents->height);
 
-    extents->x_bearing = floorf (x1);
-    extents->y_bearing = floorf (y1);
-    extents->width = ceilf (x2) - extents->x_bearing;
-    extents->height = ceilf (y2) - extents->y_bearing;
+    extents->x_bearing = static_cast<hb_position_t> (floorf (x1));
+    extents->y_bearing = static_cast<hb_position_t> (floorf (y1));
+    extents->width = static_cast<hb_position_t> (ceilf (x2)) - extents->x_bearing;
+    extents->height = static_cast<hb_position_t> (ceilf (y2)) - extents->y_bearing;
   }
 
   void synthetic_glyph_extents (hb_glyph_extents_t *extents)
@@ -653,7 +653,7 @@ struct hb_font_t
     {
       /* Slant */
       if (slant_xy)
-        *x += roundf (*y * slant_xy);
+        *x += static_cast<hb_position_t> (roundf (*y * slant_xy));
 
       /* Embolden */
       if (!embolden_in_place)
@@ -729,9 +729,9 @@ struct hb_font_t
     {
       hb_position_t xo = 0, yo = 0;
       get_glyph_h_origin (glyph, &xo, &yo, false);
-      outline.translate (-xo, -yo);
+      outline.translate (static_cast<float> (-xo), static_cast<float> (-yo));
       outline.slant (slant_xy);
-      outline.translate (xo, yo);
+      outline.translate (static_cast<float> (xo), static_cast<float> (yo));
     }
 
     if (embolden)
@@ -740,7 +740,7 @@ struct hb_font_t
       float y_shift = (float) y_strength / 2;
       if (x_scale < 0) x_shift = -x_shift;
       if (y_scale < 0) y_shift = -y_shift;
-      outline.embolden (x_strength, y_strength, x_shift, y_shift);
+      outline.embolden (static_cast<float> (x_strength), static_cast<float> (y_strength), x_shift, y_shift);
     }
 
     outline.replay (draw_funcs, draw_data);
@@ -775,8 +775,9 @@ struct hb_font_t
       hb_paint_pop_transform (paint_funcs, paint_data);
 
     return ret;
-#endif
+#else
     return false;
+#endif
   }
 
   /* A bit higher-level, and with fallback */
@@ -791,7 +792,7 @@ struct hb_font_t
   {
     if (!get_font_h_extents (extents))
     {
-      extents->ascender = y_scale * .8;
+      extents->ascender = static_cast<hb_position_t> (y_scale * .8);
       extents->descender = extents->ascender - y_scale;
       extents->line_gap = 0;
     }
@@ -1152,17 +1153,17 @@ struct hb_font_t
 
   void changed ()
   {
-    float upem = face->get_upem ();
+    float upem = static_cast<float> (face->get_upem ()); /* 16..16384, exact in float. */
 
     x_multf = x_scale / upem;
     y_multf = y_scale / upem;
-    x_mult = (int64_t) x_scale * 0x10000 / upem;
-    y_mult = (int64_t) y_scale * 0x10000 / upem;
+    x_mult = static_cast<int64_t> (static_cast<int64_t> (x_scale) * 0x10000 / upem);
+    y_mult = static_cast<int64_t> (static_cast<int64_t> (y_scale) * 0x10000 / upem);
 
     is_synthetic =  x_embolden || y_embolden || slant;
 
-    x_strength = roundf (abs (x_scale) * x_embolden);
-    y_strength = roundf (abs (y_scale) * y_embolden);
+    x_strength = static_cast<int32_t> (roundf (abs (x_scale) * x_embolden));
+    y_strength = static_cast<int32_t> (roundf (abs (y_scale) * y_embolden));
 
     slant_xy = y_scale ? slant * x_scale / y_scale : 0.f;
 

@@ -197,7 +197,7 @@ hb_serialize_cff_fdselect (hb_serialize_context_t *c,
   TRACE_SERIALIZE (this);
   FDSelect *p = c->allocate_min<FDSelect> ();
   if (unlikely (!p)) return_trace (false);
-  p->format = fdselect_format;
+  p->format = static_cast<uint8_t> (fdselect_format); /* 0, 3 or 4 */
   size -= FDSelect::min_size;
 
   switch (fdselect_format)

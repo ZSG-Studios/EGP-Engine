@@ -93,7 +93,8 @@ struct SimpleGlyph
     }
 
     if (unlikely (coords_with_flags != num_coordinates)) return hb_bytes_t ();
-    return bytes.sub_array (0, bytes.length + coord_bytes - (glyph_end - glyph));
+    /* glyph lies within bytes, so glyph_end - glyph <= bytes.length. */
+    return bytes.sub_array (0, bytes.length + coord_bytes - static_cast<unsigned> (glyph_end - glyph));
   }
 
   /* zero instruction length */
@@ -133,7 +134,7 @@ struct SimpleGlyph
     for (unsigned int i = 0; i < count;)
     {
       if (unlikely (p + 1 > end)) return false;
-      uint8_t flag = *p++;
+      uint8_t flag = static_cast<uint8_t> (*p++); /* an 8-bit field */
       if (!extended)
 	flag &= ~FLAG_CUBIC;
       points[i++].flag = flag;
@@ -175,7 +176,7 @@ struct SimpleGlyph
 	  p += HBINT16::static_size;
 	}
       }
-      point.*m = v;
+      point.*m = static_cast<float> (v);
     }
     return true;
   }
@@ -244,7 +245,8 @@ struct SimpleGlyph
     }
     else
     {
-      int16_t val = value;
+      /* The caller rejects deltas outside the int16 range. */
+      int16_t val = static_cast<int16_t> (value);
       coords.arrayZ[coords.length++] = val >> 8;
       coords.arrayZ[coords.length++] = val & 0xff;
     }
@@ -261,19 +263,19 @@ struct SimpleGlyph
       if (repeat == 1)
       {
         /* We know there's room. */
-        flags.arrayZ[flags.length++] = flag;
+        flags.arrayZ[flags.length++] = static_cast<uint8_t> (flag);
       }
       else
       {
         unsigned len = flags.length;
-        flags.arrayZ[len-2] = flag | FLAG_REPEAT;
-        flags.arrayZ[len-1] = repeat;
+        flags.arrayZ[len-2] = static_cast<uint8_t> (flag | FLAG_REPEAT);
+        flags.arrayZ[len-1] = static_cast<uint8_t> (repeat); /* repeat <= 255 */
       }
     }
     else
     {
       repeat = 0;
-      flags.arrayZ[flags.length++] = flag;
+      flags.arrayZ[flags.length++] = static_cast<uint8_t> (flag);
     }
   }
 
@@ -301,8 +303,8 @@ struct SimpleGlyph
       unsigned flag = all_points.arrayZ[i].flag;
       flag &= FLAG_ON_CURVE | FLAG_OVERLAP_SIMPLE | FLAG_CUBIC;
 
-      int cur_x = roundf (all_points.arrayZ[i].x);
-      int cur_y = roundf (all_points.arrayZ[i].y);
+      int cur_x = static_cast<int> (roundf (all_points.arrayZ[i].x));
+      int cur_y = static_cast<int> (roundf (all_points.arrayZ[i].y));
       /* Glyph coordinate deltas are stored as int16 at most. */
       if (unlikely (cur_x - prev_x < INT16_MIN || cur_x - prev_x > INT16_MAX ||
 		    cur_y - prev_y < INT16_MIN || cur_y - prev_y > INT16_MAX))

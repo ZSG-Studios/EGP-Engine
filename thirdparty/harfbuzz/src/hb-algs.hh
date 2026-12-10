@@ -99,7 +99,7 @@ hb_realloc2 (void *ptr, size_t nmemb, size_t size)
 static inline constexpr uint16_t hb_uint16_swap (uint16_t v)
 { return (v >> 8) | (v << 8); }
 static inline constexpr uint32_t hb_uint32_swap (uint32_t v)
-{ return (hb_uint16_swap (v) << 16) | hb_uint16_swap (v >> 16); }
+{ return (hb_uint16_swap (static_cast<uint16_t> (v)) << 16) | hb_uint16_swap (static_cast<uint16_t> (v >> 16)); }
 
 template <typename Type>
 struct __attribute__((packed)) hb_packed_t
@@ -345,7 +345,7 @@ static inline double
 _hb_roundf (double x) { return floor (x + .5); }
 
 static inline float
-_hb_roundf (float x) { return floor ((double) x + .5); }
+_hb_roundf (float x) { return static_cast<float> (floor (static_cast<double> (x) + .5)); }
 
 #define roundf(x) _hb_roundf(x)
 
@@ -509,7 +509,7 @@ static inline uint32_t fasthash32(const void *buf, size_t len, uint32_t seed)
 	// residue, which shall retain information from both the higher
 	// and lower parts of hashcode.
         uint64_t h = fasthash64(buf, len, seed);
-	return h - (h >> 32);
+	return static_cast<uint32_t> (h - (h >> 32));
 }
 
 struct
@@ -1018,7 +1018,7 @@ hb_popcount (T v)
     /* "HACKMEM 169" */
     uint32_t y;
     y = (v >> 1) &033333333333;
-    y = v - y - ((y >>1) & 033333333333);
+    y = static_cast<uint32_t> (v - y - ((y >>1) & 033333333333)); /* sizeof (T) <= 4 here */
     return (((y + (y >> 3)) & 030707070707) % 077);
   }
 
@@ -1066,7 +1066,7 @@ hb_bit_storage (T v)
   if (sizeof (T) <= sizeof (unsigned int))
   {
     unsigned long where;
-    _BitScanReverse (&where, v);
+    _BitScanReverse (&where, static_cast<unsigned long> (v)); /* sizeof (T) <= 4 */
     return 1 + where;
   }
 # if defined(_WIN64)
@@ -1144,7 +1144,7 @@ hb_ctz (T v)
   if (sizeof (T) <= sizeof (unsigned int))
   {
     unsigned long where;
-    _BitScanForward (&where, v);
+    _BitScanForward (&where, static_cast<unsigned long> (v)); /* sizeof (T) <= 4 */
     return where;
   }
 # if defined(_WIN64)
@@ -1238,7 +1238,7 @@ hb_memcpy (void *__restrict dst, const void *__restrict src, size_t len)
 }
 
 static inline int
-hb_memcmp (const void *a, const void *b, unsigned int len)
+hb_memcmp (const void *a, const void *b, size_t len)
 {
   /* It's illegal to pass NULL to memcmp(), even if len is zero.
    * So, wrap it.
@@ -1248,7 +1248,7 @@ hb_memcmp (const void *a, const void *b, unsigned int len)
 }
 
 static inline void *
-hb_memset (void *s, int c, unsigned int n)
+hb_memset (void *s, int c, size_t n)
 {
   /* It's illegal to pass NULL to memset(), even if n is zero. */
   if (unlikely (!n)) return s;

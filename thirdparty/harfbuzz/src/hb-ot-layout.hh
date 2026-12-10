@@ -256,7 +256,7 @@ _hb_glyph_info_set_unicode_props (hb_glyph_info_t *info, hb_buffer_t *buffer)
     }
   }
 
-  info->unicode_props() = props;
+  info->unicode_props() = static_cast<uint16_t> (props);
 }
 
 static inline void
@@ -264,7 +264,7 @@ _hb_glyph_info_set_general_category (hb_glyph_info_t *info,
 				     hb_unicode_general_category_t gen_cat)
 {
   /* Clears top-byte. */
-  info->unicode_props() = (unsigned int) gen_cat | (info->unicode_props() & (0xFF & ~UPROPS_MASK_GEN_CAT));
+  info->unicode_props() = static_cast<uint16_t> ((unsigned int) gen_cat | (info->unicode_props() & (0xFF & ~UPROPS_MASK_GEN_CAT)));
 }
 
 static inline hb_unicode_general_category_t
@@ -284,7 +284,7 @@ _hb_glyph_info_set_modified_combining_class (hb_glyph_info_t *info,
 {
   if (unlikely (!_hb_glyph_info_is_unicode_mark (info)))
     return;
-  info->unicode_props() = (modified_class<<8) | (info->unicode_props() & 0xFF);
+  info->unicode_props() = static_cast<uint16_t> ((modified_class<<8) | (info->unicode_props() & 0xFF));
 }
 static inline unsigned int
 _hb_glyph_info_get_modified_combining_class (const hb_glyph_info_t *info)
@@ -304,7 +304,7 @@ _hb_glyph_info_set_unicode_space_fallback_type (hb_glyph_info_t *info, hb_unicod
 {
   if (unlikely (!_hb_glyph_info_is_unicode_space (info)))
     return;
-  info->unicode_props() = (((unsigned int) s)<<8) | (info->unicode_props() & 0xFF);
+  info->unicode_props() = static_cast<uint16_t> ((((unsigned int) s)<<8) | (info->unicode_props() & 0xFF));
 }
 static inline hb_unicode_funcs_t::space_t
 _hb_glyph_info_get_unicode_space_fallback_type (const hb_glyph_info_t *info)
@@ -465,7 +465,7 @@ _hb_glyph_info_set_lig_props_for_ligature (hb_glyph_info_t *info,
 					   unsigned int lig_id,
 					   unsigned int lig_num_comps)
 {
-  info->lig_props() = (lig_id << 5) | IS_LIG_BASE | (lig_num_comps & 0x0F);
+  info->lig_props() = static_cast<uint8_t> ((lig_id << 5) | IS_LIG_BASE | (lig_num_comps & 0x0F));
 }
 
 static inline void
@@ -473,7 +473,7 @@ _hb_glyph_info_set_lig_props_for_mark (hb_glyph_info_t *info,
 				       unsigned int lig_id,
 				       unsigned int lig_comp)
 {
-  info->lig_props() = (lig_id << 5) | (lig_comp & 0x0F);
+  info->lig_props() = static_cast<uint8_t> ((lig_id << 5) | (lig_comp & 0x0F));
 }
 
 static inline void
@@ -527,7 +527,7 @@ _hb_allocate_lig_id (hb_buffer_t *buffer)
 static inline void
 _hb_glyph_info_set_glyph_props (hb_glyph_info_t *info, unsigned int props)
 {
-  info->glyph_props() = props;
+  info->glyph_props() = static_cast<uint16_t> (props);
 }
 
 static inline unsigned int

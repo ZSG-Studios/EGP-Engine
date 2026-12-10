@@ -663,7 +663,7 @@ _resume:
 	{
 	/* TODO Unescape \" and \\ if found. */
 	if (!hb_font_glyph_from_string (font,
-					tok+1, p - tok - 2, /* Skip "" */
+					tok+1, static_cast<int> (p - tok - 2), /* Skip ""; within buf_len, an int */
 					&info.codepoint))
 	  return false;
 }

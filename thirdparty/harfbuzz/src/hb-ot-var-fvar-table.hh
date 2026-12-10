@@ -242,7 +242,7 @@ struct AxisRecord
         out->minValue.set_float (axis_limit->middle);
         out->defaultValue.set_float (axis_limit->middle);
         out->maxValue.set_float (axis_limit->middle);
-        out->flags = out->flags | (HBUINT16) AXIS_FLAG_HIDDEN;
+        out->flags = static_cast<uint16_t> (out->flags | AXIS_FLAG_HIDDEN);
       }
       else
       {

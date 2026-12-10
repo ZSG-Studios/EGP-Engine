@@ -39,7 +39,8 @@ _write_loca (IteratorIn&& it,
     unsigned padded_size = *it++;
     offset += padded_size;
     DEBUG_MSG (SUBSET, nullptr, "loca entry gid %" PRIu32 " offset %u padded-size %u", gid, offset, padded_size);
-    value = offset >> right_shift;
+    /* Short offsets are only chosen when every offset >> 1 fits 16 bits. */
+    value = static_cast<typename TypeOut::type> (offset >> right_shift);
     *dest++ = value;
 
     last++; // Skip over gid
@@ -75,17 +76,17 @@ _add_head_and_set_loca_version (hb_subset_plan_t *plan, bool use_short_loca)
       hb_blob_destroy (head_prime_blob);
       return false;
     }
-    head_prime->xMin = plan->head_maxp_info.xMin;
-    head_prime->xMax = plan->head_maxp_info.xMax;
-    head_prime->yMin = plan->head_maxp_info.yMin;
-    head_prime->yMax = plan->head_maxp_info.yMax;
+    head_prime->xMin = static_cast<int16_t> (plan->head_maxp_info.xMin);
+    head_prime->xMax = static_cast<int16_t> (plan->head_maxp_info.xMax);
+    head_prime->yMin = static_cast<int16_t> (plan->head_maxp_info.yMin);
+    head_prime->yMax = static_cast<int16_t> (plan->head_maxp_info.yMax);
 
     unsigned orig_flag = head_prime->flags;
     if (plan->head_maxp_info.allXMinIsLsb)
       orig_flag |= 1 << 1;
     else
       orig_flag &= ~(1 << 1);
-    head_prime->flags = orig_flag;
+    head_prime->flags = static_cast<uint16_t> (orig_flag); /* 16-bit flags */
   }
   bool success = plan->add_table (HB_OT_TAG_head, head_prime_blob);
 

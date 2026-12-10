@@ -54,7 +54,7 @@ struct hb_vector_t
   HB_ALWAYS_INLINE_VECTOR_ALLOCS
   hb_vector_t (std::initializer_list<Type> lst) : hb_vector_t ()
   {
-    alloc (lst.size (), true);
+    alloc (static_cast<unsigned> (lst.size ()), true); /* a braced list is small */
     for (auto&& item : lst)
       push (item);
   }
@@ -146,7 +146,7 @@ struct hb_vector_t
     /* o may point into our own storage, eg. v.extend (v.as_array ()).
      * alloc() may move that storage, so find o again afterwards. */
     bool aliased = o.length && in_storage (*o.arrayZ);
-    unsigned offset = aliased ? o.arrayZ - arrayZ : 0;
+    unsigned offset = aliased ? static_cast<unsigned> (o.arrayZ - arrayZ) : 0; /* inside our storage */
     alloc (length + o.length, exact);
     if (unlikely (in_error ())) return;
     if (unlikely (aliased))
@@ -254,7 +254,7 @@ struct hb_vector_t
   }
 
   hb_bytes_t as_bytes () const
-  { return hb_bytes_t ((const char *) arrayZ, get_size ()); }
+  { return hb_bytes_t (reinterpret_cast<const char *> (arrayZ), static_cast<unsigned> (get_size ())); } /* alloc () keeps the byte size in unsigned */
 
   bool operator == (const hb_vector_t &o) const { return as_array () == o.as_array (); }
   bool operator != (const hb_vector_t &o) const { return !(*this == o); }

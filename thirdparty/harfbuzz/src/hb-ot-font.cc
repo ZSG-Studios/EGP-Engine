@@ -679,7 +679,7 @@ hb_ot_get_glyph_v_origins (hb_font_t *font,
 	  origin = font->y_scale < 0 ? -static_cast<hb_position_t>(cv) : static_cast<hb_position_t>(cv);
 	else
 	{
-	  origin = font->em_scalef_y (VORG.get_y_origin (*first_glyph));
+	  origin = font->em_scalef_y (static_cast<float> (VORG.get_y_origin (*first_glyph)));
 	  origin_cache->set (*first_glyph, font->y_scale < 0 ? -origin : origin);
 	}
 

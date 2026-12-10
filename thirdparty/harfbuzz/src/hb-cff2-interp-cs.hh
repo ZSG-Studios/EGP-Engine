@@ -89,32 +89,32 @@ struct cff2_cs_interp_env_t : cs_interp_env_t<ELEM, CFF2Subrs>
 
   hb_vector_t<float> *acquire_scalars_vector () const
   {
-    hb_vector_t<float> *scalars = cached_scalars_vector->get_acquire ();
+    hb_vector_t<float> *vec = cached_scalars_vector->get_acquire ();
 
-    if (!scalars || !cached_scalars_vector->cmpexch (scalars, nullptr))
+    if (!vec || !cached_scalars_vector->cmpexch (vec, nullptr))
     {
-      scalars = (hb_vector_t<float> *) hb_calloc (1, sizeof (hb_vector_t<float>));
-      if (unlikely (!scalars))
+      vec = (hb_vector_t<float> *) hb_calloc (1, sizeof (hb_vector_t<float>));
+      if (unlikely (!vec))
 	return nullptr;
-      scalars->init ();
+      vec->init ();
     }
 
-    return scalars;
+    return vec;
   }
 
-  void release_scalars_vector (hb_vector_t<float> *scalars) const
+  void release_scalars_vector (hb_vector_t<float> *vec) const
   {
-    if (!scalars)
+    if (!vec)
       return;
 
-    scalars->clear ();
+    vec->clear ();
 
-    if (!cached_scalars_vector->cmpexch (nullptr, scalars))
+    if (!cached_scalars_vector->cmpexch (nullptr, vec))
     {
-      scalars->fini ();
-      hb_free (scalars);
+      vec->fini ();
+      hb_free (vec);
     }
-    scalars = nullptr;
+    vec = nullptr;
   }
 
   op_code_t fetch_op ()
