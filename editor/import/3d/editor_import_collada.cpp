@@ -659,12 +659,6 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 			int64_t index_ofs = 0;
 			int wstride = p_skin_controller->weights.sources.size();
-			// The offsets come from the file: each must select a value inside one weight's group of `wstride` values. A skin
-			// without weights reads none.
-			if (!p_skin_controller->weights.sets.is_empty()) {
-				ERR_FAIL_COND_V(weight_ofs < 0 || weight_ofs >= wstride, ERR_INVALID_DATA);
-				ERR_FAIL_COND_V(joint_ofs < 0 || joint_ofs >= wstride, ERR_INVALID_DATA);
-			}
 			for (int w_i = 0; w_i < p_skin_controller->weights.sets.size(); w_i++) {
 				ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.sets[w_i]), ERR_INVALID_DATA);
 				int amount = static_cast<int>(p_skin_controller->weights.sets[w_i]);
@@ -677,6 +671,9 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 					const int64_t read_from = index_ofs + static_cast<int64_t>(a_i) * wstride;
 					ERR_FAIL_INDEX_V(read_from + wstride - 1, p_skin_controller->weights.indices.size(), ERR_INVALID_DATA);
+					// The offsets come from the file: each must select a value inside this weight's group of `wstride` values.
+					ERR_FAIL_COND_V(weight_ofs < 0 || weight_ofs >= wstride, ERR_INVALID_DATA);
+					ERR_FAIL_COND_V(joint_ofs < 0 || joint_ofs >= wstride, ERR_INVALID_DATA);
 					ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.indices[read_from + weight_ofs]), ERR_INVALID_DATA);
 					int weight_index = static_cast<int>(p_skin_controller->weights.indices[read_from + weight_ofs]);
 					ERR_FAIL_NULL_V(weight_src, ERR_INVALID_DATA); // No WEIGHT source, or one the skin does not define.
