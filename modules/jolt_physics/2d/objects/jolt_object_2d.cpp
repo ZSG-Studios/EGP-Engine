@@ -59,6 +59,21 @@ void JoltObject2D::_update_object_layer() {
 	}
 
 	space->get_body_iface().SetObjectLayer(jolt_body->GetID(), _get_object_layer());
+	_pair_filter_changed();
+}
+
+void JoltObject2D::_pair_filter_changed() {
+	if (!in_space()) {
+		return;
+	}
+
+	JPH::BodyInterface &body_iface = space->get_body_iface();
+
+	// A cached pair, even one with no contacts, is reused while both bodies stay within Jolt's cache tolerances, so the
+	// pair would keep its old decision. Sleeping bodies are not tested at all: wake this object and everything in its
+	// bounds, as Godot does when a collision object's layers change.
+	body_iface.InvalidateContactCache(jolt_body->GetID());
+	body_iface.ActivateBodiesInAABox(jolt_body->GetWorldSpaceBounds(), JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
 }
 
 void JoltObject2D::_collision_layer_changed() {
@@ -121,23 +136,23 @@ void JoltObject2D::set_space(JoltSpace2D *p_space) {
 }
 
 void JoltObject2D::set_collision_layer(uint32_t p_layer) {
-	if (p_layer == collision_layer) {
-		return;
+	if (p_layer != collision_layer) {
+		collision_layer = p_layer;
+		_collision_layer_changed();
 	}
 
-	collision_layer = p_layer;
-
-	_collision_layer_changed();
+	// GodotCollisionObject2D::set_collision_layer stores the layer and calls _shape_changed every time, even for the
+	// same value.
+	_collision_filter_set();
 }
 
 void JoltObject2D::set_collision_mask(uint32_t p_mask) {
-	if (p_mask == collision_mask) {
-		return;
+	if (p_mask != collision_mask) {
+		collision_mask = p_mask;
+		_collision_mask_changed();
 	}
 
-	collision_mask = p_mask;
-
-	_collision_mask_changed();
+	_collision_filter_set();
 }
 
 bool JoltObject2D::can_collide_with(const JoltObject2D &p_other) const {

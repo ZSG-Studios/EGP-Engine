@@ -35,6 +35,7 @@
 #include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
 #include "core/templates/rid_owner.h"
+#include "core/templates/self_list.h"
 #include "servers/physics_2d/physics_server_2d.h"
 
 class JoltArea2D;
@@ -42,6 +43,7 @@ class JoltBody2D;
 class JoltJobSystem;
 class JoltJoint2D;
 class JoltShape2D;
+class JoltShapedObject2D;
 class JoltSpace2D;
 class JoltTempAllocator;
 
@@ -60,6 +62,12 @@ class JoltPhysicsServer2D final : public PhysicsServer2D {
 
 	// Stepped in activation order, so runs repeat exactly (PLAN-B D9).
 	LocalVector<JoltSpace2D *> active_spaces;
+
+	// Objects whose shapes changed since the last flush (GodotPhysicsServer2D::pending_shape_update_list). Flushed where
+	// Godot flushes it: before a step, and before impulses, axis velocity, motion tests, direct state and frees.
+	SelfList<JoltShapedObject2D>::List pending_godot_shape_updates;
+
+	void _flush_godot_shape_updates();
 
 	// For each body RID, the bodies that have it as a collision exception through the server, so freeing it can remove it
 	// from their lists. Joints keep their own exceptions and release them in JoltJoint2D::body_freed().
@@ -102,6 +110,9 @@ public:
 	explicit JoltPhysicsServer2D(bool p_on_separate_thread = false);
 	~JoltPhysicsServer2D();
 	JoltPhysicsServer2D(const JoltPhysicsServer2D &) = delete;
+
+	// Adds an object to the pending list once (JoltShapedObject2D::_queue_godot_shape_update).
+	void queue_godot_shape_update(SelfList<JoltShapedObject2D> *p_element);
 
 	static JoltPhysicsServer2D *get_singleton() { return singleton; }
 

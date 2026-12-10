@@ -70,11 +70,11 @@ bool jolt_area_has_override(const JoltArea2D &p_area) {
 	return p_area.get_gravity_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || p_area.get_linear_damp_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || p_area.get_angular_damp_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED;
 }
 
-// The area that splits a body's mass between its shapes; the same weighting as
-// JoltShapedObject2D::calculate_center_of_mass_local, so the inertia is taken about the centre of mass Jolt uses.
+// The area that splits a body's mass between its shapes: GodotBody2D::update_mass_properties uses the area of each
+// shape's broad-phase rect (aabb_cache, in world space, so it depends on the rotation when it was last updated). The
+// same weighting as JoltShapedObject2D::calculate_center_of_mass_local, so the inertia is about Jolt's centre of mass.
 real_t jolt_mass_area(const JoltShapeInstance2D &p_instance) {
-	const Vector2 &scale = p_instance.get_scale();
-	return p_instance.get_shape()->get_area() * Math::abs(scale.x * scale.y);
+	return p_instance.get_godot_aabb().get_area();
 }
 
 bool jolt_recorder_failed(JPH::StateRecorder &p_recorder) {
@@ -150,8 +150,11 @@ void JoltBody2D::_add_to_space() {
 	jolt_settings->mAngularDamping = 0.0f;
 	jolt_settings->mGravityFactor = 0.0f;
 	// Both limits are project settings in metres and radians already.
-	jolt_settings->mMaxLinearVelocity = JoltProjectSettings2D::max_linear_velocity;
-	jolt_settings->mMaxAngularVelocity = JoltProjectSettings2D::max_angular_velocity;
+	// Godot 2D does not clamp body velocities (PLAN-B 7), but Jolt always clamps them. This limit is never reached, and
+	// its square, which Jolt computes in the clamp, still fits in a float.
+	constexpr float NO_VELOCITY_LIMIT = 1.0e18f;
+	jolt_settings->mMaxLinearVelocity = NO_VELOCITY_LIMIT;
+	jolt_settings->mMaxAngularVelocity = NO_VELOCITY_LIMIT;
 	jolt_settings->mMotionQuality = ccd_mode == PS2DE::CCD_MODE_DISABLED ? JPH::EMotionQuality::Discrete : JPH::EMotionQuality::LinearCast;
 
 	jolt_settings->mOverrideMassProperties = JPH::EOverrideMassProperties::MassAndInertiaProvided;
@@ -271,6 +274,7 @@ void JoltBody2D::_update_group_filter() {
 
 void JoltBody2D::_mode_changed() {
 	_update_object_layer();
+	_godot_static_changed();
 
 	if (is_kinematic()) {
 		kinematic_transform = get_transform();
@@ -333,6 +337,7 @@ void JoltBody2D::_transform_changed() {
 
 void JoltBody2D::_exceptions_changed() {
 	_update_group_filter();
+	_pair_filter_changed();
 }
 
 JoltBody2D::JoltBody2D() :
@@ -354,9 +359,9 @@ JoltBody2D::~JoltBody2D() {
 }
 
 void JoltBody2D::set_transform(const Transform2D &p_transform) {
-	Vector2 body_scale;
-	const Transform2D transform = _decompose(p_transform, body_scale, vformat("An invalid transform was passed to physics body '%s'.", to_string()));
-	_set_transform_scale(body_scale);
+	Transform2D body_linear;
+	const Transform2D transform = _decompose(p_transform, body_linear, vformat("An invalid transform was passed to physics body '%s'.", to_string()));
+	_set_transform_linear(body_linear);
 
 	JPH::RVec3 position;
 	JPH::Quat rotation;
@@ -387,6 +392,10 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 			jolt_wake_up_bodies_around(*space, old_bounds);
 			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
 		}
+
+		// GodotCollisionObject2D::_set_transform moves the shapes in the broad phase at once. A kinematic body's later
+		// transforms reach it when it is integrated.
+		update_godot_shapes();
 	}
 
 	_transform_changed();
@@ -562,6 +571,22 @@ bool JoltBody2D::is_sleeping() const {
 	return !jolt_body->IsActive();
 }
 
+bool JoltBody2D::sleep_test(real_t p_step, real_t p_linear_threshold, real_t p_angular_threshold, real_t p_time_to_sleep) {
+	if (is_static() || is_kinematic()) {
+		return true;
+	} else if (!sleep_allowed) {
+		return false;
+	}
+
+	if (Math::abs(get_angular_velocity()) < p_angular_threshold && get_linear_velocity().length_squared() < p_linear_threshold * p_linear_threshold) {
+		still_time += p_step;
+		return still_time > p_time_to_sleep;
+	}
+
+	still_time = real_t(0.0);
+	return false;
+}
+
 bool JoltBody2D::is_sleep_actually_allowed() const {
 	return sleep_allowed && !(is_kinematic() && reports_contacts());
 }
@@ -690,6 +715,8 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 		return;
 	}
 
+	const bool reported_contacts = reports_contacts();
+
 	contacts.resize(static_cast<uint32_t>(p_count));
 	contact_count = MIN(contact_count, p_count);
 
@@ -701,6 +728,11 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 	} else {
 		space->get_body_iface().SetUseManifoldReduction(jolt_body->GetID(), !reports_contacts());
 		jolt_body->SetCollideKinematicVsNonDynamic(collide_kinematic_vs_non_dynamic);
+	}
+
+	// Turning reporting on or off changes how the pair is handled; a new count alone does not.
+	if (reports_contacts() != reported_contacts) {
+		_pair_filter_changed();
 	}
 
 	_update_sleep_allowed();
@@ -828,7 +860,7 @@ void JoltBody2D::add_constant_central_force(const Vector2 &p_force) {
 
 void JoltBody2D::add_constant_force(const Vector2 &p_force, const Vector2 &p_position) {
 	// As GodotBody2D: the arm runs from the centre of mass (relative to the body origin, in global axes) to the point.
-	const Vector2 center_of_mass_relative = get_transform().basis_xform(calculate_center_of_mass_local() * get_transform_scale());
+	const Vector2 center_of_mass_relative = get_transform_scaled().basis_xform(calculate_center_of_mass_local());
 
 	constant_force += p_force;
 	constant_torque += (p_position - center_of_mass_relative).cross(p_force);
@@ -1092,11 +1124,42 @@ void JoltBody2D::pre_step(float p_step) {
 		}
 	}
 
+	// GodotBody2D::integrate_forces: with continuous collision detection the shapes cover this step's motion. A rigid
+	// body moves by its velocity after damping and forces (what Jolt will integrate); a kinematic one to its new transform.
+	if (ccd_mode != PS2DE::CCD_MODE_DISABLED) {
+		Vector2 motion;
+		if (is_kinematic()) {
+			motion = kinematic_transform.get_origin() - get_position();
+		} else {
+			Vector2 velocity = get_linear_velocity();
+			if (!custom_integrator && mass > real_t(0.0)) {
+				velocity += JoltConv2D::vec_to_godot(jolt_body->GetAccumulatedForce()) * (real_t(p_step) / mass);
+			}
+			motion = velocity * real_t(p_step);
+		}
+		update_godot_shapes_with_motion(motion);
+	}
+
 	if (_should_call_queries()) {
 		_enqueue_call_queries();
 	}
 
 	contact_count = 0;
+}
+
+void JoltBody2D::godot_shape_changed() {
+	JoltShapedObject2D::godot_shape_changed();
+
+	if (!in_space() || is_static()) {
+		return;
+	}
+
+	// A new centre of mass needs the shape built around it; otherwise only the mass properties change.
+	if (calculate_center_of_mass_local() != get_built_center_of_mass_local()) {
+		commit_shapes(false);
+	} else {
+		_update_mass_properties();
+	}
 }
 
 void JoltBody2D::on_wake_up() {
@@ -1266,14 +1329,18 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(surface_linear_velocity.y);
 	p_recorder.Write(surface_angular_velocity);
 
-	// The transform itself is Jolt's; the scale lives in the adapter and is baked into the shape.
-	p_recorder.Write(get_transform_scale().x);
-	p_recorder.Write(get_transform_scale().y);
+	// The transform itself is Jolt's; the rest of Godot's 2x2 (scale and skew) lives in the adapter and is baked into
+	// the shape.
+	for (int i = 0; i < 2; i++) {
+		p_recorder.Write(get_transform_linear().columns[i].x);
+		p_recorder.Write(get_transform_linear().columns[i].y);
+	}
 
 	p_recorder.Write(static_cast<JPH::uint8>(is_sleeping() ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(sleep_allowed ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(kinematic_teleport_pending ? 1 : 0));
+	p_recorder.Write(still_time);
 }
 
 bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -1296,9 +1363,11 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_surface_linear_velocity.y);
 	p_recorder.Read(new_surface_angular_velocity);
 
-	Vector2 new_transform_scale;
-	p_recorder.Read(new_transform_scale.x);
-	p_recorder.Read(new_transform_scale.y);
+	Transform2D new_transform_linear;
+	for (int i = 0; i < 2; i++) {
+		p_recorder.Read(new_transform_linear.columns[i].x);
+		p_recorder.Read(new_transform_linear.columns[i].y);
+	}
 
 	JPH::uint8 new_sleeping = 0;
 	JPH::uint8 new_sleep_allowed = 0;
@@ -1308,6 +1377,8 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_sleep_allowed);
 	p_recorder.Read(new_custom_integrator);
 	p_recorder.Read(new_kinematic_teleport_pending);
+	real_t new_still_time = real_t(0.0);
+	p_recorder.Read(new_still_time);
 	if (jolt_recorder_failed(p_recorder)) {
 		return false;
 	}
@@ -1318,23 +1389,24 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	surface_linear_velocity = new_surface_linear_velocity;
 	surface_angular_velocity = new_surface_angular_velocity;
 
-	if (in_space() && new_transform_scale != get_transform_scale()) {
+	if (in_space() && new_transform_linear != get_transform_linear()) {
 		// Jolt has already put back the saved centre of mass, but the origin it derived is for the shape built at the
-		// current scale. Rebuilding the shape keeps that origin, so put the saved centre of mass back afterwards.
+		// current scale and skew. Rebuilding the shape keeps that origin, so put the saved centre of mass back afterwards.
 		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
-		_set_transform_scale(new_transform_scale);
+		_set_transform_linear(new_transform_linear);
 
 		const JPH::Quat rotation = jolt_body->GetRotation();
 		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
 	} else {
-		_set_transform_scale(new_transform_scale);
+		_set_transform_linear(new_transform_linear);
 	}
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;
 	custom_integrator = new_custom_integrator != 0;
 	kinematic_teleport_pending = new_kinematic_teleport_pending != 0;
+	still_time = new_still_time;
 
 	// Between steps no activation listener is set, so this fires no callbacks.
 	const bool sleeping = new_sleeping != 0;

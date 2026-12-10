@@ -756,12 +756,16 @@ void JoltPhysicsServer2D::body_apply_torque_impulse(RID p_body, real_t p_torque)
 	JoltBody2D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
 
+	_flush_godot_shape_updates();
+
 	body->apply_torque_impulse(p_torque);
 }
 
 void JoltPhysicsServer2D::body_apply_impulse(RID p_body, const Vector2 &p_impulse, const Vector2 &p_position) {
 	JoltBody2D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
+
+	_flush_godot_shape_updates();
 
 	body->apply_impulse(p_impulse, p_position);
 }
@@ -839,6 +843,8 @@ real_t JoltPhysicsServer2D::body_get_constant_torque(RID p_body) const {
 void JoltPhysicsServer2D::body_set_axis_velocity(RID p_body, const Vector2 &p_axis_velocity) {
 	JoltBody2D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL(body);
+
+	_flush_godot_shape_updates();
 
 	body->set_axis_velocity(p_axis_velocity);
 }
@@ -954,6 +960,8 @@ PhysicsDirectBodyState2D *JoltPhysicsServer2D::body_get_direct_state(RID p_body)
 	JoltBody2D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL_V(body, nullptr);
 
+	_flush_godot_shape_updates();
+
 	if (!body->in_space()) {
 		return nullptr;
 	}
@@ -966,6 +974,8 @@ PhysicsDirectBodyState2D *JoltPhysicsServer2D::body_get_direct_state(RID p_body)
 bool JoltPhysicsServer2D::body_test_motion(RID p_body, const PS2DT::MotionParameters &p_parameters, PS2DT::MotionResult *r_result) {
 	JoltBody2D *body = body_owner.get_or_null(p_body);
 	ERR_FAIL_NULL_V(body, false);
+
+	_flush_godot_shape_updates();
 
 	JoltSpace2D *space = body->get_space();
 	ERR_FAIL_NULL_V(space, false);
@@ -1146,6 +1156,8 @@ void JoltPhysicsServer2D::free_rid(RID p_rid) {
 		return;
 	}
 
+	_flush_godot_shape_updates();
+
 	if (JoltShape2D *shape = shape_owner.get_or_null(p_rid)) {
 		_free_shape(shape);
 	} else if (JoltBody2D *body = body_owner.get_or_null(p_rid)) {
@@ -1204,10 +1216,27 @@ void JoltPhysicsServer2D::_free_deferred_rids() {
 	}
 }
 
+void JoltPhysicsServer2D::queue_godot_shape_update(SelfList<JoltShapedObject2D> *p_element) {
+	if (!p_element->in_list()) {
+		pending_godot_shape_updates.add(p_element);
+	}
+}
+
+void JoltPhysicsServer2D::_flush_godot_shape_updates() {
+	// GodotPhysicsServer2D::_update_shapes.
+	while (pending_godot_shape_updates.first()) {
+		JoltShapedObject2D *object = pending_godot_shape_updates.first()->self();
+		pending_godot_shape_updates.remove(pending_godot_shape_updates.first());
+		object->godot_shape_changed();
+	}
+}
+
 void JoltPhysicsServer2D::step(real_t p_step) {
 	if (!active) {
 		return;
 	}
+
+	_flush_godot_shape_updates();
 
 	for (JoltSpace2D *active_space : active_spaces) {
 		_step_space(*active_space, static_cast<float>(p_step));

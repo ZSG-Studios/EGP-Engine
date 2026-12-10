@@ -80,8 +80,14 @@ protected:
 
 	void _update_object_layer();
 
+	// Call when anything that decides whether a pair collides changes (layer, mask, mode, exceptions, contact reporting).
+	// Jolt replays a cached pair result while the bodies stay put, without asking the filters again.
+	void _pair_filter_changed();
+
 	virtual void _collision_layer_changed();
 	virtual void _collision_mask_changed();
+	// Called on every layer or mask set, after the value is stored (see set_collision_layer).
+	virtual void _collision_filter_set() {}
 
 	virtual void _space_changing() {}
 	virtual void _space_changed() {}

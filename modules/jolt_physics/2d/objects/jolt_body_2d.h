@@ -114,6 +114,9 @@ private:
 
 	int contact_count = 0;
 
+	// Seconds the body has been below the space's sleep thresholds (GodotBody2D::still_time).
+	real_t still_time = real_t(0.0);
+
 	uint16_t default_area_changed_count = 0;
 
 	bool sleep_allowed = true;
@@ -146,6 +149,7 @@ private:
 	virtual void _shapes_committed() override;
 	virtual void _space_changing() override;
 	virtual void _space_changed() override;
+	virtual bool _is_godot_static() const override { return is_static(); }
 	void _transform_changed();
 	void _exceptions_changed();
 
@@ -176,6 +180,12 @@ public:
 	void wake_up() { set_is_sleeping(false); }
 
 	bool is_sleep_allowed() const { return sleep_allowed; }
+
+	// GodotBody2D::sleep_test: true once the body has been still for longer than p_time_to_sleep. Static and kinematic
+	// bodies always pass; a body that may not sleep never does.
+	bool sleep_test(real_t p_step, real_t p_linear_threshold, real_t p_angular_threshold, real_t p_time_to_sleep);
+
+	const LocalVector<JoltJoint2D *> &get_joints() const { return joints; }
 	bool is_sleep_actually_allowed() const;
 	void set_is_sleep_allowed(bool p_enabled);
 
@@ -248,6 +258,10 @@ public:
 
 	// Integrates gravity, damping and forces before Jolt's step (PLAN-B D8).
 	virtual void pre_step(float p_step) override;
+
+	// GodotCollisionObject2D::_shape_changed: the shapes move in the broad phase, then the mass is shared again by their
+	// new rects (GodotBody2D::update_mass_properties).
+	virtual void godot_shape_changed() override;
 
 	// Called from the body activation listener, on Jolt's threads, while stepping.
 	void on_wake_up();
