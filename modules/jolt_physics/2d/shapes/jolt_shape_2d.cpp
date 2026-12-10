@@ -35,6 +35,7 @@
 #include "../jolt_project_settings_2d.h"
 #include "../misc/jolt_2d_conversions.h"
 #include "../misc/jolt_2d_units.h"
+#include "../misc/jolt_math_2d.h"
 #include "../objects/jolt_shaped_object_2d.h"
 #include "jolt_custom_round_shape_2d.h"
 
@@ -105,7 +106,7 @@ JPH::ShapeRefC JoltShape2D::try_build() const {
 }
 
 JPH::ShapeRefC JoltShape2D::try_build_with_basis(const Transform2D &p_basis, real_t &r_rotation) const {
-	r_rotation = p_basis.get_rotation();
+	r_rotation = JoltMath2D::get_rotation(p_basis);
 
 	const JPH::ShapeRefC built = try_build();
 	if (built == nullptr) {
@@ -113,7 +114,7 @@ JPH::ShapeRefC JoltShape2D::try_build_with_basis(const Transform2D &p_basis, rea
 	}
 
 	// What is left after the rotation: the X column lies on +X, so this is a scale, possibly with a skew.
-	const Transform2D linear = Transform2D(-r_rotation, Vector2()) * Transform2D(p_basis.columns[0], p_basis.columns[1], Vector2());
+	const Transform2D linear = JoltMath2D::make_transform(-r_rotation, Vector2()) * Transform2D(p_basis.columns[0], p_basis.columns[1], Vector2());
 	if (linear.is_equal_approx(Transform2D())) {
 		return built;
 	}
@@ -204,7 +205,7 @@ JPH::ShapeRefC JoltShape2D::with_scale(const JPH::Shape *p_shape, const Vector2 
 JPH::ShapeRefC JoltShape2D::with_transform(const JPH::Shape *p_shape, const Transform2D &p_transform_unscaled) {
 	ERR_FAIL_NULL_V(p_shape, nullptr);
 
-	const JPH::RotatedTranslatedShapeSettings shape_settings(JoltConv2D::vec_to_jolt(p_transform_unscaled.get_origin()), JoltConv2D::rot_to_jolt(p_transform_unscaled.get_rotation()), p_shape);
+	const JPH::RotatedTranslatedShapeSettings shape_settings(JoltConv2D::vec_to_jolt(p_transform_unscaled.get_origin()), JoltConv2D::rot_to_jolt(JoltMath2D::get_rotation(p_transform_unscaled)), p_shape);
 	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to offset shape with {transform=%s}. It returned the following error: '%s'.", p_transform_unscaled, to_godot(shape_result.GetError())));
 

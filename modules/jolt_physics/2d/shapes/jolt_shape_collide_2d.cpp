@@ -32,6 +32,8 @@
 
 #include "../../shapes/jolt_custom_motion_shape.h"
 #include "../misc/jolt_2d_conversions.h"
+#include "../misc/jolt_math_2d.h"
+#include "jolt_custom_concave_polygon_shape_2d.h"
 #include "jolt_custom_ray_shape_2d.h"
 #include "jolt_planar_hit_2d.h"
 #include "jolt_segment_shape_2d.h"
@@ -73,7 +75,7 @@ bool place_shape(const JoltShape2D &p_shape, const Transform2D &p_transform, Pla
 		// can lengthen the ray itself below (solve_separation_ray).
 		r_placed.built = p_shape.try_build();
 		const Vector2 axis = p_transform.columns[1];
-		rotation = Math::atan2(-axis.x, axis.y);
+		rotation = JoltMath2D::atan2(-axis.x, axis.y);
 		r_placed.scale = JPH::Vec3(1.0f, static_cast<float>(axis.length()), 1.0f);
 	} else {
 		r_placed.built = p_shape.try_build_with_basis(Transform2D(p_transform.columns[0], p_transform.columns[1], Vector2()), rotation);
@@ -482,10 +484,30 @@ public:
 bool JoltShapeCollide2D::collide(const JoltShape2D &p_shape_a, const Transform2D &p_transform_a, const Vector2 &p_motion_a, const JoltShape2D &p_shape_b, const Transform2D &p_transform_b, const Vector2 &p_motion_b, Vector2 *r_results, int p_result_max, int &r_result_count) {
 	r_result_count = 0;
 
-	// Jolt collides a mesh or a plane only with convex shapes. Godot 2D has no contact between two concave shapes
-	// either; a world boundary against a concave polygon also has none here.
+	// Jolt collides a mesh or a plane only with convex shapes. Godot 2D has no contact between two concave polygons or
+	// two world boundaries either. A world boundary and a concave polygon collide as solve_static_world_boundary has
+	// them, with the polygon's motion.
 	if (!p_shape_a.is_convex() && !p_shape_b.is_convex()) {
-		return false;
+		const bool boundary_a = p_shape_a.get_type() == PS2DE::SHAPE_WORLD_BOUNDARY;
+		const bool boundary_b = p_shape_b.get_type() == PS2DE::SHAPE_WORLD_BOUNDARY;
+		if (boundary_a == boundary_b) {
+			return false;
+		}
+
+		Vector2 on_boundary;
+		Vector2 on_polygon;
+		if (boundary_a) {
+			if (!JoltCustomConcavePolygonShape2D::solve_world_boundary(p_shape_a, p_transform_a, p_shape_b, p_transform_b, p_motion_b, real_t(0.0), on_boundary, on_polygon)) {
+				return false;
+			}
+			add_result(on_boundary, on_polygon, r_results, p_result_max, r_result_count);
+		} else {
+			if (!JoltCustomConcavePolygonShape2D::solve_world_boundary(p_shape_b, p_transform_b, p_shape_a, p_transform_a, p_motion_a, real_t(0.0), on_boundary, on_polygon)) {
+				return false;
+			}
+			add_result(on_polygon, on_boundary, r_results, p_result_max, r_result_count);
+		}
+		return true;
 	}
 
 	if (p_shape_a.get_type() == PS2DE::SHAPE_SEGMENT && p_shape_b.get_type() == PS2DE::SHAPE_SEGMENT) {

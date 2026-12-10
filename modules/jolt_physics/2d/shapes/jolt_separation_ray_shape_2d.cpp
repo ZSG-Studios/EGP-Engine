@@ -32,6 +32,7 @@
 
 #include "../../misc/jolt_type_conversions.h"
 #include "../misc/jolt_2d_units.h"
+#include "../misc/jolt_math_2d.h"
 #include "jolt_custom_ray_shape_2d.h"
 
 JPH::ShapeRefC JoltSeparationRayShape2D::_build() const {
@@ -53,12 +54,12 @@ JPH::ShapeRefC JoltSeparationRayShape2D::_build_linear(const JPH::Shape *, const
 	}
 
 	// The rotation that turns (0, 1) onto the axis: (-sin a, cos a) = axis / |axis|.
-	const real_t angle = Math::atan2(-axis.x, axis.y);
+	const real_t angle = JoltMath2D::atan2(-axis.x, axis.y);
 	if (Math::is_zero_approx(angle)) {
 		return ray;
 	}
 
-	return with_transform(ray, Transform2D(angle, Vector2()));
+	return with_transform(ray, JoltMath2D::make_transform(angle, Vector2()));
 }
 
 JPH::ShapeRefC JoltSeparationRayShape2D::_build_ray(float p_length) const {
