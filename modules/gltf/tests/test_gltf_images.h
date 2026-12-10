@@ -56,7 +56,7 @@ Ref<Texture2D> _check_texture(Node *p_node) {
 
 	// Check if the loaded texture pixels are exactly as we expect.
 	const Ref<Image> image = texture->get_image();
-	REQUIRE_OR_RETURN_VALUE(image.is_valid(), "The texture has an image.", texture);
+	REQUIRE_OR_RETURN_VALUE(image.is_valid(), "The texture has an image.", Ref<Texture2D>());
 	for (int x = 0; x < 2; ++x) {
 		for (int y = 0; y < 2; ++y) {
 			Color c = image->get_pixel(x, y);

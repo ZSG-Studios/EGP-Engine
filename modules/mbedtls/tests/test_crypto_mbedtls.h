@@ -146,6 +146,8 @@ TEST_CASE("[Crypto] EC load/sign/verify") {
 bool crypto_verify_test(const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash, const Vector<uint8_t> &p_signature, bool p_expected);
 
 TEST_CASE("[Crypto] RSA verify well-known signatures") {
+	// Puts error printing back if a check below returns between ERR_PRINT_OFF and ERR_PRINT_ON.
+	TestErrorPrintGuard error_print_guard;
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
 	const String msg("This is a message to verify");
 
@@ -173,6 +175,8 @@ TEST_CASE("[Crypto] RSA verify well-known signatures") {
 }
 
 TEST_CASE("[Crypto] EC verify well-known signatures") {
+	// Puts error printing back if a check below returns between ERR_PRINT_OFF and ERR_PRINT_ON.
+	TestErrorPrintGuard error_print_guard;
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.prime256v1.pub");
 	const String msg("This is a message to verify");
 
@@ -211,6 +215,8 @@ TEST_CASE("[Crypto] Crypto encrypt/decrypt") {
 bool crypto_decrypt_test(const String &p_in_priv_path, const Vector<uint8_t> &p_ciphertext, const Vector<uint8_t> &p_message, bool p_valid, bool p_try_pub_key = false);
 
 TEST_CASE("[Crypto] Crypto decrypt well-known") {
+	// Puts error printing back if a check below returns between ERR_PRINT_OFF and ERR_PRINT_ON.
+	TestErrorPrintGuard error_print_guard;
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
 
