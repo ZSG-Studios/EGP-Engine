@@ -48,8 +48,9 @@
 // - Angles use Jolt's own Sin, Cos and ATan2, which that build makes give the same bits everywhere.
 // - exp, log and pow are worked here in doubles from additions, multiplications, divisions and exact steps (floor,
 //   frexp, a power of two) in a fixed order, so they give the same bits wherever IEEE 754 doubles do. Builds use
-//   -ffp-contract=off (GCC) and /fp:precise (MSVC, x64 without /arch:AVX2), so no step is fused. Their error is a
-//   few units in the last place.
+//   -ffp-contract=off (GCC) and /fp:precise (MSVC, x64 without /arch:AVX2), so no step is fused. They stay
+//   within 1e-13 of the C library: exp and log within a few units in the last place, pow within a few hundred, as
+//   y ln x carries the rounding of ln x.
 // - sqrt and plain arithmetic are exact in IEEE 754 and need nothing here.
 namespace JoltMath2D {
 
@@ -61,7 +62,13 @@ _FORCE_INLINE_ real_t cos(real_t p_angle) {
 	return static_cast<real_t>(JPH::Cos(static_cast<float>(p_angle)));
 }
 
+// JPH::ATan2(0, 0) is NaN (it divides 0 by 0); the C library, and so Godot, gives +-0 or +-pi by the signs. A zero
+// basis column reaches here (a transform with a zero scale), so keep the C library's answer for it.
 _FORCE_INLINE_ real_t atan2(real_t p_y, real_t p_x) {
+	if (p_y == real_t(0.0) && p_x == real_t(0.0)) {
+		const real_t magnitude = std::signbit(p_x) ? real_t(Math::PI) : real_t(0.0);
+		return std::signbit(p_y) ? -magnitude : magnitude;
+	}
 	return static_cast<real_t>(JPH::ATan2(static_cast<float>(p_y), static_cast<float>(p_x)));
 }
 
@@ -119,7 +126,7 @@ inline double exp(double p_x) {
 	if (std::isnan(p_x)) {
 		return p_x;
 	}
-	if (p_x > 709.78) {
+	if (p_x > 709.782712893384) { // ln(DBL_MAX)
 		return HUGE_VAL;
 	}
 	if (p_x < -745.2) {

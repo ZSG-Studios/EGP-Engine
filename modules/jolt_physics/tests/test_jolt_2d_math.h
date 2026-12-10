@@ -151,6 +151,19 @@ TEST_CASE("[Modules][JoltPhysics2D] Deterministic angles keep the identity exact
 	CHECK(JoltMath2D::get_rotation(Transform2D()) == real_t(0.0));
 	CHECK(JoltMath2D::make_transform(real_t(0.0), Vector2(3, 4)) == Transform2D(real_t(0.0), Vector2(3, 4)));
 
+	// A zero vector gives the C library's answer, as Godot sees it, not Jolt's NaN: a transform with a zero scale has a zero
+	// basis column.
+	CHECK(JoltMath2D::atan2(real_t(0.0), real_t(0.0)) == real_t(0.0));
+	CHECK_FALSE(std::signbit(JoltMath2D::atan2(real_t(0.0), real_t(0.0))));
+	CHECK(std::signbit(JoltMath2D::atan2(real_t(-0.0), real_t(0.0))));
+	CHECK(JoltMath2D::atan2(real_t(0.0), real_t(-0.0)) == real_t(Math::PI));
+	CHECK(JoltMath2D::atan2(real_t(-0.0), real_t(-0.0)) == real_t(-Math::PI));
+	CHECK(JoltMath2D::get_rotation(Transform2D(Vector2(), Vector2(0, 1), Vector2())) == real_t(0.0));
+
+	// Past ln(DBL_MAX) exp overflows, and just below it stays finite.
+	CHECK(std::isinf(JoltMath2D::exp(709.8)));
+	CHECK(std::isfinite(JoltMath2D::exp(709.782)));
+
 	// Within float precision of Godot's own rotation.
 	const Transform2D rotated(real_t(0.7), Vector2(1, 2));
 	CHECK(Math::abs(JoltMath2D::get_rotation(rotated) - real_t(0.7)) < real_t(1.0e-6));
