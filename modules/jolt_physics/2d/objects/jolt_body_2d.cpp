@@ -408,8 +408,14 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 		}
 
 		const JPH::AABox old_bounds = jolt_body->GetWorldSpaceBounds();
+		// GodotBody2D::set_state wakes a rigid body it moves; setting the transform it already has changes nothing.
+		const bool rigid_moved = is_rigid() && (position != jolt_body->GetPosition() || rotation != jolt_body->GetRotation());
 
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), position, rotation, JPH::EActivation::DontActivate);
+
+		if (rigid_moved) {
+			wake_up();
+		}
 
 		if (is_static()) {
 			jolt_wake_up_bodies_around(*space, old_bounds);
