@@ -94,7 +94,7 @@ bool Polygon2D::_edit_use_rect() const {
 	return polygon.size() > 0;
 }
 
-bool Polygon2D::_edit_is_selected_on_click(const Point2 &p_point, double p_tolerance) const {
+bool Polygon2D::_edit_is_selected_on_click(const Point2 &p_point, double) const {
 	Vector<Vector2> polygon2d = Variant(polygon);
 	if (internal_vertices > 0) {
 		polygon2d.resize(MAX(polygon2d.size() - internal_vertices, 0));

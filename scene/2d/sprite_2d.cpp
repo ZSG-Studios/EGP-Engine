@@ -76,7 +76,7 @@ void Sprite2D::_edit_set_rect(const Rect2 &p_rect) {
 	set_position(get_position() + get_transform().basis_xform(delta));
 }
 
-bool Sprite2D::_edit_is_selected_on_click(const Point2 &p_point, double p_tolerance) const {
+bool Sprite2D::_edit_is_selected_on_click(const Point2 &p_point, double) const {
 	return is_pixel_opaque(p_point);
 }
 

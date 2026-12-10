@@ -123,7 +123,7 @@ bool TouchScreenButton::is_shape_centered() const {
 	return shape_centered;
 }
 
-void TouchScreenButton::_accessibility_action_click(const Variant &p_data) {
+void TouchScreenButton::_accessibility_action_click(const Variant &) {
 	_press(0);
 	_release();
 }

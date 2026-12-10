@@ -587,7 +587,7 @@ void CollisionObject2D::set_body_mode(PS2DE::BodyMode p_mode) {
 	PhysicsServer2D::get_singleton()->body_set_mode(rid, p_mode);
 }
 
-void CollisionObject2D::_space_changed(const RID &p_new_space) {
+void CollisionObject2D::_space_changed(const RID &) {
 }
 
 void CollisionObject2D::_update_pickable() {
