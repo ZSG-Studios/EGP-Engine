@@ -83,4 +83,7 @@ public:
 
 	static void register_settings();
 	static void read_settings();
+
+	// Moves a pixels-per-metre value from the former Box2D server once; called by register_settings().
+	static void migrate_box2d_settings();
 };

@@ -31,6 +31,7 @@
 #include "jolt_project_settings_2d.h"
 
 #include "core/config/project_settings.h"
+#include "core/config/engine.h"
 #include "core/object/callable_mp.h"
 
 #include <Jolt/Jolt.h>
@@ -46,28 +47,6 @@ constexpr const char *PIXELS_PER_METER = "physics/jolt_physics_2d/units/pixels_p
 constexpr const char *SHAPE_HALF_DEPTH = "physics/jolt_physics_2d/collisions/shape_half_depth";
 constexpr const char *WORLD_BOUNDARY_SHAPE_SIZE = "physics/jolt_physics_2d/limits/world_boundary_shape_size";
 constexpr const char *MAX_BODIES = "physics/jolt_physics_2d/limits/max_bodies";
-
-// Projects made with EGP's former Box2D server set its pixels-per-metre value. Carry it over once: the Box2D key is
-// removed from the project settings, so after the project is saved this never runs again. A Jolt value the project
-// already chose is kept.
-void migrate_box2d_settings() {
-	ProjectSettings *settings = ProjectSettings::get_singleton();
-
-	if (!settings->has_setting(BOX2D_PIXELS_PER_METER)) {
-		return;
-	}
-
-	const float box2d_value = settings->get_setting(BOX2D_PIXELS_PER_METER);
-
-	if (!settings->property_can_revert(PIXELS_PER_METER) && box2d_value > 0.0f && Math::is_finite(box2d_value)) {
-		settings->set_setting(PIXELS_PER_METER, box2d_value);
-		WARN_PRINT(vformat("Moved '%s' = %f to '%s'. Save the project to keep it.", BOX2D_PIXELS_PER_METER, box2d_value, PIXELS_PER_METER));
-	} else {
-		WARN_PRINT(vformat("Removed '%s': the Box2D server is gone, and '%s' is used instead.", BOX2D_PIXELS_PER_METER, PIXELS_PER_METER));
-	}
-
-	settings->clear(BOX2D_PIXELS_PER_METER);
-}
 
 // Reads a length or scale that the server divides by or builds shapes from. A value that is not positive and finite is
 // rejected with an error and the current value kept.
@@ -104,6 +83,35 @@ void read_restart_settings() {
 }
 
 } // namespace
+
+// Projects made with EGP's former Box2D server set its pixels-per-metre value. Carry it over once: the Box2D key is
+// removed from the project settings, so after the project is saved this never runs again. A Jolt value the project
+// already chose, one that differs from its default, is kept. The messages are for the editor, where the project can be
+// saved; an exported game carries the moved value in its own settings.
+void JoltProjectSettings2D::migrate_box2d_settings() {
+	ProjectSettings *settings = ProjectSettings::get_singleton();
+
+	if (!settings->has_setting(BOX2D_PIXELS_PER_METER)) {
+		return;
+	}
+
+	const float box2d_value = settings->get_setting(BOX2D_PIXELS_PER_METER);
+
+	// property_can_revert() is true for every registered setting, so compare with the initial value instead.
+	const bool jolt_value_is_default = settings->get_setting(PIXELS_PER_METER) == settings->property_get_revert(PIXELS_PER_METER);
+	const bool is_editor = Engine::get_singleton()->is_editor_hint();
+
+	if (jolt_value_is_default && box2d_value > 0.0f && Math::is_finite(box2d_value)) {
+		settings->set_setting(PIXELS_PER_METER, box2d_value);
+		if (is_editor) {
+			WARN_PRINT(vformat("Moved '%s' = %f to '%s'. Save the project to keep it.", BOX2D_PIXELS_PER_METER, box2d_value, PIXELS_PER_METER));
+		}
+	} else if (is_editor) {
+		WARN_PRINT(vformat("Removed '%s': the Box2D server is gone, and '%s' is used instead.", BOX2D_PIXELS_PER_METER, PIXELS_PER_METER));
+	}
+
+	settings->clear(BOX2D_PIXELS_PER_METER);
+}
 
 void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, PIXELS_PER_METER, PROPERTY_HINT_RANGE, U"1,1000,0.01,or_greater,suffix:px/m"), 100.0f);

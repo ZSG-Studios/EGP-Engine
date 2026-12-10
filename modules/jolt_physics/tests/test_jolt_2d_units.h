@@ -34,7 +34,9 @@
 #include "../2d/misc/jolt_2d_units.h"
 #include "test_jolt_2d_helpers.h"
 
-// T-U1 … T-U3 (PLAN-B 9): units, rotation sign and the empty space. Owned by WP1.
+#include "core/config/project_settings.h"
+
+// T-U1 … T-U4 (PLAN-B 9): units, rotation sign, the empty space and the Box2D migration. Owned by WP1.
 namespace TestJolt2DUnits {
 
 using namespace TestJolt2D;
@@ -166,6 +168,40 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U3 An empty space steps and its settings a
 		CHECK(real_t(scope.server->area_get_param(scope.space, PS2DE::AREA_PARAM_GRAVITY)) == doctest::Approx(980.0));
 		CHECK(Vector2(scope.server->area_get_param(scope.space, PS2DE::AREA_PARAM_GRAVITY_VECTOR)) == Vector2(0, 1));
 	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-U4 The Box2D pixels-per-metre value moves over once") {
+	ProjectSettings *settings = ProjectSettings::get_singleton();
+	const String jolt_key = "physics/jolt_physics_2d/units/pixels_per_meter";
+	const String box2d_key = "physics/box_2d/pixels_per_meter";
+	const Variant saved = settings->get_setting(jolt_key);
+	const Variant initial = settings->property_get_revert(jolt_key);
+
+	SUBCASE("A Jolt value left at its default takes the Box2D value") {
+		settings->set_setting(jolt_key, initial);
+		settings->set_setting(box2d_key, 50.0f);
+		JoltProjectSettings2D::migrate_box2d_settings();
+		CHECK(float(settings->get_setting(jolt_key)) == doctest::Approx(50.0f));
+		CHECK_FALSE(settings->has_setting(box2d_key));
+	}
+
+	SUBCASE("A Jolt value the project chose is kept") {
+		settings->set_setting(jolt_key, 70.0f);
+		settings->set_setting(box2d_key, 50.0f);
+		JoltProjectSettings2D::migrate_box2d_settings();
+		CHECK(float(settings->get_setting(jolt_key)) == doctest::Approx(70.0f));
+		CHECK_FALSE(settings->has_setting(box2d_key));
+	}
+
+	SUBCASE("A Box2D value that is not positive is dropped") {
+		settings->set_setting(jolt_key, initial);
+		settings->set_setting(box2d_key, 0.0f);
+		JoltProjectSettings2D::migrate_box2d_settings();
+		CHECK(settings->get_setting(jolt_key) == initial);
+		CHECK_FALSE(settings->has_setting(box2d_key));
+	}
+
+	settings->set_setting(jolt_key, saved);
 }
 
 } // namespace TestJolt2DUnits
