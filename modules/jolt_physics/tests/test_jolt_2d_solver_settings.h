@@ -603,7 +603,8 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 				CAPTURE(kind);
 				const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, plank_skewed, scope.rectangle(Vector2(10, 10)));
 				if (shape_count == 2) {
-					scope.server->body_add_shape(plank, scope.rectangle(Vector2(10, 5)), Transform2D(real_t(0.0), Vector2(0, 15)));
+					// A box and a circle: Godot's centre of mass differs from Jolt's, so the compound is wrapped.
+					scope.server->body_add_shape(plank, scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 25)));
 				}
 				scope.server->body_set_collision_layer(plank, 0);
 				scope.server->body_set_collision_mask(plank, 0);
@@ -635,11 +636,79 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 				CHECK(is_sleeping());
 
 				scope.server->free_rid(joint);
+				// Out of the space, so the planks do not pile up; the scope frees them.
+				scope.server->body_set_space(plank, RID());
 			}
 		}
 	}
 
 	CHECK(is_near(scope.get_transform(box).get_origin(), box_origin, real_t(0.5)));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the compound kind it had at the snapshot") {
+	// A two-shape object is a mutable compound from a shape change until the next step optimizes it. Jolt's contact cache
+	// names sub-shapes of that kind, so a restore rebuilds the snapshot's kind, with its optimization queued or not. The
+	// plank is a box and a circle: Godot weights its centre of mass by bounding-box area and Jolt by area, so they differ
+	// and the plank's compound is wrapped in an OffsetCenterOfMassShape. An area's never is.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+
+	const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+	scope.server->body_add_shape(plank, scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 25)));
+	const RID area = scope.server->area_create();
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)), Transform2D(real_t(0.0), Vector2(0, 30)));
+	scope.server->area_set_transform(area, Transform2D(real_t(0.0), Vector2(100, 0)));
+	scope.server->area_set_space(area, scope.space);
+	scope.step();
+
+	const JoltBody2D *plank_object = jolt->get_body(plank);
+	const JoltArea2D *area_object = jolt->get_area(area);
+	REQUIRE(plank_object != nullptr);
+	REQUIRE(area_object != nullptr);
+	REQUIRE(plank_object->get_jolt_shape()->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass);
+	REQUIRE_FALSE(plank_object->is_optimization_pending());
+	REQUIRE_FALSE(area_object->is_optimization_pending());
+
+	const Transform2D plank_scaled = Transform2D().scaled_local(Vector2(2, 1));
+	const Transform2D area_scaled = Transform2D(real_t(0.0), Vector2(100, 0)).scaled_local(Vector2(2, 1));
+	const auto change_scale = [&]() {
+		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_scaled);
+		scope.server->area_set_transform(area, area_scaled);
+		CHECK(plank_object->is_optimization_pending());
+		CHECK(area_object->is_optimization_pending());
+	};
+
+	SUBCASE("Snapshot with the optimization pending, restored after the step that ran it") {
+		change_scale();
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		scope.step();
+		CHECK_FALSE(plank_object->is_optimization_pending());
+		CHECK_FALSE(area_object->is_optimization_pending());
+
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(plank_object->is_optimization_pending());
+		CHECK(area_object->is_optimization_pending());
+
+		scope.step();
+		CHECK_FALSE(plank_object->is_optimization_pending());
+		CHECK_FALSE(area_object->is_optimization_pending());
+	}
+
+	SUBCASE("Snapshot optimized, restored after a scale change before any step") {
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+		change_scale();
+
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK_FALSE(plank_object->is_optimization_pending());
+		CHECK_FALSE(area_object->is_optimization_pending());
+		CHECK(scope.get_transform(plank).is_equal_approx(Transform2D()));
+		CHECK(scope.server->area_get_transform(area).is_equal_approx(Transform2D(real_t(0.0), Vector2(100, 0))));
+	}
+
+	scope.server->free_rid(area);
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did") {

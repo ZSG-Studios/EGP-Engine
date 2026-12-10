@@ -546,22 +546,34 @@ JPH::ShapeRefC JoltShapedObject2D::build_shapes(bool p_optimize_compound) {
 	return new_shape;
 }
 
+void JoltShapedObject2D::_restore_shape(const Transform2D &p_linear, bool p_optimization_pending) {
+	// The restored Jolt state already holds the snapshot's contacts and sleep: rebuilding the shape must not wake its
+	// neighbours or drop their contact caches (restoring_shape), or the state would no longer equal the snapshot.
+	restoring_shape = true;
+
+	if (in_space() && (p_linear != transform_linear || p_optimization_pending != is_optimization_pending())) {
+		// Rebuild at the saved scale and skew, and of the saved kind: an optimized compound at once, or a mutable one with
+		// its optimization queued for the next step, as at the snapshot. Jolt's restored contact cache names sub-shapes of
+		// that kind. Jolt has already put back the saved centre of mass, but the origin it derived is for the current shape;
+		// rebuilding keeps that origin, so the saved centre of mass is put back afterwards.
+		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
+		transform_linear = p_linear;
+		commit_shapes(!p_optimization_pending);
+
+		const JPH::Quat rotation = jolt_body->GetRotation();
+		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
+		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
+	} else {
+		_set_transform_linear(p_linear);
+	}
+
+	restoring_shape = false;
+}
+
 void JoltShapedObject2D::commit_shapes(bool p_optimize_compound) {
 	if (!in_space()) {
 		_shapes_committed();
 		return;
-	}
-
-	// A restore rebuilds the shape at the snapshot's scale and skew, and of the snapshot's kind. The topology stamp checked
-	// that the current shape is the snapshot's kind: an optimized compound is rebuilt optimized at once, rather than
-	// queued for the next step, whose re-commit would wake and drop what the restore put back; a mutable one stays queued,
-	// as it was when the snapshot was taken.
-	if (restoring_shape && !p_optimize_compound && jolt_shape != nullptr) {
-		const JPH::Shape *current_root = jolt_shape;
-		if (current_root->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass) {
-			current_root = static_cast<const JPH::OffsetCenterOfMassShape *>(current_root)->GetInnerShape();
-		}
-		p_optimize_compound = current_root->GetSubType() != JPH::EShapeSubType::MutableCompound;
 	}
 
 	JPH::ShapeRefC new_shape = build_shapes(p_optimize_compound);

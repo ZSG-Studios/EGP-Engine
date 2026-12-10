@@ -780,6 +780,8 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 
 	// A pending drop of the cached pairs, which Jolt's own state does not record.
 	p_recorder.Write(static_cast<JPH::uint8>(is_contact_cache_invalid() ? 1 : 0));
+	// Whether the shape is a mutable compound waiting for its optimization: Jolt's contact cache names its sub-shapes.
+	p_recorder.Write(static_cast<JPH::uint8>(is_optimization_pending() ? 1 : 0));
 }
 
 bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -896,27 +898,14 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	}
 	JPH::uint8 new_contact_cache_invalid = 0;
 	p_recorder.Read(new_contact_cache_invalid);
+	JPH::uint8 new_optimization_pending = 0;
+	p_recorder.Read(new_optimization_pending);
 
-	if (read_failed(p_recorder) || queued > 1 || new_contact_cache_invalid > 1) {
+	if (read_failed(p_recorder) || queued > 1 || new_contact_cache_invalid > 1 || new_optimization_pending > 1) {
 		return false;
 	}
 
-	// The restored Jolt state already holds the snapshot's contacts and sleep: rebuilding the shape must not wake its
-	// neighbours or drop their contact caches, or the state would no longer equal the snapshot.
-	restoring_shape = true;
-	if (in_space() && new_transform_linear != get_transform_linear()) {
-		// As for bodies: Jolt has put back the saved centre of mass, whose origin is for the shape built at the current
-		// scale and skew. Rebuild the shape for the saved ones, then put the saved centre of mass back.
-		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
-		_set_transform_linear(new_transform_linear);
-
-		const JPH::Quat rotation = jolt_body->GetRotation();
-		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
-		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
-	} else {
-		_set_transform_linear(new_transform_linear);
-	}
-	restoring_shape = false;
+	_restore_shape(new_transform_linear, new_optimization_pending != 0);
 	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 
 	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose

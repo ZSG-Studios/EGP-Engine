@@ -116,6 +116,10 @@ protected:
 	// the shapes when it changes.
 	void _set_transform_linear(const Transform2D &p_linear);
 
+	// For a rollback restore, after Jolt's state: rebuilds the shape for the saved scale and skew and the saved compound
+	// kind (is_optimization_pending), without waking or dropping caches, and keeps Jolt's restored centre of mass.
+	void _restore_shape(const Transform2D &p_linear, bool p_optimization_pending);
+
 public:
 	// Jolt drops this object's cached pairs at the next step. Jolt's SaveState does not record its own flag
 	// (Body::InvalidateContactCache), so the request lives here, where the rollback record holds it: every adapter call
@@ -123,6 +127,8 @@ public:
 	// and a restore clears Jolt's flags and puts back the saved requests.
 	void invalidate_contact_cache();
 	bool is_contact_cache_invalid() const { return contact_cache_element.in_list(); }
+	// The shape is a mutable compound waiting to be optimized at the next step; rollback records save it.
+	bool is_optimization_pending() const { return needs_optimization_element.in_list(); }
 	// For a rollback restore: puts back the saved request, or drops one made since.
 	void set_contact_cache_invalid(bool p_invalid);
 

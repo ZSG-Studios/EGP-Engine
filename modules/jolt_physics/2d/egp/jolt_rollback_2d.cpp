@@ -40,6 +40,7 @@
 #include "core/crypto/crypto_core.h"
 #include "core/templates/local_vector.h"
 
+#include <Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.h>
 #include <Jolt/Physics/Constraints/TwoBodyConstraint.h>
 #include <Jolt/Physics/StateRecorderImpl.h>
 
@@ -62,7 +63,9 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // 6: the area record ends with the area's 2x2 linear part, its scale and skew (03d708bf4).
 // 7: the body and area records each end with a pending drop of the object's cached Jolt pairs, which Jolt's own state
 //    does not record (EGP-Review r75).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 7;
+// 8: the body and area records each end with whether the shape is a mutable compound waiting for its optimization; the
+//    topology stamp no longer tells a mutable compound from a static one (EGP-Review r78).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 8;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
@@ -146,13 +149,21 @@ LocalVector<JPH::BodyID> get_saved_bodies(const JoltSpace2D &p_space) {
 }
 
 void add_shapes_to_stamp(Hasher &p_hasher, const JoltShapedObject2D &p_shaped) {
-	// The kind of Jolt shape decides how sub-shape IDs in Jolt's contact cache are read. A body with several shapes
-	// gets a mutable compound until the next step optimizes it into a static one, so a snapshot taken before that
-	// step does not restore after it.
+	// The kind of Jolt shape decides how sub-shape IDs in Jolt's contact cache are read. Whether a compound is mutable
+	// (until the next step optimizes it) or static is not part of the stamp: each object's record saves it, and a restore
+	// rebuilds the snapshot's kind (JoltShapedObject2D::_restore_shape). The wrapper for a moved centre of mass is.
+	const auto add_kind = [&p_hasher](const JPH::Shape *p_shape) {
+		const JPH::EShapeSubType sub_type = p_shape->GetSubType() == JPH::EShapeSubType::MutableCompound ? JPH::EShapeSubType::StaticCompound : p_shape->GetSubType();
+		p_hasher.add(static_cast<uint8_t>(sub_type));
+	};
+
 	const JPH::Shape *jolt_shape = p_shaped.get_jolt_shape();
 	p_hasher.add(jolt_shape != nullptr);
 	if (jolt_shape != nullptr) {
-		p_hasher.add(static_cast<uint8_t>(jolt_shape->GetSubType()));
+		add_kind(jolt_shape);
+		if (jolt_shape->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass) {
+			add_kind(static_cast<const JPH::OffsetCenterOfMassShape *>(jolt_shape)->GetInnerShape());
+		}
 	}
 
 	const int shape_count = p_shaped.get_shape_count();
