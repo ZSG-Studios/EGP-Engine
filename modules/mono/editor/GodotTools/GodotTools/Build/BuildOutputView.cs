@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using static GodotTools.Internals.Globals;
 
@@ -5,29 +6,30 @@ namespace GodotTools.Build
 {
     public partial class BuildOutputView : HBoxContainer
     {
-#nullable disable
-        private RichTextLabel _log;
+        private RichTextLabel? _log;
 
-        private Button _clearButton;
-        private Button _copyButton;
-#nullable enable
+        private Button? _clearButton;
+        private Button? _copyButton;
+
+        // Created in _Ready.
+        private RichTextLabel Log => _log ?? throw new InvalidOperationException("_log used before _Ready");
 
         public void Append(string text)
         {
-            _log.AddText(text);
+            Log.AddText(text);
         }
 
         public void Clear()
         {
-            _log.Clear();
+            Log.Clear();
         }
 
         private void CopyRequested()
         {
-            string text = _log.GetSelectedText();
+            string text = Log.GetSelectedText();
 
             if (string.IsNullOrEmpty(text))
-                text = _log.GetParsedText();
+                text = Log.GetParsedText();
 
             if (!string.IsNullOrEmpty(text))
                 DisplayServer.ClipboardSet(text);
@@ -106,8 +108,8 @@ namespace GodotTools.Build
 
         private void UpdateTheme()
         {
-            // Nodes will be null until _Ready is called.
-            if (_log == null)
+            // The theme can change before _Ready creates the nodes.
+            if (_log == null || _clearButton == null || _copyButton == null)
                 return;
 
             var normalFont = GetThemeFont("output_source", "EditorFonts");
