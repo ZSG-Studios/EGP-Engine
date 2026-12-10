@@ -1072,7 +1072,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 							d3["type"] = get_property_info_type_name(pinfo);
 
 							if (mi.get_argument_meta(static_cast<int>(i)) > 0) {
-								d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)mi.get_argument_meta(static_cast<int>(i)));
+								d3["meta"] = get_type_meta_name(static_cast<GodotTypeInfo::Metadata>(mi.get_argument_meta(static_cast<int>(i))));
 							}
 
 							arguments.push_back(d3);
@@ -1198,7 +1198,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 						d3["name"] = F.arguments[i].name;
 						d3["type"] = get_property_info_type_name(F.arguments[i]);
 						if (F.get_argument_meta(static_cast<int>(i)) > 0) {
-							d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)F.get_argument_meta(static_cast<int>(i)));
+							d3["meta"] = get_type_meta_name(static_cast<GodotTypeInfo::Metadata>(F.get_argument_meta(static_cast<int>(i))));
 						}
 						arguments.push_back(d3);
 					}

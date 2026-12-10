@@ -776,7 +776,7 @@ struct _VariantCall {
 		String s;
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
-			s.append_utf32(Span((const char32_t *)r, p_instance->size() / sizeof(char32_t)));
+			s.append_utf32(Span(reinterpret_cast<const char32_t *>(r), p_instance->size() / sizeof(char32_t)));
 		}
 		return s;
 	}
@@ -789,7 +789,7 @@ struct _VariantCall {
 			const int64_t len = p_instance->size() / static_cast<int64_t>(sizeof(char16_t));
 			s.append_utf16(reinterpret_cast<const char16_t *>(r), len);
 #else
-			s.append_utf32(Span((const char32_t *)r, p_instance->size() / sizeof(char32_t)));
+			s.append_utf32(Span(reinterpret_cast<const char32_t *>(r), p_instance->size() / sizeof(char32_t)));
 #endif
 		}
 		return s;

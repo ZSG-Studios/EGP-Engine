@@ -939,7 +939,7 @@ static void gdextension_string_new_with_utf8_chars_and_len(GDExtensionUninitiali
 static GDExtensionInt gdextension_string_new_with_utf8_chars_and_len2(GDExtensionUninitializedStringPtr r_dest, const char *p_contents, GDExtensionInt p_size) {
 	String *dest = memnew_placement(r_dest, String);
 	ERR_FAIL_COND_V_MSG(p_size < INT32_MIN || p_size > INT32_MAX, static_cast<GDExtensionInt>(ERR_INVALID_PARAMETER), "String size is out of range.");
-	return (GDExtensionInt)dest->append_utf8(p_contents, static_cast<int>(p_size));
+	return static_cast<GDExtensionInt>(dest->append_utf8(p_contents, static_cast<int>(p_size)));
 }
 
 static void gdextension_string_new_with_utf16_chars_and_len(GDExtensionUninitializedStringPtr r_dest, const char16_t *p_contents, GDExtensionInt p_char_count) {
@@ -951,7 +951,7 @@ static void gdextension_string_new_with_utf16_chars_and_len(GDExtensionUninitial
 static GDExtensionInt gdextension_string_new_with_utf16_chars_and_len2(GDExtensionUninitializedStringPtr r_dest, const char16_t *p_contents, GDExtensionInt p_char_count, GDExtensionBool p_default_little_endian) {
 	String *dest = memnew_placement(r_dest, String);
 	ERR_FAIL_COND_V_MSG(p_char_count < INT32_MIN || p_char_count > INT32_MAX, static_cast<GDExtensionInt>(ERR_INVALID_PARAMETER), "String length is out of range.");
-	return (GDExtensionInt)dest->append_utf16(p_contents, static_cast<int>(p_char_count), p_default_little_endian);
+	return static_cast<GDExtensionInt>(dest->append_utf16(p_contents, static_cast<int>(p_char_count), p_default_little_endian));
 }
 
 static void gdextension_string_new_with_utf32_chars_and_len(GDExtensionUninitializedStringPtr r_dest, const char32_t *p_contents, GDExtensionInt p_char_count) {
@@ -965,7 +965,7 @@ static void gdextension_string_new_with_wide_chars_and_len(GDExtensionUninitiali
 		// wchar_t is 16 bit (UTF-16).
 		String *dest = memnew_placement(r_dest, String);
 		ERR_FAIL_COND_MSG(p_char_count < INT32_MIN || p_char_count > INT32_MAX, "String length is out of range.");
-		dest->append_utf16((const char16_t *)p_contents, static_cast<int>(p_char_count));
+		dest->append_utf16(reinterpret_cast<const char16_t *>(p_contents), static_cast<int>(p_char_count));
 	} else {
 		// wchar_t is 32 bit (UTF-32).
 		const size_t string_length = p_contents ? (p_char_count < 0 ? strlen(p_contents) : strnlen((const char32_t *)p_contents, p_char_count)) : 0;
@@ -1294,19 +1294,20 @@ static GDExtensionTypePtr gdextension_packed_vector4_array_operator_index_const(
 }
 
 static GDExtensionVariantPtr gdextension_array_operator_index(GDExtensionTypePtr p_self, GDExtensionInt p_index) {
-	Array *self = (Array *)p_self;
+	Array *self = static_cast<Array *>(p_self);
 	if (unlikely(p_index < 0 || p_index >= self->size())) {
 		return nullptr;
 	}
-	return (GDExtensionVariantPtr)&self->operator[](static_cast<int>(p_index));
+	return &self->operator[](static_cast<int>(p_index));
 }
 
 static GDExtensionVariantPtr gdextension_array_operator_index_const(GDExtensionConstTypePtr p_self, GDExtensionInt p_index) {
-	const Array *self = (const Array *)p_self;
+	const Array *self = static_cast<const Array *>(p_self);
 	if (unlikely(p_index < 0 || p_index >= self->size())) {
 		return nullptr;
 	}
-	return (GDExtensionVariantPtr)&self->operator[](static_cast<int>(p_index));
+	// The C API returns a non-const pointer for both index functions, as before.
+	return const_cast<Variant *>(&self->operator[](static_cast<int>(p_index)));
 }
 
 #ifndef DISABLE_DEPRECATED
