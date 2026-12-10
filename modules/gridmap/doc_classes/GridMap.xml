@@ -309,4 +309,9 @@
 			Always hide the collisions debug shapes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DebugVisibilityMode">
+			Controls whether the [GridMap]'s collision debug shapes are shown, see [member collision_visibility_mode].
+		</enum>
+	</enums>
 </class>
