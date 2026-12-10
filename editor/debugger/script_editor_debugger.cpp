@@ -503,7 +503,7 @@ void ScriptEditorDebugger::_msg_servers_memory_usage(uint64_t, const Array &p_da
 	for (const ServersDebugger::ResourceInfo &E : usage.infos) {
 		TreeItem *it = vmem_tree->create_item(root);
 		String type = E.type;
-		int bytes = E.vram;
+		const uint64_t bytes = E.vram;
 		it->set_text(0, E.path);
 		it->set_text(1, type);
 		it->set_text(2, E.format);
@@ -879,7 +879,7 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 	funcs.signature = "script_functions";
 	for (int i = 0; i < frame.script_functions.size(); i++) {
 		int signature = frame.script_functions[i].sig_id;
-		int calls = frame.script_functions[i].call_count;
+		const uint64_t calls = frame.script_functions[i].call_count;
 		float total = static_cast<float>(frame.script_functions[i].total_time);
 		float self = static_cast<float>(frame.script_functions[i].self_time);
 		float internal = static_cast<float>(frame.script_functions[i].internal_time);

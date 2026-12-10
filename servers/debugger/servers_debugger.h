@@ -48,7 +48,7 @@ public:
 		String format;
 		String type;
 		RID id;
-		int vram = 0;
+		uint64_t vram = 0;
 		bool operator<(const ResourceInfo &p_img) const { return vram == p_img.vram ? id < p_img.id : vram > p_img.vram; }
 	};
 
@@ -71,7 +71,7 @@ public:
 	struct ScriptFunctionInfo {
 		StringName name;
 		int sig_id = -1;
-		int call_count = 0;
+		uint64_t call_count = 0;
 		double self_time = 0;
 		double total_time = 0;
 		double internal_time = 0;
@@ -89,7 +89,7 @@ public:
 	};
 
 	struct ServersProfilerFrame {
-		int frame_number = 0;
+		uint64_t frame_number = 0;
 		double frame_time = 0;
 		double process_time = 0;
 		double physics_time = 0;

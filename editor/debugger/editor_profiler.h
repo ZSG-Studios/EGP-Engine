@@ -49,7 +49,7 @@ public:
 	struct Metric {
 		bool valid = false;
 
-		int frame_number = 0;
+		uint64_t frame_number = 0;
 		float frame_time = 0;
 		float process_time = 0;
 		float physics_time = 0;
@@ -68,7 +68,7 @@ public:
 				float self = 0;
 				float total = 0;
 				float internal = 0;
-				int calls = 0;
+				uint64_t calls = 0;
 			};
 
 			Vector<Item> items;
@@ -146,7 +146,7 @@ private:
 
 	void _internal_profiles_pressed();
 
-	String _get_time_as_text(const Metric &m, float p_time, int p_calls);
+	String _get_time_as_text(const Metric &m, float p_time, uint64_t p_calls);
 
 	void _make_metric_ptrs(Metric &m);
 	void _item_edited();

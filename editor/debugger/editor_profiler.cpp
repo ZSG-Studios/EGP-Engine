@@ -73,11 +73,11 @@ void EditorProfiler::add_frame_metric(const Metric &p_metric, bool p_final) {
 	updating_frame = true;
 	clear_button->set_disabled(false);
 	cursor_metric_edit->set_editable(true);
-	cursor_metric_edit->set_max(p_metric.frame_number);
-	cursor_metric_edit->set_min(_get_frame_metric(0).frame_number);
+	cursor_metric_edit->set_max(static_cast<double>(p_metric.frame_number));
+	cursor_metric_edit->set_min(static_cast<double>(_get_frame_metric(0).frame_number));
 
 	if (!seeking) {
-		cursor_metric_edit->set_value(p_metric.frame_number);
+		cursor_metric_edit->set_value(static_cast<double>(p_metric.frame_number));
 	}
 
 	updating_frame = false;
@@ -120,7 +120,7 @@ void EditorProfiler::clear() {
 	emit_signal(SNAME("enable_profiling"), activate->is_pressed());
 }
 
-String EditorProfiler::_get_time_as_text(const Metric &m, float p_time, int p_calls) {
+String EditorProfiler::_get_time_as_text(const Metric &m, float p_time, uint64_t p_calls) {
 	const String &lang = _get_locale();
 	const TranslationServer *ts = TranslationServer::get_singleton();
 
@@ -133,7 +133,7 @@ String EditorProfiler::_get_time_as_text(const Metric &m, float p_time, int p_ca
 			if (p_calls == 0) {
 				return ts->format_number("0.00", lang) + " " + TTR("ms");
 			}
-			return ts->format_number(rtos((p_time / p_calls) * 1000).pad_decimals(2), lang) + " " + TTR("ms");
+			return ts->format_number(rtos((p_time / static_cast<float>(p_calls)) * 1000).pad_decimals(2), lang) + " " + TTR("ms");
 		} break;
 
 		case DISPLAY_FRAME_PERCENT: {
@@ -360,7 +360,7 @@ void EditorProfiler::_update_plot() {
 }
 
 void EditorProfiler::_update_frame() {
-	int cursor_metric = static_cast<int>(cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number);
+	int cursor_metric = static_cast<int>(cursor_metric_edit->get_value() - static_cast<double>(_get_frame_metric(0).frame_number));
 
 	updating_frame = true;
 	variables->clear();
@@ -412,7 +412,7 @@ void EditorProfiler::_update_frame() {
 
 			item->set_text(1, _get_time_as_text(m, time, it.calls));
 
-			item->set_text(2, itos(it.calls));
+			item->set_text(2, String::num_uint64(it.calls));
 
 			if (plot_sigs.has(it.signature)) {
 				item->set_checked(0, true);
@@ -490,7 +490,7 @@ void EditorProfiler::_graph_tex_draw() {
 		return;
 	}
 	if (seeking) {
-		int frame = static_cast<int>(cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number);
+		int frame = static_cast<int>(cursor_metric_edit->get_value() - static_cast<double>(_get_frame_metric(0).frame_number));
 		frame = frame - _get_zoom_left_border() + 1;
 		int cur_x = static_cast<int>((frame * graph->get_size().width * Math::exp(graph_zoom)) / frame_metrics.size());
 		cur_x = static_cast<int>(CLAMP(cur_x, 0, graph->get_size().width));
@@ -540,7 +540,7 @@ void EditorProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 			updating_frame = true;
 
 			if (x < total_metrics) {
-				cursor_metric_edit->set_value(_get_frame_metric(x).frame_number);
+				cursor_metric_edit->set_value(static_cast<double>(_get_frame_metric(x).frame_number));
 			}
 			updating_frame = false;
 

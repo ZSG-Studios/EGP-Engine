@@ -468,9 +468,8 @@ void ServersDebugger::_send_resource_usage() {
 	for (const RenderingServerTypes::MeshInfo &E : mesh_info) {
 		ServersDebugger::ResourceInfo info;
 		info.path = E.path;
-		// We use 64-bit integers to avoid overflow, if for whatever reason, the sum is bigger than 4GB.
+		// 64-bit, so a sum above 4 GiB does not overflow.
 		uint64_t vram = E.vertex_buffer_size + E.attribute_buffer_size + E.skin_buffer_size + E.index_buffer_size + E.blend_shape_buffer_size + E.lod_index_buffers_size;
-		// But can info.vram even hold that, and why is it an int instead of an uint?
 		info.vram = vram;
 
 		// Even though these empty meshes can be indicative of issues somewhere else
