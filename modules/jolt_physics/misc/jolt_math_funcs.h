@@ -49,7 +49,7 @@ public:
 	}
 
 	static _FORCE_INLINE_ void decomposed(const Transform3D &p_transform, Transform3D &r_new_transform, Vector3 &r_scale) {
-		Transform3D new_transform;
+		Transform3D new_transform = p_transform;
 		decompose(new_transform, r_scale);
 		r_new_transform = new_transform;
 	}
