@@ -1590,7 +1590,14 @@ namespace basisu
 			if (get_total_blocks() != pi.get_total_blocks())
 				return false;
 			
-			memcpy(&pi.get_blocks()[0], get_ptr(), get_size_in_bytes());
+			// Copy each 8-byte block member by member (m_modulation is followed by m_endpoints).
+			const uint8_t* pSrc_bytes = reinterpret_cast<const uint8_t*>(get_ptr());
+			pvrtc4_block* pDst_blocks = &pi.get_blocks()[0];
+			for (uint32_t i = 0; i < get_total_blocks(); i++)
+			{
+				memcpy(&pDst_blocks[i].m_modulation, pSrc_bytes + i * sizeof(uint64_t), sizeof(uint32_t));
+				memcpy(&pDst_blocks[i].m_endpoints, pSrc_bytes + i * sizeof(uint64_t) + sizeof(uint32_t), sizeof(uint32_t));
+			}
 
 			pi.deswizzle();
 

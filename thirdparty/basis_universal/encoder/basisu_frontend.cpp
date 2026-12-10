@@ -496,6 +496,7 @@ namespace basisu
 						const uint32_t block_endpoint_index = m_block_endpoint_clusters_indices[block_index][0];
 
 						etc_block trial_blk;
+						trial_blk.clear();
 						trial_blk.set_block_color5_etc1s(m_endpoint_cluster_etc_params[block_endpoint_index].m_color_unscaled[0]);
 						trial_blk.set_inten_tables_etc1s(m_endpoint_cluster_etc_params[block_endpoint_index].m_inten_table[0]);
 						trial_blk.set_flip_bit(true);
@@ -1518,7 +1519,6 @@ namespace basisu
 
 						{
 							etc1_optimizer optimizer;
-							etc1_solution_coordinates solutions[2];
 
 							etc1_optimizer::params cluster_optimizer_params;
 							cluster_optimizer_params.m_num_src_pixels = total_pixels;
@@ -2790,7 +2790,6 @@ namespace basisu
 				total_subblocks_examined += total_pixels / 8;
 
 				etc1_optimizer optimizer;
-				etc1_solution_coordinates solutions[2];
 
 				etc1_optimizer::params cluster_optimizer_params;
 				cluster_optimizer_params.m_num_src_pixels = total_pixels;
@@ -3055,7 +3054,6 @@ namespace basisu
 						
 					{
 						etc1_optimizer optimizer;
-						etc1_solution_coordinates solutions[2];
 
 						etc1_optimizer::params cluster_optimizer_params;
 						cluster_optimizer_params.m_num_src_pixels = total_pixels;

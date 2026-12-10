@@ -87,6 +87,7 @@ Patches:
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
 - `0007-unused-value.patch` ([GH-125561](https://github.com/godotengine/godot/pull/125561))
 - `0008-unused-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0009-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## brotli

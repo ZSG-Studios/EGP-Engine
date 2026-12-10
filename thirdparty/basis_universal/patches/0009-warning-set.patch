@@ -1,0 +1,301 @@
+diff --git a/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp b/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
+index 4ebe59b10..936ed7136 100644
+--- a/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
++++ b/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
+@@ -1701,7 +1701,8 @@ static bool estimate_partition3_6x6(
+ 	for (uint32_t s = 0; s < NUM_ITERS; s++)
+ 	{
+ 		memset(num_cluster_pixels, 0, sizeof(num_cluster_pixels));
+-		memset(new_cluster_means, 0, sizeof(new_cluster_means));
++		for (uint32_t j = 0; j < NUM_SUBSETS; j++)
++			new_cluster_means[j].clear();
+ 
+ 		for (uint32_t i = 0; i < BLOCK_T; i++)
+ 		{
+@@ -3539,7 +3540,7 @@ static void estimate_partitions_mode7_and_11(
+ 		for (uint32_t part_index = 0; part_index < num_parts; part_index++)
+ 			total_variance[part_index] = part_cov[part_index][0] + part_cov[part_index][3] + part_cov[part_index][5];
+ 
+-		vec3F part_axis[MAX_PARTS];
++		[[maybe_unused]] vec3F part_axis[MAX_PARTS];
+ 		float mode11_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
+ 		float mode7_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
+ 
+diff --git a/thirdparty/basis_universal/encoder/basisu_etc.cpp b/thirdparty/basis_universal/encoder/basisu_etc.cpp
+index ba1c14231..dc2ad0aa5 100644
+--- a/thirdparty/basis_universal/encoder/basisu_etc.cpp
++++ b/thirdparty/basis_universal/encoder/basisu_etc.cpp
+@@ -994,9 +994,9 @@ namespace basisu
+ 		}
+ 	}
+ 
+-	void etc1_optimizer::init(const params& params, results& result)
++	void etc1_optimizer::init(const params& init_params, results& result)
+ 	{
+-		m_pParams = &params;
++		m_pParams = &init_params;
+ 		m_pResult = &result;
+ 
+ 		const uint32_t n = m_pParams->m_num_src_pixels;
+diff --git a/thirdparty/basis_universal/encoder/basisu_etc.h b/thirdparty/basis_universal/encoder/basisu_etc.h
+index 5c44bd481..4111f17c8 100644
+--- a/thirdparty/basis_universal/encoder/basisu_etc.h
++++ b/thirdparty/basis_universal/encoder/basisu_etc.h
+@@ -1017,7 +1017,7 @@ namespace basisu
+ 			}
+ 		};
+ 
+-		void init(const params& params, results& result);
++		void init(const params& init_params, results& result);
+ 		bool compute();
+ 
+ 		const params* get_params() const { return m_pParams; }
+diff --git a/thirdparty/basis_universal/encoder/basisu_frontend.cpp b/thirdparty/basis_universal/encoder/basisu_frontend.cpp
+index 99ac2aa9d..3b5007ace 100644
+--- a/thirdparty/basis_universal/encoder/basisu_frontend.cpp
++++ b/thirdparty/basis_universal/encoder/basisu_frontend.cpp
+@@ -496,6 +496,7 @@ namespace basisu
+ 						const uint32_t block_endpoint_index = m_block_endpoint_clusters_indices[block_index][0];
+ 
+ 						etc_block trial_blk;
++						trial_blk.clear();
+ 						trial_blk.set_block_color5_etc1s(m_endpoint_cluster_etc_params[block_endpoint_index].m_color_unscaled[0]);
+ 						trial_blk.set_inten_tables_etc1s(m_endpoint_cluster_etc_params[block_endpoint_index].m_inten_table[0]);
+ 						trial_blk.set_flip_bit(true);
+@@ -1518,7 +1519,6 @@ namespace basisu
+ 
+ 						{
+ 							etc1_optimizer optimizer;
+-							etc1_solution_coordinates solutions[2];
+ 
+ 							etc1_optimizer::params cluster_optimizer_params;
+ 							cluster_optimizer_params.m_num_src_pixels = total_pixels;
+@@ -2790,7 +2790,6 @@ namespace basisu
+ 				total_subblocks_examined += total_pixels / 8;
+ 
+ 				etc1_optimizer optimizer;
+-				etc1_solution_coordinates solutions[2];
+ 
+ 				etc1_optimizer::params cluster_optimizer_params;
+ 				cluster_optimizer_params.m_num_src_pixels = total_pixels;
+@@ -3055,7 +3054,6 @@ namespace basisu
+ 						
+ 					{
+ 						etc1_optimizer optimizer;
+-						etc1_solution_coordinates solutions[2];
+ 
+ 						etc1_optimizer::params cluster_optimizer_params;
+ 						cluster_optimizer_params.m_num_src_pixels = total_pixels;
+diff --git a/thirdparty/basis_universal/encoder/basisu_gpu_texture.cpp b/thirdparty/basis_universal/encoder/basisu_gpu_texture.cpp
+index bb9dd5882..4d6d42519 100644
+--- a/thirdparty/basis_universal/encoder/basisu_gpu_texture.cpp
++++ b/thirdparty/basis_universal/encoder/basisu_gpu_texture.cpp
+@@ -1590,7 +1590,14 @@ namespace basisu
+ 			if (get_total_blocks() != pi.get_total_blocks())
+ 				return false;
+ 			
+-			memcpy(&pi.get_blocks()[0], get_ptr(), get_size_in_bytes());
++			// Copy each 8-byte block member by member (m_modulation is followed by m_endpoints).
++			const uint8_t* pSrc_bytes = reinterpret_cast<const uint8_t*>(get_ptr());
++			pvrtc4_block* pDst_blocks = &pi.get_blocks()[0];
++			for (uint32_t i = 0; i < get_total_blocks(); i++)
++			{
++				memcpy(&pDst_blocks[i].m_modulation, pSrc_bytes + i * sizeof(uint64_t), sizeof(uint32_t));
++				memcpy(&pDst_blocks[i].m_endpoints, pSrc_bytes + i * sizeof(uint64_t) + sizeof(uint32_t), sizeof(uint32_t));
++			}
+ 
+ 			pi.deswizzle();
+ 
+diff --git a/thirdparty/basis_universal/encoder/basisu_math.h b/thirdparty/basis_universal/encoder/basisu_math.h
+index 3e56747be..5b80c6017 100644
+--- a/thirdparty/basis_universal/encoder/basisu_math.h
++++ b/thirdparty/basis_universal/encoder/basisu_math.h
+@@ -3053,10 +3053,10 @@ namespace basisu
+ 
+ 	typedef uint16_t bfloat16;
+ 
+-	inline float bfloat16_to_float(bfloat16 bfloat16)
++	inline float bfloat16_to_float(bfloat16 v)
+ 	{
+ 		float32_union float_union;
+-		float_union.u = ((uint32_t)bfloat16) << 16;
++		float_union.u = ((uint32_t)v) << 16;
+ 		return float_union.f;
+ 	}
+ 
+diff --git a/thirdparty/basis_universal/encoder/basisu_miniz.h b/thirdparty/basis_universal/encoder/basisu_miniz.h
+index dab38f9f9..3914bd985 100644
+--- a/thirdparty/basis_universal/encoder/basisu_miniz.h
++++ b/thirdparty/basis_universal/encoder/basisu_miniz.h
+@@ -1181,7 +1181,10 @@ tinfl_status tinfl_decompress(tinfl_decompressor *r, const mz_uint8 *pIn_buf_nex
+       {
+         mz_uint8 *p = r->m_tables[0].m_code_size; mz_uint i;
+         r->m_table_sizes[0] = 288; r->m_table_sizes[1] = 32; TINFL_MEMSET(r->m_tables[1].m_code_size, 5, 32);
+-        for ( i = 0; i <= 143; ++i) *p++ = 8; for ( ; i <= 255; ++i) *p++ = 9; for ( ; i <= 279; ++i) *p++ = 7; for ( ; i <= 287; ++i) *p++ = 8;
++        for ( i = 0; i <= 143; ++i) *p++ = 8;
++        for ( ; i <= 255; ++i) *p++ = 9;
++        for ( ; i <= 279; ++i) *p++ = 7;
++        for ( ; i <= 287; ++i) *p++ = 8;
+       }
+       else
+       {
+@@ -1596,8 +1599,8 @@ static void tdefl_optimize_huffman_table(tdefl_compressor *d, int table_num, int
+   while (d->m_bits_in >= 8) { \
+     if (d->m_pOutput_buf < d->m_pOutput_buf_end) \
+       *d->m_pOutput_buf++ = (mz_uint8)(d->m_bit_buffer); \
+-      d->m_bit_buffer >>= 8; \
+-      d->m_bits_in -= 8; \
++    d->m_bit_buffer >>= 8; \
++    d->m_bits_in -= 8; \
+   } \
+ } MZ_MACRO_END
+ 
+@@ -1968,7 +1971,10 @@ static MZ_FORCEINLINE void tdefl_find_match(tdefl_compressor *d, mz_uint lookahe
+         if (TDEFL_READ_UNALIGNED_WORD(&d->m_dict[probe_pos + match_len - 1]) == c01) break;
+       TDEFL_PROBE; TDEFL_PROBE; TDEFL_PROBE;
+     }
+-    if (!dist) break; q = (const mz_uint16*)(d->m_dict + probe_pos); if (TDEFL_READ_UNALIGNED_WORD(q) != s01) continue; p = s; probe_len = 32;
++    if (!dist) break;
++    q = (const mz_uint16*)(d->m_dict + probe_pos);
++    if (TDEFL_READ_UNALIGNED_WORD(q) != s01) continue;
++    p = s; probe_len = 32;
+     do { } while ( (TDEFL_READ_UNALIGNED_WORD(++p) == TDEFL_READ_UNALIGNED_WORD(++q)) && (TDEFL_READ_UNALIGNED_WORD(++p) == TDEFL_READ_UNALIGNED_WORD(++q)) &&
+                    (TDEFL_READ_UNALIGNED_WORD(++p) == TDEFL_READ_UNALIGNED_WORD(++q)) && (TDEFL_READ_UNALIGNED_WORD(++p) == TDEFL_READ_UNALIGNED_WORD(++q)) && (--probe_len > 0) );
+     if (!probe_len)
+diff --git a/thirdparty/basis_universal/encoder/basisu_uastc_enc.cpp b/thirdparty/basis_universal/encoder/basisu_uastc_enc.cpp
+index 7e0a2b1df..a0027340e 100644
+--- a/thirdparty/basis_universal/encoder/basisu_uastc_enc.cpp
++++ b/thirdparty/basis_universal/encoder/basisu_uastc_enc.cpp
+@@ -2562,8 +2562,7 @@ namespace basisu
+ 		unpacked_uastc_block temp_ublock_unpacked;
+ 		unpack_uastc(temp_ublock, temp_ublock_unpacked, false);
+ 										
+-		unpacked_uastc_block ublock;
+-		memset(&ublock, 0, sizeof(ublock));
++		unpacked_uastc_block ublock = unpacked_uastc_block(); // value-initialised: every member zeroed
+ 		ublock.m_mode = best_results.m_uastc_mode;
+ 		ublock.m_common_pattern = best_results.m_common_pattern;
+ 		ublock.m_astc = temp_ublock_unpacked.m_astc;
+@@ -3378,8 +3377,7 @@ namespace basisu
+ 			}
+ 		}
+ 				
+-		unpacked_uastc_block unpacked_ublock;
+-		memset(&unpacked_ublock, 0, sizeof(unpacked_ublock));
++		unpacked_uastc_block unpacked_ublock = unpacked_uastc_block(); // value-initialised: every member zeroed
+ 
+ 		uint64_t total_overall_err[MAX_ENCODE_RESULTS];
+ 		float uastc_err_f[MAX_ENCODE_RESULTS];
+@@ -4129,12 +4127,12 @@ namespace basisu
+ 
+ 					uint32_t job_skipped = 0, job_modified = 0, job_refined = 0, job_smooth = 0;
+ 
+-					bool status = uastc_rdo_blocks(first_index, last_index, pBlocks, pBlock_pixels, params, flags, job_skipped, job_refined, job_modified, job_smooth);
++					bool job_status = uastc_rdo_blocks(first_index, last_index, pBlocks, pBlock_pixels, params, flags, job_skipped, job_refined, job_modified, job_smooth);
+ 
+ 					{
+ 						std::lock_guard<std::mutex> lck(stat_mutex);
+ 						
+-						all_succeeded = all_succeeded && status;
++						all_succeeded = all_succeeded && job_status;
+ 						total_skipped += job_skipped;
+ 						total_modified += job_modified;
+ 						total_refined += job_refined;
+diff --git a/thirdparty/basis_universal/transcoder/basisu_containers.h b/thirdparty/basis_universal/transcoder/basisu_containers.h
+index 0541f6838..d3f728c30 100644
+--- a/thirdparty/basis_universal/transcoder/basisu_containers.h
++++ b/thirdparty/basis_universal/transcoder/basisu_containers.h
+@@ -3156,12 +3156,12 @@ namespace basisu
+ 
+ 		static inline void construct_value_type(value_type* pDst, const Key& k, const Value& v)
+ 		{
+-			if (BASISU_IS_BITWISE_COPYABLE(Key))
++			if constexpr (BASISU_IS_BITWISE_COPYABLE(Key))
+ 				memcpy(&pDst->first, &k, sizeof(Key));
+ 			else
+ 				scalar_type<Key>::construct(&pDst->first, k);
+ 
+-			if (BASISU_IS_BITWISE_COPYABLE(Value))
++			if constexpr (BASISU_IS_BITWISE_COPYABLE(Value))
+ 				memcpy(&pDst->second, &v, sizeof(Value));
+ 			else
+ 				scalar_type<Value>::construct(&pDst->second, v);
+@@ -3169,18 +3169,18 @@ namespace basisu
+ 
+ 		static inline void construct_value_type(value_type* pDst, const value_type* pSrc)
+ 		{
+-			if ((BASISU_IS_BITWISE_COPYABLE(Key)) && (BASISU_IS_BITWISE_COPYABLE(Value)))
++			if constexpr ((BASISU_IS_BITWISE_COPYABLE(Key)) && (BASISU_IS_BITWISE_COPYABLE(Value)))
+ 			{
+ 				memcpy(pDst, pSrc, sizeof(value_type));
+ 			}
+ 			else
+ 			{
+-				if (BASISU_IS_BITWISE_COPYABLE(Key))
++				if constexpr (BASISU_IS_BITWISE_COPYABLE(Key))
+ 					memcpy(&pDst->first, &pSrc->first, sizeof(Key));
+ 				else
+ 					scalar_type<Key>::construct(&pDst->first, pSrc->first);
+ 
+-				if (BASISU_IS_BITWISE_COPYABLE(Value))
++				if constexpr (BASISU_IS_BITWISE_COPYABLE(Value))
+ 					memcpy(&pDst->second, &pSrc->second, sizeof(Value));
+ 				else
+ 					scalar_type<Value>::construct(&pDst->second, pSrc->second);
+@@ -3199,7 +3199,7 @@ namespace basisu
+ 		{
+ 			assert(!pDst->state);
+ 
+-			if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key) && BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
++			if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key) && BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
+ 			{
+ 				memcpy(pDst, pSrc, sizeof(node));
+ 
+@@ -3207,7 +3207,7 @@ namespace basisu
+ 			}
+ 			else
+ 			{
+-				if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key))
++				if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key))
+ 					memcpy(&pDst->first, &pSrc->first, sizeof(Key));
+ 				else
+ 				{
+@@ -3215,7 +3215,7 @@ namespace basisu
+ 					scalar_type<Key>::destruct(&pSrc->first);
+ 				}
+ 
+-				if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
++				if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
+ 					memcpy(&pDst->second, &pSrc->second, sizeof(Value));
+ 				else
+ 				{
+diff --git a/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp b/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
+index e46d0aefb..1bd9ed262 100644
+--- a/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
++++ b/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
+@@ -8568,7 +8568,7 @@ namespace basist
+ 
+ 		// Important: This MUST be freed before this function returns.
+ 		void* pPVRTC_work_mem = nullptr;
+-		uint32_t* pPVRTC_endpoints = nullptr;
++		[[maybe_unused]] uint32_t* pPVRTC_endpoints = nullptr;
+ 		if ((fmt == block_format::cPVRTC1_4_RGB) || (fmt == block_format::cPVRTC1_4_RGBA))
+ 		{
+ 			pPVRTC_work_mem = malloc(num_blocks_x * num_blocks_y * (sizeof(decoder_etc_block) + sizeof(uint32_t)));
+@@ -9492,7 +9492,7 @@ namespace basist
+ 				
+ 		const bool transcode_alpha_data_to_opaque_formats = (decode_flags & cDecodeFlagsTranscodeAlphaDataToOpaqueFormats) != 0;
+ 		const uint32_t bytes_per_block_or_pixel = basis_get_bytes_per_block_or_pixel(target_format);
+-		const uint32_t total_slice_blocks = num_blocks_x * num_blocks_y;
++		[[maybe_unused]] const uint32_t total_slice_blocks = num_blocks_x * num_blocks_y;
+ 		
+ 		if (!basis_validate_output_buffer_size(basis_tex_format::cETC1S, target_format, output_blocks_buf_size_in_blocks_or_pixels, orig_width, orig_height, output_row_pitch_in_blocks_or_pixels, output_rows_in_pixels))
+ 		{
+@@ -22848,7 +22848,6 @@ namespace basist
+ 					BASISU_NOTE_UNUSED(base_bitmask);
+ 
+ 					const uint32_t num_delta_bits[3] = { g_bc6h_mode_sig_bits[mode][1], g_bc6h_mode_sig_bits[mode][2], g_bc6h_mode_sig_bits[mode][3] };
+-					const int delta_bitmasks[3] = { (1 << num_delta_bits[0]) - 1, (1 << num_delta_bits[1]) - 1, (1 << num_delta_bits[2]) - 1 };
+ 
+ 					for (uint32_t subset_index = 0; subset_index < 2; subset_index++)
+ 					{

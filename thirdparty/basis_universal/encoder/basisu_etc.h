@@ -1017,7 +1017,7 @@ namespace basisu
 			}
 		};
 
-		void init(const params& params, results& result);
+		void init(const params& init_params, results& result);
 		bool compute();
 
 		const params* get_params() const { return m_pParams; }

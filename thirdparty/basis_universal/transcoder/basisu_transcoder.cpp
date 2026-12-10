@@ -8568,7 +8568,7 @@ namespace basist
 
 		// Important: This MUST be freed before this function returns.
 		void* pPVRTC_work_mem = nullptr;
-		uint32_t* pPVRTC_endpoints = nullptr;
+		[[maybe_unused]] uint32_t* pPVRTC_endpoints = nullptr;
 		if ((fmt == block_format::cPVRTC1_4_RGB) || (fmt == block_format::cPVRTC1_4_RGBA))
 		{
 			pPVRTC_work_mem = malloc(num_blocks_x * num_blocks_y * (sizeof(decoder_etc_block) + sizeof(uint32_t)));
@@ -9492,7 +9492,7 @@ namespace basist
 				
 		const bool transcode_alpha_data_to_opaque_formats = (decode_flags & cDecodeFlagsTranscodeAlphaDataToOpaqueFormats) != 0;
 		const uint32_t bytes_per_block_or_pixel = basis_get_bytes_per_block_or_pixel(target_format);
-		const uint32_t total_slice_blocks = num_blocks_x * num_blocks_y;
+		[[maybe_unused]] const uint32_t total_slice_blocks = num_blocks_x * num_blocks_y;
 		
 		if (!basis_validate_output_buffer_size(basis_tex_format::cETC1S, target_format, output_blocks_buf_size_in_blocks_or_pixels, orig_width, orig_height, output_row_pitch_in_blocks_or_pixels, output_rows_in_pixels))
 		{
@@ -22848,7 +22848,6 @@ namespace basist
 					BASISU_NOTE_UNUSED(base_bitmask);
 
 					const uint32_t num_delta_bits[3] = { g_bc6h_mode_sig_bits[mode][1], g_bc6h_mode_sig_bits[mode][2], g_bc6h_mode_sig_bits[mode][3] };
-					const int delta_bitmasks[3] = { (1 << num_delta_bits[0]) - 1, (1 << num_delta_bits[1]) - 1, (1 << num_delta_bits[2]) - 1 };
 
 					for (uint32_t subset_index = 0; subset_index < 2; subset_index++)
 					{

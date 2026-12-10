@@ -994,9 +994,9 @@ namespace basisu
 		}
 	}
 
-	void etc1_optimizer::init(const params& params, results& result)
+	void etc1_optimizer::init(const params& init_params, results& result)
 	{
-		m_pParams = &params;
+		m_pParams = &init_params;
 		m_pResult = &result;
 
 		const uint32_t n = m_pParams->m_num_src_pixels;

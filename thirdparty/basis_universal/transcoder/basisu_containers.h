@@ -3156,12 +3156,12 @@ namespace basisu
 
 		static inline void construct_value_type(value_type* pDst, const Key& k, const Value& v)
 		{
-			if (BASISU_IS_BITWISE_COPYABLE(Key))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(Key))
 				memcpy(&pDst->first, &k, sizeof(Key));
 			else
 				scalar_type<Key>::construct(&pDst->first, k);
 
-			if (BASISU_IS_BITWISE_COPYABLE(Value))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(Value))
 				memcpy(&pDst->second, &v, sizeof(Value));
 			else
 				scalar_type<Value>::construct(&pDst->second, v);
@@ -3169,18 +3169,18 @@ namespace basisu
 
 		static inline void construct_value_type(value_type* pDst, const value_type* pSrc)
 		{
-			if ((BASISU_IS_BITWISE_COPYABLE(Key)) && (BASISU_IS_BITWISE_COPYABLE(Value)))
+			if constexpr ((BASISU_IS_BITWISE_COPYABLE(Key)) && (BASISU_IS_BITWISE_COPYABLE(Value)))
 			{
 				memcpy(pDst, pSrc, sizeof(value_type));
 			}
 			else
 			{
-				if (BASISU_IS_BITWISE_COPYABLE(Key))
+				if constexpr (BASISU_IS_BITWISE_COPYABLE(Key))
 					memcpy(&pDst->first, &pSrc->first, sizeof(Key));
 				else
 					scalar_type<Key>::construct(&pDst->first, pSrc->first);
 
-				if (BASISU_IS_BITWISE_COPYABLE(Value))
+				if constexpr (BASISU_IS_BITWISE_COPYABLE(Value))
 					memcpy(&pDst->second, &pSrc->second, sizeof(Value));
 				else
 					scalar_type<Value>::construct(&pDst->second, pSrc->second);
@@ -3199,7 +3199,7 @@ namespace basisu
 		{
 			assert(!pDst->state);
 
-			if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key) && BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key) && BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
 			{
 				memcpy(pDst, pSrc, sizeof(node));
 
@@ -3207,7 +3207,7 @@ namespace basisu
 			}
 			else
 			{
-				if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key))
+				if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Key))
 					memcpy(&pDst->first, &pSrc->first, sizeof(Key));
 				else
 				{
@@ -3215,7 +3215,7 @@ namespace basisu
 					scalar_type<Key>::destruct(&pSrc->first);
 				}
 
-				if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
+				if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(Value))
 					memcpy(&pDst->second, &pSrc->second, sizeof(Value));
 				else
 				{

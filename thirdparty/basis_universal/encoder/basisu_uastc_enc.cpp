@@ -2562,8 +2562,7 @@ namespace basisu
 		unpacked_uastc_block temp_ublock_unpacked;
 		unpack_uastc(temp_ublock, temp_ublock_unpacked, false);
 										
-		unpacked_uastc_block ublock;
-		memset(&ublock, 0, sizeof(ublock));
+		unpacked_uastc_block ublock = unpacked_uastc_block(); // value-initialised: every member zeroed
 		ublock.m_mode = best_results.m_uastc_mode;
 		ublock.m_common_pattern = best_results.m_common_pattern;
 		ublock.m_astc = temp_ublock_unpacked.m_astc;
@@ -3378,8 +3377,7 @@ namespace basisu
 			}
 		}
 				
-		unpacked_uastc_block unpacked_ublock;
-		memset(&unpacked_ublock, 0, sizeof(unpacked_ublock));
+		unpacked_uastc_block unpacked_ublock = unpacked_uastc_block(); // value-initialised: every member zeroed
 
 		uint64_t total_overall_err[MAX_ENCODE_RESULTS];
 		float uastc_err_f[MAX_ENCODE_RESULTS];
@@ -4129,12 +4127,12 @@ namespace basisu
 
 					uint32_t job_skipped = 0, job_modified = 0, job_refined = 0, job_smooth = 0;
 
-					bool status = uastc_rdo_blocks(first_index, last_index, pBlocks, pBlock_pixels, params, flags, job_skipped, job_refined, job_modified, job_smooth);
+					bool job_status = uastc_rdo_blocks(first_index, last_index, pBlocks, pBlock_pixels, params, flags, job_skipped, job_refined, job_modified, job_smooth);
 
 					{
 						std::lock_guard<std::mutex> lck(stat_mutex);
 						
-						all_succeeded = all_succeeded && status;
+						all_succeeded = all_succeeded && job_status;
 						total_skipped += job_skipped;
 						total_modified += job_modified;
 						total_refined += job_refined;

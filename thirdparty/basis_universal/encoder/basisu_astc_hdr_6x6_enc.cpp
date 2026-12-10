@@ -1701,7 +1701,8 @@ static bool estimate_partition3_6x6(
 	for (uint32_t s = 0; s < NUM_ITERS; s++)
 	{
 		memset(num_cluster_pixels, 0, sizeof(num_cluster_pixels));
-		memset(new_cluster_means, 0, sizeof(new_cluster_means));
+		for (uint32_t j = 0; j < NUM_SUBSETS; j++)
+			new_cluster_means[j].clear();
 
 		for (uint32_t i = 0; i < BLOCK_T; i++)
 		{
@@ -3539,7 +3540,7 @@ static void estimate_partitions_mode7_and_11(
 		for (uint32_t part_index = 0; part_index < num_parts; part_index++)
 			total_variance[part_index] = part_cov[part_index][0] + part_cov[part_index][3] + part_cov[part_index][5];
 
-		vec3F part_axis[MAX_PARTS];
+		[[maybe_unused]] vec3F part_axis[MAX_PARTS];
 		float mode11_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
 		float mode7_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
 

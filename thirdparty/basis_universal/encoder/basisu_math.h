@@ -3053,10 +3053,10 @@ namespace basisu
 
 	typedef uint16_t bfloat16;
 
-	inline float bfloat16_to_float(bfloat16 bfloat16)
+	inline float bfloat16_to_float(bfloat16 v)
 	{
 		float32_union float_union;
-		float_union.u = ((uint32_t)bfloat16) << 16;
+		float_union.u = ((uint32_t)v) << 16;
 		return float_union.f;
 	}
 
