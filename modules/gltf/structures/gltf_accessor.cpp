@@ -37,6 +37,17 @@
 
 #include <cmath>
 #include <limits>
+#include <type_traits>
+
+// True when p_number keeps its value as the integer type T.
+template <typename T>
+static bool _gltf_int_fits(const int64_t p_number) {
+	if constexpr (std::is_same_v<T, uint64_t>) {
+		return p_number >= 0;
+	} else {
+		return p_number >= static_cast<int64_t>(std::numeric_limits<T>::min()) && p_number <= static_cast<int64_t>(std::numeric_limits<T>::max());
+	}
+}
 
 // True when converting p_number to the integer type T is defined: its value truncated toward zero lies in T's range (NaN and infinities do not).
 template <typename T>
@@ -1232,16 +1243,20 @@ void GLTFAccessor::_store_sparse_indices_into_state(const Ref<GLTFState> &p_gltf
 	for (int64_t i = 0; i < p_sparse_indices.size(); i++) {
 		switch (sparse_indices_component_type) {
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_BYTE: {
+				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint8_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_SHORT: {
+				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint16_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_INT: {
+				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint32_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_LONG: {
-				*(uint64_t *)&ret_write[ret_byte_offset] = p_sparse_indices[i];
+				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint64_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
+				*(uint64_t *)&ret_write[ret_byte_offset] = static_cast<uint64_t>(p_sparse_indices[i]);
 			} break;
 			default: {
 				ERR_FAIL_MSG("glTF export: Invalid sparse indices component type '" + _get_component_type_name(sparse_indices_component_type) + "' for sparse accessor indices.");
@@ -1399,21 +1414,27 @@ PackedByteArray GLTFAccessor::encode_ints_as_bytes(const PackedInt64Array &p_inp
 				ERR_FAIL_V_MSG(ret, "glTF export: Invalid component type 'NONE' for glTF accessor.");
 			} break;
 			case COMPONENT_TYPE_SIGNED_BYTE: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<int8_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(int8_t *)&ret_write[ret_byte_offset] = static_cast<int8_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_BYTE: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint8_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_SHORT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<int16_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(int16_t *)&ret_write[ret_byte_offset] = static_cast<int16_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_SHORT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint16_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SIGNED_INT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<int32_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(int32_t *)&ret_write[ret_byte_offset] = static_cast<int32_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_INT: {
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint32_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
 				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(p_input_numbers[i]);
 			} break;
 			case COMPONENT_TYPE_SINGLE_FLOAT: {
@@ -1429,7 +1450,8 @@ PackedByteArray GLTFAccessor::encode_ints_as_bytes(const PackedInt64Array &p_inp
 				*(int64_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
 			} break;
 			case COMPONENT_TYPE_UNSIGNED_LONG: {
-				*(uint64_t *)&ret_write[ret_byte_offset] = p_input_numbers[i];
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint64_t>(p_input_numbers[i]), PackedByteArray(), vformat("glTF export: The value %d does not fit the accessor component type '%s'.", p_input_numbers[i], _get_component_type_name(component_type)));
+				*(uint64_t *)&ret_write[ret_byte_offset] = static_cast<uint64_t>(p_input_numbers[i]);
 			} break;
 			default: {
 				ERR_FAIL_V_MSG(ret, "glTF export: Godot does not support writing glTF accessor components of type '" + itos(component_type) + "'.");
