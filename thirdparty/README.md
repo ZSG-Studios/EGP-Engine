@@ -1295,3 +1295,8 @@ Files extracted from upstream source:
 
 - `lib/{common/,compress/,decompress/,zstd.h,zstd_errors.h}`
 - `LICENSE`
+
+Patches:
+
+- `0001-static-linking-only-guard.patch` (EGP: GCC warning set, see the commit)
+

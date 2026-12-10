@@ -13,7 +13,9 @@
 
 
 #include "zstd_deps.h"
+#ifndef ZSTD_STATIC_LINKING_ONLY /* the build may define it already */
 #define ZSTD_STATIC_LINKING_ONLY   /* ZSTD_customMem */
+#endif
 #include "../zstd.h"
 
 typedef struct POOL_ctx_s POOL_ctx;
