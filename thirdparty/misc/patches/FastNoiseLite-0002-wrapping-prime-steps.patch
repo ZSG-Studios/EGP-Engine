@@ -1,0 +1,87 @@
+diff --git a/thirdparty/misc/FastNoiseLite.h b/thirdparty/misc/FastNoiseLite.h
+index fb6dbcb92..521a2abd0 100644
+--- a/thirdparty/misc/FastNoiseLite.h
++++ b/thirdparty/misc/FastNoiseLite.h
+@@ -490,6 +490,13 @@ private:
+     static const int PrimeY = 1136930381;
+     static const int PrimeZ = 1720413743;
+ 
++    // The primed coordinates overflow int by design: step them with two's-complement wrap-around, which signed
++    // addition does not promise.
++    static int PrimeAdd(int a, int b)
++    {
++        return static_cast<int>(static_cast<unsigned int>(a) + static_cast<unsigned int>(b));
++    }
++
+     static int Hash(int seed, int xPrimed, int yPrimed)
+     {
+         int hash = seed ^ xPrimed ^ yPrimed;
+@@ -1611,12 +1618,6 @@ private:
+         }
+     }
+ 
+-// GCC raises warnings when integer overflows occur, which are needed for hashing here.
+-#if defined(__GNUC__) && !defined(__clang__)
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Waggressive-loop-optimizations"
+-#endif
+-
+     template <typename FNfloat>
+     float SingleCellular(int seed, FNfloat x, FNfloat y, FNfloat z) const
+     {
+@@ -1663,11 +1664,11 @@ private:
+                             distance0 = newDistance;
+                             closestHash = hash;
+                         }
+-                        zPrimed += PrimeZ;
++                        zPrimed = PrimeAdd(zPrimed, PrimeZ);
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         case CellularDistanceFunction_Manhattan:
+@@ -1696,11 +1697,11 @@ private:
+                             distance0 = newDistance;
+                             closestHash = hash;
+                         }
+-                        zPrimed += PrimeZ;
++                        zPrimed = PrimeAdd(zPrimed, PrimeZ);
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         case CellularDistanceFunction_Hybrid:
+@@ -1729,11 +1730,11 @@ private:
+                             distance0 = newDistance;
+                             closestHash = hash;
+                         }
+-                        zPrimed += PrimeZ;
++                        zPrimed = PrimeAdd(zPrimed, PrimeZ);
+                     }
+-                    yPrimed += PrimeY;
++                    yPrimed = PrimeAdd(yPrimed, PrimeY);
+                 }
+-                xPrimed += PrimeX;
++                xPrimed = PrimeAdd(xPrimed, PrimeX);
+             }
+             break;
+         default:
+@@ -1771,10 +1772,6 @@ private:
+         }
+     }
+ 
+-#if defined(__GNUC__) && !defined(__clang__)
+-#pragma GCC diagnostic pop
+-#endif
+-
+     // Perlin Noise
+ 
+     template <typename FNfloat>
