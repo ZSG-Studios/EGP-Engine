@@ -35,6 +35,7 @@
 #include "../../spaces/jolt_query_collectors.h"
 #include "../jolt_physics_server_2d.h"
 #include "../misc/jolt_2d_conversions.h"
+#include "../misc/jolt_math_2d.h"
 #include "../misc/jolt_2d_units.h"
 #include "../objects/jolt_body_2d.h"
 #include "../objects/jolt_shaped_object_2d.h"
@@ -113,7 +114,7 @@ bool make_query_shape(JoltShape2D &p_shape, const Transform2D &p_transform, Quer
 		const Vector2 axis = p_transform.columns[1];
 		ERR_FAIL_COND_V_MSG(axis == Vector2(), false, "A Jolt Physics 2D query was given a separation ray transform with a zero Y axis.");
 		built = p_shape.try_build();
-		rotation = Math::atan2(-axis.x, axis.y);
+		rotation = JoltMath2D::atan2(-axis.x, axis.y);
 		r_query.scale = JPH::Vec3(1.0f, static_cast<float>(axis.length()), 1.0f);
 	} else {
 		ERR_FAIL_COND_V_MSG(p_transform.determinant() == real_t(0.0), false, "A Jolt Physics 2D query was given a transform with a zero scale.");
