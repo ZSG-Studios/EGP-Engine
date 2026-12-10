@@ -1286,6 +1286,8 @@ RID RendererCanvasRenderRD::occluder_polygon_create() {
 void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Vector<Vector2> &p_points, bool p_closed) {
 	OccluderPolygon *oc = occluder_polygon_owner.get_or_null(p_occluder);
 	ERR_FAIL_NULL(oc);
+	// Each point makes 4 shadow vertices addressed by 16-bit indices.
+	ERR_FAIL_COND_MSG(p_points.size() > (UINT16_MAX + 1) / 4, "Occluder polygons are limited to 16384 points.");
 
 	Vector<Vector2> lines;
 
