@@ -2367,10 +2367,6 @@ static void* XXH_memcpy(void* dest, const void* src, size_t size)
 /* *************************************
 *  Compiler Specific Options
 ***************************************/
-#ifdef _MSC_VER /* Visual Studio warning fix */
-#  pragma warning(disable : 4127) /* disable: C4127: conditional expression is constant */
-#endif
-
 #if XXH_NO_INLINE_HINTS  /* disable inlining hints */
 #  if defined(__GNUC__) || defined(__clang__)
 #    define XXH_FORCE_INLINE static __attribute__((unused))
@@ -6545,7 +6541,8 @@ XXH3_len_9to16_128b(const xxh_u8* input, size_t len, const xxh_u8* secret, XXH64
          *
          * The best approach to this operation is different on 32-bit and 64-bit.
          */
-        if (sizeof(void *) < sizeof(xxh_u64)) { /* 32-bit */
+#if UINTPTR_MAX < 0xFFFFFFFFFFFFFFFFULL   /* EGP: sizeof(void *) < sizeof(xxh_u64), tested by the preprocessor */
+        { /* 32-bit */
             /*
              * 32-bit optimized version, which is more readable.
              *
@@ -6553,7 +6550,9 @@ XXH3_len_9to16_128b(const xxh_u8* input, size_t len, const xxh_u8* secret, XXH64
              * halves of m128.high64, but it generates an extra mask on 64-bit.
              */
             m128.high64 += (input_hi & 0xFFFFFFFF00000000ULL) + XXH_mult32to64((xxh_u32)input_hi, XXH_PRIME32_2);
-        } else {
+        }
+#else
+        {
             /*
              * 64-bit optimized (albeit more confusing) version.
              *
@@ -6580,6 +6579,7 @@ XXH3_len_9to16_128b(const xxh_u8* input, size_t len, const xxh_u8* secret, XXH64
              */
             m128.high64 += input_hi + XXH_mult32to64((xxh_u32)input_hi, XXH_PRIME32_2 - 1);
         }
+#endif
         /* m128 ^= XXH_swap64(m128 >> 64); */
         m128.low64  ^= XXH_swap64(m128.high64);
 

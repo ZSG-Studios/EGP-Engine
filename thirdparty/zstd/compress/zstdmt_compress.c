@@ -9,11 +9,6 @@
  */
 
 
-/* ======   Compiler specifics   ====== */
-#if defined(_MSC_VER)
-#  pragma warning(disable : 4204)   /* disable: C4204: non-constant aggregate initializer */
-#endif
-
 
 /* ======   Dependencies   ====== */
 #include "../common/allocations.h" /* ZSTD_customMalloc, ZSTD_customCalloc, ZSTD_customFree */
@@ -765,7 +760,9 @@ static void ZSTDMT_compressionJob(void* jobDescription)
         BYTE* op = ostart;
         BYTE* oend = op + dstBuff.capacity;
         int chunkNb;
-        if (sizeof(size_t) > sizeof(int)) assert(job->src.size < ((size_t)INT_MAX) * chunkSize);   /* check overflow */
+#if SIZE_MAX > UINT_MAX   /* EGP: sizeof(size_t) > sizeof(int), tested by the preprocessor */
+        assert(job->src.size < ((size_t)INT_MAX) * chunkSize);   /* check overflow */
+#endif
         DEBUGLOG(5, "ZSTDMT_compressionJob: compress %u bytes in %i blocks", (U32)job->src.size, nbChunks);
         assert(job->cSize == 0);
         for (chunkNb = 1; chunkNb < nbChunks; chunkNb++) {

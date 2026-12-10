@@ -3292,7 +3292,9 @@ static size_t ZSTD_buildSeqStore(ZSTD_CCtx* zc, const void* src, size_t srcSize)
     {   const BYTE* const base = ms->window.base;
         const BYTE* const istart = (const BYTE*)src;
         const U32 curr = (U32)(istart-base);
-        if (sizeof(ptrdiff_t)==8) assert(istart - base < (ptrdiff_t)(U32)(-1));   /* ensure no overflow */
+#if PTRDIFF_MAX == 0x7FFFFFFFFFFFFFFFLL   /* EGP: sizeof(ptrdiff_t)==8, tested by the preprocessor */
+        assert(istart - base < (ptrdiff_t)(U32)(-1));   /* ensure no overflow */
+#endif
         if (curr > ms->nextToUpdate + 384)
             ms->nextToUpdate = curr - MIN(192, (U32)(curr - ms->nextToUpdate - 384));
     }

@@ -28,6 +28,16 @@
 #include "../common/zstd_deps.h"  /* ZSTD_memset */
 #include "../common/bits.h" /* ZSTD_highbit32 */
 
+/* EGP: the width of bitC.bitContainer (BitContainerType, size_t) for the preprocessor, so the static
+ * tests in FSE_compress_usingCTable_generic() are #if, not constant conditions (MSVC C4127). */
+#if SIZE_MAX == 0xFFFFFFFFFFFFFFFFULL
+#  define EGP_FSE_CONTAINER_BITS 64
+#elif SIZE_MAX == 0xFFFFFFFFUL
+#  define EGP_FSE_CONTAINER_BITS 32
+#else
+#  error "EGP: size_t must be 32 or 64 bits wide"
+#endif
+
 
 /* **************************************************************
 *  Error Management
@@ -578,26 +588,32 @@ static size_t FSE_compress_usingCTable_generic (void* dst, size_t dstSize,
 
     /* join to mod 4 */
     srcSize -= 2;
-    if ((sizeof(bitC.bitContainer)*8 > FSE_MAX_TABLELOG*4+7 ) && (srcSize & 2)) {  /* test bit 2 */
+    DEBUG_STATIC_ASSERT(sizeof(bitC.bitContainer)*8 == EGP_FSE_CONTAINER_BITS);
+#if EGP_FSE_CONTAINER_BITS > FSE_MAX_TABLELOG*4+7
+    if (srcSize & 2) {  /* test bit 2 */
         FSE_encodeSymbol(&bitC, &CState2, *--ip);
         FSE_encodeSymbol(&bitC, &CState1, *--ip);
         FSE_FLUSHBITS(&bitC);
     }
+#endif
 
     /* 2 or 4 encoding per loop */
     while ( ip>istart ) {
 
         FSE_encodeSymbol(&bitC, &CState2, *--ip);
 
-        if (sizeof(bitC.bitContainer)*8 < FSE_MAX_TABLELOG*2+7 )   /* this test must be static */
-            FSE_FLUSHBITS(&bitC);
+#if EGP_FSE_CONTAINER_BITS < FSE_MAX_TABLELOG*2+7   /* this test must be static */
+        FSE_FLUSHBITS(&bitC);
+#endif
 
         FSE_encodeSymbol(&bitC, &CState1, *--ip);
 
-        if (sizeof(bitC.bitContainer)*8 > FSE_MAX_TABLELOG*4+7 ) {  /* this test must be static */
+#if EGP_FSE_CONTAINER_BITS > FSE_MAX_TABLELOG*4+7   /* this test must be static */
+        {
             FSE_encodeSymbol(&bitC, &CState2, *--ip);
             FSE_encodeSymbol(&bitC, &CState1, *--ip);
         }
+#endif
 
         FSE_FLUSHBITS(&bitC);
     }

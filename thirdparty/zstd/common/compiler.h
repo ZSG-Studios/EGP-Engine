@@ -197,14 +197,9 @@
 #  define ZSTD_UNREACHABLE do { assert(0); } while (0)
 #endif
 
-/* disable warnings */
+/* EGP: no warnings disabled here; the code they hid is fixed where it is (thirdparty/README.md). */
 #ifdef _MSC_VER    /* Visual Studio */
 #  include <intrin.h>                    /* For Visual 2005 */
-#  pragma warning(disable : 4100)        /* disable: C4100: unreferenced formal parameter */
-#  pragma warning(disable : 4127)        /* disable: C4127: conditional expression is constant */
-#  pragma warning(disable : 4204)        /* disable: C4204: non-constant aggregate initializer */
-#  pragma warning(disable : 4214)        /* disable: C4214: non-int bitfields */
-#  pragma warning(disable : 4324)        /* disable: C4324: padded structure */
 #endif
 
 /* compile time determination of SIMD support */
