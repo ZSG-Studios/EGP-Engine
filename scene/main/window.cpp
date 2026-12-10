@@ -2562,13 +2562,13 @@ void Window::accessibility_announcement(const String &p_announcement) {
 	queue_accessibility_update();
 }
 
-void Window::add_child_notify(Node *p_child) {
+void Window::add_child_notify(Node *) {
 	if (is_inside_tree() && wrap_controls) {
 		child_controls_changed();
 	}
 }
 
-void Window::remove_child_notify(Node *p_child) {
+void Window::remove_child_notify(Node *) {
 	if (is_inside_tree() && wrap_controls) {
 		child_controls_changed();
 	}

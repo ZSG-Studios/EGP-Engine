@@ -272,12 +272,12 @@ private:
 
 protected:
 	virtual void _popup_base(const Rect2i &p_screen_rect = Rect2i());
-	virtual void _pre_popup(const Size2i &p_size) {} // Called after "about_to_popup", but before window is shown.
+	virtual void _pre_popup([[maybe_unused]] const Size2i &p_size) {} // Called after "about_to_popup", but before window is shown.
 	virtual Rect2i _popup_adjust_rect() const { return Rect2i(); }
 	virtual void _post_popup() {}
 
 	virtual void _update_theme_item_cache();
-	virtual void _input_from_window(const Ref<InputEvent> &p_event) {}
+	virtual void _input_from_window([[maybe_unused]] const Ref<InputEvent> &p_event) {}
 
 	void _notification(int p_what);
 	static void _bind_methods();
@@ -287,7 +287,7 @@ protected:
 	void _get_property_list(List<PropertyInfo> *p_list) const;
 	void _validate_property(PropertyInfo &p_property) const;
 
-	void _accessibility_action_grab_focus(const Variant &p_data) {
+	void _accessibility_action_grab_focus([[maybe_unused]] const Variant &p_data) {
 		grab_focus();
 	}
 

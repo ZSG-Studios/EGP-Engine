@@ -589,15 +589,15 @@ void Node::_propagate_groups_dirty() {
 	}
 }
 
-void Node::add_child_notify(Node *p_child) {
+void Node::add_child_notify(Node *) {
 	// to be used when not wanted
 }
 
-void Node::remove_child_notify(Node *p_child) {
+void Node::remove_child_notify(Node *) {
 	// to be used when not wanted
 }
 
-void Node::move_child_notify(Node *p_child) {
+void Node::move_child_notify(Node *) {
 	// to be used when not wanted
 }
 
@@ -1948,7 +1948,7 @@ TypedArray<Node> Node::find_children(const String &p_pattern, const String &p_ty
 	return ret;
 }
 
-void Node::reparent(RequiredParam<Node> p_parent, bool p_keep_global_transform) {
+void Node::reparent(RequiredParam<Node> p_parent, bool) {
 	ERR_THREAD_GUARD
 	EXTRACT_PARAM_OR_FAIL(parent, p_parent);
 	ERR_FAIL_NULL_MSG(data.parent, "Node needs a parent to be reparented.");
@@ -3306,7 +3306,7 @@ void Node::_set_tree(SceneTree *p_tree) {
 #ifdef DEBUG_ENABLED
 static HashMap<ObjectID, List<String>> _print_orphan_nodes_map;
 
-static void _print_orphan_nodes_routine(Object *p_obj, void *p_user_data) {
+static void _print_orphan_nodes_routine(Object *p_obj, void *) {
 	Node *n = Object::cast_to<Node>(p_obj);
 	if (!n) {
 		return;
@@ -3533,16 +3533,16 @@ String Node::_to_string() {
 	return (get_name() ? String(get_name()) + ":" : "") + Object::_to_string();
 }
 
-void Node::input(const Ref<InputEvent> &p_event) {
+void Node::input(const Ref<InputEvent> &) {
 }
 
-void Node::shortcut_input(const Ref<InputEvent> &p_key_event) {
+void Node::shortcut_input(const Ref<InputEvent> &) {
 }
 
-void Node::unhandled_input(const Ref<InputEvent> &p_event) {
+void Node::unhandled_input(const Ref<InputEvent> &) {
 }
 
-void Node::unhandled_key_input(const Ref<InputEvent> &p_key_event) {
+void Node::unhandled_key_input(const Ref<InputEvent> &) {
 }
 
 Variant Node::_call_deferred_thread_group_bind(const Variant **p_args, int p_argcount, Callable::CallError &r_error) {

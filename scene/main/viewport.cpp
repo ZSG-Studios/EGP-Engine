@@ -1635,7 +1635,7 @@ void Viewport::_gui_show_tooltip() {
 	_gui_show_tooltip_at(gui.last_mouse_pos);
 }
 
-void Viewport::_gui_show_tooltip_at(const Point2i &p_pos) {
+void Viewport::_gui_show_tooltip_at(const Point2i &) {
 	if (!gui.tooltip_control) {
 		return;
 	}
@@ -4434,7 +4434,7 @@ Transform2D Viewport::get_screen_transform() const {
 	return get_screen_transform_internal();
 }
 
-Transform2D Viewport::get_screen_transform_internal(bool p_absolute_position) const {
+Transform2D Viewport::get_screen_transform_internal(bool) const {
 	ERR_READ_THREAD_GUARD_V(Transform2D());
 	return get_final_transform();
 }
