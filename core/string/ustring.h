@@ -189,6 +189,7 @@ public:
 
 	// Returns the number of characters in the buffer, including the terminating NUL character.
 	// In most cases, length() should be used instead.
+	// The buffer never holds more than INT32_MAX characters (resize_uninitialized() refuses more), so the size fits int.
 	_FORCE_INLINE_ int size() const { return static_cast<int>(_cowdata.size()); }
 	// Returns the number of characters in the string (excluding terminating NUL character).
 	_FORCE_INLINE_ int length() const { return size() ? size() - 1 : 0; }
@@ -199,7 +200,11 @@ public:
 
 	/// Resizes the string. The given size must include the null terminator.
 	/// New characters are not initialized, and should be set by the caller.
-	_FORCE_INLINE_ Error resize_uninitialized(int64_t p_size) { return _cowdata.template resize<false>(p_size); }
+	/// The size is limited to INT32_MAX characters, the range of size().
+	_FORCE_INLINE_ Error resize_uninitialized(int64_t p_size) {
+		ERR_FAIL_COND_V_MSG(p_size > INT32_MAX, ERR_OUT_OF_MEMORY, "A CharString holds at most INT32_MAX characters.");
+		return _cowdata.template resize<false>(p_size);
+	}
 
 	_FORCE_INLINE_ T get(int p_index) const { return _cowdata.get(p_index); }
 	_FORCE_INLINE_ void set(int p_index, const T &p_elem) { _cowdata.set(p_index, p_elem); }
@@ -317,6 +322,7 @@ public:
 
 	// Returns the number of characters in the buffer, including the terminating NUL character.
 	// In most cases, length() should be used instead.
+	// The buffer never holds more than INT32_MAX characters (resize_uninitialized() and reserve() refuse more), so the size fits int.
 	_FORCE_INLINE_ int size() const { return static_cast<int>(_cowdata.size()); }
 	// Returns the number of characters in the string (excluding terminating NUL character).
 	_FORCE_INLINE_ int length() const { return size() ? size() - 1 : 0; }
@@ -334,10 +340,15 @@ public:
 
 	/// Resizes the string. The given size must include the null terminator.
 	/// New characters are not initialized, and should be set by the caller.
-	Error resize_uninitialized(int64_t p_size) { return _cowdata.resize<false>(p_size); }
+	/// The size is limited to INT32_MAX characters, the range of size().
+	Error resize_uninitialized(int64_t p_size) {
+		ERR_FAIL_COND_V_MSG(p_size > INT32_MAX, ERR_OUT_OF_MEMORY, "A String holds at most INT32_MAX characters.");
+		return _cowdata.resize<false>(p_size);
+	}
 
 	Error reserve(int64_t p_size) {
 		ERR_FAIL_COND_V(p_size < 0, ERR_INVALID_PARAMETER);
+		ERR_FAIL_COND_V_MSG(p_size > INT32_MAX, ERR_OUT_OF_MEMORY, "A String holds at most INT32_MAX characters.");
 		return _cowdata.reserve(p_size);
 	}
 

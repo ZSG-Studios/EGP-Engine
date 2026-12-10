@@ -78,6 +78,7 @@ public:
 		if (exact) {
 			return;
 		}
+		ERR_FAIL_COND_MSG(_data.size() >= INT32_MAX, "A VSet holds at most INT32_MAX elements.");
 		_data.insert(pos, p_val);
 	}
 
@@ -99,6 +100,7 @@ public:
 
 	_FORCE_INLINE_ bool is_empty() const { return _data.is_empty(); }
 
+	// insert() refuses to grow past INT32_MAX elements, so the size fits int.
 	_FORCE_INLINE_ int size() const { return static_cast<int>(_data.size()); }
 
 	inline T &operator[](int p_index) {
