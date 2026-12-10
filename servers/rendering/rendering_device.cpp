@@ -301,6 +301,8 @@ RID RenderingDevice::shader_create_from_spirv(const Vector<ShaderStageSPIRVData>
 
 Error RenderingDevice::_acceleration_structure_scratch_buffer_create(AccelerationStructure *p_acceleration_structure) {
 	uint64_t scratch_size = driver->acceleration_structure_get_scratch_size_bytes(p_acceleration_structure->driver_id);
+	// RenderingDevice tracks the buffers it disposes of with 32-bit sizes (`Buffer::size`).
+	ERR_FAIL_COND_V_MSG(scratch_size > UINT32_MAX, ERR_OUT_OF_MEMORY, vformat("The acceleration structure needs a %d-byte scratch buffer; at most 4 GiB is supported.", scratch_size));
 
 	if (p_acceleration_structure->scratch_buffer) {
 		uint64_t scratch_buffer_size = driver->buffer_get_allocation_size(p_acceleration_structure->scratch_buffer);
