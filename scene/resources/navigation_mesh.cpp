@@ -58,9 +58,9 @@ void NavigationMesh::create_from_mesh(const Ref<Mesh> &p_mesh) {
 			continue;
 		}
 
-		int from = vertices.size();
+		int from = static_cast<int>(vertices.size());
 		vertices.append_array(varr);
-		int rlen = iarr.size();
+		int64_t rlen = iarr.size();
 		const int *r = iarr.ptr();
 
 		Vector<int> polygon;
@@ -328,7 +328,7 @@ void NavigationMesh::_set_polygons(const Array &p_array) {
 Array NavigationMesh::_get_polygons() const {
 	RWLockRead read_lock(rwlock);
 	Array ret;
-	ret.resize(polygons.size());
+	ret.resize(static_cast<int>(polygons.size()));
 	for (int i = 0; i < ret.size(); i++) {
 		ret[i] = polygons[i];
 	}
@@ -355,7 +355,7 @@ void NavigationMesh::add_polygon(const Vector<int> &p_polygon) {
 
 int NavigationMesh::get_polygon_count() const {
 	RWLockRead read_lock(rwlock);
-	return polygons.size();
+	return static_cast<int>(polygons.size());
 }
 
 Vector<int> NavigationMesh::get_polygon(int p_idx) {

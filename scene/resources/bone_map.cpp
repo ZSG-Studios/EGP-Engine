@@ -130,7 +130,7 @@ void BoneMap::_validate_bone_map() {
 	Ref<SkeletonProfile> current_profile = get_profile();
 	if (current_profile.is_valid()) {
 		// Insert missing profile bones into bone map.
-		int len = current_profile->get_bone_size();
+		int64_t len = current_profile->get_bone_size();
 		StringName profile_bone_name;
 		for (int i = 0; i < len; i++) {
 			profile_bone_name = current_profile->get_bone_name(i);

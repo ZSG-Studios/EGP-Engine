@@ -54,7 +54,7 @@ private:
 	};
 
 	Frame frames[MAX_FRAMES];
-	int frame_count = 1.0;
+	int frame_count = 1;
 	int current_frame = 0;
 	bool pause = false;
 	bool one_shot = false;

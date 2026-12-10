@@ -50,7 +50,7 @@ void SurfaceTool::strip_mesh_arrays(PackedVector3Array &r_vertices, PackedInt32A
 
 	Vector<uint32_t> remap;
 	remap.resize(r_vertices.size());
-	uint32_t new_vertex_count = generate_remap_func(remap.ptrw(), (unsigned int *)r_indices.ptr(), r_indices.size(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3));
+	const size_t new_vertex_count = generate_remap_func(remap.ptrw(), (unsigned int *)r_indices.ptr(), r_indices.size(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3));
 	remap_vertex_func(r_vertices.ptrw(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3), remap.ptr());
 	r_vertices.resize(new_vertex_count);
 	remap_index_func((unsigned int *)r_indices.ptrw(), (unsigned int *)r_indices.ptr(), r_indices.size(), remap.ptr());
@@ -135,12 +135,12 @@ bool SurfaceTool::Vertex::operator==(const Vertex &p_vertex) const {
 }
 
 uint32_t SurfaceTool::VertexHasher::hash(const Vertex &p_vtx) {
-	uint32_t h = hash_djb2_buffer((const uint8_t *)p_vtx.bones.ptr(), p_vtx.bones.size() * sizeof(int));
-	h = hash_djb2_buffer((const uint8_t *)p_vtx.weights.ptr(), p_vtx.weights.size() * sizeof(float), h);
+	uint32_t h = hash_djb2_buffer((const uint8_t *)p_vtx.bones.ptr(), static_cast<int>(p_vtx.bones.size() * sizeof(int)));
+	h = hash_djb2_buffer((const uint8_t *)p_vtx.weights.ptr(), static_cast<int>(p_vtx.weights.size() * sizeof(float)), h);
 
 	const int64_t length = (int64_t)&p_vtx.vertex - (int64_t)&p_vtx.smooth_group + sizeof(p_vtx.vertex);
 	const void *key = &p_vtx.smooth_group;
-	h = hash_murmur3_buffer(key, length, h);
+	h = hash_murmur3_buffer(key, static_cast<int>(length), h);
 	return h;
 }
 
@@ -246,7 +246,7 @@ void SurfaceTool::add_vertex(const Vector3 &p_vertex) {
 		ERR_FAIL_COND(vtx.weights.size() != vtx.bones.size());
 		if (vtx.weights.size() < expected_vertices) {
 			//less than required, fill
-			for (int i = vtx.weights.size(); i < expected_vertices; i++) {
+			for (int64_t i = vtx.weights.size(); i < expected_vertices; i++) {
 				vtx.weights.push_back(0);
 				vtx.bones.push_back(0);
 			}
@@ -513,10 +513,10 @@ Array SurfaceTool::commit_to_arrays() {
 							const Vertex &v = vertex_array[idx];
 
 							const Color &c = v.custom[fmt];
-							w[idx * 4 + 0] = CLAMP(int32_t(c.r * 255.0), 0, 255);
-							w[idx * 4 + 1] = CLAMP(int32_t(c.g * 255.0), 0, 255);
-							w[idx * 4 + 2] = CLAMP(int32_t(c.b * 255.0), 0, 255);
-							w[idx * 4 + 3] = CLAMP(int32_t(c.a * 255.0), 0, 255);
+							w[idx * 4 + 0] = static_cast<uint8_t>(CLAMP(int32_t(c.r * 255.0), 0, 255));
+							w[idx * 4 + 1] = static_cast<uint8_t>(CLAMP(int32_t(c.g * 255.0), 0, 255));
+							w[idx * 4 + 2] = static_cast<uint8_t>(CLAMP(int32_t(c.b * 255.0), 0, 255));
+							w[idx * 4 + 3] = static_cast<uint8_t>(CLAMP(int32_t(c.a * 255.0), 0, 255));
 						}
 
 						a[i] = array;
@@ -806,7 +806,7 @@ void SurfaceTool::create_vertex_array_from_arrays(const Array &p_arrays, LocalVe
 	Vector<float> warr = p_arrays[RSE::ARRAY_WEIGHTS];
 	Vector<float> custom_float[RSE::ARRAY_CUSTOM_COUNT];
 
-	int vc = varr.size();
+	int64_t vc = varr.size();
 	if (vc == 0) {
 		if (r_format) {
 			*r_format = 0;
@@ -833,7 +833,7 @@ void SurfaceTool::create_vertex_array_from_arrays(const Array &p_arrays, LocalVe
 	if (uv2arr.size()) {
 		lformat |= RSE::ARRAY_FORMAT_TEX_UV2;
 	}
-	int wcount = 0;
+	int64_t wcount = 0;
 	if (barr.size() && warr.size()) {
 		lformat |= RSE::ARRAY_FORMAT_BONES;
 		lformat |= RSE::ARRAY_FORMAT_WEIGHTS;
@@ -853,7 +853,7 @@ void SurfaceTool::create_vertex_array_from_arrays(const Array &p_arrays, LocalVe
 		if (p_arrays[RSE::ARRAY_CUSTOM0 + i].get_type() == Variant::PACKED_FLOAT32_ARRAY) {
 			lformat |= custom_mask[i];
 			custom_float[i] = p_arrays[RSE::ARRAY_CUSTOM0 + i];
-			int fmt = custom_float[i].size() / varr.size();
+			int64_t fmt = custom_float[i].size() / varr.size();
 			if (fmt == 1) {
 				lformat |= CUSTOM_R_FLOAT << custom_shift[i];
 			} else if (fmt == 2) {
@@ -905,7 +905,7 @@ void SurfaceTool::create_vertex_array_from_arrays(const Array &p_arrays, LocalVe
 
 		for (int j = 0; j < RSE::ARRAY_CUSTOM_COUNT; j++) {
 			if (lformat & custom_mask[j]) {
-				int cc = custom_float[j].size() / varr.size();
+				int64_t cc = custom_float[j].size() / varr.size();
 				for (int k = 0; k < cc; k++) {
 					v.custom[j][k] = custom_float[j][i * cc + k];
 				}
@@ -928,7 +928,7 @@ void SurfaceTool::_create_list_from_arrays(Array arr, LocalVector<Vertex> *r_ver
 	r_index->clear();
 
 	Vector<int> idx = arr[RSE::ARRAY_INDEX];
-	int is = idx.size();
+	int64_t is = idx.size();
 	if (is) {
 		lformat |= RSE::ARRAY_FORMAT_INDEX;
 		const int *iarr = idx.ptr();
@@ -1061,7 +1061,7 @@ struct TangentVertex {
 
 static void _propagate_tangents_or_split(LocalVector<SurfaceTool::Vertex> &r_vertex_array, LocalVector<int> &r_index_array, const float *p_tangents, bool p_split) {
 	// Seed each vertex with one of its corner tangents; the loop below fixes any mismatches.
-	for (size_t i = 0; i < r_index_array.size(); i++) {
+	for (uint32_t i = 0; i < r_index_array.size(); i++) {
 		Vector4 tangent(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
 		r_vertex_array[r_index_array[i]].tangent = Vector4(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
 	}
@@ -1074,7 +1074,7 @@ static void _propagate_tangents_or_split(LocalVector<SurfaceTool::Vertex> &r_ver
 	splits.resize(r_vertex_array.size());
 	memset(splits.ptr(), -1, splits.size() * sizeof(uint32_t)); // ~0u means "no split copy"
 
-	for (size_t i = 0; i < r_index_array.size(); i++) {
+	for (uint32_t i = 0; i < r_index_array.size(); i++) {
 		// Walk the chain of split copies looking for a vertex whose tangent matches.
 		Vector4 tangent(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
 		uint32_t v = r_index_array[i];
@@ -1110,7 +1110,7 @@ void SurfaceTool::generate_tangents(bool p_split) {
 		return;
 	}
 
-	size_t corner_count = index_array.size() > 0 ? index_array.size() : vertex_array.size();
+	uint32_t corner_count = index_array.size() > 0 ? index_array.size() : vertex_array.size();
 	ERR_FAIL_COND(corner_count % 3 != 0);
 
 	// We can't operate on SurfaceTool::Vertex directly because in double-precision builds, vectors use double components
@@ -1118,7 +1118,7 @@ void SurfaceTool::generate_tangents(bool p_split) {
 	LocalVector<TangentVertex> tangent_vertices;
 	tangent_vertices.resize(vertex_array.size());
 
-	for (size_t i = 0; i < vertex_array.size(); i++) {
+	for (uint32_t i = 0; i < vertex_array.size(); i++) {
 		const Vertex &vertex = vertex_array[i];
 		TangentVertex &tangent_vertex = tangent_vertices[i];
 
@@ -1146,7 +1146,7 @@ void SurfaceTool::generate_tangents(bool p_split) {
 	if (index_array.size() > 0) {
 		_propagate_tangents_or_split(vertex_array, index_array, tangents.ptr(), p_split);
 	} else {
-		for (size_t i = 0; i < corner_count; i++) {
+		for (uint32_t i = 0; i < corner_count; i++) {
 			Vector4 tangent(tangents[i * 4 + 0], tangents[i * 4 + 1], tangents[i * 4 + 2], tangents[i * 4 + 3]);
 			vertex_array[i].tangent = tangent;
 		}
@@ -1303,7 +1303,7 @@ Vector<int> SurfaceTool::generate_lod(float p_threshold, int p_target_index_coun
 
 	float error;
 	const int simplify_options = SIMPLIFY_LOCK_BORDER;
-	uint32_t index_count = simplify_func((unsigned int *)lod.ptrw(), (unsigned int *)index_array.ptr(), index_array.size(), vertices.ptr(), vertex_array.size(), sizeof(float) * 3, p_target_index_count, p_threshold, simplify_options, &error);
+	const size_t index_count = simplify_func((unsigned int *)lod.ptrw(), (unsigned int *)index_array.ptr(), index_array.size(), vertices.ptr(), vertex_array.size(), sizeof(float) * 3, p_target_index_count, p_threshold, simplify_options, &error);
 	ERR_FAIL_COND_V(index_count == 0, lod);
 	lod.resize(index_count);
 

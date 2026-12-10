@@ -48,10 +48,10 @@ protected:
 	void _update_exposure();
 
 	bool auto_exposure_enabled = false;
-	float auto_exposure_min = 0.01;
+	float auto_exposure_min = 0.01f;
 	float auto_exposure_max = 64.0;
 	float auto_exposure_speed = 0.5;
-	float auto_exposure_scale = 0.4;
+	float auto_exposure_scale = 0.4f;
 	virtual void _update_auto_exposure() {}
 
 public:
@@ -87,7 +87,7 @@ private:
 	float dof_blur_near_distance = 2.0;
 	float dof_blur_near_transition = 1.0;
 
-	float dof_blur_amount = 0.1;
+	float dof_blur_amount = 0.1f;
 	void _update_dof_blur();
 
 	virtual void _update_auto_exposure() override;
@@ -136,7 +136,7 @@ private:
 	// Camera properties.
 	float frustum_focal_length = 35.0; // In millimeters.
 	float frustum_focus_distance = 10.0; // In Meters.
-	real_t frustum_near = 0.05;
+	real_t frustum_near = real_t(0.05);
 	real_t frustum_far = 4000.0;
 	real_t frustum_fov = 75.0;
 	void _update_frustum();

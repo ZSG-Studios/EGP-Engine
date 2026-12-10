@@ -246,7 +246,7 @@ Array TextLine::get_objects() const {
 Rect2 TextLine::get_object_rect(Variant p_key) const {
 	Vector2 ofs;
 
-	float length = TS->shaped_text_get_width(rid);
+	float length = static_cast<float>(TS->shaped_text_get_width(rid));
 	if (width > 0) {
 		switch (alignment) {
 			case HORIZONTAL_ALIGNMENT_FILL:
@@ -255,9 +255,9 @@ Rect2 TextLine::get_object_rect(Variant p_key) const {
 			case HORIZONTAL_ALIGNMENT_CENTER: {
 				if (length <= width) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-						ofs.x += Math::floor((width - length) / 2.0);
+						ofs.x += Math::floor((width - length) / 2.0f);
 					} else {
-						ofs.y += Math::floor((width - length) / 2.0);
+						ofs.y += Math::floor((width - length) / 2.0f);
 					}
 				} else if (TS->shaped_text_get_inferred_direction(rid) == TextServer::DIRECTION_RTL) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
@@ -277,9 +277,9 @@ Rect2 TextLine::get_object_rect(Variant p_key) const {
 		}
 	}
 	if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-		ofs.y += TS->shaped_text_get_ascent(rid);
+		ofs.y += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 	} else {
-		ofs.x += TS->shaped_text_get_ascent(rid);
+		ofs.x += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 	}
 
 	Rect2 rect = TS->shaped_text_get_object_rect(rid, p_key);
@@ -368,27 +368,27 @@ Size2 TextLine::get_size() const {
 
 float TextLine::get_line_ascent() const {
 	_shape();
-	return TS->shaped_text_get_ascent(rid);
+	return static_cast<float>(TS->shaped_text_get_ascent(rid));
 }
 
 float TextLine::get_line_descent() const {
 	_shape();
-	return TS->shaped_text_get_descent(rid);
+	return static_cast<float>(TS->shaped_text_get_descent(rid));
 }
 
 float TextLine::get_line_width() const {
 	_shape();
-	return TS->shaped_text_get_width(rid);
+	return static_cast<float>(TS->shaped_text_get_width(rid));
 }
 
 float TextLine::get_line_underline_position() const {
 	_shape();
-	return TS->shaped_text_get_underline_position(rid);
+	return static_cast<float>(TS->shaped_text_get_underline_position(rid));
 }
 
 float TextLine::get_line_underline_thickness() const {
 	_shape();
-	return TS->shaped_text_get_underline_thickness(rid);
+	return static_cast<float>(TS->shaped_text_get_underline_thickness(rid));
 }
 
 void TextLine::draw(RID p_canvas, const Vector2 &p_pos, const Color &p_color, float p_oversampling) const {
@@ -396,7 +396,7 @@ void TextLine::draw(RID p_canvas, const Vector2 &p_pos, const Color &p_color, fl
 
 	Vector2 ofs = p_pos;
 
-	float length = TS->shaped_text_get_width(rid);
+	float length = static_cast<float>(TS->shaped_text_get_width(rid));
 	if (width > 0) {
 		switch (alignment) {
 			case HORIZONTAL_ALIGNMENT_FILL:
@@ -405,9 +405,9 @@ void TextLine::draw(RID p_canvas, const Vector2 &p_pos, const Color &p_color, fl
 			case HORIZONTAL_ALIGNMENT_CENTER: {
 				if (length <= width) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-						ofs.x += Math::floor((width - length) / 2.0);
+						ofs.x += Math::floor((width - length) / 2.0f);
 					} else {
-						ofs.y += Math::floor((width - length) / 2.0);
+						ofs.y += Math::floor((width - length) / 2.0f);
 					}
 				} else if (TS->shaped_text_get_inferred_direction(rid) == TextServer::DIRECTION_RTL) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
@@ -429,10 +429,10 @@ void TextLine::draw(RID p_canvas, const Vector2 &p_pos, const Color &p_color, fl
 
 	float clip_l;
 	if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-		ofs.y += TS->shaped_text_get_ascent(rid);
+		ofs.y += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 		clip_l = MAX(0, p_pos.x - ofs.x);
 	} else {
-		ofs.x += TS->shaped_text_get_ascent(rid);
+		ofs.x += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 		clip_l = MAX(0, p_pos.y - ofs.y);
 	}
 	return TS->shaped_text_draw(rid, p_canvas, ofs, clip_l, clip_l + width, p_color, p_oversampling);
@@ -443,7 +443,7 @@ void TextLine::draw_outline(RID p_canvas, const Vector2 &p_pos, int p_outline_si
 
 	Vector2 ofs = p_pos;
 
-	float length = TS->shaped_text_get_width(rid);
+	float length = static_cast<float>(TS->shaped_text_get_width(rid));
 	if (width > 0) {
 		switch (alignment) {
 			case HORIZONTAL_ALIGNMENT_FILL:
@@ -452,9 +452,9 @@ void TextLine::draw_outline(RID p_canvas, const Vector2 &p_pos, int p_outline_si
 			case HORIZONTAL_ALIGNMENT_CENTER: {
 				if (length <= width) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-						ofs.x += Math::floor((width - length) / 2.0);
+						ofs.x += Math::floor((width - length) / 2.0f);
 					} else {
-						ofs.y += Math::floor((width - length) / 2.0);
+						ofs.y += Math::floor((width - length) / 2.0f);
 					}
 				} else if (TS->shaped_text_get_inferred_direction(rid) == TextServer::DIRECTION_RTL) {
 					if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
@@ -476,10 +476,10 @@ void TextLine::draw_outline(RID p_canvas, const Vector2 &p_pos, int p_outline_si
 
 	float clip_l;
 	if (TS->shaped_text_get_orientation(rid) == TextServer::ORIENTATION_HORIZONTAL) {
-		ofs.y += TS->shaped_text_get_ascent(rid);
+		ofs.y += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 		clip_l = MAX(0, p_pos.x - ofs.x);
 	} else {
-		ofs.x += TS->shaped_text_get_ascent(rid);
+		ofs.x += static_cast<real_t>(TS->shaped_text_get_ascent(rid));
 		clip_l = MAX(0, p_pos.y - ofs.y);
 	}
 	return TS->shaped_text_draw_outline(rid, p_canvas, ofs, clip_l, clip_l + width, p_outline_size, p_color, p_oversampling);
@@ -488,7 +488,7 @@ void TextLine::draw_outline(RID p_canvas, const Vector2 &p_pos, int p_outline_si
 int TextLine::hit_test(float p_coords) const {
 	_shape();
 
-	return TS->shaped_text_hit_test_position(rid, p_coords);
+	return static_cast<int>(TS->shaped_text_hit_test_position(rid, p_coords));
 }
 
 TextLine::TextLine(const String &p_text, const Ref<Font> &p_font, int p_font_size, const String &p_language, TextServer::Direction p_direction, TextServer::Orientation p_orientation) {

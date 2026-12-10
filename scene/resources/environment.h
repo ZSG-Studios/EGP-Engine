@@ -116,14 +116,14 @@ private:
 	ToneMapper tone_mapper = TONE_MAPPER_LINEAR;
 	float tonemap_exposure = 1.0;
 	float tonemap_white = 1.0;
-	float tonemap_agx_white = 16.29; // Default to Blender's AgX white.
+	float tonemap_agx_white = 16.29f; // Default to Blender's AgX white.
 	float tonemap_agx_contrast = 1.25; // Default to approximately Blender's AgX contrast.
 	void _update_tonemap();
 
 	// SSR
 	bool ssr_enabled = false;
 	int ssr_max_steps = 64;
-	float ssr_fade_in = 0.15;
+	float ssr_fade_in = 0.15f;
 	float ssr_fade_out = 2.0;
 	float ssr_depth_tolerance = 0.5;
 	void _update_ssr();
@@ -134,8 +134,8 @@ private:
 	float ssao_intensity = 2.0;
 	float ssao_power = 1.5;
 	float ssao_detail = 0.5;
-	float ssao_horizon = 0.06;
-	float ssao_sharpness = 0.98;
+	float ssao_horizon = 0.06f;
+	float ssao_sharpness = 0.98f;
 	float ssao_direct_light_affect = 0.0;
 	float ssao_ao_channel_affect = 0.0;
 	void _update_ssao();
@@ -144,7 +144,7 @@ private:
 	bool ssil_enabled = false;
 	float ssil_radius = 5.0;
 	float ssil_intensity = 1.0;
-	float ssil_sharpness = 0.98;
+	float ssil_sharpness = 0.98f;
 	float ssil_normal_rejection = 1.0;
 
 	void _update_ssil();
@@ -152,23 +152,23 @@ private:
 	// SDFGI
 	bool sdfgi_enabled = false;
 	int sdfgi_cascades = 4;
-	float sdfgi_min_cell_size = 0.2;
+	float sdfgi_min_cell_size = 0.2f;
 	SDFGIYScale sdfgi_y_scale = SDFGI_Y_SCALE_75_PERCENT;
 	bool sdfgi_use_occlusion = false;
 	float sdfgi_bounce_feedback = 0.5;
 	bool sdfgi_read_sky_light = true;
 	float sdfgi_energy = 1.0;
-	float sdfgi_normal_bias = 1.1;
-	float sdfgi_probe_bias = 1.1;
+	float sdfgi_normal_bias = 1.1f;
+	float sdfgi_probe_bias = 1.1f;
 	void _update_sdfgi();
 
 	// Glow
 	bool glow_enabled = false;
 	Vector<float> glow_levels;
 	bool glow_normalize_levels = false;
-	float glow_intensity = 0.3;
+	float glow_intensity = 0.3f;
 	float glow_strength = 1.0;
-	float glow_mix = 0.05;
+	float glow_mix = 0.05f;
 	float glow_bloom = 0.0;
 	GlowBlendMode glow_blend_mode = GLOW_BLEND_MODE_SCREEN;
 	float glow_hdr_bleed_threshold = 1.0;
@@ -181,10 +181,10 @@ private:
 	// Fog
 	bool fog_enabled = false;
 	FogMode fog_mode = FOG_MODE_EXPONENTIAL;
-	Color fog_light_color = Color(0.518, 0.553, 0.608);
+	Color fog_light_color = Color(0.518f, 0.553f, 0.608f);
 	float fog_light_energy = 1.0;
 	float fog_sun_scatter = 0.0;
-	float fog_density = 0.01;
+	float fog_density = 0.01f;
 	float fog_height = 0.0;
 	float fog_height_density = 0.0; //can be negative to invert effect
 	float fog_aerial_perspective = 0.0;
@@ -201,18 +201,18 @@ private:
 
 	// Volumetric Fog
 	bool volumetric_fog_enabled = false;
-	float volumetric_fog_density = 0.05;
+	float volumetric_fog_density = 0.05f;
 	Color volumetric_fog_albedo = Color(1.0, 1.0, 1.0);
 	Color volumetric_fog_emission = Color(0.0, 0.0, 0.0);
 	float volumetric_fog_emission_energy = 1.0;
-	float volumetric_fog_anisotropy = 0.2;
+	float volumetric_fog_anisotropy = 0.2f;
 	float volumetric_fog_length = 64.0;
 	float volumetric_fog_detail_spread = 2.0;
 	float volumetric_fog_gi_inject = 1.0;
 	float volumetric_fog_ambient_inject = 0.0;
 	float volumetric_fog_sky_affect = 1.0;
 	bool volumetric_fog_temporal_reproject = true;
-	float volumetric_fog_temporal_reproject_amount = 0.9;
+	float volumetric_fog_temporal_reproject_amount = 0.9f;
 	void _update_volumetric_fog();
 
 	// Adjustment

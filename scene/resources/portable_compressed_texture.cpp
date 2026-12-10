@@ -59,14 +59,14 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 	}
 
 	const uint8_t *data = p_data.ptr();
-	uint32_t data_size = p_data.size();
+	uint32_t data_size = static_cast<uint32_t>(p_data.size());
 	ERR_FAIL_COND(data_size < 20);
 	compression_mode = CompressionMode(decode_uint16(data));
 	DataFormat data_format = DataFormat(decode_uint16(data + 2));
 	format = Image::Format(decode_uint32(data + 4));
 	uint32_t mipmap_count = decode_uint32(data + 8);
-	size.width = decode_uint32(data + 12);
-	size.height = decode_uint32(data + 16);
+	size.width = static_cast<real_t>(decode_uint32(data + 12));
+	size.height = static_cast<real_t>(decode_uint32(data + 16));
 	mipmaps = mipmap_count > 1;
 
 	data += 20;
@@ -134,7 +134,7 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 
 	image_stored = true;
 	size_override = size;
-	RenderingServer::get_singleton()->texture_set_size_override(texture, size_override.width, size_override.height);
+	RenderingServer::get_singleton()->texture_set_size_override(texture, static_cast<int>(size_override.width), static_cast<int>(size_override.height));
 	alpha_cache.unref();
 
 	if (keep_all_compressed_buffers || keep_compressed_buffer) {
@@ -157,7 +157,7 @@ void PortableCompressedTexture2D::create_from_image(const Ref<Image> &p_image, C
 	Vector<uint8_t> buffer;
 
 	buffer.resize(20);
-	encode_uint16(p_compression_mode, buffer.ptrw());
+	encode_uint16(static_cast<uint16_t>(p_compression_mode), buffer.ptrw());
 	encode_uint16(DATA_FORMAT_UNDEFINED, buffer.ptrw() + 2);
 	encode_uint32(p_image->get_format(), buffer.ptrw() + 4);
 	encode_uint32(p_image->get_mipmap_count() + 1, buffer.ptrw() + 8);
@@ -184,7 +184,7 @@ void PortableCompressedTexture2D::create_from_image(const Ref<Image> &p_image, C
 						encode_uint16(DATA_FORMAT_PNG, buffer.ptrw() + 2);
 					}
 				}
-				int data_len = data.size();
+				uint32_t data_len = static_cast<uint32_t>(data.size());
 				buffer.resize(buffer.size() + 4);
 				encode_uint32(data_len, buffer.ptrw() + buffer.size() - 4);
 				buffer.append_array(data);
@@ -251,11 +251,11 @@ Ref<Image> PortableCompressedTexture2D::get_image() const {
 }
 
 int PortableCompressedTexture2D::get_width() const {
-	return size.width;
+	return static_cast<int>(size.width);
 }
 
 int PortableCompressedTexture2D::get_height() const {
-	return size.height;
+	return static_cast<int>(size.height);
 }
 
 RID PortableCompressedTexture2D::get_rid() const {
@@ -312,8 +312,8 @@ bool PortableCompressedTexture2D::is_pixel_opaque(int p_x, int p_y) const {
 			return true;
 		}
 
-		int x = p_x * aw / size.width;
-		int y = p_y * ah / size.height;
+		int x = static_cast<int>(p_x * aw / size.width);
+		int y = static_cast<int>(p_y * ah / size.height);
 
 		x = CLAMP(x, 0, aw - 1);
 		y = CLAMP(y, 0, ah - 1);
@@ -326,7 +326,7 @@ bool PortableCompressedTexture2D::is_pixel_opaque(int p_x, int p_y) const {
 
 void PortableCompressedTexture2D::set_size_override(const Size2 &p_size) {
 	size_override = p_size;
-	RenderingServer::get_singleton()->texture_set_size_override(texture, size_override.width, size_override.height);
+	RenderingServer::get_singleton()->texture_set_size_override(texture, static_cast<int>(size_override.width), static_cast<int>(size_override.height));
 }
 
 Size2 PortableCompressedTexture2D::get_size_override() const {

@@ -175,7 +175,7 @@ float Environment::get_ambient_light_energy() const {
 void Environment::set_ambient_light_sky_contribution(float p_ratio) {
 	// Sky contribution values outside the [0.0; 1.0] range don't make sense and
 	// can result in negative colors.
-	ambient_sky_contribution = CLAMP(p_ratio, 0.0, 1.0);
+	ambient_sky_contribution = CLAMP(p_ratio, 0.0f, 1.0f);
 	_update_ambient_light();
 }
 
@@ -518,12 +518,12 @@ float Environment::get_sdfgi_max_distance() const {
 }
 
 void Environment::set_sdfgi_cascade0_distance(float p_distance) {
-	sdfgi_min_cell_size = p_distance / 64.0;
+	sdfgi_min_cell_size = p_distance / 64.0f;
 	_update_sdfgi();
 }
 
 float Environment::get_sdfgi_cascade0_distance() const {
-	return sdfgi_min_cell_size * 64.0;
+	return sdfgi_min_cell_size * 64.0f;
 }
 
 void Environment::set_sdfgi_y_scale(SDFGIYScale p_y_scale) {
@@ -782,7 +782,7 @@ bool Environment::is_fog_enabled() const {
 
 void Environment::set_fog_mode(FogMode p_mode) {
 	if (fog_mode != p_mode && p_mode == FogMode::FOG_MODE_EXPONENTIAL) {
-		set_fog_density(0.01);
+		set_fog_density(0.01f);
 	} else {
 		set_fog_density(1.0);
 	}
@@ -984,7 +984,7 @@ float Environment::get_volumetric_fog_length() const {
 	return volumetric_fog_length;
 }
 void Environment::set_volumetric_fog_detail_spread(float p_detail_spread) {
-	p_detail_spread = CLAMP(p_detail_spread, 0.5, 6.0);
+	p_detail_spread = CLAMP(p_detail_spread, 0.5f, 6.0f);
 	volumetric_fog_detail_spread = p_detail_spread;
 	_update_volumetric_fog();
 }
@@ -1641,9 +1641,9 @@ Environment::Environment() {
 
 	glow_levels.resize(7);
 	glow_levels.write[0] = 0.0;
-	glow_levels.write[1] = 0.8;
-	glow_levels.write[2] = 0.4;
-	glow_levels.write[3] = 0.1;
+	glow_levels.write[1] = 0.8f;
+	glow_levels.write[2] = 0.4f;
+	glow_levels.write[3] = 0.1f;
 	glow_levels.write[4] = 0.0;
 	glow_levels.write[5] = 0.0;
 	glow_levels.write[6] = 0.0;

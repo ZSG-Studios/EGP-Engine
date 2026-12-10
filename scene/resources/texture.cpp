@@ -71,7 +71,7 @@ int Texture2D::get_height() const {
 }
 
 Size2 Texture2D::get_size() const {
-	return Size2(get_width(), get_height());
+	return Size2(static_cast<real_t>(get_width()), static_cast<real_t>(get_height()));
 }
 
 bool Texture2D::is_pixel_opaque(int p_x, int p_y) const {
@@ -157,7 +157,7 @@ TypedArray<Image> Texture3D::_get_datai() const {
 	Vector<Ref<Image>> data = get_data();
 
 	TypedArray<Image> ret;
-	ret.resize(data.size());
+	ret.resize(static_cast<int>(data.size()));
 	for (int i = 0; i < data.size(); i++) {
 		ret[i] = data[i];
 	}

@@ -92,7 +92,7 @@ void BitMap::set_bit_rect(const Rect2i &p_rect, bool p_value) {
 }
 
 int BitMap::get_true_bit_count() const {
-	int ds = bitmask.size();
+	int64_t ds = bitmask.size();
 	const uint8_t *d = bitmask.ptr();
 	int c = 0;
 
@@ -343,10 +343,10 @@ Vector<Vector<Vector2>> BitMap::_march_square(const Rect2i &p_rect, const Point2
 		curx += stepx;
 		cury += stepy;
 		if (stepx == prevx && stepy == prevy) {
-			_points.set(points_size - 1, Vector2(curx, cury) - p_rect.position);
+			_points.set(points_size - 1, Vector2(static_cast<real_t>(curx), static_cast<real_t>(cury)) - p_rect.position);
 		} else {
 			_points.resize(MAX(points_size + 1, _points.size()));
-			_points.set(points_size, Vector2(curx, cury) - p_rect.position);
+			_points.set(points_size, Vector2(static_cast<real_t>(curx), static_cast<real_t>(cury)) - p_rect.position);
 			points_size++;
 		}
 
@@ -377,7 +377,7 @@ static float perpendicular_distance(const Vector2 &i, const Vector2 &start, cons
 	} else {
 		slope = (end.y - start.y) / (end.x - start.x);
 		intercept = start.y - (slope * start.x);
-		res = Math::abs(slope * i.x - i.y + intercept) / Math::sqrt(Math::pow(slope, 2.0f) + 1.0);
+		res = Math::abs(slope * i.x - i.y + intercept) / Math::sqrt(Math::pow(slope, 2.0f) + 1.0f);
 	}
 	return res;
 }
@@ -410,7 +410,7 @@ static Vector<Vector2> rdp(const Vector<Vector2> &v, float optimization) {
 		Vector<Vector2> r1 = rdp(left, optimization);
 		Vector<Vector2> r2 = rdp(right, optimization);
 
-		int middle = r1.size();
+		int64_t middle = r1.size();
 		r1.resize(r1.size() + r2.size());
 		for (int i = 0; i < r2.size(); i++) {
 			r1.write[middle + i] = r2[i];
@@ -425,7 +425,7 @@ static Vector<Vector2> rdp(const Vector<Vector2> &v, float optimization) {
 }
 
 static Vector<Vector2> reduce(const Vector<Vector2> &points, const Rect2i &rect, float epsilon) {
-	int size = points.size();
+	int64_t size = points.size();
 	// If there are less than 3 points, then we have nothing.
 	ERR_FAIL_COND_V(size < 3, Vector<Vector2>());
 	// If there are less than 9 points (but more than 3), then we don't need to reduce it.
@@ -433,8 +433,8 @@ static Vector<Vector2> reduce(const Vector<Vector2> &points, const Rect2i &rect,
 		return points;
 	}
 
-	float maxEp = MIN(rect.size.width, rect.size.height);
-	float ep = CLAMP(epsilon, 0.0, maxEp / 2);
+	float maxEp = static_cast<float>(MIN(rect.size.width, rect.size.height));
+	float ep = CLAMP(epsilon, 0.0f, maxEp / 2);
 	Vector<Vector2> result = rdp(points, ep);
 
 	Vector2 last = result[result.size() - 1];
@@ -588,7 +588,7 @@ void BitMap::grow_mask(int p_pixels, const Rect2i &p_rect) {
 						}
 					}
 
-					float d = Point2(j, i).distance_squared_to(Point2(x, y)) - CMP_EPSILON2;
+					float d = static_cast<float>(Point2(static_cast<real_t>(j), static_cast<real_t>(i)).distance_squared_to(Point2(static_cast<real_t>(x), static_cast<real_t>(y))) - CMP_EPSILON2);
 					if (d > pixels2) {
 						continue;
 					}
@@ -620,7 +620,7 @@ TypedArray<PackedVector2Array> BitMap::_opaque_to_polygons_bind(const Rect2i &p_
 	// Convert result to bindable types.
 
 	TypedArray<PackedVector2Array> result_array;
-	result_array.resize(result.size());
+	result_array.resize(static_cast<int>(result.size()));
 	for (int i = 0; i < result.size(); i++) {
 		const Vector<Vector2> &polygon = result[i];
 
@@ -657,7 +657,7 @@ void BitMap::resize(const Size2i &p_new_size) {
 	float scale_y = ((float)height / p_new_size.height);
 	for (int x = 0; x < lw; x++) {
 		for (int y = 0; y < lh; y++) {
-			bool new_bit = get_bit(x * scale_x, y * scale_y);
+			bool new_bit = get_bit(static_cast<int>(x * scale_x), static_cast<int>(y * scale_y));
 			new_bitmap->set_bit(x, y, new_bit);
 		}
 	}

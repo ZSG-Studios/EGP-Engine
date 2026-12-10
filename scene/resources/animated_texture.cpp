@@ -51,7 +51,7 @@ void AnimatedTexture::_update_proxy() {
 
 	time += delta;
 
-	float speed = speed_scale == 0 ? 0 : std::abs(1.0 / speed_scale);
+	float speed = speed_scale == 0 ? 0 : std::abs(1.0f / speed_scale);
 
 	int iter_max = frame_count;
 	while (iter_max && !pause) {
@@ -233,7 +233,7 @@ bool AnimatedTexture::is_pixel_opaque(int p_x, int p_y) const {
 void AnimatedTexture::_validate_property(PropertyInfo &p_property) const {
 	String prop = p_property.name;
 	if (prop.begins_with("frame_")) {
-		int frame = prop.get_slicec('/', 0).get_slicec('_', 1).to_int();
+		int64_t frame = prop.get_slicec('/', 0).get_slicec('_', 1).to_int();
 		if (frame >= frame_count) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 		}

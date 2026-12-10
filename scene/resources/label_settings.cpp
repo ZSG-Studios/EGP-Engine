@@ -252,7 +252,7 @@ Vector<LabelSettings::StackedOutlineData> LabelSettings::get_stacked_outline_dat
 }
 
 int LabelSettings::get_stacked_outline_count() const {
-	return stacked_outline_data.size();
+	return static_cast<int>(stacked_outline_data.size());
 }
 
 void LabelSettings::set_stacked_outline_count(int p_count) {
@@ -266,7 +266,7 @@ void LabelSettings::set_stacked_outline_count(int p_count) {
 
 void LabelSettings::add_stacked_outline(int p_index) {
 	if (p_index < 0) {
-		p_index = stacked_outline_data.size();
+		p_index = static_cast<int>(stacked_outline_data.size());
 	}
 	ERR_FAIL_INDEX(p_index, stacked_outline_data.size() + 1);
 	stacked_outline_data.insert(p_index, StackedOutlineData());
@@ -321,7 +321,7 @@ Vector<LabelSettings::StackedShadowData> LabelSettings::get_stacked_shadow_data(
 }
 
 int LabelSettings::get_stacked_shadow_count() const {
-	return stacked_shadow_data.size();
+	return static_cast<int>(stacked_shadow_data.size());
 }
 
 void LabelSettings::set_stacked_shadow_count(int p_count) {
@@ -335,7 +335,7 @@ void LabelSettings::set_stacked_shadow_count(int p_count) {
 
 void LabelSettings::add_stacked_shadow(int p_index) {
 	if (p_index < 0) {
-		p_index = stacked_shadow_data.size();
+		p_index = static_cast<int>(stacked_shadow_data.size());
 	}
 	ERR_FAIL_INDEX(p_index, stacked_shadow_data.size() + 1);
 	stacked_shadow_data.insert(p_index, StackedShadowData());

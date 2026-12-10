@@ -40,7 +40,7 @@ int AtlasTexture::get_width() const {
 		}
 		return 1;
 	} else {
-		return rounded_region.size.width + margin.size.width;
+		return static_cast<int>(rounded_region.size.width + margin.size.width);
 	}
 }
 
@@ -51,7 +51,7 @@ int AtlasTexture::get_height() const {
 		}
 		return 1;
 	} else {
-		return rounded_region.size.height + margin.size.height;
+		return static_cast<int>(rounded_region.size.height + margin.size.height);
 	}
 }
 
@@ -130,10 +130,10 @@ Rect2 AtlasTexture::_get_region_rect() const {
 	Rect2 rc = rounded_region;
 	if (atlas.is_valid()) {
 		if (rc.size.width == 0) {
-			rc.size.width = atlas->get_width();
+			rc.size.width = static_cast<real_t>(atlas->get_width());
 		}
 		if (rc.size.height == 0) {
-			rc.size.height = atlas->get_height();
+			rc.size.height = static_cast<real_t>(atlas->get_height());
 		}
 	}
 	return rc;
@@ -171,7 +171,7 @@ void AtlasTexture::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool, const
 		return;
 	}
 
-	Rect2 src_rect = Rect2(0, 0, get_width(), get_height());
+	Rect2 src_rect = Rect2(0, 0, static_cast<real_t>(get_width()), static_cast<real_t>(get_height()));
 
 	Rect2 dr;
 	Rect2 src_c;
@@ -231,8 +231,8 @@ bool AtlasTexture::is_pixel_opaque(int p_x, int p_y) const {
 		return true;
 	}
 
-	int x = p_x + rounded_region.position.x - margin.position.x;
-	int y = p_y + rounded_region.position.y - margin.position.y;
+	int x = static_cast<int>(p_x + rounded_region.position.x - margin.position.x);
+	int y = static_cast<int>(p_y + rounded_region.position.y - margin.position.y);
 
 	// Margin edge may outside of atlas.
 	if (x < 0 || x >= atlas->get_width()) {

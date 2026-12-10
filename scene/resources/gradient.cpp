@@ -145,7 +145,7 @@ Gradient::ColorSpace Gradient::get_interpolation_color_space() {
 }
 
 void Gradient::set_offsets(const Vector<float> &p_offsets) {
-	points.resize(p_offsets.size());
+	points.resize(static_cast<uint32_t>(p_offsets.size()));
 	for (uint32_t i = 0; i < points.size(); i++) {
 		points[i].offset = p_offsets[i];
 	}
@@ -157,7 +157,7 @@ void Gradient::set_colors(const Vector<Color> &p_colors) {
 	if (points.size() < p_colors.size()) {
 		is_sorted = false;
 	}
-	points.resize(p_colors.size());
+	points.resize(static_cast<uint32_t>(p_colors.size()));
 	for (uint32_t i = 0; i < points.size(); i++) {
 		points[i].color = p_colors[i];
 	}
@@ -183,7 +183,7 @@ void Gradient::remove_point(int p_index) {
 
 void Gradient::reverse() {
 	for (uint32_t i = 0; i < points.size(); i++) {
-		points[i].offset = 1.0 - points[i].offset;
+		points[i].offset = 1.0f - points[i].offset;
 	}
 
 	is_sorted = false;

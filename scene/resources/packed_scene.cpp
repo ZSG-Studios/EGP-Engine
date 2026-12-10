@@ -240,17 +240,17 @@ Node *SceneState::_instantiate(GenEditState p_edit_state, LocalVector<DeferredNo
 		p_name = ret_nodes[p_id & FLAG_MASK]; \
 	}
 
-	int nc = nodes.size();
+	int64_t nc = nodes.size();
 	ERR_FAIL_COND_V_MSG(nc == 0, nullptr, vformat("Failed to instantiate scene state of \"%s\", node count is 0. Make sure the PackedScene resource is valid.", path));
 
 	const StringName *snames = nullptr;
-	int sname_count = names.size();
+	int64_t sname_count = names.size();
 	if (sname_count) {
 		snames = &names[0];
 	}
 
 	const Variant *props = nullptr;
-	int prop_count = variants.size();
+	int64_t prop_count = variants.size();
 	if (prop_count) {
 		props = &variants[0];
 	}
@@ -435,7 +435,7 @@ Node *SceneState::_instantiate(GenEditState p_edit_state, LocalVector<DeferredNo
 			// if found all is good, otherwise ignore
 
 			//properties
-			int nprop_count = n.properties.size();
+			int64_t nprop_count = n.properties.size();
 			if (nprop_count) {
 				const NodeData::Property *nprops = &n.properties[0];
 
@@ -732,7 +732,7 @@ Node *SceneState::_instantiate(GenEditState p_edit_state, LocalVector<DeferredNo
 
 	//do connections
 
-	int cc = connections.size();
+	int64_t cc = connections.size();
 	const ConnectionData *cdata = connections.ptr();
 
 	for (int i = 0; i < cc; i++) {
@@ -1157,7 +1157,7 @@ Error SceneState::_parse_node(Node *p_owner, Node *p_node, int p_parent_idx, Has
 	save_node = save_node || (p_node->get_owner() == p_owner && instantiated_by_owner); //part of scene and not instanced
 	bool save_data = nd.properties.size() || nd.groups.size(); // some local properties or groups exist
 
-	int idx = nodes.size();
+	int idx = static_cast<int>(nodes.size());
 	int parent_node = NO_PARENT_SAVED;
 
 	if (save_node || save_data) {
@@ -1187,7 +1187,7 @@ Error SceneState::_parse_node(Node *p_owner, Node *p_node, int p_parent_idx, Has
 			// to expect them to be resolved.
 
 			while (true) {
-				uint32_t data = ResourceUID::get_singleton()->create_id();
+				uint32_t data = static_cast<uint32_t>(ResourceUID::get_singleton()->create_id());
 				unique_scene_id = data & 0x7FFFFFFF; // keep positive.
 
 				if (unique_scene_id == Node::UNIQUE_SCENE_ID_UNASSIGNED) {
@@ -1580,7 +1580,7 @@ int SceneState::find_node_by_path(const NodePath &p_node) const {
 			if (idx != -1) {
 				int rkey = _find_base_scene_node_remap_key(idx);
 				if (rkey == -1) {
-					rkey = nodes.size() + base_scene_node_remap.size();
+					rkey = static_cast<int>(nodes.size() + base_scene_node_remap.size());
 					base_scene_node_remap[rkey] = idx;
 				}
 				return rkey;
@@ -1621,7 +1621,7 @@ Variant SceneState::get_property_value(int p_node, const StringName &p_property,
 
 	if (p_node < nodes.size()) {
 		// Find in built-in nodes.
-		int pc = nodes[p_node].properties.size();
+		int64_t pc = nodes[p_node].properties.size();
 		const StringName *namep = names.ptr();
 
 		const NodeData::Property *p = nodes[p_node].properties.ptr();
@@ -1757,7 +1757,7 @@ void SceneState::set_bundled_scene(const Dictionary &p_dictionary) {
 
 	Vector<String> snames = p_dictionary["names"];
 	if (snames.size()) {
-		int namecount = snames.size();
+		int64_t namecount = snames.size();
 		names.resize(namecount);
 		const String *r = snames.ptr();
 		for (int i = 0; i < names.size(); i++) {
@@ -1897,12 +1897,12 @@ Dictionary SceneState::get_bundled_scene() const {
 		}
 		rnodes.push_back(name_index);
 		rnodes.push_back(nd.instance);
-		rnodes.push_back(nd.properties.size());
+		rnodes.push_back(static_cast<int>(nd.properties.size()));
 		for (int j = 0; j < nd.properties.size(); j++) {
 			rnodes.push_back(nd.properties[j].name);
 			rnodes.push_back(nd.properties[j].value);
 		}
-		rnodes.push_back(nd.groups.size());
+		rnodes.push_back(static_cast<int>(nd.groups.size()));
 		for (int j = 0; j < nd.groups.size(); j++) {
 			rnodes.push_back(nd.groups[j]);
 		}
@@ -1921,7 +1921,7 @@ Dictionary SceneState::get_bundled_scene() const {
 		rconns.push_back(cd.signal);
 		rconns.push_back(cd.method);
 		rconns.push_back(cd.flags);
-		rconns.push_back(cd.binds.size());
+		rconns.push_back(static_cast<int>(cd.binds.size()));
 		for (int j = 0; j < cd.binds.size(); j++) {
 			rconns.push_back(cd.binds[j]);
 		}
@@ -1931,21 +1931,21 @@ Dictionary SceneState::get_bundled_scene() const {
 	d["conns"] = rconns;
 
 	Array rnode_paths;
-	rnode_paths.resize(node_paths.size());
+	rnode_paths.resize(static_cast<int>(node_paths.size()));
 	for (int i = 0; i < node_paths.size(); i++) {
 		rnode_paths[i] = node_paths[i];
 	}
 	d["node_paths"] = rnode_paths;
 
 	Array rid_paths;
-	rid_paths.resize(id_paths.size());
+	rid_paths.resize(static_cast<int>(id_paths.size()));
 	for (int i = 0; i < id_paths.size(); i++) {
 		rid_paths[i] = id_paths[i];
 	}
 	d["id_paths"] = rid_paths;
 
 	Array reditable_instances;
-	reditable_instances.resize(editable_instances.size());
+	reditable_instances.resize(static_cast<int>(editable_instances.size()));
 	for (int i = 0; i < editable_instances.size(); i++) {
 		reditable_instances[i] = editable_instances[i];
 	}
@@ -1960,7 +1960,7 @@ Dictionary SceneState::get_bundled_scene() const {
 }
 
 int SceneState::get_node_count() const {
-	return nodes.size();
+	return static_cast<int>(nodes.size());
 }
 
 StringName SceneState::get_node_type(int p_idx) const {
@@ -2037,7 +2037,7 @@ Node *SceneState::_recover_node_path_index(Node *p_base, int p_idx) const {
 	Vector<StringName> full_path;
 	const SceneState *ss = this;
 	for (int i = 0; i < id_path.size(); i++) {
-		int idx = ss->ids.find(id_path[i]);
+		int idx = static_cast<int>(ss->ids.find(id_path[i]));
 		if (idx == -1) {
 			// Not found, but may belong to a base scene, so search.
 			while (ss && idx == -1 && ss->base_scene_idx >= 0) {
@@ -2050,7 +2050,7 @@ Node *SceneState::_recover_node_path_index(Node *p_base, int p_idx) const {
 					return nullptr;
 				}
 				ss = ssd.ptr();
-				idx = ss->ids.find(id_path[i]);
+				idx = static_cast<int>(ss->ids.find(id_path[i]));
 				if (idx != -1) {
 					break;
 				}
@@ -2183,7 +2183,7 @@ PackedInt32Array SceneState::get_node_owner_id_path(int p_idx) const {
 
 int SceneState::get_node_property_count(int p_idx) const {
 	ERR_FAIL_INDEX_V(p_idx, nodes.size(), -1);
-	return nodes[p_idx].properties.size();
+	return static_cast<int>(nodes[p_idx].properties.size());
 }
 
 StringName SceneState::get_node_property_name(int p_idx, int p_prop) const {
@@ -2236,7 +2236,7 @@ NodePath SceneState::get_node_owner_path(int p_idx) const {
 }
 
 int SceneState::get_connection_count() const {
-	return connections.size();
+	return static_cast<int>(connections.size());
 }
 
 NodePath SceneState::get_connection_source(int p_idx) const {
@@ -2376,18 +2376,18 @@ Vector<Ref<Resource>> SceneState::get_sub_resources() {
 
 int SceneState::add_name(const StringName &p_name) {
 	names.push_back(p_name);
-	return names.size() - 1;
+	return static_cast<int>(names.size() - 1);
 }
 
 int SceneState::add_value(const Variant &p_value) {
 	variants.push_back(p_value);
-	return variants.size() - 1;
+	return static_cast<int>(variants.size() - 1);
 }
 
 int SceneState::add_node_path(const NodePath &p_path, const PackedInt32Array &p_uid_path) {
 	node_paths.push_back(p_path);
 	id_paths.push_back(p_uid_path);
-	return (node_paths.size() - 1) | FLAG_ID_IS_PATH;
+	return static_cast<int>(node_paths.size() - 1) | FLAG_ID_IS_PATH;
 }
 
 int SceneState::add_node(int p_parent, int p_owner, int p_type, int p_name, int p_instance, int p_index, int32_t p_unique_id) {
@@ -2403,7 +2403,7 @@ int SceneState::add_node(int p_parent, int p_owner, int p_type, int p_name, int 
 
 	ids.push_back(p_unique_id);
 
-	return nodes.size() - 1;
+	return static_cast<int>(nodes.size() - 1);
 }
 
 void SceneState::add_node_property(int p_node, int p_name, int p_value, bool p_deferred_node_path) {

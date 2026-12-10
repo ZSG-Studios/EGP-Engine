@@ -306,10 +306,10 @@ float GradientTexture2D::_get_gradient_offset_at(int x, int y) const {
 		ofs = MAX(Math::abs(pos.x - fill_from.x), Math::abs(pos.y - fill_from.y)) / MAX(Math::abs(fill_to.x - fill_from.x), Math::abs(fill_to.y - fill_from.y));
 	} else if (fill == Fill::FILL_CONIC) {
 		float rel_angle = (fill_to - fill_from).angle_to(pos - fill_from);
-		ofs = Math::fposmod((double)rel_angle, Math::TAU) / Math::TAU;
+		ofs = static_cast<float>(Math::fposmod(static_cast<double>(rel_angle), Math::TAU) / Math::TAU);
 	}
 	if (repeat == Repeat::REPEAT_NONE) {
-		ofs = CLAMP(ofs, 0.0, 1.0);
+		ofs = CLAMP(ofs, 0.0f, 1.0f);
 	} else if (repeat == Repeat::REPEAT) {
 		ofs = Math::fmod(ofs, 1.0f);
 		if (ofs < 0) {
@@ -319,7 +319,7 @@ float GradientTexture2D::_get_gradient_offset_at(int x, int y) const {
 		ofs = Math::abs(ofs);
 		ofs = Math::fmod(ofs, 2.0f);
 		if (ofs > 1.0) {
-			ofs = 2.0 - ofs;
+			ofs = 2.0f - ofs;
 		}
 	}
 	return ofs;

@@ -38,10 +38,10 @@ float StyleBoxLine::get_style_margin(Side p_side) const {
 
 	if (vertical) {
 		if (p_side == SIDE_LEFT || p_side == SIDE_RIGHT) {
-			return thickness / 2.0;
+			return thickness / 2.0f;
 		}
 	} else if (p_side == SIDE_TOP || p_side == SIDE_BOTTOM) {
-		return thickness / 2.0;
+		return thickness / 2.0f;
 	}
 
 	return 0;
@@ -97,12 +97,12 @@ void StyleBoxLine::draw(RID p_canvas_item, const Rect2 &p_rect) const {
 	Rect2i r = p_rect;
 
 	if (vertical) {
-		r.position.y -= grow_begin;
-		r.size.y += (grow_begin + grow_end);
+		r.position.y = static_cast<int32_t>(r.position.y - grow_begin);
+		r.size.y = static_cast<int32_t>(r.size.y + (grow_begin + grow_end));
 		r.size.x = thickness;
 	} else {
-		r.position.x -= grow_begin;
-		r.size.x += (grow_begin + grow_end);
+		r.position.x = static_cast<int32_t>(r.position.x - grow_begin);
+		r.size.x = static_cast<int32_t>(r.size.x + (grow_begin + grow_end));
 		r.size.y = thickness;
 	}
 

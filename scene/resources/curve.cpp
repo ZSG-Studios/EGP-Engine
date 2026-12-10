@@ -314,8 +314,8 @@ void Curve::update_auto_tangents(int p_index) {
 	}
 }
 
-#define MIN_X_RANGE 0.01
-#define MIN_Y_RANGE 0.01
+#define MIN_X_RANGE real_t(0.01)
+#define MIN_Y_RANGE real_t(0.01)
 
 Array Curve::get_limits() const {
 	Array output;
@@ -572,7 +572,7 @@ real_t Curve::sample_baked(real_t p_offset) const {
 
 	// Get interpolation index.
 	real_t fi = (p_offset - _min_domain) / get_domain_range() * (_baked_cache.size() - 1);
-	int i = Math::floor(fi);
+	int64_t i = static_cast<int64_t>(Math::floor(fi));
 	if (i < 0) {
 		i = 0;
 		fi = 0;
@@ -785,7 +785,7 @@ Vector2 Curve2D::samplef(real_t p_findex) const {
 	if (p_findex < 0) {
 		p_findex = 0;
 	} else if (p_findex >= points.size()) {
-		p_findex = points.size();
+		p_findex = static_cast<real_t>(points.size());
 	}
 
 	return sample((int)p_findex, Math::fmod(p_findex, (real_t)1.0));
@@ -797,7 +797,7 @@ void Curve2D::mark_dirty() {
 }
 
 void Curve2D::_bake_segment2d(RBMap<real_t, Vector2> &r_bake, real_t p_begin, real_t p_end, const Vector2 &p_a, const Vector2 &p_out, const Vector2 &p_b, const Vector2 &p_in, int p_depth, int p_max_depth, real_t p_tol) const {
-	real_t mp = p_begin + (p_end - p_begin) * 0.5;
+	real_t mp = p_begin + (p_end - p_begin) * real_t(0.5);
 	Vector2 beg = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_begin);
 	Vector2 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 	Vector2 end = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_end);
@@ -823,7 +823,7 @@ void Curve2D::_bake_segment2d_even_length(RBMap<real_t, Vector2> &r_bake, real_t
 	real_t length = beg.distance_to(end);
 
 	if (length > p_length && p_depth < p_max_depth) {
-		real_t mp = (p_begin + p_end) * 0.5;
+		real_t mp = (p_begin + p_end) * real_t(0.5);
 		Vector2 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 		r_bake[mp] = mid;
 
@@ -880,7 +880,7 @@ void Curve2D::_bake() const {
 		baked_dist_cache.resize(1);
 		baked_dist_cache.set(0, 0.0);
 		baked_forward_vector_cache.resize(1);
-		baked_forward_vector_cache.set(0, Vector2(0.0, 0.1));
+		baked_forward_vector_cache.set(0, Vector2(0.0, real_t(0.1)));
 
 		return;
 	}
@@ -944,7 +944,7 @@ Curve2D::Interval Curve2D::_find_interval(real_t p_offset) const {
 	};
 	ERR_FAIL_COND_V_MSG(baked_cache_dirty, interval, "Backed cache is dirty");
 
-	int pc = baked_point_cache.size();
+	int pc = static_cast<int>(baked_point_cache.size());
 	ERR_FAIL_COND_V_MSG(pc < 2, interval, "Less than two points in cache");
 
 	int start = 0;
@@ -985,7 +985,7 @@ Vector2 Curve2D::_sample_baked(Interval p_interval, bool p_cubic) const {
 	real_t frac = p_interval.frac;
 
 	const Vector2 *r = baked_point_cache.ptr();
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 
 	if (p_cubic) {
 		Vector2 pre = idx > 0 ? r[idx - 1] : r[idx];
@@ -1022,14 +1022,14 @@ Vector2 Curve2D::sample_baked(real_t p_offset, bool p_cubic) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, Vector2(), "No points in Curve2D.");
 
 	if (pc == 1) {
 		return baked_point_cache[0];
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	Curve2D::Interval interval = _find_interval(p_offset);
 	return _sample_baked(interval, p_cubic);
@@ -1044,7 +1044,7 @@ Transform2D Curve2D::sample_baked_with_rotation(real_t p_offset, bool p_cubic) c
 	}
 
 	// Validate: Curve may not have baked points.
-	const int point_count = baked_point_cache.size();
+	const int64_t point_count = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(point_count == 0, Transform2D(), "No points in Curve3D.");
 
 	if (point_count == 1) {
@@ -1053,7 +1053,7 @@ Transform2D Curve2D::sample_baked_with_rotation(real_t p_offset, bool p_cubic) c
 		ERR_FAIL_V_MSG(t, "Only 1 point in Curve2D.");
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	// 0. Find interval for all sampling steps.
 	Curve2D::Interval interval = _find_interval(p_offset);
@@ -1097,7 +1097,7 @@ Vector2 Curve2D::get_closest_point(const Vector2 &p_to_point) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, Vector2(), "No points in Curve2D.");
 
 	if (pc == 1) {
@@ -1136,7 +1136,7 @@ real_t Curve2D::get_closest_offset(const Vector2 &p_to_point) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, 0.0f, "No points in Curve2D.");
 
 	if (pc == 1) {
@@ -1192,10 +1192,11 @@ void Curve2D::_set_data(const Dictionary &p_data) {
 	ERR_FAIL_COND(!p_data.has("points"));
 
 	PackedVector2Array rp = p_data["points"];
-	int pc = rp.size();
+	const int64_t pc = rp.size();
 	ERR_FAIL_COND(pc % 3 != 0);
-	int old_size = points.size();
-	int new_size = pc / 3;
+	ERR_FAIL_COND(pc / 3 > UINT32_MAX);
+	uint32_t old_size = points.size();
+	uint32_t new_size = static_cast<uint32_t>(pc / 3);
 	if (old_size != new_size) {
 		points.resize(new_size);
 	}
@@ -1503,7 +1504,7 @@ Vector3 Curve3D::samplef(real_t p_findex) const {
 	if (p_findex < 0) {
 		p_findex = 0;
 	} else if (p_findex >= points.size()) {
-		p_findex = points.size();
+		p_findex = static_cast<real_t>(points.size());
 	}
 
 	return sample((int)p_findex, Math::fmod(p_findex, (real_t)1.0));
@@ -1515,7 +1516,7 @@ void Curve3D::mark_dirty() {
 }
 
 void Curve3D::_bake_segment3d(RBMap<real_t, Vector3> &r_bake, real_t p_begin, real_t p_end, const Vector3 &p_a, const Vector3 &p_out, const Vector3 &p_b, const Vector3 &p_in, int p_depth, int p_max_depth, real_t p_tol) const {
-	real_t mp = p_begin + (p_end - p_begin) * 0.5;
+	real_t mp = p_begin + (p_end - p_begin) * real_t(0.5);
 	Vector3 beg = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_begin);
 	Vector3 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 	Vector3 end = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_end);
@@ -1540,7 +1541,7 @@ void Curve3D::_bake_segment3d_even_length(RBMap<real_t, Vector3> &r_bake, real_t
 	real_t length = beg.distance_to(end);
 
 	if (length > p_length && p_depth < p_max_depth) {
-		real_t mp = (p_begin + p_end) * 0.5;
+		real_t mp = (p_begin + p_end) * real_t(0.5);
 		Vector3 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 		r_bake[mp] = mid;
 
@@ -1702,7 +1703,7 @@ void Curve3D::_bake() const {
 	// See Dougan, Carl. "The parallel transport frame." Game Programming Gems 2 (2001): 215-219.
 	// for an example discussing about why not the Frenet frame.
 	{
-		int point_count = baked_point_cache.size();
+		int64_t point_count = baked_point_cache.size();
 
 		baked_up_vector_cache.resize(point_count);
 		Vector3 *up_write = baked_up_vector_cache.ptrw();
@@ -1791,7 +1792,7 @@ Curve3D::Interval Curve3D::_find_interval(real_t p_offset) const {
 	};
 	ERR_FAIL_COND_V_MSG(baked_cache_dirty, interval, "Backed cache is dirty");
 
-	int pc = baked_point_cache.size();
+	int pc = static_cast<int>(baked_point_cache.size());
 	ERR_FAIL_COND_V_MSG(pc < 2, interval, "Less than two points in cache");
 
 	int start = 0;
@@ -1832,7 +1833,7 @@ Vector3 Curve3D::_sample_baked(Interval p_interval, bool p_cubic) const {
 	real_t frac = p_interval.frac;
 
 	const Vector3 *r = baked_point_cache.ptr();
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 
 	if (p_cubic) {
 		Vector3 pre = idx > 0 ? r[idx - 1] : r[idx];
@@ -1908,7 +1909,7 @@ Basis Curve3D::get_point_baked_posture(int p_index, bool p_apply_tilt) const {
 	// Assuming that p_idx is valid.
 	ERR_FAIL_INDEX_V_MSG(p_index, points_in_cache.size(), Basis(), "Invalid control point index");
 
-	int baked_idx = points_in_cache[p_index];
+	int baked_idx = static_cast<int>(points_in_cache[p_index]);
 	Basis frame = _compose_posture(baked_idx);
 
 	if (!p_apply_tilt) {
@@ -1933,14 +1934,14 @@ Vector3 Curve3D::sample_baked(real_t p_offset, bool p_cubic) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, Vector3(), "No points in Curve3D.");
 
 	if (pc == 1) {
 		return baked_point_cache[0];
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	Curve3D::Interval interval = _find_interval(p_offset);
 	return _sample_baked(interval, p_cubic);
@@ -1955,7 +1956,7 @@ Transform3D Curve3D::sample_baked_with_rotation(real_t p_offset, bool p_cubic, b
 	}
 
 	// Validate: Curve may not have baked points.
-	const int point_count = baked_point_cache.size();
+	const int64_t point_count = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(point_count == 0, Transform3D(), "No points in Curve3D.");
 
 	if (point_count == 1) {
@@ -1964,7 +1965,7 @@ Transform3D Curve3D::sample_baked_with_rotation(real_t p_offset, bool p_cubic, b
 		ERR_FAIL_V_MSG(t, "Only 1 point in Curve3D.");
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	// 0. Find interval for all sampling steps.
 	Curve3D::Interval interval = _find_interval(p_offset);
@@ -1987,14 +1988,14 @@ real_t Curve3D::sample_baked_tilt(real_t p_offset) const {
 	}
 
 	// Validate: Curve may not have baked tilts.
-	int pc = baked_tilt_cache.size();
+	int64_t pc = baked_tilt_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, 0, "No tilts in Curve3D.");
 
 	if (pc == 1) {
 		return baked_tilt_cache.get(0);
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	Curve3D::Interval interval = _find_interval(p_offset);
 	return _sample_baked_tilt(interval);
@@ -2011,12 +2012,12 @@ Vector3 Curve3D::sample_baked_up_vector(real_t p_offset, bool p_apply_tilt) cons
 	// Validate: Curve may not have baked up vectors.
 	ERR_FAIL_COND_V_MSG(!up_vector_enabled, Vector3(0, 1, 0), "No up vectors in Curve3D.");
 
-	int count = baked_up_vector_cache.size();
+	int64_t count = baked_up_vector_cache.size();
 	if (count == 1) {
 		return baked_up_vector_cache.get(0);
 	}
 
-	p_offset = CLAMP(p_offset, 0.0, get_baked_length()); // PathFollower implement wrapping logic.
+	p_offset = CLAMP(p_offset, real_t(0.0), get_baked_length()); // PathFollower implement wrapping logic.
 
 	Curve3D::Interval interval = _find_interval(p_offset);
 	return _sample_posture(interval, p_apply_tilt).get_column(1);
@@ -2062,7 +2063,7 @@ Vector3 Curve3D::get_closest_point(const Vector3 &p_to_point) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, Vector3(), "No points in Curve3D.");
 
 	if (pc == 1) {
@@ -2105,7 +2106,7 @@ real_t Curve3D::get_closest_offset(const Vector3 &p_to_point) const {
 	}
 
 	// Validate: Curve may not have baked points.
-	int pc = baked_point_cache.size();
+	int64_t pc = baked_point_cache.size();
 	ERR_FAIL_COND_V_MSG(pc == 0, 0.0f, "No points in Curve3D.");
 
 	if (pc == 1) {
@@ -2199,10 +2200,11 @@ void Curve3D::_set_data(const Dictionary &p_data) {
 	ERR_FAIL_COND(!p_data.has("tilts"));
 
 	PackedVector3Array rp = p_data["points"];
-	int pc = rp.size();
+	const int64_t pc = rp.size();
 	ERR_FAIL_COND(pc % 3 != 0);
-	int old_size = points.size();
-	int new_size = pc / 3;
+	ERR_FAIL_COND(pc / 3 > UINT32_MAX);
+	uint32_t old_size = points.size();
+	uint32_t new_size = static_cast<uint32_t>(pc / 3);
 	if (old_size != new_size) {
 		points.resize(new_size);
 	}

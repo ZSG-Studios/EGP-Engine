@@ -228,7 +228,7 @@ void CompressedTexture2D::draw(RID p_canvas_item, const Point2 &p_pos, const Col
 	if ((w | h) == 0) {
 		return;
 	}
-	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(w, h)), texture, false, p_modulate, p_transpose);
+	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(static_cast<real_t>(w), static_cast<real_t>(h))), texture, false, p_modulate, p_transpose);
 }
 
 void CompressedTexture2D::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile, const Color &p_modulate, bool p_transpose) const {
@@ -375,10 +375,10 @@ Ref<Image> CompressedTexture2D::load_image_from_file(Ref<FileAccess> f) {
 			{
 				uint8_t *wr = img_data.ptrw();
 
-				int ofs = 0;
+				int64_t ofs = 0;
 				for (int i = 0; i < mipmap_images.size(); i++) {
 					Vector<uint8_t> id = mipmap_images[i]->get_data();
-					int len = id.size();
+					int64_t len = id.size();
 					const uint8_t *r = id.ptr();
 					memcpy(&wr[ofs], r, len);
 					ofs += len;
@@ -652,7 +652,7 @@ Error CompressedTextureLayered::load(const String &p_path) {
 	h = images[0]->get_height();
 	mipmaps = images[0]->has_mipmaps();
 	format = images[0]->get_format();
-	layers = images.size();
+	layers = static_cast<int>(images.size());
 
 	path_to_file = p_path;
 

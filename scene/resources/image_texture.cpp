@@ -142,7 +142,7 @@ void ImageTexture::draw(RID p_canvas_item, const Point2 &p_pos, const Color &p_m
 	if ((w | h) == 0) {
 		return;
 	}
-	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(w, h)), texture, false, p_modulate, p_transpose);
+	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(static_cast<real_t>(w), static_cast<real_t>(h))), texture, false, p_modulate, p_transpose);
 }
 
 void ImageTexture::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile, const Color &p_modulate, bool p_transpose) const {
@@ -292,7 +292,7 @@ void ImageTextureLayered::_set_images(const TypedArray<Image> &p_images) {
 }
 
 Error ImageTextureLayered::create_from_images(Vector<Ref<Image>> p_images) {
-	int new_layers = p_images.size();
+	int new_layers = static_cast<int>(p_images.size());
 	ERR_FAIL_COND_V(new_layers == 0, ERR_INVALID_PARAMETER);
 	if (layered_type == LAYERED_TYPE_CUBEMAP) {
 		ERR_FAIL_COND_V_MSG(new_layers != 6, ERR_INVALID_PARAMETER,

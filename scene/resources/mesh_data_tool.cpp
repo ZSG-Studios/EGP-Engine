@@ -50,7 +50,7 @@ Error MeshDataTool::create_from_surface(const Ref<ArrayMesh> &p_mesh, int p_surf
 
 	Vector<Vector3> varray = arrays[Mesh::ARRAY_VERTEX];
 
-	int vcount = varray.size();
+	int64_t vcount = varray.size();
 	ERR_FAIL_COND_V(vcount == 0, ERR_INVALID_PARAMETER);
 
 	Vector<int> indices;
@@ -66,7 +66,7 @@ Error MeshDataTool::create_from_surface(const Ref<ArrayMesh> &p_mesh, int p_surf
 		}
 	}
 
-	int icount = indices.size();
+	int64_t icount = indices.size();
 	const int *r = indices.ptr();
 
 	ERR_FAIL_COND_V(icount == 0, ERR_INVALID_PARAMETER);
@@ -172,7 +172,7 @@ Error MeshDataTool::create_from_surface(const Ref<ArrayMesh> &p_mesh, int p_surf
 	for (int i = 0; i < icount; i += 3) {
 		Vertex *v[3] = { &vertices.write[r[i + 0]], &vertices.write[r[i + 1]], &vertices.write[r[i + 2]] };
 
-		int fidx = faces.size();
+		int fidx = static_cast<int>(faces.size());
 		Face face;
 
 		for (int j = 0; j < 3; j++) {
@@ -212,7 +212,7 @@ Error MeshDataTool::commit_to_surface(const Ref<ArrayMesh> &p_mesh, uint64_t p_c
 	Array arr;
 	arr.resize(Mesh::ARRAY_MAX);
 
-	int vcount = vertices.size();
+	int64_t vcount = vertices.size();
 
 	Vector<Vector3> v;
 	Vector<Vector3> n;
@@ -308,7 +308,7 @@ Error MeshDataTool::commit_to_surface(const Ref<ArrayMesh> &p_mesh, uint64_t p_c
 			}
 		}
 
-		int fc = faces.size();
+		int64_t fc = faces.size();
 		in.resize(fc * 3);
 		int *iw = in.ptrw();
 		for (int i = 0; i < fc; i++) {
@@ -355,15 +355,15 @@ uint64_t MeshDataTool::get_format() const {
 }
 
 int MeshDataTool::get_vertex_count() const {
-	return vertices.size();
+	return static_cast<int>(vertices.size());
 }
 
 int MeshDataTool::get_edge_count() const {
-	return edges.size();
+	return static_cast<int>(edges.size());
 }
 
 int MeshDataTool::get_face_count() const {
-	return faces.size();
+	return static_cast<int>(faces.size());
 }
 
 Vector3 MeshDataTool::get_vertex(int p_idx) const {

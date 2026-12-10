@@ -2125,7 +2125,7 @@ void ParticleProcessMaterial::set_gravity(const Vector3 &p_gravity) {
 	gravity = p_gravity;
 	Vector3 gset = gravity;
 	if (gset == Vector3()) {
-		gset = Vector3(0, -0.000001, 0); //as gravity is used as upvector in some calculations
+		gset = Vector3(0, real_t(-0.000001), 0); //as gravity is used as upvector in some calculations
 	}
 	RenderingServer::get_singleton()->material_set_param(_get_material(), shader_names->gravity, gset);
 }
@@ -2808,13 +2808,13 @@ ParticleProcessMaterial::ParticleProcessMaterial() :
 	set_turbulence_noise_speed(Vector3(0.0, 0.0, 0.0));
 	set_turbulence_noise_strength(1);
 	set_turbulence_noise_scale(9);
-	set_turbulence_noise_speed_random(0.2);
-	set_param_min(PARAM_TURB_VEL_INFLUENCE, 0.1);
-	set_param_max(PARAM_TURB_VEL_INFLUENCE, 0.1);
+	set_turbulence_noise_speed_random(0.2f);
+	set_param_min(PARAM_TURB_VEL_INFLUENCE, 0.1f);
+	set_param_max(PARAM_TURB_VEL_INFLUENCE, 0.1f);
 	set_param_min(PARAM_TURB_INIT_DISPLACEMENT, 0.0);
 	set_param_max(PARAM_TURB_INIT_DISPLACEMENT, 0.0);
 
-	set_gravity(Vector3(0, -9.8, 0));
+	set_gravity(Vector3(0, real_t(-9.8), 0));
 	set_lifetime_randomness(0);
 
 	set_sub_emitter_mode(SUB_EMITTER_DISABLED);

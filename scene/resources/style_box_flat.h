@@ -35,9 +35,9 @@
 class StyleBoxFlat : public StyleBox {
 	GDCLASS(StyleBoxFlat, StyleBox);
 
-	Color bg_color = Color(0.6, 0.6, 0.6);
-	Color shadow_color = Color(0, 0, 0, 0.6);
-	Color border_color = Color(0.8, 0.8, 0.8);
+	Color bg_color = Color(0.6f, 0.6f, 0.6f);
+	Color shadow_color = Color(0, 0, 0, 0.6f);
+	Color border_color = Color(0.8f, 0.8f, 0.8f);
 
 	real_t border_width[4] = {};
 	real_t expand_margin[4] = {};

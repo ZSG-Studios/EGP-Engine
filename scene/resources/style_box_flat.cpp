@@ -70,26 +70,26 @@ Color StyleBoxFlat::get_border_color() const {
 }
 
 void StyleBoxFlat::set_border_width_all(int p_size) {
-	border_width[0] = p_size;
-	border_width[1] = p_size;
-	border_width[2] = p_size;
-	border_width[3] = p_size;
+	border_width[0] = static_cast<real_t>(p_size);
+	border_width[1] = static_cast<real_t>(p_size);
+	border_width[2] = static_cast<real_t>(p_size);
+	border_width[3] = static_cast<real_t>(p_size);
 	emit_changed();
 }
 
 int StyleBoxFlat::get_border_width_min() const {
-	return MIN(MIN(border_width[0], border_width[1]), MIN(border_width[2], border_width[3]));
+	return static_cast<int>(MIN(MIN(border_width[0], border_width[1]), MIN(border_width[2], border_width[3])));
 }
 
 void StyleBoxFlat::set_border_width(Side p_side, int p_width) {
 	ERR_FAIL_INDEX((int)p_side, 4);
-	border_width[p_side] = p_width;
+	border_width[p_side] = static_cast<real_t>(p_width);
 	emit_changed();
 }
 
 int StyleBoxFlat::get_border_width(Side p_side) const {
 	ERR_FAIL_INDEX_V((int)p_side, 4, 0);
-	return border_width[p_side];
+	return static_cast<int>(border_width[p_side]);
 }
 
 void StyleBoxFlat::set_border_blend(bool p_blend) {
@@ -103,30 +103,30 @@ bool StyleBoxFlat::get_border_blend() const {
 
 void StyleBoxFlat::set_corner_radius(const Corner p_corner, const int radius) {
 	ERR_FAIL_INDEX((int)p_corner, 4);
-	corner_radius[p_corner] = radius;
+	corner_radius[p_corner] = static_cast<real_t>(radius);
 	emit_changed();
 }
 
 void StyleBoxFlat::set_corner_radius_all(int radius) {
 	for (int i = 0; i < 4; i++) {
-		corner_radius[i] = radius;
+		corner_radius[i] = static_cast<real_t>(radius);
 	}
 
 	emit_changed();
 }
 
 void StyleBoxFlat::set_corner_radius_individual(const int radius_top_left, const int radius_top_right, const int radius_bottom_right, const int radius_bottom_left) {
-	corner_radius[0] = radius_top_left;
-	corner_radius[1] = radius_top_right;
-	corner_radius[2] = radius_bottom_right;
-	corner_radius[3] = radius_bottom_left;
+	corner_radius[0] = static_cast<real_t>(radius_top_left);
+	corner_radius[1] = static_cast<real_t>(radius_top_right);
+	corner_radius[2] = static_cast<real_t>(radius_bottom_right);
+	corner_radius[3] = static_cast<real_t>(radius_bottom_left);
 
 	emit_changed();
 }
 
 int StyleBoxFlat::get_corner_radius(const Corner p_corner) const {
 	ERR_FAIL_INDEX_V((int)p_corner, 4, 0);
-	return corner_radius[p_corner];
+	return static_cast<int>(corner_radius[p_corner]);
 }
 
 void StyleBoxFlat::set_corner_detail(const int &p_corner_detail) {
@@ -220,7 +220,7 @@ bool StyleBoxFlat::is_anti_aliased() const {
 }
 
 void StyleBoxFlat::set_aa_size(const real_t p_aa_size) {
-	aa_size = CLAMP(p_aa_size, 0.01, 10);
+	aa_size = CLAMP(p_aa_size, real_t(0.01), real_t(10));
 	emit_changed();
 }
 
@@ -315,7 +315,7 @@ inline void set_corner_scale(const Rect2 &style_rect, const Rect2 &inner_rect, c
 
 inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices, Vector<Color> &colors, const Rect2 &style_rect, const real_t corner_radius[4],
 		const Rect2 &ring_rect, const Rect2 &inner_rect, const Color &inner_color, const Color &outer_color, const int corner_detail, const Vector2 &skew, bool is_filled = false) {
-	int vert_offset = verts.size();
+	int vert_offset = static_cast<int>(verts.size());
 	int adapted_corner_detail = (corner_radius[0] > 0) || (corner_radius[1] > 0) || (corner_radius[2] > 0) || (corner_radius[3] > 0) ? corner_detail : 1;
 
 	bool draw_border = !is_filled;
@@ -351,11 +351,11 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 
 	// If the center is filled, we do not draw the border and directly use the inner ring as reference. Because all calls to this
 	// method either draw a ring or a filled rounded rectangle, but not both.
-	const real_t quarter_arc_rad = Math::PI / 2.0;
+	const real_t quarter_arc_rad = real_t(Math::PI / 2.0);
 	const Point2 style_rect_center = style_rect.get_center();
 
-	const int colors_size = colors.size();
-	const int verts_size = verts.size();
+	const int64_t colors_size = colors.size();
+	const int64_t verts_size = verts.size();
 	const int new_verts_amount = (adapted_corner_detail + 1) * (draw_border ? 8 : 4);
 
 	colors.resize(colors_size + new_verts_amount);
@@ -370,7 +370,7 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 				idx_ofs *= 2;
 			}
 
-			const real_t pt_angle = (corner_idx + detail / (double)adapted_corner_detail) * quarter_arc_rad + Math::PI;
+			const real_t pt_angle = static_cast<real_t>((corner_idx + detail / (double)adapted_corner_detail) * quarter_arc_rad + Math::PI);
 			const real_t angle_cosine = Math::cos(pt_angle);
 			const real_t angle_sine = Math::sin(pt_angle);
 
@@ -394,12 +394,12 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 		}
 	}
 
-	int ring_vert_count = verts.size() - vert_offset;
+	int ring_vert_count = static_cast<int>(verts.size() - vert_offset);
 
 	// Fill the indices and the colors for the border.
 
 	if (draw_border) {
-		int indices_size = indices.size();
+		int indices_size = static_cast<int>(indices.size());
 		indices.resize(indices_size + ring_vert_count * 3);
 		int *indices_ptr = indices.ptrw();
 
@@ -418,7 +418,7 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 		int stripes_count = ring_vert_count / 2 - 1;
 		int last_vert_id = ring_vert_count - 1;
 
-		int indices_size = indices.size();
+		int indices_size = static_cast<int>(indices.size());
 		indices.resize(indices_size + stripes_count * 6);
 		int *indices_ptr = indices.ptrw();
 
@@ -439,7 +439,7 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 inline void adapt_values(int p_index_a, int p_index_b, real_t *adapted_values, const real_t *p_values, const real_t p_width, const real_t p_max_a, const real_t p_max_b) {
 	real_t value_a = p_values[p_index_a];
 	real_t value_b = p_values[p_index_b];
-	real_t factor = (value_a + value_b == 0.0) ? 1.0 : MIN(1.0, p_width / (value_a + value_b));
+	real_t factor = (value_a + value_b == 0.0) ? real_t(1.0) : MIN(real_t(1.0), p_width / (value_a + value_b));
 	adapted_values[p_index_a] = MIN(MIN(value_a * factor, p_max_a), adapted_values[p_index_a]);
 	adapted_values[p_index_b] = MIN(MIN(value_b * factor, p_max_b), adapted_values[p_index_b]);
 }
@@ -448,7 +448,7 @@ Rect2 StyleBoxFlat::get_draw_rect(const Rect2 &p_rect) const {
 	Rect2 draw_rect = p_rect.grow_individual(expand_margin[SIDE_LEFT], expand_margin[SIDE_TOP], expand_margin[SIDE_RIGHT], expand_margin[SIDE_BOTTOM]);
 
 	if (shadow_size > 0) {
-		Rect2 shadow_rect = draw_rect.grow(shadow_size);
+		Rect2 shadow_rect = draw_rect.grow(static_cast<real_t>(shadow_size));
 		shadow_rect.position += shadow_offset;
 		draw_rect = draw_rect.merge(shadow_rect);
 	}
@@ -481,7 +481,7 @@ void StyleBoxFlat::draw(RID p_canvas_item, const Rect2 &p_rect) const {
 
 	real_t aa_size_scaled = 1.0f;
 	if (aa_on) {
-		real_t scale_factor = TextServer::get_current_drawn_item_oversampling();
+		real_t scale_factor = static_cast<real_t>(TextServer::get_current_drawn_item_oversampling());
 		if (scale_factor == 0.0) {
 			scale_factor = 1.0;
 		}
@@ -530,7 +530,7 @@ void StyleBoxFlat::draw(RID p_canvas_item, const Rect2 &p_rect) const {
 		Rect2 shadow_inner_rect = style_rect;
 		shadow_inner_rect.position += shadow_offset;
 
-		Rect2 shadow_rect = style_rect.grow(shadow_size);
+		Rect2 shadow_rect = style_rect.grow(static_cast<real_t>(shadow_size));
 		shadow_rect.position += shadow_offset;
 
 		Color shadow_color_transparent = Color(shadow_color.r, shadow_color.g, shadow_color.b, 0);
@@ -566,14 +566,14 @@ void StyleBoxFlat::draw(RID p_canvas_item, const Rect2 &p_rect) const {
 			for (int i = 0; i < 4; i++) {
 				if (border_width[i] > 0) {
 					aa_border_width[i] = aa_size_scaled;
-					aa_border_width_half[i] = aa_size_scaled * 0.5;
+					aa_border_width_half[i] = aa_size_scaled * 0.5f;
 					aa_fill_width[i] = 0;
 					aa_fill_width_half[i] = 0;
 				} else {
 					aa_border_width[i] = 0;
 					aa_border_width_half[i] = 0;
 					aa_fill_width[i] = aa_size_scaled;
-					aa_fill_width_half[i] = aa_size_scaled * 0.5;
+					aa_fill_width_half[i] = aa_size_scaled * 0.5f;
 				}
 			}
 		} else {
@@ -581,7 +581,7 @@ void StyleBoxFlat::draw(RID p_canvas_item, const Rect2 &p_rect) const {
 				aa_border_width[i] = 0;
 				aa_border_width_half[i] = 0;
 				aa_fill_width[i] = aa_size_scaled;
-				aa_fill_width_half[i] = aa_size_scaled * 0.5;
+				aa_fill_width_half[i] = aa_size_scaled * 0.5f;
 			}
 		}
 

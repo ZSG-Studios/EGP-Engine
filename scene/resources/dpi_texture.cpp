@@ -44,7 +44,7 @@ Mutex DPITexture::mutex;
 HashMap<double, DPITexture::ScalingLevel> DPITexture::scaling_levels;
 
 void DPITexture::reference_scaling_level(double p_scale) {
-	uint32_t oversampling = CLAMP(p_scale, 0.1, 100.0) * 64;
+	uint32_t oversampling = static_cast<uint32_t>(CLAMP(p_scale, 0.1, 100.0) * 64);
 	if (oversampling == 64) {
 		return;
 	}
@@ -61,7 +61,7 @@ void DPITexture::reference_scaling_level(double p_scale) {
 }
 
 void DPITexture::unreference_scaling_level(double p_scale) {
-	uint32_t oversampling = CLAMP(p_scale, 0.1, 100.0) * 64;
+	uint32_t oversampling = static_cast<uint32_t>(CLAMP(p_scale, 0.1, 100.0) * 64);
 	if (oversampling == 64) {
 		return;
 	}
@@ -185,7 +185,7 @@ void DPITexture::_remove_scale(double p_scale) {
 }
 
 RID DPITexture::_ensure_scale(double p_scale) const {
-	uint32_t oversampling = CLAMP(p_scale, 0.1, 100.0) * 64;
+	uint32_t oversampling = static_cast<uint32_t>(CLAMP(p_scale, 0.1, 100.0) * 64);
 	if (oversampling == 64) {
 		if (base_texture.is_null()) {
 			base_texture = _load_at_scale(p_scale, true);
@@ -215,7 +215,7 @@ RID DPITexture::_load_at_scale(double p_scale, bool p_set_size) const {
 #ifdef MODULE_SVG_ENABLED
 	const bool upsample = !Math::is_equal_approx(Math::round(p_scale * base_scale), p_scale * base_scale);
 
-	Error err = ImageLoaderSVG::create_image_from_string(img, source, p_scale * base_scale, upsample, cmap);
+	Error err = ImageLoaderSVG::create_image_from_string(img, source, static_cast<float>(p_scale * base_scale), upsample, cmap);
 	if (err != OK) {
 		return RID();
 	}
@@ -238,12 +238,12 @@ RID DPITexture::_load_at_scale(double p_scale, bool p_set_size) const {
 
 	Size2 current_size = size;
 	if (p_set_size || size.is_zero_approx()) {
-		size.x = img->get_width() / p_scale;
+		size.x = static_cast<real_t>(img->get_width() / p_scale);
 		base_size.x = size.x;
 		if (size_override.x != 0) {
 			size.x = size_override.x;
 		}
-		size.y = img->get_height() / p_scale;
+		size.y = static_cast<real_t>(img->get_height() / p_scale);
 		base_size.y = size.y;
 		if (size_override.y != 0) {
 			size.y = size_override.y;
@@ -251,12 +251,12 @@ RID DPITexture::_load_at_scale(double p_scale, bool p_set_size) const {
 		current_size = size;
 	}
 	if (current_size.is_zero_approx()) {
-		current_size.x = img->get_width();
-		current_size.y = img->get_height();
+		current_size.x = static_cast<real_t>(img->get_width());
+		current_size.y = static_cast<real_t>(img->get_height());
 	}
 
 	RID rid = RenderingServer::get_singleton()->texture_2d_create(img);
-	RenderingServer::get_singleton()->texture_set_size_override(rid, current_size.x, current_size.y);
+	RenderingServer::get_singleton()->texture_set_size_override(rid, static_cast<int>(current_size.x), static_cast<int>(current_size.y));
 	return rid;
 }
 
@@ -290,12 +290,12 @@ Ref<Image> DPITexture::get_image() const {
 
 int DPITexture::get_width() const {
 	_ensure_scale(1.0);
-	return size.x;
+	return static_cast<int>(size.x);
 }
 
 int DPITexture::get_height() const {
 	_ensure_scale(1.0);
-	return size.y;
+	return static_cast<int>(size.y);
 }
 
 RID DPITexture::get_rid() const {
@@ -343,8 +343,8 @@ bool DPITexture::is_pixel_opaque(int p_x, int p_y) const {
 			return true;
 		}
 
-		int x = p_x * aw / size.x;
-		int y = p_y * ah / size.y;
+		int x = static_cast<int>(p_x * aw / size.x);
+		int y = static_cast<int>(p_y * ah / size.y);
 
 		x = CLAMP(x, 0, aw - 1);
 		y = CLAMP(y, 0, ah - 1);
@@ -372,11 +372,11 @@ void DPITexture::set_size_override(const Size2i &p_size) {
 	}
 	for (KeyValue<double, RID> &tx : texture_cache) {
 		if (tx.value.is_valid()) {
-			RenderingServer::get_singleton()->texture_set_size_override(tx.value, size.x, size.y);
+			RenderingServer::get_singleton()->texture_set_size_override(tx.value, static_cast<int>(size.x), static_cast<int>(size.y));
 		}
 	}
 	if (base_texture.is_valid()) {
-		RenderingServer::get_singleton()->texture_set_size_override(base_texture, size.x, size.y);
+		RenderingServer::get_singleton()->texture_set_size_override(base_texture, static_cast<int>(size.x), static_cast<int>(size.y));
 	}
 
 	emit_changed();

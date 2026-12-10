@@ -1063,10 +1063,10 @@ Error ResourceLoaderText::rename_dependencies(Ref<FileAccess> p_f, const String 
 
 	const uint32_t buffer_size = 2048;
 	uint8_t *buffer = (uint8_t *)alloca(buffer_size);
-	uint32_t num_read;
+	uint64_t num_read;
 
 	num_read = f->get_buffer(buffer, buffer_size);
-	ERR_FAIL_COND_V_MSG(num_read == UINT32_MAX, ERR_CANT_CREATE, "Failed to allocate memory for buffer.");
+	ERR_FAIL_COND_V_MSG(num_read == UINT64_MAX, ERR_CANT_CREATE, "Failed to allocate memory for buffer.");
 	ERR_FAIL_COND_V(num_read == 0, ERR_FILE_CORRUPT);
 
 	if (*buffer == '\n') {

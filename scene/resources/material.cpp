@@ -2809,7 +2809,7 @@ Vector3 BaseMaterial3D::get_uv1_offset() const {
 
 void BaseMaterial3D::set_uv1_triplanar_blend_sharpness(float p_sharpness) {
 	// Negative values or values higher than 150 can result in NaNs, leading to broken rendering.
-	uv1_triplanar_sharpness = CLAMP(p_sharpness, 0.0, 150.0);
+	uv1_triplanar_sharpness = CLAMP(p_sharpness, 0.0f, 150.0f);
 	_material_set_param(shader_names->uv1_blend_sharpness, uv1_triplanar_sharpness);
 }
 
@@ -2837,7 +2837,7 @@ Vector3 BaseMaterial3D::get_uv2_offset() const {
 
 void BaseMaterial3D::set_uv2_triplanar_blend_sharpness(float p_sharpness) {
 	// Negative values or values higher than 150 can result in NaNs, leading to broken rendering.
-	uv2_triplanar_sharpness = CLAMP(p_sharpness, 0.0, 150.0);
+	uv2_triplanar_sharpness = CLAMP(p_sharpness, 0.0f, 150.0f);
 	_material_set_param(shader_names->uv2_blend_sharpness, uv2_triplanar_sharpness);
 }
 
@@ -2912,7 +2912,7 @@ int BaseMaterial3D::get_heightmap_deep_parallax_max_layers() const {
 
 void BaseMaterial3D::set_heightmap_deep_parallax_flip_tangent(bool p_flip) {
 	heightmap_parallax_flip_tangent = p_flip;
-	_material_set_param(shader_names->heightmap_flip, Vector2(heightmap_parallax_flip_tangent ? -1 : 1, heightmap_parallax_flip_binormal ? -1 : 1));
+	_material_set_param(shader_names->heightmap_flip, Vector2(heightmap_parallax_flip_tangent ? -1.0f : 1.0f, heightmap_parallax_flip_binormal ? -1.0f : 1.0f));
 }
 
 bool BaseMaterial3D::get_heightmap_deep_parallax_flip_tangent() const {
@@ -2921,7 +2921,7 @@ bool BaseMaterial3D::get_heightmap_deep_parallax_flip_tangent() const {
 
 void BaseMaterial3D::set_heightmap_deep_parallax_flip_binormal(bool p_flip) {
 	heightmap_parallax_flip_binormal = p_flip;
-	_material_set_param(shader_names->heightmap_flip, Vector2(heightmap_parallax_flip_tangent ? -1 : 1, heightmap_parallax_flip_binormal ? -1 : 1));
+	_material_set_param(shader_names->heightmap_flip, Vector2(heightmap_parallax_flip_tangent ? -1.0f : 1.0f, heightmap_parallax_flip_binormal ? -1.0f : 1.0f));
 }
 
 bool BaseMaterial3D::get_heightmap_deep_parallax_flip_binormal() const {
@@ -2980,7 +2980,7 @@ static Vector4 _get_texture_mask(BaseMaterial3D::TextureChannel p_channel) {
 		Vector4(0, 1, 0, 0),
 		Vector4(0, 0, 1, 0),
 		Vector4(0, 0, 0, 1),
-		Vector4(0.3333333, 0.3333333, 0.3333333, 0),
+		Vector4(real_t(0.3333333), real_t(0.3333333), real_t(0.3333333), 0),
 	};
 
 	return masks[p_channel];
@@ -3110,7 +3110,7 @@ bool BaseMaterial3D::is_proximity_fade_enabled() const {
 }
 
 void BaseMaterial3D::set_proximity_fade_distance(float p_distance) {
-	proximity_fade_distance = MAX(p_distance, 0.01);
+	proximity_fade_distance = MAX(p_distance, 0.01f);
 	_material_set_param(shader_names->proximity_fade_distance, proximity_fade_distance);
 }
 
@@ -3982,9 +3982,9 @@ BaseMaterial3D::BaseMaterial3D(bool p_orm) :
 	set_subsurface_scattering_strength(0);
 	set_backlight(Color(0, 0, 0));
 	set_transmittance_color(Color(1, 1, 1, 1));
-	set_transmittance_depth(0.1);
+	set_transmittance_depth(0.1f);
 	set_transmittance_boost(0.0);
-	set_refraction(0.05);
+	set_refraction(0.05f);
 	set_point_size(1);
 	set_uv1_offset(Vector3(0, 0, 0));
 	set_uv1_scale(Vector3(1, 1, 1));
@@ -4003,7 +4003,7 @@ BaseMaterial3D::BaseMaterial3D(bool p_orm) :
 	// <https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#_material_alphacutoff>
 	set_alpha_scissor_threshold(0.5);
 	set_alpha_hash_scale(1.0);
-	set_alpha_antialiasing_edge(0.3);
+	set_alpha_antialiasing_edge(0.3f);
 
 	set_proximity_fade_distance(1);
 	set_distance_fade_min_distance(0);

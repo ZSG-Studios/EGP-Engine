@@ -221,7 +221,7 @@ real_t Font::get_height(int p_font_size) const {
 
 	real_t ret = 0.f;
 	for (int i = 0; i < rids.size(); i++) {
-		ret = MAX(ret, TS->font_get_ascent(rids.get(i), p_font_size) + TS->font_get_descent(rids.get(i), p_font_size));
+		ret = MAX(ret, static_cast<real_t>(TS->font_get_ascent(rids.get(i), p_font_size) + TS->font_get_descent(rids.get(i), p_font_size)));
 	}
 	return ret + get_spacing(TextServer::SPACING_BOTTOM) + get_spacing(TextServer::SPACING_TOP);
 }
@@ -232,7 +232,7 @@ real_t Font::get_ascent(int p_font_size) const {
 	}
 	real_t ret = 0.f;
 	for (int i = 0; i < rids.size(); i++) {
-		ret = MAX(ret, TS->font_get_ascent(rids.get(i), p_font_size));
+		ret = MAX(ret, static_cast<real_t>(TS->font_get_ascent(rids.get(i), p_font_size)));
 	}
 	return ret + get_spacing(TextServer::SPACING_TOP);
 }
@@ -243,7 +243,7 @@ real_t Font::get_descent(int p_font_size) const {
 	}
 	real_t ret = 0.f;
 	for (int i = 0; i < rids.size(); i++) {
-		ret = MAX(ret, TS->font_get_descent(rids.get(i), p_font_size));
+		ret = MAX(ret, static_cast<real_t>(TS->font_get_descent(rids.get(i), p_font_size)));
 	}
 	return ret + get_spacing(TextServer::SPACING_BOTTOM);
 }
@@ -254,7 +254,7 @@ real_t Font::get_underline_position(int p_font_size) const {
 	}
 	real_t ret = 0.f;
 	for (int i = 0; i < rids.size(); i++) {
-		ret = MAX(ret, TS->font_get_underline_position(rids.get(i), p_font_size));
+		ret = MAX(ret, static_cast<real_t>(TS->font_get_underline_position(rids.get(i), p_font_size)));
 	}
 	return ret + get_spacing(TextServer::SPACING_TOP);
 }
@@ -265,7 +265,7 @@ real_t Font::get_underline_thickness(int p_font_size) const {
 	}
 	real_t ret = 0.f;
 	for (int i = 0; i < rids.size(); i++) {
-		ret = MAX(ret, TS->font_get_underline_thickness(rids.get(i), p_font_size));
+		ret = MAX(ret, static_cast<real_t>(TS->font_get_underline_thickness(rids.get(i), p_font_size)));
 	}
 	return ret;
 }
@@ -299,11 +299,11 @@ BitField<TextServer::FontStyle> Font::get_font_style() const {
 }
 
 int Font::get_font_weight() const {
-	return TS->font_get_weight(_get_rid());
+	return static_cast<int>(TS->font_get_weight(_get_rid()));
 }
 
 int Font::get_font_stretch() const {
-	return TS->font_get_stretch(_get_rid());
+	return static_cast<int>(TS->font_get_stretch(_get_rid()));
 }
 
 Dictionary Font::get_opentype_features() const {
@@ -318,7 +318,7 @@ void Font::set_cache_capacity(int p_single_line, int p_multi_line) {
 
 Size2 Font::get_string_size(const String &p_text, HorizontalAlignment p_alignment, float p_width, int p_font_size, BitField<TextServer::JustificationFlag> p_jst_flags, TextServer::Direction p_direction, TextServer::Orientation p_orientation) const {
 	bool fill = (p_alignment == HORIZONTAL_ALIGNMENT_FILL);
-	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
+	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0f, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
 
 	Ref<TextLine> buffer;
 	if (cache.has(key)) {
@@ -367,7 +367,7 @@ Size2 Font::get_multiline_string_size(const String &p_text, HorizontalAlignment 
 
 void Font::draw_string(RID p_canvas_item, const Point2 &p_pos, const String &p_text, HorizontalAlignment p_alignment, float p_width, int p_font_size, const Color &p_modulate, BitField<TextServer::JustificationFlag> p_jst_flags, TextServer::Direction p_direction, TextServer::Orientation p_orientation, float p_oversampling) const {
 	bool fill = (p_alignment == HORIZONTAL_ALIGNMENT_FILL);
-	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
+	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0f, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
 
 	Ref<TextLine> buffer;
 	if (cache.has(key)) {
@@ -430,7 +430,7 @@ void Font::draw_multiline_string(RID p_canvas_item, const Point2 &p_pos, const S
 
 void Font::draw_string_outline(RID p_canvas_item, const Point2 &p_pos, const String &p_text, HorizontalAlignment p_alignment, float p_width, int p_font_size, int p_size, const Color &p_modulate, BitField<TextServer::JustificationFlag> p_jst_flags, TextServer::Direction p_direction, TextServer::Orientation p_orientation, float p_oversampling) const {
 	bool fill = (p_alignment == HORIZONTAL_ALIGNMENT_FILL);
-	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
+	ShapedTextKey key = ShapedTextKey(p_text, p_font_size, fill ? p_width : 0.0f, fill ? p_jst_flags : BitField(TextServer::JUSTIFICATION_NONE), TextServer::BREAK_NONE, p_direction, p_orientation);
 
 	Ref<TextLine> buffer;
 	if (cache.has(key)) {
@@ -498,7 +498,7 @@ Size2 Font::get_char_size(char32_t p_char, int p_font_size) const {
 	}
 	for (int i = 0; i < rids.size(); i++) {
 		if (TS->font_has_char(rids.get(i), p_char)) {
-			int32_t glyph = TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0);
+			int32_t glyph = static_cast<int32_t>(TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0));
 			return Size2(TS->font_get_glyph_advance(rids.get(i), p_font_size, glyph).x, get_height(p_font_size));
 		}
 	}
@@ -511,7 +511,7 @@ real_t Font::draw_char(RID p_canvas_item, const Point2 &p_pos, char32_t p_char, 
 	}
 	for (int i = 0; i < rids.size(); i++) {
 		if (TS->font_has_char(rids.get(i), p_char)) {
-			int32_t glyph = TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0);
+			int32_t glyph = static_cast<int32_t>(TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0));
 			TS->font_draw_glyph(rids.get(i), p_canvas_item, p_font_size, p_pos, glyph, p_modulate, p_oversampling);
 			return TS->font_get_glyph_advance(rids.get(i), p_font_size, glyph).x;
 		}
@@ -525,7 +525,7 @@ real_t Font::draw_char_outline(RID p_canvas_item, const Point2 &p_pos, char32_t 
 	}
 	for (int i = 0; i < rids.size(); i++) {
 		if (TS->font_has_char(rids.get(i), p_char)) {
-			int32_t glyph = TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0);
+			int32_t glyph = static_cast<int32_t>(TS->font_get_glyph_index(rids.get(i), p_font_size, p_char, 0));
 			TS->font_draw_glyph_outline(rids.get(i), p_canvas_item, p_font_size, p_size, p_pos, glyph, p_modulate, p_oversampling);
 			return TS->font_get_glyph_advance(rids.get(i), p_font_size, glyph).x;
 		}
@@ -1140,32 +1140,32 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 		// Compatibility, BitmapFont.
 		set_fixed_size(16);
 		PackedInt32Array arr = p_value;
-		int len = arr.size();
+		int64_t len = arr.size();
 		ERR_FAIL_COND_V(len % 9, false);
 		if (!len) {
 			return false;
 		}
-		int chars = len / 9;
+		int64_t chars = len / 9;
 		for (int i = 0; i < chars; i++) {
 			const int32_t *char_data = &arr[i * 9];
 			char32_t c = char_data[0];
 			set_glyph_texture_idx(0, Vector2i(16, 0), c, char_data[1]);
-			set_glyph_uv_rect(0, Vector2i(16, 0), c, Rect2(char_data[2], char_data[3], char_data[4], char_data[5]));
-			set_glyph_offset(0, Vector2i(16, 0), c, Size2(char_data[6], char_data[7]));
-			set_glyph_advance(0, 16, c, Vector2(char_data[8], 0));
+			set_glyph_uv_rect(0, Vector2i(16, 0), c, Rect2(static_cast<real_t>(char_data[2]), static_cast<real_t>(char_data[3]), static_cast<real_t>(char_data[4]), static_cast<real_t>(char_data[5])));
+			set_glyph_offset(0, Vector2i(16, 0), c, Size2(static_cast<real_t>(char_data[6]), static_cast<real_t>(char_data[7])));
+			set_glyph_advance(0, 16, c, Vector2(static_cast<real_t>(char_data[8]), 0));
 		}
 	} else if (tokens.size() == 1 && tokens[0] == "kernings") {
 		// Compatibility, BitmapFont.
 		set_fixed_size(16);
 		PackedInt32Array arr = p_value;
-		int len = arr.size();
+		int64_t len = arr.size();
 		ERR_FAIL_COND_V(len % 3, false);
 		if (!len) {
 			return false;
 		}
 		for (int i = 0; i < len / 3; i++) {
 			const int32_t *kern_data = &arr[i * 3];
-			set_kerning(0, 16, Vector2i(kern_data[0], kern_data[1]), Vector2(kern_data[2], 0));
+			set_kerning(0, 16, Vector2i(kern_data[0], kern_data[1]), Vector2(static_cast<real_t>(kern_data[2]), 0));
 		}
 	} else if (tokens.size() == 1 && tokens[0] == "height") {
 		// Compatibility, BitmapFont.
@@ -1198,7 +1198,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 		set_script_support_override(script_code, p_value);
 		return true;
 	} else if (tokens.size() >= 3 && tokens[0] == "cache") {
-		int cache_index = tokens[1].to_int();
+		int cache_index = static_cast<int>(tokens[1].to_int());
 		if (tokens.size() == 3 && tokens[2] == "variation_coordinates") {
 			set_variation_coordinates(cache_index, p_value);
 			return true;
@@ -1228,7 +1228,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 			return true;
 		}
 		if (tokens.size() >= 5) {
-			Vector2i sz = Vector2i(tokens[2].to_int(), tokens[3].to_int());
+			Vector2i sz = Vector2i(static_cast<int>(tokens[2].to_int()), static_cast<int>(tokens[3].to_int()));
 			if (tokens[4] == "ascent") {
 				set_cache_ascent(cache_index, sz.x, p_value);
 				return true;
@@ -1245,7 +1245,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 				set_cache_scale(cache_index, sz.x, p_value);
 				return true;
 			} else if (tokens.size() == 7 && tokens[4] == "textures") {
-				int texture_index = tokens[5].to_int();
+				int texture_index = static_cast<int>(tokens[5].to_int());
 				if (tokens[6] == "image") {
 					set_texture_image(cache_index, sz, texture_index, p_value);
 					return true;
@@ -1254,7 +1254,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "glyphs") {
-				int32_t glyph_index = tokens[5].to_int();
+				int32_t glyph_index = static_cast<int32_t>(tokens[5].to_int());
 				if (tokens[6] == "advance") {
 					set_glyph_advance(cache_index, sz.x, glyph_index, p_value);
 					return true;
@@ -1272,7 +1272,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "kerning_overrides") {
-				Vector2i gp = Vector2i(tokens[5].to_int(), tokens[6].to_int());
+				Vector2i gp = Vector2i(static_cast<int>(tokens[5].to_int()), static_cast<int>(tokens[6].to_int()));
 				set_kerning(cache_index, sz.x, gp, p_value);
 				return true;
 			}
@@ -1292,7 +1292,7 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 		r_ret = get_script_support_override(script_code);
 		return true;
 	} else if (tokens.size() >= 3 && tokens[0] == "cache") {
-		int cache_index = tokens[1].to_int();
+		int cache_index = static_cast<int>(tokens[1].to_int());
 		if (tokens.size() == 3 && tokens[2] == "variation_coordinates") {
 			r_ret = get_variation_coordinates(cache_index);
 			return true;
@@ -1322,7 +1322,7 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 			return true;
 		}
 		if (tokens.size() >= 5) {
-			Vector2i sz = Vector2i(tokens[2].to_int(), tokens[3].to_int());
+			Vector2i sz = Vector2i(static_cast<int>(tokens[2].to_int()), static_cast<int>(tokens[3].to_int()));
 			if (tokens[4] == "ascent") {
 				r_ret = get_cache_ascent(cache_index, sz.x);
 				return true;
@@ -1339,7 +1339,7 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 				r_ret = get_cache_scale(cache_index, sz.x);
 				return true;
 			} else if (tokens.size() == 7 && tokens[4] == "textures") {
-				int texture_index = tokens[5].to_int();
+				int texture_index = static_cast<int>(tokens[5].to_int());
 				if (tokens[6] == "image") {
 					r_ret = get_texture_image(cache_index, sz, texture_index);
 					return true;
@@ -1348,7 +1348,7 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "glyphs") {
-				int32_t glyph_index = tokens[5].to_int();
+				int32_t glyph_index = static_cast<int32_t>(tokens[5].to_int());
 				if (tokens[6] == "advance") {
 					r_ret = get_glyph_advance(cache_index, sz.x, glyph_index);
 					return true;
@@ -1366,7 +1366,7 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "kerning_overrides") {
-				Vector2i gp = Vector2i(tokens[5].to_int(), tokens[6].to_int());
+				Vector2i gp = Vector2i(static_cast<int>(tokens[5].to_int()), static_cast<int>(tokens[6].to_int()));
 				r_ret = get_kerning(cache_index, sz.x, gp);
 				return true;
 			}
@@ -1583,7 +1583,8 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 					PackedByteArray name_data;
 					name_data.resize(block_size - 14);
 					int64_t name_sz = f->get_buffer(name_data.ptrw(), block_size - 14);
-					font_name = String::utf8((const char *)name_data.ptr(), name_sz);
+					ERR_FAIL_COND_V_MSG(name_sz > INT32_MAX, ERR_FILE_CORRUPT, "Invalid BMFont font name size.");
+					font_name = String::utf8((const char *)name_data.ptr(), static_cast<int>(name_sz));
 					set_fixed_size(base_size);
 				} break;
 				case 2: /* common */ {
@@ -1616,7 +1617,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				case 3: /* pages */ {
 					int page = 0;
 					CharString cs;
-					char32_t c = f->get_8();
+					uint8_t c = f->get_8();
 					while (!f->eof_reached() && f->get_position() <= off + block_size) {
 						ERR_FAIL_COND_V_MSG(page >= page_count, ERR_CANT_CREATE, "Invalid BMFont page index.");
 						if (c == '\0') {
@@ -1698,7 +1699,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 						uv_rect.size.height = (int16_t)f->get_16();
 						size.height = uv_rect.size.height;
 						offset.x = (int16_t)f->get_16();
-						offset.y = (int16_t)f->get_16() - ascent;
+						offset.y = static_cast<real_t>((int16_t)f->get_16() - ascent);
 						advance.x = (int16_t)f->get_16();
 						if (advance.x < 0) {
 							advance.x = size.width + 1;
@@ -1834,13 +1835,13 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 
 			if (type == "info") {
 				if (keys.has("size")) {
-					base_size = Math::abs(keys["size"].to_int());
+					base_size = static_cast<int>(Math::abs(keys["size"].to_int()));
 					if (base_size == 0) {
 						base_size = 16;
 					}
 				}
 				if (keys.has("outline")) {
-					outline = keys["outline"].to_int();
+					outline = static_cast<int>(keys["outline"].to_int());
 				}
 				if (keys.has("bold")) {
 					if (keys["bold"].to_int()) {
@@ -1889,28 +1890,28 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				set_fixed_size(base_size);
 			} else if (type == "common") {
 				if (keys.has("lineHeight")) {
-					height = keys["lineHeight"].to_int();
+					height = static_cast<int>(keys["lineHeight"].to_int());
 				}
 				if (keys.has("base")) {
-					ascent = keys["base"].to_int();
+					ascent = static_cast<int>(keys["base"].to_int());
 				}
 				if (keys.has("pages")) {
-					page_count = CLAMP(keys["pages"].to_int(), 0, 32768);
+					page_count = static_cast<int>(CLAMP(keys["pages"].to_int(), 0, 32768));
 				}
 				if (keys.has("packed")) {
 					packed = (keys["packed"].to_int() == 1);
 				}
 				if (keys.has("alphaChnl")) {
-					ch[3] = keys["alphaChnl"].to_int();
+					ch[3] = static_cast<uint8_t>(keys["alphaChnl"].to_int());
 				}
 				if (keys.has("redChnl")) {
-					ch[0] = keys["redChnl"].to_int();
+					ch[0] = static_cast<uint8_t>(keys["redChnl"].to_int());
 				}
 				if (keys.has("greenChnl")) {
-					ch[1] = keys["greenChnl"].to_int();
+					ch[1] = static_cast<uint8_t>(keys["greenChnl"].to_int());
 				}
 				if (keys.has("blueChnl")) {
-					ch[2] = keys["blueChnl"].to_int();
+					ch[2] = static_cast<uint8_t>(keys["blueChnl"].to_int());
 				}
 				for (int i = 0; i < 4; i++) {
 					if (ch[i] == 0 && first_gl_ch == -1) {
@@ -1929,7 +1930,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 			} else if (type == "page") {
 				int page = 0;
 				if (keys.has("id")) {
-					page = keys["id"].to_int();
+					page = static_cast<int>(keys["id"].to_int());
 				}
 				ERR_FAIL_COND_V_MSG(page >= page_count, ERR_CANT_CREATE, "Invalid BMFont page index.");
 				if (keys.has("file")) {
@@ -1993,7 +1994,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				uint8_t channel = 15;
 
 				if (keys.has("id")) {
-					idx = keys["id"].to_int();
+					idx = static_cast<char32_t>(keys["id"].to_int());
 					if (!unicode && encoding < 9) {
 						if (idx >= 0x80 && idx <= 0xFF) {
 							idx = _oem_to_unicode[encoding][idx - 0x80];
@@ -2008,36 +2009,36 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 					continue;
 				}
 				if (keys.has("x")) {
-					uv_rect.position.x = keys["x"].to_int();
+					uv_rect.position.x = static_cast<real_t>(keys["x"].to_int());
 				}
 				if (keys.has("y")) {
-					uv_rect.position.y = keys["y"].to_int();
+					uv_rect.position.y = static_cast<real_t>(keys["y"].to_int());
 				}
 				if (keys.has("width")) {
-					uv_rect.size.width = keys["width"].to_int();
-					size.width = keys["width"].to_int();
+					uv_rect.size.width = static_cast<real_t>(keys["width"].to_int());
+					size.width = static_cast<real_t>(keys["width"].to_int());
 				}
 				if (keys.has("height")) {
-					uv_rect.size.height = keys["height"].to_int();
-					size.height = keys["height"].to_int();
+					uv_rect.size.height = static_cast<real_t>(keys["height"].to_int());
+					size.height = static_cast<real_t>(keys["height"].to_int());
 				}
 				if (keys.has("xoffset")) {
-					offset.x = keys["xoffset"].to_int();
+					offset.x = static_cast<real_t>(keys["xoffset"].to_int());
 				}
 				if (keys.has("yoffset")) {
-					offset.y = keys["yoffset"].to_int() - ascent;
+					offset.y = static_cast<real_t>(keys["yoffset"].to_int() - ascent);
 				}
 				if (keys.has("page")) {
-					texture_idx = keys["page"].to_int();
+					texture_idx = static_cast<int>(keys["page"].to_int());
 				}
 				if (keys.has("xadvance")) {
-					advance.x = keys["xadvance"].to_int();
+					advance.x = static_cast<real_t>(keys["xadvance"].to_int());
 				}
 				if (advance.x < 0) {
 					advance.x = size.width + 1;
 				}
 				if (keys.has("chnl")) {
-					channel = keys["chnl"].to_int();
+					channel = static_cast<uint8_t>(keys["chnl"].to_int());
 				}
 
 				int ch_off = 0;
@@ -2074,10 +2075,10 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 			} else if (type == "kerning") {
 				Vector2i kpk;
 				if (keys.has("first")) {
-					kpk.x = keys["first"].to_int();
+					kpk.x = static_cast<int32_t>(keys["first"].to_int());
 				}
 				if (keys.has("second")) {
-					kpk.y = keys["second"].to_int();
+					kpk.y = static_cast<int32_t>(keys["second"].to_int());
 				}
 				if (!unicode && encoding < 9) {
 					if (kpk.x >= 0x80 && kpk.x <= 0xFF) {
@@ -2102,7 +2103,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 					continue;
 				}
 				if (keys.has("amount")) {
-					set_kerning(0, base_size, kpk, Vector2(keys["amount"].to_int(), 0));
+					set_kerning(0, base_size, kpk, Vector2(static_cast<real_t>(keys["amount"].to_int()), 0));
 				}
 			}
 
@@ -2117,8 +2118,8 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 	if (st_flags & TextServer::FONT_BOLD) {
 		set_font_weight(700);
 	}
-	set_cache_ascent(0, base_size, ascent);
-	set_cache_descent(0, base_size, height - ascent);
+	set_cache_ascent(0, base_size, static_cast<real_t>(ascent));
+	set_cache_descent(0, base_size, static_cast<real_t>(height - ascent));
 
 	return OK;
 }
@@ -2411,7 +2412,7 @@ void FontFile::set_oversampling(real_t p_oversampling) {
 }
 
 real_t FontFile::get_oversampling() const {
-	return oversampling_override;
+	return static_cast<real_t>(oversampling_override);
 }
 
 RID FontFile::find_variation(const Dictionary &p_variation_coordinates, int p_face_index, float p_strength, Transform2D p_transform, int p_spacing_top, int p_spacing_bottom, int p_spacing_space, int p_spacing_glyph, float p_baseline_offset, int64_t p_palette_index, const Vector<Color> &p_custom_colors) const {
@@ -2469,7 +2470,7 @@ RID FontFile::find_variation(const Dictionary &p_variation_coordinates, int p_fa
 	}
 
 	// Create new variation cache.
-	int idx = cache.size();
+	int idx = static_cast<int>(cache.size());
 	if (make_linked_from >= 0) {
 		ERR_FAIL_COND_V(!_ensure_rid(idx, make_linked_from), RID());
 		TS->font_set_spacing(cache[idx], TextServer::SPACING_TOP, p_spacing_top);
@@ -2502,7 +2503,7 @@ RID FontFile::_get_rid() const {
 }
 
 int FontFile::get_cache_count() const {
-	return cache.size();
+	return static_cast<int>(cache.size());
 }
 
 void FontFile::clear_cache() {
@@ -2559,7 +2560,7 @@ void FontFile::set_embolden(int p_cache_index, float p_strength) {
 float FontFile::get_embolden(int p_cache_index) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_embolden(cache[p_cache_index]);
+	return static_cast<float>(TS->font_get_embolden(cache[p_cache_index]));
 }
 
 void FontFile::set_transform(int p_cache_index, Transform2D p_transform) {
@@ -2589,7 +2590,7 @@ int64_t FontFile::get_extra_spacing(int p_cache_index, TextServer::SpacingType p
 float FontFile::get_extra_baseline_offset(int p_cache_index) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0);
-	return TS->font_get_baseline_offset(cache[p_cache_index]);
+	return static_cast<float>(TS->font_get_baseline_offset(cache[p_cache_index]));
 }
 
 void FontFile::set_extra_baseline_offset(int p_cache_index, float p_baseline_offset) {
@@ -2622,7 +2623,7 @@ void FontFile::set_cache_ascent(int p_cache_index, int p_size, real_t p_ascent) 
 real_t FontFile::get_cache_ascent(int p_cache_index, int p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_ascent(cache[p_cache_index], p_size);
+	return static_cast<real_t>(TS->font_get_ascent(cache[p_cache_index], p_size));
 }
 
 void FontFile::set_cache_descent(int p_cache_index, int p_size, real_t p_descent) {
@@ -2634,7 +2635,7 @@ void FontFile::set_cache_descent(int p_cache_index, int p_size, real_t p_descent
 real_t FontFile::get_cache_descent(int p_cache_index, int p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_descent(cache[p_cache_index], p_size);
+	return static_cast<real_t>(TS->font_get_descent(cache[p_cache_index], p_size));
 }
 
 void FontFile::set_cache_underline_position(int p_cache_index, int p_size, real_t p_underline_position) {
@@ -2646,7 +2647,7 @@ void FontFile::set_cache_underline_position(int p_cache_index, int p_size, real_
 real_t FontFile::get_cache_underline_position(int p_cache_index, int p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_underline_position(cache[p_cache_index], p_size);
+	return static_cast<real_t>(TS->font_get_underline_position(cache[p_cache_index], p_size));
 }
 
 void FontFile::set_cache_underline_thickness(int p_cache_index, int p_size, real_t p_underline_thickness) {
@@ -2658,7 +2659,7 @@ void FontFile::set_cache_underline_thickness(int p_cache_index, int p_size, real
 real_t FontFile::get_cache_underline_thickness(int p_cache_index, int p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_underline_thickness(cache[p_cache_index], p_size);
+	return static_cast<real_t>(TS->font_get_underline_thickness(cache[p_cache_index], p_size));
 }
 
 void FontFile::set_cache_scale(int p_cache_index, int p_size, real_t p_scale) {
@@ -2670,13 +2671,13 @@ void FontFile::set_cache_scale(int p_cache_index, int p_size, real_t p_scale) {
 real_t FontFile::get_cache_scale(int p_cache_index, int p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0.f);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0.f);
-	return TS->font_get_scale(cache[p_cache_index], p_size);
+	return static_cast<real_t>(TS->font_get_scale(cache[p_cache_index], p_size));
 }
 
 int FontFile::get_texture_count(int p_cache_index, const Vector2i &p_size) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0);
-	return TS->font_get_texture_count(cache[p_cache_index], p_size);
+	return static_cast<int>(TS->font_get_texture_count(cache[p_cache_index], p_size));
 }
 
 void FontFile::clear_textures(int p_cache_index, const Vector2i &p_size) {
@@ -2790,7 +2791,7 @@ void FontFile::set_glyph_texture_idx(int p_cache_index, const Vector2i &p_size, 
 int FontFile::get_glyph_texture_idx(int p_cache_index, const Vector2i &p_size, int32_t p_glyph) const {
 	ERR_FAIL_COND_V(p_cache_index < 0, 0);
 	ERR_FAIL_COND_V(!_ensure_rid(p_cache_index), 0);
-	return TS->font_get_glyph_texture_idx(cache[p_cache_index], p_size, p_glyph);
+	return static_cast<int>(TS->font_get_glyph_texture_idx(cache[p_cache_index], p_size, p_glyph));
 }
 
 TypedArray<Vector2i> FontFile::get_kerning_list(int p_cache_index, int p_size) const {
@@ -2917,12 +2918,12 @@ Dictionary FontFile::get_opentype_feature_overrides() const {
 
 int32_t FontFile::get_glyph_index(int p_size, char32_t p_char, char32_t p_variation_selector) const {
 	ERR_FAIL_COND_V(!_ensure_rid(0), 0);
-	return TS->font_get_glyph_index(cache[0], p_size, p_char, p_variation_selector);
+	return static_cast<int32_t>(TS->font_get_glyph_index(cache[0], p_size, p_char, p_variation_selector));
 }
 
 char32_t FontFile::get_char_from_glyph_index(int p_size, int32_t p_glyph_index) const {
 	ERR_FAIL_COND_V(!_ensure_rid(0), 0);
-	return TS->font_get_char_from_glyph_index(cache[0], p_size, p_glyph_index);
+	return static_cast<char32_t>(TS->font_get_char_from_glyph_index(cache[0], p_size, p_glyph_index));
 }
 
 FontFile::FontFile() {
@@ -3441,7 +3442,7 @@ void SystemFont::_update_base_font() {
 		file->set_hinting(hinting);
 		file->set_subpixel_positioning(subpixel_positioning);
 		file->set_keep_rounding_remainders(keep_rounding_remainders);
-		file->set_oversampling(oversampling_override);
+		file->set_oversampling(static_cast<real_t>(oversampling_override));
 		file->set_multichannel_signed_distance_field(msdf);
 		file->set_msdf_pixel_range(msdf_pixel_range);
 		file->set_msdf_size(msdf_size);
@@ -3671,14 +3672,14 @@ void SystemFont::set_oversampling(real_t p_oversampling) {
 	if (oversampling_override != p_oversampling) {
 		oversampling_override = p_oversampling;
 		if (base_font.is_valid()) {
-			base_font->set_oversampling(oversampling_override);
+			base_font->set_oversampling(static_cast<real_t>(oversampling_override));
 		}
 		emit_changed();
 	}
 }
 
 real_t SystemFont::get_oversampling() const {
-	return oversampling_override;
+	return static_cast<real_t>(oversampling_override);
 }
 
 void SystemFont::set_multichannel_signed_distance_field(bool p_msdf) {
@@ -3790,7 +3791,7 @@ RID SystemFont::find_variation(const Dictionary &p_variation_coordinates, int p_
 		}
 
 		if (!face_indices.is_empty()) {
-			int face_index = CLAMP(p_face_index, 0, face_indices.size() - 1);
+			int face_index = static_cast<int>(CLAMP(p_face_index, 0, face_indices.size() - 1));
 			return f->find_variation(var, face_indices[face_index], p_strength, p_transform, p_spacing_top, p_spacing_bottom, p_spacing_space, p_spacing_glyph, p_baseline_offset, p_palette_index, p_custom_colors);
 		} else {
 			return f->find_variation(var, 0, p_strength, p_transform, p_spacing_top, p_spacing_bottom, p_spacing_space, p_spacing_glyph, p_baseline_offset, p_palette_index, p_custom_colors);

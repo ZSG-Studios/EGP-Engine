@@ -42,7 +42,7 @@
 #endif // PHYSICS_3D_DISABLED
 
 void MeshConvexDecompositionSettings::set_max_concavity(real_t p_max_concavity) {
-	max_concavity = CLAMP(p_max_concavity, 0.001, 1.0);
+	max_concavity = CLAMP(p_max_concavity, real_t(0.001), real_t(1.0));
 }
 
 real_t MeshConvexDecompositionSettings::get_max_concavity() const {
@@ -50,7 +50,7 @@ real_t MeshConvexDecompositionSettings::get_max_concavity() const {
 }
 
 void MeshConvexDecompositionSettings::set_symmetry_planes_clipping_bias(real_t p_symmetry_planes_clipping_bias) {
-	symmetry_planes_clipping_bias = CLAMP(p_symmetry_planes_clipping_bias, 0.0, 1.0);
+	symmetry_planes_clipping_bias = CLAMP(p_symmetry_planes_clipping_bias, real_t(0.0), real_t(1.0));
 }
 
 real_t MeshConvexDecompositionSettings::get_symmetry_planes_clipping_bias() const {
@@ -58,7 +58,7 @@ real_t MeshConvexDecompositionSettings::get_symmetry_planes_clipping_bias() cons
 }
 
 void MeshConvexDecompositionSettings::set_revolution_axes_clipping_bias(real_t p_revolution_axes_clipping_bias) {
-	revolution_axes_clipping_bias = CLAMP(p_revolution_axes_clipping_bias, 0.0, 1.0);
+	revolution_axes_clipping_bias = CLAMP(p_revolution_axes_clipping_bias, real_t(0.0), real_t(1.0));
 }
 
 real_t MeshConvexDecompositionSettings::get_revolution_axes_clipping_bias() const {
@@ -66,7 +66,7 @@ real_t MeshConvexDecompositionSettings::get_revolution_axes_clipping_bias() cons
 }
 
 void MeshConvexDecompositionSettings::set_min_volume_per_convex_hull(real_t p_min_volume_per_convex_hull) {
-	min_volume_per_convex_hull = CLAMP(p_min_volume_per_convex_hull, 0.0001, 0.01);
+	min_volume_per_convex_hull = CLAMP(p_min_volume_per_convex_hull, real_t(0.0001), real_t(0.01));
 }
 
 real_t MeshConvexDecompositionSettings::get_min_volume_per_convex_hull() const {
@@ -478,7 +478,7 @@ void Mesh::generate_debug_mesh_lines(Vector<Vector3> &r_lines) {
 
 	Vector<int> triangle_indices;
 	tm->get_indices(&triangle_indices);
-	const int triangles_num = tm->get_triangles().size();
+	const int64_t triangles_num = tm->get_triangles().size();
 	Vector<Vector3> vertices = tm->get_vertices();
 
 	debug_lines.resize(tm->get_triangles().size() * 6); // 3 lines x 2 points each line
@@ -510,7 +510,7 @@ void Mesh::generate_debug_mesh_indices(Vector<Vector3> &r_points) {
 
 	Vector<Vector3> vertices = tm->get_vertices();
 
-	int vertices_size = vertices.size();
+	int64_t vertices_size = vertices.size();
 	r_points.resize(vertices_size);
 	for (int i = 0; i < vertices_size; ++i) {
 		r_points.write[i] = vertices[i];
@@ -613,7 +613,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 		if (i == 0) {
 			arrays = a;
 			Vector<Vector3> v = a[ARRAY_VERTEX];
-			index_accum += v.size();
+			index_accum += static_cast<int>(v.size());
 		} else {
 			int vcount = 0;
 			for (int j = 0; j < arrays.size(); j++) {
@@ -629,7 +629,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 						Vector<Vector3> dst = arrays[j];
 						Vector<Vector3> src = a[j];
 						if (j == ARRAY_VERTEX) {
-							vcount = src.size();
+							vcount = static_cast<int>(src.size());
 						}
 						if (dst.is_empty() || src.is_empty()) {
 							arrays[j] = Variant();
@@ -682,7 +682,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 							continue;
 						}
 						{
-							int ss = src.size();
+							int64_t ss = src.size();
 							int *w = src.ptrw();
 							for (int k = 0; k < ss; k++) {
 								w[k] += index_accum;
@@ -705,7 +705,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 		Vector<int> indices = arrays[ARRAY_INDEX];
 		bool has_indices = false;
 		Vector<Vector3> vertices = arrays[ARRAY_VERTEX];
-		int vc = vertices.size();
+		int64_t vc = vertices.size();
 		ERR_FAIL_COND_V(!vc, Ref<ArrayMesh>());
 		Vector3 *r = vertices.ptrw();
 
@@ -744,7 +744,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 				} else {
 					float d = n.dot(E->value);
 					if (d < 1.0) {
-						E->value += n * (1.0 - d);
+						E->value += n * (1.0f - d);
 					}
 					//E->get()+=n;
 				}
@@ -758,7 +758,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 		}
 
 		//displace normals
-		int vc2 = vertices.size();
+		int64_t vc2 = vertices.size();
 
 		for (int i = 0; i < vc2; i++) {
 			Vector3 t = r[i];
@@ -935,7 +935,7 @@ Vector<Ref<Shape3D>> Mesh::convex_decompose(const Ref<MeshConvexDecompositionSet
 	ERR_FAIL_COND_V(tm.is_null(), Vector<Ref<Shape3D>>());
 
 	const Vector<TriangleMesh::Triangle> &triangles = tm->get_triangles();
-	int triangle_count = triangles.size();
+	int triangle_count = static_cast<int>(triangles.size());
 
 	Vector<uint32_t> indices;
 	{
@@ -949,7 +949,7 @@ Vector<Ref<Shape3D>> Mesh::convex_decompose(const Ref<MeshConvexDecompositionSet
 	}
 
 	const Vector<Vector3> &vertices = tm->get_vertices();
-	int vertex_count = vertices.size();
+	int vertex_count = static_cast<int>(vertices.size());
 
 	Vector<Vector<Vector3>> decomposed = convex_decomposition_function((real_t *)vertices.ptr(), vertex_count, indices.ptr(), triangle_count, p_settings, nullptr);
 
@@ -1063,7 +1063,7 @@ void _fix_array_compatibility(const Vector<uint8_t> &p_src, uint64_t p_old_forma
 	uint8_t *dst_skin_ptr = skin_data.ptrw();
 
 	const uint8_t *src_vertex_ptr = p_src.ptr();
-	uint32_t src_vertex_stride = p_src.size() / p_elements;
+	uint32_t src_vertex_stride = static_cast<uint32_t>(p_src.size() / p_elements);
 
 	uint32_t src_offset = 0;
 	for (uint32_t j = 0; j < OLD_ARRAY_INDEX; j++) {
@@ -1360,7 +1360,9 @@ bool ArrayMesh::_set(const StringName &p_name, const Variant &p_value) {
 		if (sl == -1) {
 			return false;
 		}
-		int idx = sname.substr(8, sl - 8).to_int();
+		const int64_t surface_index = sname.substr(8, sl - 8).to_int();
+		ERR_FAIL_COND_V(surface_index < INT32_MIN || surface_index > INT32_MAX, false);
+		const int idx = static_cast<int>(surface_index);
 
 		String what = sname.get_slicec('/', 1);
 		if (what == "material") {
@@ -1381,7 +1383,9 @@ bool ArrayMesh::_set(const StringName &p_name, const Variant &p_value) {
 			"Mesh uses old surface format, which is deprecated (and loads slower). Consider re-importing or re-saving the scene. Path: \"%s\"",
 			get_path()));
 
-	int idx = sname.get_slicec('/', 1).to_int();
+	const int64_t surface_index = sname.get_slicec('/', 1).to_int();
+	ERR_FAIL_COND_V(surface_index < INT32_MIN || surface_index > INT32_MAX, false);
+	const int idx = static_cast<int>(surface_index);
 	if (idx == surfaces.size()) {
 		//create
 		Dictionary d = p_value;
@@ -1525,7 +1529,7 @@ void ArrayMesh::_set_blend_shape_names(const PackedStringArray &p_names) {
 	}
 
 	if (mesh.is_valid()) {
-		RS::get_singleton()->mesh_set_blend_shape_count(mesh, blend_shapes.size());
+		RS::get_singleton()->mesh_set_blend_shape_count(mesh, static_cast<int>(blend_shapes.size()));
 	}
 }
 
@@ -1608,7 +1612,7 @@ void ArrayMesh::_create_if_empty() const {
 	if (!mesh.is_valid()) {
 		mesh = RS::get_singleton()->mesh_create();
 		RS::get_singleton()->mesh_set_blend_shape_mode(mesh, (RSE::BlendShapeMode)blend_shape_mode);
-		RS::get_singleton()->mesh_set_blend_shape_count(mesh, blend_shapes.size());
+		RS::get_singleton()->mesh_set_blend_shape_count(mesh, static_cast<int>(blend_shapes.size()));
 		RS::get_singleton()->mesh_set_path(mesh, get_path());
 	}
 }
@@ -1716,7 +1720,7 @@ void ArrayMesh::_set_surfaces(const Array &p_surfaces) {
 	} else {
 		// if mesh does not exist (first time this is loaded, most likely),
 		// we can create it with a single call, which is a lot more efficient and thread friendly
-		mesh = RS::get_singleton()->mesh_create_from_surfaces(surface_data, blend_shapes.size());
+		mesh = RS::get_singleton()->mesh_create_from_surfaces(surface_data, static_cast<int>(blend_shapes.size()));
 		RS::get_singleton()->mesh_set_blend_shape_mode(mesh, (RSE::BlendShapeMode)blend_shape_mode);
 		RS::get_singleton()->mesh_set_path(mesh, get_path());
 	}
@@ -1758,7 +1762,9 @@ bool ArrayMesh::_get(const StringName &p_name, Variant &r_ret) const {
 		if (sl == -1) {
 			return false;
 		}
-		int idx = sname.substr(8, sl - 8).to_int();
+		const int64_t surface_index = sname.substr(8, sl - 8).to_int();
+		ERR_FAIL_COND_V(surface_index < INT32_MIN || surface_index > INT32_MAX, false);
+		const int idx = static_cast<int>(surface_index);
 		String what = sname.get_slicec('/', 1);
 		if (what == "material") {
 			r_ret = surface_get_material(idx);
@@ -1884,7 +1890,7 @@ Dictionary ArrayMesh::surface_get_lods(int p_surface) const {
 }
 
 int ArrayMesh::get_surface_count() const {
-	return surfaces.size();
+	return static_cast<int>(surfaces.size());
 }
 
 void ArrayMesh::add_blend_shape(const StringName &p_name) {
@@ -1903,12 +1909,12 @@ void ArrayMesh::add_blend_shape(const StringName &p_name) {
 	blend_shapes.push_back(shape_name);
 
 	if (mesh.is_valid()) {
-		RS::get_singleton()->mesh_set_blend_shape_count(mesh, blend_shapes.size());
+		RS::get_singleton()->mesh_set_blend_shape_count(mesh, static_cast<int>(blend_shapes.size()));
 	}
 }
 
 int ArrayMesh::get_blend_shape_count() const {
-	return blend_shapes.size();
+	return static_cast<int>(blend_shapes.size());
 }
 
 StringName ArrayMesh::get_blend_shape_name(int p_index) const {
@@ -1920,7 +1926,7 @@ void ArrayMesh::set_blend_shape_name(int p_index, const StringName &p_name) {
 	ERR_FAIL_INDEX(p_index, blend_shapes.size());
 
 	StringName shape_name = p_name;
-	int found = blend_shapes.find(shape_name);
+	int64_t found = blend_shapes.find(shape_name);
 	if (found != -1 && found != p_index) {
 		int count = 2;
 		do {
@@ -2145,7 +2151,7 @@ Error ArrayMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, flo
 		SurfaceTool::create_vertex_array_from_arrays(arrays, s.vertices, &s.format);
 
 		PackedVector3Array rvertices = arrays[Mesh::ARRAY_VERTEX];
-		int vc = rvertices.size();
+		int vc = static_cast<int>(rvertices.size());
 
 		PackedVector3Array rnormals = arrays[Mesh::ARRAY_NORMAL];
 
@@ -2169,7 +2175,7 @@ Error ArrayMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, flo
 		}
 
 		PackedInt32Array rindices = arrays[Mesh::ARRAY_INDEX];
-		int ic = rindices.size();
+		int64_t ic = rindices.size();
 
 		float eps = 1.19209290e-7F; // Taken from xatlas.h
 		if (ic == 0) {
@@ -2285,7 +2291,7 @@ Error ArrayMesh::lightmap_unwrap_cached(const Transform3D &p_base_transform, flo
 		surfaces_tools[i]->commit(Ref<ArrayMesh>((ArrayMesh *)this), lightmap_surfaces[i].format);
 	}
 
-	set_lightmap_size_hint(Size2(size_x, size_y));
+	set_lightmap_size_hint(Size2(static_cast<real_t>(size_x), static_cast<real_t>(size_y)));
 
 	if (gen_cache_size > 0) {
 		r_dst_cache.resize(gen_cache_size);

@@ -287,7 +287,8 @@ Error StreamedTexture2D::_save_data(const String &p_path, const Ref<Image> &p_im
 	Vector<uint8_t> data = p_image->get_data();
 
 	// Write data size.
-	f->store_32(data.size());
+	ERR_FAIL_COND_V(data.size() > UINT32_MAX, ERR_INVALID_DATA);
+	f->store_32(static_cast<uint32_t>(data.size()));
 
 	// Write image format.
 	f->store_32((uint32_t)p_image->get_format());
@@ -515,7 +516,7 @@ void StreamedTexture2D::draw(RID p_canvas_item, const Point2 &p_pos, const Color
 	if ((w | h) == 0) {
 		return;
 	}
-	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(w, h)), texture, false, p_modulate, p_transpose);
+	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(static_cast<real_t>(w), static_cast<real_t>(h))), texture, false, p_modulate, p_transpose);
 }
 
 void StreamedTexture2D::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile, const Color &p_modulate, bool p_transpose) const {

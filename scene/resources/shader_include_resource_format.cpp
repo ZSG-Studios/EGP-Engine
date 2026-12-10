@@ -46,7 +46,8 @@ Ref<Resource> ResourceFormatLoaderShaderInclude::load(const String &p_path, cons
 
 	String str;
 	if (buffer.size() > 0) {
-		error = str.append_utf8((const char *)buffer.ptr(), buffer.size());
+		ERR_FAIL_COND_V_MSG(buffer.size() > INT32_MAX, nullptr, "Shader include is too large: " + p_path);
+		error = str.append_utf8((const char *)buffer.ptr(), static_cast<int>(buffer.size()));
 		ERR_FAIL_COND_V_MSG(error, nullptr, "Cannot parse shader include: " + p_path);
 	}
 

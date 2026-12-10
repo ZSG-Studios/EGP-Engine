@@ -226,7 +226,7 @@ void CameraAttributesPractical::_update_dof_blur() {
 }
 
 float CameraAttributesPractical::calculate_exposure_normalization() const {
-	return exposure_sensitivity / 3072007.0; // Matches exposure normalization for default CameraAttributesPhysical at ISO 100.
+	return exposure_sensitivity / 3072007.0f; // Matches exposure normalization for default CameraAttributesPhysical at ISO 100.
 }
 
 void CameraAttributesPractical::set_auto_exposure_min_sensitivity(float p_min) {
@@ -251,8 +251,8 @@ void CameraAttributesPractical::_update_auto_exposure() {
 	RS::get_singleton()->camera_attributes_set_auto_exposure(
 			get_rid(),
 			auto_exposure_enabled,
-			auto_exposure_min * ((12.5 / 100.0) / exposure_sensitivity), // Convert from Sensitivity to Luminance
-			auto_exposure_max * ((12.5 / 100.0) / exposure_sensitivity), // Convert from Sensitivity to Luminance
+			auto_exposure_min * ((12.5f / 100.0f) / exposure_sensitivity), // Convert from Sensitivity to Luminance
+			auto_exposure_max * ((12.5f / 100.0f) / exposure_sensitivity), // Convert from Sensitivity to Luminance
 			auto_exposure_speed,
 			auto_exposure_scale);
 	emit_changed();
@@ -385,20 +385,20 @@ real_t CameraAttributesPhysical::get_fov() const {
 void CameraAttributesPhysical::_update_frustum() {
 	//https://en.wikipedia.org/wiki/Circle_of_confusion#Circle_of_confusion_diameter_limit_based_on_d/1500
 	Vector2i sensor_size = Vector2i(36, 24); // Matches high-end DSLR, could be made variable if there is demand.
-	float CoC = sensor_size.length() / 1500.0;
+	float CoC = static_cast<float>(sensor_size.length()) / 1500.0f;
 
 	frustum_fov = Math::rad_to_deg(2 * std::atan(sensor_size.height / (2 * frustum_focal_length)));
 
 	// Based on https://en.wikipedia.org/wiki/Depth_of_field.
-	float u = MAX(frustum_focus_distance * 1000.0, frustum_focal_length + 1.0); // Focus distance expressed in mm and clamped to at least 1 mm away from lens.
+	float u = MAX(frustum_focus_distance * 1000.0f, frustum_focal_length + 1.0f); // Focus distance expressed in mm and clamped to at least 1 mm away from lens.
 	float hyperfocal_length = frustum_focal_length + ((frustum_focal_length * frustum_focal_length) / (exposure_aperture * CoC));
 
 	// This computes the start and end of the depth of field. Anything between these two points has a Circle of Confusino so small
 	// that it is not picked up by the camera sensors.
 	// To be properly physically-based, we would run the DoF shader at all depths. To be efficient, we are only running it where the CoC
 	// will be visible, this introduces some value shifts in the near field that we have to compensate for below.
-	float depth_near = ((hyperfocal_length * u) / (hyperfocal_length + (u - frustum_focal_length))) / 1000.0; // In meters.
-	float depth_far = ((hyperfocal_length * u) / (hyperfocal_length - (u - frustum_focal_length))) / 1000.0; // In meters.
+	float depth_near = ((hyperfocal_length * u) / (hyperfocal_length + (u - frustum_focal_length))) / 1000.0f; // In meters.
+	float depth_far = ((hyperfocal_length * u) / (hyperfocal_length - (u - frustum_focal_length))) / 1000.0f; // In meters.
 	float scale = (frustum_focal_length / (u - frustum_focal_length)) * (frustum_focal_length / exposure_aperture);
 
 	bool use_far = (depth_far < frustum_far) && (depth_far > 0.0);
@@ -413,17 +413,17 @@ void CameraAttributesPhysical::_update_frustum() {
 	RS::get_singleton()->camera_attributes_set_dof_blur(
 			get_rid(),
 			use_far,
-			u / 1000.0, // Focus distance clampd to focal length expressed in meters.
+			u / 1000.0f, // Focus distance clampd to focal length expressed in meters.
 			-1.0, // Negative to tell Bokeh effect to use physically-based scaling.
 			use_near,
-			u / 1000.0,
+			u / 1000.0f,
 			-1.0,
-			scale / 5.0); // Arbitrary scaling to get close to how much blur there should be.
+			scale / 5.0f); // Arbitrary scaling to get close to how much blur there should be.
 }
 
 float CameraAttributesPhysical::calculate_exposure_normalization() const {
-	const float e = (exposure_aperture * exposure_aperture) * exposure_shutter_speed * (100.0 / exposure_sensitivity);
-	return 1.0 / (e * 1.2);
+	const float e = (exposure_aperture * exposure_aperture) * exposure_shutter_speed * (100.0f / exposure_sensitivity);
+	return static_cast<float>(1.0 / (e * 1.2));
 }
 
 void CameraAttributesPhysical::set_auto_exposure_min_exposure_value(float p_min) {
@@ -448,8 +448,8 @@ void CameraAttributesPhysical::_update_auto_exposure() {
 	RS::get_singleton()->camera_attributes_set_auto_exposure(
 			get_rid(),
 			auto_exposure_enabled,
-			std::pow(2.0, auto_exposure_min) * (12.5 / exposure_sensitivity), // Convert from EV100 to Luminance
-			std::pow(2.0, auto_exposure_max) * (12.5 / exposure_sensitivity), // Convert from EV100 to Luminance
+			std::pow(2.0f, auto_exposure_min) * (12.5f / exposure_sensitivity), // Convert from EV100 to Luminance
+			std::pow(2.0f, auto_exposure_max) * (12.5f / exposure_sensitivity), // Convert from EV100 to Luminance
 			auto_exposure_speed,
 			auto_exposure_scale);
 	emit_changed();

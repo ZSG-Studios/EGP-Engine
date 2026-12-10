@@ -132,7 +132,7 @@ void DrawableTexture2D::draw(RID p_canvas_item, const Point2 &p_pos, const Color
 	if ((width | height) == 0) {
 		return;
 	}
-	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(width, height)), texture, false, p_modulate, p_transpose);
+	RenderingServer::get_singleton()->canvas_item_add_texture_rect(p_canvas_item, Rect2(p_pos, Size2(static_cast<real_t>(width), static_cast<real_t>(height))), texture, false, p_modulate, p_transpose);
 }
 
 void DrawableTexture2D::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile, const Color &p_modulate, bool p_transpose) const {

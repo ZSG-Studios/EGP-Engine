@@ -314,7 +314,7 @@ class Curve3D : public Resource {
 	Basis _sample_posture(Interval p_interval, bool p_apply_tilt = false) const;
 	Basis _compose_posture(int p_index) const;
 
-	real_t bake_interval = 0.2;
+	real_t bake_interval = real_t(0.2);
 	bool up_vector_enabled = true;
 
 	void _bake_segment3d(RBMap<real_t, Vector3> &r_bake, real_t p_begin, real_t p_end, const Vector3 &p_a, const Vector3 &p_out, const Vector3 &p_b, const Vector3 &p_in, int p_depth, int p_max_depth, real_t p_tol) const;

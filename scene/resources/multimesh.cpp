@@ -42,7 +42,7 @@ void MultiMesh::_set_transform_array(const Vector<Vector3> &p_array) {
 	}
 
 	const Vector<Vector3> &xforms = p_array;
-	int len = xforms.size();
+	int64_t len = xforms.size();
 	ERR_FAIL_COND((len / 4) != instance_count);
 	if (len == 0) {
 		return;
@@ -92,7 +92,7 @@ void MultiMesh::_set_transform_2d_array(const Vector<Vector2> &p_array) {
 	}
 
 	const Vector<Vector2> &xforms = p_array;
-	int len = xforms.size();
+	int64_t len = xforms.size();
 	ERR_FAIL_COND((len / 3) != instance_count);
 	if (len == 0) {
 		return;
@@ -136,7 +136,7 @@ Vector<Vector2> MultiMesh::_get_transform_2d_array() const {
 
 void MultiMesh::_set_color_array(const Vector<Color> &p_array) {
 	const Vector<Color> &colors = p_array;
-	int len = colors.size();
+	int64_t len = colors.size();
 	if (len == 0) {
 		return;
 	}
@@ -166,7 +166,7 @@ Vector<Color> MultiMesh::_get_color_array() const {
 
 void MultiMesh::_set_custom_data_array(const Vector<Color> &p_array) {
 	const Vector<Color> &custom_datas = p_array;
-	int len = custom_datas.size();
+	int64_t len = custom_datas.size();
 	if (len == 0) {
 		return;
 	}
