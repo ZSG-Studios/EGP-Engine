@@ -1202,7 +1202,8 @@ to tagged SDK releases. All Vulkan libraries and headers should be kept in sync 
 
 Files extracted from upstream source:
 
-- `include/`
+- `include/`, except the Vulkan-Hpp C++ headers (`include/vulkan/*.hpp`, `*.cppm`):
+  EGP uses only the C headers (through volk and VMA)
 - `LICENSE.md`
 
 `vk_enum_string_helper.h` is taken from the matching `Vulkan-Utility-Libraries`

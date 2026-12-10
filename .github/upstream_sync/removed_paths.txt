@@ -76,4 +76,6 @@ thirdparty/miniupnpc/
 thirdparty/offset_allocator/
 thirdparty/spirv-cross/
 thirdparty/swappy-frame-pacing/
+thirdparty/vulkan/include/vulkan/*.hpp
+thirdparty/vulkan/include/vulkan/*.cppm
 thirdparty/wslay/
