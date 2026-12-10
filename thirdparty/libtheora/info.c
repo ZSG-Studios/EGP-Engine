@@ -27,8 +27,8 @@
    everywhere, and this is a fairly trivial function, so we include it.
   Note: We take advantage of the fact that we know _n is less than or equal to
    the length of at least one of the strings.*/
-static int oc_tagcompare(const char *_s1,const char *_s2,int _n){
-  int c;
+static int oc_tagcompare(const char *_s1,const char *_s2,size_t _n){
+  size_t c;
   for(c=0;c<_n;c++){
     if(toupper(_s1[c])!=toupper(_s2[c]))return !0;
   }
@@ -79,9 +79,9 @@ void th_comment_add(th_comment *_tc,const char *_comment){
 }
 
 void th_comment_add_tag(th_comment *_tc,const char *_tag,const char *_val){
-  char *comment;
-  int   tag_len;
-  int   val_len;
+  char   *comment;
+  size_t  tag_len;
+  size_t  val_len;
   tag_len=strlen(_tag);
   val_len=strlen(_val);
   /*+2 for '=' and '\0'.*/
@@ -95,9 +95,9 @@ void th_comment_add_tag(th_comment *_tc,const char *_tag,const char *_val){
 }
 
 char *th_comment_query(th_comment *_tc,const char *_tag,int _count){
-  long i;
-  int  found;
-  int  tag_len;
+  long   i;
+  int    found;
+  size_t tag_len;
   tag_len=strlen(_tag);
   found=0;
   for(i=0;i<_tc->comments;i++){
@@ -111,9 +111,9 @@ char *th_comment_query(th_comment *_tc,const char *_tag,int _count){
 }
 
 int th_comment_query_count(th_comment *_tc,const char *_tag){
-  long i;
-  int  tag_len;
-  int  count;
+  long   i;
+  size_t tag_len;
+  int    count;
   tag_len=strlen(_tag);
   count=0;
   for(i=0;i<_tc->comments;i++){

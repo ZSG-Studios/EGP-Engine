@@ -97,26 +97,27 @@ static void oc_fdct8(ogg_int16_t _y[8],const ogg_int16_t *_x){
   s=(27146*t1+0xB500>>16)+t1+(t1!=0);
   u=r+s>>1;
   v=r-u;
-  _y[0]=u;
-  _y[4]=v;
+  /*The transform is designed so every output fits in 16 bits.*/
+  _y[0]=(ogg_int16_t)(u);
+  _y[4]=(ogg_int16_t)(v);
   /*3-2 rotation by 6pi/16*/
   u=(OC_C6S2*t2+OC_C2S6*t3+0x6CB7>>16)+(t3!=0);
   s=(OC_C6S2*u>>16)-t2;
   v=(s*21600+0x2800>>18)+s+(s!=0);
-  _y[2]=u;
-  _y[6]=v;
+  _y[2]=(ogg_int16_t)(u);
+  _y[6]=(ogg_int16_t)(v);
   /*6-5 rotation by 3pi/16*/
   u=(OC_C5S3*t6+OC_C3S5*t5+0x0E3D>>16)+(t5!=0);
   s=t6-(OC_C5S3*u>>16);
   v=(s*26568+0x3400>>17)+s+(s!=0);
-  _y[5]=u;
-  _y[3]=v;
+  _y[5]=(ogg_int16_t)(u);
+  _y[3]=(ogg_int16_t)(v);
   /*7-4 rotation by 7pi/16*/
   u=(OC_C7S1*t4+OC_C1S7*t7+0x7B1B>>16)+(t7!=0);
   s=(OC_C7S1*u>>16)-t4;
   v=(s*20539+0x3000>>20)+s+(s!=0);
-  _y[1]=u;
-  _y[7]=v;
+  _y[1]=(ogg_int16_t)(u);
+  _y[7]=(ogg_int16_t)(v);
 }
 
 /*Performs a forward 8x8 Type-II DCT transform.

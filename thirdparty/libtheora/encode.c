@@ -416,8 +416,9 @@ static void oc_sb_run_pack(oggpack_buffer *_opb,ptrdiff_t _run_count,
     if(_run_count<=0)return;
   }
   for(i=0;_run_count>=OC_SB_RUN_VAL_MIN[i+1];i++);
-  oggpackB_write(_opb,OC_SB_RUN_CODE_PREFIX[i]+_run_count-OC_SB_RUN_VAL_MIN[i],
-   OC_SB_RUN_CODE_NBITS[i]);
+  /*_run_count is now below 4129, so the code word has at most 18 bits.*/
+  oggpackB_write(_opb,(unsigned long)(OC_SB_RUN_CODE_PREFIX[i]+_run_count
+   -OC_SB_RUN_VAL_MIN[i]),OC_SB_RUN_CODE_NBITS[i]);
 }
 
 
@@ -544,7 +545,7 @@ static void oc_enc_coded_flags_pack(oc_enc_ctx *_enc){
   const oc_fragment *frags;
   unsigned           npartial;
   int                run_count;
-  int                flag;
+  unsigned           flag;
   int                pli;
   unsigned           sbi;
   npartial=oc_enc_partial_sb_flags_pack(_enc);
@@ -1191,7 +1192,8 @@ static int oc_enc_init(oc_enc_ctx *_enc,const th_info *_info){
    (64+3)*3*2*_enc->opt_data.enquant_table_size
    +_enc->opt_data.enquant_table_alignment-1);
   _enc->keyframe_frequency_force=1<<_enc->state.info.keyframe_granule_shift;
-  _enc->state.qis[0]=_enc->state.info.quality;
+  /*th_encode_alloc() clamped the quality to 0...63.*/
+  _enc->state.qis[0]=(unsigned char)(_enc->state.info.quality);
   _enc->state.nqis=1;
   _enc->activity_avg=90<<12;
   _enc->luma_avg=128<<8;
@@ -1272,8 +1274,9 @@ static void oc_enc_drop_frame(th_enc_ctx *_enc){
 
 static void oc_enc_compress_keyframe(oc_enc_ctx *_enc,int _recode){
   if(_enc->state.info.target_bitrate>0){
-    _enc->state.qis[0]=oc_enc_select_qi(_enc,OC_INTRA_FRAME,
-     _enc->state.curframe_num>0);
+    /*oc_enc_select_qi() returns a qi in 0...63.*/
+    _enc->state.qis[0]=(unsigned char)(oc_enc_select_qi(_enc,OC_INTRA_FRAME,
+     _enc->state.curframe_num>0));
     _enc->state.nqis=1;
   }
   oc_enc_calc_lambda(_enc,OC_INTRA_FRAME);
@@ -1292,7 +1295,8 @@ static void oc_enc_compress_keyframe(oc_enc_ctx *_enc,int _recode){
 
 static void oc_enc_compress_frame(oc_enc_ctx *_enc,int _recode){
   if(_enc->state.info.target_bitrate>0){
-    _enc->state.qis[0]=oc_enc_select_qi(_enc,OC_INTER_FRAME,1);
+    /*oc_enc_select_qi() returns a qi in 0...63.*/
+    _enc->state.qis[0]=(unsigned char)(oc_enc_select_qi(_enc,OC_INTER_FRAME,1));
     _enc->state.nqis=1;
   }
   oc_enc_calc_lambda(_enc,OC_INTER_FRAME);

@@ -278,7 +278,8 @@ static int oc_huff_tree_collapse_depth(unsigned char _tokens[][2],
   int occupancy;
   int slush;
   int nbits;
-  int best_nbits;
+  /*The first pass of the loop below always sets this to 1.*/
+  int best_nbits=1;
   slush=_depth>0?OC_HUFF_SLUSH:OC_ROOT_HUFF_SLUSH;
   /*It's legal to have a tree with just a single node, which requires no bits
      to decode and always returns the same token.
@@ -468,7 +469,7 @@ int oc_huff_token_decode_c(oc_pack_buf *_opb,const ogg_int16_t *_tree){
   const unsigned char *stop;
   oc_pb_window         window;
   int                  available;
-  long                 bits;
+  oc_pb_window         bits;
   int                  node;
   int                  n;
   ptr=_opb->ptr;

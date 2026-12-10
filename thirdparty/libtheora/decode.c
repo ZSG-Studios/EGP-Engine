@@ -446,7 +446,7 @@ static int oc_dec_frame_header_unpack(oc_dec_ctx *_dec){
   if(val!=0)return TH_EBADPACKET;
   /*Read in the frame type (I or P).*/
   val=oc_pack_read1(&_dec->opb);
-  _dec->state.frame_type=(int)val;
+  _dec->state.frame_type=(signed char)(val);
   /*Read in the qi list.*/
   val=oc_pack_read(&_dec->opb,6);
   _dec->state.qis[0]=(unsigned char)val;
@@ -541,7 +541,7 @@ static unsigned oc_dec_partial_sb_flags_unpack(oc_dec_ctx *_dec){
     run_count=oc_sb_run_unpack(&_dec->opb);
     full_run=run_count>=4129;
     do{
-      sb_flags[sbi].coded_partially=flag;
+      sb_flags[sbi].coded_partially=(unsigned char)(flag);
       sb_flags[sbi].coded_fully=0;
       npartial+=flag;
       sbi++;
@@ -583,7 +583,7 @@ static void oc_dec_coded_sb_flags_unpack(oc_dec_ctx *_dec){
     for(;sbi<nsbs;sbi++){
       if(sb_flags[sbi].coded_partially)continue;
       if(run_count--<=0)break;
-      sb_flags[sbi].coded_fully=flag;
+      sb_flags[sbi].coded_fully=(unsigned char)(flag);
     }
     if(full_run&&sbi<nsbs){
       val=oc_pack_read1(&_dec->opb);
@@ -659,7 +659,7 @@ static void oc_dec_coded_flags_unpack(oc_dec_ctx *_dec){
           }
         }
         /*Remember if there's a coded luma block in this macro block.*/
-        if(!pli)mb_modes[sbi<<2|quadi]=quad_coded;
+        if(!pli)mb_modes[sbi<<2|quadi]=(signed char)(quad_coded);
       }
     }
     _dec->state.ncoded_fragis[pli]=ncoded_fragis-prev_ncoded_fragis;
@@ -1076,8 +1076,8 @@ static ptrdiff_t oc_dec_dc_coeff_unpack(oc_dec_ctx *_dec,int _huff_idxs[2],
   _eobs:       The length of any outstanding EOB run from previous
                 coefficients.
   Return: The length of any outstanding EOB run.*/
-static int oc_dec_ac_coeff_unpack(oc_dec_ctx *_dec,int _zzi,int _huff_idxs[2],
- ptrdiff_t _ntoks_left[3][64],ptrdiff_t _eobs){
+static ptrdiff_t oc_dec_ac_coeff_unpack(oc_dec_ctx *_dec,int _zzi,
+ int _huff_idxs[2],ptrdiff_t _ntoks_left[3][64],ptrdiff_t _eobs){
   unsigned char *dct_tokens;
   ptrdiff_t      ti;
   int            pli;
@@ -1549,7 +1549,7 @@ static void oc_dec_frags_recon_mcu_plane(oc_dec_ctx *_dec,
         int       cw;
         int       rlen;
         int       coeff;
-        int       lti;
+        ptrdiff_t lti;
         lti=ti[zzi];
         token=dct_tokens[lti++];
         cw=OC_DCT_CODE_WORD[token];

@@ -200,10 +200,11 @@ ogg_int64_t oc_bexp64(ogg_int64_t _z){
       /*For these iterations, we just update the low bits, as the high bits
          can't possibly be affected.
         OC_ATANH_LOG2 has also converged (it actually did so one iteration
-         earlier, but that's no reason for an extra special case).*/
+         earlier, but that's no reason for an extra special case).
+        w<2^62 and i>=32, so each term added to wlo is below 2^30.*/
       for(;;i++){
         mask=-(z<0);
-        wlo+=(w>>i)+mask^mask;
+        wlo+=(long)((w>>i)+mask^mask);
         z-=OC_ATANH_LOG2[31]+mask^mask;
         /*Repeat iteration 40.*/
         if(i>=39)break;
@@ -211,7 +212,7 @@ ogg_int64_t oc_bexp64(ogg_int64_t _z){
       }
       for(;i<61;i++){
         mask=-(z<0);
-        wlo+=(w>>i)+mask^mask;
+        wlo+=(long)((w>>i)+mask^mask);
         z=(z-(OC_ATANH_LOG2[31]+mask^mask))*2;
       }
     }

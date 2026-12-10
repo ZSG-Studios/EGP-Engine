@@ -134,7 +134,7 @@ struct th_dec_ctx{
   /*The extra bits associated with DCT tokens.*/
   unsigned char         *extra_bits;
   /*The number of dct tokens unpacked so far.*/
-  int                    dct_tokens_count;
+  ptrdiff_t              dct_tokens_count;
   /*The out-of-loop post-processing level.*/
   int                    pp_level;
   /*The DC scale used for out-of-loop deblocking.*/

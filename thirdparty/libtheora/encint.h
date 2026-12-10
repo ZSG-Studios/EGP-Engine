@@ -478,7 +478,7 @@ struct oc_enc_pipeline_state{
   /*The ending superblock for the current MCU in each plane.*/
   unsigned            sbi_end[3];
   /*The number of tokens for zzi=1 for each color plane.*/
-  int                 ndct_tokens1[3];
+  ptrdiff_t           ndct_tokens1[3];
   /*The outstanding eob_run count for zzi=1 for each color plane.*/
   int                 eob_run1[3];
   /*Whether or not the loop filter is enabled.*/
@@ -789,12 +789,12 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t _fragi,
  const ogg_uint16_t *_dequant,const ogg_int16_t *_dct,
  int _zzi,oc_token_checkpoint **_stack,int _lambda,int _acmin);
 void oc_enc_tokenlog_rollback(oc_enc_ctx *_enc,
- const oc_token_checkpoint *_stack,int _n);
+ const oc_token_checkpoint *_stack,ptrdiff_t _n);
 void oc_enc_pred_dc_frag_rows(oc_enc_ctx *_enc,
  int _pli,int _fragy0,int _frag_yend);
 void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
  const ptrdiff_t *_coded_fragis,ptrdiff_t _ncoded_fragis,
- int _prev_ndct_tokens1,int _prev_eob_run1);
+ ptrdiff_t _prev_ndct_tokens1,int _prev_eob_run1);
 void oc_enc_tokenize_finish(oc_enc_ctx *_enc);
 
 

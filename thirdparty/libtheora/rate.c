@@ -163,10 +163,10 @@ static int oc_enc_find_qi_for_target(oc_enc_ctx *_enc,int _qti,int _qi_old,
 }
 
 void oc_enc_calc_lambda(oc_enc_ctx *_enc,int _qti){
-  ogg_int64_t lq;
-  int         qi;
-  int         qi1;
-  int         nqis;
+  ogg_int64_t   lq;
+  int           qi;
+  int           qi1;
+  unsigned char nqis;
   /*For now, lambda is fixed depending on the qi value and frame type:
       lambda=qscale*(qavg[qti][qi]**2),
      where qscale=0.2125.
@@ -207,10 +207,13 @@ void oc_enc_calc_lambda(oc_enc_ctx *_enc,int _qti){
    _enc->sp_level<OC_SP_LEVEL_FAST_ANALYSIS){
     qi1=oc_enc_find_qi_for_target(_enc,_qti,OC_MAXI(qi-1,0),0,
      lq+(OC_Q57(7)+5)/10);
-    if(qi1!=qi)_enc->state.qis[nqis++]=qi1;
+    /*oc_enc_find_qi_for_target() returns a qi in 0...63.*/
+    if(qi1!=qi)_enc->state.qis[nqis++]=(unsigned char)(qi1);
     qi1=oc_enc_find_qi_for_target(_enc,_qti,OC_MINI(qi+1,63),0,
      lq-(OC_Q57(6)+5)/10);
-    if(qi1!=qi&&qi1!=_enc->state.qis[nqis-1])_enc->state.qis[nqis++]=qi1;
+    if(qi1!=qi&&qi1!=_enc->state.qis[nqis-1]){
+      _enc->state.qis[nqis++]=(unsigned char)(qi1);
+    }
   }
   _enc->state.nqis=nqis;
 }
@@ -439,8 +442,10 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
     if(reset_window){
       _enc->rc.nframes[0]=_enc->rc.nframes[1]=_enc->rc.nframes[2]=0;
       _enc->rc.scale_sum[0]=_enc->rc.scale_sum[1]=0;
+      /*Only differences of the window bounds are used, so these keep the
+         frame number as an int, like oc_enc_update_rc_state().*/
       _enc->rc.scale_window_end=_enc->rc.scale_window0=
-       _enc->state.curframe_num+_enc->prev_dup_count+1;
+       (int)(_enc->state.curframe_num+_enc->prev_dup_count+1);
       if(_enc->rc.twopass_buffer_bytes){
         int qti;
         /*We already read the metrics for the first frame in the window.*/
@@ -502,8 +507,9 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
       ogg_uint32_t next_key_frame;
       /*Single pass mode: assume only forced keyframes and attempt to estimate
          the drop count for VFR content.*/
-      next_key_frame=_qti?_enc->keyframe_frequency_force
-       -(_enc->state.curframe_num-_enc->state.keyframe_num):0;
+      /*The distance to the next forced keyframe, an unsigned frame count.*/
+      next_key_frame=(ogg_uint32_t)(_qti?_enc->keyframe_frequency_force
+       -(_enc->state.curframe_num-_enc->state.keyframe_num):0);
       nframes[0]=(_enc->rc.buf_delay-oc_mini_u32(next_key_frame,_enc->rc.buf_delay)
        +_enc->keyframe_frequency_force-1)/_enc->keyframe_frequency_force;
       if(nframes[0]+_qti>1){
@@ -901,7 +907,8 @@ int oc_enc_rc_2pass_out(oc_enc_ctx *_enc,unsigned char **_buf){
       /*Pick first-pass qi for scale calculations.*/
       qi=oc_enc_select_qi(_enc,0,0);
       _enc->state.nqis=1;
-      _enc->state.qis[0]=qi;
+      /*oc_enc_select_qi() returns a qi in 0...63.*/
+      _enc->state.qis[0]=(unsigned char)(qi);
       _enc->rc.twopass=1;
       _enc->rc.frames_total[0]=_enc->rc.frames_total[1]=
        _enc->rc.frames_total[2]=0;
@@ -1075,9 +1082,10 @@ int oc_enc_rc_2pass_in(oc_enc_ctx *_enc,unsigned char *_buf,size_t _bytes){
           int          qti;
           int          arg;
           /*Read the metrics for the next frame.*/
-          dup_count=oc_rc_unbuffer_val(&_enc->rc,4);
-          log_scale=oc_rc_unbuffer_val(&_enc->rc,4);
-          activity=oc_rc_unbuffer_val(&_enc->rc,4);
+          /*Three 4-byte values; log_scale was written as an ogg_int32_t.*/
+          dup_count=(ogg_uint32_t)(oc_rc_unbuffer_val(&_enc->rc,4));
+          log_scale=(ogg_int32_t)(oc_rc_unbuffer_val(&_enc->rc,4));
+          activity=(unsigned)(oc_rc_unbuffer_val(&_enc->rc,4));
           _enc->rc.cur_metrics.log_scale=log_scale;
           qti=(dup_count&0x80000000)>>31;
           _enc->rc.cur_metrics.dup_count=dup_count&0x7FFFFFFF;
@@ -1113,9 +1121,10 @@ int oc_enc_rc_2pass_in(oc_enc_ctx *_enc,unsigned char *_buf,size_t _bytes){
             int               qti;
             unsigned          activity;
             /*Read the metrics for the next frame.*/
-            dup_count=oc_rc_unbuffer_val(&_enc->rc,4);
-            log_scale=oc_rc_unbuffer_val(&_enc->rc,4);
-            activity=oc_rc_unbuffer_val(&_enc->rc,4);
+            /*Three 4-byte values; log_scale was written as an ogg_int32_t.*/
+            dup_count=(ogg_uint32_t)(oc_rc_unbuffer_val(&_enc->rc,4));
+            log_scale=(ogg_int32_t)(oc_rc_unbuffer_val(&_enc->rc,4));
+            activity=(unsigned)(oc_rc_unbuffer_val(&_enc->rc,4));
             /*Add the to the circular buffer.*/
             fmi=_enc->rc.frame_metrics_head+_enc->rc.nframe_metrics++;
             if(fmi>=_enc->rc.cframe_metrics)fmi-=_enc->rc.cframe_metrics;

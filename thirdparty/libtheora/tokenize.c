@@ -393,15 +393,16 @@ static int oc_token_bits(oc_enc_ctx *_enc,int _huffi,int _zzi,int _token){
 
 static void oc_enc_tokenlog_checkpoint(oc_enc_ctx *_enc,
  oc_token_checkpoint *_cp,int _pli,int _zzi){
-  _cp->pli=_pli;
-  _cp->zzi=_zzi;
+  /*_pli is 0...2 and _zzi is 0...63.*/
+  _cp->pli=(unsigned char)(_pli);
+  _cp->zzi=(unsigned char)(_zzi);
   _cp->eob_run=_enc->eob_run[_pli][_zzi];
   _cp->ndct_tokens=_enc->ndct_tokens[_pli][_zzi];
 }
 
 void oc_enc_tokenlog_rollback(oc_enc_ctx *_enc,
- const oc_token_checkpoint *_stack,int _n){
-  int i;
+ const oc_token_checkpoint *_stack,ptrdiff_t _n){
+  ptrdiff_t i;
   for(i=_n;i-->0;){
     int pli;
     int zzi;
@@ -713,7 +714,8 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
         oc_enc_token_log(_enc,_pli,zzi,OC_DCT_REPEAT_RUN3_TOKEN,eob);
         eob=0;
       }
-      eob_run[zzi]=eob;
+      /*Runs are flushed before they reach 4095.*/
+      eob_run[zzi]=(ogg_uint16_t)(eob);
       /*We don't include the actual EOB cost for this block in the return value.
         It is very likely to eventually be spread over several blocks, and
          including it more harshly penalizes the first few blocks in a long EOB
@@ -833,8 +835,9 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
         token=bits=0;
         cost=dd1+zr[next_zero];
       }
+      /*The dequantized values are 16-bit DCT coefficients.*/
       if((dd0+(best_bits+eob_bits)*_lambda)>cost){
-        _idct[dct_fzig_zzj]=dq1;
+        _idct[dct_fzig_zzj]=(ogg_int16_t)(dq1);
         if(d1==0){
           zzj=zzk;
           continue;
@@ -845,7 +848,7 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
       }
       else{
         best_eb=*(OC_DCT_VALUE_EB_PTR+d0);
-        _idct[dct_fzig_zzj]=dq0;
+        _idct[dct_fzig_zzj]=(ogg_int16_t)(dq0);
       }
       oc_enc_tokenlog_checkpoint(_enc,stack++,_pli,zzi);
       if(eob>0){
@@ -929,9 +932,9 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
         best_token=best_token1;
         best_eb=best_eb1;
         d=d1;
-        _idct[dct_fzig_zzj]=dq1;
+        _idct[dct_fzig_zzj]=(ogg_int16_t)(dq1);
       }
-      else _idct[dct_fzig_zzj]=dq0;
+      else _idct[dct_fzig_zzj]=(ogg_int16_t)(dq0);
       oc_enc_tokenlog_checkpoint(_enc,stack++,_pli,zzi);
       if(eob){
         oc_enc_eob_log(_enc,_pli,zzi,eob);
@@ -968,7 +971,8 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
       oc_enc_token_log(_enc,_pli,zzi,OC_DCT_REPEAT_RUN3_TOKEN,eob);
       eob=0;
     }
-    eob_run[zzi]=eob;
+    /*Runs are flushed before they reach 4095.*/
+    eob_run[zzi]=(ogg_uint16_t)(eob);
   }
   *_stack=stack;
   return total_bits;
@@ -1075,7 +1079,7 @@ void oc_enc_pred_dc_frag_rows(oc_enc_ctx *_enc,
 
 void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
  const ptrdiff_t *_coded_fragis,ptrdiff_t _ncoded_fragis,
- int _prev_ndct_tokens1,int _prev_eob_run1){
+ ptrdiff_t _prev_ndct_tokens1,int _prev_eob_run1){
   const ogg_int16_t *frag_dc;
   ptrdiff_t          fragii;
   unsigned char     *dct_tokens0;
@@ -1161,7 +1165,8 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
           Move it to stack 0.*/
         if(++eob_run0>=4095){
           dct_tokens0[ti0]=OC_DCT_REPEAT_RUN3_TOKEN;
-          extra_bits0[ti0]=eob_run0;
+          /*eob_run0 is exactly 4095 here.*/
+          extra_bits0[ti0]=(ogg_uint16_t)(eob_run0);
           ti0++;
           eob_run0=0;
         }
@@ -1302,8 +1307,10 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
   /*Save the current state.*/
   _enc->ndct_tokens[_pli][0]=ti0;
   _enc->ndct_tokens[_pli][1]=ti1w;
-  _enc->eob_run[_pli][0]=eob_run0;
-  _enc->eob_run[_pli][1]=eob_run1;
+  /*An EOB run token codes at most 4095 EOBs, and both runs only shrink from
+     one or are flushed at 4095.*/
+  _enc->eob_run[_pli][0]=(ogg_uint16_t)(eob_run0);
+  _enc->eob_run[_pli][1]=(ogg_uint16_t)(eob_run1);
 }
 
 /*Final EOB run welding.*/

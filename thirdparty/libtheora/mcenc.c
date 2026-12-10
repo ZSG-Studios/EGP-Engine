@@ -163,7 +163,8 @@ static void oc_mcenc_find_candidates_b(oc_enc_ctx *_enc,oc_mcenc_ctx *_mcenc,
   _mcenc->ncandidates=ncandidates;
 }
 
-static unsigned oc_sad16_halfpel(const oc_enc_ctx *_enc,
+static unsigned oc_sad16_halfpel(
+ [[maybe_unused]] const oc_enc_ctx *_enc,
  const ptrdiff_t *_frag_buf_offs,const ptrdiff_t _fragis[4],
  int _mvoffset0,int _mvoffset1,const unsigned char *_src,
  const unsigned char *_ref,int _ystride,unsigned _best_err){
@@ -179,7 +180,8 @@ static unsigned oc_sad16_halfpel(const oc_enc_ctx *_enc,
   return err;
 }
 
-static unsigned oc_satd16_halfpel(const oc_enc_ctx *_enc,
+static unsigned oc_satd16_halfpel(
+ [[maybe_unused]] const oc_enc_ctx *_enc,
  const ptrdiff_t *_frag_buf_offs,const ptrdiff_t _fragis[4],
  int _mvoffset0,int _mvoffset1,const unsigned char *_src,
  const unsigned char *_ref,int _ystride,unsigned){
@@ -197,7 +199,8 @@ static unsigned oc_satd16_halfpel(const oc_enc_ctx *_enc,
   return err;
 }
 
-static unsigned oc_mcenc_ysad_check_mbcandidate_fullpel(const oc_enc_ctx *_enc,
+static unsigned oc_mcenc_ysad_check_mbcandidate_fullpel(
+ [[maybe_unused]] const oc_enc_ctx *_enc,
  const ptrdiff_t *_frag_buf_offs,const ptrdiff_t _fragis[4],int _dx,int _dy,
  const unsigned char *_src,const unsigned char *_ref,int _ystride,
  unsigned _block_err[4]){
@@ -243,7 +246,8 @@ static int oc_mcenc_ysatd_check_mbcandidate_fullpel(const oc_enc_ctx *_enc,
   return err;
 }
 
-static unsigned oc_mcenc_ysatd_check_bcandidate_fullpel(const oc_enc_ctx *_enc,
+static unsigned oc_mcenc_ysatd_check_bcandidate_fullpel(
+ [[maybe_unused]] const oc_enc_ctx *_enc,
  ptrdiff_t _frag_offs,int _dx,int _dy,
  const unsigned char *_src,const unsigned char *_ref,int _ystride){
   unsigned err;
@@ -717,7 +721,8 @@ static int oc_mcenc_ysad_halfpel_brefine(const oc_enc_ctx *_enc,
 }
 #endif
 
-static unsigned oc_mcenc_ysatd_halfpel_brefine(const oc_enc_ctx *_enc,
+static unsigned oc_mcenc_ysatd_halfpel_brefine(
+ [[maybe_unused]] const oc_enc_ctx *_enc,
  int _vec[2],const unsigned char *_src,const unsigned char *_ref,int _ystride,
  int _offset_y[9],unsigned _best_err){
   int mvoffset_base;

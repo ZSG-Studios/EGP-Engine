@@ -81,7 +81,10 @@ long oc_pack_read_c(oc_pack_buf *_b,int _bits){
     window=oc_pack_refill(_b,_bits);
     available=_b->bits;
   }
-  result=window>>OC_PB_WINDOW_SIZE-_bits;
+  /*The result has _bits bits.
+    A 32-bit read into a 32-bit long keeps all 32 bits, and its callers
+     convert it back to ogg_uint32_t.*/
+  result=(long)(window>>OC_PB_WINDOW_SIZE-_bits);
   available-=_bits;
   window<<=1;
   window<<=_bits-1;
@@ -110,5 +113,6 @@ int oc_pack_read1_c(oc_pack_buf *_b){
 
 long oc_pack_bytes_left(oc_pack_buf *_b){
   if(_b->eof)return -1;
-  return _b->stop-_b->ptr+(_b->bits>>3);
+  /*At most the long byte count given to oc_pack_readinit().*/
+  return (long)(_b->stop-_b->ptr+(_b->bits>>3));
 }

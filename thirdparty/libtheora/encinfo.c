@@ -62,7 +62,8 @@ int oc_state_flushheader(oc_theora_state *_state,int *_packet_state,
       int vendor_len;
       int i;
       if(_tc==NULL)return TH_EFAULT;
-      vendor_len=strlen(_vendor);
+      /*_vendor is always th_version_string(), a short constant string.*/
+      vendor_len=(int)(strlen(_vendor));
       oggpackB_reset(_opb);
       /*Mark this packet as the comment header.*/
       oggpackB_write(_opb,0x81,8);

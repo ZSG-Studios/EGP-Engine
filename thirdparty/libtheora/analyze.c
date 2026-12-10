@@ -73,7 +73,7 @@ void oc_mode_scheme_chooser_init(oc_mode_scheme_chooser *_chooser){
 /*Reset the mode scheme chooser.
   This needs to be called once for each frame, including the first.*/
 static void oc_mode_scheme_chooser_reset(oc_mode_scheme_chooser *_chooser){
-  int si;
+  unsigned char si;
   memset(_chooser->mode_counts,0,OC_NMODES*sizeof(*_chooser->mode_counts));
   /*Scheme 0 starts with 24 bits to store the mode list in.*/
   _chooser->scheme_bits[0]=24;
@@ -81,7 +81,7 @@ static void oc_mode_scheme_chooser_reset(oc_mode_scheme_chooser *_chooser){
   for(si=0;si<8;si++){
     /*Scheme 7 should always start first, and scheme 0 should always start
        last.*/
-    _chooser->scheme_list[si]=7-si;
+    _chooser->scheme_list[si]=(unsigned char)(7-si);
     _chooser->scheme0_list[si]=_chooser->scheme0_ranks[si]=si;
   }
 }
@@ -125,13 +125,13 @@ static int oc_mode_scheme_chooser_scheme_mb_cost(
   Return: The number of bits required to code this mode.*/
 static int oc_mode_scheme_chooser_cost(oc_mode_scheme_chooser *_chooser,
  int _mb_mode){
-  int scheme0;
-  int scheme1;
-  int best_bits;
-  int mode_bits;
-  int si;
-  int scheme0_bits;
-  int scheme1_bits;
+  int       scheme0;
+  int       scheme1;
+  ptrdiff_t best_bits;
+  int       mode_bits;
+  int       si;
+  ptrdiff_t scheme0_bits;
+  ptrdiff_t scheme1_bits;
   scheme0=_chooser->scheme_list[0];
   scheme1=_chooser->scheme_list[1];
   scheme0_bits=_chooser->scheme_bits[scheme0];
@@ -146,7 +146,7 @@ static int oc_mode_scheme_chooser_cost(oc_mode_scheme_chooser *_chooser,
   si=1;
   best_bits=scheme0_bits+mode_bits;
   do{
-    int cur_bits;
+    ptrdiff_t cur_bits;
     cur_bits=scheme1_bits+
      oc_mode_scheme_chooser_scheme_mb_cost(_chooser,scheme1,_mb_mode);
     if(cur_bits<best_bits)best_bits=cur_bits;
@@ -155,7 +155,8 @@ static int oc_mode_scheme_chooser_cost(oc_mode_scheme_chooser *_chooser,
     scheme1_bits=_chooser->scheme_bits[scheme1];
   }
   while(scheme1_bits-scheme0_bits<=6);
-  return best_bits-scheme0_bits;
+  /*The schemes are sorted by cost, so this lies between 0 and mode_bits.*/
+  return (int)(best_bits-scheme0_bits);
 }
 
 /*Incrementally update the mode counts and per-scheme bit counts and re-order
@@ -163,12 +164,12 @@ static int oc_mode_scheme_chooser_cost(oc_mode_scheme_chooser *_chooser,
   _mb_mode: The mode that was chosen.*/
 static void oc_mode_scheme_chooser_update(oc_mode_scheme_chooser *_chooser,
  int _mb_mode){
-  int ri;
-  int si;
+  unsigned char ri;
+  int           si;
   _chooser->mode_counts[_mb_mode]++;
   /*Re-order the scheme0 mode list if necessary.*/
   for(ri=_chooser->scheme0_ranks[_mb_mode];ri>0;ri--){
-    int pmode;
+    unsigned char pmode;
     pmode=_chooser->scheme0_list[ri-1];
     if(_chooser->mode_counts[pmode]>=_chooser->mode_counts[_mb_mode])break;
     /*Reorder the mode ranking.*/
@@ -176,7 +177,8 @@ static void oc_mode_scheme_chooser_update(oc_mode_scheme_chooser *_chooser,
     _chooser->scheme0_list[ri]=pmode;
   }
   _chooser->scheme0_ranks[_mb_mode]=ri;
-  _chooser->scheme0_list[ri]=_mb_mode;
+  /*_mb_mode is one of the OC_NMODES modes.*/
+  _chooser->scheme0_list[ri]=(unsigned char)(_mb_mode);
   /*Now add the bit cost for the mode to each scheme.*/
   for(si=0;si<8;si++){
     _chooser->scheme_bits[si]+=
@@ -184,14 +186,14 @@ static void oc_mode_scheme_chooser_update(oc_mode_scheme_chooser *_chooser,
   }
   /*Finally, re-order the list of schemes.*/
   for(si=1;si<8;si++){
-    int sj;
-    int scheme0;
-    int bits0;
+    int           sj;
+    unsigned char scheme0;
+    ptrdiff_t     bits0;
     sj=si;
     scheme0=_chooser->scheme_list[si];
     bits0=_chooser->scheme_bits[scheme0];
     do{
-      int scheme1;
+      unsigned char scheme1;
       scheme1=_chooser->scheme_list[sj-1];
       if(bits0>=_chooser->scheme_bits[scheme1])break;
       _chooser->scheme_list[sj]=scheme1;
@@ -671,7 +673,8 @@ static int oc_enc_block_transform_quantize(oc_enc_ctx *_enc,
   ogg_int16_t            *data;
   ogg_int16_t            *dct;
   ogg_int16_t            *idct;
-  oc_qii_state            qs;
+  /*Only read when nqis>1, after oc_qii_state_advance() fills it.*/
+  oc_qii_state            qs={0};
   const ogg_uint16_t     *dequant;
   ogg_uint16_t            dequant_dc;
   ptrdiff_t               frag_offs;
@@ -807,14 +810,16 @@ static int oc_enc_block_transform_quantize(oc_enc_ctx *_enc,
     else if(qi01>=0)qii=0;
   }
   else{
-    idct[0]=dc*dequant_dc;
+    /*The dequantized DC is a 16-bit coefficient, as in the case above.*/
+    idct[0]=(ogg_int16_t)(dc*dequant_dc);
     /*Note: This clears idct[] back to zero for the next block.*/
     oc_idct8x8(&_enc->state,data,idct,nonzero+1);
   }
   frags[_fragi].qii=qii;
   if(nqis>1){
     oc_qii_state_advance(&qs,_pipe->qs+_pli,qii);
-    ac_bits+=qs.bits-_pipe->qs[_pli].bits;
+    /*One block's flag bits, like oc_fr_cost1().*/
+    ac_bits+=(int)(qs.bits-_pipe->qs[_pli].bits);
   }
   if(!qti)oc_enc_frag_recon_intra(_enc,dst,ystride,data);
   else{
@@ -1014,8 +1019,9 @@ static void oc_enc_sb_transform_quantize_inter_chroma(oc_enc_ctx *_enc,
       }
     }
     oc_fr_state_flush_sb(fr);
-    sb_flags[sbi].coded_fully=fr->sb_full;
-    sb_flags[sbi].coded_partially=fr->sb_partial;
+    /*Each flag keeps the low bit of the 2-bit state, as before.*/
+    sb_flags[sbi].coded_fully=(unsigned char)(fr->sb_full&1);
+    sb_flags[sbi].coded_partially=(unsigned char)(fr->sb_partial&1);
   }
   _pipe->ncoded_fragis[_pli]=ncoded_fragis;
   _pipe->nuncoded_fragis[_pli]=nuncoded_fragis;
@@ -1440,10 +1446,12 @@ static unsigned oc_analyze_intra_mb_luma(oc_enc_ctx *_enc,
   }
   nqis=_enc->state.nqis;
   lambda=_enc->lambda;
+  /*Advancing a flag state by one block changes its bit count by a few bits,
+     so the differences below fit in an int, as in oc_fr_cost1().*/
   for(qii=0;qii<nqis;qii++){
     oc_qii_state_advance(qs[0]+qii,_qs,qii);
     rate[0][qii]=oc_dct_cost2(_enc,ssd[0]+qii,qii,0,0,satd)
-     +(qs[0][qii].bits-_qs->bits<<OC_BIT_SCALE);
+     +((int)(qs[0][qii].bits-_qs->bits)<<OC_BIT_SCALE);
     ssd[0][qii]=OC_RD_SCALE(ssd[0][qii],_rd_scale[0]);
     cost[0][qii]=OC_MODE_RD_COST(ssd[0][qii],rate[0][qii],lambda);
   }
@@ -1467,7 +1475,7 @@ static unsigned oc_analyze_intra_mb_luma(oc_enc_ctx *_enc,
       cur_ssd=OC_RD_SCALE(cur_ssd,_rd_scale[bi]);
       best_ssd=ssd[bi-1][0]+cur_ssd;
       best_rate=rate[bi-1][0]+cur_rate
-       +(qt[0].bits-qs[bi-1][0].bits<<OC_BIT_SCALE);
+       +((int)(qt[0].bits-qs[bi-1][0].bits)<<OC_BIT_SCALE);
       best_cost=OC_MODE_RD_COST(best_ssd,best_rate,lambda);
       best_qij=0;
       for(qij=1;qij<nqis;qij++){
@@ -1477,7 +1485,7 @@ static unsigned oc_analyze_intra_mb_luma(oc_enc_ctx *_enc,
         oc_qii_state_advance(qt+qij,qs[bi-1]+qij,qii);
         chain_ssd=ssd[bi-1][qij]+cur_ssd;
         chain_rate=rate[bi-1][qij]+cur_rate
-         +(qt[qij].bits-qs[bi-1][qij].bits<<OC_BIT_SCALE);
+         +((int)(qt[qij].bits-qs[bi-1][qij].bits)<<OC_BIT_SCALE);
         chain_cost=OC_MODE_RD_COST(chain_ssd,chain_rate,lambda);
         if(chain_cost<best_cost){
           best_cost=chain_cost;
@@ -1552,7 +1560,7 @@ static unsigned oc_analyze_intra_chroma_block(oc_enc_ctx *_enc,
     unsigned cur_ssd;
     oc_qii_state_advance(qt+qii,_qs,qii);
     cur_rate=oc_dct_cost2(_enc,&cur_ssd,qii,_pli,0,satd)
-     +(qt[qii].bits-_qs->bits<<OC_BIT_SCALE);
+     +((int)(qt[qii].bits-_qs->bits)<<OC_BIT_SCALE);
     cur_ssd=OC_RD_SCALE(cur_ssd,_rd_scale);
     cost[qii]=OC_MODE_RD_COST(cur_ssd,cur_rate,lambda);
   }
@@ -1841,12 +1849,13 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
     satd=_frag_satd[bi];
     *(ft+0)=*&fr;
     oc_fr_code_block(ft+0);
-    cur_overhead=ft[0].bits-fr.bits;
+    /*One block's flag bits fit in an int, as in oc_fr_cost1().*/
+    cur_overhead=(int)(ft[0].bits-fr.bits);
     best_rate=oc_dct_cost2(_enc,&best_ssd,0,0,_qti,satd)
      +(cur_overhead<<OC_BIT_SCALE);
     if(nqis>1){
       oc_qii_state_advance(qt+0,&qs,0);
-      best_rate+=qt[0].bits-qs.bits<<OC_BIT_SCALE;
+      best_rate+=(int)(qt[0].bits-qs.bits)<<OC_BIT_SCALE;
     }
     best_ssd=OC_RD_SCALE(best_ssd,_rd_scale[bi]);
     best_cost=OC_MODE_RD_COST(ssd+best_ssd,rate+best_rate,lambda);
@@ -1855,7 +1864,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
     for(qii=1;qii<nqis;qii++){
       oc_qii_state_advance(qt+qii,&qs,qii);
       cur_rate=oc_dct_cost2(_enc,&cur_ssd,qii,0,_qti,satd)
-       +(cur_overhead+qt[qii].bits-qs.bits<<OC_BIT_SCALE);
+       +(cur_overhead+(int)(qt[qii].bits-qs.bits)<<OC_BIT_SCALE);
       cur_ssd=OC_RD_SCALE(cur_ssd,_rd_scale[bi]);
       cur_cost=OC_MODE_RD_COST(ssd+cur_ssd,rate+cur_rate,lambda);
       if(cur_cost<best_cost){
@@ -1868,7 +1877,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
     if(_skip_ssd[bi]<(UINT_MAX>>OC_BIT_SCALE+2)&&nskipped<3){
       *(ft+1)=*&fr;
       oc_fr_skip_block(ft+1);
-      cur_overhead=ft[1].bits-fr.bits<<OC_BIT_SCALE;
+      cur_overhead=(int)(ft[1].bits-fr.bits)<<OC_BIT_SCALE;
       cur_ssd=_skip_ssd[bi]<<OC_BIT_SCALE;
       cur_cost=OC_MODE_RD_COST(ssd+cur_ssd,rate+cur_overhead,lambda);
       if(cur_cost<=best_cost){
@@ -1883,7 +1892,8 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
     *&fr=*(ft+best_fri);
     if(best_fri==0)*&qs=*(qt+best_qii);
     else nskipped++;
-    _modec->qii[bi]=best_qii;
+    /*best_qii is a qii (0...2), plus 4 when the block is skipped.*/
+    _modec->qii[bi]=(unsigned char)(best_qii);
   }
   _modec->ssd=ssd;
   _modec->rate=rate;
@@ -1957,7 +1967,7 @@ static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
       }
       rate+=best_rate;
       ssd+=best_ssd;
-      _modec->qii[bi]=best_qii;
+      _modec->qii[bi]=(unsigned char)(best_qii);
     }
     nblocks=(nblocks-4<<1)+4;
   }
@@ -2178,8 +2188,10 @@ static int oc_cost_inter1mv(oc_enc_ctx *_enc,oc_mode_choice *_modec,
   int bits0;
   oc_cost_inter(_enc,_modec,_mbi,_mb_mode,_mv,_fr,_qs,_skip_ssd,_rd_scale);
   bits0=OC_MV_BITS[0][OC_MV_X(_mv)+31]+OC_MV_BITS[0][OC_MV_Y(_mv)+31];
-  _modec->overhead+=OC_MINI(_enc->mv_bits[0]+bits0,_enc->mv_bits[1]+12)
-   -OC_MINI(_enc->mv_bits[0],_enc->mv_bits[1])<<OC_BIT_SCALE;
+  /*The MV bits this MB adds: between 0 and the larger of bits0 and 12.*/
+  _modec->overhead+=(unsigned)(OC_MINI(_enc->mv_bits[0]+bits0,
+   _enc->mv_bits[1]+12)-OC_MINI(_enc->mv_bits[0],_enc->mv_bits[1]))
+   <<OC_BIT_SCALE;
   oc_mode_set_cost(_modec,_enc->lambda);
   return bits0;
 }
@@ -2278,10 +2290,11 @@ static void oc_cost_inter4mv(oc_enc_ctx *_enc,oc_mode_choice *_modec,
   }
   oc_analyze_mb_mode_chroma(_enc,_modec,_fr,_qs,
    frag_satd,_skip_ssd,_rd_scale[4],1);
-  _modec->overhead=
+  /*The mode cost plus the MV bits this MB adds, a few dozen bits.*/
+  _modec->overhead=(unsigned)(
    oc_mode_scheme_chooser_cost(&_enc->chooser,OC_MODE_INTER_MV_FOUR)
    +OC_MINI(_enc->mv_bits[0]+bits0,_enc->mv_bits[1]+bits1)
-   -OC_MINI(_enc->mv_bits[0],_enc->mv_bits[1])<<OC_BIT_SCALE;
+   -OC_MINI(_enc->mv_bits[0],_enc->mv_bits[1]))<<OC_BIT_SCALE;
   oc_mode_set_cost(_modec,_enc->lambda);
 }
 
@@ -2380,7 +2393,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
         int            inter_mv_pref;
         int            mb_mode;
         int            mb_refi;
-        int            mv;
+        oc_mv          mv;
         unsigned       mbi;
         int            mapii;
         int            mapi;
@@ -2536,7 +2549,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
           }
           mb_mv_bits_0=mb_gmv_bits_0=0;
         }
-        mb_modes[mbi]=mb_mode;
+        mb_modes[mbi]=(signed char)(mb_mode);
         /*Propagate the MVs to the luma blocks.*/
         if(mb_mode!=OC_MODE_INTER_MV_FOUR){
           switch(mb_mode){
@@ -2661,8 +2674,10 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
         }
       }
       oc_fr_state_flush_sb(_enc->pipe.fr+0);
-      sb_flags[sbi].coded_fully=_enc->pipe.fr[0].sb_full;
-      sb_flags[sbi].coded_partially=_enc->pipe.fr[0].sb_partial;
+      sb_flags[sbi].coded_fully=
+       (unsigned char)(_enc->pipe.fr[0].sb_full&1);
+      sb_flags[sbi].coded_partially=
+       (unsigned char)(_enc->pipe.fr[0].sb_partial&1);
     }
     oc_enc_pipeline_finish_mcu_plane(_enc,&_enc->pipe,0,notstart,notdone);
     /*Code chroma planes.*/

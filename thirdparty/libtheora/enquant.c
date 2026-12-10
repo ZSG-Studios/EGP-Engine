@@ -188,7 +188,8 @@ void oc_iquant_init(oc_iquant *_this,ogg_uint16_t _d){
   l=OC_ILOGNZ_32(_d)-1;
   t=1+((ogg_uint32_t)1<<16+l)/_d;
   _this->m=(ogg_int16_t)(t-0x10000);
-  _this->l=l;
+  /*l is a shift of 0...15.*/
+  _this->l=(ogg_int16_t)(l);
 }
 
 void oc_enc_enquant_table_init_c(void *_enquant,

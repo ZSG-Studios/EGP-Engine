@@ -636,6 +636,7 @@ Patches:
 - `0002-vp3-compatible-nonzero.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0003-compat-config-size.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0004-comment-length.patch` (EGP: real bug found by MSVC /W4, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 
 
 ## libvorbis
