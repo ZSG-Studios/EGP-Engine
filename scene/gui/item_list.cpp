@@ -64,7 +64,7 @@ int ItemList::add_item(const String &p_item, const Ref<Texture2D> &p_texture, bo
 	item.text = p_item;
 	item.selectable = p_selectable;
 	items.push_back(item);
-	int item_id = items.size() - 1;
+	int item_id = get_item_count() - 1;
 
 	items.write[item_id].xl_text = _atr(item_id, p_item);
 	_shape_text(item_id);
@@ -81,7 +81,7 @@ int ItemList::add_icon_item(const Ref<Texture2D> &p_item, bool p_selectable) {
 	item.icon = p_item;
 	item.selectable = p_selectable;
 	items.push_back(item);
-	int item_id = items.size() - 1;
+	int item_id = get_item_count() - 1;
 
 	queue_accessibility_update();
 	queue_redraw();
@@ -548,7 +548,7 @@ void ItemList::set_item_count(int p_count) {
 }
 
 int ItemList::get_item_count() const {
-	return items.size();
+	return static_cast<int>(items.size());
 }
 
 void ItemList::remove_item(int p_idx) {
@@ -999,7 +999,7 @@ void ItemList::gui_input(const Ref<InputEvent> &p_event) {
 
 		// Shift Down Selection.
 		else if (select_mode == SELECT_MULTI && p_event->is_action("ui_down", false) && ev_key.is_valid() && ev_key->is_shift_pressed()) {
-			int next = MIN(current + max_columns, items.size() - 1);
+			int next = MIN(current + max_columns, get_item_count() - 1);
 			_shift_range_select(current, next);
 			accept_event();
 		}
@@ -1108,7 +1108,7 @@ void ItemList::gui_input(const Ref<InputEvent> &p_event) {
 
 		// Shift Right Selection.
 		else if (select_mode == SELECT_MULTI && p_event->is_action("ui_right", false) && ev_key.is_valid() && ev_key->is_shift_pressed()) {
-			int next = MIN(current + 1, items.size() - 1);
+			int next = MIN(current + 1, get_item_count() - 1);
 			_shift_range_select(current, next);
 			accept_event();
 		}
@@ -1229,9 +1229,9 @@ void ItemList::center_on_current(bool p_center_verically, bool p_center_horizont
 	Rect2 r = items[current].rect_cache;
 
 	if (p_center_verically) {
-		int from_v = scroll_bar_v->get_value();
-		int to_v = from_v + scroll_bar_v->get_page();
-		int item_center_y = r.position.y + r.size.y / 2;
+		int from_v = static_cast<int>(scroll_bar_v->get_value());
+		int to_v = static_cast<int>(from_v + scroll_bar_v->get_page());
+		int item_center_y = static_cast<int>(r.position.y + r.size.y / 2);
 		int viewport_center_y = (from_v + to_v) / 2;
 
 		int offset_y = item_center_y - viewport_center_y;
@@ -1239,9 +1239,9 @@ void ItemList::center_on_current(bool p_center_verically, bool p_center_horizont
 	}
 
 	if (p_center_horizontally) {
-		int from_h = scroll_bar_h->get_value();
-		int to_h = from_h + scroll_bar_h->get_page();
-		int item_center_x = r.position.x + r.size.x / 2;
+		int from_h = static_cast<int>(scroll_bar_h->get_value());
+		int to_h = static_cast<int>(from_h + scroll_bar_h->get_page());
+		int item_center_x = static_cast<int>(r.position.x + r.size.x / 2);
 		int viewport_center_x = (from_h + to_h) / 2;
 
 		int offset_x = item_center_x - viewport_center_x;
@@ -1251,18 +1251,18 @@ void ItemList::center_on_current(bool p_center_verically, bool p_center_horizont
 
 static Rect2 _adjust_to_max_size(Size2 p_size, Size2 p_max_size) {
 	Size2 size = p_max_size;
-	int tex_width = p_size.width * size.height / p_size.height;
-	int tex_height = size.height;
+	int tex_width = static_cast<int>(p_size.width * size.height / p_size.height);
+	int tex_height = static_cast<int>(size.height);
 
 	if (tex_width > size.width) {
-		tex_width = size.width;
-		tex_height = p_size.height * tex_width / p_size.width;
+		tex_width = static_cast<int>(size.width);
+		tex_height = static_cast<int>(p_size.height * tex_width / p_size.width);
 	}
 
-	int ofs_x = (size.width - tex_width) / 2;
-	int ofs_y = (size.height - tex_height) / 2;
+	int ofs_x = static_cast<int>((size.width - tex_width) / 2);
+	int ofs_y = static_cast<int>((size.height - tex_height) / 2);
 
-	return Rect2(ofs_x, ofs_y, tex_width, tex_height);
+	return Rect2(static_cast<real_t>(ofs_x), static_cast<real_t>(ofs_y), static_cast<real_t>(tex_width), static_cast<real_t>(tex_height));
 }
 
 RID ItemList::get_focused_accessibility_element() const {
@@ -1316,10 +1316,10 @@ void ItemList::_accessibility_action_scroll_into_view(const Variant &, int p_ind
 	ERR_FAIL_INDEX(p_index, items.size());
 
 	Rect2 r = items[p_index].rect_cache;
-	int from_v = scroll_bar_v->get_value();
-	int to_v = from_v + scroll_bar_v->get_page();
-	int from_h = scroll_bar_h->get_value();
-	int to_h = from_h + scroll_bar_h->get_page();
+	int from_v = static_cast<int>(scroll_bar_v->get_value());
+	int to_v = static_cast<int>(from_v + scroll_bar_v->get_page());
+	int from_h = static_cast<int>(scroll_bar_h->get_value());
+	int to_h = static_cast<int>(from_h + scroll_bar_h->get_page());
 
 	if (r.position.y < from_v) {
 		scroll_bar_v->set_value(r.position.y);
@@ -1358,7 +1358,7 @@ void ItemList::_notification(int p_what) {
 			force_update_list_size();
 
 			AccessibilityServer::get_singleton()->update_set_role(ae, AccessibilityServerEnums::AccessibilityRole::ROLE_LIST_BOX);
-			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, items.size());
+			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, get_item_count());
 			AccessibilityServer::get_singleton()->update_set_flag(ae, AccessibilityServerEnums::AccessibilityFlags::FLAG_MULTISELECTABLE, select_mode == SELECT_MULTI);
 			AccessibilityServer::get_singleton()->update_add_action(ae, AccessibilityServerEnums::AccessibilityAction::ACTION_SCROLL_DOWN, callable_mp(this, &ItemList::_accessibility_action_scroll_down));
 			AccessibilityServer::get_singleton()->update_add_action(ae, AccessibilityServerEnums::AccessibilityAction::ACTION_SCROLL_UP, callable_mp(this, &ItemList::_accessibility_action_scroll_up));
@@ -1371,9 +1371,9 @@ void ItemList::_notification(int p_what) {
 			}
 
 			Transform2D scroll_xform;
-			scroll_xform.set_origin(Vector2i(-scroll_bar_h->get_value(), -scroll_bar_v->get_value()));
+			scroll_xform.set_origin(Vector2i(static_cast<int32_t>(-scroll_bar_h->get_value()), static_cast<int32_t>(-scroll_bar_v->get_value())));
 			AccessibilityServer::get_singleton()->update_set_transform(accessibility_scroll_element, scroll_xform);
-			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, scroll_bar_h->get_max(), scroll_bar_v->get_max()));
+			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, static_cast<real_t>(scroll_bar_h->get_max()), static_cast<real_t>(scroll_bar_v->get_max())));
 
 			for (int i = 0; i < items.size(); i++) {
 				const Item &item = items.write[i];
@@ -1435,20 +1435,20 @@ void ItemList::_notification(int p_what) {
 
 			Size2 scroll_bar_h_min = scroll_bar_h->is_visible() ? scroll_bar_h->get_bound_minimum_size() : Size2();
 			Size2 scroll_bar_v_min = scroll_bar_v->is_visible() ? scroll_bar_v->get_bound_minimum_size() : Size2();
-			int left_margin = theme_cache.scrollbar_margin_left < 0 ? theme_cache.panel_style->get_margin(SIDE_LEFT) : theme_cache.scrollbar_margin_left;
-			int right_margin = theme_cache.scrollbar_margin_right < 0 ? theme_cache.panel_style->get_margin(SIDE_RIGHT) : theme_cache.scrollbar_margin_right;
-			int top_margin = theme_cache.scrollbar_margin_top < 0 ? theme_cache.panel_style->get_margin(SIDE_TOP) : theme_cache.scrollbar_margin_top;
-			int bottom_margin = theme_cache.scrollbar_margin_bottom < 0 ? theme_cache.panel_style->get_margin(SIDE_BOTTOM) : theme_cache.scrollbar_margin_bottom;
+			int left_margin = static_cast<int>(theme_cache.scrollbar_margin_left < 0 ? theme_cache.panel_style->get_margin(SIDE_LEFT) : theme_cache.scrollbar_margin_left);
+			int right_margin = static_cast<int>(theme_cache.scrollbar_margin_right < 0 ? theme_cache.panel_style->get_margin(SIDE_RIGHT) : theme_cache.scrollbar_margin_right);
+			int top_margin = static_cast<int>(theme_cache.scrollbar_margin_top < 0 ? theme_cache.panel_style->get_margin(SIDE_TOP) : theme_cache.scrollbar_margin_top);
+			int bottom_margin = static_cast<int>(theme_cache.scrollbar_margin_bottom < 0 ? theme_cache.panel_style->get_margin(SIDE_BOTTOM) : theme_cache.scrollbar_margin_bottom);
 
 			scroll_bar_v->set_anchor_and_offset(SIDE_LEFT, ANCHOR_END, -scroll_bar_v_min.width - right_margin);
-			scroll_bar_v->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, -right_margin);
-			scroll_bar_v->set_anchor_and_offset(SIDE_TOP, ANCHOR_BEGIN, top_margin);
+			scroll_bar_v->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, static_cast<real_t>(-right_margin));
+			scroll_bar_v->set_anchor_and_offset(SIDE_TOP, ANCHOR_BEGIN, static_cast<real_t>(top_margin));
 			scroll_bar_v->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, -scroll_bar_h_min.height - bottom_margin);
 
-			scroll_bar_h->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, left_margin);
+			scroll_bar_h->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, static_cast<real_t>(left_margin));
 			scroll_bar_h->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, -right_margin - scroll_bar_v_min.width);
 			scroll_bar_h->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, -scroll_bar_h_min.height - bottom_margin);
-			scroll_bar_h->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, -bottom_margin);
+			scroll_bar_h->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, static_cast<real_t>(-bottom_margin));
 
 			Size2 size = get_size();
 			draw_style_box(theme_cache.panel_style, Rect2(Point2(), size));
@@ -1467,16 +1467,16 @@ void ItemList::_notification(int p_what) {
 			// Ensure_selected_visible needs to be checked before we draw the list.
 			if (ensure_selected_visible && current >= 0 && current < items.size()) {
 				Rect2 r = items[current].rect_cache;
-				int from_v = scroll_bar_v->get_value();
-				int to_v = from_v + scroll_bar_v->get_page();
+				int from_v = static_cast<int>(scroll_bar_v->get_value());
+				int to_v = static_cast<int>(from_v + scroll_bar_v->get_page());
 
 				if (r.position.y < from_v) {
 					scroll_bar_v->set_value(r.position.y);
 				} else if (r.position.y + r.size.y > to_v) {
 					scroll_bar_v->set_value(r.position.y + r.size.y - (to_v - from_v));
 				}
-				int from_h = scroll_bar_h->get_value();
-				int to_h = from_h + scroll_bar_h->get_page();
+				int from_h = static_cast<int>(scroll_bar_h->get_value());
+				int to_h = static_cast<int>(from_h + scroll_bar_h->get_page());
 
 				if (r.position.x < from_h) {
 					scroll_bar_h->set_value(r.position.x);
@@ -1499,27 +1499,27 @@ void ItemList::_notification(int p_what) {
 
 			// Define a visible frame to check against and optimize drawing.
 			if (!wraparound_items) {
-				size.width += (scroll_bar_h->get_max() - scroll_bar_h->get_page());
+				size.width = static_cast<real_t>(size.width + (scroll_bar_h->get_max() - scroll_bar_h->get_page()));
 			}
 			const Rect2 clip(-base_ofs, size);
 
 			// Do a binary search to find the first separator that is below clip_position.y.
-			int64_t first_visible_separator = separators.span().bisect(clip.position.y, true);
+			int64_t first_visible_separator = separators.span().bisect(static_cast<int>(clip.position.y), true);
 
 			int width = _get_available_item_width();
 
 			// If not in thumbnails mode, draw visible separators.
 			if (icon_mode != ICON_MODE_TOP) {
-				for (int i = first_visible_separator; i < separators.size(); i++) {
+				for (int64_t i = first_visible_separator; i < separators.size(); i++) {
 					if (separators[i] > clip.position.y + clip.size.y) {
 						break; // done
 					}
 
-					const int y = base_ofs.y + separators[i];
+					const int y = static_cast<int>(base_ofs.y + separators[i]);
 					if (rtl) {
-						draw_line(Vector2(size.width - theme_cache.panel_style->get_margin(SIDE_LEFT) - width, y), Vector2(size.width - theme_cache.panel_style->get_margin(SIDE_LEFT), y), theme_cache.guide_color);
+						draw_line(Vector2(size.width - theme_cache.panel_style->get_margin(SIDE_LEFT) - width, static_cast<real_t>(y)), Vector2(size.width - theme_cache.panel_style->get_margin(SIDE_LEFT), static_cast<real_t>(y)), theme_cache.guide_color);
 					} else {
-						draw_line(Vector2(theme_cache.panel_style->get_margin(SIDE_LEFT), y), Vector2(width + theme_cache.panel_style->get_margin(SIDE_LEFT), y), theme_cache.guide_color);
+						draw_line(Vector2(theme_cache.panel_style->get_margin(SIDE_LEFT), static_cast<real_t>(y)), Vector2(width + theme_cache.panel_style->get_margin(SIDE_LEFT), static_cast<real_t>(y)), theme_cache.guide_color);
 					}
 				}
 			}
@@ -1528,7 +1528,7 @@ void ItemList::_notification(int p_what) {
 			int first_item_visible;
 			{
 				int lo = 0;
-				int hi = items.size();
+				int hi = get_item_count();
 				while (lo < hi) {
 					const int mid = (lo + hi) / 2;
 					const Rect2 &rcache = items[mid].rect_cache;
@@ -1791,22 +1791,22 @@ void ItemList::_notification(int p_what) {
 
 			if (scroll_hint_mode != SCROLL_HINT_MODE_DISABLED) {
 				Size2 control_size = get_size();
-				float v_scroll_value = scroll_bar_v->get_value();
+				float v_scroll_value = static_cast<float>(scroll_bar_v->get_value());
 				bool v_scroll_below_max = v_scroll_value < (scroll_bar_v->get_max() - scroll_bar_v->get_page() - 1);
 				if (v_scroll_value > 1 || v_scroll_below_max) {
 					int hint_height = theme_cache.scroll_hint->get_height();
 					if ((scroll_hint_mode == SCROLL_HINT_MODE_BOTH || scroll_hint_mode == SCROLL_HINT_MODE_TOP) && v_scroll_value > 1) {
-						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(), Size2(control_size.width, hint_height)), tile_scroll_hint, theme_cache.scroll_hint_color);
+						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(), Size2(control_size.width, static_cast<real_t>(hint_height))), tile_scroll_hint, theme_cache.scroll_hint_color);
 					}
 					if ((scroll_hint_mode == SCROLL_HINT_MODE_BOTH || scroll_hint_mode == SCROLL_HINT_MODE_BOTTOM) && v_scroll_below_max) {
-						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(0, control_size.height - hint_height), Size2(control_size.width, -hint_height)), tile_scroll_hint, theme_cache.scroll_hint_color);
+						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(0, control_size.height - hint_height), Size2(control_size.width, static_cast<real_t>(-hint_height))), tile_scroll_hint, theme_cache.scroll_hint_color);
 					}
 				}
 			}
 
 			if (has_focus(true)) {
 				RenderingServer::get_singleton()->canvas_item_add_clip_ignore(get_canvas_item(), true);
-				size.x -= (scroll_bar_h->get_max() - scroll_bar_h->get_page());
+				size.x = static_cast<real_t>(size.x - (scroll_bar_h->get_max() - scroll_bar_h->get_page()));
 				draw_style_box(theme_cache.focus_style, Rect2(Point2(), size));
 				RenderingServer::get_singleton()->canvas_item_add_clip_ignore(get_canvas_item(), false);
 			}
@@ -1819,7 +1819,7 @@ void ItemList::force_update_list_size() {
 		return;
 	}
 
-	int scroll_bar_v_minwidth = scroll_bar_v->get_minimum_size().x;
+	int scroll_bar_v_minwidth = static_cast<int>(scroll_bar_v->get_minimum_size().x);
 	Size2 size = get_size();
 	float max_column_width = 0.0;
 
@@ -1847,7 +1847,7 @@ void ItemList::force_update_list_size() {
 			if (fixed_column_width) {
 				max_width = fixed_column_width;
 			}
-			items.write[i].text_buf->set_width(max_width);
+			items.write[i].text_buf->set_width(static_cast<float>(max_width));
 			Size2 s = items[i].text_buf->get_size();
 
 			if (icon_mode == ICON_MODE_TOP) {
@@ -1865,7 +1865,7 @@ void ItemList::force_update_list_size() {
 		}
 
 		if (fixed_column_width > 0) {
-			minsize.x = fixed_column_width;
+			minsize.x = static_cast<real_t>(fixed_column_width);
 		}
 		max_column_width = MAX(max_column_width, minsize.x);
 
@@ -1879,9 +1879,9 @@ void ItemList::force_update_list_size() {
 		items.write[i].accessibility_item_dirty = true;
 	}
 
-	int fit_size = size.x - theme_cache.panel_style->get_minimum_size().width;
+	int fit_size = static_cast<int>(size.x - theme_cache.panel_style->get_minimum_size().width);
 	if (!wraparound_items) {
-		fit_size += (scroll_bar_h->get_max() - scroll_bar_h->get_page());
+		fit_size = static_cast<int>(fit_size + (scroll_bar_h->get_max() - scroll_bar_h->get_page()));
 	}
 
 	//2-attempt best fit
@@ -1913,19 +1913,19 @@ void ItemList::force_update_list_size() {
 			}
 			items.write[i].rect_cache.position = ofs;
 
-			max_h = MAX(max_h, items[i].rect_cache.size.y);
+			max_h = static_cast<int>(MAX(max_h, items[i].rect_cache.size.y));
 			ofs.x += items[i].rect_cache.size.x;
-			max_w = MAX(max_w, ofs.x);
+			max_w = static_cast<int>(MAX(max_w, ofs.x));
 
 			items.write[i].column = col;
 			col++;
 			if (col == current_columns) {
 				if (i < items.size() - 1) {
-					separators.push_back(ofs.y + max_h);
+					separators.push_back(static_cast<int>(ofs.y + max_h));
 				}
 
 				for (int j = i; j >= 0 && col > 0; j--, col--) {
-					items.write[j].rect_cache.size.y = max_h;
+					items.write[j].rect_cache.size.y = static_cast<real_t>(max_h);
 				}
 
 				ofs.x = 0;
@@ -1948,8 +1948,8 @@ void ItemList::force_update_list_size() {
 		}
 
 		if (all_fit) {
-			for (int j = items.size() - 1; j >= 0 && col > 0; j--, col--) {
-				items.write[j].rect_cache.size.y = max_h;
+			for (int j = get_item_count() - 1; j >= 0 && col > 0; j--, col--) {
+				items.write[j].rect_cache.size.y = static_cast<real_t>(max_h);
 			}
 
 			if (auto_height) {
@@ -2035,19 +2035,19 @@ void ItemList::_shift_range_select(int p_from, int p_to) {
 }
 
 int ItemList::_get_available_item_width() const {
-	int width = get_size().width - theme_cache.panel_style->get_minimum_size().width;
+	int width = static_cast<int>(get_size().width - theme_cache.panel_style->get_minimum_size().width);
 	if (scroll_bar_v->is_visible()) {
-		int scroll_width = scroll_bar_v->get_bound_minimum_size().width + theme_cache.scrollbar_h_separation;
+		int scroll_width = static_cast<int>(scroll_bar_v->get_bound_minimum_size().width + theme_cache.scrollbar_h_separation);
 		if (theme_cache.scrollbar_margin_right < 0) {
 			width -= scroll_width;
 		} else {
 			int scroll_margin = theme_cache.scrollbar_margin_right + scroll_width;
 			if (scroll_margin > theme_cache.panel_style->get_margin(SIDE_RIGHT)) {
-				width -= scroll_margin - theme_cache.panel_style->get_margin(SIDE_RIGHT);
+				width = static_cast<int>(width - (scroll_margin - theme_cache.panel_style->get_margin(SIDE_RIGHT)));
 			}
 		}
 	} else {
-		width -= MAX(0, theme_cache.scrollbar_margin_right - theme_cache.panel_style->get_margin(SIDE_RIGHT));
+		width = static_cast<int>(width - MAX(0, theme_cache.scrollbar_margin_right - theme_cache.panel_style->get_margin(SIDE_RIGHT)));
 	}
 
 	return width;
@@ -2073,11 +2073,11 @@ String ItemList::_atr(int p_idx, const String &p_text) const {
 int ItemList::get_item_at_position(const Point2 &p_pos, bool p_exact) const {
 	Vector2 pos = p_pos;
 	pos -= theme_cache.panel_style->get_offset();
-	pos.y += scroll_bar_v->get_value();
-	pos.x += scroll_bar_h->get_value();
+	pos.y = static_cast<real_t>(pos.y + scroll_bar_v->get_value());
+	pos.x = static_cast<real_t>(pos.x + scroll_bar_h->get_value());
 
 	if (is_layout_rtl()) {
-		pos.x = get_size().width - p_pos.x - scroll_bar_h->get_value() - theme_cache.panel_style->get_margin(SIDE_LEFT);
+		pos.x = static_cast<real_t>(get_size().width - p_pos.x - scroll_bar_h->get_value() - theme_cache.panel_style->get_margin(SIDE_LEFT));
 	}
 
 	int closest = -1;
@@ -2088,9 +2088,9 @@ int ItemList::get_item_at_position(const Point2 &p_pos, bool p_exact) const {
 
 		if (i % current_columns == current_columns - 1) { // Make sure you can still select the last item when clicking past the column.
 			if (is_layout_rtl()) {
-				rc.size.width = get_size().width - scroll_bar_h->get_value() + rc.position.x;
+				rc.size.width = static_cast<real_t>(get_size().width - scroll_bar_h->get_value() + rc.position.x);
 			} else {
-				rc.size.width = get_size().width + scroll_bar_h->get_value() - rc.position.x;
+				rc.size.width = static_cast<real_t>(get_size().width + scroll_bar_h->get_value() - rc.position.x);
 			}
 		}
 
@@ -2106,7 +2106,7 @@ int ItemList::get_item_at_position(const Point2 &p_pos, bool p_exact) const {
 		float dist = rc.distance_to(pos);
 		if (!p_exact && dist < closest_dist) {
 			closest = i;
-			closest_dist = dist;
+			closest_dist = static_cast<int>(dist);
 		}
 	}
 
@@ -2120,7 +2120,7 @@ bool ItemList::is_pos_at_end_of_items(const Point2 &p_pos) const {
 
 	Vector2 pos = p_pos;
 	pos -= theme_cache.panel_style->get_offset();
-	pos.y += scroll_bar_v->get_value();
+	pos.y = static_cast<real_t>(pos.y + scroll_bar_v->get_value());
 
 	Rect2 endrect = items[items.size() - 1].rect_cache;
 	return (pos.y > endrect.position.y + endrect.size.y);
