@@ -236,7 +236,7 @@ Patches:
 - `0005-mingw-llvm-arm64.patch` ([GH-93364](https://github.com/godotengine/godot/pull/93364))
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
 - `0007-unused-parameters.patch` (EGP: GCC warning set, see the commit)
-- `0008-shadowing.patch` (EGP: GCC warning set, see the commit)
+- `0008-shadowing.patch` (EGP: GCC warning set, see the commit. Its rename of `TriangleMi`'s constructor parameters to `geomIDs_`/`primIDs_` missed the non-`EMBREE_COMPACT_POLYS` initialiser, the one EGP builds, which then initialised the geometry and primitive IDs from themselves; `0016-trianglemi-id-init.patch` fixes it)
 - `0009-defaulted-copy.patch` (EGP: GCC warning set, see the commit)
 - `0010-virtual-destructors.patch` (EGP: GCC warning set, see the commit)
 - `0011-remaining-warnings.patch` (EGP: GCC warning set, see the commit)
@@ -244,7 +244,7 @@ Patches:
 - `0013-unused-names.patch` (EGP: GCC warning set, see the commit)
 - `0014-rtcbuildbvh-free-morton-arrays.patch` (EGP: bug fix, see the commit)
 - `0015-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
-- `0016-trianglemi-id-init.patch` (EGP: bug fix, see the commit)
+- `0016-trianglemi-id-init.patch` (EGP: bug fix: `TriangleMi` initialises its geometry and primitive IDs from the constructor arguments again, instead of from themselves as `0008-shadowing.patch` left it; found by MSVC C4100)
 - `0017-msvc-w5d.patch` (EGP: MSVC warning set (W5d), see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
