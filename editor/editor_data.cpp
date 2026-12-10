@@ -105,7 +105,7 @@ void EditorSelectionHistory::cleanup_history() {
 	}
 
 	if (current_elem_idx >= history.size()) {
-		current_elem_idx = history.size() - 1;
+		current_elem_idx = static_cast<int>(history.size()) - 1;
 	}
 }
 
@@ -157,7 +157,7 @@ void EditorSelectionHistory::replace_object(ObjectID p_old_object, ObjectID p_ne
 }
 
 int EditorSelectionHistory::get_history_len() {
-	return history.size();
+	return static_cast<int>(history.size());
 }
 
 int EditorSelectionHistory::get_history_pos() {
@@ -225,7 +225,7 @@ int EditorSelectionHistory::get_path_size() const {
 		return 0;
 	}
 
-	return history[current_elem_idx].path.size();
+	return static_cast<int>(history[current_elem_idx].path.size());
 }
 
 ObjectID EditorSelectionHistory::get_path_object(int p_index) const {
@@ -270,7 +270,7 @@ Vector<EditorPlugin *> EditorData::get_handling_sub_editors(Object *p_object) {
 }
 
 EditorPlugin *EditorData::get_editor_by_name(const String &p_name) {
-	for (int i = editor_plugins.size() - 1; i > -1; i--) {
+	for (int i = static_cast<int>(editor_plugins.size()) - 1; i > -1; i--) {
 		if (editor_plugins[i]->get_plugin_name() == p_name) {
 			return editor_plugins[i];
 		}
@@ -518,7 +518,7 @@ void EditorData::add_editor_plugin(EditorPlugin *p_plugin) {
 }
 
 int EditorData::get_editor_plugin_count() const {
-	return editor_plugins.size();
+	return static_cast<int>(editor_plugins.size());
 }
 
 EditorPlugin *EditorData::get_editor_plugin(int p_idx) {
@@ -640,7 +640,7 @@ void EditorData::instantiate_object_properties(Object *p_object) {
 
 int EditorData::add_edited_scene(int p_at_pos) {
 	if (p_at_pos < 0) {
-		p_at_pos = edited_scene.size();
+		p_at_pos = static_cast<int>(edited_scene.size());
 	}
 	EditedScene es;
 	es.root = nullptr;
@@ -649,7 +649,7 @@ int EditorData::add_edited_scene(int p_at_pos) {
 	es.history_current = -1;
 	es.live_edit_root = NodePath(String("/root"));
 	es.history_id = last_created_scene++;
-	es.time_opened = Time::get_singleton()->get_unix_time_from_system();
+	es.time_opened = static_cast<uint64_t>(Time::get_singleton()->get_unix_time_from_system());
 
 	if (p_at_pos == edited_scene.size()) {
 		edited_scene.push_back(es);
@@ -857,7 +857,7 @@ void EditorData::set_edited_scene_root(Node *p_root) {
 }
 
 int EditorData::get_edited_scene_count() const {
-	return edited_scene.size();
+	return static_cast<int>(edited_scene.size());
 }
 
 Vector<EditorData::EditedScene> EditorData::get_edited_scenes() const {

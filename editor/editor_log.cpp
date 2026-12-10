@@ -131,7 +131,7 @@ void EditorLog::_update_theme() {
 	theme_cache.error_icon = get_editor_theme_icon(SNAME("Error"));
 	theme_cache.warning_color = get_theme_color(SNAME("warning_color"), EditorStringName(Editor));
 	theme_cache.warning_icon = get_editor_theme_icon(SNAME("Warning"));
-	theme_cache.message_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor)) * Color(1, 1, 1, 0.6);
+	theme_cache.message_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor)) * Color(1, 1, 1, 0.6f);
 }
 
 void EditorLog::_editor_settings_changed() {
@@ -291,7 +291,7 @@ void EditorLog::add_message(const String &p_msg, MessageType p_type) {
 	// search functionality (see the comments on the PR above for more details). This behavior
 	// also matches that of other IDE's.
 	Vector<String> lines = p_msg.split("\n", true);
-	int line_count = lines.size();
+	int line_count = static_cast<int>(lines.size());
 
 	for (int i = 0; i < line_count; i++) {
 		_process_message(lines[i], p_type, i == line_count - 1);
@@ -324,7 +324,7 @@ void EditorLog::_rebuild_log() {
 	int initial_skip = 0;
 
 	// Search backward for starting place.
-	for (start_message_index = messages.size() - 1; start_message_index >= 0; start_message_index--) {
+	for (start_message_index = static_cast<int>(messages.size()) - 1; start_message_index >= 0; start_message_index--) {
 		LogMessage msg = messages[start_message_index];
 		if (collapse) {
 			if (_check_display_message(msg)) {

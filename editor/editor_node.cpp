@@ -260,7 +260,7 @@ void EditorNode::disambiguate_filenames(const Vector<String> p_full_paths, Vecto
 		const String &scene_name = r_filenames[i];
 		if (!scene_name_to_set_index.has(scene_name)) {
 			index_sets.append(RBSet<int>());
-			scene_name_to_set_index.insert(r_filenames[i], index_sets.size() - 1);
+			scene_name_to_set_index.insert(r_filenames[i], static_cast<int>(index_sets.size()) - 1);
 		}
 		index_sets.write[scene_name_to_set_index[scene_name]].insert(i);
 	}
@@ -1154,8 +1154,8 @@ void EditorNode::_notification(int p_what) {
 			}
 
 			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/editor/timers/dragging_")) {
-				theme->set_constant("dragging_unfold_wait_msec", "Tree", (float)EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds") * 1000);
-				theme->set_constant("hover_switch_wait_msec", "TabBar", (float)EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds") * 1000);
+				theme->set_constant("dragging_unfold_wait_msec", "Tree", static_cast<int>(static_cast<float>(EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds")) * 1000));
+				theme->set_constant("hover_switch_wait_msec", "TabBar", static_cast<int>(static_cast<float>(EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds")) * 1000));
 			}
 
 			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/editor/docks")) {
@@ -1243,7 +1243,7 @@ void EditorNode::_update_update_spinner() {
 		// Make the icon modulate color overbright because icons are not completely white on a dark theme.
 		// On a light theme, icons are dark, so we need to modulate them with an even brighter color.
 		const bool dark_icon_and_font = EditorThemeManager::is_dark_icon_and_font();
-		update_spinner->set_self_modulate(theme->get_color(SNAME("error_color"), EditorStringName(Editor)) * (dark_icon_and_font ? Color(1.1, 1.1, 1.1) : Color(4.25, 4.25, 4.25)));
+		update_spinner->set_self_modulate(theme->get_color(SNAME("error_color"), EditorStringName(Editor)) * (dark_icon_and_font ? Color(1.1f, 1.1f, 1.1f) : Color(4.25f, 4.25f, 4.25f)));
 	} else {
 		update_spinner->set_tooltip_text(TTRC("Spins when the editor window redraws."));
 		update_spinner->set_self_modulate(Color(1, 1, 1));
@@ -1323,7 +1323,7 @@ void EditorNode::_plugin_over_self_own(EditorPlugin *p_plugin) {
 void EditorNode::_resources_changed(const Vector<String> &p_resources) {
 	List<Ref<Resource>> changed;
 
-	int rc = p_resources.size();
+	int rc = static_cast<int>(p_resources.size());
 	for (int i = 0; i < rc; i++) {
 		Ref<Resource> res = ResourceCache::get_ref(p_resources.get(i));
 		if (res.is_null()) {
@@ -1688,15 +1688,15 @@ void EditorNode::_viewport_resized() {
 }
 
 void EditorNode::_titlebar_resized() {
-	DisplayServer::get_singleton()->window_set_window_buttons_offset(Vector2i(title_bar->get_global_position().y + title_bar->get_size().y / 2, title_bar->get_global_position().y + title_bar->get_size().y / 2), DisplayServerEnums::MAIN_WINDOW_ID);
+	DisplayServer::get_singleton()->window_set_window_buttons_offset(Vector2i(static_cast<int32_t>(title_bar->get_global_position().y + title_bar->get_size().y / 2), static_cast<int32_t>(title_bar->get_global_position().y + title_bar->get_size().y / 2)), DisplayServerEnums::MAIN_WINDOW_ID);
 	const Vector3i &margin = DisplayServer::get_singleton()->window_get_safe_title_margins(DisplayServerEnums::MAIN_WINDOW_ID);
 	if (left_menu_spacer) {
 		int w = (gui_base->is_layout_rtl()) ? margin.y : margin.x;
-		left_menu_spacer->set_custom_minimum_size(Size2(w, 0));
+		left_menu_spacer->set_custom_minimum_size(Size2(static_cast<real_t>(w), 0));
 	}
 	if (right_menu_spacer) {
 		int w = (gui_base->is_layout_rtl()) ? margin.x : margin.y;
-		right_menu_spacer->set_custom_minimum_size(Size2(w, 0));
+		right_menu_spacer->set_custom_minimum_size(Size2(static_cast<real_t>(w), 0));
 	}
 	if (title_bar) {
 		title_bar->set_custom_minimum_size(Size2(0, margin.z - title_bar->get_global_position().y));
@@ -2335,7 +2335,7 @@ void EditorNode::_save_scene_with_preview(String p_file, int p_idx) {
 			save_scene_progress->step(TTR("Creating Thumbnail"), 3);
 
 			int preview_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-			preview_size *= EDSCALE;
+			preview_size = static_cast<int>(preview_size * EDSCALE);
 
 			// Consider a square region.
 			int vp_size = MIN(img->get_width(), img->get_height());
@@ -3341,7 +3341,7 @@ void EditorNode::_android_remove_build_templates(bool p_prompt_for_removal) {
 		removal_text += "\n" + vformat(TTR(REMOVE_ANDROID_BUILD_TEMPLATE_MESSAGE), export_template_manager->get_android_build_directory(android_export_preset));
 	}
 	remove_android_build_template->set_text(removal_text);
-	remove_android_build_template->popup_centered_clamped(Size2(600, 200) * EDSCALE, 0.7);
+	remove_android_build_template->popup_centered_clamped(Size2(600, 200) * EDSCALE, 0.7f);
 }
 
 void EditorNode::_setup_android_build(bool p_confirmed) {
@@ -3425,15 +3425,15 @@ static String _get_unsaved_scene_dialog_text(String p_scene_filename, uint64_t p
 	// Consider scene opening to be a point of saving, so that when you
 	// close and reopen the editor, you don't get an excessively long
 	// "modified X hours ago".
-	const uint64_t last_modified_seconds = Time::get_singleton()->get_unix_time_from_system() - MAX(p_opened_timestamp, scene_modified_time);
+	const uint64_t last_modified_seconds = static_cast<uint64_t>(Time::get_singleton()->get_unix_time_from_system() - MAX(p_opened_timestamp, scene_modified_time));
 
 	String last_modified_string;
 	if (last_modified_seconds < 120) {
-		last_modified_string = vformat(TTRN("%d second ago", "%d seconds ago", last_modified_seconds), last_modified_seconds);
+		last_modified_string = vformat(TTRN("%d second ago", "%d seconds ago", static_cast<int>(last_modified_seconds)), last_modified_seconds);
 	} else if (last_modified_seconds < 7200) {
-		last_modified_string = vformat(TTRN("%d minute ago", "%d minutes ago", last_modified_seconds / 60), last_modified_seconds / 60);
+		last_modified_string = vformat(TTRN("%d minute ago", "%d minutes ago", static_cast<int>(last_modified_seconds / 60)), last_modified_seconds / 60);
 	} else {
-		last_modified_string = vformat(TTRN("%d hour ago", "%d hours ago", last_modified_seconds / 3600), last_modified_seconds / 3600);
+		last_modified_string = vformat(TTRN("%d hour ago", "%d hours ago", static_cast<int>(last_modified_seconds / 3600)), last_modified_seconds / 3600);
 	}
 
 	String last_action_and_time;
@@ -3918,7 +3918,7 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 #endif
 		} break;
 		case EDITOR_MANAGE_FEATURE_PROFILES: {
-			feature_profile_manager->popup_centered_clamped(Size2(900, 800) * EDSCALE, 0.8);
+			feature_profile_manager->popup_centered_clamped(Size2(900, 800) * EDSCALE, 0.8f);
 		} break;
 		case EDITOR_TOGGLE_FULLSCREEN: {
 			DisplayServerEnums::WindowMode mode = DisplayServer::get_singleton()->window_get_mode();
@@ -4070,7 +4070,7 @@ void EditorNode::_save_screenshot_with_embedded_process(int64_t p_w, int64_t p_h
 	ERR_FAIL_COND_MSG(overlay.is_null(), "Cannot get an image from a embedded process.");
 	overlay->convert(img->get_format());
 	overlay->resize(p_rect.size.x, p_rect.size.y);
-	img->blend_rect(overlay, Rect2i(0, 0, p_w, p_h), p_rect.position);
+	img->blend_rect(overlay, Rect2i(0, 0, static_cast<int>(p_w), static_cast<int>(p_h)), p_rect.position);
 	Error error = img->save_png(p_path);
 	ERR_FAIL_COND_MSG(error != OK, "Cannot save screenshot to file '" + p_path + "'.");
 
@@ -4156,7 +4156,7 @@ void EditorNode::_tool_menu_option(int p_idx) {
 			orphan_resources->show();
 		} break;
 		case TOOLS_BUILD_PROFILE_MANAGER: {
-			build_profile_manager->popup_centered_clamped(Size2(700, 800) * EDSCALE, 0.8);
+			build_profile_manager->popup_centered_clamped(Size2(700, 800) * EDSCALE, 0.8f);
 		} break;
 		case TOOLS_PROJECT_UPGRADE: {
 			project_upgrade_tool->popup_dialog();
@@ -4365,7 +4365,7 @@ void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<
 					Ref<Resource> res = v;
 
 					if (res.is_valid()) {
-						int res_idx = p_source_resources.find(res);
+						int res_idx = static_cast<int>(p_source_resources.find(res));
 						if (res_idx != -1) {
 							p_object->set(E.name, p_target_resource.get(res_idx));
 						} else {
@@ -4383,7 +4383,7 @@ void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<
 					Ref<Resource> res = v;
 
 					if (res.is_valid()) {
-						int res_idx = p_source_resources.find(res);
+						int res_idx = static_cast<int>(p_source_resources.find(res));
 						if (res_idx != -1) {
 							varray.set(i, p_target_resource.get(res_idx));
 							array_requires_updating = true;
@@ -4404,7 +4404,7 @@ void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<
 					Ref<Resource> res = v;
 
 					if (res.is_valid()) {
-						int res_idx = p_source_resources.find(res);
+						int res_idx = static_cast<int>(p_source_resources.find(res));
 						if (res_idx != -1) {
 							d[F] = p_target_resource.get(res_idx);
 							dictionary_requires_updating = true;
@@ -6076,7 +6076,7 @@ bool EditorNode::progress_task_step(const String &p_task, const String &p_state,
 		if (p_task != last_progress_task || p_state != last_progress_state || p_step != last_progress_step || elapsed_time >= 1.0) {
 			// Only print the progress if it's changed since the last print, or if one second has passed.
 			// This prevents multithreaded import from printing the same progress too often, which would bloat the log file.
-			const int percent = (p_step / float(progress_total_steps[p_task] + 1)) * 100;
+			const int percent = static_cast<int>((p_step / float(progress_total_steps[p_task] + 1)) * 100);
 			print_line_rich(vformat("[%4d%% ] [color=gray][b]%s[/b] | %s[/color]", percent, p_task, p_state));
 			last_progress_task = p_task;
 			last_progress_state = p_state;
@@ -6509,8 +6509,8 @@ void EditorNode::_save_window_settings_to_config(Ref<ConfigFile> p_layout, const
 			// Work around logical size issues with HiDPI on Wayland. See GH-110643.
 			float win_scale = DisplayServer::get_singleton()->window_get_scale(w->get_window_id());
 
-			win_size.width /= win_scale;
-			win_size.height /= win_scale;
+			win_size.width = static_cast<int32_t>(win_size.width / win_scale);
+			win_size.height = static_cast<int32_t>(win_size.height / win_scale);
 		}
 
 		Window::Mode mode = w->get_mode();
@@ -6704,7 +6704,7 @@ bool EditorNode::immediate_confirmation_dialog(const String &p_text, const Strin
 	cd->set_cancel_button_text(p_cancel_text);
 	if (p_wrap_width > 0) {
 		cd->set_autowrap(true);
-		cd->get_label()->set_custom_minimum_size(Size2(p_wrap_width, 0) * EDSCALE);
+		cd->get_label()->set_custom_minimum_size(Size2(static_cast<real_t>(p_wrap_width), 0) * EDSCALE);
 	}
 
 	cd->connect(SceneStringName(confirmed), callable_mp(singleton, &EditorNode::_immediate_dialog_confirmed));
@@ -7051,7 +7051,7 @@ Dictionary EditorNode::drag_resource(const Ref<Resource> &p_res, Control *p_from
 
 	p_from->set_drag_preview(drag_control); // Wait until it enters scene.
 
-	label->set_position(Point2((preview->get_width() - label->get_minimum_size().width) / 2, preview->get_height()));
+	label->set_position(Point2((preview->get_width() - label->get_minimum_size().width) / 2, static_cast<real_t>(preview->get_height())));
 
 	Dictionary drag_data;
 	drag_data["type"] = "resource";
@@ -7071,7 +7071,7 @@ Dictionary EditorNode::drag_files_and_dirs(const Vector<String> &p_paths, Contro
 	}
 
 	int max_rows = 6;
-	int num_rows = p_paths.size() > max_rows ? max_rows - 1 : p_paths.size(); // Don't waste a row to say "1 more file" - list it instead.
+	int num_rows = p_paths.size() > max_rows ? max_rows - 1 : static_cast<int>(p_paths.size()); // Don't waste a row to say "1 more file" - list it instead.
 	VBoxContainer *vbox = memnew(VBoxContainer);
 	for (int i = 0; i < num_rows; i++) {
 		HBoxContainer *hbox = memnew(HBoxContainer);
@@ -7867,8 +7867,8 @@ void EditorNode::_update_renderer_color() {
 	const Color mono_color = theme->get_color(SNAME("mono_color"), EditorStringName(Editor));
 
 	renderer->add_theme_color_override(SceneStringName(font_color), renderer_normal_color);
-	renderer->add_theme_color_override("font_hover_color", renderer_normal_color.lerp(mono_color, 0.3));
-	renderer->add_theme_color_override("font_pressed_color", renderer_normal_color.lerp(mono_color, 0.4));
+	renderer->add_theme_color_override("font_hover_color", renderer_normal_color.lerp(mono_color, 0.3f));
+	renderer->add_theme_color_override("font_pressed_color", renderer_normal_color.lerp(mono_color, 0.4f));
 	renderer->add_theme_color_override("font_hover_pressed_color", renderer_normal_color.lerp(mono_color, 0.5));
 }
 
@@ -9286,7 +9286,7 @@ EditorNode::EditorNode() {
 	// Add some offsets to make LEFT_R and RIGHT_L docks wider than minsize.
 	const int dock_hsize = 280;
 	// By default there is only 3 visible, so set 2 split offsets for them.
-	const int dock_hsize_scaled = dock_hsize * EDSCALE;
+	const int dock_hsize_scaled = static_cast<int>(dock_hsize * EDSCALE);
 	main_hsplit->set_split_offsets({ dock_hsize_scaled, -dock_hsize_scaled });
 
 	// Bottom panels.
@@ -9310,7 +9310,7 @@ EditorNode::EditorNode() {
 	confirmation = memnew(ConfirmationDialog);
 	confirmation_button = confirmation->add_button(TTRC("Don't Save"), DisplayServer::get_singleton()->get_swap_cancel_ok(), "discard");
 	gui_base->add_child(confirmation);
-	confirmation->set_min_size(Vector2(450.0 * EDSCALE, 0));
+	confirmation->set_min_size(Vector2(static_cast<real_t>(450.0 * EDSCALE), 0));
 	confirmation->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_menu_confirm_current));
 	confirmation->connect("custom_action", callable_mp(this, &EditorNode::_discard_changes));
 	confirmation->connect("canceled", callable_mp(this, &EditorNode::_cancel_confirmation));
@@ -9318,7 +9318,7 @@ EditorNode::EditorNode() {
 	save_confirmation = memnew(ConfirmationDialog);
 	save_confirmation->add_button(TTRC("Don't Save"), DisplayServer::get_singleton()->get_swap_cancel_ok(), "discard");
 	gui_base->add_child(save_confirmation);
-	save_confirmation->set_min_size(Vector2(450.0 * EDSCALE, 0));
+	save_confirmation->set_min_size(Vector2(static_cast<real_t>(450.0 * EDSCALE), 0));
 	save_confirmation->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_menu_confirm_current));
 	save_confirmation->connect("custom_action", callable_mp(this, &EditorNode::_discard_changes));
 	save_confirmation->connect("canceled", callable_mp(this, &EditorNode::_cancel_close_scene_tab));
@@ -9357,7 +9357,7 @@ EditorNode::EditorNode() {
 		install_android_build_template->set_ok_button_text(TTR("Install"));
 		install_android_build_template->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_menu_confirm_current));
 		install_android_build_template->add_child(vbox);
-		install_android_build_template->set_min_size(Vector2(500.0 * EDSCALE, 0));
+		install_android_build_template->set_min_size(Vector2(static_cast<real_t>(500.0 * EDSCALE), 0));
 		gui_base->add_child(install_android_build_template);
 	}
 

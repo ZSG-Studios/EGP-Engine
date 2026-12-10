@@ -309,7 +309,7 @@ void DependencyEditor::_update_list() {
 			const String &stored_path = _get_stored_dep_path(dep);
 			item->set_text((int)Column::NAME, stored_path.get_file());
 			item->set_text((int)Column::PATH, stored_path);
-			item->set_custom_color((int)Column::PATH, Color(1, 0.4, 0.3));
+			item->set_custom_color(static_cast<int>(Column::PATH), Color(1, 0.4f, 0.3f));
 			missing.push_back(stored_path);
 			broken = true;
 		}
@@ -346,7 +346,7 @@ void DependencyEditor::edit(const String &p_path) {
 	} else {
 		warning_label->hide();
 	}
-	popup_centered_ratio(0.4);
+	popup_centered_ratio(0.4f);
 }
 
 void DependencyEditor::_sort_option_selected(int p_id) {
@@ -559,7 +559,7 @@ void DependencyEditorOwners::show(const String &p_path) {
 		empty->show();
 	}
 
-	popup_centered_ratio(0.3);
+	popup_centered_ratio(0.3f);
 }
 
 DependencyEditorOwners::DependencyEditorOwners() {
@@ -1158,7 +1158,7 @@ bool OrphanResourcesDialog::_fill_owners(EditorFileSystemDirectory *efsd, HashMa
 
 				Ref<Texture2D> icon = EditorNode::get_singleton()->get_class_icon(type);
 				ti->set_icon(0, icon);
-				int ds = efsd->get_file_deps(i).size();
+				int ds = static_cast<int>(efsd->get_file_deps(i).size());
 				ti->set_text(1, itos(ds));
 				if (ds) {
 					ti->add_button(1, files->get_editor_theme_icon(SNAME("GuiVisibilityVisible")), -1, false, TTR("Show Dependencies"));
@@ -1182,7 +1182,7 @@ void OrphanResourcesDialog::refresh() {
 
 void OrphanResourcesDialog::show() {
 	refresh();
-	popup_centered_ratio(0.4);
+	popup_centered_ratio(0.4f);
 }
 
 void OrphanResourcesDialog::_find_to_delete(TreeItem *p_item, List<String> &r_paths) {
@@ -1236,7 +1236,7 @@ OrphanResourcesDialog::OrphanResourcesDialog() {
 	files->set_theme_type_variation("TreeTable");
 	files->set_columns(2);
 	files->set_column_titles_visible(true);
-	files->set_column_custom_minimum_width(1, 100 * EDSCALE);
+	files->set_column_custom_minimum_width(1, static_cast<int>(100 * EDSCALE));
 	files->set_column_expand(0, true);
 	files->set_column_clip_content(0, true);
 	files->set_column_expand(1, false);

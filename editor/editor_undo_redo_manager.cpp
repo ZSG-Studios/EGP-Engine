@@ -399,7 +399,7 @@ bool EditorUndoRedoManager::is_history_unsaved(int p_id) {
 		return true;
 	}
 
-	int version_difference = history.undo_redo->get_version() - history.saved_version;
+	int64_t version_difference = static_cast<int64_t>(history.undo_redo->get_version() - history.saved_version);
 	if (version_difference > 0) {
 		List<Action>::Element *E = history.undo_stack.back();
 		for (int i = 0; i < version_difference; i++) {

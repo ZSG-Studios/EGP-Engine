@@ -179,10 +179,10 @@ Vector<Ref<Texture2D>> EditorInterface::make_mesh_previews(const Vector<Ref<Mesh
 	RID light_instance = RS::get_singleton()->instance_create2(light, scenario);
 
 	RID light2 = RS::get_singleton()->directional_light_create();
-	RS::get_singleton()->light_set_color(light2, Color(0.7, 0.7, 0.7));
+	RS::get_singleton()->light_set_color(light2, Color(0.7f, 0.7f, 0.7f));
 	RID light_instance2 = RS::get_singleton()->instance_create2(light2, scenario);
 
-	EditorProgress ep("mlib", TTR("Creating Mesh Previews"), p_meshes.size());
+	EditorProgress ep("mlib", TTR("Creating Mesh Previews"), static_cast<int>(p_meshes.size()));
 
 	Vector<Ref<Texture2D>> textures;
 
@@ -205,10 +205,10 @@ Vector<Ref<Texture2D>> EditorInterface::make_mesh_previews(const Vector<Ref<Mesh
 		Vector3 ofs = aabb.get_center();
 		aabb.position -= ofs;
 		Transform3D xform;
-		xform.basis = Basis().rotated(Vector3(0, 1, 0), -Math::PI / 6);
-		xform.basis = Basis().rotated(Vector3(1, 0, 0), Math::PI / 6) * xform.basis;
+		xform.basis = Basis().rotated(Vector3(0, 1, 0), real_t(-Math::PI / 6));
+		xform.basis = Basis().rotated(Vector3(1, 0, 0), real_t(Math::PI / 6)) * xform.basis;
 		AABB rot_aabb = xform.xform(aabb);
-		float m = MAX(rot_aabb.size.x, rot_aabb.size.y) * 0.5;
+		float m = static_cast<float>(MAX(rot_aabb.size.x, rot_aabb.size.y) * 0.5);
 		if (m == 0) {
 			textures.push_back(Ref<Texture2D>());
 			continue;
@@ -219,7 +219,7 @@ Vector<Ref<Texture2D>> EditorInterface::make_mesh_previews(const Vector<Ref<Mesh
 		xform = mesh_xform * xform;
 
 		RS::get_singleton()->camera_set_transform(camera, xform * Transform3D(Basis(), Vector3(0, 0, 3)));
-		RS::get_singleton()->camera_set_orthogonal(camera, m * 2, 0.01, 1000.0);
+		RS::get_singleton()->camera_set_orthogonal(camera, m * 2, 0.01f, 1000.0f);
 
 		RS::get_singleton()->instance_set_transform(light_instance, xform * Transform3D().looking_at(Vector3(-2, -1, -1), Vector3(0, 1, 0)));
 		RS::get_singleton()->instance_set_transform(light_instance2, xform * Transform3D().looking_at(Vector3(+1, -1, -2), Vector3(0, 1, 0)));
@@ -293,7 +293,7 @@ void EditorInterface::make_scene_preview(const String &p_path, Node *p_scene, in
 	light->set_name("Light");
 	DirectionalLight3D *light2 = memnew(DirectionalLight3D);
 	light2->set_name("Light2");
-	light2->set_color(Color(0.7, 0.7, 0.7, 1.0));
+	light2->set_color(Color(0.7f, 0.7f, 0.7f, 1.0f));
 
 	root->add_child(light);
 	root->add_child(light2);
@@ -304,10 +304,10 @@ void EditorInterface::make_scene_preview(const String &p_path, Node *p_scene, in
 	Vector3 center = scene_aabb.get_center();
 	float camera_size = scene_aabb.get_longest_axis_size();
 
-	const float cam_rot_x = -Math::PI / 4;
-	const float cam_rot_y = -Math::PI / 4;
+	const float cam_rot_x = static_cast<float>(-Math::PI / 4);
+	const float cam_rot_y = static_cast<float>(-Math::PI / 4);
 
-	camera->set_orthogonal(camera_size * 2.0, 0.0001, camera_size * 2.0);
+	camera->set_orthogonal(static_cast<real_t>(camera_size * 2.0), real_t(0.0001), static_cast<real_t>(camera_size * 2.0));
 
 	Transform3D xf;
 	xf.basis = Basis(Vector3(0, 1, 0), cam_rot_y) * Basis(Vector3(1, 0, 0), cam_rot_x);
@@ -317,8 +317,8 @@ void EditorInterface::make_scene_preview(const String &p_path, Node *p_scene, in
 	camera->set_transform(xf);
 
 	Transform3D xform;
-	xform.basis = Basis().rotated(Vector3(0, 1, 0), -Math::PI / 6);
-	xform.basis = Basis().rotated(Vector3(1, 0, 0), Math::PI / 6) * xform.basis;
+	xform.basis = Basis().rotated(Vector3(0, 1, 0), real_t(-Math::PI / 6));
+	xform.basis = Basis().rotated(Vector3(1, 0, 0), real_t(Math::PI / 6)) * xform.basis;
 
 	light->set_transform(xform * Transform3D().looking_at(Vector3(-2, -1, -1), Vector3(0, 1, 0)));
 	light2->set_transform(xform * Transform3D().looking_at(Vector3(+1, -1, -2), Vector3(0, 1, 0)));
@@ -350,7 +350,7 @@ void EditorInterface::make_scene_preview(const String &p_path, Node *p_scene, in
 		img = img->duplicate();
 
 		int preview_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-		preview_size *= EDSCALE;
+		preview_size = static_cast<int>(preview_size * EDSCALE);
 
 		int vp_size = MIN(img->get_width(), img->get_height());
 		int x = (img->get_width() - vp_size) / 2;
@@ -542,7 +542,7 @@ void EditorInterface::popup_property_selector(Object *p_object, const Callable &
 	}
 
 	Vector<Variant::Type> type_filter;
-	int length = p_type_filter.size();
+	int length = static_cast<int>(p_type_filter.size());
 	type_filter.resize(length);
 	for (int i = 0; i < length; i++) {
 		type_filter.write[i] = (Variant::Type)p_type_filter[i];

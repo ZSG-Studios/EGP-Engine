@@ -82,7 +82,7 @@ void EditorFileSystemDirectory::force_update() {
 }
 
 int EditorFileSystemDirectory::get_subdir_count() const {
-	return subdirs.size();
+	return static_cast<int>(subdirs.size());
 }
 
 EditorFileSystemDirectory *EditorFileSystemDirectory::get_subdir(int p_idx) {
@@ -91,7 +91,7 @@ EditorFileSystemDirectory *EditorFileSystemDirectory::get_subdir(int p_idx) {
 }
 
 int EditorFileSystemDirectory::get_file_count() const {
-	return files.size();
+	return static_cast<int>(files.size());
 }
 
 String EditorFileSystemDirectory::get_file(int p_idx) const {
@@ -499,7 +499,7 @@ void EditorFileSystem::_scan_filesystem() {
 
 	EditorProgressBG scan_progress("efs", "ScanFS", 1000);
 	ScanProgress sp;
-	sp.hi = nb_files_total;
+	sp.hi = static_cast<float>(nb_files_total);
 	sp.progress = &scan_progress;
 
 	new_filesystem = memnew(EditorFileSystemDirectory);
@@ -1150,7 +1150,7 @@ void EditorFileSystem::ScanProgress::increment() {
 	current++;
 	float ratio = current / MAX(hi, 1.0f);
 	if (progress) {
-		progress->step(ratio * 1000.0f);
+		progress->step(static_cast<int>(ratio * 1000.0f));
 	}
 	EditorFileSystem::singleton->scan_total = ratio;
 }
@@ -1448,7 +1448,7 @@ void EditorFileSystem::_scan_fs_changes(EditorFileSystemDirectory *p_dir, ScanPr
 			p_dir->get_subdir(i)->verified = false;
 		}
 
-		diff_nb_files -= p_dir->files.size();
+		diff_nb_files -= static_cast<int>(p_dir->files.size());
 
 		//then scan files and directories and check what's different
 
@@ -1667,7 +1667,7 @@ void EditorFileSystem::_thread_func_sources(void *_userdata) {
 		EditorProgressBG pr("sources", TTR("ScanSources"), 1000);
 		ScanProgress sp;
 		sp.progress = &pr;
-		sp.hi = efs->nb_files_total;
+		sp.hi = static_cast<float>(efs->nb_files_total);
 		efs->_scan_fs_changes(efs->filesystem, sp);
 	}
 	efs->scanning_changes_done.set();
@@ -1722,7 +1722,7 @@ void EditorFileSystem::scan_changes() {
 			EditorProgressBG pr("sources", TTR("ScanSources"), 1000);
 			ScanProgress sp;
 			sp.progress = &pr;
-			sp.hi = nb_files_total;
+			sp.hi = static_cast<float>(nb_files_total);
 			scan_total = 0;
 			_scan_fs_changes(filesystem, sp);
 			if (_update_scan_actions()) {
@@ -3092,7 +3092,7 @@ Error EditorFileSystem::_reimport_file(const String &p_file, const HashMap<Strin
 }
 
 void EditorFileSystem::_find_group_files(EditorFileSystemDirectory *efd, HashMap<String, Vector<String>> &group_files, HashSet<String> &groups_to_reimport) {
-	int fc = efd->files.size();
+	int fc = static_cast<int>(efd->files.size());
 	const EditorFileSystemDirectory::FileInfo *const *files = efd->files.ptr();
 	for (int i = 0; i < fc; i++) {
 		if (groups_to_reimport.has(files[i]->import_group_file)) {
@@ -3248,7 +3248,7 @@ void EditorFileSystem::reimport_files(const Vector<String> &p_files) {
 
 	Vector<String> reloads;
 
-	EditorProgress *ep = memnew(EditorProgress("reimport", TTR("(Re)Importing Assets"), p_files.size()));
+	EditorProgress *ep = memnew(EditorProgress("reimport", TTR("(Re)Importing Assets"), static_cast<int>(p_files.size())));
 
 	// The method reimport_files runs on the main thread, and if VSync is enabled
 	// or Update Continuously is disabled, Main::Iteration takes longer each frame.
@@ -3389,7 +3389,7 @@ void EditorFileSystem::reimport_files(const Vector<String> &p_files) {
 
 	// Reimport groups.
 
-	from = reimport_files.size();
+	from = static_cast<int>(reimport_files.size());
 
 	if (groups_to_reimport.size()) {
 		HashMap<String, Vector<String>> group_files;
@@ -3404,7 +3404,7 @@ void EditorFileSystem::reimport_files(const Vector<String> &p_files) {
 			}
 		}
 	}
-	ep->step(TTR("Finalizing Asset Import..."), p_files.size());
+	ep->step(TTR("Finalizing Asset Import..."), static_cast<int>(p_files.size()));
 
 	ResourceUID::get_singleton()->update_cache(); // After reimporting, update the cache.
 	_save_filesystem_cache();
@@ -3419,7 +3419,7 @@ void EditorFileSystem::reimport_files(const Vector<String> &p_files) {
 
 	importing = false;
 
-	ep = memnew(EditorProgress("reimport", TTR("(Re)Importing Assets"), p_files.size()));
+	ep = memnew(EditorProgress("reimport", TTR("(Re)Importing Assets"), static_cast<int>(p_files.size())));
 	ep->step(TTR("Executing post-reimport operations..."), 0, true);
 	if (!is_scanning()) {
 		emit_signal(SNAME("filesystem_changed"));
@@ -3499,7 +3499,7 @@ bool EditorFileSystem::is_group_file(const String &p_path) const {
 }
 
 void EditorFileSystem::_move_group_files(EditorFileSystemDirectory *efd, const String &p_group_file, const String &p_new_location) {
-	int fc = efd->files.size();
+	int fc = static_cast<int>(efd->files.size());
 	EditorFileSystemDirectory::FileInfo *const *files = efd->files.ptrw();
 	for (int i = 0; i < fc; i++) {
 		if (files[i]->import_group_file == p_group_file) {

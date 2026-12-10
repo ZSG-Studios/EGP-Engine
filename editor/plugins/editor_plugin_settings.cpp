@@ -276,10 +276,10 @@ EditorPluginSettings::EditorPluginSettings() {
 	plugin_list->set_column_clip_content(COLUMN_VERSION, true);
 	plugin_list->set_column_clip_content(COLUMN_AUTHOR, true);
 	plugin_list->set_column_clip_content(COLUMN_EDIT, true);
-	plugin_list->set_column_custom_minimum_width(COLUMN_STATUS, 80 * EDSCALE);
-	plugin_list->set_column_custom_minimum_width(COLUMN_VERSION, 100 * EDSCALE);
-	plugin_list->set_column_custom_minimum_width(COLUMN_AUTHOR, 250 * EDSCALE);
-	plugin_list->set_column_custom_minimum_width(COLUMN_EDIT, 40 * EDSCALE);
+	plugin_list->set_column_custom_minimum_width(COLUMN_STATUS, static_cast<int>(80 * EDSCALE));
+	plugin_list->set_column_custom_minimum_width(COLUMN_VERSION, static_cast<int>(100 * EDSCALE));
+	plugin_list->set_column_custom_minimum_width(COLUMN_AUTHOR, static_cast<int>(250 * EDSCALE));
+	plugin_list->set_column_custom_minimum_width(COLUMN_EDIT, static_cast<int>(40 * EDSCALE));
 	plugin_list->set_hide_root(true);
 	plugin_list->connect("item_edited", callable_mp(this, &EditorPluginSettings::_plugin_activity_changed), CONNECT_DEFERRED);
 
