@@ -612,8 +612,8 @@ void SceneTreeFTI::frame_update(Node *p_root, bool p_frame_start) {
 
 	_update_request_resets();
 
-	float interpolation_fraction = Engine::get_singleton()->get_physics_interpolation_fraction();
-	uint32_t frame = Engine::get_singleton()->get_frames_drawn();
+	float interpolation_fraction = static_cast<float>(Engine::get_singleton()->get_physics_interpolation_fraction());
+	uint32_t frame = static_cast<uint32_t>(Engine::get_singleton()->get_frames_drawn()); // Wraps intentionally, like the half-frame counter.
 
 	uint64_t before = 0;
 #ifdef DEBUG_ENABLED

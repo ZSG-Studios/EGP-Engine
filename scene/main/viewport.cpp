@@ -159,7 +159,7 @@ int ViewportTexture::get_width() const {
 	if (vp->is_sub_viewport()) {
 		return vp->size.width;
 	}
-	return vp->size.width * vp->get_stretch_transform().get_scale().width;
+	return static_cast<int>(vp->size.width * vp->get_stretch_transform().get_scale().width);
 }
 
 int ViewportTexture::get_height() const {
@@ -170,7 +170,7 @@ int ViewportTexture::get_height() const {
 	if (vp->is_sub_viewport()) {
 		return vp->size.height;
 	}
-	return vp->size.height * vp->get_stretch_transform().get_scale().height;
+	return static_cast<int>(vp->size.height * vp->get_stretch_transform().get_scale().height);
 }
 
 Size2 ViewportTexture::get_size() const {
@@ -293,7 +293,7 @@ void Viewport::_sub_window_update_order() {
 	}
 
 	// Reorder 'always on top' windows.
-	int last_index = gui.sub_windows.size() - 1;
+	int last_index = static_cast<int>(gui.sub_windows.size()) - 1;
 	for (int index = last_index, insert_index = last_index; index >= 0; index--) {
 		SubWindow sw = gui.sub_windows[index];
 		Window *parent_window = sw.window->get_parent_visible_window();
@@ -394,20 +394,20 @@ void Viewport::_sub_window_update(Window *p_window) {
 			TextLine title_text = TextLine(p_window->get_displayed_title(), title_font, font_size);
 			title_text.set_width(title_space);
 			title_text.set_direction(p_window->is_layout_rtl() ? TextServer::DIRECTION_RTL : TextServer::DIRECTION_LTR);
-			int x = (r.size.width - title_text.get_size().x) / 2;
-			int y = (-title_height - title_text.get_size().y) / 2;
+			int x = static_cast<int>((r.size.width - title_text.get_size().x) / 2);
+			int y = static_cast<int>((-title_height - title_text.get_size().y) / 2);
 
 			Color font_outline_color = p_window->theme_cache.title_outline_modulate;
 			int outline_size = p_window->theme_cache.title_outline_size;
 			if (outline_size > 0 && font_outline_color.a > 0) {
-				title_text.draw_outline(sw.canvas_item, r.position + Point2(x, y), outline_size, font_outline_color);
+				title_text.draw_outline(sw.canvas_item, r.position + Point2(static_cast<real_t>(x), static_cast<real_t>(y)), outline_size, font_outline_color);
 			}
-			title_text.draw(sw.canvas_item, r.position + Point2(x, y), title_color);
+			title_text.draw(sw.canvas_item, r.position + Point2(static_cast<real_t>(x), static_cast<real_t>(y)), title_color);
 		}
 
 		bool pressed = gui.subwindow_focused == sw.window && gui.subwindow_drag == SUB_WINDOW_DRAG_CLOSE && gui.subwindow_drag_close_inside;
 		Ref<Texture2D> close_icon = pressed ? p_window->theme_cache.close_pressed : p_window->theme_cache.close;
-		close_icon->draw(sw.canvas_item, r.position + Vector2(r.size.width - close_h_ofs, -close_v_ofs));
+		close_icon->draw(sw.canvas_item, r.position + Vector2(static_cast<real_t>(r.size.width - close_h_ofs), static_cast<real_t>(-close_v_ofs)));
 
 		TextServer::set_current_drawn_item_oversampling(0.0);
 	}
@@ -484,7 +484,7 @@ void Viewport::_sub_window_grab_focus(Window *p_window) {
 		SubWindow sw = gui.sub_windows[index];
 		gui.sub_windows.remove_at(index);
 		gui.sub_windows.push_back(sw);
-		index = gui.sub_windows.size() - 1;
+		index = static_cast<int>(gui.sub_windows.size()) - 1;
 		_sub_window_update_order();
 	}
 
@@ -813,7 +813,7 @@ void Viewport::_process_picking() {
 	_drop_physics_mouseover(true);
 
 #ifndef PHYSICS_3D_DISABLED
-	Vector2 last_pos(1e20, 1e20);
+	Vector2 last_pos(real_t(1e20), real_t(1e20));
 	CollisionObject3D *last_object = nullptr;
 	ObjectID last_id;
 	PS3DT::RayResult result;
@@ -1542,7 +1542,7 @@ Point2 Viewport::wrap_mouse_in_rect(const Vector2 &p_relative, const Rect2 &p_re
 	// relevant rect (checked per each axis), it will be considered as the consequence of a former
 	// pointer warp.
 
-	const Point2 rel_sign(p_relative.x >= 0.0f ? 1 : -1, p_relative.y >= 0.0 ? 1 : -1);
+	const Point2 rel_sign(p_relative.x >= 0.0f ? real_t(1) : real_t(-1), p_relative.y >= 0.0 ? real_t(1) : real_t(-1));
 	const Size2 warp_margin = p_rect.size * 0.5f;
 	const Point2 rel_warped(
 			Math::fmod(p_relative.x + rel_sign.x * warp_margin.x, p_rect.size.x) - rel_sign.x * warp_margin.x,
@@ -1732,7 +1732,7 @@ void Viewport::_gui_show_tooltip_at(const Point2i &) {
 				r.position.x = vr.position.x + vr.size.x - r.size.x;
 			}
 		} else if (r.position.x < vr.position.x) {
-			r.position.x = vr.position.x;
+			r.position.x = static_cast<real_t>(vr.position.x);
 		}
 
 		if (r.size.y + r.position.y > vr.size.y + vr.position.y) {
@@ -1743,7 +1743,7 @@ void Viewport::_gui_show_tooltip_at(const Point2i &) {
 				r.position.y = vr.position.y + vr.size.y - r.size.y;
 			}
 		} else if (r.position.y < vr.position.y) {
-			r.position.y = vr.position.y;
+			r.position.y = static_cast<real_t>(vr.position.y);
 		}
 	}
 
@@ -2648,7 +2648,7 @@ void Viewport::_gui_update_mouse_over() {
 		Control *ancestor_control = Object::cast_to<Control>(ancestor);
 		if (ancestor_control) {
 			ObjectID ancestor_control_id = ancestor_control->get_instance_id();
-			int found = gui.mouse_over_hierarchy.find(ancestor_control_id);
+			int found = static_cast<int>(gui.mouse_over_hierarchy.find(ancestor_control_id));
 			if (found >= 0) {
 				// Remove the node if the propagation chain has been broken or it is now MOUSE_FILTER_IGNORE.
 				if (removing || ancestor_control->get_mouse_filter_with_override() == Control::MOUSE_FILTER_IGNORE) {
@@ -2916,8 +2916,8 @@ Viewport::SubWindowResize Viewport::_sub_window_get_resize_margin(Window *p_subw
 		return SUB_WINDOW_RESIZE_DISABLED; // It's inside, so no resize.
 	}
 
-	int dist_x = p_point.x < r.position.x ? (p_point.x - r.position.x) : (p_point.x > (r.position.x + r.size.x) ? (p_point.x - (r.position.x + r.size.x)) : 0);
-	int dist_y = p_point.y < r.position.y ? (p_point.y - r.position.y) : (p_point.y > (r.position.y + r.size.y) ? (p_point.y - (r.position.y + r.size.y)) : 0);
+	int dist_x = static_cast<int>(p_point.x < r.position.x ? (p_point.x - r.position.x) : (p_point.x > (r.position.x + r.size.x) ? (p_point.x - (r.position.x + r.size.x)) : 0));
+	int dist_y = static_cast<int>(p_point.y < r.position.y ? (p_point.y - r.position.y) : (p_point.y > (r.position.y + r.size.y) ? (p_point.y - (r.position.y + r.size.y)) : 0));
 
 	int limit = p_subwindow->theme_cache.resize_margin;
 
@@ -3093,7 +3093,7 @@ bool Viewport::_sub_windows_forward_input(const Ref<InputEvent> &p_event) {
 
 	if (mb.is_valid() && mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT) {
 		Window *click_on_window = nullptr;
-		for (int i = gui.sub_windows.size() - 1; i >= 0; i--) {
+		for (int i = static_cast<int>(gui.sub_windows.size()) - 1; i >= 0; i--) {
 			SubWindow sw = gui.sub_windows.write[i];
 
 			// Clicked inside window?
@@ -3116,7 +3116,7 @@ bool Viewport::_sub_windows_forward_input(const Ref<InputEvent> &p_event) {
 					Ref<Texture2D> close_icon = pressed ? sw.window->theme_cache.close_pressed : sw.window->theme_cache.close;
 
 					Rect2 close_rect;
-					close_rect.position = Vector2(r.position.x + r.size.x - close_h_ofs, r.position.y - close_v_ofs);
+					close_rect.position = Vector2(static_cast<real_t>(r.position.x + r.size.x - close_h_ofs), static_cast<real_t>(r.position.y - close_v_ofs));
 					close_rect.size = close_icon->get_size();
 
 					if (gui.subwindow_focused != sw.window) {
@@ -3208,7 +3208,7 @@ bool Viewport::_sub_windows_forward_input(const Ref<InputEvent> &p_event) {
 		// No window focus, check for unfocusable windows under the cursor.
 		Ref<InputEventMouse> me = p_event;
 		if (me.is_valid()) {
-			for (int i = gui.sub_windows.size() - 1; i >= 0; i--) {
+			for (int i = static_cast<int>(gui.sub_windows.size()) - 1; i >= 0; i--) {
 				const SubWindow &sw = gui.sub_windows[i];
 				if (!sw.window->get_flag(Window::FLAG_NO_FOCUS) || sw.window->get_flag(Window::FLAG_MOUSE_PASSTHROUGH)) {
 					continue;
@@ -3309,7 +3309,7 @@ void Viewport::_update_mouse_over(Vector2 p_pos) {
 	gui.last_mouse_pos = p_pos; // Necessary, because mouse cursor can be over Viewports that are not reached by the InputEvent.
 	// Look for embedded windows at mouse position.
 	if (is_embedding_subwindows()) {
-		for (int i = gui.sub_windows.size() - 1; i >= 0; i--) {
+		for (int i = static_cast<int>(gui.sub_windows.size()) - 1; i >= 0; i--) {
 			Window *sw = gui.sub_windows[i].window;
 			Rect2 swrect = Rect2(sw->get_position(), sw->get_size());
 			Rect2 swrect_border = swrect;
@@ -3373,7 +3373,7 @@ void Viewport::_update_mouse_over(Vector2 p_pos) {
 				Control *ancestor_control = Object::cast_to<Control>(ancestor);
 				if (ancestor_control) {
 					if (ancestor_control->get_mouse_filter_with_override() != Control::MOUSE_FILTER_IGNORE) {
-						int found = gui.mouse_over_hierarchy.find(ancestor_control->get_instance_id());
+						int found = static_cast<int>(gui.mouse_over_hierarchy.find(ancestor_control->get_instance_id()));
 						if (found >= 0) {
 							common_ancestor = ObjectDB::get_instance<Control>(gui.mouse_over_hierarchy[found]);
 							break;
@@ -3435,7 +3435,7 @@ void Viewport::_update_mouse_over(Vector2 p_pos) {
 		}
 		Vector2 pos = c->get_global_transform_with_canvas().affine_inverse().xform(p_pos);
 		if (c->is_stretch_enabled()) {
-			pos /= c->get_stretch_shrink();
+			pos /= static_cast<real_t>(c->get_stretch_shrink());
 		}
 
 		for (int i = 0; i < c->get_child_count(); i++) {
@@ -3503,7 +3503,7 @@ void Viewport::_drop_mouse_over(Control *p_until_control) {
 	gui.mouse_over = ObjectID();
 
 	// Send Mouse Exit notifications to children first. Don't send to p_until_control or above.
-	int notification_until = p_until_control ? gui.mouse_over_hierarchy.find(p_until_control->get_instance_id()) + 1 : 0;
+	int notification_until = p_until_control ? static_cast<int>(gui.mouse_over_hierarchy.find(p_until_control->get_instance_id())) + 1 : 0;
 	for (int i = gui.mouse_over_hierarchy.size() - 1; i >= notification_until; i--) {
 		Control *ctrl = ObjectDB::get_instance<Control>(gui.mouse_over_hierarchy[i]);
 		if (ctrl && ctrl->is_inside_tree()) {
@@ -5118,7 +5118,7 @@ void Viewport::set_scaling_3d_scale(float p_scaling_3d_scale) {
 	// Clamp to reasonable values that are actually useful.
 	// Values above 2.0 don't serve a practical purpose since the viewport
 	// isn't displayed with mipmaps.
-	scaling_3d_scale = CLAMP(p_scaling_3d_scale, 0.1, 2.0);
+	scaling_3d_scale = CLAMP(p_scaling_3d_scale, 0.1f, 2.0f);
 
 	RS::get_singleton()->viewport_set_scaling_3d_scale(viewport, scaling_3d_scale);
 }
@@ -5769,7 +5769,7 @@ Transform2D SubViewport::get_screen_transform_internal(bool p_absolute_position)
 	SubViewportContainer *c = Object::cast_to<SubViewportContainer>(get_parent());
 	if (c) {
 		if (c->is_stretch_enabled()) {
-			container_transform.scale(Vector2(c->get_stretch_shrink(), c->get_stretch_shrink()));
+			container_transform.scale(Vector2(static_cast<real_t>(c->get_stretch_shrink()), static_cast<real_t>(c->get_stretch_shrink())));
 		}
 		container_transform = c->get_viewport()->get_screen_transform_internal(p_absolute_position) * c->get_global_transform_with_canvas() * container_transform;
 	} else {
@@ -5789,7 +5789,7 @@ Transform2D SubViewport::get_popup_base_transform() const {
 	}
 	Transform2D container_transform;
 	if (c->is_stretch_enabled()) {
-		container_transform.scale(Vector2(c->get_stretch_shrink(), c->get_stretch_shrink()));
+		container_transform.scale(Vector2(static_cast<real_t>(c->get_stretch_shrink()), static_cast<real_t>(c->get_stretch_shrink())));
 	}
 	return c->get_screen_transform() * container_transform * get_final_transform();
 }

@@ -815,7 +815,9 @@ void CanvasItem::draw_dashed_line(const Point2 &p_from, const Point2 &p_to, cons
 		return;
 	}
 
-	int steps = (p_aligned) ? Math::ceil(length / p_dash) : Math::floor(length / p_dash);
+	const float steps_f = (p_aligned) ? Math::ceil(length / p_dash) : Math::floor(length / p_dash);
+	ERR_FAIL_COND_MSG(steps_f >= static_cast<float>(INT32_MAX), "Too many dashes to draw.");
+	int steps = static_cast<int>(steps_f);
 	if (steps % 2 == 0) {
 		steps--;
 	}
@@ -869,7 +871,7 @@ void CanvasItem::draw_ellipse_arc(const Vector2 &p_center, real_t p_major, real_
 	Point2 *points_ptr = points.ptrw();
 
 	// Clamp angle difference to full circle so arc won't overlap itself.
-	const real_t delta_angle = CLAMP(p_end_angle - p_start_angle, -Math::TAU, Math::TAU);
+	const real_t delta_angle = CLAMP(p_end_angle - p_start_angle, -real_t(Math::TAU), real_t(Math::TAU));
 	for (int i = 0; i < p_point_count; i++) {
 		real_t theta = (i / (p_point_count - 1.0f)) * delta_angle + p_start_angle;
 		points_ptr[i] = p_center + Vector2(p_major * Math::cos(theta), p_minor * Math::sin(theta));
@@ -940,7 +942,7 @@ void CanvasItem::draw_ellipse(const Point2 &p_pos, real_t p_major, real_t p_mino
 
 		RenderingServer::get_singleton()->canvas_item_add_ellipse(canvas_item, p_pos, p_major, p_minor, p_color, p_antialiased);
 	} else if (p_width >= 2.0 * MAX(p_major, p_minor)) {
-		RenderingServer::get_singleton()->canvas_item_add_ellipse(canvas_item, p_pos, p_major + 0.5 * p_width, p_minor + 0.5 * p_width, p_color, p_antialiased);
+		RenderingServer::get_singleton()->canvas_item_add_ellipse(canvas_item, p_pos, p_major + real_t(0.5) * p_width, p_minor + real_t(0.5) * p_width, p_color, p_antialiased);
 	} else {
 		// Tessellation count is hardcoded. Keep in sync with the same variable in `RendererCanvasCull::canvas_item_add_circle()`.
 		const int circle_segments = 64;
@@ -949,7 +951,7 @@ void CanvasItem::draw_ellipse(const Point2 &p_pos, real_t p_major, real_t p_mino
 		points.resize(circle_segments + 1);
 
 		Vector2 *points_ptr = points.ptrw();
-		const real_t circle_point_step = Math::TAU / circle_segments;
+		const real_t circle_point_step = real_t(Math::TAU) / circle_segments;
 
 		for (int i = 0; i < circle_segments; i++) {
 			float angle = i * circle_point_step;
@@ -1000,7 +1002,8 @@ void CanvasItem::draw_msdf_texture_rect_region(RequiredParam<Texture2D> p_textur
 	ERR_THREAD_GUARD;
 	ERR_DRAW_GUARD;
 	EXTRACT_PARAM_OR_FAIL(texture, p_texture);
-	RenderingServer::get_singleton()->canvas_item_add_msdf_texture_rect_region(canvas_item, p_rect, texture->get_rid(), p_src_rect, p_modulate, p_outline, p_pixel_range, p_scale);
+	ERR_FAIL_COND(!(p_outline >= INT32_MIN && p_outline <= INT32_MAX));
+	RenderingServer::get_singleton()->canvas_item_add_msdf_texture_rect_region(canvas_item, p_rect, texture->get_rid(), p_src_rect, p_modulate, static_cast<int>(p_outline), static_cast<float>(p_pixel_range), static_cast<float>(p_scale));
 }
 
 void CanvasItem::draw_lcd_texture_rect_region(RequiredParam<Texture2D> p_texture, const Rect2 &p_rect, const Rect2 &p_src_rect, const Color &p_modulate) {

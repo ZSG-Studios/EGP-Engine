@@ -214,7 +214,7 @@ void AnimationNodeStateMachinePlayback::_set_current(AnimationNode::ProcessState
 	}
 
 	Vector<int> indices = p_state_machine->find_transition_to(current);
-	int group_start_size = indices.size();
+	int64_t group_start_size = indices.size();
 	if (group_start_size) {
 		group_start_transition = p_state_machine->get_transition(indices[0]);
 	} else {
@@ -222,7 +222,7 @@ void AnimationNodeStateMachinePlayback::_set_current(AnimationNode::ProcessState
 	}
 
 	indices = p_state_machine->find_transition_from(current);
-	int group_end_size = indices.size();
+	int64_t group_end_size = indices.size();
 	if (group_end_size) {
 		group_end_transition = p_state_machine->get_transition(indices[0]);
 	} else {
@@ -232,9 +232,9 @@ void AnimationNodeStateMachinePlayback::_set_current(AnimationNode::ProcessState
 	// Validation.
 	if (anodesm->get_state_machine_type() == AnimationNodeStateMachine::STATE_MACHINE_TYPE_GROUPED) {
 		indices = anodesm->find_transition_from(SceneStringName(Start));
-		int anodesm_start_size = indices.size();
+		int64_t anodesm_start_size = indices.size();
 		indices = anodesm->find_transition_to(SceneStringName(End));
-		int anodesm_end_size = indices.size();
+		int64_t anodesm_end_size = indices.size();
 		if (group_start_size > 1) {
 			WARN_PRINT_ED("There are two or more transitions to the Grouped AnimationNodeStateMachine in AnimationNodeStateMachine: " + base_path + ", which may result in unintended transitions.");
 		}
@@ -331,19 +331,19 @@ TypedArray<StringName> AnimationNodeStateMachinePlayback::_get_travel_path() con
 }
 
 float AnimationNodeStateMachinePlayback::get_current_play_pos() const {
-	return current_nti.position;
+	return static_cast<float>(current_nti.position);
 }
 
 float AnimationNodeStateMachinePlayback::get_current_length() const {
-	return current_nti.length;
+	return static_cast<float>(current_nti.length);
 }
 
 float AnimationNodeStateMachinePlayback::get_fading_from_play_pos() const {
-	return fadeing_from_nti.position;
+	return static_cast<float>(fadeing_from_nti.position);
 }
 
 float AnimationNodeStateMachinePlayback::get_fading_from_length() const {
-	return fadeing_from_nti.length;
+	return static_cast<float>(fadeing_from_nti.length);
 }
 
 float AnimationNodeStateMachinePlayback::get_fading_time() const {
@@ -600,7 +600,7 @@ bool AnimationNodeStateMachinePlayback::_make_travel_path(AnimationNode::Process
 
 		// Find the last cost transition.
 		List<int>::Element *least_cost_transition = nullptr;
-		float least_cost = 1e20;
+		float least_cost = 1e20f;
 
 		for (List<int>::Element *E = open_list.front(); E; E = E->next()) {
 			float cost = cost_map[p_state_machine->transitions[E->get()].to].distance;
@@ -671,7 +671,7 @@ bool AnimationNodeStateMachinePlayback::_make_travel_path(AnimationNode::Process
 		// For example:
 		// [current - End] - [Start - End] - [Start - End] - [Start - target]
 		String current_path = current;
-		int len = new_path.size() + 1;
+		int64_t len = new_path.size() + 1;
 		for (int i = 0; i < len; i++) {
 			Ref<AnimationNodeStateMachine> anodesm = p_state_machine->find_node_by_path(current_path);
 			if (anodesm.is_valid() && anodesm->get_state_machine_type() == AnimationNodeStateMachine::STATE_MACHINE_TYPE_GROUPED) {
@@ -855,15 +855,15 @@ AnimationNode::NodeTimeInfo AnimationNodeStateMachinePlayback::_process(Animatio
 			fading_from = StringName();
 		} else {
 			if (!p_seek) {
-				fading_pos += Math::abs(p_delta);
+				fading_pos = static_cast<float>(fading_pos + Math::abs(p_delta));
 			}
-			fade_blend = MIN(1.0, fading_pos / fading_time);
+			fade_blend = MIN(1.0f, fading_pos / fading_time);
 		}
 	}
 	if (current_curve.is_valid()) {
 		fade_blend = current_curve->sample(fade_blend);
 	}
-	fade_blend = Math::is_zero_approx(fade_blend) ? CMP_EPSILON : fade_blend;
+	fade_blend = Math::is_zero_approx(fade_blend) ? static_cast<float>(CMP_EPSILON) : fade_blend;
 	if (is_start_of_group) {
 		fade_blend = 1.0;
 	} else if (is_end_of_group) {
@@ -892,7 +892,7 @@ AnimationNode::NodeTimeInfo AnimationNodeStateMachinePlayback::_process(Animatio
 		}
 
 		pi = p_playback_info;
-		pi.weight = fade_blend_inv;
+		pi.weight = static_cast<real_t>(fade_blend_inv);
 		if (_reset_request_for_fading_from) {
 			_reset_request_for_fading_from = false;
 			pi.time = 0;
@@ -952,7 +952,7 @@ bool AnimationNodeStateMachinePlayback::_transition_to_next_recursive(AnimationN
 		if (next.xfade) {
 			// Time to fade.
 			fading_from = current;
-			fading_time = next.xfade;
+			fading_time = static_cast<float>(next.xfade);
 			fading_pos = 0;
 		} else {
 			if (reset_request) {
@@ -1093,7 +1093,7 @@ AnimationNodeStateMachinePlayback::NextInfo AnimationNodeStateMachinePlayback::_
 		}
 	} else {
 		int auto_advance_to = -1;
-		float priority_best = 1e20;
+		int priority_best = INT32_MAX;
 		for (int i = 0; i < p_state_machine->transitions.size(); i++) {
 			Ref<AnimationNodeStateMachine> anodesm = p_state_machine;
 			bool bypass = false;
@@ -1611,7 +1611,8 @@ bool AnimationNodeStateMachine::is_transition_across_group(int p_transition) con
 }
 
 int AnimationNodeStateMachine::get_transition_count() const {
-	return transitions.size();
+	CRASH_COND(transitions.size() > INT32_MAX);
+	return static_cast<int>(transitions.size());
 }
 
 void AnimationNodeStateMachine::remove_transition(const StringName &p_from, const StringName &p_to) {

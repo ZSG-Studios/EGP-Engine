@@ -145,9 +145,9 @@ void RootMotionView::_notification(int p_what) {
 					from_j = accumulated.xform_inv(from_j);
 
 					Color c = color, c_i = color, c_j = color;
-					c.a *= MAX(0, 1.0 - from.length() / radius);
-					c_i.a *= MAX(0, 1.0 - from_i.length() / radius);
-					c_j.a *= MAX(0, 1.0 - from_j.length() / radius);
+					c.a *= MAX(0.0f, 1.0f - from.length() / radius);
+					c_i.a *= MAX(0.0f, 1.0f - from_i.length() / radius);
+					c_j.a *= MAX(0.0f, 1.0f - from_j.length() / radius);
 
 					immediate->surface_set_color(c);
 					immediate->surface_add_vertex(from);
@@ -169,7 +169,7 @@ void RootMotionView::_notification(int p_what) {
 }
 
 AABB RootMotionView::get_aabb() const {
-	return AABB(Vector3(-radius, 0, -radius), Vector3(radius * 2, 0.001, radius * 2));
+	return AABB(Vector3(-radius, 0, -radius), Vector3(radius * 2, real_t(0.001), radius * 2));
 }
 
 void RootMotionView::_bind_methods() {

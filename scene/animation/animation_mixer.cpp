@@ -1151,10 +1151,10 @@ void AnimationMixer::blend_capture(double p_delta) {
 		return;
 	}
 
-	real_t weight = Tween::run_equation(capture_cache.trans_type, capture_cache.ease_type, capture_cache.remain, 0.0, 1.0, 1.0);
+	real_t weight = Tween::run_equation(capture_cache.trans_type, capture_cache.ease_type, static_cast<real_t>(capture_cache.remain), 0.0, 1.0, 1.0);
 
 	// Blend with other animations.
-	real_t inv = 1.0 - weight;
+	real_t inv = real_t(1.0) - weight;
 	for (AnimationInstance &ai : animation_instances) {
 		ai.playback_info.weight *= inv;
 	}
@@ -1821,7 +1821,7 @@ void AnimationMixer::_blend_process(double p_delta, bool p_update_only) {
 						}
 
 						PlayingAudioStreamInfo pasi;
-						pasi.index = t->audio_stream_playback->play_stream(stream, start_ofs, 0, 1.0, t->playback_type, t->bus);
+						pasi.index = t->audio_stream_playback->play_stream(stream, static_cast<float>(start_ofs), 0, 1.0, t->playback_type, t->bus);
 						pasi.start = time;
 						if (len && Animation::is_greater_approx(end_ofs, 0)) { // Force an end at a time.
 							pasi.len = len - start_ofs - end_ofs;
@@ -2028,7 +2028,7 @@ void AnimationMixer::_blend_apply() {
 				LocalVector<ObjectID> erase_maps;
 				for (KeyValue<ObjectID, PlayingAudioTrackInfo> &L : t->playing_streams) {
 					PlayingAudioTrackInfo &track_info = L.value;
-					float db = Math::linear_to_db(track_info.use_blend ? track_info.volume : 1.0);
+					float db = Math::linear_to_db(track_info.use_blend ? track_info.volume : real_t(1.0));
 					LocalVector<int> erase_streams;
 					AHashMap<int, PlayingAudioStreamInfo> &map = track_info.stream_info;
 					for (const KeyValue<int, PlayingAudioStreamInfo> &M : map) {
@@ -2089,7 +2089,7 @@ void AnimationMixer::_call_object(ObjectID p_object_id, const StringName &p_meth
 	// Separate function to use alloca() more efficiently
 	const Variant **argptrs = (const Variant **)alloca(sizeof(Variant *) * p_params.size());
 	const Variant *args = p_params.ptr();
-	uint32_t argcount = p_params.size();
+	uint32_t argcount = static_cast<uint32_t>(p_params.size());
 	for (uint32_t i = 0; i < argcount; i++) {
 		argptrs[i] = &args[i];
 	}

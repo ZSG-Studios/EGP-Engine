@@ -821,8 +821,8 @@ void Window::_clear_window() {
 	if (DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_SELF_FITTING_WINDOWS)) {
 		float win_scale = DisplayServer::get_singleton()->window_get_scale(window_id);
 
-		Size2i adjusted_size = Size2i(size.width / win_scale, size.height / win_scale);
-		Size2i adjusted_pos = Size2i(position.x / win_scale, position.y / win_scale);
+		Size2i adjusted_size = Size2i(static_cast<int32_t>(size.width / win_scale), static_cast<int32_t>(size.height / win_scale));
+		Size2i adjusted_pos = Size2i(static_cast<int32_t>(position.x / win_scale), static_cast<int32_t>(position.y / win_scale));
 
 		_rect_changed_callback(Rect2i(adjusted_pos, adjusted_size));
 	}
@@ -1440,19 +1440,19 @@ void Window::_update_viewport_size() {
 				scale_factor = 1;
 			}
 
-			screen_size = viewport_size * scale_factor;
+			screen_size = viewport_size * static_cast<real_t>(scale_factor);
 		}
 
 		Size2 margin;
 		Size2 offset;
 
 		if (screen_size.x < video_mode.x) {
-			margin.x = Math::round((video_mode.x - screen_size.x) / 2.0);
+			margin.x = Math::round((video_mode.x - screen_size.x) / real_t(2.0));
 			offset.x = Math::round(margin.x * viewport_size.y / screen_size.y);
 		}
 
 		if (screen_size.y < video_mode.y) {
-			margin.y = Math::round((video_mode.y - screen_size.y) / 2.0);
+			margin.y = Math::round((video_mode.y - screen_size.y) / real_t(2.0));
 			offset.y = Math::round(margin.y * viewport_size.x / screen_size.x);
 		}
 
@@ -1498,7 +1498,7 @@ void Window::_update_viewport_size() {
 		Viewport::set_oversampling_override(scale);
 		Size2 s = Size2(final_size.width * scale, final_size.height * scale).ceil();
 		RS::get_singleton()->viewport_set_global_canvas_transform(get_viewport_rid(), global_canvas_transform * scale * content_scale_factor);
-		RS::get_singleton()->viewport_set_size(get_viewport_rid(), s.width, s.height, 1);
+		RS::get_singleton()->viewport_set_size(get_viewport_rid(), static_cast<int>(s.width), static_cast<int>(s.height), 1);
 		embedder->_sub_window_update(this);
 	}
 }
@@ -1658,7 +1658,7 @@ void Window::_notification(int p_what) {
 
 				int w = get_theme_constant(SNAME("title_height"));
 				AccessibilityServer::get_singleton()->update_set_name(accessibility_title_element, displayed_title);
-				AccessibilityServer::get_singleton()->update_set_bounds(accessibility_title_element, Rect2(Vector2(0, -w), Size2(size.x, w)));
+				AccessibilityServer::get_singleton()->update_set_bounds(accessibility_title_element, Rect2(Vector2(0, static_cast<real_t>(-w)), Size2(static_cast<real_t>(size.x), static_cast<real_t>(w))));
 			} else {
 				AccessibilityServer::get_singleton()->update_set_transform(ae, get_final_transform());
 				if (_get_size_2d_override() != Size2()) {

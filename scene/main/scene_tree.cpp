@@ -327,7 +327,7 @@ void SceneTree::_flush_ugc() {
 			argptrs[i] = &E->value[i];
 		}
 
-		call_group_flagsp(GROUP_CALL_DEFAULT, E->key.group, E->key.call, argptrs, E->value.size());
+		call_group_flagsp(GROUP_CALL_DEFAULT, E->key.group, E->key.call, argptrs, static_cast<int>(E->value.size()));
 
 		unique_group_calls.remove(E);
 	}
@@ -344,7 +344,7 @@ void SceneTree::_update_group_order(SceneTreeGroup &g) {
 	}
 
 	Node **gr_nodes = g.nodes.ptrw();
-	int gr_node_count = g.nodes.size();
+	int gr_node_count = static_cast<int>(g.nodes.size());
 
 	SortArray<Node *, Node::Comparator> node_sort;
 	node_sort.sort(gr_nodes, gr_node_count);
@@ -396,7 +396,7 @@ void SceneTree::call_group_flagsp(uint32_t p_call_flags, const StringName &p_gro
 	}
 
 	Node **gr_nodes = nodes_copy.ptrw();
-	int gr_node_count = nodes_copy.size();
+	int gr_node_count = static_cast<int>(nodes_copy.size());
 
 	{
 		_THREAD_SAFE_METHOD_
@@ -468,7 +468,7 @@ void SceneTree::notify_group_flags(uint32_t p_call_flags, const StringName &p_gr
 	}
 
 	Node **gr_nodes = nodes_copy.ptrw();
-	int gr_node_count = nodes_copy.size();
+	int gr_node_count = static_cast<int>(nodes_copy.size());
 
 	{
 		_THREAD_SAFE_METHOD_
@@ -530,7 +530,7 @@ void SceneTree::set_group_flags(uint32_t p_call_flags, const StringName &p_group
 		nodes_copy = g.nodes;
 	}
 	Node **gr_nodes = nodes_copy.ptrw();
-	int gr_node_count = nodes_copy.size();
+	int gr_node_count = static_cast<int>(nodes_copy.size());
 
 	{
 		_THREAD_SAFE_METHOD_
@@ -1115,7 +1115,7 @@ Ref<ArrayMesh> SceneTree::get_debug_contact_mesh() {
 
 	Vector<Vector3> vertices;
 	for (int i = 0; i < 6; i++) {
-		vertices.push_back(diamond[i] * 0.1);
+		vertices.push_back(diamond[i] * real_t(0.1));
 	}
 
 	Array arr;
@@ -1206,7 +1206,7 @@ void SceneTree::_process_group(ProcessGroup *p_group, bool p_physics) {
 	// Make a copy, so if nodes are added/removed from process, this does not break
 	Vector<Node *> nodes_copy = nodes;
 
-	uint32_t node_count = nodes_copy.size();
+	uint32_t node_count = static_cast<uint32_t>(nodes_copy.size());
 	Node **nodes_ptr = (Node **)nodes_copy.ptr(); // Force cast, pointer will not change.
 
 	for (uint32_t i = 0; i < node_count; i++) {
@@ -1454,7 +1454,7 @@ void SceneTree::_call_input_pause(const StringName &p_group, CallInputType p_cal
 		nodes_copy = g.nodes;
 	}
 
-	int gr_node_count = nodes_copy.size();
+	int gr_node_count = static_cast<int>(nodes_copy.size());
 	Node **gr_nodes = nodes_copy.ptrw();
 
 	{
@@ -1571,7 +1571,7 @@ TypedArray<Node> SceneTree::_get_nodes_in_group(const StringName &p_group) {
 	}
 
 	_update_group_order(E->value); //update order just in case
-	int nc = E->value.nodes.size();
+	int nc = static_cast<int>(E->value.nodes.size());
 	if (nc == 0) {
 		return ret;
 	}
@@ -1598,7 +1598,7 @@ int SceneTree::get_node_count_in_group(const StringName &p_group) const {
 		return 0;
 	}
 
-	return E->value.nodes.size();
+	return static_cast<int>(E->value.nodes.size());
 }
 
 Node *SceneTree::get_first_node_in_group(const StringName &p_group) {
@@ -1625,7 +1625,7 @@ Vector<Node *> SceneTree::get_nodes_in_group(const StringName &p_group) {
 	}
 
 	_update_group_order(E->value); //update order just in case
-	int nc = E->value.nodes.size();
+	int nc = static_cast<int>(E->value.nodes.size());
 	if (nc == 0) {
 		return {};
 	}
@@ -1984,9 +1984,9 @@ SceneTree::SceneTree() {
 	if (singleton == nullptr) {
 		singleton = this;
 	}
-	debug_collisions_color = GLOBAL_DEF("debug/shapes/collision/shape_color", Color(0.0, 0.6, 0.7, 0.42));
-	debug_collision_contact_color = GLOBAL_DEF("debug/shapes/collision/contact_color", Color(1.0, 0.2, 0.1, 0.8));
-	debug_paths_color = GLOBAL_DEF("debug/shapes/paths/geometry_color", Color(0.1, 1.0, 0.7, 0.4));
+	debug_collisions_color = GLOBAL_DEF("debug/shapes/collision/shape_color", Color(0.0f, 0.6f, 0.7f, 0.42f));
+	debug_collision_contact_color = GLOBAL_DEF("debug/shapes/collision/contact_color", Color(1.0f, 0.2f, 0.1f, 0.8f));
+	debug_paths_color = GLOBAL_DEF("debug/shapes/paths/geometry_color", Color(0.1f, 1.0f, 0.7f, 0.4f));
 	debug_paths_width = GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "debug/shapes/paths/geometry_width", PROPERTY_HINT_RANGE, "0.01,10,0.001,or_greater"), 2.0);
 	collision_debug_contacts = GLOBAL_DEF(PropertyInfo(Variant::INT, "debug/shapes/collision/max_contacts_displayed", PROPERTY_HINT_RANGE, "0,20000,1"), 10000);
 	accessibility_upd_per_sec = GLOBAL_GET(SNAME("accessibility/general/updates_per_second"));

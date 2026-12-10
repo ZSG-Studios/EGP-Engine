@@ -368,7 +368,9 @@ double AnimationNodeBlendSpace1D::get_cyclic_length() const {
 bool AnimationNodeBlendSpace1D::_set(const StringName &p_name, const Variant &p_value) {
 	String prop = p_name;
 	if (prop.begins_with("blend_point_")) {
-		int idx = prop.get_slicec('_', 2).to_int();
+		const int64_t idx64 = prop.get_slicec('_', 2).to_int();
+		ERR_FAIL_COND_V(idx64 < INT32_MIN || idx64 > INT32_MAX, false);
+		const int idx = static_cast<int>(idx64);
 		String what = prop.get_slicec('/', 1);
 		if (idx == blend_points_used && what == "node") {
 			add_blend_point(p_value, 0, -1, StringName(itos(idx)));
@@ -391,7 +393,9 @@ bool AnimationNodeBlendSpace1D::_set(const StringName &p_name, const Variant &p_
 bool AnimationNodeBlendSpace1D::_get(const StringName &p_name, Variant &r_ret) const {
 	String prop = p_name;
 	if (prop.begins_with("blend_point_")) {
-		int idx = prop.get_slicec('_', 2).to_int();
+		const int64_t idx64 = prop.get_slicec('_', 2).to_int();
+		ERR_FAIL_COND_V(idx64 < INT32_MIN || idx64 > INT32_MAX, false);
+		const int idx = static_cast<int>(idx64);
 		String what = prop.get_slicec('/', 1);
 		if (what == "node") {
 			r_ret = get_blend_point_node(idx);
@@ -496,9 +500,9 @@ AnimationNode::NodeTimeInfo AnimationNodeBlendSpace1D::_process(ProcessState &p_
 			weights[point_lower] = 1.0;
 		} else {
 			float distance_between_points = pos_higher - pos_lower;
-			float current_pos_inbetween = blend_pos - pos_lower;
+			float current_pos_inbetween = static_cast<float>(blend_pos - pos_lower);
 			float blend_percentage = current_pos_inbetween / distance_between_points;
-			weights[point_lower] = 1.0 - blend_percentage;
+			weights[point_lower] = 1.0f - blend_percentage;
 			weights[point_higher] = blend_percentage;
 		}
 

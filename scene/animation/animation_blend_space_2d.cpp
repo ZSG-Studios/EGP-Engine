@@ -312,7 +312,8 @@ void AnimationNodeBlendSpace2D::remove_triangle(int p_triangle) {
 }
 
 int AnimationNodeBlendSpace2D::get_triangle_count() const {
-	return triangles.size();
+	CRASH_COND(triangles.size() > INT32_MAX);
+	return static_cast<int>(triangles.size());
 }
 
 void AnimationNodeBlendSpace2D::set_min_space(const Vector2 &p_min) {
@@ -420,7 +421,9 @@ Vector<int> AnimationNodeBlendSpace2D::_get_triangles() const {
 bool AnimationNodeBlendSpace2D::_set(const StringName &p_name, const Variant &p_value) {
 	String prop = p_name;
 	if (prop.begins_with("blend_point_")) {
-		int idx = prop.get_slicec('_', 2).to_int();
+		const int64_t idx64 = prop.get_slicec('_', 2).to_int();
+		ERR_FAIL_COND_V(idx64 < INT32_MIN || idx64 > INT32_MAX, false);
+		const int idx = static_cast<int>(idx64);
 		String what = prop.get_slicec('/', 1);
 		if (idx == blend_points_used && what == "node") {
 			add_blend_point(p_value, Vector2(), -1, StringName(itos(idx)));
@@ -447,7 +450,9 @@ bool AnimationNodeBlendSpace2D::_set(const StringName &p_name, const Variant &p_
 bool AnimationNodeBlendSpace2D::_get(const StringName &p_name, Variant &r_ret) const {
 	String prop = p_name;
 	if (prop.begins_with("blend_point_")) {
-		int idx = prop.get_slicec('_', 2).to_int();
+		const int64_t idx64 = prop.get_slicec('_', 2).to_int();
+		ERR_FAIL_COND_V(idx64 < INT32_MIN || idx64 > INT32_MAX, false);
+		const int idx = static_cast<int>(idx64);
 		String what = prop.get_slicec('/', 1);
 		if (what == "node") {
 			r_ret = get_blend_point_node(idx);
@@ -680,7 +685,7 @@ AnimationNode::NodeTimeInfo AnimationNodeBlendSpace2D::_process(ProcessState &p_
 						blend_weights[(j + 2) % TRIANGLE_VERTS] = 0.0;
 					} else {
 						const real_t c = segment_a.distance_to(closest2) / d;
-						blend_weights[j] = 1.0 - c;
+						blend_weights[j] = 1.0f - c;
 						blend_weights[(j + 1) % TRIANGLE_VERTS] = c;
 						blend_weights[(j + 2) % TRIANGLE_VERTS] = 0.0;
 					}
@@ -702,7 +707,7 @@ AnimationNode::NodeTimeInfo AnimationNodeBlendSpace2D::_process(ProcessState &p_
 			}
 		}
 	} else {
-		float new_closest_dist = 1e20;
+		float new_closest_dist = 1e20f;
 		for (int i = 0; i < blend_points_used; i++) {
 			float d = blend_points[i].position.distance_squared_to(blend_pos);
 			if (d < new_closest_dist) {

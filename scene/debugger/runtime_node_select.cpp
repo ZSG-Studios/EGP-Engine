@@ -311,7 +311,7 @@ void RuntimeNodeSelect::_setup(const Dictionary &p_settings) {
 	mat_xray->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 	mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 	mat_xray->set_flag(StandardMaterial3D::FLAG_DISABLE_DEPTH_TEST, true);
-	mat_xray->set_albedo(sbox_color * Color(1, 1, 1, 0.15));
+	mat_xray->set_albedo(sbox_color * Color(1, 1, 1, 0.15f));
 	mat_xray->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 	st_xray->set_material(mat_xray);
 	sbox_mesh_xray = st_xray->commit();
@@ -621,12 +621,12 @@ void RuntimeNodeSelect::_process_frame() {
 			bool was_input_disabled = Input::get_singleton()->is_input_disabled();
 			Input::get_singleton()->set_disable_input(false);
 
-			view_3d_controller->update_freelook(process_time);
+			view_3d_controller->update_freelook(static_cast<float>(process_time));
 
 			Input::get_singleton()->set_disable_input(was_input_disabled);
 		}
 
-		view_3d_controller->update_camera(process_time);
+		view_3d_controller->update_camera(static_cast<real_t>(process_time));
 	}
 #endif // _3D_DISABLED
 
@@ -662,7 +662,7 @@ void RuntimeNodeSelect::_physics_frame() {
 		for (int i = 0; i < items.size(); i++) {
 			Node *node = items[i].item;
 			Node *final_node = node;
-			real_t order = items[i].order;
+			real_t order = static_cast<real_t>(items[i].order);
 
 			// Replace the node by the group if grouped.
 			if (prefer_group_selection) {
@@ -689,7 +689,7 @@ void RuntimeNodeSelect::_physics_frame() {
 			}
 
 			items.write[i].item = final_node;
-			items.write[i].order = order;
+			items.write[i].order = static_cast<int>(order);
 		}
 	}
 
@@ -777,7 +777,7 @@ void RuntimeNodeSelect::_physics_frame() {
 
 	if (!selection_list && (list_shortcut_pressed || node_select_mode == SELECT_MODE_LIST)) {
 		Array nodes;
-		nodes.reserve(items.size());
+		nodes.reserve(static_cast<int>(items.size()));
 		for (const DebuggerHelpers::SelectResult item : items) {
 			nodes.append(item.item);
 		}
@@ -1077,7 +1077,7 @@ void RuntimeNodeSelect::_update_selection() {
 						int next = (i + 1) % 4;
 
 						Point2 ofs = ((endpoints[i] - endpoints[prev]).normalized() + ((endpoints[i] - endpoints[next]).normalized())).normalized();
-						ofs *= Math::SQRT2 * (handle_size.width / 2);
+						ofs *= real_t(Math::SQRT2) * (handle_size.width / 2);
 						Rect2 icon_rect((endpoints[i] + ofs - (handle_size / 2)).floor(), handle_size);
 
 						RS::get_singleton()->canvas_item_add_texture_rect(srect_ci, icon_rect, resize_icon->get_rid());
@@ -1121,7 +1121,7 @@ void RuntimeNodeSelect::_update_selection() {
 
 		Color color = item_locked ? srect_locked_color : srect_color;
 		for (int i = 0; i < 4; i++) {
-			RS::get_singleton()->canvas_item_add_line(srect_ci, endpoints[i], endpoints[(i + 1) % 4], color, MAX(1, Math::round(2.0 * scale)));
+			RS::get_singleton()->canvas_item_add_line(srect_ci, endpoints[i], endpoints[(i + 1) % 4], color, MAX(1.0f, Math::round(2.0f * scale)));
 		}
 	}
 
@@ -1171,8 +1171,8 @@ void RuntimeNodeSelect::_update_selection() {
 				if (is_moving) {
 					Rect2 handle_x_rect(CanvasItemManipulator::GIZMO_HANDLE_X_RECT.position * scale, CanvasItemManipulator::GIZMO_HANDLE_X_RECT.size * scale);
 					Vector<Point2> points = {
-						Point2(handle_x_rect.position.x, handle_x_rect.size.height / 2.0),
-						Point2(handle_x_rect.position.x, -handle_x_rect.size.height / 2.0),
+						Point2(handle_x_rect.position.x, handle_x_rect.size.height / real_t(2.0)),
+						Point2(handle_x_rect.position.x, -handle_x_rect.size.height / real_t(2.0)),
 						Point2(handle_x_rect.position.x + handle_x_rect.size.width, 0)
 					};
 					Vector<Color> colors = { axis_x_color };
@@ -1182,8 +1182,8 @@ void RuntimeNodeSelect::_update_selection() {
 
 					Rect2 handle_y_rect(CanvasItemManipulator::GIZMO_HANDLE_Y_RECT.position * scale, CanvasItemManipulator::GIZMO_HANDLE_Y_RECT.size * scale);
 					points = {
-						Point2(handle_y_rect.size.width / 2.0, handle_y_rect.position.y),
-						Point2(-handle_y_rect.size.width / 2.0, handle_y_rect.position.y),
+						Point2(handle_y_rect.size.width / real_t(2.0), handle_y_rect.position.y),
+						Point2(-handle_y_rect.size.width / real_t(2.0), handle_y_rect.position.y),
 						Point2(0, handle_y_rect.position.y + handle_y_rect.size.height)
 					};
 					colors = { axis_y_color };
@@ -1230,7 +1230,7 @@ void RuntimeNodeSelect::_update_selection() {
 		// Rotation Line
 
 		if (drag == CanvasItemManipulator::DRAG_ROTATE) {
-			RS::get_singleton()->canvas_item_add_line(srect_ci, ci_manipulator->get_drag_rotation_center(), ci_manipulator->get_drag_to(), accent_color * Color(1, 1, 1, 0.6), MAX(1, 2 * scale));
+			RS::get_singleton()->canvas_item_add_line(srect_ci, ci_manipulator->get_drag_rotation_center(), ci_manipulator->get_drag_to(), accent_color * Color(1, 1, 1, 0.6), MAX(1.0f, 2 * scale));
 		}
 
 		RS::get_singleton()->canvas_item_add_set_transform(srect_ci, SceneTree::get_singleton()->get_root()->get_canvas_transform());
@@ -1296,14 +1296,14 @@ void RuntimeNodeSelect::_update_selection() {
 
 		// Apply AABB scaling before item's global transform.
 		{
-			const Vector3 offset(0.005, 0.005, 0.005);
+			const Vector3 offset(real_t(0.005), real_t(0.005), real_t(0.005));
 			Basis aabb_s;
 			aabb_s.scale(bounds.size + offset);
 			t.translate_local(bounds.position - offset / 2);
 			t.basis = t.basis * aabb_s;
 		}
 		{
-			const Vector3 offset(0.01, 0.01, 0.01);
+			const Vector3 offset(real_t(0.01), real_t(0.01), real_t(0.01));
 			Basis aabb_s;
 			aabb_s.scale(bounds.size + offset);
 			t_offset.translate_local(bounds.position - offset / 2);
@@ -1581,7 +1581,7 @@ void RuntimeNodeSelect::_find_3d_items_at_pos(const Point2 &p_pos, Vector<Debugg
 		if (ss->intersect_ray(ray_params, result)) {
 			DebuggerHelpers::SelectResult res;
 			res.item = result.collider_id.is_valid() ? ObjectDB::get_instance<Node>(result.collider_id) : nullptr;
-			res.order = -pos.distance_to(result.position);
+			res.order = static_cast<int>(-pos.distance_to(result.position));
 
 			// Fetch collision shapes.
 			CollisionObject3D *collision = result.collider_id.is_valid() ? ObjectDB::get_instance<CollisionObject3D>(result.collider_id) : nullptr;
@@ -1621,7 +1621,7 @@ void RuntimeNodeSelect::_find_3d_items_at_pos(const Point2 &p_pos, Vector<Debugg
 				if (mesh_collision->intersect_ray(ai.xform(pos), ai.basis.xform(ray).normalized(), point, normal)) {
 					DebuggerHelpers::SelectResult res;
 					res.item = Object::cast_to<Node>(obj);
-					res.order = -pos.distance_to(gt.xform(point));
+					res.order = static_cast<int>(-pos.distance_to(gt.xform(point)));
 					r_items.push_back(res);
 
 					continue;
@@ -1646,7 +1646,7 @@ void RuntimeNodeSelect::_find_3d_items_at_rect(const Rect2 &p_rect, Vector<Debug
 
 	real_t znear = camera->get_near();
 	real_t zfar = camera->get_far();
-	real_t zofs = MAX(0.0, 5.0 - znear);
+	real_t zofs = MAX(real_t(0.0), real_t(5.0) - znear);
 
 	const Point2 pos_end = p_rect.position + p_rect.size;
 	Vector3 box[4] = {
@@ -1689,7 +1689,7 @@ void RuntimeNodeSelect::_find_3d_items_at_rect(const Rect2 &p_rect, Vector<Debug
 	HashSet<Node *> node_list;
 
 #ifndef PHYSICS_3D_DISABLED
-	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&frustum[0], frustum.size());
+	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&frustum[0], static_cast<int>(frustum.size()));
 	Ref<ConvexPolygonShape3D> shape;
 	shape.instantiate();
 	shape->set_points(points);
@@ -1708,7 +1708,7 @@ void RuntimeNodeSelect::_find_3d_items_at_rect(const Rect2 &p_rect, Vector<Debug
 		if (!res.item) {
 			continue;
 		}
-		res.order = -dist_pos.distance_to(Object::cast_to<Node3D>(res.item)->get_global_transform().origin);
+		res.order = static_cast<int>(-dist_pos.distance_to(Object::cast_to<Node3D>(res.item)->get_global_transform().origin));
 
 		// Fetch collision shapes.
 		CollisionObject3D *collision = result.collider_id.is_valid() ? ObjectDB::get_instance<CollisionObject3D>(result.collider_id) : nullptr;
@@ -1749,19 +1749,19 @@ void RuntimeNodeSelect::_find_3d_items_at_rect(const Rect2 &p_rect, Vector<Debug
 				Transform3D it = gt.affine_inverse();
 
 				Vector<Plane> transformed_frustum;
-				int plane_count = frustum.size();
+				int plane_count = static_cast<int>(frustum.size());
 				transformed_frustum.resize(plane_count);
 
 				for (int j = 0; j < plane_count; j++) {
 					transformed_frustum.write[j] = it.xform(frustum[j]);
 				}
 				Vector<Vector3> convex_points = Geometry3D::compute_convex_mesh_points(transformed_frustum.ptr(), plane_count);
-				if (mesh_collision->inside_convex_shape(transformed_frustum.ptr(), transformed_frustum.size(), convex_points.ptr(), convex_points.size(), mesh_scale)) {
+				if (mesh_collision->inside_convex_shape(transformed_frustum.ptr(), static_cast<int>(transformed_frustum.size()), convex_points.ptr(), static_cast<int>(convex_points.size()), mesh_scale)) {
 					DebuggerHelpers::SelectResult res;
 					res.item = Object::cast_to<Node>(obj);
 					if (!node_list.has(res.item)) {
 						node_list.insert(res.item);
-						res.order = -dist_pos.distance_to(gt.origin);
+						res.order = static_cast<int>(-dist_pos.distance_to(gt.origin));
 						r_items.push_back(res);
 					}
 
@@ -1784,7 +1784,7 @@ Vector3 RuntimeNodeSelect::_get_screen_to_space(const Vector3 &p_vector3) {
 	real_t znear = camera->get_near();
 	Projection cm = Projection::create_perspective(camera->get_fov(), size.aspect(), znear + p_vector3.z, camera->get_far());
 	Vector2 screen_he = cm.get_viewport_half_extents();
-	return camera_transform.xform(Vector3(((p_vector3.x / size.width) * 2.0 - 1.0) * screen_he.x, ((1.0 - (p_vector3.y / size.height)) * 2.0 - 1.0) * screen_he.y, -(znear + p_vector3.z)));
+	return camera_transform.xform(Vector3(((p_vector3.x / size.width) * real_t(2.0) - real_t(1.0)) * screen_he.x, ((real_t(1.0) - (p_vector3.y / size.height)) * real_t(2.0) - real_t(1.0)) * screen_he.y, -(znear + p_vector3.z)));
 }
 #endif // _3D_DISABLED
 

@@ -54,7 +54,7 @@ bool CanvasItemManipulator::_gui_input_rulers_and_guides(const Ref<InputEvent> &
 			Array hguides = start->get_meta("_edit_horizontal_guides_", Array());
 
 			// Hover over guides.
-			real_t minimum = 1e20;
+			real_t minimum = real_t(1e20);
 			is_hovering_h_guide = false;
 			is_hovering_v_guide = false;
 
@@ -337,7 +337,7 @@ bool CanvasItemManipulator::_gui_input_scale(const Ref<InputEvent> &p_event) {
 				if (drag_type == DRAG_SCALE_BOTH) {
 					Size2 scale_factor = drag_to_local / drag_from_local;
 					if (uniform) {
-						ci_scale *= (scale_factor.x + scale_factor.y) / 2.0;
+						ci_scale *= (scale_factor.x + scale_factor.y) / real_t(2.0);
 					} else {
 						ci_scale *= scale_factor;
 					}
@@ -345,12 +345,12 @@ bool CanvasItemManipulator::_gui_input_scale(const Ref<InputEvent> &p_event) {
 					Size2 scale_factor = Size2(offset.x, -offset.y) / GIZMO_HANDLE_DISTANCE;
 					Size2 parent_scale = parent_xform.get_scale();
 					// Take into account the biggest scale, so all nodes are scaled uniformly.
-					scale_factor *= Size2(1.0 / parent_scale.x, 1.0 / parent_scale.y) / (scale_max / original_scale);
+					scale_factor *= Size2(real_t(1.0) / parent_scale.x, real_t(1.0) / parent_scale.y) / (scale_max / original_scale);
 
 					if (drag_type == DRAG_SCALE_X) {
 						if (!local_space && !uniform) {
 							object_transform.set_origin(Point2());
-							object_transform.scale(Size2(scale_factor.x + 1.0, 1));
+							object_transform.scale(Size2(scale_factor.x + real_t(1.0), 1));
 							ci_scale *= object_transform.get_scale();
 						} else {
 							ci_scale.x += scale_factor.x;
@@ -361,7 +361,7 @@ bool CanvasItemManipulator::_gui_input_scale(const Ref<InputEvent> &p_event) {
 					} else if (drag_type == DRAG_SCALE_Y) {
 						if (!local_space && !uniform) {
 							object_transform.set_origin(Point2());
-							object_transform.scale(Size2(1, -scale_factor.y + 1.0));
+							object_transform.scale(Size2(1, -scale_factor.y + real_t(1.0)));
 							ci_scale *= object_transform.get_scale();
 						} else {
 							ci_scale.y -= scale_factor.y;
@@ -564,7 +564,7 @@ bool CanvasItemManipulator::_gui_input_resize(const Ref<InputEvent> &p_event) {
 
 				DragType resize_drag = DRAG_NONE;
 				real_t handle_ofs = (RESIZE_HANDLE_DIAMETER / 2) * handle_scale * scale;
-				real_t radius = handle_ofs * 1.5;
+				real_t radius = handle_ofs * real_t(1.5);
 
 				for (int i = 0; i < 4; i++) {
 					int prev = (i + 3) % 4;
@@ -613,7 +613,7 @@ bool CanvasItemManipulator::_gui_input_resize(const Ref<InputEvent> &p_event) {
 			bool symmetric = m->is_alt_pressed();
 
 			Rect2 local_rect = ci->_edit_get_rect();
-			real_t aspect = local_rect.has_area() ? (local_rect.get_size().y / local_rect.get_size().x) : (local_rect.get_size().y + 1.0) / (local_rect.get_size().x + 1.0);
+			real_t aspect = local_rect.has_area() ? (local_rect.get_size().y / local_rect.get_size().x) : (local_rect.get_size().y + real_t(1.0)) / (local_rect.get_size().x + real_t(1.0));
 			Point2 current_begin = local_rect.get_position();
 			Point2 current_end = local_rect.get_position() + local_rect.get_size();
 			Point2 max_begin = (symmetric) ? (current_begin + current_end - ci->_edit_get_minimum_size()) / 2.0 : current_end - ci->_edit_get_minimum_size();
@@ -673,14 +673,14 @@ bool CanvasItemManipulator::_gui_input_resize(const Ref<InputEvent> &p_event) {
 			// Symmetric resize.
 			if (symmetric) {
 				if (drag_type == DRAG_LEFT || drag_type == DRAG_TOP_LEFT || drag_type == DRAG_BOTTOM_LEFT) {
-					current_end.x = 2.0 * center.x - current_begin.x;
+					current_end.x = real_t(2.0) * center.x - current_begin.x;
 				} else if (drag_type == DRAG_RIGHT || drag_type == DRAG_TOP_RIGHT || drag_type == DRAG_BOTTOM_RIGHT) {
-					current_begin.x = 2.0 * center.x - current_end.x;
+					current_begin.x = real_t(2.0) * center.x - current_end.x;
 				}
 				if (drag_type == DRAG_TOP || drag_type == DRAG_TOP_LEFT || drag_type == DRAG_TOP_RIGHT) {
-					current_end.y = 2.0 * center.y - current_begin.y;
+					current_end.y = real_t(2.0) * center.y - current_begin.y;
 				} else if (drag_type == DRAG_BOTTOM || drag_type == DRAG_BOTTOM_LEFT || drag_type == DRAG_BOTTOM_RIGHT) {
-					current_begin.y = 2.0 * center.y - current_end.y;
+					current_begin.y = real_t(2.0) * center.y - current_end.y;
 				}
 			}
 
@@ -783,9 +783,9 @@ bool CanvasItemManipulator::_gui_input_rotate(const Ref<InputEvent> &p_event) {
 				// Snap angle.
 				if (((smart_snap || snap_rotation) != m->is_command_or_control_pressed()) && snap_rotation_step != 0) {
 					if (snap_relative) {
-						new_rotation = Math::snapped(new_rotation - snap_rotation_offset, snap_rotation_step) + snap_rotation_offset + (prev_rotation - (int)(prev_rotation / snap_rotation_step) * snap_rotation_step);
+						new_rotation = static_cast<real_t>(Math::snapped(new_rotation - snap_rotation_offset, snap_rotation_step) + snap_rotation_offset + (prev_rotation - static_cast<int>(prev_rotation / snap_rotation_step) * snap_rotation_step));
 					} else {
-						new_rotation = Math::snapped(new_rotation - snap_rotation_offset, snap_rotation_step) + snap_rotation_offset;
+						new_rotation = static_cast<real_t>(Math::snapped(new_rotation - snap_rotation_offset, snap_rotation_step) + snap_rotation_offset);
 					}
 				}
 
@@ -974,12 +974,12 @@ bool CanvasItemManipulator::_gui_input_move(const Ref<InputEvent> &p_event) {
 				dir += Vector2(1, 0);
 			}
 			if (k->is_shift_pressed()) {
-				dir *= grid_step * Math::pow(2.0, grid_step_multiplier);
+				dir *= grid_step * Math::pow(real_t(2.0), static_cast<real_t>(grid_step_multiplier));
 			}
 
 			drag_to += dir;
 			if (k->is_shift_pressed()) {
-				drag_to = drag_to.snapped(grid_step * Math::pow(2.0, grid_step_multiplier));
+				drag_to = drag_to.snapped(grid_step * Math::pow(real_t(2.0), static_cast<real_t>(grid_step_multiplier)));
 			}
 
 			Point2 previous_pos;
@@ -1108,7 +1108,7 @@ bool CanvasItemManipulator::_gui_input_anchors(const Ref<InputEvent> &p_event) {
 			previous_anchor = xform.affine_inverse().xform(anchor_to_position(control, previous_anchor));
 
 			Vector2 new_anchor = xform.xform(snap_point(previous_anchor + (drag_to - drag_from), SNAP_GRID | SNAP_OTHER_NODES, SNAP_NODE_PARENT | SNAP_NODE_SIDES | SNAP_NODE_CENTER, control));
-			new_anchor = position_to_anchor(control, new_anchor).snappedf(0.001);
+			new_anchor = position_to_anchor(control, new_anchor).snappedf(real_t(0.001));
 
 			bool use_single_axis = m->is_shift_pressed();
 			Vector2 drag_vector = xform.xform(drag_to) - xform.xform(drag_from);
@@ -1485,11 +1485,11 @@ Point2 CanvasItemManipulator::position_to_anchor(const Control *p_control, const
 
 	Vector2 output;
 	if (p_control->is_layout_rtl()) {
-		output.x = (parent_rect.size.x == 0) ? 0.0 : (parent_rect.size.x - p_control->get_transform().xform(p_position).x - parent_rect.position.x) / parent_rect.size.x;
+		output.x = (parent_rect.size.x == 0) ? real_t(0.0) : (parent_rect.size.x - p_control->get_transform().xform(p_position).x - parent_rect.position.x) / parent_rect.size.x;
 	} else {
-		output.x = (parent_rect.size.x == 0) ? 0.0 : (p_control->get_transform().xform(p_position).x - parent_rect.position.x) / parent_rect.size.x;
+		output.x = (parent_rect.size.x == 0) ? real_t(0.0) : (p_control->get_transform().xform(p_position).x - parent_rect.position.x) / parent_rect.size.x;
 	}
-	output.y = (parent_rect.size.y == 0) ? 0.0 : (p_control->get_transform().xform(p_position).y - parent_rect.position.y) / parent_rect.size.y;
+	output.y = (parent_rect.size.y == 0) ? real_t(0.0) : (p_control->get_transform().xform(p_position).y - parent_rect.position.y) / parent_rect.size.y;
 	return output;
 }
 
@@ -1690,8 +1690,8 @@ Point2 CanvasItemManipulator::snap_point(Point2 p_target, unsigned int p_modes, 
 		}
 
 		Point2 grid_output;
-		grid_output.x = Math::snapped(p_target.x - offset.x, grid_step.x * Math::pow(2.0, grid_step_multiplier)) + offset.x;
-		grid_output.y = Math::snapped(p_target.y - offset.y, grid_step.y * Math::pow(2.0, grid_step_multiplier)) + offset.y;
+		grid_output.x = static_cast<real_t>(Math::snapped(p_target.x - offset.x, grid_step.x * Math::pow(2.0, grid_step_multiplier)) + offset.x);
+		grid_output.y = static_cast<real_t>(Math::snapped(p_target.y - offset.y, grid_step.y * Math::pow(2.0, grid_step_multiplier)) + offset.y);
 		_snap_if_closer_point(p_target, output, snap_target, grid_output, SNAP_TARGET_GRID, 0.0, -1.0);
 	}
 
@@ -1888,7 +1888,7 @@ void CanvasItemManipulator::center_temp_pivot_on_selection() {
 			Transform2D xform = ci->get_screen_transform() * ci->get_transform().affine_inverse();
 			center += xform.xform(ci->_edit_get_position());
 		}
-		temp_pivot = center / selection.size();
+		temp_pivot = center / static_cast<real_t>(selection.size());
 	}
 }
 

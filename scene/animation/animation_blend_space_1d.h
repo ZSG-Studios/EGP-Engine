@@ -75,7 +75,7 @@ protected:
 	float max_space = 1.0;
 	float min_space = -1.0;
 
-	float snap = 0.1;
+	float snap = 0.1f;
 
 	String value_label = "value";
 

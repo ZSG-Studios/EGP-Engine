@@ -82,7 +82,7 @@ public:
 			id = p_id;
 
 			scene_file_path = p_scene_file_path;
-			view_flags = p_view_flags;
+			view_flags = static_cast<uint8_t>(p_view_flags);
 		}
 
 		RemoteNode() {}

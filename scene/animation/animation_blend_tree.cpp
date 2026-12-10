@@ -279,7 +279,7 @@ AnimationNode::NodeTimeInfo AnimationNodeAnimation::_process(ProcessState &p_pro
 				pi.time = playback_end;
 			}
 			pi.delta = 0;
-			pi.weight = CMP_EPSILON;
+			pi.weight = real_t(CMP_EPSILON);
 			blend_animation(p_process_state, p_instance, animation, pi);
 		}
 
@@ -692,7 +692,7 @@ AnimationNode::NodeTimeInfo AnimationNodeOneShot::_process(ProcessState &p_proce
 	if (Animation::is_greater_approx(cur_fade_in_remaining, 0)) {
 		if (Animation::is_greater_approx(fade_in, 0)) {
 			use_blend = true;
-			blend = (fade_in - cur_fade_in_remaining) / fade_in;
+			blend = static_cast<real_t>((fade_in - cur_fade_in_remaining) / fade_in);
 			if (fade_in_curve.is_valid()) {
 				blend = fade_in_curve->sample(blend);
 			}
@@ -704,9 +704,9 @@ AnimationNode::NodeTimeInfo AnimationNodeOneShot::_process(ProcessState &p_proce
 	if (is_fading_out) {
 		use_blend = true;
 		if (Animation::is_greater_approx(fade_out, 0)) {
-			blend = cur_fade_out_remaining / fade_out;
+			blend = static_cast<real_t>(cur_fade_out_remaining / fade_out);
 			if (fade_out_curve.is_valid()) {
-				blend = 1.0 - fade_out_curve->sample(1.0 - blend);
+				blend = real_t(1.0) - fade_out_curve->sample(real_t(1.0) - blend);
 			}
 		} else {
 			blend = 0;
@@ -720,7 +720,7 @@ AnimationNode::NodeTimeInfo AnimationNodeOneShot::_process(ProcessState &p_proce
 		main_nti = blend_input(p_process_state, p_instance, 0, pi, FILTER_IGNORE, sync, p_test_only);
 	} else {
 		pi.seeked &= use_blend;
-		pi.weight = 1.0 - blend;
+		pi.weight = real_t(1.0) - blend;
 		main_nti = blend_input(p_process_state, p_instance, 0, pi, FILTER_BLEND, sync, p_test_only); // Unlike below, processing this edge is a corner case.
 	}
 
@@ -731,7 +731,7 @@ AnimationNode::NodeTimeInfo AnimationNodeOneShot::_process(ProcessState &p_proce
 		pi.time = prev_position;
 	}
 	pi.seeked = os_seek;
-	pi.weight = Math::is_zero_approx(blend) ? CMP_EPSILON : blend;
+	pi.weight = Math::is_zero_approx(blend) ? real_t(CMP_EPSILON) : blend;
 
 	NodeTimeInfo os_nti = blend_input(p_process_state, p_instance, 1, pi, FILTER_PASS, true, p_test_only); // Blend values must be more than CMP_EPSILON to process discrete keys in edge.
 
@@ -863,7 +863,7 @@ AnimationNode::NodeTimeInfo AnimationNodeAdd2::_process(ProcessState &p_process_
 	AnimationMixer::PlaybackInfo pi = p_playback_info;
 	pi.weight = 1.0;
 	NodeTimeInfo nti = blend_input(p_process_state, p_instance, 0, pi, FILTER_IGNORE, sync, p_test_only);
-	pi.weight = amount;
+	pi.weight = static_cast<real_t>(amount);
 	blend_input(p_process_state, p_instance, 1, pi, FILTER_PASS, sync, p_test_only);
 
 	return nti;
@@ -902,11 +902,11 @@ AnimationNode::NodeTimeInfo AnimationNodeAdd3::_process(ProcessState &p_process_
 	double amount = p_instance.get_parameter_add_amount();
 
 	AnimationMixer::PlaybackInfo pi = p_playback_info;
-	pi.weight = MAX(0, -amount);
+	pi.weight = static_cast<real_t>(MAX(0, -amount));
 	blend_input(p_process_state, p_instance, 0, pi, FILTER_PASS, sync, p_test_only);
 	pi.weight = 1.0;
 	NodeTimeInfo nti = blend_input(p_process_state, p_instance, 1, pi, FILTER_IGNORE, sync, p_test_only);
-	pi.weight = MAX(0, amount);
+	pi.weight = static_cast<real_t>(MAX(0, amount));
 	blend_input(p_process_state, p_instance, 2, pi, FILTER_PASS, sync, p_test_only);
 
 	return nti;
@@ -942,9 +942,9 @@ AnimationNode::NodeTimeInfo AnimationNodeBlend2::_process(ProcessState &p_proces
 	double amount = p_instance.get_parameter_blend_amount();
 
 	AnimationMixer::PlaybackInfo pi = p_playback_info;
-	pi.weight = 1.0 - amount;
+	pi.weight = static_cast<real_t>(1.0 - amount);
 	NodeTimeInfo nti0 = blend_input(p_process_state, p_instance, 0, pi, FILTER_BLEND, sync, p_test_only);
-	pi.weight = amount;
+	pi.weight = static_cast<real_t>(amount);
 	NodeTimeInfo nti1 = blend_input(p_process_state, p_instance, 1, pi, FILTER_PASS, sync, p_test_only);
 
 	return amount > 0.5 ? nti1 : nti0; // Hacky but good enough.
@@ -983,11 +983,11 @@ AnimationNode::NodeTimeInfo AnimationNodeBlend3::_process(ProcessState &p_proces
 	double amount = p_instance.get_parameter_blend_amount();
 
 	AnimationMixer::PlaybackInfo pi = p_playback_info;
-	pi.weight = MAX(0, -amount);
+	pi.weight = static_cast<real_t>(MAX(0, -amount));
 	NodeTimeInfo nti0 = blend_input(p_process_state, p_instance, 0, pi, FILTER_IGNORE, sync, p_test_only);
-	pi.weight = 1.0 - Math::abs(amount);
+	pi.weight = static_cast<real_t>(1.0 - Math::abs(amount));
 	NodeTimeInfo nti1 = blend_input(p_process_state, p_instance, 1, pi, FILTER_IGNORE, sync, p_test_only);
-	pi.weight = MAX(0, amount);
+	pi.weight = static_cast<real_t>(MAX(0, amount));
 	NodeTimeInfo nti2 = blend_input(p_process_state, p_instance, 2, pi, FILTER_IGNORE, sync, p_test_only);
 
 	return amount > 0.5 ? nti2 : (amount < -0.5 ? nti0 : nti1); // Hacky but good enough.
@@ -1028,7 +1028,7 @@ AnimationNode::NodeTimeInfo AnimationNodeSub2::_process(ProcessState &p_process_
 
 	AnimationMixer::PlaybackInfo pi = p_playback_info;
 	// Out = Sub.Transform3D^(-1) * In.Transform3D
-	pi.weight = -amount;
+	pi.weight = static_cast<real_t>(-amount);
 	blend_input(p_process_state, p_instance, 1, pi, FILTER_PASS, sync, p_test_only);
 	pi.weight = 1.0;
 
@@ -1138,7 +1138,9 @@ bool AnimationNodeTransition::_set(const StringName &p_path, const Variant &p_va
 		return false;
 	}
 
-	int which = path.get_slicec('/', 0).get_slicec('_', 1).to_int();
+	const int64_t which64 = path.get_slicec('/', 0).get_slicec('_', 1).to_int();
+	ERR_FAIL_COND_V(which64 < INT32_MIN || which64 > INT32_MAX, false);
+	const int which = static_cast<int>(which64);
 	String what = path.get_slicec('/', 1);
 
 	if (which == get_input_count() && what == "name") {
@@ -1172,7 +1174,9 @@ bool AnimationNodeTransition::_get(const StringName &p_path, Variant &r_ret) con
 		return false;
 	}
 
-	int which = path.get_slicec('/', 0).get_slicec('_', 1).to_int();
+	const int64_t which64 = path.get_slicec('/', 0).get_slicec('_', 1).to_int();
+	ERR_FAIL_COND_V(which64 < INT32_MIN || which64 > INT32_MAX, false);
+	const int which = static_cast<int>(which64);
 	String what = path.get_slicec('/', 1);
 
 	ERR_FAIL_INDEX_V(which, get_input_count(), false);
@@ -1453,13 +1457,13 @@ AnimationNode::NodeTimeInfo AnimationNodeTransition::_process(ProcessState &p_pr
 		bool use_blend = sync;
 		if (xfade_time > 0) {
 			use_blend = true;
-			blend = cur_prev_xfading / xfade_time;
+			blend = static_cast<real_t>(cur_prev_xfading / xfade_time);
 			if (xfade_curve.is_valid()) {
 				blend = xfade_curve->sample(blend);
 			}
-			blend_inv = 1.0 - blend;
-			blend = Math::is_zero_approx(blend) ? CMP_EPSILON : blend;
-			blend_inv = Math::is_zero_approx(blend_inv) ? CMP_EPSILON : blend_inv;
+			blend_inv = real_t(1.0) - blend;
+			blend = Math::is_zero_approx(blend) ? real_t(CMP_EPSILON) : blend;
+			blend_inv = Math::is_zero_approx(blend_inv) ? real_t(CMP_EPSILON) : blend_inv;
 		}
 
 		// Blend values must be more than CMP_EPSILON to process discrete keys in edge.

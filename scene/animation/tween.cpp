@@ -469,7 +469,7 @@ Variant Tween::interpolate_variant(const Variant &p_initial_val, const Variant &
 	ERR_FAIL_INDEX_V(p_ease, EaseType::EASE_MAX, Variant());
 
 	Variant ret = Animation::add_variant(p_initial_val, p_delta_val);
-	ret = Animation::interpolate_variant(p_initial_val, ret, run_equation(p_trans, p_ease, p_time, 0.0, 1.0, p_duration), p_initial_val.is_string());
+	ret = Animation::interpolate_variant(p_initial_val, ret, run_equation(p_trans, p_ease, static_cast<real_t>(p_time), 0.0, 1.0, static_cast<real_t>(p_duration)), p_initial_val.is_string());
 	return ret;
 }
 
@@ -666,7 +666,7 @@ bool PropertyTweener::step(double &r_delta) {
 		if (custom_method.is_valid()) {
 			const Variant t = tween->interpolate_variant(0.0, 1.0, time, duration, trans_type, ease_type);
 			double result = _get_custom_interpolated_value(t);
-			target_instance->set_indexed(property, Animation::interpolate_variant(initial_val, final_val, result));
+			target_instance->set_indexed(property, Animation::interpolate_variant(initial_val, final_val, static_cast<float>(result)));
 		} else {
 			target_instance->set_indexed(property, tween->interpolate_variant(initial_val, delta_val, time, duration, trans_type, ease_type));
 		}
@@ -675,7 +675,7 @@ bool PropertyTweener::step(double &r_delta) {
 	} else {
 		if (custom_method.is_valid()) {
 			double final_t = _get_custom_interpolated_value(1.0);
-			target_instance->set_indexed(property, Animation::interpolate_variant(initial_val, final_val, final_t));
+			target_instance->set_indexed(property, Animation::interpolate_variant(initial_val, final_val, static_cast<float>(final_t)));
 		} else {
 			target_instance->set_indexed(property, final_val);
 		}

@@ -42,12 +42,12 @@ using namespace View3DControllerConsts;
 
 Transform3D View3DController::_to_camera_transform(const Cursor &p_cursor) const {
 	Transform3D camera_transform;
-	camera_transform.translate_local(Vector3(p_cursor.pos_x, p_cursor.pos_y, p_cursor.pos_z));
+	camera_transform.translate_local(Vector3(static_cast<real_t>(p_cursor.pos_x), static_cast<real_t>(p_cursor.pos_y), static_cast<real_t>(p_cursor.pos_z)));
 	camera_transform.basis.rotate(Vector3(1, 0, 0), -p_cursor.x_rot);
 	camera_transform.basis.rotate(Vector3(0, 1, 0), -p_cursor.y_rot);
 
 	if (orthogonal) {
-		camera_transform.translate_local(0, 0, (zfar - znear) / 2.0);
+		camera_transform.translate_local(0, 0, (zfar - znear) / 2.0f);
 	} else {
 		camera_transform.translate_local(0, 0, p_cursor.distance);
 	}
@@ -91,12 +91,12 @@ bool View3DController::gui_input(const Ref<InputEvent> &p_event, const Rect2 &p_
 				if (freelook) {
 					scale_freelook_speed(zoom_factor);
 				} else {
-					scale_cursor_distance(1.0 / zoom_factor);
+					scale_cursor_distance(1.0f / zoom_factor);
 				}
 			} break;
 			case MouseButton::WHEEL_DOWN: {
 				if (freelook) {
-					scale_freelook_speed(1.0 / zoom_factor);
+					scale_freelook_speed(1.0f / zoom_factor);
 				} else {
 					scale_cursor_distance(zoom_factor);
 				}
@@ -221,7 +221,7 @@ bool View3DController::gui_input(const Ref<InputEvent> &p_event, const Rect2 &p_
 		if (freelook) {
 			scale_freelook_speed(magnify_gesture->get_factor());
 		} else {
-			scale_cursor_distance(1.0 / magnify_gesture->get_factor());
+			scale_cursor_distance(1.0f / magnify_gesture->get_factor());
 		}
 
 		return true;
@@ -273,11 +273,11 @@ bool View3DController::gui_input(const Ref<InputEvent> &p_event, const Rect2 &p_
 	float old_fov_scale = cursor.fov_scale;
 
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_DECREASE, inputs)) {
-		cursor.fov_scale = CLAMP(cursor.fov_scale - 0.05, CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
+		cursor.fov_scale = CLAMP(cursor.fov_scale - real_t(0.05), CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
 		pressed = true;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_INCREASE, inputs)) {
-		cursor.fov_scale = CLAMP(cursor.fov_scale + 0.05, CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
+		cursor.fov_scale = CLAMP(cursor.fov_scale + real_t(0.05), CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
 		pressed = true;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_RESET, inputs)) {
@@ -299,14 +299,14 @@ void View3DController::cancel_navigation() {
 }
 
 void View3DController::cursor_pan(const Ref<InputEventWithModifiers> &p_event, const Vector2 &p_relative) {
-	float pan_speed = translation_sensitivity / 150.0;
+	float pan_speed = translation_sensitivity / 150.0f;
 	if (p_event.is_valid() && navigation_scheme == NAV_SCHEME_MAYA && p_event->is_shift_pressed()) {
 		pan_speed *= 10;
 	}
 
 	Transform3D camera_transform;
 
-	camera_transform.translate_local(Vector3(cursor.pos_x, cursor.pos_y, cursor.pos_z));
+	camera_transform.translate_local(Vector3(static_cast<real_t>(cursor.pos_x), static_cast<real_t>(cursor.pos_y), static_cast<real_t>(cursor.pos_z)));
 	camera_transform.basis.rotate(Vector3(1, 0, 0), -cursor.x_rot);
 	camera_transform.basis.rotate(Vector3(0, 1, 0), -cursor.y_rot);
 	Vector3 translation(
@@ -331,7 +331,7 @@ void View3DController::cursor_orbit(const Ref<InputEventWithModifiers> &p_event,
 	const float radians_per_pixel = Math::deg_to_rad(orbit_sensitivity);
 
 	cursor.unsnapped_x_rot += p_relative.y * radians_per_pixel * (invert_y_axis ? -1 : 1);
-	cursor.unsnapped_x_rot = CLAMP(cursor.unsnapped_x_rot, -1.57, 1.57);
+	cursor.unsnapped_x_rot = CLAMP(cursor.unsnapped_x_rot, real_t(-1.57), real_t(1.57));
 	cursor.unsnapped_y_rot += p_relative.x * radians_per_pixel * (invert_x_axis ? -1 : 1);
 
 	cursor.x_rot = cursor.unsnapped_x_rot;
@@ -341,11 +341,11 @@ void View3DController::cursor_orbit(const Ref<InputEventWithModifiers> &p_event,
 
 	bool snap_modifier_configured = !DebuggerHelpers::is_shortcut_empty(SHORTCUT_ORBIT_SNAP_MOD_1, inputs) || !DebuggerHelpers::is_shortcut_empty(SHORTCUT_ORBIT_SNAP_MOD_2, inputs);
 	if (snap_modifier_configured && DebuggerHelpers::is_shortcut_pressed(SHORTCUT_ORBIT_SNAP_MOD_1, inputs, true) && DebuggerHelpers::is_shortcut_pressed(SHORTCUT_ORBIT_SNAP_MOD_2, inputs, true)) {
-		const float snap_angle = Math::deg_to_rad(45.0);
+		const float snap_angle = Math::deg_to_rad(45.0f);
 		const float snap_threshold = Math::deg_to_rad(angle_snap_threshold);
 
-		float x_rot_snapped = Math::snapped(cursor.unsnapped_x_rot, snap_angle);
-		float y_rot_snapped = Math::snapped(cursor.unsnapped_y_rot, snap_angle);
+		float x_rot_snapped = static_cast<float>(Math::snapped(cursor.unsnapped_x_rot, snap_angle));
+		float y_rot_snapped = static_cast<float>(Math::snapped(cursor.unsnapped_y_rot, snap_angle));
 
 		float x_dist = Math::abs(cursor.unsnapped_x_rot - x_rot_snapped);
 		float y_dist = Math::abs(cursor.unsnapped_y_rot - y_rot_snapped);
@@ -389,7 +389,7 @@ void View3DController::cursor_look(const Ref<InputEventWithModifiers> &p_event, 
 	}
 
 	// Scale mouse sensitivity with camera FOV scale when zoomed in to make it easier to point at things.
-	const float degrees_per_pixel = freelook_sensitivity * MIN(1.0, cursor.fov_scale);
+	const float degrees_per_pixel = freelook_sensitivity * MIN(1.0f, cursor.fov_scale);
 	const float radians_per_pixel = Math::deg_to_rad(degrees_per_pixel);
 
 	// Note: do NOT assume the camera has the "current" transform, because it is interpolated and may have "lag".
@@ -402,7 +402,7 @@ void View3DController::cursor_look(const Ref<InputEventWithModifiers> &p_event, 
 	}
 
 	// Clamp the Y rotation to roughly -90..90 degrees so the user can't look upside-down and end up disoriented.
-	cursor.x_rot = CLAMP(cursor.x_rot, -1.57, 1.57);
+	cursor.x_rot = CLAMP(cursor.x_rot, real_t(-1.57), real_t(1.57));
 	cursor.unsnapped_x_rot = cursor.x_rot;
 
 	cursor.y_rot += p_relative.x * radians_per_pixel;
@@ -421,7 +421,7 @@ void View3DController::cursor_look(const Ref<InputEventWithModifiers> &p_event, 
 }
 
 void View3DController::cursor_zoom(const Ref<InputEventWithModifiers> p_event, const Vector2 &p_relative) {
-	float zoom_speed = 1 / 80.0;
+	float zoom_speed = 1 / 80.0f;
 	if (p_event.is_valid() && navigation_scheme == NAV_SCHEME_MAYA && p_event->is_shift_pressed()) {
 		zoom_speed *= 10;
 	}
@@ -430,13 +430,13 @@ void View3DController::cursor_zoom(const Ref<InputEventWithModifiers> p_event, c
 		if (p_relative.x > 0) {
 			scale_cursor_distance(1 - p_relative.x * zoom_speed);
 		} else if (p_relative.x < 0) {
-			scale_cursor_distance(1.0 / (1 + p_relative.x * zoom_speed));
+			scale_cursor_distance(1.0f / (1 + p_relative.x * zoom_speed));
 		}
 	} else {
 		if (p_relative.y > 0) {
 			scale_cursor_distance(1 + p_relative.y * zoom_speed);
 		} else if (p_relative.y < 0) {
-			scale_cursor_distance(1.0 / (1 - p_relative.y * zoom_speed));
+			scale_cursor_distance(1.0f / (1 - p_relative.y * zoom_speed));
 		}
 	}
 }
@@ -491,7 +491,7 @@ void View3DController::update_camera(const real_t p_delta) {
 
 		// Apply camera transform.
 
-		const real_t tolerance = 0.001;
+		const real_t tolerance = real_t(0.001);
 		// Use a smaller tolerance for position, as it's always stored in doubles.
 		const double pos_tolerance = 0.000001;
 		if (!Math::is_equal_approx(old_camera_cursor.x_rot, cursor_interp.x_rot, tolerance) || !Math::is_equal_approx(old_camera_cursor.y_rot, cursor_interp.y_rot, tolerance)) {
@@ -563,7 +563,7 @@ void View3DController::update_freelook(const float p_delta) {
 		speed *= 3.0;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FREELOOK_SLOW_MOD, inputs)) {
-		speed *= 0.333333;
+		speed *= real_t(0.333333);
 	}
 
 	const Vector3 motion = direction * speed * p_delta;

@@ -260,7 +260,7 @@ float AnimationPlayer::get_current_blend_amount() {
 	Playback &c = playback;
 	float blend = 1.0;
 	for (const Blend &b : c.blend) {
-		blend = blend - b.blend_left;
+		blend = static_cast<float>(blend - b.blend_left);
 	}
 	return MAX(0, blend);
 }
@@ -297,7 +297,7 @@ void AnimationPlayer::_blend_playback_data(double p_delta, bool p_started) {
 		}
 		// Note: There may be issues if an animation event triggers an animation change while this blend is active,
 		// so it is best to use "deferred" calls instead of "immediate" for animation events that can trigger new animations.
-		_process_playback_data(b.data, p_delta, b.blend_left, false, false, false);
+		_process_playback_data(b.data, p_delta, static_cast<float>(b.blend_left), false, false, false);
 	}
 	for (int i = (int)to_erase.size() - 1; i >= 0; i--) {
 		c.blend.remove_at(to_erase[i]);
