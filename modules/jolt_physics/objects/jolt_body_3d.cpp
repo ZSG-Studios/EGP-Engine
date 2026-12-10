@@ -511,6 +511,13 @@ JoltBody3D::JoltBody3D() :
 }
 
 JoltBody3D::~JoltBody3D() {
+	// Joints outlive their bodies: the server frees joint RIDs separately. Leave each joint inactive instead of pointing
+	// at this body. body_freed() changes this body's joint list, so walk a copy.
+	const LocalVector<JoltJoint3D *> joints_to_detach = joints;
+	for (JoltJoint3D *joint : joints_to_detach) {
+		joint->body_freed(this);
+	}
+
 	if (direct_state != nullptr) {
 		memdelete(direct_state);
 		direct_state = nullptr;

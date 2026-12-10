@@ -242,3 +242,15 @@ void JoltJoint3D::destroy() {
 
 	jolt_ref = nullptr;
 }
+
+void JoltJoint3D::body_freed(JoltBody3D *p_body) {
+	destroy();
+
+	JoltBody3D *other_body = p_body == body_a ? body_b : body_a;
+	if (other_body != nullptr && other_body != p_body) {
+		other_body->remove_joint(this);
+	}
+
+	body_a = nullptr;
+	body_b = nullptr;
+}

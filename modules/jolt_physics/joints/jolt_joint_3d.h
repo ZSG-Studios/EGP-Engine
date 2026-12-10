@@ -106,5 +106,10 @@ public:
 
 	void destroy();
 
+	// One of the joint's bodies is being freed (called from ~JoltBody3D, after the body left its space). The joint drops
+	// its constraint, leaves the other body's joint list and forgets both bodies: it stays a valid, inactive joint until
+	// its RID is made again or freed. With no bodies, get_space() is null, so rebuild() does nothing.
+	void body_freed(JoltBody3D *p_body);
+
 	virtual void rebuild() {}
 };
