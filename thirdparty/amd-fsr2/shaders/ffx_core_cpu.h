@@ -33,7 +33,7 @@
 /// A define to abstract declaration of static variables and functions.
 ///
 /// @ingroup CPU
-#define FFX_STATIC static
+#define FFX_STATIC static inline
 #endif // #if !defined(FFX_STATIC)
 
 #ifdef __clang__

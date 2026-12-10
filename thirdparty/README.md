@@ -51,6 +51,7 @@ Patches:
 - `0005-missing-force16-includes.patch` ([GH-125150](https://github.com/godotengine/godot/pull/125150))
 - `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0007-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0008-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## astcenc
