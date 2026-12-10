@@ -78,38 +78,12 @@
 #define Z_SOLO       1
 #define Z_FREETYPE   1
 
-#if defined( _MSC_VER )      /* Visual C++ (and Intel C++)   */
-  /* We disable the warning `conversion from XXX to YYY,     */
-  /* possible loss of data' in order to compile cleanly with */
-  /* the maximum level of warnings: zlib is non-FreeType     */
-  /* code.                                                   */
-#pragma warning( push )
-#pragma warning( disable : 4244 )
-#endif /* _MSC_VER */
-
-#if defined( __GNUC__ )
-#pragma GCC diagnostic push
-#ifndef __cplusplus
-#pragma GCC diagnostic ignored "-Wstrict-prototypes"
-#endif
-#pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
-#pragma GCC diagnostic ignored "-Wredundant-decls"
-#endif
-
 #include "zutil.c"
 #include "inffast.c"
 #include "inflate.c"
 #include "inftrees.c"
 #include "adler32.c"
 #include "crc32.c"
-
-#if defined( __GNUC__ )
-#pragma GCC diagnostic pop
-#endif
-
-#if defined( _MSC_VER )
-#pragma warning( pop )
-#endif
 
 #endif /* !FT_CONFIG_OPTION_SYSTEM_ZLIB */
 

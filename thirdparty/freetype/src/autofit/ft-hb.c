@@ -51,17 +51,6 @@
 
 #  include <dlfcn.h>
 
-  /* The GCC pragma suppresses the warning "ISO C forbids     */
-  /* assignment between function pointer and 'void *'", which */
-  /* inevitably gets emitted with `-Wpedantic`; see the man   */
-  /* page of function `dlsym` for more information.           */
-#  if defined( __GNUC__ )
-#    pragma GCC diagnostic push
-#    ifndef __cplusplus
-#      pragma GCC diagnostic ignored "-Wpedantic"
-#    endif
-#  endif
-
 #endif /* !_WIN32 */
 
 
@@ -80,8 +69,13 @@
             (ft_ ## name ## _func_t)GetProcAddress( lib, #name )
 #else
     void  *lib;
-#  define DLSYM( lib, name ) \
-            (ft_ ## name ## _func_t)dlsym( lib, #name )
+  /* ISO C has no conversion from `void*' to a function pointer; POSIX */
+  /* guarantees that the two have the same representation, so the      */
+  /* address is read through a union.                                  */
+#  define DLSYM( lib, name )                     \
+            ( (union { void*                  p; \
+                       ft_ ## name ## _func_t f; \
+                     }){ dlsym( lib, #name ) } ).f
 #endif
 
 
@@ -170,12 +164,6 @@
   {
     return globals->module->hb_funcs != NULL;
   }
-
-#ifndef _WIN32
-#  if defined( __GNUC__ )
-#    pragma GCC diagnostic pop
-#  endif
-#endif
 
 #else /* !FT_CONFIG_OPTION_USE_HARFBUZZ_DYNAMIC */
 

@@ -3071,10 +3071,11 @@
     rows   = bitmap->rows;
     buffer = (FT_Short*)bitmap->buffer;
 
-    if ( USE_SQUARED_DISTANCES )
-      sp_sq = FT_INT_16D16( spread * spread );
-    else
-      sp_sq = FT_INT_16D16( spread );
+#if USE_SQUARED_DISTANCES
+    sp_sq = FT_INT_16D16( spread * spread );
+#else
+    sp_sq = FT_INT_16D16( spread );
+#endif
 
     if ( width == 0 || rows == 0 )
     {
@@ -3139,8 +3140,9 @@
           min_dist.distance = sp_sq;
 
         /* square_root the values and fit in a 6.10 fixed-point */
-        if ( USE_SQUARED_DISTANCES )
-          min_dist.distance = square_root( min_dist.distance );
+#if USE_SQUARED_DISTANCES
+        min_dist.distance = square_root( min_dist.distance );
+#endif
 
         if ( internal_params.orientation == FT_ORIENTATION_FILL_LEFT )
           min_dist.sign = -min_dist.sign;
@@ -3265,10 +3267,11 @@
     rows     = (FT_Int)bitmap->rows;
     buffer   = (FT_SDFFormat*)bitmap->buffer;
 
-    if ( USE_SQUARED_DISTANCES )
-      sp_sq = FT_INT_16D16( (FT_Int)( spread * spread ) );
-    else
-      sp_sq = fixed_spread;
+#if USE_SQUARED_DISTANCES
+    sp_sq = FT_INT_16D16( (FT_Int)( spread * spread ) );
+#else
+    sp_sq = fixed_spread;
+#endif
 
     if ( width == 0 || rows == 0 )
     {
@@ -3339,8 +3342,9 @@
               continue;
 
             /* take the square root of the distance if required */
-            if ( USE_SQUARED_DISTANCES )
-              dist.distance = square_root( dist.distance );
+#if USE_SQUARED_DISTANCES
+            dist.distance = square_root( dist.distance );
+#endif
 
             if ( internal_params.flip_y )
               index = (FT_UInt)( y * width + x );
