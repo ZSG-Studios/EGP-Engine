@@ -871,8 +871,8 @@ void Label::_notification(int p_what) {
 			int last_line;
 			int total_glyphs = get_layout_data(ofs, last_line, line_spacing);
 			int processed_glyphs = 0;
-			// set_visible_characters() can leave visible_ratio far above 1; cap it at 1 before narrowing (the old product overflowed int).
-			int visible_glyphs = static_cast<int>(total_glyphs * MIN(visible_ratio, 1.0f));
+			// set_visible_characters() can leave visible_ratio far outside [0, 1]; clamp it before narrowing so the product fits in int.
+			int visible_glyphs = static_cast<int>(total_glyphs * CLAMP(visible_ratio, 0.0f, 1.0f));
 
 			int line_index = 0;
 			for (int p = 0; p < paragraphs.size(); p++) {
