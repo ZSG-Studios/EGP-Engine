@@ -344,6 +344,22 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7 recovery_as_colli
 	CHECK(free_result.travel.y > -CAST_TOLERANCE);
 }
 
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7b body_test_motion scales the body's shapes once") {
+	QueryScope scope;
+
+	// The floor's top is at y = 80. The body's 10 px box at scale 2 reaches y = 70; scaled twice it would overlap the
+	// floor, and unscaled it would travel the whole motion.
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(500, 20)));
+	const Transform2D scaled(real_t(0.0), Size2(2, 2), real_t(0.0), Vector2(0, 50));
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, scaled, scope.rectangle(Vector2(10, 10)));
+
+	PS2DT::MotionParameters parameters(scaled, Vector2(0, 20));
+	PS2DT::MotionResult result;
+	REQUIRE(scope.server->body_test_motion(body, parameters, &result));
+	CHECK(is_near(result.travel.y, real_t(10.0), CAST_TOLERANCE));
+	CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
+}
+
 TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q8 collide_separation_ray decides whether a separation ray stops the motion") {
 	QueryScope scope;
 
