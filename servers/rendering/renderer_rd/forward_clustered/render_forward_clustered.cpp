@@ -2794,7 +2794,7 @@ void RenderForwardClustered::_render_shadow_pass(RID p_light, RID p_shadow_atlas
 		} else if (light_storage->light_get_type(base) == RSE::LIGHT_AREA) {
 			Vector2 area_size = light_storage->light_area_get_size(base);
 
-			zfar = static_cast<float>(light_storage->light_get_param(base, RSE::LIGHT_PARAM_RANGE) + area_size.length() / real_t(2.0));
+			zfar = static_cast<float>(light_storage->light_get_param(base, RSE::LIGHT_PARAM_RANGE) + area_size.length() / 2.0);
 
 			light_transform = light_storage->light_instance_get_shadow_transform(p_light, 0);
 
