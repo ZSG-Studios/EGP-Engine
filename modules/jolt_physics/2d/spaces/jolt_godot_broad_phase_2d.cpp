@@ -169,7 +169,7 @@ bool JoltGodotBroadPhase2D::UserPairTestFunction<T>::user_pair_check(const T *p_
 	return (p_a->get_collision_layer() & p_b->get_collision_mask()) != 0 || (p_b->get_collision_layer() & p_a->get_collision_mask()) != 0;
 }
 
-void *JoltGodotBroadPhase2D::_pair_callback(void *p_self, uint32_t p_a, JoltShapedObject2D *p_object_a, int p_subindex_a, uint32_t p_b, JoltShapedObject2D *p_object_b, int p_subindex_b) {
+void *JoltGodotBroadPhase2D::_pair_callback(void *p_self, uint32_t p_a, JoltShapedObject2D *p_object_a, int /*p_subindex_a*/, uint32_t p_b, JoltShapedObject2D *p_object_b, int /*p_subindex_b*/) {
 	// GodotSpace2D::_broadphase_pair counts every pair and returns its pair data, never null.
 	JoltGodotBroadPhase2D *self = static_cast<JoltGodotBroadPhase2D *>(p_self);
 	self->pair_count++;
@@ -178,7 +178,7 @@ void *JoltGodotBroadPhase2D::_pair_callback(void *p_self, uint32_t p_a, JoltShap
 	return self;
 }
 
-void JoltGodotBroadPhase2D::_unpair_callback(void *p_self, uint32_t p_a, JoltShapedObject2D *p_object_a, int p_subindex_a, uint32_t p_b, JoltShapedObject2D *p_object_b, int p_subindex_b, void *p_pair_data) {
+void JoltGodotBroadPhase2D::_unpair_callback(void *p_self, uint32_t p_a, JoltShapedObject2D * /*p_object_a*/, int /*p_subindex_a*/, uint32_t p_b, JoltShapedObject2D * /*p_object_b*/, int /*p_subindex_b*/, void *p_pair_data) {
 	// GodotSpace2D::_broadphase_unpair.
 	JoltGodotBroadPhase2D *self = static_cast<JoltGodotBroadPhase2D *>(p_self);
 	self->_remove_partner(p_a, p_b);

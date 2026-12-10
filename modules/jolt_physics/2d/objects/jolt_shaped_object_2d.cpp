@@ -416,9 +416,9 @@ void JoltShapedObject2D::set_shape_broad_phase_id(int p_index, uint32_t p_id) {
 JoltShapedObject2D::JoltShapedObject2D(ObjectType p_object_type) :
 		JoltObject2D(p_object_type),
 		shapes_changed_element(this),
-		godot_shape_update_element(this),
 		needs_optimization_element(this),
-		contact_cache_element(this) {
+		contact_cache_element(this),
+		godot_shape_update_element(this) {
 	jolt_settings->mAllowSleeping = true;
 	jolt_settings->mFriction = 1.0f;
 	jolt_settings->mRestitution = 0.0f;

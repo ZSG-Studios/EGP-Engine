@@ -61,7 +61,7 @@ class JoltGodotBroadPhase2D {
 	template <typename T>
 	class UserCullTestFunction {
 	public:
-		static bool user_cull_check(const T *p_a, const T *p_b) { return true; }
+		static bool user_cull_check(const T * /*p_a*/, const T * /*p_b*/) { return true; }
 	};
 
 	enum Tree {
