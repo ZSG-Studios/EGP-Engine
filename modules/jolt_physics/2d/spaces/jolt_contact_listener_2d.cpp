@@ -30,7 +30,6 @@
 
 #include "jolt_contact_listener_2d.h"
 
-#include "../jolt_project_settings_2d.h"
 #include "../misc/jolt_2d_conversions.h"
 #include "../objects/jolt_area_2d.h"
 #include "../objects/jolt_body_2d.h"
@@ -161,12 +160,6 @@ bool JoltContactListener2D::DebugContactComparator::operator()(const DebugContac
 	}
 
 	return compare_vectors(p_a.point2, p_b.point2) < 0;
-}
-
-uint64_t JoltContactListener2D::_make_body_pair_key(const JPH::BodyID &p_body_id1, const JPH::BodyID &p_body_id2) {
-	const uint64_t id1 = p_body_id1.GetIndexAndSequenceNumber();
-	const uint64_t id2 = p_body_id2.GetIndexAndSequenceNumber();
-	return id1 < id2 ? ((id1 << 32) | id2) : ((id2 << 32) | id1);
 }
 
 JoltContactListener2D::PairResponse JoltContactListener2D::_get_pair_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2) {
@@ -343,11 +336,8 @@ void JoltContactListener2D::_on_contact(const JPH::Body &p_body1, const JPH::Bod
 	_try_add_debug_contacts(p_body1, p_body2, p_manifold);
 
 	if (!p_body1.IsSensor() && !p_body2.IsSensor()) {
-		ThreadLocals &tl = _get_thread_locals();
-		tl.collision_body_pairs.push_back(_make_body_pair_key(p_body1.GetID(), p_body2.GetID()));
-
 		if (Math::abs(p_manifold.mWorldSpaceNormal.GetZ()) > OUT_OF_PLANE_NORMAL_Z) {
-			tl.out_of_plane_count++;
+			_get_thread_locals().out_of_plane_count++;
 		}
 	}
 }
@@ -467,7 +457,8 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 	}
 
 	if (!p_report_only) {
-		JPH::EstimateCollisionResponse(p_jolt_body1, p_jolt_body2, p_manifold, collision, p_settings, JoltProjectSettings2D::bounce_velocity_threshold, 5u);
+		// GodotBodyPair2D applies bounce at any approach speed, so there is no restitution threshold.
+		JPH::EstimateCollisionResponse(p_jolt_body1, p_jolt_body2, p_manifold, collision, p_settings, 0.0f, 5u);
 	}
 
 	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
@@ -733,33 +724,16 @@ void JoltContactListener2D::_flush_one_way_pairs() {
 void JoltContactListener2D::_flush_debug_contacts_and_counters() {
 	int out_of_plane_step_count = 0;
 	LocalVector<DebugContact> step_debug_contacts;
-	LocalVector<uint64_t> body_pairs;
 
 	for (ThreadLocals &tl : ThreadLocals::instances) {
 		for (const DebugContact &debug_contact : tl.debug_contacts) {
 			step_debug_contacts.push_back(debug_contact);
 		}
 
-		for (const uint64_t body_pair : tl.collision_body_pairs) {
-			body_pairs.push_back(body_pair);
-		}
-
 		out_of_plane_step_count += tl.out_of_plane_count;
 
 		tl.debug_contacts.clear();
-		tl.collision_body_pairs.clear();
 		tl.out_of_plane_count = 0;
-	}
-
-	// A body pair has a manifold per touching sub-shape pair, possibly found on several threads: sorted, each distinct
-	// pair is counted once.
-	body_pairs.sort();
-
-	int pair_count = 0;
-	for (uint32_t i = 0; i < body_pairs.size(); i++) {
-		if (i == 0 || body_pairs[i] != body_pairs[i - 1]) {
-			pair_count++;
-		}
 	}
 
 	// Sorted before the cap, so the same points are drawn, in the same order, whatever thread found each contact. The
@@ -784,7 +758,6 @@ void JoltContactListener2D::_flush_debug_contacts_and_counters() {
 	}
 
 	debug_contact_count = debug_count;
-	collision_pair_count = pair_count;
 
 	if (out_of_plane_step_count > 0) {
 		out_of_plane_count += static_cast<uint64_t>(out_of_plane_step_count);
@@ -848,7 +821,6 @@ void JoltContactListener2D::_dispatch_area_exit(const JPH::SubShapeIDPair &p_sha
 
 void JoltContactListener2D::pre_step() {
 	debug_contact_count = 0;
-	collision_pair_count = 0;
 }
 
 void JoltContactListener2D::post_step() {
@@ -976,7 +948,6 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 		tl.area_exits.clear();
 		tl.one_way_decisions.clear();
 		tl.debug_contacts.clear();
-		tl.collision_body_pairs.clear();
 		tl.out_of_plane_count = 0;
 	}
 

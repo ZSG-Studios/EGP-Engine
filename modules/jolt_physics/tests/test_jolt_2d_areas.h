@@ -36,7 +36,7 @@
 #include "core/object/callable_mp.h"
 #include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
 
-// T-AR1 … T-AR8 and T-CT1 … T-CT5 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
+// T-AR1 … T-AR8 and T-CT1 … T-CT5, T-CT7 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
 // debug contacts. Owned by WP4. Tests that read a body's total gravity, damping or contact impulse also exercise WP3's
 // force integration (JoltBody2D::pre_step).
 namespace TestJolt2DAreas {
@@ -608,11 +608,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 	const Vector2 velocity(0, 600);
 	scope.server->body_set_state(box, PS2DE::BODY_STATE_LINEAR_VELOCITY, velocity);
 
-	SUBCASE("Without contact reporting the pair is ignored: nothing is reported, drawn or counted") {
+	SUBCASE("Without contact reporting the pair is ignored: nothing is reported or drawn") {
 		scope.step(1);
 
 		CHECK(scope.server->space_get_contact_count(scope.space) == 0);
-		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+		// Godot pairs them in the broad phase (the floor's mask holds the box's layer), so the pair counts though nothing collides.
+		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
 
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
 		REQUIRE(state != nullptr);
@@ -642,7 +643,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 		}
 
 		CHECK(scope.server->space_get_contact_count(scope.space) > 0);
-		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) >= 1);
+		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
 
 		scope.step(29);
 
@@ -651,11 +652,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts touching body pairs, not shape pairs") {
+TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts broad-phase shape pairs, as GodotSpace2D") {
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 
-	// A floor of two shapes that meet under the box, which overlaps both by 5 px: two sub-shape pairs, one body pair.
+	// A floor of two shapes that meet under the box, which overlaps both by 5 px. Godot counts one broad-phase pair per
+	// overlapping shape pair (GodotSpace2D::_broadphase_pair), so the box makes two pairs with the one floor body.
 	const RID floor_shape = scope.rectangle(Vector2(100, 20));
 	const RID ground = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), floor_shape, Transform2D(real_t(0.0), Vector2(-100, 0)));
 	scope.server->body_add_shape(ground, floor_shape, Transform2D(real_t(0.0), Vector2(100, 0)));
@@ -678,7 +680,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts touching b
 	CHECK(touches_shape0);
 	CHECK(touches_shape1);
 
-	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
+	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 2);
 }
 
 // Monitor callbacks of the two areas of T-AR8, in call order: "area status rid other_shape self_shape".
@@ -863,6 +865,51 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	scope.step();
 	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
 	CHECK(scope.get_transform(body).get_origin() == asleep_position);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-CT7 Bounce applies at any speed and a resting stack stays at rest, as in GodotBodyPair2D") {
+	// GodotBodyPair2D::pre_solve sets c.bounce = combine_bounce(A, B) * dv.n from the bodies' previous velocities with no
+	// speed threshold, and combine_bounce is clamp(a + b, 0, 1). The 2D restitution threshold is therefore 0.
+	ServerScope scope;
+	const RID ground = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(200, 20))); // Top at y = -20.
+
+	SUBCASE("A box hitting the floor at 5 px/s with bounce 0.5 rebounds at 2.5 px/s") {
+		scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping.
+
+		// The box's bottom starts 0.05 px above the floor and reaches it within the first step.
+		const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, real_t(-30.05))), scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_state(box, PS2DE::BODY_STATE_CAN_SLEEP, false);
+		scope.server->body_set_param(box, PS2DE::BODY_PARAM_BOUNCE, real_t(0.5));
+		scope.server->body_set_param(ground, PS2DE::BODY_PARAM_BOUNCE, real_t(0.0));
+		scope.server->body_set_param(box, PS2DE::BODY_PARAM_FRICTION, real_t(0.0));
+		scope.server->body_set_state(box, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(0, 5));
+
+		scope.step(10);
+
+		const Vector2 velocity = scope.get_linear_velocity(box);
+		CHECK(is_near(velocity.y, real_t(-2.5), real_t(0.25)));
+		CHECK(is_near(velocity.x, real_t(0.0), real_t(0.01)));
+	}
+
+	SUBCASE("A resting stack with bounce 0.5 stays at rest") {
+		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+		LocalVector<RID> boxes;
+		for (int i = 0; i < 3; i++) {
+			// Boxes of half height 10 placed exactly on the floor and on each other.
+			const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, static_cast<real_t>(-30 - 20 * i))), scope.rectangle(Vector2(10, 10)));
+			scope.server->body_set_state(box, PS2DE::BODY_STATE_CAN_SLEEP, false);
+			scope.server->body_set_param(box, PS2DE::BODY_PARAM_BOUNCE, real_t(0.5));
+			boxes.push_back(box);
+		}
+
+		scope.step(180);
+
+		for (uint32_t i = 0; i < boxes.size(); i++) {
+			CHECK(scope.get_linear_velocity(boxes[i]).length() < real_t(2.0));
+			CHECK(is_near(scope.get_transform(boxes[i]).get_origin().y, static_cast<real_t>(-30 - 20 * static_cast<int>(i)), real_t(1.0)));
+		}
+	}
 }
 
 } // namespace TestJolt2DAreas

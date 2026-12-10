@@ -125,7 +125,6 @@ class JoltContactListener2D final : public JPH::ContactListener {
 		LocalVector<JPH::SubShapeIDPair> area_exits;
 		LocalVector<OneWayDecision> one_way_decisions;
 		LocalVector<DebugContact> debug_contacts;
-		LocalVector<uint64_t> collision_body_pairs; // Each touching non-sensor body pair (see _make_body_pair_key), once per manifold.
 		int out_of_plane_count = 0;
 
 		inline static SelfList<ThreadLocals>::List instances;
@@ -163,10 +162,6 @@ class JoltContactListener2D final : public JPH::ContactListener {
 	int max_debug_contacts = 0;
 	int debug_contact_count = 0;
 
-	// Distinct non-sensor body pairs with a contact manifold during the last step, each counted once however many
-	// sub-shape pairs touch (ProcessInfo INFO_COLLISION_PAIRS).
-	int collision_pair_count = 0;
-
 	static ThreadLocals &_get_thread_locals() {
 		thread_local ThreadLocals tl;
 		return tl;
@@ -174,9 +169,6 @@ class JoltContactListener2D final : public JPH::ContactListener {
 
 	// The pair ordered by body id, the order Jolt uses for OnContactAdded and OnContactRemoved.
 	static JPH::SubShapeIDPair _make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2);
-
-	// The two body ids of a pair in one 64-bit key, the lower id in the high half, so it sorts and compares as a pair.
-	static uint64_t _make_body_pair_key(const JPH::BodyID &p_body_id1, const JPH::BodyID &p_body_id2);
 
 	// The response of a pair of bodies, neither of them an area (see PairResponse).
 	static PairResponse _get_pair_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2);
@@ -227,8 +219,6 @@ public:
 	int get_debug_contact_count() const { return debug_contact_count; }
 	int get_max_debug_contacts() const { return max_debug_contacts; }
 	void set_max_debug_contacts(int p_count);
-
-	int get_collision_pair_count() const { return collision_pair_count; }
 
 	// Whether the one-way shape pair was accepted as colliding in the last step, so motion queries (WP5) treat one-way
 	// shapes the same way the solver did (PLAN-B 5.5).
