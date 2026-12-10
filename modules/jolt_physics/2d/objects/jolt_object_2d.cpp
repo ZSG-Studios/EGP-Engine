@@ -174,7 +174,7 @@ bool JoltObject2D::can_interact_with(const JoltObject2D &p_other) const {
 String JoltObject2D::to_string() const {
 	static const String fallback_name = "<unknown>";
 
-	if (JoltPhysicsServer2D::get_singleton()->is_on_separate_thread()) {
+	if (server == nullptr || server->is_on_separate_thread()) {
 		return fallback_name; // Calling `Object::to_string` is not thread-safe.
 	}
 

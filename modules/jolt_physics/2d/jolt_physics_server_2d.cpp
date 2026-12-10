@@ -169,7 +169,7 @@ bool JoltPhysicsServer2D::shape_collide(RID p_shape_A, const Transform2D &p_xfor
 }
 
 RID JoltPhysicsServer2D::space_create() {
-	JoltSpace2D *space = memnew(JoltSpace2D(job_system, temp_allocator));
+	JoltSpace2D *space = memnew(JoltSpace2D(this, job_system, temp_allocator));
 	const RID rid = space_owner.make_rid(space);
 	space->set_rid(rid);
 
@@ -249,6 +249,7 @@ int JoltPhysicsServer2D::space_get_contact_count(RID p_space) const {
 
 RID JoltPhysicsServer2D::area_create() {
 	JoltArea2D *area = memnew(JoltArea2D);
+	area->set_server(this);
 	const RID rid = area_owner.make_rid(area);
 	area->set_rid(rid);
 	return rid;
@@ -506,6 +507,7 @@ void JoltPhysicsServer2D::area_set_area_monitor_callback(RID p_area, const Calla
 
 RID JoltPhysicsServer2D::body_create() {
 	JoltBody2D *body = memnew(JoltBody2D);
+	body->set_server(this);
 	const RID rid = body_owner.make_rid(body);
 	body->set_rid(rid);
 	return rid;

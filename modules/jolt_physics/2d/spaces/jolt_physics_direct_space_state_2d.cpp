@@ -683,7 +683,7 @@ int JoltPhysicsDirectSpaceState2D::intersect_shape(const PS2DT::ShapeParameters 
 
 	space->flush_pending_objects();
 
-	JoltShape2D *shape = JoltPhysicsServer2D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape2D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, 0);
 
 	QueryShape2D query;
@@ -727,7 +727,7 @@ bool JoltPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p_
 
 	space->flush_pending_objects();
 
-	JoltShape2D *shape = JoltPhysicsServer2D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape2D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	QueryShape2D query;
@@ -774,7 +774,7 @@ bool JoltPhysicsDirectSpaceState2D::collide_shape(const PS2DT::ShapeParameters &
 
 	space->flush_pending_objects();
 
-	JoltShape2D *shape = JoltPhysicsServer2D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape2D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	QueryShape2D query;
@@ -814,7 +814,7 @@ bool JoltPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_pa
 
 	space->flush_pending_objects();
 
-	JoltShape2D *shape = JoltPhysicsServer2D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape2D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	QueryShape2D query;

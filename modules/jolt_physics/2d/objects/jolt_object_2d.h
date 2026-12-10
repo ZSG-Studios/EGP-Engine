@@ -44,6 +44,7 @@
 
 class JoltArea2D;
 class JoltBody2D;
+class JoltPhysicsServer2D;
 class JoltShapedObject2D;
 class JoltSpace2D;
 
@@ -57,6 +58,9 @@ public:
 	};
 
 protected:
+	// The server that made this object (set by it at creation), which this object uses instead of the static singleton.
+	JoltPhysicsServer2D *server = nullptr;
+
 	RID rid;
 	ObjectID instance_id;
 	ObjectID canvas_instance_id;
@@ -100,6 +104,9 @@ protected:
 public:
 	explicit JoltObject2D(ObjectType p_object_type);
 	virtual ~JoltObject2D() = 0;
+
+	JoltPhysicsServer2D *get_server() const { return server; }
+	void set_server(JoltPhysicsServer2D *p_server) { server = p_server; }
 
 	ObjectType get_type() const { return object_type; }
 

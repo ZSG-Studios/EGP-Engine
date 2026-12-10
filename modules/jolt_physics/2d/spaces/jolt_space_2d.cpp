@@ -376,7 +376,8 @@ float JoltSpace2D::get_baumgarte(real_t p_godot_bias) const {
 	return calculate_baumgarte(p_godot_bias, physics_system->GetPhysicsSettings().mNumPositionSteps);
 }
 
-JoltSpace2D::JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator) :
+JoltSpace2D::JoltSpace2D(JoltPhysicsServer2D *p_server, JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator) :
+		server(p_server),
 		job_system(p_job_system),
 		temp_allocator(p_temp_allocator),
 		layers(new JoltLayers()),
@@ -715,7 +716,7 @@ void JoltSpace2D::remove_object(const JPH::BodyID &p_jolt_id) {
 	body_iface.DestroyBody(p_jolt_id);
 
 	// A space that never steps (the editor) cleans Jolt's broad phase by hand once it is empty but for the default area.
-	if (!JoltPhysicsServer2D::get_singleton()->is_active() && physics_system->GetNumBodies() <= 1) {
+	if (!server->is_active() && physics_system->GetNumBodies() <= 1) {
 		physics_system->OptimizeBroadPhase();
 	}
 }

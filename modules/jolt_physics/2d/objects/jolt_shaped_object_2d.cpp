@@ -257,7 +257,6 @@ bool JoltShapedObject2D::_is_godot_static() const {
 }
 
 void JoltShapedObject2D::_queue_godot_shape_update() {
-	JoltPhysicsServer2D *server = JoltPhysicsServer2D::get_singleton();
 	if (server != nullptr) {
 		server->queue_godot_shape_update(&godot_shape_update_element);
 	}

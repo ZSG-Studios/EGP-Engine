@@ -58,6 +58,7 @@ class JoltJoint2D;
 class JoltLayers;
 class JoltObject2D;
 class JoltPhysicsDirectSpaceState2D;
+class JoltPhysicsServer2D;
 class JoltShapedObject2D;
 
 // One Godot 2D space: one JPH::PhysicsSystem (PLAN-B D8). Owned by WP1.
@@ -81,6 +82,9 @@ class JoltSpace2D {
 
 	RID rid;
 
+	// The server that made this space; its objects and queries reach their server through it, never through the static
+	// singleton, which is the newest server when tests (or tools) keep more than one alive.
+	JoltPhysicsServer2D *server = nullptr;
 	JPH::JobSystem *job_system = nullptr;
 	JPH::TempAllocator *temp_allocator = nullptr;
 	JoltLayers *layers = nullptr;
@@ -124,10 +128,12 @@ class JoltSpace2D {
 	void _update_physics_settings(const JPH::PhysicsSettings &p_settings);
 
 public:
-	explicit JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator);
+	explicit JoltSpace2D(JoltPhysicsServer2D *p_server, JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator);
 	JoltSpace2D(const JoltSpace2D &) = delete;
 	JoltSpace2D &operator=(const JoltSpace2D &) = delete;
 	~JoltSpace2D();
+
+	JoltPhysicsServer2D *get_server() const { return server; }
 
 	void step(float p_step);
 
