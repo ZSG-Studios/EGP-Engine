@@ -189,7 +189,7 @@ void ProjectManager::_build_icon_type_cache(Ref<Theme> p_theme) {
 void ProjectManager::_update_compact_mode(bool p_reset_threshold) {
 	if (p_reset_threshold) {
 		project_list_sidebar->show();
-		compact_mode_threshold = root_container->get_combined_minimum_size().width;
+		compact_mode_threshold = static_cast<int>(root_container->get_combined_minimum_size().width);
 	}
 
 	bool compact_mode = get_size().width < compact_mode_threshold;
@@ -215,8 +215,8 @@ void ProjectManager::_update_size_limits() {
 	if (screen_rect.size != Vector2i()) {
 		// Center the window on the screen.
 		Vector2i window_position;
-		window_position.x = screen_rect.position.x + (screen_rect.size.x - real_size.x) / 2;
-		window_position.y = screen_rect.position.y + (screen_rect.size.y - real_size.y) / 2;
+		window_position.x = static_cast<int32_t>(screen_rect.position.x + (screen_rect.size.x - real_size.x) / 2);
+		window_position.y = static_cast<int32_t>(screen_rect.position.y + (screen_rect.size.y - real_size.y) / 2);
 
 		// Limit popup menus to prevent unusably long lists.
 		// We try to set it to half the screen resolution, but no smaller than the minimum window size.
@@ -657,7 +657,7 @@ void ProjectManager::_open_selected_projects_check_warnings() {
 		return;
 	}
 
-	const Size2i popup_min_size = Size2i(400.0 * EDSCALE, 0);
+	const Size2i popup_min_size = Size2i(static_cast<int32_t>(400.0 * EDSCALE), 0);
 
 	if (selected_list.size() > 1) {
 		multi_open_ask->set_text(vformat(TTR("You requested to open %d projects in parallel. Do you confirm?\nNote that usual checks for engine version compatibility will be bypassed."), selected_list.size()));
@@ -1224,7 +1224,7 @@ void ProjectManager::_full_convert_button_pressed() {
 		return;
 	}
 
-	ask_full_convert_dialog->popup_centered(Size2i(600.0 * EDSCALE, 0));
+	ask_full_convert_dialog->popup_centered(Size2i(static_cast<int32_t>(600.0 * EDSCALE), 0));
 	ask_full_convert_dialog->get_cancel_button()->grab_focus();
 }
 
@@ -1425,15 +1425,15 @@ void ProjectManager::_files_dropped(PackedStringArray p_files) {
 }
 
 void ProjectManager::_titlebar_resized() {
-	DisplayServer::get_singleton()->window_set_window_buttons_offset(Vector2i(title_bar->get_global_position().y + title_bar->get_size().y / 2, title_bar->get_global_position().y + title_bar->get_size().y / 2), DisplayServerEnums::MAIN_WINDOW_ID);
+	DisplayServer::get_singleton()->window_set_window_buttons_offset(Vector2i(static_cast<int32_t>(title_bar->get_global_position().y + title_bar->get_size().y / 2), static_cast<int32_t>(title_bar->get_global_position().y + title_bar->get_size().y / 2)), DisplayServerEnums::MAIN_WINDOW_ID);
 	const Vector3i &margin = DisplayServer::get_singleton()->window_get_safe_title_margins(DisplayServerEnums::MAIN_WINDOW_ID);
 	if (left_menu_spacer) {
 		int w = (root_container->is_layout_rtl()) ? margin.y : margin.x;
-		left_menu_spacer->set_custom_minimum_size(Size2(w, 0));
+		left_menu_spacer->set_custom_minimum_size(Size2(static_cast<real_t>(w), 0));
 	}
 	if (right_menu_spacer) {
 		int w = (root_container->is_layout_rtl()) ? margin.x : margin.y;
-		right_menu_spacer->set_custom_minimum_size(Size2(w, 0));
+		right_menu_spacer->set_custom_minimum_size(Size2(static_cast<real_t>(w), 0));
 	}
 	if (title_bar) {
 		title_bar->set_custom_minimum_size(Size2(0, margin.z - title_bar->get_global_position().y));
@@ -1704,7 +1704,7 @@ ProjectManager::ProjectManager() {
 			filter_option->set_clip_text(true);
 			filter_option->set_fit_to_longest_item(false);
 			filter_option->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-			filter_option->set_stretch_ratio(0.3);
+			filter_option->set_stretch_ratio(real_t(0.3));
 			filter_option->set_accessibility_name(TTRC("Sort:"));
 			filter_option->connect(SceneStringName(item_selected), callable_mp(this, &ProjectManager::_on_order_option_changed));
 			hb->add_child(filter_option);
@@ -1739,7 +1739,7 @@ ProjectManager::ProjectManager() {
 			{
 				empty_list_placeholder = memnew(VBoxContainer);
 				empty_list_placeholder->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
-				empty_list_placeholder->add_theme_constant_override("separation", 16 * EDSCALE);
+				empty_list_placeholder->add_theme_constant_override("separation", static_cast<int>(16 * EDSCALE));
 				empty_list_placeholder->hide();
 				project_list_panel->add_child(empty_list_placeholder);
 
@@ -1884,7 +1884,7 @@ ProjectManager::ProjectManager() {
 	{
 		HBoxContainer *footer_bar = memnew(HBoxContainer);
 		footer_bar->set_alignment(BoxContainer::ALIGNMENT_END);
-		footer_bar->add_theme_constant_override("separation", 20 * EDSCALE);
+		footer_bar->add_theme_constant_override("separation", static_cast<int>(20 * EDSCALE));
 		main_vbox->add_child(footer_bar);
 
 #ifdef ENGINE_UPDATE_CHECK_ENABLED
@@ -1895,7 +1895,7 @@ ProjectManager::ProjectManager() {
 
 		EditorVersionButton *version_btn = memnew(EditorVersionButton(EditorVersionButton::FORMAT_WITH_BUILD));
 		// Fade the version label to be less prominent, but still readable.
-		version_btn->set_self_modulate(Color(1, 1, 1, 0.6));
+		version_btn->set_self_modulate(Color(1, 1, 1, 0.6f));
 		footer_bar->add_child(version_btn);
 	}
 

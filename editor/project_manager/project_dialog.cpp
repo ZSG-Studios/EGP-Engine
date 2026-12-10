@@ -704,7 +704,7 @@ void ProjectDialog::ok_pressed() {
 					uncomp_data.resize(info.uncompressed_size);
 
 					unzOpenCurrentFile(pkg);
-					ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), uncomp_data.size());
+					ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
 					ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", rel_path));
 					unzCloseCurrentFile(pkg);
 
@@ -1108,7 +1108,7 @@ ProjectDialog::ProjectDialog() {
 	renderer_info = memnew(Label);
 	renderer_info->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 	renderer_info->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
-	renderer_info->set_modulate(Color(1, 1, 1, 0.7));
+	renderer_info->set_modulate(Color(1, 1, 1, 0.7f));
 	rvb->add_child(renderer_info);
 
 	rd_not_supported = memnew(Label);
@@ -1127,7 +1127,7 @@ ProjectDialog::ProjectDialog() {
 	l->set_custom_minimum_size(Size2(0, 40) * EDSCALE);
 	l->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	l->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
-	l->set_modulate(Color(1, 1, 1, 0.7));
+	l->set_modulate(Color(1, 1, 1, 0.7f));
 	renderer_container->add_child(l);
 
 	default_files_container = memnew(HBoxContainer);

@@ -427,7 +427,7 @@ void ProjectListItemControl::set_is_grayed(bool p_grayed) {
 void ProjectListItemControl::set_project_title_autowrap() {
 	ProjectList *pl = get_list();
 
-	title_fullsize_cache = project_title->get_size().x;
+	title_fullsize_cache = static_cast<int>(project_title->get_size().x);
 	pl->window_size_cache = get_window()->get_size().x;
 
 	int tag_maxsize = 0;
@@ -435,16 +435,16 @@ void ProjectListItemControl::set_project_title_autowrap() {
 	for (Node *child : tag_container->iterate_children()) {
 		ProjectTag *tag = Object::cast_to<ProjectTag>(child);
 
-		tag_size += tag->get_size().x;
+		tag_size = static_cast<int>(tag_size + tag->get_size().x);
 
 		if (tag_maxsize == 0) {
-			tag_maxsize = tag->get_custom_maximum_size().x;
+			tag_maxsize = static_cast<int>(tag->get_custom_maximum_size().x);
 		}
 	}
 	tag_size_cache = MIN(tag_size, tag_maxsize);
 
 	int &title_size = pl->title_size_cache;
-	const int size_check = 800 * EDSCALE;
+	const int size_check = static_cast<int>(800 * EDSCALE);
 	if (title_size == 0) {
 		title_size = size_check;
 	}
@@ -464,16 +464,16 @@ void ProjectListItemControl::resize_project_title(const int p_title_size) {
 		return;
 	}
 
-	int abs_minsize = (200 * EDSCALE);
+	int abs_minsize = static_cast<int>(200 * EDSCALE);
 	if (title_fullsize_cache > abs_minsize && p_title_size < title_fullsize_cache + tag_size_cache) {
 		ProjectTag *tag = memnew(ProjectTag("dummy"));
-		int tag_maxsize = tag->get_custom_maximum_size().x;
+		int tag_maxsize = static_cast<int>(tag->get_custom_maximum_size().x);
 		memdelete(tag);
 		int title_maxsize = p_title_size - tag_size_cache;
 		int title_minsize = abs_minsize + tag_maxsize - tag_size_cache;
 
-		project_title->set_custom_maximum_size(Vector2(MAX(title_maxsize, title_minsize), -1));
-		project_title->set_custom_minimum_size(Vector2(MAX(title_maxsize, title_minsize), 0));
+		project_title->set_custom_maximum_size(Vector2(static_cast<real_t>(MAX(title_maxsize, title_minsize)), -1));
+		project_title->set_custom_minimum_size(Vector2(static_cast<real_t>(MAX(title_maxsize, title_minsize)), 0));
 		project_title->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	}
 }
@@ -685,7 +685,7 @@ void ProjectList::_notification(int p_what) {
 			ERR_FAIL_COND(ae.is_null());
 
 			AccessibilityServer::get_singleton()->update_set_role(ae, AccessibilityServerEnums::AccessibilityRole::ROLE_LIST_BOX);
-			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, _projects.size());
+			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, static_cast<int>(_projects.size()));
 			AccessibilityServer::get_singleton()->update_set_flag(ae, AccessibilityServerEnums::AccessibilityFlags::FLAG_MULTISELECTABLE, false);
 		}
 	}
@@ -1016,7 +1016,7 @@ void ProjectList::sort_projects() {
 }
 
 int ProjectList::get_project_count() const {
-	return _projects.size();
+	return static_cast<int>(_projects.size());
 }
 
 void ProjectList::find_projects(const String &p_path) {
@@ -1146,7 +1146,7 @@ int ProjectList::refresh_project(const String &dir_path) {
 
 		item.project_title_index = temp_title_index;
 		_projects.push_back(item);
-		_create_project_item_control(_projects.size() - 1);
+		_create_project_item_control(static_cast<int>(_projects.size()) - 1);
 
 		sort_projects();
 
@@ -1191,7 +1191,7 @@ void ProjectList::_create_project_item_control(int p_index) {
 	ProjectListItemControl *hb = memnew(ProjectListItemControl);
 	item.control = hb;
 
-	hb->add_theme_constant_override("separation", 10 * EDSCALE);
+	hb->add_theme_constant_override("separation", static_cast<int>(10 * EDSCALE));
 
 	_update_project_control_translatable_fields(item);
 

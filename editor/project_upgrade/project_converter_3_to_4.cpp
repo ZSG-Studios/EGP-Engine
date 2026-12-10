@@ -278,7 +278,7 @@ bool ProjectConverter3To4::convert() {
 
 	RegExContainer reg_container = RegExContainer();
 
-	int cached_maximum_line_length = maximum_line_length;
+	uint64_t cached_maximum_line_length = maximum_line_length;
 	maximum_line_length = 10000; // Use only for tests bigger value, to not break them.
 
 	ERR_FAIL_COND_V_MSG(!test_array_names(), false, "Cannot start converting due to problems with data in arrays.");
@@ -485,7 +485,7 @@ bool ProjectConverter3To4::validate_conversion() {
 
 	RegExContainer reg_container = RegExContainer();
 
-	int cached_maximum_line_length = maximum_line_length;
+	uint64_t cached_maximum_line_length = maximum_line_length;
 	maximum_line_length = 10000; // To avoid breaking the tests, only use this for the their larger value.
 
 	ERR_FAIL_COND_V_MSG(!test_array_names(), false, "Cannot start converting due to problems with data in arrays.");
@@ -1317,7 +1317,7 @@ int ProjectConverter3To4::get_end_parenthesis(const String &line) const {
 // Needed when after processing e.g. 2 arguments, later arguments are not changed in any way.
 String ProjectConverter3To4::connect_arguments(const Vector<String> &arguments, int from, int to) const {
 	if (to == -1) {
-		to = arguments.size();
+		to = static_cast<int>(arguments.size());
 	}
 
 	String value;

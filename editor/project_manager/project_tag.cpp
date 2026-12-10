@@ -62,7 +62,7 @@ ProjectTag::ProjectTag(const String &p_text, bool p_display_close) {
 	display_close = p_display_close;
 
 	Color tag_color = Color(1, 0, 0);
-	tag_color.set_ok_hsl_s(0.8);
+	tag_color.set_ok_hsl_s(0.8f);
 	tag_color.set_ok_hsl_h(float(p_text.hash() * 10001 % UINT32_MAX) / float(UINT32_MAX));
 	set_self_modulate(tag_color);
 

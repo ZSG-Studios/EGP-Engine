@@ -118,7 +118,7 @@ void ProjectUpgradeTool::finish_upgrade() {
 
 	{
 		paths = EditorSettings::get_singleton()->get_project_metadata(META_PROJECT_UPGRADE_TOOL, META_RESAVE_SCENES, Vector<String>());
-		EditorProgress ep("uid_upgrade_resave", TTR("Updating Project Scenes"), paths.size());
+		EditorProgress ep("uid_upgrade_resave", TTR("Updating Project Scenes"), static_cast<int>(paths.size()));
 
 		int step = 0;
 		for (const String &file_path : paths) {
@@ -136,7 +136,7 @@ void ProjectUpgradeTool::finish_upgrade() {
 
 	{
 		paths = EditorSettings::get_singleton()->get_project_metadata(META_PROJECT_UPGRADE_TOOL, META_RESAVE_RESOURCES, Vector<String>());
-		EditorProgress ep("uid_upgrade_resave", TTR("Updating Project Resources"), paths.size());
+		EditorProgress ep("uid_upgrade_resave", TTR("Updating Project Resources"), static_cast<int>(paths.size()));
 
 		int step = 0;
 		for (const String &file_path : paths) {
