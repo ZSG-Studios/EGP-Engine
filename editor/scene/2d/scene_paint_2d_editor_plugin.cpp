@@ -208,7 +208,7 @@ void ScenePaint2DEditor::_draw_overlay() {
 						Math::round((mouse_local.y - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y);
 			}
 			final_local = (paint_mode != PAINT_MODE_FREE)
-					? (paint_mode == PAINT_MODE_SNAP_GRID ? snapped_local : (snapped_local + grid_step / 2.0))
+					? (paint_mode == PAINT_MODE_SNAP_GRID ? snapped_local : (snapped_local + Vector2(grid_step) / real_t(2.0)))
 					: mouse_local;
 		}
 		instance_container->set_position(xform.xform(final_local));
@@ -363,7 +363,7 @@ void ScenePaint2DEditor::_add_node_at_pos() {
 
 	Node *scene = EditorNode::get_singleton()->get_edited_scene();
 	if (paint_mode != PAINT_MODE_FREE) {
-		Vector2 offset = node->get_global_transform().basis_xform(grid_step / 2.0);
+		Vector2 offset = node->get_global_transform().basis_xform(Vector2(grid_step) / real_t(2.0));
 		pos = paint_mode == PAINT_MODE_SNAP_GRID ? cell_pos : (cell_pos + offset);
 
 		if (!allow_overlapping) {
@@ -418,7 +418,7 @@ void ScenePaint2DEditor::_remove_node_at_pos() {
 	Vector2 pos = canvas_item_editor->get_canvas_transform().affine_inverse().xform(viewport->get_local_mouse_position());
 
 	if (paint_mode != PAINT_MODE_FREE) {
-		Vector2 offset = node->get_global_transform().basis_xform(grid_step / 2.0);
+		Vector2 offset = node->get_global_transform().basis_xform(Vector2(grid_step) / real_t(2.0));
 		pos = paint_mode == PAINT_MODE_SNAP_GRID ? cell_pos : (cell_pos + offset);
 	}
 

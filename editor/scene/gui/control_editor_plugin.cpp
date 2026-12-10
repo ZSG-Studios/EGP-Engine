@@ -614,7 +614,7 @@ void ControlEditorPresetPicker::_add_row_button(HBoxContainer *p_row, const int 
 	ERR_FAIL_COND(preset_buttons.has(p_preset));
 
 	Button *b = memnew(Button);
-	b->set_custom_minimum_size(Size2i(36, 36) * EDSCALE);
+	b->set_custom_minimum_size(Size2(36, 36) * EDSCALE);
 	b->set_icon_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	b->set_tooltip_text(p_name);
 	b->set_theme_type_variation(SceneStringName(FlatButton));
