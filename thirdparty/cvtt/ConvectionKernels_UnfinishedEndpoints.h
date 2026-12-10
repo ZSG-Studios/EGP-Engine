@@ -36,6 +36,8 @@ namespace cvtt
                     m_offset[ch] = other.m_offset[ch];
             }
 
+            UnfinishedEndpoints& operator=(const UnfinishedEndpoints& other) = default;
+
             void FinishHDRUnsigned(int tweak, int range, MSInt16 *outEP0, MSInt16 *outEP1, ParallelMath::RoundTowardNearestForScope *roundingMode)
             {
                 float tweakFactors[2];

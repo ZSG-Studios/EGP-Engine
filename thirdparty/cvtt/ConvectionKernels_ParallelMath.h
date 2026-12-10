@@ -940,7 +940,7 @@ namespace cvtt
             __m128i packed = _mm_packs_epi32(lo, hi);
 
             UInt15 result;
-            result.m_value = _mm_packs_epi32(lo, hi);
+            result.m_value = packed;
             return result;
         }
 
@@ -952,7 +952,7 @@ namespace cvtt
             __m128i packed = _mm_packs_epi32(lo, hi);
 
             SInt16 result;
-            result.m_value = _mm_packs_epi32(lo, hi);
+            result.m_value = packed;
             return result;
         }
 
@@ -1011,8 +1011,6 @@ namespace cvtt
 
         static Float TwosCLHalfToFloat(const SInt16 &v)
         {
-            __m128i absV = _mm_add_epi16(_mm_xor_si128(v.m_value, _mm_srai_epi16(v.m_value, 15)), _mm_srli_epi16(v.m_value, 15));
-
             __m128i signBits = _mm_and_si128(v.m_value, _mm_set1_epi16(-32768));
             __m128i mantissa = _mm_and_si128(v.m_value, _mm_set1_epi16(0x03ff));
             __m128i exponent = _mm_and_si128(v.m_value, _mm_set1_epi16(0x7c00));

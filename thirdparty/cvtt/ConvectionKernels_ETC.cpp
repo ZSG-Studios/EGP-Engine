@@ -163,7 +163,6 @@ void cvtt::Internal::ETCComputer::TestHalfBlockPunchthrough(MFloat &outError, MU
     MFloat totalError = ParallelMath::MakeFloatZero();
 
     MUInt15 u15_255 = ParallelMath::MakeUInt15(255);
-    MSInt16 s16_zero = ParallelMath::MakeSInt16(0);
 
     MUInt15 unquantizedModified[3][3];
     for (int ch = 0; ch < 3; ch++)
@@ -309,13 +308,10 @@ void cvtt::Internal::ETCComputer::FindBestDifferentialCombination(int flip, int 
                     std::sort<uint16_t*, const SortPredicate&>(drs.attemptSortIndexes[sector], drs.attemptSortIndexes[sector] + numSortIndexes[sector], sp);
                 }
 
-                int scannedElements = 0;
                 for (unsigned int i = 0; i < numSortIndexes[0]; i++)
                 {
                     unsigned int attemptIndex0 = drs.attemptSortIndexes[0][i];
                     float error0 = ParallelMath::Extract(drs.diffErrors[0][attemptIndex0], block);
-
-                    scannedElements++;
 
                     if (error0 >= blockBestTotalError)
                         break;
@@ -330,8 +326,6 @@ void cvtt::Internal::ETCComputer::FindBestDifferentialCombination(int flip, int 
                     {
                         unsigned int attemptIndex1 = drs.attemptSortIndexes[1][j];
                         float error1 = ParallelMath::Extract(drs.diffErrors[1][attemptIndex1], block);
-
-                        scannedElements++;
 
                         if (error1 >= maxError1)
                             break;
@@ -386,8 +380,6 @@ bool cvtt::Internal::ETCComputer::ETCDifferentialIsLegalForChannelScalar(const u
 
 bool cvtt::Internal::ETCComputer::ETCDifferentialIsLegalScalar(const uint16_t &a, const uint16_t &b)
 {
-    MUInt15 mask = ParallelMath::MakeUInt15(31);
-
     return ETCDifferentialIsLegalForChannelScalar((a >> 10), (b >> 10))
         & ETCDifferentialIsLegalForChannelScalar((a >> 5) & 31, (b >> 5) & 31)
         & ETCDifferentialIsLegalForChannelScalar(a & 31, b & 31);
@@ -598,9 +590,9 @@ void cvtt::Internal::ETCComputer::EncodeTMode(uint8_t *outputBuffer, MFloat &bes
                 MUInt15 pixelBestSelector = ParallelMath::MakeUInt15(0);
                 for (int i = 0; i < 3; i++)
                 {
-                    MFloat error = isUniform ? ComputeErrorUniform(lineColors[i], pixels[px]) : ComputeErrorWeighted(lineColors[i], preWeightedPixels[px], options);
-                    ParallelMath::FloatCompFlag errorBetter = ParallelMath::Less(error, pixelError);
-                    pixelError = ParallelMath::Min(error, pixelError);
+                    MFloat lineError = isUniform ? ComputeErrorUniform(lineColors[i], pixels[px]) : ComputeErrorWeighted(lineColors[i], preWeightedPixels[px], options);
+                    ParallelMath::FloatCompFlag errorBetter = ParallelMath::Less(lineError, pixelError);
+                    pixelError = ParallelMath::Min(lineError, pixelError);
                     pixelBestSelector = ParallelMath::Select(ParallelMath::FloatFlagToInt16(errorBetter), ParallelMath::MakeUInt15(i + 1), pixelBestSelector);
                 }
 
@@ -625,9 +617,6 @@ void cvtt::Internal::ETCComputer::EncodeTMode(uint8_t *outputBuffer, MFloat &bes
     {
         if (ParallelMath::Extract(bestIsThisMode, block))
         {
-            uint32_t lowBits = 0;
-            uint32_t highBits = 0;
-
             uint16_t blockBestLineColor = ParallelMath::Extract(bestLineColor, block);
             ParallelMath::ScalarUInt16 blockIsolatedAverageQuantized[3];
 
@@ -684,8 +673,6 @@ void cvtt::Internal::ETCComputer::EncodeHMode(uint8_t *outputBuffer, MFloat &bes
 
     for (int table = 0; table < 8; table++)
     {
-        MUInt15 numUniqueColors = zero15;
-
         int modifier = cvtt::Tables::ETC1::g_thModifierTable[table];
 
         for (int sector = 0; sector < 2; sector++)
@@ -1007,9 +994,7 @@ void cvtt::Internal::ETCComputer::EncodeVirtualTModePunchthrough(uint8_t *output
     MSInt32 bestSelectors = ParallelMath::MakeSInt32(0);
     MUInt15 bestTable = ParallelMath::MakeUInt15(0);
     MUInt15 bestLineColor = ParallelMath::MakeUInt15(0);
-    MUInt15 bestIsolatedColor = ParallelMath::MakeUInt15(0);
     MUInt15 bestHModeColor2 = ParallelMath::MakeUInt15(0);
-    ParallelMath::Int16CompFlag bestUseHMode = ParallelMath::MakeBoolInt16(false);
 
     MSInt16 maxLine = ParallelMath::LosslessCast<MSInt16>::Cast(numPixelsLine);
     MSInt16 minLine = ParallelMath::MakeSInt16(0) - maxLine;
@@ -1218,9 +1203,6 @@ void cvtt::Internal::ETCComputer::EncodeVirtualTModePunchthrough(uint8_t *output
     {
         if (ParallelMath::Extract(bestIsThisMode, block))
         {
-            uint32_t lowBits = 0;
-            uint32_t highBits = 0;
-
             uint16_t blockBestLineColor = ParallelMath::Extract(bestLineColor, block);
             ParallelMath::ScalarUInt16 blockIsolatedAverageQuantized[3];
 
@@ -1244,10 +1226,10 @@ void cvtt::Internal::ETCComputer::EncodeVirtualTModePunchthrough(uint8_t *output
                 // Remap selectors
                 ParallelMath::ScalarUInt16 signBits = 0;
                 ParallelMath::ScalarUInt16 sectorBits = 0;
-                int32_t blockBestSelectors = ParallelMath::Extract(bestSelectors, block);
+                int32_t hModeSelectors = ParallelMath::Extract(bestSelectors, block);
                 for (int px = 0; px < 16; px++)
                 {
-                    int32_t selector = (blockBestSelectors >> (px * 2)) & 3;
+                    int32_t selector = (hModeSelectors >> (px * 2)) & 3;
                     sectorBits |= (selectorRemapSector[selector] << px);
                     signBits |= (selectorRemapSign[selector] << px);
                 }
@@ -1454,8 +1436,6 @@ void cvtt::Internal::ETCComputer::EncodePlanar(uint8_t *outputBuffer, MFloat &be
 
             MSInt16 hMinusO = ParallelMath::LosslessCast<MSInt16>::Cast(dH) - ParallelMath::LosslessCast<MSInt16>::Cast(dO);
             MSInt16 vMinusO = ParallelMath::LosslessCast<MSInt16>::Cast(dV) - ParallelMath::LosslessCast<MSInt16>::Cast(dO);
-
-            MFloat error = ParallelMath::MakeFloatZero();
 
             MSInt16 addend = ParallelMath::LosslessCast<MSInt16>::Cast(dO << 2) + 2;
 
@@ -1936,7 +1916,6 @@ void cvtt::Internal::ETCComputer::CompressETC2AlphaBlockInternal(uint8_t *output
 
             MSInt16 vminOffset = ParallelMath::MakeSInt16(minOffset);
             MUInt15 vmaxOffset = ParallelMath::MakeUInt15(maxOffset);
-            MUInt15 voffsetSpan = ParallelMath::MakeUInt15(offsetSpan);
 
             MUInt15 minMultiplier = ParallelMath::MakeUInt15(0);
             for (int block = 0; block < ParallelMath::ParallelSize; block++)
@@ -2234,8 +2213,6 @@ void cvtt::Internal::ETCComputer::ResolveHalfBlockFakeBT709RoundingAccurate(MUIn
 void cvtt::Internal::ETCComputer::ResolveHalfBlockFakeBT709RoundingFast(MUInt15 quantized[3], const MUInt15 sectorCumulative[3], bool isDifferential)
 {
     // sectorCumulative range is 0..2040 (11 bits)
-    MUInt15 roundingOffset = ParallelMath::MakeUInt15(0);
-
     MUInt15 rOffset;
     MUInt15 gOffset;
     MUInt15 bOffset;
@@ -2594,7 +2571,6 @@ void cvtt::Internal::ETCComputer::EmitETC1Block(uint8_t *outputBuffer, int block
 
     const uint8_t modifierCodes[4] = { 3, 2, 0, 1 };
 
-    uint8_t unpackedSelectors[16];
     uint8_t unpackedSelectorCodes[16];
     for (int sector = 0; sector < 2; sector++)
     {
@@ -2604,13 +2580,11 @@ void cvtt::Internal::ETCComputer::EmitETC1Block(uint8_t *outputBuffer, int block
         {
             int selector = (blockSectorBestSelectors >> (2 * px)) & 3;
             unpackedSelectorCodes[g_flipTables[blockBestFlip][sector][px]] = modifierCodes[selector];
-            unpackedSelectors[g_flipTables[blockBestFlip][sector][px]] = selector;
         }
     }
 
     const int pixelSelectorOrder[16] = { 0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15 };
 
-    int lowBitOffset = 0;
     for (int sb = 0; sb < 2; sb++)
         for (int px = 0; px < 16; px++)
             lowBits |= ((unpackedSelectorCodes[pixelSelectorOrder[px]] >> sb) & 1) << (px + sb * 16);
@@ -2623,8 +2597,6 @@ void cvtt::Internal::ETCComputer::EmitETC1Block(uint8_t *outputBuffer, int block
 
 void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalError, uint8_t *outputBuffer, const MUInt15 pixels[16][3], const MFloat preWeightedPixels[16][3], DifferentialResolveStorage &drs, const Options &options, bool punchthrough)
 {
-	int numTries = 0;
-
     MUInt15 zeroU15 = ParallelMath::MakeUInt15(0);
     MUInt16 zeroU16 = ParallelMath::MakeUInt16(0);
 
@@ -2794,8 +2766,8 @@ void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalErr
 					{
 						MFloat error = ParallelMath::MakeFloatZero();
 						MUInt16 selectors = ParallelMath::MakeUInt16(0);
-                        MUInt15 quantized = possibleColors[i];
-						TestHalfBlock(error, selectors, quantized, sectorPixels[flip][sector], sectorPreWeightedPixels[flip][sector], modifierTables[table], d == 1, options);
+                        MUInt15 candidateColor = possibleColors[i];
+						TestHalfBlock(error, selectors, candidateColor, sectorPixels[flip][sector], sectorPreWeightedPixels[flip][sector], modifierTables[table], d == 1, options);
 
 						if (d == 0)
 						{
@@ -2804,7 +2776,7 @@ void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalErr
 							{
 								bestIndError[sector] = ParallelMath::Min(error, bestIndError[sector]);
 								ParallelMath::ConditionalSet(bestIndSelectors[sector], errorBetter, selectors);
-                                ParallelMath::ConditionalSet(bestIndColors[sector], errorBetter, quantized);
+                                ParallelMath::ConditionalSet(bestIndColors[sector], errorBetter, candidateColor);
                                 ParallelMath::ConditionalSet(bestIndTable[sector], errorBetter, ParallelMath::MakeUInt15(table));
 							}
 						}
@@ -2821,7 +2793,7 @@ void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalErr
 
                                 ParallelMath::PutFloat(drs.diffErrors[sector][storageIndex], block, ParallelMath::Extract(error, block));
                                 ParallelMath::PutUInt16(drs.diffSelectors[sector][storageIndex], block, ParallelMath::Extract(selectors, block));
-                                ParallelMath::PutUInt15(drs.diffColors[sector][storageIndex], block, ParallelMath::Extract(quantized, block));
+                                ParallelMath::PutUInt15(drs.diffColors[sector][storageIndex], block, ParallelMath::Extract(candidateColor, block));
                                 ParallelMath::PutUInt15(drs.diffTables[sector][storageIndex], block, table);
                             }
 						}
@@ -2861,9 +2833,6 @@ void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalErr
         if (!ParallelMath::Extract(bestIsThisMode, block))
             continue;
 
-        uint32_t highBits = 0;
-        uint32_t lowBits = 0;
-
         int blockBestFlip = ParallelMath::Extract(bestFlip, block);
         int blockBestD = ParallelMath::Extract(bestD, block);
         int blockBestTables[2] = { ParallelMath::Extract(bestTables[0], block), ParallelMath::Extract(bestTables[1], block) };
@@ -2884,8 +2853,6 @@ void cvtt::Internal::ETCComputer::CompressETC1BlockInternal(MFloat &bestTotalErr
 
 void cvtt::Internal::ETCComputer::CompressETC1PunchthroughBlockInternal(MFloat &bestTotalError, uint8_t *outputBuffer, const MUInt15 pixels[16][3], const MFloat preWeightedPixels[16][3], const ParallelMath::Int16CompFlag isTransparent[16], DifferentialResolveStorage &drs, const Options &options)
 {
-	int numTries = 0;
-
     MUInt15 zeroU15 = ParallelMath::MakeUInt15(0);
     MUInt16 zeroU16 = ParallelMath::MakeUInt16(0);
 
@@ -2935,8 +2902,6 @@ void cvtt::Internal::ETCComputer::CompressETC1PunchthroughBlockInternal(MFloat &
 		ParallelMath::MakeUInt15(183),
 	};
 
-    bool isFakeBT709 = ((options.flags & cvtt::Flags::ETC_UseFakeBT709) != 0);
-
     const int maxSectorCumulativeOffsets = 17;
 
 	for (int flip = 0; flip < 2; flip++)
@@ -2947,7 +2912,7 @@ void cvtt::Internal::ETCComputer::CompressETC1PunchthroughBlockInternal(MFloat &
             for (int px = 0; px < 8; px++)
                 canIgnoreSector[sector] = canIgnoreSector[sector] & sectorTransparent[flip][sector][px];
 
-		drs.diffNumAttempts[0] = drs.diffNumAttempts[1] = zeroU15;
+        drs.diffNumAttempts[0] = drs.diffNumAttempts[1] = zeroU15;
 
 		for (int sector = 0; sector < 2; sector++)
 		{
@@ -3032,8 +2997,8 @@ void cvtt::Internal::ETCComputer::CompressETC1PunchthroughBlockInternal(MFloat &
 				{
 					MFloat error = ParallelMath::MakeFloatZero();
 					MUInt16 selectors = ParallelMath::MakeUInt16(0);
-                    MUInt15 quantized = possibleColors[i];
-					TestHalfBlockPunchthrough(error, selectors, quantized, sectorPixels[flip][sector], sectorPreWeightedPixels[flip][sector], sectorTransparent[flip][sector], modifiers[table], options);
+                    MUInt15 candidateColor = possibleColors[i];
+					TestHalfBlockPunchthrough(error, selectors, candidateColor, sectorPixels[flip][sector], sectorPreWeightedPixels[flip][sector], sectorTransparent[flip][sector], modifiers[table], options);
 
                     ParallelMath::Int16CompFlag isInBounds = ParallelMath::Less(ParallelMath::MakeUInt15(i), numUniqueColors);
 
@@ -3046,7 +3011,7 @@ void cvtt::Internal::ETCComputer::CompressETC1PunchthroughBlockInternal(MFloat &
 
                         ParallelMath::PutFloat(drs.diffErrors[sector][storageIndex], block, ParallelMath::Extract(error, block));
                         ParallelMath::PutUInt16(drs.diffSelectors[sector][storageIndex], block, ParallelMath::Extract(selectors, block));
-                        ParallelMath::PutUInt15(drs.diffColors[sector][storageIndex], block, ParallelMath::Extract(quantized, block));
+                        ParallelMath::PutUInt15(drs.diffColors[sector][storageIndex], block, ParallelMath::Extract(candidateColor, block));
                         ParallelMath::PutUInt15(drs.diffTables[sector][storageIndex], block, table);
                     }
                 }

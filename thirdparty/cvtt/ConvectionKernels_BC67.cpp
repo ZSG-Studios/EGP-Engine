@@ -1161,7 +1161,6 @@ void cvtt::Internal::BC7Computer::TrySingleColorRGBAMultiTable(uint32_t flags, c
 
     // Depending on the target index and parity bits, there are multiple valid solid colors.
     // We want to find the one closest to the actual average.
-    MFloat epsAverageDiff = ParallelMath::MakeFloat(FLT_MAX);
     for (int t = 0; t < numTables; t++)
     {
         const cvtt::Tables::BC7SC::Table& table = *(tables[t]);
@@ -1352,34 +1351,6 @@ void cvtt::Internal::BC7Computer::TrySinglePlane(uint32_t flags, const MUInt15 p
 
         if (mode == 7 && !allowMode7)
             continue;
-
-        uint64_t partitionEnabledBits = 0;
-        switch (mode)
-        {
-        case 0:
-            partitionEnabledBits = encodingPlan.mode0PartitionEnabled;
-            break;
-        case 1:
-            partitionEnabledBits = encodingPlan.mode1PartitionEnabled;
-            break;
-        case 2:
-            partitionEnabledBits = encodingPlan.mode2PartitionEnabled;
-            break;
-        case 3:
-            partitionEnabledBits = encodingPlan.mode3PartitionEnabled;
-            break;
-        case 6:
-            partitionEnabledBits = encodingPlan.mode6Enabled ? 1 : 0;
-            break;
-        case 7:
-            if (anyBlockHasAlpha)
-                partitionEnabledBits = encodingPlan.mode7RGBAPartitionEnabled;
-            else
-                partitionEnabledBits = encodingPlan.mode7RGBPartitionEnabled;
-            break;
-        default:
-            break;
-        }
 
         bool isRGB = (mode < 4);
 
@@ -1642,7 +1613,7 @@ void cvtt::Internal::BC7Computer::TrySinglePlane(uint32_t flags, const MUInt15 p
                 {
                     int px = BC7Data::g_fragments[shapeStart + pxi];
                     for (int ch = 0; ch < 4; ch++)
-                        total[ch] = total[ch] + pixels[pxi][ch];
+                        total[ch] = total[ch] + pixels[px][ch];
                 }
 
                 MFloat rcpShapeLength = ParallelMath::MakeFloat(1.0f / static_cast<float>(shapeLength));
@@ -1790,9 +1761,9 @@ void cvtt::Internal::BC7Computer::TrySinglePlane(uint32_t flags, const MUInt15 p
             break;
         case 7:
             if (anyBlockHasAlpha)
-                partitionEnabledBits = encodingPlan.mode7RGBAPartitionEnabled;
+                partitionsEnabledBits = encodingPlan.mode7RGBAPartitionEnabled;
             else
-                partitionEnabledBits = encodingPlan.mode7RGBPartitionEnabled;
+                partitionsEnabledBits = encodingPlan.mode7RGBPartitionEnabled;
             break;
         default:
             break;
@@ -1913,7 +1884,6 @@ void cvtt::Internal::BC7Computer::TryDualPlane(uint32_t flags, const MUInt15 pix
 
             float rotatedRGBWeights[3] = { channelWeights[redChannel], channelWeights[greenChannel], channelWeights[blueChannel] };
             float rotatedRGBWeightsSq[3] = { channelWeightsSq[redChannel], channelWeightsSq[greenChannel], channelWeightsSq[blueChannel] };
-            float rotatedAlphaWeight[1] = { channelWeights[alphaChannel] };
             float rotatedAlphaWeightSq[1] = { channelWeightsSq[alphaChannel] };
 
             float uniformWeight[1] = { 1.0f };   // Since the alpha channel is independent, there's no need to bother with weights when doing refinement or selection, only error
@@ -2210,7 +2180,6 @@ void cvtt::Internal::BC7Computer::Pack(uint32_t flags, const PixelBlockU8* input
 
         const BC7Data::BC7ModeInfo& modeInfo = BC7Data::g_modes[mode];
 
-        ParallelMath::ScalarUInt16 indexes[16];
         ParallelMath::ScalarUInt16 indexes2[16];
         ParallelMath::ScalarUInt16 endPoints[3][2][4];
 
@@ -2576,8 +2545,6 @@ void cvtt::Internal::BC7Computer::UnpackOne(PixelBlockU8 &output, const uint8_t*
     {
         int rgbWeight = 0;
         int alphaWeight = 0;
-
-        int rgbIndex = indexes[px];
 
         rgbWeight = rgbWeights[indexes[px]];
 
@@ -3135,7 +3102,7 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
                         ParallelMath::Int16CompFlag needsCommit = ParallelMath::FloatFlagToInt16(errorBetter);
 
                         // Figure out if this is encodable
-                        for (int mode = 0; mode < BC7Data::g_numHDRModes; mode++)
+                        for (size_t mode = 0; mode < BC7Data::g_numHDRModes; mode++)
                         {
                             const BC7Data::BC6HModeInfo &modeInfo = BC7Data::g_hdrModes[mode];
 
@@ -3209,9 +3176,6 @@ void cvtt::Internal::BC6HComputer::Pack(uint32_t flags, const PixelBlockF16* inp
                     eps[subset][epi][ch] = ParallelMath::Extract(bestEndPoints[subset][epi][ch], block);
             }
         }
-
-        for (int px = 0; px < 16; px++)
-            indexes[px] = ParallelMath::Extract(bestIndexes[px], block);
 
         uint16_t modeID = modeInfo.m_modeID;
 
@@ -3311,7 +3275,7 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
     }
 
     int mode = -1;
-    for (int possibleMode = 0; possibleMode < BC7Data::g_numHDRModes; possibleMode++)
+    for (int possibleMode = 0; possibleMode < static_cast<int>(BC7Data::g_numHDRModes); possibleMode++)
     {
         if (BC7Data::g_hdrModes[possibleMode].m_modeID == modeBits)
         {
@@ -3393,8 +3357,6 @@ void cvtt::Internal::BC6HComputer::UnpackOne(PixelBlockF16 &output, const uint8_
 
         (*pCodedValue) |= pv.Unpack(1) << desc[i].m_uBit;
     }
-
-    uint16_t modeID = modeInfo.m_modeID;
 
     int fixupIndex1 = 0;
     int indexBits = 4;
@@ -3579,7 +3541,14 @@ void cvtt::Kernels::ConfigureBC7EncodingPlanFromQuality(BC7EncodingPlan &encodin
     const int prioListSizes[] = { numRGBModes, numRGBAModes };
 
     BC7FineTuningParams ftParams;
-    memset(&ftParams, 0, sizeof(ftParams));
+    memset(ftParams.mode0SP, 0, sizeof(ftParams.mode0SP));
+    memset(ftParams.mode1SP, 0, sizeof(ftParams.mode1SP));
+    memset(ftParams.mode2SP, 0, sizeof(ftParams.mode2SP));
+    memset(ftParams.mode3SP, 0, sizeof(ftParams.mode3SP));
+    memset(ftParams.mode4SP, 0, sizeof(ftParams.mode4SP));
+    memset(ftParams.mode5SP, 0, sizeof(ftParams.mode5SP));
+    ftParams.mode6SP = 0;
+    memset(ftParams.mode7SP, 0, sizeof(ftParams.mode7SP));
 
     for (int listIndex = 0; listIndex < 2; listIndex++)
     {
@@ -3629,7 +3598,21 @@ void cvtt::Kernels::ConfigureBC7EncodingPlanFromQuality(BC7EncodingPlan &encodin
 // Generates a BC7 encoding plan from fine-tuning parameters.
 bool cvtt::Kernels::ConfigureBC7EncodingPlanFromFineTuningParams(BC7EncodingPlan &encodingPlan, const BC7FineTuningParams &params)
 {
-    memset(&encodingPlan, 0, sizeof(encodingPlan));
+    encodingPlan.mode1PartitionEnabled = 0;
+    encodingPlan.mode2PartitionEnabled = 0;
+    encodingPlan.mode3PartitionEnabled = 0;
+    encodingPlan.mode0PartitionEnabled = 0;
+    encodingPlan.mode7RGBAPartitionEnabled = 0;
+    encodingPlan.mode7RGBPartitionEnabled = 0;
+    memset(encodingPlan.mode4SP, 0, sizeof(encodingPlan.mode4SP));
+    memset(encodingPlan.mode5SP, 0, sizeof(encodingPlan.mode5SP));
+    encodingPlan.mode6Enabled = false;
+    memset(encodingPlan.seedPointsForShapeRGB, 0, sizeof(encodingPlan.seedPointsForShapeRGB));
+    memset(encodingPlan.seedPointsForShapeRGBA, 0, sizeof(encodingPlan.seedPointsForShapeRGBA));
+    memset(encodingPlan.rgbaShapeList, 0, sizeof(encodingPlan.rgbaShapeList));
+    encodingPlan.rgbaNumShapesToEvaluate = 0;
+    memset(encodingPlan.rgbShapeList, 0, sizeof(encodingPlan.rgbShapeList));
+    encodingPlan.rgbNumShapesToEvaluate = 0;
 
     // Mode 0
     for (int partition = 0; partition < 16; partition++)
