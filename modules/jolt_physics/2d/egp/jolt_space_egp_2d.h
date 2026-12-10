@@ -89,6 +89,6 @@ public:
 	bool should_defer_free(bool p_server_busy) const;
 	void defer_free(const RID &p_rid);
 
-	// The waiting frees, in the order they were asked for, and empties the queue.
+	// The waiting frees, newest RID first and each once, and empties the queue.
 	LocalVector<RID> take_deferred_frees();
 };

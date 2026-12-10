@@ -158,5 +158,18 @@ LocalVector<RID> JoltSpaceEgp2D::take_deferred_frees() {
 	MutexLock lock(deferred_frees_mutex);
 	LocalVector<RID> frees = deferred_frees;
 	deferred_frees.clear();
-	return frees;
+
+	// Newest RID first, whatever order the threads asked in, so the result is the same on every run. Newest first frees
+	// bodies before the shapes and spaces they use, as code that frees them directly does. A RID asked for twice is
+	// freed once.
+	frees.sort();
+	LocalVector<RID> unique;
+	unique.reserve(frees.size());
+	for (uint32_t i = frees.size(); i > 0; i--) {
+		const RID &rid = frees[i - 1];
+		if (unique.is_empty() || unique[unique.size() - 1] != rid) {
+			unique.push_back(rid);
+		}
+	}
+	return unique;
 }
