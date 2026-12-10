@@ -225,13 +225,13 @@ public:
 	int64_t create_process(const String &p_path, const Vector<String> &p_arguments, bool p_open_console = false);
 	int64_t create_instance(const Vector<String> &p_arguments);
 	Error open_with_program(const String &p_program_path, const Vector<String> &p_paths);
-	Error kill(int p_pid);
+	Error kill(int64_t p_pid);
 	Error shell_open(const String &p_uri);
 	Error shell_show_in_file_manager(const String &p_path, bool p_open_folder = true);
 
-	bool is_process_running(int p_pid) const;
-	int get_process_exit_code(int p_pid) const;
-	int get_process_id() const;
+	bool is_process_running(int64_t p_pid) const;
+	int get_process_exit_code(int64_t p_pid) const;
+	int64_t get_process_id() const;
 
 	void set_restart_on_exit(bool p_restart, const Vector<String> &p_restart_arguments = Vector<String>());
 	bool is_restart_on_exit_set() const;

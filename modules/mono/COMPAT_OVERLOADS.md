@@ -11,13 +11,17 @@ Running the generator with `--verbose` prints one line per overload in the secon
 
 ## Intentional EGP API changes
 
-EGP 0.1.0 is unreleased, so these return types were widened without compatibility bindings; the C# methods return `long` instead of `int`. The engine values never fitted `int`: Windows process IDs are `DWORD`s and the frame counter is `uint64_t`, so the old `int` returns truncated them.
+EGP 0.1.0 is unreleased, so these return and parameter types were widened without compatibility bindings; in C# they are `long` instead of `int`, so a process ID from `OS.CreateProcess` passes straight to `OS.Kill`. The engine values never fitted `int`: process IDs are `ProcessID` (`int64_t`; Windows process IDs are `DWORD`s) and the frame counter is `uint64_t`, so the old `int` types truncated them.
 
-| Method | Godot return type | EGP return type |
+| Method | Godot type | EGP type |
 |---|---|---|
-| `OS.create_instance` | `int` (int32) | `int64_t` (ProcessID) |
-| `OS.create_process` | `int` (int32) | `int64_t` (ProcessID) |
-| `Engine.get_frames_drawn` | `int` (int32) | `int64_t` |
+| `OS.create_instance` | returns `int` (int32) | returns `int64_t` (ProcessID) |
+| `OS.create_process` | returns `int` (int32) | returns `int64_t` (ProcessID) |
+| `OS.get_process_id` | returns `int` (int32) | returns `int64_t` (ProcessID) |
+| `OS.kill` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID) |
+| `OS.is_process_running` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID) |
+| `OS.get_process_exit_code` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID); the exit code stays `int` |
+| `Engine.get_frames_drawn` | returns `int` (int32) | returns `int64_t` |
 
 ## Not offered: return type differs
 

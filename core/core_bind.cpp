@@ -468,19 +468,19 @@ int64_t OS::create_process(const String &p_path, const Vector<String> &p_argumen
 	return pid;
 }
 
-Error OS::kill(int p_pid) {
+Error OS::kill(int64_t p_pid) {
 	return ::OS::get_singleton()->kill(p_pid);
 }
 
-bool OS::is_process_running(int p_pid) const {
+bool OS::is_process_running(int64_t p_pid) const {
 	return ::OS::get_singleton()->is_process_running(p_pid);
 }
 
-int OS::get_process_exit_code(int p_pid) const {
+int OS::get_process_exit_code(int64_t p_pid) const {
 	return ::OS::get_singleton()->get_process_exit_code(p_pid);
 }
 
-int OS::get_process_id() const {
+int64_t OS::get_process_id() const {
 	return ::OS::get_singleton()->get_process_id();
 }
 
