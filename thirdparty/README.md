@@ -728,7 +728,7 @@ Files extracted from the upstream source:
 Patches:
 
 - `0001-godot-seek.patch` ([GH-10428](https://github.com/godotengine/godot/pull/10428))
-- `0002-seek-sign-compare.patch` (EGP: GCC warning set, see the commit)
+- `0002-seek-sign-compare.patch` (EGP: GCC warning set; behaviour change: `unzSeekCurrentFile` rejects a negative position with `UNZ_PARAMERROR`)
 
 
 ## misc
@@ -1091,7 +1091,7 @@ Patches:
 
 - `0001-external-zlib.patch` ([GH-55115](https://github.com/godotengine/godot/pull/55115))
 - `0002-fix-multipart-header-stale-size.patch` ([GH-124638](https://github.com/godotengine/godot/pull/124638))
-- `0003-unused-functions-and-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0003-unused-functions-and-parameters.patch` (EGP: GCC warning set; removes the uncalled `EXRChannelInfo` overloads of `CompressPxr24`/`CompressB44` and `AddIntAttribute`)
 
 
 ## ufbx
