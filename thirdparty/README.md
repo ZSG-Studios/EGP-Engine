@@ -659,7 +659,7 @@ Patches:
 - `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0003-granule-trim-int64.patch` (EGP: real bug found by MSVC /W4, see the commit)
-- `0004-fseek-64-bit-on-windows.patch` (EGP: real bug found by MSVC /W4, see the commit)
+- `0004-fseek-64-bit-on-windows.patch` (EGP: real bug found by MSVC /W4: 64-bit seeks in the stdio callbacks on Windows. Files over 2 GB still do not open through ov_open/ov_fopen there, because the public tell_func returns long. EGP does not use vorbisfile)
 - `0005-refuse-oversized-comment.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0006-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 
