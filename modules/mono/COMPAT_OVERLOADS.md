@@ -34,7 +34,6 @@ Running the generator with `--verbose` prints one line per overload in the secon
 | `FileAccess.store_real` | `void` | `bool` |
 | `FileAccess.store_string` | `void` | `bool` |
 | `FileAccess.store_var` | `void` | `bool` |
-| `GLTFAccessor.get_accessor_type` | `GLTFAccessor::GLTFAccessorType` | `GLTFAccessorType` |
 | `GLTFAccessor.get_byte_offset` | `int` | `int64_t` |
 | `GLTFAccessor.get_component_type` | `int` | `GLTFComponentType` |
 | `GLTFAccessor.get_count` | `int` | `int64_t` |
@@ -47,22 +46,6 @@ Running the generator with `--verbose` prints one line per overload in the secon
 | `GLTFBufferView.get_byte_length` | `int` | `int64_t` |
 | `GLTFBufferView.get_byte_offset` | `int` | `int64_t` |
 | `GLTFBufferView.get_byte_stride` | `int` | `int64_t` |
-| `GLTFState.get_accessors` | `TypedArray<GLTFAccessor>` | `const Vector<Ref<GLTFAccessor>> &` |
-| `GLTFState.get_animations` | `TypedArray<GLTFAnimation>` | `const Vector<Ref<GLTFAnimation>> &` |
-| `GLTFState.get_buffer_views` | `TypedArray<GLTFBufferView>` | `const Vector<Ref<GLTFBufferView>> &` |
-| `GLTFState.get_buffers` | `TypedArray<PackedByteArray>` | `const Vector<PackedByteArray> &` |
-| `GLTFState.get_cameras` | `TypedArray<GLTFCamera>` | `const Vector<Ref<GLTFCamera>> &` |
-| `GLTFState.get_images` | `TypedArray<Texture2D>` | `const Vector<Ref<Texture2D>> &` |
-| `GLTFState.get_lights` | `TypedArray<GLTFLight>` | `const Vector<Ref<GLTFLight>> &` |
-| `GLTFState.get_materials` | `TypedArray<Material>` | `const Vector<Ref<Material>> &` |
-| `GLTFState.get_meshes` | `TypedArray<GLTFMesh>` | `const Vector<Ref<GLTFMesh>> &` |
-| `GLTFState.get_nodes` | `TypedArray<GLTFNode>` | `const Vector<Ref<GLTFNode>> &` |
-| `GLTFState.get_skeletons` | `TypedArray<GLTFSkeleton>` | `const Vector<Ref<GLTFSkeleton>> &` |
-| `GLTFState.get_skins` | `TypedArray<GLTFSkin>` | `const Vector<Ref<GLTFSkin>> &` |
-| `GLTFState.get_texture_samplers` | `TypedArray<GLTFTextureSampler>` | `const Vector<Ref<GLTFTextureSampler>> &` |
-| `GLTFState.get_textures` | `TypedArray<GLTFTexture>` | `const Vector<Ref<GLTFTexture>> &` |
-| `GLTFState.get_unique_animation_names` | `TypedArray<String>` | `const HashSet<String> &` |
-| `GLTFState.get_unique_names` | `TypedArray<String>` | `const HashSet<String> &` |
 | `OptimizedTranslation.generate` | `void` | `bool` |
 | `Shader.get_default_texture_parameter` | `Ref<Texture2D>` | `Ref<Texture>` |
 | `Skeleton3D.add_bone` | `void` | `int` |
