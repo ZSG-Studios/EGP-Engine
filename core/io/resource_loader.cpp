@@ -662,7 +662,7 @@ void ResourceLoader::_run_load_task(void *p_userdata) {
 		thread_waiting_on[thread_index] = thread_waiting_on_backup;
 	}
 
-	for (int tid : yielders) {
+	for (WorkerThreadPool::TaskID tid : yielders) {
 		// Thundering herd, but not really an issue in practice. The
 		// number of threads in the WorkerThreadPool is bound and
 		// low.
@@ -1590,7 +1590,7 @@ void ResourceLoader::clear_thread_load_tasks() {
 
 	while (true) {
 		bool none_running = true;
-		for (int tid : yielders) {
+		for (WorkerThreadPool::TaskID tid : yielders) {
 			WorkerThreadPool::get_singleton()->notify_yield_over(tid);
 		}
 		if (thread_load_tasks.size()) {
@@ -1788,7 +1788,7 @@ thread_local SafeBinaryMutex<ResourceLoader::BINARY_MUTEX_TAG>::TLSData SafeBina
 SafeBinaryMutex<ResourceLoader::BINARY_MUTEX_TAG> ResourceLoader::thread_load_mutex;
 HashMap<String, ResourceLoader::ThreadLoadTask> ResourceLoader::thread_load_tasks;
 HashMap<int, String> ResourceLoader::thread_waiting_on;
-LocalVector<int> ResourceLoader::yielders;
+LocalVector<WorkerThreadPool::TaskID> ResourceLoader::yielders;
 
 bool ResourceLoader::cleaning_tasks = false;
 

@@ -70,7 +70,7 @@ private:
 	int char_count = 0;
 	int err_count = 0;
 	int warn_count = 0;
-	int last_reset = 0;
+	uint64_t last_reset = 0;
 	bool reload_all_scripts = false;
 	Array script_paths_to_reload;
 
