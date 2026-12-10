@@ -108,8 +108,8 @@ void SpriteFramesEditor::_sheet_preview_draw() {
 	const Size2 draw_frame_size = Size2(_get_frame_size()) * sheet_zoom;
 	const Size2 draw_size = draw_frame_size * frame_count + draw_sep * (frame_count - Size2i(1, 1));
 
-	const Color line_color = Color(1, 1, 1, 0.3);
-	const Color shadow_color = Color(0, 0, 0, 0.3);
+	const Color line_color = Color(1, 1, 1, 0.3f);
+	const Color shadow_color = Color(0, 0, 0, 0.3f);
 
 	// Vertical lines.
 	_draw_shadowed_line(split_sheet_preview, draw_offset, Vector2(0, draw_size.y), Vector2(1, 0), line_color, shadow_color);
@@ -155,8 +155,8 @@ void SpriteFramesEditor::_sheet_preview_draw() {
 
 		const int x = idx % frame_count.x;
 		const int y = idx / frame_count.x;
-		const Point2 pos = draw_offset + Point2(x, y) * (draw_frame_size + draw_sep);
-		split_sheet_preview->draw_rect(Rect2(pos + Size2(5, 5), draw_frame_size - Size2(10, 10)), Color(0, 0, 0, 0.35), true);
+		const Point2 pos = draw_offset + Point2(Vector2i(x, y)) * (draw_frame_size + draw_sep);
+		split_sheet_preview->draw_rect(Rect2(pos + Size2(5, 5), draw_frame_size - Size2(10, 10)), Color(0, 0, 0, 0.35f), true);
 		split_sheet_preview->draw_rect(Rect2(pos, draw_frame_size), Color(0, 0, 0, 1), false);
 		split_sheet_preview->draw_rect(Rect2(pos + Size2(1, 1), draw_frame_size - Size2(2, 2)), Color(0, 0, 0, 1), false);
 		split_sheet_preview->draw_rect(Rect2(pos + Size2(2, 2), draw_frame_size - Size2(4, 4)), accent, false);
@@ -280,8 +280,8 @@ void SpriteFramesEditor::_sheet_scroll_input(const Ref<InputEvent> &p_event) {
 	const Ref<InputEventMouseMotion> mm = p_event;
 	if (mm.is_valid() && mm->get_button_mask().has_flag(MouseButtonMask::MIDDLE)) {
 		const Vector2 dragged = Input::get_singleton()->warp_mouse_motion(mm, split_sheet_scroll->get_global_rect());
-		split_sheet_scroll->set_h_scroll(split_sheet_scroll->get_h_scroll() - dragged.x);
-		split_sheet_scroll->set_v_scroll(split_sheet_scroll->get_v_scroll() - dragged.y);
+		split_sheet_scroll->set_h_scroll(static_cast<int>(split_sheet_scroll->get_h_scroll() - dragged.x));
+		split_sheet_scroll->set_v_scroll(static_cast<int>(split_sheet_scroll->get_v_scroll() - dragged.y));
 	}
 }
 
@@ -300,7 +300,7 @@ void SpriteFramesEditor::_sheet_add_frames() {
 	for (const Pair<int, int> &pair : frames_ordered) {
 		const int idx = pair.second;
 
-		const Point2 frame_coords(idx % frame_count.x, idx / frame_count.x);
+		const Point2 frame_coords = Vector2i(idx % frame_count.x, idx / frame_count.x);
 
 		Ref<AtlasTexture> at;
 		at.instantiate();
@@ -341,10 +341,10 @@ void SpriteFramesEditor::_sheet_zoom_on_position(float p_zoom, const Vector2 &p_
 	const Size2 texture_size = split_sheet_preview->get_texture()->get_size();
 	split_sheet_preview->set_custom_minimum_size(texture_size * sheet_zoom);
 
-	Vector2 offset = Vector2(split_sheet_scroll->get_h_scroll(), split_sheet_scroll->get_v_scroll());
+	Vector2 offset = Vector2(Vector2i(split_sheet_scroll->get_h_scroll(), split_sheet_scroll->get_v_scroll()));
 	offset = (offset + p_position) / old_zoom * sheet_zoom - p_position;
-	split_sheet_scroll->set_h_scroll(offset.x);
-	split_sheet_scroll->set_v_scroll(offset.y);
+	split_sheet_scroll->set_h_scroll(static_cast<int>(offset.x));
+	split_sheet_scroll->set_v_scroll(static_cast<int>(offset.y));
 
 	_sheet_update_zoom_label();
 }
@@ -685,7 +685,7 @@ void SpriteFramesEditor::_prepare_sprite_sheet(const String &p_file) {
 		}
 	}
 
-	split_sheet_dialog->popup_centered_ratio(0.65);
+	split_sheet_dialog->popup_centered_ratio(0.65f);
 }
 
 void SpriteFramesEditor::_notification(int p_what) {
@@ -815,19 +815,19 @@ void SpriteFramesEditor::_file_load_request(const Vector<String> &p_path, int p_
 }
 
 Size2i SpriteFramesEditor::_get_frame_count() const {
-	return Size2i(split_sheet_h->get_value(), split_sheet_v->get_value());
+	return Size2i(static_cast<int32_t>(split_sheet_h->get_value()), static_cast<int32_t>(split_sheet_v->get_value()));
 }
 
 Size2i SpriteFramesEditor::_get_frame_size() const {
-	return Size2i(split_sheet_size_x->get_value(), split_sheet_size_y->get_value());
+	return Size2i(static_cast<int32_t>(split_sheet_size_x->get_value()), static_cast<int32_t>(split_sheet_size_y->get_value()));
 }
 
 Size2i SpriteFramesEditor::_get_offset() const {
-	return Size2i(split_sheet_offset_x->get_value(), split_sheet_offset_y->get_value());
+	return Size2i(static_cast<int32_t>(split_sheet_offset_x->get_value()), static_cast<int32_t>(split_sheet_offset_y->get_value()));
 }
 
 Size2i SpriteFramesEditor::_get_separation() const {
-	return Size2i(split_sheet_sep_x->get_value(), split_sheet_sep_y->get_value());
+	return Size2i(static_cast<int32_t>(split_sheet_sep_x->get_value()), static_cast<int32_t>(split_sheet_sep_y->get_value()));
 }
 
 void SpriteFramesEditor::_load_pressed() {
@@ -985,7 +985,7 @@ void SpriteFramesEditor::_up_pressed() {
 
 	Vector<int> selected_items = frame_list->get_selected_items();
 
-	int nb_selected_items = selected_items.size();
+	int64_t nb_selected_items = selected_items.size();
 	if (nb_selected_items <= 0) {
 		return;
 	}
@@ -1031,7 +1031,7 @@ void SpriteFramesEditor::_down_pressed() {
 
 	Vector<int> selected_items = frame_list->get_selected_items();
 
-	int nb_selected_items = selected_items.size();
+	int64_t nb_selected_items = selected_items.size();
 	if (nb_selected_items <= 0) {
 		return;
 	}
@@ -1077,7 +1077,7 @@ void SpriteFramesEditor::_delete_pressed() {
 
 	Vector<int> selected_items = frame_list->get_selected_items();
 
-	int nb_selected_items = selected_items.size();
+	int64_t nb_selected_items = selected_items.size();
 	if (nb_selected_items <= 0) {
 		return;
 	}
@@ -1469,10 +1469,10 @@ String SpriteFramesEditor::_generate_unique_animation_name(const String &p_base_
 		return p_base_name;
 	}
 
-	int count = 2;
+	int64_t count = 2;
 	String new_name = p_base_name;
 	PackedStringArray split = new_name.split("_");
-	int last_index = split.size() - 1;
+	int64_t last_index = split.size() - 1;
 	if (last_index > 0 && split[last_index].is_valid_int() && split[last_index].to_int() >= 0) {
 		count = split[last_index].to_int();
 		split.remove_at(last_index);
@@ -1595,7 +1595,7 @@ void SpriteFramesEditor::_zoom_in() {
 		thumbnail_zoom *= scale_ratio;
 		int thumbnail_size = (int)(thumbnail_default_size * thumbnail_zoom);
 		frame_list->set_fixed_column_width(thumbnail_size * 3 / 2);
-		frame_list->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+		frame_list->set_fixed_icon_size(Size2i(thumbnail_size, thumbnail_size));
 	}
 }
 
@@ -1608,14 +1608,14 @@ void SpriteFramesEditor::_zoom_out() {
 		thumbnail_zoom /= scale_ratio;
 		int thumbnail_size = (int)(thumbnail_default_size * thumbnail_zoom);
 		frame_list->set_fixed_column_width(thumbnail_size * 3 / 2);
-		frame_list->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+		frame_list->set_fixed_icon_size(Size2i(thumbnail_size, thumbnail_size));
 	}
 }
 
 void SpriteFramesEditor::_zoom_reset() {
 	thumbnail_zoom = MAX(1.0f, EDSCALE);
 	frame_list->set_fixed_column_width(thumbnail_default_size * 3 / 2);
-	frame_list->set_fixed_icon_size(Size2(thumbnail_default_size, thumbnail_default_size));
+	frame_list->set_fixed_icon_size(Size2i(thumbnail_default_size, thumbnail_default_size));
 }
 
 void SpriteFramesEditor::_update_anim_loop_button() {
@@ -2791,7 +2791,7 @@ SpriteFramesEditor::SpriteFramesEditor() {
 
 	// Config scale.
 	scale_ratio = 1.2f;
-	thumbnail_default_size = 96 * MAX(1, EDSCALE);
+	thumbnail_default_size = static_cast<int>(96 * MAX(1.0f, EDSCALE));
 	thumbnail_zoom = MAX(1.0f, EDSCALE);
 	max_thumbnail_zoom = 8.0f * MAX(1.0f, EDSCALE);
 	min_thumbnail_zoom = 0.1f * MAX(1.0f, EDSCALE);
@@ -2803,7 +2803,7 @@ SpriteFramesEditor::SpriteFramesEditor() {
 
 	// Ensure the anim search box is wide enough by default.
 	// Not by setting its minimum size so it can still be shrunk if desired.
-	main_split->set_split_offset(56 * EDSCALE);
+	main_split->set_split_offset(static_cast<int>(56 * EDSCALE));
 }
 
 void SpriteFramesEditorPlugin::edit(Object *p_object) {
@@ -2858,7 +2858,7 @@ Ref<ClipboardAnimation> ClipboardAnimation::from_sprite_frames(const Ref<SpriteF
 	Ref<ClipboardAnimation> clipboard_anim;
 	clipboard_anim.instantiate();
 	clipboard_anim->name = p_anim;
-	clipboard_anim->speed = p_frames->get_animation_speed(p_anim);
+	clipboard_anim->speed = static_cast<float>(p_frames->get_animation_speed(p_anim));
 	clipboard_anim->loop = p_frames->get_animation_loop_mode(p_anim);
 
 	int frame_count = p_frames->get_frame_count(p_anim);

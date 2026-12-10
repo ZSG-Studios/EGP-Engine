@@ -318,5 +318,5 @@ SceneCreateDialog::SceneCreateDialog() {
 	root_name_edit->connect(SceneStringName(text_changed), callable_mp(validation_panel, &EditorValidationPanel::update).unbind(1));
 
 	set_title(TTR("Create New Scene"));
-	set_min_size(Size2i(400 * EDSCALE, 0));
+	set_min_size(Size2i(static_cast<int32_t>(400 * EDSCALE), 0));
 }

@@ -169,10 +169,10 @@ void ThemeEditorPreview::_draw_picker_overlay() {
 		Rect2 highlight_label_rect = highlight_rect;
 		highlight_label_rect.size = theme_cache.preview_picker_font->get_string_size(highlight_name, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size);
 
-		int margin_top = theme_cache.preview_picker_label->get_margin(SIDE_TOP);
-		int margin_left = theme_cache.preview_picker_label->get_margin(SIDE_LEFT);
-		int margin_bottom = theme_cache.preview_picker_label->get_margin(SIDE_BOTTOM);
-		int margin_right = theme_cache.preview_picker_label->get_margin(SIDE_RIGHT);
+		int margin_top = static_cast<int>(theme_cache.preview_picker_label->get_margin(SIDE_TOP));
+		int margin_left = static_cast<int>(theme_cache.preview_picker_label->get_margin(SIDE_LEFT));
+		int margin_bottom = static_cast<int>(theme_cache.preview_picker_label->get_margin(SIDE_BOTTOM));
+		int margin_right = static_cast<int>(theme_cache.preview_picker_label->get_margin(SIDE_RIGHT));
 		highlight_label_rect.size.x += margin_left + margin_right;
 		highlight_label_rect.size.y += margin_top + margin_bottom;
 
@@ -288,10 +288,10 @@ ThemeEditorPreview::ThemeEditorPreview() {
 	preview_root->add_child(preview_bg);
 
 	preview_content = memnew(ScalableContainer);
-	preview_content->add_theme_constant_override("margin_right", 4 * EDSCALE);
-	preview_content->add_theme_constant_override("margin_top", 4 * EDSCALE);
-	preview_content->add_theme_constant_override("margin_left", 4 * EDSCALE);
-	preview_content->add_theme_constant_override("margin_bottom", 4 * EDSCALE);
+	preview_content->add_theme_constant_override("margin_right", static_cast<int>(4 * EDSCALE));
+	preview_content->add_theme_constant_override("margin_top", static_cast<int>(4 * EDSCALE));
+	preview_content->add_theme_constant_override("margin_left", static_cast<int>(4 * EDSCALE));
+	preview_content->add_theme_constant_override("margin_bottom", static_cast<int>(4 * EDSCALE));
 	preview_root->add_child(preview_content);
 
 	preview_overlay = memnew(MarginContainer);
@@ -311,7 +311,7 @@ ThemeEditorPreview::ThemeEditorPreview() {
 void DefaultThemeEditorPreview::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
-			test_color_picker_button->set_custom_minimum_size(Size2(0, get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor))) / EDSCALE);
+			test_color_picker_button->set_custom_minimum_size(Size2(0, static_cast<real_t>(get_theme_constant(SNAME("inspector_property_height"), EditorStringName(Editor)))) / EDSCALE);
 		} break;
 	}
 }

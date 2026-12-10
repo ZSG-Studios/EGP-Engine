@@ -135,7 +135,7 @@ void Particles2DEditorPlugin::_process_emission_masks(PackedVector2Array &r_vali
 				}
 
 				if (emission_mode == MASK_MODE_SOLID) {
-					r_valid_positions.write[valid_point_count++] = Point2(mask_img_x, mask_img_y);
+					r_valid_positions.write[valid_point_count++] = Point2(Vector2i(mask_img_x, mask_img_y));
 				} else {
 					bool pixel_is_on_border = false;
 					for (int x = mask_img_x - 1; x <= mask_img_x + 1; x++) {
@@ -155,7 +155,7 @@ void Particles2DEditorPlugin::_process_emission_masks(PackedVector2Array &r_vali
 						continue;
 					}
 
-					r_valid_positions.write[valid_point_count] = Point2(mask_img_x, mask_img_y);
+					r_valid_positions.write[valid_point_count] = Point2(Vector2i(mask_img_x, mask_img_y));
 
 					if (direction_mode == DIRECTION_MODE_GENERATE) {
 						Vector2 normal;
@@ -166,7 +166,7 @@ void Particles2DEditorPlugin::_process_emission_masks(PackedVector2Array &r_vali
 								}
 
 								if (x < 0 || y < 0 || x >= mask_img_size.width || y >= mask_img_size.height || mask_img_ptr[(y * mask_img_size.width + x) * 4 + 3] <= 128) {
-									normal += Vector2(x - mask_img_x, y - mask_img_y).normalized();
+									normal += Vector2(Vector2i(x - mask_img_x, y - mask_img_y)).normalized();
 								}
 							}
 						}
@@ -410,7 +410,7 @@ void GPUParticles2DEditorPlugin::_generate_visibility_rect() {
 			rect = rect.merge(capture);
 		}
 
-		running += (OS::get_singleton()->get_ticks_usec() - ticks) / 1000000.0;
+		running += static_cast<float>((OS::get_singleton()->get_ticks_usec() - ticks) / 1000000.0);
 	}
 
 	if (!was_emitting) {
@@ -580,7 +580,7 @@ void GPUParticles2DEditorPlugin::_generate_emission_mask() {
 
 	Vector<uint8_t> mask_texture_data;
 
-	int valid_positions_count = emission_positions.size();
+	int valid_positions_count = static_cast<int>(emission_positions.size());
 	int w = 2048;
 	int h = (valid_positions_count / 2048) + 1;
 
@@ -589,7 +589,7 @@ void GPUParticles2DEditorPlugin::_generate_emission_mask() {
 	{
 		Vector2 offset;
 		if (emission_mask_centered->is_pressed()) {
-			offset = Vector2(-texture_size.width * 0.5, -texture_size.height * 0.5);
+			offset = Vector2(-texture_size.width * real_t(0.5), -texture_size.height * real_t(0.5));
 		}
 
 		uint8_t *tw = mask_texture_data.ptrw();
@@ -700,7 +700,7 @@ void CPUParticles2DEditorPlugin::_generate_emission_mask() {
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(TTR("Load Emission Mask"));
 
-	int valid_point_count = valid_positions.size();
+	int valid_point_count = static_cast<int>(valid_positions.size());
 	if (emission_mask_colors->is_pressed()) {
 		PackedColorArray pca;
 		pca.resize(valid_point_count);
@@ -736,7 +736,7 @@ void CPUParticles2DEditorPlugin::_generate_emission_mask() {
 	{
 		Vector2 offset;
 		if (emission_mask_centered->is_pressed()) {
-			offset = Vector2(-image_size.width * 0.5, -image_size.height * 0.5);
+			offset = Vector2(-image_size.width * real_t(0.5), -image_size.height * real_t(0.5));
 		}
 
 		PackedVector2Array points;

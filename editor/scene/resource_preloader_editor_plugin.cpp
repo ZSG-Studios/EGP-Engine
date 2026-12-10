@@ -411,7 +411,7 @@ ResourcePreloaderEditor::ResourcePreloaderEditor() {
 	search = memnew(FilterLineEdit);
 	search->set_placeholder(TTRC("Search"));
 	search->set_h_size_flags(SIZE_EXPAND_FILL);
-	search->set_stretch_ratio(0.4);
+	search->set_stretch_ratio(real_t(0.4));
 	hbc->add_child(search);
 
 	Control *dummy = memnew(Control);

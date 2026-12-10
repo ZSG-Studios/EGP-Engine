@@ -84,25 +84,25 @@ void TextureRegionEditor::_texture_overlay_draw() {
 	const Color color = get_theme_color(SNAME("mono_color"), EditorStringName(Editor));
 
 	if (snap_mode == SNAP_GRID) {
-		const Color grid_color = Color(color.r, color.g, color.b, color.a * 0.15);
+		const Color grid_color = Color(color.r, color.g, color.b, static_cast<float>(color.a * 0.15));
 		Size2 s = texture_overlay->get_size();
 		int last_cell = 0;
 
 		if (snap_step.x != 0) {
 			if (snap_separation.x == 0) {
 				for (int i = 0; i < s.width; i++) {
-					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(i, 0)).x - snap_offset.x) / snap_step.x));
+					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(static_cast<real_t>(i), 0)).x - snap_offset.x) / snap_step.x));
 					if (i == 0) {
 						last_cell = cell;
 					}
 					if (last_cell != cell) {
-						texture_overlay->draw_line(Point2(i, 0), Point2(i, s.height), grid_color);
+						texture_overlay->draw_line(Point2(static_cast<real_t>(i), 0), Point2(static_cast<real_t>(i), s.height), grid_color);
 					}
 					last_cell = cell;
 				}
 			} else {
 				for (int i = 0; i < s.width + snap_separation.x; i++) {
-					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(i, 0)).x - snap_offset.x) / (snap_step.x + snap_separation.x)));
+					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(static_cast<real_t>(i), 0)).x - snap_offset.x) / (snap_step.x + snap_separation.x)));
 					if (i == 0) {
 						last_cell = cell;
 					}
@@ -117,18 +117,18 @@ void TextureRegionEditor::_texture_overlay_draw() {
 		if (snap_step.y != 0) {
 			if (snap_separation.y == 0) {
 				for (int i = 0; i < s.height; i++) {
-					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, i)).y - snap_offset.y) / snap_step.y));
+					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, static_cast<real_t>(i))).y - snap_offset.y) / snap_step.y));
 					if (i == 0) {
 						last_cell = cell;
 					}
 					if (last_cell != cell) {
-						texture_overlay->draw_line(Point2(0, i), Point2(s.width, i), grid_color);
+						texture_overlay->draw_line(Point2(0, static_cast<real_t>(i)), Point2(s.width, static_cast<real_t>(i)), grid_color);
 					}
 					last_cell = cell;
 				}
 			} else {
 				for (int i = 0; i < s.height + snap_separation.y; i++) {
-					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, i)).y - snap_offset.y) / (snap_step.y + snap_separation.y)));
+					int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, static_cast<real_t>(i))).y - snap_offset.y) / (snap_step.y + snap_separation.y)));
 					if (i == 0) {
 						last_cell = cell;
 					}
@@ -149,7 +149,7 @@ void TextureRegionEditor::_texture_overlay_draw() {
 			};
 			for (int i = 0; i < 4; i++) {
 				int next = (i + 1) % 4;
-				texture_overlay->draw_line(endpoints[i] - draw_ofs * draw_zoom, endpoints[next] - draw_ofs * draw_zoom, Color(0.3, 0.7, 1, 1), 2);
+				texture_overlay->draw_line(endpoints[i] - draw_ofs * draw_zoom, endpoints[next] - draw_ofs * draw_zoom, Color(0.3f, 0.7f, 1, 1), 2);
 			}
 		}
 	}
@@ -175,7 +175,7 @@ void TextureRegionEditor::_texture_overlay_draw() {
 		int next = (i + 1) % 4;
 
 		Vector2 ofs = ((endpoints[i] - endpoints[prev]).normalized() + ((endpoints[i] - endpoints[next]).normalized())).normalized();
-		ofs *= Math::SQRT2 * (select_handle->get_size().width / 2);
+		ofs *= static_cast<real_t>(Math::SQRT2 * (select_handle->get_size().width / 2));
 
 		texture_overlay->draw_line(endpoints[i] - draw_ofs * draw_zoom, endpoints[next] - draw_ofs * draw_zoom, color, 2);
 
@@ -241,10 +241,10 @@ void TextureRegionEditor::_texture_overlay_draw() {
 	if (node_ninepatch || res_stylebox.is_valid()) {
 		float margins[4] = { 0 };
 		if (node_ninepatch) {
-			margins[0] = node_ninepatch->get_patch_margin(SIDE_TOP);
-			margins[1] = node_ninepatch->get_patch_margin(SIDE_BOTTOM);
-			margins[2] = node_ninepatch->get_patch_margin(SIDE_LEFT);
-			margins[3] = node_ninepatch->get_patch_margin(SIDE_RIGHT);
+			margins[0] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_TOP));
+			margins[1] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_BOTTOM));
+			margins[2] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_LEFT));
+			margins[3] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_RIGHT));
 		} else if (res_stylebox.is_valid()) {
 			margins[0] = res_stylebox->get_texture_margin(SIDE_TOP);
 			margins[1] = res_stylebox->get_texture_margin(SIDE_BOTTOM);
@@ -271,7 +271,7 @@ void TextureRegionEditor::_draw_margin_line(Vector2 p_from, Vector2 p_to) {
 	// for both vertical and horizontal lines.
 
 	Vector2 dash_size = (p_to - p_from).normalized() * 10;
-	const int dash_thickness = Math::round(2 * EDSCALE);
+	const real_t dash_thickness = Math::round(2 * EDSCALE);
 	const Color dash_color = get_theme_color(SNAME("mono_color"), EditorStringName(Editor));
 	const Color dash_bg_color = dash_color.inverted() * Color(1, 1, 1, 0.5);
 	const int line_threshold = 200;
@@ -328,10 +328,10 @@ int TextureRegionEditor::_get_overlapping_selection_handle(const Point2 &p_mouse
 int TextureRegionEditor::_get_overlapping_margin_line(const Point2 &p_mouse_pos, float *r_margin) {
 	float margins[4] = {};
 	if (node_ninepatch) {
-		margins[0] = node_ninepatch->get_patch_margin(SIDE_TOP);
-		margins[1] = node_ninepatch->get_patch_margin(SIDE_BOTTOM);
-		margins[2] = node_ninepatch->get_patch_margin(SIDE_LEFT);
-		margins[3] = node_ninepatch->get_patch_margin(SIDE_RIGHT);
+		margins[0] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_TOP));
+		margins[1] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_BOTTOM));
+		margins[2] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_LEFT));
+		margins[3] = static_cast<float>(node_ninepatch->get_patch_margin(SIDE_RIGHT));
 	} else if (res_stylebox.is_valid()) {
 		margins[0] = res_stylebox->get_texture_margin(SIDE_TOP);
 		margins[1] = res_stylebox->get_texture_margin(SIDE_BOTTOM);
@@ -523,7 +523,7 @@ void TextureRegionEditor::_texture_overlay_input(const Ref<InputEvent> &p_input)
 		if (edited_margin >= 0) {
 			static Side side[4] = { SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT };
 			if (node_ninepatch) {
-				node_ninepatch->set_patch_margin(side[edited_margin], prev_margin);
+				node_ninepatch->set_patch_margin(side[edited_margin], static_cast<int>(prev_margin));
 			}
 			if (res_stylebox.is_valid()) {
 				res_stylebox->set_texture_margin(side[edited_margin], prev_margin);
@@ -589,7 +589,7 @@ void TextureRegionEditor::_texture_overlay_input(const Ref<InputEvent> &p_input)
 				}
 				static Side side[4] = { SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT };
 				if (node_ninepatch) {
-					node_ninepatch->set_patch_margin(side[edited_margin], new_margin);
+					node_ninepatch->set_patch_margin(side[edited_margin], static_cast<int>(new_margin));
 				}
 				if (res_stylebox.is_valid()) {
 					res_stylebox->set_texture_margin(side[edited_margin], new_margin);
@@ -726,8 +726,8 @@ void TextureRegionEditor::_scroll_changed(float) {
 		return;
 	}
 
-	draw_ofs.x = hscroll->get_value();
-	draw_ofs.y = vscroll->get_value();
+	draw_ofs.x = static_cast<real_t>(hscroll->get_value());
+	draw_ofs.y = static_cast<real_t>(vscroll->get_value());
 
 	texture_preview->queue_redraw();
 	texture_overlay->queue_redraw();
@@ -790,7 +790,7 @@ void TextureRegionEditor::_zoom_on_position(float p_zoom, Point2 p_position) {
 }
 
 void TextureRegionEditor::_zoom_in() {
-	_zoom_on_position(draw_zoom * 1.5, texture_overlay->get_size() / 2.0);
+	_zoom_on_position(draw_zoom * 1.5f, texture_overlay->get_size() / 2.0);
 }
 
 void TextureRegionEditor::_zoom_reset() {
@@ -798,7 +798,7 @@ void TextureRegionEditor::_zoom_reset() {
 }
 
 void TextureRegionEditor::_zoom_out() {
-	_zoom_on_position(draw_zoom / 1.5, texture_overlay->get_size() / 2.0);
+	_zoom_on_position(draw_zoom / 1.5f, texture_overlay->get_size() / 2.0);
 }
 
 void TextureRegionEditor::_apply_rect(const Rect2 &p_rect) {
@@ -834,10 +834,10 @@ void TextureRegionEditor::_update_autoslice() {
 				bool found = false;
 				for (Rect2 &E : autoslice_cache) {
 					Rect2 grown = E.grow(1.5);
-					if (grown.has_point(Point2(x, y))) {
-						E.expand_to(Point2(x, y));
-						E.expand_to(Point2(x + 1, y + 1));
-						x = E.position.x + E.size.x - 1;
+					if (grown.has_point(Point2(Vector2i(x, y)))) {
+						E.expand_to(Point2(Vector2i(x, y)));
+						E.expand_to(Point2(Vector2i(x + 1, y + 1)));
+						x = static_cast<int>(E.position.x + E.size.x - 1);
 						bool merged = true;
 						while (merged) {
 							merged = false;
@@ -869,7 +869,7 @@ void TextureRegionEditor::_update_autoslice() {
 					}
 				}
 				if (!found) {
-					Rect2 new_rect(x, y, 1, 1);
+					Rect2 new_rect = Rect2i(x, y, 1, 1);
 					autoslice_cache.push_back(new_rect);
 				}
 			}

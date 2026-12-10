@@ -98,7 +98,7 @@ public:
 				for (int i = 0; i < binds.size(); i++) {
 					argptrs[i] = &binds[i];
 				}
-				callable = callable.bindp(argptrs, binds.size());
+				callable = callable.bindp(argptrs, static_cast<int>(binds.size()));
 			}
 
 			if (unbinds > 0) {

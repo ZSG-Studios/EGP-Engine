@@ -59,7 +59,7 @@ ColorChannelSelector::ColorChannelSelector() {
 	create_button(3, "A", container);
 
 	// Use a bit of transparency to be less distracting.
-	set_modulate(Color(1, 1, 1, 0.7));
+	set_modulate(Color(1, 1, 1, 0.7f));
 
 	panel->add_child(container);
 

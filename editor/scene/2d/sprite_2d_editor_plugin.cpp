@@ -64,7 +64,7 @@ void Sprite2DEditor::_node_removed(Node *p_node) {
 }
 
 Vector<Vector2> expand(const Vector<Vector2> &points, const Rect2i &rect, float epsilon = 2.0) {
-	int size = points.size();
+	int64_t size = points.size();
 	ERR_FAIL_COND_V(size < 2, Vector<Vector2>());
 
 	Clipper2Lib::PathD subj(points.size());
@@ -92,10 +92,11 @@ Vector<Vector2> expand(const Vector<Vector2> &points, const Rect2i &rect, float 
 
 	Vector<Vector2> outPoints;
 
-	int lasti = p2.size() - 1;
-	Vector2 prev = Vector2(p2[lasti].x, p2[lasti].y);
+	ERR_FAIL_COND_V(p2.empty(), points);
+	const size_t lasti = p2.size() - 1;
+	Vector2 prev = Vector2(static_cast<real_t>(p2[lasti].x), static_cast<real_t>(p2[lasti].y));
 	for (uint64_t i = 0; i < p2.size(); i++) {
-		Vector2 cur = Vector2(p2[i].x, p2[i].y);
+		Vector2 cur = Vector2(static_cast<real_t>(p2[i].x), static_cast<real_t>(p2[i].y));
 		if (cur.distance_to(prev) > 0.5f) {
 			outPoints.push_back(cur);
 			prev = cur;
@@ -179,24 +180,24 @@ void Sprite2DEditor::_update_mesh_data() {
 	}
 
 	Rect2 rect = node->is_region_enabled() ? node->get_region_rect() : Rect2(Point2(), image->get_size());
-	rect.size /= Vector2(node->get_hframes(), node->get_vframes());
+	rect.size /= Vector2(Vector2i(node->get_hframes(), node->get_vframes()));
 	rect.position += node->get_frame_coords() * rect.size;
 
 	Ref<BitMap> bm;
 	bm.instantiate();
 	bm->create_from_image_alpha(image);
 
-	int shrink = shrink_pixels->get_value();
+	int shrink = static_cast<int>(shrink_pixels->get_value());
 	if (shrink > 0) {
 		bm->shrink_mask(shrink, rect);
 	}
 
-	int grow = grow_pixels->get_value();
+	int grow = static_cast<int>(grow_pixels->get_value());
 	if (grow > 0) {
 		bm->grow_mask(grow, rect);
 	}
 
-	float epsilon = simplification->get_value();
+	float epsilon = static_cast<float>(simplification->get_value());
 
 	Vector<Vector<Vector2>> lines = bm->clip_opaque_to_polygons(rect, epsilon);
 
@@ -213,7 +214,7 @@ void Sprite2DEditor::_update_mesh_data() {
 
 	if (selected_menu_item == MENU_OPTION_CONVERT_TO_MESH_2D) {
 		for (int j = 0; j < lines.size(); j++) {
-			int index_ofs = computed_vertices.size();
+			int index_ofs = static_cast<int>(computed_vertices.size());
 
 			for (int i = 0; i < lines[j].size(); i++) {
 				Vector2 vtx = lines[j][i];
@@ -345,7 +346,7 @@ void Sprite2DEditor::_convert_to_polygon_2d_node() {
 
 	int total_point_count = 0;
 	for (int i = 0; i < computed_outline_lines.size(); i++) {
-		total_point_count += computed_outline_lines[i].size();
+		total_point_count += static_cast<int>(computed_outline_lines[i].size());
 	}
 
 	PackedVector2Array polygon;
@@ -359,7 +360,7 @@ void Sprite2DEditor::_convert_to_polygon_2d_node() {
 	int current_point_index = 0;
 
 	Array polys;
-	polys.resize(computed_outline_lines.size());
+	polys.resize(static_cast<int>(computed_outline_lines.size()));
 
 	for (int i = 0; i < computed_outline_lines.size(); i++) {
 		Vector<Vector2> outline = computed_outline_lines[i];
@@ -485,7 +486,7 @@ void Sprite2DEditor::_debug_uv_draw() {
 
 	debug_uv->draw_texture(tex, Point2());
 
-	Color color = Color(1.0, 0.8, 0.7);
+	Color color = Color(1.0, 0.8f, 0.7f);
 
 	if (selected_menu_item == MENU_OPTION_CONVERT_TO_MESH_2D && uv_lines.size() > 0) {
 		debug_uv->draw_multiline(uv_lines, color);
@@ -532,7 +533,7 @@ void Sprite2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<I
 void Sprite2DEditor::_update_zoom_and_pan(bool p_zoom_at_center) {
 	real_t previous_zoom = draw_zoom;
 	draw_zoom = zoom_widget->get_zoom();
-	draw_offset = Vector2(h_scroll->get_value(), v_scroll->get_value());
+	draw_offset = Vector2(static_cast<real_t>(h_scroll->get_value()), static_cast<real_t>(v_scroll->get_value()));
 	if (p_zoom_at_center) {
 		Vector2 center = debug_uv->get_size() / 2;
 		draw_offset += center / previous_zoom - center / draw_zoom;
@@ -675,7 +676,7 @@ Sprite2DEditor::Sprite2DEditor() {
 
 	zoom_widget = memnew(EditorZoomWidget);
 	debug_uv->add_child(zoom_widget);
-	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, 2 * EDSCALE);
+	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, static_cast<int>(2 * EDSCALE));
 	zoom_widget->connect("zoom_changed", callable_mp(this, &Sprite2DEditor::_update_zoom_and_pan).bind(true).unbind(1));
 	zoom_widget->set_shortcut_context(nullptr);
 

@@ -187,7 +187,7 @@ void CollisionShape2DEditor::set_handle(int idx, Point2 &p_point) {
 					Vector2 normal = world_boundary->get_normal();
 					world_boundary->set_distance(p_point.dot(normal) / normal.length_squared());
 				} else {
-					real_t dir = world_boundary->get_distance() < 0 ? -1 : 1;
+					real_t dir = world_boundary->get_distance() < 0 ? real_t(-1.0) : real_t(1.0);
 					world_boundary->set_normal(p_point.normalized() * dir);
 				}
 			}
@@ -514,7 +514,7 @@ void CollisionShape2DEditor::_update_hover(const Vector2 &p_mouse_pos) {
 	if (local_dir != Vector2()) {
 		real_t screen_angle = xform.basis_xform(local_dir).angle();
 		CursorShape rect_shapes[] = { CURSOR_HSIZE, CURSOR_FDIAGSIZE, CURSOR_VSIZE, CURSOR_BDIAGSIZE }; // Handles are ordered angle-wise, cursors are symmetrical, hence 4 instead of 8.
-		int cursor_shape_index = Math::posmod(Math::round(screen_angle / (Math::PI / 4)), 4);
+		int cursor_shape_index = static_cast<int>(Math::posmod(static_cast<int64_t>(Math::round(screen_angle / (Math::PI / 4))), 4));
 		cursor_shape = rect_shapes[cursor_shape_index];
 	}
 	CanvasItemEditor::get_singleton()->set_cursor_shape_override(cursor_shape);
@@ -674,7 +674,7 @@ void CollisionShape2DEditor::forward_canvas_draw_over_viewport(Control *p_overla
 
 			handles.resize(2);
 			handles.write[0] = shape->get_normal() * shape->get_distance();
-			handles.write[1] = shape->get_normal() * (shape->get_distance() + 30.0);
+			handles.write[1] = shape->get_normal() * (shape->get_distance() + real_t(30.0));
 
 			p_overlay->draw_texture(h, gt.xform(handles[0]) - size);
 			p_overlay->draw_texture(h, gt.xform(handles[1]) - size);

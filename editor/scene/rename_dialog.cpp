@@ -397,7 +397,7 @@ void RenameDialog::_update_preview(const String &) {
 	has_errors = false;
 	add_error_handler(&eh);
 
-	String new_name = _apply_rename(preview_node, spn_count_start->get_value());
+	String new_name = _apply_rename(preview_node, static_cast<int>(spn_count_start->get_value()));
 
 	if (!has_errors) {
 		lbl_preview_title->set_text(TTR("Preview:"));
@@ -446,7 +446,7 @@ String RenameDialog::_apply_rename(const Node *node, int count) {
 }
 
 String RenameDialog::_substitute(const String &subject, const Node *node, int count) {
-	String result = subject.replace("${COUNTER}", vformat("%0" + itos(spn_count_padding->get_value()) + "d", count));
+	String result = subject.replace("${COUNTER}", vformat("%0" + itos(static_cast<int64_t>(spn_count_padding->get_value())) + "d", count));
 
 	if (node) {
 		result = result.replace("${NAME}", node->get_name());
@@ -566,11 +566,11 @@ void RenameDialog::_iterate_scene(const Node *node, const Array &selection, int 
 			to_rename.push_back(rename_item);
 		}
 
-		*counter += spn_count_step->get_value();
+		*counter = static_cast<int>(*counter + spn_count_step->get_value());
 	}
 
 	int *cur_counter = counter;
-	int level_counter = spn_count_start->get_value();
+	int level_counter = static_cast<int>(spn_count_start->get_value());
 
 	if (chk_per_level_counter->is_pressed()) {
 		cur_counter = &level_counter;
@@ -589,7 +589,7 @@ void RenameDialog::rename() {
 	Array selected_node_list = editor_selection->get_selected_nodes();
 	Node *root_node = SceneTree::get_singleton()->get_edited_scene_root();
 
-	global_count = spn_count_start->get_value();
+	global_count = static_cast<int>(spn_count_start->get_value());
 	to_rename.clear();
 
 	// Forward recursive as opposed to the actual renaming.

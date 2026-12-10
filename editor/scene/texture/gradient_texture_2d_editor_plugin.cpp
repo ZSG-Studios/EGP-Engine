@@ -114,7 +114,7 @@ void GradientTexture2DEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 		Vector2 new_pos = (mpos / size).clampf(0, 1);
 		if (snap_enabled || mm->is_command_or_control_pressed()) {
-			new_pos = new_pos.snappedf(1.0 / snap_count);
+			new_pos = new_pos.snappedf(real_t(1.0) / snap_count);
 		}
 
 		// Allow to snap to an axis with Shift.
@@ -213,7 +213,7 @@ void GradientTexture2DEdit::_draw() {
 	}
 
 	// Draw handles.
-	const Color focus_modulate = Color(0.4, 1, 1);
+	const Color focus_modulate = Color(0.4f, 1, 1);
 	bool modulate_handle_from = grabbed == HANDLE_FROM || hovered == HANDLE_FROM;
 	bool modulate_handle_to = grabbed == HANDLE_TO || hovered == HANDLE_TO;
 	draw_texture(fill_from_icon, (_get_handle_pos(HANDLE_FROM) - handle_size / 2).round(), modulate_handle_from ? focus_modulate : Color(1, 1, 1));
@@ -305,7 +305,7 @@ GradientTexture2DEditor::GradientTexture2DEditor() {
 
 	set_mouse_filter(MOUSE_FILTER_STOP);
 	_set_snap_enabled(snap_button->is_pressed());
-	_set_snap_count(snap_count_edit->get_value());
+	_set_snap_count(static_cast<int>(snap_count_edit->get_value()));
 }
 
 ///////////////////////

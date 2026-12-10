@@ -235,7 +235,7 @@ void EditorPropertyAnchorsPreset::setup(const Vector<String> &p_options) {
 		const String &option_name = text_split[0];
 		options->add_item(option_name);
 		options->set_item_metadata(-1, current_val);
-		if (split_after.has(current_val)) {
+		if (split_after.has(static_cast<int>(current_val))) {
 			options->add_separator();
 		}
 	}
@@ -397,7 +397,7 @@ void EditorPropertySizeFlags::setup(const Vector<String> &p_options, bool p_vert
 	for (int i = 0; i < p_options.size(); i++) {
 		Vector<String> text_split = p_options[i].split(":");
 		int64_t current_val = text_split[1].to_int();
-		flags[current_val] = text_split[0];
+		flags[static_cast<int>(current_val)] = text_split[0];
 
 		if (current_val == SIZE_EXPAND || current_val == SIZE_MAXIMIZE) {
 			continue;

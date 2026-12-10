@@ -1013,9 +1013,9 @@ ThemeItemImportTree::ThemeItemImportTree() {
 	import_items_tree->set_column_clip_content(0, true);
 	import_items_tree->set_column_expand(IMPORT_ITEM, false);
 	import_items_tree->set_column_expand(IMPORT_ITEM_DATA, false);
-	import_items_tree->set_column_custom_minimum_width(0, 160 * EDSCALE);
-	import_items_tree->set_column_custom_minimum_width(IMPORT_ITEM, 80 * EDSCALE);
-	import_items_tree->set_column_custom_minimum_width(IMPORT_ITEM_DATA, 80 * EDSCALE);
+	import_items_tree->set_column_custom_minimum_width(0, static_cast<int>(160 * EDSCALE));
+	import_items_tree->set_column_custom_minimum_width(IMPORT_ITEM, static_cast<int>(80 * EDSCALE));
+	import_items_tree->set_column_custom_minimum_width(IMPORT_ITEM_DATA, static_cast<int>(80 * EDSCALE));
 	import_items_tree->set_column_clip_content(1, true);
 	import_items_tree->set_column_clip_content(2, true);
 	import_items_tree->set_theme_type_variation("TreeSecondary");
@@ -3966,7 +3966,7 @@ void ThemeEditor::_theme_save_button_cbk(bool p_save_as) {
 }
 
 void ThemeEditor::_theme_edit_button_cbk() {
-	theme_edit_dialog->popup_centered_clamped(Size2(850, 700) * EDSCALE, 0.8);
+	theme_edit_dialog->popup_centered_clamped(Size2(850, 700) * EDSCALE, 0.8f);
 }
 
 void ThemeEditor::_theme_close_button_cbk() {
@@ -4005,8 +4005,8 @@ void ThemeEditor::_update_theme_name(const String &p_name) {
 	theme_name->set_text(p_name);
 	theme_name->set_tooltip_text(p_name);
 
-	int label_min_width = theme_name->get_minimum_size().x + theme_name->get_character_bounds(0).size.x;
-	theme_name->set_custom_minimum_size(Size2(label_min_width, 0));
+	int label_min_width = static_cast<int>(theme_name->get_minimum_size().x + theme_name->get_character_bounds(0).size.x);
+	theme_name->set_custom_minimum_size(Size2(static_cast<real_t>(label_min_width), 0));
 }
 
 void ThemeEditor::_add_preview_button_cbk() {
@@ -4186,8 +4186,8 @@ void ThemeEditor::_notification(int p_what) {
 			add_preview_button->set_button_icon(get_editor_theme_icon(SNAME("Add")));
 			add_preview_button_ph->set_custom_minimum_size(add_preview_button->get_minimum_size());
 
-			int label_min_width = theme_name->get_minimum_size().x + theme_name->get_character_bounds(0).size.x;
-			theme_name->set_custom_minimum_size(Size2(label_min_width, 0));
+			int label_min_width = static_cast<int>(theme_name->get_minimum_size().x + theme_name->get_character_bounds(0).size.x);
+			theme_name->set_custom_minimum_size(Size2(static_cast<real_t>(label_min_width), 0));
 		} break;
 
 		case NOTIFICATION_LAYOUT_DIRECTION_CHANGED:
@@ -4198,14 +4198,14 @@ void ThemeEditor::_notification(int p_what) {
 }
 
 void ThemeEditor::save_layout_to_config(Ref<ConfigFile> &p_layout, const String &p_section) const {
-	const int split_offset = Math::round(main_hs->get_split_offset() / EDSCALE);
+	const int split_offset = static_cast<int>(Math::round(main_hs->get_split_offset() / EDSCALE));
 	p_layout->set_value(p_section, "split_offset", split_offset);
 }
 
 void ThemeEditor::load_layout_from_config(const Ref<ConfigFile> &p_layout, const String &p_section) {
 	if (p_layout->has_section_key(p_section, "split_offset")) {
 		const int split_offset = p_layout->get_value(p_section, "split_offset");
-		main_hs->set_split_offset(split_offset * EDSCALE);
+		main_hs->set_split_offset(static_cast<int>(split_offset * EDSCALE));
 	}
 }
 
@@ -4277,11 +4277,11 @@ ThemeEditor::ThemeEditor() {
 	main_hs->set_v_size_flags(SIZE_EXPAND_FILL);
 	content_vb->add_child(main_hs);
 
-	main_hs->set_split_offset(520 * EDSCALE);
+	main_hs->set_split_offset(static_cast<int>(520 * EDSCALE));
 
 	VBoxContainer *preview_tabs_vb = memnew(VBoxContainer);
 	preview_tabs_vb->set_h_size_flags(SIZE_EXPAND_FILL);
-	preview_tabs_vb->add_theme_constant_override("separation", 2 * EDSCALE);
+	preview_tabs_vb->add_theme_constant_override("separation", static_cast<int>(2 * EDSCALE));
 	main_hs->add_child(preview_tabs_vb);
 
 	PanelContainer *tabs_panel = memnew(PanelContainer);

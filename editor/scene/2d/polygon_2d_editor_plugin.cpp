@@ -180,7 +180,7 @@ void Polygon2DEditor::_sync_bones() {
 		for (int i = 0; i < skeleton->get_bone_count(); i++) {
 			NodePath path = skeleton->get_path_to(skeleton->get_bone(i));
 			Vector<float> weights;
-			int wc = node->get_polygon().size();
+			int64_t wc = node->get_polygon().size();
 
 			for (int j = 0; j < prev_bones.size(); j += 2) {
 				NodePath pvp = prev_bones[j];
@@ -531,7 +531,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 							_menu_option(MODE_EDIT);
 						} else {
 							editing_points.push_back(tuv);
-							point_drag_index = editing_points.size() - 1;
+							point_drag_index = static_cast<int>(editing_points.size()) - 1;
 							drag_from = tuv;
 						}
 						node->set_polygon(editing_points);
@@ -593,7 +593,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 					int closest = -1;
 					real_t closest_dist = Math::INF;
 
-					for (int i = editing_points.size() - 1; i >= editing_points.size() - internal_vertices && closest_dist >= 8; i--) {
+					for (int i = static_cast<int>(editing_points.size()) - 1; i >= editing_points.size() - internal_vertices && closest_dist >= 8; i--) {
 						Vector2 tuv = mtx.xform(previous_polygon[i]);
 						const real_t dist = tuv.distance_to(mb->get_position());
 						if (dist < grab_threshold && dist < closest_dist) {
@@ -677,7 +677,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 					const real_t grab_threshold = EDITOR_GET("editors/polygon_editor/point_grab_radius");
 					point_drag_index = -1;
 					real_t closest_dist = Math::INF;
-					for (int i = editing_points.size() - 1; i >= 0 && closest_dist >= 8; i--) {
+					for (int i = static_cast<int>(editing_points.size()) - 1; i >= 0 && closest_dist >= 8; i--) {
 						const real_t dist = mtx.xform(editing_points[i]).distance_to(mb->get_position());
 						if (dist < grab_threshold && dist < closest_dist) {
 							drag_from = mb->get_position();
@@ -696,7 +696,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 					int closest = -1;
 					real_t closest_dist = Math::INF;
 
-					for (int i = editing_points.size() - 1; i >= 0 && closest_dist >= 8; i--) {
+					for (int i = static_cast<int>(editing_points.size()) - 1; i >= 0 && closest_dist >= 8; i--) {
 						Vector2 tuv = mtx.xform(editing_points[i]);
 						const real_t dist = tuv.distance_to(mb->get_position());
 						if (dist < grab_threshold && dist < closest_dist) {
@@ -847,7 +847,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 			} else {
 				points = node->get_uv();
 			}
-			int i = points.size() - 1;
+			int i = static_cast<int>(points.size()) - 1;
 			for (; i >= 0; i--) {
 				if (mtx.affine_inverse().xform(mm->get_position()).distance_to(points[i]) < (8 / draw_zoom)) {
 					if (hovered_point != i) {
@@ -902,7 +902,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 					for (int i = 0; i < uv_new.size(); i++) {
 						center += editing_points[i];
 					}
-					center /= uv_new.size();
+					center /= static_cast<real_t>(uv_new.size());
 
 					real_t angle = (drag_from - mtx.xform(center)).normalized().angle_to((uv_drag_to - mtx.xform(center)).normalized());
 
@@ -925,7 +925,7 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 					for (int i = 0; i < uv_new.size(); i++) {
 						center += editing_points[i];
 					}
-					center /= uv_new.size();
+					center /= static_cast<real_t>(uv_new.size());
 
 					real_t from_dist = drag_from.distance_to(mtx.xform(center));
 					real_t to_dist = uv_drag_to.distance_to(mtx.xform(center));
@@ -959,9 +959,9 @@ void Polygon2DEditor::_canvas_input(const Ref<InputEvent> &p_input) {
 				Vector<float> painted_weights = node->get_bone_weights(bone_painting_bone);
 
 				{
-					int pc = painted_weights.size();
-					real_t amount = bone_paint_strength->get_value();
-					real_t radius = bone_paint_radius->get_value() * EDSCALE;
+					int64_t pc = painted_weights.size();
+					real_t amount = static_cast<real_t>(bone_paint_strength->get_value());
+					real_t radius = static_cast<real_t>(bone_paint_radius->get_value() * EDSCALE);
 
 					if (selected_action == ACTION_CLEAR_WEIGHT) {
 						amount = -amount;
@@ -1042,7 +1042,7 @@ void Polygon2DEditor::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<
 }
 
 void Polygon2DEditor::_update_zoom_and_pan(bool p_zoom_at_center) {
-	draw_offset = Vector2(hscroll->get_value(), vscroll->get_value());
+	draw_offset = Vector2(static_cast<real_t>(hscroll->get_value()), static_cast<real_t>(vscroll->get_value()));
 	real_t previous_zoom = draw_zoom;
 	draw_zoom = zoom_widget->get_zoom();
 	if (p_zoom_at_center) {
@@ -1142,18 +1142,18 @@ void Polygon2DEditor::_canvas_draw() {
 	}
 
 	if (snap_show_grid) {
-		Color grid_color = Color(1.0, 1.0, 1.0, 0.15);
+		Color grid_color = Color(1.0, 1.0, 1.0, 0.15f);
 		Size2 s = canvas->get_size();
 		int last_cell = 0;
 
 		if (snap_step.x != 0) {
 			for (int i = 0; i < s.width; i++) {
-				int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(i, 0)).x - snap_offset.x) / snap_step.x));
+				int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(static_cast<real_t>(i), 0)).x - snap_offset.x) / snap_step.x));
 				if (i == 0) {
 					last_cell = cell;
 				}
 				if (last_cell != cell) {
-					canvas->draw_line(Point2(i, 0), Point2(i, s.height), grid_color, Math::round(EDSCALE));
+					canvas->draw_line(Point2(static_cast<real_t>(i), 0), Point2(static_cast<real_t>(i), s.height), grid_color, Math::round(EDSCALE));
 				}
 				last_cell = cell;
 			}
@@ -1161,12 +1161,12 @@ void Polygon2DEditor::_canvas_draw() {
 
 		if (snap_step.y != 0) {
 			for (int i = 0; i < s.height; i++) {
-				int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, i)).y - snap_offset.y) / snap_step.y));
+				int cell = Math::fast_ftoi(Math::floor((mtx.affine_inverse().xform(Vector2(0, static_cast<real_t>(i))).y - snap_offset.y) / snap_step.y));
 				if (i == 0) {
 					last_cell = cell;
 				}
 				if (last_cell != cell) {
-					canvas->draw_line(Point2(0, i), Point2(s.width, i), grid_color, Math::round(EDSCALE));
+					canvas->draw_line(Point2(0, static_cast<real_t>(i)), Point2(s.width, static_cast<real_t>(i)), grid_color, Math::round(EDSCALE));
 				}
 				last_cell = cell;
 			}
@@ -1202,16 +1202,16 @@ void Polygon2DEditor::_canvas_draw() {
 	// All UV points are sharp, so use the sharp handle icon
 	Ref<Texture2D> handle = get_editor_theme_icon(SNAME("EditorPathSharpHandle"));
 
-	Color poly_line_color = Color(0.9, 0.5, 0.5);
+	Color poly_line_color = Color(0.9f, 0.5f, 0.5f);
 	if (polygons.size() || polygon_create.size()) {
 		poly_line_color.a *= 0.25;
 	}
-	Color polygon_line_color = Color(0.5, 0.5, 0.9);
+	Color polygon_line_color = Color(0.5f, 0.5f, 0.9f);
 	Color polygon_fill_color = polygon_line_color;
 	polygon_fill_color.a *= 0.5;
 	Color prev_color = Color(0.5, 0.5, 0.5);
 
-	int uv_draw_max = uvs.size();
+	int uv_draw_max = static_cast<int>(uvs.size());
 
 	uv_draw_max -= node->get_internal_vertex_count();
 	if (uv_draw_max < 0) {
@@ -1266,7 +1266,7 @@ void Polygon2DEditor::_canvas_draw() {
 	} else {
 		Vector2 texture_size_half = handle->get_size() * 0.5;
 		Color mod(1, 1, 1);
-		Color hovered_mod(0.65, 0.65, 0.65);
+		Color hovered_mod(0.65f, 0.65f, 0.65f);
 		for (int i = 0; i < uv_draw_max; i++) {
 			if (i == hovered_point && selected_action != ACTION_REMOVE_INTERNAL) {
 				canvas->draw_texture(handle, mtx.xform(uvs[i]) - texture_size_half, hovered_mod);
@@ -1275,8 +1275,8 @@ void Polygon2DEditor::_canvas_draw() {
 			}
 		}
 		// Internal vertices.
-		mod = Color(0.6, 0.8, 1);
-		hovered_mod = Color(0.35, 0.55, 0.75);
+		mod = Color(0.6f, 0.8f, 1);
+		hovered_mod = Color(0.35f, 0.55f, 0.75f);
 		for (int i = uv_draw_max; i < uvs.size(); i++) {
 			if (i == hovered_point) {
 				canvas->draw_texture(handle, mtx.xform(uvs[i]) - texture_size_half, hovered_mod);
@@ -1348,7 +1348,7 @@ void Polygon2DEditor::_canvas_draw() {
 		}
 
 		//draw paint circle
-		canvas->draw_circle(bone_paint_pos, bone_paint_radius->get_value() * EDSCALE, Color(1, 1, 1, 0.1));
+		canvas->draw_circle(bone_paint_pos, static_cast<real_t>(bone_paint_radius->get_value() * EDSCALE), Color(1, 1, 1, 0.1f));
 	}
 }
 
@@ -1567,7 +1567,7 @@ Polygon2DEditor::Polygon2DEditor() {
 
 	zoom_widget = memnew(EditorZoomWidget);
 	canvas->add_child(zoom_widget);
-	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, 2 * EDSCALE);
+	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, static_cast<int>(2 * EDSCALE));
 	zoom_widget->connect("zoom_changed", callable_mp(this, &Polygon2DEditor::_update_zoom_and_pan).bind(true).unbind(1));
 	zoom_widget->set_shortcut_context(nullptr);
 

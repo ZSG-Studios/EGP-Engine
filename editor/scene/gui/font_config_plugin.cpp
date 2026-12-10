@@ -82,7 +82,7 @@ bool EditorPropertyFontOTObject::_set(const StringName &p_name, const Variant &p
 	String name = p_name;
 
 	if (name.begins_with("keys")) {
-		int key = name.get_slicec('/', 1).to_int();
+		int64_t key = name.get_slicec('/', 1).to_int();
 		dict[key] = p_value;
 		return true;
 	}
@@ -94,7 +94,7 @@ bool EditorPropertyFontOTObject::_get(const StringName &p_name, Variant &r_ret) 
 	String name = p_name;
 
 	if (name.begins_with("keys")) {
-		int key = name.get_slicec('/', 1).to_int();
+		int64_t key = name.get_slicec('/', 1).to_int();
 		r_ret = dict[key];
 		return true;
 	}
@@ -122,7 +122,7 @@ bool EditorPropertyFontOTObject::_property_can_revert(const StringName &p_name) 
 	String name = p_name;
 
 	if (name.begins_with("keys")) {
-		int key = name.get_slicec('/', 1).to_int();
+		int64_t key = name.get_slicec('/', 1).to_int();
 		return defaults_dict.has(key) && dict.has(key);
 	}
 	return false;
@@ -132,7 +132,7 @@ bool EditorPropertyFontOTObject::_property_get_revert(const StringName &p_name, 
 	String name = p_name;
 
 	if (name.begins_with("keys")) {
-		int key = name.get_slicec('/', 1).to_int();
+		int64_t key = name.get_slicec('/', 1).to_int();
 		if (defaults_dict.has(key)) {
 			Vector3i range = defaults_dict[key];
 			r_property = range.z;
@@ -375,7 +375,7 @@ EditorPropertyFontMetaOverride::EditorPropertyFontMetaOverride(bool p_script) {
 void EditorPropertyOTVariation::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("keys")) {
 		Dictionary dict = object->get_dict();
-		int key = p_property.get_slicec('/', 1).to_int();
+		int64_t key = p_property.get_slicec('/', 1).to_int();
 		dict[key] = (int)p_value;
 
 		emit_changed(get_edited_property(), dict, "", true);
@@ -553,7 +553,7 @@ EditorPropertyOTVariation::EditorPropertyOTVariation() {
 void EditorPropertyOTFeatures::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("keys")) {
 		Dictionary dict = object->get_dict();
-		int key = p_property.get_slicec('/', 1).to_int();
+		int64_t key = p_property.get_slicec('/', 1).to_int();
 		dict[key] = (int)p_value;
 
 		emit_changed(get_edited_property(), dict, "", true);
@@ -930,7 +930,7 @@ void FontPreview::_notification(int p_what) {
 					if (sample.is_empty()) {
 						prev_ok = false;
 					} else {
-						prev_font->draw_string(get_canvas_item(), Point2(0, font->get_height(font_size) + prev_font->get_height(25 * EDSCALE)), sample, HORIZONTAL_ALIGNMENT_CENTER, get_size().x, 25 * EDSCALE, text_color);
+						prev_font->draw_string(get_canvas_item(), Point2(0, font->get_height(font_size) + prev_font->get_height(static_cast<int>(25 * EDSCALE))), sample, HORIZONTAL_ALIGNMENT_CENTER, get_size().x, static_cast<int>(25 * EDSCALE), text_color);
 					}
 				}
 			}

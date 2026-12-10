@@ -60,17 +60,17 @@ void BitMapEditor::_notification(int p_what) {
 
 void BitMapEditor::_draw_outline() {
 	const float outline_width = Math::round(EDSCALE);
-	const Rect2 outline_rect = Rect2(Vector2(), texture_rect->get_size()).grow(outline_width * 0.5);
+	const Rect2 outline_rect = Rect2(Vector2(), texture_rect->get_size()).grow(outline_width * 0.5f);
 	outline_overlay->draw_rect(outline_rect, cached_outline_color, false, outline_width);
 }
 
 BitMapEditor::BitMapEditor() {
 	MarginContainer *margin_container = memnew(MarginContainer);
 	const float outline_width = Math::round(EDSCALE);
-	margin_container->add_theme_constant_override("margin_right", outline_width);
-	margin_container->add_theme_constant_override("margin_top", outline_width);
-	margin_container->add_theme_constant_override("margin_left", outline_width);
-	margin_container->add_theme_constant_override("margin_bottom", outline_width);
+	margin_container->add_theme_constant_override("margin_right", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_top", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_left", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_bottom", static_cast<int>(outline_width));
 	add_child(margin_container);
 
 	centering_container = memnew(AspectRatioContainer);

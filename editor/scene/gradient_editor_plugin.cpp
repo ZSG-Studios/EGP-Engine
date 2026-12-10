@@ -51,7 +51,7 @@
 int GradientEdit::_get_point_at(int p_xpos) const {
 	int result = -1;
 	int total_w = _get_gradient_rect_width();
-	float min_distance = handle_width * 0.8; // Allow the cursor to be more than half a handle width away for ease of use.
+	float min_distance = static_cast<float>(handle_width * 0.8); // Allow the cursor to be more than half a handle width away for ease of use.
 	for (int i = 0; i < gradient->get_point_count(); i++) {
 		// Ignore points outside of [0, 1].
 		if (gradient->get_offset(i) < 0) {
@@ -78,7 +78,7 @@ int GradientEdit::_predict_insertion_index(float p_offset) {
 }
 
 int GradientEdit::_get_gradient_rect_width() const {
-	return get_size().width - get_size().height - draw_spacing - handle_width;
+	return static_cast<int>(get_size().width - get_size().height - draw_spacing - handle_width);
 }
 
 void GradientEdit::_show_color_picker() {
@@ -266,7 +266,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 				gradient->set_offset(selected_index, pre_grab_offset);
 				set_selected_index(pre_grab_index);
 			} else {
-				int point_to_remove = _get_point_at(adjusted_mb_x);
+				int point_to_remove = _get_point_at(static_cast<int>(adjusted_mb_x));
 				if (point_to_remove == -1) {
 					set_selected_index(-1); // Nothing on the place of the click, just deselect any handle.
 				} else {
@@ -295,14 +295,14 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 				accept_event();
 				return;
 			} else if (mb->is_double_click()) {
-				set_selected_index(_get_point_at(adjusted_mb_x));
+				set_selected_index(_get_point_at(static_cast<int>(adjusted_mb_x)));
 				_show_color_picker();
 				accept_event();
 				return;
 			}
 
 			if (grabbing == GRAB_NONE) {
-				set_selected_index(_get_point_at(adjusted_mb_x));
+				set_selected_index(_get_point_at(static_cast<int>(adjusted_mb_x)));
 			}
 
 			if (selected_index != -1 && !mb->is_alt_pressed()) {
@@ -314,7 +314,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 				// Adding a new point. Insert a temporary point for the user to adjust, so it's not in the undo/redo.
 				float new_offset = CLAMP(adjusted_mb_x / float(total_w), 0, 1);
 				if (should_snap) {
-					new_offset = Math::snapped(new_offset, 1.0 / snap_count);
+					new_offset = static_cast<float>(Math::snapped(new_offset, 1.0 / snap_count));
 				}
 
 				for (int i = 0; i < gradient->get_point_count(); i++) {
@@ -322,7 +322,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 						// If another point with the same offset is found, then
 						// tweak it if Alt was pressed, otherwise something has gone wrong, so stop the operation.
 						if (mb->is_alt_pressed()) {
-							new_offset = MIN(gradient->get_offset(i) + 0.00001, 1);
+							new_offset = static_cast<float>(MIN(gradient->get_offset(i) + 0.00001, 1));
 						} else {
 							return;
 						}
@@ -332,7 +332,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 				Color new_color = gradient->get_color_at_offset(new_offset);
 				if (mb->is_alt_pressed()) {
 					// Alt + Click on a point duplicates it. So copy its color.
-					int point_to_copy = _get_point_at(adjusted_mb_x);
+					int point_to_copy = _get_point_at(static_cast<int>(adjusted_mb_x));
 					if (point_to_copy != -1) {
 						new_color = gradient->get_color(point_to_copy);
 					}
@@ -369,7 +369,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 		// Hovering logic.
 		if (grabbing == GRAB_NONE) {
-			int nearest_point = _get_point_at(adjusted_mm_x);
+			int nearest_point = _get_point_at(static_cast<int>(adjusted_mm_x));
 			if (hovered_index != nearest_point) {
 				hovered_index = nearest_point;
 				queue_redraw();
@@ -384,7 +384,7 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 		// Give the ability to snap right next to a point when using Shift.
 		if (mm->is_shift_pressed()) {
-			float smallest_offset = should_snap ? (0.5 / snap_count) : 0.01;
+			float smallest_offset = should_snap ? (0.5f / snap_count) : 0.01f;
 			int nearest_idx = -1;
 			// Only check the two adjacent points to find which one is the nearest.
 			if (selected_index > 0) {
@@ -403,14 +403,14 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 			}
 			if (nearest_idx != -1) {
 				// Snap to the point with a slight adjustment to the left or right.
-				float adjustment = gradient->get_offset(nearest_idx) < new_offset ? 0.00001 : -0.00001;
+				float adjustment = gradient->get_offset(nearest_idx) < new_offset ? 0.00001f : -0.00001f;
 				new_offset = CLAMP(gradient->get_offset(nearest_idx) + adjustment, 0, 1);
 			} else if (should_snap) {
-				new_offset = Math::snapped(new_offset, 1.0 / snap_count);
+				new_offset = static_cast<float>(Math::snapped(new_offset, 1.0 / snap_count));
 			}
 		} else if (should_snap) {
 			// Shift is not pressed, so snap fully without adjustments.
-			new_offset = Math::snapped(new_offset, 1.0 / snap_count);
+			new_offset = static_cast<float>(Math::snapped(new_offset, 1.0 / snap_count));
 		}
 
 		// Don't move the point if its new offset would be the same as another point's.
@@ -438,27 +438,27 @@ void GradientEdit::gui_input(const Ref<InputEvent> &p_event) {
 }
 
 void GradientEdit::_redraw() {
-	int w = get_size().x;
-	int h = get_size().y - draw_spacing; // A bit of spacing below the gradient too.
+	int w = static_cast<int>(get_size().x);
+	int h = static_cast<int>(get_size().y - draw_spacing); // A bit of spacing below the gradient too.
 
 	if (w == 0 || h == 0) {
 		return; // Safety check as there is nothing to draw with such size.
 	}
 
 	int total_w = _get_gradient_rect_width();
-	int half_handle_width = handle_width * 0.5;
+	int half_handle_width = handle_width / 2;
 
 	// Draw gradient.
-	draw_texture_rect(get_editor_theme_icon(SNAME("GuiMiniCheckerboard")), Rect2(half_handle_width, 0, total_w, h), true);
+	draw_texture_rect(get_editor_theme_icon(SNAME("GuiMiniCheckerboard")), Rect2(Rect2i(half_handle_width, 0, total_w, h)), true);
 	preview_texture->set_gradient(gradient);
-	draw_texture_rect(preview_texture, Rect2(half_handle_width, 0, total_w, h));
+	draw_texture_rect(preview_texture, Rect2(Rect2i(half_handle_width, 0, total_w, h)));
 
 	// Draw vertical snap lines.
 	if (snap_enabled || (Input::get_singleton()->is_key_pressed(Key::CTRL) && grabbing != GRAB_NONE)) {
 		const Color line_color = Color(0.5, 0.5, 0.5, 0.5);
 		for (int idx = 1; idx < snap_count; idx++) {
 			float offset_x = idx * total_w / (float)snap_count + half_handle_width;
-			draw_line(Point2(offset_x, 0), Point2(offset_x, h), line_color);
+			draw_line(Point2(offset_x, 0), Point2(offset_x, static_cast<real_t>(h)), line_color);
 		}
 	}
 
@@ -476,10 +476,10 @@ void GradientEdit::_redraw() {
 		Color inside_col = gradient->get_color(i);
 		Color border_col = Math::lerp(0.75f, inside_col.get_luminance(), inside_col.a) > 0.455 ? Color(0, 0, 0) : Color(1, 1, 1);
 
-		int handle_thickness = MAX(1, Math::round(EDSCALE));
+		real_t handle_thickness = MAX(real_t(1.0), Math::round(EDSCALE));
 		float handle_x_pos = gradient->get_offset(i) * total_w + half_handle_width;
 		float handle_start_x = handle_x_pos - half_handle_width;
-		Rect2 rect = Rect2(handle_start_x, h / 2, handle_width, h / 2);
+		Rect2 rect = Rect2(handle_start_x, static_cast<real_t>(h / 2), static_cast<real_t>(handle_width), static_cast<real_t>(h / 2));
 
 		if (inside_col.a < 1) {
 			// If the color is translucent, draw a little opaque rectangle at the bottom to more easily see it.
@@ -487,7 +487,7 @@ void GradientEdit::_redraw() {
 			draw_rect(rect, inside_col, true);
 			Color inside_col_opaque = inside_col;
 			inside_col_opaque.a = 1.0;
-			draw_rect(Rect2(handle_start_x + handle_thickness / 2.0, h * 0.9 - handle_thickness / 2.0, handle_width - handle_thickness, h * 0.1), inside_col_opaque, true);
+			draw_rect(Rect2(handle_start_x + handle_thickness / real_t(2.0), static_cast<real_t>(h * 0.9 - handle_thickness / 2.0), handle_width - handle_thickness, static_cast<real_t>(h * 0.1)), inside_col_opaque, true);
 		} else {
 			draw_rect(rect, inside_col, true);
 		}
@@ -497,25 +497,25 @@ void GradientEdit::_redraw() {
 			draw_rect(rect, border_col, false, handle_thickness);
 			draw_line(Vector2(handle_x_pos, 0), Vector2(handle_x_pos, h / 2 - handle_thickness), border_col, handle_thickness);
 			if (inside_col.a < 1) {
-				draw_line(Vector2(handle_start_x + handle_thickness / 2.0, h * 0.9 - handle_thickness), Vector2(handle_start_x + handle_width - handle_thickness / 2.0, h * 0.9 - handle_thickness), border_col, handle_thickness);
+				draw_line(Vector2(handle_start_x + handle_thickness / real_t(2.0), static_cast<real_t>(h * 0.9 - handle_thickness)), Vector2(handle_start_x + handle_width - handle_thickness / real_t(2.0), static_cast<real_t>(h * 0.9 - handle_thickness)), border_col, handle_thickness);
 			}
 			rect = rect.grow(-handle_thickness);
 			const Color focus_col = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-			draw_rect(rect, has_focus() ? focus_col : focus_col.darkened(0.4), false, handle_thickness);
+			draw_rect(rect, has_focus() ? focus_col : focus_col.darkened(0.4f), false, handle_thickness);
 			rect = rect.grow(-handle_thickness);
 			draw_rect(rect, border_col, false, handle_thickness);
 		} else {
 			// Handle isn't selected.
-			border_col.a = 0.9;
+			border_col.a = 0.9f;
 			draw_rect(rect, border_col, false, handle_thickness);
 			draw_line(Vector2(handle_x_pos, 0), Vector2(handle_x_pos, h / 2 - handle_thickness), border_col, handle_thickness);
 			if (inside_col.a < 1) {
-				draw_line(Vector2(handle_start_x + handle_thickness / 2.0, h * 0.9 - handle_thickness), Vector2(handle_start_x + handle_width - handle_thickness / 2.0, h * 0.9 - handle_thickness), border_col, handle_thickness);
+				draw_line(Vector2(handle_start_x + handle_thickness / real_t(2.0), static_cast<real_t>(h * 0.9 - handle_thickness)), Vector2(handle_start_x + handle_width - handle_thickness / real_t(2.0), static_cast<real_t>(h * 0.9 - handle_thickness)), border_col, handle_thickness);
 			}
 			if (hovered_index == i) {
 				// Draw a subtle translucent rect inside the handle if it's being hovered.
 				rect = rect.grow(-handle_thickness);
-				border_col.a = 0.54;
+				border_col.a = 0.54f;
 				draw_rect(rect, border_col, false, handle_thickness);
 			}
 		}
@@ -526,26 +526,26 @@ void GradientEdit::_redraw() {
 	if (selected_index != -1) {
 		Color grabbed_col = gradient->get_color(selected_index);
 		if (grabbed_col.a < 1) {
-			draw_texture_rect(get_editor_theme_icon(SNAME("GuiMiniCheckerboard")), Rect2(button_offset, 0, h, h), true);
+			draw_texture_rect(get_editor_theme_icon(SNAME("GuiMiniCheckerboard")), Rect2(Rect2i(button_offset, 0, h, h)), true);
 		}
-		draw_rect(Rect2(button_offset, 0, h, h), grabbed_col);
+		draw_rect(Rect2(Rect2i(button_offset, 0, h, h)), grabbed_col);
 		if (grabbed_col.r > 1 || grabbed_col.g > 1 || grabbed_col.b > 1) {
 			// Draw an indicator to denote that the currently selected color is "overbright".
-			draw_texture(get_theme_icon(SNAME("overbright_indicator"), SNAME("ColorPicker")), Point2(button_offset, 0));
+			draw_texture(get_theme_icon(SNAME("overbright_indicator"), SNAME("ColorPicker")), Point2(Vector2i(button_offset, 0)));
 		}
 	} else {
 		// If no color is selected, draw gray color with 'X' on top.
-		draw_rect(Rect2(button_offset, 0, h, h), Color(0.5, 0.5, 0.5, 1));
-		draw_line(Vector2(button_offset, 0), Vector2(button_offset + h, h), Color(0.8, 0.8, 0.8));
-		draw_line(Vector2(button_offset, h), Vector2(button_offset + h, 0), Color(0.8, 0.8, 0.8));
+		draw_rect(Rect2(Rect2i(button_offset, 0, h, h)), Color(0.5, 0.5, 0.5, 1));
+		draw_line(Vector2(Vector2i(button_offset, 0)), Vector2(Vector2i(button_offset + h, h)), Color(0.8f, 0.8f, 0.8f));
+		draw_line(Vector2(Vector2i(button_offset, h)), Vector2(Vector2i(button_offset + h, 0)), Color(0.8f, 0.8f, 0.8f));
 	}
 }
 
 void GradientEdit::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
-			draw_spacing = BASE_SPACING * get_theme_default_base_scale();
-			handle_width = BASE_HANDLE_WIDTH * get_theme_default_base_scale();
+			draw_spacing = static_cast<int>(BASE_SPACING * get_theme_default_base_scale());
+			handle_width = static_cast<int>(BASE_HANDLE_WIDTH * get_theme_default_base_scale());
 		} break;
 		case NOTIFICATION_DRAW: {
 			_redraw();
@@ -652,7 +652,7 @@ GradientEditor::GradientEditor() {
 
 	set_mouse_filter(MOUSE_FILTER_STOP);
 	_set_snap_enabled(snap_button->is_pressed());
-	_set_snap_count(snap_count_edit->get_value());
+	_set_snap_count(static_cast<int>(snap_count_edit->get_value()));
 }
 
 ///////////////////////

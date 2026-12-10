@@ -136,22 +136,28 @@ void ScenePaint2DEditor::_draw_overlay() {
 			for (int i = 1; i < 4; i++) {
 				bounds.expand_to(corners[i]);
 			}
-			int start_x = Math::floor((bounds.position.x - grid_offset.x) / grid_step.x) * grid_step.x + grid_offset.x;
-			int end_x = Math::ceil(((bounds.position.x + bounds.size.x) - grid_offset.x) / grid_step.x) * grid_step.x + grid_offset.x;
-			int start_y = Math::floor((bounds.position.y - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
-			int end_y = Math::ceil(((bounds.position.y + bounds.size.y) - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
+			const real_t grid_start_x = Math::floor((bounds.position.x - grid_offset.x) / grid_step.x) * grid_step.x + grid_offset.x;
+			const real_t grid_end_x = Math::ceil(((bounds.position.x + bounds.size.x) - grid_offset.x) / grid_step.x) * grid_step.x + grid_offset.x;
+			const real_t grid_start_y = Math::floor((bounds.position.y - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
+			const real_t grid_end_y = Math::ceil(((bounds.position.y + bounds.size.y) - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y;
+			// The grid lines are walked in int coordinates: skip the grid when the view lies outside that range.
+			const bool grid_in_int_range = grid_start_x >= INT32_MIN && grid_end_x <= INT32_MAX - grid_step.x && grid_start_y >= INT32_MIN && grid_end_y <= INT32_MAX - grid_step.y;
 			Vector2 hint_distance = xform.get_scale() * grid_step;
-			float scale_fade = MIN(1.0, (MIN(hint_distance.x, hint_distance.y) - 5) / 5);
-			if (scale_fade > 0) {
+			float scale_fade = MIN(1.0f, (MIN(hint_distance.x, hint_distance.y) - 5) / 5);
+			if (scale_fade > 0 && grid_in_int_range) {
+				const int start_x = static_cast<int>(grid_start_x);
+				const int end_x = static_cast<int>(grid_end_x);
+				const int start_y = static_cast<int>(grid_start_y);
+				const int end_y = static_cast<int>(grid_end_y);
 				grid_color.a *= scale_fade;
 				for (int x = start_x; x <= end_x; x += grid_step.x) {
-					Vector2 from = xform.xform(Vector2(x, start_y));
-					Vector2 to = xform.xform(Vector2(x, end_y));
+					Vector2 from = xform.xform(Vector2(Vector2i(x, start_y)));
+					Vector2 to = xform.xform(Vector2(Vector2i(x, end_y)));
 					custom_overlay->draw_line(from, to, grid_color);
 				}
 				for (int y = start_y; y <= end_y; y += grid_step.y) {
-					Vector2 from = xform.xform(Vector2(start_x, y));
-					Vector2 to = xform.xform(Vector2(end_x, y));
+					Vector2 from = xform.xform(Vector2(Vector2i(start_x, y)));
+					Vector2 to = xform.xform(Vector2(Vector2i(end_x, y)));
 					custom_overlay->draw_line(from, to, grid_color);
 				}
 			}
@@ -166,14 +172,14 @@ void ScenePaint2DEditor::_draw_overlay() {
 					Math::floor((mouse_local.x - grid_offset.x) / grid_step.x) * grid_step.x + grid_offset.x,
 					Math::floor((mouse_local.y - grid_offset.y) / grid_step.y) * grid_step.y + grid_offset.y);
 			Vector2 corners[4] = {
-				snapped_local, snapped_local + Vector2(grid_step.x, 0),
-				snapped_local + Vector2(grid_step.x, grid_step.y),
-				snapped_local + Vector2(0, grid_step.y)
+				snapped_local, snapped_local + Vector2(static_cast<real_t>(grid_step.x), 0),
+				snapped_local + Vector2(grid_step),
+				snapped_local + Vector2(0, static_cast<real_t>(grid_step.y))
 			};
 			for (int i = 0; i < 4; i++) {
 				corners[i] = xform.xform(corners[i]);
 			}
-			Color rect_color = input_tool == INPUT_TOOL_ERASE ? Color(0, 0, 0, 0.3) : Color(1, 1, 1, 0.3);
+			Color rect_color = input_tool == INPUT_TOOL_ERASE ? Color(0, 0, 0, 0.3f) : Color(1, 1, 1, 0.3f);
 			Vector<Vector2> points;
 			points.push_back(corners[0]);
 			points.push_back(corners[1]);
@@ -878,7 +884,7 @@ void ScenePaint2DEditor::forward_canvas_draw_over_viewport(Control *p_overlay) {
 	}
 	if (!instance_container) {
 		instance_container = memnew(Node2D);
-		instance_container->set_modulate(Color(1, 1, 1, 0.3));
+		instance_container->set_modulate(Color(1, 1, 1, 0.3f));
 		custom_overlay->add_child(instance_container);
 	}
 }

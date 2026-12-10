@@ -88,14 +88,14 @@ void MaterialEditor::gui_input(const Ref<InputEvent> &p_event) {
 
 	Ref<InputEventMouseMotion> mm = p_event;
 	if (mm.is_valid() && (mm->get_button_mask().has_flag(MouseButtonMask::LEFT))) {
-		rot.x -= mm->get_relative().y * 0.01;
-		rot.y -= mm->get_relative().x * 0.01;
+		rot.x = static_cast<real_t>(rot.x - mm->get_relative().y * 0.01);
+		rot.y = static_cast<real_t>(rot.y - mm->get_relative().x * 0.01);
 		if (quad_instance->is_visible()) {
 			// Clamp rotation so the quad is always visible.
-			const real_t limit = Math::deg_to_rad(80.0);
+			const real_t limit = static_cast<real_t>(Math::deg_to_rad(80.0));
 			rot = rot.clampf(-limit, limit);
 		} else {
-			rot.x = CLAMP(rot.x, -Math::PI / 2, Math::PI / 2);
+			rot.x = static_cast<real_t>(CLAMP(rot.x, -Math::PI / 2, Math::PI / 2));
 		}
 		_update_rotation();
 		_store_rotation_metadata();
@@ -319,10 +319,10 @@ MaterialEditor::MaterialEditor() {
 	viewport->set_msaa_3d(Viewport::MSAA_4X);
 
 	camera = memnew(Camera3D);
-	camera->set_transform(Transform3D(Basis(), Vector3(0, 0, 1.1)));
+	camera->set_transform(Transform3D(Basis(), Vector3(0, 0, real_t(1.1))));
 	// Use low field of view so the sphere/box/quad is fully encompassed within the preview,
 	// without much distortion.
-	camera->set_perspective(20, 0.1, 10);
+	camera->set_perspective(20, real_t(0.1), 10);
 	camera->make_current();
 	if (GLOBAL_GET("rendering/lights_and_shadows/use_physical_light_units")) {
 		camera_attributes.instantiate();
@@ -336,7 +336,7 @@ MaterialEditor::MaterialEditor() {
 
 	light2 = memnew(DirectionalLight3D);
 	light2->set_transform(Transform3D().looking_at(Vector3(0, 1, 0), Vector3(0, 0, 1)));
-	light2->set_color(Color(0.7, 0.7, 0.7));
+	light2->set_color(Color(0.7f, 0.7f, 0.7f));
 	viewport->add_child(light2);
 
 	rotation = memnew(Node3D);

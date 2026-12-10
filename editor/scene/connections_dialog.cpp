@@ -87,7 +87,7 @@ public:
 		String name = p_name;
 
 		if (name.begins_with("bind/argument_")) {
-			int which = name.get_slicec('_', 1).to_int() - 1;
+			int64_t which = name.get_slicec('_', 1).to_int() - 1;
 			ERR_FAIL_INDEX_V(which, params.size(), false);
 			params.write[which] = p_value;
 		} else {
@@ -101,7 +101,7 @@ public:
 		String name = p_name;
 
 		if (name.begins_with("bind/argument_")) {
-			int which = name.get_slicec('_', 1).to_int() - 1;
+			int64_t which = name.get_slicec('_', 1).to_int() - 1;
 			ERR_FAIL_INDEX_V(which, params.size(), false);
 			r_ret = params[which];
 		} else {
@@ -246,7 +246,7 @@ void ConnectDialog::_add_bind() {
  * Remove parameter bind from connection.
  */
 void ConnectDialog::_remove_bind(const String &p_bind) {
-	int idx = p_bind.get_slicec('/', 1).to_int() - 1;
+	int64_t idx = p_bind.get_slicec('/', 1).to_int() - 1;
 
 	ERR_FAIL_INDEX(idx, cdbinds->params.size());
 	cdbinds->params.remove_at(idx);
@@ -314,7 +314,7 @@ List<MethodInfo> ConnectDialog::_filter_method_list(const List<MethodInfo> &p_me
 
 	LocalVector<Pair<Variant::Type, StringName>> effective_args;
 	int unbind = get_unbinds();
-	effective_args.reserve(MAX(p_signal.arguments.size() - unbind, 0));
+	effective_args.reserve(static_cast<uint32_t>(MAX(p_signal.arguments.size() - unbind, 0)));
 	for (int64_t i = 0; i < p_signal.arguments.size() - unbind; i++) {
 		PropertyInfo pi = p_signal.arguments[i];
 		effective_args.push_back(Pair(pi.type, pi.class_name));
@@ -337,15 +337,15 @@ List<MethodInfo> ConnectDialog::_filter_method_list(const List<MethodInfo> &p_me
 		}
 
 		if (check_signal) {
-			const unsigned min_argc = mi.arguments.size() - mi.default_arguments.size();
-			const unsigned max_argc = (mi.flags & METHOD_FLAG_VARARG) ? UINT_MAX : mi.arguments.size();
+			const unsigned min_argc = static_cast<unsigned>(mi.arguments.size() - mi.default_arguments.size());
+			const unsigned max_argc = (mi.flags & METHOD_FLAG_VARARG) ? UINT_MAX : static_cast<unsigned>(mi.arguments.size());
 
 			if (effective_args.size() < min_argc || effective_args.size() > max_argc) {
 				continue;
 			}
 
 			bool type_mismatch = false;
-			for (int64_t i = 0; i < effective_args.size() && i < mi.arguments.size(); ++i) {
+			for (uint32_t i = 0; i < effective_args.size() && i < mi.arguments.size(); ++i) {
 				Variant::Type stype = effective_args[i].first;
 				Variant::Type mtype = mi.arguments[i].type;
 
@@ -374,7 +374,7 @@ List<MethodInfo> ConnectDialog::_filter_method_list(const List<MethodInfo> &p_me
 void ConnectDialog::_update_method_tree() {
 	method_tree->clear();
 
-	Color disabled_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor)) * 0.7;
+	Color disabled_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor)) * 0.7f;
 	String search_string = method_search->get_text();
 	Node *target = tree->get_selected();
 	if (!target) {
@@ -721,7 +721,7 @@ void ConnectDialog::init(const ConnectionData &p_cd, const PackedStringArray &p_
 	one_shot->set_pressed(b_oneshot);
 	append_source->set_pressed(b_append_source);
 
-	unbind_count->set_max(p_signal_args.size());
+	unbind_count->set_max(static_cast<double>(p_signal_args.size()));
 	unbind_count->set_value(p_cd.unbinds);
 
 	cdbinds->params.clear();
@@ -1844,7 +1844,7 @@ ConnectionsDock::ConnectionsDock() {
 	tree->connect("item_activated", callable_mp(this, &ConnectionsDock::_tree_item_activated));
 	tree->connect(SceneStringName(gui_input), callable_mp(this, &ConnectionsDock::_tree_gui_input));
 
-	add_theme_constant_override("separation", 3 * EDSCALE);
+	add_theme_constant_override("separation", static_cast<int>(3 * EDSCALE));
 
 	select_an_object = memnew(Label);
 	select_an_object->set_focus_mode(FOCUS_ACCESSIBILITY);

@@ -158,8 +158,8 @@ void TextureLayeredEditor::gui_input(const Ref<InputEvent> &p_event) {
 			Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_CAPTURED);
 		}
 
-		y_rot += mm->get_relative().x * 0.01;
-		x_rot = CLAMP(x_rot - mm->get_relative().y * 0.01, -Math::PI * 0.5f, Math::PI * 0.5f);
+		y_rot = static_cast<float>(y_rot + mm->get_relative().x * 0.01);
+		x_rot = static_cast<float>(CLAMP(x_rot - mm->get_relative().y * 0.01, -Math::PI * 0.5f, Math::PI * 0.5f));
 
 		_update_material(false);
 	}
@@ -227,14 +227,14 @@ void TextureLayeredEditor::_update_gui() {
 
 	if (texture->has_mipmaps()) {
 		const int mip_count = Image::get_image_required_mipmaps(texture->get_width(), texture->get_height(), format);
-		const int memory = Image::get_image_data_size(texture->get_width(), texture->get_height(), format, true) * texture->get_layers();
+		const int64_t memory = Image::get_image_data_size(texture->get_width(), texture->get_height(), format, true) * texture->get_layers();
 
 		texture_info += vformat(TTR("%s Mipmaps") + "\n" + TTR("Memory: %s"),
 				mip_count,
 				String::humanize_size(memory));
 
 	} else {
-		const int memory = Image::get_image_data_size(texture->get_width(), texture->get_height(), format, false) * texture->get_layers();
+		const int64_t memory = Image::get_image_data_size(texture->get_width(), texture->get_height(), format, false) * texture->get_layers();
 
 		texture_info += vformat(TTR("No Mipmaps") + "\n" + TTR("Memory: %s"),
 				String::humanize_size(memory));
@@ -325,12 +325,12 @@ void TextureLayeredEditor::on_selected_channels_changed() {
 
 void TextureLayeredEditor::_toggle_info() {
 	info->set_visible(!info->is_visible());
-	info_toggle->set_modulate(Color(1, 1, 1, info->is_visible() ? 0.8 : 0.4));
+	info_toggle->set_modulate(Color(1, 1, 1, info->is_visible() ? 0.8f : 0.4f));
 }
 
 void TextureLayeredEditor::_draw_outline() {
 	const float outline_width = Math::round(EDSCALE);
-	const Rect2 outline_rect = texture_rect->get_rect().grow(outline_width * 0.5);
+	const Rect2 outline_rect = texture_rect->get_rect().grow(outline_width * 0.5f);
 	draw_rect(outline_rect, theme_cache.outline_color, false, outline_width);
 }
 
@@ -343,11 +343,11 @@ void TextureLayeredEditor::_make_materials() {
 
 void TextureLayeredEditor::_texture_rect_update_area() {
 	Size2 size = get_size();
-	int tex_width = texture->get_width() * size.height / texture->get_height();
-	int tex_height = size.height;
+	int tex_width = static_cast<int>(texture->get_width() * size.height / texture->get_height());
+	int tex_height = static_cast<int>(size.height);
 
 	if (tex_width > size.width) {
-		tex_width = size.width;
+		tex_width = static_cast<int>(size.width);
 		tex_height = texture->get_height() * tex_width / texture->get_width();
 	}
 
@@ -359,11 +359,11 @@ void TextureLayeredEditor::_texture_rect_update_area() {
 		tex_width = 1;
 	}
 
-	int ofs_x = (size.width - tex_width) / 2;
-	int ofs_y = (size.height - tex_height) / 2;
+	int ofs_x = static_cast<int>((size.width - tex_width) / 2);
+	int ofs_y = static_cast<int>((size.height - tex_height) / 2);
 
-	texture_rect->set_position(Vector2(ofs_x, ofs_y - Math::round(EDSCALE)));
-	texture_rect->set_size(Vector2(tex_width, tex_height));
+	texture_rect->set_position(Vector2(static_cast<real_t>(ofs_x), ofs_y - Math::round(EDSCALE)));
+	texture_rect->set_size(Vector2(Vector2i(tex_width, tex_height)));
 }
 
 void TextureLayeredEditor::init_shaders() {
@@ -429,7 +429,7 @@ TextureLayeredEditor::TextureLayeredEditor() {
 	layer->set_step(1);
 	layer->set_max(100);
 
-	layer->set_modulate(Color(1, 1, 1, 0.8));
+	layer->set_modulate(Color(1, 1, 1, 0.8f));
 	layer->set_h_grow_direction(GROW_DIRECTION_BEGIN);
 	layer->set_anchor(SIDE_RIGHT, 1);
 	layer->set_anchor(SIDE_LEFT, 1);
@@ -446,9 +446,9 @@ TextureLayeredEditor::TextureLayeredEditor() {
 	info->set_focus_mode(FOCUS_ACCESSIBILITY);
 	info->add_theme_color_override(SceneStringName(font_color), Color(1, 1, 1));
 	info->add_theme_color_override("font_shadow_color", Color(0, 0, 0));
-	info->add_theme_font_size_override(SceneStringName(font_size), 14 * EDSCALE);
+	info->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(14 * EDSCALE));
 	info->add_theme_color_override("font_outline_color", Color(0, 0, 0));
-	info->add_theme_constant_override("outline_size", 8 * EDSCALE);
+	info->add_theme_constant_override("outline_size", static_cast<int>(8 * EDSCALE));
 
 	info->set_h_grow_direction(GROW_DIRECTION_BEGIN);
 	info->set_v_grow_direction(GROW_DIRECTION_BEGIN);
@@ -465,7 +465,7 @@ TextureLayeredEditor::TextureLayeredEditor() {
 	info_toggle->set_flat(true);
 	info_toggle->set_tooltip_text(TTRC("Toggle metadata overlay."));
 	info_toggle->set_theme_type_variation("PreviewLightButton");
-	info_toggle->set_modulate(Color(1, 1, 1, 0.8));
+	info_toggle->set_modulate(Color(1, 1, 1, 0.8f));
 	info_toggle->set_h_grow_direction(GROW_DIRECTION_END);
 	info_toggle->set_v_grow_direction(GROW_DIRECTION_BEGIN);
 	info_toggle->set_anchor(SIDE_LEFT, 0);

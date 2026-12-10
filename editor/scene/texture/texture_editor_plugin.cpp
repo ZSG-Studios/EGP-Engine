@@ -129,7 +129,7 @@ void TexturePreview::_notification(int p_what) {
 
 void TexturePreview::_draw_outline() {
 	const float outline_width = Math::round(EDSCALE);
-	const Rect2 outline_rect = Rect2(Vector2(), outline_overlay->get_size()).grow(outline_width * 0.5);
+	const Rect2 outline_rect = Rect2(Vector2(), outline_overlay->get_size()).grow(outline_width * 0.5f);
 	outline_overlay->draw_rect(outline_rect, theme_cache.outline_color, false, outline_width);
 }
 
@@ -222,7 +222,7 @@ void TexturePreview::_update_metadata_label_text() {
 			mipmaps_multiplier += mipmap_increase;
 			mipmap_increase *= 0.25;
 		}
-		memory *= mipmaps_multiplier;
+		memory = static_cast<uint64_t>(memory * mipmaps_multiplier);
 
 		if (mipmaps >= 1) {
 			metadata_label->set_text(
@@ -253,7 +253,7 @@ void TexturePreview::_update_metadata_label_text() {
 
 void TexturePreview::_toggle_metadata_label() {
 	metadata_label->set_visible(!metadata_label->is_visible());
-	metadata_toggle->set_modulate(Color(1, 1, 1, metadata_label->is_visible() ? 0.8 : 0.4));
+	metadata_toggle->set_modulate(Color(1, 1, 1, metadata_label->is_visible() ? 0.8f : 0.4f));
 }
 
 void TexturePreview::on_selected_channels_changed() {
@@ -273,10 +273,10 @@ TexturePreview::TexturePreview(Ref<Texture2D> p_texture, bool p_show_metadata) {
 	add_child(bg_rect);
 
 	margin_container = memnew(MarginContainer);
-	margin_container->add_theme_constant_override("margin_right", outline_width);
-	margin_container->add_theme_constant_override("margin_top", outline_width);
-	margin_container->add_theme_constant_override("margin_left", outline_width);
-	margin_container->add_theme_constant_override("margin_bottom", outline_width);
+	margin_container->add_theme_constant_override("margin_right", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_top", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_left", static_cast<int>(outline_width));
+	margin_container->add_theme_constant_override("margin_bottom", static_cast<int>(outline_width));
 	add_child(margin_container);
 
 	centering_container = memnew(AspectRatioContainer);
@@ -317,7 +317,7 @@ TexturePreview::TexturePreview(Ref<Texture2D> p_texture, bool p_show_metadata) {
 		mipmap_spinbox = memnew(SpinBox);
 		mipmap_spinbox->set_tooltip_text(TTRC("Mipmap level index selector."));
 		mipmap_spinbox->set_max(mipmaps);
-		mipmap_spinbox->set_modulate(Color(1, 1, 1, 0.8));
+		mipmap_spinbox->set_modulate(Color(1, 1, 1, 0.8f));
 		mipmap_spinbox->set_h_grow_direction(GROW_DIRECTION_BEGIN);
 		mipmap_spinbox->set_h_size_flags(Control::SIZE_SHRINK_END);
 		mipmap_spinbox->set_v_size_flags(Control::SIZE_SHRINK_BEGIN);
@@ -349,9 +349,9 @@ TexturePreview::TexturePreview(Ref<Texture2D> p_texture, bool p_show_metadata) {
 		metadata_label->add_theme_color_override(SceneStringName(font_color), Color(1, 1, 1));
 		metadata_label->add_theme_color_override("font_shadow_color", Color(0, 0, 0));
 
-		metadata_label->add_theme_font_size_override(SceneStringName(font_size), 14 * EDSCALE);
+		metadata_label->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(14 * EDSCALE));
 		metadata_label->add_theme_color_override("font_outline_color", Color(0, 0, 0));
-		metadata_label->add_theme_constant_override("outline_size", 8 * EDSCALE);
+		metadata_label->add_theme_constant_override("outline_size", static_cast<int>(8 * EDSCALE));
 
 		metadata_label->set_h_size_flags(Control::SIZE_SHRINK_END);
 		metadata_label->set_v_size_flags(Control::SIZE_SHRINK_END);
@@ -362,7 +362,7 @@ TexturePreview::TexturePreview(Ref<Texture2D> p_texture, bool p_show_metadata) {
 		metadata_toggle->set_flat(true);
 		metadata_toggle->set_tooltip_text(TTRC("Toggle metadata overlay."));
 		metadata_toggle->set_theme_type_variation("PreviewLightButton");
-		metadata_toggle->set_modulate(Color(1, 1, 1, 0.8));
+		metadata_toggle->set_modulate(Color(1, 1, 1, 0.8f));
 		metadata_toggle->set_h_size_flags(Control::SIZE_SHRINK_BEGIN);
 		metadata_toggle->set_v_size_flags(Control::SIZE_SHRINK_END);
 		metadata_toggle->connect(SceneStringName(pressed), callable_mp(this, &TexturePreview::_toggle_metadata_label));

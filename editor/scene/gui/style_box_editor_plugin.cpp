@@ -83,22 +83,22 @@ void StyleBoxPreview::_redraw() {
 		Ref<StyleBoxTexture> sbt = stylebox;
 		// Draw the "grid". Use white lines, as well as subtle black lines to ensure contrast.
 		if (sbt.is_valid() && grid_preview->is_pressed()) {
-			const Color dark_color = Color(0, 0, 0, 0.4);
-			const Color bright_color = Color(1, 1, 1, 0.8);
-			int x_left = drawing_rect.position.x + sbt->get_margin(SIDE_LEFT);
-			int x_right = drawing_rect.position.x + drawing_rect.size.width - sbt->get_margin(SIDE_RIGHT);
-			int y_top = drawing_rect.position.y + sbt->get_margin(SIDE_TOP);
-			int y_bottom = drawing_rect.position.y + drawing_rect.size.height - sbt->get_margin(SIDE_BOTTOM);
+			const Color dark_color = Color(0, 0, 0, 0.4f);
+			const Color bright_color = Color(1, 1, 1, 0.8f);
+			int x_left = static_cast<int>(drawing_rect.position.x + sbt->get_margin(SIDE_LEFT));
+			int x_right = static_cast<int>(drawing_rect.position.x + drawing_rect.size.width - sbt->get_margin(SIDE_RIGHT));
+			int y_top = static_cast<int>(drawing_rect.position.y + sbt->get_margin(SIDE_TOP));
+			int y_bottom = static_cast<int>(drawing_rect.position.y + drawing_rect.size.height - sbt->get_margin(SIDE_BOTTOM));
 
-			draw_line(Point2(x_left + 2, 0), Point2(x_left + 2, get_size().height), dark_color);
-			draw_line(Point2(x_right + 1, 0), Point2(x_right + 1, get_size().height), dark_color);
-			draw_line(Point2(0, y_top + 2), Point2(get_size().width, y_top + 2), dark_color);
-			draw_line(Point2(0, y_bottom + 1), Point2(get_size().width, y_bottom + 1), dark_color);
+			draw_line(Point2(static_cast<real_t>(x_left + 2), 0), Point2(static_cast<real_t>(x_left + 2), get_size().height), dark_color);
+			draw_line(Point2(static_cast<real_t>(x_right + 1), 0), Point2(static_cast<real_t>(x_right + 1), get_size().height), dark_color);
+			draw_line(Point2(0, static_cast<real_t>(y_top + 2)), Point2(get_size().width, static_cast<real_t>(y_top + 2)), dark_color);
+			draw_line(Point2(0, static_cast<real_t>(y_bottom + 1)), Point2(get_size().width, static_cast<real_t>(y_bottom + 1)), dark_color);
 
-			draw_line(Point2(x_left + 1, 0), Point2(x_left + 1, get_size().height), bright_color);
-			draw_line(Point2(x_right, 0), Point2(x_right, get_size().height), bright_color);
-			draw_line(Point2(0, y_top + 1), Point2(get_size().width, y_top + 1), bright_color);
-			draw_line(Point2(0, y_bottom), Point2(get_size().width, y_bottom), bright_color);
+			draw_line(Point2(static_cast<real_t>(x_left + 1), 0), Point2(static_cast<real_t>(x_left + 1), get_size().height), bright_color);
+			draw_line(Point2(static_cast<real_t>(x_right), 0), Point2(static_cast<real_t>(x_right), get_size().height), bright_color);
+			draw_line(Point2(0, static_cast<real_t>(y_top + 1)), Point2(get_size().width, static_cast<real_t>(y_top + 1)), bright_color);
+			draw_line(Point2(0, static_cast<real_t>(y_bottom)), Point2(get_size().width, static_cast<real_t>(y_bottom)), bright_color);
 		}
 	}
 }

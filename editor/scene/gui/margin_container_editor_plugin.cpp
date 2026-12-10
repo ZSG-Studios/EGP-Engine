@@ -60,16 +60,16 @@ void MarginContainerEditorPlugin::forward_canvas_draw_over_viewport(Control *p_v
 
 	// NOTE: This color is copied from Camera2DEditor::forward_canvas_draw_over_viewport.
 	// We may want to unify them somehow in the future.
-	Color border_color = Color(1, 1, 0.25, 0.63);
+	Color border_color = Color(1, 1, 0.25, 0.63f);
 
-	int border_width = Math::round(1 * EDSCALE);
+	real_t border_width = Math::round(1 * EDSCALE);
 
 	Rect2 rect = margin_container->_edit_get_rect();
 
-	int margin_left = margin_container->get_margin_size(SIDE_LEFT);
-	int margin_top = margin_container->get_margin_size(SIDE_TOP);
-	int margin_right = margin_container->get_margin_size(SIDE_RIGHT);
-	int margin_bottom = margin_container->get_margin_size(SIDE_BOTTOM);
+	const real_t margin_left = static_cast<real_t>(margin_container->get_margin_size(SIDE_LEFT));
+	const real_t margin_top = static_cast<real_t>(margin_container->get_margin_size(SIDE_TOP));
+	const real_t margin_right = static_cast<real_t>(margin_container->get_margin_size(SIDE_RIGHT));
+	const real_t margin_bottom = static_cast<real_t>(margin_container->get_margin_size(SIDE_BOTTOM));
 
 	Vector2 p1, p2;
 

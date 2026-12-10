@@ -124,11 +124,11 @@ void CurveEdit::_notification(int p_what) {
 		} break;
 		case NOTIFICATION_THEME_CHANGED: {
 			float gizmo_scale = EDITOR_GET("interface/touchscreen/scale_gizmo_handles");
-			point_radius = Math::round(BASE_POINT_RADIUS * get_theme_default_base_scale() * gizmo_scale);
-			hover_radius = Math::round(BASE_HOVER_RADIUS * get_theme_default_base_scale() * gizmo_scale);
-			tangent_radius = Math::round(BASE_TANGENT_RADIUS * get_theme_default_base_scale() * gizmo_scale);
-			tangent_hover_radius = Math::round(BASE_TANGENT_HOVER_RADIUS * get_theme_default_base_scale() * gizmo_scale);
-			tangent_length = Math::round(BASE_TANGENT_LENGTH * get_theme_default_base_scale());
+			point_radius = static_cast<int>(Math::round(BASE_POINT_RADIUS * get_theme_default_base_scale() * gizmo_scale));
+			hover_radius = static_cast<int>(Math::round(BASE_HOVER_RADIUS * get_theme_default_base_scale() * gizmo_scale));
+			tangent_radius = static_cast<int>(Math::round(BASE_TANGENT_RADIUS * get_theme_default_base_scale() * gizmo_scale));
+			tangent_hover_radius = static_cast<int>(Math::round(BASE_TANGENT_HOVER_RADIUS * get_theme_default_base_scale() * gizmo_scale));
+			tangent_length = static_cast<int>(Math::round(BASE_TANGENT_LENGTH * get_theme_default_base_scale()));
 		} break;
 		case NOTIFICATION_DRAW: {
 			_redraw();
@@ -232,8 +232,8 @@ void CurveEdit::gui_input(const Ref<InputEvent> &p_event) {
 				// Adding a new point. Insert a temporary point for the user to adjust, so it's not in the undo/redo.
 				Vector2 new_pos = get_world_pos(mpos).clamp(Vector2(curve->get_min_domain(), curve->get_min_value()), Vector2(curve->get_max_domain(), curve->get_max_value()));
 				if (snap_enabled || mb->is_command_or_control_pressed()) {
-					new_pos.x = Math::snapped(new_pos.x - curve->get_min_domain(), curve->get_domain_range() / snap_count) + curve->get_min_domain();
-					new_pos.y = Math::snapped(new_pos.y - curve->get_min_value(), curve->get_value_range() / snap_count) + curve->get_min_value();
+					new_pos.x = static_cast<real_t>(Math::snapped(new_pos.x - curve->get_min_domain(), curve->get_domain_range() / snap_count) + curve->get_min_domain());
+					new_pos.y = static_cast<real_t>(Math::snapped(new_pos.y - curve->get_min_value(), curve->get_value_range() / snap_count) + curve->get_min_value());
 				}
 
 				new_pos.x = get_offset_without_collision(selected_index, new_pos.x, mpos.x >= get_view_pos(new_pos).x);
@@ -283,8 +283,8 @@ void CurveEdit::gui_input(const Ref<InputEvent> &p_event) {
 					Vector2 new_pos = get_world_pos(mpos).clamp(Vector2(curve->get_min_domain(), curve->get_min_value()), Vector2(curve->get_max_domain(), curve->get_max_value()));
 
 					if (snap_enabled || mm->is_command_or_control_pressed()) {
-						new_pos.x = Math::snapped(new_pos.x - curve->get_min_domain(), curve->get_domain_range() / snap_count) + curve->get_min_domain();
-						new_pos.y = Math::snapped(new_pos.y - curve->get_min_value(), curve->get_value_range() / snap_count) + curve->get_min_value();
+						new_pos.x = static_cast<real_t>(Math::snapped(new_pos.x - curve->get_min_domain(), curve->get_domain_range() / snap_count) + curve->get_min_domain());
+						new_pos.y = static_cast<real_t>(Math::snapped(new_pos.y - curve->get_min_value(), curve->get_value_range() / snap_count) + curve->get_min_value());
 					}
 
 					// Allow to snap to axes with Shift.
@@ -299,8 +299,8 @@ void CurveEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 					// Allow to constraint the point between the adjacent two with Alt.
 					if (mm->is_alt_pressed()) {
-						float prev_point_offset = (selected_index > 0) ? (curve->get_point_position(selected_index - 1).x + 0.00001) : curve->get_min_domain();
-						float next_point_offset = (selected_index < curve->get_point_count() - 1) ? (curve->get_point_position(selected_index + 1).x - 0.00001) : curve->get_max_domain();
+						float prev_point_offset = (selected_index > 0) ? static_cast<float>(curve->get_point_position(selected_index - 1).x + 0.00001) : curve->get_min_domain();
+						float next_point_offset = (selected_index < curve->get_point_count() - 1) ? static_cast<float>(curve->get_point_position(selected_index + 1).x - 0.00001) : curve->get_max_domain();
 						new_pos.x = CLAMP(new_pos.x, prev_point_offset, next_point_offset);
 					}
 
@@ -321,7 +321,7 @@ void CurveEdit::gui_input(const Ref<InputEvent> &p_event) {
 					const Vector2 control_pos = get_world_pos(mpos);
 
 					Vector2 dir = (control_pos - new_pos).normalized();
-					real_t tangent = dir.y / (dir.x > 0 ? MAX(dir.x, 0.00001) : MIN(dir.x, -0.00001));
+					real_t tangent = static_cast<real_t>(dir.y / (dir.x > 0 ? MAX(dir.x, 0.00001) : MIN(dir.x, -0.00001)));
 
 					// Must keep track of the hovered index as the cursor might move outside of the editor while dragging.
 					hovered_tangent_index = selected_tangent_index;
@@ -368,8 +368,8 @@ void CurveEdit::use_preset(int p_preset_id) {
 
 	switch (p_preset_id) {
 		case PRESET_CONSTANT:
-			curve->add_point(Vector2(min_x, (min_y + max_y) / 2.0));
-			curve->add_point(Vector2(max_x, (min_y + max_y) / 2.0));
+			curve->add_point(Vector2(min_x, (min_y + max_y) / real_t(2.0)));
+			curve->add_point(Vector2(max_x, (min_y + max_y) / real_t(2.0)));
 			curve->set_point_right_mode(0, Curve::TANGENT_LINEAR);
 			curve->set_point_left_mode(1, Curve::TANGENT_LINEAR);
 			break;
@@ -383,11 +383,11 @@ void CurveEdit::use_preset(int p_preset_id) {
 
 		case PRESET_EASE_IN:
 			curve->add_point(Vector2(min_x, min_y));
-			curve->add_point(Vector2(max_x, max_y), curve->get_value_range() / curve->get_domain_range() * 1.4, 0);
+			curve->add_point(Vector2(max_x, max_y), static_cast<real_t>(curve->get_value_range() / curve->get_domain_range() * 1.4), 0);
 			break;
 
 		case PRESET_EASE_OUT:
-			curve->add_point(Vector2(min_x, min_y), 0, curve->get_value_range() / curve->get_domain_range() * 1.4);
+			curve->add_point(Vector2(min_x, min_y), 0, static_cast<real_t>(curve->get_value_range() / curve->get_domain_range() * 1.4));
 			curve->add_point(Vector2(max_x, max_y));
 			break;
 
@@ -423,9 +423,9 @@ int CurveEdit::get_point_at(const Vector2 &p_pos) const {
 	}
 
 	// Use a square-shaped hover region. If hovering multiple points, pick the closer one.
-	const Rect2 hover_rect = Rect2(p_pos, Vector2(0, 0)).grow(hover_radius);
+	const Rect2 hover_rect = Rect2(p_pos, Vector2(0, 0)).grow(static_cast<real_t>(hover_radius));
 	int closest_idx = -1;
-	float closest_dist_squared = hover_radius * hover_radius * 2;
+	float closest_dist_squared = static_cast<float>(hover_radius * hover_radius * 2);
 
 	for (int i = 0; i < curve->get_point_count(); ++i) {
 		Vector2 p = get_view_pos(curve->get_point_position(i));
@@ -443,7 +443,7 @@ CurveEdit::TangentIndex CurveEdit::get_tangent_at(const Vector2 &p_pos) const {
 		return TANGENT_NONE;
 	}
 
-	const Rect2 hover_rect = Rect2(p_pos, Vector2(0, 0)).grow(tangent_hover_radius);
+	const Rect2 hover_rect = Rect2(p_pos, Vector2(0, 0)).grow(static_cast<real_t>(tangent_hover_radius));
 
 	if (selected_index != 0) {
 		Vector2 control_pos = get_tangent_view_pos(selected_index, TANGENT_LEFT);
@@ -478,13 +478,13 @@ float CurveEdit::get_offset_without_collision(int p_current_index, float p_offse
 
 		if (curve->get_point_position(i).x == safe_offset) {
 			if (prioritizing_right) {
-				safe_offset += 0.00001;
+				safe_offset = static_cast<float>(safe_offset + 0.00001);
 				if (safe_offset > 1.0) {
 					safe_offset = 1.0;
 					prioritizing_right = false;
 				}
 			} else {
-				safe_offset -= 0.00001;
+				safe_offset = static_cast<float>(safe_offset - 0.00001);
 				if (safe_offset < 0.0) {
 					safe_offset = 0.0;
 					prioritizing_right = true;
@@ -663,10 +663,10 @@ void CurveEdit::update_view_transform() {
 
 	const real_t margin = font->get_height(font_size) + 2 * EDSCALE;
 
-	float min_x = curve.is_valid() ? curve->get_min_domain() : 0.0;
-	float max_x = curve.is_valid() ? curve->get_max_domain() : 1.0;
-	float min_y = curve.is_valid() ? curve->get_min_value() : 0.0;
-	float max_y = curve.is_valid() ? curve->get_max_value() : 1.0;
+	float min_x = curve.is_valid() ? curve->get_min_domain() : 0.0f;
+	float max_x = curve.is_valid() ? curve->get_max_domain() : 1.0f;
+	float min_y = curve.is_valid() ? curve->get_min_value() : 0.0f;
+	float max_y = curve.is_valid() ? curve->get_max_value() : 1.0f;
 
 	const Rect2 world_rect = Rect2(min_x, min_y, max_x - min_x, max_y - min_y);
 	const Size2 view_margin(margin, margin);
@@ -785,7 +785,7 @@ void CurveEdit::_redraw() {
 	Vector2 max_edge = get_world_pos(Vector2(view_size.x, 0));
 
 	const Color grid_color_primary = get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.25);
-	const Color grid_color = get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.1);
+	const Color grid_color = get_theme_color(SNAME("mono_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.1f);
 
 	const Vector2i grid_steps = Vector2i(4, 2);
 	const Vector2 step_size = Vector2(curve->get_domain_range(), curve->get_value_range()) / grid_steps;
@@ -813,16 +813,16 @@ void CurveEdit::_redraw() {
 	float font_height = font->get_height(font_size);
 	Color text_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 
-	int pad = Math::round(2 * EDSCALE);
+	int pad = static_cast<int>(Math::round(2 * EDSCALE));
 
 	for (int i = 0; i <= grid_steps.x; ++i) {
 		real_t x = curve->get_min_domain() + i * step_size.x;
-		draw_string(font, get_view_pos(Vector2(x, curve->get_min_value())) + Vector2(pad, font_height - pad), String::num(x, 2), HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, text_color);
+		draw_string(font, get_view_pos(Vector2(x, curve->get_min_value())) + Vector2(static_cast<real_t>(pad), font_height - pad), String::num(x, 2), HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, text_color);
 	}
 
 	for (int i = 0; i <= grid_steps.y; ++i) {
 		real_t y = curve->get_min_value() + i * step_size.y;
-		draw_string(font, get_view_pos(Vector2(curve->get_min_domain(), y)) + Vector2(pad, -pad), String::num(y, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color);
+		draw_string(font, get_view_pos(Vector2(curve->get_min_domain(), y)) + Vector2(static_cast<real_t>(pad), static_cast<real_t>(-pad)), String::num(y, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color);
 	}
 
 	// Draw curve in view coordinates. Curve world-to-view point conversion happens in plot_curve_accurate().
@@ -830,7 +830,7 @@ void CurveEdit::_redraw() {
 	const Color line_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 	const Color edge_line_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor)) * Color(1, 1, 1, 0.75);
 
-	plot_curve_accurate(STEP_SIZE, line_color, edge_line_color);
+	plot_curve_accurate(static_cast<float>(STEP_SIZE), line_color, edge_line_color);
 
 	// Draw points, except for the selected one.
 
@@ -841,7 +841,7 @@ void CurveEdit::_redraw() {
 	for (int i = 0; i < curve->get_point_count(); ++i) {
 		Vector2 pos = get_view_pos(curve->get_point_position(i));
 		if (selected_index != i) {
-			draw_rect(Rect2(pos, Vector2(0, 0)).grow(point_radius), point_color);
+			draw_rect(Rect2(pos, Vector2(0, 0)).grow(static_cast<real_t>(point_radius)), point_color);
 		}
 		if (hovered_index == i && hovered_tangent_index == TANGENT_NONE) {
 			draw_rect(Rect2(pos, Vector2(0, 0)).grow(hover_radius - Math::round(3 * EDSCALE)), line_color, false, Math::round(1 * EDSCALE));
@@ -863,12 +863,12 @@ void CurveEdit::_redraw() {
 				Vector2 control_pos = get_tangent_view_pos(selected_index, TANGENT_LEFT);
 				Color left_tangent_color = (selected_tangent_index == TANGENT_LEFT) ? selected_tangent_color : tangent_color;
 
-				draw_line(get_view_pos(point_pos), control_pos, left_tangent_color, 0.5 * EDSCALE, true);
+				draw_line(get_view_pos(point_pos), control_pos, left_tangent_color, real_t(0.5) * EDSCALE, true);
 				// Square for linear mode, circle otherwise.
 				if (curve->get_point_left_mode(selected_index) == Curve::TANGENT_FREE) {
-					draw_circle(control_pos, tangent_radius, left_tangent_color);
+					draw_circle(control_pos, static_cast<real_t>(tangent_radius), left_tangent_color);
 				} else {
-					draw_rect(Rect2(control_pos, Vector2(0, 0)).grow(tangent_radius), left_tangent_color);
+					draw_rect(Rect2(control_pos, Vector2(0, 0)).grow(static_cast<real_t>(tangent_radius)), left_tangent_color);
 				}
 				// Hover indicator.
 				if (hovered_tangent_index == TANGENT_LEFT || (hovered_tangent_index == TANGENT_RIGHT && !shift_pressed && curve->get_point_left_mode(selected_index) != Curve::TANGENT_LINEAR)) {
@@ -880,12 +880,12 @@ void CurveEdit::_redraw() {
 				Vector2 control_pos = get_tangent_view_pos(selected_index, TANGENT_RIGHT);
 				Color right_tangent_color = (selected_tangent_index == TANGENT_RIGHT) ? selected_tangent_color : tangent_color;
 
-				draw_line(get_view_pos(point_pos), control_pos, right_tangent_color, 0.5 * EDSCALE, true);
+				draw_line(get_view_pos(point_pos), control_pos, right_tangent_color, real_t(0.5) * EDSCALE, true);
 				// Square for linear mode, circle otherwise.
 				if (curve->get_point_right_mode(selected_index) == Curve::TANGENT_FREE) {
-					draw_circle(control_pos, tangent_radius, right_tangent_color);
+					draw_circle(control_pos, static_cast<real_t>(tangent_radius), right_tangent_color);
 				} else {
-					draw_rect(Rect2(control_pos, Vector2(0, 0)).grow(tangent_radius), right_tangent_color);
+					draw_rect(Rect2(control_pos, Vector2(0, 0)).grow(static_cast<real_t>(tangent_radius)), right_tangent_color);
 				}
 				// Hover indicator.
 				if (hovered_tangent_index == TANGENT_RIGHT || (hovered_tangent_index == TANGENT_LEFT && !shift_pressed && curve->get_point_right_mode(selected_index) != Curve::TANGENT_LINEAR)) {
@@ -894,27 +894,27 @@ void CurveEdit::_redraw() {
 			}
 		}
 
-		draw_rect(Rect2(get_view_pos(point_pos), Vector2(0, 0)).grow(point_radius), selected_point_color);
+		draw_rect(Rect2(get_view_pos(point_pos), Vector2(0, 0)).grow(static_cast<real_t>(point_radius)), selected_point_color);
 	}
 
 	// Draw help text.
 
 	if (selected_index > 0 && selected_index < curve->get_point_count() - 1 && selected_tangent_index == TANGENT_NONE && hovered_tangent_index != TANGENT_NONE && !shift_pressed) {
 		float width = view_size.x - 50 * EDSCALE;
-		text_color.a *= 0.4;
+		text_color.a = static_cast<float>(text_color.a * 0.4);
 
 		draw_multiline_string(font, Vector2(25 * EDSCALE, font_height - Math::round(2 * EDSCALE)), TTR("Hold Shift to edit tangents individually"), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, -1, text_color);
 
 	} else if (selected_index != -1 && selected_tangent_index == TANGENT_NONE) {
 		const Vector2 point_pos = curve->get_point_position(selected_index);
 		float width = view_size.x - 50 * EDSCALE;
-		text_color.a *= 0.8;
+		text_color.a = static_cast<float>(text_color.a * 0.8);
 
 		draw_string(font, Vector2(25 * EDSCALE, font_height - Math::round(2 * EDSCALE)), vformat("(%.2f, %.2f)", point_pos.x, point_pos.y), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, text_color);
 
 	} else if (selected_index != -1 && selected_tangent_index != TANGENT_NONE) {
 		float width = view_size.x - 50 * EDSCALE;
-		text_color.a *= 0.8;
+		text_color.a = static_cast<float>(text_color.a * 0.8);
 		real_t theta = Math::rad_to_deg(Math::atan(selected_tangent_index == TANGENT_LEFT ? -1 * curve->get_point_left_tangent(selected_index) : curve->get_point_right_tangent(selected_index)));
 
 		draw_string(font, Vector2(25 * EDSCALE, font_height - Math::round(2 * EDSCALE)), String::num(theta, 1) + String::utf8(" °"), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, text_color);
@@ -927,13 +927,13 @@ void CurveEdit::_redraw() {
 		float prev_point_offset = (selected_index > 0) ? curve->get_point_position(selected_index - 1).x : curve->get_min_domain();
 		float next_point_offset = (selected_index < curve->get_point_count() - 1) ? curve->get_point_position(selected_index + 1).x : curve->get_max_domain();
 
-		draw_line(Vector2(prev_point_offset, curve->get_min_value()), Vector2(prev_point_offset, curve->get_max_value()), Color(point_color, 0.6));
-		draw_line(Vector2(next_point_offset, curve->get_min_value()), Vector2(next_point_offset, curve->get_max_value()), Color(point_color, 0.6));
+		draw_line(Vector2(prev_point_offset, curve->get_min_value()), Vector2(prev_point_offset, curve->get_max_value()), Color(point_color, 0.6f));
+		draw_line(Vector2(next_point_offset, curve->get_min_value()), Vector2(next_point_offset, curve->get_max_value()), Color(point_color, 0.6f));
 	}
 
 	if (shift_pressed && grabbing != GRAB_NONE && selected_tangent_index == TANGENT_NONE) {
-		draw_line(Vector2(initial_grab_pos.x, curve->get_min_value()), Vector2(initial_grab_pos.x, curve->get_max_value()), get_theme_color(SNAME("axis_x_color"), EditorStringName(Editor)).darkened(0.4));
-		draw_line(Vector2(curve->get_min_domain(), initial_grab_pos.y), Vector2(curve->get_max_domain(), initial_grab_pos.y), get_theme_color(SNAME("axis_y_color"), EditorStringName(Editor)).darkened(0.4));
+		draw_line(Vector2(initial_grab_pos.x, curve->get_min_value()), Vector2(initial_grab_pos.x, curve->get_max_value()), get_theme_color(SNAME("axis_x_color"), EditorStringName(Editor)).darkened(0.4f));
+		draw_line(Vector2(curve->get_min_domain(), initial_grab_pos.y), Vector2(curve->get_max_domain(), initial_grab_pos.y), get_theme_color(SNAME("axis_y_color"), EditorStringName(Editor)).darkened(0.4f));
 	}
 }
 
@@ -961,7 +961,7 @@ void CurveEditor::set_curve(const Ref<Curve> &p_curve) {
 void CurveEditor::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
-			spacing = Math::round(BASE_SPACING * get_theme_default_base_scale());
+			spacing = static_cast<int>(Math::round(BASE_SPACING * get_theme_default_base_scale()));
 			snap_button->set_button_icon(get_editor_theme_icon(SNAME("SnapGrid")));
 			PopupMenu *p = presets_button->get_popup();
 			p->clear();
@@ -1018,12 +1018,12 @@ CurveEditor::CurveEditor() {
 
 	// Some empty space below. Not a part of the curve editor so it can't draw in it.
 	Control *empty_space = memnew(Control);
-	empty_space->set_custom_minimum_size(Vector2(0, spacing));
+	empty_space->set_custom_minimum_size(Vector2(0, static_cast<real_t>(spacing)));
 	add_child(empty_space);
 
 	set_mouse_filter(MOUSE_FILTER_STOP);
 	_set_snap_enabled(snap_button->is_pressed());
-	_set_snap_count(snap_count_edit->get_value());
+	_set_snap_count(static_cast<int>(snap_count_edit->get_value()));
 }
 
 ///////////////////////
@@ -1065,13 +1065,13 @@ Ref<Texture2D> CurvePreviewGenerator::generate(const Ref<Resource> &p_from, cons
 	Ref<Image> img_ref;
 	img_ref.instantiate();
 	Image &im = **img_ref;
-	im.initialize_data(p_size.x, p_size.y, false, Image::FORMAT_RGBA8);
+	im.initialize_data(static_cast<int>(p_size.x), static_cast<int>(p_size.y), false, Image::FORMAT_RGBA8);
 
 	Color line_color = EditorInterface::get_singleton()->get_editor_theme()->get_color(SceneStringName(font_color), EditorStringName(Editor));
 
 	// Set the first pixel of the thumbnail.
 	float v = (curve->sample_baked(curve->get_min_domain()) - curve->get_min_value()) / curve->get_value_range();
-	int y = CLAMP(im.get_height() - v * im.get_height(), 0, im.get_height() - 1);
+	int y = static_cast<int>(CLAMP(im.get_height() - v * im.get_height(), 0, im.get_height() - 1));
 	im.set_pixel(0, y, line_color);
 
 	// Plot a line towards the next point.
@@ -1079,7 +1079,7 @@ Ref<Texture2D> CurvePreviewGenerator::generate(const Ref<Resource> &p_from, cons
 	for (int x = 1; x < im.get_width(); ++x) {
 		float t = static_cast<float>(x) / im.get_width() * curve->get_domain_range() + curve->get_min_domain();
 		v = (curve->sample_baked(t) - curve->get_min_value()) / curve->get_value_range();
-		y = CLAMP(im.get_height() - v * im.get_height(), 0, im.get_height() - 1);
+		y = static_cast<int>(CLAMP(im.get_height() - v * im.get_height(), 0, im.get_height() - 1));
 
 		Vector<Point2i> points = Geometry2D::bresenham_line(Point2i(x - 1, prev_y), Point2i(x, y));
 		for (Point2i point : points) {

@@ -115,46 +115,46 @@ bool Camera2DEditor::forward_canvas_gui_input(const Ref<InputEvent> &p_event) {
 
 		switch (drag_type) {
 			case Drag::LEFT: {
-				selected_camera->set_limit(SIDE_LEFT, MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x));
+				selected_camera->set_limit(SIDE_LEFT, static_cast<int>(MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::RIGHT: {
-				selected_camera->set_limit(SIDE_RIGHT, MAX(selected_camera->get_limit(SIDE_LEFT), pos.x));
+				selected_camera->set_limit(SIDE_RIGHT, static_cast<int>(MAX(selected_camera->get_limit(SIDE_LEFT), pos.x)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::TOP: {
-				selected_camera->set_limit(SIDE_TOP, MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y));
+				selected_camera->set_limit(SIDE_TOP, static_cast<int>(MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::BOTTOM: {
-				selected_camera->set_limit(SIDE_BOTTOM, MAX(selected_camera->get_limit(SIDE_TOP), pos.y));
+				selected_camera->set_limit(SIDE_BOTTOM, static_cast<int>(MAX(selected_camera->get_limit(SIDE_TOP), pos.y)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::TOP_LEFT: {
-				selected_camera->set_limit(SIDE_LEFT, MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x));
-				selected_camera->set_limit(SIDE_TOP, MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y));
+				selected_camera->set_limit(SIDE_LEFT, static_cast<int>(MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x)));
+				selected_camera->set_limit(SIDE_TOP, static_cast<int>(MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::TOP_RIGHT: {
-				selected_camera->set_limit(SIDE_RIGHT, MAX(selected_camera->get_limit(SIDE_LEFT), pos.x));
-				selected_camera->set_limit(SIDE_TOP, MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y));
+				selected_camera->set_limit(SIDE_RIGHT, static_cast<int>(MAX(selected_camera->get_limit(SIDE_LEFT), pos.x)));
+				selected_camera->set_limit(SIDE_TOP, static_cast<int>(MIN(selected_camera->get_limit(SIDE_BOTTOM), pos.y)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::BOTTOM_LEFT: {
-				selected_camera->set_limit(SIDE_LEFT, MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x));
-				selected_camera->set_limit(SIDE_BOTTOM, MAX(selected_camera->get_limit(SIDE_TOP), pos.y));
+				selected_camera->set_limit(SIDE_LEFT, static_cast<int>(MIN(selected_camera->get_limit(SIDE_RIGHT), pos.x)));
+				selected_camera->set_limit(SIDE_BOTTOM, static_cast<int>(MAX(selected_camera->get_limit(SIDE_TOP), pos.y)));
 				plugin->update_overlays();
 			} break;
 
 			case Drag::BOTTOM_RIGHT: {
-				selected_camera->set_limit(SIDE_RIGHT, MAX(selected_camera->get_limit(SIDE_LEFT), pos.x));
-				selected_camera->set_limit(SIDE_BOTTOM, MAX(selected_camera->get_limit(SIDE_TOP), pos.y));
+				selected_camera->set_limit(SIDE_RIGHT, static_cast<int>(MAX(selected_camera->get_limit(SIDE_LEFT), pos.x)));
+				selected_camera->set_limit(SIDE_BOTTOM, static_cast<int>(MAX(selected_camera->get_limit(SIDE_TOP), pos.y)));
 				plugin->update_overlays();
 			} break;
 
@@ -180,7 +180,7 @@ void Camera2DEditor::forward_canvas_draw_over_viewport(Control *p_overlay) {
 	}
 	Rect2 limit_rect = selected_camera->get_limit_rect();
 	limit_rect = CanvasItemEditor::get_singleton()->get_canvas_transform().xform(limit_rect);
-	p_overlay->draw_rect(limit_rect, Color(1, 1, 0.25, 0.63), false, 3);
+	p_overlay->draw_rect(limit_rect, Color(1, 1, 0.25, 0.63f), false, 3);
 }
 
 void Camera2DEditor::_menu_option(int p_option) {

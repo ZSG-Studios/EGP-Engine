@@ -107,7 +107,7 @@ public:
 	SnapDialog() {
 		const int SPIN_BOX_GRID_RANGE = 16384;
 		const int SPIN_BOX_ROTATION_RANGE = 360;
-		const real_t SPIN_BOX_SCALE_MIN = 0.01;
+		const real_t SPIN_BOX_SCALE_MIN = real_t(0.01);
 		const real_t SPIN_BOX_SCALE_MAX = 100;
 
 		Label *label;
@@ -274,12 +274,12 @@ public:
 	}
 
 	void get_fields(Point2 &p_grid_offset, Point2 &p_grid_step, Vector2i &p_primary_grid_step, real_t &p_rotation_offset, real_t &p_rotation_step, real_t &p_scale_step) {
-		p_grid_offset = Point2(grid_offset_x->get_value(), grid_offset_y->get_value());
-		p_grid_step = Point2(grid_step_x->get_value(), grid_step_y->get_value());
-		p_primary_grid_step = Vector2i(primary_grid_step_x->get_value(), primary_grid_step_y->get_value());
-		p_rotation_offset = Math::deg_to_rad(rotation_offset->get_value());
-		p_rotation_step = Math::deg_to_rad(rotation_step->get_value());
-		p_scale_step = scale_step->get_value();
+		p_grid_offset = Point2(static_cast<real_t>(grid_offset_x->get_value()), static_cast<real_t>(grid_offset_y->get_value()));
+		p_grid_step = Point2(static_cast<real_t>(grid_step_x->get_value()), static_cast<real_t>(grid_step_y->get_value()));
+		p_primary_grid_step = Vector2i(static_cast<int32_t>(primary_grid_step_x->get_value()), static_cast<int32_t>(primary_grid_step_y->get_value()));
+		p_rotation_offset = static_cast<real_t>(Math::deg_to_rad(rotation_offset->get_value()));
+		p_rotation_step = static_cast<real_t>(Math::deg_to_rad(rotation_step->get_value()));
+		p_scale_step = static_cast<real_t>(scale_step->get_value());
 	}
 };
 
@@ -304,7 +304,7 @@ void CanvasItemEditor::shortcut_input(const Ref<InputEvent> &p_ev) {
 				viewport->queue_redraw();
 			} else if (divide_grid_step_shortcut.is_valid() && divide_grid_step_shortcut->matches_event(p_ev)) {
 				// Divide the grid size
-				Point2 new_grid_step = ci_manipulator->get_grid_step() * Math::pow(2.0, ci_manipulator->get_grid_step_multiplier() - 1);
+				Point2 new_grid_step = ci_manipulator->get_grid_step() * static_cast<real_t>(Math::pow(2.0, ci_manipulator->get_grid_step_multiplier() - 1));
 				if (new_grid_step.x >= 1.0 && new_grid_step.y >= 1.0) {
 					ci_manipulator->set_grid_step_multiplier(ci_manipulator->get_grid_step_multiplier() - 1);
 				}
@@ -427,7 +427,7 @@ Dictionary CanvasItemEditor::_get_context_data() {
 	ci_manipulator->get_canvas_items_at_pos(mouse_pos, currently_hovered, true);
 
 	TypedArray<CanvasItem *> items;
-	items.reserve(currently_hovered.size());
+	items.reserve(static_cast<int>(currently_hovered.size()));
 	for (const DebuggerHelpers::SelectResult &result : currently_hovered) {
 		items.push_back(result.item);
 	}
@@ -528,11 +528,11 @@ Vector2 CanvasItemEditor::_position_to_anchor(const Control *p_control, Vector2 
 
 	Vector2 output;
 	if (p_control->is_layout_rtl()) {
-		output.x = (parent_rect.size.x == 0) ? 0.0 : (parent_rect.size.x - p_control->get_transform().xform(position).x - parent_rect.position.x) / parent_rect.size.x;
+		output.x = (parent_rect.size.x == 0) ? real_t(0.0) : (parent_rect.size.x - p_control->get_transform().xform(position).x - parent_rect.position.x) / parent_rect.size.x;
 	} else {
-		output.x = (parent_rect.size.x == 0) ? 0.0 : (p_control->get_transform().xform(position).x - parent_rect.position.x) / parent_rect.size.x;
+		output.x = (parent_rect.size.x == 0) ? real_t(0.0) : (p_control->get_transform().xform(position).x - parent_rect.position.x) / parent_rect.size.x;
 	}
-	output.y = (parent_rect.size.y == 0) ? 0.0 : (p_control->get_transform().xform(position).y - parent_rect.position.y) / parent_rect.size.y;
+	output.y = (parent_rect.size.y == 0) ? real_t(0.0) : (p_control->get_transform().xform(position).y - parent_rect.position.y) / parent_rect.size.y;
 	return output;
 }
 
@@ -1319,7 +1319,7 @@ void CanvasItemEditor::add_node_to_scene(Node *p_parent, Node *p_child, const Ve
 
 void CanvasItemEditor::_draw_text_at_position(Point2 p_position, const String &p_string, Side p_side) {
 	Color color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
-	color.a = 0.8;
+	color.a = 0.8f;
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	Size2 text_size = font->get_string_size(p_string, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
@@ -1340,9 +1340,10 @@ void CanvasItemEditor::_draw_text_at_position(Point2 p_position, const String &p
 	viewport->draw_string(font, p_position, p_string, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
 }
 
-void CanvasItemEditor::_draw_margin_at_position(int p_value, Point2 p_position, Side p_side) {
-	String str = TranslationServer::get_singleton()->format_number(vformat("%d " + TTR("px"), p_value), _get_locale());
-	if (p_value != 0) {
+void CanvasItemEditor::_draw_margin_at_position(real_t p_value, Point2 p_position, Side p_side) {
+	const int64_t value = static_cast<int64_t>(p_value);
+	String str = TranslationServer::get_singleton()->format_number(vformat("%d " + TTR("px"), value), _get_locale());
+	if (value != 0) {
 		_draw_text_at_position(p_position, str, p_side);
 	}
 }
@@ -1393,7 +1394,7 @@ void CanvasItemEditor::_draw_guides() {
 	// Dragged guide.
 	Color text_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 	Color outline_color = text_color.inverted();
-	const float outline_size = 2;
+	const int outline_size = 2;
 	const String &lang = _get_locale();
 	Point2 dragged_guide_pos = ci_manipulator->get_dragged_guide_position();
 	real_t ruler_width = ci_manipulator->get_ruler_width();
@@ -1401,7 +1402,7 @@ void CanvasItemEditor::_draw_guides() {
 	if (drag == CanvasItemManipulator::DRAG_DOUBLE_GUIDE || drag == CanvasItemManipulator::DRAG_V_GUIDE) {
 		String str = TranslationServer::get_singleton()->format_number(vformat("%d px", Math::round(xform.affine_inverse().xform(dragged_guide_pos).x)), lang);
 		Ref<Font> font = get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
-		int font_size = 1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts));
+		int font_size = static_cast<int>(1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts)));
 		Size2 text_size = font->get_string_size(str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
 		viewport->draw_string_outline(font, Point2(dragged_guide_pos.x + 10, ruler_width + text_size.y / 2 + 10), str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
 		viewport->draw_string(font, Point2(dragged_guide_pos.x + 10, ruler_width + text_size.y / 2 + 10), str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color);
@@ -1410,7 +1411,7 @@ void CanvasItemEditor::_draw_guides() {
 	if (drag == CanvasItemManipulator::DRAG_DOUBLE_GUIDE || drag == CanvasItemManipulator::DRAG_H_GUIDE) {
 		String str = TranslationServer::get_singleton()->format_number(vformat("%d px", Math::round(xform.affine_inverse().xform(dragged_guide_pos).y)), lang);
 		Ref<Font> font = get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
-		int font_size = 1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts));
+		int font_size = static_cast<int>(1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts)));
 		Size2 text_size = font->get_string_size(str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
 		viewport->draw_string_outline(font, Point2(ruler_width + 10, dragged_guide_pos.y + text_size.y / 2 + 10), str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
 		viewport->draw_string(font, Point2(ruler_width + 10, dragged_guide_pos.y + text_size.y / 2 + 10), str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color);
@@ -1439,10 +1440,10 @@ void CanvasItemEditor::_draw_rulers() {
 	Color bg_color = get_theme_color(SNAME("ruler_color"), EditorStringName(Editor));
 	Color graduation_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor)).lerp(bg_color, 0.5);
 	Color font_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
-	font_color.a = 0.9;
+	font_color.a = 0.9f;
 	Ref<Font> font = get_theme_font(SNAME("rulers"), EditorStringName(EditorFonts));
 	real_t ruler_width = ci_manipulator->get_ruler_width();
-	real_t ruler_tick_scale = ruler_width / 15.0;
+	real_t ruler_tick_scale = ruler_width / real_t(15.0);
 	const String lang = _get_locale();
 
 	// The rule transform.
@@ -1451,10 +1452,10 @@ void CanvasItemEditor::_draw_rulers() {
 		List<CanvasItem *> selection = _get_edited_canvas_items();
 		if (ci_manipulator->is_snap_relative_enabled() && selection.size() > 0) {
 			ruler_transform.translate_local(_get_encompassing_rect_from_list(selection).position);
-			ruler_transform.scale_basis(ci_manipulator->get_grid_step() * Math::pow(2.0, ci_manipulator->get_grid_step_multiplier()));
+			ruler_transform.scale_basis(ci_manipulator->get_grid_step() * static_cast<real_t>(Math::pow(2.0, ci_manipulator->get_grid_step_multiplier())));
 		} else {
 			ruler_transform.translate_local(ci_manipulator->get_grid_offset());
-			ruler_transform.scale_basis(ci_manipulator->get_grid_step() * Math::pow(2.0, ci_manipulator->get_grid_step_multiplier()));
+			ruler_transform.scale_basis(ci_manipulator->get_grid_step() * static_cast<real_t>(Math::pow(2.0, ci_manipulator->get_grid_step_multiplier())));
 		}
 		while ((transform * ruler_transform).get_scale().x < 50.0 * ruler_tick_scale || (transform * ruler_transform).get_scale().y < 50.0 * ruler_tick_scale) {
 			ruler_transform.scale_basis(Point2(2, 2));
@@ -1462,10 +1463,10 @@ void CanvasItemEditor::_draw_rulers() {
 	} else {
 		real_t basic_rule = 100;
 		for (int i = 0; basic_rule * zoom > 100 * ruler_tick_scale; i++) {
-			basic_rule /= (i % 2) ? 5.0 : 2.0;
+			basic_rule /= (i % 2) ? real_t(5.0) : real_t(2.0);
 		}
 		for (int i = 0; basic_rule * zoom < 60 * ruler_tick_scale; i++) {
-			basic_rule *= (i % 2) ? 2.0 : 5.0;
+			basic_rule *= (i % 2) ? real_t(2.0) : real_t(5.0);
 		}
 		ruler_transform.scale(Size2(basic_rule, basic_rule));
 	}
@@ -1473,11 +1474,11 @@ void CanvasItemEditor::_draw_rulers() {
 	// Subdivisions.
 	int major_subdivision = 2;
 	Transform2D major_subdivide;
-	major_subdivide.scale(Size2(1.0 / major_subdivision, 1.0 / major_subdivision));
+	major_subdivide.scale(Size2(real_t(1.0) / major_subdivision, real_t(1.0) / major_subdivision));
 
 	int minor_subdivision = 5;
 	Transform2D minor_subdivide;
-	minor_subdivide.scale(Size2(1.0 / minor_subdivision, 1.0 / minor_subdivision));
+	minor_subdivide.scale(Size2(real_t(1.0) / minor_subdivision, real_t(1.0) / minor_subdivision));
 
 	// First and last graduations to draw (in the ruler space).
 	Point2 first = (transform * ruler_transform * major_subdivide * minor_subdivide).affine_inverse().xform(Point2(ruler_width, ruler_width));
@@ -1485,31 +1486,31 @@ void CanvasItemEditor::_draw_rulers() {
 
 	// Draw top ruler.
 	viewport->draw_rect(Rect2(Point2(ruler_width, 0), Size2(viewport->get_size().x, ruler_width)), bg_color);
-	for (int i = Math::ceil(first.x); i < last.x; i++) {
-		Point2 position = (transform * ruler_transform * major_subdivide * minor_subdivide).xform(Point2(i, 0)).round();
+	for (int i = static_cast<int>(Math::ceil(first.x)); i < last.x; i++) {
+		Point2 position = (transform * ruler_transform * major_subdivide * minor_subdivide).xform(Point2(static_cast<real_t>(i), 0)).round();
 		if (i % (major_subdivision * minor_subdivision) == 0) {
 			viewport->draw_line(Point2(position.x, 0), Point2(position.x, ruler_width), graduation_color, Math::round(EDSCALE));
-			real_t val = (ruler_transform * major_subdivide * minor_subdivide).xform(Point2(i, 0)).x;
+			real_t val = (ruler_transform * major_subdivide * minor_subdivide).xform(Point2(static_cast<real_t>(i), 0)).x;
 			const String &formatted = TranslationServer::get_singleton()->format_number(vformat(((int)val == val) ? "%d" : "%.1f", val), lang);
-			viewport->draw_string(font, Point2(position.x + MAX(Math::round(ruler_font_size / 8.0), 2), font->get_ascent(ruler_font_size) + Math::round(EDSCALE)), formatted, HORIZONTAL_ALIGNMENT_LEFT, -1, ruler_font_size, font_color);
+			viewport->draw_string(font, Point2(position.x + MAX(Math::round(ruler_font_size / real_t(8.0)), real_t(2.0)), font->get_ascent(ruler_font_size) + Math::round(EDSCALE)), formatted, HORIZONTAL_ALIGNMENT_LEFT, -1, ruler_font_size, font_color);
 		} else {
 			if (i % minor_subdivision == 0) {
-				viewport->draw_line(Point2(position.x, ruler_width * 0.33), Point2(position.x, ruler_width), graduation_color, Math::round(EDSCALE));
+				viewport->draw_line(Point2(position.x, static_cast<real_t>(ruler_width * 0.33)), Point2(position.x, ruler_width), graduation_color, Math::round(EDSCALE));
 			} else {
-				viewport->draw_line(Point2(position.x, ruler_width * 0.75), Point2(position.x, ruler_width), graduation_color, Math::round(EDSCALE));
+				viewport->draw_line(Point2(position.x, static_cast<real_t>(ruler_width * 0.75)), Point2(position.x, ruler_width), graduation_color, Math::round(EDSCALE));
 			}
 		}
 	}
 
 	// Draw left ruler.
 	viewport->draw_rect(Rect2(Point2(0, ruler_width), Size2(ruler_width, viewport->get_size().y)), bg_color);
-	for (int i = Math::ceil(first.y); i < last.y; i++) {
-		Point2 position = (transform * ruler_transform * major_subdivide * minor_subdivide).xform(Point2(0, i)).round();
+	for (int i = static_cast<int>(Math::ceil(first.y)); i < last.y; i++) {
+		Point2 position = (transform * ruler_transform * major_subdivide * minor_subdivide).xform(Point2(0, static_cast<real_t>(i))).round();
 		if (i % (major_subdivision * minor_subdivision) == 0) {
 			viewport->draw_line(Point2(0, position.y), Point2(ruler_width, position.y), graduation_color, Math::round(EDSCALE));
-			real_t val = (ruler_transform * major_subdivide * minor_subdivide).xform(Point2(0, i)).y;
+			real_t val = (ruler_transform * major_subdivide * minor_subdivide).xform(Point2(0, static_cast<real_t>(i))).y;
 
-			Transform2D text_xform = Transform2D(-Math::PI / 2.0, Point2(font->get_ascent(ruler_font_size) + Math::round(EDSCALE), position.y - 2));
+			Transform2D text_xform = Transform2D(static_cast<real_t>(-Math::PI / 2.0), Point2(font->get_ascent(ruler_font_size) + Math::round(EDSCALE), position.y - 2));
 			viewport->draw_set_transform_matrix(viewport->get_transform() * text_xform);
 			const String &formatted = TranslationServer::get_singleton()->format_number(vformat(((int)val == val) ? "%d" : "%.1f", val), lang);
 			viewport->draw_string(font, Point2(), formatted, HORIZONTAL_ALIGNMENT_LEFT, -1, ruler_font_size, font_color);
@@ -1517,9 +1518,9 @@ void CanvasItemEditor::_draw_rulers() {
 
 		} else {
 			if (i % minor_subdivision == 0) {
-				viewport->draw_line(Point2(ruler_width * 0.33, position.y), Point2(ruler_width, position.y), graduation_color, Math::round(EDSCALE));
+				viewport->draw_line(Point2(static_cast<real_t>(ruler_width * 0.33), position.y), Point2(ruler_width, position.y), graduation_color, Math::round(EDSCALE));
 			} else {
-				viewport->draw_line(Point2(ruler_width * 0.75, position.y), Point2(ruler_width, position.y), graduation_color, Math::round(EDSCALE));
+				viewport->draw_line(Point2(static_cast<real_t>(ruler_width * 0.75), position.y), Point2(ruler_width, position.y), graduation_color, Math::round(EDSCALE));
 			}
 		}
 	}
@@ -1549,7 +1550,7 @@ void CanvasItemEditor::_draw_grid() {
 		// The step is configurable in the Configure Snap dialog.
 		const Color secondary_grid_color = EDITOR_GET("editors/2d/grid_color");
 		const Color primary_grid_color =
-				Color(secondary_grid_color.r, secondary_grid_color.g, secondary_grid_color.b, secondary_grid_color.a * 2.5);
+				Color(secondary_grid_color.r, secondary_grid_color.g, secondary_grid_color.b, secondary_grid_color.a * 2.5f);
 
 		const Size2 viewport_size = viewport->get_size();
 		const Transform2D xform = transform.affine_inverse();
@@ -1558,7 +1559,7 @@ void CanvasItemEditor::_draw_grid() {
 		if (grid_step.x != 0) {
 			for (int i = 0; i < viewport_size.width; i++) {
 				const int cell =
-						Math::fast_ftoi(Math::floor((xform.xform(Vector2(i, 0)).x - real_grid_offset.x) / (grid_step.x * Math::pow(2.0, grid_step_multiplier))));
+						Math::fast_ftoi(static_cast<float>(Math::floor((xform.xform(Vector2(static_cast<real_t>(i), 0)).x - real_grid_offset.x) / (grid_step.x * Math::pow(2.0, grid_step_multiplier)))));
 
 				if (i == 0) {
 					last_cell = cell;
@@ -1572,7 +1573,7 @@ void CanvasItemEditor::_draw_grid() {
 						grid_color = cell % primary_grid_step.x == 0 ? primary_grid_color : secondary_grid_color;
 					}
 
-					viewport->draw_line(Point2(i, 0), Point2(i, viewport_size.height), grid_color, Math::round(EDSCALE));
+					viewport->draw_line(Point2(static_cast<real_t>(i), 0), Point2(static_cast<real_t>(i), viewport_size.height), grid_color, Math::round(EDSCALE));
 				}
 				last_cell = cell;
 			}
@@ -1581,7 +1582,7 @@ void CanvasItemEditor::_draw_grid() {
 		if (grid_step.y != 0) {
 			for (int i = 0; i < viewport_size.height; i++) {
 				const int cell =
-						Math::fast_ftoi(Math::floor((xform.xform(Vector2(0, i)).y - real_grid_offset.y) / (grid_step.y * Math::pow(2.0, grid_step_multiplier))));
+						Math::fast_ftoi(static_cast<float>(Math::floor((xform.xform(Vector2(0, static_cast<real_t>(i))).y - real_grid_offset.y) / (grid_step.y * Math::pow(2.0, grid_step_multiplier)))));
 
 				if (i == 0) {
 					last_cell = cell;
@@ -1595,7 +1596,7 @@ void CanvasItemEditor::_draw_grid() {
 						grid_color = cell % primary_grid_step.y == 0 ? primary_grid_color : secondary_grid_color;
 					}
 
-					viewport->draw_line(Point2(0, i), Point2(viewport_size.width, i), grid_color, Math::round(EDSCALE));
+					viewport->draw_line(Point2(0, static_cast<real_t>(i)), Point2(viewport_size.width, static_cast<real_t>(i)), grid_color, Math::round(EDSCALE));
 				}
 				last_cell = cell;
 			}
@@ -1625,23 +1626,23 @@ void CanvasItemEditor::_draw_ruler_tool() {
 		Vector2 length_vector = (begin - end).abs() / zoom;
 
 		const real_t horizontal_angle_rad = length_vector.angle();
-		const real_t vertical_angle_rad = Math::PI / 2.0 - horizontal_angle_rad;
+		const real_t vertical_angle_rad = static_cast<real_t>(Math::PI / 2.0 - horizontal_angle_rad);
 
 		Ref<Font> font = get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
-		int font_size = 1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts));
+		int font_size = static_cast<int>(1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts)));
 		Color font_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 		Color font_secondary_color = font_color;
-		font_secondary_color.set_v(font_secondary_color.get_v() > 0.5 ? 0.7 : 0.3);
+		font_secondary_color.set_v(font_secondary_color.get_v() > 0.5 ? 0.7f : 0.3f);
 		Color outline_color = font_color.inverted();
 		float text_height = font->get_height(font_size);
 
-		const float outline_size = 4;
+		const int outline_size = 4;
 		const float text_width = 76;
 		const float angle_text_width = 54;
 
 		Point2 text_pos = (begin + end) / 2 - Vector2(text_width / 2, text_height / 2);
-		text_pos.x = CLAMP(text_pos.x, text_width / 2, viewport->get_rect().size.x - text_width * 1.5);
-		text_pos.y = CLAMP(text_pos.y, text_height * 1.5, viewport->get_rect().size.y - text_height * 1.5);
+		text_pos.x = static_cast<real_t>(CLAMP(text_pos.x, text_width / 2, viewport->get_rect().size.x - text_width * 1.5));
+		text_pos.y = static_cast<real_t>(CLAMP(text_pos.y, text_height * 1.5, viewport->get_rect().size.y - text_height * 1.5));
 
 		// Draw lines.
 		viewport->draw_line(begin, end, ruler_primary_color, Math::round(EDSCALE * 3));
@@ -1653,7 +1654,7 @@ void CanvasItemEditor::_draw_ruler_tool() {
 
 			// Angle arcs.
 			int arc_point_count = 8;
-			real_t arc_radius_max_length_percent = 0.1;
+			real_t arc_radius_max_length_percent = real_t(0.1);
 			real_t ruler_length = length_vector.length() * zoom;
 			real_t arc_max_radius = 50.0;
 			real_t arc_line_width = 2.0;
@@ -1661,15 +1662,15 @@ void CanvasItemEditor::_draw_ruler_tool() {
 			const Vector2 end_to_begin = (end - begin);
 
 			real_t arc_1_start_angle = end_to_begin.x < 0
-					? (end_to_begin.y < 0 ? 3.0 * Math::PI / 2.0 - vertical_angle_rad : Math::PI / 2.0)
-					: (end_to_begin.y < 0 ? 3.0 * Math::PI / 2.0 : Math::PI / 2.0 - vertical_angle_rad);
+					? static_cast<real_t>(end_to_begin.y < 0 ? 3.0 * Math::PI / 2.0 - vertical_angle_rad : Math::PI / 2.0)
+					: static_cast<real_t>(end_to_begin.y < 0 ? 3.0 * Math::PI / 2.0 : Math::PI / 2.0 - vertical_angle_rad);
 			real_t arc_1_end_angle = arc_1_start_angle + vertical_angle_rad;
 			// Constrain arc to triangle height & max size.
 			real_t arc_1_radius = MIN(MIN(arc_radius_max_length_percent * ruler_length, Math::abs(end_to_begin.y)), arc_max_radius);
 
 			real_t arc_2_start_angle = end_to_begin.x < 0
-					? (end_to_begin.y < 0 ? 0.0 : -horizontal_angle_rad)
-					: (end_to_begin.y < 0 ? Math::PI - horizontal_angle_rad : Math::PI);
+					? static_cast<real_t>(end_to_begin.y < 0 ? 0.0 : -horizontal_angle_rad)
+					: static_cast<real_t>(end_to_begin.y < 0 ? Math::PI - horizontal_angle_rad : Math::PI);
 			real_t arc_2_end_angle = arc_2_start_angle + horizontal_angle_rad;
 			// Constrain arc to triangle width & max size.
 			real_t arc_2_radius = MIN(MIN(arc_radius_max_length_percent * ruler_length, Math::abs(end_to_begin.x)), arc_max_radius);
@@ -1690,8 +1691,8 @@ void CanvasItemEditor::_draw_ruler_tool() {
 		viewport->draw_string(font, text_pos, ts->format_number(vformat("%.1f px", length_vector.length()), lang), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, font_color);
 
 		if (draw_secondary_lines) {
-			const int horizontal_angle = std::round(180 * horizontal_angle_rad / Math::PI);
-			const int vertical_angle = std::round(180 * vertical_angle_rad / Math::PI);
+			const int horizontal_angle = static_cast<int>(std::round(180 * horizontal_angle_rad / Math::PI));
+			const int vertical_angle = static_cast<int>(std::round(180 * vertical_angle_rad / Math::PI));
 
 			Point2 text_pos2 = text_pos;
 			text_pos2.x = begin.x < text_pos.x ? MIN(text_pos.x - text_width, begin.x - text_width / 2) : MAX(text_pos.x + text_width, begin.x - text_width / 2);
@@ -1700,7 +1701,7 @@ void CanvasItemEditor::_draw_ruler_tool() {
 
 			Point2 v_angle_text_pos;
 			v_angle_text_pos.x = CLAMP(begin.x - angle_text_width / 2, angle_text_width / 2, viewport->get_rect().size.x - angle_text_width);
-			v_angle_text_pos.y = begin.y < end.y ? MIN(text_pos2.y - 2 * text_height, begin.y - text_height * 0.5) : MAX(text_pos2.y + text_height * 3, begin.y + text_height * 1.5);
+			v_angle_text_pos.y = static_cast<real_t>(begin.y < end.y ? MIN(text_pos2.y - 2 * text_height, begin.y - text_height * 0.5) : MAX(text_pos2.y + text_height * 3, begin.y + text_height * 1.5));
 			viewport->draw_string_outline(font, v_angle_text_pos, ts->format_number(vformat(U"%d°", vertical_angle), lang), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
 			viewport->draw_string(font, v_angle_text_pos, ts->format_number(vformat(U"%d°", vertical_angle), lang), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, font_secondary_color);
 
@@ -1712,16 +1713,16 @@ void CanvasItemEditor::_draw_ruler_tool() {
 			Point2 h_angle_text_pos;
 			h_angle_text_pos.x = CLAMP(end.x - angle_text_width / 2, angle_text_width / 2, viewport->get_rect().size.x - angle_text_width);
 			if (begin.y < end.y) {
-				h_angle_text_pos.y = end.y + text_height * 1.5;
+				h_angle_text_pos.y = static_cast<real_t>(end.y + text_height * 1.5);
 				if (Math::abs(text_pos2.x - h_angle_text_pos.x) < text_width) {
-					int height_multiplier = 1.5 + (int)grid_snap_active;
-					h_angle_text_pos.y = MAX(text_pos.y + height_multiplier * text_height, MAX(end.y + text_height * 1.5, text_pos2.y + height_multiplier * text_height));
+					int height_multiplier = grid_snap_active ? 2 : 1;
+					h_angle_text_pos.y = static_cast<real_t>(MAX(text_pos.y + height_multiplier * text_height, MAX(end.y + text_height * 1.5, text_pos2.y + height_multiplier * text_height)));
 				}
 			} else {
-				h_angle_text_pos.y = end.y - text_height * 0.5;
+				h_angle_text_pos.y = static_cast<real_t>(end.y - text_height * 0.5);
 				if (Math::abs(text_pos2.x - h_angle_text_pos.x) < text_width) {
 					int height_multiplier = 1 + (int)grid_snap_active;
-					h_angle_text_pos.y = MIN(text_pos.y - height_multiplier * text_height, MIN(end.y - text_height * 0.5, text_pos2.y - height_multiplier * text_height));
+					h_angle_text_pos.y = static_cast<real_t>(MIN(text_pos.y - height_multiplier * text_height, MIN(end.y - text_height * 0.5, text_pos2.y - height_multiplier * text_height)));
 				}
 			}
 			viewport->draw_string_outline(font, h_angle_text_pos, ts->format_number(vformat(U"%d°", horizontal_angle), lang), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
@@ -1730,8 +1731,8 @@ void CanvasItemEditor::_draw_ruler_tool() {
 
 		if (grid_snap_active) {
 			text_pos = (begin + end) / 2 + Vector2(-text_width / 2, text_height / 2);
-			text_pos.x = CLAMP(text_pos.x, text_width / 2, viewport->get_rect().size.x - text_width * 1.5);
-			text_pos.y = CLAMP(text_pos.y, text_height * 2.5, viewport->get_rect().size.y - text_height / 2);
+			text_pos.x = static_cast<real_t>(CLAMP(text_pos.x, text_width / 2, viewport->get_rect().size.x - text_width * 1.5));
+			text_pos.y = static_cast<real_t>(CLAMP(text_pos.y, text_height * 2.5, viewport->get_rect().size.y - text_height / 2));
 
 			Point2 grid_step = ci_manipulator->get_grid_step();
 			if (draw_secondary_lines) {
@@ -1798,7 +1799,7 @@ void CanvasItemEditor::_draw_control_helpers(Control *control) {
 	Transform2D xform = transform * control->get_screen_transform();
 	if (ci_manipulator->get_tool() == CanvasItemManipulator::TOOL_SELECT && show_helpers && !Object::cast_to<Container>(control->get_parent())) {
 		// Draw the helpers.
-		Color color_base = Color(0.8, 0.8, 0.8, 0.5);
+		Color color_base = Color(0.8f, 0.8f, 0.8f, 0.5f);
 
 		// Compute the anchors.
 		real_t anchors_values[4];
@@ -1838,11 +1839,11 @@ void CanvasItemEditor::_draw_control_helpers(Control *control) {
 
 		if (dragged_anchor >= 0) {
 			// Draw the 4 lines when dragged.
-			Color color_snapped = Color(0.64, 0.93, 0.67, 0.5);
+			Color color_snapped = Color(0.64f, 0.93f, 0.67f, 0.5f);
 
 			Vector2 corners_pos[4];
 			for (int i = 0; i < 4; i++) {
-				corners_pos[i] = xform.xform(_anchor_to_position(control, Vector2((i == 0 || i == 3) ? ANCHOR_BEGIN : ANCHOR_END, (i <= 1) ? ANCHOR_BEGIN : ANCHOR_END)));
+				corners_pos[i] = xform.xform(_anchor_to_position(control, Vector2(static_cast<real_t>((i == 0 || i == 3) ? ANCHOR_BEGIN : ANCHOR_END), static_cast<real_t>((i <= 1) ? ANCHOR_BEGIN : ANCHOR_END))));
 			}
 
 			Vector2 line_starts[4];
@@ -1852,7 +1853,7 @@ void CanvasItemEditor::_draw_control_helpers(Control *control) {
 				line_starts[i] = corners_pos[i].lerp(corners_pos[(i + 1) % 4], anchor_val);
 				line_ends[i] = corners_pos[(i + 3) % 4].lerp(corners_pos[(i + 2) % 4], anchor_val);
 				bool anchor_snapped = anchors_values[i] == 0.0 || anchors_values[i] == 0.5 || anchors_values[i] == 1.0;
-				viewport->draw_line(line_starts[i], line_ends[i], anchor_snapped ? color_snapped : color_base, (i == dragged_anchor || (i + 3) % 4 == dragged_anchor) ? 2 : 1);
+				viewport->draw_line(line_starts[i], line_ends[i], anchor_snapped ? color_snapped : color_base, (i == dragged_anchor || (i + 3) % 4 == dragged_anchor) ? real_t(2.0) : real_t(1.0));
 			}
 
 			// Display the percentages next to the lines.
@@ -1875,7 +1876,7 @@ void CanvasItemEditor::_draw_control_helpers(Control *control) {
 		}
 
 		// Draw the margin values and the node width/height when dragging control side.
-		const real_t ratio = 0.33;
+		const real_t ratio = real_t(0.33);
 		Transform2D parent_transform = xform * control->get_transform().affine_inverse();
 		real_t node_pos_in_parent[4];
 
@@ -2012,7 +2013,7 @@ void CanvasItemEditor::_draw_selection() {
 						drag_type == CanvasItemManipulator::DRAG_LEFT || drag_type == CanvasItemManipulator::DRAG_RIGHT || drag_type == CanvasItemManipulator::DRAG_TOP || drag_type == CanvasItemManipulator::DRAG_BOTTOM ||
 						drag_type == CanvasItemManipulator::DRAG_TOP_LEFT || drag_type == CanvasItemManipulator::DRAG_TOP_RIGHT || drag_type == CanvasItemManipulator::DRAG_BOTTOM_LEFT || drag_type == CanvasItemManipulator::DRAG_BOTTOM_RIGHT)) {
 			const Transform2D pre_drag_xform = transform * se->pre_drag_xform;
-			const Color pre_drag_color = Color(0.4, 0.6, 1, 0.7);
+			const Color pre_drag_color = Color(0.4f, 0.6f, 1, 0.7f);
 
 			if (ci->_edit_use_rect()) {
 				Vector2 pre_drag_endpoints[4] = {
@@ -2100,7 +2101,7 @@ void CanvasItemEditor::_draw_selection() {
 					int next = (i + 1) % 4;
 
 					Vector2 ofs = ((endpoints[i] - endpoints[prev]).normalized() + ((endpoints[i] - endpoints[next]).normalized())).normalized();
-					ofs *= Math::SQRT2 * (select_handle->get_size().width / 2);
+					ofs *= static_cast<real_t>(Math::SQRT2 * (select_handle->get_size().width / 2));
 
 					select_handle->draw(vp_ci, (endpoints[i] + ofs - (select_handle->get_size() / 2)).floor());
 
@@ -2228,7 +2229,7 @@ void CanvasItemEditor::_draw_selection() {
 		viewport->draw_line(
 				transform.xform(ci_manipulator->get_drag_rotation_center()),
 				transform.xform(ci_manipulator->get_drag_to()),
-				get_theme_color(SNAME("accent_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.6),
+				get_theme_color(SNAME("accent_color"), EditorStringName(Editor)) * Color(1, 1, 1, 0.6f),
 				Math::round(2 * EDSCALE));
 	}
 
@@ -2359,7 +2360,7 @@ void CanvasItemEditor::_draw_invisible_nodes_positions(Node *p_node, const Trans
 
 void CanvasItemEditor::_draw_hover() {
 	List<Rect2> previous_rects;
-	Vector2 icon_size = Vector2(1, 1) * get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
+	Vector2 icon_size = Vector2(1, 1) * static_cast<real_t>(get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor)));
 
 	for (int i = 0; i < hovering_results.size(); i++) {
 		Ref<Texture2D> node_icon = hovering_results[i].icon;
@@ -2425,7 +2426,7 @@ void CanvasItemEditor::_draw_message() {
 				case CanvasItemManipulator::DRAG_SCALE_X:
 				case CanvasItemManipulator::DRAG_SCALE_Y:
 				case CanvasItemManipulator::DRAG_SCALE_BOTH: {
-					Vector2 original_scale = (Math::is_zero_approx(original_transform.get_scale().x) || Math::is_zero_approx(original_transform.get_scale().y)) ? Vector2(CMP_EPSILON, CMP_EPSILON) : original_transform.get_scale();
+					Vector2 original_scale = (Math::is_zero_approx(original_transform.get_scale().x) || Math::is_zero_approx(original_transform.get_scale().y)) ? Vector2(static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON)) : original_transform.get_scale();
 					Vector2 delta = current_transform.get_scale() / original_scale;
 					if (drag_type == CanvasItemManipulator::DRAG_SCALE_BOTH || !use_local_space) {
 						message = TTR("Scaling:") + String::utf8(" ×(") + FORMAT(delta.x) + ", " + FORMAT(delta.y) + ")";
@@ -2450,8 +2451,8 @@ void CanvasItemEditor::_draw_message() {
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	Point2 msgpos = Point2(ci_manipulator->get_ruler_width() + 10 * EDSCALE, viewport->get_size().y - 14 * EDSCALE);
-	viewport->draw_string(font, msgpos + Point2(1, 1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
-	viewport->draw_string(font, msgpos + Point2(-1, -1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
+	viewport->draw_string(font, msgpos + Point2(1, 1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
+	viewport->draw_string(font, msgpos + Point2(-1, -1), message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
 	viewport->draw_string(font, msgpos, message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 1));
 }
 
@@ -2581,7 +2582,7 @@ void CanvasItemEditor::_update_editor_settings() {
 	// the icon will be dark, so we need to lighten it before blending it
 	// with the red color.
 	const Color key_auto_color = EditorThemeManager::is_dark_icon_and_font() ? Color(1, 1, 1) : Color(4.25, 4.25, 4.25);
-	key_auto_insert_button->add_theme_color_override("icon_pressed_color", key_auto_color.lerp(Color(1, 0, 0), 0.55));
+	key_auto_insert_button->add_theme_color_override("icon_pressed_color", key_auto_color.lerp(Color(1, 0, 0), 0.55f));
 	animation_menu->set_button_icon(get_editor_theme_icon(SNAME("GuiTabMenuHl")));
 
 	selection_rectangle_color = EDITOR_GET("editors/2d/selection_rectangle_color");
@@ -2597,8 +2598,8 @@ void CanvasItemEditor::_update_editor_settings() {
 
 	// Compute the ruler width here so we can reuse the result throughout the various draw functions.
 	real_t ruler_width_unscaled = EDITOR_GET("editors/2d/ruler_width");
-	ruler_font_size = MAX(get_theme_font_size(SNAME("rulers_size"), EditorStringName(EditorFonts)) * ruler_width_unscaled / 15.0, 8);
-	ci_manipulator->set_ruler_width(MAX(ruler_width_unscaled * EDSCALE, ruler_font_size * 2.0));
+	ruler_font_size = static_cast<int>(MAX(get_theme_font_size(SNAME("rulers_size"), EditorStringName(EditorFonts)) * ruler_width_unscaled / 15.0, 8.0));
+	ci_manipulator->set_ruler_width(MAX(ruler_width_unscaled * EDSCALE, ruler_font_size * real_t(2.0)));
 
 	ci_manipulator->set_grab_distance(EDITOR_GET("editors/polygon_editor/point_grab_radius"));
 	ci_manipulator->set_shortcut(CanvasItemManipulator::SHORTCUT_CANCEL_TRANSFORM, ED_GET_SHORTCUT("canvas_item_editor/cancel_transform"));
@@ -2896,8 +2897,8 @@ void CanvasItemEditor::_update_scroll(real_t) {
 		return;
 	}
 
-	view_offset.x = h_scroll->get_value();
-	view_offset.y = v_scroll->get_value();
+	view_offset.x = static_cast<real_t>(h_scroll->get_value());
+	view_offset.y = static_cast<real_t>(v_scroll->get_value());
 	ci_manipulator->set_view_offset(view_offset);
 	viewport->queue_redraw();
 }
@@ -2940,7 +2941,7 @@ void CanvasItemEditor::_update_zoom(real_t p_zoom) {
 }
 
 void CanvasItemEditor::_update_oversampling() {
-	EditorNode::get_singleton()->get_scene_root()->set_oversampling_override(auto_resampling_enabled ? zoom : 0.0);
+	EditorNode::get_singleton()->get_scene_root()->set_oversampling_override(auto_resampling_enabled ? zoom : real_t(0.0));
 }
 
 void CanvasItemEditor::_shortcut_zoom_set(real_t p_zoom) {
@@ -3527,7 +3528,7 @@ void CanvasItemEditor::_focus_selection(int p_op) {
 		real_t scale_x = viewport->get_size().x / rect.size.x;
 		real_t scale_y = viewport->get_size().y / rect.size.y;
 		zoom = scale_x < scale_y ? scale_x : scale_y;
-		zoom *= 0.90;
+		zoom = static_cast<real_t>(zoom * 0.90);
 		zoom_widget->set_zoom(zoom);
 		ci_manipulator->set_zoom(zoom);
 		viewport->queue_redraw(); // Redraw to update the global canvas transform after zoom changes.
@@ -3817,7 +3818,7 @@ void CanvasItemEditor::set_state(const Dictionary &p_state) {
 }
 
 void CanvasItemEditor::clear() {
-	zoom = 1.0 / MAX(1, EDSCALE);
+	zoom = real_t(1.0) / MAX(1, EDSCALE);
 	zoom_widget->set_zoom(zoom);
 	ci_manipulator->set_zoom(zoom);
 
@@ -4037,14 +4038,14 @@ CanvasItemEditor::CanvasItemEditor() {
 	button_center_view->connect(SceneStringName(pressed), callable_mp(this, &CanvasItemEditor::_popup_callback).bind(VIEW_CENTER_TO_SELECTION));
 
 	zoom_widget = memnew(EditorZoomWidget);
-	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, 2 * EDSCALE);
+	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, static_cast<int>(2 * EDSCALE));
 	zoom_widget->set_shortcut_context(this);
 	controls_hb->add_child(zoom_widget);
 	zoom_widget->connect("zoom_changed", callable_mp(this, &CanvasItemEditor::_update_zoom));
 
 	EditorTranslationPreviewButton *translation_preview_button = memnew(EditorTranslationPreviewButton);
 	translation_preview_button->set_flat(true);
-	translation_preview_button->add_theme_constant_override("outline_size", Math::ceil(2 * EDSCALE));
+	translation_preview_button->add_theme_constant_override("outline_size", static_cast<int>(Math::ceil(2 * EDSCALE)));
 	translation_preview_button->add_theme_color_override("font_outline_color", Color(0, 0, 0));
 	translation_preview_button->add_theme_color_override(SceneStringName(font_color), Color(1, 1, 1));
 	controls_hb->add_child(translation_preview_button);
@@ -5211,7 +5212,7 @@ void CanvasItemEditorViewport::_update_theme() {
 	// GPU time of 999.99 ms in the current editor language.
 	const float min_width = get_theme_font(SNAME("main"), EditorStringName(EditorFonts))->get_string_size(vformat(TTR("GPU Time: %s ms"), 999.99)).x;
 	frame_time_panel->set_custom_minimum_size(Size2(min_width, 0) * EDSCALE);
-	frame_time_vbox->add_theme_constant_override("separation", Math::round(-1 * EDSCALE));
+	frame_time_vbox->add_theme_constant_override("separation", static_cast<int>(Math::round(-1 * EDSCALE)));
 }
 
 void CanvasItemEditorViewport::_notification(int p_what) {
@@ -5282,14 +5283,14 @@ void CanvasItemEditorViewport::_notification(int p_what) {
 				cpu_time_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(cpu_time, 0, 30, 0, 1)));
+								static_cast<float>(Math::remap(cpu_time, 0, 30, 0, 1))));
 
 				gpu_time_label->set_text(vformat(TTR("GPU Time: %s ms"), rtos(gpu_time).pad_decimals(2)));
 				// Middle point is at 15 ms.
 				gpu_time_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(gpu_time, 0, 30, 0, 1)));
+								static_cast<float>(Math::remap(gpu_time, 0, 30, 0, 1))));
 
 				const double fps = 1000.0 / gpu_time;
 				fps_label->set_text(vformat(TTR("FPS: %d"), fps));
@@ -5297,7 +5298,7 @@ void CanvasItemEditorViewport::_notification(int p_what) {
 				fps_label->add_theme_color_override(
 						SceneStringName(font_color),
 						frame_time_gradient->get_color_at_offset(
-								Math::remap(fps, 110, 10, 0, 1)));
+								static_cast<float>(Math::remap(fps, 110, 10, 0, 1))));
 			}
 		} break;
 	}

@@ -143,7 +143,7 @@ Vector2 AbstractPolygon2DEditor::_get_geometric_center() const {
 			continue;
 		}
 		for (const Vector<Vector2> &sub : decomp) {
-			int sub_n_points = sub.size();
+			int sub_n_points = static_cast<int>(sub.size());
 			double sub_area2x = 0.0;
 			double sub_cx = 0.0;
 			double sub_cy = 0.0;
@@ -159,12 +159,12 @@ Vector2 AbstractPolygon2DEditor::_get_geometric_center() const {
 			cx += sub_cx;
 			cy += sub_cy;
 		}
-		n_subs += decomp.size();
+		n_subs += static_cast<int>(decomp.size());
 	}
 	cx /= n_subs;
 	cy /= n_subs;
 
-	return Vector2(cx, cy);
+	return Vector2(static_cast<real_t>(cx), static_cast<real_t>(cy));
 }
 
 void AbstractPolygon2DEditor::_menu_option(int p_option) {
@@ -200,7 +200,7 @@ void AbstractPolygon2DEditor::_menu_option(int p_option) {
 			int n_polygons = _get_polygon_count();
 			for (int i = 0; i < n_polygons; i++) {
 				const Vector<Vector2> &vertices = _get_polygon(i);
-				int n_points = vertices.size();
+				int n_points = static_cast<int>(vertices.size());
 
 				Vector<Vector2> new_vertices;
 				new_vertices.resize(n_points);
@@ -308,7 +308,7 @@ bool AbstractPolygon2DEditor::_wip_undo() {
 		} else if (wip.size() > selected_point.vertex) {
 			wip.remove_at(selected_point.vertex);
 			_wip_changed();
-			selected_point = wip.size() - 1;
+			selected_point = static_cast<int>(wip.size()) - 1;
 			canvas_item_editor->update_viewport();
 			return true;
 		}
@@ -428,7 +428,7 @@ bool AbstractPolygon2DEditor::forward_gui_input(const Ref<InputEvent> &p_event) 
 							if (vertices.size() < (_is_line() ? 2 : 3)) {
 								vertices.push_back(cpoint);
 								undo_redo->create_action(TTR("Edit Polygon"));
-								selected_point = Vertex(insert.polygon, vertices.size());
+								selected_point = Vertex(insert.polygon, static_cast<int>(vertices.size()));
 								_action_set_polygon(insert.polygon, vertices);
 								_commit_action();
 								return true;
@@ -519,8 +519,8 @@ bool AbstractPolygon2DEditor::forward_gui_input(const Ref<InputEvent> &p_event) 
 						//add wip point
 						wip.push_back(cpoint);
 						_wip_changed();
-						edited_point = PosVertex(-1, wip.size(), cpoint);
-						selected_point = Vertex(wip.size() - 1);
+						edited_point = PosVertex(-1, static_cast<int>(wip.size()), cpoint);
+						selected_point = Vertex(static_cast<int>(wip.size()) - 1);
 						canvas_item_editor->update_viewport();
 						return true;
 					}
@@ -572,7 +572,7 @@ bool AbstractPolygon2DEditor::forward_gui_input(const Ref<InputEvent> &p_event) 
 			int n_polygons = _get_polygon_count();
 			for (int i = 0; i < n_polygons; i++) {
 				const Vector<Vector2> &vertices = _get_polygon(i);
-				int n_points = vertices.size();
+				int n_points = static_cast<int>(vertices.size());
 
 				Vector<Vector2> new_vertices;
 				new_vertices.resize(n_points);
@@ -684,8 +684,8 @@ void AbstractPolygon2DEditor::forward_canvas_draw_over_viewport(Control *p_overl
 	const Ref<Texture2D> nhandle = get_editor_theme_icon(SNAME("EditorPathNullHandle"));
 
 	Ref<Font> font = get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
-	int font_size = 1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts));
-	const float outline_size = 4 * EDSCALE;
+	int font_size = static_cast<int>(1.3 * get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts)));
+	const int outline_size = static_cast<int>(4 * EDSCALE);
 	Color font_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 	Color outline_color = font_color.inverted();
 
@@ -697,14 +697,14 @@ void AbstractPolygon2DEditor::forward_canvas_draw_over_viewport(Control *p_overl
 		const Vector2 &center = _get_geometric_center();
 		if (!center.is_zero_approx()) {
 			const Vector2 point = xform.xform(center);
-			p_overlay->draw_texture(nhandle, point - nhandle->get_size() * 0.5, Color(1, 1, 0.4));
+			p_overlay->draw_texture(nhandle, point - nhandle->get_size() * 0.5, Color(1, 1, 0.4f));
 			Size2 lbl_size = font->get_string_size("c", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
 			p_overlay->draw_string_outline(font, point - lbl_size * 0.5, "c", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
 			p_overlay->draw_string(font, point - lbl_size * 0.5, "c", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, font_color);
 		}
 		{
 			const Vector2 point = xform.xform(Vector2());
-			p_overlay->draw_texture(nhandle, point - nhandle->get_size() * 0.5, center.is_equal_approx(Vector2()) ? Color(1, 1, 0.4) : Color(1, 0.4, 1));
+			p_overlay->draw_texture(nhandle, point - nhandle->get_size() * 0.5, center.is_equal_approx(Vector2()) ? Color(1, 1, 0.4f) : Color(1, 0.4f, 1));
 			Size2 lbl_size = font->get_string_size("o", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
 			p_overlay->draw_string_outline(font, point - lbl_size * 0.5, "o", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, outline_color);
 			p_overlay->draw_string(font, point - lbl_size * 0.5, "o", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, font_color);
@@ -732,7 +732,7 @@ void AbstractPolygon2DEditor::forward_canvas_draw_over_viewport(Control *p_overl
 
 		if (!wip_active && j == edited_point.polygon && EDITOR_GET("editors/polygon_editor/show_previous_outline")) {
 			const Color col = Color(0.5, 0.5, 0.5); // FIXME polygon->get_outline_color();
-			const int n = pre_move_edit.size();
+			const int n = static_cast<int>(pre_move_edit.size());
 			for (int i = 0; i < n - (is_closed ? 0 : 1); i++) {
 				Vector2 p, p2;
 				p = pre_move_edit[i] + offset;
@@ -745,8 +745,8 @@ void AbstractPolygon2DEditor::forward_canvas_draw_over_viewport(Control *p_overl
 			}
 		}
 
-		const int n_points = points.size();
-		const Color col = Color(1, 0.3, 0.1, 0.8);
+		const int n_points = static_cast<int>(points.size());
+		const Color col = Color(1, 0.3f, 0.1f, 0.8f);
 
 		for (int i = 0; i < n_points; i++) {
 			const Vertex vertex(j, i);
@@ -774,7 +774,7 @@ void AbstractPolygon2DEditor::forward_canvas_draw_over_viewport(Control *p_overl
 			const Vector2 p = (vertex == edited_point) ? edited_point.pos : (points[i] + offset);
 			const Vector2 point = xform.xform(p);
 
-			const Color overlay_modulate = vertex == active_point ? Color(0.4, 1, 1) : Color(1, 1, 1);
+			const Color overlay_modulate = vertex == active_point ? Color(0.4f, 1, 1) : Color(1, 1, 1);
 			p_overlay->draw_texture(handle, point - handle->get_size() * 0.5, overlay_modulate);
 
 			if (vertex == hover_point) {
@@ -869,7 +869,7 @@ AbstractPolygon2DEditor::PosVertex AbstractPolygon2DEditor::closest_point(const 
 	for (int j = 0; j < n_polygons; j++) {
 		Vector<Vector2> points = _get_polygon(j);
 		const Vector2 offset = _get_offset(j);
-		const int n_points = points.size();
+		const int n_points = static_cast<int>(points.size());
 
 		for (int i = 0; i < n_points; i++) {
 			Vector2 cp = xform.xform(points[i] + offset);
@@ -899,7 +899,7 @@ AbstractPolygon2DEditor::PosVertex AbstractPolygon2DEditor::closest_edge_point(c
 	for (int j = 0; j < n_polygons; j++) {
 		Vector<Vector2> points = _get_polygon(j);
 		const Vector2 offset = _get_offset(j);
-		const int n_points = points.size();
+		const int n_points = static_cast<int>(points.size());
 		const int n_segments = n_points - (_is_line() ? 1 : 0);
 
 		for (int i = 0; i < n_segments; i++) {

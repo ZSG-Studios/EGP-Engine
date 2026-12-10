@@ -67,10 +67,10 @@ void VirtualJoystickEditorPlugin::forward_canvas_draw_over_viewport(Control *p_v
 
 	// NOTE: This color is copied from Camera2DEditor::forward_canvas_draw_over_viewport.
 	// We may want to unify them somehow in the future.
-	Color clampzone_color = Color(1, 1, 0.25, 0.63);
-	Color deadzone_color = Color(1, 1, 0.25, 0.63);
+	Color clampzone_color = Color(1, 1, 0.25, 0.63f);
+	Color deadzone_color = Color(1, 1, 0.25, 0.63f);
 
-	int width = Math::round(1 * EDSCALE);
+	real_t width = Math::round(1 * EDSCALE);
 
 	p_viewport_control->draw_circle(xform.xform(center), clampzone_radius * xform.get_scale().x, clampzone_color, false, width);
 

@@ -41,7 +41,7 @@
 
 void ParticleProcessMaterialMinMaxPropertyEditor::_update_sizing() {
 	edit_size = range_edit_widget->get_size();
-	margin = Vector2(range_slider_left_icon->get_width(), (edit_size.y - range_slider_left_icon->get_height()) * 0.5);
+	margin = Vector2(static_cast<real_t>(range_slider_left_icon->get_width()), (edit_size.y - range_slider_left_icon->get_height()) * real_t(0.5));
 	usable_area = edit_size - margin * 2;
 }
 
@@ -53,7 +53,7 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_range_edit_draw() {
 	bool widget_active = mouse_inside || drag != Drag::NONE;
 
 	// FIXME: Need to offset by 1 due to some outline bug.
-	range_edit_widget->draw_rect(Rect2(margin + Vector2(1, 1), usable_area - Vector2(1, 1)), widget_active ? background_color.lerp(normal_color, 0.3) : background_color, false, 1.0);
+	range_edit_widget->draw_rect(Rect2(margin + Vector2(1, 1), usable_area - Vector2(1, 1)), widget_active ? background_color.lerp(normal_color, 0.3f) : background_color, false, 1.0);
 
 	Color draw_color;
 
@@ -90,7 +90,7 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_range_edit_draw() {
 	}
 	range_edit_widget->draw_rect(_get_middle_rect(), draw_color);
 
-	Rect2 midpoint_rect(Vector2(margin.x + usable_area.x * (_get_min_ratio() + _get_max_ratio()) * 0.5 - 1, margin.y + 2),
+	Rect2 midpoint_rect(Vector2(static_cast<real_t>(margin.x + usable_area.x * (_get_min_ratio() + _get_max_ratio()) * 0.5 - 1), margin.y + 2),
 			Vector2(2, usable_area.y - 4));
 
 	range_edit_widget->draw_rect(midpoint_rect, midpoint_color);
@@ -115,17 +115,17 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_range_edit_gui_input(const Re
 		if (mb->is_pressed()) {
 			if (mb->is_shift_pressed()) {
 				drag = Drag::SCALE;
-				drag_from_value = (max_range->get_value() - min_range->get_value()) * 0.5;
-				drag_midpoint = (max_range->get_value() + min_range->get_value()) * 0.5;
+				drag_from_value = static_cast<float>((max_range->get_value() - min_range->get_value()) * 0.5);
+				drag_midpoint = static_cast<float>((max_range->get_value() + min_range->get_value()) * 0.5);
 			} else if (hover == Hover::LEFT) {
 				drag = Drag::LEFT;
-				drag_from_value = min_range->get_value();
+				drag_from_value = static_cast<float>(min_range->get_value());
 			} else if (hover == Hover::RIGHT) {
 				drag = Drag::RIGHT;
-				drag_from_value = max_range->get_value();
+				drag_from_value = static_cast<float>(max_range->get_value());
 			} else {
 				drag = Drag::MIDDLE;
-				drag_from_value = min_range->get_value();
+				drag_from_value = static_cast<float>(min_range->get_value());
 			}
 			drag_origin = mb->get_position().x;
 		} else {
@@ -163,17 +163,17 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_range_edit_gui_input(const Re
 			case Drag::RIGHT: {
 				float new_value = drag_from_value + (mm->get_position().x - drag_origin) / usable_area.x * property_length;
 				if (drag == Drag::LEFT) {
-					new_value = MIN(new_value, max_range->get_value());
-					_set_clamped_values(new_value, max_range->get_value());
+					new_value = static_cast<float>(MIN(new_value, max_range->get_value()));
+					_set_clamped_values(new_value, static_cast<float>(max_range->get_value()));
 				} else {
-					new_value = MAX(new_value, min_range->get_value());
-					_set_clamped_values(min_range->get_value(), new_value);
+					new_value = static_cast<float>(MAX(new_value, min_range->get_value()));
+					_set_clamped_values(static_cast<float>(min_range->get_value()), new_value);
 				}
 			} break;
 
 			case Drag::MIDDLE: {
 				float delta = (mm->get_position().x - drag_origin) / usable_area.x * property_length;
-				float diff = max_range->get_value() - min_range->get_value();
+				float diff = static_cast<float>(max_range->get_value() - min_range->get_value());
 				delta = CLAMP(drag_from_value + delta, property_range.x, property_range.y - diff) - drag_from_value;
 				_set_clamped_values(drag_from_value + delta, drag_from_value + delta + diff);
 			} break;
@@ -195,11 +195,11 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_set_mouse_inside(bool p_insid
 }
 
 float ParticleProcessMaterialMinMaxPropertyEditor::_get_min_ratio() const {
-	return (min_range->get_value() - property_range.x) / (property_range.y - property_range.x);
+	return static_cast<float>((min_range->get_value() - property_range.x) / (property_range.y - property_range.x));
 }
 
 float ParticleProcessMaterialMinMaxPropertyEditor::_get_max_ratio() const {
-	return (max_range->get_value() - property_range.x) / (property_range.y - property_range.x);
+	return static_cast<float>((max_range->get_value() - property_range.x) / (property_range.y - property_range.x));
 }
 
 float ParticleProcessMaterialMinMaxPropertyEditor::_get_left_offset() const {
@@ -229,7 +229,7 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_set_clamped_values(float p_mi
 }
 
 void ParticleProcessMaterialMinMaxPropertyEditor::_sync_property() {
-	const Vector2 value = Vector2(min_range->get_value(), max_range->get_value());
+	const Vector2 value = Vector2(static_cast<real_t>(min_range->get_value()), static_cast<real_t>(max_range->get_value()));
 	emit_changed(get_edited_property(), value, "", true);
 	range_edit_widget->queue_redraw();
 }
@@ -320,23 +320,23 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_sync_sliders(float, const Edi
 		} break;
 	}
 
-	property_range.x = MIN(min_range->get_value(), min_range->get_min());
-	property_range.y = MAX(max_range->get_value(), max_range->get_max());
+	property_range.x = static_cast<real_t>(MIN(min_range->get_value(), min_range->get_min()));
+	property_range.y = static_cast<real_t>(MAX(max_range->get_value(), max_range->get_max()));
 }
 
 float ParticleProcessMaterialMinMaxPropertyEditor::_get_max_spread() const {
-	float max_spread = max_range->get_max() - min_range->get_min();
+	float max_spread = static_cast<float>(max_range->get_max() - min_range->get_min());
 
 	if (max_edit->is_greater_allowed()) {
 		return max_spread;
 	}
 
 	if (!min_edit->is_lesser_allowed()) {
-		max_spread = MIN(max_spread, min_edit->get_value() - min_edit->get_min());
+		max_spread = static_cast<float>(MIN(max_spread, min_edit->get_value() - min_edit->get_min()));
 	}
 
 	if (!min_edit->is_greater_allowed()) {
-		max_spread = MIN(max_spread, min_edit->get_max() - min_edit->get_value());
+		max_spread = static_cast<float>(MIN(max_spread, min_edit->get_max() - min_edit->get_value()));
 	}
 
 	return max_spread;
@@ -354,13 +354,13 @@ void ParticleProcessMaterialMinMaxPropertyEditor::_notification(int p_what) {
 
 			const bool dark_theme = EditorThemeManager::is_dark_theme();
 			const Color accent_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-			background_color = dark_theme ? Color(0.3, 0.3, 0.3) : Color(0.7, 0.7, 0.7);
-			normal_color = dark_theme ? Color(0.5, 0.5, 0.5) : Color(0.8, 0.8, 0.8);
-			hovered_color = dark_theme ? Color(0.8, 0.8, 0.8) : Color(0.6, 0.6, 0.6);
-			drag_color = hovered_color.lerp(accent_color, 0.8);
+			background_color = dark_theme ? Color(0.3f, 0.3f, 0.3f) : Color(0.7f, 0.7f, 0.7f);
+			normal_color = dark_theme ? Color(0.5f, 0.5f, 0.5f) : Color(0.8f, 0.8f, 0.8f);
+			hovered_color = dark_theme ? Color(0.8f, 0.8f, 0.8f) : Color(0.6f, 0.6f, 0.6f);
+			drag_color = hovered_color.lerp(accent_color, 0.8f);
 			midpoint_color = dark_theme ? Color(1, 1, 1) : Color(0, 0, 0);
 
-			range_edit_widget->set_custom_minimum_size(Vector2(0, range_slider_left_icon->get_height() + 8));
+			range_edit_widget->set_custom_minimum_size(Vector2(0, static_cast<real_t>(range_slider_left_icon->get_height() + 8)));
 		} break;
 	}
 }
@@ -456,9 +456,9 @@ bool EditorInspectorParticleProcessMaterialPlugin::parse_property(Object *p_obje
 	ERR_FAIL_COND_V(mat.is_null(), false);
 
 	PackedStringArray range_hint = p_hint_text.split(",");
-	float min = range_hint[0].to_float();
-	float max = range_hint[1].to_float();
-	float step = range_hint[2].to_float();
+	float min = static_cast<float>(range_hint[0].to_float());
+	float max = static_cast<float>(range_hint[1].to_float());
+	float step = static_cast<float>(range_hint[2].to_float());
 	bool allow_less = range_hint.find("or_less", 3) > -1;
 	bool allow_greater = range_hint.find("or_greater", 3) > -1;
 	bool degrees = range_hint.find("degrees", 3) > -1;

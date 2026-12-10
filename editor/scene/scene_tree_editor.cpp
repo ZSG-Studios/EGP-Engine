@@ -554,7 +554,7 @@ void SceneTreeEditor::_update_node(Node *p_node, TreeItem *p_item, bool p_part_o
 			_set_item_custom_color(p_item, get_theme_color(SNAME("font_disabled_color"), EditorStringName(Editor)));
 			p_item->set_selectable(0, false);
 
-			accent.a *= 0.7;
+			accent.a = static_cast<float>(accent.a * 0.7);
 		}
 
 		if (marked.has(p_node)) {
@@ -597,7 +597,7 @@ void SceneTreeEditor::_update_node(Node *p_node, TreeItem *p_item, bool p_part_o
 			warnings.append_array(_get_node_accessibility_configuration_warnings(p_node));
 		}
 
-		const int num_warnings = warnings.size();
+		const int num_warnings = static_cast<int>(warnings.size());
 		if (num_warnings > 0) {
 			StringName warning_icon;
 			if (num_warnings == 1) {
@@ -855,7 +855,7 @@ void SceneTreeEditor::_update_visibility_color(Node *p_node, TreeItem *p_item) {
 		Color color(1, 1, 1, 1);
 		bool visible_on_screen = p_node->call("is_visible_in_tree");
 		if (!visible_on_screen) {
-			color.a = 0.6;
+			color.a = 0.6f;
 		}
 		int idx = p_item->get_button_by_id(0, BUTTON_VISIBILITY);
 		p_item->set_button_color(0, idx, color);
@@ -1504,7 +1504,7 @@ void SceneTreeEditor::_notification(int p_what) {
 
 		case NOTIFICATION_THEME_CHANGED: {
 			// Wait for the node to be inspected before triggering the unfolding.
-			tree->add_theme_constant_override("dragging_unfold_wait_msec", (float)EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds") * 1000 * 2);
+			tree->add_theme_constant_override("dragging_unfold_wait_msec", static_cast<int>(static_cast<float>(EDITOR_GET("interface/editor/timers/dragging_hover_wait_seconds")) * 1000 * 2));
 			tree->add_theme_constant_override("icon_max_width", get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor)));
 			[[fallthrough]];
 		}
@@ -2004,7 +2004,7 @@ Variant SceneTreeEditor::get_drag_data_fw(const Point2 &p_point, Control *) {
 			HBoxContainer *hb = memnew(HBoxContainer);
 			TextureRect *tf = memnew(TextureRect);
 			int icon_size = get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
-			tf->set_custom_minimum_size(Size2(icon_size, icon_size));
+			tf->set_custom_minimum_size(Size2(Vector2i(icon_size, icon_size)));
 			tf->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
 			tf->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
 			tf->set_texture(icons[i]);
@@ -2320,7 +2320,7 @@ SceneTreeEditor::SceneTreeEditor(bool p_label, bool p_can_rename, bool p_can_ope
 	tree->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 	tree->set_anchor(SIDE_RIGHT, ANCHOR_END);
 	tree->set_anchor(SIDE_BOTTOM, ANCHOR_END);
-	tree->set_begin(Point2(0, p_label ? 18 : 0));
+	tree->set_begin(Point2(0, p_label ? real_t(18.0) : real_t(0.0)));
 	tree->set_end(Point2(0, 0));
 	tree->set_allow_reselect(true);
 	tree->add_theme_constant_override("button_margin", 0);
@@ -2487,7 +2487,7 @@ void SceneTreeDialog::_notification(int p_what) {
 
 void SceneTreeDialog::_update_valid_type_icons() {
 	for (TextureRect *trect : valid_type_icons) {
-		trect->set_custom_minimum_size(Vector2(get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor)), 0));
+		trect->set_custom_minimum_size(Vector2(static_cast<real_t>(get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor))), 0));
 		trect->set_texture(trect->get_meta("icon"));
 	}
 }

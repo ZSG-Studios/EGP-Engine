@@ -61,7 +61,7 @@ bool LightOccluder2DEditor::_is_line() const {
 int LightOccluder2DEditor::_get_polygon_count() const {
 	Ref<OccluderPolygon2D> occluder = node->get_occluder_polygon();
 	if (occluder.is_valid()) {
-		return occluder->get_polygon().size();
+		return static_cast<int>(occluder->get_polygon().size());
 	} else {
 		return 0;
 	}
