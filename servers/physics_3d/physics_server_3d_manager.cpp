@@ -55,16 +55,22 @@ void PhysicsServer3DManager::initialize_server([[maybe_unused]] const String &p_
 #ifndef PHYSICS_3D_DISABLED
 	/// 3D Physics Server
 	const String server_name = p_server_name.is_empty() ? String(GLOBAL_GET(PhysicsServer3DManager::setting_property_name)) : p_server_name;
-	physics_server_3d = PhysicsServer3DManager::get_singleton()->new_server(server_name);
+	PhysicsServer3DManager *manager = PhysicsServer3DManager::get_singleton();
+	physics_server_3d = manager->new_server(server_name);
+	manager->active_server_name = physics_server_3d ? server_name : String();
 	if (!physics_server_3d) {
 		// Physics server not found, Use the default physics
-		physics_server_3d = PhysicsServer3DManager::get_singleton()->new_default_server();
+		physics_server_3d = manager->new_default_server();
+		if (physics_server_3d) {
+			manager->active_server_name = manager->get_server_name(manager->default_server_id);
+		}
 	}
 
 	// Fall back to dummy if no default server has been registered.
 	if (!physics_server_3d) {
 		WARN_PRINT(vformat("Falling back to dummy PhysicsServer3D; 3D physics functionality will be disabled. If this is intended, set the %s project setting to Dummy.", PhysicsServer3DManager::setting_property_name));
 		physics_server_3d = memnew(PhysicsServer3DDummy);
+		manager->active_server_name = "Dummy";
 	}
 
 	// Should be impossible, but make sure it's not null.
@@ -78,6 +84,9 @@ void PhysicsServer3DManager::finalize_server() {
 	physics_server_3d->finish();
 	memdelete(physics_server_3d);
 	physics_server_3d = nullptr;
+	if (singleton) {
+		singleton->active_server_name = String();
+	}
 }
 
 void PhysicsServer3DManager::on_servers_changed() {
@@ -131,6 +140,11 @@ int PhysicsServer3DManager::get_servers_count() {
 String PhysicsServer3DManager::get_server_name(int p_id) {
 	ERR_FAIL_INDEX_V(p_id, get_servers_count(), "");
 	return physics_servers[p_id].name;
+}
+
+String PhysicsServer3DManager::get_active_server_name() {
+	ERR_FAIL_NULL_V(singleton, String());
+	return singleton->active_server_name;
 }
 
 PhysicsServer3D *PhysicsServer3DManager::new_default_server() {

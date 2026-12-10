@@ -62,6 +62,7 @@ class PhysicsServer3DManager : public Object {
 	Vector<ClassInfo> physics_servers;
 	int default_server_id = -1;
 	int default_server_priority = -1;
+	String active_server_name;
 
 	void on_servers_changed();
 
@@ -81,6 +82,10 @@ public:
 	String get_server_name(int p_id);
 	PhysicsServer3D *new_default_server();
 	PhysicsServer3D *new_server(const String &p_name);
+
+	// The name of the server initialize_server() created ("Dummy" for the fallback), empty before that.
+	// Unlike the project setting, this is never "DEFAULT".
+	static String get_active_server_name();
 
 	// Creates the PhysicsServer3D singleton: the server named `p_server_name`, or, when that is
 	// empty, the one the project setting names, then the default server, then the dummy server.

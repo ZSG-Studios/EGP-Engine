@@ -30,7 +30,6 @@
 
 #include "shape_3d.h"
 
-#include "core/config/project_settings.h"
 #include "core/object/class_db.h"
 #include "scene/main/scene_tree.h"
 #include "scene/resources/mesh.h"
@@ -147,7 +146,7 @@ void Shape3D::_update_shape() {
 }
 
 void Shape3D::_validate_property(PropertyInfo &p_property) const {
-	if (p_property.name == "custom_solver_bias" && GLOBAL_GET(PhysicsServer3DManager::setting_property_name) == PhysicsServer3DManager::JOLT_PHYSICS_NAME) {
+	if (p_property.name == "custom_solver_bias" && PhysicsServer3DManager::get_active_server_name() == PhysicsServer3DManager::JOLT_PHYSICS_NAME) {
 		// This property is not used by Jolt Physics. Hide it from the editor to avoid confusion.
 		// Third-party physics engines may make use of this property, so we leave it visible for those.
 		p_property.usage = PROPERTY_USAGE_STORAGE;
