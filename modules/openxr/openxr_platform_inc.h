@@ -36,7 +36,10 @@
 // IWYU pragma: begin_keep
 
 #ifdef VULKAN_ENABLED
+// EGP's build also defines it for the whole module (xmake/graph.lua); define it here only if it has not.
+#ifndef XR_USE_GRAPHICS_API_VULKAN
 #define XR_USE_GRAPHICS_API_VULKAN
+#endif
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
 #endif
 
