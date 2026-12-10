@@ -441,8 +441,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant veloc
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B8e A sleeping body set to the transform it reports stays asleep where it is") {
 	// GodotBody2D::set_state(TRANSFORM) wakes a rigid body only for a transform other than its own. A script that writes
-	// back the transform it read must not wake it, even where the body's transform does not round-trip exactly through
-	// Jolt's centre-of-mass position and rotation (22dc7633e). T-AR8 covers a different transform waking it.
+	// back the transform it read must not wake it. The rotated case is the one 22dc7633e fixed: its rotation does not
+	// round-trip exactly through Jolt's quaternion. The offset centre of mass is coverage only; it passed before that fix,
+	// since the old comparison never converted through the centre of mass (EGP-Review r104). T-AR8 covers a different
+	// transform waking it. Godot also woke the body at about one angle in five, an upstream defect EGP fixes (see "Physics
+	// 2D: setting a sleeping body to its own pose does not wake it" in modules/mono/COMPAT_OVERLOADS.md).
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	// No gravity; damping brings the spinning body to rest, so it falls asleep at an angle the simulation chose.
@@ -470,6 +473,22 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8e A sleeping body set to the transform i
 	const Transform2D after = scope.get_transform(body);
 	CAPTURE(after);
 	CHECK(after.is_equal_approx(asleep));
+
+	// Its own pose with a skew and a power-of-two scale added: Godot orthonormalizes them away before comparing, so it
+	// stays asleep. Neither changes the x axis's angle; another scale, such as 3, can round it differently and wake the
+	// body, in Godot too.
+	// Built from its own axes (doubling is exact, and the skew leans only the y axis), not from get_rotation(), whose
+	// cosine and sine need not give back the same x axis bits.
+	Transform2D scaled = asleep;
+	scaled.columns[0] = asleep.columns[0] * real_t(2.0);
+	scaled.columns[1] = asleep.columns[1] * real_t(2.0) + asleep.columns[0] * real_t(0.6);
+	CAPTURE(scaled);
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, scaled);
+	CHECK(is_sleeping(scope, body));
+
+	// A different position wakes it.
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(asleep.get_rotation(), asleep.get_origin() + Vector2(1, 0)));
+	CHECK_FALSE(is_sleeping(scope, body));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
