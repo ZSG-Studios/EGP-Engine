@@ -79,6 +79,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A pair that starts colliding is pushed apart
 	}
 
 	SUBCASE("The floor's layer starts to match the box's mask") {
+		// The test of a departure from Godot (X103/X104, COMPAT_OVERLOADS.md): Godot would leave the sleeping box inside the
+		// floor, since a static floor's layer change wakes only bodies in its constraint list. Jolt 2D wakes the bodies in
+		// the floor's bounds, so the rechecked pair is resolved.
 		const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, box_start, box_shape);
 		scope.server->body_set_collision_layer(floor, 2);
 		scope.server->body_set_collision_mask(floor, 0);
