@@ -221,7 +221,7 @@ static bool rtkit_setpriority_realtime(pid_t thread, int rt_priority)
     pthread_once(&rtkit_initialize_once, rtkit_initialize);
     dbus_conn = get_rtkit_dbus_connection();
 
-    if (priority > rtkit_max_realtime_priority) {
+    if (priority > (Uint32)rtkit_max_realtime_priority) {
         priority = rtkit_max_realtime_priority;
     }
 

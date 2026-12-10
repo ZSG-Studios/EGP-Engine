@@ -131,7 +131,7 @@ typedef struct SDL_EVDEV_PrivateData
 
 static SDL_EVDEV_PrivateData *_this = NULL;
 
-static SDL_Scancode SDL_EVDEV_translate_keycode(int keycode);
+// static SDL_Scancode SDL_EVDEV_translate_keycode(int keycode);
 static void SDL_EVDEV_sync_device(SDL_evdevlist_item *item);
 static bool SDL_EVDEV_device_removed(const char *dev_path);
 static bool SDL_EVDEV_device_added(const char *dev_path, int udev_class);
@@ -150,11 +150,11 @@ static Uint8 EVDEV_MouseButtons[] = {
     SDL_BUTTON_X2 + 3  // BTN_TASK        0x117
 };
 
-static bool SDL_EVDEV_SetRelativeMouseMode(bool enabled)
-{
-    // Mice already send relative events through this interface
-    return true;
-}
+// static bool SDL_EVDEV_SetRelativeMouseMode(bool enabled)
+// {
+    // // Mice already send relative events through this interface
+    // return true;
+// }
 
 static void SDL_EVDEV_UpdateKeyboardMute(void)
 {
@@ -314,10 +314,10 @@ void SDL_EVDEV_Poll(void)
     struct input_event events[32];
     int i, j, len;
     SDL_evdevlist_item *item;
-    SDL_Scancode scancode;
-    int mouse_button;
-    SDL_Mouse *mouse;
-    float norm_x, norm_y, norm_pressure;
+    // SDL_Scancode scancode;
+    // int mouse_button;
+    // SDL_Mouse *mouse;
+    // float norm_x, norm_y, norm_pressure;
 
     if (!_this) {
         return;
@@ -325,7 +325,7 @@ void SDL_EVDEV_Poll(void)
 
     SDL_EVDEV_kbd_update(_this->kbd);
 
-    mouse = NULL; //SDL_GetMouse();
+    // mouse = NULL; //SDL_GetMouse();
 
     for (item = _this->first; item; item = item->next) {
         while ((len = read(item->fd, events, sizeof(events))) > 0) {
@@ -348,8 +348,8 @@ void SDL_EVDEV_Poll(void)
                 switch (event->type) {
                 case EV_KEY:
                     if (event->code >= BTN_MOUSE && event->code < BTN_MOUSE + SDL_arraysize(EVDEV_MouseButtons)) {
-                        Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
-                        mouse_button = event->code - BTN_MOUSE;
+                        // Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
+                        // mouse_button = event->code - BTN_MOUSE;
                         // SDL_SendMouseButton(timestamp, mouse->focus, (SDL_MouseID)item->fd, EVDEV_MouseButtons[mouse_button], (event->value != 0));
                         break;
                     }
@@ -371,8 +371,8 @@ void SDL_EVDEV_Poll(void)
 
                     // Probably keyboard
                     {
-                        Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
-                        scancode = SDL_EVDEV_translate_keycode(event->code);
+                        // Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
+                        // scancode = SDL_EVDEV_translate_keycode(event->code);
                         // if (event->value == 0) {
                             // SDL_SendKeyboardKey(timestamp, (SDL_KeyboardID)item->fd, event->code, scancode, false);
                         // } else if (event->value == 1 || event->value == 2 /* key repeated */) {
@@ -491,31 +491,31 @@ void SDL_EVDEV_Poll(void)
                         // Send mouse axis changes together to ensure consistency and reduce event processing overhead
                         if (item->relative_mouse) {
                             if (item->mouse_x != 0 || item->mouse_y != 0) {
-                                Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
+                                // Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
                                 // SDL_SendMouseMotion(timestamp, mouse->focus, (SDL_MouseID)item->fd, item->relative_mouse, (float)item->mouse_x, (float)item->mouse_y);
                                 item->mouse_x = item->mouse_y = 0;
                             }
                         } else if (item->range_x > 0 && item->range_y > 0) {
-                            int screen_w = 0, screen_h = 0;
-                            const SDL_DisplayMode *mode = NULL;
+                            // int screen_w = 0, screen_h = 0;
+                            // const SDL_DisplayMode *mode = NULL;
 
-                            // if (mouse->focus) {
-                                // mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(mouse->focus));
+                            // // if (mouse->focus) {
+                                // // mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(mouse->focus));
+                            // // }
+                            // // if (!mode) {
+                                // // mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+                            // // }
+                            // if (mode) {
+                                // screen_w = mode->w;
+                                // screen_h = mode->h;
                             // }
-                            // if (!mode) {
-                                // mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
-                            // }
-                            if (mode) {
-                                screen_w = mode->w;
-                                screen_h = mode->h;
-                            }
                             // SDL_SendMouseMotion(SDL_EVDEV_GetEventTimestamp(event), mouse->focus, (SDL_MouseID)item->fd, item->relative_mouse,
                                 // (float)(item->mouse_x - item->min_x) * screen_w / item->range_x,
                                 // (float)(item->mouse_y - item->min_y) * screen_h / item->range_y);
                         }
 
                         if (item->mouse_wheel != 0 || item->mouse_hwheel != 0) {
-                            Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
+                            // Uint64 timestamp = SDL_EVDEV_GetEventTimestamp(event);
                             // SDL_SendMouseWheel(timestamp,
                             //                    mouse->focus, (SDL_MouseID)item->fd,
                             //                    item->mouse_hwheel / (item->high_res_hwheel ? 120.0f : 1.0f),
@@ -529,18 +529,18 @@ void SDL_EVDEV_Poll(void)
                         }
 
                         for (j = 0; j < item->touchscreen_data->max_slots; j++) {
-                            norm_x = (float)(item->touchscreen_data->slots[j].x - item->touchscreen_data->min_x) /
-                                     (float)item->touchscreen_data->range_x;
-                            norm_y = (float)(item->touchscreen_data->slots[j].y - item->touchscreen_data->min_y) /
-                                     (float)item->touchscreen_data->range_y;
+                            // norm_x = (float)(item->touchscreen_data->slots[j].x - item->touchscreen_data->min_x) /
+                                     // (float)item->touchscreen_data->range_x;
+                            // norm_y = (float)(item->touchscreen_data->slots[j].y - item->touchscreen_data->min_y) /
+                                     // (float)item->touchscreen_data->range_y;
 
-                            if (item->touchscreen_data->range_pressure > 0) {
-                                norm_pressure = (float)(item->touchscreen_data->slots[j].pressure - item->touchscreen_data->min_pressure) /
-                                                (float)item->touchscreen_data->range_pressure;
-                            } else {
-                                // This touchscreen does not support pressure
-                                norm_pressure = 1.0f;
-                            }
+                            // if (item->touchscreen_data->range_pressure > 0) {
+                                // norm_pressure = (float)(item->touchscreen_data->slots[j].pressure - item->touchscreen_data->min_pressure) /
+                                                // (float)item->touchscreen_data->range_pressure;
+                            // } else {
+                                // // This touchscreen does not support pressure
+                                // norm_pressure = 1.0f;
+                            // }
 
                             /* FIXME: the touch's window shouldn't be null, but
                              * the coordinate space of touch positions needs to
@@ -584,29 +584,29 @@ void SDL_EVDEV_Poll(void)
     }
 }
 
-static SDL_Scancode SDL_EVDEV_translate_keycode(int keycode)
-{
-    // SDL_Scancode scancode = SDL_GetScancodeFromTable(SDL_SCANCODE_TABLE_LINUX, keycode);
+// static SDL_Scancode SDL_EVDEV_translate_keycode(int keycode)
+// {
+    // // SDL_Scancode scancode = SDL_GetScancodeFromTable(SDL_SCANCODE_TABLE_LINUX, keycode);
 
-#ifdef DEBUG_SCANCODES
-    if (scancode == SDL_SCANCODE_UNKNOWN) {
-        /* BTN_TOUCH is handled elsewhere, but we might still end up here if
-           you get an unexpected BTN_TOUCH from something SDL believes is not
-           a touch device. In this case, we'd rather not get a misleading
-           SDL_Log message about an unknown key. */
-        if (keycode != BTN_TOUCH) {
-            SDL_Log("The key you just pressed is not recognized by SDL. To help "
-                    "get this fixed, please report this to the SDL forums/mailing list "
-                    "<https://discourse.libsdl.org/> EVDEV KeyCode %d",
-                    keycode);
-        }
-    }
-#endif // DEBUG_SCANCODES
+// #ifdef DEBUG_SCANCODES
+    // if (scancode == SDL_SCANCODE_UNKNOWN) {
+        // /* BTN_TOUCH is handled elsewhere, but we might still end up here if
+           // you get an unexpected BTN_TOUCH from something SDL believes is not
+           // a touch device. In this case, we'd rather not get a misleading
+           // SDL_Log message about an unknown key. */
+        // if (keycode != BTN_TOUCH) {
+            // SDL_Log("The key you just pressed is not recognized by SDL. To help "
+                    // "get this fixed, please report this to the SDL forums/mailing list "
+                    // "<https://discourse.libsdl.org/> EVDEV KeyCode %d",
+                    // keycode);
+        // }
+    // }
+// #endif // DEBUG_SCANCODES
 
-    return 0; // scancode;
-}
+    // return 0; // scancode;
+// }
 
-static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, int udev_class)
+static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, int)
 {
     char name[128];
 
@@ -618,12 +618,12 @@ static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, int udev_class)
     return true;
 }
 
-static void SDL_EVDEV_destroy_keyboard(SDL_evdevlist_item *item)
+static void SDL_EVDEV_destroy_keyboard(SDL_evdevlist_item *)
 {
     // SDL_RemoveKeyboard((SDL_KeyboardID)item->fd);
 }
 
-static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, int udev_class)
+static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, int)
 {
     char name[128];
     int ret;
@@ -655,12 +655,12 @@ static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, int udev_class)
     return true;
 }
 
-static void SDL_EVDEV_destroy_mouse(SDL_evdevlist_item *item)
+static void SDL_EVDEV_destroy_mouse(SDL_evdevlist_item *)
 {
     // SDL_RemoveMouse((SDL_MouseID)item->fd);
 }
 
-static bool SDL_EVDEV_init_touchscreen(SDL_evdevlist_item *item, int udev_class)
+static bool SDL_EVDEV_init_touchscreen(SDL_evdevlist_item *item, int)
 {
     int ret;
     unsigned long xreq, yreq;

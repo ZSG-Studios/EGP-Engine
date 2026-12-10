@@ -1047,6 +1047,7 @@ Patches:
 - `0006-ios-iostream-no-prefpath.patch` ([GH-123899](https://github.com/godotengine/godot/pull/123899))
 - `0007-fix-linux-getenv-unsafe.patch` ([GH-124017](https://github.com/godotengine/godot/pull/124017))
 - `0008-warning-set-core.patch` (EGP: GCC warning set, see the commit)
+- `0009-warning-set-core-linux.patch` (EGP: GCC warning set, see the commit)
 
 
 ## smaa

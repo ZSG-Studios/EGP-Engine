@@ -376,7 +376,7 @@ bool SDL_UDEV_LoadLibrary(void)
 #endif
 
     if (!_this->udev_handle) {
-        for (int i = 0; i < SDL_arraysize(SDL_UDEV_LIBS); i++) {
+        for (int i = 0; i < (int)SDL_arraysize(SDL_UDEV_LIBS); i++) {
             _this->udev_handle = SDL_LoadObject(SDL_UDEV_LIBS[i]);
             if (_this->udev_handle) {
                 result = SDL_UDEV_load_syms();
@@ -397,12 +397,12 @@ bool SDL_UDEV_LoadLibrary(void)
     return result;
 }
 
-static void get_caps(struct udev_device *dev, struct udev_device *pdev, const char *attr, unsigned long *bitmask, size_t bitmask_len)
+static void get_caps(struct udev_device *, struct udev_device *pdev, const char *attr, unsigned long *bitmask, size_t bitmask_len)
 {
     const char *value;
     char text[4096];
     char *word;
-    int i;
+    size_t i;
     unsigned long v;
 
     SDL_memset(bitmask, 0, bitmask_len * sizeof(*bitmask));
