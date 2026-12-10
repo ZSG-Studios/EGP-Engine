@@ -159,7 +159,7 @@ private:
 	int queued_current = CURRENT_TAB_UNINITIALIZED;
 
 	const float DEFAULT_GAMEPAD_EVENT_DELAY_MS = 0.5;
-	const float GAMEPAD_EVENT_REPEAT_RATE_MS = 1.0f / 20;
+	const float GAMEPAD_EVENT_REPEAT_RATE_MS = static_cast<float>(1.0 / 20);
 	float gamepad_event_delay_ms = DEFAULT_GAMEPAD_EVENT_DELAY_MS;
 
 	struct ThemeCache {

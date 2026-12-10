@@ -1500,7 +1500,7 @@ void LineEdit::_notification(int p_what) {
 			if (right_icon.is_valid() || display_clear_icon) {
 				Ref<Texture2D> r_icon = display_clear_icon ? theme_cache.clear_icon : right_icon;
 				Point2 right_icon_size = _get_right_icon_size(r_icon);
-				Color color_icon(1, 1, 1, !is_editable() ? .5f * .9f : .9f);
+				Color color_icon(1, 1, 1, static_cast<float>(!is_editable() ? .5 * .9 : .9));
 				if (display_clear_icon) {
 					if (clear_button_status.press_attempt && clear_button_status.pressing_inside) {
 						color_icon = theme_cache.clear_button_color_pressed;
