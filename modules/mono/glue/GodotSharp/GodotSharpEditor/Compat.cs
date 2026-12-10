@@ -12,7 +12,12 @@ namespace Godot;
 
 partial class EditorUndoRedoManager
 {
-    /// <inheritdoc cref="CreateAction(string, UndoRedo.MergeMode, GodotObject, bool)"/>
+    /// <summary>
+    /// Creates a new action named <paramref name="name"/>, merged as <paramref name="mergeMode"/> says, in the history deduced from
+    /// <paramref name="customContext"/>, by calling <see cref="CreateAction(string, UndoRedo.MergeMode, GodotObject, bool)"/> with
+    /// <c>backwardUndoOps</c> set to <see langword="false"/>, so undo operations run in the order they were added.
+    /// This overload, without the <c>backwardUndoOps</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void CreateAction(string name, UndoRedo.MergeMode mergeMode, GodotObject customContext)
     {

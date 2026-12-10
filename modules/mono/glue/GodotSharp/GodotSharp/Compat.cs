@@ -7,20 +7,27 @@ using System.ComponentModel;
 
 namespace Godot;
 
-#pragma warning disable CS1734 // XML comment on 'X' has a paramref tag for 'Y', but there is no parameter by that name.
 // TODO: This is currently disabled because of https://github.com/dotnet/roslyn/issues/52904
 #pragma warning disable IDE0040 // Add accessibility modifiers.
 
 partial class AnimationNode
 {
-    /// <inheritdoc cref="BlendInput(int, double, bool, bool, float, FilterAction, bool, bool)"/>
+    /// <summary>
+    /// Blends the input at <paramref name="inputIndex"/> by calling
+    /// <see cref="BlendInput(int, double, bool, bool, float, FilterAction, bool, bool)"/> with <c>testOnly</c> set to <see langword="false"/>.
+    /// This overload, without the <c>testOnly</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public double BlendInput(int inputIndex, double time, bool seek, bool isExternalSeeking, float blend, FilterAction filter, bool sync)
     {
         return BlendInput(inputIndex, time, seek, isExternalSeeking, blend, filter, sync, testOnly: false);
     }
 
-    /// <inheritdoc cref="BlendNode(StringName, AnimationNode, double, bool, bool, float, FilterAction, bool, bool)"/>
+    /// <summary>
+    /// Blends <paramref name="node"/> by calling
+    /// <see cref="BlendNode(StringName, AnimationNode, double, bool, bool, float, FilterAction, bool, bool)"/> with <c>testOnly</c> set to <see langword="false"/>.
+    /// This overload, without the <c>testOnly</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public double BlendNode(StringName name, AnimationNode node, double time, bool seek, bool isExternalSeeking, float blend, FilterAction filter, bool sync)
     {
@@ -68,7 +75,11 @@ partial class AnimationTree
 
 partial class CodeEdit
 {
-    /// <inheritdoc cref="AddCodeCompletionOption(CodeCompletionKind, string, string, Nullable{Color}, Resource, Variant, int)"/>
+    /// <summary>
+    /// Submits an item to the autocomplete candidates by calling
+    /// <see cref="AddCodeCompletionOption(CodeCompletionKind, string, string, Nullable{Color}, Resource, Variant, int)"/> with <c>location</c> set to 1024
+    /// (<c>CodeCompletionLocation.Other</c>). This overload, without the <c>location</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void AddCodeCompletionOption(CodeCompletionKind type, string displayText, string insertText, Nullable<Color> textColor, Resource icon, Nullable<Variant> value)
     {
@@ -152,7 +163,11 @@ partial class ImporterMesh
 
 partial class MeshInstance3D
 {
-    /// <inheritdoc cref="CreateMultipleConvexCollisions(MeshConvexDecompositionSettings)"/>
+    /// <summary>
+    /// Creates a <see cref="StaticBody3D"/> child with convex collision shapes from the mesh by calling
+    /// <see cref="CreateMultipleConvexCollisions(MeshConvexDecompositionSettings)"/> with no <c>settings</c>, so the default decomposition is used.
+    /// This overload, without the <c>settings</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void CreateMultipleConvexCollisions()
     {
@@ -162,14 +177,23 @@ partial class MeshInstance3D
 
 partial class Node3D
 {
-    /// <inheritdoc cref="LookAt(Vector3, Nullable{Vector3}, bool)"/>
+    /// <summary>
+    /// Rotates the node so that its local forward axis (-Z) points toward <paramref name="target"/>, with its up axis as close to
+    /// <paramref name="up"/> as possible, by calling <see cref="LookAt(Vector3, Nullable{Vector3}, bool)"/> with <c>useModelFront</c> set to <see langword="false"/>.
+    /// This overload, without the <c>useModelFront</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void LookAt(Vector3 target, Nullable<Vector3> up)
     {
         LookAt(target, up, useModelFront: false);
     }
 
-    /// <inheritdoc cref="LookAtFromPosition(Vector3, Vector3, Nullable{Vector3}, bool)"/>
+    /// <summary>
+    /// Moves the node to <paramref name="position"/> and rotates it so that its local forward axis (-Z) points toward <paramref name="target"/>,
+    /// with its up axis as close to <paramref name="up"/> as possible, by calling
+    /// <see cref="LookAtFromPosition(Vector3, Vector3, Nullable{Vector3}, bool)"/> with <c>useModelFront</c> set to <see langword="false"/>.
+    /// This overload, without the <c>useModelFront</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void LookAtFromPosition(Vector3 position, Vector3 target, Nullable<Vector3> up)
     {
@@ -189,14 +213,23 @@ partial class RenderingDevice
 
 partial class RichTextLabel
 {
-    /// <inheritdoc cref="PushList(int, ListType, bool, string)"/>
+    /// <summary>
+    /// Adds a list tag of the given <paramref name="type"/> at <paramref name="level"/> to the tag stack by calling
+    /// <see cref="PushList(int, ListType, bool, string)"/> with the bullet "•".
+    /// This overload, without the <c>bullet</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void PushList(int level, ListType type, bool capitalize)
     {
         PushList(level, type, capitalize, bullet: "•");
     }
 
-    /// <inheritdoc cref="PushParagraph(HorizontalAlignment, TextDirection, string, TextServer.StructuredTextParser, TextServer.JustificationFlag, float[])"/>
+    /// <summary>
+    /// Adds a paragraph tag to the tag stack by calling
+    /// <see cref="PushParagraph(HorizontalAlignment, TextDirection, string, TextServer.StructuredTextParser, TextServer.JustificationFlag, float[])"/>
+    /// with the justification flags <c>WordBound | Kashida | SkipLastLine | DoNotSkipSingleLine</c>.
+    /// This overload, without the <c>justificationFlags</c> and <c>tabStops</c> parameters, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void PushParagraph(HorizontalAlignment alignment, TextDirection baseDirection, string language, TextServer.StructuredTextParser stParser)
     {
@@ -236,7 +269,11 @@ partial class TileMap
 
 partial class Tree
 {
-    /// <inheritdoc cref="EditSelected(bool)"/>
+    /// <summary>
+    /// Edits the selected tree item as if it was clicked, by calling <see cref="EditSelected(bool)"/> with <c>forceEdit</c> set to <see langword="false"/>:
+    /// the item must be editable. Returns <see langword="true"/> if the item could be edited.
+    /// This overload, without the <c>forceEdit</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool EditSelected()
     {
@@ -246,7 +283,11 @@ partial class Tree
 
 partial class UndoRedo
 {
-    /// <inheritdoc cref="CreateAction(string, MergeMode, bool)"/>
+    /// <summary>
+    /// Creates a new action named <paramref name="name"/>, merged as <paramref name="mergeMode"/> says, by calling
+    /// <see cref="CreateAction(string, MergeMode, bool)"/> with <c>backwardUndoOps</c> set to <see langword="false"/>, so undo operations run in the order they were added.
+    /// This overload, without the <c>backwardUndoOps</c> parameter, is kept for binary compatibility.
+    /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void CreateAction(string name, MergeMode mergeMode)
     {
@@ -254,4 +295,3 @@ partial class UndoRedo
     }
 }
 
-#pragma warning restore CS1734
