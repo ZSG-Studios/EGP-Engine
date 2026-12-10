@@ -36,6 +36,21 @@
 GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Warray-bounds")
 
 /**
+ * The size field of a FixedVector followed by the bytes that align its element storage. The padding is a
+ * named member, so no padding is implied by the alignment of the storage.
+ */
+template <size_t PADDING>
+struct FixedVectorHeader {
+	uint32_t _size = 0;
+	uint8_t _padding[PADDING];
+};
+
+template <>
+struct FixedVectorHeader<0> {
+	uint32_t _size = 0;
+};
+
+/**
  * Array-like storage that's local (no allocations).
  *
  * Elements are relocated by naive memory moves; they must not store their own address (see GH-100509).
@@ -46,15 +61,20 @@ GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Warray-bounds")
  * @tparam CAPACITY Must be enough for all elements that could be added through all code branches.
  */
 template <class T, uint32_t CAPACITY>
-class _WARN_UNUSED_ FixedVector {
+class _WARN_UNUSED_ FixedVector : private FixedVectorHeader<MAX(alignof(T), alignof(uint32_t)) - alignof(uint32_t)> {
 	// This declaration allows us to access other FixedVector's private members.
 	template <class T_, uint32_t CAPACITY_>
 	friend class FixedVector;
 
-	uint32_t _size = 0;
-	alignas(T) uint8_t _data[CAPACITY * sizeof(T)];
-
 	constexpr static size_t DATA_PADDING = MAX(alignof(T), alignof(uint32_t)) - alignof(uint32_t);
+	using Header = FixedVectorHeader<DATA_PADDING>;
+	using Header::_size;
+
+	// The element storage starts right after the header, at the offset the alignment of T requires.
+	static_assert(sizeof(Header) == sizeof(uint32_t) + DATA_PADDING);
+	static_assert(sizeof(Header) % alignof(T) == 0);
+
+	alignas(T) uint8_t _data[CAPACITY * sizeof(T)];
 
 public:
 	_FORCE_INLINE_ constexpr FixedVector() = default;
@@ -66,7 +86,8 @@ public:
 		}
 	}
 
-	constexpr FixedVector(const FixedVector &p_from) {
+	constexpr FixedVector(const FixedVector &p_from) :
+			Header() {
 		if constexpr (std::is_trivially_copyable_v<T>) {
 			// Copy size and all provided elements at once.
 			memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
@@ -77,7 +98,8 @@ public:
 		}
 	}
 
-	constexpr FixedVector(FixedVector &&p_from) {
+	constexpr FixedVector(FixedVector &&p_from) :
+			Header() {
 		// Copy size and all provided elements at once.
 		// Note: Assumes trivial relocatability.
 		memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
@@ -207,5 +229,14 @@ public:
 	_FORCE_INLINE_ constexpr const T *begin() const _LIFETIME_BOUND_ { return ptr(); }
 	_FORCE_INLINE_ constexpr const T *end() const _LIFETIME_BOUND_ { return ptr() + _size; }
 };
+
+// The layout is the one the compiler produced when FixedVector held `uint32_t _size` and the aligned storage
+// as its own members: the size, padding up to the element alignment, then the elements.
+static_assert(sizeof(FixedVector<uint64_t, 1>) == 16);
+static_assert(alignof(FixedVector<uint64_t, 1>) == alignof(uint64_t));
+static_assert(sizeof(FixedVector<uint64_t, 32>) == 8 + 32 * 8);
+static_assert(sizeof(FixedVector<uint32_t, 3>) == 16);
+static_assert(sizeof(FixedVector<uint16_t, 1>) == 8);
+static_assert(sizeof(FixedVector<uint8_t, 1>) == 8);
 
 GODOT_GCC_WARNING_POP
