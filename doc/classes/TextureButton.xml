@@ -66,4 +66,9 @@
 			Scale the texture so that the shorter side fits the bounding rectangle. The other side clips to the node's limits.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="StretchMode">
+			Specifies how the button's texture is scaled or tiled to fit the button's size, see [member stretch_mode].
+		</enum>
+	</enums>
 </class>

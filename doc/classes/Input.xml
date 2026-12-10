@@ -907,4 +907,12 @@
 			Help cursor. Usually a question mark.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CursorShape">
+			Mouse cursor shapes, used by [method set_default_cursor_shape], [method set_custom_mouse_cursor] and [method get_current_cursor_shape].
+		</enum>
+		<enum name="MouseMode">
+			Specifies whether the mouse cursor is visible, captured or confined to the window, see [member mouse_mode].
+		</enum>
+	</enums>
 </class>

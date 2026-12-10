@@ -117,4 +117,9 @@
 			The second shape is subtracted from the first, leaving a dent with its shape.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Operation">
+			The boolean operation performed between this shape and the previous sibling shapes, see [member operation].
+		</enum>
+	</enums>
 </class>

@@ -179,4 +179,9 @@
 			[b]Note:[/b] Both [AnimatedSprite2D] and [AnimatedSprite3D] play the first/last frame for its duration only once at each end of the animation loop (instead of twice, once per forward/backward animation direction).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LoopMode">
+			Specifies how an animation loops, see [method set_animation_loop_mode] and [method get_animation_loop_mode].
+		</enum>
+	</enums>
 </class>

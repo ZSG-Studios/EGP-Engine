@@ -54,4 +54,9 @@
 			Represents the size of the [enum Operator] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Operator">
+			The operation applied to the two vectors, see [member operator].
+		</enum>
+	</enums>
 </class>

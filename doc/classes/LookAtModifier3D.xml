@@ -150,4 +150,9 @@
 			[b]Note:[/b] Same as [constant ORIGIN_FROM_SPECIFIC_BONE], when specifying a [BoneAttachment3D] with a child bone assigned, the rendered result and direction will not match.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="OriginFrom">
+			Specifies where the origin used to compute the forward vector is taken from, see [member origin_from].
+		</enum>
+	</enums>
 </class>

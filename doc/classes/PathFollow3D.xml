@@ -68,4 +68,9 @@
 			Uses the up vector information in a [Curve3D] to enforce orientation. This rotation mode requires the [Path3D]'s [member Curve3D.up_vector_enabled] property to be set to [code]true[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="RotationMode">
+			Specifies which axes the node rotates on to follow the path, see [member rotation_mode] and [method correct_posture].
+		</enum>
+	</enums>
 </class>

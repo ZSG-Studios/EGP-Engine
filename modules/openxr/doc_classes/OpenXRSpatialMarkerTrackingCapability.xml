@@ -97,4 +97,9 @@
 			April tag.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MarkerTypeFlags">
+			Marker types to track, passed to [method start_built_in_tracking]. The flags can be combined.
+		</enum>
+	</enums>
 </class>

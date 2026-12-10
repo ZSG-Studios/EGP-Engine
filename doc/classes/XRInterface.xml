@@ -313,4 +313,21 @@
 			The texture contains a Metal [code]rasterizationRateMap[/code], used for foveated rendering on Apple platforms. It's not a real texture, but instead an opaque wrapper for an [code]MTLRasterizationRateMap[/code] object.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Capabilities">
+			Capabilities of an XR interface, returned by [method get_capabilities]. The flags can be combined.
+		</enum>
+		<enum name="EnvironmentBlendMode">
+			Specifies how rendered content is blended with the real-world view, see [member environment_blend_mode].
+		</enum>
+		<enum name="PlayAreaMode">
+			The type of play area the user moves in, see [member xr_play_area_mode] and [method supports_play_area_mode].
+		</enum>
+		<enum name="TrackingStatus">
+			The current tracking state of the interface, returned by [method get_tracking_status].
+		</enum>
+		<enum name="VRSTextureFormat">
+			The format of the variable rate shading texture an interface provides, returned by [method XRInterfaceExtension._get_vrs_texture_format].
+		</enum>
+	</enums>
 </class>

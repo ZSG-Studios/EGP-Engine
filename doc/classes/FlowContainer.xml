@@ -56,6 +56,14 @@
 			The last partially filled row or column will wrap aligned to the end of the previous row or column.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AlignmentMode">
+			Specifies how child controls are aligned within each line, see [member alignment].
+		</enum>
+		<enum name="LastWrapAlignmentMode">
+			Specifies how the child controls of the last, partially filled line are aligned, see [member last_wrap_alignment].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="h_separation" data_type="constant" type="int" default="4">
 			The horizontal separation of child nodes.

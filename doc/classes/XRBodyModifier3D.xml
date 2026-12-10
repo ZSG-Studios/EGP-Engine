@@ -42,4 +42,12 @@
 			Represents the size of the [enum BoneUpdate] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BodyUpdate">
+			Selects which parts of the body are updated from tracking data, see [member body_update]. The flags can be combined.
+		</enum>
+		<enum name="BoneUpdate">
+			Specifies whether bones receive full transforms or rotations only, see [member bone_update].
+		</enum>
+	</enums>
 </class>

@@ -750,4 +750,21 @@
 			Requires sides to match with neighboring tiles' terrains.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CellNeighbor">
+			Identifies a neighboring side or corner of a cell, used by [method TileData.set_terrain_peering_bit] and [method TileMapLayer.get_neighbor_cell].
+		</enum>
+		<enum name="TerrainMode">
+			Specifies whether a terrain set matches cell corners, sides or both, see [method set_terrain_set_mode].
+		</enum>
+		<enum name="TileLayout">
+			The layout of tiles in the coordinate system, see [member tile_layout].
+		</enum>
+		<enum name="TileOffsetAxis">
+			The axis along which tiles are offset, see [member tile_offset_axis].
+		</enum>
+		<enum name="TileShape">
+			The shape of the tiles, see [member tile_shape].
+		</enum>
+	</enums>
 </class>

@@ -45,4 +45,9 @@
 			Only active render models are shown that are related to the right hand tracker.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="RenderModelTracker">
+			Limits the managed render models to those related to a given tracker, see [member tracker].
+		</enum>
+	</enums>
 </class>

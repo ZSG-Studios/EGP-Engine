@@ -271,4 +271,15 @@
 			Indicates an output node of [VisualShader].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Type">
+			The shader function a node graph belongs to, such as vertex, fragment or light, used by methods such as [method add_node] and [method connect_nodes].
+		</enum>
+		<enum name="VaryingMode">
+			Specifies which shader functions a varying passes data between, see [method add_varying].
+		</enum>
+		<enum name="VaryingType">
+			The data type of a varying, see [method add_varying].
+		</enum>
+	</enums>
 </class>

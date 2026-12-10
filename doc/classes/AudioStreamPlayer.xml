@@ -115,4 +115,9 @@
 			The audio will be played on the second channel, which is usually the center.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MixTarget">
+			Specifies which speaker channels the audio is played on, see [member mix_target].
+		</enum>
+	</enums>
 </class>

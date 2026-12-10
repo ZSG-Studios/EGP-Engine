@@ -87,4 +87,12 @@
 			Blends two animations additively. See also [AnimationNodeAdd2].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MixMode">
+			Specifies how the one-shot animation is combined with the input animation, see [member mix_mode].
+		</enum>
+		<enum name="OneShotRequest">
+			Requests that start, abort or fade out the one-shot animation, set through the node's [code]request[/code] parameter in an [AnimationTree].
+		</enum>
+	</enums>
 </class>

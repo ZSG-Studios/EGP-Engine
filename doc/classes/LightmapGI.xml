@@ -182,4 +182,18 @@
 			Use [member environment_custom_color] multiplied by [member environment_custom_energy] as a constant source of environment lighting when baking lightmaps.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BakeError">
+			Result codes of a lightmap bake, reporting success or the reason the bake failed.
+		</enum>
+		<enum name="BakeQuality">
+			The quality preset used when baking lightmaps, see [member quality].
+		</enum>
+		<enum name="EnvironmentMode">
+			Specifies which environment lighting is used when baking, see [member environment_mode].
+		</enum>
+		<enum name="GenerateProbes">
+			The subdivision level used to generate light probes for dynamic objects, see [member generate_probes_subdiv].
+		</enum>
+	</enums>
 </class>

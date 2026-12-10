@@ -676,4 +676,15 @@
 			Restricted deletion (sticky) bit.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CompressionMode">
+			Compression algorithms for [method open_compressed].
+		</enum>
+		<enum name="ModeFlags">
+			Specifies whether a file is opened for reading, writing or both, used by [method open] and related methods.
+		</enum>
+		<enum name="UnixPermissionFlags">
+			UNIX file permission bits, used by [method get_unix_permissions] and [method set_unix_permissions]. The flags can be combined.
+		</enum>
+	</enums>
 </class>

@@ -276,4 +276,9 @@
 			Unknown class type.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="APIType">
+			The API a class is registered in, such as the core or editor API or an extension, returned by [method class_get_api_type].
+		</enum>
+	</enums>
 </class>

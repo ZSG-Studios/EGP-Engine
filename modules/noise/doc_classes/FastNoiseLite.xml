@@ -160,4 +160,24 @@
 			Warping the space independently for each octave, resulting in a more chaotic distortion.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CellularDistanceFunction">
+			The distance function used to compute cellular noise, see [member cellular_distance_function].
+		</enum>
+		<enum name="CellularReturnType">
+			The value returned by cellular noise, see [member cellular_return_type].
+		</enum>
+		<enum name="DomainWarpFractalType">
+			The fractal method applied to domain warping, see [member domain_warp_fractal_type].
+		</enum>
+		<enum name="DomainWarpType">
+			The noise algorithm used for domain warping, see [member domain_warp_type].
+		</enum>
+		<enum name="FractalType">
+			The method used to combine fractal octaves, see [member fractal_type].
+		</enum>
+		<enum name="NoiseType">
+			The noise algorithm, see [member noise_type].
+		</enum>
+	</enums>
 </class>

@@ -259,4 +259,15 @@
 			Represents the size of the [enum CellShape] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CellShape">
+			The shape of the grid's cells, which determines how cell coordinates map to positions, see [member cell_shape].
+		</enum>
+		<enum name="DiagonalMode">
+			Specifies when diagonal movement between cells is allowed during pathfinding, see [member diagonal_mode].
+		</enum>
+		<enum name="Heuristic">
+			The distance heuristic used to compute path costs, see [member default_compute_heuristic] and [member default_estimate_heuristic].
+		</enum>
+	</enums>
 </class>

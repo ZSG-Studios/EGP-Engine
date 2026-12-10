@@ -29,4 +29,9 @@
 			[BackBufferCopy] buffers the entire screen.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CopyMode">
+			Specifies which area of the screen is copied to the back buffer, see [member copy_mode].
+		</enum>
+	</enums>
 </class>

@@ -57,4 +57,9 @@
 			Constant for tetrahedron-based approximate convex decomposition.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			The volume approximation used for the convex decomposition, see [member mode].
+		</enum>
+	</enums>
 </class>

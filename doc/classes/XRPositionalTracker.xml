@@ -128,4 +128,9 @@
 			Represents the size of the [enum TrackerHand] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TrackerHand">
+			The hand a tracker is associated with, see [member hand].
+		</enum>
+	</enums>
 </class>

@@ -111,4 +111,9 @@
 			Object model type "int". Represented in the glTF JSON as a number, and encoded in a [GLTFAccessor] as "SCALAR". The range of values is limited to signed integers. For [code]KHR_interactivity[/code], only 32-bit integers are supported.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="GLTFObjectModelType">
+			The glTF object model data type of a property, see [member object_model_type] and [method set_types].
+		</enum>
+	</enums>
 </class>

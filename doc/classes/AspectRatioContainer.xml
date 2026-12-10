@@ -47,4 +47,12 @@
 			Aligns child controls with the end (right or bottom) of the container.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AlignmentMode">
+			Specifies how child controls are aligned within the container along an axis, see [member alignment_horizontal] and [member alignment_vertical].
+		</enum>
+		<enum name="StretchMode">
+			Specifies how child controls are resized to keep the [member ratio], see [member stretch_mode].
+		</enum>
+	</enums>
 </class>

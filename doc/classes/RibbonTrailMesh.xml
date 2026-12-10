@@ -39,4 +39,9 @@
 			Gives the mesh two perpendicular flat faces, making a cross shape.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Shape">
+			The cross-section shape of the trail, see [member shape].
+		</enum>
+	</enums>
 </class>

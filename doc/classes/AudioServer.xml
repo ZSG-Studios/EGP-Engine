@@ -433,4 +433,12 @@
 			Represents the size of the [enum PlaybackType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PlaybackType">
+			Specifies whether audio is played back as a stream or as a sample, see [member AudioStreamPlayer.playback_type].
+		</enum>
+		<enum name="SpeakerMode">
+			The speaker configuration of the audio output, returned by [method get_speaker_mode].
+		</enum>
+	</enums>
 </class>

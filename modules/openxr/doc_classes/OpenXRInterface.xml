@@ -489,4 +489,36 @@
 			If set, our angular velocity data is valid, otherwise, the angular velocity data is unreliable and should not be used.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Hand">
+			Identifies the left or right hand in hand tracking methods such as [method get_hand_joint_position] and [method set_motion_range].
+		</enum>
+		<enum name="HandJointFlags">
+			Validity and tracking state of a hand joint, returned by [method get_hand_joint_flags]. The flags can be combined.
+		</enum>
+		<enum name="HandJoints">
+			Identifies a joint of a tracked hand, used by methods such as [method get_hand_joint_position].
+		</enum>
+		<enum name="HandMotionRange">
+			The motion range of tracked hands, see [method set_motion_range] and [method get_motion_range].
+		</enum>
+		<enum name="HandTrackedSource">
+			The source of hand tracking data, returned by [method get_hand_tracking_source].
+		</enum>
+		<enum name="PerfSettingsLevel">
+			Performance levels requested from the XR runtime with [method set_cpu_level] and [method set_gpu_level].
+		</enum>
+		<enum name="PerfSettingsNotificationLevel">
+			Performance notification levels reported by [signal cpu_level_changed] and [signal gpu_level_changed].
+		</enum>
+		<enum name="PerfSettingsSubDomain">
+			The performance sub-domain reported by [signal cpu_level_changed] and [signal gpu_level_changed].
+		</enum>
+		<enum name="SessionState">
+			The state of the OpenXR session, returned by [method get_session_state].
+		</enum>
+		<enum name="ViewConfiguration">
+			The OpenXR view configuration in use, returned by [method get_active_view_configuration].
+		</enum>
+	</enums>
 </class>

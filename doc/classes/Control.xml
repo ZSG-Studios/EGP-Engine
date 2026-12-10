@@ -1569,4 +1569,42 @@
 			Right-to-left text writing direction.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Anchor">
+			Anchor positions for the [code]anchor_*[/code] members such as [member anchor_left], also used with [method set_anchor].
+		</enum>
+		<enum name="CursorShape">
+			Mouse cursor shapes shown when hovering over a control, see [member mouse_default_cursor_shape] and [method get_cursor_shape].
+		</enum>
+		<enum name="FocusBehaviorRecursive">
+			Specifies whether a control and its children can take focus, see [member focus_behavior_recursive].
+		</enum>
+		<enum name="FocusMode">
+			Specifies how a control can take focus, see [member focus_mode].
+		</enum>
+		<enum name="GrowDirection">
+			Specifies the direction a control grows in when its minimum size becomes greater than its current size, see [member grow_horizontal] and [member grow_vertical].
+		</enum>
+		<enum name="LayoutDirection">
+			The direction in which a control lays out its content, see [member layout_direction].
+		</enum>
+		<enum name="LayoutPreset">
+			Predefined anchor and offset layouts, used with [method set_anchors_preset], [method set_offsets_preset] and [method set_anchors_and_offsets_preset].
+		</enum>
+		<enum name="LayoutPresetMode">
+			Specifies how a control's size is adjusted when a layout preset is applied with [method set_offsets_preset] or [method set_anchors_and_offsets_preset].
+		</enum>
+		<enum name="MouseBehaviorRecursive">
+			Specifies whether a control and its children receive mouse input, see [member mouse_behavior_recursive].
+		</enum>
+		<enum name="MouseFilter">
+			Specifies whether a control handles mouse input events and passes them on to other controls, see [member mouse_filter].
+		</enum>
+		<enum name="SizeFlags">
+			Flags that tell a parent [Container] how to size and position the control, see [member size_flags_horizontal] and [member size_flags_vertical]. The flags can be combined.
+		</enum>
+		<enum name="TextDirection">
+			The writing direction of text, used by members such as [member Label.text_direction] and [member LineEdit.text_direction].
+		</enum>
+	</enums>
 </class>

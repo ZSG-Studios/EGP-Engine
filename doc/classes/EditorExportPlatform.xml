@@ -276,4 +276,12 @@
 			Flag is set if the "Visible Navigation" remote debug option is enabled. If set, [method gen_export_flags] will append the [code]--debug-navigation[/code] command line argument to the returned list.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DebugFlags">
+			Debug options for an exported project, used by methods such as [method export_project] and returned by [method gen_export_flags]. The flags can be combined.
+		</enum>
+		<enum name="ExportMessageType">
+			The severity of an export message, used by [method add_message] and [method get_message_type].
+		</enum>
+	</enums>
 </class>

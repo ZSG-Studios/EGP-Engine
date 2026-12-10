@@ -3410,4 +3410,75 @@
 			Utterance reached a word or sentence boundary.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AccessibilityAction">
+			Actions that assistive technology can perform on an accessibility element, registered with [method accessibility_update_add_action].
+		</enum>
+		<enum name="AccessibilityFlags">
+			Boolean states of an accessibility element, set with [method accessibility_update_set_flag].
+		</enum>
+		<enum name="AccessibilityLiveMode">
+			Specifies how assistive technology announces changes to an accessibility element, see [method accessibility_update_set_live].
+		</enum>
+		<enum name="AccessibilityPopupType">
+			The type of popup an accessibility element opens, see [method accessibility_update_set_popup_type].
+		</enum>
+		<enum name="AccessibilityRole">
+			The role of an accessibility element, used by [method accessibility_create_element] and [method accessibility_update_set_role].
+		</enum>
+		<enum name="AccessibilityScrollHint">
+			The preferred position of an element scrolled into view, passed as the callback argument of [constant ACTION_SCROLL_INTO_VIEW].
+		</enum>
+		<enum name="AccessibilityScrollUnit">
+			The amount to scroll by, passed as the callback argument of scroll actions such as [constant ACTION_SCROLL_DOWN].
+		</enum>
+		<enum name="CursorShape">
+			Mouse cursor shapes, used by [method cursor_set_shape], [method cursor_get_shape] and [method cursor_set_custom_image].
+		</enum>
+		<enum name="Feature">
+			Optional features a display server may support, checked with [method has_feature].
+		</enum>
+		<enum name="FileDialogMode">
+			Specifies whether a native file dialog selects files, a directory or a save path, see [method file_dialog_show] and [method file_dialog_with_options_show].
+		</enum>
+		<enum name="HandleType">
+			The kind of native handle returned by [method window_get_native_handle].
+		</enum>
+		<enum name="MouseMode">
+			Specifies whether the mouse cursor is visible, captured or confined to the window, see [method mouse_set_mode] and [method mouse_get_mode].
+		</enum>
+		<enum name="NotificationStatus">
+			The outcome of a toast notification, passed to the callback of [method send_toast_notification].
+		</enum>
+		<enum name="ProgressState">
+			The state of a window's taskbar progress indicator, see [method window_set_taskbar_progress_state].
+		</enum>
+		<enum name="ScreenOrientation">
+			Screen orientations, used by [method screen_set_orientation] and [method screen_get_orientation].
+		</enum>
+		<enum name="SensorOrientation">
+			The device orientation reported by the [signal orientation_changed] signal.
+		</enum>
+		<enum name="TTSUtteranceEvent">
+			Text-to-speech utterance events, used with [method tts_set_utterance_callback].
+		</enum>
+		<enum name="VSyncMode">
+			Vertical synchronization modes of a window, see [method window_set_vsync_mode] and [method window_get_vsync_mode].
+		</enum>
+		<enum name="VirtualKeyboardType">
+			The type of virtual keyboard to show, see [method virtual_keyboard_show].
+		</enum>
+		<enum name="WindowEvent">
+			Window events passed to the callback set with [method window_set_window_event_callback].
+		</enum>
+		<enum name="WindowFlags">
+			Window properties toggled with [method window_set_flag] and read with [method window_get_flag].
+		</enum>
+		<enum name="WindowMode">
+			The display mode of a window, such as windowed, maximized or fullscreen, see [method window_set_mode] and [method window_get_mode].
+		</enum>
+		<enum name="WindowResizeEdge">
+			The window edge or corner to resize from, see [method window_start_resize].
+		</enum>
+	</enums>
 </class>

@@ -60,4 +60,15 @@
 			Represents the size of the [enum Precision] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Function">
+			The derivative computed by the node, see [member function].
+		</enum>
+		<enum name="OpType">
+			The data type of the node's input and output, see [member op_type].
+		</enum>
+		<enum name="Precision">
+			The precision of the derivative computation, see [member precision].
+		</enum>
+	</enums>
 </class>

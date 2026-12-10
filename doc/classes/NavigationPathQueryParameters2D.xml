@@ -89,4 +89,15 @@
 			Include all available metadata about the returned path.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PathMetadataFlags">
+			Selects which metadata is returned with the path query result, see [member metadata_flags]. The flags can be combined.
+		</enum>
+		<enum name="PathPostProcessing">
+			The post-processing applied to the raw path corridor found by the query, see [member path_postprocessing].
+		</enum>
+		<enum name="PathfindingAlgorithm">
+			The pathfinding algorithm used by the query, see [member pathfinding_algorithm].
+		</enum>
+	</enums>
 </class>

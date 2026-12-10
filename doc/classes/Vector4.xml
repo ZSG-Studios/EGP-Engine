@@ -310,6 +310,11 @@
 			Infinity vector, a vector with all components set to [code]Mathf.Inf[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Axis">
+			Identifies one of the vector's axes, as returned by [method max_axis_index] and [method min_axis_index].
+		</enum>
+	</enums>
 	<operators>
 		<operator name="operator !=">
 			<return type="bool" />

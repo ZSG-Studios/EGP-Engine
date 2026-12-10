@@ -36,4 +36,9 @@
 			Represents the size of the [enum Qualifier] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Qualifier">
+			The scope of the shader parameter, such as per-material, global or per-instance, see [member qualifier].
+		</enum>
+	</enums>
 </class>
