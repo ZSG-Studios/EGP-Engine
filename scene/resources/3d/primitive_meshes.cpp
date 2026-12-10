@@ -3360,7 +3360,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 			} break;
 		}
 		offset.x += lbl_offset.x * pixel_size;
-		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		bool has_depth = !Math::is_zero_approx(depth);
 
@@ -3400,7 +3400,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				offset.x += glyphs[j].advance * pixel_size * glyphs[j].repeat;
 			}
 		}
-		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
 
 	// Vertex/index positions below are int32_t, and tangents use four floats per vertex.
@@ -3441,7 +3441,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 			} break;
 		}
 		offset.x += lbl_offset.x * pixel_size;
-		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		bool has_depth = !Math::is_zero_approx(depth);
 
@@ -3588,7 +3588,7 @@ void TextMesh::_create_mesh_array(Array &p_arr) const {
 				}
 			}
 		}
-		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
 
 	if (indices.is_empty()) {
