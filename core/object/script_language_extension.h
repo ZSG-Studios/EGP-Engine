@@ -702,11 +702,9 @@ public:
 	virtual void get_public_constants(List<Pair<String, Variant>> *r_constants) const override {
 		Dictionary ret;
 		GDVIRTUAL_CALL(_get_public_constants, ret);
-		for (int i = 0; i < ret.size(); i++) {
-			Dictionary d = ret[i];
-			ERR_CONTINUE(!d.has("name"));
-			ERR_CONTINUE(!d.has("value"));
-			r_constants->push_back(Pair<String, Variant>(d["name"], d["value"]));
+		for (const KeyValue<Variant, Variant> &kv : ret) {
+			ERR_CONTINUE(kv.key.get_type() != Variant::STRING && kv.key.get_type() != Variant::STRING_NAME);
+			r_constants->push_back(Pair<String, Variant>(kv.key, kv.value));
 		}
 	}
 	GDVIRTUAL0RC_REQUIRED(TypedArray<Dictionary>, _get_public_annotations)

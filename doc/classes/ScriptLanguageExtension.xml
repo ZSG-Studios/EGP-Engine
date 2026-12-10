@@ -216,7 +216,7 @@
 		<method name="_get_public_constants" qualifiers="virtual required const">
 			<return type="Dictionary" />
 			<description>
-				Should return the built-in constants this language provides to all its scripts. The editor uses them to generate the documentation page of the language's built-ins. The returned [Dictionary] must map the integer keys [code]0[/code], [code]1[/code], [code]2[/code] and so on to one [Dictionary] per constant, each with the keys [code]"name"[/code] and [code]"value"[/code].
+				Should return the built-in constants this language provides to all its scripts. The editor uses them to generate the documentation page of the language's built-ins. The returned [Dictionary] must map each constant's name, as a [String] or [StringName], to its value. Entries with other key types are skipped with an error.
 			</description>
 		</method>
 		<method name="_get_public_functions" qualifiers="virtual required const">
