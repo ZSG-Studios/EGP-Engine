@@ -1180,7 +1180,7 @@ static const char16_t UNESCAPE_MAP[] = {
 enum { UNESCAPE_MAP_LENGTH = UPRV_LENGTHOF(UNESCAPE_MAP) };
 
 /* Convert one octal digit to a numeric value 0..7, or -1 on failure */
-static int32_t _digit8(char16_t c) {
+static int32_t _digit8(UChar32 c) {
     if (c >= u'0' && c <= u'7') {
         return c - u'0';
     }
@@ -1188,7 +1188,7 @@ static int32_t _digit8(char16_t c) {
 }
 
 /* Convert one hex digit to a numeric value 0..F, or -1 on failure */
-static int32_t _digit16(char16_t c) {
+static int32_t _digit16(UChar32 c) {
     if (c >= u'0' && c <= u'9') {
         return c - u'0';
     }

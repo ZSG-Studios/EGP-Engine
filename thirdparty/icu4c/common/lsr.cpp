@@ -118,7 +118,6 @@ int32_t LSR::indexForRegion(const char *region) {
         if (b < 0 || 25 < b || region[2] != 0) { return 0; }
         return 26 * a + b + 1001;
     }
-    return 0;
 }
 
 LSR &LSR::setHashCode() {

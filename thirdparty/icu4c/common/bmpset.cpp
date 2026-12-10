@@ -300,7 +300,7 @@ BMPSet::contains(UChar32 c) const {
         if(twoBits<=1) {
             // All 64 code points with the same bits 15..6
             // are either in the set or not.
-            return twoBits;
+            return twoBits != 0;
         } else {
             // Look up the code point in its 4k block of code points.
             return containsSlow(c, list4kStarts[lead], list4kStarts[lead+1]);

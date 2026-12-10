@@ -1825,7 +1825,7 @@ Normalizer2Impl::composeQuickCheck(const char16_t *src, const char16_t *limit,
                     if (src == limit) {
                         return src;
                     }
-                    uint8_t prevCC = fcd16;
+                    uint8_t prevCC = static_cast<uint8_t>(fcd16);  // trail ccc, the low byte
                     nextSrc = src;
                     UCPTRIE_FAST_U16_NEXT(normTrie, UCPTRIE_16, nextSrc, limit, c, norm16);
                     if (norm16 >= minMaybeNo) {
@@ -2591,7 +2591,8 @@ void InitCanonIterData::doInit(Normalizer2Impl *impl, UErrorCode &errorCode) {
                                        nullptr, nullptr, &value)) >= 0) {
             // Call Normalizer2Impl::makeCanonIterDataFromNorm16() for a range of same-norm16 characters.
             if (value != Normalizer2Impl::INERT) {
-                impl->makeCanonIterDataFromNorm16(start, end, value, *impl->fCanonIterData, errorCode);
+                // normTrie has 16-bit values
+                impl->makeCanonIterDataFromNorm16(start, end, static_cast<uint16_t>(value), *impl->fCanonIterData, errorCode);
             }
             start = end + 1;
         }

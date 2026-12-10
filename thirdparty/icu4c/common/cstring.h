@@ -33,14 +33,43 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+#if defined(_MSC_VER)
+/*
+ * MSVC deprecates strcpy, strcat and strncpy (C4996). These do exactly what
+ * the standard functions do (memmove also keeps the overlapping copy in
+ * locmap.cpp's FIX_LANGUAGE_ID_TAG working); other compilers keep the standard functions.
+ */
+static inline char *uprv_msvcStrcpy(char *dst, const char *src) {
+    memmove(dst, src, strlen(src) + 1);
+    return dst;
+}
+static inline char *uprv_msvcStrcat(char *dst, const char *src) {
+    memmove(dst + strlen(dst), src, strlen(src) + 1);
+    return dst;
+}
+static inline char *uprv_msvcStrncpy(char *dst, const char *src, size_t size) {
+    size_t i = 0;
+    for (; i < size && src[i] != 0; ++i) {
+        dst[i] = src[i];
+    }
+    for (; i < size; ++i) {
+        dst[i] = 0;
+    }
+    return dst;
+}
+#define uprv_strcpy(dst, src) uprv_msvcStrcpy(dst, src)
+#define uprv_strcat(dst, src) uprv_msvcStrcat(dst, src)
+#define uprv_strncpy(dst, src, size) uprv_msvcStrncpy(dst, src, size)
+#else
 #define uprv_strcpy(dst, src) U_STANDARD_CPP_NAMESPACE  strcpy(dst, src)
+#define uprv_strcat(dst, src) U_STANDARD_CPP_NAMESPACE strcat(dst, src)
+#define uprv_strncpy(dst, src, size) U_STANDARD_CPP_NAMESPACE strncpy(dst, src, size)
+#endif
 #define uprv_strlen(str) U_STANDARD_CPP_NAMESPACE strlen(str)
 #define uprv_strcmp(s1, s2) U_STANDARD_CPP_NAMESPACE strcmp(s1, s2)
-#define uprv_strcat(dst, src) U_STANDARD_CPP_NAMESPACE strcat(dst, src)
 #define uprv_strchr(s, c) U_STANDARD_CPP_NAMESPACE strchr(s, c)
 #define uprv_strstr(s, c) U_STANDARD_CPP_NAMESPACE strstr(s, c)
 #define uprv_strrchr(s, c) U_STANDARD_CPP_NAMESPACE strrchr(s, c)
-#define uprv_strncpy(dst, src, size) U_STANDARD_CPP_NAMESPACE strncpy(dst, src, size)
 #define uprv_strncmp(s1, s2, n) U_STANDARD_CPP_NAMESPACE strncmp(s1, s2, n)
 #define uprv_strncat(dst, src, n) U_STANDARD_CPP_NAMESPACE strncat(dst, src, n)
 

@@ -816,7 +816,7 @@ uloc_setKeywordValue(const char* keywordName,
 
     char* keywords = const_cast<char*>(
         locale_getKeywordsStart({buffer, static_cast<std::string_view::size_type>(bufLen)}));
-    int32_t baseLen = keywords == nullptr ? bufLen : keywords - buffer;
+    int32_t baseLen = keywords == nullptr ? bufLen : static_cast<int32_t>(keywords - buffer);  // <= bufLen
     // Remove -1 from the capacity so that this function can guarantee NUL termination.
     CheckedArrayByteSink sink(keywords == nullptr ? buffer + bufLen : keywords,
                               bufferCapacity - baseLen - 1);
@@ -850,7 +850,7 @@ ulocimp_setKeywordValue(std::string_view keywordName,
     if (const char* start = locale_getKeywordsStart(localeID.toStringPiece()); start != nullptr) {
         // This is safe because CharString::truncate() doesn't actually erase any
         // data, but simply sets the position for where new data will be written.
-        int32_t size = start - localeID.data();
+        int32_t size = static_cast<int32_t>(start - localeID.data());  // within the int32_t-length CharString
         keywords = localeID.toStringPiece();
         keywords.remove_prefix(size);
         localeID.truncate(size);

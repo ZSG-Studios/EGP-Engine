@@ -572,7 +572,7 @@ uscript_hasScript(UChar32 c, UScriptCode sc) UPRV_NO_SANITIZE_UNDEFINED {
     while(sc32>*scx) {
         ++scx;
     }
-    return sc32==(*scx&0x7fff);
+    return sc32==(*scx&0x7fffu);
 }
 
 U_CAPI int32_t U_EXPORT2

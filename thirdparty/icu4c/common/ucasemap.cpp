@@ -227,7 +227,7 @@ void toLower(int32_t caseLocale, uint32_t options,
     int32_t srcIndex = srcStart;
     for (;;) {
         // fast path for simple cases
-        int32_t cpStart;
+        int32_t cpStart = srcIndex;  // set before each read below
         UChar32 c;
         for (;;) {
             if (U_FAILURE(errorCode) || srcIndex >= srcLimit) {
@@ -335,7 +335,7 @@ void toUpper(int32_t caseLocale, uint32_t options,
     int32_t srcIndex = 0;
     for (;;) {
         // fast path for simple cases
-        int32_t cpStart;
+        int32_t cpStart = srcIndex;  // set before each read below
         UChar32 c;
         for (;;) {
             if (U_FAILURE(errorCode) || srcIndex >= srcLength) {

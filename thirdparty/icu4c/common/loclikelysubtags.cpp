@@ -267,7 +267,7 @@ private:
         if (encoded / (27 * 27) == 0) {
             return UnicodeString(lang, 2, US_INV);
         }
-        lang[2] = 'a' + ((encoded / (27 * 27)) - 1);
+        lang[2] = static_cast<char>('a' + ((encoded / (27 * 27)) - 1));  // 1..26 after % 27*27*27
         return UnicodeString(lang, 3, US_INV);
     }
     UnicodeString toScript(int encoded) {

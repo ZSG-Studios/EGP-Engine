@@ -735,7 +735,7 @@ U_I18N_API UnicodeString &U_EXPORT2 uspoof_getBidiSkeletonUnicodeString(const US
       return dest;
     }
     UBiDi *bidi = ubidi_open();
-    ubidi_setPara(bidi, id.getBuffer(), id.length(), direction,
+    ubidi_setPara(bidi, id.getBuffer(), id.length(), static_cast<UBiDiLevel>(direction),  // LTR or RTL: level 0 or 1
                   /*embeddingLevels*/ nullptr, status);
     if (U_FAILURE(*status)) {
         ubidi_close(bidi);

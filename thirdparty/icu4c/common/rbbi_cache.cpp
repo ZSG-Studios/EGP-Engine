@@ -139,7 +139,7 @@ void RuleBasedBreakIterator::DictionaryCache::populateDictionary(int32_t startPo
     int32_t rangeStart = startPos;
     int32_t rangeEnd = endPos;
 
-    uint16_t    category;
+    uint32_t    category;
     int32_t     current;
     UErrorCode  status = U_ZERO_ERROR;
     int32_t     foundBreakCount = 0;
@@ -420,7 +420,7 @@ UBool RuleBasedBreakIterator::BreakCache::populateNear(int32_t position, UErrorC
                 // Note (Andy Heninger): I don't think this condition can occur, but it's hard
                 // to prove that it can't. We ran off the end of the string looking a boundary
                 // following a safe point; choose the end of the string as that boundary.
-                aBoundary = utext_nativeLength(&fBI->fText);
+                aBoundary = static_cast<int32_t>(utext_nativeLength(&fBI->fText));  // break positions are int32_t, as UTEXT_GETNATIVEINDEX above
             }
             ruleStatusIndex = fBI->fRuleStatusIndex;
         }

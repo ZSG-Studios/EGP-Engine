@@ -503,6 +503,7 @@ Patches:
 - `0002-tuple-include.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
 - `0003-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## jolt_physics

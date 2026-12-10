@@ -2089,7 +2089,8 @@ Locale& Locale::init(StringPiece localeID, UBool canonicalize) U_LIFETIME_BOUND
         if (!hasKeywords && Nest::fits(length, language, script, region)) {
             U_ASSERT(fullName == nest.baseName);
             U_ASSERT(fullNameBuffer.isEmpty());
-            nest.init(language, script, region, variantBegin);
+            U_ASSERT(variantBegin >= 0 && variantBegin <= length);  // fits: length < sizeof Nest::baseName
+            nest.init(language, script, region, static_cast<uint8_t>(variantBegin));
         } else {
             if (fullName == nest.baseName) {
                 U_ASSERT(fullNameBuffer.isEmpty());

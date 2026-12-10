@@ -1227,9 +1227,10 @@ void RBBITableBuilder::minimizeStates() {
         return;
     }
     for (int i = 0; i < partition->size(); ++i) {
+        U_ASSERT(i <= 0xffff);  // partitions are states, 16-bit in the tables
         const UVector &part = *static_cast<UVector*>(partition->elementAt(i));
         for (int j = 0; j < part.size(); ++j) {
-            oldStateToPart[part.elementAti(j)] = i;
+            oldStateToPart[part.elementAti(j)] = static_cast<uint16_t>(i);
         }
     }
     auto const oldStates = prv::unique_ptr<UVector>(fDStates);
@@ -1743,22 +1744,23 @@ void RBBITableBuilder::exportTable(void *where) {
             U_ASSERT (sd->fLookAhead <= 255);
             U_ASSERT (0 <= sd->fTagsIdx && sd->fTagsIdx <= 255);
             RBBIStateTableRow8* r8 = reinterpret_cast<RBBIStateTableRow8*>(row);
-            r8->fAccepting = sd->fAccepting;
-            r8->fLookAhead = sd->fLookAhead;
-            r8->fTagsIdx   = sd->fTagsIdx;
+            r8->fAccepting = static_cast<uint8_t>(sd->fAccepting);
+            r8->fLookAhead = static_cast<uint8_t>(sd->fLookAhead);
+            r8->fTagsIdx   = static_cast<uint8_t>(sd->fTagsIdx);
             for (col=0; col<catCount; col++) {
                 U_ASSERT (sd->fDtran->elementAti(col) <= kMaxStateFor8BitsTable);
-                r8->fNextState[col] = sd->fDtran->elementAti(col);
+                r8->fNextState[col] = static_cast<uint8_t>(sd->fDtran->elementAti(col));
             }
         } else {
             U_ASSERT (sd->fAccepting <= 0xffff);
             U_ASSERT (sd->fLookAhead <= 0xffff);
             U_ASSERT (0 <= sd->fTagsIdx && sd->fTagsIdx <= 0xffff);
-            row->r16.fAccepting = sd->fAccepting;
-            row->r16.fLookAhead = sd->fLookAhead;
-            row->r16.fTagsIdx   = sd->fTagsIdx;
+            row->r16.fAccepting = static_cast<uint16_t>(sd->fAccepting);
+            row->r16.fLookAhead = static_cast<uint16_t>(sd->fLookAhead);
+            row->r16.fTagsIdx   = static_cast<uint16_t>(sd->fTagsIdx);
             for (col=0; col<catCount; col++) {
-                row->r16.fNextState[col] = sd->fDtran->elementAti(col);
+                U_ASSERT (sd->fDtran->elementAti(col) <= 0xffff);
+                row->r16.fNextState[col] = static_cast<uint16_t>(sd->fDtran->elementAti(col));
             }
         }
     }
@@ -1830,7 +1832,7 @@ void RBBITableBuilder::buildSafeReverseTable(UErrorCode &status) {
                 continue;
             }
             int32_t wantedEndState = -1;
-            int32_t wantedLastAcceptingPosition;
+            int32_t wantedLastAcceptingPosition = BEFORE_PAIR;  // set with wantedEndState
             bool mustCheckConsistentWithStartC2 = false;
             const int32_t text[2] = {c1, c2};
             for (int32_t injectedState = START_STATE; injectedState < numStates; ++injectedState) {
@@ -1902,7 +1904,7 @@ void RBBITableBuilder::buildSafeReverseTable(UErrorCode &status) {
                                 break;
                             }
                             if (sDescriptor->fLookAhead != 0) {
-                                lookaheadPositions[sDescriptor->fLookAhead] = i;
+                                lookaheadPositions[sDescriptor->fLookAhead] = static_cast<int8_t>(i);  // a position, -2..2
                             }
                         }
                     }

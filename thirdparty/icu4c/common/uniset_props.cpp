@@ -702,11 +702,11 @@ class UnicodeSet::Lexer {
                                  start, parsePosition_.getIndex() - 1 - start)) {
                             uint8_t nibble;
                             if (digit >= u'0' && digit <= u'9') {
-                                nibble = digit - '0';
+                                nibble = static_cast<uint8_t>(digit - '0');
                             } else {
                                 digit = digit & ~0x20;
                                 if (digit >= u'A' && digit <= u'F') {
-                                    nibble = digit - u'A' + 0xA;
+                                    nibble = static_cast<uint8_t>(digit - u'A' + 0xA);
                                 } else {
                                     errorCode = U_ILLEGAL_ARGUMENT_ERROR;
                                     return {};

@@ -641,7 +641,12 @@ uprv_tzset()
 U_CAPI int32_t U_EXPORT2
 uprv_timezone()
 {
-#ifdef U_TIMEZONE
+#if defined(U_TIMEZONE) && defined(_MSC_VER)
+    // MSVC deprecates the _timezone variable in favour of its accessor.
+    long timezoneSeconds = 0;
+    _get_timezone(&timezoneSeconds);
+    return timezoneSeconds;
+#elif defined(U_TIMEZONE)
     return U_TIMEZONE;
 #else
     time_t t, t1, t2;
@@ -1248,7 +1253,22 @@ uprv_tzname(int n)
 #if U_PLATFORM_USES_ONLY_WIN32_API
     /* The return value is free'd in timezone.cpp on Windows because
      * the other code path returns a pointer to a heap location. */
+#if defined(_MSC_VER)
+    // MSVC deprecates the _tzname variable: copy it with its accessor
+    // (size includes the terminating NUL), as uprv_strdup did.
+    size_t tzNameSize = 0;
+    if (_get_tzname(&tzNameSize, nullptr, 0, n) != 0 || tzNameSize == 0) {
+        return nullptr;
+    }
+    char *tzName = static_cast<char *>(uprv_malloc(tzNameSize));
+    if (tzName != nullptr && _get_tzname(&tzNameSize, tzName, tzNameSize, n) != 0) {
+        uprv_free(tzName);
+        tzName = nullptr;
+    }
+    return tzName;
+#else
     return uprv_strdup(U_TZNAME[n]);
+#endif
 #else
     /*
     U_TZNAME is usually a non-unique abbreviation, which isn't normally usable.
@@ -1563,6 +1583,15 @@ static void U_CALLCONV TimeZoneDataDirInitFn(UErrorCode &status) {
     }
 # endif
 
+#elif defined(_MSC_VER)
+    // MSVC deprecates getenv: _dupenv_s returns a copy (null when unset), freed below.
+    char *envDir = nullptr;
+    size_t envDirSize = 0;
+    if (_dupenv_s(&envDir, &envDirSize, "ICU_TIMEZONE_FILES_DIR") == 0) {
+        dir = envDir;
+    } else {
+        dir = nullptr;
+    }
 #else
     dir = getenv("ICU_TIMEZONE_FILES_DIR");
 #endif // U_PLATFORM_HAS_WINUWP_API
@@ -1586,6 +1615,9 @@ static void U_CALLCONV TimeZoneDataDirInitFn(UErrorCode &status) {
 #endif
 
     setTimeZoneFilesDir(dir, status);
+#if U_PLATFORM_HAS_WINUWP_API == 0 && defined(_MSC_VER)
+    free(envDir);
+#endif
 }
 
 
