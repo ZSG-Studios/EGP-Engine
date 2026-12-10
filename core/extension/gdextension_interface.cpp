@@ -1450,7 +1450,7 @@ static void gdextension_object_call_script_method(GDExtensionObjectPtr p_object,
 
 	Callable::CallError error; // TODO: Check `error`?
 	memnew_placement(r_return, Variant);
-	*(Variant *)r_return = o->callp(method, args, static_cast<int>(p_argument_count), error);
+	*static_cast<Variant *>(r_return) = o->callp(method, args, static_cast<int>(p_argument_count), error);
 
 	if (r_error) {
 		r_error->error = (GDExtensionCallErrorType)(error.error);

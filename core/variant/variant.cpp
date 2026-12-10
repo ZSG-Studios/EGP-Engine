@@ -3601,7 +3601,7 @@ String Variant::get_callable_error_text(const Callable &p_callable, const Varian
 		for (int i = 0; i < binds.size(); i++) {
 			argptrs.write[i + p_argcount - args_unbound] = &binds[i];
 		}
-		return get_call_error_text(p_callable.get_object(), p_callable.get_method(), (const Variant **)argptrs.ptr(), static_cast<int>(argptrs.size()), p_ce);
+		return get_call_error_text(p_callable.get_object(), p_callable.get_method(), argptrs.ptrw(), static_cast<int>(argptrs.size()), p_ce);
 	}
 }
 
