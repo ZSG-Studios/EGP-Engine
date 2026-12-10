@@ -70,6 +70,7 @@ class JoltPhysicsServer3D final : public PhysicsServer3D {
 
 	void _exception_added(const RID &p_owner, const RID &p_excepted);
 	void _exception_removed(const RID &p_owner, const RID &p_excepted);
+	void _wake_exception_pair(const RID &p_owner, const RID &p_excepted);
 	void _release_collision_exceptions(const RID &p_freed, const LocalVector<RID> &p_own_exceptions);
 	void _detach_space_objects(JoltSpace3D *p_space);
 

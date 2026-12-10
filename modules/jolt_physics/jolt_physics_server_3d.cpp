@@ -206,7 +206,7 @@ real_t JoltPhysicsServer3D::shape_get_custom_solver_bias(RID p_shape) const {
 }
 
 RID JoltPhysicsServer3D::space_create() {
-	JoltSpace3D *space = memnew(JoltSpace3D(job_system, temp_allocator));
+	JoltSpace3D *space = memnew(JoltSpace3D(this, job_system, temp_allocator));
 	RID rid = space_owner.make_rid(space);
 	space->set_rid(rid);
 
@@ -294,6 +294,7 @@ int JoltPhysicsServer3D::space_get_contact_count(RID p_space) const {
 
 RID JoltPhysicsServer3D::area_create() {
 	JoltArea3D *area = memnew(JoltArea3D);
+	area->set_server(this);
 	RID rid = area_owner.make_rid(area);
 	area->set_rid(rid);
 	return rid;
@@ -554,6 +555,7 @@ void JoltPhysicsServer3D::area_set_ray_pickable(RID p_area, bool p_enable) {
 
 RID JoltPhysicsServer3D::body_create() {
 	JoltBody3D *body = memnew(JoltBody3D);
+	body->set_server(this);
 	RID rid = body_owner.make_rid(body);
 	body->set_rid(rid);
 	return rid;
@@ -906,6 +908,7 @@ void JoltPhysicsServer3D::body_add_collision_exception(RID p_body, RID p_excepte
 
 	body->add_collision_exception(p_excepted_body);
 	_exception_added(p_body, p_excepted_body);
+	_wake_exception_pair(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::body_remove_collision_exception(RID p_body, RID p_excepted_body) {
@@ -914,6 +917,7 @@ void JoltPhysicsServer3D::body_remove_collision_exception(RID p_body, RID p_exce
 
 	body->remove_collision_exception(p_excepted_body);
 	_exception_removed(p_body, p_excepted_body);
+	_wake_exception_pair(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::body_get_collision_exceptions(RID p_body, List<RID> *p_exceptions) {
@@ -1007,6 +1011,7 @@ PhysicsDirectBodyState3D *JoltPhysicsServer3D::body_get_direct_state(RID p_body)
 
 RID JoltPhysicsServer3D::soft_body_create() {
 	JoltSoftBody3D *body = memnew(JoltSoftBody3D);
+	body->set_server(this);
 	RID rid = soft_body_owner.make_rid(body);
 	body->set_rid(rid);
 	return rid;
@@ -1095,6 +1100,7 @@ void JoltPhysicsServer3D::soft_body_add_collision_exception(RID p_body, RID p_ex
 
 	body->add_collision_exception(p_excepted_body);
 	_exception_added(p_body, p_excepted_body);
+	_wake_exception_pair(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::soft_body_remove_collision_exception(RID p_body, RID p_excepted_body) {
@@ -1103,6 +1109,7 @@ void JoltPhysicsServer3D::soft_body_remove_collision_exception(RID p_body, RID p
 
 	body->remove_collision_exception(p_excepted_body);
 	_exception_removed(p_body, p_excepted_body);
+	_wake_exception_pair(p_body, p_excepted_body);
 }
 
 void JoltPhysicsServer3D::soft_body_get_collision_exceptions(RID p_body, List<RID> *p_exceptions) {
@@ -1761,6 +1768,18 @@ void JoltPhysicsServer3D::_exception_removed(const RID &p_owner, const RID &p_ex
 	owners->erase(p_owner);
 	if (owners->is_empty()) {
 		exception_owners.erase(p_excepted);
+	}
+}
+
+void JoltPhysicsServer3D::_wake_exception_pair(const RID &p_owner, const RID &p_excepted) {
+	// EGP: wake both sides when an exception changes, as Godot Physics wakes the body; otherwise sleeping bodies that
+	// overlap stay inside each other after the exception is removed. Upstream Jolt woke neither.
+	for (const RID &rid : { p_owner, p_excepted }) {
+		if (JoltBody3D *body = body_owner.get_or_null(rid)) {
+			body->wake_up();
+		} else if (JoltSoftBody3D *soft_body = soft_body_owner.get_or_null(rid)) {
+			soft_body->wake_up();
+		}
 	}
 }
 

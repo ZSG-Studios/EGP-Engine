@@ -218,7 +218,8 @@ void JoltJoint3D::set_collision_disabled(bool p_disabled) {
 		return;
 	}
 
-	JoltPhysicsServer3D *physics_server = JoltPhysicsServer3D::get_singleton();
+	JoltPhysicsServer3D *physics_server = body_a->get_server();
+	ERR_FAIL_NULL(physics_server);
 
 	if (collision_disabled) {
 		physics_server->body_add_collision_exception(body_a->get_rid(), body_b->get_rid());

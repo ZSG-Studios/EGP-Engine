@@ -109,7 +109,8 @@ void JoltSpace3D::_post_step(float) {
 	}
 }
 
-JoltSpace3D::JoltSpace3D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator) :
+JoltSpace3D::JoltSpace3D(JoltPhysicsServer3D *p_server, JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator) :
+		server(p_server),
 		job_system(p_job_system),
 		temp_allocator(p_temp_allocator),
 		layers(new JoltLayers()),
@@ -434,7 +435,7 @@ void JoltSpace3D::remove_object(const JPH::BodyID &p_jolt_id) {
 
 	// If we're never going to step this space, like in the editor viewport, we need to manually clean up Jolt's broad phase instead, otherwise performance can degrade when doing things like switching scenes.
 	// We'll never actually have zero bodies in any space though, since we always have the default area, so we check if there's one or fewer left instead.
-	if (!JoltPhysicsServer3D::get_singleton()->is_active() && physics_system->GetNumBodies() <= 1) {
+	if (!server->is_active() && physics_system->GetNumBodies() <= 1) {
 		physics_system->OptimizeBroadPhase();
 	}
 }

@@ -1026,6 +1026,11 @@ void JoltBody3D::set_constant_torque(const Vector3 &p_torque) {
 }
 
 void JoltBody3D::add_collision_exception(const RID &p_excepted_body) {
+	// EGP: one entry per excepted object, as in Godot Physics; upstream stored a repeated exception again.
+	if (exceptions.has(p_excepted_body)) {
+		return;
+	}
+
 	exceptions.push_back(p_excepted_body);
 
 	_exceptions_changed();

@@ -557,7 +557,7 @@ int JoltPhysicsDirectSpaceState3D::intersect_shape(const PS3DT::ShapeParameters 
 
 	space->flush_pending_objects();
 
-	JoltShape3D *shape = JoltPhysicsServer3D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape3D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, 0);
 
 	const JPH::ShapeRefC jolt_shape = shape->try_build();
@@ -631,7 +631,7 @@ bool JoltPhysicsDirectSpaceState3D::cast_motion(const PS3DT::ShapeParameters &p_
 
 	space->flush_pending_objects();
 
-	JoltShape3D *shape = JoltPhysicsServer3D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape3D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	const JPH::ShapeRefC jolt_shape = shape->try_build();
@@ -667,7 +667,7 @@ bool JoltPhysicsDirectSpaceState3D::collide_shape(const PS3DT::ShapeParameters &
 
 	space->flush_pending_objects();
 
-	JoltShape3D *shape = JoltPhysicsServer3D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape3D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	const JPH::ShapeRefC jolt_shape = shape->try_build();
@@ -736,7 +736,7 @@ bool JoltPhysicsDirectSpaceState3D::rest_info(const PS3DT::ShapeParameters &p_pa
 
 	space->flush_pending_objects();
 
-	JoltShape3D *shape = JoltPhysicsServer3D::get_singleton()->get_shape(p_parameters.shape_rid);
+	JoltShape3D *shape = space->get_server()->get_shape(p_parameters.shape_rid);
 	ERR_FAIL_NULL_V(shape, false);
 
 	const JPH::ShapeRefC jolt_shape = shape->try_build();
@@ -793,7 +793,7 @@ Vector3 JoltPhysicsDirectSpaceState3D::get_closest_point_to_object_volume(RID p_
 
 	space->flush_pending_objects();
 
-	JoltPhysicsServer3D *physics_server = JoltPhysicsServer3D::get_singleton();
+	JoltPhysicsServer3D *physics_server = space->get_server();
 	JoltObject3D *object = physics_server->get_area(p_object);
 
 	if (object == nullptr) {

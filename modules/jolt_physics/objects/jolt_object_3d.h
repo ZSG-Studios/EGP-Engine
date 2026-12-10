@@ -46,6 +46,7 @@
 
 class JoltArea3D;
 class JoltBody3D;
+class JoltPhysicsServer3D;
 class JoltShapedObject3D;
 class JoltShape3D;
 class JoltSoftBody3D;
@@ -65,6 +66,10 @@ protected:
 	ObjectID instance_id;
 	JoltSpace3D *space = nullptr;
 	JPH::Body *jolt_body = nullptr;
+
+	// EGP: the server that made this object (set by it at creation), used instead of the static singleton, which is the
+	// newest server when more than one is alive.
+	JoltPhysicsServer3D *server = nullptr;
 
 	uint32_t collision_layer = 1;
 	uint32_t collision_mask = 1;
@@ -94,6 +99,9 @@ public:
 	virtual ~JoltObject3D() = 0;
 
 	ObjectType get_type() const { return object_type; }
+
+	JoltPhysicsServer3D *get_server() const { return server; }
+	void set_server(JoltPhysicsServer3D *p_server) { server = p_server; }
 
 	bool is_body() const { return object_type == OBJECT_TYPE_BODY; }
 	bool is_soft_body() const { return object_type == OBJECT_TYPE_SOFT_BODY; }

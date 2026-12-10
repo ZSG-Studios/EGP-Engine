@@ -55,6 +55,7 @@ class JoltJoint3D;
 class JoltLayers;
 class JoltObject3D;
 class JoltPhysicsDirectSpaceState3D;
+class JoltPhysicsServer3D;
 class JoltShapedObject3D;
 class JoltSoftBody3D;
 
@@ -71,6 +72,10 @@ class JoltSpace3D {
 	LocalVector<JPH::BodyID> pending_objects_awake;
 
 	RID rid;
+
+	// EGP: the server that made this space; its queries reach their server through it, never through the static singleton,
+	// which is the newest server when more than one is alive.
+	JoltPhysicsServer3D *server = nullptr;
 
 	JPH::JobSystem *job_system = nullptr;
 	JPH::TempAllocator *temp_allocator = nullptr;
@@ -92,8 +97,10 @@ class JoltSpace3D {
 	void _post_step(float p_step);
 
 public:
-	explicit JoltSpace3D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator);
+	explicit JoltSpace3D(JoltPhysicsServer3D *p_server, JPH::JobSystem *p_job_system, JPH::TempAllocator *p_temp_allocator);
 	~JoltSpace3D();
+
+	JoltPhysicsServer3D *get_server() const { return server; }
 
 	void step(float p_step);
 

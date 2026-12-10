@@ -133,7 +133,7 @@ bool JoltObject3D::can_interact_with(const JoltObject3D &p_other) const {
 String JoltObject3D::to_string() const {
 	static const String fallback_name = "<unknown>";
 
-	if (JoltPhysicsServer3D::get_singleton()->is_on_separate_thread()) {
+	if (server == nullptr || server->is_on_separate_thread()) {
 		return fallback_name; // Calling `Object::to_string` is not thread-safe.
 	}
 
