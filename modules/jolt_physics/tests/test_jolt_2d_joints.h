@@ -57,7 +57,7 @@ public:
 	RID rid;
 
 	explicit JointScope(PhysicsServer2D *p_server) :
-			server(p_server), rid(p_server->joint_create()) {}
+			server(p_server), rid(p_server != nullptr ? p_server->joint_create() : RID()) {}
 
 	void release() {
 		if (rid.is_valid()) {
@@ -171,6 +171,9 @@ struct PinLimitScene {
 
 	PinLimitScene(const Vector2 &p_b_origin, real_t p_lower, real_t p_upper) :
 			joint(scope.server) {
+		if (scope.server == nullptr) {
+			return; // The test checks scope.server.
+		}
 		body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
 		body_b = add_rigid(scope, Transform2D(real_t(0.0), p_b_origin), real_t(1.0), real_t(50.0));
 
@@ -197,6 +200,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 
 	SUBCASE("The limits read back") {
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		CHECK(scene.scope.server->pin_joint_get_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER) == doctest::Approx(-0.3));
 		CHECK(scene.scope.server->pin_joint_get_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER) == doctest::Approx(0.5));
@@ -206,6 +210,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 	SUBCASE("Inside the limits B turns freely") {
 		// Upstream GodotPinJoint2D holds the relative rotation at zero here; Chipmunk's rotary limit, and EGP, do not.
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		set_velocity(scene.scope, scene.body_b, Vector2(), real_t(1.0));
 		scene.scope.step(30);
 
@@ -215,6 +220,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 
 	SUBCASE("Without limits B turns freely") {
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.server->pin_joint_set_flag(scene.joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, false);
 		set_velocity(scene.scope, scene.body_b, Vector2(), real_t(1.0));
 		scene.scope.step(30);
@@ -227,6 +233,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 		// negative, and the impulse may only push that way. B spins, but the line, and so the push, stays; the
 		// impulse warm-started from the last step is taken back, so B keeps the bias velocity.
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		const real_t expected = -pin_limit_bias_velocity(real_t(0.1));
 		CHECK(expected < real_t(0.0));
 
@@ -239,6 +246,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 
 	SUBCASE("Below the lower limit B is driven the other way") {
 		PinLimitScene scene(b_right, real_t(0.1), real_t(0.3));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		const real_t expected = -pin_limit_bias_velocity(real_t(-0.1));
 		CHECK(expected > real_t(0.0));
 
@@ -249,6 +257,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 	SUBCASE("The angle is measured from the line when the joint was made") {
 		// B below A: the line's world angle is pi / 2, but 0 from where it was made, inside [-0.1, 0.1].
 		PinLimitScene scene(Vector2(0, 100), real_t(-0.1), real_t(0.1));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.step(10);
 
 		CHECK(is_near(scene.get_angular_velocity_b(), real_t(0.0), real_t(1.0e-3)));
@@ -256,6 +265,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 
 	SUBCASE("A limit changed live acts from the next step") {
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.step();
 		CHECK(is_near(scene.get_angular_velocity_b(), real_t(0.0), real_t(1.0e-3)));
 
@@ -266,6 +276,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 
 	SUBCASE("The joint's max bias limits the bias velocity") {
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS, real_t(0.5));
 		CHECK(-pin_limit_bias_velocity(real_t(0.1), real_t(0.5)) == doctest::Approx(-0.5));
 
@@ -277,6 +288,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 		// Max force 300 on inertia 50: at most 6 rad/s^2, 0.1 rad/s per step, until B reaches the bias velocity.
 		// Upstream keeps one impulse over the joint's life, so its cap would stop B at 0.1 rad/s for good.
 		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE, real_t(300.0));
 		const real_t bias_velocity = -pin_limit_bias_velocity(real_t(0.1));
 		REQUIRE_OR_RETURN(bias_velocity < real_t(-0.5), "The limit's bias velocity is too small for this test.");
@@ -625,9 +637,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J7 Pin softness lets the anchor give under
 	// M (bias - relative velocity - softness P), with P the impulse so far, which at rest is the weight's impulse per
 	// step, m g dt. At rest the bracket is zero, so the bias velocity bias / dt times the sag equals softness m g dt:
 	// the sag is softness m g dt^2 / bias. A hard pin (softness 0) does not sag.
-	const auto settle = [](real_t p_softness) {
+	// Returns false, the failure reported, when the server is missing.
+	const auto settle = [](real_t p_softness, Vector2 &r_origin) {
 		ServerScope scope;
-		REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", Vector2());
+		REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", false);
 		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 		const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
 
@@ -637,7 +650,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J7 Pin softness lets the anchor give under
 		CHECK(scope.server->pin_joint_get_param(joint.rid, PS2DE::PIN_JOINT_SOFTNESS) == doctest::Approx(p_softness));
 
 		scope.step(240);
-		return scope.get_transform(body).get_origin();
+		r_origin = scope.get_transform(body).get_origin();
+		return true;
 	};
 
 	ServerScope defaults;
@@ -645,8 +659,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J7 Pin softness lets the anchor give under
 	const real_t bias = defaults.server->space_get_param(defaults.space, PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS);
 	REQUIRE_OR_RETURN(bias > real_t(0.0), "The space has no default constraint bias.");
 
-	const Vector2 hard = settle(real_t(0.0));
-	const Vector2 soft = settle(real_t(2.0));
+	Vector2 hard;
+	Vector2 soft;
+	REQUIRE_OR_RETURN(settle(real_t(0.0), hard), "The hard pin did not settle.");
+	REQUIRE_OR_RETURN(settle(real_t(2.0), soft), "The soft pin did not settle.");
 	const real_t expected_sag = real_t(2.0) * real_t(980.0) * STEP * STEP / bias;
 
 	CHECK(is_near(hard, Vector2(), real_t(0.1)));
@@ -692,6 +708,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J8 Joint bias, max bias and max force act 
 
 		GrooveScene() :
 				joint(scope.server) {
+			if (scope.server == nullptr) {
+				return; // The test checks scope.server.
+			}
 			body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
 			body_b = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
 			scope.server->joint_make_groove(joint.rid, Vector2(-100, 0), Vector2(100, 0), Vector2(), body_a, body_b);
@@ -707,6 +726,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J8 Joint bias, max bias and max force act 
 	SUBCASE("Groove") {
 		for (const real_t bias : biases) {
 			GrooveScene scene;
+			REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 			scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, bias);
 
 			const real_t share = bias == real_t(0.0) ? default_bias : bias;
@@ -717,6 +737,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J8 Joint bias, max bias and max force act 
 	SUBCASE("Groove max bias limits the bias velocity") {
 		// Bias 0.5 asks for 300 px/s; a max bias of 60 px/s moves B 1 px in the step.
 		GrooveScene scene;
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, real_t(0.5));
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS, real_t(60.0));
 		CHECK(scene.scope.server->joint_get_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS) == doctest::Approx(60.0));
@@ -727,6 +748,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J8 Joint bias, max bias and max force act 
 	SUBCASE("Groove max force limits the impulse") {
 		// Max force 60 at 60 steps per second: an impulse of at most 1, so B (mass 1) moves at 1 px/s.
 		GrooveScene scene;
+		REQUIRE_OR_RETURN(scene.scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, real_t(0.5));
 		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE, real_t(60.0));
 		CHECK(scene.scope.server->joint_get_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE) == doctest::Approx(60.0));
@@ -896,8 +918,9 @@ inline LocalVector<JPH::Vec3> get_constraint_points(const JPH::Constraint *p_con
 			points.push_back(spring->point2);
 		} break;
 		default: {
-			FAIL("Not a Jolt 2D joint constraint.");
-		} break;
+			FAIL_CHECK("Not a Jolt 2D joint constraint.");
+			return LocalVector<JPH::Vec3>();
+		}
 	}
 	return points;
 }
@@ -963,6 +986,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's po
 	jolt_joint->rebuild();
 	const LocalVector<JPH::Vec3> rebuilt = get_constraint_points(jolt_joint->get_jolt_ref());
 
+	REQUIRE_OR_RETURN(!refreshed.is_empty(), "The constraint has no points to compare.");
 	REQUIRE_OR_RETURN(refreshed.size() == rebuilt.size(), "The refreshed and rebuilt constraints have different point counts.");
 	for (uint32_t i = 0; i < refreshed.size(); i++) {
 		CHECK(refreshed[i] == rebuilt[i]);

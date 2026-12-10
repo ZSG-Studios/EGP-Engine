@@ -165,9 +165,16 @@ TEST_CASE("[Modules][JoltPhysics2D] Each job system reclaims only its own jobs, 
 		run_jobs(*other, JOBS, ran);
 
 		// Every job other made stays its own until other reclaims it.
-		REQUIRE_OR_RETURN(reclaim_all(*system), "The job system did not reclaim its jobs.");
+		const bool reclaimed = reclaim_all(*system);
 		CHECK(other->get_live_job_count() > 0);
-		REQUIRE_OR_RETURN(reclaim_all(*other), "The other job system did not reclaim its jobs.");
+		const bool other_reclaimed = reclaim_all(*other);
+		if (!reclaimed || !other_reclaimed) {
+			// Both are freed before the test ends: each destructor waits for the jobs whose last reference is still held.
+			delete system;
+			delete other;
+		}
+		REQUIRE_OR_RETURN(reclaimed, "The job system did not reclaim its jobs.");
+		REQUIRE_OR_RETURN(other_reclaimed, "The other job system did not reclaim its jobs.");
 
 		// Deleted straight after its jobs ran: the destructor waits for the jobs whose last reference is still held.
 		run_jobs(*system, JOBS, ran);
