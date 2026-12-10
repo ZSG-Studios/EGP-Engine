@@ -58,7 +58,7 @@ bool ShaderBakerExportPlugin::_is_active(const Vector<String> &p_features) const
 	return RendererSceneRenderRD::get_singleton() != nullptr && RendererRD::MaterialStorage::get_singleton() != nullptr && p_features.has("shader_baker");
 }
 
-bool ShaderBakerExportPlugin::_initialize_container_format(const Ref<EditorExportPlatform> &p_platform, const Ref<EditorExportPreset> &p_preset) {
+bool ShaderBakerExportPlugin::_initialize_container_format(const Ref<EditorExportPlatform> &p_platform, const Ref<EditorExportPreset> &p_preset, const Vector<String> &p_features) {
 	shader_container_driver = p_preset->get_project_setting("rendering/rendering_device/driver");
 	ERR_FAIL_COND_V_MSG(shader_container_driver.is_empty(), false, "Invalid `rendering/rendering_device/driver` setting, disabling shader baking.");
 
@@ -66,6 +66,13 @@ bool ShaderBakerExportPlugin::_initialize_container_format(const Ref<EditorExpor
 		if (platform->matches_driver(shader_container_driver)) {
 			shader_container_format = platform->create_shader_container_format(p_platform, p_preset);
 			ERR_FAIL_NULL_V_MSG(shader_container_format, false, "Unable to create shader container format for the export platform.");
+
+			// Store the baked shaders the way the exported project stores its shader cache, with the export's feature overrides (such as strip_debug.release) applied.
+			ProjectSettings *project_settings = ProjectSettings::get_singleton();
+			shader_container_format->set_code_settings(
+					project_settings->get_setting_with_override_and_custom_features("rendering/shader_compiler/shader_cache/compress", p_features),
+					project_settings->get_setting_with_override_and_custom_features("rendering/shader_compiler/shader_cache/use_zstd_compression", p_features),
+					project_settings->get_setting_with_override_and_custom_features("rendering/shader_compiler/shader_cache/strip_debug", p_features));
 			return true;
 		}
 	}
@@ -96,7 +103,7 @@ bool ShaderBakerExportPlugin::_begin_customize_resources(const Ref<EditorExportP
 		return false;
 	}
 
-	if (!_initialize_container_format(p_platform, get_export_preset())) {
+	if (!_initialize_container_format(p_platform, get_export_preset(), p_features)) {
 		return false;
 	}
 

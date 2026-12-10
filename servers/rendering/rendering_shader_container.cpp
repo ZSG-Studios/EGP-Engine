@@ -1051,3 +1051,17 @@ bool RenderingShaderContainer::decompress_code(const uint8_t *p_compressed_bytes
 RenderingShaderContainer::RenderingShaderContainer() {}
 
 RenderingShaderContainer::~RenderingShaderContainer() {}
+
+// RenderingShaderContainerFormat
+
+void RenderingShaderContainerFormat::_apply_code_settings(RenderingShaderContainer *p_container) const {
+	p_container->code_compression_enabled = code_compression_enabled;
+	p_container->code_zstd_compression_enabled = code_zstd_compression_enabled;
+	p_container->code_strip_debug_info = code_strip_debug_info;
+}
+
+void RenderingShaderContainerFormat::set_code_settings(bool p_compression_enabled, bool p_zstd_compression_enabled, bool p_strip_debug_info) {
+	code_compression_enabled = p_compression_enabled;
+	code_zstd_compression_enabled = p_zstd_compression_enabled;
+	code_strip_debug_info = p_strip_debug_info;
+}

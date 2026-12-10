@@ -38,7 +38,6 @@
 #include "core/os/os.h"
 #include "core/string/string_builder.h"
 #include "core/version.h"
-#include "servers/rendering/rendering_shader_container.h"
 #include "servers/rendering/shader_include_db.h"
 
 #define ENABLE_SHADER_CACHE 1
@@ -1163,18 +1162,6 @@ void ShaderRD::set_shader_cache_res_dir(const String &p_dir) {
 
 const String &ShaderRD::get_shader_cache_res_dir() {
 	return shader_cache_res_dir;
-}
-
-void ShaderRD::set_shader_cache_save_compressed(bool p_enable) {
-	RenderingShaderContainer::code_compression_enabled = p_enable;
-}
-
-void ShaderRD::set_shader_cache_save_compressed_zstd(bool p_enable) {
-	RenderingShaderContainer::code_zstd_compression_enabled = p_enable;
-}
-
-void ShaderRD::set_shader_cache_save_debug(bool p_enable) {
-	RenderingShaderContainer::code_strip_debug_info = !p_enable;
 }
 
 Vector<RD::ShaderStageSPIRVData> ShaderRD::compile_stages(const Vector<String> &p_stage_sources, const Vector<uint64_t> &p_dynamic_buffers) {

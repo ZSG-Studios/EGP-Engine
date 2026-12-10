@@ -93,7 +93,9 @@ RenderingShaderContainerVulkan::RenderingShaderContainerVulkan(bool p_debug_info
 // RenderingShaderContainerFormatVulkan
 
 Ref<RenderingShaderContainer> RenderingShaderContainerFormatVulkan::create_container() const {
-	return memnew(RenderingShaderContainerVulkan(debug_info_enabled));
+	RenderingShaderContainerVulkan *container = memnew(RenderingShaderContainerVulkan(debug_info_enabled));
+	_apply_code_settings(container);
+	return container;
 }
 
 RenderingDeviceCommons::ShaderLanguageVersion RenderingShaderContainerFormatVulkan::get_shader_language_version() const {

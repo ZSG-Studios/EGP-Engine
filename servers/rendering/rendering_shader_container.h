@@ -284,10 +284,10 @@ public:
 		COMPRESSION_FLAG_ZSTD = 0x1,
 	};
 
-	// How shader code is stored in new containers. Set from the rendering/shader_compiler/shader_cache/* project settings when the renderer starts.
-	static inline bool code_compression_enabled = true;
-	static inline bool code_zstd_compression_enabled = true;
-	static inline bool code_strip_debug_info = true;
+	// How this container stores shader code. Set by the RenderingShaderContainerFormat that creates it.
+	bool code_compression_enabled = true;
+	bool code_zstd_compression_enabled = true;
+	bool code_strip_debug_info = true;
 
 	struct Shader {
 		RDC::ShaderStage shader_stage = RDC::SHADER_STAGE_MAX;
@@ -312,7 +312,16 @@ public:
 class RenderingShaderContainerFormat : public RenderingDeviceCommons {
 	GDSOFTCLASS(RenderingShaderContainerFormat, RenderingDeviceCommons);
 
+protected:
+	// The rendering/shader_compiler/shader_cache/* project settings that apply to the containers this format creates.
+	bool code_compression_enabled = true;
+	bool code_zstd_compression_enabled = true;
+	bool code_strip_debug_info = true;
+
+	void _apply_code_settings(RenderingShaderContainer *p_container) const;
+
 public:
+	void set_code_settings(bool p_compression_enabled, bool p_zstd_compression_enabled, bool p_strip_debug_info);
 	virtual Ref<RenderingShaderContainer> create_container() const = 0;
 	virtual ShaderLanguageVersion get_shader_language_version() const = 0;
 	virtual ShaderSpirvVersion get_shader_spirv_version(ShaderStage p_stage) const = 0;

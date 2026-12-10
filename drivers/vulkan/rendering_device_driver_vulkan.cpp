@@ -1880,6 +1880,10 @@ Error RenderingDeviceDriverVulkan::initialize(uint32_t p_device_index, uint32_t 
 #endif
 
 	shader_container_format.set_debug_info_enabled(Engine::get_singleton()->is_generate_spirv_debug_info_enabled());
+	shader_container_format.set_code_settings(
+			GLOBAL_GET("rendering/shader_compiler/shader_cache/compress"),
+			GLOBAL_GET("rendering/shader_compiler/shader_cache/use_zstd_compression"),
+			GLOBAL_GET("rendering/shader_compiler/shader_cache/strip_debug"));
 
 #if RECORD_PIPELINE_STATISTICS
 	pipeline_statistics.file_access = FileAccess::open(RECORD_PIPELINE_STATISTICS_PATH, FileAccess::WRITE);
