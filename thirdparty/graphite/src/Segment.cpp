@@ -132,8 +132,9 @@ void Segment::freeSlot(Slot *aSlot)
             aSlot->firstChild(nullptr);
     }
     // reset the slot incase it is reused
-    ::new (aSlot) Slot(aSlot->userAttrs());
-    memset(aSlot->userAttrs(), 0, m_silf->numUser() * sizeof(int16));
+    int16 * const slotAttrs = aSlot->userAttrs();
+    ::new (aSlot) Slot(slotAttrs);
+    memset(slotAttrs, 0, m_silf->numUser() * sizeof(int16));
     // Update generation counter for debug
 #if !defined GRAPHITE2_NTRACING
     if (m_face->logger())

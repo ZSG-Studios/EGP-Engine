@@ -416,6 +416,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-warning-set-fixes.patch` (EGP: GCC warning set; `Vector<T>` relocates non-trivially-copyable elements by move-construction instead of `realloc`/`memmove`, and `SlotJustify` is copied field by field)
+- `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 ## grisu2
 
