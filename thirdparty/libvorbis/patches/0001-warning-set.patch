@@ -1,14 +1,15 @@
 diff --git a/thirdparty/libvorbis/codebook.c b/thirdparty/libvorbis/codebook.c
-index 7a0c20678..7e427e687 100644
+index 7a0c20678..9df4c68d8 100644
 --- a/thirdparty/libvorbis/codebook.c
 +++ b/thirdparty/libvorbis/codebook.c
-@@ -249,7 +249,12 @@ static_codebook *vorbis_staticbook_unpack(oggpack_buffer *opb){
+@@ -249,7 +249,13 @@ static_codebook *vorbis_staticbook_unpack(oggpack_buffer *opb){
        /* quantized values */
        if(((quantvals*s->q_quant+7)>>3)>opb->storage-oggpack_bytes(opb))
          goto _eofout;
 -      s->quantlist=_ogg_malloc(sizeof(*s->quantlist)*quantvals);
-+      /* A zero-dimension book has no quantized values. Allocate one
-+         element rather than calling malloc(0), whose result is
++      /* quantvals is 0 for a zero-dimension book, a map-type-1 book
++         with fewer than one entry and a map-type-2 book with no entries.
++         Allocate one element rather than calling malloc(0), whose result is
 +         implementation-defined: quantlist stays non-NULL (as glibc and
 +         MSVC return for malloc(0)), so vorbis_staticbook_pack still
 +         accepts the book, and the unused element is never read. */

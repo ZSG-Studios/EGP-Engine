@@ -249,8 +249,9 @@ static_codebook *vorbis_staticbook_unpack(oggpack_buffer *opb){
       /* quantized values */
       if(((quantvals*s->q_quant+7)>>3)>opb->storage-oggpack_bytes(opb))
         goto _eofout;
-      /* A zero-dimension book has no quantized values. Allocate one
-         element rather than calling malloc(0), whose result is
+      /* quantvals is 0 for a zero-dimension book, a map-type-1 book
+         with fewer than one entry and a map-type-2 book with no entries.
+         Allocate one element rather than calling malloc(0), whose result is
          implementation-defined: quantlist stays non-NULL (as glibc and
          MSVC return for malloc(0)), so vorbis_staticbook_pack still
          accepts the book, and the unused element is never read. */
