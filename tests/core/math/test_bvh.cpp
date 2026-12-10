@@ -117,14 +117,14 @@ TEST_CASE("[BVH] state_restore returns the tree to the state state_save took") {
 	bvh.update();
 
 	int *results[4] = {};
-	REQUIRE(cull_box(bvh, Vector3(0, 0, 0), results, 4) == 1);
+	REQUIRE_OR_RETURN(cull_box(bvh, Vector3(0, 0, 0), results, 4) == 1, "The query found exactly one item.");
 	CHECK(results[0] == &c);
 
 	bvh.state_restore(std::move(saved_tree), saved_changed_items, saved_tick);
 
-	REQUIRE(cull_box(bvh, Vector3(0, 0, 0), results, 4) == 1);
+	REQUIRE_OR_RETURN(cull_box(bvh, Vector3(0, 0, 0), results, 4) == 1, "The query found exactly one item.");
 	CHECK(results[0] == &a);
-	REQUIRE(cull_box(bvh, Vector3(10, 0, 0), results, 4) == 1);
+	REQUIRE_OR_RETURN(cull_box(bvh, Vector3(10, 0, 0), results, 4) == 1, "The query found exactly one item.");
 	CHECK(results[0] == &b);
 	CHECK(cull_box(bvh, Vector3(20, 0, 0), results, 4) == 0);
 	CHECK(bvh.get(handle_a) == &a);
@@ -134,7 +134,7 @@ TEST_CASE("[BVH] state_restore returns the tree to the state state_save took") {
 	bvh.move(handle_b, AABB(Vector3(30, 0, 0), Vector3(1, 1, 1)));
 	bvh.update();
 	CHECK(cull_box(bvh, Vector3(10, 0, 0), results, 4) == 0);
-	REQUIRE(cull_box(bvh, Vector3(30, 0, 0), results, 4) == 1);
+	REQUIRE_OR_RETURN(cull_box(bvh, Vector3(30, 0, 0), results, 4) == 1, "The query found exactly one item.");
 	CHECK(results[0] == &b);
 }
 
@@ -160,13 +160,13 @@ TEST_CASE("[BVH] A tree with more than 65536 nodes keeps every parent and child 
 	LocalVector<BVHHandle> changed_items;
 	uint32_t tick = 0;
 	bvh.state_save(tree, changed_items, tick);
-	REQUIRE(tree._nodes.used_size() > 65536u);
+	REQUIRE_OR_RETURN(tree._nodes.used_size() > 65536u, "The tree has the expected number of nodes.");
 	check_tree_links(tree);
 
 	// The last items added are found where they were placed.
 	int *results[4] = {};
 	for (int i = ITEM_COUNT - 4; i < ITEM_COUNT; i++) {
-		REQUIRE(cull_box(bvh, positions[i], results, 4) == 1);
+		REQUIRE_OR_RETURN(cull_box(bvh, positions[i], results, 4) == 1, "The query found exactly one item.");
 		CHECK(results[0] == &items[i]);
 	}
 }
@@ -192,12 +192,12 @@ TEST_CASE("[BVH] Leaves of two items split and keep every item findable") {
 	uint32_t tick = 0;
 	bvh.state_save(tree, changed_items, tick);
 	// Two items per leaf: 64 items need at least 32 leaves under internal nodes.
-	REQUIRE(tree._nodes.used_size() >= 63u);
+	REQUIRE_OR_RETURN(tree._nodes.used_size() >= 63u, "The tree has the expected number of nodes.");
 	check_tree_links(tree);
 
 	int *results[4] = {};
 	for (int i = 0; i < ITEM_COUNT; i++) {
-		REQUIRE(cull_box(bvh, positions[i], results, 4) == 1);
+		REQUIRE_OR_RETURN(cull_box(bvh, positions[i], results, 4) == 1, "The query found exactly one item.");
 		CHECK(results[0] == &items[i]);
 	}
 }

@@ -63,7 +63,7 @@ TEST_CASE("[RegEx] Initialization") {
 
 TEST_CASE("[RegEx] Clearing") {
 	RegEx re("Godot");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	re.clear();
 	CHECK(re.is_valid() == false);
 }
@@ -74,7 +74,7 @@ TEST_CASE("[RegEx] Searching") {
 	const String numerics = "\\d";
 
 	RegEx re(vowels);
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 
 	Ref<RegExMatch> match = re.search(s);
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
@@ -110,31 +110,31 @@ TEST_CASE("[RegEx] Substitution") {
 	const String s1 = "Double all the vowels.";
 
 	RegEx re1("(?<vowel>[aeiou])");
-	REQUIRE(re1.is_valid());
+	REQUIRE_OR_RETURN(re1.is_valid(), "The pattern compiled.");
 	CHECK(re1.sub(s1, "$0$vowel", true) == "Doouublee aall thee vooweels.");
 
 	const String s2 = "Substitution with group.";
 
 	RegEx re2("Substitution (.+)");
-	REQUIRE(re2.is_valid());
+	REQUIRE_OR_RETURN(re2.is_valid(), "The pattern compiled.");
 	CHECK(re2.sub(s2, "Test ${1}") == "Test with group.");
 
 	const String s3 = "Useless substitution";
 
 	RegEx re3("Anything");
-	REQUIRE(re3.is_valid());
+	REQUIRE_OR_RETURN(re3.is_valid(), "The pattern compiled.");
 	CHECK(re3.sub(s3, "Something") == "Useless substitution");
 
 	const String s4 = "acacac";
 
 	RegEx re4("(a)(b){0}(c)");
-	REQUIRE(re4.is_valid());
+	REQUIRE_OR_RETURN(re4.is_valid(), "The pattern compiled.");
 	CHECK(re4.sub(s4, "${1}.${3}.", true) == "a.c.a.c.a.c.");
 
 	const String s5 = "aaaa";
 
 	RegEx re5("a");
-	REQUIRE(re5.is_valid());
+	REQUIRE_OR_RETURN(re5.is_valid(), "The pattern compiled.");
 	CHECK(re5.sub(s5, "b", true, 0, 2) == "bbaa");
 	CHECK(re5.sub(s5, "b", true, 1, 3) == "abba");
 	CHECK(re5.sub(s5, "b", true, 0, 0) == "aaaa");
@@ -146,7 +146,7 @@ TEST_CASE("[RegEx] Substitution") {
 	const String s6 = "property get_property set_property";
 
 	RegEx re6("(get_|set_)?property");
-	REQUIRE(re6.is_valid());
+	REQUIRE_OR_RETURN(re6.is_valid(), "The pattern compiled.");
 	CHECK(re6.sub(s6, "$1new_property", true) == "new_property get_new_property set_new_property");
 	ERR_PRINT_OFF;
 	CHECK(re6.sub(s6, "$5new_property", true) == "new_property new_property new_property");
@@ -158,13 +158,13 @@ TEST_CASE("[RegEx] Substitution with empty input and/or replacement") {
 	const String s2 = "gogogo";
 
 	RegEx re1("");
-	REQUIRE(re1.is_valid());
+	REQUIRE_OR_RETURN(re1.is_valid(), "The pattern compiled.");
 	CHECK(re1.sub(s1, "") == "");
 	CHECK(re1.sub(s1, "a") == "a");
 	CHECK(re1.sub(s2, "") == "gogogo");
 
 	RegEx re2("go");
-	REQUIRE(re2.is_valid());
+	REQUIRE_OR_RETURN(re2.is_valid(), "The pattern compiled.");
 	CHECK(re2.sub(s2, "") == "gogo");
 	CHECK(re2.sub(s2, "", true) == "");
 }
@@ -193,7 +193,7 @@ TEST_CASE("[RegEx] Complex Grouping") {
 
 	// Ignored protocol in grouping.
 	RegEx re("^(?:https?://)([a-zA-Z]{2,4})\\.([a-zA-Z][a-zA-Z0-9_\\-]{2,64})\\.([a-zA-Z]{2,4})");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> expr = re.search(test);
 
 	CHECK(expr->get_group_count() == 3);
@@ -210,7 +210,7 @@ TEST_CASE("[RegEx] Number Expression") {
 
 	// Not an exact regex for number but a good test.
 	RegEx re("([+-]?\\d+)(\\.\\d+([eE][+-]?\\d+)?)?");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Array number_match = re.search_all(test);
 
 	CHECK(number_match.size() == 5);
@@ -234,7 +234,7 @@ TEST_CASE("[RegEx] Invalid end position") {
 	const String s = "Godot";
 
 	RegEx re("o");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match = re.search(s, 0, 10);
 	CHECK(match->get_string(0) == "o");
 
@@ -267,14 +267,14 @@ TEST_CASE("[RegEx] Match start and end positions") {
 	const String s = "Whole pattern";
 
 	RegEx re1("pattern");
-	REQUIRE(re1.is_valid());
+	REQUIRE_OR_RETURN(re1.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match = re1.search(s);
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_start(0) == 6);
 	CHECK(match->get_end(0) == 13);
 
 	RegEx re2("(?<vowel>[aeiou])");
-	REQUIRE(re2.is_valid());
+	REQUIRE_OR_RETURN(re2.is_valid(), "The pattern compiled.");
 	match = re2.search(s);
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_start("vowel") == 2);
@@ -285,7 +285,7 @@ TEST_CASE("[RegEx] Asterisk search all") {
 	const String s = "Godot Engine";
 
 	RegEx re("o*");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match;
 	const Array all_results = re.search_all(s);
 	CHECK(all_results.size() == 13);
@@ -309,7 +309,7 @@ TEST_CASE("[RegEx] Simple lookahead") {
 	const String s = "Godot Engine";
 
 	RegEx re("o(?=t)");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match = re.search(s);
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_start(0) == 3);
@@ -320,7 +320,7 @@ TEST_CASE("[RegEx] Lookahead groups empty matches") {
 	const String s = "12";
 
 	RegEx re("(?=(\\d+))");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match = re.search(s);
 	CHECK(match->get_string(0) == "");
 	CHECK(match->get_string(1) == "12");
@@ -343,7 +343,7 @@ TEST_CASE("[RegEx] Simple lookbehind") {
 	const String s = "Godot Engine";
 
 	RegEx re("(?<=d)o");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match = re.search(s);
 	REQUIRE_OR_RETURN(match.is_valid(), "The pattern matched.");
 	CHECK(match->get_start(0) == 3);
@@ -354,7 +354,7 @@ TEST_CASE("[RegEx] Simple lookbehind search all") {
 	const String s = "ababbaabab";
 
 	RegEx re("(?<=a)b");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	const Array all_results = re.search_all(s);
 	CHECK(all_results.size() == 4);
 
@@ -383,7 +383,7 @@ TEST_CASE("[RegEx] Lookbehind groups empty matches") {
 	const String s = "abaaabab";
 
 	RegEx re("(?<=(b))");
-	REQUIRE(re.is_valid());
+	REQUIRE_OR_RETURN(re.is_valid(), "The pattern compiled.");
 	Ref<RegExMatch> match;
 
 	const Array all_results = re.search_all(s);

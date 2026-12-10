@@ -198,6 +198,8 @@ struct Fixture {
   install_harness(create, drain, destroy, shutdown, flushes);
   ready = true;
  }
+ // Also right when ready is false: the harness and context were then never set, clearing them changes nothing, and
+ // the Vulkan context driver's destructor skips what initialize() did not create.
  ~Fixture() { install_harness(nullptr, nullptr, nullptr, nullptr, nullptr); context = nullptr; }
 };
 // Size zero retains the public whole-buffer sentinel; it is not a tail request.
@@ -228,6 +230,8 @@ TEST_CASE("[RenderingDeviceWave1] Real Vulkan synchronous buffer range rejection
  Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready.");
  RangeDevice device; REQUIRE_OR_RETURN(device.rd != nullptr, "The device was created.");
  const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
+ // Frees the buffer before device is destroyed, also when a REQUIRE_OR_RETURN below ends the case.
+ TestScopeExit free_buffer([&device, buffer] { device.rd->free_rid(buffer); });
  for (const BadRange &range : bad_ranges) {
   INFO("offset/size ", range.offset, "/", range.size);
   Vector<uint8_t> actual;
@@ -239,12 +243,13 @@ TEST_CASE("[RenderingDeviceWave1] Real Vulkan synchronous buffer range rejection
  Vector<uint8_t> tail = device.rd->buffer_get_data(buffer, 16, 48); REQUIRE_OR_RETURN(tail.size() == 48, "The read returned the requested bytes.");
  for (int i = 0; i < tail.size(); i++) CHECK(tail[i] == expected[i + 16]);
  Vector<uint8_t> last = device.rd->buffer_get_data(buffer, 63, 1); REQUIRE_OR_RETURN(last.size() == 1, "The read returned one byte."); CHECK(last[0] == expected[63]);
- device.rd->free_rid(buffer);
 }
 TEST_CASE("[RenderingDeviceWave1] Real Vulkan asynchronous buffer range rejection") {
  Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready.");
  RangeDevice device; REQUIRE_OR_RETURN(device.rd != nullptr, "The device was created.");
  const Vector<uint8_t> expected = range_pattern(); RID buffer = device.rd->storage_buffer_create(64, expected); REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
+ // Frees the buffer before device is destroyed, also when a REQUIRE_OR_RETURN below ends the case.
+ TestScopeExit free_buffer([&device, buffer] { device.rd->free_rid(buffer); });
  RangeCapture rejected;
  for (const BadRange &range : bad_ranges) {
   INFO("offset/size ", range.offset, "/", range.size);
@@ -252,18 +257,17 @@ TEST_CASE("[RenderingDeviceWave1] Real Vulkan asynchronous buffer range rejectio
   { ExpectedRangeError error; result = device.rd->buffer_get_data_async(buffer, callable_mp(&rejected, &RangeCapture::receive), range.offset, range.size); }
   CHECK(result == ERR_INVALID_PARAMETER); CHECK(device.rd->test_pending_download_count() == 0); CHECK(rejected.calls == 0);
  }
- REQUIRE(drain(device.rd)); CHECK(rejected.calls == 0);
+ REQUIRE_OR_RETURN(drain(device.rd), "The device drained its pending work."); CHECK(rejected.calls == 0);
  const BadRange good_ranges[] = {{0,0},{0,64},{16,48},{63,1}};
  for (const BadRange &range : good_ranges) {
   RangeCapture captured;
-  REQUIRE(device.rd->buffer_get_data_async(buffer, callable_mp(&captured, &RangeCapture::receive), range.offset, range.size) == OK);
-  REQUIRE(drain(device.rd)); CHECK(captured.calls == 1);
+  REQUIRE_OR_RETURN(device.rd->buffer_get_data_async(buffer, callable_mp(&captured, &RangeCapture::receive), range.offset, range.size) == OK, "The asynchronous read was queued.");
+  REQUIRE_OR_RETURN(drain(device.rd), "The device drained its pending work."); CHECK(captured.calls == 1);
   const uint32_t size = range.size ? range.size : 64;
   REQUIRE_OR_RETURN(captured.bytes.size() == size, "The callback received the requested bytes.");
   for (uint32_t i = 0; i < size; i++) CHECK(captured.bytes[i] == expected[range.offset + i]);
-  REQUIRE(drain(device.rd)); CHECK(captured.calls == 1);
+  REQUIRE_OR_RETURN(drain(device.rd), "The device drained its pending work."); CHECK(captured.calls == 1);
  }
- device.rd->free_rid(buffer);
 }
 
 TEST_CASE("[RenderingDeviceWave1] Real Vulkan async buffer staging") { Fixture fixture; REQUIRE_OR_RETURN(fixture.ready, "The Vulkan fixture is ready."); run_buffer_regression(); }

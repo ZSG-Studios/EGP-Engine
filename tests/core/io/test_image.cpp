@@ -398,12 +398,12 @@ TEST_CASE("[Image] Color rounding") {
 TEST_CASE("[Image] Custom mipmaps") {
 	Ref<Image> image = memnew(Image(100, 100, false, Image::FORMAT_RGBA8));
 
-	REQUIRE(!image->has_mipmaps());
+	REQUIRE_OR_RETURN(!image->has_mipmaps(), "A new image has no mipmaps.");
 	image->generate_mipmaps();
-	REQUIRE(image->has_mipmaps());
+	REQUIRE_OR_RETURN(image->has_mipmaps(), "generate_mipmaps() added mipmaps.");
 
 	const int mipmaps = image->get_mipmap_count() + 1;
-	REQUIRE(mipmaps == 7);
+	REQUIRE_OR_RETURN(mipmaps == 7, "The image has 7 mipmap levels.");
 
 	// Initialize reference mipmap data.
 	// Each byte is given value "mipmap_index * 5".
@@ -442,7 +442,7 @@ TEST_CASE("[Image] Custom mipmaps") {
 
 			for (int i = 0; i < mip_size; i++) {
 				if (data_ptr[mip_offset + i] != mip * 5) {
-					REQUIRE_MESSAGE(false, "Byte format conversion error.");
+					REQUIRE_OR_RETURN(data_ptr[mip_offset + i] == mip * 5, "Byte format conversion error.");
 				}
 			}
 		}
@@ -467,7 +467,7 @@ TEST_CASE("[Image] Custom mipmaps") {
 			for (int i = 0; i < mip_size; i += 4) {
 				float value = *(float *)(data_ptr + mip_offset + i);
 				if (!Math::is_equal_approx(value * 255.0f, mip * 5)) {
-					REQUIRE_MESSAGE(false, "Floating point conversion error.");
+					REQUIRE_OR_RETURN(Math::is_equal_approx(value * 255.0f, mip * 5), "Floating point conversion error.");
 				}
 			}
 		}

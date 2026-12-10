@@ -193,13 +193,13 @@ TEST_SUITE("Validate tests") {
 	TEST_CASE("Detect error messages") {
 		ErrorDetector ed;
 
-		REQUIRE_FALSE(ed.has_error);
+		REQUIRE_OR_RETURN(!ed.has_error, "No error was detected yet.");
 
 		ERR_PRINT_OFF;
 		ERR_PRINT("Still waiting for Godot!");
 		ERR_PRINT_ON;
 
-		REQUIRE(ed.has_error);
+		REQUIRE_OR_RETURN(ed.has_error, "The error was detected.");
 	}
 }
 

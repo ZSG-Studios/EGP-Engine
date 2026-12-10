@@ -122,7 +122,7 @@ TEST_CASE("[HashingContext] Invalid use of start") {
 			"Using invalid hash types should fail.");
 	ERR_PRINT_ON;
 
-	REQUIRE(ctx.start(HashingContext::HASH_MD5) == OK);
+	REQUIRE_OR_RETURN(ctx.start(HashingContext::HASH_MD5) == OK, "The context started.");
 
 	ERR_PRINT_OFF;
 	CHECK_MESSAGE(
@@ -140,7 +140,7 @@ TEST_CASE("[HashingContext] Invalid use of update") {
 			"Calling 'update' before 'start' should fail.");
 	ERR_PRINT_ON;
 
-	REQUIRE(ctx.start(HashingContext::HASH_MD5) == OK);
+	REQUIRE_OR_RETURN(ctx.start(HashingContext::HASH_MD5) == OK, "The context started.");
 
 	ERR_PRINT_OFF;
 	CHECK_MESSAGE(

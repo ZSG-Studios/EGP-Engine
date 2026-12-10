@@ -108,6 +108,35 @@
 #define ERR_PRINT_OFF CoreGlobals::print_error_enabled = false;
 #define ERR_PRINT_ON CoreGlobals::print_error_enabled = true;
 
+// Puts error printing back as it was when the guard was made, when it goes out of scope. Declare it before an
+// ERR_PRINT_OFF ... ERR_PRINT_ON block that holds a REQUIRE_OR_RETURN, so a return in between does not leave errors
+// muted for the cases after this one.
+class TestErrorPrintGuard {
+	bool previous = CoreGlobals::print_error_enabled;
+
+public:
+	TestErrorPrintGuard() = default;
+	~TestErrorPrintGuard() { CoreGlobals::print_error_enabled = previous; }
+
+	TestErrorPrintGuard(const TestErrorPrintGuard &) = delete;
+	TestErrorPrintGuard &operator=(const TestErrorPrintGuard &) = delete;
+};
+
+// Runs a cleanup function when it goes out of scope, so a test that returns early (REQUIRE_OR_RETURN) still removes
+// the files, sockets or resources it made: TestScopeExit remove_file([&] { ... });
+template <typename F>
+class TestScopeExit {
+	F function;
+
+public:
+	explicit TestScopeExit(F p_function) :
+			function(p_function) {}
+	~TestScopeExit() { function(); }
+
+	TestScopeExit(const TestScopeExit &) = delete;
+	TestScopeExit &operator=(const TestScopeExit &) = delete;
+};
+
 // Stringify all `Variant` compatible types for doctest output by default.
 // https://github.com/onqtam/doctest/blob/master/doc/markdown/stringification.md
 

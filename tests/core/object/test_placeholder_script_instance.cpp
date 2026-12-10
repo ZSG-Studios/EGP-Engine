@@ -227,7 +227,7 @@ TEST_SUITE("[PlaceholderScriptInstance]") {
 		scr->default_values.insert("prop_a", 0);
 		MAKE_INSTANCE(scr);
 
-		REQUIRE(inst->set("prop_a", 1));
+		REQUIRE_OR_RETURN(inst->set("prop_a", 1), "The property was set.");
 
 		SUBCASE("Updating must not change modified properties.") {
 			scr->default_values["prop_a"] = 2;

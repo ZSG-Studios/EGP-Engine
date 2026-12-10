@@ -99,6 +99,9 @@ void get_log_files(Vector<String> &log_files) {
 TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
+	// Removes the logs even if a REQUIRE_OR_RETURN ends the test early. It is declared after app_name_guard, so it runs
+	// while user:// still points where the logs were written.
+	TestScopeExit remove_logs([] { cleanup_logs(); });
 
 	Vector<String> all_waiting_for_godot;
 
@@ -144,8 +147,6 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 		REQUIRE_OR_RETURN(err == Error::OK, "The log file opened.");
 		CHECK_EQ(log_file->get_as_text(), all_waiting_for_godot[i]);
 	}
-
-	cleanup_logs();
 }
 
 TEST_CASE("[Logger][CompositeLogger] Logs the same into multiple loggers") {

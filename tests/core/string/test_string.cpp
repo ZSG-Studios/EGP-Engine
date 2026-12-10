@@ -902,7 +902,7 @@ TEST_CASE("[String] sprintf") {
 	format = "fish %% frog";
 	args.clear();
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish % frog"));
 	///// Ints
 
@@ -911,7 +911,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 5 frog"));
 
 	// Int left padded with zeroes.
@@ -919,7 +919,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 00005 frog"));
 
 	// Int left padded with spaces.
@@ -927,7 +927,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish     5 frog"));
 
 	// Int right padded with spaces.
@@ -935,7 +935,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 5     frog"));
 
 	// Int with sign (positive).
@@ -943,7 +943,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish +5 frog"));
 
 	// Negative int.
@@ -951,7 +951,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(-5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -5 frog"));
 
 	// Negative int left padded with spaces.
@@ -959,7 +959,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(-5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish    -5 frog"));
 
 	// Negative int left padded with zeros.
@@ -967,7 +967,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(-5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -0005 frog"));
 
 	// Negative int right padded with spaces.
@@ -975,7 +975,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(-5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -5    frog"));
 
 	// Negative int right padded with zeros. (0 ignored)
@@ -985,7 +985,7 @@ TEST_CASE("[String] sprintf") {
 	ERR_PRINT_OFF; // Silence warning about 0 ignored.
 	output = format.sprintf(args, &error);
 	ERR_PRINT_ON;
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -5    frog"));
 
 	// Hex (lower)
@@ -993,7 +993,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(45);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 2d frog"));
 
 	// Hex (upper)
@@ -1001,7 +1001,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(45);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 2D frog"));
 
 	// Octal
@@ -1009,7 +1009,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 143 frog"));
 
 	// INT64_MIN
@@ -1017,7 +1017,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(INT64_MIN);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -9223372036854775808 frog"));
 
 	// INT64_MIN hex (lower)
@@ -1025,7 +1025,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(INT64_MIN);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -8000000000000000 frog"));
 
 	// INT64_MIN hex (upper)
@@ -1033,7 +1033,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(INT64_MIN);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -8000000000000000 frog"));
 
 	// INT64_MIN octal
@@ -1041,7 +1041,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(INT64_MIN);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -1000000000000000000000 frog"));
 
 	///// Reals
@@ -1051,7 +1051,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 99.990000 frog"));
 
 	// Real left-padded.
@@ -1059,7 +1059,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish   99.990000 frog"));
 
 	// Real (infinity) left-padded
@@ -1067,7 +1067,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Math::INF);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish         inf frog"));
 
 	// Real right-padded.
@@ -1075,7 +1075,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 99.990000   frog"));
 
 	// Real given int.
@@ -1083,7 +1083,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 99.000000 frog"));
 
 	// Real with sign (positive).
@@ -1091,7 +1091,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish +99.990000 frog"));
 
 	// Real with sign (negative zero).
@@ -1099,7 +1099,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(-0.0);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -0.000000 frog"));
 
 	// Real with sign (positive zero).
@@ -1107,7 +1107,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(0.0);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish +0.000000 frog"));
 
 	// Real with 1 decimal.
@@ -1115,7 +1115,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 100.0 frog"));
 
 	// Real with 12 decimals.
@@ -1123,7 +1123,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 99.990000000000 frog"));
 
 	// Real with no decimals.
@@ -1131,7 +1131,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 100 frog"));
 
 	// Negative real right padded with zeros. (0 ignored)
@@ -1141,7 +1141,7 @@ TEST_CASE("[String] sprintf") {
 	ERR_PRINT_OFF; // Silence warning about 0 ignored.
 	output = format.sprintf(args, &error);
 	ERR_PRINT_ON;
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish -99.990000  frog"));
 
 	///// Vectors
@@ -1151,7 +1151,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector2(19.99, 1.00)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.990000, 1.000000) frog"));
 
 	// Vector3
@@ -1159,7 +1159,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.990000, 1.000000, -2.050000) frog"));
 
 	// Vector4
@@ -1167,7 +1167,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector4(19.99, 1.00, -2.05, 5.5)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.990000, 1.000000, -2.050000, 5.500000) frog"));
 
 	// Vector with negative values.
@@ -1175,7 +1175,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector2(-19.99, -1.00)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (-19.990000, -1.000000) frog"));
 
 	// Vector left-padded.
@@ -1183,7 +1183,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (  19.990000,    1.000000,   -2.050000) frog"));
 
 	// Vector left-padded with inf/nan
@@ -1191,7 +1191,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector2(Math::INF, Math::NaN)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (        inf,         nan) frog"));
 
 	// Vector right-padded.
@@ -1199,7 +1199,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.990000  , 1.000000   , -2.050000  ) frog"));
 
 	// Vector left-padded with zeros.
@@ -1207,7 +1207,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (0019.990000, 0001.000000, -002.050000) frog"));
 
 	// Vector given Vector3i.
@@ -1215,7 +1215,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3i(19, 1, -2)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.000000, 1.000000, -2.000000) frog"));
 
 	// Vector with 1 decimal.
@@ -1223,7 +1223,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (20.0, 1.0, -2.0) frog"));
 
 	// Vector with 12 decimals.
@@ -1231,7 +1231,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.00, 1.00, -2.00)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (19.000000000000, 1.000000000000, -2.000000000000) frog"));
 
 	// Vector with no decimals.
@@ -1239,7 +1239,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Variant(Vector3(19.99, 1.00, -2.05)));
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish (20, 1, -2) frog"));
 
 	///// Strings
@@ -1249,7 +1249,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish cheese frog"));
 
 	// String left-padded.
@@ -1257,7 +1257,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish     cheese frog"));
 
 	// String right-padded.
@@ -1265,7 +1265,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish cheese     frog"));
 
 	///// Characters
@@ -1275,7 +1275,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("A");
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish A frog"));
 
 	// Character as int.
@@ -1283,7 +1283,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(65);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish A frog"));
 
 	///// Dynamic width
@@ -1294,8 +1294,8 @@ TEST_CASE("[String] sprintf") {
 	args.push_back(10);
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
-	REQUIRE(output == String("fish     cheese frog"));
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
+	REQUIRE_OR_RETURN(output == String("fish     cheese frog"), "The output matches.");
 
 	// Int dynamic width.
 	format = "fish %*d frog";
@@ -1303,8 +1303,8 @@ TEST_CASE("[String] sprintf") {
 	args.push_back(10);
 	args.push_back(99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
-	REQUIRE(output == String("fish         99 frog"));
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
+	REQUIRE_OR_RETURN(output == String("fish         99 frog"), "The output matches.");
 
 	// Float dynamic width.
 	format = "fish %*.*f frog";
@@ -1313,7 +1313,7 @@ TEST_CASE("[String] sprintf") {
 	args.push_back(3);
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish     99.990 frog"));
 
 	///// Argument indices.
@@ -1322,7 +1322,7 @@ TEST_CASE("[String] sprintf") {
 	args.push_back("test");
 	args.push_back(5);
 	output = format.sprintf(args, &error);
-	REQUIRE(error == false);
+	REQUIRE_OR_RETURN(error == false, "The format succeeded.");
 	CHECK(output == String("fish 5 frog test xx"));
 
 	///// Errors
@@ -1332,7 +1332,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "not enough arguments for format string");
 
 	// More arguments than formats.
@@ -1341,7 +1341,7 @@ TEST_CASE("[String] sprintf") {
 	args.push_back("hello");
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "not all arguments converted during string formatting");
 
 	// Incomplete format.
@@ -1349,7 +1349,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "incomplete format");
 
 	// Bad character in format string.
@@ -1357,7 +1357,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("cheese");
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "unsupported format character");
 
 	// Too many decimals.
@@ -1365,7 +1365,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "too many decimal points in format");
 
 	// * not a number or vector.
@@ -1374,7 +1374,7 @@ TEST_CASE("[String] sprintf") {
 	args.push_back("cheese");
 	args.push_back(99.99);
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "* wants number or vector");
 
 	// Character too long.
@@ -1382,7 +1382,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back("sc");
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "%c requires number or single-character string");
 
 	// Character bad type.
@@ -1390,7 +1390,7 @@ TEST_CASE("[String] sprintf") {
 	args.clear();
 	args.push_back(Array());
 	output = format.sprintf(args, &error);
-	REQUIRE(error);
+	REQUIRE_OR_RETURN(error, "The format reported the error.");
 	CHECK(output == "%c requires number or single-character string");
 }
 

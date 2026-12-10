@@ -218,15 +218,16 @@ TEST_CASE("[StreamPeerTCP] Basics") {
 	spt.instantiate();
 	NetSocket::Address peer_ip = NetSocket::Address(IPAddress("127.0.1.1"), 5678);
 	spt->accept_socket(ns, peer_ip);
-	REQUIRE(ns->blocking_enabled == false);
+	REQUIRE_OR_RETURN(ns->blocking_enabled == false, "accept_socket() turned blocking off.");
 
 	SUBCASE("Invalid port numbers returns an Error") {
+		TestErrorPrintGuard error_print_guard;
 		ERR_PRINT_OFF;
 		Error negative_ret = spt->bind(-901, IPAddress("127.0.2.1"));
-		REQUIRE(negative_ret != OK);
+		REQUIRE_OR_RETURN(negative_ret != OK, "bind() rejected the port.");
 
 		Error too_high_ret = spt->bind(70000, IPAddress("127.0.3.1"));
-		REQUIRE(too_high_ret != OK);
+		REQUIRE_OR_RETURN(too_high_ret != OK, "bind() rejected the port.");
 		ERR_PRINT_ON;
 	}
 
@@ -234,15 +235,15 @@ TEST_CASE("[StreamPeerTCP] Basics") {
 		int bind_port = 7890;
 		IPAddress bind_ip = IPAddress("127.0.4.1");
 		Error bind_ret = spt->bind(bind_port, bind_ip);
-		REQUIRE(bind_ret == OK);
-		REQUIRE(ns->is_open() == true);
-		REQUIRE(ns->host_addr.ip() == bind_ip);
-		REQUIRE(ns->host_addr.port() == bind_port);
+		REQUIRE_OR_RETURN(bind_ret == OK, "bind() succeeded.");
+		REQUIRE_OR_RETURN(ns->is_open() == true, "The socket is open.");
+		REQUIRE_OR_RETURN(ns->host_addr.ip() == bind_ip, "The socket is bound to the address.");
+		REQUIRE_OR_RETURN(ns->host_addr.port() == bind_port, "The socket is bound to the port.");
 	}
 
 	SUBCASE("Invoking disconnect_from_host closes NetSocket") {
 		spt->disconnect_from_host();
-		REQUIRE(ns->is_open() == false);
+		REQUIRE_OR_RETURN(ns->is_open() == false, "The socket is closed.");
 	}
 }
 
@@ -257,22 +258,22 @@ TEST_CASE("[StreamPeerTCP] Poll") {
 	IPAddress bind_ip = IPAddress("127.0.0.1");
 	int bind_port = 9043;
 	Error bind_ret = spt->bind(bind_port, bind_ip);
-	REQUIRE(bind_ret == OK);
+	REQUIRE_OR_RETURN(bind_ret == OK, "bind() succeeded.");
 	ns->_set_available_bytes(100);
 
 	SUBCASE("Unconnected status causes connect_to_host") {
 		Error poll_ret = spt->poll();
-		REQUIRE(poll_ret == OK);
-		REQUIRE(spt->get_status() == StreamPeerTCP::STATUS_CONNECTED);
-		REQUIRE(ns->is_open() == true);
+		REQUIRE_OR_RETURN(poll_ret == OK, "poll() succeeded.");
+		REQUIRE_OR_RETURN(spt->get_status() == StreamPeerTCP::STATUS_CONNECTED, "The stream is connected.");
+		REQUIRE_OR_RETURN(ns->is_open() == true, "The socket is open.");
 	}
 
 	SUBCASE("FIN causes disconnect_from_host") {
 		// This is the condition for FIN.
 		ns->_set_available_bytes(0);
 		Error fin_ret = spt->poll();
-		REQUIRE(fin_ret == OK);
-		REQUIRE(ns->is_open() == false);
+		REQUIRE_OR_RETURN(fin_ret == OK, "poll() succeeded.");
+		REQUIRE_OR_RETURN(ns->is_open() == false, "The socket is closed.");
 	}
 }
 
@@ -287,14 +288,14 @@ TEST_CASE("[StreamPeerTCP] Data") {
 	IPAddress bind_ip = IPAddress("127.0.0.1");
 	int bind_port = 2039;
 	Error bind_ret = spt->bind(bind_port, bind_ip);
-	REQUIRE(bind_ret == OK);
+	REQUIRE_OR_RETURN(bind_ret == OK, "bind() succeeded.");
 
 	SUBCASE("Invoking put_data on an ascii-encoded stream") {
 		const String expected = "hello, world";
 		Vector<uint8_t> send_data;
 		send_data.resize_initialized(expected.length());
 		ns->_set_send_data(send_data.ptrw());
-		REQUIRE_EQ(spt->put_data(expected.to_ascii_buffer().ptrw(), expected.length()), Error::OK);
+		REQUIRE_OR_RETURN(spt->put_data(expected.to_ascii_buffer().ptrw(), expected.length()) == Error::OK, "put_data() succeeded.");
 		CHECK_EQ(send_data, expected.to_ascii_buffer());
 	}
 
@@ -304,7 +305,7 @@ TEST_CASE("[StreamPeerTCP] Data") {
 		ns->_set_recv_data(recv_data.ptrw());
 		Vector<uint8_t> in_data;
 		in_data.resize(expected.length());
-		REQUIRE_EQ(spt->get_data(in_data.ptrw(), expected.length()), Error::OK);
+		REQUIRE_OR_RETURN(spt->get_data(in_data.ptrw(), expected.length()) == Error::OK, "get_data() succeeded.");
 		CHECK_EQ(in_data, expected.to_ascii_buffer());
 	}
 }

@@ -305,21 +305,21 @@ TEST_CASE("[Array] pop_at()") {
 
 	Array arr = { 2, 4, 6, 8, 10 };
 
-	REQUIRE(int(arr.pop_at(2)) == 6);
+	REQUIRE_OR_RETURN(int(arr.pop_at(2)) == 6, "pop_at() returned the expected element.");
 	REQUIRE_OR_RETURN(arr.size() == 4, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
 	CHECK(int(arr[2]) == 8);
 	CHECK(int(arr[3]) == 10);
 
-	REQUIRE(int(arr.pop_at(2)) == 8);
+	REQUIRE_OR_RETURN(int(arr.pop_at(2)) == 8, "pop_at() returned the expected element.");
 	REQUIRE_OR_RETURN(arr.size() == 3, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
 	CHECK(int(arr[2]) == 10);
 
 	// Negative index.
-	REQUIRE(int(arr.pop_at(-1)) == 10);
+	REQUIRE_OR_RETURN(int(arr.pop_at(-1)) == 10, "pop_at() returned the expected element.");
 	REQUIRE_OR_RETURN(arr.size() == 2, "The array has the expected size.");
 	CHECK(int(arr[0]) == 2);
 	CHECK(int(arr[1]) == 4);
@@ -329,19 +329,19 @@ TEST_CASE("[Array] pop_at()") {
 	ERR_PRINT_OFF;
 	const Variant ret = arr.pop_at(-15);
 	ERR_PRINT_ON;
-	REQUIRE(ret.is_null());
+	REQUIRE_OR_RETURN(ret.is_null(), "pop_at() returned nothing.");
 	CHECK(ed.has_error);
 
-	REQUIRE(int(arr.pop_at(0)) == 2);
+	REQUIRE_OR_RETURN(int(arr.pop_at(0)) == 2, "pop_at() returned the expected element.");
 	REQUIRE_OR_RETURN(arr.size() == 1, "The array has the expected size.");
 	CHECK(int(arr[0]) == 4);
 
-	REQUIRE(int(arr.pop_at(0)) == 4);
-	REQUIRE(arr.is_empty());
+	REQUIRE_OR_RETURN(int(arr.pop_at(0)) == 4, "pop_at() returned the expected element.");
+	REQUIRE_OR_RETURN(arr.is_empty(), "The array is empty.");
 
 	// Pop from empty array.
 	ed.clear();
-	REQUIRE(arr.pop_at(24).is_null());
+	REQUIRE_OR_RETURN(arr.pop_at(24).is_null(), "pop_at() returned nothing.");
 	CHECK_FALSE(ed.has_error);
 }
 

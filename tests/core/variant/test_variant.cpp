@@ -2457,11 +2457,11 @@ TEST_CASE("[Variant] Operator NOT") {
 		Callable::CallError err;
 		Variant::construct((Variant::Type)i, value, nullptr, 0, err);
 
-		REQUIRE_EQ(err.error, Callable::CallError::CALL_OK);
+		REQUIRE_OR_RETURN(err.error == Callable::CallError::CALL_OK, "The operator call succeeded.");
 
 		Variant result = Variant::evaluate(Variant::OP_NOT, value, Variant());
 
-		REQUIRE_EQ(result.get_type(), Variant::BOOL);
+		REQUIRE_OR_RETURN(result.get_type() == Variant::BOOL, "The result is a bool.");
 		CHECK_EQ(!value.booleanize(), result.operator bool());
 	}
 }

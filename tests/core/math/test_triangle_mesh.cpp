@@ -62,7 +62,7 @@ TEST_CASE("[SceneTree][TriangleMesh] BVH creation and intersection") {
 		CHECK(point.is_equal_approx(Vector3(0.0, 0.5, 0.0)));
 		CHECK(normal.is_equal_approx(Vector3(0.0, 1.0, 0.0)));
 		CHECK(surf_index == nullptr);
-		REQUIRE(face_index != -1);
+		REQUIRE_OR_RETURN(face_index != -1, "The ray hit a face.");
 		CHECK(face_index == 8);
 	}
 
@@ -77,7 +77,7 @@ TEST_CASE("[SceneTree][TriangleMesh] BVH creation and intersection") {
 		CHECK(point.is_equal_approx(Vector3(0.0, 0.5, 0.0)));
 		CHECK(normal.is_equal_approx(Vector3(0.0, 1.0, 0.0)));
 		CHECK(surf_index == nullptr);
-		REQUIRE(face_index != -1);
+		REQUIRE_OR_RETURN(face_index != -1, "The ray hit a face.");
 		CHECK(face_index == 8);
 	}
 }

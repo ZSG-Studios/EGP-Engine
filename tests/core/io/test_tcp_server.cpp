@@ -58,8 +58,8 @@ Ref<TCPServer> create_server(const IPAddress &p_address, int p_port) {
 	Ref<TCPServer> server;
 	server.instantiate();
 
-	REQUIRE_EQ(server->listen(PORT, LOCALHOST), Error::OK);
-	REQUIRE(server->is_listening());
+	REQUIRE_OR_RETURN_VALUE(server->listen(PORT, LOCALHOST) == Error::OK, "The server is listening.", Ref<TCPServer>());
+	REQUIRE_OR_RETURN_VALUE(server->is_listening(), "The server is listening.", Ref<TCPServer>());
 	CHECK_FALSE(server->is_connection_available());
 
 	return server;
@@ -69,7 +69,7 @@ Ref<StreamPeerTCP> create_client(const IPAddress &p_address, int p_port) {
 	Ref<StreamPeerTCP> client;
 	client.instantiate();
 
-	REQUIRE_EQ(client->connect_to_host(LOCALHOST, PORT), Error::OK);
+	REQUIRE_OR_RETURN_VALUE(client->connect_to_host(LOCALHOST, PORT) == Error::OK, "The client started connecting.", Ref<StreamPeerTCP>());
 	CHECK_EQ(client->get_connected_host(), LOCALHOST);
 	CHECK_EQ(client->get_connected_port(), PORT);
 	CHECK_EQ(client->get_status(), StreamPeerTCP::STATUS_CONNECTING);
@@ -82,7 +82,7 @@ Ref<StreamPeerTCP> accept_connection(Ref<TCPServer> &p_server) {
 		return p_server->is_connection_available();
 	});
 
-	REQUIRE(p_server->is_connection_available());
+	REQUIRE_OR_RETURN_VALUE(p_server->is_connection_available(), "A connection is available.", Ref<StreamPeerTCP>());
 	Ref<StreamPeerTCP> client_from_server = p_server->take_connection();
 	REQUIRE_OR_RETURN_VALUE(client_from_server.is_valid(), "The server handed over the connection.", Ref<StreamPeerTCP>());
 	CHECK_EQ(client_from_server->get_connected_host(), LOCALHOST);
@@ -101,8 +101,11 @@ TEST_CASE("[TCPServer] Instantiation") {
 
 TEST_CASE("[TCPServer] Accept a connection and receive/send data") {
 	Ref<TCPServer> server = create_server(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(server.is_valid(), "The server is listening.");
 	Ref<StreamPeerTCP> client = create_client(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(client.is_valid(), "The client started connecting.");
 	Ref<StreamPeerTCP> client_from_server = accept_connection(server);
+	REQUIRE_OR_RETURN(client_from_server.is_valid(), "The server accepted the connection.");
 
 	wait_for_condition([&]() {
 		return client->poll() != Error::OK || client->get_status() == StreamPeerTCP::STATUS_CONNECTED;
@@ -127,15 +130,20 @@ TEST_CASE("[TCPServer] Accept a connection and receive/send data") {
 
 TEST_CASE("[TCPServer] Handle multiple clients at the same time") {
 	Ref<TCPServer> server = create_server(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(server.is_valid(), "The server is listening.");
 
 	Vector<Ref<StreamPeerTCP>> clients;
 	for (int i = 0; i < 5; i++) {
-		clients.push_back(create_client(LOCALHOST, PORT));
+		Ref<StreamPeerTCP> client = create_client(LOCALHOST, PORT);
+		REQUIRE_OR_RETURN(client.is_valid(), "The client started connecting.");
+		clients.push_back(client);
 	}
 
 	Vector<Ref<StreamPeerTCP>> clients_from_server;
 	for (int i = 0; i < clients.size(); i++) {
-		clients_from_server.push_back(accept_connection(server));
+		Ref<StreamPeerTCP> client_from_server = accept_connection(server);
+		REQUIRE_OR_RETURN(client_from_server.is_valid(), "The server accepted the connection.");
+		clients_from_server.push_back(client_from_server);
 	}
 
 	wait_for_condition([&]() {
@@ -156,7 +164,7 @@ TEST_CASE("[TCPServer] Handle multiple clients at the same time") {
 	});
 
 	for (Ref<StreamPeerTCP> &c : clients) {
-		REQUIRE_EQ(c->get_status(), StreamPeerTCP::STATUS_CONNECTED);
+		REQUIRE_OR_RETURN(c->get_status() == StreamPeerTCP::STATUS_CONNECTED, "Every client is connected.");
 	}
 
 	// Sending data from each client to server.
@@ -174,8 +182,11 @@ TEST_CASE("[TCPServer] Handle multiple clients at the same time") {
 
 TEST_CASE("[TCPServer] When stopped shouldn't accept new connections") {
 	Ref<TCPServer> server = create_server(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(server.is_valid(), "The server is listening.");
 	Ref<StreamPeerTCP> client = create_client(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(client.is_valid(), "The client started connecting.");
 	Ref<StreamPeerTCP> client_from_server = accept_connection(server);
+	REQUIRE_OR_RETURN(client_from_server.is_valid(), "The server accepted the connection.");
 
 	wait_for_condition([&]() {
 		return client->poll() != Error::OK || client->get_status() == StreamPeerTCP::STATUS_CONNECTED;
@@ -200,6 +211,7 @@ TEST_CASE("[TCPServer] When stopped shouldn't accept new connections") {
 		ProjectSettings::get_singleton()->set_setting("network/limits/tcp/connect_timeout_seconds", 1);
 		new_client = create_client(LOCALHOST, PORT);
 	}
+	REQUIRE_OR_RETURN(new_client.is_valid(), "The client started connecting.");
 
 	CHECK_FALSE(server->is_connection_available());
 
@@ -216,8 +228,11 @@ TEST_CASE("[TCPServer] When stopped shouldn't accept new connections") {
 
 TEST_CASE("[TCPServer] Should disconnect client") {
 	Ref<TCPServer> server = create_server(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(server.is_valid(), "The server is listening.");
 	Ref<StreamPeerTCP> client = create_client(LOCALHOST, PORT);
+	REQUIRE_OR_RETURN(client.is_valid(), "The client started connecting.");
 	Ref<StreamPeerTCP> client_from_server = accept_connection(server);
+	REQUIRE_OR_RETURN(client_from_server.is_valid(), "The server accepted the connection.");
 
 	wait_for_condition([&]() {
 		return client->poll() != Error::OK || client->get_status() == StreamPeerTCP::STATUS_CONNECTED;

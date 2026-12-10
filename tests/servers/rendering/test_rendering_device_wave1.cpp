@@ -134,12 +134,14 @@ void run_buffer_regression() {
 		Vector<uint8_t> expected = pattern(size, 7);
 		RID buffer = scope.device->storage_buffer_create(size, expected);
 		REQUIRE_OR_RETURN(buffer.is_valid(), "The buffer was created.");
+		// Frees the buffer before scope destroys the device, also when a REQUIRE_OR_RETURN below ends the case.
+		TestScopeExit free_buffer([&scope, buffer] { scope.device->free_rid(buffer); });
 		const uint32_t flushes_before = harness.internal_flush_count(scope.device);
 		CHECK(scope.device->buffer_get_data_async(buffer, callable_mp(&first, &Capture::receive)) == OK);
 		// Queue another request before draining; prior occupied staging capacity
 		// must not corrupt either callback's accumulator.
 		CHECK(scope.device->buffer_get_data_async(buffer, callable_mp(&second, &Capture::receive)) == OK);
-		REQUIRE(harness.drain(scope.device));
+		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(first.calls == 1);
 		CHECK(second.calls == 1);
 		if (size > 1024 * 1024) {
@@ -147,10 +149,9 @@ void run_buffer_regression() {
 		}
 		check_bytes(first.bytes, expected);
 		check_bytes(second.bytes, expected);
-		REQUIRE(harness.drain(scope.device));
+		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(first.calls == 1);
 		CHECK(second.calls == 1);
-		scope.device->free_rid(buffer);
 	}
 }
 
@@ -181,19 +182,20 @@ void run_texture_regression() {
 		layers.push_back(expected);
 		RID texture = scope.device->texture_create(format, RenderingDevice::TextureView(), layers);
 		REQUIRE_OR_RETURN(texture.is_valid(), "The texture was created.");
+		// Frees the texture before scope destroys the device, also when a REQUIRE_OR_RETURN below ends the case.
+		TestScopeExit free_texture([&scope, texture] { scope.device->free_rid(texture); });
 		Vector<uint8_t> synchronous = scope.device->texture_get_data(texture, 0);
-		REQUIRE(synchronous == expected);
+		REQUIRE_OR_RETURN(synchronous == expected, "The synchronous read matches.");
 		const uint32_t flushes_before = harness.internal_flush_count(scope.device);
 		CHECK(scope.device->texture_get_data_async(texture, 0, callable_mp(&capture, &Capture::receive)) == OK);
-		REQUIRE(harness.drain(scope.device));
+		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(capture.calls == 1);
 		if (bytes > 1024 * 1024) {
 			CHECK(harness.internal_flush_count(scope.device) > flushes_before);
 		}
 		check_bytes(capture.bytes, expected);
-		REQUIRE(harness.drain(scope.device));
+		REQUIRE_OR_RETURN(harness.drain(scope.device), "The device drained its pending work.");
 		CHECK(capture.calls == 1);
-		scope.device->free_rid(texture);
 	}
 }
 
