@@ -987,7 +987,7 @@ void SplitContainer::_resort() {
 
 	// Update dragger positions.
 	const int dragger_ctrl_size = MAX(sep, theme_cache.minimum_grab_thickness);
-	const float split_bar_offset = (dragger_ctrl_size - sep) * 0.5f;
+	const float split_bar_offset = static_cast<float>((dragger_ctrl_size - sep) * 0.5);
 
 	ERR_FAIL_COND(dragging_area_controls.size() != dragger_positions.size());
 	for (int i = 0; i < (int)dragger_positions.size(); i++) {

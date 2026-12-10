@@ -275,16 +275,16 @@ void FlowContainer::_resort() {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_END) {
 							alignment_ofs = static_cast<int>(line_data.stretch_avail - prior_stretch_avail);
 						} else if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_CENTER) {
-							alignment_ofs = static_cast<int>((line_data.stretch_avail - prior_stretch_avail) * 0.5f);
+							alignment_ofs = static_cast<int>((line_data.stretch_avail - prior_stretch_avail) * 0.5);
 						}
 					}
 				} break;
 				case ALIGNMENT_CENTER: {
 					if (last_wrap_alignment != LAST_WRAP_ALIGNMENT_INHERIT && last_wrap_alignment != LAST_WRAP_ALIGNMENT_CENTER && is_not_first_line_and_not_filled) {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_END) {
-							alignment_ofs = static_cast<int>(line_data.stretch_avail - (prior_stretch_avail * 0.5f));
+							alignment_ofs = static_cast<int>(line_data.stretch_avail - (prior_stretch_avail * 0.5));
 						} else { // Is LAST_WRAP_ALIGNMENT_BEGIN
-							alignment_ofs = static_cast<int>(prior_stretch_avail * 0.5f);
+							alignment_ofs = static_cast<int>(prior_stretch_avail * 0.5);
 						}
 					} else {
 						alignment_ofs = static_cast<int>(line_data.stretch_avail * 0.5);
@@ -295,7 +295,7 @@ void FlowContainer::_resort() {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_BEGIN) {
 							alignment_ofs = static_cast<int>(prior_stretch_avail);
 						} else { // Is LAST_WRAP_ALIGNMENT_CENTER
-							alignment_ofs = static_cast<int>(prior_stretch_avail + (line_data.stretch_avail - prior_stretch_avail) * 0.5f);
+							alignment_ofs = static_cast<int>(prior_stretch_avail + (line_data.stretch_avail - prior_stretch_avail) * 0.5);
 						}
 					} else {
 						alignment_ofs = line_data.stretch_avail;

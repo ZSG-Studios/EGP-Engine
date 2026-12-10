@@ -326,10 +326,10 @@ void FoldableContainer::_notification(int p_what) {
 
 			int title_style_ofs = static_cast<int>((title_position == POSITION_TOP) ? title_style->get_margin(SIDE_TOP) : title_style->get_margin(SIDE_BOTTOM));
 			Point2 title_text_pos(title_style->get_margin(SIDE_LEFT), static_cast<real_t>(title_style_ofs));
-			title_text_pos.y += MAX((title_minimum_size.height - title_ms.height - text_buf->get_size().height) * real_t(0.5), real_t(0));
+			title_text_pos.y = static_cast<real_t>(title_text_pos.y + MAX((title_minimum_size.height - title_ms.height - text_buf->get_size().height) * 0.5, 0));
 
 			title_text_width = static_cast<int>(title_text_width - (icon_size.width + h_separation + title_controls_width));
-			Point2 icon_pos(0, MAX((title_minimum_size.height - title_ms.height - icon_size.height) * real_t(0.5), real_t(0)) + title_style_ofs);
+			Point2 icon_pos(0, static_cast<real_t>(MAX((title_minimum_size.height - title_ms.height - icon_size.height) * 0.5, 0) + title_style_ofs));
 
 			bool rtl = is_layout_rtl();
 			if (rtl) {
@@ -383,11 +383,11 @@ void FoldableContainer::_notification(int p_what) {
 					offset = size.x - title_style->get_margin(SIDE_RIGHT) - offset;
 				}
 
-				real_t v_center = title_minimum_size.y * real_t(0.5);
+				real_t v_center = static_cast<real_t>(title_minimum_size.y * 0.5);
 				if (title_position == POSITION_BOTTOM) {
-					v_center = size.y - v_center + (title_style->get_margin(SIDE_BOTTOM) - title_style->get_margin(SIDE_TOP)) * real_t(0.5);
+					v_center = static_cast<real_t>(size.y - v_center + (title_style->get_margin(SIDE_BOTTOM) - title_style->get_margin(SIDE_TOP)) * 0.5);
 				} else {
-					v_center += (title_style->get_margin(SIDE_TOP) - title_style->get_margin(SIDE_BOTTOM)) * real_t(0.5);
+					v_center = static_cast<real_t>(v_center + (title_style->get_margin(SIDE_TOP) - title_style->get_margin(SIDE_BOTTOM)) * 0.5);
 				}
 
 				for (uint32_t i = 0; i < title_count; i++) {
@@ -397,7 +397,7 @@ void FoldableContainer::_notification(int p_what) {
 					}
 					Rect2 rect(Vector2(), control->get_bound_minimum_size());
 					rect.position.x = offset;
-					rect.position.y = v_center - rect.size.y * real_t(0.5);
+					rect.position.y = static_cast<real_t>(v_center - rect.size.y * 0.5);
 					fit_child_in_rect(control, rect);
 
 					offset += rect.size.x + h_separation;
