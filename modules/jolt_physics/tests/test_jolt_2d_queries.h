@@ -516,6 +516,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 
 	SUBCASE("Moving down onto the platform collides") {
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 50)));
+		// A kinematic body's new transform waits for the next step, as GodotBody2D's new_transform does
+		// (godot_body_2d.cpp:304-312 before 858acc2f0).
+		scope.step();
 
 		PS2DT::MotionResult result;
 		REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 80), result), "The motion test reported no collision.");
@@ -527,6 +530,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 	SUBCASE("An overlap deeper than the valid depth passes through") {
 		// 3 px into the top, more than the motion margin.
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 88)));
+		scope.step(); // The new transform waits for the step, as above.
 
 		PS2DT::MotionResult result;
 		CHECK_FALSE(scope.test_motion(body, Vector2(0, 10), result));
@@ -545,10 +549,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 
 		// 3 px into the top of the platform where it is now.
 		const real_t top = scope.get_transform(platform).get_origin().y - real_t(5.0);
-		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, top - real_t(7.0))));
-
+		// Tested from there directly: a step to move the body would move the platform on too.
+		const PS2DT::MotionParameters parameters(Transform2D(real_t(0.0), Vector2(0, top - real_t(7.0))), Vector2(0, 10));
 		PS2DT::MotionResult result;
-		REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 10), result), "The motion test reported no collision.");
+		REQUIRE_OR_RETURN(scope.server->body_test_motion(body, parameters, &result), "The motion test reported no collision.");
 		CHECK(result.collider == platform);
 	}
 }

@@ -591,6 +591,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 	SUBCASE("A cast onto the seam between two shapes of one body") {
 		// Both shapes are candidates with the same RID; the body must not exclude itself.
 		const RID half = scope.box(Vector3(1, 1, 3));
+		scope.server->shape_set_margin(half, 0); // Upstream Jolt rounds box edges by the margin; a sharp box keeps the seam flat.
 		const RID body = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), half);
 		scope.server->body_set_shape_transform(body, 0, Transform3D(Basis(), Vector3(0, -1, 0)));
 		scope.server->body_add_shape(body, half, Transform3D(Basis(), Vector3(0, 1, 0)));
@@ -609,6 +610,28 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 		const Array all = state->call("cast_shape_all", query, 4);
 		REQUIRE_OR_RETURN(all.size() == 1, "cast_shape_all returned the wrong number of hits.");
 		CHECK(RID(Dictionary(all[0])["rid"]) == body);
+	}
+
+	SUBCASE("A cast onto the seam between two rounded boxes of one body, as in upstream Jolt") {
+		// Upstream Godot's Jolt module rounds a box's edges: JoltBoxShape3D::_build (jolt_box_shape_3d.cpp:40) sets the
+		// convex radius to MIN(margin, min_half_extent * collision_margin_fraction), 0.04 m with the default Shape3D margin.
+		// The two rounded edges leave a notch at the seam, which the sphere sinks into, so the normal tilts. These are the
+		// values measured in round F1 (Linux and Windows alike); a change in upstream's rounding shows here.
+		const RID half = scope.box(Vector3(1, 1, 3));
+		const RID body = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), half);
+		scope.server->body_set_shape_transform(body, 0, Transform3D(Basis(), Vector3(0, -1, 0)));
+		scope.server->body_add_shape(body, half, Transform3D(Basis(), Vector3(0, 1, 0)));
+		scope.step();
+
+		query->set_shape_rid(scope.sphere(real_t(0.5)));
+		query->set_motion(Vector3(30, 0, 0));
+
+		const Dictionary hit = state->call("cast_shape", query);
+		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
+		CAPTURE(hit);
+		CHECK(RID(hit["rid"]) == body);
+		CHECK(is_near(Vector3(hit["destination"]).x, real_t(8.4998), real_t(1.0e-3)));
+		CHECK(is_near(Vector3(hit["normal"]), Vector3(real_t(-0.997252), real_t(-0.074088), 0), real_t(1.0e-3)));
 	}
 
 	SUBCASE("More than one batch of candidates where the cast stops") {

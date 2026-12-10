@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "../2d/jolt_physics_server_2d.h"
 #include "../spaces/jolt_job_system.h"
 #include "test_jolt_2d_helpers.h"
 
@@ -89,6 +90,34 @@ TEST_CASE("[Modules][JoltPhysics2D] A collision exception added twice is one exc
 	exceptions.clear();
 	scope.server->body_get_collision_exceptions(keeper, &exceptions);
 	CHECK(exceptions.is_empty());
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Adding or removing a collision exception wakes a sleeping body") {
+	// GodotPhysicsServer2D::body_add_collision_exception and body_remove_collision_exception (godot_physics_server_2d.cpp
+	// :906-919 before 858acc2f0) both call GodotBody2D::wakeup on the body (godot_body_2d.h:289-294), which wakes a rigid
+	// body in a space.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.circle(real_t(10.0)));
+	const RID other = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(100, 0)), scope.circle(real_t(10.0)));
+
+	const auto asleep = [&]() {
+		return static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING));
+	};
+
+	// No gravity: the still body falls asleep after Godot's default 0.5 s.
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep.");
+
+	scope.server->body_add_collision_exception(body, other);
+	CHECK_FALSE(asleep());
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep again.");
+
+	scope.server->body_remove_collision_exception(body, other);
+	CHECK_FALSE(asleep());
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] Freeing a space before its bodies and joints leaves them usable") {
@@ -232,12 +261,17 @@ inline int count_at(ServerScope &p_scope, const Vector2 &p_point, RID &r_first) 
 TEST_CASE("[Modules][JoltPhysics2D] Two servers alive at once keep their spaces, queries and shapes apart") {
 	// Each space and object uses the server that made it (5643112aa), and either server can be destroyed first
 	// (9b155ec3f). A's body falls down and B's up, so a mix-up shows in where each one goes.
+	// scope.server is a PhysicsServer2DWrapMT; the script singleton holds the JoltPhysicsServer2D inside it. The C++
+	// singleton is the newest Jolt server, so each one is read right after its scope is made.
 	OwnedScope owned_a;
+	JoltPhysicsServer2D *const a_jolt = JoltPhysicsServer2D::get_singleton();
 	OwnedScope owned_b;
+	JoltPhysicsServer2D *const b_jolt = JoltPhysicsServer2D::get_singleton();
 	ServerScope &a = *owned_a.scope;
 	ServerScope &b = *owned_b.scope;
 	REQUIRE_OR_RETURN(a.server != nullptr && b.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	REQUIRE_OR_RETURN(a.server != b.server, "The two scopes share one server.");
+	REQUIRE_OR_RETURN(a_jolt != nullptr && b_jolt != nullptr && a_jolt != b_jolt, "The two scopes do not have two Jolt servers.");
 
 	a.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 	b.set_default_area(Vector2(0, -1), real_t(980.0), real_t(0.0), real_t(0.0));
@@ -306,8 +340,8 @@ TEST_CASE("[Modules][JoltPhysics2D] Two servers alive at once keep their spaces,
 	constexpr const char *SCRIPT_SINGLETON = "JoltPhysicsServer2D";
 	REQUIRE_OR_RETURN(engine->has_singleton(SCRIPT_SINGLETON), "No Jolt Physics 2D script singleton is registered.");
 	Object *const holder = engine->get_singleton_object(SCRIPT_SINGLETON);
-	const bool a_holds = holder == a.server;
-	CHECK(holder != b.server);
+	const bool a_holds = holder == a_jolt;
+	CHECK(holder != b_jolt);
 
 	SUBCASE("B destroyed first, then A steps and frees its objects") {
 		owned_b.end();
@@ -316,10 +350,9 @@ TEST_CASE("[Modules][JoltPhysics2D] Two servers alive at once keep their spaces,
 		CHECK(a.get_transform(body_a).get_origin().y > a_grown.y);
 	}
 	SUBCASE("A destroyed first, then B steps and frees its objects") {
-		Object *const survivor = b.server;
 		owned_a.end();
 		// Handed to B if A held it; an older server keeps it.
-		CHECK(engine->get_singleton_object(SCRIPT_SINGLETON) == (a_holds ? survivor : holder));
+		CHECK(engine->get_singleton_object(SCRIPT_SINGLETON) == (a_holds ? b_jolt : holder));
 		b.step(5);
 		CHECK(b.get_transform(body_b).get_origin().y < b_after.y);
 	}

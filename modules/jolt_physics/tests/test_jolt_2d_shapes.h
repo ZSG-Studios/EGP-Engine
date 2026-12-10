@@ -556,11 +556,15 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 		CHECK(collide(scope, ray, Transform2D().scaled(Vector2(1, 3)), box, box_transform).hit);
 	}
 }
+
 TEST_CASE("[Modules][JoltPhysics2D] Shape bounds are Godot's broad-phase bounds") {
 	// GodotCollisionObject2D::_update_shapes maps GodotShape2D::get_aabb() through body * shape transform.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
-	const JoltPhysicsServer2D *server = static_cast<const JoltPhysicsServer2D *>(scope.server);
+	// scope.server is the PhysicsServer2DWrapMT around the Jolt server; the C++ singleton is the newest Jolt server, this
+	// scope's.
+	const JoltPhysicsServer2D *server = JoltPhysicsServer2D::get_singleton();
+	REQUIRE_OR_RETURN(server != nullptr, "The Jolt Physics 2D server has no C++ singleton.");
 
 	SUBCASE("A rectangle under a rotation of 45 degrees") {
 		const JoltShape2D *box = server->get_shape(scope.rectangle(Vector2(10, 10)));

@@ -879,8 +879,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	const Vector2 asleep_position = scope.get_transform(body).get_origin();
 
 	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(1000, 0)));
-	scope.step(2);
 	REQUIRE_OR_RETURN(!static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)), "The body should be awake.");
+	// GodotBody2D::sleep_test keeps still_time on a wake (godot_body_2d.cpp:703-719 before 858acc2f0), so the still body
+	// is asleep again by the next step; the restore must still put back its old place.
+	scope.step(2);
+	CHECK(is_near(scope.get_transform(body).get_origin(), Vector2(1000, 0)));
 
 	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));

@@ -305,10 +305,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 }
 
 // How far an anchor sliding at `p_speed` towards a groove end `p_distance` away travels in `p_steps` steps under
-// GodotGrooveJoint2D. The groove limits the anchor only from the step after the one that takes it past the end, so it
-// overshoots by up to one step's travel. The next step's bias velocity, bias * overshoot / dt, sends it back, and the
-// anchor keeps that speed: at an end the groove's impulse can push the anchor back but not pull it, and inside the
-// groove nothing acts along it. Returns the furthest and the final distance travelled.
+// GodotGrooveJoint2D (godot_joints_2d.cpp:385-439 for setup and :453-471 for solve, before 858acc2f0 removed it). The
+// groove limits the anchor only from the step after the one that takes it past the end, so it overshoots by up to one
+// step's travel. The next step's bias velocity, bias * overshoot / dt, sends it back, and the anchor keeps that speed:
+// at an end the groove's impulse can push the anchor back but not pull it, and inside the groove nothing acts along it.
+// Returns the furthest and the final distance travelled.
 struct GrooveSlide {
 	real_t furthest = real_t(0.0);
 	real_t end = real_t(0.0);
@@ -326,7 +327,7 @@ inline GrooveSlide godot_groove_slide(real_t p_distance, real_t p_speed, real_t 
 	return { static_cast<real_t>(furthest), static_cast<real_t>(furthest - static_cast<double>(p_bias) * overshoot * (p_steps - hit_step)) };
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J3 A groove keeps B's anchor on the segment, clamps at its ends and lets B rotate") {
+TEST_CASE("[Modules][JoltPhysics2D] T-J3 A groove keeps B's anchor on the segment, lets it overshoot an end by a step and slide back, and lets B rotate") {
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const real_t bias = scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS);
@@ -462,7 +463,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J4 A damped spring oscillates with the ana
 	CHECK(damped_amplitude < 0.5 * undamped_amplitude);
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptions, kept across a re-make and restored on free") {
+TEST_CASE("[Modules][JoltPhysics2D] T-J5 Only joint_disable_collisions_between_bodies adds or removes a joint's exceptions, as in Godot") {
+	// GodotPhysicsServer2D (godot_physics_server_2d.cpp before 858acc2f0): joint_make_* only copies the joint's flag
+	// (godot_joints_2d.cpp:58-64), ~GodotJoint2D only removes the constraint (godot_joints_2d.h:65-71), and
+	// joint_disable_collisions_between_bodies (:1080-1097) calls body_add or body_remove_collision_exception on both
+	// bodies of a two-body joint, every time. A body's exceptions are one set (godot_body_2d.h:100, 199-200), with no
+	// memory of who added them. Godot's Joint2D node calls joint_disable_collisions_between_bodies itself.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
@@ -470,12 +476,16 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(30, 0)), real_t(1.0), real_t(1.0));
 	PhysicsServer2D *server = scope.server;
 
-	SUBCASE("Both ways, toggled, kept across a re-make, and removed on free") {
+	SUBCASE("Making, re-making and freeing a joint leave the exceptions; the call adds and removes them both ways") {
 		JointScope joint(server);
 		server->joint_make_pin(joint.rid, Vector2(15, 0), body_a, body_b);
 
-		// Godot's default for a joint is to disable collisions between its bodies.
+		// The flag defaults to true, but on its own it adds nothing.
 		CHECK(server->joint_is_disabled_collisions_between_bodies(joint.rid));
+		CHECK(count_exceptions(server, body_a, body_b) == 0);
+		CHECK(count_exceptions(server, body_b, body_a) == 0);
+
+		server->joint_disable_collisions_between_bodies(joint.rid, true);
 		CHECK(count_exceptions(server, body_a, body_b) == 1);
 		CHECK(count_exceptions(server, body_b, body_a) == 1);
 
@@ -485,21 +495,20 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 		CHECK(count_exceptions(server, body_b, body_a) == 0);
 
 		server->joint_disable_collisions_between_bodies(joint.rid, true);
-		CHECK(count_exceptions(server, body_a, body_b) == 1);
-		CHECK(count_exceptions(server, body_b, body_a) == 1);
 
-		// Re-making the joint as another type keeps the setting and the exceptions (Box2D lost them, PLAN-B 6.8).
+		// Re-making the joint as another type keeps the flag and leaves the exceptions as they are.
 		server->joint_make_damped_spring(joint.rid, Vector2(0, 0), Vector2(30, 0), body_a, body_b);
 		CHECK(server->joint_is_disabled_collisions_between_bodies(joint.rid));
 		CHECK(count_exceptions(server, body_a, body_b) == 1);
 		CHECK(count_exceptions(server, body_b, body_a) == 1);
 
+		// Freeing the joint leaves them too.
 		joint.release();
-		CHECK(count_exceptions(server, body_a, body_b) == 0);
-		CHECK(count_exceptions(server, body_b, body_a) == 0);
+		CHECK(count_exceptions(server, body_a, body_b) == 1);
+		CHECK(count_exceptions(server, body_b, body_a) == 1);
 	}
 
-	SUBCASE("A setting made before the joint has bodies applies when it gets them") {
+	SUBCASE("A setting made before the joint has bodies is kept as the flag and adds nothing") {
 		JointScope joint(server);
 		server->joint_disable_collisions_between_bodies(joint.rid, false);
 		server->joint_make_pin(joint.rid, Vector2(15, 0), body_a, body_b);
@@ -509,30 +518,36 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 		CHECK(count_exceptions(server, body_b, body_a) == 0);
 	}
 
-	SUBCASE("An exception the user added stays when the joint goes") {
+	SUBCASE("An exception the user added is the same exception: the joint's call can remove it") {
 		server->body_add_collision_exception(body_a, body_b);
 
 		JointScope joint(server);
 		server->joint_make_pin(joint.rid, Vector2(15, 0), body_a, body_b);
 		CHECK(count_exceptions(server, body_a, body_b) == 1);
-		CHECK(count_exceptions(server, body_b, body_a) == 1);
+		CHECK(count_exceptions(server, body_b, body_a) == 0);
 
 		joint.release();
 		CHECK(count_exceptions(server, body_a, body_b) == 1);
+
+		JointScope other(server);
+		server->joint_make_pin(other.rid, Vector2(15, 0), body_a, body_b);
+		server->joint_disable_collisions_between_bodies(other.rid, false);
+		CHECK(count_exceptions(server, body_a, body_b) == 0);
 		CHECK(count_exceptions(server, body_b, body_a) == 0);
 	}
 
-	SUBCASE("Two joints between the same bodies: the exceptions last until both are gone") {
+	SUBCASE("Two joints between the same bodies share one exception each way") {
 		JointScope first(server);
 		JointScope second(server);
 		server->joint_make_pin(first.rid, Vector2(15, 0), body_a, body_b);
 		server->joint_make_damped_spring(second.rid, Vector2(0, 0), Vector2(30, 0), body_a, body_b);
-
-		first.release();
+		server->joint_disable_collisions_between_bodies(first.rid, true);
+		server->joint_disable_collisions_between_bodies(second.rid, true);
 		CHECK(count_exceptions(server, body_a, body_b) == 1);
 		CHECK(count_exceptions(server, body_b, body_a) == 1);
 
-		second.release();
+		// Either joint's call removes it for both.
+		server->joint_disable_collisions_between_bodies(first.rid, false);
 		CHECK(count_exceptions(server, body_a, body_b) == 0);
 		CHECK(count_exceptions(server, body_b, body_a) == 0);
 	}
@@ -540,10 +555,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 	SUBCASE("Freeing one body removes the other's exception and leaves an inactive joint") {
 		JointScope joint(server);
 		server->joint_make_pin(joint.rid, Vector2(15, 0), body_a, body_b);
+		server->joint_disable_collisions_between_bodies(joint.rid, true);
 
 		server->free_rid(body_b);
 		scope.bodies.erase(body_b);
 
+		// Upstream leaves the freed RID in body_a's exceptions; EGP removes it, an upstream defect fixed (see "Physics 2D:
+		// freeing a body removes it from other bodies' collision exceptions" in modules/mono/COMPAT_OVERLOADS.md).
 		CHECK(count_exceptions(server, body_a, body_b) == 0);
 		CHECK(server->joint_get_type(joint.rid) == PS2DE::JOINT_TYPE_PIN);
 
@@ -556,13 +574,39 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 	}
 
 	SUBCASE("A joint to the world adds no exception") {
+		// GodotPinJoint2D has one body when B is null (godot_joints_2d.cpp:317-318), and the call acts only on two.
 		JointScope joint(server);
 		server->joint_make_pin(joint.rid, Vector2(0, -50), body_a, RID());
+		server->joint_disable_collisions_between_bodies(joint.rid, true);
 
 		List<RID> exceptions;
 		server->body_get_collision_exceptions(body_a, &exceptions);
 		CHECK(exceptions.is_empty());
 	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J5a A new joint leaves its bodies colliding until collisions are disabled") {
+	// As in GodotPhysicsServer2D: joint_make_damped_spring (godot_physics_server_2d.cpp:1143 before 858acc2f0 removed it)
+	// adds no collision exception; only joint_disable_collisions_between_bodies (:1080) adds or removes them. Godot's
+	// Joint2D node is what calls it.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	const RID circle = scope.circle(real_t(20.0));
+
+	const RID body_a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), circle);
+	const RID body_b = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(10, 0)), circle);
+	scope.server->body_set_state(body_a, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	scope.server->body_set_state(body_b, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
+	JointScope joint(scope.server);
+	scope.server->joint_make_damped_spring(joint.rid, Vector2(0, 0), Vector2(10, 0), body_a, body_b);
+	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_STIFFNESS, real_t(0.0));
+	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_DAMPING, real_t(0.0));
+
+	scope.step(60);
+	const real_t distance = scope.get_transform(body_a).get_origin().distance_to(scope.get_transform(body_b).get_origin());
+	CAPTURE(distance);
+	CHECK(distance > real_t(35.0));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled pass through each other") {
@@ -574,9 +618,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled
 	const RID body_a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), circle);
 	const RID body_b = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(10, 0)), circle);
 
-	// The bodies stay still for the first 30 steps, which is Godot's default time before sleep. As in GodotBody2D, the
-	// still time is not reset when a body wakes, so a body that could sleep would be pushed for one step after
-	// collisions return and then sleep again. This test is about the collisions, so the bodies stay awake.
+	// The bodies stay still for the first 30 steps, which is Godot's default time before sleep. As in
+	// GodotBody2D::sleep_test (godot_body_2d.cpp:703-719 before 858acc2f0), the still time is not reset when a body
+	// wakes, so a body that could sleep would be pushed for one step after collisions return and then sleep again. This
+	// test is about the collisions, so the bodies stay awake.
 	scope.server->body_set_state(body_a, PS2DE::BODY_STATE_CAN_SLEEP, false);
 	scope.server->body_set_state(body_b, PS2DE::BODY_STATE_CAN_SLEEP, false);
 
@@ -584,6 +629,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled
 	scope.server->joint_make_damped_spring(joint.rid, Vector2(0, 0), Vector2(10, 0), body_a, body_b);
 	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_STIFFNESS, real_t(0.0));
 	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_DAMPING, real_t(0.0));
+	// Collisions are disabled explicitly, as Godot's Joint2D node does: the server adds the two collision exceptions.
+	scope.server->joint_disable_collisions_between_bodies(joint.rid, true);
 
 	auto distance = [&]() {
 		return scope.get_transform(body_a).get_origin().distance_to(scope.get_transform(body_b).get_origin());
@@ -598,8 +645,16 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled
 		CHECK(distance() > real_t(35.0));
 	}
 
-	SUBCASE("Freeing the joint restores collisions") {
+	SUBCASE("Freeing the joint leaves the collision exceptions, as in Godot") {
+		// ~GodotJoint2D (godot_joints_2d.h:65 before 858acc2f0) only removes the constraint from its bodies; the exceptions
+		// joint_disable_collisions_between_bodies added stay until body_remove_collision_exception. Godot's Joint2D node
+		// removes them itself when it frees its joint.
 		joint.release();
+		scope.step(60);
+		CHECK(distance() == doctest::Approx(10.0).epsilon(0.01));
+
+		scope.server->body_remove_collision_exception(body_a, body_b);
+		scope.server->body_remove_collision_exception(body_b, body_a);
 		scope.step(60);
 		CHECK(distance() > real_t(35.0));
 	}
@@ -826,7 +881,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J9 A damped spring follows GodotDampedSpri
 
 		scope.step();
 		const Vector2 position = scope.get_transform(body_b).get_origin();
-		CHECK(is_near(scope.get_linear_velocity(body_b), Vector2(v, real_t(0.0)), real_t(1.0e-3) * MAX(real_t(1.0), Math::abs(v))));
+		const Vector2 velocity = scope.get_linear_velocity(body_b);
+		CAPTURE(i);
+		CAPTURE(position);
+		CAPTURE(velocity);
+		CAPTURE(x);
+		CAPTURE(v);
+		CHECK(is_near(velocity, Vector2(v, real_t(0.0)), real_t(1.0e-3) * MAX(real_t(1.0), Math::abs(v))));
 		CHECK(is_near(position, Vector2(x, real_t(0.0)), real_t(1.0e-3) * MAX(real_t(1.0), Math::abs(x))));
 	}
 }

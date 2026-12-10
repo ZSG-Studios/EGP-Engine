@@ -182,47 +182,66 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact 
 	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two coplanar boxes catches no more than in Godot") {
-	// Two boxes side by side are not one flat floor in Godot either: its circle-against-rectangle test also tries the axis
-	// to the rectangle's nearest corner (get_circle_axis, godot_collision_solver_2d_sat.cpp:662 and :669 before
-	// 858acc2f0 removed it), so near the seam the contact normal tilts and a circle sliding at 200 px/s loses about
-	// 8 px/s: the usual catching at tile seams. This checks the adapter does no worse: the circle crosses, keeps going
-	// forwards, loses at most 10 px/s and never lifts more than 1 px off the floor.
+TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two coplanar boxes slows as in Godot") {
+	// What Godot does at the seam, at the positions these bodies reach (each is sampled once per step):
+	// - A circle: GodotCollisionSolver2D's circle-against-rectangle test also tries the axis to the rectangle's nearest
+	//   corner (get_circle_axis, godot_collision_solver_2d_sat.cpp:662 and :669 before 858acc2f0 removed it), so it can
+	//   tilt the normal, but only while the corner is inside the circle, within about 2.32 px of the seam for a circle
+	//   resting 0.272 px deep. At 200 px/s from x = -60 this circle is sampled at -60 + 10k / 3: at -3.33 the corner is
+	//   10.28 px from its centre, outside it, and at 0 the corner normal is vertical. So it loses no speed and does not
+	//   lift (EGP-Review r104).
+	// - A box: the rectangle-against-rectangle test tries only the four box axes, so no normal tilts anywhere, at any
+	//   speed.
+	// The bounds leave room only for rounding.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
-	// Floor top at y = 0, the seam at x = 0.
+	// Floor top at y = 0, the seam at x = 0, the floor from x = -200 to 200.
 	const RID floor_half = scope.rectangle(Vector2(100, 20));
 	const RID left = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(-100, 20)), floor_half);
 	const RID right = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 20)), floor_half);
-	const RID circle = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-60, -10)), scope.circle(real_t(10.0)));
-	for (const RID &body : { left, right, circle }) {
-		scope.server->body_set_param(body, PS2DE::BODY_PARAM_FRICTION, real_t(0.0));
-	}
-	scope.server->body_set_state(circle, PS2DE::BODY_STATE_CAN_SLEEP, false);
-	scope.server->body_set_state(circle, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(200, 0));
 
-	// 0.6 s at 200 px/s: the circle crosses the seam at about 0.3 s. y grows downwards, so the highest point reached is
-	// the smallest y.
-	real_t highest = real_t(-10.0);
-	real_t slowest = real_t(200.0);
-	for (int i = 0; i < 36; i++) {
+	RID body;
+	real_t speed = real_t(0.0);
+	int steps = 0;
+	real_t resting_y = real_t(0.0);
+	SUBCASE("A circle at 200 px/s") {
+		speed = real_t(200.0);
+		steps = 36; // 120 px: from x = -60 to 60.
+		resting_y = real_t(-10.0);
+		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-60, resting_y)), scope.circle(real_t(10.0)));
+	}
+	SUBCASE("A box at 1000 px/s") {
+		speed = real_t(1000.0);
+		steps = 12; // 200 px: from x = -60 to 140.
+		resting_y = real_t(-10.0);
+		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-60, resting_y)), scope.rectangle(Vector2(10, 10)));
+	}
+	for (const RID &each : { left, right, body }) {
+		scope.server->body_set_param(each, PS2DE::BODY_PARAM_FRICTION, real_t(0.0));
+	}
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(speed, 0));
+
+	// y grows downwards, so the highest point reached is the smallest y.
+	real_t highest = resting_y;
+	real_t slowest = speed;
+	for (int i = 0; i < steps; i++) {
 		scope.step();
-		highest = MIN(highest, scope.get_transform(circle).get_origin().y);
-		slowest = MIN(slowest, scope.get_linear_velocity(circle).x);
+		highest = MIN(highest, scope.get_transform(body).get_origin().y);
+		slowest = MIN(slowest, scope.get_linear_velocity(body).x);
 	}
 
-	const Vector2 position = scope.get_transform(circle).get_origin();
-	const Vector2 velocity = scope.get_linear_velocity(circle);
+	const Vector2 position = scope.get_transform(body).get_origin();
+	const Vector2 velocity = scope.get_linear_velocity(body);
 	CAPTURE(position);
 	CAPTURE(velocity);
 	CAPTURE(highest);
 	CAPTURE(slowest);
-	CHECK(position.x > real_t(20.0)); // Past the seam by more than its radius.
-	CHECK(slowest > real_t(190.0)); // Never stopped or reversed, and lost at most 10 px/s.
-	CHECK(velocity.x > real_t(190.0));
-	CHECK(highest > real_t(-11.0)); // Never more than 1 px above its resting height.
+	CHECK(position.x > real_t(20.0)); // Past the seam.
+	CHECK(slowest > speed * real_t(0.9975)); // No speed lost but rounding: 0.5 px/s at 200, 2.5 px/s at 1000.
+	CHECK(highest > resting_y - real_t(0.5)); // No lift.
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] A rigid body held just above a floor reports no contacts") {
@@ -245,24 +264,26 @@ TEST_CASE("[Modules][JoltPhysics2D] A rigid body held just above a floor reports
 	CHECK(state->get_contact_count() == 0);
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] A box that falls onto a floor and settles reports its contact, also far from the origin") {
-	// A resting contact is reported as in Godot (01daef0e5), and the touching tolerance grows with the distance from
-	// the origin, where float positions are coarser (3b2941893).
-	real_t x = real_t(0.0);
+TEST_CASE("[Modules][JoltPhysics2D] A box that falls onto a floor and settles reports both corners, also far from the origin") {
+	// A resting contact is reported as in Godot (01daef0e5): a flat box on a floor touches it at its two bottom corners,
+	// and Godot's rectangle-against-rectangle clipping gives two points. The touching tolerance grows with the distance
+	// from the origin, where float positions are coarser (3b2941893): the far case moves along the contact normal, so the
+	// depth itself is computed from coarse coordinates.
+	real_t y = real_t(0.0);
 	SUBCASE("At the origin") {
-		x = real_t(0.0);
+		y = real_t(0.0);
 	}
-	SUBCASE("100000 px from the origin") {
-		x = real_t(100000.0);
+	SUBCASE("100000 px from the origin, along the normal") {
+		y = real_t(100000.0);
 	}
 
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
-	// Floor top at y = 0; the box starts 5 px above it.
-	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(x, 20)), scope.rectangle(Vector2(200, 20)));
-	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(x, -25)), scope.rectangle(Vector2(20, 20)));
+	// Floor top at y; the box starts 5 px above it.
+	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, y + real_t(20.0))), scope.rectangle(Vector2(200, 20)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, y - real_t(25.0))), scope.rectangle(Vector2(20, 20)));
 	scope.server->body_set_max_contacts_reported(box, 4);
 	scope.step(60);
 
@@ -272,8 +293,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A box that falls onto a floor and settles re
 	const int contact_count = state->get_contact_count();
 	CAPTURE(position);
 	CAPTURE(contact_count);
-	REQUIRE_OR_RETURN(contact_count >= 1, "The settled box reports no contact.");
+	REQUIRE_OR_RETURN(contact_count == 2, "The settled box does not report its two corners.");
 	CHECK(state->get_contact_collider(0) == floor);
+	CHECK(state->get_contact_collider(1) == floor);
 }
 
 } // namespace TestJolt2DContacts

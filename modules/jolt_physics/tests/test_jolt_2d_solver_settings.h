@@ -348,6 +348,7 @@ TEST_CASE("[Modules][JoltPhysics2D] An area's broad-phase rect covers its skewed
 		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == skewed);
 
 		scope.server->free_rid(body);
+		scope.bodies.erase(body); // The scope would free it again.
 		scope.server->free_rid(area);
 	}
 }
