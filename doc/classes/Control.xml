@@ -1654,6 +1654,7 @@
 			Represents the size of the [enum LayoutDirection] enum.
 		</constant>
 		<constant name="LAYOUT_DIRECTION_LOCALE" value="1" enum="LayoutDirection" deprecated="Use [constant LAYOUT_DIRECTION_APPLICATION_LOCALE] instead.">
+			Automatic layout direction, determined from the current locale. Same value as [constant LAYOUT_DIRECTION_APPLICATION_LOCALE].
 		</constant>
 		<constant name="TEXT_DIRECTION_INHERITED" value="3" enum="TextDirection">
 			Text writing direction is the same as layout direction.

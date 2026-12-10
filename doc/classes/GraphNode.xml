@@ -19,6 +19,8 @@
 			<param index="2" name="left" type="bool" />
 			<param index="3" name="color" type="Color" />
 			<description>
+				Override this method to draw a port yourself. It is called while the node is drawn, once for each enabled port. [param slot_index] is the index of the slot the port belongs to, [param position] is the center of the port in the node's local coordinates, [param left] is [code]true[/code] for the left (input) port and [code]false[/code] for the right (output) port, and [param color] is the slot's color for that side.
+				If this method is overridden, the default drawing (the slot's custom icon or the [theme_item port] icon, tinted by [param color]) is skipped. Use the [CanvasItem] draw methods such as [method CanvasItem.draw_circle] to draw the port.
 			</description>
 		</method>
 		<method name="clear_all_slots">

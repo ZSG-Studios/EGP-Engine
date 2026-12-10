@@ -116,6 +116,8 @@
 	</methods>
 	<members>
 		<member name="buffer" type="PackedFloat32Array" setter="set_buffer" getter="get_buffer" default="PackedFloat32Array()">
+			The raw per-instance data of all instances (transforms, followed by colors and custom data when enabled), stored in the [RenderingServer]. Setting it replaces the data of every instance at once, which is much faster than setting instances individually.
+			Each instance uses 8 floats for [constant TRANSFORM_2D] or 12 floats for [constant TRANSFORM_3D], plus 4 floats if [member use_colors] is [code]true[/code] and 4 floats if [member use_custom_data] is [code]true[/code]. The array size must be exactly that stride multiplied by [member instance_count], otherwise an error is printed and the buffer is not changed. Setting the buffer does nothing while [member instance_count] is [code]0[/code]. See [method RenderingServer.multimesh_set_buffer] for the exact data layout.
 		</member>
 		<member name="color_array" type="PackedColorArray" setter="_set_color_array" getter="_get_color_array" deprecated="Accessing this property is very slow. Use [method set_instance_color] and [method get_instance_color] instead.">
 			Array containing each [Color] used by all instances of this mesh.

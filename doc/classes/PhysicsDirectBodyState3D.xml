@@ -252,6 +252,7 @@
 			The body's linear velocity in units per second.
 		</member>
 		<member name="principal_inertia_axes" type="Basis" setter="" getter="get_principal_inertia_axes">
+			The basis whose axes are the principal axes of the body's inertia tensor, that is, the axes along which the inertia tensor is diagonal. [member inverse_inertia] holds the inverse inertia along each of these axes.
 		</member>
 		<member name="sleeping" type="bool" setter="set_sleep_state" getter="is_sleeping">
 			If [code]true[/code], this body is currently sleeping (not active).

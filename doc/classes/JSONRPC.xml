@@ -67,6 +67,7 @@
 			<return type="String" />
 			<param index="0" name="action" type="String" />
 			<description>
+				Parses [param action] as a JSON string and runs it with [method process_action], allowing batch requests. Returns the response serialized as a JSON string, or an empty string if [param action] is empty or there is nothing to respond (for example, for a notification). If [param action] is not valid JSON, returns a [constant PARSE_ERROR] response created with [method make_response_error].
 			</description>
 		</method>
 		<method name="set_method">

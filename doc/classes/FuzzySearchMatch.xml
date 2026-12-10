@@ -4,6 +4,7 @@
 		Result returned by [FuzzySearch] containing match information.
 	</brief_description>
 	<description>
+		Describes one successful match of a [FuzzySearch] query against a target string, as returned by [method FuzzySearch.search] and [method FuzzySearch.search_all]. It holds the matched [member target], its [member score] and, for [method FuzzySearch.search_all], the [member original_index] of the target in the searched array. Use [method get_matched_substrings] to find which parts of the target matched, for example to highlight them.
 	</description>
 	<tutorials>
 	</tutorials>

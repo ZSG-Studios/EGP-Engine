@@ -43,6 +43,7 @@
 		<method name="create_skin_from_rest_transforms">
 			<return type="Skin" />
 			<description>
+				Creates and returns a new [Skin] with one bind per bone of this skeleton. Bind [code]i[/code] refers to bone index [code]i[/code], and its bind pose is the inverse of that bone's global rest transform (see [method get_bone_global_rest]). The returned skin is not bound to the skeleton; use [method register_skin] or assign it to [member MeshInstance3D.skin].
 			</description>
 		</method>
 		<method name="find_bone" qualifiers="const">

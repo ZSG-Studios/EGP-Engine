@@ -4,6 +4,8 @@
 		A base class to draw a 3D line in space.
 	</brief_description>
 	<description>
+		Abstract base class for nodes that generate a flat 3D line mesh, such as [Trail3D]. It defines the enums shared by those nodes: how the line is aligned ([enum MeshAlignment]), how UVs are assigned along its length ([enum TilingMode]) and which material it uses ([enum MaterialMode]).
+		This class cannot be instantiated directly.
 	</description>
 	<tutorials>
 	</tutorials>

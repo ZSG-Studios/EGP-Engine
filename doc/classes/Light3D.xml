@@ -138,6 +138,7 @@
 			If [code]true[/code], reverses the backface culling of the mesh. This can be useful when you have a flat mesh that has a light behind it. If you need to cast a shadow on both sides of the mesh, set the mesh to use double-sided shadows with [constant GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED].
 		</member>
 		<member name="shadow_transmittance_bias" type="float" setter="set_param" getter="get_param" default="0.05">
+			Bias applied when sampling this light's shadow map to compute subsurface scattering transmittance (see [member BaseMaterial3D.subsurf_scatter_transmittance_enabled]). The sampled position is offset against the surface normal by this amount to avoid artifacts. Only has an effect on materials that use transmittance, and only when [member shadow_enabled] is [code]true[/code].
 		</member>
 	</members>
 	<constants>

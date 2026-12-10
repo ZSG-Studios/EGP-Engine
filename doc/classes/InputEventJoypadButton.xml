@@ -17,6 +17,7 @@
 			If [code]true[/code], the button's state is pressed. If [code]false[/code], the button's state is released.
 		</member>
 		<member name="pressure" type="float" setter="set_pressure" getter="get_pressure" default="0.0" deprecated="This property is never set by the engine and is always [code]0[/code].">
+			Intended to hold how hard the button is pressed. The engine never sets it, and it does not affect action matching; it only stores a value set by a script.
 		</member>
 	</members>
 </class>

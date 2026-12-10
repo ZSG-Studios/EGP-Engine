@@ -4,6 +4,8 @@
 		A class used to provide [method PhysicsServer3DExtension._soft_body_update_rendering_server] with a rendering handler for soft bodies.
 	</brief_description>
 	<description>
+		A [SoftBody3D] passes an instance of this class to [method PhysicsServer3D.soft_body_update_rendering_server] before each frame is drawn (see [signal RenderingServer.frame_pre_draw]). The physics server then writes the simulated state of the soft body through [method set_vertex], [method set_normal] and [method set_aabb], and the handler uploads that data to the soft body's mesh in the [RenderingServer]. Vertex positions and normals are in global space.
+		A physics server implemented with [PhysicsServer3DExtension] receives this object in [method PhysicsServer3DExtension._soft_body_update_rendering_server]. Override the virtual methods only to create a custom handler that receives the data itself.
 	</description>
 	<tutorials>
 	</tutorials>

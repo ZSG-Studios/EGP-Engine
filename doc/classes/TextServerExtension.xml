@@ -1221,6 +1221,7 @@
 			<return type="bool" />
 			<param index="0" name="unicode" type="int" />
 			<description>
+				Implements [method TextServer.is_valid_letter]. Must return [code]true[/code] if the code point [param unicode] is a letter, i.e. it belongs to the Unicode category "L". If this method is not overridden, the engine's built-in Unicode letter check is used.
 			</description>
 		</method>
 		<method name="_load_support_data" qualifiers="virtual">

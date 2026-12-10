@@ -1107,6 +1107,7 @@
 			Represents the size of the [enum LayoutDirection] enum.
 		</constant>
 		<constant name="LAYOUT_DIRECTION_LOCALE" value="1" enum="LayoutDirection" deprecated="Use [constant LAYOUT_DIRECTION_APPLICATION_LOCALE] instead.">
+			Automatic layout direction, determined from the current locale. Same value as [constant LAYOUT_DIRECTION_APPLICATION_LOCALE].
 		</constant>
 		<constant name="WINDOW_INITIAL_POSITION_ABSOLUTE" value="0" enum="WindowInitialPosition">
 			Initial window position is determined by [member position].

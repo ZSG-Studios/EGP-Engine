@@ -12,6 +12,7 @@
 		<method name="_get_aabb" qualifiers="virtual const">
 			<return type="AABB" />
 			<description>
+				Override this method to return the local-space [AABB] (bounding box) of a custom [VisualInstance3D]. It is returned by [method get_aabb] for classes that do not provide their own bounding box. If it is not overridden, [method get_aabb] returns an empty [AABB].
 			</description>
 		</method>
 		<method name="get_aabb" qualifiers="const">
