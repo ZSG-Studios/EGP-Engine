@@ -1,3 +1,79 @@
+diff --git a/thirdparty/jolt_physics/Jolt/Core/Color.h b/thirdparty/jolt_physics/Jolt/Core/Color.h
+index c12f2710c..48b8544a3 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/Color.h
++++ b/thirdparty/jolt_physics/Jolt/Core/Color.h
+@@ -12,7 +12,7 @@ class Color;
+ using ColorArg = Color;
+ 
+ /// Class that holds an RGBA color with 8-bits per component
+-class JPH_EXPORT_GCC_BUG_WORKAROUND [[nodiscard]] Color
++class JPH_EXPORT_GCC_BUG_WORKAROUND [[nodiscard]] alignas(uint32) Color
+ {
+ public:
+ 	JPH_OVERRIDE_NEW_DELETE
+@@ -21,16 +21,16 @@ public:
+ 							Color() = default; ///< Intentionally not initialized for performance reasons
+ 							Color(const Color &inRHS) = default;
+ 	Color &					operator = (const Color &inRHS) = default;
+-	explicit constexpr		Color(uint32 inColor)													: mU32(inColor) { }
++	explicit constexpr		Color(uint32 inColor)													: r(sChannel(inColor, 0)), g(sChannel(inColor, 1)), b(sChannel(inColor, 2)), a(sChannel(inColor, 3)) { }
+ 	constexpr				Color(uint8 inRed, uint8 inGreen, uint8 inBlue, uint8 inAlpha = 255)	: r(inRed), g(inGreen), b(inBlue), a(inAlpha) { }
+ 	constexpr				Color(ColorArg inRHS, uint8 inAlpha)									: r(inRHS.r), g(inRHS.g), b(inRHS.b), a(inAlpha) { }
+ 
+ 	/// Comparison
+-	inline bool				operator == (ColorArg inRHS) const										{ return mU32 == inRHS.mU32; }
+-	inline bool				operator != (ColorArg inRHS) const										{ return mU32 != inRHS.mU32; }
++	inline bool				operator == (ColorArg inRHS) const										{ return GetUInt32() == inRHS.GetUInt32(); }
++	inline bool				operator != (ColorArg inRHS) const										{ return GetUInt32() != inRHS.GetUInt32(); }
+ 
+ 	/// Convert to uint32
+-	uint32					GetUInt32() const														{ return mU32; }
++	constexpr uint32		GetUInt32() const														{ return sPlace(r, 0) | sPlace(g, 1) | sPlace(b, 2) | sPlace(a, 3); }
+ 
+ 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
+ 	inline uint8			operator () (uint inIdx) const											{ JPH_ASSERT(inIdx < 4); return (&r)[inIdx]; }
+@@ -82,19 +82,31 @@ public:
+ 	static const Color		sLightGrey;
+ 	static const Color		sWhite;
+ 
+-	union
++	// EGP: plain channel members instead of a union of a uint32 and a nameless struct (MSVC C4201).
++	// alignas(uint32) keeps the old size, alignment and channel offsets; the byte order of the uint32
++	// form is the old union's.
++	uint8			r;																		///< Red channel
++	uint8			g;																		///< Green channel
++	uint8			b;																		///< Blue channel
++	uint8			a;																		///< Alpha channel
++
++private:
++	/// Shift of channel inIdx (0 = red) within the uint32 form, as the old union laid it out
++	static constexpr uint	sShift(uint inIdx)
+ 	{
+-		uint32				mU32;																	///< Combined value for red, green, blue and alpha
+-		struct
+-		{
+-			uint8			r;																		///< Red channel
+-			uint8			g;																		///< Green channel
+-			uint8			b;																		///< Blue channel
+-			uint8			a;																		///< Alpha channel
+-		};
+-	};
++#ifdef JPH_CPU_BIG_ENDIAN
++		return (3 - inIdx) * 8;
++#else
++		return inIdx * 8;
++#endif
++	}
++	static constexpr uint8	sChannel(uint32 inColor, uint inIdx)										{ return uint8(inColor >> sShift(inIdx)); }
++	static constexpr uint32	sPlace(uint8 inChannel, uint inIdx)										{ return uint32(inChannel) << sShift(inIdx); }
+ };
+ 
++static_assert(sizeof(Color) == 4 && alignof(Color) == 4, "Color layout changed");
++static_assert(offsetof(Color, r) == 0 && offsetof(Color, g) == 1 && offsetof(Color, b) == 2 && offsetof(Color, a) == 3, "Color channel offsets changed");
++
+ static_assert(std::is_trivially_default_constructible<Color>() && std::is_trivially_copyable<Color>(), "Is supposed to be a trivial type!");
+ 
+ JPH_NAMESPACE_END
 diff --git a/thirdparty/jolt_physics/Jolt/Core/Core.h b/thirdparty/jolt_physics/Jolt/Core/Core.h
 index 9242088eb..157b73bac 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/Core.h
@@ -116,11 +192,51 @@ index 21ba4b651..d795711cd 100644
  
  /// Class used in other constraint parts to calculate the required bias factor in the lagrange multiplier for creating springs
  class SpringPart
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp
+index 92bbc6193..67847d93c 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.cpp
+@@ -170,7 +170,7 @@ void PathConstraint::CalculateConstraintProperties(float inDeltaTime)
+ 	// Prepare rotation constraint part
+ 	switch (mRotationConstraintType)
+ 	{
+-	case EPathRotationConstraintType::Free:
++	case EPathRotationConstraintType::Unconstrained:
+ 		// No rotational limits
+ 		break;
+ 
+@@ -252,7 +252,7 @@ void PathConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+ 
+ 	switch (mRotationConstraintType)
+ 	{
+-	case EPathRotationConstraintType::Free:
++	case EPathRotationConstraintType::Unconstrained:
+ 		// No rotational limits
+ 		break;
+ 
+@@ -315,7 +315,7 @@ bool PathConstraint::SolveVelocityConstraint(float inDeltaTime)
+ 	bool rot = false;
+ 	switch (mRotationConstraintType)
+ 	{
+-	case EPathRotationConstraintType::Free:
++	case EPathRotationConstraintType::Unconstrained:
+ 		// No rotational limits
+ 		break;
+ 
+@@ -359,7 +359,7 @@ bool PathConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgart
+ 	bool rot = false;
+ 	switch (mRotationConstraintType)
+ 	{
+-	case EPathRotationConstraintType::Free:
++	case EPathRotationConstraintType::Unconstrained:
+ 		// No rotational limits
+ 		break;
+ 
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
-index 8017b1d1c..3d1e808bc 100644
+index 8017b1d1c..edbc98fb3 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
 +++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
-@@ -14,9 +14,6 @@
+@@ -14,13 +14,10 @@
  
  JPH_NAMESPACE_BEGIN
  
@@ -130,6 +246,11 @@ index 8017b1d1c..3d1e808bc 100644
  /// How to constrain the rotation of the body to a PathConstraint
  enum class EPathRotationConstraintType
  {
+-	Free,							///< Do not constrain the rotation of the body at all
++	Unconstrained,					///< Do not constrain the rotation of the body at all
+ 	ConstrainAroundTangent,			///< Only allow rotation around the tangent vector (following the path)
+ 	ConstrainAroundNormal,			///< Only allow rotation around the normal vector (perpendicular to the path)
+ 	ConstrainAroundBinormal,		///< Only allow rotation around the binormal vector (perpendicular to the path)
 @@ -28,8 +25,6 @@ enum class EPathRotationConstraintType
  	FullyConstrained,				///< Fully constrain the rotation of the body 2 to the rotation of body 1
  };
@@ -139,8 +260,39 @@ index 8017b1d1c..3d1e808bc 100644
  /// Path constraint settings, used to constrain the degrees of freedom between two bodies to a path
  ///
  /// The requirements of the path are that:
+@@ -68,7 +63,7 @@ public:
+ 	MotorSettings					mPositionMotorSettings;
+ 
+ 	/// How to constrain the rotation of the body to the path
+-	EPathRotationConstraintType		mRotationConstraintType = EPathRotationConstraintType::Free;
++	EPathRotationConstraintType		mRotationConstraintType = EPathRotationConstraintType::Unconstrained;
+ 
+ protected:
+ 	// See: ConstraintSettings::RestoreBinaryState
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp b/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp
+index 4910e3b9f..729d104bb 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/PhysicsSystem.cpp
+@@ -2884,7 +2884,7 @@ void PhysicsSystem::SaveState(StateRecorder &inStream, EStateRecorderState inSta
+ 	if (uint8(inState) & uint8(EStateRecorderState::Contacts))
+ 		mContactManager.SaveState(inStream, inFilter);
+ 
+-	if (uint8(inState) & uint8(EStateRecorderState::Constraints))
++	if (uint8(inState) & uint8(EStateRecorderState::ConstraintStates))
+ 		mConstraintManager.SaveState(inStream, inFilter);
+ }
+ 
+@@ -2924,7 +2924,7 @@ bool PhysicsSystem::RestoreState(StateRecorder &inStream, const StateRecorderFil
+ 			return false;
+ 	}
+ 
+-	if (uint8(state) & uint8(EStateRecorderState::Constraints))
++	if (uint8(state) & uint8(EStateRecorderState::ConstraintStates))
+ 	{
+ 		if (!mConstraintManager.RestoreState(inStream))
+ 			return false;
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h b/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
-index c3bd47710..cf5c0d624 100644
+index c3bd47710..f00a747a6 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
 +++ b/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
 @@ -13,9 +13,6 @@ class Body;
@@ -153,8 +305,14 @@ index c3bd47710..cf5c0d624 100644
  /// A bit field that determines which aspects of the simulation to save
  enum class EStateRecorderState : uint8
  {
-@@ -27,8 +24,6 @@ enum class EStateRecorderState : uint8
- 	All					= Global | Bodies | Contacts | Constraints					///< Save all state
+@@ -23,12 +20,10 @@ enum class EStateRecorderState : uint8
+ 	Global				= 1,														///< Save global physics system state (delta time, gravity, etc.)
+ 	Bodies				= 2,														///< Save the state of bodies
+ 	Contacts			= 4,														///< Save the state of contacts
+-	Constraints			= 8,														///< Save the state of constraints
+-	All					= Global | Bodies | Contacts | Constraints					///< Save all state
++	ConstraintStates	= 8,														///< Save the state of constraints
++	All					= Global | Bodies | Contacts | ConstraintStates				///< Save all state
  };
  
 -JPH_SUPPRESS_WARNING_POP

@@ -513,7 +513,7 @@ Files extracted from upstream source:
 
 Patches:
 
-- `0001-warning-set.patch` (EGP: removes Jolt's GCC and MSVC warning suppression so EGP's warning set, see warnings.lua, applies to Jolt; fixes for the warnings this exposes are added to this patch as the Linux and Windows builds report them)
+- `0001-warning-set.patch` (EGP: removes Jolt's GCC and MSVC warning suppression so EGP's warning set, see warnings.lua, applies to Jolt; fixes for the warnings this exposes are added to this patch as the Linux and Windows builds report them. Public API changes: `EPathRotationConstraintType::Free` is `Unconstrained` and `EStateRecorderState::Constraints` is `ConstraintStates` (GCC -Wshadow against `JPH::Free` and the `Constraints` array type); `Color` holds its channels as plain members, without the `mU32` union member (MSVC C4201))
 
 Build settings (EGP):
 

@@ -12,7 +12,7 @@ class Color;
 using ColorArg = Color;
 
 /// Class that holds an RGBA color with 8-bits per component
-class JPH_EXPORT_GCC_BUG_WORKAROUND [[nodiscard]] Color
+class JPH_EXPORT_GCC_BUG_WORKAROUND [[nodiscard]] alignas(uint32) Color
 {
 public:
 	JPH_OVERRIDE_NEW_DELETE
@@ -21,16 +21,16 @@ public:
 							Color() = default; ///< Intentionally not initialized for performance reasons
 							Color(const Color &inRHS) = default;
 	Color &					operator = (const Color &inRHS) = default;
-	explicit constexpr		Color(uint32 inColor)													: mU32(inColor) { }
+	explicit constexpr		Color(uint32 inColor)													: r(sChannel(inColor, 0)), g(sChannel(inColor, 1)), b(sChannel(inColor, 2)), a(sChannel(inColor, 3)) { }
 	constexpr				Color(uint8 inRed, uint8 inGreen, uint8 inBlue, uint8 inAlpha = 255)	: r(inRed), g(inGreen), b(inBlue), a(inAlpha) { }
 	constexpr				Color(ColorArg inRHS, uint8 inAlpha)									: r(inRHS.r), g(inRHS.g), b(inRHS.b), a(inAlpha) { }
 
 	/// Comparison
-	inline bool				operator == (ColorArg inRHS) const										{ return mU32 == inRHS.mU32; }
-	inline bool				operator != (ColorArg inRHS) const										{ return mU32 != inRHS.mU32; }
+	inline bool				operator == (ColorArg inRHS) const										{ return GetUInt32() == inRHS.GetUInt32(); }
+	inline bool				operator != (ColorArg inRHS) const										{ return GetUInt32() != inRHS.GetUInt32(); }
 
 	/// Convert to uint32
-	uint32					GetUInt32() const														{ return mU32; }
+	constexpr uint32		GetUInt32() const														{ return sPlace(r, 0) | sPlace(g, 1) | sPlace(b, 2) | sPlace(a, 3); }
 
 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
 	inline uint8			operator () (uint inIdx) const											{ JPH_ASSERT(inIdx < 4); return (&r)[inIdx]; }
@@ -82,18 +82,30 @@ public:
 	static const Color		sLightGrey;
 	static const Color		sWhite;
 
-	union
+	// EGP: plain channel members instead of a union of a uint32 and a nameless struct (MSVC C4201).
+	// alignas(uint32) keeps the old size, alignment and channel offsets; the byte order of the uint32
+	// form is the old union's.
+	uint8			r;																		///< Red channel
+	uint8			g;																		///< Green channel
+	uint8			b;																		///< Blue channel
+	uint8			a;																		///< Alpha channel
+
+private:
+	/// Shift of channel inIdx (0 = red) within the uint32 form, as the old union laid it out
+	static constexpr uint	sShift(uint inIdx)
 	{
-		uint32				mU32;																	///< Combined value for red, green, blue and alpha
-		struct
-		{
-			uint8			r;																		///< Red channel
-			uint8			g;																		///< Green channel
-			uint8			b;																		///< Blue channel
-			uint8			a;																		///< Alpha channel
-		};
-	};
+#ifdef JPH_CPU_BIG_ENDIAN
+		return (3 - inIdx) * 8;
+#else
+		return inIdx * 8;
+#endif
+	}
+	static constexpr uint8	sChannel(uint32 inColor, uint inIdx)										{ return uint8(inColor >> sShift(inIdx)); }
+	static constexpr uint32	sPlace(uint8 inChannel, uint inIdx)										{ return uint32(inChannel) << sShift(inIdx); }
 };
+
+static_assert(sizeof(Color) == 4 && alignof(Color) == 4, "Color layout changed");
+static_assert(offsetof(Color, r) == 0 && offsetof(Color, g) == 1 && offsetof(Color, b) == 2 && offsetof(Color, a) == 3, "Color channel offsets changed");
 
 static_assert(std::is_trivially_default_constructible<Color>() && std::is_trivially_copyable<Color>(), "Is supposed to be a trivial type!");
 
