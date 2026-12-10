@@ -145,12 +145,12 @@ void ColorPicker::_notification(int p_what) {
 			}
 
 			for (int i = 0; i < MODE_SLIDER_COUNT; i++) {
-				labels[i]->set_custom_minimum_size(Size2(theme_cache.label_width, 0));
+				labels[i]->set_custom_minimum_size(Size2(static_cast<real_t>(theme_cache.label_width), 0));
 				sliders[i]->add_theme_constant_override(SNAME("center_grabber"), theme_cache.center_slider_grabbers);
 			}
-			alpha_label->set_custom_minimum_size(Size2(theme_cache.label_width, 0));
+			alpha_label->set_custom_minimum_size(Size2(static_cast<real_t>(theme_cache.label_width), 0));
 			alpha_slider->add_theme_constant_override(SNAME("center_grabber"), theme_cache.center_slider_grabbers);
-			intensity_label->set_custom_minimum_size(Size2(theme_cache.label_width, 0));
+			intensity_label->set_custom_minimum_size(Size2(static_cast<real_t>(theme_cache.label_width), 0));
 
 			for (int i = 0; i < MODE_BUTTON_COUNT; i++) {
 				mode_btns[i]->begin_bulk_theme_override();
@@ -215,13 +215,13 @@ void ColorPicker::_notification(int p_what) {
 					return;
 				}
 
-				gamepad_event_delay_ms -= get_process_delta_time();
+				gamepad_event_delay_ms = static_cast<float>(gamepad_event_delay_ms - get_process_delta_time());
 				if (gamepad_event_delay_ms <= 0) {
 					gamepad_event_delay_ms = GAMEPAD_EVENT_REPEAT_RATE_MS + gamepad_event_delay_ms;
 					// Treat any input from joypad axis as -1, 0, or 1, as the value is added to Vector2i and would be lost.
 					Vector2 color_change_vector = Vector2(
-							input->is_action_pressed("ui_right") - input->is_action_pressed("ui_left"),
-							input->is_action_pressed("ui_down") - input->is_action_pressed("ui_up"));
+							static_cast<real_t>(input->is_action_pressed("ui_right") - input->is_action_pressed("ui_left")),
+							static_cast<real_t>(input->is_action_pressed("ui_down") - input->is_action_pressed("ui_up")));
 
 					shapes[get_current_shape_index()]->update_cursor(color_change_vector, true);
 					accept_event();
@@ -237,15 +237,15 @@ void ColorPicker::_notification(int p_what) {
 			picker_preview_style_box->set_bg_color(c.get_luminance() < 0.5 ? Color(1.0f, 1.0f, 1.0f) : Color(0.0f, 0.0f, 0.0f));
 
 			if (ds->has_feature(DisplayServerEnums::FEATURE_SCREEN_EXCLUDE_FROM_CAPTURE)) {
-				Ref<Image> zoom_preview_img = ds->screen_get_image_rect(Rect2i(ofs.x - 8, ofs.y - 8, 17, 17));
+				Ref<Image> zoom_preview_img = ds->screen_get_image_rect(Rect2i(static_cast<int>(ofs.x - 8), static_cast<int>(ofs.y - 8), 17, 17));
 				picker_window->set_position(ofs - Vector2(28, 28));
 				picker_texture_zoom->set_texture(ImageTexture::create_from_image(zoom_preview_img));
 			} else {
 				Size2i screen_size = ds->screen_get_size(DisplayServerEnums::SCREEN_WITH_MOUSE_FOCUS);
 				Vector2i screen_position = ds->screen_get_position(DisplayServerEnums::SCREEN_WITH_MOUSE_FOCUS);
 
-				float ofs_decal_x = (ofs.x < screen_position.x + screen_size.width - 51) ? 8 : -36;
-				float ofs_decal_y = (ofs.y < screen_position.y + screen_size.height - 51) ? 8 : -36;
+				float ofs_decal_x = (ofs.x < screen_position.x + screen_size.width - 51) ? 8.0f : -36.0f;
+				float ofs_decal_y = (ofs.y < screen_position.y + screen_size.height - 51) ? 8.0f : -36.0f;
 
 				picker_window->set_position(ofs + Vector2(ofs_decal_x, ofs_decal_y));
 			}
@@ -415,7 +415,7 @@ void ColorPicker::_slider_value_changed() {
 		return;
 	}
 
-	intensity = intensity_value->get_value();
+	intensity = static_cast<float>(intensity_value->get_value());
 	color_normalized = modes[current_mode]->get_color();
 	if (edit_intensity && is_color_overbright(color_normalized)) {
 		modes[current_mode]->_greater_value_inputted();
@@ -548,9 +548,9 @@ HSlider *ColorPicker::get_slider(int p_idx) {
 Vector<float> ColorPicker::get_active_slider_values() {
 	Vector<float> cur_values;
 	for (int i = 0; i < current_slider_count; i++) {
-		cur_values.push_back(sliders[i]->get_value());
+		cur_values.push_back(static_cast<float>(sliders[i]->get_value()));
 	}
-	cur_values.push_back(alpha_slider->get_value());
+	cur_values.push_back(static_cast<float>(alpha_slider->get_value()));
 	return cur_values;
 }
 
@@ -634,13 +634,13 @@ bool ColorPicker::_select_from_recent_preset_hbc(const Color &p_color) {
 void ColorPicker::_reset_sliders_theme() {
 	Ref<StyleBoxFlat> style_box_flat(memnew(StyleBoxFlat));
 	style_box_flat->set_content_margin(SIDE_TOP, 16 * theme_cache.base_scale);
-	style_box_flat->set_bg_color(Color(0.2, 0.23, 0.31).lerp(Color(0, 0, 0, 1), 0.3).clamp());
+	style_box_flat->set_bg_color(Color(0.2f, 0.23f, 0.31f).lerp(Color(0, 0, 0, 1), 0.3f).clamp());
 
 	for (int i = 0; i < MODE_SLIDER_COUNT; i++) {
 		sliders[i]->begin_bulk_theme_override();
 		sliders[i]->add_theme_icon_override(SNAME("grabber"), theme_cache.bar_arrow);
 		sliders[i]->add_theme_icon_override(SNAME("grabber_highlight"), theme_cache.bar_arrow);
-		sliders[i]->add_theme_constant_override(SNAME("grabber_offset"), 8 * theme_cache.base_scale);
+		sliders[i]->add_theme_constant_override(SNAME("grabber_offset"), static_cast<int>(8 * theme_cache.base_scale));
 		if (!colorize_sliders) {
 			sliders[i]->add_theme_style_override(SNAME("slider"), style_box_flat);
 		}
@@ -650,7 +650,7 @@ void ColorPicker::_reset_sliders_theme() {
 	alpha_slider->begin_bulk_theme_override();
 	alpha_slider->add_theme_icon_override(SNAME("grabber"), theme_cache.bar_arrow);
 	alpha_slider->add_theme_icon_override(SNAME("grabber_highlight"), theme_cache.bar_arrow);
-	alpha_slider->add_theme_constant_override(SNAME("grabber_offset"), 8 * theme_cache.base_scale);
+	alpha_slider->add_theme_constant_override(SNAME("grabber_offset"), static_cast<int>(8 * theme_cache.base_scale));
 	if (!colorize_sliders) {
 		alpha_slider->add_theme_style_override(SNAME("slider"), style_box_flat);
 	}
@@ -756,13 +756,13 @@ void ColorPicker::_update_color(bool p_update_sliders) {
 
 void ColorPicker::_update_presets() {
 	int preset_size = _get_preset_size();
-	btn_add_preset->set_custom_minimum_size(Size2(preset_size, preset_size));
+	btn_add_preset->set_custom_minimum_size(Size2(static_cast<real_t>(preset_size), static_cast<real_t>(preset_size)));
 	// Only update the preset button size if it has changed.
 	if (preset_size != prev_preset_size) {
 		prev_preset_size = preset_size;
 		for (int i = 1; i < preset_container->get_child_count(); i++) {
 			ColorPresetButton *cpb = Object::cast_to<ColorPresetButton>(preset_container->get_child(i));
-			cpb->set_custom_minimum_size(Size2(preset_size, preset_size));
+			cpb->set_custom_minimum_size(Size2(static_cast<real_t>(preset_size), static_cast<real_t>(preset_size)));
 		}
 	}
 
@@ -1302,7 +1302,7 @@ void ColorPicker::set_colorize_sliders(bool p_colorize_sliders) {
 	} else {
 		Ref<StyleBoxFlat> style_box_flat(memnew(StyleBoxFlat));
 		style_box_flat->set_content_margin(SIDE_TOP, 16 * theme_cache.base_scale);
-		style_box_flat->set_bg_color(Color(0.2, 0.23, 0.31).lerp(Color(0, 0, 0, 1), 0.3).clamp());
+		style_box_flat->set_bg_color(Color(0.2f, 0.23f, 0.31f).lerp(Color(0, 0, 0, 1), 0.3f).clamp());
 
 		for (int i = 0; i < MODE_SLIDER_COUNT; i++) {
 			sliders[i]->add_theme_style_override("slider", style_box_flat);
@@ -1351,7 +1351,7 @@ void ColorPicker::_sample_input(const Ref<InputEvent> &p_event) {
 
 	const Ref<InputEventMouseButton> mb = p_event;
 	if (mb.is_valid() && mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT) {
-		const Rect2 rect_old = Rect2(Point2(), Size2(sample->get_size().width * 0.5, sample->get_size().height * 0.95));
+		const Rect2 rect_old = Rect2(Point2(), Size2(sample->get_size().width * real_t(0.5), sample->get_size().height * real_t(0.95)));
 		if (rect_old.has_point(mb->get_position())) {
 			// Revert to the old color when left-clicking the old color sample.
 			if (!old_color.is_equal_approx(color)) {
@@ -1380,10 +1380,10 @@ void ColorPicker::_sample_draw() {
 	Rect2 rect_old;
 
 	if (display_old_color) {
-		rect_new = Rect2(Point2(sample->get_size().width * 0.5, 0), Size2(sample->get_size().width * 0.5, sample->get_size().height * 0.95));
+		rect_new = Rect2(Point2(sample->get_size().width * real_t(0.5), 0), Size2(sample->get_size().width * real_t(0.5), sample->get_size().height * real_t(0.95)));
 
 		// Draw both old and new colors for easier comparison (only if spawned from a ColorPickerButton).
-		rect_old = Rect2(Point2(), Size2(sample->get_size().width * 0.5, sample->get_size().height * 0.95));
+		rect_old = Rect2(Point2(), Size2(sample->get_size().width * real_t(0.5), sample->get_size().height * real_t(0.95)));
 
 		if (old_color.a < 1.0) {
 			sample->draw_texture_rect(theme_cache.sample_bg, rect_old, true);
@@ -1396,7 +1396,7 @@ void ColorPicker::_sample_draw() {
 			// Adapt icon color to the background color (taking alpha checkerboard into account) so that it's always visible.
 			sample->draw_texture(theme_cache.sample_revert,
 					rect_old.size * 0.5 - theme_cache.sample_revert->get_size() * 0.5,
-					Math::lerp(0.75f, old_color.get_luminance(), old_color.a) < 0.455 ? Color(1, 1, 1) : (Color(0.01, 0.01, 0.01)));
+					Math::lerp(0.75f, old_color.get_luminance(), old_color.a) < 0.455 ? Color(1, 1, 1) : (Color(0.01f, 0.01f, 0.01f)));
 
 			sample->set_focus_mode(FOCUS_ALL);
 		} else {
@@ -1408,7 +1408,7 @@ void ColorPicker::_sample_draw() {
 			sample->draw_texture(theme_cache.overbright_indicator, Point2());
 		}
 	} else {
-		rect_new = Rect2(Point2(), Size2(sample->get_size().width, sample->get_size().height * 0.95));
+		rect_new = Rect2(Point2(), Size2(sample->get_size().width, sample->get_size().height * real_t(0.95)));
 	}
 
 	if (color.a < 1.0) {
@@ -1424,7 +1424,7 @@ void ColorPicker::_sample_draw() {
 
 	if (is_color_overbright(color)) {
 		// Draw an indicator to denote that the new color is "overbright" and can't be displayed accurately in the preview.
-		sample->draw_texture(theme_cache.overbright_indicator, Point2(sample->get_size().width * 0.5, 0));
+		sample->draw_texture(theme_cache.overbright_indicator, Point2(sample->get_size().width * real_t(0.5), 0));
 	}
 }
 
@@ -1806,7 +1806,7 @@ void ColorPicker::_pick_button_pressed_legacy() {
 		Ref<AtlasTexture> atlas;
 		atlas.instantiate();
 		atlas->set_atlas(tx);
-		atlas->set_region(Rect2i(ofs.x - 8, ofs.y - 8, 17, 17));
+		atlas->set_region(Rect2i(static_cast<int>(ofs.x - 8), static_cast<int>(ofs.y - 8), 17, 17));
 		picker_texture_zoom->set_texture(atlas);
 	} else {
 		screen_rect = picker_window->get_parent_rect();
@@ -1841,7 +1841,7 @@ void ColorPicker::_pick_button_pressed_legacy() {
 		Ref<AtlasTexture> atlas;
 		atlas.instantiate();
 		atlas->set_atlas(tx);
-		atlas->set_region(Rect2i(ofs.x - 8, ofs.y - 8, 17, 17));
+		atlas->set_region(Rect2i(static_cast<int>(ofs.x - 8), static_cast<int>(ofs.y - 8), 17, 17));
 		picker_texture_zoom->set_texture(atlas);
 	}
 
@@ -1869,13 +1869,13 @@ void ColorPicker::_picker_texture_input(const Ref<InputEvent> &p_event) {
 			picker_preview->set_position(ofs - Vector2(28, 28));
 			Vector2 scale = picker_texture_rect->get_size() / img->get_size();
 			ofs /= scale;
-			picker_color = img->get_pixel(ofs.x, ofs.y);
+			picker_color = img->get_pixel(static_cast<int>(ofs.x), static_cast<int>(ofs.y));
 			picker_preview_style_box_color->set_bg_color(picker_color);
 			picker_preview_style_box->set_bg_color(picker_color.get_luminance() < 0.5 ? Color(1.0f, 1.0f, 1.0f) : Color(0.0f, 0.0f, 0.0f));
 
 			Ref<AtlasTexture> atlas = picker_texture_zoom->get_texture();
 			if (atlas.is_valid()) {
-				atlas->set_region(Rect2i(ofs.x - 8, ofs.y - 8, 17, 17));
+				atlas->set_region(Rect2i(static_cast<int>(ofs.x - 8), static_cast<int>(ofs.y - 8), 17, 17));
 			}
 		}
 	}
@@ -2655,7 +2655,7 @@ ColorPresetButton::ColorPresetButton(Color p_color, int p_size, bool p_recent) {
 	preset_color = p_color;
 	recent = p_recent;
 	set_toggle_mode(true);
-	set_custom_minimum_size(Size2(p_size, p_size));
+	set_custom_minimum_size(Size2(static_cast<real_t>(p_size), static_cast<real_t>(p_size)));
 	set_accessibility_name(vformat(atr(ETR("Color: %s")), color_to_string(p_color, p_color.a < 1)));
 	set_tooltip_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 }
