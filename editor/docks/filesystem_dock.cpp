@@ -3062,9 +3062,8 @@ void FileSystemDock::add_resource_tooltip_plugin(const Ref<EditorResourceTooltip
 }
 
 void FileSystemDock::remove_resource_tooltip_plugin(const Ref<EditorResourceTooltipPlugin> &p_plugin) {
-	int64_t index = tooltip_plugins.find(p_plugin);
-	ERR_FAIL_COND_MSG(index == -1, "Can't remove plugin that wasn't registered.");
-	tooltip_plugins.remove_at(index);
+	const bool erased = tooltip_plugins.erase(p_plugin);
+	ERR_FAIL_COND_MSG(!erased, "Can't remove plugin that wasn't registered.");
 }
 
 String FileSystemDock::get_folder_path_at_mouse_position() const {

@@ -558,7 +558,9 @@ void EditorDockManager::load_docks_from_config(Ref<ConfigFile> p_layout, const S
 		}
 
 		Vector<String> names = String(p_layout->get_value(p_section, key)).split(",");
-		for (int64_t j = names.size() - 1; j >= 0; j--) {
+		// A name's position becomes its tab index, which TabContainer keeps in an int.
+		ERR_CONTINUE(names.size() > INT32_MAX);
+		for (int j = static_cast<int>(names.size()) - 1; j >= 0; j--) {
 			const String &name = names[j];
 			const String section_name = p_section + "/" + name;
 

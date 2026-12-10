@@ -1891,8 +1891,8 @@ Error DocTools::save_classes(const String &p_default_path, const HashMap<String,
 
 		if (!c.enums.is_empty()) {
 			Vector<String> enum_names;
-			for (const KeyValue<String, DocData::EnumDoc> &E : c.enums) {
-				enum_names.push_back(E.key);
+			for (const KeyValue<String, DocData::EnumDoc> &enum_entry : c.enums) {
+				enum_names.push_back(enum_entry.key);
 			}
 			enum_names.sort();
 
