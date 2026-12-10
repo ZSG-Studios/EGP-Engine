@@ -458,9 +458,9 @@ void Slot::setGlyph(Segment *seg, uint16 glyphid, const GlyphFace * theGlyph)
     m_advance = Position(aGlyph->theAdvance().x, 0.);
     if (seg->silf()->aPassBits())
     {
-        seg->mergePassBits(uint8(theGlyph->attrs()[seg->silf()->aPassBits()]));
-        if (seg->silf()->numPasses() > 16)
-            seg->mergePassBits(theGlyph->attrs()[seg->silf()->aPassBits()+1] << 16);
+        // One merge of both halves, as Segment::appendSlot does: separate merges would clear each other's bits
+        seg->mergePassBits(static_cast<uint16>(theGlyph->attrs()[seg->silf()->aPassBits()])
+                | (seg->silf()->numPasses() > 16 ? static_cast<uint32>(static_cast<uint16>(theGlyph->attrs()[seg->silf()->aPassBits()+1])) << 16 : 0u));
     }
 }
 

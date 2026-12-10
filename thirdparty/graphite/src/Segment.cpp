@@ -34,7 +34,7 @@ Segment::Segment(size_t numchars, const Face* face, uint32 script, int textDir)
   m_defaultOriginal(0),
   m_dir(textDir),
   m_flags(((m_silf->flags() & 0x20) != 0) << 1),
-  m_passBits(m_silf->aPassBits() ? -1 : 0)
+  m_passBits(m_silf->aPassBits() ? 0xFFFFFFFFu : 0u)
 {
     freeSlot(newSlot());
     m_bufSize = log_binary(numchars)+1;
@@ -73,8 +73,8 @@ void Segment::appendSlot(int id, int cid, int gid, int iFeats, size_t coffset)
     m_last = aSlot;
     if (!m_first) m_first = aSlot;
     if (theGlyph && m_silf->aPassBits())
-        m_passBits &= theGlyph->attrs()[m_silf->aPassBits()]
-                    | (m_silf->numPasses() > 16 ? (theGlyph->attrs()[m_silf->aPassBits() + 1] << 16) : 0);
+        m_passBits &= static_cast<uint16>(theGlyph->attrs()[m_silf->aPassBits()])
+                    | (m_silf->numPasses() > 16 ? static_cast<uint32>(static_cast<uint16>(theGlyph->attrs()[m_silf->aPassBits() + 1])) << 16 : 0u);
 }
 
 Slot *Segment::newSlot()

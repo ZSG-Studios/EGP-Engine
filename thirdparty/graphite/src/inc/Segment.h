@@ -105,8 +105,8 @@ public:
     int8 dir() const { return m_dir; }
     void dir(int8 val) { m_dir = val; }
     bool currdir() const { return ((m_dir >> 6) ^ m_dir) & 1; }
-    uint8 passBits() const { return m_passBits; }
-    void mergePassBits(const uint8 val) { m_passBits &= val; }
+    uint32 passBits() const { return m_passBits; }
+    void mergePassBits(const uint32 val) { m_passBits &= val; }
     int16 glyphAttr(uint16 gid, uint16 gattr) const { const GlyphFace * p = m_face->glyphs().glyphSafe(gid); return p ? p->attrs()[gattr] : 0; }
     int32 getGlyphMetric(Slot *iSlot, uint8 metric, uint8 attrLevel, bool rtl) const;
     float glyphAdvance(uint16 gid) const { return m_face->glyphs().glyph(gid)->theAdvance().x; }
@@ -154,8 +154,8 @@ private:
                     m_numCharinfo;      // size of the array and number of input characters
     int             m_defaultOriginal;  // number of whitespace chars in the string
     int8            m_dir;
-    uint8           m_flags,            // General purpose flags
-                    m_passBits;         // if bit set then skip pass
+    uint8           m_flags;            // General purpose flags
+    uint32          m_passBits;         // if bit set then skip pass (one bit per pass, 32 passes)
 };
 
 inline
