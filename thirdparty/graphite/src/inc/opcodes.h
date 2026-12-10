@@ -366,33 +366,33 @@ STARTOP(attr_set)
     declare_params(1);
     const attrCode      slat = attrCode(uint8(*param));
     const          int  val  = pop();
-    is->setAttr(&seg, slat, 0, static_cast<int16>(val), smap);
+    is->setAttr(&seg, slat, 0, saturate_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(attr_add)
     declare_params(1);
     const attrCode      slat = attrCode(uint8(*param));
-    const     uint32_t  val  = pop();
+    const          int  val  = pop();
     if ((slat == gr_slatPosX || slat == gr_slatPosY) && (flags & POSITIONED) == 0)
     {
         seg.positionSlots(0, *smap.begin(), *(smap.end()-1), seg.currdir());
         flags |= POSITIONED;
     }
-    uint32_t res = uint32_t(is->getAttr(&seg, slat, 0));
-    is->setAttr(&seg, slat, 0, static_cast<int16>(val + res), smap);
+    const int res = is->getAttr(&seg, slat, 0);
+    is->setAttr(&seg, slat, 0, saturate_cast<int16>(static_cast<long long>(val) + res), smap);
 ENDOP
 
 STARTOP(attr_sub)
     declare_params(1);
     const attrCode      slat = attrCode(uint8(*param));
-    const     uint32_t  val  = pop();
+    const          int  val  = pop();
     if ((slat == gr_slatPosX || slat == gr_slatPosY) && (flags & POSITIONED) == 0)
     {
         seg.positionSlots(0, *smap.begin(), *(smap.end()-1), seg.currdir());
         flags |= POSITIONED;
     }
-    uint32_t res = uint32_t(is->getAttr(&seg, slat, 0));
-    is->setAttr(&seg, slat, 0, static_cast<int16>(res - val), smap);
+    const int res = is->getAttr(&seg, slat, 0);
+    is->setAttr(&seg, slat, 0, saturate_cast<int16>(static_cast<long long>(res) - val), smap);
 ENDOP
 
 STARTOP(attr_set_slot)
@@ -400,7 +400,7 @@ STARTOP(attr_set_slot)
     const attrCode  slat   = attrCode(uint8(*param));
     const int       offset = int(map - smap.begin())*int(slat == gr_slatAttTo);
     const int       val    = pop()  + offset;
-    is->setAttr(&seg, slat, static_cast<uint8>(offset), static_cast<int16>(val), smap);
+    is->setAttr(&seg, slat, static_cast<uint8>(offset), saturate_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(iattr_set_slot)
@@ -408,7 +408,7 @@ STARTOP(iattr_set_slot)
     const attrCode  slat = attrCode(uint8(param[0]));
     const uint8     idx  = uint8(param[1]);
     const int       val  = int(pop()  + (map - smap.begin())*int(slat == gr_slatAttTo));
-    is->setAttr(&seg, slat, idx, static_cast<int16>(val), smap);
+    is->setAttr(&seg, slat, idx, saturate_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(push_slot_attr)
@@ -525,35 +525,35 @@ STARTOP(iattr_set)
     const attrCode      slat = attrCode(uint8(param[0]));
     const uint8         idx  = uint8(param[1]);
     const          int  val  = pop();
-    is->setAttr(&seg, slat, idx, static_cast<int16>(val), smap);
+    is->setAttr(&seg, slat, idx, saturate_cast<int16>(val), smap);
 ENDOP
 
 STARTOP(iattr_add)
     declare_params(2);
     const attrCode      slat = attrCode(uint8(param[0]));
     const uint8         idx  = uint8(param[1]);
-    const     uint32_t  val  = pop();
+    const          int  val  = pop();
     if ((slat == gr_slatPosX || slat == gr_slatPosY) && (flags & POSITIONED) == 0)
     {
         seg.positionSlots(0, *smap.begin(), *(smap.end()-1), seg.currdir());
         flags |= POSITIONED;
     }
-    uint32_t res = uint32_t(is->getAttr(&seg, slat, idx));
-    is->setAttr(&seg, slat, idx, static_cast<int16>(val + res), smap);
+    const int res = is->getAttr(&seg, slat, idx);
+    is->setAttr(&seg, slat, idx, saturate_cast<int16>(static_cast<long long>(val) + res), smap);
 ENDOP
 
 STARTOP(iattr_sub)
     declare_params(2);
     const attrCode      slat = attrCode(uint8(param[0]));
     const uint8         idx  = uint8(param[1]);
-    const     uint32_t  val  = pop();
+    const          int  val  = pop();
     if ((slat == gr_slatPosX || slat == gr_slatPosY) && (flags & POSITIONED) == 0)
     {
         seg.positionSlots(0, *smap.begin(), *(smap.end()-1), seg.currdir());
         flags |= POSITIONED;
     }
-    uint32_t res = uint32_t(is->getAttr(&seg, slat, idx));
-    is->setAttr(&seg, slat, idx, static_cast<int16>(res - val), smap);
+    const int res = is->getAttr(&seg, slat, idx);
+    is->setAttr(&seg, slat, idx, saturate_cast<int16>(static_cast<long long>(res) - val), smap);
 ENDOP
 
 STARTOP(push_proc_state)

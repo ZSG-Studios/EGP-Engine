@@ -152,7 +152,7 @@ float Segment::justify(Slot *pSlot, const Font *font, float width, GR_MAYBE_UNUS
                     if (i == 0)
                         s->just(s->just() + actual);
                     else
-                        s->setJustify(this, i, 4, static_cast<int16>(actual));
+                        s->setJustify(this, i, 4, saturate_cast<int16>(actual));
                 }
             }
             currWidth += diff - error;

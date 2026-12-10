@@ -32,7 +32,7 @@ Segment::Segment(size_t numchars, const Face* face, uint32 script, int textDir)
   m_numGlyphs(numchars),
   m_numCharinfo(numchars),
   m_defaultOriginal(0),
-  m_dir(static_cast<int8>(textDir)),     // gr_bidirtl flags, bits 0-2
+  m_dir(static_cast<int8>(textDir & 7)),     // gr_bidirtl flags, bits 0-2; bit 6 is internal
   m_flags(((m_silf->flags() & 0x20) != 0) << 1),
   m_passBits(m_silf->aPassBits() ? 0xFFFFFFFFu : 0u)
 {

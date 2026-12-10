@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdlib>
+#include <limits>
 #include "graphite2/Types.h"
 
 #ifdef GRAPHITE2_CUSTOM_HEADER
@@ -129,6 +130,16 @@ template <typename T>
 inline T max(const T a, const T b)
 {
     return a > b ? a : b;
+}
+
+// Converts a value computed in a wider type to the 8- or 16-bit integer type
+// T that it is stored in, clamping it to T's range instead of wrapping.
+template <typename T>
+inline T saturate_cast(const long long v)
+{
+    return static_cast<T>(v < (std::numeric_limits<T>::min)() ? (std::numeric_limits<T>::min)()
+                        : v > (std::numeric_limits<T>::max)() ? (std::numeric_limits<T>::max)()
+                        : v);
 }
 
 } // namespace graphite2
