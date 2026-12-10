@@ -52,8 +52,8 @@
 				{
 					if (dependency.Contains("::"))
 					{
-						GD.Print(dependency.GetSlice("::", 0)); // Prints the UID.
-						GD.Print(dependency.GetSlice("::", 2)); // Prints the fallback path.
+						GD.Print(dependency.Split("::")[0]); // Prints the UID.
+						GD.Print(dependency.Split("::")[2]); // Prints the fallback path.
 					}
 					else
 					{

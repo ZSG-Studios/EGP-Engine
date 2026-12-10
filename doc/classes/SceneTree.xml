@@ -34,7 +34,7 @@
 				// Calls "hide" to all nodes of the "enemies" group, at the end of the frame and in reverse tree order.
 				GetTree().CallGroupFlags(
 						(long)(SceneTree.GroupCallFlags.Deferred | SceneTree.GroupCallFlags.Reverse),
-						"enemies", Node.MethodName.Hide);
+						"enemies", CanvasItem.MethodName.Hide);
 				[/codeblock]
 				[b]Note:[/b] In C#, [param method] must be in snake_case when referring to built-in Godot methods. Prefer using the names exposed in the [code]MethodName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>

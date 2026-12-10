@@ -324,8 +324,8 @@
 				[codeblock lang=csharp]
 				public override void _SetState(Godot.Collections.Dictionary data)
 				{
-					_zoom = (float)data.GetValueOrDefault("zoom", 1.0f);
-					_preferredColor = (Color)data.GetValueOrDefault("my_color", Colors.White);
+					_zoom = data.TryGetValue("zoom", out Variant zoom) ? (float)zoom : 1.0f;
+					_preferredColor = data.TryGetValue("my_color", out Variant color) ? (Color)color : Colors.White;
 				}
 				[/codeblock]
 			</description>

@@ -1222,8 +1222,8 @@
 				Returns the multiple of [param step] that is the closest to [param x].
 				A type-safe version of [method snapped], returning an [int].
 				[codeblock lang=csharp]
-				(int)Mathf.Snapped(53.0f, 16.0f);  // Returns 48
-				(int)Mathf.Snapped(4096.0f, 100.0f);  // Returns 4100
+				int a = (int)Mathf.Snapped(53.0f, 16.0f); // a is 48
+				int b = (int)Mathf.Snapped(4096.0f, 100.0f); // b is 4100
 				[/codeblock]
 			</description>
 		</method>
