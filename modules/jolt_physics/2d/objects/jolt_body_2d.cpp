@@ -344,10 +344,6 @@ void JoltBody2D::_space_changed() {
 	}
 }
 
-void JoltBody2D::_transform_changed() {
-	wake_up();
-}
-
 void JoltBody2D::_exceptions_changed() {
 	_update_group_filter();
 	_pair_filter_changed();
@@ -372,16 +368,23 @@ JoltBody2D::~JoltBody2D() {
 }
 
 void JoltBody2D::set_transform(const Transform2D &p_transform) {
-	// GodotBody2D::set_state wakes a rigid body it moves; setting the transform it already reports changes nothing. Compared
-	// as Godot transforms, the one body_get_state returns: Jolt's position goes through the centre of mass and is not
-	// exact in float, so comparing in Jolt would wake a body set to the transform it reports.
-	const bool rigid_moved = is_rigid() && in_space() && p_transform != get_transform_scaled();
-
 	// GodotBody2D::set_state orthonormalizes a rigid body's transform: the scale goes, and a negative scale stays only as
 	// a reflection until the body is next integrated (integrate_transform).
 	Transform2D godot_transform = p_transform;
 	if (is_rigid()) {
 		godot_transform.orthonormalize();
+	}
+
+	// GodotBody2D::set_state wakes a rigid body it moves. Setting the pose it already has, its origin and rotation, never
+	// wakes it (a skew or a power-of-two scale keeps the angle exactly; another scale can round it and wake the body, as
+	// upstream's own comparison can), which fixes an upstream defect (see COMPAT). Both sides are read the same
+	// way, from the given transform before orthonormalize (which can change the bits) and from the transform
+	// body_get_state reports, never from Jolt, whose position goes through the centre of mass and is not exact in float.
+	// The angle is JoltMath2D's, not libm's, so the decision is the same on every platform (PLAN-C D1).
+	bool rigid_moved = false;
+	if (is_rigid() && in_space()) {
+		const Transform2D current = get_transform_scaled();
+		rigid_moved = p_transform.get_origin() != current.get_origin() || JoltMath2D::get_rotation(p_transform) != JoltMath2D::get_rotation(current);
 	}
 
 	Transform2D body_linear;
@@ -429,8 +432,6 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 		// transforms reach it when it is integrated.
 		update_godot_shapes();
 	}
-
-	_transform_changed();
 }
 
 Variant JoltBody2D::get_state(PS2DE::BodyState p_state) const {
