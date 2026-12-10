@@ -59,13 +59,13 @@ static Ref<StyleBoxFlat> make_flat_stylebox(Color p_color, float p_margin_left =
 	style->set_bg_color(p_color);
 	style->set_content_margin_individual(Math::round(p_margin_left * scale), Math::round(p_margin_top * scale), Math::round(p_margin_right * scale), Math::round(p_margin_bottom * scale));
 
-	style->set_corner_radius_all(Math::round(p_corner_radius * scale));
+	style->set_corner_radius_all(static_cast<int>(Math::round(p_corner_radius * scale)));
 	style->set_anti_aliased(true);
 	// Adjust level of detail based on the corners' effective sizes.
-	style->set_corner_detail(MIN(Math::ceil(1.5 * p_corner_radius), 6) * scale);
+	style->set_corner_detail(static_cast<int>(MIN(Math::ceil(1.5 * p_corner_radius), 6) * scale));
 
 	style->set_draw_center(p_draw_center);
-	style->set_border_width_all(Math::round(p_border_width * scale));
+	style->set_border_width_all(static_cast<int>(Math::round(p_border_width * scale)));
 
 	return style;
 }
@@ -94,33 +94,33 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 
 	// Default theme properties.
 	theme->set_default_font(default_font);
-	theme->set_default_font_size(Math::round(default_font_size * scale));
+	theme->set_default_font_size(static_cast<int>(Math::round(default_font_size * scale)));
 	theme->set_default_base_scale(scale);
 
 	// Font colors
 	const Color control_font_color = Color(0.875, 0.875, 0.875);
-	const Color control_font_low_color = Color(0.7, 0.7, 0.7);
-	const Color control_font_lower_color = Color(0.65, 0.65, 0.65);
-	const Color control_font_hover_color = Color(0.95, 0.95, 0.95);
-	const Color control_font_focus_color = Color(0.95, 0.95, 0.95);
+	const Color control_font_low_color = Color(0.7f, 0.7f, 0.7f);
+	const Color control_font_lower_color = Color(0.65f, 0.65f, 0.65f);
+	const Color control_font_hover_color = Color(0.95f, 0.95f, 0.95f);
+	const Color control_font_focus_color = Color(0.95f, 0.95f, 0.95f);
 	const Color control_font_disabled_color = control_font_color * Color(1, 1, 1, 0.5);
 	const Color control_font_placeholder_color = Color(control_font_color.r, control_font_color.g, control_font_color.b, 0.6f);
 	const Color control_font_pressed_color = Color(1, 1, 1);
 	const Color control_selection_color = Color(0.5, 0.5, 0.5);
 
 	// StyleBox colors
-	const Color style_normal_color = Color(0.1, 0.1, 0.1, 0.6);
-	const Color style_hover_color = Color(0.225, 0.225, 0.225, 0.6);
-	const Color style_hover_selected_color = Color(1, 1, 1, 0.4);
-	const Color style_pressed_color = Color(0, 0, 0, 0.6);
-	const Color style_disabled_color = Color(0.1, 0.1, 0.1, 0.3);
+	const Color style_normal_color = Color(0.1f, 0.1f, 0.1f, 0.6f);
+	const Color style_hover_color = Color(0.225f, 0.225f, 0.225f, 0.6f);
+	const Color style_hover_selected_color = Color(1, 1, 1, 0.4f);
+	const Color style_pressed_color = Color(0, 0, 0, 0.6f);
+	const Color style_disabled_color = Color(0.1f, 0.1f, 0.1f, 0.3f);
 	const Color style_focus_color = Color(1, 1, 1, 0.75);
 	const Color style_popup_color = Color(0.25, 0.25, 0.25, 1);
-	const Color style_popup_border_color = Color(0.175, 0.175, 0.175, 1);
-	const Color style_popup_hover_color = Color(0.4, 0.4, 0.4, 1);
-	const Color style_selected_color = Color(1, 1, 1, 0.3);
+	const Color style_popup_border_color = Color(0.175f, 0.175f, 0.175f, 1);
+	const Color style_popup_hover_color = Color(0.4f, 0.4f, 0.4f, 1);
+	const Color style_selected_color = Color(1, 1, 1, 0.3f);
 	// Don't use a color too bright to keep the percentage readable.
-	const Color style_progress_color = Color(1, 1, 1, 0.4);
+	const Color style_progress_color = Color(1, 1, 1, 0.4f);
 	const Color style_separator_color = Color(0.5, 0.5, 0.5);
 
 	// Convert the generated icon sources to a dictionary for easier access.
@@ -166,9 +166,9 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("icon_hover_color", "Button", Color(1, 1, 1, 1));
 	theme->set_color("icon_hover_pressed_color", "Button", Color(1, 1, 1, 1));
 	theme->set_color("icon_focus_color", "Button", Color(1, 1, 1, 1));
-	theme->set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.4));
+	theme->set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.4f));
 
-	theme->set_constant("h_separation", "Button", Math::round(4 * scale));
+	theme->set_constant("h_separation", "Button", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("icon_max_width", "Button", 0);
 
 	theme->set_constant("align_to_largest_stylebox", "Button", 0); // Disabled.
@@ -191,7 +191,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_disabled_color", "MenuBar", control_font_disabled_color);
 	theme->set_color("font_outline_color", "MenuBar", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "MenuBar", Math::round(4 * scale));
+	theme->set_constant("h_separation", "MenuBar", static_cast<int>(Math::round(4 * scale)));
 
 	// LinkButton
 
@@ -207,7 +207,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_outline_color", "LinkButton", Color(0, 0, 0));
 
 	theme->set_constant("outline_size", "LinkButton", 0);
-	theme->set_constant("underline_spacing", "LinkButton", Math::round(2 * scale));
+	theme->set_constant("underline_spacing", "LinkButton", static_cast<int>(Math::round(2 * scale)));
 
 	// OptionButton
 	theme->set_stylebox("focus", "OptionButton", focus);
@@ -245,8 +245,8 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_disabled_color", "OptionButton", control_font_disabled_color);
 	theme->set_color("font_outline_color", "OptionButton", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "OptionButton", Math::round(4 * scale));
-	theme->set_constant("arrow_margin", "OptionButton", Math::round(4 * scale));
+	theme->set_constant("h_separation", "OptionButton", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("arrow_margin", "OptionButton", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "OptionButton", 0);
 	theme->set_constant("modulate_arrow", "OptionButton", false);
 
@@ -265,10 +265,10 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_pressed_color", "MenuButton", control_font_pressed_color);
 	theme->set_color("font_hover_color", "MenuButton", control_font_hover_color);
 	theme->set_color("font_focus_color", "MenuButton", control_font_focus_color);
-	theme->set_color("font_disabled_color", "MenuButton", Color(1, 1, 1, 0.3));
+	theme->set_color("font_disabled_color", "MenuButton", Color(1, 1, 1, 0.3f));
 	theme->set_color("font_outline_color", "MenuButton", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "MenuButton", Math::round(4 * scale));
+	theme->set_constant("h_separation", "MenuButton", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "MenuButton", 0);
 
 	// CheckBox
@@ -305,7 +305,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_disabled_color", "CheckBox", control_font_disabled_color);
 	theme->set_color("font_outline_color", "CheckBox", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "CheckBox", Math::round(4 * scale));
+	theme->set_constant("h_separation", "CheckBox", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("check_v_offset", "CheckBox", 0);
 	theme->set_constant("outline_size", "CheckBox", 0);
 
@@ -345,7 +345,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_disabled_color", "CheckButton", control_font_disabled_color);
 	theme->set_color("font_outline_color", "CheckButton", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "CheckButton", Math::round(4 * scale));
+	theme->set_constant("h_separation", "CheckButton", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("check_v_offset", "CheckButton", 0);
 	theme->set_constant("outline_size", "CheckButton", 0);
 
@@ -362,7 +362,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 		flat_button_normal->set_content_margin((Side)i, button_normal->get_margin((Side)i) + button_normal->get_border_width((Side)i));
 	}
 	Ref<StyleBoxFlat> flat_button_pressed = button_pressed->duplicate();
-	flat_button_pressed->set_bg_color(style_pressed_color * Color(1, 1, 1, 0.85));
+	flat_button_pressed->set_bg_color(style_pressed_color * Color(1, 1, 1, 0.85f));
 
 	theme->set_stylebox(CoreStringName(normal), SceneStringName(FlatButton), flat_button_normal);
 	theme->set_stylebox(SceneStringName(hover), SceneStringName(FlatButton), flat_button_normal);
@@ -385,11 +385,11 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_shadow_color", "Label", Color(0, 0, 0, 0));
 	theme->set_color("font_outline_color", "Label", Color(0, 0, 0));
 
-	theme->set_constant("shadow_offset_x", "Label", Math::round(1 * scale));
-	theme->set_constant("shadow_offset_y", "Label", Math::round(1 * scale));
+	theme->set_constant("shadow_offset_x", "Label", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("shadow_offset_y", "Label", static_cast<int>(Math::round(1 * scale)));
 	theme->set_constant("outline_size", "Label", 0);
-	theme->set_constant("shadow_outline_size", "Label", Math::round(1 * scale));
-	theme->set_constant("line_spacing", "Label", Math::round(3 * scale));
+	theme->set_constant("shadow_outline_size", "Label", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("line_spacing", "Label", static_cast<int>(Math::round(3 * scale)));
 
 	theme->set_type_variation("HeaderSmall", "Label");
 	theme->set_font_size(SceneStringName(font_size), "HeaderSmall", default_font_size + 4);
@@ -469,14 +469,14 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_placeholder_color", "TextEdit", control_font_placeholder_color);
 	theme->set_color("font_outline_color", "TextEdit", Color(0, 0, 0));
 	theme->set_color("selection_color", "TextEdit", control_selection_color);
-	theme->set_color("current_line_color", "TextEdit", Color(0.25, 0.25, 0.26, 0.8));
+	theme->set_color("current_line_color", "TextEdit", Color(0.25f, 0.25f, 0.26f, 0.8f));
 	theme->set_color("caret_color", "TextEdit", control_font_color);
 	theme->set_color("caret_background_color", "TextEdit", Color(0, 0, 0));
 	theme->set_color("word_highlighted_color", "TextEdit", Color(0.5, 0.5, 0.5, 0.25));
-	theme->set_color("search_result_color", "TextEdit", Color(0.3, 0.3, 0.3));
-	theme->set_color("search_result_border_color", "TextEdit", Color(0.3, 0.3, 0.3, 0.4));
+	theme->set_color("search_result_color", "TextEdit", Color(0.3f, 0.3f, 0.3f));
+	theme->set_color("search_result_border_color", "TextEdit", Color(0.3f, 0.3f, 0.3f, 0.4f));
 
-	theme->set_constant("line_spacing", "TextEdit", Math::round(4 * scale));
+	theme->set_constant("line_spacing", "TextEdit", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "TextEdit", 0);
 	theme->set_constant("caret_width", "TextEdit", 1);
 	theme->set_constant("wrap_offset", "TextEdit", 10);
@@ -506,36 +506,36 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 #ifndef DISABLE_DEPRECATED
 	theme->set_color("background_color", "CodeEdit", Color(0, 0, 0, 0));
 #endif // DISABLE_DEPRECATED
-	theme->set_color("completion_background_color", "CodeEdit", Color(0.17, 0.16, 0.2));
-	theme->set_color("completion_selected_color", "CodeEdit", Color(0.26, 0.26, 0.27));
-	theme->set_color("completion_existing_color", "CodeEdit", Color(0.87, 0.87, 0.87, 0.13));
-	theme->set_color("completion_scroll_color", "CodeEdit", control_font_pressed_color * Color(1, 1, 1, 0.29));
-	theme->set_color("completion_scroll_hovered_color", "CodeEdit", control_font_pressed_color * Color(1, 1, 1, 0.4));
+	theme->set_color("completion_background_color", "CodeEdit", Color(0.17f, 0.16f, 0.2f));
+	theme->set_color("completion_selected_color", "CodeEdit", Color(0.26f, 0.26f, 0.27f));
+	theme->set_color("completion_existing_color", "CodeEdit", Color(0.87f, 0.87f, 0.87f, 0.13f));
+	theme->set_color("completion_scroll_color", "CodeEdit", control_font_pressed_color * Color(1, 1, 1, 0.29f));
+	theme->set_color("completion_scroll_hovered_color", "CodeEdit", control_font_pressed_color * Color(1, 1, 1, 0.4f));
 	theme->set_color(SceneStringName(font_color), "CodeEdit", control_font_color);
 	theme->set_color("font_selected_color", "CodeEdit", Color(0, 0, 0, 0));
 	theme->set_color("font_readonly_color", "CodeEdit", Color(control_font_color.r, control_font_color.g, control_font_color.b, 0.5f));
 	theme->set_color("font_placeholder_color", "CodeEdit", control_font_placeholder_color);
 	theme->set_color("font_outline_color", "CodeEdit", Color(0, 0, 0));
 	theme->set_color("selection_color", "CodeEdit", control_selection_color);
-	theme->set_color("bookmark_color", "CodeEdit", Color(0.5, 0.64, 1, 0.8));
-	theme->set_color("breakpoint_color", "CodeEdit", Color(0.9, 0.29, 0.3));
-	theme->set_color("executing_line_color", "CodeEdit", Color(0.98, 0.89, 0.27));
-	theme->set_color("current_line_color", "CodeEdit", Color(0.25, 0.25, 0.26, 0.8));
-	theme->set_color("code_folding_color", "CodeEdit", Color(0.8, 0.8, 0.8, 0.8));
-	theme->set_color("folded_code_region_color", "CodeEdit", Color(0.68, 0.46, 0.77, 0.2));
+	theme->set_color("bookmark_color", "CodeEdit", Color(0.5f, 0.64f, 1, 0.8f));
+	theme->set_color("breakpoint_color", "CodeEdit", Color(0.9f, 0.29f, 0.3f));
+	theme->set_color("executing_line_color", "CodeEdit", Color(0.98f, 0.89f, 0.27f));
+	theme->set_color("current_line_color", "CodeEdit", Color(0.25f, 0.25f, 0.26f, 0.8f));
+	theme->set_color("code_folding_color", "CodeEdit", Color(0.8f, 0.8f, 0.8f, 0.8f));
+	theme->set_color("folded_code_region_color", "CodeEdit", Color(0.68f, 0.46f, 0.77f, 0.2f));
 	theme->set_color("caret_color", "CodeEdit", control_font_color);
 	theme->set_color("caret_background_color", "CodeEdit", Color(0, 0, 0));
-	theme->set_color("brace_mismatch_color", "CodeEdit", Color(1, 0.2, 0.2));
-	theme->set_color("line_number_color", "CodeEdit", Color(0.67, 0.67, 0.67, 0.4));
-	theme->set_color("word_highlighted_color", "CodeEdit", Color(0.8, 0.9, 0.9, 0.15));
-	theme->set_color("line_length_guideline_color", "CodeEdit", Color(0.3, 0.5, 0.8, 0.1));
-	theme->set_color("search_result_color", "CodeEdit", Color(0.3, 0.3, 0.3));
-	theme->set_color("search_result_border_color", "CodeEdit", Color(0.3, 0.3, 0.3, 0.4));
+	theme->set_color("brace_mismatch_color", "CodeEdit", Color(1, 0.2f, 0.2f));
+	theme->set_color("line_number_color", "CodeEdit", Color(0.67f, 0.67f, 0.67f, 0.4f));
+	theme->set_color("word_highlighted_color", "CodeEdit", Color(0.8f, 0.9f, 0.9f, 0.15f));
+	theme->set_color("line_length_guideline_color", "CodeEdit", Color(0.3f, 0.5f, 0.8f, 0.1f));
+	theme->set_color("search_result_color", "CodeEdit", Color(0.3f, 0.3f, 0.3f));
+	theme->set_color("search_result_border_color", "CodeEdit", Color(0.3f, 0.3f, 0.3f, 0.4f));
 
 	theme->set_constant("completion_lines", "CodeEdit", 7);
 	theme->set_constant("completion_max_width", "CodeEdit", 50);
 	theme->set_constant("completion_scroll_width", "CodeEdit", 6);
-	theme->set_constant("line_spacing", "CodeEdit", Math::round(4 * scale));
+	theme->set_constant("line_spacing", "CodeEdit", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "CodeEdit", 0);
 
 	Ref<Texture2D> empty_icon = memnew(ImageTexture);
@@ -659,7 +659,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	const Ref<StyleBoxFlat> focus_style = make_flat_stylebox(style_focus_color);
 	// Make the focus outline appear to be flush with the buttons it's focusing, so not draw on top of the content.
 	sb_expand(focus_style, 4, 4, 4, 4);
-	focus_style->set_border_width_all(Math::round(2 * scale));
+	focus_style->set_border_width_all(static_cast<int>(Math::round(2 * scale)));
 	focus_style->set_draw_center(false);
 	focus_style->set_border_color(style_focus_color);
 	theme->set_stylebox("focus", "ScrollContainer", focus_style);
@@ -675,10 +675,10 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 
 	// Virtual Joystick
 
-	Ref<StyleBoxFlat> style_joystick = make_flat_stylebox(style_normal_color, 0, 0, 0, 0, 10000, false, 4 * scale);
-	style_joystick->set_corner_detail(24 * scale);
+	Ref<StyleBoxFlat> style_joystick = make_flat_stylebox(style_normal_color, 0, 0, 0, 0, 10000, false, static_cast<int>(4 * scale));
+	style_joystick->set_corner_detail(static_cast<int>(24 * scale));
 	Ref<StyleBoxFlat> style_joystick_tip = make_flat_stylebox(style_normal_color, 0, 0, 0, 0, 10000);
-	style_joystick_tip->set_corner_detail(24 * scale);
+	style_joystick_tip->set_corner_detail(static_cast<int>(24 * scale));
 
 	theme->set_stylebox("normal_joystick", "VirtualJoystick", style_joystick);
 	theme->set_stylebox("normal_tip", "VirtualJoystick", style_joystick_tip);
@@ -695,19 +695,19 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("title_color", "Window", control_font_color);
 	theme->set_color("title_outline_modulate", "Window", Color(0, 0, 0));
 	theme->set_constant("title_outline_size", "Window", 0);
-	theme->set_constant("title_height", "Window", 36 * scale);
-	theme->set_constant("resize_margin", "Window", Math::round(4 * scale));
+	theme->set_constant("title_height", "Window", static_cast<int>(36 * scale));
+	theme->set_constant("resize_margin", "Window", static_cast<int>(Math::round(4 * scale)));
 
 	theme->set_icon("close", "Window", icons["close"]);
 	theme->set_icon("close_pressed", "Window", icons["close_hl"]);
-	theme->set_constant("close_h_offset", "Window", 18 * scale);
-	theme->set_constant("close_v_offset", "Window", 24 * scale);
+	theme->set_constant("close_h_offset", "Window", static_cast<int>(18 * scale));
+	theme->set_constant("close_v_offset", "Window", static_cast<int>(24 * scale));
 
 	// Dialogs
 
 	// AcceptDialog is currently the base dialog, so this defines styles for all extending nodes.
 	theme->set_stylebox(SceneStringName(panel), "AcceptDialog", make_flat_stylebox(style_popup_color, Math::round(8 * scale), Math::round(8 * scale), Math::round(8 * scale), Math::round(8 * scale), 0));
-	theme->set_constant("buttons_separation", "AcceptDialog", Math::round(10 * scale));
+	theme->set_constant("buttons_separation", "AcceptDialog", static_cast<int>(Math::round(10 * scale)));
 
 	// File Dialog
 
@@ -754,7 +754,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	// PopupMenu
 
 	Ref<StyleBoxLine> separator_horizontal = memnew(StyleBoxLine);
-	separator_horizontal->set_thickness(Math::round(scale));
+	separator_horizontal->set_thickness(static_cast<int>(Math::round(scale)));
 	separator_horizontal->set_color(style_separator_color);
 	separator_horizontal->set_content_margin_individual(default_margin, 0, default_margin, 0);
 	Ref<StyleBoxLine> separator_vertical = separator_horizontal->duplicate();
@@ -792,34 +792,34 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_font_size("font_separator_size", "PopupMenu", -1);
 
 	theme->set_color(SceneStringName(font_color), "PopupMenu", control_font_color);
-	theme->set_color("font_accelerator_color", "PopupMenu", Color(0.7, 0.7, 0.7, 0.8));
-	theme->set_color("font_disabled_color", "PopupMenu", Color(0.4, 0.4, 0.4, 0.8));
+	theme->set_color("font_accelerator_color", "PopupMenu", Color(0.7f, 0.7f, 0.7f, 0.8f));
+	theme->set_color("font_disabled_color", "PopupMenu", Color(0.4f, 0.4f, 0.4f, 0.8f));
 	theme->set_color("font_hover_color", "PopupMenu", control_font_color);
 	theme->set_color("font_separator_color", "PopupMenu", control_font_color);
 	theme->set_color("font_outline_color", "PopupMenu", Color(0, 0, 0));
 	theme->set_color("font_separator_outline_color", "PopupMenu", Color(0, 0, 0));
 
-	theme->set_constant("indent", "PopupMenu", Math::round(10 * scale));
-	theme->set_constant("h_separation", "PopupMenu", Math::round(4 * scale));
-	theme->set_constant("v_separation", "PopupMenu", Math::round(4 * scale));
-	theme->set_constant("search_bar_separation", "PopupMenu", Math::round(4 * scale));
+	theme->set_constant("indent", "PopupMenu", static_cast<int>(Math::round(10 * scale)));
+	theme->set_constant("h_separation", "PopupMenu", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "PopupMenu", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("search_bar_separation", "PopupMenu", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "PopupMenu", 0);
 	theme->set_constant("separator_outline_size", "PopupMenu", 0);
-	theme->set_constant("item_start_padding", "PopupMenu", Math::round(2 * scale));
-	theme->set_constant("item_end_padding", "PopupMenu", Math::round(2 * scale));
+	theme->set_constant("item_start_padding", "PopupMenu", static_cast<int>(Math::round(2 * scale)));
+	theme->set_constant("item_end_padding", "PopupMenu", static_cast<int>(Math::round(2 * scale)));
 	theme->set_constant("icon_max_width", "PopupMenu", 0);
 	theme->set_constant("gutter_compact", "PopupMenu", 1);
 
 	// GraphNode
 
 	Ref<StyleBoxFlat> graphnode_normal = make_flat_stylebox(style_normal_color, 18, 12, 18, 12);
-	graphnode_normal->set_border_color(Color(0.325, 0.325, 0.325, 0.6));
+	graphnode_normal->set_border_color(Color(0.325f, 0.325f, 0.325f, 0.6f));
 	Ref<StyleBoxFlat> graphnode_selected = graphnode_normal->duplicate();
-	graphnode_selected->set_border_color(Color(0.625, 0.625, 0.625, 0.6));
+	graphnode_selected->set_border_color(Color(0.625f, 0.625f, 0.625f, 0.6f));
 
-	Ref<StyleBoxFlat> graphn_sb_titlebar = make_flat_stylebox(style_normal_color.lightened(0.3), 4, 4, 4, 4);
+	Ref<StyleBoxFlat> graphn_sb_titlebar = make_flat_stylebox(style_normal_color.lightened(0.3f), 4, 4, 4, 4);
 	Ref<StyleBoxFlat> graphn_sb_titlebar_selected = graphnode_normal->duplicate();
-	graphn_sb_titlebar_selected->set_bg_color(Color(1.0, 0.625, 0.625, 0.6));
+	graphn_sb_titlebar_selected->set_bg_color(Color(1.0f, 0.625f, 0.625f, 0.6f));
 	Ref<StyleBoxEmpty> graphnode_slot = make_empty_stylebox(0, 0, 0, 0);
 
 	theme->set_stylebox(SceneStringName(panel), "GraphNode", graphnode_normal);
@@ -832,7 +832,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_icon("port", "GraphNode", icons["graph_port"]);
 	theme->set_icon("resizer", "GraphNode", icons["resizer_se"]);
 	theme->set_color("resizer_color", "GraphNode", control_font_color);
-	theme->set_constant("separation", "GraphNode", Math::round(2 * scale));
+	theme->set_constant("separation", "GraphNode", static_cast<int>(Math::round(2 * scale)));
 	theme->set_constant("port_h_offset", "GraphNode", 0);
 
 	// GraphNodes's title Label.
@@ -845,11 +845,11 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color(SceneStringName(font_color), "GraphNodeTitleLabel", control_font_color);
 	theme->set_color("font_shadow_color", "GraphNodeTitleLabel", Color(0, 0, 0, 0));
 	theme->set_color("font_outline_color", "GraphNodeTitleLabel", Color(0, 0, 0));
-	theme->set_constant("shadow_offset_x", "GraphNodeTitleLabel", Math::round(1 * scale));
-	theme->set_constant("shadow_offset_y", "GraphNodeTitleLabel", Math::round(1 * scale));
+	theme->set_constant("shadow_offset_x", "GraphNodeTitleLabel", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("shadow_offset_y", "GraphNodeTitleLabel", static_cast<int>(Math::round(1 * scale)));
 	theme->set_constant("outline_size", "GraphNodeTitleLabel", 0);
-	theme->set_constant("shadow_outline_size", "GraphNodeTitleLabel", Math::round(1 * scale));
-	theme->set_constant("line_spacing", "GraphNodeTitleLabel", Math::round(3 * scale));
+	theme->set_constant("shadow_outline_size", "GraphNodeTitleLabel", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("line_spacing", "GraphNodeTitleLabel", static_cast<int>(Math::round(3 * scale)));
 
 	// GraphFrame
 
@@ -875,25 +875,25 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color(SceneStringName(font_color), "GraphFrameTitleLabel", Color(1, 1, 1));
 	theme->set_color("font_shadow_color", "GraphFrameTitleLabel", Color(0, 0, 0, 0));
 	theme->set_color("font_outline_color", "GraphFrameTitleLabel", Color(1, 1, 1));
-	theme->set_constant("shadow_offset_x", "GraphFrameTitleLabel", 1 * scale);
-	theme->set_constant("shadow_offset_y", "GraphFrameTitleLabel", 1 * scale);
+	theme->set_constant("shadow_offset_x", "GraphFrameTitleLabel", static_cast<int>(1 * scale));
+	theme->set_constant("shadow_offset_y", "GraphFrameTitleLabel", static_cast<int>(1 * scale));
 	theme->set_constant("outline_size", "GraphFrameTitleLabel", 0);
-	theme->set_constant("shadow_outline_size", "GraphFrameTitleLabel", 1 * scale);
-	theme->set_constant("line_spacing", "GraphFrameTitleLabel", 3 * scale);
+	theme->set_constant("shadow_outline_size", "GraphFrameTitleLabel", static_cast<int>(1 * scale));
+	theme->set_constant("line_spacing", "GraphFrameTitleLabel", static_cast<int>(3 * scale));
 
 	// Tree
 
 	theme->set_stylebox(SceneStringName(panel), "Tree", make_flat_stylebox(style_normal_color, 4, 4, 4, 5));
 	theme->set_stylebox("focus", "Tree", focus);
-	theme->set_stylebox("hovered", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.07)));
-	theme->set_stylebox("hovered_dimmed", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.03)));
+	theme->set_stylebox("hovered", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.07f)));
+	theme->set_stylebox("hovered_dimmed", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.03f)));
 	theme->set_stylebox("hovered_selected", "Tree", make_flat_stylebox(style_hover_selected_color));
 	theme->set_stylebox("hovered_selected_focus", "Tree", make_flat_stylebox(style_hover_selected_color));
 	theme->set_stylebox("selected", "Tree", make_flat_stylebox(style_selected_color));
 	theme->set_stylebox("selected_focus", "Tree", make_flat_stylebox(style_selected_color));
 	theme->set_stylebox("cursor", "Tree", focus);
 	theme->set_stylebox("cursor_unfocused", "Tree", focus);
-	theme->set_stylebox("button_hover", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.07)));
+	theme->set_stylebox("button_hover", "Tree", make_flat_stylebox(Color(1, 1, 1, 0.07f)));
 	theme->set_stylebox("button_pressed", "Tree", button_pressed);
 	theme->set_stylebox("button_hover", "Tree", button_hover);
 	theme->set_stylebox("title_button_normal", "Tree", make_flat_stylebox(style_pressed_color, 4, 4, 4, 4));
@@ -929,25 +929,25 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_selected_color", "Tree", control_font_pressed_color);
 	theme->set_color("font_disabled_color", "Tree", control_font_disabled_color);
 	theme->set_color("font_outline_color", "Tree", Color(0, 0, 0));
-	theme->set_color("guide_color", "Tree", Color(0.7, 0.7, 0.7, 0.25));
+	theme->set_color("guide_color", "Tree", Color(0.7f, 0.7f, 0.7f, 0.25f));
 	theme->set_color("drop_on_item_color", "Tree", Color(1, 1, 1));
 	theme->set_color("drop_position_color", "Tree", Color(1, 1, 1));
-	theme->set_color("relationship_line_color", "Tree", Color(0.27, 0.27, 0.27));
-	theme->set_color("parent_hl_line_color", "Tree", Color(0.27, 0.27, 0.27));
-	theme->set_color("children_hl_line_color", "Tree", Color(0.27, 0.27, 0.27));
+	theme->set_color("relationship_line_color", "Tree", Color(0.27f, 0.27f, 0.27f));
+	theme->set_color("parent_hl_line_color", "Tree", Color(0.27f, 0.27f, 0.27f));
+	theme->set_color("children_hl_line_color", "Tree", Color(0.27f, 0.27f, 0.27f));
 	theme->set_color("custom_button_font_highlight", "Tree", control_font_hover_color);
 	theme->set_color("scroll_hint_color", "Tree", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "Tree", Math::round(4 * scale));
-	theme->set_constant("v_separation", "Tree", Math::round(4 * scale));
-	theme->set_constant("item_margin", "Tree", Math::round(16 * scale));
+	theme->set_constant("h_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("item_margin", "Tree", static_cast<int>(Math::round(16 * scale)));
 	theme->set_constant("inner_item_margin_bottom", "Tree", 0);
 	theme->set_constant("inner_item_margin_left", "Tree", 0);
 	theme->set_constant("inner_item_margin_right", "Tree", 0);
 	theme->set_constant("inner_item_margin_top", "Tree", 0);
-	theme->set_constant("check_h_separation", "Tree", Math::round(4 * scale));
-	theme->set_constant("icon_h_separation", "Tree", Math::round(4 * scale));
-	theme->set_constant("button_margin", "Tree", Math::round(4 * scale));
+	theme->set_constant("check_h_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("icon_h_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("button_margin", "Tree", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("draw_relationship_lines", "Tree", 0);
 	theme->set_constant("relationship_line_width", "Tree", 1);
 	theme->set_constant("parent_hl_line_width", "Tree", 1);
@@ -955,7 +955,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_constant("parent_hl_line_margin", "Tree", 0);
 	theme->set_constant("draw_guides", "Tree", 1);
 	theme->set_constant("dragging_unfold_wait_msec", "Tree", 500);
-	theme->set_constant("scroll_border", "Tree", Math::round(4 * scale));
+	theme->set_constant("scroll_border", "Tree", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("scroll_speed", "Tree", 12);
 	theme->set_constant("outline_size", "Tree", 0);
 	theme->set_constant("icon_max_width", "Tree", 0);
@@ -963,22 +963,22 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_constant("scrollbar_margin_top", "Tree", -1);
 	theme->set_constant("scrollbar_margin_right", "Tree", -1);
 	theme->set_constant("scrollbar_margin_bottom", "Tree", -1);
-	theme->set_constant("scrollbar_h_separation", "Tree", Math::round(4 * scale));
-	theme->set_constant("scrollbar_v_separation", "Tree", Math::round(4 * scale));
+	theme->set_constant("scrollbar_h_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("scrollbar_v_separation", "Tree", static_cast<int>(Math::round(4 * scale)));
 
 	// ItemList
 
 	theme->set_stylebox(SceneStringName(panel), "ItemList", make_flat_stylebox(style_normal_color));
 	theme->set_stylebox("focus", "ItemList", focus);
-	theme->set_constant("h_separation", "ItemList", Math::round(4 * scale));
-	theme->set_constant("v_separation", "ItemList", Math::round(4 * scale));
-	theme->set_constant("icon_margin", "ItemList", Math::round(4 * scale));
-	theme->set_constant(SceneStringName(line_separation), "ItemList", Math::round(2 * scale));
+	theme->set_constant("h_separation", "ItemList", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "ItemList", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("icon_margin", "ItemList", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant(SceneStringName(line_separation), "ItemList", static_cast<int>(Math::round(2 * scale)));
 	theme->set_constant("scrollbar_margin_left", "ItemList", -1);
 	theme->set_constant("scrollbar_margin_top", "ItemList", -1);
 	theme->set_constant("scrollbar_margin_right", "ItemList", -1);
 	theme->set_constant("scrollbar_margin_bottom", "ItemList", -1);
-	theme->set_constant("scrollbar_h_separation", "ItemList", Math::round(4 * scale));
+	theme->set_constant("scrollbar_h_separation", "ItemList", static_cast<int>(Math::round(4 * scale)));
 
 	theme->set_font(SceneStringName(font), "ItemList", Ref<Font>());
 	theme->set_font_size(SceneStringName(font_size), "ItemList", -1);
@@ -990,7 +990,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("font_disabled_color", "ItemList", control_font_disabled_color);
 	theme->set_color("font_disabled_hovered_color", "ItemList", control_font_disabled_color);
 	theme->set_color("font_outline_color", "ItemList", Color(0, 0, 0));
-	theme->set_color("guide_color", "ItemList", Color(0.7, 0.7, 0.7, 0.25));
+	theme->set_color("guide_color", "ItemList", Color(0.7f, 0.7f, 0.7f, 0.25f));
 	theme->set_color("scroll_hint_color", "ItemList", Color(0, 0, 0));
 	theme->set_stylebox("hovered", "ItemList", make_flat_stylebox(style_hover_color));
 	theme->set_stylebox("hovered_selected", "ItemList", make_flat_stylebox(style_hover_selected_color));
@@ -1008,17 +1008,17 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	// TabContainer
 
 	Ref<StyleBoxFlat> style_tab_selected = make_flat_stylebox(style_normal_color, 10, 4, 10, 4, 0);
-	style_tab_selected->set_border_width(SIDE_TOP, Math::round(2 * scale));
+	style_tab_selected->set_border_width(SIDE_TOP, static_cast<int>(Math::round(2 * scale)));
 	style_tab_selected->set_border_color(style_focus_color);
 	Ref<StyleBoxFlat> style_tab_unselected = make_flat_stylebox(style_pressed_color, 10, 4, 10, 4, 0);
 	// Add some spacing between unselected tabs to make them easier to distinguish from each other.
-	style_tab_unselected->set_border_width(SIDE_LEFT, Math::round(scale));
-	style_tab_unselected->set_border_width(SIDE_RIGHT, Math::round(scale));
+	style_tab_unselected->set_border_width(SIDE_LEFT, static_cast<int>(Math::round(scale)));
+	style_tab_unselected->set_border_width(SIDE_RIGHT, static_cast<int>(Math::round(scale)));
 	style_tab_unselected->set_border_color(style_popup_border_color);
 	Ref<StyleBoxFlat> style_tab_disabled = style_tab_unselected->duplicate();
 	style_tab_disabled->set_bg_color(style_disabled_color);
 	Ref<StyleBoxFlat> style_tab_hovered = style_tab_unselected->duplicate();
-	style_tab_hovered->set_bg_color(Color(0.1, 0.1, 0.1, 0.3));
+	style_tab_hovered->set_bg_color(Color(0.1f, 0.1f, 0.1f, 0.3f));
 	Ref<StyleBoxFlat> style_tab_focus = focus->duplicate();
 
 	theme->set_stylebox("tab_selected", "TabContainer", style_tab_selected);
@@ -1052,8 +1052,8 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("icon_unselected_color", "TabContainer", Color(1, 1, 1, 1));
 	theme->set_color("icon_disabled_color", "TabContainer", Color(1, 1, 1, 1));
 
-	theme->set_constant("side_margin", "TabContainer", Math::round(8 * scale));
-	theme->set_constant("icon_separation", "TabContainer", Math::round(4 * scale));
+	theme->set_constant("side_margin", "TabContainer", static_cast<int>(Math::round(8 * scale)));
+	theme->set_constant("icon_separation", "TabContainer", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("icon_max_width", "TabContainer", 0);
 	theme->set_constant("outline_size", "TabContainer", 0);
 
@@ -1089,7 +1089,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("icon_unselected_color", "TabBar", Color(1, 1, 1, 1));
 	theme->set_color("icon_disabled_color", "TabBar", Color(1, 1, 1, 1));
 
-	theme->set_constant("h_separation", "TabBar", Math::round(4 * scale));
+	theme->set_constant("h_separation", "TabBar", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("icon_max_width", "TabBar", 0);
 	theme->set_constant("outline_size", "TabBar", 0);
 	theme->set_constant("hover_switch_wait_msec", "TabBar", 500);
@@ -1101,19 +1101,19 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 
 	theme->set_icon("close", "Icons", icons["close"]);
 
-	theme->set_constant("separation", "HSeparator", Math::round(4 * scale));
-	theme->set_constant("separation", "VSeparator", Math::round(4 * scale));
+	theme->set_constant("separation", "HSeparator", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("separation", "VSeparator", static_cast<int>(Math::round(4 * scale)));
 
 	// ColorPicker
 	Ref<StyleBoxFlat> focus_circle = make_flat_stylebox(style_focus_color, default_margin, default_margin, default_margin, default_margin, default_corner_radius, false, 2);
-	focus_circle->set_corner_radius_all(Math::round(256 * scale));
-	focus_circle->set_corner_detail(Math::round(32 * scale));
+	focus_circle->set_corner_radius_all(static_cast<int>(Math::round(256 * scale)));
+	focus_circle->set_corner_detail(static_cast<int>(Math::round(32 * scale)));
 
-	theme->set_constant("margin", "ColorPicker", Math::round(4 * scale));
-	theme->set_constant("sv_width", "ColorPicker", Math::round(256 * scale));
-	theme->set_constant("sv_height", "ColorPicker", Math::round(256 * scale));
-	theme->set_constant("h_width", "ColorPicker", Math::round(30 * scale));
-	theme->set_constant("label_width", "ColorPicker", Math::round(10 * scale));
+	theme->set_constant("margin", "ColorPicker", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("sv_width", "ColorPicker", static_cast<int>(Math::round(256 * scale)));
+	theme->set_constant("sv_height", "ColorPicker", static_cast<int>(Math::round(256 * scale)));
+	theme->set_constant("h_width", "ColorPicker", static_cast<int>(Math::round(30 * scale)));
+	theme->set_constant("label_width", "ColorPicker", static_cast<int>(Math::round(10 * scale)));
 	theme->set_constant("center_slider_grabbers", "ColorPicker", 1);
 
 	theme->set_stylebox("sample_focus", "ColorPicker", focus);
@@ -1178,20 +1178,20 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_font_size(SceneStringName(font_size), "ColorPickerButton", -1);
 
 	theme->set_color(SceneStringName(font_color), "ColorPickerButton", Color(1, 1, 1, 1));
-	theme->set_color("font_pressed_color", "ColorPickerButton", Color(0.8, 0.8, 0.8, 1));
+	theme->set_color("font_pressed_color", "ColorPickerButton", Color(0.8f, 0.8f, 0.8f, 1));
 	theme->set_color("font_hover_color", "ColorPickerButton", Color(1, 1, 1, 1));
 	theme->set_color("font_focus_color", "ColorPickerButton", Color(1, 1, 1, 1));
-	theme->set_color("font_disabled_color", "ColorPickerButton", Color(0.9, 0.9, 0.9, 0.3));
+	theme->set_color("font_disabled_color", "ColorPickerButton", Color(0.9f, 0.9f, 0.9f, 0.3f));
 	theme->set_color("font_outline_color", "ColorPickerButton", Color(0, 0, 0));
 
-	theme->set_constant("h_separation", "ColorPickerButton", Math::round(4 * scale));
+	theme->set_constant("h_separation", "ColorPickerButton", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("outline_size", "ColorPickerButton", 0);
 
 	// ColorPresetButton
 
 	Ref<StyleBoxFlat> preset_sb = make_flat_stylebox(Color(1, 1, 1), 2, 2, 2, 2);
-	preset_sb->set_corner_radius_all(Math::round(2 * scale));
-	preset_sb->set_corner_detail(Math::round(2 * scale));
+	preset_sb->set_corner_radius_all(static_cast<int>(Math::round(2 * scale)));
+	preset_sb->set_corner_detail(static_cast<int>(Math::round(2 * scale)));
 	preset_sb->set_anti_aliased(false);
 
 	theme->set_stylebox("preset_fg", "ColorPresetButton", preset_sb);
@@ -1241,20 +1241,20 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 
 	theme->set_color("default_color", "RichTextLabel", Color(1, 1, 1));
 	theme->set_color("font_selected_color", "RichTextLabel", Color(0, 0, 0, 0));
-	theme->set_color("selection_color", "RichTextLabel", Color(0.1, 0.1, 1, 0.8));
+	theme->set_color("selection_color", "RichTextLabel", Color(0.1f, 0.1f, 1, 0.8f));
 
 	theme->set_color("font_shadow_color", "RichTextLabel", Color(0, 0, 0, 0));
 
 	theme->set_color("font_outline_color", "RichTextLabel", Color(0, 0, 0));
 
-	theme->set_constant("shadow_offset_x", "RichTextLabel", Math::round(1 * scale));
-	theme->set_constant("shadow_offset_y", "RichTextLabel", Math::round(1 * scale));
-	theme->set_constant("shadow_outline_size", "RichTextLabel", Math::round(1 * scale));
+	theme->set_constant("shadow_offset_x", "RichTextLabel", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("shadow_offset_y", "RichTextLabel", static_cast<int>(Math::round(1 * scale)));
+	theme->set_constant("shadow_outline_size", "RichTextLabel", static_cast<int>(Math::round(1 * scale)));
 
 	theme->set_constant(SceneStringName(line_separation), "RichTextLabel", 0);
 	theme->set_constant(SceneStringName(paragraph_separation), "RichTextLabel", 0);
-	theme->set_constant("table_h_separation", "RichTextLabel", Math::round(3 * scale));
-	theme->set_constant("table_v_separation", "RichTextLabel", Math::round(3 * scale));
+	theme->set_constant("table_h_separation", "RichTextLabel", static_cast<int>(Math::round(3 * scale)));
+	theme->set_constant("table_v_separation", "RichTextLabel", static_cast<int>(Math::round(3 * scale)));
 
 	theme->set_constant("outline_size", "RichTextLabel", 0);
 
@@ -1262,17 +1262,17 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_color("table_even_row_bg", "RichTextLabel", Color(0, 0, 0, 0));
 	theme->set_color("table_border", "RichTextLabel", Color(0, 0, 0, 0));
 
-	theme->set_constant("text_highlight_h_padding", "RichTextLabel", Math::round(3 * scale));
-	theme->set_constant("text_highlight_v_padding", "RichTextLabel", Math::round(3 * scale));
+	theme->set_constant("text_highlight_h_padding", "RichTextLabel", static_cast<int>(Math::round(3 * scale)));
+	theme->set_constant("text_highlight_v_padding", "RichTextLabel", static_cast<int>(Math::round(3 * scale)));
 
 	theme->set_constant("underline_alpha", "RichTextLabel", 50);
 	theme->set_constant("strikethrough_alpha", "RichTextLabel", 50);
 
 	// Containers
 
-	theme->set_color("touch_dragger_color", "SplitContainer", Color(1, 1, 1, 0.3));
+	theme->set_color("touch_dragger_color", "SplitContainer", Color(1, 1, 1, 0.3f));
 	theme->set_color("touch_dragger_pressed_color", "SplitContainer", Color(1, 1, 1, 1));
-	theme->set_color("touch_dragger_hover_color", "SplitContainer", Color(1, 1, 1, 0.6));
+	theme->set_color("touch_dragger_hover_color", "SplitContainer", Color(1, 1, 1, 0.6f));
 
 	theme->set_icon("h_touch_dragger", "SplitContainer", icons["h_dragger"]);
 	theme->set_icon("v_touch_dragger", "SplitContainer", icons["v_dragger"]);
@@ -1283,30 +1283,30 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_icon("grabber", "VSplitContainer", icons["vsplitter"]);
 	theme->set_icon("grabber", "HSplitContainer", icons["hsplitter"]);
 
-	theme->set_constant("separation", "BoxContainer", Math::round(4 * scale));
-	theme->set_constant("separation", "HBoxContainer", Math::round(4 * scale));
-	theme->set_constant("separation", "VBoxContainer", Math::round(4 * scale));
+	theme->set_constant("separation", "BoxContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("separation", "HBoxContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("separation", "VBoxContainer", static_cast<int>(Math::round(4 * scale)));
 	theme->set_constant("margin_left", "MarginContainer", 0);
 	theme->set_constant("margin_top", "MarginContainer", 0);
 	theme->set_constant("margin_right", "MarginContainer", 0);
 	theme->set_constant("margin_bottom", "MarginContainer", 0);
-	theme->set_constant("h_separation", "GridContainer", Math::round(4 * scale));
-	theme->set_constant("v_separation", "GridContainer", Math::round(4 * scale));
-	theme->set_constant("separation", "SplitContainer", Math::round(12 * scale));
-	theme->set_constant("separation", "HSplitContainer", Math::round(12 * scale));
-	theme->set_constant("separation", "VSplitContainer", Math::round(12 * scale));
-	theme->set_constant("minimum_grab_thickness", "SplitContainer", Math::round(6 * scale));
-	theme->set_constant("minimum_grab_thickness", "HSplitContainer", Math::round(6 * scale));
-	theme->set_constant("minimum_grab_thickness", "VSplitContainer", Math::round(6 * scale));
+	theme->set_constant("h_separation", "GridContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "GridContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("separation", "SplitContainer", static_cast<int>(Math::round(12 * scale)));
+	theme->set_constant("separation", "HSplitContainer", static_cast<int>(Math::round(12 * scale)));
+	theme->set_constant("separation", "VSplitContainer", static_cast<int>(Math::round(12 * scale)));
+	theme->set_constant("minimum_grab_thickness", "SplitContainer", static_cast<int>(Math::round(6 * scale)));
+	theme->set_constant("minimum_grab_thickness", "HSplitContainer", static_cast<int>(Math::round(6 * scale)));
+	theme->set_constant("minimum_grab_thickness", "VSplitContainer", static_cast<int>(Math::round(6 * scale)));
 	theme->set_constant("autohide", "SplitContainer", 1);
 	theme->set_constant("autohide", "HSplitContainer", 1);
 	theme->set_constant("autohide", "VSplitContainer", 1);
-	theme->set_constant("h_separation", "FlowContainer", Math::round(4 * scale));
-	theme->set_constant("v_separation", "FlowContainer", Math::round(4 * scale));
-	theme->set_constant("h_separation", "HFlowContainer", Math::round(4 * scale));
-	theme->set_constant("v_separation", "HFlowContainer", Math::round(4 * scale));
-	theme->set_constant("h_separation", "VFlowContainer", Math::round(4 * scale));
-	theme->set_constant("v_separation", "VFlowContainer", Math::round(4 * scale));
+	theme->set_constant("h_separation", "FlowContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "FlowContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("h_separation", "HFlowContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "HFlowContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("h_separation", "VFlowContainer", static_cast<int>(Math::round(4 * scale)));
+	theme->set_constant("v_separation", "VFlowContainer", static_cast<int>(Math::round(4 * scale)));
 
 	theme->set_stylebox(SceneStringName(panel), "PanelContainer", make_flat_stylebox(style_normal_color, 0, 0, 0, 0));
 	theme->set_stylebox("split_bar_background", "SplitContainer", make_empty_stylebox(0, 0, 0, 0));
@@ -1324,17 +1324,17 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_stylebox(SceneStringName(panel), "GraphEdit", make_flat_stylebox(style_normal_color, 4, 4, 4, 5));
 	theme->set_stylebox("panel_focus", "GraphEdit", focus);
 
-	Ref<StyleBoxFlat> graph_toolbar_style = make_flat_stylebox(Color(0.24, 0.24, 0.24, 0.6), 4, 2, 4, 2);
+	Ref<StyleBoxFlat> graph_toolbar_style = make_flat_stylebox(Color(0.24f, 0.24f, 0.24f, 0.6f), 4, 2, 4, 2);
 	theme->set_stylebox("menu_panel", "GraphEdit", graph_toolbar_style);
 
-	theme->set_color("grid_minor", "GraphEdit", Color(1, 1, 1, 0.05));
-	theme->set_color("grid_major", "GraphEdit", Color(1, 1, 1, 0.2));
-	theme->set_color("selection_fill", "GraphEdit", Color(1, 1, 1, 0.3));
-	theme->set_color("selection_stroke", "GraphEdit", Color(1, 1, 1, 0.8));
+	theme->set_color("grid_minor", "GraphEdit", Color(1, 1, 1, 0.05f));
+	theme->set_color("grid_major", "GraphEdit", Color(1, 1, 1, 0.2f));
+	theme->set_color("selection_fill", "GraphEdit", Color(1, 1, 1, 0.3f));
+	theme->set_color("selection_stroke", "GraphEdit", Color(1, 1, 1, 0.8f));
 	theme->set_color("activity", "GraphEdit", Color(1, 1, 1));
-	theme->set_color("connection_hover_tint_color", "GraphEdit", Color(0, 0, 0, 0.3));
+	theme->set_color("connection_hover_tint_color", "GraphEdit", Color(0, 0, 0, 0.3f));
 	theme->set_constant("connection_hover_thickness", "GraphEdit", 0);
-	theme->set_color("connection_valid_target_tint_color", "GraphEdit", Color(1, 1, 1, 0.4));
+	theme->set_color("connection_valid_target_tint_color", "GraphEdit", Color(1, 1, 1, 0.4f));
 	theme->set_color("connection_rim_color", "GraphEdit", style_normal_color);
 
 	Ref<StyleBoxFlat> foldable_container_title = make_flat_stylebox(style_pressed_color);
@@ -1369,22 +1369,22 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 	theme->set_icon("folded_arrow_mirrored", "FoldableContainer", icons["arrow_left"]);
 
 	theme->set_constant("outline_size", "FoldableContainer", 0);
-	theme->set_constant("h_separation", "FoldableContainer", Math::round(2 * scale));
+	theme->set_constant("h_separation", "FoldableContainer", static_cast<int>(Math::round(2 * scale)));
 
 	// Visual Node Ports
 
-	theme->set_constant("port_hotzone_inner_extent", "GraphEdit", 22 * scale);
-	theme->set_constant("port_hotzone_outer_extent", "GraphEdit", 26 * scale);
+	theme->set_constant("port_hotzone_inner_extent", "GraphEdit", static_cast<int>(22 * scale));
+	theme->set_constant("port_hotzone_outer_extent", "GraphEdit", static_cast<int>(26 * scale));
 
-	theme->set_stylebox(SceneStringName(panel), "GraphEditMinimap", make_flat_stylebox(Color(0.24, 0.24, 0.24), 0, 0, 0, 0));
-	Ref<StyleBoxFlat> style_minimap_camera = make_flat_stylebox(Color(0.65, 0.65, 0.65, 0.2), 0, 0, 0, 0, 0);
-	style_minimap_camera->set_border_color(Color(0.65, 0.65, 0.65, 0.45));
+	theme->set_stylebox(SceneStringName(panel), "GraphEditMinimap", make_flat_stylebox(Color(0.24f, 0.24f, 0.24f), 0, 0, 0, 0));
+	Ref<StyleBoxFlat> style_minimap_camera = make_flat_stylebox(Color(0.65f, 0.65f, 0.65f, 0.2f), 0, 0, 0, 0, 0);
+	style_minimap_camera->set_border_color(Color(0.65f, 0.65f, 0.65f, 0.45f));
 	style_minimap_camera->set_border_width_all(1);
 	theme->set_stylebox("camera", "GraphEditMinimap", style_minimap_camera);
 	theme->set_stylebox("node", "GraphEditMinimap", make_flat_stylebox(Color(1, 1, 1), 0, 0, 0, 0, 2));
 
 	theme->set_icon("resizer", "GraphEditMinimap", icons["resizer_nw"]);
-	theme->set_color("resizer_color", "GraphEditMinimap", Color(1, 1, 1, 0.85));
+	theme->set_color("resizer_color", "GraphEditMinimap", Color(1, 1, 1, 0.85f));
 
 	// Runtime Node Manipulation
 
@@ -1398,7 +1398,7 @@ void fill_default_theme(Ref<Theme> &theme, const Ref<Font> &default_font, const 
 
 	default_icon = icons["error_icon"];
 	// Same color as the error icon.
-	default_style = make_flat_stylebox(Color(1, 0.365, 0.365), 4, 4, 4, 4, 0, false, 2);
+	default_style = make_flat_stylebox(Color(1, 0.365f, 0.365f), 4, 4, 4, 4, 0, false, 2);
 }
 
 void make_default_theme(float p_scale, Ref<Font> p_font, TextServer::SubpixelPositioning p_font_subpixel, TextServer::Hinting p_font_hinting, TextServer::FontAntialiasing p_font_antialiasing, bool p_font_msdf, bool p_font_generate_mipmaps) {
@@ -1411,7 +1411,7 @@ void make_default_theme(float p_scale, Ref<Font> p_font, TextServer::SubpixelPos
 	Ref<FontVariation> bold_font;
 	Ref<FontVariation> bold_italics_font;
 	Ref<FontVariation> italics_font;
-	float default_scale = CLAMP(p_scale, 0.5, 8.0);
+	float default_scale = CLAMP(p_scale, 0.5f, 8.0f);
 
 	if (p_font.is_valid()) {
 		// Use the custom font defined in the Project Settings.
@@ -1436,16 +1436,16 @@ void make_default_theme(float p_scale, Ref<Font> p_font, TextServer::SubpixelPos
 	if (default_font.is_valid()) {
 		bold_font.instantiate();
 		bold_font->set_base_font(default_font);
-		bold_font->set_variation_embolden(1.2);
+		bold_font->set_variation_embolden(1.2f);
 
 		bold_italics_font.instantiate();
 		bold_italics_font->set_base_font(default_font);
-		bold_italics_font->set_variation_embolden(1.2);
-		bold_italics_font->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+		bold_italics_font->set_variation_embolden(1.2f);
+		bold_italics_font->set_variation_transform(Transform2D(1.0, real_t(0.2), 0.0, 1.0, 0.0, 0.0));
 
 		italics_font.instantiate();
 		italics_font->set_base_font(default_font);
-		italics_font->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+		italics_font->set_variation_transform(Transform2D(1.0, real_t(0.2), 0.0, 1.0, 0.0, 0.0));
 	}
 
 	fill_default_theme(t, default_font, bold_font, bold_italics_font, italics_font, default_icon, default_style, default_scale);
@@ -1456,7 +1456,7 @@ void make_default_theme(float p_scale, Ref<Font> p_font, TextServer::SubpixelPos
 	ThemeDB::get_singleton()->set_fallback_icon(default_icon);
 	ThemeDB::get_singleton()->set_fallback_stylebox(default_style);
 	ThemeDB::get_singleton()->set_fallback_font(default_font);
-	ThemeDB::get_singleton()->set_fallback_font_size(default_font_size * default_scale);
+	ThemeDB::get_singleton()->set_fallback_font_size(static_cast<int>(default_font_size * default_scale));
 }
 
 #ifdef TOOLS_ENABLED
