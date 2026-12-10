@@ -24,6 +24,10 @@ FixedSizeFreeList<Object>::~FixedSizeFreeList()
 template <typename Object>
 void FixedSizeFreeList<Object>::Init(uint inMaxObjects, uint inPageSize)
 {
+	// EGP: Check that mPadding fills exactly the gap before mPageMutex
+	static_assert(std::is_standard_layout_v<FixedSizeFreeList>, "EGP: offsetof needs a standard layout");
+	static_assert(offsetof(FixedSizeFreeList, mPadding) == 32 && offsetof(FixedSizeFreeList, mPageMutex) == JPH_CACHE_LINE_SIZE, "EGP: mPadding must keep the layout");
+
 	// Check sanity
 	JPH_ASSERT(inPageSize > 0 && IsPowerOf2(inPageSize));
 	JPH_ASSERT(mPages == nullptr);

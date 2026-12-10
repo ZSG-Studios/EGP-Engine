@@ -165,6 +165,10 @@ void QuadTree::sInvalidateBodyLocation(TrackingVector &ioTracking, BodyID inBody
 
 QuadTree::~QuadTree()
 {
+	// EGP: Check that mPadding fills exactly the gap before mNumBodies
+	static_assert(std::is_standard_layout_v<QuadTree>, "EGP: offsetof needs a standard layout");
+	static_assert(offsetof(QuadTree, mPadding) == sizeof(Allocator *) + sizeof(Allocator::Batch) && offsetof(QuadTree, mNumBodies) == JPH_CACHE_LINE_SIZE, "EGP: mPadding must keep the layout");
+
 	// Get rid of any nodes that are still to be freed
 	DiscardOldTree();
 

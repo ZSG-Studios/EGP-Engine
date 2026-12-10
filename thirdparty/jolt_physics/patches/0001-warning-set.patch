@@ -150,6 +150,21 @@ index f779150a5..31a45e913 100644
  	alignas(JPH_CACHE_LINE_SIZE) Mutex mPageMutex;
  
  	/// Number of objects that we currently have in the free list / new pages
+diff --git a/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.inl b/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.inl
+index a8d2d39e8..91f41a9a6 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.inl
++++ b/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.inl
+@@ -24,6 +24,10 @@ FixedSizeFreeList<Object>::~FixedSizeFreeList()
+ template <typename Object>
+ void FixedSizeFreeList<Object>::Init(uint inMaxObjects, uint inPageSize)
+ {
++	// EGP: Check that mPadding fills exactly the gap before mPageMutex
++	static_assert(std::is_standard_layout_v<FixedSizeFreeList>, "EGP: offsetof needs a standard layout");
++	static_assert(offsetof(FixedSizeFreeList, mPadding) == 32 && offsetof(FixedSizeFreeList, mPageMutex) == JPH_CACHE_LINE_SIZE, "EGP: mPadding must keep the layout");
++
+ 	// Check sanity
+ 	JPH_ASSERT(inPageSize > 0 && IsPowerOf2(inPageSize));
+ 	JPH_ASSERT(mPages == nullptr);
 diff --git a/thirdparty/jolt_physics/Jolt/Core/HashTable.h b/thirdparty/jolt_physics/Jolt/Core/HashTable.h
 index a295a717b..e56c7c2ea 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/HashTable.h
@@ -257,7 +272,7 @@ index f28625635..b7ff37baf 100644
  	JPH_PROFILE_FUNCTION();
  
 diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
-index 743ac2526..c21058281 100644
+index 743ac2526..e24b3294a 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
 +++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
 @@ -71,7 +71,11 @@ private:
@@ -266,7 +281,7 @@ index 743ac2526..c21058281 100644
  		atomic<Job *>		mJobs[cMaxJobs];								///< List of jobs that are part of this barrier, nullptrs for empty slots
 +		// EGP: The padding before mJobReadIndex and mJobWriteIndex is named, so that the compiler adds none. The vtable pointer and mInUse take the 16 bytes before mJobs.
 +		uint8				mPadding1[JPH_CACHE_LINE_SIZE - (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE];
-+		static_assert(sizeof(void *) == 8 && sizeof(atomic<bool>) == 1 && sizeof(atomic<Job *>) == 8 && alignof(atomic<Job *>) == 8 && (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE != 0, "EGP: mPadding1 must keep the layout");
++		static_assert(sizeof(Barrier) == sizeof(void *) && alignof(Barrier) == alignof(void *) && sizeof(void *) == 8 && sizeof(atomic<bool>) == 1 && sizeof(atomic<Job *>) == 8 && alignof(atomic<Job *>) == 8 && (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE != 0, "EGP: mPadding1 must keep the layout");
  		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobReadIndex { 0 };		///< First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
 +		uint8				mPadding2[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint>)];	///< EGP: see mPadding1
  		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobWriteIndex { 0 };		///< First job that can be written (modulo cMaxJobs)
@@ -592,10 +607,21 @@ index db427e94f..1873523ec 100644
  	JPH_PROFILE_FUNCTION();
  
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
-index e2268c0b1..4a9b3c664 100644
+index e2268c0b1..4fcb85ea4 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
 +++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp
-@@ -1153,13 +1153,13 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
+@@ -165,6 +165,10 @@ void QuadTree::sInvalidateBodyLocation(TrackingVector &ioTracking, BodyID inBody
+ 
+ QuadTree::~QuadTree()
+ {
++	// EGP: Check that mPadding fills exactly the gap before mNumBodies
++	static_assert(std::is_standard_layout_v<QuadTree>, "EGP: offsetof needs a standard layout");
++	static_assert(offsetof(QuadTree, mPadding) == sizeof(Allocator *) + sizeof(Allocator::Batch) && offsetof(QuadTree, mNumBodies) == JPH_CACHE_LINE_SIZE, "EGP: mPadding must keep the layout");
++
+ 	// Get rid of any nodes that are still to be freed
+ 	DiscardOldTree();
+ 
+@@ -1153,13 +1157,13 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
  		}
  
  		/// Returns true if this node / body should be visited, false if no hit can be generated
@@ -611,7 +637,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Test the box vs 4 boxes
  			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-@@ -1167,7 +1167,7 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
+@@ -1167,7 +1171,7 @@ void QuadTree::CollideAABox(const AABox &inBox, CollideShapeBodyCollector &ioCol
  		}
  
  		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
@@ -620,7 +646,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Store potential hit with body
  			mCollector.AddHit(inBodyID);
-@@ -1210,13 +1210,13 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
+@@ -1210,13 +1214,13 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
  		}
  
  		/// Returns true if this node / body should be visited, false if no hit can be generated
@@ -636,7 +662,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Test 4 boxes vs sphere
  			UVec4 hitting = AABox4VsSphere(mCenterX, mCenterY, mCenterZ, mRadiusSq, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-@@ -1224,7 +1224,7 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
+@@ -1224,7 +1228,7 @@ void QuadTree::CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyC
  		}
  
  		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
@@ -645,7 +671,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Store potential hit with body
  			mCollector.AddHit(inBodyID);
-@@ -1267,13 +1267,13 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
+@@ -1267,13 +1271,13 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
  		}
  
  		/// Returns true if this node / body should be visited, false if no hit can be generated
@@ -661,7 +687,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Test if point overlaps with box
  			UVec4 hitting = AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-@@ -1281,7 +1281,7 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
+@@ -1281,7 +1285,7 @@ void QuadTree::CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector &ioCollec
  		}
  
  		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore
@@ -670,7 +696,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Store potential hit with body
  			mCollector.AddHit(inBodyID);
-@@ -1321,13 +1321,13 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
+@@ -1321,13 +1325,13 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
  		}
  
  		/// Returns true if this node / body should be visited, false if no hit can be generated
@@ -686,7 +712,7 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Test if point overlaps with box
  			UVec4 hitting = AABox4VsBox(mBox, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-@@ -1335,7 +1335,7 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
+@@ -1335,7 +1339,7 @@ void QuadTree::CollideOrientedBox(const OrientedBox &inBox, CollideShapeBodyColl
  		}
  
  		/// Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore

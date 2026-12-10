@@ -73,7 +73,7 @@ private:
 		atomic<Job *>		mJobs[cMaxJobs];								///< List of jobs that are part of this barrier, nullptrs for empty slots
 		// EGP: The padding before mJobReadIndex and mJobWriteIndex is named, so that the compiler adds none. The vtable pointer and mInUse take the 16 bytes before mJobs.
 		uint8				mPadding1[JPH_CACHE_LINE_SIZE - (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE];
-		static_assert(sizeof(void *) == 8 && sizeof(atomic<bool>) == 1 && sizeof(atomic<Job *>) == 8 && alignof(atomic<Job *>) == 8 && (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE != 0, "EGP: mPadding1 must keep the layout");
+		static_assert(sizeof(Barrier) == sizeof(void *) && alignof(Barrier) == alignof(void *) && sizeof(void *) == 8 && sizeof(atomic<bool>) == 1 && sizeof(atomic<Job *>) == 8 && alignof(atomic<Job *>) == 8 && (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE != 0, "EGP: mPadding1 must keep the layout");
 		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobReadIndex { 0 };		///< First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
 		uint8				mPadding2[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint>)];	///< EGP: see mPadding1
 		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobWriteIndex { 0 };		///< First job that can be written (modulo cMaxJobs)
