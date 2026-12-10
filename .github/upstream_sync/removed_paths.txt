@@ -42,7 +42,6 @@ modules/fbx/extensions/
 modules/gdscript/
 modules/godot_physics_2d/
 modules/godot_physics_3d/
-modules/jolt_physics/
 modules/jsonrpc/
 modules/mobile_vr/
 modules/mono/build_scripts/
@@ -65,7 +64,6 @@ tests/python_build/fixtures/gles3/
 thirdparty/angle/
 thirdparty/enet/
 thirdparty/glad/
-thirdparty/jolt_physics/
 thirdparty/miniupnpc/
 thirdparty/swappy-frame-pacing/
 thirdparty/wslay/
