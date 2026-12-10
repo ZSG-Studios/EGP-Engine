@@ -380,7 +380,7 @@ void TreeItem::set_text(int p_column, String p_text) {
 		for (int i = 0; i < strings.size(); i++) {
 			int value = i;
 			if (!strings[i].get_slicec(':', 1).is_empty()) {
-				value = strings[i].get_slicec(':', 1).to_int();
+				value = static_cast<int>(strings[i].get_slicec(':', 1).to_int());
 			}
 			cells.write[p_column].min = MIN(cells[p_column].min, value);
 			cells.write[p_column].max = MAX(cells[p_column].max, value);
@@ -1400,7 +1400,7 @@ void TreeItem::add_button(int p_column, const Ref<Texture2D> &p_button, int p_id
 	TreeItem::Cell::Button button;
 	button.texture = p_button;
 	if (p_id < 0) {
-		p_id = cells[p_column].buttons.size();
+		p_id = static_cast<int>(cells[p_column].buttons.size());
 	}
 	button.id = p_id;
 	button.disabled = p_disabled;
@@ -1417,7 +1417,7 @@ void TreeItem::add_button(int p_column, const Ref<Texture2D> &p_button, int p_id
 
 int TreeItem::get_button_count(int p_column) const {
 	ERR_FAIL_INDEX_V(p_column, cells.size(), -1);
-	return cells[p_column].buttons.size();
+	return static_cast<int>(cells[p_column].buttons.size());
 }
 
 Ref<Texture2D> TreeItem::get_button(int p_column, int p_index) const {
@@ -1471,7 +1471,7 @@ Color TreeItem::get_button_color(int p_column, int p_index) const {
 void TreeItem::set_button_tooltip_text(int p_column, int p_index, const String &p_tooltip) {
 	ERR_FAIL_INDEX(p_column, cells.size());
 	if (p_index < 0) {
-		p_index += cells[p_column].buttons.size();
+		p_index += static_cast<int>(cells[p_column].buttons.size());
 	}
 
 	ERR_FAIL_INDEX(p_index, cells[p_column].buttons.size());
@@ -1484,7 +1484,7 @@ void TreeItem::set_button(int p_column, int p_index, const Ref<Texture2D> &p_but
 	ERR_FAIL_COND(p_button.is_null());
 	ERR_FAIL_INDEX(p_column, cells.size());
 	if (p_index < 0) {
-		p_index += cells[p_column].buttons.size();
+		p_index += static_cast<int>(cells[p_column].buttons.size());
 	}
 	ERR_FAIL_INDEX(p_index, cells[p_column].buttons.size());
 
@@ -1501,7 +1501,7 @@ void TreeItem::set_button(int p_column, int p_index, const Ref<Texture2D> &p_but
 void TreeItem::set_button_description(int p_column, int p_index, const String &p_description) {
 	ERR_FAIL_INDEX(p_column, cells.size());
 	if (p_index < 0) {
-		p_index += cells[p_column].buttons.size();
+		p_index += static_cast<int>(cells[p_column].buttons.size());
 	}
 	ERR_FAIL_INDEX(p_index, cells[p_column].buttons.size());
 
@@ -1519,7 +1519,7 @@ void TreeItem::set_button_description(int p_column, int p_index, const String &p
 void TreeItem::set_button_color(int p_column, int p_index, const Color &p_color) {
 	ERR_FAIL_INDEX(p_column, cells.size());
 	if (p_index < 0) {
-		p_index += cells[p_column].buttons.size();
+		p_index += static_cast<int>(cells[p_column].buttons.size());
 	}
 	ERR_FAIL_INDEX(p_index, cells[p_column].buttons.size());
 
@@ -1534,7 +1534,7 @@ void TreeItem::set_button_color(int p_column, int p_index, const Color &p_color)
 void TreeItem::set_button_disabled(int p_column, int p_index, bool p_disabled) {
 	ERR_FAIL_INDEX(p_column, cells.size());
 	if (p_index < 0) {
-		p_index += cells[p_column].buttons.size();
+		p_index += static_cast<int>(cells[p_column].buttons.size());
 	}
 	ERR_FAIL_INDEX(p_index, cells[p_column].buttons.size());
 
@@ -1763,9 +1763,9 @@ Size2 TreeItem::get_minimum_size(int p_column) {
 
 	if (cell.cached_minimum_size_dirty || cell.text_buf->is_dirty() || cell.dirty) {
 		Size2 size = Size2(
-				parent_tree->theme_cache.inner_item_margin_left + parent_tree->theme_cache.inner_item_margin_right,
-				parent_tree->theme_cache.inner_item_margin_top + parent_tree->theme_cache.inner_item_margin_bottom);
-		int content_height = size.height;
+				static_cast<real_t>(parent_tree->theme_cache.inner_item_margin_left + parent_tree->theme_cache.inner_item_margin_right),
+				static_cast<real_t>(parent_tree->theme_cache.inner_item_margin_top + parent_tree->theme_cache.inner_item_margin_bottom));
+		int content_height = static_cast<int>(size.height);
 
 		// Text.
 		if (!cell.text.is_empty()) {
@@ -1776,7 +1776,7 @@ Size2 TreeItem::get_minimum_size(int p_column) {
 			if (get_text_overrun_behavior(p_column) == TextServer::OVERRUN_NO_TRIMMING) {
 				size.width += text_size.width;
 			}
-			content_height = MAX(content_height, text_size.height);
+			content_height = static_cast<int>(MAX(content_height, text_size.height));
 		}
 
 		// Icon.
@@ -1803,7 +1803,7 @@ Size2 TreeItem::get_minimum_size(int p_column) {
 				Size2 button_size = texture->get_size();
 				button_size.width += parent_tree->theme_cache.button_pressed->get_minimum_size().width;
 				size.width += button_size.width + parent_tree->theme_cache.button_margin;
-				content_height = MAX(content_height, button_size.height);
+				content_height = static_cast<int>(MAX(content_height, button_size.height));
 			}
 		}
 
@@ -2095,9 +2095,9 @@ int Tree::compute_item_height(TreeItem *p_item) const {
 	int height = 0;
 
 	for (int i = 0; i < columns.size(); i++) {
-		height = MAX(height, p_item->get_minimum_size(i).y);
+		height = static_cast<int>(MAX(height, p_item->get_minimum_size(i).y));
 	}
-	int font_height = cache.font_height != -1 ? cache.font_height : theme_cache.font->get_height(theme_cache.font_size);
+	int font_height = cache.font_height != -1 ? cache.font_height : static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
 	int item_min_height = MAX(font_height, p_item->get_custom_minimum_height());
 	if (height < item_min_height) {
 		height = item_min_height;
@@ -2131,7 +2131,7 @@ int Tree::get_item_height(TreeItem *p_item) const {
 
 Point2i Tree::convert_rtl_position(const Point2i &p_pos, int p_width) const {
 	if (cache.rtl) {
-		return Point2i(get_size().width - p_pos.x - p_width, p_pos.y);
+		return Point2i(static_cast<int32_t>(get_size().width - p_pos.x - p_width), p_pos.y);
 	}
 	return p_pos;
 }
@@ -2145,7 +2145,7 @@ Point2 Tree::convert_rtl_position(const Point2 &p_pos, int p_width) const {
 
 Rect2i Tree::convert_rtl_rect(const Rect2i &p_rect) const {
 	if (cache.rtl) {
-		return Rect2i(Point2i(get_size().width - p_rect.position.x - p_rect.size.x, p_rect.position.y), p_rect.size);
+		return Rect2i(Point2i(static_cast<int32_t>(get_size().width - p_rect.position.x - p_rect.size.x), p_rect.position.y), p_rect.size);
 	}
 	return p_rect;
 }
@@ -2167,9 +2167,9 @@ void Tree::draw_item_rect(const TreeItem::Cell &p_cell, const Rect2i &p_rect, co
 		displayed_width = MIN(displayed_width + icon_size.width + theme_cache.icon_h_separation, rect.size.width);
 	}
 	if (displayed_width + ts.width > rect.size.width) {
-		ts.width = rect.size.width - displayed_width;
+		ts.width = static_cast<real_t>(rect.size.width - displayed_width);
 	}
-	displayed_width += ts.width;
+	displayed_width = static_cast<int>(displayed_width + ts.width);
 
 	int empty_width = rect.size.width - displayed_width;
 
@@ -2195,17 +2195,17 @@ void Tree::draw_item_rect(const TreeItem::Cell &p_cell, const Rect2i &p_rect, co
 	if (rtl) {
 		if (ts.width > 0) {
 			Point2 draw_pos = rect.position;
-			draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * 0.5);
+			draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * real_t(0.5));
 			if (p_ol_size > 0 && p_ol_color.a > 0) {
 				p_cell.text_buf->draw_outline(ci, draw_pos, p_ol_size, p_ol_color);
 			}
 			p_cell.text_buf->draw(ci, draw_pos, p_color);
 		}
-		rect.position.x += ts.width + theme_cache.icon_h_separation;
+		rect.position.x = static_cast<int32_t>(rect.position.x + (ts.width + theme_cache.icon_h_separation));
 	}
 
 	if (p_cell.icon.is_valid()) {
-		Point2 icon_pos = rect.position + Size2i(0, Math::floor((real_t)(rect.size.y - icon_size.y) / 2));
+		Point2 icon_pos = rect.position + Size2i(0, static_cast<int32_t>(Math::floor(static_cast<real_t>(rect.size.y - icon_size.y) / 2)));
 		Rect2i icon_region = (p_cell.icon_region == Rect2i()) ? Rect2i(Point2(), p_cell.icon->get_size()) : p_cell.icon_region;
 		if (icon_size.width > rect.size.width) {
 			icon_region.size.width = icon_region.size.width * rect.size.width / icon_size.width;
@@ -2217,7 +2217,7 @@ void Tree::draw_item_rect(const TreeItem::Cell &p_cell, const Rect2i &p_rect, co
 
 	if (!rtl && ts.width > 0) {
 		Point2 draw_pos = rect.position;
-		draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * 0.5);
+		draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * real_t(0.5));
 		if (p_ol_size > 0 && p_ol_color.a > 0) {
 			p_cell.text_buf->draw_outline(ci, draw_pos, p_ol_size, p_ol_color);
 		}
@@ -2397,9 +2397,9 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 			if (!p_item->cells[i].buttons.is_empty()) {
 				int buttons_width = 0;
-				for (int j = p_item->cells[i].buttons.size() - 1; j >= 0; j--) {
+				for (int j = static_cast<int>(p_item->cells[i].buttons.size()) - 1; j >= 0; j--) {
 					Ref<Texture2D> button_texture = p_item->cells[i].buttons[j].texture;
-					buttons_width += button_texture->get_size().width + theme_cache.button_pressed->get_minimum_size().width + theme_cache.button_margin;
+					buttons_width = static_cast<int>(buttons_width + (button_texture->get_size().width + theme_cache.button_pressed->get_minimum_size().width + theme_cache.button_margin));
 				}
 
 				double total_ofs = ofs - theme_cache.offset.x;
@@ -2407,18 +2407,18 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				// If part of the column is beyond the right side of the control due to scrolling, clamp the label width
 				// so that all buttons attached to the cell remain within view.
 				if (total_ofs + item_width > p_draw_size.width) {
-					item_width = MAX(buttons_width, p_draw_size.width - total_ofs);
+					item_width = static_cast<int>(MAX(buttons_width, p_draw_size.width - total_ofs));
 				}
 			}
 
 			int item_width_with_buttons = item_width; // Used later for drawing buttons.
 			int buttons_width = 0;
-			for (int j = p_item->cells[i].buttons.size() - 1; j >= 0; j--) {
+			for (int j = static_cast<int>(p_item->cells[i].buttons.size()) - 1; j >= 0; j--) {
 				Ref<Texture2D> button_texture = p_item->cells[i].buttons[j].texture;
 				Size2 button_size = button_texture->get_size() + theme_cache.button_pressed->get_minimum_size();
 
-				item_width -= button_size.width + theme_cache.button_margin;
-				buttons_width += button_size.width + theme_cache.button_margin;
+				item_width = static_cast<int>(item_width - (button_size.width + theme_cache.button_margin));
+				buttons_width = static_cast<int>(buttons_width + (button_size.width + theme_cache.button_margin));
 			}
 
 			int text_width = item_width - theme_cache.inner_item_margin_left - theme_cache.inner_item_margin_right;
@@ -2426,10 +2426,10 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				text_width -= theme_cache.checked->get_width() + theme_cache.check_h_separation;
 			}
 			if (p_item->cells[i].icon.is_valid()) {
-				text_width -= _get_cell_icon_size(p_item->cells[i]).x + theme_cache.icon_h_separation;
+				text_width = static_cast<int>(text_width - (_get_cell_icon_size(p_item->cells[i]).x + theme_cache.icon_h_separation));
 			}
 
-			p_item->cells.write[i].text_buf->set_width(text_width);
+			p_item->cells.write[i].text_buf->set_width(static_cast<float>(text_width));
 
 			r_self_height = compute_item_height(p_item);
 			label_h = r_self_height + theme_cache.v_separation;
@@ -2450,7 +2450,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 			if (should_draw_row_rect) {
 				if (p_item->cells[0].selected || is_row_hovered) {
 					const Rect2 content_rect = _get_content_rect();
-					Rect2i row_rect = Rect2i(Point2i(content_rect.position.x, item_rect.position.y), Size2i(content_rect.size.x, item_rect.size.y));
+					Rect2i row_rect = Rect2i(Point2i(static_cast<int32_t>(content_rect.position.x), item_rect.position.y), Size2i(static_cast<int32_t>(content_rect.size.x), item_rect.size.y));
 					row_rect = convert_rtl_rect(row_rect);
 
 					if (p_item->cells[0].selected) {
@@ -2519,14 +2519,14 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 			if (theme_cache.draw_guides) {
 				Rect2 r = convert_rtl_rect(cell_rect);
-				RenderingServer::get_singleton()->canvas_item_add_line(ci, Point2i(r.position.x, r.position.y + r.size.height), r.position + r.size, theme_cache.guide_color, 1);
+				RenderingServer::get_singleton()->canvas_item_add_line(ci, Point2i(static_cast<int32_t>(r.position.x), static_cast<int32_t>(r.position.y + r.size.height)), r.position + r.size, theme_cache.guide_color, 1);
 			}
 
 			if (p_item->cells[i].custom_bg_color) {
 				Rect2 r = cell_rect;
 				if (i == 0) {
 					r.position.x = p_draw_ofs.x;
-					r.size.x = item_width + ofs;
+					r.size.x = static_cast<real_t>(item_width + ofs);
 				}
 				r = convert_rtl_rect(r);
 				if (p_item->cells[i].custom_bg_outline) {
@@ -2543,7 +2543,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				Rect2 r = cell_rect;
 				if (i == 0) {
 					r.position.x = p_draw_ofs.x;
-					r.size.x = item_width + ofs;
+					r.size.x = static_cast<real_t>(item_width + ofs);
 				}
 				r = convert_rtl_rect(r);
 				p_item->cells[i].custom_stylebox->draw(ci, r);
@@ -2570,7 +2570,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 			item_rect = item_rect.grow_individual(-theme_cache.inner_item_margin_left, -theme_cache.inner_item_margin_top, -theme_cache.inner_item_margin_right, -theme_cache.inner_item_margin_bottom);
 
 			Point2i text_pos = item_rect.position;
-			text_pos.y += Math::floor((item_rect.size.y - p_item->cells[i].text_buf->get_size().y) * 0.5);
+			text_pos.y += static_cast<int32_t>(Math::floor((item_rect.size.y - p_item->cells[i].text_buf->get_size().y) * real_t(0.5)));
 
 			switch (p_item->cells[i].mode) {
 				case TreeItem::CELL_MODE_STRING: {
@@ -2578,7 +2578,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				} break;
 				case TreeItem::CELL_MODE_CHECK: {
 					Point2i check_ofs = item_rect.position;
-					check_ofs.y += Math::floor((real_t)(item_rect.size.y - theme_cache.checked->get_height()) / 2);
+					check_ofs.y += static_cast<int32_t>(Math::floor(static_cast<real_t>(item_rect.size.y - theme_cache.checked->get_height()) / 2));
 
 					if (p_item->cells[i].editable) {
 						if (p_item->cells[i].indeterminate) {
@@ -2623,9 +2623,9 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						if (rtl) {
 							if (outline_size > 0 && font_outline_color.a > 0) {
-								p_item->cells[i].text_buf->draw_outline(ci, text_pos + Vector2(cell_width - text_width, 0), outline_size, font_outline_color);
+								p_item->cells[i].text_buf->draw_outline(ci, text_pos + Vector2(static_cast<real_t>(cell_width - text_width), 0), outline_size, font_outline_color);
 							}
-							p_item->cells[i].text_buf->draw(ci, text_pos + Vector2(cell_width - text_width, 0), cell_color);
+							p_item->cells[i].text_buf->draw(ci, text_pos + Vector2(static_cast<real_t>(cell_width - text_width), 0), cell_color);
 						} else {
 							if (outline_size > 0 && font_outline_color.a > 0) {
 								p_item->cells[i].text_buf->draw_outline(ci, text_pos, outline_size, font_outline_color);
@@ -2635,7 +2635,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						Point2i arrow_pos = item_rect.position;
 						arrow_pos.x += item_rect.size.x - downarrow->get_width();
-						arrow_pos.y += Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0);
+						arrow_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
 
 						downarrow->draw(ci, arrow_pos);
 					} else {
@@ -2645,9 +2645,9 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						if (rtl) {
 							if (outline_size > 0 && font_outline_color.a > 0) {
-								p_item->cells[i].text_buf->draw_outline(ci, text_pos + Vector2(cell_width - text_width, 0), outline_size, font_outline_color);
+								p_item->cells[i].text_buf->draw_outline(ci, text_pos + Vector2(static_cast<real_t>(cell_width - text_width), 0), outline_size, font_outline_color);
 							}
-							p_item->cells[i].text_buf->draw(ci, text_pos + Vector2(cell_width - text_width, 0), cell_color);
+							p_item->cells[i].text_buf->draw(ci, text_pos + Vector2(static_cast<real_t>(cell_width - text_width), 0), cell_color);
 						} else {
 							if (outline_size > 0 && font_outline_color.a > 0) {
 								p_item->cells[i].text_buf->draw_outline(ci, text_pos, outline_size, font_outline_color);
@@ -2661,7 +2661,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 						Point2i updown_pos = item_rect.position;
 						updown_pos.x += item_rect.size.x - updown->get_width();
-						updown_pos.y += Math::floor(((item_rect.size.y - updown->get_height())) / 2.0);
+						updown_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - updown->get_height())) / 2.0));
 
 						updown->draw(ci, updown_pos);
 					}
@@ -2702,7 +2702,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 					Point2i arrow_pos = item_rect.position;
 					arrow_pos.x += item_rect.size.x - downarrow->get_width();
-					arrow_pos.y += Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0);
+					arrow_pos.y += static_cast<int32_t>(Math::floor(((item_rect.size.y - downarrow->get_height())) / 2.0));
 					ir.size.width -= downarrow->get_width();
 
 					if (p_item->cells[i].custom_button) {
@@ -2728,17 +2728,17 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 			}
 
 			// Draw the buttons inside the cell.
-			for (int j = p_item->cells[i].buttons.size() - 1; j >= 0; j--) {
+			for (int j = static_cast<int>(p_item->cells[i].buttons.size()) - 1; j >= 0; j--) {
 				Ref<Texture2D> button_texture = p_item->cells[i].buttons[j].texture;
 				Size2 button_size = button_texture->get_size() + theme_cache.button_pressed->get_minimum_size();
 
-				Point2i button_ofs = Point2i(ofs + item_width_with_buttons - button_size.width, p_pos.y) - theme_cache.offset + p_draw_ofs;
+				Point2i button_ofs = Point2i(static_cast<int32_t>(ofs + item_width_with_buttons - button_size.width), p_pos.y) - theme_cache.offset + p_draw_ofs;
 
 				bool should_draw_pressed = cache.click_type == Cache::CLICK_BUTTON && cache.click_item == p_item && cache.click_column == i && cache.click_index == j && !p_item->cells[i].buttons[j].disabled;
 				bool should_draw_hovered = !drop_mode_flags && cache.hover_item == p_item && cache.hover_column == i && cache.hover_button_index_in_column == j && !p_item->cells[i].buttons[j].disabled;
 
 				if (should_draw_pressed || should_draw_hovered) {
-					Point2 od = convert_rtl_position(button_ofs, button_size.x);
+					Point2 od = convert_rtl_position(button_ofs, static_cast<int>(button_size.x));
 					if (should_draw_pressed && should_draw_hovered) {
 						theme_cache.button_pressed->draw(ci, Rect2(od.x, od.y, button_size.width, MAX(button_size.height, label_h)));
 					} else {
@@ -2746,16 +2746,16 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 					}
 				}
 				if (selected_item == p_item && selected_col == i && selected_button == j) {
-					Point2 od = convert_rtl_position(button_ofs, button_size.x);
+					Point2 od = convert_rtl_position(button_ofs, static_cast<int>(button_size.x));
 					theme_cache.button_hover->draw(ci, Rect2(od.x, od.y, button_size.width, MAX(button_size.height, label_h)));
 				}
 
-				button_ofs.y += (label_h - button_size.height) / 2;
+				button_ofs.y = static_cast<int32_t>(button_ofs.y + (label_h - button_size.height) / 2);
 				button_ofs += theme_cache.button_pressed->get_offset();
 
 				button_ofs = convert_rtl_position(button_ofs, button_texture->get_width());
 				button_texture->draw(ci, button_ofs, p_item->cells[i].buttons[j].disabled ? Color(1, 1, 1, 0.5) : p_item->cells[i].buttons[j].color);
-				item_width_with_buttons -= button_size.width + theme_cache.button_margin;
+				item_width_with_buttons = static_cast<int>(item_width_with_buttons - (button_size.width + theme_cache.button_margin));
 			}
 
 			if (i == 0) {
@@ -2793,7 +2793,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 				Size2 arrow_full_size = arrow->get_size();
 
-				Point2 apos = p_pos + Point2i(0, (label_h - arrow_full_size.height) / 2) - theme_cache.offset + p_draw_ofs;
+				Point2 apos = p_pos + Point2i(0, static_cast<int32_t>((label_h - arrow_full_size.height) / 2)) - theme_cache.offset + p_draw_ofs;
 				apos.x += theme_cache.item_margin - arrow_full_size.width;
 
 				Size2 arrow_draw_size = arrow_full_size;
@@ -2803,7 +2803,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				}
 
 				if (arrow_draw_size.width > 0) {
-					apos = convert_rtl_position(apos, arrow_draw_size.width);
+					apos = convert_rtl_position(apos, static_cast<int>(arrow_draw_size.width));
 					Point2 src_pos = Point2();
 					if (rtl) {
 						src_pos = Point2(arrow_full_size.width - arrow_draw_size.width, 0);
@@ -2828,9 +2828,9 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 	if (!p_item->collapsed && p_ci == content_ci) { // If not collapsed, check the children.
 		TreeItem *c = p_item->first_child;
 
-		int base_ofs = children_pos.y - theme_cache.offset.y + p_draw_ofs.y;
-		float prev_ofs = base_ofs;
-		float prev_hl_ofs = base_ofs;
+		int base_ofs = static_cast<int>(children_pos.y - theme_cache.offset.y + p_draw_ofs.y);
+		float prev_ofs = static_cast<float>(base_ofs);
+		float prev_hl_ofs = static_cast<float>(base_ofs);
 		bool has_sibling_selection = c && _is_sibling_branch_selected(c);
 
 		while (c) {
@@ -2843,13 +2843,13 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 
 			// Draw relationship lines.
 			if (theme_cache.draw_relationship_lines > 0 && (!hide_root || c->parent != root) && c->is_visible_in_tree()) {
-				int parent_ofs = p_pos.x + ((p_item->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5);
-				Point2i parent_pos = Point2i(parent_ofs, p_pos.y + label_h * 0.5 + theme_cache.arrow->get_height() * 0.5) - theme_cache.offset + p_draw_ofs;
+				int parent_ofs = static_cast<int>(p_pos.x + ((p_item->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5));
+				Point2i parent_pos = Point2i(parent_ofs, static_cast<int32_t>(p_pos.y + label_h * 0.5 + theme_cache.arrow->get_height() * 0.5)) - theme_cache.offset + p_draw_ofs;
 
 				bool drop_showing_arrow_on_c = (drop_mode_over == c && drop_mode_section == 0 && !c->first_child && !hide_folding);
-				int root_ofs = children_pos.x + ((c->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - (c->get_visible_child_count() > 0 || drop_showing_arrow_on_c ? theme_cache.arrow->get_width() : 0));
-				root_ofs = MIN(root_ofs, get_column_width(0) + p_draw_ofs.x);
-				Point2i root_pos = Point2i(root_ofs, children_pos.y + child_self_height * 0.5) - theme_cache.offset + p_draw_ofs;
+				int root_ofs = static_cast<int>(children_pos.x + ((c->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - (c->get_visible_child_count() > 0 || drop_showing_arrow_on_c ? theme_cache.arrow->get_width() : 0)));
+				root_ofs = static_cast<int>(MIN(root_ofs, get_column_width(0) + p_draw_ofs.x));
+				Point2i root_pos = Point2i(root_ofs, static_cast<int32_t>(children_pos.y + child_self_height * 0.5)) - theme_cache.offset + p_draw_ofs;
 
 				bool is_no_space = root_pos.x <= parent_pos.x;
 
@@ -2857,22 +2857,22 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				float parent_line_width = theme_cache.parent_hl_line_width * Math::round(theme_cache.base_scale);
 				float children_line_width = theme_cache.children_hl_line_width * Math::round(theme_cache.base_scale);
 
-				float line_pixel_shift = int(Math::round(line_width * content_scale_factor)) % 2 == 0 ? 0.0 : 0.5;
-				float parent_line_pixel_shift = int(Math::round(parent_line_width * content_scale_factor)) % 2 == 0 ? 0.0 : 0.5;
-				float children_line_pixel_shift = int(Math::round(children_line_width * content_scale_factor)) % 2 == 0 ? 0.0 : 0.5;
+				float line_pixel_shift = int(Math::round(line_width * content_scale_factor)) % 2 == 0 ? 0.0f : 0.5f;
+				float parent_line_pixel_shift = int(Math::round(parent_line_width * content_scale_factor)) % 2 == 0 ? 0.0f : 0.5f;
+				float children_line_pixel_shift = int(Math::round(children_line_width * content_scale_factor)) % 2 == 0 ? 0.0f : 0.5f;
 
 				int v_hl_margin = 0;
 
 				if (root_pos.y + line_width >= 0) {
-					float parent_bottom_y = root_pos.y + parent_line_width * 0.5 + parent_line_pixel_shift;
+					float parent_bottom_y = root_pos.y + parent_line_width * 0.5f + parent_line_pixel_shift;
 
 					// Order of parts on this bend: the horizontal line first, then the vertical line.
 					if (_is_branch_selected(c)) {
 						// If this item or one of its children is selected, we draw the line using parent highlight style.
 						if (!is_no_space) {
 							if (htotal >= 0) {
-								Point2 h_p_1 = convert_rtl_position(Point2(root_pos.x, root_pos.y + parent_line_pixel_shift));
-								Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * 0.5 + parent_line_pixel_shift, root_pos.y + parent_line_pixel_shift));
+								Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + parent_line_pixel_shift));
+								Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * real_t(0.5) + parent_line_pixel_shift, root_pos.y + parent_line_pixel_shift));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.parent_hl_line_color, parent_line_width);
 							}
 							Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + parent_line_pixel_shift, parent_bottom_y));
@@ -2889,8 +2889,8 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 						if (has_sibling_selection) {
 							if (!is_no_space) {
 								if (htotal >= 0) {
-									Point2 h_p_1 = convert_rtl_position(Point2(root_pos.x, root_pos.y + children_line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * 0.5 + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
+									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + children_line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * real_t(0.5) + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.children_hl_line_color, children_line_width);
 								}
 								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + parent_line_pixel_shift, parent_bottom_y));
@@ -2902,12 +2902,12 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 						} else {
 							if (!is_no_space) {
 								if (htotal >= 0) {
-									Point2 h_p_1 = convert_rtl_position(Point2(root_pos.x, root_pos.y + children_line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_width * 0.5 + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
+									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + children_line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_width * real_t(0.5) + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.children_hl_line_color, children_line_width);
 								}
-								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, root_pos.y + children_line_width * 0.5 + children_line_pixel_shift));
-								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, prev_ofs + children_line_width * 0.5));
+								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, root_pos.y + children_line_width * real_t(0.5) + children_line_pixel_shift));
+								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, prev_ofs + children_line_width * real_t(0.5)));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, v_p_1, v_p_2, theme_cache.children_hl_line_color, children_line_width);
 							}
 						}
@@ -2917,8 +2917,8 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 						if (has_sibling_selection) {
 							if (!is_no_space) {
 								if (htotal >= 0) {
-									Point2 h_p_1 = convert_rtl_position(Point2(root_pos.x, root_pos.y + line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + theme_cache.parent_hl_line_margin, root_pos.y + line_pixel_shift));
+									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(static_cast<real_t>(parent_pos.x + theme_cache.parent_hl_line_margin), root_pos.y + line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.relationship_line_color, line_width);
 								}
 								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + parent_line_pixel_shift, parent_bottom_y));
@@ -2930,12 +2930,12 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 						} else {
 							if (!is_no_space) {
 								if (htotal >= 0) {
-									Point2 h_p_1 = convert_rtl_position(Point2(root_pos.x, root_pos.y + line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + line_width * 0.5 + line_pixel_shift, root_pos.y + line_pixel_shift));
+									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + line_width * real_t(0.5) + line_pixel_shift, root_pos.y + line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.relationship_line_color, line_width);
 								}
-								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, root_pos.y + line_width * 0.5 + line_pixel_shift));
-								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, prev_ofs + line_width * 0.5));
+								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, root_pos.y + line_width * real_t(0.5) + line_pixel_shift));
+								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, prev_ofs + line_width * real_t(0.5)));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, v_p_1, v_p_2, theme_cache.relationship_line_color, line_width);
 							}
 						}
@@ -3179,7 +3179,7 @@ int Tree::propagate_mouse_event(const Point2i &p_pos, int x_ofs, int y_ofs, cons
 			if (relative_pos.y > item->cached_label_height) {
 				continue;
 			}
-			int result = propagate_mouse_event(relative_pos, item->sticky_offset.x, item->sticky_offset.y, p_limit, p_double_click, item, p_button, p_mod, false, true);
+			int result = propagate_mouse_event(relative_pos, static_cast<int>(item->sticky_offset.x), static_cast<int>(item->sticky_offset.y), p_limit, p_double_click, item, p_button, p_mod, false, true);
 			if (result < 0) {
 				return result;
 			}
@@ -3194,7 +3194,7 @@ int Tree::propagate_mouse_event(const Point2i &p_pos, int x_ofs, int y_ofs, cons
 
 	float limit_height = p_limit.height;
 	if (v_scroll->is_visible()) {
-		limit_height += v_scroll->get_value();
+		limit_height = static_cast<float>(limit_height + v_scroll->get_value());
 	}
 	if (p_pos.x > p_limit.width || p_pos.y > limit_height) {
 		// Inside the scroll area.
@@ -3220,7 +3220,7 @@ int Tree::propagate_mouse_event(const Point2i &p_pos, int x_ofs, int y_ofs, cons
 			return -1;
 		}
 
-		FindColumnButtonResult find_result = _find_column_and_button_at_pos(p_pos.x, p_item, x_ofs, p_limit.width);
+		FindColumnButtonResult find_result = _find_column_and_button_at_pos(p_pos.x, p_item, x_ofs, static_cast<int>(p_limit.width));
 
 		if (find_result.column_index == -1) {
 			return -1;
@@ -3363,16 +3363,16 @@ int Tree::propagate_mouse_event(const Point2i &p_pos, int x_ofs, int y_ofs, cons
 			case TreeItem::CELL_MODE_RANGE: {
 				if (!c.text.is_empty()) {
 					_update_popup_menu(c);
-					popup_menu->set_size(Size2(col_width, 0));
+					popup_menu->set_size(Size2(static_cast<real_t>(col_width), 0));
 
 					int pos_x = 0;
 					Point2 panel_ofs = theme_cache.panel_style->get_offset();
 					if (is_layout_rtl()) {
-						pos_x = get_size().width - col_ofs - panel_ofs.x - popup_menu->get_size().width;
+						pos_x = static_cast<int>(get_size().width - col_ofs - panel_ofs.x - popup_menu->get_size().width);
 					} else {
-						pos_x = col_ofs + panel_ofs.x;
+						pos_x = static_cast<int>(col_ofs + panel_ofs.x);
 					}
-					popup_menu->set_position(get_screen_position() + Point2i(pos_x, _get_title_button_height() + y_ofs + item_h + panel_ofs.y) - theme_cache.offset);
+					popup_menu->set_position(get_screen_position() + Point2i(pos_x, static_cast<int32_t>(_get_title_button_height() + y_ofs + item_h + panel_ofs.y)) - theme_cache.offset);
 
 					popup_menu->popup();
 					popup_edited_item = p_item;
@@ -3430,7 +3430,7 @@ int Tree::propagate_mouse_event(const Point2i &p_pos, int x_ofs, int y_ofs, cons
 				edited_col = col;
 				bool on_arrow = x > col_width - theme_cache.select_arrow->get_width();
 
-				custom_popup_rect = Rect2i(get_global_position() + Point2i(col_ofs, _get_title_button_height() + y_ofs + item_h - theme_cache.offset.y), Size2(get_column_width(col), item_h));
+				custom_popup_rect = Rect2i(get_global_position() + Point2i(col_ofs, static_cast<int32_t>(_get_title_button_height() + y_ofs + item_h - theme_cache.offset.y)), Size2(static_cast<real_t>(get_column_width(col)), static_cast<real_t>(item_h)));
 
 				if (on_arrow || !p_item->cells[col].custom_button) {
 					emit_signal(SNAME("custom_popup_edited"), ((bool)(x >= (col_width - item_h / 2))));
@@ -3630,7 +3630,7 @@ void Tree::_update_popup_menu(const TreeItem::Cell &p_cell) {
 	popup_menu->clear();
 	for (int i = 0; i < p_cell.text.get_slice_count(","); i++) {
 		String s = p_cell.text.get_slicec(',', i);
-		popup_menu->add_item(s.get_slicec(':', 0), s.get_slicec(':', 1).is_empty() ? i : s.get_slicec(':', 1).to_int());
+		popup_menu->add_item(s.get_slicec(':', 0), s.get_slicec(':', 1).is_empty() ? i : static_cast<int>(s.get_slicec(':', 1).to_int()));
 	}
 }
 
@@ -3663,7 +3663,7 @@ String Tree::_get_range_cell_text(const TreeItem::Cell &p_cell) const {
 	for (int j = 0; j < strings.size(); j++) {
 		int value = j;
 		if (!strings[j].get_slicec(':', 1).is_empty()) {
-			value = strings[j].get_slicec(':', 1).to_int();
+			value = static_cast<int>(strings[j].get_slicec(':', 1).to_int());
 		}
 		if (option == value) {
 			valtext = strings[j].get_slicec(':', 0);
@@ -3701,7 +3701,7 @@ void Tree::_go_left() {
 					select_single_item(parent, get_root(), selected_col);
 				}
 			} else if (selected_item->get_prev_visible()) {
-				selected_col = columns.size() - 1;
+				selected_col = static_cast<int>(columns.size()) - 1;
 				_go_up(); // Go to upper column if possible.
 			}
 		}
@@ -3723,7 +3723,7 @@ void Tree::_go_left() {
 }
 
 void Tree::_go_right() {
-	int buttons = (selected_item && selected_col >= 0 && selected_col < columns.size()) ? selected_item->cells[selected_col].buttons.size() : 0;
+	int buttons = (selected_item && selected_col >= 0 && selected_col < columns.size()) ? static_cast<int>(selected_item->cells[selected_col].buttons.size()) : 0;
 	if (get_tree()->is_accessibility_enabled() && selected_button < buttons - 1) {
 		selected_button++;
 	} else if (selected_col == (columns.size() - 1)) {
@@ -4229,15 +4229,15 @@ void Tree::gui_input(const Ref<InputEvent> &p_event) {
 				if (cpos.distance_to(pressing_pos) > 2) {
 					range_drag_enabled = true;
 					range_drag_capture_pos = cpos;
-					range_drag_base = popup_edited_item->get_range(popup_edited_item_col);
+					range_drag_base = static_cast<float>(popup_edited_item->get_range(popup_edited_item_col));
 					Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_CAPTURED);
 				}
 			} else {
 				const TreeItem::Cell &c = popup_edited_item->cells[popup_edited_item_col];
 				float diff_y = -mm->get_relative().y;
 				diff_y = Math::pow(Math::abs(diff_y), 1.8f) * SIGN(diff_y);
-				diff_y *= 0.1;
-				range_drag_base = CLAMP(range_drag_base + c.step * diff_y, c.min, c.max);
+				diff_y = static_cast<float>(diff_y * 0.1);
+				range_drag_base = static_cast<float>(CLAMP(range_drag_base + c.step * diff_y, c.min, c.max));
 				popup_edited_item->set_range(popup_edited_item_col, range_drag_base);
 				item_edited(popup_edited_item_col, popup_edited_item);
 			}
@@ -4299,7 +4299,7 @@ void Tree::gui_input(const Ref<InputEvent> &p_event) {
 						int icon_size_x = 0;
 						Ref<Texture2D> icon = get_selected()->get_icon(selected_col);
 						if (icon.is_valid()) {
-							icon_size_x = _get_cell_icon_size(get_selected()->cells[selected_col]).x;
+							icon_size_x = static_cast<int>(_get_cell_icon_size(get_selected()->cells[selected_col]).x);
 						}
 						// Icon is treated as if it is outside of the rect so that double clicking on it will emit the `item_icon_double_clicked` signal.
 						if (rtl) {
@@ -4427,7 +4427,7 @@ void Tree::gui_input(const Ref<InputEvent> &p_event) {
 				if (!click_handled) {
 					drag_speed = 0;
 					drag_accum = 0;
-					drag_from = v_scroll->get_value();
+					drag_from = static_cast<float>(v_scroll->get_value());
 
 					drag_touching = using_native_touch && DisplayServer::get_singleton()->is_touchscreen_available();
 					drag_touching_deaccel = false;
@@ -4692,7 +4692,7 @@ bool Tree::edit_selected(bool p_force_edit) {
 	} else if (c.mode == TreeItem::CELL_MODE_RANGE && !c.text.is_empty()) {
 		_update_popup_menu(c);
 		popup_menu->set_size(Size2(rect.size.width, 0));
-		popup_menu->set_position(get_screen_position() + rect.position + Point2i(0, rect.size.height));
+		popup_menu->set_position(get_screen_position() + rect.position + Point2i(0, static_cast<int32_t>(rect.size.height)));
 		popup_menu->popup();
 		popup_edited_item = s;
 		popup_edited_item_col = col;
@@ -4702,7 +4702,7 @@ bool Tree::edit_selected(bool p_force_edit) {
 		int value_editor_height = 0;
 		if (c.mode == TreeItem::CELL_MODE_RANGE) {
 			_update_value_editor(c);
-			value_editor_height = value_editor->get_minimum_size().height;
+			value_editor_height = static_cast<int>(value_editor->get_minimum_size().height);
 			value_editor->show();
 		} else if (value_editor) {
 			value_editor->hide();
@@ -4718,7 +4718,7 @@ bool Tree::edit_selected(bool p_force_edit) {
 			icon_ofs = _get_cell_icon_size(c).x * popup_scale + theme_cache.icon_h_separation;
 		}
 
-		popup_rect.size = rect.size + Vector2(-icon_ofs, value_editor_height);
+		popup_rect.size = rect.size + Vector2(-icon_ofs, static_cast<real_t>(value_editor_height));
 
 		popup_rect.position = rect.position - ofs;
 		popup_rect.position.x += icon_ofs;
@@ -4830,7 +4830,7 @@ void Tree::update_scrollbars() {
 	const Size2 internal_min_size = get_internal_min_size();
 	const int title_button_height = _get_title_button_height();
 
-	Size2 tree_content_size = content_rect.get_size() - Vector2(0, title_button_height);
+	Size2 tree_content_size = content_rect.get_size() - Vector2(0, static_cast<real_t>(title_button_height));
 	bool display_vscroll = internal_min_size.height > tree_content_size.height;
 	bool display_hscroll = internal_min_size.width > tree_content_size.width;
 	for (int i = 0; i < 2; i++) {
@@ -4849,7 +4849,7 @@ void Tree::update_scrollbars() {
 		v_scroll->show();
 		v_scroll->set_max(internal_min_size.height);
 		v_scroll->set_page(tree_content_size.height);
-		theme_cache.offset.y = v_scroll->get_value();
+		theme_cache.offset.y = static_cast<real_t>(v_scroll->get_value());
 	} else {
 		v_scroll->hide();
 		v_scroll->set_value(0);
@@ -4860,7 +4860,7 @@ void Tree::update_scrollbars() {
 		h_scroll->show();
 		h_scroll->set_max(internal_min_size.width);
 		h_scroll->set_page(tree_content_size.width);
-		theme_cache.offset.x = h_scroll->get_value();
+		theme_cache.offset.x = static_cast<real_t>(h_scroll->get_value());
 	} else {
 		h_scroll->hide();
 		h_scroll->set_value(0);
@@ -4879,7 +4879,7 @@ int Tree::_get_title_button_height() const {
 	int h = 0;
 	if (show_column_titles) {
 		for (int i = 0; i < columns.size(); i++) {
-			h = MAX(h, columns[i].text_buf->get_size().y + theme_cache.title_button->get_minimum_size().height);
+			h = static_cast<int>(MAX(h, columns[i].text_buf->get_size().y + theme_cache.title_button->get_minimum_size().height));
 		}
 	}
 	return h;
@@ -4991,7 +4991,7 @@ void Tree::_accessibility_action_set_bool_value(const Variant &, TreeItem *p_ite
 }
 
 void Tree::_accessibility_action_edit_custom(const Variant &, TreeItem *p_item, int p_col) {
-	float popup_scale = popup_editor->is_embedded() ? 1.0 : popup_editor->get_parent_visible_window()->get_content_scale_factor();
+	float popup_scale = popup_editor->is_embedded() ? 1.0f : popup_editor->get_parent_visible_window()->get_content_scale_factor();
 	Rect2 rect;
 	if (select_mode == SELECT_ROW) {
 		rect = p_item->cells[p_col].focus_rect;
@@ -5075,7 +5075,7 @@ void Tree::_accessibility_update_item(Point2 &r_ofs, TreeItem *p_item, int &r_ro
 		row_xform.set_origin(r_ofs);
 		AccessibilityServer::get_singleton()->update_set_transform(p_item->accessibility_row_element, row_xform);
 
-		Size2 item_size = Size2(get_size().width, compute_item_height(p_item));
+		Size2 item_size = Size2(get_size().width, static_cast<real_t>(compute_item_height(p_item)));
 		AccessibilityServer::get_singleton()->update_set_bounds(p_item->accessibility_row_element, Rect2(Vector2(), item_size));
 
 		if (p_item->accessibility_row_dirty) {
@@ -5088,7 +5088,7 @@ void Tree::_accessibility_update_item(Point2 &r_ofs, TreeItem *p_item, int &r_ro
 					cell.accessibility_cell_element = AccessibilityServer::get_singleton()->create_sub_element(p_item->accessibility_row_element, AccessibilityServerEnums::AccessibilityRole::ROLE_CELL);
 				}
 
-				float cw = get_column_width(i);
+				float cw = static_cast<float>(get_column_width(i));
 
 				AccessibilityServer::get_singleton()->update_add_action(cell.accessibility_cell_element, AccessibilityServerEnums::AccessibilityAction::ACTION_SCROLL_INTO_VIEW, callable_mp(this, &Tree::_accessibility_action_scroll_into_view).bind(p_item, i));
 				AccessibilityServer::get_singleton()->update_add_action(cell.accessibility_cell_element, AccessibilityServerEnums::AccessibilityAction::ACTION_FOCUS, callable_mp(this, &Tree::_accessibility_action_focus).bind(p_item, i));
@@ -5139,10 +5139,10 @@ void Tree::_accessibility_update_item(Point2 &r_ofs, TreeItem *p_item, int &r_ro
 				AccessibilityServer::get_singleton()->update_set_background_color(cell.accessibility_cell_element, cell.color);
 				AccessibilityServer::get_singleton()->update_set_foreground_color(cell.accessibility_cell_element, cell.bg_color);
 
-				AccessibilityServer::get_singleton()->update_set_bounds(cell.accessibility_cell_element, Rect2(Point2(col_offset, 0), Size2(cw, item_size.y)));
+				AccessibilityServer::get_singleton()->update_set_bounds(cell.accessibility_cell_element, Rect2(Point2(static_cast<real_t>(col_offset), 0), Size2(cw, item_size.y)));
 
 				Vector2 ofst = Vector2(col_offset + cw, 0);
-				for (int j = cell.buttons.size() - 1; j >= 0; j--) {
+				for (int j = static_cast<int>(cell.buttons.size()) - 1; j >= 0; j--) {
 					if (cell.buttons[j].accessibility_button_element.is_null()) {
 						cell.buttons[j].accessibility_button_element = AccessibilityServer::get_singleton()->create_sub_element(cell.accessibility_cell_element, AccessibilityServerEnums::AccessibilityRole::ROLE_BUTTON);
 					}
@@ -5162,7 +5162,7 @@ void Tree::_accessibility_update_item(Point2 &r_ofs, TreeItem *p_item, int &r_ro
 
 					AccessibilityServer::get_singleton()->update_set_bounds(cell.buttons[j].accessibility_button_element, Rect2(ofst, b_size));
 				}
-				col_offset += cw;
+				col_offset = static_cast<int>(col_offset + cw);
 			}
 		}
 
@@ -5212,8 +5212,8 @@ void Tree::_notification(int p_what) {
 			int tbh = _get_title_button_height();
 
 			// Columns.
-			int ofs = theme_cache.panel_style->get_margin(SIDE_LEFT);
-			int cs = columns.size();
+			int ofs = static_cast<int>(theme_cache.panel_style->get_margin(SIDE_LEFT));
+			int cs = static_cast<int>(columns.size());
 			for (int i = 0; i < cs; i++) {
 				ColumnInfo &column = columns.write[i];
 
@@ -5225,11 +5225,11 @@ void Tree::_notification(int p_what) {
 				AccessibilityServer::get_singleton()->update_set_name(column.accessibility_col_element, column.xl_title);
 				AccessibilityServer::get_singleton()->update_set_text_align(column.accessibility_col_element, column.title_alignment);
 
-				Rect2 tbrect = Rect2(ofs - theme_cache.offset.x, bg->get_margin(SIDE_TOP), get_column_width(i), tbh);
+				Rect2 tbrect = Rect2(ofs - theme_cache.offset.x, bg->get_margin(SIDE_TOP), static_cast<real_t>(get_column_width(i)), static_cast<real_t>(tbh));
 				if (cache.rtl) {
 					tbrect.position.x = get_size().width - tbrect.size.x - tbrect.position.x;
 				}
-				ofs += tbrect.size.width;
+				ofs = static_cast<int>(ofs + tbrect.size.width);
 				AccessibilityServer::get_singleton()->update_set_bounds(column.accessibility_col_element, Rect2(tbrect.position, tbrect.size));
 			}
 
@@ -5241,9 +5241,9 @@ void Tree::_notification(int p_what) {
 			}
 
 			Transform2D scroll_xform;
-			scroll_xform.set_origin(Vector2i(-h_scroll->get_value(), -v_scroll->get_value()));
+			scroll_xform.set_origin(Vector2i(static_cast<int32_t>(-h_scroll->get_value()), static_cast<int32_t>(-v_scroll->get_value())));
 			AccessibilityServer::get_singleton()->update_set_transform(accessibility_scroll_element, scroll_xform);
-			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, h_scroll->get_max(), v_scroll->get_max()));
+			AccessibilityServer::get_singleton()->update_set_bounds(accessibility_scroll_element, Rect2(0, 0, static_cast<real_t>(h_scroll->get_max()), static_cast<real_t>(v_scroll->get_max())));
 
 			// Rows (and cells).
 			Point2 origin = Point2(theme_cache.panel_style->get_margin(SIDE_LEFT) - theme_cache.offset.x, bg->get_margin(SIDE_TOP) + tbh);
@@ -5314,8 +5314,8 @@ void Tree::_notification(int p_what) {
 		case NOTIFICATION_INTERNAL_PROCESS: {
 			if (drag_touching) {
 				if (drag_touching_deaccel) {
-					float pos = v_scroll->get_value();
-					pos += drag_speed * get_process_delta_time();
+					float pos = static_cast<float>(v_scroll->get_value());
+					pos = static_cast<float>(pos + drag_speed * get_process_delta_time());
 
 					bool turnoff = false;
 					if (pos < 0) {
@@ -5326,14 +5326,14 @@ void Tree::_notification(int p_what) {
 						drag_touching_deaccel = false;
 					}
 					if (pos > (v_scroll->get_max() - v_scroll->get_page())) {
-						pos = v_scroll->get_max() - v_scroll->get_page();
+						pos = static_cast<float>(v_scroll->get_max() - v_scroll->get_page());
 						turnoff = true;
 					}
 
 					v_scroll->set_value(pos);
-					float sgn = drag_speed < 0 ? -1 : 1;
+					float sgn = drag_speed < 0 ? -1.0f : 1.0f;
 					float val = Math::abs(drag_speed);
-					val -= 1000 * get_process_delta_time();
+					val = static_cast<float>(val - 1000 * get_process_delta_time());
 
 					if (val < 0) {
 						turnoff = true;
@@ -5350,7 +5350,7 @@ void Tree::_notification(int p_what) {
 
 			Point2 mouse_position = get_viewport()->get_mouse_position() - get_global_position();
 			// Check if the viewport has a control being hovered, to prevent unwanted scrolling when dragging over a popup/dialog in Wayland.
-			if (scrolling && get_viewport()->gui_get_hovered_control() && get_rect().grow(theme_cache.scroll_border).has_point(mouse_position)) {
+			if (scrolling && get_viewport()->gui_get_hovered_control() && get_rect().grow(static_cast<real_t>(theme_cache.scroll_border)).has_point(mouse_position)) {
 				Point2 point;
 
 				if ((Math::abs(mouse_position.x) < Math::abs(mouse_position.x - get_size().width)) && (Math::abs(mouse_position.x) < theme_cache.scroll_border)) {
@@ -5365,7 +5365,7 @@ void Tree::_notification(int p_what) {
 					point.y = mouse_position.y - (get_size().height - theme_cache.scroll_border);
 				}
 
-				point *= theme_cache.scroll_speed * get_process_delta_time();
+				point *= static_cast<real_t>(theme_cache.scroll_speed * get_process_delta_time());
 				point += get_scroll();
 				h_scroll->set_value(point.x);
 				v_scroll->set_value(point.y);
@@ -5373,8 +5373,8 @@ void Tree::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAW: {
-			int font_height = cache.font_height != -1 ? cache.font_height : theme_cache.font->get_height(theme_cache.font_size);
-			v_scroll->set_custom_step(font_height);
+			int font_height = cache.font_height != -1 ? cache.font_height : static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
+			v_scroll->set_custom_step(static_cast<float>(font_height));
 
 			update_scrollbars();
 			RID ci = get_canvas_item();
@@ -5434,7 +5434,7 @@ void Tree::_notification(int p_what) {
 			rendering_server->canvas_item_set_clip(last_sticky_ci, true);
 
 			cache.rtl = is_layout_rtl();
-			content_scale_factor = popup_editor->is_embedded() ? 1.0 : popup_editor->get_parent_visible_window()->get_content_scale_factor();
+			content_scale_factor = popup_editor->is_embedded() ? 1.0f : popup_editor->get_parent_visible_window()->get_content_scale_factor();
 
 			sticky_candidates.clear();
 			if (root && get_size().x > 0 && get_size().y > 0) {
@@ -5456,19 +5456,19 @@ void Tree::_notification(int p_what) {
 					}
 
 					float line_width = theme_cache.parent_hl_line_width * Math::round(theme_cache.base_scale);
-					float line_pixel_shift = int(Math::round(line_width * content_scale_factor)) % 2 == 0 ? 0.0 : 0.5;
-					float line_join_nudge = line_width * 0.5 - line_pixel_shift;
+					float line_pixel_shift = int(Math::round(line_width * content_scale_factor)) % 2 == 0 ? 0.0f : 0.5f;
+					float line_join_nudge = line_width * 0.5f - line_pixel_shift;
 
-					float stub_height = theme_cache.arrow->get_height() * 0.5;
+					float stub_height = theme_cache.arrow->get_height() * 0.5f;
 
 					int item_x = theme_cache.item_margin * depth;
 
-					Point2 item_pos = Point2(item_x, item_y);
+					Point2 item_pos = Point2(static_cast<real_t>(item_x), static_cast<real_t>(item_y));
 					int item_h = compute_item_height(drop_mode_over) + theme_cache.v_separation;
 
-					int col0_ofs = item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin);
+					int col0_ofs = static_cast<int>(item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin));
 					int col0_item_width = get_column_width(0) - col0_ofs;
-					Rect2i col0_cell_rect = Rect2i(Point2i(col0_ofs, item_pos.y) - theme_cache.offset + draw_ofs, Size2i(col0_item_width, item_h));
+					Rect2i col0_cell_rect = Rect2i(Point2i(col0_ofs, static_cast<int32_t>(item_pos.y)) - theme_cache.offset + draw_ofs, Size2i(col0_item_width, item_h));
 					Rect2 r = convert_rtl_rect(col0_cell_rect);
 
 					if (drop_mode_flags == DROP_MODE_ON_ITEM) {
@@ -5499,16 +5499,16 @@ void Tree::_notification(int p_what) {
 
 						float parent_x = selected_r.position.x;
 						if (target_parent) {
-							float parent_pos_x = selected_item_pos_x - theme_cache.item_margin;
-							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5);
+							float parent_pos_x = static_cast<float>(selected_item_pos_x - theme_cache.item_margin);
+							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5f);
 							parent_x = parent_x - theme_cache.offset.x + draw_ofs.x;
 						}
 
 						int selected_root_ofs = selected_item_pos_x + ((selected_item->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - (selected_item->get_visible_child_count() > 0 ? theme_cache.arrow->get_width() : 0));
-						selected_root_ofs = MIN(selected_root_ofs, get_column_width(0) + draw_ofs.x);
+						selected_root_ofs = static_cast<int>(MIN(selected_root_ofs, get_column_width(0) + draw_ofs.x));
 						float line_end_x = selected_root_ofs - theme_cache.offset.x + draw_ofs.x;
 
-						float horizontal_y = selected_y - theme_cache.offset.y + draw_ofs.y + selected_h * 0.5;
+						float horizontal_y = selected_y - theme_cache.offset.y + draw_ofs.y + selected_h * 0.5f;
 						// Horizontal line.
 						RenderingServer::get_singleton()->canvas_item_add_line(drop_indicator_ci, Point2(parent_x - line_join_nudge, horizontal_y + line_pixel_shift), Point2(line_end_x, horizontal_y + line_pixel_shift), theme_cache.drop_position_color, line_width);
 
@@ -5530,7 +5530,7 @@ void Tree::_notification(int p_what) {
 						float parent_x = r.position.x;
 						if (target_parent) {
 							float parent_pos_x = item_pos.x - theme_cache.item_margin;
-							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5);
+							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5f);
 							parent_x = parent_x - theme_cache.offset.x + draw_ofs.x;
 						}
 
@@ -5559,7 +5559,7 @@ void Tree::_notification(int p_what) {
 						}
 
 						// Total height includes item height for drop below section.
-						int total_height = (drop_mode_section == 1) ? r.size.y + descendants_height : 0;
+						int total_height = static_cast<int>((drop_mode_section == 1) ? r.size.y + descendants_height : 0);
 
 						// Calculate total width across all columns.
 						float total_columns_width = 0;
@@ -5573,12 +5573,12 @@ void Tree::_notification(int p_what) {
 							Ref<Texture2D> arrow = theme_cache.arrow;
 							Size2 arrow_full_size = arrow->get_size();
 
-							float item_line_x = item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - arrow_full_size.width * 0.5);
+							float item_line_x = item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - arrow_full_size.width * 0.5f);
 							item_line_x = item_line_x - theme_cache.offset.x + draw_ofs.x;
 
 							// Section 0 with visible children: use descendants_height to insert as last child.
 							// Section 2: child_height stays 0 to insert as first child.
-							float child_height = (drop_mode_section == 0 && drop_mode_over->first_child && !drop_mode_over->is_collapsed()) ? descendants_height : 0;
+							float child_height = (drop_mode_section == 0 && drop_mode_over->first_child && !drop_mode_over->is_collapsed()) ? static_cast<float>(descendants_height) : 0.0f;
 
 							float horizontal_y = r.position.y + r.size.y + child_height;
 
@@ -5587,18 +5587,18 @@ void Tree::_notification(int p_what) {
 
 							// Vertical line to parent or stub.
 							if (drop_mode_section == 0) {
-								Point2 apos = Point2(item_line_x - arrow_full_size.width * 0.5, r.position.y + (r.size.y - arrow_full_size.height) / 2);
+								Point2 apos = Point2(item_line_x - arrow_full_size.width * real_t(0.5), r.position.y + (r.size.y - arrow_full_size.height) / 2);
 
 								// Only draw the dropdown arrow if the item doesn't already have children and the folding arrow isn't hidden entirely.
 								if (!drop_mode_over->first_child && !hide_folding) {
 									Size2 arrow_draw_size = arrow_full_size;
-									int out_width = (apos.x + arrow_full_size.width) - (get_column_width(0) - theme_cache.offset.x + draw_ofs.x);
+									int out_width = static_cast<int>((apos.x + arrow_full_size.width) - (get_column_width(0) - theme_cache.offset.x + draw_ofs.x));
 									if (out_width > 0) {
 										arrow_draw_size.width -= out_width;
 									}
 
 									if (arrow_draw_size.width > 0) {
-										Point2 final_apos = convert_rtl_position(apos, arrow_draw_size.width);
+										Point2 final_apos = convert_rtl_position(apos, static_cast<int>(arrow_draw_size.width));
 										Point2 src_pos = Point2();
 										if (cache.rtl) {
 											src_pos = Point2(arrow_full_size.width - arrow_draw_size.width, 0);
@@ -5655,21 +5655,21 @@ void Tree::_notification(int p_what) {
 
 			if (show_column_titles) {
 				// Title buttons.
-				int ofs2 = theme_cache.panel_style->get_margin(SIDE_LEFT);
+				int ofs2 = static_cast<int>(theme_cache.panel_style->get_margin(SIDE_LEFT));
 				for (int i = 0; i < columns.size(); i++) {
 					Ref<StyleBox> sb = (cache.click_type == Cache::CLICK_TITLE && cache.click_index == i) ? theme_cache.title_button_pressed : ((cache.hover_header_row && cache.hover_header_column == i) ? theme_cache.title_button_hover : theme_cache.title_button);
-					Rect2 tbrect = Rect2(ofs2 - theme_cache.offset.x, bg->get_margin(SIDE_TOP), get_column_width(i), tbh);
+					Rect2 tbrect = Rect2(ofs2 - theme_cache.offset.x, bg->get_margin(SIDE_TOP), static_cast<real_t>(get_column_width(i)), static_cast<real_t>(tbh));
 					if (cache.rtl) {
 						tbrect.position.x = get_size().width - tbrect.size.x - tbrect.position.x;
 					}
 					sb->draw(header_ci, tbrect);
-					ofs2 += tbrect.size.width;
+					ofs2 = static_cast<int>(ofs2 + tbrect.size.width);
 					// Text.
-					int clip_w = tbrect.size.width - sb->get_minimum_size().width;
-					columns.write[i].text_buf->set_width(clip_w);
+					int clip_w = static_cast<int>(tbrect.size.width - sb->get_minimum_size().width);
+					columns.write[i].text_buf->set_width(static_cast<float>(clip_w));
 					columns.write[i].cached_minimum_width_dirty = true;
 
-					Vector2 text_pos = Point2i(tbrect.position.x, tbrect.position.y + (tbrect.size.height - columns[i].text_buf->get_size().y) / 2);
+					Vector2 text_pos = Point2i(static_cast<int32_t>(tbrect.position.x), static_cast<int32_t>(tbrect.position.y + (tbrect.size.height - columns[i].text_buf->get_size().y) / 2));
 					switch (columns[i].title_alignment) {
 						case HorizontalAlignment::HORIZONTAL_ALIGNMENT_LEFT: {
 							text_pos.x += cache.rtl ? tbrect.size.width - (sb->get_offset().x + columns[i].text_buf->get_size().x) : sb->get_offset().x;
@@ -5699,7 +5699,7 @@ void Tree::_notification(int p_what) {
 			if (root && !drop_mode_flags) {
 				Vector2 stick_ofs;
 				Vector2 last_ofs = stick_ofs;
-				real_t height_limit = get_size().y * .4; // Prevent sticky items from ever exceeding 40% of the space
+				real_t height_limit = static_cast<real_t>(get_size().y * .4); // Prevent sticky items from ever exceeding 40% of the space
 
 				// Filter sticky candidates and cache their sticky positions
 				for (int i = sticky_candidates.size() - 1; i >= 0; i--) {
@@ -5722,7 +5722,7 @@ void Tree::_notification(int p_what) {
 					}
 				}
 
-				sticky_stack_end = stick_ofs.y;
+				sticky_stack_end = static_cast<int>(stick_ofs.y);
 				for (int i = sticky_list.size() - 1; i >= 0; i--) {
 					bool is_last = i == (int)sticky_list.size() - 1;
 					TreeItem *item = sticky_list[i];
@@ -5739,26 +5739,26 @@ void Tree::_notification(int p_what) {
 					rendering_server->canvas_item_set_custom_rect(last_sticky_ci, !is_visibility_clip_disabled(), Rect2(0, last_ofs.y + draw_ofs.y, get_size().x, sticky_stack_end - last_ofs.y));
 					int grow_top = -sticky_stack_end;
 					if (!show_column_titles) {
-						grow_top -= content_rect.position.y;
+						grow_top = static_cast<int>(grow_top - content_rect.position.y);
 					}
-					rendering_server->canvas_item_set_custom_rect(content_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, grow_top));
-					rendering_server->canvas_item_set_custom_rect(stylebox_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, grow_top));
-					rendering_server->canvas_item_set_custom_rect(custom_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, grow_top));
+					rendering_server->canvas_item_set_custom_rect(content_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, static_cast<real_t>(grow_top)));
+					rendering_server->canvas_item_set_custom_rect(stylebox_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, static_cast<real_t>(grow_top)));
+					rendering_server->canvas_item_set_custom_rect(custom_ci, !is_visibility_clip_disabled(), main_clip_rect.grow_side(SIDE_TOP, static_cast<real_t>(grow_top)));
 					rendering_server->canvas_item_set_custom_rect(header_ci, !is_visibility_clip_disabled(), header_clip_rect.grow_side(SIDE_BOTTOM, last_ofs.y + content_rect.position.y));
 				}
 			}
 
 			if (scroll_hint_mode != SCROLL_HINT_MODE_DISABLED) {
 				Size2 size = get_size();
-				float v_scroll_value = v_scroll->get_value();
+				float v_scroll_value = static_cast<float>(v_scroll->get_value());
 				bool v_scroll_below_max = v_scroll_value < (get_internal_min_size().height - (content_rect.get_size().height - _get_title_button_height()) - 1);
 				if (v_scroll_value > 1 || v_scroll_below_max) {
 					int hint_height = theme_cache.scroll_hint->get_height();
 					if ((scroll_hint_mode == SCROLL_HINT_MODE_BOTH || scroll_hint_mode == SCROLL_HINT_MODE_TOP) && v_scroll_value > 1) {
-						draw_texture_rect(theme_cache.scroll_hint, Rect2(0, sticky_stack_end > 0 ? sticky_stack_end + draw_ofs.y : 0, size.width, hint_height), tile_scroll_hint, theme_cache.scroll_hint_color);
+						draw_texture_rect(theme_cache.scroll_hint, Rect2(0, sticky_stack_end > 0 ? sticky_stack_end + draw_ofs.y : 0, size.width, static_cast<real_t>(hint_height)), tile_scroll_hint, theme_cache.scroll_hint_color);
 					}
 					if ((scroll_hint_mode == SCROLL_HINT_MODE_BOTH || scroll_hint_mode == SCROLL_HINT_MODE_BOTTOM) && v_scroll_below_max) {
-						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(0, size.height - hint_height), Size2(size.width, -hint_height)), tile_scroll_hint, theme_cache.scroll_hint_color);
+						draw_texture_rect(theme_cache.scroll_hint, Rect2(Point2(0, size.height - hint_height), Size2(size.width, static_cast<real_t>(-hint_height))), tile_scroll_hint, theme_cache.scroll_hint_color);
 					}
 				}
 			}
@@ -5806,7 +5806,7 @@ void Tree::set_self_modulate(const Color &p_self_modulate) {
 }
 
 void Tree::_update_all() {
-	cache.font_height = theme_cache.font->get_height(theme_cache.font_size);
+	cache.font_height = static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
 	for (int i = 0; i < columns.size(); i++) {
 		update_column(i);
 	}
@@ -5816,7 +5816,7 @@ void Tree::_update_all() {
 }
 
 Size2 Tree::get_minimum_size() const {
-	Vector2 min_size = Vector2(0, _get_title_button_height());
+	Vector2 min_size = Vector2(0, static_cast<real_t>(_get_title_button_height()));
 
 	if (theme_cache.panel_style.is_valid()) {
 		min_size += theme_cache.panel_style->get_minimum_size();
@@ -6190,7 +6190,7 @@ int Tree::get_column_minimum_width(int p_column) const {
 		// Check if the visible title of the column is wider.
 		if (show_column_titles) {
 			const float padding = theme_cache.title_button->get_margin(SIDE_LEFT) + theme_cache.title_button->get_margin(SIDE_RIGHT);
-			min_width = MAX(theme_cache.font->get_string_size(columns[p_column].xl_title, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + padding, min_width);
+			min_width = static_cast<int>(MAX(theme_cache.font->get_string_size(columns[p_column].xl_title, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.font_size).width + padding, min_width));
 		}
 
 		if (root && !columns[p_column].clip_content) {
@@ -6222,7 +6222,7 @@ int Tree::get_column_minimum_width(int p_column) const {
 				item_size.width += indent;
 
 				// Check if the item is wider.
-				min_width = MAX(min_width, item_size.width);
+				min_width = static_cast<int>(MAX(min_width, item_size.width));
 			}
 		}
 
@@ -6239,7 +6239,7 @@ int Tree::get_column_width(int p_column) const {
 	int column_width = get_column_minimum_width(p_column);
 
 	if (columns[p_column].expand) {
-		int expand_area = _get_content_rect().size.width;
+		int expand_area = static_cast<int>(_get_content_rect().size.width);
 		int expanding_total = 0;
 
 		for (int i = 0; i < columns.size(); i++) {
@@ -6308,7 +6308,7 @@ void Tree::set_columns(int p_columns) {
 }
 
 int Tree::get_columns() const {
-	return columns.size();
+	return static_cast<int>(columns.size());
 }
 
 void Tree::_scroll_moved(float) {
@@ -6385,7 +6385,7 @@ void Tree::ensure_cursor_is_visible() {
 		bool selected_is_sticky = false;
 		for (TreeItem *item : sticky_list) {
 			if (selected_item == item) {
-				y_offset -= item->sticky_offset.y;
+				y_offset = static_cast<int>(y_offset - item->sticky_offset.y);
 				selected_is_sticky = true;
 				break;
 			}
@@ -6396,7 +6396,7 @@ void Tree::ensure_cursor_is_visible() {
 		}
 
 		const int cell_h = compute_item_height(selected_item) + theme_cache.v_separation;
-		int screen_h = area_size.height - tbh - sticky_stack_end;
+		int screen_h = static_cast<int>(area_size.height - tbh - sticky_stack_end);
 
 		if (cell_h > screen_h) { // Screen size is too small, maybe it was not resized yet.
 			delta_v = y_offset - v_scroll->get_value();
@@ -6419,7 +6419,7 @@ void Tree::ensure_cursor_is_visible() {
 		}
 
 		const int cell_w = get_column_width(selected_col);
-		const int screen_w = area_size.width;
+		const int screen_w = static_cast<int>(area_size.width);
 
 		if (cell_w > screen_w) {
 			delta_h = x_offset - h_scroll->get_value();
@@ -6438,11 +6438,11 @@ void Tree::ensure_cursor_is_visible() {
 	// Move focus_rect.
 	if (select_mode == SELECT_ROW) {
 		Rect2 r = selected_item->cells[selected_col].focus_rect;
-		r.position -= Vector2(delta_h, delta_v);
+		r.position -= Vector2(static_cast<real_t>(delta_h), static_cast<real_t>(delta_v));
 		selected_item->cells.write[selected_col].focus_rect = r;
 	} else {
 		Rect2 r = selected_item->focus_rect;
-		r.position -= Vector2(delta_h, delta_v);
+		r.position -= Vector2(static_cast<real_t>(delta_h), static_cast<real_t>(delta_v));
 		selected_item->focus_rect = r;
 	}
 
@@ -6468,7 +6468,7 @@ Rect2 Tree::get_item_rect(TreeItem *p_item, int p_column, int p_button) const {
 	int height = compute_item_height(p_item) + theme_cache.v_separation;
 	Rect2 r;
 	r.position.y = ofs - theme_cache.offset.y + theme_cache.panel_style->get_offset().y;
-	r.size.height = height;
+	r.size.height = static_cast<real_t>(height);
 	bool rtl = is_layout_rtl();
 	const Rect2 content_rect = _get_content_rect();
 
@@ -6481,7 +6481,7 @@ Rect2 Tree::get_item_rect(TreeItem *p_item, int p_column, int p_button) const {
 			accum += get_column_width(i);
 		}
 		r.position.x = (rtl) ? get_size().x - (accum - theme_cache.offset.x) - get_column_width(p_column) - theme_cache.panel_style->get_margin(SIDE_LEFT) : accum - theme_cache.offset.x + theme_cache.panel_style->get_margin(SIDE_LEFT);
-		r.size.x = get_column_width(p_column);
+		r.size.x = static_cast<real_t>(get_column_width(p_column));
 		if (p_button != -1) {
 			// RTL direction support for button rect is different due to buttons not
 			// having same behavior as they do in LTR when tree is scrolled.
@@ -6490,12 +6490,12 @@ Rect2 Tree::get_item_rect(TreeItem *p_item, int p_column, int p_button) const {
 
 			// Compute total width of buttons block including spacings.
 			int buttons_width = 0;
-			for (int j = c.buttons.size() - 1; j >= 0; j--) {
+			for (int j = static_cast<int>(c.buttons.size()) - 1; j >= 0; j--) {
 				Ref<Texture2D> b = c.buttons[j].texture;
 				Size2 size = b->get_size() + theme_cache.button_pressed->get_minimum_size();
-				buttons_width += size.width + theme_cache.button_margin;
+				buttons_width = static_cast<int>(buttons_width + (size.width + theme_cache.button_margin));
 			}
-			for (int j = c.buttons.size() - 1; j >= 0; j--) {
+			for (int j = static_cast<int>(c.buttons.size()) - 1; j >= 0; j--) {
 				Ref<Texture2D> b = c.buttons[j].texture;
 				Size2 size = b->get_size() + theme_cache.button_pressed->get_minimum_size();
 				ofst.x -= size.x + theme_cache.button_margin;
@@ -6627,10 +6627,10 @@ String Tree::get_column_title_language(int p_column) const {
 Point2 Tree::get_scroll() const {
 	Point2 ofs;
 	if (h_scroll->is_visible_in_tree()) {
-		ofs.x = h_scroll->get_value();
+		ofs.x = static_cast<real_t>(h_scroll->get_value());
 	}
 	if (v_scroll->is_visible_in_tree()) {
-		ofs.y = v_scroll->get_value();
+		ofs.y = static_cast<real_t>(v_scroll->get_value());
 	}
 	return ofs;
 }
@@ -6649,7 +6649,7 @@ void Tree::scroll_to_item(TreeItem *p_item, bool p_center_on_item) {
 		y_offset -= title_button_height;
 
 		const int cell_h = compute_item_height(p_item) + theme_cache.v_separation;
-		int screen_h = area_size.height - title_button_height;
+		int screen_h = static_cast<int>(area_size.height - title_button_height);
 
 		if (p_center_on_item) {
 			// This makes sure that centering the offset doesn't overflow.
@@ -6835,7 +6835,7 @@ TreeItem *Tree::_find_item_at_pos(TreeItem *p_item, const Point2 &p_pos, int &r_
 		Point2 relative_pos = p_pos - theme_cache.offset;
 		for (TreeItem *item : sticky_list) {
 			if (item && relative_pos.y >= item->sticky_offset.y && relative_pos.y < item->sticky_offset.y + item->cached_label_height) {
-				item = _find_item_at_pos(item, relative_pos - Point2(0, item->cached_start), r_column, r_height, r_section, false);
+				item = _find_item_at_pos(item, relative_pos - Point2(0, static_cast<real_t>(item->cached_start)), r_column, r_height, r_section, false);
 				return item;
 			}
 		}
@@ -6845,7 +6845,7 @@ TreeItem *Tree::_find_item_at_pos(TreeItem *p_item, const Point2 &p_pos, int &r_
 
 	// Calculate target parent based on horizontal mouse position.
 	int indent_width = theme_cache.item_margin;
-	int target_depth = MAX(0, (p_pos.x / indent_width) + 1); // +1 to overlap with relationship lines.
+	int target_depth = static_cast<int>(MAX(0, (p_pos.x / indent_width) + 1)); // +1 to overlap with relationship lines.
 	int current_item_depth = 0;
 	for (TreeItem *depth_parent = p_item->get_parent(); depth_parent; depth_parent = depth_parent->get_parent()) {
 		if (depth_parent == root && hide_root) {
@@ -7043,7 +7043,7 @@ void Tree::_find_button_at_pos(const Point2 &p_pos, TreeItem *&r_item, int &r_co
 
 	float limit_height = limit.height;
 	if (v_scroll->is_visible()) {
-		limit_height += v_scroll->get_value();
+		limit_height = static_cast<float>(limit_height + v_scroll->get_value());
 	}
 	if (pos.x > limit.width || pos.y > limit_height) {
 		return; // Inside the scroll area.
@@ -7065,7 +7065,7 @@ void Tree::_find_button_at_pos(const Point2 &p_pos, TreeItem *&r_item, int &r_co
 	}
 
 	// Search the button index.
-	FindColumnButtonResult result = _find_column_and_button_at_pos(pos.x, it, 0, limit.width);
+	FindColumnButtonResult result = _find_column_and_button_at_pos(static_cast<int>(pos.x), it, 0, static_cast<int>(limit.width));
 	r_index = result.button_index;
 }
 
@@ -7117,9 +7117,9 @@ Tree::FindColumnButtonResult Tree::_find_column_and_button_at_pos(int p_x, const
 
 		if (!cache.rtl && !p_item->cells[col].buttons.is_empty()) {
 			int button_w = 0;
-			for (int j = p_item->cells[col].buttons.size() - 1; j >= 0; j--) {
+			for (int j = static_cast<int>(p_item->cells[col].buttons.size()) - 1; j >= 0; j--) {
 				const Ref<Texture2D> &b = p_item->cells[col].buttons[j].texture;
-				button_w += b->get_size().width + theme_cache.button_pressed->get_minimum_size().width + theme_cache.button_margin;
+				button_w = static_cast<int>(button_w + (b->get_size().width + theme_cache.button_pressed->get_minimum_size().width + theme_cache.button_margin));
 			}
 
 			col_width = MAX(button_w, MIN(limit_w, col_width));
@@ -7130,9 +7130,9 @@ Tree::FindColumnButtonResult Tree::_find_column_and_button_at_pos(int p_x, const
 		// and the other half to the right button.
 		const int offset_button_width = theme_cache.button_margin / 2;
 		const TreeItem::Cell &c = p_item->cells[col];
-		for (int j = c.buttons.size() - 1; j >= 0; j--) {
+		for (int j = static_cast<int>(c.buttons.size()) - 1; j >= 0; j--) {
 			const Ref<Texture2D> &b = c.buttons[j].texture;
-			int w = b->get_size().width + theme_cache.button_pressed->get_minimum_size().width;
+			int w = static_cast<int>(b->get_size().width + theme_cache.button_pressed->get_minimum_size().width);
 
 			if (x >= col_width - w - offset_button_width - 1) {
 				result.button_index = j;
@@ -7168,10 +7168,10 @@ int Tree::get_column_at_position(const Point2 &p_pos) const {
 	}
 
 	if (h_scroll->is_visible_in_tree()) {
-		pos.x += h_scroll->get_value();
+		pos.x = static_cast<real_t>(pos.x + h_scroll->get_value());
 	}
 	if (v_scroll->is_visible_in_tree()) {
-		pos.y += v_scroll->get_value();
+		pos.y = static_cast<real_t>(pos.y + v_scroll->get_value());
 	}
 
 	int col, h, section;
@@ -7200,10 +7200,10 @@ int Tree::get_drop_section_at_position(const Point2 &p_pos) const {
 	}
 
 	if (h_scroll->is_visible_in_tree()) {
-		pos.x += h_scroll->get_value();
+		pos.x = static_cast<real_t>(pos.x + h_scroll->get_value());
 	}
 	if (v_scroll->is_visible_in_tree()) {
-		pos.y += v_scroll->get_value();
+		pos.y = static_cast<real_t>(pos.y + v_scroll->get_value());
 	}
 
 	int col, h, section;
@@ -7265,10 +7265,10 @@ TreeItem *Tree::get_item_at_position(const Point2 &p_pos) const {
 	}
 
 	if (h_scroll->is_visible_in_tree()) {
-		pos.x += h_scroll->get_value();
+		pos.x = static_cast<real_t>(pos.x + h_scroll->get_value());
 	}
 	if (v_scroll->is_visible_in_tree()) {
-		pos.y += v_scroll->get_value();
+		pos.y = static_cast<real_t>(pos.y + v_scroll->get_value());
 	}
 
 	int col, h, section;
@@ -7321,7 +7321,7 @@ String Tree::get_tooltip(const Point2 &p_pos) const {
 		}
 		pos_x -= theme_cache.panel_style->get_offset().x;
 		if (h_scroll->is_visible_in_tree()) {
-			pos_x += h_scroll->get_value();
+			pos_x = static_cast<real_t>(pos_x + h_scroll->get_value());
 		}
 
 		// Walk forwards until we know which column we're in.
