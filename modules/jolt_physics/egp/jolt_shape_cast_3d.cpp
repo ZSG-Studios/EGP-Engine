@@ -49,7 +49,10 @@ constexpr int CAST_CANDIDATE_BATCH = 64;
 // How far past where a cast stops the overlapping objects are looked for, in world units.
 constexpr real_t CAST_PROBE_DISTANCE = real_t(0.001);
 
-// Orders candidates by RID, so equal stops resolve the same way on every run, whatever order the queries list them in.
+// Orders candidates by RID, so of equal stops the earliest-created object wins, whatever order the queries list them
+// in. RIDs come from one counter shared by every RID owner: a restore keeps them, but an object freed and created
+// again (a respawn while resimulating, or peers that create objects in another order) gets a newer RID and can win
+// ties differently, and the order inverts if the counter wraps after about 2^31 RIDs.
 struct CandidateRidLess {
 	_FORCE_INLINE_ bool operator()(const PS3DT::ShapeResult &p_a, const PS3DT::ShapeResult &p_b) const { return p_a.rid < p_b.rid; }
 };
@@ -67,8 +70,8 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::Sha
 	// others it touches there. The distance is fixed, not a fraction of the motion, so that a long cast is not already
 	// past a thin object. Each candidate is cast against with the others excluded, and the one reached first is the hit.
 	// (A plain rest_info where the cast stopped may report one of the others, out of distance order.) Stops closer together
-	// than the cast's resolution count as equal, and of those the candidate with the lowest RID is the hit. The cost is
-	// one cast per object overlapping where the cast stops.
+	// than the cast's resolution count as equal, and of those the earliest-created object (lowest RID) is the hit.
+	// The cost is one cast per object overlapping where the cast stops.
 	PS3DT::ShapeParameters past_stop = p_parameters;
 	const real_t motion_length = p_parameters.motion.length();
 	const real_t probe = motion_length > real_t(0.0) ? MIN(closest_unsafe + CAST_PROBE_DISTANCE / motion_length, real_t(1.0)) : closest_unsafe;
