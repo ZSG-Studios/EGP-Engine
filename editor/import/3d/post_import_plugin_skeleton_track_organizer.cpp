@@ -43,7 +43,7 @@ void PostImportPluginSkeletonTrackOrganizer::get_internal_import_options(Interna
 	}
 }
 
-void PostImportPluginSkeletonTrackOrganizer::internal_process(InternalImportCategory p_category, Node *p_base_scene, Node *p_node, Ref<Resource> p_resource, const Dictionary &p_options) {
+void PostImportPluginSkeletonTrackOrganizer::internal_process(InternalImportCategory p_category, Node *p_base_scene, Node *p_node, Ref<Resource>, const Dictionary &p_options) {
 	if (p_category == INTERNAL_IMPORT_CATEGORY_SKELETON_3D_NODE) {
 		// Prepare objects.
 		Object *map = p_options["retarget/bone_map"].get_validated_object();

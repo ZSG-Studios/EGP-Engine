@@ -53,7 +53,7 @@ String ResourceImporterImage::get_resource_type() const {
 	return "Image";
 }
 
-bool ResourceImporterImage::get_option_visibility(const String &p_path, const String &p_option, const HashMap<StringName, Variant> &p_options) const {
+bool ResourceImporterImage::get_option_visibility(const String &, const String &, const HashMap<StringName, Variant> &) const {
 	return true;
 }
 
@@ -61,14 +61,14 @@ int ResourceImporterImage::get_preset_count() const {
 	return 0;
 }
 
-String ResourceImporterImage::get_preset_name(int p_idx) const {
+String ResourceImporterImage::get_preset_name(int) const {
 	return String();
 }
 
-void ResourceImporterImage::get_import_options(const String &p_path, List<ImportOption> *r_options, int p_preset) const {
+void ResourceImporterImage::get_import_options(const String &, List<ImportOption> *, int) const {
 }
 
-Error ResourceImporterImage::import(ResourceUID::ID p_source_id, const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *r_platform_variants, List<String> *r_gen_files, Variant *r_metadata) {
+Error ResourceImporterImage::import(ResourceUID::ID, const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &, List<String> *, List<String> *, Variant *) {
 	Ref<FileAccess> f = FileAccess::open(p_source_file, FileAccess::READ);
 
 	ERR_FAIL_COND_V_MSG(f.is_null(), ERR_CANT_OPEN, "Cannot open file from path '" + p_source_file + "'.");

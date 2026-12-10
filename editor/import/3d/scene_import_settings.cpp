@@ -1441,7 +1441,7 @@ void SceneImportSettingsDialog::_save_path_changed(const String &p_path) {
 	}
 }
 
-void SceneImportSettingsDialog::_browse_save_callback(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void SceneImportSettingsDialog::_browse_save_callback(Object *p_item, int, int, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}

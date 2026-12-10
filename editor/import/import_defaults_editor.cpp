@@ -162,7 +162,7 @@ void ImportDefaultsEditor::_update_importer() {
 	inspector->edit(settings);
 }
 
-void ImportDefaultsEditor::_importer_selected(int p_index) {
+void ImportDefaultsEditor::_importer_selected(int) {
 	_update_importer();
 }
 

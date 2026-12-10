@@ -236,7 +236,7 @@ void DynamicFontImportSettingsDialog::_variation_selected() {
 	}
 }
 
-void DynamicFontImportSettingsDialog::_variation_remove(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void DynamicFontImportSettingsDialog::_variation_remove(Object *p_item, int, int, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -267,7 +267,7 @@ void DynamicFontImportSettingsDialog::_variation_remove(Object *p_item, int p_co
 	}
 }
 
-void DynamicFontImportSettingsDialog::_variation_changed(const String &p_edited_property) {
+void DynamicFontImportSettingsDialog::_variation_changed(const String &) {
 	_variations_validate();
 }
 
