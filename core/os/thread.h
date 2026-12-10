@@ -91,14 +91,10 @@ public:
 		void (*term)() = nullptr;
 	};
 
-#if defined(__cpp_lib_hardware_interference_size) && !defined(ANDROID_ENABLED) // This would be OK with NDK >= 26.
-	GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Winterference-size")
-	static constexpr size_t CACHE_LINE_BYTES = std::hardware_destructive_interference_size;
-	GODOT_GCC_WARNING_POP
-#else
-	// At a negligible memory cost, we use a conservatively high value.
-	static constexpr size_t CACHE_LINE_BYTES = 128;
-#endif
+	// x86_64, the only supported architecture, has 64-byte cache lines: the value of
+	// std::hardware_destructive_interference_size with both GCC and MSVC there. A fixed value keeps
+	// the layout the same for every compiler and version (GCC's -Winterference-size caveat).
+	static constexpr size_t CACHE_LINE_BYTES = 64;
 
 private:
 	friend class Main;
