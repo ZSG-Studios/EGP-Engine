@@ -349,7 +349,7 @@ RTC_NAMESPACE_BEGIN
       BVH* bvh = new BVH((Device*)device);
       return (RTCBVH) bvh->refInc();
       RTC_CATCH_END((Device*)device);
-      return nullptr;
+      RTC_CATCH_RETURN(nullptr);
     }
 
     RTC_API void* rtcBuildBVH(const RTCBuildArguments* arguments)
@@ -372,15 +372,16 @@ RTC_NAMESPACE_BEGIN
       bvh->allocator.reset();
 
       /* switch between different builders based on quality level */
+      void* root = nullptr;
       if (arguments->buildQuality == RTC_BUILD_QUALITY_LOW)
-        return rtcBuildBVHMorton(arguments);
+        root = rtcBuildBVHMorton(arguments);
       else if (arguments->buildQuality == RTC_BUILD_QUALITY_MEDIUM)
-        return rtcBuildBVHBinnedSAH(arguments);
+        root = rtcBuildBVHBinnedSAH(arguments);
       else if (arguments->buildQuality == RTC_BUILD_QUALITY_HIGH) {
         if (arguments->splitPrimitive == nullptr || arguments->primitiveArrayCapacity <= arguments->primitiveCount)
-          return rtcBuildBVHBinnedSAH(arguments);
+          root = rtcBuildBVHBinnedSAH(arguments);
         else
-          return rtcBuildBVHSpatialSAH(arguments);
+          root = rtcBuildBVHSpatialSAH(arguments);
       }
       else
         throw_RTCError(RTC_ERROR_INVALID_OPERATION,"invalid build quality");
@@ -391,9 +392,10 @@ RTC_NAMESPACE_BEGIN
         bvh->morton_src.clear();
         bvh->morton_tmp.clear();
       }
+      return root;
 
       RTC_CATCH_END(bvh->device);
-      return nullptr;
+      RTC_CATCH_RETURN(nullptr);
     }
 
     RTC_API void* rtcThreadLocalAlloc(RTCThreadLocalAllocator localAllocator, size_t bytes, size_t align)
@@ -403,7 +405,7 @@ RTC_NAMESPACE_BEGIN
       RTC_TRACE(rtcThreadLocalAlloc);
       return alloc->malloc0(bytes,align);
       RTC_CATCH_END(alloc->alloc->getDevice());
-      return nullptr;
+      RTC_CATCH_RETURN(nullptr);
     }
 
     RTC_API void rtcMakeStaticBVH(RTCBVH hbvh)

@@ -41,13 +41,13 @@ namespace embree
 
     /* Construction from vertices and IDs */
     __forceinline LineMi(const vuint<M>& v0_, unsigned short leftExists_, unsigned short rightExists_, const vuint<M>& geomIDs, const vuint<M>& primIDs_, Geometry::GType gtype_)
-      : gtype((unsigned char)gtype_), m((unsigned char)popcnt(vuint<M>(primIDs_) != vuint<M>(-1))), sharedGeomID(geomIDs[0]), leftExists (leftExists_), rightExists(rightExists_), v0(v0_), primIDs(primIDs_)
+      : gtype((unsigned char)gtype_), m((unsigned char)popcnt(vuint<M>(primIDs_) != vuint<M>(~0u))), sharedGeomID(geomIDs[0]), leftExists (leftExists_), rightExists(rightExists_), v0(v0_), primIDs(primIDs_)
     {
       assert(all(vuint<M>(geomID()) == geomIDs));
     }
 
     /* Returns a mask that tells which line segments are valid */
-    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(~0u); }
 
     /* Returns if the specified line segment is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return primIDs[i] != -1; }
@@ -192,7 +192,7 @@ namespace embree
           assert(i);
           if (i>0) {
             geomID[i] = geomID[i-1];
-            primID[i] = -1;
+            primID[i] = ~0u;
             v0_[i] = v0_[i-1];
           }
         }

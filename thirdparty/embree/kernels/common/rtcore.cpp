@@ -27,7 +27,7 @@ RTC_NAMESPACE_BEGIN;
     Device* device = new Device(config);
     return (RTCDevice) device->refInc();
     RTC_CATCH_END(nullptr);
-    return (RTCDevice) nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
 #if defined(EMBREE_SYCL_SUPPORT)
@@ -41,7 +41,7 @@ RTC_NAMESPACE_BEGIN;
     DeviceGPU* device = new DeviceGPU(sycl_context,config);
     return (RTCDevice) device->refInc();
     RTC_CATCH_END(nullptr);
-    return (RTCDevice) nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API bool rtcIsSYCLDeviceSupported(const sycl::device device)
@@ -92,7 +92,7 @@ RTC_NAMESPACE_BEGIN;
     RTC_ENTER_DEVICE(hscene);
     return scene->commit(false, queue);
     RTC_CATCH_END2(scene);
-    return sycl::event();
+    RTC_CATCH_RETURN(sycl::event());
   }
 
   RTC_API_CPP sycl::event rtcCommitBufferWithQueue(RTCBuffer hbuffer, sycl::queue queue) {
@@ -103,7 +103,7 @@ RTC_NAMESPACE_BEGIN;
     RTC_ENTER_DEVICE(hbuffer);
     return buffer->commit(queue);
     RTC_CATCH_END2(buffer);
-    return sycl::event();
+    RTC_CATCH_RETURN(sycl::event());
   }
 
 #endif
@@ -139,7 +139,7 @@ RTC_NAMESPACE_BEGIN;
     Lock<MutexSys> lock(g_mutex);
     return device->getProperty(prop);
     RTC_CATCH_END(device);
-    return 0;
+    RTC_CATCH_RETURN(0);
   }
 
   RTC_API void rtcSetDeviceProperty(RTCDevice hdevice, const RTCDeviceProperty prop, ssize_t val)
@@ -162,7 +162,7 @@ RTC_NAMESPACE_BEGIN;
     if (device == nullptr) return Device::getThreadErrorCode();
     else                   return device->getDeviceErrorCode();
     RTC_CATCH_END(device);
-    return RTC_ERROR_UNKNOWN;
+    RTC_CATCH_RETURN(RTC_ERROR_UNKNOWN);
   }
 
   RTC_API const char* rtcGetDeviceLastErrorMessage(RTCDevice hdevice)
@@ -173,7 +173,7 @@ RTC_NAMESPACE_BEGIN;
     if (device == nullptr) return Device::getThreadLastErrorMessage();
     else                   return device->getDeviceLastErrorMessage();
     RTC_CATCH_END(device);
-    return "";
+    RTC_CATCH_RETURN("");
   }
 
   RTC_API void rtcSetDeviceErrorFunction(RTCDevice hdevice, RTCErrorFunction error, void* userPtr)
@@ -204,7 +204,7 @@ RTC_NAMESPACE_BEGIN;
     Buffer* buffer = new Buffer((Device*)hdevice, byteSize, nullptr);
     return (RTCBuffer)buffer->refInc();
     RTC_CATCH_END((Device*)hdevice);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCBuffer rtcNewBufferHostDevice(RTCDevice hdevice, size_t byteSize)
@@ -216,7 +216,7 @@ RTC_NAMESPACE_BEGIN;
     Buffer* buffer = new Buffer((Device*)hdevice, byteSize, nullptr, nullptr);
     return (RTCBuffer)buffer->refInc();
     RTC_CATCH_END((Device*)hdevice);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCBuffer rtcNewSharedBuffer(RTCDevice hdevice, void* ptr, size_t byteSize)
@@ -228,7 +228,7 @@ RTC_NAMESPACE_BEGIN;
     Buffer* buffer = new Buffer((Device*)hdevice, byteSize, ptr);
     return (RTCBuffer)buffer->refInc();
     RTC_CATCH_END((Device*)hdevice);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCBuffer rtcNewSharedBufferHostDevice(RTCDevice hdevice, void* ptr, size_t byteSize)
@@ -240,7 +240,7 @@ RTC_NAMESPACE_BEGIN;
     Buffer* buffer = new Buffer((Device*)hdevice, byteSize, ptr, nullptr);
     return (RTCBuffer)buffer->refInc();
     RTC_CATCH_END((Device*)hdevice);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void* rtcGetBufferDataDevice(RTCBuffer hbuffer)
@@ -252,7 +252,7 @@ RTC_NAMESPACE_BEGIN;
     RTC_ENTER_DEVICE(hbuffer);
     return buffer->dataDevice();
     RTC_CATCH_END2(buffer);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void* rtcGetBufferData(RTCBuffer hbuffer)
@@ -264,7 +264,7 @@ RTC_NAMESPACE_BEGIN;
     RTC_ENTER_DEVICE(hbuffer);
     return buffer->data();
     RTC_CATCH_END2(buffer);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void rtcRetainBuffer(RTCBuffer hbuffer)
@@ -308,7 +308,7 @@ RTC_NAMESPACE_BEGIN;
     Scene* scene = new Scene((Device*)hdevice);
     return (RTCScene) scene->refInc();
     RTC_CATCH_END((Device*)hdevice);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCDevice rtcGetSceneDevice(RTCScene hscene)
@@ -319,7 +319,7 @@ RTC_NAMESPACE_BEGIN;
     RTC_VERIFY_HANDLE(hscene);
     return (RTCDevice)scene->device->refInc(); // user will own one additional device reference
     RTC_CATCH_END2(scene);
-    return (RTCDevice)nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCTraversable rtcGetSceneTraversable(RTCScene hscene)
@@ -333,7 +333,7 @@ RTC_NAMESPACE_BEGIN;
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"Traversable is NULL. The scene has to be committed first.");
     return traversable;
     RTC_CATCH_END2(scene);
-    return (RTCTraversable)nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void rtcSetSceneProgressMonitorFunction(RTCScene hscene, RTCProgressMonitorFunction progress, void* ptr) 
@@ -383,7 +383,7 @@ RTC_NAMESPACE_BEGIN;
     //RTC_ENTER_DEVICE(hscene);
     return scene->getSceneFlags();
     RTC_CATCH_END2(scene);
-    return RTC_SCENE_FLAG_NONE;
+    RTC_CATCH_RETURN(RTC_SCENE_FLAG_NONE);
   }
 
   RTC_API_EXTERN_C bool prefetchUSMSharedOnGPU(RTCScene scene);
@@ -608,7 +608,6 @@ RTC_NAMESPACE_BEGIN;
 
     bool changed = false;
     PointQuery16* query16 = (PointQuery16*)query;
-    PointQuery query1; 
     for (size_t i=0; i<16; i++) {
       if (!valid[i]) continue;
       PointQuery query1_; query16->get(i,query1_);
@@ -1744,7 +1743,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     }
     
     RTC_CATCH_END(device);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void rtcSetGeometryUserPrimitiveCount(RTCGeometry hgeometry, unsigned int userPrimitiveCount)
@@ -1965,7 +1964,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     geometry->setBuffer(type, slot, format, buffer, 0, byteStride, (unsigned int)itemCount);
     return buffer->data();
     RTC_CATCH_END2(geometry);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void rtcSetNewGeometryBufferHostDevice(RTCGeometry hgeometry, RTCBufferType bufferType, unsigned int slot, RTCFormat format, size_t byteStride, size_t itemCount, void** ptr, void** dptr)
@@ -2018,7 +2017,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     RTC_ENTER_DEVICE(hgeometry);
     return geometry->getBufferData(type, slot, BufferDataPointerType::HOST);
     RTC_CATCH_END2(geometry);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void* rtcGetGeometryBufferDataDevice(RTCGeometry hgeometry, RTCBufferType type, unsigned int slot)
@@ -2030,7 +2029,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     RTC_ENTER_DEVICE(hgeometry);
     return geometry->getBufferData(type, slot, BufferDataPointerType::DEVICE);
     RTC_CATCH_END2(geometry);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
   
   RTC_API void rtcEnableGeometry (RTCGeometry hgeometry) 
@@ -2097,7 +2096,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons !
     return geometry->getUserData();
     RTC_CATCH_END2(geometry);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void* rtcGetGeometryUserDataFromScene (RTCScene hscene, unsigned int geomID)
@@ -2112,7 +2111,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hscene); // do not enable for performance reasons
     return scene->get(geomID)->getUserData();
     RTC_CATCH_END2(scene);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API void* rtcGetGeometryUserDataFromTraversable (RTCTraversable htraversable, unsigned int geomID)
@@ -2172,7 +2171,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons
     return geometry->getFirstHalfEdge(faceID);
     RTC_CATCH_END2(geometry);
-    return -1;
+    RTC_CATCH_RETURN(~0u);
   }
 
   RTC_API unsigned int rtcGetGeometryFace(RTCGeometry hgeometry, unsigned int edgeID)
@@ -2183,7 +2182,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons
     return geometry->getFace(edgeID);
     RTC_CATCH_END2(geometry);
-    return -1;
+    RTC_CATCH_RETURN(~0u);
   }
 
   RTC_API unsigned int rtcGetGeometryNextHalfEdge(RTCGeometry hgeometry, unsigned int edgeID)
@@ -2194,7 +2193,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons
     return geometry->getNextHalfEdge(edgeID);
     RTC_CATCH_END2(geometry);
-    return -1;
+    RTC_CATCH_RETURN(~0u);
   }
 
   RTC_API unsigned int rtcGetGeometryPreviousHalfEdge(RTCGeometry hgeometry, unsigned int edgeID)
@@ -2205,7 +2204,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons
     return geometry->getPreviousHalfEdge(edgeID);
     RTC_CATCH_END2(geometry);
-    return -1;
+    RTC_CATCH_RETURN(~0u);
   }
 
   RTC_API unsigned int rtcGetGeometryOppositeHalfEdge(RTCGeometry hgeometry, unsigned int topologyID, unsigned int edgeID)
@@ -2216,7 +2215,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hgeometry); // do not enable for performance reasons
     return geometry->getOppositeHalfEdge(topologyID,edgeID);
     RTC_CATCH_END2(geometry);
-    return -1;
+    RTC_CATCH_RETURN(~0u);
   }
 
   RTC_API void rtcSetGeometryOccludedFunction (RTCGeometry hgeometry, RTCOccludedFunctionN occluded) 
@@ -2313,7 +2312,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
       throw_RTCError(RTC_ERROR_INVALID_ARGUMENT,"inputs are from different devices");
     return scene->bind(RTC_INVALID_GEOMETRY_ID,geometry);
     RTC_CATCH_END2(scene);
-    return -1;
+    RTC_CATCH_RETURN(RTC_INVALID_GEOMETRY_ID);
   }
 
   RTC_API void rtcAttachGeometryByID (RTCScene hscene, RTCGeometry hgeometry, unsigned int geomID)
@@ -2378,7 +2377,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     //RTC_ENTER_DEVICE(hscene); // do not enable for performance reasons
     return (RTCGeometry) scene->get(geomID);
     RTC_CATCH_END2(scene);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API RTCGeometry rtcGetGeometryThreadSafe (RTCScene hscene, unsigned int geomID)
@@ -2393,7 +2392,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     Ref<Geometry> geom = scene->get_locked(geomID);
     return (RTCGeometry) geom.ptr; 
     RTC_CATCH_END2(scene);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
   RTC_API const char* rtcGetErrorString(RTCError error)
@@ -2402,7 +2401,7 @@ RTC_API void rtcSetGeometryTransform(RTCGeometry hgeometry, unsigned int timeSte
     RTC_TRACE(rtcGetErrorString);
     return Device::getErrorString(error);
     RTC_CATCH_END(nullptr);
-    return nullptr;
+    RTC_CATCH_RETURN(nullptr);
   }
 
 

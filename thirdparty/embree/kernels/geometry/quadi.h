@@ -52,7 +52,7 @@ namespace embree
 #endif
 
     /* Returns a mask that tells which quads are valid */
-    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(~0u); }
 
     /* Returns if the specified quad is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return primIDs[i] != -1; }
@@ -112,7 +112,7 @@ namespace embree
     template<typename PrimRefT>
     __forceinline void fill(const PrimRefT* prims, size_t& begin, size_t end, Scene* scene)
     {
-      vuint<M> geomID = -1, primID = -1;
+      vuint<M> geomID = ~0u, primID = ~0u;
       const PrimRefT* prim = &prims[begin];
       vuint<M> v0 = zero, v1 = zero, v2 = zero, v3 = zero;
 
@@ -135,7 +135,7 @@ namespace embree
           assert(i);
           if (likely(i > 0)) {
             geomID[i] = geomID[0]; // always valid geomIDs
-            primID[i] = -1;        // indicates invalid data
+            primID[i] = ~0u;        // indicates invalid data
             v0[i] = v0[0];
             v1[i] = v0[0];
             v2[i] = v0[0];

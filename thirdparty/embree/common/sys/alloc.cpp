@@ -160,7 +160,7 @@ namespace embree
     return true;
   }
 
-  bool os_init(bool hugepages, bool verbose) 
+  bool os_init(bool hugepages, bool) 
   {
     Lock<MutexSys> lock(os_init_mutex);
 
@@ -221,7 +221,7 @@ namespace embree
     return bytesNew;
   }
 
-  void os_free(void* ptr, size_t bytes, bool hugepages) 
+  void os_free(void* ptr, size_t bytes, bool) 
   {
     if (bytes == 0) 
       return;
@@ -230,7 +230,7 @@ namespace embree
       abort(); //throw std::bad_alloc();
   }
 
-  void os_advise(void *ptr, size_t bytes)
+  void os_advise(void *, size_t)
   {
   }
 }

@@ -46,7 +46,7 @@ namespace embree
       : v0(a0), v1(b0), v2(c0), dv0(a1-a0), dv1(b1-b0), dv2(c1-c0), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
     /* Returns a mask that tells which triangles are valid */
-    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(~0u); }
 
     /* Returns if the specified triangle is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return geomIDs[i] != -1; }
@@ -107,7 +107,7 @@ namespace embree
     /* Fill triangle from triangle list */
     __forceinline LBBox3fa fillMB(const PrimRef* prims, size_t& begin, size_t end, Scene* scene, size_t itime)
     {
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> va0 = zero, vb0 = zero, vc0 = zero;
       Vec3vf<M> va1 = zero, vb1 = zero, vc1 = zero;
 
@@ -142,7 +142,7 @@ namespace embree
     /* Fill triangle from triangle list */
     __forceinline LBBox3fa fillMB(const PrimRefMB* prims, size_t& begin, size_t end, Scene* scene, const BBox1f time_range)
     {
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> va0 = zero, vb0 = zero, vc0 = zero;
       Vec3vf<M> va1 = zero, vb1 = zero, vc1 = zero;
 

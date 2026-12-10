@@ -39,7 +39,7 @@ namespace embree
       : v0(v0_), v1(v1_), v2(v2_), v3(v3_), geomIDs(geomIDs_), primIDs(primIDs_) {}
     
     /* Returns a mask that tells which quads are valid */
-    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(~0u); }
 
     /* Returns true if the specified quad is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return geomIDs[i] != -1; }
@@ -95,7 +95,7 @@ namespace embree
     /* Fill quad from quad list */
     __forceinline void fill(const PrimRef* prims, size_t& begin, size_t end, Scene* scene)
     {
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> v0_ = zero, v1_ = zero, v2_ = zero, v3_ = zero;
       
       for (size_t i=0; i<M && begin<end; i++, begin++)
@@ -123,7 +123,7 @@ namespace embree
     __forceinline BBox3fa update(QuadMesh* mesh)
     {
       BBox3fa bounds = empty;
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> v0_ = zero, v1_ = zero, v2_ = zero;
 	
       for (size_t i=0; i<M; i++)

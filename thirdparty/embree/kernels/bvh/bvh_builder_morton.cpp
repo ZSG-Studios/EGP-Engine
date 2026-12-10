@@ -101,7 +101,7 @@ namespace embree
         /* allocate leaf node */
         Triangle4* accel = (Triangle4*) alloc.malloc1(sizeof(Triangle4),BVH::byteAlignment);
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);
-        vuint4 vgeomID = -1, vprimID = -1;
+        vuint4 vgeomID = ~0u, vprimID = ~0u;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero;
         const TriangleMesh* __restrict__ const mesh_ = this->mesh;
 
@@ -157,7 +157,7 @@ namespace embree
         /* allocate leaf node */
         Triangle4v* accel = (Triangle4v*) alloc.malloc1(sizeof(Triangle4v),BVH::byteAlignment);
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);       
-        vuint4 vgeomID = -1, vprimID = -1;
+        vuint4 vgeomID = ~0u, vprimID = ~0u;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero;
         const TriangleMesh* __restrict__ mesh_ = this->mesh;
 
@@ -213,7 +213,7 @@ namespace embree
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);
         
         vuint4 v0 = zero, v1 = zero, v2 = zero;
-        vuint4 vgeomID = -1, vprimID = -1;
+        vuint4 vgeomID = ~0u, vprimID = ~0u;
         const TriangleMesh* __restrict__ const mesh_ = this->mesh;
         
         for (size_t i=0; i<items; i++)
@@ -236,7 +236,7 @@ namespace embree
         for (size_t i=items; i<4; i++)
         {
           vgeomID[i] = vgeomID[0];
-          vprimID[i] = -1;
+          vprimID[i] = ~0u;
           v0[i] = 0;
           v1[i] = 0; 
           v2[i] = 0;
@@ -277,7 +277,7 @@ namespace embree
         Quad4v* accel = (Quad4v*) alloc.malloc1(sizeof(Quad4v),BVH::byteAlignment);
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);
         
-        vuint4 vgeomID = -1, vprimID = -1;
+        vuint4 vgeomID = ~0u, vprimID = ~0u;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero, v3 = zero;
         const QuadMesh* __restrict__ mesh_ = this->mesh;
 

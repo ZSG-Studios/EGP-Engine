@@ -153,7 +153,6 @@ namespace embree
       else if (type == BufferDataPointerType::DEVICE) return getDevicePtr();
 
       throw_RTCError(RTC_ERROR_INVALID_ARGUMENT, "invalid buffer data pointer type specified");
-      return nullptr;
     }
 
     /*! returns pointer to first element */
@@ -346,7 +345,7 @@ namespace embree
     __forceinline void checkPadding16() const
     {
       if (ptr_ofs && num)
-        volatile int MAYBE_UNUSED w = *((int*)getPtr(size()-1)+3); // FIXME: is failing hard avoidable?
+        [[maybe_unused]] volatile int w = *((int*)getPtr(size()-1)+3); // FIXME: is failing hard avoidable?
     }
 
   public:

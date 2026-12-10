@@ -47,7 +47,7 @@ namespace embree
     };
 
     HalfEdge () 
-      : vtx_index(-1), next_half_edge_ofs(0), prev_half_edge_ofs(0), opposite_half_edge_ofs(0), edge_crease_weight(0), 
+      : vtx_index(~0u), next_half_edge_ofs(0), prev_half_edge_ofs(0), opposite_half_edge_ofs(0), edge_crease_weight(0), 
       vertex_crease_weight(0), edge_level(0), patch_type(COMPLEX_PATCH), vertex_type(REGULAR_VERTEX)
     {
       static_assert(sizeof(HalfEdge) == 32, "invalid half edge size");

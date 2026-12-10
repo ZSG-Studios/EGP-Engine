@@ -41,7 +41,7 @@ namespace embree
       : v0(v0_), e1(v0_-v1), e2(v2-v0_), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
     /* Returns a mask that tells which triangles are valid */
-    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(~0u); }
 
     /* Returns true if the specified triangle is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return geomIDs[i] != -1; }
@@ -97,7 +97,7 @@ namespace embree
     /* Fill triangle from triangle list */
     __forceinline void fill(const PrimRef* prims, size_t& begin, size_t end, Scene* scene)
     {
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> v0_ = zero, v1 = zero, v2 = zero;
       
       for (size_t i=0; i<M && begin<end; i++, begin++)
@@ -123,7 +123,7 @@ namespace embree
     __forceinline BBox3fa update(TriangleMesh* mesh)
     {
       BBox3fa bounds = empty;
-      vuint<M> vgeomID = -1, vprimID = -1;
+      vuint<M> vgeomID = ~0u, vprimID = ~0u;
       Vec3vf<M> v0_ = zero, v1 = zero, v2 = zero;
 
 	  for (size_t i=0; i<M; i++)

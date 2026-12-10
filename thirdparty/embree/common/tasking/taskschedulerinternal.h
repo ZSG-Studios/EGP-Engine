@@ -65,7 +65,7 @@ namespace embree
       __forceinline void switch_state(int from, int to)
       {
 	__memory_barrier();
-        MAYBE_UNUSED bool success = state.compare_exchange_strong(from,to);
+        [[maybe_unused]] bool success = state.compare_exchange_strong(from,to);
 	assert(success);
       }
 
@@ -94,7 +94,7 @@ namespace embree
 
       /*! construction of stolen task, stealing thread will decrement initial dependency */
       __forceinline Task (TaskFunction* closure_, Task* parent_, TaskGroupContext* context_)
-        : dependencies(1), stealable(false), closure(closure_), parent(parent_), context(context_), stackPtr(-1), N(1)
+        : dependencies(1), stealable(false), closure(closure_), parent(parent_), context(context_), stackPtr(std::numeric_limits<size_t>::max()), N(1)
       {
 	switch_state(DONE,INITIALIZED);
       }

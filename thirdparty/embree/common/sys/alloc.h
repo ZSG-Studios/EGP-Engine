@@ -6,6 +6,7 @@
 #include "platform.h"
 #include <vector>
 #include <set>
+#include <limits>
 
 namespace embree
 {
@@ -169,7 +170,7 @@ namespace embree
         else
         {
           if (size_t(nextID)+1 > max_id)
-            return -1;
+            return std::numeric_limits<T>::max();
           
           return nextID++;
         }
@@ -203,7 +204,7 @@ namespace embree
       void deallocate( T id ) 
       {
         assert(id < nextID);
-        MAYBE_UNUSED auto done = IDs.insert(id).second;
+        [[maybe_unused]] auto done = IDs.insert(id).second;
         assert(done);
       }
 

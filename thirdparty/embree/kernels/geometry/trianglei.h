@@ -51,7 +51,7 @@ namespace embree
 #endif
 
     /* Returns a mask that tells which triangles are valid */
-    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(-1); }
+    __forceinline vbool<M> valid() const { return primIDs != vuint<M>(~0u); }
 
     /* Returns if the specified triangle is valid */
     __forceinline bool valid(const size_t i) const { assert(i<M); return primIDs[i] != -1; }
@@ -122,7 +122,7 @@ namespace embree
     __forceinline void fill(const PrimRefT* prims, size_t& begin, size_t end, Scene* scene)
     {
       vuint<M> v0 = zero, v1 = zero, v2 = zero;
-      vuint<M> geomID = -1, primID = -1;
+      vuint<M> geomID = ~0u, primID = ~0u;
       const PrimRefT* prim = &prims[begin];
 
       for (size_t i=0; i<M; i++)
@@ -143,7 +143,7 @@ namespace embree
           assert(i);
           if (likely(i > 0)) {
             geomID[i] = geomID[0];
-            primID[i] = -1;
+            primID[i] = ~0u;
             v0[i] = v0[0];
             v1[i] = v0[0];
             v2[i] = v0[0];

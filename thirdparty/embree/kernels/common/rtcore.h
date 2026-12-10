@@ -17,8 +17,11 @@ namespace embree
 #  define RTC_CATCH_BEGIN
 #  define RTC_CATCH_END(device)
 #  define RTC_CATCH_END2(scene)
-#  define RTC_CATCH_END2_FALSE(scene) return false;
+#  define RTC_CATCH_END2_FALSE(scene)
+#  define RTC_CATCH_RETURN(value) // value returned after a caught error: no exceptions, nothing reaches it
 #else
+
+#define RTC_CATCH_RETURN(value) return value
   
 #define RTC_CATCH_BEGIN try {
   

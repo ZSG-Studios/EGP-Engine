@@ -102,7 +102,6 @@ namespace embree
     else
     {
       throw_RTCError(RTC_ERROR_INVALID_ARGUMENT, "unknown buffer type");
-      return nullptr;
     }
   }
 

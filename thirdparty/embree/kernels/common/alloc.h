@@ -576,13 +576,13 @@ namespace embree
       Statistics (FastAllocator* alloc, AllocationType atype, bool huge_pages = false)
       : bytesUsed(0), bytesFree(0), bytesWasted(0)
       {
-        Block* usedBlocks = alloc->usedBlocks.load();
-        Block* freeBlocks = alloc->freeBlocks.load();
-        if (usedBlocks) bytesUsed += usedBlocks->getUsedBytes(atype,huge_pages);
-        if (freeBlocks) bytesFree += freeBlocks->getAllocatedBytes(atype,huge_pages);
-        if (usedBlocks) bytesFree += usedBlocks->getFreeBytes(atype,huge_pages);
-        if (freeBlocks) bytesWasted += freeBlocks->getWastedBytes(atype,huge_pages);
-        if (usedBlocks) bytesWasted += usedBlocks->getWastedBytes(atype,huge_pages);
+        Block* usedBlocks_ = alloc->usedBlocks.load();
+        Block* freeBlocks_ = alloc->freeBlocks.load();
+        if (usedBlocks_) bytesUsed += usedBlocks_->getUsedBytes(atype,huge_pages);
+        if (freeBlocks_) bytesFree += freeBlocks_->getAllocatedBytes(atype,huge_pages);
+        if (usedBlocks_) bytesFree += usedBlocks_->getFreeBytes(atype,huge_pages);
+        if (freeBlocks_) bytesWasted += freeBlocks_->getWastedBytes(atype,huge_pages);
+        if (usedBlocks_) bytesWasted += usedBlocks_->getWastedBytes(atype,huge_pages);
       }
 
       std::string str(size_t numPrimitives)
@@ -948,10 +948,10 @@ namespace embree
         else if (atype == EMBREE_OS_MALLOC) std::cout << "O";
         else if (atype == SHARED) std::cout << "S";
         if (huge_pages) std::cout << "H";
-        size_t bytesUsed = getBlockUsedBytes();
-        size_t bytesFree = getBlockFreeBytes();
-        size_t bytesWasted = getBlockWastedBytes();
-        std::cout << "[" << bytesUsed << ", " << bytesFree << ", " << bytesWasted << "] ";
+        size_t bytesUsed_ = getBlockUsedBytes();
+        size_t bytesFree_ = getBlockFreeBytes();
+        size_t bytesWasted_ = getBlockWastedBytes();
+        std::cout << "[" << bytesUsed_ << ", " << bytesFree_ << ", " << bytesWasted_ << "] ";
       }
 
     public:

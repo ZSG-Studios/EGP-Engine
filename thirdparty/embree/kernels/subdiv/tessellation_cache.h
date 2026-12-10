@@ -285,7 +285,7 @@ namespace embree
 
    static __forceinline void* malloc(const size_t bytes)
    {
-     size_t block_index = -1;
+     size_t block_index = std::numeric_limits<size_t>::max();
      ThreadWorkState *const t_state = threadState();
      while (true)
      {

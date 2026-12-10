@@ -50,7 +50,7 @@ namespace embree
         assert(swidth_ < (2<<20) && sheight_ < (2<<20));
         const BBox2f srange(Vec2f(0.0f,0.0f),Vec2f(float(swidth_-1),float(sheight_-1)));
         const BBox2f erange(Vec2f(float(x0_),float(y0_)),Vec2f((float)x1_,(float)y1_));
-        bool done MAYBE_UNUSED = eval(patch,subPatch,srange,erange);
+        [[maybe_unused]] bool done = eval(patch,subPatch,srange,erange);
         assert(done);
         assert(count == (x1_-x0_+1)*(y1_-y0_+1));
       }

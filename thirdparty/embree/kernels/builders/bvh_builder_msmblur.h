@@ -459,7 +459,7 @@ namespace embree
 
             do {
               /* find best child with largest bounding box area */
-              size_t bestChild = -1;
+              size_t bestChild = std::numeric_limits<size_t>::max();
               size_t bestSize = 0;
               for (size_t i=0; i<children.size(); i++)
               {
@@ -475,7 +475,7 @@ namespace embree
                   bestChild = i;
                 }
               }
-              if (bestChild == -1) break;
+              if (bestChild == std::numeric_limits<size_t>::max()) break;
 
               /* perform best found split */
               BuildRecordSplit& brecord = children[bestChild];
