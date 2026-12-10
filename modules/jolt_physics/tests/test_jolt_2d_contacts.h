@@ -57,4 +57,77 @@ TEST_CASE("[Modules][JoltPhysics2D] Bodies overlapping deeper than the shape thi
 	CHECK(is_near(right_position.y, real_t(0.0), real_t(1.0)));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] A pair that starts colliding is pushed apart on the next steps, even after sleeping") {
+	// A still box overlaps a static floor by 10 px but does not collide with it, and falls asleep (no gravity). Then the
+	// pair starts to collide. Godot pushes the box out on the following steps; a cached "no collision" or a sleeping
+	// box would leave it inside.
+	ServerScope scope;
+
+	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
+	const Transform2D box_start(real_t(0.0), Vector2(0, -30));
+	const RID box_shape = scope.rectangle(Vector2(20, 20));
+
+	SUBCASE("The box's mask starts to include the floor") {
+		const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, box_start, box_shape);
+		scope.server->body_set_collision_mask(box, 0);
+		scope.step(90);
+		CHECK(is_near(scope.get_transform(box).get_origin().y, real_t(-30.0), real_t(0.01)));
+
+		scope.server->body_set_collision_mask(box, 1);
+		scope.step(30);
+		CHECK(scope.get_transform(box).get_origin().y < real_t(-39.0));
+	}
+
+	SUBCASE("The floor's layer starts to match the box's mask") {
+		const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, box_start, box_shape);
+		scope.server->body_set_collision_layer(floor, 2);
+		scope.server->body_set_collision_mask(floor, 0);
+		scope.step(90);
+		CHECK(is_near(scope.get_transform(box).get_origin().y, real_t(-30.0), real_t(0.01)));
+
+		scope.server->body_set_collision_layer(floor, 1);
+		scope.step(30);
+		CHECK(scope.get_transform(box).get_origin().y < real_t(-39.0));
+	}
+
+	SUBCASE("A collision exception between them is removed") {
+		const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, box_start, box_shape);
+		scope.server->body_add_collision_exception(box, floor);
+		scope.step(90);
+		CHECK(is_near(scope.get_transform(box).get_origin().y, real_t(-30.0), real_t(0.01)));
+
+		scope.server->body_remove_collision_exception(box, floor);
+		scope.step(30);
+		CHECK(scope.get_transform(box).get_origin().y < real_t(-39.0));
+	}
+
+	SUBCASE("The box turns from kinematic to rigid") {
+		const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, box_start, box_shape);
+		scope.step(90);
+		CHECK(is_near(scope.get_transform(box).get_origin().y, real_t(-30.0), real_t(0.01)));
+
+		scope.server->body_set_mode(box, PS2DE::BODY_MODE_RIGID);
+		scope.step(30);
+		CHECK(scope.get_transform(box).get_origin().y < real_t(-39.0));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] A resting body that starts reporting contacts reports them on the next step") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
+
+	// Settle and fall asleep without reporting, so Jolt has a cached pair from before reporting was on.
+	scope.step(120);
+
+	scope.server->body_set_max_contacts_reported(box, 4);
+	scope.step();
+
+	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+	REQUIRE(state != nullptr);
+	CHECK(state->get_contact_count() > 0);
+}
+
 } // namespace TestJolt2DContacts
