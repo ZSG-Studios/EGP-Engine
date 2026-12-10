@@ -33,4 +33,9 @@
 			Represents the size of the [enum BillboardType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BillboardType">
+			Specifies whether and how the object rotates to face the camera, see [member billboard_type].
+		</enum>
+	</enums>
 </class>

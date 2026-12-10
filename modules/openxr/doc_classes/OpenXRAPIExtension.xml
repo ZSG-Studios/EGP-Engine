@@ -396,4 +396,9 @@
 			Means that [constant XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND] is emulated.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="OpenXRAlphaBlendModeSupport">
+			Whether the alpha blend environment mode is supported natively, emulated, or not at all, returned by [method is_environment_blend_mode_alpha_supported].
+		</enum>
+	</enums>
 </class>

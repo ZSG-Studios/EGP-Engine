@@ -547,4 +547,9 @@
 			Always show.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="VisibilityMode">
+			Specifies whether debug shapes are shown, see [member collision_visibility_mode] and [member navigation_visibility_mode].
+		</enum>
+	</enums>
 </class>

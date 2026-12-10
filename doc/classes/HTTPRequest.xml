@@ -260,4 +260,9 @@
 			Request failed due to a timeout. If you expect requests to take a long time, try increasing the value of [member timeout] or setting it to [code]0.0[/code] to remove the timeout completely.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Result">
+			The outcome of a request, passed as the [code]result[/code] argument of [signal request_completed].
+		</enum>
+	</enums>
 </class>

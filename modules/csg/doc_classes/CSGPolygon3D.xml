@@ -92,4 +92,15 @@
 			When [member mode] is set to [constant MODE_PATH], [member path_interval] will subdivide the polygons along the path.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			Specifies how the polygon is extruded into a 3D shape, see [member mode].
+		</enum>
+		<enum name="PathIntervalType">
+			Specifies how [member path_interval] divides the path into extrusion intervals, see [member path_interval_type].
+		</enum>
+		<enum name="PathRotation">
+			Specifies how the polygon is rotated as it is extruded along the path, see [member path_rotation].
+		</enum>
+	</enums>
 </class>

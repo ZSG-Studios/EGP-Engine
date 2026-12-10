@@ -69,4 +69,9 @@
 			An error status that shows a mismatch in the TLS certificate domain presented by the host and the domain requested for validation.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Status">
+			The connection status of the TLS stream, returned by [method get_status].
+		</enum>
+	</enums>
 </class>

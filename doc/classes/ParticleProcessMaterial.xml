@@ -595,4 +595,21 @@
 			Represents the size of the [enum CollisionMode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CollisionMode">
+			Specifies how particles react to collisions, see [member collision_mode].
+		</enum>
+		<enum name="EmissionShape">
+			The shape of the region particles are emitted from, see [member emission_shape].
+		</enum>
+		<enum name="Parameter">
+			Identifies a particle property whose range and texture can be set with [method set_param_min], [method set_param_max] and [method set_param_texture].
+		</enum>
+		<enum name="ParticleFlags">
+			Particle options that can be enabled or disabled with [method set_particle_flag] and checked with [method get_particle_flag].
+		</enum>
+		<enum name="SubEmitterMode">
+			Specifies when particles spawn sub-emitter particles, see [member sub_emitter_mode].
+		</enum>
+	</enums>
 </class>

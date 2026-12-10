@@ -903,4 +903,69 @@
 			Passes the stencil test when the reference value is greater than or equal to the existing stencil value.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AlphaAntiAliasing">
+			The antialiasing method applied to alpha-tested edges, see [member alpha_antialiasing_mode], [member Label3D.alpha_antialiasing_mode] and [member SpriteBase3D.alpha_antialiasing_mode].
+		</enum>
+		<enum name="BillboardMode">
+			Specifies whether and how the object rotates to face the camera, see [member billboard_mode], [member Label3D.billboard] and [member SpriteBase3D.billboard].
+		</enum>
+		<enum name="BlendMode">
+			Specifies how the material's color is blended with what is behind it, see [member blend_mode] and [member detail_blend_mode].
+		</enum>
+		<enum name="CullMode">
+			Specifies which faces of the object are not drawn, see [member cull_mode].
+		</enum>
+		<enum name="DepthDrawMode">
+			Specifies when the material writes to the depth buffer, see [member depth_draw_mode].
+		</enum>
+		<enum name="DepthTest">
+			The depth comparison used when drawing the material, see [member depth_test].
+		</enum>
+		<enum name="DetailUV">
+			The UV layer used by the detail textures, see [member detail_uv_layer].
+		</enum>
+		<enum name="DiffuseMode">
+			The algorithm used to compute diffuse lighting, see [member diffuse_mode].
+		</enum>
+		<enum name="DistanceFadeMode">
+			Specifies how the object fades with distance from the camera, see [member distance_fade_mode].
+		</enum>
+		<enum name="EmissionOperator">
+			Specifies how the emission texture is combined with the emission color, see [member emission_operator].
+		</enum>
+		<enum name="Feature">
+			Material features that can be enabled or disabled with [method set_feature] and checked with [method get_feature].
+		</enum>
+		<enum name="Flags">
+			Material options that can be enabled or disabled with [method set_flag] and checked with [method get_flag].
+		</enum>
+		<enum name="ShadingMode">
+			Specifies whether and where lighting is computed for the material, see [member shading_mode].
+		</enum>
+		<enum name="SpecularMode">
+			The algorithm used to compute specular highlights, see [member specular_mode].
+		</enum>
+		<enum name="StencilCompare">
+			The comparison used for the stencil test, see [member stencil_compare].
+		</enum>
+		<enum name="StencilFlags">
+			Flags that control how the stencil buffer is read and written. These values can be combined in [member stencil_flags].
+		</enum>
+		<enum name="StencilMode">
+			The stencil effect used by the material, see [member stencil_mode].
+		</enum>
+		<enum name="TextureChannel">
+			The texture channel to read a grayscale value from, see [member ao_texture_channel], [member metallic_texture_channel], [member refraction_texture_channel] and [member roughness_texture_channel].
+		</enum>
+		<enum name="TextureFilter">
+			The filtering used when sampling the material's textures, see [member texture_filter], [member Label3D.texture_filter] and [member SpriteBase3D.texture_filter].
+		</enum>
+		<enum name="TextureParam">
+			Identifies a texture slot of the material, for use with [method set_texture] and [method get_texture].
+		</enum>
+		<enum name="Transparency">
+			Specifies whether and how the material is transparent, see [member transparency].
+		</enum>
+	</enums>
 </class>

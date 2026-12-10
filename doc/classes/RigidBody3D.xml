@@ -315,4 +315,15 @@
 			In this mode, the body's damping value replaces any value set in areas or the default value.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CenterOfMassMode">
+			Specifies whether the center of mass is computed automatically or set manually, see [member center_of_mass_mode].
+		</enum>
+		<enum name="DampMode">
+			Specifies how the body's damping combines with the damping of the areas it is in, see [member linear_damp_mode] and [member angular_damp_mode].
+		</enum>
+		<enum name="FreezeMode">
+			Specifies how the body behaves while [member freeze] is enabled, see [member freeze_mode].
+		</enum>
+	</enums>
 </class>

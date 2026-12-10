@@ -309,4 +309,12 @@
 			Each individual vertex can be influenced by up to 8 bone weights.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CustomFormat">
+			The data format of a custom vertex channel, see [method set_custom_format].
+		</enum>
+		<enum name="SkinWeightCount">
+			The number of bone weights per vertex, see [method set_skin_weight_count].
+		</enum>
+	</enums>
 </class>

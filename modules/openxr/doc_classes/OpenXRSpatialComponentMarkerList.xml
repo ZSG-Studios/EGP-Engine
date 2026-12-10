@@ -52,4 +52,9 @@
 			Maximum value for this enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MarkerType">
+			The type of a detected marker, returned by [method get_marker_type] and used by [member OpenXRMarkerTracker.marker_type].
+		</enum>
+	</enums>
 </class>

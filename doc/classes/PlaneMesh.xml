@@ -37,4 +37,9 @@
 			[PlaneMesh] will face the positive Z-axis. This matches the behavior of the QuadMesh in Godot 3.x.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Orientation">
+			The axis the plane faces, see [member orientation].
+		</enum>
+	</enums>
 </class>

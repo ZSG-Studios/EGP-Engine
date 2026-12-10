@@ -266,4 +266,9 @@
 			When [method is_end_bone_extended] is [code]false[/code], a child of the reference bone exists solely to determine the twist axis, so its custom amount has absolutely no effect at all.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DisperseMode">
+			Specifies how the twist amount is distributed among the joints of a setting, see [method set_disperse_mode].
+		</enum>
+	</enums>
 </class>

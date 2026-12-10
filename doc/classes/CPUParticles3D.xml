@@ -434,4 +434,18 @@
 			Represents the size of the [enum EmissionShape] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DrawOrder">
+			The order in which particles are drawn, see [member draw_order].
+		</enum>
+		<enum name="EmissionShape">
+			The shape of the region particles are emitted from, see [member emission_shape].
+		</enum>
+		<enum name="Parameter">
+			Identifies a particle property whose range and curve can be set with [method set_param_min], [method set_param_max] and [method set_param_curve].
+		</enum>
+		<enum name="ParticleFlags">
+			Particle options that can be enabled or disabled with [method set_particle_flag] and checked with [method get_particle_flag].
+		</enum>
+	</enums>
 </class>

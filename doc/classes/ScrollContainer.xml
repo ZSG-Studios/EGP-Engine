@@ -158,6 +158,14 @@
 			Scroll hint will be shown on the right.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ScrollHintMode">
+			Specifies on which edges scroll hints are shown, see [member scroll_hint_mode].
+		</enum>
+		<enum name="ScrollMode">
+			Specifies whether scrolling is allowed along an axis and when its scrollbar is shown, see [member horizontal_scroll_mode] and [member vertical_scroll_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="scroll_hint_horizontal_color" data_type="color" type="Color" default="Color(0, 0, 0, 1)">
 			[Color] used to modulate the [theme_item scroll_hint_horizontal] texture.

@@ -647,4 +647,9 @@
 			Maximum value for the DataType enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DataType">
+			The data type of a theme item, used by the generic theme item methods such as [method set_theme_item] and [method get_theme_item].
+		</enum>
+	</enums>
 </class>

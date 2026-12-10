@@ -453,4 +453,9 @@
 			Do not process modification. Use [method advance] to process the modification manually.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ModifierCallbackModeProcess">
+			Specifies when the skeleton's modifiers are updated, see [member modifier_callback_mode_process].
+		</enum>
+	</enums>
 </class>

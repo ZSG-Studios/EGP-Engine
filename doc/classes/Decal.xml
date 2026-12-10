@@ -118,4 +118,9 @@
 			Max size of [enum DecalTexture] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DecalTexture">
+			Identifies a texture slot of the decal, for use with [method set_texture] and [method get_texture].
+		</enum>
+	</enums>
 </class>

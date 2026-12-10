@@ -1330,4 +1330,27 @@
 			String parsing for translation template generation will be skipped for this node and children that are set to [constant AUTO_TRANSLATE_MODE_INHERIT].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AutoTranslateMode">
+			Specifies whether the node's text is translated automatically, see [member auto_translate_mode].
+		</enum>
+		<enum name="DuplicateFlags">
+			Flags that choose what [method duplicate] copies. These values can be combined.
+		</enum>
+		<enum name="InternalMode">
+			Specifies whether and where a child is added as an internal node, see [method add_child].
+		</enum>
+		<enum name="PhysicsInterpolationMode">
+			Specifies whether physics interpolation is used for the node, see [member physics_interpolation_mode].
+		</enum>
+		<enum name="ProcessMode">
+			Specifies when the node is processed, notably while the [SceneTree] is paused, see [member process_mode].
+		</enum>
+		<enum name="ProcessThreadGroup">
+			Specifies the thread the node's processing runs on, see [member process_thread_group].
+		</enum>
+		<enum name="ProcessThreadMessages">
+			Flags that choose which processing steps handle messages deferred to the node's thread group, see [member process_thread_messages]. These values can be combined.
+		</enum>
+	</enums>
 </class>

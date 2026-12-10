@@ -298,4 +298,12 @@
 			Monitor output is formatted as a percentage. Submitted values should represent a fractional value rather than the percentage directly, e.g. [code]0.5[/code] for [code]50.00%[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Monitor">
+			Identifies a built-in performance monitor whose value is returned by [method get_monitor].
+		</enum>
+		<enum name="MonitorType">
+			The kind of value a custom monitor reports, which decides how it is displayed. Used by [method add_custom_monitor].
+		</enum>
+	</enums>
 </class>

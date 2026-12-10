@@ -499,4 +499,18 @@
 			A combination of [constant EASE_IN] and [constant EASE_OUT]. The interpolation is fastest at both ends.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EaseType">
+			Specifies which end of the interpolation the transition curve is applied to, see [method set_ease].
+		</enum>
+		<enum name="TransitionType">
+			The curve used to interpolate values, see [method set_trans].
+		</enum>
+		<enum name="TweenPauseMode">
+			Specifies how the tween behaves while the [SceneTree] is paused, see [method set_pause_mode].
+		</enum>
+		<enum name="TweenProcessMode">
+			Specifies whether the tween updates during process or physics frames, see [method set_process_mode].
+		</enum>
+	</enums>
 </class>

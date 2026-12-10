@@ -214,4 +214,15 @@
 			Export script files as compressed binary tokens. This mode is saved with the preset, but no script language in this engine build reads it.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ExportFilter">
+			Specifies which resources the preset exports, see [method get_export_filter].
+		</enum>
+		<enum name="FileExportMode">
+			Specifies how a file or folder is exported when the preset customizes its resources, see [method get_file_export_mode].
+		</enum>
+		<enum name="ScriptExportMode">
+			The script export mode saved with the preset, see [method get_script_export_mode]. No script language in this engine build reads it.
+		</enum>
+	</enums>
 </class>

@@ -164,4 +164,9 @@
 			An unknown node type.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="NodeType">
+			The type of the current XML node, returned by [method get_node_type].
+		</enum>
+	</enums>
 </class>

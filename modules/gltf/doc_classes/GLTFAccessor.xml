@@ -132,4 +132,12 @@
 			Component type "UNSIGNED_LONG". The value is [code]0x140F[/code] which comes from OpenGL. This indicates data is stored in 8-byte or 64-bit unsigned integers. This is NOT a core part of the glTF specification, and may not be supported by all glTF importers. May be used by some extensions including [code]KHR_interactivity[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="GLTFAccessorType">
+			The glTF accessor type, which says whether each element is a scalar, vector or matrix, see [member accessor_type].
+		</enum>
+		<enum name="GLTFComponentType">
+			The glTF data type of each component of an element, see [member component_type] and [member sparse_indices_component_type].
+		</enum>
+	</enums>
 </class>

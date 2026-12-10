@@ -89,4 +89,9 @@
 			Take over the paths of the saved subresources (see [method Resource.take_over_path]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="SaverFlags">
+			Flags that change how [method save] writes a resource. These values can be combined.
+		</enum>
+	</enums>
 </class>

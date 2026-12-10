@@ -183,4 +183,18 @@
 			If [code]true[/code], mesh compression will not be used. Consider enabling if you notice blocky artifacts in your mesh normals or UVs, or if you have meshes that are larger than a few thousand meters in each direction.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ImportFlags">
+			Flags that change how glTF data is imported, passed as the [code]flags[/code] argument of [method append_from_file], [method append_from_buffer] and [method append_from_scene]. These values can be combined.
+		</enum>
+		<enum name="RootNodeMode">
+			Specifies how the Godot scene's root node is exported to glTF, see [member root_node_mode].
+		</enum>
+		<enum name="TextureMapMode">
+			Specifies whether imported texture maps are remapped to the texture slots of Godot's built-in materials, see [member texture_map_mode].
+		</enum>
+		<enum name="VisibilityMode">
+			Specifies how non-visible nodes are exported, see [member visibility_mode].
+		</enum>
+	</enums>
 </class>

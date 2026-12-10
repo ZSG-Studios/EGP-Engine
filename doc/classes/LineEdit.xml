@@ -508,6 +508,17 @@
 			Scale the right icon to fit the LineEdit.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ExpandMode">
+			Specifies how the icon is sized, see [member icon_expand_mode].
+		</enum>
+		<enum name="MenuItems">
+			Actions of the context menu, which can be executed with [method menu_option].
+		</enum>
+		<enum name="VirtualKeyboardType">
+			The type of virtual keyboard to show when the field is edited, see [member virtual_keyboard_type].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="caret_color" data_type="color" type="Color" default="Color(0.95, 0.95, 0.95, 1)">
 			Color of the [LineEdit]'s caret (text cursor). This can be set to a fully transparent color to hide the caret entirely.

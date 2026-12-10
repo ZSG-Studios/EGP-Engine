@@ -134,4 +134,9 @@
 			Represents the size of the [enum Feature] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Feature">
+			Editor features that a profile can disable with [method set_disable_feature] and check with [method is_feature_disabled].
+		</enum>
+	</enums>
 </class>

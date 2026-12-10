@@ -59,4 +59,12 @@
 			The texture is filled starting from [member fill_from] to [member fill_to] offsets, mirroring the pattern in both directions.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Fill">
+			The shape along which the gradient is filled, see [member fill].
+		</enum>
+		<enum name="Repeat">
+			Specifies how the gradient repeats beyond its start and end points, see [member repeat].
+		</enum>
+	</enums>
 </class>

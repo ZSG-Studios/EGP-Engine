@@ -305,6 +305,11 @@
 			A [Projection] with all values initialized to 0. When applied to other data structures, they will be zeroed.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Planes">
+			Identifies a plane of the projection's frustum, for use with [method get_projection_plane].
+		</enum>
+	</enums>
 	<operators>
 		<operator name="operator !=">
 			<return type="bool" />

@@ -213,4 +213,15 @@
 			The hand joint's angular velocity data is valid.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="HandJoint">
+			Identifies a joint of the tracked hand, for methods such as [method get_hand_joint_transform] and [method set_hand_joint_transform].
+		</enum>
+		<enum name="HandJointFlags">
+			Flags that tell which data of a hand joint is valid or tracked, see [method get_hand_joint_flags]. These values can be combined.
+		</enum>
+		<enum name="HandTrackingSource">
+			The source of the hand tracking data, see [member hand_tracking_source].
+		</enum>
+	</enums>
 </class>

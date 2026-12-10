@@ -121,4 +121,12 @@
 			Audio loops the data between [member loop_begin] and [member loop_end], playing backward only.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Format">
+			The sample format of the audio data, see [member format] and [member AudioEffectRecord.format].
+		</enum>
+		<enum name="LoopMode">
+			Specifies whether and how the audio loops, see [member loop_mode].
+		</enum>
+	</enums>
 </class>

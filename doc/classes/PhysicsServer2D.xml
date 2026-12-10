@@ -1242,4 +1242,54 @@
 			Constant to get the number of space regions where a collision could occur.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AreaBodyStatus">
+			Whether an object entered or exited an area; passed as the first argument of the callbacks set with [method area_set_monitor_callback] and [method area_set_area_monitor_callback].
+		</enum>
+		<enum name="AreaParameter">
+			Identifies an area parameter for [method area_set_param] and [method area_get_param].
+		</enum>
+		<enum name="AreaSpaceOverrideMode">
+			Specifies how an area's gravity and damping combine with those of the space and other areas. Used as the value of the override mode parameters such as [constant AREA_PARAM_GRAVITY_OVERRIDE_MODE].
+		</enum>
+		<enum name="BodyDampMode">
+			Specifies how a body's damping combines with the damping of the areas it is in. Used as the value of [constant BODY_PARAM_LINEAR_DAMP_MODE] and [constant BODY_PARAM_ANGULAR_DAMP_MODE].
+		</enum>
+		<enum name="BodyMode">
+			The simulation mode of a body, see [method body_set_mode].
+		</enum>
+		<enum name="BodyParameter">
+			Identifies a body parameter for [method body_set_param] and [method body_get_param].
+		</enum>
+		<enum name="BodyState">
+			Identifies a body state for [method body_set_state] and [method body_get_state].
+		</enum>
+		<enum name="CCDMode">
+			The continuous collision detection mode of a body, see [method body_set_continuous_collision_detection_mode].
+		</enum>
+		<enum name="DampedSpringParam">
+			Identifies a damped spring joint parameter for [method damped_spring_joint_set_param] and [method damped_spring_joint_get_param].
+		</enum>
+		<enum name="JointParam">
+			Identifies a parameter shared by all joint types, for [method joint_set_param] and [method joint_get_param].
+		</enum>
+		<enum name="JointType">
+			The type of a joint, returned by [method joint_get_type].
+		</enum>
+		<enum name="PinJointFlag">
+			Pin joint options that can be enabled or disabled with [method pin_joint_set_flag] and checked with [method pin_joint_get_flag].
+		</enum>
+		<enum name="PinJointParam">
+			Identifies a pin joint parameter for [method pin_joint_set_param] and [method pin_joint_get_param].
+		</enum>
+		<enum name="ProcessInfo">
+			Identifies a physics engine statistic returned by [method get_process_info].
+		</enum>
+		<enum name="ShapeType">
+			The type of a shape, returned by [method shape_get_type].
+		</enum>
+		<enum name="SpaceParameter">
+			Identifies a space parameter for [method space_set_param] and [method space_get_param].
+		</enum>
+	</enums>
 </class>

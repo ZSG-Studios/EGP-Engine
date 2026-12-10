@@ -661,4 +661,9 @@
 			If [Node3D] is not found, the parent [Skeleton3D] is treated as center.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CenterFrom">
+			Specifies what defines the center of a setting's simulation, see [method set_center_from].
+		</enum>
+	</enums>
 </class>

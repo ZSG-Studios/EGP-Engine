@@ -76,6 +76,11 @@
 			Neither the up-down arrows nor the slider will be shown.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ControlState">
+			Specifies which kind of control is shown to adjust the value, see [member control_state].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="label_color" data_type="color" type="Color" default="Color(0, 0, 0, 1)">
 			Font color of the left label (see [member label]).

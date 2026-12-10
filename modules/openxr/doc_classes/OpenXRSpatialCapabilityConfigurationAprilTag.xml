@@ -37,4 +37,9 @@
 			6 by 6 bits, minimum Hamming distance between any two codes = 11, 587 codes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AprilTagDict">
+			The AprilTag dictionary to detect markers from, see [member april_dict].
+		</enum>
+	</enums>
 </class>

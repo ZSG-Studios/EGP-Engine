@@ -219,4 +219,9 @@
 			The total number of available tangent modes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TangentMode">
+			Specifies how the left or right tangent of a point is computed, see [method set_point_left_mode] and [method set_point_right_mode].
+		</enum>
+	</enums>
 </class>
