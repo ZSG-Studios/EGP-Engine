@@ -882,7 +882,7 @@
 			<return type="int" />
 			<description>
 				Returns the number of displays available.
-				[b]Note:[/b] This method is implemented on Linux (X11 and Wayland) and Windows. On other display servers, this method always returns [code]1[/code].
+				[b]Note:[/b] This method is implemented on Linux (X11 and Wayland) and Windows. On the headless display server, this method always returns [code]0[/code].
 			</description>
 		</method>
 		<method name="get_screen_from_rect" qualifiers="const">
@@ -1665,7 +1665,7 @@
 			<description>
 				Returns the dots per inch density of the specified screen. Returns platform specific default value if [param screen] is invalid.
 				[b]Note:[/b] One of the following constants can be used as [param screen]: [constant SCREEN_OF_MAIN_WINDOW], [constant SCREEN_PRIMARY], [constant SCREEN_WITH_MOUSE_FOCUS], or [constant SCREEN_WITH_KEYBOARD_FOCUS].
-				[b]Note:[/b] This method is implemented on Linux (X11/Wayland) and Windows. On other display servers, this method always returns [code]72[/code].
+				[b]Note:[/b] This method is implemented on Linux (X11/Wayland) and Windows. On the headless display server, this method always returns [code]96[/code].
 			</description>
 		</method>
 		<method name="screen_get_image" qualifiers="const">
@@ -2081,7 +2081,7 @@
 			<param index="0" name="window_id" type="int" default="0" />
 			<description>
 				Returns the screen the window specified by [param window_id] is currently positioned on. If the screen overlaps multiple displays, the screen where the window's center is located is returned. See also [method window_set_current_screen]. Returns [constant INVALID_SCREEN] if [param window_id] is invalid.
-				[b]Note:[/b] This method is implemented on Linux/X11 and Windows. On other display servers, this method always returns [code]0[/code].
+				[b]Note:[/b] This method is implemented on Linux (X11) and Windows. On Wayland, this method always returns [code]0[/code]; on the headless display server, it always returns [constant INVALID_SCREEN].
 			</description>
 		</method>
 		<method name="window_get_flag" qualifiers="const">
@@ -2505,7 +2505,7 @@
 			<param index="0" name="state" type="int" enum="DisplayServer.ProgressState" />
 			<param index="1" name="window_id" type="int" default="0" />
 			<description>
-				Sets the type and state of the progress bar on the taskbar/dock icon of the window specified by [param window_id]. See [enum ProgressState] for possible values and how each mode behaves.
+				Sets the type and state of the progress bar on the taskbar button of the window specified by [param window_id]. See [enum ProgressState] for possible values and how each mode behaves.
 				[b]Note:[/b] This method is implemented only on Windows.
 			</description>
 		</method>
@@ -2514,7 +2514,7 @@
 			<param index="0" name="value" type="float" />
 			<param index="1" name="window_id" type="int" default="0" />
 			<description>
-				Creates a progress bar on the taskbar/dock icon of the window specified by [param window_id] if it does not exist, sets the progress of the icon.
+				Creates a progress bar on the taskbar button of the window specified by [param window_id] if it does not exist, and sets its progress.
 				[param value] acts as a relative percentage value, ranges from [code]0.0[/code] (lowest) to [code]1.0[/code] (highest).
 				[b]Note:[/b] This method is implemented only on Windows.
 			</description>
@@ -2546,7 +2546,7 @@
 			<description>
 				Sets the V-Sync mode of the given window. See also [member ProjectSettings.display/window/vsync/vsync_mode].
 				Depending on the platform and used renderer, the engine will fall back to [constant VSYNC_ENABLED] if the desired mode is not supported.
-				[b]Note:[/b] V-Sync modes other than [constant VSYNC_ENABLED] are only supported in the Forward+, not Compatibility.
+				[b]Note:[/b] V-Sync modes other than [constant VSYNC_ENABLED] require a Vulkan driver that supports them.
 			</description>
 		</method>
 		<method name="window_set_window_buttons_offset">
@@ -2599,7 +2599,7 @@
 			Display server supports global menu. This allows the application to display its menu items in the operating system's top bar. This feature is not available on Windows and Linux.
 		</constant>
 		<constant name="FEATURE_SUBWINDOWS" value="1" enum="Feature">
-			Display server supports multiple windows that can be moved outside of the main window. [b]Windows, Linux (X11)[/b]
+			Display server supports multiple windows that can be moved outside of the main window. [b]Windows, Linux (X11/Wayland)[/b]
 		</constant>
 		<constant name="FEATURE_TOUCHSCREEN" value="2" enum="Feature">
 			Display server supports touchscreen input. [b]Windows, Linux (X11/Wayland)[/b]
@@ -2626,7 +2626,7 @@
 			Display server supports spawning text dialogs using the operating system's native look-and-feel. See [method dialog_show]. [b]Windows[/b]
 		</constant>
 		<constant name="FEATURE_IME" value="10" enum="Feature">
-			Display server supports [url=https://en.wikipedia.org/wiki/Input_method]Input Method Editor[/url], which is commonly used for inputting Chinese/Japanese/Korean text. This is handled by the operating system, rather than by Godot. [b]Windows, Linux (X11)[/b]
+			Display server supports [url=https://en.wikipedia.org/wiki/Input_method]Input Method Editor[/url], which is commonly used for inputting Chinese/Japanese/Korean text. This is handled by the operating system, rather than by Godot. [b]Windows, Linux (X11/Wayland)[/b]
 		</constant>
 		<constant name="FEATURE_WINDOW_TRANSPARENCY" value="11" enum="Feature">
 			Display server supports windows can use per-pixel transparency to make windows behind them partially or fully visible. [b]Windows, Linux (X11/Wayland)[/b]
@@ -2681,7 +2681,7 @@
 			Display server supports [constant WINDOW_FLAG_EXCLUDE_FROM_CAPTURE] window flag. [b]Windows[/b]
 		</constant>
 		<constant name="FEATURE_WINDOW_EMBEDDING" value="29" enum="Feature">
-			Display server supports embedding a window from another process. [b]Windows, Linux (X11)[/b]
+			Display server supports embedding a window from another process. [b]Windows, Linux (X11/Wayland)[/b]
 		</constant>
 		<constant name="FEATURE_NATIVE_DIALOG_FILE_MIME" value="30" enum="Feature">
 			Native file selection dialog supports MIME types as filters.
@@ -3353,11 +3353,11 @@
 			Default vertical synchronization mode, the image is displayed only on vertical blanking intervals (no tearing is visible). Framerate is limited by the monitor refresh rate (regardless of [member Engine.max_fps]).
 		</constant>
 		<constant name="VSYNC_ADAPTIVE" value="2" enum="VSyncMode">
-			Behaves like [constant VSYNC_DISABLED] when the framerate drops below the screen's refresh rate to reduce stuttering (tearing may be visible). Otherwise, vertical synchronization is enabled to avoid tearing. Framerate is limited by the monitor refresh rate (regardless of [member Engine.max_fps]). Behaves like [constant VSYNC_ENABLED] when using the Compatibility rendering method.
+			Behaves like [constant VSYNC_DISABLED] when the framerate drops below the screen's refresh rate to reduce stuttering (tearing may be visible). Otherwise, vertical synchronization is enabled to avoid tearing. Framerate is limited by the monitor refresh rate (regardless of [member Engine.max_fps]).
 		</constant>
 		<constant name="VSYNC_MAILBOX" value="3" enum="VSyncMode">
 			Displays the most recent image in the queue on vertical blanking intervals, while rendering to the other images (no tearing is visible). Framerate is unlimited (regardless of [member Engine.max_fps]).
-			Although not guaranteed, the images can be rendered as fast as possible, which may reduce input lag (also called "Fast" V-Sync mode). [constant VSYNC_MAILBOX] works best when at least twice as many frames as the display refresh rate are rendered. Behaves like [constant VSYNC_ENABLED] when using the Compatibility rendering method.
+			Although not guaranteed, the images can be rendered as fast as possible, which may reduce input lag (also called "Fast" V-Sync mode). [constant VSYNC_MAILBOX] works best when at least twice as many frames as the display refresh rate are rendered.
 			[note]Since the framerate may reach very high values, this can lead to audible coil whine depending on the hardware. To avoid this, cap the framerate with [member Engine.max_fps] (lower values result in less coil whine).[/note]
 		</constant>
 		<constant name="DISPLAY_HANDLE" value="0" enum="HandleType">
@@ -3372,30 +3372,22 @@
 			- Linux (Wayland): [code]wl_surface[/code] for the window.
 		</constant>
 		<constant name="WINDOW_VIEW" value="2" enum="HandleType">
-			Window view:
-			- Windows: [code]HDC[/code] for the window (only with the Compatibility renderer).
+			Window view, such as the [code]HDC[/code] of a window on Windows. EGP's display servers do not provide it, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="OPENGL_CONTEXT" value="3" enum="HandleType">
-			OpenGL context (only with the Compatibility renderer):
-			- Windows: [code]HGLRC[/code] for the window (native GL), or [code]EGLContext[/code] for the window (ANGLE).
-			- Linux (X11): [code]GLXContext*[/code] for the window.
-			- Linux (Wayland): [code]EGLContext[/code] for the window.
+			OpenGL context. EGP has no OpenGL renderer, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="EGL_DISPLAY" value="4" enum="HandleType">
-			- Windows: [code]EGLDisplay[/code] for the window (ANGLE).
-			- Linux (Wayland): [code]EGLDisplay[/code] for the window.
+			EGL display. EGP has no OpenGL renderer, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="EGL_CONFIG" value="5" enum="HandleType">
-			- Windows: [code]EGLConfig[/code] for the window (ANGLE).
-			- Linux (Wayland): [code]EGLConfig[/code] for the window.
+			EGL configuration. EGP has no OpenGL renderer, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="GLX_VISUALID" value="6" enum="HandleType">
-			The GLX [code]VisualID[/code] for the window.
-			[b]Note:[/b] Only available on Linux when using X11.
+			The GLX [code]VisualID[/code] for the window. EGP has no OpenGL renderer, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="GLX_FBCONFIG" value="7" enum="HandleType">
-			The [code]GLXFBConfig[/code] for the window.
-			[b]Note:[/b] Only available on Linux when using X11.
+			The [code]GLXFBConfig[/code] for the window. EGP has no OpenGL renderer, so [method window_get_native_handle] returns [code]0[/code] for it.
 		</constant>
 		<constant name="TTS_UTTERANCE_STARTED" value="0" enum="TTSUtteranceEvent">
 			Utterance has begun to be spoken.
@@ -3411,25 +3403,25 @@
 		</constant>
 	</constants>
 	<enums>
-		<enum name="AccessibilityAction">
+		<enum name="AccessibilityAction" deprecated="Use [AccessibilityServer] instead.">
 			Actions that assistive technology can perform on an accessibility element, registered with [method accessibility_update_add_action].
 		</enum>
-		<enum name="AccessibilityFlags">
+		<enum name="AccessibilityFlags" deprecated="Use [AccessibilityServer] instead.">
 			Boolean states of an accessibility element, set with [method accessibility_update_set_flag].
 		</enum>
-		<enum name="AccessibilityLiveMode">
+		<enum name="AccessibilityLiveMode" deprecated="Use [AccessibilityServer] instead.">
 			Specifies how assistive technology announces changes to an accessibility element, see [method accessibility_update_set_live].
 		</enum>
-		<enum name="AccessibilityPopupType">
+		<enum name="AccessibilityPopupType" deprecated="Use [AccessibilityServer] instead.">
 			The type of popup an accessibility element opens, see [method accessibility_update_set_popup_type].
 		</enum>
-		<enum name="AccessibilityRole">
+		<enum name="AccessibilityRole" deprecated="Use [AccessibilityServer] instead.">
 			The role of an accessibility element, used by [method accessibility_create_element] and [method accessibility_update_set_role].
 		</enum>
-		<enum name="AccessibilityScrollHint">
+		<enum name="AccessibilityScrollHint" deprecated="Use [AccessibilityServer] instead.">
 			The preferred position of an element scrolled into view, passed as the callback argument of [constant ACTION_SCROLL_INTO_VIEW].
 		</enum>
-		<enum name="AccessibilityScrollUnit">
+		<enum name="AccessibilityScrollUnit" deprecated="Use [AccessibilityServer] instead.">
 			The amount to scroll by, passed as the callback argument of scroll actions such as [constant ACTION_SCROLL_DOWN].
 		</enum>
 		<enum name="CursorShape">
