@@ -2674,9 +2674,6 @@
 		<member name="physics/jolt_physics_2d/simulation/body_pair_contact_cache_enabled" type="bool" setter="" getter="" default="true">
 			If [code]true[/code], enables the body pair contact cache, which removes the need for potentially expensive collision detection when the relative orientation between two bodies hasn't changed much.
 		</member>
-		<member name="physics/jolt_physics_2d/simulation/bounce_velocity_threshold" type="float" setter="" getter="" default="1.0">
-			The minimum velocity needed before a collision can be bouncy, in meters per second.
-		</member>
 		<member name="physics/jolt_physics_2d/simulation/continuous_cd_max_penetration" type="float" setter="" getter="" default="0.25">
 			Fraction of a body's inner radius that may penetrate another body while using continuous collision detection.
 		</member>

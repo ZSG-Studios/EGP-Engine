@@ -120,7 +120,6 @@ void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/simulation/position_steps", PROPERTY_HINT_RANGE, U"1,16,or_greater"), 2);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/use_enhanced_internal_edge_removal"), true);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts"), false);
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/bounce_velocity_threshold", PROPERTY_HINT_RANGE, U"0,1,0.001,or_greater,suffix:m/s"), 1.0f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/continuous_cd_movement_threshold", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.75f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/simulation/continuous_cd_max_penetration", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.25f);
 	GLOBAL_DEF(PropertyInfo(Variant::BOOL, "physics/jolt_physics_2d/simulation/body_pair_contact_cache_enabled"), true);
@@ -157,7 +156,6 @@ void JoltProjectSettings2D::read_settings() {
 	simulation_position_steps = read_int_setting("physics/jolt_physics_2d/simulation/position_steps", 1, INT32_MAX, simulation_position_steps);
 	use_enhanced_internal_edge_removal_for_bodies = GLOBAL_GET("physics/jolt_physics_2d/simulation/use_enhanced_internal_edge_removal");
 	generate_all_kinematic_contacts = GLOBAL_GET("physics/jolt_physics_2d/simulation/generate_all_kinematic_contacts");
-	bounce_velocity_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/bounce_velocity_threshold");
 	ccd_movement_threshold = GLOBAL_GET("physics/jolt_physics_2d/simulation/continuous_cd_movement_threshold");
 	ccd_max_penetration = GLOBAL_GET("physics/jolt_physics_2d/simulation/continuous_cd_max_penetration");
 	body_pair_contact_cache_enabled = GLOBAL_GET("physics/jolt_physics_2d/simulation/body_pair_contact_cache_enabled");

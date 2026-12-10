@@ -42,7 +42,6 @@ public:
 	inline static int simulation_position_steps = 2;
 	inline static bool use_enhanced_internal_edge_removal_for_bodies = true;
 	inline static bool generate_all_kinematic_contacts = false;
-	inline static float bounce_velocity_threshold = 1.0f;
 	inline static float ccd_movement_threshold = 0.75f;
 	inline static float ccd_max_penetration = 0.25f;
 	inline static bool body_pair_contact_cache_enabled = true;
