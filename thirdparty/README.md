@@ -356,6 +356,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-fix-warnings.patch` ([GH-111679](https://github.com/godotengine/godot/pull/111679))
+- `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## glslang
