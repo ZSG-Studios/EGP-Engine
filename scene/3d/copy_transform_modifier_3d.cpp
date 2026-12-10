@@ -112,7 +112,8 @@ void CopyTransformModifier3D::_get_property_list(List<PropertyInfo> *p_list) con
 void CopyTransformModifier3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = static_cast<int>(split[1].to_int());
+		const int64_t which_index = split[1].to_int();
+		int which = (which_index < 0 || which_index > INT32_MAX) ? -1 : static_cast<int>(which_index); // -1 takes the callee's invalid-index path.
 		if (get_reference_type(which) != REFERENCE_TYPE_BONE) {
 			if (split[2].begins_with("global") || split[2].begins_with("relative")) {
 				p_property.usage = PROPERTY_USAGE_NONE;

@@ -151,8 +151,10 @@ void IterateIK3D::_get_property_list(List<PropertyInfo> *p_list) const {
 void IterateIK3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 3 && split[0] == "settings") {
-		int which = static_cast<int>(split[1].to_int());
-		int joint = static_cast<int>(split[3].to_int());
+		const int64_t which_index = split[1].to_int();
+		int which = (which_index < 0 || which_index > INT32_MAX) ? -1 : static_cast<int>(which_index); // -1 takes the callee's invalid-index path.
+		const int64_t joint_index = split[3].to_int();
+		int joint = (joint_index < 0 || joint_index > INT32_MAX) ? -1 : static_cast<int>(joint_index); // -1 takes the callee's invalid-index path.
 		// Joints option.
 		if (split[2] == "joints" && split.size() > 4) {
 			if (split[4] == "rotation_axis_vector" && get_joint_rotation_axis(which, joint) != ROTATION_AXIS_CUSTOM) {
