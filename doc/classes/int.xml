@@ -8,14 +8,7 @@
 		[int]s can be automatically converted to [float]s when necessary, for example when passing them as arguments in functions. The [float] will be as close to the original integer as possible.
 		Likewise, [float]s can be automatically converted into [int]s. This will truncate the [float], discarding anything after the floating-point.
 		[b]Note:[/b] In a boolean context, an [int] will evaluate to [code]false[/code] if it equals [code]0[/code], and to [code]true[/code] otherwise.
-		[codeblocks]
-		[gdscript]
-		var x: int = 1 # x is 1
-		x = 4.2 # x is 4, because 4.2 gets truncated
-		var max_int = 9223372036854775807 # Biggest value an int can store
-		max_int += 1 # max_int is -9223372036854775808, because it wrapped around
-		[/gdscript]
-		[csharp]
+		[codeblock lang=csharp]
 		int x = 1; // x is 1
 		x = (int)4.2; // x is 4, because 4.2 gets truncated
 		// We use long below, because GDScript's int is 64-bit while C#'s int is 32-bit.
@@ -25,21 +18,13 @@
 		// Alternatively with C#'s 32-bit int type, which has a smaller maximum value.
 		int maxInt = 2147483647; // Biggest value an int can store
 		maxInt++; // maxInt is now -2147483648, because it wrapped around
-		[/csharp]
-		[/codeblocks]
+		[/codeblock]
 		You can use the [code]0b[/code] literal for binary representation, the [code]0x[/code] literal for hexadecimal representation, and the [code]_[/code] symbol to separate long numbers and improve readability.
-		[codeblocks]
-		[gdscript]
-		var x = 0b1001 # x is 9
-		var y = 0xF5 # y is 245
-		var z = 10_000_000 # z is 10000000
-		[/gdscript]
-		[csharp]
+		[codeblock lang=csharp]
 		int x = 0b1001; // x is 9
 		int y = 0xF5; // y is 245
 		int z = 10_000_000; // z is 10000000
-		[/csharp]
-		[/codeblocks]
+		[/codeblock]
 	</description>
 	<tutorials>
 	</tutorials>

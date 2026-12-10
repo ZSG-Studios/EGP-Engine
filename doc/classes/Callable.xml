@@ -5,18 +5,7 @@
 	</brief_description>
 	<description>
 		[Callable] is a built-in [Variant] type that represents a function. It can either be a method within an [Object] instance, or a custom callable used for different purposes (see [method is_custom]). Like all [Variant] types, it can be stored in variables and passed to other functions. It is most commonly used for signal callbacks.
-		[codeblocks]
-		[gdscript]
-		func print_args(arg1, arg2, arg3 = ""):
-			prints(arg1, arg2, arg3)
-
-		func test():
-			var callable = Callable(self, "print_args")
-			callable.call("hello", "world")  # Prints "hello world ".
-			callable.call(Vector2.UP, 42, callable)  # Prints "(0.0, -1.0) 42 Node(node.gd)::print_args"
-			callable.call("invalid")  # Invalid call, should have at least 2 arguments.
-		[/gdscript]
-		[csharp]
+		[codeblock lang=csharp]
 		// Default parameter values are not supported.
 		public void PrintArgs(Variant arg1, Variant arg2, Variant arg3 = default)
 		{
@@ -31,8 +20,7 @@
 			callable.Call(Vector2.Up, 42, callable); // Prints "(0, -1) 42 Node(Node.cs)::PrintArgs"
 			callable.Call("invalid"); // Invalid call, should have 3 arguments.
 		}
-		[/csharp]
-		[/codeblocks]
+		[/codeblock]
 		In GDScript, it's possible to create lambda functions within a method. Lambda functions are custom callables that are not associated with an [Object] instance. Optionally, lambda functions can also be named. The name will be displayed in the debugger, or when calling [method get_method].
 		[codeblock]
 		func _init():
@@ -115,18 +103,12 @@
 			<return type="void" />
 			<description>
 				Calls the method represented by this [Callable] in deferred mode, i.e. at the end of the current frame. Arguments can be passed and should match the method's signature.
-				[codeblocks]
-				[gdscript]
-				func _ready():
-					grab_focus.call_deferred()
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override void _Ready()
 				{
 					Callable.From(GrabFocus).CallDeferred();
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] Deferred calls are processed at idle time. Idle time happens mainly at the end of process and physics frames. In it, deferred calls will be run until there are none left, which means you can defer calls from other deferred calls and they'll still be run in the current idle time cycle. This means you should not call a method deferred from itself (or from a method called by it), as this causes infinite recursion the same way as if you had called the method directly.
 				See also [method Object.call_deferred].
 			</description>

@@ -56,20 +56,7 @@
 			<param index="0" name="viewport_control" type="Control" />
 			<description>
 				Called by the engine when the 3D editor's viewport is updated. [param viewport_control] is an overlay on top of the viewport and it can be used for drawing. You can update the viewport manually by calling [method update_overlays].
-				[codeblocks]
-				[gdscript]
-				func _forward_3d_draw_over_viewport(overlay):
-					# Draw a circle at the cursor's position.
-					overlay.draw_circle(overlay.get_local_mouse_position(), 64, Color.WHITE)
-
-				func _forward_3d_gui_input(camera, event):
-					if event is InputEventMouseMotion:
-						# Redraw the viewport when the cursor is moved.
-						update_overlays()
-						return EditorPlugin.AFTER_GUI_INPUT_STOP
-					return EditorPlugin.AFTER_GUI_INPUT_PASS
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override void _Forward3DDrawOverViewport(Control viewportControl)
 				{
 					// Draw a circle at the cursor's position.
@@ -86,8 +73,7 @@
 					}
 					return EditorPlugin.AfterGuiInput.Pass;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="_forward_3d_force_draw_over_viewport" qualifiers="virtual">
@@ -104,35 +90,21 @@
 			<param index="1" name="event" type="InputEvent" />
 			<description>
 				Called when there is a root node in the current edited scene, [method _handles] is implemented, and an [InputEvent] happens in the 3D viewport. The return value decides whether the [InputEvent] is consumed or forwarded to other [EditorPlugin]s. See [enum AfterGUIInput] for options.
-				[codeblocks]
-				[gdscript]
-				# Prevents the InputEvent from reaching other Editor classes.
-				func _forward_3d_gui_input(camera, event):
-					return EditorPlugin.AFTER_GUI_INPUT_STOP
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				// Prevents the InputEvent from reaching other Editor classes.
 				public override EditorPlugin.AfterGuiInput _Forward3DGuiInput(Camera3D camera, InputEvent @event)
 				{
 					return EditorPlugin.AfterGuiInput.Stop;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				This method must return [constant AFTER_GUI_INPUT_PASS] in order to forward the [InputEvent] to other Editor classes.
-				[codeblocks]
-				[gdscript]
-				# Consumes InputEventMouseMotion and forwards other InputEvent types.
-				func _forward_3d_gui_input(camera, event):
-					return EditorPlugin.AFTER_GUI_INPUT_STOP if event is InputEventMouseMotion else EditorPlugin.AFTER_GUI_INPUT_PASS
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				// Consumes InputEventMouseMotion and forwards other InputEvent types.
 				public override EditorPlugin.AfterGuiInput _Forward3DGuiInput(Camera3D camera, InputEvent @event)
 				{
 					return @event is InputEventMouseMotion ? EditorPlugin.AfterGuiInput.Stop : EditorPlugin.AfterGuiInput.Pass;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="_forward_canvas_draw_over_viewport" qualifiers="virtual">
@@ -140,20 +112,7 @@
 			<param index="0" name="viewport_control" type="Control" />
 			<description>
 				Called by the engine when the 2D editor's viewport is updated. [param viewport_control] is an overlay on top of the viewport and it can be used for drawing. You can update the viewport manually by calling [method update_overlays].
-				[codeblocks]
-				[gdscript]
-				func _forward_canvas_draw_over_viewport(overlay):
-					# Draw a circle at the cursor's position.
-					overlay.draw_circle(overlay.get_local_mouse_position(), 64, Color.WHITE)
-
-				func _forward_canvas_gui_input(event):
-					if event is InputEventMouseMotion:
-						# Redraw the viewport when the cursor is moved.
-						update_overlays()
-						return true
-					return false
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override void _ForwardCanvasDrawOverViewport(Control viewportControl)
 				{
 					// Draw a circle at the cursor's position.
@@ -170,8 +129,7 @@
 					}
 					return false;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="_forward_canvas_force_draw_over_viewport" qualifiers="virtual">
@@ -187,30 +145,15 @@
 			<param index="0" name="event" type="InputEvent" />
 			<description>
 				Called when there is a root node in the current edited scene, [method _handles] is implemented, and an [InputEvent] happens in the 2D viewport. If this method returns [code]true[/code], [param event] is intercepted by this [EditorPlugin], otherwise [param event] is forwarded to other Editor classes.
-				[codeblocks]
-				[gdscript]
-				# Prevents the InputEvent from reaching other Editor classes.
-				func _forward_canvas_gui_input(event):
-					return true
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				// Prevents the InputEvent from reaching other Editor classes.
 				public override bool ForwardCanvasGuiInput(InputEvent @event)
 				{
 					return true;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				This method must return [code]false[/code] in order to forward the [InputEvent] to other Editor classes.
-				[codeblocks]
-				[gdscript]
-				# Consumes InputEventMouseMotion and forwards other InputEvent types.
-				func _forward_canvas_gui_input(event):
-					if (event is InputEventMouseMotion):
-						return true
-					return false
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				// Consumes InputEventMouseMotion and forwards other InputEvent types.
 				public override bool _ForwardCanvasGuiInput(InputEvent @event)
 				{
@@ -220,8 +163,7 @@
 					}
 					return false;
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="_get_breakpoints" qualifiers="virtual const">
@@ -236,15 +178,7 @@
 				Override this method in your plugin to return a [Texture2D] in order to give it an icon.
 				For main screen plugins, this appears at the top of the screen, to the right of the "2D", "3D", "Script", "Game", and "Asset Store" buttons.
 				Ideally, the plugin icon should be white with a transparent background and 16×16 pixels in size.
-				[codeblocks]
-				[gdscript]
-				func _get_plugin_icon():
-					# You can use a custom icon:
-					return preload("res://addons/my_plugin/my_plugin_icon.svg")
-					# Or use a built-in icon:
-					return EditorInterface.get_editor_theme().get_icon("Node", "EditorIcons")
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override Texture2D _GetPluginIcon()
 				{
 					// You can use a custom icon:
@@ -252,8 +186,7 @@
 					// Or use a built-in icon:
 					return EditorInterface.Singleton.GetEditorTheme().GetIcon("Node", "EditorIcons");
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="_get_plugin_name" qualifiers="virtual const">

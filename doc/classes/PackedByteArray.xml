@@ -418,16 +418,10 @@
 			<return type="String" />
 			<description>
 				Returns a hexadecimal representation of this array as a [String].
-				[codeblocks]
-				[gdscript]
-				var array = PackedByteArray([11, 46, 255])
-				print(array.hex_encode()) # Prints "0b2eff"
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				byte[] array = [11, 46, 255];
 				GD.Print(array.HexEncode()); // Prints "0b2eff"
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="insert">

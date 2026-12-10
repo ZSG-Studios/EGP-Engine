@@ -107,19 +107,7 @@
 			<return type="Vector2" />
 			<description>
 				Returns the length of both [member x] and [member y], as a [Vector2]. If this transform's basis is not skewed, this value is the scaling factor. It is not affected by rotation.
-				[codeblocks]
-				[gdscript]
-				var my_transform = Transform2D(
-					Vector2(2, 0),
-					Vector2(0, 4),
-					Vector2(0, 0)
-				)
-				# Rotating the Transform2D in any way preserves its scale.
-				my_transform = my_transform.rotated(TAU / 2)
-
-				print(my_transform.get_scale()) # Prints (2.0, 4.0)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var myTransform = new Transform2D(
 					Vector3(2.0f, 0.0f),
 					Vector3(0.0f, 4.0f),
@@ -129,8 +117,7 @@
 				myTransform = myTransform.Rotated(Mathf.Tau / 2.0f);
 
 				GD.Print(myTransform.GetScale()); // Prints (2, 4)
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] If the value returned by [method determinant] is negative, the scale is also negative.
 			</description>
 		</method>

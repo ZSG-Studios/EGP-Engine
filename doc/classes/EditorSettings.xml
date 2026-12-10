@@ -8,24 +8,14 @@
 		Property names use slash delimiters to distinguish sections. Setting values can be of any [Variant] type. It's recommended to use [code]snake_case[/code] for editor settings to be consistent with the Godot editor itself.
 		Editor settings are saved automatically when changed.
 		Accessing the settings can be done using the following methods, such as:
-		[codeblocks]
-		[gdscript]
-		var settings = EditorInterface.get_editor_settings()
-		# `settings.set("some/property", 10)` also works as this class overrides `_set()` internally.
-		settings.set_setting("some/property", 10)
-		# `settings.get("some/property")` also works as this class overrides `_get()` internally.
-		settings.get_setting("some/property")
-		var list_of_settings = settings.get_property_list()
-		[/gdscript]
-		[csharp]
+		[codeblock lang=csharp]
 		EditorSettings settings = EditorInterface.Singleton.GetEditorSettings();
 		// `settings.set("some/property", value)` also works as this class overrides `_set()` internally.
 		settings.SetSetting("some/property", Value);
 		// `settings.get("some/property", value)` also works as this class overrides `_get()` internally.
 		settings.GetSetting("some/property");
 		Godot.Collections.Array&lt;Godot.Collections.Dictionary&gt; listOfSettings = settings.GetPropertyList();
-		[/csharp]
-		[/codeblocks]
+		[/codeblock]
 		[b]Note:[/b] This class shouldn't be instantiated directly. Instead, access the singleton using [method EditorInterface.get_editor_settings].
 	</description>
 	<tutorials>
@@ -39,21 +29,7 @@
 				- [code]name[/code]: [String] (the name of the property)
 				- [code]type[/code]: [int] (see [enum Variant.Type])
 				- optionally [code]hint[/code]: [int] (see [enum PropertyHint]) and [code]hint_string[/code]: [String]
-				[codeblocks]
-				[gdscript]
-				var settings = EditorInterface.get_editor_settings()
-				settings.set("category/property_name", 0)
-
-				var property_info = {
-					"name": "category/property_name",
-					"type": TYPE_INT,
-					"hint": PROPERTY_HINT_ENUM,
-					"hint_string": "one,two,three"
-				}
-
-				settings.add_property_info(property_info)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var settings = GetEditorInterface().GetEditorSettings();
 				settings.Set("category/property_name", 0);
 
@@ -66,8 +42,7 @@
 				};
 
 				settings.AddPropertyInfo(propertyInfo);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="add_shortcut">

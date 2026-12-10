@@ -37,20 +37,7 @@
 				Override this method to customize the behavior of [method get]. Should return the given [param property]'s value, or [code]null[/code] if the [param property] should be handled normally.
 				Combined with [method _set] and [method _get_property_list], this method allows defining custom properties, which is particularly useful for editor plugins.
 				[b]Note:[/b] This method is not called when getting built-in properties of an object, including properties defined with [annotation @GDScript.@export].
-				[codeblocks]
-				[gdscript]
-				func _get(property):
-					if property == "fake_property":
-						print("Getting my property!")
-						return 4
-					return null
-
-				func _get_property_list():
-					return [
-						{ "name": "fake_property", "type": TYPE_INT }
-					]
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override Variant _Get(StringName property)
 				{
 					if (property == "FakeProperty")
@@ -72,8 +59,7 @@
 						},
 					];
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] Unlike other virtual methods, this method is called automatically for every script that overrides it. This means that the base implementation should not be called via [code]super[/code] in GDScript or its equivalents in other languages. The bottom-most sub-class will be called first, with subsequent calls ascending the class hierarchy. The call chain will stop on the first class that returns a non-[code]null[/code] value.
 				[b]Warning:[/b] This method must be [url=$DOCS_URL/tutorials/performance/thread_safe_apis.html]thread-safe[/url] if overridden. Otherwise, the engine may crash when trying to save a resource containing the object.
 			</description>
@@ -85,46 +71,7 @@
 				Should return a property list, as an [Array] of dictionaries. The result is added to the array of [method get_property_list], and should be formatted in the same way. Each [Dictionary] must at least contain the [code]name[/code] and [code]type[/code] entries.
 				You can use [method _property_can_revert] and [method _property_get_revert] to customize the default values of the properties added by this method.
 				The example below displays a list of numbers shown as words going from [code]ZERO[/code] to [code]FIVE[/code], with [code]number_count[/code] controlling the size of the list:
-				[codeblocks]
-				[gdscript]
-				@tool
-				extends Node
-
-				@export var number_count = 3:
-					set(nc):
-						number_count = nc
-						numbers.resize(number_count)
-						notify_property_list_changed()
-
-				var numbers = PackedInt32Array([0, 0, 0])
-
-				func _get_property_list():
-					var properties: Array[Dictionary] = []
-
-					for i in range(number_count):
-						properties.append({
-							"name": "number_%d" % i,
-							"type": TYPE_INT,
-							"hint": PROPERTY_HINT_ENUM,
-							"hint_string": "ZERO,ONE,TWO,THREE,FOUR,FIVE",
-						})
-
-					return properties
-
-				func _get(property):
-					if property.begins_with("number_"):
-						var index = property.get_slice("_", 1).to_int()
-						return numbers[index]
-					return null
-
-				func _set(property, value):
-					if property.begins_with("number_"):
-						var index = property.get_slice("_", 1).to_int()
-						numbers[index] = value
-						return true
-					return false
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				[Tool]
 				public partial class MyNode : Node
 				{
@@ -185,8 +132,7 @@
 						return false;
 					}
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] This method is intended for advanced purposes. For most common use cases, the scripting languages offer easier ways to handle properties. See [annotation @GDScript.@export], [annotation @GDScript.@export_enum], [annotation @GDScript.@export_group], etc. If you want to customize exported properties, use [method _validate_property].
 				[b]Note:[/b] If the object's script is not [annotation @GDScript.@tool], this method will not be called in the editor.
 				[b]Note:[/b] Unlike other virtual methods, this method is called automatically for every script that overrides it. This means that the base implementation should not be called via [code]super[/code] in GDScript or its equivalents in other languages. The bottom-most sub-class will be called first, with subsequent calls ascending the class hierarchy.
@@ -255,13 +201,7 @@
 			<param index="0" name="what" type="int" />
 			<description>
 				Called when the object receives a notification, which can be identified in [param what] by comparing it with a constant. See also [method notification].
-				[codeblocks]
-				[gdscript]
-				func _notification(what):
-					if what == NOTIFICATION_PREDELETE:
-						print("Goodbye!")
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				public override void _Notification(int what)
 				{
 					if (what == NotificationPredelete)
@@ -269,8 +209,7 @@
 						GD.Print("Goodbye!");
 					}
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] The base [Object] defines a few notifications ([constant NOTIFICATION_POSTINITIALIZE] and [constant NOTIFICATION_PREDELETE]). Inheriting classes such as [Node] define a lot more notifications, which are also received by this method.
 				[b]Note:[/b] Unlike other virtual methods, this method is called automatically for every script that overrides it. This means that the base implementation should not be called via [code]super[/code] in GDScript or its equivalents in other languages. Call order depends on the [code]reversed[/code] argument of [method notification] and varies between different notifications. Most notifications are sent in the forward order (i.e. Object class first, most derived class last).
 			</description>
@@ -301,23 +240,7 @@
 				Override this method to customize the behavior of [method set]. Should set the [param property] to [param value] and return [code]true[/code], or [code]false[/code] if the [param property] should be handled normally. The [i]exact[/i] way to set the [param property] is up to this method's implementation.
 				Combined with [method _get] and [method _get_property_list], this method allows defining custom properties, which is particularly useful for editor plugins.
 				[b]Note:[/b] This method is not called when setting built-in properties of an object, including properties defined with [annotation @GDScript.@export].
-				[codeblocks]
-				[gdscript]
-				var internal_data = {}
-
-				func _set(property, value):
-					if property == "fake_property":
-						# Storing the value in the fake property.
-						internal_data["fake_property"] = value
-						return true
-					return false
-
-				func _get_property_list():
-					return [
-						{ "name": "fake_property", "type": TYPE_INT }
-					]
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				private Godot.Collections.Dictionary _internalData = new Godot.Collections.Dictionary();
 
 				public override bool _Set(StringName property, Variant value)
@@ -343,8 +266,7 @@
 						},
 					];
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] Unlike other virtual methods, this method is called automatically for every script that overrides it. This means that the base implementation should not be called via [code]super[/code] in GDScript or its equivalents in other languages. The bottom-most sub-class will be called first, with subsequent calls ascending the class hierarchy. The call chain will stop on the first class that returns [code]true[/code].
 			</description>
 		</method>
@@ -367,22 +289,7 @@
 			<param index="0" name="property" type="Dictionary" />
 			<description>
 				Override this method to customize existing properties. Every property info goes through this method, except properties added with [method _get_property_list]. The dictionary contents is the same as in [method _get_property_list].
-				[codeblocks]
-				[gdscript]
-				@tool
-				extends Node
-
-				@export var is_number_editable: bool:
-					set(value):
-						is_number_editable = value
-						notify_property_list_changed()
-				@export var number: int
-
-				func _validate_property(property: Dictionary):
-					if property.name == "number" and not is_number_editable:
-						property.usage |= PROPERTY_USAGE_READ_ONLY
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				[Tool]
 				public partial class MyNode : Node
 				{
@@ -411,8 +318,7 @@
 						}
 					}
 				}
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="add_user_signal">
@@ -421,14 +327,7 @@
 			<param index="1" name="arguments" type="Array" default="[]" />
 			<description>
 				Adds a user-defined signal named [param signal]. Optional arguments for the signal can be added as an [Array] of dictionaries, each defining a [code]name[/code] [String] and a [code]type[/code] [int] (see [enum Variant.Type]). See also [method has_user_signal] and [method remove_user_signal].
-				[codeblocks]
-				[gdscript]
-				add_user_signal("hurt", [
-					{ "name": "damage", "type": TYPE_INT },
-					{ "name": "source", "type": TYPE_OBJECT }
-				])
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				AddUserSignal("Hurt",
 				[
 					new Godot.Collections.Dictionary()
@@ -442,8 +341,7 @@
 						{ "type", (int)Variant.Type.Object },
 					},
 				]);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="call" qualifiers="vararg">
@@ -451,16 +349,10 @@
 			<param index="0" name="method" type="StringName" />
 			<description>
 				Calls the [param method] on the object and returns the result. This method supports a variable number of arguments, so parameters can be passed as a comma separated list.
-				[codeblocks]
-				[gdscript]
-				var node = Node3D.new()
-				node.call("rotate", Vector3(1.0, 0.0, 0.0), 1.571)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node3D();
 				node.Call(Node3D.MethodName.Rotate, new Vector3(1f, 0f, 0f), 1.571f);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param method] must be in snake_case when referring to built-in Godot methods. Prefer using the names exposed in the [code]MethodName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -471,16 +363,10 @@
 				Calls the [param method] on the object during idle time. Always returns [code]null[/code], [b]not[/b] the method's result.
 				Idle time happens mainly at the end of process and physics frames. In it, deferred calls will be run until there are none left, which means you can defer calls from other deferred calls and they'll still be run in the current idle time cycle. This means you should not call a method deferred from itself (or from a method called by it), as this causes infinite recursion the same way as if you had called the method directly.
 				This method supports a variable number of arguments, so parameters can be passed as a comma separated list.
-				[codeblocks]
-				[gdscript]
-				var node = Node3D.new()
-				node.call_deferred("rotate", Vector3(1.0, 0.0, 0.0), 1.571)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node3D();
 				node.CallDeferred(Node3D.MethodName.Rotate, new Vector3(1f, 0f, 0f), 1.571f);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				For methods that are deferred from the same thread, the order of execution at idle time is identical to the order in which [code skip-lint]call_deferred[/code] was called.
 				See also [method Callable.call_deferred].
 				[b]Note:[/b] In C#, [param method] must be in snake_case when referring to built-in Godot methods. Prefer using the names exposed in the [code]MethodName[/code] class to avoid allocating a new [StringName] on each call.
@@ -501,16 +387,10 @@
 			<param index="1" name="arg_array" type="Array" />
 			<description>
 				Calls the [param method] on the object and returns the result. Unlike [method call], this method expects all parameters to be contained inside [param arg_array].
-				[codeblocks]
-				[gdscript]
-				var node = Node3D.new()
-				node.callv("rotate", [Vector3(1.0, 0.0, 0.0), 1.571])
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node3D();
 				node.Callv(Node3D.MethodName.Rotate, [new Vector3(1f, 0f, 0f), 1.571f]);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param method] must be in snake_case when referring to built-in Godot methods. Prefer using the names exposed in the [code]MethodName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -553,16 +433,10 @@
 			<description>
 				Emits the given [param signal] by name. The signal must exist, so it should be a built-in signal of this class or one of its inherited classes, or a user-defined signal (see [method add_user_signal]). This method supports a variable number of arguments, so parameters can be passed as a comma separated list.
 				Returns [constant ERR_UNAVAILABLE] if [param signal] does not exist or the parameters are invalid.
-				[codeblocks]
-				[gdscript]
-				emit_signal("hit", "sword", 100)
-				emit_signal("game_over")
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				EmitSignal(SignalName.Hit, "sword", 100);
 				EmitSignal(SignalName.GameOver);
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param signal] must be in snake_case when referring to built-in Godot signals. Prefer using the names exposed in the [code]SignalName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -577,18 +451,11 @@
 			<param index="0" name="property" type="StringName" />
 			<description>
 				Returns the [Variant] value of the given [param property]. If the [param property] does not exist, this method returns [code]null[/code].
-				[codeblocks]
-				[gdscript]
-				var node = Node2D.new()
-				node.rotation = 1.5
-				var a = node.get("rotation") # a is 1.5
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node2D();
 				node.Rotation = 1.5f;
 				var a = node.Get(Node2D.PropertyName.Rotation); // a is 1.5
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param property] must be in snake_case when referring to built-in Godot properties. Prefer using the names exposed in the [code]PropertyName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -614,20 +481,12 @@
 			<description>
 				Gets the object's property indexed by the given [param property_path]. The path should be a [NodePath] relative to the current object and can use the colon character ([code]:[/code]) to access nested properties.
 				[b]Examples:[/b] [code]"position:x"[/code] or [code]"material:next_pass:blend_mode"[/code].
-				[codeblocks]
-				[gdscript]
-				var node = Node2D.new()
-				node.position = Vector2(5, -10)
-				var a = node.get_indexed("position")   # a is Vector2(5, -10)
-				var b = node.get_indexed("position:y") # b is -10
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node2D();
 				node.Position = new Vector2(5, -10);
 				var a = node.GetIndexed("position");   // a is Vector2(5, -10)
 				var b = node.GetIndexed("position:y"); // b is -10
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param property_path] must be in snake_case when referring to built-in Godot properties. Prefer using the names exposed in the [code]PropertyName[/code] class to avoid allocating a new [StringName] on each call.
 				[b]Note:[/b] This method does not support actual paths to nodes in the [SceneTree], only sub-property paths. In the context of nodes, use [method Node.get_node_and_resource] instead.
 			</description>
@@ -769,20 +628,12 @@
 			<param index="0" name="class" type="StringName" />
 			<description>
 				Returns [code]true[/code] if the object inherits from the given [param class]. See also [method get_class].
-				[codeblocks]
-				[gdscript]
-				var sprite2d = Sprite2D.new()
-				sprite2d.is_class("Sprite2D") # Returns true
-				sprite2d.is_class("Node")     # Returns true
-				sprite2d.is_class("Node3D")   # Returns false
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var sprite2D = new Sprite2D();
 				sprite2D.IsClass("Sprite2D"); // Returns true
 				sprite2D.IsClass("Node");     // Returns true
 				sprite2D.IsClass("Node3D");   // Returns false
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] This method ignores [code]class_name[/code] declarations in the object's script.
 			</description>
 		</method>
@@ -809,18 +660,7 @@
 			<description>
 				Sends the given [param what] notification to all classes inherited by the object, triggering calls to [method _notification], starting from the highest ancestor (the [Object] class) and going down to the object's script.
 				If [param reversed] is [code]true[/code], the call order is reversed.
-				[codeblocks]
-				[gdscript]
-				var player = Node2D.new()
-				player.set_script(load("res://player.gd"))
-
-				player.notification(NOTIFICATION_ENTER_TREE)
-				# The call order is Object -&gt; Node -&gt; Node2D -&gt; player.gd.
-
-				player.notification(NOTIFICATION_ENTER_TREE, true)
-				# The call order is player.gd -&gt; Node2D -&gt; Node -&gt; Object.
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var player = new Node2D();
 				player.SetScript(GD.Load("res://player.gd"));
 
@@ -829,8 +669,7 @@
 
 				player.Notification(NotificationEnterTree, true);
 				// The call order is player.gd -&gt; Node2D -&gt; Node -&gt; GodotObject.
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 			</description>
 		</method>
 		<method name="notify_property_list_changed">
@@ -877,18 +716,11 @@
 			<param index="1" name="value" type="Variant" />
 			<description>
 				Assigns [param value] to the given [param property]. If the property does not exist or the given [param value]'s type doesn't match, nothing happens.
-				[codeblocks]
-				[gdscript]
-				var node = Node2D.new()
-				node.set("global_scale", Vector2(8, 2.5))
-				print(node.global_scale) # Prints (8.0, 2.5)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node2D();
 				node.Set(Node2D.PropertyName.GlobalScale, new Vector2(8, 2.5f));
 				GD.Print(node.GlobalScale); // Prints (8, 2.5)
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param property] must be in snake_case when referring to built-in Godot properties. Prefer using the names exposed in the [code]PropertyName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -905,19 +737,7 @@
 			<param index="1" name="value" type="Variant" />
 			<description>
 				Assigns [param value] to the given [param property], at the end of the current frame. This is equivalent to calling [method set] through [method call_deferred].
-				[codeblocks]
-				[gdscript]
-				var node = Node2D.new()
-				add_child(node)
-
-				node.rotation = 1.5
-				node.set_deferred("rotation", 3.0)
-				print(node.rotation) # Prints 1.5
-
-				await get_tree().process_frame
-				print(node.rotation) # Prints 3.0
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node2D();
 				node.Rotation = 1.5f;
 				node.SetDeferred(Node2D.PropertyName.Rotation, 3f);
@@ -925,8 +745,7 @@
 
 				await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 				GD.Print(node.Rotation); // Prints 3.0
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param property] must be in snake_case when referring to built-in Godot properties. Prefer using the names exposed in the [code]PropertyName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>
@@ -936,20 +755,12 @@
 			<param index="1" name="value" type="Variant" />
 			<description>
 				Assigns a new [param value] to the property identified by the [param property_path]. The path should be a [NodePath] relative to this object, and can use the colon character ([code]:[/code]) to access nested properties.
-				[codeblocks]
-				[gdscript]
-				var node = Node2D.new()
-				node.set_indexed("position", Vector2(42, 0))
-				node.set_indexed("position:y", -10)
-				print(node.position) # Prints (42.0, -10.0)
-				[/gdscript]
-				[csharp]
+				[codeblock lang=csharp]
 				var node = new Node2D();
 				node.SetIndexed("position", new Vector2(42, 0));
 				node.SetIndexed("position:y", -10);
 				GD.Print(node.Position); // Prints (42, -10)
-				[/csharp]
-				[/codeblocks]
+				[/codeblock]
 				[b]Note:[/b] In C#, [param property_path] must be in snake_case when referring to built-in Godot properties. Prefer using the names exposed in the [code]PropertyName[/code] class to avoid allocating a new [StringName] on each call.
 			</description>
 		</method>

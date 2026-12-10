@@ -775,18 +775,7 @@
 		<member name="mouse_passthrough_polygon" type="PackedVector2Array" setter="set_mouse_passthrough_polygon" getter="get_mouse_passthrough_polygon" default="PackedVector2Array()">
 			Sets a polygonal region of the window which accepts mouse events. Mouse events outside the region will be passed through.
 			Passing an empty array will disable passthrough support (all mouse events will be intercepted by the window, which is the default behavior).
-			[codeblocks]
-			[gdscript]
-			# Set region, using Path2D node.
-			$Window.mouse_passthrough_polygon = $Path2D.curve.get_baked_points()
-
-			# Set region, using Polygon2D node.
-			$Window.mouse_passthrough_polygon = $Polygon2D.polygon
-
-			# Reset region to default.
-			$Window.mouse_passthrough_polygon = []
-			[/gdscript]
-			[csharp]
+			[codeblock lang=csharp]
 			// Set region, using Path2D node.
 			GetNode&lt;Window&gt;("Window").MousePassthroughPolygon = GetNode&lt;Path2D&gt;("Path2D").Curve.GetBakedPoints();
 
@@ -795,8 +784,7 @@
 
 			// Reset region to default.
 			GetNode&lt;Window&gt;("Window").MousePassthroughPolygon = [];
-			[/csharp]
-			[/codeblocks]
+			[/codeblock]
 			[b]Note:[/b] This property is ignored if [member mouse_passthrough] is set to [code]true[/code].
 			[b]Note:[/b] On Windows, the portion of a window that lies outside the region is not drawn, while on Linux (X11) and macOS it is.
 			[b]Note:[/b] This property is implemented on Linux (X11/Wayland), macOS, and Windows.
