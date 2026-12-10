@@ -269,6 +269,7 @@ static void _fill_std140_variant_ubo_value(ShaderLanguage::DataType type, int p_
 
 			if (p_array_size > 0) {
 				const PackedFloat32Array &a = value;
+				ERR_FAIL_COND(a.size() > INT32_MAX);
 				int s = static_cast<int>(a.size());
 
 				for (int i = 0, j = 0; i < p_array_size * 4; i += 4, j += 8) {
@@ -311,6 +312,7 @@ static void _fill_std140_variant_ubo_value(ShaderLanguage::DataType type, int p_
 			if (p_array_size > 0) {
 				const PackedFloat32Array &a = convert_array_std140<Basis, float>(value);
 				const Basis default_basis;
+				ERR_FAIL_COND(a.size() > INT32_MAX);
 				const int s = static_cast<int>(a.size());
 
 				for (int i = 0, j = 0; i < p_array_size * 9; i += 9, j += 12) {

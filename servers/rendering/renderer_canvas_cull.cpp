@@ -979,6 +979,7 @@ static Vector2 compute_polyline_edge_offset_clamped(const Vector2 &p_segment_dir
 
 void RendererCanvasCull::canvas_item_add_polyline(RID p_item, const Vector<Point2> &p_points, const Vector<Color> &p_colors, float p_width, bool p_antialiased) {
 	ERR_FAIL_COND(p_points.size() < 2);
+	ERR_FAIL_COND(p_points.size() > INT32_MAX); // Also bounds compute_polyline_segment_dir().
 	Item *canvas_item = canvas_item_owner.get_or_null(p_item);
 	ERR_FAIL_NULL(canvas_item);
 
@@ -1628,7 +1629,7 @@ void RendererCanvasCull::canvas_item_add_msdf_texture_rect_region(RID p_item, co
 		rect->flags ^= RendererCanvasRender::CANVAS_RECT_FLIP_V;
 		rect->source.size.y = -rect->source.size.y;
 	}
-	rect->outline = static_cast<float>((float)p_outline_size / p_scale / 4.0);
+	rect->outline = static_cast<float>(static_cast<float>(p_outline_size) / p_scale / 4.0);
 	rect->px_range = p_px_range;
 }
 

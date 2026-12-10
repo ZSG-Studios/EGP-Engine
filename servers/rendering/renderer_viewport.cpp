@@ -50,6 +50,17 @@
 #include "servers/xr/xr_server.h"
 #endif // XR_DISABLED
 
+// True when every component of p_rect truncates to an int; written so NaN fails.
+static bool _rect_fits_int(const Rect2 &p_rect) {
+	const double values[4] = { p_rect.position.x, p_rect.position.y, p_rect.size.x, p_rect.size.y };
+	for (const double value : values) {
+		if (!(value > -2147483649.0 && value < 2147483648.0)) {
+			return false;
+		}
+	}
+	return true;
+}
+
 static Transform2D _canvas_get_transform(RendererViewport::Viewport *p_viewport, RendererCanvasCull::Canvas *p_canvas, RendererViewport::Viewport::CanvasData *p_canvas_data, const Vector2 &p_vp_size) {
 	Transform2D xf = p_viewport->global_transform;
 
@@ -1125,6 +1136,7 @@ void RendererViewport::viewport_attach_to_screen(RID p_viewport, const Rect2 &p_
 		// If using OpenGL we can optimize this operation by rendering directly to system_fbo
 		// instead of rendering to fbo and copying to system_fbo after
 		if (RSG::rasterizer->is_low_end() && viewport->viewport_render_direct_to_screen) {
+			ERR_FAIL_COND(!_rect_fits_int(p_rect));
 			RSG::texture_storage->render_target_set_size(viewport->render_target, static_cast<int>(p_rect.size.x), static_cast<int>(p_rect.size.y), viewport->view_count);
 			RSG::texture_storage->render_target_set_position(viewport->render_target, static_cast<int>(p_rect.position.x), static_cast<int>(p_rect.position.y));
 		}
@@ -1162,6 +1174,7 @@ void RendererViewport::viewport_set_render_direct_to_screen(RID p_viewport, bool
 
 	// if attached to screen already, setup screen size and position, this needs to happen after setting flag to avoid an unnecessary buffer allocation
 	if (RSG::rasterizer->is_low_end() && viewport->viewport_to_screen_rect != Rect2() && p_enable) {
+		ERR_FAIL_COND(!_rect_fits_int(viewport->viewport_to_screen_rect));
 		RSG::texture_storage->render_target_set_size(viewport->render_target, static_cast<int>(viewport->viewport_to_screen_rect.size.x), static_cast<int>(viewport->viewport_to_screen_rect.size.y), viewport->view_count);
 		RSG::texture_storage->render_target_set_position(viewport->render_target, static_cast<int>(viewport->viewport_to_screen_rect.position.x), static_cast<int>(viewport->viewport_to_screen_rect.position.y));
 	}

@@ -750,7 +750,9 @@ String TextServer::tag_to_name(int64_t p_tag) const {
 Vector2 TextServer::get_hex_code_box_size(int64_t p_size, int64_t p_index) const {
 	int w = ((p_index <= 0xFF) ? 1 : ((p_index <= 0xFFFF) ? 2 : 3));
 	int sp = MAX(0, w - 1);
-	int sz = static_cast<int>(MAX(1, Math::round(p_size / 15.f)));
+	const float sz_raw = MAX(1, Math::round(p_size / 15.f));
+	ERR_FAIL_COND_V(sz_raw >= static_cast<float>(INT32_MAX), Vector2()); // INT32_MAX rounds up to 2^31 as float.
+	int sz = static_cast<int>(sz_raw);
 
 	return Vector2(static_cast<real_t>(4 + 3 * w + sp + 1), 15) * static_cast<real_t>(sz);
 }
@@ -789,11 +791,15 @@ void TextServer::draw_hex_code_box(const RID &p_canvas, int64_t p_size, const Ve
 
 	int w = ((p_index <= 0xFF) ? 1 : ((p_index <= 0xFFFF) ? 2 : 3));
 	int sp = MAX(0, w - 1);
-	int sz = static_cast<int>(MAX(1, Math::round(p_size / 15.f)));
+	const float sz_raw = MAX(1, Math::round(p_size / 15.f));
+	ERR_FAIL_COND(sz_raw >= static_cast<float>(INT32_MAX)); // INT32_MAX rounds up to 2^31 as float.
+	int sz = static_cast<int>(sz_raw);
 	const real_t szf = static_cast<real_t>(sz);
 
 	Size2 size = Vector2(static_cast<real_t>(4 + 3 * w + sp), 15) * szf;
-	Point2 pos = p_pos - Point2i(0, static_cast<int32_t>(size.y * 0.85));
+	const double pos_y_raw = size.y * 0.85;
+	ERR_FAIL_COND(pos_y_raw >= 2147483648.0); // Beyond INT32_MAX.
+	Point2 pos = p_pos - Point2i(0, static_cast<int32_t>(pos_y_raw));
 
 	// Draw frame.
 	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, 0), Size2(szf, size.y)), p_color);

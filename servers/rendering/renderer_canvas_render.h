@@ -142,6 +142,7 @@ public:
 
 		_FORCE_INLINE_ void create(const Vector<int> &p_indices, const Vector<Point2> &p_points, const Vector<Color> &p_colors, const Vector<Point2> &p_uvs = Vector<Point2>(), const Vector<int> &p_bones = Vector<int>(), const Vector<float> &p_weights = Vector<float>(), int p_count = -1) {
 			ERR_FAIL_COND(polygon_id != 0);
+			ERR_FAIL_COND(p_indices.size() > INT32_MAX || p_points.size() > UINT32_MAX);
 			int count = p_count < 0 ? static_cast<int>(p_indices.size()) : p_count * 3;
 			ERR_FAIL_COND(count > p_indices.size());
 			{

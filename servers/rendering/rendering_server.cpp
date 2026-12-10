@@ -1200,12 +1200,14 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 			switch (p_arrays[i].get_type()) {
 				case Variant::PACKED_VECTOR2_ARRAY: {
 					Vector<Vector2> v2 = p_arrays[i];
+					ERR_FAIL_COND_V(v2.size() > INT32_MAX, ERR_INVALID_DATA);
 					array_len = static_cast<int>(v2.size());
 					format |= RSE::ARRAY_FLAG_USE_2D_VERTICES;
 				} break;
 				case Variant::PACKED_VECTOR3_ARRAY: {
 					ERR_FAIL_COND_V(p_compress_format & RSE::ARRAY_FLAG_USE_2D_VERTICES, ERR_INVALID_PARAMETER);
 					Vector<Vector3> v3 = p_arrays[i];
+					ERR_FAIL_COND_V(v3.size() > INT32_MAX, ERR_INVALID_DATA);
 					array_len = static_cast<int>(v3.size());
 				} break;
 				default: {
@@ -1223,6 +1225,7 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 				case Variant::PACKED_INT32_ARRAY: {
 					Vector<Vector3> vertices = p_arrays[RSE::ARRAY_VERTEX];
 					Vector<int32_t> bones = p_arrays[i];
+					ERR_FAIL_COND_V(vertices.size() > INT32_MAX || bones.size() / (RSE::ARRAY_WEIGHTS_SIZE * 2) > INT32_MAX, ERR_INVALID_DATA);
 					int32_t bone_8_group_count = static_cast<int32_t>(bones.size() / (RSE::ARRAY_WEIGHTS_SIZE * 2));
 					int32_t vertex_count = static_cast<int32_t>(vertices.size());
 					if (vertex_count == bone_8_group_count) {
@@ -1234,7 +1237,9 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 				} break;
 			}
 		} else if (i == RSE::ARRAY_INDEX) {
-			index_array_len = static_cast<int>(PackedInt32Array(p_arrays[i]).size());
+			const int64_t index_array_len_raw = PackedInt32Array(p_arrays[i]).size();
+			ERR_FAIL_COND_V(index_array_len_raw > INT32_MAX, ERR_INVALID_DATA);
+			index_array_len = static_cast<int>(index_array_len_raw);
 		}
 	}
 
@@ -1346,6 +1351,7 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 			ERR_CONTINUE(distance <= 0.0);
 			Vector<int> indices = p_lods[E];
 			ERR_CONTINUE(indices.is_empty());
+			ERR_CONTINUE(indices.size() > UINT32_MAX);
 			uint32_t index_count = static_cast<uint32_t>(indices.size());
 			ERR_CONTINUE(index_count >= (uint32_t)index_array_len); // Should be smaller..
 

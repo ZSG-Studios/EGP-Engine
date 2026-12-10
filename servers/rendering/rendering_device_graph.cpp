@@ -2618,6 +2618,7 @@ void RenderingDeviceGraph::add_synchronization() {
 }
 
 void RenderingDeviceGraph::begin_label(const Span<char> &p_label_name, const Color &p_color) {
+	ERR_FAIL_COND(p_label_name.size() > static_cast<uint64_t>(INT32_MAX)); // end_label() only clears the index, so skipping is safe.
 	uint32_t command_label_offset = command_label_chars.size();
 	int command_label_size = static_cast<int>(p_label_name.size());
 	command_label_chars.resize(command_label_offset + command_label_size + 1);

@@ -74,7 +74,7 @@ public:
 
 			// Force distance calculation to use double precision to avoid floating-point overflow for distant objects.
 			closest_point = closest_point - p_cam_position;
-			float min_depth = static_cast<float>(Math::sqrt((double)closest_point.x * (double)closest_point.x + (double)closest_point.y * (double)closest_point.y + (double)closest_point.z * (double)closest_point.z));
+			float min_depth = static_cast<float>(Math::sqrt(static_cast<double>(closest_point.x) * static_cast<double>(closest_point.x) + static_cast<double>(closest_point.y) * static_cast<double>(closest_point.y) + static_cast<double>(closest_point.z) * static_cast<double>(closest_point.z)));
 
 			Vector2 rect_min = Vector2(FLT_MAX, FLT_MAX);
 			Vector2 rect_max = Vector2(FLT_MIN, FLT_MIN);

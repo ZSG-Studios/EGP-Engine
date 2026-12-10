@@ -156,8 +156,13 @@ void AudioEffectSpectrumAnalyzerInstance::_bind_methods() {
 Vector2 AudioEffectSpectrumAnalyzerInstance::get_magnitude_for_frequency_range(float p_begin, float p_end, MagnitudeMode p_mode) const {
 	int fft_index = fft_pos;
 
-	int begin_pos = static_cast<int>(p_begin * fft_size / (mix_rate * 0.5));
-	int end_pos = static_cast<int>(p_end * fft_size / (mix_rate * 0.5));
+	const double begin_pos_raw = p_begin * fft_size / (mix_rate * 0.5);
+	const double end_pos_raw = p_end * fft_size / (mix_rate * 0.5);
+	// Negated form also rejects NaN; 2^31 is the first value past INT32_MAX.
+	ERR_FAIL_COND_V(!(begin_pos_raw > -2147483649.0 && begin_pos_raw < 2147483648.0), Vector2());
+	ERR_FAIL_COND_V(!(end_pos_raw > -2147483649.0 && end_pos_raw < 2147483648.0), Vector2());
+	int begin_pos = static_cast<int>(begin_pos_raw);
+	int end_pos = static_cast<int>(end_pos_raw);
 
 	begin_pos = CLAMP(begin_pos, 0, fft_size - 1);
 	end_pos = CLAMP(end_pos, 0, fft_size - 1);

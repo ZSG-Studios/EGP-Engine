@@ -10526,6 +10526,8 @@ RID RenderingDevice::_render_pipeline_create(RID p_shader, FramebufferFormatID p
 		multisample_state = p_multisample_state->base;
 		for (int i = 0; i < p_multisample_state->sample_masks.size(); i++) {
 			int64_t mask = p_multisample_state->sample_masks[i];
+			// Accept both signed and unsigned spellings of a 32-bit mask (-1 and 0xFFFFFFFF); anything wider would lose bits.
+			ERR_FAIL_COND_V(mask < INT32_MIN || mask > UINT32_MAX, RID());
 			multisample_state.sample_mask.push_back(static_cast<uint32_t>(mask));
 		}
 	}
