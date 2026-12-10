@@ -678,7 +678,7 @@ void TextEdit::_accessibility_action_set_value(const Variant &p_data) {
 	set_text(new_text);
 }
 
-void TextEdit::_accessibility_action_menu(const Variant &p_data) {
+void TextEdit::_accessibility_action_menu(const Variant &) {
 	if (context_menu_enabled) {
 		_update_context_menu();
 		adjust_viewport_to_caret();
@@ -732,7 +732,7 @@ void TextEdit::_accessibility_scroll_set(const Variant &p_data) {
 	queue_accessibility_update();
 }
 
-void TextEdit::_accessibility_action_scroll_into_view(const Variant &p_data, int p_line, int p_wrap) {
+void TextEdit::_accessibility_action_scroll_into_view(const Variant &, int p_line, int p_wrap) {
 	double delta = get_scroll_pos_for_line(p_line, p_wrap) - get_v_scroll();
 	if (delta < 0) {
 		_scroll_up(-delta, false);
@@ -9207,7 +9207,7 @@ void TextEdit::_cancel_drag_and_drop_text() {
 }
 
 /* Selection */
-void TextEdit::_selection_changed(int p_caret) {
+void TextEdit::_selection_changed(int) {
 	if (!selecting_enabled) {
 		return;
 	}
@@ -9923,7 +9923,7 @@ Vector<int> TextEdit::get_caret_index_edit_order() {
 	return carets_order;
 }
 
-void TextEdit::adjust_carets_after_edit(int p_caret, int p_from_line, int p_from_col, int p_to_line, int p_to_col) {
+void TextEdit::adjust_carets_after_edit(int, int, int, int, int) {
 }
 
 int TextEdit::get_selection_line(int p_caret) const {

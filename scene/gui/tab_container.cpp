@@ -421,21 +421,21 @@ Vector<Control *> TabContainer::_get_tab_controls() const {
 	return controls;
 }
 
-Variant TabContainer::_get_drag_data_fw(const Point2 &p_point, Control *p_from_control) {
+Variant TabContainer::_get_drag_data_fw(const Point2 &p_point, Control *) {
 	if (!drag_to_rearrange_enabled) {
 		return Variant();
 	}
 	return tab_bar->_handle_get_drag_data("tab_container_tab", p_point);
 }
 
-bool TabContainer::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) const {
+bool TabContainer::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	if (!drag_to_rearrange_enabled) {
 		return false;
 	}
 	return tab_bar->_handle_can_drop_data("tab_container_tab", p_point, p_data);
 }
 
-void TabContainer::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) {
+void TabContainer::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	if (!drag_to_rearrange_enabled) {
 		return;
 	}

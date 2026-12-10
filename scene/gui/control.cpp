@@ -73,7 +73,7 @@ public:
 	virtual CompareLessFunc get_compare_less_func() const override { return compare_less; }
 	virtual ObjectID get_object() const override { return ObjectID(); }
 	virtual StringName get_method() const override { return StringName(); }
-	virtual void call(const Variant **p_arguments, int p_argcount, Variant &r_return_value, Callable::CallError &r_call_error) const override {
+	virtual void call(const Variant **, int, Variant &, Callable::CallError &) const override {
 		Control *owner = Object::cast_to<Control>(ObjectDB::get_instance(owner_id));
 		if (owner && !owner->is_queued_for_deletion()) {
 			owner->call_on_all_layout_pending_finished(callback);
@@ -2635,7 +2635,7 @@ void Control::_call_gui_input(const Ref<InputEvent> &p_event) {
 	gui_input(p_event);
 }
 
-void Control::gui_input(const Ref<InputEvent> &p_event) {
+void Control::gui_input(const Ref<InputEvent> &) {
 }
 
 void Control::accept_event() {
@@ -4083,7 +4083,7 @@ Variant Control::get_theme_item(Theme::DataType p_data_type, const StringName &p
 	return Variant();
 }
 
-Variant Control::get_used_theme_item(const String &p_full_name, const StringName &p_theme_type) const {
+Variant Control::get_used_theme_item(const String &p_full_name, const StringName &) const {
 	if (p_full_name.begins_with("theme_override_icons/")) {
 		String name = p_full_name.substr(strlen("theme_override_icons/"));
 		if (has_theme_icon(name)) { // Exclude cached and default ones.
@@ -4669,29 +4669,29 @@ void Control::_ensure_allocated_offset_transform() {
 
 // Base object overrides.
 
-void Control::_accessibility_action_foucs(const Variant &p_data) {
+void Control::_accessibility_action_foucs(const Variant &) {
 	grab_focus();
 }
 
-void Control::_accessibility_action_blur(const Variant &p_data) {
+void Control::_accessibility_action_blur(const Variant &) {
 	release_focus();
 }
 
-void Control::_accessibility_action_show_tooltip(const Variant &p_data) {
+void Control::_accessibility_action_show_tooltip(const Variant &) {
 	Viewport *vp = get_viewport();
 	if (vp) {
 		vp->show_tooltip(this);
 	}
 }
 
-void Control::_accessibility_action_hide_tooltip(const Variant &p_data) {
+void Control::_accessibility_action_hide_tooltip(const Variant &) {
 	Viewport *vp = get_viewport();
 	if (vp) {
 		vp->cancel_tooltip();
 	}
 }
 
-void Control::_accessibility_action_scroll_into_view(const Variant &p_data) {
+void Control::_accessibility_action_scroll_into_view(const Variant &) {
 	ScrollContainer *sc = Object::cast_to<ScrollContainer>(get_parent());
 	if (sc) {
 		sc->ensure_control_visible(this);

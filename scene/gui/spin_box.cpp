@@ -38,7 +38,7 @@
 #include "scene/theme/theme_db.h"
 #include "servers/display/accessibility_server.h"
 
-void SpinBoxLineEdit::_accessibility_action_inc(const Variant &p_data) {
+void SpinBoxLineEdit::_accessibility_action_inc(const Variant &) {
 	SpinBox *parent_sb = Object::cast_to<SpinBox>(get_parent());
 	if (parent_sb) {
 		double step = ((parent_sb->get_step() > 0) ? parent_sb->get_step() : 1);
@@ -46,7 +46,7 @@ void SpinBoxLineEdit::_accessibility_action_inc(const Variant &p_data) {
 	}
 }
 
-void SpinBoxLineEdit::_accessibility_action_dec(const Variant &p_data) {
+void SpinBoxLineEdit::_accessibility_action_dec(const Variant &) {
 	SpinBox *parent_sb = Object::cast_to<SpinBox>(get_parent());
 	if (parent_sb) {
 		double step = ((parent_sb->get_step() > 0) ? parent_sb->get_step() : 1);
@@ -234,7 +234,7 @@ LineEdit *SpinBox::get_line_edit() {
 	return line_edit;
 }
 
-void SpinBox::_line_edit_input(const Ref<InputEvent> &p_event) {
+void SpinBox::_line_edit_input(const Ref<InputEvent> &) {
 	if (drag.enabled) {
 		line_edit->accept_event();
 	}

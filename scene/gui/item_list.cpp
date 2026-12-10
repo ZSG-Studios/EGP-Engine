@@ -1312,7 +1312,7 @@ void ItemList::_accessibility_action_scroll_right(const Variant &p_data) {
 	}
 }
 
-void ItemList::_accessibility_action_scroll_into_view(const Variant &p_data, int p_index) {
+void ItemList::_accessibility_action_scroll_into_view(const Variant &, int p_index) {
 	ERR_FAIL_INDEX(p_index, items.size());
 
 	Rect2 r = items[p_index].rect_cache;
@@ -1333,11 +1333,11 @@ void ItemList::_accessibility_action_scroll_into_view(const Variant &p_data, int
 	}
 }
 
-void ItemList::_accessibility_action_focus(const Variant &p_data, int p_index) {
+void ItemList::_accessibility_action_focus(const Variant &, int p_index) {
 	select(p_index);
 }
 
-void ItemList::_accessibility_action_blur(const Variant &p_data, int p_index) {
+void ItemList::_accessibility_action_blur(const Variant &, int p_index) {
 	deselect(p_index);
 }
 

@@ -634,11 +634,11 @@ RID TabBar::get_focused_accessibility_element() const {
 	}
 }
 
-void TabBar::_accessibility_action_scroll_into_view(const Variant &p_data, int p_index) {
+void TabBar::_accessibility_action_scroll_into_view(const Variant &, int p_index) {
 	ensure_tab_visible(p_index);
 }
 
-void TabBar::_accessibility_action_focus(const Variant &p_data, int p_index) {
+void TabBar::_accessibility_action_focus(const Variant &, int p_index) {
 	set_current_tab(p_index);
 }
 
@@ -1961,7 +1961,7 @@ Variant TabBar::_handle_get_drag_data(const String &p_type, const Point2 &p_poin
 	return drag_data;
 }
 
-bool TabBar::_handle_can_drop_data(const String &p_type, const Point2 &p_point, const Variant &p_data) const {
+bool TabBar::_handle_can_drop_data(const String &p_type, const Point2 &, const Variant &p_data) const {
 	Dictionary d = p_data;
 	if (d.get("type", "").operator String() != "tab") {
 		return false;

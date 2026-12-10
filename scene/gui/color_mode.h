@@ -95,7 +95,7 @@ public:
 
 	virtual float get_slider_step() const override { return 1; }
 	virtual String get_slider_label(int idx) const override;
-	virtual float get_slider_max(int idx) const override { return 255; }
+	virtual float get_slider_max([[maybe_unused]] int idx) const override { return 255; }
 	virtual bool get_allow_greater() const override { return true; }
 	virtual float get_slider_value(int idx) const override;
 

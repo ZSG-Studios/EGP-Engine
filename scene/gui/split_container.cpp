@@ -218,7 +218,7 @@ Control::CursorShape SplitContainerDragger::get_cursor_shape(const Point2 &p_pos
 	return Control::get_cursor_shape(p_pos);
 }
 
-void SplitContainerDragger::_accessibility_action_inc(const Variant &p_data) {
+void SplitContainerDragger::_accessibility_action_inc(const Variant &) {
 	SplitContainer *sc = Object::cast_to<SplitContainer>(get_parent());
 
 	if (sc->collapsed || sc->valid_children.size() < 2u || !sc->dragging_enabled) {
@@ -228,7 +228,7 @@ void SplitContainerDragger::_accessibility_action_inc(const Variant &p_data) {
 	sc->clamp_split_offset(dragger_index);
 }
 
-void SplitContainerDragger::_accessibility_action_dec(const Variant &p_data) {
+void SplitContainerDragger::_accessibility_action_dec(const Variant &) {
 	SplitContainer *sc = Object::cast_to<SplitContainer>(get_parent());
 
 	if (sc->collapsed || sc->valid_children.size() < 2u || !sc->dragging_enabled) {

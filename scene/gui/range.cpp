@@ -94,12 +94,12 @@ void Range::_value_changed_notify() {
 	queue_redraw();
 }
 
-void Range::_accessibility_action_inc(const Variant &p_data) {
+void Range::_accessibility_action_inc(const Variant &) {
 	double step = ((shared->step > 0) ? shared->step : 1);
 	set_value(shared->val + step);
 }
 
-void Range::_accessibility_action_dec(const Variant &p_data) {
+void Range::_accessibility_action_dec(const Variant &) {
 	double step = ((shared->step > 0) ? shared->step : 1);
 	set_value(shared->val - step);
 }

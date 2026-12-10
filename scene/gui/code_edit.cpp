@@ -1591,7 +1591,7 @@ bool CodeEdit::is_drawing_executing_lines_gutter() const {
 	return draw_executing_lines;
 }
 
-void CodeEdit::_main_gutter_draw_callback(int p_line, int p_gutter, const Rect2 &p_region) {
+void CodeEdit::_main_gutter_draw_callback(int p_line, int, const Rect2 &p_region) {
 	bool hovering = get_hovered_gutter() == Vector2i(main_gutter, p_line);
 	RID ci = get_text_canvas_item();
 	if (draw_breakpoints && theme_cache.breakpoint_icon.is_valid()) {
@@ -1781,7 +1781,7 @@ int CodeEdit::get_line_numbers_min_digits() const {
 	return line_numbers_min_digits;
 }
 
-void CodeEdit::_line_number_draw_callback(int p_line, int p_gutter, const Rect2 &p_region) {
+void CodeEdit::_line_number_draw_callback(int p_line, int, const Rect2 &p_region) {
 	if (!Rect2(Vector2(0, 0), get_size()).intersects(p_region)) {
 		return;
 	}
@@ -1845,7 +1845,7 @@ bool CodeEdit::is_drawing_fold_gutter() const {
 	return is_gutter_drawn(fold_gutter);
 }
 
-void CodeEdit::_fold_gutter_draw_callback(int p_line, int p_gutter, Rect2 p_region) {
+void CodeEdit::_fold_gutter_draw_callback(int p_line, int, Rect2 p_region) {
 	if (!can_fold_line(p_line) && !is_line_folded(p_line)) {
 		set_line_gutter_clickable(p_line, fold_gutter, false);
 		return;

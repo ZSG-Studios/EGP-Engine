@@ -457,7 +457,7 @@ void ColorPickerShapeRectangle::_initialize_controls() {
 	controls.append(hue_slider);
 }
 
-void ColorPickerShapeRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool p_is_echo) {
+void ColorPickerShapeRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool) {
 	if (sv_square->has_focus()) {
 		color_picker->s = CLAMP(color_picker->s + p_color_change_vector.x / 100.0, 0, 1);
 		color_picker->v = CLAMP(color_picker->v - p_color_change_vector.y / 100.0, 0, 1);
@@ -519,7 +519,7 @@ void ColorPickerShapeOKHSRectangle::grab_focus() {
 	square_overlay->grab_focus();
 }
 
-void ColorPickerShapeOKHSRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool p_is_echo) {
+void ColorPickerShapeOKHSRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool) {
 	if (square_overlay->has_focus()) {
 		color_picker->ok_hsl_h = CLAMP(color_picker->ok_hsl_h + p_color_change_vector.x / 100.0, 0, 1);
 		color_picker->ok_hsl_s = CLAMP(color_picker->ok_hsl_s - p_color_change_vector.y / 100.0, 0, 1);
@@ -605,7 +605,7 @@ void ColorPickerShapeOKHSRectangle::_value_slider_draw() {
 	value_slider->draw_line(Vector2(0, y), Vector2(size.x, y), color.inverted());
 }
 
-void ColorPickerShapeOKHLRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool p_is_echo) {
+void ColorPickerShapeOKHLRectangle::_update_cursor(const Vector2 &p_color_change_vector, bool) {
 	if (square_overlay->has_focus()) {
 		color_picker->ok_hsl_h = CLAMP(color_picker->ok_hsl_h + p_color_change_vector.x / 100.0, 0, 1);
 		color_picker->ok_hsl_l = CLAMP(color_picker->ok_hsl_l - p_color_change_vector.y / 100.0, 0, 1);
@@ -991,7 +991,7 @@ void ColorPickerShapeVHSCircle::_value_slider_draw() {
 	value_slider->draw_line(Vector2(0, y), Vector2(size.x, y), color.inverted());
 }
 
-void ColorPickerShapeVHSCircle::_update_cursor(const Vector2 &p_color_change_vector, bool p_is_echo) {
+void ColorPickerShapeVHSCircle::_update_cursor(const Vector2 &p_color_change_vector, bool) {
 	if (circle_overlay->has_focus()) {
 		const Vector2 center = circle_overlay->get_size() / 2.0;
 		const Vector2 hue_offset = center * Vector2(Math::cos(color_picker->h * Math::TAU), Math::sin(color_picker->h * Math::TAU)) * color_picker->s;
@@ -1084,7 +1084,7 @@ void ColorPickerShapeOKHSLCircle::_value_slider_draw() {
 	value_slider->draw_line(Vector2(0, y), Vector2(size.x, y), Color::from_ok_hsl(ok_hsl_h, 1, ok_hsl_l).inverted());
 }
 
-void ColorPickerShapeOKHSLCircle::_update_cursor(const Vector2 &p_color_change_vector, bool p_is_echo) {
+void ColorPickerShapeOKHSLCircle::_update_cursor(const Vector2 &p_color_change_vector, bool) {
 	if (circle_overlay->has_focus()) {
 		const Vector2 center = circle_overlay->get_size() / 2.0;
 		const Vector2 hue_offset = center * Vector2(Math::cos(color_picker->ok_hsl_h * Math::TAU), Math::sin(color_picker->ok_hsl_h * Math::TAU)) * color_picker->ok_hsl_s;

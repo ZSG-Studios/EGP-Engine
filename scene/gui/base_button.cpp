@@ -119,7 +119,7 @@ void BaseButton::gui_input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-void BaseButton::_accessibility_action_click(const Variant &p_data) {
+void BaseButton::_accessibility_action_click(const Variant &) {
 	press();
 }
 
@@ -300,7 +300,7 @@ void BaseButton::on_action_event(Ref<InputEvent> p_event) {
 void BaseButton::pressed() {
 }
 
-void BaseButton::toggled(bool p_pressed) {
+void BaseButton::toggled(bool) {
 }
 
 void BaseButton::set_disabled(bool p_disabled) {

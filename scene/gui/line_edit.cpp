@@ -1247,7 +1247,7 @@ void LineEdit::_accessibility_action_set_value(const Variant &p_data) {
 	set_text(new_text);
 }
 
-void LineEdit::_accessibility_action_menu(const Variant &p_data) {
+void LineEdit::_accessibility_action_menu(const Variant &) {
 	_update_context_menu();
 
 	Point2 pos = Point2(get_caret_pixel_pos().x, (get_size().y + theme_cache.font->get_height(theme_cache.font_size)) / 2);

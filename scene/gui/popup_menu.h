@@ -105,7 +105,7 @@ class PopupMenu : public Popup {
 			checkable_type = CHECKABLE_TYPE_NONE;
 		}
 
-		Item(bool p_dummy) {}
+		Item([[maybe_unused]] bool p_dummy) {}
 	};
 	RID accessibility_scroll_element;
 

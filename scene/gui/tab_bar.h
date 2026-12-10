@@ -105,7 +105,7 @@ private:
 			text_buf.instantiate();
 		}
 
-		Tab(bool p_dummy) {}
+		Tab([[maybe_unused]] bool p_dummy) {}
 	};
 
 	static inline PropertyListHelper base_property_helper;

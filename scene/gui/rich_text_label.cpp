@@ -2496,7 +2496,7 @@ void RichTextLabel::_accessibility_update_line(RID p_id, ItemFrame *p_frame, int
 	}
 }
 
-void RichTextLabel::_accessibility_action_menu(const Variant &p_data) {
+void RichTextLabel::_accessibility_action_menu(const Variant &) {
 	if (context_menu_enabled) {
 		_update_context_menu();
 		menu->set_position(get_screen_position());
@@ -2527,7 +2527,7 @@ void RichTextLabel::_accessibility_scroll_set(const Variant &p_data) {
 	vscroll->set_value(pos.y);
 }
 
-void RichTextLabel::_accessibility_focus_item(const Variant &p_data, uint64_t p_item, bool p_line, bool p_foucs) {
+void RichTextLabel::_accessibility_focus_item(const Variant &, uint64_t p_item, bool p_line, bool p_foucs) {
 	Item *it = reinterpret_cast<Item *>(p_item);
 	if (p_foucs) {
 		ItemFrame *f = nullptr;
@@ -2547,7 +2547,7 @@ void RichTextLabel::_accessibility_focus_item(const Variant &p_data, uint64_t p_
 	}
 }
 
-void RichTextLabel::_accessibility_scroll_to_item(const Variant &p_data, uint64_t p_item) {
+void RichTextLabel::_accessibility_scroll_to_item(const Variant &, uint64_t p_item) {
 	Item *it = reinterpret_cast<Item *>(p_item);
 	ItemFrame *f = nullptr;
 	_find_frame(it, &f, nullptr);
@@ -4038,7 +4038,7 @@ bool RichTextLabel::_find_layout_subitem(Item *from, Item *to) {
 	return false;
 }
 
-void RichTextLabel::_thread_function(void *p_userdata) {
+void RichTextLabel::_thread_function(void *) {
 	set_current_thread_safe_for_nodes(true);
 	_process_line_caches();
 	callable_mp(this, &RichTextLabel::_thread_end).call_deferred();
@@ -7133,7 +7133,7 @@ bool RichTextLabel::_is_click_inside_selection() const {
 	}
 }
 
-bool RichTextLabel::_search_table_cell(ItemTable *p_table, List<Item *>::Element *p_cell, const String &p_string, bool p_reverse_search, int p_from_line) {
+bool RichTextLabel::_search_table_cell(ItemTable *, List<Item *>::Element *p_cell, const String &p_string, bool p_reverse_search, int p_from_line) {
 	ERR_FAIL_COND_V(p_cell->get()->type != ITEM_FRAME, false); // Children should all be frames.
 	ItemFrame *frame = static_cast<ItemFrame *>(p_cell->get());
 	if (p_from_line < 0) {

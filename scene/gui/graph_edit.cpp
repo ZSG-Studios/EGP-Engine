@@ -618,7 +618,7 @@ void GraphEdit::_graph_element_resize_request(const Vector2 &p_new_minsize, Node
 	}
 }
 
-void GraphEdit::_graph_frame_autoshrink_changed(const Vector2 &p_new_minsize, GraphFrame *p_frame) {
+void GraphEdit::_graph_frame_autoshrink_changed(const Vector2 &, GraphFrame *p_frame) {
 	ERR_FAIL_NULL_MSG(connections_layer, "connections_layer is missing.");
 
 	_update_graph_frame(p_frame);
@@ -640,7 +640,7 @@ void GraphEdit::_graph_element_moved(Node *p_node) {
 	callable_mp(this, &GraphEdit::_update_top_connection_layer).call_deferred();
 }
 
-void GraphEdit::_graph_node_slot_updated(int p_index, Node *p_node) {
+void GraphEdit::_graph_node_slot_updated(int, Node *p_node) {
 	ERR_FAIL_NULL_MSG(connections_layer, "connections_layer is missing.");
 	GraphNode *graph_node = Object::cast_to<GraphNode>(p_node);
 	ERR_FAIL_NULL(graph_node);
@@ -2329,7 +2329,7 @@ void GraphEdit::key_input(const Ref<InputEvent> &p_ev) {
 	}
 }
 
-void GraphEdit::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void GraphEdit::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	ERR_FAIL_NULL_MSG(connections_layer, "connections_layer is missing.");
 
 	scroll_offset = (scroll_offset - p_scroll_vec).clamp(min_scroll_offset, max_scroll_offset - get_size());
@@ -2344,7 +2344,7 @@ void GraphEdit::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
 	connections_layer->queue_redraw();
 }
 
-void GraphEdit::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent> p_event) {
+void GraphEdit::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent>) {
 	// We need to invalidate all connections since we don't know whether
 	// the user is zooming/panning at the same time.
 	_invalidate_connection_line_cache();

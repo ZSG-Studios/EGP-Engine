@@ -385,8 +385,8 @@ protected:
 	virtual void _dir_contents_changed() {}
 
 	virtual bool _should_use_native_popup() const;
-	virtual bool _should_hide_file(const String &p_file) const { return false; }
-	virtual Color _get_folder_color(const String &p_path) const { return theme_cache.folder_icon_color; }
+	virtual bool _should_hide_file([[maybe_unused]] const String &p_file) const { return false; }
+	virtual Color _get_folder_color([[maybe_unused]] const String &p_path) const { return theme_cache.folder_icon_color; }
 	virtual Vector2i _get_list_mode_icon_size() const;
 
 	virtual void _popup_base(const Rect2i &p_screen_rect = Rect2i()) override;
@@ -447,7 +447,7 @@ public:
 	String get_root_subfolder() const;
 
 #ifndef DISABLE_DEPRECATED
-	void set_mode_overrides_title(bool p_override) {}
+	void set_mode_overrides_title([[maybe_unused]] bool p_override) {}
 	bool is_mode_overriding_title() const { return true; }
 #endif
 

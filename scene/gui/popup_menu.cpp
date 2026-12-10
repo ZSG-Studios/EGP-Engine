@@ -1444,7 +1444,7 @@ void PopupMenu::remove_child_notify(Node *p_child) {
 	_menu_changed();
 }
 
-void PopupMenu::_accessibility_action_click(const Variant &p_data, int p_idx) {
+void PopupMenu::_accessibility_action_click(const Variant &, int p_idx) {
 	activate_item(p_idx);
 }
 

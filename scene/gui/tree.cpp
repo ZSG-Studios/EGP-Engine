@@ -3115,7 +3115,7 @@ void Tree::select_single_item(TreeItem *p_selected, TreeItem *p_current, int p_c
 	queue_accessibility_update();
 }
 
-Rect2 Tree::search_item_rect(TreeItem *p_from, TreeItem *p_item) {
+Rect2 Tree::search_item_rect(TreeItem *, TreeItem *) {
 	return Rect2();
 }
 
@@ -4958,23 +4958,23 @@ void Tree::_accessibility_action_scroll_set(const Variant &p_data) {
 	v_scroll->set_value(pos.y);
 }
 
-void Tree::_accessibility_action_scroll_into_view(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_scroll_into_view(const Variant &, TreeItem *p_item, int) {
 	scroll_to_item(p_item);
 }
 
-void Tree::_accessibility_action_focus(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_focus(const Variant &, TreeItem *p_item, int p_col) {
 	p_item->select(p_col);
 }
 
-void Tree::_accessibility_action_blur(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_blur(const Variant &, TreeItem *p_item, int p_col) {
 	p_item->deselect(p_col);
 }
 
-void Tree::_accessibility_action_collapse(const Variant &p_data, TreeItem *p_item) {
+void Tree::_accessibility_action_collapse(const Variant &, TreeItem *p_item) {
 	p_item->set_collapsed(true);
 }
 
-void Tree::_accessibility_action_expand(const Variant &p_data, TreeItem *p_item) {
+void Tree::_accessibility_action_expand(const Variant &, TreeItem *p_item) {
 	p_item->set_collapsed(false);
 }
 
@@ -4986,11 +4986,11 @@ void Tree::_accessibility_action_set_num_value(const Variant &p_data, TreeItem *
 	p_item->set_range(p_col, p_data);
 }
 
-void Tree::_accessibility_action_set_bool_value(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_set_bool_value(const Variant &, TreeItem *p_item, int p_col) {
 	p_item->set_checked(p_col, !p_item->cells[p_col].checked);
 }
 
-void Tree::_accessibility_action_edit_custom(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_edit_custom(const Variant &, TreeItem *p_item, int p_col) {
 	float popup_scale = popup_editor->is_embedded() ? 1.0 : popup_editor->get_parent_visible_window()->get_content_scale_factor();
 	Rect2 rect;
 	if (select_mode == SELECT_ROW) {
@@ -5007,15 +5007,15 @@ void Tree::_accessibility_action_edit_custom(const Variant &p_data, TreeItem *p_
 	item_edited(p_col, p_item);
 }
 
-void Tree::_accessibility_action_set_inc(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_set_inc(const Variant &, TreeItem *p_item, int p_col) {
 	p_item->set_range(p_col, p_item->cells[p_col].val + p_item->cells[p_col].step);
 }
 
-void Tree::_accessibility_action_set_dec(const Variant &p_data, TreeItem *p_item, int p_col) {
+void Tree::_accessibility_action_set_dec(const Variant &, TreeItem *p_item, int p_col) {
 	p_item->set_range(p_col, p_item->cells[p_col].val - p_item->cells[p_col].step);
 }
 
-void Tree::_accessibility_action_button_press(const Variant &p_data, TreeItem *p_item, int p_col, int p_btn) {
+void Tree::_accessibility_action_button_press(const Variant &, TreeItem *p_item, int p_col, int p_btn) {
 	emit_signal("button_clicked", p_item, p_col, p_btn, MouseButton::LEFT);
 }
 

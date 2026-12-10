@@ -95,7 +95,7 @@ private:
 			text_buf.instantiate();
 		}
 
-		Item(bool p_dummy) {}
+		Item([[maybe_unused]] bool p_dummy) {}
 	};
 	RID accessibility_scroll_element;
 

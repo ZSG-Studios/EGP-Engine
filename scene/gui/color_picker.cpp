@@ -1048,7 +1048,7 @@ void ColorPicker::_set_mode_popup_value(ColorModeType p_mode) {
 	}
 }
 
-Variant ColorPicker::_get_drag_data_fw(const Point2 &p_point, Control *p_from_control) {
+Variant ColorPicker::_get_drag_data_fw(const Point2 &, Control *p_from_control) {
 	ColorPresetButton *dragged_preset_button = Object::cast_to<ColorPresetButton>(p_from_control);
 
 	if (!dragged_preset_button) {
@@ -1065,7 +1065,7 @@ Variant ColorPicker::_get_drag_data_fw(const Point2 &p_point, Control *p_from_co
 	return drag_data;
 }
 
-bool ColorPicker::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) const {
+bool ColorPicker::_can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	if (!d.has("type") || String(d["type"]) != "color_preset") {
 		return false;
@@ -1073,7 +1073,7 @@ bool ColorPicker::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data
 	return true;
 }
 
-void ColorPicker::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) {
+void ColorPicker::_drop_data_fw(const Point2 &, const Variant &p_data, Control *p_from_control) {
 	Dictionary d = p_data;
 	if (!d.has("type")) {
 		return;
@@ -2636,7 +2636,7 @@ Color ColorPresetButton::get_preset_color() const {
 	return preset_color;
 }
 
-String ColorPresetButton::get_tooltip(const Point2 &p_pos) const {
+String ColorPresetButton::get_tooltip(const Point2 &) const {
 	Color color = get_preset_color();
 	if (recent) {
 		return vformat(atr(ETR("Color: %s\nLMB: Apply color")), color_to_string(color, color.a < 1));
