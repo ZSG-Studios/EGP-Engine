@@ -69,5 +69,5 @@ void initialize_vorbis_module(ModuleInitializationLevel p_level) {
 #endif
 }
 
-void uninitialize_vorbis_module(ModuleInitializationLevel p_level) {
+void uninitialize_vorbis_module(ModuleInitializationLevel) {
 }
