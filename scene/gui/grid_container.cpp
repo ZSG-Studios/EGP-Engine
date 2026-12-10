@@ -122,7 +122,7 @@ void GridContainer::_resort() {
 	}
 
 	int max_col = MIN(valid_controls_index, columns);
-	int max_row = std::ceil((float)valid_controls_index / (float)columns);
+	int max_row = static_cast<int>(std::ceil(static_cast<float>(valid_controls_index) / static_cast<float>(columns)));
 
 	// Consider all empty columns expanded.
 	for (int i = valid_controls_index; i < columns; i++) {
@@ -159,11 +159,11 @@ void GridContainer::_resort() {
 		}
 	}
 	if (empty_space.width > 0 && total_desired_extra_space > 0) {
-		real_t space_available_ratio = MIN(real_t(empty_space.width) / real_t(total_desired_extra_space), 1.0);
+		real_t space_available_ratio = MIN(real_t(empty_space.width) / real_t(total_desired_extra_space), real_t(1.0));
 		for (const KeyValue<int, int> &E : col_desiredw) {
 			int desired_extra_space = E.value - col_minw[E.key];
 			if (desired_extra_space > 0) {
-				int desired_size_increase = floor(desired_extra_space * space_available_ratio);
+				int desired_size_increase = static_cast<int>(floor(desired_extra_space * space_available_ratio));
 				col_minw[E.key] += desired_size_increase;
 				if (!col_expanded.has(E.key)) {
 					remaining_space.width -= desired_size_increase;
@@ -179,11 +179,11 @@ void GridContainer::_resort() {
 		}
 	}
 	if (empty_space.height > 0 && total_desired_extra_space > 0) {
-		real_t space_available_ratio = MIN(real_t(empty_space.height) / real_t(total_desired_extra_space), 1.0);
+		real_t space_available_ratio = MIN(real_t(empty_space.height) / real_t(total_desired_extra_space), real_t(1.0));
 		for (const KeyValue<int, int> &E : row_desiredh) {
 			int desired_extra_space = E.value - row_minh[E.key];
 			if (desired_extra_space > 0) {
-				int desired_size_increase = floor(desired_extra_space * space_available_ratio);
+				int desired_size_increase = static_cast<int>(floor(desired_extra_space * space_available_ratio));
 				row_minh[E.key] += desired_size_increase;
 				if (!row_expanded.has(E.key)) {
 					remaining_space.height -= desired_size_increase;
@@ -278,15 +278,15 @@ void GridContainer::_resort() {
 	int col_remaining_pixel = 0;
 	int col_expand = 0;
 	if (col_expanded.size() > 0) {
-		col_expand = remaining_space.width / col_expanded.size();
-		col_remaining_pixel = remaining_space.width - col_expanded.size() * col_expand;
+		col_expand = static_cast<int>(remaining_space.width / col_expanded.size());
+		col_remaining_pixel = static_cast<int>(remaining_space.width - col_expanded.size() * col_expand);
 	}
 
 	int row_remaining_pixel = 0;
 	int row_expand = 0;
 	if (row_expanded.size() > 0) {
-		row_expand = remaining_space.height / row_expanded.size();
-		row_remaining_pixel = remaining_space.height - row_expanded.size() * row_expand;
+		row_expand = static_cast<int>(remaining_space.height / row_expanded.size());
+		row_remaining_pixel = static_cast<int>(remaining_space.height - row_expanded.size() * row_expand);
 	}
 
 	bool rtl = is_layout_rtl();
@@ -328,7 +328,7 @@ void GridContainer::_resort() {
 
 		if (col == 0) {
 			if (rtl) {
-				col_ofs = get_size().width;
+				col_ofs = static_cast<int>(get_size().width);
 			} else {
 				col_ofs = 0;
 			}
@@ -343,8 +343,8 @@ void GridContainer::_resort() {
 		}
 
 		Size2 s(
-				col_expanded.has(col) ? col_expand : (col_fixed_size.has(col) ? col_fixed_size[col] : col_minw[col]),
-				row_expanded.has(row) ? row_expand : (row_fixed_size.has(row) ? row_fixed_size[row] : row_minh[row]));
+				static_cast<real_t>(col_expanded.has(col) ? col_expand : (col_fixed_size.has(col) ? col_fixed_size[col] : col_minw[col])),
+				static_cast<real_t>(row_expanded.has(row) ? row_expand : (row_fixed_size.has(row) ? row_fixed_size[row] : row_minh[row])));
 
 		// Add the remaining pixel to the expanding columns and rows, starting from left and top.
 		if (col_expanded.has(col) && col < col_remaining_pixel_index) {
@@ -355,13 +355,13 @@ void GridContainer::_resort() {
 		}
 
 		if (rtl) {
-			Point2 p(col_ofs - s.width, row_ofs);
+			Point2 p(col_ofs - s.width, static_cast<real_t>(row_ofs));
 			fit_child_in_rect(c, Rect2(p, s));
-			col_ofs -= s.width + theme_cache.h_separation;
+			col_ofs = static_cast<int>(col_ofs - (s.width + theme_cache.h_separation));
 		} else {
-			Point2 p(col_ofs, row_ofs);
+			Point2 p(static_cast<real_t>(col_ofs), static_cast<real_t>(row_ofs));
 			fit_child_in_rect(c, Rect2(p, s));
-			col_ofs += s.width + theme_cache.h_separation;
+			col_ofs = static_cast<int>(col_ofs + (s.width + theme_cache.h_separation));
 		}
 	}
 }
@@ -438,15 +438,15 @@ Size2 GridContainer::_get_minimum_size(bool p_use_desired_sizes) const {
 		real_t row_height = (c->get_v_size_flags().has_flag(SIZE_MAXIMIZE) && max_size.height >= 0) ? max_size.height : min_size.height;
 
 		if (col_minw.has(col)) {
-			col_minw[col] = MAX(col_minw[col], col_width);
+			col_minw[col] = static_cast<int>(MAX(col_minw[col], col_width));
 		} else {
-			col_minw[col] = col_width;
+			col_minw[col] = static_cast<int>(col_width);
 		}
 
 		if (row_minh.has(row)) {
-			row_minh[row] = MAX(row_minh[row], row_height);
+			row_minh[row] = static_cast<int>(MAX(row_minh[row], row_height));
 		} else {
-			row_minh[row] = row_height;
+			row_minh[row] = static_cast<int>(row_height);
 		}
 		max_col = MAX(col, max_col);
 		max_row = MAX(row, max_row);

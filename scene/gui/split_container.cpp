@@ -156,12 +156,12 @@ void SplitContainerDragger::gui_input(const Ref<InputEvent> &p_event) {
 	}
 
 	if ((sc->vertical && p_event->is_action_pressed("ui_up", true)) || (!sc->vertical && !is_layout_rtl() && p_event->is_action_pressed("ui_left", true)) || (!sc->vertical && is_layout_rtl() && p_event->is_action_pressed("ui_right", true))) {
-		sc->set_split_offset(sc->get_split_offset(dragger_index) - (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1, dragger_index);
+		sc->set_split_offset(static_cast<int>(sc->get_split_offset(dragger_index) - (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1), dragger_index);
 		sc->clamp_split_offset(dragger_index);
 		accept_event();
 		return;
 	} else if ((sc->vertical && p_event->is_action_pressed("ui_down", true)) || (!sc->vertical && !is_layout_rtl() && p_event->is_action_pressed("ui_right", true)) || (!sc->vertical && is_layout_rtl() && p_event->is_action_pressed("ui_left", true))) {
-		sc->set_split_offset(sc->get_split_offset(dragger_index) + (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1, dragger_index);
+		sc->set_split_offset(static_cast<int>(sc->get_split_offset(dragger_index) + (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1), dragger_index);
 		sc->clamp_split_offset(dragger_index);
 		accept_event();
 		return;
@@ -224,7 +224,7 @@ void SplitContainerDragger::_accessibility_action_inc(const Variant &) {
 	if (sc->collapsed || sc->valid_children.size() < 2u || !sc->dragging_enabled) {
 		return;
 	}
-	sc->set_split_offset(sc->get_split_offset(dragger_index) - (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1, dragger_index);
+	sc->set_split_offset(static_cast<int>(sc->get_split_offset(dragger_index) - (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1), dragger_index);
 	sc->clamp_split_offset(dragger_index);
 }
 
@@ -234,7 +234,7 @@ void SplitContainerDragger::_accessibility_action_dec(const Variant &) {
 	if (sc->collapsed || sc->valid_children.size() < 2u || !sc->dragging_enabled) {
 		return;
 	}
-	sc->set_split_offset(sc->get_split_offset(dragger_index) + (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1, dragger_index);
+	sc->set_split_offset(static_cast<int>(sc->get_split_offset(dragger_index) + (sc->vertical ? sc->get_size().height : sc->get_size().width) * 0.1), dragger_index);
 	sc->clamp_split_offset(dragger_index);
 }
 
@@ -390,7 +390,7 @@ void SplitContainerDragger::_notification(int p_what) {
 				}
 			}
 			if (sc->show_drag_area && Engine::get_singleton()->is_editor_hint()) {
-				draw_rect(Rect2(Vector2(0, 0), get_size()), sc->dragging_enabled ? Color(1, 1, 0, 0.3) : Color(1, 0, 0, 0.3));
+				draw_rect(Rect2(Vector2(0, 0), get_size()), sc->dragging_enabled ? Color(1, 1, 0, 0.3f) : Color(1, 0, 0, 0.3f));
 			}
 		} break;
 	}
@@ -674,7 +674,7 @@ void SplitContainer::_set_desired_sizes(const PackedInt32Array &p_desired_sizes,
 	}
 
 	if (stretch_total > 0.0) {
-		real_t desired_axis_size = sep * (MAX((int)stretch_data.size() - 1, 0));
+		real_t desired_axis_size = static_cast<real_t>(sep * (MAX((int)stretch_data.size() - 1, 0)));
 		for (const StretchData &sdata : stretch_data) {
 			desired_axis_size += sdata.final_size;
 		}
@@ -730,7 +730,7 @@ void SplitContainer::_update_default_dragger_positions() {
 	};
 
 	// First pass, determine the total stretch amount.
-	real_t stretchable_space = size - sep * ((int)valid_children.size() - 1);
+	real_t stretchable_space = static_cast<real_t>(size - sep * ((int)valid_children.size() - 1));
 	real_t stretch_total = 0;
 	int expand_count = 0;
 	LocalVector<StretchData> stretch_data;
@@ -977,9 +977,9 @@ void SplitContainer::_resort() {
 		int size = end_pos - start_pos;
 
 		if (vertical) {
-			fit_child_in_rect(child, Rect2(Point2(0, start_pos), Size2(new_size.width, size)));
+			fit_child_in_rect(child, Rect2i(0, start_pos, new_size.width, size));
 		} else {
-			fit_child_in_rect(child, Rect2(Point2(start_pos, 0), Size2(size, new_size.height)));
+			fit_child_in_rect(child, Rect2i(start_pos, 0, size, new_size.height));
 		}
 	}
 
@@ -987,19 +987,19 @@ void SplitContainer::_resort() {
 
 	// Update dragger positions.
 	const int dragger_ctrl_size = MAX(sep, theme_cache.minimum_grab_thickness);
-	const float split_bar_offset = (dragger_ctrl_size - sep) * 0.5;
+	const float split_bar_offset = (dragger_ctrl_size - sep) * 0.5f;
 
 	ERR_FAIL_COND(dragging_area_controls.size() != dragger_positions.size());
 	for (int i = 0; i < (int)dragger_positions.size(); i++) {
 		dragging_area_controls[i]->set_mouse_filter(dragging_enabled ? MOUSE_FILTER_STOP : MOUSE_FILTER_IGNORE);
 		if (vertical) {
-			const Rect2 split_bar_rect = Rect2(rtl ? drag_area_margin_end : drag_area_margin_begin, dragger_positions[i], new_size.width - drag_area_margin_begin - drag_area_margin_end, sep);
-			dragging_area_controls[i]->set_rect(Rect2(split_bar_rect.position.x, split_bar_rect.position.y - split_bar_offset + drag_area_offset, split_bar_rect.size.x, dragger_ctrl_size));
-			dragging_area_controls[i]->split_bar_rect = Rect2(Vector2(0.0, int(split_bar_offset) - drag_area_offset), split_bar_rect.size);
+			const Rect2 split_bar_rect = Rect2i(rtl ? drag_area_margin_end : drag_area_margin_begin, dragger_positions[i], new_size.width - drag_area_margin_begin - drag_area_margin_end, sep);
+			dragging_area_controls[i]->set_rect(Rect2(split_bar_rect.position.x, split_bar_rect.position.y - split_bar_offset + drag_area_offset, split_bar_rect.size.x, static_cast<real_t>(dragger_ctrl_size)));
+			dragging_area_controls[i]->split_bar_rect = Rect2(Vector2(0.0, static_cast<real_t>(static_cast<int>(split_bar_offset) - drag_area_offset)), split_bar_rect.size);
 		} else {
-			const Rect2 split_bar_rect = Rect2(dragger_positions[i], drag_area_margin_begin, sep, new_size.height - drag_area_margin_begin - drag_area_margin_end);
-			dragging_area_controls[i]->set_rect(Rect2(split_bar_rect.position.x - split_bar_offset + drag_area_offset * (rtl ? -1 : 1), split_bar_rect.position.y, dragger_ctrl_size, split_bar_rect.size.y));
-			dragging_area_controls[i]->split_bar_rect = Rect2(Vector2(int(split_bar_offset) - drag_area_offset * (rtl ? -1 : 1), 0.0), split_bar_rect.size);
+			const Rect2 split_bar_rect = Rect2i(dragger_positions[i], drag_area_margin_begin, sep, new_size.height - drag_area_margin_begin - drag_area_margin_end);
+			dragging_area_controls[i]->set_rect(Rect2(split_bar_rect.position.x - split_bar_offset + drag_area_offset * (rtl ? -1 : 1), split_bar_rect.position.y, static_cast<real_t>(dragger_ctrl_size), split_bar_rect.size.y));
+			dragging_area_controls[i]->split_bar_rect = Rect2(Vector2(static_cast<real_t>(static_cast<int>(split_bar_offset) - drag_area_offset * (rtl ? -1 : 1)), 0.0), split_bar_rect.size);
 		}
 		dragging_area_controls[i]->queue_redraw();
 	}
@@ -1185,7 +1185,7 @@ void SplitContainer::move_child_notify(Node *p_child) {
 	Container::move_child_notify(p_child);
 
 	Control *moved_child = as_sortable_control(p_child, SortableVisibilityMode::IGNORE);
-	const int prev_index = valid_children.find(moved_child);
+	const int prev_index = static_cast<int>(valid_children.find(moved_child));
 	if (prev_index == -1) {
 		return;
 	}
@@ -1295,7 +1295,7 @@ void SplitContainer::_add_valid_child(Control *p_control) {
 }
 
 void SplitContainer::_remove_valid_child(Control *p_control) {
-	const int index = valid_children.find(p_control);
+	const int index = static_cast<int>(valid_children.find(p_control));
 	if (index == -1) {
 		return;
 	}
@@ -1368,12 +1368,12 @@ void SplitContainer::_update_nested_descendent(SplitContainer *p_nested_sc, Cont
 	}
 
 	// Make sure the nested SplitContainer is adjacent.
-	const int child_index = valid_children.find(p_direct_child);
+	const int child_index = static_cast<int>(valid_children.find(p_direct_child));
 	if (child_index < 0) {
 		return;
 	}
 	const int axis = vertical ? 1 : 0;
-	const float max_delta_pos = theme_cache.minimum_grab_thickness;
+	const float max_delta_pos = static_cast<float>(theme_cache.minimum_grab_thickness);
 
 	const float start_pos = p_direct_child->get_global_rect().get_position()[axis];
 	const float end_pos = p_direct_child->get_global_rect().get_end()[axis];
@@ -1444,7 +1444,7 @@ void SplitContainer::_update_nested_descendent(SplitContainer *p_nested_sc, Cont
 			SplitContainerMultiDragger *new_dragger = memnew(SplitContainerMultiDragger);
 			new_dragger->dragger_index = i;
 			new_dragger->split_container = p_nested_sc;
-			new_dragger->set_size(Size2(drag_thickness, drag_thickness));
+			new_dragger->set_size(Size2(static_cast<real_t>(drag_thickness), static_cast<real_t>(drag_thickness)));
 			dragger->add_child(new_dragger, false, INTERNAL_MODE_FRONT);
 
 			if (!p_nested_sc->is_connected(SceneStringName(tree_exiting), callable_mp(this, &SplitContainer::_remove_nested_descendent))) {

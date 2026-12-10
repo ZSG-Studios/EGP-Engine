@@ -263,7 +263,7 @@ void ScrollContainer::gui_input(const Ref<InputEvent> &p_gui_input) {
 			drag_speed = Vector2();
 			drag_accum = Vector2();
 			last_drag_accum = Vector2();
-			drag_from = Vector2(prev_h_scroll, prev_v_scroll);
+			drag_from = Vector2(static_cast<real_t>(prev_h_scroll), static_cast<real_t>(prev_v_scroll));
 			drag_touching = true;
 			drag_touching_deaccel = false;
 			beyond_deadzone = false;
@@ -348,29 +348,29 @@ void ScrollContainer::_update_scrollbar_position() {
 
 	int left_margin = 0;
 	if (theme_cache.scrollbar_margin_left < 0) {
-		left_margin = is_layout_rtl() ? margins.size.x : margins.position.x;
+		left_margin = static_cast<int>(is_layout_rtl() ? margins.size.x : margins.position.x);
 	} else {
 		left_margin = theme_cache.scrollbar_margin_left;
 	}
 
 	int right_margin = 0;
 	if (theme_cache.scrollbar_margin_right < 0) {
-		right_margin = is_layout_rtl() ? margins.position.x : margins.size.x;
+		right_margin = static_cast<int>(is_layout_rtl() ? margins.position.x : margins.size.x);
 	} else {
 		right_margin = theme_cache.scrollbar_margin_right;
 	}
 
-	int top_margin = theme_cache.scrollbar_margin_top < 0 ? margins.position.y : theme_cache.scrollbar_margin_top;
-	int bottom_margin = theme_cache.scrollbar_margin_bottom < 0 ? theme_cache.panel_style->get_margin(SIDE_BOTTOM) : theme_cache.scrollbar_margin_bottom;
+	int top_margin = static_cast<int>(theme_cache.scrollbar_margin_top < 0 ? margins.position.y : theme_cache.scrollbar_margin_top);
+	int bottom_margin = static_cast<int>(theme_cache.scrollbar_margin_bottom < 0 ? theme_cache.panel_style->get_margin(SIDE_BOTTOM) : theme_cache.scrollbar_margin_bottom);
 
-	h_scroll->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, left_margin);
+	h_scroll->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, static_cast<real_t>(left_margin));
 	h_scroll->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, -right_margin - vmin.width);
 	h_scroll->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, -hmin.height - bottom_margin);
-	h_scroll->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, -bottom_margin);
+	h_scroll->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, static_cast<real_t>(-bottom_margin));
 
 	v_scroll->set_anchor_and_offset(SIDE_LEFT, ANCHOR_END, -vmin.width - right_margin);
-	v_scroll->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, -right_margin);
-	v_scroll->set_anchor_and_offset(SIDE_TOP, ANCHOR_BEGIN, top_margin);
+	v_scroll->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, static_cast<real_t>(-right_margin));
+	v_scroll->set_anchor_and_offset(SIDE_TOP, ANCHOR_BEGIN, static_cast<real_t>(top_margin));
 	v_scroll->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, -hmin.height - bottom_margin);
 
 	_updating_scrollbars = false;
@@ -477,8 +477,8 @@ void ScrollContainer::ensure_control_visible(Control *p_control) {
 		}
 	}
 
-	set_h_scroll(get_h_scroll() + scroll_diff.x);
-	set_v_scroll(get_v_scroll() + scroll_diff.y);
+	set_h_scroll(static_cast<int>(get_h_scroll() + scroll_diff.x));
+	set_v_scroll(static_cast<int>(get_v_scroll() + scroll_diff.y));
 }
 
 void ScrollContainer::_reposition_children() {
@@ -491,11 +491,11 @@ void ScrollContainer::_reposition_children() {
 	Point2 ofs = margins.position;
 
 	if (_is_h_scroll_visible() || horizontal_scroll_mode == SCROLL_MODE_RESERVE) {
-		int height = h_scroll->get_minimum_size().y + theme_cache.scrollbar_v_separation;
+		int height = static_cast<int>(h_scroll->get_minimum_size().y + theme_cache.scrollbar_v_separation);
 		if (theme_cache.scrollbar_margin_bottom >= 0) {
 			int scroll_margin = theme_cache.scrollbar_margin_bottom + height;
 			if (scroll_margin > margins.size.height) {
-				height = scroll_margin - margins.size.height;
+				height = static_cast<int>(scroll_margin - margins.size.height);
 			}
 		}
 
@@ -503,11 +503,11 @@ void ScrollContainer::_reposition_children() {
 	}
 
 	if (_is_v_scroll_visible() || vertical_scroll_mode == SCROLL_MODE_RESERVE) {
-		int width = v_scroll->get_minimum_size().width + theme_cache.scrollbar_h_separation;
+		int width = static_cast<int>(v_scroll->get_minimum_size().width + theme_cache.scrollbar_h_separation);
 		if (theme_cache.scrollbar_margin_right >= 0) {
 			int scroll_margin = theme_cache.scrollbar_margin_right + width;
 			if (scroll_margin > margins.size.width) {
-				width = scroll_margin - margins.size.width;
+				width = static_cast<int>(scroll_margin - margins.size.width);
 			}
 		}
 
@@ -525,7 +525,7 @@ void ScrollContainer::_reposition_children() {
 
 		Size2 minsize = c->get_combined_minimum_size();
 		Size2 maxsize = c->get_combined_maximum_size();
-		Rect2 r = Rect2(-Size2(get_h_scroll(), get_v_scroll()), minsize);
+		Rect2 r = Rect2(-Size2(static_cast<real_t>(get_h_scroll()), static_cast<real_t>(get_v_scroll())), minsize);
 
 		if (c->get_h_size_flags().has_flag(SIZE_EXPAND)) {
 			r.size.width = MAX(size.width, minsize.width);
@@ -661,7 +661,7 @@ void ScrollContainer::_notification(int p_what) {
 			if (scroll_on_drag_hover && get_viewport()->gui_is_dragging()) {
 				Point2 mouse_position = get_viewport()->get_mouse_position() - get_global_position();
 				Transform2D xform = get_transform();
-				if (Rect2(Point2(), xform.get_scale() * get_size()).grow(scroll_border).has_point(mouse_position)) {
+				if (Rect2(Point2(), xform.get_scale() * get_size()).grow(static_cast<real_t>(scroll_border)).has_point(mouse_position)) {
 					Point2 point;
 
 					if ((Math::abs(mouse_position.x) < Math::abs(mouse_position.x - get_size().width)) && (Math::abs(mouse_position.x) < scroll_border)) {
@@ -676,8 +676,8 @@ void ScrollContainer::_notification(int p_what) {
 						point.y = mouse_position.y - (get_size().height - scroll_border);
 					}
 
-					point *= scroll_speed * get_process_delta_time();
-					point += Point2(get_h_scroll(), get_v_scroll());
+					point *= static_cast<real_t>(scroll_speed * get_process_delta_time());
+					point += Point2(static_cast<real_t>(get_h_scroll()), static_cast<real_t>(get_v_scroll()));
 					h_scroll->set_value(point.x);
 					v_scroll->set_value(point.y);
 				}
@@ -685,8 +685,8 @@ void ScrollContainer::_notification(int p_what) {
 
 			if (drag_touching) {
 				if (drag_touching_deaccel) {
-					Vector2 pos = Vector2(h_scroll->get_value(), v_scroll->get_value());
-					pos += drag_speed * get_process_delta_time();
+					Vector2 pos = Vector2(static_cast<real_t>(h_scroll->get_value()), static_cast<real_t>(v_scroll->get_value()));
+					pos += drag_speed * static_cast<real_t>(get_process_delta_time());
 
 					bool turnoff_h = false;
 					bool turnoff_v = false;
@@ -696,7 +696,7 @@ void ScrollContainer::_notification(int p_what) {
 						turnoff_h = true;
 					}
 					if (pos.x > (h_scroll->get_max() - h_scroll->get_page())) {
-						pos.x = h_scroll->get_max() - h_scroll->get_page();
+						pos.x = static_cast<real_t>(h_scroll->get_max() - h_scroll->get_page());
 						turnoff_h = true;
 					}
 
@@ -705,7 +705,7 @@ void ScrollContainer::_notification(int p_what) {
 						turnoff_v = true;
 					}
 					if (pos.y > (v_scroll->get_max() - v_scroll->get_page())) {
-						pos.y = v_scroll->get_max() - v_scroll->get_page();
+						pos.y = static_cast<real_t>(v_scroll->get_max() - v_scroll->get_page());
 						turnoff_v = true;
 					}
 
@@ -716,17 +716,17 @@ void ScrollContainer::_notification(int p_what) {
 						v_scroll->scroll_to(pos.y);
 					}
 
-					float sgn_x = drag_speed.x < 0 ? -1 : 1;
+					float sgn_x = drag_speed.x < 0 ? -1.0f : 1.0f;
 					float val_x = Math::abs(drag_speed.x);
-					val_x -= 1000 * get_process_delta_time();
+					val_x = static_cast<float>(val_x - 1000 * get_process_delta_time());
 
 					if (val_x < 0) {
 						turnoff_h = true;
 					}
 
-					float sgn_y = drag_speed.y < 0 ? -1 : 1;
+					float sgn_y = drag_speed.y < 0 ? -1.0f : 1.0f;
 					float val_y = Math::abs(drag_speed.y);
-					val_y -= 1000 * get_process_delta_time();
+					val_y = static_cast<float>(val_y - 1000 * get_process_delta_time());
 
 					if (val_y < 0) {
 						turnoff_v = true;
@@ -742,10 +742,10 @@ void ScrollContainer::_notification(int p_what) {
 					if (time_since_motion == 0 || time_since_motion > 0.1) {
 						Vector2 diff = drag_accum - last_drag_accum;
 						last_drag_accum = drag_accum;
-						drag_speed = diff / get_process_delta_time();
+						drag_speed = diff / static_cast<real_t>(get_process_delta_time());
 					}
 
-					time_since_motion += get_process_delta_time();
+					time_since_motion = static_cast<float>(time_since_motion + get_process_delta_time());
 				}
 			}
 		} break;
@@ -780,11 +780,11 @@ void ScrollContainer::_update_scroll_hints() {
 	Rect2 margins = _get_margins();
 	Size2 scroll_size = size - margins.position - margins.size;
 
-	float v_scroll_value = v_scroll->get_value();
+	float v_scroll_value = static_cast<float>(v_scroll->get_value());
 	bool v_scroll_below_max = v_scroll_value < (largest_child_min_size.height - scroll_size.height - 1);
 	bool is_v_scrolled = v_scroll_value > 1 || v_scroll_below_max;
 
-	float h_scroll_value = h_scroll->get_value();
+	float h_scroll_value = static_cast<float>(h_scroll->get_value());
 	bool h_scroll_below_max = h_scroll_value < (largest_child_min_size.width - scroll_size.width - 1);
 	bool is_h_scrolled = h_scroll_value > 1 || h_scroll_below_max;
 
@@ -804,7 +804,7 @@ void ScrollContainer::_update_scroll_hints() {
 			scroll_hint_top_left->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, rtl ? -size.x : 0);
 			scroll_hint_top_left->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, rtl ? 0 : size.x);
 			scroll_hint_top_left->set_anchor_and_offset(SIDE_TOP, ANCHOR_BEGIN, 0);
-			scroll_hint_top_left->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_BEGIN, theme_cache.scroll_hint_vertical->get_height());
+			scroll_hint_top_left->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_BEGIN, static_cast<real_t>(theme_cache.scroll_hint_vertical->get_height()));
 		}
 
 		if (v_scroll_below_max) {
@@ -818,7 +818,7 @@ void ScrollContainer::_update_scroll_hints() {
 			scroll_hint_bottom_right->set_modulate(theme_cache.scroll_hint_vertical_color);
 			scroll_hint_bottom_right->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, rtl ? -size.x : 0);
 			scroll_hint_bottom_right->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, rtl ? 0 : size.x);
-			scroll_hint_bottom_right->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, -theme_cache.scroll_hint_vertical->get_height());
+			scroll_hint_bottom_right->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, static_cast<real_t>(-theme_cache.scroll_hint_vertical->get_height()));
 			scroll_hint_bottom_right->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, 0);
 		}
 	} else if (is_h_scrolled) {
@@ -865,7 +865,7 @@ void ScrollContainer::set_h_scroll(int p_pos) {
 }
 
 int ScrollContainer::get_h_scroll() const {
-	return h_scroll->get_value();
+	return static_cast<int>(h_scroll->get_value());
 }
 
 void ScrollContainer::set_v_scroll(int p_pos) {
@@ -874,7 +874,7 @@ void ScrollContainer::set_v_scroll(int p_pos) {
 }
 
 int ScrollContainer::get_v_scroll() const {
-	return v_scroll->get_value();
+	return static_cast<int>(v_scroll->get_value());
 }
 
 void ScrollContainer::set_horizontal_custom_step(float p_custom_step) {

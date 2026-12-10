@@ -54,7 +54,7 @@ TabContainer::CachedTab *TabContainer::get_pending_tab(int p_idx) const {
 int TabContainer::_get_internal_container_height() const {
 	int height = 0;
 	if (tabs_visible && (get_tab_count() > 0 || internal_container->get_child_count() != 1)) {
-		height = internal_container->get_bound_minimum_size().height + theme_cache.tabbar_style->get_margin(SIDE_TOP) + theme_cache.tabbar_style->get_margin(SIDE_BOTTOM);
+		height = static_cast<int>(internal_container->get_bound_minimum_size().height + theme_cache.tabbar_style->get_margin(SIDE_TOP) + theme_cache.tabbar_style->get_margin(SIDE_BOTTOM));
 	}
 
 	return height;
@@ -168,12 +168,12 @@ void TabContainer::_notification(int p_what) {
 				return;
 			}
 			int header_height = _get_internal_container_height();
-			int header_voffset = int(tabs_position == POSITION_BOTTOM) * (size.height - header_height);
+			int header_voffset = static_cast<int>(static_cast<int>(tabs_position == POSITION_BOTTOM) * (size.height - header_height));
 
 			// Draw background for the tabbar.
-			theme_cache.tabbar_style->draw(canvas, Rect2(0, header_voffset, size.width, header_height));
+			theme_cache.tabbar_style->draw(canvas, Rect2(0, static_cast<real_t>(header_voffset), size.width, static_cast<real_t>(header_height)));
 			// Draw the background for the tab's content.
-			theme_cache.panel_style->draw(canvas, Rect2(0, int(tabs_position == POSITION_TOP) * header_height, size.width, size.height - header_height));
+			theme_cache.panel_style->draw(canvas, Rect2(0, static_cast<real_t>(static_cast<int>(tabs_position == POSITION_TOP) * header_height), size.width, size.height - header_height));
 		} break;
 
 		case NOTIFICATION_VISIBILITY_CHANGED: {
@@ -331,9 +331,9 @@ void TabContainer::_repaint_internal() {
 
 		if (tabs_visible && _is_tab_bar_owned()) {
 			if (tabs_position == POSITION_BOTTOM) {
-				current_control->set_offset(SIDE_BOTTOM, -_get_internal_container_height());
+				current_control->set_offset(SIDE_BOTTOM, static_cast<real_t>(-_get_internal_container_height()));
 			} else {
-				current_control->set_offset(SIDE_TOP, _get_internal_container_height());
+				current_control->set_offset(SIDE_TOP, static_cast<real_t>(_get_internal_container_height()));
 			}
 		}
 
@@ -355,49 +355,49 @@ void TabContainer::_update_margins() {
 	// Directly check for validity, to avoid errors when quitting.
 	bool has_popup = popup_obj_id.is_valid();
 
-	int left_margin = theme_cache.tabbar_style->get_margin(SIDE_LEFT);
-	int right_margin = theme_cache.tabbar_style->get_margin(SIDE_RIGHT);
+	int left_margin = static_cast<int>(theme_cache.tabbar_style->get_margin(SIDE_LEFT));
+	int right_margin = static_cast<int>(theme_cache.tabbar_style->get_margin(SIDE_RIGHT));
 
 	if (is_layout_rtl()) {
 		SWAP(left_margin, right_margin);
 	}
 
 	if (get_tab_count() == 0) {
-		internal_container->set_offset(SIDE_LEFT, left_margin);
-		internal_container->set_offset(SIDE_RIGHT, -right_margin);
+		internal_container->set_offset(SIDE_LEFT, static_cast<real_t>(left_margin));
+		internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin));
 		_maximum_size_changed();
 		return;
 	}
 
 	switch (get_tab_alignment()) {
 		case TabBar::ALIGNMENT_LEFT: {
-			internal_container->set_offset(SIDE_LEFT, left_margin + theme_cache.side_margin);
-			internal_container->set_offset(SIDE_RIGHT, -right_margin);
+			internal_container->set_offset(SIDE_LEFT, static_cast<real_t>(left_margin + theme_cache.side_margin));
+			internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin));
 		} break;
 
 		case TabBar::ALIGNMENT_CENTER: {
-			internal_container->set_offset(SIDE_LEFT, left_margin);
-			internal_container->set_offset(SIDE_RIGHT, -right_margin);
+			internal_container->set_offset(SIDE_LEFT, static_cast<real_t>(left_margin));
+			internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin));
 		} break;
 
 		case TabBar::ALIGNMENT_RIGHT: {
-			internal_container->set_offset(SIDE_LEFT, left_margin);
+			internal_container->set_offset(SIDE_LEFT, static_cast<real_t>(left_margin));
 
 			if (has_popup) {
-				internal_container->set_offset(SIDE_RIGHT, -right_margin);
+				internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin));
 				_maximum_size_changed();
 				return;
 			}
 
-			int first_tab_pos = tab_bar->get_tab_rect(0).position.x;
+			int first_tab_pos = static_cast<int>(tab_bar->get_tab_rect(0).position.x);
 			Rect2 last_tab_rect = tab_bar->get_tab_rect(get_tab_count() - 1);
-			int total_tabs_width = left_margin + right_margin + last_tab_rect.position.x - first_tab_pos + last_tab_rect.size.width;
+			int total_tabs_width = static_cast<int>(left_margin + right_margin + last_tab_rect.position.x - first_tab_pos + last_tab_rect.size.width);
 
 			// Calculate if all the tabs would still fit if the margin was present.
 			if (get_clip_tabs() && (tab_bar->get_offset_buttons_visible() || (get_tab_count() > 1 && (total_tabs_width + theme_cache.side_margin) > get_size().width))) {
-				internal_container->set_offset(SIDE_RIGHT, -right_margin);
+				internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin));
 			} else {
-				internal_container->set_offset(SIDE_RIGHT, -right_margin - theme_cache.side_margin);
+				internal_container->set_offset(SIDE_RIGHT, static_cast<real_t>(-right_margin - theme_cache.side_margin));
 			}
 		} break;
 
