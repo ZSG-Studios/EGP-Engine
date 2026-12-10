@@ -372,6 +372,11 @@ String EditorExportPlatformWindows::get_export_option_warning(const EditorExport
 						!version_array[3].is_valid_int() || file_version.contains_char('-')) {
 					return TTR("Invalid file version.");
 				}
+				for (const String &part : version_array) {
+					if (part.to_int() > UINT16_MAX) {
+						return TTR("Invalid file version: each part must be between 0 and 65535.");
+					}
+				}
 			}
 		} else if (p_name == "application/product_version") {
 			String product_version = p_preset->get("application/product_version");
@@ -381,6 +386,11 @@ String EditorExportPlatformWindows::get_export_option_warning(const EditorExport
 						!version_array[1].is_valid_int() || !version_array[2].is_valid_int() ||
 						!version_array[3].is_valid_int() || product_version.contains_char('-')) {
 					return TTR("Invalid product version.");
+				}
+				for (const String &part : version_array) {
+					if (part.to_int() > UINT16_MAX) {
+						return TTR("Invalid product version: each part must be between 0 and 65535.");
+					}
 				}
 			}
 		}
@@ -729,6 +739,25 @@ bool EditorExportPlatformWindows::has_valid_project_configuration(const Ref<Edit
 				err += warn + "\n";
 				if (E.required) {
 					valid = false;
+				}
+			}
+		}
+	}
+
+	// The executable's fixed version keeps each part in 16 bits. A part out of range would be written as 0.0.0.0 beside
+	// the version strings, so the export is refused. This also covers the project version, used when a field is empty;
+	// a field that is set already has its warning above.
+	if (p_preset->get("application/modify_resources")) {
+		for (const char *option : { "application/file_version", "application/product_version" }) {
+			const String version = p_preset->get_version(option, true);
+			for (const String &part : version.split(".")) {
+				const int64_t value = part.to_int();
+				if (value < 0 || value > UINT16_MAX) {
+					if (String(p_preset->get(option)).is_empty()) {
+						err += vformat(TTR("The project version \"%s\" used for \"%s\" has a part outside 0 to 65535."), version, option) + "\n";
+					}
+					valid = false;
+					break;
 				}
 			}
 		}
