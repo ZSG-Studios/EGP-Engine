@@ -28,7 +28,7 @@ namespace embree
       lbounds.bounds1.upper.a = totalTimeSegments;
     }
 
-    __forceinline PrimRefMB (EmptyTy empty_, const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range_, unsigned int totalTimeSegments, size_t id)
+    __forceinline PrimRefMB (EmptyTy, const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range_, unsigned int totalTimeSegments, size_t id)
       : lbounds((LBBox3fx)lbounds_i), time_range(time_range_)
     {
       assert(activeTimeSegments > 0);

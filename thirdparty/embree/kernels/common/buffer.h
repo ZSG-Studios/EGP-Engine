@@ -269,7 +269,6 @@ namespace embree
         return dptr_ofs;
 
       throw_RTCError(RTC_ERROR_INVALID_ARGUMENT, "invalid buffer data pointer type specified");
-      return nullptr;
     }
 
     /*! returns pointer to the first element */
