@@ -634,8 +634,8 @@ void ScriptEditorDebugger::_msg_visual_profile_frame(uint64_t, const Array &p_da
 		EditorVisualProfiler::Metric::Area *areas_ptr = metric.areas.ptrw();
 		for (int i = 0; i < frame.areas.size(); i++) {
 			areas_ptr[i].name = frame.areas[i].name;
-			areas_ptr[i].cpu_time = frame.areas[i].cpu_msec;
-			areas_ptr[i].gpu_time = frame.areas[i].gpu_msec;
+			areas_ptr[i].cpu_time = static_cast<float>(frame.areas[i].cpu_msec);
+			areas_ptr[i].gpu_time = static_cast<float>(frame.areas[i].gpu_msec);
 		}
 	}
 	visual_profiler->add_frame_metric(metric);
@@ -804,10 +804,10 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 	frame.deserialize(p_data);
 	metric.valid = true;
 	metric.frame_number = frame.frame_number;
-	metric.frame_time = frame.frame_time;
-	metric.process_time = frame.process_time;
-	metric.physics_time = frame.physics_time;
-	metric.physics_frame_time = frame.physics_frame_time;
+	metric.frame_time = static_cast<float>(frame.frame_time);
+	metric.process_time = static_cast<float>(frame.process_time);
+	metric.physics_time = static_cast<float>(frame.physics_time);
+	metric.physics_frame_time = static_cast<float>(frame.physics_frame_time);
 
 	if (frame.servers.size()) {
 		EditorProfiler::Metric::Category frame_time;
@@ -856,7 +856,7 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 			item.calls = 1;
 			item.line = 0;
 			item.name = itr->name;
-			item.self = itr->time;
+			item.self = static_cast<float>(itr->time);
 			item.total = item.self;
 			item.signature = "categ::" + name + "::" + item.name;
 			item.name = EditorPropertyNameProcessor::get_singleton()->process_name(item.name, EditorPropertyNameProcessor::STYLE_CAPITALIZED);
@@ -867,16 +867,16 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 	}
 
 	EditorProfiler::Metric::Category funcs;
-	funcs.total_time = frame.script_time;
+	funcs.total_time = static_cast<float>(frame.script_time);
 	funcs.items.resize(frame.script_functions.size());
 	funcs.name = "Script Functions";
 	funcs.signature = "script_functions";
 	for (int i = 0; i < frame.script_functions.size(); i++) {
 		int signature = frame.script_functions[i].sig_id;
 		int calls = frame.script_functions[i].call_count;
-		float total = frame.script_functions[i].total_time;
-		float self = frame.script_functions[i].self_time;
-		float internal = frame.script_functions[i].internal_time;
+		float total = static_cast<float>(frame.script_functions[i].total_time);
+		float self = static_cast<float>(frame.script_functions[i].self_time);
+		float internal = static_cast<float>(frame.script_functions[i].internal_time);
 
 		EditorProfiler::Metric::Category::Item item;
 		if (profiler_signature.has(signature)) {
@@ -887,11 +887,11 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 			if (strings.size() == 3) {
 				item.name = strings[2];
 				item.script = strings[0];
-				item.line = strings[1].to_int();
+				item.line = static_cast<int>(strings[1].to_int());
 			} else if (strings.size() == 4) { //Built-in scripts have an :: in their name
 				item.name = strings[3];
 				item.script = strings[0] + "::" + strings[1];
-				item.line = strings[2].to_int();
+				item.line = static_cast<int>(strings[2].to_int());
 			}
 
 		} else {
@@ -2043,7 +2043,7 @@ void ScriptEditorDebugger::_item_menu_id_pressed(int p_option) {
 			const Vector<String> file_line_number = ci->get_text(1).get_slicec('@', 0).strip_edges().split(":");
 			ERR_FAIL_COND_MSG(file_line_number.size() < 2, "Incorrect C++ source stack trace file:line format (please report).");
 			const String &file = file_line_number[0];
-			const int line_number = file_line_number[1].to_int();
+			const int line_number = static_cast<int>(file_line_number[1].to_int());
 
 			// Construct a GitHub repository URL and open it in the user's default web browser.
 			// If the commit hash is available, use it for greater accuracy. Otherwise fall back to tagged release.
@@ -2479,13 +2479,13 @@ Instead, use the monitors tab to obtain more precise VRAM usage.
 		vmem_tree->set_column_expand(0, true);
 		vmem_tree->set_column_expand(1, false);
 		vmem_tree->set_column_title(1, TTRC("Type"));
-		vmem_tree->set_column_custom_minimum_width(1, 100 * EDSCALE);
+		vmem_tree->set_column_custom_minimum_width(1, static_cast<int>(100 * EDSCALE));
 		vmem_tree->set_column_expand(2, false);
 		vmem_tree->set_column_title(2, TTRC("Format"));
-		vmem_tree->set_column_custom_minimum_width(2, 150 * EDSCALE);
+		vmem_tree->set_column_custom_minimum_width(2, static_cast<int>(150 * EDSCALE));
 		vmem_tree->set_column_expand(3, false);
 		vmem_tree->set_column_title(3, TTRC("Usage"));
-		vmem_tree->set_column_custom_minimum_width(3, 80 * EDSCALE);
+		vmem_tree->set_column_custom_minimum_width(3, static_cast<int>(80 * EDSCALE));
 		vmem_tree->set_hide_root(true);
 		vmem_tree->set_scroll_hint_mode(Tree::SCROLL_HINT_MODE_BOTTOM);
 		vmem_mc->add_child(vmem_tree);

@@ -80,13 +80,13 @@ void EditorAbout::_notification(int p_what) {
 			_tpl_text->begin_bulk_theme_override();
 			_tpl_text->add_theme_font_override("normal_font", font);
 			_tpl_text->add_theme_font_size_override("normal_font_size", font_size);
-			_tpl_text->add_theme_constant_override(SceneStringName(line_separation), 4 * EDSCALE);
+			_tpl_text->add_theme_constant_override(SceneStringName(line_separation), static_cast<int>(4 * EDSCALE));
 			_tpl_text->end_bulk_theme_override();
 
 			license_text_label->begin_bulk_theme_override();
 			license_text_label->add_theme_font_override("normal_font", font);
 			license_text_label->add_theme_font_size_override("normal_font_size", font_size);
-			license_text_label->add_theme_constant_override(SceneStringName(line_separation), 4 * EDSCALE);
+			license_text_label->add_theme_constant_override(SceneStringName(line_separation), static_cast<int>(4 * EDSCALE));
 			license_text_label->end_bulk_theme_override();
 
 			_logo->set_texture(get_editor_theme_icon(SNAME("Logo")));
@@ -141,7 +141,7 @@ void EditorAbout::_item_activated(int p_idx, ItemList *p_il) {
 }
 
 void EditorAbout::_item_list_resized(ItemList *p_il) {
-	p_il->set_fixed_column_width(p_il->get_size().x / 3.0 - 16 * EDSCALE * 2.5); // Weird. Should be 3.0 and that's it?.
+	p_il->set_fixed_column_width(static_cast<int>(p_il->get_size().x / 3.0 - 16 * EDSCALE * 2.5)); // Weird. Should be 3.0 and that's it?.
 }
 
 Label *EditorAbout::_create_section(Control *p_parent, const String &p_name, const char *const *p_src, BitField<SectionFlags> p_flags) {
@@ -156,7 +156,7 @@ Label *EditorAbout::_create_section(Control *p_parent, const String &p_name, con
 	il->set_same_column_width(true);
 	il->set_auto_height(true);
 	il->set_max_columns(p_flags.has_flag(FLAG_SINGLE_COLUMN) ? 1 : 16);
-	il->add_theme_constant_override("h_separation", 16 * EDSCALE);
+	il->add_theme_constant_override("h_separation", static_cast<int>(16 * EDSCALE));
 
 	const char *const *names_ptr = p_src;
 	bool has_website = false;
@@ -221,7 +221,7 @@ EditorAbout::EditorAbout() {
 	HBoxContainer *hbc = memnew(HBoxContainer);
 	hbc->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	hbc->set_alignment(BoxContainer::ALIGNMENT_CENTER);
-	hbc->add_theme_constant_override("separation", 30 * EDSCALE);
+	hbc->add_theme_constant_override("separation", static_cast<int>(30 * EDSCALE));
 	vbc->add_child(hbc);
 
 	_logo = memnew(TextureRect);
@@ -318,7 +318,7 @@ EditorAbout::EditorAbout() {
 	tpl_hbc->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 	tpl_hbc->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	tpl_hbc->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	tpl_hbc->set_split_offset(240 * EDSCALE);
+	tpl_hbc->set_split_offset(static_cast<int>(240 * EDSCALE));
 	license_thirdparty->add_child(tpl_hbc);
 
 	_tpl_tree = memnew(Tree);

@@ -86,7 +86,7 @@ void CreateDialog::popup_create(bool p_dont_clear, bool p_replace_mode, const St
 	if (saved_size != Rect2()) {
 		popup(saved_size);
 	} else {
-		popup_centered_clamped(Size2(900, 700) * EDSCALE, 0.8);
+		popup_centered_clamped(Size2(900, 700) * EDSCALE, 0.8f);
 	}
 }
 
@@ -665,7 +665,7 @@ void CreateDialog::_notification(int p_what) {
 			const int icon_width = get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
 			search_options->add_theme_constant_override("icon_max_width", icon_width);
 			favorites->add_theme_constant_override("icon_max_width", icon_width);
-			recent->set_fixed_icon_size(Size2(icon_width, icon_width));
+			recent->set_fixed_icon_size(Size2(static_cast<real_t>(icon_width), static_cast<real_t>(icon_width)));
 
 			favorite->set_button_icon(get_editor_theme_icon(SNAME("Favorites")));
 			reset_filters_button->set_button_icon(get_editor_theme_icon(SNAME("Reload")));
@@ -890,14 +890,14 @@ void CreateDialog::drop_data_fw(const Point2 &p_point, const Variant &p_data, Co
 	String drop_at = ti->get_text(0);
 	int ds = (p_point == Vector2(Math::INF, Math::INF)) ? favorites->get_drop_section_at_position(favorites->get_item_rect(ti).position) : favorites->get_drop_section_at_position(p_point);
 
-	int drop_idx = favorite_list.find(drop_at);
+	int drop_idx = static_cast<int>(favorite_list.find(drop_at));
 	if (drop_idx < 0) {
 		return;
 	}
 
 	String type = d["class"];
 
-	int from_idx = favorite_list.find(type);
+	int from_idx = static_cast<int>(favorite_list.find(type));
 	if (from_idx < 0) {
 		return;
 	}

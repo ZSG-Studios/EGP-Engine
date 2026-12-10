@@ -60,9 +60,9 @@ void EditorToolbarGroup::_notification(int p_what) {
 			// which allows increased font sizes to scale the toolbar.
 			const int font_size = get_theme_default_font_size();
 			int padding = int(EDITOR_GET("interface/theme/base_spacing")) * 2;
-			const int max_size = MAX(32 * EDSCALE, font_size + (padding + 10) * EDSCALE);
-			set_custom_minimum_size(Size2(-1, max_size));
-			set_custom_maximum_size(Size2(-1, max_size));
+			const int max_size = static_cast<int>(MAX(32 * EDSCALE, font_size + (padding + 10) * EDSCALE));
+			set_custom_minimum_size(Size2(-1, static_cast<real_t>(max_size)));
+			set_custom_maximum_size(Size2(-1, static_cast<real_t>(max_size)));
 		} break;
 	}
 }

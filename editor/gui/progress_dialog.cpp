@@ -256,7 +256,7 @@ bool ProgressDialog::task_step(const String &p_task, const String &p_state, int 
 
 	Window *base_window = get_window();
 	if (base_window) {
-		base_window->set_taskbar_progress_value(t.progress->get_as_ratio());
+		base_window->set_taskbar_progress_value(static_cast<float>(t.progress->get_as_ratio()));
 	}
 
 	t.state->set_text(p_state);

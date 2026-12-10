@@ -64,7 +64,7 @@ void GotoLinePopup::popup_find_line(CodeTextEditor *p_text_editor) {
 	text_editor->set_preview_navigation_change(true);
 
 	Rect2i parent_rect = text_editor->get_global_rect();
-	Point2i centered_pos(parent_rect.get_center().x - get_contents_minimum_size().x / 2.0, parent_rect.position.y);
+	Point2i centered_pos(static_cast<int32_t>(parent_rect.get_center().x - get_contents_minimum_size().x / 2.0), parent_rect.position.y);
 	popup_on_parent(Rect2i(centered_pos, Size2()));
 	reset_size();
 	line_input->grab_focus();
@@ -77,16 +77,16 @@ void GotoLinePopup::_goto_line() {
 
 	PackedStringArray line_col_strings = line_input->get_text().split(":");
 	// Subtract 1 because the editor user interface starts from 1, but the TextEdit starts from 0.
-	const int line_number = line_col_strings[0].to_int() - 1;
+	const int64_t line_number = line_col_strings[0].to_int() - 1;
 	if (line_number < 0 || line_number >= text_editor->get_text_editor()->get_line_count()) {
 		return;
 	}
 
 	int column_number = 0;
 	if (line_col_strings.size() >= 2) {
-		column_number = line_col_strings[1].to_int() - 1;
+		column_number = static_cast<int>(CLAMP(line_col_strings[1].to_int() - 1, static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
 	}
-	text_editor->goto_line_centered(line_number, column_number);
+	text_editor->goto_line_centered(static_cast<int>(line_number), column_number);
 }
 
 void GotoLinePopup::_submit() {
@@ -320,7 +320,7 @@ void FindReplaceBar::_replace_all() {
 		selection_end = Point2i(text_editor->get_selection_to_line(0), text_editor->get_selection_to_column(0));
 	}
 
-	int vsval = text_editor->get_v_scroll();
+	int vsval = static_cast<int>(text_editor->get_v_scroll());
 
 	String repl_text = get_replace_text();
 	int search_text_len = get_search_text().length();
@@ -1129,7 +1129,7 @@ void CodeTextEditor::update_editor_settings() {
 
 	// Appearance: Minimap
 	text_editor->set_draw_minimap(EDITOR_GET("text_editor/appearance/minimap/show_minimap"));
-	text_editor->set_minimap_width((int)EDITOR_GET("text_editor/appearance/minimap/minimap_width") * EDSCALE);
+	text_editor->set_minimap_width(static_cast<int>(static_cast<int>(EDITOR_GET("text_editor/appearance/minimap/minimap_width")) * EDSCALE));
 
 	// Appearance: Lines
 	text_editor->set_line_folding_enabled(EDITOR_GET("text_editor/appearance/lines/code_folding"));
@@ -1644,7 +1644,7 @@ Point2i CodeTextEditor::get_pos_for_display(Point2i p_internal_position) const {
 		}
 	}
 
-	return Point2(p_internal_position.x + 1, corrected_column + 1);
+	return Point2i(p_internal_position.x + 1, corrected_column + 1);
 }
 
 void CodeTextEditor::_update_text_editor_theme() {
@@ -1884,7 +1884,7 @@ void CodeTextEditor::goto_prev_bookmark() {
 	}
 
 	int current_line = text_editor->get_caret_line();
-	int bmark_idx = bmarks.size() - 1;
+	int bmark_idx = static_cast<int>(bmarks.size()) - 1;
 	if (current_line > (int)bmarks[0]) {
 		while (bmark_idx >= 0 && bmarks[bmark_idx] >= current_line) {
 			bmark_idx--;
@@ -1923,10 +1923,10 @@ void CodeTextEditor::_zoom_to(float p_zoom_factor) {
 
 void CodeTextEditor::set_zoom_factor(float p_zoom_factor) {
 	zoom_factor = CLAMP(p_zoom_factor, 0.25f, 3.0f);
-	int neutral_font_size = int(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE;
-	int new_font_size = Math::round(zoom_factor * neutral_font_size);
+	int neutral_font_size = static_cast<int>(int(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE);
+	int new_font_size = static_cast<int>(Math::round(zoom_factor * neutral_font_size));
 
-	zoom_button->set_text(itos(Math::round(zoom_factor * 100)) + " %");
+	zoom_button->set_text(itos(static_cast<int64_t>(Math::round(zoom_factor * 100))) + " %");
 
 	text_editor->add_theme_font_size_override(SceneStringName(font_size), new_font_size);
 }
@@ -2036,11 +2036,11 @@ CodeTextEditor::CodeTextEditor() {
 	zoom_button->set_accessibility_name(TTRC("Zoom Factor"));
 
 	PopupMenu *zoom_menu = zoom_button->get_popup();
-	constexpr int preset_count = std_size(ZOOM_FACTOR_PRESETS);
+	constexpr int preset_count = static_cast<int>(std_size(ZOOM_FACTOR_PRESETS));
 
 	for (int i = 0; i < preset_count; i++) {
 		float z = ZOOM_FACTOR_PRESETS[i];
-		zoom_menu->add_item(itos(Math::round(z * 100)) + " %");
+		zoom_menu->add_item(itos(static_cast<int64_t>(Math::round(z * 100))) + " %");
 		zoom_menu->set_item_metadata(i, z);
 	}
 

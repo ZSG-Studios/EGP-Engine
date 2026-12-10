@@ -250,8 +250,8 @@ TouchActionsPanel::TouchActionsPanel(bool p_floating) {
 	if (is_floating) {
 		Ref<StyleBoxFlat> panel_style;
 		panel_style.instantiate();
-		panel_style->set_bg_color(Color(0.1, 0.1, 0.1, 1));
-		panel_style->set_border_color(Color(0.3, 0.3, 0.3, 1));
+		panel_style->set_bg_color(Color(0.1f, 0.1f, 0.1f, 1));
+		panel_style->set_border_color(Color(0.3f, 0.3f, 0.3f, 1));
 		panel_style->set_border_width_all(3);
 		panel_style->set_corner_radius_all(10);
 		panel_style->set_content_margin_all(12);

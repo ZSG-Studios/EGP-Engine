@@ -68,7 +68,7 @@ void EditorZoomWidget::_button_zoom_minus() {
 }
 
 void EditorZoomWidget::_button_zoom_reset() {
-	set_zoom(1.0 * MAX(1, EDSCALE));
+	set_zoom(static_cast<float>(1.0 * MAX(1, EDSCALE)));
 	emit_signal(SNAME("zoom_changed"), zoom);
 }
 
@@ -139,20 +139,20 @@ void EditorZoomWidget::set_zoom_by_increments(int p_increment_count, bool p_inte
 		} else {
 			if (p_increment_count >= 1) {
 				// Zooming in. Convert the current zoom into a denominator.
-				float new_zoom = 1.0 / Math::ceil(1.0 / zoom_noscale - p_increment_count);
+				float new_zoom = static_cast<float>(1.0 / Math::ceil(1.0 / zoom_noscale - p_increment_count));
 				if (Math::is_equal_approx(zoom_noscale, new_zoom)) {
 					// New zoom is identical to the old zoom, so try again.
 					// This can happen due to floating-point precision issues.
-					new_zoom = 1.0 / Math::ceil(1.0 / zoom_noscale - p_increment_count - 1);
+					new_zoom = static_cast<float>(1.0 / Math::ceil(1.0 / zoom_noscale - p_increment_count - 1));
 				}
 				set_zoom(new_zoom * MAX(1, EDSCALE));
 			} else {
 				// Zooming out. Convert the current zoom into a denominator.
-				float new_zoom = 1.0 / Math::floor(1.0 / zoom_noscale - p_increment_count);
+				float new_zoom = static_cast<float>(1.0 / Math::floor(1.0 / zoom_noscale - p_increment_count));
 				if (Math::is_equal_approx(zoom_noscale, new_zoom)) {
 					// New zoom is identical to the old zoom, so try again.
 					// This can happen due to floating-point precision issues.
-					new_zoom = 1.0 / Math::floor(1.0 / zoom_noscale - p_increment_count + 1);
+					new_zoom = static_cast<float>(1.0 / Math::floor(1.0 / zoom_noscale - p_increment_count + 1));
 				}
 				set_zoom(new_zoom * MAX(1, EDSCALE));
 			}
@@ -220,7 +220,7 @@ EditorZoomWidget::EditorZoomWidget() {
 	zoom_reset->add_theme_style_override(SceneStringName(hover), empty_stylebox);
 	zoom_reset->add_theme_style_override("focus", empty_stylebox);
 	zoom_reset->add_theme_style_override(SceneStringName(pressed), empty_stylebox);
-	zoom_reset->add_theme_constant_override("outline_size", Math::ceil(2 * EDSCALE));
+	zoom_reset->add_theme_constant_override("outline_size", static_cast<int>(Math::ceil(2 * EDSCALE)));
 	zoom_reset->add_theme_color_override("font_outline_color", Color(0, 0, 0));
 	zoom_reset->add_theme_color_override(SceneStringName(font_color), Color(1, 1, 1));
 

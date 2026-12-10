@@ -64,7 +64,7 @@ void EditorToaster::_notification(int p_what) {
 					if (!element.value.popped || element.value.duration <= 0) {
 						continue;
 					}
-					toasts[element.key].remaining_time -= delta;
+					toasts[element.key].remaining_time = static_cast<real_t>(toasts[element.key].remaining_time - delta);
 					if (toasts[element.key].remaining_time < 0) {
 						close(element.key);
 					}
@@ -88,10 +88,10 @@ void EditorToaster::_notification(int p_what) {
 
 				// Change alpha over time.
 				if (element.value.popped && modulate_fade.a < 1.0) {
-					modulate_fade.a += delta * 3;
+					modulate_fade.a = static_cast<float>(modulate_fade.a + delta * 3);
 					element.key->set_modulate(modulate_fade);
 				} else if (!element.value.popped && modulate_fade.a > 0.0) {
-					modulate_fade.a -= delta * 2;
+					modulate_fade.a = static_cast<float>(modulate_fade.a - delta * 2);
 					element.key->set_modulate(modulate_fade);
 				}
 
@@ -122,7 +122,7 @@ void EditorToaster::_notification(int p_what) {
 
 			// Styleboxes background.
 			const Color base_color = get_theme_color(SNAME("base_color"), EditorStringName(Editor));
-			const Color bg_color = base_color.lerp(get_theme_color(SNAME("mono_color"), EditorStringName(Editor)), 0.08);
+			const Color bg_color = base_color.lerp(get_theme_color(SNAME("mono_color"), EditorStringName(Editor)), 0.08f);
 
 			info_panel_style_background->set_bg_color(bg_color);
 
@@ -133,7 +133,7 @@ void EditorToaster::_notification(int p_what) {
 			error_panel_style_background->set_border_color(get_theme_color(SNAME("error_color"), EditorStringName(Editor)));
 
 			// Styleboxes progress.
-			const Color bg_progress_color = base_color.lerp(get_theme_color(SNAME("mono_color"), EditorStringName(Editor)), 0.135);
+			const Color bg_progress_color = base_color.lerp(get_theme_color(SNAME("mono_color"), EditorStringName(Editor)), 0.135f);
 
 			info_panel_style_progress->set_bg_color(bg_progress_color);
 
@@ -216,7 +216,7 @@ void EditorToaster::_update_disable_notifications_button() {
 		disable_notifications_panel->show();
 
 		Point2 pos = get_global_position();
-		int sep = 5 * EDSCALE;
+		int sep = static_cast<int>(5 * EDSCALE);
 		Size2 disable_panel_size = disable_notifications_panel->get_minimum_size();
 		pos.y -= disable_panel_size.y + sep;
 		if (is_layout_rtl()) {
@@ -425,8 +425,8 @@ Control *EditorToaster::popup(Control *p_control, Severity p_severity, double p_
 
 	toast.severity = p_severity;
 	if (p_time > 0.0) {
-		toast.duration = p_time;
-		toast.remaining_time = p_time;
+		toast.duration = static_cast<real_t>(p_time);
+		toast.remaining_time = static_cast<real_t>(p_time);
 	} else {
 		toast.duration = -1.0;
 	}
@@ -510,10 +510,10 @@ void EditorToaster::_popup_str(const String &p_message, Severity p_severity, con
 	message_label->set_custom_minimum_size(Size2());
 
 	Size2i size = message_label->get_combined_minimum_size();
-	int limit_width = get_viewport_rect().size.x / 2; // Limit label size to half the viewport size.
+	int limit_width = static_cast<int>(get_viewport_rect().size.x / 2); // Limit label size to half the viewport size.
 	if (size.x > limit_width) {
 		message_label->set_text_overrun_behavior(TextServer::OVERRUN_TRIM_ELLIPSIS);
-		message_label->set_custom_minimum_size(Size2(limit_width, 0));
+		message_label->set_custom_minimum_size(Size2(static_cast<real_t>(limit_width), 0));
 	}
 
 	// Retrieve the count label back, then update the text.
@@ -584,32 +584,32 @@ EditorToaster::EditorToaster() {
 
 	// Theming (background).
 	info_panel_style_background.instantiate();
-	info_panel_style_background->set_corner_radius_all(stylebox_radius * EDSCALE);
+	info_panel_style_background->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	warning_panel_style_background.instantiate();
-	warning_panel_style_background->set_border_width(border_side, stylebox_radius * EDSCALE);
-	warning_panel_style_background->set_corner_radius_all(stylebox_radius * EDSCALE);
+	warning_panel_style_background->set_border_width(border_side, static_cast<int>(stylebox_radius * EDSCALE));
+	warning_panel_style_background->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	error_panel_style_background.instantiate();
-	error_panel_style_background->set_border_width(border_side, stylebox_radius * EDSCALE);
-	error_panel_style_background->set_corner_radius_all(stylebox_radius * EDSCALE);
+	error_panel_style_background->set_border_width(border_side, static_cast<int>(stylebox_radius * EDSCALE));
+	error_panel_style_background->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	Ref<StyleBoxFlat> boxes[] = { info_panel_style_background, warning_panel_style_background, error_panel_style_background };
 	for (int i = 0; i < 3; i++) {
-		boxes[i]->set_content_margin_individual(int(stylebox_radius * 2.5), 3, int(stylebox_radius * 2.5), 3);
+		boxes[i]->set_content_margin_individual(static_cast<float>(int(stylebox_radius * 2.5)), 3, static_cast<float>(int(stylebox_radius * 2.5)), 3);
 	}
 
 	// Theming (progress).
 	info_panel_style_progress.instantiate();
-	info_panel_style_progress->set_corner_radius_all(stylebox_radius * EDSCALE);
+	info_panel_style_progress->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	warning_panel_style_progress.instantiate();
-	warning_panel_style_progress->set_border_width(border_side, stylebox_radius * EDSCALE);
-	warning_panel_style_progress->set_corner_radius_all(stylebox_radius * EDSCALE);
+	warning_panel_style_progress->set_border_width(border_side, static_cast<int>(stylebox_radius * EDSCALE));
+	warning_panel_style_progress->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	error_panel_style_progress.instantiate();
-	error_panel_style_progress->set_border_width(border_side, stylebox_radius * EDSCALE);
-	error_panel_style_progress->set_corner_radius_all(stylebox_radius * EDSCALE);
+	error_panel_style_progress->set_border_width(border_side, static_cast<int>(stylebox_radius * EDSCALE));
+	error_panel_style_progress->set_corner_radius_all(static_cast<int>(stylebox_radius * EDSCALE));
 
 	// Main button.
 	main_button = memnew(Button);

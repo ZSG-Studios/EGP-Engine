@@ -237,8 +237,9 @@ void EditorFileServer::poll() {
 		}
 
 		Vector<uint8_t> array = FileAccess::_get_file_as_bytes("res://" + K.key);
+		ERR_FAIL_COND_MSG(array.size() > INT32_MAX, "EditorFileServer: File too big to send: " + K.key);
 		tcp_peer->put_64(array.size());
-		tcp_peer->put_data(array.ptr(), array.size());
+		tcp_peer->put_data(array.ptr(), static_cast<int>(array.size()));
 		ERR_FAIL_COND(tcp_peer->get_status() != StreamPeerTCP::STATUS_CONNECTED);
 	}
 
@@ -257,7 +258,8 @@ void EditorFileServer::start() {
 	}
 	port = EDITOR_GET("filesystem/file_server/port");
 	password = EDITOR_GET("filesystem/file_server/password");
-	Error err = server->listen(port);
+	ERR_FAIL_COND_MSG(port < 0 || port > UINT16_MAX, "EditorFileServer: Invalid port " + itos(port));
+	Error err = server->listen(static_cast<uint16_t>(port));
 	ERR_FAIL_COND_MSG(err != OK, "EditorFileServer: Unable to listen on port " + itos(port));
 	active = true;
 }

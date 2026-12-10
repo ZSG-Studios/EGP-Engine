@@ -71,7 +71,7 @@ Size2 EditorSpinSlider::get_minimum_size() const {
 }
 
 String EditorSpinSlider::get_text_value() const {
-	return TranslationServer::get_singleton()->format_number(editing_integer ? itos(get_value()) : String::num(get_value(), Math::range_step_decimals(get_step())), _get_locale());
+	return TranslationServer::get_singleton()->format_number(editing_integer ? itos(static_cast<int64_t>(get_value())) : String::num(get_value(), Math::range_step_decimals(get_step())), _get_locale());
 }
 
 void EditorSpinSlider::gui_input(const Ref<InputEvent> &p_event) {
@@ -123,7 +123,7 @@ void EditorSpinSlider::gui_input(const Ref<InputEvent> &p_event) {
 			if (mm->is_shift_pressed() && grabbing_spinner) {
 				diff_x *= 0.1;
 			}
-			grabbing_spinner_dist_cache += diff_x * grabbing_spinner_speed;
+			grabbing_spinner_dist_cache = static_cast<float>(grabbing_spinner_dist_cache + diff_x * grabbing_spinner_speed);
 
 			if (!grabbing_spinner && Math::abs(grabbing_spinner_dist_cache) > 4 * grabbing_spinner_speed * EDSCALE) {
 				Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_CAPTURED);
@@ -232,8 +232,8 @@ void EditorSpinSlider::_grabber_gui_input(const Ref<InputEvent> &p_event) {
 			grabbing_grabber = true;
 			pre_grab_value = get_value();
 			if (!mousewheel_over_grabber) {
-				grabbing_ratio = get_as_ratio();
-				grabbing_from = grabber->get_transform().xform(mb->get_position()).x;
+				grabbing_ratio = static_cast<float>(get_as_ratio());
+				grabbing_from = static_cast<int>(grabber->get_transform().xform(mb->get_position()).x);
 			}
 			grab_focus(true);
 			emit_signal("grabbed");
@@ -330,7 +330,7 @@ void EditorSpinSlider::_update_value_input_stylebox() {
 	Ref<StyleBox> stylebox = theme_cache.normal->duplicate();
 	// TODO: Handle this internally instead of relying on the theme.
 	int margin = get_label().is_empty() ? theme_cache.line_edit_margin_empty : theme_cache.line_edit_margin;
-	stylebox->set_content_margin(is_layout_rtl() ? SIDE_RIGHT : SIDE_LEFT, margin);
+	stylebox->set_content_margin(is_layout_rtl() ? SIDE_RIGHT : SIDE_LEFT, static_cast<float>(margin));
 
 	value_input->add_theme_style_override(CoreStringName(normal), stylebox);
 }
@@ -348,15 +348,15 @@ void EditorSpinSlider::_draw_spin_slider() {
 	}
 	Ref<Font> font = theme_cache.font;
 	int font_size = theme_cache.font_size;
-	int sep_base = 4 * EDSCALE;
-	int sep = sep_base + sb->get_offset().x; //make it have the same margin on both sides, looks better
+	int sep_base = static_cast<int>(4 * EDSCALE);
+	int sep = static_cast<int>(sep_base + sb->get_offset().x); //make it have the same margin on both sides, looks better
 
-	int label_width = font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).width;
-	int number_width = size.width - sb->get_minimum_size().width - label_width - sep;
+	int label_width = static_cast<int>(font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).width);
+	int number_width = static_cast<int>(size.width - sb->get_minimum_size().width - label_width - sep);
 
 	String numstr = get_text_value();
 
-	int vofs = (size.height - font->get_height(font_size)) / 2 + font->get_ascent(font_size);
+	int vofs = static_cast<int>((size.height - font->get_height(font_size)) / 2 + font->get_ascent(font_size));
 
 	Color fc = read_only ? theme_cache.font_uneditable_color : theme_cache.font_color;
 	Color lc = read_only ? theme_cache.read_only_label_color : theme_cache.label_color;
@@ -374,9 +374,9 @@ void EditorSpinSlider::_draw_spin_slider() {
 	}
 
 	if (rtl) {
-		draw_string(font, Vector2(Math::round(size.width - sb->get_offset().x - label_width), vofs), label, HORIZONTAL_ALIGNMENT_RIGHT, -1, font_size, lc * Color(1, 1, 1, 0.5));
+		draw_string(font, Vector2(Math::round(size.width - sb->get_offset().x - label_width), static_cast<real_t>(vofs)), label, HORIZONTAL_ALIGNMENT_RIGHT, -1, font_size, lc * Color(1, 1, 1, 0.5));
 	} else {
-		draw_string(font, Vector2(Math::round(sb->get_offset().x), vofs), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, lc * Color(1, 1, 1, 0.5));
+		draw_string(font, Vector2(Math::round(sb->get_offset().x), static_cast<real_t>(vofs)), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, lc * Color(1, 1, 1, 0.5));
 	}
 
 	int suffix_start = numstr.length();
@@ -384,15 +384,15 @@ void EditorSpinSlider::_draw_spin_slider() {
 	TS->shaped_text_add_string(num_rid, numstr + U"\u2009" + suffix, font->get_rids(), font_size, font->get_opentype_features());
 
 	float text_start = rtl ? Math::round(sb->get_offset().x) : Math::round(sb->get_offset().x + label_width + sep);
-	Vector2 text_ofs = rtl ? Vector2(text_start + (number_width - TS->shaped_text_get_width(num_rid)), vofs) : Vector2(text_start, vofs);
-	int v_size = TS->shaped_text_get_glyph_count(num_rid);
+	Vector2 text_ofs = rtl ? Vector2(static_cast<real_t>(text_start + (number_width - TS->shaped_text_get_width(num_rid))), static_cast<real_t>(vofs)) : Vector2(text_start, static_cast<real_t>(vofs));
+	int v_size = static_cast<int>(TS->shaped_text_get_glyph_count(num_rid));
 	const Glyph *glyphs = TS->shaped_text_get_glyphs(num_rid);
 	for (int i = 0; i < v_size; i++) {
 		for (int j = 0; j < glyphs[i].repeat; j++) {
 			if (text_ofs.x >= text_start && (text_ofs.x + glyphs[i].advance) <= (text_start + number_width)) {
 				Color color = fc;
 				if (glyphs[i].start >= suffix_start) {
-					color.a *= 0.4;
+					color.a = static_cast<float>(color.a * 0.4);
 				}
 				if (glyphs[i].font_rid != RID()) {
 					TS->font_draw_glyph(glyphs[i].font_rid, ci, glyphs[i].font_size, text_ofs + Vector2(glyphs[i].x_off, glyphs[i].y_off), glyphs[i].index, color);
@@ -408,17 +408,17 @@ void EditorSpinSlider::_draw_spin_slider() {
 	if (control_state != CONTROL_STATE_HIDE) {
 		if (editing_integer && control_state == CONTROL_STATE_DEFAULT) {
 			Ref<Texture2D> updown2 = read_only ? theme_cache.updown_disabled_icon : theme_cache.updown_icon;
-			int updown_vofs = (size.height - updown2->get_height()) / 2;
+			int updown_vofs = static_cast<int>((size.height - updown2->get_height()) / 2);
 			if (rtl) {
-				updown_offset = sb->get_margin(SIDE_LEFT);
+				updown_offset = static_cast<int>(sb->get_margin(SIDE_LEFT));
 			} else {
-				updown_offset = size.width - sb->get_margin(SIDE_RIGHT) - updown2->get_width();
+				updown_offset = static_cast<int>(size.width - sb->get_margin(SIDE_RIGHT) - updown2->get_width());
 			}
 			Color c(1, 1, 1);
 			if (hover_updown) {
-				c *= Color(1.2, 1.2, 1.2);
+				c *= Color(1.2f, 1.2f, 1.2f);
 			}
-			draw_texture(updown2, Vector2(updown_offset, updown_vofs), c);
+			draw_texture(updown2, Vector2(static_cast<real_t>(updown_offset), static_cast<real_t>(updown_vofs)), c);
 			if (rtl) {
 				updown_offset += updown2->get_width();
 			}
@@ -426,24 +426,24 @@ void EditorSpinSlider::_draw_spin_slider() {
 				grabber->hide();
 			}
 		} else {
-			const int grabber_w = 4 * EDSCALE;
-			const int width = size.width - sb->get_minimum_size().width - grabber_w;
-			const int ofs = sb->get_offset().x;
-			const int svofs = (size.height + vofs) / 2 - 1;
+			const int grabber_w = static_cast<int>(4 * EDSCALE);
+			const int width = static_cast<int>(size.width - sb->get_minimum_size().width - grabber_w);
+			const int ofs = static_cast<int>(sb->get_offset().x);
+			const int svofs = static_cast<int>((size.height + vofs) / 2 - 1);
 			Color c = fc;
 
 			// Draw the horizontal slider's background.
-			c.a = 0.2;
-			draw_rect(Rect2(ofs, svofs + 1, width, 2 * EDSCALE), c);
+			c.a = 0.2f;
+			draw_rect(Rect2(static_cast<real_t>(ofs), static_cast<real_t>(svofs + 1), static_cast<real_t>(width), 2 * EDSCALE), c);
 
 			// Draw the horizontal slider's filled part on the left.
-			const int gofs = get_as_ratio() * width;
-			c.a = 0.45;
-			draw_rect(Rect2(ofs, svofs + 1, gofs, 2 * EDSCALE), c);
+			const int gofs = static_cast<int>(get_as_ratio() * width);
+			c.a = 0.45f;
+			draw_rect(Rect2(static_cast<real_t>(ofs), static_cast<real_t>(svofs + 1), static_cast<real_t>(gofs), 2 * EDSCALE), c);
 
 			// Draw the horizontal slider's grabber.
-			c.a = 0.9;
-			const Rect2 grabber_rect = Rect2(ofs + gofs, svofs, grabber_w, 4 * EDSCALE);
+			c.a = 0.9f;
+			const Rect2 grabber_rect = Rect2(static_cast<real_t>(ofs + gofs), static_cast<real_t>(svofs), static_cast<real_t>(grabber_w), 4 * EDSCALE);
 			draw_rect(grabber_rect, c);
 
 			grabbing_spinner_mouse_pos = get_global_position() + grabber_rect.get_center();

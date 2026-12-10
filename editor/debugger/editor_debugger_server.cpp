@@ -99,7 +99,8 @@ Error EditorDebuggerServerTCP::start(const String &p_uri) {
 	// Try listening on ports
 	const int max_attempts = 5;
 	for (int attempt = 1;; ++attempt) {
-		const Error err = server->listen(bind_port, bind_host);
+		ERR_FAIL_COND_V(bind_port < 0 || bind_port > UINT16_MAX, ERR_INVALID_PARAMETER);
+		const Error err = server->listen(static_cast<uint16_t>(bind_port), bind_host);
 		if (err == OK) {
 			break;
 		}

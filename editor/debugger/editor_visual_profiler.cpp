@@ -81,11 +81,11 @@ void EditorVisualProfiler::add_frame_metric(const Metric &p_metric) {
 
 	updating_frame = true;
 	clear_button->set_disabled(false);
-	cursor_metric_edit->set_max(frame_metrics[last_metric].frame_number);
-	cursor_metric_edit->set_min(MAX(int64_t(frame_metrics[last_metric].frame_number) - frame_metrics.size(), 0));
+	cursor_metric_edit->set_max(static_cast<double>(frame_metrics[last_metric].frame_number));
+	cursor_metric_edit->set_min(static_cast<double>(MAX(int64_t(frame_metrics[last_metric].frame_number) - frame_metrics.size(), 0)));
 
 	if (!seeking) {
-		cursor_metric_edit->set_value(frame_metrics[last_metric].frame_number);
+		cursor_metric_edit->set_value(static_cast<double>(frame_metrics[last_metric].frame_number));
 		if (hover_metric != -1) {
 			hover_metric++;
 			if (hover_metric >= frame_metrics.size()) {
@@ -145,8 +145,8 @@ Color EditorVisualProfiler::_get_color_from_signature(const StringName &p_signat
 	Color bc = get_theme_color(SNAME("error_color"), EditorStringName(Editor));
 	double rot = Math::abs(double(p_signature.hash()) / double(0x7FFFFFFF));
 	Color c;
-	c.set_hsv(rot, bc.get_s(), bc.get_v());
-	return c.lerp(get_theme_color(SNAME("base_color"), EditorStringName(Editor)), 0.07);
+	c.set_hsv(static_cast<float>(rot), bc.get_s(), bc.get_v());
+	return c.lerp(get_theme_color(SNAME("base_color"), EditorStringName(Editor)), 0.07f);
 }
 
 void EditorVisualProfiler::_item_selected() {
@@ -168,8 +168,8 @@ void EditorVisualProfiler::_item_collapsed(TreeItem *p_item) {
 }
 
 void EditorVisualProfiler::_update_plot() {
-	const int w = graph->get_size().width + 1; // `+1` is to prevent from crashing when visual profiler is auto started.
-	const int h = graph->get_size().height + 1;
+	const int w = static_cast<int>(graph->get_size().width + 1); // `+1` is to prevent from crashing when visual profiler is auto started.
+	const int h = static_cast<int>(graph->get_size().height + 1);
 
 	bool reset_texture = false;
 
@@ -185,10 +185,10 @@ void EditorVisualProfiler::_update_plot() {
 
 	// Clear the previous frame and set the background color.
 	for (int i = 0; i < desired_len; i += 4) {
-		wr[i + 0] = Math::fast_ftoi(background_color.r * 255);
-		wr[i + 1] = Math::fast_ftoi(background_color.g * 255);
-		wr[i + 2] = Math::fast_ftoi(background_color.b * 255);
-		wr[i + 3] = Math::fast_ftoi(background_color.a * 255);
+		wr[i + 0] = static_cast<uint8_t>(Math::fast_ftoi(background_color.r * 255));
+		wr[i + 1] = static_cast<uint8_t>(Math::fast_ftoi(background_color.g * 255));
+		wr[i + 2] = static_cast<uint8_t>(Math::fast_ftoi(background_color.b * 255));
+		wr[i + 3] = static_cast<uint8_t>(Math::fast_ftoi(background_color.a * 255));
 	}
 
 	//find highest value
@@ -220,8 +220,8 @@ void EditorVisualProfiler::_update_plot() {
 		}
 
 		//means some data exists..
-		highest_cpu *= 1.2; //leave some upper room
-		highest_gpu *= 1.2; //leave some upper room
+		highest_cpu = static_cast<float>(highest_cpu * 1.2); //leave some upper room
+		highest_gpu = static_cast<float>(highest_gpu * 1.2); //leave some upper room
 		graph_height_cpu = highest_cpu;
 		graph_height_gpu = highest_gpu;
 
@@ -240,10 +240,10 @@ void EditorVisualProfiler::_update_plot() {
 				column_gpu[j] = Color(0, 0, 0, 0);
 			}
 
-			int current = i * frame_metrics.size() / half_w;
-			int next = (i + 1) * frame_metrics.size() / half_w;
+			int current = static_cast<int>(i * frame_metrics.size() / half_w);
+			int next = static_cast<int>((i + 1) * frame_metrics.size() / half_w);
 			if (next > frame_metrics.size()) {
-				next = frame_metrics.size();
+				next = static_cast<int>(frame_metrics.size());
 			}
 			if (next == current) {
 				next = current + 1; //just because for loop must work
@@ -253,10 +253,10 @@ void EditorVisualProfiler::_update_plot() {
 				//wrap
 				int idx = last_metric + 1 + j;
 				while (idx >= frame_metrics.size()) {
-					idx -= frame_metrics.size();
+					idx -= static_cast<int>(frame_metrics.size());
 				}
 
-				int area_count = frame_metrics[idx].areas.size();
+				int area_count = static_cast<int>(frame_metrics[idx].areas.size());
 				const Metric::Area *areas = frame_metrics[idx].areas.ptr();
 				int prev_cpu = 0;
 				int prev_gpu = 0;
@@ -285,14 +285,14 @@ void EditorVisualProfiler::_update_plot() {
 				uint8_t r, g, b, a;
 
 				if (column_cpu[j].a == 0) {
-					r = Math::fast_ftoi(background_color.r * 255);
-					g = Math::fast_ftoi(background_color.g * 255);
-					b = Math::fast_ftoi(background_color.b * 255);
-					a = Math::fast_ftoi(background_color.a * 255);
+					r = static_cast<uint8_t>(Math::fast_ftoi(background_color.r * 255));
+					g = static_cast<uint8_t>(Math::fast_ftoi(background_color.g * 255));
+					b = static_cast<uint8_t>(Math::fast_ftoi(background_color.b * 255));
+					a = static_cast<uint8_t>(Math::fast_ftoi(background_color.a * 255));
 				} else {
-					r = CLAMP((column_cpu[j].r / column_cpu[j].a) * 255.0, 0, 255);
-					g = CLAMP((column_cpu[j].g / column_cpu[j].a) * 255.0, 0, 255);
-					b = CLAMP((column_cpu[j].b / column_cpu[j].a) * 255.0, 0, 255);
+					r = static_cast<uint8_t>(CLAMP((column_cpu[j].r / column_cpu[j].a) * 255.0, 0, 255));
+					g = static_cast<uint8_t>(CLAMP((column_cpu[j].g / column_cpu[j].a) * 255.0, 0, 255));
+					b = static_cast<uint8_t>(CLAMP((column_cpu[j].b / column_cpu[j].a) * 255.0, 0, 255));
 					a = 255;
 				}
 
@@ -307,14 +307,14 @@ void EditorVisualProfiler::_update_plot() {
 				uint8_t r, g, b, a;
 
 				if (column_gpu[j].a == 0) {
-					r = Math::fast_ftoi(background_color.r * 255);
-					g = Math::fast_ftoi(background_color.g * 255);
-					b = Math::fast_ftoi(background_color.b * 255);
-					a = Math::fast_ftoi(background_color.a * 255);
+					r = static_cast<uint8_t>(Math::fast_ftoi(background_color.r * 255));
+					g = static_cast<uint8_t>(Math::fast_ftoi(background_color.g * 255));
+					b = static_cast<uint8_t>(Math::fast_ftoi(background_color.b * 255));
+					a = static_cast<uint8_t>(Math::fast_ftoi(background_color.a * 255));
 				} else {
-					r = CLAMP((column_gpu[j].r / column_gpu[j].a) * 255.0, 0, 255);
-					g = CLAMP((column_gpu[j].g / column_gpu[j].a) * 255.0, 0, 255);
-					b = CLAMP((column_gpu[j].b / column_gpu[j].a) * 255.0, 0, 255);
+					r = static_cast<uint8_t>(CLAMP((column_gpu[j].r / column_gpu[j].a) * 255.0, 0, 255));
+					g = static_cast<uint8_t>(CLAMP((column_gpu[j].g / column_gpu[j].a) * 255.0, 0, 255));
+					b = static_cast<uint8_t>(CLAMP((column_gpu[j].b / column_gpu[j].a) * 255.0, 0, 255));
 					a = 255;
 				}
 
@@ -500,45 +500,45 @@ void EditorVisualProfiler::_graph_tex_draw() {
 	Size2 graph_size = graph->get_size();
 
 	if (seeking) {
-		int max_frames = frame_metrics.size();
+		int max_frames = static_cast<int>(frame_metrics.size());
 
 		int64_t first_visible_frame = static_cast<int64_t>(frame_metrics[last_metric].frame_number) - max_frames + 1;
-		int frame = (cursor_metric_edit->get_value() - first_visible_frame);
+		int frame = static_cast<int>(cursor_metric_edit->get_value() - first_visible_frame);
 		if (frame < 0) {
 			frame = 0;
 		}
 
-		int half_width = graph_size.x / 2;
+		int half_width = static_cast<int>(graph_size.x / 2);
 		int cur_x = frame * half_width / max_frames;
 
-		graph->draw_line(Vector2(cur_x, 0), Vector2(cur_x, graph_size.y), color * Color(1, 1, 1));
-		graph->draw_line(Vector2(cur_x + half_width, 0), Vector2(cur_x + half_width, graph_size.y), color * Color(1, 1, 1));
+		graph->draw_line(Vector2(static_cast<real_t>(cur_x), 0), Vector2(static_cast<real_t>(cur_x), graph_size.y), color * Color(1, 1, 1));
+		graph->draw_line(Vector2(static_cast<real_t>(cur_x + half_width), 0), Vector2(static_cast<real_t>(cur_x + half_width), graph_size.y), color * Color(1, 1, 1));
 	}
 
 	if (graph_height_cpu > 0) {
-		int cpu_height = graph_limit * graph_size.y / graph_height_cpu;
-		cpu_height = CLAMP(cpu_height, 0, graph_size.y - (font->get_ascent(font_size) + 2) * 2);
-		int frame_y = graph_size.y - cpu_height - 1;
+		int cpu_height = static_cast<int>(graph_limit * graph_size.y / graph_height_cpu);
+		cpu_height = static_cast<int>(CLAMP(cpu_height, 0, graph_size.y - (font->get_ascent(font_size) + 2) * 2));
+		int frame_y = static_cast<int>(graph_size.y - cpu_height - 1);
 
-		int half_width = graph_size.x / 2;
+		int half_width = static_cast<int>(graph_size.x / 2);
 
-		graph->draw_line(Vector2(0, frame_y), Vector2(half_width, frame_y), color * Color(1, 1, 1, 0.5));
+		graph->draw_line(Vector2(0, static_cast<real_t>(frame_y)), Vector2(static_cast<real_t>(half_width), static_cast<real_t>(frame_y)), color * Color(1, 1, 1, 0.5));
 
 		const String limit_str = String::num(graph_limit, 2) + " ms";
-		graph->draw_string(font, Vector2(half_width - font->get_string_size(limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - 2, frame_y - 2), limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color * Color(1, 1, 1, 0.75));
+		graph->draw_string(font, Vector2(half_width - font->get_string_size(limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - 2, static_cast<real_t>(frame_y - 2)), limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color * Color(1, 1, 1, 0.75));
 	}
 
 	if (graph_height_gpu > 0) {
-		int gpu_height = graph_limit * graph_size.y / graph_height_gpu;
-		gpu_height = CLAMP(gpu_height, 0, graph_size.y - (font->get_ascent(font_size) + 2) * 2);
-		int frame_y = graph_size.y - gpu_height - 1;
+		int gpu_height = static_cast<int>(graph_limit * graph_size.y / graph_height_gpu);
+		gpu_height = static_cast<int>(CLAMP(gpu_height, 0, graph_size.y - (font->get_ascent(font_size) + 2) * 2));
+		int frame_y = static_cast<int>(graph_size.y - gpu_height - 1);
 
-		int half_width = graph_size.x / 2;
+		int half_width = static_cast<int>(graph_size.x / 2);
 
-		graph->draw_line(Vector2(half_width, frame_y), Vector2(graph_size.x, frame_y), color * Color(1, 1, 1, 0.5));
+		graph->draw_line(Vector2(static_cast<real_t>(half_width), static_cast<real_t>(frame_y)), Vector2(graph_size.x, static_cast<real_t>(frame_y)), color * Color(1, 1, 1, 0.5));
 
 		const String limit_str = String::num(graph_limit, 2) + " ms";
-		graph->draw_string(font, Vector2(half_width * 2 - font->get_string_size(limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - 2, frame_y - 2), limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color * Color(1, 1, 1, 0.75));
+		graph->draw_string(font, Vector2(half_width * 2 - font->get_string_size(limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - 2, static_cast<real_t>(frame_y - 2)), limit_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color * Color(1, 1, 1, 0.75));
 	}
 
 	graph->draw_string(font, Vector2(font->get_string_size("X", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, font->get_ascent(font_size) + 2), "CPU: " + cpu_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color * Color(1, 1, 1, 0.75));
@@ -571,12 +571,12 @@ void EditorVisualProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 	if (
 			(mb.is_valid() && mb->get_button_index() == MouseButton::LEFT && mb->is_pressed()) ||
 			(mm.is_valid())) {
-		int half_w = graph->get_size().width / 2;
-		int x = me->get_position().x;
+		int half_w = static_cast<int>(graph->get_size().width / 2);
+		int x = static_cast<int>(me->get_position().x);
 		if (x > half_w) {
 			x -= half_w;
 		}
-		x = x * frame_metrics.size() / half_w;
+		x = static_cast<int>(x * frame_metrics.size() / half_w);
 
 		bool show_hover = x >= 0 && x < frame_metrics.size();
 
@@ -585,13 +585,13 @@ void EditorVisualProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 		}
 
 		if (x >= frame_metrics.size()) {
-			x = frame_metrics.size() - 1;
+			x = static_cast<int>(frame_metrics.size()) - 1;
 		}
 
-		int metric = frame_metrics.size() - x - 1;
+		int metric = static_cast<int>(frame_metrics.size()) - x - 1;
 		metric = last_metric - metric;
 		while (metric < 0) {
-			metric += frame_metrics.size();
+			metric += static_cast<int>(frame_metrics.size());
 		}
 
 		if (show_hover) {
@@ -623,7 +623,7 @@ void EditorVisualProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 				return;
 			}
 
-			cursor_metric_edit->set_value(frame_metrics[metric].frame_number);
+			cursor_metric_edit->set_value(static_cast<double>(frame_metrics[metric].frame_number));
 
 			updating_frame = false;
 
@@ -643,8 +643,8 @@ void EditorVisualProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 			bool touched_cpu = me->get_position().x < graph->get_size().width * 0.5;
 
 			const Metric::Area *areas = frame_metrics[metric].areas.ptr();
-			int area_count = frame_metrics[metric].areas.size();
-			float posy = (1.0 - (me->get_position().y / graph->get_size().height)) * (touched_cpu ? graph_height_cpu : graph_height_gpu);
+			int area_count = static_cast<int>(frame_metrics[metric].areas.size());
+			float posy = static_cast<float>((1.0 - (me->get_position().y / graph->get_size().height)) * (touched_cpu ? graph_height_cpu : graph_height_gpu));
 			int last_valid = -1;
 			bool found = false;
 			for (int i = 0; i < area_count - 1; i++) {
@@ -683,11 +683,11 @@ int EditorVisualProfiler::_get_cursor_index() const {
 		return 0;
 	}
 
-	int diff = (frame_metrics[last_metric].frame_number - cursor_metric_edit->get_value());
+	int diff = static_cast<int>(frame_metrics[last_metric].frame_number - cursor_metric_edit->get_value());
 
 	int idx = last_metric - diff;
 	while (idx < 0) {
-		idx += frame_metrics.size();
+		idx += static_cast<int>(frame_metrics.size());
 	}
 
 	return idx;
@@ -787,13 +787,13 @@ Vector<Vector<String>> EditorVisualProfiler::get_data_as_csv() const {
 
 EditorVisualProfiler::EditorVisualProfiler() {
 	HBoxContainer *hb = memnew(HBoxContainer);
-	hb->add_theme_constant_override(SNAME("separation"), 8 * EDSCALE);
+	hb->add_theme_constant_override(SNAME("separation"), static_cast<int>(8 * EDSCALE));
 	add_child(hb);
 
 	FlowContainer *container = memnew(FlowContainer);
 	container->set_h_size_flags(SIZE_EXPAND_FILL);
-	container->add_theme_constant_override(SNAME("h_separation"), 8 * EDSCALE);
-	container->add_theme_constant_override(SNAME("v_separation"), 2 * EDSCALE);
+	container->add_theme_constant_override(SNAME("h_separation"), static_cast<int>(8 * EDSCALE));
+	container->add_theme_constant_override(SNAME("v_separation"), static_cast<int>(2 * EDSCALE));
 	hb->add_child(container);
 
 	activate = memnew(Button);
@@ -816,7 +816,7 @@ EditorVisualProfiler::EditorVisualProfiler() {
 	container->add_child(autostart_checkbox);
 
 	HBoxContainer *hb_measure = memnew(HBoxContainer);
-	hb_measure->add_theme_constant_override(SNAME("separation"), 2 * EDSCALE);
+	hb_measure->add_theme_constant_override(SNAME("separation"), static_cast<int>(2 * EDSCALE));
 	container->add_child(hb_measure);
 
 	hb_measure->add_child(memnew(Label(TTRC("Measure:"))));
@@ -839,7 +839,7 @@ EditorVisualProfiler::EditorVisualProfiler() {
 	linked->connect(SceneStringName(pressed), callable_mp(this, &EditorVisualProfiler::_update_plot));
 
 	HBoxContainer *hb_frame = memnew(HBoxContainer);
-	hb_frame->add_theme_constant_override(SNAME("separation"), 2 * EDSCALE);
+	hb_frame->add_theme_constant_override(SNAME("separation"), static_cast<int>(2 * EDSCALE));
 	hb_frame->set_v_size_flags(SIZE_SHRINK_BEGIN);
 	hb->add_child(hb_frame);
 
@@ -868,11 +868,11 @@ EditorVisualProfiler::EditorVisualProfiler() {
 	variables->set_column_title(1, TTRC("CPU"));
 	variables->set_column_expand(1, false);
 	variables->set_column_clip_content(1, true);
-	variables->set_column_custom_minimum_width(1, 75 * EDSCALE);
+	variables->set_column_custom_minimum_width(1, static_cast<int>(75 * EDSCALE));
 	variables->set_column_title(2, TTRC("GPU"));
 	variables->set_column_expand(2, false);
 	variables->set_column_clip_content(2, true);
-	variables->set_column_custom_minimum_width(2, 75 * EDSCALE);
+	variables->set_column_custom_minimum_width(2, static_cast<int>(75 * EDSCALE));
 	variables->set_theme_type_variation("TreeSecondary");
 	variables->connect("cell_selected", callable_mp(this, &EditorVisualProfiler::_item_selected));
 	variables->connect("item_collapsed", callable_mp(this, &EditorVisualProfiler::_item_collapsed));

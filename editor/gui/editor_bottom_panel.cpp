@@ -149,7 +149,7 @@ Rect2 EditorBottomPanel::get_floating_dock_rect(EditorDock *p_dock) {
 
 	int *stored_size = dock_offsets.getptr(p_dock->get_effective_layout_key());
 	if (stored_size) {
-		ret.size.y = -(*stored_size);
+		ret.size.y = static_cast<real_t>(-(*stored_size));
 	}
 	ret.size.y -= get_tab_bar()->get_size().y;
 	ret.position = get_tab_bar()->get_screen_position() - Vector2(0, ret.size.y);
@@ -179,7 +179,7 @@ void EditorBottomPanel::load_layout_from_config(Ref<ConfigFile> p_config_file, c
 	const LocalVector<Variant> offset_list = offsets.get_key_list();
 
 	for (const Variant &v : offset_list) {
-		dock_offsets[v] = (int)offsets[v] * EDSCALE;
+		dock_offsets[v] = static_cast<int>(static_cast<int>(offsets[v]) * EDSCALE);
 	}
 	_update_center_split_offset();
 }
@@ -264,7 +264,7 @@ void EditorBottomPanel::remove_item(Control *p_item) {
 	EditorDock *dock = _get_dock_from_control(p_item);
 	ERR_FAIL_NULL_MSG(dock, vformat("Cannot remove unknown dock \"%s\" from the bottom panel.", p_item->get_name()));
 
-	int item_idx = bottom_docks.find(dock);
+	int item_idx = static_cast<int>(bottom_docks.find(dock));
 	ERR_FAIL_COND(item_idx == -1);
 
 	bottom_docks.remove_at(item_idx);
@@ -314,7 +314,7 @@ EditorBottomPanel::EditorBottomPanel() :
 
 	EditorVersionButton *version_btn = memnew(EditorVersionButton(EditorVersionButton::FORMAT_BASIC));
 	// Fade out the version label to be less prominent, but still readable.
-	version_btn->set_self_modulate(Color(1, 1, 1, 0.65));
+	version_btn->set_self_modulate(Color(1, 1, 1, 0.65f));
 	version_btn->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
 	bottom_hbox->add_child(version_btn);
 

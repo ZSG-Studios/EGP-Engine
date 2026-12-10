@@ -64,7 +64,7 @@ void EditorProfiler::add_frame_metric(const Metric &p_metric, bool p_final) {
 
 	total_metrics++;
 	if (total_metrics > frame_metrics.size()) {
-		total_metrics = frame_metrics.size();
+		total_metrics = static_cast<int>(frame_metrics.size());
 	}
 
 	frame_metrics.write[last_metric] = p_metric;
@@ -137,12 +137,12 @@ String EditorProfiler::_get_time_as_text(const Metric &m, float p_time, int p_ca
 		} break;
 
 		case DISPLAY_FRAME_PERCENT: {
-			float total = m.frame_time == 0 ? 0.00001 : m.frame_time;
+			float total = static_cast<float>(m.frame_time == 0 ? 0.00001 : m.frame_time);
 			return ts->format_number(String::num((p_time / total) * 100, 1), lang) + ts->get_percent_sign(lang);
 		} break;
 
 		case DISPLAY_PHYSICS_FRAME_PERCENT: {
-			float total = m.physics_frame_time == 0 ? 0.00001 : m.physics_frame_time;
+			float total = static_cast<float>(m.physics_frame_time == 0 ? 0.00001 : m.physics_frame_time);
 			return ts->format_number(String::num((p_time / total) * 100, 1), lang) + ts->get_percent_sign(lang);
 		} break;
 	}
@@ -154,13 +154,13 @@ Color EditorProfiler::_get_color_from_signature(const StringName &p_signature) c
 	Color bc = get_theme_color(SNAME("error_color"), EditorStringName(Editor));
 	double rot = Math::abs(double(p_signature.hash()) / double(0x7FFFFFFF));
 	Color c;
-	c.set_hsv(rot, bc.get_s(), bc.get_v());
-	return c.lerp(get_theme_color(SNAME("base_color"), EditorStringName(Editor)), 0.07);
+	c.set_hsv(static_cast<float>(rot), bc.get_s(), bc.get_v());
+	return c.lerp(get_theme_color(SNAME("base_color"), EditorStringName(Editor)), 0.07f);
 }
 
 int EditorProfiler::_get_zoom_left_border() const {
-	const int max_profiles_shown = frame_metrics.size() / Math::exp(graph_zoom);
-	return CLAMP(zoom_center - max_profiles_shown / 2, 0, frame_metrics.size() - max_profiles_shown);
+	const int max_profiles_shown = static_cast<int>(frame_metrics.size() / Math::exp(graph_zoom));
+	return CLAMP(zoom_center - max_profiles_shown / 2, 0, static_cast<int>(frame_metrics.size()) - max_profiles_shown);
 }
 
 void EditorProfiler::_item_edited() {
@@ -204,8 +204,8 @@ void EditorProfiler::_item_collapsed(TreeItem *p_item) {
 }
 
 void EditorProfiler::_update_plot() {
-	const int w = MAX(1, graph->get_size().width); // Clamp to 1 to prevent from crashing when profiler is autostarted.
-	const int h = MAX(1, graph->get_size().height);
+	const int w = static_cast<int>(MAX(real_t(1), graph->get_size().width)); // Clamp to 1 to prevent from crashing when profiler is autostarted.
+	const int h = static_cast<int>(MAX(real_t(1), graph->get_size().height));
 	bool reset_texture = false;
 	const int desired_len = w * h * 4;
 
@@ -219,10 +219,10 @@ void EditorProfiler::_update_plot() {
 
 	// Clear the previous frame and set the background color.
 	for (int i = 0; i < desired_len; i += 4) {
-		wr[i + 0] = Math::fast_ftoi(background_color.r * 255);
-		wr[i + 1] = Math::fast_ftoi(background_color.g * 255);
-		wr[i + 2] = Math::fast_ftoi(background_color.b * 255);
-		wr[i + 3] = Math::fast_ftoi(background_color.a * 255);
+		wr[i + 0] = static_cast<uint8_t>(Math::fast_ftoi(background_color.r * 255));
+		wr[i + 1] = static_cast<uint8_t>(Math::fast_ftoi(background_color.g * 255));
+		wr[i + 2] = static_cast<uint8_t>(Math::fast_ftoi(background_color.b * 255));
+		wr[i + 3] = static_cast<uint8_t>(Math::fast_ftoi(background_color.a * 255));
 	}
 
 	//find highest value
@@ -252,7 +252,7 @@ void EditorProfiler::_update_plot() {
 
 	if (highest > 0) {
 		//means some data exists..
-		highest *= 1.2; //leave some upper room
+		highest = static_cast<float>(highest * 1.2); //leave some upper room
 		graph_height = highest;
 
 		Vector<int> columnv;
@@ -262,7 +262,7 @@ void EditorProfiler::_update_plot() {
 
 		HashMap<StringName, int> prev_plots;
 
-		const int max_profiles_shown = frame_metrics.size() / Math::exp(graph_zoom);
+		const int max_profiles_shown = static_cast<int>(frame_metrics.size() / Math::exp(graph_zoom));
 		const int left_border = _get_zoom_left_border();
 		const int profiles_drawn = CLAMP(total_metrics - left_border, 0, max_profiles_shown);
 		const int pixel_cols = (profiles_drawn * w) / max_profiles_shown - 1;
@@ -336,10 +336,10 @@ void EditorProfiler::_update_plot() {
 				const int widx = ((j >> 2) * w + i) * 4;
 
 				// If the pixel isn't filled by any profiler line, apply the background color instead.
-				wr[widx + 0] = is_filled ? red : Math::fast_ftoi(background_color.r * 255);
-				wr[widx + 1] = is_filled ? green : Math::fast_ftoi(background_color.g * 255);
-				wr[widx + 2] = is_filled ? blue : Math::fast_ftoi(background_color.b * 255);
-				wr[widx + 3] = is_filled ? 255 : Math::fast_ftoi(background_color.a * 255);
+				wr[widx + 0] = static_cast<uint8_t>(is_filled ? red : Math::fast_ftoi(background_color.r * 255));
+				wr[widx + 1] = static_cast<uint8_t>(is_filled ? green : Math::fast_ftoi(background_color.g * 255));
+				wr[widx + 2] = static_cast<uint8_t>(is_filled ? blue : Math::fast_ftoi(background_color.b * 255));
+				wr[widx + 3] = static_cast<uint8_t>(is_filled ? 255 : Math::fast_ftoi(background_color.a * 255));
 			}
 		}
 	}
@@ -360,7 +360,7 @@ void EditorProfiler::_update_plot() {
 }
 
 void EditorProfiler::_update_frame() {
-	int cursor_metric = cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number;
+	int cursor_metric = static_cast<int>(cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number);
 
 	updating_frame = true;
 	variables->clear();
@@ -474,9 +474,9 @@ void EditorProfiler::_notification(int p_what) {
 			graph_background->set_color(get_theme_color(SNAME("dark_color_1"), EditorStringName(Editor)));
 
 			theme_cache.seek_line_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
-			theme_cache.seek_line_color.a = 0.8;
+			theme_cache.seek_line_color.a = 0.8f;
 			theme_cache.seek_line_hover_color = theme_cache.seek_line_color;
-			theme_cache.seek_line_hover_color.a = 0.4;
+			theme_cache.seek_line_hover_color.a = 0.4f;
 
 			if (total_metrics > 0) {
 				_update_plot();
@@ -490,15 +490,15 @@ void EditorProfiler::_graph_tex_draw() {
 		return;
 	}
 	if (seeking) {
-		int frame = cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number;
+		int frame = static_cast<int>(cursor_metric_edit->get_value() - _get_frame_metric(0).frame_number);
 		frame = frame - _get_zoom_left_border() + 1;
-		int cur_x = (frame * graph->get_size().width * Math::exp(graph_zoom)) / frame_metrics.size();
-		cur_x = CLAMP(cur_x, 0, graph->get_size().width);
-		graph->draw_line(Vector2(cur_x, 0), Vector2(cur_x, graph->get_size().y), theme_cache.seek_line_color);
+		int cur_x = static_cast<int>((frame * graph->get_size().width * Math::exp(graph_zoom)) / frame_metrics.size());
+		cur_x = static_cast<int>(CLAMP(cur_x, 0, graph->get_size().width));
+		graph->draw_line(Vector2(static_cast<real_t>(cur_x), 0), Vector2(static_cast<real_t>(cur_x), graph->get_size().y), theme_cache.seek_line_color);
 	}
 	if (hover_metric > -1) {
-		int cur_x = (2 * hover_metric + 1) * graph->get_size().x / (2 * frame_metrics.size()) + 1;
-		graph->draw_line(Vector2(cur_x, 0), Vector2(cur_x, graph->get_size().y), theme_cache.seek_line_hover_color);
+		int cur_x = static_cast<int>((2 * hover_metric + 1) * graph->get_size().x / (2 * frame_metrics.size()) + 1);
+		graph->draw_line(Vector2(static_cast<real_t>(cur_x), 0), Vector2(static_cast<real_t>(cur_x), graph->get_size().y), theme_cache.seek_line_hover_color);
 	}
 }
 
@@ -529,12 +529,12 @@ void EditorProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 	if (
 			(mb.is_valid() && button_idx == MouseButton::LEFT && mb->is_pressed()) ||
 			(mm.is_valid())) {
-		int x = me->get_position().x - 1;
-		hover_metric = x * frame_metrics.size() / graph->get_size().width;
+		int x = static_cast<int>(me->get_position().x - 1);
+		hover_metric = static_cast<int>(x * frame_metrics.size() / graph->get_size().width);
 
-		x = x * frame_metrics.size() / graph->get_size().width;
-		x = x / Math::exp(graph_zoom) + _get_zoom_left_border();
-		x = CLAMP(x, 0, frame_metrics.size() - 1);
+		x = static_cast<int>(x * frame_metrics.size() / graph->get_size().width);
+		x = static_cast<int>(x / Math::exp(graph_zoom) + _get_zoom_left_border());
+		x = CLAMP(x, 0, static_cast<int>(frame_metrics.size()) - 1);
 
 		if (mb.is_valid() || (mm->get_button_mask().has_flag(MouseButtonMask::LEFT))) {
 			updating_frame = true;
@@ -561,11 +561,11 @@ void EditorProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 
 	if (graph_zoom > 0 && mm.is_valid() && (mm->get_button_mask().has_flag(MouseButtonMask::MIDDLE) || mm->get_button_mask().has_flag(MouseButtonMask::RIGHT))) {
 		// Panning.
-		const int max_profiles_shown = frame_metrics.size() / Math::exp(graph_zoom);
+		const int max_profiles_shown = static_cast<int>(frame_metrics.size() / Math::exp(graph_zoom));
 		pan_accumulator += (float)mm->get_relative().x * max_profiles_shown / graph->get_size().width;
 
 		if (Math::abs(pan_accumulator) > 1) {
-			zoom_center = CLAMP(zoom_center - (int)pan_accumulator, max_profiles_shown / 2, frame_metrics.size() - max_profiles_shown / 2);
+			zoom_center = CLAMP(zoom_center - static_cast<int>(pan_accumulator), max_profiles_shown / 2, static_cast<int>(frame_metrics.size()) - max_profiles_shown / 2);
 			pan_accumulator -= (int)pan_accumulator;
 			_update_plot();
 		}
@@ -573,14 +573,14 @@ void EditorProfiler::_graph_tex_input(const Ref<InputEvent> &p_ev) {
 
 	if (button_idx == MouseButton::WHEEL_DOWN) {
 		// Zooming.
-		graph_zoom = MAX(-0.05 + graph_zoom, 0);
+		graph_zoom = static_cast<float>(MAX(-0.05 + graph_zoom, 0));
 		_update_plot();
 	} else if (button_idx == MouseButton::WHEEL_UP) {
 		if (graph_zoom == 0) {
-			zoom_center = me->get_position().x;
-			zoom_center = zoom_center * frame_metrics.size() / graph->get_size().width;
+			zoom_center = static_cast<int>(me->get_position().x);
+			zoom_center = static_cast<int>(zoom_center * frame_metrics.size() / graph->get_size().width);
 		}
-		graph_zoom = MIN(0.05 + graph_zoom, 2);
+		graph_zoom = static_cast<float>(MIN(0.05 + graph_zoom, 2));
 		_update_plot();
 	}
 
@@ -690,13 +690,13 @@ Vector<Vector<String>> EditorProfiler::get_data_as_csv() const {
 
 EditorProfiler::EditorProfiler() {
 	HBoxContainer *hb = memnew(HBoxContainer);
-	hb->add_theme_constant_override(SNAME("separation"), 8 * EDSCALE);
+	hb->add_theme_constant_override(SNAME("separation"), static_cast<int>(8 * EDSCALE));
 	add_child(hb);
 
 	FlowContainer *container = memnew(FlowContainer);
 	container->set_h_size_flags(SIZE_EXPAND_FILL);
-	container->add_theme_constant_override(SNAME("h_separation"), 8 * EDSCALE);
-	container->add_theme_constant_override(SNAME("v_separation"), 2 * EDSCALE);
+	container->add_theme_constant_override(SNAME("h_separation"), static_cast<int>(8 * EDSCALE));
+	container->add_theme_constant_override(SNAME("v_separation"), static_cast<int>(2 * EDSCALE));
 	hb->add_child(container);
 
 	activate = memnew(Button);
@@ -719,7 +719,7 @@ EditorProfiler::EditorProfiler() {
 	container->add_child(autostart_checkbox);
 
 	HBoxContainer *hb_measure = memnew(HBoxContainer);
-	hb_measure->add_theme_constant_override(SNAME("separation"), 2 * EDSCALE);
+	hb_measure->add_theme_constant_override(SNAME("separation"), static_cast<int>(2 * EDSCALE));
 	container->add_child(hb_measure);
 
 	hb_measure->add_child(memnew(Label(TTRC("Measure:"))));
@@ -735,7 +735,7 @@ EditorProfiler::EditorProfiler() {
 	hb_measure->add_child(display_mode);
 
 	HBoxContainer *hb_time = memnew(HBoxContainer);
-	hb_time->add_theme_constant_override(SNAME("separation"), 2 * EDSCALE);
+	hb_time->add_theme_constant_override(SNAME("separation"), static_cast<int>(2 * EDSCALE));
 	container->add_child(hb_time);
 
 	hb_time->add_child(memnew(Label(TTRC("Time:"))));
@@ -757,7 +757,7 @@ EditorProfiler::EditorProfiler() {
 	container->add_child(display_internal_profiles);
 
 	HBoxContainer *hb_frame = memnew(HBoxContainer);
-	hb_frame->add_theme_constant_override(SNAME("separation"), 2 * EDSCALE);
+	hb_frame->add_theme_constant_override(SNAME("separation"), static_cast<int>(2 * EDSCALE));
 	hb_frame->set_v_size_flags(SIZE_SHRINK_BEGIN);
 	hb->add_child(hb_frame);
 
@@ -788,11 +788,11 @@ EditorProfiler::EditorProfiler() {
 	variables->set_column_title(1, TTRC("Time"));
 	variables->set_column_expand(1, false);
 	variables->set_column_clip_content(1, true);
-	variables->set_column_custom_minimum_width(1, 75 * EDSCALE);
+	variables->set_column_custom_minimum_width(1, static_cast<int>(75 * EDSCALE));
 	variables->set_column_title(2, TTRC("Calls"));
 	variables->set_column_expand(2, false);
 	variables->set_column_clip_content(2, true);
-	variables->set_column_custom_minimum_width(2, 50 * EDSCALE);
+	variables->set_column_custom_minimum_width(2, static_cast<int>(50 * EDSCALE));
 	variables->set_theme_type_variation("TreeSecondary");
 	variables->connect("item_edited", callable_mp(this, &EditorProfiler::_item_edited));
 	variables->connect("item_collapsed", callable_mp(this, &EditorProfiler::_item_collapsed));

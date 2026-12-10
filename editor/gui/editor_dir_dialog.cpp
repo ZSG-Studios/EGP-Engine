@@ -60,12 +60,12 @@ void EditorDirDialog::_update_dir(const Color &p_default_folder_color, const Dic
 		if (p_assigned_folder_colors.has(path)) {
 			const Color &folder_color = p_folder_colors[p_assigned_folder_colors[path]];
 			p_item->set_icon_modulate(0, p_is_dark_icon_and_font ? folder_color : folder_color * FileSystemDock::ITEM_COLOR_SCALE);
-			p_item->set_custom_bg_color(0, Color(folder_color, p_is_dark_icon_and_font ? FileSystemDock::ITEM_ALPHA_MIN : FileSystemDock::ITEM_ALPHA_MAX));
+			p_item->set_custom_bg_color(0, Color(folder_color, static_cast<float>(p_is_dark_icon_and_font ? FileSystemDock::ITEM_ALPHA_MIN : FileSystemDock::ITEM_ALPHA_MAX)));
 		} else {
 			TreeItem *parent_item = p_item->get_parent();
 			Color parent_bg_color = parent_item->get_custom_bg_color(0);
 			if (parent_bg_color != Color()) {
-				p_item->set_custom_bg_color(0, p_assigned_folder_colors.has(parent_item->get_metadata(0)) ? parent_bg_color.darkened(FileSystemDock::ITEM_BG_DARK_SCALE) : parent_bg_color);
+				p_item->set_custom_bg_color(0, p_assigned_folder_colors.has(parent_item->get_metadata(0)) ? parent_bg_color.darkened(static_cast<float>(FileSystemDock::ITEM_BG_DARK_SCALE)) : parent_bg_color);
 				p_item->set_icon_modulate(0, parent_item->get_icon_modulate(0));
 			} else {
 				p_item->set_icon_modulate(0, p_default_folder_color);
@@ -96,7 +96,7 @@ void EditorDirDialog::config(const Vector<String> &p_paths) {
 		set_title(vformat(TTR("Move/Duplicate: %s"), path.get_file()));
 	} else {
 		// TRANSLATORS: %d is the number of files that will be moved or duplicated.
-		set_title(vformat(TTRN("Move/Duplicate %d Item", "Move/Duplicate %d Items", p_paths.size()), p_paths.size()));
+		set_title(vformat(TTRN("Move/Duplicate %d Item", "Move/Duplicate %d Items", static_cast<int>(p_paths.size())), p_paths.size()));
 	}
 	base_directory_path = p_paths[0].get_base_dir();
 }

@@ -296,10 +296,10 @@ void WindowWrapper::set_margins_enabled(bool p_enabled) {
 	} else if (p_enabled && !margins) {
 		Size2 borders = Size2(4, 4) * EDSCALE;
 		margins = memnew(MarginContainer);
-		margins->add_theme_constant_override("margin_right", borders.width);
-		margins->add_theme_constant_override("margin_top", borders.height);
-		margins->add_theme_constant_override("margin_left", borders.width);
-		margins->add_theme_constant_override("margin_bottom", borders.height);
+		margins->add_theme_constant_override("margin_right", static_cast<int>(borders.width));
+		margins->add_theme_constant_override("margin_top", static_cast<int>(borders.height));
+		margins->add_theme_constant_override("margin_left", static_cast<int>(borders.width));
+		margins->add_theme_constant_override("margin_bottom", static_cast<int>(borders.height));
 
 		window->add_child(margins);
 		margins->set_anchors_and_offsets_preset(PRESET_FULL_RECT);
@@ -311,7 +311,7 @@ Size2 WindowWrapper::get_margins_size() {
 		return Size2();
 	}
 
-	return Size2(margins->get_margin_size(SIDE_LEFT) + margins->get_margin_size(SIDE_RIGHT), margins->get_margin_size(SIDE_TOP) + margins->get_margin_size(SIDE_RIGHT));
+	return Size2(static_cast<real_t>(margins->get_margin_size(SIDE_LEFT) + margins->get_margin_size(SIDE_RIGHT)), static_cast<real_t>(margins->get_margin_size(SIDE_TOP) + margins->get_margin_size(SIDE_RIGHT)));
 }
 
 Size2 WindowWrapper::get_margins_top_left() {
@@ -319,7 +319,7 @@ Size2 WindowWrapper::get_margins_top_left() {
 		return Size2();
 	}
 
-	return Size2(margins->get_margin_size(SIDE_LEFT), margins->get_margin_size(SIDE_TOP));
+	return Size2(static_cast<real_t>(margins->get_margin_size(SIDE_LEFT)), static_cast<real_t>(margins->get_margin_size(SIDE_TOP)));
 }
 
 void WindowWrapper::grab_window_focus() {
@@ -373,7 +373,7 @@ void ScreenSelect::_build_advanced_menu() {
 	}
 
 	// Populate screen list.
-	const real_t height = real_t(get_theme_font_size(SceneStringName(font_size))) * 1.5;
+	const real_t height = static_cast<real_t>(real_t(get_theme_font_size(SceneStringName(font_size))) * 1.5);
 
 	int current_screen = get_window()->get_current_screen();
 	for (int i = 0; i < DisplayServer::get_singleton()->get_screen_count(); i++) {
@@ -417,7 +417,7 @@ void ScreenSelect::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			set_button_icon(get_editor_theme_icon("MakeFloating"));
 
-			const real_t popup_height = real_t(get_theme_font_size(SceneStringName(font_size))) * 2.0;
+			const real_t popup_height = static_cast<real_t>(real_t(get_theme_font_size(SceneStringName(font_size))) * 2.0);
 			popup->set_min_size(Size2(0, popup_height * 3));
 		} break;
 	}
@@ -483,10 +483,10 @@ ScreenSelect::ScreenSelect() {
 	add_child(popup);
 
 	MarginContainer *popup_root = memnew(MarginContainer);
-	popup_root->add_theme_constant_override("margin_right", borders.width);
-	popup_root->add_theme_constant_override("margin_top", borders.height);
-	popup_root->add_theme_constant_override("margin_left", borders.width);
-	popup_root->add_theme_constant_override("margin_bottom", borders.height);
+	popup_root->add_theme_constant_override("margin_right", static_cast<int>(borders.width));
+	popup_root->add_theme_constant_override("margin_top", static_cast<int>(borders.height));
+	popup_root->add_theme_constant_override("margin_left", static_cast<int>(borders.width));
+	popup_root->add_theme_constant_override("margin_bottom", static_cast<int>(borders.height));
 	popup->add_child(popup_root);
 
 	VBoxContainer *vb = memnew(VBoxContainer);

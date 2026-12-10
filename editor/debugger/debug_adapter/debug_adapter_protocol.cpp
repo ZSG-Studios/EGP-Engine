@@ -71,7 +71,12 @@ Error DAPeer::handle_data() {
 			if (l > 3 && r[l] == '\n' && r[l - 1] == '\r' && r[l - 2] == '\n' && r[l - 3] == '\r') {
 				r[l - 3] = '\0'; // Null terminate to read string
 				String header = String::utf8(r);
-				content_length = header.substr(16).to_int();
+				const int64_t header_content_length = header.substr(16).to_int();
+				if (header_content_length < 0 || header_content_length > INT32_MAX) {
+					req_pos = 0;
+					ERR_FAIL_V_MSG(ERR_INVALID_DATA, "Invalid content length");
+				}
+				content_length = static_cast<int>(header_content_length);
 				has_header = true;
 				req_pos = 0;
 				break;
@@ -121,11 +126,12 @@ Error DAPeer::send_data() {
 			data["seq"] = ++seq;
 		}
 		const Vector<uint8_t> &formatted_data = format_output(data);
+		ERR_FAIL_COND_V(formatted_data.size() > INT32_MAX, ERR_OUT_OF_MEMORY);
 
 		int data_sent = 0;
 		while (data_sent < formatted_data.size()) {
 			int curr_sent = 0;
-			RETURN_IF_ERROR(connection->put_partial_data(formatted_data.ptr() + data_sent, formatted_data.size() - data_sent, curr_sent));
+			RETURN_IF_ERROR(connection->put_partial_data(formatted_data.ptr() + data_sent, static_cast<int>(formatted_data.size() - data_sent), curr_sent));
 			data_sent += curr_sent;
 		}
 		res_queue.pop_front();
@@ -1233,10 +1239,11 @@ Error DebugAdapterProtocol::start(int p_port, const IPAddress &p_bind_ip) {
 		return ERR_UNAVAILABLE;
 	}
 
+	ERR_FAIL_COND_V(p_port < 0 || p_port > UINT16_MAX, ERR_INVALID_PARAMETER);
 	_request_timeout = (uint64_t)_EDITOR_GET("network/debug_adapter/request_timeout");
 	_sync_breakpoints = (bool)_EDITOR_GET("network/debug_adapter/sync_breakpoints");
 	_initialized = true;
-	return server->listen(p_port, p_bind_ip);
+	return server->listen(static_cast<uint16_t>(p_port), p_bind_ip);
 }
 
 void DebugAdapterProtocol::stop() {

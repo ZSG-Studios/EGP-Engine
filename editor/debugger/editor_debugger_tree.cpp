@@ -299,7 +299,7 @@ void EditorDebuggerTree::update_scene_tree(const SceneDebuggerTree *p_tree, int 
 		}
 
 		// Add buttons.
-		const Color remote_button_color = Color(1, 1, 1, 0.8);
+		const Color remote_button_color = Color(1, 1, 1, 0.8f);
 		if (!node.scene_file_path.is_empty() && ResourceLoader::exists(node.scene_file_path, "PackedScene")) {
 			String node_scene_file_path = node.scene_file_path;
 			Ref<Texture2D> button_icon = get_editor_theme_icon(SNAME("InstanceOptions"));
@@ -319,7 +319,7 @@ void EditorDebuggerTree::update_scene_tree(const SceneDebuggerTree *p_tree, int 
 			item->set_meta("visible", node_visible);
 			item->add_button(0, button_icon, BUTTON_VISIBILITY, false, tooltip);
 			if (ClassDB::is_parent_class(node.type_name, "CanvasItem") || ClassDB::is_parent_class(node.type_name, "Node3D")) {
-				item->set_button_color(0, item->get_button_count(0) - 1, node_visible_in_tree ? remote_button_color : Color(1, 1, 1, 0.6));
+				item->set_button_color(0, item->get_button_count(0) - 1, node_visible_in_tree ? remote_button_color : Color(1, 1, 1, 0.6f));
 			} else {
 				item->set_button_color(0, item->get_button_count(0) - 1, remote_button_color);
 			}
@@ -457,7 +457,7 @@ Variant EditorDebuggerTree::get_drag_data(const Point2 &p_point) {
 	HBoxContainer *hb = memnew(HBoxContainer);
 	TextureRect *tf = memnew(TextureRect);
 	tf->set_texture(selected->get_icon(0));
-	tf->set_custom_minimum_size(Size2(icon_size, icon_size));
+	tf->set_custom_minimum_size(Size2(static_cast<real_t>(icon_size), static_cast<real_t>(icon_size)));
 	tf->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
 	tf->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
 	hb->add_child(tf);

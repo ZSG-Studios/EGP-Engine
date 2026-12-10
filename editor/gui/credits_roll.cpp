@@ -75,10 +75,10 @@ Label *CreditsRoll::_create_label(const String &p_with_text, LabelSize p_size) {
 
 void CreditsRoll::_create_nothing(int p_size) {
 	if (p_size == -1) {
-		p_size = 30 * EDSCALE;
+		p_size = static_cast<int>(30 * EDSCALE);
 	}
 	Control *c = memnew(Control);
-	c->set_custom_minimum_size(Vector2(0, p_size));
+	c->set_custom_minimum_size(Vector2(0, static_cast<real_t>(p_size)));
 	content->add_child(c);
 }
 
@@ -137,9 +137,9 @@ void CreditsRoll::_notification(int p_what) {
 			}
 
 			if ((mouse_enabled && lmb) || Input::get_singleton()->is_action_pressed(SNAME("ui_accept"))) {
-				content->set_position(Vector2(pos.x, pos.y - 2000 * get_process_delta_time()));
+				content->set_position(Vector2(pos.x, static_cast<real_t>(pos.y - 2000 * get_process_delta_time())));
 			} else {
-				content->set_position(Vector2(pos.x, pos.y - 100 * get_process_delta_time()));
+				content->set_position(Vector2(pos.x, static_cast<real_t>(pos.y - 100 * get_process_delta_time())));
 			}
 		} break;
 	}
@@ -156,15 +156,15 @@ void CreditsRoll::roll_credits() {
 			return;
 		}
 		font_size_normal = theme->get_font_size("main_size", EditorStringName(EditorFonts)) * 2;
-		font_size_header = font_size_normal + 10 * EDSCALE;
-		font_size_big_header = font_size_header + 20 * EDSCALE;
+		font_size_header = static_cast<int>(font_size_normal + 10 * EDSCALE);
+		font_size_big_header = static_cast<int>(font_size_header + 20 * EDSCALE);
 		bold_font = theme->get_font("bold", EditorStringName(EditorFonts));
 
 		{
 			const Ref<Texture2D> logo_texture = theme->get_icon("Logo", EditorStringName(EditorIcons));
 
 			TextureRect *logo = memnew(TextureRect);
-			logo->set_custom_minimum_size(Vector2(0, logo_texture->get_height() * 3));
+			logo->set_custom_minimum_size(Vector2(0, static_cast<real_t>(logo_texture->get_height() * 3)));
 			logo->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
 			logo->set_texture(logo_texture);
 			content->add_child(logo);
@@ -236,14 +236,14 @@ void CreditsRoll::roll_credits() {
 		_create_nothing();
 		_create_label(String::utf8(GODOT_LICENSE_TEXT));
 
-		_create_nothing(400 * EDSCALE);
+		_create_nothing(static_cast<int>(400 * EDSCALE));
 		_create_label(TTRC("Thank you for choosing Godot Engine!"), LabelSize::BIG_HEADER);
 	}
 	// Needs to be set here, otherwise the starting position will be incorrect.
 	content->set_anchors_and_offsets_preset(Control::PRESET_VCENTER_WIDE);
 
 	Window *root = get_tree()->get_root();
-	content->set_position(Vector2(content->get_position().x, root->get_size().y + 30));
+	content->set_position(Vector2(content->get_position().x, static_cast<real_t>(root->get_size().y + 30)));
 
 	set_process_internal(true);
 	set_process_input(true);

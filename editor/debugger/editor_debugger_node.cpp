@@ -420,7 +420,7 @@ void EditorDebuggerNode::_notification(int p_what) {
 						request_remote_tree();
 					}
 				} else {
-					remote_scene_tree_timeout -= get_process_delta_time();
+					remote_scene_tree_timeout = static_cast<float>(remote_scene_tree_timeout - get_process_delta_time());
 					if (remote_scene_tree_timeout < 0) {
 						remote_scene_tree_timeout = EDITOR_GET("debugger/remote_scene_tree_refresh_interval");
 
@@ -437,7 +437,7 @@ void EditorDebuggerNode::_notification(int p_what) {
 
 			// Remote inspector update.
 			if (!inspect_edited_object_wait) {
-				inspect_edited_object_timeout -= get_process_delta_time();
+				inspect_edited_object_timeout = static_cast<float>(inspect_edited_object_timeout - get_process_delta_time());
 				if (inspect_edited_object_timeout < 0) {
 					inspect_edited_object_timeout = EDITOR_GET("debugger/remote_inspect_refresh_interval");
 
@@ -538,10 +538,10 @@ void EditorDebuggerNode::_update_errors(bool p_force) {
 
 void EditorDebuggerNode::_update_margins() {
 	Ref<StyleBox> bottom_panel_margins = EditorNode::get_singleton()->get_editor_theme()->get_stylebox(SNAME("BottomPanel"), EditorStringName(EditorStyles));
-	add_theme_constant_override("margin_top", -bottom_panel_margins->get_margin(SIDE_TOP));
-	add_theme_constant_override("margin_left", -bottom_panel_margins->get_margin(SIDE_LEFT));
-	add_theme_constant_override("margin_right", -bottom_panel_margins->get_margin(SIDE_RIGHT));
-	add_theme_constant_override("margin_bottom", -bottom_panel_margins->get_margin(SIDE_BOTTOM));
+	add_theme_constant_override("margin_top", static_cast<int>(-bottom_panel_margins->get_margin(SIDE_TOP)));
+	add_theme_constant_override("margin_left", static_cast<int>(-bottom_panel_margins->get_margin(SIDE_LEFT)));
+	add_theme_constant_override("margin_right", static_cast<int>(-bottom_panel_margins->get_margin(SIDE_RIGHT)));
+	add_theme_constant_override("margin_bottom", static_cast<int>(-bottom_panel_margins->get_margin(SIDE_BOTTOM)));
 }
 
 void EditorDebuggerNode::_debugger_stopped(int p_id) {
@@ -574,7 +574,7 @@ void EditorDebuggerNode::_debugger_stopped(int p_id) {
 
 void EditorDebuggerNode::_debugger_wants_stop(int p_id) {
 	// Ask editor to kill PID.
-	if (int pid = get_debugger(p_id)->get_remote_pid()) {
+	if (ProcessID pid = get_debugger(p_id)->get_remote_pid()) {
 		callable_mp(EditorNode::get_singleton(), &EditorNode::stop_child_process).call_deferred(pid);
 	}
 }

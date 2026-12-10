@@ -62,10 +62,10 @@ String EditorPerformanceProfiler::_format_label(float p_value, Performance::Moni
 
 	switch (p_type) {
 		case Performance::MONITOR_TYPE_QUANTITY: {
-			return ts->format_number(itos(p_value), lang);
+			return ts->format_number(itos(static_cast<int64_t>(p_value)), lang);
 		}
 		case Performance::MONITOR_TYPE_MEMORY: {
-			return String::humanize_size(p_value);
+			return String::humanize_size(static_cast<uint64_t>(p_value));
 		}
 		case Performance::MONITOR_TYPE_TIME: {
 			return ts->format_number(rtos(p_value * 1000).pad_decimals(2), lang) + " " + TTR("ms");
@@ -144,36 +144,36 @@ void EditorPerformanceProfiler::_monitor_draw() {
 		rect.size -= graph_style_box->get_minimum_size();
 		Color draw_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 		draw_color.set_hsv(Math::fmod(hue_shift * float(current.frame_index), 0.9f), draw_color.get_s() * 0.9f, draw_color.get_v() * value_multiplier, 0.6f);
-		monitor_draw->draw_string(graph_font, rect.position + Point2(0, graph_font->get_ascent(font_size)), current.item->get_text(0), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x, font_size, draw_color);
+		monitor_draw->draw_string(graph_font, rect.position + Point2(0, graph_font->get_ascent(font_size)), current.item->get_text(0), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(rect.size.x), font_size, draw_color);
 
 		draw_color.a = 0.9f;
 		float value_position = rect.size.width - graph_font->get_string_size(current.item->get_text(1), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).width;
 		if (value_position < 0) {
 			value_position = 0;
 		}
-		monitor_draw->draw_string(graph_font, rect.position + Point2(value_position, graph_font->get_ascent(font_size)), current.item->get_text(1), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x, font_size, draw_color);
+		monitor_draw->draw_string(graph_font, rect.position + Point2(value_position, graph_font->get_ascent(font_size)), current.item->get_text(1), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(rect.size.x), font_size, draw_color);
 
-		rect.position.y += graph_font->get_height(font_size);
-		rect.size.height -= graph_font->get_height(font_size);
+		rect.position.y = static_cast<int32_t>(rect.position.y + graph_font->get_height(font_size));
+		rect.size.height = static_cast<int32_t>(rect.size.height - graph_font->get_height(font_size));
 
-		int line_count = rect.size.height / (graph_font->get_height(font_size) * 2);
+		int line_count = static_cast<int>(rect.size.height / (graph_font->get_height(font_size) * 2));
 		if (line_count > 5) {
 			line_count = 5;
 		}
 		if (line_count > 0) {
 			Color horizontal_line_color;
 			horizontal_line_color.set_hsv(draw_color.get_h(), draw_color.get_s() * 0.5f, draw_color.get_v() * 0.5f, 0.3f);
-			monitor_draw->draw_line(rect.position, rect.position + Vector2(rect.size.width, 0), horizontal_line_color, Math::round(EDSCALE));
-			monitor_draw->draw_string(graph_font, rect.position + Vector2(0, graph_font->get_ascent(font_size)), _format_label(current.max, current.type), HORIZONTAL_ALIGNMENT_LEFT, rect.size.width, font_size, horizontal_line_color);
+			monitor_draw->draw_line(rect.position, rect.position + Vector2(static_cast<real_t>(rect.size.width), 0), horizontal_line_color, Math::round(EDSCALE));
+			monitor_draw->draw_string(graph_font, rect.position + Vector2(0, graph_font->get_ascent(font_size)), _format_label(current.max, current.type), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(rect.size.width), font_size, horizontal_line_color);
 
 			for (int j = 0; j < line_count; j++) {
 				Vector2 y_offset = Vector2(0, rect.size.height * (1.0f - float(j) / float(line_count)));
-				monitor_draw->draw_line(rect.position + y_offset, rect.position + Vector2(rect.size.width, 0) + y_offset, horizontal_line_color, Math::round(EDSCALE));
-				monitor_draw->draw_string(graph_font, rect.position - Vector2(0, graph_font->get_descent(font_size)) + y_offset, _format_label(current.max * float(j) / float(line_count), current.type), HORIZONTAL_ALIGNMENT_LEFT, rect.size.width, font_size, horizontal_line_color);
+				monitor_draw->draw_line(rect.position + y_offset, rect.position + Vector2(static_cast<real_t>(rect.size.width), 0) + y_offset, horizontal_line_color, Math::round(EDSCALE));
+				monitor_draw->draw_string(graph_font, rect.position - Vector2(0, graph_font->get_descent(font_size)) + y_offset, _format_label(current.max * float(j) / float(line_count), current.type), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(rect.size.width), font_size, horizontal_line_color);
 			}
 		}
 
-		float from = rect.size.width;
+		float from = static_cast<float>(rect.size.width);
 		float prev = -1.0f;
 		int count = 0;
 		List<float>::Element *e = current.history.front();
@@ -192,18 +192,18 @@ void EditorPerformanceProfiler::_monitor_draw() {
 			if (marker_key == active[i] && count == marker_frame) {
 				Color line_color;
 				line_color.set_hsv(draw_color.get_h(), draw_color.get_s() * 0.8f, draw_color.get_v(), 0.5f);
-				monitor_draw->draw_line(rect.position + Point2(from, 0), rect.position + Point2(from, rect.size.y), line_color, Math::round(EDSCALE));
+				monitor_draw->draw_line(rect.position + Point2(from, 0), rect.position + Point2(from, static_cast<real_t>(rect.size.y)), line_color, Math::round(EDSCALE));
 
 				String label = _format_label(e->get(), current.type);
 				Size2 size = graph_font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-				Vector2 text_top_left_position = Vector2(from, h2) - (size + Vector2(MARKER_MARGIN, MARKER_MARGIN));
+				Vector2 text_top_left_position = Vector2(from, h2) - (size + Vector2(static_cast<real_t>(MARKER_MARGIN), static_cast<real_t>(MARKER_MARGIN)));
 				if (text_top_left_position.x < 0) {
 					text_top_left_position.x = from + MARKER_MARGIN;
 				}
 				if (text_top_left_position.y < 0) {
 					text_top_left_position.y = h2 + MARKER_MARGIN;
 				}
-				monitor_draw->draw_string(graph_font, rect.position + text_top_left_position + Point2(0, graph_font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x, font_size, line_color);
+				monitor_draw->draw_string(graph_font, rect.position + text_top_left_position + Point2(0, graph_font->get_ascent(font_size)), label, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(rect.size.x), font_size, line_color);
 			}
 			prev = h2;
 			e = e->next();
@@ -296,7 +296,7 @@ void EditorPerformanceProfiler::_marker_input(const Ref<InputEvent> &p_event) {
 				} else {
 					int point_sep = 5;
 					float spacing = float(point_sep) / float(columns);
-					marker_frame = (rect.size.x - point.x) / spacing;
+					marker_frame = static_cast<int>((rect.size.x - point.x) / spacing);
 				}
 				monitor_draw->queue_redraw();
 				return;
@@ -412,7 +412,7 @@ void EditorPerformanceProfiler::_notification(int p_what) {
 
 EditorPerformanceProfiler::EditorPerformanceProfiler() {
 	set_name(TTRC("Monitors"));
-	set_split_offset(340 * EDSCALE);
+	set_split_offset(static_cast<int>(340 * EDSCALE));
 
 	monitor_tree = memnew(Tree);
 	monitor_tree->set_custom_minimum_size(Size2(300, 0) * EDSCALE);
@@ -420,7 +420,7 @@ EditorPerformanceProfiler::EditorPerformanceProfiler() {
 	monitor_tree->set_column_title(0, TTRC("Monitor"));
 	monitor_tree->set_column_expand(0, true);
 	monitor_tree->set_column_title(1, TTRC("Value"));
-	monitor_tree->set_column_custom_minimum_width(1, 100 * EDSCALE);
+	monitor_tree->set_column_custom_minimum_width(1, static_cast<int>(100 * EDSCALE));
 	monitor_tree->set_column_expand(1, false);
 	monitor_tree->set_column_titles_visible(true);
 	monitor_tree->connect("item_edited", callable_mp(this, &EditorPerformanceProfiler::_monitor_select));
@@ -443,7 +443,7 @@ EditorPerformanceProfiler::EditorPerformanceProfiler() {
 	info_message->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	info_message->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	info_message->set_custom_minimum_size(Size2(100 * EDSCALE, 0));
-	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, 8 * EDSCALE);
+	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, static_cast<int>(8 * EDSCALE));
 	monitor_draw->add_child(info_message);
 
 	for (int i = 0; i < Performance::MONITOR_MAX; i++) {

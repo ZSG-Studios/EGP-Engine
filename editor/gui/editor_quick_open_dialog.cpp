@@ -66,11 +66,11 @@ void HighlightedLabel::draw_substr_rects(const Vector2i &p_substr, Vector2 p_off
 			rect.size = Size2(range.y - range.x, line_rect.size.y);
 			rect.size.x = MIN(rect.size.x, line_rect.size.x - range.x);
 			if (rect.size.x > 0) {
-				draw_rect(rect, Color(1, 1, 1, 0.07), true);
-				draw_rect(rect, Color(0.5, 0.7, 1.0, 0.4), false, 1);
+				draw_rect(rect, Color(1, 1, 1, 0.07f), true);
+				draw_rect(rect, Color(0.5, 0.7f, 1.0, 0.4f), false, 1);
 			}
 		}
-		p_offset.y += line_spacing + TS->shaped_text_get_ascent(line) + TS->shaped_text_get_descent(line);
+		p_offset.y = static_cast<real_t>(p_offset.y + (line_spacing + TS->shaped_text_get_ascent(line) + TS->shaped_text_get_descent(line)));
 	}
 }
 
@@ -386,7 +386,7 @@ QuickOpenResultContainer::QuickOpenResultContainer() {
 
 			no_results_label = memnew(Label);
 			no_results_label->set_focus_mode(FOCUS_ACCESSIBILITY);
-			no_results_label->add_theme_font_size_override(SceneStringName(font_size), 24 * EDSCALE);
+			no_results_label->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(24 * EDSCALE));
 			no_results_label->set_h_size_flags(Control::SIZE_SHRINK_CENTER);
 			no_results_label->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
 			no_results_container->add_child(no_results_label);
@@ -465,7 +465,7 @@ QuickOpenResultContainer::QuickOpenResultContainer() {
 
 		VSeparator *vsep = memnew(VSeparator);
 		vsep->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
-		vsep->set_custom_minimum_size(Size2i(0, 14 * EDSCALE));
+		vsep->set_custom_minimum_size(Size2i(0, static_cast<int32_t>(14 * EDSCALE)));
 		bottom_bar->add_child(vsep);
 
 		display_mode_toggle = memnew(Button);
@@ -493,7 +493,7 @@ void QuickOpenResultContainer::_menu_option(int p_option) {
 
 void QuickOpenResultContainer::_ensure_result_vector_capacity() {
 	int target_size = EDITOR_GET("filesystem/quick_open_dialog/max_results");
-	int initial_size = result_items.size();
+	int initial_size = static_cast<int>(result_items.size());
 	for (int i = target_size; i < initial_size; i++) {
 		result_items[i]->queue_free();
 	}
@@ -659,8 +659,8 @@ void QuickOpenResultContainer::_create_initial_results() {
 	}
 
 	_find_uids_in_folder(EditorFileSystem::get_singleton()->get_filesystem(), include_addons_toggle->is_pressed());
-	_sort_uids(result_items.size());
-	max_total_results = MIN(uids.size(), result_items.size());
+	_sort_uids(static_cast<int>(result_items.size()));
+	max_total_results = static_cast<int>(MIN(uids.size(), result_items.size()));
 	update_results();
 }
 
@@ -790,7 +790,7 @@ void QuickOpenResultContainer::update_results() {
 		}
 	}
 
-	_update_result_items(MIN(candidates.size(), max_total_results), 0);
+	_update_result_items(static_cast<int>(MIN(candidates.size(), max_total_results)), 0);
 }
 
 void QuickOpenResultContainer::_use_default_candidates() {
@@ -983,9 +983,9 @@ void QuickOpenResultContainer::_select_item(int p_index) {
 	const QuickOpenResultItem *item = result_items[selection_index];
 
 	// Copied from Tree.
-	const int selected_position = item->get_position().y;
-	const int selected_size = item->get_size().y;
-	const int scroll_window_size = scroll_container->get_size().y;
+	const int selected_position = static_cast<int>(item->get_position().y);
+	const int selected_size = static_cast<int>(item->get_size().y);
+	const int scroll_window_size = static_cast<int>(scroll_container->get_size().y);
 	const int scroll_position = scroll_container->get_v_scroll();
 
 	if (selected_position <= scroll_position) {
@@ -1334,14 +1334,14 @@ static Vector2i _get_name_interval(const Vector2i &p_interval, int p_dir_index) 
 
 QuickOpenResultListItem::QuickOpenResultListItem() {
 	set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	add_theme_constant_override("margin_left", 6 * EDSCALE);
-	add_theme_constant_override("margin_right", 6 * EDSCALE);
+	add_theme_constant_override("margin_left", static_cast<int>(6 * EDSCALE));
+	add_theme_constant_override("margin_right", static_cast<int>(6 * EDSCALE));
 
 	hbc = memnew(HBoxContainer);
-	hbc->add_theme_constant_override(SNAME("separation"), 4 * EDSCALE);
+	hbc->add_theme_constant_override(SNAME("separation"), static_cast<int>(4 * EDSCALE));
 	add_child(hbc);
 
-	const int max_size = 36 * EDSCALE;
+	const int max_size = static_cast<int>(36 * EDSCALE);
 
 	thumbnail = memnew(TextureRect);
 	thumbnail->set_h_size_flags(Control::SIZE_SHRINK_CENTER);
@@ -1352,7 +1352,7 @@ QuickOpenResultListItem::QuickOpenResultListItem() {
 	hbc->add_child(thumbnail);
 
 	text_container = memnew(VBoxContainer);
-	text_container->add_theme_constant_override(SNAME("separation"), -7 * EDSCALE);
+	text_container->add_theme_constant_override(SNAME("separation"), static_cast<int>(-7 * EDSCALE));
 	text_container->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	text_container->set_v_size_flags(Control::SIZE_FILL);
 	hbc->add_child(text_container);
@@ -1366,7 +1366,7 @@ QuickOpenResultListItem::QuickOpenResultListItem() {
 	path = memnew(HighlightedLabel);
 	path->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	path->set_text_overrun_behavior(TextServer::OVERRUN_TRIM_ELLIPSIS);
-	path->add_theme_font_size_override(SceneStringName(font_size), 12 * EDSCALE);
+	path->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(12 * EDSCALE));
 	text_container->add_child(path);
 }
 
@@ -1416,10 +1416,10 @@ void QuickOpenResultListItem::_notification(int p_what) {
 //--------------- Grid Item
 
 QuickOpenResultGridItem::QuickOpenResultGridItem() {
-	set_custom_minimum_size(Size2i(120 * EDSCALE, 0));
-	add_theme_constant_override("margin_top", 6 * EDSCALE);
-	add_theme_constant_override("margin_left", 2 * EDSCALE);
-	add_theme_constant_override("margin_right", 2 * EDSCALE);
+	set_custom_minimum_size(Size2i(static_cast<int32_t>(120 * EDSCALE), 0));
+	add_theme_constant_override("margin_top", static_cast<int>(6 * EDSCALE));
+	add_theme_constant_override("margin_left", static_cast<int>(2 * EDSCALE));
+	add_theme_constant_override("margin_right", static_cast<int>(2 * EDSCALE));
 
 	vbc = memnew(VBoxContainer);
 	vbc->set_h_size_flags(Control::SIZE_FILL);
@@ -1427,7 +1427,7 @@ QuickOpenResultGridItem::QuickOpenResultGridItem() {
 	vbc->add_theme_constant_override(SNAME("separation"), 0);
 	add_child(vbc);
 
-	const int max_size = 64 * EDSCALE;
+	const int max_size = static_cast<int>(64 * EDSCALE);
 
 	thumbnail = memnew(TextureRect);
 	thumbnail->set_h_size_flags(Control::SIZE_SHRINK_CENTER);
@@ -1439,7 +1439,7 @@ QuickOpenResultGridItem::QuickOpenResultGridItem() {
 	name->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	name->set_text_overrun_behavior(TextServer::OVERRUN_TRIM_ELLIPSIS);
 	name->set_horizontal_alignment(HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
-	name->add_theme_font_size_override(SceneStringName(font_size), 13 * EDSCALE);
+	name->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(13 * EDSCALE));
 	vbc->add_child(name);
 }
 
