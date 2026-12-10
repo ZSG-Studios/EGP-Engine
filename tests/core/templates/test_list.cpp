@@ -328,8 +328,8 @@ static void compare_lists(const List<T> &p_result, const List<T> &p_expected) {
 	result_it = p_result.back();
 	expected_it = p_expected.back();
 	for (int i = 0; i < p_result.size(); i++) {
-		CHECK(result_it);
-		CHECK(expected_it);
+		REQUIRE(result_it);
+		REQUIRE(expected_it);
 		CHECK_EQ(result_it->get(), expected_it->get());
 		result_it = result_it->prev();
 		expected_it = expected_it->prev();

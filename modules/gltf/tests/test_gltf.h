@@ -99,16 +99,18 @@ static Node *gltf_import(const String &p_file) {
 	CHECK_MESSAGE(err == OK, "GLTF import failed.");
 
 	Ref<PackedScene> packed_scene = ResourceLoader::load(scene_file + ".scn", "", ResourceFormatLoader::CACHE_MODE_REPLACE, &err);
-	REQUIRE_MESSAGE(err == OK, "Loading scene failed.");
-	Node *p_scene = packed_scene->instantiate();
 
+	// Remove the importers and loaders before any REQUIRE below can end the test.
 	ResourceImporterScene::remove_scene_importer(import_gltf);
 	ResourceFormatImporter::get_singleton()->remove_importer(import_texture);
 	if constexpr (GD_IS_CLASS_ENABLED(CompressedTexture2D)) {
 		ResourceLoader::remove_resource_format_loader(resource_loader_stream_texture);
 		resource_loader_stream_texture.unref();
 	}
-	return p_scene;
+
+	CHECK_MESSAGE(err == OK, "Loading scene failed.");
+	REQUIRE_MESSAGE(packed_scene.is_valid(), "No PackedScene was loaded from the import.");
+	return packed_scene->instantiate();
 }
 
 static Node *gltf_export_then_import(Node *p_root, const String &p_test_name) {

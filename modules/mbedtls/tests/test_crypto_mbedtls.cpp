@@ -196,7 +196,7 @@ void crypto_resource_format_loader_test(const String &p_path, Error p_expected) 
 	if (el == "pub" || el == "key") {
 		CHECK_EQ(res->get_class(), "CryptoKey");
 		CryptoKey *key = Object::cast_to<CryptoKey>(res.ptr());
-		REQUIRE(key != nullptr);
+		CHECK(key != nullptr);
 		if (!key) {
 			return;
 		}
