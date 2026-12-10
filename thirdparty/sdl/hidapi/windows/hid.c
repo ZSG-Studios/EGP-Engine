@@ -20,11 +20,9 @@
         https://github.com/libusb/hidapi .
 ********************************************************/
 
-#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-/* Do not warn about wcsncpy usage.
-   https://docs.microsoft.com/cpp/c-runtime-library/security-features-in-the-crt */
-#define _CRT_SECURE_NO_WARNINGS
-#endif
+/* EGP: _CRT_SECURE_NO_WARNINGS is not defined. EGP builds this file only through SDL_hidapi.c, where
+   SDL_hidapi_windows.h maps wcsncpy, _wcsdup and swprintf to SDL's own functions, so no CRT call is left
+   for MSVC's C4996 to flag. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -129,11 +127,6 @@ static void free_library_handles(void)
 	cfgmgr32_lib_handle = NULL;
 }
 
-#if defined(__GNUC__) && __GNUC__ >= 8
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wcast-function-type"
-#endif
-
 static int lookup_functions(void)
 {
 	hid_lib_handle = LoadLibraryW(L"hid.dll");
@@ -146,7 +139,9 @@ static int lookup_functions(void)
 		goto err;
 	}
 
-#define RESOLVE(lib_handle, x) x = (x##_)GetProcAddress(lib_handle, #x); if (!x) goto err;
+/* EGP: through void (*)(void), the function type that matches any other, so the cast from FARPROC is not a
+   -Wcast-function-type case for GCC; MSVC accepts it as before. */
+#define RESOLVE(lib_handle, x) x = (x##_)(void (*)(void))GetProcAddress(lib_handle, #x); if (!x) goto err;
 
 	RESOLVE(hid_lib_handle, HidD_GetHidGuid);
 	RESOLVE(hid_lib_handle, HidD_GetAttributes);
@@ -178,10 +173,6 @@ err:
 	free_library_handles();
 	return -1;
 }
-
-#if defined(__GNUC__) && __GNUC__ >= 8
-# pragma GCC diagnostic pop
-#endif
 
 #endif /* HIDAPI_USE_DDK */
 
@@ -334,14 +325,8 @@ static void register_winapi_error_to_buffer(wchar_t **error_buffer, const WCHAR 
 #endif
 }
 
-#if defined(__GNUC__) && (__GNUC__ + (__GNUC_MINOR__ >= 6) > 4)
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Warray-bounds"
-#endif
-/* A bug in GCC/mingw gives:
- * error: array subscript 0 is outside array bounds of 'wchar_t *[0]' {aka 'short unsigned int *[]'} [-Werror=array-bounds]
- * |         free(*error_buffer);
- * Which doesn't make sense in this context. */
+/* EGP: upstream silenced a GCC/MinGW -Warray-bounds report on free(*error_buffer) here. EGP builds this
+ * Windows-only file with MSVC alone; a GCC report would be looked at, not hidden. */
 
 static void register_string_error_to_buffer(wchar_t **error_buffer, const WCHAR *string_error)
 {
@@ -363,10 +348,6 @@ static void register_string_error_to_buffer(wchar_t **error_buffer, const WCHAR 
 	}
 #endif /* HIDAPI_USING_SDL_RUNTIME */
 }
-
-#if defined(__GNUC__) && (__GNUC__ + (__GNUC_MINOR__ >= 6) > 4)
-# pragma GCC diagnostic pop
-#endif
 
 static void register_winapi_error(hid_device *dev, const WCHAR *op)
 {
@@ -1528,14 +1509,10 @@ int HID_API_EXPORT HID_API_CALL hid_get_input_report(hid_device *dev, unsigned c
 	return hid_get_report(dev, IOCTL_HID_GET_INPUT_REPORT, data, length);
 }
 
-#if defined(__GNUC__) && __GNUC__ >= 8
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wcast-function-type"
-#endif
 void HID_API_EXPORT HID_API_CALL hid_close(hid_device *dev)
 {
 	typedef BOOL (WINAPI *CancelIoEx_t)(HANDLE hFile, LPOVERLAPPED lpOverlapped);
-	CancelIoEx_t CancelIoExFunc = (CancelIoEx_t)GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")), "CancelIoEx");
+	CancelIoEx_t CancelIoExFunc = (CancelIoEx_t)(void (*)(void))GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")), "CancelIoEx");
 
 	if (!dev)
 		return;
@@ -1552,9 +1529,6 @@ void HID_API_EXPORT HID_API_CALL hid_close(hid_device *dev)
 	}
 	free_hid_device(dev);
 }
-#if defined(__GNUC__) && __GNUC__ >= 8
-# pragma GCC diagnostic pop
-#endif
 
 int HID_API_EXPORT_CALL HID_API_CALL hid_get_manufacturer_string(hid_device *dev, wchar_t *string, size_t maxlen)
 {

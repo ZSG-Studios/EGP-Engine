@@ -10,11 +10,6 @@
  * ====================================================
  */
 
-#if defined(_MSC_VER)           /* Handle Microsoft VC++ compiler specifics. */
-/* C4723: potential divide by zero. */
-#pragma warning ( disable : 4723 )
-#endif
-
 /* __ieee754_log10(x)
  * Return the base 10 logarithm of x
  *
@@ -57,7 +52,9 @@ ivln10     =  4.34294481903251816668e-01, /* 0x3FDBCB7B, 0x1526E50E */
 log10_2hi  =  3.01029995663611771306e-01, /* 0x3FD34413, 0x509F6000 */
 log10_2lo  =  3.69423907715893078616e-13; /* 0x3D59FEF3, 0x11F12B36 */
 
-static const double zero = 0.0;
+/* EGP: volatile, so log10(+-0) and log10(-x) divide by zero at run time, raising the same flags and
+   giving the same -inf and NaN, and MSVC has no constant division by zero to warn about (C4723). */
+static const volatile double zero = 0.0;
 
 double attribute_hidden __ieee754_log10(double x)
 {

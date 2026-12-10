@@ -10,10 +10,6 @@
  * ====================================================
  */
 
-#if defined(_MSC_VER)           /* Handle Microsoft VC++ compiler specifics. */
-/* C4723: potential divide by zero. */
-#pragma warning ( disable : 4723 )
-#endif
 
 /* __ieee754_log(x)
  * Return the logarithm of x
@@ -81,7 +77,9 @@ Lg5 = 1.818357216161805012e-01,  /* 3FC74664 96CB03DE */
 Lg6 = 1.531383769920937332e-01,  /* 3FC39A09 D078C69F */
 Lg7 = 1.479819860511658591e-01;  /* 3FC2F112 DF3E5244 */
 
-static const double zero   =  0.0;
+/* EGP: volatile, so log(+-0) and log(-x) divide by zero at run time, raising the same flags and
+   giving the same -inf and NaN, and MSVC has no constant division by zero to warn about (C4723). */
+static const volatile double zero   =  0.0;
 
 double attribute_hidden __ieee754_log(double x)
 {

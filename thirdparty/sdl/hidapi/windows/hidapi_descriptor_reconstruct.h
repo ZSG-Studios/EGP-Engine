@@ -21,20 +21,9 @@
 #ifndef HIDAPI_DESCRIPTOR_RECONSTRUCT_H__
 #define HIDAPI_DESCRIPTOR_RECONSTRUCT_H__
 
-#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-/* Do not warn about wcsncpy usage.
-   https://docs.microsoft.com/cpp/c-runtime-library/security-features-in-the-crt */
-#define _CRT_SECURE_NO_WARNINGS
-#endif
+/* EGP: _CRT_SECURE_NO_WARNINGS is not defined; see hid.c. This header makes no CRT call itself. */
 
 #include "hidapi_winapi.h"
-
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable: 4200)
-#pragma warning(disable: 4201)
-#pragma warning(disable: 4214)
-#endif
 
 #include <windows.h>
 
@@ -224,31 +213,12 @@ typedef struct hidp_preparsed_data_ {
 	USHORT FirstByteOfLinkCollectionArray;
 	USHORT NumberLinkCollectionNodes;
 
-#ifndef _MSC_VER
-	// MINGW fails with: Flexible array member in union not supported
-	// Solution: https://gcc.gnu.org/onlinedocs/gcc/Zero-Length.html
-	union {
-#ifdef HAVE_GCC_DIAGNOSTIC_PRAGMA
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
-#endif
-		hid_pp_cap caps[0];
-		hid_pp_link_collection_node LinkCollectionArray[0];
-#ifdef HAVE_GCC_DIAGNOSTIC_PRAGMA
-#pragma GCC diagnostic pop
-#endif
-	};
-#else
-	union {
-		hid_pp_cap caps[];
-		hid_pp_link_collection_node LinkCollectionArray[];
-	};
-#endif
+	// EGP: one standard C99 flexible array member instead of a union of two (MSVC C4200, GCC
+	// -Wpedantic). It starts at the same offset. The link collection nodes, which upstream named
+	// LinkCollectionArray, are reached through FirstByteOfLinkCollectionArray as before
+	// (hidapi_descriptor_reconstruct.c), so no code used that name.
+	hid_pp_cap caps[];
 
 } hidp_preparsed_data;
-
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
 
 #endif

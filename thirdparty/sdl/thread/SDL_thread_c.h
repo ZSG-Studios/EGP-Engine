@@ -67,18 +67,11 @@ extern void SDL_RunThread(SDL_Thread *thread);
 typedef struct
 {
     int limit;
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4200) // Flexible array members (C99)
-#endif
     struct
     {
         void *data;
         void(SDLCALL *destructor)(void *);
-    } array[];
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
+    } array[]; // EGP: a C99 flexible array member, standard in the C23 SDL is built as
 } SDL_TLSData;
 
 // This is how many TLS entries we allocate at once

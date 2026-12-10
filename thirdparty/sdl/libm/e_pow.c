@@ -59,10 +59,12 @@
 #include "math_libm.h"
 #include "math_private.h"
 
-#if defined(_MSC_VER)           /* Handle Microsoft VC++ compiler specifics. */
-/* C4756: overflow in constant arithmetic */
-#pragma warning ( disable : 4756 )
-#endif
+
+/* EGP: volatile, so huge*huge and tiny*tiny overflow and underflow at run time, raising the same
+   flags and giving the same inf and 0, and MSVC has no constant overflow to warn about (C4756). */
+static const volatile double
+huge	=  1.0e300,
+tiny    =  1.0e-300;
 
 static const double
 bp[] = {1.0, 1.5,},
@@ -72,8 +74,6 @@ zero    =  0.0,
 one	=  1.0,
 two	=  2.0,
 two53	=  9007199254740992.0,	/* 0x43400000, 0x00000000 */
-huge	=  1.0e300,
-tiny    =  1.0e-300,
 	/* poly coefs for (3/2)*(log(x)-2s-2/3*s**3 */
 L1  =  5.99999999999994648725e-01, /* 0x3FE33333, 0x33333303 */
 L2  =  4.28571428578550184252e-01, /* 0x3FDB6DB6, 0xDB6FABFF */

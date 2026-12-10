@@ -33,7 +33,8 @@
 #undef SDL_begin_code_h
 
 /* Reset structure packing at previous byte alignment */
-#if defined(_MSC_VER) || defined(__MWERKS__) || defined(__BORLANDC__)
+/* EGP: the same condition as the push in SDL_begin_code.h, which 64-bit MSVC leaves out. */
+#if (defined(_MSC_VER) && !defined(_WIN64)) || defined(__MWERKS__) || defined(__BORLANDC__)
 #ifdef __BORLANDC__
 #pragma nopackwarning
 #endif

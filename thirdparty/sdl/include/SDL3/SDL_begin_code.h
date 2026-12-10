@@ -392,11 +392,13 @@
    This is necessary if the header is included in code which has structure
    packing set to an alternate value, say for loading structures from disk.
    The packing is reset to the previous value in SDL_close_code.h
+
+   EGP: not on 64-bit MSVC, whose default packing is already 8, so the push and pop were no-ops
+   there. Leaving them out removes the C4103 that MSVC reported for a push in one header and its
+   pop in another, which upstream disabled here. Static asserts in SDL.c check that public struct
+   layouts are unchanged. SDL_close_code.h uses the same condition.
  */
-#if defined(_MSC_VER) || defined(__MWERKS__) || defined(__BORLANDC__)
-#ifdef _MSC_VER
-#pragma warning(disable: 4103)
-#endif
+#if (defined(_MSC_VER) && !defined(_WIN64)) || defined(__MWERKS__) || defined(__BORLANDC__)
 #ifdef __clang__
 #pragma clang diagnostic ignored "-Wpragma-pack"
 #endif

@@ -85,6 +85,20 @@ SDL_COMPILE_TIME_ASSERT(SDL_BUILD_MICRO_VERSION,
                         SDL_MICRO_VERSION == SDL_BUILD_MICRO_VERSION);
 #endif
 
+/* EGP: SDL_begin_code.h no longer pushes pack(8) on 64-bit MSVC, where 8 is the default. These
+   public layouts, with pointers and 64-bit members after 32-bit ones, are the ones that packing
+   would change; they must stay as they were on every 64-bit target. */
+#if defined(_WIN64) || defined(__x86_64__)
+SDL_COMPILE_TIME_ASSERT(egp_layout_palette_size, sizeof(SDL_Palette) == 24);
+SDL_COMPILE_TIME_ASSERT(egp_layout_palette_colors, offsetof(SDL_Palette, colors) == 8);
+SDL_COMPILE_TIME_ASSERT(egp_layout_palette_version, offsetof(SDL_Palette, version) == 16);
+SDL_COMPILE_TIME_ASSERT(egp_layout_common_event_size, sizeof(SDL_CommonEvent) == 16);
+SDL_COMPILE_TIME_ASSERT(egp_layout_common_event_timestamp, offsetof(SDL_CommonEvent, timestamp) == 8);
+SDL_COMPILE_TIME_ASSERT(egp_layout_event_size, sizeof(SDL_Event) == 128);
+SDL_COMPILE_TIME_ASSERT(egp_layout_locale_size, sizeof(SDL_Locale) == 16);
+SDL_COMPILE_TIME_ASSERT(egp_layout_guid_size, sizeof(SDL_GUID) == 16);
+#endif
+
 // Limited by its encoding in SDL_VERSIONNUM
 SDL_COMPILE_TIME_ASSERT(SDL_MAJOR_VERSION_min, SDL_MAJOR_VERSION >= 0);
 SDL_COMPILE_TIME_ASSERT(SDL_MAJOR_VERSION_max, SDL_MAJOR_VERSION <= 10);
