@@ -360,7 +360,7 @@ class ServersDebugger::VisualProfiler : public EngineProfiler {
 	HashMap<StringName, ServerInfo> server_data;
 
 public:
-	void toggle(bool p_enable, const Array &p_opts) {
+	void toggle(bool p_enable, const Array &) {
 		RS::get_singleton()->set_frame_profiling_enabled(p_enable);
 
 		// Send hardware information from the remote device so that it's accurate for remote debugging.
@@ -371,9 +371,9 @@ public:
 		EngineDebugger::get_singleton()->send_message("visual:hardware_info", hardware_info);
 	}
 
-	void add(const Array &p_data) {}
+	void add(const Array &) {}
 
-	void tick(double p_frame_time, double p_process_time, double p_physics_time, double p_physics_frame_time) {
+	void tick(double, double, double, double) {
 		Vector<RenderingServerTypes::FrameProfileArea> profile_areas = RS::get_singleton()->get_frame_profile();
 		ServersDebugger::VisualProfilerFrame frame;
 		if (!profile_areas.size()) {
@@ -398,7 +398,7 @@ void ServersDebugger::deinitialize() {
 	memdelete(singleton);
 }
 
-Error ServersDebugger::_capture(void *p_user, const String &p_cmd, const Array &p_data, bool &r_captured) {
+Error ServersDebugger::_capture(void *, const String &p_cmd, const Array &, bool &r_captured) {
 	ERR_FAIL_NULL_V(singleton, ERR_BUG);
 	r_captured = true;
 	if (p_cmd == "memory") {
