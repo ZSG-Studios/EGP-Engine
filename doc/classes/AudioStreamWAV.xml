@@ -29,19 +29,27 @@
 				Creates a new [AudioStreamWAV] instance from the given file path. The file must be in WAV format.
 				The keys and values of [param options] match the properties of [ResourceImporterWAV].
 				[b]Example:[/b] Load the first file dropped as a WAV and play it:
-				[codeblock]
-				@onready var audio_player = $AudioStreamPlayer
+				[codeblock lang=csharp]
+				private AudioStreamPlayer _audioPlayer;
 
-				func _ready():
-					get_window().files_dropped.connect(_on_files_dropped)
+				public override void _Ready()
+				{
+					_audioPlayer = GetNode&lt;AudioStreamPlayer&gt;("AudioStreamPlayer");
+					GetWindow().FilesDropped += OnFilesDropped;
+				}
 
-				func _on_files_dropped(files):
-					if files[0].get_extension() == "wav":
-						audio_player.stream = AudioStreamWAV.load_from_file(files[0], {
-								"force/max_rate": true,
-								"force/max_rate_hz": 11025
-							})
-						audio_player.play()
+				private void OnFilesDropped(string[] files)
+				{
+					if (files[0].GetExtension() == "wav")
+					{
+						_audioPlayer.Stream = AudioStreamWav.LoadFromFile(files[0], new Godot.Collections.Dictionary
+						{
+							{ "force/max_rate", true },
+							{ "force/max_rate_hz", 11025 },
+						});
+						_audioPlayer.Play();
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>

@@ -5,7 +5,7 @@
 	</brief_description>
 	<description>
 		[AccessibilityServer] handles screen reader support.
-		[b]Note:[/b] [AccessibilityServer] is implemented on Android, Linux, macOS, and Windows.
+		[b]Note:[/b] [AccessibilityServer] is implemented on Linux and Windows.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -88,7 +88,7 @@
 			<param index="1" name="focused" type="bool" />
 			<description>
 				Sets the window focused state for assistive apps.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Advanced users only! [Window] objects call this method automatically.
 			</description>
 		</method>
@@ -99,7 +99,7 @@
 			<param index="2" name="rect_in" type="Rect2" />
 			<description>
 				Sets window outer (with decorations) and inner (without decorations) bounds for assistive apps.
-				[b]Note:[/b] This method is implemented on Linux, macOS, and Windows.
+				[b]Note:[/b] This method is implemented on Linux and Windows.
 				[b]Note:[/b] Advanced users only! [Window] objects call this method automatically.
 			</description>
 		</method>

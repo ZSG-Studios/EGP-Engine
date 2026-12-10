@@ -255,7 +255,7 @@
 			<param index="0" name="property_values" type="Dictionary" />
 			<param index="1" name="next_pointer" type="void*" />
 			<description>
-				Add additional data structures to Android surface swapchains created by [OpenXRCompositionLayer].
+				Add additional data structures to surface swapchains created by [OpenXRCompositionLayer]. This method is never called on Windows and Linux.
 				[param property_values] contains the values of the properties returned by [method _get_viewport_composition_layer_extension_properties].
 				[b]Note:[/b] This virtual method will be called on the render thread.
 			</description>
