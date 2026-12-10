@@ -334,7 +334,7 @@ JPH::ShapeRefC JoltShapedObject2D::build_shapes(bool p_optimize_compound) {
 
 	if (new_shape == nullptr) {
 		if (has_custom_center_of_mass()) {
-			new_shape = new JPH::EmptyShape(JoltConv2D::vec_to_jolt(calculate_center_of_mass_local()));
+			new_shape = new JPH::EmptyShape(JoltConv2D::vec_to_jolt(calculate_center_of_mass_local() * transform_scale));
 		} else {
 			new_shape = new JPH::EmptyShape();
 		}

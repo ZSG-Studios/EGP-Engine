@@ -134,7 +134,7 @@ void JoltSpaceEgp2D::post_step(JoltSpace2D &p_space) {
 	for (const JPH::BodyID &id : moved) {
 		const JoltBody2D *body = p_space.try_get_body(id);
 		events[index++] = get_user_data(body->get_rid());
-		events[index++] = body->get_transform();
+		events[index++] = body->get_transform_scaled();
 	}
 
 	move_events_by_space.insert(p_space.get_rid(), events);

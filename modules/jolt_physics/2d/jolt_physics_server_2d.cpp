@@ -445,7 +445,7 @@ Transform2D JoltPhysicsServer2D::area_get_transform(RID p_area) const {
 	const JoltArea2D *area = area_owner.get_or_null(p_area);
 	ERR_FAIL_NULL_V(area, Transform2D());
 
-	return area->get_transform();
+	return area->get_transform_scaled();
 }
 
 void JoltPhysicsServer2D::area_set_collision_layer(RID p_area, uint32_t p_layer) {

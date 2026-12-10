@@ -471,8 +471,9 @@ Vector2 JoltArea2D::compute_gravity(const Vector2 &p_position) const {
 
 	// Point gravity, exactly GodotArea2D::compute_gravity: the vector is the centre in the area's local frame. With a
 	// unit distance the strength falls off with the squared distance and is zero at the centre; without one it is
-	// constant. Distances are in pixels on both sides, so the unit scale cancels out.
-	const Vector2 to_point = get_transform().xform(gravity_vector) - p_position;
+	// constant. Distances are in pixels on both sides, so the unit scale cancels out. As in Godot, the centre is placed
+	// with the full transform, the area's scale included.
+	const Vector2 to_point = get_transform_scaled().xform(gravity_vector) - p_position;
 
 	if (point_gravity_distance > real_t(0.0)) {
 		const real_t to_point_dist_sq = to_point.length_squared();
