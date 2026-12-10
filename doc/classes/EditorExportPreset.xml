@@ -190,7 +190,7 @@
 			Export all resources in the project except the selected ones (see [method get_files_to_export]).
 		</constant>
 		<constant name="EXPORT_CUSTOMIZED" value="4" enum="ExportFilter">
-			Export as a dedicated server. Each file and folder can be given its own [enum FileExportMode] (see [method get_customized_files]), and [method is_dedicated_server] returns [code]true[/code].
+			Export with a per-file filter: each file and folder can be given its own [enum FileExportMode] (see [method get_customized_files]). The export dialog selects this filter for dedicated server exports, but [method is_dedicated_server] is a separate setting of the preset and is not changed by the filter.
 		</constant>
 		<constant name="MODE_FILE_NOT_CUSTOMIZED" value="0" enum="FileExportMode">
 			No export mode is set for this file or folder; it inherits the mode of its parent folder.
