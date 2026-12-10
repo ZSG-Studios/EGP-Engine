@@ -89,7 +89,7 @@ Error DAPeer::handle_data() {
 			if (content_length >= DAP_MAX_BUFFER_SIZE) {
 				req_pos = 0;
 				has_header = false;
-				ERR_FAIL_COND_V_MSG(req_pos >= DAP_MAX_BUFFER_SIZE, ERR_OUT_OF_MEMORY, "Response content too big");
+				ERR_FAIL_V_MSG(ERR_OUT_OF_MEMORY, "Response content too big");
 			}
 			Error err = connection->get_partial_data(&req_buf[req_pos], content_length - req_pos, read);
 			if (err != OK) {
