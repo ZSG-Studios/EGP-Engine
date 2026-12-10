@@ -913,9 +913,9 @@ Ref<Image> LightmapperRD::_read_pfm(const String &p_name, bool p_shadowmask) {
 
 	if (unlikely(endian > 0.0)) {
 		uint32_t count = new_data.size() / 4;
-		uint16_t *dst = (uint16_t *)new_data.ptrw();
+		uint32_t *dst = reinterpret_cast<uint32_t *>(new_data.ptrw());
 		for (uint32_t j = 0; j < count; j++) {
-			dst[j * 4] = BSWAP32(dst[j * 4]);
+			dst[j] = BSWAP32(dst[j]);
 		}
 	}
 	Ref<Image> img = Image::create_from_data(new_width, new_height, false, Image::FORMAT_RGBF, new_data);
