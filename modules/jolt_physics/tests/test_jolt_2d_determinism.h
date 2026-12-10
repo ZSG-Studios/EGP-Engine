@@ -52,7 +52,7 @@ inline uint32_t run_determinism_scene(int p_steps) {
 	return hash_body_states(scope, bodies);
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-DET The same scene gives the same state every run") {
+TEST_CASE("[Modules][JoltPhysics2D] T-DET1 The same scene gives the same state every run") {
 	const uint32_t first = run_determinism_scene(180);
 	const uint32_t second = run_determinism_scene(180);
 	const uint32_t third = run_determinism_scene(180);
@@ -64,7 +64,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-DET The same scene gives the same state ev
 	print_line(vformat("EGP_JOLT2D_TDET_HASH steps=180 hash=%d", static_cast<int64_t>(first)));
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-DET The scene moves, so the hash is not trivially constant") {
+TEST_CASE("[Modules][JoltPhysics2D] T-DET2 The scene moves, so the hash is not trivially constant") {
 	const uint32_t start = run_determinism_scene(0);
 	const uint32_t later = run_determinism_scene(30);
 
