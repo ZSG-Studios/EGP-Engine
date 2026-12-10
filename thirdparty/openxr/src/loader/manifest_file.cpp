@@ -7,10 +7,6 @@
 // Initial Authors: Mark Young <marky@lunarg.com>, Dave Houlton <daveh@lunarg.com>
 //
 
-#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-#define _CRT_SECURE_NO_WARNINGS
-#endif  // defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-
 #include "manifest_file.hpp"
 
 #ifdef OPENXR_HAVE_COMMON_CONFIG
@@ -476,7 +472,12 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
         return false;
     }
     std::string file_format = root_node["file_format_version"].asString();
+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
+#ifdef _MSC_VER
+    const int num_fields = sscanf_s(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
+#else
     const int num_fields = sscanf(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
+#endif
 
     // Only version 1.0.0 is defined currently.  Eventually we may have more version, but
     // some of the versions may only be valid for layers or runtimes specifically.
@@ -491,6 +492,14 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
     return true;
 }
 
+// Same bytes as strncpy(dst, src, count): copies src up to its terminator or count chars and
+// zero-fills the rest of the count chars. strncpy itself is deprecated by the MSVC CRT (C4996).
+static void CopyStringZeroPadded(char* dst, const char* src, size_t count) {
+    const size_t length = strnlen(src, count);
+    memcpy(dst, src, length);
+    memset(dst + length, 0, count - length);
+}
+
 static void GetExtensionProperties(const std::vector<ExtensionListing> &extensions, std::vector<XrExtensionProperties> &props) {
     for (const auto &ext : extensions) {
         auto it =
@@ -500,7 +509,7 @@ static void GetExtensionProperties(const std::vector<ExtensionListing> &extensio
         } else {
             XrExtensionProperties prop{};
             prop.type = XR_TYPE_EXTENSION_PROPERTIES;
-            strncpy(prop.extensionName, ext.name.c_str(), XR_MAX_EXTENSION_NAME_SIZE - 1);
+            CopyStringZeroPadded(prop.extensionName, ext.name.c_str(), XR_MAX_EXTENSION_NAME_SIZE - 1);
             prop.extensionName[XR_MAX_EXTENSION_NAME_SIZE - 1] = '\0';
             prop.extensionVersion = ext.extension_version;
             props.push_back(prop);
@@ -854,7 +863,12 @@ void ApiLayerManifestFile::CreateIfValid(ManifestFileType type, const std::strin
     std::string layer_name = layer_root_node["name"].asString();
     std::string api_version_string = layer_root_node["api_version"].asString();
     JsonVersion api_version = {};
+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
+#ifdef _MSC_VER
+    const int num_fields = sscanf_s(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
+#else
     const int num_fields = sscanf(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
+#endif
     api_version.patch = 0;
 
     if ((num_fields != 2) || (api_version.major == 0 && api_version.minor == 0) ||
@@ -956,11 +970,11 @@ bool ApiLayerManifestFile::LocateLibraryInAssets(const std::string & /* json_fil
 void ApiLayerManifestFile::PopulateApiLayerProperties(XrApiLayerProperties &props) const {
     props.layerVersion = _implementation_version;
     props.specVersion = XR_MAKE_VERSION(_api_version.major, _api_version.minor, _api_version.patch);
-    strncpy(props.layerName, _layer_name.c_str(), XR_MAX_API_LAYER_NAME_SIZE - 1);
+    CopyStringZeroPadded(props.layerName, _layer_name.c_str(), XR_MAX_API_LAYER_NAME_SIZE - 1);
     if (_layer_name.size() >= XR_MAX_API_LAYER_NAME_SIZE - 1) {
         props.layerName[XR_MAX_API_LAYER_NAME_SIZE - 1] = '\0';
     }
-    strncpy(props.description, _description.c_str(), XR_MAX_API_LAYER_DESCRIPTION_SIZE - 1);
+    CopyStringZeroPadded(props.description, _description.c_str(), XR_MAX_API_LAYER_DESCRIPTION_SIZE - 1);
     if (_description.size() >= XR_MAX_API_LAYER_DESCRIPTION_SIZE - 1) {
         props.description[XR_MAX_API_LAYER_DESCRIPTION_SIZE - 1] = '\0';
     }

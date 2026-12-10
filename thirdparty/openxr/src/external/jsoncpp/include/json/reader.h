@@ -16,13 +16,6 @@
 #include <stack>
 #include <string>
 
-// Disable warning C4251: <data member>: <type> needs to have dll-interface to
-// be used by...
-#if defined(JSONCPP_DISABLE_DLL_INTERFACE_WARNING)
-#pragma warning(push)
-#pragma warning(disable : 4251)
-#endif // if defined(JSONCPP_DISABLE_DLL_INTERFACE_WARNING)
-
 #pragma pack(push)
 #pragma pack()
 
@@ -429,9 +422,5 @@ JSON_API IStream& operator>>(IStream&, Value&);
 } // namespace Json
 
 #pragma pack(pop)
-
-#if defined(JSONCPP_DISABLE_DLL_INTERFACE_WARNING)
-#pragma warning(pop)
-#endif // if defined(JSONCPP_DISABLE_DLL_INTERFACE_WARNING)
 
 #endif // JSON_READER_H_INCLUDED

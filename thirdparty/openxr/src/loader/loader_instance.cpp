@@ -7,10 +7,6 @@
 // Initial Author: Mark Young <marky@lunarg.com>
 //
 
-#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-#define _CRT_SECURE_NO_WARNINGS
-#endif  // defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
-
 #include "loader_instance.hpp"
 
 #include "api_layer_interface.hpp"
@@ -34,6 +30,14 @@ namespace {
 std::unique_ptr<LoaderInstance>& GetSetCurrentLoaderInstance() {
     static std::unique_ptr<LoaderInstance> current_loader_instance;
     return current_loader_instance;
+}
+
+// Same bytes as strncpy(dst, src, count): copies src up to its terminator or count chars and
+// zero-fills the rest of the count chars. strncpy itself is deprecated by the MSVC CRT (C4996).
+void CopyStringZeroPadded(char* dst, const char* src, size_t count) {
+    const size_t length = strnlen(src, count);
+    memcpy(dst, src, length);
+    memset(dst + length, 0, count - length);
 }
 }  // namespace
 
@@ -219,8 +223,8 @@ XrResult LoaderInstance::CreateInstance(PFN_xrGetInstanceProcAddr get_instance_p
                 PFN_xrCreateApiLayerInstance cur_cali_fp = (*layer_interface)->GetCreateApiLayerInstanceFuncPointer();
 
                 // Fill in layer info and link previous (lower) layer fxn pointers
-                strncpy(next_info_list[ni_index].layerName, (*layer_interface)->LayerName().c_str(),
-                        XR_MAX_API_LAYER_NAME_SIZE - 1);
+                CopyStringZeroPadded(next_info_list[ni_index].layerName, (*layer_interface)->LayerName().c_str(),
+                                     XR_MAX_API_LAYER_NAME_SIZE - 1);
                 next_info_list[ni_index].layerName[XR_MAX_API_LAYER_NAME_SIZE - 1] = '\0';
                 next_info_list[ni_index].next = topmost_nextinfo;
                 next_info_list[ni_index].nextGetInstanceProcAddr = topmost_gipa;

@@ -40,11 +40,6 @@ int JSON_API msvc_pre1900_c99_snprintf(char* outBuf, size_t size,
 }
 #endif
 
-// Disable warning C4702 : unreachable code
-#if defined(_MSC_VER)
-#pragma warning(disable : 4702)
-#endif
-
 #define JSON_ASSERT_UNREACHABLE assert(false)
 
 namespace Json {
