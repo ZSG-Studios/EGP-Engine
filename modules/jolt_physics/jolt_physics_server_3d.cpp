@@ -30,6 +30,7 @@
 
 #include "jolt_physics_server_3d.h"
 
+#include "egp/jolt_rollback_3d.h"
 #include "joints/jolt_cone_twist_joint_3d.h"
 #include "joints/jolt_generic_6dof_joint_3d.h"
 #include "joints/jolt_hinge_joint_3d.h"
@@ -53,12 +54,36 @@
 #include "spaces/jolt_space_3d.h"
 #include "spaces/jolt_temp_allocator.h"
 
+#include "core/config/engine.h"
+#include "core/object/class_db.h"
+#include "core/os/thread.h"
+
+namespace {
+
+const char *const ENGINE_SINGLETON_NAME = "JoltPhysicsServer3D";
+
+} // namespace
+
 JoltPhysicsServer3D::JoltPhysicsServer3D(bool p_on_separate_thread) :
 		on_separate_thread(p_on_separate_thread) {
 	singleton = this;
+
+	// Scripts reach the EGP extras through this name: the "PhysicsServer3D" singleton is a PhysicsServer3DWrapMT. Only
+	// the first server registers it (tests create more). It is marked user-created so it stays out of the class
+	// reference and the C# glue, like a script singleton.
+	if (!Engine::get_singleton()->has_singleton(ENGINE_SINGLETON_NAME)) {
+		Engine::Singleton engine_singleton(ENGINE_SINGLETON_NAME, this);
+		engine_singleton.user_created = true;
+		Engine::get_singleton()->add_singleton(engine_singleton);
+	}
 }
 
 JoltPhysicsServer3D::~JoltPhysicsServer3D() {
+	Engine *engine = Engine::get_singleton();
+	if (engine->has_singleton(ENGINE_SINGLETON_NAME) && engine->get_singleton_object(ENGINE_SINGLETON_NAME) == this) {
+		engine->remove_singleton(ENGINE_SINGLETON_NAME);
+	}
+
 	if (singleton == this) {
 		singleton = nullptr;
 	}
@@ -1606,6 +1631,12 @@ bool JoltPhysicsServer3D::joint_is_disabled_collisions_between_bodies(RID p_join
 }
 
 void JoltPhysicsServer3D::free_rid(RID p_rid) {
+	// A free from another thread, from a callback or during a step waits for the next flush (PLAN-B 6.9).
+	if (egp.should_defer_free(stepping || flushing_queries)) {
+		egp.defer_free(p_rid);
+		return;
+	}
+
 	if (JoltShape3D *shape = shape_owner.get_or_null(p_rid)) {
 		free_shape(shape);
 	} else if (JoltBody3D *body = body_owner.get_or_null(p_rid)) {
@@ -1628,11 +1659,15 @@ void JoltPhysicsServer3D::set_active(bool p_active) {
 }
 
 void JoltPhysicsServer3D::init() {
+	egp.set_server_thread(Thread::get_caller_id());
+
 	job_system = new JoltJobSystem();
 	temp_allocator = new JoltTempAllocator();
 }
 
 void JoltPhysicsServer3D::finish() {
+	_free_deferred_rids();
+
 	if (temp_allocator != nullptr) {
 		delete temp_allocator;
 		temp_allocator = nullptr;
@@ -1644,17 +1679,31 @@ void JoltPhysicsServer3D::finish() {
 	}
 }
 
+void JoltPhysicsServer3D::_step_space(JoltSpace3D &p_space, float p_step) {
+	egp.pre_step(p_space);
+
+	stepping = true;
+	job_system->pre_step();
+	p_space.step(p_step);
+	job_system->post_step();
+	stepping = false;
+
+	egp.post_step(p_space);
+}
+
+void JoltPhysicsServer3D::_free_deferred_rids() {
+	for (const RID &rid : egp.take_deferred_frees()) {
+		free_rid(rid);
+	}
+}
+
 void JoltPhysicsServer3D::step(real_t p_step) {
 	if (!active) {
 		return;
 	}
 
 	for (JoltSpace3D *active_space : active_spaces) {
-		job_system->pre_step();
-
-		active_space->step((float)p_step);
-
-		job_system->post_step();
+		_step_space(*active_space, static_cast<float>(p_step));
 	}
 }
 
@@ -1668,6 +1717,7 @@ void JoltPhysicsServer3D::end_sync() {
 
 void JoltPhysicsServer3D::flush_queries() {
 	if (!active) {
+		_free_deferred_rids();
 		return;
 	}
 
@@ -1678,6 +1728,9 @@ void JoltPhysicsServer3D::flush_queries() {
 	}
 
 	flushing_queries = false;
+
+	// Every callback has returned, so the frees they asked for are safe now.
+	_free_deferred_rids();
 
 #ifdef DEBUG_ENABLED
 	job_system->flush_timings();
@@ -1765,6 +1818,7 @@ void JoltPhysicsServer3D::free_space(JoltSpace3D *p_space) {
 	ERR_FAIL_NULL(p_space);
 
 	_detach_space_objects(p_space);
+	egp.forget_space(p_space->get_rid());
 	free_area(p_space->get_default_area());
 	space_set_active(p_space->get_rid(), false);
 	space_owner.free(p_space->get_rid());
@@ -1783,6 +1837,7 @@ void JoltPhysicsServer3D::free_body(JoltBody3D *p_body) {
 	ERR_FAIL_NULL(p_body);
 
 	_release_collision_exceptions(p_body->get_rid(), p_body->get_collision_exceptions());
+	egp.forget_body(p_body->get_rid());
 	p_body->set_space(nullptr);
 	body_owner.free(p_body->get_rid());
 	memdelete(p_body);
@@ -2119,4 +2174,85 @@ float JoltPhysicsServer3D::generic_6dof_joint_get_applied_torque(RID p_joint) {
 	JoltGeneric6DOFJoint3D *g6dof_joint = static_cast<JoltGeneric6DOFJoint3D *>(joint);
 
 	return g6dof_joint->get_applied_torque();
+}
+
+void JoltPhysicsServer3D::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("space_snapshot", "space"), &JoltPhysicsServer3D::space_snapshot);
+	ClassDB::bind_method(D_METHOD("space_restore", "space", "snapshot"), &JoltPhysicsServer3D::space_restore);
+	ClassDB::bind_method(D_METHOD("space_step", "space", "step"), &JoltPhysicsServer3D::space_step);
+	ClassDB::bind_method(D_METHOD("space_get_state_hash", "space"), &JoltPhysicsServer3D::space_get_state_hash);
+	ClassDB::bind_method(D_METHOD("space_get_body_move_events", "space"), &JoltPhysicsServer3D::space_get_body_move_events);
+	ClassDB::bind_method(D_METHOD("body_set_user_data", "body", "user_data"), &JoltPhysicsServer3D::body_set_user_data);
+	ClassDB::bind_method(D_METHOD("body_get_user_data", "body"), &JoltPhysicsServer3D::body_get_user_data);
+}
+
+PackedByteArray JoltPhysicsServer3D::space_snapshot(RID p_space) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), PackedByteArray(), "space_snapshot must be called on the physics server's thread.");
+
+	JoltSpace3D *space = space_owner.get_or_null(p_space);
+	ERR_FAIL_NULL_V(space, PackedByteArray());
+
+	return JoltRollback3D::snapshot(*space);
+}
+
+bool JoltPhysicsServer3D::space_restore(RID p_space, const PackedByteArray &p_bytes) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), false, "space_restore must be called on the physics server's thread.");
+
+	JoltSpace3D *space = space_owner.get_or_null(p_space);
+	ERR_FAIL_NULL_V(space, false);
+	ERR_FAIL_COND_V_MSG(stepping || flushing_queries, false, "space_restore cannot run inside a step or a physics callback.");
+
+	return JoltRollback3D::restore(*space, p_bytes);
+}
+
+bool JoltPhysicsServer3D::space_step(RID p_space, real_t p_step) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), false, "space_step must be called on the physics server's thread.");
+
+	JoltSpace3D *space = space_owner.get_or_null(p_space);
+	ERR_FAIL_NULL_V(space, false);
+	ERR_FAIL_COND_V_MSG(!Math::is_finite(p_step) || p_step <= real_t(0.0), false, "The step of space_step must be a finite number greater than zero.");
+	ERR_FAIL_COND_V_MSG(stepping || flushing_queries, false, "space_step cannot run inside a step or a physics callback.");
+
+	// The same sequence as one physics frame for this space: the step, then its callbacks.
+	_step_space(*space, static_cast<float>(p_step));
+
+	flushing_queries = true;
+	space->call_queries();
+	flushing_queries = false;
+
+	_free_deferred_rids();
+
+	return true;
+}
+
+uint64_t JoltPhysicsServer3D::space_get_state_hash(RID p_space) {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), 0, "space_get_state_hash must be called on the physics server's thread.");
+
+	JoltSpace3D *space = space_owner.get_or_null(p_space);
+	ERR_FAIL_NULL_V(space, 0);
+
+	return JoltRollback3D::state_hash(*space);
+}
+
+Array JoltPhysicsServer3D::space_get_body_move_events(RID p_space) const {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), Array(), "space_get_body_move_events must be called on the physics server's thread.");
+
+	const JoltSpace3D *space = space_owner.get_or_null(p_space);
+	ERR_FAIL_NULL_V(space, Array());
+
+	return egp.get_body_move_events(*space);
+}
+
+void JoltPhysicsServer3D::body_set_user_data(RID p_body, const Variant &p_user_data) {
+	ERR_FAIL_COND_MSG(!egp.is_on_server_thread(), "body_set_user_data must be called on the physics server's thread.");
+	ERR_FAIL_COND(!body_owner.owns(p_body));
+
+	egp.set_user_data(p_body, p_user_data);
+}
+
+Variant JoltPhysicsServer3D::body_get_user_data(RID p_body) const {
+	ERR_FAIL_COND_V_MSG(!egp.is_on_server_thread(), Variant(), "body_get_user_data must be called on the physics server's thread.");
+	ERR_FAIL_COND_V(!body_owner.owns(p_body), Variant());
+
+	return egp.get_user_data(p_body);
 }

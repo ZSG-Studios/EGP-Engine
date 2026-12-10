@@ -30,6 +30,8 @@
 
 #pragma once
 
+#include "egp/jolt_space_egp_3d.h"
+
 #include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
 #include "core/templates/rid_owner.h"
@@ -70,10 +72,15 @@ class JoltPhysicsServer3D final : public PhysicsServer3D {
 	JoltJobSystem *job_system = nullptr;
 	JoltTempAllocator *temp_allocator = nullptr;
 
+	JoltSpaceEgp3D egp;
+
 	bool on_separate_thread = false;
 	bool active = true;
 	bool flushing_queries = false;
 	bool doing_sync = false;
+
+	// True while a space steps, also through `space_step`; frees asked for meanwhile wait.
+	bool stepping = false;
 
 public:
 	enum HingeJointParamJolt {
@@ -128,11 +135,18 @@ public:
 	};
 
 private:
-	static void _bind_methods() {}
+	static void _bind_methods();
+
+	void _step_space(JoltSpace3D &p_space, float p_step);
+
+	// Runs the frees that had to wait (PLAN-B 6.9).
+	void _free_deferred_rids();
 
 public:
 	explicit JoltPhysicsServer3D(bool p_on_separate_thread);
 	~JoltPhysicsServer3D();
+	JoltPhysicsServer3D(const JoltPhysicsServer3D &) = delete;
+	JoltPhysicsServer3D &operator=(const JoltPhysicsServer3D &) = delete;
 
 	static JoltPhysicsServer3D *get_singleton() { return singleton; }
 
@@ -510,6 +524,17 @@ public:
 
 	float generic_6dof_joint_get_applied_force(RID p_joint);
 	float generic_6dof_joint_get_applied_torque(RID p_joint);
+
+	// EGP extras, the same as the 2D server's (PLAN-B 6.9, PLAN-C D4), bound for scripts and C#. Scripts reach them
+	// through the Engine singleton "JoltPhysicsServer3D" (the "PhysicsServer3D" singleton is a PhysicsServer3DWrapMT),
+	// and must call them on the server's thread.
+	PackedByteArray space_snapshot(RID p_space);
+	bool space_restore(RID p_space, const PackedByteArray &p_bytes);
+	bool space_step(RID p_space, real_t p_step);
+	uint64_t space_get_state_hash(RID p_space);
+	Array space_get_body_move_events(RID p_space) const;
+	void body_set_user_data(RID p_body, const Variant &p_user_data);
+	Variant body_get_user_data(RID p_body) const;
 };
 
 VARIANT_ENUM_CAST(JoltPhysicsServer3D::HingeJointParamJolt)

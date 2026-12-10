@@ -31,6 +31,7 @@
 #pragma once
 
 #include "servers/physics_3d/physics_server_3d.h"
+#include "servers/physics_3d/queries/physics_shape_query_parameters_3d.h"
 
 #include <Jolt/Jolt.h>
 
@@ -51,7 +52,7 @@ class JoltPhysicsDirectSpaceState3D final : public PhysicsDirectSpaceState3D {
 
 	JoltSpace3D *space = nullptr;
 
-	static void _bind_methods() {}
+	static void _bind_methods();
 
 	bool _cast_motion_impl(const JPH::Shape &p_jolt_shape, const Transform3D &p_transform_com, const Vector3 &p_scale, const Vector3 &p_motion, bool p_use_edge_removal, bool p_ignore_overlaps, const JPH::CollideShapeSettings &p_settings, const JPH::BroadPhaseLayerFilter &p_broad_phase_layer_filter, const JPH::ObjectLayerFilter &p_object_layer_filter, const JPH::BodyFilter &p_body_filter, const JPH::ShapeFilter &p_shape_filter, real_t &r_closest_safe, real_t &r_closest_unsafe) const;
 
@@ -79,6 +80,10 @@ public:
 	virtual Vector3 get_closest_point_to_object_volume(RID p_object, Vector3 p_point) const override;
 
 	bool body_test_motion(const JoltBody3D &p_body, const PS3DT::MotionParameters &p_parameters, PS3DT::MotionResult *r_result) const;
+
+	// EGP shape casts, the same as the 2D server's (PLAN-B 6.9, PLAN-C D4). Defined in egp/jolt_shape_cast_3d.cpp.
+	Dictionary cast_shape(const Ref<PhysicsShapeQueryParameters3D> &p_parameters);
+	TypedArray<Dictionary> cast_shape_all(const Ref<PhysicsShapeQueryParameters3D> &p_parameters, int p_max_results = 32);
 
 	JoltSpace3D &get_space() const { return *space; }
 };

@@ -9,7 +9,9 @@ def configure(env):
 def get_doc_classes():
     return [
         "JoltPhysicsDirectSpaceState2D",
+        "JoltPhysicsDirectSpaceState3D",
         "JoltPhysicsServer2D",
+        "JoltPhysicsServer3D",
     ]
 
 
