@@ -1193,6 +1193,7 @@ Patches:
 - `0002-fix-multipart-header-stale-size.patch` ([GH-124638](https://github.com/godotengine/godot/pull/124638))
 - `0003-unused-functions-and-parameters.patch` (EGP: GCC warning set; removes the uncalled `EXRChannelInfo` overloads of `CompressPxr24`/`CompressB44` and `AddIntAttribute`)
 - `0004-save-error-returns-zero.patch` (EGP: bug fix, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## ufbx
