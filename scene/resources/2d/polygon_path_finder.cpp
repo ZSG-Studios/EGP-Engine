@@ -75,8 +75,8 @@ void PolygonPathFinder::setup(const Vector<Vector2> &p_points, const Vector<int>
 		}
 	}
 
-	outside_point.x += static_cast<real_t>(20.451 + Math::randf() * 10.2039);
-	outside_point.y += static_cast<real_t>(21.193 + Math::randf() * 12.5412);
+	outside_point.x = static_cast<real_t>(outside_point.x + (20.451 + Math::randf() * 10.2039));
+	outside_point.y = static_cast<real_t>(outside_point.y + (21.193 + Math::randf() * 12.5412));
 
 	//insert edges (which are also connections)
 
@@ -413,8 +413,8 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 	}
 
 	// Same reference point outside the polygon that setup() picks, used by _is_point_inside().
-	outside_point.x += static_cast<real_t>(20.451 + Math::randf() * 10.2039);
-	outside_point.y += static_cast<real_t>(21.193 + Math::randf() * 12.5412);
+	outside_point.x = static_cast<real_t>(outside_point.x + (20.451 + Math::randf() * 10.2039));
+	outside_point.y = static_cast<real_t>(outside_point.y + (21.193 + Math::randf() * 12.5412));
 
 	if (p_data.has("penalties")) {
 		Vector<real_t> penalties = p_data["penalties"];
