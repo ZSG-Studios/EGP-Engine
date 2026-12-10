@@ -247,10 +247,14 @@ JoltArea2D::JoltArea2D() :
 		call_queries_element(this) {
 }
 
+bool JoltArea2D::_is_godot_static() const {
+	return !monitorable;
+}
+
 void JoltArea2D::set_transform(const Transform2D &p_transform) {
-	Vector2 area_scale;
-	const Transform2D transform = _decompose(p_transform, area_scale, vformat("An invalid transform was passed to area '%s'.", to_string()));
-	_set_transform_scale(area_scale);
+	Transform2D area_linear;
+	const Transform2D transform = _decompose(p_transform, area_linear, vformat("An invalid transform was passed to area '%s'.", to_string()));
+	_set_transform_linear(area_linear);
 
 	JPH::RVec3 position;
 	JPH::Quat rotation;
@@ -261,6 +265,9 @@ void JoltArea2D::set_transform(const Transform2D &p_transform) {
 		jolt_settings->mRotation = rotation;
 	} else {
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), position, rotation, JPH::EActivation::DontActivate);
+
+		// GodotCollisionObject2D::_set_transform moves the shapes in the broad phase at once.
+		update_godot_shapes();
 	}
 }
 
@@ -391,6 +398,9 @@ void JoltArea2D::set_monitorable(bool p_monitorable) {
 
 	monitorable = p_monitorable;
 	_update_object_layer();
+
+	// GodotArea2D::set_monitorable: only a monitorable area is in Godot's dynamic tree.
+	_godot_static_changed();
 }
 
 bool JoltArea2D::can_monitor(const JoltBody2D &p_other) const {

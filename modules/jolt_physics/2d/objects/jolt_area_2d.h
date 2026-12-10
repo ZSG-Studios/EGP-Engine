@@ -150,6 +150,7 @@ private:
 
 	virtual void _space_changing() override;
 	virtual void _space_changed() override;
+	virtual bool _is_godot_static() const override;
 
 	void _events_changed();
 
