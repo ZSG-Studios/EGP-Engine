@@ -216,28 +216,28 @@ Point2 TextureProgressBar::unit_val_to_uv(float val) {
 				continue;
 			}
 			cq = -(edgeLeft - p.x);
-			dir.x *= real_t(2.0) * cq;
+			dir.x = static_cast<real_t>(dir.x * (2.0 * cq));
 			cp = -dir.x;
 		} else if (edge == 1) {
 			if (dir.x < 0) {
 				continue;
 			}
 			cq = (edgeRight - p.x);
-			dir.x *= real_t(2.0) * cq;
+			dir.x = static_cast<real_t>(dir.x * (2.0 * cq));
 			cp = dir.x;
 		} else if (edge == 2) {
 			if (dir.y > 0) {
 				continue;
 			}
 			cq = -(edgeBottom - p.y);
-			dir.y *= real_t(2.0) * cq;
+			dir.y = static_cast<real_t>(dir.y * (2.0 * cq));
 			cp = -dir.y;
 		} else if (edge == 3) {
 			if (dir.y < 0) {
 				continue;
 			}
 			cq = (edgeTop - p.y);
-			dir.y *= real_t(2.0) * cq;
+			dir.y = static_cast<real_t>(dir.y * (2.0 * cq));
 			cp = dir.y;
 		}
 		cr = cq / cp;
@@ -506,7 +506,7 @@ void TextureProgressBar::_notification(int p_what) {
 								float from = MIN(start, end);
 								float to = MAX(start, end);
 								pts.push_back(from);
-								for (float corner = static_cast<float>(Math::floor(from * 4 + 0.5) * 0.25 + 0.125); corner < to; corner += 0.25f) {
+								for (float corner = static_cast<float>(Math::floor(from * 4 + 0.5) * 0.25 + 0.125); corner < to; corner = static_cast<float>(corner + 0.25)) {
 									pts.push_back(corner);
 								}
 								pts.push_back(to);
