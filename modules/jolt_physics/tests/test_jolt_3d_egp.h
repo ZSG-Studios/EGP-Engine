@@ -577,16 +577,16 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 	}
 
 	SUBCASE("More than one batch of candidates where the cast stops") {
-		// 80 small bodies start 0.5 mm behind the wall's face, inside the probe distance, so all of them are candidates
-		// with the wall (more than the 64 one query reports). The wall is made last, so it is not in the first batch
-		// if the broad phase reports bodies in the order they were made, and it is the one reached first.
+		// The wall and 80 small bodies have their faces flush, so all of them are candidates where the cast stops (more
+		// than the 64 one query reports) and the cast cannot tell their stops apart. Equal stops go to the lowest RID, so
+		// the wall, made first, is the hit whichever batch the broad phase lists it in.
+		const RID wall = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), scope.box(Vector3(real_t(0.1), 3, 3)));
 		const RID speck = scope.box(Vector3(real_t(0.05), real_t(0.05), real_t(0.05)));
 		for (int i = 0; i < 80; i++) {
 			const real_t y = real_t(-0.4) + real_t(i % 9) * real_t(0.1);
 			const real_t z = real_t(-0.4) + real_t(i / 9) * real_t(0.1);
-			scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(real_t(9.9505), y, z)), speck);
+			scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(real_t(9.95), y, z)), speck);
 		}
-		const RID wall = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), scope.box(Vector3(real_t(0.1), 3, 3)));
 		scope.step();
 
 		query->set_shape_rid(scope.box(Vector3(real_t(0.5), real_t(0.5), real_t(0.5))));

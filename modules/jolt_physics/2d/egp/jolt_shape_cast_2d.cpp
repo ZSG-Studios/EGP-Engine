@@ -49,16 +49,10 @@ constexpr int CAST_CANDIDATE_BATCH = 64;
 // How far past where a cast stops the overlapping objects are looked for, in world units.
 constexpr real_t CAST_PROBE_DISTANCE = real_t(0.1);
 
-// `p_parameters` with every candidate but `p_keep` excluded.
-PS2DT::ShapeParameters with_only_candidate(const PS2DT::ShapeParameters &p_parameters, const LocalVector<PS2DT::ShapeResult> &p_candidates, uint32_t p_keep) {
-	PS2DT::ShapeParameters parameters = p_parameters;
-	for (uint32_t i = 0; i < p_candidates.size(); i++) {
-		if (i != p_keep) {
-			parameters.exclude.insert(p_candidates[i].rid);
-		}
-	}
-	return parameters;
-}
+// Orders candidates by RID, so equal stops resolve the same way on every run, whatever order the queries list them in.
+struct CandidateRidLess {
+	_FORCE_INLINE_ bool operator()(const PS2DT::ShapeResult &p_a, const PS2DT::ShapeResult &p_b) const { return p_a.rid < p_b.rid; }
+};
 
 // The nearest hit of `p_parameters`, or an empty dictionary.
 Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::ShapeParameters &p_parameters) {
@@ -72,7 +66,9 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	// The objects the shape overlaps a fixed 0.1 px past where the cast stopped include the one it stopped at, and maybe
 	// others it touches there. The distance is fixed, not a fraction of the motion, so that a long cast is not already
 	// past a thin object. Each candidate is cast against with the others excluded, and the one reached first is the hit.
-	// (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
+	// (A plain rest_info where the cast stopped may report one of the others, out of distance order.) Stops closer together
+	// than the cast's resolution count as equal, and of those the candidate with the lowest RID is the hit. The cost is
+	// one cast per object overlapping where the cast stops.
 	PS2DT::ShapeParameters past_stop = p_parameters;
 	const real_t motion_length = p_parameters.motion.length();
 	const real_t probe = motion_length > real_t(0.0) ? MIN(closest_unsafe + CAST_PROBE_DISTANCE / motion_length, real_t(1.0)) : closest_unsafe;
@@ -94,17 +90,28 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 		}
 	}
 
+	candidates.sort_custom<CandidateRidLess>();
+
+	// One parameter set with every candidate excluded; each is let back in for its own cast. A later candidate is the
+	// hit only if it stops strictly sooner, so equal stops keep the lowest RID.
+	PS2DT::ShapeParameters single = p_parameters;
+	for (const PS2DT::ShapeResult &candidate : candidates) {
+		single.exclude.insert(candidate.rid);
+	}
+
 	uint32_t hit = UINT32_MAX;
 	real_t hit_safe = real_t(1.0);
 	real_t hit_unsafe = real_t(1.0);
 	for (uint32_t i = 0; i < candidates.size(); i++) {
+		single.exclude.erase(candidates[i].rid);
 		real_t safe = real_t(1.0);
 		real_t unsafe = real_t(1.0);
-		if (p_state.cast_motion(with_only_candidate(p_parameters, candidates, i), safe, unsafe) && unsafe < hit_unsafe) {
+		if (p_state.cast_motion(single, safe, unsafe) && unsafe < hit_unsafe) {
 			hit = i;
 			hit_safe = safe;
 			hit_unsafe = unsafe;
 		}
+		single.exclude.insert(candidates[i].rid);
 	}
 
 	ERR_FAIL_COND_V_MSG(hit == UINT32_MAX, Dictionary(), "The shape cast hit an object it could not identify.");
@@ -121,7 +128,8 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	}
 
 	// The contact with that object alone, where the cast reaches it.
-	PS2DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, hit);
+	PS2DT::ShapeParameters touching = single;
+	touching.exclude.erase(candidate.rid);
 	touching.transform.columns[2] += p_parameters.motion * hit_unsafe;
 	touching.motion = Vector2();
 

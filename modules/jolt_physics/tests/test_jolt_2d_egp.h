@@ -538,14 +538,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5b cast_shape finds the object a cast s
 	}
 
 	SUBCASE("More than one batch of candidates where the cast stops") {
-		// 80 small bodies start 0.05 px behind the wall's face, inside the probe distance, so all of them are candidates
-		// with the wall (more than the 64 one query reports). The wall is made last, so it is not in the first batch
-		// if the broad phase reports bodies in the order they were made, and it is the one reached first.
+		// The wall and 80 small bodies have their faces flush, so all of them are candidates where the cast stops (more
+		// than the 64 one query reports) and the cast cannot tell their stops apart. Equal stops go to the lowest RID, so
+		// the wall, made first, is the hit whichever batch the broad phase lists it in.
+		const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 0)), scope.rectangle(Vector2(1, 50)));
 		const RID speck = scope.rectangle(Vector2(1, 1));
 		for (int i = 0; i < 80; i++) {
-			scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(real_t(100.05), real_t(-4.0) + real_t(i) * real_t(0.1))), speck);
+			scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(real_t(100.0), real_t(-4.0) + real_t(i) * real_t(0.1))), speck);
 		}
-		const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 0)), scope.rectangle(Vector2(1, 50)));
 		scope.step();
 
 		query->set_shape_rid(scope.rectangle(Vector2(5, 5)));
