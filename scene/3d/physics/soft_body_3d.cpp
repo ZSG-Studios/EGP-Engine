@@ -138,8 +138,12 @@ bool SoftBody3D::_set(const StringName &p_name, const Variant &p_value) {
 		return _set_property_pinned_points_indices(p_value);
 
 	} else if ("attachments" == which) {
-		int idx = name.get_slicec('/', 1).to_int();
+		const int64_t attachment_index = name.get_slicec('/', 1).to_int();
 		String what = name.get_slicec('/', 2);
+		if (attachment_index < 0 || attachment_index >= pinned_points.size()) {
+			return false;
+		}
+		const int idx = static_cast<int>(attachment_index);
 
 		return _set_property_pinned_points_attachment(idx, what, p_value);
 	}
@@ -153,7 +157,7 @@ bool SoftBody3D::_get(const StringName &p_name, Variant &r_ret) const {
 
 	if ("pinned_points" == which) {
 		Array arr_ret;
-		const int pinned_points_indices_size = pinned_points.size();
+		const int pinned_points_indices_size = static_cast<int>(pinned_points.size());
 		const PinnedPoint *r = pinned_points.ptr();
 		arr_ret.resize(pinned_points_indices_size);
 
@@ -165,8 +169,12 @@ bool SoftBody3D::_get(const StringName &p_name, Variant &r_ret) const {
 		return true;
 
 	} else if ("attachments" == which) {
-		int idx = name.get_slicec('/', 1).to_int();
+		const int64_t attachment_index = name.get_slicec('/', 1).to_int();
 		String what = name.get_slicec('/', 2);
+		if (attachment_index < 0 || attachment_index >= pinned_points.size()) {
+			return false;
+		}
+		const int idx = static_cast<int>(attachment_index);
 
 		return _get_property_pinned_points(idx, what, r_ret);
 	}
@@ -175,7 +183,7 @@ bool SoftBody3D::_get(const StringName &p_name, Variant &r_ret) const {
 }
 
 void SoftBody3D::_get_property_list(List<PropertyInfo> *p_list) const {
-	const int pinned_points_indices_size = pinned_points.size();
+	const int pinned_points_indices_size = static_cast<int>(pinned_points.size());
 
 	p_list->push_back(PropertyInfo(Variant::PACKED_INT32_ARRAY, PNAME("pinned_points")));
 
@@ -193,7 +201,7 @@ bool SoftBody3D::_set_property_pinned_points_indices(const Array &p_indices) {
 	{ // Remove the pined points on physics server that will be removed by resize
 		const PinnedPoint *r = pinned_points.ptr();
 		if (p_indices_size < pinned_points.size()) {
-			for (int i = pinned_points.size() - 1; i >= p_indices_size; --i) {
+			for (int i = static_cast<int>(pinned_points.size()) - 1; i >= p_indices_size; --i) {
 				pin_point(r[i].point_index, false);
 			}
 		}
@@ -423,7 +431,7 @@ void SoftBody3D::_update_physics_server() {
 
 	_update_cache_pin_points_datas();
 	// Submit bone attachment
-	const int pinned_points_indices_size = pinned_points.size();
+	const int pinned_points_indices_size = static_cast<int>(pinned_points.size());
 	const PinnedPoint *r = pinned_points.ptr();
 	for (int i = 0; i < pinned_points_indices_size; ++i) {
 		if (r[i].spatial_attachment) {
@@ -501,7 +509,7 @@ void SoftBody3D::_become_mesh_owner() {
 	Array surface_arrays = mesh->surface_get_arrays(0);
 	Array surface_blend_arrays = mesh->surface_get_blend_shape_arrays(0);
 	Dictionary surface_lods = mesh->surface_get_lods(0);
-	uint32_t surface_format = mesh->surface_get_format(0);
+	uint64_t surface_format = mesh->surface_get_format(0);
 
 	surface_format |= Mesh::ARRAY_FLAG_USE_DYNAMIC_UPDATE;
 	surface_format &= ~Mesh::ARRAY_FLAG_COMPRESS_ATTRIBUTES;
@@ -513,7 +521,7 @@ void SoftBody3D::_become_mesh_owner() {
 
 	set_mesh(soft_mesh);
 
-	for (int i = copy_materials.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(copy_materials.size()) - 1; 0 <= i; --i) {
 		set_surface_override_material(i, copy_materials[i]);
 	}
 
@@ -600,7 +608,7 @@ const NodePath &SoftBody3D::get_parent_collision_ignore() const {
 
 void SoftBody3D::set_pinned_points_indices(Vector<SoftBody3D::PinnedPoint> p_pinned_points_indices) {
 	pinned_points = p_pinned_points_indices;
-	for (int i = pinned_points.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(pinned_points.size()) - 1; 0 <= i; --i) {
 		pin_point(p_pinned_points_indices[i].point_index, true);
 	}
 }
@@ -774,7 +782,7 @@ void SoftBody3D::_update_cache_pin_points_datas() {
 	pinned_points_cache_dirty = false;
 
 	PinnedPoint *w = pinned_points.ptrw();
-	for (int i = pinned_points.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(pinned_points.size()) - 1; 0 <= i; --i) {
 		if (!w[i].spatial_attachment_path.is_empty()) {
 			w[i].spatial_attachment = Object::cast_to<Node3D>(get_node(w[i].spatial_attachment_path));
 		}
@@ -826,7 +834,7 @@ void SoftBody3D::_reset_points_offsets() {
 
 	const PinnedPoint *r = pinned_points.ptr();
 	PinnedPoint *w = pinned_points.ptrw();
-	for (int i = pinned_points.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(pinned_points.size()) - 1; 0 <= i; --i) {
 		if (!r[i].spatial_attachment) {
 			if (!r[i].spatial_attachment_path.is_empty() && has_node(r[i].spatial_attachment_path)) {
 				w[i].spatial_attachment = Object::cast_to<Node3D>(get_node(r[i].spatial_attachment_path));
@@ -861,7 +869,7 @@ int SoftBody3D::_get_pinned_point(int p_point_index, SoftBody3D::PinnedPoint *&r
 
 int SoftBody3D::_has_pinned_point(int p_point_index) const {
 	const PinnedPoint *r = pinned_points.ptr();
-	for (int i = pinned_points.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(pinned_points.size()) - 1; 0 <= i; --i) {
 		if (p_point_index == r[i].point_index) {
 			return i;
 		}
