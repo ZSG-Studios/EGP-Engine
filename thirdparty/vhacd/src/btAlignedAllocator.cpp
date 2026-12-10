@@ -17,10 +17,6 @@ subject to the following restrictions:
 
 namespace VHACD {
 
-#ifdef _MSC_VER
-#pragma warning(disable:4311 4302)
-#endif
-
 int32_t gNumAlignedAllocs = 0;
 int32_t gNumAlignedFree = 0;
 int32_t gTotalBytesAlignedAllocs = 0; //detect memory leaks

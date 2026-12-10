@@ -15,10 +15,6 @@
 #include "vhacdICHull.h"
 #include <limits>
 
-#ifdef _MSC_VER
-#pragma warning(disable:4456 4706)
-#endif
-
 
 namespace VHACD {
 const double ICHull::sc_eps = 1.0e-15;
@@ -435,7 +431,8 @@ CircularListElement<TMMTriangle>* ICHull::MakeConeFace(CircularListElement<TMMEd
     // create two new edges if they don't already exist
     CircularListElement<TMMEdge>* newEdges[2];
     for (int32_t i = 0; i < 2; ++i) {
-        if (!(newEdges[i] = e->GetData().m_vertices[i]->GetData().m_duplicate)) { // if the edge doesn't exits add it and mark the vertex as duplicated
+        newEdges[i] = e->GetData().m_vertices[i]->GetData().m_duplicate;
+        if (!newEdges[i]) { // if the edge doesn't exits add it and mark the vertex as duplicated
             newEdges[i] = m_mesh.AddEdge();
             newEdges[i]->GetData().m_vertices[0] = e->GetData().m_vertices[i];
             newEdges[i]->GetData().m_vertices[1] = p;

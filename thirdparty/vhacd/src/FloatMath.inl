@@ -7,10 +7,6 @@
 // a quaternion is a 'float *' to 4 floats representing a quaternion x,y,z,w
 //
 
-#ifdef _MSC_VER
-#pragma warning(disable:4996)
-#endif
-
 namespace FLOAT_MATH
 {
 
@@ -3132,7 +3128,15 @@ public:
 	bool ret = false;
 
 
-	FILE *fph = fopen(fname,"wb");
+	FILE *fph = nullptr;
+#ifdef _MSC_VER
+	if ( fopen_s(&fph,fname,"wb") != 0 )
+	{
+	  fph = nullptr;
+	}
+#else
+	fph = fopen(fname,"wb");
+#endif
 	if ( fph )
 	{
 	  ret = true;
