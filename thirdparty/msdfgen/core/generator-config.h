@@ -43,7 +43,7 @@ struct ErrorCorrectionConfig {
     /// An optional buffer to avoid dynamic allocation. Must have at least as many bytes as the MSDF has pixels.
     byte *buffer;
 
-    inline explicit ErrorCorrectionConfig(Mode mode = EDGE_PRIORITY, DistanceCheckMode distanceCheckMode = CHECK_DISTANCE_AT_EDGE, double minDeviationRatio = defaultMinDeviationRatio, double minImproveRatio = defaultMinImproveRatio, byte *buffer = NULL) : mode(mode), distanceCheckMode(distanceCheckMode), minDeviationRatio(minDeviationRatio), minImproveRatio(minImproveRatio), buffer(buffer) { }
+    inline explicit ErrorCorrectionConfig(Mode mode_ = EDGE_PRIORITY, DistanceCheckMode distanceCheckMode_ = CHECK_DISTANCE_AT_EDGE, double minDeviationRatio_ = defaultMinDeviationRatio, double minImproveRatio_ = defaultMinImproveRatio, byte *buffer_ = NULL) : mode(mode_), distanceCheckMode(distanceCheckMode_), minDeviationRatio(minDeviationRatio_), minImproveRatio(minImproveRatio_), buffer(buffer_) { }
 };
 
 /// The configuration of the distance field generator algorithm.
@@ -51,7 +51,7 @@ struct GeneratorConfig {
     /// Specifies whether to use the version of the algorithm that supports overlapping contours with the same winding. May be set to false to improve performance when no such contours are present.
     bool overlapSupport;
 
-    inline explicit GeneratorConfig(bool overlapSupport = true) : overlapSupport(overlapSupport) { }
+    inline explicit GeneratorConfig(bool overlapSupport_ = true) : overlapSupport(overlapSupport_) { }
 };
 
 /// The configuration of the multi-channel distance field generator algorithm.
@@ -60,7 +60,7 @@ struct MSDFGeneratorConfig : GeneratorConfig {
     ErrorCorrectionConfig errorCorrection;
 
     inline MSDFGeneratorConfig() { }
-    inline explicit MSDFGeneratorConfig(bool overlapSupport, const ErrorCorrectionConfig &errorCorrection = ErrorCorrectionConfig()) : GeneratorConfig(overlapSupport), errorCorrection(errorCorrection) { }
+    inline explicit MSDFGeneratorConfig(bool overlapSupport_, const ErrorCorrectionConfig &errorCorrection_ = ErrorCorrectionConfig()) : GeneratorConfig(overlapSupport_), errorCorrection(errorCorrection_) { }
 };
 
 }

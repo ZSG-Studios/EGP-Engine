@@ -25,7 +25,7 @@ MSDFGEN_PUBLIC const double ErrorCorrectionConfig::defaultMinImproveRatio = 1.11
 /// The base artifact classifier recognizes artifacts based on the contents of the SDF alone.
 class BaseArtifactClassifier {
 public:
-    inline BaseArtifactClassifier(double span, bool protectedFlag) : span(span), protectedFlag(protectedFlag) { }
+    inline BaseArtifactClassifier(double span_, bool protectedFlag_) : span(span_), protectedFlag(protectedFlag_) { }
     /// Evaluates if the median value xm interpolated at xt in the range between am at at and bm at bt indicates an artifact.
     inline int rangeTest(double at, double bt, double xt, float am, float bm, float xm) const {
         // For protected texels, only consider inversion artifacts (interpolated median has different sign than boundaries). For the rest, it is sufficient that the interpolated median is outside its boundaries.
@@ -53,7 +53,7 @@ class ShapeDistanceChecker {
 public:
     class ArtifactClassifier : public BaseArtifactClassifier {
     public:
-        inline ArtifactClassifier(ShapeDistanceChecker *parent, const Vector2 &direction, double span) : BaseArtifactClassifier(span, parent->protectedFlag), parent(parent), direction(direction) { }
+        inline ArtifactClassifier(ShapeDistanceChecker *parent_, const Vector2 &direction_, double span_) : BaseArtifactClassifier(span_, parent_->protectedFlag), parent(parent_), direction(direction_) { }
         /// Returns true if the combined results of the tests performed on the median value m interpolated at t indicate an artifact.
         inline bool evaluate(double t, float, int flags) const {
             if (flags&CLASSIFIER_FLAG_CANDIDATE) {
@@ -87,7 +87,7 @@ public:
     Point2 shapeCoord, sdfCoord;
     const float *msd;
     bool protectedFlag;
-    inline ShapeDistanceChecker(const BitmapConstSection<float, N> &sdf, const Shape &shape, const Projection &projection, DistanceMapping distanceMapping, double minImproveRatio) : distanceFinder(shape), sdf(sdf), distanceMapping(distanceMapping), minImproveRatio(minImproveRatio) {
+    inline ShapeDistanceChecker(const BitmapConstSection<float, N> &sdf_, const Shape &shape, const Projection &projection, DistanceMapping distanceMapping_, double minImproveRatio_) : distanceFinder(shape), sdf(sdf_), distanceMapping(distanceMapping_), minImproveRatio(minImproveRatio_) {
         texelSize = projection.unprojectVector(Vector2(1));
     }
     inline ArtifactClassifier classifier(const Vector2 &direction, double span) {
@@ -103,19 +103,19 @@ private:
 
 MSDFErrorCorrection::MSDFErrorCorrection() { }
 
-MSDFErrorCorrection::MSDFErrorCorrection(const BitmapSection<byte, 1> &stencil, const SDFTransformation &transformation) : stencil(stencil), transformation(transformation) {
+MSDFErrorCorrection::MSDFErrorCorrection(const BitmapSection<byte, 1> &stencil_, const SDFTransformation &transformation_) : stencil(stencil_), transformation(transformation_) {
     minDeviationRatio = ErrorCorrectionConfig::defaultMinDeviationRatio;
     minImproveRatio = ErrorCorrectionConfig::defaultMinImproveRatio;
-    for (int y = 0; y < stencil.height; ++y)
-        memset(stencil(0, y), 0, sizeof(byte)*stencil.width);
+    for (int y = 0; y < stencil_.height; ++y)
+        memset(stencil_(0, y), 0, sizeof(byte)*stencil_.width);
 }
 
-void MSDFErrorCorrection::setMinDeviationRatio(double minDeviationRatio) {
-    this->minDeviationRatio = minDeviationRatio;
+void MSDFErrorCorrection::setMinDeviationRatio(double minDeviationRatio_) {
+    this->minDeviationRatio = minDeviationRatio_;
 }
 
-void MSDFErrorCorrection::setMinImproveRatio(double minImproveRatio) {
-    this->minImproveRatio = minImproveRatio;
+void MSDFErrorCorrection::setMinImproveRatio(double minImproveRatio_) {
+    this->minImproveRatio = minImproveRatio_;
 }
 
 void MSDFErrorCorrection::protectCorners(const Shape &shape) {

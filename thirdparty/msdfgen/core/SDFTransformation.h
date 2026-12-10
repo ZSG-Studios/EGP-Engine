@@ -17,7 +17,7 @@ public:
 
     inline SDFTransformation() { }
 
-    inline SDFTransformation(const Projection &projection, const DistanceMapping &distanceMapping) : Projection(projection), distanceMapping(distanceMapping) { }
+    inline SDFTransformation(const Projection &projection, const DistanceMapping &distanceMapping_) : Projection(projection), distanceMapping(distanceMapping_) { }
 
 };
 

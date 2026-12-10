@@ -29,7 +29,7 @@ private:
     double scale;
     double translate;
 
-    inline DistanceMapping(double scale, double translate) : scale(scale), translate(translate) { }
+    inline DistanceMapping(double scale_, double translate_) : scale(scale_), translate(translate_) { }
 
 };
 

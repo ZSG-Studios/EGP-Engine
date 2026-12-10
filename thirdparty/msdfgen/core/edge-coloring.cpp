@@ -163,7 +163,7 @@ void edgeColoringInkTrap(Shape &shape, double angleThreshold, unsigned long long
             int index = 0;
             for (std::vector<EdgeHolder>::const_iterator edge = contour->edges.begin(); edge != contour->edges.end(); ++edge, ++index) {
                 if (isCorner(prevDirection.normalize(), (*edge)->direction(0).normalize(), crossThreshold)) {
-                    Corner corner = { index, splineLength };
+                    Corner corner = { index, splineLength, false, BLACK };
                     corners.push_back(corner);
                     splineLength = 0;
                 }
@@ -361,22 +361,22 @@ static bool tryAddEdge(int *coloring, int *const *edgeMatrix, int vertexCount, i
     memcpy(coloringBuffer, coloring, sizeof(int)*vertexCount);
     std::queue<int> uncolored;
     {
-        int *coloring = coloringBuffer;
-        coloring[vertexB] = FIRST_POSSIBLE_COLOR[7&~(1<<coloring[vertexA])];
-        uncolorSameNeighbors(uncolored, coloring, edgeMatrix, vertexB, vertexCount);
+        int *bufferColoring = coloringBuffer;
+        bufferColoring[vertexB] = FIRST_POSSIBLE_COLOR[7&~(1<<bufferColoring[vertexA])];
+        uncolorSameNeighbors(uncolored, bufferColoring, edgeMatrix, vertexB, vertexCount);
         int step = 0;
         while (!uncolored.empty() && step < MAX_RECOLOR_STEPS) {
             int i = uncolored.front();
             uncolored.pop();
-            int possibleColors = vertexPossibleColors(coloring, edgeMatrix[i], vertexCount);
+            int possibleColors = vertexPossibleColors(bufferColoring, edgeMatrix[i], vertexCount);
             if (possibleColors) {
-                coloring[i] = FIRST_POSSIBLE_COLOR[possibleColors];
+                bufferColoring[i] = FIRST_POSSIBLE_COLOR[possibleColors];
                 continue;
             }
             do {
-                coloring[i] = step++%3;
-            } while (edgeMatrix[i][vertexA] && coloring[i] == coloring[vertexA]);
-            uncolorSameNeighbors(uncolored, coloring, edgeMatrix, i, vertexCount);
+                bufferColoring[i] = step++%3;
+            } while (edgeMatrix[i][vertexA] && bufferColoring[i] == bufferColoring[vertexA]);
+            uncolorSameNeighbors(uncolored, bufferColoring, edgeMatrix, i, vertexCount);
         }
     }
     if (!uncolored.empty()) {
@@ -459,12 +459,12 @@ void edgeColoringByDistance(Shape &shape, double angleThreshold, unsigned long l
                 int start = corners[0];
                 int m = (int) contour->edges.size();
                 for (int i = 0; i < m; ++i) {
-                    int index = (start+i)%m;
-                    if (spline+1 < cornerCount && corners[spline+1] == index) {
+                    int edgeIndex = (start+i)%m;
+                    if (spline+1 < cornerCount && corners[spline+1] == edgeIndex) {
                         splineStarts.push_back((int) edgeSegments.size());
                         ++spline;
                     }
-                    edgeSegments.push_back(&*contour->edges[index]);
+                    edgeSegments.push_back(&*contour->edges[edgeIndex]);
                 }
             }
         }

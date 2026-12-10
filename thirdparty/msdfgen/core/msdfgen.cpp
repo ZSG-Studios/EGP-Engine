@@ -16,7 +16,7 @@ class DistancePixelConversion<double> {
     DistanceMapping mapping;
 public:
     typedef BitmapSection<float, 1> BitmapSectionType;
-    inline explicit DistancePixelConversion(DistanceMapping mapping) : mapping(mapping) { }
+    inline explicit DistancePixelConversion(DistanceMapping mapping_) : mapping(mapping_) { }
     inline void operator()(float *pixels, double distance) const {
         *pixels = float(mapping(distance));
     }
@@ -27,7 +27,7 @@ class DistancePixelConversion<MultiDistance> {
     DistanceMapping mapping;
 public:
     typedef BitmapSection<float, 3> BitmapSectionType;
-    inline explicit DistancePixelConversion(DistanceMapping mapping) : mapping(mapping) { }
+    inline explicit DistancePixelConversion(DistanceMapping mapping_) : mapping(mapping_) { }
     inline void operator()(float *pixels, const MultiDistance &distance) const {
         pixels[0] = float(mapping(distance.r));
         pixels[1] = float(mapping(distance.g));
@@ -40,7 +40,7 @@ class DistancePixelConversion<MultiAndTrueDistance> {
     DistanceMapping mapping;
 public:
     typedef BitmapSection<float, 4> BitmapSectionType;
-    inline explicit DistancePixelConversion(DistanceMapping mapping) : mapping(mapping) { }
+    inline explicit DistancePixelConversion(DistanceMapping mapping_) : mapping(mapping_) { }
     inline void operator()(float *pixels, const MultiAndTrueDistance &distance) const {
         pixels[0] = float(mapping(distance.r));
         pixels[1] = float(mapping(distance.g));

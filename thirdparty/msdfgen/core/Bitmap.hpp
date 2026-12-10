@@ -10,7 +10,7 @@ template <typename T, int N>
 Bitmap<T, N>::Bitmap() : pixels(NULL), w(0), h(0), yOrientation(MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) { }
 
 template <typename T, int N>
-Bitmap<T, N>::Bitmap(int width, int height, YAxisOrientation yOrientation) : w(width), h(height), yOrientation(yOrientation) {
+Bitmap<T, N>::Bitmap(int width, int height, YAxisOrientation yOrientation_) : w(width), h(height), yOrientation(yOrientation_) {
     pixels = new T[N*w*h];
 }
 

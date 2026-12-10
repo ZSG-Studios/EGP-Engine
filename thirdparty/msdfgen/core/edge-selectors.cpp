@@ -9,11 +9,11 @@ namespace msdfgen {
 
 TrueDistanceSelector::EdgeCache::EdgeCache() : absDistance(0) { }
 
-void TrueDistanceSelector::reset(const Point2 &p) {
-    double delta = DISTANCE_DELTA_FACTOR*(p-this->p).length();
+void TrueDistanceSelector::reset(const Point2 &p_) {
+    double delta = DISTANCE_DELTA_FACTOR*(p_-this->p).length();
     // Since minDistance.distance is initialized to -DBL_MAX, at first glance this seems like it could make it underflow to -infinity, but in practice delta would have to be extremely high for this to happen (above 9e291)
     minDistance.distance += nonZeroSign(minDistance.distance)*delta;
-    this->p = p;
+    this->p = p_;
 }
 
 void TrueDistanceSelector::addEdge(EdgeCache &cache, const EdgeSegment *, const EdgeSegment *edge, const EdgeSegment *) {
@@ -120,10 +120,10 @@ SignedDistance PerpendicularDistanceSelectorBase::trueDistance() const {
     return minTrueDistance;
 }
 
-void PerpendicularDistanceSelector::reset(const Point2 &p) {
-    double delta = DISTANCE_DELTA_FACTOR*(p-this->p).length();
+void PerpendicularDistanceSelector::reset(const Point2 &p_) {
+    double delta = DISTANCE_DELTA_FACTOR*(p_-this->p).length();
     PerpendicularDistanceSelectorBase::reset(delta);
-    this->p = p;
+    this->p = p_;
 }
 
 void PerpendicularDistanceSelector::addEdge(EdgeCache &cache, const EdgeSegment *prevEdge, const EdgeSegment *edge, const EdgeSegment *nextEdge) {
@@ -163,12 +163,12 @@ PerpendicularDistanceSelector::DistanceType PerpendicularDistanceSelector::dista
     return computeDistance(p);
 }
 
-void MultiDistanceSelector::reset(const Point2 &p) {
-    double delta = DISTANCE_DELTA_FACTOR*(p-this->p).length();
+void MultiDistanceSelector::reset(const Point2 &p_) {
+    double delta = DISTANCE_DELTA_FACTOR*(p_-this->p).length();
     r.reset(delta);
     g.reset(delta);
     b.reset(delta);
-    this->p = p;
+    this->p = p_;
 }
 
 void MultiDistanceSelector::addEdge(EdgeCache &cache, const EdgeSegment *prevEdge, const EdgeSegment *edge, const EdgeSegment *nextEdge) {

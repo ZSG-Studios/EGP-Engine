@@ -26,7 +26,7 @@ struct BitmapRef {
     YAxisOrientation yOrientation;
 
     inline BitmapRef() : pixels(NULL), width(0), height(0), yOrientation(MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) { }
-    inline BitmapRef(T *pixels, int width, int height, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), yOrientation(yOrientation) { }
+    inline BitmapRef(T *pixels_, int width_, int height_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), yOrientation(yOrientation_) { }
 
     inline T *operator()(int x, int y) const {
         return pixels+N*(width*y+x);
@@ -52,7 +52,7 @@ struct BitmapConstRef {
     YAxisOrientation yOrientation;
 
     inline BitmapConstRef() : pixels(NULL), width(0), height(0), yOrientation(MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) { }
-    inline BitmapConstRef(const T *pixels, int width, int height, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), yOrientation(yOrientation) { }
+    inline BitmapConstRef(const T *pixels_, int width_, int height_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), yOrientation(yOrientation_) { }
     inline BitmapConstRef(const BitmapRef<T, N> &orig) : pixels(orig.pixels), width(orig.width), height(orig.height), yOrientation(orig.yOrientation) { }
 
     inline const T *operator()(int x, int y) const {
@@ -81,8 +81,8 @@ struct BitmapSection {
     YAxisOrientation yOrientation;
 
     inline BitmapSection() : pixels(NULL), width(0), height(0), rowStride(0), yOrientation(MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) { }
-    inline BitmapSection(T *pixels, int width, int height, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), rowStride(N*width), yOrientation(yOrientation) { }
-    inline BitmapSection(T *pixels, int width, int height, int rowStride, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), rowStride(rowStride), yOrientation(yOrientation) { }
+    inline BitmapSection(T *pixels_, int width_, int height_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), rowStride(N*width_), yOrientation(yOrientation_) { }
+    inline BitmapSection(T *pixels_, int width_, int height_, int rowStride_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), rowStride(rowStride_), yOrientation(yOrientation_) { }
     inline BitmapSection(const BitmapRef<T, N> &orig) : pixels(orig.pixels), width(orig.width), height(orig.height), rowStride(N*orig.width), yOrientation(orig.yOrientation) { }
 
     inline T *operator()(int x, int y) const {
@@ -120,8 +120,8 @@ struct BitmapConstSection {
     YAxisOrientation yOrientation;
 
     inline BitmapConstSection() : pixels(NULL), width(0), height(0), rowStride(0), yOrientation(MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) { }
-    inline BitmapConstSection(const T *pixels, int width, int height, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), rowStride(N*width), yOrientation(yOrientation) { }
-    inline BitmapConstSection(const T *pixels, int width, int height, int rowStride, YAxisOrientation yOrientation = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels), width(width), height(height), rowStride(rowStride), yOrientation(yOrientation) { }
+    inline BitmapConstSection(const T *pixels_, int width_, int height_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), rowStride(N*width_), yOrientation(yOrientation_) { }
+    inline BitmapConstSection(const T *pixels_, int width_, int height_, int rowStride_, YAxisOrientation yOrientation_ = MSDFGEN_Y_AXIS_DEFAULT_ORIENTATION) : pixels(pixels_), width(width_), height(height_), rowStride(rowStride_), yOrientation(yOrientation_) { }
     inline BitmapConstSection(const BitmapRef<T, N> &orig) : pixels(orig.pixels), width(orig.width), height(orig.height), rowStride(N*orig.width), yOrientation(orig.yOrientation) { }
     inline BitmapConstSection(const BitmapConstRef<T, N> &orig) : pixels(orig.pixels), width(orig.width), height(orig.height), rowStride(N*orig.width), yOrientation(orig.yOrientation) { }
     inline BitmapConstSection(const BitmapSection<T, N> &orig) : pixels(orig.pixels), width(orig.width), height(orig.height), rowStride(orig.rowStride), yOrientation(orig.yOrientation) { }

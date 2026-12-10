@@ -5,7 +5,7 @@ namespace msdfgen {
 
 Projection::Projection() : scale(1), translate(0) { }
 
-Projection::Projection(const Vector2 &scale, const Vector2 &translate) : scale(scale), translate(translate) { }
+Projection::Projection(const Vector2 &scale_, const Vector2 &translate_) : scale(scale_), translate(translate_) { }
 
 Point2 Projection::project(const Point2 &coord) const {
     return scale*(coord+translate);

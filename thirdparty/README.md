@@ -877,6 +877,7 @@ Patches:
 
 - `0001-remove-unused-save-features.patch` ([GH-113965](https://github.com/godotengine/godot/pull/113965))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## offset_allocator

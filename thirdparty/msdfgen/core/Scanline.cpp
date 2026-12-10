@@ -75,8 +75,8 @@ void Scanline::preprocess() {
     }
 }
 
-void Scanline::setIntersections(const std::vector<Intersection> &intersections) {
-    this->intersections = intersections;
+void Scanline::setIntersections(const std::vector<Intersection> &intersections_) {
+    this->intersections = intersections_;
     preprocess();
 }
 

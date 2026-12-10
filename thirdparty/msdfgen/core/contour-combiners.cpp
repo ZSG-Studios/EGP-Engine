@@ -63,10 +63,10 @@ OverlappingContourCombiner<EdgeSelector>::OverlappingContourCombiner(const Shape
 }
 
 template <class EdgeSelector>
-void OverlappingContourCombiner<EdgeSelector>::reset(const Point2 &p) {
-    this->p = p;
+void OverlappingContourCombiner<EdgeSelector>::reset(const Point2 &p_) {
+    this->p = p_;
     for (typename std::vector<EdgeSelector>::iterator contourEdgeSelector = edgeSelectors.begin(); contourEdgeSelector != edgeSelectors.end(); ++contourEdgeSelector)
-        contourEdgeSelector->reset(p);
+        contourEdgeSelector->reset(p_);
 }
 
 template <class EdgeSelector>

@@ -16,7 +16,7 @@ struct Vector2 {
 
     inline Vector2(double val = 0) : x(val), y(val) { }
 
-    inline Vector2(double x, double y) : x(x), y(y) { }
+    inline Vector2(double x_, double y_) : x(x_), y(y_) { }
 
     /// Sets the vector to zero.
     inline void reset() {
