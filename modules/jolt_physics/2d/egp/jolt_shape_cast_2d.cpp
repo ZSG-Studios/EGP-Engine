@@ -70,7 +70,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	// hit. (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
 	PS2DT::ShapeParameters past_stop = p_parameters;
 	past_stop.transform.columns[2] += p_parameters.motion * MIN(closest_unsafe + real_t(0.01), real_t(1.0));
-	past_stop.motion = Vector2D();
+	past_stop.motion = Vector2();
 
 	PS2DT::ShapeResult candidates[MAX_CAST_CANDIDATES];
 	const int candidate_count = p_state.intersect_shape(past_stop, candidates, MAX_CAST_CANDIDATES);
@@ -104,7 +104,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	// The contact with that object alone, where the cast reaches it.
 	PS2DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, candidate_count, hit);
 	touching.transform.columns[2] += p_parameters.motion * hit_unsafe;
-	touching.motion = Vector2D();
+	touching.motion = Vector2();
 
 	PS2DT::ShapeRestInfo rest_info;
 	if (p_state.rest_info(touching, &rest_info) && rest_info.rid == candidate.rid) {

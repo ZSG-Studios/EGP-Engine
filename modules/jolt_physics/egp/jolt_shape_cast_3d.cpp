@@ -70,7 +70,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::Sha
 	// hit. (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
 	PS3DT::ShapeParameters past_stop = p_parameters;
 	past_stop.transform.origin += p_parameters.motion * MIN(closest_unsafe + real_t(0.01), real_t(1.0));
-	past_stop.motion = Vector3D();
+	past_stop.motion = Vector3();
 
 	PS3DT::ShapeResult candidates[MAX_CAST_CANDIDATES];
 	const int candidate_count = p_state.intersect_shape(past_stop, candidates, MAX_CAST_CANDIDATES);
@@ -104,7 +104,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::Sha
 	// The contact with that object alone, where the cast reaches it.
 	PS3DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, candidate_count, hit);
 	touching.transform.origin += p_parameters.motion * hit_unsafe;
-	touching.motion = Vector3D();
+	touching.motion = Vector3();
 
 	PS3DT::ShapeRestInfo rest_info;
 	if (p_state.rest_info(touching, &rest_info) && rest_info.rid == candidate.rid) {
