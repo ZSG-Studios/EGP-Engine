@@ -153,7 +153,7 @@ EditorAssetLibraryItem::EditorAssetLibraryItem(bool p_clickable) {
 	}
 
 	margin = memnew(MarginContainer);
-	int margin_size = 5 * EDSCALE;
+	int margin_size = static_cast<int>(5 * EDSCALE);
 	margin->add_theme_constant_override(SNAME("margin_left"), margin_size);
 	margin->add_theme_constant_override(SNAME("margin_right"), margin_size);
 	margin->add_theme_constant_override(SNAME("margin_top"), margin_size);
@@ -164,7 +164,7 @@ EditorAssetLibraryItem::EditorAssetLibraryItem(bool p_clickable) {
 
 	HBoxContainer *hb = memnew(HBoxContainer);
 	// Add some spacing to visually separate the icon from the asset details.
-	hb->add_theme_constant_override("separation", 15 * EDSCALE);
+	hb->add_theme_constant_override("separation", static_cast<int>(15 * EDSCALE));
 	hb->set_mouse_filter(MOUSE_FILTER_IGNORE);
 	margin->add_child(hb);
 
@@ -204,7 +204,7 @@ EditorAssetLibraryItem::EditorAssetLibraryItem(bool p_clickable) {
 	vb->add_child(title);
 
 	author_license_hbox = memnew(HBoxContainer);
-	author_license_hbox->add_theme_constant_override("separation", 5 * EDSCALE);
+	author_license_hbox->add_theme_constant_override("separation", static_cast<int>(5 * EDSCALE));
 	author_license_hbox->set_mouse_filter(MOUSE_FILTER_IGNORE);
 	vb->add_child(author_license_hbox);
 
@@ -302,7 +302,7 @@ EditorAssetLibraryZoomMode::EditorAssetLibraryZoomMode(Control *p_previews) {
 
 	previews = p_previews;
 	add_child(previews);
-	p_previews->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT, Control::PRESET_MODE_MINSIZE, 40 * EDSCALE);
+	p_previews->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT, Control::PRESET_MODE_MINSIZE, static_cast<int>(40 * EDSCALE));
 
 	set_process_input(true);
 }
@@ -376,15 +376,15 @@ void EditorAssetLibraryItemDescription::_notification(int p_what) {
 			Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("OptionButton"));
 			int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("OptionButton"));
 
-			int height = sb->get_minimum_size().height;
-			height += font->get_height(font_size);
-			version->set_custom_minimum_size(Size2(0, height));
+			int height = static_cast<int>(sb->get_minimum_size().height);
+			height = static_cast<int>(height + font->get_height(font_size));
+			version->set_custom_minimum_size(Size2(0, static_cast<real_t>(height)));
 		} break;
 
 		case NOTIFICATION_READY: {
-			int width = zoom_button->get_size().width;
-			previous_preview->set_custom_minimum_size(Size2(width, 100 * EDSCALE));
-			next_preview->set_custom_minimum_size(Size2(width, 100 * EDSCALE));
+			int width = static_cast<int>(zoom_button->get_size().width);
+			previous_preview->set_custom_minimum_size(Size2(static_cast<real_t>(width), 100 * EDSCALE));
+			next_preview->set_custom_minimum_size(Size2(static_cast<real_t>(width), 100 * EDSCALE));
 		} break;
 	}
 }
@@ -588,7 +588,7 @@ void EditorAssetLibraryItemDescription::add_release(const String &p_url, const S
 	release.sha256 = p_sha256;
 	releases.append(release);
 
-	version_list->add_item(p_version, releases.size());
+	version_list->add_item(p_version, static_cast<int>(releases.size()));
 
 	if (releases.size() == 1) {
 		version->set_text(p_version);
@@ -647,7 +647,7 @@ void EditorAssetLibraryItemDescription::add_preview(int p_id, bool p_video, cons
 
 EditorAssetLibraryItemDescription::EditorAssetLibraryItemDescription() {
 	root = memnew(HBoxContainer);
-	root->add_theme_constant_override("separation", 15 * EDSCALE);
+	root->add_theme_constant_override("separation", static_cast<int>(15 * EDSCALE));
 	add_child(root);
 
 	desc_vbox = memnew(VBoxContainer);
@@ -711,7 +711,7 @@ EditorAssetLibraryItemDescription::EditorAssetLibraryItemDescription() {
 	description->set_selection_enabled(true);
 	description->set_context_menu_enabled(true);
 	description->set_name(TTRC("Description"));
-	description->add_theme_constant_override(SceneStringName(line_separation), Math::round(5 * EDSCALE));
+	description->add_theme_constant_override(SceneStringName(line_separation), static_cast<int>(Math::round(5 * EDSCALE)));
 	tabs->add_child(description);
 	description->connect("meta_clicked", callable_mp(this, &EditorAssetLibraryItemDescription::_link_click));
 
@@ -719,12 +719,12 @@ EditorAssetLibraryItemDescription::EditorAssetLibraryItemDescription() {
 	changelog->set_selection_enabled(true);
 	changelog->set_context_menu_enabled(true);
 	changelog->set_name(TTRC("Changelog"));
-	changelog->add_theme_constant_override(SceneStringName(line_separation), Math::round(5 * EDSCALE));
+	changelog->add_theme_constant_override(SceneStringName(line_separation), static_cast<int>(Math::round(5 * EDSCALE)));
 	tabs->add_child(changelog);
 
 	previews_vbox = memnew(VBoxContainer);
 	previews_vbox->hide(); // Will be shown if we add any previews later.
-	previews_vbox->add_theme_constant_override("separation", 15 * EDSCALE);
+	previews_vbox->add_theme_constant_override("separation", static_cast<int>(15 * EDSCALE));
 	previews_vbox->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	previews_vbox->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	root->add_child(previews_vbox);
@@ -887,8 +887,8 @@ void EditorAssetLibraryItemDownload::_notification(int p_what) {
 			Ref<StyleBoxFlat> button_style = get_theme_stylebox(CoreStringName(normal), SNAME("Button"));
 			Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Button"));
 			int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Button"));
-			int button_height = button_style->get_minimum_size().height + font->get_height(font_size);
-			progress_hbox->set_custom_minimum_size(Size2(0, button_height));
+			int button_height = static_cast<int>(button_style->get_minimum_size().height + font->get_height(font_size));
+			progress_hbox->set_custom_minimum_size(Size2(0, static_cast<real_t>(button_height)));
 		} break;
 
 		case NOTIFICATION_PROCESS: {
@@ -1310,7 +1310,8 @@ void EditorAssetLibrary::_image_update(void *p_image_queue) {
 		}
 	}
 
-	int len = image_data.size();
+	ERR_FAIL_COND(image_data.size() > INT32_MAX);
+	int len = static_cast<int>(image_data.size());
 	const uint8_t *r = image_data.ptr();
 	Ref<Image> image = memnew(Image);
 
@@ -1350,7 +1351,7 @@ void EditorAssetLibrary::_image_update(void *p_image_queue) {
 			} break;
 
 			case IMAGE_QUEUE_SCREENSHOT: {
-				max_size.y = image->get_height();
+				max_size.y = static_cast<real_t>(image->get_height());
 			} break;
 		}
 
@@ -1359,7 +1360,7 @@ void EditorAssetLibrary::_image_update(void *p_image_queue) {
 			scale_ratio = MIN(scale_ratio, max_size.x / image->get_width());
 		}
 		if (scale_ratio < 1) {
-			image->resize(image->get_width() * scale_ratio * EDSCALE, image->get_height() * scale_ratio * EDSCALE, Image::INTERPOLATE_LANCZOS);
+			image->resize(static_cast<int>(image->get_width() * scale_ratio * EDSCALE), static_cast<int>(image->get_height() * scale_ratio * EDSCALE), Image::INTERPOLATE_LANCZOS);
 		}
 
 		iq->texture = ImageTexture::create_from_image(image);
@@ -1382,7 +1383,8 @@ void EditorAssetLibrary::_image_request_completed(int p_status, int p_code, cons
 						file->store_line(new_etag);
 					}
 
-					int len = p_data.size();
+					ERR_BREAK(p_data.size() > INT32_MAX);
+					int len = static_cast<int>(p_data.size());
 					const uint8_t *r = p_data.ptr();
 					file = FileAccess::open(cache_filename_base + ".data", FileAccess::WRITE);
 					if (file.is_valid()) {
@@ -1604,17 +1606,17 @@ HBoxContainer *EditorAssetLibrary::_make_pages(int p_page, int p_page_count, int
 	}
 
 	// 🎜 Do the Mario! Eat your arms, and then again... 🎜
-	int from = p_page - (5 / EDSCALE);
+	int from = static_cast<int>(p_page - (5 / EDSCALE));
 	if (from < 1) {
 		from = 1;
 	}
-	int to = from + (10 / EDSCALE);
+	int to = static_cast<int>(from + (10 / EDSCALE));
 	if (to > p_page_count) {
 		to = p_page_count;
 	}
 
 	hbc->add_spacer();
-	hbc->add_theme_constant_override("separation", 5 * EDSCALE);
+	hbc->add_theme_constant_override("separation", static_cast<int>(5 * EDSCALE));
 
 	Button *first = memnew(Button);
 	first->set_button_icon(get_editor_theme_icon(SNAME("BackStart")));
@@ -1872,7 +1874,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 
 			int pages = 1;
 			if (total_items > page_len) {
-				pages = Math::ceil(total_items / (float)page_len);
+				pages = static_cast<int>(Math::ceil(total_items / static_cast<float>(page_len)));
 			}
 
 			current_page = MIN(current_page, pages);
@@ -2145,7 +2147,7 @@ void EditorAssetLibrary::_update_asset_items_columns() {
 		return;
 	}
 
-	int new_columns = get_size().x / (450.0 * EDSCALE);
+	int new_columns = static_cast<int>(get_size().x / (450.0 * EDSCALE));
 	new_columns = MAX(1, new_columns);
 
 	if (new_columns != asset_items->get_columns()) {
@@ -2225,7 +2227,7 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 	HBoxContainer *search_hb = memnew(HBoxContainer);
 
 	library_main->add_child(search_hb);
-	library_main->add_theme_constant_override("separation", 10 * EDSCALE);
+	library_main->add_theme_constant_override("separation", static_cast<int>(10 * EDSCALE));
 
 	// Perform a search automatically if the user hasn't entered any text for a certain duration.
 	// This way, the user doesn't need to press Enter to initiate their search.
@@ -2356,8 +2358,8 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 	library_vb->add_child(asset_top_page);
 
 	asset_items = memnew(GridContainer);
-	asset_items->add_theme_constant_override("h_separation", 10 * EDSCALE);
-	asset_items->add_theme_constant_override("v_separation", 10 * EDSCALE);
+	asset_items->add_theme_constant_override("h_separation", static_cast<int>(10 * EDSCALE));
+	asset_items->add_theme_constant_override("v_separation", static_cast<int>(10 * EDSCALE));
 
 	library_vb->add_child(asset_items);
 
@@ -2372,7 +2374,7 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 
 	last_queue_id = 0;
 
-	library_vb->add_theme_constant_override("separation", 20 * EDSCALE);
+	library_vb->add_theme_constant_override("separation", static_cast<int>(20 * EDSCALE));
 
 	error_hb = memnew(HBoxContainer);
 	library_main->add_child(error_hb);

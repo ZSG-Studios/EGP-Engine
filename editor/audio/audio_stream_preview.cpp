@@ -49,8 +49,8 @@ float AudioStreamPreview::get_max(float p_time, float p_time_next) const {
 		return 0;
 	}
 
-	int time_from = p_time / length * max;
-	int time_to = p_time_next / length * max;
+	int time_from = static_cast<int>(p_time / length * max);
+	int time_to = static_cast<int>(p_time_next / length * max);
 	time_from = CLAMP(time_from, 0, max - 1);
 	time_to = CLAMP(time_to, 0, max - 1);
 
@@ -67,7 +67,7 @@ float AudioStreamPreview::get_max(float p_time, float p_time_next) const {
 		}
 	}
 
-	return (vmax / 255.0) * 2.0 - 1.0;
+	return static_cast<float>((vmax / 255.0) * 2.0 - 1.0);
 }
 
 float AudioStreamPreview::get_min(float p_time, float p_time_next) const {
@@ -80,8 +80,8 @@ float AudioStreamPreview::get_min(float p_time, float p_time_next) const {
 		return 0;
 	}
 
-	int time_from = p_time / length * max;
-	int time_to = p_time_next / length * max;
+	int time_from = static_cast<int>(p_time / length * max);
+	int time_to = static_cast<int>(p_time_next / length * max);
 	time_from = CLAMP(time_from, 0, max - 1);
 	time_to = CLAMP(time_to, 0, max - 1);
 
@@ -98,7 +98,7 @@ float AudioStreamPreview::get_min(float p_time, float p_time_next) const {
 		}
 	}
 
-	return (vmin / 255.0) * 2.0 - 1.0;
+	return static_cast<float>((vmin / 255.0) * 2.0 - 1.0);
 }
 
 AudioStreamPreview::AudioStreamPreview() {
@@ -118,12 +118,12 @@ void AudioStreamPreviewGenerator::_preview_thread(void *p_preview) {
 
 	float muxbuff_chunk_s = 0.25;
 
-	int mixbuff_chunk_frames = AudioServer::get_singleton()->get_mix_rate() * muxbuff_chunk_s;
+	int mixbuff_chunk_frames = static_cast<int>(AudioServer::get_singleton()->get_mix_rate() * muxbuff_chunk_s);
 
 	LocalVector<AudioFrame> mix_chunk;
 	mix_chunk.resize(mixbuff_chunk_frames);
 
-	int frames_total = AudioServer::get_singleton()->get_mix_rate() * preview->preview->length;
+	int frames_total = static_cast<int>(AudioServer::get_singleton()->get_mix_rate() * preview->preview->length);
 	int frames_todo = frames_total;
 
 	const uint64_t update_interval_usec = 16000; // Roughly 60 Hz.
@@ -159,8 +159,8 @@ void AudioStreamPreviewGenerator::_preview_thread(void *p_preview) {
 				min = MIN(min, mix_chunk[j].right);
 			}
 
-			uint8_t pfrom = CLAMP((min * 0.5 + 0.5) * 255, 0, 255);
-			uint8_t pto = CLAMP((max * 0.5 + 0.5) * 255, 0, 255);
+			uint8_t pfrom = static_cast<uint8_t>(CLAMP((min * 0.5 + 0.5) * 255, 0, 255));
+			uint8_t pto = static_cast<uint8_t>(CLAMP((max * 0.5 + 0.5) * 255, 0, 255));
 
 			preview->preview->preview[(ofs_write + i) * 2 + 0] = pfrom;
 			preview->preview->preview[(ofs_write + i) * 2 + 1] = pto;
@@ -203,12 +203,12 @@ Ref<AudioStreamPreview> AudioStreamPreviewGenerator::generate_preview(const Ref<
 	preview->generating.set();
 	preview->id = p_stream->get_instance_id();
 
-	float len_s = preview->base_stream->get_length();
+	float len_s = static_cast<float>(preview->base_stream->get_length());
 	if (len_s == 0) {
 		len_s = 60 * 5; //five minutes
 	}
 
-	int frames = AudioServer::get_singleton()->get_mix_rate() * len_s;
+	int frames = static_cast<int>(AudioServer::get_singleton()->get_mix_rate() * len_s);
 
 	LocalVector<uint8_t> maxmin;
 	int pw = frames / 20;

@@ -81,7 +81,7 @@ class EditorAudioBus : public PanelContainer {
 	} channel[CHANNELS_MAX];
 
 	// Divides positive and negative dB values.
-	const PackedFloat32Array gradient_offsets = { 0.0, 0.72, 0.74 };
+	const PackedFloat32Array gradient_offsets = { 0.0f, 0.72f, 0.74f };
 	PackedColorArray active_gradient_colors;
 	PackedColorArray inactive_gradient_colors;
 	Color under_tint_color;

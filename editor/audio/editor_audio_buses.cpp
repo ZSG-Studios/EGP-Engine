@@ -93,10 +93,10 @@ void EditorAudioBus::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			bool dark_icon_and_font = EditorThemeManager::is_dark_icon_and_font();
-			Color solo_color = dark_icon_and_font ? Color(1.0, 0.89, 0.22) : Color(1.9, 1.74, 0.83);
-			Color mute_color = dark_icon_and_font ? Color(1.0, 0.16, 0.16) : Color(2.35, 1.03, 1.03);
-			Color bypass_color = dark_icon_and_font ? Color(0.13, 0.8, 1.0) : Color(1.03, 2.04, 2.35);
-			float darkening_factor = dark_icon_and_font ? 0.15 : 0.65;
+			Color solo_color = dark_icon_and_font ? Color(1.0f, 0.89f, 0.22f) : Color(1.9f, 1.74f, 0.83f);
+			Color mute_color = dark_icon_and_font ? Color(1.0f, 0.16f, 0.16f) : Color(2.35f, 1.03f, 1.03f);
+			Color bypass_color = dark_icon_and_font ? Color(0.13f, 0.8f, 1.0f) : Color(1.03f, 2.04f, 2.35f);
+			float darkening_factor = dark_icon_and_font ? 0.15f : 0.65f;
 			Color solo_color_darkened = solo_color.darkened(darkening_factor);
 			Color mute_color_darkened = mute_color.darkened(darkening_factor);
 			Color bypass_color_darkened = bypass_color.darkened(darkening_factor);
@@ -146,7 +146,7 @@ void EditorAudioBus::_notification(int p_what) {
 
 			if (get_index() != 0 && hovering_drop) {
 				Color accent = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-				accent.a *= 0.7;
+				accent.a = static_cast<float>(accent.a * 0.7);
 				draw_rect(Rect2(Point2(), get_size()), accent, false);
 			}
 		} break;
@@ -171,27 +171,27 @@ void EditorAudioBus::_notification(int p_what) {
 				if (real_peak[0] >= channel[i].peak_l) {
 					channel[i].peak_l = real_peak[0];
 				} else {
-					channel[i].peak_l -= get_process_delta_time() * 60.0;
+					channel[i].peak_l = static_cast<float>(channel[i].peak_l - get_process_delta_time() * 60.0);
 				}
 
 				if (real_peak[1] >= channel[i].peak_r) {
 					channel[i].peak_r = real_peak[1];
 				} else {
-					channel[i].peak_r -= get_process_delta_time() * 60.0;
+					channel[i].peak_r = static_cast<float>(channel[i].peak_r - get_process_delta_time() * 60.0);
 				}
 
 				channel[i].vu_l->set_value(_scaled_db_to_normalized_volume(channel[i].peak_l));
 				channel[i].vu_r->set_value(_scaled_db_to_normalized_volume(channel[i].peak_r));
 
 				if (!channel[i].indicator_fall_l) {
-					channel[i].peak_indicator_l->set_position(Point2(0.0, MIN(channel[i].peak_indicator_l->get_position().height, peak_indicator_range - channel[i].vu_l->get_value() * peak_indicator_range)));
+					channel[i].peak_indicator_l->set_position(Point2(0.0, static_cast<real_t>(MIN(channel[i].peak_indicator_l->get_position().height, peak_indicator_range - channel[i].vu_l->get_value() * peak_indicator_range))));
 				} else {
-					channel[i].peak_indicator_l->set_position(Point2(0.0, MIN(peak_indicator_range, channel[i].peak_indicator_l->get_position().height + get_process_delta_time() * 60.0)));
+					channel[i].peak_indicator_l->set_position(Point2(0.0, static_cast<real_t>(MIN(peak_indicator_range, channel[i].peak_indicator_l->get_position().height + get_process_delta_time() * 60.0))));
 				}
 				if (!channel[i].indicator_fall_r) {
-					channel[i].peak_indicator_r->set_position(Point2(0.0, MIN(channel[i].peak_indicator_r->get_position().height, peak_indicator_range - channel[i].vu_r->get_value() * peak_indicator_range)));
+					channel[i].peak_indicator_r->set_position(Point2(0.0, static_cast<real_t>(MIN(channel[i].peak_indicator_r->get_position().height, peak_indicator_range - channel[i].vu_r->get_value() * peak_indicator_range))));
 				} else {
-					channel[i].peak_indicator_r->set_position(Point2(0.0, MIN(peak_indicator_range, channel[i].peak_indicator_r->get_position().height + get_process_delta_time() * 60.0)));
+					channel[i].peak_indicator_r->set_position(Point2(0.0, static_cast<real_t>(MIN(peak_indicator_range, channel[i].peak_indicator_r->get_position().height + get_process_delta_time() * 60.0))));
 				}
 
 				double normalized_peak_indicator = (channel[i].peak_indicator_l->get_position().height - peak_indicator_range) / -peak_indicator_range;
@@ -206,7 +206,7 @@ void EditorAudioBus::_notification(int p_what) {
 					channel[i].peak_timer_l->start();
 				}
 
-				peak_indicator_stylebox_l->set_bg_color(active_gradient->get_color_at_offset(normalized_peak_indicator));
+				peak_indicator_stylebox_l->set_bg_color(active_gradient->get_color_at_offset(static_cast<float>(normalized_peak_indicator)));
 
 				normalized_peak_indicator = (channel[i].peak_indicator_r->get_position().height - peak_indicator_range) / -peak_indicator_range;
 
@@ -220,7 +220,7 @@ void EditorAudioBus::_notification(int p_what) {
 					channel[i].peak_timer_r->start();
 				}
 
-				peak_indicator_stylebox_r->set_bg_color(active_gradient->get_color_at_offset(normalized_peak_indicator));
+				peak_indicator_stylebox_r->set_bg_color(active_gradient->get_color_at_offset(static_cast<float>(normalized_peak_indicator)));
 
 				if (activity_found != channel[i].prev_active) {
 					if (activity_found) {
@@ -460,9 +460,9 @@ float EditorAudioBus::_normalized_volume_to_scaled_db(float normalized) {
 	if (normalized > 0.6f) {
 		return 22.22f * normalized - 16.2f;
 	} else if (normalized < 0.05f) {
-		return 830.72 * normalized - 80.0f;
+		return static_cast<float>(830.72 * normalized - 80.0f);
 	} else {
-		return 45.0f * Math::pow(normalized - 1.0, 3);
+		return static_cast<float>(45.0f * Math::pow(normalized - 1.0, 3));
 	}
 }
 
@@ -515,7 +515,7 @@ void EditorAudioBus::_show_value(float slider_value) {
 	const Vector2 slider_position = slider->get_global_position();
 	const float vert_padding = 10.0f;
 	const Size2 box_size = audio_value_preview_label->get_size();
-	const Vector2 box_position = Vector2(-box_size.x, (slider_size.y - vert_padding) * (1.0f - slider->get_value()) - vert_padding);
+	const Vector2 box_position = Vector2(-box_size.x, static_cast<real_t>((slider_size.y - vert_padding) * (1.0f - slider->get_value()) - vert_padding));
 	audio_value_preview_box->set_position(slider_position + box_position);
 	audio_value_preview_box->set_size(box_size);
 	if (slider->has_focus() && !audio_value_preview_box->is_visible()) {
@@ -721,7 +721,7 @@ Variant EditorAudioBus::get_drag_data(const Point2 &p_point) {
 	Control *c = memnew(Control);
 	Panel *p = memnew(Panel);
 	c->add_child(p);
-	p->set_modulate(Color(1, 1, 1, 0.7));
+	p->set_modulate(Color(1, 1, 1, 0.7f));
 	p->add_theme_style_override(SceneStringName(panel), get_theme_stylebox(SNAME("focus"), SNAME("Button")));
 	p->set_size(get_size());
 	p->set_position((p_point == Vector2(Math::INF, Math::INF)) ? Vector2() : -p_point);
@@ -915,7 +915,7 @@ EditorAudioBus::EditorAudioBus(EditorAudioBuses *p_buses, bool p_is_master) {
 	set_tooltip_text(TTR("Drag & drop to rearrange."));
 
 	VBoxContainer *vb = memnew(VBoxContainer);
-	vb->add_theme_constant_override("separation", 4 * EDSCALE);
+	vb->add_theme_constant_override("separation", static_cast<int>(4 * EDSCALE));
 	add_child(vb);
 
 	set_v_size_flags(SIZE_EXPAND_FILL);
@@ -964,7 +964,7 @@ EditorAudioBus::EditorAudioBus(EditorAudioBuses *p_buses, bool p_is_master) {
 		Ref<StyleBoxFlat> sbflat = memnew(StyleBoxFlat);
 		sbflat->set_content_margin_all(0);
 		sbflat->set_bg_color(Color(1, 1, 1, 0));
-		sbflat->set_border_width(Side::SIDE_BOTTOM, Math::round(3 * EDSCALE));
+		sbflat->set_border_width(Side::SIDE_BOTTOM, static_cast<int>(Math::round(3 * EDSCALE)));
 		child->add_theme_style_override(SceneStringName(pressed), sbflat);
 		child->add_theme_style_override("pressed_mirrored", sbflat);
 		child->add_theme_style_override("hover_pressed", sbflat);
@@ -1029,8 +1029,8 @@ EditorAudioBus::EditorAudioBus(EditorAudioBuses *p_buses, bool p_is_master) {
 	active_gradient_colors = { EDITOR_GET("editors/audio_buses/active_min_db_color"), EDITOR_GET("editors/audio_buses/active_normalized_db_color"), EDITOR_GET("editors/audio_buses/active_max_db_color") };
 	active_gradient->set_colors(active_gradient_colors);
 	active_bus_texture->set_gradient(active_gradient);
-	active_bus_texture->set_width(vu_width * EDSCALE);
-	active_bus_texture->set_height(vu_height * EDSCALE);
+	active_bus_texture->set_width(static_cast<int>(vu_width * EDSCALE));
+	active_bus_texture->set_height(static_cast<int>(vu_height * EDSCALE));
 	active_bus_texture->set_fill_from(Vector2(0.0, 1.0));
 	active_bus_texture->set_fill_to(Vector2(0.0, 0.0));
 	inactive_bus_texture = memnew(GradientTexture2D);
@@ -1039,8 +1039,8 @@ EditorAudioBus::EditorAudioBus(EditorAudioBuses *p_buses, bool p_is_master) {
 	inactive_gradient_colors = { EDITOR_GET("editors/audio_buses/inactive_min_db_color"), EDITOR_GET("editors/audio_buses/inactive_normalized_db_color"), EDITOR_GET("editors/audio_buses/inactive_max_db_color") };
 	inactive_gradient->set_colors(inactive_gradient_colors);
 	inactive_bus_texture->set_gradient(inactive_gradient);
-	inactive_bus_texture->set_width(vu_width * EDSCALE);
-	inactive_bus_texture->set_height(vu_height * EDSCALE);
+	inactive_bus_texture->set_width(static_cast<int>(vu_width * EDSCALE));
+	inactive_bus_texture->set_height(static_cast<int>(vu_height * EDSCALE));
 	inactive_bus_texture->set_fill_from(Vector2(0.0, 1.0));
 	inactive_bus_texture->set_fill_to(Vector2(0.0, 0.0));
 
@@ -1049,7 +1049,7 @@ EditorAudioBus::EditorAudioBus(EditorAudioBuses *p_buses, bool p_is_master) {
 	peak_indicator_stylebox_r = memnew(StyleBoxFlat);
 	peak_indicator_stylebox_r->set_bg_color(Color(1.0, 1.0, 1.0, 0.75));
 
-	peak_indicator_range = vu_height * EDSCALE - 2.0;
+	peak_indicator_range = static_cast<float>(vu_height * EDSCALE - 2.0);
 
 	cc = 0;
 	for (int i = 0; i < CHANNELS_MAX; i++) {
@@ -1198,7 +1198,7 @@ void EditorAudioBusDrop::_notification(int p_what) {
 
 			if (hovering_drop) {
 				Color accent = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-				accent.a *= 0.7;
+				accent.a = static_cast<float>(accent.a * 0.7);
 				draw_rect(Rect2(Point2(), get_size()), accent, false);
 			}
 		} break;
@@ -1245,8 +1245,8 @@ void EditorAudioBuses::_update_file_label() {
 }
 
 void EditorAudioBuses::_update_file_label_size() {
-	int label_min_width = file->get_minimum_size().x + file->get_character_bounds(0).size.x;
-	file->set_custom_minimum_size(Size2(label_min_width, 0));
+	int label_min_width = static_cast<int>(file->get_minimum_size().x + file->get_character_bounds(0).size.x);
+	file->set_custom_minimum_size(Size2(static_cast<real_t>(label_min_width), 0));
 }
 
 void EditorAudioBuses::_rebuild_buses() {

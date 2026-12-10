@@ -80,7 +80,7 @@ void AudioStreamEditor::_draw_preview() {
 	}
 
 	Size2 size = get_size();
-	int width = size.width;
+	int width = static_cast<int>(size.width);
 	if (width <= 0) {
 		return; // No points to draw.
 	}
@@ -97,12 +97,12 @@ void AudioStreamEditor::_draw_preview() {
 	for (int i = 0; i < width; i++) {
 		float ofs = i * preview_len / size.width;
 		float ofs_n = (i + 1) * preview_len / size.width;
-		float max = preview->get_max(ofs, ofs_n) * 0.5 + 0.5;
-		float min = preview->get_min(ofs, ofs_n) * 0.5 + 0.5;
+		float max = static_cast<float>(preview->get_max(ofs, ofs_n) * 0.5 + 0.5);
+		float min = static_cast<float>(preview->get_min(ofs, ofs_n) * 0.5 + 0.5);
 
 		int idx = i;
-		points.write[idx * 2 + 0] = Vector2(i + 1, rect.position.y + min * rect.size.y);
-		points.write[idx * 2 + 1] = Vector2(i + 1, rect.position.y + max * rect.size.y);
+		points.write[idx * 2 + 0] = Vector2(static_cast<real_t>(i + 1), rect.position.y + min * rect.size.y);
+		points.write[idx * 2 + 1] = Vector2(static_cast<real_t>(i + 1), rect.position.y + max * rect.size.y);
 	}
 
 	Vector<Color> colors = { get_theme_color(SNAME("contrast_color_2"), EditorStringName(Editor)) };
@@ -162,7 +162,7 @@ void AudioStreamEditor::_draw_indicator() {
 	}
 
 	Rect2 rect = _preview->get_rect();
-	float len = stream->get_length();
+	float len = static_cast<float>(stream->get_length());
 	if (len <= 0.0f) {
 		_current_label->set_text(String::num(_current, 2).pad_decimals(2) + " /");
 		return;
@@ -174,7 +174,7 @@ void AudioStreamEditor::_draw_indicator() {
 	_indicator->draw_line(Point2(ofs_x, 0), Point2(ofs_x, rect.size.height), col, Math::round(2 * EDSCALE));
 	_indicator->draw_texture(
 			icon,
-			Point2(ofs_x - icon->get_width() * 0.5, 0),
+			Point2(static_cast<real_t>(ofs_x - icon->get_width() * 0.5), 0),
 			col);
 
 	_current_label->set_text(String::num(_current, 2).pad_decimals(2) + " /");
@@ -198,8 +198,8 @@ void AudioStreamEditor::_on_input_indicator(Ref<InputEvent> p_event) {
 }
 
 void AudioStreamEditor::_seek_to(real_t p_x) {
-	_current = p_x / _preview->get_rect().size.x * stream->get_length();
-	_current = CLAMP(_current, 0, stream->get_length());
+	_current = static_cast<float>(p_x / _preview->get_rect().size.x * stream->get_length());
+	_current = static_cast<float>(CLAMP(_current, 0, stream->get_length()));
 	_player->seek(_current);
 	_indicator->queue_redraw();
 }

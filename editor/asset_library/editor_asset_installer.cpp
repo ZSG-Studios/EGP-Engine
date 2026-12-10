@@ -565,7 +565,7 @@ void EditorAssetInstaller::_install_asset() {
 				failed_files.push_back(target_path);
 				continue;
 			}
-			int bytes_read = unzReadCurrentFile(pkg, uncomp_data.ptrw(), uncomp_data.size());
+			int bytes_read = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
 			int close_err = unzCloseCurrentFile(pkg);
 			if (bytes_read < 0 || bytes_read != uncomp_data.size() || close_err != UNZ_OK) {
 				failed_files.push_back(target_path);
@@ -576,7 +576,7 @@ void EditorAssetInstaller::_install_asset() {
 			da->make_dir_recursive(target_path.get_base_dir());
 
 			if (_is_zip_entry_symlink(info)) {
-				String link_target = String::utf8(reinterpret_cast<const char *>(uncomp_data.ptr()), uncomp_data.size());
+				String link_target = String::utf8(reinterpret_cast<const char *>(uncomp_data.ptr()), static_cast<int>(uncomp_data.size()));
 				Error err = da->create_link(link_target, target_path);
 				if (err != OK) {
 					failed_files.push_back(target_path);

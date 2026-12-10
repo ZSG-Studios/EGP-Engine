@@ -99,7 +99,7 @@ void AudioStreamRandomizerEditorPlugin::_move_stream_array_element(Object *p_und
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				int array_index = str.left(to_char_index).to_int();
+				int64_t array_index = str.left(to_char_index).to_int();
 				if (array_index >= begin && array_index < end) {
 					ADD_UNDO(randomizer, pi.name);
 				}
