@@ -543,7 +543,7 @@ void DocumentList::_update_item_list() {
 	const int current_index = tab_container->get_current_tab();
 
 	Color tool_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-	tool_color.set_s(tool_color.get_s() * 1.5f);
+	tool_color.set_s(static_cast<float>(tool_color.get_s() * 1.5));
 	Color used_item_bg_color = Color(0.5, 0.5, 0.5, 0.125);
 	const Ref<Texture2D> &error_icon = get_editor_theme_icon(SNAME("Error"));
 
@@ -576,7 +576,7 @@ void DocumentList::_update_item_list() {
 	}
 
 	Color hot_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-	hot_color.set_s(hot_color.get_s() * 0.9f);
+	hot_color.set_s(static_cast<float>(hot_color.get_s() * 0.9));
 	Color cold_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 
 	int edit_pass = document_editor_container->edit_pass;

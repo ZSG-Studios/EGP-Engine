@@ -180,13 +180,13 @@ void EditorDockDragHint::_notification(int p_what) {
 			if (mouse_margin_index == SIDE_LEFT) {
 				dock_rect.size.x = size.x * SIDE_DROP_MARGIN;
 			} else if (mouse_margin_index == SIDE_RIGHT) {
-				dock_rect.position.x = size.x * (real_t(1.0) - SIDE_DROP_MARGIN);
-				dock_rect.size.x = size.x * real_t(0.2);
+				dock_rect.position.x = static_cast<real_t>(size.x * (1.0 - SIDE_DROP_MARGIN));
+				dock_rect.size.x = static_cast<real_t>(size.x * 0.2);
 			} else if (mouse_margin_index == SIDE_TOP) {
 				dock_rect.size.y = size.y * SIDE_DROP_MARGIN;
 			} else if (mouse_margin_index == SIDE_BOTTOM) {
-				dock_rect.position.y = size.y * (real_t(1.0) - SIDE_DROP_MARGIN);
-				dock_rect.size.y = size.y * real_t(0.2);
+				dock_rect.position.y = static_cast<real_t>(size.y * (1.0 - SIDE_DROP_MARGIN));
+				dock_rect.size.y = static_cast<real_t>(size.y * 0.2);
 			}
 			// Draw highlights around docks that can be dropped.
 			dock_rect = dock_rect.grow(2 * EDSCALE);
