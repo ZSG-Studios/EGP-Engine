@@ -373,6 +373,9 @@ void ScenePaint2DEditor::_add_node_at_pos() {
 	if (paint_mode != PAINT_MODE_FREE) {
 		Vector2 offset = node->get_global_transform().basis_xform(Vector2(grid_step) / real_t(2.0));
 		pos = paint_mode == PAINT_MODE_SNAP_GRID ? cell_pos : (cell_pos + offset);
+		// Builds before e136262e1 halved the grid step in int, so on an odd grid they painted the cell centre half a pixel
+		// short. A scene painted there by them still occupies the cell.
+		const Vector2 legacy_pos = paint_mode == PAINT_MODE_SNAP_GRID ? cell_pos : (cell_pos + node->get_global_transform().basis_xform(Vector2(grid_step / 2)));
 
 		if (!allow_overlapping) {
 			Vector<DebuggerHelpers::SelectResult> results;
@@ -381,7 +384,7 @@ void ScenePaint2DEditor::_add_node_at_pos() {
 				Node2D *root = _get_node_root(result.item);
 				if (_is_scene_painted(root)) {
 					Vector2 root_pos = node->get_global_transform().xform(root->get_position());
-					if (pos.is_equal_approx(root_pos)) {
+					if (pos.is_equal_approx(root_pos) || legacy_pos.is_equal_approx(root_pos)) {
 						return;
 					}
 				}
