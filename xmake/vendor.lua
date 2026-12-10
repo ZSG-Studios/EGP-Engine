@@ -56,14 +56,19 @@ function groups(p, plat, arch, mode)
         result[group.name] = mapped
     end
     -- The jolt-physics group comes from egp-tools engine-modules.json. Jolt aborts at start-up when
-    -- its feature bits differ, so the group must export exactly the module's defines (graph.jolt_defines).
+    -- its feature bits differ, so the group must compile the library with, and export to its callers,
+    -- exactly the module's defines (graph.jolt_defines).
     local jolt = result["jolt-physics"]
     if jolt then
-        local expected, exported = table.copy(graph.jolt_defines()), table.copy(jolt.exports.defines)
+        local expected = table.copy(graph.jolt_defines())
         table.sort(expected)
-        table.sort(exported)
-        assert(table.concat(expected, " ") == table.concat(exported, " "),
-            "jolt-physics exports " .. table.concat(exported, " ") .. " but modules/jolt_physics uses " .. table.concat(expected, " "))
+        expected = table.concat(expected, " ")
+        for _, use in ipairs({{"compiles with", jolt.defines}, {"exports", jolt.exports.defines}}) do
+            local actual = table.copy(use[2])
+            table.sort(actual)
+            actual = table.concat(actual, " ")
+            assert(expected == actual, "jolt-physics " .. use[1] .. " " .. actual .. " but modules/jolt_physics uses " .. expected)
+        end
     end
     cache[key]=result
     return result
