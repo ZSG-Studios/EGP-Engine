@@ -2466,4 +2466,36 @@ TEST_CASE("[Variant] Operator NOT") {
 	}
 }
 
+TEST_CASE("[Variant] Integer vector constructors reject components outside int32") {
+	Callable::CallError err;
+	const Variant in_range_x = static_cast<int64_t>(INT32_MAX);
+	const Variant in_range_y = static_cast<int64_t>(INT32_MIN);
+	const Variant too_large = static_cast<int64_t>(4294967297);
+	const Variant too_small = static_cast<int64_t>(INT32_MIN) - 1;
+
+	Variant v;
+	const Variant *in_range_args[4] = { &in_range_x, &in_range_y, &in_range_x, &in_range_y };
+	Variant::construct(Variant::VECTOR2I, v, in_range_args, 2, err);
+	CHECK_EQ(err.error, Callable::CallError::CALL_OK);
+	CHECK_EQ(v.operator Vector2i(), Vector2i(INT32_MAX, INT32_MIN));
+
+	ERR_PRINT_OFF;
+	const Variant *v2_args[2] = { &too_large, &in_range_x };
+	Variant::construct(Variant::VECTOR2I, v, v2_args, 2, err);
+	CHECK_MESSAGE(v.operator Vector2i() == Vector2i(0, INT32_MAX), "An out-of-range component is 0, not wrapped to 1.");
+
+	const Variant *v3_args[3] = { &in_range_x, &too_small, &too_large };
+	Variant::construct(Variant::VECTOR3I, v, v3_args, 3, err);
+	CHECK_EQ(v.operator Vector3i(), Vector3i(INT32_MAX, 0, 0));
+
+	const Variant *v4_args[4] = { &too_small, &in_range_y, &too_large, &in_range_x };
+	Variant::construct(Variant::VECTOR4I, v, v4_args, 4, err);
+	CHECK_EQ(v.operator Vector4i(), Vector4i(0, INT32_MIN, 0, INT32_MAX));
+
+	const Variant *r_args[4] = { &in_range_x, &too_large, &too_small, &in_range_y };
+	Variant::construct(Variant::RECT2I, v, r_args, 4, err);
+	CHECK_EQ(v.operator Rect2i(), Rect2i(INT32_MAX, 0, 0, INT32_MIN));
+	ERR_PRINT_ON;
+}
+
 } // namespace TestVariant

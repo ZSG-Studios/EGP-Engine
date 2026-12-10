@@ -39,6 +39,7 @@
 			<param index="3" name="w" type="int" />
 			<description>
 				Returns a [Vector4i] with the given components.
+				[b]Note:[/b] Each component is a 32-bit integer. An argument outside [code]-2147483648[/code] to [code]2147483647[/code] is an error and gives [code]0[/code] for that component (Godot wraps it instead).
 			</description>
 		</constructor>
 	</constructors>

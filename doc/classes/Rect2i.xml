@@ -50,6 +50,7 @@
 			<param index="3" name="height" type="int" />
 			<description>
 				Constructs a [Rect2i] by setting its [member position] to ([param x], [param y]), and its [member size] to ([param width], [param height]).
+				[b]Note:[/b] Each value is a 32-bit integer. An argument outside [code]-2147483648[/code] to [code]2147483647[/code] is an error and gives [code]0[/code] for that value (Godot wraps it instead).
 			</description>
 		</constructor>
 	</constructors>

@@ -35,6 +35,8 @@
 #include "core/variant/variant.h"
 #include "core/variant/variant_internal.h"
 
+#include <limits>
+
 template <typename T>
 struct PtrConstruct {};
 
@@ -124,6 +126,12 @@ template <typename T, typename P, typename A>
 _FORCE_INLINE_ decltype(auto) variant_constructor_arg(A &&p_arg) {
 	using Scalar = typename VariantConstructorScalar<T>::Type;
 	if constexpr (!std::is_void_v<Scalar> && std::is_arithmetic_v<P> && !std::is_same_v<P, bool>) {
+		if constexpr (std::is_integral_v<Scalar> && std::is_integral_v<P> && sizeof(P) > sizeof(Scalar)) {
+			// EGP: an integer argument outside the component's 32-bit range is an error and gives 0,
+			// instead of wrapping (Vector2i(4294967297, 0) was (1, 0)).
+			ERR_FAIL_COND_V_MSG(p_arg < std::numeric_limits<Scalar>::min() || p_arg > std::numeric_limits<Scalar>::max(), Scalar{},
+					vformat("Integer argument %d is outside the 32-bit range of a component; using 0.", p_arg));
+		}
 		return static_cast<Scalar>(p_arg);
 	} else {
 		return std::forward<A>(p_arg);
