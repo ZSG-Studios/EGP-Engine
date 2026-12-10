@@ -1158,7 +1158,7 @@ static bool smolv_OpVarRest(SpvOp op, int opsCount)
 	return kSpirvOpData[op].varrest != 0;
 }
 
-static bool smolv_OpDebugInfo(SpvOp op, int opsCount)
+static bool smolv_OpDebugInfo(SpvOp op, int)
 {
 	return
 		op == SpvOpSourceContinued ||

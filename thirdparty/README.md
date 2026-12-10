@@ -838,6 +838,9 @@ Collection of single-file libraries used in Godot components.
   * Modifications: Table from `yuv2rgb16tab.c` and C implementations from
     `yuv4*rgb8888c.c` combined in a single header, with byte-wise pixel stores.
 
+Patches:
+
+- `0001-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 ## msdfgen
 
