@@ -736,6 +736,7 @@ Patches:
 - `0008-compose-total-overflow.patch` (EGP: bug fix, see the commit)
 - `0009-merge-invalid-input.patch` (EGP: bug fix, see the commit)
 - `0010-numprop-zero.patch` (EGP: bug fix, see the commit)
+- `0011-mesh-id-offset.patch` (EGP: bug fix, see the commit)
 
 
 ## mbedtls

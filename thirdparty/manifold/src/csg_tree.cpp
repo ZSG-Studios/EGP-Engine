@@ -398,12 +398,14 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
         // Since the nodes may be copies containing the same meshIDs, it is
         // important to add an offset so that each node instance gets
         // unique meshIDs.
-        const int offset = i * meshIDCounterSnapshot;
+        const int offset = CheckedCast<int>(static_cast<uint64_t>(i) *
+                                            meshIDCounterSnapshot);
         transform(node->pImpl_->meshRelation_.triRef.begin(),
                   node->pImpl_->meshRelation_.triRef.end(),
                   combined.meshRelation_.triRef.begin() + triIndices[i],
                   [offset](TriRef ref) {
-                    ref.meshID += offset;
+                    ref.meshID = CheckedCast<int>(
+                        static_cast<int64_t>(ref.meshID) + offset);
                     return ref;
                   });
       });
