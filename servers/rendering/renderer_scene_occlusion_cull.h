@@ -211,32 +211,32 @@ public:
 		WARN_PRINT_ONCE("Occlusion culling is disabled at build-time.");
 	}
 
-	virtual bool is_occluder(RID p_rid) { return false; }
+	virtual bool is_occluder([[maybe_unused]] RID p_rid) { return false; }
 	virtual RID occluder_allocate() { return RID(); }
-	virtual void occluder_initialize(RID p_occluder) {}
-	virtual void free_occluder(RID p_occluder) { _print_warning(); }
-	virtual void occluder_set_mesh(RID p_occluder, const PackedVector3Array &p_vertices, const PackedInt32Array &p_indices) { _print_warning(); }
+	virtual void occluder_initialize([[maybe_unused]] RID p_occluder) {}
+	virtual void free_occluder([[maybe_unused]] RID p_occluder) { _print_warning(); }
+	virtual void occluder_set_mesh([[maybe_unused]] RID p_occluder, [[maybe_unused]] const PackedVector3Array &p_vertices, [[maybe_unused]] const PackedInt32Array &p_indices) { _print_warning(); }
 
-	virtual void add_scenario(RID p_scenario) {}
-	virtual void remove_scenario(RID p_scenario) {}
-	virtual void scenario_set_instance(RID p_scenario, RID p_instance, RID p_occluder, const Transform3D &p_xform, bool p_enabled) { _print_warning(); }
-	virtual void scenario_remove_instance(RID p_scenario, RID p_instance) { _print_warning(); }
+	virtual void add_scenario([[maybe_unused]] RID p_scenario) {}
+	virtual void remove_scenario([[maybe_unused]] RID p_scenario) {}
+	virtual void scenario_set_instance([[maybe_unused]] RID p_scenario, [[maybe_unused]] RID p_instance, [[maybe_unused]] RID p_occluder, [[maybe_unused]] const Transform3D &p_xform, [[maybe_unused]] bool p_enabled) { _print_warning(); }
+	virtual void scenario_remove_instance([[maybe_unused]] RID p_scenario, [[maybe_unused]] RID p_instance) { _print_warning(); }
 
-	virtual void add_buffer(RID p_buffer) { _print_warning(); }
-	virtual void remove_buffer(RID p_buffer) { _print_warning(); }
-	virtual HZBuffer *buffer_get_ptr(RID p_buffer) {
+	virtual void add_buffer([[maybe_unused]] RID p_buffer) { _print_warning(); }
+	virtual void remove_buffer([[maybe_unused]] RID p_buffer) { _print_warning(); }
+	virtual HZBuffer *buffer_get_ptr([[maybe_unused]] RID p_buffer) {
 		return nullptr;
 	}
-	virtual void buffer_set_scenario(RID p_buffer, RID p_scenario) { _print_warning(); }
-	virtual void buffer_set_size(RID p_buffer, const Vector2i &p_size) { _print_warning(); }
-	virtual void buffer_update(RID p_buffer, const Transform3D &p_cam_transform, const Projection &p_cam_projection, bool p_cam_orthogonal) {}
+	virtual void buffer_set_scenario([[maybe_unused]] RID p_buffer, [[maybe_unused]] RID p_scenario) { _print_warning(); }
+	virtual void buffer_set_size([[maybe_unused]] RID p_buffer, [[maybe_unused]] const Vector2i &p_size) { _print_warning(); }
+	virtual void buffer_update([[maybe_unused]] RID p_buffer, [[maybe_unused]] const Transform3D &p_cam_transform, [[maybe_unused]] const Projection &p_cam_projection, [[maybe_unused]] bool p_cam_orthogonal) {}
 
-	virtual RID buffer_get_debug_texture(RID p_buffer) {
+	virtual RID buffer_get_debug_texture([[maybe_unused]] RID p_buffer) {
 		_print_warning();
 		return RID();
 	}
 
-	virtual void set_build_quality(RSE::ViewportOcclusionCullingBuildQuality p_quality) {}
+	virtual void set_build_quality([[maybe_unused]] RSE::ViewportOcclusionCullingBuildQuality p_quality) {}
 
 	RendererSceneOcclusionCull() {
 		singleton = this;

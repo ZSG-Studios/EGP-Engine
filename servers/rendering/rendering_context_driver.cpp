@@ -203,7 +203,7 @@ String RenderingContextDriver::get_driver_and_device_memory_report() const {
 	return report;
 }
 
-const char *RenderingContextDriver::get_tracked_object_name(uint32_t p_type_index) const {
+const char *RenderingContextDriver::get_tracked_object_name(uint32_t) const {
 	return "Tracking Unsupported by API";
 }
 

@@ -74,7 +74,7 @@ public:
 		ERR_FAIL_NULL(m);
 		m->blend_shape_count = p_blend_shape_count;
 	}
-	virtual bool mesh_needs_instance(RID p_mesh, bool p_has_skeleton) override { return false; }
+	virtual bool mesh_needs_instance([[maybe_unused]] RID p_mesh, [[maybe_unused]] bool p_has_skeleton) override { return false; }
 
 	virtual void mesh_add_surface(RID p_mesh, const RenderingServerTypes::SurfaceData &p_surface) override {
 		DummyMesh *m = mesh_owner.get_or_null(p_mesh);
@@ -117,10 +117,10 @@ public:
 		return m->blend_shape_mode;
 	}
 
-	virtual void mesh_surface_update_vertex_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) override {}
-	virtual void mesh_surface_update_attribute_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) override {}
-	virtual void mesh_surface_update_skin_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) override {}
-	virtual void mesh_surface_update_index_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) override {}
+	virtual void mesh_surface_update_vertex_region([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface, [[maybe_unused]] int p_offset, [[maybe_unused]] const Vector<uint8_t> &p_data) override {}
+	virtual void mesh_surface_update_attribute_region([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface, [[maybe_unused]] int p_offset, [[maybe_unused]] const Vector<uint8_t> &p_data) override {}
+	virtual void mesh_surface_update_skin_region([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface, [[maybe_unused]] int p_offset, [[maybe_unused]] const Vector<uint8_t> &p_data) override {}
+	virtual void mesh_surface_update_index_region([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface, [[maybe_unused]] int p_offset, [[maybe_unused]] const Vector<uint8_t> &p_data) override {}
 
 	virtual void mesh_surface_set_material(RID p_mesh, int p_surface, RID p_material) override {
 		DummyMesh *m = mesh_owner.get_or_null(p_mesh);
@@ -146,10 +146,10 @@ public:
 		return s;
 	}
 
-	virtual RID mesh_surface_get_vertex_buffer_rd_rid(RID p_mesh, int p_surface) const override { return RID(); }
-	virtual RID mesh_surface_get_attribute_buffer_rd_rid(RID p_mesh, int p_surface) const override { return RID(); }
-	virtual RID mesh_surface_get_skin_buffer_rd_rid(RID p_mesh, int p_surface) const override { return RID(); }
-	virtual RID mesh_surface_get_index_buffer_rd_rid(RID p_mesh, int p_surface) const override { return RID(); }
+	virtual RID mesh_surface_get_vertex_buffer_rd_rid([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface) const override { return RID(); }
+	virtual RID mesh_surface_get_attribute_buffer_rd_rid([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface) const override { return RID(); }
+	virtual RID mesh_surface_get_skin_buffer_rd_rid([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface) const override { return RID(); }
+	virtual RID mesh_surface_get_index_buffer_rd_rid([[maybe_unused]] RID p_mesh, [[maybe_unused]] int p_surface) const override { return RID(); }
 
 	virtual int mesh_get_surface_count(RID p_mesh) const override {
 		DummyMesh *m = mesh_owner.get_or_null(p_mesh);
@@ -157,28 +157,28 @@ public:
 		return m->surfaces.size();
 	}
 
-	virtual void mesh_set_custom_aabb(RID p_mesh, const AABB &p_aabb) override {}
-	virtual AABB mesh_get_custom_aabb(RID p_mesh) const override { return AABB(); }
-	virtual AABB mesh_get_aabb(RID p_mesh, RID p_skeleton = RID()) override { return AABB(); }
+	virtual void mesh_set_custom_aabb([[maybe_unused]] RID p_mesh, [[maybe_unused]] const AABB &p_aabb) override {}
+	virtual AABB mesh_get_custom_aabb([[maybe_unused]] RID p_mesh) const override { return AABB(); }
+	virtual AABB mesh_get_aabb([[maybe_unused]] RID p_mesh, [[maybe_unused]] RID p_skeleton = RID()) override { return AABB(); }
 
-	virtual void mesh_set_path(RID p_mesh, const String &p_path) override {}
-	virtual String mesh_get_path(RID p_mesh) const override { return String(); }
+	virtual void mesh_set_path([[maybe_unused]] RID p_mesh, [[maybe_unused]] const String &p_path) override {}
+	virtual String mesh_get_path([[maybe_unused]] RID p_mesh) const override { return String(); }
 
-	virtual void mesh_set_shadow_mesh(RID p_mesh, RID p_shadow_mesh) override {}
+	virtual void mesh_set_shadow_mesh([[maybe_unused]] RID p_mesh, [[maybe_unused]] RID p_shadow_mesh) override {}
 
 	virtual void mesh_surface_remove(RID p_mesh, int p_surface) override;
 	virtual void mesh_clear(RID p_mesh) override;
-	virtual void mesh_debug_usage(List<RenderingServerTypes::MeshInfo> *r_info) override {}
+	virtual void mesh_debug_usage([[maybe_unused]] List<RenderingServerTypes::MeshInfo> *r_info) override {}
 
 	/* MESH INSTANCE */
 
-	virtual RID mesh_instance_create(RID p_base) override { return RID(); }
-	virtual void mesh_instance_free(RID p_rid) override {}
+	virtual RID mesh_instance_create([[maybe_unused]] RID p_base) override { return RID(); }
+	virtual void mesh_instance_free([[maybe_unused]] RID p_rid) override {}
 
-	virtual void mesh_instance_set_skeleton(RID p_mesh_instance, RID p_skeleton) override {}
-	virtual void mesh_instance_set_blend_shape_weight(RID p_mesh_instance, int p_shape, float p_weight) override {}
-	virtual void mesh_instance_check_for_update(RID p_mesh_instance) override {}
-	virtual void mesh_instance_set_canvas_item_transform(RID p_mesh_instance, const Transform2D &p_transform) override {}
+	virtual void mesh_instance_set_skeleton([[maybe_unused]] RID p_mesh_instance, [[maybe_unused]] RID p_skeleton) override {}
+	virtual void mesh_instance_set_blend_shape_weight([[maybe_unused]] RID p_mesh_instance, [[maybe_unused]] int p_shape, [[maybe_unused]] float p_weight) override {}
+	virtual void mesh_instance_check_for_update([[maybe_unused]] RID p_mesh_instance) override {}
+	virtual void mesh_instance_set_canvas_item_transform([[maybe_unused]] RID p_mesh_instance, [[maybe_unused]] const Transform2D &p_transform) override {}
 	virtual void update_mesh_instances() override {}
 
 	/* MULTIMESH API */
@@ -189,53 +189,53 @@ public:
 	virtual void _multimesh_initialize(RID p_rid) override;
 	virtual void _multimesh_free(RID p_rid) override;
 
-	virtual void _multimesh_allocate_data(RID p_multimesh, int p_instances, RSE::MultimeshTransformFormat p_transform_format, bool p_use_colors = false, bool p_use_custom_data = false, bool p_use_indirect = false) override {}
-	virtual int _multimesh_get_instance_count(RID p_multimesh) const override { return 0; }
+	virtual void _multimesh_allocate_data([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_instances, [[maybe_unused]] RSE::MultimeshTransformFormat p_transform_format, [[maybe_unused]] bool p_use_colors = false, [[maybe_unused]] bool p_use_custom_data = false, [[maybe_unused]] bool p_use_indirect = false) override {}
+	virtual int _multimesh_get_instance_count([[maybe_unused]] RID p_multimesh) const override { return 0; }
 
-	virtual void _multimesh_set_mesh(RID p_multimesh, RID p_mesh) override {}
-	virtual void _multimesh_instance_set_transform(RID p_multimesh, int p_index, const Transform3D &p_transform) override {}
-	virtual void _multimesh_instance_set_transform_2d(RID p_multimesh, int p_index, const Transform2D &p_transform) override {}
-	virtual void _multimesh_instance_set_color(RID p_multimesh, int p_index, const Color &p_color) override {}
-	virtual void _multimesh_instance_set_custom_data(RID p_multimesh, int p_index, const Color &p_color) override {}
+	virtual void _multimesh_set_mesh([[maybe_unused]] RID p_multimesh, [[maybe_unused]] RID p_mesh) override {}
+	virtual void _multimesh_instance_set_transform([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index, [[maybe_unused]] const Transform3D &p_transform) override {}
+	virtual void _multimesh_instance_set_transform_2d([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index, [[maybe_unused]] const Transform2D &p_transform) override {}
+	virtual void _multimesh_instance_set_color([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index, [[maybe_unused]] const Color &p_color) override {}
+	virtual void _multimesh_instance_set_custom_data([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index, [[maybe_unused]] const Color &p_color) override {}
 
-	virtual void _multimesh_set_custom_aabb(RID p_multimesh, const AABB &p_aabb) override {}
-	virtual AABB _multimesh_get_custom_aabb(RID p_multimesh) const override { return AABB(); }
+	virtual void _multimesh_set_custom_aabb([[maybe_unused]] RID p_multimesh, [[maybe_unused]] const AABB &p_aabb) override {}
+	virtual AABB _multimesh_get_custom_aabb([[maybe_unused]] RID p_multimesh) const override { return AABB(); }
 
-	virtual RID _multimesh_get_mesh(RID p_multimesh) const override { return RID(); }
-	virtual AABB _multimesh_get_aabb(RID p_multimesh) override { return AABB(); }
+	virtual RID _multimesh_get_mesh([[maybe_unused]] RID p_multimesh) const override { return RID(); }
+	virtual AABB _multimesh_get_aabb([[maybe_unused]] RID p_multimesh) override { return AABB(); }
 
-	virtual Transform3D _multimesh_instance_get_transform(RID p_multimesh, int p_index) const override { return Transform3D(); }
-	virtual Transform2D _multimesh_instance_get_transform_2d(RID p_multimesh, int p_index) const override { return Transform2D(); }
-	virtual Color _multimesh_instance_get_color(RID p_multimesh, int p_index) const override { return Color(); }
-	virtual Color _multimesh_instance_get_custom_data(RID p_multimesh, int p_index) const override { return Color(); }
+	virtual Transform3D _multimesh_instance_get_transform([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index) const override { return Transform3D(); }
+	virtual Transform2D _multimesh_instance_get_transform_2d([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index) const override { return Transform2D(); }
+	virtual Color _multimesh_instance_get_color([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index) const override { return Color(); }
+	virtual Color _multimesh_instance_get_custom_data([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_index) const override { return Color(); }
 	virtual void _multimesh_set_buffer(RID p_multimesh, const Vector<float> &p_buffer) override;
-	virtual RID _multimesh_get_command_buffer_rd_rid(RID p_multimesh) const override { return RID(); }
-	virtual RID _multimesh_get_buffer_rd_rid(RID p_multimesh) const override { return RID(); }
+	virtual RID _multimesh_get_command_buffer_rd_rid([[maybe_unused]] RID p_multimesh) const override { return RID(); }
+	virtual RID _multimesh_get_buffer_rd_rid([[maybe_unused]] RID p_multimesh) const override { return RID(); }
 	virtual Vector<float> _multimesh_get_buffer(RID p_multimesh) const override;
 
-	virtual void _multimesh_set_visible_instances(RID p_multimesh, int p_visible) override {}
-	virtual int _multimesh_get_visible_instances(RID p_multimesh) const override { return 0; }
+	virtual void _multimesh_set_visible_instances([[maybe_unused]] RID p_multimesh, [[maybe_unused]] int p_visible) override {}
+	virtual int _multimesh_get_visible_instances([[maybe_unused]] RID p_multimesh) const override { return 0; }
 
-	MultiMeshInterpolator *_multimesh_get_interpolator(RID p_multimesh) const override { return nullptr; }
+	MultiMeshInterpolator *_multimesh_get_interpolator([[maybe_unused]] RID p_multimesh) const override { return nullptr; }
 
 	/* SKELETON API */
 
 	virtual RID skeleton_allocate() override { return RID(); }
-	virtual void skeleton_initialize(RID p_rid) override {}
-	virtual void skeleton_free(RID p_rid) override {}
-	virtual void skeleton_allocate_data(RID p_skeleton, int p_bones, bool p_2d_skeleton = false) override {}
-	virtual void skeleton_set_base_transform_2d(RID p_skeleton, const Transform2D &p_base_transform) override {}
-	virtual int skeleton_get_bone_count(RID p_skeleton) const override { return 0; }
-	virtual void skeleton_bone_set_transform(RID p_skeleton, int p_bone, const Transform3D &p_transform) override {}
-	virtual Transform3D skeleton_bone_get_transform(RID p_skeleton, int p_bone) const override { return Transform3D(); }
-	virtual void skeleton_bone_set_transform_2d(RID p_skeleton, int p_bone, const Transform2D &p_transform) override {}
-	virtual Transform2D skeleton_bone_get_transform_2d(RID p_skeleton, int p_bone) const override { return Transform2D(); }
+	virtual void skeleton_initialize([[maybe_unused]] RID p_rid) override {}
+	virtual void skeleton_free([[maybe_unused]] RID p_rid) override {}
+	virtual void skeleton_allocate_data([[maybe_unused]] RID p_skeleton, [[maybe_unused]] int p_bones, [[maybe_unused]] bool p_2d_skeleton = false) override {}
+	virtual void skeleton_set_base_transform_2d([[maybe_unused]] RID p_skeleton, [[maybe_unused]] const Transform2D &p_base_transform) override {}
+	virtual int skeleton_get_bone_count([[maybe_unused]] RID p_skeleton) const override { return 0; }
+	virtual void skeleton_bone_set_transform([[maybe_unused]] RID p_skeleton, [[maybe_unused]] int p_bone, [[maybe_unused]] const Transform3D &p_transform) override {}
+	virtual Transform3D skeleton_bone_get_transform([[maybe_unused]] RID p_skeleton, [[maybe_unused]] int p_bone) const override { return Transform3D(); }
+	virtual void skeleton_bone_set_transform_2d([[maybe_unused]] RID p_skeleton, [[maybe_unused]] int p_bone, [[maybe_unused]] const Transform2D &p_transform) override {}
+	virtual Transform2D skeleton_bone_get_transform_2d([[maybe_unused]] RID p_skeleton, [[maybe_unused]] int p_bone) const override { return Transform2D(); }
 
-	virtual void skeleton_update_dependency(RID p_base, DependencyTracker *p_instance) override {}
+	virtual void skeleton_update_dependency([[maybe_unused]] RID p_base, [[maybe_unused]] DependencyTracker *p_instance) override {}
 
 	/* OCCLUDER */
 
-	void occluder_set_mesh(RID p_occluder, const PackedVector3Array &p_vertices, const PackedInt32Array &p_indices) {}
+	void occluder_set_mesh([[maybe_unused]] RID p_occluder, [[maybe_unused]] const PackedVector3Array &p_vertices, [[maybe_unused]] const PackedInt32Array &p_indices) {}
 };
 
 } // namespace RendererDummy

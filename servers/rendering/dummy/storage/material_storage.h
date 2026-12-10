@@ -74,17 +74,17 @@ public:
 	virtual void global_shader_parameter_remove(const StringName &p_name) override;
 	virtual Vector<StringName> global_shader_parameter_get_list() const override;
 
-	virtual void global_shader_parameter_set(const StringName &p_name, const Variant &p_value) override {}
-	virtual void global_shader_parameter_set_override(const StringName &p_name, const Variant &p_value) override {}
-	virtual Variant global_shader_parameter_get(const StringName &p_name) const override { return Variant(); }
+	virtual void global_shader_parameter_set([[maybe_unused]] const StringName &p_name, [[maybe_unused]] const Variant &p_value) override {}
+	virtual void global_shader_parameter_set_override([[maybe_unused]] const StringName &p_name, [[maybe_unused]] const Variant &p_value) override {}
+	virtual Variant global_shader_parameter_get([[maybe_unused]] const StringName &p_name) const override { return Variant(); }
 	virtual RSE::GlobalShaderParameterType global_shader_parameter_get_type(const StringName &p_name) const override;
 
 	virtual void global_shader_parameters_load_settings(bool p_load_textures = true) override;
 	virtual void global_shader_parameters_clear() override {}
 
-	virtual int32_t global_shader_parameters_instance_allocate(RID p_instance) override { return 0; }
-	virtual void global_shader_parameters_instance_free(RID p_instance) override {}
-	virtual void global_shader_parameters_instance_update(RID p_instance, int p_index, const Variant &p_value, int p_flags_count = 0) override {}
+	virtual int32_t global_shader_parameters_instance_allocate([[maybe_unused]] RID p_instance) override { return 0; }
+	virtual void global_shader_parameters_instance_free([[maybe_unused]] RID p_instance) override {}
+	virtual void global_shader_parameters_instance_update([[maybe_unused]] RID p_instance, [[maybe_unused]] int p_index, [[maybe_unused]] const Variant &p_value, [[maybe_unused]] int p_flags_count = 0) override {}
 
 	/* SHADER API */
 
@@ -95,16 +95,16 @@ public:
 	virtual void shader_free(RID p_rid) override;
 
 	virtual void shader_set_code(RID p_shader, const String &p_code) override;
-	virtual void shader_set_path_hint(RID p_shader, const String &p_code) override {}
+	virtual void shader_set_path_hint([[maybe_unused]] RID p_shader, [[maybe_unused]] const String &p_code) override {}
 
-	virtual String shader_get_code(RID p_shader) const override { return ""; }
+	virtual String shader_get_code([[maybe_unused]] RID p_shader) const override { return ""; }
 	virtual void get_shader_parameter_list(RID p_shader, List<PropertyInfo> *p_param_list) const override;
 
-	virtual void shader_set_default_texture_parameter(RID p_shader, const StringName &p_name, RID p_texture, int p_index) override {}
-	virtual RID shader_get_default_texture_parameter(RID p_shader, const StringName &p_name, int p_index) const override { return RID(); }
-	virtual Variant shader_get_parameter_default(RID p_material, const StringName &p_param) const override { return Variant(); }
+	virtual void shader_set_default_texture_parameter([[maybe_unused]] RID p_shader, [[maybe_unused]] const StringName &p_name, [[maybe_unused]] RID p_texture, [[maybe_unused]] int p_index) override {}
+	virtual RID shader_get_default_texture_parameter([[maybe_unused]] RID p_shader, [[maybe_unused]] const StringName &p_name, [[maybe_unused]] int p_index) const override { return RID(); }
+	virtual Variant shader_get_parameter_default([[maybe_unused]] RID p_material, [[maybe_unused]] const StringName &p_param) const override { return Variant(); }
 
-	virtual RenderingServerTypes::ShaderNativeSourceCode shader_get_native_source_code(RID p_shader) const override { return RenderingServerTypes::ShaderNativeSourceCode(); }
+	virtual RenderingServerTypes::ShaderNativeSourceCode shader_get_native_source_code([[maybe_unused]] RID p_shader) const override { return RenderingServerTypes::ShaderNativeSourceCode(); }
 	virtual void shader_embedded_set_lock() override {}
 	virtual const HashSet<RID> &shader_embedded_set_get() const override { return dummy_embedded_set; }
 	virtual void shader_embedded_set_unlock() override {}
@@ -117,20 +117,20 @@ public:
 	virtual void material_initialize(RID p_rid) override;
 	virtual void material_free(RID p_rid) override;
 
-	virtual void material_set_render_priority(RID p_material, int priority) override {}
+	virtual void material_set_render_priority([[maybe_unused]] RID p_material, [[maybe_unused]] int priority) override {}
 	virtual void material_set_shader(RID p_shader_material, RID p_shader) override;
 
-	virtual void material_set_param(RID p_material, const StringName &p_param, const Variant &p_value) override {}
-	virtual Variant material_get_param(RID p_material, const StringName &p_param) const override { return Variant(); }
+	virtual void material_set_param([[maybe_unused]] RID p_material, [[maybe_unused]] const StringName &p_param, [[maybe_unused]] const Variant &p_value) override {}
+	virtual Variant material_get_param([[maybe_unused]] RID p_material, [[maybe_unused]] const StringName &p_param) const override { return Variant(); }
 
 	virtual void material_set_next_pass(RID p_material, RID p_next_material) override;
 
-	virtual bool material_is_animated(RID p_material) override { return false; }
-	virtual bool material_casts_shadows(RID p_material) override { return false; }
-	virtual RSE::CullMode material_get_cull_mode(RID p_material) const override { return RSE::CULL_MODE_DISABLED; }
+	virtual bool material_is_animated([[maybe_unused]] RID p_material) override { return false; }
+	virtual bool material_casts_shadows([[maybe_unused]] RID p_material) override { return false; }
+	virtual RSE::CullMode material_get_cull_mode([[maybe_unused]] RID p_material) const override { return RSE::CULL_MODE_DISABLED; }
 
 	virtual void material_get_instance_shader_parameters(RID p_material, List<InstanceShaderParam> *r_parameters) override;
-	virtual void material_update_dependency(RID p_material, DependencyTracker *p_instance) override {}
+	virtual void material_update_dependency([[maybe_unused]] RID p_material, [[maybe_unused]] DependencyTracker *p_instance) override {}
 };
 
 } // namespace RendererDummy

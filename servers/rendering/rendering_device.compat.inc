@@ -38,23 +38,23 @@ RID RenderingDevice::_shader_create_from_bytecode_bind_compat_79606(const Vector
 	return shader_create_from_bytecode(p_shader_binary, RID());
 }
 
-void RenderingDevice::_draw_list_end_bind_compat_81356(BitField<BarrierMask> p_post_barrier) {
+void RenderingDevice::_draw_list_end_bind_compat_81356([[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	draw_list_end();
 }
 
-void RenderingDevice::_compute_list_end_bind_compat_81356(BitField<BarrierMask> p_post_barrier) {
+void RenderingDevice::_compute_list_end_bind_compat_81356([[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	compute_list_end();
 }
 
-void RenderingDevice::_barrier_bind_compat_81356(BitField<BarrierMask> p_from, BitField<BarrierMask> p_to) {
+void RenderingDevice::_barrier_bind_compat_81356([[maybe_unused]] BitField<BarrierMask> p_from, [[maybe_unused]] BitField<BarrierMask> p_to) {
 	// Does nothing.
 }
 
-void RenderingDevice::_draw_list_end_bind_compat_84976(BitField<BarrierMask> p_post_barrier) {
+void RenderingDevice::_draw_list_end_bind_compat_84976([[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	draw_list_end();
 }
 
-void RenderingDevice::_compute_list_end_bind_compat_84976(BitField<BarrierMask> p_post_barrier) {
+void RenderingDevice::_compute_list_end_bind_compat_84976([[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	compute_list_end();
 }
 
@@ -89,7 +89,7 @@ RenderingDevice::FinalAction RenderingDevice::_convert_final_action_84976(FinalA
 	}
 }
 
-RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_84976(RID p_framebuffer, InitialAction p_initial_color_action, FinalAction p_final_color_action, InitialAction p_initial_depth_action, FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, const TypedArray<RID> &p_storage_textures) {
+RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_84976(RID p_framebuffer, InitialAction p_initial_color_action, FinalAction p_final_color_action, InitialAction p_initial_depth_action, FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, [[maybe_unused]] const TypedArray<RID> &p_storage_textures) {
 	return _draw_list_begin_bind_compat_98670(p_framebuffer, _convert_initial_action_84976(p_initial_color_action), _convert_final_action_84976(p_final_color_action), _convert_initial_action_84976(p_initial_depth_action), _convert_final_action_84976(p_final_depth_action), p_clear_color_values, p_clear_depth, p_clear_stencil, p_region, RDD::BreadcrumbMarker::NONE);
 }
 
@@ -97,7 +97,7 @@ RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_90993(
 	return _draw_list_begin_bind_compat_98670(p_framebuffer, p_initial_color_action, p_final_color_action, p_initial_depth_action, p_final_depth_action, p_clear_color_values, p_clear_depth, p_clear_stencil, p_region, RDD::BreadcrumbMarker::NONE);
 }
 
-RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_98670(RID p_framebuffer, InitialAction p_initial_color_action, FinalAction p_final_color_action, InitialAction p_initial_depth_action, FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, uint32_t p_breadcrumb) {
+RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_98670(RID p_framebuffer, InitialAction p_initial_color_action, [[maybe_unused]] FinalAction p_final_color_action, InitialAction p_initial_depth_action, [[maybe_unused]] FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, uint32_t p_breadcrumb) {
 	// Deduce flags from initial and final actions.
 	BitField<DrawFlags> draw_flags = RD::DRAW_DEFAULT_ALL;
 	if (p_initial_color_action == RD::INITIAL_ACTION_CLEAR) {
@@ -115,31 +115,31 @@ RenderingDevice::DrawListID RenderingDevice::_draw_list_begin_bind_compat_98670(
 	return draw_list_begin(p_framebuffer, draw_flags, p_clear_color_values, p_clear_depth, p_clear_stencil, p_region, p_breadcrumb);
 }
 
-RenderingDevice::ComputeListID RenderingDevice::_compute_list_begin_bind_compat_84976(bool p_allow_draw_overlap) {
+RenderingDevice::ComputeListID RenderingDevice::_compute_list_begin_bind_compat_84976([[maybe_unused]] bool p_allow_draw_overlap) {
 	return compute_list_begin();
 }
 
-Error RenderingDevice::_buffer_update_bind_compat_84976(RID p_buffer, uint32_t p_offset, uint32_t p_size, const Vector<uint8_t> &p_data, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_buffer_update_bind_compat_84976(RID p_buffer, uint32_t p_offset, uint32_t p_size, const Vector<uint8_t> &p_data, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return _buffer_update_bind(p_buffer, p_offset, p_size, p_data);
 }
 
-Error RenderingDevice::_buffer_clear_bind_compat_84976(RID p_buffer, uint32_t p_offset, uint32_t p_size, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_buffer_clear_bind_compat_84976(RID p_buffer, uint32_t p_offset, uint32_t p_size, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return buffer_clear(p_buffer, p_offset, p_size);
 }
 
-Error RenderingDevice::_texture_update_bind_compat_84976(RID p_texture, uint32_t p_layer, const Vector<uint8_t> &p_data, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_texture_update_bind_compat_84976(RID p_texture, uint32_t p_layer, const Vector<uint8_t> &p_data, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return texture_update(p_texture, p_layer, p_data);
 }
 
-Error RenderingDevice::_texture_copy_bind_compat_84976(RID p_from_texture, RID p_to_texture, const Vector3 &p_from, const Vector3 &p_to, const Vector3 &p_size, uint32_t p_src_mipmap, uint32_t p_dst_mipmap, uint32_t p_src_layer, uint32_t p_dst_layer, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_texture_copy_bind_compat_84976(RID p_from_texture, RID p_to_texture, const Vector3 &p_from, const Vector3 &p_to, const Vector3 &p_size, uint32_t p_src_mipmap, uint32_t p_dst_mipmap, uint32_t p_src_layer, uint32_t p_dst_layer, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return texture_copy(p_from_texture, p_to_texture, p_from, p_to, p_size, p_src_mipmap, p_dst_mipmap, p_src_layer, p_dst_layer);
 }
 
-Error RenderingDevice::_texture_clear_bind_compat_84976(RID p_texture, const Color &p_color, uint32_t p_base_mipmap, uint32_t p_mipmaps, uint32_t p_base_layer, uint32_t p_layers, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_texture_clear_bind_compat_84976(RID p_texture, const Color &p_color, uint32_t p_base_mipmap, uint32_t p_mipmaps, uint32_t p_base_layer, uint32_t p_layers, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return texture_clear(p_texture, p_color, p_base_mipmap, p_mipmaps, p_base_layer, p_layers);
 }
 
-Error RenderingDevice::_texture_resolve_multisample_bind_compat_84976(RID p_from_texture, RID p_to_texture, BitField<BarrierMask> p_post_barrier) {
+Error RenderingDevice::_texture_resolve_multisample_bind_compat_84976(RID p_from_texture, RID p_to_texture, [[maybe_unused]] BitField<BarrierMask> p_post_barrier) {
 	return texture_resolve_multisample(p_from_texture, p_to_texture);
 }
 

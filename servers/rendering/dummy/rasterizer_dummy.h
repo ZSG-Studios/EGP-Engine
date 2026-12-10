@@ -79,7 +79,7 @@ public:
 	RendererTextureStorage *get_texture_storage() override;
 	RendererUtilities *get_utilities() override;
 
-	void set_boot_image_with_stretch(const Ref<Image> &p_image, const Color &p_color, RSE::SplashStretchMode p_stretch_mode, bool p_use_filter = true) override {}
+	void set_boot_image_with_stretch([[maybe_unused]] const Ref<Image> &p_image, [[maybe_unused]] const Color &p_color, [[maybe_unused]] RSE::SplashStretchMode p_stretch_mode, [[maybe_unused]] bool p_use_filter = true) override {}
 
 	void initialize() override {}
 	void begin_frame(double frame_step) override {
@@ -88,10 +88,10 @@ public:
 		time += frame_step;
 	}
 
-	void blit_render_targets_to_screen(int p_screen, const RenderingServerTypes::BlitToScreen *p_render_targets, int p_amount) override {}
+	void blit_render_targets_to_screen([[maybe_unused]] int p_screen, [[maybe_unused]] const RenderingServerTypes::BlitToScreen *p_render_targets, [[maybe_unused]] int p_amount) override {}
 
 	bool is_opengl() override { return false; }
-	void gl_end_frame(bool p_swap_buffers) override {}
+	void gl_end_frame([[maybe_unused]] bool p_swap_buffers) override {}
 
 	void end_frame(bool p_present) override;
 

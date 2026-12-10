@@ -75,39 +75,39 @@ const Span<uint32_t> RenderingShaderContainer::ReflectShaderStage::spirv() const
 	return _spirv_data.span().reinterpret<uint32_t>();
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_header_extra_data(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_header_extra_data(const uint8_t *) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_reflection_extra_data(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_reflection_extra_data(const uint8_t *) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_reflection_binding_uniform_extra_data_start(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_reflection_binding_uniform_extra_data_start(const uint8_t *) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_reflection_binding_uniform_extra_data(const uint8_t *p_bytes, uint32_t p_index) {
+uint32_t RenderingShaderContainer::_from_bytes_reflection_binding_uniform_extra_data(const uint8_t *, uint32_t) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_reflection_specialization_extra_data_start(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_reflection_specialization_extra_data_start(const uint8_t *) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_reflection_specialization_extra_data(const uint8_t *p_bytes, uint32_t p_index) {
+uint32_t RenderingShaderContainer::_from_bytes_reflection_specialization_extra_data(const uint8_t *, uint32_t) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_shader_extra_data_start(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_shader_extra_data_start(const uint8_t *) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_shader_extra_data(const uint8_t *p_bytes, uint32_t p_index) {
+uint32_t RenderingShaderContainer::_from_bytes_shader_extra_data(const uint8_t *, uint32_t) {
 	return 0;
 }
 
-uint32_t RenderingShaderContainer::_from_bytes_footer_extra_data(const uint8_t *p_bytes) {
+uint32_t RenderingShaderContainer::_from_bytes_footer_extra_data(const uint8_t *) {
 	return 0;
 }
 
@@ -135,7 +135,7 @@ uint32_t RenderingShaderContainer::_to_bytes_footer_extra_data(uint8_t *) const 
 	return 0;
 }
 
-void RenderingShaderContainer::_set_from_shader_reflection_post(const ReflectShader &p_shader) {
+void RenderingShaderContainer::_set_from_shader_reflection_post(const ReflectShader &) {
 	// Do nothing.
 }
 

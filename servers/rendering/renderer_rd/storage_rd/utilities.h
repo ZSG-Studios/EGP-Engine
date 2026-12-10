@@ -102,7 +102,7 @@ public:
 	/* MISC */
 
 	virtual void update_dirty_resources() override;
-	virtual void set_debug_generate_wireframes(bool p_generate) override {}
+	virtual void set_debug_generate_wireframes([[maybe_unused]] bool p_generate) override {}
 
 	virtual bool has_os_feature(const String &p_feature) const override;
 

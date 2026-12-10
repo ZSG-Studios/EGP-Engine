@@ -184,7 +184,7 @@ static FfxErrorCode create_backend_context_rd(FfxFsr2Interface *p_backend_interf
 	return FFX_OK;
 }
 
-static FfxErrorCode get_device_capabilities_rd(FfxFsr2Interface *p_backend_interface, FfxDeviceCapabilities *p_out_device_capabilities, FfxDevice p_device) {
+static FfxErrorCode get_device_capabilities_rd(FfxFsr2Interface *, FfxDeviceCapabilities *p_out_device_capabilities, FfxDevice p_device) {
 	FSR2Effect::Device &effect_device = *reinterpret_cast<FSR2Effect::Device *>(p_device);
 
 	*p_out_device_capabilities = effect_device.capabilities;
@@ -340,7 +340,7 @@ static FfxErrorCode create_pipeline_rd(FfxFsr2Interface *p_backend_interface, Ff
 	return FFX_OK;
 }
 
-static FfxErrorCode destroy_pipeline_rd(FfxFsr2Interface *p_backend_interface, FfxPipelineState *p_pipeline) {
+static FfxErrorCode destroy_pipeline_rd(FfxFsr2Interface *, FfxPipelineState *) {
 	// We don't want to destroy pipelines when the FSR2 API deems it necessary as it'll do so whenever the context is destroyed.
 
 	return FFX_OK;
@@ -455,7 +455,7 @@ static FfxErrorCode execute_gpu_job_compute_rd(FSR2Context::Scratch &p_scratch, 
 	return FFX_OK;
 }
 
-static FfxErrorCode execute_gpu_jobs_rd(FfxFsr2Interface *p_backend_interface, FfxCommandList p_command_list) {
+static FfxErrorCode execute_gpu_jobs_rd(FfxFsr2Interface *p_backend_interface, FfxCommandList) {
 	ERR_FAIL_NULL_V(p_backend_interface, FFX_ERROR_INVALID_ARGUMENT);
 
 	FSR2Context::Scratch &scratch = *reinterpret_cast<FSR2Context::Scratch *>(p_backend_interface->scratchBuffer);

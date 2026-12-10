@@ -34,28 +34,28 @@
 
 class RasterizerCanvasDummy : public RendererCanvasRender {
 public:
-	PolygonID request_polygon(const Vector<int> &p_indices, const Vector<Point2> &p_points, const Vector<Color> &p_colors, const Vector<Point2> &p_uvs = Vector<Point2>(), const Vector<int> &p_bones = Vector<int>(), const Vector<float> &p_weights = Vector<float>(), int p_count = -1) override { return 0; }
-	void free_polygon(PolygonID p_polygon) override {}
+	PolygonID request_polygon([[maybe_unused]] const Vector<int> &p_indices, [[maybe_unused]] const Vector<Point2> &p_points, [[maybe_unused]] const Vector<Color> &p_colors, [[maybe_unused]] const Vector<Point2> &p_uvs = Vector<Point2>(), [[maybe_unused]] const Vector<int> &p_bones = Vector<int>(), [[maybe_unused]] const Vector<float> &p_weights = Vector<float>(), [[maybe_unused]] int p_count = -1) override { return 0; }
+	void free_polygon([[maybe_unused]] PolygonID p_polygon) override {}
 
-	void canvas_render_items(RID p_to_render_target, Item *p_item_list, const Color &p_modulate, Light *p_light_list, Light *p_directional_list, const Transform2D &p_canvas_transform, RSE::CanvasItemTextureFilter p_default_filter, RSE::CanvasItemTextureRepeat p_default_repeat, bool p_snap_2d_vertices_to_pixel, bool &r_sdf_used, RenderingServerTypes::RenderInfo *r_render_info = nullptr) override {}
+	void canvas_render_items([[maybe_unused]] RID p_to_render_target, [[maybe_unused]] Item *p_item_list, [[maybe_unused]] const Color &p_modulate, [[maybe_unused]] Light *p_light_list, [[maybe_unused]] Light *p_directional_list, [[maybe_unused]] const Transform2D &p_canvas_transform, [[maybe_unused]] RSE::CanvasItemTextureFilter p_default_filter, [[maybe_unused]] RSE::CanvasItemTextureRepeat p_default_repeat, [[maybe_unused]] bool p_snap_2d_vertices_to_pixel, [[maybe_unused]] bool &r_sdf_used, [[maybe_unused]] RenderingServerTypes::RenderInfo *r_render_info = nullptr) override {}
 
 	RID light_create() override { return RID(); }
-	void light_set_texture(RID p_rid, RID p_texture) override {}
-	void light_set_use_shadow(RID p_rid, bool p_enable) override {}
-	void light_update_shadow(RID p_rid, int p_shadow_index, const Transform2D &p_light_xform, int p_light_mask, float p_near, float p_far, LightOccluderInstance *p_occluders, const Rect2 &p_light_rect) override {}
-	void light_update_directional_shadow(RID p_rid, int p_shadow_index, const Transform2D &p_light_xform, int p_light_mask, float p_cull_distance, const Rect2 &p_clip_rect, LightOccluderInstance *p_occluders) override {}
+	void light_set_texture([[maybe_unused]] RID p_rid, [[maybe_unused]] RID p_texture) override {}
+	void light_set_use_shadow([[maybe_unused]] RID p_rid, [[maybe_unused]] bool p_enable) override {}
+	void light_update_shadow([[maybe_unused]] RID p_rid, [[maybe_unused]] int p_shadow_index, [[maybe_unused]] const Transform2D &p_light_xform, [[maybe_unused]] int p_light_mask, [[maybe_unused]] float p_near, [[maybe_unused]] float p_far, [[maybe_unused]] LightOccluderInstance *p_occluders, [[maybe_unused]] const Rect2 &p_light_rect) override {}
+	void light_update_directional_shadow([[maybe_unused]] RID p_rid, [[maybe_unused]] int p_shadow_index, [[maybe_unused]] const Transform2D &p_light_xform, [[maybe_unused]] int p_light_mask, [[maybe_unused]] float p_cull_distance, [[maybe_unused]] const Rect2 &p_clip_rect, [[maybe_unused]] LightOccluderInstance *p_occluders) override {}
 
-	void render_sdf(RID p_render_target, LightOccluderInstance *p_occluders) override {}
+	void render_sdf([[maybe_unused]] RID p_render_target, [[maybe_unused]] LightOccluderInstance *p_occluders) override {}
 	RID occluder_polygon_create() override { return RID(); }
-	void occluder_polygon_set_shape(RID p_occluder, const Vector<Vector2> &p_points, bool p_closed) override {}
-	void occluder_polygon_set_cull_mode(RID p_occluder, RSE::CanvasOccluderPolygonCullMode p_mode) override {}
-	void set_shadow_texture_size(int p_size) override {}
+	void occluder_polygon_set_shape([[maybe_unused]] RID p_occluder, [[maybe_unused]] const Vector<Vector2> &p_points, [[maybe_unused]] bool p_closed) override {}
+	void occluder_polygon_set_cull_mode([[maybe_unused]] RID p_occluder, [[maybe_unused]] RSE::CanvasOccluderPolygonCullMode p_mode) override {}
+	void set_shadow_texture_size([[maybe_unused]] int p_size) override {}
 
-	bool free(RID p_rid) override { return true; }
+	bool free([[maybe_unused]] RID p_rid) override { return true; }
 	void update() override {}
 
-	virtual void set_debug_redraw(bool p_enabled, double p_time, const Color &p_color) override {}
-	virtual uint32_t get_pipeline_compilations(RSE::PipelineSource p_source) override { return 0; }
+	virtual void set_debug_redraw([[maybe_unused]] bool p_enabled, [[maybe_unused]] double p_time, [[maybe_unused]] const Color &p_color) override {}
+	virtual uint32_t get_pipeline_compilations([[maybe_unused]] RSE::PipelineSource p_source) override { return 0; }
 
 	RasterizerCanvasDummy() {}
 	~RasterizerCanvasDummy() {}

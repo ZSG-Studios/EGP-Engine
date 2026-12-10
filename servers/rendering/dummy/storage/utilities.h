@@ -56,29 +56,29 @@ public:
 	/* VISIBILITY NOTIFIER */
 
 	virtual RID visibility_notifier_allocate() override { return RID(); }
-	virtual void visibility_notifier_initialize(RID p_notifier) override {}
-	virtual void visibility_notifier_free(RID p_notifier) override {}
+	virtual void visibility_notifier_initialize([[maybe_unused]] RID p_notifier) override {}
+	virtual void visibility_notifier_free([[maybe_unused]] RID p_notifier) override {}
 
-	virtual void visibility_notifier_set_aabb(RID p_notifier, const AABB &p_aabb) override {}
-	virtual void visibility_notifier_set_callbacks(RID p_notifier, const Callable &p_enter_callbable, const Callable &p_exit_callable) override {}
+	virtual void visibility_notifier_set_aabb([[maybe_unused]] RID p_notifier, [[maybe_unused]] const AABB &p_aabb) override {}
+	virtual void visibility_notifier_set_callbacks([[maybe_unused]] RID p_notifier, [[maybe_unused]] const Callable &p_enter_callbable, [[maybe_unused]] const Callable &p_exit_callable) override {}
 
-	virtual AABB visibility_notifier_get_aabb(RID p_notifier) const override { return AABB(); }
-	virtual void visibility_notifier_call(RID p_notifier, bool p_enter, bool p_deferred) override {}
+	virtual AABB visibility_notifier_get_aabb([[maybe_unused]] RID p_notifier) const override { return AABB(); }
+	virtual void visibility_notifier_call([[maybe_unused]] RID p_notifier, [[maybe_unused]] bool p_enter, [[maybe_unused]] bool p_deferred) override {}
 
 	/* TIMING */
 
 	virtual void capture_timestamps_begin() override {}
-	virtual void capture_timestamp(const String &p_name) override {}
+	virtual void capture_timestamp([[maybe_unused]] const String &p_name) override {}
 	virtual uint32_t get_captured_timestamps_count() const override { return 0; }
 	virtual uint64_t get_captured_timestamps_frame() const override { return 0; }
-	virtual uint64_t get_captured_timestamp_gpu_time(uint32_t p_index) const override { return 0; }
-	virtual uint64_t get_captured_timestamp_cpu_time(uint32_t p_index) const override { return 0; }
-	virtual String get_captured_timestamp_name(uint32_t p_index) const override { return String(); }
+	virtual uint64_t get_captured_timestamp_gpu_time([[maybe_unused]] uint32_t p_index) const override { return 0; }
+	virtual uint64_t get_captured_timestamp_cpu_time([[maybe_unused]] uint32_t p_index) const override { return 0; }
+	virtual String get_captured_timestamp_name([[maybe_unused]] uint32_t p_index) const override { return String(); }
 
 	/* MISC */
 
 	virtual void update_dirty_resources() override {}
-	virtual void set_debug_generate_wireframes(bool p_generate) override {}
+	virtual void set_debug_generate_wireframes([[maybe_unused]] bool p_generate) override {}
 
 	virtual bool has_os_feature(const String &p_feature) const override {
 		return p_feature == "rgtc" || p_feature == "bptc" || p_feature == "s3tc" || p_feature == "etc2";
@@ -86,7 +86,7 @@ public:
 
 	virtual void update_memory_info() override {}
 
-	virtual uint64_t get_rendering_info(RSE::RenderingInfo p_info) override { return 0; }
+	virtual uint64_t get_rendering_info([[maybe_unused]] RSE::RenderingInfo p_info) override { return 0; }
 	virtual String get_video_adapter_name() const override { return String(); }
 	virtual String get_video_adapter_vendor() const override { return String(); }
 	virtual RenderingDeviceEnums::DeviceType get_video_adapter_type() const override { return RenderingDeviceEnums::DeviceType::DEVICE_TYPE_OTHER; }

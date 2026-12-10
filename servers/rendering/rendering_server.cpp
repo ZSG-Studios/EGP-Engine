@@ -1996,7 +1996,7 @@ static RenderingServerTypes::SurfaceData _dict_to_surf(const Dictionary &p_dicti
 
 	return sd;
 }
-RID RenderingServer::_mesh_create_from_surfaces(const TypedArray<Dictionary> &p_surfaces, int p_blend_shape_count) {
+RID RenderingServer::_mesh_create_from_surfaces(const TypedArray<Dictionary> &p_surfaces, int) {
 	Vector<RenderingServerTypes::SurfaceData> surfaces;
 	for (int i = 0; i < p_surfaces.size(); i++) {
 		surfaces.push_back(_dict_to_surf(p_surfaces[i]));

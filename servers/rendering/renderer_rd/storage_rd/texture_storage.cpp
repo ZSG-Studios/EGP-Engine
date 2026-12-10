@@ -1296,7 +1296,7 @@ void TextureStorage::texture_3d_initialize(RID p_texture, Image::Format p_format
 	texture_owner.initialize_rid(p_texture, texture);
 }
 
-void TextureStorage::texture_external_initialize(RID p_texture, int p_width, int p_height, uint64_t p_external_buffer) {
+void TextureStorage::texture_external_initialize(RID, int, int, uint64_t) {
 }
 
 void TextureStorage::texture_proxy_initialize(RID p_texture, RID p_base) {
@@ -1629,7 +1629,7 @@ RID TextureStorage::texture_create_from_native_handle(RSE::TextureType p_type, I
 	return texture;
 }
 
-void TextureStorage::_texture_2d_update(RID p_texture, const Ref<Image> &p_image, int p_layer, bool p_immediate) {
+void TextureStorage::_texture_2d_update(RID p_texture, const Ref<Image> &p_image, int p_layer, bool) {
 	ERR_FAIL_COND(p_image.is_null() || p_image->is_empty());
 
 	Texture *tex = texture_owner.get_or_null(p_texture);
@@ -1693,7 +1693,7 @@ void TextureStorage::texture_3d_update(RID p_texture, const Vector<Ref<Image>> &
 	RD::get_singleton()->texture_update(tex->rd_texture, 0, all_data);
 }
 
-void TextureStorage::texture_external_update(RID p_texture, int p_width, int p_height, uint64_t p_external_buffer) {
+void TextureStorage::texture_external_update(RID, int, int, uint64_t) {
 }
 
 void TextureStorage::texture_proxy_update(RID p_texture, RID p_proxy_to) {
@@ -2245,7 +2245,7 @@ void TextureStorage::texture_debug_usage(List<RenderingServerTypes::TextureInfo>
 	}
 }
 
-void TextureStorage::texture_set_force_redraw_if_visible(RID p_texture, bool p_enable) {
+void TextureStorage::texture_set_force_redraw_if_visible(RID, bool) {
 }
 
 Size2 TextureStorage::texture_size_with_proxy(RID p_proxy) {
@@ -4645,11 +4645,11 @@ void TextureStorage::render_target_free(RID p_rid) {
 	render_target_owner.free(p_rid);
 }
 
-void TextureStorage::render_target_set_position(RID p_render_target, int p_x, int p_y) {
+void TextureStorage::render_target_set_position(RID, int, int) {
 	//unused for this render target
 }
 
-Point2i TextureStorage::render_target_get_position(RID p_render_target) const {
+Point2i TextureStorage::render_target_get_position(RID) const {
 	//unused for this render target
 	return Point2i();
 }
@@ -4811,10 +4811,10 @@ bool TextureStorage::render_target_get_transparent(RID p_render_target) const {
 	return rt->is_transparent;
 }
 
-void TextureStorage::render_target_set_direct_to_screen(RID p_render_target, bool p_value) {
+void TextureStorage::render_target_set_direct_to_screen(RID, bool) {
 }
 
-bool TextureStorage::render_target_get_direct_to_screen(RID p_render_target) const {
+bool TextureStorage::render_target_get_direct_to_screen(RID) const {
 	return false;
 }
 

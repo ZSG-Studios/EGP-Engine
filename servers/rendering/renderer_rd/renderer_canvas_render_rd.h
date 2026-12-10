@@ -204,8 +204,8 @@ class RendererCanvasRenderRD : public RendererCanvasRender {
 		RID uniform_set;
 		RID uniform_set_srgb;
 
-		virtual void set_render_priority(int p_priority) {}
-		virtual void set_next_pass(RID p_pass) {}
+		virtual void set_render_priority([[maybe_unused]] int p_priority) {}
+		virtual void set_next_pass([[maybe_unused]] RID p_pass) {}
 		virtual bool update_parameters(const HashMap<StringName, Variant> &p_parameters, bool p_uniform_dirty, bool p_textures_dirty);
 		virtual ~CanvasMaterialData();
 	};

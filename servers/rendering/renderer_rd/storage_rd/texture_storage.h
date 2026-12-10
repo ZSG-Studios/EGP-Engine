@@ -923,8 +923,8 @@ public:
 
 	virtual RID render_target_get_texture(RID p_render_target) override;
 
-	virtual void render_target_set_velocity_target_size(RID p_render_target, const Size2i &p_target_size) override {}
-	virtual Size2i render_target_get_velocity_target_size(RID p_render_target) const override { return Size2i(0, 0); }
+	virtual void render_target_set_velocity_target_size([[maybe_unused]] RID p_render_target, [[maybe_unused]] const Size2i &p_target_size) override {}
+	virtual Size2i render_target_get_velocity_target_size([[maybe_unused]] RID p_render_target) const override { return Size2i(0, 0); }
 
 	RID render_target_get_rd_framebuffer(RID p_render_target);
 	RID render_target_get_rd_texture(RID p_render_target);

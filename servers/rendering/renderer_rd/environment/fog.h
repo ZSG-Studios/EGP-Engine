@@ -228,8 +228,8 @@ private:
 		RID uniform_set;
 		bool uniform_set_updated;
 
-		virtual void set_render_priority(int p_priority) {}
-		virtual void set_next_pass(RID p_pass) {}
+		virtual void set_render_priority([[maybe_unused]] int p_priority) {}
+		virtual void set_next_pass([[maybe_unused]] RID p_pass) {}
 		virtual bool update_parameters(const HashMap<StringName, Variant> &p_parameters, bool p_uniform_dirty, bool p_textures_dirty);
 		virtual ~FogMaterialData();
 	};
@@ -334,7 +334,7 @@ public:
 		// If the device doesn't support image atomics, use storage buffers instead.
 		RD::UniformType atomic_type = RD::UNIFORM_TYPE_IMAGE;
 
-		virtual void configure(RenderSceneBuffersRD *p_render_buffers) override {}
+		virtual void configure([[maybe_unused]] RenderSceneBuffersRD *p_render_buffers) override {}
 		virtual void free_data() override {}
 
 		bool sync_gi_dependent_sets_validity(bool p_ensure_freed = false);

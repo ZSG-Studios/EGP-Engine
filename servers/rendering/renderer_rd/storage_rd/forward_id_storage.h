@@ -57,9 +57,9 @@ public:
 	ForwardIDStorage() { singleton = this; }
 	virtual ~ForwardIDStorage() { singleton = nullptr; }
 
-	virtual RendererRD::ForwardID allocate_forward_id(RendererRD::ForwardIDType p_type) { return -1; }
-	virtual void free_forward_id(RendererRD::ForwardIDType p_type, RendererRD::ForwardID p_id) {}
-	virtual void map_forward_id(RendererRD::ForwardIDType p_type, RendererRD::ForwardID p_id, uint32_t p_index, uint64_t p_last_pass) {}
+	virtual RendererRD::ForwardID allocate_forward_id([[maybe_unused]] RendererRD::ForwardIDType p_type) { return -1; }
+	virtual void free_forward_id([[maybe_unused]] RendererRD::ForwardIDType p_type, [[maybe_unused]] RendererRD::ForwardID p_id) {}
+	virtual void map_forward_id([[maybe_unused]] RendererRD::ForwardIDType p_type, [[maybe_unused]] RendererRD::ForwardID p_id, [[maybe_unused]] uint32_t p_index, [[maybe_unused]] uint64_t p_last_pass) {}
 	virtual bool uses_forward_ids() const { return false; }
 };
 

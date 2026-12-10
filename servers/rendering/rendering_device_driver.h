@@ -201,7 +201,7 @@ public:
 	virtual void buffer_unmap(BufferID p_buffer) = 0;
 	virtual uint8_t *buffer_persistent_map_advance(BufferID p_buffer, uint64_t p_frames_drawn) = 0;
 	virtual uint64_t buffer_get_dynamic_offsets(Span<BufferID> p_buffers) = 0;
-	virtual void buffer_flush(BufferID p_buffer) {}
+	virtual void buffer_flush([[maybe_unused]] BufferID p_buffer) {}
 	// Only for a buffer with BUFFER_USAGE_DEVICE_ADDRESS_BIT.
 	virtual uint64_t buffer_get_device_address(BufferID p_buffer) = 0;
 
@@ -478,7 +478,7 @@ public:
 	virtual RenderPassID swap_chain_get_render_pass(SwapChainID p_swap_chain) = 0;
 
 	// Retrieve the rotation in degrees to apply as a pre-transform. Usually 0 on PC. May be 0, 90, 180 & 270 on Android.
-	virtual int swap_chain_get_pre_rotation_degrees(SwapChainID p_swap_chain) { return 0; }
+	virtual int swap_chain_get_pre_rotation_degrees([[maybe_unused]] SwapChainID p_swap_chain) { return 0; }
 
 	// Retrieve the format used by the swap chain's framebuffers.
 	virtual DataFormat swap_chain_get_format(SwapChainID p_swap_chain) = 0;
@@ -491,7 +491,7 @@ public:
 
 	// Tells the swapchain the max_fps so it can use the proper frame pacing.
 	// Android uses this with Swappy library. Some implementations or platforms may ignore this hint.
-	virtual void swap_chain_set_max_fps(SwapChainID p_swap_chain, int p_max_fps) {}
+	virtual void swap_chain_set_max_fps([[maybe_unused]] SwapChainID p_swap_chain, [[maybe_unused]] int p_max_fps) {}
 
 	// Wait until all rendering associated to the swap chain is finished before deleting it.
 	virtual void swap_chain_free(SwapChainID p_swap_chain) = 0;
@@ -518,7 +518,7 @@ public:
 	// specified when creating uniform sets PSO resource for binding.
 	virtual ShaderID shader_create_from_container(const Ref<RenderingShaderContainer> &p_shader_container, const Vector<ImmutableSampler> &p_immutable_samplers) = 0;
 	// Only meaningful if API_TRAIT_SHADER_CHANGE_INVALIDATION is SHADER_CHANGE_INVALIDATION_ALL_OR_NONE_ACCORDING_TO_LAYOUT_HASH.
-	virtual uint32_t shader_get_layout_hash(ShaderID p_shader) { return 0; }
+	virtual uint32_t shader_get_layout_hash([[maybe_unused]] ShaderID p_shader) { return 0; }
 	virtual void shader_free(ShaderID p_shader) = 0;
 	virtual void shader_destroy_modules(ShaderID p_shader) = 0;
 
@@ -541,7 +541,7 @@ public:
 	};
 
 	virtual UniformSetID uniform_set_create(VectorView<BoundUniform> p_uniforms, ShaderID p_shader, uint32_t p_set_index, int p_linear_pool_index) = 0;
-	virtual void linear_uniform_set_pools_reset(int p_linear_pool_index) {}
+	virtual void linear_uniform_set_pools_reset([[maybe_unused]] int p_linear_pool_index) {}
 	virtual void uniform_set_free(UniformSetID p_uniform_set) = 0;
 	virtual bool uniform_sets_have_linear_pools() const { return false; }
 	virtual uint32_t uniform_sets_get_dynamic_offsets(VectorView<UniformSetID> p_uniform_sets, ShaderID p_shader, uint32_t p_first_set_index, uint32_t p_set_count) const = 0;
@@ -847,8 +847,8 @@ public:
 	// Marks the start/end of a coherent batch of commands. Drivers may use this
 	// to flush incidental encoder state (e.g. a still-open blit encoder used for
 	// housekeeping copies) so subsequent commands start fresh. Default no-op.
-	virtual void command_group_begin(CommandBufferID p_cmd_buffer) {}
-	virtual void command_group_end(CommandBufferID p_cmd_buffer) {}
+	virtual void command_group_begin([[maybe_unused]] CommandBufferID p_cmd_buffer) {}
+	virtual void command_group_end([[maybe_unused]] CommandBufferID p_cmd_buffer) {}
 
 	/****************/
 	/**** DEBUG *****/
@@ -961,7 +961,7 @@ public:
 	virtual const Capabilities &get_capabilities() const = 0;
 	virtual const RenderingShaderContainerFormat &get_shader_container_format() const = 0;
 
-	virtual bool is_composite_alpha_supported(CommandQueueID p_queue) const { return false; }
+	virtual bool is_composite_alpha_supported([[maybe_unused]] CommandQueueID p_queue) const { return false; }
 
 	virtual DriverWorkarounds get_driver_workarounds() const { return DriverWorkarounds(); }
 

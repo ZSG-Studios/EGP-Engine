@@ -352,7 +352,7 @@ void RenderingServerDefault::set_default_clear_color(const Color &p_color) {
 }
 
 #ifndef DISABLE_DEPRECATED
-bool RenderingServerDefault::has_feature(RSE::Features p_feature) const {
+bool RenderingServerDefault::has_feature(RSE::Features) const {
 	return false;
 }
 #endif

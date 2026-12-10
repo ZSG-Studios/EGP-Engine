@@ -43,44 +43,44 @@ public:
 	/* VOXEL GI API */
 
 	virtual RID voxel_gi_allocate() override { return RID(); }
-	virtual void voxel_gi_free(RID p_rid) override {}
-	virtual void voxel_gi_initialize(RID p_rid) override {}
-	virtual void voxel_gi_allocate_data(RID p_voxel_gi, const Transform3D &p_to_cell_xform, const AABB &p_aabb, const Vector3i &p_octree_size, const Vector<uint8_t> &p_octree_cells, const Vector<uint8_t> &p_data_cells, const Vector<uint8_t> &p_distance_field, const Vector<int> &p_level_counts) override {}
+	virtual void voxel_gi_free([[maybe_unused]] RID p_rid) override {}
+	virtual void voxel_gi_initialize([[maybe_unused]] RID p_rid) override {}
+	virtual void voxel_gi_allocate_data([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] const Transform3D &p_to_cell_xform, [[maybe_unused]] const AABB &p_aabb, [[maybe_unused]] const Vector3i &p_octree_size, [[maybe_unused]] const Vector<uint8_t> &p_octree_cells, [[maybe_unused]] const Vector<uint8_t> &p_data_cells, [[maybe_unused]] const Vector<uint8_t> &p_distance_field, [[maybe_unused]] const Vector<int> &p_level_counts) override {}
 
-	virtual AABB voxel_gi_get_bounds(RID p_voxel_gi) const override { return AABB(); }
-	virtual Vector3i voxel_gi_get_octree_size(RID p_voxel_gi) const override { return Vector3i(); }
-	virtual Vector<uint8_t> voxel_gi_get_octree_cells(RID p_voxel_gi) const override { return Vector<uint8_t>(); }
-	virtual Vector<uint8_t> voxel_gi_get_data_cells(RID p_voxel_gi) const override { return Vector<uint8_t>(); }
-	virtual Vector<uint8_t> voxel_gi_get_distance_field(RID p_voxel_gi) const override { return Vector<uint8_t>(); }
+	virtual AABB voxel_gi_get_bounds([[maybe_unused]] RID p_voxel_gi) const override { return AABB(); }
+	virtual Vector3i voxel_gi_get_octree_size([[maybe_unused]] RID p_voxel_gi) const override { return Vector3i(); }
+	virtual Vector<uint8_t> voxel_gi_get_octree_cells([[maybe_unused]] RID p_voxel_gi) const override { return Vector<uint8_t>(); }
+	virtual Vector<uint8_t> voxel_gi_get_data_cells([[maybe_unused]] RID p_voxel_gi) const override { return Vector<uint8_t>(); }
+	virtual Vector<uint8_t> voxel_gi_get_distance_field([[maybe_unused]] RID p_voxel_gi) const override { return Vector<uint8_t>(); }
 
-	virtual Vector<int> voxel_gi_get_level_counts(RID p_voxel_gi) const override { return Vector<int>(); }
-	virtual Transform3D voxel_gi_get_to_cell_xform(RID p_voxel_gi) const override { return Transform3D(); }
+	virtual Vector<int> voxel_gi_get_level_counts([[maybe_unused]] RID p_voxel_gi) const override { return Vector<int>(); }
+	virtual Transform3D voxel_gi_get_to_cell_xform([[maybe_unused]] RID p_voxel_gi) const override { return Transform3D(); }
 
-	virtual void voxel_gi_set_dynamic_range(RID p_voxel_gi, float p_range) override {}
-	virtual float voxel_gi_get_dynamic_range(RID p_voxel_gi) const override { return 0; }
+	virtual void voxel_gi_set_dynamic_range([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_range) override {}
+	virtual float voxel_gi_get_dynamic_range([[maybe_unused]] RID p_voxel_gi) const override { return 0; }
 
-	virtual void voxel_gi_set_propagation(RID p_voxel_gi, float p_range) override {}
-	virtual float voxel_gi_get_propagation(RID p_voxel_gi) const override { return 0; }
+	virtual void voxel_gi_set_propagation([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_range) override {}
+	virtual float voxel_gi_get_propagation([[maybe_unused]] RID p_voxel_gi) const override { return 0; }
 
-	virtual void voxel_gi_set_energy(RID p_voxel_gi, float p_range) override {}
-	virtual float voxel_gi_get_energy(RID p_voxel_gi) const override { return 0.0; }
+	virtual void voxel_gi_set_energy([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_range) override {}
+	virtual float voxel_gi_get_energy([[maybe_unused]] RID p_voxel_gi) const override { return 0.0; }
 
-	virtual void voxel_gi_set_baked_exposure_normalization(RID p_voxel_gi, float p_baked_exposure) override {}
-	virtual float voxel_gi_get_baked_exposure_normalization(RID p_voxel_gi) const override { return 1.0; }
+	virtual void voxel_gi_set_baked_exposure_normalization([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_baked_exposure) override {}
+	virtual float voxel_gi_get_baked_exposure_normalization([[maybe_unused]] RID p_voxel_gi) const override { return 1.0; }
 
-	virtual void voxel_gi_set_bias(RID p_voxel_gi, float p_range) override {}
-	virtual float voxel_gi_get_bias(RID p_voxel_gi) const override { return 0.0; }
+	virtual void voxel_gi_set_bias([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_range) override {}
+	virtual float voxel_gi_get_bias([[maybe_unused]] RID p_voxel_gi) const override { return 0.0; }
 
-	virtual void voxel_gi_set_normal_bias(RID p_voxel_gi, float p_range) override {}
-	virtual float voxel_gi_get_normal_bias(RID p_voxel_gi) const override { return 0.0; }
+	virtual void voxel_gi_set_normal_bias([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] float p_range) override {}
+	virtual float voxel_gi_get_normal_bias([[maybe_unused]] RID p_voxel_gi) const override { return 0.0; }
 
-	virtual void voxel_gi_set_interior(RID p_voxel_gi, bool p_enable) override {}
-	virtual bool voxel_gi_is_interior(RID p_voxel_gi) const override { return false; }
+	virtual void voxel_gi_set_interior([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] bool p_enable) override {}
+	virtual bool voxel_gi_is_interior([[maybe_unused]] RID p_voxel_gi) const override { return false; }
 
-	virtual void voxel_gi_set_use_two_bounces(RID p_voxel_gi, bool p_enable) override {}
-	virtual bool voxel_gi_is_using_two_bounces(RID p_voxel_gi) const override { return false; }
+	virtual void voxel_gi_set_use_two_bounces([[maybe_unused]] RID p_voxel_gi, [[maybe_unused]] bool p_enable) override {}
+	virtual bool voxel_gi_is_using_two_bounces([[maybe_unused]] RID p_voxel_gi) const override { return false; }
 
-	virtual uint32_t voxel_gi_get_version(RID p_voxel_gi) const override { return 0; }
+	virtual uint32_t voxel_gi_get_version([[maybe_unused]] RID p_voxel_gi) const override { return 0; }
 
 	virtual void sdfgi_reset() override {}
 };

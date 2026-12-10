@@ -9261,7 +9261,7 @@ String ShaderLanguage::_get_qualifier_str(ArgumentQualifier p_qualifier) const {
 	return "";
 }
 
-Error ShaderLanguage::_validate_precision(DataType p_type, DataPrecision p_precision) {
+Error ShaderLanguage::_validate_precision(DataType p_type, DataPrecision) {
 	switch (p_type) {
 		case TYPE_STRUCT: {
 			_set_error(RTR("The precision modifier cannot be used on structs."));

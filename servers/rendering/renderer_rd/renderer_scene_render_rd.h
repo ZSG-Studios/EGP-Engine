@@ -169,9 +169,9 @@ public:
 
 	/* LIGHTING */
 
-	virtual void setup_added_reflection_probe(const Transform3D &p_transform, const Vector3 &p_half_size) {}
-	virtual void setup_added_light(const RSE::LightType p_type, const Transform3D &p_transform, float p_radius, float p_spot_aperture, const Vector2 &p_area_size) {}
-	virtual void setup_added_decal(const Transform3D &p_transform, const Vector3 &p_half_size) {}
+	virtual void setup_added_reflection_probe([[maybe_unused]] const Transform3D &p_transform, [[maybe_unused]] const Vector3 &p_half_size) {}
+	virtual void setup_added_light([[maybe_unused]] const RSE::LightType p_type, [[maybe_unused]] const Transform3D &p_transform, [[maybe_unused]] float p_radius, [[maybe_unused]] float p_spot_aperture, [[maybe_unused]] const Vector2 &p_area_size) {}
+	virtual void setup_added_decal([[maybe_unused]] const Transform3D &p_transform, [[maybe_unused]] const Vector3 &p_half_size) {}
 
 	/* GI */
 

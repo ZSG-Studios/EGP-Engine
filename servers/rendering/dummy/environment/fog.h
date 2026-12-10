@@ -41,14 +41,14 @@ public:
 	/* FOG VOLUMES */
 
 	virtual RID fog_volume_allocate() override { return RID(); }
-	virtual void fog_volume_initialize(RID p_rid) override {}
-	virtual void fog_volume_free(RID p_rid) override {}
+	virtual void fog_volume_initialize([[maybe_unused]] RID p_rid) override {}
+	virtual void fog_volume_free([[maybe_unused]] RID p_rid) override {}
 
-	virtual void fog_volume_set_shape(RID p_fog_volume, RSE::FogVolumeShape p_shape) override {}
-	virtual void fog_volume_set_size(RID p_fog_volume, const Vector3 &p_size) override {}
-	virtual void fog_volume_set_material(RID p_fog_volume, RID p_material) override {}
-	virtual AABB fog_volume_get_aabb(RID p_fog_volume) const override { return AABB(); }
-	virtual RSE::FogVolumeShape fog_volume_get_shape(RID p_fog_volume) const override { return RSE::FOG_VOLUME_SHAPE_BOX; }
+	virtual void fog_volume_set_shape([[maybe_unused]] RID p_fog_volume, [[maybe_unused]] RSE::FogVolumeShape p_shape) override {}
+	virtual void fog_volume_set_size([[maybe_unused]] RID p_fog_volume, [[maybe_unused]] const Vector3 &p_size) override {}
+	virtual void fog_volume_set_material([[maybe_unused]] RID p_fog_volume, [[maybe_unused]] RID p_material) override {}
+	virtual AABB fog_volume_get_aabb([[maybe_unused]] RID p_fog_volume) const override { return AABB(); }
+	virtual RSE::FogVolumeShape fog_volume_get_shape([[maybe_unused]] RID p_fog_volume) const override { return RSE::FOG_VOLUME_SHAPE_BOX; }
 };
 
 } // namespace RendererDummy

@@ -54,11 +54,11 @@ void RenderingServer::_canvas_item_add_circle_bind_compat_84523(RID p_item, cons
 	canvas_item_add_circle(p_item, p_pos, p_radius, p_color, false);
 }
 
-void RenderingServer::_instance_set_interpolated_bind_compat_104269(RID p_instance, bool p_interpolated) {
+void RenderingServer::_instance_set_interpolated_bind_compat_104269([[maybe_unused]] RID p_instance, [[maybe_unused]] bool p_interpolated) {
 	WARN_PRINT_ONCE("instance_set_interpolated() is deprecated.");
 }
 
-void RenderingServer::_instance_reset_physics_interpolation_bind_compat_104269(RID p_instance) {
+void RenderingServer::_instance_reset_physics_interpolation_bind_compat_104269([[maybe_unused]] RID p_instance) {
 	WARN_PRINT_ONCE("instance_reset_physics_interpolation() is deprecated.");
 }
 

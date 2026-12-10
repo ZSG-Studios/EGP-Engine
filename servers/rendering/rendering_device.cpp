@@ -275,7 +275,7 @@ void RenderingDevice::_replace_dependency(RID p_dependent, RID p_old_dependency,
 /**** SHADER INFRASTRUCTURE ****/
 /*******************************/
 
-Vector<uint8_t> RenderingDevice::shader_compile_spirv_from_source(ShaderStage p_stage, const String &p_source_code, ShaderLanguage p_language, String *r_error, bool p_allow_cache) {
+Vector<uint8_t> RenderingDevice::shader_compile_spirv_from_source(ShaderStage p_stage, const String &p_source_code, ShaderLanguage p_language, String *r_error, bool) {
 	switch (p_language) {
 #ifdef MODULE_GLSLANG_ENABLED
 		case ShaderLanguage::SHADER_LANGUAGE_GLSL: {
@@ -5819,12 +5819,12 @@ RenderingDevice::DrawListID RenderingDevice::draw_list_begin(RID p_framebuffer, 
 }
 
 #ifndef DISABLE_DEPRECATED
-Error RenderingDevice::draw_list_begin_split(RID p_framebuffer, uint32_t p_splits, DrawListID *r_split_ids, InitialAction p_initial_color_action, FinalAction p_final_color_action, InitialAction p_initial_depth_action, FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, const Vector<RID> &p_storage_textures) {
+Error RenderingDevice::draw_list_begin_split(RID, uint32_t, DrawListID *, InitialAction, FinalAction, InitialAction, FinalAction, const Vector<Color> &, float, uint32_t, const Rect2 &, const Vector<RID> &) {
 	ERR_FAIL_V_MSG(ERR_UNAVAILABLE, "Deprecated. Split draw lists are used automatically by RenderingDevice.");
 }
 #endif
 
-void RenderingDevice::draw_list_set_blend_constants(DrawListID p_list, const Color &p_color) {
+void RenderingDevice::draw_list_set_blend_constants(DrawListID, const Color &p_color) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -5832,7 +5832,7 @@ void RenderingDevice::draw_list_set_blend_constants(DrawListID p_list, const Col
 	draw_graph.add_draw_list_set_blend_constants(p_color);
 }
 
-void RenderingDevice::draw_list_bind_render_pipeline(DrawListID p_list, RID p_render_pipeline) {
+void RenderingDevice::draw_list_bind_render_pipeline(DrawListID, RID p_render_pipeline) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -5919,7 +5919,7 @@ void RenderingDevice::draw_list_bind_render_pipeline(DrawListID p_list, RID p_re
 #endif
 }
 
-void RenderingDevice::draw_list_bind_uniform_set(DrawListID p_list, RID p_uniform_set, uint32_t p_index) {
+void RenderingDevice::draw_list_bind_uniform_set(DrawListID, RID p_uniform_set, uint32_t p_index) {
 	ERR_RENDER_THREAD_GUARD();
 
 #ifdef DEBUG_ENABLED
@@ -5957,7 +5957,7 @@ void RenderingDevice::draw_list_bind_uniform_set(DrawListID p_list, RID p_unifor
 #endif
 }
 
-void RenderingDevice::draw_list_bind_vertex_array(DrawListID p_list, RID p_vertex_array) {
+void RenderingDevice::draw_list_bind_vertex_array(DrawListID, RID p_vertex_array) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -5986,7 +5986,7 @@ void RenderingDevice::draw_list_bind_vertex_array(DrawListID p_list, RID p_verte
 	}
 }
 
-void RenderingDevice::draw_list_bind_vertex_buffers_format(DrawListID p_list, VertexFormatID p_vertex_format, uint32_t p_vertex_count, const Span<RID> &p_vertex_buffers, const Span<uint64_t> &p_offsets) {
+void RenderingDevice::draw_list_bind_vertex_buffers_format(DrawListID, VertexFormatID p_vertex_format, uint32_t p_vertex_count, const Span<RID> &p_vertex_buffers, const Span<uint64_t> &p_offsets) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6086,7 +6086,7 @@ void RenderingDevice::draw_list_bind_vertex_buffers_format(DrawListID p_list, Ve
 #endif
 }
 
-void RenderingDevice::draw_list_bind_index_array(DrawListID p_list, RID p_index_array) {
+void RenderingDevice::draw_list_bind_index_array(DrawListID, RID p_index_array) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6114,7 +6114,7 @@ void RenderingDevice::draw_list_bind_index_array(DrawListID p_list, RID p_index_
 	}
 }
 
-void RenderingDevice::draw_list_set_line_width(DrawListID p_list, float p_width) {
+void RenderingDevice::draw_list_set_line_width(DrawListID, float p_width) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6122,7 +6122,7 @@ void RenderingDevice::draw_list_set_line_width(DrawListID p_list, float p_width)
 	draw_graph.add_draw_list_set_line_width(p_width);
 }
 
-void RenderingDevice::draw_list_set_push_constant(DrawListID p_list, const void *p_data, uint32_t p_data_size) {
+void RenderingDevice::draw_list_set_push_constant(DrawListID, const void *p_data, uint32_t p_data_size) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6139,7 +6139,7 @@ void RenderingDevice::draw_list_set_push_constant(DrawListID p_list, const void 
 #endif
 }
 
-void RenderingDevice::draw_list_draw(DrawListID p_list, bool p_use_indices, uint32_t p_instances, uint32_t p_procedural_vertices) {
+void RenderingDevice::draw_list_draw(DrawListID, bool p_use_indices, uint32_t p_instances, uint32_t p_procedural_vertices) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6302,7 +6302,7 @@ void RenderingDevice::draw_list_draw(DrawListID p_list, bool p_use_indices, uint
 	draw_list.state.draw_count++;
 }
 
-void RenderingDevice::draw_list_draw_indirect(DrawListID p_list, bool p_use_indices, RID p_buffer, uint32_t p_offset, uint32_t p_draw_count, uint32_t p_stride) {
+void RenderingDevice::draw_list_draw_indirect(DrawListID, bool p_use_indices, RID p_buffer, uint32_t p_offset, uint32_t p_draw_count, uint32_t p_stride) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6411,7 +6411,7 @@ void RenderingDevice::draw_list_draw_indirect(DrawListID p_list, bool p_use_indi
 	_check_transfer_worker_buffer(buffer);
 }
 
-void RenderingDevice::draw_list_set_viewport(DrawListID p_list, const Rect2i &p_rect) {
+void RenderingDevice::draw_list_set_viewport(DrawListID, const Rect2i &p_rect) {
 	ERR_FAIL_COND(!draw_list.active);
 
 	if (p_rect.get_area() == 0) {
@@ -6422,7 +6422,7 @@ void RenderingDevice::draw_list_set_viewport(DrawListID p_list, const Rect2i &p_
 	draw_graph.add_draw_list_set_viewport(p_rect);
 }
 
-void RenderingDevice::draw_list_enable_scissor(DrawListID p_list, const Rect2 &p_rect) {
+void RenderingDevice::draw_list_enable_scissor(DrawListID, const Rect2 &p_rect) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6439,7 +6439,7 @@ void RenderingDevice::draw_list_enable_scissor(DrawListID p_list, const Rect2 &p
 	draw_graph.add_draw_list_set_scissor(rect);
 }
 
-void RenderingDevice::draw_list_disable_scissor(DrawListID p_list) {
+void RenderingDevice::draw_list_disable_scissor(DrawListID) {
 	ERR_RENDER_THREAD_GUARD();
 
 	ERR_FAIL_COND(!draw_list.active);
@@ -6472,7 +6472,7 @@ RenderingDevice::DrawListID RenderingDevice::draw_list_switch_to_next_pass() {
 }
 
 #ifndef DISABLE_DEPRECATED
-Error RenderingDevice::draw_list_switch_to_next_pass_split(uint32_t p_splits, DrawListID *r_split_ids) {
+Error RenderingDevice::draw_list_switch_to_next_pass_split(uint32_t, DrawListID *) {
 	ERR_FAIL_V_MSG(ERR_UNAVAILABLE, "Deprecated. Split draw lists are used automatically by RenderingDevice.");
 }
 #endif
@@ -7251,7 +7251,7 @@ void RenderingDevice::compute_list_end() {
 }
 
 #ifndef DISABLE_DEPRECATED
-void RenderingDevice::barrier(BitField<BarrierMask> p_from, BitField<BarrierMask> p_to) {
+void RenderingDevice::barrier(BitField<BarrierMask>, BitField<BarrierMask>) {
 	WARN_PRINT("Deprecated. Barriers are automatically inserted by RenderingDevice.");
 }
 
@@ -8097,7 +8097,7 @@ void RenderingDevice::draw_command_begin_label(const Span<char> p_label_name, co
 }
 
 #ifndef DISABLE_DEPRECATED
-void RenderingDevice::draw_command_insert_label(String p_label_name, const Color &p_color) {
+void RenderingDevice::draw_command_insert_label(String, const Color &) {
 	WARN_PRINT("Deprecated. Inserting labels no longer applies due to command reordering.");
 }
 #endif
@@ -9076,7 +9076,7 @@ void RenderingDevice::capture_timestamp(const String &p_name) {
 	frames[frame].timestamp_count++;
 }
 
-uint64_t RenderingDevice::get_driver_resource(DriverResource p_resource, RID p_rid, uint64_t p_index) {
+uint64_t RenderingDevice::get_driver_resource(DriverResource p_resource, RID p_rid, uint64_t) {
 	ERR_RENDER_THREAD_GUARD_V(0);
 
 	uint64_t driver_id = 0;
@@ -10602,11 +10602,11 @@ RID RenderingDevice::_raytracing_pipeline_create(const TypedArray<RDPipelineShad
 }
 
 #ifndef DISABLE_DEPRECATED
-Vector<int64_t> RenderingDevice::_draw_list_begin_split(RID p_framebuffer, uint32_t p_splits, InitialAction p_initial_color_action, FinalAction p_final_color_action, InitialAction p_initial_depth_action, FinalAction p_final_depth_action, const Vector<Color> &p_clear_color_values, float p_clear_depth, uint32_t p_clear_stencil, const Rect2 &p_region, const TypedArray<RID> &p_storage_textures) {
+Vector<int64_t> RenderingDevice::_draw_list_begin_split(RID, uint32_t, InitialAction, FinalAction, InitialAction, FinalAction, const Vector<Color> &, float, uint32_t, const Rect2 &, const TypedArray<RID> &) {
 	ERR_FAIL_V_MSG(Vector<int64_t>(), "Deprecated. Split draw lists are used automatically by RenderingDevice.");
 }
 
-Vector<int64_t> RenderingDevice::_draw_list_switch_to_next_pass_split(uint32_t p_splits) {
+Vector<int64_t> RenderingDevice::_draw_list_switch_to_next_pass_split(uint32_t) {
 	ERR_FAIL_V_MSG(Vector<int64_t>(), "Deprecated. Split draw lists are used automatically by RenderingDevice.");
 }
 #endif

@@ -47,7 +47,7 @@ MaterialStorage::~MaterialStorage() {
 	global_shader_variables.clear();
 }
 
-void MaterialStorage::global_shader_parameter_add(const StringName &p_name, RSE::GlobalShaderParameterType p_type, const Variant &p_value) {
+void MaterialStorage::global_shader_parameter_add(const StringName &p_name, RSE::GlobalShaderParameterType p_type, const Variant &) {
 	ERR_FAIL_COND(global_shader_variables.has(p_name));
 
 	global_shader_variables[p_name] = p_type;
@@ -79,7 +79,7 @@ RSE::GlobalShaderParameterType MaterialStorage::global_shader_parameter_get_type
 	return global_shader_variables[p_name];
 }
 
-void MaterialStorage::global_shader_parameters_load_settings(bool p_load_textures) {
+void MaterialStorage::global_shader_parameters_load_settings(bool) {
 	List<PropertyInfo> settings;
 	ProjectSettings::get_singleton()->get_property_list(&settings);
 
@@ -147,7 +147,7 @@ RID MaterialStorage::shader_allocate() {
 	return shader_owner.allocate_rid();
 }
 
-void MaterialStorage::shader_initialize(RID p_rid, bool p_embedded) {
+void MaterialStorage::shader_initialize(RID p_rid, bool) {
 	shader_owner.initialize_rid(p_rid, DummyShader());
 }
 

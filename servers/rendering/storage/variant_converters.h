@@ -43,7 +43,7 @@ struct VariantConverterStd140 {
 	static constexpr int Elements = T::AXIS_COUNT;
 
 	template <typename P>
-	static void convert(const T &p_v, P *p_write, bool p_compact) {
+	static void convert(const T &p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		for (int i = 0; i < Elements; i++) {
 			p_write[i] = p_v[i];
 		}
@@ -55,7 +55,7 @@ struct VariantConverterStd140<float> {
 	static constexpr int Elements = 1;
 
 	template <typename P>
-	static void convert(float p_v, P *p_write, bool p_compact) {
+	static void convert(float p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		p_write[0] = p_v;
 	}
 };
@@ -65,7 +65,7 @@ struct VariantConverterStd140<int32_t> {
 	static constexpr int Elements = 1;
 
 	template <typename P>
-	static void convert(int32_t p_v, P *p_write, bool p_compact) {
+	static void convert(int32_t p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		p_write[0] = p_v;
 	}
 };
@@ -75,7 +75,7 @@ struct VariantConverterStd140<uint32_t> {
 	static constexpr int Elements = 1;
 
 	template <typename P>
-	static void convert(uint32_t p_v, P *p_write, bool p_compact) {
+	static void convert(uint32_t p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		p_write[0] = p_v;
 	}
 };
@@ -117,7 +117,7 @@ struct VariantConverterStd140<Transform2D> {
 	static constexpr int Elements = 12;
 
 	template <typename P>
-	static void convert(const Transform2D &p_v, P *p_write, bool p_compact) {
+	static void convert(const Transform2D &p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		p_write[0] = p_v.columns[0][0];
 		p_write[1] = p_v.columns[0][1];
 		p_write[2] = 0;
@@ -140,7 +140,7 @@ struct VariantConverterStd140<Transform3D> {
 	static constexpr int Elements = 16;
 
 	template <typename P>
-	static void convert(const Transform3D &p_v, P *p_write, bool p_compact) {
+	static void convert(const Transform3D &p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		p_write[0] = p_v.basis.rows[0][0];
 		p_write[1] = p_v.basis.rows[1][0];
 		p_write[2] = p_v.basis.rows[2][0];
@@ -168,7 +168,7 @@ struct VariantConverterStd140<Projection> {
 	static constexpr int Elements = 16;
 
 	template <typename P>
-	static void convert(const Projection &p_v, P *p_write, bool p_compact) {
+	static void convert(const Projection &p_v, P *p_write, [[maybe_unused]] bool p_compact) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
 				p_write[i * 4 + j] = p_v.columns[i][j];
