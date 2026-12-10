@@ -68,7 +68,7 @@ Pass::~Pass()
 }
 
 bool Pass::readPass(const byte * const pass_start, size_t pass_length, size_t subtable_base,
-        GR_MAYBE_UNUSED Face & face, passtype pt, uint32 /*version*/, Error &e)
+        Face & face, passtype pt, uint32 /*version*/, Error &e)
 {
     const byte * p              = pass_start,
                * const pass_end = p + pass_length;
@@ -284,7 +284,7 @@ bool Pass::readRules(const byte * rule_map, const size_t num_entries,
 static int cmpRuleEntry(const void *a, const void *b) { return (*(RuleEntry *)a < *(RuleEntry *)b ? -1 :
                                                                 (*(RuleEntry *)b < *(RuleEntry *)a ? 1 : 0)); }
 
-bool Pass::readStates(const byte * starts, const byte *states, const byte * o_rule_map, GR_MAYBE_UNUSED Face & face, Error &e)
+bool Pass::readStates(const byte * starts, const byte *states, const byte * o_rule_map, Face & face, Error &e)
 {
 #ifdef GRAPHITE2_TELEMETRY
     telemetry::category _states_cat(face.tele.starts);
@@ -922,7 +922,7 @@ static bool inKernCluster(Segment *seg, Slot *s)
 // Return true if everything was fixed, false if there are still collisions remaining.
 // isRev means be we are processing backwards.
 bool Pass::resolveCollisions(Segment *seg, Slot *slotFix, Slot *start,
-        ShiftCollider &coll, GR_MAYBE_UNUSED bool isRev, int dir, bool &moved, bool &hasCol,
+        ShiftCollider &coll, bool isRev, int dir, bool &moved, bool &hasCol,
         json * const dbgout) const
 {
     Slot * nbor;  // neighboring slot
