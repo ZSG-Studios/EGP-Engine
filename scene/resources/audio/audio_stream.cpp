@@ -232,7 +232,7 @@ int AudioStreamPlaybackResampled::mix(AudioFrame *p_buffer, float p_rate_scale, 
 				internal_buffer_end = mixed_frames;
 			} else {
 				// The internal buffer does not contain the first frame of silence.
-				internal_buffer_end = -1;
+				internal_buffer_end = UINT32_MAX;
 			}
 			mix_offset -= (INTERNAL_BUFFER_LEN << FP_BITS);
 		}

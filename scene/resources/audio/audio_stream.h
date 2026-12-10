@@ -134,7 +134,7 @@ class AudioStreamPlaybackResampled : public AudioStreamPlayback {
 	};
 
 	AudioFrame internal_buffer[INTERNAL_BUFFER_LEN + CUBIC_INTERP_HISTORY];
-	unsigned int internal_buffer_end = -1;
+	unsigned int internal_buffer_end = UINT32_MAX;
 	uint64_t mix_offset = 0;
 
 protected:
@@ -163,7 +163,7 @@ class AudioStream : public Resource {
 	};
 
 	uint64_t tagged_frame = 0;
-	uint64_t offset_count = 0;
+	uint32_t offset_count = 0;
 	float tagged_offsets[MAX_TAGGED_OFFSETS];
 
 protected:

@@ -34,7 +34,7 @@
 
 void AudioStreamRandomizer::add_stream(int p_index, Ref<AudioStream> p_stream, float p_weight) {
 	if (p_index < 0) {
-		p_index = audio_stream_pool.size();
+		p_index = static_cast<int>(audio_stream_pool.size());
 	}
 	ERR_FAIL_COND(p_index > audio_stream_pool.size());
 	PoolEntry entry{ p_stream, p_weight };
@@ -94,7 +94,7 @@ void AudioStreamRandomizer::set_streams_count(int p_count) {
 }
 
 int AudioStreamRandomizer::get_streams_count() const {
-	return audio_stream_pool.size();
+	return static_cast<int>(audio_stream_pool.size());
 }
 
 void AudioStreamRandomizer::set_random_pitch(float p_pitch) {

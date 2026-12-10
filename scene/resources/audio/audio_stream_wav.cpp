@@ -127,7 +127,7 @@ void AudioStreamPlaybackWAV::decode_samples(const Depth *p_src, AudioFrame *p_ds
 
 					p_ima_adpcm[i].last_nibble++;
 
-					uint8_t nbb = p_src[(p_ima_adpcm[i].last_nibble >> 1) * (is_stereo ? 2 : 1) + i];
+					uint8_t nbb = static_cast<uint8_t>(p_src[(p_ima_adpcm[i].last_nibble >> 1) * (is_stereo ? 2 : 1) + i]);
 					nibble = (p_ima_adpcm[i].last_nibble & 1) ? (nbb >> 4) : (nbb & 0xF);
 					step = _ima_adpcm_step_table[p_ima_adpcm[i].step_index];
 
@@ -208,8 +208,8 @@ void AudioStreamPlaybackWAV::decode_samples(const Depth *p_src, AudioFrame *p_ds
 			final_r = final; //copy to right channel if stereo
 		}
 
-		p_dst->left = final / 32767.0;
-		p_dst->right = final_r / 32767.0;
+		p_dst->left = final / 32767.0f;
+		p_dst->right = final_r / 32767.0f;
 		p_dst++;
 
 		p_offset += p_increment;
@@ -278,7 +278,8 @@ int AudioStreamPlaybackWAV::_mix_internal(AudioFrame *p_buffer, int p_frames) {
 
 	while (todo > 0) {
 		int64_t limit = 0;
-		int32_t target = 0, aux = 0;
+		int32_t target = 0;
+		int64_t aux = 0;
 
 		/** LOOP CHECKING **/
 
@@ -343,7 +344,8 @@ int AudioStreamPlaybackWAV::_mix_internal(AudioFrame *p_buffer, int p_frames) {
 
 		/* compute what is shorter, the todo or the limit? */
 		aux = (limit - offset) / increment + 1;
-		target = (aux < todo) ? aux : todo; /* mix target is the shorter buffer */
+		/* mix target is the shorter buffer; a negative aux becomes 0, which the check below treats as the end */
+		target = (aux < todo) ? static_cast<int32_t>(MAX(aux, int64_t(0))) : todo;
 
 		/* check just in case */
 		if (target <= 0) {
@@ -402,11 +404,11 @@ int AudioStreamPlaybackWAV::_mix_internal(AudioFrame *p_buffer, int p_frames) {
 }
 
 float AudioStreamPlaybackWAV::get_stream_sampling_rate() {
-	return base->mix_rate;
+	return static_cast<float>(base->mix_rate);
 }
 
 void AudioStreamPlaybackWAV::tag_used_streams() {
-	base->tag_used(get_playback_position());
+	base->tag_used(static_cast<float>(get_playback_position()));
 }
 
 void AudioStreamPlaybackWAV::set_is_sample(bool p_is_sample) {
@@ -451,7 +453,7 @@ void AudioStreamWAV::set_loop_begin(int p_frame) {
 }
 
 int AudioStreamWAV::get_loop_begin() const {
-	return loop_begin;
+	return static_cast<int>(loop_begin);
 }
 
 void AudioStreamWAV::set_loop_end(int p_frame) {
@@ -459,7 +461,7 @@ void AudioStreamWAV::set_loop_end(int p_frame) {
 }
 
 int AudioStreamWAV::get_loop_end() const {
-	return loop_end;
+	return static_cast<int>(loop_end);
 }
 
 void AudioStreamWAV::set_mix_rate(int p_hz) {
@@ -501,7 +503,7 @@ double AudioStreamWAV::get_length() const {
 			break;
 		case AudioStreamWAV::FORMAT_QOA:
 			qoa_desc desc = {};
-			qoa_decode_header(data.ptr(), len, &desc);
+			qoa_decode_header(data.ptr(), static_cast<int>(MIN(len, static_cast<uint64_t>(INT32_MAX))), &desc);
 			len = desc.samples * desc.channels;
 			break;
 	}
@@ -572,18 +574,18 @@ Error AudioStreamWAV::save_to_wav(const String &p_path) {
 
 	// Create WAV Header
 	file->store_string("RIFF"); //ChunkID
-	file->store_32(sub_chunk_2_size + 36); // ChunkSize = 36 + SubChunk2Size (size of entire file minus the 8 bytes for this and previous header)
+	file->store_32(static_cast<uint32_t>(sub_chunk_2_size + 36)); // ChunkSize = 36 + SubChunk2Size (size of entire file minus the 8 bytes for this and previous header)
 	file->store_string("WAVE"); //Format
 	file->store_string("fmt "); //Subchunk1ID
 	file->store_32(16); //Subchunk1Size = 16
-	file->store_16(format_code); //AudioFormat
-	file->store_16(n_channels); //Number of Channels
+	file->store_16(static_cast<uint16_t>(format_code)); //AudioFormat
+	file->store_16(static_cast<uint16_t>(n_channels)); //Number of Channels
 	file->store_32(sample_rate); //SampleRate
 	file->store_32(sample_rate * n_channels * byte_pr_sample); //ByteRate
-	file->store_16(n_channels * byte_pr_sample); //BlockAlign = NumChannels * BytePrSample
-	file->store_16(byte_pr_sample * 8); //BitsPerSample
+	file->store_16(static_cast<uint16_t>(n_channels * byte_pr_sample)); //BlockAlign = NumChannels * BytePrSample
+	file->store_16(static_cast<uint16_t>(byte_pr_sample * 8)); //BitsPerSample
 	file->store_string("data"); //Subchunk2ID
-	file->store_32(sub_chunk_2_size); //Subchunk2Size
+	file->store_32(static_cast<uint32_t>(sub_chunk_2_size)); //Subchunk2Size
 
 	// Add data
 	const uint8_t *read_data = data.ptr();
@@ -615,7 +617,7 @@ Ref<AudioStreamPlayback> AudioStreamWAV::instantiate_playback() {
 	sample->base = Ref<AudioStreamWAV>(this);
 
 	if (format == AudioStreamWAV::FORMAT_QOA) {
-		uint32_t ffp = qoa_decode_header(data.ptr(), data.size(), &sample->qoa.desc);
+		uint32_t ffp = qoa_decode_header(data.ptr(), static_cast<int>(MIN(data.size(), static_cast<int64_t>(INT32_MAX))), &sample->qoa.desc);
 		ERR_FAIL_COND_V(ffp != 8, Ref<AudioStreamPlaybackWAV>());
 		sample->qoa.frame_len = qoa_max_frame_size(&sample->qoa.desc);
 		uint32_t samples_len = MIN(sample->qoa.desc.samples + 1, (uint32_t)QOA_FRAME_LEN);
@@ -647,8 +649,8 @@ Ref<AudioSample> AudioStreamWAV::generate_sample() const {
 			sample->loop_mode = AudioSample::LoopMode::LOOP_BACKWARD;
 		} break;
 	}
-	sample->loop_begin = loop_begin;
-	sample->loop_end = loop_end;
+	sample->loop_begin = static_cast<int>(loop_begin);
+	sample->loop_end = static_cast<int>(loop_end);
 	sample->sample_rate = mix_rate;
 	return sample;
 }
@@ -718,7 +720,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 
 		/* chunk size */
 		uint32_t chunksize = file->get_32();
-		uint32_t file_pos = file->get_position(); //save file pos, so we can skip to next chunk safely
+		uint64_t file_pos = file->get_position(); //save file pos, so we can skip to next chunk safely
 
 		if (file->eof_reached()) {
 			//ERR_PRINT("EOF REACH");
@@ -825,7 +827,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 					for (int64_t i = 0; i < frames * format_channels; i++) {
 						//64 bit IEEE Float
 
-						data_ptrw[i] = file->get_double();
+						data_ptrw[i] = static_cast<float>(file->get_double());
 					}
 				}
 			}
@@ -875,7 +877,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 
 			char list_id[4];
 			file->get_buffer((uint8_t *)&list_id, 4);
-			uint32_t end_of_chunk = file_pos + chunksize - 8;
+			uint64_t end_of_chunk = file_pos + chunksize - 8;
 
 			if (list_id[0] == 'I' && list_id[1] == 'N' && list_id[2] == 'F' && list_id[3] == 'O') {
 				// 'INFO' list type.
@@ -996,7 +998,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 		}
 
 		if (max > 0) {
-			float mult = 1.0 / max;
+			float mult = 1.0f / max;
 
 			for (int i = 0; i < data.size(); i++) {
 				data_ptrw[i] = data_ptr[i] * mult;
@@ -1079,7 +1081,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 		float *new_data_ptrw = new_data.ptrw();
 
 		for (int64_t i = 0; i < frames; i++) {
-			new_data_ptrw[i] = (data_ptr[i * 2 + 0] + data_ptr[i * 2 + 1]) / 2.0;
+			new_data_ptrw[i] = (data_ptr[i * 2 + 0] + data_ptr[i * 2 + 1]) / 2.0f;
 		}
 
 		data = new_data;
@@ -1122,14 +1124,14 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 			_compress_ima_adpcm(left, bleft);
 			_compress_ima_adpcm(right, bright);
 
-			int dl = bleft.size();
+			int64_t dl = bleft.size();
 			ERR_FAIL_COND_V(dst_data.resize(dl * 2) != OK, Ref<AudioStreamWAV>());
 
 			uint8_t *w = dst_data.ptrw();
 			const uint8_t *rl = bleft.ptr();
 			const uint8_t *rr = bright.ptr();
 
-			for (int i = 0; i < dl; i++) {
+			for (int64_t i = 0; i < dl; i++) {
 				w[i * 2 + 0] = rl[i];
 				w[i * 2 + 1] = rr[i];
 			}
@@ -1140,7 +1142,7 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 
 		qoa_desc desc = {};
 		desc.samplerate = rate;
-		desc.samples = frames;
+		desc.samples = static_cast<unsigned int>(frames);
 		desc.channels = format_channels;
 
 		_compress_qoa(data, dst_data, &desc);
@@ -1151,18 +1153,25 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 			uint8_t *w = dst_data.ptrw();
 			const float *data_ptr = data.ptr();
 
-			int ds = data.size();
-			for (int i = 0; i < ds; i++) {
+			int64_t ds = data.size();
+			for (int64_t i = 0; i < ds; i++) {
 				// Cast to unsigned for storage, but this is really a signed value.
 				if (is16) {
-					int16_t v = CLAMP(data_ptr[i] * 32768, -32768, 32767);
+					int16_t v = static_cast<int16_t>(CLAMP(data_ptr[i] * 32768, -32768, 32767));
 					encode_uint16((uint16_t)v, &w[i * 2]);
 				} else {
-					int8_t v = CLAMP(data_ptr[i] * 128, -128, 127);
+					int8_t v = static_cast<int8_t>(CLAMP(data_ptr[i] * 128, -128, 127));
 					w[i] = (uint8_t)v;
 				}
 			}
 		}
+	}
+
+	// Loop points from the file's 'smpl' chunk (32-bit unsigned) can exceed the int range of the loop setters.
+	if (loop_begin > INT32_MAX || loop_end > INT32_MAX) {
+		WARN_PRINT("WAV loop points exceed the supported range and were clamped.");
+		loop_begin = MIN(loop_begin, static_cast<int64_t>(INT32_MAX));
+		loop_end = MIN(loop_end, static_cast<int64_t>(INT32_MAX));
 	}
 
 	Ref<AudioStreamWAV> sample;
@@ -1171,8 +1180,8 @@ Ref<AudioStreamWAV> AudioStreamWAV::load_from_buffer(const Vector<uint8_t> &p_st
 	sample->set_format(dst_format);
 	sample->set_mix_rate(rate);
 	sample->set_loop_mode(loop_mode);
-	sample->set_loop_begin(loop_begin);
-	sample->set_loop_end(loop_end);
+	sample->set_loop_begin(static_cast<int>(loop_begin));
+	sample->set_loop_end(static_cast<int>(loop_end));
 	sample->set_stereo(format_channels == 2);
 
 	if (!tag_map.is_empty()) {

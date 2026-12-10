@@ -73,7 +73,9 @@ Ref<AudioStreamPlayback> AudioStreamGenerator::instantiate_playback() {
 	Ref<AudioStreamGeneratorPlayback> playback;
 	playback.instantiate();
 	playback->generator = Ref<AudioStreamGenerator>(this);
-	uint32_t target_buffer_size = _get_target_rate() * buffer_len;
+	const float target_buffer_frames = _get_target_rate() * buffer_len;
+	ERR_FAIL_COND_V_MSG(!(target_buffer_frames >= 0.0f && target_buffer_frames < 4294967296.0f), Ref<AudioStreamPlayback>(), "AudioStreamGenerator buffer length is out of range.");
+	uint32_t target_buffer_size = static_cast<uint32_t>(target_buffer_frames);
 	playback->buffer.resize(Math::nearest_shift(target_buffer_size));
 	playback->buffer.clear();
 	return playback;
@@ -125,10 +127,12 @@ bool AudioStreamGeneratorPlayback::can_push_buffer(int p_frames) const {
 }
 
 bool AudioStreamGeneratorPlayback::push_buffer(const PackedVector2Array &p_frames) {
-	int to_write = p_frames.size();
-	if (buffer.space_left() < to_write) {
+	const int64_t frame_count = p_frames.size();
+	if (buffer.space_left() < frame_count) {
 		return false;
 	}
+	// frame_count fits in int: it is at most space_left().
+	int to_write = static_cast<int>(frame_count);
 
 	const Vector2 *r = p_frames.ptr();
 	if constexpr (sizeof(real_t) == 4) {

@@ -45,8 +45,8 @@ class AudioStreamPlaybackWAV : public AudioStreamPlaybackResampled {
 		/* values at loop point */
 		int16_t loop_step_index = 0;
 		int32_t loop_predictor = 0;
-		int32_t last_nibble = 0;
-		int32_t loop_pos = 0;
+		int64_t last_nibble = 0;
+		int64_t loop_pos = 0;
 		int32_t window_ofs = 0;
 	} ima_adpcm[2];
 
@@ -186,8 +186,8 @@ public:
 			-1, -1, -1, -1, 2, 4, 6, 8
 		};
 
-		int datalen = p_data.size();
-		int datamax = datalen;
+		int64_t datalen = p_data.size();
+		int64_t datamax = datalen;
 		if (datalen & 1) {
 			datalen++;
 		}
@@ -195,7 +195,8 @@ public:
 		r_dst_data.resize(datalen / 2 + 4);
 		uint8_t *w = r_dst_data.ptrw();
 
-		int i, step_idx = 0, prev = 0;
+		int64_t i;
+		int step_idx = 0, prev = 0;
 		uint8_t *out = w;
 		const float *in = p_data.ptr();
 
@@ -215,7 +216,7 @@ public:
 			if (i >= datamax) {
 				xm_sample = 0;
 			} else {
-				xm_sample = CLAMP(in[i] * 32767.0, -32768, 32767);
+				xm_sample = static_cast<int16_t>(CLAMP(in[i] * 32767.0, -32768, 32767));
 			}
 
 			diff = (int)xm_sample - prev;
@@ -281,7 +282,7 @@ public:
 		for (uint32_t s = 0; s < p_desc->samples; s += frame_len) {
 			frame_len = MIN(frame_len, p_desc->samples - s);
 			for (uint32_t i = 0; i < frame_len * p_desc->channels; i++) {
-				data16[i] = CLAMP(p_data[s * p_desc->channels + i] * 32767.0, -32768, 32767);
+				data16[i] = static_cast<int16_t>(CLAMP(p_data[s * p_desc->channels + i] * 32767.0, -32768, 32767));
 			}
 			dst_ptr += qoa_encode_frame(data16.ptr(), p_desc, frame_len, dst_ptr);
 		}
