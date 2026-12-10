@@ -539,7 +539,7 @@ void AnimationLibraryEditor::_item_renamed() {
 	_save_mixer_lib_folding(ti);
 }
 
-void AnimationLibraryEditor::_button_pressed(TreeItem *p_item, int p_column, int p_id, MouseButton p_button) {
+void AnimationLibraryEditor::_button_pressed(TreeItem *p_item, int, int p_id, MouseButton) {
 	if (p_item->get_parent() == tree->get_root()) {
 		// Library
 		StringName lib_name = p_item->get_metadata(0);

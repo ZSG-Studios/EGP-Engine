@@ -2012,11 +2012,11 @@ Control::CursorShape AnimationTimelineEdit::get_cursor_shape(const Point2 &p_pos
 	}
 }
 
-void AnimationTimelineEdit::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p_event) {
+void AnimationTimelineEdit::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent>) {
 	set_value(get_value() - p_scroll_vec.x / get_zoom_scale());
 }
 
-void AnimationTimelineEdit::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent> p_event) {
+void AnimationTimelineEdit::_zoom_callback(float p_zoom_factor, Vector2 p_origin, Ref<InputEvent>) {
 	double current_zoom_value = get_zoom()->get_value();
 	zoom_scroll_origin = p_origin;
 	zoom_callback_occurred = true;
@@ -2595,7 +2595,7 @@ int AnimationTrackEdit::get_key_height() const {
 	return type_icon->get_height();
 }
 
-Rect2 AnimationTrackEdit::get_key_rect(int p_index, float p_pixels_sec) {
+Rect2 AnimationTrackEdit::get_key_rect(int, float) {
 	if (animation.is_null()) {
 		return Rect2();
 	}
@@ -2611,7 +2611,7 @@ bool AnimationTrackEdit::is_key_selectable_by_distance() const {
 	return true;
 }
 
-void AnimationTrackEdit::draw_key_link(int p_index_from, int p_index_to, float p_pixels_sec, int p_x, int p_next_x, int p_clip_left, int p_clip_right) {
+void AnimationTrackEdit::draw_key_link(int p_index_from, int p_index_to, float, int p_x, int p_next_x, int p_clip_left, int p_clip_right) {
 	if (p_next_x < p_clip_left) {
 		return;
 	}
@@ -2634,7 +2634,7 @@ void AnimationTrackEdit::draw_key_link(int p_index_from, int p_index_to, float p
 	draw_line(Point2(from_x + 1, get_size().height / 2), Point2(to_x, get_size().height / 2), color, Math::round(2 * EDSCALE));
 }
 
-void AnimationTrackEdit::draw_key(int p_index, float p_pixels_sec, int p_x, bool p_selected, int p_clip_left, int p_clip_right) {
+void AnimationTrackEdit::draw_key(int p_index, float, int p_x, bool p_selected, int p_clip_left, int p_clip_right) {
 	if (animation.is_null()) {
 		return;
 	}
@@ -2724,10 +2724,10 @@ void AnimationTrackEdit::draw_rect_clipped(const Rect2 &p_rect, const Color &p_c
 	draw_rect(clip.intersection(p_rect), p_color, p_filled);
 }
 
-void AnimationTrackEdit::draw_bg(int p_clip_left, int p_clip_right) {
+void AnimationTrackEdit::draw_bg(int, int) {
 }
 
-void AnimationTrackEdit::draw_fg(int p_clip_left, int p_clip_right) {
+void AnimationTrackEdit::draw_fg(int, int) {
 }
 
 void AnimationTrackEdit::draw_texture_region_clipped(const Ref<Texture2D> &p_texture, const Rect2 &p_rect, const Rect2 &p_region) {
@@ -2897,7 +2897,7 @@ Ref<Texture2D> AnimationTrackEdit::_get_key_type_icon() const {
 	return type_icons[animation->track_get_type(track)];
 }
 
-Control::CursorShape AnimationTrackEdit::get_cursor_shape(const Point2 &p_pos) const {
+Control::CursorShape AnimationTrackEdit::get_cursor_shape(const Point2 &) const {
 	if (command_or_control_pressed && animation->track_get_type(track) == Animation::TYPE_METHOD && hovering_key_idx != -1) {
 		return Control::CURSOR_POINTING_HAND;
 	}
@@ -3520,7 +3520,7 @@ bool AnimationTrackEdit::_lookup_key(int p_key_idx) const {
 	return false;
 }
 
-Variant AnimationTrackEdit::get_drag_data(const Point2 &p_point) {
+Variant AnimationTrackEdit::get_drag_data(const Point2 &) {
 	if (!clicking_on_name || (get_editor()->is_sorting_alphabetically() && !get_editor()->is_grouping_tracks())) {
 		return Variant();
 	}
@@ -3576,7 +3576,7 @@ bool AnimationTrackEdit::can_drop_data(const Point2 &p_point, const Variant &p_d
 	return true;
 }
 
-void AnimationTrackEdit::drop_data(const Point2 &p_point, const Variant &p_data) {
+void AnimationTrackEdit::drop_data(const Point2 &, const Variant &p_data) {
 	Dictionary d = p_data;
 	if (!d.has("type")) {
 		return;
@@ -5205,7 +5205,7 @@ bool AnimationTrackEditor::can_add_reset_key() const {
 	return false;
 }
 
-void AnimationTrackEditor::_on_filter_updated(const String &p_filter) {
+void AnimationTrackEditor::_on_filter_updated(const String &) {
 	emit_signal(SNAME("filter_changed"));
 }
 
@@ -5545,7 +5545,7 @@ void AnimationTrackEditor::_store_snap_states() {
 	EditorSettings::get_singleton()->set_project_metadata("animation_track_editor", "snap_keys", snap_keys->is_pressed());
 }
 
-void AnimationTrackEditor::_update_fps_compat_mode(bool p_enabled) {
+void AnimationTrackEditor::_update_fps_compat_mode(bool) {
 	_update_snap_unit();
 }
 
@@ -7976,7 +7976,7 @@ void AnimationTrackEditor::_auto_fit_bezier() {
 	}
 }
 
-void AnimationTrackEditor::_root_node_changed(Node *p_node, bool p_removed) {
+void AnimationTrackEditor::_root_node_changed(Node *, bool p_removed) {
 	add_animation_player->set_disabled(p_removed);
 }
 
@@ -8141,7 +8141,7 @@ void AnimationTrackEditor::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("animation_step_changed", PropertyInfo(Variant::FLOAT, "step")));
 }
 
-void AnimationTrackEditor::_pick_track_filter_text_changed(const String &p_newtext) {
+void AnimationTrackEditor::_pick_track_filter_text_changed(const String &) {
 	TreeItem *root_item = pick_track->get_scene_tree()->get_scene_tree()->get_root();
 
 	Vector<Node *> select_candidates;
@@ -9454,7 +9454,7 @@ int AnimationMarkerEdit::get_key_height() const {
 	return type_icon->get_height();
 }
 
-Rect2 AnimationMarkerEdit::get_key_rect(float p_pixels_sec) const {
+Rect2 AnimationMarkerEdit::get_key_rect(float) const {
 	if (animation.is_null()) {
 		return Rect2();
 	}
@@ -9499,7 +9499,7 @@ bool AnimationMarkerEdit::is_key_selectable_by_distance() const {
 	return true;
 }
 
-void AnimationMarkerEdit::draw_key(const StringName &p_name, float p_pixels_sec, int p_x, bool p_selected, int p_clip_left, int p_clip_right) {
+void AnimationMarkerEdit::draw_key(const StringName &p_name, float, int p_x, bool p_selected, int p_clip_left, int p_clip_right) {
 	if (animation.is_null()) {
 		return;
 	}
@@ -9524,10 +9524,10 @@ void AnimationMarkerEdit::draw_key(const StringName &p_name, float p_pixels_sec,
 			p_name == hovering_marker ? get_theme_color(SNAME("folder_icon_color"), SNAME("FileDialog")) : marker_color);
 }
 
-void AnimationMarkerEdit::draw_bg(int p_clip_left, int p_clip_right) {
+void AnimationMarkerEdit::draw_bg(int, int) {
 }
 
-void AnimationMarkerEdit::draw_fg(int p_clip_left, int p_clip_right) {
+void AnimationMarkerEdit::draw_fg(int, int) {
 }
 
 Ref<Animation> AnimationMarkerEdit::get_animation() const {

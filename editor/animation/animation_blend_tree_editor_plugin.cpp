@@ -102,7 +102,7 @@ Size2 AnimationNodeBlendTreeEditor::get_minimum_size() const {
 	return Size2(10, 200);
 }
 
-void AnimationNodeBlendTreeEditor::_property_changed(const StringName &p_property, const Variant &p_value, const String &p_field, bool p_changing) {
+void AnimationNodeBlendTreeEditor::_property_changed(const StringName &p_property, const Variant &p_value, const String &, bool) {
 	AnimationTree *tree = AnimationTreeEditor::get_singleton()->get_animation_tree();
 	if (!tree) {
 		return;
@@ -494,7 +494,7 @@ void AnimationNodeBlendTreeEditor::_popup_request(const Vector2 &p_position) {
 	_popup(false, p_position);
 }
 
-void AnimationNodeBlendTreeEditor::_connection_to_empty(const String &p_from, int p_from_slot, const Vector2 &p_release_position) {
+void AnimationNodeBlendTreeEditor::_connection_to_empty(const String &p_from, int, const Vector2 &p_release_position) {
 	if (read_only) {
 		return;
 	}
@@ -536,7 +536,7 @@ void AnimationNodeBlendTreeEditor::_node_dragged(const Vector2 &p_from, const Ve
 	updating = false;
 }
 
-void AnimationNodeBlendTreeEditor::_connection_request(const String &p_from, int p_from_index, const String &p_to, int p_to_index) {
+void AnimationNodeBlendTreeEditor::_connection_request(const String &p_from, int, const String &p_to, int p_to_index) {
 	if (read_only) {
 		return;
 	}
@@ -678,7 +678,7 @@ void AnimationNodeBlendTreeEditor::_node_selected(Object *p_node) {
 	EditorNode::get_singleton()->push_item(anode.ptr(), "", true);
 }
 
-void AnimationNodeBlendTreeEditor::_node_deselected(Object *p_node) {
+void AnimationNodeBlendTreeEditor::_node_deselected(Object *) {
 	// Check if no nodes are selected, return selection to host BlendTree node.
 	bool any_selected = false;
 	for (int i = 0; i < graph->get_child_count(); i++) {
@@ -1123,7 +1123,7 @@ void AnimationNodeBlendTreeEditor::_bind_methods() {
 AnimationNodeBlendTreeEditor *AnimationNodeBlendTreeEditor::singleton = nullptr;
 
 // AnimationNode's "node_changed" signal means almost update_input.
-void AnimationNodeBlendTreeEditor::_node_changed(const StringName &p_node_name) {
+void AnimationNodeBlendTreeEditor::_node_changed(const StringName &) {
 	// TODO:
 	// Here is executed during the commit of EditorNode::undo_redo, it is not possible to create an undo_redo action here.
 	// The disconnect when the number of enabled inputs decreases is done in AnimationNodeBlendTree and update_graph().
@@ -1133,7 +1133,7 @@ void AnimationNodeBlendTreeEditor::_node_changed(const StringName &p_node_name) 
 	update_graph();
 }
 
-void AnimationNodeBlendTreeEditor::_node_renamed(const String &p_text, Ref<AnimationNode> p_node, const StringName &p_name) {
+void AnimationNodeBlendTreeEditor::_node_renamed(const String &p_text, Ref<AnimationNode>, const StringName &p_name) {
 	if (blend_tree.is_null()) {
 		return;
 	}
@@ -1381,7 +1381,7 @@ void AnimationNodeAnimationEditor::_open_set_custom_timeline_from_marker_dialog(
 	dialog->popup_centered(Size2(200, 0) * EDSCALE);
 }
 
-void AnimationNodeAnimationEditor::_validate_markers(int p_id) {
+void AnimationNodeAnimationEditor::_validate_markers(int) {
 	// Note: p_id is ignored. It is included because OptionButton's item_changed signal always passes it.
 	int start_id = dialog->select_start->get_selected_id();
 	int end_id = dialog->select_end->get_selected_id();
@@ -1468,7 +1468,7 @@ bool EditorInspectorPluginAnimationNodeAnimation::can_handle(Object *p_object) {
 	return ana.is_valid() && ana->is_using_custom_timeline();
 }
 
-bool EditorInspectorPluginAnimationNodeAnimation::parse_property(Object *p_object, const Variant::Type p_type, const String &p_path, const PropertyHint p_hint, const String &p_hint_text, const BitField<PropertyUsageFlags> p_usage, const bool p_wide) {
+bool EditorInspectorPluginAnimationNodeAnimation::parse_property(Object *p_object, const Variant::Type, const String &p_path, const PropertyHint, const String &, const BitField<PropertyUsageFlags>, const bool) {
 	Ref<AnimationNodeAnimation> ana(Object::cast_to<AnimationNodeAnimation>(p_object));
 	ERR_FAIL_COND_V(ana.is_null(), false);
 

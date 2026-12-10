@@ -905,7 +905,7 @@ void AnimationNodeBlendSpace1DEditor::_cancel_inline_edit() {
 	blend_space_draw->queue_redraw();
 }
 
-void AnimationNodeBlendSpace1DEditor::_inline_editor_text_changed(const String &p_text) {
+void AnimationNodeBlendSpace1DEditor::_inline_editor_text_changed(const String &) {
 	if (!inline_editor) {
 		return;
 	}

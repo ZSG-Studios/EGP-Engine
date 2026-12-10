@@ -442,7 +442,7 @@ void AnimationPlayerEditor::_stop_pressed() {
 	stop->set_button_icon(stop_icon);
 }
 
-void AnimationPlayerEditor::_animation_selected(int p_which) {
+void AnimationPlayerEditor::_animation_selected(int) {
 	if (updating) {
 		return;
 	}
@@ -1465,7 +1465,7 @@ void AnimationPlayerEditor::_seek_value_changed(float p_value, bool p_timeline_o
 	track_editor->set_anim_pos(pos);
 }
 
-void AnimationPlayerEditor::_animation_player_changed(Object *p_pl) {
+void AnimationPlayerEditor::_animation_player_changed(Object *) {
 	_update_player();
 
 	if (blend_editor.dialog->is_visible()) {
@@ -1487,7 +1487,7 @@ void AnimationPlayerEditor::_list_changed() {
 	}
 }
 
-void AnimationPlayerEditor::_animation_finished(const String &p_name) {
+void AnimationPlayerEditor::_animation_finished(const String &) {
 	finishing = true;
 }
 
@@ -2362,7 +2362,7 @@ void AnimationPlayerEditorPlugin::_notification(int p_what) {
 	}
 }
 
-void AnimationPlayerEditorPlugin::_property_keyed(const String &p_keyed, const Variant &p_value, bool p_advance) {
+void AnimationPlayerEditorPlugin::_property_keyed(const String &p_keyed, const Variant &, bool p_advance) {
 	AnimationTrackEditor *te = anim_editor->get_track_editor();
 	if (!te || !te->has_keying()) {
 		return;
