@@ -57,7 +57,7 @@ Size2 TabBar::get_minimum_size() const {
 		return ms;
 	}
 
-	int y_margin = MAX(MAX(MAX(theme_cache.tab_unselected_style->get_minimum_size().height, theme_cache.tab_hovered_style->get_minimum_size().height), theme_cache.tab_selected_style->get_minimum_size().height), theme_cache.tab_disabled_style->get_minimum_size().height);
+	int y_margin = static_cast<int>(MAX(MAX(MAX(theme_cache.tab_unselected_style->get_minimum_size().height, theme_cache.tab_hovered_style->get_minimum_size().height), theme_cache.tab_selected_style->get_minimum_size().height), theme_cache.tab_disabled_style->get_minimum_size().height));
 	int max_tab_width = 0;
 	int visible_tabs_count = 0;
 
@@ -67,7 +67,7 @@ Size2 TabBar::get_minimum_size() const {
 		}
 		visible_tabs_count++;
 
-		int ofs = ms.width;
+		int ofs = static_cast<int>(ms.width);
 
 		Ref<StyleBox> style;
 		if (tabs[i].disabled) {
@@ -121,17 +121,17 @@ Size2 TabBar::get_minimum_size() const {
 		}
 
 		if (ms.width - ofs > max_tab_width) {
-			max_tab_width = ms.width - ofs;
+			max_tab_width = static_cast<int>(ms.width - ofs);
 		}
 	}
 
 	if (tab_sizing == TAB_SIZING_UNIFORM && visible_tabs_count > 0) {
 		int total_separation = (visible_tabs_count - 1) * theme_cache.tab_separation;
-		ms.width = (max_tab_width * visible_tabs_count) + total_separation;
+		ms.width = static_cast<real_t>((max_tab_width * visible_tabs_count) + total_separation);
 	}
 
 	if (clip_tabs) {
-		ms.width = max_tab_width + buttons_size;
+		ms.width = static_cast<real_t>(max_tab_width + buttons_size);
 		if (combined_max.width >= 0) {
 			ms.width = MIN(ms.width, int(combined_max.width));
 		}
@@ -166,7 +166,7 @@ bool TabBar::_handle_scroll_button(const Point2 &p_pos) {
 			return true;
 		}
 	} else {
-		int limit = get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
+		int limit = static_cast<int>(get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width());
 		if (p_pos.x > limit + theme_cache.decrement_icon->get_width()) {
 			if (missing_right) {
 				offset++;
@@ -209,7 +209,7 @@ void TabBar::_update_scroll_button_highlight(const Point2 &p_pos) {
 			queue_redraw();
 		}
 	} else {
-		int limit_minus_buttons = get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
+		int limit_minus_buttons = static_cast<int>(get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width());
 		if (p_pos.x > limit_minus_buttons + theme_cache.decrement_icon->get_width()) {
 			if (highlight_arrow != 1) {
 				highlight_arrow = 1;
@@ -661,7 +661,7 @@ void TabBar::_notification(int p_what) {
 				return;
 			}
 
-			gamepad_event_delay_ms -= get_process_delta_time();
+			gamepad_event_delay_ms = static_cast<float>(gamepad_event_delay_ms - get_process_delta_time());
 			if (gamepad_event_delay_ms <= 0) {
 				gamepad_event_delay_ms = GAMEPAD_EVENT_REPEAT_RATE_MS + gamepad_event_delay_ms;
 				if (input->is_action_pressed("ui_right")) {
@@ -686,7 +686,7 @@ void TabBar::_notification(int p_what) {
 			ERR_FAIL_COND(ae.is_null());
 
 			AccessibilityServer::get_singleton()->update_set_role(ae, AccessibilityServerEnums::AccessibilityRole::ROLE_TAB_BAR);
-			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, tabs.size());
+			AccessibilityServer::get_singleton()->update_set_list_item_count(ae, get_tab_count());
 
 			for (int i = 0; i < tabs.size(); i++) {
 				const Tab &item = tabs[i];
@@ -707,7 +707,7 @@ void TabBar::_notification(int p_what) {
 					AccessibilityServer::get_singleton()->update_set_flag(item.accessibility_item_element, AccessibilityServerEnums::AccessibilityFlags::FLAG_HIDDEN, item.hidden);
 					AccessibilityServer::get_singleton()->update_set_tooltip(item.accessibility_item_element, item.tooltip);
 
-					AccessibilityServer::get_singleton()->update_set_bounds(item.accessibility_item_element, Rect2(Point2(item.ofs_cache, 0), Size2(item.size_cache, get_size().height)));
+					AccessibilityServer::get_singleton()->update_set_bounds(item.accessibility_item_element, Rect2(Point2(static_cast<real_t>(item.ofs_cache), 0), Size2(static_cast<real_t>(item.size_cache), get_size().height)));
 
 					item.accessibility_item_dirty = false;
 				}
@@ -780,7 +780,7 @@ void TabBar::_notification(int p_what) {
 				return;
 			}
 
-			int limit_minus_buttons = size.width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
+			int limit_minus_buttons = static_cast<int>(size.width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width());
 
 			// Draw unselected tabs in the back.
 			for (int i = offset; i <= max_drawn_tab; i++) {
@@ -820,31 +820,31 @@ void TabBar::_notification(int p_what) {
 			}
 
 			if (buttons_visible) {
-				int vofs = (size.height - theme_cache.increment_icon->get_size().height) / 2;
+				int vofs = static_cast<int>((size.height - theme_cache.increment_icon->get_size().height) / 2);
 
 				if (rtl) {
 					if (missing_right) {
-						draw_texture(highlight_arrow == 1 ? theme_cache.decrement_hl_icon : theme_cache.decrement_icon, Point2(0, vofs));
+						draw_texture(highlight_arrow == 1 ? theme_cache.decrement_hl_icon : theme_cache.decrement_icon, Point2(0, static_cast<real_t>(vofs)));
 					} else {
-						draw_texture(theme_cache.decrement_icon, Point2(0, vofs), Color(1, 1, 1, 0.5));
+						draw_texture(theme_cache.decrement_icon, Point2(0, static_cast<real_t>(vofs)), Color(1, 1, 1, 0.5));
 					}
 
 					if (offset > 0) {
-						draw_texture(highlight_arrow == 0 ? theme_cache.increment_hl_icon : theme_cache.increment_icon, Point2(theme_cache.increment_icon->get_size().width, vofs));
+						draw_texture(highlight_arrow == 0 ? theme_cache.increment_hl_icon : theme_cache.increment_icon, Point2(theme_cache.increment_icon->get_size().width, static_cast<real_t>(vofs)));
 					} else {
-						draw_texture(theme_cache.increment_icon, Point2(theme_cache.increment_icon->get_size().width, vofs), Color(1, 1, 1, 0.5));
+						draw_texture(theme_cache.increment_icon, Point2(theme_cache.increment_icon->get_size().width, static_cast<real_t>(vofs)), Color(1, 1, 1, 0.5));
 					}
 				} else {
 					if (offset > 0) {
-						draw_texture(highlight_arrow == 0 ? theme_cache.decrement_hl_icon : theme_cache.decrement_icon, Point2(limit_minus_buttons, vofs));
+						draw_texture(highlight_arrow == 0 ? theme_cache.decrement_hl_icon : theme_cache.decrement_icon, Point2(static_cast<real_t>(limit_minus_buttons), static_cast<real_t>(vofs)));
 					} else {
-						draw_texture(theme_cache.decrement_icon, Point2(limit_minus_buttons, vofs), Color(1, 1, 1, 0.5));
+						draw_texture(theme_cache.decrement_icon, Point2(static_cast<real_t>(limit_minus_buttons), static_cast<real_t>(vofs)), Color(1, 1, 1, 0.5));
 					}
 
 					if (missing_right) {
-						draw_texture(highlight_arrow == 1 ? theme_cache.increment_hl_icon : theme_cache.increment_icon, Point2(limit_minus_buttons + theme_cache.decrement_icon->get_size().width, vofs));
+						draw_texture(highlight_arrow == 1 ? theme_cache.increment_hl_icon : theme_cache.increment_icon, Point2(limit_minus_buttons + theme_cache.decrement_icon->get_size().width, static_cast<real_t>(vofs)));
 					} else {
-						draw_texture(theme_cache.increment_icon, Point2(limit_minus_buttons + theme_cache.decrement_icon->get_size().width, vofs), Color(1, 1, 1, 0.5));
+						draw_texture(theme_cache.increment_icon, Point2(limit_minus_buttons + theme_cache.decrement_icon->get_size().width, static_cast<real_t>(vofs)), Color(1, 1, 1, 0.5));
 					}
 				}
 			}
@@ -864,7 +864,7 @@ void TabBar::_draw_tab_drop(RID p_canvas_item) {
 	int closest_tab = get_closest_tab_idx_to_point(get_local_mouse_position());
 	if (closest_tab != -1) {
 		Rect2 tab_rect = get_tab_rect(closest_tab);
-		x = tab_rect.position.x;
+		x = static_cast<int>(tab_rect.position.x);
 
 		// Only add the tab_separation if closest tab is not on the edge.
 		bool not_leftmost_tab = -1 != (rtl ? get_next_available(closest_tab) : get_previous_available(closest_tab));
@@ -872,40 +872,40 @@ void TabBar::_draw_tab_drop(RID p_canvas_item) {
 
 		// Calculate midpoint between tabs.
 		if (get_local_mouse_position().x > tab_rect.get_center().x) {
-			x += tab_rect.size.x;
+			x = static_cast<int>(x + tab_rect.size.x);
 			if (not_rightmost_tab) {
-				x += Math::ceil(0.5f * theme_cache.tab_separation);
+				x += static_cast<int>(Math::ceil(0.5f * theme_cache.tab_separation));
 			}
 		} else if (not_leftmost_tab) {
-			x -= Math::floor(0.5f * theme_cache.tab_separation);
+			x -= static_cast<int>(Math::floor(0.5f * theme_cache.tab_separation));
 		}
 	} else if (!tabs.is_empty()) {
 		if (rtl ^ (get_local_mouse_position().x < get_tab_rect(0).position.x)) {
-			x = get_tab_rect(0).position.x;
+			x = static_cast<int>(get_tab_rect(0).position.x);
 			if (rtl) {
-				x += get_tab_rect(0).size.width;
+				x = static_cast<int>(x + get_tab_rect(0).size.width);
 			}
 		} else {
 			Rect2 tab_rect = get_tab_rect(get_tab_count() - 1);
 
-			x = tab_rect.position.x;
+			x = static_cast<int>(tab_rect.position.x);
 			if (!rtl) {
-				x += tab_rect.size.width;
+				x = static_cast<int>(x + tab_rect.size.width);
 			}
 		}
 	} else {
 		// Draw the drop indicator where the first tab would be if there are no tabs.
-		x = rtl ? size.x : 0;
+		x = static_cast<int>(rtl ? size.x : 0);
 	}
 
-	theme_cache.drop_mark_icon->draw(p_canvas_item, Point2(x - theme_cache.drop_mark_icon->get_width() / 2, (size.height - theme_cache.drop_mark_icon->get_height()) / 2), theme_cache.drop_mark_color);
+	theme_cache.drop_mark_icon->draw(p_canvas_item, Point2(static_cast<real_t>(x - theme_cache.drop_mark_icon->get_width() / 2), (size.height - theme_cache.drop_mark_icon->get_height()) / 2), theme_cache.drop_mark_color);
 }
 
 void TabBar::_draw_tab(Ref<StyleBox> &p_tab_style, const Color &p_font_color, const Color &p_icon_color, int p_index, float p_x, bool p_focus) {
 	RID ci = get_canvas_item();
 	bool rtl = is_layout_rtl();
 
-	Rect2 sb_rect = Rect2(p_x, 0, tabs[p_index].size_cache, get_size().height);
+	Rect2 sb_rect = Rect2(p_x, 0, static_cast<real_t>(tabs[p_index].size_cache), get_size().height);
 	if (tab_style_v_flip) {
 		draw_set_transform(Point2(0.0, p_tab_style->get_draw_rect(sb_rect).size.y), 0.0, Size2(1.0, -1.0));
 	}
@@ -926,7 +926,7 @@ void TabBar::_draw_tab(Ref<StyleBox> &p_tab_style, const Color &p_font_color, co
 	Ref<Texture2D> icon = tabs[p_index].icon;
 	if (icon.is_valid()) {
 		const Size2 icon_size = _get_tab_icon_size(p_index);
-		const Point2 icon_pos = Point2i(rtl ? p_x - icon_size.width : p_x, p_tab_style->get_margin(SIDE_TOP) + ((sb_rect.size.y - sb_ms.y) - icon_size.height) / 2);
+		const Point2 icon_pos = Point2i(static_cast<int>(rtl ? p_x - icon_size.width : p_x), static_cast<int>(p_tab_style->get_margin(SIDE_TOP) + ((sb_rect.size.y - sb_ms.y) - icon_size.height) / 2));
 		icon->draw_rect(ci, Rect2(icon_pos, icon_size), false, p_icon_color);
 
 		p_x = rtl ? p_x - icon_size.width - theme_cache.h_separation : p_x + icon_size.width + theme_cache.h_separation;
@@ -934,8 +934,8 @@ void TabBar::_draw_tab(Ref<StyleBox> &p_tab_style, const Color &p_font_color, co
 
 	// Draw the text.
 	if (!tabs[p_index].text.is_empty()) {
-		Point2i text_pos = Point2i(rtl ? p_x - tabs[p_index].size_text : p_x,
-				p_tab_style->get_margin(SIDE_TOP) + ((sb_rect.size.y - sb_ms.y) - tabs[p_index].text_buf->get_size().y) / 2);
+		Point2i text_pos = Point2i(static_cast<int>(rtl ? p_x - tabs[p_index].size_text : p_x),
+				static_cast<int>(p_tab_style->get_margin(SIDE_TOP) + ((sb_rect.size.y - sb_ms.y) - tabs[p_index].text_buf->get_size().y) / 2));
 
 		if (theme_cache.outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 			tabs[p_index].text_buf->draw_outline(ci, text_pos, theme_cache.outline_size, theme_cache.font_outline_color);
@@ -965,7 +965,7 @@ void TabBar::_draw_tab(Ref<StyleBox> &p_tab_style, const Color &p_font_color, co
 			}
 		}
 
-		rb->draw(ci, Point2i(rb_rect.position.x + style->get_margin(SIDE_LEFT), rb_rect.position.y + style->get_margin(SIDE_TOP)));
+		rb->draw(ci, Point2i(static_cast<int>(rb_rect.position.x + style->get_margin(SIDE_LEFT)), static_cast<int>(rb_rect.position.y + style->get_margin(SIDE_TOP))));
 
 		p_x = rtl ? rb_rect.position.x : rb_rect.position.x + rb_rect.size.width;
 	} else {
@@ -992,7 +992,7 @@ void TabBar::_draw_tab(Ref<StyleBox> &p_tab_style, const Color &p_font_color, co
 			}
 		}
 
-		cb->draw(ci, Point2i(cb_rect.position.x + style->get_margin(SIDE_LEFT), cb_rect.position.y + style->get_margin(SIDE_TOP)));
+		cb->draw(ci, Point2i(static_cast<int>(cb_rect.position.x + style->get_margin(SIDE_LEFT)), static_cast<int>(cb_rect.position.y + style->get_margin(SIDE_TOP))));
 	} else {
 		tabs.write[p_index].cb_rect = Rect2();
 	}
@@ -1051,7 +1051,7 @@ void TabBar::set_tab_count(int p_count) {
 }
 
 int TabBar::get_tab_count() const {
-	return tabs.size();
+	return static_cast<int>(tabs.size());
 }
 
 void TabBar::set_current_tab(int p_current) {
@@ -1490,7 +1490,7 @@ void TabBar::_update_cache(bool p_update_hover) {
 	int combined_max_width = combined_max.width >= 0 ? int(combined_max.width) - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width() : INT_MAX;
 	int effective_max_width = max_width > 0 ? MIN(max_width, combined_max_width) : combined_max_width;
 
-	int limit = combined_max.width > 0 ? MIN(combined_max.width, get_size().width) : get_size().width;
+	int limit = static_cast<int>(combined_max.width > 0 ? MIN(combined_max.width, get_size().width) : get_size().width);
 	int limit_minus_buttons = limit - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
 
 	// Calculate sizing information for the chosen tab sizing mode.
@@ -1501,7 +1501,7 @@ void TabBar::_update_cache(bool p_update_hover) {
 	for (int i = 0; i < tabs.size(); i++) {
 		// Update text buffer so that the sizing calculations use the correct text size.
 		tabs.write[i].text_buf->set_width(-1);
-		tabs.write[i].size_text = Math::ceil(tabs[i].text_buf->get_size().x);
+		tabs.write[i].size_text = static_cast<int>(Math::ceil(tabs[i].text_buf->get_size().x));
 
 		int tab_width = get_tab_width(i);
 		tabs.write[i].size_cache = tab_width;
@@ -1558,7 +1558,7 @@ void TabBar::_update_cache(bool p_update_hover) {
 	int w = 0;
 	int visible_index = 0;
 
-	max_drawn_tab = tabs.size() - 1;
+	max_drawn_tab = get_tab_count() - 1;
 
 	for (int i = 0; i < tabs.size(); i++) {
 		int natural_width = tabs[i].size_cache;
@@ -1595,7 +1595,7 @@ void TabBar::_update_cache(bool p_update_hover) {
 			int mw = MAX(size_textless, effective_max_width);
 
 			tabs.write[i].size_text = MAX(mw - size_textless, 1);
-			tabs.write[i].text_buf->set_width(tabs[i].size_text);
+			tabs.write[i].text_buf->set_width(static_cast<float>(tabs[i].size_text));
 			tabs.write[i].size_cache = size_textless + tabs[i].size_text;
 		}
 
@@ -1742,7 +1742,7 @@ Size2 TabBar::get_desired_size() const {
 	int desired = (overflowed) ? w + buttons_size : w;
 	desired = MIN(desired, limit);
 
-	return Size2(desired, 0);
+	return Size2(static_cast<real_t>(desired), 0);
 }
 
 void TabBar::_hover_switch_timeout() {
@@ -1767,7 +1767,7 @@ void TabBar::add_tab(const String &p_str, const Ref<Texture2D> &p_icon) {
 	t.icon = p_icon;
 	tabs.push_back(t);
 
-	_shape(tabs.size() - 1);
+	_shape(get_tab_count() - 1);
 	_update_cache();
 	if (scroll_to_selected) {
 		ensure_tab_visible(current);
@@ -1857,8 +1857,8 @@ void TabBar::remove_tab(int p_idx) {
 				current = -1;
 			}
 		}
-		offset = MIN(offset, tabs.size() - 1);
-		max_drawn_tab = MIN(max_drawn_tab, tabs.size() - 1);
+		offset = MIN(offset, get_tab_count() - 1);
+		max_drawn_tab = MIN(max_drawn_tab, get_tab_count() - 1);
 
 		_update_cache();
 		_ensure_no_over_offset();
@@ -2014,7 +2014,7 @@ void TabBar::_handle_drop_data(const String &p_type, const Point2 &p_point, cons
 					hover_now += 1;
 				}
 			} else {
-				int x = tabs.is_empty() ? 0 : get_tab_rect(0).position.x;
+				int x = static_cast<int>(tabs.is_empty() ? 0 : get_tab_rect(0).position.x);
 				hover_now = is_layout_rtl() ^ (p_point.x < x) ? 0 : get_tab_count() - 1;
 			}
 
@@ -2256,11 +2256,11 @@ int TabBar::get_tab_width(int p_idx) const {
 	} else {
 		style = theme_cache.tab_unselected_style;
 	}
-	int x = style->get_minimum_size().width;
+	int x = static_cast<int>(style->get_minimum_size().width);
 
 	if (tabs[p_idx].icon.is_valid()) {
 		const Size2 icon_size = _get_tab_icon_size(p_idx);
-		x += icon_size.width + theme_cache.h_separation;
+		x = static_cast<int>(x + (icon_size.width + theme_cache.h_separation));
 	}
 
 	if (!tabs[p_idx].text.is_empty()) {
@@ -2274,16 +2274,16 @@ int TabBar::get_tab_width(int p_idx) const {
 		Ref<Texture2D> rb = tabs[p_idx].right_button;
 
 		if (close_visible) {
-			x += btn_style->get_minimum_size().width + rb->get_width();
+			x = static_cast<int>(x + (btn_style->get_minimum_size().width + rb->get_width()));
 		} else {
-			x += btn_style->get_margin(SIDE_LEFT) + rb->get_width() + theme_cache.h_separation;
+			x = static_cast<int>(x + (btn_style->get_margin(SIDE_LEFT) + rb->get_width() + theme_cache.h_separation));
 		}
 	}
 
 	if (close_visible) {
 		Ref<StyleBox> btn_style = theme_cache.button_hl_style;
 		Ref<Texture2D> cb = theme_cache.close_icon;
-		x += btn_style->get_margin(SIDE_LEFT) + cb->get_width() + theme_cache.h_separation;
+		x = static_cast<int>(x + (btn_style->get_margin(SIDE_LEFT) + cb->get_width() + theme_cache.h_separation));
 	}
 
 	if (x > style->get_minimum_size().width) {
@@ -2308,7 +2308,7 @@ Size2 TabBar::_get_tab_icon_size(int p_index) const {
 
 	if (icon_max_width > 0 && icon_size.width > icon_max_width) {
 		icon_size.height = icon_size.height * icon_max_width / icon_size.width;
-		icon_size.width = icon_max_width;
+		icon_size.width = static_cast<real_t>(icon_max_width);
 	}
 
 	return icon_size;
@@ -2319,8 +2319,8 @@ void TabBar::_ensure_no_over_offset() {
 		return;
 	}
 
-	int limit_with_buttons = get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
-	int limit_with_no_button = get_size().width;
+	int limit_with_buttons = static_cast<int>(get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width());
+	int limit_with_no_button = static_cast<int>(get_size().width);
 	int offset_with_buttons = offset;
 	int offset_with_no_button = offset;
 
@@ -2380,7 +2380,7 @@ void TabBar::ensure_tab_visible(int p_idx) {
 		return;
 	}
 
-	int limit_minus_buttons = get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width();
+	int limit_minus_buttons = static_cast<int>(get_size().width - theme_cache.increment_icon->get_width() - theme_cache.decrement_icon->get_width());
 
 	int total_w = tabs[max_drawn_tab].ofs_cache - tabs[offset].ofs_cache;
 	for (int i = max_drawn_tab; i <= p_idx; i++) {
@@ -2414,14 +2414,14 @@ void TabBar::ensure_tab_visible(int p_idx) {
 
 Rect2 TabBar::get_tab_rect(int p_tab) const {
 	if (p_tab < 0) {
-		p_tab += tabs.size();
+		p_tab += get_tab_count();
 	}
 	ERR_FAIL_INDEX_V(p_tab, tabs.size(), Rect2());
 
 	if (is_layout_rtl()) {
-		return Rect2(get_size().width - tabs[p_tab].ofs_cache - tabs[p_tab].size_cache, 0, tabs[p_tab].size_cache, get_size().height);
+		return Rect2(get_size().width - tabs[p_tab].ofs_cache - tabs[p_tab].size_cache, 0, static_cast<real_t>(tabs[p_tab].size_cache), get_size().height);
 	} else {
-		return Rect2(tabs[p_tab].ofs_cache, 0, tabs[p_tab].size_cache, get_size().height);
+		return Rect2(static_cast<real_t>(tabs[p_tab].ofs_cache), 0, static_cast<real_t>(tabs[p_tab].size_cache), get_size().height);
 	}
 }
 
