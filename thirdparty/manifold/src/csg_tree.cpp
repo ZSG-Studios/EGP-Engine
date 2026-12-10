@@ -254,15 +254,15 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
     edgeIndices.push_back(numEdge * 2);
     triIndices.push_back(numTri);
     propVertIndices.push_back(numPropVert);
-    numVert += static_cast<int>(node->pImpl_->NumVert());
-    numEdge += static_cast<int>(node->pImpl_->NumEdge());
-    numTri += static_cast<int>(node->pImpl_->NumTri());
+    numVert += CheckedCast<int>(node->pImpl_->NumVert());
+    numEdge += CheckedCast<int>(node->pImpl_->NumEdge());
+    numTri += CheckedCast<int>(node->pImpl_->NumTri());
     const int numProp = node->pImpl_->numProp_;
     numPropOut = std::max(numPropOut, numProp);
     numPropVert +=
         numProp == 0
             ? 1
-            : static_cast<int>(node->pImpl_->properties_.size() / numProp);
+            : CheckedCast<int>(node->pImpl_->properties_.size() / numProp);
   }
 
   Manifold::Impl combined;
@@ -399,7 +399,7 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
 
   for (size_t i = 0; i < nodes.size(); i++) {
     auto& node = nodes[i];
-    const int offset = static_cast<int>(i * meshIDCounterSnapshot);
+    const int offset = CheckedCast<int>(i * meshIDCounterSnapshot);
 
     for (const auto& pair : node->pImpl_->meshRelation_.meshIDtransform) {
       Manifold::Impl::Relation rel = pair.second;

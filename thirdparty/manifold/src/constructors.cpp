@@ -232,7 +232,7 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
   size_t idx = 0;
   PolygonsIdx polygonsIndexed;
   for (auto& poly : crossSection) {
-    nCrossSection += static_cast<int>(poly.size());
+    nCrossSection += CheckedCast<int>(poly.size());
     SimplePolygonIdx simpleIndexed;
     for (const vec2& polyVert : poly) {
       vertPos.push_back({polyVert.x, polyVert.y, 0.0});
@@ -249,7 +249,7 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
     int j = 0;
     int polyStart = 0;
     for (const auto& poly : crossSection) {
-      const int polySize = static_cast<int>(poly.size());
+      const int polySize = CheckedCast<int>(poly.size());
       for (int vert = 0; vert < polySize; ++vert) {
         int offset = polyStart + nCrossSection * i;
         int thisVert = vert + offset;
@@ -373,7 +373,7 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
     }
 
     for (size_t polyVert = 0; polyVert < poly.size(); ++polyVert) {
-      const int startPosIndex = static_cast<int>(vertPos.size());
+      const int startPosIndex = CheckedCast<int>(vertPos.size());
 
       if (!isFullRevolution) startPoses.push_back(startPosIndex);
 
@@ -412,7 +412,7 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
         }
       }
       if (!isFullRevolution)
-        endPoses.push_back(static_cast<int>(vertPos.size()) - 1);
+        endPoses.push_back(CheckedCast<int>(vertPos.size()) - 1);
     }
   }
 
@@ -462,7 +462,7 @@ std::vector<Manifold> Manifold::Decompose() const {
     return {PropagateStatus(pImpl_->status_)};
   }
   DisjointSets uf(NumVert());
-  const int numHalfedge = static_cast<int>(pImpl_->halfedge_.size());
+  const int numHalfedge = CheckedCast<int>(pImpl_->halfedge_.size());
   for (int edge = 0; edge < numHalfedge; ++edge) {
     if (pImpl_->halfedge_.IsForward(edge)) {
       uf.unite(pImpl_->halfedge_.Start(edge), pImpl_->halfedge_.End(edge));
@@ -478,7 +478,7 @@ std::vector<Manifold> Manifold::Decompose() const {
   }
   Vec<int> vertLabel(componentIndices);
 
-  const int numVert = static_cast<int>(NumVert());
+  const int numVert = CheckedCast<int>(NumVert());
   std::vector<Manifold> meshes;
   for (int i = 0; i < numComponents; ++i) {
     auto impl = std::make_shared<Impl>();

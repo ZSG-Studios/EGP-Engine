@@ -92,7 +92,7 @@ class HashTableD {
              uint32_t step = 1)
       : step_{step}, keys_{keys}, values_{values}, used_{used} {}
 
-  int Size() const { return static_cast<int>(keys_.size()); }
+  int Size() const { return CheckedCast<int>(keys_.size()); }
 
   bool Full() const {
     return used_.load(std::memory_order_relaxed) * 2 >

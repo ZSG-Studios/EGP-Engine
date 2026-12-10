@@ -416,7 +416,7 @@ int Manifold::Genus() const {
   const int64_t chi = static_cast<int64_t>(NumVert()) -
                       static_cast<int64_t>(NumEdge()) +
                       static_cast<int64_t>(NumTri());
-  return static_cast<int>(1 - chi / 2);
+  return CheckedCast<int>(1 - chi / 2);
 }
 
 /**

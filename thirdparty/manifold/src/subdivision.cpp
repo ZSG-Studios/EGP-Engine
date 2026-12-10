@@ -44,7 +44,7 @@ class Partition {
   }
 
   int NumInterior() const {
-    return static_cast<int>(vertBary.size()) - InteriorOffset();
+    return CheckedCast<int>(vertBary.size()) - InteriorOffset();
   }
 
   static Partition GetPartition(ivec4 divisions) {
@@ -204,7 +204,7 @@ class Partition {
         const int nh = static_cast<int>(
             std::max(1., std::round(std::sqrt(n[2] * n[2] - ns * ns))));
 
-        const int hOffset = static_cast<int>(partition.vertBary.size());
+        const int hOffset = CheckedCast<int>(partition.vertBary.size());
         const vec4 middleBary = partition.vertBary[edgeOffsets[0] + ns - 1];
         for (int j = 1; j < nh; ++j) {
           partition.vertBary.push_back(
@@ -345,7 +345,7 @@ class Partition {
       newEdgeAdded[0] = std::abs(nextOffset1 - newEdgeOffsets[0]) - 1;
       newEdgeAdded[1] = added;
       newEdgeAdded[2] = std::abs(nextOffset3 - newEdgeOffsets[2]) - 1;
-      newEdgeOffsets[1] = static_cast<int>(vertBary.size());
+      newEdgeOffsets[1] = CheckedCast<int>(vertBary.size());
       newEdgeOffsets[2] = nextOffset3;
 
       for (int j = 0; j < added; ++j) {
@@ -459,7 +459,7 @@ Manifold::Impl::BaryIndices Manifold::Impl::GetIndices(int halfedge) const {
  * version if desired.
  */
 void Manifold::Impl::FillRetainedVerts(Vec<Barycentric>& vertBary) const {
-  const int numTri = static_cast<int>(halfedge_.size() / 3);
+  const int numTri = CheckedCast<int>(halfedge_.size() / 3);
   for (int tri = 0; tri < numTri; ++tri) {
     for (const int i : {0, 1, 2}) {
       const BaryIndices indices = GetIndices(3 * tri + i);
@@ -482,9 +482,9 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
     std::function<int(vec3, vec4, vec4)> edgeDivisions, bool keepInterior) {
   halfedge_.MakeUnique();
   Vec<TmpEdge> edges = CreateTmpEdges(halfedge_);
-  const int numVert = static_cast<int>(NumVert());
-  const int numEdge = static_cast<int>(edges.size());
-  const int numTri = static_cast<int>(NumTri());
+  const int numVert = CheckedCast<int>(NumVert());
+  const int numEdge = CheckedCast<int>(edges.size());
+  const int numTri = CheckedCast<int>(NumTri());
   Vec<int> half2Edge(2 * numEdge);
   auto policy = autoPolicy(numEdge, 10000);
   for_each_n(policy, countAt(0), numEdge,
@@ -566,7 +566,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                  numVert);
 
   Vec<Barycentric> vertBary(edgeOffset.back() + edgeAdded.back());
-  const int totalEdgeAdded = static_cast<int>(vertBary.size()) - numVert;
+  const int totalEdgeAdded = CheckedCast<int>(vertBary.size()) - numVert;
   FillRetainedVerts(vertBary);
   for_each_n(policy, countAt(0), numEdge,
              [&vertBary, &edges, &edgeAdded, &edgeOffset, this](const int i) {
@@ -692,8 +692,8 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
   vertPos_ = newVertPos;
 
   if (numProp_ > 0) {
-    const int numPropVert = static_cast<int>(NumPropVert());
-    const int addedVerts = static_cast<int>(NumVert()) - numVert;
+    const int numPropVert = CheckedCast<int>(NumPropVert());
+    const int addedVerts = CheckedCast<int>(NumVert()) - numVert;
     const int propOffset = numPropVert - numVert;
     // duplicate the prop verts along all new edges even though this is
     // unnecessary for edges that share the same prop verts. The duplicates will

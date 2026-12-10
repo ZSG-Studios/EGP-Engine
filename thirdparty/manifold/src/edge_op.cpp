@@ -165,7 +165,7 @@ void Manifold::Impl::CollapseShortEdges(int firstNewVert) {
   ZoneScopedN("CollapseShortEdge");
   FlagStore s;
   size_t numFlagged = 0;
-  const int nbEdges = static_cast<int>(halfedge_.size());
+  const int nbEdges = CheckedCast<int>(halfedge_.size());
 
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
@@ -210,7 +210,7 @@ void Manifold::Impl::CollapseShortEdges(int firstNewVert) {
 void Manifold::Impl::CollapseColinearEdges(int firstNewVert) {
   FlagStore s;
   size_t numFlagged = 0;
-  const int nbEdges = static_cast<int>(halfedge_.size());
+  const int nbEdges = CheckedCast<int>(halfedge_.size());
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
   while (1) {
@@ -266,7 +266,7 @@ void Manifold::Impl::SwapDegenerates(int firstNewVert) {
   ZoneScopedN("RecursiveEdgeSwap");
   FlagStore s;
   size_t numFlagged = 0;
-  const int nbEdges = static_cast<int>(halfedge_.size());
+  const int nbEdges = CheckedCast<int>(halfedge_.size());
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
 
@@ -333,7 +333,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
     const int vert = halfedge_.Start(current);
     if (vert == startVert) {
       // Single topological unit needs 2 faces added to be split
-      const int newVert = static_cast<int>(vertPos_.size());
+      const int newVert = CheckedCast<int>(vertPos_.size());
       vertPos_.push_back(vertPos_[endVert]);
       if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
       current = halfedge_.Pair(NextHalfedge(current));
@@ -341,7 +341,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
       UpdateVert(newVert, current, opposite);
 
-      int newHalfedge = static_cast<int>(halfedge_.size());
+      int newHalfedge = CheckedCast<int>(halfedge_.size());
       int oldFace = current / 3;
       int outsideVert = halfedge_.Start(current);
       halfedge_.push_back(endVert, -1, endProp);
@@ -374,7 +374,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
   if (current == edge) {
     // Separate topological unit needs no new faces to be split
-    const int newVert = static_cast<int>(vertPos_.size());
+    const int newVert = CheckedCast<int>(vertPos_.size());
     vertPos_.push_back(vertPos_[endVert]);
     if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
 
@@ -397,7 +397,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
   if (current == pair) {
     // Split the pinched vert the previous split created.
-    const int newVert = static_cast<int>(vertPos_.size());
+    const int newVert = CheckedCast<int>(vertPos_.size());
     vertPos_.push_back(vertPos_[endVert]);
     if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
 
@@ -431,9 +431,9 @@ void Manifold::Impl::UpdateVert(int vert, int startEdge, int endEdge) {
 // instead we duplicate the two verts and attach the manifolds the other way
 // across this edge.
 void Manifold::Impl::FormLoop(int current, int end) {
-  int startVert = static_cast<int>(vertPos_.size());
+  int startVert = CheckedCast<int>(vertPos_.size());
   vertPos_.push_back(vertPos_[halfedge_.Start(current)]);
-  int endVert = static_cast<int>(vertPos_.size());
+  int endVert = CheckedCast<int>(vertPos_.size());
   vertPos_.push_back(vertPos_[halfedge_.End(current)]);
 
   int oldMatch = halfedge_.Pair(current);
@@ -661,7 +661,7 @@ void Manifold::Impl::RecursiveEdgeSwap(const int edge, int& tag,
       halfedge_.SetProp(tri0edge[0], halfedge_.Prop(tri1edge[2]));
       halfedge_.SetProp(tri0edge[2], halfedge_.Prop(tri1edge[2]));
       const int numProp = numProp_;
-      const int newProp = static_cast<int>(prop.size() / numProp);
+      const int newProp = CheckedCast<int>(prop.size() / numProp);
       const int propIdx0 = halfedge_.Prop(tri1edge[0]);
       const int propIdx1 = halfedge_.Prop(tri1edge[1]);
       for (int p = 0; p < numProp; ++p) {
@@ -798,13 +798,13 @@ void Manifold::Impl::SplitPinchedVerts() {
   {
     std::vector<bool> vertProcessed(NumVert(), false);
     std::vector<bool> halfedgeProcessed(nbEdges, false);
-    for (int i = 0; i < static_cast<int>(nbEdges); ++i) {
+    for (int i = 0; i < CheckedCast<int>(nbEdges); ++i) {
       if (halfedgeProcessed[i]) continue;
       int vert = halfedge_.Start(i);
       if (vert == -1) continue;
       if (vertProcessed[vert]) {
         vertPos_.push_back(vertPos_[vert]);
-        vert = static_cast<int>(NumVert()) - 1;
+        vert = CheckedCast<int>(NumVert()) - 1;
         ForVert(i, [this, &halfedgeProcessed, vert](int current) {
           halfedgeProcessed[current] = true;
           halfedge_.SetStart(current, vert);
@@ -824,7 +824,7 @@ void Manifold::Impl::DedupeEdges() {
   while (1) {
     ZoneScopedN("DedupeEdge");
 
-    const int nbEdges = static_cast<int>(halfedge_.size());
+    const int nbEdges = CheckedCast<int>(halfedge_.size());
     std::vector<int> duplicates;
     auto localLoop = [&](int start, int end, std::vector<bool>& local,
                          std::vector<int>& results) {

@@ -102,7 +102,7 @@ namespace manifold {
 bool Manifold::Impl::IsManifold() const {
   if (halfedge_.size() == 0) return true;
   if (halfedge_.size() % 3 != 0) return false;
-  return all_of(countAt(0), countAt(static_cast<int>(halfedge_.size())),
+  return all_of(countAt(0), countAt(CheckedCast<int>(halfedge_.size())),
                 CheckHalfedges{halfedge_});
 }
 
@@ -195,7 +195,7 @@ bool Manifold::Impl::IsSelfIntersecting() const {
  */
 bool Manifold::Impl::MatchesTriNormals() const {
   if (halfedge_.size() == 0 || faceNormal_.size() != NumTri()) return true;
-  return all_of(countAt(0), countAt(static_cast<int>(NumTri())),
+  return all_of(countAt(0), countAt(CheckedCast<int>(NumTri())),
                 [this](int face) {
     if (halfedge_.Pair(3 * face) < 0) return true;
 
@@ -223,8 +223,8 @@ bool Manifold::Impl::MatchesTriNormals() const {
  */
 int Manifold::Impl::NumDegenerateTris() const {
   if (halfedge_.size() == 0 || faceNormal_.size() != NumTri()) return true;
-  return static_cast<int>(count_if(
-      countAt(0), countAt(static_cast<int>(NumTri())), [this](int face) {
+  return CheckedCast<int>(count_if(
+      countAt(0), countAt(CheckedCast<int>(NumTri())), [this](int face) {
     if (halfedge_.Pair(3 * face) < 0) return true;
 
     const mat2x3 projection = GetAxisAlignedProjection(faceNormal_[face]);
@@ -249,7 +249,7 @@ bool Manifold::Impl::IsConvex() const {
   if (genus != 0) return false;
 
   // Iterate across all edges; return false if any edges are concave
-  const int nbEdges = static_cast<int>(halfedge_.size());
+  const int nbEdges = CheckedCast<int>(halfedge_.size());
   return all_of(countAt(0), countAt(nbEdges), [this](int idx) {
     if (!halfedge_.IsForward(idx)) return true;
 
@@ -287,7 +287,7 @@ double Manifold::Impl::GetProperty(Property prop) const {
   // Kahan summation
   double value = 0;
   double valueCompensation = 0;
-  for (int i = 0; i < static_cast<int>(NumTri()); ++i) {
+  for (int i = 0; i < CheckedCast<int>(NumTri()); ++i) {
     const double value1 = prop == Property::SurfaceArea ? Area(i) : Volume(i);
     const double t = value + value1;
     valueCompensation += (value - t) + value1;

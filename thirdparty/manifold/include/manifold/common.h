@@ -14,9 +14,11 @@
 
 #pragma once
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <limits>
 #include <memory>
+#include <type_traits>
 #include <vector>
 
 #if defined(MANIFOLD_DEBUG) || defined(MANIFOLD_TIMING)
@@ -28,6 +30,37 @@
 #include "linalg.h"
 
 namespace manifold {
+
+/**
+ * Converts an integer count, index or ID to the integer type the library
+ * stores it in (int for vertex, halfedge, triangle, property and mesh
+ * indexes). A value outside the target type's range cannot be represented
+ * by those indexes at all, so instead of wrapping into a wrong index this
+ * stops the program, like the allocation size check in Vec::reserve. Input
+ * that can be rejected with an Error is checked before it gets here.
+ */
+template <typename To, typename From>
+inline To CheckedCast(From v) {
+  static_assert(std::is_integral<To>::value && std::is_integral<From>::value,
+                "CheckedCast converts between integer types");
+  if constexpr (std::is_signed<From>::value == std::is_signed<To>::value) {
+    if constexpr (sizeof(From) > sizeof(To)) {
+      if (v < static_cast<From>(std::numeric_limits<To>::min()) ||
+          v > static_cast<From>(std::numeric_limits<To>::max()))
+        std::abort();
+    }
+  } else if constexpr (std::is_signed<From>::value) {
+    if (v < 0) std::abort();
+    if constexpr (sizeof(From) > sizeof(To)) {
+      if (v > static_cast<From>(std::numeric_limits<To>::max())) std::abort();
+    }
+  } else {
+    if constexpr (sizeof(From) >= sizeof(To)) {
+      if (v > static_cast<From>(std::numeric_limits<To>::max())) std::abort();
+    }
+  }
+  return static_cast<To>(v);
+}
 
 // Forward decls for ExecutionContext factory methods (full defs in
 // manifold.h / mesh.h).

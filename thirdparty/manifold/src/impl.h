@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #pragma once
+#include <algorithm>
 #include <map>
 
 #include "collider.h"
@@ -309,6 +310,15 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
     return;
   }
 
+  // Vertices, halfedges (three per triangle) and property channels are
+  // indexed with int.
+  constexpr I kMaxIndex = static_cast<I>(std::numeric_limits<int>::max());
+  if (numVert > kMaxIndex || numTri > kMaxIndex / 3 ||
+      meshGL.numProp - 3 > kMaxIndex) {
+    MakeEmpty(Error::ResultTooLarge);
+    return;
+  }
+
   if (meshGL.mergeFromVert.size() != meshGL.mergeToVert.size()) {
     MakeEmpty(Error::MergeVectorsDifferentLengths);
     return;
@@ -329,6 +339,18 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
 
   if (!meshGL.faceID.empty() && meshGL.faceID.size() != meshGL.NumTri()) {
     MakeEmpty(Error::FaceIDWrongLength);
+    return;
+  }
+
+  // Face IDs and run original IDs are stored as int, where a negative value
+  // means "none"; a larger ID would turn into one.
+  const auto fitsInt = [](I id) {
+    return id <= static_cast<I>(std::numeric_limits<int>::max());
+  };
+  if (!std::all_of(meshGL.faceID.begin(), meshGL.faceID.end(), fitsInt) ||
+      !std::all_of(meshGL.runOriginalID.begin(), meshGL.runOriginalID.end(),
+                   fitsInt)) {
+    MakeEmpty(Error::InvalidConstruction);
     return;
   }
 
@@ -363,12 +385,12 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
         MakeEmpty(Error::MergeIndexOutOfBounds);
         return;
       }
-      prop2vert[from] = static_cast<int>(to);
+      prop2vert[from] = CheckedCast<int>(to);
     }
   }
 
   const auto numProp = meshGL.numProp - 3;
-  numProp_ = static_cast<int>(numProp);
+  numProp_ = CheckedCast<int>(numProp);
   properties_.resize_nofill(meshGL.NumVert() * numProp);
   tolerance_ = meshGL.tolerance;
   // This will have unreferenced duplicate positions that will be removed by
@@ -393,7 +415,7 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
   triRef.resize_nofill(meshGL.NumTri());
 
   auto runIndex = meshGL.runIndex;
-  const auto runEnd = static_cast<I>(meshGL.triVerts.size());
+  const auto runEnd = CheckedCast<I>(meshGL.triVerts.size());
   if (runIndex.empty()) {
     runIndex = {0, runEnd};
   } else if (runIndex.size() == meshGL.runOriginalID.size()) {
@@ -403,15 +425,15 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
   }
 
   const auto startID =
-      Impl::ReserveIDs(static_cast<uint32_t>(
+      Impl::ReserveIDs(CheckedCast<uint32_t>(
           std::max(1_uz, meshGL.runOriginalID.size())));
   auto runOriginalID = meshGL.runOriginalID;
   if (runOriginalID.empty()) {
     runOriginalID.push_back(startID);
   }
   for (size_t i = 0; i < runOriginalID.size(); ++i) {
-    const int meshID = static_cast<int>(startID + i);
-    const int originalID = runOriginalID[i];
+    const int meshID = CheckedCast<int>(startID + i);
+    const int originalID = CheckedCast<int>(runOriginalID[i]);
     const bool backside = meshGL.Backside(i);
     // Per-run hasNormals (runFlags bit 1). Defensively require numProp >= 3
     // so a caller setting the bit on a too-small MeshGL doesn't make us read
@@ -422,8 +444,8 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
       ref.meshID = meshID;
       ref.originalID = originalID;
       ref.faceID =
-          meshGL.faceID.empty() ? -1 : static_cast<int>(meshGL.faceID[tri]);
-      ref.coplanarID = static_cast<int>(tri);
+          meshGL.faceID.empty() ? -1 : CheckedCast<int>(meshGL.faceID[tri]);
+      ref.coplanarID = CheckedCast<int>(tri);
     }
 
     if (meshGL.runTransform.empty()) {
@@ -455,8 +477,8 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
         MakeEmpty(Error::VertexOutOfBounds);
         return;
       }
-      triP[j] = static_cast<int>(vert);
-      triV[j] = prop2vert.empty() ? static_cast<int>(vert) : prop2vert[vert];
+      triP[j] = CheckedCast<int>(vert);
+      triV[j] = prop2vert.empty() ? CheckedCast<int>(vert) : prop2vert[vert];
     }
     if (triV[0] != triV[1] && triV[1] != triV[2] && triV[2] != triV[0]) {
       if (needsPropMap) {
@@ -518,8 +540,8 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
                                            int normalIdx) {
   ZoneScoped;
   const int numProp = impl.numProp_;
-  const int numVert = static_cast<int>(impl.NumPropVert());
-  const int numTri = static_cast<int>(impl.NumTri());
+  const int numVert = CheckedCast<int>(impl.NumPropVert());
+  const int numTri = CheckedCast<int>(impl.NumTri());
 
   const bool isOriginal = impl.meshRelation_.originalID >= 0;
   const bool updateNormals = !isOriginal && normalIdx >= 0;
@@ -534,7 +556,7 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
                                         impl.bBox_.Scale()));
   out.triVerts.resize(3 * numTri);
 
-  const int numHalfedge = static_cast<int>(impl.halfedgeTangent_.size());
+  const int numHalfedge = CheckedCast<int>(impl.halfedgeTangent_.size());
   out.halfedgeTangent.resize(4 * numHalfedge);
   for (int i = 0; i < numHalfedge; ++i) {
     const vec4 t = impl.halfedgeTangent_[i];
@@ -627,7 +649,7 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
          ++tri) {
       for (const int i : {0, 1, 2}) {
         const int prop = impl.halfedge_.Prop(3 * triNew2Old[tri] + i);
-        const int vert = static_cast<int>(out.triVerts[3 * tri + i]);
+        const int vert = CheckedCast<int>(out.triVerts[3 * tri + i]);
 
         auto& bin = vertPropPair[vert];
         bool bFound = false;
@@ -640,7 +662,7 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
         }
         if (bFound) continue;
         const int idx =
-            static_cast<int>(out.vertProperties.size() / out.numProp);
+            CheckedCast<int>(out.vertProperties.size() / out.numProp);
         out.triVerts[3 * tri + i] = idx;
         bin.push_back({prop, idx});
 
@@ -718,13 +740,20 @@ std::shared_ptr<Manifold::Impl> MakeSmoothImpl(
   // Skip tangent creation if ingest failed; phase counters must not
   // credit smoothing phases that never ran.
   if (impl->status_ != Manifold::Error::NoError) return impl;
+  // The caller's face IDs are stored as int, as in the MeshGL constructor.
+  if (!std::all_of(meshGL.faceID.begin(), meshGL.faceID.end(), [](I id) {
+        return id <= static_cast<I>(std::numeric_limits<int>::max());
+      })) {
+    impl->MakeEmpty(Manifold::Error::InvalidConstruction);
+    return impl;
+  }
   impl->CreateTangents(impl->UpdateSharpenedEdges(sharpenedEdges), ctx);
   // NumTri() is 0 after MakeEmpty, so this loop is a no-op on cancel.
   const size_t numTri = impl->NumTri();
   for (size_t i = 0; i < numTri; ++i) {
     if (meshGL.faceID.size() == numTri) {
       impl->meshRelation_.triRef[i].faceID =
-          static_cast<int>(
+          CheckedCast<int>(
               meshGL.faceID[impl->meshRelation_.triRef[i].faceID]);
     } else {
       impl->meshRelation_.triRef[i].faceID = -1;

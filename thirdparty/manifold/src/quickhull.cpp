@@ -180,14 +180,14 @@ HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
   for (const auto& face : builderObject.faces) {
     if (!face.isDisabled()) {
       halfEdgeIndexFaces.emplace_back(static_cast<size_t>(face.he));
-      faceMapping[i] = static_cast<int>(halfEdgeIndexFaces.size()) - 1;
+      faceMapping[i] = CheckedCast<int>(halfEdgeIndexFaces.size()) - 1;
 
       const auto heIndices = builderObject.getHalfEdgeIndicesOfFace(face);
       for (const auto heIndex : heIndices) {
         const auto vertexIndex = builderObject.halfedges[heIndex].endVert;
         if (vertexMapping.count(vertexIndex) == 0) {
           vertices.push_back(vertexData[vertexIndex]);
-          vertexMapping[vertexIndex] = static_cast<int>(vertices.size()) - 1;
+          vertexMapping[vertexIndex] = CheckedCast<int>(vertices.size()) - 1;
         }
       }
     }
@@ -201,7 +201,7 @@ HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
                            builderObject.halfedgeToFace[i], 0});
       halfedgeToFace.push_back(builderObject.halfedgeToFace[i]);
       halfedgeNext.push_back(builderObject.halfedgeNext[i]);
-      halfEdgeMapping[i] = static_cast<int>(halfedges.size()) - 1;
+      halfEdgeMapping[i] = CheckedCast<int>(halfedges.size()) - 1;
     }
     i++;
   }
@@ -489,20 +489,20 @@ void QuickHull::createConvexHalfedgeMesh() {
 
     // Create new faces using the edgeloop
     for (size_t i = 0; i < horizonEdgeCount; i++) {
-      const int AB = static_cast<int>(horizonEdgesData[i]);
+      const int AB = CheckedCast<int>(horizonEdgesData[i]);
 
       auto horizonEdgeVertexIndices =
           mesh.getVertexIndicesOfHalfEdge(mesh.halfedges[AB]);
       int A, B, C;
       A = horizonEdgeVertexIndices[0];
       B = horizonEdgeVertexIndices[1];
-      C = static_cast<int>(activePointIndex);
+      C = CheckedCast<int>(activePointIndex);
 
-      const int newFaceIndex = static_cast<int>(mesh.addFace());
+      const int newFaceIndex = CheckedCast<int>(mesh.addFace());
       newFaceIndices.push_back(newFaceIndex);
 
-      const int CA = static_cast<int>(newHalfedgeIndices[2 * i + 0]);
-      const int BC = static_cast<int>(newHalfedgeIndices[2 * i + 1]);
+      const int CA = CheckedCast<int>(newHalfedgeIndices[2 * i + 0]);
+      const int BC = CheckedCast<int>(newHalfedgeIndices[2 * i + 1]);
 
       mesh.halfedgeNext[AB] = BC;
       mesh.halfedgeNext[BC] = CA;
@@ -522,9 +522,9 @@ void QuickHull::createConvexHalfedgeMesh() {
       newFace.P = Plane(planeNormal, activePoint);
       newFace.he = AB;
 
-      mesh.halfedges[CA].pairedHalfedge = static_cast<int>(
+      mesh.halfedges[CA].pairedHalfedge = CheckedCast<int>(
           newHalfedgeIndices[i > 0 ? i * 2 - 1 : 2 * horizonEdgeCount - 1]);
-      mesh.halfedges[BC].pairedHalfedge = static_cast<int>(
+      mesh.halfedges[BC].pairedHalfedge = CheckedCast<int>(
           newHalfedgeIndices[((i + 1) * 2) % (horizonEdgeCount * 2)]);
     }
 
@@ -555,7 +555,7 @@ void QuickHull::createConvexHalfedgeMesh() {
         DEBUG_ASSERT(newFace.pointsOnPositiveSide->size() > 0, logicErr,
                      "there should be points on the positive side");
         if (!newFace.inFaceStack) {
-          faceList.push_back(static_cast<int>(newFaceIndex));
+          faceList.push_back(CheckedCast<int>(newFaceIndex));
           newFace.inFaceStack = 1;
         }
       }
@@ -716,8 +716,8 @@ void QuickHull::setupInitialTetrahedron() {
     while (fourthPoint == firstPoint || fourthPoint == secondPoint)
       fourthPoint++;
     return mesh.setup(
-        static_cast<int>(firstPoint), static_cast<int>(secondPoint),
-        static_cast<int>(thirdPoint), static_cast<int>(fourthPoint));
+        CheckedCast<int>(firstPoint), CheckedCast<int>(secondPoint),
+        CheckedCast<int>(thirdPoint), CheckedCast<int>(fourthPoint));
   }
 
   // These three points form the base triangle for our tetrahedron.
@@ -769,9 +769,9 @@ void QuickHull::setupInitialTetrahedron() {
 
   // Create a tetrahedron half edge mesh and compute planes defined by each
   // triangle
-  mesh.setup(static_cast<int>(baseTriangle[0]),
-             static_cast<int>(baseTriangle[1]),
-             static_cast<int>(baseTriangle[2]), static_cast<int>(maxI));
+  mesh.setup(CheckedCast<int>(baseTriangle[0]),
+             CheckedCast<int>(baseTriangle[1]),
+             CheckedCast<int>(baseTriangle[2]), CheckedCast<int>(maxI));
   for (auto& f : mesh.faces) {
     auto v = mesh.getVertexIndicesOfFace(f);
     const vec3 N1 =

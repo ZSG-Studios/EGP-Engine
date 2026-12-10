@@ -96,7 +96,7 @@ struct HalfedgeTriangulation {
   }
 
   void AddHalfedge(int start, int end) {
-    const int halfedge = static_cast<int>(halfedges.size());
+    const int halfedge = CheckedCast<int>(halfedges.size());
     Halfedge data = {start, end, -1, -1};
     auto reverse = edge2halfedge.find(EdgeKey(end, start));
     if (reverse != edge2halfedge.end() && !reverse->second.empty()) {

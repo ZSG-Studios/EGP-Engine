@@ -89,7 +89,7 @@ void WriteLocalTriangles(Halfedges& output, VecView<int> contour2Tri,
   DEBUG_ASSERT(numTri <= 2, logicErr,
                "local face path only handles tris/quads");
   std::array<ivec3, 6> localEdges;
-  const int firstOut = static_cast<int>(3 * firstTri);
+  const int firstOut = CheckedCast<int>(3 * firstTri);
   int numEdge = 0;
   for (int tri = 0; tri < numTri; ++tri) {
     for (const int i : {0, 1, 2}) {
@@ -126,7 +126,7 @@ void WriteGeneralTriangulation(Halfedges& output, VecView<int> contour2Tri,
                                size_t firstTri,
                                const HalfedgeTriangulation& triangulation,
                                ExecutionContext::Impl* ctx) {
-  const int firstOut = static_cast<int>(3 * firstTri);
+  const int firstOut = CheckedCast<int>(3 * firstTri);
   const size_t numTriHalfedge = 3 * triangulation.NumTri();
   for_each_n(
       autoPolicy(numTriHalfedge, 100000), countAt(0), numTriHalfedge, ctx,
@@ -342,7 +342,7 @@ void Manifold::Impl::Face2Tri(const Vec<int>& faceEdge,
   for_each(autoPolicy(faceEdge.size(), 10000), countAt(0_uz),
            countAt(faceEdge.size() - 1), ctx, processFace2);
 #else
-  for (int face = 0; face < static_cast<int>(faceEdge.size()) - 1; ++face) {
+  for (int face = 0; face < CheckedCast<int>(faceEdge.size()) - 1; ++face) {
     if (IsCancelled(ctx)) return;
     const HalfedgeTriangulation* resultPtr = nullptr;
     auto result = results.find(face);
@@ -434,7 +434,7 @@ Polygons Manifold::Impl::Project() const {
   const mat2x3 projection = GetAxisAlignedProjection({0, 0, 1});
   Vec<Halfedge> cusps(NumEdge());
   size_t numCusps = 0;
-  for (int i = 0; i < static_cast<int>(halfedge_.size()); ++i) {
+  for (int i = 0; i < CheckedCast<int>(halfedge_.size()); ++i) {
     const int pair = halfedge_.Pair(i);
     if (faceNormal_[halfedge_.Pair(pair) / 3].z >= 0 &&
         faceNormal_[pair / 3].z < 0) {

@@ -73,7 +73,7 @@ struct CountVerts {
   void operator()(size_t i) {
     for (size_t j : {0, 1, 2})
       count[i] += std::abs(
-          inclusion[halfedges.Start(static_cast<int>(3 * i + j))]);
+          inclusion[halfedges.Start(CheckedCast<int>(3 * i + j))]);
   }
 };
 
@@ -581,7 +581,7 @@ void CreateProperties(Manifold::Impl& outR, const Manifold::Impl& inP,
   outR.numProp_ = numProp;
   if (numProp == 0) return;
 
-  const int numTri = static_cast<int>(outR.NumTri());
+  const int numTri = CheckedCast<int>(outR.NumTri());
   Vec<vec3> bary(outR.halfedge_.size());
   for_each_n(autoPolicy(numTri, 10000), countAt(0), numTri, ctx,
              Barycentric{bary, outR.meshRelation_.triRef, inP.vertPos_,
@@ -590,7 +590,7 @@ void CreateProperties(Manifold::Impl& outR, const Manifold::Impl& inP,
   if (IsCancelled(ctx)) return;
 
   using Entry = std::pair<ivec3, int>;
-  int idMissProp = static_cast<int>(outR.NumVert());
+  int idMissProp = CheckedCast<int>(outR.NumVert());
   std::vector<std::vector<Entry>> propIdx(outR.NumVert() + 1);
   std::vector<int> propMissIdx[2];
   propMissIdx[0].resize(inQ.NumPropVert(), -1);

@@ -142,7 +142,7 @@ Manifold::Impl::Impl(Shape shape, const mat3x4 m) {
 
 void Manifold::Impl::RemoveUnreferencedVerts() {
   ZoneScoped;
-  const int numVert = static_cast<int>(NumVert());
+  const int numVert = CheckedCast<int>(NumVert());
   Vec<int> keep(numVert, 0);
   auto policy = autoPolicy(numVert, 100000);
   for_each_n(policy, countAt(0), halfedge_.size(), [&keep, this](int edge) {
@@ -176,7 +176,7 @@ void Manifold::Impl::EagerTransformPropNormals(
   }
   if (!anyHasNormals) return;
   Vec<bool> propVisited(numPropVert, false);
-  for (int e = 0; e < static_cast<int>(halfedge.size()); ++e) {
+  for (int e = 0; e < CheckedCast<int>(halfedge.size()); ++e) {
     if (!TriHasNormals(meshRelation, e / 3)) continue;
     const int prop = halfedge.Prop(e);
     if (prop < 0 || propVisited[prop]) continue;
@@ -213,7 +213,7 @@ void Manifold::Impl::InitializeOriginal() {
 
 void Manifold::Impl::SetNormalsAndCoplanar() {
   ZoneScoped;
-  const int numTri = static_cast<int>(NumTri());
+  const int numTri = CheckedCast<int>(NumTri());
   faceNormal_.resize(numTri);
   struct TriPriority {
     double area2;
@@ -319,8 +319,8 @@ void Manifold::Impl::DedupePropVerts() {
 
   std::vector<int> label2vert(numLabels);
   for (size_t v = 0; v < numPropVert; ++v)
-    label2vert[vertLabels[v]] = static_cast<int>(v);
-  for (int edge = 0; edge < static_cast<int>(halfedge_.size()); ++edge) {
+    label2vert[vertLabels[v]] = CheckedCast<int>(v);
+  for (int edge = 0; edge < CheckedCast<int>(halfedge_.size()); ++edge) {
     halfedge_.SetProp(edge, label2vert[vertLabels[halfedge_.Prop(edge)]]);
   }
 }
@@ -374,7 +374,7 @@ void Manifold::Impl::CreateHalfedges(const Vec<ivec3>& triProp,
                                      const Vec<ivec3>& triVert) {
   ZoneScoped;
   const size_t numTri = triProp.size();
-  const int numHalfedge = static_cast<int>(3 * numTri);
+  const int numHalfedge = CheckedCast<int>(3 * numTri);
   Vec<CreateHalfedge> halfedge(numHalfedge);
   auto policy = autoPolicy(numTri, 100000);
 
@@ -754,7 +754,7 @@ void Manifold::Impl::IncrementMeshIDs() {
   // Update keys of the transform map
   std::map<int, Relation> oldTransforms;
   std::swap(meshRelation_.meshIDtransform, oldTransforms);
-  const uint32_t numMeshIDs = static_cast<uint32_t>(oldTransforms.size());
+  const uint32_t numMeshIDs = CheckedCast<uint32_t>(oldTransforms.size());
   int nextMeshID = ReserveIDs(numMeshIDs);
   for (const auto& pair : oldTransforms) {
     meshIDold2new.D().Insert(pair.first, nextMeshID);

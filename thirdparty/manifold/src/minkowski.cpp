@@ -109,7 +109,7 @@ Manifold Manifold::Impl::Minkowski(const Impl& other, bool inset,
                    std::vector<vec3> simpleHull;
                    for (int i : {0, 1, 2}) {
                      const int edge =
-                         static_cast<int>((offset + iter) * 3) + i;
+                         CheckedCast<int>((offset + iter) * 3) + i;
                      const auto vertex =
                          aImpl->vertPos_[aImpl->halfedge_.Start(edge)];
                      auto t = [vertex](vec3 v) { return v + vertex; };
@@ -138,7 +138,7 @@ Manifold Manifold::Impl::Minkowski(const Impl& other, bool inset,
     // Process each A face sequentially
     for (size_t aFace = 0; aFace < numTriA; ++aFace) {
       if (IsCancelled(ctx)) return cancelled();
-      const int aEdge = static_cast<int>(aFace * 3);
+      const int aEdge = CheckedCast<int>(aFace * 3);
       vec3 a1 = aImpl->vertPos_[aImpl->halfedge_.Start(aEdge + 0)];
       vec3 a2 = aImpl->vertPos_[aImpl->halfedge_.Start(aEdge + 1)];
       vec3 a3 = aImpl->vertPos_[aImpl->halfedge_.Start(aEdge + 2)];
