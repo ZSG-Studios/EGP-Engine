@@ -31,6 +31,7 @@
 #include "jolt_physics_direct_space_state_2d.h"
 
 #include "../../shapes/jolt_custom_motion_shape.h"
+#include "../../shapes/jolt_custom_shape_type.h"
 #include "../../spaces/jolt_query_collectors.h"
 #include "../jolt_physics_server_2d.h"
 #include "../misc/jolt_2d_conversions.h"
@@ -47,10 +48,12 @@
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/CollidePointResult.h>
 #include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/CollisionDispatch.h>
 #include <Jolt/Physics/Collision/ManifoldBetweenTwoFaces.h>
 #include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/ConvexShape.h>
+#include <Jolt/Physics/Collision/Shape/DecoratedShape.h>
 #include <Jolt/Physics/Collision/TransformedShape.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
@@ -151,8 +154,31 @@ void collect_leaves(const JoltSpace2D &p_space, const JPH::AABox &p_bounds, cons
 	}
 }
 
-// Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. A sweep needs a convex query
-// shape; callers check that. Faces are collected only without motion (the motion shape has no faces).
+// Passes on hits of (leaf, query shape) as hits of (query shape, leaf) on the leaf's body.
+class ReversedCollector2D final : public JPH::CollideShapeCollector {
+	JPH::BodyID body_id;
+	JPH::CollideShapeCollector &target;
+
+public:
+	ReversedCollector2D(const JPH::BodyID &p_body_id, JPH::CollideShapeCollector &r_target) :
+			body_id(p_body_id),
+			target(r_target) {}
+
+	virtual void AddHit(const JPH::CollideShapeResult &p_hit) override {
+		JPH::CollideShapeResult hit = p_hit.Reversed();
+		hit.mBodyID2 = body_id;
+		target.AddHit(hit);
+
+		if (target.ShouldEarlyOut()) {
+			ForceEarlyOut();
+		}
+	}
+};
+
+// Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. Faces are collected only without
+// motion (the motion shape has no faces). Jolt sweeps convex shapes only, so a concave query shape is swept the other
+// way round: the leaf's convex shape moves by -p_motion against it, as GodotCollisionSolver2D swaps the shapes. Two
+// concave shapes never collide in a sweep, in Godot neither.
 void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, bool p_collect_faces, const Leaf2D &p_leaf, JPH::CollideShapeCollector &r_collector) {
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = p_margin;
@@ -165,11 +191,31 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 		return;
 	}
 
-	ERR_FAIL_COND(!p_query.convex);
+	if (p_query.convex) {
+		JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*p_query.shape));
+		motion_shape.set_motion(p_query.transform_com.Multiply3x3Transposed(p_motion));
+		p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, p_query.get_base_offset(), r_collector);
+		return;
+	}
 
-	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*p_query.shape));
-	motion_shape.set_motion(p_query.transform_com.Multiply3x3Transposed(p_motion));
-	p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, p_query.get_base_offset(), r_collector);
+	// The leaf is the instance-overrides decorator around the shape itself (JoltShape2D::with_instance_overrides).
+	const JPH::Shape *leaf_shape = p_leaf.transformed_shape.mShape;
+	if (leaf_shape->GetSubType() == JoltCustomShapeSubType::INSTANCE_OVERRIDES) {
+		leaf_shape = static_cast<const JPH::DecoratedShape *>(leaf_shape)->GetInnerShape();
+	}
+
+	if (leaf_shape->GetType() != JPH::EShapeType::Convex) {
+		return;
+	}
+
+	const JPH::RVec3 base_offset = p_query.get_base_offset();
+	const JPH::RMat44 leaf_transform_com = p_leaf.transformed_shape.GetCenterOfMassTransform();
+
+	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*leaf_shape));
+	motion_shape.set_motion(leaf_transform_com.Multiply3x3Transposed(-p_motion));
+
+	ReversedCollector2D reversed_collector(p_leaf.transformed_shape.mBodyID, r_collector);
+	JPH::CollisionDispatch::sCollideShapeVsShape(&motion_shape, p_query.shape, p_leaf.transformed_shape.GetShapeScale(), p_query.scale, leaf_transform_com.PostTranslated(-base_offset).ToMat44(), p_query.transform_com.PostTranslated(-base_offset).ToMat44(), p_leaf.transformed_shape.mSubShapeIDCreator, JPH::SubShapeIDCreator(), settings, reversed_collector);
 }
 
 bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
@@ -386,11 +432,11 @@ bool separation_ray_slides_on_slope(const JoltShape2D &p_shape) {
 }
 
 // Godot's binary search for the last free fraction of a motion: 8 steps, biased towards the end found so far.
-void binary_search_motion(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, int p_steps, real_t &r_low, real_t &r_high) {
+void binary_search_motion(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, real_t &r_low, real_t &r_high) {
 	r_low = real_t(0.0);
 	r_high = real_t(1.0);
 	real_t fraction_coeff = real_t(0.5);
-	for (int step = 0; step < p_steps; step++) {
+	for (int step = 0; step < MOTION_CAST_STEPS; step++) {
 		const real_t fraction = r_low + (r_high - r_low) * fraction_coeff;
 		if (leaf_collides(p_query, p_motion * static_cast<float>(fraction), p_margin, p_leaf)) {
 			r_high = fraction;
@@ -400,17 +446,6 @@ void binary_search_motion(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, fl
 			fraction_coeff = (step == 0 || r_high < real_t(1.0)) ? real_t(0.5) : real_t(0.75);
 		}
 	}
-}
-
-// Steps for `cast_motion`: at least Godot's 8, more for long motions so the safe fraction is within 0.01 px, at
-// most 16.
-int cast_motion_step_count(real_t p_motion_length) {
-	if (p_motion_length <= real_t(0.01)) {
-		return MOTION_CAST_STEPS;
-	}
-
-	const int steps = static_cast<int>(Math::ceil(Math::log(static_cast<double>(p_motion_length) / 0.01) / Math::LN2));
-	return CLAMP(steps, MOTION_CAST_STEPS, 16);
 }
 
 struct ExcludedPair2D {
@@ -553,7 +588,7 @@ int JoltPhysicsDirectSpaceState2D::intersect_shape(const PS2DT::ShapeParameters 
 	}
 
 	const JPH::Vec3 motion = JoltConv2D::vec_to_jolt(p_parameters.motion);
-	ERR_FAIL_COND_V_MSG(!query.convex && !motion.IsNearZero(), 0, "intersect_shape with a motion needs a convex shape when using Jolt Physics 2D.");
+	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), 0, "intersect_shape was given a motion that is not finite.");
 
 	const float margin = JoltUnits2D::length_to_jolt(p_parameters.margin);
 	const JoltQueryFilter2D query_filter(*space, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
@@ -596,7 +631,7 @@ bool JoltPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p_
 		return false;
 	}
 
-	ERR_FAIL_COND_V_MSG(!query.convex, false, "cast_motion needs a convex shape when using Jolt Physics 2D.");
+	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), false, "cast_motion was given a motion that is not finite.");
 
 	const JPH::Vec3 motion = JoltConv2D::vec_to_jolt(p_parameters.motion);
 	const float margin = JoltUnits2D::length_to_jolt(p_parameters.margin);
@@ -604,8 +639,6 @@ bool JoltPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p_
 
 	LocalVector<Leaf2D> leaves;
 	collect_leaves(*space, query.get_bounds(motion, margin), query_filter, query_filter, query_filter, leaves);
-
-	const int step_count = cast_motion_step_count(p_parameters.motion.length());
 
 	for (const Leaf2D &leaf : leaves) {
 		// Does it collide going all the way? Objects the shape starts inside are ignored.
@@ -615,7 +648,7 @@ bool JoltPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p_
 
 		real_t low = real_t(0.0);
 		real_t high = real_t(1.0);
-		binary_search_motion(query, motion, margin, leaf, step_count, low, high);
+		binary_search_motion(query, motion, margin, leaf, low, high);
 
 		if (low < r_closest_safe) {
 			r_closest_safe = low;
@@ -646,7 +679,7 @@ bool JoltPhysicsDirectSpaceState2D::collide_shape(const PS2DT::ShapeParameters &
 	}
 
 	const JPH::Vec3 motion = JoltConv2D::vec_to_jolt(p_parameters.motion);
-	ERR_FAIL_COND_V_MSG(!query.convex && !motion.IsNearZero(), false, "collide_shape with a motion needs a convex shape when using Jolt Physics 2D.");
+	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), false, "collide_shape was given a motion that is not finite.");
 
 	const float margin = JoltUnits2D::length_to_jolt(p_parameters.margin);
 	const JoltQueryFilter2D query_filter(*space, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
@@ -686,7 +719,7 @@ bool JoltPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_pa
 	}
 
 	const JPH::Vec3 motion = JoltConv2D::vec_to_jolt(p_parameters.motion);
-	ERR_FAIL_COND_V_MSG(!query.convex && !motion.IsNearZero(), false, "get_rest_info with a motion needs a convex shape when using Jolt Physics 2D.");
+	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), false, "get_rest_info was given a motion that is not finite.");
 
 	const float margin = JoltUnits2D::margin_to_jolt(MAX(p_parameters.margin, TEST_MOTION_MARGIN_MIN_VALUE));
 	const real_t margin_pixels = JoltUnits2D::length_to_godot(margin);
@@ -723,6 +756,7 @@ bool JoltPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_pa
 
 bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, const PS2DT::MotionParameters &p_parameters, PS2DT::MotionResult *r_result) const {
 	ERR_FAIL_COND_V_MSG(space->is_stepping(), false, "body_test_motion (maybe from move_and_slide?) must not be called while the physics space is being stepped.");
+	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), false, "body_test_motion was given a motion that is not finite.");
 
 	if (r_result != nullptr) {
 		r_result->collider_id = ObjectID();
@@ -870,11 +904,6 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 			continue;
 		}
 
-		// Jolt sweeps convex shapes only; a concave body shape takes part in recovery and the rest test.
-		if (!query.convex) {
-			continue;
-		}
-
 		collect_leaves(*space, query.get_bounds(motion, 0.0f), motion_filter, motion_filter, motion_filter, leaves);
 
 		bool stuck = false;
@@ -907,7 +936,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 
 			real_t low = real_t(0.0);
 			real_t high = real_t(1.0);
-			binary_search_motion(query, motion, 0.0f, leaf, MOTION_CAST_STEPS, low, high);
+			binary_search_motion(query, motion, 0.0f, leaf, low, high);
 
 			if (one_way) {
 				// The pair only counts if a contact a little further along faces the one-way direction (Godot

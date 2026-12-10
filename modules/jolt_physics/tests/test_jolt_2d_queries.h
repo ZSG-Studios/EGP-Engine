@@ -241,31 +241,56 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q3 intersect_shape uses the margin and the
 	CHECK(state->intersect_shape(parameters, results, 4) == 0);
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px in Godot's 8 steps") {
 	QueryScope scope;
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
 
-	// The circle touches the box after 140 of its 200 px.
+	// The circle touches the box after 40 of its 100 px; 8 steps resolve 100 px to 0.39 px.
 	PS2DT::ShapeParameters parameters;
 	parameters.shape_rid = scope.circle(real_t(10.0));
-	parameters.transform = Transform2D(real_t(0.0), Vector2(200, 0));
-	parameters.motion = Vector2(-200, 0);
+	parameters.transform = Transform2D(real_t(0.0), Vector2(100, 0));
+	parameters.motion = Vector2(-100, 0);
 
 	real_t safe = real_t(0.0);
 	real_t unsafe = real_t(0.0);
 	REQUIRE(state->cast_motion(parameters, safe, unsafe));
-	CHECK(is_near(safe * real_t(200.0), real_t(140.0), CAST_TOLERANCE));
+	CHECK(is_near(safe * real_t(100.0), real_t(40.0), CAST_TOLERANCE));
 	CHECK(unsafe >= safe);
-	CHECK(is_near(unsafe * real_t(200.0), real_t(140.0), CAST_TOLERANCE));
+	CHECK(is_near(unsafe * real_t(100.0), real_t(40.0), CAST_TOLERANCE));
 
 	// A motion that misses.
-	parameters.motion = Vector2(0, -200);
+	parameters.motion = Vector2(0, -100);
 	REQUIRE(state->cast_motion(parameters, safe, unsafe));
 	CHECK(safe == real_t(1.0));
 	CHECK(unsafe == real_t(1.0));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion sweeps a concave shape and rejects a motion that is not finite") {
+	QueryScope scope;
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+
+	// A concave square of half extent 20 touches the box after 30 of its 100 px.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.concave_polygon(square_segments(real_t(20.0)));
+	parameters.transform = Transform2D(real_t(0.0), Vector2(100, 0));
+	parameters.motion = Vector2(-100, 0);
+
+	real_t safe = real_t(0.0);
+	real_t unsafe = real_t(0.0);
+	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	CHECK(is_near(safe * real_t(100.0), real_t(30.0), CAST_TOLERANCE));
+	CHECK(is_near(unsafe * real_t(100.0), real_t(30.0), CAST_TOLERANCE));
+
+	ERR_PRINT_OFF;
+	parameters.motion = Vector2(static_cast<real_t>(Math::INF), real_t(0.0));
+	CHECK_FALSE(state->cast_motion(parameters, safe, unsafe));
+	ERR_PRINT_ON;
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
