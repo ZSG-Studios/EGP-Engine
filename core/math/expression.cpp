@@ -1327,7 +1327,7 @@ bool Expression::_execute(const Array &p_inputs, Object *p_instance, Expression:
 			const Expression::ArrayNode *array = static_cast<const Expression::ArrayNode *>(p_node);
 
 			Array arr;
-			arr.resize(array->array.size());
+			arr.resize(static_cast<int>(array->array.size()));
 			for (int i = 0; i < array->array.size(); i++) {
 				Variant value;
 				bool ret = _execute(p_inputs, p_instance, array->array[i], value, p_const_calls_only, r_error_str);
@@ -1384,7 +1384,7 @@ bool Expression::_execute(const Array &p_inputs, Object *p_instance, Expression:
 			}
 
 			Callable::CallError ce;
-			Variant::construct(constructor->data_type, r_ret, (const Variant **)argp.ptr(), argp.size(), ce);
+			Variant::construct(constructor->data_type, r_ret, const_cast<const Variant **>(argp.ptr()), static_cast<int>(argp.size()), ce);
 
 			if (ce.error != Callable::CallError::CALL_OK) {
 				r_error_str = vformat(RTR("Invalid arguments to construct '%s'"), Variant::get_type_name(constructor->data_type));
@@ -1412,9 +1412,9 @@ bool Expression::_execute(const Array &p_inputs, Object *p_instance, Expression:
 
 			r_ret = Variant(); //may not return anything
 			Callable::CallError ce;
-			Variant::call_utility_function(bifunc->func, &r_ret, (const Variant **)argp.ptr(), argp.size(), ce);
+			Variant::call_utility_function(bifunc->func, &r_ret, const_cast<const Variant **>(argp.ptr()), static_cast<int>(argp.size()), ce);
 			if (ce.error != Callable::CallError::CALL_OK) {
-				r_error_str = "Builtin call failed: " + Variant::get_call_error_text(bifunc->func, (const Variant **)argp.ptr(), argp.size(), ce);
+				r_error_str = "Builtin call failed: " + Variant::get_call_error_text(bifunc->func, const_cast<const Variant **>(argp.ptr()), static_cast<int>(argp.size()), ce);
 				return true;
 			}
 
@@ -1447,9 +1447,9 @@ bool Expression::_execute(const Array &p_inputs, Object *p_instance, Expression:
 
 			Callable::CallError ce;
 			if (p_const_calls_only) {
-				base.call_const(call->method, (const Variant **)argp.ptr(), argp.size(), r_ret, ce);
+				base.call_const(call->method, const_cast<const Variant **>(argp.ptr()), static_cast<int>(argp.size()), r_ret, ce);
 			} else {
-				base.callp(call->method, (const Variant **)argp.ptr(), argp.size(), r_ret, ce);
+				base.callp(call->method, const_cast<const Variant **>(argp.ptr()), static_cast<int>(argp.size()), r_ret, ce);
 			}
 
 			if (ce.error != Callable::CallError::CALL_OK) {

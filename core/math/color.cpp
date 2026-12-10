@@ -110,8 +110,7 @@ uint64_t Color::to_rgba64() const {
 }
 
 void _append_hex(float p_val, char32_t *r_string) {
-	int v = Math::round(p_val * 255.0f);
-	v = CLAMP(v, 0, 255);
+	int v = static_cast<int>(CLAMP(Math::round(p_val * 255.0f), 0.0f, 255.0f));
 
 	r_string[0] = hex_char_table_lower[(v >> 4) & 0xF];
 	r_string[1] = hex_char_table_lower[v & 0xF];
@@ -192,7 +191,7 @@ void Color::set_hsv(float p_h, float p_s, float p_v, float p_alpha) {
 
 	p_h *= 6.0f;
 	p_h = Math::fmod(p_h, 6);
-	i = Math::floor(p_h);
+	i = static_cast<int>(Math::floor(p_h));
 
 	f = p_h - i;
 	p = p_v * (1.0f - p_s);
@@ -432,7 +431,7 @@ int Color::find_named_color(const String &p_name) {
 }
 
 int Color::get_named_color_count() {
-	return std_size(named_colors);
+	return static_cast<int>(std_size(named_colors));
 }
 
 String Color::get_named_color_name(int p_idx) {
@@ -462,10 +461,10 @@ Color Color::from_hsv(float p_h, float p_s, float p_v, float p_alpha) {
 }
 
 Color Color::from_rgbe9995(uint32_t p_rgbe) {
-	float r = p_rgbe & 0x1ff;
-	float g = (p_rgbe >> 9) & 0x1ff;
-	float b = (p_rgbe >> 18) & 0x1ff;
-	float e = (p_rgbe >> 27);
+	float r = static_cast<float>(p_rgbe & 0x1ff);
+	float g = static_cast<float>((p_rgbe >> 9) & 0x1ff);
+	float b = static_cast<float>((p_rgbe >> 18) & 0x1ff);
+	float e = static_cast<float>(p_rgbe >> 27);
 	float m = Math::pow(2.0f, e - 15.0f - 9.0f);
 
 	float rd = r * m;

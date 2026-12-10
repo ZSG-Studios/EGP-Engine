@@ -179,17 +179,17 @@ Vector4 Vector4::posmodv(const Vector4 &p_modv) const {
 }
 
 void Vector4::snap(const Vector4 &p_step) {
-	x = Math::snapped(x, p_step.x);
-	y = Math::snapped(y, p_step.y);
-	z = Math::snapped(z, p_step.z);
-	w = Math::snapped(w, p_step.w);
+	x = static_cast<real_t>(Math::snapped(x, p_step.x));
+	y = static_cast<real_t>(Math::snapped(y, p_step.y));
+	z = static_cast<real_t>(Math::snapped(z, p_step.z));
+	w = static_cast<real_t>(Math::snapped(w, p_step.w));
 }
 
 void Vector4::snapf(real_t p_step) {
-	x = Math::snapped(x, p_step);
-	y = Math::snapped(y, p_step);
-	z = Math::snapped(z, p_step);
-	w = Math::snapped(w, p_step);
+	x = static_cast<real_t>(Math::snapped(x, p_step));
+	y = static_cast<real_t>(Math::snapped(y, p_step));
+	z = static_cast<real_t>(Math::snapped(z, p_step));
+	w = static_cast<real_t>(Math::snapped(w, p_step));
 }
 
 Vector4 Vector4::snapped(const Vector4 &p_step) const {

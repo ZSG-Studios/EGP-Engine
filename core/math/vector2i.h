@@ -241,15 +241,18 @@ constexpr Vector2i operator*(int32_t p_scalar, const Vector2i &p_vector) {
 }
 
 constexpr Vector2i operator*(int64_t p_scalar, const Vector2i &p_vector) {
-	return p_vector * p_scalar;
+	ERR_FAIL_COND_V(p_scalar < INT32_MIN || p_scalar > INT32_MAX, Vector2i());
+	return p_vector * static_cast<int32_t>(p_scalar);
 }
 
 constexpr Vector2i operator*(float p_scalar, const Vector2i &p_vector) {
-	return p_vector * p_scalar;
+	ERR_FAIL_COND_V(!(p_scalar >= -2147483648.0f && p_scalar < 2147483648.0f), Vector2i());
+	return p_vector * static_cast<int32_t>(p_scalar);
 }
 
 constexpr Vector2i operator*(double p_scalar, const Vector2i &p_vector) {
-	return p_vector * p_scalar;
+	ERR_FAIL_COND_V(!(p_scalar > -2147483649.0 && p_scalar < 2147483648.0), Vector2i());
+	return p_vector * static_cast<int32_t>(p_scalar);
 }
 
 typedef Vector2i Size2i;

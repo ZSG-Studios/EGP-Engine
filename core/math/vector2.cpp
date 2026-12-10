@@ -153,14 +153,14 @@ Vector2 Vector2::clampf(real_t p_min, real_t p_max) const {
 
 Vector2 Vector2::snapped(const Vector2 &p_step) const {
 	return Vector2(
-			Math::snapped(x, p_step.x),
-			Math::snapped(y, p_step.y));
+			static_cast<real_t>(Math::snapped(x, p_step.x)),
+			static_cast<real_t>(Math::snapped(y, p_step.y)));
 }
 
 Vector2 Vector2::snappedf(real_t p_step) const {
 	return Vector2(
-			Math::snapped(x, p_step),
-			Math::snapped(y, p_step));
+			static_cast<real_t>(Math::snapped(x, p_step)),
+			static_cast<real_t>(Math::snapped(y, p_step)));
 }
 
 Vector2 Vector2::limit_length(real_t p_len) const {

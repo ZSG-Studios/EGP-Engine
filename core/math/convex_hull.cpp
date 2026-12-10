@@ -2244,7 +2244,8 @@ Error ConvexHullComputer::convex_hull(const Vector<Vector3> &p_points, Geometry3
 	}
 
 	ConvexHullComputer ch;
-	ch.compute(p_points.ptr(), p_points.size(), -1.0, -1.0);
+	ERR_FAIL_COND_V(p_points.size() > INT32_MAX, ERR_INVALID_PARAMETER);
+	ch.compute(p_points.ptr(), static_cast<int32_t>(p_points.size()), -1.0, -1.0);
 
 	r_mesh.vertices = ch.vertices;
 
@@ -2260,7 +2261,7 @@ Error ConvexHullComputer::convex_hull(const Vector<Vector3> &p_points, Geometry3
 		const Edge *e_start = &ch.edges[ch.faces[i]];
 		const Edge *e = e_start;
 		do {
-			int64_t ofs = e - ch.edges.ptr();
+			uint32_t ofs = static_cast<uint32_t>(e - ch.edges.ptr());
 			edge_faces[ofs] = i;
 
 			e = e->get_next_edge_of_face();

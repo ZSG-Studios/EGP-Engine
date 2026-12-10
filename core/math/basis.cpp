@@ -817,9 +817,9 @@ void Basis::get_axis_angle(Vector3 &r_axis, real_t &r_angle) const {
 		s = 1;
 	}
 
-	x = (rows[2][1] - rows[1][2]) / s;
-	y = (rows[0][2] - rows[2][0]) / s;
-	z = (rows[1][0] - rows[0][1]) / s;
+	x = static_cast<real_t>((rows[2][1] - rows[1][2]) / s);
+	y = static_cast<real_t>((rows[0][2] - rows[2][0]) / s);
+	z = static_cast<real_t>((rows[1][0] - rows[0][1]) / s);
 
 	r_axis = Vector3(x, y, z);
 	// acos does clamping.

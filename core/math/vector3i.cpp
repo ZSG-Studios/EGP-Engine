@@ -55,18 +55,24 @@ Vector3i Vector3i::clampi(int32_t p_min, int32_t p_max) const {
 			CLAMP(z, p_min, p_max));
 }
 
+static int32_t _vector3i_snapped_component(int32_t p_value, int32_t p_step) {
+	const double snapped = Math::snapped(p_value, p_step);
+	ERR_FAIL_COND_V_MSG(snapped < INT32_MIN || snapped > INT32_MAX, p_value, "Snapped value is out of the int32 range.");
+	return static_cast<int32_t>(snapped);
+}
+
 Vector3i Vector3i::snapped(const Vector3i &p_step) const {
 	return Vector3i(
-			Math::snapped(x, p_step.x),
-			Math::snapped(y, p_step.y),
-			Math::snapped(z, p_step.z));
+			_vector3i_snapped_component(x, p_step.x),
+			_vector3i_snapped_component(y, p_step.y),
+			_vector3i_snapped_component(z, p_step.z));
 }
 
 Vector3i Vector3i::snappedi(int32_t p_step) const {
 	return Vector3i(
-			Math::snapped(x, p_step),
-			Math::snapped(y, p_step),
-			Math::snapped(z, p_step));
+			_vector3i_snapped_component(x, p_step),
+			_vector3i_snapped_component(y, p_step),
+			_vector3i_snapped_component(z, p_step));
 }
 
 Vector3i::operator String() const {
@@ -74,5 +80,5 @@ Vector3i::operator String() const {
 }
 
 Vector3i::operator Vector3() const {
-	return Vector3(x, y, z);
+	return Vector3(static_cast<real_t>(x), static_cast<real_t>(y), static_cast<real_t>(z));
 }

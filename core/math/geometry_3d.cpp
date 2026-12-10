@@ -219,7 +219,7 @@ enum _CellFlags {
 };
 
 static inline void _plot_face(uint8_t ***p_cell_status, int p_x, int p_y, int p_z, int p_len_x, int p_len_y, int p_len_z, const Vector3 &p_voxelsize, const Face3 &p_face) {
-	AABB aabb(Vector3(p_x, p_y, p_z), Vector3(p_len_x, p_len_y, p_len_z));
+	AABB aabb(Vector3(static_cast<real_t>(p_x), static_cast<real_t>(p_y), static_cast<real_t>(p_z)), Vector3(static_cast<real_t>(p_len_x), static_cast<real_t>(p_len_y), static_cast<real_t>(p_len_z)));
 	aabb.position = aabb.position * p_voxelsize;
 	aabb.size = aabb.size * p_voxelsize;
 
@@ -430,7 +430,7 @@ static inline void _build_faces(uint8_t ***p_cell_status, int p_x, int p_y, int 
 		}
 
 		for (int j = 0; j < 4; j++) {
-			face_points[j] = vert(indices[i][j]) + Vector3(p_x, p_y, p_z);
+			face_points[j] = vert(indices[i][j]) + Vector3(static_cast<real_t>(p_x), static_cast<real_t>(p_y), static_cast<real_t>(p_z));
 		}
 
 		r_faces.push_back(
@@ -448,14 +448,14 @@ static inline void _build_faces(uint8_t ***p_cell_status, int p_x, int p_y, int 
 }
 
 Vector<Face3> Geometry3D::wrap_geometry(const Vector<Face3> &p_array, real_t *r_error) {
-	int face_count = p_array.size();
+	int64_t face_count = p_array.size();
 	const Face3 *faces = p_array.ptr();
 	constexpr double min_size = 1.0;
 	constexpr int max_length = 20;
 
 	AABB global_aabb;
 
-	for (int i = 0; i < face_count; i++) {
+	for (int64_t i = 0; i < face_count; i++) {
 		if (i == 0) {
 			global_aabb = faces[i].get_aabb();
 		} else {
@@ -508,7 +508,7 @@ Vector<Face3> Geometry3D::wrap_geometry(const Vector<Face3> &p_array, real_t *r_
 
 	// Plot faces into cells.
 
-	for (int i = 0; i < face_count; i++) {
+	for (int64_t i = 0; i < face_count; i++) {
 		Face3 f = faces[i];
 		for (int j = 0; j < 3; j++) {
 			f.vertex[j] -= global_aabb.position;
@@ -553,10 +553,10 @@ Vector<Face3> Geometry3D::wrap_geometry(const Vector<Face3> &p_array, real_t *r_
 
 	// Transform face vertices to global coords.
 
-	int wrapped_faces_count = wrapped_faces.size();
+	int64_t wrapped_faces_count = wrapped_faces.size();
 	Face3 *wrapped_faces_ptr = wrapped_faces.ptrw();
 
-	for (int i = 0; i < wrapped_faces_count; i++) {
+	for (int64_t i = 0; i < wrapped_faces_count; i++) {
 		for (int j = 0; j < 3; j++) {
 			Vector3 &v = wrapped_faces_ptr[i].vertex[j];
 			v = v * voxelsize;
@@ -745,8 +745,8 @@ Vector<Plane> Geometry3D::build_cylinder_planes(real_t p_radius, real_t p_height
 	const double sides_step = Math::TAU / p_sides;
 	for (int i = 0; i < p_sides; i++) {
 		Vector3 normal;
-		normal[(p_axis + 1) % 3] = Math::cos(i * sides_step);
-		normal[(p_axis + 2) % 3] = Math::sin(i * sides_step);
+		normal[(p_axis + 1) % 3] = static_cast<real_t>(Math::cos(i * sides_step));
+		normal[(p_axis + 2) % 3] = static_cast<real_t>(Math::sin(i * sides_step));
 
 		planes.push_back(Plane(normal, p_radius));
 	}
@@ -776,8 +776,8 @@ Vector<Plane> Geometry3D::build_sphere_planes(real_t p_radius, int p_lats, int p
 	const double lon_step = Math::TAU / p_lons;
 	for (int i = 0; i < p_lons; i++) {
 		Vector3 normal;
-		normal[(p_axis + 1) % 3] = Math::cos(i * lon_step);
-		normal[(p_axis + 2) % 3] = Math::sin(i * lon_step);
+		normal[(p_axis + 1) % 3] = static_cast<real_t>(Math::cos(i * lon_step));
+		normal[(p_axis + 2) % 3] = static_cast<real_t>(Math::sin(i * lon_step));
 
 		planes.push_back(Plane(normal, p_radius));
 
@@ -807,8 +807,8 @@ Vector<Plane> Geometry3D::build_capsule_planes(real_t p_radius, real_t p_height,
 	const double sides_step = Math::TAU / p_sides;
 	for (int i = 0; i < p_sides; i++) {
 		Vector3 normal;
-		normal[(p_axis + 1) % 3] = Math::cos(i * sides_step);
-		normal[(p_axis + 2) % 3] = Math::sin(i * sides_step);
+		normal[(p_axis + 1) % 3] = static_cast<real_t>(Math::cos(i * sides_step));
+		normal[(p_axis + 2) % 3] = static_cast<real_t>(Math::sin(i * sides_step));
 
 		planes.push_back(Plane(normal, p_radius));
 
@@ -971,15 +971,15 @@ Vector<uint32_t> Geometry3D::generate_edf(const Vector<bool> &p_voxels, const Ve
 Vector<int8_t> Geometry3D::generate_sdf8(const Vector<uint32_t> &p_positive, const Vector<uint32_t> &p_negative) {
 	ERR_FAIL_COND_V(p_positive.size() != p_negative.size(), Vector<int8_t>());
 	Vector<int8_t> sdf8;
-	int s = p_positive.size();
+	int64_t s = p_positive.size();
 	sdf8.resize(s);
 
 	const uint32_t *rpos = p_positive.ptr();
 	const uint32_t *rneg = p_negative.ptr();
 	int8_t *wsdf = sdf8.ptrw();
-	for (int i = 0; i < s; i++) {
+	for (int64_t i = 0; i < s; i++) {
 		int32_t diff = int32_t(rpos[i]) - int32_t(rneg[i]);
-		wsdf[i] = CLAMP(diff, -128, 127);
+		wsdf[i] = static_cast<int8_t>(CLAMP(diff, -128, 127));
 	}
 	return sdf8;
 }

@@ -46,9 +46,9 @@ Vector3 Vector3::rotated(const Vector3 &p_axis, real_t p_angle) const {
 }
 
 void Vector3::snap(const Vector3 &p_step) {
-	x = Math::snapped(x, p_step.x);
-	y = Math::snapped(y, p_step.y);
-	z = Math::snapped(z, p_step.z);
+	x = static_cast<real_t>(Math::snapped(x, p_step.x));
+	y = static_cast<real_t>(Math::snapped(y, p_step.y));
+	z = static_cast<real_t>(Math::snapped(z, p_step.z));
 }
 
 Vector3 Vector3::snapped(const Vector3 &p_step) const {
@@ -58,9 +58,9 @@ Vector3 Vector3::snapped(const Vector3 &p_step) const {
 }
 
 void Vector3::snapf(real_t p_step) {
-	x = Math::snapped(x, p_step);
-	y = Math::snapped(y, p_step);
-	z = Math::snapped(z, p_step);
+	x = static_cast<real_t>(Math::snapped(x, p_step));
+	y = static_cast<real_t>(Math::snapped(y, p_step));
+	z = static_cast<real_t>(Math::snapped(z, p_step));
 }
 
 Vector3 Vector3::snappedf(real_t p_step) const {

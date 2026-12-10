@@ -200,7 +200,8 @@ public:
 	};
 
 	static Vector<OutputSimplex> tetrahedralize(const Vector<Vector3> &p_points) {
-		uint32_t point_count = p_points.size();
+		ERR_FAIL_COND_V(p_points.size() > UINT32_MAX - 4, Vector<OutputSimplex>());
+		uint32_t point_count = static_cast<uint32_t>(p_points.size());
 		Vector3 *points = (Vector3 *)memalloc(sizeof(Vector3) * (point_count + 4));
 		const Vector3 *src_points = p_points.ptr();
 		Vector3 proportions;
@@ -326,11 +327,11 @@ public:
 				new_simplex->SE = simplex_list.push_back(new_simplex);
 				{
 					Vector3 center;
-					center.x = double(new_simplex->circum_center_x);
-					center.y = double(new_simplex->circum_center_y);
-					center.z = double(new_simplex->circum_center_z);
+					center.x = static_cast<real_t>(static_cast<double>(new_simplex->circum_center_x));
+					center.y = static_cast<real_t>(static_cast<double>(new_simplex->circum_center_y));
+					center.z = static_cast<real_t>(static_cast<double>(new_simplex->circum_center_z));
 
-					const real_t radius2 = Math::sqrt(double(new_simplex->circum_r2)) + 0.0001;
+					const real_t radius2 = static_cast<real_t>(Math::sqrt(static_cast<double>(new_simplex->circum_r2)) + 0.0001);
 					Vector3 extents = Vector3(radius2, radius2, radius2);
 					Vector3i from = Vector3i((center - extents) * proportions * ACCEL_GRID_SIZE);
 					Vector3i to = Vector3i((center + extents) * proportions * ACCEL_GRID_SIZE);
@@ -341,7 +342,7 @@ public:
 						for (int32_t y = from.y; y <= to.y; y++) {
 							for (int32_t z = from.z; z <= to.z; z++) {
 								GridPos gp;
-								gp.pos = Vector3(x, y, z);
+								gp.pos = Vector3(static_cast<real_t>(x), static_cast<real_t>(y), static_cast<real_t>(z));
 								gp.E = acceleration_grid[x][y][z].push_back(new_simplex);
 								new_simplex->grid_positions.push_back(gp);
 							}

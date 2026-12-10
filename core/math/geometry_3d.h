@@ -518,7 +518,7 @@ inline Vector<Vector3> clip_polygon(const Vector<Vector3> &p_polygon, const Plan
 		return Vector<Vector3>(); // Empty.
 	}
 
-	long previous = p_polygon.size() - 1;
+	int64_t previous = p_polygon.size() - 1;
 	Vector<Vector3> clipped;
 
 	for (int index = 0; index < p_polygon.size(); index++) {

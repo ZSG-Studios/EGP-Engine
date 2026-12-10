@@ -363,13 +363,13 @@ public:
 	// Assumes cartesian coordinate system with +x to the right, +y up.
 	// If using screen coordinates (+x to the right, +y down) the result will need to be flipped.
 	static bool is_polygon_clockwise(const Vector<Vector2> &p_polygon) {
-		int c = p_polygon.size();
+		int64_t c = p_polygon.size();
 		if (c < 3) {
 			return false;
 		}
 		const Vector2 *p = p_polygon.ptr();
 		real_t sum = 0;
-		for (int i = 0; i < c; i++) {
+		for (int64_t i = 0; i < c; i++) {
 			const Vector2 &v1 = p[i];
 			const Vector2 &v2 = p[(i + 1) % c];
 			sum += (v2.x - v1.x) * (v2.y + v1.y);
@@ -380,7 +380,7 @@ public:
 
 	// Alternate implementation that should be faster.
 	static bool is_point_in_polygon(const Vector2 &p_point, const Vector<Vector2> &p_polygon) {
-		int c = p_polygon.size();
+		int64_t c = p_polygon.size();
 		if (c < 3) {
 			return false;
 		}
@@ -388,7 +388,7 @@ public:
 		Vector2 further_away(real_t(-1e20), real_t(-1e20));
 		Vector2 further_away_opposite(real_t(1e20), real_t(1e20));
 
-		for (int i = 0; i < c; i++) {
+		for (int64_t i = 0; i < c; i++) {
 			further_away = further_away.max(p[i]);
 			further_away_opposite = further_away_opposite.min(p[i]);
 		}
@@ -397,7 +397,7 @@ public:
 		further_away += (further_away - further_away_opposite) * Vector2(real_t(1.221313), real_t(1.512312));
 
 		int intersections = 0;
-		for (int i = 0; i < c; i++) {
+		for (int64_t i = 0; i < c; i++) {
 			const Vector2 &v1 = p[i];
 			const Vector2 &v2 = p[(i + 1) % c];
 
@@ -415,9 +415,9 @@ public:
 	}
 
 	static bool is_segment_intersecting_polygon(const Vector2 &p_from, const Vector2 &p_to, const Vector<Vector2> &p_polygon) {
-		int c = p_polygon.size();
+		int64_t c = p_polygon.size();
 		const Vector2 *p = p_polygon.ptr();
-		for (int i = 0; i < c; i++) {
+		for (int64_t i = 0; i < c; i++) {
 			const Vector2 &v1 = p[i];
 			const Vector2 &v2 = p[(i + 1) % c];
 			if (segment_intersects_segment(p_from, p_to, v1, v2, nullptr)) {
@@ -434,7 +434,7 @@ public:
 	// Returns a list of points on the convex hull in counter-clockwise order.
 	// Note: the last point in the returned list is the same as the first one.
 	static Vector<Point2> convex_hull(Vector<Point2> p_points) {
-		int n = p_points.size(), k = 0;
+		int64_t n = p_points.size(), k = 0;
 		Vector<Point2> H;
 		H.resize(2 * n);
 
@@ -442,7 +442,7 @@ public:
 		p_points.sort();
 
 		// Build lower hull.
-		for (int i = 0; i < n; ++i) {
+		for (int64_t i = 0; i < n; ++i) {
 			while (k >= 2 && vec2_cross(H[k - 2], H[k - 1], p_points[i]) <= 0) {
 				k--;
 			}
@@ -450,7 +450,7 @@ public:
 		}
 
 		// Build upper hull.
-		for (int i = n - 2, t = k + 1; i >= 0; i--) {
+		for (int64_t i = n - 2, t = k + 1; i >= 0; i--) {
 			while (k >= t && vec2_cross(H[k - 2], H[k - 1], p_points[i]) <= 0) {
 				k--;
 			}

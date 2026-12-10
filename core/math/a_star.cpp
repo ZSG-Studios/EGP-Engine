@@ -256,7 +256,8 @@ int64_t AStar3D::get_point_capacity() const {
 
 void AStar3D::reserve_space(int64_t p_num_nodes) {
 	ERR_FAIL_COND_MSG(p_num_nodes <= 0, vformat("New capacity must be greater than 0, new was: %d.", p_num_nodes));
-	points.reserve(p_num_nodes);
+	ERR_FAIL_COND_MSG(p_num_nodes > UINT32_MAX, vformat("New capacity must be at most 4294967295, new was: %d.", p_num_nodes));
+	points.reserve(static_cast<uint32_t>(p_num_nodes));
 }
 
 int64_t AStar3D::get_closest_point(const Vector3 &p_point, bool p_include_disabled) const {

@@ -39,7 +39,7 @@ int TriangleMesh::_create_bvh(BVH *p_bvh, BVH **p_bb, int p_from, int p_size, in
 	}
 
 	if (p_size == 1) {
-		return p_bb[p_from] - p_bvh;
+		return static_cast<int>(p_bb[p_from] - p_bvh);
 	} else if (p_size == 0) {
 		return -1;
 	}
@@ -90,7 +90,7 @@ void TriangleMesh::get_indices(Vector<int> *r_triangles_indices) const {
 		return;
 	}
 
-	const int triangles_num = triangles.size();
+	const int64_t triangles_num = triangles.size();
 
 	// Parse vertices indices
 	const Triangle *triangles_read = triangles.ptr();
@@ -98,7 +98,7 @@ void TriangleMesh::get_indices(Vector<int> *r_triangles_indices) const {
 	r_triangles_indices->resize(triangles_num * 3);
 	int *r_indices_write = r_triangles_indices->ptrw();
 
-	for (int i = 0; i < triangles_num; ++i) {
+	for (int64_t i = 0; i < triangles_num; ++i) {
 		r_indices_write[3 * i + 0] = triangles_read[i].indices[0];
 		r_indices_write[3 * i + 1] = triangles_read[i].indices[1];
 		r_indices_write[3 * i + 2] = triangles_read[i].indices[2];
@@ -110,7 +110,8 @@ void TriangleMesh::create(const Vector<Vector3> &p_faces, const Vector<int32_t> 
 
 	ERR_FAIL_COND(p_surface_indices.size() && p_surface_indices.size() != p_faces.size());
 
-	int fc = p_faces.size();
+	ERR_FAIL_COND(p_faces.size() > INT32_MAX);
+	int fc = static_cast<int>(p_faces.size());
 	ERR_FAIL_COND(!fc || ((fc % 3) != 0));
 	fc /= 3;
 	triangles.resize(fc);
@@ -211,7 +212,7 @@ bool TriangleMesh::intersect_segment(const Vector3 &p_begin, const Vector3 &p_en
 	const Vector3 *vertexptr = vertices.ptr();
 	const BVH *bvhptr = bvh.ptr();
 
-	int pos = bvh.size() - 1;
+	int pos = static_cast<int>(bvh.size() - 1);
 
 	stack[0] = pos;
 	while (true) {
@@ -319,7 +320,7 @@ bool TriangleMesh::intersect_ray(const Vector3 &p_begin, const Vector3 &p_dir, V
 	const Vector3 *vertexptr = vertices.ptr();
 	const BVH *bvhptr = bvh.ptr();
 
-	int pos = bvh.size() - 1;
+	int pos = static_cast<int>(bvh.size() - 1);
 
 	stack[0] = pos;
 	while (true) {
@@ -425,7 +426,7 @@ bool TriangleMesh::inside_convex_shape(const Plane *p_planes, int p_plane_count,
 
 	Transform3D scale(Basis().scaled(p_scale));
 
-	int pos = bvh.size() - 1;
+	int pos = static_cast<int>(bvh.size() - 1);
 
 	stack[0] = pos;
 	while (true) {
@@ -506,14 +507,14 @@ Vector<Face3> TriangleMesh::get_faces() const {
 	}
 
 	Vector<Face3> faces;
-	int ts = triangles.size();
+	int64_t ts = triangles.size();
 	faces.resize(triangles.size());
 
 	Face3 *w = faces.ptrw();
 	const Triangle *r = triangles.ptr();
 	const Vector3 *rv = vertices.ptr();
 
-	for (int i = 0; i < ts; i++) {
+	for (int64_t i = 0; i < ts; i++) {
 		for (int j = 0; j < 3; j++) {
 			w[i].vertex[j] = rv[r[i].indices[j]];
 		}
@@ -585,14 +586,14 @@ Vector<Vector3> TriangleMesh::get_faces_scriptwrap() const {
 	}
 
 	Vector<Vector3> faces;
-	int ts = triangles.size();
+	int64_t ts = triangles.size();
 	faces.resize(triangles.size() * 3);
 
 	Vector3 *w = faces.ptrw();
 	const Triangle *r = triangles.ptr();
 	const Vector3 *rv = vertices.ptr();
 
-	for (int i = 0; i < ts; i++) {
+	for (int64_t i = 0; i < ts; i++) {
 		for (int j = 0; j < 3; j++) {
 			w[i * 3 + j] = rv[r[i].indices[j]];
 		}

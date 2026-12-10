@@ -88,8 +88,8 @@ int RandomPCG::random(int p_from, int p_to) {
 
 	if (diff == UINT32_MAX) {
 		// Can't add 1 to max uint32_t value for inclusive range, so call rand without passing bounds.
-		return static_cast<int64_t>(rand()) + min;
+		return static_cast<int>(static_cast<int64_t>(rand()) + min);
 	}
 
-	return static_cast<int64_t>(rand(diff + 1U)) + min;
+	return static_cast<int>(static_cast<int64_t>(rand(diff + 1U)) + min);
 }

@@ -55,7 +55,7 @@ real_t Projection::determinant() const {
 void Projection::set_identity() {
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
-			columns[i][j] = (i == j) ? 1 : 0;
+			columns[i][j] = (i == j) ? real_t(1) : real_t(0);
 		}
 	}
 }
@@ -261,8 +261,8 @@ Projection Projection::create_combined_projection(const Transform3D &, const Pro
 	float z_far = -far_plane.distance_to(origin);
 
 	// Safeguard our near and far values
-	z_near = MAX(z_near, origin.z + 0.01);
-	z_far = MAX(z_far, z_near + 1.0);
+	z_near = static_cast<float>(MAX(z_near, origin.z + 0.01));
+	z_far = static_cast<float>(MAX(z_far, z_near + 1.0));
 
 	// 12. Use this to build the combined camera matrix.
 	proj.set_frustum(min_vec.x, max_vec.x, min_vec.y, max_vec.y, z_near, z_far);
@@ -905,7 +905,7 @@ void Projection::set_depth_correction(bool p_flip_y, bool p_reverse_z, bool p_re
 	m[2] = 0.0;
 	m[3] = 0.0;
 	m[4] = 0.0;
-	m[5] = p_flip_y ? -1 : 1;
+	m[5] = p_flip_y ? real_t(-1) : real_t(1);
 	m[6] = 0.0;
 	m[7] = 0.0;
 	m[8] = 0.0;
@@ -979,7 +979,9 @@ int Projection::get_pixels_per_meter(int p_for_pixel_width) const {
 	// - the matrix is a projection across z-axis (i.e. is invertible and columns[0][1], [0][3], [1][0] and [1][3] == 0)
 	// - the projection plane is rectangular (i.e. columns[0][2] and [1][2] == 0 if columns[2][3] != 0)
 	real_t width = 2 * (-get_z_near() * columns[2][3] + columns[3][3]) / columns[0][0];
-	return p_for_pixel_width / width; // Note : return type should be real_t (kept as int for compatibility for now).
+	const real_t pixels_per_meter = p_for_pixel_width / width;
+	ERR_FAIL_COND_V_MSG(!(Math::abs(pixels_per_meter) < real_t(INT32_MAX)), 0, "Pixels per meter is out of the int range.");
+	return static_cast<int>(pixels_per_meter); // Note : return type should be real_t (kept as int for compatibility for now).
 }
 
 bool Projection::is_orthogonal() const {

@@ -31,12 +31,12 @@
 #include "triangulate.h"
 
 real_t Triangulate::get_area(const Vector<Vector2> &p_contour) {
-	int n = p_contour.size();
+	int64_t n = p_contour.size();
 	const Vector2 *c = &p_contour[0];
 
 	real_t A = 0.0;
 
-	for (int p = n - 1, q = 0; q < n; p = q++) {
+	for (int64_t p = n - 1, q = 0; q < n; p = q++) {
 		A += c[p].cross(c[q]);
 	}
 	return A * 0.5f;
@@ -91,7 +91,7 @@ bool Triangulate::snip(const Vector<Vector2> &p_contour, int p_u, int p_v, int p
 	// forming a last triangle with these aligned vertices, preventing the triangulation
 	// from completing.
 	// To avoid that we allow zero-area triangles if all else failed.
-	float threshold = p_relaxed ? -CMP_EPSILON : CMP_EPSILON;
+	float threshold = p_relaxed ? -static_cast<float>(CMP_EPSILON) : static_cast<float>(CMP_EPSILON);
 
 	if (threshold > (((Bx - Ax) * (Cy - Ay)) - ((By - Ay) * (Cx - Ax)))) {
 		return false;
@@ -114,7 +114,8 @@ bool Triangulate::snip(const Vector<Vector2> &p_contour, int p_u, int p_v, int p
 bool Triangulate::triangulate(const Vector<Vector2> &p_contour, Vector<int> &r_result) {
 	/* allocate and initialize list of Vertices in polygon */
 
-	int n = p_contour.size();
+	ERR_FAIL_COND_V(p_contour.size() > INT32_MAX / 2, false);
+	int n = static_cast<int>(p_contour.size());
 	if (n < 3) {
 		return false;
 	}

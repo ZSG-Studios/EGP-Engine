@@ -172,7 +172,7 @@ Error QuickHull::build(const Vector<Vector3> &p_points, Geometry3D::MeshData &r_
 		faces.push_back(f);
 	}
 
-	real_t over_tolerance = 3 * UNIT_EPSILON * (aabb.size.x + aabb.size.y + aabb.size.z);
+	real_t over_tolerance = static_cast<real_t>(3 * UNIT_EPSILON * (aabb.size.x + aabb.size.y + aabb.size.z));
 
 	/* COMPUTE AVAILABLE VERTICES */
 

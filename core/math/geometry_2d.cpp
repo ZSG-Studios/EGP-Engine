@@ -39,6 +39,8 @@ GODOT_GCC_WARNING_POP
 #define STB_RECT_PACK_IMPLEMENTATION
 #include <thirdparty/misc/stb_rect_pack.h>
 
+#include <climits>
+
 const int clipper_precision = 5; // Based on CMP_EPSILON.
 
 void Geometry2D::merge_many_polygons(const Vector<Vector<Vector2>> &p_polygons, Vector<Vector<Vector2>> &r_out_polygons, Vector<Vector<Vector2>> &r_out_holes) {
@@ -81,7 +83,8 @@ Vector<Vector<Vector2>> Geometry2D::decompose_many_polygons_in_convex(const Vect
 
 	for (const Vector<Vector2> &polygon : p_polygons) {
 		TPPLPoly inp;
-		inp.Init(polygon.size());
+		ERR_FAIL_COND_V(polygon.size() > LONG_MAX, decomp);
+		inp.Init(static_cast<long>(polygon.size()));
 		for (int i = 0; i < polygon.size(); i++) {
 			inp.GetPoint(i) = polygon[i];
 		}
@@ -90,7 +93,8 @@ Vector<Vector<Vector2>> Geometry2D::decompose_many_polygons_in_convex(const Vect
 	}
 	for (const Vector<Vector2> &polygon : p_holes) {
 		TPPLPoly inp;
-		inp.Init(polygon.size());
+		ERR_FAIL_COND_V(polygon.size() > LONG_MAX, decomp);
+		inp.Init(static_cast<long>(polygon.size()));
 		for (int i = 0; i < polygon.size(); i++) {
 			inp.GetPoint(i) = polygon[i];
 		}
@@ -109,7 +113,7 @@ Vector<Vector<Vector2>> Geometry2D::decompose_many_polygons_in_convex(const Vect
 	for (TPPLPoly &tp : out_poly) {
 		decomp.write[idx].resize(tp.GetNumPoints());
 
-		for (int64_t i = 0; i < tp.GetNumPoints(); i++) {
+		for (long i = 0; i < tp.GetNumPoints(); i++) {
 			decomp.write[idx].write[i] = tp.GetPoint(i);
 		}
 
@@ -229,8 +233,8 @@ void Geometry2D::make_atlas(const Vector<Size2i> &p_rects, Vector<Point2i> &r_re
 	real_t best_aspect = real_t(1e20);
 
 	for (int i = 0; i < results.size(); i++) {
-		real_t h = Math::next_power_of_2((uint32_t)results[i].max_h);
-		real_t w = Math::next_power_of_2((uint32_t)results[i].max_w);
+		real_t h = static_cast<real_t>(Math::next_power_of_2(static_cast<uint32_t>(results[i].max_h)));
+		real_t w = static_cast<real_t>(Math::next_power_of_2(static_cast<uint32_t>(results[i].max_w)));
 		real_t aspect = h > w ? h / w : w / h;
 		if (aspect < best_aspect) {
 			best = i;
@@ -244,7 +248,7 @@ void Geometry2D::make_atlas(const Vector<Size2i> &p_rects, Vector<Point2i> &r_re
 		r_result.write[results[best].result[i].idx] = results[best].result[i].p;
 	}
 
-	r_size = Size2(results[best].max_w, results[best].max_h);
+	r_size = Size2(static_cast<real_t>(results[best].max_w), static_cast<real_t>(results[best].max_h));
 }
 
 Vector<Vector<Point2>> Geometry2D::_polypaths_do_operation(PolyBooleanOperation p_op, const Vector<Point2> &p_polypath_a, const Vector<Point2> &p_polypath_b, bool p_is_a_open) {
@@ -389,7 +393,8 @@ Vector<Vector3i> Geometry2D::partial_pack_rects(const Vector<Vector2i> &p_sizes,
 		rects.write[i].was_packed = 0;
 	}
 
-	stbrp_pack_rects(&context, rects.ptrw(), rects.size());
+	ERR_FAIL_COND_V(rects.size() > INT32_MAX, Vector<Vector3i>());
+	stbrp_pack_rects(&context, rects.ptrw(), static_cast<int>(rects.size()));
 
 	Vector<Vector3i> ret;
 	ret.resize(p_sizes.size());

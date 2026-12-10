@@ -82,7 +82,8 @@ public:
 		Vector<Vector2> points = p_points;
 		Vector<Triangle> triangles;
 
-		int point_count = p_points.size();
+		ERR_FAIL_COND_V(p_points.size() > INT32_MAX - 3, triangles);
+		int point_count = static_cast<int>(p_points.size());
 		if (point_count <= 2) {
 			return triangles;
 		}
@@ -108,7 +109,7 @@ public:
 			Vector<Edge> polygon;
 
 			// Save the edges of the triangles whose circumcircles contain the i-th vertex. Delete the triangles themselves.
-			for (int j = triangles.size() - 1; j >= 0; j--) {
+			for (int64_t j = triangles.size() - 1; j >= 0; j--) {
 				if (points[i].distance_squared_to(triangles[j].circum_center) < triangles[j].circum_radius_squared) {
 					polygon.push_back(Edge(triangles[j].points[0], triangles[j].points[1]));
 					polygon.push_back(Edge(triangles[j].points[1], triangles[j].points[2]));

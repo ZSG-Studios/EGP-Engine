@@ -144,13 +144,13 @@ void AStarGrid2D::update() {
 			Vector2 v = offset;
 			switch (cell_shape) {
 				case CELL_SHAPE_ISOMETRIC_RIGHT:
-					v += half_cell_size + Vector2(x + y, y - x) * half_cell_size;
+					v += half_cell_size + Vector2(static_cast<real_t>(x + y), static_cast<real_t>(y - x)) * half_cell_size;
 					break;
 				case CELL_SHAPE_ISOMETRIC_DOWN:
-					v += half_cell_size + Vector2(x - y, x + y) * half_cell_size;
+					v += half_cell_size + Vector2(static_cast<real_t>(x - y), static_cast<real_t>(x + y)) * half_cell_size;
 					break;
 				case CELL_SHAPE_SQUARE:
-					v += Vector2(x, y) * cell_size;
+					v += Vector2(static_cast<real_t>(x), static_cast<real_t>(y)) * cell_size;
 					break;
 				default:
 					break;
