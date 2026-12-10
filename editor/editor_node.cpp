@@ -1439,6 +1439,11 @@ void EditorNode::_fs_changed() {
 				}
 				if (err != OK) {
 					export_error = vformat("Project export for preset \"%s\" failed.", preset_name);
+				} else if (platform->get_worst_message_type() >= EditorExportPlatform::EXPORT_MESSAGE_ERROR) {
+					// An export step reported an error without failing the export call, for example a
+					// .NET project that did not build. The exported files are not usable: fail the run.
+					err = FAILED;
+					export_error = vformat("Project export for preset \"%s\" reported errors.", preset_name);
 				} else if (platform->get_worst_message_type() >= EditorExportPlatform::EXPORT_MESSAGE_WARNING) {
 					export_error = vformat("Project export for preset \"%s\" completed with warnings.", preset_name);
 				}
