@@ -735,6 +735,7 @@ Patches:
 - `0007-property-buffer-size.patch` (EGP: bug fix, see the commit)
 - `0008-compose-total-overflow.patch` (EGP: bug fix, see the commit)
 - `0009-merge-invalid-input.patch` (EGP: bug fix, see the commit)
+- `0010-numprop-zero.patch` (EGP: bug fix, see the commit)
 
 
 ## mbedtls

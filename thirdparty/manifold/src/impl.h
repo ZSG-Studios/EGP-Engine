@@ -292,6 +292,14 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
     return;
   }
 
+  // NumVert() divides by numProp, so numProp 0 is handled first.
+  if (meshGL.numProp == 0) {
+    MakeEmpty(meshGL.vertProperties.empty() && meshGL.triVerts.empty()
+                  ? Error::NoError
+                  : Error::MissingPositionProperties);
+    return;
+  }
+
   const I numVert = meshGL.NumVert();
   const I numTri = meshGL.NumTri();
 

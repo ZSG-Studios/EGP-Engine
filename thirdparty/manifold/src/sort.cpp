@@ -62,8 +62,9 @@ template <typename Precision, typename I>
 bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
   ZoneScoped;
   // Invalid input is left unchanged: constructing a Manifold from it reports
-  // the error (MissingPositionProperties, MergeVectorsDifferentLengths,
-  // MergeIndexOutOfBounds, VertexOutOfBounds). Vertices are indexed with int.
+  // an error status (MissingPositionProperties, MergeVectorsDifferentLengths,
+  // MergeIndexOutOfBounds or VertexOutOfBounds, unless an earlier check of
+  // the constructor fails first). Vertices are indexed with int.
   if (mesh.numProp < 3 ||
       mesh.mergeFromVert.size() != mesh.mergeToVert.size() ||
       mesh.vertProperties.size() / mesh.numProp >
