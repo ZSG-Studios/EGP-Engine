@@ -51,6 +51,10 @@ class JoltPhysicsServer3D final : public PhysicsServer3D {
 
 	inline static JoltPhysicsServer3D *singleton = nullptr;
 
+	// Every live server, oldest first. The singleton is the newest: when it is destroyed, the one made before it becomes
+	// the singleton again, so a server that outlives a newer one (tests make their own) still finds itself.
+	inline static LocalVector<JoltPhysicsServer3D *> live_servers;
+
 	mutable RID_PtrOwner<JoltSpace3D, true> space_owner;
 	mutable RID_PtrOwner<JoltArea3D, true> area_owner;
 	mutable RID_PtrOwner<JoltBody3D, true> body_owner{ 65536, 1048576 };
