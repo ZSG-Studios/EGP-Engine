@@ -92,7 +92,7 @@ Patches:
 - `0007-unused-value.patch` ([GH-125561](https://github.com/godotengine/godot/pull/125561))
 - `0008-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0009-warning-set.patch` (EGP: GCC warning set, see the commit)
-- `0010-remove-warning-silencers.patch` (EGP: removes the C4127, C4204, C4505, C4530 and GCC fallthrough/unused-function/class-memaccess silencers and fixes their causes: constant conditions use `if constexpr` or `#if BASISU_SUPPORT_SSE`, `[[fallthrough]]`, assert-only helpers under `#ifndef NDEBUG`; also fixes `vec::set(v0, v1, v2, v3)`, which cleared from element 5 instead of 4, see the commit)
+- `0010-remove-warning-silencers.patch` (EGP: removes the C4127, C4204, C4505, C4530 and GCC fallthrough/unused-function/class-memaccess silencers and fixes their causes: constant conditions use `if constexpr` or `#if BASISU_SUPPORT_SSE`, `[[fallthrough]]`, assert-only helpers under `#ifndef NDEBUG`; also a behaviour fix: `vec::set(v0, v1, v2, v3)` cleared from element 5 instead of 4, leaving a stale element 4 in vectors of five or more; see the commit)
 - `0011-remove-jpgd.patch` (EGP: removes the jpgd JPEG decoder (`encoder/jpgd.cpp`, `jpgd.h`) and basisu's `load_jpg`; EGP never reads source images through basisu's loaders, so `load_image` and `load_image_hdr` now return false for JPEG input like any other unsupported format. Removing it also removes jpgd's setjmp/longjmp error handling and its C4611 pragma, see the commit)
 - `0012-named-color-channels.patch` (EGP: removes the `#pragma warning(disable : 4201)` from `basisu.h` and names the three nameless r/g/b/a structs (`color32`, `color_rgba`, `color_rgba_i16`) `ch`, so accesses read `.ch.r`; layout unchanged, with size static_asserts, see the commit)
 
@@ -511,6 +511,7 @@ Patches:
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0006-utext-length-limit.patch` (EGP: bug fix, see the commit)
 - `0007-remove-warning-silencers.patch` (EGP: removes the never-called `uprv_UnicodeStringDummy` and its GCC `-Wunused-function` pragma, see the commit)
+- `0008-memcpy-null-check-without-pragma.patch` (EGP: removes the clang/GCC `-Waddress` `_Pragma` silencers from `uprv_memcpy` and `uprv_memmove` in `cmemory.h`: the debug NULL asserts go through `uprv_isNonNull(const void *)`, so an array argument converts to a pointer first and there is no always-true address comparison, see the commit)
 
 
 ## jolt_physics
@@ -749,6 +750,7 @@ Patches:
 - `0003-ssl-set-cid-enable-check.patch` (EGP: bug fix, see the commit)
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0005-remove-warning-silencers.patch` (EGP: removes the C4146, `-Wredundant-decls` and `-Wvla` pragmas (`mbedtls_ct_bool` negates as `0 - x`) and both `_CRT_SECURE_NO_DEPRECATE` defines; under MSVC files open through `mbedtls_fopen` (`_fsopen` with `_SH_DENYNO`, as `fopen` does) and `mbedtls_setbuf` uses `setvbuf`, and `x509write_crt.c` copies the length-checked times with `memcpy`, see the commit)
+- `0006-gcm-assume-and-msvc-maybe-unused.patch` (EGP: removes the GCC `-Wstringop-overflow=0` pragmas in `gcm.c` in favour of `MBEDTLS_ASSUME(use_len <= 16)`, as `cmac.c` already does, and the MSVC `MBEDTLS_MAYBE_UNUSED` `__pragma(warning(suppress:4189))`, which applied only to `static inline` functions and file-scope tables, where MSVC raises no C4189 or C4505, see the commit)
 
 
 ## meshoptimizer

@@ -442,16 +442,10 @@ int mbedtls_gcm_starts(mbedtls_gcm_context *ctx,
         while (iv_len > 0) {
             use_len = (iv_len < 16) ? iv_len : 16;
 
-#if defined(MBEDTLS_COMPILER_IS_GCC) && (MBEDTLS_GCC_VERSION >= 70110)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic warning "-Wstringop-overflow=0"
-#endif
-
+            /* EGP: as in cmac.c, tell GCC the bound it cannot infer, instead of
+             * turning off -Wstringop-overflow for the call below. */
+            MBEDTLS_ASSUME(use_len <= 16);
             mbedtls_xor(ctx->y, ctx->y, p, use_len);
-
-#if defined(MBEDTLS_COMPILER_IS_GCC) && (MBEDTLS_GCC_VERSION >= 70110)
-#pragma GCC diagnostic pop
-#endif
 
             gcm_mult(ctx, ctx->y, ctx->y);
 
