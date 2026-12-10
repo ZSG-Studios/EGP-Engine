@@ -39,8 +39,8 @@ Error ZIPReader::open(const String &p_path) {
 		close();
 	}
 
-	zlib_filefunc_def io = zipio_create_io(&fa);
-	uzf = unzOpen2(p_path.utf8().get_data(), &io);
+	zlib_filefunc64_def io = zipio_create_io(&fa);
+	uzf = unzOpen2_64(p_path.utf8().get_data(), &io);
 	return uzf != nullptr ? OK : FAILED;
 }
 

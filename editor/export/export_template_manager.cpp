@@ -227,9 +227,9 @@ void ExportTemplateManager::_delete_file(const TreeItem *p_item) {
 
 void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-	unzFile pkg = unzOpen2(p_file.utf8().get_data(), &io);
+	unzFile pkg = unzOpen2_64(p_file.utf8().get_data(), &io);
 	if (!pkg) {
 		EditorNode::get_singleton()->show_warning(TTR("Can't open the export templates file."));
 		return;
@@ -1406,9 +1406,9 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 	// Uncompress source template.
 
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-	unzFile pkg = unzOpen2(p_file.utf8().get_data(), &io);
+	unzFile pkg = unzOpen2_64(p_file.utf8().get_data(), &io);
 	ERR_FAIL_NULL_V_MSG(pkg, ERR_CANT_OPEN, "Android sources not in ZIP format.");
 
 	int ret = unzGoToFirstFile(pkg);
@@ -1989,8 +1989,8 @@ void TemplateDownloader::_download_completed() {
 	{
 		// Read back the mini-ZIP.
 		Ref<FileAccess> zip_access;
-		zlib_filefunc_def io = zipio_create_io(&zip_access);
-		unzFile uzf = unzOpen2(mini_zip_path.utf8().get_data(), &io);
+		zlib_filefunc64_def io = zipio_create_io(&zip_access);
+		unzFile uzf = unzOpen2_64(mini_zip_path.utf8().get_data(), &io);
 		if (!uzf) {
 			_download_failed(TTR("ZIP reader could not open mini-ZIP."));
 			return;

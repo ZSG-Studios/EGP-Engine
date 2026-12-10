@@ -40,8 +40,8 @@ Error ZIPPacker::open(const String &p_path, ZipAppend p_append) {
 		close();
 	}
 
-	zlib_filefunc_def io = zipio_create_io(&fa);
-	zf = zipOpen2(p_path.utf8().get_data(), p_append, nullptr, &io);
+	zlib_filefunc64_def io = zipio_create_io(&fa);
+	zf = zipOpen2_64(p_path.utf8().get_data(), p_append, nullptr, &io);
 	return zf != nullptr ? OK : FAILED;
 }
 

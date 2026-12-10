@@ -53,12 +53,12 @@ String ProjectZIPPacker::get_project_zip_safe_name() {
 
 void ProjectZIPPacker::pack_project_zip(const String &p_path) {
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
 	String resource_path = ProjectSettings::get_singleton()->get_resource_path();
 	const String base_path = resource_path.substr(0, resource_path.rfind_char('/')) + "/";
 
-	zipFile zip = zipOpen2(p_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
+	zipFile zip = zipOpen2_64(p_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
 	_zip_recursive(resource_path, base_path, zip);
 	zipClose(zip, nullptr);
 }
@@ -66,7 +66,7 @@ void ProjectZIPPacker::pack_project_zip(const String &p_path) {
 void ProjectZIPPacker::pack_zip_absolute_path(const String &p_output_path, const String &p_source_absolute_path) {
 	ERR_FAIL_COND_MSG(!DirAccess::dir_exists_absolute(p_source_absolute_path), vformat("Path %s doesn't exist or is not a directory.", p_source_absolute_path));
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
 	String base_path = p_source_absolute_path.rstrip("/");
 	if (base_path.begins_with("res://")) {
@@ -75,7 +75,7 @@ void ProjectZIPPacker::pack_zip_absolute_path(const String &p_output_path, const
 	}
 	base_path = base_path.get_base_dir(); // This will force to include the root dir in the zip
 
-	zipFile zip = zipOpen2(p_output_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
+	zipFile zip = zipOpen2_64(p_output_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
 
 	_zip_recursive(p_source_absolute_path, base_path + "/", zip);
 	zipClose(zip, nullptr);

@@ -228,8 +228,8 @@ Error EditorExportPlatform::_extract_android_assets(const String &p_bundle_path,
 	Error err = OK;
 
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
-	unzFile zip_file = unzOpen2(p_bundle_path.utf8().get_data(), &io);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
+	unzFile zip_file = unzOpen2_64(p_bundle_path.utf8().get_data(), &io);
 	if (!zip_file) {
 		return ERR_FILE_CANT_OPEN;
 	}
@@ -2399,8 +2399,8 @@ Error EditorExportPlatform::save_zip(const Ref<EditorExportPreset> &p_preset, bo
 	String tmppath = EditorPaths::get_singleton()->get_temp_dir().path_join("packtmp");
 
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
-	zipFile zip = zipOpen2(tmppath.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
+	zipFile zip = zipOpen2_64(tmppath.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
 
 	ZipData zd;
 	zd.ep = &ep;

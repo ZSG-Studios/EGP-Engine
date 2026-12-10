@@ -132,9 +132,9 @@ void ProjectDialog::_validate_path() {
 			install_path_container->show();
 
 			Ref<FileAccess> io_fa;
-			zlib_filefunc_def io = zipio_create_io(&io_fa);
+			zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-			unzFile pkg = unzOpen2(zip_path.utf8().get_data(), &io);
+			unzFile pkg = unzOpen2_64(zip_path.utf8().get_data(), &io);
 			if (!pkg) {
 				_set_message(TTRC("Invalid \".zip\" project file; it is not in ZIP format."), MESSAGE_ERROR);
 				unzClose(pkg);
@@ -628,9 +628,9 @@ void ProjectDialog::ok_pressed() {
 			ERR_FAIL_COND(zip_path.is_empty());
 
 			Ref<FileAccess> io_fa;
-			zlib_filefunc_def io = zipio_create_io(&io_fa);
+			zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-			unzFile pkg = unzOpen2(zip_path.utf8().get_data(), &io);
+			unzFile pkg = unzOpen2_64(zip_path.utf8().get_data(), &io);
 			if (!pkg) {
 				dialog_error->set_text(TTRC("Error opening package file, not in ZIP format."));
 				dialog_error->popup_centered();

@@ -121,9 +121,9 @@ void EditorAssetInstaller::open_asset(const String &p_path, bool p_autoskip_topl
 	asset_files.clear();
 
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-	unzFile pkg = unzOpen2(p_path.utf8().get_data(), &io);
+	unzFile pkg = unzOpen2_64(p_path.utf8().get_data(), &io);
 	if (!pkg) {
 		EditorToaster::get_singleton()->popup_str(vformat(TTR("Error opening asset file for \"%s\" (not in ZIP format)."), asset_name), EditorToaster::SEVERITY_ERROR);
 		return;
@@ -514,9 +514,9 @@ void EditorAssetInstaller::ok_pressed() {
 
 void EditorAssetInstaller::_install_asset() {
 	Ref<FileAccess> io_fa;
-	zlib_filefunc_def io = zipio_create_io(&io_fa);
+	zlib_filefunc64_def io = zipio_create_io(&io_fa);
 
-	unzFile pkg = unzOpen2(package_path.utf8().get_data(), &io);
+	unzFile pkg = unzOpen2_64(package_path.utf8().get_data(), &io);
 	if (!pkg) {
 		EditorToaster::get_singleton()->popup_str(vformat(TTR("Error opening asset file for \"%s\" (not in ZIP format)."), asset_name), EditorToaster::SEVERITY_ERROR);
 		return;

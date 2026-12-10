@@ -197,8 +197,8 @@ Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &, const String
 	PackedByteArray extracted_data;
 	{
 		Ref<FileAccess> zip_access;
-		zlib_filefunc_def io = zipio_create_io(&zip_access);
-		unzFile uzf = unzOpen2(p_zip_path.utf8().get_data(), &io);
+		zlib_filefunc64_def io = zipio_create_io(&zip_access);
+		unzFile uzf = unzOpen2_64(p_zip_path.utf8().get_data(), &io);
 		if (!uzf) {
 			add_message(EXPORT_MESSAGE_WARNING, TTR("Prepare Templates"), vformat(TTR("Could not find debug symbols to export: \"%s\"."), p_zip_path));
 			return ERR_FILE_NOT_FOUND;

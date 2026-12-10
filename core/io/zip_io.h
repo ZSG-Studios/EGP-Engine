@@ -43,12 +43,12 @@ int godot_unzip_locate_file(unzFile p_zip_file, const String &p_filepath, bool p
 
 //
 
-void *zipio_open(voidpf p_opaque, const char *p_fname, int p_mode);
+void *zipio_open(voidpf p_opaque, const void *p_fname, int p_mode);
 uLong zipio_read(voidpf p_opaque, voidpf p_stream, void *p_buf, uLong p_size);
 uLong zipio_write(voidpf p_opaque, voidpf p_stream, const void *p_buf, uLong p_size);
 
-long zipio_tell(voidpf p_opaque, voidpf p_stream);
-long zipio_seek(voidpf p_opaque, voidpf p_stream, uLong p_offset, int p_origin);
+ZPOS64_T zipio_tell(voidpf p_opaque, voidpf p_stream);
+long zipio_seek(voidpf p_opaque, voidpf p_stream, ZPOS64_T p_offset, int p_origin);
 
 int zipio_close(voidpf p_opaque, voidpf p_stream);
 
@@ -57,4 +57,5 @@ int zipio_testerror(voidpf p_opaque, voidpf p_stream);
 voidpf zipio_alloc(voidpf p_opaque, uInt p_items, uInt p_size);
 void zipio_free(voidpf p_opaque, voidpf p_address);
 
-zlib_filefunc_def zipio_create_io(Ref<FileAccess> *p_data);
+// The 64-bit IO functions, for unzOpen2_64 and zipOpen2_64: positions are not limited to a long.
+zlib_filefunc64_def zipio_create_io(Ref<FileAccess> *p_data);

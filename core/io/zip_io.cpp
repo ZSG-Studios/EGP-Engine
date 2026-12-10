@@ -74,11 +74,12 @@ int godot_unzip_locate_file(unzFile p_zip_file, const String &p_filepath, bool p
 
 //
 
-void *zipio_open(voidpf p_opaque, const char *p_fname, int p_mode) {
+void *zipio_open(voidpf p_opaque, const void *p_fname, int p_mode) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, nullptr);
 
-	String fname = String::utf8(p_fname);
+	// unzOpen2_64 and zipOpen2_64 pass the path given to them, a UTF-8 C string.
+	String fname = String::utf8(static_cast<const char *>(p_fname));
 
 	int file_access_mode = 0;
 	if (p_mode & ZLIB_FILEFUNC_MODE_READ) {
@@ -123,17 +124,15 @@ uLong zipio_write(voidpf p_opaque, voidpf, const void *p_buf, uLong p_size) {
 	return 0;
 }
 
-long zipio_tell(voidpf p_opaque, voidpf) {
+ZPOS64_T zipio_tell(voidpf p_opaque, voidpf) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
 
-	const uint64_t pos = (*fa)->get_position();
-	ERR_FAIL_COND_V_MSG(pos > LONG_MAX, -1, "ZIP position does not fit in a long.");
-	return static_cast<long>(pos);
+	return (*fa)->get_position();
 }
 
-long zipio_seek(voidpf p_opaque, voidpf, uLong p_offset, int p_origin) {
+long zipio_seek(voidpf p_opaque, voidpf, ZPOS64_T p_offset, int p_origin) {
 	Ref<FileAccess> *fa = reinterpret_cast<Ref<FileAccess> *>(p_opaque);
 	ERR_FAIL_NULL_V(fa, 0);
 	ERR_FAIL_COND_V(fa->is_null(), 0);
@@ -180,14 +179,14 @@ void zipio_free(voidpf, voidpf r_address) {
 	memfree(r_address);
 }
 
-zlib_filefunc_def zipio_create_io(Ref<FileAccess> *p_data) {
-	zlib_filefunc_def io;
-	io.opaque = (void *)p_data;
-	io.zopen_file = zipio_open;
+zlib_filefunc64_def zipio_create_io(Ref<FileAccess> *p_data) {
+	zlib_filefunc64_def io;
+	io.opaque = p_data;
+	io.zopen64_file = zipio_open;
 	io.zread_file = zipio_read;
 	io.zwrite_file = zipio_write;
-	io.ztell_file = zipio_tell;
-	io.zseek_file = zipio_seek;
+	io.ztell64_file = zipio_tell;
+	io.zseek64_file = zipio_seek;
 	io.zclose_file = zipio_close;
 	io.zerror_file = zipio_testerror;
 	io.alloc_mem = zipio_alloc;
