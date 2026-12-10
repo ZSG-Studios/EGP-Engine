@@ -45,16 +45,12 @@
 #define FFX_MAX_CONST_SIZE          64
 
 /// Off by default warnings
-#if defined(_MSC_VER)
-#pragma warning(disable : 4365 4710 4820 5039)
-#elif defined(__clang__)
+#if defined(__clang__)
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wmissing-field-initializers"
 #pragma clang diagnostic ignored "-Wsign-compare"
 #pragma clang diagnostic ignored "-Wunused-function"
 #pragma clang diagnostic ignored "-Wignored-qualifiers"
-#elif defined(__GNUC__)
-#pragma GCC diagnostic ignored "-Wunused-function"
 #endif
 
 #ifdef __cplusplus
