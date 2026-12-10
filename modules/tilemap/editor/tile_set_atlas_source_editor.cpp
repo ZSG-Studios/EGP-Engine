@@ -269,8 +269,10 @@ bool TileSetAtlasSourceEditor::AtlasTileProxyObject::_set(const StringName &p_na
 			emit_signal(CoreStringName(changed), "animation_frames_count");
 			return true;
 		} else if (components.size() == 2 && components[0].begins_with("animation_frame_") && components[0].trim_prefix("animation_frame_").is_valid_int()) {
+			const int64_t frame_raw = components[0].trim_prefix("animation_frame_").to_int();
+			ERR_FAIL_COND_V(frame_raw < INT32_MIN || frame_raw > INT32_MAX, false);
 			for (TileSelection tile : tiles) {
-				int frame = static_cast<int>(components[0].trim_prefix("animation_frame_").to_int());
+				int frame = static_cast<int>(frame_raw);
 				if (frame < 0 || frame >= tile_set_atlas_source->get_tile_animation_frames_count(tile.tile)) {
 					ERR_PRINT(vformat("No tile animation frame with index %d", frame));
 				} else {
@@ -360,7 +362,9 @@ bool TileSetAtlasSourceEditor::AtlasTileProxyObject::_get(const StringName &p_na
 			r_ret = tile_set_atlas_source->get_tile_animation_frames_count(coords);
 			return true;
 		} else if (components.size() == 2 && components[0].begins_with("animation_frame_") && components[0].trim_prefix("animation_frame_").is_valid_int()) {
-			int frame = static_cast<int>(components[0].trim_prefix("animation_frame_").to_int());
+			const int64_t frame_raw = components[0].trim_prefix("animation_frame_").to_int();
+			ERR_FAIL_COND_V(frame_raw < INT32_MIN || frame_raw > INT32_MAX, false);
+			int frame = static_cast<int>(frame_raw);
 			if (components[1] == "duration") {
 				if (frame < 0 || frame >= tile_set_atlas_source->get_tile_animation_frames_count(coords)) {
 					return false;
@@ -1639,7 +1643,10 @@ HashMap<Vector2i, List<const PropertyInfo *>> TileSetAtlasSourceEditor::_group_p
 		if (components.size() >= 1) {
 			Vector<String> coord_arr = components[0].split(":");
 			if (coord_arr.size() == 2 && coord_arr[0].is_valid_int() && coord_arr[1].is_valid_int()) {
-				Vector2i coords = Vector2i(static_cast<int32_t>(coord_arr[0].to_int()), static_cast<int32_t>(coord_arr[1].to_int()));
+				const int64_t coord_x_raw = coord_arr[0].to_int();
+				const int64_t coord_y_raw = coord_arr[1].to_int();
+				ERR_CONTINUE(coord_x_raw < INT32_MIN || coord_x_raw > INT32_MAX || coord_y_raw < INT32_MIN || coord_y_raw > INT32_MAX);
+				Vector2i coords = Vector2i(static_cast<int32_t>(coord_x_raw), static_cast<int32_t>(coord_y_raw));
 				per_tile[coords].push_back(&(E_property->get()));
 			}
 		}
@@ -2192,14 +2199,19 @@ void TileSetAtlasSourceEditor::_undo_redo_inspector_callback(Object *p_undo_redo
 
 		Vector<String> components = String(p_property).split("/", true, 2);
 		if (components.size() == 2 && components[1] == "polygons_count") {
-			int layer_index = static_cast<int>(components[0].trim_prefix("physics_layer_").to_int());
-			int new_polygons_count = p_new_value;
-			int old_polygons_count = tile_data_proxy->get(vformat("physics_layer_%d/polygons_count", layer_index));
-			if (new_polygons_count < old_polygons_count) {
-				for (int i = new_polygons_count; i < old_polygons_count; i++) {
-					ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/points", layer_index, i));
-					ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/one_way", layer_index, i));
-					ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/one_way_margin", layer_index, i));
+			const int64_t layer_index_raw = components[0].trim_prefix("physics_layer_").to_int();
+			if (unlikely(layer_index_raw < INT32_MIN || layer_index_raw > INT32_MAX)) {
+				ERR_PRINT(vformat("Invalid physics layer index in property \"%s\".", p_property));
+			} else {
+				int layer_index = static_cast<int>(layer_index_raw);
+				int new_polygons_count = p_new_value;
+				int old_polygons_count = tile_data_proxy->get(vformat("physics_layer_%d/polygons_count", layer_index));
+				if (new_polygons_count < old_polygons_count) {
+					for (int i = new_polygons_count; i < old_polygons_count; i++) {
+						ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/points", layer_index, i));
+						ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/one_way", layer_index, i));
+						ADD_UNDO(tile_data_proxy, vformat("physics_layer_%d/polygon_%d/one_way_margin", layer_index, i));
+					}
 				}
 			}
 		} else if (p_property == "terrain_set") {
@@ -2956,7 +2968,9 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 	Vector<String> components = String(p_path).split("/", true, 2);
 	if (components.size() >= 2 && components[0].begins_with("occlusion_layer_") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 		// Occlusion layers.
-		int layer_index = static_cast<int>(components[0].trim_prefix("occlusion_layer_").to_int());
+		const int64_t layer_index_raw = components[0].trim_prefix("occlusion_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_raw < INT32_MIN || layer_index_raw > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_raw);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygons_count") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -2980,7 +2994,9 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}*/
 	} else if (components.size() >= 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 		// Physics layers.
-		int layer_index = static_cast<int>(components[0].trim_prefix("physics_layer_").to_int());
+		const int64_t layer_index_raw = components[0].trim_prefix("physics_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_raw < INT32_MIN || layer_index_raw > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_raw);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygons_count") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -2993,7 +3009,9 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 			add_property_editor_for_multiple_properties("Polygons", properties, ep);
 			return true;
 		} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
-			int polygon_index = static_cast<int>(components[1].trim_prefix("polygon_").to_int());
+			const int64_t polygon_index_raw = components[1].trim_prefix("polygon_").to_int();
+			ERR_FAIL_COND_V(polygon_index_raw < INT32_MIN || polygon_index_raw > INT32_MAX, false);
+			int polygon_index = static_cast<int>(polygon_index_raw);
 			ERR_FAIL_COND_V(polygon_index < 0, false);
 			if (components[2] == "points") {
 				return true;
@@ -3001,7 +3019,9 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}
 	} else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 		// Navigation layers.
-		int layer_index = static_cast<int>(components[0].trim_prefix("navigation_layer_").to_int());
+		const int64_t layer_index_raw = components[0].trim_prefix("navigation_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_raw < INT32_MIN || layer_index_raw > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_raw);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygon") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -3011,7 +3031,9 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}
 	} else if (p_path.begins_with("custom_data_") && p_path.trim_prefix("custom_data_").is_valid_int()) {
 		// Custom data layers.
-		int layer_index = static_cast<int>(components[0].trim_prefix("custom_data_").to_int());
+		const int64_t layer_index_raw = components[0].trim_prefix("custom_data_").to_int();
+		ERR_FAIL_COND_V(layer_index_raw < INT32_MIN || layer_index_raw > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_raw);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		EditorProperty *ep = EditorInspectorDefaultPlugin::get_editor_for_property(p_object, p_type, p_path, PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT);
 		const TileSetAtlasSourceEditor::AtlasTileProxyObject *proxy_obj = Object::cast_to<TileSetAtlasSourceEditor::AtlasTileProxyObject>(p_object);

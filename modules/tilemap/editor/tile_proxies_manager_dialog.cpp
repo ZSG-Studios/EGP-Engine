@@ -255,23 +255,23 @@ void TileProxiesManagerDialog::_clear_all_button_pressed() {
 
 bool TileProxiesManagerDialog::_set(const StringName &p_name, const Variant &p_value) {
 	if (p_name == "from_source") {
-		const int value = MAX(int(p_value), -1);
+		const int64_t value = MAX(static_cast<int64_t>(p_value), static_cast<int64_t>(-1));
 		ERR_FAIL_COND_V(value > INT16_MAX, false);
 		from.source_id = static_cast<int16_t>(value);
 	} else if (p_name == "from_coords") {
 		from.set_atlas_coords(Vector2i(p_value).maxi(-1));
 	} else if (p_name == "from_alternative") {
-		const int value = MAX(int(p_value), -1);
+		const int64_t value = MAX(static_cast<int64_t>(p_value), static_cast<int64_t>(-1));
 		ERR_FAIL_COND_V(value > INT16_MAX, false);
 		from.alternative_tile = static_cast<int16_t>(value);
 	} else if (p_name == "to_source") {
-		const int value = MAX(int(p_value), 0);
+		const int64_t value = MAX(static_cast<int64_t>(p_value), static_cast<int64_t>(0));
 		ERR_FAIL_COND_V(value > INT16_MAX, false);
 		to.source_id = static_cast<int16_t>(value);
 	} else if (p_name == "to_coords") {
 		to.set_atlas_coords(Vector2i(p_value).maxi(0));
 	} else if (p_name == "to_alternative") {
-		const int value = MAX(int(p_value), 0);
+		const int64_t value = MAX(static_cast<int64_t>(p_value), static_cast<int64_t>(0));
 		ERR_FAIL_COND_V(value > INT16_MAX, false);
 		to.alternative_tile = static_cast<int16_t>(value);
 	} else {

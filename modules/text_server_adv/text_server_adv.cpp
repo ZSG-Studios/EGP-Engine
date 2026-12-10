@@ -1368,7 +1368,9 @@ bool TextServerAdvanced::_ensure_glyph(FontAdvanced *p_font_data, const Vector2i
 		}
 
 		if (p_font_data->embolden != 0.f) {
-			FT_Pos strength = static_cast<FT_Pos>(p_font_data->embolden * p_size.x / 16); // 26.6 fractional units (1 / 64).
+			const double strength_raw = p_font_data->embolden * p_size.x / 16; // 26.6 fractional units (1 / 64).
+			ERR_FAIL_COND_V(!(Math::abs(strength_raw) < static_cast<double>(std::numeric_limits<FT_Pos>::max())), false);
+			FT_Pos strength = static_cast<FT_Pos>(strength_raw);
 			FT_Outline_Embolden(&p_font_data->face->glyph->outline, strength);
 		}
 
@@ -3923,7 +3925,9 @@ Dictionary TextServerAdvanced::_font_get_glyph_contours(const RID &p_font_rid, i
 	ERR_FAIL_COND_V(error, Dictionary());
 
 	if (fd->embolden != 0.f) {
-		FT_Pos strength = static_cast<FT_Pos>(fd->embolden * size.x / 16); // 26.6 fractional units (1 / 64).
+		const double strength_raw = fd->embolden * size.x / 16; // 26.6 fractional units (1 / 64).
+		ERR_FAIL_COND_V(!(Math::abs(strength_raw) < static_cast<double>(std::numeric_limits<FT_Pos>::max())), Dictionary());
+		FT_Pos strength = static_cast<FT_Pos>(strength_raw);
 		FT_Outline_Embolden(&fd->face->glyph->outline, strength);
 	}
 
@@ -4310,7 +4314,10 @@ void TextServerAdvanced::_font_draw_glyph(const RID &p_font_rid, const RID &p_ca
 	if (skip_oversampling) {
 		size = _get_size(fd, p_size);
 	} else {
-		size = Vector2i(static_cast<int32_t>(p_size * 64 * oversampling_factor), 0);
+		ERR_FAIL_COND(p_size < INT32_MIN || p_size > INT32_MAX);
+		const float size_scaled = p_size * 64 * oversampling_factor;
+		ERR_FAIL_COND(!(Math::abs(size_scaled) < static_cast<float>(INT32_MAX)));
+		size = Vector2i(static_cast<int32_t>(size_scaled), 0);
 	}
 
 	FontForSizeAdvanced *ffsd = nullptr;
@@ -4454,7 +4461,10 @@ void TextServerAdvanced::_font_draw_glyph_outline(const RID &p_font_rid, const R
 	if (skip_oversampling) {
 		size = _get_size_outline(fd, Vector2i(static_cast<int32_t>(p_size), static_cast<int32_t>(p_outline_size)));
 	} else {
-		size = Vector2i(static_cast<int32_t>(p_size * 64 * oversampling_factor), static_cast<int32_t>(p_outline_size * oversampling_factor));
+		const float size_scaled = p_size * 64 * oversampling_factor;
+		const float outline_size_scaled = p_outline_size * oversampling_factor;
+		ERR_FAIL_COND(!(Math::abs(size_scaled) < static_cast<float>(INT32_MAX)) || !(Math::abs(outline_size_scaled) < static_cast<float>(INT32_MAX)));
+		size = Vector2i(static_cast<int32_t>(size_scaled), static_cast<int32_t>(outline_size_scaled));
 	}
 
 	FontForSizeAdvanced *ffsd = nullptr;
@@ -5382,6 +5392,9 @@ bool TextServerAdvanced::_shaped_text_add_object(const RID &p_shaped, const Vari
 	if (sd->parent != RID()) {
 		full_copy(sd);
 	}
+	// The new span end and text end must also fit in int.
+	ERR_FAIL_COND_V(sd->start + sd->text.length() + p_length < INT32_MIN || sd->start + sd->text.length() + p_length > INT32_MAX, false);
+	ERR_FAIL_COND_V(sd->end + p_length < INT32_MIN || sd->end + p_length > INT32_MAX, false);
 
 	ShapedTextDataAdvanced::Span span;
 	span.start = sd->start + sd->text.length();

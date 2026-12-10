@@ -269,6 +269,8 @@ void OpenXRVisibilityMaskExtension::_update_mesh() {
 			}
 			const uint32_t *i_in = mesh_data[i].indices.ptr();
 			for (uint32_t j = 0; j < mesh_data[i].indices.size(); j++) {
+				// The index comes from the OpenXR runtime; the mesh index buffer is int32.
+				ERR_FAIL_COND(offset + *i_in > static_cast<uint64_t>(INT32_MAX));
 				*i_out = static_cast<int32_t>(offset + *i_in);
 				i_out++;
 				i_in++;

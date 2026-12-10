@@ -154,6 +154,7 @@ void OpenXRActionSetEditor::_on_action_set_priority_changed(const double p_new_v
 }
 
 void OpenXRActionSetEditor::_do_set_priority(int64_t p_value) {
+	ERR_FAIL_COND(p_value < INT32_MIN || p_value > INT32_MAX);
 	action_set->set_priority(static_cast<int>(p_value));
 	action_set_priority->set_value_no_signal(static_cast<double>(p_value));
 }

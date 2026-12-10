@@ -508,7 +508,9 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 	} else if (p_array_prefix == "terrain_set_") {
 		end = ed_tile_set->get_terrain_sets_count();
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
+		const int64_t terrain_set_raw = components[0].trim_prefix("terrain_set_").to_int();
+		ERR_FAIL_COND(terrain_set_raw < INT32_MIN || terrain_set_raw > INT32_MAX);
+		int terrain_set = static_cast<int>(terrain_set_raw);
 		end = ed_tile_set->get_terrains_count(terrain_set);
 	} else if (p_array_prefix == "navigation_layer_") {
 		end = ed_tile_set->get_navigation_layers_count();
@@ -549,7 +551,9 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 			undo_redo_man->add_undo_method(ed_tile_set, "remove_terrain_set", p_to_pos < 0 ? ed_tile_set->get_terrain_sets_count() : p_to_pos);
 		}
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
+		const int64_t terrain_set_raw = components[0].trim_prefix("terrain_set_").to_int();
+		ERR_FAIL_COND(terrain_set_raw < INT32_MIN || terrain_set_raw > INT32_MAX);
+		int terrain_set = static_cast<int>(terrain_set_raw);
 		if (p_from_index < 0) {
 			undo_redo_man->add_undo_method(ed_tile_set, "remove_terrain", terrain_set, p_to_pos < 0 ? ed_tile_set->get_terrains_count(terrain_set) : p_to_pos);
 		}
@@ -585,7 +589,9 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				int array_index = static_cast<int>(str.left(to_char_index).to_int());
+				const int64_t array_index_raw = str.left(to_char_index).to_int();
+				ERR_CONTINUE(array_index_raw > INT32_MAX);
+				int array_index = static_cast<int>(array_index_raw);
 				if (array_index >= begin && array_index < end) {
 					ADD_UNDO(ed_tile_set, pi.name);
 				}
@@ -678,7 +684,9 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 			undo_redo_man->add_do_method(ed_tile_set, "move_terrain_set", p_from_index, p_to_pos);
 		}
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
+		const int64_t terrain_set_raw = components[0].trim_prefix("terrain_set_").to_int();
+		ERR_FAIL_COND(terrain_set_raw < INT32_MIN || terrain_set_raw > INT32_MAX);
+		int terrain_set = static_cast<int>(terrain_set_raw);
 		if (p_from_index < 0) {
 			undo_redo_man->add_do_method(ed_tile_set, "add_terrain", terrain_set, p_to_pos);
 		} else if (p_to_pos < 0) {
