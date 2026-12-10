@@ -75,7 +75,7 @@ void OpenXRActionMapEditor::_notification(int p_what) {
 	}
 }
 
-void OpenXRActionMapEditor::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void OpenXRActionMapEditor::update_layout(EditorDock::DockLayout, int p_slot) {
 	if (p_slot != EditorDock::DOCK_SLOT_BOTTOM) {
 		actionsets_mc->set_theme_type_variation("NoBorderBottomWideWindow");
 		actionsets_scroll->set_scroll_hint_mode(ScrollContainer::SCROLL_HINT_MODE_TOP_AND_LEFT);
@@ -254,7 +254,7 @@ void OpenXRActionMapEditor::_on_action_removed(const Ref<OpenXRAction> &p_action
 	}
 }
 
-void OpenXRActionMapEditor::_on_action_renamed(const Ref<OpenXRAction> &p_action) {
+void OpenXRActionMapEditor::_on_action_renamed(const Ref<OpenXRAction> &) {
 	for (int i = 0; i < tabs->get_tab_count(); i++) {
 		OpenXRInteractionProfileEditorBase *interaction_profile_editor = Object::cast_to<OpenXRInteractionProfileEditorBase>(tabs->get_tab_control(i));
 		if (interaction_profile_editor) {

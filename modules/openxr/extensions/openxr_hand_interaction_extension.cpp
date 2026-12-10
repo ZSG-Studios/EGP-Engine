@@ -51,7 +51,7 @@ OpenXRHandInteractionExtension::~OpenXRHandInteractionExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRHandInteractionExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRHandInteractionExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	// Only enable this extension when requested.

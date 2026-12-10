@@ -61,14 +61,14 @@ XrSpatialContainerGraphicsPresentationEXT OpenXRSpatialContainerSelfRenderingExt
 	return XR_SPATIAL_CONTAINER_GRAPHICS_PRESENTATION_SELF_RENDERING_EXT;
 }
 
-HashMap<String, bool *> OpenXRSpatialContainerSelfRenderingExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRSpatialContainerSelfRenderingExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_EXT_SPATIAL_CONTAINER_SELF_RENDERING_EXTENSION_NAME] = &spatial_container_self_rendering_ext;
 	return request_extensions;
 }
 
-bool OpenXRSpatialContainerSelfRenderingExtension::_initialize_spatial_container_self_rendering_extension(const XrInstance &p_instance) {
+bool OpenXRSpatialContainerSelfRenderingExtension::_initialize_spatial_container_self_rendering_extension(const XrInstance &) {
 	EXT_INIT_XR_FUNC_V(xrBeginSpatialContainerRenderingEXT);
 	EXT_INIT_XR_FUNC_V(xrEndSpatialContainerRenderingEXT);
 	EXT_INIT_XR_FUNC_V(xrLocateSpatialContainerViewsEXT);
@@ -91,7 +91,7 @@ void OpenXRSpatialContainerSelfRenderingExtension::on_instance_created(const XrI
 	}
 }
 
-void OpenXRSpatialContainerSelfRenderingExtension::on_session_created(const XrSession p_session) {
+void OpenXRSpatialContainerSelfRenderingExtension::on_session_created(const XrSession) {
 	if (!is_enabled()) {
 		return;
 	}

@@ -44,7 +44,7 @@ OpenXRCompositionLayerDepthExtension::~OpenXRCompositionLayerDepthExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRCompositionLayerDepthExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRCompositionLayerDepthExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_KHR_COMPOSITION_LAYER_DEPTH_EXTENSION_NAME] = &available;
@@ -60,11 +60,11 @@ int OpenXRCompositionLayerDepthExtension::get_composition_layer_count() {
 	return 0;
 }
 
-XrCompositionLayerBaseHeader *OpenXRCompositionLayerDepthExtension::get_composition_layer(int p_index) {
+XrCompositionLayerBaseHeader *OpenXRCompositionLayerDepthExtension::get_composition_layer(int) {
 	// Seems this is all done in our base layer... Just in case this changes...
 	return nullptr;
 }
 
-int OpenXRCompositionLayerDepthExtension::get_composition_layer_order(int p_index) {
+int OpenXRCompositionLayerDepthExtension::get_composition_layer_order(int) {
 	return 0;
 }

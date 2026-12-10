@@ -38,7 +38,7 @@
 #define XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME "XR_VALVE_frame_controller_interaction"
 #endif
 
-HashMap<String, bool *> OpenXRValveControllerExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRValveControllerExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME] = &available;

@@ -70,7 +70,7 @@ OpenXRFrameSynthesisExtension::~OpenXRFrameSynthesisExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRFrameSynthesisExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRFrameSynthesisExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	if (GLOBAL_GET("xr/openxr/extensions/frame_synthesis")) {
@@ -80,7 +80,7 @@ HashMap<String, bool *> OpenXRFrameSynthesisExtension::get_requested_extensions(
 	return request_extensions;
 }
 
-void OpenXRFrameSynthesisExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRFrameSynthesisExtension::on_instance_created(const XrInstance) {
 	// Register this as a projection view extension
 	if (frame_synthesis_ext) {
 		OpenXRAPI *openxr_api = OpenXRAPI::get_singleton();
@@ -263,7 +263,7 @@ void OpenXRFrameSynthesisExtension::on_main_swapchains_created() {
 	}
 }
 
-void OpenXRFrameSynthesisExtension::on_pre_draw_viewport(RID p_render_target) {
+void OpenXRFrameSynthesisExtension::on_pre_draw_viewport(RID) {
 	if (!frame_synthesis_ext) {
 		return;
 	}
@@ -327,7 +327,7 @@ void OpenXRFrameSynthesisExtension::on_pre_draw_viewport(RID p_render_target) {
 	render_state.previous_transform = world_transform;
 }
 
-void OpenXRFrameSynthesisExtension::on_post_draw_viewport(RID p_render_target) {
+void OpenXRFrameSynthesisExtension::on_post_draw_viewport(RID) {
 	// Check if our extension is supported and enabled.
 	if (!frame_synthesis_ext || !enabled || render_state.config_views.size() != 2 || render_state.frame_synthesis_info.size() != 2 || render_state.skip_next_frame) {
 		return;

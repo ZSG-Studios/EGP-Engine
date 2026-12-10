@@ -487,7 +487,7 @@ void OpenXRSpatialMarkerTrackingCapability::_bind_methods() {
 	BIND_BITFIELD_FLAG(MARKER_APRIL_TAG);
 }
 
-HashMap<String, bool *> OpenXRSpatialMarkerTrackingCapability::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRSpatialMarkerTrackingCapability::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	if (GLOBAL_GET_CACHED(bool, "xr/openxr/extensions/spatial_entity/enabled") && GLOBAL_GET_CACHED(bool, "xr/openxr/extensions/spatial_entity/marker_tracking/enable")) {
@@ -497,7 +497,7 @@ HashMap<String, bool *> OpenXRSpatialMarkerTrackingCapability::get_requested_ext
 	return request_extensions;
 }
 
-void OpenXRSpatialMarkerTrackingCapability::on_session_created(const XrSession p_session) {
+void OpenXRSpatialMarkerTrackingCapability::on_session_created(const XrSession) {
 	OpenXRSpatialEntityExtension *se_extension = OpenXRSpatialEntityExtension::get_singleton();
 	ERR_FAIL_NULL(se_extension);
 
@@ -771,7 +771,7 @@ void OpenXRSpatialMarkerTrackingCapability::_on_spatial_context_created(RID p_sp
 	built_in_future.unref();
 }
 
-void OpenXRSpatialMarkerTrackingCapability::_on_spatial_context_creation_failed(int p_xr_result, bool p_is_completion_failure) {
+void OpenXRSpatialMarkerTrackingCapability::_on_spatial_context_creation_failed(int p_xr_result, bool) {
 	XrResult result = XrResult(p_xr_result);
 
 	switch (result) {

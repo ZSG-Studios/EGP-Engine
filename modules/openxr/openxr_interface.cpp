@@ -629,7 +629,7 @@ void OpenXRInterface::handle_tracker(Tracker *p_tracker) {
 	}
 }
 
-void OpenXRInterface::trigger_haptic_pulse(const String &p_action_name, const StringName &p_tracker_name, double p_frequency, double p_amplitude, double p_duration_sec, double p_delay_sec) {
+void OpenXRInterface::trigger_haptic_pulse(const String &p_action_name, const StringName &p_tracker_name, double p_frequency, double p_amplitude, double p_duration_sec, double) {
 	ERR_FAIL_NULL(openxr_api);
 
 	Action *action = find_action(p_action_name);
@@ -1138,7 +1138,7 @@ Transform3D OpenXRInterface::get_transform_for_view(uint32_t p_view, const Trans
 	return p_cam_transform * xr_server->get_reference_frame() * head_transform * view_offset;
 }
 
-Projection OpenXRInterface::get_projection_for_view(uint32_t p_view, double p_aspect, double p_z_near, double p_z_far) {
+Projection OpenXRInterface::get_projection_for_view(uint32_t p_view, double, double p_z_near, double p_z_far) {
 	Projection cm;
 	ERR_FAIL_UNSIGNED_INDEX_V_MSG(p_view, get_view_count(), cm, "View index outside bounds.");
 

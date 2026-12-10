@@ -82,7 +82,7 @@ void OpenXRSpatialContainerExtension::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("spatial_container_visible_request_denied", PropertyInfo(Variant::RID, "spatial_container_rid")));
 }
 
-HashMap<String, bool *> OpenXRSpatialContainerExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRSpatialContainerExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_EXT_SPATIAL_CONTAINER_EXTENSION_NAME] = &spatial_container_ext;
@@ -90,7 +90,7 @@ HashMap<String, bool *> OpenXRSpatialContainerExtension::get_requested_extension
 	return request_extensions;
 }
 
-bool OpenXRSpatialContainerExtension::_initialize_spatial_container_extension(const XrInstance &p_instance) {
+bool OpenXRSpatialContainerExtension::_initialize_spatial_container_extension(const XrInstance &) {
 	EXT_INIT_XR_FUNC_V(xrCreateSpatialContainerEXT);
 	EXT_INIT_XR_FUNC_V(xrDestroySpatialContainerEXT);
 	EXT_INIT_XR_FUNC_V(xrCreateSpatialContainerSpaceEXT);
@@ -137,7 +137,7 @@ Array OpenXRSpatialContainerExtension::get_supported_bounds_modes() {
 	return modes;
 }
 
-void OpenXRSpatialContainerExtension::on_session_created(const XrSession p_session) {
+void OpenXRSpatialContainerExtension::on_session_created(const XrSession) {
 	if (!can_create_spatial_container()) {
 		print_verbose("OpenXR: Unable to create spatial container!");
 		return;

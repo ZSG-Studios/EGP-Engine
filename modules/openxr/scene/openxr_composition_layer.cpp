@@ -671,7 +671,7 @@ Ref<JavaObject> OpenXRCompositionLayer::get_android_surface() {
 }
 #endif // ANDROID_ENABLED
 
-Vector2 OpenXRCompositionLayer::intersects_ray(const Vector3 &p_origin, const Vector3 &p_direction) const {
+Vector2 OpenXRCompositionLayer::intersects_ray(const Vector3 &, const Vector3 &) const {
 	return Vector2(-1.0, -1.0);
 }
 

@@ -46,7 +46,7 @@ OpenXRPerformanceSettingsExtension::~OpenXRPerformanceSettingsExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRPerformanceSettingsExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRPerformanceSettingsExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_EXT_PERFORMANCE_SETTINGS_EXTENSION_NAME] = &available;
@@ -54,7 +54,7 @@ HashMap<String, bool *> OpenXRPerformanceSettingsExtension::get_requested_extens
 	return request_extensions;
 }
 
-void OpenXRPerformanceSettingsExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRPerformanceSettingsExtension::on_instance_created(const XrInstance) {
 	if (available) {
 		EXT_INIT_XR_FUNC(xrPerfSettingsSetPerformanceLevelEXT);
 	}

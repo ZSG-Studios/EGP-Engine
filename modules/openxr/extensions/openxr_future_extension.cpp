@@ -131,7 +131,7 @@ void OpenXRFutureExtension::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("cancel_future", "future"), &OpenXRFutureExtension::_cancel_future);
 }
 
-HashMap<String, bool *> OpenXRFutureExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRFutureExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_EXT_FUTURE_EXTENSION_NAME] = &future_ext;
@@ -139,7 +139,7 @@ HashMap<String, bool *> OpenXRFutureExtension::get_requested_extensions(XrVersio
 	return request_extensions;
 }
 
-void OpenXRFutureExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRFutureExtension::on_instance_created(const XrInstance) {
 	if (future_ext) {
 		EXT_INIT_XR_FUNC(xrPollFutureEXT);
 		EXT_INIT_XR_FUNC(xrCancelFutureEXT);

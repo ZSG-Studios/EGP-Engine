@@ -61,7 +61,7 @@ OpenXRFBUpdateSwapchainExtension::~OpenXRFBUpdateSwapchainExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRFBUpdateSwapchainExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRFBUpdateSwapchainExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_FB_SWAPCHAIN_UPDATE_STATE_EXTENSION_NAME] = &fb_swapchain_update_state_ext;
@@ -83,7 +83,7 @@ HashMap<String, bool *> OpenXRFBUpdateSwapchainExtension::get_requested_extensio
 	return request_extensions;
 }
 
-void OpenXRFBUpdateSwapchainExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRFBUpdateSwapchainExtension::on_instance_created(const XrInstance) {
 	if (fb_swapchain_update_state_ext) {
 		EXT_INIT_XR_FUNC(xrUpdateSwapchainFB);
 		EXT_INIT_XR_FUNC(xrGetSwapchainStateFB);
@@ -177,7 +177,7 @@ void OpenXRFBUpdateSwapchainExtension::update_swapchain_state(XrSwapchain p_swap
 	}
 }
 
-void OpenXRFBUpdateSwapchainExtension::update_swapchain_surface_size(XrSwapchain p_swapchain, const Size2i &p_size) {
+void OpenXRFBUpdateSwapchainExtension::update_swapchain_surface_size([[maybe_unused]] XrSwapchain p_swapchain, [[maybe_unused]] const Size2i &p_size) {
 #ifdef ANDROID_ENABLED
 	if (!fb_swapchain_update_state_ext || !fb_swapchain_update_state_android_ext) {
 		return;
@@ -197,7 +197,7 @@ void OpenXRFBUpdateSwapchainExtension::update_swapchain_surface_size(XrSwapchain
 #endif
 }
 
-uint32_t OpenXRFBUpdateSwapchainExtension::filter_to_gl(OpenXRCompositionLayerExtension::Filter p_filter, OpenXRCompositionLayerExtension::MipmapMode p_mipmap_mode) {
+uint32_t OpenXRFBUpdateSwapchainExtension::filter_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Filter p_filter, [[maybe_unused]] OpenXRCompositionLayerExtension::MipmapMode p_mipmap_mode) {
 #ifdef XR_USE_GRAPHICS_API_OPENGL_ES
 	switch (p_mipmap_mode) {
 		case OpenXRCompositionLayerExtension::MipmapMode::MIPMAP_MODE_DISABLED:
@@ -232,7 +232,7 @@ uint32_t OpenXRFBUpdateSwapchainExtension::filter_to_gl(OpenXRCompositionLayerEx
 	return 0;
 }
 
-uint32_t OpenXRFBUpdateSwapchainExtension::wrap_to_gl(OpenXRCompositionLayerExtension::Wrap p_wrap) {
+uint32_t OpenXRFBUpdateSwapchainExtension::wrap_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Wrap p_wrap) {
 #ifdef XR_USE_GRAPHICS_API_OPENGL_ES
 	switch (p_wrap) {
 		case OpenXRCompositionLayerExtension::Wrap::WRAP_CLAMP_TO_BORDER:
@@ -250,7 +250,7 @@ uint32_t OpenXRFBUpdateSwapchainExtension::wrap_to_gl(OpenXRCompositionLayerExte
 	return 0;
 }
 
-uint32_t OpenXRFBUpdateSwapchainExtension::swizzle_to_gl(OpenXRCompositionLayerExtension::Swizzle p_swizzle) {
+uint32_t OpenXRFBUpdateSwapchainExtension::swizzle_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Swizzle p_swizzle) {
 #ifdef XR_USE_GRAPHICS_API_OPENGL_ES
 	switch (p_swizzle) {
 		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_RED:

@@ -72,7 +72,7 @@ HashMap<String, bool *> OpenXRFoveatedInsetExtension::get_requested_extensions(X
 	return request_extensions;
 }
 
-void OpenXRFoveatedInsetExtension::on_session_created(const XrSession p_session) {
+void OpenXRFoveatedInsetExtension::on_session_created(const XrSession) {
 	OpenXRAPI *openxr_api = OpenXRAPI::get_singleton();
 	ERR_FAIL_NULL(openxr_api);
 
@@ -159,7 +159,7 @@ void OpenXRFoveatedInsetExtension::on_process() {
 	}
 }
 
-TypedArray<Projection> OpenXRFoveatedInsetExtension::get_camera_projections(const StringName &p_tracker_name, double p_aspect, double p_z_near, double p_z_far) {
+TypedArray<Projection> OpenXRFoveatedInsetExtension::get_camera_projections(const StringName &p_tracker_name, double, double p_z_near, double p_z_far) {
 	TypedArray<Projection> camera_projections;
 
 	OpenXRAPI *openxr_api = OpenXRAPI::get_singleton();

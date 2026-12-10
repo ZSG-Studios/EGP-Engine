@@ -116,7 +116,7 @@ OpenXRCompositionLayerExtension::~OpenXRCompositionLayerExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRCompositionLayerExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRCompositionLayerExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_KHR_COMPOSITION_LAYER_CYLINDER_EXTENSION_NAME] = &cylinder_ext_available;
@@ -129,7 +129,7 @@ HashMap<String, bool *> OpenXRCompositionLayerExtension::get_requested_extension
 	return request_extensions;
 }
 
-void OpenXRCompositionLayerExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRCompositionLayerExtension::on_instance_created(const XrInstance) {
 #ifdef ANDROID_ENABLED
 	EXT_INIT_XR_FUNC(xrDestroySwapchain);
 	if (android_surface_ext_available) {
@@ -138,7 +138,7 @@ void OpenXRCompositionLayerExtension::on_instance_created(const XrInstance p_ins
 #endif
 }
 
-void OpenXRCompositionLayerExtension::on_session_created(const XrSession p_session) {
+void OpenXRCompositionLayerExtension::on_session_created(const XrSession) {
 	OpenXRAPI::get_singleton()->register_composition_layer_provider(this);
 }
 
@@ -301,7 +301,7 @@ void OpenXRCompositionLayerExtension::CompositionLayer::set_viewport(RID p_viewp
 	}
 }
 
-void OpenXRCompositionLayerExtension::CompositionLayer::set_use_android_surface(bool p_use_android_surface, const Size2i &p_size) {
+void OpenXRCompositionLayerExtension::CompositionLayer::set_use_android_surface([[maybe_unused]] bool p_use_android_surface, [[maybe_unused]] const Size2i &p_size) {
 #ifdef ANDROID_ENABLED
 	if (p_use_android_surface == use_android_surface) {
 		if (use_android_surface && swapchain_size != p_size) {

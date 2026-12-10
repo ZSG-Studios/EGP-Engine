@@ -118,7 +118,7 @@ OpenXRSpatialEntityExtension::~OpenXRSpatialEntityExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRSpatialEntityExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRSpatialEntityExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	if (GLOBAL_GET_CACHED(bool, "xr/openxr/extensions/spatial_entity/enabled")) {
@@ -128,7 +128,7 @@ HashMap<String, bool *> OpenXRSpatialEntityExtension::get_requested_extensions(X
 	return request_extensions;
 }
 
-void OpenXRSpatialEntityExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRSpatialEntityExtension::on_instance_created(const XrInstance) {
 	if (spatial_entity_ext) {
 		EXT_INIT_XR_FUNC(xrEnumerateSpatialCapabilitiesEXT);
 		EXT_INIT_XR_FUNC(xrEnumerateSpatialCapabilityComponentTypesEXT);

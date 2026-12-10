@@ -120,7 +120,7 @@ void OpenXRRenderModelManager::_update_models() {
 	is_dirty = false;
 }
 
-void OpenXRRenderModelManager::_on_render_model_added(RID p_render_model) {
+void OpenXRRenderModelManager::_on_render_model_added(RID) {
 	if (_has_filters()) {
 		// We'll update this in internal process.
 		is_dirty = true;
@@ -130,7 +130,7 @@ void OpenXRRenderModelManager::_on_render_model_added(RID p_render_model) {
 	}
 }
 
-void OpenXRRenderModelManager::_on_render_model_removed(RID p_render_model) {
+void OpenXRRenderModelManager::_on_render_model_removed(RID) {
 	if (_has_filters()) {
 		// We'll update this in internal process.
 		is_dirty = true;
@@ -140,7 +140,7 @@ void OpenXRRenderModelManager::_on_render_model_removed(RID p_render_model) {
 	}
 }
 
-void OpenXRRenderModelManager::_on_render_model_top_level_path_changed(RID p_path) {
+void OpenXRRenderModelManager::_on_render_model_top_level_path_changed(RID) {
 	if (_has_filters()) {
 		// We'll update this in internal process.
 		is_dirty = true;

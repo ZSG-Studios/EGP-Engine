@@ -87,7 +87,7 @@ HashMap<String, bool *> OpenXRRenderModelExtension::get_requested_extensions(XrV
 	return request_extensions;
 }
 
-void OpenXRRenderModelExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRRenderModelExtension::on_instance_created(const XrInstance) {
 	// Standard entry points we use.
 	EXT_INIT_XR_FUNC(xrLocateSpace);
 	EXT_INIT_XR_FUNC(xrDestroySpace);
@@ -112,7 +112,7 @@ void OpenXRRenderModelExtension::on_instance_created(const XrInstance p_instance
 	}
 }
 
-void OpenXRRenderModelExtension::on_session_created(const XrSession p_session) {
+void OpenXRRenderModelExtension::on_session_created(const XrSession) {
 	_interaction_data_dirty = true;
 }
 

@@ -48,7 +48,7 @@ OpenXRUserPresenceExtension::~OpenXRUserPresenceExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRUserPresenceExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRUserPresenceExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 	if (GLOBAL_GET("xr/openxr/extensions/user_presence")) {
 		request_extensions[XR_EXT_USER_PRESENCE_EXTENSION_NAME] = &available;

@@ -2239,7 +2239,7 @@ bool OpenXRAPI::get_view_projection(uint32_t p_view, double p_z_near, double p_z
 	return graphics_extension->create_projection_fov(view_fovs[p_view], p_z_near, p_z_far, p_camera_matrix);
 }
 
-Vector2 OpenXRAPI::get_eye_focus(uint32_t p_view, float p_aspect) {
+Vector2 OpenXRAPI::get_eye_focus(uint32_t p_view, float) {
 	ERR_FAIL_NULL_V(graphics_extension, Vector2());
 
 	if (!running) {

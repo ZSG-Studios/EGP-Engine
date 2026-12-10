@@ -37,7 +37,7 @@
 #include "servers/rendering/rendering_device.h"
 #include "servers/rendering/rendering_server.h"
 
-HashMap<String, bool *> OpenXRVulkanExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRVulkanExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME] = nullptr; // must be available
@@ -45,7 +45,7 @@ HashMap<String, bool *> OpenXRVulkanExtension::get_requested_extensions(XrVersio
 	return request_extensions;
 }
 
-void OpenXRVulkanExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRVulkanExtension::on_instance_created(const XrInstance) {
 	ERR_FAIL_NULL(OpenXRAPI::get_singleton());
 
 	// Obtain pointers to functions we're accessing here, they are (not yet) part of core.

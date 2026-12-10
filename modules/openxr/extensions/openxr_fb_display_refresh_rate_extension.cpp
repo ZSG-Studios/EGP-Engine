@@ -46,7 +46,7 @@ OpenXRDisplayRefreshRateExtension::~OpenXRDisplayRefreshRateExtension() {
 	display_refresh_rate_ext = false;
 }
 
-HashMap<String, bool *> OpenXRDisplayRefreshRateExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRDisplayRefreshRateExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME] = &display_refresh_rate_ext;
@@ -54,7 +54,7 @@ HashMap<String, bool *> OpenXRDisplayRefreshRateExtension::get_requested_extensi
 	return request_extensions;
 }
 
-void OpenXRDisplayRefreshRateExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRDisplayRefreshRateExtension::on_instance_created(const XrInstance) {
 	if (display_refresh_rate_ext) {
 		EXT_INIT_XR_FUNC(xrEnumerateDisplayRefreshRatesFB);
 		EXT_INIT_XR_FUNC(xrGetDisplayRefreshRateFB);

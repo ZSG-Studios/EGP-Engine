@@ -88,7 +88,7 @@ OpenXRFBFoveationExtension::~OpenXRFBFoveationExtension() {
 	swapchain_update_state_ext = nullptr;
 }
 
-HashMap<String, bool *> OpenXRFBFoveationExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRFBFoveationExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_FB_FOVEATION_EXTENSION_NAME] = &fb_foveation_ext;
@@ -109,7 +109,7 @@ HashMap<String, bool *> OpenXRFBFoveationExtension::get_requested_extensions(XrV
 	return request_extensions;
 }
 
-void OpenXRFBFoveationExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRFBFoveationExtension::on_instance_created(const XrInstance) {
 	if (fb_foveation_ext) {
 		EXT_INIT_XR_FUNC(xrCreateFoveationProfileFB);
 		EXT_INIT_XR_FUNC(xrDestroyFoveationProfileFB);

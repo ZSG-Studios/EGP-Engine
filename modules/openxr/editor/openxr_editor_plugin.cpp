@@ -58,7 +58,7 @@ bool OpenXREditorPlugin::handles(Object *p_node) const {
 	return false;
 }
 
-void OpenXREditorPlugin::make_visible(bool p_visible) {
+void OpenXREditorPlugin::make_visible(bool) {
 }
 
 OpenXREditorPlugin::OpenXREditorPlugin() {

@@ -76,7 +76,7 @@ OpenXRVisibilityMaskExtension::~OpenXRVisibilityMaskExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRVisibilityMaskExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRVisibilityMaskExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	request_extensions[XR_KHR_VISIBILITY_MASK_EXTENSION_NAME] = &available;
@@ -84,13 +84,13 @@ HashMap<String, bool *> OpenXRVisibilityMaskExtension::get_requested_extensions(
 	return request_extensions;
 }
 
-void OpenXRVisibilityMaskExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRVisibilityMaskExtension::on_instance_created(const XrInstance) {
 	if (available) {
 		EXT_INIT_XR_FUNC(xrGetVisibilityMaskKHR);
 	}
 }
 
-void OpenXRVisibilityMaskExtension::on_session_created(const XrSession p_instance) {
+void OpenXRVisibilityMaskExtension::on_session_created(const XrSession) {
 	if (available) {
 		RS *rendering_server = RS::get_singleton();
 		ERR_FAIL_NULL(rendering_server);

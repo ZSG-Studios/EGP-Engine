@@ -352,7 +352,7 @@ void OpenXRSpatialAnchorCapability::_bind_methods() {
 	BIND_ENUM_CONSTANT(PERSISTENCE_SCOPE_LOCAL_ANCHORS);
 }
 
-HashMap<String, bool *> OpenXRSpatialAnchorCapability::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRSpatialAnchorCapability::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	if (GLOBAL_GET_CACHED(bool, "xr/openxr/extensions/spatial_entity/enabled") && GLOBAL_GET_CACHED(bool, "xr/openxr/extensions/spatial_entity/enable_spatial_anchors")) {
@@ -366,7 +366,7 @@ HashMap<String, bool *> OpenXRSpatialAnchorCapability::get_requested_extensions(
 	return request_extensions;
 }
 
-void OpenXRSpatialAnchorCapability::on_instance_created(const XrInstance p_instance) {
+void OpenXRSpatialAnchorCapability::on_instance_created(const XrInstance) {
 	OpenXRSpatialEntityExtension *se_extension = OpenXRSpatialEntityExtension::get_singleton();
 	ERR_FAIL_NULL(se_extension);
 
@@ -412,7 +412,7 @@ void OpenXRSpatialAnchorCapability::on_instance_destroyed() {
 	xrDestroySpatialPersistenceContextEXT_ptr = nullptr;
 }
 
-void OpenXRSpatialAnchorCapability::on_session_created(const XrSession p_session) {
+void OpenXRSpatialAnchorCapability::on_session_created(const XrSession) {
 	OpenXRSpatialEntityExtension *se_extension = OpenXRSpatialEntityExtension::get_singleton();
 	ERR_FAIL_NULL(se_extension);
 

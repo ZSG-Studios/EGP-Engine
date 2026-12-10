@@ -55,7 +55,7 @@ OpenXRHandTrackingExtension::~OpenXRHandTrackingExtension() {
 	singleton = nullptr;
 }
 
-HashMap<String, bool *> OpenXRHandTrackingExtension::get_requested_extensions(XrVersion p_version) {
+HashMap<String, bool *> OpenXRHandTrackingExtension::get_requested_extensions(XrVersion) {
 	HashMap<String, bool *> request_extensions;
 
 	unobstructed_data_source = GLOBAL_GET("xr/openxr/extensions/hand_tracking_unobstructed_data_source");
@@ -70,7 +70,7 @@ HashMap<String, bool *> OpenXRHandTrackingExtension::get_requested_extensions(Xr
 	return request_extensions;
 }
 
-void OpenXRHandTrackingExtension::on_instance_created(const XrInstance p_instance) {
+void OpenXRHandTrackingExtension::on_instance_created(const XrInstance) {
 	if (hand_tracking_ext) {
 		EXT_INIT_XR_FUNC(xrCreateHandTrackerEXT);
 		EXT_INIT_XR_FUNC(xrDestroyHandTrackerEXT);

@@ -134,7 +134,7 @@ void OpenXRInteractionProfileEditorBase::_theme_changed() {
 	}
 }
 
-void OpenXRInteractionProfileEditorBase::remove_all_for_action_set(const Ref<OpenXRActionSet> &p_action_set) {
+void OpenXRInteractionProfileEditorBase::remove_all_for_action_set(const Ref<OpenXRActionSet> &) {
 	// Note, don't need to remove bindings themselves as remove_all_for_action will be called for each before this is called.
 
 	// TODO update binding modifiers
