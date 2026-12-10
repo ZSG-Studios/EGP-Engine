@@ -127,7 +127,7 @@ protected:
 	static void _bind_methods();
 
 	friend class PlaceHolderScriptInstance;
-	virtual void _placeholder_erased(PlaceHolderScriptInstance *p_placeholder) {}
+	virtual void _placeholder_erased([[maybe_unused]] PlaceHolderScriptInstance *p_placeholder) {}
 
 	Variant _get_property_default_value(const StringName &p_property);
 	TypedArray<Dictionary> _get_script_property_list();
@@ -150,7 +150,7 @@ public:
 
 	virtual StringName get_instance_base_type() const = 0; // this may not work in all scripts, will return empty if so
 	virtual ScriptInstance *instance_create(Object *p_this) = 0;
-	virtual PlaceHolderScriptInstance *placeholder_instance_create(Object *p_this) { return nullptr; }
+	virtual PlaceHolderScriptInstance *placeholder_instance_create([[maybe_unused]] Object *p_this) { return nullptr; }
 
 	virtual bool has_source_code() const = 0;
 	virtual String get_source_code() const = 0;
@@ -166,7 +166,7 @@ public:
 
 	// TODO: In the next compat breakage rename to `*_script_*` to disambiguate from `Object::has_method()`.
 	virtual bool has_method(const StringName &p_method) const = 0;
-	virtual bool has_static_method(const StringName &p_method) const { return false; }
+	virtual bool has_static_method([[maybe_unused]] const StringName &p_method) const { return false; }
 
 	virtual int get_script_method_argument_count(const StringName &p_method, bool *r_is_valid = nullptr) const;
 
@@ -187,10 +187,10 @@ public:
 	virtual void get_script_method_list(List<MethodInfo> *r_list) const = 0;
 	virtual void get_script_property_list(List<PropertyInfo> *r_list) const = 0;
 
-	virtual int get_member_line(const StringName &p_member) const { return -1; }
+	virtual int get_member_line([[maybe_unused]] const StringName &p_member) const { return -1; }
 
-	virtual void get_constants(HashMap<StringName, Variant> *r_constants) {}
-	virtual void get_members(HashSet<StringName> *r_members) {}
+	virtual void get_constants([[maybe_unused]] HashMap<StringName, Variant> *r_constants) {}
+	virtual void get_members([[maybe_unused]] HashSet<StringName> *r_members) {}
 
 	virtual bool is_placeholder_fallback_enabled() const { return false; }
 
@@ -256,22 +256,22 @@ public:
 	virtual Vector<String> get_comment_delimiters() const = 0;
 	virtual Vector<String> get_doc_comment_delimiters() const = 0;
 	virtual Vector<String> get_string_delimiters() const = 0;
-	virtual Ref<Script> make_template(const String &p_template, const String &p_class_name, const String &p_base_class_name) const { return Ref<Script>(); }
-	virtual Vector<ScriptTemplate> get_built_in_templates(const StringName &p_object) { return Vector<ScriptTemplate>(); }
+	virtual Ref<Script> make_template([[maybe_unused]] const String &p_template, [[maybe_unused]] const String &p_class_name, [[maybe_unused]] const String &p_base_class_name) const { return Ref<Script>(); }
+	virtual Vector<ScriptTemplate> get_built_in_templates([[maybe_unused]] const StringName &p_object) { return Vector<ScriptTemplate>(); }
 	virtual bool is_using_templates() { return false; }
-	virtual String validate_path(const String &p_path) const { return ""; }
+	virtual String validate_path([[maybe_unused]] const String &p_path) const { return ""; }
 	virtual bool supports_builtin_mode() const = 0;
 	virtual bool supports_documentation() const { return false; }
 	virtual bool can_inherit_from_file() const { return false; }
 	virtual String make_function(const String &p_class, const String &p_name, const PackedStringArray &p_args) const = 0;
 	virtual bool can_make_function() const { return true; }
-	virtual Error open_in_external_editor(const Ref<Script> &p_script, int p_line, int p_col) { return ERR_UNAVAILABLE; }
+	virtual Error open_in_external_editor([[maybe_unused]] const Ref<Script> &p_script, [[maybe_unused]] int p_line, [[maybe_unused]] int p_col) { return ERR_UNAVAILABLE; }
 	virtual bool overrides_external_editor() { return false; }
 	virtual ScriptNameCasing preferred_file_name_casing() const { return SCRIPT_NAME_CASING_SNAKE_CASE; }
 
 	virtual void add_global_constant(const StringName &p_variable, const Variant &p_value) = 0;
-	virtual void add_named_global_constant(const StringName &p_name, const Variant &p_value) {}
-	virtual void remove_named_global_constant(const StringName &p_name) {}
+	virtual void add_named_global_constant([[maybe_unused]] const StringName &p_name, [[maybe_unused]] const Variant &p_value) {}
+	virtual void remove_named_global_constant([[maybe_unused]] const StringName &p_name) {}
 
 	/* MULTITHREAD FUNCTIONS */
 
@@ -293,7 +293,7 @@ public:
 	virtual String debug_get_stack_level_source(int p_level) const = 0;
 	virtual void debug_get_stack_level_locals(int p_level, List<String> *r_locals, List<Variant> *r_values, int p_max_subitems = -1, int p_max_depth = -1) = 0;
 	virtual void debug_get_stack_level_members(int p_level, List<String> *r_members, List<Variant> *r_values, int p_max_subitems = -1, int p_max_depth = -1) = 0;
-	virtual ScriptInstance *debug_get_stack_level_instance(int p_level) { return nullptr; }
+	virtual ScriptInstance *debug_get_stack_level_instance([[maybe_unused]] int p_level) { return nullptr; }
 	virtual void debug_get_globals(List<String> *r_globals, List<Variant> *r_values, int p_max_subitems = -1, int p_max_depth = -1) = 0;
 	virtual String debug_parse_stack_level_expression(int p_level, const String &p_expression, int p_max_subitems = -1, int p_max_depth = -1) = 0;
 
@@ -325,8 +325,8 @@ public:
 
 	virtual void frame();
 
-	virtual bool handles_global_class_type(const String &p_type) const { return false; }
-	virtual String get_global_class_name(const String &p_path, String *r_base_type = nullptr, String *r_icon_path = nullptr, bool *r_is_abstract = nullptr, bool *r_is_tool = nullptr) const { return String(); }
+	virtual bool handles_global_class_type([[maybe_unused]] const String &p_type) const { return false; }
+	virtual String get_global_class_name([[maybe_unused]] const String &p_path, [[maybe_unused]] String *r_base_type = nullptr, [[maybe_unused]] String *r_icon_path = nullptr, [[maybe_unused]] bool *r_is_abstract = nullptr, [[maybe_unused]] bool *r_is_tool = nullptr) const { return String(); }
 
 	virtual ~ScriptLanguage() {}
 };
@@ -348,15 +348,15 @@ public:
 	virtual bool get(const StringName &p_name, Variant &r_ret) const override;
 	virtual void get_property_list(List<PropertyInfo> *r_properties) const override;
 	virtual Variant::Type get_property_type(const StringName &p_name, bool *r_is_valid = nullptr) const override;
-	virtual void validate_property(PropertyInfo &p_property) const override {} // TODO: Should this be `r_property`?
+	virtual void validate_property([[maybe_unused]] PropertyInfo &p_property) const override {} // TODO: Should this be `r_property`?
 
-	virtual bool property_can_revert(const StringName &p_name) const override { return false; }
-	virtual bool property_get_revert(const StringName &p_name, Variant &r_ret) const override { return false; }
+	virtual bool property_can_revert([[maybe_unused]] const StringName &p_name) const override { return false; }
+	virtual bool property_get_revert([[maybe_unused]] const StringName &p_name, [[maybe_unused]] Variant &r_ret) const override { return false; }
 
 	virtual void get_method_list(List<MethodInfo> *r_list) const override;
 	virtual bool has_method(const StringName &p_method) const override;
 
-	virtual int get_method_argument_count(const StringName &p_method, bool *r_is_valid = nullptr) const override {
+	virtual int get_method_argument_count([[maybe_unused]] const StringName &p_method, bool *r_is_valid = nullptr) const override {
 		if (r_is_valid) {
 			*r_is_valid = false;
 		}
@@ -364,7 +364,7 @@ public:
 	}
 
 	virtual Variant callp(const StringName &p_method, const Variant **p_args, int p_argcount, Callable::CallError &r_error) override;
-	virtual void notification(int p_notification, bool p_reversed = false) override {}
+	virtual void notification([[maybe_unused]] int p_notification, [[maybe_unused]] bool p_reversed = false) override {}
 
 	virtual Script *get_script() const override { return *script; }
 

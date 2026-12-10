@@ -140,40 +140,40 @@ public:
 		return valid;
 	}
 
-	static const GDExtensionPropertyInfo *placeholder_instance_get_property_list(GDExtensionClassInstancePtr p_instance, uint32_t *r_count) {
+	static const GDExtensionPropertyInfo *placeholder_instance_get_property_list(GDExtensionClassInstancePtr, uint32_t *r_count) {
 		*r_count = 0;
 		return nullptr;
 	}
 
-	static void placeholder_instance_free_property_list(GDExtensionClassInstancePtr p_instance, const GDExtensionPropertyInfo *p_list, uint32_t p_count) {
+	static void placeholder_instance_free_property_list(GDExtensionClassInstancePtr, const GDExtensionPropertyInfo *, uint32_t) {
 	}
 
-	static GDExtensionBool placeholder_instance_property_can_revert(GDExtensionClassInstancePtr p_instance, GDExtensionConstStringNamePtr p_name) {
+	static GDExtensionBool placeholder_instance_property_can_revert(GDExtensionClassInstancePtr, GDExtensionConstStringNamePtr) {
 		return false;
 	}
 
-	static GDExtensionBool placeholder_instance_property_get_revert(GDExtensionClassInstancePtr p_instance, GDExtensionConstStringNamePtr p_name, GDExtensionVariantPtr r_ret) {
+	static GDExtensionBool placeholder_instance_property_get_revert(GDExtensionClassInstancePtr, GDExtensionConstStringNamePtr, GDExtensionVariantPtr) {
 		return false;
 	}
 
-	static GDExtensionBool placeholder_instance_validate_property(GDExtensionClassInstancePtr p_instance, GDExtensionPropertyInfo *p_property) {
+	static GDExtensionBool placeholder_instance_validate_property(GDExtensionClassInstancePtr, GDExtensionPropertyInfo *) {
 		return false;
 	}
 
-	static void placeholder_instance_notification(GDExtensionClassInstancePtr p_instance, int32_t p_what, GDExtensionBool p_reversed) {
+	static void placeholder_instance_notification(GDExtensionClassInstancePtr, int32_t, GDExtensionBool) {
 	}
 
-	static void placeholder_instance_to_string(GDExtensionClassInstancePtr p_instance, GDExtensionBool *r_is_valid, GDExtensionStringPtr p_out) {
+	static void placeholder_instance_to_string(GDExtensionClassInstancePtr, GDExtensionBool *r_is_valid, GDExtensionStringPtr) {
 		*r_is_valid = true;
 	}
 
-	static void placeholder_instance_reference(GDExtensionClassInstancePtr p_instance) {
+	static void placeholder_instance_reference(GDExtensionClassInstancePtr) {
 	}
 
-	static void placeholder_instance_unreference(GDExtensionClassInstancePtr p_instance) {
+	static void placeholder_instance_unreference(GDExtensionClassInstancePtr) {
 	}
 
-	static uint64_t placeholder_instance_get_rid(GDExtensionClassInstancePtr p_instance) {
+	static uint64_t placeholder_instance_get_rid(GDExtensionClassInstancePtr) {
 		return 0;
 	}
 
@@ -213,17 +213,17 @@ public:
 		return obj;
 	}
 
-	static GDExtensionObjectPtr placeholder_class_recreate_instance(void *p_class_userdata, GDExtensionObjectPtr p_object) {
+	static GDExtensionObjectPtr placeholder_class_recreate_instance(void *p_class_userdata, GDExtensionObjectPtr) {
 		ClassDB::ClassInfo *ti = (ClassDB::ClassInfo *)p_class_userdata;
 		return memnew(PlaceholderExtensionInstance(ti->gdtype->get_name()));
 	}
 
-	static void placeholder_class_free_instance(void *p_class_userdata, GDExtensionClassInstancePtr p_instance) {
+	static void placeholder_class_free_instance(void *, GDExtensionClassInstancePtr p_instance) {
 		PlaceholderExtensionInstance *instance = (PlaceholderExtensionInstance *)p_instance;
 		memdelete(instance);
 	}
 
-	static GDExtensionClassCallVirtual placeholder_class_get_virtual(void *p_class_userdata, GDExtensionConstStringNamePtr p_name, uint32_t p_hash) {
+	static GDExtensionClassCallVirtual placeholder_class_get_virtual(void *, GDExtensionConstStringNamePtr, uint32_t) {
 		return nullptr;
 	}
 };
@@ -1698,7 +1698,7 @@ void ClassDB::add_virtual_method(const StringName &p_class, const MethodInfo &p_
 #endif // DEBUG_ENABLED
 }
 
-void ClassDB::add_virtual_compatibility_method(const StringName &p_class, const MethodInfo &p_method, bool p_virtual, const Vector<String> &p_arg_names, bool p_object_core) {
+void ClassDB::add_virtual_compatibility_method(const StringName &p_class, const MethodInfo &p_method, bool, const Vector<String> &, bool) {
 	ERR_FAIL_COND_MSG(!classes.has(p_class), vformat("Request for nonexistent class '%s'.", p_class));
 
 	Locker::Lock lock(Locker::STATE_WRITE);

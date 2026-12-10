@@ -706,7 +706,7 @@ bool PlaceHolderScriptInstance::has_method(const StringName &p_method) const {
 	return false;
 }
 
-Variant PlaceHolderScriptInstance::callp(const StringName &p_method, const Variant **p_args, int p_argcount, Callable::CallError &r_error) {
+Variant PlaceHolderScriptInstance::callp(const StringName &, const Variant **, int, Callable::CallError &r_error) {
 	r_error.error = Callable::CallError::CALL_ERROR_INVALID_METHOD;
 #if TOOLS_ENABLED
 	if (Engine::get_singleton()->is_editor_hint()) {

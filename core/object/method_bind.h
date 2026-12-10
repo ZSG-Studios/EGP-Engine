@@ -166,11 +166,11 @@ public:
 	}
 #endif // DEBUG_ENABLED
 
-	virtual void validated_call(Object *p_object, const Variant **p_args, Variant *r_ret) const override {
+	virtual void validated_call([[maybe_unused]] Object *p_object, [[maybe_unused]] const Variant **p_args, [[maybe_unused]] Variant *r_ret) const override {
 		ERR_FAIL_MSG("Validated call can't be used with vararg methods. This is a bug.");
 	}
 
-	virtual void ptrcall(Object *p_object, const void **p_args, void *r_ret) const override {
+	virtual void ptrcall([[maybe_unused]] Object *p_object, [[maybe_unused]] const void **p_args, [[maybe_unused]] void *r_ret) const override {
 		ERR_FAIL_MSG("ptrcall can't be used with vararg methods. This is a bug.");
 	}
 

@@ -2071,7 +2071,7 @@ void Object::_get_property_list_inner(List<PropertyInfo> *p_list, const StringNa
 	_get_property_list_from_classdb(p_class_name, p_list, true, this);
 }
 
-void Object::call_deferredp(const StringName &p_method, const Variant **p_args, int p_argcount, bool p_show_error) {
+void Object::call_deferredp(const StringName &p_method, const Variant **p_args, int p_argcount, bool) {
 	MessageQueue::get_singleton()->push_callp(this, p_method, p_args, p_argcount);
 }
 

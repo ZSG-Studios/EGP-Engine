@@ -56,7 +56,7 @@ private:
 
 	struct BaseTemplateUserdata {
 		virtual void callback() {}
-		virtual void callback_indexed(uint32_t p_index) {}
+		virtual void callback_indexed([[maybe_unused]] uint32_t p_index) {}
 		virtual ~BaseTemplateUserdata() {}
 	};
 

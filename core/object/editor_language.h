@@ -120,7 +120,7 @@ public:
 	 * @param r_force If `false` a non-empty signature hint will take priority over completion. If `true` completion will take priority. Might be removed in the future in favor of showing both.
 	 * @param r_call_hint The returned signature hint. Can be empty.
 	 */
-	virtual Error complete_code(const String &p_code, const String &p_path, Object *p_owner, List<CompletionOption> *r_options, bool &r_force, String &r_call_hint) { return ERR_UNAVAILABLE; }
+	virtual Error complete_code([[maybe_unused]] const String &p_code, [[maybe_unused]] const String &p_path, [[maybe_unused]] Object *p_owner, [[maybe_unused]] List<CompletionOption> *r_options, [[maybe_unused]] bool &r_force, [[maybe_unused]] String &r_call_hint) { return ERR_UNAVAILABLE; }
 
 	// Keep ScriptLanguageExtension::LookupResultType a subset of this.
 	struct LookupResult {
@@ -173,15 +173,15 @@ public:
 	 * @param p_owner If the source fragment is somehow tied to an object (e.g. the currently open scene) the editor will pass it to the language. Implementations MAY respect this in their analysis, e.g. for GDScript get node literals.
 	 * @param r_result The returned `LookupResult`.
 	 */
-	virtual Error lookup_code(const String &p_code, const String &p_symbol, const String &p_path, Object *p_owner, LookupResult &r_result) { return ERR_UNAVAILABLE; }
-	virtual Error lookup_code_for_rename(const String &p_code, const String &p_symbol, const String &p_path, LookupResult &r_result) { return ERR_UNAVAILABLE; }
+	virtual Error lookup_code([[maybe_unused]] const String &p_code, [[maybe_unused]] const String &p_symbol, [[maybe_unused]] const String &p_path, [[maybe_unused]] Object *p_owner, [[maybe_unused]] LookupResult &r_result) { return ERR_UNAVAILABLE; }
+	virtual Error lookup_code_for_rename([[maybe_unused]] const String &p_code, [[maybe_unused]] const String &p_symbol, [[maybe_unused]] const String &p_path, [[maybe_unused]] LookupResult &r_result) { return ERR_UNAVAILABLE; }
 
 	/**
 	 * Called by the editor to find a top-level function in the given source code.
 	 *
 	 * @return The zero-based line number of the function or `-1` if not found.
 	 */
-	virtual int32_t find_function(const String &p_function, const String &p_code) const { return -1; }
+	virtual int32_t find_function([[maybe_unused]] const String &p_function, [[maybe_unused]] const String &p_code) const { return -1; }
 
 	/**
 	 * Called by the editor to reformat a section of code.
@@ -192,7 +192,7 @@ public:
 	 * @param p_from_line First line to be formatted (inclusive).
 	 * @param p_to_line Last line to be formatted (inclusive).
 	 */
-	virtual void format_code(String &r_code, uint32_t p_from_line, uint32_t p_to_line) const {}
+	virtual void format_code([[maybe_unused]] String &r_code, [[maybe_unused]] uint32_t p_from_line, [[maybe_unused]] uint32_t p_to_line) const {}
 
 	struct Warning {
 		/// One-based.
@@ -230,7 +230,7 @@ public:
 	 * @param r_safe_lines The returned safe-lines, this is a GDScript specific concept. Might be `nullptr` if the caller does not care.
 	 * @return `true` if the script has no errors, otherwise `false`.
 	 */
-	virtual bool validate(const String &p_code, const String &p_path, List<ScriptError> *r_errors, List<Warning> *r_warnings, List<String> *r_functions, HashSet<int> *r_safe_lines) const { return true; }
+	virtual bool validate([[maybe_unused]] const String &p_code, [[maybe_unused]] const String &p_path, [[maybe_unused]] List<ScriptError> *r_errors, [[maybe_unused]] List<Warning> *r_warnings, [[maybe_unused]] List<String> *r_functions, [[maybe_unused]] HashSet<int> *r_safe_lines) const { return true; }
 
 	virtual ~EditorLanguage() = default;
 };
