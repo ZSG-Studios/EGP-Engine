@@ -74,6 +74,15 @@ union TileMapCell {
 	}
 
 	TileMapCell(int p_source_id = -1, Vector2i p_atlas_coords = Vector2i(-1, -1), int p_alternative_tile = -1) { // default are INVALID_SOURCE, INVALID_ATLAS_COORDS, INVALID_TILE_ALTERNATIVE
+		// The fields are int16_t. A value outside that range would alias another tile, so the cell is made empty instead.
+		if (unlikely(p_source_id < INT16_MIN || p_source_id > INT16_MAX || p_atlas_coords.x < INT16_MIN || p_atlas_coords.x > INT16_MAX || p_atlas_coords.y < INT16_MIN || p_atlas_coords.y > INT16_MAX || p_alternative_tile < INT16_MIN || p_alternative_tile > INT16_MAX)) {
+			ERR_PRINT("TileMapCell source ID, atlas coordinates or alternative tile ID are out of the int16 range; the cell is left empty.");
+			source_id = -1;
+			coord_x = -1;
+			coord_y = -1;
+			alternative_tile = -1;
+			return;
+		}
 		source_id = static_cast<int16_t>(p_source_id);
 		set_atlas_coords(p_atlas_coords);
 		alternative_tile = static_cast<int16_t>(p_alternative_tile);
@@ -84,6 +93,13 @@ union TileMapCell {
 	}
 
 	void set_atlas_coords(const Vector2i &r_coords) {
+		// The fields are int16_t. Coordinates outside that range would alias another tile, so they become INVALID_ATLAS_COORDS instead.
+		if (unlikely(r_coords.x < INT16_MIN || r_coords.x > INT16_MAX || r_coords.y < INT16_MIN || r_coords.y > INT16_MAX)) {
+			ERR_PRINT("TileMapCell atlas coordinates are out of the int16 range; INVALID_ATLAS_COORDS is stored instead.");
+			coord_x = -1;
+			coord_y = -1;
+			return;
+		}
 		coord_x = static_cast<int16_t>(r_coords.x);
 		coord_y = static_cast<int16_t>(r_coords.y);
 	}

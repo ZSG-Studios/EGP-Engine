@@ -2771,6 +2771,11 @@ void TileMapLayer::set_cell(const Vector2i &p_coords, int p_source_id, const Vec
 	Vector2i pk(p_coords);
 	HashMap<Vector2i, CellData>::Iterator E = tile_map_layer_data.find(pk);
 
+	// TileMapCell stores the source ID, atlas coordinates and alternative ID as int16_t.
+	ERR_FAIL_COND_MSG(p_source_id < INT16_MIN || p_source_id > INT16_MAX, vformat("Source ID %d is out of the range a TileMapLayer cell can store.", p_source_id));
+	ERR_FAIL_COND_MSG(p_atlas_coords.x < INT16_MIN || p_atlas_coords.x > INT16_MAX || p_atlas_coords.y < INT16_MIN || p_atlas_coords.y > INT16_MAX, vformat("Atlas coordinates %s are out of the range a TileMapLayer cell can store.", String(p_atlas_coords)));
+	ERR_FAIL_COND_MSG(p_alternative_tile < INT16_MIN || p_alternative_tile > INT16_MAX, vformat("Alternative tile ID %d is out of the range a TileMapLayer cell can store.", p_alternative_tile));
+
 	int source_id = p_source_id;
 	Vector2i atlas_coords = p_atlas_coords;
 	int alternative_tile = p_alternative_tile;

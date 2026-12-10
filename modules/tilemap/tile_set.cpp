@@ -415,6 +415,8 @@ void TileSet::_update_terrains_cache() {
 						TileData *tile_data = atlas_source->get_tile_data(tile_id, alternative_id);
 						int terrain_set = tile_data->get_terrain_set();
 						if (terrain_set >= 0) {
+							// TileMapCell stores IDs as int16_t; an ID outside that range cannot be painted.
+							ERR_CONTINUE(kv.key > INT16_MAX || alternative_id < INT16_MIN || alternative_id > INT16_MAX);
 							TileMapCell cell;
 							cell.source_id = static_cast<int16_t>(kv.key);
 							cell.set_atlas_coords(tile_id);
@@ -470,6 +472,8 @@ int TileSet::add_source(Ref<TileSetSource> p_tile_set_source, int p_atlas_source
 	ERR_FAIL_COND_V_MSG(p_atlas_source_id_override < 0 && p_atlas_source_id_override != TileSet::INVALID_SOURCE, TileSet::INVALID_SOURCE, vformat("Provided source ID %d is not valid. Negative source IDs are not allowed.", p_atlas_source_id_override));
 
 	int new_source_id = p_atlas_source_id_override >= 0 ? p_atlas_source_id_override : next_source_id;
+	// TileMapCell stores source IDs as int16_t.
+	ERR_FAIL_COND_V_MSG(new_source_id > INT16_MAX, TileSet::INVALID_SOURCE, vformat("Cannot create TileSet atlas source with id %d. Source IDs must not exceed %d.", new_source_id, INT16_MAX));
 	sources[new_source_id] = p_tile_set_source;
 	source_ids.ordered_insert(new_source_id);
 	TileSet *old_tileset = p_tile_set_source->get_tile_set();
@@ -513,6 +517,8 @@ void TileSet::remove_source_ptr(TileSetSource *p_tile_set_source) {
 
 void TileSet::set_source_id(int p_source_id, int p_new_source_id) {
 	ERR_FAIL_COND(p_new_source_id < 0);
+	// TileMapCell stores source IDs as int16_t.
+	ERR_FAIL_COND_MSG(p_new_source_id > INT16_MAX, vformat("Cannot change TileSet atlas source ID to %d. Source IDs must not exceed %d.", p_new_source_id, INT16_MAX));
 	ERR_FAIL_COND_MSG(!sources.has(p_source_id), vformat("Cannot change TileSet atlas source ID. No tileset atlas source with id %d.", p_source_id));
 	if (p_source_id == p_new_source_id) {
 		return;
@@ -4845,7 +4851,8 @@ bool TileSetAtlasSource::_set(const StringName &p_name, const Variant &p_value) 
 				return false;
 			} else if (components[1].is_valid_int()) {
 				const int64_t alternative_id_64 = components[1].to_int();
-				ERR_FAIL_COND_V(alternative_id_64 < INT32_MIN || alternative_id_64 > INT32_MAX, false);
+				// TileMapCell stores alternative IDs as int16_t.
+				ERR_FAIL_COND_V(alternative_id_64 < INT16_MIN || alternative_id_64 > INT16_MAX, false);
 				int alternative_id = static_cast<int>(alternative_id_64);
 				if (alternative_id != TileSetSource::INVALID_TILE_ALTERNATIVE) {
 					// Create the alternative if needed ?
@@ -5441,6 +5448,8 @@ int TileSetAtlasSource::create_alternative_tile(const Vector2i p_atlas_coords, i
 	ERR_FAIL_COND_V_MSG(p_alternative_id_override >= 0 && tiles[p_atlas_coords].alternatives.has(p_alternative_id_override), TileSetSource::INVALID_TILE_ALTERNATIVE, vformat("Cannot create alternative tile. Another alternative exists with id %d.", p_alternative_id_override));
 
 	int new_alternative_id = p_alternative_id_override >= 0 ? p_alternative_id_override : tiles[p_atlas_coords].next_alternative_id;
+	// TileMapCell stores alternative IDs as int16_t.
+	ERR_FAIL_COND_V_MSG(new_alternative_id > INT16_MAX, TileSetSource::INVALID_TILE_ALTERNATIVE, vformat("Cannot create alternative tile with id %d. Alternative IDs must not exceed %d.", new_alternative_id, INT16_MAX));
 
 	tiles[p_atlas_coords].alternatives[new_alternative_id] = memnew(TileData);
 	tiles[p_atlas_coords].alternatives[new_alternative_id]->set_tile_set(tile_set);
@@ -5475,6 +5484,8 @@ void TileSetAtlasSource::set_alternative_tile_id(const Vector2i p_atlas_coords, 
 	ERR_FAIL_COND_MSG(p_alternative_tile == 0, "Cannot change the alternative with id 0, the base tile alternative cannot be modified.");
 
 	ERR_FAIL_COND_MSG(tiles[p_atlas_coords].alternatives.has(p_new_id), vformat("TileSetAtlasSource has already an alternative with id %d at %s.", p_new_id, String(p_atlas_coords)));
+	// TileMapCell stores alternative IDs as int16_t.
+	ERR_FAIL_COND_MSG(p_new_id < INT16_MIN || p_new_id > INT16_MAX, vformat("Cannot change the alternative ID to %d. Alternative IDs must be between %d and %d.", p_new_id, INT16_MIN, INT16_MAX));
 
 	tiles[p_atlas_coords].alternatives[p_new_id] = tiles[p_atlas_coords].alternatives[p_alternative_tile];
 	tiles[p_atlas_coords].alternatives_ids.ordered_insert(p_new_id);
@@ -5833,6 +5844,8 @@ int TileSetScenesCollectionSource::create_scene_tile(Ref<PackedScene> p_packed_s
 	ERR_FAIL_COND_V_MSG(p_id_override >= 0 && scenes.has(p_id_override), INVALID_TILE_ALTERNATIVE, vformat("Cannot create scene tile. Another scene tile exists with id %d.", p_id_override));
 
 	int new_scene_id = p_id_override >= 0 ? p_id_override : next_scene_id;
+	// TileMapCell stores scene tile IDs (alternative IDs) as int16_t.
+	ERR_FAIL_COND_V_MSG(new_scene_id > INT16_MAX, INVALID_TILE_ALTERNATIVE, vformat("Cannot create scene tile with id %d. Scene tile IDs must not exceed %d.", new_scene_id, INT16_MAX));
 
 	scenes[new_scene_id] = SceneData();
 	scenes_ids.ordered_insert(new_scene_id);
@@ -5846,6 +5859,8 @@ int TileSetScenesCollectionSource::create_scene_tile(Ref<PackedScene> p_packed_s
 
 void TileSetScenesCollectionSource::set_scene_tile_id(int p_id, int p_new_id) {
 	ERR_FAIL_COND(p_new_id < 0);
+	// TileMapCell stores scene tile IDs (alternative IDs) as int16_t.
+	ERR_FAIL_COND(p_new_id > INT16_MAX);
 	ERR_FAIL_COND(!has_scene_tile_id(p_id));
 	ERR_FAIL_COND(has_scene_tile_id(p_new_id));
 
