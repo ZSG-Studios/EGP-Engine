@@ -455,25 +455,6 @@ extern "C" {
 	#define ufbxi_ignore(cond) (void)(cond)
 #endif
 
-#if defined(_MSC_VER)
-	#pragma warning(push)
-	#pragma warning(disable: 4061) // enumerator 'ENUM' in switch of enum 'enum' is not explicitly handled by a case label
-	#pragma warning(disable: 4200) // nonstandard extension used: zero-sized array in struct/union
-	#pragma warning(disable: 4201) // nonstandard extension used: nameless struct/union
-	#pragma warning(disable: 4210) // nonstandard extension used: function given file scope
-	#pragma warning(disable: 4127) // conditional expression is constant
-	#pragma warning(disable: 4706) // assignment within conditional expression
-	#pragma warning(disable: 4789) // buffer 'type_and_name' of size 8 bytes will be overrun; 16 bytes will be written starting at offset 0
-	#pragma warning(disable: 4820) // type': 'N' bytes padding added after data member 'member'
-	#if defined(UFBX_STANDARD_C)
-		#pragma warning(disable: 4996) // 'fopen': This function or variable may be unsafe. Consider using fopen_s instead.
-	#endif
-	#if defined(UFBXI_PARTIAL_FEATURES)
-		#pragma warning(disable: 4100) // 'name': unreferenced formal parameter
-		#pragma warning(disable: 4505) // 'func': unreferenced function with internal linkage has been removed
-	#endif
-#endif
-
 #if defined(__clang__)
 	#pragma clang diagnostic push
 	#pragma clang diagnostic ignored "-Wmissing-field-initializers"
@@ -503,48 +484,6 @@ extern "C" {
 	#else
 		#pragma clang diagnostic ignored "-Wdeclaration-after-statement"
 		#pragma clang diagnostic ignored "-Wbad-function-cast"
-	#endif
-#endif
-
-#if defined(__GNUC__)
-	#pragma GCC diagnostic push
-	#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
-	#pragma GCC diagnostic ignored "-Wmissing-braces"
-	#pragma GCC diagnostic ignored "-Wdouble-promotion"
-	#pragma GCC diagnostic ignored "-Wpedantic"
-	#pragma GCC diagnostic ignored "-Wcast-qual"
-	#pragma GCC diagnostic ignored "-Wcast-align"
-	#pragma GCC diagnostic ignored "-Wpadded"
-	#pragma GCC diagnostic ignored "-Wswitch-enum"
-	#pragma GCC diagnostic ignored "-Wfloat-equal"
-	#pragma GCC diagnostic ignored "-Wformat-nonliteral"
-	#pragma GCC diagnostic ignored "-Wlong-long"
-	#if defined(UFBX_STANDARD_C)
-		#pragma GCC diagnostic ignored "-Wunused-function"
-	#endif
-	#if defined(UFBXI_PARTIAL_FEATURES)
-		#pragma GCC diagnostic ignored "-Wunused-function"
-		#pragma GCC diagnostic ignored "-Wunused-parameter"
-	#endif
-	#if defined(__cplusplus)
-		#pragma GCC diagnostic ignored "-Wold-style-cast"
-		#pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
-	#else
-		#pragma GCC diagnostic ignored "-Wdeclaration-after-statement"
-		#pragma GCC diagnostic ignored "-Wbad-function-cast"
-		#if __GNUC__ >= 5
-			#pragma GCC diagnostic ignored "-Wc90-c99-compat"
-			#pragma GCC diagnostic ignored "-Wc99-c11-compat"
-		#endif
-	#endif
-	// MSC isnan() definition triggers this error on MinGW GCC
-	#if defined(__MINGW32__)
-		#pragma GCC diagnostic ignored "-Wfloat-conversion"
-	#endif
-	// `-Warray-bounds` results in warnings if UBsan is enabled and pre-GCC-14 has no way of detecting it..
-	// The workaround for this uses an assert, but if the user has both UBsan and asserts disabled we need to silence the warning.
-	#if (UFBXI_GNUC_VERSION >= ufbx_pack_version(4, 3, 0) && UFBXI_GNUC_VERSION < ufbx_pack_version(14, 0, 0)) || defined(NDEBUG)
-		#pragma GCC diagnostic ignored "-Warray-bounds"
 	#endif
 #endif
 
@@ -33203,10 +33142,6 @@ ufbx_abi ufbx_vec3 ufbx_get_weighted_face_normal(const ufbx_vertex_vec3 *positio
 	#undef strncmp
 #endif
 
-#if defined(_MSC_VER)
-	#pragma warning(pop)
-#elif defined(__clang__)
+#if defined(__clang__)
 	#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-	#pragma GCC diagnostic pop
 #endif

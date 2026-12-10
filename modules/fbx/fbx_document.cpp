@@ -2509,9 +2509,10 @@ String FBXDocument::_as_string(const ufbx_string &p_string) {
 
 Transform3D FBXDocument::_as_xform(const ufbx_matrix &p_mat) {
 	Transform3D xform;
-	xform.basis.set_column(Vector3::AXIS_X, _as_vec3(p_mat.cols[0]));
-	xform.basis.set_column(Vector3::AXIS_Y, _as_vec3(p_mat.cols[1]));
-	xform.basis.set_column(Vector3::AXIS_Z, _as_vec3(p_mat.cols[2]));
-	xform.set_origin(_as_vec3(p_mat.cols[3]));
+	// C++ sees ufbx_matrix's named members only (the cols[] alias is C's; see EGP ufbx patch 0002).
+	xform.basis.set_column(Vector3::AXIS_X, Vector3(real_t(p_mat.m00), real_t(p_mat.m10), real_t(p_mat.m20)));
+	xform.basis.set_column(Vector3::AXIS_Y, Vector3(real_t(p_mat.m01), real_t(p_mat.m11), real_t(p_mat.m21)));
+	xform.basis.set_column(Vector3::AXIS_Z, Vector3(real_t(p_mat.m02), real_t(p_mat.m12), real_t(p_mat.m22)));
+	xform.set_origin(Vector3(real_t(p_mat.m03), real_t(p_mat.m13), real_t(p_mat.m23)));
 	return xform;
 }

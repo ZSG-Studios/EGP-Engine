@@ -58,32 +58,13 @@
 	#endif
 #endif
 
-#if defined(_MSC_VER)
-	#pragma warning(push)
-	#pragma warning(disable: 4061) // enumerator 'ENUM' in switch of enum 'enum' is not explicitly handled by a case label
-	#pragma warning(disable: 4201) // nonstandard extension used: nameless struct/union
-	#pragma warning(disable: 4505) // unreferenced local function has been removed
-	#pragma warning(disable: 4820) // type': 'N' bytes padding added after data member 'member'
-#elif defined(__clang__)
+#if defined(__clang__)
 	#pragma clang diagnostic push
 	#pragma clang diagnostic ignored "-Wpedantic"
 	#pragma clang diagnostic ignored "-Wpadded"
 	#if defined(__cplusplus)
 		#pragma clang diagnostic ignored "-Wzero-as-null-pointer-constant"
 		#pragma clang diagnostic ignored "-Wold-style-cast"
-	#endif
-#elif defined(__GNUC__)
-	#pragma GCC diagnostic push
-	#pragma GCC diagnostic ignored "-Wpedantic"
-	#pragma GCC diagnostic ignored "-Wpadded"
-	#if defined(__cplusplus)
-		#pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
-		#pragma GCC diagnostic ignored "-Wold-style-cast"
-	#else
-		#if __GNUC__ >= 5
-			#pragma GCC diagnostic ignored "-Wc90-c99-compat"
-			#pragma GCC diagnostic ignored "-Wc99-c11-compat"
-		#endif
 	#endif
 #endif
 
@@ -296,40 +277,56 @@ typedef struct ufbx_blob {
 
 // 2D vector
 typedef struct ufbx_vec2 {
+#if defined(__cplusplus)
+	ufbx_real x, y;
+#else
 	union {
 		struct { ufbx_real x, y; };
 		ufbx_real v[2];
 	};
+#endif
 
 	UFBX_CONVERSION_IMPL(ufbx_vec2)
 } ufbx_vec2;
 
 // 3D vector
 typedef struct ufbx_vec3 {
+#if defined(__cplusplus)
+	ufbx_real x, y, z;
+#else
 	union {
 		struct { ufbx_real x, y, z; };
 		ufbx_real v[3];
 	};
+#endif
 
 	UFBX_CONVERSION_IMPL(ufbx_vec3)
 } ufbx_vec3;
 
 // 4D vector
 typedef struct ufbx_vec4 {
+#if defined(__cplusplus)
+	ufbx_real x, y, z, w;
+#else
 	union {
 		struct { ufbx_real x, y, z, w; };
 		ufbx_real v[4];
 	};
+#endif
 
 	UFBX_CONVERSION_IMPL(ufbx_vec4)
 } ufbx_vec4;
 
 // Quaternion
 typedef struct ufbx_quat {
+#if defined(__cplusplus)
+	ufbx_real x, y, z, w;
+#else
 	union {
 		struct { ufbx_real x, y, z, w; };
 		ufbx_real v[4];
 	};
+#endif
 
 	UFBX_CONVERSION_IMPL(ufbx_quat)
 } ufbx_quat;
@@ -365,6 +362,12 @@ typedef struct ufbx_transform {
 // 4x3 matrix encoding an affine transformation.
 // `cols[0..2]` are the X/Y/Z basis vectors, `cols[3]` is the translation
 typedef struct ufbx_matrix {
+#if defined(__cplusplus)
+	ufbx_real m00, m10, m20;
+	ufbx_real m01, m11, m21;
+	ufbx_real m02, m12, m22;
+	ufbx_real m03, m13, m23;
+#else
 	union {
 		struct {
 			ufbx_real m00, m10, m20;
@@ -375,6 +378,7 @@ typedef struct ufbx_matrix {
 		ufbx_vec3 cols[4];
 		ufbx_real v[12];
 	};
+#endif
 
 	UFBX_CONVERSION_IMPL(ufbx_matrix)
 } ufbx_matrix;
@@ -1097,10 +1101,14 @@ UFBX_LIST_TYPE(ufbx_color_set_list, ufbx_color_set);
 
 // Edge between two _indices_ in a mesh
 typedef struct ufbx_edge {
+#if defined(__cplusplus)
+	uint32_t a, b;
+#else
 	union {
 		struct { uint32_t a, b; };
 		uint32_t indices[2];
 	};
+#endif
 } ufbx_edge;
 
 UFBX_LIST_TYPE(ufbx_edge_list, ufbx_edge);
@@ -2511,6 +2519,28 @@ typedef enum ufbx_material_feature UFBX_ENUM_REPR {
 UFBX_ENUM_TYPE(ufbx_material_feature, UFBX_MATERIAL_FEATURE, UFBX_MATERIAL_FEATURE_TRANSMISSION_ROUGHNESS_AS_GLOSSINESS);
 
 typedef struct ufbx_material_fbx_maps {
+#if defined(__cplusplus)
+	ufbx_material_map diffuse_factor;
+	ufbx_material_map diffuse_color;
+	ufbx_material_map specular_factor;
+	ufbx_material_map specular_color;
+	ufbx_material_map specular_exponent;
+	ufbx_material_map reflection_factor;
+	ufbx_material_map reflection_color;
+	ufbx_material_map transparency_factor;
+	ufbx_material_map transparency_color;
+	ufbx_material_map emission_factor;
+	ufbx_material_map emission_color;
+	ufbx_material_map ambient_factor;
+	ufbx_material_map ambient_color;
+	ufbx_material_map normal_map;
+	ufbx_material_map bump;
+	ufbx_material_map bump_factor;
+	ufbx_material_map displacement_factor;
+	ufbx_material_map displacement;
+	ufbx_material_map vector_displacement_factor;
+	ufbx_material_map vector_displacement;
+#else
 	union {
 		ufbx_material_map maps[UFBX_MATERIAL_FBX_MAP_COUNT];
 		struct {
@@ -2536,9 +2566,68 @@ typedef struct ufbx_material_fbx_maps {
 			ufbx_material_map vector_displacement;
 		};
 	};
+#endif
 } ufbx_material_fbx_maps;
 
 typedef struct ufbx_material_pbr_maps {
+#if defined(__cplusplus)
+	ufbx_material_map base_factor;
+	ufbx_material_map base_color;
+	ufbx_material_map roughness;
+	ufbx_material_map metalness;
+	ufbx_material_map diffuse_roughness;
+	ufbx_material_map specular_factor;
+	ufbx_material_map specular_color;
+	ufbx_material_map specular_ior;
+	ufbx_material_map specular_anisotropy;
+	ufbx_material_map specular_rotation;
+	ufbx_material_map transmission_factor;
+	ufbx_material_map transmission_color;
+	ufbx_material_map transmission_depth;
+	ufbx_material_map transmission_scatter;
+	ufbx_material_map transmission_scatter_anisotropy;
+	ufbx_material_map transmission_dispersion;
+	ufbx_material_map transmission_roughness;
+	ufbx_material_map transmission_extra_roughness;
+	ufbx_material_map transmission_priority;
+	ufbx_material_map transmission_enable_in_aov;
+	ufbx_material_map subsurface_factor;
+	ufbx_material_map subsurface_color;
+	ufbx_material_map subsurface_radius;
+	ufbx_material_map subsurface_scale;
+	ufbx_material_map subsurface_anisotropy;
+	ufbx_material_map subsurface_tint_color;
+	ufbx_material_map subsurface_type;
+	ufbx_material_map sheen_factor;
+	ufbx_material_map sheen_color;
+	ufbx_material_map sheen_roughness;
+	ufbx_material_map coat_factor;
+	ufbx_material_map coat_color;
+	ufbx_material_map coat_roughness;
+	ufbx_material_map coat_ior;
+	ufbx_material_map coat_anisotropy;
+	ufbx_material_map coat_rotation;
+	ufbx_material_map coat_normal;
+	ufbx_material_map coat_affect_base_color;
+	ufbx_material_map coat_affect_base_roughness;
+	ufbx_material_map thin_film_factor;
+	ufbx_material_map thin_film_thickness;
+	ufbx_material_map thin_film_ior;
+	ufbx_material_map emission_factor;
+	ufbx_material_map emission_color;
+	ufbx_material_map opacity;
+	ufbx_material_map indirect_diffuse;
+	ufbx_material_map indirect_specular;
+	ufbx_material_map normal_map;
+	ufbx_material_map tangent_map;
+	ufbx_material_map displacement_map;
+	ufbx_material_map matte_factor;
+	ufbx_material_map matte_color;
+	ufbx_material_map ambient_occlusion;
+	ufbx_material_map glossiness;
+	ufbx_material_map coat_glossiness;
+	ufbx_material_map transmission_glossiness;
+#else
 	union {
 		ufbx_material_map maps[UFBX_MATERIAL_PBR_MAP_COUNT];
 		struct {
@@ -2600,9 +2689,35 @@ typedef struct ufbx_material_pbr_maps {
 			ufbx_material_map transmission_glossiness;
 		};
 	};
+#endif
 } ufbx_material_pbr_maps;
 
 typedef struct ufbx_material_features {
+#if defined(__cplusplus)
+	ufbx_material_feature_info pbr;
+	ufbx_material_feature_info metalness;
+	ufbx_material_feature_info diffuse;
+	ufbx_material_feature_info specular;
+	ufbx_material_feature_info emission;
+	ufbx_material_feature_info transmission;
+	ufbx_material_feature_info coat;
+	ufbx_material_feature_info sheen;
+	ufbx_material_feature_info opacity;
+	ufbx_material_feature_info ambient_occlusion;
+	ufbx_material_feature_info matte;
+	ufbx_material_feature_info unlit;
+	ufbx_material_feature_info ior;
+	ufbx_material_feature_info diffuse_roughness;
+	ufbx_material_feature_info transmission_roughness;
+	ufbx_material_feature_info thin_walled;
+	ufbx_material_feature_info caustics;
+	ufbx_material_feature_info exit_to_background;
+	ufbx_material_feature_info internal_reflections;
+	ufbx_material_feature_info double_sided;
+	ufbx_material_feature_info roughness_as_glossiness;
+	ufbx_material_feature_info coat_roughness_as_glossiness;
+	ufbx_material_feature_info transmission_roughness_as_glossiness;
+#else
 	union {
 		ufbx_material_feature_info features[UFBX_MATERIAL_FEATURE_COUNT];
 		struct {
@@ -2631,6 +2746,7 @@ typedef struct ufbx_material_features {
 			ufbx_material_feature_info transmission_roughness_as_glossiness;
 		};
 	};
+#endif
 } ufbx_material_features;
 
 // Surface material properties such as color, roughness, etc. Each property may
@@ -3944,6 +4060,72 @@ struct ufbx_scene {
 	// Default animation descriptor
 	ufbx_anim *anim;
 
+#if defined(__cplusplus)
+	ufbx_unknown_list unknowns;
+
+	// Nodes
+	ufbx_node_list nodes;
+
+	// Node attributes (common)
+	ufbx_mesh_list meshes;
+	ufbx_light_list lights;
+	ufbx_camera_list cameras;
+	ufbx_bone_list bones;
+	ufbx_empty_list empties;
+
+	// Node attributes (curves/surfaces)
+	ufbx_line_curve_list line_curves;
+	ufbx_nurbs_curve_list nurbs_curves;
+	ufbx_nurbs_surface_list nurbs_surfaces;
+	ufbx_nurbs_trim_surface_list nurbs_trim_surfaces;
+	ufbx_nurbs_trim_boundary_list nurbs_trim_boundaries;
+
+	// Node attributes (advanced)
+	ufbx_procedural_geometry_list procedural_geometries;
+	ufbx_stereo_camera_list stereo_cameras;
+	ufbx_camera_switcher_list camera_switchers;
+	ufbx_marker_list markers;
+	ufbx_lod_group_list lod_groups;
+
+	// Deformers
+	ufbx_skin_deformer_list skin_deformers;
+	ufbx_skin_cluster_list skin_clusters;
+	ufbx_blend_deformer_list blend_deformers;
+	ufbx_blend_channel_list blend_channels;
+	ufbx_blend_shape_list blend_shapes;
+	ufbx_cache_deformer_list cache_deformers;
+	ufbx_cache_file_list cache_files;
+
+	// Materials
+	ufbx_material_list materials;
+	ufbx_texture_list textures;
+	ufbx_video_list videos;
+	ufbx_shader_list shaders;
+	ufbx_shader_binding_list shader_bindings;
+
+	// Animation
+	ufbx_anim_stack_list anim_stacks;
+	ufbx_anim_layer_list anim_layers;
+	ufbx_anim_value_list anim_values;
+	ufbx_anim_curve_list anim_curves;
+
+	// Collections
+	ufbx_display_layer_list display_layers;
+	ufbx_selection_set_list selection_sets;
+	ufbx_selection_node_list selection_nodes;
+
+	// Constraints
+	ufbx_character_list characters;
+	ufbx_constraint_list constraints;
+
+	// Audio
+	ufbx_audio_layer_list audio_layers;
+	ufbx_audio_clip_list audio_clips;
+
+	// Miscellaneous
+	ufbx_pose_list poses;
+	ufbx_metadata_object_list metadata_objects;
+#else
 	union {
 		struct {
 			ufbx_unknown_list unknowns;
@@ -4014,6 +4196,7 @@ struct ufbx_scene {
 
 		ufbx_element_list elements_by_type[UFBX_ELEMENT_TYPE_COUNT];
 	};
+#endif
 
 	// Unique texture files referenced by the scene.
 	ufbx_texture_file_list texture_files;
@@ -6062,12 +6245,25 @@ public:
 // Used by: `ufbx_blend_channel`.
 #define UFBX_DeformPercent "DeformPercent"
 
-#if defined(_MSC_VER)
-	#pragma warning(pop)
-#elif defined(__clang__)
+// EGP: C++ declares the types above that C builds from a union with a nameless struct (nonstandard in C++, MSVC
+// C4201) with plain named members instead. ufbx.c, compiled as C, fills them through the union's arrays, so each
+// C++ layout must equal its array: same size, members in array order.
+#if defined(__cplusplus)
+static_assert(sizeof(ufbx_vec2) == 2 * sizeof(ufbx_real), "ufbx_vec2 must match ufbx_real[2]");
+static_assert(sizeof(ufbx_vec3) == 3 * sizeof(ufbx_real), "ufbx_vec3 must match ufbx_real[3]");
+static_assert(sizeof(ufbx_vec4) == 4 * sizeof(ufbx_real), "ufbx_vec4 must match ufbx_real[4]");
+static_assert(sizeof(ufbx_quat) == 4 * sizeof(ufbx_real), "ufbx_quat must match ufbx_real[4]");
+static_assert(sizeof(ufbx_matrix) == 12 * sizeof(ufbx_real), "ufbx_matrix must match ufbx_real[12]");
+static_assert(offsetof(ufbx_matrix, m03) == 9 * sizeof(ufbx_real), "ufbx_matrix columns must match ufbx_vec3[4]");
+static_assert(sizeof(ufbx_edge) == 2 * sizeof(uint32_t), "ufbx_edge must match uint32_t[2]");
+static_assert(sizeof(ufbx_material_fbx_maps) == UFBX_MATERIAL_FBX_MAP_COUNT * sizeof(ufbx_material_map), "ufbx_material_fbx_maps must match its maps array");
+static_assert(sizeof(ufbx_material_pbr_maps) == UFBX_MATERIAL_PBR_MAP_COUNT * sizeof(ufbx_material_map), "ufbx_material_pbr_maps must match its maps array");
+static_assert(sizeof(ufbx_material_features) == UFBX_MATERIAL_FEATURE_COUNT * sizeof(ufbx_material_feature_info), "ufbx_material_features must match its features array");
+static_assert(offsetof(ufbx_scene, texture_files) - offsetof(ufbx_scene, unknowns) == UFBX_ELEMENT_TYPE_COUNT * sizeof(ufbx_element_list), "ufbx_scene's element lists must match elements_by_type");
+#endif
+
+#if defined(__clang__)
 	#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-	#pragma GCC diagnostic pop
 #endif
 
 #endif
