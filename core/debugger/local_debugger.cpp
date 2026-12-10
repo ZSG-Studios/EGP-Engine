@@ -96,9 +96,13 @@ struct LocalDebugger::ScriptsProfiler {
 		}
 		double script_time = USEC_TO_SEC(script_time_us);
 		double total_time = p_accumulated ? script_time : frame_time;
+		// The first frame, or a profile with no script time, has a total of 0: report 0 % instead of dividing by it.
+		const auto percent = [total_time](double p_time) -> int64_t {
+			return total_time > 0 ? static_cast<int64_t>(p_time * 100 / total_time) : 0;
+		};
 
 		if (!p_accumulated) {
-			print_line("FRAME: total: " + rtos(total_time) + " script: " + rtos(script_time) + "/" + itos(static_cast<int64_t>(script_time * 100 / total_time)) + " %");
+			print_line("FRAME: total: " + rtos(total_time) + " script: " + rtos(script_time) + "/" + itos(percent(script_time)) + " %");
 		} else {
 			print_line("ACCUMULATED: total: " + rtos(total_time));
 		}
@@ -107,7 +111,7 @@ struct LocalDebugger::ScriptsProfiler {
 			print_line(itos(i) + ":" + pinfo[i].signature);
 			double tt = USEC_TO_SEC(pinfo[i].total_time);
 			double st = USEC_TO_SEC(pinfo[i].self_time);
-			print_line("\ttotal: " + rtos(tt) + "/" + itos(static_cast<int64_t>(tt * 100 / total_time)) + " % \tself: " + rtos(st) + "/" + itos(static_cast<int64_t>(st * 100 / total_time)) + " % tcalls: " + itos(pinfo[i].call_count));
+			print_line("\ttotal: " + rtos(tt) + "/" + itos(percent(tt)) + " % \tself: " + rtos(st) + "/" + itos(percent(st)) + " % tcalls: " + itos(pinfo[i].call_count));
 		}
 	}
 
