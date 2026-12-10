@@ -129,7 +129,7 @@ public:
 	_FORCE_INLINE_ float randfn(float p_mean, float p_deviation) {
 		float temp = randf();
 		if (temp < CMP_EPSILON) {
-			temp += float(CMP_EPSILON); // To prevent generating of INF value in log function, resulting to return NaN value from this function.
+			temp = static_cast<float>(temp + CMP_EPSILON); // To prevent generating of INF value in log function, resulting to return NaN value from this function.
 		}
 		return static_cast<float>(p_mean + p_deviation * (Math::cos(static_cast<float>(Math::TAU) * randf()) * Math::sqrt(-2.0 * Math::log(temp)))); // Box-Muller transform.
 	}
