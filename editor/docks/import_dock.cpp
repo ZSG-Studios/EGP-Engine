@@ -414,7 +414,7 @@ void ImportDock::_update_preset_menu() {
 	}
 }
 
-void ImportDock::_importer_selected(int i_idx) {
+void ImportDock::_importer_selected(int) {
 	String name = import_as->get_selected_metadata();
 	if (name == "keep") {
 		params->importer.unref();
@@ -727,7 +727,7 @@ void ImportDock::_notification(int p_what) {
 	}
 }
 
-void ImportDock::_property_edited(const StringName &p_prop) {
+void ImportDock::_property_edited(const StringName &) {
 	_set_dirty(true);
 }
 

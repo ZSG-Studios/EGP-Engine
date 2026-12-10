@@ -177,7 +177,7 @@ void EditorDockManager::_dock_drag_stopped() {
 	dock_tab_dragged = nullptr;
 }
 
-void EditorDockManager::_dock_split_dragged(int p_offset) {
+void EditorDockManager::_dock_split_dragged(int) {
 	EditorNode::get_singleton()->save_editor_layout_delayed();
 }
 

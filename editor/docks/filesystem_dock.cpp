@@ -87,7 +87,7 @@ extern void godot_js_os_download_buffer(const uint8_t *p_buf, int p_buf_size, co
 }
 #endif
 
-Control *FileSystemTree::make_custom_tooltip(const String &p_text) const {
+Control *FileSystemTree::make_custom_tooltip(const String &) const {
 	TreeItem *item = get_item_at_position(get_local_mouse_position());
 	if (!item) {
 		return nullptr;
@@ -95,7 +95,7 @@ Control *FileSystemTree::make_custom_tooltip(const String &p_text) const {
 	return FileSystemDock::get_singleton()->create_tooltip_for_path(item->get_metadata(0));
 }
 
-Control *FileSystemList::make_custom_tooltip(const String &p_text) const {
+Control *FileSystemList::make_custom_tooltip(const String &) const {
 	int idx = get_item_at_position(get_local_mouse_position(), true);
 	if (idx == -1) {
 		return nullptr;
@@ -103,7 +103,7 @@ Control *FileSystemList::make_custom_tooltip(const String &p_text) const {
 	return FileSystemDock::get_singleton()->create_tooltip_for_path(get_item_metadata(idx));
 }
 
-void FileSystemList::_line_editor_submit(const String &p_text) {
+void FileSystemList::_line_editor_submit(const String &) {
 	if (popup_edit_committed) {
 		return; // Already processed by _text_editor_popup_modal_close
 	}
@@ -720,7 +720,7 @@ void FileSystemDock::_notification(int p_what) {
 	}
 }
 
-void FileSystemDock::_tree_multi_selected(Object *p_item, int p_column, bool p_selected) {
+void FileSystemDock::_tree_multi_selected(Object *, int, bool p_selected) {
 	// Update the import dock.
 	import_dock_needs_update = true;
 	callable_mp(this, &FileSystemDock::_update_import_dock).call_deferred();
@@ -792,7 +792,7 @@ void FileSystemDock::_set_current_path_line_edit_text(const String &p_path) {
 	}
 }
 
-void FileSystemDock::_navigate_to_path(const String &p_path, bool p_select_in_favorites, bool p_grab_focus) {
+void FileSystemDock::_navigate_to_path(const String &p_path, bool, bool p_grab_focus) {
 	String target_path = p_path;
 	bool is_directory = false;
 
@@ -921,7 +921,7 @@ void FileSystemDock::_file_list_thumbnail_done(const String &p_path, const Ref<T
 	}
 }
 
-void FileSystemDock::_tree_thumbnail_done(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, int p_update_id, ObjectID p_item) {
+void FileSystemDock::_tree_thumbnail_done(const String &p_path, const Ref<Texture2D> &, const Ref<Texture2D> &p_small_preview, int p_update_id, ObjectID p_item) {
 	TreeItem *item = ObjectDB::get_instance<TreeItem>(p_item);
 	if (item && tree_update_id == p_update_id && p_small_preview.is_valid()) {
 		item->set_icon(0, _apply_thumbnail_filter(p_small_preview, p_path));
@@ -3912,7 +3912,7 @@ void FileSystemDock::select_file(const String &p_file) {
 	_navigate_to_path(p_file);
 }
 
-void FileSystemDock::_file_multi_selected(int p_index, bool p_selected) {
+void FileSystemDock::_file_multi_selected(int p_index, bool) {
 	// Set the path to the current focused item.
 	int current = files->get_current();
 	if (current == p_index) {

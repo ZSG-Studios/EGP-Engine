@@ -4019,7 +4019,7 @@ void SceneTreeDock::_script_dropped(const String &p_file, Node *p_to_node) {
 	}
 }
 
-void SceneTreeDock::_nodes_dragged(const Array &p_nodes, Node *p_to_node, int p_type) {
+void SceneTreeDock::_nodes_dragged(const Array &, Node *p_to_node, int p_type) {
 	if (!p_to_node) {
 		return;
 	}

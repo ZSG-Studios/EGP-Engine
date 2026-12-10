@@ -39,7 +39,7 @@
 #include "editor/themes/editor_scale.h"
 #include "scene/resources/style_box_flat.h"
 
-bool EditorDockDragHint::can_drop_data(const Point2 &p_point, const Variant &p_data) const {
+bool EditorDockDragHint::can_drop_data(const Point2 &, const Variant &) const {
 	return can_drop_dock;
 }
 
@@ -62,7 +62,7 @@ void EditorDockDragHint::_drag_move_tab(int p_from_index, int p_to_index) {
 	dock_container->get_dock(p_from_index)->set_tab_index(p_to_index, true);
 }
 
-void EditorDockDragHint::_drag_move_tab_from(TabBar *p_from_tabbar, int p_from_index, int p_to_index) {
+void EditorDockDragHint::_drag_move_tab_from(TabBar *, int, int p_to_index) {
 	EditorDockManager *dock_manager = EditorDockManager::get_singleton();
 	dock_manager->_move_dock(dock_manager->_get_dock_tab_dragged(), dock_container, p_to_index);
 }
@@ -210,7 +210,7 @@ EditorDockDragHint::EditorDockDragHint() {
 	dock_drop_highlight->set_border_width_all(Math::round(2 * EDSCALE));
 }
 
-void DockTabContainer::_pre_popup(const Size2i &p_size) {
+void DockTabContainer::_pre_popup(const Size2i &) {
 	dock_context_popup->set_dock(get_dock(get_current_tab()));
 }
 
