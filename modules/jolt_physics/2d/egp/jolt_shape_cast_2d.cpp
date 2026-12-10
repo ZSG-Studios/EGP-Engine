@@ -32,6 +32,7 @@
 
 #include "core/object/class_db.h"
 #include "core/object/object.h"
+#include "core/templates/local_vector.h"
 #include "core/variant/typed_array.h"
 #include "servers/physics_2d/queries/physics_shape_query_parameters_2d.h"
 
@@ -42,13 +43,16 @@
 
 namespace {
 
-// Most objects the shape can overlap at once when a cast stops; more are not considered.
-constexpr int MAX_CAST_CANDIDATES = 32;
+// How many (object, shape) overlaps one intersect_shape call reports; it is called again until a call reports fewer.
+constexpr int CAST_CANDIDATE_BATCH = 64;
+
+// How far past where a cast stops the overlapping objects are looked for, in world units.
+constexpr real_t CAST_PROBE_DISTANCE = real_t(0.1);
 
 // `p_parameters` with every candidate but `p_keep` excluded.
-PS2DT::ShapeParameters with_only_candidate(const PS2DT::ShapeParameters &p_parameters, const PS2DT::ShapeResult *p_candidates, int p_count, int p_keep) {
+PS2DT::ShapeParameters with_only_candidate(const PS2DT::ShapeParameters &p_parameters, const LocalVector<PS2DT::ShapeResult> &p_candidates, uint32_t p_keep) {
 	PS2DT::ShapeParameters parameters = p_parameters;
-	for (int i = 0; i < p_count; i++) {
+	for (uint32_t i = 0; i < p_candidates.size(); i++) {
 		if (i != p_keep) {
 			parameters.exclude.insert(p_candidates[i].rid);
 		}
@@ -65,30 +69,45 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 		return Dictionary();
 	}
 
-	// The objects the shape overlaps a little past where the cast stopped include the one it stopped at, and maybe
-	// others it touches there or soon after. Each is cast against with the others excluded: the one reached first is the
-	// hit. (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
+	// The objects the shape overlaps a fixed 0.1 px past where the cast stopped include the one it stopped at, and maybe
+	// others it touches there. The distance is fixed, not a fraction of the motion, so that a long cast is not already
+	// past a thin object. Each candidate is cast against with the others excluded, and the one reached first is the hit.
+	// (A plain rest_info where the cast stopped may report one of the others, out of distance order.)
 	PS2DT::ShapeParameters past_stop = p_parameters;
-	past_stop.transform.columns[2] += p_parameters.motion * MIN(closest_unsafe + real_t(0.01), real_t(1.0));
+	const real_t motion_length = p_parameters.motion.length();
+	const real_t probe = motion_length > real_t(0.0) ? MIN(closest_unsafe + CAST_PROBE_DISTANCE / motion_length, real_t(1.0)) : closest_unsafe;
+	past_stop.transform.columns[2] += p_parameters.motion * probe;
 	past_stop.motion = Vector2();
 
-	PS2DT::ShapeResult candidates[MAX_CAST_CANDIDATES];
-	const int candidate_count = p_state.intersect_shape(past_stop, candidates, MAX_CAST_CANDIDATES);
+	// Each object once, however many overlap: the objects found are excluded and the query repeated until it reports
+	// fewer overlaps than it could. Every repeat finds at least one new object, so this ends.
+	LocalVector<PS2DT::ShapeResult> candidates;
+	PS2DT::ShapeResult batch[CAST_CANDIDATE_BATCH];
+	int batch_count = CAST_CANDIDATE_BATCH;
+	while (batch_count == CAST_CANDIDATE_BATCH) {
+		batch_count = p_state.intersect_shape(past_stop, batch, CAST_CANDIDATE_BATCH);
+		for (int i = 0; i < batch_count; i++) {
+			if (!past_stop.exclude.has(batch[i].rid)) {
+				past_stop.exclude.insert(batch[i].rid);
+				candidates.push_back(batch[i]);
+			}
+		}
+	}
 
-	int hit = -1;
+	uint32_t hit = UINT32_MAX;
 	real_t hit_safe = real_t(1.0);
 	real_t hit_unsafe = real_t(1.0);
-	for (int i = 0; i < candidate_count; i++) {
+	for (uint32_t i = 0; i < candidates.size(); i++) {
 		real_t safe = real_t(1.0);
 		real_t unsafe = real_t(1.0);
-		if (p_state.cast_motion(with_only_candidate(p_parameters, candidates, candidate_count, i), safe, unsafe) && unsafe < hit_unsafe) {
+		if (p_state.cast_motion(with_only_candidate(p_parameters, candidates, i), safe, unsafe) && unsafe < hit_unsafe) {
 			hit = i;
 			hit_safe = safe;
 			hit_unsafe = unsafe;
 		}
 	}
 
-	ERR_FAIL_COND_V_MSG(hit < 0, Dictionary(), "The shape cast hit an object it could not identify.");
+	ERR_FAIL_COND_V_MSG(hit == UINT32_MAX, Dictionary(), "The shape cast hit an object it could not identify.");
 
 	const PS2DT::ShapeResult &candidate = candidates[hit];
 
@@ -102,7 +121,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	}
 
 	// The contact with that object alone, where the cast reaches it.
-	PS2DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, candidate_count, hit);
+	PS2DT::ShapeParameters touching = with_only_candidate(p_parameters, candidates, hit);
 	touching.transform.columns[2] += p_parameters.motion * hit_unsafe;
 	touching.motion = Vector2();
 
@@ -112,7 +131,8 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 		result["normal"] = rest_info.normal;
 		result["shape"] = rest_info.shape;
 	} else {
-		// Within the query margin, but not touching: the contact is where the shape stops, facing back along the motion.
+		// Within the query margin, but not touching: the point is the shape's origin where it stops, and the normal faces
+		// back along the motion.
 		result["point"] = touching.transform.get_origin();
 		result["normal"] = -p_parameters.motion.normalized();
 	}

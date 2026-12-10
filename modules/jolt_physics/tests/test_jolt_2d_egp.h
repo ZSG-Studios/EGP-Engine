@@ -489,6 +489,79 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP5 cast_shape and cast_shape_all report 
 	CHECK(state->cast_shape(query).is_empty());
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP5b cast_shape finds the object a cast stops at: thin walls, multi-shape bodies, crowds") {
+	ServerScope scope;
+
+	JoltPhysicsDirectSpaceState2D *state = Object::cast_to<JoltPhysicsDirectSpaceState2D>(scope.server->space_get_direct_state(scope.space));
+	REQUIRE(state != nullptr);
+
+	Ref<PhysicsShapeQueryParameters2D> query;
+	query.instantiate();
+
+	SUBCASE("A long cast into a thin wall") {
+		// The overlap probe is a fixed distance past the stop, not a fraction of the 1000 px motion.
+		const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(500, 0)), scope.rectangle(Vector2(1, 50)));
+		scope.step();
+
+		query->set_shape_rid(scope.circle(real_t(4.0)));
+		query->set_motion(Vector2(1000, 0));
+
+		const Dictionary hit = state->cast_shape(query);
+		REQUIRE(hit.has("rid"));
+		CHECK(RID(hit["rid"]) == wall);
+		CHECK(is_near(Vector2(hit["destination"]).x, real_t(495.0), real_t(0.5)));
+
+		const TypedArray<Dictionary> all = state->cast_shape_all(query, 4);
+		REQUIRE(all.size() == 1);
+		CHECK(RID(Dictionary(all[0])["rid"]) == wall);
+	}
+
+	SUBCASE("A cast onto the seam between two shapes of one body") {
+		// Both shapes are candidates with the same RID; the body must not exclude itself.
+		const RID half = scope.rectangle(Vector2(10, 20));
+		const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 0)), half, Transform2D(real_t(0.0), Vector2(0, -20)));
+		scope.server->body_add_shape(body, half, Transform2D(real_t(0.0), Vector2(0, 20)));
+		scope.step();
+
+		query->set_shape_rid(scope.circle(real_t(4.0)));
+		query->set_motion(Vector2(300, 0));
+
+		const Dictionary hit = state->cast_shape(query);
+		REQUIRE(hit.has("rid"));
+		CHECK(RID(hit["rid"]) == body);
+		CHECK(is_near(Vector2(hit["destination"]).x, real_t(86.0), real_t(0.5)));
+		CHECK(is_near(Vector2(hit["normal"]), Vector2(-1, 0), real_t(0.05)));
+
+		const TypedArray<Dictionary> all = state->cast_shape_all(query, 4);
+		REQUIRE(all.size() == 1);
+		CHECK(RID(Dictionary(all[0])["rid"]) == body);
+	}
+
+	SUBCASE("More than one batch of candidates where the cast stops") {
+		// 80 small bodies start 0.05 px behind the wall's face, inside the probe distance, so all of them are candidates
+		// with the wall (more than the 64 one query reports). The wall is made last, so it is not in the first batch
+		// if the broad phase reports bodies in the order they were made, and it is the one reached first.
+		const RID speck = scope.rectangle(Vector2(1, 1));
+		for (int i = 0; i < 80; i++) {
+			scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(real_t(100.05), real_t(-4.0) + real_t(i) * real_t(0.1))), speck);
+		}
+		const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 0)), scope.rectangle(Vector2(1, 50)));
+		scope.step();
+
+		query->set_shape_rid(scope.rectangle(Vector2(5, 5)));
+		query->set_motion(Vector2(300, 0));
+
+		const Dictionary hit = state->cast_shape(query);
+		REQUIRE(hit.has("rid"));
+		CHECK(RID(hit["rid"]) == wall);
+		CHECK(is_near(Vector2(hit["destination"]).x, real_t(94.0), real_t(0.5)));
+
+		const TypedArray<Dictionary> all = state->cast_shape_all(query, 1);
+		REQUIRE(all.size() == 1);
+		CHECK(RID(Dictionary(all[0])["rid"]) == wall);
+	}
+}
+
 inline JoltPhysicsServer2D *free_server = nullptr;
 inline RID free_target;
 inline RID free_target_shape;
