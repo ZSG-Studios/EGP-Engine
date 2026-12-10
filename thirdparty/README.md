@@ -483,6 +483,8 @@ Patches:
 - `0011-math-connector-overlap-unsigned.patch` (EGP: real bug found in review, see the commit)
 - `0012-instancing-16-bit-overflow.patch` (EGP: real bug found in review, see the commit)
 - `0013-graph-split-limit-before-change.patch` (EGP: bug found in review, see the commit)
+- `0014-check-assign-class-targets.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
+- `0015-check-assign-copy-only-wrappers.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
 
 ## icu4c
 
@@ -588,6 +590,7 @@ Patches:
 - `0003-remove-bmp-ppm-support.patch` ([GH-104347](https://github.com/godotengine/godot/pull/104347))
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
+- `0006-named-unused-parameters.patch` (EGP: MSVC C compiler build fix, see the commit)
 
 
 ## libktx
@@ -665,6 +668,8 @@ Patches:
 - `0003-compat-config-size.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0004-comment-length.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
+- `0006-named-unused-parameters.patch` (EGP: MSVC C compiler build fix, see the commit)
+- `0007-named-unused-parameters-x86.patch` (EGP: MSVC C compiler build fix, see the commit)
 
 
 ## libvorbis
@@ -1133,6 +1138,8 @@ Patches:
 - `0011-warning-set-joystick.patch` (EGP: GCC warning set, see the commit)
 - `0012-warning-set-joystick-hidapi.patch` (EGP: GCC warning set, see the commit)
 - `0013-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
+- `0014-named-unused-parameters.patch` (EGP: MSVC C compiler build fix, see the commit)
+- `0015-named-unused-parameters-rest.patch` (EGP: MSVC C compiler build fix, see the commit)
 
 
 ## smaa
