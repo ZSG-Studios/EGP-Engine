@@ -228,7 +228,7 @@ void ThemeClassic::populate_shared_styles(const Ref<EditorTheme> &p_theme, Edito
 
 		p_theme->set_constant("thumb_size", EditorStringName(Editor), p_config.thumb_size);
 		p_theme->set_constant("class_icon_size", EditorStringName(Editor), p_config.class_icon_size);
-		p_theme->set_constant("gizmo_handle_scale", EditorStringName(Editor), static_cast<int>(Math::round(p_config.gizmo_handle_scale)));
+		p_theme->set_constant("gizmo_handle_scale", EditorStringName(Editor), MAX(1, static_cast<int>(p_config.gizmo_handle_scale)));
 
 		p_theme->set_constant("base_margin", EditorStringName(Editor), p_config.base_margin);
 		p_theme->set_constant("increased_margin", EditorStringName(Editor), p_config.increased_margin);
