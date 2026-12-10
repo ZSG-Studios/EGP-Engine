@@ -36,7 +36,9 @@
 bool AudioBusLayout::_set(const StringName &p_name, const Variant &p_value) {
 	String s = p_name;
 	if (s.begins_with("bus/")) {
-		int index = static_cast<int>(s.get_slicec('/', 1).to_int());
+		const int64_t index_raw = s.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+		const int index = static_cast<int>(index_raw);
 		if (buses.size() <= index) {
 			buses.resize(index + 1);
 		}
@@ -58,7 +60,9 @@ bool AudioBusLayout::_set(const StringName &p_name, const Variant &p_value) {
 		} else if (what == "send") {
 			bus.send = p_value;
 		} else if (what == "effect") {
-			int which = static_cast<int>(s.get_slicec('/', 3).to_int());
+			const int64_t which_raw = s.get_slicec('/', 3).to_int();
+			ERR_FAIL_COND_V(which_raw < INT32_MIN || which_raw > INT32_MAX, false);
+			const int which = static_cast<int>(which_raw);
 			if (bus.effects.size() <= which) {
 				bus.effects.resize(which + 1);
 			}
@@ -88,7 +92,9 @@ bool AudioBusLayout::_set(const StringName &p_name, const Variant &p_value) {
 bool AudioBusLayout::_get(const StringName &p_name, Variant &r_ret) const {
 	String s = p_name;
 	if (s.begins_with("bus/")) {
-		int index = static_cast<int>(s.get_slicec('/', 1).to_int());
+		const int64_t index_raw = s.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(index_raw < INT32_MIN || index_raw > INT32_MAX, false);
+		const int index = static_cast<int>(index_raw);
 		if (index < 0 || index >= buses.size()) {
 			return false;
 		}
@@ -110,7 +116,9 @@ bool AudioBusLayout::_get(const StringName &p_name, Variant &r_ret) const {
 		} else if (what == "send") {
 			r_ret = bus.send;
 		} else if (what == "effect") {
-			int which = static_cast<int>(s.get_slicec('/', 3).to_int());
+			const int64_t which_raw = s.get_slicec('/', 3).to_int();
+			ERR_FAIL_COND_V(which_raw < INT32_MIN || which_raw > INT32_MAX, false);
+			const int which = static_cast<int>(which_raw);
 			if (which < 0 || which >= bus.effects.size()) {
 				return false;
 			}

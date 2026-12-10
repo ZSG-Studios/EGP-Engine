@@ -741,6 +741,7 @@ _FORCE_INLINE_ void ot_tag_to_string(int32_t p_tag, char *p_buf) {
 String TextServer::tag_to_name(int64_t p_tag) const {
 	// No readable name, use tag string.
 	char name[5];
+	ERR_FAIL_COND_V(p_tag < INT32_MIN || p_tag > UINT32_MAX, String());
 	memset(name, 0, 5);
 	ot_tag_to_string(static_cast<int32_t>(p_tag), name);
 	return String("custom_") + String(name);
@@ -851,6 +852,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 	const Vector2i &range = shaped_text_get_range(p_shaped);
 
 	real_t width = 0.f;
+	ERR_FAIL_COND_V(p_start > INT32_MAX, PackedInt32Array());
 	int line_start = static_cast<int>(MAX(p_start, range.x));
 	int last_end = line_start;
 	int prev_safe_break = 0;
@@ -1042,6 +1044,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 	const Vector2i &range = shaped_text_get_range(p_shaped);
 
 	double width = 0.f;
+	ERR_FAIL_COND_V(p_start > INT32_MAX, PackedInt32Array());
 	int line_start = static_cast<int>(MAX(p_start, range.x));
 	int last_end = line_start;
 	int prev_safe_break = 0;
@@ -1429,6 +1432,7 @@ TextServer::Direction TextServer::shaped_text_get_dominant_direction_in_range(co
 		return DIRECTION_AUTO;
 	}
 
+	ERR_FAIL_COND_V(MIN(p_start, p_end) < INT32_MIN || MAX(p_start, p_end) > INT32_MAX, DIRECTION_AUTO);
 	int start = static_cast<int>(MIN(p_start, p_end));
 	int end = static_cast<int>(MAX(p_start, p_end));
 
@@ -1473,6 +1477,7 @@ Vector<Vector2> TextServer::shaped_text_get_selection(const RID &p_shaped, int64
 		return ranges;
 	}
 
+	ERR_FAIL_COND_V(MIN(p_start, p_end) < INT32_MIN || MAX(p_start, p_end) > INT32_MAX, ranges);
 	int start = static_cast<int>(MIN(p_start, p_end));
 	int end = static_cast<int>(MAX(p_start, p_end));
 

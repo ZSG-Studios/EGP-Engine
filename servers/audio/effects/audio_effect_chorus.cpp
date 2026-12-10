@@ -276,7 +276,9 @@ float AudioEffectChorus::get_dry() const {
 
 void AudioEffectChorus::_validate_property(PropertyInfo &p_property) const {
 	if (p_property.name.begins_with("voice/")) {
-		int voice_idx = static_cast<int>(p_property.name.get_slicec('/', 1).to_int());
+		const int64_t voice_idx_raw = p_property.name.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND(voice_idx_raw < INT32_MIN || voice_idx_raw > INT32_MAX);
+		const int voice_idx = static_cast<int>(voice_idx_raw);
 		if (voice_idx > voice_count) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 		}
