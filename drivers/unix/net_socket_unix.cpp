@@ -148,10 +148,6 @@ NetSocketUnix::~NetSocketUnix() {
 	close();
 }
 
-// Silence a warning reported in GH-27594.
-// EAGAIN and EWOULDBLOCK have the same value on most platforms, but it's not guaranteed.
-GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Wlogical-op")
-
 NetSocketUnix::NetError NetSocketUnix::_get_socket_error() const {
 	if (errno == EISCONN) {
 		return ERR_NET_IS_CONNECTED;
@@ -159,7 +155,13 @@ NetSocketUnix::NetError NetSocketUnix::_get_socket_error() const {
 	if (errno == EINPROGRESS || errno == EALREADY) {
 		return ERR_NET_IN_PROGRESS;
 	}
+	// EAGAIN and EWOULDBLOCK have the same value on most platforms, but it's not guaranteed.
+	// Testing both when they are equal is the duplicate GCC's -Wlogical-op reports (GH-27594).
+#if EWOULDBLOCK != EAGAIN
 	if (errno == EAGAIN || errno == EWOULDBLOCK) {
+#else
+	if (errno == EAGAIN) {
+#endif
 		return ERR_NET_WOULD_BLOCK;
 	}
 	if (errno == EADDRINUSE || errno == EINVAL || errno == EADDRNOTAVAIL) {
@@ -174,8 +176,6 @@ NetSocketUnix::NetError NetSocketUnix::_get_socket_error() const {
 	print_verbose("Socket error: " + itos(errno) + ".");
 	return ERR_NET_OTHER;
 }
-
-GODOT_GCC_WARNING_POP
 
 bool NetSocketUnix::_can_use_ip(const IPAddress &p_ip, const bool p_for_bind) const {
 	if (p_for_bind && !(p_ip.is_valid() || p_ip.is_wildcard())) {
