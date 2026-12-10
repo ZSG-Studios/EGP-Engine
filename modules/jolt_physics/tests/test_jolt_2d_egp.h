@@ -306,6 +306,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 
 		CHECK_FALSE(jolt->space_restore(scope.space, PackedByteArray()));
 
+		// A snapshot of format 9, from before BVH child node ids took 32 bits (bytes 8 to 11 hold the version, little-endian).
+		PackedByteArray older = snapshot;
+		older.set(8, 9);
+		older.set(9, 0);
+		older.set(10, 0);
+		older.set(11, 0);
+		CHECK_FALSE(jolt->space_restore(scope.space, older));
+
 		PackedByteArray garbage;
 		garbage.resize(snapshot.size());
 		garbage.fill(0x11);
