@@ -435,13 +435,7 @@ bool HTTPRequest::_update_connection() {
 
 				// No body len (-1) if chunked or no content-length header was provided.
 				// Change your webserver configuration if you want body len.
-				const int64_t response_body_length = client->get_response_body_length();
-				// body_len and the byte counters are int; a larger body cannot be tracked.
-				if (response_body_length > INT32_MAX) {
-					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
-					return true;
-				}
-				body_len = static_cast<int>(response_body_length);
+				body_len = client->get_response_body_length();
 
 				if (body_size_limit >= 0 && body_len > body_size_limit) {
 					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
@@ -473,19 +467,11 @@ bool HTTPRequest::_update_connection() {
 			if (decompressor.is_null()) {
 				// Chunk can be read directly.
 				chunk = client->read_response_body_chunk();
-				if (chunk.size() > INT32_MAX - downloaded.get()) {
-					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
-					return true;
-				}
-				downloaded.add(static_cast<int>(chunk.size()));
+				downloaded.add(chunk.size());
 			} else {
 				// Chunk is the result of decompression.
 				PackedByteArray compressed = client->read_response_body_chunk();
-				if (compressed.size() > INT32_MAX - downloaded.get()) {
-					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
-					return true;
-				}
-				downloaded.add(static_cast<int>(compressed.size()));
+				downloaded.add(compressed.size());
 
 				int pos = 0;
 				int left = static_cast<int>(compressed.size());
@@ -511,11 +497,7 @@ bool HTTPRequest::_update_connection() {
 					left -= w;
 				}
 			}
-			if (chunk.size() > INT32_MAX - final_body_size.get()) {
-				_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
-				return true;
-			}
-			final_body_size.add(static_cast<int>(chunk.size()));
+			final_body_size.add(chunk.size());
 
 			if (body_size_limit >= 0 && final_body_size.get() > body_size_limit) {
 				_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
@@ -672,11 +654,13 @@ int HTTPRequest::get_max_redirects() const {
 }
 
 int HTTPRequest::get_downloaded_bytes() const {
-	return downloaded.get();
+	// The API returns int; a count past INT32_MAX reads as INT32_MAX.
+	return static_cast<int>(MIN(downloaded.get(), static_cast<int64_t>(INT32_MAX)));
 }
 
 int HTTPRequest::get_body_size() const {
-	return body_len;
+	// -1 when unknown; a length past INT32_MAX reads as INT32_MAX, as get_downloaded_bytes.
+	return static_cast<int>(MIN(body_len, static_cast<int64_t>(INT32_MAX)));
 }
 
 void HTTPRequest::set_http_proxy(const String &p_host, int p_port) {

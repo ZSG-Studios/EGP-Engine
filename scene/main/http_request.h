@@ -90,9 +90,9 @@ private:
 	Ref<StreamPeerGZIP> decompressor;
 	Ref<FileAccess> file;
 
-	int body_len = -1;
-	SafeNumeric<int> downloaded;
-	SafeNumeric<int> final_body_size;
+	int64_t body_len = -1;
+	SafeNumeric<int64_t> downloaded;
+	SafeNumeric<int64_t> final_body_size;
 	int body_size_limit = -1;
 
 	int redirections = 0;
