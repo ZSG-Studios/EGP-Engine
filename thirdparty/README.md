@@ -155,23 +155,6 @@ Patches:
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
-## directx_headers
-
-- Upstream: https://github.com/microsoft/DirectX-Headers
-- Version: git (25411c74bb9cc7c416b2ff01b3ad8a306811dfdd, 2025)
-- License: MIT
-
-Files extracted from upstream source:
-
-- `include/directx/*.h`
-- `include/dxguids/*.h`
-- `LICENSE`
-
-Patches:
-
-- `0001-win7-8-dynamic-load.patch` ([GH-88496](https://github.com/godotengine/godot/pull/88496))
-
-
 ## doctest
 
 - Upstream: https://github.com/onqtam/doctest
