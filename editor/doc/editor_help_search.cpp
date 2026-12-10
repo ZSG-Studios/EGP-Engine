@@ -174,11 +174,11 @@ void EditorHelpSearch::_update_results() {
 	}
 }
 
-void EditorHelpSearch::_search_box_text_changed(const String &p_text) {
+void EditorHelpSearch::_search_box_text_changed(const String &) {
 	_update_results();
 }
 
-void EditorHelpSearch::_filter_combo_item_selected(int p_option) {
+void EditorHelpSearch::_filter_combo_item_selected(int) {
 	_update_results();
 }
 

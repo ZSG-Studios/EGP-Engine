@@ -3157,7 +3157,7 @@ void EditorHelp::_gen_extensions_docs() {
 		data->merge_from(*ext_doc);
 	}
 }
-static void _load_script_doc_cache(bool p_changes) {
+static void _load_script_doc_cache(bool) {
 	EditorHelp::load_script_doc_cache();
 }
 
@@ -3203,7 +3203,7 @@ void EditorHelp::_process_postponed_docs() {
 	_docs_to_remove_by_path.clear();
 }
 
-void EditorHelp::_load_script_doc_cache_thread(void *p_udata) {
+void EditorHelp::_load_script_doc_cache_thread(void *) {
 	ERR_FAIL_COND_MSG(!ProjectSettings::get_singleton()->is_project_loaded(), "Error: cannot load script doc cache without a project.");
 	ERR_FAIL_COND_MSG(!ResourceLoader::exists(get_script_doc_cache_full_path()), "Error: cannot load script doc cache from inexistent file.");
 
@@ -3231,7 +3231,7 @@ void EditorHelp::_load_script_doc_cache_thread(void *p_udata) {
 }
 
 // Helper method to deal with "sources_changed" signal having a parameter.
-static void _regenerate_script_doc_cache(bool p_changes) {
+static void _regenerate_script_doc_cache(bool) {
 	EditorHelp::regenerate_script_doc_cache();
 }
 
@@ -3248,7 +3248,7 @@ void EditorHelp::regenerate_script_doc_cache() {
 }
 
 // Runs on worker_thread since it writes to DocData.
-void EditorHelp::_finish_regen_script_doc_thread(void *p_udata) {
+void EditorHelp::_finish_regen_script_doc_thread(void *) {
 	loader_thread.wait_to_finish();
 	_process_postponed_docs();
 	_script_docs_loaded.set();
@@ -5490,11 +5490,11 @@ void FindBar::input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-void FindBar::_search_text_changed(const String &p_text) {
+void FindBar::_search_text_changed(const String &) {
 	search_next();
 }
 
-void FindBar::_search_text_submitted(const String &p_text) {
+void FindBar::_search_text_submitted(const String &) {
 	if (Input::get_singleton()->is_key_pressed(Key::SHIFT)) {
 		search_prev();
 	} else {
