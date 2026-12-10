@@ -30,7 +30,7 @@
 			<return type="Array" />
 			<param index="0" name="space" type="RID" />
 			<description>
-				Returns the bodies that the last step of [param space] moved, as a flat array of pairs: each body's user data (see [method body_set_user_data]) followed by its [Transform3D]. Bodies are listed in the order of their Jolt body IDs, which is the same on every run of the same simulation; static bodies and areas are left out. Moving a body by setting its transform is not a move event.
+				Returns the bodies that the last step of [param space] moved, as a flat array of pairs: each body's user data (see [method body_set_user_data]) followed by its [Transform3D]. Bodies are listed in the order of their Jolt body IDs. That is not always the order they were made in, because Jolt reuses the IDs of freed bodies, but it is the same on every run that makes and frees bodies in the same order; static bodies and areas are left out. Moving a body by setting its transform is not a move event.
 			</description>
 		</method>
 		<method name="space_get_state_hash">
@@ -46,7 +46,7 @@
 			<param index="1" name="snapshot" type="PackedByteArray" />
 			<description>
 				Puts [param space] back into the state saved by [method space_snapshot]. No callback runs during the restore.
-				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode, a collision layer or a soft body mesh has changed, or if the bytes fail their checksum. If an object cannot read back its own part of a snapshot that passed those checks, the restore prints an error, puts the space back as it was and returns [code]false[/code]. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
+				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode, a collision layer or a soft body mesh has changed, or if the bytes fail their checksum. If an object cannot read back its own part of a snapshot that passed those checks, the restore prints an error, puts the space back as it was and returns [code]false[/code]; only if Jolt also refuses that is the space left partly restored, with a second error. Once the bytes pass their checksum, objects still waiting to join the space are added to it, as the next step would add them, even if the restore is then refused. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
 			</description>
 		</method>
 		<method name="space_snapshot">

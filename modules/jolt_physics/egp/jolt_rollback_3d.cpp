@@ -376,8 +376,7 @@ bool JoltRollback3D::restore(JoltSpace3D &p_space, const PackedByteArray &p_byte
 	return false;
 }
 
-uint64_t JoltRollback3D::state_hash
-(JoltSpace3D &p_space) {
+uint64_t JoltRollback3D::state_hash(JoltSpace3D &p_space) {
 	ERR_FAIL_COND_V_MSG(p_space.is_stepping(), 0, "The Jolt Physics 3D state hash cannot be taken while the space is stepping.");
 
 	p_space.flush_pending_objects();

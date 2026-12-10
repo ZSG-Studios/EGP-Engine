@@ -55,7 +55,9 @@ PackedByteArray snapshot(JoltSpace2D &p_space);
 // Puts the space back into the state of `p_bytes`. Returns false and leaves the space as it was if the bytes are not a
 // snapshot of this space's current topology (another space, an object or joint added or removed, a shape, mode or
 // layer changed), are damaged, or the space is stepping, and also if an object refuses its part (the state from before
-// is written back). No callback runs during the restore.
+// is written back; only if that fails too is the space left partly restored, with an error). Once the bytes pass
+// their checksum, objects still waiting to join the space are added to it, as the next step would, even if the restore
+// is then refused. No callback runs during the restore.
 bool restore(JoltSpace2D &p_space, const PackedByteArray &p_bytes);
 
 // First 8 bytes (little-endian) of the SHA-256 of the Jolt and adapter state, without the topology stamp. It holds no
