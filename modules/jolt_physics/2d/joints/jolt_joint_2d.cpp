@@ -30,6 +30,7 @@
 
 #include "jolt_joint_2d.h"
 
+#include "jolt_godot_constraint_2d.h"
 #include "jolt_joint_helpers_2d.h"
 
 #include "../misc/jolt_2d_conversions.h"
@@ -40,11 +41,6 @@
 #include "core/templates/hashfuncs.h"
 
 namespace {
-
-// Defaults of the stored JointParam values, the same literals as the header's initialisers.
-constexpr real_t JOINT_DEFAULT_BIAS = real_t(0.0);
-constexpr real_t JOINT_DEFAULT_MAX_BIAS = real_t(3.40282e38);
-constexpr real_t JOINT_DEFAULT_MAX_FORCE = real_t(3.40282e38);
 
 // Two bodies whose collisions joints disable, keyed by their RIDs in ascending order.
 struct JointBodyPair2D {
@@ -269,33 +265,26 @@ real_t JoltJoint2D::get_param(PS2DE::JointParam p_param) const {
 }
 
 void JoltJoint2D::set_param(PS2DE::JointParam p_param, real_t p_value) {
-	// Jolt has no per-joint bias, bias limit or force limit. The values are stored and read back, never applied
-	// (PLAN-B 5.7 and 6.8).
+	// As GodotJoint2D: the pin and the groove use the bias, max bias and max force (JoltGodotConstraint2D, PLAN-B 5.7
+	// and 12); the damped spring ignores them, as GodotDampedSpringJoint2D does.
 	switch (p_param) {
 		case PS2DE::JOINT_PARAM_BIAS: {
 			bias = p_value;
-
-			if (p_value != JOINT_DEFAULT_BIAS) {
-				WARN_PRINT_ONCE("Joint bias is not supported by Jolt Physics 2D. The value is stored but has no effect.");
-			}
 		} break;
 		case PS2DE::JOINT_PARAM_MAX_BIAS: {
 			max_bias = p_value;
-
-			if (p_value != JOINT_DEFAULT_MAX_BIAS) {
-				WARN_PRINT_ONCE("Joint max bias is not supported by Jolt Physics 2D. The value is stored but has no effect.");
-			}
 		} break;
 		case PS2DE::JOINT_PARAM_MAX_FORCE: {
 			max_force = p_value;
-
-			if (p_value != JOINT_DEFAULT_MAX_FORCE) {
-				WARN_PRINT_ONCE("Joint max force is not supported by Jolt Physics 2D. The value is stored but has no effect.");
-			}
 		} break;
 		default: {
 			ERR_FAIL_MSG(vformat("Unhandled joint parameter: '%d'. This should not happen. Please report this.", static_cast<int>(p_param)));
 		} break;
+	}
+
+	if (jolt_ref != nullptr && (get_type() == PS2DE::JOINT_TYPE_PIN || get_type() == PS2DE::JOINT_TYPE_GROOVE)) {
+		static_cast<JoltGodotConstraint2D *>(jolt_ref.GetPtr())->set_joint_params(bias, max_bias, max_force);
+		_wake_up_bodies();
 	}
 }
 

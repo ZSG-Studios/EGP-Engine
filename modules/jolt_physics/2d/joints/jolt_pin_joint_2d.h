@@ -32,7 +32,7 @@
 
 #include "jolt_joint_2d.h"
 
-// PinJoint2D. Contract: WP1 owns this header, WP3 the .cpp (Jolt HingeConstraint about Z, PLAN-B 5.8).
+// PinJoint2D. Contract: WP1 owns this header, WP3 the .cpp (JoltPinConstraint2D, PLAN-B 5.7 and 12).
 class JoltPinJoint2D final : public JoltJoint2D {
 	Vector2 local_anchor_a;
 	Vector2 local_anchor_b;
@@ -41,8 +41,9 @@ class JoltPinJoint2D final : public JoltJoint2D {
 	real_t limit_lower = real_t(0.0);
 	real_t limit_upper = real_t(0.0);
 	real_t motor_target_velocity = real_t(0.0);
-	// B's rotation minus A's at `joint_make_pin`: the zero of the angular limits, kept across rebuilds.
-	real_t reference_angle = real_t(0.0);
+	// The world angle of the line from A's origin to B's at `joint_make_pin`: the zero of the angular limits, kept
+	// across rebuilds, as GodotPinJoint2D::initial_angle.
+	real_t initial_angle = real_t(0.0);
 
 	bool angular_limit_enabled = false;
 	bool motor_enabled = false;

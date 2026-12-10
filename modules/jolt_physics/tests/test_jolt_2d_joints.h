@@ -34,7 +34,8 @@
 
 #include "core/templates/list.h"
 
-// T-J1 … T-J6 (PLAN-B 9.1): pin, groove and damped spring joints. Owned by WP3.
+// T-J1 … T-J9 (PLAN-B 9.1; T-J7 covers pin softness, T-J8 the joint bias, max bias and max force, T-J9 the damped
+// spring's per-step numbers): pin, groove and damped spring joints. Owned by WP3.
 // Most bodies have no shapes, so mass and inertia are set directly and nothing collides; T-J5b uses
 // circle shapes.
 namespace TestJolt2DJoints {
@@ -151,131 +152,135 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J1 A pendulum pinned to the world swings w
 	CHECK(max_length_error < 1.0);
 }
 
-// A static body A at the pin and a rigid body B hanging 100 px below it, both turned by `p_start_rotation`, with
-// angular limits [-0.3, 0.5]. B swinging about the pin turns by the same angle as the line from A's origin to B's,
-// which is the angle GodotPinJoint2D limits, so both definitions agree here.
+// A static body A at the origin and a rigid body B (mass 1, inertia 50) pinned at its own origin `p_b_origin`, with
+// angular limits [`p_lower`, `p_upper`]. The pin holds B in place and leaves its rotation free, so the line from A's
+// origin to B's, the angle GodotPinJoint2D limits, never turns, whatever B's rotation.
 struct PinLimitScene {
 	ServerScope scope;
-	real_t start_rotation = real_t(0.0);
-	Vector2 arm_vector;
 	RID body_a;
 	RID body_b;
 	JointScope joint;
 
-	explicit PinLimitScene(real_t p_start_rotation) :
-			start_rotation(p_start_rotation),
-			arm_vector(Vector2(0, 100).rotated(p_start_rotation)),
+	PinLimitScene(const Vector2 &p_b_origin, real_t p_lower, real_t p_upper) :
 			joint(scope.server) {
-		body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(start_rotation, Vector2()));
-		body_b = add_rigid(scope, Transform2D(start_rotation, arm_vector), real_t(1.0), real_t(1.0));
+		body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
+		body_b = add_rigid(scope, Transform2D(real_t(0.0), p_b_origin), real_t(1.0), real_t(50.0));
 
-		scope.server->joint_make_pin(joint.rid, Vector2(), body_a, body_b);
-		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER, real_t(-0.3));
-		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, real_t(0.5));
+		scope.server->joint_make_pin(joint.rid, p_b_origin, body_a, body_b);
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER, p_lower);
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, p_upper);
 		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, true);
 	}
 
-	// B's rotation relative to A since the joint was made.
-	real_t get_relative_angle() const {
-		return Math::angle_difference(start_rotation, scope.get_transform(body_b).get_rotation());
-	}
-
-	// Spins B about the pin at `p_omega` (rigid motion, v = omega x r) and returns the extreme relative angle reached.
-	real_t spin(real_t p_omega, int p_steps) {
-		const Vector2 arm = scope.get_transform(body_b).get_origin();
-		set_velocity(scope, body_b, Vector2(-p_omega * arm.y, p_omega * arm.x), p_omega);
-
-		real_t extreme = real_t(0.0);
-		for (int i = 0; i < p_steps; i++) {
-			scope.step();
-			extreme = p_omega > real_t(0.0) ? MAX(extreme, get_relative_angle()) : MIN(extreme, get_relative_angle());
-		}
-		return extreme;
-	}
+	real_t get_angular_velocity_b() const { return scope.get_angular_velocity(body_b); }
 };
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits hold body B, with GodotPinJoint2D's sign") {
-	// One step at 1 rad/s turns 1/60 rad, so a limit may be passed by that much before it acts.
-	const real_t overshoot = real_t(0.03);
-	const real_t start_rotations[] = { real_t(0.0), real_t(0.7) };
+// The limit's bias velocity for an angle `p_pdist` past a limit: Chipmunk's (1 - pow(error bias, dt)) / dt times it, with
+// GodotPinJoint2D's error bias (upstream 1cf49f46f has -1 - pow(...), an EGP fix).
+inline real_t pin_limit_bias_velocity(real_t p_pdist, real_t p_max_bias = real_t(3.40282e38)) {
+	const real_t error_bias = static_cast<real_t>(Math::pow(1.0 - 0.15, 60.0));
+	const real_t bias_coefficient = real_t(1.0) - Math::pow(error_bias, STEP);
+	return CLAMP(bias_coefficient * p_pdist / STEP, -p_max_bias, p_max_bias);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation free inside them and push back past them") {
+	// B at (100, 0): the line from A's origin to B's is at 0 rad when the joint is made, and stays there.
+	const Vector2 b_right(100, 0);
 
 	SUBCASE("The limits read back") {
-		PinLimitScene scene(real_t(0.0));
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
 
 		CHECK(scene.scope.server->pin_joint_get_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER) == doctest::Approx(-0.3));
 		CHECK(scene.scope.server->pin_joint_get_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER) == doctest::Approx(0.5));
 		CHECK(scene.scope.server->pin_joint_get_flag(scene.joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED));
 	}
 
-	SUBCASE("A positive swing stops at the upper limit") {
-		for (const real_t start_rotation : start_rotations) {
-			PinLimitScene scene(start_rotation);
+	SUBCASE("Inside the limits B turns freely") {
+		// Upstream GodotPinJoint2D holds the relative rotation at zero here; Chipmunk's rotary limit, and EGP, do not.
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		set_velocity(scene.scope, scene.body_b, Vector2(), real_t(1.0));
+		scene.scope.step(30);
 
-			CHECK(scene.spin(real_t(1.0), 120) < real_t(0.5) + overshoot);
-			CHECK(is_near(scene.get_relative_angle(), real_t(0.5), real_t(0.02)));
-
-			// A positive angle is a positive 2D rotation, as in GodotPinJoint2D: B's origin has turned the same way
-			// about A's.
-			const Vector2 expected_position = Vector2(0, 100).rotated(start_rotation + real_t(0.5));
-			CHECK(is_near(scene.scope.get_transform(scene.body_b).get_origin(), expected_position, real_t(2.0)));
-		}
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(1.0), real_t(1.0e-3)));
+		CHECK(is_near(scene.scope.get_transform(scene.body_b).get_rotation(), real_t(0.5), real_t(0.01)));
 	}
 
-	SUBCASE("A negative swing stops at the lower limit") {
-		for (const real_t start_rotation : start_rotations) {
-			PinLimitScene scene(start_rotation);
-
-			CHECK(scene.spin(real_t(-1.0), 120) > real_t(-0.3) - overshoot);
-			CHECK(is_near(scene.get_relative_angle(), real_t(-0.3), real_t(0.02)));
-		}
-	}
-
-	SUBCASE("Changing a limit keeps the angle's zero at the rotation when the joint was made") {
-		for (const real_t start_rotation : start_rotations) {
-			PinLimitScene scene(start_rotation);
-			scene.spin(real_t(1.0), 120);
-
-			scene.scope.server->pin_joint_set_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, real_t(1.0));
-
-			CHECK(scene.spin(real_t(1.0), 120) < real_t(1.0) + overshoot);
-			CHECK(is_near(scene.get_relative_angle(), real_t(1.0), real_t(0.02)));
-		}
-	}
-
-	SUBCASE("Disabled limits let B swing past them") {
-		PinLimitScene scene(real_t(0.0));
+	SUBCASE("Without limits B turns freely") {
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
 		scene.scope.server->pin_joint_set_flag(scene.joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, false);
+		set_velocity(scene.scope, scene.body_b, Vector2(), real_t(1.0));
+		scene.scope.step(30);
 
-		CHECK(scene.spin(real_t(1.0), 60) > real_t(0.9));
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(1.0), real_t(1.0e-3)));
 	}
 
-	SUBCASE("With the pin between the origins the limit holds B's rotation, not the angle of the origin line") {
-		// Here the two definitions differ: B turns about a pin halfway along the 100 px arm, so the line from A's
-		// origin to B's turns by about half of B's rotation. GodotPinJoint2D limits that line and would let B turn to
-		// about 1.0 rad; this adapter limits B's rotation relative to A, as Jolt's hinge does, and stops it at 0.5.
-		ServerScope scope;
-		const Vector2 pin(0, 50);
-		const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
-		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 100)), real_t(1.0), real_t(1.0));
+	SUBCASE("Past the upper limit B is driven back at the bias velocity, whatever its own rotation") {
+		// The line is at 0, 0.1 past the upper limit of -0.1. The bias velocity pushes the relative rotation
+		// negative, and the impulse may only push that way. B spins, but the line, and so the push, stays; the
+		// impulse warm-started from the last step is taken back, so B keeps the bias velocity.
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		const real_t expected = -pin_limit_bias_velocity(real_t(0.1));
+		CHECK(expected < real_t(0.0));
 
-		JointScope joint(scope.server);
-		scope.server->joint_make_pin(joint.rid, pin, body_a, body_b);
-		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER, real_t(-0.3));
-		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, real_t(0.5));
-		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, true);
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), expected, real_t(0.01)));
 
-		// Spin B about the pin at 1 rad/s (rigid motion, v = omega x r with r from the pin).
-		const Vector2 arm = Vector2(0, 100) - pin;
-		set_velocity(scope, body_b, Vector2(-arm.y, arm.x), real_t(1.0));
-		scope.step(120);
+		scene.scope.step(30);
+		CHECK(is_near(scene.get_angular_velocity_b(), expected, real_t(0.01)));
+	}
 
-		const Transform2D transform_b = scope.get_transform(body_b);
-		CHECK(is_near(transform_b.get_rotation(), real_t(0.5), real_t(0.02)));
-		CHECK(is_near(transform_b.get_origin(), pin + arm.rotated(real_t(0.5)), real_t(2.0)));
+	SUBCASE("Below the lower limit B is driven the other way") {
+		PinLimitScene scene(b_right, real_t(0.1), real_t(0.3));
+		const real_t expected = -pin_limit_bias_velocity(real_t(-0.1));
+		CHECK(expected > real_t(0.0));
 
-		// The origin line has turned by about 0.25 rad, well inside the limits Godot would apply to it.
-		const real_t line_angle = Math::angle_difference(Vector2(0, 100).angle(), transform_b.get_origin().angle());
-		CHECK(is_near(line_angle, real_t(0.25), real_t(0.02)));
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), expected, real_t(0.01)));
+	}
+
+	SUBCASE("The angle is measured from the line when the joint was made") {
+		// B below A: the line's world angle is pi / 2, but 0 from where it was made, inside [-0.1, 0.1].
+		PinLimitScene scene(Vector2(0, 100), real_t(-0.1), real_t(0.1));
+		scene.scope.step(10);
+
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(0.0), real_t(1.0e-3)));
+	}
+
+	SUBCASE("A limit changed live acts from the next step") {
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(0.5));
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(0.0), real_t(1.0e-3)));
+
+		scene.scope.server->pin_joint_set_param(scene.joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, real_t(-0.1));
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), -pin_limit_bias_velocity(real_t(0.1)), real_t(0.01)));
+	}
+
+	SUBCASE("The joint's max bias limits the bias velocity") {
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS, real_t(0.5));
+		CHECK(-pin_limit_bias_velocity(real_t(0.1), real_t(0.5)) == doctest::Approx(-0.5));
+
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(-0.5), real_t(0.01)));
+	}
+
+	SUBCASE("The joint's max force caps the torque") {
+		// Max force 300 on inertia 50: at most 6 rad/s^2, 0.1 rad/s per step, until B reaches the bias velocity.
+		// Upstream keeps one impulse over the joint's life, so its cap would stop B at 0.1 rad/s for good.
+		PinLimitScene scene(b_right, real_t(-0.3), real_t(-0.1));
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE, real_t(300.0));
+		const real_t bias_velocity = -pin_limit_bias_velocity(real_t(0.1));
+		REQUIRE(bias_velocity < real_t(-0.5));
+
+		scene.scope.step();
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(-0.1), real_t(0.005)));
+
+		scene.scope.step(4);
+		CHECK(is_near(scene.get_angular_velocity_b(), real_t(-0.5), real_t(0.01)));
+
+		scene.scope.step(30);
+		CHECK(is_near(scene.get_angular_velocity_b(), bias_velocity, real_t(0.01)));
 	}
 }
 
@@ -536,32 +541,55 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J6 The pin motor reaches its target velocity within half a second") {
+TEST_CASE("[Modules][JoltPhysics2D] T-J6 The pin motor drives B's angular velocity relative to A to its target") {
 	ServerScope scope;
 
 	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)));
-	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 0)), real_t(1.0), real_t(100.0));
 
-	JointScope joint(scope.server);
-	scope.server->joint_make_pin(joint.rid, Vector2(0, 0), body_a, body_b);
-	scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY, real_t(4.0));
-	scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED, true);
+	SUBCASE("It reaches the target in a step, and follows a live change") {
+		// Upstream scales the motor's torque impulse by the inverse inertia twice, so at this inertia it would close
+		// a thousandth of the gap per iteration; Chipmunk's motor, and EGP, scale it once.
+		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 0)), real_t(1.0), real_t(1000.0));
 
-	CHECK(scope.server->pin_joint_get_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED));
-	CHECK(scope.server->pin_joint_get_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY) == doctest::Approx(4.0));
+		JointScope joint(scope.server);
+		scope.server->joint_make_pin(joint.rid, Vector2(0, 0), body_a, body_b);
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY, real_t(4.0));
+		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED, true);
 
-	scope.step(30);
-	CHECK(is_near(scope.get_angular_velocity(body_b), real_t(4.0), real_t(0.04)));
+		CHECK(scope.server->pin_joint_get_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED));
+		CHECK(scope.server->pin_joint_get_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY) == doctest::Approx(4.0));
 
-	// A live change of the target, the other way round.
-	scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY, real_t(-2.0));
-	scope.step(30);
-	CHECK(is_near(scope.get_angular_velocity(body_b), real_t(-2.0), real_t(0.02)));
+		scope.step();
+		CHECK(is_near(scope.get_angular_velocity(body_b), real_t(4.0), real_t(0.01)));
 
-	// Without the motor nothing drives B any more and nothing slows it (no damping).
-	scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED, false);
-	scope.step(30);
-	CHECK(is_near(scope.get_angular_velocity(body_b), real_t(-2.0), real_t(0.02)));
+		// A live change of the target, the other way round.
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY, real_t(-2.0));
+		scope.step();
+		CHECK(is_near(scope.get_angular_velocity(body_b), real_t(-2.0), real_t(0.01)));
+
+		// Without the motor nothing drives B any more and nothing slows it (no damping).
+		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED, false);
+		scope.step(30);
+		CHECK(is_near(scope.get_angular_velocity(body_b), real_t(-2.0), real_t(0.01)));
+	}
+
+	SUBCASE("The joint's max force caps the motor's torque") {
+		// Max force 6000 on inertia 1000: at most 6 rad/s^2, so B is at 3 rad/s after half a second and reaches the
+		// target of 4 after two thirds. Upstream keeps one impulse over the joint's life, so it would stop at 0.1 rad/s.
+		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 0)), real_t(1.0), real_t(1000.0));
+
+		JointScope joint(scope.server);
+		scope.server->joint_make_pin(joint.rid, Vector2(0, 0), body_a, body_b);
+		scope.server->joint_set_param(joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE, real_t(6000.0));
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_MOTOR_TARGET_VELOCITY, real_t(4.0));
+		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_MOTOR_ENABLED, true);
+
+		scope.step(30);
+		CHECK(is_near(scope.get_angular_velocity(body_b), real_t(3.0), real_t(0.02)));
+
+		scope.step(15);
+		CHECK(is_near(scope.get_angular_velocity(body_b), real_t(4.0), real_t(0.02)));
+	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-J6b As in GodotPinJoint2D, a pin to the world has no motor") {
@@ -576,6 +604,150 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J6b As in GodotPinJoint2D, a pin to the wo
 
 	scope.step(30);
 	CHECK(scope.get_angular_velocity(body) == doctest::Approx(0.0));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J7 Pin softness lets the anchor give under load, as in GodotPinJoint2D") {
+	// A body (mass 1) pinned to the world at its origin hangs under gravity. GodotPinJoint2D's impulse is
+	// M (bias - relative velocity - softness P), with P the impulse so far, which at rest is the weight's impulse per
+	// step, m g dt. At rest the bracket is zero, so the bias velocity bias / dt times the sag equals softness m g dt:
+	// the sag is softness m g dt^2 / bias. A hard pin (softness 0) does not sag.
+	const auto settle = [](real_t p_softness) {
+		ServerScope scope;
+		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+		const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+
+		JointScope joint(scope.server);
+		scope.server->joint_make_pin(joint.rid, Vector2(), body, RID());
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_SOFTNESS, p_softness);
+		CHECK(scope.server->pin_joint_get_param(joint.rid, PS2DE::PIN_JOINT_SOFTNESS) == doctest::Approx(p_softness));
+
+		scope.step(240);
+		return scope.get_transform(body).get_origin();
+	};
+
+	ServerScope defaults;
+	const real_t bias = defaults.server->space_get_param(defaults.space, PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS);
+	REQUIRE(bias > real_t(0.0));
+
+	const Vector2 hard = settle(real_t(0.0));
+	const Vector2 soft = settle(real_t(2.0));
+	const real_t expected_sag = real_t(2.0) * real_t(980.0) * STEP * STEP / bias;
+
+	CHECK(is_near(hard, Vector2(), real_t(0.1)));
+	CHECK(is_near(soft.y, expected_sag, real_t(0.1) * expected_sag));
+	CHECK(is_near(soft.x, real_t(0.0), real_t(0.1)));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J8 Joint bias, max bias and max force act as in GodotJoint2D") {
+	// A body (mass 1, inertia 1) held at its origin, then moved 10 px off. Godot's bias velocity is -bias / dt times
+	// the error, and with the anchor at the centre of mass one solver iteration reaches it exactly, so one step removes
+	// the bias's share of the error: 10 (1 - bias) remain. A bias of 0 takes the space's default constraint bias.
+	ServerScope defaults;
+	const real_t default_bias = defaults.server->space_get_param(defaults.space, PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS);
+	const real_t biases[] = { real_t(0.0), real_t(0.5), real_t(0.9) };
+
+	SUBCASE("Pin") {
+		for (const real_t bias : biases) {
+			ServerScope scope;
+			const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+
+			JointScope joint(scope.server);
+			scope.server->joint_make_pin(joint.rid, Vector2(), body, RID());
+			scope.server->joint_set_param(joint.rid, PS2DE::JOINT_PARAM_BIAS, bias);
+			CHECK(scope.server->joint_get_param(joint.rid, PS2DE::JOINT_PARAM_BIAS) == doctest::Approx(bias));
+
+			scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(10, 0)));
+			scope.step();
+
+			const real_t share = bias == real_t(0.0) ? default_bias : bias;
+			CHECK(is_near(scope.get_transform(body).get_origin(), Vector2(real_t(10.0) * (real_t(1.0) - share), real_t(0.0)), real_t(0.01)));
+		}
+	}
+
+	// A static body A with a groove along the X axis from -100 to 100, and body B anchored at its origin, moved 10 px
+	// across the groove.
+	struct GrooveScene {
+		ServerScope scope;
+		RID body_a;
+		RID body_b;
+		JointScope joint;
+
+		GrooveScene() :
+				joint(scope.server) {
+			body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
+			body_b = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+			scope.server->joint_make_groove(joint.rid, Vector2(-100, 0), Vector2(100, 0), Vector2(), body_a, body_b);
+		}
+
+		real_t step_across() {
+			scope.server->body_set_state(body_b, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 10)));
+			scope.step();
+			return scope.get_transform(body_b).get_origin().y;
+		}
+	};
+
+	SUBCASE("Groove") {
+		for (const real_t bias : biases) {
+			GrooveScene scene;
+			scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, bias);
+
+			const real_t share = bias == real_t(0.0) ? default_bias : bias;
+			CHECK(is_near(scene.step_across(), real_t(10.0) * (real_t(1.0) - share), real_t(0.01)));
+		}
+	}
+
+	SUBCASE("Groove max bias limits the bias velocity") {
+		// Bias 0.5 asks for 300 px/s; a max bias of 60 px/s moves B 1 px in the step.
+		GrooveScene scene;
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, real_t(0.5));
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS, real_t(60.0));
+		CHECK(scene.scope.server->joint_get_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_BIAS) == doctest::Approx(60.0));
+
+		CHECK(is_near(scene.step_across(), real_t(9.0), real_t(0.01)));
+	}
+
+	SUBCASE("Groove max force limits the impulse") {
+		// Max force 60 at 60 steps per second: an impulse of at most 1, so B (mass 1) moves at 1 px/s.
+		GrooveScene scene;
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_BIAS, real_t(0.5));
+		scene.scope.server->joint_set_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE, real_t(60.0));
+		CHECK(scene.scope.server->joint_get_param(scene.joint.rid, PS2DE::JOINT_PARAM_MAX_FORCE) == doctest::Approx(60.0));
+
+		CHECK(is_near(scene.step_across(), real_t(10.0) - STEP, real_t(0.01)));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-J9 A damped spring follows GodotDampedSpringJoint2D's per-step numbers") {
+	// A static body A at the origin and body B (mass 1, inertia 1) at (100, 0), with the spring between their origins.
+	// With B's anchor at its centre of mass, Godot's step is: the spring impulse stiffness (rest - distance) dt, then
+	// the damping, which in its first iteration leaves exp(-damping dt k) of the speed along the spring (k = 1 / m)
+	// and does nothing in later ones, then the position moves by v dt. That is computed here alongside, step by step.
+	ServerScope scope;
+	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
+	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(100, 0)), real_t(1.0), real_t(1.0));
+
+	const real_t rest_length = real_t(50.0);
+	const real_t stiffness = real_t(20.0);
+	const real_t damping = real_t(1.5);
+
+	JointScope joint(scope.server);
+	scope.server->joint_make_damped_spring(joint.rid, Vector2(), Vector2(100, 0), body_a, body_b);
+	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_REST_LENGTH, rest_length);
+	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_STIFFNESS, stiffness);
+	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_DAMPING, damping);
+
+	real_t x = real_t(100.0);
+	real_t v = real_t(0.0);
+	for (int i = 0; i < 30; i++) {
+		v += (rest_length - x) * stiffness * STEP;
+		v *= Math::exp(-damping * STEP);
+		x += v * STEP;
+
+		scope.step();
+		const Vector2 position = scope.get_transform(body_b).get_origin();
+		CHECK(is_near(scope.get_linear_velocity(body_b), Vector2(v, real_t(0.0)), real_t(1.0e-3) * MAX(real_t(1.0), Math::abs(v))));
+		CHECK(is_near(position, Vector2(x, real_t(0.0)), real_t(1.0e-3) * MAX(real_t(1.0), Math::abs(x))));
+	}
 }
 
 } // namespace TestJolt2DJoints

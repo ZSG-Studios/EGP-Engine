@@ -37,6 +37,17 @@ C# is not affected: its `Vector2I`, `Vector3I`, `Vector4I` and `Rect2I` are plai
 
 A property the engine registers with `PROPERTY_USAGE_INTERNAL` is generated with `[EditorBrowsable(EditorBrowsableState.Never)]` and has no class reference entry of its own. When its getter or setter is deprecated, or its type or a type argument of it (the `T` of `Array<T>`) is a deprecated class, EGP marks the property `[Obsolete]` with that member's deprecation message. Code that uses such a property gets warning CS0618, the same warning it gets for calling the deprecated getter or setter directly; Godot hid the warning inside the generated code instead.
 
+### PinJoint2D's motor and angular limits follow Chipmunk
+
+Godot's 2D pin joint takes its motor and angular limits from Chipmunk's simple motor and rotary limit joints, and upstream `GodotPinJoint2D` (`modules/godot_physics_2d/godot_joints_2d.cpp` at 1cf49f46f, `pre_solve` and `solve`) solves them with four bugs, which EGP's Jolt Physics 2D server does not copy:
+
+- With angular limits enabled, upstream solves the limit impulse even inside the limits, where its bias is zero and the impulse is not one-sided, so it holds the bodies' relative rotation at zero. In EGP the rotation is free inside the limits.
+- Past a limit, upstream's bias velocity is `(-1 - pow(error_bias, step)) * pdist / step`, 1.85 times the excess per step, which overshoots. EGP uses Chipmunk's `(1 - pow(error_bias, step))`, 0.15 of it.
+- Upstream applies the motor and limit torque impulse as `apply_torque_impulse(j * inv_inertia)`, and `apply_torque_impulse` multiplies by the inverse inertia again, so its motor barely turns a body whose inertia is far from 1. EGP scales by the inverse inertia once.
+- Upstream keeps the motor and limit impulse from step to step without applying it again, so the joint's max force caps the total over the joint's life. EGP warm-starts each impulse and caps it per step, as Chipmunk does, so max force is a torque cap.
+
+Upstream also divides by zero when neither body can rotate, and can then write NaN into their angular velocities. EGP solves no angular impulse there.
+
 ## Not offered: return type differs
 
 | Method | Old return type | Current return type |

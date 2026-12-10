@@ -32,38 +32,18 @@
 
 #include "jolt_joint_helpers_2d.h"
 
-#include "../misc/jolt_2d_units.h"
 #include "../objects/jolt_body_2d.h"
 #include "../spaces/jolt_space_2d.h"
 
-#include <Jolt/Physics/Constraints/DistanceConstraint.h>
+#include "jolt_damped_spring_constraint_2d.h"
 
-// DampedSpringJoint2D as a Jolt DistanceConstraint whose minimum and maximum distance are both the rest length, made
-// soft by a StiffnessAndDamping spring (PLAN-B 5.7). A soft distance limit acts on both sides of the rest length, so it
-// pushes and pulls like Godot's spring: force = stiffness * (rest length - distance) - damping * (relative speed along
-// the spring). Stiffness (force per length) and damping (force per speed) keep their values in metres (PLAN-B 2).
-// Rest length, stiffness and damping update the live constraint.
+// DampedSpringJoint2D as JoltDampedSpringConstraint2D (PLAN-B 5.7 and 12), which runs GodotDampedSpringJoint2D's
+// solver. Rest length, stiffness and damping update the live constraint.
 
 namespace {
 
-// Jolt treats a spring without stiffness as a hard limit, which would turn a zero-stiffness spring into a rigid rod.
-// Godot's spring then pulls with no force (only damping acts), so the stiffness is kept just above zero instead.
-constexpr float SPRING_MIN_STIFFNESS = 1.0e-6f;
-
-JPH::SpringSettings make_spring_settings(real_t p_stiffness, real_t p_damping) {
-	JPH::SpringSettings spring_settings;
-	spring_settings.mMode = JPH::ESpringMode::StiffnessAndDamping;
-	spring_settings.mStiffness = MAX(static_cast<float>(p_stiffness), SPRING_MIN_STIFFNESS);
-	spring_settings.mDamping = MAX(static_cast<float>(p_damping), 0.0f);
-	return spring_settings;
-}
-
-float rest_length_to_jolt(real_t p_rest_length) {
-	return JoltUnits2D::length_to_jolt(MAX(p_rest_length, real_t(0.0)));
-}
-
-JPH::DistanceConstraint *get_distance_constraint(const JPH::Ref<JPH::Constraint> &p_jolt_ref) {
-	return static_cast<JPH::DistanceConstraint *>(p_jolt_ref.GetPtr());
+JoltDampedSpringConstraint2D *get_spring(const JPH::Ref<JPH::Constraint> &p_jolt_ref) {
+	return static_cast<JoltDampedSpringConstraint2D *>(p_jolt_ref.GetPtr());
 }
 
 } // namespace
@@ -110,10 +90,8 @@ void JoltDampedSpringJoint2D::set_param(PS2DE::DampedSpringParam p_param, real_t
 		} break;
 	}
 
-	if (JPH::DistanceConstraint *constraint = get_distance_constraint(jolt_ref)) {
-		const float distance = rest_length_to_jolt(rest_length);
-		constraint->SetDistance(distance, distance);
-		constraint->SetLimitsSpringSettings(make_spring_settings(stiffness, damping));
+	if (JoltDampedSpringConstraint2D *spring = get_spring(jolt_ref)) {
+		spring->set_spring(rest_length, stiffness, damping);
 		_wake_up_bodies();
 	}
 }
@@ -132,15 +110,12 @@ void JoltDampedSpringJoint2D::rebuild() {
 		return;
 	}
 
-	const float distance = rest_length_to_jolt(rest_length);
-
-	JPH::DistanceConstraintSettings constraint_settings;
-	constraint_settings.mSpace = JPH::EConstraintSpace::LocalToBodyCOM;
-	constraint_settings.mPoint1 = JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a);
-	constraint_settings.mPoint2 = JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b);
-	constraint_settings.mMinDistance = distance;
-	constraint_settings.mMaxDistance = distance;
-	constraint_settings.mLimitsSpringSettings = make_spring_settings(stiffness, damping);
+	JoltDampedSpringConstraintSettings2D constraint_settings;
+	constraint_settings.point1 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a));
+	constraint_settings.point2 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b));
+	constraint_settings.rest_length = rest_length;
+	constraint_settings.stiffness = stiffness;
+	constraint_settings.damping = damping;
 
 	jolt_ref = JoltJointHelpers2D::create_constraint(constraint_settings, *jolt_body_a, jolt_body_b);
 
