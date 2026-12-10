@@ -1163,6 +1163,7 @@ Patches:
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set: shadowing renames, `_OPENMP`-guarded OpenMP pragmas, full `TexmapCtx` initialiser; see the commit)
 - `0004-svg-opacity-clamp.patch` (EGP: bug fix, see the commit)
+- `0005-fill-stop-count.patch` (EGP: bug fix, see the commit)
 
 
 ## tinyexr

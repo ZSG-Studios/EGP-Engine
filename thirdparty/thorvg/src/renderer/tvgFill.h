@@ -39,7 +39,7 @@ struct Fill::Impl
 {
     ColorStop* colorStops = nullptr;
     Matrix transform = tvg::identity();
-    uint16_t cnt = 0;
+    uint32_t cnt = 0;
     FillSpread spread = FillSpread::Pad;
 
     virtual ~Impl()
