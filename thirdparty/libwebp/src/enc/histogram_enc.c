@@ -356,6 +356,8 @@ static WEBP_INLINE void GetPopulationInfo(const VP8LHistogram* const histo,
       *length = NUM_LITERAL_CODES;
       break;
     case DISTANCE:
+    default:
+      assert(index == DISTANCE);
       *population = histo->distance;
       *length = NUM_DISTANCE_CODES;
       break;

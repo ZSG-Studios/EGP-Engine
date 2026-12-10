@@ -497,7 +497,7 @@ int SharpYuvOptionsInitInternal(const SharpYuvConversionMatrix* yuv_matrix,
   const int major = (version >> 24);
   const int minor = (version >> 16) & 0xff;
   if (options == NULL || yuv_matrix == NULL ||
-      (major == SHARPYUV_VERSION_MAJOR && major == 0 &&
+      (SHARPYUV_VERSION_MAJOR == 0 && major == SHARPYUV_VERSION_MAJOR &&
        minor != SHARPYUV_VERSION_MINOR) ||
       (major != SHARPYUV_VERSION_MAJOR)) {
     return 0;
