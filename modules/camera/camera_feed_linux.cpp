@@ -52,13 +52,13 @@ void CameraFeedLinux::_update_buffer() {
 }
 
 void CameraFeedLinux::_query_device(const String &p_device_name) {
-	int file_descriptor = open(p_device_name.ascii().get_data(), O_RDWR | O_NONBLOCK, 0);
-	ERR_FAIL_COND_MSG(file_descriptor == -1, vformat("Cannot open file descriptor for %s. Error: %d.", p_device_name, errno));
+	int device_fd = open(p_device_name.ascii().get_data(), O_RDWR | O_NONBLOCK, 0);
+	ERR_FAIL_COND_MSG(device_fd == -1, vformat("Cannot open file descriptor for %s. Error: %d.", p_device_name, errno));
 
 	struct v4l2_capability capability;
-	if (ioctl(file_descriptor, VIDIOC_QUERYCAP, &capability) == -1) {
+	if (ioctl(device_fd, VIDIOC_QUERYCAP, &capability) == -1) {
 		const int error = errno;
-		close(file_descriptor);
+		close(device_fd);
 		ERR_FAIL_MSG(vformat("Cannot query device. Error: %d.", error));
 	}
 	name = String((char *)capability.card);
@@ -69,7 +69,7 @@ void CameraFeedLinux::_query_device(const String &p_device_name) {
 		fmtdesc.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 		fmtdesc.index = index;
 
-		if (ioctl(file_descriptor, VIDIOC_ENUM_FMT, &fmtdesc) == -1) {
+		if (ioctl(device_fd, VIDIOC_ENUM_FMT, &fmtdesc) == -1) {
 			break;
 		}
 
@@ -79,7 +79,7 @@ void CameraFeedLinux::_query_device(const String &p_device_name) {
 			frmsizeenum.pixel_format = fmtdesc.pixelformat;
 			frmsizeenum.index = res_index;
 
-			if (ioctl(file_descriptor, VIDIOC_ENUM_FRAMESIZES, &frmsizeenum) == -1) {
+			if (ioctl(device_fd, VIDIOC_ENUM_FRAMESIZES, &frmsizeenum) == -1) {
 				break;
 			}
 
@@ -91,7 +91,7 @@ void CameraFeedLinux::_query_device(const String &p_device_name) {
 				frmivalenum.height = frmsizeenum.discrete.height;
 				frmivalenum.index = framerate_index;
 
-				if (ioctl(file_descriptor, VIDIOC_ENUM_FRAMEINTERVALS, &frmivalenum) == -1) {
+				if (ioctl(device_fd, VIDIOC_ENUM_FRAMEINTERVALS, &frmivalenum) == -1) {
 					if (framerate_index == 0) {
 						_add_format(fmtdesc, frmsizeenum.discrete, -1, 1);
 					}
@@ -103,7 +103,7 @@ void CameraFeedLinux::_query_device(const String &p_device_name) {
 		}
 	}
 
-	close(file_descriptor);
+	close(device_fd);
 }
 
 void CameraFeedLinux::_add_format(v4l2_fmtdesc p_description, v4l2_frmsize_discrete p_size, int p_frame_numerator, int p_frame_denominator) {
