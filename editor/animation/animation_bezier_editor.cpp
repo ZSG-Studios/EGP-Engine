@@ -529,7 +529,7 @@ void AnimationBezierTrackEdit::_notification(int p_what) {
 
 					Rect2 rect = Rect2(static_cast<real_t>(margin), static_cast<real_t>(vofs), solo_hpos - h_separation - solo->get_width(), text_buf.get_size().y + v_separation);
 
-					cc.a *= 0.7f;
+					cc.a = static_cast<float>(cc.a * 0.7); // In double, as before: 0.7f would change the result.
 					float h;
 					if (path.ends_with(":x")) {
 						h = 0;
