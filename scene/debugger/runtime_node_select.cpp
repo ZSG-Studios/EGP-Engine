@@ -1230,7 +1230,7 @@ void RuntimeNodeSelect::_update_selection() {
 		// Rotation Line
 
 		if (drag == CanvasItemManipulator::DRAG_ROTATE) {
-			RS::get_singleton()->canvas_item_add_line(srect_ci, ci_manipulator->get_drag_rotation_center(), ci_manipulator->get_drag_to(), accent_color * Color(1, 1, 1, 0.6), MAX(1.0f, 2 * scale));
+			RS::get_singleton()->canvas_item_add_line(srect_ci, ci_manipulator->get_drag_rotation_center(), ci_manipulator->get_drag_to(), accent_color * Color(1, 1, 1, 0.6f), MAX(1.0f, 2 * scale));
 		}
 
 		RS::get_singleton()->canvas_item_add_set_transform(srect_ci, SceneTree::get_singleton()->get_root()->get_canvas_transform());

@@ -309,7 +309,7 @@ void PhysicalBoneSimulator3D::physical_bones_start_simulation_on(const TypedArra
 	if (p_bones.size() > 0) {
 		sim_bones.resize(p_bones.size());
 		int c = 0;
-		for (int64_t i = sim_bones.size() - 1; i >= 0; --i) {
+		for (int i = p_bones.size() - 1; i >= 0; --i) {
 			int bone_id = find_bone(p_bones[i]);
 			if (bone_id != -1) {
 				sim_bones.write[c++] = bone_id;
