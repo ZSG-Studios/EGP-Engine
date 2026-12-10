@@ -54,9 +54,6 @@ namespace {
 // nothing would push the bodies apart in 2D. Hits whose axis is in the plane pass straight through; the others are
 // searched again in the plane by JoltPlanarHit2D, or dropped when the outlines do not overlap there.
 class JoltPlanarContactCollector2D final : public JPH::CollideShapeCollector {
-	// Same tolerance as JoltPlanarHit2D: an axis this close to the plane is only flattened.
-	static constexpr float PLANAR_AXIS_TOLERANCE = 1.0e-3f;
-
 	JPH::CollideShapeCollector &chained;
 	const JPH::Shape &shape1;
 	const JPH::Shape &shape2;
@@ -89,7 +86,7 @@ public:
 		JPH::CollideShapeResult hit = p_hit;
 		const JPH::Vec3 axis = hit.mPenetrationAxis;
 
-		if (Math::abs(axis.GetZ()) <= PLANAR_AXIS_TOLERANCE * axis.Length()) {
+		if (Math::abs(axis.GetZ()) <= JoltPlanarHit2D::MAX_AXIS_Z * axis.Length()) {
 			hit.mPenetrationAxis.SetZ(0.0f);
 		} else {
 			JPH::TransformedShape leaf1;
