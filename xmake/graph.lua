@@ -144,13 +144,18 @@ function includes(source)
     return result
 end
 
--- Jolt's ABI defines. modules/jolt_physics and the jolt-physics vendor group (egp-tools
--- engine-modules.json, checked in vendor.lua) must use the same list: Jolt aborts at start-up when its
--- feature bits differ, and the SSE paths must match on both platforms (MSVC never defines __SSE4_2__) for
--- cross-platform deterministic results. SSE4.2 is already the engine's x86-64 minimum:
--- platform/windows/cpu_feature_validation.c and platform/linuxbsd/godot_linuxbsd.cpp refuse to start
--- without it, and the x86-64 baseline flags (-msse4.2, /d2archSSE42) target it. What the determinism
--- define does and does not guarantee is in thirdparty/README.md (jolt_physics).
+-- Jolt's ABI defines, set by the owner's decision D1 (upstream's SCsub sets none of them: cross-platform
+-- determinism, and Jolt's SSE4.1/SSE4.2 paths on both platforms). modules/jolt_physics and the
+-- jolt-physics vendor group (egp-tools engine-modules.json, compile and export defines both checked in
+-- vendor.lua) must use the same list: Jolt aborts at start-up when its feature bits differ, and the SSE
+-- paths must match on both platforms (MSVC never defines __SSE4_2__) for deterministic results.
+-- SSE4.2 is already the engine's x86-64 minimum: platform/windows/cpu_feature_validation.c and
+-- platform/linuxbsd/godot_linuxbsd.cpp refuse to start without it. The defines select Jolt's intrinsics
+-- paths; the compiler flags differ by target. On Linux the engine target and the vendor groups build with
+-- -msse4.2 (vendor groups also -mpopcnt, egp-tools engine.lua). On Windows only the vendor groups get
+-- /d2archSSE42; the engine target, where modules/jolt_physics compiles, needs no flag, as MSVC accepts
+-- SSE4 intrinsics without one. What the determinism define does and does not guarantee is in
+-- thirdparty/README.md (jolt_physics).
 function jolt_defines()
     local result = {"JPH_CROSS_PLATFORM_DETERMINISTIC", "JPH_USE_SSE4_1", "JPH_USE_SSE4_2"}
     if profile().tools then table.insert(result, "JPH_DEBUG_RENDERER") end
