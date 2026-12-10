@@ -60,7 +60,7 @@ String MovieWriterPNGWAV::zeros_str(uint32_t p_index) {
 	return zeros;
 }
 
-Error MovieWriterPNGWAV::write_begin(const Size2i &p_movie_size, uint32_t p_fps, const String &p_base_path) {
+Error MovieWriterPNGWAV::write_begin(const Size2i &, uint32_t p_fps, const String &p_base_path) {
 	// Quick & Dirty PNGWAV Code based on - https://docs.microsoft.com/en-us/windows/win32/directshow/avi-riff-file-reference
 
 	base_path = p_base_path.get_basename();
