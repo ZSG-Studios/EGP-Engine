@@ -424,8 +424,8 @@ Vector2 GraphEdit::get_scroll_offset() const {
 }
 
 void GraphEdit::_scrollbar_moved(double) {
-	scroll_offset.x = h_scrollbar->get_value();
-	scroll_offset.y = v_scrollbar->get_value();
+	scroll_offset.x = static_cast<real_t>(h_scrollbar->get_value());
+	scroll_offset.y = static_cast<real_t>(v_scrollbar->get_value());
 	if (!awaiting_scroll_offset_update) {
 		callable_mp(this, &GraphEdit::_update_scroll_offset).call_deferred();
 		awaiting_scroll_offset_update = true;
@@ -912,8 +912,8 @@ Rect2 GraphEdit::_compute_shrinked_frame_rect(const GraphFrame *p_frame) {
 
 	const Size2 titlebar_size = p_frame->get_titlebar_size();
 
-	min_point -= Size2(autoshrink_margin, MAX(autoshrink_margin, titlebar_size.y));
-	max_point += Size2(autoshrink_margin, autoshrink_margin);
+	min_point -= Size2(static_cast<real_t>(autoshrink_margin), MAX(autoshrink_margin, titlebar_size.y));
+	max_point += Size2(static_cast<real_t>(autoshrink_margin), static_cast<real_t>(autoshrink_margin));
 
 	return Rect2(min_point, max_point - min_point);
 }
@@ -1009,7 +1009,7 @@ bool GraphEdit::_filter_input(const Point2 &p_point) {
 			int slot_index = graph_node->get_input_port_slot(j);
 			Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
 
-			port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+			port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 			if (is_in_input_hotzone(graph_node, j, p_point / zoom, port_size)) {
 				return true;
@@ -1022,7 +1022,7 @@ bool GraphEdit::_filter_input(const Point2 &p_point) {
 			// Determine slot height.
 			int slot_index = graph_node->get_output_port_slot(j);
 			Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
-			port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+			port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 			if (is_in_output_hotzone(graph_node, j, p_point / zoom, port_size)) {
 				return true;
@@ -1222,7 +1222,7 @@ void GraphEdit::_top_connection_layer_input(const Ref<InputEvent> &p_ev) {
 				// Determine slot height.
 				int slot_index = graph_node->get_output_port_slot(j);
 				Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
-				port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+				port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 				if (is_in_output_hotzone(graph_node, j, click_pos, port_size)) {
 					if (valid_left_disconnect_types.has(graph_node->get_output_port_type(j))) {
@@ -1279,7 +1279,7 @@ void GraphEdit::_top_connection_layer_input(const Ref<InputEvent> &p_ev) {
 				// Determine slot height.
 				int slot_index = graph_node->get_input_port_slot(j);
 				Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
-				port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+				port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 				if (is_in_input_hotzone(graph_node, j, click_pos, port_size)) {
 					if (right_disconnects || valid_right_disconnect_types.has(graph_node->get_input_port_type(j))) {
@@ -1355,7 +1355,7 @@ void GraphEdit::_top_connection_layer_input(const Ref<InputEvent> &p_ev) {
 						// Determine slot height.
 						int slot_index = graph_node->get_output_port_slot(j);
 						Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
-						port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+						port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 						int type = graph_node->get_output_port_type(j);
 						if ((type == connecting_type || graph_node->is_ignoring_valid_connection_type() ||
@@ -1380,7 +1380,7 @@ void GraphEdit::_top_connection_layer_input(const Ref<InputEvent> &p_ev) {
 						// Determine slot height.
 						int slot_index = graph_node->get_input_port_slot(j);
 						Control *child = Object::cast_to<Control>(graph_node->get_child(slot_index, false));
-						port_size.height = MAX(port_size.height, child ? child->get_size().y : 0);
+						port_size.height = static_cast<int>(MAX(port_size.height, child ? child->get_size().y : 0));
 
 						int type = graph_node->get_input_port_type(j);
 						if ((type == connecting_type || graph_node->is_ignoring_valid_connection_type() || valid_connection_types.has(ConnectionType(connecting_type, type))) &&
@@ -1491,9 +1491,9 @@ bool GraphEdit::is_in_output_hotzone(GraphNode *p_graph_node, int p_port_idx, co
 bool GraphEdit::is_in_port_hotzone(const Vector2 &p_pos, const Vector2 &p_mouse_pos, const Vector2i &p_port_size, bool p_left) {
 	Rect2 hotzone = Rect2(
 			p_pos.x - (p_left ? theme_cache.port_hotzone_outer_extent : theme_cache.port_hotzone_inner_extent),
-			p_pos.y - p_port_size.height / 2.0,
+			p_pos.y - p_port_size.height / real_t(2.0),
 			theme_cache.port_hotzone_inner_extent + theme_cache.port_hotzone_outer_extent,
-			p_port_size.height);
+			static_cast<real_t>(p_port_size.height));
 
 	if (!hotzone.has_point(p_mouse_pos)) {
 		return false;
@@ -1602,10 +1602,10 @@ void GraphEdit::_draw_minimap_connection_line(const Vector2 &p_from_graph_positi
 
 	// Setup polyline colors.
 	LocalVector<Color> colors;
-	colors.reserve(points.size());
+	colors.reserve(static_cast<uint32_t>(points.size()));
 	const Vector2 &from = points[0];
 	const Vector2 &to = points[points.size() - 1];
-	float length_inv = 1.0 / (from).distance_to(to);
+	float length_inv = 1.0f / (from).distance_to(to);
 	for (const Vector2 &point : points) {
 		float normalized_curve_position = from.distance_to(point) * length_inv;
 		colors.push_back(p_from_color.lerp(p_to_color, normalized_curve_position));
@@ -1672,7 +1672,7 @@ void GraphEdit::_update_connections() {
 			for (int i = 0; i < line_points.size(); i++) {
 				conn->_cache.aabb.expand_to(line_points[i]);
 			}
-			conn->_cache.aabb.grow_by(lines_thickness * 0.5);
+			conn->_cache.aabb.grow_by(lines_thickness * real_t(0.5));
 
 			conn->_cache.dirty = false;
 		}
@@ -1935,7 +1935,7 @@ void GraphEdit::_draw_grid() {
 		} break;
 		case GRID_PATTERN_DOTS: {
 			Color transparent_grid_minor = theme_cache.grid_minor;
-			transparent_grid_minor.a *= CLAMP(1.0 * (zoom - 0.4), 0, 1);
+			transparent_grid_minor.a = static_cast<float>(transparent_grid_minor.a * CLAMP(1.0 * (zoom - 0.4), 0, 1));
 
 			// Minor dots.
 			if (transparent_grid_minor.a != 0) {
@@ -2636,7 +2636,7 @@ void GraphEdit::_invalidate_connection_line_cache() {
 }
 
 float GraphEdit::_get_shader_line_width() {
-	return lines_thickness * theme_cache.base_scale + 4.0;
+	return lines_thickness * theme_cache.base_scale + 4.0f;
 }
 
 void GraphEdit::add_valid_connection_type(int p_type, int p_with_type) {
@@ -2773,7 +2773,7 @@ void GraphEdit::_snapping_toggled() {
 }
 
 void GraphEdit::_snapping_distance_changed(double) {
-	snapping_distance = snapping_distance_spinbox->get_value();
+	snapping_distance = static_cast<int>(snapping_distance_spinbox->get_value());
 	queue_redraw();
 }
 
@@ -3361,7 +3361,7 @@ GraphEdit::GraphEdit() {
 	// Minimap.
 
 	const Vector2 minimap_size = Vector2(240, 160);
-	const float minimap_opacity = 0.65;
+	const float minimap_opacity = 0.65f;
 
 	minimap = memnew(GraphEditMinimap(this));
 	minimap->set_name(StringName("_minimap"));

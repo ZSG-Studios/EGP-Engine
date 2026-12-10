@@ -46,7 +46,9 @@ bool GraphNode::_set(const StringName &p_name, const Variant &p_value) {
 		return false;
 	}
 
-	int idx = str.get_slicec('/', 1).to_int();
+	const int64_t slot_index = str.get_slicec('/', 1).to_int();
+	ERR_FAIL_COND_V(slot_index < INT32_MIN || slot_index > INT32_MAX, false);
+	int idx = static_cast<int>(slot_index);
 	String slot_property_name = str.get_slicec('/', 2);
 
 	Slot slot;
@@ -98,7 +100,9 @@ bool GraphNode::_get(const StringName &p_name, Variant &r_ret) const {
 		return false;
 	}
 
-	int idx = str.get_slicec('/', 1).to_int();
+	const int64_t slot_index = str.get_slicec('/', 1).to_int();
+	ERR_FAIL_COND_V(slot_index < INT32_MIN || slot_index > INT32_MAX, false);
+	int idx = static_cast<int>(slot_index);
 	StringName slot_property_name = str.get_slicec('/', 2);
 
 	Slot slot;
@@ -191,7 +195,7 @@ void GraphNode::_resort() {
 
 		_MinSizeCache msc;
 		msc.min_size = size.height;
-		msc.max_size = max_size.height >= 0 ? int(max_size.height) + (slot_table[i].draw_stylebox ? sb_slot->get_minimum_size().height : 0) : -1;
+		msc.max_size = max_size.height >= 0 ? static_cast<int>(static_cast<int>(max_size.height) + (slot_table[i].draw_stylebox ? sb_slot->get_minimum_size().height : 0)) : -1;
 		msc.will_stretch = child->get_v_size_flags().has_flag(SIZE_EXPAND);
 		msc.final_size = msc.min_size;
 
@@ -212,13 +216,13 @@ void GraphNode::_resort() {
 		selected_slot = -1;
 	}
 
-	int stretch_max = new_size.height - (children_count - 1) * separation;
+	int stretch_max = static_cast<int>(new_size.height - (children_count - 1) * separation);
 	int stretch_diff = stretch_max - stretch_min;
 
 	// Avoid negative stretch space.
 	stretch_diff = MAX(stretch_diff, 0);
 
-	available_stretch_space += stretch_diff - sb_panel->get_margin(SIDE_BOTTOM) - sb_panel->get_margin(SIDE_TOP) - titlebar_min_size.height - sb_titlebar->get_minimum_size().height;
+	available_stretch_space = static_cast<int>(available_stretch_space + (stretch_diff - sb_panel->get_margin(SIDE_BOTTOM) - sb_panel->get_margin(SIDE_TOP) - titlebar_min_size.height - sb_titlebar->get_minimum_size().height));
 
 	// Second pass, discard elements that can't be stretched, this will run while stretchable elements exist.
 
@@ -236,7 +240,7 @@ void GraphNode::_resort() {
 			_MinSizeCache &msc = min_size_cache[child];
 
 			if (msc.will_stretch) {
-				int final_pixel_size = available_stretch_space * msc.stretch_ratio / stretch_ratio_total;
+				int final_pixel_size = static_cast<int>(available_stretch_space * msc.stretch_ratio / stretch_ratio_total);
 				if (final_pixel_size < msc.min_size) {
 					// If the available stretching area is too small for a Control,
 					// then remove it from stretching area.
@@ -268,10 +272,10 @@ void GraphNode::_resort() {
 
 	// Final pass, draw and stretch elements.
 
-	int ofs_y = sb_panel->get_margin(SIDE_TOP) + titlebar_min_size.height + sb_titlebar->get_minimum_size().height;
+	int ofs_y = static_cast<int>(sb_panel->get_margin(SIDE_TOP) + titlebar_min_size.height + sb_titlebar->get_minimum_size().height);
 
 	slot_y_cache.clear();
-	int width = new_size.width - sb_panel->get_minimum_size().width;
+	int width = static_cast<int>(new_size.width - sb_panel->get_minimum_size().width);
 	int valid_children_idx = 0;
 	for (int i = 0; i < get_child_count(false); i++) {
 		Control *child = as_sortable_control(get_child(i, false));
@@ -290,7 +294,7 @@ void GraphNode::_resort() {
 
 		// Adjust so the last valid child always fits perfect, compensating for numerical imprecision.
 		if (msc.will_stretch && valid_children_idx == children_count - 1) {
-			to_y_pos = new_size.height - sb_panel->get_margin(SIDE_BOTTOM);
+			to_y_pos = static_cast<int>(new_size.height - sb_panel->get_margin(SIDE_BOTTOM));
 		}
 
 		int height = to_y_pos - from_y_pos;
@@ -301,7 +305,7 @@ void GraphNode::_resort() {
 		Rect2 rect(margin, final_y_pos, final_width, final_height);
 		fit_child_in_rect(child, rect);
 
-		slot_y_cache.push_back(child->get_rect().position.y + child->get_rect().size.height * 0.5);
+		slot_y_cache.push_back(static_cast<int>(child->get_rect().position.y + child->get_rect().size.height * 0.5));
 
 		ofs_y = to_y_pos;
 		valid_children_idx++;
@@ -667,7 +671,7 @@ void GraphNode::_notification(int p_what) {
 			// Draw title bar stylebox above.
 			draw_style_box(sb_to_draw_titlebar, titlebar_rect);
 
-			int width = get_size().width - sb_panel->get_minimum_size().x;
+			int width = static_cast<int>(get_size().width - sb_panel->get_minimum_size().x);
 
 			// Take the HboxContainer child into account.
 			if (get_child_count(false) > 0) {
@@ -688,7 +692,7 @@ void GraphNode::_notification(int p_what) {
 
 					// Right port.
 					if (slot.enable_right) {
-						draw_port(slot_index, Point2i(get_size().x - port_h_offset, slot_y), false, slot.color_right);
+						draw_port(slot_index, Point2i(static_cast<int>(get_size().x - port_h_offset), slot_y), false, slot.color_right);
 					}
 
 					if (slot_index == selected_slot) {
@@ -697,13 +701,13 @@ void GraphNode::_notification(int p_what) {
 							port_icon = theme_cache.port;
 						}
 						Size2i port_sz = port_icon->get_size() + sb_slot_selected->get_minimum_size();
-						draw_style_box(sb_slot_selected, Rect2i(port_h_offset - port_sz.x * 0.5, slot_y - port_sz.y * 0.5, port_sz.x, port_sz.y));
+						draw_style_box(sb_slot_selected, Rect2i(static_cast<int>(port_h_offset - port_sz.x * 0.5), static_cast<int>(slot_y - port_sz.y * 0.5), port_sz.x, port_sz.y));
 						port_icon = slot.custom_port_icon_right;
 						if (port_icon.is_null()) {
 							port_icon = theme_cache.port;
 						}
 						port_sz = port_icon->get_size() + sb_slot_selected->get_minimum_size();
-						draw_style_box(sb_slot_selected, Rect2i(get_size().x - port_h_offset - port_sz.x * 0.5, slot_y - port_sz.y * 0.5, port_sz.x, port_sz.y));
+						draw_style_box(sb_slot_selected, Rect2i(static_cast<int>(get_size().x - port_h_offset - port_sz.x * 0.5), static_cast<int>(slot_y - port_sz.y * 0.5), port_sz.x, port_sz.y));
 					}
 
 					// Draw slot stylebox.
@@ -712,7 +716,7 @@ void GraphNode::_notification(int p_what) {
 						if (child && child->is_visible_in_tree()) {
 							Rect2 child_rect = child->get_rect();
 							child_rect.position.x = sb_panel->get_margin(SIDE_LEFT);
-							child_rect.size.width = width;
+							child_rect.size.width = static_cast<real_t>(width);
 							child_rect.position.y -= sb_slot->get_margin(SIDE_TOP);
 							child_rect.size.height += sb_slot->get_margin(SIDE_TOP) + sb_slot->get_margin(SIDE_BOTTOM);
 							draw_style_box(sb_slot, child_rect);
@@ -1052,7 +1056,7 @@ void GraphNode::_port_pos_update() {
 	int separation = theme_cache.separation;
 
 	// This helps to immediately achieve the initial y "original point" of the slots, which the sum of the titlebar height and the top margin of the panel.
-	int vertical_ofs = titlebar_hbox->get_size().height + theme_cache.titlebar->get_minimum_size().height + theme_cache.panel->get_margin(SIDE_TOP);
+	int vertical_ofs = static_cast<int>(titlebar_hbox->get_size().height + theme_cache.titlebar->get_minimum_size().height + theme_cache.panel->get_margin(SIDE_TOP));
 
 	left_port_cache.clear();
 	right_port_cache.clear();
@@ -1074,9 +1078,9 @@ void GraphNode::_port_pos_update() {
 
 			// Check if it is using resort layout (e.g. Shader Graph nodes slots).
 			if (slot_y_cache.is_empty()) {
-				port_y = vertical_ofs + size.height * 0.5; // The y centor is calculated from the widget position.
+				port_y = static_cast<int>(vertical_ofs + size.height * 0.5); // The y centor is calculated from the widget position.
 			} else {
-				port_y = child->get_position().y + size.height * 0.5; // The y centor is calculated from the class object position.
+				port_y = static_cast<int>(child->get_position().y + size.height * 0.5); // The y centor is calculated from the class object position.
 			}
 
 			if (slot.enable_left) {
@@ -1084,11 +1088,11 @@ void GraphNode::_port_pos_update() {
 				left_port_cache.push_back(port_cache_left);
 			}
 			if (slot.enable_right) {
-				PortCache port_cache_right{ Point2i(get_size().width - edgeofs, port_y), slot_count, slot.type_right, slot.color_right };
+				PortCache port_cache_right{ Point2i(static_cast<int>(get_size().width - edgeofs), port_y), slot_count, slot.type_right, slot.color_right };
 				right_port_cache.push_back(port_cache_right);
 			}
 		}
-		vertical_ofs += size.height + separation; // Add the height of the child and the separation to the vertical offset.
+		vertical_ofs = static_cast<int>(vertical_ofs + (size.height + separation)); // Add the height of the child and the separation to the vertical offset.
 		slot_count++; // Go to the next slot
 	}
 
@@ -1104,7 +1108,7 @@ int GraphNode::get_input_port_count() {
 		_port_pos_update();
 	}
 
-	return left_port_cache.size();
+	return static_cast<int>(left_port_cache.size());
 }
 
 int GraphNode::get_output_port_count() {
@@ -1112,7 +1116,7 @@ int GraphNode::get_output_port_count() {
 		_port_pos_update();
 	}
 
-	return right_port_cache.size();
+	return static_cast<int>(right_port_cache.size());
 }
 
 Vector2 GraphNode::get_input_port_position(int p_port_idx) {
