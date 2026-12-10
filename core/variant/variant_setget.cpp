@@ -1184,6 +1184,11 @@ bool Variant::has_key(const Variant &p_key, bool &r_valid) const {
 	}
 }
 
+// True when a FLOAT index can be converted to int64_t: finite and in [-2^63, 2^63).
+static bool _float_index_fits(double p_index) {
+	return p_index >= -9223372036854775808.0 && p_index < 9223372036854775808.0;
+}
+
 void Variant::set(const Variant &p_index, const Variant &p_value, bool *r_valid, VariantSetError *r_err_code) {
 	if (r_err_code) {
 		*r_err_code = VariantSetError::SET_OK;
@@ -1219,8 +1224,12 @@ void Variant::set(const Variant &p_index, const Variant &p_value, bool *r_valid,
 				*r_err_code = VariantSetError::SET_NAMED_ERR;
 			}
 		} else if (p_index.get_type() == FLOAT) { // less efficient version of indexed
-			bool obb;
-			set_indexed(static_cast<int64_t>(VariantInternalAccessor<double>::get(&p_index)), p_value, valid, obb);
+			bool obb = true;
+			const double index = VariantInternalAccessor<double>::get(&p_index);
+			// NaN, infinities and values outside int64_t have no index; converting them would be undefined.
+			if (_float_index_fits(index)) {
+				set_indexed(static_cast<int64_t>(index), p_value, valid, obb);
+			}
 			if (obb) {
 				valid = false;
 				if (r_err_code) {
@@ -1270,8 +1279,12 @@ Variant Variant::get(const Variant &p_index, bool *r_valid, VariantGetError *r_e
 				*r_err_code = VariantGetError::GET_NAMED_ERR;
 			}
 		} else if (p_index.get_type() == FLOAT) { // less efficient version of indexed
-			bool obb;
-			ret = get_indexed(static_cast<int64_t>(VariantInternalAccessor<double>::get(&p_index)), valid, obb);
+			bool obb = true;
+			const double index = VariantInternalAccessor<double>::get(&p_index);
+			// NaN, infinities and values outside int64_t have no index; converting them would be undefined.
+			if (_float_index_fits(index)) {
+				ret = get_indexed(static_cast<int64_t>(index), valid, obb);
+			}
 			if (obb) {
 				valid = false;
 				if (r_err_code) {
