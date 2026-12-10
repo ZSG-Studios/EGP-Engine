@@ -986,6 +986,12 @@ void JoltPhysicsServer2D::joint_clear(RID p_joint) {
 		JoltJoint2D *empty_joint = memnew(JoltJoint2D);
 		empty_joint->set_rid(joint->get_rid());
 
+		// As in Godot, a cleared joint keeps its settings, so the joint it is made into next starts from them.
+		empty_joint->set_collision_disabled(joint->is_collision_disabled());
+		for (const PS2DE::JointParam param : { PS2DE::JOINT_PARAM_BIAS, PS2DE::JOINT_PARAM_MAX_BIAS, PS2DE::JOINT_PARAM_MAX_FORCE }) {
+			empty_joint->set_param(param, joint->get_param(param));
+		}
+
 		memdelete(joint);
 		joint = nullptr;
 
