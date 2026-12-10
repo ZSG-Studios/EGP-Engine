@@ -40,7 +40,7 @@
 #include "tests/test_utils.h"
 
 namespace TestDDS {
-void init(const String &p_test, const String &p_copy_target = String()) {
+bool init(const String &p_test, const String &p_copy_target = String()) {
 	Error err;
 	// Setup project settings with `res://` set to a temporary path.
 	String project_folder = TestUtils::get_temp_path(p_test.get_file().get_basename());
@@ -55,29 +55,30 @@ void init(const String &p_test, const String &p_copy_target = String()) {
 	da->make_dir_recursive(ps->globalize_path(ps->get_imported_files_path()));
 
 	if (p_copy_target.is_empty()) {
-		return;
+		return true;
 	}
 
 	// Copy all the necessary test data files to the res:// directory.
 	String test_data = TestUtils::get_data_path(p_test);
 	da = DirAccess::open(test_data);
-	REQUIRE_OR_RETURN(da.is_valid(), "Unable to open folder.");
+	REQUIRE_OR_RETURN_VALUE(da.is_valid(), vformat("Unable to open folder %s.", test_data), false);
 	da->list_dir_begin();
 	for (String item = da->get_next(); !item.is_empty(); item = da->get_next()) {
 		if (!FileAccess::exists(test_data.path_join(item))) {
 			continue;
 		}
 		Ref<FileAccess> output = FileAccess::open(p_copy_target.path_join(item), FileAccess::WRITE, &err);
-		REQUIRE_OR_RETURN(err == OK, "Unable to open output file.");
+		REQUIRE_OR_RETURN_VALUE(err == OK, vformat("Unable to open output file %s.", p_copy_target.path_join(item)), false);
 		output->store_buffer(FileAccess::get_file_as_bytes(test_data.path_join(item)));
 		output->close();
 	}
 	da->list_dir_end();
+	return true;
 }
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doctest::skip(true)) {
 	TestProjectStateGuard project_state_guard;
-	init("save_dds_valid_image_with_mipmap");
+	REQUIRE_OR_RETURN(init("save_dds_valid_image_with_mipmap"), "The test project was set up.");
 	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image->fill(Color(1, 0, 0)); // Fill with red color
 	image->generate_mipmaps();
@@ -100,7 +101,7 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doct
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression" * doctest::skip(true)) {
 	TestProjectStateGuard project_state_guard;
-	init("save_dds_valid_image_bptc_s3tc");
+	REQUIRE_OR_RETURN(init("save_dds_valid_image_bptc_s3tc"), "The test project was set up.");
 	Ref<Image> image_bptc = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image_bptc->fill(Color(0, 0, 1)); // Fill with blue color
 	image_bptc->compress_from_channels(Image::COMPRESS_BPTC, Image::USED_CHANNELS_RGBA);
@@ -142,7 +143,7 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC 
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid uncompressed image") {
 	TestProjectStateGuard project_state_guard;
-	init("save_dds_valid_uncompressed");
+	REQUIRE_OR_RETURN(init("save_dds_valid_uncompressed"), "The test project was set up.");
 	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image->fill(Color(0, 0, 1)); // Fill with blue color
 	Error err = image->save_dds("res://valid_image_uncompressed.dds");

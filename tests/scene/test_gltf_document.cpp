@@ -158,9 +158,9 @@ void register_gltf_extension() {
 	GLTFDocument::register_gltf_document_extension(extension_GLTFDocumentExtensionConvertImporterMesh);
 }
 
-void test_gltf_document_values(Ref<GLTFDocument> &p_gltf_document, Ref<GLTFState> &p_gltf_state, const GLTFTestCase &p_test_case) {
+bool test_gltf_document_values(Ref<GLTFDocument> &p_gltf_document, Ref<GLTFState> &p_gltf_state, const GLTFTestCase &p_test_case) {
 	const Error err = p_gltf_document->append_from_file(TestUtils::get_data_path(p_test_case.filename), p_gltf_state);
-	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(err == OK, vformat("Loading %s failed with error %d.", p_test_case.filename, static_cast<int>(err)), false);
 
 	for (GLTFArraySize array_size : p_test_case.array_sizes) {
 		CHECK_MESSAGE(((Array)(p_gltf_state->getvar(array_size.key))).size() == array_size.val, "Expected \"", array_size.key, "\" to have ", array_size.val, " elements.");
@@ -178,6 +178,7 @@ void test_gltf_document_values(Ref<GLTFDocument> &p_gltf_document, Ref<GLTFState
 	CHECK(p_gltf_state->get_copyright() == p_test_case.copyright);
 	CHECK(((Dictionary)p_gltf_state->get_json()["asset"])["generator"] == p_test_case.generator);
 	CHECK(((Dictionary)p_gltf_state->get_json()["asset"])["version"] == p_test_case.version);
+	return true;
 }
 
 void test_gltf_save(Node *p_node) {
@@ -203,9 +204,12 @@ TEST_CASE("[SceneTree][GLTFDocument] Load cube.gltf") {
 	Ref<GLTFState> gltf_state;
 	gltf_state.instantiate();
 
-	test_gltf_document_values(gltf_document, gltf_state, glTF_test_cases[0]);
+	REQUIRE_OR_RETURN(test_gltf_document_values(gltf_document, gltf_state, glTF_test_cases[0]), "The glTF file loaded.");
 
 	Node *node = gltf_document->generate_scene(gltf_state);
+	TestObjectGuard node_guard(node);
+	REQUIRE_OR_RETURN(node != nullptr, "A scene was generated.");
+	REQUIRE_OR_RETURN(node->get_child_count() >= 2, vformat("The scene has two children, got %d.", node->get_child_count()));
 
 	// Check the loaded scene.
 	CHECK(node->is_class("Node3D"));
@@ -231,9 +235,12 @@ TEST_CASE("[SceneTree][GLTFDocument] Load suzanne.glb") {
 	Ref<GLTFState> gltf_state;
 	gltf_state.instantiate();
 
-	test_gltf_document_values(gltf_document, gltf_state, glTF_test_cases[1]);
+	REQUIRE_OR_RETURN(test_gltf_document_values(gltf_document, gltf_state, glTF_test_cases[1]), "The glTF file loaded.");
 
 	Node *node = gltf_document->generate_scene(gltf_state);
+	TestObjectGuard node_guard(node);
+	REQUIRE_OR_RETURN(node != nullptr, "A scene was generated.");
+	REQUIRE_OR_RETURN(node->get_child_count() >= 2, vformat("The scene has two children, got %d.", node->get_child_count()));
 
 	// Check the loaded scene.
 	CHECK(node->is_class("Node3D"));

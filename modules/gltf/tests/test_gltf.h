@@ -129,7 +129,7 @@ static Node *gltf_export_then_import(Node *p_root, const String &p_test_name) {
 	return gltf_import(tempfile + ".gltf");
 }
 
-void init(const String &p_test, const String &p_copy_target = String()) {
+bool init(const String &p_test, const String &p_copy_target = String()) {
 	Error err;
 
 	// Setup project settings with `res://` set to a temporary path.
@@ -145,24 +145,25 @@ void init(const String &p_test, const String &p_copy_target = String()) {
 	da->make_dir_recursive(ps->globalize_path(ps->get_imported_files_path()));
 
 	if (p_copy_target.is_empty()) {
-		return;
+		return true;
 	}
 
 	// Copy all the necessary test data files to the res:// directory.
 	String test_data = TestUtils::get_module_data_path("gltf", p_test);
 	da = DirAccess::open(test_data);
-	REQUIRE_OR_RETURN(da.is_valid(), "Unable to open folder.");
+	REQUIRE_OR_RETURN_VALUE(da.is_valid(), vformat("Unable to open folder %s.", test_data), false);
 	da->list_dir_begin();
 	for (String item = da->get_next(); !item.is_empty(); item = da->get_next()) {
 		if (!FileAccess::exists(test_data.path_join(item))) {
 			continue;
 		}
 		Ref<FileAccess> output = FileAccess::open(p_copy_target.path_join(item), FileAccess::WRITE, &err);
-		REQUIRE_OR_RETURN(err == OK, "Unable to open output file.");
+		REQUIRE_OR_RETURN_VALUE(err == OK, vformat("Unable to open output file %s.", p_copy_target.path_join(item)), false);
 		output->store_buffer(FileAccess::get_file_as_bytes(test_data.path_join(item)));
 		output->close();
 	}
 	da->list_dir_end();
+	return true;
 }
 
 } //namespace TestGltf

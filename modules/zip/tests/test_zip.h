@@ -38,7 +38,7 @@
 
 namespace TestZip {
 
-void check_file_size(const String &p_path, int p_expected_size);
+bool check_file_size(const String &p_path, int p_expected_size);
 
 TEST_CASE("[ZIPPacker] default compression") {
 	const String path = TestUtils::get_temp_path("compressed.zip");
@@ -55,7 +55,7 @@ TEST_CASE("[ZIPPacker] default compression") {
 	CHECK(close_file_result == OK);
 	Error close_result = packer->close();
 	CHECK(close_result == OK);
-	check_file_size(path, 128);
+	CHECK_MESSAGE(check_file_size(path, 128), "The archive was written with the expected size.");
 }
 
 TEST_CASE("[ZIPPacker] no compression") {
@@ -74,7 +74,7 @@ TEST_CASE("[ZIPPacker] no compression") {
 	CHECK(close_file_result == OK);
 	Error close_result = packer->close();
 	CHECK(close_result == OK);
-	check_file_size(path, 131);
+	CHECK_MESSAGE(check_file_size(path, 131), "The archive was written with the expected size.");
 }
 
 TEST_CASE("[ZIPReader] read files") {

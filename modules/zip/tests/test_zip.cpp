@@ -32,10 +32,12 @@
 
 namespace TestZip {
 
-void check_file_size(const String &p_path, int p_expected_size) {
+bool check_file_size(const String &p_path, int p_expected_size) {
 	Ref<FileAccess> f = FileAccess::open(p_path, FileAccess::READ);
-	REQUIRE_OR_RETURN(f.is_valid(), "Needed by the rest of the test.");
-	CHECK(f->get_length() == p_expected_size);
+	REQUIRE_OR_RETURN_VALUE(f.is_valid(), vformat("Unable to open %s.", p_path), false);
+	const uint64_t length = f->get_length();
+	CHECK_MESSAGE(length == static_cast<uint64_t>(p_expected_size), vformat("%s is %d bytes, expected %d.", p_path, length, p_expected_size));
+	return length == static_cast<uint64_t>(p_expected_size);
 }
 
 } // namespace TestZip

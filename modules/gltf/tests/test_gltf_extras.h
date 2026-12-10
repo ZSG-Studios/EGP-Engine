@@ -49,7 +49,7 @@ namespace TestGltf {
 
 TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_mesh_material_extras");
+	REQUIRE_OR_RETURN(init("gltf_mesh_material_extras"), "The test project was set up.");
 	// Setup scene.
 	Ref<StandardMaterial3D> original_material = memnew(StandardMaterial3D);
 	original_material->set_albedo(Color(1.0, .0, .0));
@@ -116,7 +116,7 @@ TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import"
 
 TEST_CASE("[SceneTree][Node] GLTF test skeleton and bone export and import") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_skeleton_extras");
+	REQUIRE_OR_RETURN(init("gltf_skeleton_extras"), "The test project was set up.");
 	// Setup scene.
 	Skeleton3D *skeleton = memnew(Skeleton3D);
 	TestObjectGuard skeleton_guard(skeleton);

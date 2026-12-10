@@ -38,7 +38,7 @@ namespace TestGltf {
 
 TEST_CASE("[SceneTree][Node] GLTF emissiveTexture without emissiveFactor uses white emission") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_emissive_no_factor", "res://");
+	REQUIRE_OR_RETURN(init("gltf_emissive_no_factor", "res://"), "The test project was set up.");
 
 	Node *loaded = gltf_import("res://emissive_no_factor.gltf");
 	TestObjectGuard loaded_guard(loaded);

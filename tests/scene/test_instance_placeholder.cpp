@@ -198,8 +198,8 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_child_count() == 2);
 		Array created_array = created->get_reference_array_property();
-		REQUIRE_OR_RETURN(created_array.size() == node_array.size(), "Needed by the rest of the test.");
-		REQUIRE_OR_RETURN(created_array.size() == created->get_child_count(), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(created_array.size() == node_array.size(), vformat("Expected %s, got %s.", node_array.size(), created_array.size()));
+		REQUIRE_OR_RETURN(created_array.size() == created->get_child_count(), vformat("Expected %s, got %s.", created->get_child_count(), created_array.size()));
 
 		// Iterate over all nodes, since the ordering is not guaranteed.
 		for (int i = 0; i < node_array.size(); i++) {
@@ -333,7 +333,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		CHECK(created->get_child_count() == 2);
 		Array created_array = created->get_reference_array_property();
 		REQUIRE_OR_RETURN(!(created_array.size() == referenced_array.size()), "Needed by the rest of the test.");
-		REQUIRE_OR_RETURN(created_array.size() == override_node_array.size(), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(created_array.size() == override_node_array.size(), vformat("Expected %s, got %s.", override_node_array.size(), created_array.size()));
 		REQUIRE_OR_RETURN(!(created_array.size() == created->get_child_count()), "Needed by the rest of the test.");
 
 		// Iterate over all nodes, since the ordering is not guaranteed.
@@ -414,13 +414,13 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");
-	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 2, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 2, vformat("Expected %s, got %s.", 2, instanced_main_node->get_child_count()));
 	InstancePlaceholder *instanced_placeholder = Object::cast_to<InstancePlaceholder>(instanced_main_node->get_child(0, true));
 	REQUIRE_OR_RETURN(instanced_placeholder != nullptr, "Needed by the rest of the test.");
 
 	_TestInstancePlaceholderNode *final_node = Object::cast_to<_TestInstancePlaceholderNode>(instanced_placeholder->create_instance(true));
 	REQUIRE_OR_RETURN(final_node != nullptr, "Needed by the rest of the test.");
-	REQUIRE_OR_RETURN(final_node->get_child_count() == 1, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_child_count() == 1, vformat("Expected %s, got %s.", 1, final_node->get_child_count()));
 	REQUIRE_OR_RETURN(final_node->get_reference_property().identity_compare(final_node->get_child(0, true)), "Needed by the rest of the test.");
 
 	instanced_main_node->queue_free();
@@ -520,16 +520,16 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");
-	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 3, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 3, vformat("Expected %s, got %s.", 3, instanced_main_node->get_child_count()));
 	InstancePlaceholder *instanced_placeholder = Object::cast_to<InstancePlaceholder>(instanced_main_node->get_child(0, true));
 	REQUIRE_OR_RETURN(instanced_placeholder != nullptr, "Needed by the rest of the test.");
 
 	_TestInstancePlaceholderNode *final_node = Object::cast_to<_TestInstancePlaceholderNode>(instanced_placeholder->create_instance(true));
 	REQUIRE_OR_RETURN(final_node != nullptr, "Needed by the rest of the test.");
-	REQUIRE_OR_RETURN(final_node->get_child_count() == 3, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_child_count() == 3, vformat("Expected %s, got %s.", 3, final_node->get_child_count()));
 	REQUIRE_OR_RETURN(final_node->get_reference_property().identity_compare(instanced_main_node->get_child(1, true)), "Needed by the rest of the test.");
 	Array final_array = final_node->get_reference_array_property();
-	REQUIRE_OR_RETURN(final_array.size() == 3, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_array.size() == 3, vformat("Expected %s, got %s.", 3, final_array.size()));
 	Array wanted_node_array = {
 		instanced_main_node->get_child(2, true), // ExternalArrayMember
 		final_node->get_child(1, true), // ArrayRef1

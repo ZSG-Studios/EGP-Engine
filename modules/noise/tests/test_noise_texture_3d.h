@@ -45,6 +45,9 @@ class NoiseTexture3DTester : public RefCounted {
 	const NoiseTexture3D *const texture;
 
 public:
+	// Set when a check method reaches its end, so the test case can stop if it returned early or never ran.
+	bool images_valid = false;
+
 	NoiseTexture3DTester(const NoiseTexture3D *const p_texture) :
 			texture{ p_texture } {}
 
@@ -83,6 +86,7 @@ public:
 			CHECK_FALSE_MESSAGE((avg_color.r + avg_color.g + avg_color.b) == doctest::Approx(noise_image->get_width() * noise_image->get_height() * 3.0), "The noise texture should not be all white");
 			CHECK_MESSAGE(avg_color.g == doctest::Approx(0.0), "The noise texture should not have any green when modulated correctly by the color ramp");
 		}
+		images_valid = true;
 	}
 
 	void check_seamless_texture_grayscale() {
@@ -103,6 +107,7 @@ public:
 			// same values (conversion happens in Image::get_pixel) we only need to test one channel.
 			CHECK(avg_color.r == doctest::Approx(0.5).epsilon(0.05));
 		}
+		images_valid = true;
 	}
 
 	void check_seamless_texture_rgba() {
@@ -125,6 +130,7 @@ public:
 			CHECK(avg_color.g == doctest::Approx(0.5).epsilon(0.05));
 			CHECK(avg_color.b == doctest::Approx(0.5).epsilon(0.05));
 		}
+		images_valid = true;
 	}
 };
 
@@ -199,6 +205,7 @@ TEST_CASE("[NoiseTexture3D][SceneTree] Generating a basic noise texture with mip
 	Ref<NoiseTexture3DTester> tester = memnew(NoiseTexture3DTester(noise_texture.ptr()));
 	noise_texture->connect_changed(callable_mp(tester.ptr(), &NoiseTexture3DTester::check_mip_and_color_ramp));
 	MessageQueue::get_singleton()->flush();
+	REQUIRE_OR_RETURN(tester->images_valid, "The texture sent changed with valid images.");
 }
 
 TEST_CASE("[NoiseTexture3D][SceneTree] Generating a seamless noise texture") {
@@ -218,6 +225,7 @@ TEST_CASE("[NoiseTexture3D][SceneTree] Generating a seamless noise texture") {
 		noise_texture->set_seamless_blend_skirt(0.05);
 		noise_texture->connect_changed(callable_mp(tester.ptr(), &NoiseTexture3DTester::check_seamless_texture_grayscale));
 		MessageQueue::get_singleton()->flush();
+		REQUIRE_OR_RETURN(tester->images_valid, "The texture sent changed with valid images.");
 	}
 
 	SUBCASE("16x16x16 modulated with default (transparent)black and white gradient (RGBA8), with seamless blend skirt of 1.0") {
@@ -232,6 +240,7 @@ TEST_CASE("[NoiseTexture3D][SceneTree] Generating a seamless noise texture") {
 		noise_texture->set_seamless_blend_skirt(1.0);
 		noise_texture->connect_changed(callable_mp(tester.ptr(), &NoiseTexture3DTester::check_seamless_texture_rgba));
 		MessageQueue::get_singleton()->flush();
+		REQUIRE_OR_RETURN(tester->images_valid, "The texture sent changed with valid images.");
 	}
 }
 

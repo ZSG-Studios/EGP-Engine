@@ -58,92 +58,92 @@ TEST_CASE("[HMACContext] HMAC digest") {
 }
 
 // CryptoKey
-void crypto_key_public_only_test(const String &p_key_path, bool public_only);
+bool crypto_key_public_only_test(const String &p_key_path, bool public_only);
 
 TEST_CASE("[Crypto] CryptoKey is_public_only") {
-	crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.key"), false);
-	crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.pub"), true);
-	crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.prime256v1.key"), false);
-	crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.prime256v1.pub"), true);
+	REQUIRE_OR_RETURN(crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.key"), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.pub"), true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.prime256v1.key"), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_key_public_only_test(TestUtils::get_data_path("crypto/in.prime256v1.pub"), true), "The helper ran to its end.");
 }
 
-void crypto_key_save_test(const String &p_in_path, const String &p_out_path, bool public_only);
+bool crypto_key_save_test(const String &p_in_path, const String &p_out_path, bool public_only);
 
 TEST_CASE("[Crypto] CryptoKey save RSA") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
 	const String out_priv_path = TestUtils::get_data_path("crypto/out.key");
-	crypto_key_save_test(in_priv_path, out_priv_path, false);
+	REQUIRE_OR_RETURN(crypto_key_save_test(in_priv_path, out_priv_path, false), "The helper ran to its end.");
 
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
 	const String out_pub_path = TestUtils::get_data_path("crypto/out.pub");
-	crypto_key_save_test(in_pub_path, out_pub_path, true);
+	REQUIRE_OR_RETURN(crypto_key_save_test(in_pub_path, out_pub_path, true), "The helper ran to its end.");
 }
 
 TEST_CASE("[Crypto] CryptoKey save EC") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.prime256v1.key");
 	const String out_priv_path = TestUtils::get_data_path("crypto/out.prime256v1.key");
-	crypto_key_save_test(in_priv_path, out_priv_path, false);
+	REQUIRE_OR_RETURN(crypto_key_save_test(in_priv_path, out_priv_path, false), "The helper ran to its end.");
 
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.prime256v1.pub");
 	const String out_pub_path = TestUtils::get_data_path("crypto/out.prime256v1.pub");
-	crypto_key_save_test(in_pub_path, out_pub_path, true);
+	REQUIRE_OR_RETURN(crypto_key_save_test(in_pub_path, out_pub_path, true), "The helper ran to its end.");
 }
 
-void crypto_key_save_public_only_test(const String &p_in_priv_path, const String &p_in_pub_path, const String &p_out_path);
+bool crypto_key_save_public_only_test(const String &p_in_priv_path, const String &p_in_pub_path, const String &p_out_path);
 
 TEST_CASE("[Crypto] CryptoKey save public_only RSA") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
 	const String out_path = TestUtils::get_data_path("crypto/out_public_only.pub");
-	crypto_key_save_public_only_test(in_priv_path, in_pub_path, out_path);
+	REQUIRE_OR_RETURN(crypto_key_save_public_only_test(in_priv_path, in_pub_path, out_path), "The helper ran to its end.");
 }
 
 TEST_CASE("[Crypto] CryptoKey save public_only EC") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.prime256v1.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.prime256v1.pub");
 	const String out_path = TestUtils::get_data_path("crypto/out_public_only.prime256v1.pub");
-	crypto_key_save_public_only_test(in_priv_path, in_pub_path, out_path);
+	REQUIRE_OR_RETURN(crypto_key_save_public_only_test(in_priv_path, in_pub_path, out_path), "The helper ran to its end.");
 }
 
-void crypto_key_generate_save_load(const String &p_out_priv_path, const String &p_out_pub_path);
+bool crypto_key_generate_save_load(const String &p_out_priv_path, const String &p_out_pub_path);
 
 TEST_CASE("[Crypto] CryptoKey RSA generate/save/load") {
 	const String out_priv_path = TestUtils::get_data_path("crypto/out_generated.key");
 	const String out_pub_path = TestUtils::get_data_path("crypto/out_generated.pub");
-	crypto_key_generate_save_load(out_priv_path, out_pub_path);
+	REQUIRE_OR_RETURN(crypto_key_generate_save_load(out_priv_path, out_pub_path), "The helper ran to its end.");
 }
 
 // Crypto
-void crypto_sign_verify_test(const String &p_in_priv_path, const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);
+bool crypto_sign_verify_test(const String &p_in_priv_path, const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);
 
-void crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);
+bool crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);
 
 TEST_CASE("[Crypto] RSA generate/sign/verify") {
 	const String msg("Some message to sign.");
-	crypto_generate_sign_verify_test(HashingContext::HASH_MD5, msg.md5_buffer());
-	crypto_generate_sign_verify_test(HashingContext::HASH_SHA1, msg.sha1_buffer());
-	crypto_generate_sign_verify_test(HashingContext::HASH_SHA256, msg.sha256_buffer());
+	REQUIRE_OR_RETURN(crypto_generate_sign_verify_test(HashingContext::HASH_MD5, msg.md5_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_generate_sign_verify_test(HashingContext::HASH_SHA1, msg.sha1_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_generate_sign_verify_test(HashingContext::HASH_SHA256, msg.sha256_buffer()), "The helper ran to its end.");
 }
 
 TEST_CASE("[Crypto] RSA load/sign/verify") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
 	const String msg("Some message to sign.");
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer());
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer());
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer());
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer()), "The helper ran to its end.");
 }
 
 TEST_CASE("[Crypto] EC load/sign/verify") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.prime256v1.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.prime256v1.pub");
 	const String msg("Some message to sign.");
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer());
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer());
-	crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer());
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_sign_verify_test(in_priv_path, in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer()), "The helper ran to its end.");
 }
 
-void crypto_verify_test(const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash, const Vector<uint8_t> &p_signature, bool p_expected);
+bool crypto_verify_test(const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash, const Vector<uint8_t> &p_signature, bool p_expected);
 
 TEST_CASE("[Crypto] RSA verify well-known signatures") {
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
@@ -154,22 +154,22 @@ TEST_CASE("[Crypto] RSA verify well-known signatures") {
 	const char *wk_sig_sha256 = "8bd353af89d0c1f3ce39541f2b0e80f40e1e361fbeb754db4b4a532df4821c87f93e13abe397a3e661fb69f0423c2a03bdf7d20903116122315d53baa8885fe26fd4e3f85a83dd3d5d3d526fec9039487e67938b141c7eec23cfa09fad03eeb3e4772b78e768ada24ae79126595b816b748201a6549bf4d967f6c88c830eb77b4afc23990a2b0ab0c82afd9a93d2ee4131d17382cd16dfa228e9a0fbcb22383da347bcbd1baff1efa7ac93590a910977784b37dd2824e600481fc986012d5151a502508e621568283c084c071154d4048ece461993c0831ed5979a100d76659482c0714ceb02d1e2d76d0bc8540d92409ab73bb0688d633c2ff1881f50302ac134b87f0031ed2a67412a9e09617a2b4f6c7b6dc5d82d1cba1b2634d8e70caf786fe91de11b8a57d2d506b7b84e9317687b2bf2c8418c9c7e555a7254cec2b6a1aaf7e614d94b0c170eddf7c981de92a87799c949d4091f99f1c3faee6df86fb701328c990892cec290e810ace2ea64b0f93d01888a6defb09212137ed36746b7149ff81bddaf58012e62ddc49b7f4e7d87b450df2be005f7b5f4c6d06c5e640b4f017f9091a84a91e8ddac6f09ef7349c3ec9959e1b7648d74944b4dea1773f52fbca7436f3704cb5906d9e03a59ff3e40c66eac3dcd7990bf4103dfe10c896dd6897ca3916cd0fa61ece22b54b7c752f03b267b975e72ac187d5ed007c3b26b";
 
 	// Valid
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer(), String(wk_sig_md5).hex_decode(), true);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer(), String(wk_sig_sha1).hex_decode(), true);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), true);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer(), String(wk_sig_md5).hex_decode(), true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer(), String(wk_sig_sha1).hex_decode(), true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), true), "The helper ran to its end.");
 
 	// Incorrect hash
 	ERR_PRINT_OFF;
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), false), "The helper ran to its end.");
 	ERR_PRINT_ON;
 
 	// Incorrect signature
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).replace("a", "b").hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).replace("a", "b").hex_decode(), false), "The helper ran to its end.");
 
 	// Tampered message
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, (msg + "!").md5_buffer(), String(wk_sig_md5).hex_decode(), false);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, (msg + "!").sha1_buffer(), String(wk_sig_sha1).hex_decode(), false);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, (msg + "!").sha256_buffer(), String(wk_sig_sha256).hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, (msg + "!").md5_buffer(), String(wk_sig_md5).hex_decode(), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, (msg + "!").sha1_buffer(), String(wk_sig_sha1).hex_decode(), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, (msg + "!").sha256_buffer(), String(wk_sig_sha256).hex_decode(), false), "The helper ran to its end.");
 }
 
 TEST_CASE("[Crypto] EC verify well-known signatures") {
@@ -181,34 +181,34 @@ TEST_CASE("[Crypto] EC verify well-known signatures") {
 	const char *wk_sig_sha256 = "3046022100a1b768db040dea7a79c81f10fd0b3d34d53fe941cdd46ee1a382ce27310a9826022100c038ce88b59ff6f9fbe7837f0ff5e5079adf7995ac2d86e2baf03bfa1cda5cd4";
 
 	// Valid
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer(), String(wk_sig_md5).hex_decode(), true);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer(), String(wk_sig_sha1).hex_decode(), true);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), true);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.md5_buffer(), String(wk_sig_md5).hex_decode(), true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, msg.sha1_buffer(), String(wk_sig_sha1).hex_decode(), true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), true), "The helper ran to its end.");
 
 	// Incorrect hash
 	ERR_PRINT_OFF;
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, msg.sha256_buffer(), String(wk_sig_sha256).hex_decode(), false), "The helper ran to its end.");
 	ERR_PRINT_ON;
 
 	// Incorrect signature
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).replace("a", "b").hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, msg.sha256_buffer(), String(wk_sig_sha256).replace("a", "b").hex_decode(), false), "The helper ran to its end.");
 
 	// Tampered message
-	crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, (msg + "!").md5_buffer(), String(wk_sig_md5).hex_decode(), false);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, (msg + "!").sha1_buffer(), String(wk_sig_sha1).hex_decode(), false);
-	crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, (msg + "!").sha256_buffer(), String(wk_sig_sha256).hex_decode(), false);
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_MD5, (msg + "!").md5_buffer(), String(wk_sig_md5).hex_decode(), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA1, (msg + "!").sha1_buffer(), String(wk_sig_sha1).hex_decode(), false), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_verify_test(in_pub_path, HashingContext::HASH_SHA256, (msg + "!").sha256_buffer(), String(wk_sig_sha256).hex_decode(), false), "The helper ran to its end.");
 }
 
-void crypto_encrypt_decrypt_test(const String &p_in_priv_path, const String &p_in_pub_path, const Vector<uint8_t> &p_message);
+bool crypto_encrypt_decrypt_test(const String &p_in_priv_path, const String &p_in_pub_path, const Vector<uint8_t> &p_message);
 
 TEST_CASE("[Crypto] Crypto encrypt/decrypt") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
 	const String in_pub_path = TestUtils::get_data_path("crypto/in.pub");
-	crypto_encrypt_decrypt_test(in_priv_path, in_pub_path, String("Some message").to_utf8_buffer());
-	crypto_encrypt_decrypt_test(in_priv_path, in_pub_path, String("Some very long message").repeat(16).to_utf8_buffer());
+	REQUIRE_OR_RETURN(crypto_encrypt_decrypt_test(in_priv_path, in_pub_path, String("Some message").to_utf8_buffer()), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_encrypt_decrypt_test(in_priv_path, in_pub_path, String("Some very long message").repeat(16).to_utf8_buffer()), "The helper ran to its end.");
 }
 
-void crypto_decrypt_test(const String &p_in_priv_path, const Vector<uint8_t> &p_ciphertext, const Vector<uint8_t> &p_message, bool p_valid, bool p_try_pub_key = false);
+bool crypto_decrypt_test(const String &p_in_priv_path, const Vector<uint8_t> &p_ciphertext, const Vector<uint8_t> &p_message, bool p_valid, bool p_try_pub_key = false);
 
 TEST_CASE("[Crypto] Crypto decrypt well-known") {
 	const String in_priv_path = TestUtils::get_data_path("crypto/in.key");
@@ -219,17 +219,17 @@ TEST_CASE("[Crypto] Crypto decrypt well-known") {
 	const char *wk_empty_ciphertext = "a63f7948a1c5ac185c893b1e783571b31b34678462ea413fcbc3cb531b575b3c49cc7547dcfcaaf37015785ad917be1b08cd25adb1ff1a448bf6b76eadf57b26236644e6aadb60a04e41da7add9238c5c211af8a3dacaf64fba47125314189defd9e305e7264d156f3a25972acc2195d33257fa427d519d349f21319fdd6d8a6d33a64ee174a61af92a999ae4fc9034286b307c6872c6e8bd809595bb586958e3362b52460b6bb83edcc94c38a90c799ce4905f0f2efade25b17ac1d2795b15eedc99ea1212ef9922b629f1ca3e0288bf493be6bed4066cb29f75cd37af9eca7c012514907970ba59ed803759bb2d4235ed9fdce12183b703246625ee221c51c9a0bc341a7bb3d45720f6072fffa2d7233bd94ff79fbdd90138137cb00d069f82be63c5fe20df7e23bbcd7d77f1a5a71b5936557a76703c3aa4fdbd4950d3aca68db28d117ca26a5ff0cda4b1d4841a8814ce93f097ac2c94381f77a29de4dadbca7daefaebbd03097f74b36644453bfce5c7a3aee2d99ca552389d9c8895d2933b874201b15fa63af37ee722e8a0d848665f85a00b234b2927b06e12861a539d9e20549af07bfa9db68775bf821007363015b09e2d8ed3b9c2fbf431c44619152159106368a9c04c6e8c0eb5295f11e1dcebaf5691a70dbb9c520bd186e13b6cbaf0381377a7f367eebd2c45c636e9cc1116729e23614001b92ebc26a899226";
 
 	const Vector<uint8_t> message = String("This is a secret message").to_utf8_buffer();
-	crypto_decrypt_test(in_priv_path, String(wk_ciphertext).hex_decode(), message, true);
-	crypto_decrypt_test(in_priv_path, String(wk_empty_ciphertext).hex_decode(), Vector<uint8_t>(), true);
+	REQUIRE_OR_RETURN(crypto_decrypt_test(in_priv_path, String(wk_ciphertext).hex_decode(), message, true), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_decrypt_test(in_priv_path, String(wk_empty_ciphertext).hex_decode(), Vector<uint8_t>(), true), "The helper ran to its end.");
 
 	// Invalid ciphertext
 	ERR_PRINT_OFF;
-	crypto_decrypt_test(in_priv_path, String(wk_ciphertext).replace("a", "b").hex_decode(), message, false);
+	REQUIRE_OR_RETURN(crypto_decrypt_test(in_priv_path, String(wk_ciphertext).replace("a", "b").hex_decode(), message, false), "The helper ran to its end.");
 	ERR_PRINT_ON;
 
 	// Can't decrypt with public key
 	ERR_PRINT_OFF;
-	crypto_decrypt_test(in_pub_path, String(wk_ciphertext).hex_decode(), message, false, true);
+	REQUIRE_OR_RETURN(crypto_decrypt_test(in_pub_path, String(wk_ciphertext).hex_decode(), message, false, true), "The helper ran to its end.");
 	ERR_PRINT_ON;
 }
 

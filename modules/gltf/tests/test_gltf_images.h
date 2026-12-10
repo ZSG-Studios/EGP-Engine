@@ -68,7 +68,7 @@ Ref<Texture2D> _check_texture(Node *p_node) {
 
 TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_images_external_export_import");
+	REQUIRE_OR_RETURN(init("gltf_images_external_export_import"), "The test project was set up.");
 	// Setup scene.
 	Ref<ImageTexture> original_texture;
 	original_texture.instantiate();
@@ -94,10 +94,12 @@ TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
 	original_meshdata->surface_set_material(0, original_material);
 
 	MeshInstance3D *original_mesh_instance = memnew(MeshInstance3D);
+	TestObjectGuard original_mesh_instance_guard(original_mesh_instance);
 	original_mesh_instance->set_mesh(original_meshdata);
 	original_mesh_instance->set_name("mesh_instance_3d");
 
 	Node3D *original = memnew(Node3D);
+	TestObjectGuard original_guard(original);
 	SceneTree::get_singleton()->get_root()->add_child(original);
 	original->add_child(original_mesh_instance);
 	original->set_owner(SceneTree::get_singleton()->get_root());
@@ -105,7 +107,9 @@ TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
 
 	// Convert to GLFT and back.
 	Node *loaded = gltf_export_then_import(original, "gltf_images");
-	_check_texture(loaded);
+	TestObjectGuard loaded_guard(loaded);
+	REQUIRE_OR_RETURN(loaded != nullptr, "The exported scene was imported again.");
+	REQUIRE_OR_RETURN(_check_texture(loaded).is_valid(), "The imported texture was found.");
 
 	memdelete(original_mesh_instance);
 	memdelete(original);
@@ -114,7 +118,7 @@ TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder with external texture") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_placed_in_dot_godot_imported", "res://.godot/imported");
+	REQUIRE_OR_RETURN(init("gltf_placed_in_dot_godot_imported", "res://.godot/imported"), "The test project was set up.");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
 	TestObjectGuard efs_guard(efs);
@@ -138,7 +142,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder wit
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// directory") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_pointing_to_texture_outside_of_res_folder", "res://");
+	REQUIRE_OR_RETURN(init("gltf_pointing_to_texture_outside_of_res_folder", "res://"), "The test project was set up.");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
 	TestObjectGuard efs_guard(efs);
@@ -170,7 +174,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF with embedded texture, check how it got extracted") {
 	TestProjectStateGuard project_state_guard;
-	init("gltf_embedded_texture", "res://");
+	REQUIRE_OR_RETURN(init("gltf_embedded_texture", "res://"), "The test project was set up.");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
 	TestObjectGuard efs_guard(efs);

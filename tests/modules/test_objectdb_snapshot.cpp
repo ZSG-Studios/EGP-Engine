@@ -103,7 +103,7 @@ TEST_CASE("[ObjectDBProfiler] Snapshot compression bound and chunk roundtrip") {
 	REQUIRE_OR_RETURN(SnapshotCollector::parse_message(nullptr, "request_prepare_snapshot", Array{ request_id, "bound-regression" }, captured) == OK, "Needed by the rest of the test.");
 	REQUIRE_OR_RETURN(captured, "Needed by the rest of the test.");
 	REQUIRE_OR_RETURN(scope.capture->message == "snapshot:snapshot_prepared", "Needed by the rest of the test.");
-	REQUIRE_OR_RETURN(scope.capture->arguments.size() == 2, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(scope.capture->arguments.size() == 2, vformat("Expected %s, got %s.", 2, scope.capture->arguments.size()));
 	const int compressed_size = scope.capture->arguments[1];
 	REQUIRE_OR_RETURN(compressed_size > 0, "Needed by the rest of the test.");
 	PackedByteArray compressed;
@@ -113,11 +113,11 @@ TEST_CASE("[ObjectDBProfiler] Snapshot compression bound and chunk roundtrip") {
 		REQUIRE_OR_RETURN(captured, "Needed by the rest of the test.");
 		REQUIRE_OR_RETURN(scope.capture->message == "snapshot:snapshot_chunk", "Needed by the rest of the test.");
 		PackedByteArray chunk = scope.capture->arguments[1];
-		REQUIRE_OR_RETURN(chunk.size() == end - begin, "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(chunk.size() == end - begin, vformat("Expected %s, got %s.", end - begin, chunk.size()));
 		compressed.append_array(chunk);
 		begin = end;
 	}
-	REQUIRE_OR_RETURN(compressed.size() == compressed_size, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(compressed.size() == compressed_size, vformat("Expected %s, got %s.", compressed_size, compressed.size()));
 	Vector<uint8_t> decoded;
 	REQUIRE_OR_RETURN(Compression::decompress_dynamic(&decoded, 64 * 1024 * 1024, compressed.ptr(), compressed.size(), Compression::MODE_DEFLATE) == OK, "Needed by the rest of the test.");
 	if (Compression::zlib_level == 0) {

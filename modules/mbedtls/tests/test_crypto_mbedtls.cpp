@@ -72,62 +72,71 @@ Ref<CryptoKey> load_key(const String &p_key_path, bool p_public_only) {
 	return key;
 }
 
-String read_file_s(const String &p_file_path) {
+String read_file_s(const String &p_file_path, bool &r_read) {
+	r_read = false;
 	Ref<FileAccess> file_access = FileAccess::open(p_file_path, FileAccess::READ);
-	REQUIRE_OR_RETURN_VALUE(file_access.is_valid(), "Needed by the rest of the test.", String());
+	REQUIRE_OR_RETURN_VALUE(file_access.is_valid(), vformat("Unable to open %s.", p_file_path), String());
+	r_read = true;
 	return file_access->get_as_utf8_string();
 }
 
 bool files_equal(const String &p_in_path, const String &p_out_path) {
-	const String s_in = read_file_s(p_in_path);
-	const String s_out = read_file_s(p_out_path);
-	return s_in == s_out;
+	bool in_read = false;
+	bool out_read = false;
+	const String s_in = read_file_s(p_in_path, in_read);
+	const String s_out = read_file_s(p_out_path, out_read);
+	// Two files that could not be read are not equal.
+	return in_read && out_read && s_in == s_out;
 }
 
-void crypto_key_public_only_test(const String &p_key_path, bool p_public_only) {
+bool crypto_key_public_only_test(const String &p_key_path, bool p_public_only) {
 	Ref<CryptoKey> crypto_key = load_key(p_key_path, p_public_only);
-	REQUIRE_OR_RETURN(crypto_key.is_valid(), "The key loaded.");
+	REQUIRE_OR_RETURN_VALUE(crypto_key.is_valid(), "The key loaded.", false);
 	bool is_equal = crypto_key->is_public_only() == p_public_only;
 	CHECK(is_equal);
+	return true;
 }
 
-void crypto_key_save_test(const String &p_in_path, const String &p_out_path, bool p_public_only) {
+bool crypto_key_save_test(const String &p_in_path, const String &p_out_path, bool p_public_only) {
 	Ref<CryptoKey> crypto_key = load_key(p_in_path, p_public_only);
-	REQUIRE_OR_RETURN(crypto_key.is_valid(), "The key loaded.");
+	REQUIRE_OR_RETURN_VALUE(crypto_key.is_valid(), "The key loaded.", false);
 	crypto_key->save(p_out_path, p_public_only);
 	bool is_equal = files_equal(p_in_path, p_out_path);
 	CHECK(is_equal);
+	return true;
 }
 
-void crypto_key_save_public_only_test(const String &p_in_priv_path, const String &p_in_pub_path, const String &p_out_path) {
+bool crypto_key_save_public_only_test(const String &p_in_priv_path, const String &p_in_pub_path, const String &p_out_path) {
 	Ref<CryptoKey> crypto_key = load_key(p_in_priv_path, false);
-	REQUIRE_OR_RETURN(crypto_key.is_valid(), "The key loaded.");
+	REQUIRE_OR_RETURN_VALUE(crypto_key.is_valid(), "The key loaded.", false);
 	crypto_key->save(p_out_path, true);
 	bool is_equal = files_equal(p_in_pub_path, p_out_path);
 	CHECK(is_equal);
+	return true;
 }
 
-void crypto_key_generate_save_load(const String &p_out_priv_path, const String &p_out_pub_path) {
+bool crypto_key_generate_save_load(const String &p_out_priv_path, const String &p_out_pub_path) {
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	Ref<CryptoKey> key = c->generate_rsa(1024);
 	CHECK(key->save_to_string() != key->save_to_string(true));
 	Error err = key->save(p_out_priv_path);
-	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(err == OK, "Needed by the rest of the test.", false);
 	err = key->save(p_out_pub_path, true);
-	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(err == OK, "Needed by the rest of the test.", false);
 	Ref<CryptoKey> priv = load_key(p_out_priv_path, false);
 	Ref<CryptoKey> pub = load_key(p_out_pub_path, true);
-	REQUIRE_OR_RETURN(priv.is_valid() && pub.is_valid(), "Both keys loaded.");
+	REQUIRE_OR_RETURN_VALUE(priv.is_valid() && pub.is_valid(), "Both keys loaded.", false);
 	CHECK(pub->save_to_string(true) != priv->save_to_string());
 	CHECK(pub->save_to_string(true) == priv->save_to_string(true));
 	CHECK(pub->save_to_string(true) == key->save_to_string(true));
 	CHECK(key->save_to_string() == priv->save_to_string());
+	return true;
 }
 
-void crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash) {
+bool crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash) {
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	Ref<CryptoKey> key = c->generate_rsa(1024);
 	Vector<uint8_t> signature = c->sign(p_hash_type, p_hash, key);
 	CHECK(signature.size() > 0);
@@ -137,27 +146,30 @@ void crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, cons
 	pub->load_from_string(key->save_to_string(true), true);
 	valid = c->verify(p_hash_type, p_hash, signature, pub);
 	CHECK(valid);
+	return true;
 }
 
-void crypto_sign_verify_test(const String &p_in_priv_path, const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash) {
+bool crypto_sign_verify_test(const String &p_in_priv_path, const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash) {
 	Ref<CryptoKey> priv = load_key(p_in_priv_path, false);
 	Ref<CryptoKey> pub = load_key(p_in_pub_path, true);
-	REQUIRE_OR_RETURN(priv.is_valid() && pub.is_valid(), "Both keys loaded.");
+	REQUIRE_OR_RETURN_VALUE(priv.is_valid() && pub.is_valid(), "Both keys loaded.", false);
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	Vector<uint8_t> signature = c->sign(p_hash_type, p_hash, priv);
 	CHECK(signature.size() > 0);
 	bool valid = c->verify(p_hash_type, p_hash, signature, pub);
 	CHECK(valid);
+	return true;
 }
 
-void crypto_verify_test(const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash, const Vector<uint8_t> &p_signature, bool p_expected) {
+bool crypto_verify_test(const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash, const Vector<uint8_t> &p_signature, bool p_expected) {
 	Ref<CryptoKey> pub = load_key(p_in_pub_path, true);
-	REQUIRE_OR_RETURN(pub.is_valid(), "The key loaded.");
+	REQUIRE_OR_RETURN_VALUE(pub.is_valid(), "The key loaded.", false);
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	bool valid = c->verify(p_hash_type, p_hash, p_signature, pub);
 	CHECK_EQ(valid, p_expected);
+	return true;
 }
 
 bool equals(const PackedByteArray &p_a, const PackedByteArray &p_b) {
@@ -170,24 +182,26 @@ bool equals(const PackedByteArray &p_a, const PackedByteArray &p_b) {
 	return memcmp(p_a.ptr(), p_b.ptr(), p_a.size()) == 0;
 }
 
-void crypto_encrypt_decrypt_test(const String &p_in_priv_path, const String &p_in_pub_path, const Vector<uint8_t> &p_message) {
+bool crypto_encrypt_decrypt_test(const String &p_in_priv_path, const String &p_in_pub_path, const Vector<uint8_t> &p_message) {
 	Ref<CryptoKey> priv = load_key(p_in_priv_path, false);
 	Ref<CryptoKey> pub = load_key(p_in_pub_path, true);
-	REQUIRE_OR_RETURN(priv.is_valid() && pub.is_valid(), "Both keys loaded.");
+	REQUIRE_OR_RETURN_VALUE(priv.is_valid() && pub.is_valid(), "Both keys loaded.", false);
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	Vector<uint8_t> ciphertext = c->encrypt(pub, p_message);
 	Vector<uint8_t> plaintext = c->decrypt(priv, ciphertext);
 	CHECK(equals(plaintext, p_message));
+	return true;
 }
 
-void crypto_decrypt_test(const String &p_in_priv_path, const Vector<uint8_t> &p_ciphertext, const Vector<uint8_t> &p_message, bool p_valid, bool p_try_pub_key) {
+bool crypto_decrypt_test(const String &p_in_priv_path, const Vector<uint8_t> &p_ciphertext, const Vector<uint8_t> &p_message, bool p_valid, bool p_try_pub_key) {
 	Ref<CryptoKey> priv = load_key(p_in_priv_path, p_try_pub_key);
-	REQUIRE_OR_RETURN(priv.is_valid(), "The key loaded.");
+	REQUIRE_OR_RETURN_VALUE(priv.is_valid(), "The key loaded.", false);
 	Ref<Crypto> c(memnew(CryptoMbedTLS));
-	REQUIRE_OR_RETURN(c.is_valid(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN_VALUE(c.is_valid(), "Needed by the rest of the test.", false);
 	Vector<uint8_t> plaintext = c->decrypt(priv, p_ciphertext);
 	CHECK_EQ(equals(plaintext, p_message), p_valid);
+	return true;
 }
 
 void crypto_resource_format_loader_test(const String &p_path, Error p_expected) {

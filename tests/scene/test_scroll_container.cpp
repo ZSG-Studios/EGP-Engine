@@ -374,8 +374,8 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 
 	content_control->add_child(target_control);
 
-	REQUIRE_OR_RETURN(test_container->get_h_scroll() == 0, "Needed by the rest of the test.");
-	REQUIRE_OR_RETURN(test_container->get_v_scroll() == 0, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_h_scroll() == 0, vformat("Expected %s, got %s.", 0, test_container->get_h_scroll()));
+	REQUIRE_OR_RETURN(test_container->get_v_scroll() == 0, vformat("Expected %s, got %s.", 0, test_container->get_v_scroll()));
 
 	SceneTree::get_singleton()->process(0);
 
@@ -384,8 +384,8 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 	test_container->set_v_scroll(initial_scroll.y);
 
 	SceneTree::get_singleton()->process(0);
-	REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
-	REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, vformat("Expected %s, got %s.", initial_scroll.x, test_container->get_h_scroll()));
+	REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, vformat("Expected %s, got %s.", initial_scroll.y, test_container->get_v_scroll()));
 	REQUIRE_OR_RETURN(test_container->get_h_scroll_bar()->is_visible_in_tree(), "Needed by the rest of the test.");
 	REQUIRE_OR_RETURN(test_container->get_v_scroll_bar()->is_visible_in_tree(), "Needed by the rest of the test.");
 	REQUIRE_OR_RETURN(!(test_container->is_following_focus()), "Needed by the rest of the test.");
@@ -429,7 +429,7 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 		SUBCASE(size_cases[size_case_idx]) {
 			Size2 control_size = container_size / 2 + size_case_idx * container_size;
 			target_control->set_size(control_size);
-			REQUIRE_OR_RETURN(target_control->get_size() == control_size, "Needed by the rest of the test.");
+			REQUIRE_OR_RETURN(target_control->get_size() == control_size, vformat("Expected %s, got %s.", control_size, target_control->get_size()));
 			int size_flag = 2 * size_case_idx - 1; // Map 0~1 to -1~1.
 
 			for (int location_case_idx = 0; location_case_idx < 9; location_case_idx++) {
@@ -453,11 +453,11 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 				}
 				SUBCASE(location_cases[location_case_idx]) {
 					target_control->set_position(control_position);
-					REQUIRE_OR_RETURN(target_control->get_position() == control_position, "Needed by the rest of the test.");
+					REQUIRE_OR_RETURN(target_control->get_position() == control_position, vformat("Expected %s, got %s.", control_position, target_control->get_position()));
 
 					SUBCASE("Scrolling when grab focus") {
-						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
-						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
+						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, vformat("Expected %s, got %s.", initial_scroll.x, test_container->get_h_scroll()));
+						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, vformat("Expected %s, got %s.", initial_scroll.y, test_container->get_v_scroll()));
 						REQUIRE_OR_RETURN(!(target_control->has_focus()), "Needed by the rest of the test.");
 						target_control->grab_focus();
 						REQUIRE_OR_RETURN(target_control->has_focus(), "Needed by the rest of the test.");
@@ -466,8 +466,8 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 					}
 
 					SUBCASE("Scrolling when ensure control visible") {
-						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
-						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
+						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, vformat("Expected %s, got %s.", initial_scroll.x, test_container->get_h_scroll()));
+						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, vformat("Expected %s, got %s.", initial_scroll.y, test_container->get_v_scroll()));
 						test_container->ensure_control_visible(target_control);
 						CHECK_EQ(test_container->get_h_scroll(), expected_scroll.x);
 						CHECK_EQ(test_container->get_v_scroll(), expected_scroll.y);
