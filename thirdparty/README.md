@@ -767,30 +767,6 @@ Files extracted from upstream repository:
 - `LICENSE.md`
 
 
-## metal-cpp
-
-- Upstream: https://developer.apple.com/metal/cpp/ (mirrored at https://github.com/apple/metal-cpp)
-- Version: 26.0 (f567ed836e4cbb85788c42115a2682bbe68097ee, 2025)
-- License: Apache 2.0
-
-Update instructions:
-
-- Download latest metal-cpp ZIP from https://developer.apple.com/metal/cpp/
-- Run `update-metal-cpp.sh <path to the downloaded zip>` to extract the relevant files and apply patches.
-
-Files extracted from upstream source:
-
-- `Foundation/`, `Metal/`, `MetalFX/` and `QuartzCore/` folders
-- `LICENSE.txt`
-
-`metal_cpp.cpp` is a Godot file and should be preserved on updates.
-
-Patches:
-
-- `0001-add-missing-apis.patch` ([GH-114484](https://github.com/godotengine/godot/pull/114484))
-- `0002-sharedptr-nil-safe-retain-release.patch` ([GH-123439](https://github.com/godotengine/godot/pull/123439))
-
-
 ## mingw-std-threads
 
 - Upstream: https://github.com/meganz/mingw-std-threads
