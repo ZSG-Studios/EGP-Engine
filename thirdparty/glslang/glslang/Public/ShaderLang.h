@@ -604,8 +604,8 @@ public:
         // An IncludeResult contains the resolved name and content of a source
         // inclusion.
         struct IncludeResult {
-            IncludeResult(const std::string& headerName, const char* const headerData, const size_t headerLength, void* userData) :
-                headerName(headerName), headerData(headerData), headerLength(headerLength), userData(userData) { }
+            IncludeResult(const std::string& headerNameArg, const char* const headerDataArg, const size_t headerLengthArg, void* userDataArg) :
+                headerName(headerNameArg), headerData(headerDataArg), headerLength(headerLengthArg), userData(userDataArg) { }
             // For a successful inclusion, the fully resolved name of the requested
             // include.  For example, in a file system-based includer, full resolution
             // should convert a relative path name into an absolute path name.

@@ -76,19 +76,19 @@ typedef std::map<const TTypeList*, std::map<size_t, const TTypeList*>> TStructRe
 //
 class TParseContextBase : public TParseVersions {
 public:
-    TParseContextBase(TSymbolTable& symbolTable, TIntermediate& interm, bool parsingBuiltins, int version,
-                      EProfile profile, const SpvVersion& spvVersion, EShLanguage language,
-                      TInfoSink& infoSink, bool forwardCompatible, EShMessages messages,
+    TParseContextBase(TSymbolTable& symbolTableArg, TIntermediate& interm, bool parsingBuiltinsArg, int versionArg,
+                      EProfile profileArg, const SpvVersion& spvVersionArg, EShLanguage languageArg,
+                      TInfoSink& infoSinkArg, bool forwardCompatibleArg, EShMessages messagesArg,
                       const TString* entryPoint = nullptr)
-          : TParseVersions(interm, version, profile, spvVersion, language, infoSink, forwardCompatible, messages),
+          : TParseVersions(interm, versionArg, profileArg, spvVersionArg, languageArg, infoSinkArg, forwardCompatibleArg, messagesArg),
             scopeMangler("::"),
-            symbolTable(symbolTable),
+            symbolTable(symbolTableArg),
             statementNestingLevel(0), loopNestingLevel(0), structNestingLevel(0), blockNestingLevel(0), controlFlowNestingLevel(0),
             currentFunctionType(nullptr),
             postEntryPointReturn(false),
             contextPragma(true, false),
             beginInvocationInterlockCount(0), endInvocationInterlockCount(0),
-            parsingBuiltins(parsingBuiltins), scanContext(nullptr), ppContext(nullptr),
+            parsingBuiltins(parsingBuiltinsArg), scanContext(nullptr), ppContext(nullptr),
             limits(resources.limits),
             globalUniformBlock(nullptr),
             globalUniformBinding(TQualifier::layoutBindingEnd),
@@ -96,7 +96,7 @@ public:
             atomicCounterBlockSet(TQualifier::layoutSetEnd)
     {
         // use storage buffer on SPIR-V 1.3 and up
-        if (spvVersion.spv >= EShTargetSpv_1_3)
+        if (spvVersionArg.spv >= EShTargetSpv_1_3)
             intermediate.setUseStorageBuffer();
 
         if (entryPoint != nullptr)
@@ -136,10 +136,10 @@ public:
 
     virtual bool parseShaderStrings(TPpContext&, TInputScanner& input, bool versionWillBeError = false) = 0;
 
-    virtual void notifyVersion(int line, int version, const char* type_string)
+    virtual void notifyVersion(int line, int versionArg, const char* type_string)
     {
         if (versionCallback)
-            versionCallback(line, version, type_string);
+            versionCallback(line, versionArg, type_string);
     }
     virtual void notifyErrorDirective(int line, const char* error_message)
     {

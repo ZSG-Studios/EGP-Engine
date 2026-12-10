@@ -239,8 +239,8 @@ void TIntermediate::checkStageIO(TInfoSink& infoSink, TIntermediate& unit, EShMe
 
     class TIOTraverser : public TLiveTraverser {
     public:
-        TIOTraverser(TIntermediate& i, bool all, TIntermSequence& sequence, TStorageQualifier storage)
-            : TLiveTraverser(i, all, true, false, false), sequence(sequence), storage(storage)
+        TIOTraverser(TIntermediate& i, bool all, TIntermSequence& sequenceArg, TStorageQualifier storageArg)
+            : TLiveTraverser(i, all, true, false, false), sequence(sequenceArg), storage(storageArg)
         {
         }
 
@@ -383,8 +383,8 @@ void TIntermediate::optimizeStageIO(TInfoSink&, TIntermediate& unit)
 
     class TIOTraverser : public TLiveTraverser {
     public:
-        TIOTraverser(TIntermediate& i, bool all, TIntermSequence& sequence, TStorageQualifier storage)
-            : TLiveTraverser(i, all, true, false, false), sequence(sequence), storage(storage)
+        TIOTraverser(TIntermediate& i, bool all, TIntermSequence& sequenceArg, TStorageQualifier storageArg)
+            : TLiveTraverser(i, all, true, false, false), sequence(sequenceArg), storage(storageArg)
         {
         }
 
@@ -753,7 +753,7 @@ static const TString& getNameForIdMap(TIntermSymbol* symbol)
 // on having no bodies for the copy-constructor/operator=.)
 class TBuiltInIdTraverser : public TIntermTraverser {
 public:
-    TBuiltInIdTraverser(TIdMaps& idMaps) : idMaps(idMaps), idShift(0) { }
+    TBuiltInIdTraverser(TIdMaps& idMapsArg) : idMaps(idMapsArg), idShift(0) { }
     // If it's a built in, add it to the map.
     virtual void visitSymbol(TIntermSymbol* symbol)
     {
@@ -779,7 +779,7 @@ protected:
 // on having no bodies for the copy-constructor/operator=.)
 class TUserIdTraverser : public TIntermTraverser {
 public:
-    TUserIdTraverser(TIdMaps& idMaps) : idMaps(idMaps) { }
+    TUserIdTraverser(TIdMaps& idMapsArg) : idMaps(idMapsArg) { }
     // If its a non-built-in global, add it to the map.
     virtual void visitSymbol(TIntermSymbol* symbol)
     {
@@ -814,7 +814,7 @@ void TIntermediate::seedIdMap(TIdMaps& idMaps, long long& idShift)
 // on having no bodies for the copy-constructor/operator=.)
 class TRemapIdTraverser : public TIntermTraverser {
 public:
-    TRemapIdTraverser(const TIdMaps& idMaps, long long idShift) : idMaps(idMaps), idShift(idShift) { }
+    TRemapIdTraverser(const TIdMaps& idMapsArg, long long idShiftArg) : idMaps(idMapsArg), idShift(idShiftArg) { }
     // Do the mapping:
     //  - if the same symbol, adopt the 'this' ID
     //  - otherwise, ensure a unique ID by shifting to a new space
@@ -985,9 +985,9 @@ void TIntermediate::mergeBlockDefinitions(TInfoSink& infoSink, TIntermSymbol* bl
             : newSymbol(newSym), newType(nullptr), unit(nullptr), memberIndexUpdates(nullptr)
         {
         }
-        TMergeBlockTraverser(const TIntermSymbol* newSym, const glslang::TType* unitType, glslang::TIntermediate* unit,
+        TMergeBlockTraverser(const TIntermSymbol* newSym, const glslang::TType* unitType, glslang::TIntermediate* unitArg,
                              const std::map<unsigned int, unsigned int>* memberIdxUpdates)
-            : TIntermTraverser(false, true), newSymbol(newSym), newType(unitType), unit(unit), memberIndexUpdates(memberIdxUpdates)
+            : TIntermTraverser(false, true), newSymbol(newSym), newType(unitType), unit(unitArg), memberIndexUpdates(memberIdxUpdates)
         {
         }
         virtual ~TMergeBlockTraverser() {}

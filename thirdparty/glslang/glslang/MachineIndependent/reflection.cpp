@@ -1197,8 +1197,8 @@ bool TReflection::addStage(EShLanguage stage, const TIntermediate& intermediate)
             if (sequnence->getAsAggregate()->getOp() == glslang::EOpLinkerObjects) {
                 it.updateStageMasks = false;
                 TIntermAggregate* linkerObjects = sequnence->getAsAggregate();
-                for (auto& sequnence : linkerObjects->getSequence()) {
-                    auto pNode = sequnence->getAsSymbolNode();
+                for (auto& linkerObject : linkerObjects->getSequence()) {
+                    auto pNode = linkerObject->getAsSymbolNode();
                     if (pNode != nullptr) {
                         if ((pNode->getQualifier().storage == EvqUniform &&
                             (options & EShReflectionSharedStd140UBO)) ||

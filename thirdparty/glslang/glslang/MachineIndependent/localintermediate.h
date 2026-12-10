@@ -112,7 +112,7 @@ struct TCall {
 
 // A generic 1-D range.
 struct TRange {
-    TRange(int start, int last) : start(start), last(last) { }
+    TRange(int startArg, int lastArg) : start(startArg), last(lastArg) { }
     bool overlap(const TRange& rhs) const
     {
         return last >= rhs.start && start <= rhs.last;
@@ -125,8 +125,8 @@ struct TRange {
 // within the same location range, component range, and index value.  Locations don't alias unless
 // all other dimensions of their range overlap.
 struct TIoRange {
-    TIoRange(TRange location, TRange component, TBasicType basicType, int index, bool centroid, bool smooth, bool flat, bool sample, bool patch)
-        : location(location), component(component), basicType(basicType), index(index), centroid(centroid), smooth(smooth), flat(flat), sample(sample), patch(patch)
+    TIoRange(TRange locationArg, TRange componentArg, TBasicType basicTypeArg, int indexArg, bool centroidArg, bool smoothArg, bool flatArg, bool sampleArg, bool patchArg)
+        : location(locationArg), component(componentArg), basicType(basicTypeArg), index(indexArg), centroid(centroidArg), smooth(smoothArg), flat(flatArg), sample(sampleArg), patch(patchArg)
     {
     }
     bool overlap(const TIoRange& rhs) const
@@ -147,8 +147,8 @@ struct TIoRange {
 // An offset range is a 2-D rectangle; the set of (binding, offset) pairs all lying
 // within the same binding and offset range.
 struct TOffsetRange {
-    TOffsetRange(TRange binding, TRange offset)
-        : binding(binding), offset(offset) { }
+    TOffsetRange(TRange bindingArg, TRange offsetArg)
+        : binding(bindingArg), offset(offsetArg) { }
     bool overlap(const TOffsetRange& rhs) const
     {
         return binding.overlap(rhs.binding) && offset.overlap(rhs.offset);

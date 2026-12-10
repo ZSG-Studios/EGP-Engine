@@ -52,21 +52,21 @@ extern int yyparse(glslang::TParseContext*);
 
 namespace glslang {
 
-TParseContext::TParseContext(TSymbolTable& symbolTable, TIntermediate& interm, bool parsingBuiltins,
-                             int version, EProfile profile, const SpvVersion& spvVersion, EShLanguage language,
-                             TInfoSink& infoSink, bool forwardCompatible, EShMessages messages,
+TParseContext::TParseContext(TSymbolTable& symbolTableArg, TIntermediate& interm, bool parsingBuiltinsArg,
+                             int versionArg, EProfile profileArg, const SpvVersion& spvVersionArg, EShLanguage languageArg,
+                             TInfoSink& infoSinkArg, bool forwardCompatibleArg, EShMessages messagesArg,
                              const TString* entryPoint) :
-            TParseContextBase(symbolTable, interm, parsingBuiltins, version, profile, spvVersion, language,
-                              infoSink, forwardCompatible, messages, entryPoint),
+            TParseContextBase(symbolTableArg, interm, parsingBuiltinsArg, versionArg, profileArg, spvVersionArg, languageArg,
+                              infoSinkArg, forwardCompatibleArg, messagesArg, entryPoint),
             inMain(false),
             blockName(nullptr),
             limits(resources.limits),
             atomicUintOffsets(nullptr), anyIndexLimits(false)
 {
     // decide whether precision qualifiers should be ignored or respected
-    if (isEsProfile() || spvVersion.vulkan > 0) {
+    if (isEsProfile() || spvVersionArg.vulkan > 0) {
         precisionManager.respectPrecisionQualifiers();
-        if (! parsingBuiltins && language == EShLangFragment && !isEsProfile() && spvVersion.vulkan > 0)
+        if (! parsingBuiltinsArg && languageArg == EShLangFragment && !isEsProfile() && spvVersionArg.vulkan > 0)
             precisionManager.warnAboutDefaults();
     }
 
@@ -74,11 +74,11 @@ TParseContext::TParseContext(TSymbolTable& symbolTable, TIntermediate& interm, b
 
     globalUniformDefaults.clear();
     globalUniformDefaults.layoutMatrix = ElmColumnMajor;
-    globalUniformDefaults.layoutPacking = spvVersion.spv != 0 ? ElpStd140 : ElpShared;
+    globalUniformDefaults.layoutPacking = spvVersionArg.spv != 0 ? ElpStd140 : ElpShared;
 
     globalBufferDefaults.clear();
     globalBufferDefaults.layoutMatrix = ElmColumnMajor;
-    globalBufferDefaults.layoutPacking = spvVersion.spv != 0 ? ElpStd430 : ElpShared;
+    globalBufferDefaults.layoutPacking = spvVersionArg.spv != 0 ? ElpStd430 : ElpShared;
 
     globalInputDefaults.clear();
     globalOutputDefaults.clear();
@@ -90,17 +90,17 @@ TParseContext::TParseContext(TSymbolTable& symbolTable, TIntermediate& interm, b
     // "Shaders in the transform
     // feedback capturing mode have an initial global default of
     //     layout(xfb_buffer = 0) out;"
-    if (language == EShLangVertex ||
-        language == EShLangTessControl ||
-        language == EShLangTessEvaluation ||
-        language == EShLangGeometry)
+    if (languageArg == EShLangVertex ||
+        languageArg == EShLangTessControl ||
+        languageArg == EShLangTessEvaluation ||
+        languageArg == EShLangGeometry)
         globalOutputDefaults.layoutXfbBuffer = 0;
 
-    if (language == EShLangGeometry)
+    if (languageArg == EShLangGeometry)
         globalOutputDefaults.layoutStream = 0;
 
     if (entryPoint != nullptr && entryPoint->size() > 0 && *entryPoint != "main")
-        infoSink.info.message(EPrefixError, "Source entry point must be \"main\"");
+        infoSinkArg.info.message(EPrefixError, "Source entry point must be \"main\"");
 }
 
 TParseContext::~TParseContext()
@@ -192,10 +192,10 @@ void TParseContext::setLimits(const TBuiltInResource& r)
 //
 // Returns true for successful acceptance of the shader, false if any errors.
 //
-bool TParseContext::parseShaderStrings(TPpContext& ppContext, TInputScanner& input, bool versionWillBeError)
+bool TParseContext::parseShaderStrings(TPpContext& ppContextArg, TInputScanner& input, bool versionWillBeError)
 {
     currentScanner = &input;
-    ppContext.setInput(input, versionWillBeError);
+    ppContextArg.setInput(input, versionWillBeError);
     yyparse(this);
 
     finish();
@@ -1612,8 +1612,8 @@ void TParseContext::handleCoopMat2FunctionCall(const TSourceLoc& loc, const TFun
                     fnCandidate->getBuiltInOp() == EOpCooperativeMatrixReduceNV ||
                     fnCandidate->getBuiltInOp() == EOpCooperativeMatrixPerElementOpNV) {
                     const TFunction* func = symbolTable.find(param->getAsSymbolNode()->getMangledName())->getAsFunction();
-                    for (int i = 0; i < func->getParamCount(); ++i) {
-                        const TParameter& arg = (*func)[i];
+                    for (int paramIndex = 0; paramIndex < func->getParamCount(); ++paramIndex) {
+                        const TParameter& arg = (*func)[paramIndex];
                         const TQualifier& formalQualifier = arg.type->getQualifier();
                         if (formalQualifier.storage != EvqConstReadOnly) {
                             error(loc, "function parameters must all be qualified 'const in'", param->getAsSymbolNode()->getMangledName().c_str(), "");
@@ -1648,8 +1648,8 @@ void TParseContext::handleCoopMat2FunctionCall(const TSourceLoc& loc, const TFun
                         error(loc, "must have two parameters", param->getAsSymbolNode()->getMangledName().c_str(), "");
                     }
 
-                    for (int i = 0; i < combineOp->getParamCount(); ++i) {
-                        const TParameter& arg = (*combineOp)[i];
+                    for (int paramIndex = 0; paramIndex < combineOp->getParamCount(); ++paramIndex) {
+                        const TParameter& arg = (*combineOp)[paramIndex];
                         if (sequence[1]->getAsTyped()->getType().getBasicType() != arg.type->getBasicType()) {
                             error(loc, "parameter types must match cooperative matrix component type", param->getAsSymbolNode()->getMangledName().c_str(), "");
                         }
@@ -1681,9 +1681,9 @@ void TParseContext::handleCoopMat2FunctionCall(const TSourceLoc& loc, const TFun
                             error(loc, "third parameter must match cooperative matrix component type", param->getAsSymbolNode()->getMangledName().c_str(), "");
                         }
 
-                        for (int i = 3; i < elemOp->getParamCount(); ++i) {
-                            const TParameter& arg = (*elemOp)[i];
-                            if (sequence[i]->getAsTyped()->getType().getBasicType() != arg.type->getBasicType()) {
+                        for (int paramIndex = 3; paramIndex < elemOp->getParamCount(); ++paramIndex) {
+                            const TParameter& arg = (*elemOp)[paramIndex];
+                            if (sequence[paramIndex]->getAsTyped()->getType().getBasicType() != arg.type->getBasicType()) {
                                 error(loc, "parameter types must match or be cooperative matrix component type", param->getAsSymbolNode()->getMangledName().c_str(), "");
                             }
                         }
@@ -5995,17 +5995,17 @@ TSymbol* TParseContext::redeclareBuiltinVariable(const TSourceLoc& loc, const TS
 // Either redeclare the requested block, or give an error message why it can't be done.
 //
 // TODO: functionality: explicitly sizing members of redeclared blocks is not giving them an explicit size
-void TParseContext::redeclareBuiltinBlock(const TSourceLoc& loc, TTypeList& newTypeList, const TString& blockName,
+void TParseContext::redeclareBuiltinBlock(const TSourceLoc& loc, TTypeList& newTypeList, const TString& blockNameArg,
     const TString* instanceName, TArraySizes* arraySizes)
 {
     const char* feature = "built-in block redeclaration";
     profileRequires(loc, EEsProfile, 320, Num_AEP_shader_io_blocks, AEP_shader_io_blocks, feature);
     profileRequires(loc, ~EEsProfile, 410, E_GL_ARB_separate_shader_objects, feature);
 
-    if (blockName != "gl_PerVertex" && blockName != "gl_PerFragment" &&
-        blockName != "gl_MeshPerVertexNV" && blockName != "gl_MeshPerPrimitiveNV" &&
-        blockName != "gl_MeshPerVertexEXT" && blockName != "gl_MeshPerPrimitiveEXT") {
-        error(loc, "cannot redeclare block: ", "block declaration", blockName.c_str());
+    if (blockNameArg != "gl_PerVertex" && blockNameArg != "gl_PerFragment" &&
+        blockNameArg != "gl_MeshPerVertexNV" && blockNameArg != "gl_MeshPerPrimitiveNV" &&
+        blockNameArg != "gl_MeshPerVertexEXT" && blockNameArg != "gl_MeshPerPrimitiveEXT") {
+        error(loc, "cannot redeclare block: ", "block declaration", blockNameArg.c_str());
         return;
     }
 
@@ -6035,7 +6035,7 @@ void TParseContext::redeclareBuiltinBlock(const TSourceLoc& loc, TTypeList& newT
     // Built-in blocks cannot be redeclared more than once, which if happened,
     // we'd be finding the already redeclared one here, rather than the built in.
     if (! builtIn) {
-        error(loc, "can only redeclare a built-in block once, and before any use", blockName.c_str(), "");
+        error(loc, "can only redeclare a built-in block once, and before any use", blockNameArg.c_str(), "");
         return;
     }
 
@@ -6178,10 +6178,10 @@ void TParseContext::redeclareBuiltinBlock(const TSourceLoc& loc, TTypeList& newT
     }
 
     if (numOriginalMembersFound < newTypeList.size())
-        error(loc, "block redeclaration has extra members", blockName.c_str(), "");
+        error(loc, "block redeclaration has extra members", blockNameArg.c_str(), "");
     if (type.isArray() != (arraySizes != nullptr) ||
         (type.isArray() && arraySizes != nullptr && type.getArraySizes()->getNumDims() != arraySizes->getNumDims()))
-        error(loc, "cannot change arrayness of redeclared block", blockName.c_str(), "");
+        error(loc, "cannot change arrayness of redeclared block", blockNameArg.c_str(), "");
     else if (type.isArray()) {
         // At this point, we know both are arrays and both have the same number of dimensions.
 
@@ -6196,7 +6196,7 @@ void TParseContext::redeclareBuiltinBlock(const TSourceLoc& loc, TTypeList& newT
 
         // Now, they must match in all dimensions.
         if (type.isSizedArray() && *type.getArraySizes() != *arraySizes)
-            error(loc, "cannot change array size of redeclared block", blockName.c_str(), "");
+            error(loc, "cannot change array size of redeclared block", blockNameArg.c_str(), "");
     }
 
     symbolTable.insert(*block);
@@ -7011,12 +7011,12 @@ void TParseContext::setLayoutQualifier(const TSourceLoc& loc, TPublicType& publi
         // "offset" can be for either
         //  - uniform offsets
         //  - atomic_uint offsets
-        const char* feature = "offset";
+        const char* offsetFeature = "offset";
         if (spvVersion.spv == 0) {
-            requireProfile(loc, EEsProfile | ECoreProfile | ECompatibilityProfile, feature);
+            requireProfile(loc, EEsProfile | ECoreProfile | ECompatibilityProfile, offsetFeature);
             const char* exts[2] = { E_GL_ARB_enhanced_layouts, E_GL_ARB_shader_atomic_counters };
-            profileRequires(loc, ECoreProfile | ECompatibilityProfile, 420, 2, exts, feature);
-            profileRequires(loc, EEsProfile, 310, nullptr, feature);
+            profileRequires(loc, ECoreProfile | ECompatibilityProfile, 420, 2, exts, offsetFeature);
+            profileRequires(loc, EEsProfile, 310, nullptr, offsetFeature);
         }
         publicType.qualifier.layoutOffset = value;
         publicType.qualifier.explicitOffset = true;
@@ -7024,10 +7024,10 @@ void TParseContext::setLayoutQualifier(const TSourceLoc& loc, TPublicType& publi
             error(loc, "needs a literal integer", "offset", "");
         return;
     } else if (id == "align") {
-        const char* feature = "uniform buffer-member align";
+        const char* alignFeature = "uniform buffer-member align";
         if (spvVersion.spv == 0) {
-            requireProfile(loc, ECoreProfile | ECompatibilityProfile, feature);
-            profileRequires(loc, ECoreProfile | ECompatibilityProfile, 440, E_GL_ARB_enhanced_layouts, feature);
+            requireProfile(loc, ECoreProfile | ECompatibilityProfile, alignFeature);
+            profileRequires(loc, ECoreProfile | ECompatibilityProfile, 440, E_GL_ARB_enhanced_layouts, alignFeature);
         }
         // "The specified alignment must be a power of 2, or a compile-time error results."
         if (! IsPow2(value))
@@ -7101,10 +7101,10 @@ void TParseContext::setLayoutQualifier(const TSourceLoc& loc, TPublicType& publi
         // capturing mode and hence responsible for describing the transform feedback
         // setup."
         intermediate.setXfbMode();
-        const char* feature = "transform feedback qualifier";
-        requireStage(loc, (EShLanguageMask)(EShLangVertexMask | EShLangGeometryMask | EShLangTessControlMask | EShLangTessEvaluationMask), feature);
-        requireProfile(loc, ECoreProfile | ECompatibilityProfile, feature);
-        profileRequires(loc, ECoreProfile | ECompatibilityProfile, 440, E_GL_ARB_enhanced_layouts, feature);
+        const char* xfbFeature = "transform feedback qualifier";
+        requireStage(loc, (EShLanguageMask)(EShLangVertexMask | EShLangGeometryMask | EShLangTessControlMask | EShLangTessEvaluationMask), xfbFeature);
+        requireProfile(loc, ECoreProfile | ECompatibilityProfile, xfbFeature);
+        profileRequires(loc, ECoreProfile | ECompatibilityProfile, 440, E_GL_ARB_enhanced_layouts, xfbFeature);
         if (id == "xfb_buffer") {
             // "It is a compile-time error to specify an *xfb_buffer* that is greater than
             // the implementation-dependent constant gl_MaxTransformFeedbackBuffers."
@@ -8729,16 +8729,16 @@ bool TParseContext::vkRelaxedRemapUniformVariable(const TSourceLoc& loc, TString
 template <typename Function>
 static void ForEachOpaque(const TType& type, const TString& path, Function callback)
 {
-    auto recursion = [&callback](const TType& type, const TString& path, bool skipArray, auto& recursion) -> void {
-        if (!skipArray && type.isArray())
+    auto recursion = [&callback](const TType& currentType, const TString& currentPath, bool skipArray, auto& recurse) -> void {
+        if (!skipArray && currentType.isArray())
         {
-            std::vector<int> indices(type.getArraySizes()->getNumDims());
+            std::vector<int> indices(currentType.getArraySizes()->getNumDims());
             for (int flatIndex = 0;
-                 flatIndex < type.getArraySizes()->getCumulativeSize();
+                 flatIndex < currentType.getArraySizes()->getCumulativeSize();
                  ++flatIndex)
             {
-                TString subscriptPath = path;
-                if (path != "")
+                TString subscriptPath = currentPath;
+                if (currentPath != "")
                 {
                     for (size_t dimIndex = 0; dimIndex < indices.size(); ++dimIndex)
                     {
@@ -8749,12 +8749,12 @@ static void ForEachOpaque(const TType& type, const TString& path, Function callb
                     }
                 }
 
-                recursion(type, subscriptPath, true, recursion);
+                recurse(currentType, subscriptPath, true, recurse);
 
                 for (size_t dimIndex = 0; dimIndex < indices.size(); ++dimIndex)
                 {
                     ++indices[dimIndex];
-                    if (indices[dimIndex] < type.getArraySizes()->getDimSize(static_cast<int>(dimIndex)))
+                    if (indices[dimIndex] < currentType.getArraySizes()->getDimSize(static_cast<int>(dimIndex)))
                         break;
                     else
                         indices[dimIndex] = 0;
@@ -8762,25 +8762,25 @@ static void ForEachOpaque(const TType& type, const TString& path, Function callb
             }
         }
 
-        else if (type.isStruct() && type.containsOpaque())
+        else if (currentType.isStruct() && currentType.containsOpaque())
         {
-            const TTypeList& types = *type.getStruct();
+            const TTypeList& types = *currentType.getStruct();
             for (const TTypeLoc& typeLoc : types)
             {
-                TString nextPath = path;
-                if (path != "")
+                TString nextPath = currentPath;
+                if (currentPath != "")
                 {
                     nextPath.append(".");
                     nextPath.append(typeLoc.type->getFieldName());
                 }
 
-                recursion(*(typeLoc.type), nextPath, false, recursion);
+                recurse(*(typeLoc.type), nextPath, false, recurse);
             }
         }
 
-        else if (type.isOpaque())
+        else if (currentType.isOpaque())
         {
-            callback(type, path);
+            callback(currentType, currentPath);
         }
     };
 
@@ -8794,25 +8794,25 @@ void TParseContext::vkRelaxedRemapUniformMembers(const TSourceLoc& loc, const TP
         return;
 
     ForEachOpaque(type, identifier,
-                  [&publicType, &loc, this](const TType& type, const TString& path) {
+                  [&publicType, &loc, this](const TType& opaqueType, const TString& path) {
                       TArraySizes arraySizes = {};
-                      if (type.getArraySizes()) arraySizes = *type.getArraySizes();
+                      if (opaqueType.getArraySizes()) arraySizes = *opaqueType.getArraySizes();
                       TTypeParameters typeParameters = {};
-                      if (type.getTypeParameters()) typeParameters = *type.getTypeParameters();
+                      if (opaqueType.getTypeParameters()) typeParameters = *opaqueType.getTypeParameters();
 
                       TPublicType memberType{};
-                      memberType.basicType = type.getBasicType();
-                      memberType.sampler = type.getSampler();
-                      memberType.qualifier = type.getQualifier();
-                      memberType.vectorSize = type.getVectorSize();
-                      memberType.matrixCols = type.getMatrixCols();
-                      memberType.matrixRows = type.getMatrixRows();
-                      memberType.coopmatNV = type.isCoopMatNV();
-                      memberType.coopmatKHR = type.isCoopMatKHR();
+                      memberType.basicType = opaqueType.getBasicType();
+                      memberType.sampler = opaqueType.getSampler();
+                      memberType.qualifier = opaqueType.getQualifier();
+                      memberType.vectorSize = opaqueType.getVectorSize();
+                      memberType.matrixCols = opaqueType.getMatrixCols();
+                      memberType.matrixRows = opaqueType.getMatrixRows();
+                      memberType.coopmatNV = opaqueType.isCoopMatNV();
+                      memberType.coopmatKHR = opaqueType.isCoopMatKHR();
                       memberType.arraySizes = nullptr;
                       memberType.userDef = nullptr;
                       memberType.loc = loc;
-                      memberType.typeParameters = (type.getTypeParameters() ? &typeParameters : nullptr);
+                      memberType.typeParameters = (opaqueType.getTypeParameters() ? &typeParameters : nullptr);
                       memberType.spirvType = nullptr;
 
                       memberType.qualifier.storage = publicType.qualifier.storage;
@@ -9737,9 +9737,9 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
     case EOpConstructUVec2:
         if (node->getType().getBasicType() == EbtReference) {
             requireExtensions(loc, 1, &E_GL_EXT_buffer_reference_uvec2, "reference conversion to uvec2");
-            TIntermTyped* newNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvPtrToUvec2, true, node,
+            TIntermTyped* convertedNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvPtrToUvec2, true, node,
                 type);
-            return newNode;
+            return convertedNode;
         } else if (node->getType().getBasicType() == EbtSampler) {
             requireExtensions(loc, 1, &E_GL_ARB_bindless_texture, "sampler conversion to uvec2");
             // force the basic type of the constructor param to uvec2, otherwise spv builder will
@@ -9747,9 +9747,9 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
             TIntermTyped* newSrcNode = intermediate.createConversion(EbtUint, node);
             newSrcNode->getAsTyped()->getWritableType().setVectorSize(2);
 
-            TIntermTyped* newNode =
+            TIntermTyped* convertedNode =
                 intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConstructUVec2, false, newSrcNode, type);
-            return newNode;
+            return convertedNode;
         }
         [[fallthrough]];
     case EOpConstructUVec3:
@@ -9769,9 +9769,9 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
             node->getType().getVectorSize() == 2) {
             requireExtensions(loc, 1, &E_GL_ARB_bindless_texture, "ivec2/uvec2 convert to texture handle");
             // No matter ivec2 or uvec2, Set EOpPackUint2x32 just to generate an opBitcast op code
-            TIntermTyped* newNode =
+            TIntermTyped* convertedNode =
                 intermediate.addBuiltInFunctionCall(node->getLoc(), EOpPackUint2x32, true, node, type);
-            return newNode;
+            return convertedNode;
         }
         [[fallthrough]];
     case EOpConstructDVec2:
@@ -9949,8 +9949,8 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
 
     case EOpConstructUint64:
         if (type.isScalar() && node->getType().isReference()) {
-            TIntermTyped* newNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvPtrToUint64, true, node, type);
-            return newNode;
+            TIntermTyped* convertedNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvPtrToUint64, true, node, type);
+            return convertedNode;
         }
         [[fallthrough]];
     case EOpConstructU64Vec2:
@@ -9971,16 +9971,16 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
             return newNode;
         // construct reference from uint64
         } else if (node->getType().isScalar() && node->getType().getBasicType() == EbtUint64) {
-            TIntermTyped* newNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvUint64ToPtr, true, node,
+            TIntermTyped* convertedNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvUint64ToPtr, true, node,
                 type);
-            return newNode;
+            return convertedNode;
         // construct reference from uvec2
         } else if (node->getType().isVector() && node->getType().getBasicType() == EbtUint &&
                    node->getVectorSize() == 2) {
             requireExtensions(loc, 1, &E_GL_EXT_buffer_reference_uvec2, "uvec2 conversion to reference");
-            TIntermTyped* newNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvUvec2ToPtr, true, node,
+            TIntermTyped* convertedNode = intermediate.addBuiltInFunctionCall(node->getLoc(), EOpConvUvec2ToPtr, true, node,
                 type);
-            return newNode;
+            return convertedNode;
         } else {
             return nullptr;
         }
@@ -10022,12 +10022,12 @@ TIntermTyped* TParseContext::constructBuiltIn(const TType& type, TOperator op, T
                    type.getBasicType() == node->getType().getBasicType()) {
             node = intermediate.setAggregateOperator(node, op, type, node->getLoc());
         } else {
-            TOperator op = EOpConvNumeric;
+            TOperator convertOp = EOpConvNumeric;
 
-            node = intermediate.addUnaryNode(op, node, node->getLoc(), type);
+            node = intermediate.addUnaryNode(convertOp, node, node->getLoc(), type);
             // If it's a (non-specialization) constant, it must be folded.
             if (node->getAsUnaryNode()->getOperand()->getAsConstantUnion())
-                return node->getAsUnaryNode()->getOperand()->getAsConstantUnion()->fold(op, node->getType());
+                return node->getAsUnaryNode()->getOperand()->getAsConstantUnion()->fold(convertOp, node->getType());
         }
 
         return node;

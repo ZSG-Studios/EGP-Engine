@@ -158,10 +158,10 @@ protected:
 //
 class TVariable : public TSymbol {
 public:
-    TVariable(const TString *name, const TType& t, bool uT = false )
-        : TVariable(name, name, t, uT) {}
-    TVariable(const TString *name, const TString *mangledName, const TType& t, bool uT = false )
-        : TSymbol(name, mangledName),
+    TVariable(const TString *nameArg, const TType& t, bool uT = false )
+        : TVariable(nameArg, nameArg, t, uT) {}
+    TVariable(const TString *nameArg, const TString *mangledNameArg, const TType& t, bool uT = false )
+        : TSymbol(nameArg, mangledNameArg),
           userType(uT),
           constSubtree(nullptr),
           memberExtensions(nullptr),
@@ -256,9 +256,9 @@ public:
         TSymbol(nullptr),
         op(o),
         defined(false), prototyped(false), implicitThis(false), illegalImplicitThis(false), variadic(false), defaultParamCount(0) { }
-    TFunction(const TString *name, const TType& retType, TOperator tOp = EOpNull) :
-        TSymbol(name),
-        mangledName(*name + '('),
+    TFunction(const TString *nameArg, const TType& retType, TOperator tOp = EOpNull) :
+        TSymbol(nameArg),
+        mangledName(*nameArg + '('),
         op(tOp),
         defined(false), prototyped(false), implicitThis(false), illegalImplicitThis(false), variadic(false), defaultParamCount(0),
         linkType(ELinkNone)
@@ -288,9 +288,9 @@ public:
 
     // Install 'this' as the first parameter.
     // 'this' is reflected in the list of parameters, but not the mangled name.
-    virtual void addThisParameter(TType& type, const char* name)
+    virtual void addThisParameter(TType& type, const char* nameArg)
     {
-        TParameter p = { NewPoolTString(name), new TType, nullptr };
+        TParameter p = { NewPoolTString(nameArg), new TType, nullptr };
         p.type->shallowCopy(type);
         parameters.insert(parameters.begin(), p);
     }

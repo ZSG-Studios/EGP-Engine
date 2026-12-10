@@ -488,13 +488,13 @@ const TFunction* TParseContextBase::selectFunction(
     };
 
     const auto enabled = [this](const TFunction& candidate) -> bool {
-        bool enabled = candidate.getNumExtensions() == 0;
+        bool isEnabled = candidate.getNumExtensions() == 0;
         for (int i = 0; i < candidate.getNumExtensions(); ++i) {
             TExtensionBehavior behavior = getExtensionBehavior(candidate.getExtensions()[i]);
             if (behavior == EBhEnable || behavior == EBhRequire)
-                enabled = true;
+                isEnabled = true;
         }
-        return enabled;
+        return isEnabled;
     };
 
     const TFunction* incumbent = viableCandidates.front();

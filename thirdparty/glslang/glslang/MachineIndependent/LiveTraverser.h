@@ -58,10 +58,10 @@ namespace glslang {
 
 class TLiveTraverser : public TIntermTraverser {
 public:
-    TLiveTraverser(const TIntermediate& i, bool traverseAll = false,
-                   bool preVisit = true, bool inVisit = false, bool postVisit = false, bool includeDeclSymbol = false) :
-        TIntermTraverser(preVisit, inVisit, postVisit, false, includeDeclSymbol),
-        intermediate(i), traverseAll(traverseAll)
+    TLiveTraverser(const TIntermediate& i, bool traverseAllArg = false,
+                   bool preVisitArg = true, bool inVisitArg = false, bool postVisitArg = false, bool includeDeclSymbolArg = false) :
+        TIntermTraverser(preVisitArg, inVisitArg, postVisitArg, false, includeDeclSymbolArg),
+        intermediate(i), traverseAll(traverseAllArg)
     { }
 
     //

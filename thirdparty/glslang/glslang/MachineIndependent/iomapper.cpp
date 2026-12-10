@@ -165,11 +165,11 @@ typedef std::vector<TVarLivePair> TVarLiveVector;
 
 class TVarGatherTraverser : public TLiveTraverser {
 public:
-    TVarGatherTraverser(const TIntermediate& i, bool traverseDeadCode, TVarLiveMap& inList, TVarLiveMap& outList, TVarLiveMap& uniformList)
+    TVarGatherTraverser(const TIntermediate& i, bool traverseDeadCode, TVarLiveMap& inList, TVarLiveMap& outList, TVarLiveMap& uniformListArg)
       : TLiveTraverser(i, traverseDeadCode, true, true, false, false)
       , inputList(inList)
       , outputList(outList)
-      , uniformList(uniformList)
+      , uniformList(uniformListArg)
     {
     }
 
@@ -208,11 +208,11 @@ private:
 class TVarSetTraverser : public TLiveTraverser
 {
 public:
-    TVarSetTraverser(const TIntermediate& i, const TVarLiveMap& inList, const TVarLiveMap& outList, const TVarLiveMap& uniformList)
+    TVarSetTraverser(const TIntermediate& i, const TVarLiveMap& inList, const TVarLiveMap& outList, const TVarLiveMap& uniformListArg)
       : TLiveTraverser(i, true, true, true, false, true)
       , inputList(inList)
       , outputList(outList)
-      , uniformList(uniformList)
+      , uniformList(uniformListArg)
     {
     }
 
@@ -420,12 +420,12 @@ private:
 struct TSymbolValidater
 {
     TSymbolValidater(TIoMapResolver& r, TInfoSink& i, TVarLiveMap* in[EShLangCount], TVarLiveMap* out[EShLangCount],
-                     TVarLiveMap* uniform[EShLangCount], bool& hadError, EProfile profile, int version)
+                     TVarLiveMap* uniform[EShLangCount], bool& hadErrorArg, EProfile profileArg, int versionArg)
         : resolver(r)
         , infoSink(i)
-        , hadError(hadError)
-        , profile(profile)
-        , version(version)
+        , hadError(hadErrorArg)
+        , profile(profileArg)
+        , version(versionArg)
     {
         memcpy(inVarMaps, in, EShLangCount * (sizeof(TVarLiveMap*)));
         memcpy(outVarMaps, out, EShLangCount * (sizeof(TVarLiveMap*)));
@@ -436,9 +436,9 @@ struct TSymbolValidater
         std::vector<TString> usedUniformName;
         usedUniformLocation.clear();
         usedUniformName.clear();
-        for (int i = 0; i < EShLangCount; i++) {
-            if (uniformVarMap[i]) {
-                for (auto uniformVar : *uniformVarMap[i])
+        for (int stageIdx = 0; stageIdx < EShLangCount; stageIdx++) {
+            if (uniformVarMap[stageIdx]) {
+                for (auto uniformVar : *uniformVarMap[stageIdx])
                 {
                     TIntermSymbol* pSymbol = uniformVar.second.symbol;
                     TQualifier qualifier = uniformVar.second.symbol->getQualifier();
@@ -469,13 +469,13 @@ struct TSymbolValidater
                             if (diffLocation == true) {
                                 TString err = ("Uniform location should be equal for same uniforms: " +std::to_string(overlapLocation)).c_str();
                                 infoSink.info.message(EPrefixInternalError, err.c_str());
-                                hadError = true;
+                                hadErrorArg = true;
                                 break;
                             }
                             else {
                                 TString err = ("Uniform location overlaps across stages: " + std::to_string(overlapLocation)).c_str();
                                 infoSink.info.message(EPrefixInternalError, err.c_str());
-                                hadError = true;
+                                hadErrorArg = true;
                                 break;
                             }
                         }
@@ -493,7 +493,7 @@ struct TSymbolValidater
                                 {
                                     TString err = "Invalid block member name: " + memberName;
                                     infoSink.info.message(EPrefixInternalError, err.c_str());
-                                    hadError = true;
+                                    hadErrorArg = true;
                                     break;
                                 }
                             }
@@ -503,7 +503,7 @@ struct TSymbolValidater
                             }
                         }
                     }
-                    if (hadError)
+                    if (hadErrorArg)
                         break;
                 }
             }
@@ -617,17 +617,17 @@ struct TSymbolValidater
                         if (type1.getBasicType() == EbtBlock &&
                             type1.isStruct() && !type2.isStruct()) {
                             // Iterate through block members tracking layout
-                            glslang::TString name;
-                            type1.getStruct()->begin()->type->appendMangledName(name);
-                            if (name == mangleName2
+                            glslang::TString memberMangledName;
+                            type1.getStruct()->begin()->type->appendMangledName(memberMangledName);
+                            if (memberMangledName == mangleName2
                                 && type1.getQualifier().layoutLocation == type2.getQualifier().layoutLocation) return;
                         }
                         if (type2.getBasicType() == EbtBlock &&
                             type2.isStruct() && !type1.isStruct()) {
                             // Iterate through block members tracking layout
-                            glslang::TString name;
-                            type2.getStruct()->begin()->type->appendMangledName(name);
-                            if (name == mangleName1
+                            glslang::TString memberMangledName;
+                            type2.getStruct()->begin()->type->appendMangledName(memberMangledName);
+                            if (memberMangledName == mangleName1
                                 && type1.getQualifier().layoutLocation == type2.getQualifier().layoutLocation) return;
                         }
                         TString err = "Invalid In/Out variable type : " + entKey.first;

@@ -720,8 +720,8 @@ public:
     void endSwitch(std::vector<Block*>& segmentBB);
 
     struct LoopBlocks {
-        LoopBlocks(Block& head, Block& body, Block& merge, Block& continue_target) :
-            head(head), body(body), merge(merge), continue_target(continue_target) { }
+        LoopBlocks(Block& headArg, Block& bodyArg, Block& mergeArg, Block& continue_targetArg) :
+            head(headArg), body(bodyArg), merge(mergeArg), continue_target(continue_targetArg) { }
         Block &head, &body, &merge, &continue_target;
     private:
         LoopBlocks();

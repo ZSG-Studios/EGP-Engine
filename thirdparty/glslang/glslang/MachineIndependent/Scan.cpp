@@ -830,15 +830,15 @@ int TScanContext::tokenize(TPpContext* pp, TParserToken& token)
 {
     do {
         parserToken = &token;
-        TPpToken ppToken;
-        int token = pp->tokenize(ppToken);
-        if (token == EndOfInput)
+        TPpToken scannedPpToken;
+        int tokenCode = pp->tokenize(scannedPpToken);
+        if (tokenCode == EndOfInput)
             return 0;
 
-        tokenText = ppToken.name;
-        loc = ppToken.loc;
+        tokenText = scannedPpToken.name;
+        loc = scannedPpToken.loc;
         parserToken->sType.lex.loc = loc;
-        switch (token) {
+        switch (tokenCode) {
         case ';':  afterType = false; afterBuffer = false; inDeclaratorList = false; afterDeclarator = false; angleBracketDepth = 0; squareBracketDepth = 0; parenDepth = 0; return SEMICOLON;
         case ',':
             // If we just processed a declarator (identifier after a type), this comma
@@ -909,27 +909,27 @@ int TScanContext::tokenize(TPpContext* pp, TParserToken& token)
             break;
 
         case PpAtomConstString:        parserToken->sType.lex.string = NewPoolTString(tokenText);     return STRING_LITERAL;
-        case PpAtomConstInt:           parserToken->sType.lex.i    = ppToken.ival;       return INTCONSTANT;
-        case PpAtomConstUint:          parserToken->sType.lex.i    = ppToken.ival;       return UINTCONSTANT;
-        case PpAtomConstFloat:         parserToken->sType.lex.d    = ppToken.dval;       return FLOATCONSTANT;
-        case PpAtomConstInt16:         parserToken->sType.lex.i    = ppToken.ival;       return INT16CONSTANT;
-        case PpAtomConstUint16:        parserToken->sType.lex.i    = ppToken.ival;       return UINT16CONSTANT;
-        case PpAtomConstInt64:         parserToken->sType.lex.i64  = ppToken.i64val;     return INT64CONSTANT;
-        case PpAtomConstUint64:        parserToken->sType.lex.i64  = ppToken.i64val;     return UINT64CONSTANT;
-        case PpAtomConstDouble:        parserToken->sType.lex.d    = ppToken.dval;       return DOUBLECONSTANT;
-        case PpAtomConstFloat16:       parserToken->sType.lex.d    = ppToken.dval;       return FLOAT16CONSTANT;
+        case PpAtomConstInt:           parserToken->sType.lex.i    = scannedPpToken.ival;       return INTCONSTANT;
+        case PpAtomConstUint:          parserToken->sType.lex.i    = scannedPpToken.ival;       return UINTCONSTANT;
+        case PpAtomConstFloat:         parserToken->sType.lex.d    = scannedPpToken.dval;       return FLOATCONSTANT;
+        case PpAtomConstInt16:         parserToken->sType.lex.i    = scannedPpToken.ival;       return INT16CONSTANT;
+        case PpAtomConstUint16:        parserToken->sType.lex.i    = scannedPpToken.ival;       return UINT16CONSTANT;
+        case PpAtomConstInt64:         parserToken->sType.lex.i64  = scannedPpToken.i64val;     return INT64CONSTANT;
+        case PpAtomConstUint64:        parserToken->sType.lex.i64  = scannedPpToken.i64val;     return UINT64CONSTANT;
+        case PpAtomConstDouble:        parserToken->sType.lex.d    = scannedPpToken.dval;       return DOUBLECONSTANT;
+        case PpAtomConstFloat16:       parserToken->sType.lex.d    = scannedPpToken.dval;       return FLOAT16CONSTANT;
         case PpAtomIdentifier:
         {
-            int token = tokenizeIdentifier();
+            int identifierToken = tokenizeIdentifier();
             field = false;
-            return token;
+            return identifierToken;
         }
 
         case EndOfInput:               return 0;
 
         default:
             char buf[2];
-            buf[0] = (char)token;
+            buf[0] = (char)tokenCode;
             buf[1] = 0;
             parseContext.error(loc, "unexpected token", buf, "");
             break;

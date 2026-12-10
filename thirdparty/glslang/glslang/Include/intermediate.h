@@ -1138,7 +1138,7 @@ struct TIntermNodePair {
 //
 class TIntermVariableDecl : public TIntermNode {
 public:
-    TIntermVariableDecl(TIntermSymbol* declSymbol, TIntermNode* initNode) : declSymbol(declSymbol), initNode(initNode)
+    TIntermVariableDecl(TIntermSymbol* declSymbolArg, TIntermNode* initNodeArg) : declSymbol(declSymbolArg), initNode(initNodeArg)
     {
     }
     TIntermVariableDecl(const TIntermVariableDecl&) = delete;
@@ -1713,7 +1713,7 @@ public:
     void setSpirvInstruction(const TSpirvInstruction& inst) { spirvInst = inst; }
     const TSpirvInstruction& getSpirvInstruction() const { return spirvInst; }
 
-    void setEndLoc(TSourceLoc loc) { endLoc = loc; }
+    void setEndLoc(TSourceLoc locArg) { endLoc = locArg; }
     TSourceLoc getEndLoc() const { return endLoc; }
 
     void setLinkType(TLinkType l) { linkType = l; }
@@ -1745,8 +1745,8 @@ public:
         TIntermTyped(EbtVoid), condition(cond), trueBlock(trueB), falseBlock(falseB),
         shortCircuit(true),
         flatten(false), dontFlatten(false) {}
-    TIntermSelection(TIntermTyped* cond, TIntermNode* trueB, TIntermNode* falseB, const TType& type) :
-        TIntermTyped(type), condition(cond), trueBlock(trueB), falseBlock(falseB),
+    TIntermSelection(TIntermTyped* cond, TIntermNode* trueB, TIntermNode* falseB, const TType& typeArg) :
+        TIntermTyped(typeArg), condition(cond), trueBlock(trueB), falseBlock(falseB),
         shortCircuit(true),
         flatten(false), dontFlatten(false) {}
     virtual void traverse(TIntermTraverser*);
@@ -1835,12 +1835,12 @@ enum TVisit
 class TIntermTraverser {
 public:
     POOL_ALLOCATOR_NEW_DELETE(glslang::GetThreadPoolAllocator())
-    TIntermTraverser(bool preVisit = true, bool inVisit = false, bool postVisit = false, bool rightToLeft = false, bool includeDeclSymbol = false) :
-            preVisit(preVisit),
-            inVisit(inVisit),
-            postVisit(postVisit),
-            rightToLeft(rightToLeft),
-            includeDeclSymbol(includeDeclSymbol),
+    TIntermTraverser(bool preVisitArg = true, bool inVisitArg = false, bool postVisitArg = false, bool rightToLeftArg = false, bool includeDeclSymbolArg = false) :
+            preVisit(preVisitArg),
+            inVisit(inVisitArg),
+            postVisit(postVisitArg),
+            rightToLeft(rightToLeftArg),
+            includeDeclSymbol(includeDeclSymbolArg),
             depth(0),
             maxDepth(0) { }
     virtual ~TIntermTraverser() { }

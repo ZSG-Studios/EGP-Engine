@@ -1018,8 +1018,8 @@ bool ProcessDeferred(
 class SourceLineSynchronizer {
 public:
     SourceLineSynchronizer(const std::function<int()>& lastSourceIndex,
-                           std::string* output)
-      : getLastSourceIndex(lastSourceIndex), output(output), lastSource(-1), lastLine(0) {}
+                           std::string* outputArg)
+      : getLastSourceIndex(lastSourceIndex), output(outputArg), lastSource(-1), lastLine(0) {}
 //    SourceLineSynchronizer(const SourceLineSynchronizer&) = delete;
 //    SourceLineSynchronizer& operator=(const SourceLineSynchronizer&) = delete;
 
@@ -2222,10 +2222,10 @@ const TObjectReflection& TProgram::getAtomicCounter(int index) const  { return r
 void TProgram::dumpReflection() { if (reflection != nullptr) reflection->dump(); }
 
 TIoMapResolver* TProgram::getGlslIoResolver(EShLanguage stage) {
-    auto *intermediate = getIntermediate(stage);
-    if (!intermediate)
+    auto *stageIntermediate = getIntermediate(stage);
+    if (!stageIntermediate)
         return NULL;
-    return static_cast<TIoMapResolver*>(new TDefaultGlslIoResolver(*intermediate));
+    return static_cast<TIoMapResolver*>(new TDefaultGlslIoResolver(*stageIntermediate));
 }
 //
 // I/O mapping implementation.

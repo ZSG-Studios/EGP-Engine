@@ -76,8 +76,8 @@ namespace glslang {
 
 class TAllocation {
 public:
-    TAllocation(size_t size, unsigned char* mem, TAllocation* prev = nullptr) :
-        size(size), mem(mem), prevAlloc(prev) {
+    TAllocation(size_t sizeArg, unsigned char* memArg, TAllocation* prev = nullptr) :
+        size(sizeArg), mem(memArg), prevAlloc(prev) {
         // Allocations are bracketed:
         //    [allocationHeader][initialGuardBlock][userData][finalGuardBlock]
         // This would be cleaner with if (guardBlockSize)..., but that
@@ -85,7 +85,7 @@ public:
         // even with the if() protecting them.
 #       ifdef GUARD_BLOCKS
             memset(preGuard(),  guardBlockBeginVal, guardBlockSize);
-            memset(data(),      userDataFill,       size);
+            memset(data(),      userDataFill,       sizeArg);
             memset(postGuard(), guardBlockEndVal,   guardBlockSize);
 #       endif
     }
@@ -195,11 +195,11 @@ protected:
     friend struct tHeader;
 
     struct tHeader {
-        tHeader(tHeader* nextPage, size_t pageCount) :
+        tHeader(tHeader* nextPageArg, size_t pageCountArg) :
 #ifdef GUARD_BLOCKS
         lastAllocation(nullptr),
 #endif
-        nextPage(nextPage), pageCount(pageCount) { }
+        nextPage(nextPageArg), pageCount(pageCountArg) { }
 
         ~tHeader() {
 #ifdef GUARD_BLOCKS

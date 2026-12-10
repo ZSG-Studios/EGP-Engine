@@ -54,16 +54,16 @@ namespace glslang {
 //
 class TParseVersions {
 public:
-    TParseVersions(TIntermediate& interm, int version, EProfile profile,
-                   const SpvVersion& spvVersion, EShLanguage language, TInfoSink& infoSink,
-                   bool forwardCompatible, EShMessages messages)
+    TParseVersions(TIntermediate& interm, int versionArg, EProfile profileArg,
+                   const SpvVersion& spvVersionArg, EShLanguage languageArg, TInfoSink& infoSinkArg,
+                   bool forwardCompatibleArg, EShMessages messagesArg)
         :
-        forwardCompatible(forwardCompatible),
-        profile(profile),
-        infoSink(infoSink), version(version), 
-        language(language),
-        spvVersion(spvVersion), 
-        intermediate(interm), messages(messages), numErrors(0), currentScanner(nullptr) { }
+        forwardCompatible(forwardCompatibleArg),
+        profile(profileArg),
+        infoSink(infoSinkArg), version(versionArg), 
+        language(languageArg),
+        spvVersion(spvVersionArg), 
+        intermediate(interm), messages(messagesArg), numErrors(0), currentScanner(nullptr) { }
     virtual ~TParseVersions() { }
     void requireStage(const TSourceLoc&, EShLanguageMask, const char* featureDesc);
     void requireStage(const TSourceLoc&, EShLanguage, const char* featureDesc);

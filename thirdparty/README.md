@@ -391,6 +391,7 @@ Patches:
 - `0001-apple-disable-absolute-paths.patch` ([GH-92010](https://github.com/godotengine/godot/pull/92010))
 - `0002-apple-m1-msaa-fix.patch` ([GH-116225](https://github.com/godotengine/godot/pull/116225))
 - `0003-preprocessor-token-name-memcpy.patch` ([GH-123319](https://github.com/godotengine/godot/pull/123319))
+- `0004-warning-set-shadowing.patch` (EGP: GCC warning set, see the commit)
 
 
 ## graphite

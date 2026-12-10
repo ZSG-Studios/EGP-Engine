@@ -98,8 +98,8 @@ struct IdImmediate {
 
 class Instruction {
 public:
-    Instruction(Id resultId, Id typeId, Op opCode) : resultId(resultId), typeId(typeId), opCode(opCode), block(nullptr) { }
-    explicit Instruction(Op opCode) : resultId(NoResult), typeId(NoType), opCode(opCode), block(nullptr) { }
+    Instruction(Id resultIdArg, Id typeIdArg, Op opCodeArg) : resultId(resultIdArg), typeId(typeIdArg), opCode(opCodeArg), block(nullptr) { }
+    explicit Instruction(Op opCodeArg) : resultId(NoResult), typeId(NoType), opCode(opCodeArg), block(nullptr) { }
     virtual ~Instruction() {}
     void reserveOperands(size_t count) {
         operands.reserve(count);
@@ -601,8 +601,8 @@ protected:
 // Add both
 // - the OpFunction instruction
 // - all the OpFunctionParameter instructions
-__inline Function::Function(Id id, Id resultType, Id functionType, Id firstParamId, LinkageType linkage, const std::string& name, Module& parent)
-    : parent(parent), lineInstruction(nullptr),
+__inline Function::Function(Id id, Id resultType, Id functionType, Id firstParamId, LinkageType linkage, const std::string& name, Module& parentArg)
+    : parent(parentArg), lineInstruction(nullptr),
       functionInstruction(id, resultType, Op::OpFunction), implicitThis(false),
       reducedPrecisionReturn(false),
       linkType(linkage)
@@ -611,15 +611,15 @@ __inline Function::Function(Id id, Id resultType, Id functionType, Id firstParam
     functionInstruction.reserveOperands(2);
     functionInstruction.addImmediateOperand(FunctionControlMask::MaskNone);
     functionInstruction.addIdOperand(functionType);
-    parent.mapInstruction(&functionInstruction);
-    parent.addFunction(this);
+    parentArg.mapInstruction(&functionInstruction);
+    parentArg.addFunction(this);
 
     // OpFunctionParameter
-    Instruction* typeInst = parent.getInstruction(functionType);
+    Instruction* typeInst = parentArg.getInstruction(functionType);
     int numParams = typeInst->getNumOperands() - 1;
     for (int p = 0; p < numParams; ++p) {
         Instruction* param = new Instruction(firstParamId + p, typeInst->getIdOperand(p + 1), Op::OpFunctionParameter);
-        parent.mapInstruction(param);
+        parentArg.mapInstruction(param);
         parameterInstructions.push_back(param);
     }
 
@@ -636,11 +636,11 @@ __inline void Function::addLocalVariable(std::unique_ptr<Instruction> inst)
     parent.mapInstruction(raw_instruction);
 }
 
-__inline Block::Block(Id id, Function& parent) : parent(parent), unreachable(false)
+__inline Block::Block(Id id, Function& parentArg) : parent(parentArg), unreachable(false)
 {
     instructions.push_back(std::unique_ptr<Instruction>(new Instruction(id, NoType, Op::OpLabel)));
     instructions.back()->setBlock(this);
-    parent.getParent().mapInstruction(instructions.back().get());
+    parentArg.getParent().mapInstruction(instructions.back().get());
 }
 
 __inline void Block::addInstruction(std::unique_ptr<Instruction> inst)

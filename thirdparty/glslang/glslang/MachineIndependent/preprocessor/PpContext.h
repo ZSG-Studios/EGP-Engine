@@ -260,8 +260,8 @@ public:
         // of a TPpToken, plus its atom.
         class Token {
         public:
-            Token(int atom, const TPpToken& ppToken) : 
-                atom(atom),
+            Token(int atomArg, const TPpToken& ppToken) :
+                atom(atomArg),
                 space(ppToken.space),
                 i64val(ppToken.i64val),
                 name(ppToken.name) { }
@@ -408,7 +408,7 @@ protected:
 
     class tMacroInput : public tInput {
     public:
-        tMacroInput(TPpContext* pp) : tInput(pp), prepaste(false), postpaste(false) { }
+        tMacroInput(TPpContext* ppArg) : tInput(ppArg), prepaste(false), postpaste(false) { }
         virtual ~tMacroInput()
         {
             for (size_t i = 0; i < args.size(); ++i)
@@ -436,7 +436,7 @@ protected:
 
     class tMarkerInput : public tInput {
     public:
-        tMarkerInput(TPpContext* pp) : tInput(pp) { }
+        tMarkerInput(TPpContext* ppArg) : tInput(ppArg) { }
         virtual int scan(TPpToken*) override
         {
             if (done)
@@ -452,7 +452,7 @@ protected:
 
     class tStringifyLevelInput : public tInput {
         int what;
-        tStringifyLevelInput(TPpContext* pp) : tInput(pp) { }
+        tStringifyLevelInput(TPpContext* ppArg) : tInput(ppArg) { }
     public:
         static tStringifyLevelInput popMarker(TPpContext* pp)
         {
@@ -484,7 +484,7 @@ protected:
 
     class tZeroInput : public tInput {
     public:
-        tZeroInput(TPpContext* pp) : tInput(pp) { }
+        tZeroInput(TPpContext* ppArg) : tInput(ppArg) { }
         virtual int scan(TPpToken*) override;
         virtual int getch() override { assert(0); return EndOfInput; }
         virtual void ungetch() override { assert(0); }
@@ -528,8 +528,8 @@ protected:
 
     class tTokenInput : public tInput {
     public:
-        tTokenInput(TPpContext* pp, TokenStream* t, bool prepasting, bool expanded) :
-            tInput(pp),
+        tTokenInput(TPpContext* ppArg, TokenStream* t, bool prepasting, bool expanded) :
+            tInput(ppArg),
             tokens(t),
             lastTokenPastes(prepasting),
             preExpanded(expanded) { }
@@ -556,7 +556,7 @@ protected:
 
     class tUngotTokenInput : public tInput {
     public:
-        tUngotTokenInput(TPpContext* pp, int t, TPpToken* p) : tInput(pp), token(t), lval(*p) { }
+        tUngotTokenInput(TPpContext* ppArg, int t, TPpToken* p) : tInput(ppArg), token(t), lval(*p) { }
         virtual int scan(TPpToken *) override;
         virtual int getch() override { assert(0); return EndOfInput; }
         virtual void ungetch() override { assert(0); }
@@ -570,7 +570,7 @@ protected:
     //
     class tStringInput : public tInput {
     public:
-        tStringInput(TPpContext* pp, TInputScanner& i) : tInput(pp), input(&i) { }
+        tStringInput(TPpContext* ppArg, TInputScanner& i) : tInput(ppArg), input(&i) { }
         virtual int scan(TPpToken*) override;
         bool isStringInput() override { return true; }
         // Scanner used to get source stream characters.
@@ -655,14 +655,14 @@ protected:
                           const std::string& prologue,
                           TShader::Includer::IncludeResult* includedFile,
                           const std::string& epilogue,
-                          TPpContext* pp)
-            : tInput(pp),
+                          TPpContext* ppArg)
+            : tInput(ppArg),
               prologue_(prologue),
               epilogue_(epilogue),
               includedFile_(includedFile),
               scanner(3, strings, lengths, nullptr, 0, 0, true),
               prevScanner(nullptr),
-              stringInput(pp, scanner)
+              stringInput(ppArg, scanner)
         {
               strings[0] = prologue_.data();
               strings[1] = includedFile_->headerData;

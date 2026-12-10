@@ -111,9 +111,9 @@ namespace glslang {
 // See peekContinuedPasting().
 int TPpContext::lFloatConst(int len, int ch, TPpToken* ppToken)
 {
-    const auto saveName = [&](int ch) {
+    const auto saveName = [&](int charToSave) {
         if (len <= MaxTokenLength)
-            ppToken->name[len++] = static_cast<char>(ch);
+            ppToken->name[len++] = static_cast<char>(charToSave);
     };
 
     // find the range of non-zero digits before the decimal point
@@ -462,9 +462,9 @@ int TPpContext::tStringInput::scan(TPpToken* ppToken)
     int ch = 0;
     int ii = 0;
     unsigned long long ival = 0;
-    const auto floatingPointChar = [&](int ch) { return ch == '.' || ch == 'e' || ch == 'E' ||
-                                                                     ch == 'f' || ch == 'F' ||
-                                                                     ch == 'h' || ch == 'H'; };
+    const auto floatingPointChar = [&](int testChar) { return testChar == '.' || testChar == 'e' || testChar == 'E' ||
+                                                                     testChar == 'f' || testChar == 'F' ||
+                                                                     testChar == 'h' || testChar == 'H'; };
 
     static const char* const Int64_Extensions[] = {
         E_GL_ARB_gpu_shader_int64,
