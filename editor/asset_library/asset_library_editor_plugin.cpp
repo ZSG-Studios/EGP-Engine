@@ -607,7 +607,7 @@ void EditorAssetLibraryItemDescription::add_release(const String &p_url, const S
 	}
 }
 
-void EditorAssetLibraryItemDescription::add_preview(int p_id, bool p_video, const String &p_url, const String &p_thumbnail) {
+void EditorAssetLibraryItemDescription::add_preview(int p_id, bool p_video, const String &p_url, const String &) {
 	if (preview_images.is_empty()) {
 		desc_vbox->set_h_size_flags(Control::SIZE_SHRINK_BEGIN);
 		previews_vbox->show();
@@ -785,7 +785,7 @@ EditorAssetLibraryItemDescription::EditorAssetLibraryItemDescription() {
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-void EditorAssetLibraryItemDownload::_http_download_completed(int p_status, int p_code, const PackedStringArray &headers, const PackedByteArray &p_data) {
+void EditorAssetLibraryItemDownload::_http_download_completed(int p_status, int p_code, const PackedStringArray &, const PackedByteArray &) {
 	String error_text;
 
 	switch (p_status) {
@@ -1220,7 +1220,7 @@ void EditorAssetLibrary::shortcut_input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-void EditorAssetLibrary::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void EditorAssetLibrary::update_layout(EditorDock::DockLayout p_layout, int) {
 	begin_bulk_theme_override();
 	if (p_layout == DOCK_LAYOUT_FLOATING) {
 		remove_theme_constant_override("margin_left");
@@ -1596,7 +1596,7 @@ void EditorAssetLibrary::_request_current_config() {
 	_repository_changed(repository->get_selected());
 }
 
-HBoxContainer *EditorAssetLibrary::_make_pages(int p_page, int p_page_count, int p_page_len, int p_total_items, int p_current_items) {
+HBoxContainer *EditorAssetLibrary::_make_pages(int p_page, int p_page_count, int, int, int) {
 	HBoxContainer *hbc = memnew(HBoxContainer);
 
 	if (p_page_count < 1) {
@@ -1724,7 +1724,7 @@ void EditorAssetLibrary::_api_request(const String &p_request, RequestType p_req
 	requester->request(host + "/" + p_request);
 }
 
-void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const PackedStringArray &headers, const PackedByteArray &p_data, HTTPRequest *p_requester) {
+void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const PackedStringArray &, const PackedByteArray &p_data, HTTPRequest *p_requester) {
 	String str = String::utf8((const char *)p_data.ptr(), (int)p_data.size());
 	bool error_abort = true;
 

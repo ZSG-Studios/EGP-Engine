@@ -422,8 +422,8 @@ public:
 	static EditorAssetLibrary *get_library() { return addon_library; }
 
 	virtual String get_plugin_name() const override { return "Asset Store"; }
-	virtual void edit(Object *p_object) override {}
-	virtual bool handles(Object *p_object) const override { return false; }
+	virtual void edit([[maybe_unused]] Object *p_object) override {}
+	virtual bool handles([[maybe_unused]] Object *p_object) const override { return false; }
 	virtual void make_visible(bool p_visible) override;
 
 	AssetLibraryEditorPlugin();
