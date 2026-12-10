@@ -261,30 +261,31 @@ int register_test_command(String p_command, TestFunc p_function);
 		CHECK(m_obj.get_slice(String(m_param1), i) == m_slices[i]); \
 	}
 
+// The size check stops the enclosing function before m_slices, a C array of m_expected_size, is read past its end.
 #define MULTICHECK_SPLIT(m_obj, m_func, m_param1, m_param2, m_param3, m_slices, m_expected_size) \
 	do { \
 		Vector<String> string_list; \
 \
 		string_list = m_obj.m_func(m_param1, m_param2, m_param3); \
-		CHECK(m_expected_size == string_list.size()); \
+		REQUIRE_OR_RETURN(string_list.size() == m_expected_size, vformat("The split returned %d slices.", string_list.size())); \
 		for (int i = 0; i < string_list.size(); ++i) { \
 			CHECK(string_list[i] == m_slices[i]); \
 		} \
 \
 		string_list = m_obj.m_func(U##m_param1, m_param2, m_param3); \
-		CHECK(m_expected_size == string_list.size()); \
+		REQUIRE_OR_RETURN(string_list.size() == m_expected_size, vformat("The split returned %d slices.", string_list.size())); \
 		for (int i = 0; i < string_list.size(); ++i) { \
 			CHECK(string_list[i] == m_slices[i]); \
 		} \
 \
 		string_list = m_obj.m_func(L##m_param1, m_param2, m_param3); \
-		CHECK(m_expected_size == string_list.size()); \
+		REQUIRE_OR_RETURN(string_list.size() == m_expected_size, vformat("The split returned %d slices.", string_list.size())); \
 		for (int i = 0; i < string_list.size(); ++i) { \
 			CHECK(string_list[i] == m_slices[i]); \
 		} \
 \
 		string_list = m_obj.m_func(String(m_param1), m_param2, m_param3); \
-		CHECK(m_expected_size == string_list.size()); \
+		REQUIRE_OR_RETURN(string_list.size() == m_expected_size, vformat("The split returned %d slices.", string_list.size())); \
 		for (int i = 0; i < string_list.size(); ++i) { \
 			CHECK(string_list[i] == m_slices[i]); \
 		} \
