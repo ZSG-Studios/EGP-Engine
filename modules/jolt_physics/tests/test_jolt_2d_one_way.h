@@ -35,7 +35,7 @@
 // T-OW1 … T-OW4 (PLAN-B 9): one-way collision in the simulation, with GodotBodyPair2D's rules (PLAN-B 5.5): a contact
 // with a one-way shape is decided when the shapes start touching (the other shape must be pushed out against the
 // one-way direction) and the decision holds while they keep touching. Owned by WP4. The tests move bodies with set
-// velocities and no gravity, except T-OW3, which needs WP3's gravity integration and is pending on WP3 until it lands.
+// velocities and no gravity, except T-OW3, which needs WP3's gravity integration and fails until WP3 lands (never skipped).
 namespace TestJolt2DOneWay {
 
 using namespace TestJolt2D;
@@ -97,8 +97,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-OW2 A body deeper than half the platform f
 	CHECK(shallow_y > real_t(-25.0));
 }
 
-TEST_CASE_PENDING("[Modules][JoltPhysics2D] T-OW3 A body resting on a one-way platform stays there for 10 s") {
-	// Pending WP3: the body only rests on the platform once WP3 integrates gravity. This covers Jolt's body-pair contact
+TEST_CASE("[Modules][JoltPhysics2D] T-OW3 A body resting on a one-way platform stays there for 10 s") {
+	// Needs WP3: fails until it lands; the body only rests on the platform once WP3 integrates gravity. This covers Jolt's body-pair contact
 	// cache (PLAN-B R4): the accepted decision must survive steps in which Jolt skips OnContactValidate.
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
