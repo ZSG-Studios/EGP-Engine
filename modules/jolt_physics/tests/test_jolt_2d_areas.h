@@ -348,8 +348,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's fo
 			const real_t distance = position.length();
 			const real_t strength = with_unit_distance ? gravity * unit_distance * unit_distance / (distance * distance) : gravity;
 			const Vector2 expected = -position.normalized() * strength;
+			const Vector2 total = total_gravity(scope, bodies[i]);
 
-			CHECK_MESSAGE(is_near(total_gravity(scope, bodies[i]), expected, strength * real_t(0.01)), vformat("Body %d, unit distance %s.", i, with_unit_distance ? "on" : "off"));
+			// Printed with a failed check, so a report shows the values.
+			CAPTURE(position);
+			CAPTURE(total);
+			CAPTURE(expected);
+			CHECK_MESSAGE(is_near(total, expected, strength * real_t(0.01)), vformat("Body %d, unit distance %s.", i, with_unit_distance ? "on" : "off"));
 		}
 	}
 }
