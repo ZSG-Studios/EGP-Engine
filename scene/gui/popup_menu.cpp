@@ -1036,17 +1036,17 @@ void PopupMenu::_draw_items() {
 				int content_right = content_center + content_size / 2;
 				if (content_left > item_ofs.x) {
 					int sep_h = static_cast<int>(theme_cache.labeled_separator_left->get_minimum_size().height);
-					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0));
 					theme_cache.labeled_separator_left->draw(ci, Rect2(item_ofs + Point2(0, static_cast<real_t>(sep_ofs)), Size2(MAX(0, content_left - item_ofs.x), static_cast<real_t>(sep_h))));
 				}
 				if (content_right < display_width) {
 					int sep_h = static_cast<int>(theme_cache.labeled_separator_right->get_minimum_size().height);
-					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+					int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0));
 					theme_cache.labeled_separator_right->draw(ci, Rect2(Point2(static_cast<real_t>(content_right), item_ofs.y + sep_ofs), Size2(MAX(0, display_width - content_right), static_cast<real_t>(sep_h))));
 				}
 			} else {
 				int sep_h = static_cast<int>(theme_cache.separator_style->get_minimum_size().height);
-				int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0f));
+				int sep_ofs = static_cast<int>(Math::floor((h - sep_h) / 2.0));
 				theme_cache.separator_style->draw(ci, Rect2(item_ofs + Point2(0, static_cast<real_t>(sep_ofs)), Size2(display_width, static_cast<real_t>(sep_h))));
 			}
 		}
@@ -1069,9 +1069,9 @@ void PopupMenu::_draw_items() {
 			}
 
 			if (rtl) {
-				icon->draw(ci, Size2(control->get_size().width - item_ofs.x - icon->get_width(), item_ofs.y) + Point2(0, Math::floor((h - icon->get_height()) / 2.0f)), icon_color);
+				icon->draw(ci, Size2(control->get_size().width - item_ofs.x - icon->get_width(), item_ofs.y) + Point2(0, static_cast<real_t>(Math::floor((h - icon->get_height()) / 2.0))), icon_color);
 			} else {
-				icon->draw(ci, item_ofs + Point2(0, Math::floor((h - icon->get_height()) / 2.0f)), icon_color);
+				icon->draw(ci, item_ofs + Point2(0, static_cast<real_t>(Math::floor((h - icon->get_height()) / 2.0))), icon_color);
 			}
 		}
 
@@ -1079,7 +1079,7 @@ void PopupMenu::_draw_items() {
 
 		// Icon
 		if (items[i].icon.is_valid()) {
-			const Point2 icon_offset = Point2(0, Math::floor((h - icon_size.height) / 2.0f));
+			const Point2 icon_offset = Point2(0, static_cast<real_t>(Math::floor((h - icon_size.height) / 2.0)));
 			Point2 icon_pos;
 
 			if (items[i].separator) {
@@ -1115,7 +1115,7 @@ void PopupMenu::_draw_items() {
 		// Text
 		if (items[i].separator) {
 			if (!text.is_empty()) {
-				Vector2 text_pos = Point2(static_cast<real_t>(separator_ofs), item_ofs.y + Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
+				Vector2 text_pos = Point2(static_cast<real_t>(separator_ofs), static_cast<real_t>(item_ofs.y + Math::floor((h - items[i].text_buf->get_size().y) / 2.0)));
 
 				if (theme_cache.font_separator_outline_size > 0 && theme_cache.font_separator_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_separator_outline_size, theme_cache.font_separator_outline_color);
@@ -1134,13 +1134,13 @@ void PopupMenu::_draw_items() {
 				}
 			}
 			if (rtl) {
-				Vector2 text_pos = Size2(control->get_size().width - items[i].text_buf->get_size().width - item_ofs.x, item_ofs.y) + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
+				Vector2 text_pos = Size2(control->get_size().width - items[i].text_buf->get_size().width - item_ofs.x, item_ofs.y) + Point2(0, static_cast<real_t>(Math::floor((h - items[i].text_buf->get_size().y) / 2.0)));
 				if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 				}
 				items[i].text_buf->draw(ci, text_pos, items[i].disabled ? theme_cache.font_disabled_color : (((active_submenu_index == -1 && i == mouse_over) || i == active_submenu_index) ? theme_cache.font_hover_color : theme_cache.font_color));
 			} else {
-				Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].text_buf->get_size().y) / 2.0f));
+				Vector2 text_pos = item_ofs + Point2(0, static_cast<real_t>(Math::floor((h - items[i].text_buf->get_size().y) / 2.0)));
 				if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 					items[i].text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 				}
@@ -1155,7 +1155,7 @@ void PopupMenu::_draw_items() {
 			} else {
 				item_ofs.x = display_width - items[i].accel_text_buf->get_size().x - theme_cache.item_end_padding;
 			}
-			Vector2 text_pos = item_ofs + Point2(0, Math::floor((h - items[i].accel_text_buf->get_size().y) / 2.0f));
+			Vector2 text_pos = item_ofs + Point2(0, static_cast<real_t>(Math::floor((h - items[i].accel_text_buf->get_size().y) / 2.0)));
 			if (theme_cache.font_outline_size > 0 && theme_cache.font_outline_color.a > 0) {
 				items[i].accel_text_buf->draw_outline(ci, text_pos, theme_cache.font_outline_size, theme_cache.font_outline_color);
 			}
