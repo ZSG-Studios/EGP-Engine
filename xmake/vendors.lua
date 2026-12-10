@@ -1,5 +1,8 @@
 -- Separate object targets retain duplicate-source ABI/ISA variants.
 local helpers = os.scriptdir()
+-- C libraries built as C23 (owner's ruling on -Wunused-parameter for C: C23 [[maybe_unused]] where GCC
+-- and MSVC both accept the library; test-compiled before any patch relies on it).
+local c23 = {["sdl"] = true, ["jpeg-common"] = true, ["jpeg-8"] = true, ["jpeg-12"] = true, ["libtheora"] = true}
 local names = {"misc", "brotli", "pcre2", "clipper2", "zlib", "minizip", "zstd", "glslang", "freetype", "graphite", "harfbuzz", "icu4c", "jpeg-common", "jpeg-8", "jpeg-12", "libpng", "libogg", "libvorbis", "libwebp", "embree-sse2", "sdl", "astcenc", "basis-universal", "manifold", "cvtt", "etcpak", "ufbx", "libktx", "psa-crypto", "mbedtls", "mbedtls-platform", "meshoptimizer", "msdfgen", "rvo2-2d", "recast", "rvo2-3d", "thorvg", "libtheora", "tinyexr", "vhacd", "xatlas", "qoa", "spirv-reflect", "fsr2", "volk", "vulkan-allocator", "re-spirv", "openxr"}
 for _, name in ipairs(names) do
     target("egp-engine-vendor-" .. name)
@@ -29,12 +32,13 @@ for _, name in ipairs(names) do
             if group.optimize then target:set("optimize", group.optimize) end
             if target:plat() == "linux" then
                 target:set("languages", "gnuxx17")
-                target:add("cflags", "-std=gnu17", {force = true})
+                target:add("cflags", c23[name] and "-std=gnu23" or "-std=gnu17", {force = true})
                 target:add("defines", "LINUXBSD_ENABLED", "UNIX_ENABLED", "_FILE_OFFSET_BITS=64")
                 target:add("cxflags", "-pipe", "-ffp-contract=off", "-msse4.2", {force = true})
                 target:add("cxxflags", "-fno-exceptions", {force = true})
             elseif target:plat() == "windows" then
                 target:set("runtimes", "MT")
+                if c23[name] then target:set("languages", "clatest", "cxx17") end
                 target:add("defines", "WINDOWS_ENABLED", "WIN32", "_WIN64", "NOMINMAX", "_HAS_EXCEPTIONS=0")
                 target:add("cxflags", "/utf-8", "/bigobj", {force = true})
                 local msvc=graph.msvc_flags()
