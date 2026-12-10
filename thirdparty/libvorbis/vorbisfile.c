@@ -68,7 +68,8 @@ static long _get_data(OggVorbis_File *vf){
   if(!(vf->callbacks.read_func))return(-1);
   if(vf->datasource){
     char *buffer=ogg_sync_buffer(&vf->oy,READSIZE);
-    long bytes=(vf->callbacks.read_func)(buffer,1,READSIZE,vf->datasource);
+    /* read_func returns at most READSIZE items of 1 byte */
+    long bytes=(long)((vf->callbacks.read_func)(buffer,1,READSIZE,vf->datasource));
     if(bytes>0)ogg_sync_wrote(&vf->oy,bytes);
     if(bytes==0 && errno)return(-1);
     return(bytes);
@@ -229,7 +230,7 @@ static ogg_int64_t _get_prev_page_serial(OggVorbis_File *vf, ogg_int64_t begin,
 
   ogg_int64_t prefoffset=-1;
   ogg_int64_t offset=-1;
-  ogg_int64_t ret_serialno=-1;
+  int ret_serialno=-1;
   ogg_int64_t ret_gran=-1;
 
   while(offset==-1){
@@ -483,7 +484,8 @@ static int _bisect_forward_serialno(OggVorbis_File *vf,
   ogg_int64_t next=end;
   ogg_int64_t searchgran=-1;
   ogg_page og;
-  ogg_int64_t ret,last;
+  int ret;
+  ogg_int64_t last;
   int serialno = vf->os.serialno;
 
   /* invariants:
@@ -641,7 +643,7 @@ static int _open_seekable2(OggVorbis_File *vf){
      we're lucky the last vorbis page of this link as most OggVorbis
      files will contain a single logical bitstream */
   end=_get_prev_page_serial(vf,vf->end,vf->serialnos+2,vf->serialnos[1],&endserial,&endgran);
-  if(end<0)return(end);
+  if(end<0)return((int)(end)); /* a negative OV_ error code */
 
   /* now determine bitstream structure recursively */
   if(_bisect_forward_serialno(vf,0,dataoffset,end,endgran,endserial,
@@ -1122,12 +1124,12 @@ long ov_bitrate(OggVorbis_File *vf,int i){
      * gcc 3.x on x86 miscompiled this at optimisation level 2 and above,
      * so this is slightly transformed to make it work.
      */
-    br = bits/ov_time_total(vf,-1);
-    return(rint(br));
+    br = (float)(bits/ov_time_total(vf,-1));
+    return((long)(rint(br)));
   }else{
     if(vf->seekable){
       /* return the actual bitrate */
-      return(rint((vf->offsets[i+1]-vf->dataoffsets[i])*8/ov_time_total(vf,i)));
+      return((long)(rint((vf->offsets[i+1]-vf->dataoffsets[i])*8/ov_time_total(vf,i))));
     }else{
       /* return nominal if set */
       if(vf->vi[i].bitrate_nominal>0){
@@ -1155,7 +1157,7 @@ long ov_bitrate_instant(OggVorbis_File *vf){
   long ret;
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   if(vf->samptrack==0)return(OV_FALSE);
-  ret=vf->bittrack/vf->samptrack*vf->vi[link].rate+.5;
+  ret=(long)(vf->bittrack/vf->samptrack*vf->vi[link].rate+.5);
   vf->bittrack=0.f;
   vf->samptrack=0.f;
   return(ret);
@@ -1764,7 +1766,7 @@ int ov_pcm_seek(OggVorbis_File *vf,ogg_int64_t pos){
       ogg_int64_t target=(pos-vf->pcm_offset)>>hs;
       long samples=vorbis_synthesis_pcmout(&vf->vd,NULL);
 
-      if(samples>target)samples=target;
+      if(samples>target)samples=(long)(target);
       vorbis_synthesis_read(&vf->vd,samples);
       vf->pcm_offset+=samples<<hs;
 
@@ -1801,7 +1803,7 @@ int ov_time_seek(OggVorbis_File *vf,double seconds){
 
   /* enough information to convert time offset to pcm offset */
   {
-    ogg_int64_t target=pcm_total+(seconds-time_total)*vf->vi[link].rate;
+    ogg_int64_t target=(ogg_int64_t)(pcm_total+(seconds-time_total)*vf->vi[link].rate);
     return(ov_pcm_seek(vf,target));
   }
 }
@@ -1831,7 +1833,7 @@ int ov_time_seek_page(OggVorbis_File *vf,double seconds){
 
   /* enough information to convert time offset to pcm offset */
   {
-    ogg_int64_t target=pcm_total+(seconds-time_total)*vf->vi[link].rate;
+    ogg_int64_t target=(ogg_int64_t)(pcm_total+(seconds-time_total)*vf->vi[link].rate);
     return(ov_pcm_seek_page(vf,target));
   }
 }
@@ -2016,7 +2018,7 @@ long ov_read_filter(OggVorbis_File *vf,char *buffer,int length,
             val=vorbis_ftoi(pcm[i][j]*128.f);
             if(val>127)val=127;
             else if(val<-128)val=-128;
-            *buffer++=val+off;
+            *buffer++=(char)(val+off);
           }
         vorbis_fpu_restore(fpu);
       }else{
@@ -2033,7 +2035,7 @@ long ov_read_filter(OggVorbis_File *vf,char *buffer,int length,
                 val=vorbis_ftoi(src[j]*32768.f);
                 if(val>32767)val=32767;
                 else if(val<-32768)val=-32768;
-                *dest=val;
+                *dest=(short)(val);
                 dest+=channels;
               }
             }
@@ -2049,7 +2051,7 @@ long ov_read_filter(OggVorbis_File *vf,char *buffer,int length,
                 val=vorbis_ftoi(src[j]*32768.f);
                 if(val>32767)val=32767;
                 else if(val<-32768)val=-32768;
-                *dest=val+off;
+                *dest=(short)(val+off);
                 dest+=channels;
               }
             }
@@ -2065,7 +2067,7 @@ long ov_read_filter(OggVorbis_File *vf,char *buffer,int length,
               if(val>32767)val=32767;
               else if(val<-32768)val=-32768;
               val+=off;
-              *buffer++=(val>>8);
+              *buffer++=(char)(val>>8);
               *buffer++=(val&0xff);
             }
           vorbis_fpu_restore(fpu);
@@ -2080,7 +2082,7 @@ long ov_read_filter(OggVorbis_File *vf,char *buffer,int length,
               else if(sval<-32768)sval=-32768;
               sval+=off;
               *buffer++=(sval&0xff);
-              *buffer++=(sval>>8);
+              *buffer++=(char)(sval>>8);
                   }
           vorbis_fpu_restore(fpu);
 
@@ -2170,7 +2172,7 @@ static void _ov_splice(float **pcm,float **lappcm,
 
     for(i=0;i<n;i++){
       float wd=w[i]*w[i];
-      float ws=1.-wd;
+      float ws=(float)(1.-wd);
       d[i]=d[i]*wd + s[i]*ws;
     }
   }

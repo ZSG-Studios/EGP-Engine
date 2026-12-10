@@ -54,7 +54,7 @@ void mdct_init(mdct_lookup *lookup,int n){
 
   int i;
   int n2=n>>1;
-  int log2n=lookup->log2n=rint(log((float)n)/log(2.f));
+  int log2n=lookup->log2n=(int)(rint(log((float)n)/log(2.f)));
   lookup->n=n;
   lookup->trig=T;
   lookup->bitrev=bitrev;

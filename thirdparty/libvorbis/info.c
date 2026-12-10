@@ -43,7 +43,7 @@ static void _v_writestring(oggpack_buffer *o,const char *s, int bytes){
 
 static void _v_readstring(oggpack_buffer *o,char *buf,int bytes){
   while(bytes--){
-    *buf++=oggpack_read(o,8);
+    *buf++=(char)(oggpack_read(o,8));
   }
 }
 
@@ -72,18 +72,20 @@ void vorbis_comment_add(vorbis_comment *vc,const char *comment){
 
 void vorbis_comment_add_tag(vorbis_comment *vc, const char *tag, const char *contents){
   /* Length for key and value +2 for = and \0 */
-  char *comment=_ogg_malloc(strlen(tag)+strlen(contents)+2);
-  strcpy(comment, tag);
-  strcat(comment, "=");
-  strcat(comment, contents);
+  size_t taglen=strlen(tag);
+  size_t contentslen=strlen(contents);
+  char *comment=_ogg_malloc(taglen+contentslen+2);
+  memcpy(comment, tag, taglen);
+  comment[taglen]='=';
+  memcpy(comment+taglen+1, contents, contentslen+1);
   vorbis_comment_add(vc, comment);
   _ogg_free(comment);
 }
 
 /* This is more or less the same as strncasecmp - but that doesn't exist
  * everywhere, and this is a fairly trivial function, so we include it */
-static int tagcompare(const char *s1, const char *s2, int n){
-  int c=0;
+static int tagcompare(const char *s1, const char *s2, size_t n){
+  size_t c=0;
   while(c < n){
     if(_v_toupper(s1[c]) != _v_toupper(s2[c]))
       return !0;
@@ -95,11 +97,12 @@ static int tagcompare(const char *s1, const char *s2, int n){
 char *vorbis_comment_query(vorbis_comment *vc, const char *tag, int count){
   long i;
   int found = 0;
-  int taglen = strlen(tag)+1; /* +1 for the = we append */
+  size_t taglen = strlen(tag)+1; /* +1 for the = we append */
   char *fulltag = _ogg_malloc(taglen+1);
 
-  strcpy(fulltag, tag);
-  strcat(fulltag, "=");
+  memcpy(fulltag, tag, taglen-1);
+  fulltag[taglen-1]='=';
+  fulltag[taglen]='\0';
 
   for(i=0;i<vc->comments;i++){
     if(!tagcompare(vc->user_comments[i], fulltag, taglen)){
@@ -118,10 +121,11 @@ char *vorbis_comment_query(vorbis_comment *vc, const char *tag, int count){
 
 int vorbis_comment_query_count(vorbis_comment *vc, const char *tag){
   int i,count=0;
-  int taglen = strlen(tag)+1; /* +1 for the = we append */
+  size_t taglen = strlen(tag)+1; /* +1 for the = we append */
   char *fulltag = _ogg_malloc(taglen+1);
-  strcpy(fulltag,tag);
-  strcat(fulltag, "=");
+  memcpy(fulltag,tag,taglen-1);
+  fulltag[taglen-1]='=';
+  fulltag[taglen]='\0';
 
   for(i=0;i<vc->comments;i++){
     if(!tagcompare(vc->user_comments[i], fulltag, taglen))
@@ -481,7 +485,7 @@ static int _vorbis_pack_info(oggpack_buffer *opb,vorbis_info *vi){
 }
 
 static int _vorbis_pack_comment(oggpack_buffer *opb,vorbis_comment *vc){
-  int bytes = strlen(ENCODE_VENDOR_STRING);
+  int bytes = (int)(strlen(ENCODE_VENDOR_STRING)); /* a short literal */
 
   /* preamble */
   oggpack_write(opb,0x03,8);

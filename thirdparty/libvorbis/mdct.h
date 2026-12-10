@@ -45,7 +45,7 @@
 #define cPI2_8 .70710678118654752441F
 #define cPI1_8 .92387953251128675613F
 
-#define FLOAT_CONV(x) (x)
+#define FLOAT_CONV(x) ((float)(x))
 #define MULT_NORM(x) (x)
 #define HALVE(x) ((x)*.5f)
 

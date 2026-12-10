@@ -206,7 +206,7 @@ static vorbis_look_floor *floor1_look(vorbis_dsp_state *vd,
   qsort(sortpointer,n,sizeof(*sortpointer),icomp);
 
   /* points from sort order back to range number */
-  for(i=0;i<n;i++)look->forward_index[i]=sortpointer[i]-info->postlist;
+  for(i=0;i<n;i++)look->forward_index[i]=(int)(sortpointer[i]-info->postlist);
   /* points from range order to sorted position */
   for(i=0;i<n;i++)look->reverse_index[look->forward_index[i]]=i;
   /* we actually need the post values too */
@@ -271,7 +271,7 @@ static int render_point(int x0,int x1,int y0,int y1,int x){
 }
 
 static int vorbis_dBquant(const float *x){
-  int i= *x*7.3142857f+1023.5f;
+  int i= (int)(*x*7.3142857f+1023.5f);
   if(i>1023)return(1023);
   if(i<0)return(0);
   return i;
@@ -492,8 +492,8 @@ static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
     if(denom>0.){
       double intercept=(yb*x2b-xyb*xb)/denom;
       double b=(bn*xyb-xb*yb)/denom;
-      *y0=rint(intercept+b*x0);
-      *y1=rint(intercept+b*x1);
+      *y0=(int)(rint(intercept+b*x0));
+      *y1=(int)(rint(intercept+b*x1));
 
       /* limit to our range! */
       if(*y0>1023)*y0=1023;

@@ -50,8 +50,8 @@ long _float32_pack(float val){
     sign=0x80000000;
     val= -val;
   }
-  exp= floor(log(val)/log(2.f)+.001); /* +epsilon */
-  mant=rint(ldexp(val,(VQ_FMAN-1)-exp));
+  exp= (long)(floor(log(val)/log(2.f)+.001)); /* +epsilon */
+  mant=(long)(rint(ldexp(val,(VQ_FMAN-1)-exp)));
   exp=(exp+VQ_FEXP_BIAS)<<VQ_FMAN;
 
   return(sign|exp|mant);
@@ -70,7 +70,7 @@ float _float32_unpack(long val){
   if (exp<-63){
     exp=-63;
   }
-  return(ldexp(mant,exp));
+  return((float)(ldexp(mant,exp)));
 }
 
 /* given a list of word lengths, generate a list of codewords.  Works
@@ -170,7 +170,7 @@ long _book_maptype1_quantvals(const static_codebook *b){
   if(b->entries<1){
     return(0);
   }
-  vals=floor(pow((float)b->entries,1.f/b->dim));
+  vals=(long)(floor(pow((float)b->entries,1.f/b->dim)));
 
   /* the above *should* be reliable, but we'll not assume that FP is
      ever reliable when bitstream sync is at stake; verify via integer
@@ -233,8 +233,8 @@ float *_book_unquantize(const static_codebook *b,int n,int *sparsemap){
           int indexdiv=1;
           for(k=0;k<b->dim;k++){
             int index= (j/indexdiv)%quantvals;
-            float val=b->quantlist[index];
-            val=fabs(val)*delta+mindel+last;
+            float val=(float)(b->quantlist[index]);
+            val=(float)(fabs(val)*delta+mindel+last);
             if(b->q_sequencep)last=val;
             if(sparsemap)
               r[sparsemap[count]*b->dim+k]=val;
@@ -253,8 +253,8 @@ float *_book_unquantize(const static_codebook *b,int n,int *sparsemap){
           float last=0.f;
 
           for(k=0;k<b->dim;k++){
-            float val=b->quantlist[j*b->dim+k];
-            val=fabs(val)*delta+mindel+last;
+            float val=(float)(b->quantlist[j*b->dim+k]);
+            val=(float)(fabs(val)*delta+mindel+last);
             if(b->q_sequencep)last=val;
             if(sparsemap)
               r[sparsemap[count]*b->dim+k]=val;
@@ -367,7 +367,7 @@ int vorbis_book_init_decode(codebook *c,const static_codebook *s){
     c->codelist=_ogg_malloc(n*sizeof(*c->codelist));
     /* the index is a reverse index */
     for(i=0;i<n;i++){
-      int position=codep[i]-codes;
+      int position=(int)(codep[i]-codes);
       sortindex[position]=i;
     }
 

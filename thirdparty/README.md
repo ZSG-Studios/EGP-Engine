@@ -509,6 +509,12 @@ Patches:
 
 - `0001-warning-set.patch` (EGP: no GCC or MSVC warning suppression in Jolt, see warnings.lua; the sites it exposes are fixed in this patch)
 
+Build settings (EGP):
+
+- Jolt, `modules/jolt_physics` and the 2D adapter are built with `JPH_CROSS_PLATFORM_DETERMINISTIC`, `JPH_USE_SSE4_1` and `JPH_USE_SSE4_2` (see `jolt_defines()` in `xmake/graph.lua`). The SSE4.2 paths need no new CPU: the engine already refuses to start without SSE4.2.
+- What this gives: with the same Jolt source and patches, the same defines and EGP's compiler flags (GCC `-ffp-contract=off`, MSVC default `/fp:precise`, no FMA), the same physics calls made in exactly the same order with the same inputs and step sizes produce the same Jolt simulation state on x86-64 Linux (GCC) and x86-64 Windows (MSVC).
+- What it does not give: equal results across different Jolt versions, patches or defines, or on other CPU architectures; determinism of Godot-side code outside Jolt; a stable order of broad-phase query results, narrow-phase query hits, contact and other listener callbacks, or active-body lists. Jolt calls this mode less tested than the default and verifies it upstream on AVX2 builds, not on EGP's SSE4.2 build. EGP does not claim the guarantee until its own Linux-against-Windows state-hash gate passes.
+
 
 ## libbacktrace
 
@@ -647,6 +653,7 @@ Patches:
 - `0003-granule-trim-int64.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0004-fseek-64-bit-on-windows.patch` (EGP: real bug found by MSVC /W4, see the commit)
 - `0005-refuse-oversized-comment.patch` (EGP: real bug found by MSVC /W4, see the commit)
+- `0006-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 
 
 ## libwebp
