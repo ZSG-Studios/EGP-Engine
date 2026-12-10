@@ -737,7 +737,7 @@ Variant EditorAudioBus::get_drag_data(const Point2 &p_point) {
 	return d;
 }
 
-bool EditorAudioBus::can_drop_data(const Point2 &p_point, const Variant &p_data) const {
+bool EditorAudioBus::can_drop_data(const Point2 &, const Variant &p_data) const {
 	if (get_index() == 0) {
 		return false;
 	}
@@ -751,12 +751,12 @@ bool EditorAudioBus::can_drop_data(const Point2 &p_point, const Variant &p_data)
 	return false;
 }
 
-void EditorAudioBus::drop_data(const Point2 &p_point, const Variant &p_data) {
+void EditorAudioBus::drop_data(const Point2 &, const Variant &p_data) {
 	Dictionary d = p_data;
 	emit_signal(SNAME("dropped"), d["index"], get_index());
 }
 
-Variant EditorAudioBus::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant EditorAudioBus::get_drag_data_fw(const Point2 &p_point, Control *) {
 	TreeItem *item = (p_point == Vector2(Math::INF, Math::INF)) ? effects->get_selected() : effects->get_item_at_position(p_point);
 	if (!item) {
 		return Variant();
@@ -781,7 +781,7 @@ Variant EditorAudioBus::get_drag_data_fw(const Point2 &p_point, Control *p_from)
 	return Variant();
 }
 
-bool EditorAudioBus::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorAudioBus::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	if (!d.has("type") || String(d["type"]) != "audio_bus_effect") {
 		return false;
@@ -797,7 +797,7 @@ bool EditorAudioBus::can_drop_data_fw(const Point2 &p_point, const Variant &p_da
 	return true;
 }
 
-void EditorAudioBus::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorAudioBus::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	Dictionary d = p_data;
 
 	TreeItem *item = (p_point == Vector2(Math::INF, Math::INF)) ? effects->get_selected() : effects->get_item_at_position(p_point);
@@ -856,7 +856,7 @@ void EditorAudioBus::drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 	ur->commit_action();
 }
 
-void EditorAudioBus::_delete_effect_pressed(int p_option) {
+void EditorAudioBus::_delete_effect_pressed(int) {
 	TreeItem *item = effects->get_selected();
 	if (!item) {
 		return;
@@ -878,7 +878,7 @@ void EditorAudioBus::_delete_effect_pressed(int p_option) {
 	ur->commit_action();
 }
 
-void EditorAudioBus::_effect_rmb(const Vector2 &p_pos, MouseButton p_button) {
+void EditorAudioBus::_effect_rmb(const Vector2 &, MouseButton p_button) {
 	if (p_button != MouseButton::RIGHT) {
 		return;
 	}
@@ -1220,12 +1220,12 @@ void EditorAudioBusDrop::_notification(int p_what) {
 	}
 }
 
-bool EditorAudioBusDrop::can_drop_data(const Point2 &p_point, const Variant &p_data) const {
+bool EditorAudioBusDrop::can_drop_data(const Point2 &, const Variant &p_data) const {
 	Dictionary d = p_data;
 	return (d.has("type") && String(d["type"]) == "move_audio_bus");
 }
 
-void EditorAudioBusDrop::drop_data(const Point2 &p_point, const Variant &p_data) {
+void EditorAudioBusDrop::drop_data(const Point2 &, const Variant &p_data) {
 	Dictionary d = p_data;
 	emit_signal(SNAME("dropped"), d["index"], AudioServer::get_singleton()->get_bus_count());
 }
@@ -1456,7 +1456,7 @@ void EditorAudioBuses::_server_save() {
 	}
 }
 
-void EditorAudioBuses::_file_moved(const String &p_old_path, const String &p_new_path) {
+void EditorAudioBuses::_file_moved(const String &, const String &) {
 	if (is_visible_in_tree() && !edited_path.is_empty()) {
 		callable_mp(this, &EditorAudioBuses::_update_file_label).call_deferred();
 	}
@@ -1531,7 +1531,7 @@ void EditorAudioBuses::_file_dialog_callback(const String &p_string) {
 	open_layout(ResourceUID::path_to_uid(p_string));
 }
 
-void EditorAudioBuses::update_layout(EditorDock::DockLayout p_layout, int p_slot) {
+void EditorAudioBuses::update_layout(EditorDock::DockLayout, int p_slot) {
 	if (p_slot != EditorDock::DOCK_SLOT_BOTTOM) {
 		bus_mc->set_theme_type_variation("NoBorderBottomPanel");
 		bus_scroll->set_scroll_hint_mode(ScrollContainer::SCROLL_HINT_MODE_TOP_AND_LEFT);
@@ -1671,7 +1671,7 @@ bool AudioBusesEditorPlugin::handles(Object *p_node) const {
 	return (Object::cast_to<AudioBusLayout>(p_node) != nullptr);
 }
 
-void AudioBusesEditorPlugin::make_visible(bool p_visible) {
+void AudioBusesEditorPlugin::make_visible(bool) {
 }
 
 AudioBusesEditorPlugin::AudioBusesEditorPlugin(EditorAudioBuses *p_node) {
