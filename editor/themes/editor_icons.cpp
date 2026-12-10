@@ -123,7 +123,7 @@ void editor_register_icons(const Ref<Theme> &p_theme, bool p_dark_theme, float p
 	const Color accent_color = p_theme->get_color(SNAME("accent_color"), EditorStringName(Editor));
 	accent_color_map[Color::html("699ce8")] = accent_color;
 	if (accent_color.get_luminance() > 0.75) {
-		accent_color_map[Color::html("ffffff")] = Color(0.2, 0.2, 0.2);
+		accent_color_map[Color::html("ffffff")] = Color(0.2f, 0.2f, 0.2f);
 	}
 
 	accent_color_icons.insert("GuiChecked");
@@ -161,7 +161,7 @@ void editor_register_icons(const Ref<Theme> &p_theme, bool p_dark_theme, float p
 	// Generate thumbnail icons with the given thumbnail size.
 	// See editor\icons\editor_icons_builders.py for the code that determines which icons are thumbnails.
 	if (p_thumb_size >= 64) {
-		const float scale = (float)p_thumb_size / 64.0 * EDSCALE;
+		const float scale = static_cast<float>(p_thumb_size) / 64.0f * EDSCALE;
 		for (int i = 0; i < editor_bg_thumbs_count; i++) {
 			const int index = editor_bg_thumbs_indices[i];
 			Ref<DPITexture> icon;
@@ -184,7 +184,7 @@ void editor_register_icons(const Ref<Theme> &p_theme, bool p_dark_theme, float p
 			p_theme->set_icon(editor_icons_names[index], EditorStringName(EditorIcons), icon);
 		}
 	} else {
-		const float scale = (float)p_thumb_size / 32.0 * EDSCALE;
+		const float scale = static_cast<float>(p_thumb_size) / 32.0f * EDSCALE;
 		for (int i = 0; i < editor_md_thumbs_count; i++) {
 			const int index = editor_md_thumbs_indices[i];
 			Ref<DPITexture> icon;

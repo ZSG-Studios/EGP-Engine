@@ -99,7 +99,7 @@ Ref<FontFile> load_internal_font(const uint8_t *p_data, size_t p_size, TextServe
 	return font;
 }
 
-Ref<FontVariation> make_bold_font(const Ref<Font> &p_font, double p_embolden, TypedArray<Font> *r_fallbacks = nullptr) {
+Ref<FontVariation> make_bold_font(const Ref<Font> &p_font, float p_embolden, TypedArray<Font> *r_fallbacks = nullptr) {
 	Ref<FontVariation> font_var;
 	font_var.instantiate();
 	font_var->set_base_font(p_font);
@@ -147,8 +147,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 	}
 
 	// Load built-in fonts.
-	const int default_font_size = int(EDITOR_GET("interface/editor/fonts/main_font_size")) * EDSCALE;
-	const float embolden_strength = 0.6;
+	const int default_font_size = static_cast<int>(int(EDITOR_GET("interface/editor/fonts/main_font_size")) * EDSCALE);
+	const float embolden_strength = 0.6f;
 
 	Ref<Font> default_font = load_internal_font(_font_Inter_Regular, _font_Inter_Regular_size, font_hinting, font_antialiasing, true, font_subpixel_positioning, font_disable_embedded_bitmaps, false);
 	Ref<Font> default_font_msdf = load_internal_font(_font_Inter_Regular, _font_Inter_Regular_size, font_hinting, font_antialiasing, true, font_subpixel_positioning, font_disable_embedded_bitmaps, font_allow_msdf);
@@ -281,8 +281,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		default_fc->set_opentype_features(default_features);
 		default_fc->set_base_font(default_font);
 	}
-	default_fc->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
-	default_fc->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);
+	default_fc->set_spacing(TextServer::SPACING_TOP, static_cast<int>(-EDSCALE));
+	default_fc->set_spacing(TextServer::SPACING_BOTTOM, static_cast<int>(-EDSCALE));
 	Dictionary default_fc_opentype;
 	default_fc_opentype["weight"] = 400;
 	default_fc->set_variation_opentype(default_fc_opentype);
@@ -301,8 +301,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		default_fc_msdf->set_opentype_features(default_features);
 		default_fc_msdf->set_base_font(default_font_msdf);
 	}
-	default_fc_msdf->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
-	default_fc_msdf->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);
+	default_fc_msdf->set_spacing(TextServer::SPACING_TOP, static_cast<int>(-EDSCALE));
+	default_fc_msdf->set_spacing(TextServer::SPACING_BOTTOM, static_cast<int>(-EDSCALE));
 	default_fc_msdf->set_variation_opentype(default_fc_opentype);
 
 	Ref<FontVariation> bold_fc;
@@ -329,8 +329,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		bold_fc->set_opentype_features(default_features);
 		bold_fc->set_base_font(default_font_bold);
 	}
-	bold_fc->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
-	bold_fc->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);
+	bold_fc->set_spacing(TextServer::SPACING_TOP, static_cast<int>(-EDSCALE));
+	bold_fc->set_spacing(TextServer::SPACING_BOTTOM, static_cast<int>(-EDSCALE));
 	Dictionary bold_fc_opentype;
 	bold_fc_opentype["weight"] = 700;
 	bold_fc->set_variation_opentype(bold_fc_opentype);
@@ -359,8 +359,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		bold_fc_msdf->set_opentype_features(default_features);
 		bold_fc_msdf->set_base_font(default_font_bold_msdf);
 	}
-	bold_fc_msdf->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
-	bold_fc_msdf->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);
+	bold_fc_msdf->set_spacing(TextServer::SPACING_TOP, static_cast<int>(-EDSCALE));
+	bold_fc_msdf->set_spacing(TextServer::SPACING_BOTTOM, static_cast<int>(-EDSCALE));
 	bold_fc_msdf->set_variation_opentype(bold_fc_opentype);
 
 	if (!String(EDITOR_GET("interface/editor/fonts/main_font_custom_opentype_features")).is_empty()) {
@@ -397,8 +397,8 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		EditorSettings::get_singleton()->set_manually("interface/editor/fonts/code_font", "");
 		mono_fc->set_base_font(default_font_mono);
 	}
-	mono_fc->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
-	mono_fc->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);
+	mono_fc->set_spacing(TextServer::SPACING_TOP, static_cast<int>(-EDSCALE));
+	mono_fc->set_spacing(TextServer::SPACING_BOTTOM, static_cast<int>(-EDSCALE));
 
 	Ref<FontVariation> mono_other_fc = mono_fc->duplicate();
 
@@ -454,26 +454,26 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 	// Use fake bold/italics to style the editor log's `print_rich()` output.
 	// Use stronger embolden strength to make bold easier to distinguish from regular text.
 	Ref<FontVariation> mono_other_fc_bold = mono_other_fc->duplicate();
-	mono_other_fc_bold->set_variation_embolden(0.8);
+	mono_other_fc_bold->set_variation_embolden(0.8f);
 
 	Ref<FontVariation> mono_other_fc_italic = mono_other_fc->duplicate();
-	mono_other_fc_italic->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+	mono_other_fc_italic->set_variation_transform(Transform2D(real_t(1.0), real_t(0.2), real_t(0.0), real_t(1.0), real_t(0.0), real_t(0.0)));
 
 	Ref<FontVariation> mono_other_fc_bold_italic = mono_other_fc->duplicate();
-	mono_other_fc_bold_italic->set_variation_embolden(0.8);
-	mono_other_fc_bold_italic->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+	mono_other_fc_bold_italic->set_variation_embolden(0.8f);
+	mono_other_fc_bold_italic->set_variation_transform(Transform2D(real_t(1.0), real_t(0.2), real_t(0.0), real_t(1.0), real_t(0.0), real_t(0.0)));
 
 	Ref<FontVariation> mono_other_fc_mono = mono_other_fc->duplicate();
 	// Use a different font style to distinguish `[code]` in rich prints.
 	// This emulates the "faint" styling used in ANSI escape codes by using a slightly thinner font.
-	mono_other_fc_mono->set_variation_embolden(-0.25);
-	mono_other_fc_mono->set_variation_transform(Transform2D(1.0, 0.1, 0.0, 1.0, 0.0, 0.0));
+	mono_other_fc_mono->set_variation_embolden(-0.25f);
+	mono_other_fc_mono->set_variation_transform(Transform2D(real_t(1.0), real_t(0.1), real_t(0.0), real_t(1.0), real_t(0.0), real_t(0.0)));
 
 	Ref<FontVariation> italic_fc = default_fc->duplicate();
-	italic_fc->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+	italic_fc->set_variation_transform(Transform2D(real_t(1.0), real_t(0.2), real_t(0.0), real_t(1.0), real_t(0.0), real_t(0.0)));
 
 	Ref<FontVariation> bold_italic_fc = bold_fc->duplicate();
-	bold_italic_fc->set_variation_transform(Transform2D(1.0, 0.2, 0.0, 1.0, 0.0, 0.0));
+	bold_italic_fc->set_variation_transform(Transform2D(real_t(1.0), real_t(0.2), real_t(0.0), real_t(1.0), real_t(0.0), real_t(0.0)));
 
 	// Setup theme.
 
@@ -496,15 +496,15 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 	// Title font.
 
 	p_theme->set_font("title", EditorStringName(EditorFonts), bold_fc);
-	p_theme->set_font_size("title_size", EditorStringName(EditorFonts), default_font_size + 1 * EDSCALE);
+	p_theme->set_font_size("title_size", EditorStringName(EditorFonts), static_cast<int>(default_font_size + 1 * EDSCALE));
 
 	p_theme->set_type_variation("MainScreenContainer", "TabContainer");
 	p_theme->set_font(SceneStringName(font), "MainScreenContainer", bold_fc);
-	p_theme->set_font_size(SceneStringName(font_size), "MainScreenContainer", default_font_size + 2 * EDSCALE);
+	p_theme->set_font_size(SceneStringName(font_size), "MainScreenContainer", static_cast<int>(default_font_size + 2 * EDSCALE));
 
 	p_theme->set_type_variation("MainScreenButton", "Button");
 	p_theme->set_font(SceneStringName(font), "MainScreenButton", bold_fc);
-	p_theme->set_font_size(SceneStringName(font_size), "MainScreenButton", default_font_size + 2 * EDSCALE);
+	p_theme->set_font_size(SceneStringName(font_size), "MainScreenButton", static_cast<int>(default_font_size + 2 * EDSCALE));
 
 	// Labels.
 
@@ -516,11 +516,11 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 
 	p_theme->set_type_variation("HeaderMedium", "Label");
 	p_theme->set_font(SceneStringName(font), "HeaderMedium", bold_fc);
-	p_theme->set_font_size(SceneStringName(font_size), "HeaderMedium", default_font_size + 1 * EDSCALE);
+	p_theme->set_font_size(SceneStringName(font_size), "HeaderMedium", static_cast<int>(default_font_size + 1 * EDSCALE));
 
 	p_theme->set_type_variation("HeaderLarge", "Label");
 	p_theme->set_font(SceneStringName(font), "HeaderLarge", bold_fc);
-	p_theme->set_font_size(SceneStringName(font_size), "HeaderLarge", default_font_size + 3 * EDSCALE);
+	p_theme->set_font_size(SceneStringName(font_size), "HeaderLarge", static_cast<int>(default_font_size + 3 * EDSCALE));
 
 	p_theme->set_font("normal_font", "RichTextLabel", default_fc);
 	p_theme->set_font("bold_font", "RichTextLabel", bold_fc);
@@ -528,33 +528,33 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 	p_theme->set_font("bold_italics_font", "RichTextLabel", bold_italic_fc);
 
 	// Documentation fonts
-	p_theme->set_font_size("doc_size", EditorStringName(EditorFonts), int(EDITOR_GET("text_editor/help/help_font_size")) * EDSCALE);
+	p_theme->set_font_size("doc_size", EditorStringName(EditorFonts), static_cast<int>(int(EDITOR_GET("text_editor/help/help_font_size")) * EDSCALE));
 	p_theme->set_font("doc", EditorStringName(EditorFonts), default_fc);
 	p_theme->set_font("doc_bold", EditorStringName(EditorFonts), bold_fc);
 	p_theme->set_font("doc_italic", EditorStringName(EditorFonts), italic_fc);
-	p_theme->set_font_size("doc_title_size", EditorStringName(EditorFonts), int(EDITOR_GET("text_editor/help/help_title_font_size")) * EDSCALE);
+	p_theme->set_font_size("doc_title_size", EditorStringName(EditorFonts), static_cast<int>(int(EDITOR_GET("text_editor/help/help_title_font_size")) * EDSCALE));
 	p_theme->set_font("doc_title", EditorStringName(EditorFonts), bold_fc);
-	p_theme->set_font_size("doc_source_size", EditorStringName(EditorFonts), int(EDITOR_GET("text_editor/help/help_source_font_size")) * EDSCALE);
+	p_theme->set_font_size("doc_source_size", EditorStringName(EditorFonts), static_cast<int>(int(EDITOR_GET("text_editor/help/help_source_font_size")) * EDSCALE));
 	p_theme->set_font("doc_source", EditorStringName(EditorFonts), mono_fc);
-	p_theme->set_font_size("doc_keyboard_size", EditorStringName(EditorFonts), (int(EDITOR_GET("text_editor/help/help_source_font_size")) - 1) * EDSCALE);
+	p_theme->set_font_size("doc_keyboard_size", EditorStringName(EditorFonts), static_cast<int>((int(EDITOR_GET("text_editor/help/help_source_font_size")) - 1) * EDSCALE));
 	p_theme->set_font("doc_keyboard", EditorStringName(EditorFonts), mono_fc);
 
 	// Ruler font
-	p_theme->set_font_size("rulers_size", EditorStringName(EditorFonts), 8 * EDSCALE);
+	p_theme->set_font_size("rulers_size", EditorStringName(EditorFonts), static_cast<int>(8 * EDSCALE));
 	p_theme->set_font("rulers", EditorStringName(EditorFonts), default_fc);
 
 	// Rotation widget font
-	p_theme->set_font_size("rotation_control_size", EditorStringName(EditorFonts), 13 * EDSCALE);
+	p_theme->set_font_size("rotation_control_size", EditorStringName(EditorFonts), static_cast<int>(13 * EDSCALE));
 	p_theme->set_font("rotation_control", EditorStringName(EditorFonts), default_fc);
 
 	// Code font
-	p_theme->set_font_size("source_size", EditorStringName(EditorFonts), int(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE);
+	p_theme->set_font_size("source_size", EditorStringName(EditorFonts), static_cast<int>(int(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE));
 	p_theme->set_font("source", EditorStringName(EditorFonts), mono_fc);
 
-	p_theme->set_font_size("expression_size", EditorStringName(EditorFonts), (int(EDITOR_GET("interface/editor/fonts/code_font_size")) - 1) * EDSCALE);
+	p_theme->set_font_size("expression_size", EditorStringName(EditorFonts), static_cast<int>((int(EDITOR_GET("interface/editor/fonts/code_font_size")) - 1) * EDSCALE));
 	p_theme->set_font("expression", EditorStringName(EditorFonts), mono_other_fc);
 
-	p_theme->set_font_size("output_source_size", EditorStringName(EditorFonts), int(EDITOR_GET("run/output/font_size")) * EDSCALE);
+	p_theme->set_font_size("output_source_size", EditorStringName(EditorFonts), static_cast<int>(int(EDITOR_GET("run/output/font_size")) * EDSCALE));
 	p_theme->set_font("output_source", EditorStringName(EditorFonts), mono_other_fc);
 	p_theme->set_font("output_source_bold", EditorStringName(EditorFonts), mono_other_fc_bold);
 	p_theme->set_font("output_source_italic", EditorStringName(EditorFonts), mono_other_fc_italic);

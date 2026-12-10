@@ -148,8 +148,8 @@ Ref<StyleBoxFlat> EditorThemeManager::make_flat_stylebox(Color p_color, float p_
 	Ref<StyleBoxFlat> style(memnew(StyleBoxFlat));
 	style->set_bg_color(p_color);
 	// Adjust level of detail based on the corners' effective sizes.
-	style->set_corner_detail(Math::ceil(0.8 * p_corner_width * EDSCALE));
-	style->set_corner_radius_all(p_corner_width * EDSCALE);
+	style->set_corner_detail(static_cast<int>(Math::ceil(0.8f * p_corner_width * EDSCALE)));
+	style->set_corner_radius_all(static_cast<int>(p_corner_width * EDSCALE));
 	style->set_content_margin_individual(p_margin_left * EDSCALE, p_margin_top * EDSCALE, p_margin_right * EDSCALE, p_margin_bottom * EDSCALE);
 	return style;
 }
@@ -257,13 +257,13 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 	config.base_spacing = EDITOR_GET("interface/theme/base_spacing");
 	config.extra_spacing = EDITOR_GET("interface/theme/additional_spacing");
 	// Ensure borders are visible when using an editor scale below 100%.
-	config.border_width = CLAMP((int)EDITOR_GET("interface/theme/border_size"), 0, 2) * MAX(1, EDSCALE);
+	config.border_width = static_cast<int>(CLAMP(static_cast<int>(EDITOR_GET("interface/theme/border_size")), 0, 2) * MAX(1.0f, EDSCALE));
 
 	config.draw_extra_borders = EDITOR_GET("interface/theme/draw_extra_borders");
 	config.draw_relationship_lines = EDITOR_GET("interface/theme/draw_relationship_lines");
 	config.relationship_line_opacity = EDITOR_GET("interface/theme/relationship_line_opacity");
 	config.thumb_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-	config.class_icon_size = 16 * EDSCALE;
+	config.class_icon_size = static_cast<int>(16 * EDSCALE);
 	config.enable_touch_optimizations = EDITOR_GET("interface/touchscreen/enable_touch_optimizations");
 	config.gizmo_handle_scale = EDITOR_GET("interface/touchscreen/scale_gizmo_handles");
 	config.subresource_hue_tint = EDITOR_GET("docks/property_editor/subresource_hue_tint");
@@ -321,45 +321,45 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 			float preset_icon_saturation = config.default_icon_saturation;
 
 			// A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
-			const float light_contrast = -0.06;
+			const float light_contrast = -0.06f;
 
 			// Please use alphabetical order if you're adding a new color preset here.
 			if (config.preset == "Black (OLED)") {
-				preset_accent_color = Color(0.45, 0.75, 1.0);
+				preset_accent_color = Color(0.45f, 0.75f, 1.0f);
 				preset_base_color = Color(0, 0, 0);
 				// The contrast rate value is irrelevant on a fully black theme.
-				preset_contrast = 0.0;
+				preset_contrast = 0.0f;
 				preset_draw_extra_borders = true;
 			} else if (config.preset == "Breeze Dark") {
-				preset_accent_color = Color(0.239, 0.682, 0.914);
-				preset_base_color = Color(0.1255, 0.1373, 0.149);
+				preset_accent_color = Color(0.239f, 0.682f, 0.914f);
+				preset_base_color = Color(0.1255f, 0.1373f, 0.149f);
 			} else if (config.preset == "Godot 2") {
-				preset_accent_color = Color(0.53, 0.67, 0.89);
-				preset_base_color = Color(0.24, 0.23, 0.27);
+				preset_accent_color = Color(0.53f, 0.67f, 0.89f);
+				preset_base_color = Color(0.24f, 0.23f, 0.27f);
 				preset_icon_saturation = 1;
 			} else if (config.preset == "Godot 3") {
-				preset_accent_color = Color(0.44, 0.73, 0.98);
-				preset_base_color = Color(0.21, 0.24, 0.29);
+				preset_accent_color = Color(0.44f, 0.73f, 0.98f);
+				preset_base_color = Color(0.21f, 0.24f, 0.29f);
 				preset_icon_saturation = 1;
 			} else if (config.preset == "Gray") {
-				preset_accent_color = Color(0.44, 0.73, 0.98);
-				preset_base_color = Color(0.24, 0.24, 0.24);
+				preset_accent_color = Color(0.44f, 0.73f, 0.98f);
+				preset_base_color = Color(0.24f, 0.24f, 0.24f);
 			} else if (config.preset == "Light") {
-				preset_accent_color = Color(0.18, 0.50, 1.00);
-				preset_base_color = Color(0.9, 0.9, 0.9);
+				preset_accent_color = Color(0.18f, 0.50f, 1.00f);
+				preset_base_color = Color(0.9f, 0.9f, 0.9f);
 				preset_contrast = light_contrast;
 				preset_icon_saturation = 1;
 			} else if (config.preset == "Solarized (Dark)") {
-				preset_accent_color = Color(0.15, 0.55, 0.82);
-				preset_base_color = Color(0.03, 0.21, 0.26);
-				preset_contrast = 0.23;
+				preset_accent_color = Color(0.15f, 0.55f, 0.82f);
+				preset_base_color = Color(0.03f, 0.21f, 0.26f);
+				preset_contrast = 0.23f;
 			} else if (config.preset == "Solarized (Light)") {
-				preset_accent_color = Color(0.15, 0.55, 0.82);
-				preset_base_color = Color(0.89, 0.86, 0.79);
+				preset_accent_color = Color(0.15f, 0.55f, 0.82f);
+				preset_base_color = Color(0.89f, 0.86f, 0.79f);
 				preset_contrast = light_contrast;
 			} else { // Default
-				preset_accent_color = Color(0.337, 0.62, 1.0);
-				preset_base_color = Color(0.161, 0.161, 0.161);
+				preset_accent_color = Color(0.337f, 0.62f, 1.0f);
+				preset_base_color = Color(0.161f, 0.161f, 0.161f);
 			}
 
 			config.accent_color = preset_accent_color;
@@ -430,12 +430,12 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 	config.dark_icon_and_font = is_dark_icon_and_font();
 
 	config.base_margin = config.base_spacing;
-	config.increased_margin = config.base_spacing + config.extra_spacing * 0.75;
-	config.separation_margin = (config.base_spacing + config.extra_spacing / 2) * EDSCALE;
-	config.popup_margin = config.base_margin * 2.4 * EDSCALE;
+	config.increased_margin = static_cast<int>(config.base_spacing + config.extra_spacing * 0.75f);
+	config.separation_margin = static_cast<int>((config.base_spacing + config.extra_spacing / 2) * EDSCALE);
+	config.popup_margin = static_cast<int>(config.base_margin * 2.4f * EDSCALE);
 	// Make sure content doesn't stick to window decorations; this can be fixed in future with layout changes.
-	config.window_border_margin = MAX(1, config.base_margin * EDSCALE);
-	config.top_bar_separation = MAX(1, config.base_margin * EDSCALE);
+	config.window_border_margin = static_cast<int>(MAX(1.0f, config.base_margin * EDSCALE));
+	config.top_bar_separation = static_cast<int>(MAX(1.0f, config.base_margin * EDSCALE));
 
 	// Force the v_separation to be even so that the spacing on top and bottom is even.
 	// If the vsep is odd and cannot be split into 2 even groups (of pixels), then it will be lopsided.
@@ -490,67 +490,67 @@ void EditorThemeManager::_populate_text_editor_styles(const Ref<EditorTheme> &p_
 			// Adaptive colors for comments and elements with lower relevance.
 			const Color dim_color = Color(p_config.font_color, 0.5);
 			const float mono_value = p_config.mono_color.r;
-			const Color alpha1 = Color(mono_value, mono_value, mono_value, 0.07);
-			const Color alpha2 = Color(mono_value, mono_value, mono_value, 0.14);
-			const Color alpha3 = Color(mono_value, mono_value, mono_value, 0.27);
+			const Color alpha1 = Color(mono_value, mono_value, mono_value, 0.07f);
+			const Color alpha2 = Color(mono_value, mono_value, mono_value, 0.14f);
+			const Color alpha3 = Color(mono_value, mono_value, mono_value, 0.27f);
 
 			// Syntax highlight token colors.
-			colors["text_editor/theme/highlighting/symbol_color"] = p_config.dark_icon_and_font ? Color(0.67, 0.79, 1) : Color(0, 0, 0.61);
-			colors["text_editor/theme/highlighting/keyword_color"] = p_config.dark_icon_and_font ? Color(1.0, 0.44, 0.52) : Color(0.9, 0.135, 0.51);
-			colors["text_editor/theme/highlighting/control_flow_keyword_color"] = p_config.dark_icon_and_font ? Color(1.0, 0.55, 0.8) : Color(0.743, 0.12, 0.8);
-			colors["text_editor/theme/highlighting/base_type_color"] = p_config.dark_icon_and_font ? Color(0.26, 1.0, 0.76) : Color(0, 0.6, 0.2);
-			colors["text_editor/theme/highlighting/engine_type_color"] = p_config.dark_icon_and_font ? Color(0.56, 1, 0.86) : Color(0.11, 0.55, 0.4);
-			colors["text_editor/theme/highlighting/user_type_color"] = p_config.dark_icon_and_font ? Color(0.78, 1, 0.93) : Color(0.18, 0.45, 0.4);
-			colors["text_editor/theme/highlighting/comment_color"] = p_config.dark_icon_and_font ? dim_color : Color(0.08, 0.08, 0.08, 0.5);
-			colors["text_editor/theme/highlighting/doc_comment_color"] = p_config.dark_icon_and_font ? Color(0.6, 0.7, 0.8, 0.8) : Color(0.15, 0.15, 0.4, 0.7);
-			colors["text_editor/theme/highlighting/string_color"] = p_config.dark_icon_and_font ? Color(1, 0.93, 0.63) : Color(0.6, 0.42, 0);
-			colors["text_editor/theme/highlighting/string_placeholder_color"] = p_config.dark_icon_and_font ? Color(1, 0.75, 0.4) : Color(0.93, 0.6, 0.33);
+			colors["text_editor/theme/highlighting/symbol_color"] = p_config.dark_icon_and_font ? Color(0.67f, 0.79f, 1) : Color(0, 0, 0.61f);
+			colors["text_editor/theme/highlighting/keyword_color"] = p_config.dark_icon_and_font ? Color(1.0f, 0.44f, 0.52f) : Color(0.9f, 0.135f, 0.51f);
+			colors["text_editor/theme/highlighting/control_flow_keyword_color"] = p_config.dark_icon_and_font ? Color(1.0f, 0.55f, 0.8f) : Color(0.743f, 0.12f, 0.8f);
+			colors["text_editor/theme/highlighting/base_type_color"] = p_config.dark_icon_and_font ? Color(0.26f, 1.0f, 0.76f) : Color(0, 0.6f, 0.2f);
+			colors["text_editor/theme/highlighting/engine_type_color"] = p_config.dark_icon_and_font ? Color(0.56f, 1, 0.86f) : Color(0.11f, 0.55f, 0.4f);
+			colors["text_editor/theme/highlighting/user_type_color"] = p_config.dark_icon_and_font ? Color(0.78f, 1, 0.93f) : Color(0.18f, 0.45f, 0.4f);
+			colors["text_editor/theme/highlighting/comment_color"] = p_config.dark_icon_and_font ? dim_color : Color(0.08f, 0.08f, 0.08f, 0.5f);
+			colors["text_editor/theme/highlighting/doc_comment_color"] = p_config.dark_icon_and_font ? Color(0.6f, 0.7f, 0.8f, 0.8f) : Color(0.15f, 0.15f, 0.4f, 0.7f);
+			colors["text_editor/theme/highlighting/string_color"] = p_config.dark_icon_and_font ? Color(1, 0.93f, 0.63f) : Color(0.6f, 0.42f, 0);
+			colors["text_editor/theme/highlighting/string_placeholder_color"] = p_config.dark_icon_and_font ? Color(1, 0.75f, 0.4f) : Color(0.93f, 0.6f, 0.33f);
 
 			// Use the brightest background color on a light theme (which generally uses a negative contrast rate).
-			colors["text_editor/theme/highlighting/background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * (p_config.dark_icon_and_font ? 1.2 : 1.8)).clamp();
-			colors["text_editor/theme/highlighting/completion_background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * 0.3).clamp();
+			colors["text_editor/theme/highlighting/background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * (p_config.dark_icon_and_font ? 1.2f : 1.8f)).clamp();
+			colors["text_editor/theme/highlighting/completion_background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * 0.3f).clamp();
 			colors["text_editor/theme/highlighting/completion_selected_color"] = alpha1;
 			colors["text_editor/theme/highlighting/completion_existing_color"] = alpha2;
 			// Same opacity as the scroll grabber editor icon.
-			colors["text_editor/theme/highlighting/completion_scroll_color"] = Color(mono_value, mono_value, mono_value, 0.29);
-			colors["text_editor/theme/highlighting/completion_scroll_hovered_color"] = Color(mono_value, mono_value, mono_value, 0.4);
+			colors["text_editor/theme/highlighting/completion_scroll_color"] = Color(mono_value, mono_value, mono_value, 0.29f);
+			colors["text_editor/theme/highlighting/completion_scroll_hovered_color"] = Color(mono_value, mono_value, mono_value, 0.4f);
 			colors["text_editor/theme/highlighting/completion_font_color"] = p_config.font_color;
 			colors["text_editor/theme/highlighting/text_color"] = p_config.font_color;
 			colors["text_editor/theme/highlighting/line_number_color"] = dim_color;
-			colors["text_editor/theme/highlighting/safe_line_number_color"] = p_config.dark_icon_and_font ? (dim_color * Color(1, 1.2, 1, 1.5)) : Color(0, 0.4, 0, 0.75);
+			colors["text_editor/theme/highlighting/safe_line_number_color"] = p_config.dark_icon_and_font ? (dim_color * Color(1, 1.2f, 1, 1.5f)) : Color(0, 0.4f, 0, 0.75f);
 			colors["text_editor/theme/highlighting/caret_color"] = p_config.mono_color;
 			colors["text_editor/theme/highlighting/caret_background_color"] = p_config.mono_color.inverted();
 			colors["text_editor/theme/highlighting/text_selected_color"] = Color(0, 0, 0, 0);
 			colors["text_editor/theme/highlighting/selection_color"] = p_config.selection_color;
-			colors["text_editor/theme/highlighting/brace_mismatch_color"] = p_config.dark_icon_and_font ? p_config.error_color : Color(1, 0.08, 0, 1);
+			colors["text_editor/theme/highlighting/brace_mismatch_color"] = p_config.dark_icon_and_font ? p_config.error_color : Color(1, 0.08f, 0, 1);
 			colors["text_editor/theme/highlighting/current_line_color"] = alpha1;
 			// Contrast is positive in dark themes and negative in light themes. Lerping with a negative weight
 			// gives us lighter lines than base_color in dark themes and darker lines in light themes.
-			colors["text_editor/theme/highlighting/line_length_guideline_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * -1.25).clamp();
+			colors["text_editor/theme/highlighting/line_length_guideline_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * -1.25f).clamp();
 			colors["text_editor/theme/highlighting/word_highlighted_color"] = alpha1;
-			colors["text_editor/theme/highlighting/number_color"] = p_config.dark_icon_and_font ? Color(0.63, 1, 0.88) : Color(0, 0.55, 0.28, 1);
-			colors["text_editor/theme/highlighting/function_color"] = p_config.dark_icon_and_font ? Color(0.34, 0.7, 1.0) : Color(0, 0.225, 0.9, 1);
-			colors["text_editor/theme/highlighting/member_variable_color"] = p_config.dark_icon_and_font ? Color(0.34, 0.7, 1.0).lerp(p_config.mono_color, 0.6) : Color(0, 0.4, 0.68, 1);
-			colors["text_editor/theme/highlighting/mark_color"] = Color(p_config.error_color.r, p_config.error_color.g, p_config.error_color.b, 0.3);
-			colors["text_editor/theme/highlighting/warning_color"] = Color(p_config.warning_color.r, p_config.warning_color.g, p_config.warning_color.b, 0.15);
-			colors["text_editor/theme/highlighting/bookmark_color"] = Color(0.08, 0.49, 0.98);
-			colors["text_editor/theme/highlighting/breakpoint_color"] = p_config.dark_icon_and_font ? p_config.error_color : Color(1, 0.27, 0.2, 1);
-			colors["text_editor/theme/highlighting/executing_line_color"] = Color(0.98, 0.89, 0.27);
+			colors["text_editor/theme/highlighting/number_color"] = p_config.dark_icon_and_font ? Color(0.63f, 1, 0.88f) : Color(0, 0.55f, 0.28f, 1);
+			colors["text_editor/theme/highlighting/function_color"] = p_config.dark_icon_and_font ? Color(0.34f, 0.7f, 1.0f) : Color(0, 0.225f, 0.9f, 1);
+			colors["text_editor/theme/highlighting/member_variable_color"] = p_config.dark_icon_and_font ? Color(0.34f, 0.7f, 1.0f).lerp(p_config.mono_color, 0.6f) : Color(0, 0.4f, 0.68f, 1);
+			colors["text_editor/theme/highlighting/mark_color"] = Color(p_config.error_color.r, p_config.error_color.g, p_config.error_color.b, 0.3f);
+			colors["text_editor/theme/highlighting/warning_color"] = Color(p_config.warning_color.r, p_config.warning_color.g, p_config.warning_color.b, 0.15f);
+			colors["text_editor/theme/highlighting/bookmark_color"] = Color(0.08f, 0.49f, 0.98f);
+			colors["text_editor/theme/highlighting/breakpoint_color"] = p_config.dark_icon_and_font ? p_config.error_color : Color(1, 0.27f, 0.2f, 1);
+			colors["text_editor/theme/highlighting/executing_line_color"] = Color(0.98f, 0.89f, 0.27f);
 			colors["text_editor/theme/highlighting/code_folding_color"] = alpha3;
-			colors["text_editor/theme/highlighting/folded_code_region_color"] = Color(0.68, 0.46, 0.77, 0.2);
+			colors["text_editor/theme/highlighting/folded_code_region_color"] = Color(0.68f, 0.46f, 0.77f, 0.2f);
 			colors["text_editor/theme/highlighting/search_result_color"] = alpha1;
-			colors["text_editor/theme/highlighting/search_result_border_color"] = p_config.dark_icon_and_font ? Color(0.41, 0.61, 0.91, 0.38) : Color(0, 0.4, 1, 0.38);
-			colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89, 0.7, 0.2);
-			colors["text_editor/theme/highlighting/error_underline_color"] = Color(1.0, 0.0, 0.0);
+			colors["text_editor/theme/highlighting/search_result_border_color"] = p_config.dark_icon_and_font ? Color(0.41f, 0.61f, 0.91f, 0.38f) : Color(0, 0.4f, 1, 0.38f);
+			colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89f, 0.7f, 0.2f);
+			colors["text_editor/theme/highlighting/error_underline_color"] = Color(1.0f, 0.0f, 0.0f);
 
 			if (p_config.dark_icon_and_font) {
-				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77, 0.35, 0.35);
-				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72, 0.61, 0.48);
-				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56, 0.67, 0.51);
+				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77f, 0.35f, 0.35f);
+				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72f, 0.61f, 0.48f);
+				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56f, 0.67f, 0.51f);
 			} else {
-				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.8, 0.14, 0.14);
-				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.75, 0.39, 0.03);
-				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.24, 0.54, 0.09);
+				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.8f, 0.14f, 0.14f);
+				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.75f, 0.39f, 0.03f);
+				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.24f, 0.54f, 0.09f);
 			}
 		} else if (is_godot2_theme) {
 			colors = EditorSettings::get_godot2_text_editor_theme();
@@ -620,35 +620,35 @@ void EditorThemeManager::_populate_visual_shader_styles(const Ref<EditorTheme> &
 	String visual_shader_color_theme = ed_settings->get("editors/visual_editors/color_theme");
 	if (visual_shader_color_theme == "Default") {
 		// Connection type colors
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/scalar_color", Color(0.55, 0.55, 0.55), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector2_color", Color(0.44, 0.43, 0.64), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector3_color", Color(0.337, 0.314, 0.71), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector4_color", Color(0.7, 0.65, 0.147), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/boolean_color", Color(0.243, 0.612, 0.349), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/transform_color", Color(0.71, 0.357, 0.64), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/sampler_color", Color(0.659, 0.4, 0.137), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/scalar_color", Color(0.55f, 0.55f, 0.55f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector2_color", Color(0.44f, 0.43f, 0.64f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector3_color", Color(0.337f, 0.314f, 0.71f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector4_color", Color(0.7f, 0.65f, 0.147f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/boolean_color", Color(0.243f, 0.612f, 0.349f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/transform_color", Color(0.71f, 0.357f, 0.64f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/sampler_color", Color(0.659f, 0.4f, 0.137f), true);
 
 		// Node category colors (used for the node headers)
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/output_color", Color(0.26, 0.10, 0.15), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/color_color", Color(0.5, 0.5, 0.1), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/conditional_color", Color(0.208, 0.522, 0.298), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/input_color", Color(0.502, 0.2, 0.204), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/scalar_color", Color(0.1, 0.5, 0.6), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/textures_color", Color(0.5, 0.3, 0.1), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/transform_color", Color(0.5, 0.3, 0.5), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/utility_color", Color(0.2, 0.2, 0.2), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/vector_color", Color(0.2, 0.2, 0.5), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/special_color", Color(0.098, 0.361, 0.294), true);
-		ed_settings->set_initial_value("editors/visual_editors/category_colors/particle_color", Color(0.12, 0.358, 0.8), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/output_color", Color(0.26f, 0.10f, 0.15f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/color_color", Color(0.5f, 0.5f, 0.1f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/conditional_color", Color(0.208f, 0.522f, 0.298f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/input_color", Color(0.502f, 0.2f, 0.204f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/scalar_color", Color(0.1f, 0.5f, 0.6f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/textures_color", Color(0.5f, 0.3f, 0.1f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/transform_color", Color(0.5f, 0.3f, 0.5f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/utility_color", Color(0.2f, 0.2f, 0.2f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/vector_color", Color(0.2f, 0.2f, 0.5f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/special_color", Color(0.098f, 0.361f, 0.294f), true);
+		ed_settings->set_initial_value("editors/visual_editors/category_colors/particle_color", Color(0.12f, 0.358f, 0.8f), true);
 
 	} else if (visual_shader_color_theme == "Legacy") {
 		// Connection type colors
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/scalar_color", Color(0.38, 0.85, 0.96), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector2_color", Color(0.74, 0.57, 0.95), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector3_color", Color(0.84, 0.49, 0.93), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector4_color", Color(1.0, 0.125, 0.95), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/boolean_color", Color(0.55, 0.65, 0.94), true);
-		ed_settings->set_initial_value("editors/visual_editors/connection_colors/transform_color", Color(0.96, 0.66, 0.43), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/scalar_color", Color(0.38f, 0.85f, 0.96f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector2_color", Color(0.74f, 0.57f, 0.95f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector3_color", Color(0.84f, 0.49f, 0.93f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/vector4_color", Color(1.0f, 0.125f, 0.95f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/boolean_color", Color(0.55f, 0.65f, 0.94f), true);
+		ed_settings->set_initial_value("editors/visual_editors/connection_colors/transform_color", Color(0.96f, 0.66f, 0.43f), true);
 		ed_settings->set_initial_value("editors/visual_editors/connection_colors/sampler_color", Color(1.0, 1.0, 0.0), true);
 
 		// Node category colors (used for the node headers)
