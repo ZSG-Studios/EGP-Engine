@@ -688,6 +688,7 @@ void JoltArea2D::call_queries() {
 	flush(areas_by_id, area_monitor_callback);
 }
 
+// Any change to the bytes written here must bump SNAPSHOT_FORMAT_VERSION in 2d/egp/jolt_rollback_2d.cpp in the same commit.
 void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	struct SavedRefCount {
 		ShapeIndexPair indices;

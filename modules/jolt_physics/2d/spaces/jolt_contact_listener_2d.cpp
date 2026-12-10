@@ -886,6 +886,7 @@ bool JoltContactListener2D::is_one_way_pair_accepted(const JPH::BodyID &p_body_i
 	return accepted != nullptr && *accepted;
 }
 
+// Any change to the bytes written here must bump SNAPSHOT_FORMAT_VERSION in 2d/egp/jolt_rollback_2d.cpp in the same commit.
 void JoltContactListener2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	LocalVector<JPH::SubShapeIDPair> overlaps;
 	overlaps.reserve(area_overlaps.size());

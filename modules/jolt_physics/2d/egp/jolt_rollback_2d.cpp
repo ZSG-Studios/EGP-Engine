@@ -49,10 +49,13 @@
 namespace {
 
 constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' };
-// Bump whenever the bytes any part writes change: the snapshot, an object's or the contact listener's
-// `save_rollback_state`. 2: bodies before areas (0daf85b5a), the body record's flags byte (37fe91c70) and transform
-// scale (502517e6a).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 2;
+// Bump whenever the bytes any part writes change: the snapshot, or the `save_rollback_state` of JoltBody2D,
+// JoltArea2D or JoltContactListener2D.
+// 2: the contact listener section (367c3b9b0); bodies before areas (0daf85b5a); the area record (8b8fa232); the body
+//    record without its area list (efe7b17ca), with a flags byte (37fe91c70) and the transform scale (502517e6a).
+// 3: each area overlap with its arrival number, in first-enter order, the pending added and removed lists and a
+//    queued byte; the contact listener's last arrival number (21955d6da).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 3;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
@@ -234,7 +237,7 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 	r_state.jolt = jolt_recorder.GetData();
 
 	// Each object's state is preceded by its body ID, so a restore can check it is reading the right object. Bodies
-	// come before areas: an area's restore rewrites the area lists of the bodies it overlaps.
+	// come before areas, a fixed order the restore reads back in the same way.
 	JPH::StateRecorderImpl adapter_recorder;
 
 	for (const bool areas : { false, true }) {
@@ -369,8 +372,7 @@ bool JoltRollback2D::restore(JoltSpace2D &p_space, const PackedByteArray &p_byte
 	return false;
 }
 
-uint64_t JoltRollback2D::state_hash
-(JoltSpace2D &p_space) {
+uint64_t JoltRollback2D::state_hash(JoltSpace2D &p_space) {
 	ERR_FAIL_COND_V_MSG(p_space.is_stepping(), 0, "The Jolt Physics 2D state hash cannot be taken while the space is stepping.");
 
 	p_space.flush_pending_objects();
