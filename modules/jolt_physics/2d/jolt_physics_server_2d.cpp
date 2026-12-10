@@ -1431,7 +1431,7 @@ void JoltPhysicsServer2D::_release_collision_exceptions(const RID &p_freed, cons
 		return;
 	}
 
-	const LocalVector<RID> owners_to_update = *owners;
+	const LocalVector<RID> owners_to_update(*owners);
 	exception_owners.erase(p_freed);
 
 	for (const RID &owner : owners_to_update) {
