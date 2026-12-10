@@ -3471,7 +3471,8 @@ Array EditorInspectorArray::_extract_properties_as_array(const List<PropertyInfo
 			}
 			if (to_char_index > 0) {
 				const int64_t parsed_index = str.left(to_char_index).to_int();
-				ERR_CONTINUE_MSG(parsed_index > INT32_MAX, vformat("Array element index out of range in property \"%s\".", pi.name));
+				// The array is resized to array_index + 1, which must also fit in int.
+				ERR_CONTINUE_MSG(parsed_index > INT32_MAX - 1, vformat("Array element index out of range in property \"%s\".", pi.name));
 				int array_index = static_cast<int>(parsed_index);
 				Error error = OK;
 				if (array_index >= output.size()) {
