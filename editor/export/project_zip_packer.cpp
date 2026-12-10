@@ -95,7 +95,7 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 
 	uint64_t time = FileAccess::get_modified_time(p_path);
 	if (time == 0) {
-		time = Time::get_singleton()->get_unix_time_from_system();
+		time = static_cast<uint64_t>(Time::get_singleton()->get_unix_time_from_system());
 	}
 	Dictionary tz = Time::get_singleton()->get_time_zone_from_system();
 	time += tz["bias"].operator int() * 60;

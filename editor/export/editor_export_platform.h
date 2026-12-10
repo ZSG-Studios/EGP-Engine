@@ -282,7 +282,7 @@ public:
 	}
 
 	virtual int get_message_count() const {
-		return messages.size();
+		return static_cast<int>(messages.size());
 	}
 
 	virtual ExportMessage get_message(int p_index) const {

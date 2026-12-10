@@ -153,7 +153,7 @@ void EditorExport::remove_export_platform(const Ref<EditorExportPlatform> &p_pla
 }
 
 int EditorExport::get_export_platform_count() const {
-	return export_platforms.size();
+	return static_cast<int>(export_platforms.size());
 }
 
 int EditorExport::get_export_platform_index_by_name(const String &p_name) {
@@ -195,7 +195,7 @@ void EditorExport::add_export_preset(const Ref<EditorExportPreset> &p_preset, in
 }
 
 int EditorExport::get_export_preset_count() const {
-	return export_presets.size();
+	return static_cast<int>(export_presets.size());
 }
 
 Ref<EditorExportPreset> EditorExport::get_export_preset(int p_idx) {

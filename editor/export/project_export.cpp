@@ -175,7 +175,7 @@ void ProjectExportDialog::popup_export() {
 	if (saved_size != Rect2()) {
 		popup(saved_size);
 	} else {
-		popup_centered_clamped(Size2(900, 500) * EDSCALE, 0.7);
+		popup_centered_clamped(Size2(900, 500) * EDSCALE, 0.7f);
 	}
 }
 
@@ -1069,7 +1069,7 @@ void ProjectExportDialog::_fill_resource_tree() {
 	if (f == EditorExportPreset::EXPORT_CUSTOMIZED) {
 		include_files->set_columns(2);
 		include_files->set_column_expand(1, false);
-		include_files->set_column_custom_minimum_width(1, 250 * EDSCALE);
+		include_files->set_column_custom_minimum_width(1, static_cast<int>(250 * EDSCALE));
 	} else {
 		include_files->set_columns(1);
 	}
@@ -1390,7 +1390,7 @@ void ProjectExportDialog::_patch_add_pack_pressed() {
 	Ref<EditorExportPreset> current = get_current_preset();
 	ERR_FAIL_COND(current.is_null());
 
-	patch_index = current->get_patches().size();
+	patch_index = static_cast<int>(current->get_patches().size());
 	patch_dialog->popup_file_dialog();
 }
 
@@ -1582,7 +1582,7 @@ ProjectExportDialog::ProjectExportDialog() {
 
 	VBoxContainer *preset_vb = memnew(VBoxContainer);
 	preset_vb->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	preset_vb->set_stretch_ratio(0.35);
+	preset_vb->set_stretch_ratio(real_t(0.35));
 	main_split->add_child(preset_vb);
 
 	Label *l = memnew(Label(TTRC("Presets")));

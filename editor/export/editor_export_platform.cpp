@@ -161,7 +161,7 @@ bool EditorExportPlatform::fill_log_messages(RichTextLabel *p_log, Error p_err) 
 
 			switch (msg.msg_type) {
 				case EditorExportPlatform::EXPORT_MESSAGE_INFO: {
-					color = p_log->get_theme_color(SceneStringName(font_color), EditorStringName(Editor)) * Color(1, 1, 1, 0.6);
+					color = p_log->get_theme_color(SceneStringName(font_color), EditorStringName(Editor)) * Color(1, 1, 1, 0.6f);
 				} break;
 				case EditorExportPlatform::EXPORT_MESSAGE_WARNING: {
 					icon = p_log->get_editor_theme_icon(SNAME("Warning"));
@@ -1961,7 +1961,7 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			OS::DateTime dt = OS::get_singleton()->get_datetime();
 
 			zip_fileinfo zipfi;
-			zipfi.tmz_date.tm_year = dt.year;
+			zipfi.tmz_date.tm_year = static_cast<int>(dt.year);
 			zipfi.tmz_date.tm_mon = dt.month - 1; // Note: "tm" month range - 0..11, Godot month range - 1..12, https://www.cplusplus.com/reference/ctime/tm/
 			zipfi.tmz_date.tm_mday = dt.day;
 			zipfi.tmz_date.tm_hour = dt.hour;
@@ -2005,7 +2005,7 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			OS::DateTime dt = OS::get_singleton()->get_datetime();
 
 			zip_fileinfo zipfi;
-			zipfi.tmz_date.tm_year = dt.year;
+			zipfi.tmz_date.tm_year = static_cast<int>(dt.year);
 			zipfi.tmz_date.tm_mon = dt.month - 1; // Note: "tm" month range - 0..11, Godot month range - 1..12, https://www.cplusplus.com/reference/ctime/tm/
 			zipfi.tmz_date.tm_mday = dt.day;
 			zipfi.tmz_date.tm_hour = dt.hour;
@@ -2051,7 +2051,7 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 				if (got == 0) {
 					break;
 				}
-				zipWriteInFileInZip(p_zip, buf, got);
+				zipWriteInFileInZip(p_zip, buf, static_cast<unsigned int>(got));
 			}
 
 			zipCloseFileInZip(p_zip);
@@ -2194,7 +2194,7 @@ bool EditorExportPlatform::_encrypt_and_store_directory(Ref<FileAccess> p_fd, Pa
 	Ref<FileAccessEncrypted> fae;
 	Ref<FileAccess> fhead = p_fd;
 
-	fhead->store_32(p_pack_data.file_ofs.size()); //amount of files
+	fhead->store_32(static_cast<uint32_t>(p_pack_data.file_ofs.size())); //amount of files
 
 	if (!p_key.is_empty()) {
 		uint64_t seed = p_seed;

@@ -636,7 +636,7 @@ Vector<uint8_t> EditorExportPreset::resolve_script_encryption_key() {
 				}
 				v |= ct;
 			}
-			script_key_resolved.write[i] = v;
+			script_key_resolved.write[i] = static_cast<uint8_t>(v);
 		}
 	}
 

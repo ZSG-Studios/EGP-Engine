@@ -381,10 +381,10 @@ void ShaderBakerExportPlugin::_customize_shader_version(ShaderRD *p_shader, RID 
 	const int64_t variant_count = p_shader->get_variant_count();
 	const int64_t group_count = p_shader->get_group_count();
 	LocalVector<ShaderGroupItem> group_items;
-	group_items.resize(group_count);
+	group_items.resize(static_cast<uint32_t>(group_count));
 
 	RBSet<uint32_t> groups_to_compile;
-	for (int64_t i = 0; i < group_count; i++) {
+	for (int i = 0; i < group_count; i++) {
 		if (!p_shader->is_group_enabled(i)) {
 			continue;
 		}
@@ -406,7 +406,7 @@ void ShaderBakerExportPlugin::_customize_shader_version(ShaderRD *p_shader, RID 
 		}
 	}
 
-	for (int64_t i = 0; i < variant_count; i++) {
+	for (int i = 0; i < variant_count; i++) {
 		int group = p_shader->get_variant_to_group(i);
 		if (!p_shader->is_variant_enabled(i) || !groups_to_compile.has(group)) {
 			continue;

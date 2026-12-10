@@ -109,7 +109,7 @@ void ExportTemplateManager::_mirrors_request_completed(int p_result, int p_respo
 		return;
 	}
 
-	String response_json = String::utf8((const char *)p_body.ptr(), p_body.size());
+	String response_json = String::utf8((const char *)p_body.ptr(), static_cast<int>(p_body.size()));
 
 	JSON json;
 	Error err = json.parse(response_json);
@@ -263,11 +263,11 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 
 			// Read.
 			unzOpenCurrentFile(pkg);
-			ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), uncomp_data.size());
+			ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
 			ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
 			unzCloseCurrentFile(pkg);
 
-			String data_str = String::utf8((const char *)uncomp_data.ptr(), uncomp_data.size());
+			String data_str = String::utf8((const char *)uncomp_data.ptr(), static_cast<int>(uncomp_data.size()));
 			data_str = data_str.strip_edges();
 
 			// Version number should be of the form major.minor[.patch].status[.module_config]
@@ -339,7 +339,7 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 
 		// Read
 		unzOpenCurrentFile(pkg);
-		ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), uncomp_data.size());
+		ret = unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
 		ERR_BREAK_MSG(ret < 0, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
 		unzCloseCurrentFile(pkg);
 
@@ -1207,7 +1207,7 @@ void ExportTemplateManager::_draw_item_progress(TreeItem *p_item, const Rect2 &p
 		case DownloadStatus::PENDING: {
 			uint64_t frame = Engine::get_singleton()->get_frames_drawn();
 			const Ref<Texture2D> progress_texture = theme_cache.progress_icons[frame / 4 % 8];
-			const Rect2 rect = Rect2(Vector2(p_rect.get_end().x - progress_texture->get_width(), p_rect.position.y + p_rect.size.y * 0.5 - progress_texture->get_height() * 0.5), progress_texture->get_size());
+			const Rect2 rect = Rect2(Vector2(p_rect.get_end().x - progress_texture->get_width(), static_cast<real_t>(p_rect.position.y + p_rect.size.y * 0.5 - progress_texture->get_height() * 0.5)), progress_texture->get_size());
 			RS::get_singleton()->canvas_item_add_texture_rect(ci, rect, progress_texture->get_rid());
 		} break;
 
@@ -1442,7 +1442,7 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 
 			// Read.
 			unzOpenCurrentFile(pkg);
-			unzReadCurrentFile(pkg, uncomp_data.ptrw(), uncomp_data.size());
+			unzReadCurrentFile(pkg, uncomp_data.ptrw(), static_cast<unsigned int>(uncomp_data.size()));
 			unzCloseCurrentFile(pkg);
 
 			if (!dirs_tested.has(base_dir)) {
@@ -1749,7 +1749,7 @@ void TemplateDownloader::_request_completed(int p_result, int p_response_code, c
 
 			int total_entries = decode_uint16(tail_data + eocd_pos + 10);
 			int cd_start_offset = decode_uint32(tail_data + eocd_pos + 16);
-			int buffer_start_abs = file_size - p_body.size();
+			int buffer_start_abs = file_size - static_cast<int>(p_body.size());
 			int current_pos = cd_start_offset - buffer_start_abs;
 			const String target_path = "templates/" + filename;
 
@@ -1971,8 +1971,8 @@ void TemplateDownloader::_download_completed() {
 	// Offsets 4-7 remain 0 (disk numbers).
 	encode_uint16(1, eocd_write + 8); // Number of entries on this disk (2 bytes).
 	encode_uint16(1, eocd_write + 10); // Total number of entries (2 bytes).
-	encode_uint32(cd_record.size(), eocd_write + 12); // Central Directory size (4 bytes).
-	encode_uint32(clean_fragment.size(), eocd_write + 16); // CD start offset (after file data) (4 bytes).
+	encode_uint32(static_cast<uint32_t>(cd_record.size()), eocd_write + 12); // Central Directory size (4 bytes).
+	encode_uint32(static_cast<uint32_t>(clean_fragment.size()), eocd_write + 16); // CD start offset (after file data) (4 bytes).
 
 	// Write Mini-Zip to a file.
 	Ref<FileAccess> f = FileAccess::open(mini_zip_path, FileAccess::WRITE);
