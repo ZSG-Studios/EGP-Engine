@@ -40,9 +40,12 @@
 // PinJoint2D as a Jolt HingeConstraint about +Z through the anchor (PLAN-B 5.7). The hinge also locks rotation about
 // X and Y, which the bodies' Plane2D DOFs already do, so it changes nothing.
 //
-// Angular limits and the motor follow GodotPinJoint2D: they act only when there is a body B, the angle is B's rotation
-// relative to A measured from the rotation at `joint_make_pin`, and a positive angle is a positive 2D rotation (+Z in
-// Jolt, PLAN-B D3), so Godot's lower and upper map to Jolt's limits without a sign change. Jolt's hinge limits must
+// Angular limits and the motor act only when there is a body B, as in GodotPinJoint2D, and a positive angle is a
+// positive 2D rotation (+Z in Jolt, PLAN-B D3), so Godot's lower and upper map to Jolt's limits without a sign change.
+// The limited angle differs from GodotPinJoint2D's: here it is B's rotation relative to A since `joint_make_pin`, as
+// Jolt's hinge measures it. GodotPinJoint2D limits the world angle of the line from A's origin to B's since the joint
+// was made. The two agree when that line turns with B, as with the pin at A's origin and A not turning, and differ
+// otherwise (T-J2, "With the pin between the origins"). Jolt's hinge limits must
 // lie in [-pi, 0] and [0, pi], so the hinge's zero is moved to the middle of Godot's range and the limits become
 // symmetric about it. The motor's torque is unbounded, as in Godot.
 

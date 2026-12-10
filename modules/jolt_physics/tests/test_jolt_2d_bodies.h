@@ -445,7 +445,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11 Bodies with a collision exception pass
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-B11 Concave and boundary shapes never collide with each other, as in Godot") {
+TEST_CASE("[Modules][JoltPhysics2D] T-B11b Concave and boundary shapes never collide with each other, as in Godot") {
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 

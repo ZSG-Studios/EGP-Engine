@@ -35,7 +35,7 @@
 #include "core/templates/list.h"
 
 // T-J1 … T-J6 (PLAN-B 9.1): pin, groove and damped spring joints. Owned by WP3.
-// Most bodies have no shapes, so mass and inertia are set directly and nothing collides; T-J5's collision part uses
+// Most bodies have no shapes, so mass and inertia are set directly and nothing collides; T-J5b uses
 // circle shapes.
 namespace TestJolt2DJoints {
 
@@ -247,6 +247,35 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits hold body B, with Go
 		scene.scope.server->pin_joint_set_flag(scene.joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, false);
 
 		CHECK(scene.spin(real_t(1.0), 60) > real_t(0.9));
+	}
+
+	SUBCASE("With the pin between the origins the limit holds B's rotation, not the angle of the origin line") {
+		// Here the two definitions differ: B turns about a pin halfway along the 100 px arm, so the line from A's
+		// origin to B's turns by about half of B's rotation. GodotPinJoint2D limits that line and would let B turn to
+		// about 1.0 rad; this adapter limits B's rotation relative to A, as Jolt's hinge does, and stops it at 0.5.
+		ServerScope scope;
+		const Vector2 pin(0, 50);
+		const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D());
+		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 100)), real_t(1.0), real_t(1.0));
+
+		JointScope joint(scope.server);
+		scope.server->joint_make_pin(joint.rid, pin, body_a, body_b);
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_LOWER, real_t(-0.3));
+		scope.server->pin_joint_set_param(joint.rid, PS2DE::PIN_JOINT_LIMIT_UPPER, real_t(0.5));
+		scope.server->pin_joint_set_flag(joint.rid, PS2DE::PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED, true);
+
+		// Spin B about the pin at 1 rad/s (rigid motion, v = omega x r with r from the pin).
+		const Vector2 arm = Vector2(0, 100) - pin;
+		set_velocity(scope, body_b, Vector2(-arm.y, arm.x), real_t(1.0));
+		scope.step(120);
+
+		const Transform2D transform_b = scope.get_transform(body_b);
+		CHECK(is_near(transform_b.get_rotation(), real_t(0.5), real_t(0.02)));
+		CHECK(is_near(transform_b.get_origin(), pin + arm.rotated(real_t(0.5)), real_t(2.0)));
+
+		// The origin line has turned by about 0.25 rad, well inside the limits Godot would apply to it.
+		const real_t line_angle = Math::angle_difference(Vector2(0, 100).angle(), transform_b.get_origin().angle());
+		CHECK(is_near(line_angle, real_t(0.25), real_t(0.02)));
 	}
 }
 
@@ -474,7 +503,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5 Disabled collisions are mutual exceptio
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J5 Bodies joined with collisions disabled pass through each other") {
+TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled pass through each other") {
 	ServerScope scope;
 	const RID circle = scope.circle(real_t(20.0));
 
@@ -535,7 +564,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J6 The pin motor reaches its target veloci
 	CHECK(is_near(scope.get_angular_velocity(body_b), real_t(-2.0), real_t(0.02)));
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-J6 As in GodotPinJoint2D, a pin to the world has no motor") {
+TEST_CASE("[Modules][JoltPhysics2D] T-J6b As in GodotPinJoint2D, a pin to the world has no motor") {
 	ServerScope scope;
 
 	const RID body = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 0)), real_t(1.0), real_t(100.0));
