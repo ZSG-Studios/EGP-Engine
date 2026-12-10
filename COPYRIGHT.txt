@@ -349,6 +349,11 @@ Comment: International Components for Unicode
 Copyright: 1991-2026, Unicode, Inc.
 License: Unicode
 
+Files: thirdparty/jolt_physics/*
+Comment: Jolt Physics
+Copyright: 2021, Jorrit Rouwe
+License: Expat
+
 Files: thirdparty/libbacktrace/*
 Comment: libbacktrace
 Copyright: 2012-2021, Free Software Foundation, Inc.
