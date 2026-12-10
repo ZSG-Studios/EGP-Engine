@@ -279,6 +279,7 @@ TEST_CASE("[AHashMap] Copy constructor") {
 	AHashMap<int, int> map1(map0);
 	CHECK(map0.size() == map1.size());
 	CHECK(map0.get_capacity() == map1.get_capacity());
+	REQUIRE_OR_RETURN(map0.has(0) && map1.has(0), "Both maps hold key 0.");
 	CHECK(*map0.getptr(0) == *map1.getptr(0));
 }
 
@@ -293,6 +294,7 @@ TEST_CASE("[AHashMap] Operator =") {
 	map1 = map0;
 	CHECK(map0.size() == map1.size());
 	CHECK(map0.get_capacity() == map1.get_capacity());
+	REQUIRE_OR_RETURN(map0.has(0) && map1.has(0), "Both maps hold key 0.");
 	CHECK(*map0.getptr(0) == *map1.getptr(0));
 }
 

@@ -44,9 +44,9 @@ TEST_CASE("[LRU] Store and read") {
 	lru.insert(50, 2);
 	lru.insert(100, 5);
 
-	CHECK(lru.has(1));
-	CHECK(lru.has(50));
-	CHECK(lru.has(100));
+	REQUIRE_OR_RETURN(lru.has(1), "The cache holds key 1.");
+	REQUIRE_OR_RETURN(lru.has(50), "The cache holds key 50.");
+	REQUIRE_OR_RETURN(lru.has(100), "The cache holds key 100.");
 	CHECK(!lru.has(200));
 
 	CHECK(lru.get(1) == 1);
