@@ -146,11 +146,18 @@ static String _make_summary_block(const String &p_indent, const String &p_xml_te
 	return block + p_indent + "/// </summary>" + p_after;
 }
 
-// Builds a `/// <param>` line for a generated parameter named `p_cs_name`; `@` is not part of
-// the tag's name attribute.
-static String _make_param_doc(const String &p_indent, const String &p_cs_name, const String &p_xml_text) {
-	String tag_name = p_cs_name.begins_with("@") ? p_cs_name.substr(1) : p_cs_name;
-	return p_indent + "/// <param name=\"" + tag_name + "\">" + p_xml_text + "</param>";
+// Builds a `/// <remarks>` block from `p_lines` (each one valid XML), every line starting with
+// `p_indent` and the block preceded by a newline. Returns an empty string when there are no lines.
+static String _make_remarks_block(const String &p_indent, const Vector<String> &p_lines) {
+	if (p_lines.is_empty()) {
+		return String();
+	}
+
+	String block = "\n" + p_indent + "/// <remarks>\n";
+	for (const String &line : p_lines) {
+		block += p_indent + "/// " + line + "\n";
+	}
+	return block + p_indent + "/// </remarks>";
 }
 
 // The following properties currently need to be defined with `new` to avoid warnings. We treat
@@ -2884,7 +2891,7 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 		icall_params += ", " + sformat(p_itype.cs_in_expr, self_reference);
 	}
 
-	StringBuilder params_doc;
+	Vector<String> null_default_remarks;
 
 	// Retrieve information from the arguments
 	const ArgumentInterface &first = p_imethod.arguments.front()->get();
@@ -2991,10 +2998,11 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 			// Escape < and > in the attribute default value
 			String param_def_arg = def_arg.replacen("<", "&lt;").replacen(">", "&gt;");
 
-			// The class reference has no per-parameter text; this tag states the generated null default.
-			params_doc.append("\n");
-			params_doc.append(_make_param_doc(INDENT1, iarg.name,
-					"If the parameter is null, then the default value is <c>" + param_def_arg + "</c>."));
+			// The class reference has no per-parameter text, so generated methods carry no <param>
+			// tags (one tag would make CS1573 require all of them). The null default is a remark.
+			// The paramref name attribute must not include the @.
+			String paramref_name = iarg.name.begins_with("@") ? iarg.name.substr(1) : iarg.name;
+			null_default_remarks.push_back("If <paramref name=\"" + paramref_name + "\"/> is null, the engine default <c>" + param_def_arg + "</c> is used.");
 		} else {
 			if (arg_type->cs_in.size()) {
 				cs_in_statements << sformat(arg_type->cs_in, arg_type->c_type, iarg.name,
@@ -3041,9 +3049,7 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 			p_output.append(_make_summary_block(INDENT1, xml_summary, "\n"));
 		}
 
-		if (params_doc.get_string_length()) {
-			p_output.append(params_doc.as_string());
-		}
+		p_output.append(_make_remarks_block(INDENT1, null_default_remarks));
 
 		if (p_imethod.is_deprecated) {
 			p_output.append(MEMBER_BEGIN "[Obsolete(\"");
