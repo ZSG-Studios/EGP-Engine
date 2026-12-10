@@ -1464,7 +1464,7 @@ Vector<String> ProjectConverter3To4::check_for_rename_colors(Vector<String> &lin
 	return found_renames;
 }
 
-void ProjectConverter3To4::fix_tool_declaration(Vector<SourceLine> &source_lines, const RegExContainer &reg_container) {
+void ProjectConverter3To4::fix_tool_declaration(Vector<SourceLine> &source_lines, const RegExContainer &) {
 	// In godot4, "tool" became "@tool" and must be located at the top of the file.
 	for (int i = 0; i < source_lines.size(); ++i) {
 		if (source_lines[i].line == "tool") {
@@ -1475,7 +1475,7 @@ void ProjectConverter3To4::fix_tool_declaration(Vector<SourceLine> &source_lines
 	}
 }
 
-void ProjectConverter3To4::fix_pause_mode(Vector<SourceLine> &source_lines, const RegExContainer &reg_container) {
+void ProjectConverter3To4::fix_pause_mode(Vector<SourceLine> &source_lines, const RegExContainer &) {
 	// In Godot 3, the pause_mode 2 equals the PAUSE_MODE_PROCESS value.
 	// In Godot 4, the pause_mode PAUSE_MODE_PROCESS was renamed to PROCESS_MODE_ALWAYS and equals the number 3.
 	// We therefore convert pause_mode = 2 to pause_mode = 3.
@@ -2330,7 +2330,7 @@ void ProjectConverter3To4::process_gdscript_line(String &line, const RegExContai
 	}
 }
 
-void ProjectConverter3To4::process_csharp_line(String &line, const RegExContainer &reg_container) {
+void ProjectConverter3To4::process_csharp_line(String &line, const RegExContainer &) {
 	line = line.replace("OS.GetWindowSafeArea()", "DisplayServer.ScreenGetUsableRect()");
 
 	// GetTree().SetInputAsHandled() -> GetViewport().SetInputAsHandled()
