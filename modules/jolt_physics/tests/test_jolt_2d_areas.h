@@ -37,8 +37,8 @@
 #include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
 
 // T-AR1 … T-AR8 and T-CT1 … T-CT5 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
-// debug contacts. Owned by WP4. Tests that read a body's total gravity, damping or contact impulse need WP3's force
-// integration and fail until WP3 lands; they are never skipped.
+// debug contacts. Owned by WP4. Tests that read a body's total gravity, damping or contact impulse also exercise WP3's
+// force integration (JoltBody2D::pre_step).
 namespace TestJolt2DAreas {
 
 using namespace TestJolt2D;
@@ -227,7 +227,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR2 Area-area monitoring respects monitora
 // Godot 2D (GodotBody2D::_compute_area_gravity_and_damping): areas in priority order, highest first. COMBINE adds,
 // REPLACE sets, *_REPLACE stops; the space's default gravity is added unless an area stopped.
 TEST_CASE("[Modules][JoltPhysics2D] T-AR3 Gravity override modes and priority give Godot's total gravity") {
-	// Needs WP3: fails until it lands; the body's total gravity comes from WP3's force integration (JoltBody2D::pre_step).
+	// The body's total gravity comes from WP3's force integration (JoltBody2D::pre_step).
 	struct Expected {
 		PS2DE::AreaSpaceOverrideMode mode;
 		Vector2 gravity;
@@ -310,7 +310,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR3 Gravity override modes and priority gi
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's formula") {
-	// Needs WP3: fails until it lands; the body's total gravity comes from WP3's force integration.
+	// The body's total gravity comes from WP3's force integration.
 	// GodotArea2D: with a unit distance d, g(r) = gravity * d^2 / r^2 towards the centre; without one, g = gravity.
 	const real_t gravity = real_t(500.0);
 	const real_t unit_distance = real_t(100.0);
@@ -349,7 +349,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's fo
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-AR5 Damp overrides combine and replace") {
-	// Needs WP3: fails until it lands; the body's total damping comes from WP3's force integration.
+	// The body's total damping comes from WP3's force integration.
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.5), real_t(0.25));
 
@@ -538,7 +538,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT1 Reported contacts respect max_contacts
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT2 The contact impulse of a resting body is about m g dt") {
-	// Needs WP3: fails until it lands; the box only rests on the floor once WP3 integrates gravity.
+	// The box rests on the floor through WP3's gravity integration.
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
@@ -723,8 +723,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 	// Area 2 REPLACEs the gravity and area 1 COMBINE_REPLACEs it: in arrival order (area 2 first) the bodies fall; in
 	// body id order (area 1 first) they would be pushed right. At step 25 area 2 is moved away, so both bodies leave it
 	// in the same flush and its two exits are reported in first-enter order (body 2, then body 1).
-	// The body hash of the first subcase needs JoltBody2D to list equal-priority areas by JoltArea2D::get_body_arrival
-	// (the restore re-adds both areas to both bodies); it fails until that lands.
+	// The body hash of the first subcase relies on JoltBody2D listing equal-priority areas by JoltArea2D::get_body_arrival
+	// (the restore re-adds both areas to both bodies).
 	ServerScope scope;
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
 	REQUIRE(jolt != nullptr);

@@ -870,10 +870,17 @@ bool JoltBody2D::has_collision_exception(const RID &p_excepted_body) const {
 }
 
 void JoltBody2D::_insert_area_by_priority(JoltArea2D *p_area, uint32_t p_ref_count) {
-	// Highest priority first: gravity and damping are folded in this order in pre_step.
+	// Highest priority first: gravity and damping are folded in this order in pre_step. Areas of equal priority are
+	// listed by when they joined this list (JoltArea2D::get_body_arrival), so a rollback restore, which re-adds them in
+	// any order, gives the same list as the run it restores.
+	const JPH::BodyID body_id = get_jolt_id();
+	const real_t priority = p_area->get_priority();
+	const uint64_t arrival = p_area->get_body_arrival(body_id);
+
 	uint32_t i = 0;
 	for (; i < areas.size(); i++) {
-		if (p_area->get_priority() > areas[i]->get_priority()) {
+		const real_t other_priority = areas[i]->get_priority();
+		if (priority > other_priority || (priority == other_priority && arrival < areas[i]->get_body_arrival(body_id))) {
 			break;
 		}
 	}
