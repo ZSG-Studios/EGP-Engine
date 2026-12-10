@@ -436,6 +436,7 @@ Patches:
 - `0006-saturating-stores.patch` (EGP: bug fix, see the commit)
 - `0007-feature-value-width.patch` (EGP: bug fix, see the commit)
 - `0008-maybe-unused-cleanup.patch` (EGP: maybe_unused cleanup, see the commit)
+- `0009-unsigned-slot-attributes.patch` (EGP: bug fix, see the commit)
 
 ## grisu2
 

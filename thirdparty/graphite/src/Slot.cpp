@@ -248,8 +248,14 @@ int Slot::getAttr(const Segment *seg, attrCode ind, uint8 subindex) const
         c-> x ; c->setFlags(c->flags() & ~SlotCollision::COLL_KNOWN); } \
         break; }
 
-void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, const SlotMap & map)
+void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, long long fullValue, const SlotMap & map)
 {
+    // Signed attributes (positions, advances, shifts, offsets, user and
+    // justification values) are clamped to int16. Unsigned and bit-field
+    // attributes (attach-to, glyph IDs, classes, flags, weights) keep the low
+    // 16 bits, which is what storing through int16 into uint16 gave before.
+    const int16 value = saturate_cast<int16>(fullValue);
+    const uint16 uvalue = static_cast<uint16>(fullValue & 0xFFFF);
     if (ind == gr_slatUserDefnV1)
     {
         ind = gr_slatUserDefn;
@@ -269,7 +275,7 @@ void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, cons
     case gr_slatAdvY :  m_advance.y = value; break;
     case gr_slatAttTo :
     {
-        const uint16 idx = uint16(value);
+        const uint16 idx = uvalue;
         if (idx < map.size() && map[idx])
         {
             Slot *other = map[idx];
@@ -308,7 +314,7 @@ void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, cons
     case gr_slatAttWithXOff :
     case gr_slatAttWithYOff :   break;
     case gr_slatAttLevel :
-        m_attLevel = byte(value);
+        m_attLevel = static_cast<byte>(uvalue & 0xFF);
         break;
     case gr_slatBreak :
         seg->charinfo(m_original)->breakWeight(value);
@@ -316,7 +322,7 @@ void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, cons
     case gr_slatCompRef :   break;      // not sure what to do here
     case gr_slatDir : break;
     case gr_slatInsert :
-        markInsertBefore(value? true : false);
+        markInsertBefore(uvalue != 0);
         break;
     case gr_slatPosX :      break; // can't set these here
     case gr_slatPosY :      break;
@@ -325,31 +331,31 @@ void Slot::setAttr(Segment *seg, attrCode ind, uint8 subindex, int16 value, cons
     case gr_slatMeasureSol :    break;
     case gr_slatMeasureEol :    break;
     case gr_slatJWidth :    just(value); break;
-    case gr_slatSegSplit :  seg->charinfo(m_original)->addflags(value & 3); break;
+    case gr_slatSegSplit :  seg->charinfo(m_original)->addflags(static_cast<uint8>(uvalue & 3)); break;
     case gr_slatUserDefn :  m_userAttr[subindex] = value; break;
     case gr_slatColFlags :  {
         SlotCollision *c = seg->collisionInfo(this);
         if (c)
-            c->setFlags(value);
+            c->setFlags(uvalue);
         break; }
     case gr_slatColLimitblx :	SLOTCOLSETCOMPLEXATTR(Rect, limit(), setLimit(Rect(Position(value, s.bl.y), s.tr)))
     case gr_slatColLimitbly :	SLOTCOLSETCOMPLEXATTR(Rect, limit(), setLimit(Rect(Position(s.bl.x, value), s.tr)))
     case gr_slatColLimittrx :	SLOTCOLSETCOMPLEXATTR(Rect, limit(), setLimit(Rect(s.bl, Position(value, s.tr.y))))
     case gr_slatColLimittry :	SLOTCOLSETCOMPLEXATTR(Rect, limit(), setLimit(Rect(s.bl, Position(s.tr.x, value))))
-    case gr_slatColMargin :		SLOTCOLSETATTR(setMargin(value))
-    case gr_slatColMarginWt :	SLOTCOLSETATTR(setMarginWt(value))
-    case gr_slatColExclGlyph :	SLOTCOLSETATTR(setExclGlyph(value))
+    case gr_slatColMargin :		SLOTCOLSETATTR(setMargin(uvalue))
+    case gr_slatColMarginWt :	SLOTCOLSETATTR(setMarginWt(uvalue))
+    case gr_slatColExclGlyph :	SLOTCOLSETATTR(setExclGlyph(uvalue))
     case gr_slatColExclOffx :	SLOTCOLSETCOMPLEXATTR(Position, exclOffset(), setExclOffset(Position(value, s.y)))
     case gr_slatColExclOffy :	SLOTCOLSETCOMPLEXATTR(Position, exclOffset(), setExclOffset(Position(s.x, value)))
-    case gr_slatSeqClass :		SLOTCOLSETATTR(setSeqClass(value))
-	case gr_slatSeqProxClass :	SLOTCOLSETATTR(setSeqProxClass(value))
-    case gr_slatSeqOrder :		SLOTCOLSETATTR(setSeqOrder(value))
+    case gr_slatSeqClass :		SLOTCOLSETATTR(setSeqClass(uvalue))
+	case gr_slatSeqProxClass :	SLOTCOLSETATTR(setSeqProxClass(uvalue))
+    case gr_slatSeqOrder :		SLOTCOLSETATTR(setSeqOrder(uvalue))
     case gr_slatSeqAboveXoff :	SLOTCOLSETATTR(setSeqAboveXoff(value))
-    case gr_slatSeqAboveWt :	SLOTCOLSETATTR(setSeqAboveWt(value))
+    case gr_slatSeqAboveWt :	SLOTCOLSETATTR(setSeqAboveWt(uvalue))
     case gr_slatSeqBelowXlim :	SLOTCOLSETATTR(setSeqBelowXlim(value))
-    case gr_slatSeqBelowWt :	SLOTCOLSETATTR(setSeqBelowWt(value))
-    case gr_slatSeqValignHt :	SLOTCOLSETATTR(setSeqValignHt(value))
-    case gr_slatSeqValignWt :	SLOTCOLSETATTR(setSeqValignWt(value))
+    case gr_slatSeqBelowWt :	SLOTCOLSETATTR(setSeqBelowWt(uvalue))
+    case gr_slatSeqValignHt :	SLOTCOLSETATTR(setSeqValignHt(uvalue))
+    case gr_slatSeqValignWt :	SLOTCOLSETATTR(setSeqValignWt(uvalue))
     default :
         break;
     }
