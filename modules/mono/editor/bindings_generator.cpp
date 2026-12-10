@@ -4034,6 +4034,16 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 		ClassDB::get_property_list(type_cname, &property_list, true);
 
 		HashMap<StringName, StringName> accessor_methods;
+		// Accessors of more than one property, such as Control's _set_anchor for all four anchors. No single
+		// property describes them, so they get no description from a property.
+		HashSet<StringName> shared_accessor_methods;
+		auto add_accessor = [&](const StringName &p_method, const StringName &p_property) {
+			HashMap<StringName, StringName>::Iterator existing = accessor_methods.find(p_method);
+			if (existing && existing->value != p_property) {
+				shared_accessor_methods.insert(p_method);
+			}
+			accessor_methods[p_method] = p_property;
+		};
 
 		for (const PropertyInfo &property : property_list) {
 			if (property.usage & PROPERTY_USAGE_GROUP || property.usage & PROPERTY_USAGE_SUBGROUP || property.usage & PROPERTY_USAGE_CATEGORY || (property.type == Variant::NIL && property.usage & PROPERTY_USAGE_ARRAY)) {
@@ -4055,10 +4065,10 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				iprop.is_hidden = true;
 			} else {
 				if (iprop.setter != StringName()) {
-					accessor_methods[iprop.setter] = iprop.cname;
+					add_accessor(iprop.setter, iprop.cname);
 				}
 				if (iprop.getter != StringName()) {
-					accessor_methods[iprop.getter] = iprop.cname;
+					add_accessor(iprop.getter, iprop.cname);
 				}
 			}
 
@@ -4273,7 +4283,9 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 				// It's easier this way, but also we don't know if an accessor method in a different class
 				// could have other purposes, so better leave those untouched.
 				imethod.is_hidden = true;
-				imethod.accessor_property = accessor->value;
+				if (!shared_accessor_methods.has(imethod.cname)) {
+					imethod.accessor_property = accessor->value;
+				}
 			}
 
 			if (itype.class_doc) {
