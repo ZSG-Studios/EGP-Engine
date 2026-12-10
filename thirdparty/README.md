@@ -155,23 +155,6 @@ Patches:
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
-## d3d12ma
-
-- Upstream: https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator
-- Version: 3.1.0 (0fa62ed3a0a69b73230a8ec1faa752d4061c8dc8, 2026)
-- License: MIT
-
-Files extracted from upstream source:
-
-- `src/D3D12MemAlloc.cpp`, `src/D3D12MemAlloc.natvis`
-- `include/D3D12MemAlloc.h`
-- `LICENSE.txt`, `NOTICES.txt`
-
-Patches:
-
-- `0001-mingw-support.patch` ([GH-83452](https://github.com/godotengine/godot/pull/83452))
-
-
 ## directx_headers
 
 - Upstream: https://github.com/microsoft/DirectX-Headers
