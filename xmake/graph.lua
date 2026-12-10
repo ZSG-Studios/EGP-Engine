@@ -144,8 +144,8 @@ function includes(source)
     return result
 end
 
--- Jolt's ABI defines, set by the owner's decision D1 (upstream's SCsub sets none of them: cross-platform
--- determinism, and Jolt's SSE4.1/SSE4.2 paths on both platforms). modules/jolt_physics and the
+-- Jolt's ABI defines, set by the owner's decision PLAN-C D1 (upstream's SCsub sets none of them:
+-- cross-platform determinism, and Jolt's SSE4.1/SSE4.2 paths on both platforms). modules/jolt_physics and the
 -- jolt-physics vendor group (egp-tools engine-modules.json, compile and export defines both checked in
 -- vendor.lua) must use the same list: Jolt aborts at start-up when its feature bits differ, and the SSE
 -- paths must match on both platforms (MSVC never defines __SSE4_2__) for deterministic results.
