@@ -60,14 +60,17 @@ TEST_CASE("[RandomNumberGenerator] Integer range via modulo") {
 	}
 }
 
-TEST_CASE_MAY_FAIL("[RandomNumberGenerator] Integer 32 bit") {
+// EGP: the three tests that upstream marks TEST_CASE_MAY_FAIL use fixed seeds here, and check the exact results PCG32
+// gives for them, so they pass or fail the same way on every run.
+TEST_CASE("[RandomNumberGenerator] Integer 32 bit") {
 	Ref<RandomNumberGenerator> rng = memnew(RandomNumberGenerator);
-	rng->set_seed(0); // Change the seed if this fails.
+	rng->set_seed(0);
 
 	bool higher = false;
+	uint32_t n = 0;
 	int i;
 	for (i = 0; i < 1000; i++) {
-		uint32_t n = rng->randi();
+		n = rng->randi();
 		if (n > 0x0fff'ffff) {
 			higher = true;
 			break;
@@ -76,6 +79,9 @@ TEST_CASE_MAY_FAIL("[RandomNumberGenerator] Integer 32 bit") {
 	INFO("Current seed: ", rng->get_seed());
 	INFO("Current iteration: ", i);
 	CHECK_MESSAGE(higher, "Given current seed, this should give an integer higher than 0x0fff'ffff at least once.");
+	// Seed 0 gives 881477183 (0x348a463f) first.
+	CHECK(i == 0);
+	CHECK(n == 881477183U);
 }
 
 TEST_CASE("[RandomNumberGenerator] Float and integer range") {
@@ -141,43 +147,48 @@ TEST_CASE("[RandomNumberGenerator] Float and integer range") {
 	}
 }
 
-TEST_CASE_MAY_FAIL("[RandomNumberGenerator] Normal distribution") {
-	Ref<RandomNumberGenerator> rng = memnew(RandomNumberGenerator);
-	rng->set_seed(1); // Change the seed if this fails.
-	INFO("Should give a number between -5 to 5 (5 std deviations away; above 99.7% chance it will be in this range).");
-	INFO("Standard randfn function call.");
+// Counts how many of 100 randfn(p_mean, p_deviation) values lie within one deviation of the mean, after checking each
+// lies within five. With a fixed seed the count is exact. The closest value to one deviation is 5.8e-4 deviations
+// from it, which no difference between math libraries can cross.
+static int check_normal_block(const Ref<RandomNumberGenerator> &p_rng, real_t p_mean, real_t p_deviation) {
+	int within_one = 0;
 	for (int i = 0; i < 100; i++) {
-		real_t n = rng->randfn();
-		CHECK(n >= -5);
-		CHECK(n <= 5);
+		real_t n = p_rng->randfn(p_mean, p_deviation);
+		CHECK(n >= p_mean - 5 * p_deviation);
+		CHECK(n <= p_mean + 5 * p_deviation);
+		if (Math::abs(n - p_mean) <= p_deviation) {
+			within_one++;
+		}
 	}
+	return within_one;
+}
+
+TEST_CASE("[RandomNumberGenerator] Normal distribution") {
+	// randfn draws two randf() (single precision) or two randd() (double precision) values, which use 2 and 3
+	// randi() values each, so the two precisions give different counts.
+#ifdef REAL_T_IS_DOUBLE
+	const int expected_within_one[4] = { 70, 64, 65, 73 };
+#else
+	const int expected_within_one[4] = { 71, 67, 66, 70 };
+#endif // REAL_T_IS_DOUBLE
+
+	Ref<RandomNumberGenerator> rng = memnew(RandomNumberGenerator);
+	rng->set_seed(1);
+	INFO("Should give a number between -5 to 5 (5 std deviations away).");
+	INFO("Standard randfn function call.");
+	CHECK(check_normal_block(rng, 0, 1) == expected_within_one[0]);
 
 	INFO("Should give number between -5 to 5 after multiple randi/randf calls.");
-	INFO("5 std deviations away; above 99.7% chance it will be in this range.");
 	rng->randf();
 	rng->randi();
-	for (int i = 0; i < 100; i++) {
-		real_t n = rng->randfn();
-		CHECK(n >= -5);
-		CHECK(n <= 5);
-	}
+	CHECK(check_normal_block(rng, 0, 1) == expected_within_one[1]);
 
 	INFO("Checks if user defined mean and deviation work properly.");
-	INFO("5 std deviations away; above 99.7% chance it will be in this range.");
-	for (int i = 0; i < 100; i++) {
-		real_t n = rng->randfn(5, 10);
-		CHECK(n >= -45);
-		CHECK(n <= 55);
-	}
+	CHECK(check_normal_block(rng, 5, 10) == expected_within_one[2]);
 
 	INFO("Checks if randfn works with changed seeds.");
-	INFO("5 std deviations away; above 99.7% chance it will be in this range.");
-	rng->randomize();
-	for (int i = 0; i < 100; i++) {
-		real_t n = rng->randfn(3, 3);
-		CHECK(n >= -12);
-		CHECK(n <= 18);
-	}
+	rng->set_seed(2);
+	CHECK(check_normal_block(rng, 3, 3) == expected_within_one[3]);
 }
 
 TEST_CASE("[RandomNumberGenerator] Zero for first number immediately after seeding") {
@@ -251,15 +262,19 @@ TEST_CASE("[RandomNumberGenerator] Restore from seed") {
 	CHECK_MESSAGE(s0_2_before == s0_2_after, msg);
 }
 
-TEST_CASE_MAY_FAIL("[RandomNumberGenerator] randi_range bias check") {
+TEST_CASE("[RandomNumberGenerator] randi_range bias check") {
 	int zeros = 0;
 	int ones = 0;
 	Ref<RandomNumberGenerator> rng = memnew(RandomNumberGenerator);
+	rng->set_seed(0);
 	for (int i = 0; i < 10000; i++) {
 		int val = rng->randi_range(0, 1);
 		val == 0 ? zeros++ : ones++;
 	}
 	CHECK_MESSAGE(std::abs(zeros * 1.0 / ones - 1.0) < 0.1, "The ratio of zeros to ones should be nearly 1");
+	// randi_range uses only integer arithmetic, so seed 0 gives these counts on every platform and precision.
+	CHECK(zeros == 4965);
+	CHECK(ones == 5035);
 
 	int vals[10] = { 0 };
 	for (int i = 0; i < 1000000; i++) {
@@ -268,6 +283,13 @@ TEST_CASE_MAY_FAIL("[RandomNumberGenerator] randi_range bias check") {
 
 	for (int i = 0; i < 10; i++) {
 		CHECK_MESSAGE(std::abs(vals[i] / 1000000.0 - 0.1) < 0.01, "Each element should appear roughly 10% of the time");
+	}
+
+	// The same seed continues into this loop.
+	const int expected_vals[10] = { 99798, 100388, 99781, 99823, 100028, 99530, 99889, 100204, 100504, 100055 };
+	for (int i = 0; i < 10; i++) {
+		INFO("Value ", i);
+		CHECK(vals[i] == expected_vals[i]);
 	}
 }
 
