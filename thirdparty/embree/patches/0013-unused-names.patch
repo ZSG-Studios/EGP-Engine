@@ -368,7 +368,7 @@ index 939b946f8..411259fb5 100644
          vmask = intersectNodeKRobust<N,K>(node.getAABBNode(), i, ray, dist);
          return true;
 diff --git a/thirdparty/embree/kernels/common/accel.h b/thirdparty/embree/kernels/common/accel.h
-index ba6c6483b..c0301a5b2 100644
+index d138aad1f..d7897b4d8 100644
 --- a/thirdparty/embree/kernels/common/accel.h
 +++ b/thirdparty/embree/kernels/common/accel.h
 @@ -24,7 +24,7 @@ namespace embree

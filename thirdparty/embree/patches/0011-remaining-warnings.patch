@@ -41,7 +41,7 @@ index dc2ef3b27..e971fbb7c 100644
        size_t numSubTrees;
        NodeRef subTrees[MAX_NUM_SUB_TREES];
 diff --git a/thirdparty/embree/kernels/common/accel.h b/thirdparty/embree/kernels/common/accel.h
-index e527280ce..ba6c6483b 100644
+index e527280ce..d138aad1f 100644
 --- a/thirdparty/embree/kernels/common/accel.h
 +++ b/thirdparty/embree/kernels/common/accel.h
 @@ -437,6 +437,21 @@ namespace embree
