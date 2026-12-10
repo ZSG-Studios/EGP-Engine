@@ -356,7 +356,7 @@ Error EditorImportBlendRunner::do_import_direct(const Dictionary &p_options) {
 	return OK;
 }
 
-void EditorImportBlendRunner::_resources_reimported(const PackedStringArray &p_files) {
+void EditorImportBlendRunner::_resources_reimported(const PackedStringArray &) {
 	if (is_running()) {
 		// After a batch of imports is done, wait a few seconds before trying to kill blender,
 		// in case of having multiple imports trigger in quick succession.

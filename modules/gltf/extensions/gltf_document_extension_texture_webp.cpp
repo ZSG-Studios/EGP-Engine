@@ -31,7 +31,7 @@
 #include "gltf_document_extension_texture_webp.h"
 
 // Import process.
-Error GLTFDocumentExtensionTextureWebP::import_preflight(Ref<GLTFState> p_state, const Vector<String> &p_extensions) {
+Error GLTFDocumentExtensionTextureWebP::import_preflight(Ref<GLTFState>, const Vector<String> &p_extensions) {
 	if (!p_extensions.has("EXT_texture_webp")) {
 		return ERR_SKIP;
 	}
@@ -44,7 +44,7 @@ Vector<String> GLTFDocumentExtensionTextureWebP::get_supported_extensions() {
 	return ret;
 }
 
-Error GLTFDocumentExtensionTextureWebP::parse_image_data(Ref<GLTFState> p_state, const PackedByteArray &p_image_data, const String &p_mime_type, Ref<Image> r_image) {
+Error GLTFDocumentExtensionTextureWebP::parse_image_data(Ref<GLTFState>, const PackedByteArray &p_image_data, const String &p_mime_type, Ref<Image> r_image) {
 	if (p_mime_type == "image/webp") {
 		return r_image->load_webp_from_buffer(p_image_data);
 	}
@@ -55,7 +55,7 @@ String GLTFDocumentExtensionTextureWebP::get_image_file_extension() {
 	return ".webp";
 }
 
-Error GLTFDocumentExtensionTextureWebP::parse_texture_json(Ref<GLTFState> p_state, const Dictionary &p_texture_json, Ref<GLTFTexture> r_gltf_texture) {
+Error GLTFDocumentExtensionTextureWebP::parse_texture_json(Ref<GLTFState>, const Dictionary &p_texture_json, Ref<GLTFTexture> r_gltf_texture) {
 	if (!p_texture_json.has("extensions")) {
 		return OK;
 	}
@@ -76,7 +76,7 @@ Vector<String> GLTFDocumentExtensionTextureWebP::get_saveable_image_formats() {
 	return ret;
 }
 
-PackedByteArray GLTFDocumentExtensionTextureWebP::serialize_image_to_bytes(Ref<GLTFState> p_state, Ref<Image> p_image, Dictionary &r_image_dict, const String &p_image_format, float p_lossy_quality) {
+PackedByteArray GLTFDocumentExtensionTextureWebP::serialize_image_to_bytes(Ref<GLTFState>, Ref<Image> p_image, Dictionary &r_image_dict, const String &p_image_format, float p_lossy_quality) {
 	if (p_image_format == "Lossless WebP") {
 		r_image_dict["mimeType"] = "image/webp";
 		return p_image->save_webp_to_buffer(false);
@@ -87,7 +87,7 @@ PackedByteArray GLTFDocumentExtensionTextureWebP::serialize_image_to_bytes(Ref<G
 	ERR_FAIL_V(PackedByteArray());
 }
 
-Error GLTFDocumentExtensionTextureWebP::save_image_at_path(Ref<GLTFState> p_state, Ref<Image> p_image, const String &p_file_path, const String &p_image_format, float p_lossy_quality) {
+Error GLTFDocumentExtensionTextureWebP::save_image_at_path(Ref<GLTFState>, Ref<Image> p_image, const String &p_file_path, const String &p_image_format, float p_lossy_quality) {
 	if (p_image_format == "Lossless WebP") {
 		p_image->save_webp(p_file_path, false);
 		return OK;
@@ -98,7 +98,7 @@ Error GLTFDocumentExtensionTextureWebP::save_image_at_path(Ref<GLTFState> p_stat
 	return ERR_INVALID_PARAMETER;
 }
 
-Error GLTFDocumentExtensionTextureWebP::serialize_texture_json(Ref<GLTFState> p_state, Dictionary &r_texture_json, Ref<GLTFTexture> p_gltf_texture, const String &p_image_format) {
+Error GLTFDocumentExtensionTextureWebP::serialize_texture_json(Ref<GLTFState> p_state, Dictionary &r_texture_json, Ref<GLTFTexture> p_gltf_texture, const String &) {
 	Dictionary ext_texture_webp;
 	ext_texture_webp["source"] = p_gltf_texture->get_src_image();
 	Dictionary texture_extensions;

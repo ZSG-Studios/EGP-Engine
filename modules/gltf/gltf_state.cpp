@@ -390,7 +390,7 @@ GLTFNodeIndex GLTFState::get_node_index(Node *p_node) const {
 	return -1;
 }
 
-int GLTFState::get_animation_players_count(int p_anim_player_index) const {
+int GLTFState::get_animation_players_count(int) const {
 	return animation_players.size();
 }
 

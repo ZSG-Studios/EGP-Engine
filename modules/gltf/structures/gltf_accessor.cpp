@@ -1427,7 +1427,7 @@ PackedByteArray GLTFAccessor::encode_variants_as_bytes(const Array &p_input_data
 	return encode_floats_as_bytes(numbers);
 }
 
-GLTFAccessorIndex GLTFAccessor::store_accessor_data_into_state(const Ref<GLTFState> &p_gltf_state, const PackedByteArray &p_data_bytes, const GLTFBufferView::ArrayBufferTarget p_buffer_view_target, const GLTFBufferIndex p_buffer_index, const bool p_deduplicate) {
+GLTFAccessorIndex GLTFAccessor::store_accessor_data_into_state(const Ref<GLTFState> &p_gltf_state, const PackedByteArray &p_data_bytes, const GLTFBufferView::ArrayBufferTarget p_buffer_view_target, const GLTFBufferIndex, const bool p_deduplicate) {
 	ERR_FAIL_COND_V_MSG(p_data_bytes.is_empty(), -1, "glTF export: Cannot store nothing.");
 	// Update `count` based on the size of the data. It's possible that `count` may already be correct, but this function is public, so this prevents footguns.
 	const int64_t bytes_per_vec = _get_bytes_per_vector();

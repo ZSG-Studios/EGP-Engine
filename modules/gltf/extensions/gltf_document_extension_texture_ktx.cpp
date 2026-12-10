@@ -31,7 +31,7 @@
 #include "gltf_document_extension_texture_ktx.h"
 
 // Import process.
-Error GLTFDocumentExtensionTextureKTX::import_preflight(Ref<GLTFState> p_state, const Vector<String> &p_extensions) {
+Error GLTFDocumentExtensionTextureKTX::import_preflight(Ref<GLTFState>, const Vector<String> &p_extensions) {
 	if (!p_extensions.has("KHR_texture_basisu")) {
 		return ERR_SKIP;
 	}
@@ -44,14 +44,14 @@ Vector<String> GLTFDocumentExtensionTextureKTX::get_supported_extensions() {
 	return ret;
 }
 
-Error GLTFDocumentExtensionTextureKTX::parse_image_data(Ref<GLTFState> p_state, const PackedByteArray &p_image_data, const String &p_mime_type, Ref<Image> r_image) {
+Error GLTFDocumentExtensionTextureKTX::parse_image_data(Ref<GLTFState>, const PackedByteArray &p_image_data, const String &p_mime_type, Ref<Image> r_image) {
 	if (p_mime_type == "image/ktx2") {
 		return r_image->load_ktx_from_buffer(p_image_data);
 	}
 	return OK;
 }
 
-Error GLTFDocumentExtensionTextureKTX::parse_texture_json(Ref<GLTFState> p_state, const Dictionary &p_texture_json, Ref<GLTFTexture> r_gltf_texture) {
+Error GLTFDocumentExtensionTextureKTX::parse_texture_json(Ref<GLTFState>, const Dictionary &p_texture_json, Ref<GLTFTexture> r_gltf_texture) {
 	if (!p_texture_json.has("extensions")) {
 		return OK;
 	}

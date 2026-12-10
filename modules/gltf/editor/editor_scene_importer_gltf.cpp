@@ -42,7 +42,7 @@ void EditorSceneFormatImporterGLTF::get_extensions(List<String> *r_extensions) c
 
 Node *EditorSceneFormatImporterGLTF::import_scene(const String &p_path, uint32_t p_flags,
 		const HashMap<StringName, Variant> &p_options,
-		List<String> *r_missing_deps, Error *r_err) {
+		List<String> *, Error *r_err) {
 	Ref<GLTFDocument> gltf_doc;
 	gltf_doc.instantiate();
 	Ref<GLTFState> gltf_state;
@@ -104,7 +104,7 @@ void EditorSceneFormatImporterGLTF::handle_compatibility_options(HashMap<StringN
 	}
 }
 
-Variant EditorSceneFormatImporterGLTF::get_option_visibility(const String &p_path, const String &p_scene_import_type,
-		const String &p_option, const HashMap<StringName, Variant> &p_options) {
+Variant EditorSceneFormatImporterGLTF::get_option_visibility(const String &, const String &,
+		const String &, const HashMap<StringName, Variant> &) {
 	return true;
 }

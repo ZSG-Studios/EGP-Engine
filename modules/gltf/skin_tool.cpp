@@ -818,7 +818,7 @@ String SkinTool::_gen_unique_bone_name(HashSet<String> &r_unique_names, const St
 Error SkinTool::_asset_parse_skins(
 		const Vector<SkinNodeIndex> &input_skin_indices,
 		const Vector<Ref<GLTFSkin>> &input_skins,
-		const Vector<Ref<GLTFNode>> &input_nodes,
+		const Vector<Ref<GLTFNode>> &,
 		Vector<SkinNodeIndex> &output_skin_indices,
 		Vector<Ref<GLTFSkin>> &output_skins,
 		HashMap<GLTFNodeIndex, bool> &joint_mapping) {
