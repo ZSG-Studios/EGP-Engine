@@ -332,6 +332,8 @@ Error ResourceUID::load_from_cache(bool p_reset) {
 	for (uint32_t i = 0; i < entry_count; i++) {
 		int64_t id = f->get_64();
 		int32_t len = f->get_32();
+		// A corrupt length would make len + 1 wrap and index the buffer out of bounds.
+		ERR_FAIL_COND_V(len < 0 || len == INT32_MAX, ERR_FILE_CORRUPT);
 		Cache c;
 		c.cs.resize_uninitialized(len + 1);
 		ERR_FAIL_COND_V(c.cs.size() != len + 1, ERR_FILE_CORRUPT); // Out of memory.
@@ -398,6 +400,8 @@ String ResourceUID::get_path_from_cache(Ref<FileAccess> &p_cache_file, const Str
 		for (uint32_t i = 0; i < entry_count; i++) {
 			int64_t id = p_cache_file->get_64();
 			int32_t len = p_cache_file->get_32();
+			// A corrupt length would make len + 1 wrap and index the buffer out of bounds, or seek backwards.
+			ERR_FAIL_COND_V(len < 0 || len == INT32_MAX, String());
 
 			if (id == uid_from_string) {
 				CharString cs;
