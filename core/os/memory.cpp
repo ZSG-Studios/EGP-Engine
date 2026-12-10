@@ -79,7 +79,7 @@ void Memory::free_aligned_static(void *p_memory) {
 }
 
 template <bool p_ensure_zero>
-void *Memory::alloc_static(size_t p_bytes, bool p_pad_align) {
+void *Memory::alloc_static(size_t p_bytes, [[maybe_unused]] bool p_pad_align) {
 #ifdef DEBUG_ENABLED
 	bool prepad = true;
 #else
@@ -170,7 +170,7 @@ void *Memory::realloc_static(void *p_memory, size_t p_bytes, bool p_pad_align) {
 	}
 }
 
-void Memory::free_static(void *p_ptr, bool p_pad_align) {
+void Memory::free_static(void *p_ptr, [[maybe_unused]] bool p_pad_align) {
 	ERR_FAIL_NULL(p_ptr);
 
 	uint8_t *mem = (uint8_t *)p_ptr;

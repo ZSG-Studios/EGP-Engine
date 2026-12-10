@@ -200,9 +200,9 @@ public:
 		PackedStringArray *library_dependencies = nullptr;
 	};
 
-	virtual Error open_dynamic_library(const String &p_path, void *&p_library_handle, GDExtensionData *p_data = nullptr) { return ERR_UNAVAILABLE; }
-	virtual Error close_dynamic_library(void *p_library_handle) { return ERR_UNAVAILABLE; }
-	virtual Error get_dynamic_library_symbol_handle(void *p_library_handle, const String &p_name, void *&p_symbol_handle, bool p_optional = false) { return ERR_UNAVAILABLE; }
+	virtual Error open_dynamic_library([[maybe_unused]] const String &p_path, [[maybe_unused]] void *&p_library_handle, [[maybe_unused]] GDExtensionData *p_data = nullptr) { return ERR_UNAVAILABLE; }
+	virtual Error close_dynamic_library([[maybe_unused]] void *p_library_handle) { return ERR_UNAVAILABLE; }
+	virtual Error get_dynamic_library_symbol_handle([[maybe_unused]] void *p_library_handle, [[maybe_unused]] const String &p_name, [[maybe_unused]] void *&p_symbol_handle, [[maybe_unused]] bool p_optional = false) { return ERR_UNAVAILABLE; }
 
 	virtual void set_low_processor_usage_mode(bool p_enabled);
 	virtual bool is_in_low_processor_usage_mode() const;
@@ -213,11 +213,11 @@ public:
 	bool is_delta_smoothing_enabled() const;
 
 	virtual Vector<String> get_system_fonts() const { return Vector<String>(); }
-	virtual String get_system_font_path(const String &p_font_name, int p_weight = 400, int p_stretch = 100, bool p_italic = false) const { return String(); }
-	virtual Vector<String> get_system_font_path_for_text(const String &p_font_name, const String &p_text, const String &p_locale = String(), const String &p_script = String(), int p_weight = 400, int p_stretch = 100, bool p_italic = false) const { return Vector<String>(); }
+	virtual String get_system_font_path([[maybe_unused]] const String &p_font_name, [[maybe_unused]] int p_weight = 400, [[maybe_unused]] int p_stretch = 100, [[maybe_unused]] bool p_italic = false) const { return String(); }
+	virtual Vector<String> get_system_font_path_for_text([[maybe_unused]] const String &p_font_name, [[maybe_unused]] const String &p_text, [[maybe_unused]] const String &p_locale = String(), [[maybe_unused]] const String &p_script = String(), [[maybe_unused]] int p_weight = 400, [[maybe_unused]] int p_stretch = 100, [[maybe_unused]] bool p_italic = false) const { return Vector<String>(); }
 	virtual String get_executable_path() const;
 	virtual Error execute(const String &p_path, const List<String> &p_arguments, String *r_pipe = nullptr, int *r_exitcode = nullptr, bool p_read_stderr = false, Mutex *p_pipe_mutex = nullptr, bool p_open_console = false) = 0;
-	virtual Dictionary execute_with_pipe(const String &p_path, const List<String> &p_arguments, bool p_blocking = true) { return Dictionary(); }
+	virtual Dictionary execute_with_pipe([[maybe_unused]] const String &p_path, [[maybe_unused]] const List<String> &p_arguments, [[maybe_unused]] bool p_blocking = true) { return Dictionary(); }
 	virtual Error create_process(const String &p_path, const List<String> &p_arguments, ProcessID *r_child_id = nullptr, bool p_open_console = false) = 0;
 	virtual Error create_instance(const List<String> &p_arguments, ProcessID *r_child_id = nullptr) { return create_process(get_executable_path(), p_arguments, r_child_id); }
 	virtual Error open_with_program(const String &p_program_path, const List<String> &p_paths) { return create_process(p_program_path, p_paths); }
@@ -225,7 +225,7 @@ public:
 	virtual int get_process_id() const;
 	virtual bool is_process_running(const ProcessID &p_pid) const = 0;
 	virtual int get_process_exit_code(const ProcessID &p_pid) const = 0;
-	virtual void vibrate_handheld(int p_duration_ms = 500, float p_amplitude = -1.0) {}
+	virtual void vibrate_handheld([[maybe_unused]] int p_duration_ms = 500, [[maybe_unused]] float p_amplitude = -1.0) {}
 
 	virtual Error shell_open(const String &p_uri);
 	virtual Error shell_show_in_file_manager(String p_path, bool p_open_folder = true);
@@ -346,7 +346,7 @@ public:
 
 	virtual String expand_path(const String &p_path) const;
 
-	virtual Error move_to_trash(const String &p_path) { return FAILED; }
+	virtual Error move_to_trash([[maybe_unused]] const String &p_path) { return FAILED; }
 
 	void create_lock_file();
 	void remove_lock_file();
@@ -373,7 +373,7 @@ public:
 	bool is_restart_on_exit_set() const;
 	List<String> get_restart_on_exit_arguments() const;
 
-	virtual bool request_permission(const String &p_name) { return true; }
+	virtual bool request_permission([[maybe_unused]] const String &p_name) { return true; }
 	virtual bool request_permissions() { return true; }
 	virtual Vector<String> get_granted_permissions() const { return Vector<String>(); }
 	virtual void revoke_granted_permissions() {}
@@ -414,7 +414,7 @@ public:
 	}
 
 #ifdef TOOLS_ENABLED
-	virtual bool _test_create_rendering_device(const String &p_display_driver) const { return true; }
+	virtual bool _test_create_rendering_device([[maybe_unused]] const String &p_display_driver) const { return true; }
 #endif
 
 	OS();

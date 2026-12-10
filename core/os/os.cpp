@@ -202,11 +202,11 @@ void OS::set_stderr_enabled(bool p_enabled) {
 	_stderr_enabled = p_enabled;
 }
 
-String OS::multibyte_to_string(const String &p_encoding, const PackedByteArray &p_array) const {
+String OS::multibyte_to_string(const String &, const PackedByteArray &) const {
 	return String();
 }
 
-PackedByteArray OS::string_to_multibyte(const String &p_encoding, const String &p_string) const {
+PackedByteArray OS::string_to_multibyte(const String &, const String &) const {
 	return PackedByteArray();
 }
 
@@ -308,7 +308,7 @@ String OS::get_temp_path() const {
 }
 
 // OS specific path for user://
-String OS::get_user_data_dir(const String &p_user_dir) const {
+String OS::get_user_data_dir(const String &) const {
 	return ".";
 }
 
@@ -336,7 +336,7 @@ String OS::get_resource_dir() const {
 }
 
 // Access system-specific dirs like Documents, Downloads, etc.
-String OS::get_system_dir(SystemDir p_dir, bool p_shared_storage) const {
+String OS::get_system_dir(SystemDir, bool) const {
 	return ".";
 }
 
@@ -361,11 +361,11 @@ void OS::remove_lock_file() {
 	DirAccess::remove_absolute(lock_file_path);
 }
 
-Error OS::shell_open(const String &p_uri) {
+Error OS::shell_open(const String &) {
 	return ERR_UNAVAILABLE;
 }
 
-Error OS::shell_show_in_file_manager(String p_path, bool p_open_folder) {
+Error OS::shell_show_in_file_manager(String p_path, bool) {
 	p_path = p_path.trim_prefix("file://");
 
 	if (!DirAccess::dir_exists_absolute(p_path)) {
@@ -386,7 +386,7 @@ uint64_t OS::get_static_memory_peak_usage() const {
 	return Memory::get_mem_max_usage();
 }
 
-Error OS::set_cwd(const String &p_cwd) {
+Error OS::set_cwd(const String &) {
 	return ERR_CANT_OPEN;
 }
 
@@ -672,7 +672,7 @@ uint64_t OS::get_frame_delay(bool p_can_draw) const {
 	return frame_delay + dynamic_delay;
 }
 
-void OS::add_frame_delay(bool p_can_draw, bool p_wake_for_events) {
+void OS::add_frame_delay(bool p_can_draw, bool) {
 	const uint32_t frame_delay = Engine::get_singleton()->get_frame_delay();
 	if (frame_delay) {
 		// Add fixed frame delay to decrease CPU/GPU usage. This doesn't take
