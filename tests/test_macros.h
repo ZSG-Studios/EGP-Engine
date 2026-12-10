@@ -41,6 +41,10 @@
 #define DOCTEST_THREAD_LOCAL
 #endif
 
+// EGP: the engine builds without C++ exceptions, so doctest runs with all asserts but cannot throw. A failed REQUIRE is
+// recorded as a failure and the test then CONTINUES with the next statement: REQUIRE never stops a test here. Before
+// code that dereferences or otherwise depends on a checked condition, use REQUIRE_OR_RETURN or REQUIRE_OR_RETURN_VALUE
+// (below), which record the same REQUIRE-level failure and then return from the enclosing function.
 #if !__cpp_exceptions && !__EXCEPTIONS && !defined(DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS)
 #define DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS
 #endif
@@ -60,6 +64,34 @@
 
 // The test case is marked as failed, but does not fail the entire test run.
 #define TEST_CASE_MAY_FAIL(name) TEST_CASE(name *doctest::may_fail())
+
+// EGP: REQUIRE_OR_RETURN(condition, message) evaluates the condition once and records it as a REQUIRE with the message
+// (and the condition's text). If it failed, it returns from the enclosing function, so nothing after it runs.
+// REQUIRE_OR_RETURN_VALUE(condition, message, value) does the same in a function that returns a value. In a test body
+// the return ends this run of the test case; in a helper or lambda it returns from that helper or lambda only. Inside a
+// SUBCASE it also skips the sibling subcases this run has not reached yet, as a throwing REQUIRE does in a build with
+// exceptions. EGP_REQUIRE_OR_RETURN_IMPL takes the recording step as m_record(ok, condition_text, message) so the
+// macro's own test can check its control flow without recording a real failure.
+#define EGP_REQUIRE_OR_RETURN_IMPL(m_record, m_condition, m_message, m_return_statement) \
+	do { \
+		const bool egp_require_or_return_ok = static_cast<bool>(m_condition); \
+		m_record(egp_require_or_return_ok, #m_condition, m_message); \
+		if (!egp_require_or_return_ok) { \
+			m_return_statement; \
+		} \
+	} while (false)
+
+#define EGP_REQUIRE_OR_RETURN_RECORD(m_ok, m_condition_text, m_message) \
+	do { \
+		INFO("Condition: " m_condition_text); \
+		REQUIRE_MESSAGE(m_ok, m_message); \
+	} while (false)
+
+#define REQUIRE_OR_RETURN(m_condition, m_message) \
+	EGP_REQUIRE_OR_RETURN_IMPL(EGP_REQUIRE_OR_RETURN_RECORD, m_condition, m_message, return)
+
+#define REQUIRE_OR_RETURN_VALUE(m_condition, m_message, m_value) \
+	EGP_REQUIRE_OR_RETURN_IMPL(EGP_REQUIRE_OR_RETURN_RECORD, m_condition, m_message, return m_value)
 
 // Provide aliases to conform with Godot naming conventions (see error macros).
 #define TEST_COND(cond, ...) DOCTEST_CHECK_FALSE_MESSAGE(cond, __VA_ARGS__)
