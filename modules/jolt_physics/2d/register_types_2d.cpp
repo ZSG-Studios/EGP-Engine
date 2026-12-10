@@ -44,6 +44,8 @@
 #include <Jolt/Jolt.h>
 
 #include <Jolt/Physics/Collision/CollisionDispatch.h>
+#include <Jolt/Physics/Collision/Shape/PlaneShape.h>
+#include <Jolt/Physics/Collision/TransformedShape.h>
 
 namespace {
 
@@ -68,17 +70,70 @@ void jolt_collide_never(const JPH::Shape *, const JPH::Shape *, JPH::Vec3Arg, JP
 void jolt_cast_never(const JPH::ShapeCast &, const JPH::ShapeCastSettings &, const JPH::Shape *, JPH::Vec3Arg, const JPH::ShapeFilter &, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, JPH::CastShapeCollector &) {
 }
 
-// Godot never collides two concave shapes (ConcavePolygonShape2D and WorldBoundaryShape2D, built as Jolt meshes and
-// planes). Jolt has no collide or cast function for mesh/plane against mesh/plane and asserts on them in debug builds;
-// in release builds it reports nothing. Registering "no contact" for exactly these sub-shape pairs gives Godot's result
-// while the convex shapes of the same bodies still collide. The dispatch table is process-wide and this only replaces
-// Jolt's asserting placeholders, so the 3D server's results do not change.
-void jolt_register_non_convex_pairs() {
-	static constexpr JPH::EShapeSubType non_convex_sub_types[] = { JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane };
+// WorldBoundaryShape2D (a Jolt plane) against ConcavePolygonShape2D (a Jolt mesh), as
+// GodotCollisionSolver2D::solve_static_world_boundary: the concave shape's support against the boundary's normal is
+// its one vertex deepest below the boundary (GodotConcavePolygonShape2D::get_supports, the first of equally deep
+// ones), and it gives one contact when it is below.
+void jolt_collide_mesh_vs_plane(const JPH::Shape *p_shape1, const JPH::Shape *p_shape2, JPH::Vec3Arg p_scale1, JPH::Vec3Arg p_scale2, JPH::Mat44Arg p_center_of_mass_transform1, JPH::Mat44Arg p_center_of_mass_transform2, const JPH::SubShapeIDCreator &p_sub_shape_id_creator1, const JPH::SubShapeIDCreator &p_sub_shape_id_creator2, const JPH::CollideShapeSettings &p_collide_shape_settings, JPH::CollideShapeCollector &p_collector, const JPH::ShapeFilter &) {
+	ERR_FAIL_COND(p_shape1->GetSubType() != JPH::EShapeSubType::Mesh);
+	ERR_FAIL_COND(p_shape2->GetSubType() != JPH::EShapeSubType::Plane);
 
+	const JPH::PlaneShape *plane_shape = static_cast<const JPH::PlaneShape *>(p_shape2);
+	const JPH::Plane plane = plane_shape->GetPlane().Scaled(p_scale2).GetTransformed(p_center_of_mass_transform2);
+	const JPH::Vec3 normal = plane.GetNormal();
+
+	// The mesh's vertices in world space. The 2D mesh is the concave polygon's segments extruded in Z; the depth of a
+	// vertex below the boundary does not depend on Z, since the boundary's normal lies in the XY plane.
+	JPH::Shape::GetTrianglesContext context;
+	p_shape1->GetTrianglesStart(context, JPH::AABox::sBiggest(), p_center_of_mass_transform1.GetTranslation(), p_center_of_mass_transform1.GetQuaternion(), p_scale1);
+
+	constexpr int MAX_TRIANGLES = JPH::Shape::cGetTrianglesMinTrianglesRequested;
+	JPH::Float3 vertices[MAX_TRIANGLES * 3];
+
+	bool found = false;
+	float deepest_distance = 0.0f;
+	JPH::Vec3 deepest_vertex = JPH::Vec3::sZero();
+
+	for (int count = p_shape1->GetTrianglesNext(context, MAX_TRIANGLES, vertices); count > 0; count = p_shape1->GetTrianglesNext(context, MAX_TRIANGLES, vertices)) {
+		for (int i = 0; i < count * 3; i++) {
+			const JPH::Vec3 vertex(vertices[i]);
+			const float distance = plane.SignedDistance(vertex);
+			if (!found || distance < deepest_distance) {
+				found = true;
+				deepest_distance = distance;
+				deepest_vertex = vertex;
+			}
+		}
+	}
+
+	const float penetration_depth = -deepest_distance;
+	if (!found || penetration_depth <= -p_collide_shape_settings.mMaxSeparationDistance) {
+		return;
+	}
+
+	// In the 2D plane: the bodies sit at Z = 0.
+	const JPH::Vec3 point1(deepest_vertex.GetX(), deepest_vertex.GetY(), p_center_of_mass_transform1.GetTranslation().GetZ());
+	const JPH::Vec3 point2 = point1 - normal * deepest_distance;
+
+	const JPH::CollideShapeResult result(point1, point2, -normal, penetration_depth, p_sub_shape_id_creator1.GetID(), p_sub_shape_id_creator2.GetID(), JPH::TransformedShape::sGetBodyID(p_collector.GetContext()));
+	p_collector.AddHit(result);
+}
+
+// Godot never collides two world boundaries, nor two concave shapes (GodotCollisionSolver2D::solve). Jolt has no
+// collide or cast function for these pairs and asserts on them in debug builds; in release builds it reports nothing.
+// Registering "no contact" for exactly these pairs gives Godot's result while the other shapes of the same bodies still
+// collide. A boundary against a concave shape collides, as in Godot, through jolt_collide_mesh_vs_plane; neither is
+// swept by a cast, as Godot's cast_motion does not sweep a concave shape. The dispatch table is process-wide and this
+// only replaces Jolt's asserting placeholders, so the 3D server's results do not change.
+void jolt_register_non_convex_pairs() {
+	JPH::CollisionDispatch::sRegisterCollideShape(JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Mesh, jolt_collide_never);
+	JPH::CollisionDispatch::sRegisterCollideShape(JPH::EShapeSubType::Plane, JPH::EShapeSubType::Plane, jolt_collide_never);
+	JPH::CollisionDispatch::sRegisterCollideShape(JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane, jolt_collide_mesh_vs_plane);
+	JPH::CollisionDispatch::sRegisterCollideShape(JPH::EShapeSubType::Plane, JPH::EShapeSubType::Mesh, JPH::CollisionDispatch::sReversedCollideShape);
+
+	static constexpr JPH::EShapeSubType non_convex_sub_types[] = { JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane };
 	for (const JPH::EShapeSubType sub_type1 : non_convex_sub_types) {
 		for (const JPH::EShapeSubType sub_type2 : non_convex_sub_types) {
-			JPH::CollisionDispatch::sRegisterCollideShape(sub_type1, sub_type2, jolt_collide_never);
 			JPH::CollisionDispatch::sRegisterCastShape(sub_type1, sub_type2, jolt_cast_never);
 		}
 	}

@@ -445,24 +445,93 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11 Bodies with a collision exception pass
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-B11b Concave and boundary shapes never collide with each other, as in Godot") {
+TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollisionSolver2D::solve decides") {
+	// Godot collides every pair except two world boundaries, two separation rays and two concave shapes.
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
-	// The boundary is the line y = 100 with its solid side below.
-	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_world_boundary(scope, Vector2(0, -1), real_t(-100.0)));
+	SUBCASE("A concave shape rests on a world boundary on its deepest vertex") {
+		// The boundary is the line y = 100 with its solid side below. The concave shape's lowest vertex is 20 px below
+		// its origin, right under it, so it rests with its origin at y = 80.
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_world_boundary(scope, Vector2(0, -1), real_t(-100.0)));
+		const RID concave = make_concave(scope, { Vector2(-20, 0), Vector2(20, 0), Vector2(20, 0), Vector2(0, 20) });
+		const RID falling_concave = add_rigid(scope, Transform2D(), real_t(1.0), real_t(100.0), concave);
 
-	// Jolt has no mesh-vs-plane or mesh-vs-mesh collision; Godot never collides two concave shapes.
-	const RID concave = make_concave(scope, { Vector2(-20, 0), Vector2(20, 0), Vector2(20, 0), Vector2(0, 20) });
-	const RID falling_concave = add_rigid(scope, Transform2D(), real_t(1.0), real_t(100.0), concave);
+		scope.step(90);
 
-	const RID falling_circle = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(200, 0)), scope.circle(real_t(10.0)));
+		CHECK(is_near(get_position(scope, falling_concave).y, real_t(80.0), real_t(2.0)));
+	}
 
-	scope.step(60);
+	SUBCASE("The boundary and the concave shape collide in either order, at the deepest vertex only") {
+		const RID boundary = make_world_boundary(scope, Vector2(0, -1), real_t(-100.0));
+		const RID concave = make_concave(scope, { Vector2(-20, 0), Vector2(20, 0), Vector2(20, 0), Vector2(0, 20) });
+		const Transform2D sunk(real_t(0.0), Vector2(0, 85));
 
-	CHECK(get_position(scope, falling_concave).y > real_t(150.0));
-	// The convex shape still rests on the boundary.
-	CHECK(is_near(get_position(scope, falling_circle).y, real_t(90.0), real_t(2.0)));
+		Vector2 results[8];
+		int count = 0;
+		REQUIRE(scope.server->shape_collide(concave, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[0], Vector2(0, 105), real_t(0.5)));
+
+		count = 0;
+		REQUIRE(scope.server->shape_collide(boundary, Transform2D(), Vector2(), concave, sunk, Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[1], Vector2(0, 105), real_t(0.5)));
+
+		// Above the boundary, no contact.
+		CHECK_FALSE(scope.server->shape_collide(concave, Transform2D(), Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+	}
+
+	SUBCASE("A separation ray stands on a concave shape") {
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_concave(scope, { Vector2(-200, 100), Vector2(200, 100) }));
+
+		Dictionary ray_data;
+		ray_data["length"] = real_t(20.0);
+		ray_data["slide_on_slope"] = false;
+		const RID ray = scope.server->separation_ray_shape_create();
+		scope.server->shape_set_data(ray, ray_data);
+		scope.shapes.push_back(ray);
+
+		const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(100.0), ray);
+		scope.step(90);
+
+		// The ray points down (+Y) from the body origin, so its end rests on the floor.
+		CHECK(is_near(get_position(scope, body).y, real_t(80.0), real_t(2.0)));
+	}
+
+	SUBCASE("Two world boundaries and two separation rays never collide") {
+		const RID boundary = make_world_boundary(scope, Vector2(0, -1), real_t(-100.0));
+
+		Dictionary ray_data;
+		ray_data["length"] = real_t(20.0);
+		ray_data["slide_on_slope"] = false;
+		const RID ray = scope.server->separation_ray_shape_create();
+		scope.server->shape_set_data(ray, ray_data);
+		scope.shapes.push_back(ray);
+
+		Vector2 results[8];
+		int count = 0;
+		CHECK_FALSE(scope.server->shape_collide(boundary, Transform2D(), Vector2(), boundary, Transform2D(real_t(0.5), Vector2(0, 10)), Vector2(), results, 4, count));
+		CHECK_FALSE(scope.server->shape_collide(ray, Transform2D(), Vector2(), ray, Transform2D(real_t(0.0), Vector2(0, 10)), Vector2(), results, 4, count));
+
+		// Each still collides with a convex shape.
+		CHECK(scope.server->shape_collide(scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 95)), Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(scope.server->shape_collide(ray, Transform2D(), Vector2(), scope.circle(real_t(10.0)), Transform2D(real_t(0.0), Vector2(0, 25)), Vector2(), results, 4, count));
+	}
+
+	SUBCASE("Two concave shapes never collide") {
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_concave(scope, { Vector2(-200, 100), Vector2(200, 100) }));
+		const RID concave = make_concave(scope, { Vector2(-20, 0), Vector2(20, 0), Vector2(20, 0), Vector2(0, 20) });
+		const RID falling_concave = add_rigid(scope, Transform2D(), real_t(1.0), real_t(100.0), concave);
+
+		const RID falling_circle = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(100, 0)), scope.circle(real_t(10.0)));
+
+		scope.step(60);
+
+		CHECK(get_position(scope, falling_concave).y > real_t(150.0));
+		// A convex shape still rests on the concave floor.
+		CHECK(is_near(get_position(scope, falling_circle).y, real_t(90.0), real_t(2.0)));
+	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B12 Mode changes keep the transform and drop the velocity Godot drops") {
