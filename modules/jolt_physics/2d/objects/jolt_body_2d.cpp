@@ -1239,6 +1239,7 @@ bool JoltBody2D::can_interact_with(const JoltArea2D &p_other) const {
 	return p_other.can_interact_with(*this);
 }
 
+// Any change to the bytes written here must bump SNAPSHOT_FORMAT_VERSION in 2d/egp/jolt_rollback_2d.cpp in the same commit.
 void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(constant_force.x);
 	p_recorder.Write(constant_force.y);
