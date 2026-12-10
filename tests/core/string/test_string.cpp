@@ -34,6 +34,8 @@ TEST_FORCE_LINK(test_string)
 
 #include "core/string/ustring.h"
 
+#include <cfloat>
+
 namespace TestString {
 
 int u32scmp(const char32_t *l, const char32_t *r) {
@@ -563,6 +565,15 @@ TEST_CASE("[String] Number to string") {
 	CHECK(String::num(3.141593) == "3.141593");
 	CHECK(String::num(3.141593, 3) == "3.142");
 	CHECK(String::num(42.100023, 4) == "42.1"); // No trailing zeros.
+	// The longest output: a sign, 309 integer digits, the point and the 32 decimals the method allows, then
+	// trimmed to one zero after the point. DBL_MIN rounds to zero at 32 decimals.
+	CHECK(String::num(-DBL_MAX, 32) == String("-"
+			"1797693134862315708145274237317043567980705675258449965989174768031572607800285387605895586327668781"
+			"7154045895351438246423432132688946418276846754670353751698604991057655128207624549009038932894407586"
+			"8508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184"
+			"124858368"
+			".0"));
+	CHECK(String::num(DBL_MIN, 32) == "0.0");
 
 	// String::num_int64 tests.
 	CHECK(String::num_int64(3141593) == "3141593");

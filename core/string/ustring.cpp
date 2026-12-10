@@ -45,15 +45,8 @@
 
 #include <thirdparty/grisu2/grisu2.h>
 
+#include <cfloat>
 #include <cstdio>
-
-#ifdef _MSC_VER
-#define _CRT_SECURE_NO_WARNINGS // to disable build-time warning which suggested to use strcpy_s instead strcpy
-#endif
-
-#ifdef _MSC_VER
-#define snprintf _snprintf_s
-#endif
 
 static const int MAX_DECIMALS = 32;
 const String String::EMPTY;
@@ -1480,25 +1473,11 @@ String String::num(double p_num, int p_decimals) {
 		fmt[5] = 'f';
 		fmt[6] = 0;
 	}
-	// if we want to convert a double with as much decimal places as
-	// DBL_MAX or DBL_MIN then we would theoretically need a buffer of at least
-	// DBL_MAX_10_EXP + 2 for DBL_MAX and DBL_MAX_10_EXP + 4 for DBL_MIN.
-	// BUT those values where still giving me exceptions, so I tested from
-	// DBL_MAX_10_EXP + 10 incrementing one by one and DBL_MAX_10_EXP + 17 (325)
-	// was the first buffer size not to throw an exception
-	char buf[325];
-
-#if defined(__GNUC__) || defined(_MSC_VER)
-	// PLEASE NOTE that, albeit vcrt online reference states that snprintf
-	// should safely truncate the output to the given buffer size, we have
-	// found a case where this is not true, so we should create a buffer
-	// as big as needed
-	snprintf(buf, 325, fmt, p_num);
-#else
-	sprintf(buf, fmt, p_num);
-#endif
-
-	buf[324] = 0;
+	// EGP: the longest output is a sign, the DBL_MAX_10_EXP + 1 integer digits of -DBL_MAX, the point and MAX_DECIMALS
+	// decimals (343 characters), so every value prints in full. Upstream's 325 bytes truncated String::num(-DBL_MAX, 32)
+	// on GCC, and on MSVC the _snprintf_s it used there called the invalid parameter handler instead.
+	char buf[1 + (DBL_MAX_10_EXP + 1) + 1 + MAX_DECIMALS + 1];
+	std::snprintf(buf, sizeof(buf), fmt, p_num);
 	// Destroy trailing zeroes, except one after period.
 	{
 		bool period = false;
