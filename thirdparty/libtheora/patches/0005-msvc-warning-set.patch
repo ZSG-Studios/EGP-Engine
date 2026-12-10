@@ -438,7 +438,7 @@ index 4a6a02f07..4f5483f2e 100644
  
  
 diff --git a/thirdparty/libtheora/encode.c b/thirdparty/libtheora/encode.c
-index 942497d31..b7f34772f 100644
+index 942497d31..30b7e63ee 100644
 --- a/thirdparty/libtheora/encode.c
 +++ b/thirdparty/libtheora/encode.c
 @@ -416,8 +416,9 @@ static void oc_sb_run_pack(oggpack_buffer *_opb,ptrdiff_t _run_count,
