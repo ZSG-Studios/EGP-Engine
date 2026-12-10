@@ -86,7 +86,7 @@ bool TextureProgressBar::get_nine_patch_stretch() const {
 
 Size2 TextureProgressBar::get_minimum_size() const {
 	if (nine_patch_stretch) {
-		return Size2(stretch_margin[SIDE_LEFT] + stretch_margin[SIDE_RIGHT], stretch_margin[SIDE_TOP] + stretch_margin[SIDE_BOTTOM]);
+		return Size2(static_cast<real_t>(stretch_margin[SIDE_LEFT] + stretch_margin[SIDE_RIGHT]), static_cast<real_t>(stretch_margin[SIDE_TOP] + stretch_margin[SIDE_BOTTOM]));
 	}
 
 	Size2 size = Size2(1, 1);
@@ -199,7 +199,7 @@ Point2 TextureProgressBar::unit_val_to_uv(float val) {
 	Point2 p = get_relative_center();
 
 	// Minimal version of Liang-Barsky clipping algorithm
-	float angle = (val * Math::TAU) - Math::PI * 0.5;
+	float angle = static_cast<float>((val * Math::TAU) - Math::PI * 0.5);
 	Point2 dir = Vector2(Math::cos(angle), Math::sin(angle));
 	float t1 = 1.0;
 	float cp = 0.0;
@@ -216,28 +216,28 @@ Point2 TextureProgressBar::unit_val_to_uv(float val) {
 				continue;
 			}
 			cq = -(edgeLeft - p.x);
-			dir.x *= 2.0 * cq;
+			dir.x *= real_t(2.0) * cq;
 			cp = -dir.x;
 		} else if (edge == 1) {
 			if (dir.x < 0) {
 				continue;
 			}
 			cq = (edgeRight - p.x);
-			dir.x *= 2.0 * cq;
+			dir.x *= real_t(2.0) * cq;
 			cp = dir.x;
 		} else if (edge == 2) {
 			if (dir.y > 0) {
 				continue;
 			}
 			cq = -(edgeBottom - p.y);
-			dir.y *= 2.0 * cq;
+			dir.y *= real_t(2.0) * cq;
 			cp = -dir.y;
 		} else if (edge == 3) {
 			if (dir.y < 0) {
 				continue;
 			}
 			cq = (edgeTop - p.y);
-			dir.y *= 2.0 * cq;
+			dir.y *= real_t(2.0) * cq;
 			cp = dir.y;
 		}
 		cr = cq / cp;
@@ -262,8 +262,8 @@ Point2 TextureProgressBar::get_relative_center() {
 
 void TextureProgressBar::draw_nine_patch_stretched(const Ref<Texture2D> &p_texture, FillMode p_mode, double p_ratio, const Color &p_modulate) {
 	Vector2 texture_size = p_texture->get_size();
-	Vector2 topleft = Vector2(stretch_margin[SIDE_LEFT], stretch_margin[SIDE_TOP]);
-	Vector2 bottomright = Vector2(stretch_margin[SIDE_RIGHT], stretch_margin[SIDE_BOTTOM]);
+	Vector2 topleft = Vector2(static_cast<real_t>(stretch_margin[SIDE_LEFT]), static_cast<real_t>(stretch_margin[SIDE_TOP]));
+	Vector2 bottomright = Vector2(static_cast<real_t>(stretch_margin[SIDE_RIGHT]), static_cast<real_t>(stretch_margin[SIDE_BOTTOM]));
 
 	Rect2 src_rect = Rect2(Point2(), texture_size);
 	Rect2 dst_rect = Rect2(Point2(), get_size());
@@ -359,32 +359,32 @@ void TextureProgressBar::draw_nine_patch_stretched(const Ref<Texture2D> &p_textu
 
 		switch (p_mode) {
 			case FILL_LEFT_TO_RIGHT: {
-				src_rect.size.x = width_texture;
-				dst_rect.size.x = width_filled;
-				topleft.x = first_section_size;
-				bottomright.x = last_section_size;
+				src_rect.size.x = static_cast<real_t>(width_texture);
+				dst_rect.size.x = static_cast<real_t>(width_filled);
+				topleft.x = static_cast<real_t>(first_section_size);
+				bottomright.x = static_cast<real_t>(last_section_size);
 			} break;
 			case FILL_RIGHT_TO_LEFT: {
-				src_rect.position.x += src_rect.size.x - width_texture;
-				src_rect.size.x = width_texture;
-				dst_rect.position.x += width_total - width_filled;
-				dst_rect.size.x = width_filled;
-				topleft.x = last_section_size;
-				bottomright.x = first_section_size;
+				src_rect.position.x = static_cast<real_t>(src_rect.position.x + (src_rect.size.x - width_texture));
+				src_rect.size.x = static_cast<real_t>(width_texture);
+				dst_rect.position.x = static_cast<real_t>(dst_rect.position.x + (width_total - width_filled));
+				dst_rect.size.x = static_cast<real_t>(width_filled);
+				topleft.x = static_cast<real_t>(last_section_size);
+				bottomright.x = static_cast<real_t>(first_section_size);
 			} break;
 			case FILL_TOP_TO_BOTTOM: {
-				src_rect.size.y = width_texture;
-				dst_rect.size.y = width_filled;
-				bottomright.y = last_section_size;
-				topleft.y = first_section_size;
+				src_rect.size.y = static_cast<real_t>(width_texture);
+				dst_rect.size.y = static_cast<real_t>(width_filled);
+				bottomright.y = static_cast<real_t>(last_section_size);
+				topleft.y = static_cast<real_t>(first_section_size);
 			} break;
 			case FILL_BOTTOM_TO_TOP: {
-				src_rect.position.y += src_rect.size.y - width_texture;
-				src_rect.size.y = width_texture;
-				dst_rect.position.y += width_total - width_filled;
-				dst_rect.size.y = width_filled;
-				topleft.y = last_section_size;
-				bottomright.y = first_section_size;
+				src_rect.position.y = static_cast<real_t>(src_rect.position.y + (src_rect.size.y - width_texture));
+				src_rect.size.y = static_cast<real_t>(width_texture);
+				dst_rect.position.y = static_cast<real_t>(dst_rect.position.y + (width_total - width_filled));
+				dst_rect.size.y = static_cast<real_t>(width_filled);
+				topleft.y = static_cast<real_t>(last_section_size);
+				bottomright.y = static_cast<real_t>(first_section_size);
 			} break;
 			case FILL_BILINEAR_LEFT_AND_RIGHT: {
 				double center_mapped_from_real_width = (width_total * 0.5 - topleft.x) / max_middle_real_size * max_middle_texture_size + topleft.x;
@@ -393,12 +393,12 @@ void TextureProgressBar::draw_nine_patch_stretched(const Ref<Texture2D> &p_textu
 					drift_from_unscaled_center = (src_rect.size.x * 0.5 - center_mapped_from_real_width) * (last_section_size - first_section_size) / (bottomright.x - topleft.x);
 				}
 
-				src_rect.position.x += center_mapped_from_real_width + drift_from_unscaled_center - width_texture * 0.5;
-				src_rect.size.x = width_texture;
-				dst_rect.position.x += (width_total - width_filled) * 0.5;
-				dst_rect.size.x = width_filled;
-				topleft.x = first_section_size;
-				bottomright.x = last_section_size;
+				src_rect.position.x = static_cast<real_t>(src_rect.position.x + (center_mapped_from_real_width + drift_from_unscaled_center - width_texture * 0.5));
+				src_rect.size.x = static_cast<real_t>(width_texture);
+				dst_rect.position.x = static_cast<real_t>(dst_rect.position.x + (width_total - width_filled) * 0.5);
+				dst_rect.size.x = static_cast<real_t>(width_filled);
+				topleft.x = static_cast<real_t>(first_section_size);
+				bottomright.x = static_cast<real_t>(last_section_size);
 			} break;
 			case FILL_BILINEAR_TOP_AND_BOTTOM: {
 				double center_mapped_from_real_width = (width_total * 0.5 - topleft.y) / max_middle_real_size * max_middle_texture_size + topleft.y;
@@ -407,12 +407,12 @@ void TextureProgressBar::draw_nine_patch_stretched(const Ref<Texture2D> &p_textu
 					drift_from_unscaled_center = (src_rect.size.y * 0.5 - center_mapped_from_real_width) * (last_section_size - first_section_size) / (bottomright.y - topleft.y);
 				}
 
-				src_rect.position.y += center_mapped_from_real_width + drift_from_unscaled_center - width_texture * 0.5;
-				src_rect.size.y = width_texture;
-				dst_rect.position.y += (width_total - width_filled) * 0.5;
-				dst_rect.size.y = width_filled;
-				topleft.y = first_section_size;
-				bottomright.y = last_section_size;
+				src_rect.position.y = static_cast<real_t>(src_rect.position.y + (center_mapped_from_real_width + drift_from_unscaled_center - width_texture * 0.5));
+				src_rect.size.y = static_cast<real_t>(width_texture);
+				dst_rect.position.y = static_cast<real_t>(dst_rect.position.y + (width_total - width_filled) * 0.5);
+				dst_rect.size.y = static_cast<real_t>(width_filled);
+				topleft.y = static_cast<real_t>(first_section_size);
+				bottomright.y = static_cast<real_t>(last_section_size);
 			} break;
 			case FILL_CLOCKWISE:
 			case FILL_CLOCKWISE_AND_COUNTER_CLOCKWISE:
@@ -460,23 +460,23 @@ void TextureProgressBar::_notification(int p_what) {
 					Size2 s = progress->get_size();
 					switch (mode) {
 						case FILL_LEFT_TO_RIGHT: {
-							Rect2 region = Rect2(progress_offset, Size2(s.x * get_as_ratio(), s.y));
-							Rect2 source = Rect2(Point2(), Size2(s.x * get_as_ratio(), s.y));
+							Rect2 region = Rect2(progress_offset, Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
+							Rect2 source = Rect2(Point2(), Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_RIGHT_TO_LEFT: {
-							Rect2 region = Rect2(progress_offset + Point2(s.x - s.x * get_as_ratio(), 0), Size2(s.x * get_as_ratio(), s.y));
-							Rect2 source = Rect2(Point2(s.x - s.x * get_as_ratio(), 0), Size2(s.x * get_as_ratio(), s.y));
+							Rect2 region = Rect2(progress_offset + Point2(static_cast<real_t>(s.x - s.x * get_as_ratio()), 0), Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
+							Rect2 source = Rect2(Point2(static_cast<real_t>(s.x - s.x * get_as_ratio()), 0), Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_TOP_TO_BOTTOM: {
-							Rect2 region = Rect2(progress_offset + Point2(), Size2(s.x, s.y * get_as_ratio()));
-							Rect2 source = Rect2(Point2(), Size2(s.x, s.y * get_as_ratio()));
+							Rect2 region = Rect2(progress_offset + Point2(), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
+							Rect2 source = Rect2(Point2(), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_BOTTOM_TO_TOP: {
-							Rect2 region = Rect2(progress_offset + Point2(0, s.y - s.y * get_as_ratio()), Size2(s.x, s.y * get_as_ratio()));
-							Rect2 source = Rect2(Point2(0, s.y - s.y * get_as_ratio()), Size2(s.x, s.y * get_as_ratio()));
+							Rect2 region = Rect2(progress_offset + Point2(0, static_cast<real_t>(s.y - s.y * get_as_ratio())), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
+							Rect2 source = Rect2(Point2(0, static_cast<real_t>(s.y - s.y * get_as_ratio())), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_CLOCKWISE:
@@ -486,14 +486,14 @@ void TextureProgressBar::_notification(int p_what) {
 								s = get_size();
 							}
 
-							float val = get_as_ratio() * rad_max_degrees / 360;
+							float val = static_cast<float>(get_as_ratio() * rad_max_degrees / 360);
 							if (val == 1) {
 								Rect2 region = Rect2(progress_offset, s);
 								Rect2 source = Rect2(Point2(), progress->get_size());
 								draw_texture_rect_region(progress, region, source, tint_progress);
 							} else if (val != 0) {
 								LocalVector<float> pts;
-								float direction = mode == FILL_COUNTER_CLOCKWISE ? -1 : 1;
+								float direction = mode == FILL_COUNTER_CLOCKWISE ? -1.0f : 1.0f;
 								float start;
 
 								if (mode == FILL_CLOCKWISE_AND_COUNTER_CLOCKWISE) {
@@ -506,7 +506,7 @@ void TextureProgressBar::_notification(int p_what) {
 								float from = MIN(start, end);
 								float to = MAX(start, end);
 								pts.push_back(from);
-								for (float corner = Math::floor(from * 4 + 0.5) * 0.25 + 0.125; corner < to; corner += 0.25) {
+								for (float corner = static_cast<float>(Math::floor(from * 4 + 0.5) * 0.25 + 0.125); corner < to; corner += 0.25f) {
 									pts.push_back(corner);
 								}
 								pts.push_back(to);
@@ -535,13 +535,13 @@ void TextureProgressBar::_notification(int p_what) {
 							}
 						} break;
 						case FILL_BILINEAR_LEFT_AND_RIGHT: {
-							Rect2 region = Rect2(progress_offset + Point2(s.x / 2 - s.x * get_as_ratio() / 2, 0), Size2(s.x * get_as_ratio(), s.y));
-							Rect2 source = Rect2(Point2(s.x / 2 - s.x * get_as_ratio() / 2, 0), Size2(s.x * get_as_ratio(), s.y));
+							Rect2 region = Rect2(progress_offset + Point2(static_cast<real_t>(s.x / 2 - s.x * get_as_ratio() / 2), 0), Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
+							Rect2 source = Rect2(Point2(static_cast<real_t>(s.x / 2 - s.x * get_as_ratio() / 2), 0), Size2(static_cast<real_t>(s.x * get_as_ratio()), s.y));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_BILINEAR_TOP_AND_BOTTOM: {
-							Rect2 region = Rect2(progress_offset + Point2(0, s.y / 2 - s.y * get_as_ratio() / 2), Size2(s.x, s.y * get_as_ratio()));
-							Rect2 source = Rect2(Point2(0, s.y / 2 - s.y * get_as_ratio() / 2), Size2(s.x, s.y * get_as_ratio()));
+							Rect2 region = Rect2(progress_offset + Point2(0, static_cast<real_t>(s.y / 2 - s.y * get_as_ratio() / 2)), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
+							Rect2 source = Rect2(Point2(0, static_cast<real_t>(s.y / 2 - s.y * get_as_ratio() / 2)), Size2(s.x, static_cast<real_t>(s.y * get_as_ratio())));
 							draw_texture_rect_region(progress, region, source, tint_progress);
 						} break;
 						case FILL_MODE_MAX:
@@ -561,8 +561,8 @@ void TextureProgressBar::_notification(int p_what) {
 
 					p *= get_relative_center();
 					p += progress_offset;
-					draw_line(p - Point2(8, 0), p + Point2(8, 0), Color(0.9, 0.5, 0.5), 2);
-					draw_line(p - Point2(0, 8), p + Point2(0, 8), Color(0.9, 0.5, 0.5), 2);
+					draw_line(p - Point2(8, 0), p + Point2(8, 0), Color(0.9f, 0.5f, 0.5f), 2);
+					draw_line(p - Point2(0, 8), p + Point2(0, 8), Color(0.9f, 0.5f, 0.5f), 2);
 				}
 #endif
 			}
