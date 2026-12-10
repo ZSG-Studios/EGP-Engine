@@ -393,9 +393,9 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 	Array c = p_data["connections"];
 
 	ERR_FAIL_COND(c.size() != p.size());
-	if (c.size()) {
-		return;
-	}
+
+	points.clear();
+	edges.clear();
 
 	int pc = p.size();
 	points.resize(pc + 2);
@@ -403,6 +403,7 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 	const Vector2 *pr = p.ptr();
 	for (int i = 0; i < pc; i++) {
 		points.write[i].pos = pr[i];
+		outside_point = i == 0 ? pr[0] : pr[i].max(outside_point);
 		Vector<int> con = c[i];
 		const int *cr = con.ptr();
 		int cc = con.size();
@@ -410,6 +411,10 @@ void PolygonPathFinder::_set_data(const Dictionary &p_data) {
 			points.write[i].connections.insert(cr[j]);
 		}
 	}
+
+	// Same reference point outside the polygon that setup() picks, used by _is_point_inside().
+	outside_point.x += 20.451 + Math::randf() * 10.2039;
+	outside_point.y += 21.193 + Math::randf() * 12.5412;
 
 	if (p_data.has("penalties")) {
 		Vector<real_t> penalties = p_data["penalties"];
