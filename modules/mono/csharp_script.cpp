@@ -105,6 +105,14 @@ void CSharpLanguage::init() {
 		print_verbose(".NET: Skipping runtime initialization because glue generation is enabled.");
 		return;
 	}
+	// EGP: the native interface dumps read ClassDB only and exit before any managed
+	// callback, so they must run on a freshly built editor that has no GodotSharp yet.
+	for (const char *native_dump : { "--dump-extension-api", "--dump-extension-api-with-docs", "--dump-gdextension-interface", "--dump-gdextension-interface-json" }) {
+		if (OS::get_singleton()->get_cmdline_args().find(native_dump)) {
+			print_verbose(".NET: Skipping runtime initialization because a native interface dump was requested.");
+			return;
+		}
+	}
 #endif
 #ifdef DEBUG_ENABLED
 	if (OS::get_singleton()->get_cmdline_args().find("--class-db-json")) {
