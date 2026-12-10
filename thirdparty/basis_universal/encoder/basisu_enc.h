@@ -871,6 +871,7 @@ namespace basisu
 			return *this;
 		}
 	};
+	static_assert(sizeof(color_rgba_i16) == 8, "sizeof(color_rgba_i16) != 8");
 	static_assert(sizeof(color_rgba_i16::ch) == sizeof(color_rgba_i16::m_comps), "color_rgba_i16 channels must alias m_comps[4]");
 				
 	class color_rgba
@@ -1044,6 +1045,7 @@ namespace basisu
 		static color_rgba comp_max(const color_rgba& a, const color_rgba& b) { return color_rgba(basisu::maximum(a[0], b[0]), basisu::maximum(a[1], b[1]), basisu::maximum(a[2], b[2]), basisu::maximum(a[3], b[3])); }
 	};
 
+	static_assert(sizeof(color_rgba) == 4, "sizeof(color_rgba) != 4");
 	static_assert(sizeof(color_rgba::ch) == sizeof(color_rgba::m_comps), "color_rgba channels must alias m_comps[4]");
 
 	typedef basisu::vector<color_rgba> color_rgba_vec;

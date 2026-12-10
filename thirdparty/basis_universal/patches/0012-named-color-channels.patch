@@ -178,7 +178,7 @@ index c5de48a4d..3da711b66 100644
  					}
  				}
 diff --git a/thirdparty/basis_universal/encoder/basisu_enc.h b/thirdparty/basis_universal/encoder/basisu_enc.h
-index f3bd46508..75e7ba46a 100644
+index f3bd46508..6194baefe 100644
 --- a/thirdparty/basis_universal/encoder/basisu_enc.h
 +++ b/thirdparty/basis_universal/encoder/basisu_enc.h
 @@ -849,7 +849,7 @@ namespace basisu
@@ -190,15 +190,16 @@ index f3bd46508..75e7ba46a 100644
  		};
  
  		inline color_rgba_i16()
-@@ -871,6 +871,7 @@ namespace basisu
+@@ -871,6 +871,8 @@ namespace basisu
  			return *this;
  		}
  	};
++	static_assert(sizeof(color_rgba_i16) == 8, "sizeof(color_rgba_i16) != 8");
 +	static_assert(sizeof(color_rgba_i16::ch) == sizeof(color_rgba_i16::m_comps), "color_rgba_i16 channels must alias m_comps[4]");
  				
  	class color_rgba
  	{
-@@ -885,7 +886,7 @@ namespace basisu
+@@ -885,7 +887,7 @@ namespace basisu
  				uint8_t g;
  				uint8_t b;
  				uint8_t a;
@@ -207,7 +208,7 @@ index f3bd46508..75e7ba46a 100644
  		};
  
  		inline color_rgba()
-@@ -896,19 +897,16 @@ namespace basisu
+@@ -896,19 +898,16 @@ namespace basisu
  
  		// Not too hot about this idea.
  		inline color_rgba(const basist::color32& other) :
@@ -232,7 +233,7 @@ index f3bd46508..75e7ba46a 100644
  			return *this;
  		}
  
-@@ -987,9 +985,9 @@ namespace basisu
+@@ -987,9 +986,9 @@ namespace basisu
  
  		inline color_rgba &set_rgb(const color_rgba &other)
  		{
@@ -245,7 +246,7 @@ index f3bd46508..75e7ba46a 100644
  			return *this;
  		}
  
-@@ -1034,18 +1032,20 @@ namespace basisu
+@@ -1034,18 +1033,21 @@ namespace basisu
  		inline int get_709_luma() const { return (13938U * m_comps[0] + 46869U * m_comps[1] + 4729U * m_comps[2] + 32768U) >> 16U; } 
  		inline int get_luma(bool luma_601) const { return luma_601 ? get_601_luma() : get_709_luma(); }
  
@@ -264,12 +265,13 @@ index f3bd46508..75e7ba46a 100644
  		static color_rgba comp_max(const color_rgba& a, const color_rgba& b) { return color_rgba(basisu::maximum(a[0], b[0]), basisu::maximum(a[1], b[1]), basisu::maximum(a[2], b[2]), basisu::maximum(a[3], b[3])); }
  	};
  
++	static_assert(sizeof(color_rgba) == 4, "sizeof(color_rgba) != 4");
 +	static_assert(sizeof(color_rgba::ch) == sizeof(color_rgba::m_comps), "color_rgba channels must alias m_comps[4]");
 +
  	typedef basisu::vector<color_rgba> color_rgba_vec;
  
  	const color_rgba g_black_color(0, 0, 0, 255);
-@@ -1067,9 +1067,9 @@ namespace basisu
+@@ -1067,9 +1069,9 @@ namespace basisu
  	inline int color_distance(const color_rgba &c0, const color_rgba &c1, bool alpha)
  	{
  		if (alpha)
@@ -281,7 +283,7 @@ index f3bd46508..75e7ba46a 100644
  	}
  		
  	// TODO: Allow user to control channel weightings.
-@@ -1078,14 +1078,14 @@ namespace basisu
+@@ -1078,14 +1080,14 @@ namespace basisu
  		if (perceptual)
  		{
  #if BASISU_USE_HIGH_PRECISION_COLOR_DISTANCE
@@ -302,7 +304,7 @@ index f3bd46508..75e7ba46a 100644
  
  			const float dl = l1 - l2;
  			const float dcr = cr1 - cr2;
-@@ -1095,15 +1095,15 @@ namespace basisu
+@@ -1095,15 +1097,15 @@ namespace basisu
  			
  			if (alpha)
  			{
@@ -322,7 +324,7 @@ index f3bd46508..75e7ba46a 100644
  
  #if 0
  			int delta_l = dr * 27 + dg * 92 + db * 9;
-@@ -1125,16 +1125,16 @@ namespace basisu
+@@ -1125,16 +1127,16 @@ namespace basisu
  
  			if (alpha)
  			{
@@ -343,7 +345,7 @@ index f3bd46508..75e7ba46a 100644
  
  			int64_t delta_l = dr * 27 + dg * 92 + db * 9;
  			int64_t delta_cr = dr * 128 - delta_l;
-@@ -1146,7 +1146,7 @@ namespace basisu
+@@ -1146,7 +1148,7 @@ namespace basisu
  
  			if (alpha)
  			{
@@ -352,7 +354,7 @@ index f3bd46508..75e7ba46a 100644
  				id += (da * da) * 128;
  			}
  
-@@ -1161,8 +1161,8 @@ namespace basisu
+@@ -1161,8 +1163,8 @@ namespace basisu
  
  	static inline uint32_t color_distance_la(const color_rgba& a, const color_rgba& b)
  	{
@@ -363,7 +365,7 @@ index f3bd46508..75e7ba46a 100644
  		return dl * dl + da * da;
  	}
  
-@@ -2883,27 +2883,27 @@ namespace basisu
+@@ -2883,27 +2885,27 @@ namespace basisu
  
  					if (comps == 1)
  					{
@@ -404,7 +406,7 @@ index f3bd46508..75e7ba46a 100644
  					}
  				}
  			}
-@@ -3140,7 +3140,7 @@ namespace basisu
+@@ -3140,7 +3142,7 @@ namespace basisu
  		{
  			for (uint32_t y = 0; y < m_height; ++y)
  				for (uint32_t x = 0; x < m_width; ++x)
@@ -413,7 +415,7 @@ index f3bd46508..75e7ba46a 100644
  			return *this;
  		}
  
-@@ -3160,10 +3160,10 @@ namespace basisu
+@@ -3160,10 +3162,10 @@ namespace basisu
  				for (uint32_t x = 0; x < m_width; x++)
  				{
  					color_rgba &c = (*this)(x, y);
@@ -426,7 +428,7 @@ index f3bd46508..75e7ba46a 100644
  					v = (v * (2.0f / 255.0f)) - vec3F(1.0f);
  					v.clamp(-1.0f, 1.0f);
  
-@@ -3171,7 +3171,7 @@ namespace basisu
+@@ -3171,7 +3173,7 @@ namespace basisu
  					const float cValidThresh = .077f;
  					if (length < cValidThresh)
  					{
@@ -435,7 +437,7 @@ index f3bd46508..75e7ba46a 100644
  					}
  					else if (fabs(length - 1.0f) > cValidThresh)
  					{
-@@ -3181,12 +3181,12 @@ namespace basisu
+@@ -3181,12 +3183,12 @@ namespace basisu
  						for (uint32_t i = 0; i < 3; i++)
  							c[i] = static_cast<uint8_t>(clamp<float>(floor((v[i] + 1.0f) * 255.0f * .5f + .5f), 0.0f, 255.0f));
  
@@ -452,7 +454,7 @@ index f3bd46508..75e7ba46a 100644
  						}
  					}
  				}
-@@ -3197,7 +3197,7 @@ namespace basisu
+@@ -3197,7 +3199,7 @@ namespace basisu
  		void swap_rb()
  		{
  			for (auto& v : m_pixels)
@@ -461,7 +463,7 @@ index f3bd46508..75e7ba46a 100644
  		}
  
  		void debug_text(uint32_t x_ofs, uint32_t y_ofs, uint32_t x_scale, uint32_t y_scale, const color_rgba &fg, const color_rgba *pBG, bool alpha_only, const char* p, ...);
-@@ -3340,7 +3340,7 @@ namespace basisu
+@@ -3340,7 +3342,7 @@ namespace basisu
  				for (uint32_t x = 0; x < width; x++)
  				{
  					const color_rgba &src_pixel = src(x, y);
