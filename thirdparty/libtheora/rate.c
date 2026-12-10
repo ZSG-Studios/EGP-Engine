@@ -754,7 +754,7 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
 }
 
 int oc_enc_update_rc_state(oc_enc_ctx *_enc,
- long _bits,int _qti,int,int _trial,int _droppable){
+ long _bits,int _qti,[[maybe_unused]] int _qi,int _trial,int _droppable){
   ogg_int64_t buf_delta;
   ogg_int64_t log_scale;
   int         dropped;

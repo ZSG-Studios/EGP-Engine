@@ -1242,7 +1242,7 @@ static unsigned oc_mb_activity(oc_enc_ctx *_enc,unsigned _mbi,
   return luma;
 }
 
-static void oc_mb_activity_fast(oc_enc_ctx *,unsigned,
+static void oc_mb_activity_fast([[maybe_unused]] oc_enc_ctx *_enc,[[maybe_unused]] unsigned _mbi,
  unsigned _activity[4],const unsigned _intra_satd[12]){
   int bi;
   for(bi=0;bi<4;bi++){
@@ -1284,7 +1284,7 @@ static void oc_mb_activity_fast(oc_enc_ctx *,unsigned,
    values to generate an equivalent effect.*/
 static unsigned oc_mb_masking(unsigned _rd_scale[5],unsigned _rd_iscale[5],
  const ogg_uint16_t _chroma_rd_scale[2],const unsigned _activity[4],
- unsigned _activity_avg,unsigned,unsigned){
+ unsigned _activity_avg,[[maybe_unused]] unsigned _luma,[[maybe_unused]] unsigned _luma_avg){
   unsigned activity_sum;
   unsigned la;
   unsigned lb;
@@ -1900,7 +1900,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
 }
 
 static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
- oc_mode_choice *_modec,const oc_fr_state *,const oc_qii_state *,
+ oc_mode_choice *_modec,[[maybe_unused]] const oc_fr_state *_fr,[[maybe_unused]] const oc_qii_state *_qs,
  const unsigned _frag_satd[12],const unsigned _skip_ssd[12],
  unsigned _rd_scale,int _qti){
   unsigned ssd;
@@ -2058,7 +2058,7 @@ static void oc_skip_cost(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe,
 
 
 static void oc_cost_intra(oc_enc_ctx *_enc,oc_mode_choice *_modec,
- unsigned,const oc_fr_state *_fr,const oc_qii_state *_qs,
+ [[maybe_unused]] unsigned _mbi,const oc_fr_state *_fr,const oc_qii_state *_qs,
  const unsigned _frag_satd[12],const unsigned _skip_ssd[12],
  const unsigned _rd_scale[5]){
   oc_analyze_mb_mode_luma(_enc,_modec,_fr,_qs,_frag_satd,_skip_ssd,_rd_scale,0);

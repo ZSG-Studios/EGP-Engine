@@ -184,7 +184,7 @@ static unsigned oc_satd16_halfpel(
  [[maybe_unused]] const oc_enc_ctx *_enc,
  const ptrdiff_t *_frag_buf_offs,const ptrdiff_t _fragis[4],
  int _mvoffset0,int _mvoffset1,const unsigned char *_src,
- const unsigned char *_ref,int _ystride,unsigned){
+ const unsigned char *_ref,int _ystride,[[maybe_unused]] unsigned _best_err){
   unsigned err;
   int      dc;
   int      bi;

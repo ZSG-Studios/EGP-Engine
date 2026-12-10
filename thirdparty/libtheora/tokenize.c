@@ -455,7 +455,7 @@ struct oc_quant_token{
 /*Tokenizes the AC coefficients, possibly adjusting the quantization, and then
    dequantizes and de-zig-zags the result.
   The AC coefficients of _idct must be pre-initialized to zero.*/
-int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
+int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fragi,
  ogg_int16_t *_idct,const ogg_int16_t *_qdct,
  const ogg_uint16_t *_dequant,const ogg_int16_t *_dct,
  int _zzi,oc_token_checkpoint **_stack,int _lambda,int _acmin){
@@ -751,7 +751,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
    rate predictions for zeros.
   It could be made faster by switching from R/D decisions to static
    lambda-derived rounding biases.*/
-int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
+int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fragi,
  ogg_int16_t *_idct,const ogg_int16_t *_qdct,
  const ogg_uint16_t *_dequant,const ogg_int16_t *_dct,
  int _zzi,oc_token_checkpoint **_stack,int _lambda,int _acmin){
