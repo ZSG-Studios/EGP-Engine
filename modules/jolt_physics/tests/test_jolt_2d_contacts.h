@@ -112,7 +112,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A pair that starts colliding is pushed apart
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] A resting body that starts reporting contacts reports them on the next step") {
+TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contacts reports them once it wakes, as in Godot") {
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
@@ -122,11 +122,21 @@ TEST_CASE("[Modules][JoltPhysics2D] A resting body that starts reporting contact
 	// Settle and fall asleep without reporting, so Jolt has a cached pair from before reporting was on.
 	scope.step(120);
 
+	REQUIRE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
+
+	// GodotBody2D::set_max_contacts_reported wakes only a kinematic body: a sleeping rigid one stays asleep and reports
+	// nothing.
 	scope.server->body_set_max_contacts_reported(box, 4);
 	scope.step();
+	CHECK(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
 
 	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
 	REQUIRE(state != nullptr);
+	CHECK(state->get_contact_count() == 0);
+
+	// Woken, it reports its contacts on the next step.
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_SLEEPING, false);
+	scope.step();
 	CHECK(state->get_contact_count() > 0);
 }
 

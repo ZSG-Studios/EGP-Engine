@@ -297,7 +297,10 @@ void JoltBody2D::_shapes_committed() {
 		joint->rebuild();
 	}
 
-	wake_up();
+	// A restore puts back the saved sleep state itself.
+	if (!restoring_shape) {
+		wake_up();
+	}
 }
 
 void JoltBody2D::_space_changing() {
@@ -781,13 +784,17 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 		jolt_body->SetCollideKinematicVsNonDynamic(collide_kinematic_vs_non_dynamic);
 	}
 
-	// Turning reporting on or off changes how the pair is handled; a new count alone does not.
+	// Turning reporting on or off changes how the pair is handled; a new count alone does not. The cached pair is
+	// dropped, but sleeping bodies stay asleep: GodotBody2D::set_max_contacts_reported wakes only a kinematic body, so a
+	// sleeping rigid body reports its contacts once something wakes it.
 	if (reports_contacts() != reported_contacts) {
-		_pair_filter_changed();
+		_pair_filter_changed(false);
 	}
 
 	_update_sleep_allowed();
-	wake_up();
+	if (is_kinematic() && p_count > 0) {
+		wake_up();
+	}
 }
 
 void JoltBody2D::add_contact(const JoltBody2D *p_collider, real_t p_depth, int p_shape_index, int p_collider_shape_index, const Vector2 &p_normal, const Vector2 &p_position, const Vector2 &p_collider_position, const Vector2 &p_velocity, const Vector2 &p_collider_velocity, const Vector2 &p_impulse) {
@@ -1463,6 +1470,9 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	surface_linear_velocity = new_surface_linear_velocity;
 	surface_angular_velocity = new_surface_angular_velocity;
 
+	// The restored Jolt state already holds the snapshot's contacts and sleep: rebuilding the shape must not wake its
+	// neighbours or drop their contact caches, or the state would no longer equal the snapshot.
+	restoring_shape = true;
 	if (in_space() && new_transform_linear != get_transform_linear()) {
 		// Jolt has already put back the saved centre of mass, but the origin it derived is for the shape built at the
 		// current scale and skew. Rebuilding the shape keeps that origin, so put the saved centre of mass back afterwards.
@@ -1475,6 +1485,7 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	} else {
 		_set_transform_linear(new_transform_linear);
 	}
+	restoring_shape = false;
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;

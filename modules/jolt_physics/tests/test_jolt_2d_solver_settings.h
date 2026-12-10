@@ -369,6 +369,68 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore puts back an area's scale and skew
 	scope.server->free_rid(area);
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and skew leaves a restored sleeper asleep") {
+	// A box sleeps on a floor, overlapped by a skewed area or a skewed static plank. The snapshot holds it asleep. A later
+	// transform change rebuilds the neighbour's shape, which wakes the box; the restore rebuilds the shape back, and must
+	// not wake the box it has just put to sleep.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
+	const Vector2 box_origin(0, -40);
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), box_origin), scope.rectangle(Vector2(20, 20)));
+	const Transform2D skewed(Vector2(1, 0), Vector2(1, 1), box_origin);
+	const Transform2D plain(real_t(0.0), box_origin);
+
+	const auto is_sleeping = [&]() {
+		return static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING));
+	};
+
+	SUBCASE("A skewed area") {
+		const RID area = scope.server->area_create();
+		scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
+		scope.server->area_set_transform(area, skewed);
+		scope.server->area_set_space(area, scope.space);
+
+		scope.step(120);
+		REQUIRE(is_sleeping());
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		scope.server->area_set_transform(area, plain);
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(scope.server->area_get_transform(area).is_equal_approx(skewed));
+		CHECK(is_sleeping());
+
+		scope.step();
+		CHECK(is_sleeping());
+
+		scope.server->free_rid(area);
+	}
+
+	SUBCASE("A skewed static plank") {
+		// The plank has no collision layer or mask, so it overlaps the box without pushing it.
+		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, skewed, scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_collision_layer(plank, 0);
+		scope.server->body_set_collision_mask(plank, 0);
+
+		scope.step(120);
+		REQUIRE(is_sleeping());
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(scope.server->body_get_state(plank, PS2DE::BODY_STATE_TRANSFORM).operator Transform2D().is_equal_approx(skewed));
+		CHECK(is_sleeping());
+
+		scope.step();
+		CHECK(is_sleeping());
+	}
+
+	CHECK(is_near(scope.get_transform(box).get_origin(), box_origin, real_t(0.5)));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did") {
 	// The broad phase is in the snapshot (tree, leaves, kept rects, pairs, aabb_cache), so a replay makes the same pairs
 	// and islands step by step.

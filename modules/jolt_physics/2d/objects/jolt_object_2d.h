@@ -82,12 +82,17 @@ protected:
 
 	// Call when anything that decides whether a pair collides changes (layer, mask, mode, exceptions, contact reporting).
 	// Jolt replays a cached pair result while the bodies stay put, without asking the filters again.
-	void _pair_filter_changed();
+	// p_wake false leaves sleeping bodies asleep, for changes after which Godot wakes nothing.
+	void _pair_filter_changed(bool p_wake = true);
 
 	virtual void _collision_layer_changed();
 	virtual void _collision_mask_changed();
 	// Called on every layer or mask set, after the value is stored (see set_collision_layer).
 	virtual void _collision_filter_set() {}
+
+	// Set while a rollback restore rebuilds this object's shape for its saved scale and skew. The restored Jolt state
+	// already holds the snapshot's contacts and sleep, so _pair_filter_changed leaves them alone.
+	bool restoring_shape = false;
 
 	virtual void _space_changing() {}
 	virtual void _space_changed() {}

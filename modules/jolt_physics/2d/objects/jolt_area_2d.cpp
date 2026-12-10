@@ -896,6 +896,9 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		return false;
 	}
 
+	// The restored Jolt state already holds the snapshot's contacts and sleep: rebuilding the shape must not wake its
+	// neighbours or drop their contact caches, or the state would no longer equal the snapshot.
+	restoring_shape = true;
 	if (in_space() && new_transform_linear != get_transform_linear()) {
 		// As for bodies: Jolt has put back the saved centre of mass, whose origin is for the shape built at the current
 		// scale and skew. Rebuild the shape for the saved ones, then put the saved centre of mass back.
@@ -908,6 +911,7 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	} else {
 		_set_transform_linear(new_transform_linear);
 	}
+	restoring_shape = false;
 
 	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose
 	// membership or arrival changes are touched: the others already hold this area in the right place.

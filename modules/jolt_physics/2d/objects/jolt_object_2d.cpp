@@ -62,8 +62,8 @@ void JoltObject2D::_update_object_layer() {
 	_pair_filter_changed();
 }
 
-void JoltObject2D::_pair_filter_changed() {
-	if (!in_space()) {
+void JoltObject2D::_pair_filter_changed(bool p_wake) {
+	if (!in_space() || restoring_shape) {
 		return;
 	}
 
@@ -73,7 +73,9 @@ void JoltObject2D::_pair_filter_changed() {
 	// pair would keep its old decision. Sleeping bodies are not tested at all: wake this object and everything in its
 	// bounds, as Godot does when a collision object's layers change.
 	body_iface.InvalidateContactCache(jolt_body->GetID());
-	body_iface.ActivateBodiesInAABox(jolt_body->GetWorldSpaceBounds(), JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
+	if (p_wake) {
+		body_iface.ActivateBodiesInAABox(jolt_body->GetWorldSpaceBounds(), JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
+	}
 }
 
 void JoltObject2D::_collision_layer_changed() {
