@@ -434,7 +434,7 @@ Dictionary OS::execute_with_pipe(const String &p_path, const Vector<String> &p_a
 	return ::OS::get_singleton()->execute_with_pipe(p_path, args, p_blocking);
 }
 
-int OS::create_instance(const Vector<String> &p_arguments) {
+int64_t OS::create_instance(const Vector<String> &p_arguments) {
 	List<String> args;
 	for (const String &arg : p_arguments) {
 		args.push_back(arg);
@@ -455,7 +455,7 @@ Error OS::open_with_program(const String &p_program_path, const Vector<String> &
 	return ::OS::get_singleton()->open_with_program(p_program_path, paths);
 }
 
-int OS::create_process(const String &p_path, const Vector<String> &p_arguments, bool p_open_console) {
+int64_t OS::create_process(const String &p_path, const Vector<String> &p_arguments, bool p_open_console) {
 	List<String> args;
 	for (const String &arg : p_arguments) {
 		args.push_back(arg);
@@ -1982,8 +1982,9 @@ double Engine::get_time_scale() {
 	return ::Engine::get_singleton()->get_time_scale();
 }
 
-int Engine::get_frames_drawn() {
-	return ::Engine::get_singleton()->get_frames_drawn();
+int64_t Engine::get_frames_drawn() {
+	// A frame count reaches INT64_MAX only after billions of years.
+	return static_cast<int64_t>(::Engine::get_singleton()->get_frames_drawn());
 }
 
 MainLoop *Engine::get_main_loop() const {

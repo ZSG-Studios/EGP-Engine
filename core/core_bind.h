@@ -222,8 +222,8 @@ public:
 
 	int execute(const String &p_path, const Vector<String> &p_arguments, Array r_output = ClassDB::default_array_arg, bool p_read_stderr = false, bool p_open_console = false);
 	Dictionary execute_with_pipe(const String &p_path, const Vector<String> &p_arguments, bool p_blocking = true);
-	int create_process(const String &p_path, const Vector<String> &p_arguments, bool p_open_console = false);
-	int create_instance(const Vector<String> &p_arguments);
+	int64_t create_process(const String &p_path, const Vector<String> &p_arguments, bool p_open_console = false);
+	int64_t create_instance(const Vector<String> &p_arguments);
 	Error open_with_program(const String &p_program_path, const Vector<String> &p_paths);
 	Error kill(int p_pid);
 	Error shell_open(const String &p_uri);
@@ -596,7 +596,7 @@ public:
 	uint64_t get_physics_frames() const;
 	uint64_t get_process_frames() const;
 
-	int get_frames_drawn();
+	int64_t get_frames_drawn();
 
 	void set_time_scale(double p_scale);
 	double get_time_scale();

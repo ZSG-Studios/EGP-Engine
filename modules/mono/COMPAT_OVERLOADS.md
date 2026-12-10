@@ -9,6 +9,16 @@ The engine keeps compatibility bindings (`bind_compatibility_method`) for old me
 
 Running the generator with `--verbose` prints one line per overload in the second group (`C# compat overload not generated, return type differs: …`). That output is authoritative; the list below was taken from the engine source for review.
 
+## Intentional EGP API changes
+
+EGP 0.1.0 is unreleased, so these return types were widened without compatibility bindings; the C# methods return `long` instead of `int`. The engine values never fitted `int`: Windows process IDs are `DWORD`s and the frame counter is `uint64_t`, so the old `int` returns truncated them.
+
+| Method | Godot return type | EGP return type |
+|---|---|---|
+| `OS.create_instance` | `int` (int32) | `int64_t` (ProcessID) |
+| `OS.create_process` | `int` (int32) | `int64_t` (ProcessID) |
+| `Engine.get_frames_drawn` | `int` (int32) | `int64_t` |
+
 ## Not offered: return type differs
 
 | Method | Old return type | Current return type |
