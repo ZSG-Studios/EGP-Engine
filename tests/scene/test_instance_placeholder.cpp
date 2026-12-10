@@ -33,6 +33,7 @@
 TEST_FORCE_LINK(test_instance_placeholder)
 
 #include "core/io/dir_access.h"
+#include "core/io/file_access.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
 #include "core/object/class_db.h"
@@ -371,6 +372,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String internal_path = TestUtils::get_temp_path("instance_placeholder_test_internal.tscn");
+	TestScopeExit remove_internal_file([internal_path] {
+		if (FileAccess::exists(internal_path)) {
+			DirAccess::remove_file_or_error(internal_path);
+		}
+	});
 	err = ResourceSaver::save(internal_scene, internal_path);
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
@@ -402,6 +408,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String main_path = TestUtils::get_temp_path("instance_placeholder_test_main.tscn");
+	TestScopeExit remove_main_file([main_path] {
+		if (FileAccess::exists(main_path)) {
+			DirAccess::remove_file_or_error(main_path);
+		}
+	});
 	err = ResourceSaver::save(main_scene, main_path);
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
@@ -427,8 +438,6 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	memdelete(overriding);
 	memdelete(root);
 	memdelete(internal);
-	DirAccess::remove_file_or_error(internal_path);
-	DirAccess::remove_file_or_error(main_path);
 }
 
 TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an InstancePlaceholder with overrides") {
@@ -464,6 +473,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String internal_path = TestUtils::get_temp_path("instance_placeholder_test_internal_override.tscn");
+	TestScopeExit remove_internal_file([internal_path] {
+		if (FileAccess::exists(internal_path)) {
+			DirAccess::remove_file_or_error(internal_path);
+		}
+	});
 	err = ResourceSaver::save(internal_scene, internal_path);
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
@@ -508,6 +522,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String main_path = TestUtils::get_temp_path("instance_placeholder_test_main_override.tscn");
+	TestScopeExit remove_main_file([main_path] {
+		if (FileAccess::exists(main_path)) {
+			DirAccess::remove_file_or_error(main_path);
+		}
+	});
 	err = ResourceSaver::save(main_scene, main_path);
 	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
@@ -552,8 +571,6 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	memdelete(overriding);
 	memdelete(root);
 	memdelete(internal);
-	DirAccess::remove_file_or_error(internal_path);
-	DirAccess::remove_file_or_error(main_path);
 }
 
 #endif // TOOLS_ENABLED

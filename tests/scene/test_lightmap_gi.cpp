@@ -34,6 +34,7 @@ TEST_FORCE_LINK(test_lightmap_gi)
 
 #ifndef _3D_DISABLED
 
+#include "core/io/dir_access.h"
 #include "core/io/file_access.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
@@ -66,8 +67,23 @@ TEST_CASE("[LightmapGI] Probe data survives a headless text-to-binary round trip
 	authored["lightprobe_hash"] = probe_hash;
 
 	const String text_path = TestUtils::get_temp_path("lightmap_gi_probe_roundtrip.tres");
+	TestScopeExit remove_text_file([text_path] {
+		if (FileAccess::exists(text_path)) {
+			DirAccess::remove_file_or_error(text_path);
+		}
+	});
 	const String binary_path = TestUtils::get_temp_path("lightmap_gi_probe_roundtrip.res");
+	TestScopeExit remove_binary_file([binary_path] {
+		if (FileAccess::exists(binary_path)) {
+			DirAccess::remove_file_or_error(binary_path);
+		}
+	});
 	const String cleared_path = TestUtils::get_temp_path("lightmap_gi_probe_cleared.res");
+	TestScopeExit remove_cleared_file([cleared_path] {
+		if (FileAccess::exists(cleared_path)) {
+			DirAccess::remove_file_or_error(cleared_path);
+		}
+	});
 	String serialized;
 	REQUIRE_OR_RETURN(VariantWriter::write_to_string(authored, serialized) == OK, "Needed by the rest of the test.");
 	{
