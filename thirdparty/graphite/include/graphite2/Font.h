@@ -302,7 +302,7 @@ GR2_API void gr_font_destroy(gr_font *font);
   * @param pfeatureref   gr_feature_ref to the feature
   * @param feats gr_feature_val containing all the values
   */
-GR2_API gr_uint16 gr_fref_feature_value(const gr_feature_ref* pfeatureref, const gr_feature_val* feats);
+GR2_API gr_uint32 gr_fref_feature_value(const gr_feature_ref* pfeatureref, const gr_feature_val* feats);
 
 /** set a feature value
   *

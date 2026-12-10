@@ -12,11 +12,11 @@ using namespace graphite2;
 extern "C" {
 
 
-gr_uint16 gr_fref_feature_value(const gr_feature_ref* pfeatureref, const gr_feature_val* feats)    //returns 0 if either pointer is NULL
+gr_uint32 gr_fref_feature_value(const gr_feature_ref* pfeatureref, const gr_feature_val* feats)    //returns 0 if either pointer is NULL
 {
     if (!pfeatureref || !feats) return 0;
 
-    return static_cast<gr_uint16>(pfeatureref->getFeatureVal(*feats));   // feature values are set from 16-bit values
+    return pfeatureref->getFeatureVal(*feats);
 }
 
 
