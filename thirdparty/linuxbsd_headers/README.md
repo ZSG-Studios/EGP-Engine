@@ -70,6 +70,8 @@ includes the `DBUS_ERROR_APPARMOR_SECURITY_CONTEXT_UNKNOWN` define from Ubuntu's
 - Upstream: https://gitlab.freedesktop.org/wayland/wayland
 - Version: 1.21.0 (8135e856ebd79872f886466e9cee39affb7d9ee8, 2022)
 - License: MIT
+- EGP: `wayland-egl-core.h` is not included; it served only the EGL
+  (OpenGL) path, which EGP removes.
 
 
 ## X11
