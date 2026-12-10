@@ -27,7 +27,7 @@
 			Gain of early reflection copies. At higher values, early reflection copies are louder and ring out for longer. Value can range from 0 to 1.
 		</member>
 		<member name="predelay_msec" type="float" setter="set_predelay_msec" getter="get_predelay_msec" default="150.0">
-			Time between the original audio and the early reflections of the reverb signal, in milliseconds. Value can range from 20 to 500.
+			Time between the original audio and the early reflections of the reverb signal, in milliseconds. Value can range from 20 to 500; values outside this range are clamped.
 		</member>
 		<member name="room_size" type="float" setter="set_room_size" getter="get_room_size" default="0.8">
 			Dimensions of simulated room. Bigger means more echoes. Value can range from 0 to 1.

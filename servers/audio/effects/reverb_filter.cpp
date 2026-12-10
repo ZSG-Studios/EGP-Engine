@@ -221,7 +221,10 @@ void Reverb::set_mix_rate(float p_mix_rate) {
 }
 
 void Reverb::set_extra_spread_base(float p_sec) {
-	params.extra_spread_base = p_sec;
+	// Converted to a frame count in configure_buffers(). AudioEffectReverb uses 0 and 0.000521 s; one second is far above
+	// any useful spread and keeps the frame count well inside an int.
+	ERR_FAIL_COND_MSG(Math::is_nan(p_sec), "The extra spread must be a number.");
+	params.extra_spread_base = CLAMP(p_sec, 0.0f, 1.0f);
 	configure_buffers();
 }
 

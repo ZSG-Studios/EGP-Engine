@@ -1333,7 +1333,11 @@ void AudioServer::init_channels_and_buffers() {
 
 void AudioServer::init() {
 	channel_disable_threshold_db = GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_threshold_db", PROPERTY_HINT_RANGE, "-80,0,0.1,suffix:dB"), -60.0);
-	channel_disable_frames = static_cast<uint32_t>(static_cast<float>(GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_time", PROPERTY_HINT_RANGE, "0,5,0.01,or_greater"), 2.0)) * get_mix_rate());
+	const float channel_disable_time = static_cast<float>(GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_time", PROPERTY_HINT_RANGE, "0,5,0.01,or_greater"), 2.0));
+	// Same float product as before; a negative or NaN time disables a silent channel at once, and a time beyond what an
+	// uint32_t frame count holds waits as long as it can.
+	const float channel_disable_frame_count = channel_disable_time * get_mix_rate();
+	channel_disable_frames = !(channel_disable_frame_count > 0.0f) ? 0 : channel_disable_frame_count >= 4294967296.0f ? UINT32_MAX : static_cast<uint32_t>(channel_disable_frame_count);
 	// TODO: Buffer size is hardcoded for now. This would be really nice to have as a project setting because currently it limits audio latency to an absolute minimum of 11ms with default mix rate, but there's some additional work required to make that happen. See TODOs in `_mix_step_for_channel`.
 	// When this becomes a project setting, it should be specified in milliseconds rather than raw sample count, because 512 samples at 192khz is shorter than it is at 48khz, for example.
 	buffer_size = 512;

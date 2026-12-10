@@ -113,7 +113,9 @@ float AudioEffectStereoEnhance::get_pan_pullout() const {
 }
 
 void AudioEffectStereoEnhance::set_time_pullout(float p_amount) {
-	time_pullout = p_amount;
+	// The delay in frames is converted to an unsigned int in process(): keep it in the documented range.
+	ERR_FAIL_COND_MSG(Math::is_nan(p_amount), "The time pullout must be a number.");
+	time_pullout = CLAMP(p_amount, 0.0f, 50.0f);
 }
 
 float AudioEffectStereoEnhance::get_time_pullout() const {

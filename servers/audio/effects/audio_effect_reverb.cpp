@@ -90,7 +90,9 @@ Ref<AudioEffectInstance> AudioEffectReverb::instantiate() {
 }
 
 void AudioEffectReverb::set_predelay_msec(float p_msec) {
-	predelay = p_msec;
+	// The predelay in frames is converted to an int by the reverb filter: keep it in the documented range.
+	ERR_FAIL_COND_MSG(Math::is_nan(p_msec), "The predelay must be a number.");
+	predelay = CLAMP(p_msec, 20.0f, 500.0f);
 }
 
 void AudioEffectReverb::set_predelay_feedback(float p_feedback) {
