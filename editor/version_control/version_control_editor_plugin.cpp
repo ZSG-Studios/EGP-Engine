@@ -209,7 +209,7 @@ bool VersionControlEditorPlugin::_load_plugin(const String &p_name) {
 	return true;
 }
 
-void VersionControlEditorPlugin::_update_set_up_warning(const String &p_new_text) {
+void VersionControlEditorPlugin::_update_set_up_warning(const String &) {
 	bool empty_settings = set_up_username->get_text().strip_edges().is_empty() &&
 			set_up_password->get_text().is_empty() &&
 			set_up_ssh_public_key_path->get_text().strip_edges().is_empty() &&
@@ -251,7 +251,7 @@ String VersionControlEditorPlugin::_get_date_string_from(int64_t p_unix_timestam
 			Time::get_singleton()->get_offset_string_from_offset_minutes(p_offset_minutes));
 }
 
-void VersionControlEditorPlugin::_set_commit_list_size(int p_index) {
+void VersionControlEditorPlugin::_set_commit_list_size(int) {
 	_refresh_commit_list();
 }
 
@@ -367,7 +367,7 @@ void VersionControlEditorPlugin::_branch_item_selected(int p_index) {
 	_update_opened_tabs();
 }
 
-void VersionControlEditorPlugin::_remote_selected(int p_index) {
+void VersionControlEditorPlugin::_remote_selected(int) {
 	_refresh_remote_list();
 }
 
@@ -597,7 +597,7 @@ void VersionControlEditorPlugin::_move_item(Tree *p_tree, TreeItem *p_item) {
 	}
 }
 
-void VersionControlEditorPlugin::_cell_button_pressed(Object *p_item, int p_column, int p_id, int p_mouse_button_index) {
+void VersionControlEditorPlugin::_cell_button_pressed(Object *p_item, int, int p_id, int) {
 	TreeItem *item = Object::cast_to<TreeItem>(p_item);
 	String file_path = item->get_meta(SNAME("file_path"));
 	EditorVCSInterface::ChangeType change = (EditorVCSInterface::ChangeType)(int)item->get_meta(SNAME("change_type"));
@@ -621,7 +621,7 @@ void VersionControlEditorPlugin::_cell_button_pressed(Object *p_item, int p_colu
 	}
 }
 
-void VersionControlEditorPlugin::_display_diff(int p_idx) {
+void VersionControlEditorPlugin::_display_diff(int) {
 	DiffViewType diff_view = (DiffViewType)diff_view_type_select->get_selected();
 
 	diff->clear();
