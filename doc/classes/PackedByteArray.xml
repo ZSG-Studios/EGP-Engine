@@ -35,12 +35,18 @@
 				Floating-point numbers from the generic Array are converted to integers by truncating the decimal part. If the resulting integer is outside the byte range, it will overflow and roll over.
 				Strings from the generic Array are converted to integers using [method String.to_int], with [code]0[/code] as a fallback value if no integer can be parsed from the string. If the resulting integer is outside the byte range, it will overflow and roll over.
 				Other values from the generic Array that cannot be converted into an integer are initialized to [code]0[/code].
-				[codeblock]
-				print(PackedByteArray([true, false])) # Prints [1, 0]
-				print(PackedByteArray([-1, 0, 255, 256, 300])) # Prints [255, 0, 255, 0, 44]
-				print(PackedByteArray([-1.0, 0.0, 1.0, 1.9, 2.0, 500.0])) # Prints [255, 0, 1, 1, 2, 244]
-				print(PackedByteArray(["", "10", "123.456", "-1 but valid", "invalid"])) # Prints [0, 10, 123, 255, 0]
-				print(PackedByteArray([Object.new(), Callable(), Signal()])) # Prints [0, 0, 0]
+				[codeblock lang=csharp]
+				// In C#, a PackedByteArray is a byte[] array. Use GD.Convert() to convert a generic Array with these rules.
+				byte[] a = GD.Convert(new Godot.Collections.Array { true, false }, Variant.Type.PackedByteArray).AsByteArray();
+				GD.Print(string.Join(", ", a)); // Prints 1, 0
+				byte[] b = GD.Convert(new Godot.Collections.Array { -1, 0, 255, 256, 300 }, Variant.Type.PackedByteArray).AsByteArray();
+				GD.Print(string.Join(", ", b)); // Prints 255, 0, 255, 0, 44
+				byte[] c = GD.Convert(new Godot.Collections.Array { -1.0, 0.0, 1.0, 1.9, 2.0, 500.0 }, Variant.Type.PackedByteArray).AsByteArray();
+				GD.Print(string.Join(", ", c)); // Prints 255, 0, 1, 1, 2, 244
+				byte[] d = GD.Convert(new Godot.Collections.Array { "", "10", "123.456", "-1 but valid", "invalid" }, Variant.Type.PackedByteArray).AsByteArray();
+				GD.Print(string.Join(", ", d)); // Prints 0, 10, 123, 255, 0
+				byte[] e = GD.Convert(new Godot.Collections.Array { new GodotObject(), new Callable(), new Signal() }, Variant.Type.PackedByteArray).AsByteArray();
+				GD.Print(string.Join(", ", e)); // Prints 0, 0, 0
 				[/codeblock]
 			</description>
 		</constructor>
@@ -372,7 +378,7 @@
 				Converts system multibyte code page encoded array to [String]. If conversion fails, empty string is returned. This is the inverse of [method String.to_multibyte_char_buffer].
 				The values permitted for [param encoding] are system dependent. If [param encoding] is empty string, system default encoding is used.
 				- For Windows, see [url=https://learn.microsoft.com/en-us/windows/win32/Intl/code-page-identifiers]Code Page Identifiers[/url] .NET names.
-				- For macOS and Linux/BSD, see [code]libiconv[/code] library documentation and [code]iconv --list[/code] for a list of supported encodings.
+				- For Linux/BSD, see [code]libiconv[/code] library documentation and [code]iconv --list[/code] for a list of supported encodings.
 			</description>
 		</method>
 		<method name="get_string_from_utf8" qualifiers="const">

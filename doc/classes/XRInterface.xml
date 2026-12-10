@@ -4,7 +4,7 @@
 		Base class for an XR interface implementation.
 	</brief_description>
 	<description>
-		This class needs to be implemented to make an AR or VR platform available to Godot and these should be implemented as C++ modules or GDExtension modules. Part of the interface is exposed to GDScript so you can detect, enable and configure an AR or VR platform.
+		This class needs to be implemented to make an AR or VR platform available to Godot and these should be implemented as C++ modules or GDExtension modules. Part of the interface is exposed to C# so you can detect, enable and configure an AR or VR platform.
 		Interfaces should be written in such a way that simply enabling them will give us a working setup. You can query the available interfaces through [XRServer].
 	</description>
 	<tutorials>
@@ -108,7 +108,7 @@
 			<description>
 				Call this to initialize this interface. The first interface that is initialized is identified as the primary interface and it will be used for rendering output.
 				After initializing the interface you want to use you then need to enable the AR/VR mode of a viewport and rendering should commence.
-				[b]Note:[/b] You must enable the XR mode on the main viewport for any device that uses the main output of Godot, such as for mobile VR.
+				[b]Note:[/b] You must enable the XR mode on the main viewport for any device that uses the main output of Godot.
 				If you do this for a platform that handles its own output (such as OpenVR) Godot will show just one eye without distortion on screen. Alternatively, you can add a separate viewport node to your scene and enable AR/VR on that viewport. It will be used to output to the HMD, leaving you free to do anything you like in the main window, such as using a separate camera as a spectator camera or rendering something completely different.
 				While currently not used, you can activate additional interfaces. You may wish to do this if you want to track controllers from other platforms. However, at this point in time only one interface can render to an HMD.
 			</description>
@@ -138,18 +138,26 @@
 				Sets the active environment blend mode.
 				[param mode] is the environment blend mode starting with the next frame.
 				[b]Note:[/b] Not all runtimes support all environment blend modes, so it is important to check this at startup. For example:
-				[codeblock]
-				func _ready():
-					var xr_interface = XRServer.find_interface("OpenXR")
-					if xr_interface and xr_interface.is_initialized():
-						var vp = get_viewport()
-						vp.use_xr = true
-						var acceptable_modes = [XRInterface.XR_ENV_BLEND_MODE_OPAQUE, XRInterface.XR_ENV_BLEND_MODE_ADDITIVE]
-						var modes = xr_interface.get_supported_environment_blend_modes()
-						for mode in acceptable_modes:
-							if mode in modes:
-								xr_interface.set_environment_blend_mode(mode)
-								break
+				[codeblock lang=csharp]
+				public override void _Ready()
+				{
+					var xrInterface = XRServer.FindInterface("OpenXR");
+					if (xrInterface != null &amp;&amp; xrInterface.IsInitialized())
+					{
+						var vp = GetViewport();
+						vp.UseXR = true;
+						XRInterface.EnvironmentBlendMode[] acceptableModes = [XRInterface.EnvironmentBlendMode.Opaque, XRInterface.EnvironmentBlendMode.Additive];
+						var modes = xrInterface.GetSupportedEnvironmentBlendModes();
+						foreach (var mode in acceptableModes)
+						{
+							if (modes.Contains((int)mode))
+							{
+								xrInterface.SetEnvironmentBlendMode(mode);
+								break;
+							}
+						}
+					}
+				}
 				[/codeblock]
 			</description>
 		</method>

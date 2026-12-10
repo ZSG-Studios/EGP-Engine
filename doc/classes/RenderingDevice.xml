@@ -87,13 +87,15 @@
 				Asynchronous version of [method buffer_get_data]. RenderingDevice will call [param callback] in a certain amount of frames with the data the buffer had at the time of the request.
 				[b]Note:[/b] At the moment, the delay corresponds to the amount of frames specified by [member ProjectSettings.rendering/rendering_device/vsync/frame_queue_size].
 				[b]Note:[/b] Downloading large buffers can have a prohibitive cost for real-time even when using the asynchronous method due to hardware bandwidth limitations. When dealing with large resources, you can adjust settings such as [member ProjectSettings.rendering/rendering_device/staging_buffer/block_size_kb] to improve the transfer speed at the cost of extra memory.
-				[codeblock]
-				func _buffer_get_data_callback(array):
-					value = array.decode_u32(0)
+				[codeblock lang=csharp]
+				private void BufferGetDataCallback(byte[] array)
+				{
+					_value = BitConverter.ToUInt32(array, 0);
+				}
 
-				...
+				// ...
 
-				rd.buffer_get_data_async(buffer, _buffer_get_data_callback)
+				rd.BufferGetDataAsync(buffer, Callable.From&lt;byte[]&gt;(BufferGetDataCallback));
 				[/codeblock]
 			</description>
 		</method>
@@ -139,20 +141,22 @@
 				Starts a list of compute commands created with the [code]compute_*[/code] methods. The returned value should be passed to other [code]compute_list_*[/code] functions.
 				Multiple compute lists cannot be created at the same time; you must finish the previous compute list first using [method compute_list_end].
 				A simple compute operation might look like this (code is not a complete example):
-				[codeblock]
-				var rd = RenderingDevice.new()
-				var compute_list = rd.compute_list_begin()
+				[codeblock lang=csharp]
+				var rd = RenderingServer.CreateLocalRenderingDevice();
+				long computeList = rd.ComputeListBegin();
 
-				rd.compute_list_bind_compute_pipeline(compute_list, compute_shader_dilate_pipeline)
-				rd.compute_list_bind_uniform_set(compute_list, compute_base_uniform_set, 0)
-				rd.compute_list_bind_uniform_set(compute_list, dilate_uniform_set, 1)
+				rd.ComputeListBindComputePipeline(computeList, computeShaderDilatePipeline);
+				rd.ComputeListBindUniformSet(computeList, computeBaseUniformSet, 0);
+				rd.ComputeListBindUniformSet(computeList, dilateUniformSet, 1);
 
-				for i in atlas_slices:
-					rd.compute_list_set_push_constant(compute_list, push_constant, push_constant.size())
-					rd.compute_list_dispatch(compute_list, group_size.x, group_size.y, group_size.z)
-					# No barrier, let them run all together.
+				for (int i = 0; i &lt; atlasSlices; i++)
+				{
+					rd.ComputeListSetPushConstant(computeList, pushConstant, (uint)pushConstant.Length);
+					rd.ComputeListDispatch(computeList, (uint)groupSize.X, (uint)groupSize.Y, (uint)groupSize.Z);
+					// No barrier, let them run all together.
+				}
 
-				rd.compute_list_end()
+				rd.ComputeListEnd();
 				[/codeblock]
 			</description>
 		</method>
@@ -266,29 +270,29 @@
 				Starts a list of raster drawing commands created with the [code]draw_*[/code] methods. The returned value should be passed to other [code]draw_list_*[/code] functions.
 				Multiple draw lists cannot be created at the same time; you must finish the previous draw list first using [method draw_list_end].
 				A simple drawing operation might look like this (code is not a complete example):
-				[codeblock]
-				var rd = RenderingDevice.new()
-				var clear_colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0)])
-				var draw_list = rd.draw_list_begin(framebuffers[i], RenderingDevice.CLEAR_COLOR_ALL, clear_colors, true, 1.0f, true, 0, Rect2(), RenderingDevice.OPAQUE_PASS)
+				[codeblock lang=csharp]
+				var rd = RenderingServer.CreateLocalRenderingDevice();
+				Color[] clearColors = [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), new Color(0, 0, 0, 0)];
+				long drawList = rd.DrawListBegin(framebuffers[i], RenderingDevice.DrawFlags.ClearColorAll, clearColors, 1.0f, 0, new Rect2(), (uint)RenderingDevice.BreadcrumbMarker.OpaquePass);
 
-				# Draw opaque.
-				rd.draw_list_bind_render_pipeline(draw_list, raster_pipeline)
-				rd.draw_list_bind_uniform_set(draw_list, raster_base_uniform, 0)
-				rd.draw_list_set_push_constant(draw_list, raster_push_constant, raster_push_constant.size())
-				rd.draw_list_draw(draw_list, false, 1, slice_triangle_count[i] * 3)
-				# Draw wire.
-				rd.draw_list_bind_render_pipeline(draw_list, raster_pipeline_wire)
-				rd.draw_list_bind_uniform_set(draw_list, raster_base_uniform, 0)
-				rd.draw_list_set_push_constant(draw_list, raster_push_constant, raster_push_constant.size())
-				rd.draw_list_draw(draw_list, false, 1, slice_triangle_count[i] * 3)
+				// Draw opaque.
+				rd.DrawListBindRenderPipeline(drawList, rasterPipeline);
+				rd.DrawListBindUniformSet(drawList, rasterBaseUniform, 0);
+				rd.DrawListSetPushConstant(drawList, rasterPushConstant, (uint)rasterPushConstant.Length);
+				rd.DrawListDraw(drawList, false, 1, (uint)sliceTriangleCount[i] * 3);
+				// Draw wire.
+				rd.DrawListBindRenderPipeline(drawList, rasterPipelineWire);
+				rd.DrawListBindUniformSet(drawList, rasterBaseUniform, 0);
+				rd.DrawListSetPushConstant(drawList, rasterPushConstant, (uint)rasterPushConstant.Length);
+				rd.DrawListDraw(drawList, false, 1, (uint)sliceTriangleCount[i] * 3);
 
-				rd.draw_list_end()
+				rd.DrawListEnd();
 				[/codeblock]
 				The [param draw_flags] indicates if the texture attachments of the framebuffer should be cleared or ignored. Only one of the two flags can be used for each individual attachment. Ignoring an attachment means that any contents that existed before the draw list will be completely discarded, reducing the memory bandwidth used by the render pass but producing garbage results if the pixels aren't replaced. The default behavior allows the engine to figure out the right operation to use if the texture is discardable, which can result in increased performance. See [RDTextureFormat] or [method texture_set_discardable].
 				The [param breadcrumb] parameter can be an arbitrary 32-bit integer that is useful to diagnose GPU crashes. If Godot is built in dev or debug mode; when the GPU crashes Godot will dump all shaders that were being executed at the time of the crash and the breadcrumb is useful to diagnose what passes did those shaders belong to.
 				It does not affect rendering behavior and can be set to 0. It is recommended to use [enum BreadcrumbMarker] enumerations for consistency but it's not required. It is also possible to use bitwise operations to add extra data. e.g.
-				[codeblock]
-				rd.draw_list_begin(fb[i], RenderingDevice.CLEAR_COLOR_ALL, clear_colors, true, 1.0f, true, 0, Rect2(), RenderingDevice.OPAQUE_PASS | 5)
+				[codeblock lang=csharp]
+				rd.DrawListBegin(fb[i], RenderingDevice.DrawFlags.ClearColorAll, clearColors, 1.0f, 0, new Rect2(), (uint)RenderingDevice.BreadcrumbMarker.OpaquePass | 5);
 				[/codeblock]
 			</description>
 		</method>
@@ -814,52 +818,50 @@
 				Starts a list of raytracing commands. The returned value should be passed to other [code]raytracing_list_*[/code] functions.
 				Multiple raytracing lists cannot be created at the same time; you must finish the previous raytracing list first using [method raytracing_list_end].
 				A simple raytracing operation might look like this (code is not a complete example):
-				[codeblocks]
-				[gdscript]
-				var rd = RenderingDevice.new()
-				assert(rd.has_feature(RenderingDevice.SUPPORTS_RAYTRACING_PIPELINE))
+				[codeblock lang=csharp]
+				var rd = RenderingServer.CreateLocalRenderingDevice();
+				System.Diagnostics.Debug.Assert(rd.HasFeature(RenderingDevice.Features.RaytracingPipeline));
 
-				# Create a BLAS for a mesh.
-				var geometry = RDAccelerationStructureGeometry.new()
-				geometry.flags = RenderingDevice.ACCELERATION_STRUCTURE_GEOMETRY_OPAQUE_BIT
-				geometry.vertex_buffer = vertex_buffer
-				geometry.vertex_stride = 12
-				geometry.vertex_format = RenderingDevice.DATA_FORMAT_R32G32B32_SFLOAT
-				geometry.vertex_count = 3
-				geometry.index_buffer = index_buffer
-				geometry.index_count = 3
-				geometries.push_back(geometry)
+				// Create a BLAS for a mesh.
+				var geometry = new RDAccelerationStructureGeometry();
+				geometry.Flags = RenderingDevice.AccelerationStructureGeometryFlagBits.OpaqueBit;
+				geometry.VertexBuffer = vertexBuffer;
+				geometry.VertexStride = 12;
+				geometry.VertexFormat = RenderingDevice.DataFormat.R32G32B32Sfloat;
+				geometry.VertexCount = 3;
+				geometry.IndexBuffer = indexBuffer;
+				geometry.IndexCount = 3;
+				geometries.Add(geometry);
 
-				blas = rd.blas_create([geometry], 0)
+				_blas = rd.BlasCreate([geometry], 0);
 
-				# Create TLAS.
-				tlas = rd.tlas_create(1, 0)
+				// Create TLAS.
+				_tlas = rd.TlasCreate(1, 0);
 
-				# Build acceleration structures.
-				rd.blas_build(blas)
+				// Build acceleration structures.
+				rd.BlasBuild(_blas);
 
-				var instance = RDAccelerationStructureInstance.new()
-				instance.blas = blas
+				var instance = new RDAccelerationStructureInstance();
+				instance.Blas = _blas;
 
-				instance.hit_sbt_range = rd.hit_sbt_range_alloc(hit_sbt, 1)
-				rd.hit_sbt_range_update(hit_sbt, instance.hit_sbt_range, 0, [0])
+				instance.HitSbtRange = rd.HitSbtRangeAlloc(hitSbt, 1);
+				rd.HitSbtRangeUpdate(hitSbt, instance.HitSbtRange, 0, [0]);
 
-				rd.tlas_build(tlas, [instance])
+				rd.TlasBuild(_tlas, [instance]);
 
-				var raylist = rd.raytracing_list_begin()
+				long raylist = rd.RaytracingListBegin();
 
-				# Bind pipeline and uniforms.
-				rd.raytracing_list_bind_raytracing_pipeline(raylist, raytracing_pipeline)
-				rd.raytracing_list_bind_uniform_set(raylist, uniform_set, 0)
+				// Bind pipeline and uniforms.
+				rd.RaytracingListBindRaytracingPipeline(raylist, raytracingPipeline);
+				rd.RaytracingListBindUniformSet(raylist, uniformSet, 0);
 
-				# Trace rays.
-				var width = get_viewport().size.x
-				var height = get_viewport().size.y
-				rd.raytracing_list_trace_rays(raylist, 0, hit_sbt, width, height, 1)
+				// Trace rays.
+				uint width = (uint)GetWindow().Size.X;
+				uint height = (uint)GetWindow().Size.Y;
+				rd.RaytracingListTraceRays(raylist, 0, hitSbt, width, height, 1);
 
-				rd.raytracing_list_end()
-				[/gdscript]
-				[/codeblocks]
+				rd.RaytracingListEnd();
+				[/codeblock]
 			</description>
 		</method>
 		<method name="raytracing_list_bind_raytracing_pipeline" experimental="">
@@ -1197,13 +1199,15 @@
 				Asynchronous version of [method texture_get_data]. RenderingDevice will call [param callback] in a certain amount of frames with the data the texture had at the time of the request.
 				[b]Note:[/b] At the moment, the delay corresponds to the amount of frames specified by [member ProjectSettings.rendering/rendering_device/vsync/frame_queue_size].
 				[b]Note:[/b] Downloading large textures can have a prohibitive cost for real-time even when using the asynchronous method due to hardware bandwidth limitations. When dealing with large resources, you can adjust settings such as [member ProjectSettings.rendering/rendering_device/staging_buffer/texture_download_region_size_px] and [member ProjectSettings.rendering/rendering_device/staging_buffer/block_size_kb] to improve the transfer speed at the cost of extra memory.
-				[codeblock]
-				func _texture_get_data_callback(array):
-					value = array.decode_u32(0)
+				[codeblock lang=csharp]
+				private void TextureGetDataCallback(byte[] array)
+				{
+					_value = BitConverter.ToUInt32(array, 0);
+				}
 
-				...
+				// ...
 
-				rd.texture_get_data_async(texture, 0, _texture_get_data_callback)
+				rd.TextureGetDataAsync(texture, 0, Callable.From&lt;byte[]&gt;(TextureGetDataCallback));
 				[/codeblock]
 			</description>
 		</method>
@@ -1378,7 +1382,7 @@
 			Rendering device type does not match any of the other enum values or is unknown.
 		</constant>
 		<constant name="DEVICE_TYPE_INTEGRATED_GPU" value="1" enum="DeviceType">
-			Rendering device is an integrated GPU, which is typically [i](but not always)[/i] slower than dedicated GPUs ([constant DEVICE_TYPE_DISCRETE_GPU]). On Android and iOS, the rendering device type is always considered to be [constant DEVICE_TYPE_INTEGRATED_GPU].
+			Rendering device is an integrated GPU, which is typically [i](but not always)[/i] slower than dedicated GPUs ([constant DEVICE_TYPE_DISCRETE_GPU]).
 		</constant>
 		<constant name="DEVICE_TYPE_DISCRETE_GPU" value="2" enum="DeviceType">
 			Rendering device is a dedicated GPU, which is typically [i](but not always)[/i] faster than integrated GPUs ([constant DEVICE_TYPE_INTEGRATED_GPU]).
@@ -2244,7 +2248,7 @@
 			Perform 4 texture samples.
 		</constant>
 		<constant name="TEXTURE_SAMPLES_8" value="3" enum="TextureSamples">
-			Perform 8 texture samples. Not supported on mobile GPUs (including Apple Silicon).
+			Perform 8 texture samples. Not supported on mobile GPUs.
 		</constant>
 		<constant name="TEXTURE_SAMPLES_16" value="4" enum="TextureSamples">
 			Perform 16 texture samples. Not supported on mobile GPUs and many desktop GPUs.
@@ -2389,29 +2393,29 @@
 		</constant>
 		<constant name="BUFFER_CREATION_DEVICE_ADDRESS_BIT" value="1" enum="BufferCreationBits" is_bitfield="true">
 			Optionally, set this flag if you wish to use [method buffer_get_device_address] functionality. You must first check the GPU supports it:
-			[codeblocks]
-			[gdscript]
-			rd = RenderingServer.get_rendering_device()
+			[codeblock lang=csharp]
+			var rd = RenderingServer.GetRenderingDevice();
 
-			if rd.has_feature(RenderingDevice.SUPPORTS_BUFFER_DEVICE_ADDRESS):
-				storage_buffer = rd.storage_buffer_create(bytes.size(), bytes, RenderingDevice.STORAGE_BUFFER_USAGE_SHADER_DEVICE_ADDRESS)
-				storage_buffer_address = rd.buffer_get_device_address(storage_buffer)
-			[/gdscript]
-			[/codeblocks]
+			if (rd.HasFeature(RenderingDevice.Features.BufferDeviceAddress))
+			{
+				_storageBuffer = rd.StorageBufferCreate((uint)bytes.Length, bytes, 0, RenderingDevice.BufferCreationBits.DeviceAddressBit);
+				_storageBufferAddress = rd.BufferGetDeviceAddress(_storageBuffer);
+			}
+			[/codeblock]
 		</constant>
 		<constant name="BUFFER_CREATION_AS_STORAGE_BIT" value="2" enum="BufferCreationBits" is_bitfield="true">
 			Set this flag so that it is created as storage. This is useful if Compute Shaders need access (for reading or writing) to the buffer, e.g. skeletal animations are processed in Compute Shaders which need access to vertex buffers, to be later consumed by vertex shaders as part of the regular rasterization pipeline.
 		</constant>
 		<constant name="BUFFER_CREATION_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT" value="8" enum="BufferCreationBits" is_bitfield="true" experimental="">
 			Allows usage of this buffer as input data for an acceleration structure build operation. You must first check that the GPU supports it:
-			[codeblocks]
-			[gdscript]
-			rd = RenderingServer.get_rendering_device()
+			[codeblock lang=csharp]
+			var rd = RenderingServer.GetRenderingDevice();
 
-			if rd.has_feature(RenderingDevice.SUPPORTS_RAYTRACING_PIPELINE):
-				storage_buffer = rd.storage_buffer_create(bytes.size(), bytes, RenderingDevice.BUFFER_CREATION_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT)
-			[/gdscript]
-			[/codeblocks]
+			if (rd.HasFeature(RenderingDevice.Features.RaytracingPipeline))
+			{
+				_storageBuffer = rd.StorageBufferCreate((uint)bytes.Length, bytes, 0, RenderingDevice.BufferCreationBits.AccelerationStructureBuildInputReadOnlyBit);
+			}
+			[/codeblock]
 		</constant>
 		<constant name="ACCELERATION_STRUCTURE_ALLOW_UPDATE_BIT" value="1" enum="AccelerationStructureFlagBits" is_bitfield="true" experimental="">
 			Allows the acceleration structure to be updated after it has been built.
@@ -2881,18 +2885,18 @@
 		<constant name="SUPPORTS_RAY_QUERY" value="11" enum="Features">
 			Support for ray query extension.
 
-			[b]Note:[/b] This is currently only supported when using Vulkan. This is not supported on macOS and iOS (even on hardware supporting raytracing) due to MoltenVK limitations.
+			[b]Note:[/b] This is currently only supported when using Vulkan.
 		</constant>
 		<constant name="SUPPORTS_RAYTRACING_PIPELINE" value="12" enum="Features">
 			Support for raytracing pipeline extension.
 
-			[b]Note:[/b] This is currently only supported when using Vulkan. This is not supported on macOS and iOS (even on hardware supporting raytracing) due to MoltenVK limitations.
+			[b]Note:[/b] This is currently only supported when using Vulkan.
 		</constant>
 		<constant name="SUPPORTS_HDR_OUTPUT" value="13" enum="Features">
 			Support for high dynamic range (HDR) output.
 		</constant>
 		<constant name="SUPPORTS_RASTERIZATION_RATE_MAP" value="14" enum="Features">
-			Support for rasterization rate maps. The current implementation targets Metal on Apple platforms. This allows for foveated rendering, which is used by the visionOS XR module.
+			Support for rasterization rate maps. The Vulkan driver does not support this feature, so [method has_feature] always returns [code]false[/code] for it on Windows and Linux.
 		</constant>
 		<constant name="LIMIT_MAX_BOUND_UNIFORM_SETS" value="0" enum="Limit">
 			Maximum number of uniform sets that can be bound at a given time.

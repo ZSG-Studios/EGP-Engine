@@ -30,9 +30,9 @@
 			<param index="0" name="from" type="Array" />
 			<description>
 				Constructs a new [PackedColorArray]. Optionally, you can pass in a generic [Array] that will be converted.
-				[b]Note:[/b] When initializing a [PackedColorArray] with elements, it must be initialized with an [Array] of [Color] values:
-				[codeblock]
-				var array = PackedColorArray([Color(0.1, 0.2, 0.3), Color(0.4, 0.5, 0.6)])
+				[b]Note:[/b] In C#, a [PackedColorArray] is a [code]Color[][/code] array, which can be initialized with [Color] values:
+				[codeblock lang=csharp]
+				Color[] array = [new Color(0.1f, 0.2f, 0.3f), new Color(0.4f, 0.5f, 0.6f)];
 				[/codeblock]
 			</description>
 		</constructor>

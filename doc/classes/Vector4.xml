@@ -307,7 +307,7 @@
 			One vector, a vector with all components set to [code]1[/code].
 		</constant>
 		<constant name="INF" value="Vector4(inf, inf, inf, inf)">
-			Infinity vector, a vector with all components set to [constant @GDScript.INF].
+			Infinity vector, a vector with all components set to [code]Mathf.Inf[/code].
 		</constant>
 	</constants>
 	<operators>
@@ -317,7 +317,7 @@
 			<description>
 				Returns [code]true[/code] if the vectors are not equal.
 				[b]Note:[/b] Due to floating-point precision errors, consider using [method is_equal_approx] instead, which is more reliable.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator *">
@@ -333,8 +333,8 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Multiplies each component of the [Vector4] by the components of the given [Vector4].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) * Vector4(3, 4, 5, 6)) # Prints (30.0, 80.0, 150.0, 240.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) * new Vector4(3, 4, 5, 6)); // Prints (30, 80, 150, 240)
 				[/codeblock]
 			</description>
 		</operator>
@@ -343,8 +343,8 @@
 			<param index="0" name="right" type="float" />
 			<description>
 				Multiplies each component of the [Vector4] by the given [float].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) * 2) # Prints (20.0, 40.0, 60.0, 80.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) * 2); // Prints (20, 40, 60, 80)
 				[/codeblock]
 			</description>
 		</operator>
@@ -360,8 +360,8 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Adds each component of the [Vector4] by the components of the given [Vector4].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) + Vector4(3, 4, 5, 6)) # Prints (13.0, 24.0, 35.0, 46.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) + new Vector4(3, 4, 5, 6)); // Prints (13, 24, 35, 46)
 				[/codeblock]
 			</description>
 		</operator>
@@ -370,8 +370,8 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Subtracts each component of the [Vector4] by the components of the given [Vector4].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) - Vector4(3, 4, 5, 6)) # Prints (7.0, 16.0, 25.0, 34.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) - new Vector4(3, 4, 5, 6)); // Prints (7, 16, 25, 34)
 				[/codeblock]
 			</description>
 		</operator>
@@ -380,8 +380,8 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Divides each component of the [Vector4] by the components of the given [Vector4].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) / Vector4(2, 5, 3, 4)) # Prints (5.0, 4.0, 10.0, 10.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) / new Vector4(2, 5, 3, 4)); // Prints (5, 4, 10, 10)
 				[/codeblock]
 			</description>
 		</operator>
@@ -390,8 +390,8 @@
 			<param index="0" name="right" type="float" />
 			<description>
 				Divides each component of the [Vector4] by the given [float].
-				[codeblock]
-				print(Vector4(10, 20, 30, 40) / 2) # Prints (5.0, 10.0, 15.0, 20.0)
+				[codeblock lang=csharp]
+				GD.Print(new Vector4(10, 20, 30, 40) / 2); // Prints (5, 10, 15, 20)
 				[/codeblock]
 			</description>
 		</operator>
@@ -407,7 +407,7 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Compares two [Vector4] vectors by first checking if the X value of the left vector is less than the X value of the [param right] vector. If the X values are exactly equal, then it repeats this check with the Y values of the two vectors, Z values of the two vectors, and then with the W values. This operator is useful for sorting vectors.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator &lt;=">
@@ -415,7 +415,7 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Compares two [Vector4] vectors by first checking if the X value of the left vector is less than or equal to the X value of the [param right] vector. If the X values are exactly equal, then it repeats this check with the Y values of the two vectors, Z values of the two vectors, and then with the W values. This operator is useful for sorting vectors.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator ==">
@@ -424,7 +424,7 @@
 			<description>
 				Returns [code]true[/code] if the vectors are exactly equal.
 				[b]Note:[/b] Due to floating-point precision errors, consider using [method is_equal_approx] instead, which is more reliable.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator &gt;">
@@ -432,7 +432,7 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Compares two [Vector4] vectors by first checking if the X value of the left vector is greater than the X value of the [param right] vector. If the X values are exactly equal, then it repeats this check with the Y values of the two vectors, Z values of the two vectors, and then with the W values. This operator is useful for sorting vectors.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator &gt;=">
@@ -440,7 +440,7 @@
 			<param index="0" name="right" type="Vector4" />
 			<description>
 				Compares two [Vector4] vectors by first checking if the X value of the left vector is greater than or equal to the X value of the [param right] vector. If the X values are exactly equal, then it repeats this check with the Y values of the two vectors, Z values of the two vectors, and then with the W values. This operator is useful for sorting vectors.
-				[b]Note:[/b] Vectors with [constant @GDScript.NAN] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
+				[b]Note:[/b] Vectors with [code]Mathf.NaN[/code] elements don't behave the same as other vectors. Therefore, the results from this operator may not be accurate if NaNs are included.
 			</description>
 		</operator>
 		<operator name="operator []">

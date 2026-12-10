@@ -14,9 +14,9 @@
 			<param index="0" name="include_variables" type="bool" default="false" />
 			<description>
 				Captures and returns backtraces from all registered script languages.
-				By default, the returned [ScriptBacktrace] will only contain stack frames in editor builds and debug builds. To enable them for release builds as well, you need to enable [member ProjectSettings.debug/settings/gdscript/always_track_call_stacks].
-				If [param include_variables] is [code]true[/code], the backtrace will also include the names and values of any global variables (e.g. autoload singletons) at the point of the capture, as well as local variables and class member variables at each stack frame. This will however will only be respected when running the game with a debugger attached, like when running the game from the editor. To enable it for export builds as well, you need to enable [member ProjectSettings.debug/settings/gdscript/always_track_local_variables].
-				[b]Warning:[/b] When [param include_variables] is [code]true[/code], any captured variables can potentially (e.g. with GDScript backtraces) be their actual values, including any object references. This means that storing such a [ScriptBacktrace] will prevent those objects from being deallocated, so it's generally recommended not to do so.
+				By default, the returned [ScriptBacktrace] will only contain stack frames in editor builds and debug builds.
+				If [param include_variables] is [code]true[/code], the backtrace will also include the names and values of any global variables (e.g. autoload singletons) at the point of the capture, as well as local variables and class member variables at each stack frame. This will however will only be respected when running the game with a debugger attached, like when running the game from the editor.
+				[b]Warning:[/b] When [param include_variables] is [code]true[/code], any captured variables can potentially be their actual values, including any object references. This means that storing such a [ScriptBacktrace] will prevent those objects from being deallocated, so it's generally recommended not to do so.
 			</description>
 		</method>
 		<method name="get_architecture_name" qualifiers="const">
@@ -201,7 +201,7 @@
 		<method name="is_editor_hint" qualifiers="const">
 			<return type="bool" />
 			<description>
-				Returns [code]true[/code] if the script is currently running inside the editor, otherwise returns [code]false[/code]. This is useful for [code]@tool[/code] scripts to conditionally draw editor helpers, or prevent accidentally running "game" code that would affect the scene state while in the editor:
+				Returns [code]true[/code] if the script is currently running inside the editor, otherwise returns [code]false[/code]. This is useful for [code][Tool][/code] scripts to conditionally draw editor helpers, or prevent accidentally running "game" code that would affect the scene state while in the editor:
 				[codeblock lang=csharp]
 				if (Engine.IsEditorHint())
 					DrawGizmos();
@@ -222,17 +222,23 @@
 			<return type="bool" />
 			<description>
 				Returns [code]true[/code] if the engine is inside the fixed physics process step of the main loop.
-				[codeblock]
-				func _enter_tree():
-					# Depending on when the node is added to the tree,
-					# prints either "true" or "false".
-					print(Engine.is_in_physics_frame())
+				[codeblock lang=csharp]
+				public override void _EnterTree()
+				{
+					// Depending on when the node is added to the tree,
+					// prints either "True" or "False".
+					GD.Print(Engine.IsInPhysicsFrame());
+				}
 
-				func _process(delta):
-					print(Engine.is_in_physics_frame()) # Prints false
+				public override void _Process(double delta)
+				{
+					GD.Print(Engine.IsInPhysicsFrame()); // Prints False
+				}
 
-				func _physics_process(delta):
-					print(Engine.is_in_physics_frame()) # Prints true
+				public override void _PhysicsProcess(double delta)
+				{
+					GD.Print(Engine.IsInPhysicsFrame()); // Prints True
+				}
 				[/codeblock]
 			</description>
 		</method>
@@ -301,7 +307,7 @@
 		<member name="print_error_messages" type="bool" setter="set_print_error_messages" getter="is_printing_error_messages" default="true">
 			If [code]false[/code], stops printing error and warning messages to the console and editor Output log. This can be used to hide error and warning messages during unit test suite runs. This property is equivalent to the [member ProjectSettings.application/run/disable_stderr] project setting.
 			[b]Note:[/b] This property does not impact the editor's Errors tab when running a project from the editor.
-			[b]Warning:[/b] If set to [code]false[/code] anywhere in the project, important error messages may be hidden even if they are emitted from other scripts. In a [code]@tool[/code] script, this will also impact the editor itself. Do [i]not[/i] report bugs before ensuring error messages are enabled (as they are by default).
+			[b]Warning:[/b] If set to [code]false[/code] anywhere in the project, important error messages may be hidden even if they are emitted from other scripts. In a [code][Tool][/code] script, this will also impact the editor itself. Do [i]not[/i] report bugs before ensuring error messages are enabled (as they are by default).
 		</member>
 		<member name="print_to_stdout" type="bool" setter="set_print_to_stdout" getter="is_printing_to_stdout" default="true">
 			If [code]false[/code], stops printing messages (for example using [method @GlobalScope.print]) to the console, log files, and editor Output log. This property is equivalent to the [member ProjectSettings.application/run/disable_stdout] project setting.
