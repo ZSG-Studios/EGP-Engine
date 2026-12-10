@@ -49,7 +49,7 @@ public:
 	virtual float get_slider_value(int idx) const = 0;
 
 	virtual float get_alpha_slider_max() const { return 255.0; }
-	virtual float get_alpha_slider_value() const { return color_picker->get_pick_color().a * 255.0; }
+	virtual float get_alpha_slider_value() const { return color_picker->get_pick_color().a * 255.0f; }
 
 	virtual Color get_color() const = 0;
 
@@ -117,8 +117,8 @@ public:
 
 	virtual String get_name() const override { return ETR("Linear"); }
 
-	virtual float get_slider_step() const override { return 0.001; }
-	virtual float get_spinbox_arrow_step() const override { return 0.01; }
+	virtual float get_slider_step() const override { return 0.001f; }
+	virtual float get_spinbox_arrow_step() const override { return 0.01f; }
 	virtual String get_slider_label(int idx) const override;
 	virtual float get_slider_max(int idx) const override;
 	virtual bool get_allow_greater() const override { return true; }
