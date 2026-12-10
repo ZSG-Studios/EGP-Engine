@@ -1030,16 +1030,17 @@ void AnimationTrackEditTypeAudio::drop_data(const Point2 &p_point, const Variant
 			float ofs = x / get_timeline()->get_zoom_scale();
 			ofs = static_cast<float>(ofs + get_timeline()->get_value());
 
-			ofs = get_editor()->snap_time(ofs);
+			// Step in double: from 2048 s on, half a float ulp exceeds 0.0001, so a float step rounds back and never ends.
+			double insert_time = get_editor()->snap_time(ofs);
 
-			while (get_animation()->track_find_key(get_track(), ofs, Animation::FIND_MODE_APPROX) != -1) { //make sure insertion point is valid
-				ofs = static_cast<float>(ofs + 0.0001);
+			while (get_animation()->track_find_key(get_track(), insert_time, Animation::FIND_MODE_APPROX) != -1) { //make sure insertion point is valid
+				insert_time += 0.0001;
 			}
 
 			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 			undo_redo->create_action(TTR("Add Audio Track Clip"));
-			undo_redo->add_do_method(get_animation().ptr(), "audio_track_insert_key", get_track(), ofs, stream);
-			undo_redo->add_undo_method(get_animation().ptr(), "track_remove_key_at_time", get_track(), ofs);
+			undo_redo->add_do_method(get_animation().ptr(), "audio_track_insert_key", get_track(), insert_time, stream);
+			undo_redo->add_undo_method(get_animation().ptr(), "track_remove_key_at_time", get_track(), insert_time);
 			undo_redo->commit_action();
 
 			queue_redraw();
