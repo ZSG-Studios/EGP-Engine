@@ -43,17 +43,6 @@ extern "C" {
 #endif
 #endif
 
-#if defined(__GNUC__)
-#    define VOLK_DISABLE_GCC_PEDANTIC_WARNINGS \
-		_Pragma("GCC diagnostic push") \
-		_Pragma("GCC diagnostic ignored \"-Wpedantic\"")
-#    define VOLK_RESTORE_GCC_PEDANTIC_WARNINGS \
-		_Pragma("GCC diagnostic pop")
-#else
-#    define VOLK_DISABLE_GCC_PEDANTIC_WARNINGS
-#    define VOLK_RESTORE_GCC_PEDANTIC_WARNINGS
-#endif
-
 static void* loadedModule = NULL;
 static VkInstance loadedInstance = VK_NULL_HANDLE;
 static VkDevice loadedDevice = VK_NULL_HANDLE;
@@ -116,9 +105,10 @@ VkResult volkInitialize(void)
 		module = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
 	if (!module)
 		return VK_ERROR_INITIALIZATION_FAILED;
-	VOLK_DISABLE_GCC_PEDANTIC_WARNINGS
-	vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(module, "vkGetInstanceProcAddr");
-	VOLK_RESTORE_GCC_PEDANTIC_WARNINGS
+	// EGP: ISO C has no conversion from the object pointer dlsym returns to a
+	// function pointer (-Wpedantic); copy the representation, as POSIX allows.
+	void* symbol = dlsym(module, "vkGetInstanceProcAddr");
+	memcpy(&vkGetInstanceProcAddr, &symbol, sizeof(symbol));
 #endif
 
 	loadedModule = module;

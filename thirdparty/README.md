@@ -1188,6 +1188,10 @@ Files extracted from upstream source:
 - `volk.h`, `volk.c`
 - `LICENSE.md`
 
+Patches:
+
+- `0001-dlsym-without-pedantic-pragma.patch` (EGP: removes the GCC `-Wpedantic` `_Pragma` around the Linux `dlsym` load of `vkGetInstanceProcAddr`; the symbol is copied into the function pointer with `memcpy`, so there is no object-to-function pointer cast, see the commit)
+
 
 ## vulkan
 
