@@ -65,7 +65,7 @@ void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_cod
 	Array version_array;
 	{
 		const uint8_t *r = p_body.ptr();
-		String s = String::utf8((const char *)r, static_cast<int>(p_body.size()));
+		String s = String::utf8(reinterpret_cast<const char *>(r), static_cast<int>(p_body.size()));
 
 		Variant result = JSON::parse_string(s);
 		if (result == Variant()) {
@@ -247,7 +247,9 @@ EngineUpdateLabel::VersionType EngineUpdateLabel::_get_version_type(const String
 		if (index_string.is_empty()) {
 			*r_index = DEV_VERSION;
 		} else {
-			*r_index = static_cast<int>(index_string.to_int());
+			// The index comes from downloaded release names. Clamping keeps the order of out-of-range values
+			// instead of wrapping them.
+			*r_index = static_cast<int>(CLAMP(index_string.to_int(), static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
 		}
 	}
 	return type;

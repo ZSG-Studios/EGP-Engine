@@ -109,7 +109,7 @@ void ExportTemplateManager::_mirrors_request_completed(int p_result, int p_respo
 		return;
 	}
 
-	String response_json = String::utf8((const char *)p_body.ptr(), static_cast<int>(p_body.size()));
+	String response_json = String::utf8(reinterpret_cast<const char *>(p_body.ptr()), static_cast<int>(p_body.size()));
 
 	JSON json;
 	Error err = json.parse(response_json);
@@ -266,7 +266,7 @@ void ExportTemplateManager::_tpz_file_selected(const String &p_file) {
 			ERR_BREAK_MSG(ret != UNZ_OK, vformat("An error occurred while attempting to read from file: %s. This file will not be used.", file));
 			unzCloseCurrentFile(pkg);
 
-			String data_str = String::utf8((const char *)uncomp_data.ptr(), static_cast<int>(uncomp_data.size()));
+			String data_str = String::utf8(reinterpret_cast<const char *>(uncomp_data.ptr()), static_cast<int>(uncomp_data.size()));
 			data_str = data_str.strip_edges();
 
 			// Version number should be of the form major.minor[.patch].status[.module_config]

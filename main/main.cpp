@@ -3659,7 +3659,8 @@ Error Main::setup2(bool p_show_boot_logo) {
 	// ClassDB-only tools load no project extensions, so a project's physics server (for EGP,
 	// Box2D/Box3D from the GDE addons) is never registered. They still need the PhysicsServer2D/3D
 	// singletons, because the generated APIs list engine singletons, but they never simulate, so
-	// they select the dummy servers by name instead of reaching the fallback.
+	// they select the dummy servers by name. Without that, both would start the built-in Jolt
+	// servers, the registered defaults, for nothing.
 #ifndef PHYSICS_2D_DISABLED
 	PhysicsServer2DManager::initialize_server(classdb_only_tool ? String("Dummy") : String());
 #endif

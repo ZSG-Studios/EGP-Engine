@@ -380,6 +380,8 @@ uint64_t ShaderBakerExportPlugin::_get_customization_configuration_hash() const 
 void ShaderBakerExportPlugin::_customize_shader_version(ShaderRD *p_shader, RID p_version) {
 	const int64_t variant_count = p_shader->get_variant_count();
 	const int64_t group_count = p_shader->get_group_count();
+	// ShaderRD takes group and variant indices as int, so both counts must fit for the loops below.
+	ERR_FAIL_COND_MSG(group_count > INT32_MAX || variant_count > INT32_MAX, "Shader has more groups or variants than an int index can address.");
 	LocalVector<ShaderGroupItem> group_items;
 	group_items.resize(static_cast<uint32_t>(group_count));
 

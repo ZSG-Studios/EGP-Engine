@@ -1310,7 +1310,11 @@ void EditorAssetLibrary::_image_update(void *p_image_queue) {
 		}
 	}
 
-	ERR_FAIL_COND(image_data.size() > INT32_MAX);
+	if (image_data.size() > INT32_MAX) {
+		// The image loaders take an int length. Finish the queue entry without a texture, as for an unreadable image.
+		iq->update_finished = true;
+		ERR_FAIL_MSG("Asset image is larger than 2 GiB: " + iq->image_url);
+	}
 	int len = static_cast<int>(image_data.size());
 	const uint8_t *r = image_data.ptr();
 	Ref<Image> image = memnew(Image);
