@@ -287,6 +287,88 @@ TEST_CASE("[Modules][JoltPhysics2D] A layer or mask change rechecks broad-phase 
 	CHECK_MESSAGE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1, "Either side's mask pairs them, as in interacts_with.");
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] Only a monitorable area is in the broad phase's dynamic set") {
+	// GodotArea2D::set_monitorable: a monitorable area is dynamic in the broad phase, any other is static, and two
+	// static items never pair. So two overlapping areas pair only while one of them is monitorable.
+	ServerScope scope;
+
+	const RID shape = scope.rectangle(Vector2(10, 10));
+	RID areas[2];
+	for (RID &area : areas) {
+		area = scope.server->area_create();
+		scope.server->area_add_shape(area, shape);
+		scope.server->area_set_space(area, scope.space);
+	}
+
+	scope.step();
+	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+
+	scope.server->area_set_monitorable(areas[0], true);
+	scope.step();
+	CHECK_MESSAGE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1, "A monitorable area pairs with the static one.");
+
+	scope.server->area_set_monitorable(areas[0], false);
+	scope.step();
+	CHECK_MESSAGE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0, "Back in the static set, it pairs with nothing static.");
+
+	for (const RID &area : areas) {
+		scope.server->free_rid(area);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] An area's broad-phase rect covers its skewed shape") {
+	// A skew of 45 degrees maps (x, y) to (x + y, y), so the 10 px half-extent square becomes a parallelogram that
+	// reaches x = 18 at y = 8. A 1 px circle there is inside it; the unskewed square, even grown, ends at x = 11.1.
+	ServerScope scope;
+
+	const Transform2D skew(Vector2(1, 0), Vector2(1, 1), Vector2());
+	for (int skewed = 0; skewed < 2; skewed++) {
+		CAPTURE(skewed);
+
+		const RID area = scope.server->area_create();
+		scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
+		scope.server->area_set_transform(area, skewed ? skew : Transform2D());
+		scope.server->area_set_space(area, scope.space);
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(15, 8)), scope.circle(real_t(1.0)));
+
+		scope.step();
+		CHECK(scope.server->area_get_transform(area).is_equal_approx(skewed ? skew : Transform2D()));
+		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == skewed);
+
+		scope.server->free_rid(body);
+		scope.server->free_rid(area);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] A restore puts back an area's scale and skew") {
+	// The area's Jolt shape is built from its scale and skew, so a snapshot holds them: restoring one taken before a
+	// transform change brings back the old shape, and with it the old pairs.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+
+	const Transform2D skew(Vector2(1, 0), Vector2(1, 1), Vector2());
+	const RID area = scope.server->area_create();
+	scope.server->area_add_shape(area, scope.rectangle(Vector2(10, 10)));
+	scope.server->area_set_transform(area, skew);
+	scope.server->area_set_space(area, scope.space);
+	scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(15, 8)), scope.circle(real_t(1.0)));
+
+	scope.step();
+	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+	scope.server->area_set_transform(area, Transform2D());
+	scope.step();
+	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+
+	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	CHECK(scope.server->area_get_transform(area).is_equal_approx(skew));
+	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
+
+	scope.server->free_rid(area);
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did") {
 	// The broad phase is in the snapshot (tree, leaves, kept rects, pairs, aabb_cache), so a replay makes the same pairs
 	// and islands step by step.

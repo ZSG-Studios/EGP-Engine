@@ -771,6 +771,12 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 		queued = 1;
 	}
 	p_recorder.Write(queued);
+
+	// The scale and skew Godot set: the area's Jolt shape is built with them.
+	for (int i = 0; i < 2; i++) {
+		p_recorder.Write(get_transform_linear().columns[i].x);
+		p_recorder.Write(get_transform_linear().columns[i].y);
+	}
 }
 
 bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -879,8 +885,28 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 
 	uint8_t queued = 0;
 	p_recorder.Read(queued);
+
+	Transform2D new_transform_linear;
+	for (int i = 0; i < 2; i++) {
+		p_recorder.Read(new_transform_linear.columns[i].x);
+		p_recorder.Read(new_transform_linear.columns[i].y);
+	}
+
 	if (read_failed(p_recorder) || queued > 1) {
 		return false;
+	}
+
+	if (in_space() && new_transform_linear != get_transform_linear()) {
+		// As for bodies: Jolt has put back the saved centre of mass, whose origin is for the shape built at the current
+		// scale and skew. Rebuild the shape for the saved ones, then put the saved centre of mass back.
+		const JPH::RVec3 center_of_mass = jolt_body->GetCenterOfMassPosition();
+		_set_transform_linear(new_transform_linear);
+
+		const JPH::Quat rotation = jolt_body->GetRotation();
+		const JPH::RVec3 origin = center_of_mass - rotation * jolt_body->GetShape()->GetCenterOfMass();
+		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), origin, rotation, JPH::EActivation::DontActivate);
+	} else {
+		_set_transform_linear(new_transform_linear);
 	}
 
 	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose
