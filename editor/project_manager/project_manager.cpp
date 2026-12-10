@@ -1001,7 +1001,7 @@ void ProjectManager::_on_project_created(const String &dir, bool edit) {
 	project_list->update_dock_menu();
 }
 
-void ProjectManager::_on_project_duplicated(const String &p_original_path, const String &p_duplicate_path, bool p_edit) {
+void ProjectManager::_on_project_duplicated(const String &, const String &p_duplicate_path, bool p_edit) {
 	if (post_duplicate_action == POST_DUPLICATE_ACTION_NONE) {
 		_on_project_created(p_duplicate_path, p_edit);
 	} else {
@@ -1037,7 +1037,7 @@ void ProjectManager::_on_search_term_changed(const String &p_term) {
 	_update_project_buttons();
 }
 
-void ProjectManager::_on_search_term_submitted(const String &p_text) {
+void ProjectManager::_on_search_term_submitted(const String &) {
 	if (current_main_view != MAIN_VIEW_PROJECTS) {
 		return;
 	}

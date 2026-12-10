@@ -440,7 +440,7 @@ QuickSettingsDialog::QuickSettingsDialog() {
 	}
 }
 
-Control *SettingLabel::make_custom_tooltip(const String &p_text) const {
+Control *SettingLabel::make_custom_tooltip(const String &) const {
 	return EditorHelpBitTooltip::make_tooltip(const_cast<SettingLabel *>(this), vformat("property|EditorSettings|%s", setting_name), String());
 }
 

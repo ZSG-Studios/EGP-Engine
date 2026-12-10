@@ -357,7 +357,7 @@ void ProjectDialog::_update_target_auto_dir() {
 	auto_dir = new_auto_dir;
 }
 
-void ProjectDialog::_create_dir_toggled(bool p_pressed) {
+void ProjectDialog::_create_dir_toggled(bool) {
 	String target_path = _get_target_path();
 
 	if (create_dir->is_pressed()) {

@@ -49,7 +49,7 @@ void EngineUpdateLabel::_check_update() {
 	http->request("https://godotengine.org/versions.json");
 }
 
-void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_code, const PackedStringArray &p_headers, const PackedByteArray &p_body) {
+void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_code, const PackedStringArray &, const PackedByteArray &p_body) {
 	if (p_result != OK) {
 		_set_status(UpdateStatus::ERROR);
 		_set_message(TTRC("Failed to check for updates. Error: %d."), theme_cache.error_color, p_result);

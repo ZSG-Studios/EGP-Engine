@@ -188,7 +188,7 @@ ProjectList *ProjectListItemControl::get_list() const {
 	return pl;
 }
 
-void ProjectListItemControl::_accessibility_action_scroll_into_view(const Variant &p_data) {
+void ProjectListItemControl::_accessibility_action_scroll_into_view(const Variant &) {
 	ProjectList *pl = get_list();
 	if (pl) {
 		int idx = pl->get_index(this);
@@ -198,14 +198,14 @@ void ProjectListItemControl::_accessibility_action_scroll_into_view(const Varian
 	}
 }
 
-void ProjectListItemControl::_accessibility_action_open(const Variant &p_data) {
+void ProjectListItemControl::_accessibility_action_open(const Variant &) {
 	ProjectList *pl = get_list();
 	if (pl && !pl->project_opening_initiated) {
 		pl->emit_signal(SNAME(ProjectList::SIGNAL_PROJECT_ASK_OPEN));
 	}
 }
 
-void ProjectListItemControl::_accessibility_action_focus(const Variant &p_data) {
+void ProjectListItemControl::_accessibility_action_focus(const Variant &) {
 	ProjectList *pl = get_list();
 	if (pl) {
 		int idx = pl->get_index(this);
@@ -216,7 +216,7 @@ void ProjectListItemControl::_accessibility_action_focus(const Variant &p_data) 
 	}
 }
 
-void ProjectListItemControl::_accessibility_action_blur(const Variant &p_data) {
+void ProjectListItemControl::_accessibility_action_blur(const Variant &) {
 	ProjectList *pl = get_list();
 	if (pl) {
 		int idx = pl->get_index(this);
@@ -1541,7 +1541,7 @@ int ProjectList::get_single_selected_index() const {
 	return 0;
 }
 
-void ProjectList::erase_selected_projects(bool p_delete_project_contents) {
+void ProjectList::erase_selected_projects(bool) {
 	if (_selected_project_paths.is_empty()) {
 		return;
 	}
@@ -1686,7 +1686,7 @@ void ProjectList::update_dock_menu() {
 	NativeMenu::get_singleton()->add_item(dock_rid, TTR("New Window"), callable_mp(this, &ProjectList::_global_menu_new_window));
 }
 
-void ProjectList::_global_menu_new_window(const Variant &p_tag) {
+void ProjectList::_global_menu_new_window(const Variant &) {
 	List<String> args;
 	args.push_back("-p");
 	OS::get_singleton()->create_instance(args);
