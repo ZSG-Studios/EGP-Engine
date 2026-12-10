@@ -293,6 +293,27 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion sweeps a concave shape and
 	ERR_PRINT_ON;
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-Q4c rest_info of a moving concave shape puts the contact on the collider") {
+	QueryScope scope;
+
+	// The box's right face is at x = 50.
+	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+
+	// A concave square of half extent 20 whose left edge sweeps from x = 80 to x = 20, into the box. The contact on the
+	// box must be on its face, not where the reversed sweep's far end puts it (60 px to the right).
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.concave_polygon(square_segments(real_t(20.0)));
+	parameters.transform = Transform2D(real_t(0.0), Vector2(100, 0));
+	parameters.motion = Vector2(-60, 0);
+	parameters.margin = real_t(1.0);
+
+	PS2DT::ShapeRestInfo rest;
+	REQUIRE(scope.get_state()->rest_info(parameters, &rest));
+	CHECK(rest.rid == box);
+	CHECK(is_near(rest.point.x, real_t(50.0), real_t(1.0)));
+	CHECK(is_near(rest.normal, Vector2(1, 0), real_t(0.01)));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
 	QueryScope scope;
 

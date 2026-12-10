@@ -155,18 +155,33 @@ void collect_leaves(const JoltSpace2D &p_space, const JPH::AABox &p_bounds, cons
 	}
 }
 
-// Passes on hits of (leaf, query shape) as hits of (query shape, leaf) on the leaf's body.
+// Passes on hits of (leaf swept by `leaf_motion`, query shape) as hits of (query shape, leaf) on the leaf's body. The
+// leaf's contact point is on its swept hull, at the far end of the sweep when the penetration axis faces the motion
+// (JoltCustomMotionShape's support). Such a hit is moved back by that motion, so the leaf's point is on the leaf and the
+// query shape's point on its own sweep, as when the query shape is the one that moves.
 class ReversedCollector2D final : public JPH::CollideShapeCollector {
 	JPH::BodyID body_id;
+	JPH::Vec3 leaf_motion;
 	JPH::CollideShapeCollector &target;
 
 public:
-	ReversedCollector2D(const JPH::BodyID &p_body_id, JPH::CollideShapeCollector &r_target) :
+	ReversedCollector2D(const JPH::BodyID &p_body_id, JPH::Vec3Arg p_leaf_motion, JPH::CollideShapeCollector &r_target) :
 			body_id(p_body_id),
+			leaf_motion(p_leaf_motion),
 			target(r_target) {}
 
 	virtual void AddHit(const JPH::CollideShapeResult &p_hit) override {
 		JPH::CollideShapeResult hit = p_hit.Reversed();
+		if (p_hit.mPenetrationAxis.Dot(leaf_motion) > 0.0f) {
+			hit.mContactPointOn1 -= leaf_motion;
+			hit.mContactPointOn2 -= leaf_motion;
+			for (JPH::Vec3 &vertex : hit.mShape1Face) {
+				vertex -= leaf_motion;
+			}
+			for (JPH::Vec3 &vertex : hit.mShape2Face) {
+				vertex -= leaf_motion;
+			}
+		}
 		hit.mBodyID2 = body_id;
 		target.AddHit(hit);
 
@@ -282,7 +297,7 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 	leaf_side.shape = &motion_shape;
 
 	// The hits are (leaf, query shape) here: made planar in that order, then reversed.
-	ReversedCollector2D reversed_collector(p_leaf.transformed_shape.mBodyID, r_collector);
+	ReversedCollector2D reversed_collector(p_leaf.transformed_shape.mBodyID, -p_motion, r_collector);
 	PlanarCollector2D planar_collector(leaf_side, query_side, reversed_collector);
 	JPH::CollisionDispatch::sCollideShapeVsShape(&motion_shape, p_query.shape, leaf_side.scale, p_query.scale, leaf_side.transform_com, query_side.transform_com, p_leaf.transformed_shape.mSubShapeIDCreator, JPH::SubShapeIDCreator(), settings, planar_collector);
 }
