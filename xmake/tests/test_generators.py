@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -85,25 +86,43 @@ class GeneratorOwnershipRegression(unittest.TestCase):
             module.execute(self.source, self.output, [self.job], module.Options(production=False))
 
     def link(self, path, target, directory=False):
-        try:
+        """A link at path to target. Windows uses a directory junction, which needs no privilege (a
+        symbolic link does, and neither the build environments nor this check grant it), so there the
+        link is always a folder: a test of a linked file links the file's folder instead."""
+        if os.name == "nt":
+            self.assertTrue(directory, "Windows links folders only (junctions)")
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(path), str(target)], check=True, capture_output=True)
+        else:
             path.symlink_to(target, target_is_directory=directory)
-        except (OSError, NotImplementedError) as error:
-            self.skipTest(f"Host cannot create controlled symlink: {error}")
+        self.assertTrue(module.linked_path(path))
+
+    def outside_folder(self, name, files):
+        outside = self.root / name
+        outside.mkdir()
+        for filename, data in files.items():
+            (outside / filename).write_bytes(data)
+        return outside
 
     def test_active_output_symlink_preserves_outside_file_and_receipt(self):
         self.run_generator()
         receipt = self.receipt.read_bytes()
-        sentinel = self.root / "sentinel.h"
-        sentinel.write_bytes(b"outside artifact")
-        self.header.unlink()
-        self.link(self.header, sentinel)
+        if os.name == "nt":
+            # The header's folder becomes a junction to a folder outside holding a same-named file.
+            sentinel = self.outside_folder("outside-main", {self.header.name: b"outside artifact"}) / self.header.name
+            shutil.rmtree(self.header.parent)
+            self.link(self.header.parent, sentinel.parent, directory=True)
+        else:
+            sentinel = self.root / "sentinel.h"
+            sentinel.write_bytes(b"outside artifact")
+            self.header.unlink()
+            self.link(self.header, sentinel)
         image = self.source / "main/app_icon.png"
         image.write_bytes(image.read_bytes() + b"\x00")
         with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
             self.run_generator()
         self.assertEqual(sentinel.read_bytes(), b"outside artifact")
         self.assertEqual(self.receipt.read_bytes(), receipt)
-        self.assertTrue(self.header.is_symlink())
+        self.assertTrue(module.linked_path(self.header.parent if os.name == "nt" else self.header))
 
     def test_output_parent_symlink_preserves_outside_file(self):
         outside = self.root / "outside"
@@ -133,9 +152,16 @@ class GeneratorOwnershipRegression(unittest.TestCase):
         self.assertFalse(self.header.exists())
 
     def test_receipt_symlink_preserves_outside_state(self):
-        sentinel = self.root / "outside-state.json"
-        sentinel.write_bytes(b"{}")
-        self.link(self.receipt, sentinel)
+        if os.name == "nt":
+            # The receipt sits in the output root, so the root itself becomes a junction to a folder
+            # outside holding a same-named state file.
+            sentinel = self.outside_folder("outside-output", {self.receipt.name: b"{}"}) / self.receipt.name
+            self.output.rmdir()
+            self.link(self.output, sentinel.parent, directory=True)
+        else:
+            sentinel = self.root / "outside-state.json"
+            sentinel.write_bytes(b"{}")
+            self.link(self.receipt, sentinel)
         with self.assertRaisesRegex(ValueError, "Unsafe generated output ownership path"):
             self.run_generator()
         self.assertEqual(sentinel.read_bytes(), b"{}")
