@@ -226,6 +226,15 @@ static void merge_constants(Vector<DocData::ConstantDoc> &p_to, const Vector<Doc
 	}
 }
 
+static void merge_enums(HashMap<String, DocData::EnumDoc> &p_to, const HashMap<String, DocData::EnumDoc> &p_from) {
+	for (KeyValue<String, DocData::EnumDoc> &to : p_to) {
+		const DocData::EnumDoc *from = p_from.getptr(to.key);
+		if (from) {
+			to.value = *from;
+		}
+	}
+}
+
 static void merge_properties(Vector<DocData::PropertyDoc> &p_to, const Vector<DocData::PropertyDoc> &p_from) {
 	// Get data from `p_to`, to avoid mutation checks. Searching will be done in the sorted `p_to` from the (potentially) unsorted `p_from`.
 	DocData::PropertyDoc *to_ptrw = p_to.ptrw();
@@ -330,6 +339,8 @@ void DocTools::merge_from(const DocTools &p_data) {
 		merge_methods(c.signals, cf.signals);
 
 		merge_constants(c.constants, cf.constants);
+
+		merge_enums(c.enums, cf.enums);
 
 		merge_methods(c.annotations, cf.annotations);
 
@@ -1194,6 +1205,17 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 			class_list[cname] = c;
 		}
 	}
+
+	// Every enum named by a class's constants gets an entry, so the class reference has a place
+	// for the enum's own description.
+	for (KeyValue<String, DocData::ClassDoc> &E : class_list) {
+		DocData::ClassDoc &c = E.value;
+		for (const DocData::ConstantDoc &constant : c.constants) {
+			if (!constant.enumeration.is_empty() && !c.enums.has(constant.enumeration)) {
+				c.enums.insert(constant.enumeration, DocData::EnumDoc());
+			}
+		}
+	}
 }
 
 static Error _parse_methods(Ref<XMLParser> &parser, Vector<DocData::MethodDoc> &methods) {
@@ -1596,6 +1618,39 @@ Error DocTools::_load(Ref<XMLParser> parser) {
 						}
 					}
 
+				} else if (name2 == "enums") {
+					while (parser->read() == OK) {
+						if (parser->get_node_type() == XMLParser::NODE_ELEMENT) {
+							String name3 = parser->get_node_name();
+
+							if (name3 == "enum") {
+								DocData::EnumDoc enum2;
+								ERR_FAIL_COND_V(!parser->has_attribute("name"), ERR_FILE_CORRUPT);
+								const String enum_name = parser->get_named_attribute_value("name");
+								if (parser->has_attribute("deprecated")) {
+									enum2.is_deprecated = true;
+									enum2.deprecated_message = parser->get_named_attribute_value("deprecated");
+								}
+								if (parser->has_attribute("experimental")) {
+									enum2.is_experimental = true;
+									enum2.experimental_message = parser->get_named_attribute_value("experimental");
+								}
+								if (!parser->is_empty()) {
+									parser->read();
+									if (parser->get_node_type() == XMLParser::NODE_TEXT) {
+										enum2.description = parser->get_node_data();
+									}
+								}
+								c.enums[enum_name] = enum2;
+							} else {
+								ERR_FAIL_V_MSG(ERR_FILE_CORRUPT, "Invalid tag in doc file: " + name3 + ".");
+							}
+
+						} else if (parser->get_node_type() == XMLParser::NODE_ELEMENT_END && parser->get_node_name() == "enums") {
+							break; // End of <enums>.
+						}
+					}
+
 				} else {
 					ERR_FAIL_V_MSG(ERR_FILE_CORRUPT, "Invalid tag in doc file: " + name2 + ".");
 				}
@@ -1832,6 +1887,32 @@ Error DocTools::save_classes(const String &p_default_path, const HashMap<String,
 			}
 
 			_write_string(f, 1, "</constants>");
+		}
+
+		if (!c.enums.is_empty()) {
+			Vector<String> enum_names;
+			for (const KeyValue<String, DocData::EnumDoc> &E : c.enums) {
+				enum_names.push_back(E.key);
+			}
+			enum_names.sort();
+
+			_write_string(f, 1, "<enums>");
+			for (const String &enum_name : enum_names) {
+				const DocData::EnumDoc &e = c.enums[enum_name];
+
+				String additional_attributes;
+				if (e.is_deprecated) {
+					additional_attributes += " deprecated=\"" + e.deprecated_message.xml_escape(true) + "\"";
+				}
+				if (e.is_experimental) {
+					additional_attributes += " experimental=\"" + e.experimental_message.xml_escape(true) + "\"";
+				}
+
+				_write_string(f, 2, "<enum name=\"" + enum_name.xml_escape(true) + "\"" + additional_attributes + ">");
+				_write_string(f, 3, _translate_doc_string(e.description).strip_edges().xml_escape());
+				_write_string(f, 2, "</enum>");
+			}
+			_write_string(f, 1, "</enums>");
 		}
 
 		_write_method_doc(f, "annotation", c.annotations);

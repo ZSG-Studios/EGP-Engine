@@ -341,6 +341,21 @@ class State:
 
                     enum_def.values[constant_name] = constant_def
 
+        enums = class_root.find("enums")
+        if enums is not None:
+            for enum_element in enums:
+                assert enum_element.tag == "enum"
+
+                enum_name = enum_element.attrib["name"]
+                if enum_name not in class_def.enums:
+                    print_error(f'{class_name}.xml: Description for unknown enum "{enum_name}".', self)
+                    continue
+
+                enum_def = class_def.enums[enum_name]
+                enum_def.text = enum_element.text
+                enum_def.deprecated = enum_element.get("deprecated")
+                enum_def.experimental = enum_element.get("experimental")
+
         annotations = class_root.find("annotations")
         if annotations is not None:
             for annotation in annotations:
@@ -574,6 +589,7 @@ class EnumDef(DefinitionBase):
         self.type_name = type_name
         self.values: OrderedDict[str, ConstantDef] = OrderedDict()
         self.is_bitfield = bitfield
+        self.text: str | None = None
 
 
 class ThemeItemDef(DefinitionBase):
@@ -1179,6 +1195,13 @@ def make_rst_class(class_def: ClassDef, state: State, dry_run: bool, output_dir:
                     f.write(f"flags **{e.name}**: {self_link}\n\n")
                 else:
                     f.write(f"enum **{e.name}**: {self_link}\n\n")
+
+                # Add the enum's own description, if the class reference has one.
+
+                f.write(make_deprecated_experimental(e, state))
+
+                if e.text is not None and e.text.strip() != "":
+                    f.write(f"{format_text_block(e.text.strip(), e, state)}\n\n")
 
                 for value in e.values.values():
                     # Also create signature and anchor point for each enum constant.
