@@ -162,7 +162,7 @@ Projection Projection::create_fit_aabb(const AABB &p_aabb) {
 	return proj;
 }
 
-Projection Projection::create_combined_projection(const Transform3D &p_center, const Projection &p_projection_a, const Transform3D &p_offset_a, const Projection &p_projection_b, const Transform3D &p_offset_b) {
+Projection Projection::create_combined_projection(const Transform3D &, const Projection &p_projection_a, const Transform3D &p_offset_a, const Projection &p_projection_b, const Transform3D &p_offset_b) {
 	Vector<Plane> planes[2];
 	Projection proj;
 
