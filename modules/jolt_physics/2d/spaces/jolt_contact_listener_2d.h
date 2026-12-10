@@ -51,9 +51,10 @@
 class JoltShapedObject2D;
 class JoltSpace2D;
 
-// Contact listener of one 2D space: contact reporting to bodies, area overlap events, one-way collision, collision
-// priority and the debug contacts. Contract: WP1 owns this header. WP4 owns jolt_contact_listener_2d.cpp and adds
-// the ContactListener overrides (OnContactValidate/Added/Persisted/Removed) behind it.
+// Contact listener of one 2D space: contact reporting to bodies, area overlap events, one-way collision, the one-sided
+// layer-mask response and the debug contacts. Collision priority is not used here: Godot's 2D solver ignores it too,
+// only the motion test reads it. Contract: WP1 owns this header. WP4 owns jolt_contact_listener_2d.cpp and adds the
+// ContactListener overrides (OnContactValidate/Added/Persisted/Removed) behind it.
 class JoltContactListener2D final : public JPH::ContactListener {
 	struct ShapePairHasher {
 		static uint32_t hash(const JPH::SubShapeIDPair &p_pair) {
@@ -124,7 +125,7 @@ class JoltContactListener2D final : public JPH::ContactListener {
 		LocalVector<JPH::SubShapeIDPair> area_exits;
 		LocalVector<OneWayDecision> one_way_decisions;
 		LocalVector<DebugContact> debug_contacts;
-		int collision_pair_count = 0;
+		LocalVector<uint64_t> collision_body_pairs; // Each touching non-sensor body pair (see _make_body_pair_key), once per manifold.
 		int out_of_plane_count = 0;
 
 		inline static SelfList<ThreadLocals>::List instances;
@@ -162,7 +163,8 @@ class JoltContactListener2D final : public JPH::ContactListener {
 	int max_debug_contacts = 0;
 	int debug_contact_count = 0;
 
-	// Body pairs touching during the last step (ProcessInfo INFO_COLLISION_PAIRS).
+	// Distinct non-sensor body pairs with a contact manifold during the last step, each counted once however many
+	// sub-shape pairs touch (ProcessInfo INFO_COLLISION_PAIRS).
 	int collision_pair_count = 0;
 
 	static ThreadLocals &_get_thread_locals() {
@@ -172,6 +174,9 @@ class JoltContactListener2D final : public JPH::ContactListener {
 
 	// The pair ordered by body id, the order Jolt uses for OnContactAdded and OnContactRemoved.
 	static JPH::SubShapeIDPair _make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2);
+
+	// The two body ids of a pair in one 64-bit key, the lower id in the high half, so it sorts and compares as a pair.
+	static uint64_t _make_body_pair_key(const JPH::BodyID &p_body_id1, const JPH::BodyID &p_body_id2);
 
 	// The response of a pair of bodies, neither of them an area (see PairResponse).
 	static PairResponse _get_pair_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2);

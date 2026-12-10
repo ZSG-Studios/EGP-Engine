@@ -36,7 +36,7 @@
 #include "core/object/callable_mp.h"
 #include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
 
-// T-AR1 … T-AR8 and T-CT1 … T-CT4 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
+// T-AR1 … T-AR8 and T-CT1 … T-CT5 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
 // debug contacts. Owned by WP4. Tests that read a body's total gravity, damping or contact impulse need WP3's force
 // integration and fail until WP3 lands; they are never skipped.
 namespace TestJolt2DAreas {
@@ -649,6 +649,36 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 		CHECK(is_near(scope.get_linear_velocity(box), velocity));
 		CHECK(scope.get_transform(box).get_origin().y > real_t(40.0));
 	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts touching body pairs, not shape pairs") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
+
+	// A floor of two shapes that meet under the box, which overlaps both by 5 px: two sub-shape pairs, one body pair.
+	const RID floor_shape = scope.rectangle(Vector2(100, 20));
+	const RID ground = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), floor_shape, Transform2D(real_t(0.0), Vector2(-100, 0)));
+	scope.server->body_add_shape(ground, floor_shape, Transform2D(real_t(0.0), Vector2(100, 0)));
+
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -25)), scope.rectangle(Vector2(10, 10)));
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	// Reporting contacts turns Jolt's manifold reduction off, so each sub-shape pair keeps its own manifold.
+	scope.server->body_set_max_contacts_reported(box, 8);
+
+	scope.step(1);
+
+	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+	REQUIRE(state != nullptr);
+	bool touches_shape0 = false;
+	bool touches_shape1 = false;
+	for (int i = 0; i < state->get_contact_count(); i++) {
+		touches_shape0 = touches_shape0 || state->get_contact_collider_shape(i) == 0;
+		touches_shape1 = touches_shape1 || state->get_contact_collider_shape(i) == 1;
+	}
+	CHECK(touches_shape0);
+	CHECK(touches_shape1);
+
+	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
 }
 
 // Monitor callbacks of the two areas of T-AR8, in call order: "area status rid other_shape self_shape".
