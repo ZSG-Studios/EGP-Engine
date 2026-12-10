@@ -69,6 +69,11 @@ protected:
 	static float _get_convex_radius(float p_min_half_extent);
 
 public:
+	JoltShape2D() = default;
+	// A shape owns its built Jolt shape and its owner counts; copying would share both.
+	JoltShape2D(const JoltShape2D &) = delete;
+	JoltShape2D &operator=(const JoltShape2D &) = delete;
+
 	virtual ~JoltShape2D() = 0;
 
 	// Creates the shape class for a Godot shape type. Implemented in jolt_shape_factory_2d.cpp (WP2).
