@@ -23,6 +23,10 @@ EGP 0.1.0 is unreleased, so these return and parameter types were widened withou
 | `OS.get_process_exit_code` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID); the exit code stays `int` |
 | `Engine.get_frames_drawn` | returns `int` (int32) | returns `int64_t` |
 
+### Hidden properties that forward to deprecated members are obsolete
+
+A property the engine registers with `PROPERTY_USAGE_INTERNAL` is generated with `[EditorBrowsable(EditorBrowsableState.Never)]` and has no class reference entry of its own. When its getter or setter is deprecated, or its type or a type argument of it (the `T` of `Array<T>`) is a deprecated class, EGP marks the property `[Obsolete]` with that member's deprecation message. Code that uses such a property gets warning CS0618, the same warning it gets for calling the deprecated getter or setter directly; Godot hid the warning inside the generated code instead.
+
 ## Not offered: return type differs
 
 | Method | Old return type | Current return type |

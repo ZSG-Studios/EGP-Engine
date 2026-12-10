@@ -2467,8 +2467,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			   << INDENT1 "/// <param name=\"ret\">Value returned by the invoked method.</param>\n";
 
 		auto is_type_deprecated = [&](const TypeReference &p_typeref) -> bool {
-			const TypeInterface *type = _get_type_or_null(p_typeref);
-			return type && type->is_deprecated;
+			return _get_deprecated_type_in(p_typeref) != nullptr;
 		};
 
 		// InvokeGodotClassMethod overrides a member that is not obsolete, so it cannot be marked obsolete itself.
@@ -2842,9 +2841,10 @@ Error BindingsGenerator::_generate_cs_property(const BindingsGenerator::TypeInte
 		} else if (setter && setter->is_deprecated) {
 			is_deprecated = true;
 			deprecation_message = setter->deprecation_message;
-		} else if (prop_itype->is_deprecated) {
+		} else if (const TypeInterface *deprecated_type = _get_deprecated_type_in(proptype_name)) {
+			// The property's type, or a type argument of it such as the T of Array<T>.
 			is_deprecated = true;
-			deprecation_message = prop_itype->deprecation_message;
+			deprecation_message = deprecated_type->deprecation_message;
 		}
 	}
 
@@ -3740,6 +3740,21 @@ const BindingsGenerator::TypeInterface *BindingsGenerator::_get_type_or_singleto
 	}
 
 	return itype;
+}
+
+const BindingsGenerator::TypeInterface *BindingsGenerator::_get_deprecated_type_in(const TypeReference &p_typeref) {
+	const TypeInterface *itype = _get_type_or_null(p_typeref);
+	if (itype && itype->is_deprecated) {
+		return itype;
+	}
+
+	for (const TypeReference &param_type : p_typeref.generic_type_parameters) {
+		if (const TypeInterface *deprecated = _get_deprecated_type_in(param_type)) {
+			return deprecated;
+		}
+	}
+
+	return nullptr;
 }
 
 const String BindingsGenerator::_get_generic_type_parameters(const TypeInterface &p_itype, const List<TypeReference> &p_generic_type_parameters) {

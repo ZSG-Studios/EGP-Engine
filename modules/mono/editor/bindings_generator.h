@@ -829,6 +829,8 @@ class BindingsGenerator {
 
 	const TypeInterface *_get_type_or_null(const TypeReference &p_typeref);
 	const TypeInterface *_get_type_or_singleton_or_null(const TypeReference &p_typeref);
+	// The first deprecated type in p_typeref: the type itself or one of its generic type arguments, at any depth.
+	const TypeInterface *_get_deprecated_type_in(const TypeReference &p_typeref);
 
 	const String _get_generic_type_parameters(const TypeInterface &p_itype, const List<TypeReference> &p_generic_type_parameters);
 
