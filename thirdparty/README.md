@@ -262,6 +262,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-remove-bc7enc.patch` ([GH-101362](https://github.com/godotengine/godot/pull/101362))
+- `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## fonts

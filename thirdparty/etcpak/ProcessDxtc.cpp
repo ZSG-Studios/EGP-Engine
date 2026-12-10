@@ -821,7 +821,7 @@ void CompressBc1( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
     {
         blocks /= 2;
         uint32_t buf[8*4];
-        int i = 0;
+        size_t i = 0;
         char* dst8 = (char*)dst;
 
         do
@@ -846,7 +846,7 @@ void CompressBc1( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 #endif
     {
         uint32_t buf[4*4];
-        int i = 0;
+        size_t i = 0;
 
         auto ptr = dst;
         do
@@ -877,7 +877,7 @@ void CompressBc1( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 void CompressBc1Dither( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t width )
 {
     uint32_t buf[4*4];
-    int i = 0;
+    size_t i = 0;
 
     auto ptr = dst;
     do
@@ -908,7 +908,7 @@ void CompressBc1Dither( const uint32_t* src, uint64_t* dst, uint32_t blocks, siz
 
 void CompressBc3( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t width )
 {
-    int i = 0;
+    size_t i = 0;
     auto ptr = dst;
     do
     {
@@ -969,7 +969,7 @@ void CompressBc3( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 
 void CompressBc4( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t width )
 {
-    int i = 0;
+    size_t i = 0;
     auto ptr = dst;
     do
     {
@@ -1023,7 +1023,7 @@ void CompressBc4( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 
 void CompressBc5( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t width )
 {
-    int i = 0;
+    size_t i = 0;
     auto ptr = dst;
     do
     {
