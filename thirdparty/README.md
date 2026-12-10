@@ -1051,6 +1051,7 @@ Patches:
 - `0001-zero-size-for-sc-sized-arrays.patch` ([GH-94985](https://github.com/godotengine/godot/pull/94985))
 - `0002-spirv-headers.patch` ([GH-111452](https://github.com/godotengine/godot/pull/111452))
 - `0003-findnode-id-lookup-table.patch` ([GH-121835](https://github.com/godotengine/godot/pull/121835))
+- `0004-member-count-before-calloc.patch` (EGP: GCC warning set, see the commit)
 
 
 ## thorvg

@@ -2766,6 +2766,11 @@ static SpvReflectResult ParseDescriptorBlockVariableSizes(SpvReflectPrvParser* p
   // example:
   //     OpMemberDecorate %struct 0 Offset 4
   //     OpMemberDecorate %struct 1 Offset 0
+  // The member loops above write through pointers the compiler cannot tell apart from p_var,
+  // so check the count again before it sizes the allocation (calloc(0) and members[count - 1] below).
+  if (p_var->member_count == 0) {
+    return SPV_REFLECT_RESULT_SUCCESS;
+  }
   SpvReflectBlockVariable** pp_member_offset_order =
       (SpvReflectBlockVariable**)calloc(p_var->member_count, sizeof(SpvReflectBlockVariable*));
   if (IsNull(pp_member_offset_order)) {
