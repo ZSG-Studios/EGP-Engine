@@ -235,4 +235,9 @@
 			This area replaces any gravity/damping calculated so far (in [member priority] order), but keeps calculating the rest of the areas.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="SpaceOverride">
+			Specifies how this area's gravity and damping combine with those of other areas and the world, see [member gravity_space_override], [member linear_damp_space_override] and [member angular_damp_space_override].
+		</enum>
+	</enums>
 </class>

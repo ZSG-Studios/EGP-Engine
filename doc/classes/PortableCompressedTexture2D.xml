@@ -87,4 +87,9 @@
 			Stores the image in ASTC VRAM-compressed format. An uncompressed source image is compressed with [constant Image.COMPRESS_ASTC]; an already compressed source must use an ASTC format.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CompressionMode">
+			Compression method used to store the texture, passed to [method create_from_image] and returned by [method get_compression_mode].
+		</enum>
+	</enums>
 </class>

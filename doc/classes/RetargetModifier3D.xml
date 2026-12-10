@@ -85,4 +85,9 @@
 			If set, allows to retarget the position/rotation/scale.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TransformFlag">
+			Transform components that are retargeted, see [member enable]. The values are flags that can be combined.
+		</enum>
+	</enums>
 </class>

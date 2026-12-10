@@ -89,4 +89,9 @@
 			[b]Note:[/b] Only available in editor builds.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="GenEditState">
+			Specifies how much editor-specific state the scene keeps when it is instantiated with [method instantiate].
+		</enum>
+	</enums>
 </class>

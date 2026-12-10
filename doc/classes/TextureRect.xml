@@ -70,4 +70,12 @@
 			Scale the texture so that the shorter side fits the bounding rectangle. The other side clips to the node's limits.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ExpandMode">
+			Specifies how the texture's size affects the control's minimum size, see [member expand_mode].
+		</enum>
+		<enum name="StretchMode">
+			Specifies how the texture is drawn within the control's rectangle, see [member stretch_mode].
+		</enum>
+	</enums>
 </class>

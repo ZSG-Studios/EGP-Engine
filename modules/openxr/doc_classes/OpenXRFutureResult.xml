@@ -61,4 +61,9 @@
 			The asynchronous function has been cancelled.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ResultStatus">
+			State of the asynchronous OpenXR operation, returned by [method get_status].
+		</enum>
+	</enums>
 </class>

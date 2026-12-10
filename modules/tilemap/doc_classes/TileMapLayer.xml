@@ -363,4 +363,9 @@
 			Always show the collisions or navigation debug shapes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DebugVisibilityMode">
+			Specifies whether the layer's debug shapes are shown, see [member collision_visibility_mode] and [member navigation_visibility_mode].
+		</enum>
+	</enums>
 </class>

@@ -97,4 +97,9 @@
 			The CbCr component camera image.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="FeedImage">
+			Selects which image of a camera feed a [CameraTexture] displays, see [member CameraTexture.which_feed].
+		</enum>
+	</enums>
 </class>

@@ -148,4 +148,9 @@
 			[code]&amp;"property_name": StringName[/code] - The name of the object's property that was clicked.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ContextMenuSlot">
+			Editor area whose context menu a plugin extends, passed to [method EditorPlugin.add_context_menu_plugin].
+		</enum>
+	</enums>
 </class>

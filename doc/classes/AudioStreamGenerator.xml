@@ -74,4 +74,9 @@
 			Maximum value for the mixing rate mode enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AudioStreamGeneratorMixRate">
+			Specifies where the generator's sample rate comes from, see [member mix_rate_mode].
+		</enum>
+	</enums>
 </class>

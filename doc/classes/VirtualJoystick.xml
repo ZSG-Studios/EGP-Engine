@@ -96,6 +96,14 @@
 			The joystick is only visible when being touched.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="JoystickMode">
+			Specifies whether the joystick moves to the touch position and follows it, see [member joystick_mode].
+		</enum>
+		<enum name="VisibilityMode">
+			Specifies when the joystick is visible, see [member visibility_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="normal_joystick" data_type="style" type="StyleBox">
 			Base joystick [StyleBox].

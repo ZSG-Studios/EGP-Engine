@@ -30,4 +30,9 @@
 			Represents the size of the [enum BoneUpdate] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BoneUpdate">
+			Specifies which parts of the skeleton's bone transforms are updated from the hand tracking data, see [member bone_update].
+		</enum>
+	</enums>
 </class>

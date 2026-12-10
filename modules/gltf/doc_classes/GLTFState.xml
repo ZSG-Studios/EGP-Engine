@@ -371,4 +371,9 @@
 			Embeds textures compressed losslessly into the generated scene, matching old behavior.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="HandleBinaryImageMode">
+			Specifies how images embedded in a glTF file are handled on import, see [member handle_binary_image_mode].
+		</enum>
+	</enums>
 </class>

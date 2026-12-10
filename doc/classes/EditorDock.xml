@@ -218,4 +218,12 @@
 			Represents the size of the [enum DockSlot] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DockLayout">
+			Layouts the dock can be placed in, see [member available_layouts]. The values are flags that can be combined.
+		</enum>
+		<enum name="DockSlot">
+			Editor dock slot the dock is placed in, see [member default_slot].
+		</enum>
+	</enums>
 </class>

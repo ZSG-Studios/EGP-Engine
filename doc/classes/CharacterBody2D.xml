@@ -213,4 +213,12 @@
 			Do nothing when leaving a platform.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MotionMode">
+			Specifies whether [method move_and_slide] treats the body as a grounded (side view) or floating (top-down) character, see [member motion_mode].
+		</enum>
+		<enum name="PlatformOnLeave">
+			Specifies what happens to the platform's velocity when the body leaves a moving platform, see [member platform_on_leave].
+		</enum>
+	</enums>
 </class>

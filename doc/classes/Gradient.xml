@@ -113,4 +113,12 @@
 			[url=https://bottosson.github.io/posts/oklab/]Oklab[/url] color space. This color space provides a smooth and uniform-looking transition between colors.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ColorSpace">
+			Color space in which the gradient's colors are interpolated, see [member interpolation_color_space].
+		</enum>
+		<enum name="InterpolationMode">
+			Specifies how colors are interpolated between the gradient's points, see [member interpolation_mode].
+		</enum>
+	</enums>
 </class>

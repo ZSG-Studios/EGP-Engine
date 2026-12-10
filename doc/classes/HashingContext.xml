@@ -69,4 +69,9 @@
 			Hashing algorithm: SHA-256.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="HashType">
+			Hashing algorithm used by the context, passed to [method start].
+		</enum>
+	</enums>
 </class>

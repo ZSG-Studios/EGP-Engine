@@ -6358,4 +6358,264 @@
 			Formerly indicated multithreaded rendering support. It is kept for compatibility and is not used by the engine.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ArrayCustomFormat">
+			Data format of a mesh surface's custom arrays ([constant ARRAY_CUSTOM0] to [constant ARRAY_CUSTOM3]), stored in the surface's [enum ArrayFormat] flags starting at [constant ARRAY_FORMAT_CUSTOM_BASE].
+		</enum>
+		<enum name="ArrayFormat">
+			Mesh surface format that says which arrays a surface contains and how they are stored, used by [method mesh_add_surface_from_arrays] and the [code]mesh_surface_get_format_*[/code] methods. The values are flags that can be combined.
+		</enum>
+		<enum name="ArrayType">
+			Index of each array in the surface arrays passed to [method mesh_add_surface_from_arrays].
+		</enum>
+		<enum name="BakeChannels">
+			Index of each [Image] in the array returned by [method bake_render_uv2].
+		</enum>
+		<enum name="BlendShapeMode">
+			Specifies how a mesh's blend shapes are applied, see [method mesh_set_blend_shape_mode].
+		</enum>
+		<enum name="CanvasGroupMode">
+			Specifies whether and how a canvas item acts as a canvas group, see [method canvas_item_set_canvas_group_mode].
+		</enum>
+		<enum name="CanvasItemTextureFilter">
+			Texture filter used when drawing canvas items, see [method canvas_item_set_default_texture_filter] and [method viewport_set_default_canvas_item_texture_filter].
+		</enum>
+		<enum name="CanvasItemTextureRepeat">
+			Texture repeat mode used when drawing canvas items, see [method canvas_item_set_default_texture_repeat] and [method viewport_set_default_canvas_item_texture_repeat].
+		</enum>
+		<enum name="CanvasLightBlendMode">
+			Specifies how a 2D light is blended with the canvas items it lights, see [method canvas_light_set_blend_mode].
+		</enum>
+		<enum name="CanvasLightMode">
+			Type of a 2D light, see [method canvas_light_set_mode].
+		</enum>
+		<enum name="CanvasLightShadowFilter">
+			Filter used to smooth the edges of a 2D light's shadows, see [method canvas_light_set_shadow_filter].
+		</enum>
+		<enum name="CanvasOccluderPolygonCullMode">
+			Specifies which side of a 2D occluder polygon casts shadows, see [method canvas_occluder_polygon_set_cull_mode].
+		</enum>
+		<enum name="CanvasTextureChannel">
+			Texture channel of a canvas texture, see [method canvas_texture_set_channel].
+		</enum>
+		<enum name="CompositorEffectCallbackType">
+			Stage of the rendering pipeline at which a compositor effect runs, see [method compositor_effect_set_callback].
+		</enum>
+		<enum name="CompositorEffectFlags">
+			Buffers and data a compositor effect requires from the renderer, set one at a time with [method compositor_effect_set_flag].
+		</enum>
+		<enum name="CubeMapLayer">
+			Faces of a [Cubemap], in the order of its layers.
+		</enum>
+		<enum name="DOFBlurQuality">
+			Quality of the depth of field blur, see [method camera_attributes_set_dof_blur_quality].
+		</enum>
+		<enum name="DOFBokehShape">
+			Shape of the depth of field bokeh, see [method camera_attributes_set_dof_blur_bokeh_shape].
+		</enum>
+		<enum name="DecalFilter">
+			Texture filter used for all decals, see [method decals_set_filter].
+		</enum>
+		<enum name="DecalTexture">
+			Texture slot of a decal, see [method decal_set_texture].
+		</enum>
+		<enum name="EnvironmentAmbientSource">
+			Source of an environment's ambient light, see [method environment_set_ambient_light].
+		</enum>
+		<enum name="EnvironmentBG">
+			Background mode of an environment, see [method environment_set_background].
+		</enum>
+		<enum name="EnvironmentFogMode">
+			Fog model of an environment, see [method environment_set_fog].
+		</enum>
+		<enum name="EnvironmentGlowBlendMode">
+			Specifies how an environment's glow is blended with the scene, see [method environment_set_glow].
+		</enum>
+		<enum name="EnvironmentReflectionSource">
+			Source of an environment's specular reflections, see [method environment_set_ambient_light].
+		</enum>
+		<enum name="EnvironmentSDFGIFramesToConverge">
+			Number of frames SDFGI takes to converge, see [method environment_set_sdfgi_frames_to_converge].
+		</enum>
+		<enum name="EnvironmentSDFGIFramesToUpdateLight">
+			Number of frames over which SDFGI updates dynamic lights, see [method environment_set_sdfgi_frames_to_update_light].
+		</enum>
+		<enum name="EnvironmentSDFGIRayCount">
+			Number of rays SDFGI throws per frame, see [method environment_set_sdfgi_ray_count].
+		</enum>
+		<enum name="EnvironmentSDFGIYScale">
+			Vertical scale of SDFGI cells relative to their horizontal size, see [method environment_set_sdfgi].
+		</enum>
+		<enum name="EnvironmentSSAOQuality">
+			Quality of screen-space ambient occlusion, see [method environment_set_ssao_quality].
+		</enum>
+		<enum name="EnvironmentSSILQuality">
+			Quality of screen-space indirect lighting, see [method environment_set_ssil_quality].
+		</enum>
+		<enum name="EnvironmentSSRRoughnessQuality">
+			Quality of the roughness filter for screen-space reflections, see [method environment_set_ssr_roughness_quality].
+		</enum>
+		<enum name="EnvironmentToneMapper">
+			Tonemapping curve of an environment, see [method environment_set_tonemap].
+		</enum>
+		<enum name="Features">
+			Rendering features that can be checked with [method has_feature].
+		</enum>
+		<enum name="FogVolumeShape">
+			Shape of a fog volume, see [method fog_volume_set_shape].
+		</enum>
+		<enum name="GlobalShaderParameterType">
+			Data type of a global shader parameter, used by [method global_shader_parameter_add] and [method global_shader_parameter_get_type].
+		</enum>
+		<enum name="InstanceFlags">
+			Per-instance geometry options, set with [method instance_geometry_set_flag].
+		</enum>
+		<enum name="InstanceType">
+			Type of the resource attached to an instance with [method instance_set_base].
+		</enum>
+		<enum name="LightBakeMode">
+			Specifies how a light is used for baked and dynamic global illumination, see [method light_set_bake_mode].
+		</enum>
+		<enum name="LightDirectionalShadowMode">
+			Shadow mapping technique of a directional light, see [method light_directional_set_shadow_mode].
+		</enum>
+		<enum name="LightDirectionalSkyMode">
+			Specifies whether a directional light affects the scene, the sky shader or both, see [method light_directional_set_sky_mode].
+		</enum>
+		<enum name="LightOmniShadowMode">
+			Shadow mapping technique of an omni light, see [method light_omni_set_shadow_mode].
+		</enum>
+		<enum name="LightParam">
+			Light parameters set with [method light_set_param].
+		</enum>
+		<enum name="LightProjectorFilter">
+			Texture filter used for all light projectors, see [method light_projectors_set_filter].
+		</enum>
+		<enum name="LightType">
+			Type of a 3D light, matching the light created by [method directional_light_create], [method omni_light_create], [method spot_light_create] or [method area_light_create].
+		</enum>
+		<enum name="MultimeshPhysicsInterpolationQuality">
+			Quality of physics interpolation for a multimesh, see [method multimesh_set_physics_interpolation_quality].
+		</enum>
+		<enum name="MultimeshTransformFormat">
+			Specifies whether a multimesh uses 2D or 3D instance transforms, see [method multimesh_allocate_data].
+		</enum>
+		<enum name="NinePatchAxisMode">
+			Specifies how the center and edges of a nine-patch are filled, see [method canvas_item_add_nine_patch].
+		</enum>
+		<enum name="ParticlesCollisionHeightfieldResolution">
+			Resolution of a particle collision heightfield, see [method particles_collision_set_height_field_resolution].
+		</enum>
+		<enum name="ParticlesCollisionType">
+			Type of a particle collision or attractor shape, see [method particles_collision_set_collision_type].
+		</enum>
+		<enum name="ParticlesDrawOrder">
+			Order in which particles are drawn, see [method particles_set_draw_order].
+		</enum>
+		<enum name="ParticlesMode">
+			Specifies whether particles are processed in 2D or 3D, see [method particles_set_mode].
+		</enum>
+		<enum name="ParticlesTransformAlign">
+			Specifies how particle transforms are aligned, see [method particles_set_transform_align].
+		</enum>
+		<enum name="ParticlesTransformAlignAxis">
+			Particle axis used for local billboarding, see [method particles_set_transform_align_axis].
+		</enum>
+		<enum name="ParticlesTransformAlignCustomSrc">
+			Channel of [code]CUSTOM[/code] read as the billboarding angle, see [method particles_set_transform_align_channel_filter].
+		</enum>
+		<enum name="PipelineSource">
+			Part of the renderer that triggered a pipeline compilation, as counted by the [code]RENDERING_INFO_PIPELINE_COMPILATIONS_*[/code] values of [enum RenderingInfo].
+		</enum>
+		<enum name="PrimitiveType">
+			Primitive type of a mesh surface, passed to [method mesh_add_surface_from_arrays].
+		</enum>
+		<enum name="ReflectionProbeAmbientMode">
+			Source of a reflection probe's ambient light, see [method reflection_probe_set_ambient_mode].
+		</enum>
+		<enum name="ReflectionProbeUpdateMode">
+			Specifies how often a reflection probe updates, see [method reflection_probe_set_update_mode].
+		</enum>
+		<enum name="RenderingInfo">
+			Rendering statistics and memory usage that can be queried with [method get_rendering_info].
+		</enum>
+		<enum name="ShaderMode">
+			Type of a shader, matching the [code]shader_type[/code] declared in its code.
+		</enum>
+		<enum name="ShadowCastingSetting">
+			Specifies how a geometry instance casts shadows, see [method instance_geometry_set_cast_shadows_setting].
+		</enum>
+		<enum name="ShadowQuality">
+			Quality of soft shadow filtering, see [method directional_soft_shadow_filter_set_quality] and [method positional_soft_shadow_filter_set_quality].
+		</enum>
+		<enum name="SkyMode">
+			Specifies how a sky's radiance map is updated, see [method sky_set_mode].
+		</enum>
+		<enum name="SplashStretchMode">
+			Specifies how the boot splash image is scaled to the window, see [method set_boot_image_with_stretch].
+		</enum>
+		<enum name="SubSurfaceScatteringQuality">
+			Quality of subsurface scattering, see [method sub_surface_scattering_set_quality].
+		</enum>
+		<enum name="TextureDrawableFormat">
+			Pixel format of a drawable texture, see [method texture_drawable_create].
+		</enum>
+		<enum name="TextureLayeredType">
+			Type of a layered texture, used by [method texture_2d_layered_create] and [method texture_rd_create].
+		</enum>
+		<enum name="TextureType">
+			Dimensionality of a texture, used by [method texture_create_from_native_handle].
+		</enum>
+		<enum name="ViewportAnisotropicFiltering">
+			Level of anisotropic texture filtering in a viewport, see [method viewport_set_anisotropic_filtering_level].
+		</enum>
+		<enum name="ViewportClearMode">
+			Specifies when a viewport's render target is cleared, see [method viewport_set_clear_mode].
+		</enum>
+		<enum name="ViewportDebugDraw">
+			Debug draw mode of a viewport, see [method viewport_set_debug_draw].
+		</enum>
+		<enum name="ViewportEnvironmentMode">
+			Specifies whether a 3D environment is rendered over a viewport's 2D canvas, see [method viewport_set_environment_mode].
+		</enum>
+		<enum name="ViewportMSAA">
+			Multisample antialiasing level of a viewport, see [method viewport_set_msaa_2d] and [method viewport_set_msaa_3d].
+		</enum>
+		<enum name="ViewportOcclusionCullingBuildQuality">
+			Quality of the occlusion culling BVH, see [method viewport_set_occlusion_culling_build_quality].
+		</enum>
+		<enum name="ViewportRenderInfo">
+			Viewport rendering statistic queried with [method viewport_get_render_info].
+		</enum>
+		<enum name="ViewportRenderInfoType">
+			Render pass whose statistics are queried with [method viewport_get_render_info].
+		</enum>
+		<enum name="ViewportSDFOversize">
+			Extent of a viewport's 2D signed distance field beyond the viewport's bounds, see [method viewport_set_sdf_oversize_and_scale].
+		</enum>
+		<enum name="ViewportSDFScale">
+			Resolution scale of a viewport's 2D signed distance field, see [method viewport_set_sdf_oversize_and_scale].
+		</enum>
+		<enum name="ViewportScaling3DMode">
+			Scaling method used when a viewport renders 3D at a different resolution, see [method viewport_set_scaling_3d_mode].
+		</enum>
+		<enum name="ViewportScreenSpaceAA">
+			Screen-space antialiasing method of a viewport, see [method viewport_set_screen_space_aa].
+		</enum>
+		<enum name="ViewportUpdateMode">
+			Specifies when a viewport is redrawn, see [method viewport_set_update_mode].
+		</enum>
+		<enum name="ViewportVRSMode">
+			Source of a viewport's variable rate shading density map, see [method viewport_set_vrs_mode].
+		</enum>
+		<enum name="ViewportVRSUpdateMode">
+			Specifies how often a viewport's variable rate shading texture is updated, see [method viewport_set_vrs_update_mode].
+		</enum>
+		<enum name="VisibilityRangeFadeMode">
+			Specifies how an instance fades at the limits of its visibility range, see [method instance_geometry_set_visibility_range].
+		</enum>
+		<enum name="VoxelGIQuality">
+			Quality of VoxelGI rendering, see [method voxel_gi_set_quality].
+		</enum>
+	</enums>
 </class>

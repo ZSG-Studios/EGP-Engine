@@ -128,4 +128,9 @@
 			Represents the size of the [enum InternalImportCategory] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="InternalImportCategory">
+			Kind of imported scene element, passed as [code]category[/code] to [method _get_internal_import_options], [method _internal_process] and the related internal option methods.
+		</enum>
+	</enums>
 </class>
