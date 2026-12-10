@@ -1923,7 +1923,7 @@ void CodeTextEditor::_zoom_to(float p_zoom_factor) {
 
 void CodeTextEditor::set_zoom_factor(float p_zoom_factor) {
 	zoom_factor = CLAMP(p_zoom_factor, 0.25f, 3.0f);
-	int neutral_font_size = static_cast<int>(int(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE);
+	int neutral_font_size = static_cast<int>(static_cast<int>(EDITOR_GET("interface/editor/fonts/code_font_size")) * EDSCALE);
 	int new_font_size = static_cast<int>(Math::round(zoom_factor * neutral_font_size));
 
 	zoom_button->set_text(itos(static_cast<int64_t>(Math::round(zoom_factor * 100))) + " %");

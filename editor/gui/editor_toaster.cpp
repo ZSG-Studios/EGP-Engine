@@ -596,7 +596,7 @@ EditorToaster::EditorToaster() {
 
 	Ref<StyleBoxFlat> boxes[] = { info_panel_style_background, warning_panel_style_background, error_panel_style_background };
 	for (int i = 0; i < 3; i++) {
-		boxes[i]->set_content_margin_individual(static_cast<float>(int(stylebox_radius * 2.5)), 3, static_cast<float>(int(stylebox_radius * 2.5)), 3);
+		boxes[i]->set_content_margin_individual(static_cast<float>(static_cast<int>(stylebox_radius * 2.5)), 3, static_cast<float>(static_cast<int>(stylebox_radius * 2.5)), 3);
 	}
 
 	// Theming (progress).
