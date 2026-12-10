@@ -750,4 +750,46 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J9 A damped spring follows GodotDampedSpri
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-J10 A joint anchor on a scaled static body follows its scale, as in GodotJoint2D") {
+	// GodotJoint2D keeps an anchor in the body's full local frame (get_inv_transform, scale and skew included) and puts
+	// it back with the full transform each step. A static body A at (100, 100), scale (2, 1), holds a pin at (120, 100):
+	// (10, 0) in A's frame. Scaling A to (3, 1) moves the anchor to (130, 100), and the pin pulls B's origin there.
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
+
+	const Vector2 origin_a(100, 100);
+	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a), scope.rectangle(Vector2(5, 5)));
+	scope.server->body_set_collision_layer(body_a, 0);
+	scope.server->body_set_collision_mask(body_a, 0);
+	const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(120, 100)), real_t(1.0), real_t(50.0));
+
+	JointScope joint(scope.server);
+	scope.server->joint_make_pin(joint.rid, Vector2(120, 100), body_a, body_b);
+
+	SUBCASE("Unchanged, the anchor stays where it was made") {
+		scope.step(30);
+		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(120, 100), real_t(0.5)));
+	}
+
+	SUBCASE("Scaled to (3, 1), the anchor moves with the scale") {
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(3, 1), real_t(0.0), origin_a));
+		scope.step(120);
+		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(130, 100), real_t(0.5)));
+	}
+
+	SUBCASE("Skewed, the anchor moves with the skew") {
+		// Under x = (2, 0), y = (1, 1), the pin made at (120, 110) is (5, 10) in A's frame. Once y becomes (0, 1),
+		// that is (110, 110).
+		joint.release();
+		JointScope skew_joint(scope.server);
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(Vector2(2, 0), Vector2(1, 1), origin_a));
+		scope.server->body_set_state(body_b, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(120, 110)));
+		scope.server->joint_make_pin(skew_joint.rid, Vector2(120, 110), body_a, body_b);
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(Vector2(2, 0), Vector2(0, 1), origin_a));
+		scope.step(120);
+		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(110, 110), real_t(0.5)));
+		skew_joint.release();
+	}
+}
+
 } // namespace TestJolt2DJoints

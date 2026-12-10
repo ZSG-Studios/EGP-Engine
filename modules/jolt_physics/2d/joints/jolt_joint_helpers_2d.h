@@ -46,10 +46,12 @@ namespace JoltJointHelpers2D {
 // false while a body exists but has no Jolt body yet (not in a space), so no constraint can be built.
 bool get_jolt_bodies(const JoltBody2D *p_body_a, const JoltBody2D *p_body_b, JPH::Body *&r_jolt_body_a, JPH::Body *&r_jolt_body_b);
 
-// A point in a body's local frame (pixels, relative to the body origin) as a Jolt point relative to the body's centre
-// of mass, in metres (EConstraintSpace::LocalToBodyCOM). With no body, `p_local_point` is a world point and comes back
-// in metres, which is what `JPH::Body::sFixedToWorld` expects.
-JPH::RVec3 point_to_jolt_com(const JPH::Body *p_jolt_body, const Vector2 &p_local_point);
+// A point in a body's Godot local frame (pixels, under Godot's full transform, scale and skew included, as
+// GodotJoint2D keeps its anchors) as a Jolt point relative to the body's centre of mass, in metres
+// (EConstraintSpace::LocalToBodyCOM). The Jolt body has only the rotation and origin, so the body's scale and skew
+// (get_transform_linear) apply first. With no body, `p_local_point` is a world point and comes back in metres, which
+// is what `JPH::Body::sFixedToWorld` expects.
+JPH::RVec3 point_to_jolt_com(const JoltBody2D *p_body, const JPH::Body *p_jolt_body, const Vector2 &p_local_point);
 
 // Creates the constraint between body A and body B, or between body A and the world when there is no body B.
 JPH::TwoBodyConstraint *create_constraint(const JPH::TwoBodyConstraintSettings &p_settings, JPH::Body &p_jolt_body_a, JPH::Body *p_jolt_body_b);

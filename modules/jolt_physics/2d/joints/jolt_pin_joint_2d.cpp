@@ -59,8 +59,8 @@ bool are_limits_active(bool p_enabled, bool p_has_body_b) {
 
 JoltPinJoint2D::JoltPinJoint2D(const JoltJoint2D &p_old_joint, JoltBody2D *p_body_a, JoltBody2D *p_body_b, const Vector2 &p_anchor) :
 		JoltJoint2D(p_old_joint, p_body_a, p_body_b) {
-	local_anchor_a = body_a->get_transform().affine_inverse().xform(p_anchor);
-	local_anchor_b = body_b != nullptr ? body_b->get_transform().affine_inverse().xform(p_anchor) : p_anchor;
+	local_anchor_a = body_a->get_transform_scaled().affine_inverse().xform(p_anchor);
+	local_anchor_b = body_b != nullptr ? body_b->get_transform_scaled().affine_inverse().xform(p_anchor) : p_anchor;
 
 	// GodotPinJoint2D: A's origin .angle_to_point(B's origin), only with a body B.
 	if (body_b != nullptr) {
@@ -183,8 +183,8 @@ void JoltPinJoint2D::rebuild() {
 	}
 
 	JoltPinConstraintSettings2D constraint_settings;
-	constraint_settings.point1 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a));
-	constraint_settings.point2 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b));
+	constraint_settings.point1 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_a, jolt_body_a, local_anchor_a));
+	constraint_settings.point2 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_b, jolt_body_b, local_anchor_b));
 	constraint_settings.space = space;
 	constraint_settings.bias = bias;
 	constraint_settings.max_bias = max_bias;
@@ -212,5 +212,5 @@ void JoltPinJoint2D::refresh_anchors() {
 		return;
 	}
 
-	pin->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b)));
+	pin->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_a, jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_b, jolt_body_b, local_anchor_b)));
 }

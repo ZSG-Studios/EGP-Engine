@@ -153,12 +153,12 @@ bool JoltJointHelpers2D::get_jolt_bodies(const JoltBody2D *p_body_a, const JoltB
 	return true;
 }
 
-JPH::RVec3 JoltJointHelpers2D::point_to_jolt_com(const JPH::Body *p_jolt_body, const Vector2 &p_local_point) {
-	const JPH::Vec3 point = JoltConv2D::vec_to_jolt(p_local_point);
-
-	if (p_jolt_body == nullptr) {
-		return JPH::RVec3(point);
+JPH::RVec3 JoltJointHelpers2D::point_to_jolt_com(const JoltBody2D *p_body, const JPH::Body *p_jolt_body, const Vector2 &p_local_point) {
+	if (p_body == nullptr || p_jolt_body == nullptr) {
+		return JPH::RVec3(JoltConv2D::vec_to_jolt(p_local_point));
 	}
+
+	const JPH::Vec3 point = JoltConv2D::vec_to_jolt(p_body->get_transform_linear().xform(p_local_point));
 
 	return JPH::RVec3(point - p_jolt_body->GetShape()->GetCenterOfMass());
 }

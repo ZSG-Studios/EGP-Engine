@@ -50,8 +50,8 @@ JoltDampedSpringConstraint2D *get_spring(const JPH::Ref<JPH::Constraint> &p_jolt
 
 JoltDampedSpringJoint2D::JoltDampedSpringJoint2D(const JoltJoint2D &p_old_joint, JoltBody2D *p_body_a, JoltBody2D *p_body_b, const Vector2 &p_anchor_a, const Vector2 &p_anchor_b) :
 		JoltJoint2D(p_old_joint, p_body_a, p_body_b) {
-	local_anchor_a = body_a->get_transform().affine_inverse().xform(p_anchor_a);
-	local_anchor_b = body_b != nullptr ? body_b->get_transform().affine_inverse().xform(p_anchor_b) : p_anchor_b;
+	local_anchor_a = body_a->get_transform_scaled().affine_inverse().xform(p_anchor_a);
+	local_anchor_b = body_b != nullptr ? body_b->get_transform_scaled().affine_inverse().xform(p_anchor_b) : p_anchor_b;
 	rest_length = p_anchor_a.distance_to(p_anchor_b);
 
 	rebuild();
@@ -111,8 +111,8 @@ void JoltDampedSpringJoint2D::rebuild() {
 	}
 
 	JoltDampedSpringConstraintSettings2D constraint_settings;
-	constraint_settings.point1 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a));
-	constraint_settings.point2 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b));
+	constraint_settings.point1 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_a, jolt_body_a, local_anchor_a));
+	constraint_settings.point2 = JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_b, jolt_body_b, local_anchor_b));
 	constraint_settings.rest_length = rest_length;
 	constraint_settings.stiffness = stiffness;
 	constraint_settings.damping = damping;
@@ -132,5 +132,5 @@ void JoltDampedSpringJoint2D::refresh_anchors() {
 		return;
 	}
 
-	spring->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b)));
+	spring->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_a, jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(body_b, jolt_body_b, local_anchor_b)));
 }
