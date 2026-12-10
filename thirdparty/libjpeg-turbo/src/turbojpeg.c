@@ -523,19 +523,25 @@ DLLEXPORT tjhandle tj3Init(int initType)
   static const char FUNCTION_NAME[] = "tj3Init";
   tjinstance *this = NULL;
   tjhandle retval = NULL;
-  size_t jmp_offset;
+  unsigned char *jmp_area;
+  size_t jmp_pad;
 
   if (initType < 0 || initType >= TJ_NUMINIT)
     THROWG("Invalid argument", NULL);
 
-  /* EGP: one allocation holds the instance and, at the next multiple of
-     jmp_buf's alignment, its jmp_buf, so that free(this) releases both. */
-  jmp_offset = (sizeof(tjinstance) + _Alignof(jmp_buf) - 1) /
-               _Alignof(jmp_buf) * _Alignof(jmp_buf);
-  if ((this = (tjinstance *)malloc(jmp_offset + sizeof(jmp_buf))) == NULL)
+  /* EGP: one allocation holds the instance and, after it, its jmp_buf, so
+     that free(this) releases both.  The allocation has room for up to
+     _Alignof(jmp_buf) - 1 bytes of padding, and the jmp_buf's address (not
+     only its offset) is rounded up to _Alignof(jmp_buf), so it is aligned
+     whatever alignment malloc() returns. */
+  if ((this = (tjinstance *)malloc(sizeof(tjinstance) + _Alignof(jmp_buf) - 1 +
+                                   sizeof(jmp_buf))) == NULL)
     THROWG("Memory allocation failure", NULL);
   memset(this, 0, sizeof(tjinstance));
-  this->jerr.setjmp_buffer = (jmp_buf *)((unsigned char *)this + jmp_offset);
+  jmp_area = (unsigned char *)this + sizeof(tjinstance);
+  jmp_pad = (_Alignof(jmp_buf) - (uintptr_t)(jmp_area) % _Alignof(jmp_buf)) %
+            _Alignof(jmp_buf);
+  this->jerr.setjmp_buffer = (jmp_buf *)(jmp_area + jmp_pad);
   SNPRINTF(this->errStr, JMSG_LENGTH_MAX, "No error");
 
   this->quality = -1;
