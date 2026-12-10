@@ -492,6 +492,22 @@ public:
 		abb.to(r_aabb);
 	}
 
+	// EGP: the whole tree and pairing state, for code that saves and restores it exactly (the Jolt 2D physics rollback,
+	// modules/jolt_physics/2d/spaces/jolt_godot_broad_phase_2d.cpp). A restore must give a consistent tree.
+	typedef BVHTREE_CLASS StateTree;
+	void state_save(StateTree &r_tree, LocalVector<BVHHandle> &r_changed_items, uint32_t &r_tick) const {
+		BVH_LOCKED_FUNCTION
+		r_tree = tree;
+		r_changed_items = changed_items;
+		r_tick = _tick;
+	}
+	void state_restore(StateTree &&p_tree, const LocalVector<BVHHandle> &p_changed_items, uint32_t p_tick) {
+		BVH_LOCKED_FUNCTION
+		tree = std::move(p_tree);
+		changed_items = p_changed_items;
+		_tick = p_tick;
+	}
+
 private:
 	// supplemental funcs
 	uint32_t item_get_tree_id(BVHHandle p_handle) const { return _get_extra(p_handle).tree_id; }

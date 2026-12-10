@@ -95,6 +95,23 @@ public:
 	U used_size() const { return _used_size; }
 	U reserved_size() const { return list.size(); }
 
+	// EGP: the free list, and a restore of the pool's layout, for code that saves and restores a pool exactly (the Jolt 2D
+	// physics rollback). The caller sets every element in use afterwards.
+	const LocalVector<U, U> &get_freelist() const { return freelist; }
+	void restore_layout(U p_reserved_size, const LocalVector<U, U> &p_freelist) {
+		ERR_FAIL_COND(p_freelist.size() > p_reserved_size);
+		for (const U &id : p_freelist) {
+			ERR_FAIL_UNSIGNED_INDEX(id, p_reserved_size);
+		}
+		if constexpr (force_trivial || std::is_trivially_constructible_v<T>) {
+			list.resize_uninitialized(p_reserved_size);
+		} else {
+			list.resize_initialized(p_reserved_size);
+		}
+		freelist = p_freelist;
+		_used_size = p_reserved_size - p_freelist.size();
+	}
+
 	T *request(U &r_id) {
 		_used_size++;
 
