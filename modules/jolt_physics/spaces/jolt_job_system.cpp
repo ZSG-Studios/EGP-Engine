@@ -221,30 +221,32 @@ void JoltJobSystem::post_step() {
 
 #ifdef DEBUG_ENABLED
 
-void JoltJobSystem::flush_timings() {
+void JoltJobSystem::flush_timings(const char *p_label) {
 	const StringName profiler_name = SNAME("servers");
 
 	EngineDebugger *engine_debugger = EngineDebugger::get_singleton();
 
-	const bool profiling = engine_debugger->is_profiling(profiler_name);
-	Array timings;
-
-	// A worker whose job finished after the step's barrier can still be adding its time, so read and reset under the lock.
+	// A worker whose job finished after the step's barrier can still be adding its time, so take the times out and reset
+	// them under the lock, and build the profiler's data after releasing it.
+	timings_to_flush.clear();
 	timings_lock.lock();
 
 	for (KeyValue<const void *, uint64_t> &E : timings_by_job) {
-		if (profiling) {
-			timings.push_back(static_cast<const char *>(E.key));
-			timings.push_back(USEC_TO_SEC(E.value));
-		}
-
+		timings_to_flush.push_back(E);
 		E.value = 0;
 	}
 
 	timings_lock.unlock();
 
-	if (profiling) {
-		timings.push_front("physics_3d");
+	if (engine_debugger->is_profiling(profiler_name)) {
+		Array timings;
+
+		for (const KeyValue<const void *, uint64_t> &E : timings_to_flush) {
+			timings.push_back(static_cast<const char *>(E.key));
+			timings.push_back(USEC_TO_SEC(E.value));
+		}
+
+		timings.push_front(p_label);
 
 		engine_debugger->profiler_add_frame_data(profiler_name, timings);
 	}

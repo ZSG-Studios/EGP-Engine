@@ -1733,7 +1733,7 @@ void JoltPhysicsServer3D::flush_queries() {
 	_free_deferred_rids();
 
 #ifdef DEBUG_ENABLED
-	job_system->flush_timings();
+	job_system->flush_timings("physics_3d");
 #endif
 }
 

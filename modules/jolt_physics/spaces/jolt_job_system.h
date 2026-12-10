@@ -32,6 +32,7 @@
 
 #include "core/os/spin_lock.h"
 #include "core/templates/hash_map.h"
+#include "core/templates/local_vector.h"
 
 #include <Jolt/Jolt.h>
 
@@ -74,6 +75,10 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 
 	// TODO: Check whether the usage of SpinLock is justified or if this should be a mutex instead.
 	SpinLock timings_lock;
+
+	// The times flush_timings takes out under timings_lock. Kept between flushes so that, once it has grown, copying into
+	// it allocates nothing while workers may be spinning on the lock.
+	LocalVector<KeyValue<const void *, uint64_t>> timings_to_flush;
 #endif
 
 	// Held by pointer so that a job system with leaked jobs can leave their memory allocated (see the destructor).
@@ -117,6 +122,7 @@ public:
 	uint32_t get_live_job_count() const { return live_jobs.load(std::memory_order_acquire); }
 
 #ifdef DEBUG_ENABLED
-	void flush_timings();
+	// p_label names the server in the profiler: "physics_2d" or "physics_3d".
+	void flush_timings(const char *p_label);
 #endif
 };
