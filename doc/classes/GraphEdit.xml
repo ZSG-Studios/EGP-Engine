@@ -34,7 +34,7 @@
 				{
 					var graphNode = (GraphNode)inNode;
 					var portSize = new Vector2(GetThemeConstant("port_grab_distance_horizontal"), GetThemeConstant("port_grab_distance_vertical"));
-					Vector2 portPos = graphNode.GetPosition() + graphNode.GetInputPortPosition(inPort) - portSize / 2;
+					Vector2 portPos = graphNode.Position + graphNode.GetInputPortPosition(inPort) - portSize / 2;
 					var rect = new Rect2(portPos, portSize);
 
 					return rect.HasPoint(mousePosition);
@@ -55,7 +55,7 @@
 				{
 					var graphNode = (GraphNode)inNode;
 					var portSize = new Vector2(GetThemeConstant("port_grab_distance_horizontal"), GetThemeConstant("port_grab_distance_vertical"));
-					Vector2 portPos = graphNode.GetPosition() + graphNode.GetOutputPortPosition(inPort) - portSize / 2;
+					Vector2 portPos = graphNode.Position + graphNode.GetOutputPortPosition(inPort) - portSize / 2;
 					var rect = new Rect2(portPos, portSize);
 
 					return rect.HasPoint(mousePosition);
@@ -186,7 +186,7 @@
 				[/codeblock]
 				For example, getting a connection at a given mouse position can be achieved like this:
 				[codeblock lang=csharp]
-				Godot.Collections.Dictionary connection = GetClosestConnectionAtPoint(mouseEvent.GetPosition());
+				Godot.Collections.Dictionary connection = GetClosestConnectionAtPoint(mouseEvent.Position);
 				[/codeblock]
 			</description>
 		</method>

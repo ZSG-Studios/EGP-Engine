@@ -57,8 +57,8 @@
 				Sets [member frame] and [member frame_progress] to the given values. Unlike setting [member frame], this method does not reset the [member frame_progress] to [code]0.0[/code] implicitly.
 				[b]Example:[/b] Change the animation while keeping the same [member frame] and [member frame_progress]:
 				[codeblock lang=csharp]
-				int currentFrame = animatedSprite.GetFrame();
-				float currentProgress = animatedSprite.GetFrameProgress();
+				int currentFrame = animatedSprite.Frame;
+				float currentProgress = animatedSprite.FrameProgress;
 				animatedSprite.Play("walk_another_skin");
 				animatedSprite.SetFrameAndProgress(currentFrame, currentProgress);
 				[/codeblock]

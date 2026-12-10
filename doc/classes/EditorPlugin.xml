@@ -207,7 +207,7 @@
 				[codeblock lang=csharp]
 				public override Godot.Collections.Dictionary _GetState()
 				{
-					var state = new Godot.Collections.Dictionary { { "zoom", _zoom }, { "preferred_color", _myColor } };
+					var state = new Godot.Collections.Dictionary { { "zoom", _zoom }, { "my_color", _myColor } };
 					return state;
 				}
 				[/codeblock]
@@ -251,7 +251,7 @@
 					{
 						return "";
 					}
-					// ...
+					return _unsaved ? "Save changes in MyCustomPlugin before closing?" : "";
 				}
 				[/codeblock]
 			</description>
@@ -325,7 +325,7 @@
 				public override void _SetState(Godot.Collections.Dictionary data)
 				{
 					_zoom = data.TryGetValue("zoom", out Variant zoom) ? (float)zoom : 1.0f;
-					_preferredColor = data.TryGetValue("my_color", out Variant color) ? (Color)color : Colors.White;
+					_myColor = data.TryGetValue("my_color", out Variant color) ? (Color)color : Colors.White;
 				}
 				[/codeblock]
 			</description>

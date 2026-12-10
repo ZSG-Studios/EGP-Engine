@@ -43,7 +43,7 @@
 		// This will add a message with msgid "Only with context" and msgctxt "a friendly context".
 		ret.Add(["Only with context", "a friendly context"]);
 		[/codeblock]
-		[b]Note:[/b] If you override parsing logic for standard script types (such as C#), it would be better to load the [code]path[/code] argument using [method ResourceLoader.load]. This is because built-in scripts are loaded as [Resource] type, not [FileAccess] type. For example:
+		[b]Note:[/b] If you override parsing logic for standard script types (such as C#), you can load the [code]path[/code] argument as a [Script] with [method ResourceLoader.load] and read its [member Script.source_code], instead of opening the file with [FileAccess]. For example:
 		[codeblock lang=csharp]
 		public override Godot.Collections.Array&lt;string[]&gt; _ParseFile(string path)
 		{

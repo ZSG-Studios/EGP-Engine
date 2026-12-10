@@ -122,7 +122,10 @@
 				[codeblock lang=csharp]
 				foreach (Button button in GetNode("Buttons").GetChildren())
 				{
+					// C# has no Signal.Connect or Callable.Bind: subscribe to the event and capture the extra argument in a lambda.
 					button.Pressed += () =&gt; OnPressed(button);
+					// To pass connection flags, connect through the object instead:
+					// button.Connect(Button.SignalName.Pressed, Callable.From(() =&gt; OnPressed(button)), (uint)ConnectFlags.OneShot);
 				}
 
 				private void OnPressed(Button button)

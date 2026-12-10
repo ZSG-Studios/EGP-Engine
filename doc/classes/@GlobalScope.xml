@@ -1068,6 +1068,7 @@
 				[/codeblock]
 				See also [method floor], [method ceil], and [method snapped].
 				[b]Note:[/b] For better type safety, use [method roundf], [method roundi], [method Vector2.round], [method Vector3.round], or [method Vector4.round].
+				[b]Note:[/b] In C#, [code]Mathf.Round[/code] and the vector [code]Round[/code] methods round halfway cases to the nearest even number, like [code]Math.Round[/code]: [code]Mathf.Round(2.5f)[/code] returns [code]2[/code]. Use [code]MathF.Round(x, MidpointRounding.AwayFromZero)[/code] to round halfway cases away from 0.
 			</description>
 		</method>
 		<method name="roundf">
@@ -1115,6 +1116,7 @@
 				new Vector3(-6.0f, 0.0f, 6.0f).Sign(); // Returns (-1, 0, 1)
 				[/codeblock]
 				[b]Note:[/b] For better type safety, use [method signf], [method signi], [method Vector2.sign], [method Vector2i.sign], [method Vector3.sign], [method Vector3i.sign], [method Vector4.sign], or [method Vector4i.sign].
+				[b]Note:[/b] In C#, [code]Mathf.Sign[/code] and the vector [code]Sign[/code] methods throw an [code]ArithmeticException[/code] for [code]nan[/code], like [code]Math.Sign[/code].
 			</description>
 		</method>
 		<method name="signf">
@@ -1127,6 +1129,7 @@
 				Mathf.Sign(0.0f);  // Returns 0
 				Mathf.Sign(6.5f);  // Returns 1
 				[/codeblock]
+				[b]Note:[/b] In C#, [code]Mathf.Sign[/code] throws an [code]ArithmeticException[/code] for [code]nan[/code], like [code]Math.Sign[/code].
 			</description>
 		</method>
 		<method name="signi">

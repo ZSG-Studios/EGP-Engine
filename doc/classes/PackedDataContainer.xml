@@ -13,7 +13,7 @@
 		ResourceSaver.Save(packed, "packed_data.res");
 		[/codeblock]
 		Nested containers will be packed recursively. While iterating, they will be returned as [PackedDataContainerRef].
-		[b]Note:[/b] In C#, iterating on the container is not supported.
+		[b]Note:[/b] In C#, a [code]foreach[/code] cannot iterate on the container. Call its [code]_iter_init[/code], [code]_iter_get[/code] and [code]_iter_next[/code] methods with [method Object.call] instead, as the [PackedDataContainerRef] example shows.
 	</description>
 	<tutorials>
 	</tutorials>

@@ -183,6 +183,7 @@
 				}
 				[/codeblock]
 				[b]Note:[/b] Avoid storing iterator state in a member variable, use the [param iter] parameter instead. Otherwise, you won't be able to reuse the same iterator instance in nested loops.
+				[b]Note:[/b] The engine calls [method _iter_init], [method _iter_next] and [method _iter_get] when native code iterates over the object as a [Variant], for example a GDExtension through the [code]variant_iter_init[/code] interface function. A C# [code]foreach[/code] does not call them; to walk such an object from C#, call them with [method call], as the [PackedDataContainerRef] example does.
 			</description>
 		</method>
 		<method name="_iter_next" qualifiers="virtual">

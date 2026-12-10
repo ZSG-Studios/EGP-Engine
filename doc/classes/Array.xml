@@ -46,7 +46,7 @@
 				- [param script] is the associated script. It must be a [Script] instance or [code]null[/code].
 				If [param type] is not [constant TYPE_OBJECT], [param class_name] must be an empty [StringName] and [param script] must be [code]null[/code].
 				The [param base] array's elements are converted when necessary. If this is not possible or [param base] is already typed, this constructor fails and returns an empty [Array].
-				In C#, this constructor is usually not necessary, as typed arrays are created with the generic [code]Godot.Collections.Array&lt;T&gt;[/code] type:
+				In C#, this constructor is not available. Typed arrays are created with the generic [code]Godot.Collections.Array&lt;T&gt;[/code] type instead, whose elements already have the type [code]T[/code], so no conversion is needed:
 				[codeblock lang=csharp]
 				Godot.Collections.Array&lt;float&gt; numbers = [];
 				Godot.Collections.Array&lt;Node&gt; children = [GetNode("Node"), GetNode("Sprite2D"), GetNode("RigidBody3D")];

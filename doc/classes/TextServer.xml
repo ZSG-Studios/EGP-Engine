@@ -1971,7 +1971,7 @@
 				Returns array of the composite character boundaries.
 				[codeblock lang=csharp]
 				TextServer ts = TextServerManager.GetPrimaryInterface();
-				GD.Print(ts.StringGetCharacterBreaks("Test❤️‍🔥 Test")); // Prints [1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14]
+				GD.Print(ts.StringGetCharacterBreaks("Test ❤️‍🔥 Test")); // Prints [1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14]
 				[/codeblock]
 			</description>
 		</method>
