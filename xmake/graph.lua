@@ -146,7 +146,10 @@ end
 
 -- Jolt's ABI defines. The jolt-physics vendor group (vendor.lua) and modules/jolt_physics must use the
 -- same list: Jolt aborts at start-up when its feature bits differ, and the SSE paths must match on both
--- platforms (MSVC never defines __SSE4_2__) for cross-platform deterministic results.
+-- platforms (MSVC never defines __SSE4_2__) for cross-platform deterministic results. SSE4.2 is already the
+-- engine's x86-64 minimum: platform/windows/cpu_feature_validation.c and platform/linuxbsd/godot_linuxbsd.cpp
+-- refuse to start without it, and the x86-64 baseline flags (-msse4.2, /d2archSSE42) target it. What the
+-- determinism define does and does not guarantee is in thirdparty/README.md (jolt_physics).
 function jolt_defines()
     local result = {"JPH_CROSS_PLATFORM_DETERMINISTIC", "JPH_USE_SSE4_1", "JPH_USE_SSE4_2"}
     if profile().tools then table.insert(result, "JPH_DEBUG_RENDERER") end
