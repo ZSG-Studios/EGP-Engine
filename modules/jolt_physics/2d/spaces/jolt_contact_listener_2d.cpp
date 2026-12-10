@@ -41,6 +41,8 @@
 #include <Jolt/Physics/Collision/EstimateCollisionResponse.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 
+#include <cfloat>
+
 // Contacts, area overlaps, one-way collision and debug contacts of one 2D space (PLAN-B 5.4, 5.5). The callbacks run
 // on Jolt's worker threads and only collect into thread-local lists; post_step merges them on the stepping thread, in
 // a sorted order so that events and reports do not depend on thread scheduling (PLAN-B D9, R9).
@@ -464,11 +466,15 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 
 	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
 
-	// Jolt rests a body at separation zero (its contacts are speculative), not at the penetration slop where GodotBodyPair2D
-	// leaves it, so a resting point's depth is about zero and float error makes some slightly negative. A point within
-	// Jolt's collision tolerance of touching counts as touching. The tolerance is far below the speculative distance, so a
-	// body that only approaches, even within the penetration slop, is not reported.
-	constexpr float touching_tolerance = JPH::cDefaultCollisionTolerance;
+	// GodotBodyPair2D reports only points with depth > 0, and its bodies rest at the penetration slop, so a resting point is
+	// always reported. Jolt rests a body at separation zero instead (its contacts are speculative): a resting point's depth
+	// is about zero, and the error of finding it makes some slightly negative. Reporting them keeps Godot's behaviour, so
+	// this is not a departure. The error has two parts, both in metres and independent of pixels_per_meter: GJK and EPA
+	// stop within the collision tolerance on each shape, and the world positions carry float rounding that grows with
+	// their distance from the origin (some ulps of it). The sum stays far below the penetration slop (0.3 px by default),
+	// so a body that only approaches is not reported.
+	const float position_magnitude = JPH::Vec3(p_manifold.mBaseOffset).Length();
+	const float touching_tolerance = 2.0f * JPH::cDefaultCollisionTolerance + 8.0f * FLT_EPSILON * position_magnitude;
 
 	Manifold manifold;
 	manifold.shape_pair = JPH::SubShapeIDPair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
