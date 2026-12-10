@@ -363,11 +363,11 @@ Projection Projection::jitter_offseted(const Vector2 &p_offset) const {
 
 void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t p_z_near, real_t p_z_far, bool p_flip_fov) {
 	if (p_flip_fov) {
-		p_fovy_degrees = get_fovy(p_fovy_degrees, 1.0 / p_aspect);
+		p_fovy_degrees = get_fovy(p_fovy_degrees, 1 / p_aspect);
 	}
 
 	real_t sine, cotangent, deltaZ;
-	real_t radians = Math::deg_to_rad(p_fovy_degrees / 2.0);
+	real_t radians = Math::deg_to_rad(p_fovy_degrees / 2);
 
 	deltaZ = p_z_far - p_z_near;
 	sine = Math::sin(radians);
@@ -389,25 +389,25 @@ void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t 
 
 void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t p_z_near, real_t p_z_far, bool p_flip_fov, int p_eye, real_t p_intraocular_dist, real_t p_convergence_dist) {
 	if (p_flip_fov) {
-		p_fovy_degrees = get_fovy(p_fovy_degrees, 1.0 / p_aspect);
+		p_fovy_degrees = get_fovy(p_fovy_degrees, 1 / p_aspect);
 	}
 
 	real_t left, right, modeltranslation, ymax, xmax, frustumshift;
 
-	ymax = p_z_near * std::tan(Math::deg_to_rad(p_fovy_degrees / 2.0));
+	ymax = p_z_near * std::tan(Math::deg_to_rad(p_fovy_degrees / 2));
 	xmax = ymax * p_aspect;
-	frustumshift = (p_intraocular_dist / 2.0) * p_z_near / p_convergence_dist;
+	frustumshift = (p_intraocular_dist / 2) * p_z_near / p_convergence_dist;
 
 	switch (p_eye) {
 		case 1: { // left eye
 			left = -xmax + frustumshift;
 			right = xmax + frustumshift;
-			modeltranslation = p_intraocular_dist / 2.0;
+			modeltranslation = p_intraocular_dist / 2;
 		} break;
 		case 2: { // right eye
 			left = -xmax - frustumshift;
 			right = xmax - frustumshift;
-			modeltranslation = -p_intraocular_dist / 2.0;
+			modeltranslation = -p_intraocular_dist / 2;
 		} break;
 		default: { // mono, should give the same result as set_perspective(p_fovy_degrees,p_aspect,p_z_near,p_z_far,p_flip_fov)
 			left = -xmax;
@@ -427,13 +427,13 @@ void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t 
 
 void Projection::set_for_hmd(int p_eye, real_t p_aspect, real_t p_intraocular_dist, real_t p_display_width, real_t p_display_to_lens, real_t p_oversample, real_t p_z_near, real_t p_z_far) {
 	// we first calculate our base frustum on our values without taking our lens magnification into account.
-	real_t f1 = (p_intraocular_dist * 0.5) / p_display_to_lens;
-	real_t f2 = ((p_display_width - p_intraocular_dist) * 0.5) / p_display_to_lens;
-	real_t f3 = (p_display_width / 4.0) / p_display_to_lens;
+	real_t f1 = (p_intraocular_dist / 2) / p_display_to_lens;
+	real_t f2 = ((p_display_width - p_intraocular_dist) / 2) / p_display_to_lens;
+	real_t f3 = (p_display_width / 4) / p_display_to_lens;
 
 	// now we apply our oversample factor to increase our FOV. how much we oversample is always a balance we strike between performance and how much
 	// we're willing to sacrifice in FOV.
-	real_t add = ((f1 + f2) * (p_oversample - 1.0)) / 2.0;
+	real_t add = ((f1 + f2) * (p_oversample - 1)) / 2;
 	f1 += add;
 	f2 += add;
 	f3 *= p_oversample;
@@ -456,11 +456,11 @@ void Projection::set_for_hmd(int p_eye, real_t p_aspect, real_t p_intraocular_di
 void Projection::set_orthogonal(real_t p_left, real_t p_right, real_t p_bottom, real_t p_top, real_t p_znear, real_t p_zfar) {
 	set_identity();
 
-	columns[0][0] = 2.0 / (p_right - p_left);
+	columns[0][0] = 2 / (p_right - p_left);
 	columns[3][0] = -((p_right + p_left) / (p_right - p_left));
-	columns[1][1] = 2.0 / (p_top - p_bottom);
+	columns[1][1] = 2 / (p_top - p_bottom);
 	columns[3][1] = -((p_top + p_bottom) / (p_top - p_bottom));
-	columns[2][2] = -2.0 / (p_zfar - p_znear);
+	columns[2][2] = -2 / (p_zfar - p_znear);
 	columns[3][2] = -((p_zfar + p_znear) / (p_zfar - p_znear));
 	columns[3][3] = 1.0;
 }
@@ -822,14 +822,14 @@ void Projection::invert() {
 	/* last check */
 	ERR_FAIL_COND(0.0 == r3[3]);
 
-	s = 1.0 / r3[3]; /* now back substitute row 3 */
+	s = 1 / r3[3]; /* now back substitute row 3 */
 	r3[4] *= s;
 	r3[5] *= s;
 	r3[6] *= s;
 	r3[7] *= s;
 
 	m2 = r2[3]; /* now back substitute row 2 */
-	s = 1.0 / r2[2];
+	s = 1 / r2[2];
 	r2[4] = s * (r2[4] - r3[4] * m2);
 	r2[5] = s * (r2[5] - r3[5] * m2);
 	r2[6] = s * (r2[6] - r3[6] * m2);
@@ -846,7 +846,7 @@ void Projection::invert() {
 	r0[7] -= r3[7] * m0;
 
 	m1 = r1[2]; /* now back substitute row 1 */
-	s = 1.0 / r1[1];
+	s = 1 / r1[1];
 	r1[4] = s * (r1[4] - r2[4] * m1);
 	r1[5] = s * (r1[5] - r2[5] * m1),
 	r1[6] = s * (r1[6] - r2[6] * m1);
@@ -858,7 +858,7 @@ void Projection::invert() {
 	r0[7] -= r2[7] * m0;
 
 	m0 = r0[1]; /* now back substitute row 0 */
-	s = 1.0 / r0[0];
+	s = 1 / r0[0];
 	r0[4] = s * (r0[4] - r1[4] * m0);
 	r0[5] = s * (r0[5] - r1[5] * m0),
 	r0[6] = s * (r0[6] - r1[6] * m0);
@@ -910,11 +910,11 @@ void Projection::set_depth_correction(bool p_flip_y, bool p_reverse_z, bool p_re
 	m[7] = 0.0;
 	m[8] = 0.0;
 	m[9] = 0.0;
-	m[10] = p_remap_z ? (p_reverse_z ? -0.5 : 0.5) : (p_reverse_z ? -1.0 : 1.0);
+	m[10] = p_remap_z ? (p_reverse_z ? real_t(-0.5) : real_t(0.5)) : (p_reverse_z ? real_t(-1) : real_t(1));
 	m[11] = 0.0;
 	m[12] = 0.0;
 	m[13] = 0.0;
-	m[14] = p_remap_z ? 0.5 : 0.0;
+	m[14] = p_remap_z ? real_t(0.5) : real_t(0);
 	m[15] = 1.0;
 }
 

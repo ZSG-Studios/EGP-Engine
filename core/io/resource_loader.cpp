@@ -872,7 +872,7 @@ float ResourceLoader::_dependency_get_progress(const String &p_path) {
 			}
 			current_progress /= float(dep_count);
 			current_progress *= 0.5;
-			current_progress += load_task.progress * 0.5;
+			current_progress += load_task.progress * 0.5f;
 		} else {
 			current_progress = load_task.progress;
 		}

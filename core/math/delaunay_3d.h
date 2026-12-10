@@ -226,7 +226,7 @@ public:
 				points[i] = Vector3(Vector3i((src_points[i] - rect.position) / longest_axis * QUANTIZATION_MAX)) / QUANTIZATION_MAX;
 			}
 
-			const real_t delta_max = Math::sqrt(2.0) * 100.0;
+			const real_t delta_max = real_t(Math::SQRT2 * 100.0);
 			Vector3 center = Vector3(0.5, 0.5, 0.5);
 
 			// The larger the root simplex is, the more likely it is that the

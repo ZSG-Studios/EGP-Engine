@@ -2171,11 +2171,11 @@ void Image::normalize() {
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			Color c = get_pixel(x, y);
-			Vector3 v(c.r * 2.0 - 1.0, c.g * 2.0 - 1.0, c.b * 2.0 - 1.0);
+			Vector3 v(c.r * 2.0f - 1.0f, c.g * 2.0f - 1.0f, c.b * 2.0f - 1.0f);
 			v.normalize();
-			c.r = v.x * 0.5 + 0.5;
-			c.g = v.y * 0.5 + 0.5;
-			c.b = v.z * 0.5 + 0.5;
+			c.r = v.x * 0.5f + 0.5f;
+			c.g = v.y * 0.5f + 0.5f;
+			c.b = v.z * 0.5f + 0.5f;
 			set_pixel(x, y, c);
 		}
 	}
@@ -2686,7 +2686,7 @@ void Image::initialize_data(const char **p_xpm) {
 							colormap[colorstring] = Color(0, 0, 0, 0);
 							has_alpha = true;
 						} else {
-							colormap[colorstring] = Color(col_r / 255.0, col_g / 255.0, col_b / 255.0, 1.0);
+							colormap[colorstring] = Color(col_r / 255.0f, col_g / 255.0f, col_b / 255.0f, 1.0f);
 						}
 					}
 				}
@@ -3520,10 +3520,10 @@ _FORCE_INLINE_ T _quantize_unorm_fast(float p_value, float p_max) {
 }
 
 _FORCE_INLINE_ Color color_from_rgba4444(uint16_t p_col) {
-	float r = ((p_col >> 12) & 0xF) / 15.0;
-	float g = ((p_col >> 8) & 0xF) / 15.0;
-	float b = ((p_col >> 4) & 0xF) / 15.0;
-	float a = (p_col & 0xF) / 15.0;
+	float r = ((p_col >> 12) & 0xF) / 15.0f;
+	float g = ((p_col >> 8) & 0xF) / 15.0f;
+	float b = ((p_col >> 4) & 0xF) / 15.0f;
+	float a = (p_col & 0xF) / 15.0f;
 	return Color(r, g, b, a);
 }
 
@@ -3539,9 +3539,9 @@ _FORCE_INLINE_ uint16_t color_to_rgba4444(Color p_col) {
 }
 
 _FORCE_INLINE_ Color color_from_rgb565(uint16_t p_col) {
-	float r = ((p_col >> 11) & 0x1F) / 31.0;
-	float g = ((p_col >> 5) & 0x3F) / 63.0;
-	float b = (p_col & 0x1F) / 31.0;
+	float r = ((p_col >> 11) & 0x1F) / 31.0f;
+	float g = ((p_col >> 5) & 0x3F) / 63.0f;
+	float b = (p_col & 0x1F) / 31.0f;
 	return Color(r, g, b, 1.0);
 }
 
@@ -3558,34 +3558,34 @@ _FORCE_INLINE_ uint16_t color_to_rgb565(Color p_col) {
 Color Image::_get_color_at_ofs(const uint8_t *p_ptr, uint32_t p_ofs) const {
 	switch (format) {
 		case FORMAT_L8: {
-			float l = p_ptr[p_ofs] / 255.0;
+			float l = p_ptr[p_ofs] / 255.0f;
 			return Color(l, l, l, 1);
 		}
 		case FORMAT_LA8: {
-			float l = p_ptr[p_ofs * 2 + 0] / 255.0;
-			float a = p_ptr[p_ofs * 2 + 1] / 255.0;
+			float l = p_ptr[p_ofs * 2 + 0] / 255.0f;
+			float a = p_ptr[p_ofs * 2 + 1] / 255.0f;
 			return Color(l, l, l, a);
 		}
 		case FORMAT_R8: {
-			float r = p_ptr[p_ofs] / 255.0;
+			float r = p_ptr[p_ofs] / 255.0f;
 			return Color(r, 0, 0, 1);
 		}
 		case FORMAT_RG8: {
-			float r = p_ptr[p_ofs * 2 + 0] / 255.0;
-			float g = p_ptr[p_ofs * 2 + 1] / 255.0;
+			float r = p_ptr[p_ofs * 2 + 0] / 255.0f;
+			float g = p_ptr[p_ofs * 2 + 1] / 255.0f;
 			return Color(r, g, 0, 1);
 		}
 		case FORMAT_RGB8: {
-			float r = p_ptr[p_ofs * 3 + 0] / 255.0;
-			float g = p_ptr[p_ofs * 3 + 1] / 255.0;
-			float b = p_ptr[p_ofs * 3 + 2] / 255.0;
+			float r = p_ptr[p_ofs * 3 + 0] / 255.0f;
+			float g = p_ptr[p_ofs * 3 + 1] / 255.0f;
+			float b = p_ptr[p_ofs * 3 + 2] / 255.0f;
 			return Color(r, g, b, 1);
 		}
 		case FORMAT_RGBA8: {
-			float r = p_ptr[p_ofs * 4 + 0] / 255.0;
-			float g = p_ptr[p_ofs * 4 + 1] / 255.0;
-			float b = p_ptr[p_ofs * 4 + 2] / 255.0;
-			float a = p_ptr[p_ofs * 4 + 3] / 255.0;
+			float r = p_ptr[p_ofs * 4 + 0] / 255.0f;
+			float g = p_ptr[p_ofs * 4 + 1] / 255.0f;
+			float b = p_ptr[p_ofs * 4 + 2] / 255.0f;
+			float a = p_ptr[p_ofs * 4 + 3] / 255.0f;
 			return Color(r, g, b, a);
 		}
 		case FORMAT_RGBA4444: {
@@ -3856,7 +3856,7 @@ void Image::adjust_bcs(float p_brightness, float p_contrast, float p_saturation)
 
 		rgb *= p_brightness;
 		rgb = Vector3(0.5, 0.5, 0.5).lerp(rgb, p_contrast);
-		float center = (rgb.x + rgb.y + rgb.z) / 3.0;
+		float center = (rgb.x + rgb.y + rgb.z) / 3.0f;
 		rgb = Vector3(center, center, center).lerp(rgb, p_saturation);
 		c.r = rgb.x;
 		c.g = rgb.y;
@@ -4827,7 +4827,7 @@ void Image::average_4_rgb565(uint16_t &p_out, const uint16_t &p_a, const uint16_
 }
 
 void Image::renormalize_uint8(uint8_t *p_rgb) {
-	Vector3 n(p_rgb[0] / 255.0, p_rgb[1] / 255.0, p_rgb[2] / 255.0);
+	Vector3 n(p_rgb[0] / real_t(255), p_rgb[1] / real_t(255), p_rgb[2] / real_t(255));
 	n *= 2.0;
 	n -= Vector3(1, 1, 1);
 	n.normalize();
@@ -4864,7 +4864,7 @@ void Image::renormalize_half(uint16_t *p_rgb) {
 }
 
 void Image::renormalize_uint16(uint16_t *p_rgb) {
-	Vector3 n(p_rgb[0] / 65535.0, p_rgb[1] / 65535.0, p_rgb[2] / 65535.0);
+	Vector3 n(p_rgb[0] / real_t(65535), p_rgb[1] / real_t(65535), p_rgb[2] / real_t(65535));
 	n *= 2.0;
 	n -= Vector3(1, 1, 1);
 	n.normalize();
