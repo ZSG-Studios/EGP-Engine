@@ -149,6 +149,7 @@ target("egp-engine")
             if spec.cxflags then target:add("cxflags", spec.cxflags, {force = true}) end
             target:add("ldflags", "/SUBSYSTEM:WINDOWS", "/ENTRY:ShimMainCRTStartup", "/STACK:8388608", {force = true})
         end
+        import("warnings", {rootdir = helper_root}).apply(target)
         local paths=import("paths",{rootdir=helper_root})
         local tests
         if config.get("egp_engine_tests") then tests=import("internal_tests",{rootdir=helper_root}).describe(p.original,config.get("egp_python")) end

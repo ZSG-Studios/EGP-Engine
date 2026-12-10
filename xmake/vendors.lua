@@ -9,7 +9,7 @@ for _, name in ipairs(names) do
         set_languages("c17", "cxx17")
         set_symbols("none")
         set_optimize("fast")
-        -- No set_warnings: the bundled libraries get the same compiler warnings as the engine's own code.
+        -- No set_warnings: the bundled libraries get the engine's own warnings (warnings.lua).
         add_deps("egp-engine-generated")
         on_load(function (target)
             local config = import("core.project.config")
@@ -49,6 +49,7 @@ for _, name in ipairs(names) do
             for _, key in ipairs({"cxflags","cflags","cxxflags"}) do
                 if group[key] and #group[key]>0 then target:add(key,group[key],{force=true}) end
             end
+            import("warnings", {rootdir = helpers}).apply(target)
             local paths=import("paths",{rootdir=helpers})
             for _, file in ipairs(group.files) do paths.add_source(target,file) end
         end)
