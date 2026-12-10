@@ -64,15 +64,15 @@ inline real_t in(real_t t, real_t b, real_t c, real_t d) {
 
 namespace Sine {
 inline real_t in(real_t t, real_t b, real_t c, real_t d) {
-	return -c * Math::cos(t / d * (real_t(Math::PI) / 2)) + c + b;
+	return static_cast<real_t>(-c * Math::cos(t / d * (Math::PI / 2)) + c + b);
 }
 
 inline real_t out(real_t t, real_t b, real_t c, real_t d) {
-	return c * Math::sin(t / d * (real_t(Math::PI) / 2)) + b;
+	return static_cast<real_t>(c * Math::sin(t / d * (Math::PI / 2)) + b);
 }
 
 inline real_t in_out(real_t t, real_t b, real_t c, real_t d) {
-	return -c / 2 * (Math::cos(real_t(Math::PI) * t / d) - 1) + b;
+	return static_cast<real_t>(-c / 2 * (Math::cos(Math::PI * t / d) - 1) + b);
 }
 
 inline real_t out_in(real_t t, real_t b, real_t c, real_t d) {
@@ -171,14 +171,14 @@ inline real_t in(real_t t, real_t b, real_t c, real_t d) {
 	if (t == 0) {
 		return b;
 	}
-	return c * Math::pow(2, 10 * (t / d - 1)) + b - c * real_t(0.001);
+	return static_cast<real_t>(c * Math::pow(2, 10 * (t / d - 1)) + b - c * 0.001);
 }
 
 inline real_t out(real_t t, real_t b, real_t c, real_t d) {
 	if (t == d) {
 		return b + c;
 	}
-	return c * real_t(1.001) * (-Math::pow(2, -10 * t / d) + 1) + b;
+	return static_cast<real_t>(c * 1.001 * (-Math::pow(2, -10 * t / d) + 1) + b);
 }
 
 inline real_t in_out(real_t t, real_t b, real_t c, real_t d) {
@@ -193,9 +193,9 @@ inline real_t in_out(real_t t, real_t b, real_t c, real_t d) {
 	t = t / d * 2;
 
 	if (t < 1) {
-		return c / 2 * Math::pow(2, 10 * (t - 1)) + b - c * real_t(0.0005);
+		return static_cast<real_t>(c / 2 * Math::pow(2, 10 * (t - 1)) + b - c * 0.0005);
 	}
-	return c / 2 * real_t(1.0005) * (-Math::pow(2, -10 * (t - 1)) + 2) + b;
+	return static_cast<real_t>(c / 2 * 1.0005 * (-Math::pow(2, -10 * (t - 1)) + 2) + b);
 }
 
 inline real_t out_in(real_t t, real_t b, real_t c, real_t d) {
@@ -223,7 +223,7 @@ inline real_t in(real_t t, real_t b, real_t c, real_t d) {
 	float a = c * Math::pow(2, 10 * t);
 	float s = p / 4;
 
-	return -(a * Math::sin((t * d - s) * (2 * real_t(Math::PI)) / p)) + b;
+	return static_cast<real_t>(-(a * Math::sin((t * d - s) * (2 * Math::PI) / p)) + b);
 }
 
 inline real_t out(real_t t, real_t b, real_t c, real_t d) {
@@ -239,7 +239,7 @@ inline real_t out(real_t t, real_t b, real_t c, real_t d) {
 	float p = d * 0.3f;
 	float s = p / 4;
 
-	return (c * Math::pow(2, -10 * t) * Math::sin((t * d - s) * (2 * real_t(Math::PI)) / p) + c + b);
+	return static_cast<real_t>((c * Math::pow(2, -10 * t) * Math::sin((t * d - s) * (2 * Math::PI) / p) + c + b));
 }
 
 inline real_t in_out(real_t t, real_t b, real_t c, real_t d) {
@@ -258,12 +258,12 @@ inline real_t in_out(real_t t, real_t b, real_t c, real_t d) {
 	if (t < 1) {
 		t -= 1;
 		a *= Math::pow(2, 10 * t);
-		return -0.5f * (a * Math::sin((t * d - s) * (2 * real_t(Math::PI)) / p)) + b;
+		return static_cast<real_t>(-0.5f * (a * Math::sin((t * d - s) * (2 * Math::PI) / p)) + b);
 	}
 
 	t -= 1;
 	a *= Math::pow(2, -10 * t);
-	return a * Math::sin((t * d - s) * (2 * real_t(Math::PI)) / p) * 0.5f + c + b;
+	return static_cast<real_t>(a * Math::sin((t * d - s) * (2 * Math::PI) / p) * 0.5f + c + b);
 }
 
 inline real_t out_in(real_t t, real_t b, real_t c, real_t d) {
@@ -418,7 +418,7 @@ namespace Spring {
 inline real_t out(real_t t, real_t b, real_t c, real_t d) {
 	t /= d;
 	real_t s = real_t(1.0) - t;
-	t = (Math::sin(t * real_t(Math::PI) * (real_t(0.2) + real_t(2.5) * t * t * t)) * Math::pow(s, real_t(2.2)) + t) * (real_t(1.0) + (real_t(1.2) * s));
+	t = static_cast<real_t>((Math::sin(t * Math::PI * (0.2 + 2.5 * t * t * t)) * Math::pow(s, real_t(2.2)) + t) * (1.0 + (1.2 * s)));
 	return c * t + b;
 }
 

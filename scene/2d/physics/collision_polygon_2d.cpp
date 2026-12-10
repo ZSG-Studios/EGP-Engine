@@ -142,7 +142,7 @@ void CollisionPolygon2D::_notification(int p_what) {
 
 					Color c(0.4f, 0.9f, 0.1f);
 					for (int i = 0; i < decomp.size(); i++) {
-						c.set_hsv(Math::fmod(c.get_h() + 0.738f, 1.0f), c.get_s(), c.get_v(), 0.5f);
+						c.set_hsv(static_cast<float>(Math::fmod(c.get_h() + 0.738, 1)), c.get_s(), c.get_v(), 0.5f);
 						draw_colored_polygon(decomp[i], c);
 					}
 				}

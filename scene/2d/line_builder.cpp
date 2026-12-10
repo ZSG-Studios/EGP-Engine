@@ -509,7 +509,7 @@ void LineBuilder::strip_add_arc(Vector2 center, float angle_delta, Orientation o
 	Orientation opposite_orientation = orientation == UP ? DOWN : UP;
 	Vector2 vbegin = vertices[_last_index[opposite_orientation]] - center;
 	float radius = vbegin.length();
-	float angle_step = static_cast<float>(Math::PI) / static_cast<float>(round_precision);
+	float angle_step = static_cast<float>(Math::PI / static_cast<float>(round_precision));
 	float steps = Math::abs(angle_delta) / angle_step;
 
 	if (angle_delta < 0.f) {
@@ -536,7 +536,7 @@ void LineBuilder::new_arc(Vector2 center, Vector2 vbegin, float angle_delta, Col
 	// with undistorted UVs from within a square section
 
 	float radius = vbegin.length();
-	float angle_step = static_cast<float>(Math::PI) / static_cast<float>(round_precision);
+	float angle_step = static_cast<float>(Math::PI / static_cast<float>(round_precision));
 	float steps = Math::abs(angle_delta) / angle_step;
 
 	if (angle_delta < 0.f) {

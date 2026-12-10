@@ -2028,7 +2028,7 @@ void AnimationMixer::_blend_apply() {
 				LocalVector<ObjectID> erase_maps;
 				for (KeyValue<ObjectID, PlayingAudioTrackInfo> &L : t->playing_streams) {
 					PlayingAudioTrackInfo &track_info = L.value;
-					float db = Math::linear_to_db(track_info.use_blend ? track_info.volume : real_t(1.0));
+					float db = static_cast<float>(Math::linear_to_db(track_info.use_blend ? track_info.volume : 1.0));
 					LocalVector<int> erase_streams;
 					AHashMap<int, PlayingAudioStreamInfo> &map = track_info.stream_info;
 					for (const KeyValue<int, PlayingAudioStreamInfo> &M : map) {

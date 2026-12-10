@@ -815,8 +815,8 @@ void CanvasItem::draw_dashed_line(const Point2 &p_from, const Point2 &p_to, cons
 		return;
 	}
 
-	const float steps_f = (p_aligned) ? Math::ceil(length / p_dash) : Math::floor(length / p_dash);
-	ERR_FAIL_COND_MSG(steps_f >= static_cast<float>(INT32_MAX), "Too many dashes to draw.");
+	const real_t steps_f = (p_aligned) ? Math::ceil(length / p_dash) : Math::floor(length / p_dash);
+	ERR_FAIL_COND_MSG(steps_f >= static_cast<real_t>(INT32_MAX), "Too many dashes to draw.");
 	int steps = static_cast<int>(steps_f);
 	if (steps % 2 == 0) {
 		steps--;
@@ -951,7 +951,7 @@ void CanvasItem::draw_ellipse(const Point2 &p_pos, real_t p_major, real_t p_mino
 		points.resize(circle_segments + 1);
 
 		Vector2 *points_ptr = points.ptrw();
-		const real_t circle_point_step = real_t(Math::TAU) / circle_segments;
+		const real_t circle_point_step = static_cast<real_t>(Math::TAU / circle_segments);
 
 		for (int i = 0; i < circle_segments; i++) {
 			float angle = i * circle_point_step;

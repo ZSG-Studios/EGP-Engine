@@ -1077,7 +1077,7 @@ void RuntimeNodeSelect::_update_selection() {
 						int next = (i + 1) % 4;
 
 						Point2 ofs = ((endpoints[i] - endpoints[prev]).normalized() + ((endpoints[i] - endpoints[next]).normalized())).normalized();
-						ofs *= real_t(Math::SQRT2) * (handle_size.width / 2);
+						ofs *= static_cast<real_t>(Math::SQRT2 * (handle_size.width / 2));
 						Rect2 icon_rect((endpoints[i] + ofs - (handle_size / 2)).floor(), handle_size);
 
 						RS::get_singleton()->canvas_item_add_texture_rect(srect_ci, icon_rect, resize_icon->get_rid());
@@ -1121,7 +1121,7 @@ void RuntimeNodeSelect::_update_selection() {
 
 		Color color = item_locked ? srect_locked_color : srect_color;
 		for (int i = 0; i < 4; i++) {
-			RS::get_singleton()->canvas_item_add_line(srect_ci, endpoints[i], endpoints[(i + 1) % 4], color, MAX(1.0f, Math::round(2.0f * scale)));
+			RS::get_singleton()->canvas_item_add_line(srect_ci, endpoints[i], endpoints[(i + 1) % 4], color, static_cast<float>(MAX(1, Math::round(2.0 * scale))));
 		}
 	}
 
@@ -1784,7 +1784,7 @@ Vector3 RuntimeNodeSelect::_get_screen_to_space(const Vector3 &p_vector3) {
 	real_t znear = camera->get_near();
 	Projection cm = Projection::create_perspective(camera->get_fov(), size.aspect(), znear + p_vector3.z, camera->get_far());
 	Vector2 screen_he = cm.get_viewport_half_extents();
-	return camera_transform.xform(Vector3(((p_vector3.x / size.width) * real_t(2.0) - real_t(1.0)) * screen_he.x, ((real_t(1.0) - (p_vector3.y / size.height)) * real_t(2.0) - real_t(1.0)) * screen_he.y, -(znear + p_vector3.z)));
+	return camera_transform.xform(Vector3(static_cast<real_t>(((p_vector3.x / size.width) * 2.0 - 1.0) * screen_he.x), static_cast<real_t>(((1.0 - (p_vector3.y / size.height)) * 2.0 - 1.0) * screen_he.y), -(znear + p_vector3.z)));
 }
 #endif // _3D_DISABLED
 

@@ -932,7 +932,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 				p.start_color_rand = Color(1, 1, 1, 1);
 			}
 
-			real_t angle1_rad = direction.angle() + Math::deg_to_rad((rng->randf() * real_t(2.0) - real_t(1.0)) * spread);
+			real_t angle1_rad = static_cast<real_t>(direction.angle() + Math::deg_to_rad((rng->randf() * 2.0 - 1.0) * spread));
 			Vector2 rot = Vector2(Math::cos(angle1_rad), Math::sin(angle1_rad));
 			p.velocity = rot * Math::lerp(parameters_min[PARAM_INITIAL_LINEAR_VELOCITY], parameters_max[PARAM_INITIAL_LINEAR_VELOCITY], rng->randf());
 
@@ -953,13 +953,13 @@ void CPUParticles2D::_particles_process(double p_delta) {
 					//do none
 				} break;
 				case EMISSION_SHAPE_SPHERE: {
-					real_t t = real_t(Math::TAU) * rng->randf();
+					real_t t = static_cast<real_t>(Math::TAU * rng->randf());
 					real_t radius = emission_sphere_radius * rng->randf();
 					p.transform[2] = Vector2(Math::cos(t), Math::sin(t)) * radius;
 				} break;
 				case EMISSION_SHAPE_SPHERE_SURFACE: {
-					real_t s = rng->randf(), t = real_t(Math::TAU) * rng->randf();
-					real_t radius = emission_sphere_radius * Math::sqrt(real_t(1.0) - s * s);
+					real_t s = rng->randf(), t = static_cast<real_t>(Math::TAU * rng->randf());
+					real_t radius = static_cast<real_t>(emission_sphere_radius * Math::sqrt(1.0 - s * s));
 					p.transform[2] = Vector2(Math::cos(t), Math::sin(t)) * radius;
 				} break;
 				case EMISSION_SHAPE_RECTANGLE: {
@@ -989,7 +989,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 					}
 				} break;
 				case EMISSION_SHAPE_RING: {
-					real_t t = real_t(Math::TAU) * Math::randf();
+					real_t t = static_cast<real_t>(Math::TAU * Math::randf());
 					real_t outer_sq = emission_ring_radius * emission_ring_radius;
 					real_t inner_sq = emission_ring_inner_radius * emission_ring_inner_radius;
 					real_t radius = Math::sqrt(Math::randf() * (outer_sq - inner_sq) + inner_sq);
@@ -1082,7 +1082,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			//orbit velocity
 			real_t orbit_amount = tex_orbit_velocity * Math::lerp(parameters_min[PARAM_ORBIT_VELOCITY], parameters_max[PARAM_ORBIT_VELOCITY], rand_from_seed(_seed));
 			if (orbit_amount != 0.0) {
-				real_t ang = orbit_amount * static_cast<real_t>(local_delta) * real_t(Math::TAU);
+				real_t ang = static_cast<real_t>(orbit_amount * local_delta * Math::TAU);
 				// Not sure why the ParticleProcessMaterial code uses a clockwise rotation matrix,
 				// but we use -ang here to reproduce its behavior.
 				Transform2D rot = Transform2D(-ang, Vector2());
@@ -1096,7 +1096,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			if (parameters_max[PARAM_DAMPING] + tex_damping > 0.0) {
 				real_t v = p.velocity.length();
 				real_t damp = tex_damping * Math::lerp(parameters_min[PARAM_DAMPING], parameters_max[PARAM_DAMPING], rand_from_seed(_seed));
-				v -= damp * static_cast<real_t>(local_delta);
+				v = static_cast<real_t>(v - damp * local_delta);
 				if (v < 0.0) {
 					p.velocity = Vector2();
 				} else {
@@ -1104,7 +1104,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 				}
 			}
 			real_t base_angle = (tex_angle)*Math::lerp(parameters_min[PARAM_ANGLE], parameters_max[PARAM_ANGLE], p.angle_rand);
-			base_angle += p.custom[1] * static_cast<real_t>(lifetime) * tex_angular_velocity * Math::lerp(parameters_min[PARAM_ANGULAR_VELOCITY], parameters_max[PARAM_ANGULAR_VELOCITY], rand_from_seed(_seed));
+			base_angle = static_cast<real_t>(base_angle + p.custom[1] * lifetime * tex_angular_velocity * Math::lerp(parameters_min[PARAM_ANGULAR_VELOCITY], parameters_max[PARAM_ANGULAR_VELOCITY], rand_from_seed(_seed)));
 			p.rotation = Math::deg_to_rad(base_angle); //angle
 			p.custom[2] = tex_anim_offset * Math::lerp(parameters_min[PARAM_ANIM_OFFSET], parameters_max[PARAM_ANIM_OFFSET], p.anim_offset_rand) + tv * tex_anim_speed * Math::lerp(parameters_min[PARAM_ANIM_SPEED], parameters_max[PARAM_ANIM_SPEED], rand_from_seed(_seed));
 		}
@@ -1136,7 +1136,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			tex_hue_variation = curve_parameters[PARAM_HUE_VARIATION]->sample(tv);
 		}
 
-		real_t hue_rot_angle = (tex_hue_variation)*real_t(Math::TAU) * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand);
+		real_t hue_rot_angle = static_cast<real_t>((tex_hue_variation)*Math::TAU * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand));
 		real_t hue_rot_c = Math::cos(hue_rot_angle);
 		real_t hue_rot_s = Math::sin(hue_rot_angle);
 

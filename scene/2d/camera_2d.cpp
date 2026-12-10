@@ -132,27 +132,27 @@ Transform2D Camera2D::get_camera_transform() {
 	if (!first) {
 		if (anchor_mode == ANCHOR_MODE_DRAG_CENTER) {
 			if (drag_horizontal_enabled && !is_part_of_edited_scene() && !drag_horizontal_offset_changed) {
-				camera_pos.x = MIN(camera_pos.x, (new_camera_pos.x + screen_size.x * real_t(0.5) * zoom_scale.x * drag_margin[SIDE_LEFT]));
-				camera_pos.x = MAX(camera_pos.x, (new_camera_pos.x - screen_size.x * real_t(0.5) * zoom_scale.x * drag_margin[SIDE_RIGHT]));
+				camera_pos.x = static_cast<real_t>(MIN(camera_pos.x, (new_camera_pos.x + screen_size.x * 0.5 * zoom_scale.x * drag_margin[SIDE_LEFT])));
+				camera_pos.x = static_cast<real_t>(MAX(camera_pos.x, (new_camera_pos.x - screen_size.x * 0.5 * zoom_scale.x * drag_margin[SIDE_RIGHT])));
 			} else {
 				if (drag_horizontal_offset < 0) {
-					camera_pos.x = new_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
+					camera_pos.x = static_cast<real_t>(new_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_RIGHT] * drag_horizontal_offset);
 				} else {
-					camera_pos.x = new_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
+					camera_pos.x = static_cast<real_t>(new_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_LEFT] * drag_horizontal_offset);
 				}
 
 				drag_horizontal_offset_changed = false;
 			}
 
 			if (drag_vertical_enabled && !is_part_of_edited_scene() && !drag_vertical_offset_changed) {
-				camera_pos.y = MIN(camera_pos.y, (new_camera_pos.y + screen_size.y * real_t(0.5) * zoom_scale.y * drag_margin[SIDE_TOP]));
-				camera_pos.y = MAX(camera_pos.y, (new_camera_pos.y - screen_size.y * real_t(0.5) * zoom_scale.y * drag_margin[SIDE_BOTTOM]));
+				camera_pos.y = static_cast<real_t>(MIN(camera_pos.y, (new_camera_pos.y + screen_size.y * 0.5 * zoom_scale.y * drag_margin[SIDE_TOP])));
+				camera_pos.y = static_cast<real_t>(MAX(camera_pos.y, (new_camera_pos.y - screen_size.y * 0.5 * zoom_scale.y * drag_margin[SIDE_BOTTOM])));
 
 			} else {
 				if (drag_vertical_offset < 0) {
-					camera_pos.y = new_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
+					camera_pos.y = static_cast<real_t>(new_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_BOTTOM] * drag_vertical_offset);
 				} else {
-					camera_pos.y = new_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_TOP] * drag_vertical_offset;
+					camera_pos.y = static_cast<real_t>(new_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_TOP] * drag_vertical_offset);
 				}
 
 				drag_vertical_offset_changed = false;
@@ -216,7 +216,7 @@ Transform2D Camera2D::get_camera_transform() {
 
 	if (!ignore_rotation) {
 		if (rotation_smoothing_enabled && !is_part_of_edited_scene()) {
-			real_t step = rotation_smoothing_speed * static_cast<real_t>(process_callback == CAMERA2D_PROCESS_PHYSICS ? get_physics_process_delta_time() : get_process_delta_time());
+			real_t step = static_cast<real_t>(rotation_smoothing_speed * (process_callback == CAMERA2D_PROCESS_PHYSICS ? get_physics_process_delta_time() : get_process_delta_time()));
 			camera_angle = Math::lerp_angle(camera_angle, get_global_rotation(), step);
 		} else {
 			camera_angle = get_global_rotation();
@@ -683,14 +683,14 @@ void Camera2D::align() {
 	Point2 current_camera_pos = get_global_position();
 	if (anchor_mode == ANCHOR_MODE_DRAG_CENTER) {
 		if (drag_horizontal_offset < 0) {
-			camera_pos.x = current_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
+			camera_pos.x = static_cast<real_t>(current_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_RIGHT] * drag_horizontal_offset);
 		} else {
-			camera_pos.x = current_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
+			camera_pos.x = static_cast<real_t>(current_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_LEFT] * drag_horizontal_offset);
 		}
 		if (drag_vertical_offset < 0) {
-			camera_pos.y = current_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_TOP] * drag_vertical_offset;
+			camera_pos.y = static_cast<real_t>(current_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_TOP] * drag_vertical_offset);
 		} else {
-			camera_pos.y = current_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
+			camera_pos.y = static_cast<real_t>(current_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_BOTTOM] * drag_vertical_offset);
 		}
 	} else if (anchor_mode == ANCHOR_MODE_FIXED_TOP_LEFT) {
 		camera_pos = current_camera_pos;

@@ -618,8 +618,8 @@ void NavigationRegion2D::_update_debug_edge_connections_mesh() {
 
 			// Draw a circle to illustrate the margins.
 			real_t angle = a.angle_to_point(b);
-			draw_arc(a, radius, angle + real_t(Math::PI) / real_t(2.0), angle - real_t(Math::PI) / real_t(2.0) + real_t(Math::TAU), 10, debug_edge_connection_color);
-			draw_arc(b, radius, angle - real_t(Math::PI) / real_t(2.0), angle + real_t(Math::PI) / real_t(2.0), 10, debug_edge_connection_color);
+			draw_arc(a, radius, static_cast<real_t>(angle + Math::PI / 2.0), static_cast<real_t>(angle - Math::PI / 2.0 + Math::TAU), 10, debug_edge_connection_color);
+			draw_arc(b, radius, static_cast<real_t>(angle - Math::PI / 2.0), static_cast<real_t>(angle + Math::PI / 2.0), 10, debug_edge_connection_color);
 		}
 	}
 }

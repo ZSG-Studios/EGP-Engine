@@ -613,7 +613,7 @@ bool CanvasItemManipulator::_gui_input_resize(const Ref<InputEvent> &p_event) {
 			bool symmetric = m->is_alt_pressed();
 
 			Rect2 local_rect = ci->_edit_get_rect();
-			real_t aspect = local_rect.has_area() ? (local_rect.get_size().y / local_rect.get_size().x) : (local_rect.get_size().y + real_t(1.0)) / (local_rect.get_size().x + real_t(1.0));
+			real_t aspect = local_rect.has_area() ? (local_rect.get_size().y / local_rect.get_size().x) : static_cast<real_t>((local_rect.get_size().y + 1.0) / (local_rect.get_size().x + 1.0));
 			Point2 current_begin = local_rect.get_position();
 			Point2 current_end = local_rect.get_position() + local_rect.get_size();
 			Point2 max_begin = (symmetric) ? (current_begin + current_end - ci->_edit_get_minimum_size()) / 2.0 : current_end - ci->_edit_get_minimum_size();
@@ -974,12 +974,12 @@ bool CanvasItemManipulator::_gui_input_move(const Ref<InputEvent> &p_event) {
 				dir += Vector2(1, 0);
 			}
 			if (k->is_shift_pressed()) {
-				dir *= grid_step * Math::pow(real_t(2.0), static_cast<real_t>(grid_step_multiplier));
+				dir *= grid_step * static_cast<real_t>(Math::pow(2.0, grid_step_multiplier));
 			}
 
 			drag_to += dir;
 			if (k->is_shift_pressed()) {
-				drag_to = drag_to.snapped(grid_step * Math::pow(real_t(2.0), static_cast<real_t>(grid_step_multiplier)));
+				drag_to = drag_to.snapped(grid_step * static_cast<real_t>(Math::pow(2.0, grid_step_multiplier)));
 			}
 
 			Point2 previous_pos;

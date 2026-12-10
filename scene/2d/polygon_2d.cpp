@@ -197,8 +197,8 @@ void Polygon2D::_notification(int p_what) {
 					Vector2(bounds.position + Vector2(bounds.size.x, 0)),
 					Vector2(bounds.position),
 					Vector2(bounds.position + Vector2(0, bounds.size.y)),
-					Vector2(points[highest_idx].x - real_t(CMP_EPSILON), points[highest_idx].y + invert_border),
-					Vector2(points[highest_idx].x - real_t(CMP_EPSILON), points[highest_idx].y),
+					Vector2(static_cast<real_t>(points[highest_idx].x - CMP_EPSILON), points[highest_idx].y + invert_border),
+					Vector2(static_cast<real_t>(points[highest_idx].x - CMP_EPSILON), points[highest_idx].y),
 				};
 
 				if (sum > 0) {

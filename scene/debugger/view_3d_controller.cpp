@@ -273,11 +273,11 @@ bool View3DController::gui_input(const Ref<InputEvent> &p_event, const Rect2 &p_
 	float old_fov_scale = cursor.fov_scale;
 
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_DECREASE, inputs)) {
-		cursor.fov_scale = CLAMP(cursor.fov_scale - real_t(0.05), CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
+		cursor.fov_scale = static_cast<real_t>(CLAMP(cursor.fov_scale - 0.05, CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE));
 		pressed = true;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_INCREASE, inputs)) {
-		cursor.fov_scale = CLAMP(cursor.fov_scale + real_t(0.05), CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE);
+		cursor.fov_scale = static_cast<real_t>(CLAMP(cursor.fov_scale + 0.05, CAMERA_MIN_FOV_SCALE, CAMERA_MAX_FOV_SCALE));
 		pressed = true;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FOV_RESET, inputs)) {
@@ -341,7 +341,7 @@ void View3DController::cursor_orbit(const Ref<InputEventWithModifiers> &p_event,
 
 	bool snap_modifier_configured = !DebuggerHelpers::is_shortcut_empty(SHORTCUT_ORBIT_SNAP_MOD_1, inputs) || !DebuggerHelpers::is_shortcut_empty(SHORTCUT_ORBIT_SNAP_MOD_2, inputs);
 	if (snap_modifier_configured && DebuggerHelpers::is_shortcut_pressed(SHORTCUT_ORBIT_SNAP_MOD_1, inputs, true) && DebuggerHelpers::is_shortcut_pressed(SHORTCUT_ORBIT_SNAP_MOD_2, inputs, true)) {
-		const float snap_angle = Math::deg_to_rad(45.0f);
+		const float snap_angle = static_cast<float>(Math::deg_to_rad(45.0));
 		const float snap_threshold = Math::deg_to_rad(angle_snap_threshold);
 
 		float x_rot_snapped = static_cast<float>(Math::snapped(cursor.unsnapped_x_rot, snap_angle));
@@ -563,7 +563,7 @@ void View3DController::update_freelook(const float p_delta) {
 		speed *= 3.0;
 	}
 	if (DebuggerHelpers::is_shortcut_pressed(SHORTCUT_FREELOOK_SLOW_MOD, inputs)) {
-		speed *= real_t(0.333333);
+		speed = static_cast<real_t>(speed * 0.333333);
 	}
 
 	const Vector3 motion = direction * speed * p_delta;

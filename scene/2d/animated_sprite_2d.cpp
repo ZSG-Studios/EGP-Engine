@@ -242,7 +242,7 @@ void AnimatedSprite2D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN((1.0 - frame_progress) / abs_speed, remaining);
-					frame_progress += static_cast<real_t>(to_process * abs_speed);
+					frame_progress = static_cast<real_t>(frame_progress + to_process * abs_speed);
 					remaining -= to_process;
 				} else {
 					// Backwards.
@@ -273,7 +273,7 @@ void AnimatedSprite2D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN(frame_progress / abs_speed, remaining);
-					frame_progress -= static_cast<real_t>(to_process * abs_speed);
+					frame_progress = static_cast<real_t>(frame_progress - to_process * abs_speed);
 					remaining -= to_process;
 				}
 
