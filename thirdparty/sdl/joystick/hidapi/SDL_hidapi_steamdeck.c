@@ -307,16 +307,16 @@ static bool HIDAPI_DriverSteamDeck_IsEnabled(void)
 }
 
 static bool HIDAPI_DriverSteamDeck_IsSupportedDevice(
-    SDL_HIDAPI_Device *,
-    const char *,
-    SDL_GamepadType,
+    [[maybe_unused]] SDL_HIDAPI_Device *device,
+    [[maybe_unused]] const char *name,
+    [[maybe_unused]] SDL_GamepadType type,
     Uint16 vendor_id,
     Uint16 product_id,
-    Uint16,
-    int,
-    int,
-    int,
-    int)
+    [[maybe_unused]] Uint16 version,
+    [[maybe_unused]] int interface_number,
+    [[maybe_unused]] int interface_class,
+    [[maybe_unused]] int interface_subclass,
+    [[maybe_unused]] int interface_protocol)
 {
     return SDL_IsJoystickSteamDeck(vendor_id, product_id);
 }
@@ -352,12 +352,12 @@ static bool HIDAPI_DriverSteamDeck_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverSteamDeck_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverSteamDeck_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverSteamDeck_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverSteamDeck_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -425,7 +425,7 @@ static bool HIDAPI_DriverSteamDeck_OpenJoystick(SDL_HIDAPI_Device *device, SDL_J
     return true;
 }
 
-static bool HIDAPI_DriverSteamDeck_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
+static bool HIDAPI_DriverSteamDeck_RumbleJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
 {
     int rc;
     Uint8 buffer[HID_FEATURE_REPORT_BYTES + 1] = { 0 };
@@ -445,38 +445,38 @@ static bool HIDAPI_DriverSteamDeck_RumbleJoystick(SDL_HIDAPI_Device *device, SDL
     return true;
 }
 
-static bool HIDAPI_DriverSteamDeck_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverSteamDeck_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverSteamDeck_GetJoystickCapabilities(SDL_HIDAPI_Device *, SDL_Joystick *)
+static Uint32 HIDAPI_DriverSteamDeck_GetJoystickCapabilities([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     return SDL_JOYSTICK_CAP_RUMBLE;
 }
 
-static bool HIDAPI_DriverSteamDeck_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverSteamDeck_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteamDeck_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
+static bool HIDAPI_DriverSteamDeck_SendJoystickEffect([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] const void *data, [[maybe_unused]] int size)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteamDeck_SetSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
+static bool HIDAPI_DriverSteamDeck_SetSensorsEnabled([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     // On steam deck, sensors are enabled by default. Nothing to do here.
     return true;
 }
 
-static void HIDAPI_DriverSteamDeck_CloseJoystick(SDL_HIDAPI_Device *, SDL_Joystick *)
+static void HIDAPI_DriverSteamDeck_CloseJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     // Lizard mode id automatically re-enabled by watchdog. Nothing to do here.
 }
 
-static void HIDAPI_DriverSteamDeck_FreeDevice(SDL_HIDAPI_Device *)
+static void HIDAPI_DriverSteamDeck_FreeDevice([[maybe_unused]] SDL_HIDAPI_Device *device)
 {
 }
 

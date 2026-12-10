@@ -472,7 +472,7 @@ static void SDL_PrivateGamepadRemapped(SDL_JoystickID instance_id)
 /*
  * Event filter to fire gamepad events from joystick ones
  */
-static bool SDLCALL SDL_GamepadEventWatcher(void *, SDL_Event *event)
+static bool SDLCALL SDL_GamepadEventWatcher([[maybe_unused]] void *userdata, SDL_Event *event)
 {
     SDL_Gamepad *gamepad;
 
@@ -564,7 +564,7 @@ static void AdjustSensorOrientation(const SDL_Joystick *joystick, const float *s
  * event delivery would lock the event queue and then from within the
  * event watcher function lock the joysticks.
  */
-void SDL_GamepadSensorWatcher(Uint64 timestamp, SDL_SensorID sensor, Uint64 sensor_timestamp, float *data, int)
+void SDL_GamepadSensorWatcher(Uint64 timestamp, SDL_SensorID sensor, Uint64 sensor_timestamp, float *data, [[maybe_unused]] int num_values)
 {
     SDL_Gamepad *gamepad;
 
@@ -1052,7 +1052,7 @@ static inline void SDL_SInputStylesMapExtraction(SDL_SInputStyles_t* styles, cha
 /*
 * Helper function to decode SInput features information packed into version
 */
-static void SDL_CreateMappingStringForSInputGamepad(Uint16, Uint16, Uint8, Uint16 version, Uint8 face_style, char* mapping_string, size_t mapping_string_len)
+static void SDL_CreateMappingStringForSInputGamepad([[maybe_unused]] Uint16 vendor, [[maybe_unused]] Uint16 product, [[maybe_unused]] Uint8 sub_product, Uint16 version, Uint8 face_style, char* mapping_string, size_t mapping_string_len)
 {
     SDL_SInputStyles_t decoded = { 0 };
 
@@ -2258,7 +2258,7 @@ static GamepadMapping_t *SDL_PrivateAddMappingForGUID(SDL_GUID jGUID, const char
 /*
  * Helper function to determine pre-calculated offset to certain joystick mappings
  */
-static GamepadMapping_t *SDL_PrivateGetGamepadMappingForNameAndGUID(const char *, SDL_GUID guid)
+static GamepadMapping_t *SDL_PrivateGetGamepadMappingForNameAndGUID([[maybe_unused]] const char *name, SDL_GUID guid)
 {
     GamepadMapping_t *mapping;
 

@@ -151,7 +151,7 @@ static void UpdateSlotLED(SDL_DriverXbox360_Context *ctx)
     }
 }
 
-static void SDLCALL SDL_PlayerLEDHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_PlayerLEDHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_DriverXbox360_Context *ctx = (SDL_DriverXbox360_Context *)userdata;
     bool player_lights = SDL_GetStringBoolean(hint, true);
@@ -192,12 +192,12 @@ static bool HIDAPI_DriverXbox360_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverXbox360_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverXbox360_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverXbox360_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID, int player_index)
+static void HIDAPI_DriverXbox360_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, int player_index)
 {
     SDL_DriverXbox360_Context *ctx = (SDL_DriverXbox360_Context *)device->context;
 
@@ -235,7 +235,7 @@ static bool HIDAPI_DriverXbox360_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joy
     return true;
 }
 
-static bool HIDAPI_DriverXbox360_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
+static bool HIDAPI_DriverXbox360_RumbleJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
 {
 #ifdef SDL_PLATFORM_MACOS
     if (((SDL_DriverXbox360_Context *)device->context)->controlled_by_360controller) {
@@ -261,12 +261,12 @@ static bool HIDAPI_DriverXbox360_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_J
     return true;
 }
 
-static bool HIDAPI_DriverXbox360_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverXbox360_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverXbox360_GetJoystickCapabilities(SDL_HIDAPI_Device *device, SDL_Joystick *)
+static Uint32 HIDAPI_DriverXbox360_GetJoystickCapabilities(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     SDL_DriverXbox360_Context *ctx = (SDL_DriverXbox360_Context *)device->context;
     Uint32 result = SDL_JOYSTICK_CAP_RUMBLE;
@@ -277,17 +277,17 @@ static Uint32 HIDAPI_DriverXbox360_GetJoystickCapabilities(SDL_HIDAPI_Device *de
     return result;
 }
 
-static bool HIDAPI_DriverXbox360_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverXbox360_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverXbox360_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
+static bool HIDAPI_DriverXbox360_SendJoystickEffect([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] const void *data, [[maybe_unused]] int size)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverXbox360_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
+static bool HIDAPI_DriverXbox360_SetJoystickSensorsEnabled([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     return SDL_Unsupported();
 }
@@ -393,7 +393,7 @@ static bool HIDAPI_DriverXbox360_UpdateDevice(SDL_HIDAPI_Device *device)
     return (size >= 0);
 }
 
-static void HIDAPI_DriverXbox360_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *)
+static void HIDAPI_DriverXbox360_CloseJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     SDL_DriverXbox360_Context *ctx = (SDL_DriverXbox360_Context *)device->context;
 
@@ -403,7 +403,7 @@ static void HIDAPI_DriverXbox360_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Jo
     ctx->joystick = NULL;
 }
 
-static void HIDAPI_DriverXbox360_FreeDevice(SDL_HIDAPI_Device *)
+static void HIDAPI_DriverXbox360_FreeDevice([[maybe_unused]] SDL_HIDAPI_Device *device)
 {
 }
 

@@ -574,7 +574,7 @@ static void SDL_SetSystemTimerResolutionMS([[maybe_unused]] int period)
 #endif // HAVE_TIME_BEGIN_PERIOD
 }
 
-static void SDLCALL SDL_TimerResolutionChanged(void *, const char *, const char *oldValue, const char *hint)
+static void SDLCALL SDL_TimerResolutionChanged([[maybe_unused]] void *userdata, [[maybe_unused]] const char *name, const char *oldValue, const char *hint)
 {
     int period;
 

@@ -258,15 +258,15 @@ static bool HIDAPI_DriverLg4ff_SwitchMode(SDL_HIDAPI_Device *device, Uint16 targ
 
 static bool HIDAPI_DriverLg4ff_IsSupportedDevice(
     SDL_HIDAPI_Device *device,
-    const char *,
-    SDL_GamepadType,
+    [[maybe_unused]] const char *name,
+    [[maybe_unused]] SDL_GamepadType type,
     Uint16 vendor_id,
     Uint16 product_id,
     Uint16 version,
-    int,
-    int,
-    int,
-    int)
+    [[maybe_unused]] int interface_number,
+    [[maybe_unused]] int interface_class,
+    [[maybe_unused]] int interface_subclass,
+    [[maybe_unused]] int interface_protocol)
 {
     int i;
     if (vendor_id != USB_VENDOR_ID_LOGITECH) {
@@ -518,12 +518,12 @@ static bool HIDAPI_DriverLg4ff_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverLg4ff_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverLg4ff_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverLg4ff_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverLg4ff_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -872,17 +872,17 @@ static bool HIDAPI_DriverLg4ff_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joyst
     return true;
 }
 
-static bool HIDAPI_DriverLg4ff_RumbleJoystick(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverLg4ff_RumbleJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 low_frequency_rumble, [[maybe_unused]] Uint16 high_frequency_rumble)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverLg4ff_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverLg4ff_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverLg4ff_GetJoystickCapabilities(SDL_HIDAPI_Device *device, SDL_Joystick *)
+static Uint32 HIDAPI_DriverLg4ff_GetJoystickCapabilities(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     switch(device->product_id) {
         case USB_DEVICE_ID_LOGITECH_G29_WHEEL:
@@ -939,7 +939,7 @@ static bool HIDAPI_DriverLg4ff_SendLedCommand(SDL_HIDAPI_Device *device, Uint8 s
     return SDL_hid_write(device->dev, cmd, sizeof(cmd)) == sizeof(cmd);
 }
 
-static bool HIDAPI_DriverLg4ff_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint8 red, Uint8 green, Uint8 blue)
+static bool HIDAPI_DriverLg4ff_SetJoystickLED(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
 {
     int max_led = red;
 
@@ -959,13 +959,13 @@ static bool HIDAPI_DriverLg4ff_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Joy
     return HIDAPI_DriverLg4ff_SendLedCommand(device, (Uint8)((5 * max_led) / 255));
 }
 
-static bool HIDAPI_DriverLg4ff_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *, const void *data, int size)
+static bool HIDAPI_DriverLg4ff_SendJoystickEffect(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, const void *data, int size)
 {
     // allow programs to send raw commands
     return SDL_hid_write(device->dev, data, size) == size;
 }
 
-static bool HIDAPI_DriverLg4ff_SetSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
+static bool HIDAPI_DriverLg4ff_SetSensorsEnabled([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     // On steam deck, sensors are enabled by default. Nothing to do here.
     return SDL_Unsupported();
@@ -977,7 +977,7 @@ static void HIDAPI_DriverLg4ff_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joys
     HIDAPI_DriverLg4ff_SetJoystickLED(device, joystick, 0, 0, 0);
 }
 
-static void HIDAPI_DriverLg4ff_FreeDevice(SDL_HIDAPI_Device *)
+static void HIDAPI_DriverLg4ff_FreeDevice([[maybe_unused]] SDL_HIDAPI_Device *device)
 {
     // device context is freed in SDL_hidapijoystick.c
 }

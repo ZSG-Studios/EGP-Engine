@@ -288,7 +288,7 @@ Uint32 SDL_StepBackUTF8(const char *start, const char **pstr)
 }
 
 #if (SDL_SIZEOF_WCHAR_T == 2)
-static Uint32 StepUTF16(const Uint16 **_str, const size_t)
+static Uint32 StepUTF16(const Uint16 **_str, [[maybe_unused]] const size_t slen)
 {
     const Uint16 *str = *_str;
     Uint32 cp = (Uint32) *(str++);

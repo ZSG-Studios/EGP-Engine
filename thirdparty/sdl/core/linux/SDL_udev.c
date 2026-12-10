@@ -397,7 +397,7 @@ bool SDL_UDEV_LoadLibrary(void)
     return result;
 }
 
-static void get_caps(struct udev_device *, struct udev_device *pdev, const char *attr, unsigned long *bitmask, size_t bitmask_len)
+static void get_caps([[maybe_unused]] struct udev_device *dev, struct udev_device *pdev, const char *attr, unsigned long *bitmask, size_t bitmask_len)
 {
     const char *value;
     char text[4096];

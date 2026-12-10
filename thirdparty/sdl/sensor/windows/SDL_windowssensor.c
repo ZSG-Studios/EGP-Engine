@@ -74,17 +74,17 @@ static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_QueryInterface(ISensor
     return E_NOINTERFACE;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_AddRef(ISensorManagerEvents *)
+static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_AddRef([[maybe_unused]] ISensorManagerEvents *This)
 {
     return 1;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_Release(ISensorManagerEvents *)
+static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_Release([[maybe_unused]] ISensorManagerEvents *This)
 {
     return 1;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_OnSensorEnter(ISensorManagerEvents *, ISensor *pSensor, SensorState)
+static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_OnSensorEnter([[maybe_unused]] ISensorManagerEvents *This, ISensor *pSensor, [[maybe_unused]] SensorState state)
 {
     ConnectSensor(pSensor);
     return S_OK;
@@ -114,12 +114,12 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_QueryInterface(ISensorEvents 
     return E_NOINTERFACE;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_AddRef(ISensorEvents *)
+static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_AddRef([[maybe_unused]] ISensorEvents *This)
 {
     return 1;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_Release(ISensorEvents *)
+static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_Release([[maybe_unused]] ISensorEvents *This)
 {
     return 1;
 }
@@ -140,7 +140,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged(ISensorEvents 
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated(ISensorEvents *, ISensor *pSensor, ISensorDataReport *pNewData)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated([[maybe_unused]] ISensorEvents *This, ISensor *pSensor, ISensorDataReport *pNewData)
 {
     int i;
     Uint64 timestamp = SDL_GetTicksNS();
@@ -227,7 +227,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent(ISensorEvents *, [[ma
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnLeave(ISensorEvents *, REFSENSOR_ID ID)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnLeave([[maybe_unused]] ISensorEvents *This, REFSENSOR_ID ID)
 {
     int i;
 
@@ -419,7 +419,7 @@ static SDL_SensorType SDL_WINDOWS_SensorGetDeviceType(int device_index)
     return SDL_sensors[device_index].type;
 }
 
-static int SDL_WINDOWS_SensorGetDeviceNonPortableType(int)
+static int SDL_WINDOWS_SensorGetDeviceNonPortableType([[maybe_unused]] int device_index)
 {
     return -1;
 }
@@ -435,7 +435,7 @@ static bool SDL_WINDOWS_SensorOpen(SDL_Sensor *sensor, int device_index)
     return true;
 }
 
-static void SDL_WINDOWS_SensorUpdate(SDL_Sensor *)
+static void SDL_WINDOWS_SensorUpdate([[maybe_unused]] SDL_Sensor *sensor)
 {
 }
 

@@ -129,12 +129,12 @@ static bool HIDAPI_DriverShield_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_JoystickConnected(device, NULL);
 }
 
-static int HIDAPI_DriverShield_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverShield_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverShield_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverShield_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -230,7 +230,7 @@ static bool HIDAPI_DriverShield_SendNextRumble(SDL_HIDAPI_Device *device)
     return HIDAPI_DriverShield_SendCommand(device, CMD_RUMBLE, rumble_data, sizeof(rumble_data));
 }
 
-static bool HIDAPI_DriverShield_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
+static bool HIDAPI_DriverShield_RumbleJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
 {
     if (device->product_id == USB_PRODUCT_NVIDIA_SHIELD_CONTROLLER_V103) {
         Uint8 rumble_packet[] = { 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
@@ -260,22 +260,22 @@ static bool HIDAPI_DriverShield_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Jo
     }
 }
 
-static bool HIDAPI_DriverShield_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverShield_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverShield_GetJoystickCapabilities(SDL_HIDAPI_Device *, SDL_Joystick *)
+static Uint32 HIDAPI_DriverShield_GetJoystickCapabilities([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     return SDL_JOYSTICK_CAP_RUMBLE;
 }
 
-static bool HIDAPI_DriverShield_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverShield_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverShield_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *, const void *data, int size)
+static bool HIDAPI_DriverShield_SendJoystickEffect(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, const void *data, int size)
 {
     const Uint8 *data_bytes = (const Uint8 *)data;
 
@@ -290,7 +290,7 @@ static bool HIDAPI_DriverShield_SendJoystickEffect(SDL_HIDAPI_Device *device, SD
     }
 }
 
-static bool HIDAPI_DriverShield_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
+static bool HIDAPI_DriverShield_SetJoystickSensorsEnabled([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     return SDL_Unsupported();
 }
@@ -377,7 +377,7 @@ static void HIDAPI_DriverShield_HandleStatePacketV103(SDL_Joystick *joystick, SD
 #undef clamp
 #define clamp(val, min, max) (((val) > (max)) ? (max) : (((val) < (min)) ? (min) : (val)))
 
-static void HIDAPI_DriverShield_HandleTouchPacketV103(SDL_Joystick *joystick, SDL_DriverShield_Context *, const Uint8 *data, int)
+static void HIDAPI_DriverShield_HandleTouchPacketV103(SDL_Joystick *joystick, [[maybe_unused]] SDL_DriverShield_Context *ctx, const Uint8 *data, [[maybe_unused]] int size)
 {
     bool touchpad_down;
     float touchpad_x, touchpad_y;
@@ -563,11 +563,11 @@ static bool HIDAPI_DriverShield_UpdateDevice(SDL_HIDAPI_Device *device)
     return (size >= 0);
 }
 
-static void HIDAPI_DriverShield_CloseJoystick(SDL_HIDAPI_Device *, SDL_Joystick *)
+static void HIDAPI_DriverShield_CloseJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
 }
 
-static void HIDAPI_DriverShield_FreeDevice(SDL_HIDAPI_Device *)
+static void HIDAPI_DriverShield_FreeDevice([[maybe_unused]] SDL_HIDAPI_Device *device)
 {
 }
 

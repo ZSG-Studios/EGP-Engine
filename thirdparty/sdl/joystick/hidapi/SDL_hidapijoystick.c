@@ -563,7 +563,7 @@ static void SDL_HIDAPI_UpdateDrivers(void)
     } while (removed);
 }
 
-static void SDLCALL SDL_HIDAPIDriverHintChanged(void *, const char *name, const char *, const char *hint)
+static void SDLCALL SDL_HIDAPIDriverHintChanged([[maybe_unused]] void *userdata, const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     if (SDL_strcmp(name, SDL_HINT_JOYSTICK_HIDAPI_COMBINE_JOY_CONS) == 0) {
         SDL_HIDAPI_combine_joycons = SDL_GetStringBoolean(hint, true);
@@ -633,7 +633,7 @@ static bool HIDAPI_DelJoystickInstanceFromDevice(SDL_HIDAPI_Device *device, SDL_
     return false;
 }
 
-static bool HIDAPI_JoystickInstanceIsUnique(SDL_HIDAPI_Device *device, SDL_JoystickID)
+static bool HIDAPI_JoystickInstanceIsUnique(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID joystickID)
 {
     if (device->parent && device->num_joysticks == 1 && device->parent->num_joysticks == 1 &&
         device->joysticks[0] == device->parent->joysticks[0]) {
@@ -1699,7 +1699,7 @@ static bool HIDAPI_JoystickSetSensorsEnabled(SDL_Joystick *joystick, bool enable
     return result;
 }
 
-static void HIDAPI_JoystickUpdate(SDL_Joystick *)
+static void HIDAPI_JoystickUpdate([[maybe_unused]] SDL_Joystick *joystick)
 {
     // This is handled in SDL_HIDAPI_UpdateDevices()
 }
@@ -1777,7 +1777,7 @@ static void HIDAPI_JoystickQuit(void)
     initialized = false;
 }
 
-static bool HIDAPI_JoystickGetGamepadMapping(int, SDL_GamepadMapping *)
+static bool HIDAPI_JoystickGetGamepadMapping([[maybe_unused]] int device_index, [[maybe_unused]] SDL_GamepadMapping *out)
 {
     return false;
 }

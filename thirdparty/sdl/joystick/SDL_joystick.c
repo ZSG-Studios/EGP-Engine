@@ -819,7 +819,7 @@ static bool SDL_SetJoystickIDForPlayerIndex(int player_index, SDL_JoystickID ins
     return true;
 }
 
-static void SDLCALL SDL_JoystickAllowBackgroundEventsChanged(void *, const char *, const char *, const char *hint)
+static void SDLCALL SDL_JoystickAllowBackgroundEventsChanged([[maybe_unused]] void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     if (SDL_GetStringBoolean(hint, false)) {
         SDL_joystick_allows_background_events = true;
@@ -3942,7 +3942,7 @@ void SDL_LoadVIDPIDListFromHints(SDL_vidpid_list *list, const char *included_lis
     SDL_LoadVIDPIDListFromHint(excluded_list, &list->num_excluded_entries, &list->max_excluded_entries, &list->excluded_entries);
 }
 
-static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_vidpid_list *list = (SDL_vidpid_list *)userdata;
     const char *included_list = hint;
@@ -3958,7 +3958,7 @@ static void SDLCALL SDL_VIDPIDIncludedHintChanged(void *userdata, const char *, 
     SDL_LoadVIDPIDListFromHints(list, included_list, excluded_list);
 }
 
-static void SDLCALL SDL_VIDPIDExcludedHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_VIDPIDExcludedHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_vidpid_list *list = (SDL_vidpid_list *)userdata;
     const char *included_list = NULL;

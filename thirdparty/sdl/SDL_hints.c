@@ -73,7 +73,7 @@ static SDL_PropertiesID GetHintProperties(bool create)
     return props;
 }
 
-static void SDLCALL CleanupHintProperty(void *, void *value)
+static void SDLCALL CleanupHintProperty([[maybe_unused]] void *userdata, void *value)
 {
     SDL_Hint *hint = (SDL_Hint *) value;
     SDL_free(hint->value);
@@ -212,7 +212,7 @@ bool SDL_ResetHint(const char *name)
     return result;
 }
 
-static void SDLCALL ResetHintsCallback(void *, SDL_PropertiesID hints, const char *name)
+static void SDLCALL ResetHintsCallback([[maybe_unused]] void *userdata, SDL_PropertiesID hints, const char *name)
 {
     SDL_Hint *hint = (SDL_Hint *)SDL_GetPointerProperty(hints, name, NULL);
     if (!hint) {

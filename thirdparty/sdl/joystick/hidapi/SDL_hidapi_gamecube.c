@@ -98,7 +98,7 @@ static void ResetAxisRange(SDL_DriverGameCube_Context *ctx, int joystick_index)
     ctx->min_axis[joystick_index * SDL_GAMEPAD_AXIS_COUNT + SDL_GAMEPAD_AXIS_RIGHT_TRIGGER] = 40;
 }
 
-static void SDLCALL SDL_JoystickGameCubeRumbleBrakeHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_JoystickGameCubeRumbleBrakeHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     if (hint) {
         SDL_DriverGameCube_Context *ctx = (SDL_DriverGameCube_Context *)userdata;
@@ -288,7 +288,7 @@ static int HIDAPI_DriverGameCube_GetDevicePlayerIndex(SDL_HIDAPI_Device *device,
     return -1;
 }
 
-static void HIDAPI_DriverGameCube_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverGameCube_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -578,7 +578,7 @@ static bool HIDAPI_DriverGameCube_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_
     return SDL_SetError("Couldn't find joystick");
 }
 
-static bool HIDAPI_DriverGameCube_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverGameCube_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
@@ -613,22 +613,22 @@ static Uint32 HIDAPI_DriverGameCube_GetJoystickCapabilities(SDL_HIDAPI_Device *d
     return result;
 }
 
-static bool HIDAPI_DriverGameCube_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverGameCube_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverGameCube_SendJoystickEffect(SDL_HIDAPI_Device *, SDL_Joystick *, const void *, int)
+static bool HIDAPI_DriverGameCube_SendJoystickEffect([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] const void *data, [[maybe_unused]] int size)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverGameCube_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *, SDL_Joystick *, bool)
+static bool HIDAPI_DriverGameCube_SetJoystickSensorsEnabled([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     return SDL_Unsupported();
 }
 
-static void HIDAPI_DriverGameCube_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *)
+static void HIDAPI_DriverGameCube_CloseJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     SDL_DriverGameCube_Context *ctx = (SDL_DriverGameCube_Context *)device->context;
 

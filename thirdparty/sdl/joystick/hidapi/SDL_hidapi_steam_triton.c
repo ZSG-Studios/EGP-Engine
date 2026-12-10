@@ -352,7 +352,7 @@ static void HIDAPI_DriverSteamTriton_HandleState_Timestamp(SDL_HIDAPI_Device *de
     }
 }
 
-static void HIDAPI_DriverSteamTriton_HandleBatteryStatus(SDL_HIDAPI_Device *,
+static void HIDAPI_DriverSteamTriton_HandleBatteryStatus([[maybe_unused]] SDL_HIDAPI_Device *device,
                                                          SDL_Joystick *joystick,
                                                          TritonBatteryStatus_t *pTritonBatteryStatus)
 {
@@ -431,16 +431,16 @@ static bool HIDAPI_DriverSteamTriton_IsEnabled(void)
 }
 
 static bool HIDAPI_DriverSteamTriton_IsSupportedDevice(
-    SDL_HIDAPI_Device *,
-    const char *,
-    SDL_GamepadType,
+    [[maybe_unused]] SDL_HIDAPI_Device *device,
+    [[maybe_unused]] const char *name,
+    [[maybe_unused]] SDL_GamepadType type,
     Uint16 vendor_id,
     Uint16 product_id,
-    Uint16,
+    [[maybe_unused]] Uint16 version,
     int interface_number,
-    int,
-    int,
-    int)
+    [[maybe_unused]] int interface_class,
+    [[maybe_unused]] int interface_subclass,
+    [[maybe_unused]] int interface_protocol)
 {
 
     if (IsProteusDongle(product_id)) {
@@ -475,12 +475,12 @@ static bool HIDAPI_DriverSteamTriton_InitDevice(SDL_HIDAPI_Device *device)
     return HIDAPI_DriverSteamTriton_SetControllerConnected(device, true);
 }
 
-static int HIDAPI_DriverSteamTriton_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverSteamTriton_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverSteamTriton_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverSteamTriton_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -571,7 +571,7 @@ static bool HIDAPI_DriverSteamTriton_UpdateDevice(SDL_HIDAPI_Device *device)
     }
 }
 
-static bool HIDAPI_DriverSteamTriton_OpenJoystick(SDL_HIDAPI_Device *, SDL_Joystick *joystick)
+static bool HIDAPI_DriverSteamTriton_OpenJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
 {
     float update_rate_in_hz = 1000000.0f / TRITON_SENSOR_UPDATE_INTERVAL_US;
 
@@ -591,7 +591,7 @@ static bool HIDAPI_DriverSteamTriton_OpenJoystick(SDL_HIDAPI_Device *, SDL_Joyst
     return true;
 }
 
-static bool HIDAPI_DriverSteamTriton_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
+static bool HIDAPI_DriverSteamTriton_RumbleJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
 {
     SDL_DriverSteamTriton_Context *ctx = (SDL_DriverSteamTriton_Context *)device->context;
     int rc;
@@ -622,22 +622,22 @@ static bool HIDAPI_DriverSteamTriton_RumbleJoystick(SDL_HIDAPI_Device *device, S
     return true;
 }
 
-static bool HIDAPI_DriverSteamTriton_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverSteamTriton_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverSteamTriton_GetJoystickCapabilities(SDL_HIDAPI_Device *, SDL_Joystick *)
+static Uint32 HIDAPI_DriverSteamTriton_GetJoystickCapabilities([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     return SDL_JOYSTICK_CAP_RUMBLE;
 }
 
-static bool HIDAPI_DriverSteamTriton_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverSteamTriton_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteamTriton_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *, const void *data, int size)
+static bool HIDAPI_DriverSteamTriton_SendJoystickEffect(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, const void *data, int size)
 {
     if (size == HID_FEATURE_REPORT_BYTES) {
         int rc = SDL_hid_send_feature_report(device->dev, data, size);
@@ -649,7 +649,7 @@ static bool HIDAPI_DriverSteamTriton_SendJoystickEffect(SDL_HIDAPI_Device *devic
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteamTriton_SetSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *, bool enabled)
+static bool HIDAPI_DriverSteamTriton_SetSensorsEnabled(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, bool enabled)
 {
     SDL_DriverSteamTriton_Context *ctx = (SDL_DriverSteamTriton_Context *)device->context;
     int rc;
@@ -675,12 +675,12 @@ static bool HIDAPI_DriverSteamTriton_SetSensorsEnabled(SDL_HIDAPI_Device *device
     return true;
 }
 
-static void HIDAPI_DriverSteamTriton_CloseJoystick(SDL_HIDAPI_Device *, SDL_Joystick *)
+static void HIDAPI_DriverSteamTriton_CloseJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     // Lizard mode id automatically re-enabled by watchdog. Nothing to do here.
 }
 
-static void HIDAPI_DriverSteamTriton_FreeDevice(SDL_HIDAPI_Device *)
+static void HIDAPI_DriverSteamTriton_FreeDevice([[maybe_unused]] SDL_HIDAPI_Device *device)
 {
 }
 

@@ -963,12 +963,12 @@ static void SDL_HIDAPI_HapticDriverLg4ff_Close(SDL_HIDAPI_HapticDevice *device)
     SDL_DestroyMutex(ctx->mutex);
 }
 
-static int SDL_HIDAPI_HapticDriverLg4ff_NumEffects(SDL_HIDAPI_HapticDevice *)
+static int SDL_HIDAPI_HapticDriverLg4ff_NumEffects([[maybe_unused]] SDL_HIDAPI_HapticDevice *device)
 {
     return LG4FF_MAX_EFFECTS;
 }
 
-static Uint32 SDL_HIDAPI_HapticDriverLg4ff_GetFeatures(SDL_HIDAPI_HapticDevice *)
+static Uint32 SDL_HIDAPI_HapticDriverLg4ff_GetFeatures([[maybe_unused]] SDL_HIDAPI_HapticDevice *device)
 {
     return SDL_HAPTIC_CONSTANT |
         SDL_HAPTIC_SPRING |
@@ -990,7 +990,7 @@ static bool SDL_HIDAPI_HapticDriverLg4ff_EffectSupported(SDL_HIDAPI_HapticDevice
     return (features & effect->type)? true : false;
 }
 
-static int SDL_HIDAPI_HapticDriverLg4ff_NumAxes(SDL_HIDAPI_HapticDevice *)
+static int SDL_HIDAPI_HapticDriverLg4ff_NumAxes([[maybe_unused]] SDL_HIDAPI_HapticDevice *device)
 {
     return 1;
 }
@@ -1229,12 +1229,12 @@ static bool SDL_HIDAPI_HapticDriverLg4ff_SetAutocenter(SDL_HIDAPI_HapticDevice *
     return true;
 }
 
-static bool SDL_HIDAPI_HapticDriverLg4ff_Pause(SDL_HIDAPI_HapticDevice *)
+static bool SDL_HIDAPI_HapticDriverLg4ff_Pause([[maybe_unused]] SDL_HIDAPI_HapticDevice *device)
 {
     return SDL_Unsupported();
 }
 
-static bool SDL_HIDAPI_HapticDriverLg4ff_Resume(SDL_HIDAPI_HapticDevice *)
+static bool SDL_HIDAPI_HapticDriverLg4ff_Resume([[maybe_unused]] SDL_HIDAPI_HapticDevice *device)
 {
     return SDL_Unsupported();
 }

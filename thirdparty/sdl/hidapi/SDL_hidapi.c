@@ -1126,12 +1126,12 @@ static int SDL_hidapi_refcount = 0;
 static bool SDL_hidapi_only_controllers;
 static char *SDL_hidapi_ignored_devices = NULL;
 
-static void SDLCALL OnlyControllersChanged(void *, const char *, const char *, const char *hint)
+static void SDLCALL OnlyControllersChanged([[maybe_unused]] void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_hidapi_only_controllers = SDL_GetStringBoolean(hint, true);
 }
 
-static void SDLCALL IgnoredDevicesChanged(void *, const char *, const char *, const char *hint)
+static void SDLCALL IgnoredDevicesChanged([[maybe_unused]] void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_free(SDL_hidapi_ignored_devices);
     if (hint && *hint) {

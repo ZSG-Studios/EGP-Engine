@@ -42,7 +42,7 @@ static LPDIRECTINPUT8 dinput = NULL;
 /*
  * Like SDL_SetError but for DX error codes.
  */
-static bool DI_SetError(const char *str, HRESULT)
+static bool DI_SetError(const char *str, [[maybe_unused]] HRESULT err)
 {
     return SDL_SetError("Haptic error %s", str);
 }
@@ -1089,7 +1089,7 @@ err_update:
     return false;
 }
 
-bool SDL_DINPUT_HapticRunEffect(SDL_Haptic *, struct haptic_effect *effect, Uint32 iterations)
+bool SDL_DINPUT_HapticRunEffect([[maybe_unused]] SDL_Haptic *haptic, struct haptic_effect *effect, Uint32 iterations)
 {
     HRESULT ret;
     DWORD iter;
@@ -1109,7 +1109,7 @@ bool SDL_DINPUT_HapticRunEffect(SDL_Haptic *, struct haptic_effect *effect, Uint
     return true;
 }
 
-bool SDL_DINPUT_HapticStopEffect(SDL_Haptic *, struct haptic_effect *effect)
+bool SDL_DINPUT_HapticStopEffect([[maybe_unused]] SDL_Haptic *haptic, struct haptic_effect *effect)
 {
     HRESULT ret;
 
@@ -1120,7 +1120,7 @@ bool SDL_DINPUT_HapticStopEffect(SDL_Haptic *, struct haptic_effect *effect)
     return true;
 }
 
-void SDL_DINPUT_HapticDestroyEffect(SDL_Haptic *, struct haptic_effect *effect)
+void SDL_DINPUT_HapticDestroyEffect([[maybe_unused]] SDL_Haptic *haptic, struct haptic_effect *effect)
 {
     HRESULT ret;
 
@@ -1131,7 +1131,7 @@ void SDL_DINPUT_HapticDestroyEffect(SDL_Haptic *, struct haptic_effect *effect)
     SDL_SYS_HapticFreeDIEFFECT(&effect->hweffect->effect, effect->effect.type);
 }
 
-int SDL_DINPUT_HapticGetEffectStatus(SDL_Haptic *, struct haptic_effect *effect)
+int SDL_DINPUT_HapticGetEffectStatus([[maybe_unused]] SDL_Haptic *haptic, struct haptic_effect *effect)
 {
     HRESULT ret;
     DWORD status;

@@ -574,7 +574,7 @@ err:
 #undef CHECK
 }
 
-bool SDL_DINPUT_JoystickPresent(Uint16 vendor_id, Uint16 product_id, Uint16)
+bool SDL_DINPUT_JoystickPresent(Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version_number)
 {
     Joystick_PresentData data;
 

@@ -124,7 +124,7 @@ static int SDL_android_priority[] = {
 SDL_COMPILE_TIME_ASSERT(android_priority, SDL_arraysize(SDL_android_priority) == SDL_LOG_PRIORITY_COUNT);
 #endif // SDL_PLATFORM_ANDROID
 
-static void SDLCALL SDL_LoggingChanged(void *, const char *, const char *, const char *)
+static void SDLCALL SDL_LoggingChanged([[maybe_unused]] void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, [[maybe_unused]] const char *hint)
 {
     SDL_ResetLogPriorities();
 }

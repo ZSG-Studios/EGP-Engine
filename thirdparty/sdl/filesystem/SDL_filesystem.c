@@ -465,12 +465,12 @@ char **SDL_InternalGlobDirectory(const char *path, const char *pattern, SDL_Glob
     return result;
 }
 
-static bool GlobDirectoryGetPathInfo(const char *path, SDL_PathInfo *info, void *)
+static bool GlobDirectoryGetPathInfo(const char *path, SDL_PathInfo *info, [[maybe_unused]] void *userdata)
 {
     return SDL_GetPathInfo(path, info);
 }
 
-static bool GlobDirectoryEnumerator(const char *path, SDL_EnumerateDirectoryCallback cb, void *cbuserdata, void *)
+static bool GlobDirectoryEnumerator(const char *path, SDL_EnumerateDirectoryCallback cb, void *cbuserdata, [[maybe_unused]] void *userdata)
 {
     return SDL_EnumerateDirectory(path, cb, cbuserdata);
 }

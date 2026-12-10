@@ -818,7 +818,7 @@ typedef struct SDL_DBus_CameraPortalMessageHandlerData
     bool done;
 } SDL_DBus_CameraPortalMessageHandlerData;
 
-static DBusHandlerResult SDL_DBus_CameraPortalMessageHandler(DBusConnection *, DBusMessage *msg, void *v)
+static DBusHandlerResult SDL_DBus_CameraPortalMessageHandler([[maybe_unused]] DBusConnection *conn, DBusMessage *msg, void *v)
 {
     SDL_DBus_CameraPortalMessageHandlerData *data = v;
     const char *name, *old, *new;

@@ -184,7 +184,7 @@ static SDL_Thread *s_HotplugThread;
 extern void WIN_CheckKeyboardAndMouseHotplug(bool hid_loaded);
 #endif
 
-static int SDLCALL DeviceHotplugThread(void *)
+static int SDLCALL DeviceHotplugThread([[maybe_unused]] void *unused)
 {
     bool hid_loaded = WIN_LoadHIDDLL();
 
@@ -202,7 +202,7 @@ static int SDLCALL DeviceHotplugThread(void *)
     return 0;
 }
 
-static DWORD CALLBACK SDL_DeviceNotificationFunc(HCMNOTIFICATION, PVOID, CM_NOTIFY_ACTION action, PCM_NOTIFY_EVENT_DATA, DWORD)
+static DWORD CALLBACK SDL_DeviceNotificationFunc([[maybe_unused]] HCMNOTIFICATION hNotify, [[maybe_unused]] PVOID context, CM_NOTIFY_ACTION action, [[maybe_unused]] PCM_NOTIFY_EVENT_DATA eventData, [[maybe_unused]] DWORD event_data_size)
 {
     if (action == CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL ||
         action == CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL) {

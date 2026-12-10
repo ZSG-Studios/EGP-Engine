@@ -831,7 +831,7 @@ static void FormatStatePacketUntilGyro(SteamControllerStateInternal_t *pState, V
 //---------------------------------------------------------------------------
 // Update Steam Controller state from a BLE data packet, returns true if it parsed data
 //---------------------------------------------------------------------------
-static bool UpdateBLESteamControllerState(const uint8_t *pData, int, SteamControllerStateInternal_t *pState)
+static bool UpdateBLESteamControllerState(const uint8_t *pData, [[maybe_unused]] int nDataSize, SteamControllerStateInternal_t *pState)
 {
     int nLeftPadX;
     int nLeftPadY;
@@ -1110,7 +1110,7 @@ static void HIDAPI_DriverSteam_CommitPairing(SDL_DriverSteam_Context *ctx)
     CommitPairing(ctx->device);
 }
 
-static void SDLCALL SDL_PairingEnabledHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_PairingEnabledHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_DriverSteam_Context *ctx = (SDL_DriverSteam_Context *)userdata;
     bool enabled = SDL_GetStringBoolean(hint, false);
@@ -1192,12 +1192,12 @@ static bool HIDAPI_DriverSteam_InitDevice(SDL_HIDAPI_Device *device)
     }
 }
 
-static int HIDAPI_DriverSteam_GetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID)
+static int HIDAPI_DriverSteam_GetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id)
 {
     return -1;
 }
 
-static void HIDAPI_DriverSteam_SetDevicePlayerIndex(SDL_HIDAPI_Device *, SDL_JoystickID, int)
+static void HIDAPI_DriverSteam_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_JoystickID instance_id, [[maybe_unused]] int player_index)
 {
 }
 
@@ -1216,7 +1216,7 @@ static bool SetHomeLED(SDL_HIDAPI_Device *device, Uint8 value)
     return true;
 }
 
-static void SDLCALL SDL_HomeLEDHintChanged(void *userdata, const char *, const char *, const char *hint)
+static void SDLCALL SDL_HomeLEDHintChanged(void *userdata, [[maybe_unused]] const char *name, [[maybe_unused]] const char *oldValue, const char *hint)
 {
     SDL_DriverSteam_Context *ctx = (SDL_DriverSteam_Context *)userdata;
 
@@ -1277,30 +1277,30 @@ static bool HIDAPI_DriverSteam_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joyst
     return true;
 }
 
-static bool HIDAPI_DriverSteam_RumbleJoystick(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverSteam_RumbleJoystick([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 low_frequency_rumble, [[maybe_unused]] Uint16 high_frequency_rumble)
 {
     // You should use the full Steam Input API for rumble support
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteam_RumbleJoystickTriggers(SDL_HIDAPI_Device *, SDL_Joystick *, Uint16, Uint16)
+static bool HIDAPI_DriverSteam_RumbleJoystickTriggers([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
     return SDL_Unsupported();
 }
 
-static Uint32 HIDAPI_DriverSteam_GetJoystickCapabilities(SDL_HIDAPI_Device *, SDL_Joystick *)
+static Uint32 HIDAPI_DriverSteam_GetJoystickCapabilities([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     // You should use the full Steam Input API for extended capabilities
     return 0;
 }
 
-static bool HIDAPI_DriverSteam_SetJoystickLED(SDL_HIDAPI_Device *, SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool HIDAPI_DriverSteam_SetJoystickLED([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     // You should use the full Steam Input API for LED support
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteam_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *, const void *data, int size)
+static bool HIDAPI_DriverSteam_SendJoystickEffect(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, const void *data, int size)
 {
     if (size == 65) {
         if (SetFeatureReport(device, data, size) < 0) {
@@ -1311,7 +1311,7 @@ static bool HIDAPI_DriverSteam_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL
     return SDL_Unsupported();
 }
 
-static bool HIDAPI_DriverSteam_SetSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *, bool enabled)
+static bool HIDAPI_DriverSteam_SetSensorsEnabled(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick, bool enabled)
 {
     SDL_DriverSteam_Context *ctx = (SDL_DriverSteam_Context *)device->context;
     unsigned char buf[65];
@@ -1497,7 +1497,7 @@ static bool HIDAPI_DriverSteam_UpdateDevice(SDL_HIDAPI_Device *device)
     return true;
 }
 
-static void HIDAPI_DriverSteam_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *)
+static void HIDAPI_DriverSteam_CloseJoystick(SDL_HIDAPI_Device *device, [[maybe_unused]] SDL_Joystick *joystick)
 {
     SDL_DriverSteam_Context *ctx = (SDL_DriverSteam_Context *)device->context;
 

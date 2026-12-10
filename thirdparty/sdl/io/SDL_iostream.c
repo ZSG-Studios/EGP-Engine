@@ -303,7 +303,7 @@ static size_t SDLCALL windows_file_write(void *userdata, const void *ptr, size_t
     return bytes;
 }
 
-static bool SDLCALL windows_file_flush(void *userdata, SDL_IOStatus *)
+static bool SDLCALL windows_file_flush(void *userdata, [[maybe_unused]] SDL_IOStatus *status)
 {
     IOStreamWindowsData *iodata = (IOStreamWindowsData *) userdata;
     if (!FlushFileBuffers(iodata->h)) {
@@ -501,7 +501,7 @@ static size_t SDLCALL fd_write(void *userdata, const void *ptr, size_t size, SDL
     return (size_t)bytes;
 }
 
-static bool SDLCALL fd_flush(void *userdata, SDL_IOStatus *)
+static bool SDLCALL fd_flush(void *userdata, [[maybe_unused]] SDL_IOStatus *status)
 {
     IOStreamFDData *iodata = (IOStreamFDData *) userdata;
     int result;

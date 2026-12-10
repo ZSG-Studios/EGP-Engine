@@ -966,7 +966,7 @@ err:
 #undef CHECK
 }
 
-static void RAWINPUT_DelDevice(SDL_RAWINPUT_Device *device, bool)
+static void RAWINPUT_DelDevice(SDL_RAWINPUT_Device *device, [[maybe_unused]] bool send_event)
 {
     SDL_RAWINPUT_Device *curr, *last;
     for (curr = SDL_RAWINPUT_devices, last = NULL; curr; last = curr, curr = curr->next) {
@@ -1135,7 +1135,7 @@ static void RAWINPUT_JoystickDetect(void)
     RAWINPUT_PostUpdate();
 }
 
-static bool RAWINPUT_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16, const char *name)
+static bool RAWINPUT_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, const char *name)
 {
     SDL_RAWINPUT_Device *device;
 
@@ -1199,12 +1199,12 @@ static int RAWINPUT_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
     return RAWINPUT_GetDeviceByIndex(device_index)->steam_virtual_gamepad_slot;
 }
 
-static int RAWINPUT_JoystickGetDevicePlayerIndex(int)
+static int RAWINPUT_JoystickGetDevicePlayerIndex([[maybe_unused]] int device_index)
 {
     return false;
 }
 
-static void RAWINPUT_JoystickSetDevicePlayerIndex(int, int)
+static void RAWINPUT_JoystickSetDevicePlayerIndex([[maybe_unused]] int device_index, [[maybe_unused]] int player_index)
 {
 }
 
@@ -1518,17 +1518,17 @@ static bool RAWINPUT_JoystickRumbleTriggers([[maybe_unused]] SDL_Joystick *joyst
 #endif
 }
 
-static bool RAWINPUT_JoystickSetLED(SDL_Joystick *, Uint8, Uint8, Uint8)
+static bool RAWINPUT_JoystickSetLED([[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint8 red, [[maybe_unused]] Uint8 green, [[maybe_unused]] Uint8 blue)
 {
     return SDL_Unsupported();
 }
 
-static bool RAWINPUT_JoystickSendEffect(SDL_Joystick *, const void *, int)
+static bool RAWINPUT_JoystickSendEffect([[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] const void *data, [[maybe_unused]] int size)
 {
     return SDL_Unsupported();
 }
 
-static bool RAWINPUT_JoystickSetSensorsEnabled(SDL_Joystick *, bool)
+static bool RAWINPUT_JoystickSetSensorsEnabled([[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] bool enabled)
 {
     return SDL_Unsupported();
 }
@@ -2206,7 +2206,7 @@ static void RAWINPUT_JoystickQuit(void)
     SDL_RAWINPUT_inited = false;
 }
 
-static bool RAWINPUT_JoystickGetGamepadMapping(int, SDL_GamepadMapping *)
+static bool RAWINPUT_JoystickGetGamepadMapping([[maybe_unused]] int device_index, [[maybe_unused]] SDL_GamepadMapping *out)
 {
     return false;
 }

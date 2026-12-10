@@ -54,7 +54,7 @@ static SDL_AtomicU32 SDL_last_properties_id;
 static SDL_AtomicU32 SDL_global_properties;
 
 
-static void SDL_FreePropertyWithCleanup(const void *key, const void *value, void *, bool cleanup)
+static void SDL_FreePropertyWithCleanup(const void *key, const void *value, [[maybe_unused]] void *data, bool cleanup)
 {
     SDL_Property *property = (SDL_Property *)value;
     if (property) {
@@ -102,7 +102,7 @@ bool SDL_InitProperties(void)
     return initialized;
 }
 
-static bool SDLCALL FreeOneProperties(void *, const SDL_HashTable *, const void *, const void *value)
+static bool SDLCALL FreeOneProperties([[maybe_unused]] void *userdata, [[maybe_unused]] const SDL_HashTable *table, [[maybe_unused]] const void *key, const void *value)
 {
     SDL_FreeProperties((SDL_Properties *)value);
     return true;  // keep iterating.
@@ -203,7 +203,7 @@ typedef struct CopyOnePropertyData
     bool result;
 } CopyOnePropertyData;
 
-static bool SDLCALL CopyOneProperty(void *userdata, const SDL_HashTable *, const void *key, const void *value)
+static bool SDLCALL CopyOneProperty(void *userdata, [[maybe_unused]] const SDL_HashTable *table, const void *key, const void *value)
 {
     const SDL_Property *src_property = (const SDL_Property *)value;
     if (src_property->cleanup) {
@@ -395,7 +395,7 @@ bool SDL_SetPointerProperty(SDL_PropertiesID props, const char *name, void *valu
     return SDL_PrivateSetProperty(props, name, property);
 }
 
-static void SDLCALL CleanupFreeableProperty(void *, void *value)
+static void SDLCALL CleanupFreeableProperty([[maybe_unused]] void *userdata, void *value)
 {
     SDL_free(value);
 }
@@ -405,7 +405,7 @@ bool SDL_SetFreeableProperty(SDL_PropertiesID props, const char *name, void *val
     return SDL_SetPointerPropertyWithCleanup(props, name, value, CleanupFreeableProperty, NULL);
 }
 
-static void SDLCALL CleanupSurface(void *, void *)
+static void SDLCALL CleanupSurface([[maybe_unused]] void *userdata, [[maybe_unused]] void *value)
 {
     // SDL_Surface *surface = (SDL_Surface *)value;
 
@@ -777,7 +777,7 @@ bool SDL_EnumerateProperties(SDL_PropertiesID props, SDL_EnumeratePropertiesCall
     return true;
 }
 
-static void SDLCALL SDL_DumpPropertiesCallback(void *, SDL_PropertiesID props, const char *name)
+static void SDLCALL SDL_DumpPropertiesCallback([[maybe_unused]] void *userdata, SDL_PropertiesID props, const char *name)
 {
     switch (SDL_GetPropertyType(props, name)) {
     case SDL_PROPERTY_TYPE_POINTER:

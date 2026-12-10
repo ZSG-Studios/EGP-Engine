@@ -185,7 +185,7 @@ typedef struct CountEnvStringsData
     size_t length;
 } CountEnvStringsData;
 
-static bool SDLCALL CountEnvStrings(void *userdata, const SDL_HashTable *, const void *key, const void *value)
+static bool SDLCALL CountEnvStrings(void *userdata, [[maybe_unused]] const SDL_HashTable *table, const void *key, const void *value)
 {
     CountEnvStringsData *data = (CountEnvStringsData *) userdata;
     data->length += SDL_strlen((const char *) key) + 1 + SDL_strlen((const char *) value) + 1;
@@ -200,7 +200,7 @@ typedef struct CopyEnvStringsData
     size_t count;
 } CopyEnvStringsData;
 
-static bool SDLCALL CopyEnvStrings(void *userdata, const SDL_HashTable *, const void *vkey, const void *vvalue)
+static bool SDLCALL CopyEnvStrings(void *userdata, [[maybe_unused]] const SDL_HashTable *table, const void *vkey, const void *vvalue)
 {
     CopyEnvStringsData *data = (CopyEnvStringsData *) userdata;
     const char *key = (const char *) vkey;

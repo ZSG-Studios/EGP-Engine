@@ -606,7 +606,7 @@ void SDL_EVDEV_Poll(void)
     // return 0; // scancode;
 // }
 
-static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, int)
+static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, [[maybe_unused]] int udev_class)
 {
     char name[128];
 
@@ -618,12 +618,12 @@ static bool SDL_EVDEV_init_keyboard(SDL_evdevlist_item *item, int)
     return true;
 }
 
-static void SDL_EVDEV_destroy_keyboard(SDL_evdevlist_item *)
+static void SDL_EVDEV_destroy_keyboard([[maybe_unused]] SDL_evdevlist_item *item)
 {
     // SDL_RemoveKeyboard((SDL_KeyboardID)item->fd);
 }
 
-static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, int)
+static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, [[maybe_unused]] int udev_class)
 {
     char name[128];
     int ret;
@@ -655,12 +655,12 @@ static bool SDL_EVDEV_init_mouse(SDL_evdevlist_item *item, int)
     return true;
 }
 
-static void SDL_EVDEV_destroy_mouse(SDL_evdevlist_item *)
+static void SDL_EVDEV_destroy_mouse([[maybe_unused]] SDL_evdevlist_item *item)
 {
     // SDL_RemoveMouse((SDL_MouseID)item->fd);
 }
 
-static bool SDL_EVDEV_init_touchscreen(SDL_evdevlist_item *item, int)
+static bool SDL_EVDEV_init_touchscreen(SDL_evdevlist_item *item, [[maybe_unused]] int udev_class)
 {
     int ret;
     unsigned long xreq, yreq;
