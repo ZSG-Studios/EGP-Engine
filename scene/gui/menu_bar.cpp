@@ -50,7 +50,7 @@ void MenuBar::gui_input(const Ref<InputEvent> &p_event) {
 		do {
 			new_sel--;
 			if (new_sel < 0) {
-				new_sel = menu_cache.size() - 1;
+				new_sel = static_cast<int>(menu_cache.size()) - 1;
 			}
 			if (old_sel == new_sel) {
 				return;
@@ -68,7 +68,7 @@ void MenuBar::gui_input(const Ref<InputEvent> &p_event) {
 		return;
 	} else if (p_event->is_action("ui_right", true) && p_event->is_pressed()) {
 		int new_sel = selected_menu;
-		int old_sel = (selected_menu < 0) ? menu_cache.size() - 1 : selected_menu;
+		int old_sel = (selected_menu < 0) ? static_cast<int>(menu_cache.size()) - 1 : selected_menu;
 		do {
 			new_sel++;
 			if (new_sel >= menu_cache.size()) {
@@ -289,7 +289,7 @@ void MenuBar::unbind_global_menu() {
 	RID main_menu = nmenu->get_system_menu(NativeMenu::MAIN_MENU_ID);
 
 	Vector<PopupMenu *> popups = _get_popups();
-	for (int i = menu_cache.size() - 1; i >= 0; i--) {
+	for (int i = static_cast<int>(menu_cache.size()) - 1; i >= 0; i--) {
 		if (!popups[i]->is_system_menu()) {
 			if (menu_cache[i].submenu_rid.is_valid()) {
 				int item_idx = nmenu->find_item_index_with_submenu(main_menu, menu_cache[i].submenu_rid);
@@ -421,7 +421,7 @@ int MenuBar::_get_index_at_point(const Point2 &p_point) const {
 				return i;
 			}
 		}
-		offset += size.x + theme_cache.h_separation;
+		offset = static_cast<int>(offset + (size.x + theme_cache.h_separation));
 	}
 	return -1;
 }
@@ -437,14 +437,14 @@ Rect2 MenuBar::_get_menu_item_rect(int p_index) const {
 			continue;
 		}
 		Size2 size = menu_cache[i].text_buf->get_size() + style->get_minimum_size();
-		offset += size.x + theme_cache.h_separation;
+		offset = static_cast<int>(offset + (size.x + theme_cache.h_separation));
 	}
 
 	Size2 size = menu_cache[p_index].text_buf->get_size() + style->get_minimum_size();
 	if (is_layout_rtl()) {
 		return Rect2(Point2(get_size().x - offset - size.x, 0), size);
 	} else {
-		return Rect2(Point2(offset, 0), size);
+		return Rect2(Point2(static_cast<real_t>(offset), 0), size);
 	}
 }
 
@@ -644,7 +644,7 @@ void MenuBar::add_child_notify(Node *p_child) {
 
 		RID submenu_rid = pm->bind_global_menu();
 		if (!pm->is_system_menu()) {
-			nmenu->add_submenu_item(main_menu, atr(menu.name), submenu_rid, global_menu_tag + "#" + itos(menu_cache.size() - 1), _find_global_start_index() + menu_cache.size() - 1);
+			nmenu->add_submenu_item(main_menu, atr(menu.name), submenu_rid, global_menu_tag + "#" + itos(menu_cache.size() - 1), static_cast<int>(_find_global_start_index() + menu_cache.size() - 1));
 			menu_cache.write[menu_cache.size() - 1].submenu_rid = submenu_rid;
 			menu_cache.write[menu_cache.size() - 1].sysmenu_id = NativeMenu::INVALID_MENU_ID;
 		} else {
@@ -906,7 +906,7 @@ Size2 MenuBar::get_minimum_size() const {
 }
 
 int MenuBar::get_menu_count() const {
-	return menu_cache.size();
+	return static_cast<int>(menu_cache.size());
 }
 
 void MenuBar::set_menu_title(int p_menu, const String &p_title) {

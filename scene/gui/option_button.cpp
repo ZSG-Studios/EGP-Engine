@@ -93,9 +93,9 @@ void OptionButton::_notification(int p_what) {
 			_refresh_size_cache();
 			if (has_theme_icon(SNAME("arrow"))) {
 				if (is_layout_rtl()) {
-					_set_internal_margin(SIDE_LEFT, theme_cache.arrow_icon->get_width());
+					_set_internal_margin(SIDE_LEFT, static_cast<float>(theme_cache.arrow_icon->get_width()));
 				} else {
-					_set_internal_margin(SIDE_RIGHT, theme_cache.arrow_icon->get_width());
+					_set_internal_margin(SIDE_RIGHT, static_cast<float>(theme_cache.arrow_icon->get_width()));
 				}
 			}
 		} break;
@@ -134,9 +134,9 @@ void OptionButton::_notification(int p_what) {
 
 			Point2 ofs;
 			if (is_layout_rtl()) {
-				ofs = Point2(theme_cache.arrow_margin, int(Math::abs((size.height - theme_cache.arrow_icon->get_height()) / 2)));
+				ofs = Point2(static_cast<real_t>(theme_cache.arrow_margin), static_cast<real_t>(static_cast<int>(Math::abs((size.height - theme_cache.arrow_icon->get_height()) / 2))));
 			} else {
-				ofs = Point2(size.width - theme_cache.arrow_icon->get_width() - theme_cache.arrow_margin, int(Math::abs((size.height - theme_cache.arrow_icon->get_height()) / 2)));
+				ofs = Point2(size.width - theme_cache.arrow_icon->get_width() - theme_cache.arrow_margin, static_cast<real_t>(static_cast<int>(Math::abs((size.height - theme_cache.arrow_icon->get_height()) / 2))));
 			}
 			theme_cache.arrow_icon->draw(ci, ofs, clr);
 		} break;
@@ -149,11 +149,11 @@ void OptionButton::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			if (has_theme_icon(SNAME("arrow"))) {
 				if (is_layout_rtl()) {
-					_set_internal_margin(SIDE_LEFT, theme_cache.arrow_icon->get_width());
+					_set_internal_margin(SIDE_LEFT, static_cast<float>(theme_cache.arrow_icon->get_width()));
 					_set_internal_margin(SIDE_RIGHT, 0.f);
 				} else {
 					_set_internal_margin(SIDE_LEFT, 0.f);
-					_set_internal_margin(SIDE_RIGHT, theme_cache.arrow_icon->get_width());
+					_set_internal_margin(SIDE_RIGHT, static_cast<float>(theme_cache.arrow_icon->get_width()));
 				}
 			}
 			_refresh_size_cache();

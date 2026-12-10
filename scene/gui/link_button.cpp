@@ -301,7 +301,7 @@ void LinkButton::_notification(int p_what) {
 			if (overrun_behavior != TextServer::OVERRUN_NO_TRIMMING) {
 				text_buf->set_width(MAX(1.0f, size.width));
 			}
-			int width = text_buf->get_line_width();
+			int width = static_cast<int>(text_buf->get_line_width());
 
 			Color font_outline_color = theme_cache.font_outline_color;
 			int outline_size = theme_cache.outline_size;
@@ -318,14 +318,14 @@ void LinkButton::_notification(int p_what) {
 			}
 
 			if (do_underline) {
-				int underline_spacing = theme_cache.underline_spacing + text_buf->get_line_underline_position();
-				int y = text_buf->get_line_ascent() + underline_spacing;
-				int underline_thickness = MAX(1, text_buf->get_line_underline_thickness());
+				int underline_spacing = static_cast<int>(theme_cache.underline_spacing + text_buf->get_line_underline_position());
+				int y = static_cast<int>(text_buf->get_line_ascent() + underline_spacing);
+				int underline_thickness = static_cast<int>(MAX(1, text_buf->get_line_underline_thickness()));
 
 				if (is_layout_rtl()) {
-					draw_line(Vector2(size.width - width, y), Vector2(size.width, y), color, underline_thickness);
+					draw_line(Vector2(size.width - width, static_cast<real_t>(y)), Vector2(size.width, static_cast<real_t>(y)), color, static_cast<real_t>(underline_thickness));
 				} else {
-					draw_line(Vector2(0, y), Vector2(width, y), color, underline_thickness);
+					draw_line(Vector2(0, static_cast<real_t>(y)), Vector2(static_cast<real_t>(width), static_cast<real_t>(y)), color, static_cast<real_t>(underline_thickness));
 				}
 			}
 		} break;

@@ -135,7 +135,7 @@ void CheckBox::_notification(int p_what) {
 			} else {
 				ofs.x = theme_cache.normal_style->get_margin(SIDE_LEFT);
 			}
-			ofs.y = int((get_size().height - get_icon_size().height) / 2) + theme_cache.check_v_offset;
+			ofs.y = static_cast<real_t>(static_cast<int>((get_size().height - get_icon_size().height) / 2) + theme_cache.check_v_offset);
 
 			if (is_pressed()) {
 				on_tex->draw_rect(ci, Rect2(ofs, _fit_icon_size(on_tex->get_size())), false, theme_cache.checkbox_checked_color);

@@ -95,7 +95,7 @@ void MenuButton::show_popup() {
 	if (scr_usable.has_area()) {
 		real_t max_h = scr_usable.get_end().y - rect.position.y;
 		if (max_h >= 4 * rect.size.height) {
-			max_size = Size2(RS::get_singleton()->get_maximum_viewport_size().width, max_h);
+			max_size = Size2(static_cast<real_t>(RS::get_singleton()->get_maximum_viewport_size().width), max_h);
 		}
 	}
 	popup->set_max_size(max_size);

@@ -331,7 +331,7 @@ void Button::_notification(int p_what) {
 					if (has_theme_color(SNAME("icon_disabled_color"))) {
 						icon_modulate_color = theme_cache.icon_disabled_color;
 					} else {
-						icon_modulate_color.a = 0.4;
+						icon_modulate_color.a = 0.4f;
 					}
 
 				} break;
@@ -480,7 +480,7 @@ Size2 Button::_fit_icon_size(const Size2 &p_size) const {
 
 	if (max_width > 0 && icon_size.width > max_width) {
 		icon_size.height = icon_size.height * max_width / icon_size.width;
-		icon_size.width = max_width;
+		icon_size.width = static_cast<real_t>(max_width);
 	}
 
 	return icon_size;
@@ -567,7 +567,7 @@ void Button::_shape(Ref<TextParagraph> p_paragraph, String p_text) const {
 	}
 	autowrap_flags = autowrap_flags | autowrap_flags_trim;
 	p_paragraph->set_break_flags(autowrap_flags);
-	p_paragraph->set_line_spacing(theme_cache.line_spacing);
+	p_paragraph->set_line_spacing(static_cast<float>(theme_cache.line_spacing));
 
 	if (text_direction == Control::TEXT_DIRECTION_INHERITED) {
 		p_paragraph->set_direction(is_layout_rtl() ? TextServer::DIRECTION_RTL : TextServer::DIRECTION_LTR);

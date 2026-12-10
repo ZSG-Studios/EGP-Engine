@@ -434,7 +434,7 @@ bool BaseButton::has_point(const Point2 &p_point) const {
 	if (GDVIRTUAL_CALL(_has_point, p_point, ret)) {
 		return ret;
 	}
-	Rect2 rect = Rect2(Point2(), get_size()).grow(theme_cache.click_margin);
+	Rect2 rect = Rect2(Point2(), get_size()).grow(static_cast<real_t>(theme_cache.click_margin));
 	return rect.has_area() && rect.has_point(p_point);
 }
 
