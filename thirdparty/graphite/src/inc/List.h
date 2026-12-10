@@ -10,6 +10,8 @@
 #include <cstring>
 #include <cstdlib>
 #include <new>
+#include <type_traits>
+#include <utility>
 
 #include "Main.h"
 
@@ -84,9 +86,24 @@ void Vector<T>::reserve(size_t n)
         const ptrdiff_t sz = size();
         size_t requested;
         if (checked_mul(n,sizeof(T), requested))  std::abort();
-        // Elements are relocated bitwise (graphite's Vector requires relocatable T); the storage is raw.
-        m_first = static_cast<T*>(realloc(static_cast<void *>(m_first), requested));
-        if (!m_first)   std::abort();
+        if constexpr (std::is_trivially_copyable_v<T>)
+        {
+            m_first = static_cast<T*>(realloc(m_first, requested));
+            if (!m_first)   std::abort();
+        }
+        else
+        {
+            // Relocate by move-construction into new storage, then destroy the originals.
+            T * const fresh = static_cast<T*>(malloc(requested));
+            if (!fresh)     std::abort();
+            for (ptrdiff_t k = 0; k < sz; ++k)
+            {
+                new (fresh + k) T(std::move(m_first[k]));
+                m_first[k].~T();
+            }
+            free(m_first);
+            m_first = fresh;
+        }
         m_last  = m_first + sz;
         m_end   = m_first + n;
     }
@@ -108,8 +125,20 @@ typename Vector<T>::iterator Vector<T>::_insert_default(iterator p, size_t n)
     const ptrdiff_t i = p - begin();
     reserve(((size() + n + 7) >> 3) << 3);
     p = begin() + i;
-    // Move tail if there is one
-    if (p != end()) memmove(static_cast<void *>(p + n), static_cast<const void *>(p), distance(p,end())*sizeof(T));
+    // Move tail if there is one, leaving [p, p+n) as raw storage for the caller to construct into
+    if (p != end())
+    {
+        if constexpr (std::is_trivially_copyable_v<T>)
+            memmove(p + n, p, distance(p,end())*sizeof(T));
+        else
+            // Back to front: each destination is raw (past the end, or already moved from and destroyed).
+            for (iterator src = end(); src != p; )
+            {
+                --src;
+                new (src + n) T(std::move(*src));
+                src->~T();
+            }
+    }
     m_last += n;
     return p;
 }
@@ -138,7 +167,18 @@ typename Vector<T>::iterator Vector<T>::erase(iterator first, iterator last)
 {
     for (iterator e = first; e != last; ++e) e->~T();
     const size_t sz = distance(first, last);
-    if (m_last != last) memmove(static_cast<void *>(first), static_cast<const void *>(last), distance(last,end())*sizeof(T));
+    if (m_last != last)
+    {
+        if constexpr (std::is_trivially_copyable_v<T>)
+            memmove(first, last, distance(last,end())*sizeof(T));
+        else
+            // Front to back: each destination was destroyed above or already moved from and destroyed.
+            for (iterator dst = first, src = last; src != end(); ++dst, ++src)
+            {
+                new (dst) T(std::move(*src));
+                src->~T();
+            }
+    }
     m_last -= sz;
     return first;
 }
