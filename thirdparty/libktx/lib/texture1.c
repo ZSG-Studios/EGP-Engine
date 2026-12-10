@@ -16,10 +16,6 @@
  * @author Mark Callow, github.com/MarkCallow
  */
 
-#if defined(_WIN32)
-#define _CRT_SECURE_NO_WARNINGS
-#endif
-
 #include <stdlib.h>
 #include <string.h>
 
@@ -320,10 +316,19 @@ ktxTexture1_constructFromStreamAndHeader(ktxTexture1* This, ktxStream* pStream,
                     ktx_uint32_t count;
                     char orient[4] = {0, 0, 0, 0};
 
+                    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s takes
+                    // the buffer size after each %c target.
+#ifdef _MSC_VER
+                    count = sscanf_s(orientation, KTX_ORIENTATION3_FMT,
+                                     &orient[0], 1u,
+                                     &orient[1], 1u,
+                                     &orient[2], 1u);
+#else
                     count = sscanf(orientation, KTX_ORIENTATION3_FMT,
                                    &orient[0],
                                    &orient[1],
                                    &orient[2]);
+#endif
 
                     if (count > This->numDimensions) {
                         // KTX 1 is less strict than KTX2 so there is a chance

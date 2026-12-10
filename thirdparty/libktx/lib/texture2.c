@@ -16,10 +16,6 @@
  * @author Mark Callow, github.com/MarkCallow
  */
 
-#if defined(_WIN32)
-#define _CRT_SECURE_NO_WARNINGS
-#endif
-
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
