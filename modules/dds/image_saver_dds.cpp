@@ -442,7 +442,11 @@ Vector<uint8_t> save_dds_buffer(const Ref<Image> &p_img) {
 		stream_buffer->put_u32(0); // A Bitmask
 	}
 
-	uint32_t caps1 = info.compressed ? DDSD_LINEARSIZE : DDSD_PITCH;
+	// DDSCAPS_TEXTURE always; a file with more than one surface (mipmaps) is DDSCAPS_COMPLEX and DDSCAPS_MIPMAP too.
+	uint32_t caps1 = DDSC_TEXTURE;
+	if (mipmaps > 1) {
+		caps1 |= DDSC_COMPLEX | DDSC_MIPMAP;
+	}
 	stream_buffer->put_u32(caps1);
 
 	stream_buffer->put_u32(0); // Caps2

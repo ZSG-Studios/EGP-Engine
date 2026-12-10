@@ -1597,11 +1597,8 @@ int TestArea2D::counter = 0;
 TEST_CASE("[SceneTree][Viewport] Physics Picking 2D") {
 	// FIXME: MOUSE_MODE_CAPTURED if-conditions are not testable, because DisplayServerMock doesn't support it.
 
-	// NOTE: This test requires a real physics server.
-	PhysicsServer2DDummy *physics_server_2d_dummy = Object::cast_to<PhysicsServer2DDummy>(PhysicsServer2D::get_singleton());
-	if (physics_server_2d_dummy) {
-		return;
-	}
+	// The picking needs a real 2D physics server; in EGP the test runner makes the default one, Jolt Physics 2D.
+	REQUIRE_OR_RETURN(Object::cast_to<PhysicsServer2DDummy>(PhysicsServer2D::get_singleton()) == nullptr, "Physics Picking 2D needs a real 2D physics server, but the test runner made the dummy: no 2D physics server is registered.");
 
 	struct PickingCollider {
 		TestArea2D *a;

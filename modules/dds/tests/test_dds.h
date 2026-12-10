@@ -30,12 +30,14 @@
 
 #pragma once
 
+#include "../dds_enums.h"
 #include "../image_saver_dds.h"
 
 #include "core/config/project_settings.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
 #include "core/io/image.h"
+#include "core/io/marshalls.h"
 #include "tests/test_macros.h"
 #include "tests/test_utils.h"
 
@@ -76,13 +78,14 @@ bool init(const String &p_test, const String &p_copy_target = String()) {
 	return true;
 }
 
-TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doctest::skip(true)) {
+TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap") {
 	TestProjectStateGuard project_state_guard;
 	REQUIRE_OR_RETURN(init("save_dds_valid_image_with_mipmap"), "The test project was set up.");
 	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image->fill(Color(1, 0, 0)); // Fill with red color
 	image->generate_mipmaps();
-	image->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA);
+	REQUIRE_OR_RETURN(image->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to S3TC.");
+	REQUIRE_OR_RETURN(image->get_format() == Image::FORMAT_DXT5 && image->has_mipmaps(), vformat("S3TC compression gave %s, mipmaps %s, not DXT5 with mipmaps.", Image::get_format_name(image->get_format()), image->has_mipmaps() ? "kept" : "lost"));
 	Error err = save_dds("res://valid_image_with_mipmap.dds", image);
 	CHECK(err == OK);
 
@@ -99,18 +102,20 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doct
 	CHECK(rms == 0.0f);
 }
 
-TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression" * doctest::skip(true)) {
+TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression") {
 	TestProjectStateGuard project_state_guard;
 	REQUIRE_OR_RETURN(init("save_dds_valid_image_bptc_s3tc"), "The test project was set up.");
 	Ref<Image> image_bptc = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image_bptc->fill(Color(0, 0, 1)); // Fill with blue color
-	image_bptc->compress_from_channels(Image::COMPRESS_BPTC, Image::USED_CHANNELS_RGBA);
+	REQUIRE_OR_RETURN(image_bptc->compress_from_channels(Image::COMPRESS_BPTC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to BPTC.");
+	REQUIRE_OR_RETURN(image_bptc->get_format() == Image::FORMAT_BPTC_RGBA, vformat("BPTC compression gave %s, not BPTC_RGBA.", Image::get_format_name(image_bptc->get_format())));
 	Error err_bptc = image_bptc->save_dds("res://valid_image_bptc.dds");
 	CHECK(err_bptc == OK);
 
 	Ref<Image> image_s3tc = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image_s3tc->fill(Color(1, 1, 1)); // Fill with white color
-	image_s3tc->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA);
+	REQUIRE_OR_RETURN(image_s3tc->compress_from_channels(Image::COMPRESS_S3TC, Image::USED_CHANNELS_RGBA) == OK, "The image could not be compressed to S3TC.");
+	REQUIRE_OR_RETURN(image_s3tc->get_format() == Image::FORMAT_DXT5, vformat("S3TC compression gave %s, not DXT5.", Image::get_format_name(image_s3tc->get_format())));
 	Error err_s3tc = image_s3tc->save_dds("res://valid_image_s3tc_combined.dds");
 	CHECK(err_s3tc == OK);
 
@@ -159,5 +164,30 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid uncompressed image") {
 	CHECK_MESSAGE(metrics.has("root_mean_squared"), "Metrics dictionary contains 'root_mean_squared' for uncompressed.");
 	float rms = metrics["root_mean_squared"];
 	CHECK(rms == 0.0f);
+}
+
+TEST_CASE("[DDSSaver] Save DDS - The header's caps1 is DDSCAPS_TEXTURE, with COMPLEX and MIPMAP for mipmaps") {
+	// caps1 follows the pixel format: the 4-byte magic, 72 bytes of header up to it and the 32-byte pixel format put it
+	// at byte 108. https://learn.microsoft.com/en-us/windows/win32/direct3ddds/dds-header
+	const int caps1_offset = 108;
+
+	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
+	image->fill(Color(0, 1, 0));
+	Vector<uint8_t> buffer = save_dds_buffer(image);
+	REQUIRE_OR_RETURN(buffer.size() > caps1_offset + 4, vformat("The DDS buffer has %d bytes, too few for a header.", buffer.size()));
+	CHECK(decode_uint32(buffer.ptr() + caps1_offset) == uint32_t(DDSC_TEXTURE));
+
+	image->generate_mipmaps();
+	REQUIRE_OR_RETURN(image->has_mipmaps(), "The image has no mipmaps.");
+	buffer = save_dds_buffer(image);
+	REQUIRE_OR_RETURN(buffer.size() > caps1_offset + 4, vformat("The DDS buffer has %d bytes, too few for a header.", buffer.size()));
+	CHECK(decode_uint32(buffer.ptr() + caps1_offset) == uint32_t(DDSC_TEXTURE | DDSC_COMPLEX | DDSC_MIPMAP));
+
+	// The file still loads, with its mipmaps.
+	Ref<Image> loaded;
+	loaded.instantiate();
+	REQUIRE_OR_RETURN(loaded->load_dds_from_buffer(buffer) == OK, "The saved DDS did not load.");
+	CHECK(loaded->has_mipmaps());
+	CHECK(loaded->get_data() == image->get_data());
 }
 } //namespace TestDDS
