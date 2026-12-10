@@ -597,6 +597,10 @@ Files extracted from upstream source:
 - `include/theora/` minus `Makefile.am`
 - `COPYING` and `LICENSE`
 
+Patches:
+
+- `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
+
 
 ## libvorbis
 

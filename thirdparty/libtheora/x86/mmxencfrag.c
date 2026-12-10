@@ -71,7 +71,7 @@ unsigned oc_enc_frag_sad_mmxext(const unsigned char *_src,
 }
 
 unsigned oc_enc_frag_sad_thresh_mmxext(const unsigned char *_src,
- const unsigned char *_ref,int _ystride,unsigned _thresh){
+ const unsigned char *_ref,int _ystride,unsigned){
   /*Early termination is for suckers.*/
   return oc_enc_frag_sad_mmxext(_src,_ref,_ystride);
 }
@@ -137,7 +137,7 @@ unsigned oc_enc_frag_sad_thresh_mmxext(const unsigned char *_src,
 
 unsigned oc_enc_frag_sad2_thresh_mmxext(const unsigned char *_src,
  const unsigned char *_ref1,const unsigned char *_ref2,int _ystride,
- unsigned _thresh){
+ unsigned){
   ptrdiff_t ret;
   __asm__ __volatile__(
     "movq (%[ref1]),%%mm0\n\t"

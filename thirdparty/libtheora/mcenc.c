@@ -182,7 +182,7 @@ static unsigned oc_sad16_halfpel(const oc_enc_ctx *_enc,
 static unsigned oc_satd16_halfpel(const oc_enc_ctx *_enc,
  const ptrdiff_t *_frag_buf_offs,const ptrdiff_t _fragis[4],
  int _mvoffset0,int _mvoffset1,const unsigned char *_src,
- const unsigned char *_ref,int _ystride,unsigned _best_err){
+ const unsigned char *_ref,int _ystride,unsigned){
   unsigned err;
   int      dc;
   int      bi;
@@ -614,7 +614,7 @@ static unsigned oc_mcenc_ysatd_halfpel_mbrefine(const oc_enc_ctx *_enc,
   int                  mvoffset_base;
   int                  best_site;
   int                  sitei;
-  int                  err;
+  unsigned             err;
   src=_enc->state.ref_frame_data[OC_FRAME_IO];
   ref=_enc->state.ref_frame_data[_frame];
   frag_buf_offs=_enc->state.frag_buf_offs;

@@ -358,7 +358,7 @@ static int oc_block_run_unpack(oc_pack_buf *_opb){
 
 
 
-void oc_dec_accel_init_c(oc_dec_ctx *_dec){
+void oc_dec_accel_init_c([[maybe_unused]] oc_dec_ctx *_dec){
 # if defined(OC_DEC_USE_VTABLE)
   _dec->opt_vtable.dc_unpredict_mcu_plane=
    oc_dec_dc_unpredict_mcu_plane_c;

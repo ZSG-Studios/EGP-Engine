@@ -454,7 +454,7 @@ struct oc_quant_token{
 /*Tokenizes the AC coefficients, possibly adjusting the quantization, and then
    dequantizes and de-zig-zags the result.
   The AC coefficients of _idct must be pre-initialized to zero.*/
-int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t _fragi,
+int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
  ogg_int16_t *_idct,const ogg_int16_t *_qdct,
  const ogg_uint16_t *_dequant,const ogg_int16_t *_dct,
  int _zzi,oc_token_checkpoint **_stack,int _lambda,int _acmin){
@@ -749,7 +749,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,ptrdiff_t _fragi,
    rate predictions for zeros.
   It could be made faster by switching from R/D decisions to static
    lambda-derived rounding biases.*/
-int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t _fragi,
+int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,ptrdiff_t,
  ogg_int16_t *_idct,const ogg_int16_t *_qdct,
  const ogg_uint16_t *_dequant,const ogg_int16_t *_dct,
  int _zzi,oc_token_checkpoint **_stack,int _lambda,int _acmin){
@@ -1196,8 +1196,8 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
               /*Don't write the AC coefficient back out.*/
               continue;
             }
-            /*Fall through.*/
           }
+          /*Fall through.*/
           case OC_DCT_ZRL_TOKEN:{
             dct_tokens0[ti0]=OC_DCT_ZRL_TOKEN;
             extra_bits0[ti0]=(ogg_uint16_t)(eb1+1);
@@ -1248,8 +1248,8 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
               continue;
             }
             eb1=((eb1&4)<<1)-1;
-            /*Fall through.*/
           }
+          /*Fall through.*/
           case OC_DCT_RUN_CAT1C:{
             dct_tokens0[ti0]=OC_DCT_RUN_CAT1C;
             extra_bits0[ti0]=(ogg_uint16_t)(eb1+1);
@@ -1258,8 +1258,8 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
           }continue;
           case OC_DCT_RUN_CAT2A:{
             eb1=(eb1<<1)-1;
-            /*Fall through.*/
           }
+          /*Fall through.*/
           case OC_DCT_RUN_CAT2B:{
             dct_tokens0[ti0]=OC_DCT_RUN_CAT2B;
             extra_bits0[ti0]=(ogg_uint16_t)(eb1+1);

@@ -970,8 +970,8 @@ static void oc_enc_mb_info_init(oc_enc_ctx *_enc){
   const signed char *mb_modes;
   unsigned           nhsbs;
   unsigned           nvsbs;
-  unsigned           nhmbs;
-  unsigned           nvmbs;
+  int                nhmbs;
+  int                nvmbs;
   unsigned           sby;
   mb_modes=_enc->state.mb_modes;
   embs=_enc->mb_info;
@@ -1444,7 +1444,11 @@ int th_encode_ctl(th_enc_ctx *_enc,int _req,void *_buf,size_t _buf_sz){
       if(_enc==NULL||_buf==NULL)return TH_EFAULT;
       if(_buf_sz!=sizeof(dup_count))return TH_EINVAL;
       dup_count=*(int *)_buf;
-      if(dup_count>=_enc->keyframe_frequency_force)return TH_EINVAL;
+      /*A negative count is rejected here, as the unsigned comparison did.*/
+      if(dup_count<0||
+       (ogg_uint32_t)dup_count>=_enc->keyframe_frequency_force){
+        return TH_EINVAL;
+      }
       _enc->dup_count=OC_MAXI(dup_count,0);
       return 0;
     }break;
@@ -1564,9 +1568,9 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
  ogg_int32_t _pic_width,ogg_int32_t _pic_height){
   unsigned char *dst;
   int            dstride;
-  ogg_uint32_t   frame_width;
-  ogg_uint32_t   frame_height;
-  ogg_uint32_t   y;
+  ogg_int32_t    frame_width;
+  ogg_int32_t    frame_height;
+  ogg_int32_t    y;
   frame_width=_dst->width;
   frame_height=_dst->height;
   /*If we have _no_ data, just encode a dull green.*/
@@ -1584,7 +1588,7 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
     unsigned char *src_data;
     unsigned char *src;
     int            sstride;
-    ogg_uint32_t   x;
+    ogg_int32_t    x;
     /*Step 1: Copy the data we do have.*/
     dstride=_dst->stride;
     sstride=_src->stride;

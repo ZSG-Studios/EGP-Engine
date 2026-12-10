@@ -96,7 +96,7 @@ static int oc_mode_scheme_chooser_scheme_mb_cost(
      in that scheme.*/
   ri=_chooser->mode_ranks[_scheme][_mb_mode];
   if(_scheme==0){
-    int mc;
+    unsigned mc;
     /*For scheme 0, incrementing the mode count could potentially change the
        mode's rank.
       Find the index where the mode would be moved to in the optimal list,
@@ -580,7 +580,7 @@ static void oc_enc_pipeline_init(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe){
 static int oc_enc_pipeline_set_stripe(oc_enc_ctx *_enc,
  oc_enc_pipeline_state *_pipe,int _sby){
   const oc_fragment_plane *fplane;
-  unsigned                 mcu_nvsbs;
+  int                      mcu_nvsbs;
   int                      sby_end;
   int                      notdone;
   int                      vdec;
@@ -1236,7 +1236,7 @@ static unsigned oc_mb_activity(oc_enc_ctx *_enc,unsigned _mbi,
   return luma;
 }
 
-static void oc_mb_activity_fast(oc_enc_ctx *_enc,unsigned _mbi,
+static void oc_mb_activity_fast(oc_enc_ctx *,unsigned,
  unsigned _activity[4],const unsigned _intra_satd[12]){
   int bi;
   for(bi=0;bi<4;bi++){
@@ -1278,7 +1278,7 @@ static void oc_mb_activity_fast(oc_enc_ctx *_enc,unsigned _mbi,
    values to generate an equivalent effect.*/
 static unsigned oc_mb_masking(unsigned _rd_scale[5],unsigned _rd_iscale[5],
  const ogg_uint16_t _chroma_rd_scale[2],const unsigned _activity[4],
- unsigned _activity_avg,unsigned _luma,unsigned _luma_avg){
+ unsigned _activity_avg,[[maybe_unused]] unsigned _luma,[[maybe_unused]] unsigned _luma_avg){
   unsigned activity_sum;
   unsigned la;
   unsigned lb;
@@ -1890,7 +1890,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
 }
 
 static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
- oc_mode_choice *_modec,const oc_fr_state *_fr,const oc_qii_state *_qs,
+ oc_mode_choice *_modec,const oc_fr_state *,const oc_qii_state *,
  const unsigned _frag_satd[12],const unsigned _skip_ssd[12],
  unsigned _rd_scale,int _qti){
   unsigned ssd;
@@ -2048,7 +2048,7 @@ static void oc_skip_cost(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe,
 
 
 static void oc_cost_intra(oc_enc_ctx *_enc,oc_mode_choice *_modec,
- unsigned _mbi,const oc_fr_state *_fr,const oc_qii_state *_qs,
+ unsigned,const oc_fr_state *_fr,const oc_qii_state *_qs,
  const unsigned _frag_satd[12],const unsigned _skip_ssd[12],
  const unsigned _rd_scale[5]){
   oc_analyze_mb_mode_luma(_enc,_modec,_fr,_qs,_frag_satd,_skip_ssd,_rd_scale,0);
@@ -2379,7 +2379,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
         int            mb_gmv_bits_0;
         int            inter_mv_pref;
         int            mb_mode;
-        int            refi;
+        int            mb_refi;
         int            mv;
         unsigned       mbi;
         int            mapii;
@@ -2563,7 +2563,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
           int orig_mb_mode;
           orig_mb_mode=mb_mode;
           mb_mode=mb_modes[mbi];
-          refi=OC_FRAME_FOR_MODE(mb_mode);
+          mb_refi=OC_FRAME_FOR_MODE(mb_mode);
           switch(mb_mode){
             case OC_MODE_INTER_MV:{
               prior_mv=last_mv;
@@ -2617,7 +2617,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
                 bi=mapi&3;
                 fragi=mb_maps[mbi][pli][bi];
                 frags[fragi].qii=modes[OC_MODE_INTER_MV_FOUR].qii[mapii];
-                frags[fragi].refi=refi;
+                frags[fragi].refi=mb_refi;
                 frags[fragi].mb_mode=mb_mode;
                 frag_mvs[fragi]=cbmvs[bi];
               }
@@ -2630,7 +2630,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
         else{
           *(uncoded_mbis-++nuncoded_mbis)=mbi;
           mb_mode=OC_MODE_INTER_NOMV;
-          refi=OC_FRAME_PREV;
+          mb_refi=OC_FRAME_PREV;
           mv=0;
         }
         /*Propagate final MB mode and MVs to the chroma blocks.
@@ -2646,7 +2646,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
                values won't have been chosen with the right MV, but it's
                probably not worth re-estimating them.*/
             frags[fragi].qii=modes[mb_mode].qii[mapii];
-            frags[fragi].refi=refi;
+            frags[fragi].refi=mb_refi;
             frags[fragi].mb_mode=mb_mode;
             frag_mvs[fragi]=mv;
           }
