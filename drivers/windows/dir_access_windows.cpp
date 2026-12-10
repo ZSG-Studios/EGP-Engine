@@ -199,7 +199,8 @@ Error DirAccessWindows::change_dir(String p_dir) {
 
 	Char16String real_current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	real_current_dir_name.resize_uninitialized(str_len + 1);
+	Error err = real_current_dir_name.resize_uninitialized(str_len + 1);
+	ERR_FAIL_COND_V(err != OK, err);
 	GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
 	String prev_dir = String::utf16((const char16_t *)real_current_dir_name.get_data());
 
@@ -209,19 +210,29 @@ Error DirAccessWindows::change_dir(String p_dir) {
 	String base = _get_root_path();
 	if (!base.is_empty()) {
 		str_len = GetCurrentDirectoryW(0, nullptr);
-		real_current_dir_name.resize_uninitialized(str_len + 1);
-		GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
-		String new_dir = String::utf16((const char16_t *)real_current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/');
-		if (!new_dir.begins_with(base)) {
+		err = real_current_dir_name.resize_uninitialized(str_len + 1);
+		if (err != OK) {
+			ERR_PRINT("Failed to allocate the current directory name.");
 			worked = false;
+		} else {
+			GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
+			String new_dir = String::utf16((const char16_t *)real_current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/');
+			if (!new_dir.begins_with(base)) {
+				worked = false;
+			}
 		}
 	}
 
 	if (worked) {
 		str_len = GetCurrentDirectoryW(0, nullptr);
-		real_current_dir_name.resize_uninitialized(str_len + 1);
-		GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
-		current_dir = String::utf16((const char16_t *)real_current_dir_name.get_data());
+		err = real_current_dir_name.resize_uninitialized(str_len + 1);
+		if (err != OK) {
+			ERR_PRINT("Failed to allocate the current directory name.");
+			worked = false;
+		} else {
+			GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
+			current_dir = String::utf16((const char16_t *)real_current_dir_name.get_data());
+		}
 	}
 
 	SetCurrentDirectoryW((LPCWSTR)(prev_dir.utf16().get_data()));
@@ -531,7 +542,11 @@ String DirAccessWindows::read_link(String p_file) {
 		return f;
 	}
 	Char16String cs;
-	cs.resize_uninitialized(ret + 1);
+	Error err = cs.resize_uninitialized(static_cast<int64_t>(ret) + 1);
+	if (err != OK) {
+		CloseHandle(hfile);
+		ERR_FAIL_V(f);
+	}
 	GetFinalPathNameByHandleW(hfile, (LPWSTR)cs.ptrw(), ret, VOLUME_NAME_DOS | FILE_NAME_NORMALIZED);
 	CloseHandle(hfile);
 
@@ -559,7 +574,8 @@ DirAccessWindows::DirAccessWindows() {
 
 	Char16String real_current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	real_current_dir_name.resize_uninitialized(str_len + 1);
+	Error err = real_current_dir_name.resize_uninitialized(str_len + 1);
+	ERR_FAIL_COND(err != OK);
 	GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
 	current_dir = String::utf16((const char16_t *)real_current_dir_name.get_data());
 

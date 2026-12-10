@@ -574,7 +574,8 @@ int NativeMenuWindows::find_item_index_with_text(const RID &p_rid, const String 
 		if (GetMenuItemInfoW(md->menu, i, true, &item)) {
 			item.cch++;
 			Char16String str;
-			str.resize_uninitialized(item.cch);
+			const Error err = str.resize_uninitialized(item.cch);
+			ERR_CONTINUE(err != OK);
 			item.dwTypeData = (LPWSTR)str.ptrw();
 			if (GetMenuItemInfoW(md->menu, i, true, &item)) {
 				if (String::utf16((const char16_t *)str.get_data()) == p_text) {
@@ -728,7 +729,8 @@ String NativeMenuWindows::get_item_text(const RID &p_rid, int p_idx) const {
 	if (GetMenuItemInfoW(md->menu, p_idx, true, &item)) {
 		item.cch++;
 		Char16String str;
-		str.resize_uninitialized(item.cch);
+		const Error err = str.resize_uninitialized(item.cch);
+		ERR_FAIL_COND_V(err != OK, String());
 		item.dwTypeData = (LPWSTR)str.ptrw();
 		if (GetMenuItemInfoW(md->menu, p_idx, true, &item)) {
 			return String::utf16((const char16_t *)str.get_data());
@@ -1141,7 +1143,8 @@ int NativeMenuWindows::set_item_index(const RID &p_rid, int p_idx, int p_target_
 		return -1;
 	}
 	item.cch++;
-	str.resize_uninitialized(item.cch);
+	const Error err = str.resize_uninitialized(item.cch);
+	ERR_FAIL_COND_V(err != OK, -1);
 	item.dwTypeData = (LPWSTR)str.ptrw();
 	if (!GetMenuItemInfoW(md->menu, p_idx, true, &item)) {
 		return -1;

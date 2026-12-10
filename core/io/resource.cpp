@@ -152,7 +152,8 @@ String Resource::generate_scene_unique_id() {
 	static constexpr uint32_t char_count = ('z' - 'a');
 	static constexpr uint32_t base = char_count + ('9' - '0');
 	String id;
-	id.resize_uninitialized(characters + 1);
+	Error err = id.resize_uninitialized(characters + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *ptr = id.ptrw();
 	for (uint32_t i = 0; i < characters; i++) {
 		uint32_t c = random_num % base;

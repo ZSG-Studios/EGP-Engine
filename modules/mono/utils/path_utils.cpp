@@ -82,7 +82,8 @@ String cwd() {
 	const DWORD expected_size = ::GetCurrentDirectoryW(0, nullptr);
 
 	Char16String buffer;
-	buffer.resize_uninitialized((int)expected_size);
+	Error err = buffer.resize_uninitialized(expected_size);
+	ERR_FAIL_COND_V(err != OK, ".");
 	if (::GetCurrentDirectoryW(expected_size, (wchar_t *)buffer.ptrw()) == 0) {
 		return ".";
 	}
@@ -134,7 +135,11 @@ String realpath(const String &p_path) {
 	}
 
 	Char16String buffer;
-	buffer.resize_uninitialized((int)expected_size);
+	Error err = buffer.resize_uninitialized(expected_size);
+	if (err != OK) {
+		::CloseHandle(hFile);
+		ERR_FAIL_V(p_path);
+	}
 	::GetFinalPathNameByHandleW(hFile, (wchar_t *)buffer.ptrw(), expected_size, FILE_NAME_NORMALIZED);
 
 	::CloseHandle(hFile);

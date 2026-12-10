@@ -42,7 +42,8 @@
 static String create_temp_dir() {
 	Char16String buf;
 	int bufsize = GetTempPathW(0, nullptr) + 1;
-	buf.resize_uninitialized(bufsize);
+	Error err = buf.resize_uninitialized(bufsize);
+	ERR_FAIL_COND_V(err != OK, "");
 	if (GetTempPathW(bufsize, (LPWSTR)buf.ptrw()) == 0) {
 		return "";
 	}
@@ -159,7 +160,11 @@ HRESULT DropTargetWindows::handle_hdrop_format(Vector<String> *p_files, IDataObj
 
 	for (int i = 0; i < fcount; i++) {
 		int buffsize = DragQueryFileW(hDropInfo, i, nullptr, 0);
-		buf.resize_uninitialized(buffsize + 1);
+		if (buf.resize_uninitialized(buffsize + 1) != OK) {
+			ERR_PRINT("Failed to allocate the dropped file name.");
+			res = E_OUTOFMEMORY;
+			goto cleanup;
+		}
 		if (DragQueryFileW(hDropInfo, i, (LPWSTR)buf.ptrw(), buffsize + 1) == 0) {
 			res = E_UNEXPECTED;
 			goto cleanup;

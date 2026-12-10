@@ -111,7 +111,8 @@ static String fix_path(const String &p_path) {
 	if (p_path.is_relative_path()) {
 		Char16String current_dir_name;
 		size_t str_len = GetCurrentDirectoryW(0, nullptr);
-		current_dir_name.resize_uninitialized(str_len + 1);
+		Error err = current_dir_name.resize_uninitialized(str_len + 1);
+		ERR_FAIL_COND_V(err != OK, p_path);
 		GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
 		path = String::utf16((const char16_t *)current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/').path_join(path);
 	}
@@ -1365,12 +1366,20 @@ Dictionary OS_Windows::execute_with_pipe(const String &p_path, const List<String
 
 	Char16String current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	current_dir_name.resize_uninitialized(str_len + 1);
+	if (current_dir_name.resize_uninitialized(str_len + 1) != OK) {
+		CLEAN_PIPES
+		DeleteProcThreadAttributeList(pi.si.lpAttributeList);
+		ERR_FAIL_V(ret);
+	}
 	GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
 	if (current_dir_name.size() >= MAX_PATH) {
 		Char16String current_short_dir_name;
 		str_len = GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), nullptr, 0);
-		current_short_dir_name.resize_uninitialized(str_len);
+		if (current_short_dir_name.resize_uninitialized(str_len) != OK) {
+			CLEAN_PIPES
+			DeleteProcThreadAttributeList(pi.si.lpAttributeList);
+			ERR_FAIL_V(ret);
+		}
 		GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), (LPWSTR)current_short_dir_name.ptrw(), current_short_dir_name.size());
 		current_dir_name = current_short_dir_name;
 	}
@@ -1481,14 +1490,26 @@ Error OS_Windows::execute(const String &p_path, const List<String> &p_arguments,
 
 	Char16String current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	current_dir_name.resize_uninitialized(str_len + 1);
-	GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
-	if (current_dir_name.size() >= MAX_PATH) {
-		Char16String current_short_dir_name;
-		str_len = GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), nullptr, 0);
-		current_short_dir_name.resize_uninitialized(str_len);
-		GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), (LPWSTR)current_short_dir_name.ptrw(), current_short_dir_name.size());
-		current_dir_name = current_short_dir_name;
+	Error dir_err = current_dir_name.resize_uninitialized(str_len + 1);
+	if (dir_err == OK) {
+		GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
+		if (current_dir_name.size() >= MAX_PATH) {
+			Char16String current_short_dir_name;
+			str_len = GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), nullptr, 0);
+			dir_err = current_short_dir_name.resize_uninitialized(str_len);
+			if (dir_err == OK) {
+				GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), (LPWSTR)current_short_dir_name.ptrw(), current_short_dir_name.size());
+				current_dir_name = current_short_dir_name;
+			}
+		}
+	}
+	if (dir_err != OK) {
+		if (r_pipe) {
+			CloseHandle(pipe[0]); // Cleanup pipe handles.
+			CloseHandle(pipe[1]);
+			DeleteProcThreadAttributeList(pi.si.lpAttributeList);
+		}
+		ERR_FAIL_V(ERR_CANT_FORK);
 	}
 
 	int ret = CreateProcessW(nullptr, (LPWSTR)(command.utf16().ptrw()), nullptr, nullptr, inherit_handles, creation_flags, nullptr, (LPWSTR)current_dir_name.ptr(), si_w, &pi.pi);
@@ -1590,12 +1611,14 @@ Error OS_Windows::create_process(const String &p_path, const List<String> &p_arg
 
 	Char16String current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	current_dir_name.resize_uninitialized(str_len + 1);
+	Error dir_err = current_dir_name.resize_uninitialized(str_len + 1);
+	ERR_FAIL_COND_V(dir_err != OK, ERR_CANT_FORK);
 	GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
 	if (current_dir_name.size() >= MAX_PATH) {
 		Char16String current_short_dir_name;
 		str_len = GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), nullptr, 0);
-		current_short_dir_name.resize_uninitialized(str_len);
+		dir_err = current_short_dir_name.resize_uninitialized(str_len);
+		ERR_FAIL_COND_V(dir_err != OK, ERR_CANT_FORK);
 		GetShortPathNameW((LPCWSTR)current_dir_name.ptr(), (LPWSTR)current_short_dir_name.ptrw(), current_short_dir_name.size());
 		current_dir_name = current_short_dir_name;
 	}
@@ -1705,7 +1728,8 @@ Error OS_Windows::set_cwd(const String &p_cwd) {
 String OS_Windows::get_cwd() const {
 	Char16String real_current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	real_current_dir_name.resize_uninitialized(str_len + 1);
+	Error err = real_current_dir_name.resize_uninitialized(str_len + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	GetCurrentDirectoryW(real_current_dir_name.size(), (LPWSTR)real_current_dir_name.ptrw());
 	return String::utf16((const char16_t *)real_current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/');
 }
@@ -1739,7 +1763,8 @@ Vector<String> OS_Windows::get_system_fonts() const {
 		hr = family_names->GetStringLength(index, &length);
 		ERR_CONTINUE(FAILED(hr));
 
-		name.resize_uninitialized(length + 1);
+		const Error name_err = name.resize_uninitialized(static_cast<int64_t>(length) + 1);
+		ERR_CONTINUE(name_err != OK);
 		hr = family_names->GetString(index, (WCHAR *)name.ptrw(), length + 1);
 		ERR_CONTINUE(FAILED(hr));
 
@@ -2872,15 +2897,21 @@ OS_Windows::OS_Windows(HINSTANCE _hInstance) {
 	// Reset CWD to ensure long path is used.
 	Char16String current_dir_name;
 	size_t str_len = GetCurrentDirectoryW(0, nullptr);
-	current_dir_name.resize_uninitialized(str_len + 1);
-	GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
+	if (current_dir_name.resize_uninitialized(str_len + 1) == OK) {
+		GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
 
-	Char16String new_current_dir_name;
-	str_len = GetLongPathNameW((LPCWSTR)current_dir_name.get_data(), nullptr, 0);
-	new_current_dir_name.resize_uninitialized(str_len + 1);
-	GetLongPathNameW((LPCWSTR)current_dir_name.get_data(), (LPWSTR)new_current_dir_name.ptrw(), new_current_dir_name.size());
+		Char16String new_current_dir_name;
+		str_len = GetLongPathNameW((LPCWSTR)current_dir_name.get_data(), nullptr, 0);
+		if (new_current_dir_name.resize_uninitialized(str_len + 1) == OK) {
+			GetLongPathNameW((LPCWSTR)current_dir_name.get_data(), (LPWSTR)new_current_dir_name.ptrw(), new_current_dir_name.size());
 
-	SetCurrentDirectoryW((LPCWSTR)new_current_dir_name.get_data());
+			SetCurrentDirectoryW((LPCWSTR)new_current_dir_name.get_data());
+		} else {
+			ERR_PRINT("Failed to allocate the long current directory name.");
+		}
+	} else {
+		ERR_PRINT("Failed to allocate the current directory name.");
+	}
 
 #ifndef WINDOWS_SUBSYSTEM_CONSOLE
 	RedirectIOToConsole();

@@ -190,7 +190,11 @@ Dictionary OpenXRSelectRuntime::_enumerate_runtimes() {
 	}
 
 	Char16String value_name;
-	value_name.resize_uninitialized(max_value_len + 1);
+	Error err = value_name.resize_uninitialized(static_cast<int64_t>(max_value_len) + 1);
+	if (err != OK) {
+		RegCloseKey(hkey);
+		ERR_FAIL_V(default_runtimes);
+	}
 	DWORD value_len, value_type;
 
 	for (DWORD i = 0; i < value_count; i++) {

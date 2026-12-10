@@ -68,7 +68,8 @@ String ResourceUID::id_to_text(ID p_id) const {
 
 	// tmp_size + uid:// (6) + 1 for null.
 	String txt;
-	txt.resize_uninitialized(tmp_size + 7);
+	Error err = txt.resize_uninitialized(tmp_size + 7);
+	ERR_FAIL_COND_V(err != OK, String());
 
 	char32_t *p = txt.ptrw();
 	p[0] = 'u';

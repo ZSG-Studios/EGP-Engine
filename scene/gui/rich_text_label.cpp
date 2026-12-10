@@ -286,7 +286,8 @@ String RichTextLabel::_letters(int p_num, bool p_capitalize) const {
 	} while (n);
 
 	String s;
-	s.resize_uninitialized(chars + 1);
+	Error err = s.resize_uninitialized(chars + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *c = s.ptrw();
 	c[chars] = 0;
 	n = p_num;

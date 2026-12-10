@@ -58,7 +58,8 @@ bool is_operator_char(unsigned char c) {
 String remove_spaces(String &p_str) {
 	String res;
 	// Result is guaranteed to not be longer than the input.
-	res.resize_uninitialized(p_str.size());
+	Error err = res.resize_uninitialized(p_str.size());
+	ERR_FAIL_COND_V(err != OK, String());
 	int wp = 0;
 	char32_t last = 0;
 	bool has_removed = false;

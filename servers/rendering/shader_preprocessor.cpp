@@ -357,7 +357,8 @@ String ShaderPreprocessor::vector_to_string(const LocalVector<char32_t> &p_v, in
 	const int count = stop - p_start;
 
 	String result;
-	result.resize_uninitialized(count + 1);
+	Error err = result.resize_uninitialized(count + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	for (int i = 0; i < count; i++) {
 		result[i] = p_v[p_start + i];
 	}

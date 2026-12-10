@@ -62,7 +62,8 @@ String StringBuilder::as_string() const {
 	}
 
 	String string;
-	string.resize_uninitialized(string_length + 1);
+	Error err = string.resize_uninitialized(static_cast<int64_t>(string_length) + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *buffer = string.ptrw();
 
 	int current_position = 0;

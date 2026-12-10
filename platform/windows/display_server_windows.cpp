@@ -765,12 +765,16 @@ void DisplayServerWindows::_thread_fd_monitor(void *p_ud) {
 		if (dir.is_relative_path() || dir == ".") {
 			Char16String current_dir_name;
 			size_t str_len = GetCurrentDirectoryW(0, nullptr);
-			current_dir_name.resize_uninitialized(str_len + 1);
-			GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
-			if (dir == ".") {
-				dir = String::utf16((const char16_t *)current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/');
+			const Error dir_err = current_dir_name.resize_uninitialized(str_len + 1);
+			if (dir_err != OK) {
+				ERR_PRINT("Failed to allocate the current directory name.");
 			} else {
-				dir = String::utf16((const char16_t *)current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/').path_join(dir);
+				GetCurrentDirectoryW(current_dir_name.size(), (LPWSTR)current_dir_name.ptrw());
+				if (dir == ".") {
+					dir = String::utf16((const char16_t *)current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/');
+				} else {
+					dir = String::utf16((const char16_t *)current_dir_name.get_data()).trim_prefix(R"(\\?\)").replace_char('\\', '/').path_join(dir);
+				}
 			}
 		}
 		dir = dir.simplify_path();
@@ -3964,7 +3968,8 @@ static INT_PTR input_text_dialog_cmd_proc(HWND hWnd, UINT, WPARAM wParam, LPARAM
 		ERR_FAIL_NULL_V(text_edit, false);
 
 		Char16String text;
-		text.resize_uninitialized(GetWindowTextLengthW(text_edit) + 1);
+		const Error err = text.resize_uninitialized(static_cast<int64_t>(GetWindowTextLengthW(text_edit)) + 1);
+		ERR_FAIL_COND_V(err != OK, false);
 		GetWindowTextW(text_edit, (LPWSTR)text.get_data(), text.size());
 
 		const Callable *callback = (const Callable *)GetWindowLongPtrW(hWnd, GWLP_USERDATA);

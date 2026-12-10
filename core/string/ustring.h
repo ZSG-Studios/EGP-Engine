@@ -234,7 +234,8 @@ public:
 	}
 	_FORCE_INLINE_ CharStringT<T> &operator+=(T p_char) {
 		const int lhs_len = length();
-		resize_uninitialized(lhs_len + 2);
+		Error err = resize_uninitialized(static_cast<int64_t>(lhs_len) + 2);
+		ERR_FAIL_COND_V(err != OK, *this);
 
 		T *dst = ptrw();
 		dst[lhs_len] = p_char;

@@ -352,7 +352,8 @@ bool PackedSourcePCK::try_open_pack(const String &p_path, bool p_replace_files, 
 	for (int i = 0; i < file_count; i++) {
 		uint32_t sl = f->get_32();
 		CharString cs;
-		cs.resize_uninitialized(sl + 1);
+		const Error cs_err = cs.resize_uninitialized(static_cast<int64_t>(sl) + 1);
+		ERR_FAIL_COND_V(cs_err != OK, false);
 		f->get_buffer((uint8_t *)cs.ptr(), sl);
 		cs[sl] = 0;
 

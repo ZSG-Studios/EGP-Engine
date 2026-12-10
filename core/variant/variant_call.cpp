@@ -692,7 +692,8 @@ struct _VariantCall {
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
 			CharString cs;
-			cs.resize_uninitialized(p_instance->size() + 1);
+			Error err = cs.resize_uninitialized(p_instance->size() + 1);
+			ERR_FAIL_COND_V(err != OK, s);
 			memcpy(cs.ptrw(), r, p_instance->size());
 			cs[(int)p_instance->size()] = 0;
 

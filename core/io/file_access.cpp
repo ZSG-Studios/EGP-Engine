@@ -831,7 +831,8 @@ bool FileAccess::store_pascal_string(const String &p_string) {
 String FileAccess::get_pascal_string() {
 	uint32_t sl = get_32();
 	CharString cs;
-	cs.resize_uninitialized(sl + 1);
+	Error err = cs.resize_uninitialized(static_cast<int64_t>(sl) + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	get_buffer((uint8_t *)cs.ptr(), sl);
 	cs[sl] = 0;
 

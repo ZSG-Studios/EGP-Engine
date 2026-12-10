@@ -162,7 +162,8 @@ void String::append_latin1(const Span<char> &p_cstr) {
 	}
 
 	const int prev_length = length();
-	resize_uninitialized(prev_length + p_cstr.size() + 1); // include 0
+	Error err = resize_uninitialized(prev_length + p_cstr.size() + 1); // include 0
+	ERR_FAIL_COND(err != OK);
 
 	const char *src = p_cstr.ptr();
 	const char *end = src + p_cstr.size();
@@ -189,7 +190,8 @@ Error String::append_utf32(const Span<char32_t> &p_cstr) {
 	Error error = OK;
 
 	const int prev_length = length();
-	resize_uninitialized(prev_length + p_cstr.size() + 1);
+	const Error resize_err = resize_uninitialized(prev_length + p_cstr.size() + 1);
+	ERR_FAIL_COND_V(resize_err != OK, resize_err);
 	const char32_t *src = p_cstr.ptr();
 	const char32_t *end = p_cstr.ptr() + p_cstr.size();
 	char32_t *dst = ptrw() + prev_length;
@@ -224,7 +226,8 @@ void String::append_utf32_unchecked(const Span<char32_t> &p_span) {
 		return;
 	}
 	const int prev_length = length();
-	resize_uninitialized(prev_length + p_span.size() + 1); // + 1 for \0
+	Error err = resize_uninitialized(prev_length + p_span.size() + 1); // + 1 for \0
+	ERR_FAIL_COND(err != OK);
 	char32_t *dst = ptrw() + prev_length;
 	memcpy(dst, p_span.ptr(), p_span.size() * sizeof(char32_t));
 	*(dst + p_span.size()) = _null;
@@ -1352,7 +1355,8 @@ String String::join(const Vector<String> &p_parts) const {
 	new_size += 1;
 
 	String ret;
-	ret.resize_uninitialized(new_size);
+	Error err = ret.resize_uninitialized(new_size);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *ret_ptrw = ret.ptrw();
 	const char32_t *this_ptr = ptr();
 
@@ -1391,7 +1395,8 @@ String String::to_upper() const {
 	}
 
 	String upper;
-	upper.resize_uninitialized(size());
+	Error err = upper.resize_uninitialized(size());
+	ERR_FAIL_COND_V(err != OK, String());
 	const char32_t *old_ptr = ptr();
 	char32_t *upper_ptrw = upper.ptrw();
 
@@ -1410,7 +1415,8 @@ String String::to_lower() const {
 	}
 
 	String lower;
-	lower.resize_uninitialized(size());
+	Error err = lower.resize_uninitialized(size());
+	ERR_FAIL_COND_V(err != OK, String());
 	const char32_t *old_ptr = ptr();
 	char32_t *lower_ptrw = lower.ptrw();
 
@@ -1536,7 +1542,8 @@ String String::num_int64(int64_t p_num, int p_base, bool p_capitalize_hex) {
 		chars++;
 	}
 	String s;
-	s.resize_uninitialized(chars + 1);
+	Error err = s.resize_uninitialized(chars + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *c = s.ptrw();
 	c[chars] = 0;
 	n = p_num;
@@ -1571,7 +1578,8 @@ String String::num_uint64(uint64_t p_num, int p_base, bool p_capitalize_hex) {
 	} while (n);
 
 	String s;
-	s.resize_uninitialized(chars + 1);
+	Error err = s.resize_uninitialized(chars + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *c = s.ptrw();
 	c[chars] = 0;
 	n = p_num;
@@ -1662,7 +1670,8 @@ String String::hex_encode_buffer(const uint8_t *p_buffer, int p_len) {
 	static const char hex[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
 	String ret;
-	ret.resize_uninitialized(p_len * 2 + 1);
+	Error err = ret.resize_uninitialized(static_cast<int64_t>(p_len) * 2 + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *ret_ptrw = ret.ptrw();
 
 	for (int i = 0; i < p_len; i++) {
@@ -1719,7 +1728,8 @@ CharString String::ascii(bool p_allow_extended) const {
 	}
 
 	CharString cs;
-	cs.resize_uninitialized(size());
+	Error err = cs.resize_uninitialized(size());
+	ERR_FAIL_COND_V(err != OK, CharString());
 	char *cs_ptrw = cs.ptrw();
 	const char32_t *this_ptr = ptr();
 
@@ -1742,7 +1752,8 @@ Error String::append_ascii(const Span<char> &p_range) {
 	}
 
 	const int prev_length = length();
-	resize_uninitialized(prev_length + p_range.size() + 1); // Include \0
+	const Error resize_err = resize_uninitialized(prev_length + p_range.size() + 1); // Include \0
+	ERR_FAIL_COND_V(resize_err != OK, resize_err);
 
 	const char *src = p_range.ptr();
 	const char *end = src + p_range.size();
@@ -1791,7 +1802,8 @@ Error String::append_utf8(const char *p_utf8, int64_t p_len) {
 
 	const int prev_length = length();
 	// If all utf8 characters maps to ASCII, then the max size will be p_len, and we add +1 for the null termination.
-	resize_uninitialized(prev_length + p_len + 1);
+	const Error resize_err = resize_uninitialized(prev_length + p_len + 1);
+	ERR_FAIL_COND_V(resize_err != OK, resize_err);
 	char32_t *dst = ptrw() + prev_length;
 
 	Error result = Error::OK;
@@ -1950,7 +1962,7 @@ CharString String::utf8(Vector<uint8_t> *r_ch_length_map) const {
 	}
 
 	const char32_t *d = &operator[](0);
-	int fl = 0;
+	int64_t fl = 0; // Up to 6 bytes per character, so it can exceed INT32_MAX; resize_uninitialized() rejects that.
 	for (int i = 0; i < l; i++) {
 		uint32_t c = d[i];
 		uint8_t ch_w = 1;
@@ -1983,7 +1995,8 @@ CharString String::utf8(Vector<uint8_t> *r_ch_length_map) const {
 		return utf8s;
 	}
 
-	utf8s.resize_uninitialized(fl + 1);
+	Error err = utf8s.resize_uninitialized(fl + 1);
+	ERR_FAIL_COND_V(err != OK, CharString());
 	uint8_t *cdst = (uint8_t *)utf8s.get_data();
 
 #define APPEND_CHAR(m_c) *(cdst++) = m_c
@@ -2104,7 +2117,8 @@ Error String::append_utf16(const char16_t *p_utf16, int64_t p_len, bool p_defaul
 	}
 
 	const int prev_length = length();
-	resize_uninitialized(prev_length + str_size + 1);
+	const Error resize_err = resize_uninitialized(static_cast<int64_t>(prev_length) + str_size + 1);
+	ERR_FAIL_COND_V(resize_err != OK, resize_err);
 	char32_t *dst = ptrw() + prev_length;
 	dst[str_size] = 0;
 
@@ -2153,7 +2167,7 @@ Char16String String::utf16() const {
 	}
 
 	const char32_t *d = &operator[](0);
-	int fl = 0;
+	int64_t fl = 0; // Up to 2 units per character, so it can exceed INT32_MAX; resize_uninitialized() rejects that.
 	for (int i = 0; i < l; i++) {
 		uint32_t c = d[i];
 		if (c <= 0xffff) { // 16 bits.
@@ -2174,7 +2188,8 @@ Char16String String::utf16() const {
 		return utf16s;
 	}
 
-	utf16s.resize_uninitialized(fl + 1);
+	Error err = utf16s.resize_uninitialized(fl + 1);
+	ERR_FAIL_COND_V(err != OK, Char16String());
 	uint16_t *cdst = (uint16_t *)utf16s.get_data();
 
 #define APPEND_CHAR(m_c) *(cdst++) = m_c
@@ -2874,7 +2889,8 @@ String String::insert(int p_at_pos, const String &p_string) const {
 	}
 
 	String ret;
-	ret.resize_uninitialized(length() + p_string.length() + 1);
+	Error err = ret.resize_uninitialized(static_cast<int64_t>(length()) + p_string.length() + 1);
+	ERR_FAIL_COND_V(err != OK, *this);
 	char32_t *ret_ptrw = ret.ptrw();
 	const char32_t *this_ptr = ptr();
 
@@ -2938,7 +2954,8 @@ String String::remove_char(char32_t p_char) const {
 
 	// If we found at least one occurrence of `char`, create new string, allocating enough space for the current length minus one.
 	String new_string;
-	new_string.resize_uninitialized(len);
+	Error err = new_string.resize_uninitialized(len);
+	ERR_FAIL_COND_V(err != OK, *this);
 	char32_t *new_ptr = new_string.ptrw();
 
 	// Copy part of input before `char`.
@@ -2993,7 +3010,8 @@ static String _remove_chars_common(const String &p_this, const T *p_chars, int64
 
 	// If we found at least one occurrence of `chars`, create new string, allocating enough space for the current length minus one.
 	String new_string;
-	new_string.resize_uninitialized(len);
+	Error err = new_string.resize_uninitialized(len);
+	ERR_FAIL_COND_V(err != OK, p_this);
 	char32_t *new_ptr = new_string.ptrw();
 
 	// Copy part of input before `char`.
@@ -3673,7 +3691,9 @@ static String _replace_common(const String &p_this, const String &p_key, const S
 	const int with_length = p_with.length();
 	const int old_length = p_this.length();
 
-	new_string.resize_uninitialized(old_length + int(found.size()) * (with_length - key_length) + 1);
+	// In int64_t: many replacements can exceed INT32_MAX, which resize_uninitialized() rejects.
+	Error err = new_string.resize_uninitialized(static_cast<int64_t>(old_length) + static_cast<int64_t>(found.size()) * (with_length - key_length) + 1);
+	ERR_FAIL_COND_V(err != OK, p_this);
 
 	char32_t *new_ptrw = new_string.ptrw();
 	const char32_t *old_ptr = p_this.ptr();
@@ -3732,7 +3752,9 @@ static String _replace_common(const String &p_this, const char *p_key, const cha
 	const int with_length = with_string.length();
 	const int old_length = p_this.length();
 
-	new_string.resize_uninitialized(old_length + int(found.size()) * (with_length - key_length) + 1);
+	// In int64_t: many replacements can exceed INT32_MAX, which resize_uninitialized() rejects.
+	Error err = new_string.resize_uninitialized(static_cast<int64_t>(old_length) + static_cast<int64_t>(found.size()) * (with_length - key_length) + 1);
+	ERR_FAIL_COND_V(err != OK, p_this);
 
 	char32_t *new_ptrw = new_string.ptrw();
 	const char32_t *old_ptr = p_this.ptr();
@@ -3778,7 +3800,8 @@ String String::replace_first(const String &p_key, const String &p_with) const {
 		const int with_length = p_with.length();
 
 		String new_string;
-		new_string.resize_uninitialized(old_length + (with_length - key_length) + 1);
+		Error err = new_string.resize_uninitialized(static_cast<int64_t>(old_length) + (with_length - key_length) + 1);
+		ERR_FAIL_COND_V(err != OK, *this);
 
 		char32_t *new_ptrw = new_string.ptrw();
 		const char32_t *old_ptr = ptr();
@@ -3818,7 +3841,8 @@ String String::replace_first(const char *p_key, const char *p_with) const {
 		const int with_length = static_cast<int>(with_size);
 
 		String new_string;
-		new_string.resize_uninitialized(old_length + (with_length - key_length) + 1);
+		Error err = new_string.resize_uninitialized(static_cast<int64_t>(old_length) + (with_length - key_length) + 1);
+		ERR_FAIL_COND_V(err != OK, *this);
 
 		char32_t *new_ptrw = new_string.ptrw();
 		const char32_t *old_ptr = ptr();
@@ -3873,7 +3897,8 @@ String String::replace_char(char32_t p_key, char32_t p_with) const {
 
 	// If we found at least one occurrence of `key`, create new string.
 	String new_string;
-	new_string.resize_uninitialized(len + 1);
+	Error err = new_string.resize_uninitialized(len + 1);
+	ERR_FAIL_COND_V(err != OK, *this);
 	char32_t *new_ptr = new_string.ptrw();
 
 	// Copy part of input before `key`.
@@ -3926,7 +3951,8 @@ static String _replace_chars_common(const String &p_this, const T *p_keys, int64
 
 	// If we found at least one occurrence of `keys`, create new string.
 	String new_string;
-	new_string.resize_uninitialized(len + 1);
+	Error err = new_string.resize_uninitialized(len + 1);
+	ERR_FAIL_COND_V(err != OK, p_this);
 	char32_t *new_ptr = new_string.ptrw();
 
 	// Copy part of input before `key`.
@@ -3978,7 +4004,8 @@ String String::repeat(int p_count) const {
 
 	int len = length();
 	String new_string = *this;
-	new_string.resize_uninitialized(p_count * len + 1);
+	Error err = new_string.resize_uninitialized(static_cast<int64_t>(p_count) * len + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 
 	char32_t *dst = new_string.ptrw();
 	int offset = 1;
@@ -3998,7 +4025,8 @@ String String::reverse() const {
 		return *this;
 	}
 	String new_string;
-	new_string.resize_uninitialized(len + 1);
+	Error err = new_string.resize_uninitialized(len + 1);
+	ERR_FAIL_COND_V(err != OK, *this);
 
 	const char32_t *src = ptr();
 	char32_t *dst = new_string.ptrw();
@@ -4697,7 +4725,8 @@ String String::xml_unescape() const {
 	if (len == 0) {
 		return String();
 	}
-	str.resize_uninitialized(len + 1);
+	Error err = str.resize_uninitialized(len + 1);
+	ERR_FAIL_COND_V(err != OK, String());
 	char32_t *str_ptrw = str.ptrw();
 	_xml_unescape(get_data(), l, str_ptrw);
 	str_ptrw[len] = 0;

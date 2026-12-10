@@ -100,7 +100,8 @@ bool OptimizedTranslation::generate(const Ref<Translation> &p_from) {
 
 		if (ps.orig_len != 0) {
 			CharString dst_s;
-			dst_s.resize_uninitialized(src_s.size());
+			const Error dst_err = dst_s.resize_uninitialized(src_s.size());
+			ERR_FAIL_COND_V(dst_err != OK, false);
 			int ret = smaz_compress(src_s.get_data(), src_s.size(), dst_s.ptrw(), src_s.size());
 			if (ret >= src_s.size()) {
 				//if compressed is larger than original, just use original
@@ -113,7 +114,8 @@ bool OptimizedTranslation::generate(const Ref<Translation> &p_from) {
 			}
 		} else {
 			ps.orig_len = 1;
-			ps.compressed.resize_uninitialized(1);
+			const Error compressed_err = ps.compressed.resize_uninitialized(1);
+			ERR_FAIL_COND_V(compressed_err != OK, false);
 			ps.compressed[0] = 0;
 		}
 

@@ -44,6 +44,11 @@ class StringBuffer {
 		return static_cast<String &>(buffer).is_empty() ? short_buffer : buffer.ptrw();
 	}
 
+	// Number of characters current_buffer_ptr() can hold; reserve() leaves it unchanged when the buffer cannot grow.
+	_FORCE_INLINE_ int _capacity() const {
+		return buffer.is_empty() ? SHORT_BUFFER_SIZE : buffer.size();
+	}
+
 public:
 	StringBuffer &append(char32_t p_char);
 	StringBuffer &append(const String &p_string);
@@ -82,7 +87,9 @@ public:
 
 template <int SHORT_BUFFER_SIZE>
 StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::append(char32_t p_char) {
+	ERR_FAIL_COND_V(string_length > INT32_MAX - 2, *this);
 	reserve(string_length + 2);
+	ERR_FAIL_COND_V(_capacity() < string_length + 2, *this);
 	current_buffer_ptr()[string_length++] = p_char;
 	return *this;
 }
@@ -95,7 +102,10 @@ StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::append(const S
 template <int SHORT_BUFFER_SIZE>
 StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::append(const char *p_str) {
 	int len = strlen(p_str);
+	// The new length must fit the int sizes reserve() takes.
+	ERR_FAIL_COND_V(static_cast<int64_t>(string_length) + len + 1 > INT32_MAX, *this);
 	reserve(string_length + len + 1);
+	ERR_FAIL_COND_V(_capacity() < string_length + len + 1, *this);
 
 	char32_t *buf = current_buffer_ptr();
 	for (const char *c_ptr = p_str; *c_ptr; ++c_ptr) {
@@ -110,7 +120,10 @@ StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::append(const c
 	while ((p_clip_to_len < 0 || len < p_clip_to_len) && p_str[len]) {
 		++len;
 	}
+	// The new length must fit the int sizes reserve() takes.
+	ERR_FAIL_COND_V(static_cast<int64_t>(string_length) + len + 1 > INT32_MAX, *this);
 	reserve(string_length + len + 1);
+	ERR_FAIL_COND_V(_capacity() < string_length + len + 1, *this);
 	memcpy(&(current_buffer_ptr()[string_length]), p_str, len * sizeof(char32_t));
 	string_length += len;
 
@@ -127,7 +140,8 @@ StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::reserve(int p_
 	}
 
 	bool need_copy = string_length > 0 && buffer.is_empty();
-	buffer.resize_uninitialized(Math::next_power_of_2((uint32_t)p_size));
+	const Error err = buffer.resize_uninitialized(Math::next_power_of_2(static_cast<uint32_t>(p_size)));
+	ERR_FAIL_COND_V(err != OK, *this);
 	if (need_copy) {
 		memcpy(buffer.ptrw(), short_buffer, string_length * sizeof(char32_t));
 	}
