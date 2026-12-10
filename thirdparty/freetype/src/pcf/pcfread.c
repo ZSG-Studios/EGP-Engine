@@ -989,8 +989,9 @@ THE SOFTWARE.
                 format,
                 PCF_BYTE_ORDER( format ) == MSBFirst ? "MSB" : "LSB" ));
 
-    if ( !PCF_FORMAT_MATCH( format, PCF_DEFAULT_FORMAT ) &&
-         !PCF_FORMAT_MATCH( format, PCF_BDF_ENCODINGS )  )
+    /* PCF_BDF_ENCODINGS has no bits inside PCF_FORMAT_MASK, so it */
+    /* matches exactly the formats PCF_DEFAULT_FORMAT matches.      */
+    if ( !PCF_FORMAT_MATCH( format, PCF_DEFAULT_FORMAT ) )
       return FT_THROW( Invalid_File_Format );
 
     if ( PCF_BYTE_ORDER( format ) == MSBFirst )

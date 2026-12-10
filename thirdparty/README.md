@@ -338,6 +338,9 @@ Files extracted from upstream source:
 - `include/` folder, minus the `dlg` subfolder
 - `LICENSE.TXT` and `docs/FTL.TXT`
 
+Patches:
+
+- `0001-pcf-duplicate-format-test.patch` (EGP: GCC warning set, see the commit)
 
 ## gamepadmotionhelpers
 
