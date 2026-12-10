@@ -35,9 +35,6 @@
 #include "core/variant/dictionary.h"
 
 // T-Q1 ... T-Q12 (PLAN-B 9, WP5): the PhysicsDirectSpaceState2D queries and body_test_motion with Godot 2D semantics.
-// The tests that need real shapes are pending on WP2 (the 2D shapes): until WP2 merges every shape builds nothing,
-// so they run as TEST_CASE_MAY_FAIL with "Pending WP2" in their names. Switch each to TEST_CASE when WP2 merges;
-// the final gate is all tests on.
 namespace TestJolt2DQueries {
 
 using namespace TestJolt2D;
@@ -128,7 +125,7 @@ inline bool cast_ray(PhysicsDirectSpaceState2D *p_state, const Vector2 &p_from, 
 	return p_state->intersect_ray(parameters, r_result);
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q1 intersect_ray hits each shape type, and hit_from_inside reports the start") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and hit_from_inside reports the start") {
 	QueryScope scope;
 
 	// One shape per row, each with its left edge where the ray along the row enters it.
@@ -180,7 +177,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q1 intersect_ray hit
 	CHECK_FALSE(cast_ray(state, Vector2(0, 0), Vector2(150, 0), ignored, false));
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q2 intersect_point filters by canvas instance and pickable") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q2 intersect_point filters by canvas instance and pickable") {
 	QueryScope scope;
 
 	const RID shape = scope.rectangle(Vector2(20, 20));
@@ -216,7 +213,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q2 intersect_point f
 	CHECK(state->intersect_point(parameters, results, 8) == 0);
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q3 intersect_shape uses the margin and the motion") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q3 intersect_shape uses the margin and the motion") {
 	QueryScope scope;
 
 	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
@@ -244,7 +241,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q3 intersect_shape u
 	CHECK(state->intersect_shape(parameters, results, 4) == 0);
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px") {
 	QueryScope scope;
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
@@ -271,7 +268,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q4 cast_motion finds
 	CHECK(unsafe == real_t(1.0));
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
 	QueryScope scope;
 
 	// The box's top is at y = -50 and it moves right.
@@ -323,7 +320,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q6 body_test_motion with nothing in the wa
 	CHECK(result.collider_id.is_null());
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7 recovery_as_collision reports a resting floor") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q7 recovery_as_collision reports a resting floor") {
 	QueryScope scope;
 
 	// The floor's top is at y = 80; the body stands on it.
@@ -344,7 +341,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7 recovery_as_colli
 	CHECK(free_result.travel.y > -CAST_TOLERANCE);
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7b body_test_motion scales the body's shapes once") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q7b body_test_motion scales the body's shapes once") {
 	QueryScope scope;
 
 	// The floor's top is at y = 80. The body's 10 px box at scale 2 reaches y = 70; scaled twice it would overlap the
@@ -360,7 +357,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7b body_test_motion
 	CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q8 collide_separation_ray decides whether a separation ray stops the motion") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q8 collide_separation_ray decides whether a separation ray stops the motion") {
 	QueryScope scope;
 
 	// The floor's top is at y = 80; the ray reaches y = 70.
@@ -378,7 +375,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q8 collide_separatio
 	CHECK(is_near(snapped.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q9 sliding over a floor of tiles hits no tile seam") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q9 sliding over a floor of tiles hits no tile seam") {
 	QueryScope scope;
 
 	// Tiles of 32 px with their tops at y = 84.
@@ -403,7 +400,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q9 sliding over a fl
 	}
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q10 one-way platforms in the motion test") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test") {
 	QueryScope scope;
 
 	// The platform's top is at y = 95 and its bottom at y = 105; it collides from above.
@@ -457,7 +454,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q10 one-way platform
 	}
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q11 exclude_bodies, exclude_objects and collision exceptions") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q11 exclude_bodies, exclude_objects and collision exceptions") {
 	QueryScope scope;
 
 	// Two walls in the same place, 50 px to the right.
@@ -487,7 +484,7 @@ TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q11 exclude_bodies, 
 	CHECK_FALSE(scope.server->body_test_motion(body, parameters, &result));
 }
 
-TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q12 collider_velocity is a kinematic platform's velocity") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q12 collider_velocity is a kinematic platform's velocity") {
 	QueryScope scope;
 
 	// The platform's top is at y = 80; the body stands on it.
