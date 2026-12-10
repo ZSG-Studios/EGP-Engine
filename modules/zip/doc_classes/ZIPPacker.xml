@@ -67,7 +67,7 @@
 			<description>
 				Starts writing to a file within the archive. Only one file can be written at the same time. If [param modified_time] is set to [code]0[/code], current system time is used.
 				Must be called after [method open].
-				[b]Note:[/b] The file is always started as a Zip64 entry, because its final size is not known yet, so a single file can hold 4 GiB or more. Zip64 is part of the ZIP format and is read by current archive tools, but a ZIP reader without Zip64 support cannot open these entries.
+				[b]Note:[/b] The file is always started as a Zip64 entry, because its final size is not known yet, so a single file can hold 4 GiB or more. Zip64 is part of the ZIP format and is read by current archive tools, but a ZIP reader without Zip64 support may not open these entries.
 			</description>
 		</method>
 		<method name="write_file">
