@@ -161,7 +161,7 @@ void editor_register_icons(const Ref<Theme> &p_theme, bool p_dark_theme, float p
 	// Generate thumbnail icons with the given thumbnail size.
 	// See editor\icons\editor_icons_builders.py for the code that determines which icons are thumbnails.
 	if (p_thumb_size >= 64) {
-		const float scale = static_cast<float>(p_thumb_size) / 64.0f * EDSCALE;
+		const float scale = static_cast<float>(static_cast<float>(p_thumb_size) / 64.0 * EDSCALE);
 		for (int i = 0; i < editor_bg_thumbs_count; i++) {
 			const int index = editor_bg_thumbs_indices[i];
 			Ref<DPITexture> icon;
@@ -184,7 +184,7 @@ void editor_register_icons(const Ref<Theme> &p_theme, bool p_dark_theme, float p
 			p_theme->set_icon(editor_icons_names[index], EditorStringName(EditorIcons), icon);
 		}
 	} else {
-		const float scale = static_cast<float>(p_thumb_size) / 32.0f * EDSCALE;
+		const float scale = static_cast<float>(static_cast<float>(p_thumb_size) / 32.0 * EDSCALE);
 		for (int i = 0; i < editor_md_thumbs_count; i++) {
 			const int index = editor_md_thumbs_indices[i];
 			Ref<DPITexture> icon;

@@ -148,7 +148,7 @@ Ref<StyleBoxFlat> EditorThemeManager::make_flat_stylebox(Color p_color, float p_
 	Ref<StyleBoxFlat> style(memnew(StyleBoxFlat));
 	style->set_bg_color(p_color);
 	// Adjust level of detail based on the corners' effective sizes.
-	style->set_corner_detail(static_cast<int>(Math::ceil(0.8f * p_corner_width * EDSCALE)));
+	style->set_corner_detail(static_cast<int>(Math::ceil(0.8 * p_corner_width * EDSCALE)));
 	style->set_corner_radius_all(static_cast<int>(p_corner_width * EDSCALE));
 	style->set_content_margin_individual(p_margin_left * EDSCALE, p_margin_top * EDSCALE, p_margin_right * EDSCALE, p_margin_bottom * EDSCALE);
 	return style;
@@ -430,9 +430,9 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 	config.dark_icon_and_font = is_dark_icon_and_font();
 
 	config.base_margin = config.base_spacing;
-	config.increased_margin = static_cast<int>(config.base_spacing + config.extra_spacing * 0.75f);
+	config.increased_margin = static_cast<int>(config.base_spacing + config.extra_spacing * 0.75);
 	config.separation_margin = static_cast<int>((config.base_spacing + config.extra_spacing / 2) * EDSCALE);
-	config.popup_margin = static_cast<int>(config.base_margin * 2.4f * EDSCALE);
+	config.popup_margin = static_cast<int>(config.base_margin * 2.4 * EDSCALE);
 	// Make sure content doesn't stick to window decorations; this can be fixed in future with layout changes.
 	config.window_border_margin = static_cast<int>(MAX(1.0f, config.base_margin * EDSCALE));
 	config.top_bar_separation = static_cast<int>(MAX(1.0f, config.base_margin * EDSCALE));
@@ -507,8 +507,8 @@ void EditorThemeManager::_populate_text_editor_styles(const Ref<EditorTheme> &p_
 			colors["text_editor/theme/highlighting/string_placeholder_color"] = p_config.dark_icon_and_font ? Color(1, 0.75f, 0.4f) : Color(0.93f, 0.6f, 0.33f);
 
 			// Use the brightest background color on a light theme (which generally uses a negative contrast rate).
-			colors["text_editor/theme/highlighting/background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * (p_config.dark_icon_and_font ? 1.2f : 1.8f)).clamp();
-			colors["text_editor/theme/highlighting/completion_background_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * 0.3f).clamp();
+			colors["text_editor/theme/highlighting/background_color"] = p_config.base_color.lerp(Color(0, 0, 0), static_cast<float>(p_config.contrast * (p_config.dark_icon_and_font ? 1.2 : 1.8))).clamp();
+			colors["text_editor/theme/highlighting/completion_background_color"] = p_config.base_color.lerp(Color(0, 0, 0), static_cast<float>(p_config.contrast * 0.3)).clamp();
 			colors["text_editor/theme/highlighting/completion_selected_color"] = alpha1;
 			colors["text_editor/theme/highlighting/completion_existing_color"] = alpha2;
 			// Same opacity as the scroll grabber editor icon.
@@ -526,7 +526,7 @@ void EditorThemeManager::_populate_text_editor_styles(const Ref<EditorTheme> &p_
 			colors["text_editor/theme/highlighting/current_line_color"] = alpha1;
 			// Contrast is positive in dark themes and negative in light themes. Lerping with a negative weight
 			// gives us lighter lines than base_color in dark themes and darker lines in light themes.
-			colors["text_editor/theme/highlighting/line_length_guideline_color"] = p_config.base_color.lerp(Color(0, 0, 0), p_config.contrast * -1.25f).clamp();
+			colors["text_editor/theme/highlighting/line_length_guideline_color"] = p_config.base_color.lerp(Color(0, 0, 0), static_cast<float>(p_config.contrast * -1.25)).clamp();
 			colors["text_editor/theme/highlighting/word_highlighted_color"] = alpha1;
 			colors["text_editor/theme/highlighting/number_color"] = p_config.dark_icon_and_font ? Color(0.63f, 1, 0.88f) : Color(0, 0.55f, 0.28f, 1);
 			colors["text_editor/theme/highlighting/function_color"] = p_config.dark_icon_and_font ? Color(0.34f, 0.7f, 1.0f) : Color(0, 0.225f, 0.9f, 1);
