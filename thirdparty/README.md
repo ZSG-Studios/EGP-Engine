@@ -1140,6 +1140,7 @@ Patches:
 - `0003-fix-musl-build.patch` ([GH-34250](https://github.com/godotengine/godot/pull/34250))
 - `0004-fix-msvc-arm-build.patch` ([GH-34331](https://github.com/godotengine/godot/pull/34331))
 - `0005-gcc13-include-fix.patch` ([GH-61310](https://github.com/godotengine/godot/pull/61310), [GH-77949](https://github.com/godotengine/godot/pull/77949))
+- `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## volk

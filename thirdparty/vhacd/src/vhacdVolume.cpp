@@ -1355,23 +1355,23 @@ void TetrahedronSet::AddClippedTetrahedra(const Vec3<double> (&pts)[10], const i
     }
 }
 
-void TetrahedronSet::Intersect(const Plane& plane,
-    SArray<Vec3<double> >* const positivePts,
-    SArray<Vec3<double> >* const negativePts,
-    const size_t sampling) const
+void TetrahedronSet::Intersect(const Plane&,
+    SArray<Vec3<double> >* const,
+    SArray<Vec3<double> >* const,
+    const size_t) const
 {
     const size_t nTetrahedra = m_tetrahedra.Size();
     if (nTetrahedra == 0)
         return;
 }
-void TetrahedronSet::ComputeExteriorPoints(const Plane& plane,
-    const Mesh& mesh,
-    SArray<Vec3<double> >* const exteriorPts) const
+void TetrahedronSet::ComputeExteriorPoints(const Plane&,
+    const Mesh&,
+    SArray<Vec3<double> >* const) const
 {
 }
-void TetrahedronSet::ComputeClippedVolumes(const Plane& plane,
-    double& positiveVolume,
-    double& negativeVolume) const
+void TetrahedronSet::ComputeClippedVolumes(const Plane&,
+    double&,
+    double&) const
 {
     const size_t nTetrahedra = m_tetrahedra.Size();
     if (nTetrahedra == 0)
