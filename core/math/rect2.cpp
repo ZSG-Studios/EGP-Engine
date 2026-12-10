@@ -122,10 +122,10 @@ bool Rect2::intersects_ray(const Point2 &p_from, const Vector2 &p_dir, Point2 *r
 	Vector2 dir = p_dir.normalized();
 	// Avoid division by zero by ensuring an epsilon value.
 	if (Math::is_zero_approx(dir.x)) {
-		dir.x = 1e-10;
+		dir.x = real_t(1e-10);
 	}
 	if (Math::is_zero_approx(dir.y)) {
-		dir.y = 1e-10;
+		dir.y = real_t(1e-10);
 	}
 
 	real_t t_x1 = (position.x - p_from.x) / dir.x;

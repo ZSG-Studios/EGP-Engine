@@ -860,7 +860,7 @@ Vector<Vector3> Geometry3D::compute_convex_mesh_points(const Plane *p_planes, in
 }
 
 #define square(m_s) ((m_s) * (m_s))
-#define BIG_VAL 1e20
+#define BIG_VAL 1e20f // Used with float only.
 
 /* dt of 1d function using squared distance */
 static void edt(float *p_f, int p_stride, int p_n) {

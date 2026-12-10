@@ -187,7 +187,7 @@ Basis Basis::diagonalize() {
 		// Compute the rotation angle
 		real_t angle;
 		if (Math::is_equal_approx(rows[j][j], rows[i][i])) {
-			angle = Math::PI / 4;
+			angle = real_t(Math::PI / 4);
 		} else {
 			angle = 0.5f * Math::atan(2 * rows[i][j] / (rows[j][j] - rows[i][i]));
 		}
@@ -457,7 +457,7 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 	// This epsilon value results in angles within a +/- 0.04 degree range being simplified/truncated.
 	// Based on testing, this is the largest the epsilon can be without the angle truncation becoming
 	// visually noticeable.
-	const real_t epsilon = 0.00000025;
+	const real_t epsilon = real_t(0.00000025);
 
 	switch (p_order) {
 		case EulerOrder::XYZ: {
@@ -485,12 +485,12 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 					}
 				} else {
 					euler.x = Math::atan2(rows[2][1], rows[1][1]);
-					euler.y = -Math::PI / 2.0f;
+					euler.y = real_t(-Math::PI / 2.0);
 					euler.z = 0.0f;
 				}
 			} else {
 				euler.x = Math::atan2(rows[2][1], rows[1][1]);
-				euler.y = Math::PI / 2.0f;
+				euler.y = real_t(Math::PI / 2.0);
 				euler.z = 0.0f;
 			}
 			return euler;
@@ -514,13 +514,13 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 					// It's -1
 					euler.x = -Math::atan2(rows[1][2], rows[2][2]);
 					euler.y = 0.0f;
-					euler.z = Math::PI / 2.0f;
+					euler.z = real_t(Math::PI / 2.0);
 				}
 			} else {
 				// It's 1
 				euler.x = -Math::atan2(rows[1][2], rows[2][2]);
 				euler.y = 0.0f;
-				euler.z = -Math::PI / 2.0f;
+				euler.z = real_t(-Math::PI / 2.0);
 			}
 			return euler;
 		}
@@ -550,12 +550,12 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 						euler.z = std::atan2(rows[1][0], rows[1][1]);
 					}
 				} else { // m12 == -1
-					euler.x = Math::PI * 0.5f;
+					euler.x = real_t(Math::PI * 0.5);
 					euler.y = std::atan2(rows[0][1], rows[0][0]);
 					euler.z = 0;
 				}
 			} else { // m12 == 1
-				euler.x = -Math::PI * 0.5f;
+				euler.x = real_t(-Math::PI * 0.5);
 				euler.y = -std::atan2(rows[0][1], rows[0][0]);
 				euler.z = 0;
 			}
@@ -581,13 +581,13 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 					// It's -1
 					euler.x = Math::atan2(rows[2][1], rows[2][2]);
 					euler.y = 0.0f;
-					euler.z = -Math::PI / 2.0f;
+					euler.z = real_t(-Math::PI / 2.0);
 				}
 			} else {
 				// It's 1
 				euler.x = Math::atan2(rows[2][1], rows[2][2]);
 				euler.y = 0.0f;
-				euler.z = Math::PI / 2.0f;
+				euler.z = real_t(Math::PI / 2.0);
 			}
 			return euler;
 		} break;
@@ -607,13 +607,13 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 					euler.z = Math::atan2(-rows[0][1], rows[1][1]);
 				} else {
 					// It's -1
-					euler.x = -Math::PI / 2.0f;
+					euler.x = real_t(-Math::PI / 2.0);
 					euler.y = Math::atan2(rows[0][2], rows[0][0]);
 					euler.z = 0;
 				}
 			} else {
 				// It's 1
-				euler.x = Math::PI / 2.0f;
+				euler.x = real_t(Math::PI / 2.0);
 				euler.y = Math::atan2(rows[0][2], rows[0][0]);
 				euler.z = 0;
 			}
@@ -636,13 +636,13 @@ Vector3 Basis::get_euler(EulerOrder p_order) const {
 				} else {
 					// It's -1
 					euler.x = 0;
-					euler.y = Math::PI / 2.0f;
+					euler.y = real_t(Math::PI / 2.0);
 					euler.z = -Math::atan2(rows[0][1], rows[1][1]);
 				}
 			} else {
 				// It's 1
 				euler.x = 0;
-				euler.y = -Math::PI / 2.0f;
+				euler.y = real_t(-Math::PI / 2.0);
 				euler.z = -Math::atan2(rows[0][1], rows[1][1]);
 			}
 			return euler;
@@ -777,8 +777,8 @@ void Basis::get_axis_angle(Vector3 &r_axis, real_t &r_angle) const {
 		if ((xx > yy) && (xx > zz)) { // rows[0][0] is the largest diagonal term.
 			if (xx < CMP_EPSILON) {
 				x = 0;
-				y = Math::SQRT12;
-				z = Math::SQRT12;
+				y = real_t(Math::SQRT12);
+				z = real_t(Math::SQRT12);
 			} else {
 				x = Math::sqrt(xx);
 				y = xy / x;
@@ -786,9 +786,9 @@ void Basis::get_axis_angle(Vector3 &r_axis, real_t &r_angle) const {
 			}
 		} else if (yy > zz) { // rows[1][1] is the largest diagonal term.
 			if (yy < CMP_EPSILON) {
-				x = Math::SQRT12;
+				x = real_t(Math::SQRT12);
 				y = 0;
-				z = Math::SQRT12;
+				z = real_t(Math::SQRT12);
 			} else {
 				y = Math::sqrt(yy);
 				x = xy / y;
@@ -796,8 +796,8 @@ void Basis::get_axis_angle(Vector3 &r_axis, real_t &r_angle) const {
 			}
 		} else { // rows[2][2] is the largest diagonal term so base result on this.
 			if (zz < CMP_EPSILON) {
-				x = Math::SQRT12;
-				y = Math::SQRT12;
+				x = real_t(Math::SQRT12);
+				y = real_t(Math::SQRT12);
 				z = 0;
 			} else {
 				z = Math::sqrt(zz);
@@ -806,7 +806,7 @@ void Basis::get_axis_angle(Vector3 &r_axis, real_t &r_angle) const {
 			}
 		}
 		r_axis = Vector3(x, y, z);
-		r_angle = Math::PI;
+		r_angle = real_t(Math::PI);
 		return;
 	}
 	// As we have reached here there are no singularities so we can handle normally.
@@ -926,14 +926,14 @@ void Basis::rotate_sh(real_t *p_values) {
 	// http://filmicworlds.com/blog/simple-and-fast-spherical-harmonic-rotation/
 	// this code is Public Domain
 
-	const static real_t s_c3 = 0.94617469575; // (3*sqrt(5))/(4*sqrt(pi))
-	const static real_t s_c4 = -0.31539156525; // (-sqrt(5))/(4*sqrt(pi))
-	const static real_t s_c5 = 0.54627421529; // (sqrt(15))/(4*sqrt(pi))
+	const static real_t s_c3 = real_t(0.94617469575); // (3*sqrt(5))/(4*sqrt(pi))
+	const static real_t s_c4 = real_t(-0.31539156525); // (-sqrt(5))/(4*sqrt(pi))
+	const static real_t s_c5 = real_t(0.54627421529); // (sqrt(15))/(4*sqrt(pi))
 
-	const static real_t s_c_scale = 1.0 / 0.91529123286551084;
-	const static real_t s_c_scale_inv = 0.91529123286551084;
+	const static real_t s_c_scale = real_t(1.0 / 0.91529123286551084);
+	const static real_t s_c_scale_inv = real_t(0.91529123286551084);
 
-	const static real_t s_rc2 = 1.5853309190550713 * s_c_scale;
+	const static real_t s_rc2 = real_t(1.5853309190550713) * s_c_scale;
 	const static real_t s_c4_div_c3 = s_c4 / s_c3;
 	const static real_t s_c4_div_c3_x2 = (s_c4 / s_c3) * 2.0;
 

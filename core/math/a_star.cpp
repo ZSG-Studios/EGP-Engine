@@ -261,7 +261,7 @@ void AStar3D::reserve_space(int64_t p_num_nodes) {
 
 int64_t AStar3D::get_closest_point(const Vector3 &p_point, bool p_include_disabled) const {
 	int64_t closest_id = -1;
-	real_t closest_dist = 1e20;
+	real_t closest_dist = real_t(1e20);
 
 	for (const KeyValue<int64_t, Point *> &kv : points) {
 		if (!p_include_disabled && !kv.value->enabled) {
@@ -285,7 +285,7 @@ int64_t AStar3D::get_closest_point(const Vector3 &p_point, bool p_include_disabl
 }
 
 Vector3 AStar3D::get_closest_position_in_segment(const Vector3 &p_point) const {
-	real_t closest_dist = 1e20;
+	real_t closest_dist = real_t(1e20);
 	Vector3 closest_point;
 
 	for (const Segment &E : segments) {

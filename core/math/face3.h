@@ -213,7 +213,7 @@ bool Face3::intersects_aabb2(const AABB &p_aabb) const {
 				SWAP(maxB, minB);
 			}
 
-			real_t minT = 1e20f, maxT = -1e20f;
+			real_t minT = real_t(1e20), maxT = real_t(-1e20);
 			for (int k = 0; k < 3; k++) {
 				real_t vert_d = axis.dot(vertex[k]);
 

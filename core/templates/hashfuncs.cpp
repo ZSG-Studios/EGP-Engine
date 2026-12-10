@@ -38,9 +38,9 @@ uint32_t hash_murmur3_one_float(float p_in, uint32_t p_seed) {
 
 	// Normalize +/- 0.0 and NaN values so they hash the same.
 	if (p_in == 0.0f) {
-		u.f = 0.0;
+		u.f = 0.0f;
 	} else if (Math::is_nan(p_in)) {
-		u.f = Math::NaN;
+		u.f = std::numeric_limits<float>::quiet_NaN();
 	} else {
 		u.f = p_in;
 	}

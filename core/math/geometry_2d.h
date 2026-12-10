@@ -385,8 +385,8 @@ public:
 			return false;
 		}
 		const Vector2 *p = p_polygon.ptr();
-		Vector2 further_away(-1e20, -1e20);
-		Vector2 further_away_opposite(1e20, 1e20);
+		Vector2 further_away(real_t(-1e20), real_t(-1e20));
+		Vector2 further_away_opposite(real_t(1e20), real_t(1e20));
 
 		for (int i = 0; i < c; i++) {
 			further_away = further_away.max(p[i]);
@@ -394,7 +394,7 @@ public:
 		}
 
 		// Make point outside that won't intersect with points in segment from p_point.
-		further_away += (further_away - further_away_opposite) * Vector2(1.221313, 1.512312);
+		further_away += (further_away - further_away_opposite) * Vector2(real_t(1.221313), real_t(1.512312));
 
 		int intersections = 0;
 		for (int i = 0; i < c; i++) {

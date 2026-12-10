@@ -117,7 +117,7 @@ Quaternion Quaternion::exp() const {
 Quaternion Quaternion::get_nearest_log(const Quaternion &p_ln_neighbor) const {
 	Quaternion p_q = *this;
 	constexpr real_t PHASE = 2 * (real_t)Math::TAU;
-	constexpr real_t INV_PHASE = 1.0 / PHASE;
+	constexpr real_t INV_PHASE = 1 / PHASE;
 	Vector3 neighbor = Vector3(p_ln_neighbor.x, p_ln_neighbor.y, p_ln_neighbor.z);
 	Vector3 axis = Vector3(p_q.x, p_q.y, p_q.z);
 	real_t angle = 2 * Math::atan2(axis.length(), p_q.w);

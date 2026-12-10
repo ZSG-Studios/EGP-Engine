@@ -226,7 +226,7 @@ void Geometry2D::make_atlas(const Vector<Size2i> &p_rects, Vector<Point2i> &r_re
 	// Find the result with the best aspect ratio.
 
 	int best = -1;
-	real_t best_aspect = 1e20;
+	real_t best_aspect = real_t(1e20);
 
 	for (int i = 0; i < results.size(); i++) {
 		real_t h = Math::next_power_of_2((uint32_t)results[i].max_h);

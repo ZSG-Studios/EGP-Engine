@@ -315,7 +315,7 @@ void Input::VelocityTrack::reset() {
 }
 
 Input::VelocityTrack::VelocityTrack() {
-	min_ref_frame = 0.1;
+	min_ref_frame = 0.1f;
 	max_ref_frame = 3.0;
 	reset();
 }

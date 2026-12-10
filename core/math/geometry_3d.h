@@ -274,7 +274,7 @@ inline bool segment_intersects_cylinder(const Vector3 &p_from, const Vector3 &p_
 }
 
 inline bool segment_intersects_convex(const Vector3 &p_from, const Vector3 &p_to, const Plane *p_planes, int p_plane_count, Vector3 *r_res, Vector3 *r_norm) {
-	real_t min = -1e20, max = 1e20;
+	real_t min = real_t(-1e20), max = real_t(1e20);
 
 	Vector3 rel = p_to - p_from;
 	real_t rel_l = rel.length();

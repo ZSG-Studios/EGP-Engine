@@ -125,8 +125,8 @@ bool AABB::find_intersects_ray(const Vector3 &p_from, const Vector3 &p_dir, bool
 	}
 #endif
 	Vector3 end = position + size;
-	real_t tmin = -1e20;
-	real_t tmax = 1e20;
+	real_t tmin = real_t(-1e20);
+	real_t tmax = real_t(1e20);
 	int axis = 0;
 
 	// Make sure r_inside is always initialized,
