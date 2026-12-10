@@ -275,8 +275,8 @@ namespace embree
     size_t rightReduction = 0;
     return parallel_partitioning(
       array,begin,end,0,leftReduction,rightReduction,is_left,
-      [] ([[maybe_unused]] size_t& t,[[maybe_unused]] const T& ref) {  },
-      [] ([[maybe_unused]] size_t& t0,[[maybe_unused]] size_t& t1) { },
+      [] (size_t&,const T&) {  },
+      [] (size_t&,size_t&) { },
       BLOCK_SIZE);
   }
 

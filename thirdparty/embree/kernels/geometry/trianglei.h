@@ -403,7 +403,7 @@ namespace embree
                                            Vec3vf4& p1,
                                            Vec3vf4& p2,
                                            const TriangleMesh* mesh,
-                                           [[maybe_unused]] const Scene *const scene,
+                                           const Scene *const,
                                            const int itime) const
   {
     const Triangle tri0 = loadTriangle(0,itime,mesh);

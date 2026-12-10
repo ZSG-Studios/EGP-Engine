@@ -111,7 +111,7 @@ namespace embree
       }
 
       template<class vfloat>
-      __forceinline Vec3<vfloat> eval_du([[maybe_unused]] const vfloat& uu, const vfloat& vv) const
+      __forceinline Vec3<vfloat> eval_du(const vfloat&, const vfloat& vv) const
       {
         const vfloat x = lerp(v[1].x-v[0].x,v[2].x-v[3].x,vv);
         const vfloat y = lerp(v[1].y-v[0].y,v[2].y-v[3].y,vv);
@@ -120,7 +120,7 @@ namespace embree
       }
 
       template<class vfloat>
-      __forceinline Vec3<vfloat> eval_dv(const vfloat& uu, [[maybe_unused]] const vfloat& vv) const
+      __forceinline Vec3<vfloat> eval_dv(const vfloat& uu, const vfloat&) const
       {
         const vfloat x = lerp(v[3].x-v[0].x,v[2].x-v[1].x,uu);
         const vfloat y = lerp(v[3].y-v[0].y,v[2].y-v[1].y,uu);

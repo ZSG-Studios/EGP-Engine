@@ -308,12 +308,12 @@ namespace embree
     BBox1f getTimeRange () const;
 
     /*! sets number of vertex attributes */
-    virtual void setVertexAttributeCount ([[maybe_unused]] unsigned int N) {
+    virtual void setVertexAttributeCount (unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! sets number of topologies */
-    virtual void setTopologyCount ([[maybe_unused]] unsigned int N) {
+    virtual void setTopologyCount (unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
@@ -358,7 +358,7 @@ namespace embree
     virtual void commit();
 
     /*! Update geometry buffer. */
-    virtual void updateBuffer([[maybe_unused]] RTCBufferType type, [[maybe_unused]] unsigned int slot) {
+    virtual void updateBuffer(RTCBufferType, unsigned int) {
       update(); // update everything for geometries not supporting this call
     }
     
@@ -374,17 +374,17 @@ namespace embree
     /*! called after every build */
     virtual void postCommit();
 
-    virtual void addElementsToCount ([[maybe_unused]] GeometryCounts & counts) const {
+    virtual void addElementsToCount (GeometryCounts &) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     };
 
     /*! sets constant tessellation rate for the geometry */
-    virtual void setTessellationRate([[maybe_unused]] float N) {
+    virtual void setTessellationRate(float) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Sets the maximal curve radius scale allowed by min-width feature. */
-    virtual void setMaxRadiusScale([[maybe_unused]] float s) {
+    virtual void setMaxRadiusScale(float) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
@@ -397,7 +397,7 @@ namespace embree
     }
 
     /*! interpolates user data to the specified u/v location */
-    virtual void interpolate([[maybe_unused]] const RTCInterpolateArguments* const args) {
+    virtual void interpolate(const RTCInterpolateArguments* const) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
@@ -409,36 +409,36 @@ namespace embree
 
     /*! for subdivision surfaces only */
   public:
-    virtual void setSubdivisionMode ([[maybe_unused]] unsigned topologyID, [[maybe_unused]] RTCSubdivisionMode mode) {
+    virtual void setSubdivisionMode (unsigned, RTCSubdivisionMode) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
-    virtual void setVertexAttributeTopology([[maybe_unused]] unsigned int vertexBufferSlot, [[maybe_unused]] unsigned int indexBufferSlot) {
+    virtual void setVertexAttributeTopology(unsigned int, unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Set displacement function. */
-    virtual void setDisplacementFunction ([[maybe_unused]] RTCDisplacementFunctionN filter) {
+    virtual void setDisplacementFunction (RTCDisplacementFunctionN) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
-    virtual unsigned int getFirstHalfEdge([[maybe_unused]] unsigned int faceID) {
+    virtual unsigned int getFirstHalfEdge(unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
-    virtual unsigned int getFace([[maybe_unused]] unsigned int edgeID) {
+    virtual unsigned int getFace(unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
     
-    virtual unsigned int getNextHalfEdge([[maybe_unused]] unsigned int edgeID) {
+    virtual unsigned int getNextHalfEdge(unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
-    virtual unsigned int getPreviousHalfEdge([[maybe_unused]] unsigned int edgeID) {
+    virtual unsigned int getPreviousHalfEdge(unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
-    virtual unsigned int getOppositeHalfEdge([[maybe_unused]] unsigned int topologyID, [[maybe_unused]] unsigned int edgeID) {
+    virtual unsigned int getOppositeHalfEdge(unsigned int, unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
@@ -462,12 +462,12 @@ namespace embree
     }
     
     /*! Sets specified buffer. */
-    virtual void setBuffer([[maybe_unused]] RTCBufferType type, [[maybe_unused]] unsigned int slot, [[maybe_unused]] RTCFormat format, [[maybe_unused]] const Ref<Buffer>& buffer, [[maybe_unused]] size_t offset, [[maybe_unused]] size_t stride, [[maybe_unused]] unsigned int num) {
+    virtual void setBuffer(RTCBufferType, unsigned int, RTCFormat, const Ref<Buffer>&, size_t, size_t, unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Gets specified buffer. */
-    virtual void* getBufferData([[maybe_unused]] RTCBufferType type, [[maybe_unused]] unsigned int slot, [[maybe_unused]] BufferDataPointerType pointerType) {
+    virtual void* getBufferData(RTCBufferType, unsigned int, BufferDataPointerType) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry");
     }
 
@@ -486,32 +486,32 @@ namespace embree
   public:
 
     /*! Sets the instanced scene */
-    virtual void setInstancedScene([[maybe_unused]] const Ref<Scene>& scene) {
+    virtual void setInstancedScene(const Ref<Scene>&) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry");
     }
 
     /*! Sets the instanced scenes */
-    virtual void setInstancedScenes([[maybe_unused]] const RTCScene* scenes, [[maybe_unused]] size_t numScenes) {
+    virtual void setInstancedScenes(const RTCScene*, size_t) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry");
     }
 
     /*! Sets transformation of the instance */
-    virtual void setTransform([[maybe_unused]] const AffineSpace3fa& transform, [[maybe_unused]] unsigned int timeStep) {
+    virtual void setTransform(const AffineSpace3fa&, unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Sets transformation of the instance */
-    virtual void setQuaternionDecomposition([[maybe_unused]] const AffineSpace3ff& qd, [[maybe_unused]] unsigned int timeStep) {
+    virtual void setQuaternionDecomposition(const AffineSpace3ff&, unsigned int) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Returns the transformation of the instance */
-    virtual AffineSpace3fa getTransform([[maybe_unused]] float time) {
+    virtual AffineSpace3fa getTransform(float) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry");
     }
 
     /*! Returns the transformation of the instance */
-    virtual AffineSpace3fa getTransform([[maybe_unused]] size_t instance, [[maybe_unused]] float time) {
+    virtual AffineSpace3fa getTransform(size_t, float) {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry");
     }
 
@@ -519,17 +519,17 @@ namespace embree
   public:
 
     /*! Set bounds function. */
-    virtual void setBoundsFunction ([[maybe_unused]] RTCBoundsFunction bounds, void* userPtr_) { 
+    virtual void setBoundsFunction (RTCBoundsFunction, void* userPtr_) { 
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
     /*! Set intersect function for ray packets of size N. */
-    virtual void setIntersectFunctionN ([[maybe_unused]] RTCIntersectFunctionN intersect) { 
+    virtual void setIntersectFunctionN (RTCIntersectFunctionN) { 
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
     
     /*! Set occlusion function for ray packets of size N. */
-    virtual void setOccludedFunctionN ([[maybe_unused]] RTCOccludedFunctionN occluded) { 
+    virtual void setOccludedFunctionN (RTCOccludedFunctionN) { 
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
     
@@ -548,13 +548,13 @@ namespace embree
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"getGeometryDataDeviceByteSize not implemented for this geometry");
     }
 
-    virtual void convertToDeviceRepresentation([[maybe_unused]] size_t offset, [[maybe_unused]] char* data_host, [[maybe_unused]] char* data_device) const {
+    virtual void convertToDeviceRepresentation(size_t, char*, char*) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"convertToDeviceRepresentation not implemented for this geometry");
     }
 
   public:
 
-    virtual PrimInfo createPrimRefArray([[maybe_unused]] PrimRef* prims, [[maybe_unused]] const range<size_t>& r, [[maybe_unused]] size_t k, [[maybe_unused]] unsigned int geomID) const {
+    virtual PrimInfo createPrimRefArray(PrimRef*, const range<size_t>&, size_t, unsigned int) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"createPrimRefArray not implemented for this geometry"); 
     }
 
@@ -566,16 +566,16 @@ namespace embree
       return createPrimRefArray(prims.data(),r,k,geomID);
     }
 
-    virtual PrimInfo createPrimRefArray(mvector<PrimRef>& prims, [[maybe_unused]] mvector<SubGridBuildData>& sgrids, const range<size_t>& r, size_t k, unsigned int geomID) const {
+    virtual PrimInfo createPrimRefArray(mvector<PrimRef>& prims, mvector<SubGridBuildData>&, const range<size_t>& r, size_t k, unsigned int geomID) const {
       return createPrimRefArray(prims,r,k,geomID);
     }
 
-    virtual PrimInfo createPrimRefArrayMB([[maybe_unused]] mvector<PrimRef>& prims, [[maybe_unused]] size_t itime, [[maybe_unused]] const range<size_t>& r, [[maybe_unused]] size_t k, [[maybe_unused]] unsigned int geomID) const {
+    virtual PrimInfo createPrimRefArrayMB(mvector<PrimRef>&, size_t, const range<size_t>&, size_t, unsigned int) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"createPrimRefMBArray not implemented for this geometry"); 
     }
 
     /*! Calculates the PrimRef over the complete time interval */
-    virtual PrimInfo createPrimRefArrayMB([[maybe_unused]] PrimRef* prims, [[maybe_unused]] const BBox1f& t0t1, [[maybe_unused]] const range<size_t>& r, [[maybe_unused]] size_t k, [[maybe_unused]] unsigned int geomID) const {
+    virtual PrimInfo createPrimRefArrayMB(PrimRef*, const BBox1f&, const range<size_t>&, size_t, unsigned int) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"createPrimRefMBArray not implemented for this geometry");
     }
 
@@ -587,55 +587,55 @@ namespace embree
       return createPrimRefArrayMB(prims.data(),t0t1,r,k,geomID);
     }
     
-    virtual PrimInfoMB createPrimRefMBArray([[maybe_unused]] mvector<PrimRefMB>& prims, [[maybe_unused]] const BBox1f& t0t1, [[maybe_unused]] const range<size_t>& r, [[maybe_unused]] size_t k, [[maybe_unused]] unsigned int geomID) const {
+    virtual PrimInfoMB createPrimRefMBArray(mvector<PrimRefMB>&, const BBox1f&, const range<size_t>&, size_t, unsigned int) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"createPrimRefMBArray not implemented for this geometry"); 
     }
 
-    virtual PrimInfoMB createPrimRefMBArray(mvector<PrimRefMB>& prims, [[maybe_unused]] mvector<SubGridBuildData>& sgrids, const BBox1f& t0t1, const range<size_t>& r, size_t k, unsigned int geomID) const {
+    virtual PrimInfoMB createPrimRefMBArray(mvector<PrimRefMB>& prims, mvector<SubGridBuildData>&, const BBox1f& t0t1, const range<size_t>& r, size_t k, unsigned int geomID) const {
       return createPrimRefMBArray(prims,t0t1,r,k,geomID);
     }
 
-    virtual LinearSpace3fa computeAlignedSpace([[maybe_unused]] const size_t primID) const {
+    virtual LinearSpace3fa computeAlignedSpace(const size_t) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeAlignedSpace not implemented for this geometry"); 
     }
 
-    virtual LinearSpace3fa computeAlignedSpaceMB([[maybe_unused]] const size_t primID, const BBox1f time_range_) const {
+    virtual LinearSpace3fa computeAlignedSpaceMB(const size_t, const BBox1f time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeAlignedSpace not implemented for this geometry"); 
     }
     
-    virtual Vec3fa computeDirection([[maybe_unused]] unsigned int primID) const {
+    virtual Vec3fa computeDirection(unsigned int) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeDirection not implemented for this geometry"); 
     }
 
-    virtual Vec3fa computeDirection([[maybe_unused]] unsigned int primID, [[maybe_unused]] size_t time) const {
+    virtual Vec3fa computeDirection(unsigned int, size_t) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeDirection not implemented for this geometry"); 
     }
 
-    virtual BBox3fa vbounds([[maybe_unused]] size_t primID) const {
+    virtual BBox3fa vbounds(size_t) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vbounds not implemented for this geometry"); 
     }
     
-    virtual BBox3fa vbounds([[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID) const {
+    virtual BBox3fa vbounds(const LinearSpace3fa&, size_t) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vbounds not implemented for this geometry"); 
     }
 
-    virtual BBox3fa vbounds([[maybe_unused]] const Vec3fa& ofs, [[maybe_unused]] const float scale, [[maybe_unused]] const float r_scale0, [[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t i, [[maybe_unused]] size_t itime = 0) const {
+    virtual BBox3fa vbounds(const Vec3fa&, const float, const float, const LinearSpace3fa&, size_t, size_t = 0) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vbounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
+    virtual LBBox3fa vlinearBounds(size_t, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range_, [[maybe_unused]] const SubGridBuildData * const sgrids) const {
+    virtual LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range_, const SubGridBuildData * const) const {
       return vlinearBounds(primID,time_range_);
     }
     
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
+    virtual LBBox3fa vlinearBounds(const LinearSpace3fa&, size_t, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] const Vec3fa& ofs, [[maybe_unused]] const float scale, [[maybe_unused]] const float r_scale0, [[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
+    virtual LBBox3fa vlinearBounds(const Vec3fa&, const float, const float, const LinearSpace3fa&, size_t, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
     

@@ -41,7 +41,7 @@ namespace embree
         return (pointer) device->malloc(n*sizeof(T),alignment,EmbreeMemoryType::MALLOC);
       }
       
-      __forceinline void deallocate( pointer p, [[maybe_unused]] size_type n ) {
+      __forceinline void deallocate( pointer p, size_type ) {
         if (device) device->free(p);
       }
       
@@ -132,7 +132,7 @@ namespace embree
     /*! returns true if device and host have shared memory system (e.g., integrated GPU) */
     virtual bool has_unified_memory() const { return true; }
 
-    virtual EmbreeMemoryType get_memory_type([[maybe_unused]] void* ptr) const { return EmbreeMemoryType::MALLOC; }
+    virtual EmbreeMemoryType get_memory_type(void*) const { return EmbreeMemoryType::MALLOC; }
 
   private:
 

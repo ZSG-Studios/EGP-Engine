@@ -101,7 +101,7 @@ namespace embree
                 vfloatx::storeu(Nz+ofs2,n.z);
               }
             } else {
-              foreach_unique_index(valid,iy,[&](const vboolx& valid_, [[maybe_unused]] const int iy0, const int j) {
+              foreach_unique_index(valid,iy,[&](const vboolx& valid_, const int, const int j) {
                   const unsigned ofs2 = ofs[j]-j;
                   vfloatx::storeu(valid_,Px+ofs2,p.x);
                   vfloatx::storeu(valid_,Py+ofs2,p.y);

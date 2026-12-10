@@ -372,7 +372,7 @@ namespace embree
         return Vec2fa(lerp(shuffle<0,1,0,1>(dpdu),shuffle<2,3,2,3>(dpdu),v));
       }
       
-      __forceinline Vec2fa eval_dv(const float u, [[maybe_unused]] const float v) const
+      __forceinline Vec2fa eval_dv(const float u, const float) const
       {
         const vfloat4 p = LR.eval(u);
         return Vec2fa(shuffle<2,3,2,3>(p)-shuffle<0,1,0,1>(p));

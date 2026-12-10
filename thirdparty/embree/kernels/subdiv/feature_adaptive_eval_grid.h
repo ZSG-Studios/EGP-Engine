@@ -45,7 +45,7 @@ namespace embree
                                const unsigned x0_, const unsigned x1_, const unsigned y0_, const unsigned y1_, const unsigned swidth_, const unsigned sheight_, 
                                float* Px_, float* Py_, float* Pz_, float* U_, float* V_, 
                                float* Nx_, float* Ny_, float* Nz_,
-                               const unsigned dwidth_, [[maybe_unused]] const unsigned dheight)
+                               const unsigned dwidth_, const unsigned)
       : x0(x0_), x1(x1_), y0(y0_), y1(y1_), swidth(swidth_), sheight(sheight_), rcp_swidth(1.0f/(swidth_-1.0f)), rcp_sheight(1.0f/(sheight_-1.0f)), 
         Px(Px_), Py(Py_), Pz(Pz_), U(U_), V(V_), Nx(Nx_), Ny(Ny_), Nz(Nz_), dwidth(dwidth_), /*dheight(dheight),*/ count(0)
       {
@@ -116,7 +116,7 @@ namespace embree
                                const unsigned x0_, const unsigned x1_, const unsigned y0_, const unsigned y1_, const unsigned swidth_, const unsigned sheight_, 
                                float* Px_, float* Py_, float* Pz_, float* U_, float* V_, 
                                float* Nx_, float* Ny_, float* Nz_,
-                               const unsigned dwidth_, [[maybe_unused]] const unsigned dheight)
+                               const unsigned dwidth_, const unsigned)
       : x0(x0_), x1(x1_), y0(y0_), y1(y1_), swidth(swidth_), sheight(sheight_), rcp_swidth(1.0f/(swidth_-1.0f)), rcp_sheight(1.0f/(sheight_-1.0f)), 
         Px(Px_), Py(Py_), Pz(Pz_), U(U_), V(V_), Nx(Nx_), Ny(Ny_), Nz(Nz_), dwidth(dwidth_), /*dheight(dheight),*/ count(0)
       {
@@ -169,7 +169,7 @@ namespace embree
                 vfloatx::storeu(Nz+ofs2,n.z);
               }
             } else {
-              foreach_unique_index(valid,iy,[&](const vboolx& valid_, [[maybe_unused]] const int iy0, const int j) {
+              foreach_unique_index(valid,iy,[&](const vboolx& valid_, const int, const int j) {
                   const unsigned ofs2 = ofs[j]-j;
                   vfloatx::storeu(valid_,Px+ofs2,p.x);
                   vfloatx::storeu(valid_,Py+ofs2,p.y);
@@ -187,7 +187,7 @@ namespace embree
 #endif
       }
       
-      __forceinline bool final([[maybe_unused]] const CatmullClarkPatch3fa& patch, [[maybe_unused]] const CatmullClarkRing::Type type, unsigned depth) 
+      __forceinline bool final(const CatmullClarkPatch3fa&, [[maybe_unused]] const CatmullClarkRing::Type type, unsigned depth) 
       {
         const unsigned max_eval_depth = PATCH_MAX_EVAL_DEPTH(type);
 //#if PATCH_MIN_RESOLUTION

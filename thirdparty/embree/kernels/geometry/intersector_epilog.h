@@ -13,7 +13,7 @@ namespace embree
   {
     template<int M>
     struct UVIdentity {
-      __forceinline void operator() ([[maybe_unused]] vfloat<M>& u, [[maybe_unused]] vfloat<M>& v, [[maybe_unused]] Vec3vf<M>& Ng) const {}
+      __forceinline void operator() (vfloat<M>&, vfloat<M>&, Vec3vf<M>&) const {}
     };
 
 

@@ -420,23 +420,21 @@ RTC_NAMESPACE_BEGIN
     RTC_API void rtcRetainBVH(RTCBVH hbvh)
     {
       BVH* bvh = (BVH*) hbvh;
-      [[maybe_unused]] Device* device = bvh ? bvh->device : nullptr;
       RTC_CATCH_BEGIN;
       RTC_TRACE(rtcRetainBVH);
       RTC_VERIFY_HANDLE(hbvh);
       bvh->refInc();
-      RTC_CATCH_END(device);
+      RTC_CATCH_END((bvh ? bvh->device : nullptr));
     }
     
     RTC_API void rtcReleaseBVH(RTCBVH hbvh)
     {
       BVH* bvh = (BVH*) hbvh;
-      [[maybe_unused]] Device* device = bvh ? bvh->device : nullptr;
       RTC_CATCH_BEGIN;
       RTC_TRACE(rtcReleaseBVH);
       RTC_VERIFY_HANDLE(hbvh);
       bvh->refDec();
-      RTC_CATCH_END(device);
+      RTC_CATCH_END((bvh ? bvh->device : nullptr));
     }
 
 RTC_NAMESPACE_END

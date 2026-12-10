@@ -142,7 +142,7 @@ namespace embree
       /* Traverses a node with at least one hit child. Optimized for finding any hit (occlusion). */
       static __forceinline void traverseAnyHit(NodeRef& cur,
                                                size_t mask,
-                                               [[maybe_unused]] const vfloat4& tNear,
+                                               const vfloat4&,
                                                NodeRef*& stackPtr,
                                                [[maybe_unused]] NodeRef* stackEnd)
       {

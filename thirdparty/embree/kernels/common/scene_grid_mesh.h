@@ -356,7 +356,7 @@ namespace embree
       return LBBox3fa([&] (size_t itime) { return bounds(g,sx,sy,itime); }, dt, time_range, fnumTimeSegments);
     }
 
-    __forceinline float projectedPrimitiveArea([[maybe_unused]] const size_t i) const {
+    __forceinline float projectedPrimitiveArea(const size_t) const {
       return pos_inf;
     }
 

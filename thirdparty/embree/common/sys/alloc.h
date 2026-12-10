@@ -63,7 +63,7 @@ namespace embree
         return (pointer) alignedMalloc(n*sizeof(value_type),alignment);
       }
 
-      __forceinline void deallocate( pointer p, [[maybe_unused]] size_type n ) {
+      __forceinline void deallocate( pointer p, size_type ) {
         return alignedFree(p);
       }
 

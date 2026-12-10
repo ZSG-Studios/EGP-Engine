@@ -19,7 +19,7 @@ namespace embree
     struct Create
     {
       template<typename BuildRecord>
-      __forceinline NodeRef operator() ([[maybe_unused]] BuildRecord* children, [[maybe_unused]] const size_t num, const FastAllocator::CachedAllocator& alloc) const
+      __forceinline NodeRef operator() (BuildRecord*, const size_t, const FastAllocator::CachedAllocator& alloc) const
       {
         AABBNodeMB_t* node = (AABBNodeMB_t*) alloc.malloc0(sizeof(AABBNodeMB_t),NodeRef::byteNodeAlignment); node->clear();
         return NodeRef::encodeNode(node);
@@ -56,7 +56,7 @@ namespace embree
       __forceinline SetTimeRange(BBox1f tbounds_) : tbounds(tbounds_) {}
       
       template<typename BuildRecord>
-      __forceinline NodeRecordMB operator() ([[maybe_unused]] const BuildRecord& precord, [[maybe_unused]] const BuildRecord* crecords, NodeRef ref, NodeRecordMB* children, const size_t num) const
+      __forceinline NodeRecordMB operator() (const BuildRecord&, const BuildRecord*, NodeRef ref, NodeRecordMB* children, const size_t num) const
       {
         AABBNodeMB_t* node = ref.getAABBNodeMB();
         

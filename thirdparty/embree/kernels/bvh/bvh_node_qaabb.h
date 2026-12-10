@@ -188,7 +188,7 @@ namespace embree
     struct Set2
     {
       template<typename BuildRecord>
-      __forceinline NodeRef operator() ([[maybe_unused]] const BuildRecord& precord, [[maybe_unused]] const BuildRecord* crecords, NodeRef ref, NodeRef* children, const size_t num) const
+      __forceinline NodeRef operator() (const BuildRecord&, const BuildRecord*, NodeRef ref, NodeRef* children, const size_t num) const
       {
 #if defined(DEBUG)
         // check that empty children are only at the end of the child list

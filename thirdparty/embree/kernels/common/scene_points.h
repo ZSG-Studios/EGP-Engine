@@ -265,12 +265,12 @@ namespace embree
     {
       PointsISA(Device* device_, Geometry::GType gtype_) : Points(device_, gtype_) {}
 
-      Vec3fa computeDirection([[maybe_unused]] unsigned int primID) const
+      Vec3fa computeDirection(unsigned int) const
       {
         return Vec3fa(1, 0, 0);
       }
 
-      Vec3fa computeDirection([[maybe_unused]] unsigned int primID, [[maybe_unused]] size_t time) const
+      Vec3fa computeDirection(unsigned int, size_t) const
       {
         return Vec3fa(1, 0, 0);
       }

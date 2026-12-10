@@ -42,7 +42,7 @@ namespace embree
       return primID_ != -1;
     }
 
-    void fill(const PrimRef* prims, size_t& i, [[maybe_unused]] size_t end, [[maybe_unused]] Scene* scene)
+    void fill(const PrimRef* prims, size_t& i, [[maybe_unused]] size_t end, Scene*)
     {
       assert(end-i == 1);
       const PrimRef& prim = prims[i]; i++;

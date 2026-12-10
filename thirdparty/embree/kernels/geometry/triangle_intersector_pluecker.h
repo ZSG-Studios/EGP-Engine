@@ -63,7 +63,7 @@ namespace embree
     {
       __forceinline PlueckerIntersector1() {}
 
-      __forceinline PlueckerIntersector1([[maybe_unused]] const Ray& ray, [[maybe_unused]] const void* ptr) {}
+      __forceinline PlueckerIntersector1(const Ray&, const void*) {}
 
       template<typename UVMapper>
       __forceinline bool intersect(const vbool<M>& valid0,
@@ -237,7 +237,7 @@ namespace embree
     struct PlueckerIntersectorK
     {
       __forceinline PlueckerIntersectorK() {}      
-      __forceinline PlueckerIntersectorK([[maybe_unused]] const vbool<K>& valid, [[maybe_unused]] const RayK<K>& ray) {}
+      __forceinline PlueckerIntersectorK(const vbool<K>&, const RayK<K>&) {}
 
       /*! Intersects K rays with one of M triangles. */
       template<typename UVMapper>

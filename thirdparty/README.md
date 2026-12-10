@@ -147,7 +147,6 @@ Patches:
 - `0001-revert-bc6h-reorg.patch` ([GH-73715](https://github.com/godotengine/godot/pull/73715))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
-- `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## d3d12ma
@@ -240,6 +239,7 @@ Patches:
 - `0010-virtual-destructors.patch` (EGP: GCC warning set, see the commit)
 - `0011-remaining-warnings.patch` (EGP: GCC warning set, see the commit)
 - `0012-empty-scheduler-list.patch` (EGP: GCC warning set, see the commit)
+- `0013-unused-names.patch` (EGP: GCC warning set, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
@@ -668,6 +668,7 @@ Patches:
 
 - `0001-missing-include.patch` ([GH-120018](https://github.com/godotengine/godot/pull/120018))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
+- `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 
 ## mbedtls
