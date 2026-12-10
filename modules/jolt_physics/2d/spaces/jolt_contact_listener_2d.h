@@ -31,21 +31,100 @@
 #pragma once
 
 #include "core/math/vector2.h"
+#include "core/os/mutex.h"
+#include "core/templates/hash_map.h"
+#include "core/templates/hash_set.h"
+#include "core/templates/hashfuncs.h"
 #include "core/templates/local_vector.h"
+#include "core/templates/self_list.h"
 #include "core/templates/vector.h"
 
 #include <Jolt/Jolt.h>
 
+#include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Body/BodyID.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/Collision/Shape/SubShapeID.h>
+#include <Jolt/Physics/Collision/Shape/SubShapeIDPair.h>
+#include <Jolt/Physics/StateRecorder.h>
 
+class JoltShapedObject2D;
 class JoltSpace2D;
 
 // Contact listener of one 2D space: contact reporting to bodies, area overlap events, one-way collision, collision
 // priority and the debug contacts. Contract: WP1 owns this header. WP4 owns jolt_contact_listener_2d.cpp and adds
 // the ContactListener overrides (OnContactValidate/Added/Persisted/Removed) behind it.
 class JoltContactListener2D final : public JPH::ContactListener {
+	struct ShapePairHasher {
+		static uint32_t hash(const JPH::SubShapeIDPair &p_pair) {
+			uint32_t hash = hash_murmur3_one_32(p_pair.GetBody1ID().GetIndexAndSequenceNumber());
+			hash = hash_murmur3_one_32(p_pair.GetSubShapeID1().GetValue(), hash);
+			hash = hash_murmur3_one_32(p_pair.GetBody2ID().GetIndexAndSequenceNumber(), hash);
+			hash = hash_murmur3_one_32(p_pair.GetSubShapeID2().GetValue(), hash);
+			return hash_fmix32(hash);
+		}
+	};
+
+	// One reported contact point in Godot units, as seen from body 1 of its manifold.
+	struct Contact {
+		Vector2 point1;
+		Vector2 point2;
+		Vector2 velocity1;
+		Vector2 velocity2;
+		Vector2 impulse1;
+	};
+
+	struct Manifold {
+		JPH::SubShapeIDPair shape_pair;
+		LocalVector<Contact> contacts;
+		Vector2 normal1;
+		real_t depth = real_t(0.0);
+	};
+
+	// A one-way decision taken in OnContactValidate. The pair is keyed by `_make_key`.
+	struct OneWayDecision {
+		JPH::SubShapeIDPair shape_pair;
+		JPH::BodyID uncached_body_id;
+		bool accepted = false;
+	};
+
+	// What the callbacks collect on Jolt's worker threads, merged in post_step (PLAN-B R9, the 3D pattern).
+	struct ThreadLocals {
+		SelfList<ThreadLocals> instances_element;
+
+		LocalVector<Manifold> manifolds;
+		LocalVector<JPH::SubShapeIDPair> area_enters;
+		LocalVector<JPH::SubShapeIDPair> area_exits;
+		LocalVector<OneWayDecision> one_way_decisions;
+		LocalVector<Vector2> debug_contacts;
+		int collision_pair_count = 0;
+		int out_of_plane_count = 0;
+
+		inline static SelfList<ThreadLocals>::List instances;
+		inline static BinaryMutex instances_mutex;
+
+		ThreadLocals() :
+				instances_element(this) {
+			MutexLock lock(instances_mutex);
+			instances.add_last(&instances_element);
+		}
+
+		~ThreadLocals() {
+			MutexLock lock(instances_mutex);
+			instances.remove(&instances_element);
+		}
+	};
+
+	// Shape pairs (area first) that overlap, as last dispatched to the areas.
+	HashSet<JPH::SubShapeIDPair, ShapePairHasher> area_overlaps;
+
+	// One-way shape pairs touching in the last step and whether they collide. Read-only while stepping and replaced in
+	// post_step (PLAN-B 5.5, R9).
+	HashMap<JPH::SubShapeIDPair, bool, ShapePairHasher> one_way_pairs;
+
+	// Manifolds whose normal pointed mostly along Z since the space was created (PLAN-B R1).
+	uint64_t out_of_plane_count = 0;
+
 	JoltSpace2D *space = nullptr;
 
 	// Debug contacts in pixels, filled while stepping when the editor or a game asks for them.
@@ -56,9 +135,44 @@ class JoltContactListener2D final : public JPH::ContactListener {
 	// Body pairs touching during the last step (ProcessInfo INFO_COLLISION_PAIRS).
 	int collision_pair_count = 0;
 
+	static ThreadLocals &_get_thread_locals() {
+		thread_local ThreadLocals tl;
+		return tl;
+	}
+
+	// The pair ordered by body id, the order Jolt uses for OnContactAdded and OnContactRemoved.
+	static JPH::SubShapeIDPair _make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2);
+
+	virtual JPH::ValidateResult OnContactValidate(const JPH::Body &p_body1, const JPH::Body &p_body2, JPH::RVec3Arg p_base_offset, const JPH::CollideShapeResult &p_collision_result) override;
+	virtual void OnContactAdded(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) override;
+	virtual void OnContactPersisted(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) override;
+	virtual void OnContactRemoved(const JPH::SubShapeIDPair &p_shape_pair) override;
+
+	void _on_contact(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings);
+
+	bool _try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings);
+	bool _try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings);
+	bool _try_add_debug_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold);
+	bool _try_evaluate_area_overlap(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::SubShapeID &p_shape_id1, const JPH::SubShapeID &p_shape_id2);
+	void _try_remove_area_overlap(const JPH::SubShapeIDPair &p_shape_pair);
+
+	bool _have_shapes_changed(const JoltShapedObject2D &p_object) const;
+	void _evaluate_area_overlap(bool p_can_monitor, const JoltShapedObject2D &p_area, const JoltShapedObject2D &p_other, const JPH::SubShapeIDPair &p_shape_pair);
+
+	void _flush_contacts();
+	void _flush_area_events();
+	void _flush_one_way_pairs();
+	void _flush_debug_contacts_and_counters();
+
+	void _dispatch_area_enter(const JPH::SubShapeIDPair &p_shape_pair);
+	void _dispatch_area_exit(const JPH::SubShapeIDPair &p_shape_pair);
+
 public:
 	explicit JoltContactListener2D(JoltSpace2D *p_space) :
 			space(p_space) {}
+
+	JoltContactListener2D(const JoltContactListener2D &) = delete;
+	JoltContactListener2D &operator=(const JoltContactListener2D &) = delete;
 
 	JoltSpace2D *get_space() const { return space; }
 
@@ -76,4 +190,9 @@ public:
 	// Whether the one-way shape pair was accepted as colliding in the last step, so motion queries (WP5) treat one-way
 	// shapes the same way the solver did (PLAN-B 5.5).
 	bool is_one_way_pair_accepted(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2) const;
+
+	// Rollback (WP6): the area overlap set and the one-way decisions, by Jolt ids only and in a fixed order. Called
+	// between steps only; restoring dispatches and queues no area events.
+	void save_rollback_state(JPH::StateRecorder &p_recorder) const;
+	bool restore_rollback_state(JPH::StateRecorder &p_recorder);
 };

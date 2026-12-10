@@ -30,14 +30,574 @@
 
 #include "jolt_contact_listener_2d.h"
 
-// WP1 version: Jolt's default contact behaviour (accept every contact), no events and no debug contacts yet.
-// WP4 adds the ContactListener overrides and fills the debug contacts and the pair count.
+#include "../jolt_project_settings_2d.h"
+#include "../misc/jolt_2d_conversions.h"
+#include "../objects/jolt_area_2d.h"
+#include "../objects/jolt_body_2d.h"
+#include "../shapes/jolt_shape_2d.h"
+#include "../shapes/jolt_shape_instance_2d.h"
+#include "jolt_space_2d.h"
+
+#include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/EstimateCollisionResponse.h>
+
+// Contacts, area overlaps, one-way collision and debug contacts of one 2D space (PLAN-B 5.4, 5.5). The callbacks run
+// on Jolt's worker threads and only collect into thread-local lists; post_step merges them on the stepping thread, in
+// a sorted order so that events and reports do not depend on thread scheduling (PLAN-B D9, R9).
+
+namespace {
+
+// A manifold whose normal leans further than this out of the XY plane did nothing in 2D (PLAN-B R1).
+constexpr float OUT_OF_PLANE_NORMAL_Z = 0.5f;
+
+bool has_one_way_shape(const JoltShapedObject2D &p_object) {
+	const int shape_count = p_object.get_shape_count();
+	for (int i = 0; i < shape_count; i++) {
+		if (p_object.is_shape_one_way(i)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// The one-way direction of a shape in global space, as GodotBodyPair2D computes it: the body transform times the
+// shape transform (with its scale), then normalised.
+Vector2 get_one_way_direction(const JoltShapedObject2D &p_object, const JoltShapeInstance2D &p_instance) {
+	const Transform2D shape_transform = p_object.get_transform() * p_instance.get_transform_scaled();
+	return shape_transform.basis_xform(p_instance.get_one_way_direction()).normalized();
+}
+
+void write_shape_pair(JPH::StateRecorder &p_recorder, const JPH::SubShapeIDPair &p_pair) {
+	p_recorder.Write(p_pair.GetBody1ID().GetIndexAndSequenceNumber());
+	p_recorder.Write(p_pair.GetSubShapeID1().GetValue());
+	p_recorder.Write(p_pair.GetBody2ID().GetIndexAndSequenceNumber());
+	p_recorder.Write(p_pair.GetSubShapeID2().GetValue());
+}
+
+bool read_shape_pair(JPH::StateRecorder &p_recorder, JPH::SubShapeIDPair &r_pair) {
+	JPH::uint32 body_id1 = JPH::BodyID::cInvalidBodyID;
+	JPH::SubShapeID::Type sub_shape_id1 = 0;
+	JPH::uint32 body_id2 = JPH::BodyID::cInvalidBodyID;
+	JPH::SubShapeID::Type sub_shape_id2 = 0;
+
+	p_recorder.Read(body_id1);
+	p_recorder.Read(sub_shape_id1);
+	p_recorder.Read(body_id2);
+	p_recorder.Read(sub_shape_id2);
+
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
+	// Saved pairs only hold real body ids; anything with the broad-phase bit is corrupt data.
+	if ((body_id1 & JPH::BodyID::cBroadPhaseBit) != 0 || (body_id2 & JPH::BodyID::cBroadPhaseBit) != 0) {
+		return false;
+	}
+
+	JPH::SubShapeID sub_shape1;
+	sub_shape1.SetValue(sub_shape_id1);
+	JPH::SubShapeID sub_shape2;
+	sub_shape2.SetValue(sub_shape_id2);
+
+	r_pair = JPH::SubShapeIDPair(JPH::BodyID(body_id1), sub_shape1, JPH::BodyID(body_id2), sub_shape2);
+	return true;
+}
+
+} // namespace
+
+JPH::SubShapeIDPair JoltContactListener2D::_make_key(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2) {
+	if (p_body_id2 < p_body_id1) {
+		return JPH::SubShapeIDPair(p_body_id2, p_sub_shape_id2, p_body_id1, p_sub_shape_id1);
+	}
+
+	return JPH::SubShapeIDPair(p_body_id1, p_sub_shape_id1, p_body_id2, p_sub_shape_id2);
+}
+
+JPH::ValidateResult JoltContactListener2D::OnContactValidate(const JPH::Body &p_body1, const JPH::Body &p_body2, JPH::RVec3Arg, const JPH::CollideShapeResult &p_collision_result) {
+	if (p_body1.IsSensor() || p_body2.IsSensor()) {
+		// Areas ignore one-way collision, as in Godot.
+		return JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
+	}
+
+	const JoltShapedObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_body1.GetUserData())->as_shaped();
+	const JoltShapedObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_body2.GetUserData())->as_shaped();
+	ERR_FAIL_COND_V(object1 == nullptr || object2 == nullptr, JPH::ValidateResult::AcceptAllContactsForThisBodyPair);
+
+	if (!has_one_way_shape(*object1) && !has_one_way_shape(*object2)) {
+		return JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
+	}
+
+	// From here on every sub-shape pair of this body pair is validated on its own, since any of them may be one-way.
+	const int shape_index1 = object1->find_shape_index(p_collision_result.mSubShapeID1);
+	const int shape_index2 = object2->find_shape_index(p_collision_result.mSubShapeID2);
+	if (shape_index1 < 0 || shape_index2 < 0) {
+		return JPH::ValidateResult::AcceptContact;
+	}
+
+	const JoltShapeInstance2D *instance1 = object1->get_shape_instance(shape_index1);
+	const JoltShapeInstance2D *instance2 = object2->get_shape_instance(shape_index2);
+	ERR_FAIL_COND_V(instance1 == nullptr || instance2 == nullptr, JPH::ValidateResult::AcceptContact);
+
+	// A shape that never allows one-way collision (the separation ray) bypasses the check (GodotBodyPair2D::setup).
+	const bool one_way1 = instance1->is_one_way() && instance2->get_shape() != nullptr && instance2->get_shape()->allows_one_way_collision();
+	const bool one_way2 = instance2->is_one_way() && instance1->get_shape() != nullptr && instance1->get_shape()->allows_one_way_collision();
+	if (!one_way1 && !one_way2) {
+		return JPH::ValidateResult::AcceptContact;
+	}
+
+	const JPH::SubShapeIDPair key = _make_key(p_body1.GetID(), p_collision_result.mSubShapeID1, p_body2.GetID(), p_collision_result.mSubShapeID2);
+
+	bool accepted = true;
+
+	if (const bool *previous = one_way_pairs.getptr(key)) {
+		// The pair was already touching: Godot keeps the decision taken when it started touching.
+		accepted = *previous;
+	} else {
+		// The direction that pushes shape 2 out of shape 1, in the plane (Godot's contact normal from A to B's side).
+		const Vector2 normal = JoltConv2D::dir_to_godot(p_collision_result.mPenetrationAxis);
+		const real_t epsilon = real_t(CMP_EPSILON);
+
+		if (one_way1) {
+			// Shape 1 is one-way: shape 2 must be pushed out against shape 1's direction.
+			accepted = normal.dot(get_one_way_direction(*object1, *instance1)) <= -epsilon;
+		}
+
+		if (accepted && one_way2) {
+			// Shape 2 is one-way: shape 1 is pushed out along -normal, which must oppose shape 2's direction.
+			accepted = normal.dot(get_one_way_direction(*object2, *instance2)) >= epsilon;
+		}
+	}
+
+	OneWayDecision decision;
+	decision.shape_pair = key;
+	// Body 1 has the higher motion type, so it is never the static side unless both are static.
+	decision.uncached_body_id = p_body1.GetID();
+	decision.accepted = accepted;
+	_get_thread_locals().one_way_decisions.push_back(decision);
+
+	return accepted ? JPH::ValidateResult::AcceptContact : JPH::ValidateResult::RejectContact;
+}
+
+void JoltContactListener2D::OnContactAdded(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) {
+	_on_contact(p_body1, p_body2, p_manifold, p_settings);
+}
+
+void JoltContactListener2D::OnContactPersisted(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) {
+	_on_contact(p_body1, p_body2, p_manifold, p_settings);
+}
+
+void JoltContactListener2D::OnContactRemoved(const JPH::SubShapeIDPair &p_shape_pair) {
+	_try_remove_area_overlap(p_shape_pair);
+}
+
+void JoltContactListener2D::_on_contact(const JPH::Body &p_body1, const JPH::Body &p_body2, const JPH::ContactManifold &p_manifold, JPH::ContactSettings &p_settings) {
+	_try_override_collision_response(p_body1, p_body2, p_settings);
+	_try_add_contacts(p_body1, p_body2, p_manifold, p_settings);
+	_try_evaluate_area_overlap(p_body1, p_body2, p_manifold.mSubShapeID1, p_manifold.mSubShapeID2);
+	_try_add_debug_contacts(p_body1, p_body2, p_manifold);
+
+	if (!p_body1.IsSensor() && !p_body2.IsSensor()) {
+		ThreadLocals &tl = _get_thread_locals();
+		tl.collision_pair_count++;
+
+		if (Math::abs(p_manifold.mWorldSpaceNormal.GetZ()) > OUT_OF_PLANE_NORMAL_Z) {
+			tl.out_of_plane_count++;
+		}
+	}
+}
+
+bool JoltContactListener2D::_try_override_collision_response(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, JPH::ContactSettings &p_settings) {
+	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
+		return false;
+	}
+
+	if (!p_jolt_body1.IsDynamic() && !p_jolt_body2.IsDynamic()) {
+		return false;
+	}
+
+	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
+	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
+
+	// Godot's one-sided rule (PLAN-B 6.2): a body only responds to a body whose layer is in its mask
+	// (GodotBodyPair2D's collide_A and collide_B). The other side then acts as if it had infinite mass.
+	const bool can_collide1 = object1->can_collide_with(*object2);
+	const bool can_collide2 = object2->can_collide_with(*object1);
+
+	if (can_collide1 && !can_collide2) {
+		p_settings.mInvMassScale2 = 0.0f;
+		p_settings.mInvInertiaScale2 = 0.0f;
+	} else if (can_collide2 && !can_collide1) {
+		p_settings.mInvMassScale1 = 0.0f;
+		p_settings.mInvInertiaScale1 = 0.0f;
+	}
+
+	return true;
+}
+
+bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold, const JPH::ContactSettings &p_settings) {
+	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
+		return false;
+	}
+
+	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
+	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
+
+	if (!object1->reports_contacts() && !object2->reports_contacts()) {
+		return false;
+	}
+
+	const JPH::uint contact_count = p_manifold.mRelativeContactPointsOn1.size();
+	if (contact_count == 0) {
+		return false;
+	}
+
+	JPH::CollisionEstimationResult collision;
+	JPH::EstimateCollisionResponse(p_jolt_body1, p_jolt_body2, p_manifold, collision, p_settings, JoltProjectSettings2D::bounce_velocity_threshold, 5u);
+
+	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
+
+	Manifold manifold;
+	manifold.shape_pair = JPH::SubShapeIDPair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
+	manifold.normal1 = JoltConv2D::dir_to_godot(-p_manifold.mWorldSpaceNormal);
+	manifold.depth = JoltUnits2D::length_to_godot(p_manifold.mPenetrationDepth);
+
+	for (JPH::uint i = 0; i < contact_count; ++i) {
+		const JPH::Vec3 relative_point1 = p_manifold.mRelativeContactPointsOn1[i];
+		const JPH::Vec3 relative_point2 = p_manifold.mRelativeContactPointsOn2[i];
+
+		// Speculative points (the shapes are still apart) are not reported, as in Godot and Box2D (PLAN-B 6.6).
+		const float point_depth = (relative_point1 - relative_point2).Dot(p_manifold.mWorldSpaceNormal);
+		if (point_depth < 0.0f) {
+			continue;
+		}
+
+		const JPH::RVec3 world_point1 = p_manifold.mBaseOffset + relative_point1;
+		const JPH::RVec3 world_point2 = p_manifold.mBaseOffset + relative_point2;
+
+		const JPH::Vec3 contact_impulse = p_manifold.mWorldSpaceNormal * collision.mContactImpulse[i];
+		const JPH::Vec3 combined_impulse = contact_impulse + friction_impulse;
+
+		Contact contact;
+		contact.point1 = JoltConv2D::vec_to_godot(world_point1);
+		contact.point2 = JoltConv2D::vec_to_godot(world_point2);
+		contact.velocity1 = JoltConv2D::vec_to_godot(p_jolt_body1.GetPointVelocity(world_point1));
+		contact.velocity2 = JoltConv2D::vec_to_godot(p_jolt_body2.GetPointVelocity(world_point2));
+		contact.impulse1 = JoltConv2D::vec_to_godot(-combined_impulse);
+		manifold.contacts.push_back(contact);
+	}
+
+	if (manifold.contacts.is_empty()) {
+		return false;
+	}
+
+	_get_thread_locals().manifolds.push_back(manifold);
+
+	return true;
+}
+
+bool JoltContactListener2D::_try_add_debug_contacts(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::ContactManifold &p_manifold) {
+	if (max_debug_contacts == 0) {
+		return false;
+	}
+
+	if (p_jolt_body1.IsSensor() || p_jolt_body2.IsSensor()) {
+		return false;
+	}
+
+	LocalVector<Vector2> &tl_debug_contacts = _get_thread_locals().debug_contacts;
+
+	const JPH::uint contact_count = p_manifold.mRelativeContactPointsOn1.size();
+	for (JPH::uint i = 0; i < contact_count; ++i) {
+		const JPH::Vec3 relative_point1 = p_manifold.mRelativeContactPointsOn1[i];
+		const JPH::Vec3 relative_point2 = p_manifold.mRelativeContactPointsOn2[i];
+
+		// GodotBodyPair2D draws only penetrating points, both sides of each.
+		if ((relative_point1 - relative_point2).Dot(p_manifold.mWorldSpaceNormal) <= 0.0f) {
+			continue;
+		}
+
+		tl_debug_contacts.push_back(JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point1));
+		tl_debug_contacts.push_back(JoltConv2D::vec_to_godot(p_manifold.mBaseOffset + relative_point2));
+	}
+
+	return true;
+}
+
+bool JoltContactListener2D::_try_evaluate_area_overlap(const JPH::Body &p_jolt_body1, const JPH::Body &p_jolt_body2, const JPH::SubShapeID &p_shape_id1, const JPH::SubShapeID &p_shape_id2) {
+	if (!p_jolt_body1.IsSensor() && !p_jolt_body2.IsSensor()) {
+		return false;
+	}
+
+	const JPH::SubShapeIDPair shape_pair1(p_jolt_body1.GetID(), p_shape_id1, p_jolt_body2.GetID(), p_shape_id2);
+	const JPH::SubShapeIDPair shape_pair2(p_jolt_body2.GetID(), p_shape_id2, p_jolt_body1.GetID(), p_shape_id1);
+
+	const JoltObject2D *object1 = reinterpret_cast<const JoltObject2D *>(p_jolt_body1.GetUserData());
+	const JoltObject2D *object2 = reinterpret_cast<const JoltObject2D *>(p_jolt_body2.GetUserData());
+
+	const JoltArea2D *area1 = object1->as_area();
+	const JoltArea2D *area2 = object2->as_area();
+
+	const JoltBody2D *body1 = object1->as_body();
+	const JoltBody2D *body2 = object2->as_body();
+
+	if (area1 != nullptr && area2 != nullptr) {
+		_evaluate_area_overlap(area1->can_monitor(*area2), *area1, *area2, shape_pair1);
+		_evaluate_area_overlap(area2->can_monitor(*area1), *area2, *area1, shape_pair2);
+	} else if (area1 != nullptr && body2 != nullptr) {
+		_evaluate_area_overlap(area1->can_interact_with(*body2), *area1, *body2, shape_pair1);
+	} else if (area2 != nullptr && body1 != nullptr) {
+		_evaluate_area_overlap(area2->can_interact_with(*body1), *area2, *body1, shape_pair2);
+	}
+
+	return true;
+}
+
+void JoltContactListener2D::_try_remove_area_overlap(const JPH::SubShapeIDPair &p_shape_pair) {
+	const JPH::SubShapeIDPair swapped_shape_pair(p_shape_pair.GetBody2ID(), p_shape_pair.GetSubShapeID2(), p_shape_pair.GetBody1ID(), p_shape_pair.GetSubShapeID1());
+
+	if (area_overlaps.has(p_shape_pair)) {
+		_get_thread_locals().area_exits.push_back(p_shape_pair);
+	}
+
+	if (area_overlaps.has(swapped_shape_pair)) {
+		_get_thread_locals().area_exits.push_back(swapped_shape_pair);
+	}
+}
+
+bool JoltContactListener2D::_have_shapes_changed(const JoltShapedObject2D &p_object) const {
+	// The previous shape is kept from a shape change until the end of the next step (JoltSpace2D::_post_step).
+	return p_object.get_previous_jolt_shape() != nullptr;
+}
+
+void JoltContactListener2D::_evaluate_area_overlap(bool p_can_monitor, const JoltShapedObject2D &p_area, const JoltShapedObject2D &p_other, const JPH::SubShapeIDPair &p_shape_pair) {
+	if (p_can_monitor) {
+		if (!area_overlaps.has(p_shape_pair)) {
+			_get_thread_locals().area_enters.push_back(p_shape_pair);
+		} else if (_have_shapes_changed(p_area) || _have_shapes_changed(p_other)) {
+			// The shapes of one side changed: a sub-shape id may now belong to another shape (the shape-shifting rule of
+			// the 3D module), and even the same shape may have moved to another Godot index (a shape before it was
+			// removed). The pair exits and enters again so the area maps it afresh; the area reports only the net
+			// change, so a pair whose indices did not change reports nothing, as in GodotArea2D.
+			ThreadLocals &tl = _get_thread_locals();
+			tl.area_exits.push_back(p_shape_pair);
+			tl.area_enters.push_back(p_shape_pair);
+		}
+	} else if (area_overlaps.has(p_shape_pair)) {
+		_get_thread_locals().area_exits.push_back(p_shape_pair);
+	}
+}
+
+void JoltContactListener2D::_flush_contacts() {
+	// One manifold per shape pair: the deepest, as in 3D (a CCD body can report a pair twice in one step).
+	HashMap<JPH::SubShapeIDPair, const Manifold *, ShapePairHasher> deepest_manifolds;
+	LocalVector<JPH::SubShapeIDPair> shape_pairs;
+
+	for (const ThreadLocals &tl : ThreadLocals::instances) {
+		for (const Manifold &manifold : tl.manifolds) {
+			const Manifold **deepest_manifold = deepest_manifolds.getptr(manifold.shape_pair);
+			if (deepest_manifold == nullptr) {
+				deepest_manifolds.insert(manifold.shape_pair, &manifold);
+				shape_pairs.push_back(manifold.shape_pair);
+			} else if (manifold.depth > (*deepest_manifold)->depth) {
+				*deepest_manifold = &manifold;
+			}
+		}
+	}
+
+	// Sorted, so each body's contacts come in the same order on every run and platform.
+	shape_pairs.sort();
+
+	for (const JPH::SubShapeIDPair &shape_pair : shape_pairs) {
+		const Manifold &manifold = *deepest_manifolds[shape_pair];
+
+		JoltBody2D *body1 = space->try_get_body(shape_pair.GetBody1ID());
+		ERR_CONTINUE(body1 == nullptr);
+
+		JoltBody2D *body2 = space->try_get_body(shape_pair.GetBody2ID());
+		ERR_CONTINUE(body2 == nullptr);
+
+		const int shape_index1 = body1->find_shape_index(shape_pair.GetSubShapeID1());
+		const int shape_index2 = body2->find_shape_index(shape_pair.GetSubShapeID2());
+
+		for (const Contact &contact : manifold.contacts) {
+			// Each body gets the normal that pushes it away from the other, like GodotBodyPair2D.
+			const real_t depth = (contact.point1 - contact.point2).dot(-manifold.normal1);
+			body1->add_contact(body2, depth, shape_index1, shape_index2, manifold.normal1, contact.point1, contact.point2, contact.velocity1, contact.velocity2, contact.impulse1);
+			body2->add_contact(body1, depth, shape_index2, shape_index1, -manifold.normal1, contact.point2, contact.point1, contact.velocity2, contact.velocity1, -contact.impulse1);
+		}
+	}
+
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		tl.manifolds.clear();
+	}
+}
+
+void JoltContactListener2D::_flush_area_events() {
+	LocalVector<JPH::SubShapeIDPair> exits;
+	LocalVector<JPH::SubShapeIDPair> enters;
+
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		for (const JPH::SubShapeIDPair &shape_pair : tl.area_exits) {
+			exits.push_back(shape_pair);
+		}
+
+		for (const JPH::SubShapeIDPair &shape_pair : tl.area_enters) {
+			enters.push_back(shape_pair);
+		}
+
+		tl.area_exits.clear();
+		tl.area_enters.clear();
+	}
+
+	exits.sort();
+	enters.sort();
+
+	// Exits must be dispatched before enters, as shape-shifting relies on it. A pair queued twice is dispatched once.
+	for (const JPH::SubShapeIDPair &shape_pair : exits) {
+		if (area_overlaps.erase(shape_pair)) {
+			_dispatch_area_exit(shape_pair);
+		}
+	}
+
+	for (const JPH::SubShapeIDPair &shape_pair : enters) {
+		if (!area_overlaps.has(shape_pair)) {
+			area_overlaps.insert(shape_pair);
+			_dispatch_area_enter(shape_pair);
+		}
+	}
+}
+
+void JoltContactListener2D::_flush_one_way_pairs() {
+	HashMap<JPH::SubShapeIDPair, bool, ShapePairHasher> new_pairs;
+	LocalVector<JPH::BodyID> uncached_body_ids;
+
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		for (const OneWayDecision &decision : tl.one_way_decisions) {
+			bool *accepted = new_pairs.getptr(decision.shape_pair);
+			if (accepted == nullptr) {
+				new_pairs.insert(decision.shape_pair, decision.accepted);
+			} else {
+				// A CCD body can validate a pair twice in one step; colliding wins.
+				*accepted = *accepted || decision.accepted;
+			}
+
+			uncached_body_ids.push_back(decision.uncached_body_id);
+		}
+
+		tl.one_way_decisions.clear();
+	}
+
+	// Only the pairs validated in this step are kept: a pair that is no longer touching is forgotten, and starts over
+	// as a new contact (GodotBodyPair2D's prev_collided). Jolt's body-pair cache would skip OnContactValidate for a pair
+	// that barely moved and make it look gone, so the cache is turned off for the next step of every body that has a
+	// one-way pair (PLAN-B R4). Jolt resets the flag after that step.
+	one_way_pairs = std::move(new_pairs);
+
+	JPH::BodyInterface &body_iface = space->get_body_iface();
+	for (const JPH::BodyID &body_id : uncached_body_ids) {
+		body_iface.InvalidateContactCache(body_id);
+	}
+}
+
+void JoltContactListener2D::_flush_debug_contacts_and_counters() {
+	int debug_count = 0;
+	int pair_count = 0;
+	int out_of_plane_step_count = 0;
+
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		for (const Vector2 &point : tl.debug_contacts) {
+			if (debug_count >= max_debug_contacts) {
+				break;
+			}
+
+			debug_contacts[static_cast<uint32_t>(debug_count)] = point;
+			debug_count++;
+		}
+
+		pair_count += tl.collision_pair_count;
+		out_of_plane_step_count += tl.out_of_plane_count;
+
+		tl.debug_contacts.clear();
+		tl.collision_pair_count = 0;
+		tl.out_of_plane_count = 0;
+	}
+
+	debug_contact_count = debug_count;
+	collision_pair_count = pair_count;
+
+	if (out_of_plane_step_count > 0) {
+		out_of_plane_count += static_cast<uint64_t>(out_of_plane_step_count);
+		WARN_PRINT_ONCE("Jolt Physics 2D found contacts whose normal points out of the 2D plane. They push nothing in 2D, so the shapes may stay overlapped. "
+						"This happens when shapes overlap deeper than the shape half depth; consider increasing physics/jolt_physics_2d/collisions/shape_half_depth.");
+	}
+}
+
+void JoltContactListener2D::_dispatch_area_enter(const JPH::SubShapeIDPair &p_shape_pair) {
+	const JPH::BodyID &body_id1 = p_shape_pair.GetBody1ID();
+	const JPH::BodyID &body_id2 = p_shape_pair.GetBody2ID();
+
+	JoltObject2D *object1 = space->try_get_object(body_id1);
+	JoltObject2D *object2 = space->try_get_object(body_id2);
+
+	if (object1 == nullptr || object2 == nullptr) {
+		return;
+	}
+
+	JoltArea2D *area1 = object1->as_area();
+	JoltArea2D *area2 = object2->as_area();
+
+	const JPH::SubShapeID &sub_shape_id1 = p_shape_pair.GetSubShapeID1();
+	const JPH::SubShapeID &sub_shape_id2 = p_shape_pair.GetSubShapeID2();
+
+	if (area1 != nullptr && area2 != nullptr) {
+		area1->area_shape_entered(body_id2, sub_shape_id2, sub_shape_id1);
+	} else if (area1 != nullptr && area2 == nullptr) {
+		area1->body_shape_entered(body_id2, sub_shape_id2, sub_shape_id1);
+	} else if (area1 == nullptr && area2 != nullptr) {
+		area2->body_shape_entered(body_id1, sub_shape_id1, sub_shape_id2);
+	}
+}
+
+void JoltContactListener2D::_dispatch_area_exit(const JPH::SubShapeIDPair &p_shape_pair) {
+	const JPH::BodyID &body_id1 = p_shape_pair.GetBody1ID();
+	const JPH::BodyID &body_id2 = p_shape_pair.GetBody2ID();
+
+	JoltObject2D *object1 = space->try_get_object(body_id1);
+	JoltObject2D *object2 = space->try_get_object(body_id2);
+
+	JoltArea2D *area1 = object1 != nullptr ? object1->as_area() : nullptr;
+	JoltArea2D *area2 = object2 != nullptr ? object2->as_area() : nullptr;
+
+	const JPH::SubShapeID &sub_shape_id1 = p_shape_pair.GetSubShapeID1();
+	const JPH::SubShapeID &sub_shape_id2 = p_shape_pair.GetSubShapeID2();
+
+	if (area1 != nullptr && area2 != nullptr) {
+		area1->area_shape_exited(body_id2, sub_shape_id2, sub_shape_id1);
+	} else if (area1 != nullptr && object2 != nullptr) {
+		area1->body_shape_exited(body_id2, sub_shape_id2, sub_shape_id1);
+	} else if (object1 != nullptr && area2 != nullptr) {
+		area2->body_shape_exited(body_id1, sub_shape_id1, sub_shape_id2);
+	} else if (area1 != nullptr) {
+		// The other object is gone: the area looks the pair up in both of its lists.
+		area1->shape_exited(body_id2, sub_shape_id2, sub_shape_id1);
+	} else if (area2 != nullptr) {
+		area2->shape_exited(body_id1, sub_shape_id1, sub_shape_id2);
+	}
+}
 
 void JoltContactListener2D::pre_step() {
 	debug_contact_count = 0;
+	collision_pair_count = 0;
 }
 
 void JoltContactListener2D::post_step() {
+	const MutexLock lock(ThreadLocals::instances_mutex);
+
+	_flush_contacts();
+	_flush_area_events();
+	_flush_one_way_pairs();
+	_flush_debug_contacts_and_counters();
 }
 
 Vector<Vector2> JoltContactListener2D::get_debug_contacts() const {
@@ -60,7 +620,99 @@ void JoltContactListener2D::set_max_debug_contacts(int p_count) {
 	debug_contact_count = MIN(debug_contact_count, p_count);
 }
 
-bool JoltContactListener2D::is_one_way_pair_accepted(const JPH::BodyID &, const JPH::SubShapeID &, const JPH::BodyID &, const JPH::SubShapeID &) const {
-	// WP4 records the accepted one-way pairs; until then every pair counts as accepted.
+bool JoltContactListener2D::is_one_way_pair_accepted(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2) const {
+	// Only pairs that touched in the last step have a decision; any other pair was not accepted (yet).
+	const bool *accepted = one_way_pairs.getptr(_make_key(p_body_id1, p_sub_shape_id1, p_body_id2, p_sub_shape_id2));
+	return accepted != nullptr && *accepted;
+}
+
+void JoltContactListener2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	LocalVector<JPH::SubShapeIDPair> overlaps;
+	overlaps.reserve(area_overlaps.size());
+	for (const JPH::SubShapeIDPair &shape_pair : area_overlaps) {
+		overlaps.push_back(shape_pair);
+	}
+	overlaps.sort();
+
+	p_recorder.Write(overlaps.size());
+	for (const JPH::SubShapeIDPair &shape_pair : overlaps) {
+		write_shape_pair(p_recorder, shape_pair);
+	}
+
+	LocalVector<JPH::SubShapeIDPair> one_way_keys;
+	one_way_keys.reserve(one_way_pairs.size());
+	for (const KeyValue<JPH::SubShapeIDPair, bool> &E : one_way_pairs) {
+		one_way_keys.push_back(E.key);
+	}
+	one_way_keys.sort();
+
+	p_recorder.Write(one_way_keys.size());
+	for (const JPH::SubShapeIDPair &shape_pair : one_way_keys) {
+		write_shape_pair(p_recorder, shape_pair);
+
+		uint8_t accepted = 0;
+		if (*one_way_pairs.getptr(shape_pair)) {
+			accepted = 1;
+		}
+		p_recorder.Write(accepted);
+	}
+}
+
+bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	ERR_FAIL_COND_V_MSG(space->is_stepping(), false, "Jolt Physics 2D contact state can't be restored while the space is stepping.");
+
+	HashSet<JPH::SubShapeIDPair, ShapePairHasher> new_overlaps;
+	HashMap<JPH::SubShapeIDPair, bool, ShapePairHasher> new_one_way_pairs;
+
+	uint32_t overlap_count = 0;
+	p_recorder.Read(overlap_count);
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
+	for (uint32_t i = 0; i < overlap_count; i++) {
+		JPH::SubShapeIDPair shape_pair;
+		if (!read_shape_pair(p_recorder, shape_pair)) {
+			return false;
+		}
+		new_overlaps.insert(shape_pair);
+	}
+
+	uint32_t one_way_count = 0;
+	p_recorder.Read(one_way_count);
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
+	for (uint32_t i = 0; i < one_way_count; i++) {
+		JPH::SubShapeIDPair shape_pair;
+		if (!read_shape_pair(p_recorder, shape_pair)) {
+			return false;
+		}
+
+		uint8_t accepted = 0;
+		p_recorder.Read(accepted);
+		if (p_recorder.IsFailed() || accepted > 1) {
+			return false;
+		}
+
+		new_one_way_pairs.insert(shape_pair, accepted == 1);
+	}
+
+	// Nothing collected during a step may survive into the restored state.
+	const MutexLock lock(ThreadLocals::instances_mutex);
+	for (ThreadLocals &tl : ThreadLocals::instances) {
+		tl.manifolds.clear();
+		tl.area_enters.clear();
+		tl.area_exits.clear();
+		tl.one_way_decisions.clear();
+		tl.debug_contacts.clear();
+		tl.collision_pair_count = 0;
+		tl.out_of_plane_count = 0;
+	}
+
+	area_overlaps = std::move(new_overlaps);
+	one_way_pairs = std::move(new_one_way_pairs);
+
 	return true;
 }
