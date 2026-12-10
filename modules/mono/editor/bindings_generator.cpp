@@ -3046,10 +3046,15 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 			if (p_imethod.method_doc && p_imethod.method_doc->description.size()) {
 				xml_summary = bbcode_to_xml(fix_doc_description(p_imethod.method_doc->description), &p_itype);
 			}
-			p_output.append(_make_summary_block(INDENT1, xml_summary, "\n"));
-		}
+			String summary_block = _make_summary_block(INDENT1, xml_summary, "\n");
+			p_output.append(summary_block);
 
-		p_output.append(_make_remarks_block(INDENT1, null_default_remarks));
+			// Remarks only go with a summary: a doc comment holding only <remarks> would stop
+			// CS1591 from reporting a method whose class reference description is still empty.
+			if (!summary_block.is_empty()) {
+				p_output.append(_make_remarks_block(INDENT1, null_default_remarks));
+			}
+		}
 
 		if (p_imethod.is_deprecated) {
 			p_output.append(MEMBER_BEGIN "[Obsolete(\"");
