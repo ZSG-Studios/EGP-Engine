@@ -246,7 +246,7 @@ void LookAtModifier3D::set_duration(float p_duration) {
 		time_step = 0;
 		remaining = 0;
 	} else {
-		time_step = 1.0 / p_duration; // Cache to avoid division.
+		time_step = 1.0f / p_duration; // Cache to avoid division.
 	}
 }
 
@@ -562,7 +562,7 @@ void LookAtModifier3D::_process_modification(double p_delta) {
 		bone_rest_rotation = skeleton->get_bone_rest(bone).basis.get_rotation_quaternion();
 		Vector3 forward_axis_vector = get_vector_from_bone_axis(forward_axis);
 		Quaternion pose_from_rest = (bone_rest_rotation.inverse() * bone_rest.basis.get_rotation_quaternion()).normalized();
-		current_twist = Quaternion(forward_axis_vector, get_roll_angle(pose_from_rest, forward_axis_vector));
+		current_twist = Quaternion(forward_axis_vector, static_cast<real_t>(get_roll_angle(pose_from_rest, forward_axis_vector)));
 	}
 	Node3D *target = Object::cast_to<Node3D>(get_node_or_null(target_node));
 	if (!target) {
@@ -628,7 +628,7 @@ void LookAtModifier3D::_process_modification(double p_delta) {
 
 	// Do time-based interpolation.
 	if (remaining > 0) {
-		remaining = MAX(0, remaining - time_step * p_delta);
+		remaining = static_cast<float>(MAX(0, remaining - time_step * p_delta));
 		Quaternion from = from_q * from_twist.inverse() * current_twist;
 		if (is_flippable) {
 			// Interpolate through the rest same as AnimationTree blending for preventing to penetrate the bone into the body.
@@ -726,8 +726,8 @@ float LookAtModifier3D::remap_damped(float p_from, float p_to, float p_damp_thre
 	double position = abs_value * inv_to;
 	Vector2 start = Vector2(p_damp_threshold, p_damp_threshold);
 	Vector2 mid = Vector2(1.0, 1.0);
-	Vector2 end = Vector2(end_x, 1.0);
-	value = get_bspline_y(start, mid, end, position);
+	Vector2 end = Vector2(static_cast<real_t>(end_x), 1.0);
+	value = static_cast<float>(get_bspline_y(start, mid, end, position));
 
 	return sign * Math::lerp(p_from, p_to, value);
 }

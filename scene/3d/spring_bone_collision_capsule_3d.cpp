@@ -36,7 +36,7 @@
 void SpringBoneCollisionCapsule3D::set_radius(float p_radius) {
 	radius = p_radius;
 	if (radius > height * 0.5) {
-		height = radius * 2.0;
+		height = radius * 2.0f;
 	}
 #ifdef TOOLS_ENABLED
 	update_gizmos();
@@ -50,7 +50,7 @@ float SpringBoneCollisionCapsule3D::get_radius() const {
 void SpringBoneCollisionCapsule3D::set_height(float p_height) {
 	height = p_height;
 	if (radius > height * 0.5) {
-		radius = height * 0.5;
+		radius = height * 0.5f;
 	}
 #ifdef TOOLS_ENABLED
 	update_gizmos();
@@ -86,7 +86,7 @@ bool SpringBoneCollisionCapsule3D::is_inside() const {
 
 Pair<Vector3, Vector3> SpringBoneCollisionCapsule3D::get_head_and_tail(const Transform3D &p_center) const {
 	Transform3D tr = get_transform_from_skeleton(p_center);
-	return Pair<Vector3, Vector3>(tr.origin + tr.basis.xform(Vector3::UP * (height * 0.5 - radius)), tr.origin + tr.basis.xform(Vector3::DOWN * (height * 0.5 - radius)));
+	return Pair<Vector3, Vector3>(tr.origin + tr.basis.xform(Vector3::UP * (height * 0.5f - radius)), tr.origin + tr.basis.xform(Vector3::DOWN * (height * 0.5f - radius)));
 }
 
 void SpringBoneCollisionCapsule3D::_bind_methods() {

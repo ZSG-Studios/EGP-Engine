@@ -81,7 +81,7 @@ private:
 	// Internally used to take doppler tracking into account.
 	float actual_pitch_scale = 1.0;
 
-	uint64_t last_mix_count = -1;
+	uint64_t last_mix_count = UINT64_MAX;
 	bool force_update_panning = false;
 
 	static void _calc_output_vol(const Vector3 &source_dir, real_t tightness, FixedVector<AudioFrame, VOLUME_VECTOR_SIZE> &output);

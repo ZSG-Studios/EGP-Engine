@@ -142,8 +142,8 @@ void SpriteBase3D::draw_texture_rect(Ref<Texture2D> p_texture, Rect2 p_dst_rect,
 	// Properly setup UVs for impostor textures (AtlasTexture).
 	Ref<AtlasTexture> atlas_tex = p_texture;
 	if (atlas_tex.is_valid()) {
-		src_tsize[0] = atlas_tex->get_atlas()->get_width();
-		src_tsize[1] = atlas_tex->get_atlas()->get_height();
+		src_tsize[0] = static_cast<real_t>(atlas_tex->get_atlas()->get_width());
+		src_tsize[1] = static_cast<real_t>(atlas_tex->get_atlas()->get_height());
 	}
 
 	// (3) Assign UVs (abcd) according to the vertices order (bottom-top in 2D / top-bottom in 3D).
@@ -259,7 +259,7 @@ void SpriteBase3D::draw_texture_rect(Ref<Texture2D> p_texture, Rect2 p_dst_rect,
 			real_t size_new = MAX(Math::abs(final_rect.position.x) * px_size, (final_rect.position.x + final_rect.size.x) * px_size);
 			size_new = MAX(size_new, MAX(Math::abs(final_rect.position.y) * px_size, (final_rect.position.y + final_rect.size.y) * px_size));
 			aabb_new.position = Vector3(-size_new, -size_new, -size_new);
-			aabb_new.size = Vector3(size_new * 2.0, size_new * 2.0, size_new * 2.0);
+			aabb_new.size = Vector3(size_new * real_t(2.0), size_new * real_t(2.0), size_new * real_t(2.0));
 		} break;
 		case StandardMaterial3D::BILLBOARD_FIXED_Y: {
 			real_t size_new = MAX(Math::abs(final_rect.position.x) * px_size, (final_rect.position.x + final_rect.size.x) * px_size);
@@ -268,8 +268,8 @@ void SpriteBase3D::draw_texture_rect(Ref<Texture2D> p_texture, Rect2 p_dst_rect,
 			}
 			aabb_new.position.x = -size_new;
 			aabb_new.position.z = -size_new;
-			aabb_new.size.x = size_new * 2.0;
-			aabb_new.size.z = size_new * 2.0;
+			aabb_new.size.x = size_new * real_t(2.0);
+			aabb_new.size.z = size_new * real_t(2.0);
 		} break;
 		default:
 			break;
@@ -812,11 +812,11 @@ void Sprite3D::_draw() {
 	if (region) {
 		base_rect = region_rect;
 	} else {
-		base_rect = Rect2(0, 0, texture->get_width(), texture->get_height());
+		base_rect = Rect2(0, 0, static_cast<real_t>(texture->get_width()), static_cast<real_t>(texture->get_height()));
 	}
 
-	Size2 frame_size = base_rect.size / Size2(hframes, vframes);
-	Point2 frame_offset = Point2(frame % hframes, frame / hframes) * frame_size;
+	Size2 frame_size = base_rect.size / Size2(static_cast<real_t>(hframes), static_cast<real_t>(vframes));
+	Point2 frame_offset = Point2(static_cast<real_t>(frame % hframes), static_cast<real_t>(frame / hframes)) * frame_size;
 
 	Point2 dst_offset = get_offset();
 	if (is_centered()) {
@@ -965,7 +965,7 @@ Rect2 Sprite3D::get_item_rect() const {
 		s = region_rect.size;
 	} else {
 		s = texture->get_size();
-		s = s / Point2(hframes, vframes);
+		s = s / Point2(static_cast<real_t>(hframes), static_cast<real_t>(vframes));
 	}
 
 	Point2 ofs = get_offset();
@@ -1178,7 +1178,7 @@ void AnimatedSprite3D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN((1.0 - frame_progress) / abs_speed, remaining);
-					frame_progress += to_process * abs_speed;
+					frame_progress = static_cast<real_t>(frame_progress + to_process * abs_speed);
 					remaining -= to_process;
 				} else {
 					// Backwards.
@@ -1208,7 +1208,7 @@ void AnimatedSprite3D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN(frame_progress / abs_speed, remaining);
-					frame_progress -= to_process * abs_speed;
+					frame_progress = static_cast<real_t>(frame_progress - to_process * abs_speed);
 					remaining -= to_process;
 				}
 
@@ -1260,7 +1260,7 @@ Ref<SpriteFrames> AnimatedSprite3D::get_sprite_frames() const {
 }
 
 void AnimatedSprite3D::set_frame(int p_frame) {
-	set_frame_and_progress(p_frame, std::signbit(get_playing_speed()) ? 1.0 : 0.0);
+	set_frame_and_progress(p_frame, std::signbit(get_playing_speed()) ? real_t(1.0) : real_t(0.0));
 }
 
 int AnimatedSprite3D::get_frame() const {
@@ -1441,7 +1441,7 @@ double AnimatedSprite3D::_get_frame_duration() {
 }
 
 void AnimatedSprite3D::_calc_frame_speed_scale() {
-	frame_speed_scale = 1.0 / _get_frame_duration();
+	frame_speed_scale = static_cast<real_t>(1.0 / _get_frame_duration());
 }
 
 void AnimatedSprite3D::set_animation(const StringName &p_name) {

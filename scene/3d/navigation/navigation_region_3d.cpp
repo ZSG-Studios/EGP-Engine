@@ -510,7 +510,7 @@ void NavigationRegion3D::_update_debug_mesh() {
 
 	for (int i = 0; i < polygon_count; i++) {
 		const Vector<int> &polygon = navigation_mesh->get_polygon(i);
-		int polygon_size = polygon.size();
+		int polygon_size = static_cast<int>(polygon.size());
 		if (polygon_size < 3) {
 			continue;
 		}
@@ -545,14 +545,14 @@ void NavigationRegion3D::_update_debug_mesh() {
 
 	for (int polygon_index = 0; polygon_index < polygon_count; polygon_index++) {
 		const Vector<int> &polygon_indices = navigation_mesh->get_polygon(polygon_index);
-		int polygon_indices_size = polygon_indices.size();
+		int polygon_indices_size = static_cast<int>(polygon_indices.size());
 		if (polygon_indices_size < 3) {
 			continue;
 		}
 
 		if (enabled_geometry_face_random_color) {
 			// Generate the polygon color, slightly randomly modified from the settings one.
-			polygon_color.set_hsv(debug_navigation_geometry_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1, debug_navigation_geometry_face_color.get_s(), debug_navigation_geometry_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2);
+			polygon_color.set_hsv(static_cast<float>(debug_navigation_geometry_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1), debug_navigation_geometry_face_color.get_s(), static_cast<float>(debug_navigation_geometry_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2));
 			polygon_color.a = debug_navigation_geometry_face_color.a;
 		}
 
@@ -670,7 +670,7 @@ void NavigationRegion3D::_update_debug_edge_connections_mesh() {
 	debug_edge_connections_mesh->clear_surfaces();
 
 	float edge_connection_margin = NavigationServer3D::get_singleton()->map_get_edge_connection_margin(get_world_3d()->get_navigation_map());
-	float half_edge_connection_margin = edge_connection_margin * 0.5;
+	float half_edge_connection_margin = edge_connection_margin * 0.5f;
 	int connections_count = NavigationServer3D::get_singleton()->region_get_connections_count(region);
 
 	if (connections_count == 0) {

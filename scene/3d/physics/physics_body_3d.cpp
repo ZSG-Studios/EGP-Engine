@@ -117,7 +117,7 @@ bool PhysicsBody3D::move_and_collide(const PS3DT::MotionParameters &p_parameters
 	// but only if collision depth is low enough to avoid tunneling.
 	if (p_cancel_sliding) {
 		real_t motion_length = p_parameters.motion.length();
-		real_t precision = 0.001;
+		real_t precision = real_t(0.001);
 
 		if (colliding) {
 			// Can't just use margin as a threshold because collision depth is calculated on unsafe motion,

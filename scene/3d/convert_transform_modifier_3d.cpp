@@ -40,9 +40,10 @@ bool ConvertTransformModifier3D::_set(const StringName &p_path, const Variant &p
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String where = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 		String what = path.get_slicec('/', 3);
 
 		if (where == "apply") {
@@ -86,9 +87,10 @@ bool ConvertTransformModifier3D::_get(const StringName &p_path, Variant &r_ret) 
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String where = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 		String what = path.get_slicec('/', 3);
 
 		if (where == "apply") {
@@ -176,7 +178,7 @@ void ConvertTransformModifier3D::_get_property_list(List<PropertyInfo> *p_list) 
 void ConvertTransformModifier3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 		if (get_reference_type(which) != REFERENCE_TYPE_BONE) {
 			if (split[2].begins_with("global") || split[2].begins_with("relative")) {
 				p_property.usage = PROPERTY_USAGE_NONE;
@@ -438,7 +440,7 @@ void ConvertTransformModifier3D::_process_convert(int p_index, Skeleton3D *p_ske
 			} else if (setting->is_relative()) {
 				point = p_skeleton->get_bone_rest(p_apply_bone).origin[axis] + point;
 			}
-			destination.origin[axis] = point;
+			destination.origin[axis] = static_cast<real_t>(point);
 		} break;
 		case TRANSFORM_MODE_ROTATION: {
 			Vector3 rot_axis = get_vector_from_axis(setting->apply_axis);
@@ -446,7 +448,7 @@ void ConvertTransformModifier3D::_process_convert(int p_index, Skeleton3D *p_ske
 			if (influence < 1.0 || p_amount < 1.0) {
 				point = CLAMP(point, CMP_EPSILON - Math::PI, Math::PI - CMP_EPSILON); // Hack to consistent slerp (interpolate_with) orientation since -180/180 deg rot is mixed in slerp.
 			}
-			Quaternion rot = Quaternion(rot_axis, point);
+			Quaternion rot = Quaternion(rot_axis, static_cast<real_t>(point));
 			if (setting->additive) {
 				destination.basis = p_skeleton->get_bone_pose(p_apply_bone).basis.get_rotation_quaternion() * rot;
 			} else if (setting->is_relative()) {
@@ -461,13 +463,13 @@ void ConvertTransformModifier3D::_process_convert(int p_index, Skeleton3D *p_ske
 			Vector3 dest_scl = Vector3(1, 1, 1);
 			if (setting->additive) {
 				dest_scl = p_skeleton->get_bone_pose(p_apply_bone).basis.get_scale();
-				dest_scl[axis] = dest_scl[axis] * point;
+				dest_scl[axis] = static_cast<real_t>(dest_scl[axis] * point);
 			} else if (setting->is_relative()) {
 				dest_scl = p_skeleton->get_bone_rest(p_apply_bone).basis.get_scale();
-				dest_scl[axis] = dest_scl[axis] * point;
+				dest_scl[axis] = static_cast<real_t>(dest_scl[axis] * point);
 			} else {
 				dest_scl = p_skeleton->get_bone_pose(p_apply_bone).basis.get_scale();
-				dest_scl[axis] = point;
+				dest_scl[axis] = static_cast<real_t>(point);
 			}
 			destination.basis = destination.basis.orthonormalized().scaled_local(dest_scl);
 		} break;

@@ -265,7 +265,7 @@ Ref<TriangleMesh> Label3D::generate_triangle_mesh() const {
 	float max_line_w = 0.0;
 	for (int i = 0; i < lines_rid.size(); i++) {
 		total_h += TS->shaped_text_get_size(lines_rid[i]).y + line_spacing;
-		max_line_w = MAX(max_line_w, TS->shaped_text_get_width(lines_rid[i]));
+		max_line_w = static_cast<float>(MAX(max_line_w, TS->shaped_text_get_width(lines_rid[i])));
 	}
 
 	float vbegin = 0;
@@ -275,7 +275,7 @@ Ref<TriangleMesh> Label3D::generate_triangle_mesh() const {
 			// Nothing.
 		} break;
 		case VERTICAL_ALIGNMENT_CENTER: {
-			vbegin = (total_h - line_spacing) / 2.0;
+			vbegin = (total_h - line_spacing) / 2.0f;
 		} break;
 		case VERTICAL_ALIGNMENT_BOTTOM: {
 			vbegin = (total_h - line_spacing);
@@ -288,7 +288,7 @@ Ref<TriangleMesh> Label3D::generate_triangle_mesh() const {
 			break;
 		case HORIZONTAL_ALIGNMENT_FILL:
 		case HORIZONTAL_ALIGNMENT_CENTER: {
-			offset.x = -max_line_w / 2.0;
+			offset.x = -max_line_w / 2.0f;
 		} break;
 		case HORIZONTAL_ALIGNMENT_RIGHT: {
 			offset.x = -max_line_w;
@@ -498,7 +498,7 @@ void Label3D::_shape() {
 		dirty_font = false;
 		dirty_lines = true;
 	} else if (dirty_font) {
-		int spans = TS->shaped_get_span_count(text_rid);
+		int64_t spans = TS->shaped_get_span_count(text_rid);
 		for (int i = 0; i < spans; i++) {
 			TS->shaped_set_span_update_font(text_rid, i, font->get_rids(), font_size, font->get_opentype_features());
 		}
@@ -533,12 +533,12 @@ void Label3D::_shape() {
 		float max_line_w = 0.0;
 		for (int i = 0; i < line_breaks.size(); i = i + 2) {
 			RID line = TS->shaped_text_substr(text_rid, line_breaks[i], line_breaks[i + 1] - line_breaks[i]);
-			max_line_w = MAX(max_line_w, TS->shaped_text_get_width(line));
+			max_line_w = static_cast<float>(MAX(max_line_w, TS->shaped_text_get_width(line)));
 			lines_rid.push_back(line);
 		}
 
 		if (horizontal_alignment == HORIZONTAL_ALIGNMENT_FILL) {
-			int jst_to_line = lines_rid.size();
+			int64_t jst_to_line = lines_rid.size();
 			if (lines_rid.size() == 1 && jst_flags.has_flag(TextServer::JUSTIFICATION_DO_NOT_SKIP_SINGLE_LINE)) {
 				jst_to_line = lines_rid.size();
 			} else {
@@ -546,7 +546,7 @@ void Label3D::_shape() {
 					jst_to_line = lines_rid.size() - 1;
 				}
 				if (jst_flags.has_flag(TextServer::JUSTIFICATION_SKIP_LAST_LINE_WITH_VISIBLE_CHARS)) {
-					for (int i = lines_rid.size() - 1; i >= 0; i--) {
+					for (int64_t i = lines_rid.size() - 1; i >= 0; i--) {
 						if (TS->shaped_text_has_visible_chars(lines_rid[i])) {
 							jst_to_line = i;
 							break;
@@ -574,7 +574,7 @@ void Label3D::_shape() {
 			// Nothing.
 		} break;
 		case VERTICAL_ALIGNMENT_CENTER: {
-			vbegin = (total_h - line_spacing * pixel_size) / 2.0;
+			vbegin = (total_h - line_spacing * pixel_size) / 2.0f;
 		} break;
 		case VERTICAL_ALIGNMENT_BOTTOM: {
 			vbegin = (total_h - line_spacing * pixel_size);
@@ -584,8 +584,8 @@ void Label3D::_shape() {
 	Vector2 offset = Vector2(0, vbegin + lbl_offset.y * pixel_size);
 	for (int i = 0; i < lines_rid.size(); i++) {
 		const Glyph *glyphs = TS->shaped_text_get_glyphs(lines_rid[i]);
-		int gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
-		float line_width = TS->shaped_text_get_width(lines_rid[i]) * pixel_size;
+		int64_t gl_size = TS->shaped_text_get_glyph_count(lines_rid[i]);
+		float line_width = static_cast<float>(TS->shaped_text_get_width(lines_rid[i]) * pixel_size);
 
 		switch (horizontal_alignment) {
 			case HORIZONTAL_ALIGNMENT_LEFT:
@@ -593,7 +593,7 @@ void Label3D::_shape() {
 				break;
 			case HORIZONTAL_ALIGNMENT_FILL:
 			case HORIZONTAL_ALIGNMENT_CENTER: {
-				offset.x = -line_width / 2.0;
+				offset.x = -line_width / 2.0f;
 			} break;
 			case HORIZONTAL_ALIGNMENT_RIGHT: {
 				offset.x = -line_width;
@@ -607,7 +607,7 @@ void Label3D::_shape() {
 			aabb.expand_to(Vector3(offset.x, offset.y, 0));
 			aabb.expand_to(Vector3(offset.x + line_width, offset.y - (TS->shaped_text_get_size(lines_rid[i]).y + line_spacing) * pixel_size, 0));
 		}
-		offset.y -= TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size;
+		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		if (outline_modulate.a != 0.0 && outline_size > 0) {
 			// Outline surfaces.
@@ -621,7 +621,7 @@ void Label3D::_shape() {
 		for (int j = 0; j < gl_size; j++) {
 			_generate_glyph_surfaces(glyphs[j], offset, modulate, render_priority);
 		}
-		offset.y -= (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size;
+		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
 
 	switch (get_billboard_mode()) {
@@ -629,14 +629,14 @@ void Label3D::_shape() {
 			real_t size_new = MAX(Math::abs(aabb.position.x), (aabb.position.x + aabb.size.x));
 			size_new = MAX(size_new, MAX(Math::abs(aabb.position.y), (aabb.position.y + aabb.size.y)));
 			aabb.position = Vector3(-size_new, -size_new, -size_new);
-			aabb.size = Vector3(size_new * 2.0, size_new * 2.0, size_new * 2.0);
+			aabb.size = Vector3(size_new * real_t(2.0), size_new * real_t(2.0), size_new * real_t(2.0));
 		} break;
 		case StandardMaterial3D::BILLBOARD_FIXED_Y: {
 			real_t size_new = MAX(Math::abs(aabb.position.x), (aabb.position.x + aabb.size.x));
 			aabb.position.x = -size_new;
 			aabb.position.z = -size_new;
-			aabb.size.x = size_new * 2.0;
-			aabb.size.z = size_new * 2.0;
+			aabb.size.x = size_new * real_t(2.0);
+			aabb.size.z = size_new * real_t(2.0);
 		} break;
 		default:
 			break;

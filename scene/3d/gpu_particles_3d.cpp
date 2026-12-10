@@ -90,7 +90,7 @@ void GPUParticles3D::set_lifetime(double p_lifetime) {
 }
 
 void GPUParticles3D::set_interp_to_end(float p_interp) {
-	interp_to_end_factor = CLAMP(p_interp, 0.0, 1.0);
+	interp_to_end_factor = CLAMP(p_interp, 0.0f, 1.0f);
 	RS::get_singleton()->particles_set_interp_to_end(particles, interp_to_end_factor);
 }
 
@@ -245,14 +245,14 @@ void GPUParticles3D::set_draw_order(DrawOrder p_order) {
 
 void GPUParticles3D::set_trail_enabled(bool p_enabled) {
 	trail_enabled = p_enabled;
-	RS::get_singleton()->particles_set_trails(particles, trail_enabled, trail_lifetime);
+	RS::get_singleton()->particles_set_trails(particles, trail_enabled, static_cast<float>(trail_lifetime));
 	update_configuration_warnings();
 }
 
 void GPUParticles3D::set_trail_lifetime(double p_seconds) {
 	ERR_FAIL_COND(p_seconds < 0.01 - CMP_EPSILON);
 	trail_lifetime = p_seconds;
-	RS::get_singleton()->particles_set_trails(particles, trail_enabled, trail_lifetime);
+	RS::get_singleton()->particles_set_trails(particles, trail_enabled, static_cast<float>(trail_lifetime));
 }
 
 bool GPUParticles3D::is_trail_enabled() const {
@@ -278,7 +278,7 @@ void GPUParticles3D::set_draw_passes(int p_count) {
 }
 
 int GPUParticles3D::get_draw_passes() const {
-	return draw_passes.size();
+	return static_cast<int>(draw_passes.size());
 }
 
 void GPUParticles3D::set_draw_pass_mesh(int p_pass, const Ref<Mesh> &p_mesh) {
@@ -463,7 +463,7 @@ void GPUParticles3D::_validate_property(PropertyInfo &p_property) const {
 	if (Engine::get_singleton()->is_editor_hint() && p_property.name == "emitting") {
 		p_property.hint = one_shot ? PROPERTY_HINT_ONESHOT : PROPERTY_HINT_NONE;
 	} else if (p_property.name.begins_with("draw_pass_")) {
-		int index = p_property.name.get_slicec('_', 2).to_int() - 1;
+		int index = static_cast<int>(p_property.name.get_slicec('_', 2).to_int() - 1);
 		if (index >= draw_passes.size()) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 			return;
@@ -534,7 +534,7 @@ void GPUParticles3D::_notification(int p_what) {
 		// Use internal process when emitting and one_shot is on so that when
 		// the shot ends the editor can properly update.
 		case NOTIFICATION_INTERNAL_PROCESS: {
-			const Vector3 velocity = (get_global_position() - previous_position) / get_process_delta_time();
+			const Vector3 velocity = (get_global_position() - previous_position) / static_cast<real_t>(get_process_delta_time());
 
 			if (velocity != previous_velocity) {
 				RS::get_singleton()->particles_set_emitter_velocity(particles, velocity);
@@ -565,7 +565,7 @@ void GPUParticles3D::_notification(int p_what) {
 		case NOTIFICATION_INTERNAL_PHYSICS_PROCESS: {
 			// Update velocity in physics process, so that velocity calculations remain correct
 			// if the physics tick rate is lower than the rendered framerate (especially without physics interpolation).
-			const Vector3 velocity = (get_global_position() - previous_position) / get_physics_process_delta_time();
+			const Vector3 velocity = (get_global_position() - previous_position) / static_cast<real_t>(get_physics_process_delta_time());
 
 			if (velocity != previous_velocity) {
 				RS::get_singleton()->particles_set_emitter_velocity(particles, velocity);

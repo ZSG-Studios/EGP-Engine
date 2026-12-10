@@ -210,8 +210,8 @@ public:
 				// Two candidate angles.
 				double t1 = phi + acosv;
 				double t2 = phi - acosv;
-				Quaternion q1(a, t1);
-				Quaternion q2(a, t2);
+				Quaternion q1(a, static_cast<real_t>(t1));
+				Quaternion q2(a, static_cast<real_t>(t2));
 
 				// Choose the one whose projected pole points closer to pole side.
 				Vector3 pole_proj = snap_vector_to_plane(n, pole_dir).normalized();
@@ -221,8 +221,8 @@ public:
 				double s2 = pole_proj.is_zero_approx() ? Math::abs(t2) : k2p.dot(pole_proj);
 
 				double t = s1 >= s2 ? t1 : t2;
-				root_roll_rot = Quaternion(root_joint_solver_info->forward_vector, t);
-				mid_roll_rot = Quaternion(mid_joint_solver_info->forward_vector, t);
+				root_roll_rot = Quaternion(root_joint_solver_info->forward_vector, static_cast<real_t>(t));
+				mid_roll_rot = Quaternion(mid_joint_solver_info->forward_vector, static_cast<real_t>(t));
 
 				root_joint_solver_info->current_lpose = root_joint_solver_info->current_lpose * root_roll_rot;
 				root_joint_solver_info->current_gpose = parent_gpose * root_joint_solver_info->current_lpose;

@@ -164,7 +164,7 @@ void StaticBody3D::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_na
 				if (sphere) {
 					Array arr;
 					arr.resize(RSE::ARRAY_MAX);
-					SphereMesh::create_mesh_array(arr, sphere->get_radius(), sphere->get_radius() * 2.0);
+					SphereMesh::create_mesh_array(arr, sphere->get_radius(), sphere->get_radius() * 2.0f);
 					p_source_geometry_data->add_mesh_array(arr, transform);
 				}
 
@@ -203,7 +203,7 @@ void StaticBody3D::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_na
 					if (heightmap_depth >= 2 && heightmap_width >= 2) {
 						const Vector<real_t> &map_data = heightmap_shape->get_map_data();
 
-						Vector2 heightmap_gridsize(heightmap_width - 1, heightmap_depth - 1);
+						Vector2 heightmap_gridsize(static_cast<real_t>(heightmap_width - 1), static_cast<real_t>(heightmap_depth - 1));
 						Vector3 start = Vector3(heightmap_gridsize.x, 0, heightmap_gridsize.y) * -0.5;
 
 						Vector<Vector3> vertex_array;
@@ -214,12 +214,12 @@ void StaticBody3D::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_na
 
 						for (int d = 0; d < heightmap_depth - 1; d++) {
 							for (int w = 0; w < heightmap_width - 1; w++) {
-								vertex_array_ptrw[vertex_index] = start + Vector3(w, map_data_ptr[(heightmap_width * d) + w], d);
-								vertex_array_ptrw[vertex_index + 1] = start + Vector3(w + 1, map_data_ptr[(heightmap_width * d) + w + 1], d);
-								vertex_array_ptrw[vertex_index + 2] = start + Vector3(w, map_data_ptr[(heightmap_width * d) + heightmap_width + w], d + 1);
-								vertex_array_ptrw[vertex_index + 3] = start + Vector3(w + 1, map_data_ptr[(heightmap_width * d) + w + 1], d);
-								vertex_array_ptrw[vertex_index + 4] = start + Vector3(w + 1, map_data_ptr[(heightmap_width * d) + heightmap_width + w + 1], d + 1);
-								vertex_array_ptrw[vertex_index + 5] = start + Vector3(w, map_data_ptr[(heightmap_width * d) + heightmap_width + w], d + 1);
+								vertex_array_ptrw[vertex_index] = start + Vector3(static_cast<real_t>(w), map_data_ptr[(heightmap_width * d) + w], static_cast<real_t>(d));
+								vertex_array_ptrw[vertex_index + 1] = start + Vector3(static_cast<real_t>(w + 1), map_data_ptr[(heightmap_width * d) + w + 1], static_cast<real_t>(d));
+								vertex_array_ptrw[vertex_index + 2] = start + Vector3(static_cast<real_t>(w), map_data_ptr[(heightmap_width * d) + heightmap_width + w], static_cast<real_t>(d + 1));
+								vertex_array_ptrw[vertex_index + 3] = start + Vector3(static_cast<real_t>(w + 1), map_data_ptr[(heightmap_width * d) + w + 1], static_cast<real_t>(d));
+								vertex_array_ptrw[vertex_index + 4] = start + Vector3(static_cast<real_t>(w + 1), map_data_ptr[(heightmap_width * d) + heightmap_width + w + 1], static_cast<real_t>(d + 1));
+								vertex_array_ptrw[vertex_index + 5] = start + Vector3(static_cast<real_t>(w), map_data_ptr[(heightmap_width * d) + heightmap_width + w], static_cast<real_t>(d + 1));
 								vertex_index += 6;
 							}
 						}

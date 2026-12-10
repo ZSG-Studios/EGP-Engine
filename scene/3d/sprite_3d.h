@@ -76,7 +76,7 @@ private:
 	int render_priority = 0;
 
 	Vector3::Axis axis = Vector3::AXIS_Z;
-	real_t pixel_size = 0.01;
+	real_t pixel_size = real_t(0.01);
 	AABB aabb;
 
 	RID mesh;
@@ -116,7 +116,7 @@ protected:
 	uint32_t normal_tangent_stride = 0;
 	uint32_t attrib_stride = 0;
 	uint32_t skin_stride = 0;
-	uint32_t mesh_surface_format = 0;
+	uint64_t mesh_surface_format = 0;
 
 	void _queue_redraw();
 

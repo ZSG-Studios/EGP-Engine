@@ -176,7 +176,7 @@ void NavigationObstacle3D::_notification(int p_what) {
 #ifdef DEBUG_ENABLED
 				if (fake_agent_radius_debug_instance_rid.is_valid() && radius > 0.0) {
 					// Prevent non-positive scaling.
-					const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(0.001);
+					const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(real_t(0.001));
 					// Agent radius is a scalar value and does not support non-uniform scaling, choose the largest axis.
 					const float scaling_max_value = safe_scale[safe_scale.max_axis_index()];
 					const Vector3 uniform_max_scale = Vector3(scaling_max_value, scaling_max_value, scaling_max_value);
@@ -186,7 +186,7 @@ void NavigationObstacle3D::_notification(int p_what) {
 				}
 				if (static_obstacle_debug_instance_rid.is_valid() && get_vertices().size() > 0) {
 					// Prevent non-positive scaling.
-					const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(0.001);
+					const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(real_t(0.001));
 					// Obstacles are projected to the xz-plane, so only rotation around the y-axis can be taken into account.
 					const Transform3D debug_transform = Transform3D(Basis().scaled(safe_scale).rotated(Vector3(0.0, 1.0, 0.0), get_global_rotation().y), get_global_position());
 
@@ -283,7 +283,7 @@ void NavigationObstacle3D::set_vertices(const Vector<Vector3> &p_vertices) {
 
 	const Basis basis = is_inside_tree() ? get_global_basis() : get_basis();
 	const float rotation_y = is_inside_tree() ? get_global_rotation().y : get_rotation().y;
-	const Vector3 safe_scale = basis.get_scale().abs().maxf(0.001);
+	const Vector3 safe_scale = basis.get_scale().abs().maxf(real_t(0.001));
 	const Transform3D safe_transform = Transform3D(Basis().scaled(safe_scale).rotated(Vector3(0.0, 1.0, 0.0), rotation_y), Vector3());
 	NavigationServer3D::get_singleton()->obstacle_set_vertices(obstacle, safe_transform.xform(vertices));
 #ifdef DEBUG_ENABLED
@@ -318,7 +318,7 @@ void NavigationObstacle3D::set_radius(real_t p_radius) {
 	radius = p_radius;
 
 	// Prevent non-positive or non-uniform scaling of dynamic obstacle radius.
-	const Vector3 safe_scale = (is_inside_tree() ? get_global_basis() : get_basis()).get_scale().abs().maxf(0.001);
+	const Vector3 safe_scale = (is_inside_tree() ? get_global_basis() : get_basis()).get_scale().abs().maxf(real_t(0.001));
 	NavigationServer3D::get_singleton()->obstacle_set_radius(obstacle, safe_scale[safe_scale.max_axis_index()] * radius);
 
 #ifdef DEBUG_ENABLED
@@ -334,7 +334,7 @@ void NavigationObstacle3D::set_height(real_t p_height) {
 	}
 
 	height = p_height;
-	const float scale_factor = MAX(Math::abs((is_inside_tree() ? get_global_basis() : get_basis()).get_scale().y), 0.001);
+	const float scale_factor = MAX(Math::abs((is_inside_tree() ? get_global_basis() : get_basis()).get_scale().y), real_t(0.001));
 	NavigationServer3D::get_singleton()->obstacle_set_height(obstacle, scale_factor * height);
 
 #ifdef DEBUG_ENABLED
@@ -451,7 +451,7 @@ void NavigationObstacle3D::navmesh_parse_source_geometry(const Ref<NavigationMes
 
 	const float elevation = obstacle->get_global_position().y + p_source_geometry_data->root_node_transform.origin.y;
 	// Prevent non-positive scaling.
-	const Vector3 safe_scale = obstacle->get_global_basis().get_scale().abs().maxf(0.001);
+	const Vector3 safe_scale = obstacle->get_global_basis().get_scale().abs().maxf(real_t(0.001));
 	const float obstacle_radius = obstacle->get_radius();
 
 	if (obstacle_radius > 0.0) {
@@ -469,7 +469,7 @@ void NavigationObstacle3D::navmesh_parse_source_geometry(const Ref<NavigationMes
 
 		obstruction_circle_vertices.resize(circle_points);
 		Vector3 *circle_vertices_ptrw = obstruction_circle_vertices.ptrw();
-		const real_t circle_point_step = Math::TAU / circle_points;
+		const real_t circle_point_step = real_t(Math::TAU) / circle_points;
 
 		for (int i = 0; i < circle_points; i++) {
 			const float angle = i * circle_point_step;
@@ -514,7 +514,7 @@ void NavigationObstacle3D::_update_transform() {
 	_update_position(get_global_position());
 
 	// Prevent non-positive or non-uniform scaling of dynamic obstacle radius.
-	const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(0.001);
+	const Vector3 safe_scale = get_global_basis().get_scale().abs().maxf(real_t(0.001));
 	const float scaling_max_value = safe_scale[safe_scale.max_axis_index()];
 	NavigationServer3D::get_singleton()->obstacle_set_radius(obstacle, scaling_max_value * radius);
 
@@ -582,19 +582,19 @@ void NavigationObstacle3D::_update_fake_agent_radius_debug() {
 	thisrow = 0;
 	prevrow = 0;
 	for (j = 0; j <= (rings + 1); j++) {
-		float v = j;
+		float v = static_cast<float>(j);
 		float w;
 
 		v /= (rings + 1);
-		w = std::sin(Math::PI * v);
-		y = (radius)*std::cos(Math::PI * v);
+		w = std::sin(static_cast<float>(Math::PI) * v);
+		y = (radius)*std::cos(static_cast<float>(Math::PI) * v);
 
 		for (i = 0; i <= radial_segments; i++) {
-			float u = i;
+			float u = static_cast<float>(i);
 			u /= radial_segments;
 
-			x = std::sin(u * Math::TAU);
-			z = std::cos(u * Math::TAU);
+			x = std::sin(u * static_cast<float>(Math::TAU));
+			z = std::cos(u * static_cast<float>(Math::TAU));
 
 			Vector3 p = Vector3(x * radius * w, y, z * radius * w);
 			face_vertex_array.push_back(p);
@@ -656,7 +656,7 @@ void NavigationObstacle3D::_update_static_obstacle_debug() {
 		return;
 	}
 
-	const int vertex_count = vertices.size();
+	const int64_t vertex_count = vertices.size();
 
 	if (vertex_count < 3) {
 		if (static_obstacle_debug_instance_rid.is_valid()) {

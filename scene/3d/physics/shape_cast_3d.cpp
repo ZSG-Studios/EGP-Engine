@@ -284,7 +284,7 @@ bool ShapeCast3D::get_collision_mask_value(int p_layer_number) const {
 }
 
 int ShapeCast3D::get_collision_count() const {
-	return result.size();
+	return static_cast<int>(result.size());
 }
 
 bool ShapeCast3D::is_colliding() const {
@@ -419,7 +419,7 @@ void ShapeCast3D::_update_shapecast_state() {
 		if (collision_unsafe_fraction < 1.0) {
 			// Move shape transform to the point of impact,
 			// so we can collect contact info at that point.
-			gt.set_origin(gt.get_origin() + params.motion * (collision_unsafe_fraction + CMP_EPSILON));
+			gt.set_origin(gt.get_origin() + params.motion * (collision_unsafe_fraction + real_t(CMP_EPSILON)));
 			params.transform = gt;
 		}
 	}

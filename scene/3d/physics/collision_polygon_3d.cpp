@@ -58,15 +58,15 @@ void CollisionPolygon3D::_build_polygon() {
 	for (int i = 0; i < decomp.size(); i++) {
 		Ref<ConvexPolygonShape3D> convex = memnew(ConvexPolygonShape3D);
 		Vector<Vector3> cp;
-		int cs = decomp[i].size();
+		int cs = static_cast<int>(decomp[i].size());
 		cp.resize(cs * 2);
 		{
 			Vector3 *w = cp.ptrw();
 			int idx = 0;
 			for (int j = 0; j < cs; j++) {
 				Vector2 d = decomp[i][j];
-				w[idx++] = Vector3(d.x, d.y, depth * 0.5);
-				w[idx++] = Vector3(d.x, d.y, -depth * 0.5);
+				w[idx++] = Vector3(d.x, d.y, depth * real_t(0.5));
+				w[idx++] = Vector3(d.x, d.y, -depth * real_t(0.5));
 			}
 		}
 

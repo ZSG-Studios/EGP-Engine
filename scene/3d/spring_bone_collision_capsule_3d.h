@@ -35,7 +35,7 @@
 class SpringBoneCollisionCapsule3D : public SpringBoneCollision3D {
 	GDCLASS(SpringBoneCollisionCapsule3D, SpringBoneCollision3D);
 
-	float radius = 0.1;
+	float radius = 0.1f;
 	float height = 0.5;
 	bool inside = false;
 

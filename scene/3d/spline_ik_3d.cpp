@@ -37,9 +37,10 @@ bool SplineIK3D::_set(const StringName &p_path, const Variant &p_value) {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "path_3d") {
 			set_path_3d(which, p_value);
@@ -60,9 +61,10 @@ bool SplineIK3D::_get(const StringName &p_path, Variant &r_ret) const {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "path_3d") {
 			r_ret = get_path_3d(which);
@@ -100,7 +102,7 @@ void SplineIK3D::_get_property_list(List<PropertyInfo> *p_list) const {
 void SplineIK3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 		if (split[2].begins_with("tilt_") && get_path_3d(which).is_empty()) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 		} else if (split[2].begins_with("tilt_fade_") && !is_tilt_enabled(which)) {
@@ -338,7 +340,7 @@ void SplineIK3D::_process_joints(double, Skeleton3D *p_skeleton, SplineIK3DSetti
 	PackedVector3Array points = p_curve->get_baked_points();
 	Vector<real_t> tilts = p_curve->get_baked_tilts();
 	Vector<real_t> dists = p_curve->get_baked_dist_cache();
-	uint32_t point_count = points.size();
+	uint32_t point_count = static_cast<uint32_t>(points.size());
 	uint32_t point_last = point_count - 1;
 
 	// Make straight segment from root joint to start point.
@@ -451,7 +453,7 @@ void SplineIK3D::_process_joints(double, Skeleton3D *p_skeleton, SplineIK3DSetti
 				Vector3 path_end = (p_curve_space.xform(points[point_last]) - p_setting->chain[HEAD]).normalized();
 				double rest_path_length = path_length - Math::lerp((double)dists[last_nearest], (double)dists[last_nearest_next], last_interpolate);
 				interpolate = CLAMP(rest_path_length / solver_info->length, 0.0, 1.0); // End vector should be defined only one end bone to make neat interpolating.
-				end_vector = chain_end.lerp(path_end, interpolate);
+				end_vector = chain_end.lerp(path_end, static_cast<real_t>(interpolate));
 
 				int denom_end = p_setting->tilt_fade_out > 0 ? CLAMP((int)joint_last - p_setting->tilt_fade_out, 0, (int)last_nearest) : -1;
 				int denom_end_to = denom_end + p_setting->tilt_fade_out;
@@ -473,8 +475,8 @@ void SplineIK3D::_process_joints(double, Skeleton3D *p_skeleton, SplineIK3DSetti
 				continue;
 			}
 		}
-		uint32_t nearest_next = p_curve->is_closed() ? Math::posmod(nearest + 1, point_count) : CLAMP(nearest, (uint32_t)0, point_last);
-		p_setting->update_chain_coordinate(p_skeleton, TAIL, limit_length(p_setting->chain[HEAD], p_curve_space.xform(points[nearest].lerp(points[nearest_next], interpolate)), solver_info->length));
+		uint32_t nearest_next = p_curve->is_closed() ? static_cast<uint32_t>(Math::posmod(nearest + 1, point_count)) : CLAMP(nearest, (uint32_t)0, point_last);
+		p_setting->update_chain_coordinate(p_skeleton, TAIL, limit_length(p_setting->chain[HEAD], p_curve_space.xform(points[nearest].lerp(points[nearest_next], static_cast<real_t>(interpolate))), solver_info->length));
 		if (!is_fitting_first) {
 			p_setting->twists[HEAD] = Math::lerp((double)tilts[last_nearest], (double)tilts[last_nearest_next], last_interpolate);
 		}

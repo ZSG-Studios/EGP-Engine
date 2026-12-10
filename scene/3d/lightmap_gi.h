@@ -201,7 +201,7 @@ private:
 	int denoiser_range = 10;
 	int bounces = 3;
 	float bounce_indirect_energy = 1.0;
-	float bias = 0.0005;
+	float bias = 0.0005f;
 	float texel_scale = 1.0;
 	int max_texture_size = 16384;
 	bool supersampling_enabled = false;

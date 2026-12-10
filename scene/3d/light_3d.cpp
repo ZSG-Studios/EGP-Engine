@@ -190,8 +190,8 @@ AABB Light3D::get_aabb() const {
 		float len = param[PARAM_RANGE];
 
 		const AreaLight3D *l = Object::cast_to<const AreaLight3D>(this);
-		float width = l->get_area_size().x / 2.0 + len;
-		float height = l->get_area_size().y / 2.0 + len;
+		float width = l->get_area_size().x / 2.0f + len;
+		float height = l->get_area_size().y / 2.0f + len;
 
 		return AABB(-Vector3(width, height, 0), Vector3(width * 2, height * 2, -len));
 	}
@@ -264,7 +264,7 @@ Color _color_from_temperature(float p_temperature) {
 	float y = 2.0f * v * d;
 
 	// Convert to XYZ space
-	const float a = 1.0 / MAX(y, 1e-5f);
+	const float a = 1.0f / MAX(y, 1e-5f);
 	Vector3 xyz = Vector3(x * a, 1.0, (1.0f - x - y) * a);
 
 	// Convert from XYZ to sRGB(linear)
@@ -516,16 +516,16 @@ Light3D::Light3D(RSE::LightType p_type) {
 	set_param(PARAM_SPOT_ANGLE, 45);
 	set_param(PARAM_SPOT_ATTENUATION, 1);
 	set_param(PARAM_SHADOW_MAX_DISTANCE, 0);
-	set_param(PARAM_SHADOW_SPLIT_1_OFFSET, 0.1);
-	set_param(PARAM_SHADOW_SPLIT_2_OFFSET, 0.2);
+	set_param(PARAM_SHADOW_SPLIT_1_OFFSET, real_t(0.1));
+	set_param(PARAM_SHADOW_SPLIT_2_OFFSET, real_t(0.2));
 	set_param(PARAM_SHADOW_SPLIT_3_OFFSET, 0.5);
-	set_param(PARAM_SHADOW_FADE_START, 0.8);
+	set_param(PARAM_SHADOW_FADE_START, real_t(0.8));
 	set_param(PARAM_SHADOW_PANCAKE_SIZE, 20.0);
 	set_param(PARAM_SHADOW_OPACITY, 1.0);
 	set_param(PARAM_SHADOW_BLUR, 1.0);
-	set_param(PARAM_SHADOW_BIAS, 0.1);
+	set_param(PARAM_SHADOW_BIAS, real_t(0.1));
 	set_param(PARAM_SHADOW_NORMAL_BIAS, 1.0);
-	set_param(PARAM_TRANSMITTANCE_BIAS, 0.05);
+	set_param(PARAM_TRANSMITTANCE_BIAS, real_t(0.05));
 	set_param(PARAM_SHADOW_FADE_START, 1);
 	set_param(PARAM_CONTACT_SHADOW_BLUR, 1.0);
 	// For OmniLight3D and SpotLight3D, specified in Lumens.
@@ -633,7 +633,7 @@ void DirectionalLight3D::_bind_methods() {
 DirectionalLight3D::DirectionalLight3D() :
 		Light3D(RSE::LIGHT_DIRECTIONAL) {
 	set_param(PARAM_SHADOW_MAX_DISTANCE, 100);
-	set_param(PARAM_SHADOW_FADE_START, 0.8);
+	set_param(PARAM_SHADOW_FADE_START, real_t(0.8));
 	// Increase the default shadow normal bias to better suit most scenes.
 	set_param(PARAM_SHADOW_NORMAL_BIAS, 2.0);
 	set_param(PARAM_INTENSITY, 100000.0); // Specified in Lux, approximate mid-day sun.
@@ -713,7 +713,7 @@ void SpotLight3D::_bind_methods() {
 SpotLight3D::SpotLight3D() :
 		Light3D(RSE::LIGHT_SPOT) {
 	// Decrease the default shadow bias to better suit most scenes.
-	set_param(PARAM_SHADOW_BIAS, 0.03);
+	set_param(PARAM_SHADOW_BIAS, real_t(0.03));
 }
 
 void AreaLight3D::set_area_texture(const Ref<Texture2D> &p_texture) {
@@ -764,7 +764,7 @@ bool AreaLight3D::is_area_normalizing_energy() const {
 AreaLight3D::AreaLight3D() :
 		Light3D(RSE::LIGHT_AREA) {
 	// Decrease the default shadow bias to better suit most scenes.
-	set_param(PARAM_SHADOW_BIAS, 0.1);
+	set_param(PARAM_SHADOW_BIAS, real_t(0.1));
 	set_param(PARAM_SIZE, 0.5);
 	set_param(PARAM_SPECULAR, 1.0);
 	set_area_size(Vector2(1, 1));

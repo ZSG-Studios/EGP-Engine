@@ -71,11 +71,12 @@ bool MeshInstance3D::_set(const StringName &p_name, const Variant &p_value) {
 	}
 
 	if (p_name.string().begins_with("surface_material_override/")) {
-		int idx = p_name.string().get_slicec('/', 1).to_int();
+		const int64_t surface_index = p_name.string().get_slicec('/', 1).to_int();
 
-		if (idx >= surface_override_materials.size() || idx < 0) {
+		if (surface_index >= surface_override_materials.size() || surface_index < 0) {
 			return false;
 		}
+		int idx = static_cast<int>(surface_index);
 
 		set_surface_override_material(idx, p_value);
 		return true;
@@ -96,7 +97,7 @@ bool MeshInstance3D::_get(const StringName &p_name, Variant &r_ret) const {
 	}
 
 	if (p_name.string().begins_with("surface_material_override/")) {
-		int idx = p_name.string().get_slicec('/', 1).to_int();
+		int64_t idx = p_name.string().get_slicec('/', 1).to_int();
 		if (idx >= surface_override_materials.size() || idx < 0) {
 			return false;
 		}
@@ -369,7 +370,7 @@ void MeshInstance3D::_notification(int p_what) {
 }
 
 int MeshInstance3D::get_surface_override_material_count() const {
-	return surface_override_materials.size();
+	return static_cast<int>(surface_override_materials.size());
 }
 
 void MeshInstance3D::set_surface_override_material(int p_surface, const Ref<Material> &p_material) {
@@ -469,17 +470,17 @@ MeshInstance3D *MeshInstance3D::create_debug_tangents_node() {
 
 			lines.push_back(v); //normal
 			colors.push_back(Color(0, 0, 1)); //color
-			lines.push_back(v + n * 0.04); //normal
+			lines.push_back(v + n * real_t(0.04)); //normal
 			colors.push_back(Color(0, 0, 1)); //color
 
 			lines.push_back(v); //tangent
 			colors.push_back(Color(1, 0, 0)); //color
-			lines.push_back(v + t * 0.04); //tangent
+			lines.push_back(v + t * real_t(0.04)); //tangent
 			colors.push_back(Color(1, 0, 0)); //color
 
 			lines.push_back(v); //binormal
 			colors.push_back(Color(0, 1, 0)); //color
-			lines.push_back(v + b * 0.04); //binormal
+			lines.push_back(v + b * real_t(0.04)); //binormal
 			colors.push_back(Color(0, 1, 0)); //color
 		}
 	}
@@ -565,7 +566,7 @@ Ref<ArrayMesh> MeshInstance3D::bake_mesh_from_current_blend_shape_mix(Ref<ArrayM
 	bake_mesh->set_blend_shape_mode(blend_shape_mode);
 
 	for (int surface_index = 0; surface_index < mesh_surface_count; surface_index++) {
-		uint32_t surface_format = source_mesh->surface_get_format(surface_index);
+		uint64_t surface_format = source_mesh->surface_get_format(surface_index);
 
 		ERR_CONTINUE(0 == (surface_format & Mesh::ARRAY_FORMAT_VERTEX));
 
@@ -735,7 +736,7 @@ Ref<ArrayMesh> MeshInstance3D::bake_mesh_from_current_skeleton_pose(Ref<ArrayMes
 	for (int surface_index = 0; surface_index < mesh_surface_count; surface_index++) {
 		ERR_CONTINUE(source_mesh->surface_get_primitive_type(surface_index) != Mesh::PRIMITIVE_TRIANGLES);
 
-		uint32_t surface_format = source_mesh->surface_get_format(surface_index);
+		uint64_t surface_format = source_mesh->surface_get_format(surface_index);
 
 		ERR_CONTINUE(0 == (surface_format & Mesh::ARRAY_FORMAT_VERTEX));
 		ERR_CONTINUE(0 == (surface_format & Mesh::ARRAY_FORMAT_BONES));
@@ -756,7 +757,7 @@ Ref<ArrayMesh> MeshInstance3D::bake_mesh_from_current_skeleton_pose(Ref<ArrayMes
 		const Vector<int> &source_mesh_bones_array = source_mesh_arrays[Mesh::ARRAY_BONES];
 		const Vector<float> &source_mesh_weights_array = source_mesh_arrays[Mesh::ARRAY_WEIGHTS];
 
-		unsigned int vertex_count = source_mesh_vertex_array.size();
+		unsigned int vertex_count = static_cast<unsigned int>(source_mesh_vertex_array.size());
 		int expected_bone_array_size = vertex_count * bones_per_vertex;
 		ERR_CONTINUE(source_mesh_bones_array.size() != expected_bone_array_size);
 		ERR_CONTINUE(source_mesh_weights_array.size() != expected_bone_array_size);

@@ -41,7 +41,7 @@ class SpringArm3D : public Node3D {
 	real_t spring_length = 1.0;
 	real_t current_spring_length = 0.0;
 	uint32_t mask = 1;
-	real_t margin = 0.01;
+	real_t margin = real_t(0.01);
 
 protected:
 	void _notification(int p_what);

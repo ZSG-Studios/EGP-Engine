@@ -123,11 +123,11 @@ void HingeJoint3D::_configure_joint(RID p_joint, PhysicsBody3D *body_a, PhysicsB
 }
 
 HingeJoint3D::HingeJoint3D() {
-	params[PARAM_BIAS] = 0.3;
-	params[PARAM_LIMIT_UPPER] = Math::PI * 0.5;
-	params[PARAM_LIMIT_LOWER] = -Math::PI * 0.5;
-	params[PARAM_LIMIT_BIAS] = 0.3;
-	params[PARAM_LIMIT_SOFTNESS] = 0.9;
+	params[PARAM_BIAS] = real_t(0.3);
+	params[PARAM_LIMIT_UPPER] = real_t(Math::PI * 0.5);
+	params[PARAM_LIMIT_LOWER] = real_t(-Math::PI * 0.5);
+	params[PARAM_LIMIT_BIAS] = real_t(0.3);
+	params[PARAM_LIMIT_SOFTNESS] = real_t(0.9);
 	params[PARAM_LIMIT_RELAXATION] = 1.0;
 	params[PARAM_MOTOR_TARGET_VELOCITY] = 1;
 	params[PARAM_MOTOR_MAX_IMPULSE] = 1;

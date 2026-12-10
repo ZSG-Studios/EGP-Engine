@@ -49,7 +49,7 @@ public:
 
 		// Find the nearest point.
 		int32_t find_nearest_point(const Vector3 &p_origin, double p_length_sq, const PackedVector3Array &p_points, bool p_is_path_closed, uint32_t p_first, double *r_ret) {
-			ERR_FAIL_COND_V(p_first >= p_points.size(), p_points.size() - 1);
+			ERR_FAIL_COND_V(p_first >= p_points.size(), static_cast<int32_t>(p_points.size() - 1));
 			uint32_t i = p_first;
 			if (p_is_path_closed) {
 				while (true) {
@@ -57,9 +57,9 @@ public:
 						break;
 					}
 					i++;
-					i = Math::posmod(i, p_points.size());
+					i = static_cast<uint32_t>(Math::posmod(i, p_points.size()));
 					if (i == p_first) {
-						i = p_points.size();
+						i = static_cast<uint32_t>(p_points.size());
 						break; // Can't found, use last.
 					}
 				}
@@ -106,7 +106,7 @@ public:
 					Vector3 to = solver_info->current_grest.xform_inv(solver_info->current_vector).normalized();
 
 					Basis b = get_swing(Quaternion(from, to), from);
-					b.rotate_local(from, twists[HEAD] - parent_twist);
+					b.rotate_local(from, static_cast<real_t>(twists[HEAD] - parent_twist));
 					parent_twist = twists[HEAD];
 					solver_info->current_lpose = solver_info->current_lrest * b.get_rotation_quaternion();
 

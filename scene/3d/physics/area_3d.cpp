@@ -809,7 +809,7 @@ Area3D::Area3D() :
 		CollisionObject3D(PhysicsServer3D::get_singleton()->area_create(), true) {
 	audio_bus = SceneStringName(Master);
 	reverb_bus = SceneStringName(Master);
-	set_gravity(9.8);
+	set_gravity(real_t(9.8));
 	set_gravity_direction(Vector3(0, -1, 0));
 	set_monitoring(true);
 	set_monitorable(true);

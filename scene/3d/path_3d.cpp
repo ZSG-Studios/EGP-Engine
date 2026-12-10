@@ -108,7 +108,7 @@ void Path3D::_update_debug_mesh() {
 		return;
 	}
 
-	real_t interval = 0.1;
+	real_t interval = real_t(0.1);
 	const real_t length = curve->get_baked_length();
 
 	if (length <= CMP_EPSILON) {
@@ -141,8 +141,8 @@ void Path3D::_update_debug_mesh() {
 		if (i % 4 == 0) {
 			// Draw fish bone every 4 points to reduce visual noise and performance impact
 			// (compared to drawing it for every point).
-			const Vector3 p_left = p1 + (side + forward - up * 0.3) * 0.06;
-			const Vector3 p_right = p1 + (-side + forward - up * 0.3) * 0.06;
+			const Vector3 p_left = p1 + (side + forward - up * real_t(0.3)) * real_t(0.06);
+			const Vector3 p_right = p1 + (-side + forward - up * real_t(0.3)) * real_t(0.06);
 
 			const int bone_idx = i * 4;
 

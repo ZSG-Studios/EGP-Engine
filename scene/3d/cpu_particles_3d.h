@@ -192,7 +192,7 @@ private:
 	Ref<Curve> scale_curve_z;
 	bool split_scale = false;
 
-	Vector3 gravity = Vector3(0, -9.8, 0);
+	Vector3 gravity = Vector3(0, real_t(-9.8), 0);
 
 	Ref<RandomNumberGenerator> rng;
 

@@ -68,7 +68,7 @@ class VehicleWheel3D : public Node3D {
 			if (wrapped < 0) {
 				wrapped += Math::TAU;
 			}
-			curr_rotation = wrapped - Math::PI;
+			curr_rotation = static_cast<real_t>(wrapped - Math::PI);
 		}
 
 		void pump() {
@@ -87,13 +87,13 @@ class VehicleWheel3D : public Node3D {
 	Vector3 m_wheelDirectionCS; //const
 	Vector3 m_wheelAxleCS; // const or modified by steering
 
-	real_t m_suspensionRestLength = 0.15;
-	real_t m_maxSuspensionTravel = 0.2;
+	real_t m_suspensionRestLength = real_t(0.15);
+	real_t m_maxSuspensionTravel = real_t(0.2);
 	real_t m_wheelRadius = 0.5;
 
-	real_t m_suspensionStiffness = 5.88;
-	real_t m_wheelsDampingCompression = 0.83;
-	real_t m_wheelsDampingRelaxation = 0.88;
+	real_t m_suspensionStiffness = real_t(5.88);
+	real_t m_wheelsDampingCompression = real_t(0.83);
+	real_t m_wheelsDampingRelaxation = real_t(0.88);
 	real_t m_frictionSlip = 10.5;
 	real_t m_maxSuspensionForce = 6000.0;
 	bool m_bIsFrontWheel = false;
@@ -106,7 +106,7 @@ class VehicleWheel3D : public Node3D {
 	real_t m_rotation = 0.0;
 	real_t m_deltaRotation = 0.0;
 	real_t m_rpm = 0.0;
-	real_t m_rollInfluence = 0.1;
+	real_t m_rollInfluence = real_t(0.1);
 	real_t m_engineForce = 0.0;
 	real_t m_brake = 0.0;
 

@@ -37,14 +37,17 @@ bool IterateIK3D::_set(const StringName &p_path, const Variant &p_value) {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "target_node") {
 			set_target_node(which, p_value);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			const int64_t joint_index = path.get_slicec('/', 3).to_int();
+			ERR_FAIL_INDEX_V(joint_index, iterate_settings[which]->joint_settings.size(), false);
+			int idx = static_cast<int>(joint_index);
 			String prop = path.get_slicec('/', 4);
 			if (prop == "rotation_axis") {
 				set_joint_rotation_axis(which, idx, static_cast<RotationAxis>((int)p_value));
@@ -79,14 +82,17 @@ bool IterateIK3D::_get(const StringName &p_path, Variant &r_ret) const {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "target_node") {
 			r_ret = get_target_node(which);
 		} else if (what == "joints") {
-			int idx = path.get_slicec('/', 3).to_int();
+			const int64_t joint_index = path.get_slicec('/', 3).to_int();
+			ERR_FAIL_INDEX_V(joint_index, iterate_settings[which]->joint_settings.size(), false);
+			int idx = static_cast<int>(joint_index);
 			String prop = path.get_slicec('/', 4);
 			if (prop == "rotation_axis") {
 				r_ret = (int)get_joint_rotation_axis(which, idx);
@@ -145,8 +151,8 @@ void IterateIK3D::_get_property_list(List<PropertyInfo> *p_list) const {
 void IterateIK3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 3 && split[0] == "settings") {
-		int which = split[1].to_int();
-		int joint = split[3].to_int();
+		int which = static_cast<int>(split[1].to_int());
+		int joint = static_cast<int>(split[3].to_int());
 		// Joints option.
 		if (split[2] == "joints" && split.size() > 4) {
 			if (split[4] == "rotation_axis_vector" && get_joint_rotation_axis(which, joint) != ROTATION_AXIS_CUSTOM) {

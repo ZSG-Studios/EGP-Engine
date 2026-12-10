@@ -36,9 +36,10 @@ bool CopyTransformModifier3D::_set(const StringName &p_path, const Variant &p_va
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "copy") {
 			set_copy_flags(which, static_cast<BitField<TransformFlag>>((int)p_value));
@@ -63,9 +64,10 @@ bool CopyTransformModifier3D::_get(const StringName &p_path, Variant &r_ret) con
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = path.get_slicec('/', 1).to_int();
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "copy") {
 			r_ret = (int)get_copy_flags(which);
@@ -110,7 +112,7 @@ void CopyTransformModifier3D::_get_property_list(List<PropertyInfo> *p_list) con
 void CopyTransformModifier3D::_validate_dynamic_prop(PropertyInfo &p_property) const {
 	PackedStringArray split = p_property.name.split("/");
 	if (split.size() > 2 && split[0] == "settings") {
-		int which = split[1].to_int();
+		int which = static_cast<int>(split[1].to_int());
 		if (get_reference_type(which) != REFERENCE_TYPE_BONE) {
 			if (split[2].begins_with("global") || split[2].begins_with("relative")) {
 				p_property.usage = PROPERTY_USAGE_NONE;
@@ -460,27 +462,27 @@ void CopyTransformModifier3D::_process_copy(int p_index, Skeleton3D *p_skeleton,
 		} break;
 		case AXIS_FLAG_X: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_X);
-			dest_rot = Quaternion(axis, get_roll_angle(dest_rot, axis));
+			dest_rot = Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis)));
 		} break;
 		case AXIS_FLAG_Y: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_Y);
-			dest_rot = Quaternion(axis, get_roll_angle(dest_rot, axis));
+			dest_rot = Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis)));
 		} break;
 		case AXIS_FLAG_Z: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_Z);
-			dest_rot = Quaternion(axis, get_roll_angle(dest_rot, axis));
+			dest_rot = Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis)));
 		} break;
 		case AXIS_FLAG_X | AXIS_FLAG_Y: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_Z);
-			dest_rot = dest_rot * Quaternion(axis, get_roll_angle(dest_rot, axis)).inverse();
+			dest_rot = dest_rot * Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis))).inverse();
 		} break;
 		case AXIS_FLAG_Y | AXIS_FLAG_Z: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_X);
-			dest_rot = dest_rot * Quaternion(axis, get_roll_angle(dest_rot, axis)).inverse();
+			dest_rot = dest_rot * Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis))).inverse();
 		} break;
 		case AXIS_FLAG_Z | AXIS_FLAG_X: {
 			Vector3 axis = get_vector_from_axis(Vector3::AXIS_Y);
-			dest_rot = dest_rot * Quaternion(axis, get_roll_angle(dest_rot, axis)).inverse();
+			dest_rot = dest_rot * Quaternion(axis, static_cast<real_t>(get_roll_angle(dest_rot, axis))).inverse();
 		} break;
 		case AXIS_FLAG_ALL: {
 		} break;
@@ -492,7 +494,7 @@ void CopyTransformModifier3D::_process_copy(int p_index, Skeleton3D *p_skeleton,
 		if (setting->axis_flags.has_flag(axis) && setting->invert_flags.has_flag(axis)) {
 			dest_pos[i] *= -1;
 			dest_rot[i] *= -1;
-			dest_scl[i] = 1.0 / dest_scl[i];
+			dest_scl[i] = real_t(1.0) / dest_scl[i];
 		}
 	}
 	dest_rot.normalize();
