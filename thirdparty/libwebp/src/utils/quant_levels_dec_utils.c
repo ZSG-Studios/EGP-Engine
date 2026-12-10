@@ -175,8 +175,8 @@ static void InitCorrectionLUT(int16_t* const lut, int min_dist) {
           : (i < threshold1) ? max_threshold * (threshold1 - i) / delta
           : 0;
     c >>= LFIX;
-    lut[+i] = +c;
-    lut[-i] = -c;
+    lut[+i] = (int16_t)+c;
+    lut[-i] = (int16_t)-c;
   }
   lut[0] = 0;
 }

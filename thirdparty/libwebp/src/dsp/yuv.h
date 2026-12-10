@@ -62,19 +62,20 @@ static WEBP_INLINE int MultHi(int v, int coeff) {   // _mm_mulhi_epu16 emulation
   return (v * coeff) >> 8;
 }
 
-static WEBP_INLINE int VP8Clip8(int v) {
-  return ((v & ~YUV_MASK2) == 0) ? (v >> YUV_FIX2) : (v < 0) ? 0 : 255;
+static WEBP_INLINE uint8_t VP8Clip8(int v) {
+  return (uint8_t)(((v & ~YUV_MASK2) == 0) ? (v >> YUV_FIX2)
+                                            : (v < 0) ? 0 : 255);
 }
 
-static WEBP_INLINE int VP8YUVToR(int y, int v) {
+static WEBP_INLINE uint8_t VP8YUVToR(int y, int v) {
   return VP8Clip8(MultHi(y, 19077) + MultHi(v, 26149) - 14234);
 }
 
-static WEBP_INLINE int VP8YUVToG(int y, int u, int v) {
+static WEBP_INLINE uint8_t VP8YUVToG(int y, int u, int v) {
   return VP8Clip8(MultHi(y, 19077) - MultHi(u, 6419) - MultHi(v, 13320) + 8708);
 }
 
-static WEBP_INLINE int VP8YUVToB(int y, int u) {
+static WEBP_INLINE uint8_t VP8YUVToB(int y, int u) {
   return VP8Clip8(MultHi(y, 19077) + MultHi(u, 33050) - 17685);
 }
 
@@ -97,8 +98,8 @@ static WEBP_INLINE void VP8YuvToRgb565(int y, int u, int v,
   const int r = VP8YUVToR(y, v);      // 5 usable bits
   const int g = VP8YUVToG(y, u, v);   // 6 usable bits
   const int b = VP8YUVToB(y, u);      // 5 usable bits
-  const int rg = (r & 0xf8) | (g >> 5);
-  const int gb = ((g << 3) & 0xe0) | (b >> 3);
+  const uint8_t rg = (uint8_t)((r & 0xf8) | (g >> 5));
+  const uint8_t gb = (uint8_t)(((g << 3) & 0xe0) | (b >> 3));
 #if (WEBP_SWAP_16BIT_CSP == 1)
   rgb[0] = gb;
   rgb[1] = rg;
@@ -113,8 +114,9 @@ static WEBP_INLINE void VP8YuvToRgba4444(int y, int u, int v,
   const int r = VP8YUVToR(y, v);        // 4 usable bits
   const int g = VP8YUVToG(y, u, v);     // 4 usable bits
   const int b = VP8YUVToB(y, u);        // 4 usable bits
-  const int rg = (r & 0xf0) | (g >> 4);
-  const int ba = (b & 0xf0) | 0x0f;     // overwrite the lower 4 bits
+  const uint8_t rg = (uint8_t)((r & 0xf0) | (g >> 4));
+  // overwrite the lower 4 bits
+  const uint8_t ba = (uint8_t)((b & 0xf0) | 0x0f);
 #if (WEBP_SWAP_16BIT_CSP == 1)
   argb[0] = ba;
   argb[1] = rg;
@@ -127,19 +129,19 @@ static WEBP_INLINE void VP8YuvToRgba4444(int y, int u, int v,
 //-----------------------------------------------------------------------------
 // Alpha handling variants
 
-static WEBP_INLINE void VP8YuvToArgb(uint8_t y, uint8_t u, uint8_t v,
+static WEBP_INLINE void VP8YuvToArgb(int y, int u, int v,
                                      uint8_t* const argb) {
   argb[0] = 0xff;
   VP8YuvToRgb(y, u, v, argb + 1);
 }
 
-static WEBP_INLINE void VP8YuvToBgra(uint8_t y, uint8_t u, uint8_t v,
+static WEBP_INLINE void VP8YuvToBgra(int y, int u, int v,
                                      uint8_t* const bgra) {
   VP8YuvToBgr(y, u, v, bgra);
   bgra[3] = 0xff;
 }
 
-static WEBP_INLINE void VP8YuvToRgba(uint8_t y, uint8_t u, uint8_t v,
+static WEBP_INLINE void VP8YuvToRgba(int y, int u, int v,
                                      uint8_t* const rgba) {
   VP8YuvToRgb(y, u, v, rgba);
   rgba[3] = 0xff;
@@ -203,22 +205,23 @@ void VP8YuvToBgr32_SSE41(const uint8_t* WEBP_RESTRICT y,
 // RGB -> YUV conversion
 
 // Stub functions that can be called with various rounding values:
-static WEBP_INLINE int VP8ClipUV(int uv, int rounding) {
+static WEBP_INLINE uint8_t VP8ClipUV(int uv, int rounding) {
   uv = (uv + rounding + (128 << (YUV_FIX + 2))) >> (YUV_FIX + 2);
-  return ((uv & ~0xff) == 0) ? uv : (uv < 0) ? 0 : 255;
+  return (uint8_t)(((uv & ~0xff) == 0) ? uv : (uv < 0) ? 0 : 255);
 }
 
-static WEBP_INLINE int VP8RGBToY(int r, int g, int b, int rounding) {
+static WEBP_INLINE uint8_t VP8RGBToY(int r, int g, int b, int rounding) {
   const int luma = 16839 * r + 33059 * g + 6420 * b;
-  return (luma + rounding + (16 << YUV_FIX)) >> YUV_FIX;  // no need to clip
+  // no need to clip
+  return (uint8_t)((luma + rounding + (16 << YUV_FIX)) >> YUV_FIX);
 }
 
-static WEBP_INLINE int VP8RGBToU(int r, int g, int b, int rounding) {
+static WEBP_INLINE uint8_t VP8RGBToU(int r, int g, int b, int rounding) {
   const int u = -9719 * r - 19081 * g + 28800 * b;
   return VP8ClipUV(u, rounding);
 }
 
-static WEBP_INLINE int VP8RGBToV(int r, int g, int b, int rounding) {
+static WEBP_INLINE uint8_t VP8RGBToV(int r, int g, int b, int rounding) {
   const int v = +28800 * r - 24116 * g - 4684 * b;
   return VP8ClipUV(v, rounding);
 }

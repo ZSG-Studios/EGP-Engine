@@ -331,7 +331,7 @@ static WEBP_INLINE void UpdateCost(CostManager* const manager, int i,
 
   if (manager->costs[i] > cost) {
     manager->costs[i] = cost;
-    manager->dist_array[i] = k + 1;
+    manager->dist_array[i] = (uint16_t)(k + 1);
   }
 }
 
@@ -484,7 +484,7 @@ static WEBP_INLINE void PushInterval(CostManager* const manager,
 
       if (manager->costs[j] > cost_tmp) {
         manager->costs[j] = cost_tmp;
-        manager->dist_array[j] = k + 1;
+        manager->dist_array[j] = (uint16_t)(k + 1);
       }
     }
     return;
@@ -699,7 +699,7 @@ static void TraceBackwards(uint16_t* const dist_array,
   uint16_t* path = dist_array + dist_array_size;
   uint16_t* cur = dist_array + dist_array_size - 1;
   while (cur >= dist_array) {
-    const int k = *cur;
+    const uint16_t k = *cur;
     --path;
     *path = k;
     cur -= k;

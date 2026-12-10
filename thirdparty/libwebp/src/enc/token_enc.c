@@ -98,7 +98,7 @@ static WEBP_INLINE uint32_t AddToken(VP8TBuffer* const b, uint32_t bit,
   assert(bit <= 1);
   if (b->left > 0 || TBufferNewPage(b)) {
     const int slot = --b->left;
-    b->tokens[slot] = (bit << 15) | proba_idx;
+    b->tokens[slot] = (uint16_t)((bit << 15) | proba_idx);
   }
   VP8RecordStats(bit, stats);
   return bit;
@@ -110,7 +110,7 @@ static WEBP_INLINE void AddConstantToken(VP8TBuffer* const b,
   assert(bit <= 1);
   if (b->left > 0 || TBufferNewPage(b)) {
     const int slot = --b->left;
-    b->tokens[slot] = (bit << 15) | FIXED_PROBA_BIT | proba;
+    b->tokens[slot] = (uint16_t)((bit << 15) | FIXED_PROBA_BIT | proba);
   }
 }
 

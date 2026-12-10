@@ -147,15 +147,15 @@ void WebPConvertARGBToUV_C(const uint32_t* WEBP_RESTRICT argb,
     const int r = ((v0 >> 15) & 0x1fe) + ((v1 >> 15) & 0x1fe);
     const int g = ((v0 >>  7) & 0x1fe) + ((v1 >>  7) & 0x1fe);
     const int b = ((v0 <<  1) & 0x1fe) + ((v1 <<  1) & 0x1fe);
-    const int tmp_u = VP8RGBToU(r, g, b, YUV_HALF << 2);
-    const int tmp_v = VP8RGBToV(r, g, b, YUV_HALF << 2);
+    const uint8_t tmp_u = VP8RGBToU(r, g, b, YUV_HALF << 2);
+    const uint8_t tmp_v = VP8RGBToV(r, g, b, YUV_HALF << 2);
     if (do_store) {
       u[i] = tmp_u;
       v[i] = tmp_v;
     } else {
       // Approximated average-of-four. But it's an acceptable diff.
-      u[i] = (u[i] + tmp_u + 1) >> 1;
-      v[i] = (v[i] + tmp_v + 1) >> 1;
+      u[i] = (uint8_t)((u[i] + tmp_u + 1) >> 1);
+      v[i] = (uint8_t)((v[i] + tmp_v + 1) >> 1);
     }
   }
   if (src_width & 1) {       // last pixel
@@ -163,14 +163,14 @@ void WebPConvertARGBToUV_C(const uint32_t* WEBP_RESTRICT argb,
     const int r = (v0 >> 14) & 0x3fc;
     const int g = (v0 >>  6) & 0x3fc;
     const int b = (v0 <<  2) & 0x3fc;
-    const int tmp_u = VP8RGBToU(r, g, b, YUV_HALF << 2);
-    const int tmp_v = VP8RGBToV(r, g, b, YUV_HALF << 2);
+    const uint8_t tmp_u = VP8RGBToU(r, g, b, YUV_HALF << 2);
+    const uint8_t tmp_v = VP8RGBToV(r, g, b, YUV_HALF << 2);
     if (do_store) {
       u[i] = tmp_u;
       v[i] = tmp_v;
     } else {
-      u[i] = (u[i] + tmp_u + 1) >> 1;
-      v[i] = (v[i] + tmp_v + 1) >> 1;
+      u[i] = (uint8_t)((u[i] + tmp_u + 1) >> 1);
+      v[i] = (uint8_t)((v[i] + tmp_v + 1) >> 1);
     }
   }
 }

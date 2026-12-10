@@ -118,7 +118,7 @@ static void RescalerImportRowShrink_SSE2(WebPRescaler* WEBP_RESTRICT const wrk,
   const int x_sub = wrk->x_sub;
   int accum = 0;
   const __m128i zero = _mm_setzero_si128();
-  const __m128i mult0 = _mm_set1_epi16(x_sub);
+  const __m128i mult0 = _mm_set1_epi16((short)x_sub);
   const __m128i mult1 = _mm_set1_epi32(wrk->fx_scale);
   const __m128i rounder = _mm_set_epi32(0, ROUNDER, 0, ROUNDER);
   __m128i sum = zero;
@@ -145,7 +145,7 @@ static void RescalerImportRowShrink_SSE2(WebPRescaler* WEBP_RESTRICT const wrk,
       accum -= x_sub;
     }
     {    // Emit next horizontal pixel.
-      const __m128i mult = _mm_set1_epi16(-accum);
+      const __m128i mult = _mm_set1_epi16((short)-accum);
       const __m128i frac0 = _mm_mullo_epi16(base, mult);  // 16b x 16b -> 32b
       const __m128i frac1 = _mm_mulhi_epu16(base, mult);
       const __m128i frac = _mm_unpacklo_epi16(frac0, frac1);  // frac is 32b

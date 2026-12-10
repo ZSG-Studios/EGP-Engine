@@ -30,10 +30,10 @@
 #define HALF ((1u << MFIX) >> 1)
 #define KINV_255 ((1u << MFIX) / 255u)
 
-static uint32_t Mult(uint8_t x, uint32_t mult) {
+static uint8_t Mult(uint8_t x, uint32_t mult) {
   const uint32_t v = (x * mult + HALF) >> MFIX;
   assert(v <= 255);  // <- 24bit precision is enough to ensure that.
-  return v;
+  return (uint8_t)v;
 }
 
 #if (USE_TABLES_FOR_ALPHA_MULT == 1)
@@ -152,9 +152,9 @@ void WebPMultARGBRow_C(uint32_t* const ptr, int width, int inverse) {
         const uint32_t alpha = (argb >> 24) & 0xff;
         const uint32_t scale = GetScale(alpha, inverse);
         uint32_t out = argb & 0xff000000u;
-        out |= Mult(argb >>  0, scale) <<  0;
-        out |= Mult(argb >>  8, scale) <<  8;
-        out |= Mult(argb >> 16, scale) << 16;
+        out |= Mult((uint8_t)(argb >>  0), scale) <<  0;
+        out |= Mult((uint8_t)(argb >>  8), scale) <<  8;
+        out |= Mult((uint8_t)(argb >> 16), scale) << 16;
         ptr[x] = out;
       }
     }
@@ -220,10 +220,10 @@ void WebPMultRows(uint8_t* WEBP_RESTRICT ptr, int stride,
 // one can use instead: (x * a * 65793 + (1 << 23)) >> 24
 #if 1     // (int)(x * a / 255.)
 #define MULTIPLIER(a)   ((a) * 32897U)
-#define PREMULTIPLY(x, m) (((x) * (m)) >> 23)
+#define PREMULTIPLY(x, m) ((uint8_t)(((x) * (m)) >> 23))
 #else     // (int)(x * a / 255. + .5)
 #define MULTIPLIER(a) ((a) * 65793U)
-#define PREMULTIPLY(x, m) (((x) * (m) + (1U << 23)) >> 24)
+#define PREMULTIPLY(x, m) ((uint8_t)(((x) * (m) + (1U << 23)) >> 24))
 #endif
 
 #if !WEBP_NEON_OMIT_C_CODE
@@ -262,7 +262,7 @@ static WEBP_INLINE uint8_t dither_lo(uint8_t x) {
 }
 
 static WEBP_INLINE uint8_t multiply(uint8_t x, uint32_t m) {
-  return (x * m) >> 16;
+  return (uint8_t)((x * m) >> 16);
 }
 
 static WEBP_INLINE void ApplyAlphaMultiply4444_C(uint8_t* rgba4444,
@@ -271,8 +271,8 @@ static WEBP_INLINE void ApplyAlphaMultiply4444_C(uint8_t* rgba4444,
   while (h-- > 0) {
     int i;
     for (i = 0; i < w; ++i) {
-      const uint32_t rg = rgba4444[2 * i + rg_byte_pos];
-      const uint32_t ba = rgba4444[2 * i + (rg_byte_pos ^ 1)];
+      const uint8_t rg = rgba4444[2 * i + rg_byte_pos];
+      const uint8_t ba = rgba4444[2 * i + (rg_byte_pos ^ 1)];
       const uint8_t a = ba & 0x0f;
       const uint32_t mult = MULTIPLIER(a);
       const uint8_t r = multiply(dither_hi(rg), mult);
@@ -304,7 +304,7 @@ static int DispatchAlpha_C(const uint8_t* WEBP_RESTRICT alpha, int alpha_stride,
 
   for (j = 0; j < height; ++j) {
     for (i = 0; i < width; ++i) {
-      const uint32_t alpha_value = alpha[i];
+      const uint8_t alpha_value = alpha[i];
       dst[4 * i] = alpha_value;
       alpha_mask &= alpha_value;
     }
@@ -350,7 +350,7 @@ static int ExtractAlpha_C(const uint8_t* WEBP_RESTRICT argb, int argb_stride,
 static void ExtractGreen_C(const uint32_t* WEBP_RESTRICT argb,
                            uint8_t* WEBP_RESTRICT alpha, int size) {
   int i;
-  for (i = 0; i < size; ++i) alpha[i] = argb[i] >> 8;
+  for (i = 0; i < size; ++i) alpha[i] = (uint8_t)(argb[i] >> 8);
 }
 #endif  // !WEBP_NEON_OMIT_C_CODE
 

@@ -329,7 +329,7 @@ const uint8_t VP8EncBands[16 + 1] = {
 static int GetResidualCost_C(int ctx0, const VP8Residual* const res) {
   int n = res->first;
   // should be prob[VP8EncBands[n]], but it's equivalent for n=0 or 1
-  const int p0 = res->prob[n][ctx0][0];
+  const uint8_t p0 = res->prob[n][ctx0][0];
   CostArrayPtr const costs = res->costs;
   const uint16_t* t = costs[n][ctx0];
   // bit_cost(1, p0) is already incorporated in t[] tables, but only if ctx != 0
@@ -354,7 +354,7 @@ static int GetResidualCost_C(int ctx0, const VP8Residual* const res) {
     if (n < 15) {
       const int b = VP8EncBands[n + 1];
       const int ctx = (v == 1) ? 1 : 2;
-      const int last_p0 = res->prob[b][ctx][0];
+      const uint8_t last_p0 = res->prob[b][ctx][0];
       cost += VP8BitCost(0, last_p0);
     }
   }

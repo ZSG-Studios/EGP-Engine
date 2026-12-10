@@ -1016,7 +1016,7 @@ static void PickBestCandidate(WebPAnimEncoder* const enc,
                               EncodedFrame* const encoded_frame) {
   int i;
   int best_idx = -1;
-  size_t best_size = ~0;
+  size_t best_size = ~(size_t)0;
   for (i = 0; i < CANDIDATE_COUNT; ++i) {
     if (candidates[i].evaluate) {
       const size_t candidate_size = candidates[i].mem.size;

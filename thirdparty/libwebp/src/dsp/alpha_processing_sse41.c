@@ -65,7 +65,7 @@ static int ExtractAlpha_SSE41(const uint8_t* WEBP_RESTRICT argb,
       src += 4;
     }
     for (; i < width; ++i) {
-      const uint32_t alpha_value = argb[4 * i];
+      const uint8_t alpha_value = argb[4 * i];
       alpha[i] = alpha_value;
       alpha_and &= alpha_value;
     }

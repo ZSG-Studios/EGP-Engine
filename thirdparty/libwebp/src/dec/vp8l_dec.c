@@ -1069,7 +1069,7 @@ static int DecodeAlphaData(VP8LDecoder* const dec, uint8_t* const data,
     VP8LFillBitWindow(br);
     code = ReadSymbol(htree_group->htrees[GREEN], br);
     if (code < NUM_LITERAL_CODES) {  // Literal
-      data[pos] = code;
+      data[pos] = (uint8_t)code;
       ++pos;
       ++col;
       if (col >= width) {

@@ -77,9 +77,9 @@ void VP8CalculateLevelCosts(VP8EncProba* const proba) {
         const int cost0 = (ctx > 0) ? VP8BitCost(1, p[0]) : 0;
         const int cost_base = VP8BitCost(1, p[1]) + cost0;
         int v;
-        table[0] = VP8BitCost(0, p[1]) + cost0;
+        table[0] = (uint16_t)(VP8BitCost(0, p[1]) + cost0);
         for (v = 1; v <= MAX_VARIABLE_LEVEL; ++v) {
-          table[v] = cost_base + VariableLevelCost(v, p);
+          table[v] = (uint16_t)(cost_base + VariableLevelCost(v, p));
         }
         // Starting at level 67 and up, the variable part of the cost is
         // actually constant.

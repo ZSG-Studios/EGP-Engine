@@ -625,7 +625,7 @@ static void CollectHistogram_SSE2(const uint8_t* WEBP_RESTRICT ref,
 // Intra predictions
 
 // helper for chroma-DC predictions
-static WEBP_INLINE void Put8x8uv_SSE2(uint8_t v, uint8_t* dst) {
+static WEBP_INLINE void Put8x8uv_SSE2(int v, uint8_t* dst) {
   int j;
   const __m128i values = _mm_set1_epi8((char)v);
   for (j = 0; j < 8; ++j) {
@@ -633,7 +633,7 @@ static WEBP_INLINE void Put8x8uv_SSE2(uint8_t v, uint8_t* dst) {
   }
 }
 
-static WEBP_INLINE void Put16_SSE2(uint8_t v, uint8_t* dst) {
+static WEBP_INLINE void Put16_SSE2(int v, uint8_t* dst) {
   int j;
   const __m128i values = _mm_set1_epi8((char)v);
   for (j = 0; j < 16; ++j) {
@@ -730,7 +730,7 @@ static WEBP_INLINE void TM_SSE2(uint8_t* WEBP_RESTRICT dst,
     const __m128i top_base = _mm_unpacklo_epi8(top_values, zero);
     for (y = 0; y < 8; ++y, dst += BPS) {
       const int val = left[y] - left[-1];
-      const __m128i base = _mm_set1_epi16(val);
+      const __m128i base = _mm_set1_epi16((short)val);
       const __m128i out = _mm_packus_epi16(_mm_add_epi16(base, top_base), zero);
       _mm_storel_epi64((__m128i*)dst, out);
     }
@@ -740,7 +740,7 @@ static WEBP_INLINE void TM_SSE2(uint8_t* WEBP_RESTRICT dst,
     const __m128i top_base_1 = _mm_unpackhi_epi8(top_values, zero);
     for (y = 0; y < 16; ++y, dst += BPS) {
       const int val = left[y] - left[-1];
-      const __m128i base = _mm_set1_epi16(val);
+      const __m128i base = _mm_set1_epi16((short)val);
       const __m128i out_0 = _mm_add_epi16(base, top_base_0);
       const __m128i out_1 = _mm_add_epi16(base, top_base_1);
       const __m128i out = _mm_packus_epi16(out_0, out_1);
@@ -864,8 +864,8 @@ static WEBP_INLINE void DC16Mode_SSE2(uint8_t* WEBP_RESTRICT dst,
 // 4x4 predictions
 
 #define DST(x, y) dst[(x) + (y) * BPS]
-#define AVG3(a, b, c) (((a) + 2 * (b) + (c) + 2) >> 2)
-#define AVG2(a, b) (((a) + (b) + 1) >> 1)
+#define AVG3(a, b, c) ((uint8_t)(((a) + 2 * (b) + (c) + 2) >> 2))
+#define AVG2(a, b) ((uint8_t)(((a) + (b) + 1) >> 1))
 
 // We use the following 8b-arithmetic tricks:
 //     (a + 2 * b + c + 2) >> 2 = (AC + b + 1) >> 1
@@ -1011,7 +1011,7 @@ static WEBP_INLINE void HU4_SSE2(uint8_t* WEBP_RESTRICT dst,
   const int I = top[-2];
   const int J = top[-3];
   const int K = top[-4];
-  const int L = top[-5];
+  const uint8_t L = top[-5];
   DST(0, 0) =             AVG2(I, J);
   DST(2, 0) = DST(0, 1) = AVG2(J, K);
   DST(2, 1) = DST(0, 2) = AVG2(K, L);
@@ -1054,7 +1054,7 @@ static WEBP_INLINE void TM4_SSE2(uint8_t* WEBP_RESTRICT dst,
   int y;
   for (y = 0; y < 4; ++y, dst += BPS) {
     const int val = top[-2 - y] - top[-1];
-    const __m128i base = _mm_set1_epi16(val);
+    const __m128i base = _mm_set1_epi16((short)val);
     const __m128i out = _mm_packus_epi16(_mm_add_epi16(base, top_base), zero);
     WebPInt32ToMem(dst, _mm_cvtsi128_si32(out));
   }

@@ -215,7 +215,7 @@ static int ExpandMatrix(VP8Matrix* const m, int type) {
   for (i = 0; i < 2; ++i) {
     const int is_ac_coeff = (i > 0);
     const int bias = kBiasMatrices[type][is_ac_coeff];
-    m->iq[i] = (1 << QFIX) / m->q[i];
+    m->iq[i] = (uint16_t)((1 << QFIX) / m->q[i]);
     m->bias[i] = BIAS(bias);
     // zthresh is the exact value such that QUANTDIV(coeff, iQ, B) is:
     //   * zero if coeff <= zthresh
@@ -619,7 +619,7 @@ static int TrellisQuantizeBlock(const VP8Encoder* WEBP_RESTRICT const enc,
   {
     score_t cost;
     const int thresh = mtx->q[1] * mtx->q[1] / 4;
-    const int last_proba = probas[VP8EncBands[first]][ctx0][0];
+    const uint8_t last_proba = probas[VP8EncBands[first]][ctx0][0];
 
     // compute the position of the last interesting coefficient
     last = first - 1;
@@ -716,9 +716,9 @@ static int TrellisQuantizeBlock(const VP8Encoder* WEBP_RESTRICT const enc,
       }
       best_cur_score += base_score;
       // Store best finding in current node.
-      cur->sign = sign;
-      cur->level = level;
-      cur->prev = best_prev;
+      cur->sign = (int8_t)sign;
+      cur->level = (int16_t)level;
+      cur->prev = (int8_t)best_prev;
       ss_cur[m].score = best_cur_score;
 
       // Now, record best terminal node (and thus best entry in the graph).
@@ -757,7 +757,8 @@ static int TrellisQuantizeBlock(const VP8Encoder* WEBP_RESTRICT const enc,
     int nz = 0;
     int best_node = best_path[1];
     n = best_path[0];
-    NODE(n, best_node).prev = best_path[2];   // force best-prev for terminal
+    // force best-prev for terminal
+    NODE(n, best_node).prev = (int8_t)best_path[2];
 
     for (; n >= first; --n) {
       const Node* const node = &NODE(n, best_node);
@@ -874,7 +875,7 @@ static int QuantizeSingle(int16_t* WEBP_RESTRICT const v,
   if (V > (int)mtx->zthresh[0]) {
     const int qV = QUANTDIV(V, mtx->iq[0], mtx->bias[0]) * mtx->q[0];
     const int err = (V - qV);
-    *v = sign ? -qV : qV;
+    *v = (int16_t)(sign ? -qV : qV);
     return (sign ? -err : err) >> DSCALE;
   }
   *v = 0;
@@ -900,11 +901,14 @@ static void CorrectDCValues(const VP8EncIterator* WEBP_RESTRICT const it,
     int err0, err1, err2, err3;
     c[0][0] += (C1 * top[0] + C2 * left[0]) >> (DSHIFT - DSCALE);
     err0 = QuantizeSingle(&c[0][0], mtx);
-    c[1][0] += (C1 * top[1] + C2 * err0) >> (DSHIFT - DSCALE);
+    c[1][0] = (int16_t)(c[1][0] +
+                        ((C1 * top[1] + C2 * err0) >> (DSHIFT - DSCALE)));
     err1 = QuantizeSingle(&c[1][0], mtx);
-    c[2][0] += (C1 * err0 + C2 * left[1]) >> (DSHIFT - DSCALE);
+    c[2][0] = (int16_t)(c[2][0] +
+                        ((C1 * err0 + C2 * left[1]) >> (DSHIFT - DSCALE)));
     err2 = QuantizeSingle(&c[2][0], mtx);
-    c[3][0] += (C1 * err1 + C2 * err2) >> (DSHIFT - DSCALE);
+    c[3][0] = (int16_t)(c[3][0] +
+                        ((C1 * err1 + C2 * err2) >> (DSHIFT - DSCALE)));
     err3 = QuantizeSingle(&c[3][0], mtx);
     // error 'err' is bounded by mtx->q[0] which is 132 at max. Hence
     // err >> DSCALE will fit in an int8_t type if DSCALE>=1.
@@ -1161,7 +1165,7 @@ static int PickBestIntra4(VP8EncIterator* WEBP_RESTRICT const it,
     if (best_block != best_blocks + VP8Scan[it->i4]) {
       VP8Copy4x4(best_block, best_blocks + VP8Scan[it->i4]);
     }
-    rd->modes_i4[it->i4] = best_mode;
+    rd->modes_i4[it->i4] = (uint8_t)best_mode;
     it->top_nz[it->i4 & 3] = it->left_nz[it->i4 >> 2] = (rd_i4.nz ? 1 : 0);
   } while (VP8IteratorRotateI4(it, best_blocks));
 
@@ -1322,7 +1326,7 @@ static void RefineUsingDistortion(VP8EncIterator* WEBP_RESTRICT const it,
         }
       }
       i4_bit_sum += mode_costs[best_i4_mode];
-      rd->modes_i4[it->i4] = best_i4_mode;
+      rd->modes_i4[it->i4] = (uint8_t)best_i4_mode;
       score_i4 += best_i4_score;
       if (score_i4 >= best_score || i4_bit_sum > bit_limit) {
         // Intra4 won't be better than Intra16. Bail out and pick Intra16.

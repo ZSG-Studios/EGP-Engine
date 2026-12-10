@@ -58,7 +58,7 @@ static void SmoothSegmentMap(VP8Encoder* const enc) {
           break;
         }
       }
-      tmp[x + y * w] = majority_seg;
+      tmp[x + y * w] = (uint8_t)majority_seg;
     }
   }
   for (y = 1; y < h - 1; ++y) {
@@ -208,7 +208,7 @@ static void AssignSegments(VP8Encoder* const enc,
     VP8MBInfo* const mb = &enc->mb_info[n];
     const int alpha = mb->alpha;
     mb->segment = map[alpha];
-    mb->alpha = centers[map[alpha]];  // for the record.
+    mb->alpha = (uint8_t)centers[map[alpha]];  // for the record.
   }
 
   if (nb > 1) {
@@ -329,7 +329,7 @@ static void MBAnalyze(VP8EncIterator* const it,
   best_alpha = (3 * best_alpha + best_uv_alpha + 2) >> 2;
   best_alpha = FinalAlphaValue(best_alpha);
   alphas[best_alpha]++;
-  it->mb->alpha = best_alpha;   // for later remapping.
+  it->mb->alpha = (uint8_t)best_alpha;   // for later remapping.
 
   // Accumulate for later complexity analysis.
   *alpha += best_alpha;   // mixed susceptibility (not just luma)

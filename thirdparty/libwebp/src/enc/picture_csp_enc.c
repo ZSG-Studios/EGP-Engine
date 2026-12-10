@@ -135,17 +135,17 @@ static WEBP_INLINE int Interpolate(int v) {
 
 // Convert a linear value 'v' to YUV_FIX+2 fixed-point precision
 // U/V value, suitable for RGBToU/V calls.
-static WEBP_INLINE int LinearToGamma(uint32_t base_value, int shift) {
+static WEBP_INLINE uint16_t LinearToGamma(uint32_t base_value, int shift) {
   const int y = Interpolate(base_value << shift);   // final uplifted value
-  return (y + kGammaTabRounder) >> GAMMA_TAB_FIX;    // descale
+  return (uint16_t)((y + kGammaTabRounder) >> GAMMA_TAB_FIX);    // descale
 }
 
 #else
 
 static void InitGammaTables(void) {}
 static WEBP_INLINE uint32_t GammaToLinear(uint8_t v) { return v; }
-static WEBP_INLINE int LinearToGamma(uint32_t base_value, int shift) {
-  return (int)(base_value << shift);
+static WEBP_INLINE uint16_t LinearToGamma(uint32_t base_value, int shift) {
+  return (uint16_t)(base_value << shift);
 }
 
 #endif    // USE_GAMMA_COMPRESSION
@@ -153,17 +153,17 @@ static WEBP_INLINE int LinearToGamma(uint32_t base_value, int shift) {
 //------------------------------------------------------------------------------
 // RGB -> YUV conversion
 
-static int RGBToY(int r, int g, int b, VP8Random* const rg) {
+static uint8_t RGBToY(int r, int g, int b, VP8Random* const rg) {
   return (rg == NULL) ? VP8RGBToY(r, g, b, YUV_HALF)
                       : VP8RGBToY(r, g, b, VP8RandomBits(rg, YUV_FIX));
 }
 
-static int RGBToU(int r, int g, int b, VP8Random* const rg) {
+static uint8_t RGBToU(int r, int g, int b, VP8Random* const rg) {
   return (rg == NULL) ? VP8RGBToU(r, g, b, YUV_HALF << 2)
                       : VP8RGBToU(r, g, b, VP8RandomBits(rg, YUV_FIX + 2));
 }
 
-static int RGBToV(int r, int g, int b, VP8Random* const rg) {
+static uint8_t RGBToV(int r, int g, int b, VP8Random* const rg) {
   return (rg == NULL) ? VP8RGBToV(r, g, b, YUV_HALF << 2)
                       : VP8RGBToV(r, g, b, VP8RandomBits(rg, YUV_FIX + 2));
 }
@@ -359,10 +359,10 @@ static const uint32_t kInvAlpha[4 * 0xff + 1] = {
 
 #endif  // USE_INVERSE_ALPHA_TABLE
 
-static WEBP_INLINE int LinearToGammaWeighted(const uint8_t* src,
-                                             const uint8_t* a_ptr,
-                                             uint32_t total_a, int step,
-                                             int rgb_stride) {
+static WEBP_INLINE uint16_t LinearToGammaWeighted(const uint8_t* src,
+                                                  const uint8_t* a_ptr,
+                                                  uint32_t total_a, int step,
+                                                  int rgb_stride) {
   const uint32_t sum =
       a_ptr[0] * GammaToLinear(src[0]) +
       a_ptr[step] * GammaToLinear(src[step]) +
@@ -398,7 +398,7 @@ static WEBP_INLINE void AccumulateRGBA(const uint8_t* const r_ptr,
   // we loop over 2x2 blocks and produce one R/G/B/A value for each.
   for (i = 0, j = 0; i < (width >> 1); i += 1, j += 2 * 4, dst += 4) {
     const uint32_t a = SUM4ALPHA(a_ptr + j);
-    int r, g, b;
+    uint16_t r, g, b;
     if (a == 4 * 0xff || a == 0) {
       r = SUM4(r_ptr + j, 4);
       g = SUM4(g_ptr + j, 4);
@@ -411,11 +411,11 @@ static WEBP_INLINE void AccumulateRGBA(const uint8_t* const r_ptr,
     dst[0] = r;
     dst[1] = g;
     dst[2] = b;
-    dst[3] = a;
+    dst[3] = (uint16_t)a;
   }
   if (width & 1) {
     const uint32_t a = 2u * SUM2ALPHA(a_ptr + j);
-    int r, g, b;
+    uint16_t r, g, b;
     if (a == 4 * 0xff || a == 0) {
       r = SUM2(r_ptr + j);
       g = SUM2(g_ptr + j);
@@ -428,7 +428,7 @@ static WEBP_INLINE void AccumulateRGBA(const uint8_t* const r_ptr,
     dst[0] = r;
     dst[1] = g;
     dst[2] = b;
-    dst[3] = a;
+    dst[3] = (uint16_t)a;
   }
 }
 

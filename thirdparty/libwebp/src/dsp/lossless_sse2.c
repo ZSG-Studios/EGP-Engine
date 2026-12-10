@@ -565,7 +565,7 @@ static void ConvertBGRAToRGBA4444_SSE2(const uint32_t* WEBP_RESTRICT src,
                                        int num_pixels,
                                        uint8_t* WEBP_RESTRICT dst) {
   const __m128i mask_0x0f = _mm_set1_epi8(0x0f);
-  const __m128i mask_0xf0 = _mm_set1_epi8((char)0xf0);
+  const __m128i mask_0xf0 = _mm_set1_epi8(0xf0 - 0x100);
   const __m128i* in = (const __m128i*)src;
   __m128i* out = (__m128i*)dst;
   while (num_pixels >= 8) {
@@ -601,8 +601,8 @@ static void ConvertBGRAToRGBA4444_SSE2(const uint32_t* WEBP_RESTRICT src,
 static void ConvertBGRAToRGB565_SSE2(const uint32_t* WEBP_RESTRICT src,
                                      int num_pixels,
                                      uint8_t* WEBP_RESTRICT dst) {
-  const __m128i mask_0xe0 = _mm_set1_epi8((char)0xe0);
-  const __m128i mask_0xf8 = _mm_set1_epi8((char)0xf8);
+  const __m128i mask_0xe0 = _mm_set1_epi8(0xe0 - 0x100);
+  const __m128i mask_0xf8 = _mm_set1_epi8(0xf8 - 0x100);
   const __m128i mask_0x07 = _mm_set1_epi8(0x07);
   const __m128i* in = (const __m128i*)src;
   __m128i* out = (__m128i*)dst;

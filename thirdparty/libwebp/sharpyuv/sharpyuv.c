@@ -54,17 +54,17 @@ typedef uint16_t fixed_y_t;   // unsigned type with extra precision for W
 
 //------------------------------------------------------------------------------
 
-static uint8_t clip_8b(fixed_t v) {
+static uint8_t clip_8b(int v) {
   return (!(v & ~0xff)) ? (uint8_t)v : (v < 0) ? 0u : 255u;
 }
 
-static uint16_t clip(fixed_t v, int max) {
-  return (v < 0) ? 0 : (v > max) ? max : (uint16_t)v;
+static uint16_t clip(int v, int max) {
+  return (uint16_t)((v < 0) ? 0 : (v > max) ? max : v);
 }
 
 static fixed_y_t clip_bit_depth(int y, int bit_depth) {
   const int max = (1 << bit_depth) - 1;
-  return (!(y & ~max)) ? (fixed_y_t)y : (y < 0) ? 0 : max;
+  return (fixed_y_t)((!(y & ~max)) ? y : (y < 0) ? 0 : max);
 }
 
 //------------------------------------------------------------------------------
@@ -131,7 +131,8 @@ static void StoreGray(const fixed_y_t* rgb, fixed_y_t* y, int w) {
   int i = 0;
   assert(w > 0);
   do {
-    y[i] = RGBToGray(rgb[0 * w + i], rgb[1 * w + i], rgb[2 * w + i]);
+    y[i] = (fixed_y_t)RGBToGray(rgb[0 * w + i], rgb[1 * w + i],
+                                rgb[2 * w + i]);
   } while (++i < w);
 }
 
@@ -164,13 +165,13 @@ static void ImportOneRow(const uint8_t* const r_ptr,
     const int off = i * step;
     const int shift = GetPrecisionShift(rgb_bit_depth);
     if (rgb_bit_depth == 8) {
-      dst[i + 0 * w] = Shift(r_ptr[off], shift);
-      dst[i + 1 * w] = Shift(g_ptr[off], shift);
-      dst[i + 2 * w] = Shift(b_ptr[off], shift);
+      dst[i + 0 * w] = (fixed_y_t)Shift(r_ptr[off], shift);
+      dst[i + 1 * w] = (fixed_y_t)Shift(g_ptr[off], shift);
+      dst[i + 2 * w] = (fixed_y_t)Shift(b_ptr[off], shift);
     } else {
-      dst[i + 0 * w] = Shift(((uint16_t*)r_ptr)[off], shift);
-      dst[i + 1 * w] = Shift(((uint16_t*)g_ptr)[off], shift);
-      dst[i + 2 * w] = Shift(((uint16_t*)b_ptr)[off], shift);
+      dst[i + 0 * w] = (fixed_y_t)Shift(((uint16_t*)r_ptr)[off], shift);
+      dst[i + 1 * w] = (fixed_y_t)Shift(((uint16_t*)g_ptr)[off], shift);
+      dst[i + 2 * w] = (fixed_y_t)Shift(((uint16_t*)b_ptr)[off], shift);
     }
   } while (++i < pic_width);
   if (pic_width & 1) {  // replicate rightmost pixel
@@ -314,7 +315,7 @@ static int DoSharpArgbToYuv(const uint8_t* r_ptr, const uint8_t* g_ptr,
   const int uv_w = w >> 1;
   const int uv_h = h >> 1;
   const int y_bit_depth = rgb_bit_depth + GetPrecisionShift(rgb_bit_depth);
-  uint64_t prev_diff_y_sum = ~0;
+  uint64_t prev_diff_y_sum = ~0ULL;
   int j, iter;
 
   // TODO(skal): allocate one big memory chunk. But for now, it's easier

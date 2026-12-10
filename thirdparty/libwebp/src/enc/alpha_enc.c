@@ -166,7 +166,7 @@ static int EncodeAlphaInternal(const uint8_t* const data, int width, int height,
   }
 
   // Emit final result.
-  header = method | (filter << 2);
+  header = (uint8_t)(method | (filter << 2));
   if (reduce_levels) header |= ALPHA_PREPROCESSED_LEVELS << 4;
 
   if (!VP8BitWriterInit(&result->bw, ALPHA_HEADER_LEN + output_size)) ok = 0;

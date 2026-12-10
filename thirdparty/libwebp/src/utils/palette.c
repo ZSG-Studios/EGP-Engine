@@ -233,7 +233,7 @@ static void CoOccurrenceFindMax(const uint32_t* const cooccurrence,
     for (j = 0; j < num_colors; ++j) sum += cooccurrence[i * num_colors + j];
     if (sum > best_sum) {
       best_sum = sum;
-      *c1 = i;
+      *c1 = (uint8_t)i;
     }
   }
   // Find the index that is most frequently found adjacent to *c1.
@@ -242,7 +242,7 @@ static void CoOccurrenceFindMax(const uint32_t* const cooccurrence,
   for (i = 0; i < num_colors; ++i) {
     if (cooccurrence[*c1 * num_colors + i] > best_cooccurrence) {
       best_cooccurrence = cooccurrence[*c1 * num_colors + i];
-      *c2 = i;
+      *c2 = (uint8_t)i;
     }
   }
   assert(*c1 != *c2);
@@ -340,7 +340,7 @@ static int PaletteSortModifiedZeng(const WebPPicture* const pic,
     best_sum->sum = 0u;
     for (i = 0, j = 0; i < num_colors; ++i) {
       if (i == remapping[0] || i == remapping[1]) continue;
-      sums[j].index = i;
+      sums[j].index = (uint8_t)i;
       sums[j].sum = cooccurrence[i * num_colors + remapping[0]] +
                     cooccurrence[i * num_colors + remapping[1]];
       if (sums[j].sum > best_sum->sum) best_sum = &sums[j];

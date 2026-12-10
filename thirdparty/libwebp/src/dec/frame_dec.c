@@ -312,13 +312,13 @@ static void PrecomputeFilterStrengths(VP8Decoder* const dec) {
             }
           }
           if (ilevel < 1) ilevel = 1;
-          info->f_ilevel = ilevel;
-          info->f_limit = 2 * level + ilevel;
+          info->f_ilevel = (uint8_t)ilevel;
+          info->f_limit = (uint8_t)(2 * level + ilevel);
           info->hev_thresh = (level >= 40) ? 2 : (level >= 15) ? 1 : 0;
         } else {
           info->f_limit = 0;  // no filtering
         }
-        info->f_inner = i4x4;
+        info->f_inner = (uint8_t)i4x4;
       }
     }
   }
@@ -374,7 +374,7 @@ static void Dither8x8(VP8Random* const rg, uint8_t* dst, int bps, int amp) {
   uint8_t dither[64];
   int i;
   for (i = 0; i < 8 * 8; ++i) {
-    dither[i] = VP8RandomBits2(rg, VP8_DITHER_AMP_BITS + 1, amp);
+    dither[i] = (uint8_t)VP8RandomBits2(rg, VP8_DITHER_AMP_BITS + 1, amp);
   }
   VP8DitherCombine8x8(dither, dst, bps);
 }

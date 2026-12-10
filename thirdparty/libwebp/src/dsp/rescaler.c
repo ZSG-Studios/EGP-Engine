@@ -183,7 +183,7 @@ void WebPRescalerExportRow(WebPRescaler* const wrk) {
       assert(wrk->src_height == wrk->dst_height && wrk->x_add == 1);
       assert(wrk->src_width == 1 && wrk->dst_width <= 2);
       for (i = 0; i < wrk->num_channels * wrk->dst_width; ++i) {
-        wrk->dst[i] = wrk->irow[i];
+        wrk->dst[i] = (uint8_t)wrk->irow[i];
         wrk->irow[i] = 0;
       }
     }

@@ -45,11 +45,12 @@ typedef struct {
 } PixOrCopy;
 
 static WEBP_INLINE PixOrCopy PixOrCopyCreateCopy(uint32_t distance,
-                                                 uint16_t len) {
+                                                 int len) {
   PixOrCopy retval;
+  assert(len >= 0 && len <= 0xffff);
   retval.mode = kCopy;
   retval.argb_or_distance = distance;
-  retval.len = len;
+  retval.len = (uint16_t)len;
   return retval;
 }
 

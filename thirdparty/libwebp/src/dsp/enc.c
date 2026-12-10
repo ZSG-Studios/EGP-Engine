@@ -22,7 +22,7 @@
 #include "src/webp/types.h"
 
 static WEBP_INLINE uint8_t clip_8b(int v) {
-  return (!(v & ~0xff)) ? v : (v < 0) ? 0 : 255;
+  return (uint8_t)((!(v & ~0xff)) ? v : (v < 0) ? 0 : 255);
 }
 
 #if !WEBP_NEON_OMIT_C_CODE
@@ -186,9 +186,9 @@ static void FTransform_C(const uint8_t* WEBP_RESTRICT src,
     const int a1 = (tmp[4 + i] + tmp[ 8 + i]);
     const int a2 = (tmp[4 + i] - tmp[ 8 + i]);
     const int a3 = (tmp[0 + i] - tmp[12 + i]);
-    out[0 + i] = (a0 + a1 + 7) >> 4;            // 12b
+    out[0 + i] = (int16_t)((a0 + a1 + 7) >> 4);  // 12b
     out[4 + i] = ((a2 * 2217 + a3 * 5352 + 12000) >> 16) + (a3 != 0);
-    out[8 + i] = (a0 - a1 + 7) >> 4;
+    out[8 + i] = (int16_t)((a0 - a1 + 7) >> 4);
     out[12+ i] = ((a3 * 2217 - a2 * 5352 + 51000) >> 16);
   }
 }
@@ -226,10 +226,10 @@ static void FTransformWHT_C(const int16_t* WEBP_RESTRICT in,
     const int b1 = a3 + a2;
     const int b2 = a3 - a2;
     const int b3 = a0 - a1;
-    out[ 0 + i] = b0 >> 1;     // 15b
-    out[ 4 + i] = b1 >> 1;
-    out[ 8 + i] = b2 >> 1;
-    out[12 + i] = b3 >> 1;
+    out[ 0 + i] = (int16_t)(b0 >> 1);  // 15b
+    out[ 4 + i] = (int16_t)(b1 >> 1);
+    out[ 8 + i] = (int16_t)(b2 >> 1);
+    out[12 + i] = (int16_t)(b3 >> 1);
   }
 }
 #endif  // !WEBP_NEON_OMIT_C_CODE
@@ -367,7 +367,7 @@ static void Intra16Preds_C(uint8_t* WEBP_RESTRICT dst,
 
 #define DST(x, y) dst[(x) + (y) * BPS]
 #define AVG3(a, b, c) ((uint8_t)(((a) + 2 * (b) + (c) + 2) >> 2))
-#define AVG2(a, b) (((a) + (b) + 1) >> 1)
+#define AVG2(a, b) ((uint8_t)(((a) + (b) + 1) >> 1))
 
 // vertical
 static void VE4(uint8_t* WEBP_RESTRICT dst, const uint8_t* WEBP_RESTRICT top) {
@@ -488,7 +488,7 @@ static void HU4(uint8_t* WEBP_RESTRICT dst, const uint8_t* WEBP_RESTRICT top) {
   const int I = top[-2];
   const int J = top[-3];
   const int K = top[-4];
-  const int L = top[-5];
+  const uint8_t L = top[-5];
   DST(0, 0) =             AVG2(I, J);
   DST(2, 0) = DST(0, 1) = AVG2(J, K);
   DST(2, 1) = DST(0, 2) = AVG2(K, L);
@@ -700,8 +700,8 @@ static int QuantizeBlock_C(int16_t in[16], int16_t out[16],
       int level = QUANTDIV(coeff, iQ, B);
       if (level > MAX_LEVEL) level = MAX_LEVEL;
       if (sign) level = -level;
-      in[j] = level * (int)Q;
-      out[n] = level;
+      in[j] = (int16_t)(level * (int)Q);
+      out[n] = (int16_t)level;
       if (level) last = n;
     } else {
       out[n] = 0;

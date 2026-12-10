@@ -394,7 +394,7 @@ static void BundleColorMap_AVX2(const uint8_t* WEBP_RESTRICT const row,
   assert(xbits <= 3);
   switch (xbits) {
     case 0: {
-      const __m256i ff = _mm256_set1_epi16((short)0xff00);
+      const __m256i ff = _mm256_set1_epi16(0xff00 - 0x10000);
       const __m256i zero = _mm256_setzero_si256();
       // Store 0xff000000 | (row[x] << 8).
       for (x = 0; x + 32 <= width; x += 32, dst += 32) {
@@ -413,7 +413,7 @@ static void BundleColorMap_AVX2(const uint8_t* WEBP_RESTRICT const row,
       break;
     }
     case 1: {
-      const __m256i ff = _mm256_set1_epi16((short)0xff00);
+      const __m256i ff = _mm256_set1_epi16(0xff00 - 0x10000);
       const __m256i mul = _mm256_set1_epi16(0x110);
       for (x = 0; x + 32 <= width; x += 32, dst += 16) {
         // 0a0b | (where a/b are 4 bits).

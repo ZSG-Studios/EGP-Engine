@@ -288,7 +288,7 @@ WebPMuxError WebPMuxPushFrame(WebPMux* mux, const WebPMuxFrameInfo* info,
 
   if (mux->images != NULL) {
     const WebPMuxImage* const image = mux->images;
-    const uint32_t image_id = (image->header != NULL) ?
+    const WebPChunkId image_id = (image->header != NULL) ?
         ChunkGetIdFromTag(image->header->tag) : WEBP_CHUNK_IMAGE;
     if (image_id != info->id) {
       return WEBP_MUX_INVALID_ARGUMENT;  // Conflicting frame types.

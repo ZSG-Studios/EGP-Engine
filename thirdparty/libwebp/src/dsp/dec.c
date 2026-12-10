@@ -25,7 +25,7 @@
 //------------------------------------------------------------------------------
 
 static WEBP_INLINE uint8_t clip_8b(int v) {
-  return (!(v & ~0xff)) ? v : (v < 0) ? 0 : 255;
+  return (uint8_t)((!(v & ~0xff)) ? v : (v < 0) ? 0 : 255);
 }
 
 //------------------------------------------------------------------------------
@@ -164,10 +164,10 @@ static void TransformWHT_C(const int16_t* WEBP_RESTRICT in,
     const int a1 = tmp[1 + i * 4] + tmp[2 + i * 4];
     const int a2 = tmp[1 + i * 4] - tmp[2 + i * 4];
     const int a3 = dc             - tmp[3 + i * 4];
-    out[ 0] = (a0 + a1) >> 3;
-    out[16] = (a3 + a2) >> 3;
-    out[32] = (a0 - a1) >> 3;
-    out[48] = (a3 - a2) >> 3;
+    out[ 0] = (int16_t)((a0 + a1) >> 3);
+    out[16] = (int16_t)((a3 + a2) >> 3);
+    out[32] = (int16_t)((a0 - a1) >> 3);
+    out[48] = (int16_t)((a3 - a2) >> 3);
     out += 64;
   }
 }
@@ -261,7 +261,7 @@ VP8PredFunc VP8PredLuma16[NUM_B_DC_MODES];
 // 4x4
 
 #define AVG3(a, b, c) ((uint8_t)(((a) + 2 * (b) + (c) + 2) >> 2))
-#define AVG2(a, b) (((a) + (b) + 1) >> 1)
+#define AVG2(a, b) ((uint8_t)(((a) + (b) + 1) >> 1))
 
 #if !WEBP_NEON_OMIT_C_CODE
 static void VE4_C(uint8_t* dst) {    // vertical
@@ -386,7 +386,7 @@ static void HU4_C(uint8_t* dst) {   // Horizontal-Up
   const int I = dst[-1 + 0 * BPS];
   const int J = dst[-1 + 1 * BPS];
   const int K = dst[-1 + 2 * BPS];
-  const int L = dst[-1 + 3 * BPS];
+  const uint8_t L = dst[-1 + 3 * BPS];
   DST(0, 0) =             AVG2(I, J);
   DST(2, 0) = DST(0, 1) = AVG2(J, K);
   DST(2, 1) = DST(0, 2) = AVG2(K, L);
@@ -446,7 +446,7 @@ static void HE8uv_C(uint8_t* dst) {    // horizontal
 }
 
 // helper for chroma-DC predictions
-static WEBP_INLINE void Put8x8uv(uint8_t value, uint8_t* dst) {
+static WEBP_INLINE void Put8x8uv(int value, uint8_t* dst) {
   int j;
   for (j = 0; j < 8; ++j) {
     memset(dst + j * BPS, value, 8);

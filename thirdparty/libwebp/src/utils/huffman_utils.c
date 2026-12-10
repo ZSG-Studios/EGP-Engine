@@ -127,7 +127,7 @@ static int BuildHuffmanTable(HuffmanCode* const root_table, int root_bits,
         if(offset[symbol_code_length] >= code_lengths_size) {
             return 0;
         }
-        sorted[offset[symbol_code_length]++] = symbol;
+        sorted[offset[symbol_code_length]++] = (uint16_t)symbol;
       } else {
         offset[symbol_code_length]++;
       }

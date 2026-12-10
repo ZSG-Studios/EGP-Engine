@@ -141,7 +141,7 @@ static void SetBitDepths(const HuffmanTree* const tree,
     SetBitDepths(&pool[tree->pool_index_left], pool, bit_depths, level + 1);
     SetBitDepths(&pool[tree->pool_index_right], pool, bit_depths, level + 1);
   } else {
-    bit_depths[tree->value] = level;
+    bit_depths[tree->value] = (uint8_t)level;
   }
 }
 
@@ -265,7 +265,7 @@ static HuffmanTreeToken* CodeRepeatedValues(int repetitions,
                                             int value, int prev_value) {
   assert(value <= MAX_ALLOWED_CODE_LENGTH);
   if (value != prev_value) {
-    tokens->code = value;
+    tokens->code = (uint8_t)value;
     tokens->extra_bits = 0;
     ++tokens;
     --repetitions;
@@ -274,14 +274,14 @@ static HuffmanTreeToken* CodeRepeatedValues(int repetitions,
     if (repetitions < 3) {
       int i;
       for (i = 0; i < repetitions; ++i) {
-        tokens->code = value;
+        tokens->code = (uint8_t)value;
         tokens->extra_bits = 0;
         ++tokens;
       }
       break;
     } else if (repetitions < 7) {
       tokens->code = 16;
-      tokens->extra_bits = repetitions - 3;
+      tokens->extra_bits = (uint8_t)(repetitions - 3);
       ++tokens;
       break;
     } else {
@@ -307,12 +307,12 @@ static HuffmanTreeToken* CodeRepeatedZeros(int repetitions,
       break;
     } else if (repetitions < 11) {
       tokens->code = 17;
-      tokens->extra_bits = repetitions - 3;
+      tokens->extra_bits = (uint8_t)(repetitions - 3);
       ++tokens;
       break;
     } else if (repetitions < 139) {
       tokens->code = 18;
-      tokens->extra_bits = repetitions - 11;
+      tokens->extra_bits = (uint8_t)(repetitions - 11);
       ++tokens;
       break;
     } else {
@@ -360,7 +360,7 @@ static const uint8_t kReversedBits[16] = {
   0x1, 0x9, 0x5, 0xd, 0x3, 0xb, 0x7, 0xf
 };
 
-static uint32_t ReverseBits(int num_bits, uint32_t bits) {
+static uint16_t ReverseBits(int num_bits, uint32_t bits) {
   uint32_t retval = 0;
   int i = 0;
   while (i < num_bits) {
@@ -369,7 +369,7 @@ static uint32_t ReverseBits(int num_bits, uint32_t bits) {
     bits >>= 4;
   }
   retval >>= (MAX_ALLOWED_CODE_LENGTH + 1 - num_bits);
-  return retval;
+  return (uint16_t)retval;
 }
 
 // Get the actual bit values for a tree of bit depths.

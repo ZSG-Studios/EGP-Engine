@@ -282,7 +282,7 @@ static WEBP_INLINE void GetNotHEV_SSE2(const __m128i* const p1,
   const __m128i t_1 = MM_ABS(*p1, *p0);
   const __m128i t_2 = MM_ABS(*q1, *q0);
 
-  const __m128i h = _mm_set1_epi8(hev_thresh);
+  const __m128i h = _mm_set1_epi8((char)hev_thresh);
   const __m128i t_max = _mm_max_epu8(t_1, t_2);
 
   const __m128i t_max_h = _mm_subs_epu8(t_max, h);
@@ -329,7 +329,7 @@ static WEBP_INLINE void Update2Pixels_SSE2(__m128i* const pi, __m128i* const qi,
   const __m128i a1_lo = _mm_srai_epi16(*a0_lo, 7);
   const __m128i a1_hi = _mm_srai_epi16(*a0_hi, 7);
   const __m128i delta = _mm_packs_epi16(a1_lo, a1_hi);
-  const __m128i sign_bit = _mm_set1_epi8((char)0x80);
+  const __m128i sign_bit = _mm_set1_epi8(0x80 - 0x100);
   *pi = _mm_adds_epi8(*pi, delta);
   *qi = _mm_subs_epi8(*qi, delta);
   FLIP_SIGN_BIT2(*pi, *qi);
@@ -343,7 +343,7 @@ static WEBP_INLINE void NeedsFilter_SSE2(const __m128i* const p1,
                                          int thresh, __m128i* const mask) {
   const __m128i m_thresh = _mm_set1_epi8((char)thresh);
   const __m128i t1 = MM_ABS(*p1, *q1);        // abs(p1 - q1)
-  const __m128i kFE = _mm_set1_epi8((char)0xFE);
+  const __m128i kFE = _mm_set1_epi8(0xFE - 0x100);
   const __m128i t2 = _mm_and_si128(t1, kFE);  // set lsb of each byte to zero
   const __m128i t3 = _mm_srli_epi16(t2, 1);   // abs(p1 - q1) / 2
 
@@ -363,7 +363,7 @@ static WEBP_INLINE void DoFilter2_SSE2(__m128i* const p1, __m128i* const p0,
                                        __m128i* const q0, __m128i* const q1,
                                        int thresh) {
   __m128i a, mask;
-  const __m128i sign_bit = _mm_set1_epi8((char)0x80);
+  const __m128i sign_bit = _mm_set1_epi8(0x80 - 0x100);
   // convert p1/q1 to int8_t (for GetBaseDelta_SSE2)
   const __m128i p1s = _mm_xor_si128(*p1, sign_bit);
   const __m128i q1s = _mm_xor_si128(*q1, sign_bit);
@@ -383,7 +383,7 @@ static WEBP_INLINE void DoFilter4_SSE2(__m128i* const p1, __m128i* const p0,
                                        const __m128i* const mask,
                                        int hev_thresh) {
   const __m128i zero = _mm_setzero_si128();
-  const __m128i sign_bit = _mm_set1_epi8((char)0x80);
+  const __m128i sign_bit = _mm_set1_epi8(0x80 - 0x100);
   const __m128i k64 = _mm_set1_epi8(64);
   const __m128i k3 = _mm_set1_epi8(3);
   const __m128i k4 = _mm_set1_epi8(4);
@@ -430,7 +430,7 @@ static WEBP_INLINE void DoFilter6_SSE2(__m128i* const p2, __m128i* const p1,
                                        const __m128i* const mask,
                                        int hev_thresh) {
   const __m128i zero = _mm_setzero_si128();
-  const __m128i sign_bit = _mm_set1_epi8((char)0x80);
+  const __m128i sign_bit = _mm_set1_epi8(0x80 - 0x100);
   __m128i a, not_hev;
 
   // compute hev mask
@@ -680,7 +680,7 @@ static WEBP_INLINE void ComplexMask_SSE2(const __m128i* const p1,
                                          const __m128i* const q1,
                                          int thresh, int ithresh,
                                          __m128i* const mask) {
-  const __m128i it = _mm_set1_epi8(ithresh);
+  const __m128i it = _mm_set1_epi8((char)ithresh);
   const __m128i diff = _mm_subs_epu8(*mask, it);
   const __m128i thresh_mask = _mm_cmpeq_epi8(diff, _mm_setzero_si128());
   __m128i filter_mask;
@@ -894,7 +894,7 @@ static void HFilter8i_SSE2(uint8_t* WEBP_RESTRICT u, uint8_t* WEBP_RESTRICT v,
 // 4x4 predictions
 
 #define DST(x, y) dst[(x) + (y) * BPS]
-#define AVG3(a, b, c) (((a) + 2 * (b) + (c) + 2) >> 2)
+#define AVG3(a, b, c) ((uint8_t)(((a) + 2 * (b) + (c) + 2) >> 2))
 
 // We use the following 8b-arithmetic tricks:
 //     (a + 2 * b + c + 2) >> 2 = (AC + b + 1) >> 1
@@ -1025,7 +1025,7 @@ static WEBP_INLINE void TrueMotion_SSE2(uint8_t* dst, int size) {
     const __m128i top_base = _mm_unpacklo_epi8(top_values, zero);
     for (y = 0; y < 4; ++y, dst += BPS) {
       const int val = dst[-1] - top[-1];
-      const __m128i base = _mm_set1_epi16(val);
+      const __m128i base = _mm_set1_epi16((short)val);
       const __m128i out = _mm_packus_epi16(_mm_add_epi16(base, top_base), zero);
       WebPInt32ToMem(dst, _mm_cvtsi128_si32(out));
     }
@@ -1034,7 +1034,7 @@ static WEBP_INLINE void TrueMotion_SSE2(uint8_t* dst, int size) {
     const __m128i top_base = _mm_unpacklo_epi8(top_values, zero);
     for (y = 0; y < 8; ++y, dst += BPS) {
       const int val = dst[-1] - top[-1];
-      const __m128i base = _mm_set1_epi16(val);
+      const __m128i base = _mm_set1_epi16((short)val);
       const __m128i out = _mm_packus_epi16(_mm_add_epi16(base, top_base), zero);
       _mm_storel_epi64((__m128i*)dst, out);
     }
@@ -1044,7 +1044,7 @@ static WEBP_INLINE void TrueMotion_SSE2(uint8_t* dst, int size) {
     const __m128i top_base_1 = _mm_unpackhi_epi8(top_values, zero);
     for (y = 0; y < 16; ++y, dst += BPS) {
       const int val = dst[-1] - top[-1];
-      const __m128i base = _mm_set1_epi16(val);
+      const __m128i base = _mm_set1_epi16((short)val);
       const __m128i out_0 = _mm_add_epi16(base, top_base_0);
       const __m128i out_1 = _mm_add_epi16(base, top_base_1);
       const __m128i out = _mm_packus_epi16(out_0, out_1);
@@ -1074,7 +1074,7 @@ static void HE16_SSE2(uint8_t* dst) {     // horizontal
   }
 }
 
-static WEBP_INLINE void Put16_SSE2(uint8_t v, uint8_t* dst) {
+static WEBP_INLINE void Put16_SSE2(int v, uint8_t* dst) {
   int j;
   const __m128i values = _mm_set1_epi8((char)v);
   for (j = 0; j < 16; ++j) {
@@ -1134,7 +1134,7 @@ static void VE8uv_SSE2(uint8_t* dst) {    // vertical
 }
 
 // helper for chroma-DC predictions
-static WEBP_INLINE void Put8x8uv_SSE2(uint8_t v, uint8_t* dst) {
+static WEBP_INLINE void Put8x8uv_SSE2(int v, uint8_t* dst) {
   int j;
   const __m128i values = _mm_set1_epi8((char)v);
   for (j = 0; j < 8; ++j) {

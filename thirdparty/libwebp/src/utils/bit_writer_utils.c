@@ -69,7 +69,7 @@ static void Flush(VP8BitWriter* const bw) {
     }
     if (bw->run > 0) {
       const int value = (bits & 0x100) ? 0x00 : 0xff;
-      for (; bw->run > 0; --bw->run) bw->buf[pos++] = value;
+      for (; bw->run > 0; --bw->run) bw->buf[pos++] = (uint8_t)value;
     }
     bw->buf[pos++] = bits & 0xff;
     bw->pos = pos;

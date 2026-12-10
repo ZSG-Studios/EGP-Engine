@@ -121,13 +121,14 @@ static int MaxDiffBetweenPixels(uint32_t p1, uint32_t p2) {
   return GetMax(GetMax(diff_a, diff_r), GetMax(diff_g, diff_b));
 }
 
-static int MaxDiffAroundPixel(uint32_t current, uint32_t up, uint32_t down,
-                              uint32_t left, uint32_t right) {
+static uint8_t MaxDiffAroundPixel(uint32_t current, uint32_t up, uint32_t down,
+                                  uint32_t left, uint32_t right) {
   const int diff_up = MaxDiffBetweenPixels(current, up);
   const int diff_down = MaxDiffBetweenPixels(current, down);
   const int diff_left = MaxDiffBetweenPixels(current, left);
   const int diff_right = MaxDiffBetweenPixels(current, right);
-  return GetMax(GetMax(diff_up, diff_down), GetMax(diff_left, diff_right));
+  return (uint8_t)GetMax(GetMax(diff_up, diff_down),
+                         GetMax(diff_left, diff_right));
 }
 
 static uint32_t AddGreenToBlueAndRed(uint32_t argb) {
@@ -183,16 +184,16 @@ static uint8_t NearLosslessComponent(uint8_t value, uint8_t predict,
       // Halve quantization step to avoid crossing boundary. This midpoint is
       // on the same side of boundary as residual because midpoint >= residual
       // (since lower is closer than upper) and residual is above the boundary.
-      return lower + (quantization >> 1);
+      return (uint8_t)(lower + (quantization >> 1));
     }
-    return lower;
+    return (uint8_t)lower;
   } else {
     // upper is closer to residual than lower.
     if (residual <= boundary_residual && upper > boundary_residual) {
       // Halve quantization step to avoid crossing boundary. This midpoint is
       // on the same side of boundary as residual because midpoint <= residual
       // (since upper is closer than lower) and residual is below the boundary.
-      return lower + (quantization >> 1);
+      return (uint8_t)(lower + (quantization >> 1));
     }
     return upper & 0xff;
   }

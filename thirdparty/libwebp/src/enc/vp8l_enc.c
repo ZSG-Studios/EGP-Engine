@@ -1334,7 +1334,7 @@ static WEBP_INLINE uint32_t ApplyPaletteHash2(uint32_t color) {
         prev_idx = COLOR_INDEX;                     \
         prev_pix = pix;                             \
       }                                             \
-      tmp_row[x] = prev_idx;                        \
+      tmp_row[x] = (uint8_t)prev_idx;               \
     }                                               \
     VP8LBundleColorMap(tmp_row, width, xbits, dst); \
     src += src_stride;                              \
@@ -1381,7 +1381,7 @@ static int ApplyPalette(const uint32_t* src, uint32_t src_stride, uint32_t* dst,
           use_LUT = 0;
           break;
         } else {
-          buffer[ind] = j;
+          buffer[ind] = (uint16_t)j;
         }
       }
       if (use_LUT) break;

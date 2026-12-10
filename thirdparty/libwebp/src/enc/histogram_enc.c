@@ -323,8 +323,9 @@ static uint64_t PopulationCost(const uint32_t* const population, int length,
   VP8LStreaks stats;
   VP8LGetEntropyUnrefined(population, length, &bit_entropy, &stats);
   if (trivial_sym != NULL) {
-    *trivial_sym = (bit_entropy.nonzeros == 1) ? bit_entropy.nonzero_code
-                                               : VP8L_NON_TRIVIAL_SYM;
+    *trivial_sym = (uint16_t)((bit_entropy.nonzeros == 1)
+                                  ? bit_entropy.nonzero_code
+                                  : VP8L_NON_TRIVIAL_SYM);
   }
   if (is_used != NULL) {
     // The histogram is used if there is at least one non-zero streak.
@@ -600,8 +601,9 @@ static int GetBinIdForEntropy(uint64_t min, uint64_t max, uint64_t val) {
   }
 }
 
-static int GetHistoBinIndex(const VP8LHistogram* const h,
-                            const DominantCostRange* const c, int low_effort) {
+static uint16_t GetHistoBinIndex(const VP8LHistogram* const h,
+                                 const DominantCostRange* const c,
+                                 int low_effort) {
   int bin_id =
       GetBinIdForEntropy(c->literal_min, c->literal_max, h->costs[LITERAL]);
   assert(bin_id < NUM_PARTITIONS);
@@ -612,7 +614,7 @@ static int GetHistoBinIndex(const VP8LHistogram* const h,
              GetBinIdForEntropy(c->blue_min, c->blue_max, h->costs[BLUE]);
     assert(bin_id < BIN_SIZE);
   }
-  return bin_id;
+  return (uint16_t)bin_id;
 }
 
 // Construct the histograms from backward references.
@@ -714,7 +716,7 @@ static void HistogramCombineEntropyBin(VP8LHistogramSet* const image_histo,
     const int bin_id = histograms[idx]->bin_id;
     const int first = bin_info[bin_id].first;
     if (first == -1) {
-      bin_info[bin_id].first = idx;
+      bin_info[bin_id].first = (int16_t)idx;
       ++idx;
     } else if (low_effort) {
       HistogramAdd(histograms[idx], histograms[first], histograms[first]);

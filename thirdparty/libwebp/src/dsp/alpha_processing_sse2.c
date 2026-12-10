@@ -30,7 +30,7 @@ static int DispatchAlpha_SSE2(const uint8_t* WEBP_RESTRICT alpha,
   int i, j;
   const __m128i zero = _mm_setzero_si128();
   const __m128i alpha_mask = _mm_set1_epi32((int)0xff);  // to preserve A
-  const __m128i all_0xff = _mm_set1_epi8((char)0xff);
+  const __m128i all_0xff = _mm_set1_epi8(0xff - 0x100);
   __m128i all_alphas16 = all_0xff;
   __m128i all_alphas8 = all_0xff;
 
@@ -69,7 +69,7 @@ static int DispatchAlpha_SSE2(const uint8_t* WEBP_RESTRICT alpha,
       i += 8;
     }
     for (; i < width; ++i) {
-      const uint32_t alpha_value = alpha[i];
+      const uint8_t alpha_value = alpha[i];
       dst[4 * i] = alpha_value;
       alpha_and &= alpha_value;
     }
@@ -142,7 +142,7 @@ static int ExtractAlpha_SSE2(const uint8_t* WEBP_RESTRICT argb, int argb_stride,
       src += 2;
     }
     for (; i < width; ++i) {
-      const uint32_t alpha_value = argb[4 * i];
+      const uint8_t alpha_value = argb[4 * i];
       alpha[i] = alpha_value;
       alpha_and &= alpha_value;
     }
@@ -191,14 +191,14 @@ static void ExtractGreen_SSE2(const uint32_t* WEBP_RESTRICT argb,
     _mm_storel_epi64((__m128i*)&alpha[i], e);
     i += 8;
   }
-  for (; i < size; ++i) alpha[i] = argb[i] >> 8;
+  for (; i < size; ++i) alpha[i] = (uint8_t)(argb[i] >> 8);
 }
 
 //------------------------------------------------------------------------------
 // Non-dither premultiplied modes
 
 #define MULTIPLIER(a)   ((a) * 0x8081)
-#define PREMULTIPLY(x, m) (((x) * (m)) >> 23)
+#define PREMULTIPLY(x, m) ((uint8_t)(((x) * (m)) >> 23))
 
 // We can't use a 'const int' for the SHUFFLE value, because it has to be an
 // immediate in the _mm_shufflexx_epi16() instruction. We really need a macro.
@@ -228,7 +228,7 @@ static void ExtractGreen_SSE2(const uint32_t* WEBP_RESTRICT argb,
 static void ApplyAlphaMultiply_SSE2(uint8_t* rgba, int alpha_first,
                                     int w, int h, int stride) {
   const __m128i zero = _mm_setzero_si128();
-  const __m128i kMult = _mm_set1_epi16((short)0x8081);
+  const __m128i kMult = _mm_set1_epi16(0x8081 - 0x10000);
   const __m128i kMask = _mm_set_epi16(0, 0xff, 0xff, 0, 0, 0xff, 0xff, 0);
   const int kSpan = 4;
   while (h-- > 0) {
@@ -265,7 +265,7 @@ static void ApplyAlphaMultiply_SSE2(uint8_t* rgba, int alpha_first,
 // Alpha detection
 
 static int HasAlpha8b_SSE2(const uint8_t* src, int length) {
-  const __m128i all_0xff = _mm_set1_epi8((char)0xff);
+  const __m128i all_0xff = _mm_set1_epi8(0xff - 0x100);
   int i = 0;
   for (; i + 16 <= length; i += 16) {
     const __m128i v = _mm_loadu_si128((const __m128i*)(src + i));
@@ -279,7 +279,7 @@ static int HasAlpha8b_SSE2(const uint8_t* src, int length) {
 
 static int HasAlpha32b_SSE2(const uint8_t* src, int length) {
   const __m128i alpha_mask = _mm_set1_epi32(0xff);
-  const __m128i all_0xff = _mm_set1_epi8((char)0xff);
+  const __m128i all_0xff = _mm_set1_epi8(0xff - 0x100);
   int i = 0;
   // We don't know if we can access the last 3 bytes after the last alpha
   // value 'src[4 * length - 4]' (because we don't know if alpha is the first

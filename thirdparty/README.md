@@ -678,6 +678,7 @@ Patches:
 - `0003-clang-cl-sse2-sse41-avx2.patch` ([GH-92316](https://github.com/godotengine/godot/pull/92316))
 - `0004-emscripten-cppdefine.patch` ([GH-122412](https://github.com/godotengine/godot/pull/122412))
 - `0005-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0006-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## linuxbsd_headers

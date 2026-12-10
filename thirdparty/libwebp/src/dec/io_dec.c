@@ -226,7 +226,7 @@ static int EmitAlphaRGBA4444(const VP8Io* const io, WebPDecParams* const p,
       for (i = 0; i < mb_w; ++i) {
         // Fill in the alpha value (converted to 4 bits).
         const uint32_t alpha_value = alpha[i] >> 4;
-        alpha_dst[2 * i] = (alpha_dst[2 * i] & 0xf0) | alpha_value;
+        alpha_dst[2 * i] = (uint8_t)((alpha_dst[2 * i] & 0xf0) | alpha_value);
         alpha_mask &= alpha_value;
       }
       alpha += io->width;
@@ -465,7 +465,7 @@ static int ExportAlphaRGBA4444(WebPDecParams* const p, int y_pos,
     for (i = 0; i < width; ++i) {
       // Fill in the alpha value (converted to 4 bits).
       const uint32_t alpha_value = p->scaler_a->dst[i] >> 4;
-      alpha_dst[2 * i] = (alpha_dst[2 * i] & 0xf0) | alpha_value;
+      alpha_dst[2 * i] = (uint8_t)((alpha_dst[2 * i] & 0xf0) | alpha_value);
       alpha_mask &= alpha_value;
     }
     alpha_dst += buf->stride;

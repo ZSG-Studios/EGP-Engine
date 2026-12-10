@@ -110,8 +110,8 @@ static void ResetStats(VP8Encoder* const enc) {
 
 #define SKIP_PROBA_THRESHOLD 250  // value below which using skip_proba is OK.
 
-static int CalcSkipProba(uint64_t nb, uint64_t total) {
-  return (int)(total ? (total - nb) * 255 / total : 255);
+static uint8_t CalcSkipProba(uint64_t nb, uint64_t total) {
+  return (uint8_t)(total ? (total - nb) * 255 / total : 255);
 }
 
 // Returns the bit-cost for coding the skip probability.
@@ -133,13 +133,13 @@ static int FinalizeSkipProba(VP8Encoder* const enc) {
 
 // Collect statistics and deduce probabilities for next coding pass.
 // Return the total bit-cost for coding the probability updates.
-static int CalcTokenProba(int nb, int total) {
+static uint8_t CalcTokenProba(int nb, int total) {
   assert(nb <= total);
-  return nb ? (255 - nb * 255 / total) : 255;
+  return (uint8_t)(nb ? (255 - nb * 255 / total) : 255);
 }
 
 // Cost of coding 'nb' 1's and 'total-nb' 0's using 'proba' probability.
-static int BranchCost(int nb, int total, int proba) {
+static int BranchCost(int nb, int total, uint8_t proba) {
   return nb * VP8BitCost(1, proba) + (total - nb) * VP8BitCost(0, proba);
 }
 
@@ -159,9 +159,9 @@ static int FinalizeTokenProbas(VP8EncProba* const proba) {
           const proba_t stats = proba->stats[t][b][c][p];
           const int nb = (stats >> 0) & 0xffff;
           const int total = (stats >> 16) & 0xffff;
-          const int update_proba = VP8CoeffsUpdateProba[t][b][c][p];
-          const int old_p = VP8CoeffsProba0[t][b][c][p];
-          const int new_p = CalcTokenProba(nb, total);
+          const uint8_t update_proba = VP8CoeffsUpdateProba[t][b][c][p];
+          const uint8_t old_p = VP8CoeffsProba0[t][b][c][p];
+          const uint8_t new_p = CalcTokenProba(nb, total);
           const int old_cost = BranchCost(nb, total, old_p)
                              + VP8BitCost(0, update_proba);
           const int new_cost = BranchCost(nb, total, new_p)
@@ -187,10 +187,10 @@ static int FinalizeTokenProbas(VP8EncProba* const proba) {
 //------------------------------------------------------------------------------
 // Finalize Segment probability based on the coding tree
 
-static int GetProba(int a, int b) {
+static uint8_t GetProba(int a, int b) {
   const int total = a + b;
-  return (total == 0) ? 255     // that's the default probability.
-                      : (255 * a + total / 2) / total;  // rounded proba
+  return (uint8_t)((total == 0) ? 255     // that's the default probability.
+                   : (255 * a + total / 2) / total);  // rounded proba
 }
 
 static void ResetSegments(VP8Encoder* const enc) {
@@ -508,14 +508,14 @@ static void StoreSideInfo(const VP8EncIterator* const it) {
   if (pic->extra_info != NULL) {
     uint8_t* const info = &pic->extra_info[it->x + it->y * enc->mb_w];
     switch (pic->extra_info_type) {
-      case 1: *info = mb->type; break;
-      case 2: *info = mb->segment; break;
-      case 3: *info = enc->dqm[mb->segment].quant; break;
+      case 1: *info = (uint8_t)mb->type; break;
+      case 2: *info = (uint8_t)mb->segment; break;
+      case 3: *info = (uint8_t)enc->dqm[mb->segment].quant; break;
       case 4: *info = (mb->type == 1) ? it->preds[0] : 0xff; break;
-      case 5: *info = mb->uv_mode; break;
+      case 5: *info = (uint8_t)mb->uv_mode; break;
       case 6: {
         const int b = (int)((it->luma_bits + it->uv_bits + 7) >> 3);
-        *info = (b > 255) ? 255 : b; break;
+        *info = (uint8_t)((b > 255) ? 255 : b); break;
       }
       case 7: *info = mb->alpha; break;
       default: *info = 0; break;

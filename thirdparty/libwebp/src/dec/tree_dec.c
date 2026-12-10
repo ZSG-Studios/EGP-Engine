@@ -304,13 +304,16 @@ static void ParseIntraMode(VP8BitReader* const br,
   // to decode more than 1 keyframe.
   if (dec->segment_hdr.update_map) {
     // Hardcoded tree parsing
-    block->segment = !VP8GetBit(br, dec->proba.segments[0], "segments")
-                   ?  VP8GetBit(br, dec->proba.segments[1], "segments")
-                   :  VP8GetBit(br, dec->proba.segments[2], "segments") + 2;
+    block->segment = (uint8_t)(
+        !VP8GetBit(br, dec->proba.segments[0], "segments")
+            ?  VP8GetBit(br, dec->proba.segments[1], "segments")
+            :  VP8GetBit(br, dec->proba.segments[2], "segments") + 2);
   } else {
     block->segment = 0;  // default for intra
   }
-  if (dec->use_skip_proba) block->skip = VP8GetBit(br, dec->skip_p, "skip");
+  if (dec->use_skip_proba) {
+    block->skip = (uint8_t)VP8GetBit(br, dec->skip_p, "skip");
+  }
 
   block->is_i4x4 = !VP8GetBit(br, 145, "block-size");
   if (!block->is_i4x4) {
@@ -319,7 +322,7 @@ static void ParseIntraMode(VP8BitReader* const br,
         VP8GetBit(br, 156, "pred-modes") ?
             (VP8GetBit(br, 128, "pred-modes") ? TM_PRED : H_PRED) :
             (VP8GetBit(br, 163, "pred-modes") ? V_PRED : DC_PRED);
-    block->imodes[0] = ymode;
+    block->imodes[0] = (uint8_t)ymode;
     memset(top, ymode, 4 * sizeof(*top));
     memset(left, ymode, 4 * sizeof(*left));
   } else {
@@ -352,11 +355,11 @@ static void ParseIntraMode(VP8BitReader* const br,
                                                                    : B_HU_PRED))
                         );
 #endif  // USE_GENERIC_TREE
-        top[x] = ymode;
+        top[x] = (uint8_t)ymode;
       }
       memcpy(modes, top, 4 * sizeof(*top));
       modes += 4;
-      left[y] = ymode;
+      left[y] = (uint8_t)ymode;
     }
   }
   // Hardcoded UVMode decision tree
@@ -530,7 +533,7 @@ void VP8ParseProba(VP8BitReader* const br, VP8Decoder* const dec) {
               VP8GetBit(br, CoeffsUpdateProba[t][b][c][p], "global-header") ?
                         VP8GetValue(br, 8, "global-header") :
                         CoeffsProba0[t][b][c][p];
-          proba->bands[t][b].probas[c][p] = v;
+          proba->bands[t][b].probas[c][p] = (uint8_t)v;
         }
       }
     }
@@ -540,6 +543,6 @@ void VP8ParseProba(VP8BitReader* const br, VP8Decoder* const dec) {
   }
   dec->use_skip_proba = VP8Get(br, "global-header");
   if (dec->use_skip_proba) {
-    dec->skip_p = VP8GetValue(br, 8, "global-header");
+    dec->skip_p = (uint8_t)VP8GetValue(br, 8, "global-header");
   }
 }

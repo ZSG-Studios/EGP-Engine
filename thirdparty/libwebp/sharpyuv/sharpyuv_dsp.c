@@ -24,7 +24,7 @@
 
 #if !WEBP_NEON_OMIT_C_CODE
 static uint16_t clip(int v, int max) {
-  return (v < 0) ? 0 : (v > max) ? max : (uint16_t)v;
+  return (uint16_t)((v < 0) ? 0 : (v > max) ? max : v);
 }
 
 static uint64_t SharpYuvUpdateY_C(const uint16_t* ref, const uint16_t* src,
@@ -46,7 +46,7 @@ static void SharpYuvUpdateRGB_C(const int16_t* ref, const int16_t* src,
   int i;
   for (i = 0; i < len; ++i) {
     const int diff_uv = ref[i] - src[i];
-    dst[i] += diff_uv;
+    dst[i] = (int16_t)(dst[i] + diff_uv);
   }
 }
 

@@ -181,19 +181,19 @@ static int ParseSegmentHeader(VP8BitReader* br,
       int s;
       hdr->absolute_delta = VP8Get(br, "global-header");
       for (s = 0; s < NUM_MB_SEGMENTS; ++s) {
-        hdr->quantizer[s] = VP8Get(br, "global-header") ?
-            VP8GetSignedValue(br, 7, "global-header") : 0;
+        hdr->quantizer[s] = (int8_t)(VP8Get(br, "global-header") ?
+            VP8GetSignedValue(br, 7, "global-header") : 0);
       }
       for (s = 0; s < NUM_MB_SEGMENTS; ++s) {
-        hdr->filter_strength[s] = VP8Get(br, "global-header") ?
-            VP8GetSignedValue(br, 6, "global-header") : 0;
+        hdr->filter_strength[s] = (int8_t)(VP8Get(br, "global-header") ?
+            VP8GetSignedValue(br, 6, "global-header") : 0);
       }
     }
     if (hdr->update_map) {
       int s;
       for (s = 0; s < MB_FEATURE_TREE_PROBS; ++s) {
-        proba->segments[s] = VP8Get(br, "global-header") ?
-            VP8GetValue(br, 8, "global-header") : 255u;
+        proba->segments[s] = (uint8_t)(VP8Get(br, "global-header") ?
+            VP8GetValue(br, 8, "global-header") : 255u);
       }
     }
   } else {
@@ -370,8 +370,8 @@ int VP8GetHeaders(VP8Decoder* const dec, VP8Io* const io) {
   buf_size -= frm_hdr->partition_length;
 
   if (frm_hdr->key_frame) {
-    pic_hdr->colorspace = VP8Get(br, "global-header");
-    pic_hdr->clamp_type = VP8Get(br, "global-header");
+    pic_hdr->colorspace = (uint8_t)VP8Get(br, "global-header");
+    pic_hdr->clamp_type = (uint8_t)VP8Get(br, "global-header");
   }
   if (!ParseSegmentHeader(br, &dec->segment_hdr, &dec->proba)) {
     return VP8SetError(dec, VP8_STATUS_BITSTREAM_ERROR,
@@ -473,7 +473,7 @@ static int GetCoeffsFast(VP8BitReader* const br,
         v = GetLargeValue(br, p);
         p = p_ctx[2];
       }
-      out[kZigzag[n]] = VP8GetSigned(br, v, "coeffs") * dq[n > 0];
+      out[kZigzag[n]] = (int16_t)(VP8GetSigned(br, v, "coeffs") * dq[n > 0]);
     }
   }
   return 16;
@@ -503,7 +503,7 @@ static int GetCoeffsAlt(VP8BitReader* const br,
         v = GetLargeValue(br, p);
         p = p_ctx[2];
       }
-      out[kZigzag[n]] = VP8GetSigned(br, v, "coeffs") * dq[n > 0];
+      out[kZigzag[n]] = (int16_t)(VP8GetSigned(br, v, "coeffs") * dq[n > 0]);
     }
   }
   return 16;
@@ -533,7 +533,7 @@ static int ParseResiduals(VP8Decoder* const dec,
   const VP8QuantMatrix* const q = &dec->dqm[block->segment];
   int16_t* dst = block->coeffs;
   VP8MB* const left_mb = dec->mb_info - 1;
-  uint8_t tnz, lnz;
+  uint32_t tnz, lnz;
   uint32_t non_zero_y = 0;
   uint32_t non_zero_uv = 0;
   int x, y, ch;
@@ -550,7 +550,7 @@ static int ParseResiduals(VP8Decoder* const dec,
       VP8TransformWHT(dc, dst);
     } else {        // only DC is non-zero -> inlined simplified transform
       int i;
-      const int dc0 = (dc[0] + 3) >> 3;
+      const int16_t dc0 = (int16_t)((dc[0] + 3) >> 3);
       for (i = 0; i < 16 * 16; i += 16) dst[i] = dc0;
     }
     first = 1;
@@ -602,8 +602,8 @@ static int ParseResiduals(VP8Decoder* const dec,
     out_t_nz |= (tnz << 4) << ch;
     out_l_nz |= (lnz & 0xf0) << ch;
   }
-  mb->nz = out_t_nz;
-  left_mb->nz = out_l_nz;
+  mb->nz = (uint8_t)out_t_nz;
+  left_mb->nz = (uint8_t)out_l_nz;
 
   block->non_zero_y = non_zero_y;
   block->non_zero_uv = non_zero_uv;
@@ -611,7 +611,7 @@ static int ParseResiduals(VP8Decoder* const dec,
   // We look at the mode-code of each block and check if some blocks have less
   // than three non-zero coeffs (code < 2). This is to avoid dithering flat and
   // empty blocks.
-  block->dither = (non_zero_uv & 0xaaaa) ? 0 : q->dither;
+  block->dither = (uint8_t)((non_zero_uv & 0xaaaa) ? 0 : q->dither);
 
   return !(non_zero_y | non_zero_uv);  // will be used for further optimization
 }

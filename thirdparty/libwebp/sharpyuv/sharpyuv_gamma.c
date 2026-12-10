@@ -112,7 +112,7 @@ static uint32_t ToLinearSrgb(uint16_t v, int bit_depth) {
 }
 
 static uint16_t FromLinearSrgb(uint32_t value, int bit_depth) {
-  return FixedPointInterpolation(
+  return (uint16_t)FixedPointInterpolation(
       value, kLinearToGammaTabS,
       (GAMMA_TO_LINEAR_BITS - LINEAR_TO_GAMMA_TAB_BITS),
       bit_depth - GAMMA_TO_LINEAR_BITS);
@@ -393,7 +393,7 @@ uint16_t SharpYuvLinearToGamma(uint32_t v, int bit_depth,
       linear = FromLinearSmpte240(v_float);
       break;
     case kSharpYuvTransferFunctionLinear:
-      return v;
+      return (uint16_t)v;
     case kSharpYuvTransferFunctionLog100:
       linear = FromLinearLog100(v_float);
       break;

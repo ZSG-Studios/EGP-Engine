@@ -140,9 +140,9 @@ static WebPEncodingError PutVP8FrameHeader(const WebPPicture* const pic,
   vp8_frm_hdr[5] = (VP8_SIGNATURE >>  0) & 0xff;
   // dimensions
   vp8_frm_hdr[6] = pic->width & 0xff;
-  vp8_frm_hdr[7] = pic->width >> 8;
+  vp8_frm_hdr[7] = (uint8_t)(pic->width >> 8);
   vp8_frm_hdr[8] = pic->height & 0xff;
-  vp8_frm_hdr[9] = pic->height >> 8;
+  vp8_frm_hdr[9] = (uint8_t)(pic->height >> 8);
 
   if (!pic->writer(vp8_frm_hdr, sizeof(vp8_frm_hdr), pic)) {
     return VP8_ENC_ERROR_BAD_WRITE;
