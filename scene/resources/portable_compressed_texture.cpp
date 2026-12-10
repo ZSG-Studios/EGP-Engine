@@ -66,8 +66,12 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 	DataFormat data_format = DataFormat(decode_uint16(data + 2));
 	format = Image::Format(decode_uint32(data + 4));
 	uint32_t mipmap_count = decode_uint32(data + 8);
-	size.width = static_cast<real_t>(decode_uint32(data + 12));
-	size.height = static_cast<real_t>(decode_uint32(data + 16));
+	const uint32_t image_width = decode_uint32(data + 12);
+	const uint32_t image_height = decode_uint32(data + 16);
+	// Image rejects larger sizes; within them the values are exact as int and real_t.
+	ERR_FAIL_COND(image_width > static_cast<uint32_t>(Image::MAX_WIDTH) || image_height > static_cast<uint32_t>(Image::MAX_HEIGHT));
+	size.width = static_cast<real_t>(image_width);
+	size.height = static_cast<real_t>(image_height);
 	mipmaps = mipmap_count > 1;
 
 	data += 20;
@@ -109,7 +113,7 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 				data_size -= mipsize;
 			}
 
-			image.instantiate(size.width, size.height, mipmaps, format, image_data);
+			image.instantiate(static_cast<int>(image_width), static_cast<int>(image_height), mipmaps, format, image_data);
 
 		} break;
 		case COMPRESSION_MODE_BASIS_UNIVERSAL: {
@@ -121,7 +125,7 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 		case COMPRESSION_MODE_ETC2:
 		case COMPRESSION_MODE_BPTC:
 		case COMPRESSION_MODE_ASTC: {
-			image.instantiate(size.width, size.height, mipmaps, format, p_data.slice(20));
+			image.instantiate(static_cast<int>(image_width), static_cast<int>(image_height), mipmaps, format, p_data.slice(20));
 		} break;
 	}
 	ERR_FAIL_COND(image.is_null());
