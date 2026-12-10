@@ -54,7 +54,7 @@ void Camera2D::_update_scroll() {
 
 		Transform2D xform;
 		if (is_physics_interpolated_and_enabled()) {
-			xform = _interpolation_data.xform_prev.interpolate_with(_interpolation_data.xform_curr, Engine::get_singleton()->get_physics_interpolation_fraction());
+			xform = _interpolation_data.xform_prev.interpolate_with(_interpolation_data.xform_curr, static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction()));
 			camera_screen_center = xform.affine_inverse().xform(0.5 * screen_size);
 		} else {
 			xform = get_camera_transform();
@@ -132,27 +132,27 @@ Transform2D Camera2D::get_camera_transform() {
 	if (!first) {
 		if (anchor_mode == ANCHOR_MODE_DRAG_CENTER) {
 			if (drag_horizontal_enabled && !is_part_of_edited_scene() && !drag_horizontal_offset_changed) {
-				camera_pos.x = MIN(camera_pos.x, (new_camera_pos.x + screen_size.x * 0.5 * zoom_scale.x * drag_margin[SIDE_LEFT]));
-				camera_pos.x = MAX(camera_pos.x, (new_camera_pos.x - screen_size.x * 0.5 * zoom_scale.x * drag_margin[SIDE_RIGHT]));
+				camera_pos.x = MIN(camera_pos.x, (new_camera_pos.x + screen_size.x * real_t(0.5) * zoom_scale.x * drag_margin[SIDE_LEFT]));
+				camera_pos.x = MAX(camera_pos.x, (new_camera_pos.x - screen_size.x * real_t(0.5) * zoom_scale.x * drag_margin[SIDE_RIGHT]));
 			} else {
 				if (drag_horizontal_offset < 0) {
-					camera_pos.x = new_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
+					camera_pos.x = new_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
 				} else {
-					camera_pos.x = new_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
+					camera_pos.x = new_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
 				}
 
 				drag_horizontal_offset_changed = false;
 			}
 
 			if (drag_vertical_enabled && !is_part_of_edited_scene() && !drag_vertical_offset_changed) {
-				camera_pos.y = MIN(camera_pos.y, (new_camera_pos.y + screen_size.y * 0.5 * zoom_scale.y * drag_margin[SIDE_TOP]));
-				camera_pos.y = MAX(camera_pos.y, (new_camera_pos.y - screen_size.y * 0.5 * zoom_scale.y * drag_margin[SIDE_BOTTOM]));
+				camera_pos.y = MIN(camera_pos.y, (new_camera_pos.y + screen_size.y * real_t(0.5) * zoom_scale.y * drag_margin[SIDE_TOP]));
+				camera_pos.y = MAX(camera_pos.y, (new_camera_pos.y - screen_size.y * real_t(0.5) * zoom_scale.y * drag_margin[SIDE_BOTTOM]));
 
 			} else {
 				if (drag_vertical_offset < 0) {
-					camera_pos.y = new_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
+					camera_pos.y = new_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
 				} else {
-					camera_pos.y = new_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_TOP] * drag_vertical_offset;
+					camera_pos.y = new_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_TOP] * drag_vertical_offset;
 				}
 
 				drag_vertical_offset_changed = false;
@@ -198,7 +198,7 @@ Transform2D Camera2D::get_camera_transform() {
 		// which will result in some haphazard results.
 		if (position_smoothing_enabled && !is_part_of_edited_scene()) {
 			bool physics_process = (process_callback == CAMERA2D_PROCESS_PHYSICS) || is_physics_interpolated_and_enabled();
-			real_t delta = physics_process ? get_physics_process_delta_time() : get_process_delta_time();
+			real_t delta = static_cast<real_t>(physics_process ? get_physics_process_delta_time() : get_process_delta_time());
 			real_t c = position_smoothing_speed * delta;
 			smoothed_camera_pos = ((camera_pos - smoothed_camera_pos) * c) + smoothed_camera_pos;
 			ret_camera_pos = smoothed_camera_pos;
@@ -216,7 +216,7 @@ Transform2D Camera2D::get_camera_transform() {
 
 	if (!ignore_rotation) {
 		if (rotation_smoothing_enabled && !is_part_of_edited_scene()) {
-			real_t step = rotation_smoothing_speed * (process_callback == CAMERA2D_PROCESS_PHYSICS ? get_physics_process_delta_time() : get_process_delta_time());
+			real_t step = rotation_smoothing_speed * static_cast<real_t>(process_callback == CAMERA2D_PROCESS_PHYSICS ? get_physics_process_delta_time() : get_process_delta_time());
 			camera_angle = Math::lerp_angle(camera_angle, get_global_rotation(), step);
 		} else {
 			camera_angle = get_global_rotation();
@@ -234,7 +234,7 @@ Transform2D Camera2D::get_camera_transform() {
 			screen_rect.position.x = (limit[SIDE_LEFT] + limit[SIDE_RIGHT] - (bottom_right_corner.x - screen_rect.position.x)) / 2;
 		} else if (screen_rect.position.x < limit[SIDE_LEFT]) {
 			// Only apply left limit.
-			screen_rect.position.x = limit[SIDE_LEFT];
+			screen_rect.position.x = static_cast<real_t>(limit[SIDE_LEFT]);
 		} else if (bottom_right_corner.x > limit[SIDE_RIGHT]) {
 			// Only apply right limit.
 			screen_rect.position.x = limit[SIDE_RIGHT] - (bottom_right_corner.x - screen_rect.position.x);
@@ -246,7 +246,7 @@ Transform2D Camera2D::get_camera_transform() {
 			screen_rect.position.y = (limit[SIDE_TOP] + limit[SIDE_BOTTOM] - (bottom_right_corner.y - screen_rect.position.y)) / 2;
 		} else if (screen_rect.position.y < limit[SIDE_TOP]) {
 			// Only apply the top limit.
-			screen_rect.position.y = limit[SIDE_TOP];
+			screen_rect.position.y = static_cast<real_t>(limit[SIDE_TOP]);
 		} else if (bottom_right_corner.y > limit[SIDE_BOTTOM]) {
 			// Only apply the bottom limit.
 			screen_rect.position.y = limit[SIDE_BOTTOM] - (bottom_right_corner.y - screen_rect.position.y);
@@ -393,7 +393,7 @@ void Camera2D::_notification(int p_what) {
 			}
 
 			if (screen_drawing_enabled) {
-				Color area_axis_color(1, 0.4, 1, 0.63);
+				Color area_axis_color(1, 0.4f, 1, 0.63f);
 				real_t area_axis_width = -1;
 				if (is_current()) {
 					area_axis_width = 3;
@@ -423,12 +423,12 @@ void Camera2D::_notification(int p_what) {
 				}
 
 				draw_set_transform_matrix(get_global_transform().affine_inverse());
-				draw_rect(get_limit_rect(), Color(1, 1, 0.25, 0.63), false, limit_drawing_width);
+				draw_rect(get_limit_rect(), Color(1, 1, 0.25f, 0.63f), false, limit_drawing_width);
 				draw_set_transform_matrix(Transform2D());
 			}
 
 			if (margin_drawing_enabled) {
-				Color margin_drawing_color(0.25, 1, 1, 0.63);
+				Color margin_drawing_color(0.25f, 1, 1, 0.63f);
 				real_t margin_drawing_width = -1;
 				if (is_current()) {
 					margin_drawing_width = 3;
@@ -683,14 +683,14 @@ void Camera2D::align() {
 	Point2 current_camera_pos = get_global_position();
 	if (anchor_mode == ANCHOR_MODE_DRAG_CENTER) {
 		if (drag_horizontal_offset < 0) {
-			camera_pos.x = current_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
+			camera_pos.x = current_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_RIGHT] * drag_horizontal_offset;
 		} else {
-			camera_pos.x = current_camera_pos.x + screen_size.x * 0.5 * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
+			camera_pos.x = current_camera_pos.x + screen_size.x * real_t(0.5) * drag_margin[SIDE_LEFT] * drag_horizontal_offset;
 		}
 		if (drag_vertical_offset < 0) {
-			camera_pos.y = current_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_TOP] * drag_vertical_offset;
+			camera_pos.y = current_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_TOP] * drag_vertical_offset;
 		} else {
-			camera_pos.y = current_camera_pos.y + screen_size.y * 0.5 * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
+			camera_pos.y = current_camera_pos.y + screen_size.y * real_t(0.5) * drag_margin[SIDE_BOTTOM] * drag_vertical_offset;
 		}
 	} else if (anchor_mode == ANCHOR_MODE_FIXED_TOP_LEFT) {
 		camera_pos = current_camera_pos;

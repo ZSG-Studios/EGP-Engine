@@ -333,26 +333,26 @@ bool Bone2D::_editor_get_bone_shape(Vector<Vector2> *p_shape, Vector<Vector2> *p
 		rel = Vector2(Math::cos(bone_angle), Math::sin(bone_angle)) * length * get_global_scale();
 	}
 
-	Vector2 relt = rel.rotated(Math::PI * 0.5).normalized() * bone_width;
+	Vector2 relt = rel.rotated(real_t(Math::PI) * real_t(0.5)).normalized() * bone_width;
 	Vector2 reln = rel.normalized();
 	Vector2 reltn = relt.normalized();
 
 	if (p_shape) {
 		p_shape->clear();
 		p_shape->push_back(Vector2(0, 0));
-		p_shape->push_back(rel * 0.2 + relt);
+		p_shape->push_back(rel * real_t(0.2) + relt);
 		p_shape->push_back(rel);
-		p_shape->push_back(rel * 0.2 - relt);
+		p_shape->push_back(rel * real_t(0.2) - relt);
 	}
 
 	if (p_outline_shape) {
 		p_outline_shape->clear();
 		p_outline_shape->push_back((-reln - reltn) * bone_outline_width);
 		p_outline_shape->push_back((-reln + reltn) * bone_outline_width);
-		p_outline_shape->push_back(rel * 0.2 + relt + reltn * bone_outline_width);
+		p_outline_shape->push_back(rel * real_t(0.2) + relt + reltn * bone_outline_width);
 		p_outline_shape->push_back(rel + (reln + reltn) * bone_outline_width);
 		p_outline_shape->push_back(rel + (reln - reltn) * bone_outline_width);
-		p_outline_shape->push_back(rel * 0.2 - relt - reltn * bone_outline_width);
+		p_outline_shape->push_back(rel * real_t(0.2) - relt - reltn * bone_outline_width);
 	}
 	return true;
 }
@@ -695,11 +695,11 @@ void Skeleton2D::_notification(int p_what) {
 		case NOTIFICATION_INTERNAL_PROCESS: {
 			if (is_physics_interpolated_and_enabled()) {
 				Transform2D res;
-				TransformInterpolator::interpolate_transform_2d(_interpolation_data.xform_prev, _interpolation_data.xform_curr, res, Engine::get_singleton()->get_physics_interpolation_fraction());
+				TransformInterpolator::interpolate_transform_2d(_interpolation_data.xform_prev, _interpolation_data.xform_curr, res, static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction()));
 				RS::get_singleton()->skeleton_set_base_transform_2d(skeleton, res);
 			}
 			if (modification_stack.is_valid()) {
-				execute_modifications(get_process_delta_time(), SkeletonModificationStack2D::EXECUTION_MODE::execution_mode_process);
+				execute_modifications(static_cast<real_t>(get_process_delta_time()), SkeletonModificationStack2D::EXECUTION_MODE::execution_mode_process);
 			}
 		} break;
 
@@ -709,7 +709,7 @@ void Skeleton2D::_notification(int p_what) {
 				_interpolation_data.xform_curr = get_global_transform();
 			}
 			if (modification_stack.is_valid()) {
-				execute_modifications(get_physics_process_delta_time(), SkeletonModificationStack2D::EXECUTION_MODE::execution_mode_physics_process);
+				execute_modifications(static_cast<real_t>(get_physics_process_delta_time()), SkeletonModificationStack2D::EXECUTION_MODE::execution_mode_physics_process);
 			}
 		} break;
 

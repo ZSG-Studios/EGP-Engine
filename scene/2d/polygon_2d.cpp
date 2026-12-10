@@ -73,7 +73,7 @@ bool Polygon2D::_edit_use_pivot() const {
 
 Rect2 Polygon2D::_edit_get_rect() const {
 	if (rect_cache_dirty) {
-		int l = polygon.size();
+		int64_t l = polygon.size();
 		const Vector2 *r = polygon.ptr();
 		item_rect = Rect2();
 		for (int i = 0; i < l; i++) {
@@ -151,7 +151,7 @@ void Polygon2D::_notification(int p_what) {
 			Vector<int> bones;
 			Vector<float> weights;
 
-			int len = polygon.size();
+			int len = static_cast<int>(polygon.size());
 			if ((invert || polygons.is_empty()) && internal_vertices > 0) {
 				//if no polygons are around, internal vertices must not be drawn, else let them be
 				len -= internal_vertices;
@@ -172,7 +172,7 @@ void Polygon2D::_notification(int p_what) {
 			if (invert) {
 				Rect2 bounds;
 				int highest_idx = -1;
-				real_t highest_y = -1e20;
+				real_t highest_y = real_t(-1e20);
 				real_t sum = 0.0;
 
 				for (int i = 0; i < len; i++) {
@@ -197,8 +197,8 @@ void Polygon2D::_notification(int p_what) {
 					Vector2(bounds.position + Vector2(bounds.size.x, 0)),
 					Vector2(bounds.position),
 					Vector2(bounds.position + Vector2(0, bounds.size.y)),
-					Vector2(points[highest_idx].x - CMP_EPSILON, points[highest_idx].y + invert_border),
-					Vector2(points[highest_idx].x - CMP_EPSILON, points[highest_idx].y),
+					Vector2(points[highest_idx].x - real_t(CMP_EPSILON), points[highest_idx].y + invert_border),
+					Vector2(points[highest_idx].x - real_t(CMP_EPSILON), points[highest_idx].y),
 				};
 
 				if (sum > 0) {
@@ -209,7 +209,7 @@ void Polygon2D::_notification(int p_what) {
 				}
 
 				points.resize(points.size() + 7);
-				for (int i = points.size() - 1; i >= highest_idx + 7; i--) {
+				for (int64_t i = points.size() - 1; i >= highest_idx + 7; i--) {
 					points.write[i] = points[i - 7];
 				}
 
@@ -217,7 +217,7 @@ void Polygon2D::_notification(int p_what) {
 					points.write[highest_idx + i + 1] = ep[i];
 				}
 
-				len = points.size();
+				len = static_cast<int>(points.size());
 			}
 
 			if (texture.is_valid()) {
@@ -328,7 +328,7 @@ void Polygon2D::_notification(int p_what) {
 				//draw individual polygons
 				for (int i = 0; i < polygons.size(); i++) {
 					Vector<int> src_indices = polygons[i];
-					int ic = src_indices.size();
+					int64_t ic = src_indices.size();
 					if (ic < 3) {
 						continue;
 					}
@@ -343,10 +343,10 @@ void Polygon2D::_notification(int p_what) {
 						tmp_points.write[j] = points[r[j]];
 					}
 					Vector<int> indices = Geometry2D::triangulate_polygon(tmp_points);
-					int ic2 = indices.size();
+					int64_t ic2 = indices.size();
 					const int *r2 = indices.ptr();
 
-					int bic = index_array.size();
+					int64_t bic = index_array.size();
 					index_array.resize(bic + ic2);
 					int *w2 = index_array.ptrw();
 
@@ -425,7 +425,7 @@ void Polygon2D::_notification(int p_what) {
 			}
 
 			last_len = len;
-			last_index_count = index_array.size();
+			last_index_count = static_cast<int>(index_array.size());
 			last_has_uv = has_uv;
 			last_has_color = has_color;
 			last_has_bones = has_bones;
@@ -570,7 +570,7 @@ void Polygon2D::add_bone(const NodePath &p_path, const Vector<float> &p_weights)
 }
 
 int Polygon2D::get_bone_count() const {
-	return bone_weights.size();
+	return static_cast<int>(bone_weights.size());
 }
 
 NodePath Polygon2D::get_bone_path(int p_index) const {

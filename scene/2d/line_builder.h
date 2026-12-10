@@ -43,7 +43,7 @@ public:
 	bool closed = false;
 	float width = 10.0;
 	Curve *curve = nullptr;
-	Color default_color = Color(0.4, 0.5, 1);
+	Color default_color = Color(0.4f, 0.5f, 1);
 	Gradient *gradient = nullptr;
 	Line2D::LineTextureMode texture_mode = Line2D::LineTextureMode::LINE_TEXTURE_NONE;
 	float sharp_limit = 2.f;

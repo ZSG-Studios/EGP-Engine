@@ -52,8 +52,8 @@ void Marker2D::_draw_cross() {
 	// This makes it possible to see in which direction the Marker3D node is rotated
 	// (which can be important depending on how it's used).
 	// Axis colors are taken from `axis_x_color` and `axis_y_color` (defined in `editor/themes/editor_theme_manager.cpp`).
-	const Color color_x = Color(0.96, 0.20, 0.32);
-	const Color color_y = Color(0.53, 0.84, 0.01);
+	const Color color_x = Color(0.96f, 0.20f, 0.32f);
+	const Color color_y = Color(0.53f, 0.84f, 0.01f);
 	PackedColorArray colors = {
 		color_x,
 		color_x.darkened(0.5),

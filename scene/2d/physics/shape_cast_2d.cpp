@@ -39,6 +39,8 @@
 #include "servers/physics_2d/direct_states/physics_direct_space_state_2d.h"
 #include "servers/physics_2d/physics_server_2d.h"
 
+#include <climits>
+
 void ShapeCast2D::set_target_position(const Vector2 &p_point) {
 	target_position = p_point;
 	if (is_inside_tree() && (Engine::get_singleton()->is_editor_hint() || PhysicsServer2D::get_singleton()->debug_is_enabled())) {
@@ -93,7 +95,7 @@ bool ShapeCast2D::get_collision_mask_value(int p_layer_number) const {
 }
 
 int ShapeCast2D::get_collision_count() const {
-	return result.size();
+	return static_cast<int>(result.size());
 }
 
 bool ShapeCast2D::is_colliding() const {
@@ -231,7 +233,7 @@ void ShapeCast2D::_notification(int p_what) {
 			if (shape.is_null()) {
 				break;
 			}
-			Color draw_col = collided ? Color(1.0, 0.01, 0) : get_tree()->get_debug_collisions_color();
+			Color draw_col = collided ? Color(1.0f, 0.01f, 0) : get_tree()->get_debug_collisions_color();
 			if (!enabled) {
 				float g = draw_col.get_v();
 				draw_col.r = g;
@@ -239,7 +241,9 @@ void ShapeCast2D::_notification(int p_what) {
 				draw_col.b = g;
 			}
 			// Draw continuous chain of shapes along the cast.
-			const int steps = MAX(2, target_position.length() / shape->get_rect().get_size().length() * 4);
+			const real_t steps_real = MAX(real_t(2), target_position.length() / shape->get_rect().get_size().length() * 4);
+			// A zero-sized shape gives inf or NaN here, which has no int value.
+			const int steps = steps_real < real_t(INT_MAX) ? static_cast<int>(steps_real) : 2;
 			for (int i = 0; i <= steps; ++i) {
 				Vector2 t = (real_t(i) / steps) * target_position;
 				draw_set_transform(t, 0.0, Size2(1, 1));
@@ -250,7 +254,7 @@ void ShapeCast2D::_notification(int p_what) {
 			// Draw an arrow indicating where the ShapeCast is pointing to.
 			if (target_position != Vector2()) {
 				const real_t max_arrow_size = 6;
-				const real_t line_width = 1.4;
+				const real_t line_width = real_t(1.4);
 				bool no_line = target_position.length() < line_width;
 				real_t arrow_size = CLAMP(target_position.length() * 2 / 3, line_width, max_arrow_size);
 
@@ -266,8 +270,8 @@ void ShapeCast2D::_notification(int p_what) {
 
 				Vector<Vector2> pts = {
 					xf.xform(Vector2(arrow_size, 0)),
-					xf.xform(Vector2(0, 0.5 * arrow_size)),
-					xf.xform(Vector2(0, -0.5 * arrow_size))
+					xf.xform(Vector2(0, real_t(0.5) * arrow_size)),
+					xf.xform(Vector2(0, real_t(-0.5) * arrow_size))
 				};
 
 				Vector<Color> cols = { draw_col, draw_col, draw_col };
@@ -319,7 +323,7 @@ void ShapeCast2D::_update_shapecast_state() {
 		if (collision_unsafe_fraction < 1.0) {
 			// Move shape transform to the point of impact,
 			// so we can collect contact info at that point.
-			gt.set_origin(gt.get_origin() + params.motion * (collision_unsafe_fraction + CMP_EPSILON));
+			gt.set_origin(gt.get_origin() + params.motion * (collision_unsafe_fraction + real_t(CMP_EPSILON)));
 			params.transform = gt;
 		}
 	}

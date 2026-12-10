@@ -55,7 +55,7 @@ private:
 
 	Vector<AudioFrame> volume_vector;
 
-	uint64_t last_mix_count = -1;
+	uint64_t last_mix_count = UINT64_MAX;
 	bool force_update_panning = false;
 
 	AuSE::PlaybackType playback_type = AuSE::PlaybackType::PLAYBACK_TYPE_DEFAULT;

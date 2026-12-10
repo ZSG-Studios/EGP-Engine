@@ -76,7 +76,7 @@ protected:
 	int limit[4] = { -10000000, -10000000, 10000000, 10000000 }; // Left, top, right, bottom.
 	bool limit_smoothing_enabled = false;
 
-	real_t drag_margin[4] = { 0.2, 0.2, 0.2, 0.2 };
+	real_t drag_margin[4] = { real_t(0.2), real_t(0.2), real_t(0.2), real_t(0.2) };
 	bool drag_horizontal_enabled = false;
 	bool drag_vertical_enabled = false;
 	real_t drag_horizontal_offset = 0.0;
@@ -107,7 +107,7 @@ protected:
 	struct InterpolationData {
 		Transform2D xform_curr;
 		Transform2D xform_prev;
-		uint32_t last_update_physics_tick = UINT32_MAX; // Ensure tick 0 is detected as a change.
+		uint64_t last_update_physics_tick = UINT64_MAX; // Ensure tick 0 is detected as a change.
 
 		// Camera2D can only call get_camera_transform() without flagging warnings after setting up viewports
 		// during NOTIFICATION_ENTER_TREE, so we reject resets outside this lifetime.

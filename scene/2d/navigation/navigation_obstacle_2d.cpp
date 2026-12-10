@@ -256,7 +256,7 @@ void NavigationObstacle2D::set_radius(real_t p_radius) {
 
 	radius = p_radius;
 
-	const Vector2 safe_scale = (is_inside_tree() ? get_global_scale() : get_scale()).abs().maxf(0.001);
+	const Vector2 safe_scale = (is_inside_tree() ? get_global_scale() : get_scale()).abs().maxf(real_t(0.001));
 	NavigationServer2D::get_singleton()->obstacle_set_radius(obstacle, safe_scale[safe_scale.max_axis_index()] * radius);
 #ifdef DEBUG_ENABLED
 	queue_redraw();
@@ -369,7 +369,7 @@ void NavigationObstacle2D::navmesh_parse_source_geometry(const Ref<NavigationPol
 		return;
 	}
 
-	const Vector2 safe_scale = obstacle->get_global_scale().abs().maxf(0.001);
+	const Vector2 safe_scale = obstacle->get_global_scale().abs().maxf(real_t(0.001));
 	const float obstacle_radius = obstacle->get_radius();
 
 	if (obstacle_radius > 0.0) {
@@ -387,7 +387,7 @@ void NavigationObstacle2D::navmesh_parse_source_geometry(const Ref<NavigationPol
 
 		obstruction_circle_vertices.resize(circle_points);
 		Vector2 *circle_vertices_ptrw = obstruction_circle_vertices.ptrw();
-		const real_t circle_point_step = Math::TAU / circle_points;
+		const real_t circle_point_step = real_t(Math::TAU) / circle_points;
 
 		for (int i = 0; i < circle_points; i++) {
 			const float angle = i * circle_point_step;
@@ -433,7 +433,7 @@ void NavigationObstacle2D::_update_position(const Vector2 p_position) {
 void NavigationObstacle2D::_update_transform() {
 	_update_position(get_global_position());
 	// Prevent non-positive or non-uniform scaling of dynamic obstacle radius.
-	const Vector2 safe_scale = get_global_scale().abs().maxf(0.001);
+	const Vector2 safe_scale = get_global_scale().abs().maxf(real_t(0.001));
 	const float scaling_max_value = safe_scale[safe_scale.max_axis_index()];
 	NavigationServer2D::get_singleton()->obstacle_set_radius(obstacle, scaling_max_value * radius);
 	NavigationServer2D::get_singleton()->obstacle_set_vertices(obstacle, get_global_transform().translated(-get_global_position()).xform(vertices));
@@ -447,7 +447,7 @@ void NavigationObstacle2D::_update_fake_agent_radius_debug() {
 	if (radius > 0.0 && NavigationServer2D::get_singleton()->get_debug_navigation_avoidance_enable_obstacles_radius()) {
 		Color debug_radius_color = NavigationServer2D::get_singleton()->get_debug_navigation_avoidance_obstacles_radius_color();
 		// Prevent non-positive scaling.
-		const Vector2 safe_scale = get_global_scale().abs().maxf(0.001);
+		const Vector2 safe_scale = get_global_scale().abs().maxf(real_t(0.001));
 		// Agent radius is a scalar value and does not support non-uniform scaling, choose the largest axis.
 		const float scaling_max_value = safe_scale[safe_scale.max_axis_index()];
 		RS::get_singleton()->canvas_item_add_circle(debug_canvas_item, get_global_position(), scaling_max_value * radius, debug_radius_color);
@@ -469,7 +469,7 @@ void NavigationObstacle2D::_update_static_obstacle_debug() {
 
 	rs->mesh_clear(debug_mesh_rid);
 
-	const int vertex_count = vertices.size();
+	const int64_t vertex_count = vertices.size();
 
 	Vector<Vector2> edge_vertex_array;
 	edge_vertex_array.resize(vertex_count * 4);

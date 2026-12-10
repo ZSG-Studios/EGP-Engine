@@ -140,7 +140,7 @@ bool CPUParticles2D::is_emitting() const {
 }
 
 int CPUParticles2D::get_amount() const {
-	return particles.size();
+	return static_cast<int>(particles.size());
 }
 
 double CPUParticles2D::get_lifetime() const {
@@ -323,7 +323,7 @@ void CPUParticles2D::restart(bool p_keep_seed) {
 	emitting = false;
 
 	{
-		int pc = particles.size();
+		int64_t pc = particles.size();
 		Particle *w = particles.ptrw();
 
 		for (int i = 0; i < pc; i++) {
@@ -703,7 +703,7 @@ static real_t rand_from_seed(uint32_t &seed) {
 		s += 2147483647;
 	}
 	seed = uint32_t(s);
-	return (seed % uint32_t(65536)) / 65535.0;
+	return static_cast<real_t>(seed % uint32_t(65536)) / real_t(65535.0);
 }
 
 void CPUParticles2D::_update_internal() {
@@ -729,23 +729,23 @@ void CPUParticles2D::_update_internal() {
 
 	_set_do_redraw(true);
 	{
-		float todo = time == 0 ? pre_process_time : 0;
+		float todo = time == 0 ? static_cast<float>(pre_process_time) : 0.0f;
 		todo = todo > _request_process_time ? todo : _request_process_time;
 		todo = todo > _request_process_time_residual ? todo : _request_process_time_residual;
 
 		if (todo > 0.0) {
 			real_t frame_time;
 			if (fixed_fps > 0) {
-				frame_time = 1.0 / fixed_fps;
+				frame_time = real_t(1.0) / fixed_fps;
 			} else {
-				frame_time = 1.0 / 30.0;
+				frame_time = real_t(1.0) / real_t(30.0);
 			}
 
-			float tmp_scale = speed_scale;
+			float tmp_scale = static_cast<float>(speed_scale);
 			// We need this otherwise the speed scale of the particle system influences the `todo`.
 			speed_scale = 1.0;
 			if (time == 0) {
-				todo = pre_process_time;
+				todo = static_cast<float>(pre_process_time);
 				while (todo > 0.0) {
 					_particles_process(frame_time > todo ? todo : frame_time);
 					todo -= frame_time;
@@ -805,7 +805,7 @@ void CPUParticles2D::_update_internal() {
 void CPUParticles2D::_particles_process(double p_delta) {
 	p_delta *= speed_scale;
 
-	int pcount = particles.size();
+	int64_t pcount = particles.size();
 	Particle *w = particles.ptrw();
 
 	Particle *parray = w;
@@ -827,7 +827,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 		if (!_interpolation_data.interpolated_follow) {
 			emission_xform = get_global_transform();
 		} else {
-			TransformInterpolator::interpolate_transform_2d(_interpolation_data.global_xform_prev, _interpolation_data.global_xform_curr, emission_xform, Engine::get_singleton()->get_physics_interpolation_fraction());
+			TransformInterpolator::interpolate_transform_2d(_interpolation_data.global_xform_prev, _interpolation_data.global_xform_curr, emission_xform, static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction()));
 		}
 		velocity_xform = emission_xform;
 		velocity_xform[2] = Vector2();
@@ -932,7 +932,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 				p.start_color_rand = Color(1, 1, 1, 1);
 			}
 
-			real_t angle1_rad = direction.angle() + Math::deg_to_rad((rng->randf() * 2.0 - 1.0) * spread);
+			real_t angle1_rad = direction.angle() + Math::deg_to_rad((rng->randf() * real_t(2.0) - real_t(1.0)) * spread);
 			Vector2 rot = Vector2(Math::cos(angle1_rad), Math::sin(angle1_rad));
 			p.velocity = rot * Math::lerp(parameters_min[PARAM_INITIAL_LINEAR_VELOCITY], parameters_max[PARAM_INITIAL_LINEAR_VELOCITY], rng->randf());
 
@@ -942,7 +942,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			p.custom[0] = 0.0; // unused
 			p.custom[1] = 0.0; // phase [0..1]
 			p.custom[2] = tex_anim_offset * Math::lerp(parameters_min[PARAM_ANIM_OFFSET], parameters_max[PARAM_ANIM_OFFSET], p.anim_offset_rand);
-			p.custom[3] = (1.0 - rng->randf() * lifetime_randomness);
+			p.custom[3] = static_cast<real_t>(1.0 - rng->randf() * lifetime_randomness);
 			p.transform = Transform2D();
 			p.time = 0;
 			p.lifetime = lifetime * p.custom[3];
@@ -953,26 +953,26 @@ void CPUParticles2D::_particles_process(double p_delta) {
 					//do none
 				} break;
 				case EMISSION_SHAPE_SPHERE: {
-					real_t t = Math::TAU * rng->randf();
+					real_t t = real_t(Math::TAU) * rng->randf();
 					real_t radius = emission_sphere_radius * rng->randf();
 					p.transform[2] = Vector2(Math::cos(t), Math::sin(t)) * radius;
 				} break;
 				case EMISSION_SHAPE_SPHERE_SURFACE: {
-					real_t s = rng->randf(), t = Math::TAU * rng->randf();
-					real_t radius = emission_sphere_radius * Math::sqrt(1.0 - s * s);
+					real_t s = rng->randf(), t = real_t(Math::TAU) * rng->randf();
+					real_t radius = emission_sphere_radius * Math::sqrt(real_t(1.0) - s * s);
 					p.transform[2] = Vector2(Math::cos(t), Math::sin(t)) * radius;
 				} break;
 				case EMISSION_SHAPE_RECTANGLE: {
-					p.transform[2] = Vector2(rng->randf() * 2.0 - 1.0, rng->randf() * 2.0 - 1.0) * emission_rect_extents;
+					p.transform[2] = Vector2(rng->randf() * real_t(2.0) - real_t(1.0), rng->randf() * real_t(2.0) - real_t(1.0)) * emission_rect_extents;
 				} break;
 				case EMISSION_SHAPE_POINTS:
 				case EMISSION_SHAPE_DIRECTED_POINTS: {
-					int pc = emission_points.size();
+					int64_t pc = emission_points.size();
 					if (pc == 0) {
 						break;
 					}
 
-					int random_idx = Math::rand() % pc;
+					int64_t random_idx = Math::rand() % pc;
 
 					p.transform[2] = emission_points.get(random_idx);
 
@@ -989,7 +989,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 					}
 				} break;
 				case EMISSION_SHAPE_RING: {
-					real_t t = Math::TAU * Math::randf();
+					real_t t = real_t(Math::TAU) * Math::randf();
 					real_t outer_sq = emission_ring_radius * emission_ring_radius;
 					real_t inner_sq = emission_ring_inner_radius * emission_ring_inner_radius;
 					real_t radius = Math::sqrt(Math::randf() * (outer_sq - inner_sq) + inner_sq);
@@ -1013,8 +1013,8 @@ void CPUParticles2D::_particles_process(double p_delta) {
 		} else {
 			uint32_t _seed = p.seed;
 			p.time += local_delta;
-			p.custom[1] = p.time / lifetime;
-			tv = p.time / p.lifetime;
+			p.custom[1] = static_cast<real_t>(p.time / lifetime);
+			tv = static_cast<float>(p.time / p.lifetime);
 
 			real_t tex_linear_velocity = 1.0;
 			if (curve_parameters[PARAM_INITIAL_LINEAR_VELOCITY].is_valid()) {
@@ -1078,11 +1078,11 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			Vector2 yx = Vector2(diff.y, diff.x);
 			force += yx.length() > 0.0f ? (yx * Vector2(-1.0f, 1.0f)).normalized() * (tex_tangential_accel * Math::lerp(parameters_min[PARAM_TANGENTIAL_ACCEL], parameters_max[PARAM_TANGENTIAL_ACCEL], rand_from_seed(_seed))) : Vector2();
 			//apply attractor forces
-			p.velocity += force * local_delta;
+			p.velocity += force * static_cast<real_t>(local_delta);
 			//orbit velocity
 			real_t orbit_amount = tex_orbit_velocity * Math::lerp(parameters_min[PARAM_ORBIT_VELOCITY], parameters_max[PARAM_ORBIT_VELOCITY], rand_from_seed(_seed));
 			if (orbit_amount != 0.0) {
-				real_t ang = orbit_amount * local_delta * Math::TAU;
+				real_t ang = orbit_amount * static_cast<real_t>(local_delta) * real_t(Math::TAU);
 				// Not sure why the ParticleProcessMaterial code uses a clockwise rotation matrix,
 				// but we use -ang here to reproduce its behavior.
 				Transform2D rot = Transform2D(-ang, Vector2());
@@ -1096,7 +1096,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			if (parameters_max[PARAM_DAMPING] + tex_damping > 0.0) {
 				real_t v = p.velocity.length();
 				real_t damp = tex_damping * Math::lerp(parameters_min[PARAM_DAMPING], parameters_max[PARAM_DAMPING], rand_from_seed(_seed));
-				v -= damp * local_delta;
+				v -= damp * static_cast<real_t>(local_delta);
 				if (v < 0.0) {
 					p.velocity = Vector2();
 				} else {
@@ -1104,7 +1104,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 				}
 			}
 			real_t base_angle = (tex_angle)*Math::lerp(parameters_min[PARAM_ANGLE], parameters_max[PARAM_ANGLE], p.angle_rand);
-			base_angle += p.custom[1] * lifetime * tex_angular_velocity * Math::lerp(parameters_min[PARAM_ANGULAR_VELOCITY], parameters_max[PARAM_ANGULAR_VELOCITY], rand_from_seed(_seed));
+			base_angle += p.custom[1] * static_cast<real_t>(lifetime) * tex_angular_velocity * Math::lerp(parameters_min[PARAM_ANGULAR_VELOCITY], parameters_max[PARAM_ANGULAR_VELOCITY], rand_from_seed(_seed));
 			p.rotation = Math::deg_to_rad(base_angle); //angle
 			p.custom[2] = tex_anim_offset * Math::lerp(parameters_min[PARAM_ANIM_OFFSET], parameters_max[PARAM_ANIM_OFFSET], p.anim_offset_rand) + tv * tex_anim_speed * Math::lerp(parameters_min[PARAM_ANIM_SPEED], parameters_max[PARAM_ANIM_SPEED], rand_from_seed(_seed));
 		}
@@ -1136,15 +1136,15 @@ void CPUParticles2D::_particles_process(double p_delta) {
 			tex_hue_variation = curve_parameters[PARAM_HUE_VARIATION]->sample(tv);
 		}
 
-		real_t hue_rot_angle = (tex_hue_variation)*Math::TAU * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand);
+		real_t hue_rot_angle = (tex_hue_variation)*real_t(Math::TAU) * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand);
 		real_t hue_rot_c = Math::cos(hue_rot_angle);
 		real_t hue_rot_s = Math::sin(hue_rot_angle);
 
 		Basis hue_rot_mat;
 		{
-			Basis mat1(0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114);
-			Basis mat2(0.701, -0.587, -0.114, -0.299, 0.413, -0.114, -0.300, -0.588, 0.886);
-			Basis mat3(0.168, 0.330, -0.497, -0.328, 0.035, 0.292, 1.250, -1.050, -0.203);
+			Basis mat1(real_t(0.299), real_t(0.587), real_t(0.114), real_t(0.299), real_t(0.587), real_t(0.114), real_t(0.299), real_t(0.587), real_t(0.114));
+			Basis mat2(real_t(0.701), real_t(-0.587), real_t(-0.114), real_t(-0.299), real_t(0.413), real_t(-0.114), real_t(-0.300), real_t(-0.588), real_t(0.886));
+			Basis mat3(real_t(0.168), real_t(0.330), real_t(-0.497), real_t(-0.328), real_t(0.035), real_t(0.292), real_t(1.250), real_t(-1.050), real_t(-0.203));
 
 			for (int j = 0; j < 3; j++) {
 				hue_rot_mat[j] = mat1[j] + mat2[j] * hue_rot_c + mat3[j] * hue_rot_s;
@@ -1179,15 +1179,15 @@ void CPUParticles2D::_particles_process(double p_delta) {
 		//scale by scale
 		Vector2 base_scale = tex_scale * Math::lerp(parameters_min[PARAM_SCALE], parameters_max[PARAM_SCALE], p.scale_rand);
 		if (base_scale.x < 0.00001) {
-			base_scale.x = 0.00001;
+			base_scale.x = real_t(0.00001);
 		}
 		if (base_scale.y < 0.00001) {
-			base_scale.y = 0.00001;
+			base_scale.y = real_t(0.00001);
 		}
 		p.transform.columns[0] *= base_scale.x;
 		p.transform.columns[1] *= base_scale.y;
 
-		p.transform[2] += p.velocity * local_delta;
+		p.transform[2] += p.velocity * static_cast<real_t>(local_delta);
 
 		should_be_active = true;
 	}
@@ -1200,7 +1200,7 @@ void CPUParticles2D::_particles_process(double p_delta) {
 void CPUParticles2D::_update_particle_data_buffer() {
 	MutexLock lock(update_mutex);
 
-	int pc = particles.size();
+	int64_t pc = particles.size();
 
 	int *ow;
 	int *order = nullptr;
@@ -1375,7 +1375,7 @@ void CPUParticles2D::_notification(int p_what) {
 
 #ifdef TOOLS_ENABLED
 void CPUParticles2D::_draw_emission_gizmo() {
-	Color emission_ring_color = Color(0.8, 0.7, 0.4, 0.4);
+	Color emission_ring_color = Color(0.8f, 0.7f, 0.4f, 0.4f);
 	Transform2D gizmo_transform;
 	if (!local_coords) {
 		gizmo_transform = get_global_transform();

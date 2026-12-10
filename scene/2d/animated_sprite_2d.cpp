@@ -242,7 +242,7 @@ void AnimatedSprite2D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN((1.0 - frame_progress) / abs_speed, remaining);
-					frame_progress += to_process * abs_speed;
+					frame_progress += static_cast<real_t>(to_process * abs_speed);
 					remaining -= to_process;
 				} else {
 					// Backwards.
@@ -273,7 +273,7 @@ void AnimatedSprite2D::_notification(int p_what) {
 						emit_signal(SceneStringName(frame_changed));
 					}
 					double to_process = MIN(frame_progress / abs_speed, remaining);
-					frame_progress -= to_process * abs_speed;
+					frame_progress -= static_cast<real_t>(to_process * abs_speed);
 					remaining -= to_process;
 				}
 
@@ -359,7 +359,7 @@ Ref<SpriteFrames> AnimatedSprite2D::get_sprite_frames() const {
 }
 
 void AnimatedSprite2D::set_frame(int p_frame) {
-	set_frame_and_progress(p_frame, std::signbit(get_playing_speed()) ? 1.0 : 0.0);
+	set_frame_and_progress(p_frame, std::signbit(get_playing_speed()) ? real_t(1.0) : real_t(0.0));
 }
 
 int AnimatedSprite2D::get_frame() const {
@@ -565,7 +565,7 @@ double AnimatedSprite2D::_get_frame_duration() {
 }
 
 void AnimatedSprite2D::_calc_frame_speed_scale() {
-	frame_speed_scale = 1.0 / _get_frame_duration();
+	frame_speed_scale = static_cast<real_t>(1.0 / _get_frame_duration());
 }
 
 void AnimatedSprite2D::set_animation(const StringName &p_name) {

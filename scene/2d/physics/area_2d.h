@@ -56,7 +56,7 @@ private:
 
 	SpaceOverride linear_damp_space_override = SPACE_OVERRIDE_DISABLED;
 	SpaceOverride angular_damp_space_override = SPACE_OVERRIDE_DISABLED;
-	real_t linear_damp = 0.1;
+	real_t linear_damp = real_t(0.1);
 	real_t angular_damp = 1.0;
 
 	int priority = 0;

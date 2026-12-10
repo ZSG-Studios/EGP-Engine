@@ -49,7 +49,7 @@ Rect2 Path2D::_edit_get_rect() const {
 
 	for (int i = 0; i < curve->get_point_count(); i++) {
 		for (int j = 0; j <= 8; j++) {
-			real_t frac = j / 8.0;
+			real_t frac = j / real_t(8.0);
 			Vector2 p = curve->sample(i, frac);
 			aabb.expand_to(p);
 		}
@@ -71,7 +71,7 @@ bool Path2D::_edit_is_selected_on_click(const Point2 &p_point, double p_toleranc
 		Vector2 segment_a = curve->get_point_position(i);
 
 		for (int j = 1; j <= 8; j++) {
-			real_t frac = j / 8.0;
+			real_t frac = j / real_t(8.0);
 			const Vector2 segment_b = curve->sample(i, frac);
 
 			Vector2 p = Geometry2D::get_closest_point_to_segment(p_point, segment_a, segment_b);

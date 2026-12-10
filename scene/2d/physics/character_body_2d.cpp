@@ -82,7 +82,7 @@ bool CharacterBody2D::move_and_slide() {
 	on_wall = false;
 
 	if (!current_platform_velocity.is_zero_approx()) {
-		PS2DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * delta, margin);
+		PS2DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * static_cast<real_t>(delta), margin);
 		parameters.recovery_as_collision = true; // Also report collisions generated only from recovery.
 		parameters.exclude_bodies.insert(platform_rid);
 		if (platform_object_id.is_valid()) {
@@ -103,7 +103,7 @@ bool CharacterBody2D::move_and_slide() {
 	}
 
 	// Compute real velocity.
-	real_velocity = get_position_delta() / delta;
+	real_velocity = get_position_delta() / static_cast<real_t>(delta);
 
 	if (platform_on_leave != PLATFORM_ON_LEAVE_DO_NOTHING) {
 		// Add last platform velocity when just left a moving platform.
@@ -119,7 +119,7 @@ bool CharacterBody2D::move_and_slide() {
 }
 
 void CharacterBody2D::_move_and_slide_grounded(double p_delta, bool p_was_on_floor) {
-	Vector2 motion = velocity * p_delta;
+	Vector2 motion = velocity * static_cast<real_t>(p_delta);
 	Vector2 motion_slide_up = motion.slide(up_direction);
 
 	Vector2 prev_floor_normal = floor_normal;
@@ -289,7 +289,7 @@ void CharacterBody2D::_move_and_slide_grounded(double p_delta, bool p_was_on_flo
 }
 
 void CharacterBody2D::_move_and_slide_floating(double p_delta) {
-	Vector2 motion = velocity * p_delta;
+	Vector2 motion = velocity * static_cast<real_t>(p_delta);
 
 	platform_rid = RID();
 	platform_object_id = ObjectID();
@@ -508,7 +508,7 @@ const Vector2 &CharacterBody2D::get_platform_velocity() const {
 }
 
 int CharacterBody2D::get_slide_collision_count() const {
-	return motion_results.size();
+	return static_cast<int>(motion_results.size());
 }
 
 PS2DT::MotionResult CharacterBody2D::get_slide_collision(int p_bounce) const {
@@ -536,7 +536,7 @@ Ref<KinematicCollision2D> CharacterBody2D::_get_last_slide_collision() {
 	if (motion_results.is_empty()) {
 		return Ref<KinematicCollision2D>();
 	}
-	return _get_slide_collision(motion_results.size() - 1);
+	return _get_slide_collision(static_cast<int>(motion_results.size() - 1));
 }
 
 void CharacterBody2D::set_safe_margin(real_t p_margin) {

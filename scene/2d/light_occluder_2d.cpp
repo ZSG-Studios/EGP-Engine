@@ -74,7 +74,7 @@ bool OccluderPolygon2D::_edit_is_selected_on_click(const Point2 &p_point, double
 	if (closed) {
 		return Geometry2D::is_point_in_polygon(p_point, Variant(polygon));
 	} else {
-		const real_t d = LINE_GRAB_WIDTH / 2 + p_tolerance;
+		const real_t d = static_cast<real_t>(LINE_GRAB_WIDTH / 2 + p_tolerance);
 		const Vector2 *points = polygon.ptr();
 		for (int i = 0; i < polygon.size() - 1; i++) {
 			Vector2 p = Geometry2D::get_closest_point_to_segment(p_point, points[i], points[i + 1]);
@@ -190,13 +190,13 @@ void LightOccluder2D::_notification(int p_what) {
 					if (poly.size()) {
 						if (occluder_polygon->is_closed()) {
 							Vector<Color> color;
-							color.push_back(Color(0, 0, 0, 0.6));
+							color.push_back(Color(0, 0, 0, 0.6f));
 							draw_polygon(Variant(poly), color);
 						} else {
-							int ps = poly.size();
+							int64_t ps = poly.size();
 							const Vector2 *r = poly.ptr();
 							for (int i = 0; i < ps - 1; i++) {
-								draw_line(r[i], r[i + 1], Color(0, 0, 0, 0.6), 3);
+								draw_line(r[i], r[i + 1], Color(0, 0, 0, 0.6f), 3);
 							}
 						}
 					}

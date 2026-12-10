@@ -101,11 +101,11 @@ void Sprite2D::_get_rects(Rect2 &r_src_rect, Rect2 &r_dst_rect, bool &r_filter_c
 		base_rect = region_rect;
 	} else {
 		r_filter_clip_enabled = false;
-		base_rect = Rect2(0, 0, texture->get_width(), texture->get_height());
+		base_rect = Rect2(0, 0, static_cast<real_t>(texture->get_width()), static_cast<real_t>(texture->get_height()));
 	}
 
-	Size2 frame_size = base_rect.size / Size2(hframes, vframes);
-	Point2 frame_offset = Point2(frame % hframes, frame / hframes);
+	Size2 frame_size = base_rect.size / Size2(static_cast<real_t>(hframes), static_cast<real_t>(vframes));
+	Point2 frame_offset = Point2(static_cast<real_t>(frame % hframes), static_cast<real_t>(frame / hframes));
 	frame_offset *= frame_size;
 
 	r_src_rect.size = frame_size;
@@ -450,7 +450,7 @@ Rect2 Sprite2D::get_rect() const {
 		s = texture->get_size();
 	}
 
-	s = s / Point2(hframes, vframes);
+	s = s / Point2(static_cast<real_t>(hframes), static_cast<real_t>(vframes));
 
 	Point2 ofs = _get_rect_offset(s);
 

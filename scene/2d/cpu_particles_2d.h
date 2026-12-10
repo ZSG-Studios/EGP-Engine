@@ -172,7 +172,7 @@ private:
 	Vector<Vector2> emission_points;
 	Vector<Vector2> emission_normals;
 	Vector<Color> emission_colors;
-	real_t emission_ring_inner_radius = 0.8;
+	real_t emission_ring_inner_radius = real_t(0.8);
 	real_t emission_ring_radius = 1.0;
 
 	Ref<Curve> scale_curve_x;

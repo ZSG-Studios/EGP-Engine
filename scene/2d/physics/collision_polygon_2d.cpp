@@ -45,7 +45,7 @@ void CollisionPolygon2D::_build_polygon() {
 	collision_object->shape_owner_clear_shapes(owner_id);
 
 	bool solids = build_mode == BUILD_SOLIDS;
-	const int polygon_size = polygon.size();
+	const int64_t polygon_size = polygon.size();
 
 	if (solids) {
 		if (polygon_size < 3) {
@@ -140,9 +140,9 @@ void CollisionPolygon2D::_notification(int p_what) {
 				if (build_mode == BUILD_SOLIDS) {
 					Vector<Vector<Vector2>> decomp = _decompose_in_convex();
 
-					Color c(0.4, 0.9, 0.1);
+					Color c(0.4f, 0.9f, 0.1f);
 					for (int i = 0; i < decomp.size(); i++) {
-						c.set_hsv(Math::fmod(c.get_h() + 0.738, 1), c.get_s(), c.get_v(), 0.5);
+						c.set_hsv(Math::fmod(c.get_h() + 0.738f, 1.0f), c.get_s(), c.get_v(), 0.5f);
 						draw_colored_polygon(decomp[i], c);
 					}
 				}
@@ -189,8 +189,8 @@ void CollisionPolygon2D::set_polygon(const Vector<Point2> &p_polygon) {
 		if (aabb == Rect2()) {
 			aabb = Rect2(-10, -10, 20, 20);
 		} else {
-			aabb.position -= aabb.size * 0.3;
-			aabb.size += aabb.size * 0.6;
+			aabb.position -= aabb.size * real_t(0.3);
+			aabb.size += aabb.size * real_t(0.6);
 		}
 	}
 
@@ -242,7 +242,7 @@ PackedStringArray CollisionPolygon2D::get_configuration_warnings() const {
 		warnings.push_back(RTR("CollisionPolygon2D only serves to provide a collision shape to a CollisionObject2D derived node. Please only use it as a child of Area2D, StaticBody2D, RigidBody2D, CharacterBody2D, etc. to give them a shape."));
 	}
 
-	int polygon_count = polygon.size();
+	int64_t polygon_count = polygon.size();
 	if (polygon_count == 0) {
 		warnings.push_back(RTR("An empty CollisionPolygon2D has no effect on collision."));
 	} else {

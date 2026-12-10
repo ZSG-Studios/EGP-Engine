@@ -445,7 +445,7 @@ void PointLight2D::set_texture_scale(real_t p_scale) {
 	_scale = p_scale;
 	// Avoid having 0 scale values, can lead to errors in physics and rendering.
 	if (_scale == 0) {
-		_scale = CMP_EPSILON;
+		_scale = real_t(CMP_EPSILON);
 	}
 	RS::get_singleton()->canvas_light_set_texture_scale(_get_light(), _scale);
 	item_rect_changed();

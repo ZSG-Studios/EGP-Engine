@@ -196,10 +196,10 @@ void Node2D::set_scale(const Size2 &p_scale) {
 	scale = p_scale;
 	// Avoid having 0 scale values, can lead to errors in physics and rendering.
 	if (Math::is_zero_approx(scale.x)) {
-		scale.x = CMP_EPSILON;
+		scale.x = real_t(CMP_EPSILON);
 	}
 	if (Math::is_zero_approx(scale.y)) {
-		scale.y = CMP_EPSILON;
+		scale.y = real_t(CMP_EPSILON);
 	}
 	_update_transform();
 }

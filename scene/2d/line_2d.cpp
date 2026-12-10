@@ -58,7 +58,7 @@ bool Line2D::_edit_use_rect() const {
 }
 
 bool Line2D::_edit_is_selected_on_click(const Point2 &p_point, double p_tolerance) const {
-	const real_t d = _width / 2 + p_tolerance;
+	const real_t d = static_cast<real_t>(_width / 2 + p_tolerance);
 	const Vector2 *points = _points.ptr();
 	for (int i = 0; i < _points.size() - 1; i++) {
 		Vector2 p = Geometry2D::get_closest_point_to_segment(p_point, points[i], points[i + 1]);
@@ -138,11 +138,11 @@ Vector2 Line2D::get_point_position(int i) const {
 }
 
 int Line2D::get_point_count() const {
-	return _points.size();
+	return static_cast<int>(_points.size());
 }
 
 void Line2D::clear_points() {
-	int count = _points.size();
+	int64_t count = _points.size();
 	if (count > 0) {
 		_points.clear();
 		queue_redraw();
@@ -274,7 +274,7 @@ bool Line2D::get_antialiased() const {
 }
 
 void Line2D::_draw() {
-	int len = _points.size();
+	int64_t len = _points.size();
 	if (len <= 1 || _width == 0.f) {
 		return;
 	}

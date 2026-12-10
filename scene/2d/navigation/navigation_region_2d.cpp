@@ -492,12 +492,12 @@ void NavigationRegion2D::_update_debug_mesh() {
 		debug_edge_color = ns2d->get_debug_navigation_geometry_edge_disabled_color();
 	}
 
-	int vertex_count = 0;
-	int line_count = 0;
+	int64_t vertex_count = 0;
+	int64_t line_count = 0;
 
 	for (int i = 0; i < polygon_count; i++) {
 		const Vector<int> &polygon = navigation_polygon->get_polygon(i);
-		int polygon_size = polygon.size();
+		int64_t polygon_size = polygon.size();
 		if (polygon_size < 3) {
 			continue;
 		}
@@ -530,14 +530,14 @@ void NavigationRegion2D::_update_debug_mesh() {
 
 	for (int polygon_index = 0; polygon_index < polygon_count; polygon_index++) {
 		const Vector<int> &polygon_indices = navigation_polygon->get_polygon(polygon_index);
-		int polygon_indices_size = polygon_indices.size();
+		int64_t polygon_indices_size = polygon_indices.size();
 		if (polygon_indices_size < 3) {
 			continue;
 		}
 
 		if (enabled_geometry_face_random_color) {
 			// Generate the polygon color, slightly randomly modified from the settings one.
-			polygon_color.set_hsv(debug_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1, debug_face_color.get_s(), debug_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2);
+			polygon_color.set_hsv(static_cast<float>(debug_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1), debug_face_color.get_s(), static_cast<float>(debug_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2));
 			polygon_color.a = debug_face_color.a;
 		}
 
@@ -607,7 +607,7 @@ void NavigationRegion2D::_update_debug_edge_connections_mesh() {
 		Color debug_edge_connection_color = ns2d->get_debug_navigation_edge_connection_color();
 		// Draw the region edge connections.
 		Transform2D xform = get_global_transform();
-		real_t radius = ns2d->map_get_edge_connection_margin(get_world_2d()->get_navigation_map()) / 2.0;
+		real_t radius = ns2d->map_get_edge_connection_margin(get_world_2d()->get_navigation_map()) / real_t(2.0);
 		for (int i = 0; i < ns2d->region_get_connections_count(region); i++) {
 			// Two main points
 			Vector2 a = ns2d->region_get_connection_pathway_start(region, i);
@@ -618,8 +618,8 @@ void NavigationRegion2D::_update_debug_edge_connections_mesh() {
 
 			// Draw a circle to illustrate the margins.
 			real_t angle = a.angle_to_point(b);
-			draw_arc(a, radius, angle + Math::PI / 2.0, angle - Math::PI / 2.0 + Math::TAU, 10, debug_edge_connection_color);
-			draw_arc(b, radius, angle - Math::PI / 2.0, angle + Math::PI / 2.0, 10, debug_edge_connection_color);
+			draw_arc(a, radius, angle + real_t(Math::PI) / real_t(2.0), angle - real_t(Math::PI) / real_t(2.0) + real_t(Math::TAU), 10, debug_edge_connection_color);
+			draw_arc(b, radius, angle - real_t(Math::PI) / real_t(2.0), angle + real_t(Math::PI) / real_t(2.0), 10, debug_edge_connection_color);
 		}
 	}
 }
@@ -631,7 +631,7 @@ void NavigationRegion2D::_update_debug_baking_rect() {
 	if (baking_rect.has_area()) {
 		Vector2 baking_rect_offset = get_navigation_polygon()->get_baking_rect_offset();
 		Rect2 debug_baking_rect = Rect2(baking_rect.position.x + baking_rect_offset.x, baking_rect.position.y + baking_rect_offset.y, baking_rect.size.x, baking_rect.size.y);
-		Color debug_baking_rect_color = Color(0.8, 0.5, 0.7, 0.1);
+		Color debug_baking_rect_color = Color(0.8f, 0.5f, 0.7f, 0.1f);
 		draw_rect(debug_baking_rect, debug_baking_rect_color);
 	}
 }

@@ -112,7 +112,7 @@ public:
 	CharacterBody2D();
 
 private:
-	real_t margin = 0.08;
+	real_t margin = real_t(0.08);
 	MotionMode motion_mode = MOTION_MODE_GROUNDED;
 	PlatformOnLeave platform_on_leave = PLATFORM_ON_LEAVE_ADD_VELOCITY;
 

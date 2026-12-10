@@ -195,7 +195,7 @@ void RayCast2D::_update_raycast_state() {
 
 	Vector2 to = target_position;
 	if (to == Vector2()) {
-		to = Vector2(0, 0.01);
+		to = Vector2(0, real_t(0.01));
 	}
 
 	PS2DT::RayResult rr;
@@ -230,7 +230,7 @@ void RayCast2D::_update_raycast_state() {
 }
 
 void RayCast2D::_draw_debug_shape() {
-	Color draw_col = collided ? Color(1.0, 0.01, 0) : get_tree()->get_debug_collisions_color();
+	Color draw_col = collided ? Color(1.0f, 0.01f, 0) : get_tree()->get_debug_collisions_color();
 	if (!enabled) {
 		const float g = draw_col.get_v();
 		draw_col.r = g;
@@ -240,7 +240,7 @@ void RayCast2D::_draw_debug_shape() {
 
 	// Draw an arrow indicating where the RayCast is pointing to
 	const real_t max_arrow_size = 6;
-	const real_t line_width = 1.4;
+	const real_t line_width = real_t(1.4);
 	bool no_line = target_position.length() < line_width;
 	real_t arrow_size = CLAMP(target_position.length() * 2 / 3, line_width, max_arrow_size);
 
@@ -256,8 +256,8 @@ void RayCast2D::_draw_debug_shape() {
 
 	Vector<Vector2> pts = {
 		xf.xform(Vector2(arrow_size, 0)),
-		xf.xform(Vector2(0, 0.5 * arrow_size)),
-		xf.xform(Vector2(0, -0.5 * arrow_size))
+		xf.xform(Vector2(0, real_t(0.5) * arrow_size)),
+		xf.xform(Vector2(0, real_t(-0.5) * arrow_size))
 	};
 
 	Vector<Color> cols = { draw_col, draw_col, draw_col };

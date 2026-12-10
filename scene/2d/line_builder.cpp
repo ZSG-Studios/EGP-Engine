@@ -57,7 +57,7 @@ void LineBuilder::build() {
 	const float hw = width / 2.f;
 	const float hw_sq = hw * hw;
 	const float sharp_limit_sq = sharp_limit * sharp_limit;
-	const int point_count = points.size();
+	const int point_count = static_cast<int>(points.size());
 	const bool wrap_around = closed && point_count > 2;
 
 	_interpolate_color = gradient != nullptr;
@@ -144,7 +144,7 @@ void LineBuilder::build() {
 			} else if (texture_mode == Line2D::LINE_TEXTURE_STRETCH) {
 				uvx0 = width * width_factor / total_distance;
 			}
-			new_arc(pos0, pos_up0 - pos0, -Math::PI, color0, Rect2(0.f, 0.f, uvx0 * 2, 1.f));
+			new_arc(pos0, pos_up0 - pos0, -static_cast<float>(Math::PI), color0, Rect2(0.f, 0.f, uvx0 * 2, 1.f));
 			current_distance0 += modified_hw;
 			current_distance1 = current_distance0;
 		}
@@ -316,7 +316,7 @@ void LineBuilder::build() {
 		// For wrap-around polylines, store some kind of start positions of the first joint for the final connection.
 		if (wrap_around && i == 0) {
 			Vector2 first_pos_center = (pos_up1 + pos_down1) / 2;
-			float lerp_factor = 1.0 / width_factor;
+			float lerp_factor = 1.0f / width_factor;
 			first_pos_up = first_pos_center.lerp(pos_up1, lerp_factor);
 			first_pos_down = first_pos_center.lerp(pos_down1, lerp_factor);
 			is_first_joint_sharp = current_joint_mode == Line2D::LINE_JOINT_SHARP;
@@ -426,13 +426,13 @@ void LineBuilder::build() {
 			} else if (texture_mode == Line2D::LINE_TEXTURE_STRETCH) {
 				dist = width * width_factor / total_distance;
 			}
-			new_arc(pos1, pos_up1 - pos1, Math::PI, color, Rect2(uvx1 - 0.5f * dist, 0.f, dist, 1.f));
+			new_arc(pos1, pos_up1 - pos1, static_cast<float>(Math::PI), color, Rect2(uvx1 - 0.5f * dist, 0.f, dist, 1.f));
 		}
 	}
 }
 
 void LineBuilder::strip_begin(Vector2 up, Vector2 down, Color color, float uvx) {
-	int vi = vertices.size();
+	int vi = static_cast<int>(vertices.size());
 
 	vertices.push_back(up);
 	vertices.push_back(down);
@@ -452,7 +452,7 @@ void LineBuilder::strip_begin(Vector2 up, Vector2 down, Color color, float uvx) 
 }
 
 void LineBuilder::strip_add_quad(Vector2 up, Vector2 down, Color color, float uvx) {
-	int vi = vertices.size();
+	int vi = static_cast<int>(vertices.size());
 
 	vertices.push_back(up);
 	vertices.push_back(down);
@@ -479,7 +479,7 @@ void LineBuilder::strip_add_quad(Vector2 up, Vector2 down, Color color, float uv
 }
 
 void LineBuilder::strip_add_tri(Vector2 up, Orientation orientation) {
-	int vi = vertices.size();
+	int vi = static_cast<int>(vertices.size());
 
 	vertices.push_back(up);
 
@@ -509,7 +509,7 @@ void LineBuilder::strip_add_arc(Vector2 center, float angle_delta, Orientation o
 	Orientation opposite_orientation = orientation == UP ? DOWN : UP;
 	Vector2 vbegin = vertices[_last_index[opposite_orientation]] - center;
 	float radius = vbegin.length();
-	float angle_step = Math::PI / static_cast<float>(round_precision);
+	float angle_step = static_cast<float>(Math::PI) / static_cast<float>(round_precision);
 	float steps = Math::abs(angle_delta) / angle_step;
 
 	if (angle_delta < 0.f) {
@@ -536,7 +536,7 @@ void LineBuilder::new_arc(Vector2 center, Vector2 vbegin, float angle_delta, Col
 	// with undistorted UVs from within a square section
 
 	float radius = vbegin.length();
-	float angle_step = Math::PI / static_cast<float>(round_precision);
+	float angle_step = static_cast<float>(Math::PI) / static_cast<float>(round_precision);
 	float steps = Math::abs(angle_delta) / angle_step;
 
 	if (angle_delta < 0.f) {
@@ -546,11 +546,11 @@ void LineBuilder::new_arc(Vector2 center, Vector2 vbegin, float angle_delta, Col
 	float t = Vector2(1, 0).angle_to(vbegin);
 	float end_angle = t + angle_delta;
 	Vector2 rpos(0, 0);
-	float tt_begin = -Math::PI / 2.0f;
+	float tt_begin = -static_cast<float>(Math::PI) / 2.0f;
 	float tt = tt_begin;
 
 	// Center vertice
-	int vi = vertices.size();
+	int vi = static_cast<int>(vertices.size());
 	vertices.push_back(center);
 	if (_interpolate_color) {
 		colors.push_back(color);

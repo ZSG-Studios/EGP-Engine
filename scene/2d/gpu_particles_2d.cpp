@@ -166,7 +166,7 @@ void GPUParticles2D::set_process_material(const Ref<Material> &p_material) {
 	queue_redraw();
 
 	Ref<ParticleProcessMaterial> pm = p_material;
-	if (pm.is_valid() && !pm->get_particle_flag(ParticleProcessMaterial::PARTICLE_FLAG_DISABLE_Z) && pm->get_gravity() == Vector3(0, -9.8, 0)) {
+	if (pm.is_valid() && !pm->get_particle_flag(ParticleProcessMaterial::PARTICLE_FLAG_DISABLE_Z) && pm->get_gravity() == Vector3(0, real_t(-9.8), 0)) {
 		// Likely a new (3D) material, modify it to match 2D space
 		pm->set_particle_flag(ParticleProcessMaterial::PARTICLE_FLAG_DISABLE_Z, true);
 		pm->set_gravity(Vector3(0, 98, 0));
@@ -182,7 +182,7 @@ void GPUParticles2D::set_process_material(const Ref<Material> &p_material) {
 
 void GPUParticles2D::set_trail_enabled(bool p_enabled) {
 	trail_enabled = p_enabled;
-	RS::get_singleton()->particles_set_trails(particles, trail_enabled, trail_lifetime);
+	RS::get_singleton()->particles_set_trails(particles, trail_enabled, static_cast<float>(trail_lifetime));
 	queue_redraw();
 	update_configuration_warnings();
 
@@ -192,7 +192,7 @@ void GPUParticles2D::set_trail_enabled(bool p_enabled) {
 void GPUParticles2D::set_trail_lifetime(double p_seconds) {
 	ERR_FAIL_COND(p_seconds < 0.01 - CMP_EPSILON);
 	trail_lifetime = p_seconds;
-	RS::get_singleton()->particles_set_trails(particles, trail_enabled, trail_lifetime);
+	RS::get_singleton()->particles_set_trails(particles, trail_enabled, static_cast<float>(trail_lifetime));
 	queue_redraw();
 }
 
@@ -213,7 +213,7 @@ void GPUParticles2D::set_trail_section_subdivisions(int p_subdivisions) {
 }
 
 void GPUParticles2D::set_interp_to_end(float p_interp) {
-	interp_to_end_factor = CLAMP(p_interp, 0.0, 1.0);
+	interp_to_end_factor = CLAMP(p_interp, 0.0f, 1.0f);
 	RS::get_singleton()->particles_set_interp_to_end(particles, interp_to_end_factor);
 }
 
@@ -239,7 +239,7 @@ void GPUParticles2D::_update_collision_size() {
 	real_t csize = collision_base_size;
 
 	if (texture.is_valid()) {
-		csize *= (texture->get_width() + texture->get_height()) / 4.0; //half size since its a radius
+		csize *= static_cast<real_t>(texture->get_width() + texture->get_height()) / real_t(4.0); //half size since its a radius
 	}
 
 	RS::get_singleton()->particles_set_collision_base_size(particles, csize);
@@ -639,19 +639,19 @@ void GPUParticles2D::_notification(int p_what) {
 				real_t depth = size.height * trail_sections;
 
 				for (int j = 0; j <= total_segments; j++) {
-					real_t v = j;
+					real_t v = static_cast<real_t>(j);
 					v /= total_segments;
 
 					real_t y = depth * v;
-					y = (depth * 0.5) - y;
+					y = (depth * real_t(0.5)) - y;
 
 					int bone = j / trail_section_subdivisions;
-					real_t blend = 1.0 - real_t(j % trail_section_subdivisions) / real_t(trail_section_subdivisions);
+					real_t blend = real_t(1.0) - real_t(j % trail_section_subdivisions) / real_t(trail_section_subdivisions);
 
 					real_t s = size.width;
 
-					points.push_back(Vector2(-s * 0.5, 0));
-					points.push_back(Vector2(+s * 0.5, 0));
+					points.push_back(Vector2(-s * real_t(0.5), 0));
+					points.push_back(Vector2(+s * real_t(0.5), 0));
 
 					uvs.push_back(Vector2(0, v));
 					uvs.push_back(Vector2(1, v));
@@ -663,7 +663,7 @@ void GPUParticles2D::_notification(int p_what) {
 						bone_indices.push_back(0);
 
 						bone_weights.push_back(blend);
-						bone_weights.push_back(1.0 - blend);
+						bone_weights.push_back(real_t(1.0) - blend);
 						bone_weights.push_back(0);
 						bone_weights.push_back(0);
 					}
@@ -705,10 +705,10 @@ void GPUParticles2D::_notification(int p_what) {
 				RS::get_singleton()->mesh_clear(mesh);
 
 				Vector<Vector2> points = {
-					Vector2(-size.x / 2.0, -size.y / 2.0),
-					Vector2(size.x / 2.0, -size.y / 2.0),
-					Vector2(size.x / 2.0, size.y / 2.0),
-					Vector2(-size.x / 2.0, size.y / 2.0)
+					Vector2(-size.x / real_t(2.0), -size.y / real_t(2.0)),
+					Vector2(size.x / real_t(2.0), -size.y / real_t(2.0)),
+					Vector2(size.x / real_t(2.0), size.y / real_t(2.0)),
+					Vector2(-size.x / real_t(2.0), size.y / real_t(2.0))
 				};
 
 				Vector<Vector2> uvs;
@@ -742,7 +742,7 @@ void GPUParticles2D::_notification(int p_what) {
 
 #ifdef TOOLS_ENABLED
 			if (show_gizmos) {
-				draw_rect(visibility_rect, Color(0, 0.7, 0.9, 0.4), false);
+				draw_rect(visibility_rect, Color(0, 0.7f, 0.9f, 0.4f), false);
 				_draw_emission_gizmo();
 			}
 #endif
@@ -808,7 +808,7 @@ void GPUParticles2D::_notification(int p_what) {
 			// Update velocity in physics process, so that velocity calculations remain correct
 			// if the physics tick rate is lower than the rendered framerate (especially without physics interpolation).
 			const Vector3 velocity = Vector3((get_global_position() - previous_position).x, (get_global_position() - previous_position).y, 0.0) /
-					get_physics_process_delta_time();
+					static_cast<real_t>(get_physics_process_delta_time());
 
 			if (velocity != previous_velocity) {
 				RS::get_singleton()->particles_set_emitter_velocity(particles, velocity);
@@ -822,7 +822,7 @@ void GPUParticles2D::_notification(int p_what) {
 #ifdef TOOLS_ENABLED
 void GPUParticles2D::_draw_emission_gizmo() {
 	Ref<ParticleProcessMaterial> pm = process_material;
-	Color emission_ring_color = Color(0.8, 0.7, 0.4, 0.4);
+	Color emission_ring_color = Color(0.8f, 0.7f, 0.4f, 0.4f);
 	if (pm.is_null()) {
 		return;
 	}
@@ -848,8 +848,8 @@ void GPUParticles2D::_draw_emission_gizmo() {
 				draw_circle(Vector2(), pm->get_emission_ring_inner_radius(), emission_ring_color, false);
 				draw_circle(Vector2(), pm->get_emission_ring_radius(), emission_ring_color, false);
 			} else {
-				Vector2 a = Vector2(pm->get_emission_ring_height() / -2.0, pm->get_emission_ring_radius() / -1.0);
-				Vector2 b = Vector2(-a.x, MIN(a.y + std::tan((90.0 - pm->get_emission_ring_cone_angle()) * 0.01745329) * pm->get_emission_ring_height(), 0.0));
+				Vector2 a = Vector2(pm->get_emission_ring_height() / real_t(-2.0), pm->get_emission_ring_radius() / real_t(-1.0));
+				Vector2 b = Vector2(-a.x, MIN(a.y + std::tan((real_t(90.0) - pm->get_emission_ring_cone_angle()) * real_t(0.01745329)) * pm->get_emission_ring_height(), real_t(0.0)));
 				Vector2 c = Vector2(b.x, -b.y);
 				Vector2 d = Vector2(a.x, -a.y);
 				if (ring_axis.is_equal_approx(Vector3(1.0, 0.0, 0.0))) {

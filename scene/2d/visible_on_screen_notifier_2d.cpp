@@ -113,7 +113,7 @@ void VisibleOnScreenNotifier2D::_notification(int p_what) {
 
 		case NOTIFICATION_DRAW: {
 			if (show_rect && Engine::get_singleton()->is_editor_hint()) {
-				draw_rect(rect, Color(1, 0.5, 1, 0.2));
+				draw_rect(rect, Color(1, 0.5f, 1, 0.2f));
 			}
 		} break;
 

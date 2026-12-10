@@ -183,9 +183,9 @@ void AudioStreamPlayer2D::_update_panning() {
 		// Bake in a constant factor here to allow the project setting defaults for 2d and 3d to be normalized to 1.0.
 		pan *= panning_strength * cached_global_panning_strength * 0.5f;
 
-		pan = CLAMP(pan + 0.5, 0.0, 1.0);
+		pan = CLAMP(pan + 0.5f, 0.0f, 1.0f);
 
-		float l = 1.0 - pan;
+		float l = 1.0f - pan;
 		float r = pan;
 
 		const AudioFrame &prev_sample = volume_vector[0];
