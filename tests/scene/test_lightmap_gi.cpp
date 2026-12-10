@@ -69,11 +69,11 @@ TEST_CASE("[LightmapGI] Probe data survives a headless text-to-binary round trip
 	const String binary_path = TestUtils::get_temp_path("lightmap_gi_probe_roundtrip.res");
 	const String cleared_path = TestUtils::get_temp_path("lightmap_gi_probe_cleared.res");
 	String serialized;
-	REQUIRE(VariantWriter::write_to_string(authored, serialized) == OK);
+	REQUIRE_OR_RETURN(VariantWriter::write_to_string(authored, serialized) == OK, "Needed by the rest of the test.");
 	{
 		Ref<FileAccess> file = FileAccess::open(text_path, FileAccess::WRITE);
-		REQUIRE(file.is_valid());
-		REQUIRE(file->store_string("[gd_resource type=\"LightmapGIData\" format=3]\n\n[resource]\nprobe_data = " + serialized + "\n"));
+		REQUIRE_OR_RETURN(file.is_valid(), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(file->store_string("[gd_resource type=\"LightmapGIData\" format=3]\n\n[resource]\nprobe_data = " + serialized + "\n"), "Needed by the rest of the test.");
 	}
 
 	auto check_capture = [&](const Ref<LightmapGIData> &p_data) {
@@ -103,24 +103,24 @@ TEST_CASE("[LightmapGI] Probe data survives a headless text-to-binary round trip
 	check_empty(empty);
 
 	const Ref<LightmapGIData> from_text = ResourceLoader::load(text_path, "LightmapGIData", ResourceFormatLoader::CACHE_MODE_IGNORE);
-	REQUIRE(from_text.is_valid());
+	REQUIRE_OR_RETURN(from_text.is_valid(), "Needed by the rest of the test.");
 	check_capture(from_text);
-	REQUIRE(ResourceSaver::save(from_text, binary_path) == OK);
+	REQUIRE_OR_RETURN(ResourceSaver::save(from_text, binary_path) == OK, "Needed by the rest of the test.");
 	const Ref<LightmapGIData> from_binary = ResourceLoader::load(binary_path, "LightmapGIData", ResourceFormatLoader::CACHE_MODE_IGNORE);
-	REQUIRE(from_binary.is_valid());
+	REQUIRE_OR_RETURN(from_binary.is_valid(), "Needed by the rest of the test.");
 	check_capture(from_binary);
 
 	// Empty points clear the entire capture, including any previously supplied companion arrays.
 	from_binary->set_capture_data(AABB(), false, PackedVector3Array(), sh, tetrahedra, bsp, 1.0f, 0);
 	check_empty(from_binary);
-	REQUIRE(ResourceSaver::save(from_binary, cleared_path) == OK);
+	REQUIRE_OR_RETURN(ResourceSaver::save(from_binary, cleared_path) == OK, "Needed by the rest of the test.");
 	const Ref<LightmapGIData> cleared = ResourceLoader::load(cleared_path, "LightmapGIData", ResourceFormatLoader::CACHE_MODE_IGNORE);
-	REQUIRE(cleared.is_valid());
+	REQUIRE_OR_RETURN(cleared.is_valid(), "Needed by the rest of the test.");
 	check_empty(cleared);
 
 	// Loading an independent resource still returns the original capture.
 	const Ref<LightmapGIData> reloaded = ResourceLoader::load(binary_path, "LightmapGIData", ResourceFormatLoader::CACHE_MODE_IGNORE);
-	REQUIRE(reloaded.is_valid());
+	REQUIRE_OR_RETURN(reloaded.is_valid(), "Needed by the rest of the test.");
 	check_capture(reloaded);
 }
 

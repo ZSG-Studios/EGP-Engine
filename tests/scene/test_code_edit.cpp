@@ -4453,7 +4453,7 @@ TEST_CASE("[SceneTree][CodeEdit] completion") {
 
 	SUBCASE("[CodeEdit] autocomplete currently selected option") {
 		code_edit->set_code_completion_enabled(true);
-		REQUIRE(code_edit->is_code_completion_enabled());
+		REQUIRE_OR_RETURN(code_edit->is_code_completion_enabled(), "Needed by the rest of the test.");
 
 		// Initially select item 0.
 		code_edit->insert_text_at_caret("te");

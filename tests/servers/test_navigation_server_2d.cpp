@@ -563,24 +563,24 @@ TEST_SUITE("[Navigation2D]") {
 
 		navigation_server->parse_source_geometry_data(navigation_polygon, source_geometry, polygon);
 		CHECK_EQ(source_geometry->get_traversable_outlines().size(), 0);
-		REQUIRE_EQ(source_geometry->get_obstruction_outlines().size(), 1);
+		REQUIRE_OR_RETURN(source_geometry->get_obstruction_outlines().size() == 1, "Needed by the rest of the test.");
 		CHECK_EQ(((PackedVector2Array)source_geometry->get_obstruction_outlines()[0]).size(), 4);
 
 		SUBCASE("By default, parsing should remove any data that was parsed before") {
 			navigation_server->parse_source_geometry_data(navigation_polygon, source_geometry, polygon);
 			CHECK_EQ(source_geometry->get_traversable_outlines().size(), 0);
-			REQUIRE_EQ(source_geometry->get_obstruction_outlines().size(), 1);
+			REQUIRE_OR_RETURN(source_geometry->get_obstruction_outlines().size() == 1, "Needed by the rest of the test.");
 			CHECK_EQ(((PackedVector2Array)source_geometry->get_obstruction_outlines()[0]).size(), 4);
 		}
 
 		SUBCASE("Parsed geometry should be extendible with other geometry") {
 			source_geometry->merge(source_geometry); // Merging with itself.
 			CHECK_EQ(source_geometry->get_traversable_outlines().size(), 0);
-			REQUIRE_EQ(source_geometry->get_obstruction_outlines().size(), 2);
+			REQUIRE_OR_RETURN(source_geometry->get_obstruction_outlines().size() == 2, "Needed by the rest of the test.");
 			const PackedVector2Array obstruction_outline_1 = source_geometry->get_obstruction_outlines()[0];
 			const PackedVector2Array obstruction_outline_2 = source_geometry->get_obstruction_outlines()[1];
-			REQUIRE_EQ(obstruction_outline_1.size(), 4);
-			REQUIRE_EQ(obstruction_outline_2.size(), 4);
+			REQUIRE_OR_RETURN(obstruction_outline_1.size() == 4, "Needed by the rest of the test.");
+			REQUIRE_OR_RETURN(obstruction_outline_2.size() == 4, "Needed by the rest of the test.");
 			CHECK_EQ(obstruction_outline_1[0], obstruction_outline_2[0]);
 			CHECK_EQ(obstruction_outline_1[1], obstruction_outline_2[1]);
 			CHECK_EQ(obstruction_outline_1[2], obstruction_outline_2[2]);

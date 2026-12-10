@@ -43,17 +43,23 @@
 
 namespace TestGltf {
 Ref<Texture2D> _check_texture(Node *p_node) {
+	REQUIRE_OR_RETURN_VALUE(p_node != nullptr, "The scene was imported.", Ref<Texture2D>());
 	MeshInstance3D *mesh_instance_3d = Object::cast_to<MeshInstance3D>(p_node->find_child("mesh_instance_3d", true, true));
+	REQUIRE_OR_RETURN_VALUE(mesh_instance_3d != nullptr, "The mesh instance is in the scene.", Ref<Texture2D>());
 	Ref<StandardMaterial3D> material = mesh_instance_3d->get_active_material(0);
+	REQUIRE_OR_RETURN_VALUE(material.is_valid(), "The mesh has a StandardMaterial3D.", Ref<Texture2D>());
 	Ref<Texture2D> texture = material->get_texture(StandardMaterial3D::TextureParam::TEXTURE_ALBEDO);
+	REQUIRE_OR_RETURN_VALUE(texture.is_valid(), "The material has an albedo texture.", Ref<Texture2D>());
 
 	CHECK_MESSAGE(texture->get_size().x == 2, "Texture width not correct.");
 	CHECK_MESSAGE(texture->get_size().y == 2, "Texture height not correct.");
 
 	// Check if the loaded texture pixels are exactly as we expect.
+	const Ref<Image> image = texture->get_image();
+	REQUIRE_OR_RETURN_VALUE(image.is_valid(), "The texture has an image.", texture);
 	for (int x = 0; x < 2; ++x) {
 		for (int y = 0; y < 2; ++y) {
-			Color c = texture->get_image()->get_pixel(x, y);
+			Color c = image->get_pixel(x, y);
 			CHECK_MESSAGE(c == Color(x, y, y), "Texture content is incorrect.");
 		}
 	}
@@ -117,6 +123,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder wit
 	Node *loaded = gltf_import("res://.godot/imported/gltf_placed_in_dot_godot_imported.gltf");
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
+	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");
 
 	// In-editor imports of gltf and texture from .godot/imported folder should end up in res:// if extract_path is defined.
 	CHECK_MESSAGE(texture->get_path() == "res://gltf_placed_in_dot_godot_imported_material_albedo000.png", "Texture not parsed as resource.");
@@ -137,7 +144,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 	String oneup = TestUtils::get_temp_path("texture.png");
 	Error err;
 	Ref<FileAccess> output = FileAccess::open(oneup, FileAccess::WRITE, &err);
-	REQUIRE_MESSAGE(err == OK, "Unable to open texture file.");
+	REQUIRE_OR_RETURN(err == OK, "Unable to open texture file.");
 	output->store_buffer(FileAccess::get_file_as_bytes("res://texture_source.png"));
 	output->close();
 
@@ -145,6 +152,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 	Node *loaded = gltf_import("res://gltf_pointing_to_texture_outside_of_res_folder.gltf");
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
+	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");
 
 	// Imports of gltf with texture from outside of res:// folder should end up being copied to res://
 	CHECK_MESSAGE(texture->get_path() == "res://gltf_pointing_to_texture_outside_of_res_folder_material_albedo000.png", "Texture not parsed as resource.");
@@ -165,6 +173,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with embedded texture, check ho
 	Node *loaded = gltf_import("res://embedded_texture.gltf");
 	Ref<Texture2D> texture = _check_texture(loaded);
 	ERR_PRINT_ON
+	REQUIRE_OR_RETURN(texture.is_valid(), "The imported texture was found.");
 
 	// In-editor imports of texture embedded in file should end up with a resource.
 	CHECK_MESSAGE(texture->get_path() == "res://embedded_texture_material_albedo000.png", "Texture not parsed as resource.");

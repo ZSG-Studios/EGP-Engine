@@ -133,7 +133,7 @@ TEST_CASE("[SceneTree][Button] Long press activates only once") {
 TEST_CASE("[SceneTree][Button] is_hovered()") {
 	// Create new button instance.
 	Button *button = memnew(Button);
-	REQUIRE(button != nullptr);
+	REQUIRE_OR_RETURN(button != nullptr, "Needed by the rest of the test.");
 	Window *root = SceneTree::get_singleton()->get_root();
 	root->add_child(button);
 

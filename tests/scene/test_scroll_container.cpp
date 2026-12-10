@@ -370,8 +370,8 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 
 	content_control->add_child(target_control);
 
-	REQUIRE_EQ(test_container->get_h_scroll(), 0);
-	REQUIRE_EQ(test_container->get_v_scroll(), 0);
+	REQUIRE_OR_RETURN(test_container->get_h_scroll() == 0, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_v_scroll() == 0, "Needed by the rest of the test.");
 
 	SceneTree::get_singleton()->process(0);
 
@@ -380,16 +380,16 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 	test_container->set_v_scroll(initial_scroll.y);
 
 	SceneTree::get_singleton()->process(0);
-	REQUIRE_EQ(test_container->get_h_scroll(), initial_scroll.x);
-	REQUIRE_EQ(test_container->get_v_scroll(), initial_scroll.y);
-	REQUIRE_UNARY(test_container->get_h_scroll_bar()->is_visible_in_tree());
-	REQUIRE_UNARY(test_container->get_v_scroll_bar()->is_visible_in_tree());
-	REQUIRE_UNARY_FALSE(test_container->is_following_focus());
-	REQUIRE_UNARY_FALSE(target_control->has_focus());
+	REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_h_scroll_bar()->is_visible_in_tree(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(test_container->get_v_scroll_bar()->is_visible_in_tree(), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(!(test_container->is_following_focus()), "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(!(target_control->has_focus()), "Needed by the rest of the test.");
 
 	SUBCASE("No scrolling when focused by default") {
 		target_control->grab_focus();
-		REQUIRE_UNARY(target_control->has_focus());
+		REQUIRE_OR_RETURN(target_control->has_focus(), "Needed by the rest of the test.");
 		CHECK_EQ(test_container->get_h_scroll(), initial_scroll.x);
 		CHECK_EQ(test_container->get_v_scroll(), initial_scroll.y);
 	}
@@ -401,7 +401,7 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 	}
 
 	test_container->set_follow_focus(true);
-	REQUIRE_UNARY(test_container->is_following_focus());
+	REQUIRE_OR_RETURN(test_container->is_following_focus(), "Needed by the rest of the test.");
 
 	const char *size_cases[2] = {
 		"The target control size is 50% of the container size",
@@ -425,7 +425,7 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 		SUBCASE(size_cases[size_case_idx]) {
 			Size2 control_size = container_size / 2 + size_case_idx * container_size;
 			target_control->set_size(control_size);
-			REQUIRE_EQ(target_control->get_size(), control_size);
+			REQUIRE_OR_RETURN(target_control->get_size() == control_size, "Needed by the rest of the test.");
 			int size_flag = 2 * size_case_idx - 1; // Map 0~1 to -1~1.
 
 			for (int location_case_idx = 0; location_case_idx < 9; location_case_idx++) {
@@ -449,21 +449,21 @@ TEST_CASE("[SceneTree][ScrollContainer] ensure_control_visible and follow_focus"
 				}
 				SUBCASE(location_cases[location_case_idx]) {
 					target_control->set_position(control_position);
-					REQUIRE_EQ(target_control->get_position(), control_position);
+					REQUIRE_OR_RETURN(target_control->get_position() == control_position, "Needed by the rest of the test.");
 
 					SUBCASE("Scrolling when grab focus") {
-						REQUIRE_EQ(test_container->get_h_scroll(), initial_scroll.x);
-						REQUIRE_EQ(test_container->get_v_scroll(), initial_scroll.y);
-						REQUIRE_UNARY_FALSE(target_control->has_focus());
+						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
+						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
+						REQUIRE_OR_RETURN(!(target_control->has_focus()), "Needed by the rest of the test.");
 						target_control->grab_focus();
-						REQUIRE_UNARY(target_control->has_focus());
+						REQUIRE_OR_RETURN(target_control->has_focus(), "Needed by the rest of the test.");
 						CHECK_EQ(test_container->get_h_scroll(), expected_scroll.x);
 						CHECK_EQ(test_container->get_v_scroll(), expected_scroll.y);
 					}
 
 					SUBCASE("Scrolling when ensure control visible") {
-						REQUIRE_EQ(test_container->get_h_scroll(), initial_scroll.x);
-						REQUIRE_EQ(test_container->get_v_scroll(), initial_scroll.y);
+						REQUIRE_OR_RETURN(test_container->get_h_scroll() == initial_scroll.x, "Needed by the rest of the test.");
+						REQUIRE_OR_RETURN(test_container->get_v_scroll() == initial_scroll.y, "Needed by the rest of the test.");
 						test_container->ensure_control_visible(target_control);
 						CHECK_EQ(test_container->get_h_scroll(), expected_scroll.x);
 						CHECK_EQ(test_container->get_v_scroll(), expected_scroll.y);

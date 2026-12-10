@@ -109,7 +109,7 @@ static Node *gltf_import(const String &p_file) {
 	}
 
 	CHECK_MESSAGE(err == OK, "Loading scene failed.");
-	REQUIRE_MESSAGE(packed_scene.is_valid(), "No PackedScene was loaded from the import.");
+	REQUIRE_OR_RETURN_VALUE(packed_scene.is_valid(), "No PackedScene was loaded from the import.", nullptr);
 	return packed_scene->instantiate();
 }
 
@@ -151,14 +151,14 @@ void init(const String &p_test, const String &p_copy_target = String()) {
 	// Copy all the necessary test data files to the res:// directory.
 	String test_data = TestUtils::get_module_data_path("gltf", p_test);
 	da = DirAccess::open(test_data);
-	REQUIRE_MESSAGE(da.is_valid(), "Unable to open folder.");
+	REQUIRE_OR_RETURN(da.is_valid(), "Unable to open folder.");
 	da->list_dir_begin();
 	for (String item = da->get_next(); !item.is_empty(); item = da->get_next()) {
 		if (!FileAccess::exists(test_data.path_join(item))) {
 			continue;
 		}
 		Ref<FileAccess> output = FileAccess::open(p_copy_target.path_join(item), FileAccess::WRITE, &err);
-		REQUIRE_MESSAGE(err == OK, "Unable to open output file.");
+		REQUIRE_OR_RETURN(err == OK, "Unable to open output file.");
 		output->store_buffer(FileAccess::get_file_as_bytes(test_data.path_join(item)));
 		output->close();
 	}

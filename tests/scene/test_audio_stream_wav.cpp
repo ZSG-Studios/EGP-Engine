@@ -141,11 +141,11 @@ void run_test(String file_name, AudioStreamWAV::Format data_format, bool stereo,
 	}
 
 	SUBCASE("Stream can be saved as .wav") {
-		REQUIRE(stream->save_to_wav(save_path) == OK);
+		REQUIRE_OR_RETURN(stream->save_to_wav(save_path) == OK, "Needed by the rest of the test.");
 
 		Error error;
 		Ref<FileAccess> wav_file = FileAccess::open(save_path, FileAccess::READ, &error);
-		REQUIRE(error == OK);
+		REQUIRE_OR_RETURN(error == OK, "Needed by the rest of the test.");
 
 		Dictionary options;
 		Ref<AudioStreamWAV> loaded_stream = AudioStreamWAV::load_from_file(save_path, options);
@@ -188,7 +188,7 @@ TEST_CASE("[Audio][AudioStreamWAV] save_to_wav() adds '.wav' file extension auto
 	Ref<AudioStreamWAV> stream = memnew(AudioStreamWAV);
 	stream->set_data(test_data);
 
-	REQUIRE(stream->save_to_wav(save_path) == OK);
+	REQUIRE_OR_RETURN(stream->save_to_wav(save_path) == OK, "Needed by the rest of the test.");
 	Error error;
 	Ref<FileAccess> wav_file = FileAccess::open(save_path + ".wav", FileAccess::READ, &error);
 	CHECK(error == OK);

@@ -160,7 +160,7 @@ void register_gltf_extension() {
 
 void test_gltf_document_values(Ref<GLTFDocument> &p_gltf_document, Ref<GLTFState> &p_gltf_state, const GLTFTestCase &p_test_case) {
 	const Error err = p_gltf_document->append_from_file(TestUtils::get_data_path(p_test_case.filename), p_gltf_state);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	for (GLTFArraySize array_size : p_test_case.array_sizes) {
 		CHECK_MESSAGE(((Array)(p_gltf_state->getvar(array_size.key))).size() == array_size.val, "Expected \"", array_size.key, "\" to have ", array_size.val, " elements.");

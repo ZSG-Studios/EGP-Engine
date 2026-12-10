@@ -69,7 +69,7 @@ public:
 		for (int i = 0; i < noise_data.size(); i++) {
 			const Ref<Image> noise_image = noise_data[i];
 
-			REQUIRE(noise_image.is_valid());
+			REQUIRE_OR_RETURN(noise_image.is_valid(), "Needed by the rest of the test.");
 			CHECK(noise_image->get_width() == texture->get_width());
 			CHECK(noise_image->get_height() == texture->get_height());
 
@@ -91,7 +91,7 @@ public:
 		for (int i = 0; i < noise_data.size(); i++) {
 			const Ref<Image> noise_image = noise_data[i];
 
-			REQUIRE(noise_image.is_valid());
+			REQUIRE_OR_RETURN(noise_image.is_valid(), "Needed by the rest of the test.");
 			CHECK(noise_image->get_width() == texture->get_width());
 			CHECK(noise_image->get_height() == texture->get_height());
 
@@ -111,7 +111,7 @@ public:
 		for (int i = 0; i < noise_data.size(); i++) {
 			const Ref<Image> noise_image = noise_data[i];
 
-			REQUIRE(noise_image.is_valid());
+			REQUIRE_OR_RETURN(noise_image.is_valid(), "Needed by the rest of the test.");
 			CHECK(noise_image->get_width() == texture->get_width());
 			CHECK(noise_image->get_height() == texture->get_height());
 

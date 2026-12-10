@@ -86,6 +86,7 @@ TEST_CASE("[SceneTree][Node] GLTF test mesh and material meta export and import"
 
 	// Convert to GLFT and back.
 	Node *loaded = gltf_export_then_import(original, "gltf_extras");
+	REQUIRE_OR_RETURN(loaded != nullptr, "The exported scene was imported again.");
 
 	// Compare the results.
 	CHECK(loaded->get_name() == "node3d");
@@ -155,6 +156,7 @@ TEST_CASE("[SceneTree][Node] GLTF test skeleton and bone export and import") {
 
 	// Convert to GLFT and back.
 	Node *loaded = gltf_export_then_import(original, "gltf_bone_extras");
+	REQUIRE_OR_RETURN(loaded != nullptr, "The exported scene was imported again.");
 
 	// Compare the results.
 	CHECK(loaded->get_name() == "node3d");

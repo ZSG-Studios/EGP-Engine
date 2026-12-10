@@ -89,7 +89,7 @@ TEST_CASE("[ObjectDBProfiler] Snapshot compression bound and chunk roundtrip") {
 	Ref<RefCounted> object;
 	object.instantiate();
 	PackedByteArray payload;
-	REQUIRE(payload.resize(1024 * 1024 - 64) == OK); // Below SceneDebuggerObject's per-property cap.
+	REQUIRE_OR_RETURN(payload.resize(1024 * 1024 - 64) == OK, "Needed by the rest of the test."); // Below SceneDebuggerObject's per-property cap.
 	uint32_t random = 0x6d2b79f5;
 	for (int i = 0; i < payload.size(); i++) {
 		random ^= random << 13;
@@ -100,35 +100,35 @@ TEST_CASE("[ObjectDBProfiler] Snapshot compression bound and chunk roundtrip") {
 	object->set_meta("objectdb_bound_payload", payload);
 	const int request_id = ScopedCapture::request_id;
 	bool captured = false;
-	REQUIRE(SnapshotCollector::parse_message(nullptr, "request_prepare_snapshot", Array{ request_id, "bound-regression" }, captured) == OK);
-	REQUIRE(captured);
-	REQUIRE(scope.capture->message == "snapshot:snapshot_prepared");
-	REQUIRE(scope.capture->arguments.size() == 2);
+	REQUIRE_OR_RETURN(SnapshotCollector::parse_message(nullptr, "request_prepare_snapshot", Array{ request_id, "bound-regression" }, captured) == OK, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(captured, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(scope.capture->message == "snapshot:snapshot_prepared", "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(scope.capture->arguments.size() == 2, "Needed by the rest of the test.");
 	const int compressed_size = scope.capture->arguments[1];
-	REQUIRE(compressed_size > 0);
+	REQUIRE_OR_RETURN(compressed_size > 0, "Needed by the rest of the test.");
 	PackedByteArray compressed;
 	for (int begin = 0; begin < compressed_size;) {
 		const int end = MIN(begin + 16384, compressed_size);
-		REQUIRE(SnapshotCollector::parse_message(nullptr, "request_snapshot_chunk", Array{ request_id, begin, end }, captured) == OK);
-		REQUIRE(captured);
-		REQUIRE(scope.capture->message == "snapshot:snapshot_chunk");
+		REQUIRE_OR_RETURN(SnapshotCollector::parse_message(nullptr, "request_snapshot_chunk", Array{ request_id, begin, end }, captured) == OK, "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(captured, "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(scope.capture->message == "snapshot:snapshot_chunk", "Needed by the rest of the test.");
 		PackedByteArray chunk = scope.capture->arguments[1];
-		REQUIRE(chunk.size() == end - begin);
+		REQUIRE_OR_RETURN(chunk.size() == end - begin, "Needed by the rest of the test.");
 		compressed.append_array(chunk);
 		begin = end;
 	}
-	REQUIRE(compressed.size() == compressed_size);
+	REQUIRE_OR_RETURN(compressed.size() == compressed_size, "Needed by the rest of the test.");
 	Vector<uint8_t> decoded;
-	REQUIRE(Compression::decompress_dynamic(&decoded, 64 * 1024 * 1024, compressed.ptr(), compressed.size(), Compression::MODE_DEFLATE) == OK);
+	REQUIRE_OR_RETURN(Compression::decompress_dynamic(&decoded, 64 * 1024 * 1024, compressed.ptr(), compressed.size(), Compression::MODE_DEFLATE) == OK, "Needed by the rest of the test.");
 	if (Compression::zlib_level == 0) {
 		CHECK(compressed.size() > decoded.size());
 	}
 	CoreBind::Marshalls *marshalls = CoreBind::Marshalls::get_singleton();
-	REQUIRE(marshalls != nullptr);
+	REQUIRE_OR_RETURN(marshalls != nullptr, "Needed by the rest of the test.");
 	Array snapshot = marshalls->base64_to_variant(marshalls->raw_to_base64(decoded));
 	bool found = false;
 	// serialize() appends id, class, properties, then collector extra data.
-	REQUIRE((snapshot.size() - 1) % 4 == 0);
+	REQUIRE_OR_RETURN((snapshot.size() - 1) % 4 == 0, "Needed by the rest of the test.");
 	for (int i = 1; i + 3 < snapshot.size(); i += 4) {
 		if (uint64_t(snapshot[i]) != uint64_t(object->get_instance_id())) {
 			continue;

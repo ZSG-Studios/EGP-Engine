@@ -211,7 +211,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 	SUBCASE("[SceneTree][Control] In FOCUS_CLICK mode") {
 		ctrl->set_focus_mode(Control::FocusMode::FOCUS_CLICK);
 		ctrl->grab_focus();
-		REQUIRE_UNARY(ctrl->has_focus());
+		REQUIRE_OR_RETURN(ctrl->has_focus(), "Needed by the rest of the test.");
 
 		SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 			SEND_GUI_ACTION("ui_focus_next");
@@ -276,7 +276,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_ALL") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_ALL);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_ALL);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_ALL, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -307,7 +307,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 					SUBCASE("[SceneTree][Control] Manually specified focus next is hidden") {
 						other_ctrl->hide();
-						REQUIRE_UNARY_FALSE(other_ctrl->is_visible());
+						REQUIRE_OR_RETURN(!(other_ctrl->is_visible()), "Needed by the rest of the test.");
 
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
@@ -340,7 +340,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 					SUBCASE("[SceneTree][Control] Manually specified focus next is hidden") {
 						other_ctrl->hide();
-						REQUIRE_UNARY_FALSE(other_ctrl->is_visible());
+						REQUIRE_OR_RETURN(!(other_ctrl->is_visible()), "Needed by the rest of the test.");
 
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
@@ -359,7 +359,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_CLICK") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_CLICK);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_CLICK);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_CLICK, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -408,7 +408,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_NONE") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_NONE);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_NONE);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_NONE, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -461,10 +461,10 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 	SUBCASE("[SceneTree][Control] In FOCUS_ALL mode") {
 		ctrl->set_focus_mode(Control::FocusMode::FOCUS_ALL);
-		REQUIRE_EQ(ctrl->get_focus_mode(), Control::FocusMode::FOCUS_ALL);
+		REQUIRE_OR_RETURN(ctrl->get_focus_mode() == Control::FocusMode::FOCUS_ALL, "Needed by the rest of the test.");
 
 		ctrl->grab_focus();
-		REQUIRE_UNARY(ctrl->has_focus());
+		REQUIRE_OR_RETURN(ctrl->has_focus(), "Needed by the rest of the test.");
 
 		SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 			SEND_GUI_ACTION("ui_focus_next");
@@ -482,7 +482,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_ALL") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_ALL);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_ALL);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_ALL, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -513,7 +513,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 					SUBCASE("[SceneTree][Control] Manually specified focus next is hidden") {
 						other_ctrl->hide();
-						REQUIRE_UNARY_FALSE(other_ctrl->is_visible());
+						REQUIRE_OR_RETURN(!(other_ctrl->is_visible()), "Needed by the rest of the test.");
 
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
@@ -546,7 +546,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 					SUBCASE("[SceneTree][Control] Manually specified focus next is hidden") {
 						other_ctrl->hide();
-						REQUIRE_UNARY_FALSE(other_ctrl->is_visible());
+						REQUIRE_OR_RETURN(!(other_ctrl->is_visible()), "Needed by the rest of the test.");
 
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
@@ -565,7 +565,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_CLICK") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_CLICK);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_CLICK);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_CLICK, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -614,7 +614,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Has a sibling control with FOCUS_NONE") {
 				other_ctrl->set_focus_mode(Control::FocusMode::FOCUS_NONE);
-				REQUIRE_EQ(other_ctrl->get_focus_mode(), Control::FocusMode::FOCUS_NONE);
+				REQUIRE_OR_RETURN(other_ctrl->get_focus_mode() == Control::FocusMode::FOCUS_NONE, "Needed by the rest of the test.");
 
 				SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 					SEND_GUI_ACTION("ui_focus_next");
@@ -675,8 +675,8 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			ctrl_0->set_focus_mode(Control::FocusMode::FOCUS_ALL);
 			ctrl_1->set_focus_mode(Control::FocusMode::FOCUS_ALL);
-			REQUIRE_EQ(ctrl_0->get_focus_mode(), Control::FocusMode::FOCUS_ALL);
-			REQUIRE_EQ(ctrl_1->get_focus_mode(), Control::FocusMode::FOCUS_ALL);
+			REQUIRE_OR_RETURN(ctrl_0->get_focus_mode() == Control::FocusMode::FOCUS_ALL, "Needed by the rest of the test.");
+			REQUIRE_OR_RETURN(ctrl_1->get_focus_mode() == Control::FocusMode::FOCUS_ALL, "Needed by the rest of the test.");
 
 			SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 				SEND_GUI_ACTION("ui_focus_next");
@@ -710,7 +710,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip next hidden control") {
 				ctrl_0->hide();
-				REQUIRE_UNARY_FALSE(ctrl_0->is_visible());
+				REQUIRE_OR_RETURN(!(ctrl_0->is_visible()), "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_next");
 				CHECK_UNARY_FALSE(ctrl_0->has_focus());
 				CHECK_UNARY(ctrl_1->has_focus());
@@ -718,7 +718,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip next control with FOCUS_NONE") {
 				ctrl_0->set_focus_mode(Control::FocusMode::FOCUS_NONE);
-				REQUIRE_EQ(ctrl_0->get_focus_mode(), Control::FocusMode::FOCUS_NONE);
+				REQUIRE_OR_RETURN(ctrl_0->get_focus_mode() == Control::FocusMode::FOCUS_NONE, "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_next");
 				CHECK_UNARY_FALSE(ctrl_0->has_focus());
 				CHECK_UNARY(ctrl_1->has_focus());
@@ -726,7 +726,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip next control with FOCUS_CLICK") {
 				ctrl_0->set_focus_mode(Control::FocusMode::FOCUS_CLICK);
-				REQUIRE_EQ(ctrl_0->get_focus_mode(), Control::FocusMode::FOCUS_CLICK);
+				REQUIRE_OR_RETURN(ctrl_0->get_focus_mode() == Control::FocusMode::FOCUS_CLICK, "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_next");
 				CHECK_UNARY_FALSE(ctrl_0->has_focus());
 				CHECK_UNARY(ctrl_1->has_focus());
@@ -734,7 +734,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip next top level control") {
 				ctrl_0->set_as_top_level(true);
-				REQUIRE_UNARY(ctrl_0->is_set_as_top_level());
+				REQUIRE_OR_RETURN(ctrl_0->is_set_as_top_level(), "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_next");
 				CHECK_UNARY_FALSE(ctrl_0->has_focus());
 				CHECK_UNARY(ctrl_1->has_focus());
@@ -742,7 +742,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip prev hidden control") {
 				ctrl_1->hide();
-				REQUIRE_UNARY_FALSE(ctrl_1->is_visible());
+				REQUIRE_OR_RETURN(!(ctrl_1->is_visible()), "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_prev");
 				CHECK_UNARY_FALSE(ctrl_1->has_focus());
 				CHECK_UNARY(ctrl_0->has_focus());
@@ -750,7 +750,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip prev control with FOCUS_NONE") {
 				ctrl_1->set_focus_mode(Control::FocusMode::FOCUS_NONE);
-				REQUIRE_EQ(ctrl_1->get_focus_mode(), Control::FocusMode::FOCUS_NONE);
+				REQUIRE_OR_RETURN(ctrl_1->get_focus_mode() == Control::FocusMode::FOCUS_NONE, "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_prev");
 				CHECK_UNARY_FALSE(ctrl_1->has_focus());
 				CHECK_UNARY(ctrl_0->has_focus());
@@ -758,7 +758,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip prev control with FOCUS_CLICK") {
 				ctrl_1->set_focus_mode(Control::FocusMode::FOCUS_CLICK);
-				REQUIRE_EQ(ctrl_1->get_focus_mode(), Control::FocusMode::FOCUS_CLICK);
+				REQUIRE_OR_RETURN(ctrl_1->get_focus_mode() == Control::FocusMode::FOCUS_CLICK, "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_prev");
 				CHECK_UNARY_FALSE(ctrl_1->has_focus());
 				CHECK_UNARY(ctrl_0->has_focus());
@@ -766,7 +766,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 			SUBCASE("[SceneTree][Control] Skip prev top level control") {
 				ctrl_1->set_as_top_level(true);
-				REQUIRE_UNARY(ctrl_1->is_set_as_top_level());
+				REQUIRE_OR_RETURN(ctrl_1->is_set_as_top_level(), "Needed by the rest of the test.");
 				SEND_GUI_ACTION("ui_focus_prev");
 				CHECK_UNARY_FALSE(ctrl_1->has_focus());
 				CHECK_UNARY(ctrl_0->has_focus());
@@ -825,11 +825,11 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 				SUBCASE("[SceneTree][Control] Exist top level tree") {
 					ctrl_0->set_as_top_level(true);
-					REQUIRE_UNARY(ctrl_0->is_set_as_top_level());
+					REQUIRE_OR_RETURN(ctrl_0->is_set_as_top_level(), "Needed by the rest of the test.");
 
 					SUBCASE("[SceneTree][Control] Outside top level tree") {
 						ctrl->grab_focus();
-						REQUIRE_UNARY(ctrl->has_focus());
+						REQUIRE_OR_RETURN(ctrl->has_focus(), "Needed by the rest of the test.");
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
 							CHECK_UNARY(ctrl_1->has_focus());
@@ -843,7 +843,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 					SUBCASE("[SceneTree][Control] Inside top level tree") {
 						ctrl_0->grab_focus();
-						REQUIRE_UNARY(ctrl_0->has_focus());
+						REQUIRE_OR_RETURN(ctrl_0->has_focus(), "Needed by the rest of the test.");
 						SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 							SEND_GUI_ACTION("ui_focus_next");
 							CHECK_UNARY(ctrl_0_0->has_focus());
@@ -907,8 +907,8 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 						SUBCASE("[SceneTree][Control] The parent node is not visible") {
 							node_2d_2->hide();
-							REQUIRE_UNARY(ctrl_2_1->is_visible());
-							REQUIRE_UNARY_FALSE(ctrl_2_1->is_visible_in_tree());
+							REQUIRE_OR_RETURN(ctrl_2_1->is_visible(), "Needed by the rest of the test.");
+							REQUIRE_OR_RETURN(!(ctrl_2_1->is_visible_in_tree()), "Needed by the rest of the test.");
 							SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 								SEND_GUI_ACTION("ui_focus_next");
 								CHECK_UNARY_FALSE(ctrl->has_focus());
@@ -962,8 +962,8 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 						SUBCASE("[SceneTree][Control] The parent node is not visible") {
 							ctrl_0->hide();
-							REQUIRE_UNARY(ctrl_0_2->is_visible());
-							REQUIRE_UNARY_FALSE(ctrl_0_2->is_visible_in_tree());
+							REQUIRE_OR_RETURN(ctrl_0_2->is_visible(), "Needed by the rest of the test.");
+							REQUIRE_OR_RETURN(!(ctrl_0_2->is_visible_in_tree()), "Needed by the rest of the test.");
 							SUBCASE("[SceneTree][Control] Simulate ui_focus_prev action") {
 								SEND_GUI_ACTION("ui_focus_prev");
 								CHECK_UNARY_FALSE(ctrl->has_focus());
@@ -976,7 +976,7 @@ TEST_CASE("[SceneTree][Control] Find next/prev valid focus") {
 
 				SUBCASE("[SceneTree][Control] Exist hidden control tree") {
 					ctrl_0->hide();
-					REQUIRE_UNARY_FALSE(ctrl_0->is_visible());
+					REQUIRE_OR_RETURN(!(ctrl_0->is_visible()), "Needed by the rest of the test.");
 
 					SUBCASE("[SceneTree][Control] Simulate ui_focus_next action") {
 						SEND_GUI_ACTION("ui_focus_next");

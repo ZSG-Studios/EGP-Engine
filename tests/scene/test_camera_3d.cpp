@@ -137,7 +137,7 @@ TEST_CASE("[SceneTree][Camera3D] Position queries") {
 	SceneTree::get_singleton()->get_root()->add_child(mock_viewport);
 	mock_viewport->add_child(test_camera);
 	test_camera->set_keep_aspect_mode(Camera3D::KeepAspect::KEEP_WIDTH);
-	REQUIRE_MESSAGE(test_camera->is_current(), "Camera3D should be made current upon entering tree.");
+	REQUIRE_OR_RETURN(test_camera->is_current(), "Camera3D should be made current upon entering tree.");
 
 	SUBCASE("Orthogonal projection") {
 		test_camera->set_projection(Camera3D::ProjectionType::PROJECTION_ORTHOGONAL);

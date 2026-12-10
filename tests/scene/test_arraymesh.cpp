@@ -75,7 +75,7 @@ TEST_CASE("[SceneTree][ArrayMesh] Adding and modifying blendshapes.") {
 		mesh->add_blend_shape(name_b);
 		mesh->add_blend_shape(name_b);
 
-		REQUIRE(mesh->get_blend_shape_count() == 5);
+		REQUIRE_OR_RETURN(mesh->get_blend_shape_count() == 5, "Needed by the rest of the test.");
 	}
 
 	SUBCASE("Adding blend shape after surface is added causes error") {
@@ -222,12 +222,12 @@ TEST_CASE("[SceneTree][ArrayMesh] Surface metadata tests.") {
 	mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, box_array);
 
 	SUBCASE("Add 2 surfaces and count the number of surfaces in the mesh.") {
-		REQUIRE(mesh->get_surface_count() == 2);
+		REQUIRE_OR_RETURN(mesh->get_surface_count() == 2, "Needed by the rest of the test.");
 	}
 
 	SUBCASE("Get the surface array from mesh.") {
-		REQUIRE(mesh->surface_get_arrays(0)[0] == cylinder_array[0]);
-		REQUIRE(mesh->surface_get_arrays(1)[0] == box_array[0]);
+		REQUIRE_OR_RETURN(mesh->surface_get_arrays(0)[0] == cylinder_array[0], "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(mesh->surface_get_arrays(1)[0] == box_array[0], "Needed by the rest of the test.");
 	}
 
 	SUBCASE("Get the array length of a particular surface.") {
@@ -409,7 +409,7 @@ TEST_CASE("[SceneTree][ArrayMesh] Get/Set mesh metadata and actions") {
 	}
 
 	SUBCASE("Removing a surface decreases surface count.") {
-		REQUIRE(mesh->get_surface_count() == 2);
+		REQUIRE_OR_RETURN(mesh->get_surface_count() == 2, "Needed by the rest of the test.");
 		mesh->surface_remove(0);
 		CHECK(mesh->get_surface_count() == 1);
 		mesh->surface_remove(0);
@@ -417,14 +417,14 @@ TEST_CASE("[SceneTree][ArrayMesh] Get/Set mesh metadata and actions") {
 	}
 
 	SUBCASE("Remove the first surface and check the mesh's AABB.") {
-		REQUIRE(mesh->get_surface_count() >= 1);
+		REQUIRE_OR_RETURN(mesh->get_surface_count() >= 1, "Needed by the rest of the test.");
 		mesh->surface_remove(0);
 		const AABB box_aabb = AABB(-box_size / 2, box_size);
 		CHECK(mesh->get_aabb().is_equal_approx(box_aabb));
 	}
 
 	SUBCASE("Remove the last surface and check the mesh's AABB.") {
-		REQUIRE(mesh->get_surface_count() >= 1);
+		REQUIRE_OR_RETURN(mesh->get_surface_count() >= 1, "Needed by the rest of the test.");
 		mesh->surface_remove(mesh->get_surface_count() - 1);
 		const AABB cylinder_aabb = AABB(Vector3(-cylinder_radius, -cylinder_height / 2, -cylinder_radius),
 				Vector3(2 * cylinder_radius, cylinder_height, 2 * cylinder_radius));

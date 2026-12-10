@@ -34,7 +34,7 @@ namespace TestZip {
 
 void check_file_size(const String &p_path, int p_expected_size) {
 	Ref<FileAccess> f = FileAccess::open(p_path, FileAccess::READ);
-	REQUIRE(f.is_valid());
+	REQUIRE_OR_RETURN(f.is_valid(), "Needed by the rest of the test.");
 	CHECK(f->get_length() == p_expected_size);
 }
 

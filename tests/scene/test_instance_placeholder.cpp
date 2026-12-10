@@ -119,11 +119,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		// Pack the scene.
 		Ref<PackedScene> packed_scene = memnew(PackedScene);
 		const Error err = packed_scene->pack(scene);
-		REQUIRE(err == OK);
+		REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_int_property() == 12);
 
@@ -147,11 +147,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		// Pack the scene.
 		Ref<PackedScene> packed_scene = memnew(PackedScene);
 		const Error err = packed_scene->pack(scene);
-		REQUIRE(err == OK);
+		REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_child_count() == 1);
 		CHECK(created->get_reference_property().identity_compare(created->get_child(0, false)));
@@ -184,16 +184,16 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 		// Pack the scene.
 		Ref<PackedScene> packed_scene = memnew(PackedScene);
 		const Error err = packed_scene->pack(scene);
-		REQUIRE(err == OK);
+		REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_child_count() == 2);
 		Array created_array = created->get_reference_array_property();
-		REQUIRE(created_array.size() == node_array.size());
-		REQUIRE(created_array.size() == created->get_child_count());
+		REQUIRE_OR_RETURN(created_array.size() == node_array.size(), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(created_array.size() == created->get_child_count(), "Needed by the rest of the test.");
 
 		// Iterate over all nodes, since the ordering is not guaranteed.
 		for (int i = 0; i < node_array.size(); i++) {
@@ -231,7 +231,7 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_int_property() == 45);
 
 		root->queue_free();
@@ -257,11 +257,11 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		// Pack the scene.
 		Ref<PackedScene> packed_scene = memnew(PackedScene);
 		const Error err = packed_scene->pack(scene);
-		REQUIRE(err == OK);
+		REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_child_count() == 1);
 		CHECK(created->get_reference_property().identity_compare(overriding));
@@ -312,17 +312,17 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 		// Pack the scene.
 		Ref<PackedScene> packed_scene = memnew(PackedScene);
 		const Error err = packed_scene->pack(scene);
-		REQUIRE(err == OK);
+		REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 		// Instantiate the scene.
 		_TestInstancePlaceholderNode *created = Object::cast_to<_TestInstancePlaceholderNode>(ip->create_instance(true, packed_scene));
-		REQUIRE(created != nullptr);
+		REQUIRE_OR_RETURN(created != nullptr, "Needed by the rest of the test.");
 		CHECK(created->get_name() == "TestScene");
 		CHECK(created->get_child_count() == 2);
 		Array created_array = created->get_reference_array_property();
-		REQUIRE_FALSE(created_array.size() == referenced_array.size());
-		REQUIRE(created_array.size() == override_node_array.size());
-		REQUIRE_FALSE(created_array.size() == created->get_child_count());
+		REQUIRE_OR_RETURN(!(created_array.size() == referenced_array.size()), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(created_array.size() == override_node_array.size(), "Needed by the rest of the test.");
+		REQUIRE_OR_RETURN(!(created_array.size() == created->get_child_count()), "Needed by the rest of the test.");
 
 		// Iterate over all nodes, since the ordering is not guaranteed.
 		for (int i = 0; i < override_node_array.size(); i++) {
@@ -355,14 +355,14 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	// Pack the internal scene.
 	Ref<PackedScene> internal_scene = memnew(PackedScene);
 	Error err = internal_scene->pack(internal);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String internal_path = TestUtils::get_temp_path("instance_placeholder_test_internal.tscn");
 	err = ResourceSaver::save(internal_scene, internal_path);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Ref<PackedScene> internal_scene_loaded = ResourceLoader::load(internal_path, "PackedScene", ResourceFormatLoader::CacheMode::CACHE_MODE_IGNORE, &err);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	// Create the main scene.
 	Node *root = memnew(Node);
@@ -384,28 +384,28 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	// Pack the main scene.
 	Ref<PackedScene> main_scene = memnew(PackedScene);
 	err = main_scene->pack(root);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String main_path = TestUtils::get_temp_path("instance_placeholder_test_main.tscn");
 	err = ResourceSaver::save(main_scene, main_path);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	// // Instantiate the scene.
 	Ref<PackedScene> main_scene_loaded = ResourceLoader::load(main_path, "PackedScene", ResourceFormatLoader::CacheMode::CACHE_MODE_IGNORE, &err);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Node *instanced_main_node = main_scene_loaded->instantiate();
-	REQUIRE(instanced_main_node != nullptr);
+	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");
-	REQUIRE(instanced_main_node->get_child_count() == 2);
+	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 2, "Needed by the rest of the test.");
 	InstancePlaceholder *instanced_placeholder = Object::cast_to<InstancePlaceholder>(instanced_main_node->get_child(0, true));
-	REQUIRE(instanced_placeholder != nullptr);
+	REQUIRE_OR_RETURN(instanced_placeholder != nullptr, "Needed by the rest of the test.");
 
 	_TestInstancePlaceholderNode *final_node = Object::cast_to<_TestInstancePlaceholderNode>(instanced_placeholder->create_instance(true));
-	REQUIRE(final_node != nullptr);
-	REQUIRE(final_node->get_child_count() == 1);
-	REQUIRE(final_node->get_reference_property().identity_compare(final_node->get_child(0, true)));
+	REQUIRE_OR_RETURN(final_node != nullptr, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_child_count() == 1, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_reference_property().identity_compare(final_node->get_child(0, true)), "Needed by the rest of the test.");
 
 	instanced_main_node->queue_free();
 	memdelete(overriding);
@@ -444,14 +444,14 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	// Pack the internal scene.
 	Ref<PackedScene> internal_scene = memnew(PackedScene);
 	Error err = internal_scene->pack(internal);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String internal_path = TestUtils::get_temp_path("instance_placeholder_test_internal_override.tscn");
 	err = ResourceSaver::save(internal_scene, internal_path);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Ref<PackedScene> internal_scene_loaded = ResourceLoader::load(internal_path, "PackedScene", ResourceFormatLoader::CacheMode::CACHE_MODE_IGNORE, &err);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	// Create the main scene.
 	Node *root = memnew(Node);
@@ -485,30 +485,30 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 	// Pack the main scene.
 	Ref<PackedScene> main_scene = memnew(PackedScene);
 	err = main_scene->pack(root);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	const String main_path = TestUtils::get_temp_path("instance_placeholder_test_main_override.tscn");
 	err = ResourceSaver::save(main_scene, main_path);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	// // Instantiate the scene.
 	Ref<PackedScene> main_scene_loaded = ResourceLoader::load(main_path, "PackedScene", ResourceFormatLoader::CacheMode::CACHE_MODE_IGNORE, &err);
-	REQUIRE(err == OK);
+	REQUIRE_OR_RETURN(err == OK, "Needed by the rest of the test.");
 
 	Node *instanced_main_node = main_scene_loaded->instantiate();
-	REQUIRE(instanced_main_node != nullptr);
+	REQUIRE_OR_RETURN(instanced_main_node != nullptr, "Needed by the rest of the test.");
 	SceneTree::get_singleton()->get_root()->add_child(instanced_main_node);
 	CHECK(instanced_main_node->get_name() == "MainNode");
-	REQUIRE(instanced_main_node->get_child_count() == 3);
+	REQUIRE_OR_RETURN(instanced_main_node->get_child_count() == 3, "Needed by the rest of the test.");
 	InstancePlaceholder *instanced_placeholder = Object::cast_to<InstancePlaceholder>(instanced_main_node->get_child(0, true));
-	REQUIRE(instanced_placeholder != nullptr);
+	REQUIRE_OR_RETURN(instanced_placeholder != nullptr, "Needed by the rest of the test.");
 
 	_TestInstancePlaceholderNode *final_node = Object::cast_to<_TestInstancePlaceholderNode>(instanced_placeholder->create_instance(true));
-	REQUIRE(final_node != nullptr);
-	REQUIRE(final_node->get_child_count() == 3);
-	REQUIRE(final_node->get_reference_property().identity_compare(instanced_main_node->get_child(1, true)));
+	REQUIRE_OR_RETURN(final_node != nullptr, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_child_count() == 3, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(final_node->get_reference_property().identity_compare(instanced_main_node->get_child(1, true)), "Needed by the rest of the test.");
 	Array final_array = final_node->get_reference_array_property();
-	REQUIRE(final_array.size() == 3);
+	REQUIRE_OR_RETURN(final_array.size() == 3, "Needed by the rest of the test.");
 	Array wanted_node_array = {
 		instanced_main_node->get_child(2, true), // ExternalArrayMember
 		final_node->get_child(1, true), // ArrayRef1

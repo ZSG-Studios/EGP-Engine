@@ -150,7 +150,7 @@ TEST_CASE("[SceneTree][Generic6DOFJoint3D] Drive force and torque limits default
 
 TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Drive force and torque limits params round-trip per axis") {
 	PhysicsServer3D *physics_server = PhysicsServer3D::get_singleton();
-	REQUIRE(physics_server != nullptr);
+	REQUIRE_OR_RETURN(physics_server != nullptr, "Needed by the rest of the test.");
 
 	RID body_a;
 	RID body_b;
@@ -177,7 +177,7 @@ TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Drive force and torq
 
 TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Drive force and torque limits defaults are unlimited") {
 	PhysicsServer3D *physics_server = PhysicsServer3D::get_singleton();
-	REQUIRE(physics_server != nullptr);
+	REQUIRE_OR_RETURN(physics_server != nullptr, "Needed by the rest of the test.");
 
 	RID body_a;
 	RID body_b;
@@ -213,7 +213,7 @@ TEST_CASE("[SceneTree][Generic6DOFJoint3D] Legacy motor and DRIVE limits are sto
 
 TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] DRIVE FLT_MAX after legacy motor round-trips through storage") {
 	PhysicsServer3D *physics_server = PhysicsServer3D::get_singleton();
-	REQUIRE(physics_server != nullptr);
+	REQUIRE_OR_RETURN(physics_server != nullptr, "Needed by the rest of the test.");
 
 	RID body_a;
 	RID body_b;
@@ -233,14 +233,14 @@ TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] DRIVE FLT_MAX after 
 TEST_CASE("[SceneTree][Generic6DOFJoint3D] Default joint configuration does not emit MOTOR_FORCE_LIMIT deprecation warning") {
 	// Instancing a node should be silent
 	Generic6DOFJoint3D *joint = memnew(Generic6DOFJoint3D);
-	REQUIRE(joint != nullptr);
+	REQUIRE_OR_RETURN(joint != nullptr, "Needed by the rest of the test.");
 	memdelete(joint);
 }
 
 TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Node forwards drive defaults and per-axis updates to server") {
 	TestPhysicsServer3D::RecordingServer *server = TestPhysicsServer3D::RecordingServer::get_recording_singleton();
-	REQUIRE(server != nullptr);
-	REQUIRE(PhysicsServer3D::get_singleton() == server);
+	REQUIRE_OR_RETURN(server != nullptr, "Needed by the rest of the test.");
+	REQUIRE_OR_RETURN(PhysicsServer3D::get_singleton() == server, "Needed by the rest of the test.");
 	const uint32_t initial_bodies = server->get_body_count();
 	const uint32_t initial_joints = server->get_joint_count();
 

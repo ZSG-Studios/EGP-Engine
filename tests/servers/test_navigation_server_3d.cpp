@@ -614,8 +614,8 @@ TEST_SUITE("[Navigation3D]") {
 			source_geometry->merge(source_geometry); // Merging with itself.
 			const Vector<float> vertices = source_geometry->get_vertices();
 			const Vector<int> indices = source_geometry->get_indices();
-			REQUIRE_EQ(vertices.size(), 24);
-			REQUIRE_EQ(indices.size(), 12);
+			REQUIRE_OR_RETURN(vertices.size() == 24, "Needed by the rest of the test.");
+			REQUIRE_OR_RETURN(indices.size() == 12, "Needed by the rest of the test.");
 			// Check if first newly added vertex is the same as first vertex.
 			CHECK_EQ(vertices[0], vertices[12]);
 			CHECK_EQ(vertices[1], vertices[13]);
