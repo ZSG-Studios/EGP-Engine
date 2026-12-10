@@ -103,7 +103,7 @@ void DependencyEditor::_searched(const String &p_path) {
 	_update_file();
 }
 
-void DependencyEditor::_load_pressed(Object *p_item, int p_cell, int p_button, MouseButton p_mouse_button) {
+void DependencyEditor::_load_pressed(Object *p_item, int, int, MouseButton p_mouse_button) {
 	if (p_mouse_button != MouseButton::LEFT) {
 		return;
 	}
@@ -482,7 +482,7 @@ void DependencyEditorOwners::_select_file(int p_idx) {
 	emit_signal(SceneStringName(confirmed));
 }
 
-void DependencyEditorOwners::_empty_clicked(const Vector2 &p_pos, MouseButton p_mouse_button_index) {
+void DependencyEditorOwners::_empty_clicked(const Vector2 &, MouseButton p_mouse_button_index) {
 	if (p_mouse_button_index != MouseButton::LEFT) {
 		return;
 	}
@@ -993,7 +993,7 @@ void DependencyErrorDialog::ok_pressed() {
 	EditorNode::get_singleton()->load_scene_or_resource(for_file, !errors_fixed);
 }
 
-void DependencyErrorDialog::_on_files_button_clicked(TreeItem *p_item, int p_column, int p_id, MouseButton p_button) {
+void DependencyErrorDialog::_on_files_button_clicked(TreeItem *p_item, int, int p_id, MouseButton) {
 	switch (p_id) {
 		case BUTTON_ID_SEARCH: {
 			const String &meta = p_item->get_metadata(0);
@@ -1208,7 +1208,7 @@ void OrphanResourcesDialog::_delete_confirm() {
 	refresh();
 }
 
-void OrphanResourcesDialog::_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void OrphanResourcesDialog::_button_pressed(Object *p_item, int, int, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
