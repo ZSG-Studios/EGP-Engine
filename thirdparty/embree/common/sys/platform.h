@@ -3,10 +3,6 @@
 
 #pragma once
 
-#if !defined(_CRT_SECURE_NO_WARNINGS)
-#define _CRT_SECURE_NO_WARNINGS
-#endif
-
 #include <cstddef>
 #include <cassert>
 #include <cstdlib>
@@ -267,19 +263,14 @@ __forceinline std::string toString(long long value) {
 //#pragma warning(disable:94  ) // the size of an array must be greater than zero
 //#pragma warning(disable:1599) // declaration hides parameter
 //#pragma warning(disable:424 ) // extra ";" ignored
-#pragma warning(disable:2196) // routine is both "inline" and "noinline"
 //#pragma warning(disable:177 ) // label was declared but never referenced
 //#pragma warning(disable:114 ) // function was referenced but not defined
 //#pragma warning(disable:819 ) // template nesting depth does not match the previous declaration of function
-#pragma warning(disable:15335)  // was not vectorized: vectorization possible but seems inefficient
 #endif
 
 #if defined(_MSC_VER)
 //#pragma warning(disable:4200) // nonstandard extension used : zero-sized array in struct/union
-#pragma warning(disable:4800) // forcing value to bool 'true' or 'false' (performance warning)
 //#pragma warning(disable:4267) // '=' : conversion from 'size_t' to 'unsigned long', possible loss of data
-#pragma warning(disable:4244) // 'argument' : conversion from 'ssize_t' to 'unsigned int', possible loss of data
-#pragma warning(disable:4267) // conversion from 'size_t' to 'const int', possible loss of data
 //#pragma warning(disable:4355) // 'this' : used in base member initializer list
 //#pragma warning(disable:391 ) // '<=' : signed / unsigned mismatch
 //#pragma warning(disable:4018) // '<' : signed / unsigned mismatch
@@ -288,14 +279,7 @@ __forceinline std::string toString(long long value) {
 //#pragma warning(disable:4146) // unary minus operator applied to unsigned type, result still unsigned
 //#pragma warning(disable:4838) // conversion from 'unsigned int' to 'const int' requires a narrowing conversion)
 //#pragma warning(disable:4227) // anachronism used : qualifiers on reference are ignored
-#pragma warning(disable:4503) // decorated name length exceeded, name was truncated
-#pragma warning(disable:4180) // qualifier applied to function type has no meaning; ignored
-#pragma warning(disable:4258) // definition from the for loop is ignored; the definition from the enclosing scope is used
 
-#  if _MSC_VER < 1910 // prior to Visual studio 2017 (V141)
-#    pragma warning(disable:4101) // warning C4101: 'x': unreferenced local variable // a compiler bug issues wrong warnings
-#    pragma warning(disable:4789) // buffer '' of size 8 bytes will be overrun; 32 bytes will be written starting at offset 0
-#  endif
 
 #endif
 
@@ -314,15 +298,9 @@ __forceinline std::string toString(long long value) {
 #endif
 
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER) && !defined(__clang__)
-#pragma GCC diagnostic ignored "-Wpragmas"
 //#pragma GCC diagnostic ignored "-Wnarrowing"
-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 //#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 //#pragma GCC diagnostic ignored "-Warray-bounds"
-#pragma GCC diagnostic ignored "-Wattributes"
-#pragma GCC diagnostic ignored "-Wmisleading-indentation"
-#pragma GCC diagnostic ignored "-Wsign-compare"
-#pragma GCC diagnostic ignored "-Wparentheses"
 #endif
 
 #if defined(__clang__) && defined(__WIN32__)
