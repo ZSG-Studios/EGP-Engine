@@ -307,11 +307,16 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 		CHECK_FALSE(jolt->space_restore(scope.space, PackedByteArray()));
 
 		// A snapshot of format 9, from before BVH child node ids took 32 bits (bytes 8 to 11 hold the version, little-endian).
+		// Its checksum (the first 8 bytes of a SHA-256 of all that precedes it) is made again, so only the version check
+		// can refuse it.
 		PackedByteArray older = snapshot;
-		older.set(8, 9);
-		older.set(9, 0);
-		older.set(10, 0);
-		older.set(11, 0);
+		uint8_t *older_data = older.ptrw();
+		const uint32_t older_version = 9;
+		memcpy(older_data + 8, &older_version, sizeof(older_version));
+		const int64_t older_checksum_at = older.size() - 8;
+		unsigned char older_digest[32];
+		REQUIRE(CryptoCore::sha256(older_data, static_cast<size_t>(older_checksum_at), older_digest) == OK);
+		memcpy(older_data + older_checksum_at, older_digest, 8);
 		CHECK_FALSE(jolt->space_restore(scope.space, older));
 
 		PackedByteArray garbage;
