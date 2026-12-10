@@ -288,6 +288,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion does not sweep a concave s
 	CHECK(safe == real_t(1.0));
 	CHECK(unsafe == real_t(1.0));
 
+	// Starting inside the box (left edge at x = 20) changes nothing: what the shape starts inside is ignored.
+	parameters.transform = Transform2D(real_t(0.0), Vector2(40, 0));
+	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	CHECK(safe == real_t(1.0));
+	CHECK(unsafe == real_t(1.0));
+
 	ERR_PRINT_OFF;
 	parameters.motion = Vector2(static_cast<real_t>(Math::INF), real_t(0.0));
 	CHECK_FALSE(state->cast_motion(parameters, safe, unsafe));
@@ -666,6 +672,36 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q14 a skewed query shape is the parallelog
 	real_t unsafe = real_t(0.0);
 	REQUIRE(state->cast_motion(parameters, safe, unsafe));
 	CHECK(is_near(safe * real_t(40.0), real_t(19.5), CAST_TOLERANCE));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q15 queries accept every transform Godot accepts") {
+	QueryScope scope;
+
+	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+	PS2DT::ShapeResult results[4];
+
+	// A uniform scale of 0.003 (determinant 9e-6, below CMP_EPSILON) turns a rectangle of half extent 1000 into one of
+	// half extent 3, inside the box.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.rectangle(Vector2(1000, 1000));
+	parameters.transform = Transform2D().scaled(Vector2(real_t(0.003), real_t(0.003)));
+	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	CHECK(results[0].rid == box);
+
+	// A separation ray uses only its Y column: with a zero X column, the ray from y = -20, 30 px long, reaches the box.
+	parameters.shape_rid = scope.separation_ray(real_t(30.0), false);
+	parameters.transform = Transform2D(Vector2(), Vector2(0, 1), Vector2(0, -20));
+	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	CHECK(results[0].rid == box);
+
+	// Only a transform that collapses the shape exactly is refused.
+	ERR_PRINT_OFF;
+	parameters.shape_rid = scope.rectangle(Vector2(10, 10));
+	parameters.transform = Transform2D(Vector2(1, 0), Vector2(2, 0), Vector2());
+	CHECK(state->intersect_shape(parameters, results, 4) == 0);
+	ERR_PRINT_ON;
 }
 
 } // namespace TestJolt2DQueries

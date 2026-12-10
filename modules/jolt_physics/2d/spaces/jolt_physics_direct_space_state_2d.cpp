@@ -100,22 +100,23 @@ struct QueryShape2D {
 };
 
 // Places `p_shape` at the Godot transform `p_transform` (pixels), rotation, scale and skew alike, as
-// GodotCollisionSolver2D does and as JoltShapeCollide2D's place_shape does. Fails if the shape cannot be built or the
-// transform's basis is degenerate.
+// GodotCollisionSolver2D does and as JoltShapeCollide2D's place_shape does. Like Godot, any scale is accepted, however
+// small; only a transform that collapses the shape exactly is refused: a basis with a zero determinant, or for a
+// separation ray, which uses only the Y column, a zero Y column. Fails too if the shape cannot be built.
 bool make_query_shape(JoltShape2D &p_shape, const Transform2D &p_transform, QueryShape2D &r_query) {
-	ERR_FAIL_COND_V_MSG(Math::is_zero_approx(p_transform.determinant()), false, "A Jolt Physics 2D query was given a transform with a zero scale.");
-
 	real_t rotation = real_t(0.0);
 	JPH::ShapeRefC built;
 	r_query.scale = JPH::Vec3::sOne();
 
 	if (p_shape.get_type() == PS2DE::SHAPE_SEPARATION_RAY) {
 		// A ray is placed along the Y column of the transform, with its length scaled by that column.
-		built = p_shape.try_build();
 		const Vector2 axis = p_transform.columns[1];
+		ERR_FAIL_COND_V_MSG(axis == Vector2(), false, "A Jolt Physics 2D query was given a separation ray transform with a zero Y axis.");
+		built = p_shape.try_build();
 		rotation = Math::atan2(-axis.x, axis.y);
 		r_query.scale = JPH::Vec3(1.0f, static_cast<float>(axis.length()), 1.0f);
 	} else {
+		ERR_FAIL_COND_V_MSG(p_transform.determinant() == real_t(0.0), false, "A Jolt Physics 2D query was given a transform with a zero scale.");
 		built = p_shape.try_build_with_basis(Transform2D(p_transform.columns[0], p_transform.columns[1], Vector2()), rotation);
 	}
 
@@ -124,11 +125,12 @@ bool make_query_shape(JoltShape2D &p_shape, const Transform2D &p_transform, Quer
 	}
 
 	// A scale without a skew comes back as a scaled shape: take the scale out, so that a convex shape stays convex and
-	// can be swept by a motion.
+	// can be swept by a motion. The inner shape is referenced before the scaled shape is released, which may free it.
 	if (built->GetSubType() == JPH::EShapeSubType::Scaled) {
 		const JPH::ScaledShape *scaled = static_cast<const JPH::ScaledShape *>(built.GetPtr());
+		const JPH::ShapeRefC inner = scaled->GetInnerShape();
 		r_query.scale = scaled->GetScale();
-		built = scaled->GetInnerShape();
+		built = inner;
 	}
 
 	const JPH::Quat jolt_rotation = JoltConv2D::rot_to_jolt(rotation);
