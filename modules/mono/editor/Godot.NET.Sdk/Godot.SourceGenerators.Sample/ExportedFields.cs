@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-#pragma warning disable CS0169
-#pragma warning disable CS0414
-
 namespace Godot.SourceGenerators.Sample
 {
     [SuppressMessage("ReSharper", "BuiltInTypeReferenceStyle")]
