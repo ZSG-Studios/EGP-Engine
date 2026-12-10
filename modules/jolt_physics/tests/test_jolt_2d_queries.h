@@ -294,12 +294,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion does not sweep a concave s
 	ERR_PRINT_ON;
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape passes in rest_info and body_test_motion") {
+TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only where it starts, and a body of one is stuck there") {
 	QueryScope scope;
 
 	// The box's right face is at x = 50; the concave square's left edge moves from x = 80 to x = 20, into it.
-	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 	const RID concave = scope.concave_polygon(square_segments(real_t(20.0)));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
 
 	PS2DT::ShapeParameters parameters;
 	parameters.shape_rid = concave;
@@ -308,13 +310,35 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape passes in rest_
 	parameters.margin = real_t(1.0);
 
 	PS2DT::ShapeRestInfo rest;
-	CHECK_FALSE(scope.get_state()->rest_info(parameters, &rest));
+	PS2DT::ShapeResult shape_results[4];
+	Vector2 points[16];
+	int count = 0;
+	CHECK_FALSE(state->rest_info(parameters, &rest));
+	CHECK_FALSE(state->collide_shape(parameters, points, 8, count));
+	CHECK(state->intersect_shape(parameters, shape_results, 4) == 0);
+
+	// Starting with its left edge at x = 40, inside the box, the overlap where it starts is found, as in Godot.
+	parameters.transform = Transform2D(real_t(0.0), Vector2(60, 0));
+	REQUIRE(state->rest_info(parameters, &rest));
+	CHECK(rest.rid == box);
+	CHECK(state->collide_shape(parameters, points, 8, count));
+	CHECK(count > 0);
+	REQUIRE(state->intersect_shape(parameters, shape_results, 4) == 1);
+	CHECK(shape_results[0].rid == box);
 
 	// A body made of the concave shape is not stopped either: it travels the whole motion.
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(100, 0)), concave);
 	PS2DT::MotionResult result;
 	CHECK_FALSE(scope.test_motion(body, Vector2(-60, 0), result));
 	CHECK(is_near(result.travel, Vector2(-60, 0), real_t(0.01)));
+
+	// One that starts 30 px inside the box is still inside it after recovery: it is stuck, as in Godot, and moves
+	// only by the recovery, to the right.
+	const RID stuck_body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(40, 0)), concave);
+	REQUIRE(scope.test_motion(stuck_body, Vector2(-60, 0), result));
+	CHECK(result.collider == box);
+	CHECK(result.travel.x >= real_t(0.0));
+	CHECK(is_near(result.travel.y, real_t(0.0), real_t(0.01)));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {

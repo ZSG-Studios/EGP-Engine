@@ -209,8 +209,10 @@ const JPH::Shape *get_leaf_inner_shape(const Leaf2D &p_leaf) {
 }
 
 // Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. Faces are collected only without
-// motion (the motion shape has no faces). A concave query shape is not swept: with a motion it collides with
-// nothing, as in Godot, whose cast_motion gives 1.0/1.0 for it. Every hit is kept in the XY plane (PlanarCollector2D).
+// motion (the motion shape has no faces). A concave query shape is not swept: its motion is ignored and it
+// collides where it starts, as in Godot (GodotCollisionSolver2D::solve_concave drops the concave shape's motion).
+// cast_motion then gives 1.0/1.0 for it, as it ignores what the shape starts inside. Every hit is kept in the XY
+// plane (PlanarCollector2D).
 void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, bool p_collect_faces, const Leaf2D &p_leaf, JPH::CollideShapeCollector &r_collector) {
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = p_margin;
@@ -229,7 +231,7 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 	leaf_side.transform_com = p_leaf.transformed_shape.GetCenterOfMassTransform().PostTranslated(-base_offset).ToMat44();
 	leaf_side.scale = p_leaf.transformed_shape.GetShapeScale();
 
-	if (p_motion.IsNearZero()) {
+	if (p_motion.IsNearZero() || !p_query.convex) {
 		if (p_collect_faces) {
 			settings.mCollectFacesMode = JPH::ECollectFacesMode::CollectFaces;
 		}
@@ -238,14 +240,12 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 		return;
 	}
 
-	if (p_query.convex) {
-		JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*p_query.shape));
-		motion_shape.set_motion(p_query.transform_com.Multiply3x3Transposed(p_motion));
-		query_side.shape = &motion_shape;
+	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*p_query.shape));
+	motion_shape.set_motion(p_query.transform_com.Multiply3x3Transposed(p_motion));
+	query_side.shape = &motion_shape;
 
-		PlanarCollector2D planar_collector(query_side, leaf_side, r_collector);
-		p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
-	}
+	PlanarCollector2D planar_collector(query_side, leaf_side, r_collector);
+	p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
 }
 
 bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
@@ -934,11 +934,6 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 			continue;
 		}
 
-		// Concave shapes are not swept; they let the body pass, as in Godot.
-		if (!query.convex) {
-			continue;
-		}
-
 		collect_leaves(*space, query.get_bounds(motion, 0.0f), motion_filter, motion_filter, motion_filter, leaves);
 
 		bool stuck = false;
@@ -950,7 +945,8 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 				continue;
 			}
 
-			// Does it collide going all the way?
+			// Does it collide going all the way? A concave body shape is not swept (collide_leaf), so this is whether
+			// it overlaps where it is; then it is stuck, as in Godot.
 			if (!leaf_collides(query, motion, 0.0f, leaf)) {
 				continue;
 			}
