@@ -53,7 +53,9 @@ static void _gaussianFilter(uint8_t* dst, uint8_t* src, int32_t stride, int32_t 
 
     auto iarr = 1.0f / (dimension + dimension + 1);
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int y = 0; y < h; ++y) {
         rasterGaussianFilterRow(dst + y * stride * 4, src + y * stride * 4, w, dimension, iarr);
     }
@@ -71,7 +73,9 @@ static void _gaussianXYFlip(uint32_t* src, uint32_t* dst, int32_t stride, int32_
         dst += ((bbox.xMin * stride) + bbox.yMin);
     }
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t x = 0; x < w; x += BLOCK) {
         auto bx = std::min(w, x + BLOCK) - x;
         auto in = &src[x];
@@ -285,7 +289,9 @@ bool effectMotionBlur(SwCompositor* cmp, SwSurface* surface, const RenderEffectM
     auto src = cmp->image.buf32 + bbox.yMin * stride + bbox.xMin;
     auto dst = buffer.buf32 + bbox.yMin * stride + bbox.xMin;
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < h; ++y) {
         // Y clamping and row addressing are shared by all pixels in this row.
         const uint32_t* tapRows[SwMotionBlur::MAX_TAPS];
@@ -339,7 +345,9 @@ static void _dropShadowFilter(uint32_t* dst, uint32_t* src, int stride, int w, i
     auto iarr = 1.0f / (dimension + dimension + 1);
     auto end = w - 1;
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int y = 0; y < h; ++y) {
         auto p = y * stride;
         auto i = p;                     //current index

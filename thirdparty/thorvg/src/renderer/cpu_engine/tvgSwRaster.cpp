@@ -357,7 +357,7 @@ static bool _rasterCompositeMaskedRle(SwSurface* surface, SwRle* rle, const Rend
         if (span->coverage == 255) src = a;
         else src = MULTIPLY(a, span->coverage);
         auto ialpha = 255 - src;
-        for (auto x = 0; x < len; ++x, ++cmp) {
+        for (auto px = 0; px < len; ++px, ++cmp) {
             *cmp = maskOp(src, *cmp, ialpha);
         }
     }
@@ -378,7 +378,7 @@ static bool _rasterDirectMaskedRle(SwSurface* surface, SwRle* rle, const RenderR
         auto dst = &surface->buf8[span->y * surface->stride + x];
         if (span->coverage == 255) src = a;
         else src = MULTIPLY(a, span->coverage);
-        for (auto x = 0; x < len; ++x, ++cmp, ++dst) {
+        for (auto px = 0; px < len; ++px, ++cmp, ++dst) {
             auto tmp = maskOp(src, *cmp, 0);     //not use alpha
             *dst = tmp + MULTIPLY(*dst, ~tmp);
         }
@@ -418,7 +418,7 @@ static bool _rasterMattedRle(SwSurface* surface, SwRle* rle, const RenderRegion&
             auto cmp = &cbuffer[(span->y * surface->compositor->image.stride + x) * csize];
             if (span->coverage == 255) src = color;
             else src = ALPHA_BLEND(color, span->coverage);
-            for (auto x = 0; x < len; ++x, ++dst, cmp += csize) {
+            for (auto px = 0; px < len; ++px, ++dst, cmp += csize) {
                 auto tmp = ALPHA_BLEND(src, alpha(cmp));
                 *dst = tmp + ALPHA_BLEND(*dst, IA(tmp));
             }
@@ -432,7 +432,7 @@ static bool _rasterMattedRle(SwSurface* surface, SwRle* rle, const RenderRegion&
             auto cmp = &cbuffer[(span->y * surface->compositor->image.stride + x) * csize];
             if (span->coverage == 255) src = c.a;
             else src = MULTIPLY(c.a, span->coverage);
-            for (auto x = 0; x < len; ++x, ++dst, cmp += csize) {
+            for (auto px = 0; px < len; ++px, ++dst, cmp += csize) {
                 *dst = INTERPOLATE8(src, *dst, alpha(cmp));
             }
         }
@@ -455,11 +455,11 @@ static bool _rasterBlendingRle(SwSurface* surface, const SwRle* rle, const Rende
         if (!span->fetch(bbox, x, len)) continue;
         auto dst = &surface->buf32[span->y * surface->stride + x];
         if (span->coverage == 255) {
-            for (auto x = 0; x < len; ++x, ++dst) {
+            for (auto px = 0; px < len; ++px, ++dst) {
                 *dst = surface->blender(surface, color, *dst);
             }
         } else {
-            for (auto x = 0; x < len; ++x, ++dst) {
+            for (auto px = 0; px < len; ++px, ++dst) {
                 *dst = INTERPOLATE(surface->blender(surface, color, *dst), *dst, span->coverage);
             }
         }
@@ -482,7 +482,7 @@ static bool _rasterSolidRle(SwSurface* surface, const SwRle* rle, const RenderRe
                 auto dst = &surface->buf32[span->y * surface->stride + x];
                 auto src = ALPHA_BLEND(color, span->coverage);
                 auto ialpha = 255 - span->coverage;
-                for (auto x = 0; x < len; ++x, ++dst) {
+                for (auto px = 0; px < len; ++px, ++dst) {
                     *dst = src + ALPHA_BLEND(*dst, ialpha);
                 }
             }
@@ -495,7 +495,7 @@ static bool _rasterSolidRle(SwSurface* surface, const SwRle* rle, const RenderRe
             else {
                 auto dst = &surface->buf8[span->y * surface->stride + x];
                 auto ialpha = 255 - span->coverage;
-                for (auto x = 0; x < len; ++x, ++dst) {
+                for (auto px = 0; px < len; ++px, ++dst) {
                     *dst = span->coverage + MULTIPLY(*dst, ialpha);
                 }
             }
@@ -554,7 +554,9 @@ static bool _rasterScaledMattedImage(SwSurface* surface, const SwImage& image, c
     auto scaleMethod = _scaleMethod(image);
     auto sampleSize = _sampleSize(image.scale);
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (auto y = bbox.yMin; y < bbox.yMax; ++y) {
         int32_t miny = 0, maxy = 0;
         SCALED_IMAGE_RANGE_Y(y)
@@ -580,7 +582,9 @@ static bool _rasterScaledBlendingImage(SwSurface* surface, const SwImage& image,
     auto scaleMethod = _scaleMethod(image);
     auto sampleSize = _sampleSize(image.scale);
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (auto y = bbox.yMin; y < bbox.yMax; ++y) {
         int32_t miny = 0, maxy = 0;
         SCALED_IMAGE_RANGE_Y(y)
@@ -601,7 +605,9 @@ static bool _rasterScaledImage(SwSurface* surface, const SwImage& image, const M
 
     // 32bits channels
     if (surface->channelSize == sizeof(uint32_t)) {
+        #ifdef _OPENMP
         #pragma omp parallel for
+        #endif
         for (auto y = bbox.yMin; y < bbox.yMax; ++y) {
             int32_t miny = 0, maxy = 0;
             SCALED_IMAGE_RANGE_Y(y)
@@ -637,7 +643,9 @@ static bool _rasterScaledImage(SwSurface* surface, const SwImage& image, const M
             }
         }
     } else if (surface->channelSize == sizeof(uint8_t)) {
+        #ifdef _OPENMP
         #pragma omp parallel for
+        #endif
         for (auto y = bbox.yMin; y < bbox.yMax; ++y) {
             int32_t miny = 0, maxy = 0;
             SCALED_IMAGE_RANGE_Y(y)
@@ -784,12 +792,12 @@ static bool _rasterDirectMattedRleImage(SwSurface* surface, const SwImage& image
         auto img = image.buf32 + (span->y + image.oy) * image.stride + (x + image.ox);
         auto a = MULTIPLY(span->coverage, opacity);
         if (a == 255) {
-            for (auto x = 0; x < len; ++x, ++dst, ++img, cmp += csize) {
+            for (auto px = 0; px < len; ++px, ++dst, ++img, cmp += csize) {
                 auto tmp = ALPHA_BLEND(*img, alpha(cmp));
                 *dst = tmp + ALPHA_BLEND(*dst, IA(tmp));
             }
         } else {
-            for (auto x = 0; x < len; ++x, ++dst, ++img, cmp += csize) {
+            for (auto px = 0; px < len; ++px, ++dst, ++img, cmp += csize) {
                 auto tmp = ALPHA_BLEND(*img, MULTIPLY(a, alpha(cmp)));
                 *dst = tmp + ALPHA_BLEND(*dst, IA(tmp));
             }
@@ -809,11 +817,11 @@ static bool _rasterDirectBlendingRleImage(SwSurface* surface, const SwImage& ima
         auto src = image.buf32 + (span->y + image.oy) * image.stride + (x + image.ox);
         auto alpha = MULTIPLY(span->coverage, opacity);
         if (alpha == 255) {
-            for (auto x = 0; x < len; ++x, ++dst, ++src) {
+            for (auto px = 0; px < len; ++px, ++dst, ++src) {
                 *dst = surface->blender(surface, UNPREMULTIPLY(*src), *dst);
             }
         } else {
-            for (auto x = 0; x < len; ++x, ++dst, ++src) {
+            for (auto px = 0; px < len; ++px, ++dst, ++src) {
                 *dst = INTERPOLATE(surface->blender(surface, UNPREMULTIPLY(*src), *dst), *dst, MULTIPLY(alpha, A(*src)));
             }
         }
@@ -1306,7 +1314,9 @@ void rasterUnpremultiplySurface(RenderSurface* surface)
 
     TVGLOG("SW_ENGINE", "Unpremultiply [Size: %d x %d]", surface->w, surface->h);
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < (int32_t)surface->h; y++) {
         rasterUnpremultiply(surface->buf32 + surface->stride * uint32_t(y), surface->w);
     }
@@ -1321,7 +1331,9 @@ void rasterPremultiplySurface(RenderSurface* surface)
 
     TVGLOG("SW_ENGINE", "Premultiply [Size: %d x %d]", surface->w, surface->h);
 
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < (int32_t)surface->h; ++y) {
         rasterPremultiply(surface->buf32 + surface->stride * uint32_t(y), surface->w);
     }

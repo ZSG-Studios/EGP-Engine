@@ -186,7 +186,7 @@ bool cRasterTranslucentRle(SwSurface* surface, const SwRle* rle, const RenderReg
             if (span->coverage < 255) src = ALPHA_BLEND(color, span->coverage);
             else src = color;
             auto ialpha = IA(src);
-            for (auto x = 0; x < len; ++x, ++dst) {
+            for (auto px = 0; px < len; ++px, ++dst) {
                 *dst = src + ALPHA_BLEND(*dst, ialpha);
             }
         }
@@ -199,7 +199,7 @@ bool cRasterTranslucentRle(SwSurface* surface, const SwRle* rle, const RenderReg
             if (span->coverage < 255) src = MULTIPLY(span->coverage, c.a);
             else src = c.a;
             auto ialpha = ~c.a;
-            for (auto x = 0; x < len; ++x, ++dst) {
+            for (auto px = 0; px < len; ++px, ++dst) {
                 *dst = src + MULTIPLY(*dst, ialpha);
             }
         }
@@ -239,7 +239,9 @@ bool cRasterABGRtoARGB(RenderSurface* surface)
     TVGLOG("SW_ENGINE", "Convert ColorSpace ABGR - ARGB [Size: %d x %d]", surface->w, surface->h);
 
     auto buffer = surface->buf32;
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < (int32_t)surface->h; ++y) {
         auto dst = buffer + uint32_t(y) * surface->stride;
         for (uint32_t x = 0; x < surface->w; ++x, ++dst) {

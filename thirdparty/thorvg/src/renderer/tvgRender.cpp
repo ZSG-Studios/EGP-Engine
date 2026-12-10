@@ -39,23 +39,23 @@ RenderSurface::RenderSurface(const RenderSurface* rhs)
     opaque = rhs->opaque;
 }
 
-void RenderSurface::setup(pixel_t* data, uint32_t stride, uint32_t w, uint32_t h, uint8_t channelSize, ColorSpace cs)
+void RenderSurface::setup(pixel_t* p_data, uint32_t p_stride, uint32_t p_w, uint32_t p_h, uint8_t p_channelSize, ColorSpace p_cs)
 {
-    if (cs == ColorSpace::XBGR8888) {
-        cs = ColorSpace::ABGR8888;
+    if (p_cs == ColorSpace::XBGR8888) {
+        p_cs = ColorSpace::ABGR8888;
         this->opaque = true;
-    } else if (cs == ColorSpace::XRGB8888) {
-        cs = ColorSpace::ARGB8888;
+    } else if (p_cs == ColorSpace::XRGB8888) {
+        p_cs = ColorSpace::ARGB8888;
         this->opaque = true;
     }
 
-    this->data = data;
-    this->stride = stride;
-    this->w = w;
-    this->h = h;
-    this->channelSize = channelSize;
-    this->cs = cs;
-    this->premultiplied = (cs == ColorSpace::ABGR8888 || cs == ColorSpace::ARGB8888);
+    this->data = p_data;
+    this->stride = p_stride;
+    this->w = p_w;
+    this->h = p_h;
+    this->channelSize = p_channelSize;
+    this->cs = p_cs;
+    this->premultiplied = (p_cs == ColorSpace::ABGR8888 || p_cs == ColorSpace::ARGB8888);
 }
 
 /************************************************************************/
@@ -109,14 +109,14 @@ void RenderPath::addCircle(float cx, float cy, float rx, float ry, bool cw)
     auto ryKappa = ry * PATH_KAPPA;
 
     cmds.grow(6);
-    auto cmds = this->cmds.end();
+    auto newCmds = this->cmds.end();
 
-    cmds[0] = PathCommand::MoveTo;
-    cmds[1] = PathCommand::CubicTo;
-    cmds[2] = PathCommand::CubicTo;
-    cmds[3] = PathCommand::CubicTo;
-    cmds[4] = PathCommand::CubicTo;
-    cmds[5] = PathCommand::Close;
+    newCmds[0] = PathCommand::MoveTo;
+    newCmds[1] = PathCommand::CubicTo;
+    newCmds[2] = PathCommand::CubicTo;
+    newCmds[3] = PathCommand::CubicTo;
+    newCmds[4] = PathCommand::CubicTo;
+    newCmds[5] = PathCommand::Close;
 
     this->cmds.count += 6;
 
@@ -124,21 +124,21 @@ void RenderPath::addCircle(float cx, float cy, float rx, float ry, bool cw)
     int* idx = cw ? table[0] : table[1];
 
     pts.grow(13);
-    auto pts = this->pts.end();
+    auto newPts = this->pts.end();
 
-    pts[idx[0]] = {cx, cy - ry};  // moveTo
-    pts[idx[1]] = {cx + rxKappa, cy - ry};
-    pts[idx[2]] = {cx + rx, cy - ryKappa};
-    pts[idx[3]] = {cx + rx, cy};  // cubicTo
-    pts[idx[4]] = {cx + rx, cy + ryKappa};
-    pts[idx[5]] = {cx + rxKappa, cy + ry};
-    pts[idx[6]] = {cx, cy + ry};  // cubicTo
-    pts[idx[7]] = {cx - rxKappa, cy + ry};
-    pts[idx[8]] = {cx - rx, cy + ryKappa};
-    pts[idx[9]] = {cx - rx, cy};  // cubicTo
-    pts[idx[10]] = {cx - rx, cy - ryKappa};
-    pts[idx[11]] = {cx - rxKappa, cy - ry};
-    pts[idx[12]] = {cx, cy - ry};  // cubicTo
+    newPts[idx[0]] = {cx, cy - ry};  // moveTo
+    newPts[idx[1]] = {cx + rxKappa, cy - ry};
+    newPts[idx[2]] = {cx + rx, cy - ryKappa};
+    newPts[idx[3]] = {cx + rx, cy};  // cubicTo
+    newPts[idx[4]] = {cx + rx, cy + ryKappa};
+    newPts[idx[5]] = {cx + rxKappa, cy + ry};
+    newPts[idx[6]] = {cx, cy + ry};  // cubicTo
+    newPts[idx[7]] = {cx - rxKappa, cy + ry};
+    newPts[idx[8]] = {cx - rx, cy + ryKappa};
+    newPts[idx[9]] = {cx - rx, cy};  // cubicTo
+    newPts[idx[10]] = {cx - rx, cy - ryKappa};
+    newPts[idx[11]] = {cx - rxKappa, cy - ry};
+    newPts[idx[12]] = {cx, cy - ry};  // cubicTo
 
     this->pts.count += 13;
 }
@@ -149,21 +149,21 @@ void RenderPath::addRect(float x, float y, float w, float h, float rx, float ry,
         cmds.grow(5);
         pts.grow(4);
 
-        auto cmds = this->cmds.end();
-        auto pts = this->pts.end();
+        auto newCmds = this->cmds.end();
+        auto newPts = this->pts.end();
 
-        cmds[0] = PathCommand::MoveTo;
-        cmds[1] = cmds[2] = cmds[3] = PathCommand::LineTo;
-        cmds[4] = PathCommand::Close;
+        newCmds[0] = PathCommand::MoveTo;
+        newCmds[1] = newCmds[2] = newCmds[3] = PathCommand::LineTo;
+        newCmds[4] = PathCommand::Close;
 
-        pts[0] = {x + w, y};
-        pts[2] = {x, y + h};
+        newPts[0] = {x + w, y};
+        newPts[2] = {x, y + h};
         if (cw) {
-            pts[1] = {x + w, y + h};
-            pts[3] = {x, y};
+            newPts[1] = {x + w, y + h};
+            newPts[3] = {x, y};
         } else {
-            pts[1] = {x, y};
-            pts[3] = {x + w, y + h};
+            newPts[1] = {x, y};
+            newPts[3] = {x + w, y + h};
         }
 
         this->cmds.count += 5;
@@ -177,53 +177,53 @@ void RenderPath::addRect(float x, float y, float w, float h, float rx, float ry,
         cmds.grow(10);
         pts.grow(17);
 
-        auto cmds = this->cmds.end();
-        auto pts = this->pts.end();
+        auto newCmds = this->cmds.end();
+        auto newPts = this->pts.end();
 
-        cmds[0] = PathCommand::MoveTo;
-        cmds[9] = PathCommand::Close;
-        pts[0] = {x + w, y + ry};  // move
+        newCmds[0] = PathCommand::MoveTo;
+        newCmds[9] = PathCommand::Close;
+        newPts[0] = {x + w, y + ry};  // move
 
         if (cw) {
-            cmds[1] = cmds[3] = cmds[5] = cmds[7] = PathCommand::LineTo;
-            cmds[2] = cmds[4] = cmds[6] = cmds[8] = PathCommand::CubicTo;
+            newCmds[1] = newCmds[3] = newCmds[5] = newCmds[7] = PathCommand::LineTo;
+            newCmds[2] = newCmds[4] = newCmds[6] = newCmds[8] = PathCommand::CubicTo;
 
-            pts[1] = {x + w, y + h - ry};  // line
-            pts[2] = {x + w, y + h - ry + hr.y};
-            pts[3] = {x + w - rx + hr.x, y + h};
-            pts[4] = {x + w - rx, y + h};  // cubic
-            pts[5] = {x + rx, y + h};      // line
-            pts[6] = {x + rx - hr.x, y + h};
-            pts[7] = {x, y + h - ry + hr.y};
-            pts[8] = {x, y + h - ry};  // cubic
-            pts[9] = {x, y + ry};      // line
-            pts[10] = {x, y + ry - hr.y};
-            pts[11] = {x + rx - hr.x, y};
-            pts[12] = {x + rx, y};      // cubic
-            pts[13] = {x + w - rx, y};  // line
-            pts[14] = {x + w - rx + hr.x, y};
-            pts[15] = {x + w, y + ry - hr.y};
-            pts[16] = {x + w, y + ry};  // cubic
+            newPts[1] = {x + w, y + h - ry};  // line
+            newPts[2] = {x + w, y + h - ry + hr.y};
+            newPts[3] = {x + w - rx + hr.x, y + h};
+            newPts[4] = {x + w - rx, y + h};  // cubic
+            newPts[5] = {x + rx, y + h};      // line
+            newPts[6] = {x + rx - hr.x, y + h};
+            newPts[7] = {x, y + h - ry + hr.y};
+            newPts[8] = {x, y + h - ry};  // cubic
+            newPts[9] = {x, y + ry};      // line
+            newPts[10] = {x, y + ry - hr.y};
+            newPts[11] = {x + rx - hr.x, y};
+            newPts[12] = {x + rx, y};      // cubic
+            newPts[13] = {x + w - rx, y};  // line
+            newPts[14] = {x + w - rx + hr.x, y};
+            newPts[15] = {x + w, y + ry - hr.y};
+            newPts[16] = {x + w, y + ry};  // cubic
         } else {
-            cmds[1] = cmds[3] = cmds[5] = cmds[7] = PathCommand::CubicTo;
-            cmds[2] = cmds[4] = cmds[6] = cmds[8] = PathCommand::LineTo;
+            newCmds[1] = newCmds[3] = newCmds[5] = newCmds[7] = PathCommand::CubicTo;
+            newCmds[2] = newCmds[4] = newCmds[6] = newCmds[8] = PathCommand::LineTo;
 
-            pts[1] = {x + w, y + ry - hr.y};
-            pts[2] = {x + w - rx + hr.x, y};
-            pts[3] = {x + w - rx, y};  // cubic
-            pts[4] = {x + rx, y};      // line
-            pts[5] = {x + rx - hr.x, y};
-            pts[6] = {x, y + ry - hr.y};
-            pts[7] = {x, y + ry};      // cubic
-            pts[8] = {x, y + h - ry};  // line
-            pts[9] = {x, y + h - ry + hr.y};
-            pts[10] = {x + rx - hr.x, y + h};
-            pts[11] = {x + rx, y + h};      // cubic
-            pts[12] = {x + w - rx, y + h};  // line
-            pts[13] = {x + w - rx + hr.x, y + h};
-            pts[14] = {x + w, y + h - ry + hr.y};
-            pts[15] = {x + w, y + h - ry};  // cubic
-            pts[16] = {x + w, y + ry};      // line
+            newPts[1] = {x + w, y + ry - hr.y};
+            newPts[2] = {x + w - rx + hr.x, y};
+            newPts[3] = {x + w - rx, y};  // cubic
+            newPts[4] = {x + rx, y};      // line
+            newPts[5] = {x + rx - hr.x, y};
+            newPts[6] = {x, y + ry - hr.y};
+            newPts[7] = {x, y + ry};      // cubic
+            newPts[8] = {x, y + h - ry};  // line
+            newPts[9] = {x, y + h - ry + hr.y};
+            newPts[10] = {x + rx - hr.x, y + h};
+            newPts[11] = {x + rx, y + h};      // cubic
+            newPts[12] = {x + w - rx, y + h};  // line
+            newPts[13] = {x + w - rx + hr.x, y + h};
+            newPts[14] = {x + w, y + h - ry + hr.y};
+            newPts[15] = {x + w, y + h - ry};  // cubic
+            newPts[16] = {x + w, y + ry};      // line
         }
 
         this->cmds.count += 10;
@@ -240,11 +240,11 @@ bool RenderPath::bounds(const Matrix* m, BBox& box)
     auto pt = pts.begin();
     auto cmd = cmds.begin();
 
-    auto assign = [&](const Point& pt, BBox& box) -> void {
-        if (pt.x < box.min.x) box.min.x = pt.x;
-        if (pt.y < box.min.y) box.min.y = pt.y;
-        if (pt.x > box.max.x) box.max.x = pt.x;
-        if (pt.y > box.max.y) box.max.y = pt.y;
+    auto assign = [&](const Point& point, BBox& bb) -> void {
+        if (point.x < bb.min.x) bb.min.x = point.x;
+        if (point.y < bb.min.y) bb.min.y = point.y;
+        if (point.x > bb.max.x) bb.max.x = point.x;
+        if (point.y > bb.max.y) bb.max.y = point.y;
     };
 
     while (cmd < cmds.end()) {
@@ -691,8 +691,8 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
 {
     if (in.pts.count < 2 || tvg::zero(begin - end)) return false;
 
-    float begin = this->begin, end = this->end;
-    _get(begin, end);
+    float trimBegin = this->begin, trimEnd = this->end;
+    _get(trimBegin, trimEnd);
 
     out.cmds.reserve(in.cmds.count * 2);
     out.pts.reserve(in.pts.count * 2);
@@ -707,7 +707,7 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
         while (i < in.cmds.count) {
             switch (in.cmds[i]) {
                 case PathCommand::MoveTo: {
-                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, begin, end, *(cmds - 1) == PathCommand::Close, out);
+                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
                     startPts = pts;
                     startCmds = cmds;
                     ++pts;
@@ -726,7 +726,7 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
                 }
                 case PathCommand::Close: {
                     ++cmds;
-                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, begin, end, *(cmds - 1) == PathCommand::Close, out);
+                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
                     startPts = pts;
                     startCmds = cmds;
                     break;
@@ -734,9 +734,9 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
             }
             i++;
         }
-        if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, begin, end, *(cmds - 1) == PathCommand::Close, out);
+        if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
     } else {
-        _trim(in.cmds.data, in.cmds.count, in.pts.data, in.pts.count, begin, end, false, out);
+        _trim(in.cmds.data, in.cmds.count, in.pts.data, in.pts.count, trimBegin, trimEnd, false, out);
     }
 
     return out.pts.count >= 2;

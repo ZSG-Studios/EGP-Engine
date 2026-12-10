@@ -507,13 +507,13 @@ static ConicAARange _conicAARange(const SwFill* fill, float rx, float ry, uint32
 
 static uint32_t _conicPixel(const SwFill* fill, float rx, float ry, uint32_t i, const ConicAARange& range)
 {
-    auto t = [](const SwFill* fill, float rx, float ry) {
+    auto conicT = [](const SwFill* f, float x, float y) {
         // atan2 starts at 3 o'clock; offset rotates to the configured start angle.
-        auto t = atan2f(ry, rx) * (0.5f / MATH_PI) + fill->conic.offset;
+        auto t = atan2f(y, x) * (0.5f / MATH_PI) + f->conic.offset;
         return t - floorf(t);  // wrap to [0..1)
     };
 
-    if (i < range.begin || i >= range.end) return _pixel(fill, t(fill, rx, ry));
+    if (i < range.begin || i >= range.end) return _pixel(fill, conicT(fill, rx, ry));
     auto distance = range.distance + (i - range.begin) * fill->conic.distanceDx;
     return INTERPOLATE(fill->ctable[0], fill->ctable[SW_COLOR_TABLE - 1], static_cast<uint8_t>(255.0f * (distance + 0.5f)));  // distance is kept within (-0.5f, 0.5f) by _conicAARange()
 }

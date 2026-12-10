@@ -103,7 +103,7 @@ struct RenderCompositor
 struct RenderRegion : Region
 {
     RenderRegion() = default;
-    constexpr RenderRegion(int32_t xMin, int32_t yMin, int32_t xMax, int32_t yMax) : Region{xMin, yMin, xMax, yMax} {}
+    constexpr RenderRegion(int32_t x0, int32_t y0, int32_t x1, int32_t y1) : Region{x0, y0, x1, y1} {}
 
     static constexpr RenderRegion intersect(const RenderRegion& lhs, const RenderRegion& rhs)
     {

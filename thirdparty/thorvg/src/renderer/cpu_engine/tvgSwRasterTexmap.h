@@ -539,7 +539,7 @@ static void _rasterPolygonImage(TexmapCtx& ctx, Polygon& polygon, bool needAA)
 bool rasterTexmapPolygon(SwSurface* surface, const SwImage& image, const Matrix& transform, const RenderRegion& bbox, uint8_t opacity)
 {
     //Prepare vertices. Shift XY coordinates to match the sub-pixeling technique.
-    TexmapCtx ctx = {surface, image, bbox, opacity};
+    TexmapCtx ctx = {surface, image, bbox, opacity, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
     Vertex vertices[4];
     vertices[0] = {{0.0f, 0.0f}, {0.0f, 0.0f}};
     vertices[1] = {{float(image.w), 0.0f}, {float(image.w), 0.0f}};

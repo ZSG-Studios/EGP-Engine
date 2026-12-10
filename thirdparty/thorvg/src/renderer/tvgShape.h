@@ -58,16 +58,16 @@ struct ShapeImpl : Shape
         return ret;
     }
 
-    bool needComposition(uint8_t opacity)
+    bool needComposition(uint8_t p_opacity)
     {
-        if (opacity == 0) return false;
+        if (p_opacity == 0) return false;
 
         //Shape composition is only necessary when stroking & fill are valid.
         if (!rs.stroke || rs.stroke->width < FLOAT_EPSILON || (!rs.stroke->fill && rs.stroke->color.a == 0)) return false;
         if (!rs.fill && rs.color.a == 0) return false;
 
         //translucent fill & stroke
-        if (opacity < 255) {
+        if (p_opacity < 255) {
             impl.mark(CompositionFlag::Opacity);
             return true;
         }
@@ -99,16 +99,16 @@ struct ShapeImpl : Shape
         return (flag == RenderUpdateFlag::None);
     }
 
-    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t opacity, RenderUpdateFlag flag, bool clipper)
+    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t p_opacity, RenderUpdateFlag flag, bool clipper)
     {
-        if (needComposition(opacity)) {
+        if (needComposition(p_opacity)) {
             /* Overriding opacity value. If this scene is half-translucent,
                It must do intermediate composition with that opacity value. */ 
-            this->opacity = opacity;
-            opacity = 255;
+            this->opacity = p_opacity;
+            p_opacity = 255;
         }
 
-        impl.rd = renderer->prepare(rs, impl.rd, transform, clips, opacity, flag, clipper);
+        impl.rd = renderer->prepare(rs, impl.rd, transform, clips, p_opacity, flag, clipper);
         return true;
     }
 

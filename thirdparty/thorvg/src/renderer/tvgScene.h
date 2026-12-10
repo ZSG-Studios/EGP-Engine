@@ -55,9 +55,9 @@ struct SceneImpl : Scene
         fixed = (size.x > 0 && size.y > 0) ? true : false;
     }
 
-    uint8_t needComposition(uint8_t opacity)
+    uint8_t needComposition(uint8_t p_opacity)
     {
-        if (opacity == 0 || paints.empty()) return 0;
+        if (p_opacity == 0 || paints.empty()) return 0;
 
         //post effects, masking, blending may require composition
         if (effects) impl.mark(CompositionFlag::PostProcessing);
@@ -65,7 +65,7 @@ struct SceneImpl : Scene
         if (impl.blendMethod != BlendMethod::Normal) impl.mark(CompositionFlag::Blending);
 
         //Half translucent requires intermediate composition.
-        if (opacity == 255) return impl.cmpFlag;
+        if (p_opacity == 255) return impl.cmpFlag;
 
         //Only shape or picture may not require composition.
         if (paints.size() == 1) {
@@ -83,22 +83,22 @@ struct SceneImpl : Scene
         return false;
     }
 
-    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t opacity, RenderUpdateFlag flag, TVG_UNUSED bool clipper)
+    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t p_opacity, RenderUpdateFlag flag, TVG_UNUSED bool clipper)
     {
         if (paints.empty()) return true;
 
-        if (needComposition(opacity)) {
+        if (needComposition(p_opacity)) {
             /* Overriding opacity value. If this scene is half-translucent,
                It must do intermediate composition with that opacity value. */
-            this->opacity = opacity;
-            opacity = 255;
+            this->opacity = p_opacity;
+            p_opacity = 255;
         }
 
         //allow partial rendering?
         auto recover = fixed ? renderer->partial(true) : false;
 
         for (auto paint : paints) {
-            PAINT(paint)->update(renderer, transform, clips, opacity, flag, false);
+            PAINT(paint)->update(renderer, transform, clips, p_opacity, flag, false);
         }
 
         //recover the condition
@@ -260,38 +260,38 @@ struct SceneImpl : Scene
         if (effects) {
             dup->effects = new Array<RenderEffect*>;
             ARRAY_FOREACH(p, *effects) {
-                RenderEffect* ret = nullptr;
+                RenderEffect* effect = nullptr;
                 switch ((*p)->type) {
                     case SceneEffect::GaussianBlur: {
-                        ret = new RenderEffectGaussianBlur(*(RenderEffectGaussianBlur*)(*p));
+                        effect = new RenderEffectGaussianBlur(*(RenderEffectGaussianBlur*)(*p));
                         break;
                     }
                     case SceneEffect::MotionBlur: {
-                        ret = new RenderEffectMotionBlur(*(RenderEffectMotionBlur*)(*p));
+                        effect = new RenderEffectMotionBlur(*(RenderEffectMotionBlur*)(*p));
                         break;
                     }
                     case SceneEffect::DropShadow: {
-                        ret = new RenderEffectDropShadow(*(RenderEffectDropShadow*)(*p));
+                        effect = new RenderEffectDropShadow(*(RenderEffectDropShadow*)(*p));
                         break;
                     }
                     case SceneEffect::Fill: {
-                        ret = new RenderEffectFill(*(RenderEffectFill*)(*p));
+                        effect = new RenderEffectFill(*(RenderEffectFill*)(*p));
                         break;
                     }
                     case SceneEffect::Tint: {
-                        ret = new RenderEffectTint(*(RenderEffectTint*)(*p));
+                        effect = new RenderEffectTint(*(RenderEffectTint*)(*p));
                         break;
                     }
                     case SceneEffect::Tritone: {
-                        ret = new RenderEffectTritone(*(RenderEffectTritone*)(*p));
+                        effect = new RenderEffectTritone(*(RenderEffectTritone*)(*p));
                         break;
                     }
                     default: break;
                 }
-                if (ret) {
-                    ret->rd = nullptr;
-                    ret->valid = false;
-                    dup->effects->push(ret);
+                if (effect) {
+                    effect->rd = nullptr;
+                    effect->valid = false;
+                    dup->effects->push(effect);
                 }
             }
         }

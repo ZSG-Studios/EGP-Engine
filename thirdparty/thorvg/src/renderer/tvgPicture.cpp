@@ -45,21 +45,21 @@ Result Picture::load(const char* filename) noexcept
 }
 
 
-Result Picture::load(const char* data, uint32_t size, const char* mimeType, const char* rpath, bool copy) noexcept
+Result Picture::load(const char* p_data, uint32_t size, const char* mimeType, const char* rpath, bool copy) noexcept
 {
-    return to<PictureImpl>(this)->load(data, size, mimeType, rpath, copy ? Ownership::Copy : Ownership::Borrow);
+    return to<PictureImpl>(this)->load(p_data, size, mimeType, rpath, copy ? Ownership::Copy : Ownership::Borrow);
 }
 
 
-Result Picture::load(const uint32_t* data, uint32_t w, uint32_t h, ColorSpace cs, bool copy) noexcept
+Result Picture::load(const uint32_t* p_data, uint32_t w, uint32_t h, ColorSpace cs, bool copy) noexcept
 {
-    return to<PictureImpl>(this)->load(data, w, h, cs, copy ? Ownership::Copy : Ownership::Borrow);
+    return to<PictureImpl>(this)->load(p_data, w, h, cs, copy ? Ownership::Copy : Ownership::Borrow);
 }
 
 
-Result Picture::resolver(std::function<bool(Paint* paint, const char* src, void* data)> func, void* data) noexcept
+Result Picture::resolver(std::function<bool(Paint* paint, const char* src, void* data)> func, void* p_data) noexcept
 {
-    return to<PictureImpl>(this)->set(func, data);
+    return to<PictureImpl>(this)->set(func, p_data);
 }
 
 
@@ -92,10 +92,10 @@ Result Picture::origin(float* x, float* y) const noexcept
 }
 
 
-const Paint* Picture::paint(uint32_t id) noexcept
+const Paint* Picture::paint(uint32_t p_id) noexcept
 {
     if (accessible) {
-        auto entity = to<PictureImpl>(this)->access(id);
+        auto entity = to<PictureImpl>(this)->access(p_id);
         return entity ? entity->paint : nullptr;
     }
 
@@ -104,11 +104,11 @@ const Paint* Picture::paint(uint32_t id) noexcept
     {
         uint32_t id;
         const Paint* ret;
-    } value = {id, nullptr};
+    } value = {p_id, nullptr};
 
-    auto cb = [](const tvg::Paint* paint, void* data) -> bool
+    auto cb = [](const tvg::Paint* paint, void* userData) -> bool
     {
-        auto p = static_cast<Value*>(data);
+        auto p = static_cast<Value*>(userData);
         if (p->id == paint->id) {
             p->ret = paint;
             return false;

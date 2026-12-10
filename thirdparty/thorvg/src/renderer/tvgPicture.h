@@ -91,10 +91,10 @@ struct PictureImpl : Picture
         return true;
     }
 
-    void size(float w, float h)
+    void size(float p_w, float p_h)
     {
-        this->w = w;
-        this->h = h;
+        this->w = p_w;
+        this->h = p_h;
         resizing = true;
     }
 
@@ -107,11 +107,11 @@ struct PictureImpl : Picture
         return Result::Success;
     }
 
-    Result size(float* w, float* h) const
+    Result size(float* p_w, float* p_h) const
     {
         if (!loader) return Result::InsufficientCondition;
-        if (w) *w = this->w;
-        if (h) *h = this->h;
+        if (p_w) *p_w = this->w;
+        if (p_h) *p_h = this->h;
         return Result::Success;
     }
 
@@ -139,41 +139,41 @@ struct PictureImpl : Picture
 
         PictureOps ops = {Ownership::Transfer, resolver, nullptr, accessible};
         auto ret = Result::InvalidArguments;
-        auto loader = LoaderMgr::loader(filename, ops, ret);
-        return loader ? load(loader) : ret;
+        auto newLoader = LoaderMgr::loader(filename, ops, ret);
+        return newLoader ? load(newLoader) : ret;
     }
 
-    Result load(const char* data, uint32_t size, const char* mimeType, const char* rpath, const Ownership owner)
+    Result load(const char* p_data, uint32_t size, const char* mimeType, const char* rpath, const Ownership owner)
     {
-        if (!data || size <= 0) return Result::InvalidArguments;
+        if (!p_data || size <= 0) return Result::InvalidArguments;
         if (vector || bitmap) return Result::InsufficientCondition;
 
         PictureOps ops = {owner, resolver, rpath, accessible};
         auto ret = Result::InvalidArguments;
-        auto loader = LoaderMgr::loader(data, size, mimeType, ops, ret);
-        return loader ? load(loader) : ret;
+        auto newLoader = LoaderMgr::loader(p_data, size, mimeType, ops, ret);
+        return newLoader ? load(newLoader) : ret;
     }
 
-    Result load(const uint32_t* data, uint32_t w, uint32_t h, ColorSpace cs, Ownership owner)
+    Result load(const uint32_t* p_data, uint32_t p_w, uint32_t p_h, ColorSpace cs, Ownership owner)
     {
-        if (!data || w <= 0 || h <= 0 || cs == ColorSpace::Unknown)  return Result::InvalidArguments;
+        if (!p_data || p_w <= 0 || p_h <= 0 || cs == ColorSpace::Unknown)  return Result::InvalidArguments;
         if (vector) return Result::InsufficientCondition;
-        auto loader = LoaderMgr::loader(data, w, h, cs, owner);
-        return loader ? load(loader) : Result::NonSupport;
+        auto newLoader = LoaderMgr::loader(p_data, p_w, p_h, cs, owner);
+        return newLoader ? load(newLoader) : Result::NonSupport;
     }
 
-    Result set(std::function<bool(Paint* paint, const char* src, void* data)> resolver, void* data)
+    Result set(std::function<bool(Paint* paint, const char* src, void* data)> p_resolver, void* p_data)
     {
         if (loader) return Result::InsufficientCondition;
 
-        if (!resolver) {
+        if (!p_resolver) {
             tvg::free(this->resolver);
             this->resolver = nullptr;
             return Result::Success;
         }
 
         if (!this->resolver) this->resolver = tvg::calloc<AssetResolver>(1, sizeof(AssetResolver));
-        *(this->resolver) = {resolver, data};
+        *(this->resolver) = {p_resolver, p_data};
         return Result::Success;
     }
 
@@ -298,10 +298,10 @@ struct PictureImpl : Picture
         return {};
     }
 
-    Result load(Loader* loader)
+    Result load(Loader* p_loader)
     {
         //Same resource has been loaded.
-        if (this->loader == loader) {
+        if (this->loader == p_loader) {
             this->loader->sharing--;  //make it sure the reference counting.
             if (bitmap) impl.mark(RenderUpdateFlag::Image);  // force the bitmap updated
             return Result::Success;
@@ -309,8 +309,8 @@ struct PictureImpl : Picture
             LoaderMgr::retrieve(this->loader);
         }
 
-        this->loader = static_cast<ImageLoader*>(loader);
-        if (!loader->read()) return Result::Unknown;
+        this->loader = static_cast<ImageLoader*>(p_loader);
+        if (!p_loader->read()) return Result::Unknown;
 
         this->w = this->loader->w;
         this->h = this->loader->h;
@@ -320,9 +320,9 @@ struct PictureImpl : Picture
         return Result::Success;
     }
 
-    const AccessorEntity* access(uint32_t id)
+    const AccessorEntity* access(uint32_t p_id)
     {
-        if (loader) return loader->access(id);
+        if (loader) return loader->access(p_id);
         return nullptr;
     }
 

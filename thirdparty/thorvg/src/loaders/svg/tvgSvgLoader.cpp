@@ -3864,19 +3864,19 @@ static void _updateStyle(SvgNode* node, SvgStyleProperty* parentStyle)
 
 static void _updateGradient(SvgParserContext* ctx, SvgNode* node, Array<SvgStyleGradient*>* gradients)
 {
-    auto duplicate = [&](SvgParserContext* ctx, Array<SvgStyleGradient*>* gradients, const char* id) -> SvgStyleGradient* {
+    auto duplicate = [&](SvgParserContext* pctx, Array<SvgStyleGradient*>* pgradients, const char* id) -> SvgStyleGradient* {
         SvgStyleGradient* result = nullptr;
 
-        ARRAY_FOREACH(p, *gradients) {
+        ARRAY_FOREACH(p, *pgradients) {
             if ((*p)->id && STR_AS((*p)->id, id)) {
                 result = _cloneGradient(*p);
                 break;
             }
         }
         if (result && result->ref) {
-            ARRAY_FOREACH(p, *gradients) {
+            ARRAY_FOREACH(p, *pgradients) {
                 if ((*p)->id && STR_AS((*p)->id, result->ref)) {
-                    _inheritGradient(ctx, result, *p);
+                    _inheritGradient(pctx, result, *p);
                     break;
                 }
             }
@@ -4187,17 +4187,17 @@ Result SvgLoader::header()
     return Result::Success;
 }
 
-Result SvgLoader::open(const char* data, uint32_t size, const LoaderOps& ops)
+Result SvgLoader::open(const char* data, uint32_t p_size, const LoaderOps& ops)
 {
     if (ops.caller != tvg::Type::Picture) return Result::InvalidArguments;
 
     if (ops.owner == Ownership::Copy) {
-        content = tvg::malloc<char>(size + 1);
-        memcpy((char*)content, data, size);
-        content[size] = '\0';
+        content = tvg::malloc<char>(p_size + 1);
+        memcpy((char*)content, data, p_size);
+        content[p_size] = '\0';
     } else content = (char*)data;
 
-    this->size = size;
+    this->size = p_size;
     owner = ops.owner;
     ctx.accessible = static_cast<const PictureOps*>(&ops)->accessible;
 
@@ -4221,12 +4221,12 @@ Result SvgLoader::open(const char* path, const LoaderOps& ops)
 }
 
 
-bool SvgLoader::resize(Paint* paint, float w, float h)
+bool SvgLoader::resize(Paint* paint, float p_w, float p_h)
 {
     if (!paint) return false;
 
-    auto sx = w / this->w;
-    auto sy = h / this->h;
+    auto sx = p_w / this->w;
+    auto sy = p_h / this->h;
     Matrix m = {sx, 0, 0, 0, sy, 0, 0, 0, 1};
     paint->transform(m);
 

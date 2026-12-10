@@ -273,7 +273,9 @@ bool avxRasterABGRtoARGB(RenderSurface* surface)
     const auto shuffle = _mm256_setr_epi8(2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15,
                                           2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15);
     const auto end = surface->w & ~7u;
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < (int32_t)surface->h; ++y) {
         auto dst = surface->buf32 + uint32_t(y) * surface->stride;
         uint32_t x = 0;
@@ -640,7 +642,9 @@ bool neonRasterABGRtoARGB(RenderSurface* surface)
 {
     const auto mask = vdupq_n_u32(0xff00ff00);
     const auto end = surface->w & ~3u;
+    #ifdef _OPENMP
     #pragma omp parallel for
+    #endif
     for (int32_t y = 0; y < (int32_t)surface->h; ++y) {
         auto dst = surface->buf32 + uint32_t(y) * surface->stride;
         uint32_t x = 0;

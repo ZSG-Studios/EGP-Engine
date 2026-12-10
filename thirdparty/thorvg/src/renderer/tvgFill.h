@@ -56,11 +56,11 @@ struct Fill::Impl
         transform = dup.transform;
     }
 
-    Result update(const ColorStop* colorStops, uint32_t cnt)
+    Result update(const ColorStop* p_colorStops, uint32_t p_cnt)
     {
-        if ((!colorStops && cnt > 0) || (colorStops && cnt == 0)) return Result::InvalidArguments;
+        if ((!p_colorStops && p_cnt > 0) || (p_colorStops && p_cnt == 0)) return Result::InvalidArguments;
 
-        if (cnt == 0) {
+        if (p_cnt == 0) {
             if (this->colorStops) {
                 tvg::free(this->colorStops);
                 this->colorStops = nullptr;
@@ -69,12 +69,12 @@ struct Fill::Impl
             return Result::Success;
         }
 
-        if (cnt != this->cnt) {
-            this->colorStops = tvg::realloc<ColorStop>(this->colorStops, cnt * sizeof(ColorStop));
+        if (p_cnt != this->cnt) {
+            this->colorStops = tvg::realloc<ColorStop>(this->colorStops, p_cnt * sizeof(ColorStop));
         }
 
-        this->cnt = cnt;
-        memcpy(this->colorStops, colorStops, cnt * sizeof(ColorStop));
+        this->cnt = p_cnt;
+        memcpy(this->colorStops, p_colorStops, p_cnt * sizeof(ColorStop));
 
         return Result::Success;
     }
@@ -104,33 +104,33 @@ struct RadialGradientImpl : RadialGradient
         return ret;
     }
 
-    Result radial(float cx, float cy, float r, float fx, float fy, float fr)
+    Result radial(float cx, float cy, float p_r, float fx, float fy, float p_fr)
     {
-        if (r < 0 || fr < 0) return Result::InvalidArguments;
+        if (p_r < 0 || p_fr < 0) return Result::InvalidArguments;
 
         this->center = {cx, cy};
-        this->r = r;
+        this->r = p_r;
         this->focal = {fx, fy};
-        this->fr = fr;
+        this->fr = p_fr;
 
         return Result::Success;
     }
 
-    Result radial(float* cx, float* cy, float* r, float* fx, float* fy, float* fr) const
+    Result radial(float* cx, float* cy, float* p_r, float* fx, float* fy, float* p_fr) const
     {
         if (cx) *cx = center.x;
         if (cy) *cy = center.y;
-        if (r) *r = this->r;
+        if (p_r) *p_r = this->r;
         if (fx) *fx = focal.x;
         if (fy) *fy = focal.y;
-        if (fr) *fr = this->fr;
+        if (p_fr) *p_fr = this->fr;
 
         return Result::Success;
     }
 
     //TODO: remove this logic once SVG 2.0 is adopted by sw and wg engines (gl already supports it); lottie-specific handling will then be delegated entirely to the loader
     //clamp focal point and shrink start circle if needed to avoid invalid gradient setup
-    bool correct(float& fx, float& fy, float& fr) const
+    bool correct(float& fx, float& fy, float& outFr) const
     {
         constexpr float PRECISION = 0.02f;
         if (r < PRECISION) return false;  // too small, treated as solid fill
@@ -152,7 +152,7 @@ struct RadialGradientImpl : RadialGradient
         }
         // ensure start circle radius fr doesn't exceed the difference
         auto maxFr = (r - dist) * (1.0f - PRECISION);
-        fr = (this->fr > maxFr) ? std::max(0.0f, maxFr) : this->fr;
+        outFr = (this->fr > maxFr) ? std::max(0.0f, maxFr) : this->fr;
         return true;
     }
 };
@@ -218,19 +218,19 @@ struct ConicGradientImpl : ConicGradient
         return ret;
     }
 
-    Result conic(float cx, float cy, float angle) noexcept
+    Result conic(float cx, float cy, float p_angle) noexcept
     {
         this->center = {cx, cy};
-        this->angle = angle;
+        this->angle = p_angle;
 
         return Result::Success;
     }
 
-    Result conic(float* cx, float* cy, float* angle) const noexcept
+    Result conic(float* cx, float* cy, float* p_angle) const noexcept
     {
         if (cx) *cx = center.x;
         if (cy) *cy = center.y;
-        if (angle) *angle = this->angle;
+        if (p_angle) *p_angle = this->angle;
 
         return Result::Success;
     }

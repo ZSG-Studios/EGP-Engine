@@ -439,10 +439,10 @@ bool shapeStrokeBBox(SwShape& shape, const RenderShape* rshape, Point* pt4, cons
         strokeReset(shape.stroke, rshape, m, mpool, 0);
         strokeParseOutline(shape.stroke, *outline);
 
-        auto func = [](SwStrokeBorder* border, const Matrix& m, Point& min, Point& max) {
+        auto func = [](SwStrokeBorder* border, const Matrix& xform, Point& min, Point& max) {
             ARRAY_FOREACH(pts, border->pts)
             {
-                auto t = *pts * m;
+                auto t = *pts * xform;
                 if (t.x < min.x) min.x = t.x;
                 if (t.x > max.x) max.x = t.x;
                 if (t.y < min.y) min.y = t.y;

@@ -161,7 +161,7 @@ Paint* Paint::Impl::duplicate(Paint* ret)
 }
 
 
-bool Paint::Impl::render(RenderMethod* renderer, CompositionFlag flag)
+bool Paint::Impl::render(RenderMethod* p_renderer, CompositionFlag flag)
 {
     if (hidden || opacity == 0) return true;
 
@@ -178,24 +178,24 @@ bool Paint::Impl::render(RenderMethod* renderer, CompositionFlag flag)
             if (region.invalid()) return true;
             mData = PAINT(mData->target)->maskData;
         }
-        cmp = renderer->target(region, MASK_TO_COLORSPACE(renderer, maskData->method), CompositionFlag::Masking);
-        if (renderer->beginComposite(cmp, MaskMethod::None, 255)) {
-            maskData->target->pImpl->render(renderer);
+        cmp = p_renderer->target(region, MASK_TO_COLORSPACE(p_renderer, maskData->method), CompositionFlag::Masking);
+        if (p_renderer->beginComposite(cmp, MaskMethod::None, 255)) {
+            maskData->target->pImpl->render(p_renderer);
         }
     }
 
-    if (cmp) renderer->beginComposite(cmp, maskData->method, maskData->target->pImpl->opacity);
+    if (cmp) p_renderer->beginComposite(cmp, maskData->method, maskData->target->pImpl->opacity);
 
     bool ret;
-    PAINT_METHOD(ret, render(renderer, flag));
+    PAINT_METHOD(ret, render(p_renderer, flag));
 
-    if (cmp) renderer->endComposite(cmp);
+    if (cmp) p_renderer->endComposite(cmp);
 
     return ret;
 }
 
 
-RenderData Paint::Impl::update(RenderMethod* renderer, const Matrix& pm, Array<RenderData>& clips, uint8_t opacity, RenderUpdateFlag flag, bool clipper)
+RenderData Paint::Impl::update(RenderMethod* p_renderer, const Matrix& pm, Array<RenderData>& clips, uint8_t p_opacity, RenderUpdateFlag flag, bool p_clipper)
 {
     bool ret;
     PAINT_METHOD(ret, skip((flag | renderFlag)));
@@ -204,10 +204,10 @@ RenderData Paint::Impl::update(RenderMethod* renderer, const Matrix& pm, Array<R
 
     cmpFlag = CompositionFlag::Invalid;  //must clear after the rendering
 
-    if (this->renderer != renderer) {
+    if (this->renderer != p_renderer) {
         if (this->renderer) TVGERR("RENDERER", "paint's renderer has been changed!");
-        renderer->ref();
-        this->renderer = renderer;
+        p_renderer->ref();
+        this->renderer = p_renderer;
     }
 
     if (renderFlag & RenderUpdateFlag::Transform) tr.update();
@@ -230,37 +230,37 @@ RenderData Paint::Impl::update(RenderMethod* renderer, const Matrix& pm, Array<R
             //no gradient fill & no maskings of the masking target.
             if (!shape->fill() && !(PAINT(shape)->maskData)) {
                 if ((method == MaskMethod::Alpha && a == 255 && PAINT(shape)->opacity == 255) || (method == MaskMethod::InvAlpha && (a == 0 || PAINT(shape)->opacity == 0))) {
-                    viewport = renderer->viewport();
-                    if ((compFastTrack = _compFastTrack(renderer, target, pm, viewport))) {
+                    viewport = p_renderer->viewport();
+                    if ((compFastTrack = _compFastTrack(p_renderer, target, pm, viewport))) {
                         PAINT(target)->ctxFlag |= ContextFlag::FastTrack;
                     }
                 }
             }
         }
-        if (!compFastTrack) PAINT(target)->update(renderer, pm, clips, 255, flag, false);
+        if (!compFastTrack) PAINT(target)->update(p_renderer, pm, clips, 255, flag, false);
     }
 
     /* 2. Clipping */
     if (this->clipper) {
         auto pclip = PAINT(this->clipper);
         pclip->ctxFlag &= ~ContextFlag::FastTrack;   //reset
-        viewport = renderer->viewport();
-        if (!pclip->clipper && to<ShapeImpl>(this->clipper)->rs.strokeWidth() == 0.0f && _compFastTrack(renderer, this->clipper, pm, viewport)) {
+        viewport = p_renderer->viewport();
+        if (!pclip->clipper && to<ShapeImpl>(this->clipper)->rs.strokeWidth() == 0.0f && _compFastTrack(p_renderer, this->clipper, pm, viewport)) {
             pclip->ctxFlag |= ContextFlag::FastTrack;
             compFastTrack = true;
         } else {
             mark(RenderUpdateFlag::Clip);
             Array<RenderData> noClip;
-            clips.push(pclip->update(renderer, pm, noClip, 255, flag, true));
+            clips.push(pclip->update(p_renderer, pm, noClip, 255, flag, true));
         }
     }
 
     /* 3. Main Update */
-    opacity = MULTIPLY(opacity, this->opacity);
-    PAINT_METHOD(ret, update(renderer, pm * tr.m, clips, opacity, (flag | renderFlag), clipper));
+    p_opacity = MULTIPLY(p_opacity, this->opacity);
+    PAINT_METHOD(ret, update(p_renderer, pm * tr.m, clips, p_opacity, (flag | renderFlag), p_clipper));
 
     /* 4. Composition Post Processing */
-    if (compFastTrack) renderer->viewport(viewport);
+    if (compFastTrack) p_renderer->viewport(viewport);
     else if (this->clipper) clips.pop();
 
     renderFlag = RenderUpdateFlag::None;

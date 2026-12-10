@@ -106,10 +106,10 @@ struct SwShapeTask : SwTask
         return renderer->antiAlias && (strokeWidth < 2.0f || rshape->stroke->dash.count > 0 || rshape->stroke->first || rshape->trimpath() || rshape->stroke->color.a < 255);
     }
 
-    float validStrokeWidth(bool clipper)
+    float validStrokeWidth(bool isClipper)
     {
         if (!rshape->stroke || tvg::zero(rshape->stroke->width)) return 0.0f;
-        if (!clipper && (!rshape->stroke->fill && (rshape->stroke->color.a == 0))) return 0.0f;
+        if (!isClipper && (!rshape->stroke->fill && (rshape->stroke->color.a == 0))) return 0.0f;
         if (tvg::zero(rshape->stroke->trim.begin - rshape->stroke->trim.end)) return 0.0f;
         return (rshape->stroke->width * sqrt(transform.e11 * transform.e11 + transform.e12 * transform.e12));
     }
@@ -161,9 +161,9 @@ struct SwShapeTask : SwTask
 
         //Clip Path
         ARRAY_FOREACH(p, clips) {
-            auto clipper = static_cast<SwTask*>(*p);
-            auto clipShape = clipper->clip(shape.rle);
-            auto clipStroke = clipper->clip(shape.strokeRle);
+            auto clipTask = static_cast<SwTask*>(*p);
+            auto clipShape = clipTask->clip(shape.rle);
+            auto clipStroke = clipTask->clip(shape.strokeRle);
             if (!clipShape && !clipStroke) goto dismiss;
         }
 
@@ -407,14 +407,14 @@ bool SwRenderer::renderImage(RenderData data)
     task->done();
 
     if (task->valid) {
-        auto raster = [&](SwSurface* surface, const SwImage& image, const Matrix& transform, const RenderRegion& bbox, uint8_t opacity) {
-            if (bbox.invalid() || bbox.x() >= surface->w || bbox.y() >= surface->h) return true;
+        auto raster = [&](SwSurface* dstSurface, const SwImage& image, const Matrix& transform, const RenderRegion& bbox, uint8_t opacity) {
+            if (bbox.invalid() || bbox.x() >= dstSurface->w || bbox.y() >= dstSurface->h) return true;
 
             //RLE Image
             if (image.rle) {
                 if (image.rle->invalid()) return true;
-                if (image.direct) return rasterDirectRleImage(surface, image, bbox, opacity);
-                else if (image.scaled) return rasterScaledRleImage(surface, image, transform, bbox, opacity);
+                if (image.direct) return rasterDirectRleImage(dstSurface, image, bbox, opacity);
+                else if (image.scaled) return rasterScaledRleImage(dstSurface, image, transform, bbox, opacity);
                 else {
                     //create a intermediate buffer for rle clipping
                     auto cmp = request(sizeof(pixel_t), false);
@@ -423,13 +423,13 @@ bool SwRenderer::renderImage(RenderData data)
                     cmp->compositor->image.rle = image.rle;
                     rasterClear(cmp, bbox.x(), bbox.y(), bbox.w(), bbox.h());
                     rasterTexmapPolygon(cmp, image, transform, bbox, 255);
-                    return rasterDirectRleImage(surface, cmp->compositor->image, bbox, opacity);
+                    return rasterDirectRleImage(dstSurface, cmp->compositor->image, bbox, opacity);
                 }
             //Whole Image
             } else {
-                if (image.direct) return rasterDirectImage(surface, image, bbox, opacity);
-                else if (image.scaled) return rasterScaledImage(surface, image, transform, bbox, opacity);
-                else return rasterTexmapPolygon(surface, image, transform, bbox, opacity);
+                if (image.direct) return rasterDirectImage(dstSurface, image, bbox, opacity);
+                else if (image.scaled) return rasterScaledImage(dstSurface, image, transform, bbox, opacity);
+                else return rasterTexmapPolygon(dstSurface, image, transform, bbox, opacity);
             }
         };
 
@@ -460,25 +460,25 @@ bool SwRenderer::renderShape(RenderData data)
     task->done();
 
     if (task->valid) {
-        auto fill = [](SwShapeTask* task, SwSurface* surface, const RenderRegion& bbox) {
-            if (auto fill = task->rshape->fill) {
-                rasterGradientShape(surface, &task->shape, bbox, fill, task->opacity);
+        auto fill = [](SwShapeTask* shapeTask, SwSurface* dstSurface, const RenderRegion& bbox) {
+            if (auto gradient = shapeTask->rshape->fill) {
+                rasterGradientShape(dstSurface, &shapeTask->shape, bbox, gradient, shapeTask->opacity);
             } else {
                 RenderColor c;
-                task->rshape->fillColor(&c.r, &c.g, &c.b, &c.a);
-                c.a = MULTIPLY(task->opacity, c.a);
-                if (c.a > 0) rasterShape(surface, &task->shape, bbox, c);
+                shapeTask->rshape->fillColor(&c.r, &c.g, &c.b, &c.a);
+                c.a = MULTIPLY(shapeTask->opacity, c.a);
+                if (c.a > 0) rasterShape(dstSurface, &shapeTask->shape, bbox, c);
             }
         };
 
-        auto stroke = [](SwShapeTask* task, SwSurface* surface, const RenderRegion& bbox) {
-            if (auto strokeFill = task->rshape->strokeFill()) {
-                rasterGradientStroke(surface, &task->shape, bbox, strokeFill, task->opacity);
+        auto stroke = [](SwShapeTask* shapeTask, SwSurface* dstSurface, const RenderRegion& bbox) {
+            if (auto strokeFill = shapeTask->rshape->strokeFill()) {
+                rasterGradientStroke(dstSurface, &shapeTask->shape, bbox, strokeFill, shapeTask->opacity);
             } else {
                 RenderColor c;
-                if (task->rshape->strokeFill(&c.r, &c.g, &c.b, &c.a)) {
-                    c.a = MULTIPLY(task->opacity, c.a);
-                    if (c.a > 0) rasterStroke(surface, &task->shape, bbox, c);
+                if (shapeTask->rshape->strokeFill(&c.r, &c.g, &c.b, &c.a)) {
+                    c.a = MULTIPLY(shapeTask->opacity, c.a);
+                    if (c.a > 0) rasterStroke(dstSurface, &shapeTask->shape, bbox, c);
                 }
             }
         };
@@ -883,13 +883,13 @@ SwTask* SwRenderer::prepareCommon(SwTask* task, const Matrix& transform, const A
     return task;
 }
 
-RenderData SwRenderer::prepare(RenderSurface* surface, RenderData data, const Matrix& transform, const Array<RenderData>& clips, uint8_t opacity, FilterMethod filter, RenderUpdateFlag flags)
+RenderData SwRenderer::prepare(RenderSurface* p_surface, RenderData data, const Matrix& transform, const Array<RenderData>& clips, uint8_t opacity, FilterMethod filter, RenderUpdateFlag flags)
 {
     auto task = static_cast<SwImageTask*>(data);
     if (task) task->done();
     else {
         task = new SwImageTask;
-        task->source = surface;
+        task->source = p_surface;
     }
 
     task->image.filter = filter;

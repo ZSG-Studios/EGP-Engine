@@ -105,11 +105,11 @@ struct Paint::Impl
         return ++refCnt;
     }
 
-    void attachTo(Paint* parent)
+    void attachTo(Paint* p_parent)
     {
-        this->parent = parent;
-        if (clipper) PAINT(clipper)->attachTo(parent);
-        if (maskData) PAINT(maskData->target)->attachTo(parent);
+        this->parent = p_parent;
+        if (clipper) PAINT(clipper)->attachTo(p_parent);
+        if (maskData) PAINT(maskData->target)->attachTo(p_parent);
     }
 
     uint16_t unref(bool free = true)
@@ -296,10 +296,10 @@ struct Paint::Impl
         }
     }
 
-    Result visible(bool hidden)
+    Result visible(bool p_hidden)
     {
-        if (this->hidden != hidden) {
-            this->hidden = hidden;
+        if (this->hidden != p_hidden) {
+            this->hidden = p_hidden;
             damage();
         }
         return Result::Success;

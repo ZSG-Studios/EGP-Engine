@@ -105,8 +105,8 @@ static void _luminance(uint8_t& c1, uint8_t& c2, uint8_t& c3, int cl, int l)
 
 uint32_t blendDifference(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 {
-    auto f = [](uint8_t s, uint8_t d) {
-        return (s > d) ? (s - d) : (d - s);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return (sc > dc) ? (sc - dc) : (dc - sc);
     };
 
     return JOIN(255, f(C1(s), C1(d)), f(C2(s), C2(d)), f(C3(s), C3(d)));
@@ -114,8 +114,8 @@ uint32_t blendDifference(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32
 
 uint32_t blendExclusion(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 {
-    auto f = [](uint8_t s, uint8_t d) {
-        return tvg::clamp(s + d - 2 * MULTIPLY(s, d), 0, 255);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return tvg::clamp(sc + dc - 2 * MULTIPLY(sc, dc), 0, 255);
     };
 
     return JOIN(255, f(C1(s), C1(d)), f(C2(s), C2(d)), f(C3(s), C3(d)));
@@ -123,8 +123,8 @@ uint32_t blendExclusion(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_
 
 uint32_t blendAdd(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 {
-    auto f = [](uint8_t s, uint8_t d) {
-        return std::min(s + d, 255);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return std::min(sc + dc, 255);
     };
 
     return JOIN(255, f(C1(s), C1(d)), f(C2(s), C2(d)), f(C3(s), C3(d)));
@@ -132,8 +132,8 @@ uint32_t blendAdd(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 
 uint32_t blendScreen(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 {
-    auto f = [](uint8_t s, uint8_t d) {
-        return s + d - MULTIPLY(s, d);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return sc + dc - MULTIPLY(sc, dc);
     };
 
     return JOIN(255, f(C1(s), C1(d)), f(C2(s), C2(d)), f(C3(s), C3(d)));
@@ -143,8 +143,8 @@ uint32_t blendMultiply(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return MULTIPLY(s, d);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return MULTIPLY(sc, dc);
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -154,8 +154,8 @@ uint32_t blendOverlay(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t 
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return (d < 128) ? std::min(255, 2 * MULTIPLY(s, d)) : (255 - std::min(255, 2 * MULTIPLY(255 - s, 255 - d)));
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return (dc < 128) ? std::min(255, 2 * MULTIPLY(sc, dc)) : (255 - std::min(255, 2 * MULTIPLY(255 - sc, 255 - dc)));
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -165,8 +165,8 @@ uint32_t blendDarken(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return std::min(s, d);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return std::min(sc, dc);
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -174,8 +174,8 @@ uint32_t blendDarken(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d
 
 uint32_t blendLighten(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_t d)
 {
-    auto f = [](uint8_t s, uint8_t d) {
-        return std::max(s, d);
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return std::max(sc, dc);
     };
 
     return JOIN(255, f(C1(s), C1(d)), f(C2(s), C2(d)), f(C3(s), C3(d)));
@@ -185,8 +185,8 @@ uint32_t blendColorDodge(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return d == 0 ? 0 : (s == 255 ? 255 : std::min(d * 255 / (255 - s), 255));
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return dc == 0 ? 0 : (sc == 255 ? 255 : std::min(dc * 255 / (255 - sc), 255));
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -196,8 +196,8 @@ uint32_t blendColorBurn(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return d == 255 ? 255 : (s == 0 ? 0 : 255 - std::min((255 - d) * 255 / s, 255));
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return dc == 255 ? 255 : (sc == 0 ? 0 : 255 - std::min((255 - dc) * 255 / sc, 255));
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -207,8 +207,8 @@ uint32_t blendHardLight(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) {
-        return (s < 128) ? std::min(255, 2 * MULTIPLY(s, d)) : (255 - std::min(255, 2 * MULTIPLY(255 - s, 255 - d)));
+    auto f = [](uint8_t sc, uint8_t dc) {
+        return (sc < 128) ? std::min(255, 2 * MULTIPLY(sc, dc)) : (255 - std::min(255, 2 * MULTIPLY(255 - sc, 255 - dc)));
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);
@@ -218,8 +218,8 @@ uint32_t blendSoftLight(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_
 {
     auto o = _unpremultiply(d);
 
-    auto f = [](uint8_t s, uint8_t d) -> uint8_t {
-        if (s <= 127) return (d - ((255 - 2 * s) * d * (255 - d)) / 65025);
+    auto f = [](uint8_t sc, uint8_t dc) -> uint8_t {
+        if (sc <= 127) return (dc - ((255 - 2 * sc) * dc * (255 - dc)) / 65025);
 
         // use Look up table for skip sqrt per every pixels.
         static constexpr uint8_t SQRT_LUT[256] = {
@@ -239,8 +239,8 @@ uint32_t blendSoftLight(TVG_UNUSED const SwSurface* surface, uint32_t s, uint32_
             230, 230, 231, 231, 232, 233, 233, 234, 234, 235, 235, 236, 236, 237, 237, 238,
             238, 239, 240, 240, 241, 241, 242, 242, 243, 243, 244, 244, 245, 245, 246, 246,
             247, 247, 248, 248, 249, 249, 250, 250, 251, 251, 252, 252, 253, 253, 254, 255};
-        auto D = (d <= 64) ? (4 * d - (12 * d * d) / 255 + (16 * d * d * d) / 65025) : SQRT_LUT[d];
-        return static_cast<uint8_t>(d + ((2 * s - 255) * (D - d)) / 255);
+        auto D = (dc <= 64) ? (4 * dc - (12 * dc * dc) / 255 + (16 * dc * dc * dc) / 65025) : SQRT_LUT[dc];
+        return static_cast<uint8_t>(dc + ((2 * sc - 255) * (D - dc)) / 255);
     };
 
     return _premultiply(JOIN(255, f(C1(s), o.r), f(C2(s), o.g), f(C3(s), o.b)), s, o.a);

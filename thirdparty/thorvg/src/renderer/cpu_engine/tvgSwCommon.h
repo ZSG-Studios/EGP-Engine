@@ -123,11 +123,11 @@ struct SwSpan
     int32_t len;
     uint8_t coverage;
 
-    bool fetch(const RenderRegion& bbox, int32_t& x, int32_t& len) const
+    bool fetch(const RenderRegion& bbox, int32_t& outX, int32_t& outLen) const
     {
-        x = std::max((int32_t)this->x, bbox.xMin);
-        len = std::min((int32_t)(this->x + this->len), bbox.xMax) - x;
-        return (len > 0) ? true : false;
+        outX = std::max((int32_t)this->x, bbox.xMin);
+        outLen = std::min((int32_t)(this->x + this->len), bbox.xMax) - outX;
+        return (outLen > 0) ? true : false;
     }
 };
 

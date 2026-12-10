@@ -350,16 +350,16 @@ void Bezier::bounds(BBox& box, const Point& start, const Point& ctrl1, const Poi
     if (box.max.y < end.y) box.max.y = end.y;
 
     //find x/y-direction extrema (solving derivative of Bezier curve)
-    auto findMinMax = [&](float start, float ctrl1, float ctrl2, float end, float& min, float& max) -> void {
-        auto a = -1.0f * start + 3.0f * ctrl1 - 3.0f * ctrl2 + end;
-        auto b = start - 2.0f * ctrl1 + ctrl2;
-        auto c = -1.0f * start + ctrl1;
+    auto findMinMax = [&](float p0, float p1, float p2, float p3, float& min, float& max) -> void {
+        auto a = -1.0f * p0 + 3.0f * p1 - 3.0f * p2 + p3;
+        auto b = p0 - 2.0f * p1 + p2;
+        auto c = -1.0f * p0 + p1;
         if (tvg::zero(a)) {
             if (tvg::zero(b)) return;
             auto t = -c / (2.0f * b);
             if (t > 0.0f && t < 1.0f) {
                 auto s = 1.0f - t;
-                auto q = s * s * s * start + 3.0f * s * s * t * ctrl1 + 3.0f * s * t * t * ctrl2 + t * t * t * end;
+                auto q = s * s * s * p0 + 3.0f * s * s * t * p1 + 3.0f * s * t * t * p2 + t * t * t * p3;
                 if (q < min) min = q;
                 if (q > max) max = q;
             }
@@ -373,7 +373,7 @@ void Bezier::bounds(BBox& box, const Point& start, const Point& ctrl1, const Poi
         for (int i = 0; i < 2; ++i) {
             if (t[i] <= 0.0f || t[i] >= 1.0f) continue;
             auto s = 1.0f - t[i];
-            auto q = s * s * s * start + 3.0f * s * s * t[i] * ctrl1 + 3.0f * s * t[i] * t[i] * ctrl2 + t[i] * t[i] * t[i] * end;
+            auto q = s * s * s * p0 + 3.0f * s * s * t[i] * p1 + 3.0f * s * t[i] * t[i] * p2 + t[i] * t[i] * t[i] * p3;
             if (q < min) min = q;
             if (q > max) max = q;
         }

@@ -69,21 +69,21 @@ Result JpgLoader::open(const char* path, const LoaderOps&)
 #endif
 }
 
-Result JpgLoader::open(const char* data, uint32_t size, const LoaderOps& ops)
+Result JpgLoader::open(const char* p_data, uint32_t p_size, const LoaderOps& ops)
 {
     int width, height, subSample, colorSpace;
-    if (tjDecompressHeader3(jpegDecompressor, (unsigned char*)data, size, &width, &height, &subSample, &colorSpace) < 0) return Result::InvalidArguments;
+    if (tjDecompressHeader3(jpegDecompressor, (unsigned char*)p_data, p_size, &width, &height, &subSample, &colorSpace) < 0) return Result::InvalidArguments;
 
     if (ops.owner == Ownership::Copy) {
-        this->data = tvg::malloc<unsigned char>(size);
-        memcpy((unsigned char *)this->data, data, size);
+        this->data = tvg::malloc<unsigned char>(p_size);
+        memcpy((unsigned char *)this->data, p_data, p_size);
     } else {
-        this->data = (unsigned char *) data;
+        this->data = (unsigned char *) p_data;
     }
     owner = ops.owner;
     w = static_cast<float>(width);
     h = static_cast<float>(height);
-    this->size = size;
+    this->size = p_size;
 
     return Result::Success;
 }
@@ -96,14 +96,14 @@ bool JpgLoader::read()
     if (w == 0 || h == 0) return false;
 
     //determine the image format
-    ColorSpace cs;
+    ColorSpace decodedCs;
     TJPF format;
     if (BitmapLoader::cs == ColorSpace::ARGB8888 || BitmapLoader::cs == ColorSpace::ARGB8888S) {
         format = TJPF_BGRX;
-        cs = ColorSpace::XRGB8888;
+        decodedCs = ColorSpace::XRGB8888;
     } else {
         format = TJPF_RGBX;
-        cs = ColorSpace::XBGR8888;
+        decodedCs = ColorSpace::XBGR8888;
     }
 
     if (static_cast<int>(w) > INT_MAX / static_cast<int>(h) / tjPixelSize[format]) return false;
@@ -118,7 +118,7 @@ bool JpgLoader::read()
         return false;
     }
 
-    surface.setup((pixel_t*)image, w, w, h, sizeof(uint32_t), cs);
+    surface.setup((pixel_t*)image, w, w, h, sizeof(uint32_t), decodedCs);
     clear();
     return true;
 }

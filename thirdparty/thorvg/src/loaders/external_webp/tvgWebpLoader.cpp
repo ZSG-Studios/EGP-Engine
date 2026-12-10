@@ -35,19 +35,19 @@ void WebpLoader::run(unsigned)
     WebPDecoderConfig config;
     if (!WebPInitDecoderConfig(&config)) return;
 
-    ColorSpace cs;
+    ColorSpace decodedCs;
 
     // request premultiplied image data
     if (BitmapLoader::cs == ColorSpace::ARGB8888 || BitmapLoader::cs == ColorSpace::ARGB8888S) {
         config.output.colorspace = MODE_bgrA;
         if (WebPDecode(data, size, &config) != VP8_STATUS_OK) return;
-        cs = surface.opaque ? ColorSpace::XRGB8888 : ColorSpace::ARGB8888;
+        decodedCs = surface.opaque ? ColorSpace::XRGB8888 : ColorSpace::ARGB8888;
     } else {
         config.output.colorspace = MODE_rgbA;
         if (WebPDecode(data, size, &config) != VP8_STATUS_OK) return;
-        cs = surface.opaque ? ColorSpace::XBGR8888 : ColorSpace::ABGR8888;
+        decodedCs = surface.opaque ? ColorSpace::XBGR8888 : ColorSpace::ABGR8888;
     }
-    surface.setup((pixel_t*)config.output.u.RGBA.rgba, (uint32_t)w, (uint32_t)w, (uint32_t)h, sizeof(uint32_t), cs);
+    surface.setup((pixel_t*)config.output.u.RGBA.rgba, (uint32_t)w, (uint32_t)w, (uint32_t)h, sizeof(uint32_t), decodedCs);
 }
 
 
@@ -83,22 +83,22 @@ Result WebpLoader::open(const char* path, const LoaderOps&)
 #endif
 }
 
-Result WebpLoader::open(const char* data, uint32_t size, const LoaderOps& ops)
+Result WebpLoader::open(const char* p_data, uint32_t p_size, const LoaderOps& ops)
 {
     if (ops.owner == Ownership::Copy) {
-        this->data = tvg::malloc<unsigned char>(size);
-        memcpy((unsigned char *)this->data, data, size);
+        this->data = tvg::malloc<unsigned char>(p_size);
+        memcpy((unsigned char *)this->data, p_data, p_size);
     } else {
-        this->data = (unsigned char *) data;
+        this->data = (unsigned char *) p_data;
     }
     owner = ops.owner;
 
     WebPBitstreamFeatures features;
-    if (WebPGetFeatures(this->data, size, &features)) return Result::InvalidArguments;
+    if (WebPGetFeatures(this->data, p_size, &features)) return Result::InvalidArguments;
     w = static_cast<float>(features.width);
     h = static_cast<float>(features.height);
     surface.opaque = !features.has_alpha;
-    this->size = size;
+    this->size = p_size;
     return Result::Success;
 }
 

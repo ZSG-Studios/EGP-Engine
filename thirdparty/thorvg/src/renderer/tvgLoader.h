@@ -59,8 +59,8 @@ struct PictureOps : LoaderOps
     const char* rpath;  // decide the relative path file if the file is loaded from memory
     bool accessible;    // allow the accessor
 
-    PictureOps(Ownership owner, AssetResolver* resolver, const char* rpath, bool accessible) :
-        LoaderOps{Type::Picture, owner}, resolver(resolver), rpath(rpath), accessible(accessible) {}
+    PictureOps(Ownership p_owner, AssetResolver* p_resolver, const char* p_rpath, bool p_accessible) :
+        LoaderOps{Type::Picture, p_owner}, resolver(p_resolver), rpath(p_rpath), accessible(p_accessible) {}
 };
 
 struct Loader
@@ -77,7 +77,7 @@ struct Loader
     bool readied = false;        // read done already
     bool cached = false;         // cached for sharing
 
-    Loader(FileType type) : type(type) {}
+    Loader(FileType p_type) : type(p_type) {}
 
     virtual ~Loader()
     {
@@ -161,7 +161,7 @@ struct ImageLoader : Loader
     float w = 0, h = 0;  // default image size
     bool playable;       // true if this loader supports playback
 
-    ImageLoader(FileType type, bool playable = false) : Loader(type), playable(playable) {}
+    ImageLoader(FileType p_type, bool p_playable = false) : Loader(p_type), playable(p_playable) {}
 
     virtual const AccessorEntity* access([[maybe_unused]] uint32_t id) { return nullptr; }
     virtual void access([[maybe_unused]] AccessorCallback& cb) {}
@@ -175,7 +175,7 @@ struct BitmapLoader : ImageLoader
 
     RenderSurface surface;
 
-    BitmapLoader(FileType type, bool playable = false) : ImageLoader(type, playable) {}
+    BitmapLoader(FileType p_type, bool p_playable = false) : ImageLoader(p_type, p_playable) {}
 
     RenderSurface* bitmap() override
     {
@@ -188,7 +188,7 @@ struct AnimLoader : ImageLoader
     float segmentBegin = 0.0f;
     float segmentEnd;  // initialize the value with the total frame number
 
-    AnimLoader(FileType type) : ImageLoader(type, true) {}
+    AnimLoader(FileType p_type) : ImageLoader(p_type, true) {}
     virtual ~AnimLoader() {}
 
     virtual bool frame(float no) = 0;  // set the current frame number
@@ -227,7 +227,7 @@ struct FontLoader : Loader
 
     char* name = nullptr;
 
-    FontLoader(FileType type) : Loader(type) {}
+    FontLoader(FileType p_type) : Loader(p_type) {}
 
     using Loader::read;
 

@@ -60,10 +60,10 @@ struct TextImpl : Text
         Paint::rel(shape);
     }
 
-    Result text(const char* utf8)
+    Result text(const char* p_utf8)
     {
         tvg::free(this->utf8);
-        this->utf8 = tvg::duplicate(utf8, SIZE_MAX, &utf8len);
+        this->utf8 = tvg::duplicate(p_utf8, SIZE_MAX, &utf8len);
         updated = true;
         impl.mark(RenderUpdateFlag::Path);
 
@@ -72,18 +72,18 @@ struct TextImpl : Text
 
     Result font(const char* name)
     {
-        auto loader = static_cast<FontLoader*>(name ? LoaderMgr::font(name) : LoaderMgr::anyfont());
-        if (!loader) return Result::InsufficientCondition;
+        auto newLoader = static_cast<FontLoader*>(name ? LoaderMgr::font(name) : LoaderMgr::anyfont());
+        if (!newLoader) return Result::InsufficientCondition;
 
         //Same resource has been loaded.
-        if (this->loader == loader) {
+        if (this->loader == newLoader) {
             this->loader->sharing--;  //make it sure the reference counting.
             return Result::Success;
         } else if (this->loader) {
             this->loader->release(fm);
             LoaderMgr::retrieve(this->loader);
         }
-        this->loader = loader;
+        this->loader = newLoader;
         updated = true;
 
         return Result::Success;
