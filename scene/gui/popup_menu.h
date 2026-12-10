@@ -147,7 +147,7 @@ class PopupMenu : public Popup {
 	bool is_active_submenu_left = false;
 	Vector<Point2> active_submenu_target_line;
 	Point2 last_submenu_mouse_position;
-	int submenu_mouse_exited_ticks_msec = -1;
+	int64_t submenu_mouse_exited_ticks_msec = -1;
 	bool mouse_movement_was_tested = false;
 	Point2 panel_offset_start;
 	float submenu_timer_popup_delay = 0.2f;

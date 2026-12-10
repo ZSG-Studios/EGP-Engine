@@ -1303,7 +1303,7 @@ void PopupMenu::_close_or_suspend() {
 			return;
 		}
 		if (parent_popup->submenu_mouse_exited_ticks_msec == -1) { // ticks are reset to -1 when any open submenu is hidden.
-			parent_popup->submenu_mouse_exited_ticks_msec = OS::get_singleton()->get_ticks_msec();
+			parent_popup->submenu_mouse_exited_ticks_msec = static_cast<int64_t>(OS::get_singleton()->get_ticks_msec());
 		}
 		if (!parent_popup->close_was_suspended && parent_popup->close_suspended_timer->is_stopped()) { // Provisionally suspend submenu close until the check below after several msecs.
 			parent_popup->close_suspended_timer->start();
