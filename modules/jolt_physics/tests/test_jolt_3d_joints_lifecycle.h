@@ -687,13 +687,14 @@ TEST_CASE("[Modules][JoltPhysics] T-L2 3D: a collision exception added twice is 
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics] T-L3 3D: adding or removing a collision exception wakes both sleeping bodies") {
+TEST_CASE("[Modules][JoltPhysics] T-L3 3D: adding or removing a collision exception wakes both sleeping bodies; a call that changes nothing does not") {
 	// Godot Physics 3D wakes the body (GodotPhysicsServer3D::body_add_collision_exception and
 	// body_remove_collision_exception, godot_physics_server_3d.cpp:861-875 at 858acc2f0^). Upstream Jolt only changes the
 	// body's list and group filter (jolt_physics_server_3d.cpp:878-890, jolt_body_3d.cpp:488-490) and wakes nothing, so
 	// two overlapping sleeping bodies stay inside each other after their exception is removed: an upstream defect. EGP
 	// wakes the body and the excepted body (JoltPhysicsServer3D::_wake_exception_pair; COMPAT_OVERLOADS.md, "changing a
-	// collision exception wakes both objects"). The bodies sleep after Jolt's default 0.5 s, without gravity.
+	// collision exception wakes both objects"), only when the call changes the exceptions, as the 2D server does. The
+	// bodies sleep after Jolt's default 0.5 s, without gravity.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 
@@ -715,10 +716,23 @@ TEST_CASE("[Modules][JoltPhysics] T-L3 3D: adding or removing a collision except
 	scope.step(60);
 	REQUIRE_OR_RETURN(asleep(body) && asleep(other), "The still bodies did not fall asleep again.");
 
+	// The same exception again changes nothing, so it wakes nothing.
+	scope.server->body_add_collision_exception(body, other);
+	CHECK(asleep(body));
+	CHECK(asleep(other));
+
 	scope.server->body_remove_collision_exception(body, other);
 	CHECK_FALSE(asleep(body));
 	CHECK_FALSE(asleep(other));
 	CHECK(count_exceptions(scope.server, body, other) == 0);
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(body) && asleep(other), "The still bodies did not fall asleep a third time.");
+
+	// Removing an exception the body no longer has changes nothing.
+	scope.server->body_remove_collision_exception(body, other);
+	CHECK(asleep(body));
+	CHECK(asleep(other));
 }
 
 TEST_CASE("[Modules][JoltPhysics] T-L4 3D: freeing a space before its bodies and joints leaves them usable") {
