@@ -234,7 +234,13 @@ Error EditorExportPlatformPC::_unzip_debugsymbols(Ref<DirAccess> &, const String
 		// Read the file data.
 		extracted_data.resize(info.uncompressed_size);
 		uint8_t *buffer = extracted_data.ptrw();
-		int to_read = extracted_data.size();
+		if (extracted_data.size() > INT32_MAX) {
+			unzCloseCurrentFile(uzf);
+			unzClose(uzf);
+			add_message(EXPORT_MESSAGE_WARNING, TTR("Prepare Templates"), vformat(TTR("Could not open debug symbols to export: \"%s\" \"%s\"."), p_symbols_path, p_zip_path));
+			return ERR_FILE_CANT_READ;
+		}
+		int to_read = static_cast<int>(extracted_data.size());
 		while (to_read > 0) {
 			int bytes_read_current = unzReadCurrentFile(uzf, buffer, to_read);
 			if (bytes_read_current < 0 || (bytes_read_current == UNZ_EOF && to_read != 0)) {

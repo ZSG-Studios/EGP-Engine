@@ -1715,7 +1715,12 @@ void TemplateDownloader::_request_completed(int p_result, int p_response_code, c
 			}
 			for (const String &header : p_headers) {
 				if (header.to_lower().begins_with("content-length:")) {
-					file_size = header.split(":")[1].to_int();
+					const int64_t content_length = header.split(":")[1].to_int();
+					if (content_length < 0 || content_length > INT32_MAX) {
+						_download_failed(TTR("Invalid template archive header."));
+						return;
+					}
+					file_size = static_cast<int>(content_length);
 				}
 			}
 
@@ -2023,7 +2028,13 @@ void TemplateDownloader::_download_completed() {
 		// Read the file data.
 		extracted_data.resize(info.uncompressed_size);
 		uint8_t *buffer = extracted_data.ptrw();
-		int to_read = extracted_data.size();
+		if (extracted_data.size() > INT32_MAX) {
+			unzCloseCurrentFile(uzf);
+			unzClose(uzf);
+			_download_failed(TTR("IO/zlib error reading file from ZIP archive."));
+			return;
+		}
+		int to_read = static_cast<int>(extracted_data.size());
 		while (to_read > 0) {
 			int bytes_read_current = unzReadCurrentFile(uzf, buffer, to_read);
 			if (bytes_read_current < 0 || (bytes_read_current == UNZ_EOF && to_read != 0)) {

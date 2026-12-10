@@ -301,7 +301,12 @@ Error EditorExportPlatform::_extract_android_assets(const String &p_bundle_path,
 		}
 
 		LocalVector<uint8_t> uncomp_data;
-		uncomp_data.resize(zip_file_info.uncompressed_size);
+		if (zip_file_info.uncompressed_size > UINT32_MAX) {
+			unzCloseCurrentFile(zip_file);
+			err = ERR_FILE_CANT_READ;
+			break;
+		}
+		uncomp_data.resize(static_cast<uint32_t>(zip_file_info.uncompressed_size));
 		int read_bytes = unzReadCurrentFile(zip_file, uncomp_data.ptr(), uncomp_data.size());
 		unzCloseCurrentFile(zip_file);
 
@@ -544,6 +549,7 @@ Error EditorExportPlatform::_save_pack_patch_file(const Ref<EditorExportPreset> 
 
 Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void *p_userdata, const SaveFileInfo &p_info, const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(p_info.file_count < 1, ERR_PARAMETER_RANGE_ERROR, "Must select at least one file to export.");
+	ERR_FAIL_COND_V_MSG(p_data.size() > UINT32_MAX, ERR_FILE_CANT_WRITE, "File is too large to store in a ZIP archive.");
 
 	const String path = simplify_path(p_info.path).trim_prefix("res://");
 
@@ -562,7 +568,7 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 			Z_DEFLATED,
 			Z_DEFAULT_COMPRESSION);
 
-	zipWriteInFileInZip(zip, p_data.ptr(), p_data.size());
+	zipWriteInFileInZip(zip, p_data.ptr(), static_cast<unsigned int>(p_data.size()));
 	zipCloseFileInZip(zip);
 
 	zd->file_count += 1;

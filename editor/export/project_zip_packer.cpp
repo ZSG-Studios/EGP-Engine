@@ -89,6 +89,7 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 	}
 	Vector<uint8_t> data;
 	uint64_t len = f->get_length();
+	ERR_FAIL_COND_MSG(len > UINT32_MAX, "File is too large to store in a ZIP archive: " + p_path);
 	data.resize(len);
 	f->get_buffer(data.ptrw(), len);
 
@@ -140,7 +141,7 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 			0,
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 			1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-	zipWriteInFileInZip(p_zip, data.ptr(), data.size());
+	zipWriteInFileInZip(p_zip, data.ptr(), static_cast<unsigned int>(data.size()));
 	zipCloseFileInZip(p_zip);
 }
 
