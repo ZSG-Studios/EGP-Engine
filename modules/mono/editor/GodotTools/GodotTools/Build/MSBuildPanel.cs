@@ -10,13 +10,15 @@ namespace GodotTools.Build
 {
     public partial class MSBuildPanel : EditorDock, ISerializationListener
     {
-#nullable disable
-        private MenuButton _buildMenuButton;
-        private Button _openLogsFolderButton;
+        private MenuButton? _buildMenuButton;
+        private Button? _openLogsFolderButton;
 
-        private BuildProblemsView _problemsView;
-        private BuildOutputView _outputView;
-#nullable enable
+        private BuildProblemsView? _problemsView;
+        private BuildOutputView? _outputView;
+
+        // Created in _Ready.
+        private BuildProblemsView ProblemsView => _problemsView ?? throw new InvalidOperationException("_problemsView used before _Ready");
+        private BuildOutputView OutputView => _outputView ?? throw new InvalidOperationException("_outputView used before _Ready");
 
         public BuildInfo? LastBuildInfo { get; private set; }
         public bool IsBuildingOngoing { get; private set; }
@@ -31,13 +33,13 @@ namespace GodotTools.Build
             if (IsBuildingOngoing)
                 icon = GetThemeIcon("Stop", "EditorIcons");
 
-            if (_problemsView.WarningCount > 0 && _problemsView.ErrorCount > 0)
+            if (ProblemsView.WarningCount > 0 && ProblemsView.ErrorCount > 0)
                 icon = GetThemeIcon("ErrorWarning", "EditorIcons");
 
-            if (_problemsView.WarningCount > 0)
+            if (ProblemsView.WarningCount > 0)
                 icon = GetThemeIcon("Warning", "EditorIcons");
 
-            if (_problemsView.ErrorCount > 0)
+            if (ProblemsView.ErrorCount > 0)
                 icon = GetThemeIcon("Error", "EditorIcons");
 
             DockIcon = icon;
@@ -131,8 +133,8 @@ namespace GodotTools.Build
             IsBuildingOngoing = false;
             BuildResult = Build.BuildResult.Error;
 
-            _problemsView.Clear();
-            _outputView.Clear();
+            ProblemsView.Clear();
+            OutputView.Clear();
 
             var diagnostic = new BuildDiagnostic
             {
@@ -140,7 +142,7 @@ namespace GodotTools.Build
                 Message = cause,
             };
 
-            _problemsView.SetDiagnostics(new[] { diagnostic });
+            ProblemsView.SetDiagnostics(new[] { diagnostic });
 
             UpdateBuildStateIcon();
         }
@@ -151,10 +153,10 @@ namespace GodotTools.Build
             IsBuildingOngoing = true;
             BuildResult = null;
 
-            _problemsView.Clear();
-            _outputView.Clear();
+            ProblemsView.Clear();
+            OutputView.Clear();
 
-            _problemsView.UpdateProblemsView();
+            ProblemsView.UpdateProblemsView();
 
             UpdateBuildStateIcon();
         }
@@ -165,9 +167,9 @@ namespace GodotTools.Build
             BuildResult = result;
 
             string csvFile = Path.Combine(LastBuildInfo!.LogsDirPath, BuildManager.MsBuildIssuesFileName);
-            _problemsView.SetDiagnosticsFromFile(csvFile);
+            ProblemsView.SetDiagnosticsFromFile(csvFile);
 
-            _problemsView.UpdateProblemsView();
+            ProblemsView.UpdateProblemsView();
 
             UpdateBuildStateIcon();
         }
@@ -176,7 +178,7 @@ namespace GodotTools.Build
         {
             lock (_pendingBuildLogTextLock)
             {
-                _outputView.Append(_pendingBuildLogText.ToString());
+                OutputView.Append(_pendingBuildLogText.ToString());
                 _pendingBuildLogText.Clear();
             }
         }
@@ -276,8 +278,8 @@ namespace GodotTools.Build
 
         private void UpdateTheme()
         {
-            // Nodes will be null until _Ready is called.
-            if (_buildMenuButton == null)
+            // The theme can change before _Ready creates the nodes.
+            if (_buildMenuButton == null || _openLogsFolderButton == null)
                 return;
 
             _buildMenuButton.Icon = GetThemeIcon("BuildCSharp", "EditorIcons");
