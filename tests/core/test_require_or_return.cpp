@@ -86,6 +86,46 @@ static void stop_inside_subcase(bool p_ok, bool &r_after_in_subcase) {
 	reached_after = true;
 }
 
+// Counts what EGP_TEST_FAIL_COND_IMPL records. The message is assigned only for a failure, as doctest builds it only
+// then, so a message that would use what the condition rejects is never built for a passing check.
+#define TEST_FAIL_RECORD(m_failed, m_condition_text, m_message) \
+	do { \
+		recorder.calls++; \
+		if (m_failed) { \
+			recorder.failures++; \
+			recorder.condition = m_condition_text; \
+			recorder.message = m_message; \
+		} \
+	} while (false)
+
+static int message_builds = 0;
+
+static String build_message() {
+	message_builds++;
+	return "Built.";
+}
+
+static void fail_cond_stops(int p_sum) {
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, "The sum is wrong.", return);
+	reached_after = true;
+}
+
+static bool fail_cond_returns_value(int p_sum) {
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, "The sum is wrong.", return false);
+	reached_after = true;
+	return true;
+}
+
+static void fail_cond_continues(int p_sum) {
+	EGP_TEST_FAIL_COND_IMPL(TEST_FAIL_RECORD, p_sum != 3, build_message(), return);
+	reached_after = true;
+}
+
+static bool fail_cond_public_macro_passes(const int *p_value) {
+	TEST_FAIL_COND_OR_RETURN_VALUE(p_value == nullptr, false, "The value is missing.");
+	return *p_value > 0;
+}
+
 static int public_macros_pass(int p_value) {
 	REQUIRE_OR_RETURN_VALUE(p_value > 0, "The value is positive.", -1);
 	return p_value;
@@ -134,6 +174,39 @@ TEST_CASE("[RequireOrReturn] The public macros record a passing REQUIRE and cont
 	CHECK(reached);
 }
 
+TEST_CASE("[RequireOrReturn] TEST_FAIL_COND_OR_RETURN records a true condition and stops") {
+	reset();
+	fail_cond_stops(2);
+	CHECK(recorder.calls == 1);
+	CHECK(recorder.failures == 1);
+	CHECK(recorder.condition == "p_sum != 3");
+	CHECK(recorder.message == "The sum is wrong.");
+	CHECK_FALSE(reached_after);
+}
+
+TEST_CASE("[RequireOrReturn] TEST_FAIL_COND_OR_RETURN_VALUE returns its value for a true condition") {
+	reset();
+	CHECK_FALSE(fail_cond_returns_value(2));
+	CHECK(recorder.failures == 1);
+	CHECK_FALSE(reached_after);
+}
+
+TEST_CASE("[RequireOrReturn] TEST_FAIL_COND_OR_RETURN continues on a false condition without building the message") {
+	reset();
+	message_builds = 0;
+	fail_cond_continues(3);
+	CHECK(recorder.calls == 1);
+	CHECK(recorder.failures == 0);
+	CHECK(message_builds == 0);
+	CHECK(reached_after);
+}
+
+TEST_CASE("[RequireOrReturn] The public TEST_FAIL_COND macro records a passing check and continues") {
+	const int value = 2;
+	CHECK(fail_cond_public_macro_passes(&value));
+}
+
+#undef TEST_FAIL_RECORD
 #undef TEST_RECORD
 
 } // namespace TestRequireOrReturn

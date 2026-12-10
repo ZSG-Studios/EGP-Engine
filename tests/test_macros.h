@@ -33,6 +33,8 @@
 #include "core/core_globals.h" // IWYU pragma: keep. Used in macro.
 #include "core/variant/variant.h"
 
+#include <type_traits>
+
 #if defined(_MSC_VER) && !defined(DOCTEST_THREAD_LOCAL)
 // NOTE: We must disable the THREAD_LOCAL entirely in doctest to prevent crashes on debugging.
 //  Since we link with /MT, thread_local is always expired when the header is used, so the
@@ -90,8 +92,17 @@
 #define REQUIRE_OR_RETURN(m_condition, m_message) \
 	EGP_REQUIRE_OR_RETURN_IMPL(EGP_REQUIRE_OR_RETURN_RECORD, m_condition, m_message, return)
 
+// The value and the message of the _VALUE macros below are in different orders. A string as the value means they were
+// swapped: it would convert to a bool return of true, so it is a compile error.
+#define EGP_STATIC_ASSERT_RETURN_VALUE_IS_NOT_A_STRING(m_value) \
+	static_assert(!std::is_same_v<std::decay_t<decltype(m_value)>, const char *>, \
+			"The return value is a string: the message and the value are swapped.")
+
 #define REQUIRE_OR_RETURN_VALUE(m_condition, m_message, m_value) \
-	EGP_REQUIRE_OR_RETURN_IMPL(EGP_REQUIRE_OR_RETURN_RECORD, m_condition, m_message, return m_value)
+	do { \
+		EGP_STATIC_ASSERT_RETURN_VALUE_IS_NOT_A_STRING(m_value); \
+		EGP_REQUIRE_OR_RETURN_IMPL(EGP_REQUIRE_OR_RETURN_RECORD, m_condition, m_message, return m_value); \
+	} while (false)
 
 // Provide aliases to conform with Godot naming conventions (see error macros).
 #define TEST_COND(cond, ...) DOCTEST_CHECK_FALSE_MESSAGE(cond, __VA_ARGS__)
@@ -99,17 +110,28 @@
 // above). TEST_FAIL_COND_OR_RETURN(condition, message...) records the same failure when condition is true, then
 // returns from the enclosing function; TEST_FAIL_COND_OR_RETURN_VALUE(condition, value, message...) returns value. The
 // message is only built for a failure, so it must not use what the condition rejects (a null pointer, for example).
-#define EGP_TEST_FAIL_COND_IMPL(m_condition, m_return_statement, ...) \
+// EGP_TEST_FAIL_COND_IMPL takes the recording step as m_record(failed, condition_text, message...), as
+// EGP_REQUIRE_OR_RETURN_IMPL does, for the macro's own test.
+#define EGP_TEST_FAIL_COND_IMPL(m_record, m_condition, m_return_statement, ...) \
 	do { \
 		const bool egp_test_fail_cond = static_cast<bool>(m_condition); \
-		INFO("Condition: " #m_condition); \
-		DOCTEST_REQUIRE_FALSE_MESSAGE(egp_test_fail_cond, __VA_ARGS__); \
+		m_record(egp_test_fail_cond, #m_condition, __VA_ARGS__); \
 		if (egp_test_fail_cond) { \
 			m_return_statement; \
 		} \
 	} while (false)
-#define TEST_FAIL_COND_OR_RETURN(m_condition, ...) EGP_TEST_FAIL_COND_IMPL(m_condition, return, __VA_ARGS__)
-#define TEST_FAIL_COND_OR_RETURN_VALUE(m_condition, m_value, ...) EGP_TEST_FAIL_COND_IMPL(m_condition, return m_value, __VA_ARGS__)
+#define EGP_TEST_FAIL_COND_RECORD(m_failed, m_condition_text, ...) \
+	do { \
+		INFO("Condition: " m_condition_text); \
+		DOCTEST_REQUIRE_FALSE_MESSAGE(m_failed, __VA_ARGS__); \
+	} while (false)
+#define TEST_FAIL_COND_OR_RETURN(m_condition, ...) \
+	EGP_TEST_FAIL_COND_IMPL(EGP_TEST_FAIL_COND_RECORD, m_condition, return, __VA_ARGS__)
+#define TEST_FAIL_COND_OR_RETURN_VALUE(m_condition, m_value, ...) \
+	do { \
+		EGP_STATIC_ASSERT_RETURN_VALUE_IS_NOT_A_STRING(m_value); \
+		EGP_TEST_FAIL_COND_IMPL(EGP_TEST_FAIL_COND_RECORD, m_condition, return m_value, __VA_ARGS__); \
+	} while (false)
 #define TEST_FAIL_COND_WARN(cond, ...) DOCTEST_WARN_FALSE_MESSAGE(cond, __VA_ARGS__)
 
 // Temporarily disable error prints to test failure paths.
