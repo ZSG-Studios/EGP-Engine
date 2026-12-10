@@ -328,7 +328,7 @@ void ShaderCreateDialog::_path_changed(const String &p_path) {
 	validation_panel->update();
 }
 
-void ShaderCreateDialog::_path_submitted(const String &p_path) {
+void ShaderCreateDialog::_path_submitted(const String &) {
 	if (!get_ok_button()->is_disabled()) {
 		ok_pressed();
 	}

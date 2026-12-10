@@ -938,7 +938,7 @@ static void _complete_include_paths(List<EditorLanguage::CompletionOption> *r_op
 	_complete_include_paths_search(EditorFileSystem::get_singleton()->get_filesystem(), r_options);
 }
 
-void ShaderTextEditor::_code_complete_script(const String &p_code, List<EditorLanguage::CompletionOption> *r_options, bool &r_force) {
+void ShaderTextEditor::_code_complete_script(const String &p_code, List<EditorLanguage::CompletionOption> *r_options, bool &) {
 	CodeEdit *editor = code_editor->get_text_editor();
 	if (editor->is_in_comment(editor->get_caret_line(), editor->get_caret_column()) != -1) {
 		return;
@@ -1357,7 +1357,7 @@ ScriptEditorBase *ShaderTextEditor::create_editor(const Ref<Resource> &p_resourc
 	return nullptr;
 }
 
-void ShaderTextEditor::_breakpoint_toggled(int p_line) {
+void ShaderTextEditor::_breakpoint_toggled(int) {
 	if (!pending_update_shader_previews) {
 		pending_update_shader_previews = true;
 		callable_mp(this, &ShaderTextEditor::_update_shader_previews).call_deferred();

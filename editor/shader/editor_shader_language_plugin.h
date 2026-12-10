@@ -49,5 +49,5 @@ public:
 	virtual Ref<Shader> create_new_shader(int p_variation_index, Shader::Mode p_shader_mode, int p_template_index) = 0;
 	virtual Ref<ShaderInclude> create_new_shader_include() { return Ref<ShaderInclude>(); }
 	virtual PackedStringArray get_language_variations() const = 0;
-	virtual String get_file_extension(int p_variation_index) const { return "tres"; }
+	virtual String get_file_extension([[maybe_unused]] int p_variation_index) const { return "tres"; }
 };

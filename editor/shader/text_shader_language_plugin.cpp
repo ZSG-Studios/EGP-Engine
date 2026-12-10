@@ -34,7 +34,7 @@
 #include "editor/shader/shader_text_editor.h"
 #include "servers/rendering/shader_types.h"
 
-Ref<Shader> TextShaderLanguagePlugin::create_new_shader(int p_variation_index, Shader::Mode p_shader_mode, int p_template_index) {
+Ref<Shader> TextShaderLanguagePlugin::create_new_shader(int, Shader::Mode p_shader_mode, int p_template_index) {
 	Ref<Shader> shader;
 	shader.instantiate();
 
