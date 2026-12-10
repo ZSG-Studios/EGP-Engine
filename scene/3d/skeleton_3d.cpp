@@ -91,6 +91,7 @@ bool Skeleton3D::_set(const StringName &p_path, const Variant &p_value) {
 	}
 
 	ERR_FAIL_INDEX_V(which_index, bones.size(), false);
+	uint32_t which = static_cast<uint32_t>(which_index);
 
 	if (what == "parent") {
 		set_bone_parent(which, p_value);
@@ -213,7 +214,6 @@ bool Skeleton3D::_property_get_revert(const StringName &p_name, Variant &r_prope
 	if (which_index < 0 || which_index >= bones.size()) {
 		return false;
 	}
-	uint32_t which = static_cast<uint32_t>(which_index);
 	String what = path.get_slicec('/', 2);
 	if (what == "skin_scale") {
 		r_property = DEFAULT_SKIN_SCALE;
