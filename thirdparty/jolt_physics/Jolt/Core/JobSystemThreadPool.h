@@ -112,8 +112,12 @@ private:
 	Array<thread>			mThreads;
 
 	// Head and tail of the queue, these are index + counters (see sMakePointer)
+	// EGP: The padding before mHead and mTail is named, so that the compiler adds none. mJobs starts and ends on a cache line.
+	uint8					mPadding1[JPH_CACHE_LINE_SIZE - sizeof(Array<thread>)];
 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint64> mHead;
+	uint8					mPadding2[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint64>)];
 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint64> mTail;
+	static_assert(alignof(AvailableJobs) == JPH_CACHE_LINE_SIZE && sizeof(AvailableJobs) % JPH_CACHE_LINE_SIZE == 0 && sizeof(Array<thread>) < JPH_CACHE_LINE_SIZE && alignof(Array<thread>) <= 8, "EGP: the padding must keep the layout");
 
 	// Semaphore used to signal worker threads that there is new work
 	Semaphore				mSemaphore;

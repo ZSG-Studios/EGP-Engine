@@ -56,6 +56,10 @@ private:
 	/// Mutex that is used to allocate a new page if the storage runs out
 	/// This variable is aligned to the cache line to prevent false sharing with
 	/// the constants used to index into the list via `Get()`.
+	/// EGP: Names the padding before mPageMutex, so that the compiler adds none. The members above end at byte 32.
+	uint8					mPadding[JPH_CACHE_LINE_SIZE - 32];
+	static_assert(sizeof(uint32) * 4 + sizeof(atomic<uint32>) == 20 && sizeof(ObjectStorage **) == 8 && alignof(ObjectStorage **) == 8, "EGP: mPadding must keep the layout");
+
 	alignas(JPH_CACHE_LINE_SIZE) Mutex mPageMutex;
 
 	/// Number of objects that we currently have in the free list / new pages

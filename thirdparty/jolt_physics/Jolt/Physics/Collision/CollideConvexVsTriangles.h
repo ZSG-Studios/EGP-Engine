@@ -39,6 +39,7 @@ protected:
 	const CollideShapeSettings &	mCollideShapeSettings;					///< Settings for this collision operation
 	CollideShapeCollector &			mCollector;								///< The collector that will receive the results
 	const ConvexShape *				mShape1;								///< The shape that we're colliding with
+	uint8							mPadding1[8];							///< EGP: names the padding that aligns mScale1, so that the compiler adds none
 	Vec3							mScale1;								///< The scale of the shape (in shape local space) of the shape we're colliding with
 	Vec3							mScale2;								///< The scale of the shape (in shape local space) of the shape we're colliding against
 	Mat44							mTransform1;							///< Transform of the shape we're colliding with
@@ -47,10 +48,14 @@ protected:
 	AABox							mBoundsOf1InSpaceOf2;					///< Bounds of the colliding shape in space of shape we're colliding with
 	SubShapeID						mSubShapeID1;							///< Sub shape ID of colliding shape
 	float							mScaleSign2;							///< Sign of the scale of object 2, -1 if object is inside out, 1 if not
+	uint8							mPadding2[8];							///< EGP: names the padding that aligns mBufferExCvxRadius, so that the compiler adds none
 	ConvexShape::SupportBuffer		mBufferExCvxRadius;						///< Buffer that holds the support function data excluding convex radius
 	ConvexShape::SupportBuffer		mBufferIncCvxRadius;					///< Buffer that holds the support function data including convex radius
 	const ConvexShape::Support *	mShape1ExCvxRadius = nullptr;			///< Actual support function object excluding convex radius
 	const ConvexShape::Support *	mShape1IncCvxRadius = nullptr;			///< Actual support function object including convex radius
 };
+
+static_assert(sizeof(void *) == 8 && sizeof(Vec3) == 16 && sizeof(Mat44) == 64 && sizeof(AABox) == 32 && sizeof(SubShapeID) == 4 && sizeof(ConvexShape::SupportBuffer) == 4160, "EGP: CollideConvexVsTriangles' padding assumes these sizes");
+static_assert(sizeof(CollideConvexVsTriangles) == 8608 && alignof(CollideConvexVsTriangles) == 16, "EGP: the padding must keep CollideConvexVsTriangles' layout");
 
 JPH_NAMESPACE_END

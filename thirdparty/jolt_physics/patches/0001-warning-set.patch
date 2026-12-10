@@ -135,6 +135,21 @@ index 9242088eb..157b73bac 100644
  
  #define JPH_SUPPRESS_WARNINGS_STD_END															\
  	JPH_SUPPRESS_WARNING_POP
+diff --git a/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.h b/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.h
+index f779150a5..31a45e913 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.h
++++ b/thirdparty/jolt_physics/Jolt/Core/FixedSizeFreeList.h
+@@ -56,6 +56,10 @@ private:
+ 	/// Mutex that is used to allocate a new page if the storage runs out
+ 	/// This variable is aligned to the cache line to prevent false sharing with
+ 	/// the constants used to index into the list via `Get()`.
++	/// EGP: Names the padding before mPageMutex, so that the compiler adds none. The members above end at byte 32.
++	uint8					mPadding[JPH_CACHE_LINE_SIZE - 32];
++	static_assert(sizeof(uint32) * 4 + sizeof(atomic<uint32>) == 20 && sizeof(ObjectStorage **) == 8 && alignof(ObjectStorage **) == 8, "EGP: mPadding must keep the layout");
++
+ 	alignas(JPH_CACHE_LINE_SIZE) Mutex mPageMutex;
+ 
+ 	/// Number of objects that we currently have in the free list / new pages
 diff --git a/thirdparty/jolt_physics/Jolt/Core/HashTable.h b/thirdparty/jolt_physics/Jolt/Core/HashTable.h
 index a295a717b..e56c7c2ea 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/HashTable.h
@@ -211,6 +226,23 @@ index f6413cfb5..46e4922e8 100644
  
  		using SetThreadDescriptionFunc = HRESULT(WINAPI*)(HANDLE hThread, PCWSTR lpThreadDescription);
  		static SetThreadDescriptionFunc SetThreadDescription = reinterpret_cast<SetThreadDescriptionFunc>(GetProcAddress(GetModuleHandleW(L"Kernel32.dll"), "SetThreadDescription"));
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.h b/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.h
+index b5e7db2cd..55e78759f 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.h
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.h
+@@ -112,8 +112,12 @@ private:
+ 	Array<thread>			mThreads;
+ 
+ 	// Head and tail of the queue, these are index + counters (see sMakePointer)
++	// EGP: The padding before mHead and mTail is named, so that the compiler adds none. mJobs starts and ends on a cache line.
++	uint8					mPadding1[JPH_CACHE_LINE_SIZE - sizeof(Array<thread>)];
+ 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint64> mHead;
++	uint8					mPadding2[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint64>)];
+ 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint64> mTail;
++	static_assert(alignof(AvailableJobs) == JPH_CACHE_LINE_SIZE && sizeof(AvailableJobs) % JPH_CACHE_LINE_SIZE == 0 && sizeof(Array<thread>) < JPH_CACHE_LINE_SIZE && alignof(Array<thread>) <= 8, "EGP: the padding must keep the layout");
+ 
+ 	// Semaphore used to signal worker threads that there is new work
+ 	Semaphore				mSemaphore;
 diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp
 index f28625635..b7ff37baf 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.cpp
@@ -224,6 +256,22 @@ index f28625635..b7ff37baf 100644
  {
  	JPH_PROFILE_FUNCTION();
  
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
+index 743ac2526..c21058281 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemWithBarrier.h
+@@ -71,7 +71,11 @@ private:
+ 		static constexpr uint cMaxJobs = 2048;
+ 		static_assert(IsPowerOf2(cMaxJobs));								// We do bit operations and require max jobs to be a power of 2
+ 		atomic<Job *>		mJobs[cMaxJobs];								///< List of jobs that are part of this barrier, nullptrs for empty slots
++		// EGP: The padding before mJobReadIndex and mJobWriteIndex is named, so that the compiler adds none. The vtable pointer and mInUse take the 16 bytes before mJobs.
++		uint8				mPadding1[JPH_CACHE_LINE_SIZE - (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE];
++		static_assert(sizeof(void *) == 8 && sizeof(atomic<bool>) == 1 && sizeof(atomic<Job *>) == 8 && alignof(atomic<Job *>) == 8 && (16 + sizeof(atomic<Job *>) * cMaxJobs) % JPH_CACHE_LINE_SIZE != 0, "EGP: mPadding1 must keep the layout");
+ 		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobReadIndex { 0 };		///< First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
++		uint8				mPadding2[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint>)];	///< EGP: see mPadding1
+ 		alignas(JPH_CACHE_LINE_SIZE) atomic<uint> mJobWriteIndex { 0 };		///< First job that can be written (modulo cMaxJobs)
+ 		atomic<int>			mNumToAcquire { 0 };							///< Number of times the semaphore has been released, the barrier should acquire the semaphore this many times (written at the same time as mJobWriteIndex so ok to put in same cache line)
+ 		Semaphore			mSemaphore;										///< Semaphore used by finishing jobs to signal the barrier that they're done
 diff --git a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp b/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
 index 6e642c4ea..eed37d627 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
@@ -242,6 +290,44 @@ index 6e642c4ea..eed37d627 100644
  	return block;
  #endif
  }
+diff --git a/thirdparty/jolt_physics/Jolt/Core/MutexArray.h b/thirdparty/jolt_physics/Jolt/Core/MutexArray.h
+index 95557c1fc..40d544ddd 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/MutexArray.h
++++ b/thirdparty/jolt_physics/Jolt/Core/MutexArray.h
+@@ -84,14 +84,32 @@ public:
+ 	}
+ 
+ private:
++	/// EGP: Bytes from the end of the mutex to the end of its cache line
++	static constexpr size_t	cMutexPaddingSize = (JPH_CACHE_LINE_SIZE - sizeof(MutexType) % JPH_CACHE_LINE_SIZE) % JPH_CACHE_LINE_SIZE;
++
+ 	/// Align the mutex to a cache line to ensure there is no false sharing (this is platform dependent, we do this to be safe)
+-	struct alignas(JPH_CACHE_LINE_SIZE) MutexStorage
++	/// EGP: The padding up to the cache line is named, so that the compiler adds none
++	template <size_t PaddingSize, typename Dummy = void>
++	struct alignas(JPH_CACHE_LINE_SIZE) PaddedMutexStorage
++	{
++		JPH_OVERRIDE_NEW_DELETE
++
++		MutexType			mMutex;
++		uint8				mPadding[PaddingSize];
++	};
++
++	/// EGP: A mutex that fills whole cache lines needs no padding
++	template <typename Dummy>
++	struct alignas(JPH_CACHE_LINE_SIZE) PaddedMutexStorage<0, Dummy>
+ 	{
+ 		JPH_OVERRIDE_NEW_DELETE
+ 
+ 		MutexType			mMutex;
+ 	};
+ 
++	using MutexStorage = PaddedMutexStorage<cMutexPaddingSize>;
++	static_assert(sizeof(MutexStorage) == sizeof(MutexType) + cMutexPaddingSize && alignof(MutexStorage) == JPH_CACHE_LINE_SIZE, "EGP: the padding must keep MutexStorage's layout");
++
+ 	MutexStorage *			mMutexStorage = nullptr;
+ 	uint					mNumMutexes = 0;
+ };
 diff --git a/thirdparty/jolt_physics/Jolt/Core/RTTI.h b/thirdparty/jolt_physics/Jolt/Core/RTTI.h
 index 72f72935e..5d1d0cffc 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/RTTI.h
@@ -291,6 +377,28 @@ index 72f72935e..5d1d0cffc 100644
  
  // JPH_DECLARE_RTTI_ABSTRACT_BASE - for abstract base class that has RTTI
  #define JPH_DECLARE_RTTI_ABSTRACT_BASE(linkage, class_name)															\
+diff --git a/thirdparty/jolt_physics/Jolt/Math/DMat44.h b/thirdparty/jolt_physics/Jolt/Math/DMat44.h
+index 220f121ac..292d8e27d 100644
+--- a/thirdparty/jolt_physics/Jolt/Math/DMat44.h
++++ b/thirdparty/jolt_physics/Jolt/Math/DMat44.h
+@@ -148,10 +148,17 @@ public:
+ 
+ private:
+ 	Vec4						mCol[3];												///< Rotation columns
++#if JPH_DVECTOR_ALIGNMENT == 32
++	uint8						mPadding[2 * JPH_DVECTOR_ALIGNMENT - 3 * sizeof(Vec4)];		///< EGP: names the padding that aligns mCol3, so that the compiler adds none
++#endif
+ 	DVec3						mCol3;													///< Translation column, 4th element is assumed to be 1
+ };
+ 
+ static_assert(std::is_trivially_default_constructible<DMat44>() && std::is_trivially_copyable<DMat44>(), "Is supposed to be a trivial type!");
++#if JPH_DVECTOR_ALIGNMENT == 32
++static_assert(sizeof(Vec4) == 16 && sizeof(DVec3) == JPH_DVECTOR_ALIGNMENT, "EGP: mPadding assumes these sizes");
++static_assert(sizeof(DMat44) == 3 * JPH_DVECTOR_ALIGNMENT && alignof(DMat44) == JPH_DVECTOR_ALIGNMENT, "EGP: mPadding must keep DMat44's layout");
++#endif
+ 
+ JPH_NAMESPACE_END
+ 
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h b/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h
 index 64a22ed87..229d049ed 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Character/CharacterVirtual.h
@@ -587,6 +695,48 @@ index e2268c0b1..4a9b3c664 100644
  		{
  			// Store potential hit with body
  			mCollector.AddHit(inBodyID);
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.h
+index 91c67b113..620d3d2d7 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/BroadPhase/QuadTree.h
+@@ -357,6 +357,10 @@ private:
+ 	/// Number of bodies currently in the tree
+ 	/// This is aligned to be in a different cache line from the `Allocator` pointer to prevent cross-thread syncs
+ 	/// when reading nodes.
++	/// EGP: Names the padding before mNumBodies, so that the compiler adds none
++	uint8						mPadding[JPH_CACHE_LINE_SIZE - sizeof(Allocator *) - sizeof(Allocator::Batch)];
++	static_assert(sizeof(Allocator *) == 8 && sizeof(Allocator::Batch) == 12 && alignof(Allocator::Batch) == 4, "EGP: mPadding must keep the layout");
++
+ 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint32> mNumBodies { 0 };
+ 
+ 	/// We alternate between two tree root nodes. When updating, we activate the new tree and we keep the old tree alive.
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollideConvexVsTriangles.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/CollideConvexVsTriangles.h
+index 8adfa3b41..a3d19b437 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollideConvexVsTriangles.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Collision/CollideConvexVsTriangles.h
+@@ -39,6 +39,7 @@ protected:
+ 	const CollideShapeSettings &	mCollideShapeSettings;					///< Settings for this collision operation
+ 	CollideShapeCollector &			mCollector;								///< The collector that will receive the results
+ 	const ConvexShape *				mShape1;								///< The shape that we're colliding with
++	uint8							mPadding1[8];							///< EGP: names the padding that aligns mScale1, so that the compiler adds none
+ 	Vec3							mScale1;								///< The scale of the shape (in shape local space) of the shape we're colliding with
+ 	Vec3							mScale2;								///< The scale of the shape (in shape local space) of the shape we're colliding against
+ 	Mat44							mTransform1;							///< Transform of the shape we're colliding with
+@@ -47,10 +48,14 @@ protected:
+ 	AABox							mBoundsOf1InSpaceOf2;					///< Bounds of the colliding shape in space of shape we're colliding with
+ 	SubShapeID						mSubShapeID1;							///< Sub shape ID of colliding shape
+ 	float							mScaleSign2;							///< Sign of the scale of object 2, -1 if object is inside out, 1 if not
++	uint8							mPadding2[8];							///< EGP: names the padding that aligns mBufferExCvxRadius, so that the compiler adds none
+ 	ConvexShape::SupportBuffer		mBufferExCvxRadius;						///< Buffer that holds the support function data excluding convex radius
+ 	ConvexShape::SupportBuffer		mBufferIncCvxRadius;					///< Buffer that holds the support function data including convex radius
+ 	const ConvexShape::Support *	mShape1ExCvxRadius = nullptr;			///< Actual support function object excluding convex radius
+ 	const ConvexShape::Support *	mShape1IncCvxRadius = nullptr;			///< Actual support function object including convex radius
+ };
+ 
++static_assert(sizeof(void *) == 8 && sizeof(Vec3) == 16 && sizeof(Mat44) == 64 && sizeof(AABox) == 32 && sizeof(SubShapeID) == 4 && sizeof(ConvexShape::SupportBuffer) == 4160, "EGP: CollideConvexVsTriangles' padding assumes these sizes");
++static_assert(sizeof(CollideConvexVsTriangles) == 8608 && alignof(CollideConvexVsTriangles) == 16, "EGP: the padding must keep CollideConvexVsTriangles' layout");
++
+ JPH_NAMESPACE_END
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h b/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h
 index 603eac2fb..a19fdecf7 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Collision/CollisionCollector.h

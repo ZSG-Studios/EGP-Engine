@@ -357,6 +357,10 @@ private:
 	/// Number of bodies currently in the tree
 	/// This is aligned to be in a different cache line from the `Allocator` pointer to prevent cross-thread syncs
 	/// when reading nodes.
+	/// EGP: Names the padding before mNumBodies, so that the compiler adds none
+	uint8						mPadding[JPH_CACHE_LINE_SIZE - sizeof(Allocator *) - sizeof(Allocator::Batch)];
+	static_assert(sizeof(Allocator *) == 8 && sizeof(Allocator::Batch) == 12 && alignof(Allocator::Batch) == 4, "EGP: mPadding must keep the layout");
+
 	alignas(JPH_CACHE_LINE_SIZE) atomic<uint32> mNumBodies { 0 };
 
 	/// We alternate between two tree root nodes. When updating, we activate the new tree and we keep the old tree alive.

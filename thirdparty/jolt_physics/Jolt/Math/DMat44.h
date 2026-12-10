@@ -148,10 +148,17 @@ public:
 
 private:
 	Vec4						mCol[3];												///< Rotation columns
+#if JPH_DVECTOR_ALIGNMENT == 32
+	uint8						mPadding[2 * JPH_DVECTOR_ALIGNMENT - 3 * sizeof(Vec4)];		///< EGP: names the padding that aligns mCol3, so that the compiler adds none
+#endif
 	DVec3						mCol3;													///< Translation column, 4th element is assumed to be 1
 };
 
 static_assert(std::is_trivially_default_constructible<DMat44>() && std::is_trivially_copyable<DMat44>(), "Is supposed to be a trivial type!");
+#if JPH_DVECTOR_ALIGNMENT == 32
+static_assert(sizeof(Vec4) == 16 && sizeof(DVec3) == JPH_DVECTOR_ALIGNMENT, "EGP: mPadding assumes these sizes");
+static_assert(sizeof(DMat44) == 3 * JPH_DVECTOR_ALIGNMENT && alignof(DMat44) == JPH_DVECTOR_ALIGNMENT, "EGP: mPadding must keep DMat44's layout");
+#endif
 
 JPH_NAMESPACE_END
 

@@ -84,13 +84,31 @@ public:
 	}
 
 private:
+	/// EGP: Bytes from the end of the mutex to the end of its cache line
+	static constexpr size_t	cMutexPaddingSize = (JPH_CACHE_LINE_SIZE - sizeof(MutexType) % JPH_CACHE_LINE_SIZE) % JPH_CACHE_LINE_SIZE;
+
 	/// Align the mutex to a cache line to ensure there is no false sharing (this is platform dependent, we do this to be safe)
-	struct alignas(JPH_CACHE_LINE_SIZE) MutexStorage
+	/// EGP: The padding up to the cache line is named, so that the compiler adds none
+	template <size_t PaddingSize, typename Dummy = void>
+	struct alignas(JPH_CACHE_LINE_SIZE) PaddedMutexStorage
+	{
+		JPH_OVERRIDE_NEW_DELETE
+
+		MutexType			mMutex;
+		uint8				mPadding[PaddingSize];
+	};
+
+	/// EGP: A mutex that fills whole cache lines needs no padding
+	template <typename Dummy>
+	struct alignas(JPH_CACHE_LINE_SIZE) PaddedMutexStorage<0, Dummy>
 	{
 		JPH_OVERRIDE_NEW_DELETE
 
 		MutexType			mMutex;
 	};
+
+	using MutexStorage = PaddedMutexStorage<cMutexPaddingSize>;
+	static_assert(sizeof(MutexStorage) == sizeof(MutexType) + cMutexPaddingSize && alignof(MutexStorage) == JPH_CACHE_LINE_SIZE, "EGP: the padding must keep MutexStorage's layout");
 
 	MutexStorage *			mMutexStorage = nullptr;
 	uint					mNumMutexes = 0;
