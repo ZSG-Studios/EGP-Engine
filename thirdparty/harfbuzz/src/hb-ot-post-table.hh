@@ -179,7 +179,12 @@ struct post
       unsigned int count = get_glyph_count ();
       if (unlikely (!count)) return false;
 
-      if (len < 0) len = strlen (name);
+      if (len < 0)
+      {
+        size_t name_len = strlen (name);
+        if (unlikely (name_len > INT_MAX)) return false;
+        len = static_cast<int> (name_len);
+      }
 
       if (unlikely (!len)) return false;
 

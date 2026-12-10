@@ -222,6 +222,8 @@ struct Encoding
 
     if (supp_codes.length)
     {
+      /* nSups is a single byte. */
+      if (unlikely (supp_codes.length > 0xFFu)) return_trace (false);
       CFF1SuppEncData *suppData = c->allocate_size<CFF1SuppEncData> (CFF1SuppEncData::min_size + SuppEncoding::static_size * supp_codes.length);
       if (unlikely (!suppData)) return_trace (false);
       suppData->nSups () = supp_codes.length;
@@ -1092,6 +1094,8 @@ struct cff1
         goto fail;
       hb_barrier ();
 
+      if (unlikely (nameIndex->get_size () > INT_MAX)) goto fail;
+
       topDictIndex = &StructAtOffsetOrNull<CFF1TopDictIndex> (nameIndex, nameIndex->get_size (), sc);
       if (topDictIndex == &Null (CFF1TopDictIndex) || (topDictIndex->count == 0))
         goto fail;
@@ -1145,9 +1149,13 @@ struct cff1
 	}
       }
 
+      if (unlikely (topDictIndex->get_size () > INT_MAX)) goto fail;
+
       stringIndex = &StructAtOffsetOrNull<CFF1StringIndex> (topDictIndex, topDictIndex->get_size (), sc);
       if (stringIndex == &Null (CFF1StringIndex))
         goto fail;
+
+      if (unlikely (stringIndex->get_size () > INT_MAX)) goto fail;
 
       globalSubrs = &StructAtOffsetOrNull<CFF1Subrs> (stringIndex, stringIndex->get_size (), sc);
       charStrings = &StructAtOffsetOrNull<CFF1CharStrings> (cff, topDict.charStringsOffset, sc);
@@ -1415,7 +1423,12 @@ struct cff1
     {
       if (unlikely (!is_valid ())) return false;
       if (is_CID()) return false;
-      if (len < 0) len = strlen (name);
+      if (len < 0)
+      {
+        size_t name_len = strlen (name);
+        if (unlikely (name_len > INT_MAX)) return false;
+        len = static_cast<int> (name_len);
+      }
       if (unlikely (!len)) return false;
 
     retry:

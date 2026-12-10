@@ -570,6 +570,8 @@ struct tuple_delta_t
       flag |= TupleVariationHeader::TupleIndex::PrivatePointNumbers;
 
     unsigned serialized_data_size = points_data_length + compiled_deltas.length;
+    /* varDataSize is a 16-bit field. */
+    if (unlikely (serialized_data_size > 0xFFFFu)) return false;
     TupleVariationHeader *o = reinterpret_cast<TupleVariationHeader *> (compiled_tuple_header.begin ());
     o->varDataSize = serialized_data_size;
     o->tupleIndex = flag;

@@ -3511,7 +3511,7 @@ struct MultiVarData
       unsigned old_inner = inner_map.backward (i);
       if (unlikely (old_inner >= src_delta_sets.count)) return_trace (false);
       hb_ubytes_t bytes = static_cast<const CFF2Index &> (src_delta_sets)[old_inner];
-      data_size = hb_unsigned_add_saturate (data_size, bytes.length);
+      data_size = static_cast<unsigned> (hb_min (hb_unsigned_add_saturate (data_size, bytes.length), size_t (UINT_MAX)));
       delta_sets.push (bytes);
     }
     if (unlikely (data_size == UINT_MAX || delta_sets.in_error ()))

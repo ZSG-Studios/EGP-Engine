@@ -128,7 +128,7 @@ arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UN
   {
     hb_codepoint_t first_u = ligature_table[first_glyph_idx].first;
     hb_codepoint_t first_glyph;
-    if (!hb_font_get_glyph (font, first_u, 0, &first_glyph))
+    if (!hb_font_get_glyph (font, first_u, 0, &first_glyph) || first_glyph > 0xFFFFu)
       continue;
     first_glyphs[num_first_glyphs] = first_glyph;
     ligature_per_first_glyph_count_list[num_first_glyphs] = 0;
@@ -148,7 +148,7 @@ arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UN
     {
       hb_codepoint_t ligature_u = ligature_table[first_glyph_idx].ligatures[ligature_idx].ligature;
       hb_codepoint_t ligature_glyph;
-      if (!hb_font_get_glyph (font, ligature_u, 0, &ligature_glyph))
+      if (!hb_font_get_glyph (font, ligature_u, 0, &ligature_glyph) || ligature_glyph > 0xFFFFu)
 	continue;
 
       const auto &components = ligature_table[first_glyph_idx].ligatures[ligature_idx].components;
@@ -160,7 +160,8 @@ arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UN
 	hb_codepoint_t component_u   = ligature_table[first_glyph_idx].ligatures[ligature_idx].components[j];
 	hb_codepoint_t component_glyph;
 	if (!component_u ||
-	    !hb_font_get_nominal_glyph (font, component_u, &component_glyph))
+	    !hb_font_get_nominal_glyph (font, component_u, &component_glyph) ||
+	    component_glyph > 0xFFFFu)
 	{
 	  matched = false;
 	  break;
