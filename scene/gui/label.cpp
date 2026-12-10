@@ -774,9 +774,9 @@ PackedStringArray Label::get_configuration_warnings() const {
 			}
 		}
 		float scale = (float)font_size / (float)ff->get_msdf_size();
-		float ol = static_cast<float>(max_outline_draw_size) / scale / 4.0f;
-		float pxr = static_cast<float>(ff->get_msdf_pixel_range()) / 2.0f - 1.0f;
-		float r_pxr = (ol + 1.0f) * 2.0f;
+		float ol = static_cast<float>(static_cast<float>(max_outline_draw_size) / scale / 4.0);
+		float pxr = static_cast<float>(static_cast<float>(ff->get_msdf_pixel_range()) / 2.0 - 1.0);
+		float r_pxr = static_cast<float>((ol + 1.0) * 2.0);
 
 		if (ol > pxr) {
 			warnings.push_back(vformat(RTR("MSDF font pixel range is too small, some outlines/shadows will not render. Set MSDF pixel range to be at least %d to render all outlines/shadows."), Math::ceil(r_pxr)));
