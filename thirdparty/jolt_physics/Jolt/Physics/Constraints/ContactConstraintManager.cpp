@@ -628,7 +628,7 @@ bool ContactConstraintManager::ManifoldCache::RestoreState(const ManifoldCache &
 				CachedManifold &cm = m_kv->GetValue();
 				if (inStream.IsValidating() && j < all_m.size())
 				{
-					memcpy(&cm, &all_m[j]->GetValue(), CachedManifold::sGetRequiredTotalSize(num_contact_points));
+					cm.CopyFrom(all_m[j]->GetValue(), num_contact_points);
 					cm.mNumContactPoints = uint16(num_contact_points); // Restore num contact points
 				}
 				cm.RestoreState(inStream);
@@ -870,7 +870,7 @@ void ContactConstraintManager::TemplatedGetContactsFromCache(ContactAllocator &i
 		if (output_kv == nullptr)
 			break; // Out of cache space
 		CachedManifold *output_cm = &output_kv->GetValue();
-		memcpy(output_cm, &input_cm, CachedManifold::sGetRequiredTotalSize(input_cm.mNumContactPoints));
+		output_cm->CopyFrom(input_cm, input_cm.mNumContactPoints);
 
 		// Link the object under the body pairs
 		output_cm->mNextWithSameBodyPair = output_handle;
@@ -953,7 +953,7 @@ void ContactConstraintManager::TemplatedGetContactsFromCache(ContactAllocator &i
 			}
 
 			// Setup non-penetration constraints
-			Vec3 r1[MaxContactPoints], r2[MaxContactPoints];
+			Vec3 r1[MaxContactPoints] = { }, r2[MaxContactPoints] = { };
 			for (uint32 i = 0; i < constraint->mNumContactPoints; ++i)
 			{
 				const CachedContactPoint &ccp = output_cm->mContactPoints[i];
@@ -1246,7 +1246,7 @@ void ContactConstraintManager::TemplatedAddContactConstraint(ContactAllocator &i
 			inv_i2 = Mat44::sZero();
 		}
 
-		Vec3 r1[MaxContactPoints], r2[MaxContactPoints];
+		Vec3 r1[MaxContactPoints] = { }, r2[MaxContactPoints] = { };
 		for (int i = 0; i < num_contact_points; ++i)
 		{
 			Vec3 p1 = inManifold.mRelativeContactPointsOn1[i];

@@ -135,6 +135,18 @@ index 9242088eb..157b73bac 100644
  
  #define JPH_SUPPRESS_WARNINGS_STD_END															\
  	JPH_SUPPRESS_WARNING_POP
+diff --git a/thirdparty/jolt_physics/Jolt/Core/HashTable.h b/thirdparty/jolt_physics/Jolt/Core/HashTable.h
+index a295a717b..e56c7c2ea 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/HashTable.h
++++ b/thirdparty/jolt_physics/Jolt/Core/HashTable.h
+@@ -250,6 +250,7 @@ protected:
+ 				if (new_max_size < mMaxSize)
+ 				{
+ 					JPH_ASSERT(false, "Overflow in hash table size, can't grow!");
++					outIndex = mMaxSize; // EGP: the index of end(), so that callers never use an indeterminate index
+ 					return false;
+ 				}
+ 				GrowTable(new_max_size);
 diff --git a/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h b/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h
 index fe1eb1887..2bec5e8b9 100644
 --- a/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h
@@ -1278,6 +1290,70 @@ index 21ba4b651..d795711cd 100644
  
  /// Class used in other constraint parts to calculate the required bias factor in the lagrange multiplier for creating springs
  class SpringPart
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.cpp
+index 7bc01409b..9f728ad2b 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.cpp
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.cpp
+@@ -628,7 +628,7 @@ bool ContactConstraintManager::ManifoldCache::RestoreState(const ManifoldCache &
+ 				CachedManifold &cm = m_kv->GetValue();
+ 				if (inStream.IsValidating() && j < all_m.size())
+ 				{
+-					memcpy(&cm, &all_m[j]->GetValue(), CachedManifold::sGetRequiredTotalSize(num_contact_points));
++					cm.CopyFrom(all_m[j]->GetValue(), num_contact_points);
+ 					cm.mNumContactPoints = uint16(num_contact_points); // Restore num contact points
+ 				}
+ 				cm.RestoreState(inStream);
+@@ -870,7 +870,7 @@ void ContactConstraintManager::TemplatedGetContactsFromCache(ContactAllocator &i
+ 		if (output_kv == nullptr)
+ 			break; // Out of cache space
+ 		CachedManifold *output_cm = &output_kv->GetValue();
+-		memcpy(output_cm, &input_cm, CachedManifold::sGetRequiredTotalSize(input_cm.mNumContactPoints));
++		output_cm->CopyFrom(input_cm, input_cm.mNumContactPoints);
+ 
+ 		// Link the object under the body pairs
+ 		output_cm->mNextWithSameBodyPair = output_handle;
+@@ -953,7 +953,7 @@ void ContactConstraintManager::TemplatedGetContactsFromCache(ContactAllocator &i
+ 			}
+ 
+ 			// Setup non-penetration constraints
+-			Vec3 r1[MaxContactPoints], r2[MaxContactPoints];
++			Vec3 r1[MaxContactPoints] = { }, r2[MaxContactPoints] = { };
+ 			for (uint32 i = 0; i < constraint->mNumContactPoints; ++i)
+ 			{
+ 				const CachedContactPoint &ccp = output_cm->mContactPoints[i];
+@@ -1246,7 +1246,7 @@ void ContactConstraintManager::TemplatedAddContactConstraint(ContactAllocator &i
+ 			inv_i2 = Mat44::sZero();
+ 		}
+ 
+-		Vec3 r1[MaxContactPoints], r2[MaxContactPoints];
++		Vec3 r1[MaxContactPoints] = { }, r2[MaxContactPoints] = { };
+ 		for (int i = 0; i < num_contact_points; ++i)
+ 		{
+ 			Vec3 p1 = inManifold.mRelativeContactPointsOn1[i];
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.h
+index ed6f06d2a..265498fc7 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ContactConstraintManager.h
+@@ -295,6 +295,19 @@ private:
+ 		void					SaveState(StateRecorder &inStream) const;
+ 		void					RestoreState(StateRecorder &inStream);
+ 
++		/// EGP: Copy inOther and its first inNumContactPoints contact points (at least one, as the class holds one) into this manifold, which must have room for
++		/// them. Copied member by member, as mFlags is atomic and has no trivial copy.
++		void					CopyFrom(const CachedManifold &inOther, int inNumContactPoints)
++		{
++			mNextWithSameBodyPair = inOther.mNextWithSameBodyPair;
++			mContactNormal = inOther.mContactNormal;
++			mFrictionLambda = inOther.mFrictionLambda;
++			mAngularFrictionLambda = inOther.mAngularFrictionLambda;
++			mFlags.store(inOther.mFlags.load(memory_order_relaxed), memory_order_relaxed);
++			mNumContactPoints = inOther.mNumContactPoints;
++			memcpy(mContactPoints, inOther.mContactPoints, size_t(max(1, inNumContactPoints)) * sizeof(CachedContactPoint)); // The same bytes as sGetRequiredTotalSize(inNumContactPoints)
++		}
++
+ 		/// Handle to next cached contact points in ManifoldCache::mCachedManifolds for the same body pair
+ 		uint32					mNextWithSameBodyPair;
+ 
 diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp b/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp
 index fee8aed86..c3a8b2327 100644
 --- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/DistanceConstraint.cpp

@@ -295,6 +295,19 @@ private:
 		void					SaveState(StateRecorder &inStream) const;
 		void					RestoreState(StateRecorder &inStream);
 
+		/// EGP: Copy inOther and its first inNumContactPoints contact points (at least one, as the class holds one) into this manifold, which must have room for
+		/// them. Copied member by member, as mFlags is atomic and has no trivial copy.
+		void					CopyFrom(const CachedManifold &inOther, int inNumContactPoints)
+		{
+			mNextWithSameBodyPair = inOther.mNextWithSameBodyPair;
+			mContactNormal = inOther.mContactNormal;
+			mFrictionLambda = inOther.mFrictionLambda;
+			mAngularFrictionLambda = inOther.mAngularFrictionLambda;
+			mFlags.store(inOther.mFlags.load(memory_order_relaxed), memory_order_relaxed);
+			mNumContactPoints = inOther.mNumContactPoints;
+			memcpy(mContactPoints, inOther.mContactPoints, size_t(max(1, inNumContactPoints)) * sizeof(CachedContactPoint)); // The same bytes as sGetRequiredTotalSize(inNumContactPoints)
+		}
+
 		/// Handle to next cached contact points in ManifoldCache::mCachedManifolds for the same body pair
 		uint32					mNextWithSameBodyPair;
 

@@ -250,6 +250,7 @@ protected:
 				if (new_max_size < mMaxSize)
 				{
 					JPH_ASSERT(false, "Overflow in hash table size, can't grow!");
+					outIndex = mMaxSize; // EGP: the index of end(), so that callers never use an indeterminate index
 					return false;
 				}
 				GrowTable(new_max_size);
