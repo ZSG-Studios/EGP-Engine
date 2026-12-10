@@ -487,6 +487,33 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		CHECK(is_sleeping());
 	}
 
+	SUBCASE("A skewed static plank pinned to the box") {
+		// The plank's shape changes keep the pin's constraint, its solver state and the box's sleep: the restore leaves
+		// both asleep, and the snapshot (whose topology includes the constraint) can be restored again.
+		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, skewed, scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_collision_layer(plank, 0);
+		scope.server->body_set_collision_mask(plank, 0);
+		const RID joint = scope.server->joint_create();
+		scope.server->joint_make_pin(joint, box_origin, box, plank);
+
+		scope.step(120);
+		REQUIRE(is_sleeping());
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+
+		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(is_sleeping());
+
+		scope.step();
+		CHECK(is_sleeping());
+
+		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
+		CHECK(jolt->space_restore(scope.space, snapshot));
+		CHECK(is_sleeping());
+
+		scope.server->free_rid(joint);
+	}
+
 	CHECK(is_near(scope.get_transform(box).get_origin(), box_origin, real_t(0.5)));
 }
 

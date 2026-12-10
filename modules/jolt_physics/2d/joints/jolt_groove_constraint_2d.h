@@ -74,6 +74,14 @@ class JoltGrooveConstraint2D final : public JoltGodotConstraint2D {
 public:
 	JoltGrooveConstraint2D(JPH::Body &p_body1, JPH::Body &p_body2, const JoltGrooveConstraintSettings2D &p_settings);
 
+	// The groove's ends and the anchor relative to each centre of mass, for a body whose shape changed
+	// (JoltGrooveJoint2D::refresh_anchors).
+	void set_local_points(JPH::Vec3Arg p_groove1, JPH::Vec3Arg p_groove2, JPH::Vec3Arg p_anchor2) {
+		local_groove1 = p_groove1;
+		local_groove2 = p_groove2;
+		local_anchor2 = p_anchor2;
+	}
+
 	virtual JPH::EConstraintSubType GetSubType() const override { return JPH::EConstraintSubType::User2; }
 	virtual void NotifyShapeChanged(const JPH::BodyID &p_body_id, JPH::Vec3Arg p_delta_com) override;
 	virtual void SetupVelocityConstraint(float p_delta_time) override;

@@ -80,3 +80,14 @@ void JoltGrooveJoint2D::rebuild() {
 
 	_wake_up_bodies();
 }
+
+void JoltGrooveJoint2D::refresh_anchors() {
+	JoltGrooveConstraint2D *groove = static_cast<JoltGrooveConstraint2D *>(jolt_ref.GetPtr());
+	JPH::Body *jolt_body_a = nullptr;
+	JPH::Body *jolt_body_b = nullptr;
+	if (groove == nullptr || !JoltJointHelpers2D::get_jolt_bodies(body_a, body_b, jolt_body_a, jolt_body_b)) {
+		return;
+	}
+
+	groove->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_groove_a1)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_groove_a2)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b)));
+}

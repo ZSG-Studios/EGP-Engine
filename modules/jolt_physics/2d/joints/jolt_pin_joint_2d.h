@@ -61,4 +61,7 @@ public:
 	void set_flag(PS2DE::PinJointFlag p_flag, bool p_enabled);
 
 	virtual void rebuild() override;
+	// Moves the constraint's points to the bodies' centres of mass after a shape change, keeping the constraint, its
+	// solver state and the bodies' sleep.
+	virtual void refresh_anchors() override;
 };

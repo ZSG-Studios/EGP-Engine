@@ -52,4 +52,7 @@ public:
 	void set_param(PS2DE::DampedSpringParam p_param, real_t p_value);
 
 	virtual void rebuild() override;
+	// Moves the constraint's points to the bodies' centres of mass after a shape change, keeping the constraint, its
+	// solver state and the bodies' sleep.
+	virtual void refresh_anchors() override;
 };

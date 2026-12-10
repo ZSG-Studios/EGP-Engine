@@ -45,4 +45,7 @@ public:
 	virtual PS2DE::JointType get_type() const override { return PS2DE::JOINT_TYPE_GROOVE; }
 
 	virtual void rebuild() override;
+	// Moves the constraint's points to the bodies' centres of mass after a shape change, keeping the constraint, its
+	// solver state and the bodies' sleep.
+	virtual void refresh_anchors() override;
 };

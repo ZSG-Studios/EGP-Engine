@@ -104,6 +104,11 @@ public:
 	void set_limits(bool p_enabled, real_t p_lower, real_t p_upper);
 	void set_motor(bool p_enabled, real_t p_target_velocity);
 	void set_softness(real_t p_softness) { softness = p_softness; }
+	// The anchors relative to each centre of mass, for a body whose shape changed (JoltPinJoint2D::refresh_anchors).
+	void set_local_points(JPH::Vec3Arg p_point1, JPH::Vec3Arg p_point2) {
+		local_position1 = p_point1;
+		local_position2 = p_point2;
+	}
 
 	// The limited angle now, as GodotPinJoint2D measures it: (origin B - origin A).rotated(-initial_angle).angle().
 	real_t get_line_angle() const;

@@ -123,3 +123,14 @@ void JoltDampedSpringJoint2D::rebuild() {
 
 	_wake_up_bodies();
 }
+
+void JoltDampedSpringJoint2D::refresh_anchors() {
+	JoltDampedSpringConstraint2D *spring = get_spring(jolt_ref);
+	JPH::Body *jolt_body_a = nullptr;
+	JPH::Body *jolt_body_b = nullptr;
+	if (spring == nullptr || !JoltJointHelpers2D::get_jolt_bodies(body_a, body_b, jolt_body_a, jolt_body_b)) {
+		return;
+	}
+
+	spring->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b)));
+}

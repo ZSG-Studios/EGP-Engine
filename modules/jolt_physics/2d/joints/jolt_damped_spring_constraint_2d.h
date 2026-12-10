@@ -74,6 +74,11 @@ public:
 	JoltDampedSpringConstraint2D(JPH::Body &p_body1, JPH::Body &p_body2, const JoltDampedSpringConstraintSettings2D &p_settings);
 
 	void set_spring(real_t p_rest_length, real_t p_stiffness, real_t p_damping);
+	// The anchors relative to each centre of mass, for a body whose shape changed (JoltDampedSpringJoint2D::refresh_anchors).
+	void set_local_points(JPH::Vec3Arg p_point1, JPH::Vec3Arg p_point2) {
+		local_position1 = p_point1;
+		local_position2 = p_point2;
+	}
 
 	virtual JPH::EConstraintSubType GetSubType() const override { return JPH::EConstraintSubType::User3; }
 	virtual void NotifyShapeChanged(const JPH::BodyID &p_body_id, JPH::Vec3Arg p_delta_com) override;

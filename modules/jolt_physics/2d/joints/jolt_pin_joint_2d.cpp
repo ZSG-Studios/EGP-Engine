@@ -203,3 +203,14 @@ void JoltPinJoint2D::rebuild() {
 
 	_wake_up_bodies();
 }
+
+void JoltPinJoint2D::refresh_anchors() {
+	JoltPinConstraint2D *pin = get_pin(jolt_ref);
+	JPH::Body *jolt_body_a = nullptr;
+	JPH::Body *jolt_body_b = nullptr;
+	if (pin == nullptr || !JoltJointHelpers2D::get_jolt_bodies(body_a, body_b, jolt_body_a, jolt_body_b)) {
+		return;
+	}
+
+	pin->set_local_points(JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_a, local_anchor_a)), JPH::Vec3(JoltJointHelpers2D::point_to_jolt_com(jolt_body_b, local_anchor_b)));
+}
