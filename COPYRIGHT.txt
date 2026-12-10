@@ -456,11 +456,6 @@ Comment: Multi-channel signed distance field generator
 Copyright: 2014-2025, Viktor Chlumsky
 License: Expat
 
-Files: thirdparty/offset_allocator/*
-Comment: OffsetAllocator
-Copyright: 2023, Sebastian Aaltonen
-License: Expat
-
 Files: thirdparty/openxr/*
 Comment: OpenXR Loader
 Copyright: 2020-2026, The Khronos Group Inc.

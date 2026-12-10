@@ -918,28 +918,6 @@ Patches:
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
-## offset_allocator
-
-- Upstream: https://github.com/sebbbi/OffsetAllocator
-- Version: git (3610a7377088b1e8c8f1525f458c96038a4e6fc0, 2023)
-- License: MIT
-
-Files extracted from upstream source:
-
-- `offsetAllocator.cpp`, `offsetAllocator.hpp`
-- `LICENSE`
-
-`apply-patches.sh` is a Godot file to apply the patches below, and should be
-preserved on updates.
-
-Patches:
-
-- `0001-fix-allocation-count-tracking.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
-- `0002-fix-16-bit-node-indices.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
-- `0003-fix-maximum-allocation-size.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
-- `0004-add-header-guard.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
-
-
 ## openxr
 
 - Upstream: https://github.com/KhronosGroup/OpenXR-SDK
