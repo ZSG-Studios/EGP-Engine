@@ -47,7 +47,7 @@ void AudioStreamPlaybackWAV::start(double p_from_pos) {
 			ima_adpcm[i].loop_step_index = 0;
 			ima_adpcm[i].loop_predictor = 0;
 			ima_adpcm[i].last_nibble = -1;
-			ima_adpcm[i].loop_pos = 0x7FFFFFFF;
+			ima_adpcm[i].loop_pos = INT64_MAX; // No loop point: past any nibble index.
 			ima_adpcm[i].window_ofs = 0;
 		}
 
@@ -617,7 +617,7 @@ Ref<AudioStreamPlayback> AudioStreamWAV::instantiate_playback() {
 	sample->base = Ref<AudioStreamWAV>(this);
 
 	if (format == AudioStreamWAV::FORMAT_QOA) {
-		uint32_t ffp = qoa_decode_header(data.ptr(), static_cast<int>(MIN(data.size(), static_cast<int64_t>(INT32_MAX))), &sample->qoa.desc);
+		uint32_t ffp = qoa_decode_header(data.ptr(), static_cast<int>(MIN(data.size(), static_cast<uint64_t>(INT32_MAX))), &sample->qoa.desc);
 		ERR_FAIL_COND_V(ffp != 8, Ref<AudioStreamPlaybackWAV>());
 		sample->qoa.frame_len = qoa_max_frame_size(&sample->qoa.desc);
 		uint32_t samples_len = MIN(sample->qoa.desc.samples + 1, (uint32_t)QOA_FRAME_LEN);
