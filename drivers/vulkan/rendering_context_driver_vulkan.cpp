@@ -196,7 +196,7 @@ uint64_t RenderingContextDriverVulkan::get_driver_allocs_by_object_type(uint32_t
 #endif
 
 #if defined(VK_TRACK_DEVICE_MEMORY)
-void RenderingContextDriverVulkan::memory_report_callback(const VkDeviceMemoryReportCallbackDataEXT *p_callback_data, void *p_user_data) {
+void RenderingContextDriverVulkan::memory_report_callback(const VkDeviceMemoryReportCallbackDataEXT *p_callback_data, void *) {
 	if (!p_callback_data) {
 		return;
 	}
@@ -323,7 +323,7 @@ VkAllocationCallbacks *RenderingContextDriverVulkan::get_allocation_callbacks(Vk
 
 		// Free function
 		[](
-				void *p_user_data,
+				void *,
 				void *p_memory) LAMBDA_VK_CALL_CONV {
 			if (!p_memory) {
 				return;
@@ -342,16 +342,16 @@ VkAllocationCallbacks *RenderingContextDriverVulkan::get_allocation_callbacks(Vk
 		},
 		// Internal allocation / deallocation. We don't track them as they cannot really be controlled or optimized by the programmer.
 		[](
-				void *p_user_data,
-				size_t size,
-				VkInternalAllocationType allocation_type,
-				VkSystemAllocationScope allocation_scope) LAMBDA_VK_CALL_CONV {
+				void *,
+				size_t,
+				VkInternalAllocationType,
+				VkSystemAllocationScope) LAMBDA_VK_CALL_CONV {
 		},
 		[](
-				void *p_user_data,
-				size_t size,
-				VkInternalAllocationType allocation_type,
-				VkSystemAllocationScope allocation_scope) LAMBDA_VK_CALL_CONV {
+				void *,
+				size_t,
+				VkInternalAllocationType,
+				VkSystemAllocationScope) LAMBDA_VK_CALL_CONV {
 		},
 	};
 
@@ -550,7 +550,7 @@ Error RenderingContextDriverVulkan::_find_validation_layers(TightLocalVector<con
 	return OK;
 }
 
-VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_messenger_callback(VkDebugUtilsMessageSeverityFlagBitsEXT p_message_severity, VkDebugUtilsMessageTypeFlagsEXT p_message_type, const VkDebugUtilsMessengerCallbackDataEXT *p_callback_data, void *p_user_data) {
+VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_messenger_callback(VkDebugUtilsMessageSeverityFlagBitsEXT p_message_severity, VkDebugUtilsMessageTypeFlagsEXT p_message_type, const VkDebugUtilsMessengerCallbackDataEXT *p_callback_data, void *) {
 	// This error needs to be ignored because the AMD allocator will mix up memory types on IGP processors.
 	if (strstr(p_callback_data->pMessage, "Mapping an image with layout") != nullptr && strstr(p_callback_data->pMessage, "can result in undefined behavior if this memory is used by the device") != nullptr) {
 		return VK_FALSE;
@@ -663,7 +663,7 @@ VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_messenger_ca
 	return VK_FALSE;
 }
 
-VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_report_callback(VkDebugReportFlagsEXT p_flags, VkDebugReportObjectTypeEXT p_object_type, uint64_t p_object, size_t p_location, int32_t p_message_code, const char *p_layer_prefix, const char *p_message, void *p_user_data) {
+VKAPI_ATTR VkBool32 VKAPI_CALL RenderingContextDriverVulkan::_debug_report_callback(VkDebugReportFlagsEXT p_flags, VkDebugReportObjectTypeEXT, uint64_t p_object, size_t, int32_t, const char *, const char *p_message, void *) {
 	String debug_message = String("Vulkan Debug Report: object - ") + String::num_int64(p_object) + "\n" + p_message;
 
 	switch (p_flags) {
@@ -964,7 +964,7 @@ void RenderingContextDriverVulkan::driver_free(RenderingDeviceDriver *p_driver) 
 	memdelete(p_driver);
 }
 
-RenderingContextDriver::SurfaceID RenderingContextDriverVulkan::surface_create(const void *p_platform_data) {
+RenderingContextDriver::SurfaceID RenderingContextDriverVulkan::surface_create(const void *) {
 	DEV_ASSERT(false && "Surface creation should not be called on the platform-agnostic version of the driver.");
 	return SurfaceID();
 }

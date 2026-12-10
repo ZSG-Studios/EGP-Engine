@@ -2745,7 +2745,7 @@ BitField<RDD::TextureUsageBits> RenderingDeviceDriverVulkan::texture_get_usages_
 	return supported;
 }
 
-bool RenderingDeviceDriverVulkan::texture_can_make_shared_with_format(TextureID p_texture, DataFormat p_format, bool &r_raw_reinterpretation) {
+bool RenderingDeviceDriverVulkan::texture_can_make_shared_with_format(TextureID, DataFormat, bool &r_raw_reinterpretation) {
 	r_raw_reinterpretation = false;
 	return true;
 }
@@ -4152,7 +4152,7 @@ bool RenderingDeviceDriverVulkan::swap_chain_get_hdr_output_supported(SwapChainI
 	return false;
 }
 
-void RenderingDeviceDriverVulkan::swap_chain_set_max_fps(SwapChainID p_swap_chain, int p_max_fps) {
+void RenderingDeviceDriverVulkan::swap_chain_set_max_fps([[maybe_unused]] SwapChainID p_swap_chain, int) {
 	DEV_ASSERT(p_swap_chain.id != 0);
 }
 
@@ -4990,7 +4990,7 @@ bool RenderingDeviceDriverVulkan::uniform_sets_have_linear_pools() const {
 	return true;
 }
 
-uint32_t RenderingDeviceDriverVulkan::uniform_sets_get_dynamic_offsets(VectorView<UniformSetID> p_uniform_sets, ShaderID p_shader, uint32_t p_first_set_index, uint32_t p_set_count) const {
+uint32_t RenderingDeviceDriverVulkan::uniform_sets_get_dynamic_offsets(VectorView<UniformSetID> p_uniform_sets, ShaderID, uint32_t, uint32_t p_set_count) const {
 	uint32_t mask = 0u;
 	uint32_t shift = 0u;
 #ifdef DEV_ENABLED
@@ -5034,7 +5034,7 @@ void RenderingDeviceDriverVulkan::linear_uniform_set_pools_reset(int p_linear_po
 
 // ----- COMMANDS -----
 
-void RenderingDeviceDriverVulkan::command_uniform_set_prepare_for_use(CommandBufferID p_cmd_buffer, UniformSetID p_uniform_set, ShaderID p_shader, uint32_t p_set_index) {
+void RenderingDeviceDriverVulkan::command_uniform_set_prepare_for_use(CommandBufferID, UniformSetID, ShaderID, uint32_t) {
 }
 
 /******************/
@@ -7157,7 +7157,7 @@ inline String RenderingDeviceDriverVulkan::get_vulkan_result(VkResult err) {
 /**** SUBMISSION ****/
 /********************/
 
-void RenderingDeviceDriverVulkan::begin_segment(uint32_t p_frame_index, uint32_t p_frames_drawn) {
+void RenderingDeviceDriverVulkan::begin_segment(uint32_t, uint32_t) {
 	// Per-frame segments are not required in Vulkan.
 }
 
