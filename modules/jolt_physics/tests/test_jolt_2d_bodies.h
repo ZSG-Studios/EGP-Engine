@@ -37,7 +37,7 @@
 
 #include <initializer_list>
 
-// T-B1 … T-B13 (PLAN-B 9.1): bodies. Owned by WP3.
+// T-B1 … T-B14 (PLAN-B 9.1; T-B14 covers body scale): bodies. Owned by WP3.
 // Gravity and damping start at zero (ServerScope); each test sets what it needs. Shapeless bodies are used where
 // nothing has to collide, with mass and inertia set directly.
 namespace TestJolt2DBodies {
@@ -531,6 +531,52 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B13 A static body's constant velocity carr
 		scope.step();
 		CHECK(is_near(scope.get_transform(kinematic).get_rotation(), real_t(0.0), real_t(1.0e-6)));
 		CHECK(is_near(scope.get_angular_velocity(kinematic), real_t(1.5)));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B14 A body at scale (2, 2) reports its scale, collides with its scaled rect and scales its centre of mass") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	// The floor's 10 px half height at scale 2 puts its top at y = -20; unscaled it would be at y = -10.
+	const Transform2D floor_transform(real_t(0.0), Size2(2, 2), real_t(0.0), Vector2());
+	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, floor_transform, scope.rectangle(Vector2(100, 10)));
+
+	// The transform reads back with its scale, through the server and the direct state alike.
+	CHECK(is_near(scope.get_transform(floor).get_scale(), Vector2(2, 2), real_t(1.0e-5)));
+	CHECK(is_near(scope.server->body_get_direct_state(floor)->get_transform().get_scale(), Vector2(2, 2), real_t(1.0e-5)));
+	CHECK(is_near(get_position(scope, floor), Vector2()));
+
+	// A 5 px box at scale 2 is 10 px half high, so it rests with its origin at y = -30.
+	const Transform2D box_transform(real_t(0.0), Size2(2, 2), real_t(0.0), Vector2(0, -60));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, box_transform, scope.rectangle(Vector2(5, 5)));
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
+	scope.step(120);
+
+	CHECK(is_near(get_position(scope, box).y, real_t(-30.0), real_t(0.5)));
+	CHECK(is_near(scope.get_transform(box).get_scale(), Vector2(2, 2), real_t(1.0e-5)));
+
+	SUBCASE("The centre of mass of a shape 5 px off the origin sits 10 px off it, and a constant force there adds no torque") {
+		scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
+
+		const Transform2D transform(real_t(0.0), Size2(2, 2), real_t(0.0), Vector2(0, 500));
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, transform, scope.circle(real_t(2.0)), Transform2D(real_t(0.0), Vector2(5, 0)));
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_CAN_SLEEP, false);
+		// One step builds the scaled shape, so the centre of mass is read from it.
+		scope.step();
+
+		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
+		REQUIRE(state != nullptr);
+		CHECK(is_near(state->get_center_of_mass(), Vector2(10, 0), real_t(1.0e-3)));
+		CHECK(is_near(state->get_center_of_mass_local(), Vector2(5, 0), real_t(1.0e-3)));
+
+		// The position is relative to the body origin in global axes; (10, 0) is the centre of mass, so the arm is zero.
+		scope.server->body_add_constant_force(body, Vector2(0, 10), Vector2(10, 0));
+		scope.step(10);
+
+		CHECK(scope.get_linear_velocity(body).y > real_t(0.0));
+		CHECK(is_near(scope.get_angular_velocity(body), real_t(0.0), real_t(1.0e-5)));
 	}
 }
 
