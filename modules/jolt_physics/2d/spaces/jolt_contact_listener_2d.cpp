@@ -64,7 +64,7 @@ bool has_one_way_shape(const JoltShapedObject2D &p_object) {
 // The one-way direction of a shape in global space, as GodotBodyPair2D computes it: the body transform times the
 // shape transform (with its scale), then normalised.
 Vector2 get_one_way_direction(const JoltShapedObject2D &p_object, const JoltShapeInstance2D &p_instance) {
-	const Transform2D shape_transform = p_object.get_transform() * p_instance.get_transform_scaled();
+	const Transform2D shape_transform = p_object.get_transform_scaled() * p_instance.get_transform_scaled();
 	return shape_transform.basis_xform(p_instance.get_one_way_direction()).normalized();
 }
 
