@@ -266,9 +266,9 @@ Array GridMap::get_collision_shapes() const {
 }
 
 RID GridMap::get_physics_body_from_octant_coord(const Vector3i &p_octant_coords) const {
-	ERR_FAIL_INDEX_V(Math::abs(p_octant_coords.x), 1 << 15, RID());
-	ERR_FAIL_INDEX_V(Math::abs(p_octant_coords.y), 1 << 15, RID());
-	ERR_FAIL_INDEX_V(Math::abs(p_octant_coords.z), 1 << 15, RID());
+	ERR_FAIL_COND_V(p_octant_coords.x < INT16_MIN || p_octant_coords.x > INT16_MAX, RID());
+	ERR_FAIL_COND_V(p_octant_coords.y < INT16_MIN || p_octant_coords.y > INT16_MAX, RID());
+	ERR_FAIL_COND_V(p_octant_coords.z < INT16_MIN || p_octant_coords.z > INT16_MAX, RID());
 
 	OctantKey octantkey;
 	octantkey.x = static_cast<int16_t>(p_octant_coords.x);
@@ -520,9 +520,9 @@ void GridMap::set_cell_item(const Vector3i &p_position, int p_item, int p_rot) {
 		_recreate_octant_data();
 	}
 
-	ERR_FAIL_INDEX(Math::abs(p_position.x), 1 << 15);
-	ERR_FAIL_INDEX(Math::abs(p_position.y), 1 << 15);
-	ERR_FAIL_INDEX(Math::abs(p_position.z), 1 << 15);
+	ERR_FAIL_COND(p_position.x < INT16_MIN || p_position.x > INT16_MAX);
+	ERR_FAIL_COND(p_position.y < INT16_MIN || p_position.y > INT16_MAX);
+	ERR_FAIL_COND(p_position.z < INT16_MIN || p_position.z > INT16_MAX);
 
 	IndexKey key;
 	key.x = static_cast<int16_t>(p_position.x);
@@ -604,9 +604,9 @@ void GridMap::set_cell_item(const Vector3i &p_position, int p_item, int p_rot) {
 }
 
 int GridMap::get_cell_item(const Vector3i &p_position) const {
-	ERR_FAIL_INDEX_V(Math::abs(p_position.x), 1 << 15, INVALID_CELL_ITEM);
-	ERR_FAIL_INDEX_V(Math::abs(p_position.y), 1 << 15, INVALID_CELL_ITEM);
-	ERR_FAIL_INDEX_V(Math::abs(p_position.z), 1 << 15, INVALID_CELL_ITEM);
+	ERR_FAIL_COND_V(p_position.x < INT16_MIN || p_position.x > INT16_MAX, INVALID_CELL_ITEM);
+	ERR_FAIL_COND_V(p_position.y < INT16_MIN || p_position.y > INT16_MAX, INVALID_CELL_ITEM);
+	ERR_FAIL_COND_V(p_position.z < INT16_MIN || p_position.z > INT16_MAX, INVALID_CELL_ITEM);
 
 	IndexKey key;
 	key.x = static_cast<int16_t>(p_position.x);
@@ -620,9 +620,9 @@ int GridMap::get_cell_item(const Vector3i &p_position) const {
 }
 
 int GridMap::get_cell_item_orientation(const Vector3i &p_position) const {
-	ERR_FAIL_INDEX_V(Math::abs(p_position.x), 1 << 15, -1);
-	ERR_FAIL_INDEX_V(Math::abs(p_position.y), 1 << 15, -1);
-	ERR_FAIL_INDEX_V(Math::abs(p_position.z), 1 << 15, -1);
+	ERR_FAIL_COND_V(p_position.x < INT16_MIN || p_position.x > INT16_MAX, -1);
+	ERR_FAIL_COND_V(p_position.y < INT16_MIN || p_position.y > INT16_MAX, -1);
+	ERR_FAIL_COND_V(p_position.z < INT16_MIN || p_position.z > INT16_MAX, -1);
 
 	IndexKey key;
 	key.x = static_cast<int16_t>(p_position.x);
@@ -1634,18 +1634,39 @@ Vector3i GridMap::get_octant_coords_from_cell_coords(const Vector3i &p_cell_coor
 			p_cell_coords.z > 0 ? p_cell_coords.z / octant_size : (p_cell_coords.z - (octant_size - 1)) / octant_size);
 }
 
+// Computes the first and last cell coordinates covered by p_bounds, limited to the int16_t range that cell keys can store.
+// Returns false when no storable cell lies in the bounds (including NaN bounds), so the caller returns an empty result.
+static bool _get_cell_coords_range_in_bounds(const AABB &p_bounds, const Vector3 &p_cell_size, Vector3i &r_start, Vector3i &r_end) {
+	const Vector3 start = (p_bounds.position / p_cell_size).floor();
+	// -CMP_EPSILON because we don't want the octants that are just starting at the edge of the bounds.
+	const Vector3 end = ((p_bounds.get_end() - Vector3(static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON))) / p_cell_size).floor();
+
+	const real_t key_min = static_cast<real_t>(INT16_MIN);
+	const real_t key_max = static_cast<real_t>(INT16_MAX);
+	// Written so that a NaN component fails the test.
+	if (!(start.x <= key_max && start.y <= key_max && start.z <= key_max && end.x >= key_min && end.y >= key_min && end.z >= key_min)) {
+		return false;
+	}
+
+	// Clamp in floating point, so the conversion to int below is always in range.
+	const Vector3 key_min_v(key_min, key_min, key_min);
+	const Vector3 key_max_v(key_max, key_max, key_max);
+	r_start = start.clamp(key_min_v, key_max_v);
+	r_end = end.clamp(key_min_v, key_max_v);
+	return true;
+}
+
 LocalVector<GridMap::IndexKey> GridMap::get_index_keys_in_bounds(const AABB &p_bounds, bool p_used_only) const {
 	LocalVector<IndexKey> index_keys;
 	if (!p_bounds.has_volume()) {
 		return index_keys;
 	}
 
-	Vector3i cell_coords_start = (p_bounds.position / cell_size).floor();
-	// -CMP_EPSILON because we don't want the octants that are just starting at the edge of the bounds.
-	Vector3i cell_coords_end = ((p_bounds.get_end() - Vector3(static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON))) / cell_size).floor();
-	// Cell keys store int16_t coordinates; no cell exists outside that range.
-	cell_coords_start = cell_coords_start.clampi(INT16_MIN, INT16_MAX);
-	cell_coords_end = cell_coords_end.clampi(INT16_MIN, INT16_MAX);
+	Vector3i cell_coords_start;
+	Vector3i cell_coords_end;
+	if (!_get_cell_coords_range_in_bounds(p_bounds, cell_size, cell_coords_start, cell_coords_end)) {
+		return index_keys;
+	}
 
 	for (int z = cell_coords_start.z; z < cell_coords_end.z + 1; z++) {
 		for (int y = cell_coords_start.y; y < cell_coords_end.y + 1; y++) {
@@ -1677,12 +1698,11 @@ LocalVector<GridMap::OctantKey> GridMap::get_octant_keys_in_bounds(const AABB &p
 		return octant_keys;
 	}
 
-	Vector3i cell_coords_start = (p_bounds.position / cell_size).floor();
-	// -CMP_EPSILON because we don't want the octants that are just starting at the edge of the bounds.
-	Vector3i cell_coords_end = ((p_bounds.get_end() - Vector3(static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON), static_cast<real_t>(CMP_EPSILON))) / cell_size).floor();
-	// Cell keys store int16_t coordinates; no cell exists outside that range.
-	cell_coords_start = cell_coords_start.clampi(INT16_MIN, INT16_MAX);
-	cell_coords_end = cell_coords_end.clampi(INT16_MIN, INT16_MAX);
+	Vector3i cell_coords_start;
+	Vector3i cell_coords_end;
+	if (!_get_cell_coords_range_in_bounds(p_bounds, cell_size, cell_coords_start, cell_coords_end)) {
+		return octant_keys;
+	}
 
 	OctantKey octant_coords_start = get_octant_key_from_cell_coords(cell_coords_start);
 	OctantKey octant_coords_end = get_octant_key_from_cell_coords(cell_coords_end);
