@@ -638,4 +638,34 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13c body_test_motion recovers from a deep
 	CHECK(result.collision_depth > real_t(1.0));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-Q14 a skewed query shape is the parallelogram of its full transform") {
+	QueryScope scope;
+
+	// A small box whose top edge is at y = 9.5, between x = 14 and x = 16.
+	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(15, real_t(10.5))), scope.rectangle(Vector2(1, 1)));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+	PS2DT::ShapeResult results[4];
+
+	// A rectangle of half extent 10 under a skew of 45 degrees (Y axis (1, 1)) has corners (-20, -10), (0, -10),
+	// (20, 10) and (0, 10): at y = 9.5 it spans x = -0.5 to 19.5, over the box. Unskewed it would end at x = 10.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.rectangle(Vector2(10, 10));
+	parameters.transform = Transform2D(Vector2(1, 0), Vector2(1, 1), Vector2());
+	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	CHECK(results[0].rid == box);
+
+	// Skewed the other way (Y axis (-1, 1)) it spans x = -19.5 to 0.5 there and misses the box.
+	parameters.transform = Transform2D(Vector2(1, 0), Vector2(-1, 1), Vector2());
+	CHECK(state->intersect_shape(parameters, results, 4) == 0);
+
+	// Cast down from 20 px higher, the skewed shape reaches the box after 19.5 of its 40 px.
+	parameters.transform = Transform2D(Vector2(1, 0), Vector2(1, 1), Vector2(0, -20));
+	parameters.motion = Vector2(0, 40);
+	real_t safe = real_t(0.0);
+	real_t unsafe = real_t(0.0);
+	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	CHECK(is_near(safe * real_t(40.0), real_t(19.5), CAST_TOLERANCE));
+}
+
 } // namespace TestJolt2DQueries

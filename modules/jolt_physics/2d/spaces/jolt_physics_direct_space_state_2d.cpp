@@ -54,6 +54,7 @@
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/ConvexShape.h>
 #include <Jolt/Physics/Collision/Shape/DecoratedShape.h>
+#include <Jolt/Physics/Collision/Shape/ScaledShape.h>
 #include <Jolt/Physics/Collision/TransformedShape.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
@@ -98,28 +99,45 @@ struct QueryShape2D {
 	}
 };
 
-// Places `p_shape` at the Godot transform `p_transform` (pixels, scale included). Fails if the shape cannot be built
-// or the transform has a zero scale.
+// Places `p_shape` at the Godot transform `p_transform` (pixels), rotation, scale and skew alike, as
+// GodotCollisionSolver2D does and as JoltShapeCollide2D's place_shape does. Fails if the shape cannot be built or the
+// transform's basis is degenerate.
 bool make_query_shape(JoltShape2D &p_shape, const Transform2D &p_transform, QueryShape2D &r_query) {
-	const JPH::ShapeRefC jolt_shape = p_shape.try_build();
-	if (jolt_shape == nullptr) {
+	ERR_FAIL_COND_V_MSG(Math::is_zero_approx(p_transform.determinant()), false, "A Jolt Physics 2D query was given a transform with a zero scale.");
+
+	real_t rotation = real_t(0.0);
+	JPH::ShapeRefC built;
+	r_query.scale = JPH::Vec3::sOne();
+
+	if (p_shape.get_type() == PS2DE::SHAPE_SEPARATION_RAY) {
+		// A ray is placed along the Y column of the transform, with its length scaled by that column.
+		built = p_shape.try_build();
+		const Vector2 axis = p_transform.columns[1];
+		rotation = Math::atan2(-axis.x, axis.y);
+		r_query.scale = JPH::Vec3(1.0f, static_cast<float>(axis.length()), 1.0f);
+	} else {
+		built = p_shape.try_build_with_basis(Transform2D(p_transform.columns[0], p_transform.columns[1], Vector2()), rotation);
+	}
+
+	if (built == nullptr) {
 		return false;
 	}
 
-	const Vector2 scale = p_transform.get_scale();
-	ERR_FAIL_COND_V_MSG(Math::is_zero_approx(scale.x) || Math::is_zero_approx(scale.y), false, "A Jolt Physics 2D query was given a transform with a zero scale.");
+	// A scale without a skew comes back as a scaled shape: take the scale out, so that a convex shape stays convex and
+	// can be swept by a motion.
+	if (built->GetSubType() == JPH::EShapeSubType::Scaled) {
+		const JPH::ScaledShape *scaled = static_cast<const JPH::ScaledShape *>(built.GetPtr());
+		r_query.scale = scaled->GetScale();
+		built = scaled->GetInnerShape();
+	}
 
-	const Vector2 valid_scale = JoltShape2D::make_scale_valid(jolt_shape, scale);
+	const JPH::Quat jolt_rotation = JoltConv2D::rot_to_jolt(rotation);
+	const JPH::RVec3 position = JoltConv2D::rvec_to_jolt(p_transform.get_origin());
+	const JPH::Vec3 com_offset = jolt_rotation * (built->GetCenterOfMass() * r_query.scale);
 
-	JPH::RVec3 position;
-	JPH::Quat rotation;
-	JoltConv2D::transform_to_jolt(Transform2D(p_transform.get_rotation(), p_transform.get_origin()), position, rotation);
-
-	r_query.shape = jolt_shape;
-	r_query.scale = JPH::Vec3(static_cast<float>(valid_scale.x), static_cast<float>(valid_scale.y), 1.0f);
-	const JPH::Vec3 com_offset = rotation * (jolt_shape->GetCenterOfMass() * r_query.scale);
-	r_query.transform_com = JPH::RMat44::sRotationTranslation(rotation, position + JPH::RVec3(com_offset));
-	r_query.convex = jolt_shape->GetType() == JPH::EShapeType::Convex;
+	r_query.shape = built;
+	r_query.transform_com = JPH::RMat44::sRotationTranslation(jolt_rotation, position + JPH::RVec3(com_offset));
+	r_query.convex = built->GetType() == JPH::EShapeType::Convex;
 	return true;
 }
 
