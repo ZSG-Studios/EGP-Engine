@@ -103,6 +103,10 @@ Files extracted from upstream source:
   minus the `dictionary.bin*` files
 - `LICENSE`
 
+Patches:
+
+- `0001-n-bits-unused.patch` (EGP: MSVC warning set, see the commit)
+
 
 ## certs
 
