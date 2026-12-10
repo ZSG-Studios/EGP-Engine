@@ -304,18 +304,31 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 	Vector<Size2i> sizes;
 	Size2i largest_mesh_lightmap_size;
 
+	// The padding between lightmaps grows with the supersampling factor. `bake` checked that the factor fits in int32_t;
+	// the products are checked here in int64_t, so the int sizes below cannot overflow.
+	const int64_t padding = static_cast<int64_t>(MAX(2, p_denoiser_range)) * static_cast<int64_t>(static_cast<int32_t>(p_supersampling_factor));
+	if (padding > p_device_max_texture_size) {
+		return BAKE_ERROR_TEXTURE_EXCEEDS_DEVICE_LIMIT;
+	}
+	const Size2i padding_size = Size2i(static_cast<int32_t>(padding), static_cast<int32_t>(padding));
+
 	for (int m_i = 0; m_i < mesh_instances.size(); m_i++) {
 		MeshInstance &mi = mesh_instances.write[m_i];
 		Size2i s = Size2i(mi.data.albedo_on_uv2->get_width(), mi.data.albedo_on_uv2->get_height());
+		if (s.width + padding > p_device_max_texture_size || s.height + padding > p_device_max_texture_size) {
+			return BAKE_ERROR_TEXTURE_EXCEEDS_DEVICE_LIMIT;
+		}
 		sizes.push_back(s);
-		largest_mesh_lightmap_size = largest_mesh_lightmap_size.max(s + Size2i(2, 2).maxi(p_denoiser_range) * static_cast<int32_t>(p_supersampling_factor));
+		largest_mesh_lightmap_size = largest_mesh_lightmap_size.max(s + padding_size);
 	}
 
 	const int min_atlas_size = MAX(
 			Math::nearest_power_of_2_templated(largest_mesh_lightmap_size.width),
 			Math::nearest_power_of_2_templated(largest_mesh_lightmap_size.height));
 
-	const int atlas_size_limit = MIN(int(p_max_texture_size * p_supersampling_factor), p_device_max_texture_size);
+	// The float product can be larger than an int: compare it before converting.
+	const float scaled_max_texture_size = static_cast<float>(p_max_texture_size) * p_supersampling_factor;
+	const int atlas_size_limit = scaled_max_texture_size >= static_cast<float>(p_device_max_texture_size) ? p_device_max_texture_size : static_cast<int>(scaled_max_texture_size);
 	if (min_atlas_size > atlas_size_limit) {
 		return min_atlas_size > p_device_max_texture_size ? BAKE_ERROR_TEXTURE_EXCEEDS_DEVICE_LIMIT : BAKE_ERROR_TEXTURE_EXCEEDS_MAX_SIZE;
 	}
@@ -343,7 +356,7 @@ Lightmapper::BakeError LightmapperRD::_blit_meshes_into_atlas(int p_max_texture_
 			// Add padding between lightmaps.
 			// Scale the padding if the lightmap will be downsampled at the end of the baking process
 			// Otherwise the padding would be insufficient.
-			source_sizes.write[i] = sizes[i] + Vector2i(2, 2).maxi(p_denoiser_range) * static_cast<int32_t>(p_supersampling_factor);
+			source_sizes.write[i] = sizes[i] + padding_size;
 			source_indices.write[i] = i;
 		}
 		Vector<Vector3i> atlas_offsets;
@@ -1079,7 +1092,7 @@ LightmapperRD::BakeError LightmapperRD::_denoise(RenderingDevice *p_rd, Ref<RDSh
 
 LightmapperRD::BakeError LightmapperRD::bake(BakeQuality p_quality, bool p_use_denoiser, float p_denoiser_strength, int p_denoiser_range, int p_bounces, float p_bounce_indirect_energy, float p_bias, int p_max_texture_size, bool p_bake_sh, bool p_bake_shadowmask, bool p_texture_for_bounces, GenerateProbes p_generate_probes, const Ref<Image> &p_environment_panorama, const Basis &p_environment_transform, BakeStepFunc p_step_function, void *p_bake_userdata, float p_exposure_normalization, float p_supersampling_factor) {
 	// Both come from LightmapGI properties that can hold any value; they are converted to int32_t/uint32_t below.
-	ERR_FAIL_COND_V_MSG(!(p_supersampling_factor >= static_cast<float>(INT32_MIN) && p_supersampling_factor < static_cast<float>(INT32_MAX)), BAKE_ERROR_LIGHTMAP_CANT_PRE_BAKE_MESHES, "The lightmap supersampling factor is out of range.");
+	ERR_FAIL_COND_V_MSG(!(p_supersampling_factor >= 1.0f && p_supersampling_factor < static_cast<float>(INT32_MAX)), BAKE_ERROR_TEXTURE_EXCEEDS_MAX_SIZE, "The lightmap supersampling factor is out of range.");
 	ERR_FAIL_COND_V_MSG(p_use_denoiser && p_denoiser_range < 0, BAKE_ERROR_LIGHTMAP_CANT_PRE_BAKE_MESHES, "The lightmap denoiser range must not be negative.");
 
 	int denoiser = GLOBAL_GET("rendering/lightmapping/denoising/denoiser");

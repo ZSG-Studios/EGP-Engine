@@ -1856,6 +1856,8 @@ float LightmapGI::get_denoiser_strength() const {
 }
 
 void LightmapGI::set_denoiser_range(int p_denoiser_range) {
+	ERR_FAIL_COND(p_denoiser_range < 1);
+
 	denoiser_range = p_denoiser_range;
 }
 
