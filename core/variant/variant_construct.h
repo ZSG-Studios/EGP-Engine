@@ -93,6 +93,43 @@ MAKE_PTRCONSTRUCT(PackedColorArray);
 MAKE_PTRCONSTRUCT(PackedVector4Array);
 MAKE_PTRCONSTRUCT(Variant);
 
+// Scalar parameter type of T's multi-component constructors (void when T has none).
+// Variant passes int as int64_t and float as double; converting to that scalar is the operation.
+template <typename T>
+struct VariantConstructorScalar {
+	using Type = void;
+};
+
+#define MAKE_VARIANT_CONSTRUCTOR_SCALAR(m_type, m_scalar) \
+	template <> \
+	struct VariantConstructorScalar<m_type> { \
+		using Type = m_scalar; \
+	};
+
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector2, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector2i, int32_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Rect2, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Rect2i, int);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector3, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector3i, int32_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector4, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Vector4i, int32_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Transform2D, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Plane, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Quaternion, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Basis, real_t);
+MAKE_VARIANT_CONSTRUCTOR_SCALAR(Color, float);
+
+template <typename T, typename P, typename A>
+_FORCE_INLINE_ decltype(auto) variant_constructor_arg(A &&p_arg) {
+	using Scalar = typename VariantConstructorScalar<T>::Type;
+	if constexpr (!std::is_void_v<Scalar> && std::is_arithmetic_v<P> && !std::is_same_v<P, bool>) {
+		return static_cast<Scalar>(p_arg);
+	} else {
+		return std::forward<A>(p_arg);
+	}
+}
+
 template <typename T, typename... P>
 class VariantConstructor {
 	template <size_t... Is>
@@ -100,20 +137,20 @@ class VariantConstructor {
 		r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
-		r_base = T(VariantCasterAndValidate<P>::cast(p_args, Is, r_error)...);
+		r_base = T(variant_constructor_arg<T, P>(VariantCasterAndValidate<P>::cast(p_args, Is, r_error))...);
 #else
-		r_base = T(VariantCaster<P>::cast(*p_args[Is])...);
+		r_base = T(variant_constructor_arg<T, P>(VariantCaster<P>::cast(*p_args[Is]))...);
 #endif // DEBUG_ENABLED
 	}
 
 	template <size_t... Is>
 	static _FORCE_INLINE_ void validated_construct_helper(T &r_base, const Variant **p_args, IndexSequence<Is...>) {
-		r_base = T((VariantInternalAccessor<P>::get(p_args[Is]))...);
+		r_base = T(variant_constructor_arg<T, P>(VariantInternalAccessor<P>::get(p_args[Is]))...);
 	}
 
 	template <size_t... Is>
 	static _FORCE_INLINE_ void ptr_construct_helper(void *p_base, const void **p_args, IndexSequence<Is...>) {
-		PtrConstruct<T>::construct(T(PtrToArg<P>::convert(p_args[Is])...), p_base);
+		PtrConstruct<T>::construct(T(variant_constructor_arg<T, P>(PtrToArg<P>::convert(p_args[Is]))...), p_base);
 	}
 
 public:
@@ -247,9 +284,9 @@ public:
 		const String &src_str = VariantInternalAccessor<String>::get(p_args[0]);
 		T ret = Variant();
 		if (r_ret->get_type() == Variant::Type::INT) {
-			ret = src_str.to_int();
+			ret = static_cast<T>(src_str.to_int());
 		} else if (r_ret->get_type() == Variant::Type::FLOAT) {
-			ret = src_str.to_float();
+			ret = static_cast<T>(src_str.to_float());
 		}
 		*r_ret = ret;
 	}
@@ -259,9 +296,9 @@ public:
 		T dst_var = Variant();
 		Variant type_test = Variant(dst_var);
 		if (type_test.get_type() == Variant::Type::INT) {
-			dst_var = src_str.to_int();
+			dst_var = static_cast<T>(src_str.to_int());
 		} else if (type_test.get_type() == Variant::Type::FLOAT) {
-			dst_var = src_str.to_float();
+			dst_var = static_cast<T>(src_str.to_float());
 		}
 		PtrConstruct<T>::construct(dst_var, p_base);
 	}
@@ -589,7 +626,8 @@ public:
 		Array &dst_arr = VariantInternalAccessor<Array>::get(&r_ret);
 		const T &src_arr = VariantInternalAccessor<T>::get(p_args[0]);
 
-		int size = src_arr.size();
+		ERR_FAIL_COND_MSG(src_arr.size() > INT32_MAX, "Packed array is too large to convert to an Array.");
+		int size = static_cast<int>(src_arr.size());
 		dst_arr.resize(size);
 		for (int i = 0; i < size; i++) {
 			dst_arr[i] = src_arr[i];
@@ -601,7 +639,8 @@ public:
 		Array &dst_arr = VariantInternalAccessor<Array>::get(r_ret);
 		const T &src_arr = VariantInternalAccessor<T>::get(p_args[0]);
 
-		int size = src_arr.size();
+		ERR_FAIL_COND_MSG(src_arr.size() > INT32_MAX, "Packed array is too large to convert to an Array.");
+		int size = static_cast<int>(src_arr.size());
 		dst_arr.resize(size);
 		for (int i = 0; i < size; i++) {
 			dst_arr[i] = src_arr[i];
@@ -611,7 +650,11 @@ public:
 		Array dst_arr;
 		T src_arr = PtrToArg<T>::convert(p_args[0]);
 
-		int size = src_arr.size();
+		if (unlikely(src_arr.size() > INT32_MAX)) {
+			PtrConstruct<Array>::construct(dst_arr, p_base);
+			ERR_FAIL_MSG("Packed array is too large to convert to an Array.");
+		}
+		int size = static_cast<int>(src_arr.size());
 		dst_arr.resize(size);
 		for (int i = 0; i < size; i++) {
 			dst_arr[i] = src_arr[i];

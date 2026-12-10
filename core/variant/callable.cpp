@@ -180,7 +180,7 @@ Array Callable::get_bound_arguments() const {
 	Vector<Variant> arr;
 	get_bound_arguments_ref(arr);
 	Array ret;
-	ret.resize(arr.size());
+	ret.resize(static_cast<int>(arr.size()));
 	for (int i = 0; i < arr.size(); i++) {
 		ret[i] = arr[i];
 	}

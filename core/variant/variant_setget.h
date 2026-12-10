@@ -71,6 +71,8 @@
 
 #define SETGET_NUMBER_STRUCT(m_base_type, m_member_type, m_member) \
 	struct VariantSetGet_##m_base_type##_##m_member { \
+		/* Variant stores numbers as int64_t/double; converting to the member type is the operation. */ \
+		using Member = decltype(std::declval<m_base_type &>().m_member); \
 		static void get(const Variant *p_base, Variant *r_member) { \
 			VariantTypeAdjust<m_member_type>::adjust(r_member); \
 			VariantInternalAccessor<m_member_type>::get(r_member) = VariantInternalAccessor<m_base_type>::get(p_base).m_member; \
@@ -83,21 +85,21 @@
 		} \
 		static void set(Variant *r_base, const Variant *p_value, bool &r_valid) { \
 			if (p_value->get_type() == Variant::FLOAT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_member = VariantInternalAccessor<double>::get(p_value); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_member = static_cast<Member>(VariantInternalAccessor<double>::get(p_value)); \
 				r_valid = true; \
 			} else if (p_value->get_type() == Variant::INT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_member = VariantInternalAccessor<int64_t>::get(p_value); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_member = static_cast<Member>(VariantInternalAccessor<int64_t>::get(p_value)); \
 				r_valid = true; \
 			} else { \
 				r_valid = false; \
 			} \
 		} \
 		static inline void validated_set(Variant *r_base, const Variant *p_value) { \
-			VariantInternalAccessor<m_base_type>::get(r_base).m_member = VariantInternalAccessor<m_member_type>::get(p_value); \
+			VariantInternalAccessor<m_base_type>::get(r_base).m_member = static_cast<Member>(VariantInternalAccessor<m_member_type>::get(p_value)); \
 		} \
 		static void ptr_set(void *r_base, const void *p_member) { \
 			m_base_type b = PtrToArg<m_base_type>::convert(r_base); \
-			b.m_member = PtrToArg<m_member_type>::convert(p_member); \
+			b.m_member = static_cast<Member>(PtrToArg<m_member_type>::convert(p_member)); \
 			PtrToArg<m_base_type>::encode(b, r_base); \
 		} \
 		static Variant::Type get_type() { \
@@ -140,6 +142,8 @@
 
 #define SETGET_NUMBER_STRUCT_CUSTOM(m_base_type, m_member_type, m_member, m_custom) \
 	struct VariantSetGet_##m_base_type##_##m_member { \
+		/* Variant stores numbers as int64_t/double; converting to the member type is the operation. */ \
+		using Member = decltype(std::declval<m_base_type &>().m_custom); \
 		static void get(const Variant *p_base, Variant *r_member) { \
 			VariantTypeAdjust<m_member_type>::adjust(r_member); \
 			VariantInternalAccessor<m_member_type>::get(r_member) = VariantInternalAccessor<m_base_type>::get(p_base).m_custom; \
@@ -152,21 +156,21 @@
 		} \
 		static void set(Variant *r_base, const Variant *p_value, bool &r_valid) { \
 			if (p_value->get_type() == Variant::FLOAT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_custom = VariantInternalAccessor<double>::get(p_value); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_custom = static_cast<Member>(VariantInternalAccessor<double>::get(p_value)); \
 				r_valid = true; \
 			} else if (p_value->get_type() == Variant::INT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_custom = VariantInternalAccessor<int64_t>::get(p_value); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_custom = static_cast<Member>(VariantInternalAccessor<int64_t>::get(p_value)); \
 				r_valid = true; \
 			} else { \
 				r_valid = false; \
 			} \
 		} \
 		static inline void validated_set(Variant *r_base, const Variant *p_value) { \
-			VariantInternalAccessor<m_base_type>::get(r_base).m_custom = VariantInternalAccessor<m_member_type>::get(p_value); \
+			VariantInternalAccessor<m_base_type>::get(r_base).m_custom = static_cast<Member>(VariantInternalAccessor<m_member_type>::get(p_value)); \
 		} \
 		static void ptr_set(void *r_base, const void *p_member) { \
 			m_base_type b = PtrToArg<m_base_type>::convert(r_base); \
-			b.m_custom = PtrToArg<m_member_type>::convert(p_member); \
+			b.m_custom = static_cast<Member>(PtrToArg<m_member_type>::convert(p_member)); \
 			PtrToArg<m_base_type>::encode(b, r_base); \
 		} \
 		static Variant::Type get_type() { \
@@ -209,6 +213,8 @@
 
 #define SETGET_NUMBER_STRUCT_FUNC(m_base_type, m_member_type, m_member, m_setter, m_getter) \
 	struct VariantSetGet_##m_base_type##_##m_member { \
+		/* The setter takes the getter's type; Variant stores numbers as int64_t/double. */ \
+		using Value = std::decay_t<decltype(std::declval<const m_base_type &>().m_getter())>; \
 		static void get(const Variant *p_base, Variant *r_member) { \
 			VariantTypeAdjust<m_member_type>::adjust(r_member); \
 			VariantInternalAccessor<m_member_type>::get(r_member) = VariantInternalAccessor<m_base_type>::get(p_base).m_getter(); \
@@ -221,21 +227,21 @@
 		} \
 		static void set(Variant *r_base, const Variant *p_value, bool &r_valid) { \
 			if (p_value->get_type() == Variant::FLOAT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_setter(VariantInternalAccessor<double>::get(p_value)); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_setter(static_cast<Value>(VariantInternalAccessor<double>::get(p_value))); \
 				r_valid = true; \
 			} else if (p_value->get_type() == Variant::INT) { \
-				VariantInternalAccessor<m_base_type>::get(r_base).m_setter(VariantInternalAccessor<int64_t>::get(p_value)); \
+				VariantInternalAccessor<m_base_type>::get(r_base).m_setter(static_cast<Value>(VariantInternalAccessor<int64_t>::get(p_value))); \
 				r_valid = true; \
 			} else { \
 				r_valid = false; \
 			} \
 		} \
 		static inline void validated_set(Variant *r_base, const Variant *p_value) { \
-			VariantInternalAccessor<m_base_type>::get(r_base).m_setter(VariantInternalAccessor<m_member_type>::get(p_value)); \
+			VariantInternalAccessor<m_base_type>::get(r_base).m_setter(static_cast<Value>(VariantInternalAccessor<m_member_type>::get(p_value))); \
 		} \
 		static void ptr_set(void *r_base, const void *p_member) { \
 			m_base_type b = PtrToArg<m_base_type>::convert(r_base); \
-			b.m_setter(PtrToArg<m_member_type>::convert(p_member)); \
+			b.m_setter(static_cast<Value>(PtrToArg<m_member_type>::convert(p_member))); \
 			PtrToArg<m_base_type>::encode(b, r_base); \
 		} \
 		static Variant::Type get_type() { \

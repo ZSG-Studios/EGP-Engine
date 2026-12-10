@@ -1778,11 +1778,11 @@ Variant::operator Vector2() const {
 	} else if (type == VECTOR3) {
 		return Vector2(reinterpret_cast<const Vector3 *>(_data._mem)->x, reinterpret_cast<const Vector3 *>(_data._mem)->y);
 	} else if (type == VECTOR3I) {
-		return Vector2(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y);
+		return Vector2(static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->y));
 	} else if (type == VECTOR4) {
 		return Vector2(reinterpret_cast<const Vector4 *>(_data._mem)->x, reinterpret_cast<const Vector4 *>(_data._mem)->y);
 	} else if (type == VECTOR4I) {
-		return Vector2(reinterpret_cast<const Vector4i *>(_data._mem)->x, reinterpret_cast<const Vector4i *>(_data._mem)->y);
+		return Vector2(static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->y));
 	} else {
 		return Vector2();
 	}
@@ -1796,11 +1796,11 @@ Variant::operator Vector2i() const {
 	} else if (type == VECTOR3) {
 		return Vector2(reinterpret_cast<const Vector3 *>(_data._mem)->x, reinterpret_cast<const Vector3 *>(_data._mem)->y);
 	} else if (type == VECTOR3I) {
-		return Vector2(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y);
+		return Vector2(static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->y));
 	} else if (type == VECTOR4) {
 		return Vector2(reinterpret_cast<const Vector4 *>(_data._mem)->x, reinterpret_cast<const Vector4 *>(_data._mem)->y);
 	} else if (type == VECTOR4I) {
-		return Vector2(reinterpret_cast<const Vector4i *>(_data._mem)->x, reinterpret_cast<const Vector4i *>(_data._mem)->y);
+		return Vector2(static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->y));
 	} else {
 		return Vector2i();
 	}
@@ -1834,11 +1834,11 @@ Variant::operator Vector3() const {
 	} else if (type == VECTOR2) {
 		return Vector3(reinterpret_cast<const Vector2 *>(_data._mem)->x, reinterpret_cast<const Vector2 *>(_data._mem)->y, 0.0);
 	} else if (type == VECTOR2I) {
-		return Vector3(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0.0);
+		return Vector3(static_cast<real_t>(reinterpret_cast<const Vector2i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector2i *>(_data._mem)->y), 0.0);
 	} else if (type == VECTOR4) {
 		return Vector3(reinterpret_cast<const Vector4 *>(_data._mem)->x, reinterpret_cast<const Vector4 *>(_data._mem)->y, reinterpret_cast<const Vector4 *>(_data._mem)->z);
 	} else if (type == VECTOR4I) {
-		return Vector3(reinterpret_cast<const Vector4i *>(_data._mem)->x, reinterpret_cast<const Vector4i *>(_data._mem)->y, reinterpret_cast<const Vector4i *>(_data._mem)->z);
+		return Vector3(static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->y), static_cast<real_t>(reinterpret_cast<const Vector4i *>(_data._mem)->z));
 	} else {
 		return Vector3();
 	}
@@ -1850,11 +1850,11 @@ Variant::operator Vector3i() const {
 	} else if (type == VECTOR3) {
 		return *reinterpret_cast<const Vector3 *>(_data._mem);
 	} else if (type == VECTOR2) {
-		return Vector3i(reinterpret_cast<const Vector2 *>(_data._mem)->x, reinterpret_cast<const Vector2 *>(_data._mem)->y, 0.0);
+		return Vector3i(static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0);
 	} else if (type == VECTOR2I) {
-		return Vector3i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0.0);
+		return Vector3i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0);
 	} else if (type == VECTOR4) {
-		return Vector3i(reinterpret_cast<const Vector4 *>(_data._mem)->x, reinterpret_cast<const Vector4 *>(_data._mem)->y, reinterpret_cast<const Vector4 *>(_data._mem)->z);
+		return Vector3i(static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->y), static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->z));
 	} else if (type == VECTOR4I) {
 		return Vector3i(reinterpret_cast<const Vector4i *>(_data._mem)->x, reinterpret_cast<const Vector4i *>(_data._mem)->y, reinterpret_cast<const Vector4i *>(_data._mem)->z);
 	} else {
@@ -1870,11 +1870,11 @@ Variant::operator Vector4() const {
 	} else if (type == VECTOR2) {
 		return Vector4(reinterpret_cast<const Vector2 *>(_data._mem)->x, reinterpret_cast<const Vector2 *>(_data._mem)->y, 0.0, 0.0);
 	} else if (type == VECTOR2I) {
-		return Vector4(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0.0, 0.0);
+		return Vector4(static_cast<real_t>(reinterpret_cast<const Vector2i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector2i *>(_data._mem)->y), 0.0, 0.0);
 	} else if (type == VECTOR3) {
 		return Vector4(reinterpret_cast<const Vector3 *>(_data._mem)->x, reinterpret_cast<const Vector3 *>(_data._mem)->y, reinterpret_cast<const Vector3 *>(_data._mem)->z, 0.0);
 	} else if (type == VECTOR3I) {
-		return Vector4(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y, reinterpret_cast<const Vector3i *>(_data._mem)->z, 0.0);
+		return Vector4(static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->x), static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->y), static_cast<real_t>(reinterpret_cast<const Vector3i *>(_data._mem)->z), 0.0);
 	} else {
 		return Vector4();
 	}
@@ -1885,15 +1885,15 @@ Variant::operator Vector4i() const {
 		return *reinterpret_cast<const Vector4i *>(_data._mem);
 	} else if (type == VECTOR4) {
 		const Vector4 &v4 = *reinterpret_cast<const Vector4 *>(_data._mem);
-		return Vector4i(v4.x, v4.y, v4.z, v4.w);
+		return Vector4i(static_cast<int32_t>(v4.x), static_cast<int32_t>(v4.y), static_cast<int32_t>(v4.z), static_cast<int32_t>(v4.w));
 	} else if (type == VECTOR2) {
-		return Vector4i(reinterpret_cast<const Vector2 *>(_data._mem)->x, reinterpret_cast<const Vector2 *>(_data._mem)->y, 0.0, 0.0);
+		return Vector4i(static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0, 0);
 	} else if (type == VECTOR2I) {
-		return Vector4i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0.0, 0.0);
+		return Vector4i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0, 0);
 	} else if (type == VECTOR3) {
-		return Vector4i(reinterpret_cast<const Vector3 *>(_data._mem)->x, reinterpret_cast<const Vector3 *>(_data._mem)->y, reinterpret_cast<const Vector3 *>(_data._mem)->z, 0.0);
+		return Vector4i(static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->y), static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->z), 0);
 	} else if (type == VECTOR3I) {
-		return Vector4i(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y, reinterpret_cast<const Vector3i *>(_data._mem)->z, 0.0);
+		return Vector4i(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y, reinterpret_cast<const Vector3i *>(_data._mem)->z, 0);
 	} else {
 		return Vector4i();
 	}
@@ -2103,7 +2103,12 @@ Variant::operator Signal() const {
 template <typename DA, typename SA>
 inline DA _convert_array(const SA &p_array) {
 	DA da;
-	da.resize(p_array.size());
+	if constexpr (std::is_same_v<DA, Array>) {
+		ERR_FAIL_COND_V_MSG(p_array.size() > INT32_MAX, da, "Source array is too large to convert to an Array.");
+		da.resize(static_cast<int>(p_array.size()));
+	} else {
+		da.resize(p_array.size());
+	}
 
 	for (int i = 0; i < p_array.size(); i++) {
 		da.set(i, Variant(p_array.get(i)));
@@ -2275,7 +2280,7 @@ Variant::operator Vector<Plane>() const {
 Variant::operator Vector<Face3>() const {
 	PackedVector3Array va = operator PackedVector3Array();
 	Vector<Face3> faces;
-	int va_size = va.size();
+	int64_t va_size = va.size();
 	if (va_size == 0) {
 		return faces;
 	}
@@ -2284,7 +2289,7 @@ Variant::operator Vector<Face3>() const {
 	Face3 *w = faces.ptrw();
 	const Vector3 *r = va.ptr();
 
-	for (int i = 0; i < va_size; i++) {
+	for (int64_t i = 0; i < va_size; i++) {
 		w[i / 3].vertex[i % 3] = r[i];
 	}
 
@@ -2311,9 +2316,9 @@ Variant::operator Vector<Variant>() const {
 Variant::operator Vector<StringName>() const {
 	PackedStringArray from = operator PackedStringArray();
 	Vector<StringName> to;
-	int len = from.size();
+	int64_t len = from.size();
 	to.resize(len);
-	for (int i = 0; i < len; i++) {
+	for (int64_t i = 0; i < len; i++) {
 		to.write[i] = from[i];
 	}
 	return to;
@@ -2627,7 +2632,8 @@ Variant::Variant(const Vector<::RID> &p_array) :
 		type(ARRAY) {
 	Array *rid_array = memnew_placement(_data._mem, Array);
 
-	rid_array->resize(p_array.size());
+	ERR_FAIL_COND_MSG(p_array.size() > INT32_MAX, "Vector is too large to convert to an Array.");
+	rid_array->resize(static_cast<int>(p_array.size()));
 
 	for (int i = 0; i < p_array.size(); i++) {
 		rid_array->set(i, Variant(p_array[i]));
@@ -2638,7 +2644,8 @@ Variant::Variant(const Vector<Plane> &p_array) :
 		type(ARRAY) {
 	Array *plane_array = memnew_placement(_data._mem, Array);
 
-	plane_array->resize(p_array.size());
+	ERR_FAIL_COND_MSG(p_array.size() > INT32_MAX, "Vector is too large to convert to an Array.");
+	plane_array->resize(static_cast<int>(p_array.size()));
 
 	for (int i = 0; i < p_array.size(); i++) {
 		plane_array->operator[](i) = Variant(p_array[i]);
@@ -2647,14 +2654,14 @@ Variant::Variant(const Vector<Plane> &p_array) :
 
 Variant::Variant(const Vector<Face3> &p_face_array) {
 	PackedVector3Array vertices;
-	int face_count = p_face_array.size();
+	int64_t face_count = p_face_array.size();
 	vertices.resize(face_count * 3);
 
 	if (face_count) {
 		const Face3 *r = p_face_array.ptr();
 		Vector3 *w = vertices.ptrw();
 
-		for (int i = 0; i < face_count; i++) {
+		for (int64_t i = 0; i < face_count; i++) {
 			for (int j = 0; j < 3; j++) {
 				w[i * 3 + j] = r[i].vertex[j];
 			}
@@ -2666,7 +2673,8 @@ Variant::Variant(const Vector<Face3> &p_face_array) {
 
 Variant::Variant(const Vector<Variant> &p_array) {
 	Array arr;
-	arr.resize(p_array.size());
+	ERR_FAIL_COND_MSG(p_array.size() > INT32_MAX, "Vector is too large to convert to an Array.");
+	arr.resize(static_cast<int>(p_array.size()));
 	for (int i = 0; i < p_array.size(); i++) {
 		arr[i] = p_array[i];
 	}
@@ -2675,9 +2683,9 @@ Variant::Variant(const Vector<Variant> &p_array) {
 
 Variant::Variant(const Vector<StringName> &p_array) {
 	PackedStringArray v;
-	int len = p_array.size();
+	int64_t len = p_array.size();
 	v.resize(len);
-	for (int i = 0; i < len; i++) {
+	for (int64_t i = 0; i < len; i++) {
 		v.set(i, p_array[i]);
 	}
 	*this = v;
@@ -3042,12 +3050,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		} break;
 		case PACKED_FLOAT32_ARRAY: {
 			const PackedFloat32Array &arr = PackedArrayRef<float>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const float *r = arr.ptr();
 				uint32_t h = HASH_MURMUR3_SEED;
-				for (int32_t i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					h = hash_murmur3_one_float(r[i], h);
 				}
 				return hash_fmix32(h);
@@ -3058,12 +3066,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		} break;
 		case PACKED_FLOAT64_ARRAY: {
 			const PackedFloat64Array &arr = PackedArrayRef<double>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const double *r = arr.ptr();
 				uint32_t h = HASH_MURMUR3_SEED;
-				for (int32_t i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					h = hash_murmur3_one_double(r[i], h);
 				}
 				return hash_fmix32(h);
@@ -3075,12 +3083,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		case PACKED_STRING_ARRAY: {
 			uint32_t hash = HASH_MURMUR3_SEED;
 			const PackedStringArray &arr = PackedArrayRef<String>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const String *r = arr.ptr();
 
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					hash = hash_murmur3_one_32(r[i].hash(), hash);
 				}
 				hash = hash_fmix32(hash);
@@ -3091,12 +3099,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		case PACKED_VECTOR2_ARRAY: {
 			uint32_t hash = HASH_MURMUR3_SEED;
 			const PackedVector2Array &arr = PackedArrayRef<Vector2>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const Vector2 *r = arr.ptr();
 
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					hash = hash_murmur3_one_real(r[i].x, hash);
 					hash = hash_murmur3_one_real(r[i].y, hash);
 				}
@@ -3108,12 +3116,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		case PACKED_VECTOR3_ARRAY: {
 			uint32_t hash = HASH_MURMUR3_SEED;
 			const PackedVector3Array &arr = PackedArrayRef<Vector3>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const Vector3 *r = arr.ptr();
 
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					hash = hash_murmur3_one_real(r[i].x, hash);
 					hash = hash_murmur3_one_real(r[i].y, hash);
 					hash = hash_murmur3_one_real(r[i].z, hash);
@@ -3126,12 +3134,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		case PACKED_COLOR_ARRAY: {
 			uint32_t hash = HASH_MURMUR3_SEED;
 			const PackedColorArray &arr = PackedArrayRef<Color>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const Color *r = arr.ptr();
 
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					hash = hash_murmur3_one_float(r[i].r, hash);
 					hash = hash_murmur3_one_float(r[i].g, hash);
 					hash = hash_murmur3_one_float(r[i].b, hash);
@@ -3145,12 +3153,12 @@ uint32_t Variant::recursive_hash(int p_recursion_count) const {
 		case PACKED_VECTOR4_ARRAY: {
 			uint32_t hash = HASH_MURMUR3_SEED;
 			const PackedVector4Array &arr = PackedArrayRef<Vector4>::get_array(_data.packed_array);
-			int len = arr.size();
+			int64_t len = arr.size();
 
 			if (likely(len)) {
 				const Vector4 *r = arr.ptr();
 
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					hash = hash_murmur3_one_real(r[i].x, hash);
 					hash = hash_murmur3_one_real(r[i].y, hash);
 					hash = hash_murmur3_one_real(r[i].z, hash);
@@ -3593,7 +3601,7 @@ String Variant::get_callable_error_text(const Callable &p_callable, const Varian
 		for (int i = 0; i < binds.size(); i++) {
 			argptrs.write[i + p_argcount - args_unbound] = &binds[i];
 		}
-		return get_call_error_text(p_callable.get_object(), p_callable.get_method(), (const Variant **)argptrs.ptr(), argptrs.size(), p_ce);
+		return get_call_error_text(p_callable.get_object(), p_callable.get_method(), (const Variant **)argptrs.ptr(), static_cast<int>(argptrs.size()), p_ce);
 	}
 }
 

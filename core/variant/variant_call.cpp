@@ -677,7 +677,15 @@ struct _VariantCall {
 	VARCALL_ARRAY_GETTER_SETTER(PackedVector2Array, Vector2)
 	VARCALL_ARRAY_GETTER_SETTER(PackedVector3Array, Vector3)
 	VARCALL_ARRAY_GETTER_SETTER(PackedVector4Array, Vector4)
-	VARCALL_ARRAY_GETTER_SETTER(Array, Variant)
+	// Array indexes are int; ERR_FAIL_INDEX bounds p_index by the int size first.
+	static Variant func_Array_get(Array *p_instance, int64_t p_index) {
+		ERR_FAIL_INDEX_V(p_index, p_instance->size(), Variant());
+		return p_instance->get(static_cast<int>(p_index));
+	}
+	static void func_Array_set(Array *p_instance, int64_t p_index, const Variant &p_value) {
+		ERR_FAIL_INDEX(p_index, p_instance->size());
+		p_instance->set(static_cast<int>(p_index), p_value);
+	}
 
 	static String func_PackedByteArray_get_string_from_ascii(PackedByteArray *p_instance) {
 		String s;
@@ -700,7 +708,7 @@ struct _VariantCall {
 		}
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(sz) - 2);
 		if (p_count < 0) {
-			p_count = floor((sz - p_offset) / 2);
+			p_count = static_cast<int64_t>((sz - p_offset) / 2);
 		}
 		ERR_FAIL_COND(p_count > floor((sz - p_offset) / 2));
 
@@ -717,7 +725,7 @@ struct _VariantCall {
 		}
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(sz) - 4);
 		if (p_count < 0) {
-			p_count = floor((sz - p_offset) / 4);
+			p_count = static_cast<int64_t>((sz - p_offset) / 4);
 		}
 		ERR_FAIL_COND(p_count > floor((sz - p_offset) / 4));
 
@@ -734,7 +742,7 @@ struct _VariantCall {
 		}
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(sz) - 8);
 		if (p_count < 0) {
-			p_count = floor((sz - p_offset) / 8);
+			p_count = static_cast<int64_t>((sz - p_offset) / 8);
 		}
 		ERR_FAIL_COND(p_count > floor((sz - p_offset) / 8));
 
@@ -748,7 +756,7 @@ struct _VariantCall {
 		String s;
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
-			s.append_utf8((const char *)r, p_instance->size());
+			s.append_utf8(reinterpret_cast<const char *>(r), p_instance->size());
 		}
 		return s;
 	}
@@ -757,7 +765,8 @@ struct _VariantCall {
 		String s;
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
-			s.append_utf16((const char16_t *)r, std::floor((double)p_instance->size() / (double)sizeof(char16_t)));
+			const int64_t len = p_instance->size() / static_cast<int64_t>(sizeof(char16_t));
+			s.append_utf16(reinterpret_cast<const char16_t *>(r), len);
 		}
 		return s;
 	}
@@ -766,7 +775,7 @@ struct _VariantCall {
 		String s;
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
-			s.append_utf32(Span((const char32_t *)r, std::floor((double)p_instance->size() / (double)sizeof(char32_t))));
+			s.append_utf32(Span((const char32_t *)r, p_instance->size() / sizeof(char32_t)));
 		}
 		return s;
 	}
@@ -776,9 +785,10 @@ struct _VariantCall {
 		if (p_instance->size() > 0) {
 			const uint8_t *r = p_instance->ptr();
 #ifdef WINDOWS_ENABLED
-			s.append_utf16((const char16_t *)r, std::floor((double)p_instance->size() / (double)sizeof(char16_t)));
+			const int64_t len = p_instance->size() / static_cast<int64_t>(sizeof(char16_t));
+			s.append_utf16(reinterpret_cast<const char16_t *>(r), len);
 #else
-			s.append_utf32(Span((const char32_t *)r, std::floor((double)p_instance->size() / (double)sizeof(char32_t))));
+			s.append_utf32(Span((const char32_t *)r, p_instance->size() / sizeof(char32_t)));
 #endif
 		}
 		return s;
@@ -849,7 +859,8 @@ struct _VariantCall {
 			return String();
 		}
 		const uint8_t *r = p_instance->ptr();
-		String s = String::hex_encode_buffer(&r[0], p_instance->size());
+		ERR_FAIL_COND_V_MSG(p_instance->size() > INT32_MAX, String(), "PackedByteArray is too large to hex encode.");
+		String s = String::hex_encode_buffer(&r[0], static_cast<int>(p_instance->size()));
 		return s;
 	}
 
@@ -926,7 +937,8 @@ struct _VariantCall {
 		ERR_FAIL_COND_V(p_offset < 0, false);
 		const uint8_t *r = p_instance->ptr();
 		Variant ret;
-		Error err = decode_variant(ret, r + p_offset, size - p_offset, nullptr, p_allow_objects);
+		ERR_FAIL_COND_V(size - p_offset > static_cast<uint64_t>(INT32_MAX), false);
+		Error err = decode_variant(ret, r + p_offset, static_cast<int>(size - p_offset), nullptr, p_allow_objects);
 		return err == OK;
 	}
 
@@ -935,7 +947,8 @@ struct _VariantCall {
 		ERR_FAIL_COND_V(p_offset < 0, Variant());
 		const uint8_t *r = p_instance->ptr();
 		Variant ret;
-		Error err = decode_variant(ret, r + p_offset, size - p_offset, nullptr, p_allow_objects);
+		ERR_FAIL_COND_V(size - p_offset > static_cast<uint64_t>(INT32_MAX), Variant());
+		Error err = decode_variant(ret, r + p_offset, static_cast<int>(size - p_offset), nullptr, p_allow_objects);
 		if (err != OK) {
 			ret = Variant();
 		}
@@ -948,7 +961,8 @@ struct _VariantCall {
 		const uint8_t *r = p_instance->ptr();
 		Variant ret;
 		int r_size;
-		Error err = decode_variant(ret, r + p_offset, size - p_offset, &r_size, p_allow_objects);
+		ERR_FAIL_COND_V(size - p_offset > static_cast<uint64_t>(INT32_MAX), 0);
+		Error err = decode_variant(ret, r + p_offset, static_cast<int>(size - p_offset), &r_size, p_allow_objects);
 		if (err == OK) {
 			return r_size;
 		}
@@ -1071,13 +1085,13 @@ struct _VariantCall {
 		uint64_t size = p_instance->size();
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(size) - 1);
 		uint8_t *w = p_instance->ptrw();
-		*((uint8_t *)&w[p_offset]) = p_value;
+		*reinterpret_cast<uint8_t *>(&w[p_offset]) = static_cast<uint8_t>(p_value);
 	}
 	static void func_PackedByteArray_encode_s8(PackedByteArray *p_instance, int64_t p_offset, int64_t p_value) {
 		uint64_t size = p_instance->size();
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(size) - 1);
 		uint8_t *w = p_instance->ptrw();
-		*((int8_t *)&w[p_offset]) = p_value;
+		*reinterpret_cast<int8_t *>(&w[p_offset]) = static_cast<int8_t>(p_value);
 	}
 
 	static void func_PackedByteArray_encode_u16(PackedByteArray *p_instance, int64_t p_offset, int64_t p_value) {
@@ -1123,13 +1137,13 @@ struct _VariantCall {
 		uint64_t size = p_instance->size();
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(size) - 2);
 		uint8_t *w = p_instance->ptrw();
-		encode_uint16(Math::make_half_float(p_value), &w[p_offset]);
+		encode_uint16(Math::make_half_float(static_cast<float>(p_value)), &w[p_offset]);
 	}
 	static void func_PackedByteArray_encode_float(PackedByteArray *p_instance, int64_t p_offset, double p_value) {
 		uint64_t size = p_instance->size();
 		ERR_FAIL_COND(p_offset < 0 || p_offset > int64_t(size) - 4);
 		uint8_t *w = p_instance->ptrw();
-		encode_float(p_value, &w[p_offset]);
+		encode_float(static_cast<float>(p_value), &w[p_offset]);
 	}
 	static void func_PackedByteArray_encode_double(PackedByteArray *p_instance, int64_t p_offset, double p_value) {
 		uint64_t size = p_instance->size();
@@ -1732,7 +1746,8 @@ int Variant::get_enum_value(Variant::Type p_type, const StringName &p_enum_name,
 		*r_valid = true;
 	}
 
-	return *enum_value;
+	ERR_FAIL_COND_V_MSG(*enum_value < INT32_MIN || *enum_value > INT32_MAX, -1, "Enum value does not fit in int.");
+	return static_cast<int>(*enum_value);
 }
 
 bool Variant::has_enum(Variant::Type p_type, const StringName &p_enum_name) {

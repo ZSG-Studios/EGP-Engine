@@ -86,7 +86,7 @@ uint32_t VariantParser::StreamFile::_read_buffer(char32_t *p_buffer, uint32_t p_
 	}
 
 	// could be less than p_num_chars, or zero
-	return num_read;
+	return static_cast<uint32_t>(num_read); // num_read <= p_num_chars.
 }
 
 bool VariantParser::StreamString::is_utf8() const {
@@ -1342,10 +1342,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<uint8_t> arr;
 			{
-				int len = args.size();
+				int64_t len = args.size();
 				arr.resize(len);
 				uint8_t *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = args[i];
 				}
 			}
@@ -1357,10 +1357,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<int32_t> arr;
 			{
-				int32_t len = args.size();
+				int64_t len = args.size();
 				arr.resize(len);
 				int32_t *w = arr.ptrw();
-				for (int32_t i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = int32_t(args[i]);
 				}
 			}
@@ -1387,10 +1387,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<float> arr;
 			{
-				int len = args.size();
+				int64_t len = args.size();
 				arr.resize(len);
 				float *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = args[i];
 				}
 			}
@@ -1402,10 +1402,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<double> arr;
 			{
-				int len = args.size();
+				int64_t len = args.size();
 				arr.resize(len);
 				double *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = args[i];
 				}
 			}
@@ -1448,10 +1448,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<String> arr;
 			{
-				int len = cs.size();
+				int64_t len = cs.size();
 				arr.resize(len);
 				String *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = cs[i];
 				}
 			}
@@ -1463,10 +1463,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<Vector2> arr;
 			{
-				int len = args.size() / 2;
+				int64_t len = args.size() / 2;
 				arr.resize(len);
 				Vector2 *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = Vector2(args[i * 2 + 0], args[i * 2 + 1]);
 				}
 			}
@@ -1478,10 +1478,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<Vector3> arr;
 			{
-				int len = args.size() / 3;
+				int64_t len = args.size() / 3;
 				arr.resize(len);
 				Vector3 *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = Vector3(args[i * 3 + 0], args[i * 3 + 1], args[i * 3 + 2]);
 				}
 			}
@@ -1493,10 +1493,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<Vector4> arr;
 			{
-				int len = args.size() / 4;
+				int64_t len = args.size() / 4;
 				arr.resize(len);
 				Vector4 *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = Vector4(args[i * 4 + 0], args[i * 4 + 1], args[i * 4 + 2], args[i * 4 + 3]);
 				}
 			}
@@ -1508,10 +1508,10 @@ Error VariantParser::parse_value(Token &r_token, Variant &r_value, Stream *p_str
 
 			Vector<Color> arr;
 			{
-				int len = args.size() / 4;
+				int64_t len = args.size() / 4;
 				arr.resize(len);
 				Color *w = arr.ptrw();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					w[i] = Color(args[i * 4 + 0], args[i * 4 + 1], args[i * 4 + 2], args[i * 4 + 3]);
 				}
 			}
@@ -1644,7 +1644,7 @@ Error VariantParser::_parse_tag(Token &r_token, Stream *p_stream, int &r_line, S
 		if (p_stream->is_utf8()) {
 			CharString cs;
 			while (true) {
-				char c = p_stream->get_char();
+				char c = static_cast<char>(p_stream->get_char());
 				if (p_stream->is_eof()) {
 					r_err_str = "Unexpected EOF while parsing simple tag";
 					return ERR_PARSE_ERROR;
@@ -2197,9 +2197,9 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 			p_store_string_func(p_store_string_ud, "PackedByteArray(");
 			Vector<uint8_t> data = p_variant;
 			if (p_compat) {
-				int len = data.size();
+				int64_t len = data.size();
 				const uint8_t *ptr = data.ptr();
-				for (int i = 0; i < len; i++) {
+				for (int64_t i = 0; i < len; i++) {
 					if (i > 0) {
 						p_store_string_func(p_store_string_ud, ", ");
 					}
@@ -2215,10 +2215,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_INT32_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedInt32Array(");
 			Vector<int32_t> data = p_variant;
-			int32_t len = data.size();
+			int64_t len = data.size();
 			const int32_t *ptr = data.ptr();
 
-			for (int32_t i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2247,10 +2247,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_FLOAT32_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedFloat32Array(");
 			Vector<float> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const float *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2262,10 +2262,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_FLOAT64_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedFloat64Array(");
 			Vector<double> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const double *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2277,10 +2277,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_STRING_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedStringArray(");
 			Vector<String> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const String *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2292,10 +2292,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_VECTOR2_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedVector2Array(");
 			Vector<Vector2> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const Vector2 *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2307,10 +2307,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_VECTOR3_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedVector3Array(");
 			Vector<Vector3> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const Vector3 *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2322,10 +2322,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_COLOR_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedColorArray(");
 			Vector<Color> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const Color *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}
@@ -2337,10 +2337,10 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		case Variant::PACKED_VECTOR4_ARRAY: {
 			p_store_string_func(p_store_string_ud, "PackedVector4Array(");
 			Vector<Vector4> data = p_variant;
-			int len = data.size();
+			int64_t len = data.size();
 			const Vector4 *ptr = data.ptr();
 
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				if (i > 0) {
 					p_store_string_func(p_store_string_ud, ", ");
 				}

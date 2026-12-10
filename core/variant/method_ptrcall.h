@@ -114,7 +114,8 @@ struct PtrToArgVectorFromArray {
 	// No EncodeT because direct pointer conversion not possible.
 	_FORCE_INLINE_ static void encode(const Vector<T> &p_vec, void *p_ptr) {
 		Array *arr = reinterpret_cast<Array *>(p_ptr);
-		int len = p_vec.size();
+		ERR_FAIL_COND_MSG(p_vec.size() > INT32_MAX, "Vector is too large to convert to an Array.");
+		int len = static_cast<int>(p_vec.size());
 		arr->resize(len);
 		for (int i = 0; i < len; i++) {
 			(*arr)[i] = p_vec[i];
@@ -368,12 +369,12 @@ struct PtrToArg<Vector<Face3>> {
 	_FORCE_INLINE_ static Vector<Face3> convert(const void *p_ptr) {
 		const Vector<Vector3> *dvs = reinterpret_cast<const Vector<Vector3> *>(p_ptr);
 		Vector<Face3> ret;
-		int len = dvs->size() / 3;
+		int64_t len = dvs->size() / 3;
 		ret.resize(len);
 		{
 			const Vector3 *r = dvs->ptr();
 			Face3 *w = ret.ptrw();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				w[i].vertex[0] = r[i * 3 + 0];
 				w[i].vertex[1] = r[i * 3 + 1];
 				w[i].vertex[2] = r[i * 3 + 2];
@@ -384,12 +385,12 @@ struct PtrToArg<Vector<Face3>> {
 	// No EncodeT because direct pointer conversion not possible.
 	_FORCE_INLINE_ static void encode(const Vector<Face3> &p_vec, void *p_ptr) {
 		Vector<Vector3> *arr = reinterpret_cast<Vector<Vector3> *>(p_ptr);
-		int len = p_vec.size();
+		int64_t len = p_vec.size();
 		arr->resize(len * 3);
 		{
 			const Face3 *r = p_vec.ptr();
 			Vector3 *w = arr->ptrw();
-			for (int i = 0; i < len; i++) {
+			for (int64_t i = 0; i < len; i++) {
 				w[i * 3 + 0] = r[i].vertex[0];
 				w[i * 3 + 1] = r[i].vertex[1];
 				w[i * 3 + 2] = r[i].vertex[2];

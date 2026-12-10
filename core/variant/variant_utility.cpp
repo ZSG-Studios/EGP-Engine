@@ -440,7 +440,7 @@ double VariantUtilityFunctions::snappedf(double p_x, double p_step) {
 }
 
 int64_t VariantUtilityFunctions::snappedi(double p_x, int64_t p_step) {
-	return Math::snapped(p_x, p_step);
+	return static_cast<int64_t>(Math::snapped(p_x, static_cast<double>(p_step)));
 }
 
 Variant VariantUtilityFunctions::lerp(const Variant &p_from, const Variant &p_to, double p_weight, Callable::CallError &r_error) {
@@ -473,34 +473,34 @@ Variant VariantUtilityFunctions::lerp(const Variant &p_from, const Variant &p_to
 	r_error.error = Callable::CallError::CALL_OK;
 	switch (p_from.get_type()) {
 		case Variant::INT: {
-			return lerpf(VariantInternalAccessor<int64_t>::get(&p_from), p_to, p_weight);
+			return lerpf(static_cast<double>(VariantInternalAccessor<int64_t>::get(&p_from)), p_to, p_weight);
 		} break;
 		case Variant::FLOAT: {
 			return lerpf(VariantInternalAccessor<double>::get(&p_from), p_to, p_weight);
 		} break;
 		case Variant::VECTOR2: {
-			return VariantInternalAccessor<Vector2>::get(&p_from).lerp(VariantInternalAccessor<Vector2>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Vector2>::get(&p_from).lerp(VariantInternalAccessor<Vector2>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::VECTOR3: {
-			return VariantInternalAccessor<Vector3>::get(&p_from).lerp(VariantInternalAccessor<Vector3>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Vector3>::get(&p_from).lerp(VariantInternalAccessor<Vector3>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::VECTOR4: {
-			return VariantInternalAccessor<Vector4>::get(&p_from).lerp(VariantInternalAccessor<Vector4>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Vector4>::get(&p_from).lerp(VariantInternalAccessor<Vector4>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::QUATERNION: {
-			return VariantInternalAccessor<Quaternion>::get(&p_from).slerp(VariantInternalAccessor<Quaternion>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Quaternion>::get(&p_from).slerp(VariantInternalAccessor<Quaternion>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::BASIS: {
-			return VariantInternalAccessor<Basis>::get(&p_from).slerp(VariantInternalAccessor<Basis>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Basis>::get(&p_from).slerp(VariantInternalAccessor<Basis>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::TRANSFORM2D: {
-			return VariantInternalAccessor<Transform2D>::get(&p_from).interpolate_with(VariantInternalAccessor<Transform2D>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Transform2D>::get(&p_from).interpolate_with(VariantInternalAccessor<Transform2D>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::TRANSFORM3D: {
-			return VariantInternalAccessor<Transform3D>::get(&p_from).interpolate_with(VariantInternalAccessor<Transform3D>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Transform3D>::get(&p_from).interpolate_with(VariantInternalAccessor<Transform3D>::get(&p_to), static_cast<real_t>(p_weight));
 		} break;
 		case Variant::COLOR: {
-			return VariantInternalAccessor<Color>::get(&p_from).lerp(VariantInternalAccessor<Color>::get(&p_to), p_weight);
+			return VariantInternalAccessor<Color>::get(&p_from).lerp(VariantInternalAccessor<Color>::get(&p_to), static_cast<float>(p_weight));
 		} break;
 		default: {
 			return Variant(); // Already handled.
@@ -1097,7 +1097,8 @@ Variant VariantUtilityFunctions::bytes_to_var(const PackedByteArray &p_arr) {
 	Variant ret;
 	{
 		const uint8_t *r = p_arr.ptr();
-		Error err = decode_variant(ret, r, p_arr.size(), nullptr, false);
+		ERR_FAIL_COND_V_MSG(p_arr.size() > INT32_MAX, Variant(), "PackedByteArray is too large to decode.");
+		Error err = decode_variant(ret, r, static_cast<int>(p_arr.size()), nullptr, false);
 		if (err != OK) {
 			return Variant();
 		}
@@ -1109,7 +1110,8 @@ Variant VariantUtilityFunctions::bytes_to_var_with_objects(const PackedByteArray
 	Variant ret;
 	{
 		const uint8_t *r = p_arr.ptr();
-		Error err = decode_variant(ret, r, p_arr.size(), nullptr, true);
+		ERR_FAIL_COND_V_MSG(p_arr.size() > INT32_MAX, Variant(), "PackedByteArray is too large to decode.");
+		Error err = decode_variant(ret, r, static_cast<int>(p_arr.size()), nullptr, true);
 		if (err != OK) {
 			return Variant();
 		}

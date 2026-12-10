@@ -36,6 +36,43 @@
 #include "core/variant/variant.h"
 #include "core/variant/variant_internal.h"
 
+// Scalar operand type of V's arithmetic operators (void when V has none).
+// Variant stores int as int64_t and float as double; converting the scalar operand to V's
+// component type is the operation (it happened implicitly at the operator call before).
+template <typename V>
+struct VariantOperatorScalar {
+	using Type = void;
+};
+
+#define MAKE_VARIANT_OPERATOR_SCALAR(m_type, m_scalar) \
+	template <> \
+	struct VariantOperatorScalar<m_type> { \
+		using Type = m_scalar; \
+	};
+
+MAKE_VARIANT_OPERATOR_SCALAR(Vector2, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Vector2i, int32_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Vector3, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Vector3i, int32_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Vector4, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Vector4i, int32_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Quaternion, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Transform2D, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Transform3D, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Basis, real_t);
+MAKE_VARIANT_OPERATOR_SCALAR(Color, float);
+
+// Converts the right operand p_value for an operator on a left operand of type V.
+template <typename V, typename S>
+_FORCE_INLINE_ decltype(auto) variant_operator_scalar(const S &p_value) {
+	using Scalar = typename VariantOperatorScalar<V>::Type;
+	if constexpr (!std::is_void_v<Scalar> && std::is_arithmetic_v<S> && !std::is_same_v<S, bool>) {
+		return static_cast<Scalar>(p_value);
+	} else {
+		return static_cast<const S &>(p_value);
+	}
+}
+
 template <typename Evaluator>
 class CommonEvaluate {
 public:
@@ -75,10 +112,10 @@ template <typename R, typename A, typename B>
 class OperatorEvaluatorMul : public CommonEvaluate<OperatorEvaluatorMul<R, A, B>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) * VariantInternalAccessor<B>::get(p_right);
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) * variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) * PtrToArg<B>::convert(p_right), r_ret);
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) * variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
 	}
 	using ReturnType = R;
 };
@@ -123,10 +160,10 @@ template <typename R, typename A, typename B>
 class OperatorEvaluatorDiv : public CommonEvaluate<OperatorEvaluatorDiv<R, A, B>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / VariantInternalAccessor<B>::get(p_right);
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / PtrToArg<B>::convert(p_right), r_ret);
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
 	}
 	using ReturnType = R;
 };
@@ -142,14 +179,14 @@ public:
 			*r_ret = "Division by zero error";
 			return;
 		}
-		*r_ret = a / b;
+		*r_ret = a / variant_operator_scalar<A>(b);
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / VariantInternalAccessor<B>::get(p_right);
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) / variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / PtrToArg<B>::convert(p_right), r_ret);
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) / variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<R>::VARIANT_TYPE; }
 };
@@ -272,14 +309,14 @@ public:
 			*r_ret = "Modulo by zero error";
 			return;
 		}
-		*r_ret = a % b;
+		*r_ret = a % variant_operator_scalar<A>(b);
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) % VariantInternalAccessor<B>::get(p_right);
+		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) % variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) % PtrToArg<B>::convert(p_right), r_ret);
+		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) % variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<R>::VARIANT_TYPE; }
 };
@@ -1187,14 +1224,24 @@ public:
 
 template <typename A, typename B>
 class OperatorEvaluatorInArrayFind : public CommonEvaluate<OperatorEvaluatorInArrayFind<A, B>> {
+	using Element = std::remove_cv_t<std::remove_reference_t<decltype(std::declval<const B &>()[0])>>;
+	// Packed arrays store narrower elements than Variant's int64_t/double; converting the searched value is the operation.
+	static _FORCE_INLINE_ decltype(auto) element(const A &p_value) {
+		if constexpr (std::is_arithmetic_v<Element> && std::is_arithmetic_v<A>) {
+			return static_cast<Element>(p_value);
+		} else {
+			return static_cast<const A &>(p_value);
+		}
+	}
+
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		const A &a = VariantInternalAccessor<A>::get(p_left);
 		const B &b = VariantInternalAccessor<B>::get(p_right);
-		VariantInternalAccessor<bool>::get(r_ret) = b.find(a) != -1;
+		VariantInternalAccessor<bool>::get(r_ret) = b.find(element(a)) != -1;
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<bool>::encode(PtrToArg<B>::convert(p_right).find(PtrToArg<A>::convert(p_left)) != -1, r_ret);
+		PtrToArg<bool>::encode(PtrToArg<B>::convert(p_right).find(element(PtrToArg<A>::convert(p_left))) != -1, r_ret);
 	}
 	using ReturnType = bool;
 };

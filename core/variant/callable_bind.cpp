@@ -94,19 +94,19 @@ const Callable *CallableCustomBind::get_base_comparator() const {
 int CallableCustomBind::get_argument_count(bool &r_is_valid) const {
 	int ret = callable.get_argument_count(&r_is_valid);
 	if (r_is_valid) {
-		return ret - binds.size();
+		return ret - static_cast<int>(binds.size());
 	}
 	return 0;
 }
 
 int CallableCustomBind::get_bound_arguments_count() const {
-	return callable.get_bound_arguments_count() + MAX(0, binds.size() - callable.get_unbound_arguments_count());
+	return callable.get_bound_arguments_count() + MAX(0, static_cast<int>(binds.size()) - callable.get_unbound_arguments_count());
 }
 
 void CallableCustomBind::get_bound_arguments(Vector<Variant> &r_arguments) const {
 	Vector<Variant> sub_bound_args;
 	callable.get_bound_arguments_ref(sub_bound_args);
-	int sub_bound_count = sub_bound_args.size();
+	int64_t sub_bound_count = sub_bound_args.size();
 
 	int sub_unbound_count = callable.get_unbound_arguments_count();
 
@@ -115,8 +115,8 @@ void CallableCustomBind::get_bound_arguments(Vector<Variant> &r_arguments) const
 		return;
 	}
 
-	int added_count = MAX(0, binds.size() - sub_unbound_count);
-	int new_count = sub_bound_count + added_count;
+	int added_count = MAX(0, static_cast<int>(binds.size()) - sub_unbound_count);
+	int64_t new_count = sub_bound_count + added_count;
 
 	if (added_count <= 0) {
 		// All added arguments are consumed by `sub_unbound_count`.
@@ -135,7 +135,7 @@ void CallableCustomBind::get_bound_arguments(Vector<Variant> &r_arguments) const
 }
 
 int CallableCustomBind::get_unbound_arguments_count() const {
-	return MAX(0, callable.get_unbound_arguments_count() - binds.size());
+	return MAX(0, callable.get_unbound_arguments_count() - static_cast<int>(binds.size()));
 }
 
 void CallableCustomBind::call(const Variant **p_arguments, int p_argcount, Variant &r_return_value, Callable::CallError &r_call_error) const {
@@ -147,7 +147,7 @@ void CallableCustomBind::call(const Variant **p_arguments, int p_argcount, Varia
 		args[i + p_argcount] = (const Variant *)&binds[i];
 	}
 
-	callable.callp(args, p_argcount + binds.size(), r_return_value, r_call_error);
+	callable.callp(args, p_argcount + static_cast<int>(binds.size()), r_return_value, r_call_error);
 }
 
 CallableCustomBind::CallableCustomBind(const Callable &p_callable, const Vector<Variant> &p_binds) {

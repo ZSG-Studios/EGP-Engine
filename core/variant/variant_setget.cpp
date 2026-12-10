@@ -459,7 +459,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				*r_oob = true; \
 				return; \
 			} \
-			(VariantInternalAccessor<m_base_type>::get(r_base)).write[p_index] = VariantInternalAccessor<m_elem_type>::get(p_value); \
+			(VariantInternalAccessor<m_base_type>::get(r_base)).write[p_index] = static_cast<m_assign_type>(VariantInternalAccessor<m_elem_type>::get(p_value)); \
 			*r_oob = false; \
 		} \
 		static void ptr_set(void *r_base, int64_t p_index, const void *member) { \
@@ -468,7 +468,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 			if (p_index < 0) \
 				p_index += v.size(); \
 			OOB_TEST(p_index, v.size()); \
-			v.write[p_index] = PtrToArg<m_elem_type>::convert(member); \
+			v.write[p_index] = static_cast<m_assign_type>(PtrToArg<m_elem_type>::convert(member)); \
 		} \
 		static Variant::Type get_index_type() { \
 			return GetTypeInfo<m_elem_type>::VARIANT_TYPE; \
@@ -489,14 +489,14 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				return; \
 			} \
 			VariantTypeAdjust<m_elem_type>::adjust(r_value); \
-			VariantInternalAccessor<m_elem_type>::get(r_value) = (VariantInternalAccessor<m_base_type>::get(p_base))[p_index]; \
+			VariantInternalAccessor<m_elem_type>::get(r_value) = (VariantInternalAccessor<m_base_type>::get(p_base))[static_cast<int>(p_index)]; \
 			*r_oob = false; \
 		} \
 		static void ptr_get(const void *p_base, int64_t p_index, void *member) { \
 			/* avoid ptrconvert for performance*/ \
 			const m_base_type &v = *reinterpret_cast<const m_base_type *>(p_base); \
 			OOB_TEST(p_index, m_max); \
-			PtrToArg<m_elem_type>::encode(v[p_index], member); \
+			PtrToArg<m_elem_type>::encode(v[static_cast<int>(p_index)], member); \
 		} \
 		static void set(Variant *r_base, int64_t p_index, const Variant *p_value, bool *r_valid, bool *r_oob) { \
 			if (p_index < 0 || p_index >= m_max) { \
@@ -514,7 +514,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				*r_valid = false; \
 				return; \
 			} \
-			(VariantInternalAccessor<m_base_type>::get(r_base))[p_index] = num; \
+			(VariantInternalAccessor<m_base_type>::get(r_base))[static_cast<int>(p_index)] = num; \
 			*r_oob = false; \
 			*r_valid = true; \
 		} \
@@ -523,14 +523,14 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				*r_oob = true; \
 				return; \
 			} \
-			(VariantInternalAccessor<m_base_type>::get(r_base))[p_index] = VariantInternalAccessor<m_elem_type>::get(p_value); \
+			(VariantInternalAccessor<m_base_type>::get(r_base))[static_cast<int>(p_index)] = static_cast<m_assign_type>(VariantInternalAccessor<m_elem_type>::get(p_value)); \
 			*r_oob = false; \
 		} \
 		static void ptr_set(void *r_base, int64_t p_index, const void *member) { \
 			/* avoid ptrconvert for performance*/ \
 			m_base_type &v = *reinterpret_cast<m_base_type *>(r_base); \
 			OOB_TEST(p_index, m_max); \
-			v[p_index] = PtrToArg<m_elem_type>::convert(member); \
+			v[static_cast<int>(p_index)] = static_cast<m_assign_type>(PtrToArg<m_elem_type>::convert(member)); \
 		} \
 		static Variant::Type get_index_type() { \
 			return GetTypeInfo<m_elem_type>::VARIANT_TYPE; \
@@ -607,14 +607,14 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				return; \
 			} \
 			VariantTypeAdjust<m_elem_type>::adjust(r_value); \
-			VariantInternalAccessor<m_elem_type>::get(r_value) = VariantInternalAccessor<m_base_type>::get(p_base).m_get(p_index); \
+			VariantInternalAccessor<m_elem_type>::get(r_value) = VariantInternalAccessor<m_base_type>::get(p_base).m_get(static_cast<int>(p_index)); \
 			*r_oob = false; \
 		} \
 		static void ptr_get(const void *p_base, int64_t p_index, void *member) { \
 			/* avoid ptrconvert for performance*/ \
 			const m_base_type &v = *reinterpret_cast<const m_base_type *>(p_base); \
 			OOB_TEST(p_index, m_max); \
-			PtrToArg<m_elem_type>::encode(v.m_get(p_index), member); \
+			PtrToArg<m_elem_type>::encode(v.m_get(static_cast<int>(p_index)), member); \
 		} \
 		static void set(Variant *r_base, int64_t p_index, const Variant *p_value, bool *r_valid, bool *r_oob) { \
 			if (p_value->get_type() != GetTypeInfo<m_elem_type>::VARIANT_TYPE) { \
@@ -626,7 +626,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				*r_valid = false; \
 				return; \
 			} \
-			VariantInternalAccessor<m_base_type>::get(r_base).m_set(p_index, VariantInternalAccessor<m_elem_type>::get(p_value)); \
+			VariantInternalAccessor<m_base_type>::get(r_base).m_set(static_cast<int>(p_index), VariantInternalAccessor<m_elem_type>::get(p_value)); \
 			*r_oob = false; \
 			*r_valid = true; \
 		} \
@@ -635,14 +635,14 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 				*r_oob = true; \
 				return; \
 			} \
-			VariantInternalAccessor<m_base_type>::get(r_base).m_set(p_index, VariantInternalAccessor<m_elem_type>::get(p_value)); \
+			VariantInternalAccessor<m_base_type>::get(r_base).m_set(static_cast<int>(p_index), VariantInternalAccessor<m_elem_type>::get(p_value)); \
 			*r_oob = false; \
 		} \
 		static void ptr_set(void *r_base, int64_t p_index, const void *member) { \
 			/* avoid ptrconvert for performance*/ \
 			m_base_type &v = *reinterpret_cast<m_base_type *>(r_base); \
 			OOB_TEST(p_index, m_max); \
-			v.m_set(p_index, PtrToArg<m_elem_type>::convert(member)); \
+			v.m_set(static_cast<int>(p_index), PtrToArg<m_elem_type>::convert(member)); \
 		} \
 		static Variant::Type get_index_type() { \
 			return GetTypeInfo<m_elem_type>::VARIANT_TYPE; \
@@ -665,7 +665,7 @@ struct VariantIndexedSetGet_Array {
 			*r_oob = true;
 			return;
 		}
-		*r_value = (VariantInternalAccessor<Array>::get(p_base))[p_index];
+		*r_value = (VariantInternalAccessor<Array>::get(p_base))[static_cast<int>(p_index)];
 		*r_oob = false;
 	}
 	static void ptr_get(const void *p_base, int64_t p_index, void *p_member) {
@@ -675,7 +675,7 @@ struct VariantIndexedSetGet_Array {
 			p_index += v.size();
 		}
 		OOB_TEST(p_index, v.size());
-		PtrToArg<Variant>::encode(v[p_index], p_member);
+		PtrToArg<Variant>::encode(v[static_cast<int>(p_index)], p_member);
 	}
 	static void set(Variant *r_base, int64_t p_index, const Variant *p_value, bool *r_valid, bool *r_oob) {
 		if (VariantInternalAccessor<Array>::get(r_base).is_read_only()) {
@@ -692,7 +692,7 @@ struct VariantIndexedSetGet_Array {
 			*r_valid = false;
 			return;
 		}
-		VariantInternalAccessor<Array>::get(r_base).set(p_index, *p_value);
+		VariantInternalAccessor<Array>::get(r_base).set(static_cast<int>(p_index), *p_value);
 		*r_oob = false;
 		*r_valid = true;
 	}
@@ -709,7 +709,7 @@ struct VariantIndexedSetGet_Array {
 			*r_oob = true;
 			return;
 		}
-		VariantInternalAccessor<Array>::get(r_base).set(p_index, *p_value);
+		VariantInternalAccessor<Array>::get(r_base).set(static_cast<int>(p_index), *p_value);
 		*r_oob = false;
 	}
 	static void ptr_set(void *r_base, int64_t p_index, const void *p_member) {
@@ -719,7 +719,7 @@ struct VariantIndexedSetGet_Array {
 			p_index += v.size();
 		}
 		OOB_TEST(p_index, v.size());
-		v.set(p_index, PtrToArg<Variant>::convert(p_member));
+		v.set(static_cast<int>(p_index), PtrToArg<Variant>::convert(p_member));
 	}
 	static Variant::Type get_index_type() { return Variant::NIL; }
 	static uint32_t get_index_usage() { return PROPERTY_USAGE_NIL_IS_VARIANT; }
@@ -770,7 +770,7 @@ struct VariantIndexedSetGet_String {
 			*r_oob = true;
 			return;
 		}
-		*r_value = String::chr((VariantInternalAccessor<String>::get(p_base))[p_index]);
+		*r_value = String::chr((VariantInternalAccessor<String>::get(p_base))[static_cast<int>(p_index)]);
 		*r_oob = false;
 	}
 	static void ptr_get(const void *p_base, int64_t p_index, void *p_member) {
@@ -780,7 +780,7 @@ struct VariantIndexedSetGet_String {
 			p_index += v.length();
 		}
 		OOB_TEST(p_index, v.length());
-		PtrToArg<String>::encode(String::chr(v[p_index]), p_member);
+		PtrToArg<String>::encode(String::chr(v[static_cast<int>(p_index)]), p_member);
 	}
 	static void set(Variant *r_base, int64_t p_index, const Variant *p_value, bool *r_valid, bool *r_oob) {
 		if (p_value->get_type() != Variant::STRING) {
@@ -800,9 +800,9 @@ struct VariantIndexedSetGet_String {
 		String *b = &VariantInternalAccessor<String>::get(r_base);
 		const String *v = VariantInternal::get_string(p_value);
 		if (v->length() == 0) {
-			b->remove_at(p_index);
+			b->remove_at(static_cast<int>(p_index));
 		} else {
-			b->set(p_index, v->get(0));
+			b->set(static_cast<int>(p_index), v->get(0));
 		}
 		*r_oob = false;
 		*r_valid = true;
@@ -819,9 +819,9 @@ struct VariantIndexedSetGet_String {
 		String *b = &VariantInternalAccessor<String>::get(r_base);
 		const String *v = VariantInternal::get_string(p_value);
 		if (v->length() == 0) {
-			b->remove_at(p_index);
+			b->remove_at(static_cast<int>(p_index));
 		} else {
-			b->set(p_index, v->get(0));
+			b->set(static_cast<int>(p_index), v->get(0));
 		}
 		*r_oob = false;
 	}
@@ -834,9 +834,9 @@ struct VariantIndexedSetGet_String {
 		OOB_TEST(p_index, v.length());
 		const String &m = *reinterpret_cast<const String *>(p_member);
 		if (unlikely(m.length() == 0)) {
-			v.remove_at(p_index);
+			v.remove_at(static_cast<int>(p_index));
 		} else {
-			v.set(p_index, m.unicode_at(0));
+			v.set(static_cast<int>(p_index), m.unicode_at(0));
 		}
 	}
 	static Variant::Type get_index_type() { return Variant::STRING; }
@@ -1218,7 +1218,7 @@ void Variant::set(const Variant &p_index, const Variant &p_value, bool *r_valid,
 			}
 		} else if (p_index.get_type() == FLOAT) { // less efficient version of indexed
 			bool obb;
-			set_indexed(VariantInternalAccessor<double>::get(&p_index), p_value, valid, obb);
+			set_indexed(static_cast<int64_t>(VariantInternalAccessor<double>::get(&p_index)), p_value, valid, obb);
 			if (obb) {
 				valid = false;
 				if (r_err_code) {
@@ -1269,7 +1269,7 @@ Variant Variant::get(const Variant &p_index, bool *r_valid, VariantGetError *r_e
 			}
 		} else if (p_index.get_type() == FLOAT) { // less efficient version of indexed
 			bool obb;
-			ret = get_indexed(VariantInternalAccessor<double>::get(&p_index), valid, obb);
+			ret = get_indexed(static_cast<int64_t>(VariantInternalAccessor<double>::get(&p_index)), valid, obb);
 			if (obb) {
 				valid = false;
 				if (r_err_code) {

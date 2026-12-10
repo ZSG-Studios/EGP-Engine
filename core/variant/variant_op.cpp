@@ -51,10 +51,10 @@ template <>
 class OperatorEvaluatorMul<Vector2, Vector2i, double> : public CommonEvaluate<OperatorEvaluatorMul<Vector2, Vector2i, double>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(VariantInternalAccessor<Vector2i>::get(p_left).x, VariantInternalAccessor<Vector2i>::get(p_left).y) * VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_left).y)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector2>::encode(Vector2(PtrToArg<Vector2i>::convert(p_left).x, PtrToArg<Vector2i>::convert(p_left).y) * PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector2>::encode(Vector2(static_cast<real_t>(PtrToArg<Vector2i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector2i>::convert(p_left).y)) * static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 	using ReturnType = Vector2;
 };
@@ -63,10 +63,10 @@ template <>
 class OperatorEvaluatorMul<Vector2, double, Vector2i> : public CommonEvaluate<OperatorEvaluatorMul<Vector2, double, Vector2i>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(VariantInternalAccessor<Vector2i>::get(p_right).x, VariantInternalAccessor<Vector2i>::get(p_right).y) * VariantInternalAccessor<double>::get(p_left);
+		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_right).x), static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_right).y)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_left));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector2>::encode(Vector2(PtrToArg<Vector2i>::convert(p_right).x, PtrToArg<Vector2i>::convert(p_right).y) * PtrToArg<double>::convert(p_left), r_ret);
+		PtrToArg<Vector2>::encode(Vector2(static_cast<real_t>(PtrToArg<Vector2i>::convert(p_right).x), static_cast<real_t>(PtrToArg<Vector2i>::convert(p_right).y)) * static_cast<real_t>(PtrToArg<double>::convert(p_left)), r_ret);
 	}
 	using ReturnType = Vector2;
 };
@@ -82,14 +82,14 @@ public:
 			*r_ret = "Division by zero error";
 			return;
 		}
-		*r_ret = Vector2(a.x, a.y) / b;
+		*r_ret = Vector2(static_cast<real_t>(a.x), static_cast<real_t>(a.y)) / static_cast<real_t>(b);
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(VariantInternalAccessor<Vector2i>::get(p_left).x, VariantInternalAccessor<Vector2i>::get(p_left).y) / VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector2>::get(r_ret) = Vector2(static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector2i>::get(p_left).y)) / static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector2>::encode(Vector2(PtrToArg<Vector2i>::convert(p_left).x, PtrToArg<Vector2i>::convert(p_left).y) / PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector2>::encode(Vector2(static_cast<real_t>(PtrToArg<Vector2i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector2i>::convert(p_left).y)) / static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<Vector2>::VARIANT_TYPE; }
 };
@@ -98,10 +98,10 @@ template <>
 class OperatorEvaluatorMul<Vector3, Vector3i, double> : public CommonEvaluate<OperatorEvaluatorMul<Vector3, Vector3i, double>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(VariantInternalAccessor<Vector3i>::get(p_left).x, VariantInternalAccessor<Vector3i>::get(p_left).y, VariantInternalAccessor<Vector3i>::get(p_left).z) * VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).y), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).z)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector3>::encode(Vector3(PtrToArg<Vector3i>::convert(p_left).x, PtrToArg<Vector3i>::convert(p_left).y, PtrToArg<Vector3i>::convert(p_left).z) * PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector3>::encode(Vector3(static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).y), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).z)) * static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 	using ReturnType = Vector3;
 };
@@ -110,10 +110,10 @@ template <>
 class OperatorEvaluatorMul<Vector3, double, Vector3i> : public CommonEvaluate<OperatorEvaluatorMul<Vector3, double, Vector3i>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(VariantInternalAccessor<Vector3i>::get(p_right).x, VariantInternalAccessor<Vector3i>::get(p_right).y, VariantInternalAccessor<Vector3i>::get(p_right).z) * VariantInternalAccessor<double>::get(p_left);
+		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_right).x), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_right).y), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_right).z)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_left));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector3>::encode(Vector3(PtrToArg<Vector3i>::convert(p_right).x, PtrToArg<Vector3i>::convert(p_right).y, PtrToArg<Vector3i>::convert(p_right).z) * PtrToArg<double>::convert(p_left), r_ret);
+		PtrToArg<Vector3>::encode(Vector3(static_cast<real_t>(PtrToArg<Vector3i>::convert(p_right).x), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_right).y), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_right).z)) * static_cast<real_t>(PtrToArg<double>::convert(p_left)), r_ret);
 	}
 	using ReturnType = Vector3;
 };
@@ -129,14 +129,14 @@ public:
 			*r_ret = "Division by zero error";
 			return;
 		}
-		*r_ret = Vector3(a.x, a.y, a.z) / b;
+		*r_ret = Vector3(static_cast<real_t>(a.x), static_cast<real_t>(a.y), static_cast<real_t>(a.z)) / static_cast<real_t>(b);
 		r_valid = true;
 	}
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(VariantInternalAccessor<Vector3i>::get(p_left).x, VariantInternalAccessor<Vector3i>::get(p_left).y, VariantInternalAccessor<Vector3i>::get(p_left).z) / VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector3>::get(r_ret) = Vector3(static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).y), static_cast<real_t>(VariantInternalAccessor<Vector3i>::get(p_left).z)) / static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector3>::encode(Vector3(PtrToArg<Vector3i>::convert(p_left).x, PtrToArg<Vector3i>::convert(p_left).y, PtrToArg<Vector3i>::convert(p_left).z) / PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector3>::encode(Vector3(static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).y), static_cast<real_t>(PtrToArg<Vector3i>::convert(p_left).z)) / static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 	static Variant::Type get_return_type() { return GetTypeInfo<Vector3>::VARIANT_TYPE; }
 };
@@ -147,10 +147,10 @@ template <>
 class OperatorEvaluatorMul<Vector4, Vector4i, double> : public CommonEvaluate<OperatorEvaluatorMul<Vector4, Vector4i, double>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(VariantInternalAccessor<Vector4i>::get(p_left).x, VariantInternalAccessor<Vector4i>::get(p_left).y, VariantInternalAccessor<Vector4i>::get(p_left).z, VariantInternalAccessor<Vector4i>::get(p_left).w) * VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).y), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).z), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).w)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector4>::encode(Vector4(PtrToArg<Vector4i>::convert(p_left).x, PtrToArg<Vector4i>::convert(p_left).y, PtrToArg<Vector4i>::convert(p_left).z, PtrToArg<Vector4i>::convert(p_left).w) * PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector4>::encode(Vector4(static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).y), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).z), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).w)) * static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 	using ReturnType = Vector4;
 };
@@ -159,10 +159,10 @@ template <>
 class OperatorEvaluatorMul<Vector4, double, Vector4i> : public CommonEvaluate<OperatorEvaluatorMul<Vector4, double, Vector4i>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(VariantInternalAccessor<Vector4i>::get(p_right).x, VariantInternalAccessor<Vector4i>::get(p_right).y, VariantInternalAccessor<Vector4i>::get(p_right).z, VariantInternalAccessor<Vector4i>::get(p_right).w) * VariantInternalAccessor<double>::get(p_left);
+		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_right).x), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_right).y), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_right).z), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_right).w)) * static_cast<real_t>(VariantInternalAccessor<double>::get(p_left));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector4>::encode(Vector4(PtrToArg<Vector4i>::convert(p_right).x, PtrToArg<Vector4i>::convert(p_right).y, PtrToArg<Vector4i>::convert(p_right).z, PtrToArg<Vector4i>::convert(p_right).w) * PtrToArg<double>::convert(p_left), r_ret);
+		PtrToArg<Vector4>::encode(Vector4(static_cast<real_t>(PtrToArg<Vector4i>::convert(p_right).x), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_right).y), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_right).z), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_right).w)) * static_cast<real_t>(PtrToArg<double>::convert(p_left)), r_ret);
 	}
 	using ReturnType = Vector4;
 };
@@ -178,16 +178,16 @@ public:
 			*r_ret = "Division by zero error";
 			return;
 		}
-		*r_ret = Vector4(a.x, a.y, a.z, a.w) / b;
+		*r_ret = Vector4(static_cast<real_t>(a.x), static_cast<real_t>(a.y), static_cast<real_t>(a.z), static_cast<real_t>(a.w)) / static_cast<real_t>(b);
 		r_valid = true;
 	}
 
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(VariantInternalAccessor<Vector4i>::get(p_left).x, VariantInternalAccessor<Vector4i>::get(p_left).y, VariantInternalAccessor<Vector4i>::get(p_left).z, VariantInternalAccessor<Vector4i>::get(p_left).w) / VariantInternalAccessor<double>::get(p_right);
+		VariantInternalAccessor<Vector4>::get(r_ret) = Vector4(static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).x), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).y), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).z), static_cast<real_t>(VariantInternalAccessor<Vector4i>::get(p_left).w)) / static_cast<real_t>(VariantInternalAccessor<double>::get(p_right));
 	}
 
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<Vector4>::encode(Vector4(PtrToArg<Vector4i>::convert(p_left).x, PtrToArg<Vector4i>::convert(p_left).y, PtrToArg<Vector4i>::convert(p_left).z, PtrToArg<Vector4i>::convert(p_left).w) / PtrToArg<double>::convert(p_right), r_ret);
+		PtrToArg<Vector4>::encode(Vector4(static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).x), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).y), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).z), static_cast<real_t>(PtrToArg<Vector4i>::convert(p_left).w)) / static_cast<real_t>(PtrToArg<double>::convert(p_right)), r_ret);
 	}
 
 	static Variant::Type get_return_type() { return GetTypeInfo<Vector4>::VARIANT_TYPE; }

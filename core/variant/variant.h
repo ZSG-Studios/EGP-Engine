@@ -350,7 +350,7 @@ private:
 			case FLOAT:
 				return T(_data._float);
 			case STRING:
-				return reinterpret_cast<const String *>(_data._mem)->to_int();
+				return static_cast<T>(reinterpret_cast<const String *>(_data._mem)->to_int());
 			default: {
 				return 0;
 			}
@@ -363,13 +363,13 @@ private:
 			case NIL:
 				return 0;
 			case BOOL:
-				return _data._bool ? 1 : 0;
+				return static_cast<T>(_data._bool ? 1 : 0);
 			case INT:
 				return T(_data._int);
 			case FLOAT:
 				return T(_data._float);
 			case STRING:
-				return reinterpret_cast<const String *>(_data._mem)->to_float();
+				return static_cast<T>(reinterpret_cast<const String *>(_data._mem)->to_float());
 			default: {
 				return 0;
 			}

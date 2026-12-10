@@ -689,7 +689,8 @@ struct VariantInternalAccessor<Vector<Variant>> {
 		return ret;
 	}
 	static _FORCE_INLINE_ void set(Variant *r_variant, const Vector<Variant> &p_value) {
-		int s = p_value.size();
+		ERR_FAIL_COND_MSG(p_value.size() > INT32_MAX, "Vector is too large to convert to an Array.");
+		int s = static_cast<int>(p_value.size());
 		VariantInternal::get_array(r_variant)->resize(s);
 		for (int i = 0; i < s; i++) {
 			VariantInternal::get_array(r_variant)->set(i, p_value[i]);
