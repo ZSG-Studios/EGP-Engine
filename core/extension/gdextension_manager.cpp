@@ -326,12 +326,63 @@ void GDExtensionManager::_reload_all_scripts() {
 }
 #endif // TOOLS_ENABLED
 
+#ifdef TOOLS_ENABLED
+// Finds the .gdextension files of the project the way the editor's file system scan does: hidden
+// folders (".godot" among them) and folders holding a ".gdignore" file are skipped.
+static void _find_project_extensions(const String &p_dir, Vector<String> &r_found) {
+	Ref<DirAccess> da = DirAccess::open(p_dir);
+	if (da.is_null() || da->file_exists(".gdignore")) {
+		return;
+	}
+	Vector<String> subdirs;
+	da->list_dir_begin();
+	for (String name = da->get_next(); !name.is_empty(); name = da->get_next()) {
+		if (name.begins_with(".")) {
+			continue;
+		}
+		if (da->current_is_dir()) {
+			subdirs.push_back(p_dir.path_join(name));
+		} else if (name.get_extension() == "gdextension") {
+			r_found.push_back(p_dir.path_join(name));
+		}
+	}
+	da->list_dir_end();
+	for (const String &subdir : subdirs) {
+		_find_project_extensions(subdir, r_found);
+	}
+}
+#endif
+
 void GDExtensionManager::load_extensions() {
 	if (Engine::get_singleton()->is_recovery_mode_hint()) {
 		return;
 	}
 
-	Ref<FileAccess> f = FileAccess::open(GDExtension::get_extension_list_config_file(), FileAccess::READ);
+	const String extension_list_config_file = GDExtension::get_extension_list_config_file();
+#ifdef TOOLS_ENABLED
+	// The editor writes the extension list when it scans the project, which is after the servers
+	// have started. On the first start of a project there is no list yet, so an extension that
+	// registers a server (a physics server, for example) would miss it. Find the extensions now,
+	// write the list the scan would write, and load it below.
+	if (Engine::get_singleton()->is_editor_hint() && !Engine::get_singleton()->is_project_manager_hint() && !FileAccess::exists(extension_list_config_file)) {
+		Vector<String> found;
+		_find_project_extensions("res://", found);
+		found.sort();
+		if (!found.is_empty()) {
+			Error dir_error = DirAccess::make_dir_recursive_absolute(extension_list_config_file.get_base_dir());
+			Ref<FileAccess> list = dir_error == OK ? FileAccess::open(extension_list_config_file, FileAccess::WRITE) : Ref<FileAccess>();
+			if (list.is_valid()) {
+				for (const String &path : found) {
+					list->store_line(path);
+				}
+			} else {
+				ERR_PRINT(vformat("Cannot write the extension list '%s'; the extensions load after the project scan.", extension_list_config_file));
+			}
+		}
+	}
+#endif
+
+	Ref<FileAccess> f = FileAccess::open(extension_list_config_file, FileAccess::READ);
 	while (f.is_valid() && !f->eof_reached()) {
 		String s = f->get_line().strip_edges();
 		if (!s.is_empty()) {
