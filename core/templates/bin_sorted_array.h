@@ -39,7 +39,7 @@ class _WARN_UNUSED_ BinSortedArray {
 	LocalVector<uint64_t> bin_limits;
 
 	// Implement if elements need to keep track of their own index in the array.
-	_FORCE_INLINE_ virtual void _update_idx(T &r_element, uint64_t p_idx) {}
+	_FORCE_INLINE_ virtual void _update_idx([[maybe_unused]] T &r_element, [[maybe_unused]] uint64_t p_idx) {}
 
 	_FORCE_INLINE_ void _swap(uint64_t p_a, uint64_t p_b) {
 		SWAP(array[p_a], array[p_b]);
