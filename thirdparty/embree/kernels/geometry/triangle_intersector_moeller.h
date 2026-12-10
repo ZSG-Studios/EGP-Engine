@@ -63,7 +63,7 @@ namespace embree
     {
       __forceinline MoellerTrumboreIntersector1() {}
 
-      __forceinline MoellerTrumboreIntersector1(const Ray& ray, const void* ptr) {}
+      __forceinline MoellerTrumboreIntersector1([[maybe_unused]] const Ray& ray, [[maybe_unused]] const void* ptr) {}
 
       template<typename UVMapper>
       __forceinline bool intersect(const vbool<M>& valid0,
@@ -247,7 +247,7 @@ namespace embree
     struct MoellerTrumboreIntersectorK
     {
       __forceinline MoellerTrumboreIntersectorK() {}
-      __forceinline MoellerTrumboreIntersectorK(const vbool<K>& valid, const RayK<K>& ray) {}
+      __forceinline MoellerTrumboreIntersectorK([[maybe_unused]] const vbool<K>& valid, [[maybe_unused]] const RayK<K>& ray) {}
       
       /*! Intersects K rays with one of M triangles. */
       template<typename UVMapper>

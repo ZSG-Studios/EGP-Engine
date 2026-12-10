@@ -16,7 +16,7 @@ namespace embree
       typedef InstancePrimitive Primitive;
 
       struct Precalculations {
-        __forceinline Precalculations (const Ray& ray, const void *ptr) {}
+        __forceinline Precalculations ([[maybe_unused]] const Ray& ray, [[maybe_unused]] const void *ptr) {}
       };
       
       static void intersect(const Precalculations& pre, RayHit& ray, RayQueryContext* context, const Primitive& prim);
@@ -29,7 +29,7 @@ namespace embree
       typedef InstancePrimitive Primitive;
 
       struct Precalculations {
-        __forceinline Precalculations (const Ray& ray, const void *ptr) {}
+        __forceinline Precalculations ([[maybe_unused]] const Ray& ray, [[maybe_unused]] const void *ptr) {}
       };
       
       static void intersect(const Precalculations& pre, RayHit& ray, RayQueryContext* context, const Primitive& prim);

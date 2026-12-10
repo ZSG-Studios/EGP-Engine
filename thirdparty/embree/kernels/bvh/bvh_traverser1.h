@@ -59,7 +59,7 @@ namespace embree
                                                    size_t mask,
                                                    const vfloat4& tNear,
                                                    StackItemT<NodeRef>*& stackPtr,
-                                                   StackItemT<NodeRef>* stackEnd)
+                                                   [[maybe_unused]] StackItemT<NodeRef>* stackEnd)
       {
         assert(mask != 0);
         const BaseNode* node = cur.baseNode();
@@ -142,9 +142,9 @@ namespace embree
       /* Traverses a node with at least one hit child. Optimized for finding any hit (occlusion). */
       static __forceinline void traverseAnyHit(NodeRef& cur,
                                                size_t mask,
-                                               const vfloat4& tNear,
+                                               [[maybe_unused]] const vfloat4& tNear,
                                                NodeRef*& stackPtr,
-                                               NodeRef* stackEnd)
+                                               [[maybe_unused]] NodeRef* stackEnd)
       {
         const BaseNode* node = cur.baseNode();
 

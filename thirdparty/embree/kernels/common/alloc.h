@@ -255,7 +255,7 @@ namespace embree
 
     struct CachedAllocator
     {
-      __forceinline CachedAllocator(void* ptr)
+      __forceinline CachedAllocator([[maybe_unused]] void* ptr)
         : alloc(nullptr), talloc0(nullptr), talloc1(nullptr) 
       {
         assert(ptr == nullptr);
@@ -559,7 +559,7 @@ namespace embree
     }
 
     /* special allocation only used from morton builder only a single time for each build */
-    void* specialAlloc(size_t bytes)
+    void* specialAlloc([[maybe_unused]] size_t bytes)
     {
       assert(freeBlocks.load() != nullptr && freeBlocks.load()->getBlockAllocatedBytes() >= bytes);
       return freeBlocks.load()->ptr();

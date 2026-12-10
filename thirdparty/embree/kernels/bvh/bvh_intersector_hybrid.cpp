@@ -36,7 +36,7 @@ namespace embree
   {
     template<int N, int K, int types, bool robust, typename PrimitiveIntersectorK, bool single>
     void BVHNIntersectorKHybrid<N, K, types, robust, PrimitiveIntersectorK, single>::intersect1(Accel::Intersectors* This,
-                                                                                                const BVH* bvh,
+                                                                                                const BVH*,
                                                                                                 NodeRef root,
                                                                                                 size_t k,
                                                                                                 Precalculations& pre,
@@ -534,7 +534,7 @@ namespace embree
 
     template<int N, int K, int types, bool robust, typename PrimitiveIntersectorK, bool single>
     bool BVHNIntersectorKHybrid<N, K, types, robust, PrimitiveIntersectorK, single>::occluded1(Accel::Intersectors* This,
-                                                                                               const BVH* bvh,
+                                                                                               const BVH*,
                                                                                                NodeRef root,
                                                                                                size_t k,
                                                                                                Precalculations& pre,
