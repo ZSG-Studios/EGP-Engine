@@ -420,7 +420,7 @@ void ColorPickerShapeRectangle::_hue_slider_input(const Ref<InputEvent> &p_event
 	if (!can_handle(p_event, event_position)) {
 		return;
 	}
-	color_picker->h = CLAMP(event_position.y / hue_slider->get_size().y, 0.0f, 1.0f);
+	color_picker->h = static_cast<float>(CLAMP(event_position.y / hue_slider->get_size().y, 0.0, 1.0));
 	apply_color();
 }
 
