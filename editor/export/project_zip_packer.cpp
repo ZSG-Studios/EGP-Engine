@@ -89,7 +89,6 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 	}
 	Vector<uint8_t> data;
 	uint64_t len = f->get_length();
-	ERR_FAIL_COND_MSG(len > UINT32_MAX, "File is too large to store in a ZIP archive: " + p_path);
 	data.resize(len);
 	f->get_buffer(data.ptrw(), len);
 
@@ -123,7 +122,8 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 	zipfi.internal_fa = 0;
 
 	String path = p_path.trim_prefix(p_base_path);
-	// zip64 = 1: a file entry can be 4 GiB or larger.
+	// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
+	const int zip64 = len >= 0xFFFFFFFF ? 1 : 0;
 	zipOpenNewFileInZip4_64(p_zip,
 			path.utf8().get_data(),
 			&zipfi,
@@ -142,7 +142,7 @@ void ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_path
 			0,
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 			1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-			1);
+			zip64);
 	godot_zip_write_in_file(p_zip, data.ptr(), static_cast<uint64_t>(data.size()));
 	zipCloseFileInZip(p_zip);
 }

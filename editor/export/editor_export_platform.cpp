@@ -549,7 +549,6 @@ Error EditorExportPlatform::_save_pack_patch_file(const Ref<EditorExportPreset> 
 
 Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void *p_userdata, const SaveFileInfo &p_info, const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(p_info.file_count < 1, ERR_PARAMETER_RANGE_ERROR, "Must select at least one file to export.");
-	ERR_FAIL_COND_V_MSG(p_data.size() > UINT32_MAX, ERR_FILE_CANT_WRITE, "File is too large to store in a ZIP archive.");
 
 	const String path = simplify_path(p_info.path).trim_prefix("res://");
 
@@ -557,7 +556,8 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 
 	zipFile zip = (zipFile)zd->zip;
 
-	// zip64 = 1: an exported file can be 4 GiB or larger.
+	// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
+	const int zip64 = static_cast<uint64_t>(p_data.size()) >= 0xFFFFFFFF ? 1 : 0;
 	zipOpenNewFileInZip64(zip,
 			path.utf8().get_data(),
 			nullptr,
@@ -568,7 +568,7 @@ Error EditorExportPlatform::_save_zip_file(const Ref<EditorExportPreset> &, void
 			nullptr,
 			Z_DEFLATED,
 			Z_DEFAULT_COMPRESSION,
-			1);
+			zip64);
 
 	godot_zip_write_in_file(zip, p_data.ptr(), static_cast<uint64_t>(p_data.size()));
 	zipCloseFileInZip(zip);
@@ -2021,7 +2021,14 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 			zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUUUUUUUUUU0000000000ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 			zipfi.internal_fa = 0;
 
-			// zip64 = 1: an exported file can be 4 GiB or larger.
+			Ref<FileAccess> fa = FileAccess::open(dir.path_join(f), FileAccess::READ);
+			if (fa.is_null()) {
+				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not open file to read from path \"%s\"."), dir.path_join(f)));
+				return;
+			}
+
+			// Zip64 only for an entry of 4 GiB or more, so smaller entries keep the plain ZIP format.
+			const int zip64 = fa->get_length() >= 0xFFFFFFFF ? 1 : 0;
 			zipOpenNewFileInZip4_64(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,
@@ -2040,13 +2047,8 @@ void EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p_
 					0,
 					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
 					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-					1);
+					zip64);
 
-			Ref<FileAccess> fa = FileAccess::open(dir.path_join(f), FileAccess::READ);
-			if (fa.is_null()) {
-				add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), vformat(TTR("Could not open file to read from path \"%s\"."), dir.path_join(f)));
-				return;
-			}
 			const int bufsize = 16384;
 			uint8_t buf[bufsize];
 
