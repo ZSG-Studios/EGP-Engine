@@ -521,7 +521,6 @@ Error ResourceImporterLayeredTexture::_check_compress_ctex(const String &, Ref<L
 				Image::COMPRESS_S3TC /* IGNORED */, Image::COMPRESS_PROFILE_AUTOMATIC /* IGNORED */, *r_texture_import->csource, r_texture_import->used_channels, r_texture_import->mipmaps, Image::BPTC_DETECT);
 	}
 	// Must import in all formats, in order of priority (so platform chooses the best supported one. IE, etc2 over etc).
-	// Android, GLES 2.x
 
 	const bool can_s3tc_bptc = ResourceImporterTextureSettings::should_import_s3tc_bptc();
 	const bool can_etc2_astc = ResourceImporterTextureSettings::should_import_etc2_astc();

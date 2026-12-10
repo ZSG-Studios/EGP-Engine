@@ -273,11 +273,6 @@ class DocumentEditorContainer : public MarginContainer {
 	Button *script_back = nullptr;
 	Button *script_forward = nullptr;
 
-#ifdef ANDROID_ENABLED
-	Control *virtual_keyboard_spacer = nullptr;
-	int last_kb_height = -1;
-#endif
-
 	enum {
 		SCRIPT_EDITOR_FUNC_MAX = 32,
 	};

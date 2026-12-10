@@ -615,7 +615,6 @@ EditorBuildProfile::EditorBuildProfile() {
 		{ "rendering/rendering_device/driver", { "vulkan" } },
 		{ "rendering/rendering_device/driver.windows", { "vulkan" } },
 		{ "rendering/rendering_device/driver.linuxbsd", { "vulkan" } },
-		{ "rendering/rendering_device/driver.android", { "vulkan" } },
 		{ "rendering/rendering_device/driver.ios", { "vulkan" } },
 		{ "rendering/rendering_device/fallback_to_vulkan", { true } },
 	};

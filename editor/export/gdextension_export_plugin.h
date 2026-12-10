@@ -53,14 +53,6 @@ void GDExtensionExportPlugin::_export_file(const String &p_path, const String &p
 	ERR_FAIL_COND_MSG(err, "Failed to load GDExtension file: " + p_path);
 
 	// Check whether this GDExtension should be exported.
-	bool android_aar_plugin = config->get_value("configuration", "android_aar_plugin", false);
-	if (android_aar_plugin && p_features.has("android")) {
-		// The gdextension configuration and Android .so files will be provided by the Android aar
-		// plugin it's part of, so we abort here.
-		skip();
-		return;
-	}
-
 	PackedStringArray include_tags = config->get_value("configuration", "include_tags", PackedStringArray());
 	PackedStringArray exclude_tags = config->get_value("configuration", "exclude_tags", PackedStringArray());
 	std::function<bool(String)> has_tag = [p_features](const String &p_feature) {

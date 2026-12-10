@@ -43,7 +43,6 @@ typedef void (*EditorPluginInitializeCallback)();
 typedef bool (*EditorBuildCallback)();
 
 class AcceptDialog;
-class BoxContainer;
 class ColorPicker;
 class ConfirmationDialog;
 class Control;
@@ -77,7 +76,6 @@ class EditorBottomPanel;
 class EditorCommandPalette;
 class EditorDockManager;
 class EditorExport;
-class EditorExportPreset;
 class EditorFeatureProfileManager;
 class EditorFileDialog;
 class EditorIconManager;
@@ -105,10 +103,6 @@ class ProjectExportDialog;
 class ProjectSettingsEditor;
 class SceneImportSettingsDialog;
 class ProjectUpgradeTool;
-
-#ifdef ANDROID_ENABLED
-class TouchActionsPanel;
-#endif
 
 struct EditorProgress {
 	String task;
@@ -253,7 +247,6 @@ private:
 		String path;
 		bool debug = false;
 		bool pack_only = false;
-		bool android_build_template = false;
 		bool patch = false;
 		Vector<String> patches;
 	} export_defer;
@@ -293,19 +286,6 @@ private:
 	VBoxContainer *main_vbox = nullptr;
 	OptionButton *renderer = nullptr;
 
-#ifdef ANDROID_ENABLED
-	VBoxContainer *base_vbox = nullptr; // It only contains the title_bar, main_box, and vk_spacer.
-	BoxContainer *main_box = nullptr; // It only contains the touch_actions_panel and main_vbox.
-	TouchActionsPanel *touch_actions_panel = nullptr;
-	void _touch_actions_panel_mode_changed();
-
-	Control *vk_spacer = nullptr;
-	int last_vk_height = -1;
-	void _screen_orientation_changed(int p_new_orientation);
-#endif
-
-	bool portrait_mode = false;
-
 	ConfirmationDialog *video_restart_dialog = nullptr;
 
 	// Split containers.
@@ -343,7 +323,6 @@ private:
 	HBoxContainer *left_spacer = nullptr;
 	Control *right_spacer = nullptr;
 
-	Control *menu_btn_spacer = nullptr;
 	MenuButton *main_menu_button = nullptr;
 	MenuBar *main_menu_bar = nullptr;
 
@@ -400,13 +379,6 @@ private:
 	PopupMenu *editor_layouts = nullptr;
 	EditorLayoutsDialog *layout_dialog = nullptr;
 
-	ConfirmationDialog *gradle_build_manage_templates = nullptr;
-	ConfirmationDialog *install_android_build_template = nullptr;
-	ConfirmationDialog *remove_android_build_template = nullptr;
-	Label *install_android_build_template_message = nullptr;
-	OptionButton *choose_android_export_profile = nullptr;
-	Ref<EditorExportPreset> android_export_preset;
-
 	PopupMenu *vcs_actions_menu = nullptr;
 	EditorFileDialog *file = nullptr;
 	ExportTemplateManager *export_template_manager = nullptr;
@@ -414,7 +386,6 @@ private:
 	EditorBuildProfileManager *build_profile_manager = nullptr;
 	EditorFileDialog *file_templates = nullptr;
 	EditorFileDialog *file_export_lib = nullptr;
-	EditorFileDialog *file_android_build_source = nullptr;
 	EditorFileDialog *file_pack_zip = nullptr;
 	MenuButton *update_spinner = nullptr;
 
@@ -552,13 +523,6 @@ private:
 	void _menu_option(int p_option);
 	void _menu_confirm_current();
 	void _menu_option_confirm(int p_option, bool p_confirmed);
-
-	void _android_build_source_selected(const String &p_file);
-	void _android_export_preset_selected(int p_index);
-	void _android_install_build_template();
-	void _android_explore_build_templates();
-	void _android_remove_build_templates(bool p_prompt_for_removal);
-	void _setup_android_build(bool p_confirmed);
 
 	void _request_screenshot();
 	void _screenshot(bool p_use_utc = false);
@@ -993,7 +957,7 @@ public:
 
 	void _copy_warning(const String &p_str);
 
-	Error export_preset(const String &p_preset, const String &p_path, bool p_debug, bool p_pack_only, bool p_android_build_template, bool p_patch, const Vector<String> &p_patches);
+	Error export_preset(const String &p_preset, const String &p_path, bool p_debug, bool p_pack_only, bool p_patch, const Vector<String> &p_patches);
 	bool is_project_exporting() const;
 
 	Control *get_gui_base() { return gui_base; }
@@ -1057,8 +1021,6 @@ public:
 
 	int execute_and_show_output(const String &p_title, const String &p_path, const List<String> &p_arguments, bool p_close_on_ok = true, bool p_close_on_errors = false, String *r_output = nullptr);
 
-	Error setup_android_build_template(const Ref<EditorExportPreset> &p_preset, bool p_confirmed);
-
 	EditorNode();
 	~EditorNode();
 
@@ -1071,8 +1033,6 @@ public:
 	bool validate_custom_directory();
 	void run_editor_script(const Ref<Script> &p_script);
 	bool is_scene_unsaved(int p_idx);
-
-	bool is_portrait() const { return portrait_mode; }
 };
 
 struct EditorProgressBG {

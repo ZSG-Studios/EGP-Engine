@@ -103,8 +103,6 @@ public:
 	void set_node_type(int p_type);
 	void set_ci_tool(int p_tool);
 	void set_n3d_tool(int p_tool);
-	// FIXME: This is present only for Android, and the code that uses it needs to be updated.
-	void set_select_mode([[maybe_unused]] int p_mode) {}
 
 	void set_selection_visible(bool p_visible);
 
@@ -132,10 +130,6 @@ public:
 
 class GameView : public VBoxContainer {
 	GDCLASS(GameView, VBoxContainer);
-
-#ifdef ANDROID_ENABLED
-	friend class GameViewPluginBase;
-#endif
 
 	enum {
 		CAMERA_RESET_2D,
@@ -332,9 +326,7 @@ public:
 class GameViewPluginBase : public EditorPlugin {
 	GDCLASS(GameViewPluginBase, EditorPlugin);
 
-#ifndef ANDROID_ENABLED
 	GameView *game_view = nullptr;
-#endif // ANDROID_ENABLED
 	WindowWrapper *window_wrapper = nullptr;
 
 	Ref<GameViewDebugger> debugger;
@@ -348,20 +340,12 @@ class GameViewPluginBase : public EditorPlugin {
 	bool _is_window_wrapper_enabled() const;
 	void _dock_visibility_changed(EditorDock *p_dock);
 
-#ifdef ANDROID_ENABLED
-	void _on_show_game_dock();
-#endif
-
 protected:
 	void _notification(int p_what);
 
 	static void _bind_methods();
 
-#ifndef ANDROID_ENABLED
 	void setup(Ref<GameViewDebugger> p_debugger, EmbeddedProcessBase *p_embedded_process);
-#else
-	void setup_android();
-#endif
 
 public:
 	virtual String get_plugin_name() const override { return "Game"; }
@@ -370,10 +354,8 @@ public:
 
 	Ref<GameViewDebugger> get_debugger() const { return debugger; }
 
-#ifndef ANDROID_ENABLED
 	virtual void set_window_layout(Ref<ConfigFile> p_layout) override;
 	virtual void get_window_layout(Ref<ConfigFile> p_layout) override;
-#endif // ANDROID_ENABLED
 	GameViewPluginBase();
 };
 

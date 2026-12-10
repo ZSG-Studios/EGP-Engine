@@ -216,10 +216,6 @@ EditorNode *EditorNode::singleton = nullptr;
 
 static const String EDITOR_NODE_CONFIG_SECTION = "EditorNode";
 
-static const String ANDROID_BUILD_TEMPLATE_ALREADY_INSTALLED_MESSAGE = TTRC("The Android build template is already installed.");
-static const String REMOVE_ANDROID_BUILD_TEMPLATE_MESSAGE = TTRC("Remove the \"%s\" directory manually, or enable automatic deletion in the Editor Settings (Export > Android > Build > Automatically Delete Build Directory) before attempting this operation again.");
-static const String INSTALL_ANDROID_BUILD_TEMPLATE_MESSAGE = TTRC("This will set up your project for gradle Android builds by installing the source template to \"%s\".\nNote that in order to make gradle builds instead of using pre-built APKs, the \"Use Gradle Build\" option should be enabled in the Android export preset.");
-
 constexpr int LARGE_RESOURCE_WARNING_SIZE_THRESHOLD = 512'000; // 500 KB
 
 bool EditorProgress::step(const String &p_state, int p_step, bool p_force_refresh) {
@@ -785,10 +781,6 @@ void EditorNode::_update_theme(bool p_skip_creation) {
 	editor_dock_manager->update_tab_styles();
 	editor_dock_manager->update_docks_menu();
 	editor_dock_manager->set_tab_icon_max_width(theme->get_constant(SNAME("class_icon_size"), EditorStringName(Editor)));
-
-#ifdef ANDROID_ENABLED
-	DisplayServer::get_singleton()->window_set_color(theme->get_color(SNAME("background"), EditorStringName(Editor)));
-#endif
 }
 
 Ref<Texture2D> EditorNode::get_editor_theme_native_menu_icon(const StringName &p_name, bool p_global_menu, bool p_dark_mode) const {
@@ -950,16 +942,6 @@ void EditorNode::_notification(int p_what) {
 				EditorSettings::get_singleton()->emit_signal(SNAME("settings_changed"));
 				settings_overrides_changed = false;
 			}
-
-#ifdef ANDROID_ENABLED
-			if (portrait_mode) {
-				const int vk_height = DisplayServer::get_singleton()->virtual_keyboard_get_height();
-				if (vk_height != last_vk_height) {
-					last_vk_height = vk_height;
-					vk_spacer->set_custom_minimum_size(Size2(0, vk_height));
-				}
-			}
-#endif
 		} break;
 
 		case NOTIFICATION_ENTER_TREE: {
@@ -982,14 +964,6 @@ void EditorNode::_notification(int p_what) {
 			get_tree()->get_root()->set_snap_2d_transforms_to_pixel(false);
 			get_tree()->get_root()->set_snap_2d_vertices_to_pixel(false);
 			get_tree()->set_auto_accept_quit(false);
-#ifdef ANDROID_ENABLED
-			get_tree()->set_quit_on_go_back(false);
-			bool is_fullscreen = EDITOR_DEF("_is_editor_fullscreen", false);
-			if (is_fullscreen) {
-				DisplayServer::get_singleton()->window_set_mode(DisplayServerEnums::WINDOW_MODE_FULLSCREEN);
-			}
-			DisplayServer::get_singleton()->connect("orientation_changed", callable_mp(this, &EditorNode::_screen_orientation_changed));
-#endif
 			get_tree()->get_root()->connect("files_dropped", callable_mp(this, &EditorNode::_dropped_files));
 
 			command_palette->register_shortcuts_as_command();
@@ -1201,12 +1175,6 @@ void EditorNode::_notification(int p_what) {
 				_update_vsync_mode();
 				DisplayServer::get_singleton()->screen_set_keep_on(EDITOR_GET("interface/editor/display/keep_screen_on"));
 			}
-
-#ifdef ANDROID_ENABLED
-			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/touchscreen/touch_actions_panel")) {
-				_touch_actions_panel_mode_changed();
-			}
-#endif
 		} break;
 	}
 }
@@ -1426,9 +1394,6 @@ void EditorNode::_fs_changed() {
 				} else { // Normal project export.
 					String config_error;
 					bool missing_templates;
-					if (export_defer.android_build_template) {
-						export_template_manager->install_android_template(export_preset);
-					}
 					if (!platform->can_export(export_preset, config_error, missing_templates, export_defer.debug)) {
 						ERR_PRINT(vformat("Cannot export project with preset \"%s\" due to configuration errors:\n%s", preset_name, config_error));
 						err = missing_templates ? ERR_FILE_NOT_FOUND : ERR_UNCONFIGURED;
@@ -3314,111 +3279,6 @@ void EditorNode::_edit_current(bool p_skip_foreign, bool p_skip_inspector_update
 	InspectorDock::get_singleton()->update(current_obj);
 }
 
-void EditorNode::_android_build_source_selected(const String &p_file) {
-	export_template_manager->install_android_template_from_file(p_file, android_export_preset);
-}
-
-void EditorNode::_android_export_preset_selected(int p_index) {
-	if (p_index >= 0) {
-		android_export_preset = EditorExport::get_singleton()->get_export_preset(choose_android_export_profile->get_item_id(p_index));
-	} else {
-		android_export_preset.unref();
-	}
-	install_android_build_template_message->set_text(vformat(TTR(INSTALL_ANDROID_BUILD_TEMPLATE_MESSAGE), export_template_manager->get_android_build_directory(android_export_preset)));
-}
-
-void EditorNode::_android_install_build_template() {
-	gradle_build_manage_templates->hide();
-	file_android_build_source->popup_centered_ratio();
-}
-
-void EditorNode::_android_explore_build_templates() {
-	OS::get_singleton()->shell_show_in_file_manager(ProjectSettings::get_singleton()->globalize_path(export_template_manager->get_android_build_directory(android_export_preset).get_base_dir()), true);
-}
-
-void EditorNode::_android_remove_build_templates(bool p_prompt_for_removal) {
-	String removal_text = ANDROID_BUILD_TEMPLATE_ALREADY_INSTALLED_MESSAGE;
-	if (p_prompt_for_removal) {
-		removal_text += "\n" + vformat(TTR(REMOVE_ANDROID_BUILD_TEMPLATE_MESSAGE), export_template_manager->get_android_build_directory(android_export_preset));
-	}
-	remove_android_build_template->set_text(removal_text);
-	remove_android_build_template->popup_centered_clamped(Size2(600, 200) * EDSCALE, 0.7f);
-}
-
-void EditorNode::_setup_android_build(bool p_confirmed) {
-	if (p_confirmed) {
-		setup_android_build_template(android_export_preset, p_confirmed);
-	} else {
-		bool has_custom_gradle_build = false;
-		choose_android_export_profile->clear();
-		for (int i = 0; i < EditorExport::get_singleton()->get_export_preset_count(); i++) {
-			Ref<EditorExportPreset> export_preset = EditorExport::get_singleton()->get_export_preset(i);
-			if (export_preset->get_platform()->get_class_name() == "EditorExportPlatformAndroid" && (bool)export_preset->get("gradle_build/use_gradle_build")) {
-				choose_android_export_profile->add_item(export_preset->get_name(), i);
-				String gradle_build_directory = export_preset->get("gradle_build/gradle_build_directory");
-				String android_source_template = export_preset->get("gradle_build/android_source_template");
-				if (!android_source_template.is_empty() || (gradle_build_directory != "" && gradle_build_directory != "res://android")) {
-					has_custom_gradle_build = true;
-				}
-			}
-		}
-		_android_export_preset_selected(choose_android_export_profile->get_item_count() >= 1 ? 0 : -1);
-
-		if (choose_android_export_profile->get_item_count() > 1 && has_custom_gradle_build) {
-			// If there's multiple options and at least one of them uses a custom gradle build then prompt the user to choose.
-			choose_android_export_profile->show();
-			install_android_build_template->popup_centered();
-		} else {
-			choose_android_export_profile->hide();
-
-			setup_android_build_template(android_export_preset, p_confirmed);
-		}
-	}
-}
-
-Error EditorNode::setup_android_build_template(const Ref<EditorExportPreset> &p_preset, bool p_confirmed) {
-	android_export_preset = p_preset;
-	if (export_template_manager->is_android_template_installed(p_preset)) {
-		if (export_template_manager->is_android_build_version_valid(p_preset)) {
-			if (!p_confirmed) {
-				// The setup is valid, maybe the user wants to delete and reinstall it...
-				_android_remove_build_templates(false);
-			}
-			return OK;
-		}
-
-		// If we get here, then the installed android build directory is no longer valid (e.g. editor upgrade).
-		// Let's check whether we can automatically delete the build directory. If not, we return an error and let the
-		// user handle the deletion.
-		bool can_delete_automatically = EDITOR_GET("export/android/build/automatically_delete_build_directory");
-		if (can_delete_automatically) {
-			if (!p_confirmed) {
-				install_android_build_template->popup_centered();
-				return ERR_UNCONFIGURED;
-			}
-
-			if (export_template_manager->delete_android_build_directory(android_export_preset) == OK) {
-				return setup_android_build_template(android_export_preset, p_confirmed);
-			}
-		}
-
-		// If we get here, we need to prompt the user to delete the android build directory, either because we cannot do
-		// it automatically, or because we tried to do it automatically and failed.
-		_android_remove_build_templates(true);
-		return ERR_UNCONFIGURED;
-	} else if (!export_template_manager->can_install_android_template(p_preset)) {
-		gradle_build_manage_templates->popup_centered();
-	} else {
-		if (p_confirmed) {
-			return export_template_manager->install_android_template(p_preset);
-		} else {
-			install_android_build_template->popup_centered();
-		}
-	}
-
-	return ERR_UNCONFIGURED;
-}
-
 static String _get_unsaved_scene_dialog_text(String p_scene_filename, uint64_t p_opened_timestamp) {
 	const uint64_t scene_modified_time = FileAccess::get_modified_time(p_scene_filename);
 	String unsaved_message;
@@ -3914,7 +3774,7 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 			export_template_manager->popup_manager();
 		} break;
 		case EDITOR_CONFIGURE_FBX_IMPORTER: {
-#if !defined(ANDROID_ENABLED) && !defined(WEB_ENABLED)
+#ifndef WEB_ENABLED
 			fbx_importer_manager->show_dialog();
 #endif
 		} break;
@@ -3925,17 +3785,9 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 			DisplayServerEnums::WindowMode mode = DisplayServer::get_singleton()->window_get_mode();
 			if (mode == DisplayServerEnums::WINDOW_MODE_FULLSCREEN || mode == DisplayServerEnums::WINDOW_MODE_EXCLUSIVE_FULLSCREEN) {
 				DisplayServer::get_singleton()->window_set_mode(prev_mode);
-#ifdef ANDROID_ENABLED
-				EditorSettings::get_singleton()->set("_is_editor_fullscreen", false);
-				EditorSettings::get_singleton()->save();
-#endif
 			} else {
 				prev_mode = mode;
 				DisplayServer::get_singleton()->window_set_mode(DisplayServerEnums::WINDOW_MODE_FULLSCREEN);
-#ifdef ANDROID_ENABLED
-				EditorSettings::get_singleton()->set("_is_editor_fullscreen", true);
-				EditorSettings::get_singleton()->save();
-#endif
 			}
 		} break;
 		case EDITOR_TAKE_SCREENSHOT: {
@@ -6352,12 +6204,11 @@ void EditorNode::_begin_first_scan() {
 	requested_first_scan = true;
 }
 
-Error EditorNode::export_preset(const String &p_preset, const String &p_path, bool p_debug, bool p_pack_only, bool p_android_build_template, bool p_patch, const Vector<String> &p_patches) {
+Error EditorNode::export_preset(const String &p_preset, const String &p_path, bool p_debug, bool p_pack_only, bool p_patch, const Vector<String> &p_patches) {
 	export_defer.preset = p_preset;
 	export_defer.path = p_path;
 	export_defer.debug = p_debug;
 	export_defer.pack_only = p_pack_only;
-	export_defer.android_build_template = p_android_build_template;
 	export_defer.patch = p_patch;
 	export_defer.patches = p_patches;
 	cmdline_mode = true;
@@ -8203,7 +8054,6 @@ void EditorNode::_build_settings_menu(bool p_dark_mode) {
 	settings_menu->add_shortcut(ED_GET_SHORTCUT("editor/fullscreen_mode"), EDITOR_TOGGLE_FULLSCREEN);
 	settings_menu->add_separator();
 
-#ifndef ANDROID_ENABLED
 	if (EditorPaths::get_singleton()->get_data_dir() == EditorPaths::get_singleton()->get_config_dir()) {
 		// Configuration and data folders are located in the same place.
 		settings_menu->add_item(TTRC("Open Editor Data/Settings Folder"), EDITOR_OPEN_DATA_FOLDER);
@@ -8213,11 +8063,10 @@ void EditorNode::_build_settings_menu(bool p_dark_mode) {
 		settings_menu->add_item(TTRC("Open Editor Settings Folder"), EDITOR_OPEN_CONFIG_FOLDER);
 	}
 	settings_menu->add_separator();
-#endif
 
 	settings_menu->add_item(TTRC("Manage Editor Features..."), EDITOR_MANAGE_FEATURE_PROFILES);
 	settings_menu->add_item(TTRC("Manage Export Templates..."), EDITOR_MANAGE_EXPORT_TEMPLATES);
-#if !defined(ANDROID_ENABLED) && !defined(WEB_ENABLED)
+#ifndef WEB_ENABLED
 	settings_menu->add_item(TTRC("Configure FBX Importer..."), EDITOR_CONFIGURE_FBX_IMPORTER);
 #endif
 }
@@ -8301,8 +8150,6 @@ void EditorNode::_update_main_menu_type() {
 		memdelete(main_menu_button);
 		main_menu_button = nullptr;
 	}
-	memdelete(menu_btn_spacer);
-	menu_btn_spacer = nullptr;
 
 	// Create new menu.
 	if (new_menu_type == MENU_TYPE_COMPACT) {
@@ -8321,19 +8168,8 @@ void EditorNode::_update_main_menu_type() {
 			}
 		}
 
-#ifdef ANDROID_ENABLED
-		// Align main menu icon visually with TouchActionsPanel buttons.
-		menu_btn_spacer = memnew(Control);
-		menu_btn_spacer->set_custom_minimum_size(Vector2(8, 0) * EDSCALE);
-		title_bar->add_child(menu_btn_spacer);
-		title_bar->move_child(menu_btn_spacer, left_menu_spacer ? left_menu_spacer->get_index() + 1 : 0);
-#endif
 		title_bar->add_child(main_menu_button);
-		if (menu_btn_spacer == nullptr) {
-			title_bar->move_child(main_menu_button, left_menu_spacer ? left_menu_spacer->get_index() + 1 : 0);
-		} else {
-			title_bar->move_child(main_menu_button, menu_btn_spacer->get_index() + 1);
-		}
+		title_bar->move_child(main_menu_button, left_menu_spacer ? left_menu_spacer->get_index() + 1 : 0);
 	} else {
 		main_menu_bar = memnew(MenuBar);
 		main_menu_bar->set_mouse_filter(Control::MOUSE_FILTER_STOP);
@@ -8362,39 +8198,6 @@ void EditorNode::_update_main_menu_type() {
 void EditorNode::_bottom_panel_resized() {
 	bottom_panel->set_bottom_panel_offset(center_split->get_split_offset());
 }
-
-#ifdef ANDROID_ENABLED
-void EditorNode::_touch_actions_panel_mode_changed() {
-	int panel_mode = EDITOR_GET("interface/touchscreen/touch_actions_panel");
-	switch (panel_mode) {
-		case 1: // Embedded
-			if (touch_actions_panel != nullptr) {
-				touch_actions_panel->queue_free();
-			}
-			touch_actions_panel = memnew(TouchActionsPanel(false));
-			main_box->call_deferred("add_child", touch_actions_panel);
-			break;
-		case 2: // Floating
-			if (touch_actions_panel != nullptr) {
-				touch_actions_panel->queue_free();
-			}
-			touch_actions_panel = memnew(TouchActionsPanel(true));
-			call_deferred("add_child", touch_actions_panel);
-			break;
-		case 0: // Disabled
-			if (touch_actions_panel != nullptr) {
-				touch_actions_panel->queue_free();
-				touch_actions_panel = nullptr;
-			}
-			break;
-	}
-}
-
-void EditorNode::_screen_orientation_changed(int p_new_orientation) {
-	portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
-	vk_spacer->set_custom_minimum_size(Size2()); // Reset size.
-}
-#endif
 
 GameViewPluginBase *get_game_view_plugin() {
 	return memnew(GameViewPlugin);
@@ -8761,33 +8564,10 @@ EditorNode::EditorNode() {
 
 	main_vbox = memnew(VBoxContainer);
 
-#ifdef ANDROID_ENABLED
-	base_vbox = memnew(VBoxContainer);
-	base_vbox->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT, Control::PRESET_MODE_MINSIZE, theme->get_constant(SNAME("window_border_margin"), EditorStringName(Editor)));
-
-	title_bar = memnew(EditorTitleBar);
-	base_vbox->add_child(title_bar);
-
-	main_box = memnew(BoxContainer);
-	main_box->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	main_box->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	main_vbox->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	main_vbox->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	main_box->add_child(main_vbox);
-	base_vbox->add_child(main_box);
-
-	_touch_actions_panel_mode_changed();
-
-	vk_spacer = memnew(Control);
-	base_vbox->add_child(vk_spacer);
-
-	gui_base->add_child(base_vbox);
-#else
 	gui_base->add_child(main_vbox);
 
 	title_bar = memnew(EditorTitleBar);
 	main_vbox->add_child(title_bar);
-#endif
 
 	DockSplitContainer *main_vsplit = memnew(DockSplitContainer);
 	main_vsplit->set_name("DockVSplitMain");
@@ -9324,49 +9104,6 @@ EditorNode::EditorNode() {
 	save_confirmation->connect("custom_action", callable_mp(this, &EditorNode::_discard_changes));
 	save_confirmation->connect("canceled", callable_mp(this, &EditorNode::_cancel_close_scene_tab));
 	save_confirmation->connect("about_to_popup", callable_mp(this, &EditorNode::_prepare_save_confirmation_popup));
-
-	gradle_build_manage_templates = memnew(ConfirmationDialog);
-	gradle_build_manage_templates->set_flag(Window::FLAG_RESIZE_DISABLED, true);
-	gradle_build_manage_templates->set_text(TTR("Android build template is missing, please install relevant templates."));
-	gradle_build_manage_templates->set_ok_button_text(TTR("Manage Templates"));
-	gradle_build_manage_templates->add_button(TTR("Install from file"))->connect(SceneStringName(pressed), callable_mp(this, &EditorNode::_android_install_build_template));
-	gradle_build_manage_templates->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_menu_option).bind(EDITOR_MANAGE_EXPORT_TEMPLATES));
-	gui_base->add_child(gradle_build_manage_templates);
-
-	file_android_build_source = memnew(EditorFileDialog);
-	file_android_build_source->set_title(TTR("Select Android sources file"));
-	file_android_build_source->set_access(EditorFileDialog::ACCESS_FILESYSTEM);
-	file_android_build_source->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
-	file_android_build_source->add_filter("*.zip");
-	file_android_build_source->connect("file_selected", callable_mp(this, &EditorNode::_android_build_source_selected));
-	gui_base->add_child(file_android_build_source);
-
-	{
-		VBoxContainer *vbox = memnew(VBoxContainer);
-		install_android_build_template_message = memnew(Label);
-		install_android_build_template_message->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
-		install_android_build_template_message->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
-		install_android_build_template_message->set_custom_minimum_size(Size2(300 * EDSCALE, 1));
-		vbox->add_child(install_android_build_template_message);
-
-		choose_android_export_profile = memnew(OptionButton);
-		choose_android_export_profile->connect(SceneStringName(item_selected), callable_mp(this, &EditorNode::_android_export_preset_selected));
-		vbox->add_child(choose_android_export_profile);
-
-		install_android_build_template = memnew(ConfirmationDialog);
-		install_android_build_template->set_flag(Window::FLAG_RESIZE_DISABLED, true);
-		install_android_build_template->set_ok_button_text(TTR("Install"));
-		install_android_build_template->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_menu_confirm_current));
-		install_android_build_template->add_child(vbox);
-		install_android_build_template->set_min_size(Vector2(static_cast<real_t>(500.0 * EDSCALE), 0));
-		gui_base->add_child(install_android_build_template);
-	}
-
-	remove_android_build_template = memnew(ConfirmationDialog);
-	remove_android_build_template->set_ok_button_text(OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_OPEN));
-	remove_android_build_template->set_autowrap(true);
-	remove_android_build_template->connect(SceneStringName(confirmed), callable_mp(this, &EditorNode::_android_explore_build_templates));
-	gui_base->add_child(remove_android_build_template);
 
 	file_templates = memnew(EditorFileDialog);
 	file_templates->set_title(TTR("Import Templates From ZIP File"));

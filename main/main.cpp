@@ -4376,7 +4376,7 @@ int Main::start() {
 			sml->get_root()->add_child(editor_node);
 
 			if (!_export_preset.is_empty()) {
-				editor_node->export_preset(_export_preset, positional_arg, export_debug, export_pack_only, false, export_patch, patches);
+				editor_node->export_preset(_export_preset, positional_arg, export_debug, export_pack_only, export_patch, patches);
 				game_path = ""; // Do not load anything.
 			}
 

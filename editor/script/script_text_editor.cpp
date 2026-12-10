@@ -863,9 +863,7 @@ void ScriptTextEditor::set_edit_state(const Variant &p_state, bool p_grab_focus)
 	}
 
 	if (editor_enabled && p_grab_focus) {
-#ifndef ANDROID_ENABLED
 		ensure_focus();
-#endif
 	}
 }
 

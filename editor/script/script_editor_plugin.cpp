@@ -2191,54 +2191,8 @@ void DocumentEditorContainer::_notification(int p_what) {
 			list_split->connect("dragged", callable_mp(this, &DocumentEditorContainer::_split_dragged));
 
 			EditorFileSystem::get_singleton()->connect("filesystem_changed", callable_mp(this, &DocumentEditorContainer::_update_filenames));
-#ifdef ANDROID_ENABLED
-			set_process(true);
-#endif
 		} break;
 
-#ifdef ANDROID_ENABLED
-		case NOTIFICATION_VISIBILITY_CHANGED: {
-			set_process(is_visible_in_tree());
-		} break;
-
-		case NOTIFICATION_PROCESS: {
-			if (!is_visible()) {
-				break;
-			}
-
-			const int kb_height = DisplayServer::get_singleton()->virtual_keyboard_get_height();
-			if (kb_height == last_kb_height) {
-				break;
-			}
-
-			last_kb_height = kb_height;
-			float spacer_height = 0.0f;
-
-			if (EditorNode::get_singleton()->is_portrait()) {
-				// Reset virtual_keyboard_spacer and let EditorNode handle resizing in portrait mode.
-				virtual_keyboard_spacer->set_custom_minimum_size(Size2());
-			} else {
-				const float status_bar_height = 28 * EDSCALE;
-				const float control_bottom = get_global_position().y + get_size().y;
-				const float extra_bottom = get_viewport_rect().size.y - control_bottom;
-				spacer_height = float(kb_height) - extra_bottom - status_bar_height;
-				spacer_height = fmax(0, spacer_height);
-				virtual_keyboard_spacer->set_custom_minimum_size(Size2(0, spacer_height));
-				EditorSceneTabs::get_singleton()->set_visible(kb_height == 0);
-			}
-
-			// Make sure caret is visible after resize.
-			if (TextEditorBase *editor = Object::cast_to<TextEditorBase>(_get_current_editor())) {
-				if (CodeTextEditor *code_editor = editor->get_code_editor()) {
-					if (CodeEdit *text_editor = code_editor->get_text_editor()) {
-						if (text_editor->has_focus()) {
-							text_editor->adjust_viewport_to_caret();
-						}
-					}
-				}
-			}
-		} break;
-#endif
 		case NOTIFICATION_APPLICATION_FOCUS_IN: {
 			if (is_inside_tree()) {
 				_test_script_times_on_disk();
@@ -3994,12 +3948,6 @@ DocumentEditorContainer::DocumentEditorContainer(bool p_is_main_editor, const St
 	main_container->add_child(script_split);
 	script_split->set_v_size_flags(SIZE_EXPAND_FILL);
 	script_split->set_drag_nested_intersections(true);
-
-#ifdef ANDROID_ENABLED
-	virtual_keyboard_spacer = memnew(Control);
-	virtual_keyboard_spacer->set_h_size_flags(SIZE_EXPAND_FILL);
-	main_container->add_child(virtual_keyboard_spacer);
-#endif
 
 	list_split = memnew(VSplitContainer);
 	script_split->add_child(list_split);

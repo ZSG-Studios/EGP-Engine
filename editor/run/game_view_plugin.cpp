@@ -1916,7 +1916,6 @@ GameView::GameView(Ref<GameViewDebugger> p_debugger, EmbeddedProcessBase *p_embe
 
 ///////
 
-#ifndef ANDROID_ENABLED
 void GameViewPluginBase::set_window_layout(Ref<ConfigFile> p_layout) {
 	game_view->set_window_layout(p_layout);
 }
@@ -1947,14 +1946,10 @@ void GameViewPluginBase::setup(Ref<GameViewDebugger> p_debugger, EmbeddedProcess
 	window_wrapper->connect("window_visibility_changed", callable_mp(this, &GameViewPlugin::_window_visibility_changed));
 }
 
-#endif
-
 void GameViewPluginBase::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_TRANSLATION_CHANGED: {
-#ifndef ANDROID_ENABLED
 			window_wrapper->set_window_title(vformat(TTR("%s - %s"), TTR("Game Workspace"), GODOT_VERSION_NAME));
-#endif
 		} break;
 		case NOTIFICATION_ENTER_TREE: {
 			add_debugger_plugin(debugger);
@@ -1966,9 +1961,6 @@ void GameViewPluginBase::_notification(int p_what) {
 }
 
 void GameViewPluginBase::_bind_methods() {
-#ifdef ANDROID_ENABLED
-	ADD_SIGNAL(MethodInfo("show_android_game_dock"));
-#endif
 }
 
 void GameViewPluginBase::_window_visibility_changed(bool p_visible) {
@@ -2021,50 +2013,15 @@ void GameViewPluginBase::_dock_visibility_changed(EditorDock *p_dock) {
 }
 
 bool GameViewPluginBase::_is_window_wrapper_enabled() const {
-#ifdef ANDROID_ENABLED
-	return true;
-#else
 	return window_wrapper->get_window_enabled();
-#endif
 }
 
 GameViewPluginBase::GameViewPluginBase() {
-#ifdef ANDROID_ENABLED
-	debugger.instantiate();
-#endif
 }
 
 GameViewPlugin::GameViewPlugin() {
-#ifndef ANDROID_ENABLED
 	Ref<GameViewDebugger> game_view_debugger;
 	game_view_debugger.instantiate();
 	EmbeddedProcess *embedded_process = memnew(EmbeddedProcess);
 	setup(game_view_debugger, embedded_process);
-#else
-	setup_android();
-#endif
 }
-
-#ifdef ANDROID_ENABLED
-void GameViewPluginBase::setup_android() {
-	EditorDock *game_dock = memnew(EditorDock);
-	game_dock->set_name(TTRC("Game"));
-	game_dock->set_icon_name("Game");
-	game_dock->set_available_layouts(EditorDock::DOCK_LAYOUT_MAIN_SCREEN);
-	game_dock->set_default_slot(EditorDock::DOCK_SLOT_MAIN_SCREEN);
-	game_dock->set_dock_shortcut(ED_GET_SHORTCUT("editor/editor_game"));
-	GameView::dock_singleton = game_dock;
-	EditorDockManager::get_singleton()->add_dock(game_dock);
-	game_dock->connect(SceneStringName(visibility_changed), callable_mp(this, &GameViewPluginBase::_dock_visibility_changed).bind(game_dock));
-
-	// Add a button to invoke the Android Game dock.
-	Button *show_game_dock = memnew(Button(TTRC("Tap to show Game dock")));
-	show_game_dock->set_autowrap_mode(TextServer::AUTOWRAP_WORD);
-	show_game_dock->connect(SceneStringName(pressed), callable_mp(this, &GameViewPluginBase::_on_show_game_dock));
-	GameView::get_dock()->add_child(show_game_dock);
-}
-
-void GameViewPluginBase::_on_show_game_dock() {
-	emit_signal(SNAME("show_android_game_dock"));
-}
-#endif
