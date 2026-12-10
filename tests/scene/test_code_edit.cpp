@@ -45,6 +45,7 @@ namespace TestCodeEdit {
 
 TEST_CASE("[SceneTree][CodeEdit] line gutters") {
 	CodeEdit *code_edit = memnew(CodeEdit);
+	TestObjectGuard code_edit_guard(code_edit);
 	SceneTree::get_singleton()->get_root()->add_child(code_edit);
 	code_edit->grab_focus();
 
@@ -77,6 +78,7 @@ TEST_CASE("[SceneTree][CodeEdit] line gutters") {
 
 			code_edit->set_line_as_breakpoint(0, true);
 			CHECK(code_edit->is_line_breakpointed(0));
+			REQUIRE_OR_RETURN(code_edit->get_breakpointed_lines().size() >= 1, vformat("Expected at least 1, got %d.", code_edit->get_breakpointed_lines().size()));
 			CHECK(code_edit->get_breakpointed_lines()[0] == 0);
 			SIGNAL_CHECK("breakpoint_toggled", args);
 
@@ -412,6 +414,7 @@ TEST_CASE("[SceneTree][CodeEdit] line gutters") {
 			ERR_PRINT_ON;
 
 			code_edit->set_line_as_bookmarked(0, true);
+			REQUIRE_OR_RETURN(code_edit->get_bookmarked_lines().size() >= 1, vformat("Expected at least 1, got %d.", code_edit->get_bookmarked_lines().size()));
 			CHECK(code_edit->get_bookmarked_lines()[0] == 0);
 			CHECK(code_edit->is_line_bookmarked(0));
 
@@ -618,6 +621,7 @@ TEST_CASE("[SceneTree][CodeEdit] line gutters") {
 			ERR_PRINT_ON;
 
 			code_edit->set_line_as_executing(0, true);
+			REQUIRE_OR_RETURN(code_edit->get_executing_lines().size() >= 1, vformat("Expected at least 1, got %d.", code_edit->get_executing_lines().size()));
 			CHECK(code_edit->get_executing_lines()[0] == 0);
 			CHECK(code_edit->is_line_executing(0));
 
@@ -4557,6 +4561,7 @@ TEST_CASE("[SceneTree][CodeEdit] symbol lookup") {
 
 TEST_CASE("[SceneTree][CodeEdit] line length guidelines") {
 	CodeEdit *code_edit = memnew(CodeEdit);
+	TestObjectGuard code_edit_guard(code_edit);
 	SceneTree::get_singleton()->get_root()->add_child(code_edit);
 	code_edit->grab_focus();
 
@@ -4570,6 +4575,7 @@ TEST_CASE("[SceneTree][CodeEdit] line length guidelines") {
 
 	/* Order should be preserved. */
 	code_edit->set_line_length_guidelines(guide_lines);
+	REQUIRE_OR_RETURN(code_edit->get_line_length_guidelines().size() >= 2, vformat("Expected at least 2, got %d.", code_edit->get_line_length_guidelines().size()));
 	CHECK((int)code_edit->get_line_length_guidelines()[0] == 80);
 	CHECK((int)code_edit->get_line_length_guidelines()[1] == 120);
 

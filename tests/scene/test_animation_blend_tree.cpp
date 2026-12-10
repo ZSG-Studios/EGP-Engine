@@ -71,7 +71,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	CHECK(blend_tree->has_node("renamed_node"));
 
 	connections = blend_tree->get_node_connection_array("output");
-	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, "The output node still has one input.");
+	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, vformat("The output node should still have one input, got %d.", connections != nullptr ? static_cast<int>(connections->size()) : -1));
 	CHECK_EQ(connections->operator[](0), StringName("renamed_node"));
 
 	// Test node removal.
@@ -79,7 +79,7 @@ TEST_CASE("[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add Ani
 	CHECK_FALSE(blend_tree->has_node("renamed_node"));
 
 	connections = blend_tree->get_node_connection_array("output");
-	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, "The output node still has one input.");
+	REQUIRE_OR_RETURN(connections != nullptr && connections->size() == 1, vformat("The output node should still have one input, got %d.", connections != nullptr ? static_cast<int>(connections->size()) : -1));
 	CHECK_EQ(connections->operator[](0), StringName());
 }
 

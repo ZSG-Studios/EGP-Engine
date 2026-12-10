@@ -202,6 +202,7 @@ TEST_CASE("[SceneTree][SplitContainer] Dragger visibility") {
 	split_container->add_child(child_a);
 	split_container->add_child(child_b);
 	SplitContainerDragger *dragger = Object::cast_to<SplitContainerDragger>(split_container->get_child(2, true));
+	REQUIRE_OR_RETURN(dragger != nullptr, "The split container has its internal dragger.");
 
 	split_container->add_theme_constant_override("autohide", 0);
 	MessageQueue::get_singleton()->flush();
@@ -290,6 +291,10 @@ TEST_CASE("[SceneTree][SplitContainer] Collapsed") {
 
 		// Dragger is disabled, cannot drag.
 		SEND_GUI_MOUSE_BUTTON_EVENT(Point2(1, 1), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+		// The subcase never releases the button itself; release it on any exit.
+		TestScopeExit release_left([] {
+			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(Point2(10, 1), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+		});
 		MessageQueue::get_singleton()->flush();
 		CHECK_RECTS(get_rects(split_container, 0, sep.x), get_child_rects(split_container));
 		CHECK(split_container->get_split_offset() == 0);
@@ -1483,6 +1488,13 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Grab the dragger.
 			SEND_GUI_MOUSE_BUTTON_EVENT(mouse_offset + Point2(0, dragger_pos), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+			// Releases the button if a check below returns before the release does.
+			bool left_held = true;
+			TestScopeExit release_left([&] {
+				if (left_held) {
+					SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(0, dragger_pos), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+				}
+			});
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.y, false), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1529,6 +1541,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Release.
 			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(0, dragger_pos), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+			left_held = false;
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.y, false), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1551,6 +1564,13 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Grab the dragger.
 			SEND_GUI_MOUSE_BUTTON_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+			// Releases the button if a check below returns before the release does.
+			bool left_held = true;
+			TestScopeExit release_left([&] {
+				if (left_held) {
+					SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+				}
+			});
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1588,6 +1608,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Release.
 			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+			left_held = false;
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1608,6 +1629,13 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Grab the dragger.
 			SEND_GUI_MOUSE_BUTTON_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+			// Releases the button if a check below returns before the release does.
+			bool left_held = true;
+			TestScopeExit release_left([&] {
+				if (left_held) {
+					SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+				}
+			});
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1645,6 +1673,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Release.
 			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+			left_held = false;
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1665,6 +1694,13 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Grab the dragger.
 			SEND_GUI_MOUSE_BUTTON_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+			// Releases the button if a check below returns before the release does.
+			bool left_held = true;
+			TestScopeExit release_left([&] {
+				if (left_held) {
+					SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+				}
+			});
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1702,6 +1738,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Release.
 			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+			left_held = false;
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1723,6 +1760,13 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Grab the dragger.
 			SEND_GUI_MOUSE_BUTTON_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::LEFT, Key::NONE);
+			// Releases the button if a check below returns before the release does.
+			bool left_held = true;
+			TestScopeExit release_left([&] {
+				if (left_held) {
+					SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+				}
+			});
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
@@ -1760,6 +1804,7 @@ TEST_CASE("[SceneTree][SplitContainer] Two children") {
 
 			// Release.
 			SEND_GUI_MOUSE_BUTTON_RELEASED_EVENT(mouse_offset + Point2(dragger_pos, 0), MouseButton::LEFT, MouseButtonMask::NONE, Key::NONE);
+			left_held = false;
 			MessageQueue::get_singleton()->flush();
 			CHECK_RECTS(get_rects(split_container, dragger_pos, sep.x), get_child_rects(split_container));
 			CHECK(split_container->get_split_offset() == dragger_pos + split_dragger_ofs);
