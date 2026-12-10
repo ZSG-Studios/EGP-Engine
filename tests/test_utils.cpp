@@ -1,6 +1,4 @@
-		// props is an RBMap: find() returns its Element, or nullptr.
-		const RBMap<StringName, ProjectSettings::VariantContainer>::Element *saved = p_state.props.find(E.key);
-		if (saved == nullptr || saved->value().variant != E.value.variant) {/**************************************************************************/
+/**************************************************************************/
 /*  test_utils.cpp                                                        */
 /**************************************************************************/
 /*                         This file is part of:                          */
