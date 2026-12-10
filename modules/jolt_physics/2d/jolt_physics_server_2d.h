@@ -293,6 +293,9 @@ public:
 
 	virtual int get_process_info(PS2DE::ProcessInfo p_info) override;
 
+	// Shape lookup for the direct space state queries (WP5), as on the 3D server.
+	JoltShape2D *get_shape(const RID &p_rid) const { return shape_owner.get_or_null(p_rid); }
+
 	bool is_active() const { return active; }
 	bool is_on_separate_thread() const { return on_separate_thread; }
 
