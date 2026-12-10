@@ -9,9 +9,9 @@ uint32_t pcg32_random_r(pcg32_random_t* rng)
     // Advance internal state
     rng->state = oldstate * 6364136223846793005ULL + (rng->inc|1);
     // Calculate output function (XSH RR), uses old state for max ILP
-    uint32_t xorshifted = ((oldstate >> 18u) ^ oldstate) >> 27u;
+    uint32_t xorshifted = static_cast<uint32_t>(((oldstate >> 18u) ^ oldstate) >> 27u);
     uint32_t rot = oldstate >> 59u;
-    return (xorshifted >> rot) | (xorshifted << ((-rot) & 31));
+    return (xorshifted >> rot) | (xorshifted << ((0u - rot) & 31));
 }
 
 // Source from http://www.pcg-random.org/downloads/pcg-c-basic-0.9.zip
@@ -41,7 +41,7 @@ uint32_t pcg32_boundedrand_r(pcg32_random_t *rng, uint32_t bound) {
 	//
 	// because this version will calculate the same modulus, but the LHS
 	// value is less than 2^32.
-	uint32_t threshold = -bound % bound;
+	uint32_t threshold = (0u - bound) % bound;
 
 	// Uniformity guarantees that this loop will terminate.  In practice, it
 	// should usually terminate quickly; on average (assuming all bounds are

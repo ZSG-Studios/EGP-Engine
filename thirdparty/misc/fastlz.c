@@ -87,7 +87,7 @@ int fastlz1_compress(const void* input, int length, void* output) {
   if (FASTLZ_UNLIKELY(length < 4)) {
     if (length) {
       /* create literal copy only */
-      *op++ = length - 1;
+      *op++ = (uint8_t)(length - 1);
       ip_bound++;
       while (ip <= ip_bound) *op++ = *ip++;
       return length + 1;
@@ -123,7 +123,7 @@ int fastlz1_compress(const void* input, int length, void* output) {
     htab[hval] = anchor;
 
     /* calculate distance to the match */
-    distance = anchor - ref;
+    distance = (uint32_t)(anchor - ref);
 
     /* is this a match? check the first 3 bytes */
     if (distance == 0 || (distance >= MAX_L1_DISTANCE) || *ref++ != *ip++ ||
@@ -162,7 +162,7 @@ int fastlz1_compress(const void* input, int length, void* output) {
 
     /* if we have copied something, adjust the copy count */
     if (copy) /* copy is biased, '0' means 1 byte copy */
-      *(op - copy - 1) = copy - 1;
+      *(op - copy - 1) = (uint8_t)(copy - 1);
     else
       /* back, to overwrite the copy count */
       op--;
@@ -172,23 +172,23 @@ int fastlz1_compress(const void* input, int length, void* output) {
 
     /* length is biased, '1' means a match of 3 bytes */
     ip -= 3;
-    len = ip - anchor;
+    len = (uint32_t)(ip - anchor);
 
     /* encode the match */
     if (FASTLZ_UNLIKELY(len > MAX_LEN - 2))
       while (len > MAX_LEN - 2) {
-        *op++ = (7 << 5) + (distance >> 8);
+        *op++ = (uint8_t)((7 << 5) + (distance >> 8));
         *op++ = MAX_LEN - 2 - 7 - 2;
         *op++ = (distance & 255);
         len -= MAX_LEN - 2;
       }
 
     if (len < 7) {
-      *op++ = (len << 5) + (distance >> 8);
+      *op++ = (uint8_t)((len << 5) + (distance >> 8));
       *op++ = (distance & 255);
     } else {
-      *op++ = (7 << 5) + (distance >> 8);
-      *op++ = len - 7;
+      *op++ = (uint8_t)((7 << 5) + (distance >> 8));
+      *op++ = (uint8_t)(len - 7);
       *op++ = (distance & 255);
     }
 
@@ -226,11 +226,11 @@ int fastlz1_compress(const void* input, int length, void* output) {
 
   /* if we have copied something, adjust the copy length */
   if (copy)
-    *(op - copy - 1) = copy - 1;
+    *(op - copy - 1) = (uint8_t)(copy - 1);
   else
     op--;
 
-  return op - (uint8_t*)output;
+  return (int)(op - (uint8_t*)output);
 }
 
 #if defined(FASTLZ_USE_MEMMOVE) && (FASTLZ_USE_MEMMOVE == 0)
@@ -316,7 +316,7 @@ int fastlz1_decompress(const void* input, int length, void* output,
     ctrl = *ip++;
   }
 
-  return op - (uint8_t*)output;
+  return (int)(op - (uint8_t*)output);
 }
 
 int fastlz2_compress(const void* input, int length, void* output) {
@@ -334,7 +334,7 @@ int fastlz2_compress(const void* input, int length, void* output) {
   if (FASTLZ_UNLIKELY(length < 4)) {
     if (length) {
       /* create literal copy only */
-      *op++ = length - 1;
+      *op++ = (uint8_t)(length - 1);
       ip_bound++;
       while (ip <= ip_bound) *op++ = *ip++;
       return length + 1;
@@ -378,7 +378,7 @@ int fastlz2_compress(const void* input, int length, void* output) {
     htab[hval] = anchor;
 
     /* calculate distance to the match */
-    distance = anchor - ref;
+    distance = (uint32_t)(anchor - ref);
 
     /* is this a match? check the first 3 bytes */
     if (distance == 0 || (distance >= MAX_FARDISTANCE) || *ref++ != *ip++ ||
@@ -425,7 +425,7 @@ int fastlz2_compress(const void* input, int length, void* output) {
 
     /* if we have copied something, adjust the copy count */
     if (copy) /* copy is biased, '0' means 1 byte copy */
-      *(op - copy - 1) = copy - 1;
+      *(op - copy - 1) = (uint8_t)(copy - 1);
     else
       /* back, to overwrite the copy count */
       op--;
@@ -435,34 +435,34 @@ int fastlz2_compress(const void* input, int length, void* output) {
 
     /* length is biased, '1' means a match of 3 bytes */
     ip -= 3;
-    len = ip - anchor;
+    len = (uint32_t)(ip - anchor);
 
     /* encode the match */
     if (distance < MAX_L2_DISTANCE) {
       if (len < 7) {
-        *op++ = (len << 5) + (distance >> 8);
+        *op++ = (uint8_t)((len << 5) + (distance >> 8));
         *op++ = (distance & 255);
       } else {
-        *op++ = (7 << 5) + (distance >> 8);
+        *op++ = (uint8_t)((7 << 5) + (distance >> 8));
         for (len -= 7; len >= 255; len -= 255) *op++ = 255;
-        *op++ = len;
+        *op++ = (uint8_t)len;
         *op++ = (distance & 255);
       }
     } else {
       /* far away, but not yet in the another galaxy... */
       if (len < 7) {
         distance -= MAX_L2_DISTANCE;
-        *op++ = (len << 5) + 31;
+        *op++ = (uint8_t)((len << 5) + 31);
         *op++ = 255;
-        *op++ = distance >> 8;
+        *op++ = (uint8_t)(distance >> 8);
         *op++ = distance & 255;
       } else {
         distance -= MAX_L2_DISTANCE;
         *op++ = (7 << 5) + 31;
         for (len -= 7; len >= 255; len -= 255) *op++ = 255;
-        *op++ = len;
+        *op++ = (uint8_t)len;
         *op++ = 255;
-        *op++ = distance >> 8;
+        *op++ = (uint8_t)(distance >> 8);
         *op++ = distance & 255;
       }
     }
@@ -501,14 +501,14 @@ int fastlz2_compress(const void* input, int length, void* output) {
 
   /* if we have copied something, adjust the copy length */
   if (copy)
-    *(op - copy - 1) = copy - 1;
+    *(op - copy - 1) = (uint8_t)(copy - 1);
   else
     op--;
 
   /* marker for fastlz2 */
   *(uint8_t*)output |= (1 << 5);
 
-  return op - (uint8_t*)output;
+  return (int)(op - (uint8_t*)output);
 }
 
 int fastlz2_decompress(const void* input, int length, void* output,
@@ -562,7 +562,7 @@ int fastlz2_decompress(const void* input, int length, void* output,
     ctrl = *ip++;
   }
 
-  return op - (uint8_t*)output;
+  return (int)(op - (uint8_t*)output);
 }
 
 int fastlz_compress(const void* input, int length, void* output) {

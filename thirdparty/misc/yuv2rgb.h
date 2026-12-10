@@ -831,9 +831,9 @@ do {                             \
 
 #define STORE(Y,DSTPTR)         \
 do {                            \
-    *(DSTPTR)++ = (Y)>>11;      \
-    *(DSTPTR)++ = (Y)>>22;       \
-    *(DSTPTR)++ = (Y);          \
+    *(DSTPTR)++ = static_cast<uint8_t>((Y)>>11); \
+    *(DSTPTR)++ = static_cast<uint8_t>((Y)>>22); \
+    *(DSTPTR)++ = static_cast<uint8_t>(Y);       \
 	*(DSTPTR)++ = 255;           \
 } while (0 == 1)
 

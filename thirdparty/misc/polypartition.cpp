@@ -121,7 +121,7 @@ TPPLPartition::PartitionVertex::PartitionVertex() :
 
 TPPLPoint TPPLPartition::Normalize(const TPPLPoint &p) {
   TPPLPoint r;
-  tppl_float n = sqrt(p.x * p.x + p.y * p.y);
+  real_t n = static_cast<real_t>(sqrt(p.x * p.x + p.y * p.y));
   if (n != 0) {
     r = p / n;
   } else {
@@ -185,8 +185,8 @@ int TPPLPartition::Intersects(TPPLPoint &p11, TPPLPoint &p12, TPPLPoint &p21, TP
 // Removes holes from inpolys by merging them with non-holes.
 int TPPLPartition::RemoveHoles(TPPLPolyList *inpolys, TPPLPolyList *outpolys) {
   TPPLPolyList polys;
-  TPPLPolyList::Element *holeiter, *polyiter, *iter, *iter2;
-  long i, i2, holepointindex, polypointindex;
+  TPPLPolyList::Element *holeiter = NULL, *polyiter = NULL, *iter, *iter2;
+  long i, i2, holepointindex = 0, polypointindex = 0;
   TPPLPoint holepoint, polypoint, bestpolypoint;
   TPPLPoint linep1, linep2;
   TPPLPoint v1, v2;
@@ -546,7 +546,7 @@ int TPPLPartition::ConvexPartition_HM(TPPLPoly *poly, TPPLPolyList *parts) {
   TPPLPoly *poly1 = NULL, *poly2 = NULL;
   TPPLPoly newpoly;
   TPPLPoint d1, d2, p1, p2, p3;
-  long i11, i12, i21, i22, i13, i23, j, k;
+  long i11, i12, i21 = 0, i22 = 0, i13, i23, j, k;
   bool isdiagonal;
   long numreflex;
 
@@ -701,7 +701,7 @@ int TPPLPartition::Triangulate_OPT(TPPLPoly *poly, TPPLPolyList *triangles) {
   DPState **dpstates = NULL;
   TPPLPoint p1, p2, p3, p4;
   long bestvertex;
-  tppl_float weight, minweight, d1, d2;
+  tppl_float weight, minweight = 0, d1, d2;
   Diagonal diagonal, newdiagonal;
   DiagonalList diagonals;
   TPPLPoly triangle;

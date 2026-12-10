@@ -153,10 +153,10 @@ out:
         /* Perform a verbatim flush if needed */
         if (flush) {
             if (verblen == 1) {
-                flush[0] = (signed char)254;
+                flush[0] = '\xFE';
                 flush[1] = verb[0];
             } else {
-                flush[0] = (signed char)255;
+                flush[0] = '\xFF';
                 flush[1] = (signed char)(verblen-1);
                 memcpy(flush+2,verb,verblen);
             }
@@ -164,7 +164,7 @@ out:
             verblen = 0;
         }
     }
-    return out-_out;
+    return (int)(out-_out);
 }
 
 int smaz_decompress(const char *in, int inlen, char *out, int outlen) {
@@ -196,7 +196,7 @@ int smaz_decompress(const char *in, int inlen, char *out, int outlen) {
         } else {
             /* Codebook entry */
             const char *s = Smaz_rcb[*c];
-            int len = strlen(s);
+            int len = (int)strlen(s);
 
             if (outlen < len) return _outlen+1;
             memcpy(out,s,len);
@@ -206,5 +206,5 @@ int smaz_decompress(const char *in, int inlen, char *out, int outlen) {
             inlen--;
         }
     }
-    return out-_out;
+    return (int)(out-_out);
 }
