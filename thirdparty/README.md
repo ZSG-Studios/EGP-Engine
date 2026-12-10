@@ -546,6 +546,7 @@ Patches:
 
 - `0001-warning-set.patch` (EGP: removes Jolt's GCC and MSVC warning suppression so EGP's warning set, see warnings.lua, applies to Jolt; fixes for the warnings this exposes are added to this patch as the Linux and Windows builds report them. Public API changes: `EPathRotationConstraintType::Free` is `Unconstrained` and `EStateRecorderState::Constraints` is `ConstraintStates` (GCC -Wshadow against `JPH::Free` and the `Constraints` array type); `Color` holds its channels as plain members, without the `mU32` union member (MSVC C4201))
 - `0002-validate-contact-cache.patch` (EGP: adds `PhysicsSystem::ValidateContactCacheForAllBodies()`, which resets every body's InvalidateContactCache flag as the end of a step does. Jolt's SaveState does not record that flag, so the 2D adapter's rollback restore clears it and puts back its own record of the pending invalidations.)
+- `0003-vehicle-tester-lock-check.patch` (EGP: the vehicle collision testers skip a hit whose body cannot be locked, instead of only asserting that the lock succeeded. Jolt main has no such check; GCC reported -Wstringop-overflow on the possibly null body.)
 
 Build settings (EGP):
 
