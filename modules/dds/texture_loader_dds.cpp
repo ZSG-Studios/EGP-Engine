@@ -506,7 +506,7 @@ static Ref<Resource> _dds_create_texture(const Vector<Ref<Image>> &p_images, uin
 	return Ref<Resource>();
 }
 
-static Ref<Resource> _dds_create_texture_from_images(const Vector<Ref<Image>> &p_images, DDSFormat p_dds_format, uint32_t p_width, uint32_t p_height, uint32_t p_mipmaps, uint32_t p_pitch, uint32_t p_flags, uint32_t p_layer_count, uint32_t p_dds_type, Error *r_error) {
+static Ref<Resource> _dds_create_texture_from_images(const Vector<Ref<Image>> &p_images, DDSFormat, uint32_t p_width, uint32_t p_height, uint32_t p_mipmaps, uint32_t, uint32_t, uint32_t p_layer_count, uint32_t p_dds_type, Error *r_error) {
 	return _dds_create_texture(p_images, p_dds_type, p_width, p_height, p_layer_count, p_mipmaps, r_error);
 }
 
@@ -751,7 +751,7 @@ static Ref<Resource> _dds_load_from_file(const String &p_path, Error *r_error) {
 	return _dds_load_from_buffer(f, r_error, p_path);
 }
 
-Ref<Resource> ResourceFormatDDS::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatDDS::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	return _dds_load_from_file(p_path, r_error);
 }
 
