@@ -31,6 +31,11 @@ public partial class VariantUtils
         }
     }
 
+    /// <summary>
+    /// Creates a native Variant holding <paramref name="from"/>, using the conversion for
+    /// <typeparamref name="T"/> (the matching <c>CreateFrom*</c> method). The caller owns the returned native
+    /// value and must dispose it. Throws for a type Variant cannot hold.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static godot_variant CreateFrom<[MustBeVariant] T>(scoped in T from)
     {
@@ -234,6 +239,10 @@ public partial class VariantUtils
         return GenericConversion<T>.ToVariant(from);
     }
 
+    /// <summary>
+    /// Converts the native Variant <paramref name="variant"/> to <typeparamref name="T"/>, using the conversion
+    /// for that type (the matching <c>ConvertTo*</c> method). Throws for a type Variant cannot hold.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static T ConvertTo<[MustBeVariant] T>(in godot_variant variant)
     {
