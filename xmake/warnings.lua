@@ -34,14 +34,22 @@ local gcc_c = {"-Wenum-conversion"}
 local gcc_cxx = {"-Wctor-dtor-privacy", "-Wnon-virtual-dtor", "-Wplacement-new=1", "-Wvirtual-inheritance"}
 local msvc = {"/W4"}
 
+-- The warning flags for one platform as plain lists, for builds that are not xmake targets
+-- (EGP-Tools' CMake adapter): {c_and_cxx = {...}, c = {...}, cxx = {...}}.
+-- platform is "windows" (MSVC) or "linux" (GCC). Each call returns fresh tables.
+function lists(platform)
+    if platform == "windows" then
+        return {c_and_cxx = table.join(msvc), c = {}, cxx = {}}
+    end
+    assert(platform == "linux", "EGP warnings exist for linux and windows only, not " .. tostring(platform))
+    return {c_and_cxx = table.join(gcc_c_and_cxx), c = table.join(gcc_c), cxx = table.join(gcc_cxx)}
+end
+
 function apply(target)
     if target:data("egp.warnings.applied") then return end
     target:data_set("egp.warnings.applied", true)
-    if target:is_plat("windows") then
-        target:add("cxflags", msvc, {force = true})
-    else
-        target:add("cxflags", gcc_c_and_cxx, {force = true})
-        target:add("cflags", gcc_c, {force = true})
-        target:add("cxxflags", gcc_cxx, {force = true})
-    end
+    local flags = lists(target:is_plat("windows") and "windows" or "linux")
+    target:add("cxflags", flags.c_and_cxx, {force = true})
+    if #flags.c > 0 then target:add("cflags", flags.c, {force = true}) end
+    if #flags.cxx > 0 then target:add("cxxflags", flags.cxx, {force = true}) end
 end
