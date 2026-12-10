@@ -1,0 +1,490 @@
+/**************************************************************************/
+/*  test_jolt_2d_queries.h                                                */
+/**************************************************************************/
+/*                         This file is part of:                          */
+/*                             GODOT ENGINE                               */
+/*                        https://godotengine.org                         */
+/**************************************************************************/
+/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
+/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
+/*                                                                        */
+/* Permission is hereby granted, free of charge, to any person obtaining  */
+/* a copy of this software and associated documentation files (the        */
+/* "Software"), to deal in the Software without restriction, including    */
+/* without limitation the rights to use, copy, modify, merge, publish,    */
+/* distribute, sublicense, and/or sell copies of the Software, and to     */
+/* permit persons to whom the Software is furnished to do so, subject to  */
+/* the following conditions:                                              */
+/*                                                                        */
+/* The above copyright notice and this permission notice shall be         */
+/* included in all copies or substantial portions of the Software.        */
+/*                                                                        */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
+/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
+/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
+/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
+/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
+/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
+/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
+/**************************************************************************/
+
+#pragma once
+
+#include "test_jolt_2d_helpers.h"
+
+#include "core/variant/dictionary.h"
+
+// T-Q1 ... T-Q12 (PLAN-B 9, WP5): the PhysicsDirectSpaceState2D queries and body_test_motion with Godot 2D semantics.
+// The tests that need real shapes are pending on WP2 (the 2D shapes): until WP2 merges every shape builds nothing,
+// so they run as TEST_CASE_MAY_FAIL with "Pending WP2" in their names. Switch each to TEST_CASE when WP2 merges;
+// the final gate is all tests on.
+namespace TestJolt2DQueries {
+
+using namespace TestJolt2D;
+
+inline constexpr real_t NORMAL_TOLERANCE = real_t(0.001);
+inline constexpr real_t CAST_TOLERANCE = real_t(0.5);
+
+class QueryScope : public ServerScope {
+public:
+	PhysicsDirectSpaceState2D *get_state() {
+		PhysicsDirectSpaceState2D *state = server->space_get_direct_state(space);
+		REQUIRE_MESSAGE(state != nullptr, "The Jolt Physics 2D space has no direct state.");
+		return state;
+	}
+
+	RID capsule(real_t p_radius, real_t p_height) {
+		const RID shape = server->capsule_shape_create();
+		server->shape_set_data(shape, Vector2(p_radius, p_height));
+		shapes.push_back(shape);
+		return shape;
+	}
+
+	RID convex_polygon(const PackedVector2Array &p_points) {
+		const RID shape = server->convex_polygon_shape_create();
+		server->shape_set_data(shape, p_points);
+		shapes.push_back(shape);
+		return shape;
+	}
+
+	// Pairs of points, one segment per pair.
+	RID concave_polygon(const PackedVector2Array &p_segments) {
+		const RID shape = server->concave_polygon_shape_create();
+		server->shape_set_data(shape, p_segments);
+		shapes.push_back(shape);
+		return shape;
+	}
+
+	RID segment(const Vector2 &p_a, const Vector2 &p_b) {
+		const RID shape = server->segment_shape_create();
+		server->shape_set_data(shape, Rect2(p_a, p_b));
+		shapes.push_back(shape);
+		return shape;
+	}
+
+	RID separation_ray(real_t p_length, bool p_slide_on_slope) {
+		Dictionary data;
+		data["length"] = p_length;
+		data["slide_on_slope"] = p_slide_on_slope;
+
+		const RID shape = server->separation_ray_shape_create();
+		server->shape_set_data(shape, data);
+		shapes.push_back(shape);
+		return shape;
+	}
+
+	bool test_motion(RID p_body, const Vector2 &p_motion, PS2DT::MotionResult &r_result, bool p_recovery_as_collision = false, bool p_collide_separation_ray = false) {
+		PS2DT::MotionParameters parameters(get_transform(p_body), p_motion);
+		parameters.recovery_as_collision = p_recovery_as_collision;
+		parameters.collide_separation_ray = p_collide_separation_ray;
+		return server->body_test_motion(p_body, parameters, &r_result);
+	}
+};
+
+inline PackedVector2Array square_points(real_t p_half_extent) {
+	PackedVector2Array points;
+	points.push_back(Vector2(-p_half_extent, -p_half_extent));
+	points.push_back(Vector2(p_half_extent, -p_half_extent));
+	points.push_back(Vector2(p_half_extent, p_half_extent));
+	points.push_back(Vector2(-p_half_extent, p_half_extent));
+	return points;
+}
+
+inline PackedVector2Array square_segments(real_t p_half_extent) {
+	const PackedVector2Array corners = square_points(p_half_extent);
+	PackedVector2Array segments;
+	for (int i = 0; i < corners.size(); i++) {
+		segments.push_back(corners[i]);
+		segments.push_back(corners[(i + 1) % corners.size()]);
+	}
+	return segments;
+}
+
+inline bool cast_ray(PhysicsDirectSpaceState2D *p_state, const Vector2 &p_from, const Vector2 &p_to, PS2DT::RayResult &r_result, bool p_hit_from_inside = false) {
+	PS2DT::RayParameters parameters;
+	parameters.from = p_from;
+	parameters.to = p_to;
+	parameters.hit_from_inside = p_hit_from_inside;
+	return p_state->intersect_ray(parameters, r_result);
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q1 intersect_ray hits each shape type, and hit_from_inside reports the start") {
+	QueryScope scope;
+
+	// One shape per row, each with its left edge where the ray along the row enters it.
+	struct Row {
+		const char *name;
+		RID shape;
+		real_t left_edge;
+	};
+	const Row rows[] = {
+		{ "rectangle", scope.rectangle(Vector2(50, 50)), real_t(-50.0) },
+		{ "circle", scope.circle(real_t(30.0)), real_t(-30.0) },
+		{ "capsule", scope.capsule(real_t(20.0), real_t(100.0)), real_t(-20.0) },
+		{ "convex polygon", scope.convex_polygon(square_points(real_t(40.0))), real_t(-40.0) },
+		{ "segment", scope.segment(Vector2(0, -50), Vector2(0, 50)), real_t(0.0) },
+		{ "concave polygon", scope.concave_polygon(square_segments(real_t(40.0))), real_t(-40.0) },
+	};
+
+	constexpr real_t ROW_SPACING = real_t(200.0);
+	int row_index = 0;
+	for (const Row &row : rows) {
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, ROW_SPACING * row_index)), row.shape);
+		row_index++;
+	}
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+
+	row_index = 0;
+	for (const Row &row : rows) {
+		const real_t y = ROW_SPACING * row_index;
+		row_index++;
+
+		PS2DT::RayResult result;
+		INFO(row.name);
+		REQUIRE(cast_ray(state, Vector2(-300, y), Vector2(300, y), result));
+		CHECK(is_near(result.position, Vector2(row.left_edge, y)));
+		CHECK(is_near(result.normal, Vector2(-1, 0), NORMAL_TOLERANCE));
+		CHECK(result.rid == scope.bodies[row_index - 1]);
+		CHECK(result.shape == 0);
+	}
+
+	// From inside the rectangle: the start and a zero normal with hit_from_inside, and no hit without it.
+	PS2DT::RayResult inside;
+	REQUIRE(cast_ray(state, Vector2(0, 0), Vector2(150, 0), inside, true));
+	CHECK(is_near(inside.position, Vector2(0, 0)));
+	CHECK(inside.normal == Vector2());
+	CHECK(inside.rid == scope.bodies[0]);
+
+	PS2DT::RayResult ignored;
+	CHECK_FALSE(cast_ray(state, Vector2(0, 0), Vector2(150, 0), ignored, false));
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q2 intersect_point filters by canvas instance and pickable") {
+	QueryScope scope;
+
+	const RID shape = scope.rectangle(Vector2(20, 20));
+	const RID on_canvas = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), shape);
+	const RID off_canvas = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), shape);
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.segment(Vector2(-20, 0), Vector2(20, 0)));
+
+	const ObjectID canvas_instance = ObjectID(uint64_t(4242));
+	scope.server->body_attach_canvas_instance_id(on_canvas, canvas_instance);
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+	PS2DT::ShapeResult results[8];
+
+	// Godot compares the canvas instance ids always, an unset one included; segments contain no points.
+	PS2DT::PointParameters parameters;
+	parameters.position = Vector2(5, 0);
+	REQUIRE(state->intersect_point(parameters, results, 8) == 1);
+	CHECK(results[0].rid == off_canvas);
+
+	parameters.canvas_instance_id = canvas_instance;
+	REQUIRE(state->intersect_point(parameters, results, 8) == 1);
+	CHECK(results[0].rid == on_canvas);
+
+	scope.server->body_set_pickable(on_canvas, false);
+	parameters.pick_point = true;
+	CHECK(state->intersect_point(parameters, results, 8) == 0);
+
+	parameters.pick_point = false;
+	CHECK(state->intersect_point(parameters, results, 8) == 1);
+
+	// Outside every shape.
+	parameters.position = Vector2(100, 100);
+	CHECK(state->intersect_point(parameters, results, 8) == 0);
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q3 intersect_shape uses the margin and the motion") {
+	QueryScope scope;
+
+	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+	const RID query_shape = scope.circle(real_t(10.0));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+	PS2DT::ShapeResult results[4];
+
+	// The circle's edge is 40 px from the box.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = query_shape;
+	parameters.transform = Transform2D(real_t(0.0), Vector2(100, 0));
+	CHECK(state->intersect_shape(parameters, results, 4) == 0);
+
+	parameters.margin = real_t(45.0);
+	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	CHECK(results[0].rid == box);
+
+	parameters.margin = real_t(0.0);
+	parameters.motion = Vector2(-50, 0);
+	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	CHECK(results[0].rid == box);
+
+	parameters.motion = Vector2(0, 100);
+	CHECK(state->intersect_shape(parameters, results, 4) == 0);
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px") {
+	QueryScope scope;
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+
+	// The circle touches the box after 140 of its 200 px.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.circle(real_t(10.0));
+	parameters.transform = Transform2D(real_t(0.0), Vector2(200, 0));
+	parameters.motion = Vector2(-200, 0);
+
+	real_t safe = real_t(0.0);
+	real_t unsafe = real_t(0.0);
+	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	CHECK(is_near(safe * real_t(200.0), real_t(140.0), CAST_TOLERANCE));
+	CHECK(unsafe >= safe);
+	CHECK(is_near(unsafe * real_t(200.0), real_t(140.0), CAST_TOLERANCE));
+
+	// A motion that misses.
+	parameters.motion = Vector2(0, -200);
+	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	CHECK(safe == real_t(1.0));
+	CHECK(unsafe == real_t(1.0));
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
+	QueryScope scope;
+
+	// The box's top is at y = -50 and it moves right.
+	const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
+	scope.server->body_set_state(box, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(30, 0));
+
+	PhysicsDirectSpaceState2D *state = scope.get_state();
+
+	// The circle sinks 5 px into the top.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = scope.circle(real_t(10.0));
+	parameters.transform = Transform2D(real_t(0.0), Vector2(0, -55));
+
+	Vector2 points[16];
+	int count = 0;
+	REQUIRE(state->collide_shape(parameters, points, 8, count));
+	REQUIRE(count >= 1);
+	for (int i = 0; i < count; i++) {
+		CHECK(is_near(points[i * 2 + 1].y, real_t(-50.0), CAST_TOLERANCE));
+		CHECK(is_near(points[i * 2 + 0].distance_to(points[i * 2 + 1]), real_t(5.0), CAST_TOLERANCE));
+	}
+
+	// Half a pixel above the top, inside a 1 px margin.
+	parameters.transform = Transform2D(real_t(0.0), Vector2(0, -60.5));
+	parameters.margin = real_t(1.0);
+
+	PS2DT::ShapeRestInfo rest;
+	REQUIRE(state->rest_info(parameters, &rest));
+	CHECK(rest.rid == box);
+	CHECK(rest.shape == 0);
+	CHECK(is_near(rest.normal, Vector2(0, -1), NORMAL_TOLERANCE));
+	CHECK(is_near(rest.point, Vector2(0, -50), CAST_TOLERANCE));
+	CHECK(is_near(rest.linear_velocity, Vector2(30, 0)));
+
+	// Outside the margin.
+	parameters.margin = real_t(0.1);
+	CHECK_FALSE(state->rest_info(parameters, &rest));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q6 body_test_motion with nothing in the way travels the whole motion") {
+	QueryScope scope;
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.circle(real_t(10.0)));
+
+	PS2DT::MotionResult result;
+	CHECK_FALSE(scope.test_motion(body, Vector2(100, -40), result, true));
+	CHECK(is_near(result.travel, Vector2(100, -40)));
+	CHECK(result.remainder == Vector2());
+	CHECK(result.collider_id.is_null());
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q7 recovery_as_collision reports a resting floor") {
+	QueryScope scope;
+
+	// The floor's top is at y = 80; the body stands on it.
+	const RID floor_body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(500, 20)));
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 70)), scope.rectangle(Vector2(10, 10)));
+
+	PS2DT::MotionResult result;
+	REQUIRE(scope.test_motion(body, Vector2(10, 0), result, true));
+	CHECK(result.collider == floor_body);
+	CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
+	CHECK(is_near(result.collision_point.y, real_t(80.0), CAST_TOLERANCE));
+	CHECK(is_near(result.travel.x, real_t(10.0), CAST_TOLERANCE));
+
+	PS2DT::MotionResult free_result;
+	CHECK_FALSE(scope.test_motion(body, Vector2(10, 0), free_result, false));
+	CHECK(is_near(free_result.travel.x, real_t(10.0), CAST_TOLERANCE));
+	CHECK(free_result.travel.y <= real_t(0.0));
+	CHECK(free_result.travel.y > -CAST_TOLERANCE);
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q8 collide_separation_ray decides whether a separation ray stops the motion") {
+	QueryScope scope;
+
+	// The floor's top is at y = 80; the ray reaches y = 70.
+	const RID floor_body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(500, 20)));
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 50)), scope.separation_ray(real_t(20.0), false));
+
+	PS2DT::MotionResult ignored;
+	CHECK_FALSE(scope.test_motion(body, Vector2(0, 20), ignored, false, false));
+	CHECK(is_near(ignored.travel, Vector2(0, 20)));
+
+	PS2DT::MotionResult snapped;
+	REQUIRE(scope.test_motion(body, Vector2(0, 20), snapped, false, true));
+	CHECK(snapped.collider == floor_body);
+	CHECK(is_near(snapped.travel.y, real_t(10.0), CAST_TOLERANCE));
+	CHECK(is_near(snapped.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q9 sliding over a floor of tiles hits no tile seam") {
+	QueryScope scope;
+
+	// Tiles of 32 px with their tops at y = 84.
+	const RID tile = scope.rectangle(Vector2(16, 16));
+	for (int i = -10; i <= 10; i++) {
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(real_t(32 * i), real_t(100.0))), tile);
+	}
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(-200, 74)), scope.rectangle(Vector2(10, 10)));
+
+	Transform2D transform = scope.get_transform(body);
+	for (int i = 0; i < 40; i++) {
+		PS2DT::MotionParameters parameters(transform, Vector2(10, 0));
+		PS2DT::MotionResult result;
+		if (scope.server->body_test_motion(body, parameters, &result)) {
+			CAPTURE(i);
+			CHECK(Math::abs(result.collision_normal.x) < real_t(0.1));
+		}
+
+		CHECK(is_near(result.travel.x, real_t(10.0), CAST_TOLERANCE));
+		transform.columns[2] += result.travel;
+	}
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q10 one-way platforms in the motion test") {
+	QueryScope scope;
+
+	// The platform's top is at y = 95 and its bottom at y = 105; it collides from above.
+	const RID platform = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(50, 5)));
+	scope.server->body_set_shape_as_one_way_collision(platform, 0, true, real_t(0.0), Vector2(0, 1));
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 130)), scope.rectangle(Vector2(10, 10)));
+
+	SUBCASE("Moving up through the platform is free") {
+		PS2DT::MotionResult result;
+		CHECK_FALSE(scope.test_motion(body, Vector2(0, -80), result));
+		CHECK(is_near(result.travel, Vector2(0, -80)));
+	}
+
+	SUBCASE("Moving down onto the platform collides") {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 50)));
+
+		PS2DT::MotionResult result;
+		REQUIRE(scope.test_motion(body, Vector2(0, 80), result));
+		CHECK(result.collider == platform);
+		CHECK(is_near(result.travel.y, real_t(35.0), CAST_TOLERANCE));
+		CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
+	}
+
+	SUBCASE("An overlap deeper than the valid depth passes through") {
+		// 3 px into the top, more than the motion margin.
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 88)));
+
+		PS2DT::MotionResult result;
+		CHECK_FALSE(scope.test_motion(body, Vector2(0, 10), result));
+		CHECK(is_near(result.travel, Vector2(0, 10)));
+
+		// A one-way margin of 5 px makes the overlap a contact.
+		scope.server->body_set_shape_as_one_way_collision(platform, 0, true, real_t(5.0), Vector2(0, 1));
+		CHECK(scope.test_motion(body, Vector2(0, 10), result));
+		CHECK(result.collider == platform);
+	}
+
+	SUBCASE("A platform moving up adds the distance it travelled to the valid depth") {
+		// Moving up 6 px per step.
+		scope.server->body_set_state(platform, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(0, -360));
+		scope.step();
+
+		// 3 px into the top of the platform where it is now.
+		const real_t top = scope.get_transform(platform).get_origin().y - real_t(5.0);
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, top - real_t(7.0))));
+
+		PS2DT::MotionResult result;
+		REQUIRE(scope.test_motion(body, Vector2(0, 10), result));
+		CHECK(result.collider == platform);
+	}
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q11 exclude_bodies, exclude_objects and collision exceptions") {
+	QueryScope scope;
+
+	// Two walls in the same place, 50 px to the right.
+	const RID wall_shape = scope.rectangle(Vector2(10, 50));
+	const RID wall_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(70, 0)), wall_shape);
+	const RID wall_b = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(70, 0)), wall_shape);
+	const ObjectID wall_b_id = ObjectID(uint64_t(9001));
+	scope.server->body_attach_object_instance_id(wall_b, wall_b_id);
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+
+	PS2DT::MotionParameters parameters(Transform2D(), Vector2(100, 0));
+	PS2DT::MotionResult result;
+
+	parameters.exclude_bodies.insert(wall_a);
+	REQUIRE(scope.server->body_test_motion(body, parameters, &result));
+	CHECK(result.collider == wall_b);
+	CHECK(result.collider_id == wall_b_id);
+
+	parameters.exclude_objects.insert(wall_b_id);
+	CHECK_FALSE(scope.server->body_test_motion(body, parameters, &result));
+	CHECK(is_near(result.travel, Vector2(100, 0)));
+
+	// A collision exception excludes a body as well.
+	parameters.exclude_objects.clear();
+	scope.server->body_add_collision_exception(body, wall_b);
+	CHECK_FALSE(scope.server->body_test_motion(body, parameters, &result));
+}
+
+TEST_CASE_MAY_FAIL("[Modules][JoltPhysics2D][Pending WP2] T-Q12 collider_velocity is a kinematic platform's velocity") {
+	QueryScope scope;
+
+	// The platform's top is at y = 80; the body stands on it.
+	const RID platform = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(100, 20)));
+	scope.server->body_set_state(platform, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(40, 0));
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 65)), scope.rectangle(Vector2(10, 10)));
+
+	PS2DT::MotionResult result;
+	REQUIRE(scope.test_motion(body, Vector2(0, 10), result));
+	CHECK(result.collider == platform);
+	CHECK(is_near(result.collider_velocity, Vector2(40, 0)));
+	CHECK(is_near(result.travel.y, real_t(5.0), CAST_TOLERANCE));
+}
+
+} // namespace TestJolt2DQueries
