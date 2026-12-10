@@ -338,7 +338,7 @@ bool get_one_way(const Leaf2D &p_leaf, Vector2 &r_direction, real_t &r_margin) {
 		return false;
 	}
 
-	const Transform2D shape_transform = p_leaf.object->get_transform() * p_leaf.object->get_shape_transform_scaled(p_leaf.shape_index);
+	const Transform2D shape_transform = p_leaf.object->get_transform_scaled() * p_leaf.object->get_shape_transform_scaled(p_leaf.shape_index);
 	r_direction = shape_transform.basis_xform(instance->get_one_way_direction()).normalized();
 	r_margin = instance->get_one_way_margin();
 	return true;
