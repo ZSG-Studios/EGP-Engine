@@ -1140,11 +1140,6 @@ for(;;)
 
   if (list[1] == 0) return TRUE;
   }
-
-/* LCOV_EXCL_START */
-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
-return FALSE;              /* Avoid compiler warnings */
-/* LCOV_EXCL_STOP */
 }
 
 

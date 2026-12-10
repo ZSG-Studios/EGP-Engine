@@ -5849,7 +5849,7 @@ if (count >= MAX_DIFF_CHARS)
   }
 
 chars->chars[count] = chr;
-chars->count = count + 1;
+chars->count = (sljit_u8)(count + 1);
 
 if (last)
   chars->last_count++;
@@ -6627,7 +6627,7 @@ if (range_right >= 0)
     do
       {
       if (update_table[(*char_set) & 0xff] > IN_UCHARS(i))
-        update_table[(*char_set) & 0xff] = IN_UCHARS(i);
+        update_table[(*char_set) & 0xff] = (sljit_u8)IN_UCHARS(i);
       char_set++;
       }
     while (char_set < char_set_end);

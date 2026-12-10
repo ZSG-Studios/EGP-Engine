@@ -573,7 +573,7 @@ while (TRUE)
     continue;
 
     case META_CAPTURE_NUMBER:
-    *captures++ = *(++pptr);
+    *captures++ = (uint16_t)(*(++pptr));
     continue;
 
     default:

@@ -2136,7 +2136,7 @@ typedef struct {
 #define UCD_BPROPS_MASK 0xfff
 
 #define UCD_SCRIPTX_PROP(prop) ((prop)->scriptx_bidiclass & UCD_SCRIPTX_MASK)
-#define UCD_BIDICLASS_PROP(prop) ((prop)->scriptx_bidiclass >> UCD_BIDICLASS_SHIFT)
+#define UCD_BIDICLASS_PROP(prop) ((uint32_t)((prop)->scriptx_bidiclass >> UCD_BIDICLASS_SHIFT))
 #define UCD_BPROPS_PROP(prop) ((prop)->bprops & UCD_BPROPS_MASK)
 
 #define UCD_CHARTYPE(ch)    GET_UCD(ch)->chartype

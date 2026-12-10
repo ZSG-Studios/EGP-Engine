@@ -2260,7 +2260,7 @@ get_ucp(PCRE2_SPTR *ptrptr, BOOL utf, BOOL *negptr, uint16_t *ptypeptr,
   uint16_t *pdataptr, int *errorcodeptr, compile_block *cb)
 {
 uint32_t c;
-ptrdiff_t i;
+ptrdiff_t i = 0;
 PCRE2_SIZE bot, top;
 PCRE2_SPTR ptr = *ptrptr;
 PCRE2_UCHAR name[50];
@@ -8531,11 +8531,6 @@ for (;; pptr++)
     break;    /* End literal character handling */
     }         /* End of big switch */
   }           /* End of big loop */
-
-/* LCOV_EXCL_START */
-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
-return 0;                  /* Avoid compiler warnings */
-/* LCOV_EXCL_STOP */
 }
 
 
@@ -8644,7 +8639,7 @@ OP_SCBRAPOS, happens later, after the group has been compiled. */
 if (*code == OP_CBRA)
   {
   capnumber = GET2(code, 1 + LINK_SIZE);
-  capitem.number = capnumber;
+  capitem.number = (uint16_t)capnumber;
   capitem.next = open_caps;
   capitem.assert_depth = cb->assert_depth;
   open_caps = &capitem;
@@ -8855,11 +8850,6 @@ for (;;)
   lookbehindlength = META_DATA(*pptr);
   pptr++;
   }
-
-/* LCOV_EXCL_START */
-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
-return 0;                  /* Avoid compiler warnings */
-/* LCOV_EXCL_STOP */
 }
 
 
@@ -10972,8 +10962,8 @@ re->limit_match = limit_match;
 re->limit_depth = limit_depth;
 re->first_codeunit = 0;
 re->last_codeunit = 0;
-re->bsr_convention = bsr;
-re->newline_convention = newline;
+re->bsr_convention = (uint16_t)bsr;
+re->newline_convention = (uint16_t)newline;
 re->max_lookbehind = 0;
 re->minlength = 0;
 re->top_bracket = 0;
@@ -11032,9 +11022,9 @@ regexrc = compile_regex(re->overall_options, re->extra_options, &code,
   &pptr, &errorcode, 0, &firstcu, &firstcuflags, &reqcu, &reqcuflags, NULL,
   NULL, &cb, NULL);
 if (regexrc < 0) re->flags |= PCRE2_MATCH_EMPTY;
-re->top_bracket = cb.bracount;
-re->top_backref = cb.top_backref;
-re->max_lookbehind = cb.max_lookbehind;
+re->top_bracket = (uint16_t)cb.bracount;
+re->top_backref = (uint16_t)cb.top_backref;
+re->max_lookbehind = (uint16_t)cb.max_lookbehind;
 
 if (cb.had_accept)
   {
@@ -11328,7 +11318,7 @@ if ((optim_flags & PCRE2_OPTIM_START_OPTIMIZE) != 0)
   /* If the minimum length set (or not set) by study() is less than the minimum
   implied by required code units, override it. */
 
-  if (re->minlength < minminlength) re->minlength = minminlength;
+  if (re->minlength < minminlength) re->minlength = (uint16_t)minminlength;
   }   /* End of start-of-match optimizations. */
 
 /* Control ends up here in all cases. When running under valgrind, make a

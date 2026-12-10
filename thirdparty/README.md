@@ -1016,6 +1016,10 @@ Files extracted from upstream source:
 - `deps/sljit/sljit_src`
 - `AUTHORS.md` and `LICENCE.md`
 
+Patches:
+
+- `0001-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+
 
 ## recastnavigation
 

@@ -99,7 +99,7 @@ p = yield;
 for (i = 0; i < 256; i++)
   {
   int c = charfn_from(tolower(charfn_to(i)));
-  *p++ = (c < 256)? c : i;
+  *p++ = (uint8_t)((c < 256)? c : i);
   }
 
 /* Next the case-flipping table */
@@ -108,7 +108,7 @@ for (i = 0; i < 256; i++)
   {
   int c = charfn_from(islower(charfn_to(i))? toupper(charfn_to(i))
                                            : tolower(charfn_to(i)));
-  *p++ = (c < 256)? c : i;
+  *p++ = (uint8_t)((c < 256)? c : i);
   }
 
 /* Then the character class tables. Don't try to be clever and save effort on
@@ -154,7 +154,7 @@ for (i = 0; i < 256; i++)
   if (islower(charfn_to(i))) x += ctype_lcletter;
   if (isdigit(charfn_to(i))) x += ctype_digit;
   if (isalnum(charfn_to(i)) || i == CHAR_UNDERSCORE) x += ctype_word;
-  *p++ = x;
+  *p++ = (uint8_t)x;
   }
 
 return yield;

@@ -5267,7 +5267,7 @@ fprintf(stderr, "++ %2ld op=%3d %s\n", Fecode - mb->start_code, *Fecode,
     case OP_REF:
     case OP_REFI:
     Lcaseless = (Fop == OP_REFI);
-    Lcaseopts = (Fop == OP_REFI)? Fecode[1 + IMM2_SIZE] : 0;
+    Lcaseopts = (uint8_t)((Fop == OP_REFI)? Fecode[1 + IMM2_SIZE] : 0);
     Loffset = (GET2(Fecode, 1) << 1) - 2;
     Fecode += 1 + IMM2_SIZE + (Fop == OP_REFI? 1 : 0);
 

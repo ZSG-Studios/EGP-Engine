@@ -369,7 +369,7 @@ while (input < input_end)
     {
     uint32_t type = UCD_CHARTYPE(ch);
     if (PRIV(ucp_gentype)[type] == ucp_L &&
-        type != (next_to_upper? ucp_Lu : ucp_Ll))
+        (next_to_upper? type != ucp_Lu : type != ucp_Ll))
       ch = UCD_OTHERCASE(ch);
 
     /* TODO This is far from correct... it doesn't support the SpecialCasing.txt

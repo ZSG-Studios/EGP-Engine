@@ -1,0 +1,375 @@
+diff --git a/thirdparty/pcre2/deps/sljit/sljit_src/sljitNativeX86_common.c b/thirdparty/pcre2/deps/sljit/sljit_src/sljitNativeX86_common.c
+index 840443fd8..ffafd2bf8 100644
+--- a/thirdparty/pcre2/deps/sljit/sljit_src/sljitNativeX86_common.c
++++ b/thirdparty/pcre2/deps/sljit/sljit_src/sljitNativeX86_common.c
+@@ -4552,7 +4552,7 @@ SLJIT_API_FUNC_ATTRIBUTE sljit_s32 sljit_emit_simd_lane_replicate(struct sljit_c
+ 	sljit_s32 elem_size = SLJIT_SIMD_GET_ELEM_SIZE(type);
+ 	sljit_s32 use_vex = (cpu_feature_list & CPU_FEATURE_AVX) && (compiler->options & SLJIT_ENTER_USE_VEX);
+ 	sljit_uw pref;
+-	sljit_u8 byte;
++	sljit_u8 byte = 0;
+ #if (defined SLJIT_CONFIG_X86_32 && SLJIT_CONFIG_X86_32)
+ 	sljit_s32 opcode3 = TMP_REG1;
+ #else /* !SLJIT_CONFIG_X86_32 */
+diff --git a/thirdparty/pcre2/src/pcre2_auto_possess.c b/thirdparty/pcre2/src/pcre2_auto_possess.c
+index 408803246..3193568ce 100644
+--- a/thirdparty/pcre2/src/pcre2_auto_possess.c
++++ b/thirdparty/pcre2/src/pcre2_auto_possess.c
+@@ -1140,11 +1140,6 @@ for(;;)
+ 
+   if (list[1] == 0) return TRUE;
+   }
+-
+-/* LCOV_EXCL_START */
+-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
+-return FALSE;              /* Avoid compiler warnings */
+-/* LCOV_EXCL_STOP */
+ }
+ 
+ 
+diff --git a/thirdparty/pcre2/src/pcre2_compile.c b/thirdparty/pcre2/src/pcre2_compile.c
+index 32cb32f65..ba8bc79ed 100644
+--- a/thirdparty/pcre2/src/pcre2_compile.c
++++ b/thirdparty/pcre2/src/pcre2_compile.c
+@@ -2260,7 +2260,7 @@ get_ucp(PCRE2_SPTR *ptrptr, BOOL utf, BOOL *negptr, uint16_t *ptypeptr,
+   uint16_t *pdataptr, int *errorcodeptr, compile_block *cb)
+ {
+ uint32_t c;
+-ptrdiff_t i;
++ptrdiff_t i = 0;
+ PCRE2_SIZE bot, top;
+ PCRE2_SPTR ptr = *ptrptr;
+ PCRE2_UCHAR name[50];
+@@ -8531,11 +8531,6 @@ for (;; pptr++)
+     break;    /* End literal character handling */
+     }         /* End of big switch */
+   }           /* End of big loop */
+-
+-/* LCOV_EXCL_START */
+-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
+-return 0;                  /* Avoid compiler warnings */
+-/* LCOV_EXCL_STOP */
+ }
+ 
+ 
+@@ -8644,7 +8639,7 @@ OP_SCBRAPOS, happens later, after the group has been compiled. */
+ if (*code == OP_CBRA)
+   {
+   capnumber = GET2(code, 1 + LINK_SIZE);
+-  capitem.number = capnumber;
++  capitem.number = (uint16_t)capnumber;
+   capitem.next = open_caps;
+   capitem.assert_depth = cb->assert_depth;
+   open_caps = &capitem;
+@@ -8855,11 +8850,6 @@ for (;;)
+   lookbehindlength = META_DATA(*pptr);
+   pptr++;
+   }
+-
+-/* LCOV_EXCL_START */
+-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
+-return 0;                  /* Avoid compiler warnings */
+-/* LCOV_EXCL_STOP */
+ }
+ 
+ 
+@@ -10972,8 +10962,8 @@ re->limit_match = limit_match;
+ re->limit_depth = limit_depth;
+ re->first_codeunit = 0;
+ re->last_codeunit = 0;
+-re->bsr_convention = bsr;
+-re->newline_convention = newline;
++re->bsr_convention = (uint16_t)bsr;
++re->newline_convention = (uint16_t)newline;
+ re->max_lookbehind = 0;
+ re->minlength = 0;
+ re->top_bracket = 0;
+@@ -11032,9 +11022,9 @@ regexrc = compile_regex(re->overall_options, re->extra_options, &code,
+   &pptr, &errorcode, 0, &firstcu, &firstcuflags, &reqcu, &reqcuflags, NULL,
+   NULL, &cb, NULL);
+ if (regexrc < 0) re->flags |= PCRE2_MATCH_EMPTY;
+-re->top_bracket = cb.bracount;
+-re->top_backref = cb.top_backref;
+-re->max_lookbehind = cb.max_lookbehind;
++re->top_bracket = (uint16_t)cb.bracount;
++re->top_backref = (uint16_t)cb.top_backref;
++re->max_lookbehind = (uint16_t)cb.max_lookbehind;
+ 
+ if (cb.had_accept)
+   {
+@@ -11328,7 +11318,7 @@ if ((optim_flags & PCRE2_OPTIM_START_OPTIMIZE) != 0)
+   /* If the minimum length set (or not set) by study() is less than the minimum
+   implied by required code units, override it. */
+ 
+-  if (re->minlength < minminlength) re->minlength = minminlength;
++  if (re->minlength < minminlength) re->minlength = (uint16_t)minminlength;
+   }   /* End of start-of-match optimizations. */
+ 
+ /* Control ends up here in all cases. When running under valgrind, make a
+diff --git a/thirdparty/pcre2/src/pcre2_compile_cgroup.c b/thirdparty/pcre2/src/pcre2_compile_cgroup.c
+index ee0cd06b7..27628d889 100644
+--- a/thirdparty/pcre2/src/pcre2_compile_cgroup.c
++++ b/thirdparty/pcre2/src/pcre2_compile_cgroup.c
+@@ -573,7 +573,7 @@ while (TRUE)
+     continue;
+ 
+     case META_CAPTURE_NUMBER:
+-    *captures++ = *(++pptr);
++    *captures++ = (uint16_t)(*(++pptr));
+     continue;
+ 
+     default:
+diff --git a/thirdparty/pcre2/src/pcre2_context.c b/thirdparty/pcre2/src/pcre2_context.c
+index 6246683df..dd80a3543 100644
+--- a/thirdparty/pcre2/src/pcre2_context.c
++++ b/thirdparty/pcre2/src/pcre2_context.c
+@@ -337,7 +337,7 @@ switch(value)
+   {
+   case PCRE2_BSR_ANYCRLF:
+   case PCRE2_BSR_UNICODE:
+-  ccontext->bsr_convention = value;
++  ccontext->bsr_convention = (uint16_t)value;
+   return 0;
+ 
+   default:
+@@ -370,7 +370,7 @@ switch(newline)
+   case PCRE2_NEWLINE_ANY:
+   case PCRE2_NEWLINE_ANYCRLF:
+   case PCRE2_NEWLINE_NUL:
+-  ccontext->newline_convention = newline;
++  ccontext->newline_convention = (uint16_t)newline;
+   return 0;
+ 
+   default:
+diff --git a/thirdparty/pcre2/src/pcre2_dfa_match.c b/thirdparty/pcre2/src/pcre2_dfa_match.c
+index 8e9512c4e..267d9eb55 100644
+--- a/thirdparty/pcre2/src/pcre2_dfa_match.c
++++ b/thirdparty/pcre2/src/pcre2_dfa_match.c
+@@ -462,7 +462,7 @@ else
+     if (newsizeK > availableK)
+       {
+       newsize = (uint32_t)(availableK*(1024/sizeof(int)));
+-      newsizeK = availableK;
++      newsizeK = (uint32_t)availableK;
+       }
+     }
+ 
+diff --git a/thirdparty/pcre2/src/pcre2_internal.h b/thirdparty/pcre2/src/pcre2_internal.h
+index 930c745b4..aad0deaf0 100644
+--- a/thirdparty/pcre2/src/pcre2_internal.h
++++ b/thirdparty/pcre2/src/pcre2_internal.h
+@@ -2136,7 +2136,7 @@ typedef struct {
+ #define UCD_BPROPS_MASK 0xfff
+ 
+ #define UCD_SCRIPTX_PROP(prop) ((prop)->scriptx_bidiclass & UCD_SCRIPTX_MASK)
+-#define UCD_BIDICLASS_PROP(prop) ((prop)->scriptx_bidiclass >> UCD_BIDICLASS_SHIFT)
++#define UCD_BIDICLASS_PROP(prop) ((uint32_t)((prop)->scriptx_bidiclass >> UCD_BIDICLASS_SHIFT))
+ #define UCD_BPROPS_PROP(prop) ((prop)->bprops & UCD_BPROPS_MASK)
+ 
+ #define UCD_CHARTYPE(ch)    GET_UCD(ch)->chartype
+diff --git a/thirdparty/pcre2/src/pcre2_intmodedep.h b/thirdparty/pcre2/src/pcre2_intmodedep.h
+index 269c418fe..60a282f00 100644
+--- a/thirdparty/pcre2/src/pcre2_intmodedep.h
++++ b/thirdparty/pcre2/src/pcre2_intmodedep.h
+@@ -187,7 +187,7 @@ values of 3 or 4 are also supported. */
+ #undef LINK_SIZE
+ #define LINK_SIZE 1
+ #define PUT(a,n,d)   \
+-  (a[n] = (d))
++  (a[n] = (PCRE2_UCHAR)(d))
+ #define GET(a,n) \
+   (a[n])
+ #define MAX_PATTERN_SIZE (1 << 30)  /* Keep it positive */
+diff --git a/thirdparty/pcre2/src/pcre2_jit_compile.c b/thirdparty/pcre2/src/pcre2_jit_compile.c
+index c5da883ca..96c965344 100644
+--- a/thirdparty/pcre2/src/pcre2_jit_compile.c
++++ b/thirdparty/pcre2/src/pcre2_jit_compile.c
+@@ -5849,7 +5849,7 @@ if (count >= MAX_DIFF_CHARS)
+   }
+ 
+ chars->chars[count] = chr;
+-chars->count = count + 1;
++chars->count = (sljit_u8)(count + 1);
+ 
+ if (last)
+   chars->last_count++;
+@@ -6627,7 +6627,7 @@ if (range_right >= 0)
+     do
+       {
+       if (update_table[(*char_set) & 0xff] > IN_UCHARS(i))
+-        update_table[(*char_set) & 0xff] = IN_UCHARS(i);
++        update_table[(*char_set) & 0xff] = (sljit_u8)IN_UCHARS(i);
+       char_set++;
+       }
+     while (char_set < char_set_end);
+diff --git a/thirdparty/pcre2/src/pcre2_jit_simd_inc.h b/thirdparty/pcre2/src/pcre2_jit_simd_inc.h
+index 0a24cdad8..fb6081ed8 100644
+--- a/thirdparty/pcre2/src/pcre2_jit_simd_inc.h
++++ b/thirdparty/pcre2/src/pcre2_jit_simd_inc.h
+@@ -153,7 +153,7 @@ if (compare_type != vector_compare_match2)
+ 
+       /* Prefix is filled. */
+       instruction[2] = 0xeb;
+-      instruction[3] = 0xc0 | (dst_ind << 3) | cmp2_ind;
++      instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp2_ind);
+       sljit_emit_op_custom(compiler, instruction, 4);
+       }
+     return;
+@@ -168,7 +168,7 @@ if (compare_type != vector_compare_match2)
+ 
+   /* Prefix is filled. */
+   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
+-  instruction[3] = 0xc0 | (dst_ind << 3) | cmp1_ind;
++  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp1_ind);
+   sljit_emit_op_custom(compiler, instruction, 4);
+   return;
+   }
+@@ -193,7 +193,7 @@ switch (step)
+   /* MOVDQA xmm1, xmm2/m128 */
+   /* Prefix is filled. */
+   instruction[2] = 0x6f;
+-  instruction[3] = 0xc0 | (tmp_ind << 3) | dst_ind;
++  instruction[3] = (sljit_u8)(0xc0 | (tmp_ind << 3) | dst_ind);
+   sljit_emit_op_custom(compiler, instruction, 4);
+   return;
+ 
+@@ -204,7 +204,7 @@ switch (step)
+ 
+   /* Prefix is filled. */
+   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
+-  instruction[3] = 0xc0 | (dst_ind << 3) | cmp1_ind;
++  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp1_ind);
+   sljit_emit_op_custom(compiler, instruction, 4);
+   return;
+ 
+@@ -212,7 +212,7 @@ switch (step)
+   /* PCMPEQB/W/D xmm1, xmm2/m128 */
+   /* Prefix is filled. */
+   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
+-  instruction[3] = 0xc0 | (tmp_ind << 3) | cmp2_ind;
++  instruction[3] = (sljit_u8)(0xc0 | (tmp_ind << 3) | cmp2_ind);
+   sljit_emit_op_custom(compiler, instruction, 4);
+   return;
+ 
+@@ -223,7 +223,7 @@ switch (step)
+ 
+   /* Prefix is filled. */
+   instruction[2] = 0xeb;
+-  instruction[3] = 0xc0 | (dst_ind << 3) | tmp_ind;
++  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | tmp_ind);
+   sljit_emit_op_custom(compiler, instruction, 4);
+   return;
+   }
+@@ -339,7 +339,7 @@ SLJIT_ASSERT(tmp1_reg_ind < 8);
+ /* BSF r32, r/m32 */
+ instruction[0] = 0x0f;
+ instruction[1] = 0xbc;
+-instruction[2] = 0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind;
++instruction[2] = (sljit_u8)(0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind);
+ sljit_emit_op_custom(compiler, instruction, 3);
+ 
+ OP2(SLJIT_ADD, STR_PTR, 0, STR_PTR, 0, TMP1, 0);
+@@ -474,7 +474,7 @@ SLJIT_ASSERT(tmp1_reg_ind < 8);
+ /* BSF r32, r/m32 */
+ instruction[0] = 0x0f;
+ instruction[1] = 0xbc;
+-instruction[2] = 0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind;
++instruction[2] = (sljit_u8)(0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind);
+ sljit_emit_op_custom(compiler, instruction, 3);
+ 
+ OP2(SLJIT_ADD, TMP1, 0, TMP1, 0, STR_PTR, 0);
+diff --git a/thirdparty/pcre2/src/pcre2_maketables.c b/thirdparty/pcre2/src/pcre2_maketables.c
+index 0f6c5110a..530355da5 100644
+--- a/thirdparty/pcre2/src/pcre2_maketables.c
++++ b/thirdparty/pcre2/src/pcre2_maketables.c
+@@ -99,7 +99,7 @@ p = yield;
+ for (i = 0; i < 256; i++)
+   {
+   int c = charfn_from(tolower(charfn_to(i)));
+-  *p++ = (c < 256)? c : i;
++  *p++ = (uint8_t)((c < 256)? c : i);
+   }
+ 
+ /* Next the case-flipping table */
+@@ -108,7 +108,7 @@ for (i = 0; i < 256; i++)
+   {
+   int c = charfn_from(islower(charfn_to(i))? toupper(charfn_to(i))
+                                            : tolower(charfn_to(i)));
+-  *p++ = (c < 256)? c : i;
++  *p++ = (uint8_t)((c < 256)? c : i);
+   }
+ 
+ /* Then the character class tables. Don't try to be clever and save effort on
+@@ -154,7 +154,7 @@ for (i = 0; i < 256; i++)
+   if (islower(charfn_to(i))) x += ctype_lcletter;
+   if (isdigit(charfn_to(i))) x += ctype_digit;
+   if (isalnum(charfn_to(i)) || i == CHAR_UNDERSCORE) x += ctype_word;
+-  *p++ = x;
++  *p++ = (uint8_t)x;
+   }
+ 
+ return yield;
+diff --git a/thirdparty/pcre2/src/pcre2_match.c b/thirdparty/pcre2/src/pcre2_match.c
+index 966576e19..f48153d45 100644
+--- a/thirdparty/pcre2/src/pcre2_match.c
++++ b/thirdparty/pcre2/src/pcre2_match.c
+@@ -5267,7 +5267,7 @@ fprintf(stderr, "++ %2ld op=%3d %s\n", Fecode - mb->start_code, *Fecode,
+     case OP_REF:
+     case OP_REFI:
+     Lcaseless = (Fop == OP_REFI);
+-    Lcaseopts = (Fop == OP_REFI)? Fecode[1 + IMM2_SIZE] : 0;
++    Lcaseopts = (uint8_t)((Fop == OP_REFI)? Fecode[1 + IMM2_SIZE] : 0);
+     Loffset = (GET2(Fecode, 1) << 1) - 2;
+     Fecode += 1 + IMM2_SIZE + (Fop == OP_REFI? 1 : 0);
+ 
+diff --git a/thirdparty/pcre2/src/pcre2_match_data.c b/thirdparty/pcre2/src/pcre2_match_data.c
+index fade67ae5..08386a1bc 100644
+--- a/thirdparty/pcre2/src/pcre2_match_data.c
++++ b/thirdparty/pcre2/src/pcre2_match_data.c
+@@ -60,7 +60,7 @@ yield = PRIV(memctl_malloc)(
+   offsetof(pcre2_match_data, ovector) + 2*oveccount*sizeof(PCRE2_SIZE),
+   (pcre2_memctl *)gcontext);
+ if (yield == NULL) return NULL;
+-yield->oveccount = oveccount;
++yield->oveccount = (uint16_t)oveccount;
+ yield->flags = 0;
+ yield->heapframes = NULL;
+ yield->heapframes_size = 0;
+diff --git a/thirdparty/pcre2/src/pcre2_study.c b/thirdparty/pcre2/src/pcre2_study.c
+index 9f7fd6bd6..0c7b0cd7c 100644
+--- a/thirdparty/pcre2/src/pcre2_study.c
++++ b/thirdparty/pcre2/src/pcre2_study.c
+@@ -759,11 +759,6 @@ for (;;)
+     /* LCOV_EXCL_STOP */
+     }
+   }
+-
+-/* LCOV_EXCL_START */
+-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
+-return -3;                 /* Avoid compiler warnings */
+-/* LCOV_EXCL_STOP */
+ }
+ 
+ 
+@@ -2075,7 +2070,7 @@ if ((re->flags & (PCRE2_MATCH_EMPTY|PCRE2_HASACCEPT)) == 0 &&
+     /* LCOV_EXCL_STOP */
+ 
+     default:
+-    re->minlength = (min > (int)UINT16_MAX)? (int)UINT16_MAX : min;
++    re->minlength = (uint16_t)((min > (int)UINT16_MAX)? (int)UINT16_MAX : min);
+     break;
+     }
+   }
+diff --git a/thirdparty/pcre2/src/pcre2_substitute.c b/thirdparty/pcre2/src/pcre2_substitute.c
+index d512f69b6..0d596e086 100644
+--- a/thirdparty/pcre2/src/pcre2_substitute.c
++++ b/thirdparty/pcre2/src/pcre2_substitute.c
+@@ -369,7 +369,7 @@ while (input < input_end)
+     {
+     uint32_t type = UCD_CHARTYPE(ch);
+     if (PRIV(ucp_gentype)[type] == ucp_L &&
+-        type != (next_to_upper? ucp_Lu : ucp_Ll))
++        (next_to_upper? type != ucp_Lu : type != ucp_Ll))
+       ch = UCD_OTHERCASE(ch);
+ 
+     /* TODO This is far from correct... it doesn't support the SpecialCasing.txt

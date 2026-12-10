@@ -337,7 +337,7 @@ switch(value)
   {
   case PCRE2_BSR_ANYCRLF:
   case PCRE2_BSR_UNICODE:
-  ccontext->bsr_convention = value;
+  ccontext->bsr_convention = (uint16_t)value;
   return 0;
 
   default:
@@ -370,7 +370,7 @@ switch(newline)
   case PCRE2_NEWLINE_ANY:
   case PCRE2_NEWLINE_ANYCRLF:
   case PCRE2_NEWLINE_NUL:
-  ccontext->newline_convention = newline;
+  ccontext->newline_convention = (uint16_t)newline;
   return 0;
 
   default:

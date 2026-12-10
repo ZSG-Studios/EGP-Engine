@@ -759,11 +759,6 @@ for (;;)
     /* LCOV_EXCL_STOP */
     }
   }
-
-/* LCOV_EXCL_START */
-PCRE2_DEBUG_UNREACHABLE(); /* Control should never reach here */
-return -3;                 /* Avoid compiler warnings */
-/* LCOV_EXCL_STOP */
 }
 
 
@@ -2075,7 +2070,7 @@ if ((re->flags & (PCRE2_MATCH_EMPTY|PCRE2_HASACCEPT)) == 0 &&
     /* LCOV_EXCL_STOP */
 
     default:
-    re->minlength = (min > (int)UINT16_MAX)? (int)UINT16_MAX : min;
+    re->minlength = (uint16_t)((min > (int)UINT16_MAX)? (int)UINT16_MAX : min);
     break;
     }
   }

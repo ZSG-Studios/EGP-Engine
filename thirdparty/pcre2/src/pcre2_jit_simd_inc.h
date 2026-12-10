@@ -153,7 +153,7 @@ if (compare_type != vector_compare_match2)
 
       /* Prefix is filled. */
       instruction[2] = 0xeb;
-      instruction[3] = 0xc0 | (dst_ind << 3) | cmp2_ind;
+      instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp2_ind);
       sljit_emit_op_custom(compiler, instruction, 4);
       }
     return;
@@ -168,7 +168,7 @@ if (compare_type != vector_compare_match2)
 
   /* Prefix is filled. */
   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
-  instruction[3] = 0xc0 | (dst_ind << 3) | cmp1_ind;
+  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp1_ind);
   sljit_emit_op_custom(compiler, instruction, 4);
   return;
   }
@@ -193,7 +193,7 @@ switch (step)
   /* MOVDQA xmm1, xmm2/m128 */
   /* Prefix is filled. */
   instruction[2] = 0x6f;
-  instruction[3] = 0xc0 | (tmp_ind << 3) | dst_ind;
+  instruction[3] = (sljit_u8)(0xc0 | (tmp_ind << 3) | dst_ind);
   sljit_emit_op_custom(compiler, instruction, 4);
   return;
 
@@ -204,7 +204,7 @@ switch (step)
 
   /* Prefix is filled. */
   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
-  instruction[3] = 0xc0 | (dst_ind << 3) | cmp1_ind;
+  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | cmp1_ind);
   sljit_emit_op_custom(compiler, instruction, 4);
   return;
 
@@ -212,7 +212,7 @@ switch (step)
   /* PCMPEQB/W/D xmm1, xmm2/m128 */
   /* Prefix is filled. */
   instruction[2] = 0x74 + SIMD_COMPARE_TYPE_INDEX;
-  instruction[3] = 0xc0 | (tmp_ind << 3) | cmp2_ind;
+  instruction[3] = (sljit_u8)(0xc0 | (tmp_ind << 3) | cmp2_ind);
   sljit_emit_op_custom(compiler, instruction, 4);
   return;
 
@@ -223,7 +223,7 @@ switch (step)
 
   /* Prefix is filled. */
   instruction[2] = 0xeb;
-  instruction[3] = 0xc0 | (dst_ind << 3) | tmp_ind;
+  instruction[3] = (sljit_u8)(0xc0 | (dst_ind << 3) | tmp_ind);
   sljit_emit_op_custom(compiler, instruction, 4);
   return;
   }
@@ -339,7 +339,7 @@ SLJIT_ASSERT(tmp1_reg_ind < 8);
 /* BSF r32, r/m32 */
 instruction[0] = 0x0f;
 instruction[1] = 0xbc;
-instruction[2] = 0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind;
+instruction[2] = (sljit_u8)(0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind);
 sljit_emit_op_custom(compiler, instruction, 3);
 
 OP2(SLJIT_ADD, STR_PTR, 0, STR_PTR, 0, TMP1, 0);
@@ -474,7 +474,7 @@ SLJIT_ASSERT(tmp1_reg_ind < 8);
 /* BSF r32, r/m32 */
 instruction[0] = 0x0f;
 instruction[1] = 0xbc;
-instruction[2] = 0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind;
+instruction[2] = (sljit_u8)(0xc0 | (tmp1_reg_ind << 3) | tmp1_reg_ind);
 sljit_emit_op_custom(compiler, instruction, 3);
 
 OP2(SLJIT_ADD, TMP1, 0, TMP1, 0, STR_PTR, 0);

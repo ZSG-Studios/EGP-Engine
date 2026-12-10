@@ -60,7 +60,7 @@ yield = PRIV(memctl_malloc)(
   offsetof(pcre2_match_data, ovector) + 2*oveccount*sizeof(PCRE2_SIZE),
   (pcre2_memctl *)gcontext);
 if (yield == NULL) return NULL;
-yield->oveccount = oveccount;
+yield->oveccount = (uint16_t)oveccount;
 yield->flags = 0;
 yield->heapframes = NULL;
 yield->heapframes_size = 0;
