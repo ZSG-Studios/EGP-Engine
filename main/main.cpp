@@ -313,6 +313,11 @@ const Vector<String> &Main::get_forwardable_cli_arguments(Main::CLIScope p_scope
 }
 #endif
 
+// Command-line integers parse as int64_t; clamp them to the int range of the settings they feed.
+static int _cmdline_to_int(const String &p_str) {
+	return static_cast<int>(CLAMP(p_str.to_int(), static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
+}
+
 static String unescape_cmdline(const String &p_str) {
 	return p_str.replace("%20", " ");
 }
@@ -1189,7 +1194,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			}
 		} else if (arg == "--audio-output-latency") {
 			if (N) {
-				audio_output_latency = N->get().to_int();
+				audio_output_latency = _cmdline_to_int(N->get());
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing audio output latency argument, aborting.\n");
@@ -1269,7 +1274,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			init_windowed = true;
 		} else if (arg == "--gpu-index") {
 			if (N) {
-				Engine::singleton->gpu_idx = N->get().to_int();
+				Engine::singleton->gpu_idx = _cmdline_to_int(N->get());
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing GPU index argument, aborting.\n");
@@ -1370,8 +1375,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					goto error;
 				}
 
-				int w = vm.get_slicec('x', 0).to_int();
-				int h = vm.get_slicec('x', 1).to_int();
+				int w = _cmdline_to_int(vm.get_slicec('x', 0));
+				int h = _cmdline_to_int(vm.get_slicec('x', 1));
 
 				if (w <= 0 || h <= 0) {
 					OS::get_singleton()->print("Invalid resolution '%s', width and height must be above 0.\n",
@@ -1392,7 +1397,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--screen") { // set window screen
 
 			if (N) {
-				init_screen = N->get().to_int();
+				init_screen = _cmdline_to_int(N->get());
 				init_use_custom_screen = true;
 
 				N = N->next();
@@ -1413,8 +1418,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					goto error;
 				}
 
-				int x = vm.get_slicec(',', 0).to_int();
-				int y = vm.get_slicec(',', 1).to_int();
+				int x = _cmdline_to_int(vm.get_slicec(',', 0));
+				int y = _cmdline_to_int(vm.get_slicec(',', 1));
 
 				init_custom_pos = Point2(x, y);
 				init_use_custom_pos = true;
@@ -1642,11 +1647,11 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 			if (N && !N->get().begins_with("-")) {
 				if (itos(N->get().to_int()) == N->get()) {
-					converter_max_kb_file = N->get().to_int();
+					converter_max_kb_file = _cmdline_to_int(N->get());
 				}
 				if (N->next() && !N->next()->get().begins_with("-")) {
 					if (itos(N->next()->get().to_int()) == N->next()->get()) {
-						converter_max_line_length = N->next()->get().to_int();
+						converter_max_line_length = _cmdline_to_int(N->next()->get());
 					}
 				}
 			}
@@ -1657,11 +1662,11 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 			if (N && !N->get().begins_with("-")) {
 				if (itos(N->get().to_int()) == N->get()) {
-					converter_max_kb_file = N->get().to_int();
+					converter_max_kb_file = _cmdline_to_int(N->get());
 				}
 				if (N->next() && !N->next()->get().begins_with("-")) {
 					if (itos(N->next()->get().to_int()) == N->next()->get()) {
-						converter_max_line_length = N->next()->get().to_int();
+						converter_max_line_length = _cmdline_to_int(N->next()->get());
 					}
 				}
 			}
@@ -1749,7 +1754,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--max-fps") { // set maximum rendered FPS
 
 			if (N) {
-				max_fps = N->get().to_int();
+				max_fps = _cmdline_to_int(N->get());
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing maximum FPS argument, aborting.\n");
@@ -1759,7 +1764,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--frame-delay") { // force frame delay
 
 			if (N) {
-				frame_delay = N->get().to_int();
+				frame_delay = _cmdline_to_int(N->get());
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing frame delay argument, aborting.\n");
@@ -1855,7 +1860,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			disable_render_loop = true;
 		} else if (arg == "--fixed-fps") {
 			if (N) {
-				fixed_fps = N->get().to_int();
+				fixed_fps = _cmdline_to_int(N->get());
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing fixed-fps argument, aborting.\n");
@@ -1927,12 +1932,12 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #if defined(TOOLS_ENABLED)
 		} else if (arg == "--dap-port") {
 			if (N) {
-				int port_override = N->get().to_int();
+				int64_t port_override = N->get().to_int();
 				if (port_override < 0 || port_override > 65535) {
 					OS::get_singleton()->print("<port> argument for --dap-port <port> must be between 0 and 65535.\n");
 					goto error;
 				}
-				DebugAdapterServer::port_override = port_override;
+				DebugAdapterServer::port_override = static_cast<int>(port_override);
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing <port> argument for --dap-port <port>.\n");
@@ -1980,7 +1985,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	if (!remotefs.is_empty()) {
 		int port;
 		if (remotefs.contains_char(':')) {
-			port = remotefs.get_slicec(':', 1).to_int();
+			port = _cmdline_to_int(remotefs.get_slicec(':', 1));
 			remotefs = remotefs.get_slicec(':', 0);
 		} else {
 			port = 6010;
@@ -4608,7 +4613,7 @@ int Main::start() {
 		uint64_t minimum_time = 1000 * minimum_time_msec;
 		uint64_t elapsed_time = OS::get_singleton()->get_ticks_usec();
 		if (elapsed_time < minimum_time) {
-			OS::get_singleton()->delay_usec(minimum_time - elapsed_time);
+			OS::get_singleton()->delay_usec(static_cast<uint32_t>(MIN(minimum_time - elapsed_time, static_cast<uint64_t>(UINT32_MAX))));
 		}
 	}
 
