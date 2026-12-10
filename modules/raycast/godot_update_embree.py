@@ -180,5 +180,7 @@ shutil.rmtree("embree-tmp")
 
 subprocess.run(["git", "restore", "embree/patches"])
 
-for patch in os.listdir("embree/patches"):
-    subprocess.run(["git", "apply", f"embree/patches/{patch}"])
+# Later patches use earlier ones as context, so apply them in number order and stop at the first
+# that does not apply.
+for patch in sorted(os.listdir("embree/patches")):
+    subprocess.run(["git", "apply", f"embree/patches/{patch}"], check=True)
