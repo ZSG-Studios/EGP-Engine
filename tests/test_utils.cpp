@@ -1,4 +1,6 @@
-/**************************************************************************/
+		// props is an RBMap: find() returns its Element, or nullptr.
+		const RBMap<StringName, ProjectSettings::VariantContainer>::Element *saved = p_state.props.find(E.key);
+		if (saved == nullptr || saved->value().variant != E.value.variant) {/**************************************************************************/
 /*  test_utils.cpp                                                        */
 /**************************************************************************/
 /*                         This file is part of:                          */
@@ -134,8 +136,9 @@ void TestProjectSettingsInternalsAccessor::restore_state(const State &p_state) {
 	// it cached during the test.
 	HashSet<StringName> differing;
 	for (const KeyValue<StringName, ProjectSettings::VariantContainer> &E : ps->props) {
-		const ProjectSettings::VariantContainer *saved = p_state.props.getptr(E.key);
-		if (saved == nullptr || saved->variant != E.value.variant) {
+		// props is an RBMap: find() returns its Element, or nullptr.
+		const RBMap<StringName, ProjectSettings::VariantContainer>::Element *saved = p_state.props.find(E.key);
+		if (saved == nullptr || saved->value().variant != E.value.variant) {
 			differing.insert(E.key);
 		}
 	}
