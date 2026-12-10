@@ -170,7 +170,6 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1 A restored snapshot replays exactly, 
 	CHECK_MESSAGE(area_monitor_calls == area_calls_in_first_run, "The replay reports the same area overlaps.");
 	CHECK_MESSAGE(area_calls_in_first_run > 0, "The circles pass through the area.");
 	CHECK_MESSAGE(contact_counts(scope, bodies) == contacts_after_first_run, "The replay reports the same contacts.");
-
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP1b A restore brings back the server's own body state") {
@@ -197,7 +196,6 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1b A restore brings back the server's o
 	CHECK(scope.server->body_get_constant_force(pushed) == force);
 	CHECK(scope.server->body_get_constant_torque(pushed) == torque);
 	CHECK(jolt->space_snapshot(scope.space) == snapshot);
-
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP1c A restore across a scale change puts the body back where the snapshot had it") {
@@ -269,7 +267,6 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1d A restore reads bodies before areas 
 	CHECK(area_calls_in_first_run > 0);
 	CHECK(area_monitor_calls == area_calls_in_first_run);
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_after_first_run);
-
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another topology and leaves the space as it is") {
@@ -284,8 +281,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 	scope.step(10);
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
-	// The subcases below read and change its header (40 bytes) and checksum (the last 8).
-	REQUIRE_OR_RETURN(snapshot.size() >= 48, "The snapshot is shorter than its header and checksum.");
+	// The subcases below read and change its header and checksum (the last 8 bytes).
+	constexpr int64_t HEADER_SIZE = 40;
+	constexpr int64_t CHECKSUM_SIZE = 8;
+	REQUIRE_OR_RETURN(snapshot.size() >= HEADER_SIZE + CHECKSUM_SIZE, "The snapshot is shorter than its header and checksum.");
 	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 	scope.step(10);
 	const uint64_t hash_before = jolt->space_get_state_hash(scope.space);
@@ -329,10 +328,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 		uint8_t *older_data = older.ptrw();
 		const uint32_t older_version = 9;
 		memcpy(older_data + 8, &older_version, sizeof(older_version));
-		const int64_t older_checksum_at = older.size() - 8;
+		const int64_t older_checksum_at = older.size() - CHECKSUM_SIZE;
 		unsigned char older_digest[32];
 		REQUIRE_OR_RETURN(CryptoCore::sha256(older_data, static_cast<size_t>(older_checksum_at), older_digest) == OK, "The checksum could not be made again.");
-		memcpy(older_data + older_checksum_at, older_digest, 8);
+		memcpy(older_data + older_checksum_at, older_digest, CHECKSUM_SIZE);
 
 		// Error printing is off only around the refused restores, so a failed requirement above cannot leave it off.
 		ERR_PRINT_OFF;
@@ -363,14 +362,15 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 	SUBCASE("An object refuses its part after Jolt's part is written") {
 		// A snapshot that passes the checksum and the stamp, with the first object's body ID in the object section changed:
 		// Jolt's state is written before the object section is read, and must be put back.
-		constexpr int64_t HEADER_SIZE = 40;
-		constexpr int64_t CHECKSUM_SIZE = 8;
 		PackedByteArray tampered = snapshot;
 		uint8_t *data = tampered.ptrw();
 
 		uint64_t jolt_size = 0;
 		memcpy(&jolt_size, data + 24, sizeof(jolt_size));
-		REQUIRE_OR_RETURN(HEADER_SIZE + static_cast<int64_t>(jolt_size) + 4 <= tampered.size() - CHECKSUM_SIZE, "The snapshot is too short to hold an object's part.");
+		// Compared unsigned, so a size past INT64_MAX in a damaged header cannot pass; the snapshot holds at least its header
+		// and checksum, so the room is not negative.
+		const uint64_t object_room = static_cast<uint64_t>(tampered.size() - HEADER_SIZE - CHECKSUM_SIZE);
+		REQUIRE_OR_RETURN(object_room >= 4 && jolt_size <= object_room - 4, "The snapshot is too short to hold an object's part.");
 		data[HEADER_SIZE + static_cast<int64_t>(jolt_size)] ^= 0x01;
 
 		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
@@ -389,7 +389,6 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 		CHECK(jolt->space_restore(scope.space, snapshot));
 		CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 	}
-
 }
 
 inline JoltPhysicsServer2D *nested_step_server = nullptr;

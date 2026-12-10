@@ -402,8 +402,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8c A kinematic body sleeps once it stops 
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant velocity stays awake, and sleeps when it stops") {
-	// GodotBody2D::integrate_velocities moves a kinematic body by its velocity every step and deactivates it only when
-	// both velocities are zero; GodotBody2D::set_state wakes it when either velocity is set.
+	// GodotBody2D::integrate_velocities deactivates a kinematic body only when both velocities are zero, and
+	// GodotBody2D::set_state wakes it when either velocity is set. The velocity does not move the body itself: it carries
+	// what touches the body, as a conveyor does (JoltBody2D keeps it as the surface velocity).
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
@@ -425,12 +426,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8d A kinematic body with a constant veloc
 		still = real_t(0.0);
 	}
 
-	// Setting a velocity wakes it at once, and it stays awake while the velocity moves it, never moved by hand.
+	// Setting a velocity wakes it at once, and it stays awake while it has one, though nothing moves it.
 	scope.server->body_set_state(kinematic, state, moving);
 	CHECK_FALSE(is_sleeping(scope, kinematic));
 	scope.step(5);
 	CHECK_FALSE(is_sleeping(scope, kinematic));
-	CHECK_FALSE(scope.get_transform(kinematic).is_equal_approx(Transform2D()));
+	CHECK(scope.get_transform(kinematic).is_equal_approx(Transform2D()));
 
 	// The velocity set back to zero: asleep after the next step.
 	scope.server->body_set_state(kinematic, state, still);

@@ -693,17 +693,24 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	REQUIRE_OR_RETURN(plank_object != nullptr, "The plank has no Jolt object.");
 	REQUIRE_OR_RETURN(area_object != nullptr, "The area has no Jolt object.");
 	REQUIRE_OR_RETURN(shapeless_object != nullptr, "The shapeless body has no Jolt object.");
+	REQUIRE_OR_RETURN(plank_object->get_jolt_shape() != nullptr, "The plank has no Jolt shape.");
 	REQUIRE_OR_RETURN(plank_object->get_jolt_shape()->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass, "The plank's shape is not an offset centre-of-mass shape.");
 	REQUIRE_OR_RETURN(!plank_object->is_optimization_pending(), "The plank's shape starts with an optimization pending.");
 	REQUIRE_OR_RETURN(!area_object->is_optimization_pending(), "The area's shape starts with an optimization pending.");
 
 	// The plank is off the origin, so putting its position back through its origin would not be exact; the restore must
 	// give back Jolt's saved position and rotation bit for bit.
+	// A missing body fails the test where it is found; the origin or identity returned instead is never compared as a pass
+	// without that failure.
 	const auto plank_position = [&]() {
-		return plank_object->get_jolt_body()->GetCenterOfMassPosition();
+		const JPH::Body *body = plank_object->get_jolt_body();
+		REQUIRE_OR_RETURN_VALUE(body != nullptr, "The plank has no Jolt body.", JPH::RVec3::sZero());
+		return body->GetCenterOfMassPosition();
 	};
 	const auto plank_rotation = [&]() {
-		return plank_object->get_jolt_body()->GetRotation();
+		const JPH::Body *body = plank_object->get_jolt_body();
+		REQUIRE_OR_RETURN_VALUE(body != nullptr, "The plank has no Jolt body.", JPH::Quat::sIdentity());
+		return body->GetRotation();
 	};
 	const auto check_pending = [&](bool p_pending) {
 		CHECK(plank_object->is_optimization_pending() == p_pending);

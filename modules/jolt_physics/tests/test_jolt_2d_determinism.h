@@ -43,20 +43,26 @@ namespace TestJolt2DDeterminism {
 
 using namespace TestJolt2D;
 
-inline uint32_t run_determinism_scene(int p_steps) {
+// Puts the scene's hash after p_steps steps in r_hash; false, with the failure reported, when there is no server, so no
+// hash is made up for the gate to read.
+inline bool run_determinism_scene(int p_steps, uint32_t &r_hash) {
 	ServerScope scope;
-	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", 0);
+	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", false);
 	const LocalVector<RID> bodies = build_determinism_scene(scope);
 
 	scope.step(p_steps);
 
-	return hash_body_states(scope, bodies);
+	r_hash = hash_body_states(scope, bodies);
+	return true;
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-DET1 The same scene gives the same state every run") {
-	const uint32_t first = run_determinism_scene(180);
-	const uint32_t second = run_determinism_scene(180);
-	const uint32_t third = run_determinism_scene(180);
+	uint32_t first = 0;
+	uint32_t second = 0;
+	uint32_t third = 0;
+	REQUIRE_OR_RETURN(run_determinism_scene(180, first), "The first run made no hash.");
+	REQUIRE_OR_RETURN(run_determinism_scene(180, second), "The second run made no hash.");
+	REQUIRE_OR_RETURN(run_determinism_scene(180, third), "The third run made no hash.");
 
 	CHECK(first == second);
 	CHECK(second == third);
@@ -66,8 +72,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-DET1 The same scene gives the same state e
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-DET2 The scene moves, so the hash is not trivially constant") {
-	const uint32_t start = run_determinism_scene(0);
-	const uint32_t later = run_determinism_scene(30);
+	uint32_t start = 0;
+	uint32_t later = 0;
+	REQUIRE_OR_RETURN(run_determinism_scene(0, start), "The run at step 0 made no hash.");
+	REQUIRE_OR_RETURN(run_determinism_scene(30, later), "The run at step 30 made no hash.");
 
 	CHECK(start != later);
 }
