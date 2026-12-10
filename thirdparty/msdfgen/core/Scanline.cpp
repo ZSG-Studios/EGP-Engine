@@ -81,8 +81,8 @@ void Scanline::setIntersections(const std::vector<Intersection> &intersections_)
 }
 
 #ifdef MSDFGEN_USE_CPP11
-void Scanline::setIntersections(std::vector<Intersection> &&intersections) {
-    this->intersections = (std::vector<Intersection> &&) intersections;
+void Scanline::setIntersections(std::vector<Intersection> &&intersections_) {
+    this->intersections = (std::vector<Intersection> &&) intersections_;
     preprocess();
 }
 #endif

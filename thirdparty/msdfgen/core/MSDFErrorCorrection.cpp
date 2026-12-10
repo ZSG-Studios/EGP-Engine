@@ -63,8 +63,8 @@ public:
                 Vector2 tVector = t*direction;
                 float oldMSD[N], newMSD[3];
                 // Compute the color that would be currently interpolated at the artifact candidate's position.
-                Point2 sdfCoord = parent->sdfCoord+tVector;
-                interpolate(oldMSD, parent->sdf, sdfCoord);
+                Point2 candidateCoord = parent->sdfCoord+tVector;
+                interpolate(oldMSD, parent->sdf, candidateCoord);
                 // Compute the color that would be interpolated at the artifact candidate's position if error correction was applied on the current texel.
                 double aWeight = (1-fabs(tVector.x))*(1-fabs(tVector.y));
                 float aPSD = median(parent->msd[0], parent->msd[1], parent->msd[2]);
