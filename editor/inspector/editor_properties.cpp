@@ -1059,7 +1059,9 @@ void EditorPropertyFlags::setup(const Vector<String> &p_options) {
 		Vector<String> text_split = option.split(":");
 		if (text_split.size() != 1) {
 			const int64_t flag_value = text_split[1].to_int();
-			ERR_CONTINUE_MSG(flag_value < 0 || flag_value > UINT32_MAX, vformat("Flag value %d of \"%s\" does not fit in 32 bits.", flag_value, text_split[0]));
+			// Flags are 32 bits written either signed (C# `1 << 31`, `All = ~0`) or unsigned: accept both
+			// and keep the bit pattern, as the unchecked conversion did.
+			ERR_CONTINUE_MSG(flag_value < INT32_MIN || flag_value > UINT32_MAX, vformat("Flag value %d of \"%s\" does not fit in 32 bits.", flag_value, text_split[0]));
 			current_val = static_cast<uint32_t>(flag_value);
 			// Skip entries like "None:0" (it's not an actual flag).
 			if (current_val == 0) {
