@@ -22,6 +22,7 @@ SCsub
 .github/workflows/web_builds.yml
 
 # Removed drivers, modules, platforms, renderers and third-party code.
+doc/classes/JSONRPC.xml
 drivers/apple/
 drivers/apple_embedded/
 drivers/backtrace/
@@ -45,6 +46,7 @@ modules/godot_physics_3d/
 modules/jsonrpc/
 modules/mobile_vr/
 modules/mono/build_scripts/
+modules/mono/editor/GodotTools/GodotTools.IdeMessaging/CodeAnalysisAttributes.cs
 modules/multiplayer/
 modules/text_server_fb/
 modules/upnp/
