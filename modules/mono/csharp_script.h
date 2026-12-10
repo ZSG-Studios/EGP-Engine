@@ -582,7 +582,7 @@ public:
 	String make_function(const String &p_class, const String &p_name, const PackedStringArray &p_args) const override;
 	virtual bool can_make_function() const override { return false; }
 	String _get_indentation() const;
-	/* TODO */ void add_global_constant(const StringName &p_variable, const Variant &p_value) override {}
+	/* TODO */ void add_global_constant([[maybe_unused]] const StringName &p_variable, [[maybe_unused]] const Variant &p_value) override {}
 	virtual ScriptNameCasing preferred_file_name_casing() const override;
 
 	/* SCRIPT GLOBAL CLASS FUNCTIONS */
@@ -595,10 +595,10 @@ public:
 	int debug_get_stack_level_line(int p_level) const override;
 	String debug_get_stack_level_function(int p_level) const override;
 	String debug_get_stack_level_source(int p_level) const override;
-	/* TODO */ void debug_get_stack_level_locals(int p_level, List<String> *r_locals, List<Variant> *r_values, int p_max_subitems, int p_max_depth) override {}
-	/* TODO */ void debug_get_stack_level_members(int p_level, List<String> *r_members, List<Variant> *r_values, int p_max_subitems, int p_max_depth) override {}
-	/* TODO */ void debug_get_globals(List<String> *r_locals, List<Variant> *r_values, int p_max_subitems, int p_max_depth) override {}
-	/* TODO */ String debug_parse_stack_level_expression(int p_level, const String &p_expression, int p_max_subitems, int p_max_depth) override {
+	/* TODO */ void debug_get_stack_level_locals([[maybe_unused]] int p_level, [[maybe_unused]] List<String> *r_locals, [[maybe_unused]] List<Variant> *r_values, [[maybe_unused]] int p_max_subitems, [[maybe_unused]] int p_max_depth) override {}
+	/* TODO */ void debug_get_stack_level_members([[maybe_unused]] int p_level, [[maybe_unused]] List<String> *r_members, [[maybe_unused]] List<Variant> *r_values, [[maybe_unused]] int p_max_subitems, [[maybe_unused]] int p_max_depth) override {}
+	/* TODO */ void debug_get_globals([[maybe_unused]] List<String> *r_locals, [[maybe_unused]] List<Variant> *r_values, [[maybe_unused]] int p_max_subitems, [[maybe_unused]] int p_max_depth) override {}
+	/* TODO */ String debug_parse_stack_level_expression([[maybe_unused]] int p_level, [[maybe_unused]] const String &p_expression, [[maybe_unused]] int p_max_subitems, [[maybe_unused]] int p_max_depth) override {
 		return "";
 	}
 	Vector<StackInfo> debug_get_current_stack_info() override;
@@ -606,19 +606,19 @@ public:
 	/* PROFILING FUNCTIONS */
 	/* TODO */ void profiling_start() override {}
 	/* TODO */ void profiling_stop() override {}
-	/* TODO */ void profiling_set_save_native_calls(bool p_enable) override {}
-	/* TODO */ int profiling_get_accumulated_data(ProfilingInfo *r_info_arr, int p_info_max) override {
+	/* TODO */ void profiling_set_save_native_calls([[maybe_unused]] bool p_enable) override {}
+	/* TODO */ int profiling_get_accumulated_data([[maybe_unused]] ProfilingInfo *r_info_arr, [[maybe_unused]] int p_info_max) override {
 		return 0;
 	}
-	/* TODO */ int profiling_get_frame_data(ProfilingInfo *r_info_arr, int p_info_max) override {
+	/* TODO */ int profiling_get_frame_data([[maybe_unused]] ProfilingInfo *r_info_arr, [[maybe_unused]] int p_info_max) override {
 		return 0;
 	}
 
 	void frame() override;
 
-	/* TODO? */ void get_public_functions(List<MethodInfo> *r_functions) const override {}
-	/* TODO? */ void get_public_constants(List<Pair<String, Variant>> *r_constants) const override {}
-	/* TODO? */ void get_public_annotations(List<MethodInfo> *r_annotations) const override {}
+	/* TODO? */ void get_public_functions([[maybe_unused]] List<MethodInfo> *r_functions) const override {}
+	/* TODO? */ void get_public_constants([[maybe_unused]] List<Pair<String, Variant>> *r_constants) const override {}
+	/* TODO? */ void get_public_annotations([[maybe_unused]] List<MethodInfo> *r_annotations) const override {}
 
 	void reload_all_scripts() override;
 	void reload_scripts(const Array &p_scripts) override;

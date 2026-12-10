@@ -424,7 +424,7 @@ ScriptLanguage::ScriptNameCasing CSharpLanguage::preferred_file_name_casing() co
 }
 
 #ifdef TOOLS_ENABLED
-String CSharpLanguage::make_function(const String &, const String &p_name, const PackedStringArray &p_args) const {
+String CSharpLanguage::make_function(const String &, const String &, const PackedStringArray &) const {
 	// The make_function() API does not work for C# scripts.
 	// It will always append the generated function at the very end of the script. In C#, it will break compilation by
 	// appending code after the final closing bracket (either the class' or the namespace's).
@@ -474,7 +474,7 @@ int CSharpLanguage::debug_get_stack_level_count() const {
 	return 1;
 }
 
-int CSharpLanguage::debug_get_stack_level_line(int p_level) const {
+int CSharpLanguage::debug_get_stack_level_line(int) const {
 	if (_debug_parse_err_line >= 0) {
 		return _debug_parse_err_line;
 	}
@@ -483,7 +483,7 @@ int CSharpLanguage::debug_get_stack_level_line(int p_level) const {
 	return 1;
 }
 
-String CSharpLanguage::debug_get_stack_level_function(int p_level) const {
+String CSharpLanguage::debug_get_stack_level_function(int) const {
 	if (_debug_parse_err_line >= 0) {
 		return String();
 	}
@@ -492,7 +492,7 @@ String CSharpLanguage::debug_get_stack_level_function(int p_level) const {
 	return String();
 }
 
-String CSharpLanguage::debug_get_stack_level_source(int p_level) const {
+String CSharpLanguage::debug_get_stack_level_source(int) const {
 	if (_debug_parse_err_line >= 0) {
 		return _debug_parse_err_file;
 	}
@@ -581,7 +581,7 @@ void CSharpLanguage::reload_all_scripts() {
 #endif
 }
 
-void CSharpLanguage::reload_scripts(const Array &p_scripts) {
+void CSharpLanguage::reload_scripts(const Array &) {
 #ifdef GD_MONO_HOT_RELOAD
 	if (is_assembly_reloading_needed()) {
 		reload_assemblies();
@@ -589,7 +589,7 @@ void CSharpLanguage::reload_scripts(const Array &p_scripts) {
 #endif
 }
 
-void CSharpLanguage::reload_tool_script(const Ref<Script> &p_script) {
+void CSharpLanguage::reload_tool_script(const Ref<Script> &) {
 	CRASH_COND(!Engine::get_singleton()->is_editor_hint());
 
 #ifdef TOOLS_ENABLED
@@ -1268,7 +1268,7 @@ void CSharpLanguage::_instance_binding_free_callback(void *, void *, void *p_bin
 	}
 }
 
-GDExtensionBool CSharpLanguage::_instance_binding_reference_callback(void *p_token, void *p_binding, GDExtensionBool p_reference) {
+GDExtensionBool CSharpLanguage::_instance_binding_reference_callback(void *, void *p_binding, GDExtensionBool p_reference) {
 	// A binding attached after `finalize` detached the others (for example by the .NET finalizer thread)
 	// outlives `script_bindings`, so its data must not be read once the C# language has been finalized.
 	// There is no managed side left to keep alive; the native reference count alone decides.
@@ -2131,7 +2131,7 @@ void CSharpInstance::notification(int p_notification, bool p_reversed) {
 	_call_notification(p_notification, p_reversed);
 }
 
-void CSharpInstance::_call_notification(int p_notification, bool p_reversed) const {
+void CSharpInstance::_call_notification(int p_notification, bool) const {
 	Variant arg = p_notification;
 	const Variant *args[1] = { &arg };
 
@@ -2255,7 +2255,7 @@ void CSharpScript::_update_exports_values(HashMap<StringName, Variant> &values, 
 }
 #endif
 
-void GD_CLR_STDCALL CSharpScript::_add_property_info_list_callback(CSharpScript *p_script, const String *p_current_class_name, void *p_props, int32_t p_count) {
+void GD_CLR_STDCALL CSharpScript::_add_property_info_list_callback(CSharpScript *p_script, const String *, void *p_props, int32_t p_count) {
 	GDMonoCache::godotsharp_property_info *props = (GDMonoCache::godotsharp_property_info *)p_props;
 
 #ifdef TOOLS_ENABLED
@@ -2617,7 +2617,7 @@ StringName CSharpScript::get_instance_base_type() const {
 	return type_info.native_base_name;
 }
 
-CSharpInstance *CSharpScript::_create_instance(const Variant **p_args, int p_argcount, Object *p_owner, bool p_is_ref_counted, Callable::CallError &r_error) {
+CSharpInstance *CSharpScript::_create_instance(const Variant **p_args, int p_argcount, Object *p_owner, bool p_is_ref_counted, Callable::CallError &) {
 	ERR_FAIL_COND_V_MSG(!type_info.can_instantiate(), nullptr, "Cannot instantiate C# script. Script: '" + get_path() + "'.");
 
 	/* STEP 1, CREATE */
@@ -2877,7 +2877,7 @@ Variant CSharpScript::callp(const StringName &p_method, const Variant **p_args, 
 	return Script::callp(p_method, p_args, p_argcount, r_error);
 }
 
-Error CSharpScript::reload(bool p_keep_state) {
+Error CSharpScript::reload(bool) {
 	if (!reload_invalidated) {
 		return OK;
 	}
@@ -3036,7 +3036,7 @@ void CSharpScript::get_script_property_list(List<PropertyInfo> *r_list) const {
 #endif
 }
 
-int CSharpScript::get_member_line(const StringName &p_member) const {
+int CSharpScript::get_member_line(const StringName &) const {
 	// TODO omnisharp
 	return -1;
 }
