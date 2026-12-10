@@ -18,10 +18,10 @@ namespace embree
   {
     struct BVH : public RefCount
     {
-      BVH (Device* device)
-        : device(device), allocator(device,true), morton_src(device,0), morton_tmp(device,0)
+      BVH (Device* device_)
+        : device(device_), allocator(device_,true), morton_src(device_,0), morton_tmp(device_,0)
       {
-        device->refInc();
+        device_->refInc();
       }
 
       ~BVH() {
@@ -190,8 +190,8 @@ namespace embree
         },
         
         /* lambda function that creates BVH leaves */
-        [&](const PrimRef* prims, const range<size_t>& range, const FastAllocator::CachedAllocator& alloc) -> void* {
-          return createLeaf((RTCThreadLocalAllocator)&alloc,(RTCBuildPrimitive*)(prims+range.begin()),range.size(),userPtr);
+        [&](const PrimRef* prims_, const range<size_t>& range, const FastAllocator::CachedAllocator& alloc) -> void* {
+          return createLeaf((RTCThreadLocalAllocator)&alloc,(RTCBuildPrimitive*)(prims_+range.begin()),range.size(),userPtr);
         },
         
         /* progress monitor function */
@@ -261,8 +261,8 @@ namespace embree
       /* function that splits a build primitive */
       struct Splitter
       {
-        Splitter (RTCSplitPrimitiveFunction splitPrimitive, unsigned geomID, unsigned primID, void* userPtr)
-          : splitPrimitive(splitPrimitive), geomID(geomID), primID(primID), userPtr(userPtr) {}
+        Splitter (RTCSplitPrimitiveFunction splitPrimitive_, unsigned geomID_, unsigned primID_, void* userPtr_)
+          : splitPrimitive(splitPrimitive_), geomID(geomID_), primID(primID_), userPtr(userPtr_) {}
         
         __forceinline void operator() (PrimRef& prim, const size_t dim, const float pos, PrimRef& left_o, PrimRef& right_o) const 
         {
@@ -309,8 +309,8 @@ namespace embree
         },
         
         /* lambda function that creates BVH leaves */
-        [&] (const PrimRef* prims, const range<size_t>& range, const FastAllocator::CachedAllocator& alloc) -> void* {
-          return createLeaf((RTCThreadLocalAllocator)&alloc,(RTCBuildPrimitive*)(prims+range.begin()),range.size(),userPtr);
+        [&] (const PrimRef* prims_, const range<size_t>& range, const FastAllocator::CachedAllocator& alloc) -> void* {
+          return createLeaf((RTCThreadLocalAllocator)&alloc,(RTCBuildPrimitive*)(prims_+range.begin()),range.size(),userPtr);
         },
         
         /* returns the splitter */

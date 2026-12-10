@@ -44,10 +44,10 @@ namespace embree
           : prims0(nullptr) {}
         
         /*! remember prim array */
-        __forceinline HeuristicArrayOpenMergeSAH (const NodeOpenerFunc& nodeOpenerFunc, PrimRef* prims0, size_t max_open_size)
-          : prims0(prims0), nodeOpenerFunc(nodeOpenerFunc), max_open_size(max_open_size) 
+        __forceinline HeuristicArrayOpenMergeSAH (const NodeOpenerFunc& nodeOpenerFunc_, PrimRef* prims0_, size_t max_open_size_)
+          : prims0(prims0_), nodeOpenerFunc(nodeOpenerFunc_), max_open_size(max_open_size_) 
         {
-          assert(max_open_size <= MAX_OPENED_CHILD_NODES);
+          assert(max_open_size_ <= MAX_OPENED_CHILD_NODES);
         }
 
         struct OpenHeuristic
@@ -167,7 +167,7 @@ namespace embree
             std::atomic<size_t> ext_elements;
             ext_elements.store(0);
             PrimInfo info = parallel_reduce( set.begin(), set.end(), CREATE_SPLITS_STEP_SIZE, PrimInfo(empty), [&](const range<size_t>& r) -> PrimInfo {
-                PrimInfo info(empty);
+                PrimInfo info_(empty);
                 for (size_t i=r.begin(); i<r.end(); i++)
                   if (heuristic(prims0[i]))
                   {
@@ -177,13 +177,13 @@ namespace embree
                     assert(ID + n-1 <= set.ext_range_size());
 
                     for (size_t j=0; j<n; j++)
-                      info.extend_center2(tmp[j]);
+                      info_.extend_center2(tmp[j]);
 
                     prims0[i] = tmp[0];
                     for (size_t j=1; j<n; j++)
                       prims0[ext_range_start+ID+j-1] = tmp[j]; 
                   }
-                return info;
+                return info_;
               }, [] (const PrimInfo& a, const PrimInfo& b) { return PrimInfo::merge(a,b); });
             set.centBounds.extend(info.centBounds);
             assert(ext_elements.load() <= set.ext_range_size());
@@ -308,7 +308,7 @@ namespace embree
           const BinMapping<OBJECT_BINS> mapping(set.centBounds);
           const BinMapping<OBJECT_BINS>& _mapping = mapping; // CLANG 3.4 parser bug workaround
           auto body = [&] (const range<size_t>& r) -> Binner { 
-            Binner binner(empty); binner.bin(prims0+r.begin(),r.size(),_mapping); return binner; 
+            Binner binner_(empty); binner_.bin(prims0+r.begin(),r.size(),_mapping); return binner_; 
           };
           auto reduction = [&] (const Binner& b0, const Binner& b1) -> Binner { 
             Binner r = b0; r.merge(b1,_mapping.size()); return r; 

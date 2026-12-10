@@ -80,8 +80,8 @@ namespace embree
       
       __forceinline BSplineCurveT() {}
       
-      __forceinline BSplineCurveT(const Vertex& v0, const Vertex& v1, const Vertex& v2, const Vertex& v3)
-        : v0(v0), v1(v1), v2(v2), v3(v3) {}
+      __forceinline BSplineCurveT(const Vertex& v0_, const Vertex& v1_, const Vertex& v2_, const Vertex& v3_)
+        : v0(v0_), v1(v1_), v2(v2_), v3(v3_) {}
 
       __forceinline Vertex begin() const {
         return madd(1.0f/6.0f,v0,madd(2.0f/3.0f,v1,1.0f/6.0f*v2));
@@ -245,10 +245,10 @@ namespace embree
       {
         if (likely(N == 4))
         {
-          const Vec4vf4 pi = eval0<4>(0,4);
-          const Vec3fa lower(reduce_min(pi.x),reduce_min(pi.y),reduce_min(pi.z));
-          const Vec3fa upper(reduce_max(pi.x),reduce_max(pi.y),reduce_max(pi.z));
-          const Vec3fa upper_r = Vec3fa(reduce_max(abs(pi.w)));
+          const Vec4vf4 pi_ = eval0<4>(0,4);
+          const Vec3fa lower(reduce_min(pi_.x),reduce_min(pi_.y),reduce_min(pi_.z));
+          const Vec3fa upper(reduce_max(pi_.x),reduce_max(pi_.y),reduce_max(pi_.z));
+          const Vec3fa upper_r = Vec3fa(reduce_max(abs(pi_.w)));
           const Vec3ff pe = end();
           return enlarge(BBox3fa(min(lower,pe),max(upper,pe)),max(upper_r,Vec3fa(abs(pe.w))));
         } 
@@ -258,17 +258,17 @@ namespace embree
           for (int i=0; i<=N; i+=VSIZEX)
           {
             vboolx valid = vintx(i)+vintx(step) <= vintx(N);
-            const Vec4vfx pi = eval0<VSIZEX>(i,N);
+            const Vec4vfx pi_ = eval0<VSIZEX>(i,N);
             
-            pl.x = select(valid,min(pl.x,pi.x),pl.x); // FIXME: use masked min
-            pl.y = select(valid,min(pl.y,pi.y),pl.y); 
-            pl.z = select(valid,min(pl.z,pi.z),pl.z); 
+            pl.x = select(valid,min(pl.x,pi_.x),pl.x); // FIXME: use masked min
+            pl.y = select(valid,min(pl.y,pi_.y),pl.y); 
+            pl.z = select(valid,min(pl.z,pi_.z),pl.z); 
             
-            pu.x = select(valid,max(pu.x,pi.x),pu.x); // FIXME: use masked min
-            pu.y = select(valid,max(pu.y,pi.y),pu.y); 
-            pu.z = select(valid,max(pu.z,pi.z),pu.z); 
+            pu.x = select(valid,max(pu.x,pi_.x),pu.x); // FIXME: use masked min
+            pu.y = select(valid,max(pu.y,pi_.y),pu.y); 
+            pu.z = select(valid,max(pu.z,pi_.z),pu.z); 
             
-            ru = select(valid,max(ru,abs(pi.w)),ru); 
+            ru = select(valid,max(ru,abs(pi_.w)),ru); 
           }
           const Vec3fa lower(reduce_min(pl.x),reduce_min(pl.y),reduce_min(pl.z));
           const Vec3fa upper(reduce_max(pu.x),reduce_max(pu.y),reduce_max(pu.z));

@@ -19,11 +19,11 @@ namespace embree
     __forceinline OBBox (EmptyTy) 
       : space(one), bounds(empty) {}
     
-    __forceinline OBBox (const BBox<T>& bounds) 
-      : space(one), bounds(bounds) {}
+    __forceinline OBBox (const BBox<T>& bounds_) 
+      : space(one), bounds(bounds_) {}
       
-    __forceinline OBBox (const LinearSpace3<T>& space, const BBox<T>& bounds) 
-      : space(space), bounds(bounds) {}
+    __forceinline OBBox (const LinearSpace3<T>& space_, const BBox<T>& bounds_) 
+      : space(space_), bounds(bounds_) {}
     
     friend embree_ostream operator<<(embree_ostream cout, const OBBox& p) {
       return cout << "{ space = " << p.space << ", bounds = " << p.bounds << "}";

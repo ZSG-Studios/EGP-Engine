@@ -12,7 +12,7 @@ namespace embree
   /*! virtual interface for all regression tests */
   struct RegressionTest 
   { 
-    RegressionTest (std::string name) : name(name) {}
+    RegressionTest (std::string name_) : name(name_) {}
     virtual bool run() = 0;
     std::string name;
   };

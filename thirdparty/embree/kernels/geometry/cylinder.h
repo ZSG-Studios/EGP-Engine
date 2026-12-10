@@ -15,11 +15,11 @@ namespace embree
       const Vec3fa p1;  //!< end position
       const float rr;   //!< squared radius of cylinder
 
-      __forceinline Cylinder(const Vec3fa& p0, const Vec3fa& p1, const float r) 
-        : p0(p0), p1(p1), rr(sqr(r)) {}
+      __forceinline Cylinder(const Vec3fa& p0_, const Vec3fa& p1_, const float r) 
+        : p0(p0_), p1(p1_), rr(sqr(r)) {}
 
-      __forceinline Cylinder(const Vec3fa& p0, const Vec3fa& p1, const float rr, bool) 
-        : p0(p0), p1(p1), rr(rr) {}
+      __forceinline Cylinder(const Vec3fa& p0_, const Vec3fa& p1_, const float rr_, bool) 
+        : p0(p0_), p1(p1_), rr(rr_) {}
 
       __forceinline bool intersect(const Vec3fa& org,
                                    const Vec3fa& dir, 
@@ -138,11 +138,11 @@ namespace embree
       const Vec3vf<N> p1;     //!< end position
       const vfloat<N> rr;   //!< squared radius of cylinder
 
-      __forceinline CylinderN(const Vec3vf<N>& p0, const Vec3vf<N>& p1, const vfloat<N>& r)
-        : p0(p0), p1(p1), rr(sqr(r)) {}
+      __forceinline CylinderN(const Vec3vf<N>& p0_, const Vec3vf<N>& p1_, const vfloat<N>& r)
+        : p0(p0_), p1(p1_), rr(sqr(r)) {}
 
-      __forceinline CylinderN(const Vec3vf<N>& p0, const Vec3vf<N>& p1, const vfloat<N>& rr, bool)
-        : p0(p0), p1(p1), rr(rr) {}
+      __forceinline CylinderN(const Vec3vf<N>& p0_, const Vec3vf<N>& p1_, const vfloat<N>& rr_, bool)
+        : p0(p0_), p1(p1_), rr(rr_) {}
 
      
       __forceinline vbool<N> intersect(const Vec3fa& org, const Vec3fa& dir, 

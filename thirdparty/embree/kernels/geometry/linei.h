@@ -40,8 +40,8 @@ namespace embree
     __forceinline LineMi() {  }
 
     /* Construction from vertices and IDs */
-    __forceinline LineMi(const vuint<M>& v0, unsigned short leftExists, unsigned short rightExists, const vuint<M>& geomIDs, const vuint<M>& primIDs, Geometry::GType gtype)
-      : gtype((unsigned char)gtype), m((unsigned char)popcnt(vuint<M>(primIDs) != vuint<M>(-1))), sharedGeomID(geomIDs[0]), leftExists (leftExists), rightExists(rightExists), v0(v0), primIDs(primIDs)
+    __forceinline LineMi(const vuint<M>& v0_, unsigned short leftExists_, unsigned short rightExists_, const vuint<M>& geomIDs, const vuint<M>& primIDs_, Geometry::GType gtype_)
+      : gtype((unsigned char)gtype_), m((unsigned char)popcnt(vuint<M>(primIDs_) != vuint<M>(-1))), sharedGeomID(geomIDs[0]), leftExists (leftExists_), rightExists(rightExists_), v0(v0_), primIDs(primIDs_)
     {
       assert(all(vuint<M>(geomID()) == geomIDs));
     }
@@ -173,9 +173,9 @@ namespace embree
     {
       Geometry::GType gty = scene->get(prims[begin].geomID())->getType();
       vuint<M> geomID, primID;
-      vuint<M> v0;
-      unsigned short leftExists = 0;
-      unsigned short rightExists = 0;
+      vuint<M> v0_;
+      unsigned short leftExists_ = 0;
+      unsigned short rightExists_ = 0;
       const PrimRefT* prim = &prims[begin];
 
       for (size_t i=0; i<M; i++)
@@ -184,21 +184,21 @@ namespace embree
         if (begin<end) {
           geomID[i] = prim->geomID();
           primID[i] = prim->primID();
-          v0[i] = geom->segment(prim->primID());
-          leftExists |= geom->segmentLeftExists(primID[i]) << i;
-          rightExists |= geom->segmentRightExists(primID[i]) << i;         
+          v0_[i] = geom->segment(prim->primID());
+          leftExists_ |= geom->segmentLeftExists(primID[i]) << i;
+          rightExists_ |= geom->segmentRightExists(primID[i]) << i;         
           begin++;
         } else {
           assert(i);
           if (i>0) {
             geomID[i] = geomID[i-1];
             primID[i] = -1;
-            v0[i] = v0[i-1];
+            v0_[i] = v0_[i-1];
           }
         }
         if (begin<end) prim = &prims[begin]; // FIXME: remove this line
       }
-      new (this) LineMi(v0,leftExists,rightExists,geomID,primID,gty); // FIXME: use non temporal store
+      new (this) LineMi(v0_,leftExists_,rightExists_,geomID,primID,gty); // FIXME: use non temporal store
     }
 
      template<typename BVH, typename Allocator>

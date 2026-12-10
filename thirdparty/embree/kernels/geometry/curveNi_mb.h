@@ -77,44 +77,44 @@ namespace embree
         const LinearSpace3fa space2 = scene->get(geomID)->computeAlignedSpaceMB(primID,time_range);
         
         const LinearSpace3fa space3(trunc(126.0f*space2.vx),trunc(126.0f*space2.vy),trunc(126.0f*space2.vz));
-        const LBBox3fa bounds = scene->get(geomID)->vlinearBounds(loffset,lscale,max(length(space3.vx),length(space3.vy),length(space3.vz)),space3.transposed(),primID,time_range);
+        const LBBox3fa bounds_ = scene->get(geomID)->vlinearBounds(loffset,lscale,max(length(space3.vx),length(space3.vy),length(space3.vz)),space3.transposed(),primID,time_range);
         
         // NOTE: this weird (char) (short) cast works around VS2015 Win32 compiler bug
         bounds_vx_x(N)[i] = (char) (short) space3.vx.x;
         bounds_vx_y(N)[i] = (char) (short) space3.vx.y;
         bounds_vx_z(N)[i] = (char) (short) space3.vx.z;
-        bounds_vx_lower0(N)[i] = (short) clamp(floor(bounds.bounds0.lower.x),-32767.0f,32767.0f);
-        bounds_vx_upper0(N)[i] = (short) clamp(ceil (bounds.bounds0.upper.x),-32767.0f,32767.0f);
-        bounds_vx_lower1(N)[i] = (short) clamp(floor(bounds.bounds1.lower.x),-32767.0f,32767.0f);
-        bounds_vx_upper1(N)[i] = (short) clamp(ceil (bounds.bounds1.upper.x),-32767.0f,32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds0.lower.x) && floor(bounds.bounds0.lower.x) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds0.upper.x) && ceil (bounds.bounds0.upper.x) <= 32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds1.lower.x) && floor(bounds.bounds1.lower.x) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds1.upper.x) && ceil (bounds.bounds1.upper.x) <= 32767.0f);
+        bounds_vx_lower0(N)[i] = (short) clamp(floor(bounds_.bounds0.lower.x),-32767.0f,32767.0f);
+        bounds_vx_upper0(N)[i] = (short) clamp(ceil (bounds_.bounds0.upper.x),-32767.0f,32767.0f);
+        bounds_vx_lower1(N)[i] = (short) clamp(floor(bounds_.bounds1.lower.x),-32767.0f,32767.0f);
+        bounds_vx_upper1(N)[i] = (short) clamp(ceil (bounds_.bounds1.upper.x),-32767.0f,32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds0.lower.x) && floor(bounds_.bounds0.lower.x) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds0.upper.x) && ceil (bounds_.bounds0.upper.x) <= 32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds1.lower.x) && floor(bounds_.bounds1.lower.x) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds1.upper.x) && ceil (bounds_.bounds1.upper.x) <= 32767.0f);
         
         bounds_vy_x(N)[i] = (char) (short) space3.vy.x;
         bounds_vy_y(N)[i] = (char) (short) space3.vy.y;
         bounds_vy_z(N)[i] = (char) (short) space3.vy.z;
-        bounds_vy_lower0(N)[i] = (short) clamp(floor(bounds.bounds0.lower.y),-32767.0f,32767.0f);
-        bounds_vy_upper0(N)[i] = (short) clamp(ceil (bounds.bounds0.upper.y),-32767.0f,32767.0f);
-        bounds_vy_lower1(N)[i] = (short) clamp(floor(bounds.bounds1.lower.y),-32767.0f,32767.0f);
-        bounds_vy_upper1(N)[i] = (short) clamp(ceil (bounds.bounds1.upper.y),-32767.0f,32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds0.lower.y) && floor(bounds.bounds0.lower.y) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds0.upper.y) && ceil (bounds.bounds0.upper.y) <= 32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds1.lower.y) && floor(bounds.bounds1.lower.y) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds1.upper.y) && ceil (bounds.bounds1.upper.y) <= 32767.0f);
+        bounds_vy_lower0(N)[i] = (short) clamp(floor(bounds_.bounds0.lower.y),-32767.0f,32767.0f);
+        bounds_vy_upper0(N)[i] = (short) clamp(ceil (bounds_.bounds0.upper.y),-32767.0f,32767.0f);
+        bounds_vy_lower1(N)[i] = (short) clamp(floor(bounds_.bounds1.lower.y),-32767.0f,32767.0f);
+        bounds_vy_upper1(N)[i] = (short) clamp(ceil (bounds_.bounds1.upper.y),-32767.0f,32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds0.lower.y) && floor(bounds_.bounds0.lower.y) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds0.upper.y) && ceil (bounds_.bounds0.upper.y) <= 32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds1.lower.y) && floor(bounds_.bounds1.lower.y) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds1.upper.y) && ceil (bounds_.bounds1.upper.y) <= 32767.0f);
 
         bounds_vz_x(N)[i] = (char) (short) space3.vz.x;
         bounds_vz_y(N)[i] = (char) (short) space3.vz.y;
         bounds_vz_z(N)[i] = (char) (short) space3.vz.z;
-        bounds_vz_lower0(N)[i] = (short) clamp(floor(bounds.bounds0.lower.z),-32767.0f,32767.0f);
-        bounds_vz_upper0(N)[i] = (short) clamp(ceil (bounds.bounds0.upper.z),-32767.0f,32767.0f);
-        bounds_vz_lower1(N)[i] = (short) clamp(floor(bounds.bounds1.lower.z),-32767.0f,32767.0f);
-        bounds_vz_upper1(N)[i] = (short) clamp(ceil (bounds.bounds1.upper.z),-32767.0f,32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds0.lower.z) && floor(bounds.bounds0.lower.z) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds0.upper.z) && ceil (bounds.bounds0.upper.z) <= 32767.0f);
-        assert(-32767.0f <= floor(bounds.bounds1.lower.z) && floor(bounds.bounds1.lower.z) <= 32767.0f);
-        assert(-32767.0f <= ceil (bounds.bounds1.upper.z) && ceil (bounds.bounds1.upper.z) <= 32767.0f);
+        bounds_vz_lower0(N)[i] = (short) clamp(floor(bounds_.bounds0.lower.z),-32767.0f,32767.0f);
+        bounds_vz_upper0(N)[i] = (short) clamp(ceil (bounds_.bounds0.upper.z),-32767.0f,32767.0f);
+        bounds_vz_lower1(N)[i] = (short) clamp(floor(bounds_.bounds1.lower.z),-32767.0f,32767.0f);
+        bounds_vz_upper1(N)[i] = (short) clamp(ceil (bounds_.bounds1.upper.z),-32767.0f,32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds0.lower.z) && floor(bounds_.bounds0.lower.z) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds0.upper.z) && ceil (bounds_.bounds0.upper.z) <= 32767.0f);
+        assert(-32767.0f <= floor(bounds_.bounds1.lower.z) && floor(bounds_.bounds1.lower.z) <= 32767.0f);
+        assert(-32767.0f <= ceil (bounds_.bounds1.upper.z) && ceil (bounds_.bounds1.upper.z) <= 32767.0f);
                
         this->primID(N)[i] = primID;
       }
@@ -185,89 +185,89 @@ namespace embree
     };
     */
     
-    __forceinline       unsigned int& geomID(size_t N)       { return *(unsigned int*)((char*)this+2); }
-    __forceinline const unsigned int& geomID(size_t N) const { return *(unsigned int*)((char*)this+2); }
+    __forceinline       unsigned int& geomID(size_t N_)       { return *(unsigned int*)((char*)this+2); }
+    __forceinline const unsigned int& geomID(size_t N_) const { return *(unsigned int*)((char*)this+2); }
     
-    __forceinline       unsigned int* primID(size_t N)       { return (unsigned int*)((char*)this+6); }
-    __forceinline const unsigned int* primID(size_t N) const { return (unsigned int*)((char*)this+6); }
+    __forceinline       unsigned int* primID(size_t N_)       { return (unsigned int*)((char*)this+6); }
+    __forceinline const unsigned int* primID(size_t N_) const { return (unsigned int*)((char*)this+6); }
     
-    __forceinline       char* bounds_vx_x(size_t N)       { return (char*)((char*)this+6+4*N); }
-    __forceinline const char* bounds_vx_x(size_t N) const { return (char*)((char*)this+6+4*N); }
+    __forceinline       char* bounds_vx_x(size_t N_)       { return (char*)((char*)this+6+4*N_); }
+    __forceinline const char* bounds_vx_x(size_t N_) const { return (char*)((char*)this+6+4*N_); }
     
-    __forceinline       char* bounds_vx_y(size_t N)       { return (char*)((char*)this+6+5*N); }
-    __forceinline const char* bounds_vx_y(size_t N) const { return (char*)((char*)this+6+5*N); }
+    __forceinline       char* bounds_vx_y(size_t N_)       { return (char*)((char*)this+6+5*N_); }
+    __forceinline const char* bounds_vx_y(size_t N_) const { return (char*)((char*)this+6+5*N_); }
     
-    __forceinline       char* bounds_vx_z(size_t N)       { return (char*)((char*)this+6+6*N); }
-    __forceinline const char* bounds_vx_z(size_t N) const { return (char*)((char*)this+6+6*N); }
+    __forceinline       char* bounds_vx_z(size_t N_)       { return (char*)((char*)this+6+6*N_); }
+    __forceinline const char* bounds_vx_z(size_t N_) const { return (char*)((char*)this+6+6*N_); }
     
-    __forceinline       short* bounds_vx_lower0(size_t N)       { return (short*)((char*)this+6+7*N); }
-    __forceinline const short* bounds_vx_lower0(size_t N) const { return (short*)((char*)this+6+7*N); }
+    __forceinline       short* bounds_vx_lower0(size_t N_)       { return (short*)((char*)this+6+7*N_); }
+    __forceinline const short* bounds_vx_lower0(size_t N_) const { return (short*)((char*)this+6+7*N_); }
     
-    __forceinline       short* bounds_vx_upper0(size_t N)       { return (short*)((char*)this+6+9*N); }
-    __forceinline const short* bounds_vx_upper0(size_t N) const { return (short*)((char*)this+6+9*N); }
+    __forceinline       short* bounds_vx_upper0(size_t N_)       { return (short*)((char*)this+6+9*N_); }
+    __forceinline const short* bounds_vx_upper0(size_t N_) const { return (short*)((char*)this+6+9*N_); }
 
-    __forceinline       short* bounds_vx_lower1(size_t N)       { return (short*)((char*)this+6+11*N); }
-    __forceinline const short* bounds_vx_lower1(size_t N) const { return (short*)((char*)this+6+11*N); }
+    __forceinline       short* bounds_vx_lower1(size_t N_)       { return (short*)((char*)this+6+11*N_); }
+    __forceinline const short* bounds_vx_lower1(size_t N_) const { return (short*)((char*)this+6+11*N_); }
     
-    __forceinline       short* bounds_vx_upper1(size_t N)       { return (short*)((char*)this+6+13*N); }
-    __forceinline const short* bounds_vx_upper1(size_t N) const { return (short*)((char*)this+6+13*N); }
+    __forceinline       short* bounds_vx_upper1(size_t N_)       { return (short*)((char*)this+6+13*N_); }
+    __forceinline const short* bounds_vx_upper1(size_t N_) const { return (short*)((char*)this+6+13*N_); }
 
-    __forceinline       char* bounds_vy_x(size_t N)       { return (char*)((char*)this+6+15*N); }
-    __forceinline const char* bounds_vy_x(size_t N) const { return (char*)((char*)this+6+15*N); }
+    __forceinline       char* bounds_vy_x(size_t N_)       { return (char*)((char*)this+6+15*N_); }
+    __forceinline const char* bounds_vy_x(size_t N_) const { return (char*)((char*)this+6+15*N_); }
     
-    __forceinline       char* bounds_vy_y(size_t N)       { return (char*)((char*)this+6+16*N); }
-    __forceinline const char* bounds_vy_y(size_t N) const { return (char*)((char*)this+6+16*N); }
+    __forceinline       char* bounds_vy_y(size_t N_)       { return (char*)((char*)this+6+16*N_); }
+    __forceinline const char* bounds_vy_y(size_t N_) const { return (char*)((char*)this+6+16*N_); }
     
-    __forceinline       char* bounds_vy_z(size_t N)       { return (char*)((char*)this+6+17*N); }
-    __forceinline const char* bounds_vy_z(size_t N) const { return (char*)((char*)this+6+17*N); }
+    __forceinline       char* bounds_vy_z(size_t N_)       { return (char*)((char*)this+6+17*N_); }
+    __forceinline const char* bounds_vy_z(size_t N_) const { return (char*)((char*)this+6+17*N_); }
     
-    __forceinline       short* bounds_vy_lower0(size_t N)       { return (short*)((char*)this+6+18*N); }
-    __forceinline const short* bounds_vy_lower0(size_t N) const { return (short*)((char*)this+6+18*N); }
+    __forceinline       short* bounds_vy_lower0(size_t N_)       { return (short*)((char*)this+6+18*N_); }
+    __forceinline const short* bounds_vy_lower0(size_t N_) const { return (short*)((char*)this+6+18*N_); }
     
-    __forceinline       short* bounds_vy_upper0(size_t N)       { return (short*)((char*)this+6+20*N); }
-    __forceinline const short* bounds_vy_upper0(size_t N) const { return (short*)((char*)this+6+20*N); }
+    __forceinline       short* bounds_vy_upper0(size_t N_)       { return (short*)((char*)this+6+20*N_); }
+    __forceinline const short* bounds_vy_upper0(size_t N_) const { return (short*)((char*)this+6+20*N_); }
 
-    __forceinline       short* bounds_vy_lower1(size_t N)       { return (short*)((char*)this+6+22*N); }
-    __forceinline const short* bounds_vy_lower1(size_t N) const { return (short*)((char*)this+6+22*N); }
+    __forceinline       short* bounds_vy_lower1(size_t N_)       { return (short*)((char*)this+6+22*N_); }
+    __forceinline const short* bounds_vy_lower1(size_t N_) const { return (short*)((char*)this+6+22*N_); }
     
-    __forceinline       short* bounds_vy_upper1(size_t N)       { return (short*)((char*)this+6+24*N); }
-    __forceinline const short* bounds_vy_upper1(size_t N) const { return (short*)((char*)this+6+24*N); }
+    __forceinline       short* bounds_vy_upper1(size_t N_)       { return (short*)((char*)this+6+24*N_); }
+    __forceinline const short* bounds_vy_upper1(size_t N_) const { return (short*)((char*)this+6+24*N_); }
     
-    __forceinline       char* bounds_vz_x(size_t N)       { return (char*)((char*)this+6+26*N); }
-    __forceinline const char* bounds_vz_x(size_t N) const { return (char*)((char*)this+6+26*N); }
+    __forceinline       char* bounds_vz_x(size_t N_)       { return (char*)((char*)this+6+26*N_); }
+    __forceinline const char* bounds_vz_x(size_t N_) const { return (char*)((char*)this+6+26*N_); }
     
-    __forceinline       char* bounds_vz_y(size_t N)       { return (char*)((char*)this+6+27*N); }
-    __forceinline const char* bounds_vz_y(size_t N) const { return (char*)((char*)this+6+27*N); }
+    __forceinline       char* bounds_vz_y(size_t N_)       { return (char*)((char*)this+6+27*N_); }
+    __forceinline const char* bounds_vz_y(size_t N_) const { return (char*)((char*)this+6+27*N_); }
     
-    __forceinline       char* bounds_vz_z(size_t N)       { return (char*)((char*)this+6+28*N); }
-    __forceinline const char* bounds_vz_z(size_t N) const { return (char*)((char*)this+6+28*N); }
+    __forceinline       char* bounds_vz_z(size_t N_)       { return (char*)((char*)this+6+28*N_); }
+    __forceinline const char* bounds_vz_z(size_t N_) const { return (char*)((char*)this+6+28*N_); }
     
-    __forceinline       short* bounds_vz_lower0(size_t N)       { return (short*)((char*)this+6+29*N); }
-    __forceinline const short* bounds_vz_lower0(size_t N) const { return (short*)((char*)this+6+29*N); }
+    __forceinline       short* bounds_vz_lower0(size_t N_)       { return (short*)((char*)this+6+29*N_); }
+    __forceinline const short* bounds_vz_lower0(size_t N_) const { return (short*)((char*)this+6+29*N_); }
     
-    __forceinline       short* bounds_vz_upper0(size_t N)       { return (short*)((char*)this+6+31*N); }
-    __forceinline const short* bounds_vz_upper0(size_t N) const { return (short*)((char*)this+6+31*N); }
+    __forceinline       short* bounds_vz_upper0(size_t N_)       { return (short*)((char*)this+6+31*N_); }
+    __forceinline const short* bounds_vz_upper0(size_t N_) const { return (short*)((char*)this+6+31*N_); }
 
-    __forceinline       short* bounds_vz_lower1(size_t N)       { return (short*)((char*)this+6+33*N); }
-    __forceinline const short* bounds_vz_lower1(size_t N) const { return (short*)((char*)this+6+33*N); }
+    __forceinline       short* bounds_vz_lower1(size_t N_)       { return (short*)((char*)this+6+33*N_); }
+    __forceinline const short* bounds_vz_lower1(size_t N_) const { return (short*)((char*)this+6+33*N_); }
     
-    __forceinline       short* bounds_vz_upper1(size_t N)       { return (short*)((char*)this+6+35*N); }
-    __forceinline const short* bounds_vz_upper1(size_t N) const { return (short*)((char*)this+6+35*N); }
+    __forceinline       short* bounds_vz_upper1(size_t N_)       { return (short*)((char*)this+6+35*N_); }
+    __forceinline const short* bounds_vz_upper1(size_t N_) const { return (short*)((char*)this+6+35*N_); }
 
-    __forceinline       Vec3f* offset(size_t N)       { return (Vec3f*)((char*)this+6+37*N); }
-    __forceinline const Vec3f* offset(size_t N) const { return (Vec3f*)((char*)this+6+37*N); }
+    __forceinline       Vec3f* offset(size_t N_)       { return (Vec3f*)((char*)this+6+37*N_); }
+    __forceinline const Vec3f* offset(size_t N_) const { return (Vec3f*)((char*)this+6+37*N_); }
     
-    __forceinline       float* scale(size_t N)       { return (float*)((char*)this+6+37*N+12); }
-    __forceinline const float* scale(size_t N) const { return (float*)((char*)this+6+37*N+12); }
+    __forceinline       float* scale(size_t N_)       { return (float*)((char*)this+6+37*N_+12); }
+    __forceinline const float* scale(size_t N_) const { return (float*)((char*)this+6+37*N_+12); }
 
-    __forceinline       float& time_offset(size_t N)       { return *(float*)((char*)this+6+37*N+16); }
-    __forceinline const float& time_offset(size_t N) const { return *(float*)((char*)this+6+37*N+16); }
+    __forceinline       float& time_offset(size_t N_)       { return *(float*)((char*)this+6+37*N_+16); }
+    __forceinline const float& time_offset(size_t N_) const { return *(float*)((char*)this+6+37*N_+16); }
     
-    __forceinline       float& time_scale(size_t N)       { return *(float*)((char*)this+6+37*N+20); }
-    __forceinline const float& time_scale(size_t N) const { return *(float*)((char*)this+6+37*N+20); }
+    __forceinline       float& time_scale(size_t N_)       { return *(float*)((char*)this+6+37*N_+20); }
+    __forceinline const float& time_scale(size_t N_) const { return *(float*)((char*)this+6+37*N_+20); }
 
-    __forceinline       char* end(size_t N)       { return (char*)this+6+37*N+24; }
-    __forceinline const char* end(size_t N) const { return (char*)this+6+37*N+24; }
+    __forceinline       char* end(size_t N_)       { return (char*)this+6+37*N_+24; }
+    __forceinline const char* end(size_t N_) const { return (char*)this+6+37*N_+24; }
   };
 
   template<int M>

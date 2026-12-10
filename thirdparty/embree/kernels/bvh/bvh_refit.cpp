@@ -30,8 +30,8 @@ namespace embree
     }
 
     template<int N>
-    BVHNRefitter<N>::BVHNRefitter (BVH* bvh, const LeafBoundsInterface& leafBounds)
-      : bvh(bvh), leafBounds(leafBounds), numSubTrees(0)
+    BVHNRefitter<N>::BVHNRefitter (BVH* bvh_, const LeafBoundsInterface& leafBounds_)
+      : bvh(bvh_), leafBounds(leafBounds_), numSubTrees(0)
     {
     }
 
@@ -170,8 +170,8 @@ namespace embree
     }
 
     template<int N, typename Mesh, typename Primitive>
-    BVHNRefitT<N,Mesh,Primitive>::BVHNRefitT (BVH* bvh, Builder* builder, Mesh* mesh, size_t)
-      : bvh(bvh), builder(builder), refitter(new BVHNRefitter<N>(bvh,*(typename BVHNRefitter<N>::LeafBoundsInterface*)this)), mesh(mesh), topologyVersion(0) {}
+    BVHNRefitT<N,Mesh,Primitive>::BVHNRefitT (BVH* bvh_, Builder* builder_, Mesh* mesh_, size_t)
+      : bvh(bvh_), builder(builder_), refitter(new BVHNRefitter<N>(bvh_,*(typename BVHNRefitter<N>::LeafBoundsInterface*)this)), mesh(mesh_), topologyVersion(0) {}
 
     template<int N, typename Mesh, typename Primitive>
     void BVHNRefitT<N,Mesh,Primitive>::clear()

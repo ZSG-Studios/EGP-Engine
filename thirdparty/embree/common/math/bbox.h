@@ -30,7 +30,7 @@ namespace embree
     __forceinline BBox& operator=( const BBox& other ) { lower = other.lower; upper = other.upper; return *this; }
 
     __forceinline BBox ( const T& v                     ) : lower(v), upper(v) {}
-    __forceinline BBox ( const T& lower, const T& upper ) : lower(lower), upper(upper) {}
+    __forceinline BBox ( const T& lower_, const T& upper_ ) : lower(lower_), upper(upper_) {}
 
     ////////////////////////////////////////////////////////////////////////////////
     /// Extending Bounds

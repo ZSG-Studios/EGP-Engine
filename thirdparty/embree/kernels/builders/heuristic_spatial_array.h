@@ -68,14 +68,14 @@ namespace embree
         __forceinline       SpatialSplit& spatialSplit()       { return *(      SpatialSplit*)data; }
         __forceinline const SpatialSplit& spatialSplit() const { return *(const SpatialSplit*)data; }
         
-        __forceinline Split2 (const ObjectSplit& objectSplit, float sah)
-          : spatial(false), sah(sah) 
+        __forceinline Split2 (const ObjectSplit& objectSplit, float sah_)
+          : spatial(false), sah(sah_) 
         {
           new (data) ObjectSplit(objectSplit);
         }
         
-        __forceinline Split2 (const SpatialSplit& spatialSplit, float sah)
-          : spatial(true), sah(sah) 
+        __forceinline Split2 (const SpatialSplit& spatialSplit, float sah_)
+          : spatial(true), sah(sah_) 
         {
           new (data) SpatialSplit(spatialSplit);
         }
@@ -118,8 +118,8 @@ namespace embree
           : prims0(nullptr) {}
         
         /*! remember prim array */
-        __forceinline HeuristicArraySpatialSAH (const PrimitiveSplitterFactory& splitterFactory, PrimRef* prims0, const CentGeomBBox3fa& root_info)
-          : prims0(prims0), splitterFactory(splitterFactory), root_info(root_info) {}
+        __forceinline HeuristicArraySpatialSAH (const PrimitiveSplitterFactory& splitterFactory_, PrimRef* prims0_, const CentGeomBBox3fa& root_info_)
+          : prims0(prims0_), splitterFactory(splitterFactory_), root_info(root_info_) {}
 
 
         /*! compute extended ranges */
@@ -221,7 +221,7 @@ namespace embree
           const BinMapping<OBJECT_BINS> mapping(set);
           const BinMapping<OBJECT_BINS>& _mapping = mapping; // CLANG 3.4 parser bug workaround
           binner = parallel_reduce(set.begin(),set.end(),PARALLEL_FIND_BLOCK_SIZE,binner,
-                                   [&] (const range<size_t>& r) -> ObjectBinner { ObjectBinner binner(empty); binner.bin(prims0+r.begin(),r.size(),_mapping); return binner; },
+                                   [&] (const range<size_t>& r) -> ObjectBinner { ObjectBinner binner_(empty); binner_.bin(prims0+r.begin(),r.size(),_mapping); return binner_; },
                                    [&] (const ObjectBinner& b0, const ObjectBinner& b1) -> ObjectBinner { ObjectBinner r = b0; r.merge(b1,_mapping.size()); return r; });
           ObjectSplit s = binner.best(mapping,logBlockSize);
           binner.getSplitInfo(mapping, s, info);
@@ -252,9 +252,9 @@ namespace embree
           const SpatialBinMapping<SPATIAL_BINS>& _mapping = mapping; // CLANG 3.4 parser bug workaround
           binner = parallel_reduce(set.begin(),set.end(),PARALLEL_FIND_BLOCK_SIZE,binner,
                                    [&] (const range<size_t>& r) -> SpatialBinner { 
-                                     SpatialBinner binner(empty); 
-                                     binner.bin2(splitterFactory,prims0,r.begin(),r.end(),_mapping);
-                                     return binner; },
+                                     SpatialBinner binner_(empty); 
+                                     binner_.bin2(splitterFactory,prims0,r.begin(),r.end(),_mapping);
+                                     return binner_; },
                                    [&] (const SpatialBinner& b0, const SpatialBinner& b1) -> SpatialBinner { return SpatialBinner::reduce(b0,b1); });
           /* todo: best spatial split not exceeding the extended range does not provide any benefit ?*/
           return binner.best(mapping,logBlockSize); //,set.ext_size());

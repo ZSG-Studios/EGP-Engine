@@ -19,10 +19,10 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      * has to be smaller than far */
-    __forceinline RayK(const Vec3vf<K>& org, const Vec3vf<K>& dir,
-                       const vfloat<K>& tnear = zero, const vfloat<K>& tfar = inf,
-                       const vfloat<K>& time = zero, const vint<K>& mask = -1, const vint<K>& id = 0, const vint<K>& flags = 0)
-      : org(org), dir(dir), _tnear(tnear), tfar(tfar), _time(time), mask(mask), id(id), flags(flags) {}
+    __forceinline RayK(const Vec3vf<K>& org_, const Vec3vf<K>& dir_,
+                       const vfloat<K>& tnear = zero, const vfloat<K>& tfar_ = inf,
+                       const vfloat<K>& time = zero, const vint<K>& mask_ = -1, const vint<K>& id_ = 0, const vint<K>& flags_ = 0)
+      : org(org_), dir(dir_), _tnear(tnear), tfar(tfar_), _time(time), mask(mask_), id(id_), flags(flags_) {}
 
     /* Returns the size of the ray */
     static __forceinline size_t size() { return K; }
@@ -89,10 +89,10 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      * has to be smaller than far */
-    __forceinline RayHitK(const Vec3vf<K>& org, const Vec3vf<K>& dir,
-                          const vfloat<K>& tnear = zero, const vfloat<K>& tfar = inf,
-                          const vfloat<K>& time = zero, const vint<K>& mask = -1, const vint<K>& id = 0, const vint<K>& flags = 0)
-      : RayK<K>(org, dir, tnear, tfar, time, mask, id, flags),
+    __forceinline RayHitK(const Vec3vf<K>& org_, const Vec3vf<K>& dir_,
+                          const vfloat<K>& tnear_ = zero, const vfloat<K>& tfar_ = inf,
+                          const vfloat<K>& time_ = zero, const vint<K>& mask_ = -1, const vint<K>& id_ = 0, const vint<K>& flags_ = 0)
+      : RayK<K>(org_, dir_, tnear_, tfar_, time_, mask_, id_, flags_),
         geomID(RTC_INVALID_GEOMETRY_ID) 
     {
       for (unsigned l = 0; l < RTC_MAX_INSTANCE_LEVEL_COUNT; ++l) {
@@ -183,8 +183,8 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      *  has to be smaller than far */
-    __forceinline RayK(const Vec3fa& org, const Vec3fa& dir, float tnear = zero, float tfar = inf, float time = zero, int mask = -1, int id = 0, int flags = 0)
-      : org(org,tnear), dir(dir,time), tfar(tfar), mask(mask), id(id), flags(flags) {}
+    __forceinline RayK(const Vec3fa& org_, const Vec3fa& dir_, float tnear = zero, float tfar_ = inf, float time = zero, int mask_ = -1, int id_ = 0, int flags_ = 0)
+      : org(org_,tnear), dir(dir_,time), tfar(tfar_), mask(mask_), id(id_), flags(flags_) {}
 
     /* Calculates if this is a valid ray that does not cause issues during traversal */
     __forceinline bool valid() const {
@@ -222,8 +222,8 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      *  has to be smaller than far */
-    __forceinline RayHitK(const Vec3fa& org, const Vec3fa& dir, float tnear = zero, float tfar = inf, float time = zero, int mask = -1, int id = 0, int flags = 0)
-      : RayK<1>(org, dir, tnear, tfar, time, mask, id, flags),
+    __forceinline RayHitK(const Vec3fa& org_, const Vec3fa& dir_, float tnear = zero, float tfar_ = inf, float time = zero, int mask_ = -1, int id_ = 0, int flags_ = 0)
+      : RayK<1>(org_, dir_, tnear, tfar_, time, mask_, id_, flags_),
         geomID(RTC_INVALID_GEOMETRY_ID) {}
 
     __forceinline RayHitK(const RayK<1>& ray)
@@ -473,8 +473,8 @@ namespace embree
 
   struct RayStreamSOA
   {
-    __forceinline RayStreamSOA(void* rays, size_t N)
-      : ptr((char*)rays), N(N) {}
+    __forceinline RayStreamSOA(void* rays, size_t N_)
+      : ptr((char*)rays), N(N_) {}
 
     /* ray data access functions */
     __forceinline float* org_x(size_t offset = 0) { return (float*)&ptr[0*4*N+offset]; }  // x coordinate of ray origin

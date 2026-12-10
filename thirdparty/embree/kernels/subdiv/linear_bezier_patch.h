@@ -24,8 +24,8 @@ namespace embree
           L = other.L; R = other.R; return *this;
         }
           
-          __forceinline TensorLinearQuadraticBezierSurface(const QuadraticBezierCurve<V>& L, const QuadraticBezierCurve<V>& R)
-            : L(L), R(R) {}
+          __forceinline TensorLinearQuadraticBezierSurface(const QuadraticBezierCurve<V>& L_, const QuadraticBezierCurve<V>& R_)
+            : L(L_), R(R_) {}
         
         __forceinline BBox<V> bounds() const {
           return merge(L.bounds(),R.bounds());
@@ -47,8 +47,8 @@ namespace embree
         LR = other.LR; return *this;
       }
       
-      __forceinline TensorLinearQuadraticBezierSurface(const QuadraticBezierCurve<vfloat4>& LR)
-        : LR(LR) {}
+      __forceinline TensorLinearQuadraticBezierSurface(const QuadraticBezierCurve<vfloat4>& LR_)
+        : LR(LR_) {}
       
       __forceinline BBox<Vec2fa> bounds() const
       {
@@ -75,8 +75,8 @@ namespace embree
           L = other.L; R = other.R; return *this;
         }
           
-        __forceinline TensorLinearCubicBezierSurface(const CubicBezierCurve<V>& L, const CubicBezierCurve<V>& R)
-          : L(L), R(R) {}
+        __forceinline TensorLinearCubicBezierSurface(const CubicBezierCurve<V>& L_, const CubicBezierCurve<V>& R_)
+          : L(L_), R(R_) {}
 
         template<template<typename T> class SourceCurve>
         __forceinline static TensorLinearCubicBezierSurface fromCenterAndNormalCurve(const SourceCurve<Vec3ff>& center, const SourceCurve<Vec3fa>& normal)
@@ -273,8 +273,8 @@ namespace embree
         LR = other.LR; return *this;
       }
       
-      __forceinline TensorLinearCubicBezierSurface(const CubicBezierCurve<vfloat4>& LR)
-        : LR(LR) {}
+      __forceinline TensorLinearCubicBezierSurface(const CubicBezierCurve<vfloat4>& LR_)
+        : LR(LR_) {}
       
       __forceinline TensorLinearCubicBezierSurface(const CubicBezierCurve<Vec2fa>& L, const CubicBezierCurve<Vec2fa>& R)
         : LR(shuffle<0,1,0,1>(vfloat4(L.v0),vfloat4(R.v0)),shuffle<0,1,0,1>(vfloat4(L.v1),vfloat4(R.v1)),shuffle<0,1,0,1>(vfloat4(L.v2),vfloat4(R.v2)),shuffle<0,1,0,1>(vfloat4(L.v3),vfloat4(R.v3))) {}

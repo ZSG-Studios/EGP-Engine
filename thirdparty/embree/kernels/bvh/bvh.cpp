@@ -7,10 +7,10 @@
 namespace embree
 {
   template<int N>
-  BVHN<N>::BVHN (const PrimitiveType& primTy, Scene* scene)
+  BVHN<N>::BVHN (const PrimitiveType& primTy_, Scene* scene_)
     : AccelData((N==4) ? AccelData::TY_BVH4 : (N==8) ? AccelData::TY_BVH8 : AccelData::TY_UNKNOWN),
-      primTy(&primTy), device(scene->device), scene(scene),
-      root(emptyNode), alloc(scene->device,scene->isStaticAccel()), numPrimitives(0), numVertices(0)
+      primTy(&primTy_), device(scene_->device), scene(scene_),
+      root(emptyNode), alloc(scene_->device,scene_->isStaticAccel()), numPrimitives(0), numVertices(0)
   {
   }
 
@@ -29,11 +29,11 @@ namespace embree
   }
 
   template<int N>
-  void BVHN<N>::set (NodeRef root, const LBBox3fa& bounds, size_t numPrimitives)
+  void BVHN<N>::set (NodeRef root_, const LBBox3fa& bounds_, size_t numPrimitives_)
   {
-    this->root = root;
-    this->bounds = bounds;
-    this->numPrimitives = numPrimitives;
+    this->root = root_;
+    this->bounds = bounds_;
+    this->numPrimitives = numPrimitives_;
   }	
 
   template<int N>
@@ -56,8 +56,8 @@ namespace embree
     {
       __forceinline NodeArea() {}
 
-      __forceinline NodeArea(NodeRef& node, const BBox3fa& bounds)
-        : node(&node), A(node.isLeaf() ? float(neg_inf) : area(bounds)) {}
+      __forceinline NodeArea(NodeRef& node_, const BBox3fa& bounds)
+        : node(&node_), A(node_.isLeaf() ? float(neg_inf) : area(bounds)) {}
 
       __forceinline bool operator< (const NodeArea& other) const {
         return this->A < other.A;
@@ -151,12 +151,12 @@ namespace embree
 
       if (device->verbosity(2))
       {
-        FastAllocator::AllStatistics stat(&alloc);
+        FastAllocator::AllStatistics stat_(&alloc);
         for (size_t i=0; i<objects.size(); i++)
           if (objects[i])
-            stat = stat + FastAllocator::AllStatistics(&objects[i]->alloc);
+            stat_ = stat_ + FastAllocator::AllStatistics(&objects[i]->alloc);
 
-        stat.print(numPrimitives);
+        stat_.print(numPrimitives);
       }
 
       if (device->verbosity(3))

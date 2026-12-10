@@ -16,8 +16,8 @@ namespace embree
 
     __forceinline GridRange() {}
 
-    __forceinline GridRange(unsigned int u_start, unsigned int u_end, unsigned int v_start, unsigned int v_end) 
-      : u_start(u_start), u_end(u_end), v_start(v_start), v_end(v_end) {}
+    __forceinline GridRange(unsigned int u_start_, unsigned int u_end_, unsigned int v_start_, unsigned int v_end_) 
+      : u_start(u_start_), u_end(u_end_), v_start(v_start_), v_end(v_end_) {}
 
     __forceinline unsigned int width() const {
       return u_end-u_start+1;

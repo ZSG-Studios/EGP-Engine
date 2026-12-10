@@ -355,8 +355,8 @@ namespace embree
   struct ThreadStartupData 
   {
   public:
-    ThreadStartupData (thread_func f, void* arg, int affinity) 
-      : f(f), arg(arg), affinity(affinity) {}
+    ThreadStartupData (thread_func f_, void* arg_, int affinity_) 
+      : f(f_), arg(arg_), affinity(affinity_) {}
   public: 
     thread_func f;
     void* arg;

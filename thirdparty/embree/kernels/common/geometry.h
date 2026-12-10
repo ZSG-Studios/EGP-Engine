@@ -457,7 +457,7 @@ namespace embree
 
 
     /*! Sets ray mask. */
-    virtual void setMask(unsigned mask) { 
+    virtual void setMask(unsigned mask_) { 
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
     
@@ -519,7 +519,7 @@ namespace embree
   public:
 
     /*! Set bounds function. */
-    virtual void setBoundsFunction ([[maybe_unused]] RTCBoundsFunction bounds, void* userPtr) { 
+    virtual void setBoundsFunction ([[maybe_unused]] RTCBoundsFunction bounds, void* userPtr_) { 
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"operation not supported for this geometry"); 
     }
 
@@ -599,7 +599,7 @@ namespace embree
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeAlignedSpace not implemented for this geometry"); 
     }
 
-    virtual LinearSpace3fa computeAlignedSpaceMB([[maybe_unused]] const size_t primID, const BBox1f time_range) const {
+    virtual LinearSpace3fa computeAlignedSpaceMB([[maybe_unused]] const size_t primID, const BBox1f time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"computeAlignedSpace not implemented for this geometry"); 
     }
     
@@ -623,19 +623,19 @@ namespace embree
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vbounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] size_t primID, const BBox1f& time_range) const {
+    virtual LBBox3fa vlinearBounds([[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range, [[maybe_unused]] const SubGridBuildData * const sgrids) const {
-      return vlinearBounds(primID,time_range);
+    virtual LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range_, [[maybe_unused]] const SubGridBuildData * const sgrids) const {
+      return vlinearBounds(primID,time_range_);
     }
     
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range) const {
+    virtual LBBox3fa vlinearBounds([[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
 
-    virtual LBBox3fa vlinearBounds([[maybe_unused]] const Vec3fa& ofs, [[maybe_unused]] const float scale, [[maybe_unused]] const float r_scale0, [[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range) const {
+    virtual LBBox3fa vlinearBounds([[maybe_unused]] const Vec3fa& ofs, [[maybe_unused]] const float scale, [[maybe_unused]] const float r_scale0, [[maybe_unused]] const LinearSpace3fa& space, [[maybe_unused]] size_t primID, const BBox1f& time_range_) const {
       throw_RTCError(RTC_ERROR_INVALID_OPERATION,"vlinearBounds not implemented for this geometry"); 
     }
     

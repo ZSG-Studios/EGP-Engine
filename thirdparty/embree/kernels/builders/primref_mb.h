@@ -18,8 +18,8 @@ namespace embree
 
     __forceinline PrimRefMB () {}
 
-    __forceinline PrimRefMB (const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range, unsigned int totalTimeSegments, unsigned int geomID, unsigned int primID)
-      : lbounds((LBBox3fx)lbounds_i), time_range(time_range)
+    __forceinline PrimRefMB (const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range_, unsigned int totalTimeSegments, unsigned int geomID, unsigned int primID)
+      : lbounds((LBBox3fx)lbounds_i), time_range(time_range_)
     {
       assert(activeTimeSegments > 0);
       lbounds.bounds0.lower.a = geomID;
@@ -28,8 +28,8 @@ namespace embree
       lbounds.bounds1.upper.a = totalTimeSegments;
     }
 
-    __forceinline PrimRefMB (EmptyTy empty, const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range, unsigned int totalTimeSegments, size_t id)
-      : lbounds((LBBox3fx)lbounds_i), time_range(time_range)
+    __forceinline PrimRefMB (EmptyTy empty_, const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range_, unsigned int totalTimeSegments, size_t id)
+      : lbounds((LBBox3fx)lbounds_i), time_range(time_range_)
     {
       assert(activeTimeSegments > 0);
 #if defined(__64BIT__)
@@ -43,8 +43,8 @@ namespace embree
       lbounds.bounds1.upper.a = totalTimeSegments;
     }
     
-    __forceinline PrimRefMB (const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range, unsigned int totalTimeSegments, size_t id)
-      : lbounds((LBBox3fx)lbounds_i), time_range(time_range)
+    __forceinline PrimRefMB (const LBBox3fa& lbounds_i, unsigned int activeTimeSegments, BBox1f time_range_, unsigned int totalTimeSegments, size_t id)
+      : lbounds((LBBox3fx)lbounds_i), time_range(time_range_)
     {
       assert(activeTimeSegments > 0);
 #if defined(__64BIT__)

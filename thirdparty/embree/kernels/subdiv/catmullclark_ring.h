@@ -174,13 +174,13 @@ namespace embree
         else
         {
           /* find minimum start vertex */
-          const unsigned index0 = p->getStartVertexIndex();
-          if (index0 < min_vertex_index) { min_vertex_index = index0; min_vertex_index_face = i>>1; }
+          const unsigned index0_ = p->getStartVertexIndex();
+          if (index0_ < min_vertex_index) { min_vertex_index = index0_; min_vertex_index_face = i>>1; }
 
           /*! mark first border edge and store dummy vertex for face between the two border edges */
           border_index = i;
           crease_weight[i/2] = inf; 
-          ring[i++] = Vertex_t::loadu(vertices+index0*stride);
+          ring[i++] = Vertex_t::loadu(vertices+index0_*stride);
           ring[i++] = vtx; // dummy vertex
           	  
           /*! goto other side of border */
@@ -527,8 +527,8 @@ namespace embree
     struct Face 
     {
       __forceinline Face() {}
-      __forceinline Face (int size, float crease_weight)
-        : size(size), crease_weight(crease_weight) {}
+      __forceinline Face (int size_, float crease_weight_)
+        : size(size_), crease_weight(crease_weight_) {}
 
       // FIXME: add member that returns total number of vertices
 
@@ -620,8 +620,8 @@ namespace embree
         else
         {
           /* find minimum start vertex */
-          unsigned vertex_index = p->getStartVertexIndex();
-          if (vertex_index < min_vertex_index) { min_vertex_index = vertex_index; min_vertex_index_face = f; min_vertex_index_vertex = e; }
+          unsigned vertex_index_ = p->getStartVertexIndex();
+          if (vertex_index_ < min_vertex_index) { min_vertex_index = vertex_index_; min_vertex_index_face = f; min_vertex_index_vertex = e; }
 
           /*! mark first border edge and store dummy vertex for face between the two border edges */
           border_face = f;

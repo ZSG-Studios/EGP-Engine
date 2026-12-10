@@ -185,9 +185,9 @@ namespace embree
         vbool<K> valid1 = valid;
         while (any(valid1)) {
           vbool<K> valid2;
-          const int itime = next_unique(valid1, itime_k, valid2);
-          space0 = select(valid2, AffineSpace3vff<K>(local2world[itime+0]), space0);
-          space1 = select(valid2, AffineSpace3vff<K>(local2world[itime+1]), space1);
+          const int itime_ = next_unique(valid1, itime_k, valid2);
+          space0 = select(valid2, AffineSpace3vff<K>(local2world[itime_+0]), space0);
+          space1 = select(valid2, AffineSpace3vff<K>(local2world[itime_+1]), space1);
         }
         return rcp(slerp(space0, space1, ftime));
       }
@@ -210,9 +210,9 @@ namespace embree
         vbool<K> valid1 = valid;
         while (any(valid1)) {
           vbool<K> valid2;
-          const int itime = next_unique(valid1, itime_k, valid2);
-          space0 = select(valid2, AffineSpace3vf<K>((AffineSpace3fa)local2world[itime+0]), space0);
-          space1 = select(valid2, AffineSpace3vf<K>((AffineSpace3fa)local2world[itime+1]), space1);
+          const int itime_ = next_unique(valid1, itime_k, valid2);
+          space0 = select(valid2, AffineSpace3vf<K>((AffineSpace3fa)local2world[itime_+0]), space0);
+          space1 = select(valid2, AffineSpace3vf<K>((AffineSpace3fa)local2world[itime_+1]), space1);
         }
         return rcp(lerp(space0, space1, ftime));
       }
@@ -228,11 +228,11 @@ namespace embree
   {
     struct InstanceISA : public Instance
     {
-      InstanceISA (Device* device)
-        : Instance(device) {}
+      InstanceISA (Device* device_)
+        : Instance(device_) {}
 
-      LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range) const {
-        return linearBounds(primID,time_range);
+      LBBox3fa vlinearBounds(size_t primID, const BBox1f& time_range_) const {
+        return linearBounds(primID,time_range_);
       }
 
       PrimInfo createPrimRefArray(PrimRef* prims, [[maybe_unused]] const range<size_t>& r, size_t k, unsigned int geomID) const
@@ -268,13 +268,13 @@ namespace embree
         return pinfo;
       }
 
-      PrimInfo createPrimRefArrayMB(PrimRef* prims, const BBox1f& time_range, [[maybe_unused]] const range<size_t>& r, size_t k, unsigned int geomID) const
+      PrimInfo createPrimRefArrayMB(PrimRef* prims, const BBox1f& time_range_, [[maybe_unused]] const range<size_t>& r, size_t k, unsigned int geomID) const
       {
         assert(r.begin() == 0);
         assert(r.end()   == 1);
 
         PrimInfo pinfo(empty);
-        const BBox1f t0t1 = intersect(getTimeRange(), time_range);
+        const BBox1f t0t1 = intersect(getTimeRange(), time_range_);
         if (t0t1.empty()) return pinfo;
         
         const BBox3fa bounds = linearBounds(0, t0t1).bounds();

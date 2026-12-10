@@ -51,7 +51,7 @@ namespace embree
     struct ClosureTaskFunction : public TaskFunction
     {
       Closure closure;
-      __forceinline ClosureTaskFunction (const Closure& closure) : closure(closure) {}
+      __forceinline ClosureTaskFunction (const Closure& closure_) : closure(closure_) {}
       void execute() { closure(); };
     };
 
@@ -84,16 +84,16 @@ namespace embree
 	: state(DONE) {}
 
       /*! construction of new task */
-      __forceinline Task (TaskFunction* closure, Task* parent, TaskGroupContext* context, size_t stackPtr, size_t N)
-        : dependencies(1), stealable(true), closure(closure), parent(parent), context(context), stackPtr(stackPtr), N(N)
+      __forceinline Task (TaskFunction* closure_, Task* parent_, TaskGroupContext* context_, size_t stackPtr_, size_t N_)
+        : dependencies(1), stealable(true), closure(closure_), parent(parent_), context(context_), stackPtr(stackPtr_), N(N_)
       {
-        if (parent) parent->add_dependencies(+1);
+        if (parent_) parent_->add_dependencies(+1);
 	switch_state(DONE,INITIALIZED);
       }
 
       /*! construction of stolen task, stealing thread will decrement initial dependency */
-      __forceinline Task (TaskFunction* closure, Task* parent, TaskGroupContext* context)
-        : dependencies(1), stealable(false), closure(closure), parent(parent), context(context), stackPtr(-1), N(1)
+      __forceinline Task (TaskFunction* closure_, Task* parent_, TaskGroupContext* context_)
+        : dependencies(1), stealable(false), closure(closure_), parent(parent_), context(context_), stackPtr(-1), N(1)
       {
 	switch_state(DONE,INITIALIZED);
       }
@@ -177,8 +177,8 @@ namespace embree
     {
       ALIGNED_STRUCT_(64);
 
-      Thread (size_t threadIndex, const Ref<TaskScheduler>& scheduler)
-      : threadIndex(threadIndex), task(nullptr), scheduler(scheduler) {}
+      Thread (size_t threadIndex_, const Ref<TaskScheduler>& scheduler_)
+      : threadIndex(threadIndex_), task(nullptr), scheduler(scheduler_) {}
 
       __forceinline size_t threadCount() {
           return scheduler->threadCounter;

@@ -16,8 +16,8 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      * has to be smaller than far */
-    __forceinline PointQueryK(const Vec3vf<K>& p, const vfloat<K>& radius = inf, const vfloat<K>& time = zero)
-      : p(p), time(time), radius(radius) {}
+    __forceinline PointQueryK(const Vec3vf<K>& p_, const vfloat<K>& radius_ = inf, const vfloat<K>& time_ = zero)
+      : p(p_), time(time_), radius(radius_) {}
 
     /* Returns the size of the ray */
     static __forceinline size_t size() { return K; }
@@ -52,8 +52,8 @@ namespace embree
 
     /* Constructs a ray from origin, direction, and ray segment. Near
      *  has to be smaller than far */
-    __forceinline PointQueryK(const Vec3fa& p, float radius = inf, float time = zero)
-      : p(p), time(time), radius(radius) {}
+    __forceinline PointQueryK(const Vec3fa& p_, float radius_ = inf, float time_ = zero)
+      : p(p_), time(time_), radius(radius_) {}
 
     /* Calculates if this is a valid ray that does not cause issues during traversal */
     __forceinline bool valid() const {

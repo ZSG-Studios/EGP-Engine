@@ -591,7 +591,7 @@ namespace embree
   template<typename Closure>
     struct OnScopeExitHelper
   {
-    OnScopeExitHelper (const Closure f) : active(true), f(f) {}
+    OnScopeExitHelper (const Closure f_) : active(true), f(f_) {}
     ~OnScopeExitHelper() { if (active) f(); }
     void deactivate() { active = false; }
     bool active;

@@ -20,8 +20,8 @@ namespace embree
       {
         __forceinline SharedVector() {}
 
-        __forceinline SharedVector(T* ptr, size_t refCount = 1)
-          : prims(ptr), refCount(refCount) {}
+        __forceinline SharedVector(T* ptr, size_t refCount_ = 1)
+          : prims(ptr), refCount(refCount_) {}
 
         __forceinline void incRef() {
           refCount++;
@@ -104,8 +104,8 @@ namespace embree
       {
         Scene* scene;
 
-        __forceinline RecalculatePrimRef (Scene* scene)
-          : scene(scene) {}
+        __forceinline RecalculatePrimRef (Scene* scene_)
+          : scene(scene_) {}
 
         __forceinline PrimRefMB operator() (const PrimRefMB& prim, const BBox1f time_range) const
         {
@@ -143,8 +143,8 @@ namespace embree
       Scene* scene;
       const SubGridBuildData * const sgrids;
       
-      __forceinline VirtualRecalculatePrimRef (Scene* scene, const SubGridBuildData * const sgrids = nullptr)
-        : scene(scene), sgrids(sgrids) {}
+      __forceinline VirtualRecalculatePrimRef (Scene* scene_, const SubGridBuildData * const sgrids_ = nullptr)
+        : scene(scene_), sgrids(sgrids_) {}
       
       __forceinline PrimRefMB operator() (const PrimRefMB& prim, const BBox1f time_range) const
       {
@@ -187,11 +187,11 @@ namespace embree
           singleThreadThreshold(1024) {}
 
 
-        Settings (size_t sahBlockSize, size_t minLeafSize, size_t maxLeafSize, float travCost, float intCost, size_t singleThreadThreshold)
-        : branchingFactor(2), maxDepth(32), logBlockSize(bsr(sahBlockSize)), minLeafSize(minLeafSize), maxLeafSize(maxLeafSize),
-          travCost(travCost), intCost(intCost), singleThreadThreshold(singleThreadThreshold)
+        Settings (size_t sahBlockSize, size_t minLeafSize_, size_t maxLeafSize_, float travCost_, float intCost_, size_t singleThreadThreshold_)
+        : branchingFactor(2), maxDepth(32), logBlockSize(bsr(sahBlockSize)), minLeafSize(minLeafSize_), maxLeafSize(maxLeafSize_),
+          travCost(travCost_), intCost(intCost_), singleThreadThreshold(singleThreadThreshold_)
         {
-          minLeafSize = min(minLeafSize,maxLeafSize);
+          minLeafSize_ = min(minLeafSize_,maxLeafSize_);
         }
 
       public:
@@ -211,11 +211,11 @@ namespace embree
       public:
 	__forceinline BuildRecord () {}
 
-        __forceinline BuildRecord (size_t depth)
-          : depth(depth) {}
+        __forceinline BuildRecord (size_t depth_)
+          : depth(depth_) {}
 
-        __forceinline BuildRecord (const SetMB& prims, size_t depth)
-          : depth(depth), prims(prims) {}
+        __forceinline BuildRecord (const SetMB& prims_, size_t depth_)
+          : depth(depth_), prims(prims_) {}
 
         __forceinline friend bool operator< (const BuildRecord& a, const BuildRecord& b) {
           return a.prims.size() < b.prims.size();
@@ -234,11 +234,11 @@ namespace embree
       {
         __forceinline BuildRecordSplit () {}
 
-        __forceinline BuildRecordSplit (size_t depth) 
-          : BuildRecord(depth) {}
+        __forceinline BuildRecordSplit (size_t depth_) 
+          : BuildRecord(depth_) {}
 
-        __forceinline BuildRecordSplit (const BuildRecord& record, const BinSplit<MBLUR_NUM_OBJECT_BINS>& split)
-          : BuildRecord(record), split(split) {}
+        __forceinline BuildRecordSplit (const BuildRecord& record, const BinSplit<MBLUR_NUM_OBJECT_BINS>& split_)
+          : BuildRecord(record), split(split_) {}
         
         BinSplit<MBLUR_NUM_OBJECT_BINS> split;
       };
@@ -269,18 +269,18 @@ namespace embree
         public:
 
           BuilderT (MemoryMonitorInterface* device,
-                    const RecalculatePrimRef recalculatePrimRef,
-                    const CreateAllocFunc createAlloc,
-                    const CreateNodeFunc createNode,
-                    const SetNodeFunc setNode,
-                    const CreateLeafFunc createLeaf,
-                    const ProgressMonitor progressMonitor,
+                    const RecalculatePrimRef recalculatePrimRef_,
+                    const CreateAllocFunc createAlloc_,
+                    const CreateNodeFunc createNode_,
+                    const SetNodeFunc setNode_,
+                    const CreateLeafFunc createLeaf_,
+                    const ProgressMonitor progressMonitor_,
                     const Settings& settings)
             : cfg(settings),
             heuristicObjectSplit(),
-            heuristicTemporalSplit(device, recalculatePrimRef),
-            recalculatePrimRef(recalculatePrimRef), createAlloc(createAlloc), createNode(createNode), setNode(setNode), createLeaf(createLeaf),
-            progressMonitor(progressMonitor)
+            heuristicTemporalSplit(device, recalculatePrimRef_),
+            recalculatePrimRef(recalculatePrimRef_), createAlloc(createAlloc_), createNode(createNode_), setNode(setNode_), createLeaf(createLeaf_),
+            progressMonitor(progressMonitor_)
           {
             if (cfg.branchingFactor > MAX_BRANCHING_FACTOR)
               throw_RTCError(RTC_ERROR_UNKNOWN,"bvh_builder: branching factor too large");
@@ -572,10 +572,10 @@ namespace embree
               BuildRecord& brecord = children[bestChild];
               BuildRecord lrecord(current.depth+1);
               BuildRecord rrecord(current.depth+1);
-              Split csplit = find(brecord.prims);
-              std::unique_ptr<mvector<PrimRefMB>> new_vector = split(csplit,brecord.prims,lrecord.prims,rrecord.prims);
-              hasTimeSplits |= new_vector != nullptr;
-              children.split(bestChild,lrecord,rrecord,std::move(new_vector));
+              Split csplit_ = find(brecord.prims);
+              std::unique_ptr<mvector<PrimRefMB>> new_vector_ = split(csplit_,brecord.prims,lrecord.prims,rrecord.prims);
+              hasTimeSplits |= new_vector_ != nullptr;
+              children.split(bestChild,lrecord,rrecord,std::move(new_vector_));
             }
 
             /* detect time_ranges that have shrunken */

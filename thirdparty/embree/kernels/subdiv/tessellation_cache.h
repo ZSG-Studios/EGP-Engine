@@ -49,8 +49,8 @@ namespace embree
    ThreadWorkState* next;
    bool allocated;
 
-   __forceinline ThreadWorkState(bool allocated = false) 
-     : counter(0), next(nullptr), allocated(allocated) 
+   __forceinline ThreadWorkState(bool allocated_ = false) 
+     : counter(0), next(nullptr), allocated(allocated_) 
    {
      assert( ((size_t)this % 64) == 0 ); 
    }   

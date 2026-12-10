@@ -422,8 +422,8 @@ namespace embree
     typedef Curve<Vec3ff> Curve3ff;
     typedef Curve<Vec3fa> Curve3fa;
     
-    CurveGeometryInterface (Device* device, Geometry::GType gtype)
-      : CurveGeometry(device,gtype) {}
+    CurveGeometryInterface (Device* device_, Geometry::GType gtype_)
+      : CurveGeometry(device_,gtype_) {}
     
     __forceinline const Curve3ff getCurveScaledRadius(size_t i, size_t itime = 0) const 
     {
@@ -585,8 +585,8 @@ namespace embree
     typedef Curve<Vec3ff> HermiteCurve3ff;
     typedef Curve<Vec3fa> HermiteCurve3fa;
     
-    HermiteCurveGeometryInterface (Device* device, Geometry::GType gtype)
-      : CurveGeometry(device,gtype) {}
+    HermiteCurveGeometryInterface (Device* device_, Geometry::GType gtype_)
+      : CurveGeometry(device_,gtype_) {}
     
     __forceinline const HermiteCurve3ff getCurveScaledRadius(size_t i, size_t itime = 0) const 
     {

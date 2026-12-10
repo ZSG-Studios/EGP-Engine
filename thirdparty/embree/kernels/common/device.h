@@ -33,8 +33,8 @@ namespace embree
       
       allocator() {}
       
-      allocator(Device* device)
-        : device(device) {}
+      allocator(Device* device_)
+        : device(device_) {}
       
       __forceinline pointer allocate( size_type n ) {
         assert(device);

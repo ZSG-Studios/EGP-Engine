@@ -38,7 +38,7 @@ namespace embree
       typedef typename BVH::AABBNode AABBNode;
 
       BVH* bvh;
-      __forceinline SetBVHNBounds (BVH* bvh) : bvh(bvh) {}
+      __forceinline SetBVHNBounds (BVH* bvh_) : bvh(bvh_) {}
 
       __forceinline NodeRecord operator() (NodeRef ref, const NodeRecord* children, size_t num)
       {
@@ -87,8 +87,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (TriangleMesh* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (TriangleMesh* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
 
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -103,15 +103,15 @@ namespace embree
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);
         vuint4 vgeomID = -1, vprimID = -1;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero;
-        const TriangleMesh* __restrict__ const mesh = this->mesh;
+        const TriangleMesh* __restrict__ const mesh_ = this->mesh;
 
         for (size_t i=0; i<items; i++)
         {
           const unsigned int primID = morton[start+i].index;
-          const TriangleMesh::Triangle& tri = mesh->triangle(primID);
-          const Vec3fa& p0 = mesh->vertex(tri.v[0]);
-          const Vec3fa& p1 = mesh->vertex(tri.v[1]);
-          const Vec3fa& p2 = mesh->vertex(tri.v[2]);
+          const TriangleMesh::Triangle& tri = mesh_->triangle(primID);
+          const Vec3fa& p0 = mesh_->vertex(tri.v[0]);
+          const Vec3fa& p1 = mesh_->vertex(tri.v[1]);
+          const Vec3fa& p2 = mesh_->vertex(tri.v[2]);
           lower = min(lower,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           upper = max(upper,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           vgeomID [i] = geomID_;
@@ -143,8 +143,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (TriangleMesh* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (TriangleMesh* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
       
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -159,15 +159,15 @@ namespace embree
         NodeRef ref = BVH::encodeLeaf((char*)accel,1);       
         vuint4 vgeomID = -1, vprimID = -1;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero;
-        const TriangleMesh* __restrict__ mesh = this->mesh;
+        const TriangleMesh* __restrict__ mesh_ = this->mesh;
 
         for (size_t i=0; i<items; i++)
         {
           const unsigned int primID = morton[start+i].index;
-          const TriangleMesh::Triangle& tri = mesh->triangle(primID);
-          const Vec3fa& p0 = mesh->vertex(tri.v[0]);
-          const Vec3fa& p1 = mesh->vertex(tri.v[1]);
-          const Vec3fa& p2 = mesh->vertex(tri.v[2]);
+          const TriangleMesh::Triangle& tri = mesh_->triangle(primID);
+          const Vec3fa& p0 = mesh_->vertex(tri.v[0]);
+          const Vec3fa& p1 = mesh_->vertex(tri.v[1]);
+          const Vec3fa& p2 = mesh_->vertex(tri.v[2]);
           lower = min(lower,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           upper = max(upper,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           vgeomID [i] = geomID_;
@@ -197,8 +197,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (TriangleMesh* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (TriangleMesh* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
       
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -214,20 +214,20 @@ namespace embree
         
         vuint4 v0 = zero, v1 = zero, v2 = zero;
         vuint4 vgeomID = -1, vprimID = -1;
-        const TriangleMesh* __restrict__ const mesh = this->mesh;
+        const TriangleMesh* __restrict__ const mesh_ = this->mesh;
         
         for (size_t i=0; i<items; i++)
         {
           const unsigned int primID = morton[start+i].index;
-          const TriangleMesh::Triangle& tri = mesh->triangle(primID);
-          const Vec3fa& p0 = mesh->vertex(tri.v[0]);
-          const Vec3fa& p1 = mesh->vertex(tri.v[1]);
-          const Vec3fa& p2 = mesh->vertex(tri.v[2]);
+          const TriangleMesh::Triangle& tri = mesh_->triangle(primID);
+          const Vec3fa& p0 = mesh_->vertex(tri.v[0]);
+          const Vec3fa& p1 = mesh_->vertex(tri.v[1]);
+          const Vec3fa& p2 = mesh_->vertex(tri.v[2]);
           lower = min(lower,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           upper = max(upper,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2);
           vgeomID[i] = geomID_;
           vprimID[i] = primID;
-          unsigned int int_stride = mesh->vertices0.getStride()/4;
+          unsigned int int_stride = mesh_->vertices0.getStride()/4;
           v0[i] = tri.v[0] * int_stride; 
           v1[i] = tri.v[1] * int_stride;
           v2[i] = tri.v[2] * int_stride;
@@ -262,8 +262,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (QuadMesh* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (QuadMesh* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
       
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -279,16 +279,16 @@ namespace embree
         
         vuint4 vgeomID = -1, vprimID = -1;
         Vec3vf4 v0 = zero, v1 = zero, v2 = zero, v3 = zero;
-        const QuadMesh* __restrict__ mesh = this->mesh;
+        const QuadMesh* __restrict__ mesh_ = this->mesh;
 
         for (size_t i=0; i<items; i++)
         {
           const unsigned int primID = morton[start+i].index;
-          const QuadMesh::Quad& tri = mesh->quad(primID);
-          const Vec3fa& p0 = mesh->vertex(tri.v[0]);
-          const Vec3fa& p1 = mesh->vertex(tri.v[1]);
-          const Vec3fa& p2 = mesh->vertex(tri.v[2]);
-          const Vec3fa& p3 = mesh->vertex(tri.v[3]);
+          const QuadMesh::Quad& tri = mesh_->quad(primID);
+          const Vec3fa& p0 = mesh_->vertex(tri.v[0]);
+          const Vec3fa& p1 = mesh_->vertex(tri.v[1]);
+          const Vec3fa& p2 = mesh_->vertex(tri.v[2]);
+          const Vec3fa& p3 = mesh_->vertex(tri.v[3]);
           lower = min(lower,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2,(vfloat4)p3);
           upper = max(upper,(vfloat4)p0,(vfloat4)p1,(vfloat4)p2,(vfloat4)p3);
           vgeomID [i] = geomID_;
@@ -319,8 +319,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (UserGeometry* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (UserGeometry* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
       
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -332,14 +332,14 @@ namespace embree
         /* allocate leaf node */
         Object* accel = (Object*) alloc.malloc1(items*sizeof(Object),BVH::byteAlignment);
         NodeRef ref = BVH::encodeLeaf((char*)accel,items);
-        const UserGeometry* mesh = this->mesh;
+        const UserGeometry* mesh_ = this->mesh;
         
         BBox3fa bounds = empty;
         for (size_t i=0; i<items; i++)
         {
           const unsigned int index = morton[start+i].index;
           const unsigned int primID = index; 
-          bounds.extend(mesh->bounds(primID));
+          bounds.extend(mesh_->bounds(primID));
           new (&accel[i]) Object(geomID_,primID);
         }
 
@@ -363,8 +363,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (Instance* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (Instance* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
       
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -407,8 +407,8 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecord NodeRecord;
 
-      __forceinline CreateMortonLeaf (InstanceArray* mesh, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton)
-        : mesh(mesh), morton(morton), geomID_(geomID) {}
+      __forceinline CreateMortonLeaf (InstanceArray* mesh_, unsigned int geomID, BVHBuilderMorton::BuildPrim* morton_)
+        : mesh(mesh_), morton(morton_), geomID_(geomID) {}
 
       __noinline NodeRecord operator() (const range<unsigned>& current, const FastAllocator::CachedAllocator& alloc)
       {
@@ -447,8 +447,8 @@ namespace embree
     template<typename Mesh>
     struct CalculateMeshBounds
     {
-      __forceinline CalculateMeshBounds (Mesh* mesh)
-        : mesh(mesh) {}
+      __forceinline CalculateMeshBounds (Mesh* mesh_)
+        : mesh(mesh_) {}
       
       __forceinline const BBox3fa operator() (const BVHBuilderMorton::BuildPrim& morton) {
         return mesh->bounds(morton.index);
@@ -468,8 +468,8 @@ namespace embree
 
     public:
       
-      BVHNMeshBuilderMorton (BVH* bvh, Mesh* mesh, unsigned int geomID, const size_t minLeafSize, const size_t maxLeafSize, const size_t singleThreadThreshold = DEFAULT_SINGLE_THREAD_THRESHOLD)
-        : bvh(bvh), mesh(mesh), morton(bvh->device,0), settings(N,BVH::maxBuildDepth,minLeafSize,min(maxLeafSize,Primitive::max_size()*BVH::maxLeafBlocks),singleThreadThreshold), geomID_(geomID) {}
+      BVHNMeshBuilderMorton (BVH* bvh_, Mesh* mesh_, unsigned int geomID, const size_t minLeafSize, const size_t maxLeafSize, const size_t singleThreadThreshold = DEFAULT_SINGLE_THREAD_THRESHOLD)
+        : bvh(bvh_), mesh(mesh_), morton(bvh_->device,0), settings(N,BVH::maxBuildDepth,minLeafSize,min(maxLeafSize,Primitive::max_size()*BVH::maxLeafBlocks),singleThreadThreshold), geomID_(geomID) {}
       
       /* build function */
       void build() 

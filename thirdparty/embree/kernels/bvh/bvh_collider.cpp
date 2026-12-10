@@ -27,8 +27,8 @@ namespace embree
     {
       __forceinline Collision() {}
 
-      __forceinline Collision (unsigned geomID0, unsigned primID0, unsigned geomID1, unsigned primID1)
-        : geomID0(geomID0), primID0(primID0), geomID1(geomID1), primID1(primID1) {}
+      __forceinline Collision (unsigned geomID0_, unsigned primID0_, unsigned geomID1_, unsigned primID1_)
+        : geomID0(geomID0_), primID0(primID0_), geomID1(geomID1_), primID1(primID1_) {}
 
       unsigned geomID0;
       unsigned primID0;
@@ -330,7 +330,7 @@ namespace embree
 #if defined (EMBREE_LOWEST_ISA)
     struct collision_regression_test : public RegressionTest
     {
-      collision_regression_test(const char* name) : RegressionTest(name) {
+      collision_regression_test(const char* name_) : RegressionTest(name_) {
         registerRegressionTest(this);
       }
     

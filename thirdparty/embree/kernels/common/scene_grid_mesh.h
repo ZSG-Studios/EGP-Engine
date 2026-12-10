@@ -122,12 +122,12 @@ namespace embree
         const vfloat<N> Q0 = select(left,p0,p2);
         const vfloat<N> Q1 = select(left,p1,p3);
         const vfloat<N> Q2 = select(left,p3,p1);
-        const vfloat<N> U  = select(left,u,vfloat<N>(1.0f)-u);
-        const vfloat<N> V  = select(left,v,vfloat<N>(1.0f)-v);
-        const vfloat<N> W  = 1.0f-U-V;
+        const vfloat<N> U_  = select(left,u,vfloat<N>(1.0f)-u);
+        const vfloat<N> V_  = select(left,v,vfloat<N>(1.0f)-v);
+        const vfloat<N> W  = 1.0f-U_-V_;
         
         if (P) {
-          mem<vfloat<N>>::storeu(valid,P+i,madd(W,Q0,madd(U,Q1,V*Q2)));
+          mem<vfloat<N>>::storeu(valid,P+i,madd(W,Q0,madd(U_,Q1,V_*Q2)));
         }
         if (dPdu) { 
           assert(dPdu); mem<vfloat<N>>::storeu(valid,dPdu+i,select(left,Q1-Q0,Q0-Q1)*rcp_grid_width);
@@ -378,15 +378,15 @@ namespace embree
   {
     struct GridMeshISA : public GridMesh
     {
-      GridMeshISA (Device* device)
-        : GridMesh(device) {}
+      GridMeshISA (Device* device_)
+        : GridMesh(device_) {}
 
-      LBBox3fa vlinearBounds(size_t buildID, const BBox1f& time_range, const SubGridBuildData * const sgrids) const override {
+      LBBox3fa vlinearBounds(size_t buildID, const BBox1f& time_range_, const SubGridBuildData * const sgrids) const override {
         const SubGridBuildData &subgrid = sgrids[buildID];                      
         const unsigned int primID = subgrid.primID;
         const size_t x = subgrid.x();
         const size_t y = subgrid.y();
-        return linearBounds(grid(primID),x,y,time_range);
+        return linearBounds(grid(primID),x,y,time_range_);
       }
 
 #if defined(EMBREE_SYCL_SUPPORT)

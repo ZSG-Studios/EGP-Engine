@@ -35,8 +35,8 @@ namespace embree
     __forceinline TriangleMv() {}
 
     /* Construction from vertices and IDs */
-    __forceinline TriangleMv(const Vec3vf<M>& v0, const Vec3vf<M>& v1, const Vec3vf<M>& v2, const vuint<M>& geomIDs, const vuint<M>& primIDs)
-      : v0(v0), v1(v1), v2(v2), geomIDs(geomIDs), primIDs(primIDs) {}
+    __forceinline TriangleMv(const Vec3vf<M>& v0_, const Vec3vf<M>& v1_, const Vec3vf<M>& v2_, const vuint<M>& geomIDs_, const vuint<M>& primIDs_)
+      : v0(v0_), v1(v1_), v2(v2_), geomIDs(geomIDs_), primIDs(primIDs_) {}
     
     /* Returns a mask that tells which triangles are valid */
     __forceinline vbool<M> valid() const { return geomIDs != vuint<M>(-1); }
@@ -93,7 +93,7 @@ namespace embree
     __forceinline void fill(const PrimRef* prims, size_t& begin, size_t end, Scene* scene)
     {
       vuint<M> vgeomID = -1, vprimID = -1;
-      Vec3vf<M> v0 = zero, v1 = zero, v2 = zero;
+      Vec3vf<M> v0_ = zero, v1_ = zero, v2_ = zero;
       
       for (size_t i=0; i<M && begin<end; i++, begin++)
       {
@@ -107,11 +107,11 @@ namespace embree
         const Vec3fa& p2 = mesh->vertex(tri.v[2]);
         vgeomID [i] = geomID;
         vprimID [i] = primID;
-        v0.x[i] = p0.x; v0.y[i] = p0.y; v0.z[i] = p0.z;
-        v1.x[i] = p1.x; v1.y[i] = p1.y; v1.z[i] = p1.z;
-        v2.x[i] = p2.x; v2.y[i] = p2.y; v2.z[i] = p2.z;
+        v0_.x[i] = p0.x; v0_.y[i] = p0.y; v0_.z[i] = p0.z;
+        v1_.x[i] = p1.x; v1_.y[i] = p1.y; v1_.z[i] = p1.z;
+        v2_.x[i] = p2.x; v2_.y[i] = p2.y; v2_.z[i] = p2.z;
       }
-      TriangleMv::store_nt(this,TriangleMv(v0,v1,v2,vgeomID,vprimID));
+      TriangleMv::store_nt(this,TriangleMv(v0_,v1_,v2_,vgeomID,vprimID));
     }
 
     /* Updates the primitive */
@@ -119,7 +119,7 @@ namespace embree
     {
       BBox3fa bounds = empty;
       vuint<M> vgeomID = -1, vprimID = -1;
-      Vec3vf<M> v0 = zero, v1 = zero, v2 = zero;
+      Vec3vf<M> v0_ = zero, v1_ = zero, v2_ = zero;
       
       for (size_t i=0; i<M; i++)
       {
@@ -133,11 +133,11 @@ namespace embree
         bounds.extend(merge(BBox3fa(p0),BBox3fa(p1),BBox3fa(p2)));
         vgeomID [i] = geomId;
         vprimID [i] = primId;
-        v0.x[i] = p0.x; v0.y[i] = p0.y; v0.z[i] = p0.z;
-        v1.x[i] = p1.x; v1.y[i] = p1.y; v1.z[i] = p1.z;
-        v2.x[i] = p2.x; v2.y[i] = p2.y; v2.z[i] = p2.z;
+        v0_.x[i] = p0.x; v0_.y[i] = p0.y; v0_.z[i] = p0.z;
+        v1_.x[i] = p1.x; v1_.y[i] = p1.y; v1_.z[i] = p1.z;
+        v2_.x[i] = p2.x; v2_.y[i] = p2.y; v2_.z[i] = p2.z;
       }
-      new (this) TriangleMv(v0,v1,v2,vgeomID,vprimID);
+      new (this) TriangleMv(v0_,v1_,v2_,vgeomID,vprimID);
       return bounds;
     }
    

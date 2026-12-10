@@ -33,8 +33,8 @@ namespace embree
       __forceinline AffineSpaceT           ( const L           & other ) { l = other  ; p = VectorT(zero); }
       __forceinline AffineSpaceT& operator=( const AffineSpaceT& other ) { l = other.l; p = other.p; return *this; }
 
-      __forceinline AffineSpaceT( const VectorT& vx, const VectorT& vy, const VectorT& vz, const VectorT& p ) : l(vx,vy,vz), p(p) {}
-      __forceinline AffineSpaceT( const L& l, const VectorT& p ) : l(l), p(p) {}
+      __forceinline AffineSpaceT( const VectorT& vx, const VectorT& vy, const VectorT& vz, const VectorT& p_ ) : l(vx,vy,vz), p(p_) {}
+      __forceinline AffineSpaceT( const L& l_, const VectorT& p_ ) : l(l_), p(p_) {}
 
       template<typename L1> __forceinline AffineSpaceT( const AffineSpaceT<L1>& s ) : l(s.l), p(s.p) {}
 

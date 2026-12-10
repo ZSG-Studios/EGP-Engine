@@ -18,16 +18,16 @@ namespace embree
   class Buffer : public RefCount
   {
   private:
-    char* alloc(void* ptr_in, bool &shared, EmbreeMemoryType memoryType)
+    char* alloc(void* ptr_in, bool &shared_, EmbreeMemoryType memoryType)
     {
       if (ptr_in)
       {
-        shared = true;
+        shared_ = true;
         return (char*)ptr_in;
       }
       else
       {
-        shared = false;
+        shared_ = false;
         device->memoryMonitor(this->bytes(), false);
         size_t b = (this->bytes()+15) & ssize_t(-16);
         return (char*)device->malloc(b,16,memoryType);
@@ -35,10 +35,10 @@ namespace embree
     }
 
   public:
-    Buffer(Device* device, size_t numBytes_in, void* ptr_in)
-      : device(device), numBytes(numBytes_in)
+    Buffer(Device* device_, size_t numBytes_in, void* ptr_in)
+      : device(device_), numBytes(numBytes_in)
     {
-      device->refInc();
+      device_->refInc();
 
       ptr = alloc(ptr_in, shared, EmbreeMemoryType::USM_SHARED);
 #if defined(EMBREE_SYCL_SUPPORT)
@@ -48,23 +48,23 @@ namespace embree
 #endif
     }
 
-    Buffer(Device* device, size_t numBytes_in, void* ptr_in, [[maybe_unused]] void* dptr_in)
-      : device(device), numBytes(numBytes_in)
+    Buffer(Device* device_, size_t numBytes_in, void* ptr_in, [[maybe_unused]] void* dptr_in)
+      : device(device_), numBytes(numBytes_in)
     {
-      device->refInc();
+      device_->refInc();
 
 #if defined(EMBREE_SYCL_SUPPORT)
       modified = true;
-      if (device->is_gpu() && !device->has_unified_memory())
+      if (device_->is_gpu() && !device_->has_unified_memory())
       {
         ptr  = alloc( ptr_in,  shared, EmbreeMemoryType::MALLOC);
         dptr = alloc(dptr_in, dshared, EmbreeMemoryType::USM_DEVICE);
       }
-      else if (device->is_gpu() && device->has_unified_memory())
+      else if (device_->is_gpu() && device_->has_unified_memory())
       {
         ptr = alloc(ptr_in, shared, EmbreeMemoryType::USM_SHARED);
 
-        if (device->get_memory_type(ptr) != EmbreeMemoryType::USM_SHARED)
+        if (device_->get_memory_type(ptr) != EmbreeMemoryType::USM_SHARED)
         {
           dptr = alloc(dptr_in, dshared, EmbreeMemoryType::USM_DEVICE);
         }

@@ -43,7 +43,7 @@ namespace embree
     __forceinline Vec2fa& operator =( const Vec2fa& other ) { m128 = other.m128; return *this; }
 
     __forceinline explicit Vec2fa( const float a ) : m128(_mm_set1_ps(a)) {}
-    __forceinline          Vec2fa( const float x, const float y) : m128(_mm_set_ps(y, y, y, x)) {}
+    __forceinline          Vec2fa( const float x_, const float y_) : m128(_mm_set_ps(y_, y_, y_, x_)) {}
 
     __forceinline explicit Vec2fa( const __m128i a ) : m128(_mm_cvtepi32_ps(a)) {}
 

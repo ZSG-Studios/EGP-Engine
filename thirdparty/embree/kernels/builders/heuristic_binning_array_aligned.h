@@ -89,8 +89,8 @@ namespace embree
           : prims(nullptr) {}
 
         /*! remember prim array */
-        __forceinline HeuristicArrayBinningSAH (PrimRef* prims)
-          : prims(prims) {}
+        __forceinline HeuristicArrayBinningSAH (PrimRef* prims_)
+          : prims(prims_) {}
 
         /*! finds the best split */
         __noinline const Split find(const PrimInfoRange& pinfo, const size_t logBlockSize)

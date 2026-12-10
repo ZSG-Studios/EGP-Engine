@@ -127,12 +127,12 @@ namespace embree
         __forceinline BinSplit()
           : sah(inf), dim(-1), pos(0), data(0) {}
 
-        __forceinline BinSplit(float sah, unsigned data, int dim = 0, float fpos = 0)
-          : sah(sah), dim(dim), fpos(fpos), data(data) {}
+        __forceinline BinSplit(float sah_, unsigned data_, int dim_ = 0, float fpos_ = 0)
+          : sah(sah_), dim(dim_), fpos(fpos_), data(data_) {}
         
         /*! constructs specified split */
-        __forceinline BinSplit(float sah, int dim, int pos, const BinMapping<BINS>& mapping)
-          : sah(sah), dim(dim), pos(pos), data(0), mapping(mapping) {}
+        __forceinline BinSplit(float sah_, int dim_, int pos_, const BinMapping<BINS>& mapping_)
+          : sah(sah_), dim(dim_), pos(pos_), data(0), mapping(mapping_) {}
         
         /*! tests if this split is valid */
         __forceinline bool valid() const { return dim != -1; }
@@ -160,8 +160,8 @@ namespace embree
 
       __forceinline SplitInfoT () {}
       
-      __forceinline SplitInfoT (size_t leftCount, const BBox& leftBounds, size_t rightCount, const BBox& rightBounds)
-	: leftCount(leftCount), rightCount(rightCount), leftBounds(leftBounds), rightBounds(rightBounds) {}
+      __forceinline SplitInfoT (size_t leftCount_, const BBox& leftBounds_, size_t rightCount_, const BBox& rightBounds_)
+	: leftCount(leftCount_), rightCount(rightCount_), leftBounds(leftBounds_), rightBounds(rightBounds_) {}
       
     public:
       size_t leftCount,rightCount;
@@ -509,7 +509,7 @@ namespace embree
       binner.bin(prims,begin,end,mapping);
     } else {
       binner = parallel_reduce(begin,end,blockSize,binner,
-                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner(empty); binner.bin(prims + r.begin(), r.size(), mapping); return binner; },
+                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner_(empty); binner_.bin(prims + r.begin(), r.size(), mapping); return binner_; },
                               [&](const BinInfoT& b0, const BinInfoT& b1) -> BinInfoT { BinInfoT r = b0; r.merge(b1, mapping.size()); return r; });
     }
   }
@@ -521,7 +521,7 @@ namespace embree
       binner.bin(prims,begin,end,mapping,binBoundsAndCenter);
     } else {
       binner = parallel_reduce(begin,end,blockSize,binner,
-                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner(empty); binner.bin(prims + r.begin(), r.size(), mapping, binBoundsAndCenter); return binner; },
+                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner_(empty); binner_.bin(prims + r.begin(), r.size(), mapping, binBoundsAndCenter); return binner_; },
                               [&](const BinInfoT& b0, const BinInfoT& b1) -> BinInfoT { BinInfoT r = b0; r.merge(b1, mapping.size()); return r; });
     }
   }
@@ -533,7 +533,7 @@ namespace embree
       binner.bin(prims,begin,end,mapping);
     } else {
       binner = parallel_reduce(begin,end,blockSize,binner,
-                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner(empty); binner.bin(prims + r.begin(), r.size(), mapping); return binner; },
+                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner_(empty); binner_.bin(prims + r.begin(), r.size(), mapping); return binner_; },
                               [&](const BinInfoT& b0, const BinInfoT& b1) -> BinInfoT { BinInfoT r = b0; r.merge(b1, mapping.size()); return r; });
     }
   }
@@ -545,7 +545,7 @@ namespace embree
       binner.bin(prims,begin,end,mapping,binBoundsAndCenter);
     } else {
       binner = parallel_reduce(begin,end,blockSize,binner,
-                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner(empty); binner.bin(prims + r.begin(), r.size(), mapping, binBoundsAndCenter); return binner; },
+                              [&](const range<size_t>& r) -> BinInfoT { BinInfoT binner_(empty); binner_.bin(prims + r.begin(), r.size(), mapping, binBoundsAndCenter); return binner_; },
                               [&](const BinInfoT& b0, const BinInfoT& b1) -> BinInfoT { BinInfoT r = b0; r.merge(b1, mapping.size()); return r; });
     }
   }

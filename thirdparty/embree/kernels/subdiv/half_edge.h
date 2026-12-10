@@ -31,8 +31,8 @@ namespace embree
     struct Edge 
     {
       /*! edge constructor */
-      __forceinline Edge(const uint32_t v0, const uint32_t v1)
-	: v0(v0), v1(v1) {}
+      __forceinline Edge(const uint32_t v0_, const uint32_t v1_)
+	: v0(v0_), v1(v1_) {}
 
       /*! create an 64 bit identifier that is unique for the not oriented edge */
       __forceinline operator uint64_t() const       
@@ -313,8 +313,8 @@ namespace embree
       if (!isvalid(v)) return false;
       size_t n = 1;
       for (const HalfEdge* p = next(); p!=this; p=p->next(), n++) {
-        const Vec3fa v = vertices[p->getStartVertexIndex()];
-        if (!isvalid(v)) return false;
+        const Vec3fa v_ = vertices[p->getStartVertexIndex()];
+        if (!isvalid(v_)) return false;
       }
       N += n-2;
       return n >= 3 && n <= MAX_PATCH_VALENCE;

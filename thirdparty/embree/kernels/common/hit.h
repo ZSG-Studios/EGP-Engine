@@ -17,8 +17,8 @@ namespace embree
     __forceinline HitK() {}
 
     /* Constructs a hit */
-    __forceinline HitK(const RTCRayQueryContext* context, const vuint<K>& geomID, const vuint<K>& primID, const vfloat<K>& u, const vfloat<K>& v, const Vec3vf<K>& Ng)
-      : Ng(Ng), u(u), v(v), primID(primID), geomID(geomID) 
+    __forceinline HitK(const RTCRayQueryContext* context, const vuint<K>& geomID_, const vuint<K>& primID_, const vfloat<K>& u_, const vfloat<K>& v_, const Vec3vf<K>& Ng_)
+      : Ng(Ng_), u(u_), v(v_), primID(primID_), geomID(geomID_) 
     {
       for (unsigned l = 0; l < RTC_MAX_INSTANCE_LEVEL_COUNT; ++l) {
         instID[l] = RTC_INVALID_GEOMETRY_ID;
@@ -34,8 +34,8 @@ namespace embree
     }
 
     /* Constructs a hit */
-    __forceinline HitK(const RTCRayQueryContext* context, const vuint<K>& geomID, const vuint<K>& primID, const Vec2vf<K>& uv, const Vec3vf<K>& Ng)
-      : HitK(context,geomID,primID,uv.x,uv.y,Ng) {}
+    __forceinline HitK(const RTCRayQueryContext* context, const vuint<K>& geomID_, const vuint<K>& primID_, const Vec2vf<K>& uv, const Vec3vf<K>& Ng_)
+      : HitK(context,geomID_,primID_,uv.x,uv.y,Ng_) {}
 
     /* Returns the size of the hit */
     static __forceinline size_t size() { return K; }
@@ -60,8 +60,8 @@ namespace embree
     __forceinline HitK() {}
 
     /* Constructs a hit */
-    __forceinline HitK(const RTCRayQueryContext* context, unsigned int geomID, unsigned int primID, float u, float v, const Vec3fa& Ng)
-      : Ng(Ng.x,Ng.y,Ng.z), u(u), v(v), primID(primID), geomID(geomID)
+    __forceinline HitK(const RTCRayQueryContext* context, unsigned int geomID_, unsigned int primID_, float u_, float v_, const Vec3fa& Ng_)
+      : Ng(Ng_.x,Ng_.y,Ng_.z), u(u_), v(v_), primID(primID_), geomID(geomID_)
     {
       instance_id_stack::copy_UU(context, context->instID, instID);
 #if defined(RTC_GEOMETRY_INSTANCE_ARRAY)
@@ -70,8 +70,8 @@ namespace embree
     }
 
     /* Constructs a hit */
-    __forceinline HitK(const RTCRayQueryContext* context, unsigned int geomID, unsigned int primID, const Vec2f& uv, const Vec3fa& Ng)
-      : HitK<1>(context,geomID,primID,uv.x,uv.y,Ng) {}
+    __forceinline HitK(const RTCRayQueryContext* context, unsigned int geomID_, unsigned int primID_, const Vec2f& uv, const Vec3fa& Ng_)
+      : HitK<1>(context,geomID_,primID_,uv.x,uv.y,Ng_) {}
 
     /* Returns the size of the hit */
     static __forceinline size_t size() { return 1; }

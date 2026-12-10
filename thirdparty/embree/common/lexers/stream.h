@@ -20,8 +20,8 @@ namespace embree
   {
   public:
     ParseLocation () : lineNumber(-1), colNumber(-1) {}
-    ParseLocation (std::shared_ptr<std::string> fileName, ssize_t lineNumber, ssize_t colNumber, ssize_t /*charNumber*/)
-      : fileName(fileName), lineNumber(lineNumber), colNumber(colNumber) {}
+    ParseLocation (std::shared_ptr<std::string> fileName_, ssize_t lineNumber_, ssize_t colNumber_, ssize_t /*charNumber*/)
+      : fileName(fileName_), lineNumber(lineNumber_), colNumber(colNumber_) {}
 
     std::string str() const
     {
@@ -98,8 +98,8 @@ namespace embree
   class StdStream : public Stream<int>
   {
   public:
-    StdStream (std::istream& cin, const std::string& name = "std::stream")
-      : cin(cin), lineNumber(1), colNumber(0), charNumber(0), name(std::shared_ptr<std::string>(new std::string(name))) {}
+    StdStream (std::istream& cin_, const std::string& name_ = "std::stream")
+      : cin(cin_), lineNumber(1), colNumber(0), charNumber(0), name(std::shared_ptr<std::string>(new std::string(name_))) {}
     ~StdStream() {}
     ParseLocation location() {
       return ParseLocation(name,lineNumber,colNumber,charNumber);
@@ -159,8 +159,8 @@ namespace embree
   {
   public:
 
-    StrStream (const char* str)
-      : str(str), lineNumber(1), colNumber(0), charNumber(0) {}
+    StrStream (const char* str_)
+      : str(str_), lineNumber(1), colNumber(0), charNumber(0) {}
 
   public:
     ParseLocation location() {
@@ -186,11 +186,11 @@ namespace embree
   class CommandLineStream : public Stream<int>
   {
   public:
-    CommandLineStream (int argc, char** argv, const std::string& name = "command line")
-      : i(0), j(0), charNumber(0), name(std::shared_ptr<std::string>(new std::string(name)))
+    CommandLineStream (int argc, char** argv, const std::string& name_ = "command line")
+      : i(0), j(0), charNumber(0), name(std::shared_ptr<std::string>(new std::string(name_)))
     {
       if (argc > 0) {
-	for (size_t i=0; argv[0][i] && i<1024; i++) charNumber++;
+	for (size_t i_=0; argv[0][i_] && i_<1024; i_++) charNumber++;
 	charNumber++;
       }
       for (ssize_t k=1; k<argc; k++) args.push_back(argv[k]);

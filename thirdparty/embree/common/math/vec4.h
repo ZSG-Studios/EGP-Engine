@@ -30,8 +30,8 @@ namespace embree
 
     __forceinline Vec4( ) {}
     __forceinline explicit Vec4( const T& a                                     ) : x(a), y(a), z(a), w(a) {}
-    __forceinline          Vec4( const T& x, const T& y, const T& z, const T& w ) : x(x), y(y), z(z), w(w) {}
-    __forceinline          Vec4( const Vec3<T>& xyz, const T& w ) : x(xyz.x), y(xyz.y), z(xyz.z), w(w) {}
+    __forceinline          Vec4( const T& x_, const T& y_, const T& z_, const T& w_ ) : x(x_), y(y_), z(z_), w(w_) {}
+    __forceinline          Vec4( const Vec3<T>& xyz, const T& w_ ) : x(xyz.x), y(xyz.y), z(xyz.z), w(w_) {}
 
     __forceinline Vec4( const Vec4& other ) { x = other.x; y = other.y; z = other.z; w = other.w; }
     __forceinline Vec4( const Vec3fx& other );

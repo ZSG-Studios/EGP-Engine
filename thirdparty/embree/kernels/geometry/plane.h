@@ -14,8 +14,8 @@ namespace embree
       const Vec3fa P;  //!< plane origin
       const Vec3fa N;  //!< plane normal
 
-      __forceinline HalfPlane(const Vec3fa& P, const Vec3fa& N) 
-        : P(P), N(N) {}
+      __forceinline HalfPlane(const Vec3fa& P_, const Vec3fa& N_) 
+        : P(P_), N(N_) {}
       
       __forceinline BBox1f intersect(const Vec3fa& ray_org, const Vec3fa& ray_dir) const
       {
@@ -37,8 +37,8 @@ namespace embree
         const Vec3vf<M> P;  //!< plane origin
         const Vec3vf<M> N;  //!< plane normal
 
-        __forceinline HalfPlaneN(const Vec3vf<M>& P, const Vec3vf<M>& N)
-          : P(P), N(N) {}
+        __forceinline HalfPlaneN(const Vec3vf<M>& P_, const Vec3vf<M>& N_)
+          : P(P_), N(N_) {}
 
         __forceinline BBox<vfloat<M>> intersect(const Vec3fa& ray_org, const Vec3fa& ray_dir) const
         {

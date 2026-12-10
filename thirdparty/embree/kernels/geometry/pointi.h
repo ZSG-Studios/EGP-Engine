@@ -47,11 +47,11 @@ namespace embree
     __forceinline PointMi() {}
 
     /* Construction from vertices and IDs */
-    __forceinline PointMi(const vuint<M>& geomIDs, const vuint<M>& primIDs, Geometry::GType gtype, uint32_t numPrimitives)
-        : gtype((unsigned char)gtype),
-          numPrimitives(numPrimitives),
+    __forceinline PointMi(const vuint<M>& geomIDs, const vuint<M>& primIDs_, Geometry::GType gtype_, uint32_t numPrimitives_)
+        : gtype((unsigned char)gtype_),
+          numPrimitives(numPrimitives_),
           sharedGeomID(geomIDs[0]),
-          primIDs(primIDs)
+          primIDs(primIDs_)
     {
       assert(all(vuint<M>(geomID()) == geomIDs));
     }
@@ -143,13 +143,13 @@ namespace embree
       vuint<M> v0;
       const PrimRefT* prim = &prims[begin];
 
-      int numPrimitives = 0;
+      int numPrimitives_ = 0;
       for (size_t i = 0; i < M; i++) {
         if (begin < end) {
           geomID[i] = prim->geomID();
           primID[i] = prim->primID();
           begin++;
-          numPrimitives++;
+          numPrimitives_++;
         } else {
           assert(i);
           if (i > 0) {
@@ -160,7 +160,7 @@ namespace embree
         if (begin < end)
           prim = &prims[begin];  // FIXME: remove this line
       }
-      new (this) PointMi(geomID, primID, gty, numPrimitives);  // FIXME: use non temporal store
+      new (this) PointMi(geomID, primID, gty, numPrimitives_);  // FIXME: use non temporal store
     }
 
     template<typename BVH, typename Allocator>

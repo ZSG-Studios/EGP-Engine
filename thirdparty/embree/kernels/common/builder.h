@@ -36,7 +36,7 @@ namespace embree
     struct ProgressMonitorClosure : BuildProgressMonitor
   {
   public:
-    ProgressMonitorClosure (const Closure& closure) : closure(closure) {}
+    ProgressMonitorClosure (const Closure& closure_) : closure(closure_) {}
     void operator() (size_t dn) const { closure(dn); }
   private:
     const Closure closure;

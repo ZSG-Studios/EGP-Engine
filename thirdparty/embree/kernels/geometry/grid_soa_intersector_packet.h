@@ -17,8 +17,8 @@ namespace embree
       const float* const grid_uv;
       size_t ofs00, ofs01, ofs10, ofs11;
       
-      __forceinline MapUV0(const float* const grid_uv, size_t ofs00, size_t ofs01, size_t ofs10, size_t ofs11)
-        : grid_uv(grid_uv), ofs00(ofs00), ofs01(ofs01), ofs10(ofs10), ofs11(ofs11) {}
+      __forceinline MapUV0(const float* const grid_uv_, size_t ofs00_, size_t ofs01_, size_t ofs10_, size_t ofs11_)
+        : grid_uv(grid_uv_), ofs00(ofs00_), ofs01(ofs01_), ofs10(ofs10_), ofs11(ofs11_) {}
       
       __forceinline void operator() (vfloat<K>& u, vfloat<K>& v, Vec3vf<K>& Ng) const {
         const vfloat<K> uv00(grid_uv[ofs00]);
@@ -39,8 +39,8 @@ namespace embree
       const float* const grid_uv;
       size_t ofs00, ofs01, ofs10, ofs11;
       
-      __forceinline MapUV1(const float* const grid_uv, size_t ofs00, size_t ofs01, size_t ofs10, size_t ofs11)
-        : grid_uv(grid_uv), ofs00(ofs00), ofs01(ofs01), ofs10(ofs10), ofs11(ofs11) {}
+      __forceinline MapUV1(const float* const grid_uv_, size_t ofs00_, size_t ofs01_, size_t ofs10_, size_t ofs11_)
+        : grid_uv(grid_uv_), ofs00(ofs00_), ofs01(ofs01_), ofs10(ofs10_), ofs11(ofs11_) {}
       
       __forceinline void operator() (vfloat<K>& u, vfloat<K>& v, Vec3vf<K>& Ng) const {
         const vfloat<K> uv00(grid_uv[ofs00]);

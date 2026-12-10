@@ -150,8 +150,8 @@ namespace embree
     
     struct TriangleSplitterFactory
     {
-      __forceinline TriangleSplitterFactory(const Scene* scene)
-        : scene(scene) {}
+      __forceinline TriangleSplitterFactory(const Scene* scene_)
+        : scene(scene_) {}
       
       __forceinline TriangleSplitter operator() (const PrimRef& prim) const {
         return TriangleSplitter(scene,prim);
@@ -196,8 +196,8 @@ namespace embree
     
     struct QuadSplitterFactory
     {
-      __forceinline QuadSplitterFactory(const Scene* scene)
-        : scene(scene) {}
+      __forceinline QuadSplitterFactory(const Scene* scene_)
+        : scene(scene_) {}
       
       __forceinline QuadSplitter operator() (const PrimRef& prim) const {
         return QuadSplitter(scene,prim);
@@ -224,8 +224,8 @@ namespace embree
     
     struct DummySplitterFactory
     {
-      __forceinline DummySplitterFactory(const Scene* scene)
-        : scene(scene) {}
+      __forceinline DummySplitterFactory(const Scene* scene_)
+        : scene(scene_) {}
       
       __forceinline DummySplitter operator() (const PrimRef& prim) const {
         return DummySplitter(scene,prim);

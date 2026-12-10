@@ -40,7 +40,7 @@ namespace embree
     __forceinline Vec3ia& operator =(const Vec3ia& other) { m128 = other.m128; return *this; }
 
     __forceinline explicit Vec3ia( const int a ) : m128(_mm_set1_epi32(a)) {}
-    __forceinline          Vec3ia( const int x, const int y, const int z) : m128(_mm_set_epi32(z, z, y, x)) {}
+    __forceinline          Vec3ia( const int x_, const int y_, const int z_) : m128(_mm_set_epi32(z_, z_, y_, x_)) {}
     __forceinline explicit Vec3ia( const __m128 a ) : m128(_mm_cvtps_epi32(a)) {}
 
     __forceinline operator const __m128i&() const { return m128; }

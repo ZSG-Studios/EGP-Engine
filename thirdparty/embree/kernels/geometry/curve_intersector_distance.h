@@ -15,9 +15,9 @@ namespace embree
     {
       __forceinline DistanceCurveHit() {}
 
-      __forceinline DistanceCurveHit(const vbool<M>& valid, const vfloat<M>& U, const vfloat<M>& V, const vfloat<M>& T, const int i, const int N,
-                                     const NativeCurve3fa& curve3D)
-        : U(U), V(V), T(T), i(i), N(N), curve3D(curve3D), valid(valid) {}
+      __forceinline DistanceCurveHit(const vbool<M>& valid_, const vfloat<M>& U_, const vfloat<M>& V_, const vfloat<M>& T_, const int i_, const int N_,
+                                     const NativeCurve3fa& curve3D_)
+        : U(U_), V(V_), T(T_), i(i_), N(N_), curve3D(curve3D_), valid(valid_) {}
       
       __forceinline void finalize() 
       {
@@ -26,10 +26,10 @@ namespace embree
         vt = T;
       }
       
-      __forceinline Vec2f uv (const size_t i) const { return Vec2f(vu[i],vv[i]); }
-      __forceinline float t  (const size_t i) const { return vt[i]; }
-      __forceinline Vec3fa Ng(const size_t i) const { 
-        return curve3D.eval_du(vu[i]);
+      __forceinline Vec2f uv (const size_t i_) const { return Vec2f(vu[i_],vv[i_]); }
+      __forceinline float t  (const size_t i_) const { return vt[i_]; }
+      __forceinline Vec3fa Ng(const size_t i_) const { 
+        return curve3D.eval_du(vu[i_]);
       }
       
     public:
@@ -53,9 +53,9 @@ namespace embree
       
       __forceinline DistanceCurveHit() {}
 
-      __forceinline DistanceCurveHit(const vbool<M>& valid, const vfloat<M>& U, const vfloat<M>& V, const vfloat<M>& T, const int i, const int N,
-                                     const NativeCurve3fa& curve3D)
-        : U(U), V(V), T(T), i(i), N(N), curve3D(curve3D), valid(valid) {}
+      __forceinline DistanceCurveHit(const vbool<M>& valid_, const vfloat<M>& U_, const vfloat<M>& V_, const vfloat<M>& T_, const int i_, const int N_,
+                                     const NativeCurve3fa& curve3D_)
+        : U(U_), V(V_), T(T_), i(i_), N(N_), curve3D(curve3D_), valid(valid_) {}
       
       __forceinline void finalize() 
       {
@@ -137,29 +137,29 @@ namespace embree
           for (int i=W; i<N; i+=W)
           {
             /* evaluate the bezier curve */
-            vboolx valid = vintx(i)+vintx(step) < vintx(N);
-            const Vec4vfx p0 = curve2D.template eval0<W>(i,N);
-            const Vec4vfx p1 = curve2D.template eval1<W>(i,N);
+            vboolx valid_ = vintx(i)+vintx(step) < vintx(N);
+            const Vec4vfx p0_ = curve2D.template eval0<W>(i,N);
+            const Vec4vfx p1_ = curve2D.template eval1<W>(i,N);
             
             /* approximative intersection with cone */
-            const Vec4vfx v = p1-p0;
-            const Vec4vfx w = -p0;
-            const vfloatx d0 = madd(w.x,v.x,w.y*v.y);
-            const vfloatx d1 = madd(v.x,v.x,v.y*v.y);
-            const vfloatx u = clamp(d0*rcp(d1),vfloatx(zero),vfloatx(one));
-            const Vec4vfx p = madd(u,v,p0);
-            const vfloatx t = p.z*pre.depth_scale;
-            const vfloatx d2 = madd(p.x,p.x,p.y*p.y); 
-            const vfloatx r = p.w;
-            const vfloatx r2 = r*r;
-            valid &= (d2 <= r2) & (vfloatx(ray.tnear()) <= t) & (t <= vfloatx(ray.tfar));
+            const Vec4vfx v_ = p1_-p0_;
+            const Vec4vfx w_ = -p0_;
+            const vfloatx d0_ = madd(w_.x,v_.x,w_.y*v_.y);
+            const vfloatx d1_ = madd(v_.x,v_.x,v_.y*v_.y);
+            const vfloatx u_ = clamp(d0_*rcp(d1_),vfloatx(zero),vfloatx(one));
+            const Vec4vfx p_ = madd(u_,v_,p0_);
+            const vfloatx t_ = p_.z*pre.depth_scale;
+            const vfloatx d2_ = madd(p_.x,p_.x,p_.y*p_.y); 
+            const vfloatx r_ = p_.w;
+            const vfloatx r2_ = r_*r_;
+            valid_ &= (d2_ <= r2_) & (vfloatx(ray.tnear()) <= t_) & (t_ <= vfloatx(ray.tfar));
             if (EMBREE_CURVE_SELF_INTERSECTION_AVOIDANCE_FACTOR != 0.0f)
-              valid &= t > float(EMBREE_CURVE_SELF_INTERSECTION_AVOIDANCE_FACTOR)*r*pre.depth_scale; // ignore self intersections
+              valid_ &= t_ > float(EMBREE_CURVE_SELF_INTERSECTION_AVOIDANCE_FACTOR)*r_*pre.depth_scale; // ignore self intersections
 
              /* update hit information */
-            if (unlikely(any(valid))) {
-              DistanceCurveHit<NativeCurve3fa,W> hit(valid,u,0.0f,t,i,N,curve3D);
-              ishit = ishit | epilog(valid,hit);
+            if (unlikely(any(valid_))) {
+              DistanceCurveHit<NativeCurve3fa,W> hit(valid_,u_,0.0f,t_,i,N,curve3D);
+              ishit = ishit | epilog(valid_,hit);
             }
           }
         }

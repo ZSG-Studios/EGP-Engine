@@ -611,9 +611,9 @@ RTC_NAMESPACE_BEGIN;
     PointQuery query1; 
     for (size_t i=0; i<16; i++) {
       if (!valid[i]) continue;
-      PointQuery query1; query16->get(i,query1);
-      changed |= pointQuery(scene, (RTCPointQuery*)&query1, userContext, queryFunc, userPtrN?userPtrN[i]:NULL);
-      query16->set(i,query1);
+      PointQuery query1_; query16->get(i,query1_);
+      changed |= pointQuery(scene, (RTCPointQuery*)&query1_, userContext, queryFunc, userPtrN?userPtrN[i]:NULL);
+      query16->set(i,query1_);
     }
     return changed;
     RTC_CATCH_END2_FALSE(scene);

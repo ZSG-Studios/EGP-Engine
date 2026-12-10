@@ -25,11 +25,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Intersect1Epilog1(RayHit& ray,
-                                      RayQueryContext* context,
-                                      const unsigned int geomID,
-                                      const unsigned int primID)
-        : ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Intersect1Epilog1(RayHit& ray_,
+                                      RayQueryContext* context_,
+                                      const unsigned int geomID_,
+                                      const unsigned int primID_)
+        : ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (Hit& hit) const
@@ -79,11 +79,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Occluded1Epilog1(Ray& ray,
-                                     RayQueryContext* context,
-                                     const unsigned int geomID,
-                                     const unsigned int primID)
-        : ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Occluded1Epilog1(Ray& ray_,
+                                     RayQueryContext* context_,
+                                     const unsigned int geomID_,
+                                     const unsigned int primID_)
+        : ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (Hit& hit) const
@@ -124,11 +124,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Intersect1KEpilog1(RayHitK<K>& ray, size_t k,
-                                       RayQueryContext* context,
-                                       const unsigned int geomID,
-                                       const unsigned int primID)
-        : ray(ray), k(k), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Intersect1KEpilog1(RayHitK<K>& ray_, size_t k_,
+                                       RayQueryContext* context_,
+                                       const unsigned int geomID_,
+                                       const unsigned int primID_)
+        : ray(ray_), k(k_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (Hit& hit) const
@@ -182,11 +182,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Occluded1KEpilog1(RayK<K>& ray, size_t k,
-                                      RayQueryContext* context,
-                                      const unsigned int geomID,
-                                      const unsigned int primID)
-        : ray(ray), k(k), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Occluded1KEpilog1(RayK<K>& ray_, size_t k_,
+                                      RayQueryContext* context_,
+                                      const unsigned int geomID_,
+                                      const unsigned int primID_)
+        : ray(ray_), k(k_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (Hit& hit) const
@@ -225,11 +225,11 @@ namespace embree
       const vuint<M>& geomIDs;
       const vuint<M>& primIDs;
 
-      __forceinline Intersect1EpilogM(RayHit& ray,
-                                      RayQueryContext* context,
-                                      const vuint<M>& geomIDs,
-                                      const vuint<M>& primIDs)
-        : ray(ray), context(context), geomIDs(geomIDs), primIDs(primIDs) {}
+      __forceinline Intersect1EpilogM(RayHit& ray_,
+                                      RayQueryContext* context_,
+                                      const vuint<M>& geomIDs_,
+                                      const vuint<M>& primIDs_)
+        : ray(ray_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -309,11 +309,11 @@ namespace embree
       const vuint<M>& geomIDs;
       const vuint<M>& primIDs;
 
-      __forceinline Occluded1EpilogM(Ray& ray,
-                                     RayQueryContext* context,
-                                     const vuint<M>& geomIDs,
-                                     const vuint<M>& primIDs)
-        : ray(ray), context(context), geomIDs(geomIDs), primIDs(primIDs) {}
+      __forceinline Occluded1EpilogM(Ray& ray_,
+                                     RayQueryContext* context_,
+                                     const vuint<M>& geomIDs_,
+                                     const vuint<M>& primIDs_)
+        : ray(ray_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -376,11 +376,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Intersect1EpilogMU(RayHit& ray,
-                                       RayQueryContext* context,
-                                       const unsigned int geomID,
-                                       const unsigned int primID)
-        : ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Intersect1EpilogMU(RayHit& ray_,
+                                       RayQueryContext* context_,
+                                       const unsigned int geomID_,
+                                       const unsigned int primID_)
+        : ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -448,11 +448,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Occluded1EpilogMU(Ray& ray,
-                                      RayQueryContext* context,
-                                      const unsigned int geomID,
-                                      const unsigned int primID)
-        : ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Occluded1EpilogMU(Ray& ray_,
+                                      RayQueryContext* context_,
+                                      const unsigned int geomID_,
+                                      const unsigned int primID_)
+        : ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid, Hit& hit) const
@@ -494,12 +494,12 @@ namespace embree
       const vuint<M>& primIDs;
       const size_t i;
 
-      __forceinline IntersectKEpilogM(RayHitK<K>& ray,
-                                      RayQueryContext* context,
-                                     const vuint<M>& geomIDs,
-                                     const vuint<M>& primIDs,
-                                     size_t i)
-        : ray(ray), context(context), geomIDs(geomIDs), primIDs(primIDs), i(i) {}
+      __forceinline IntersectKEpilogM(RayHitK<K>& ray_,
+                                      RayQueryContext* context_,
+                                     const vuint<M>& geomIDs_,
+                                     const vuint<M>& primIDs_,
+                                     size_t i_)
+        : ray(ray_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_), i(i_) {}
 
       template<typename Hit>
       __forceinline vbool<K> operator() (const vbool<K>& valid_i, const Hit& hit) const
@@ -563,13 +563,13 @@ namespace embree
       const vuint<M>& primIDs;
       const size_t i;
 
-      __forceinline OccludedKEpilogM(vbool<K>& valid0,
-                                     RayK<K>& ray,
-                                     RayQueryContext* context,
-                                     const vuint<M>& geomIDs,
-                                     const vuint<M>& primIDs,
-                                     size_t i)
-        : valid0(valid0), ray(ray), context(context), geomIDs(geomIDs), primIDs(primIDs), i(i) {}
+      __forceinline OccludedKEpilogM(vbool<K>& valid0_,
+                                     RayK<K>& ray_,
+                                     RayQueryContext* context_,
+                                     const vuint<M>& geomIDs_,
+                                     const vuint<M>& primIDs_,
+                                     size_t i_)
+        : valid0(valid0_), ray(ray_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_), i(i_) {}
 
       template<typename Hit>
       __forceinline vbool<K> operator() (const vbool<K>& valid_i, const Hit& hit) const
@@ -617,11 +617,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline IntersectKEpilogMU(RayHitK<K>& ray,
-                                       RayQueryContext* context,
-                                       const unsigned int geomID,
-                                       const unsigned int primID)
-        : ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline IntersectKEpilogMU(RayHitK<K>& ray_,
+                                       RayQueryContext* context_,
+                                       const unsigned int geomID_,
+                                       const unsigned int primID_)
+        : ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline vbool<K> operator() (const vbool<K>& valid_org, const Hit& hit) const
@@ -680,12 +680,12 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline OccludedKEpilogMU(vbool<K>& valid0,
-                                      RayK<K>& ray,
-                                      RayQueryContext* context,
-                                      const unsigned int geomID,
-                                      const unsigned int primID)
-        : valid0(valid0), ray(ray), context(context), geomID(geomID), primID(primID) {}
+      __forceinline OccludedKEpilogMU(vbool<K>& valid0_,
+                                      RayK<K>& ray_,
+                                      RayQueryContext* context_,
+                                      const unsigned int geomID_,
+                                      const unsigned int primID_)
+        : valid0(valid0_), ray(ray_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline vbool<K> operator() (const vbool<K>& valid_i, const Hit& hit) const
@@ -731,11 +731,11 @@ namespace embree
       const vuint<M>& geomIDs;
       const vuint<M>& primIDs;
 
-      __forceinline Intersect1KEpilogM(RayHitK<K>& ray, size_t k,
-                                       RayQueryContext* context,
-                                       const vuint<M>& geomIDs,
-                                       const vuint<M>& primIDs)
-        : ray(ray), k(k), context(context), geomIDs(geomIDs), primIDs(primIDs) {}
+      __forceinline Intersect1KEpilogM(RayHitK<K>& ray_, size_t k_,
+                                       RayQueryContext* context_,
+                                       const vuint<M>& geomIDs_,
+                                       const vuint<M>& primIDs_)
+        : ray(ray_), k(k_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -817,11 +817,11 @@ namespace embree
       const vuint<M>& geomIDs;
       const vuint<M>& primIDs;
 
-      __forceinline Occluded1KEpilogM(RayK<K>& ray, size_t k,
-                                      RayQueryContext* context,
-                                      const vuint<M>& geomIDs,
-                                      const vuint<M>& primIDs)
-        : ray(ray), k(k), context(context), geomIDs(geomIDs), primIDs(primIDs) {}
+      __forceinline Occluded1KEpilogM(RayK<K>& ray_, size_t k_,
+                                      RayQueryContext* context_,
+                                      const vuint<M>& geomIDs_,
+                                      const vuint<M>& primIDs_)
+        : ray(ray_), k(k_), context(context_), geomIDs(geomIDs_), primIDs(primIDs_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -885,11 +885,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Intersect1KEpilogMU(RayHitK<K>& ray, size_t k,
-                                        RayQueryContext* context,
-                                        const unsigned int geomID,
-                                        const unsigned int primID)
-        : ray(ray), k(k), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Intersect1KEpilogMU(RayHitK<K>& ray_, size_t k_,
+                                        RayQueryContext* context_,
+                                        const unsigned int geomID_,
+                                        const unsigned int primID_)
+        : ray(ray_), k(k_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const
@@ -960,11 +960,11 @@ namespace embree
       const unsigned int geomID;
       const unsigned int primID;
 
-      __forceinline Occluded1KEpilogMU(RayK<K>& ray, size_t k,
-                                       RayQueryContext* context,
-                                       const unsigned int geomID,
-                                       const unsigned int primID)
-        : ray(ray), k(k), context(context), geomID(geomID), primID(primID) {}
+      __forceinline Occluded1KEpilogMU(RayK<K>& ray_, size_t k_,
+                                       RayQueryContext* context_,
+                                       const unsigned int geomID_,
+                                       const unsigned int primID_)
+        : ray(ray_), k(k_), context(context_), geomID(geomID_), primID(primID_) {}
 
       template<typename Hit>
       __forceinline bool operator() (const vbool<M>& valid_i, Hit& hit) const

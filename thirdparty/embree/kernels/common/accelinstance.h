@@ -11,8 +11,8 @@ namespace embree
   class AccelInstance : public Accel
   {
   public:
-    AccelInstance (AccelData* accel, Builder* builder, Intersectors& intersectors)
-      : Accel(AccelData::TY_ACCEL_INSTANCE,intersectors), accel(accel), builder(builder) {}
+    AccelInstance (AccelData* accel_, Builder* builder_, Intersectors& intersectors_)
+      : Accel(AccelData::TY_ACCEL_INSTANCE,intersectors_), accel(accel_), builder(builder_) {}
 
     void immutable () {
       builder.reset(nullptr);

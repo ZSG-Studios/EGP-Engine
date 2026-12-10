@@ -19,7 +19,7 @@ namespace embree
       __forceinline Interval& operator=( const Interval& other ) { lower = other.lower; upper = other.upper; return *this; }
 
       __forceinline Interval(const V& a) : lower(a), upper(a) {}
-      __forceinline Interval(const V& lower, const V& upper) : lower(lower), upper(upper) {}
+      __forceinline Interval(const V& lower_, const V& upper_) : lower(lower_), upper(upper_) {}
       __forceinline Interval(const BBox<V>& a) : lower(a.lower), upper(a.upper) {}
           
       /*! tests if box is empty */

@@ -31,8 +31,8 @@ namespace embree
     {
       KeyHalfEdge() {}
       
-      KeyHalfEdge (uint64_t key, HalfEdge* edge) 
-      : key(key), edge(edge) {}
+      KeyHalfEdge (uint64_t key_, HalfEdge* edge_) 
+      : key(key_), edge(edge_) {}
       
       __forceinline operator uint64_t() const { 
 	return key; 
@@ -317,8 +317,8 @@ namespace embree
   {
     struct SubdivMeshISA : public SubdivMesh
     {
-      SubdivMeshISA (Device* device)
-        : SubdivMesh(device) {}
+      SubdivMeshISA (Device* device_)
+        : SubdivMesh(device_) {}
 
       void interpolate(const RTCInterpolateArguments* const args);
       void interpolateN(const RTCInterpolateNArguments* const args);

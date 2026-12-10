@@ -129,8 +129,8 @@ namespace embree
         size_t line_offset;
         size_t lines;
 
-        __forceinline MapUV(const float* const grid_uv, size_t line_offset, const size_t lines)
-          : grid_uv(grid_uv), line_offset(line_offset), lines(lines) {}
+        __forceinline MapUV(const float* const grid_uv_, size_t line_offset_, const size_t lines_)
+          : grid_uv(grid_uv_), line_offset(line_offset_), lines(lines_) {}
 
         __forceinline void operator() (vfloat& u, vfloat& v, [[maybe_unused]] Vec3<vfloat>& Ng) const {
           const Vec3<vfloat> tri_v012_uv = Loader::gather(grid_uv,line_offset,lines);	

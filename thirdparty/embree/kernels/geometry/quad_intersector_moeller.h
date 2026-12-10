@@ -15,14 +15,14 @@ namespace embree
     {
       __forceinline QuadHitM() {}
 
-      __forceinline QuadHitM(const vbool<M>& valid,
-                             const vfloat<M>& U,
-                             const vfloat<M>& V,
-                             const vfloat<M>& T,
-                             const vfloat<M>& absDen,
+      __forceinline QuadHitM(const vbool<M>& valid_,
+                             const vfloat<M>& U_,
+                             const vfloat<M>& V_,
+                             const vfloat<M>& T_,
+                             const vfloat<M>& absDen_,
                              const Vec3vf<M>& Ng,
-                             const vbool<M>& flags)
-        : U(U), V(V), T(T), absDen(absDen), tri_Ng(Ng), valid(valid), flags(flags) {}
+                             const vbool<M>& flags_)
+        : U(U_), V(V_), T(T_), absDen(absDen_), tri_Ng(Ng), valid(valid_), flags(flags_) {}
 
       __forceinline void finalize()
       {
@@ -75,13 +75,13 @@ namespace embree
     template<int K>
     struct QuadHitK
     {
-      __forceinline QuadHitK(const vfloat<K>& U,
-                             const vfloat<K>& V,
-                             const vfloat<K>& T,
-                             const vfloat<K>& absDen,
+      __forceinline QuadHitK(const vfloat<K>& U_,
+                             const vfloat<K>& V_,
+                             const vfloat<K>& T_,
+                             const vfloat<K>& absDen_,
                              const Vec3vf<K>& Ng,
-                             const vbool<K>& flags)
-        : U(U), V(V), T(T), absDen(absDen), flags(flags), tri_Ng(Ng) {}
+                             const vbool<K>& flags_)
+        : U(U_), V(V_), T(T_), absDen(absDen_), flags(flags_), tri_Ng(Ng) {}
 
       __forceinline std::tuple<vfloat<K>,vfloat<K>,vfloat<K>,Vec3vf<K>> operator() () const
       {

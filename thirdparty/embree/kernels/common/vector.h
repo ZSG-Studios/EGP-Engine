@@ -22,8 +22,8 @@ namespace embree
       typedef std::size_t size_type;
       typedef std::ptrdiff_t difference_type;
       
-      __forceinline aligned_monitored_allocator(MemoryMonitorInterface* device) 
-        : device(device), hugepages(false) {}
+      __forceinline aligned_monitored_allocator(MemoryMonitorInterface* device_) 
+        : device(device_), hugepages(false) {}
 
       __forceinline pointer allocate( size_type n ) 
       {

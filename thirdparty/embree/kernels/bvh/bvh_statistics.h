@@ -26,12 +26,12 @@ namespace embree
       template<typename Node>
         struct NodeStat
       {
-        NodeStat ( double nodeSAH = 0,
-                   size_t numNodes = 0, 
-                   size_t numChildren = 0)
-        : nodeSAH(nodeSAH),
-          numNodes(numNodes), 
-          numChildren(numChildren) {}
+        NodeStat ( double nodeSAH_ = 0,
+                   size_t numNodes_ = 0, 
+                   size_t numChildren_ = 0)
+        : nodeSAH(nodeSAH_),
+          numNodes(numNodes_), 
+          numChildren(numChildren_) {}
         
         double sah(BVH* bvh) const {
           return nodeSAH/bvh->getLinearBounds().expectedHalfArea();
@@ -79,18 +79,18 @@ namespace embree
       {
         static const int NHIST = 8;
 
-        LeafStat ( double leafSAH = 0.0f, 
-                   size_t numLeaves = 0,
-                   size_t numPrimsActive = 0,
-                   size_t numPrimsTotal = 0,
-                   size_t numPrimBlocks = 0,
-                   size_t numBytes = 0)
-        : leafSAH(leafSAH),
-          numLeaves(numLeaves),
-          numPrimsActive(numPrimsActive),
-          numPrimsTotal(numPrimsTotal),
-          numPrimBlocks(numPrimBlocks),
-          numBytes(numBytes)
+        LeafStat ( double leafSAH_ = 0.0f, 
+                   size_t numLeaves_ = 0,
+                   size_t numPrimsActive_ = 0,
+                   size_t numPrimsTotal_ = 0,
+                   size_t numPrimBlocks_ = 0,
+                   size_t numBytes_ = 0)
+        : leafSAH(leafSAH_),
+          numLeaves(numLeaves_),
+          numPrimsActive(numPrimsActive_),
+          numPrimsTotal(numPrimsTotal_),
+          numPrimBlocks(numPrimBlocks_),
+          numBytes(numBytes_)
         {
           for (size_t i=0; i<NHIST; i++)
             numPrimBlocksHistogram[i] = 0;
@@ -160,23 +160,23 @@ namespace embree
       };
 
     public:
-      Statistics (size_t depth = 0,
-                  LeafStat statLeaf = LeafStat(),
-                  NodeStat<AABBNode> statAABBNodes = NodeStat<AABBNode>(),
-                  NodeStat<OBBNode> statOBBNodes = NodeStat<OBBNode>(),
-                  NodeStat<AABBNodeMB> statAABBNodesMB = NodeStat<AABBNodeMB>(),
-                  NodeStat<AABBNodeMB4D> statAABBNodesMB4D = NodeStat<AABBNodeMB4D>(),
-                  NodeStat<OBBNodeMB> statOBBNodesMB = NodeStat<OBBNodeMB>(),
-                  NodeStat<QuantizedNode> statQuantizedNodes = NodeStat<QuantizedNode>())
+      Statistics (size_t depth_ = 0,
+                  LeafStat statLeaf_ = LeafStat(),
+                  NodeStat<AABBNode> statAABBNodes_ = NodeStat<AABBNode>(),
+                  NodeStat<OBBNode> statOBBNodes_ = NodeStat<OBBNode>(),
+                  NodeStat<AABBNodeMB> statAABBNodesMB_ = NodeStat<AABBNodeMB>(),
+                  NodeStat<AABBNodeMB4D> statAABBNodesMB4D_ = NodeStat<AABBNodeMB4D>(),
+                  NodeStat<OBBNodeMB> statOBBNodesMB_ = NodeStat<OBBNodeMB>(),
+                  NodeStat<QuantizedNode> statQuantizedNodes_ = NodeStat<QuantizedNode>())
 
-      : depth(depth), 
-        statLeaf(statLeaf),
-        statAABBNodes(statAABBNodes),
-        statOBBNodes(statOBBNodes),
-        statAABBNodesMB(statAABBNodesMB),
-        statAABBNodesMB4D(statAABBNodesMB4D),
-        statOBBNodesMB(statOBBNodesMB),
-        statQuantizedNodes(statQuantizedNodes) {}
+      : depth(depth_), 
+        statLeaf(statLeaf_),
+        statAABBNodes(statAABBNodes_),
+        statOBBNodes(statOBBNodes_),
+        statAABBNodesMB(statAABBNodesMB_),
+        statAABBNodesMB4D(statAABBNodesMB4D_),
+        statOBBNodesMB(statOBBNodesMB_),
+        statQuantizedNodes(statQuantizedNodes_) {}
 
       double sah(BVH* bvh) const 
       {

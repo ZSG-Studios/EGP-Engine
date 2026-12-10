@@ -15,11 +15,11 @@ namespace embree
   {
   public:
 
-    __forceinline RayQueryContext(Scene* scene, RTCRayQueryContext* user_context, RTCIntersectArguments* args)
-      : scene(scene), user(user_context), args(args) {}
+    __forceinline RayQueryContext(Scene* scene_, RTCRayQueryContext* user_context, RTCIntersectArguments* args_)
+      : scene(scene_), user(user_context), args(args_) {}
 
-    __forceinline RayQueryContext(Scene* scene, RTCRayQueryContext* user_context, RTCOccludedArguments* args)
-      : scene(scene), user(user_context), args((RTCIntersectArguments*)args) {}
+    __forceinline RayQueryContext(Scene* scene_, RTCRayQueryContext* user_context, RTCOccludedArguments* args_)
+      : scene(scene_), user(user_context), args((RTCIntersectArguments*)args_) {}
 
     __forceinline bool hasContextFilter() const {
       return args->filter != nullptr;
@@ -102,24 +102,24 @@ namespace embree
   struct PointQueryContext
   {
   public:
-    __forceinline PointQueryContext(Scene* scene, 
-                                    PointQuery* query_ws, 
-                                    PointQueryType query_type,
-                                    PointQueryFunction func, 
-                                    RTCPointQueryContext* userContext,
-                                    float similarityScale,
-                                    void* userPtr)
-      : scene(scene)
+    __forceinline PointQueryContext(Scene* scene_, 
+                                    PointQuery* query_ws_, 
+                                    PointQueryType query_type_,
+                                    PointQueryFunction func_, 
+                                    RTCPointQueryContext* userContext_,
+                                    float similarityScale_,
+                                    void* userPtr_)
+      : scene(scene_)
       , tstate(nullptr)
-      , query_ws(query_ws)
-      , query_type(query_type)
-      , func(func)
-      , userContext(userContext)
-      , similarityScale(similarityScale)
-      , userPtr(userPtr) 
+      , query_ws(query_ws_)
+      , query_type(query_type_)
+      , func(func_)
+      , userContext(userContext_)
+      , similarityScale(similarityScale_)
+      , userPtr(userPtr_) 
       , primID(RTC_INVALID_GEOMETRY_ID)
       , geomID(RTC_INVALID_GEOMETRY_ID)
-      , query_radius(query_ws->radius)
+      , query_radius(query_ws_->radius)
     { 
       update();
     }

@@ -40,19 +40,19 @@ namespace embree
     public:      
 
       PatchEvalGrid (Ref patch, unsigned subPatch,
-                     const unsigned x0, const unsigned x1, const unsigned y0, const unsigned y1, const unsigned swidth, const unsigned sheight, 
-                     float* Px, float* Py, float* Pz, float* U, float* V, 
-                     float* Nx, float* Ny, float* Nz,
-                     const unsigned dwidth, const unsigned dheight)
-      : x0(x0), x1(x1), y0(y0), y1(y1), swidth(swidth), sheight(sheight), rcp_swidth(1.0f/(swidth-1.0f)), rcp_sheight(1.0f/(sheight-1.0f)), 
-        Px(Px), Py(Py), Pz(Pz), U(U), V(V), Nx(Nx), Ny(Ny), Nz(Nz), dwidth(dwidth), dheight(dheight), count(0)
+                     const unsigned x0_, const unsigned x1_, const unsigned y0_, const unsigned y1_, const unsigned swidth_, const unsigned sheight_, 
+                     float* Px_, float* Py_, float* Pz_, float* U_, float* V_, 
+                     float* Nx_, float* Ny_, float* Nz_,
+                     const unsigned dwidth_, const unsigned dheight_)
+      : x0(x0_), x1(x1_), y0(y0_), y1(y1_), swidth(swidth_), sheight(sheight_), rcp_swidth(1.0f/(swidth_-1.0f)), rcp_sheight(1.0f/(sheight_-1.0f)), 
+        Px(Px_), Py(Py_), Pz(Pz_), U(U_), V(V_), Nx(Nx_), Ny(Ny_), Nz(Nz_), dwidth(dwidth_), dheight(dheight_), count(0)
       {
-        assert(swidth < (2<<20) && sheight < (2<<20));
-        const BBox2f srange(Vec2f(0.0f,0.0f),Vec2f(float(swidth-1),float(sheight-1)));
-        const BBox2f erange(Vec2f(float(x0),float(y0)),Vec2f((float)x1,(float)y1));
+        assert(swidth_ < (2<<20) && sheight_ < (2<<20));
+        const BBox2f srange(Vec2f(0.0f,0.0f),Vec2f(float(swidth_-1),float(sheight_-1)));
+        const BBox2f erange(Vec2f(float(x0_),float(y0_)),Vec2f((float)x1_,(float)y1_));
         bool done MAYBE_UNUSED = eval(patch,subPatch,srange,erange);
         assert(done);
-        assert(count == (x1-x0+1)*(y1-y0+1));
+        assert(count == (x1_-x0_+1)*(y1_-y0_+1));
       }
 
       template<typename Patch>
@@ -101,17 +101,17 @@ namespace embree
                 vfloatx::storeu(Nz+ofs2,n.z);
               }
             } else {
-              foreach_unique_index(valid,iy,[&](const vboolx& valid, [[maybe_unused]] const int iy0, const int j) {
+              foreach_unique_index(valid,iy,[&](const vboolx& valid_, [[maybe_unused]] const int iy0, const int j) {
                   const unsigned ofs2 = ofs[j]-j;
-                  vfloatx::storeu(valid,Px+ofs2,p.x);
-                  vfloatx::storeu(valid,Py+ofs2,p.y);
-                  vfloatx::storeu(valid,Pz+ofs2,p.z);
-                  vfloatx::storeu(valid,U+ofs2,u);
-                  vfloatx::storeu(valid,V+ofs2,v);
+                  vfloatx::storeu(valid_,Px+ofs2,p.x);
+                  vfloatx::storeu(valid_,Py+ofs2,p.y);
+                  vfloatx::storeu(valid_,Pz+ofs2,p.z);
+                  vfloatx::storeu(valid_,U+ofs2,u);
+                  vfloatx::storeu(valid_,V+ofs2,v);
                   if (unlikely(Nx != nullptr)) {
-                    vfloatx::storeu(valid,Nx+ofs2,n.x);
-                    vfloatx::storeu(valid,Ny+ofs2,n.y);
-                    vfloatx::storeu(valid,Nz+ofs2,n.z);
+                    vfloatx::storeu(valid_,Nx+ofs2,n.x);
+                    vfloatx::storeu(valid_,Ny+ofs2,n.y);
+                    vfloatx::storeu(valid_,Nz+ofs2,n.z);
                   }
                 });
             }
@@ -228,8 +228,8 @@ namespace embree
         {
           assert(i<MAX_PATCH_VALENCE);
           static_assert(MAX_PATCH_VALENCE <= 16, "MAX_PATCH_VALENCE > 16");
-          const int h = (i >> 2) & 3, l = i & 3;
-          const Vec2f subPatchID((float)l,(float)h);
+          const int h_ = (i >> 2) & 3, l = i & 3;
+          const Vec2f subPatchID((float)l,(float)h_);
           const Vec2f uv[4] = { 2.0f*subPatchID + (0.5f+Vec2f(0.0f,0.0f)),
                                 2.0f*subPatchID + (0.5f+Vec2f(1.0f,0.0f)),
                                 2.0f*subPatchID + (0.5f+Vec2f(1.0f,1.0f)),

@@ -25,8 +25,8 @@ namespace embree
     template<typename L1> __forceinline LinearSpace2( const LinearSpace2<L1>& s ) : vx(s.vx), vy(s.vy) {}
 
     /*! matrix construction from column vectors */
-    __forceinline LinearSpace2(const Vector& vx, const Vector& vy)
-      : vx(vx), vy(vy) {}
+    __forceinline LinearSpace2(const Vector& vx_, const Vector& vy_)
+      : vx(vx_), vy(vy_) {}
 
     /*! matrix construction from row mayor data */
     __forceinline LinearSpace2(const Scalar& m00, const Scalar& m01, 

@@ -26,8 +26,8 @@ namespace embree
     template<typename L1> __forceinline LinearSpace3( const LinearSpace3<L1>& s ) : vx(s.vx), vy(s.vy), vz(s.vz) {}
 
     /*! matrix construction from column vectors */
-    __forceinline LinearSpace3(const Vector& vx, const Vector& vy, const Vector& vz)
-      : vx(vx), vy(vy), vz(vz) {}
+    __forceinline LinearSpace3(const Vector& vx_, const Vector& vy_, const Vector& vz_)
+      : vx(vx_), vy(vy_), vz(vz_) {}
 
     /*! construction from quaternion */
     __forceinline LinearSpace3( const QuaternionT<Scalar>& q )

@@ -113,8 +113,8 @@ namespace embree
         return Ref(BILINEAR_PATCH, new (alloc(sizeof(BilinearPatch))) BilinearPatch(patch));
       }
 
-      __forceinline BilinearPatch (const CatmullClarkPatch& patch) 
-        : patch(patch) {}
+      __forceinline BilinearPatch (const CatmullClarkPatch& patch_) 
+        : patch(patch_) {}
 
       /* creates BilinearPatch from 4 vertices */
       template<typename Allocator>
@@ -147,8 +147,8 @@ namespace embree
         return Ref(BSPLINE_PATCH, new (alloc(sizeof(BSplinePatch))) BSplinePatch(patch,border0,border1,border2,border3));
       }
       
-      __forceinline BSplinePatch (const CatmullClarkPatch& patch, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
-        : patch(patch,border0,border1,border2,border3) {}
+      __forceinline BSplinePatch (const CatmullClarkPatch& patch_, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
+        : patch(patch_,border0,border1,border2,border3) {}
       
     public:
       BSplinePatchT<Vertex,Vertex_t> patch;
@@ -172,8 +172,8 @@ namespace embree
         return Ref(BEZIER_PATCH, new (alloc(sizeof(BezierPatch))) BezierPatch(patch,border0,border1,border2,border3));
       }
       
-      __forceinline BezierPatch (const CatmullClarkPatch& patch, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
-        : patch(patch,border0,border1,border2,border3) {}
+      __forceinline BezierPatch (const CatmullClarkPatch& patch_, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
+        : patch(patch_,border0,border1,border2,border3) {}
       
     public:
       BezierPatchT<Vertex,Vertex_t> patch;
@@ -197,8 +197,8 @@ namespace embree
         return Ref(GREGORY_PATCH, new (alloc(sizeof(GregoryPatch))) GregoryPatch(patch,border0,border1,border2,border3));
       }
       
-      __forceinline GregoryPatch (const CatmullClarkPatch& patch, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
-        : patch(patch,border0,border1,border2,border3) {}
+      __forceinline GregoryPatch (const CatmullClarkPatch& patch_, const BezierCurve* border0, const BezierCurve* border1, const BezierCurve* border2, const BezierCurve* border3) 
+        : patch(patch_,border0,border1,border2,border3) {}
       
     public:
       GregoryPatchT<Vertex,Vertex_t> patch;
@@ -226,8 +226,8 @@ namespace embree
         return Ref(SUBDIVIDED_GENERAL_PATCH, new (alloc(sizeof(SubdividedGeneralPatch))) SubdividedGeneralPatch(children,N));
       }
       
-      __forceinline SubdividedGeneralPatch(Ref* children, const unsigned N) : N(N) {
-        for (unsigned i=0; i<N; i++) child[i] = children[i];
+      __forceinline SubdividedGeneralPatch(Ref* children, const unsigned N_) : N(N_) {
+        for (unsigned i=0; i<N_; i++) child[i] = children[i];
       }
       
       unsigned N;

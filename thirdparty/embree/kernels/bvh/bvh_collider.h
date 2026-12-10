@@ -22,9 +22,9 @@ namespace embree
       {
         CollideJob () {}
         
-        CollideJob (NodeRef ref0, const BBox3fa& bounds0, size_t depth0,
-                    NodeRef ref1, const BBox3fa& bounds1, size_t depth1)
-        : ref0(ref0), bounds0(bounds0), depth0(depth0), ref1(ref1), bounds1(bounds1), depth1(depth1) {}
+        CollideJob (NodeRef ref0_, const BBox3fa& bounds0_, size_t depth0_,
+                    NodeRef ref1_, const BBox3fa& bounds1_, size_t depth1_)
+        : ref0(ref0_), bounds0(bounds0_), depth0(depth0_), ref1(ref1_), bounds1(bounds1_), depth1(depth1_) {}
         
         NodeRef ref0;
         BBox3fa bounds0;
@@ -39,8 +39,8 @@ namespace embree
       void split(const CollideJob& job, jobvector& jobs);
       
     public:
-      __forceinline BVHNCollider (Scene* scene0, Scene* scene1, RTCCollideFunc callback, void* userPtr)
-        : scene0(scene0), scene1(scene1), callback(callback), userPtr(userPtr) {}
+      __forceinline BVHNCollider (Scene* scene0_, Scene* scene1_, RTCCollideFunc callback_, void* userPtr_)
+        : scene0(scene0_), scene1(scene1_), callback(callback_), userPtr(userPtr_) {}
 
     public:
       virtual void processLeaf(NodeRef leaf0, NodeRef leaf1) = 0;

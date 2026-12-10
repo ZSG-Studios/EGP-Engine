@@ -17,13 +17,13 @@ namespace embree
     {
       __forceinline WoopHitM() {}
 
-      __forceinline WoopHitM(const vbool<M>& valid, 
-                             const vfloat<M>& U, 
-                             const vfloat<M>& V, 
-                             const vfloat<M>& T, 
-                             const vfloat<M>& inv_det,                              
+      __forceinline WoopHitM(const vbool<M>& valid_, 
+                             const vfloat<M>& U_, 
+                             const vfloat<M>& V_, 
+                             const vfloat<M>& T_, 
+                             const vfloat<M>& inv_det_,                              
                              const Vec3vf<M>& Ng)
-        : U(U), V(V), T(T), inv_det(inv_det), valid(valid), vNg(Ng) {}
+        : U(U_), V(V_), T(T_), inv_det(inv_det_), valid(valid_), vNg(Ng) {}
       
       __forceinline void finalize() 
       {

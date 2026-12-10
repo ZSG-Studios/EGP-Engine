@@ -238,8 +238,8 @@ namespace embree
         using ConeGeometry<M>::r0dr;
         using ConeGeometry<M>::g;
         
-        ConeGeometryIntersector (const Vec3vf<M>& ray_org, const Vec3vf<M>& ray_dir, const vfloat<M>& dOdO, const vfloat<M>& rcp_dOdO, const Vec4vf<M>& a, const Vec4vf<M>& b)
-          : ConeGeometry<M>(a,b), org(ray_org), O(ray_org-p0), dO(ray_dir),  dOdO(dOdO), rcp_dOdO(rcp_dOdO), OdP(dot(dP,O)), dOdP(dot(dP,dO)),  yp(OdP + r0dr) {}
+        ConeGeometryIntersector (const Vec3vf<M>& ray_org, const Vec3vf<M>& ray_dir, const vfloat<M>& dOdO_, const vfloat<M>& rcp_dOdO_, const Vec4vf<M>& a, const Vec4vf<M>& b)
+          : ConeGeometry<M>(a,b), org(ray_org), O(ray_org-p0), dO(ray_dir),  dOdO(dOdO_), rcp_dOdO(rcp_dOdO_), OdP(dot(dP,O)), dOdP(dot(dP,dO)),  yp(OdP + r0dr) {}
         
         /*
           
@@ -654,7 +654,7 @@ namespace embree
         template<typename Ray>
         struct ray_tfar {
           Ray& ray;
-          __forceinline ray_tfar(Ray& ray) : ray(ray) {}
+          __forceinline ray_tfar(Ray& ray_) : ray(ray_) {}
           __forceinline vfloat<M> operator() () const { return ray.tfar; };
         };
 	
@@ -687,7 +687,7 @@ namespace embree
         struct ray_tfar {
           RayK<K>& ray;
           size_t k;
-          __forceinline ray_tfar(RayK<K>& ray, size_t k) : ray(ray), k(k) {}
+          __forceinline ray_tfar(RayK<K>& ray_, size_t k_) : ray(ray_), k(k_) {}
           __forceinline vfloat<M> operator() () const { return ray.tfar[k]; };
         };
         

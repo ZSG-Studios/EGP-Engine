@@ -37,8 +37,8 @@ namespace embree
     public:
 
       /*! Constructor for usage with ThreadLocalData */
-      __forceinline ThreadLocal (ThreadLocal2* parent)
-        : parent(parent), ptr(nullptr), cur(0), end(0), allocBlockSize(0), bytesUsed(0), bytesWasted(0) {}
+      __forceinline ThreadLocal (ThreadLocal2* parent_)
+        : parent(parent_), ptr(nullptr), cur(0), end(0), allocBlockSize(0), bytesUsed(0), bytesWasted(0) {}
 
       /*! initialize allocator */
       void init(FastAllocator* alloc)
@@ -167,11 +167,11 @@ namespace embree
       ThreadLocal alloc1;
     };
 
-    FastAllocator (Device* device,
+    FastAllocator (Device* device_,
                    bool osAllocation,
-                   bool useUSM = false,
-                   bool blockAllocation = true)
-      : device(device)
+                   bool useUSM_ = false,
+                   bool blockAllocation_ = true)
+      : device(device_)
       , slotMask(0)
       , defaultBlockSize(PAGE_SIZE)
       , estimatedSize(0)
@@ -179,17 +179,17 @@ namespace embree
       , maxGrowSize(maxAllocationSize)
       , usedBlocks(nullptr)
       , freeBlocks(nullptr)
-      , useUSM(useUSM)
-      , blockAllocation(blockAllocation)
+      , useUSM(useUSM_)
+      , blockAllocation(blockAllocation_)
       , use_single_mode(false)
       , log2_grow_size_scale(0)
       , bytesUsed(0)
       , bytesFree(0)
       , bytesWasted(0)
       , atype(osAllocation ? EMBREE_OS_MALLOC : ALIGNED_MALLOC)
-      , primrefarray(device,0)
+      , primrefarray(device_,0)
     {
-      if (osAllocation && useUSM)
+      if (osAllocation && useUSM_)
         abort(); //throw std::runtime_error("USM allocation cannot be combined with OS allocation.");
 
       for (size_t i=0; i<MAX_THREAD_USED_BLOCK_SLOTS; i++)
@@ -261,8 +261,8 @@ namespace embree
         assert(ptr == nullptr);
       }
 
-      __forceinline CachedAllocator(FastAllocator* alloc, ThreadLocal2* talloc)
-        : alloc(alloc), talloc0(&talloc->alloc0), talloc1(alloc->use_single_mode ? &talloc->alloc0 : &talloc->alloc1) {}
+      __forceinline CachedAllocator(FastAllocator* alloc_, ThreadLocal2* talloc)
+        : alloc(alloc_), talloc0(&talloc->alloc0), talloc1(alloc_->use_single_mode ? &talloc->alloc0 : &talloc->alloc1) {}
 
       __forceinline operator bool () const {
         return alloc != nullptr;
@@ -294,7 +294,7 @@ namespace embree
     struct Create
     {
     public:
-      __forceinline Create (FastAllocator* allocator) : allocator(allocator) {}
+      __forceinline Create (FastAllocator* allocator_) : allocator(allocator_) {}
       __forceinline CachedAllocator operator() () const { return allocator->getCachedAllocator();  }
 
     private:
@@ -570,8 +570,8 @@ namespace embree
       Statistics ()
       : bytesUsed(0), bytesFree(0), bytesWasted(0) {}
 
-      Statistics (size_t bytesUsed, size_t bytesFree, size_t bytesWasted)
-      : bytesUsed(bytesUsed), bytesFree(bytesFree), bytesWasted(bytesWasted) {}
+      Statistics (size_t bytesUsed_, size_t bytesFree_, size_t bytesWasted_)
+      : bytesUsed(bytesUsed_), bytesFree(bytesFree_), bytesWasted(bytesWasted_) {}
 
       Statistics (FastAllocator* alloc, AllocationType atype, bool huge_pages = false)
       : bytesUsed(0), bytesFree(0), bytesWasted(0)
@@ -614,8 +614,8 @@ namespace embree
       size_t bytesWasted;
     };
 
-    Statistics getStatistics(AllocationType atype, bool huge_pages = false) {
-      return Statistics(this,atype,huge_pages);
+    Statistics getStatistics(AllocationType atype_, bool huge_pages = false) {
+      return Statistics(this,atype_,huge_pages);
     }
 
     size_t getUsedBytes() {
@@ -639,23 +639,23 @@ namespace embree
         stat_2M(alloc,EMBREE_OS_MALLOC,true),
         stat_shared(alloc,SHARED) {}
 
-      AllStatistics (size_t bytesUsed,
-                     size_t bytesFree,
-                     size_t bytesWasted,
-                     Statistics stat_all,
-                     Statistics stat_malloc,
-                     Statistics stat_4K,
-                     Statistics stat_2M,
-                     Statistics stat_shared)
+      AllStatistics (size_t bytesUsed_,
+                     size_t bytesFree_,
+                     size_t bytesWasted_,
+                     Statistics stat_all_,
+                     Statistics stat_malloc_,
+                     Statistics stat_4K_,
+                     Statistics stat_2M_,
+                     Statistics stat_shared_)
 
-      : bytesUsed(bytesUsed),
-        bytesFree(bytesFree),
-        bytesWasted(bytesWasted),
-        stat_all(stat_all),
-        stat_malloc(stat_malloc),
-        stat_4K(stat_4K),
-        stat_2M(stat_2M),
-        stat_shared(stat_shared) {}
+      : bytesUsed(bytesUsed_),
+        bytesFree(bytesFree_),
+        bytesWasted(bytesWasted_),
+        stat_all(stat_all_),
+        stat_malloc(stat_malloc_),
+        stat_4K(stat_4K_),
+        stat_2M(stat_2M_),
+        stat_shared(stat_shared_) {}
 
       friend AllStatistics operator+ (const AllStatistics& a, const AllStatistics& b)
       {
@@ -799,8 +799,8 @@ namespace embree
         return NULL;
       }
 
-      Block (AllocationType atype, size_t bytesAllocate, size_t bytesReserve, Block* next, size_t wasted, bool huge_pages = false)
-      : cur(0), allocEnd(bytesAllocate), reserveEnd(bytesReserve), next(next), wasted(wasted), atype(atype), huge_pages(huge_pages)
+      Block (AllocationType atype_, size_t bytesAllocate, size_t bytesReserve, Block* next_, size_t wasted_, bool huge_pages_ = false)
+      : cur(0), allocEnd(bytesAllocate), reserveEnd(bytesReserve), next(next_), wasted(wasted_), atype(atype_), huge_pages(huge_pages_)
       {
         assert((((size_t)&data[0]) & (maxAlignment-1)) == 0);
       }
@@ -819,9 +819,9 @@ namespace embree
       {
         Block* block = this;
         while (block) {
-          Block* next = block->next;
+          Block* next_ = block->next;
           block->clear_block(device, useUSM);
-          block = next;
+          block = next_;
         }
       }
 
@@ -845,11 +845,11 @@ namespace embree
         }
       }
 
-      void* malloc(MemoryMonitorInterface* device, size_t& bytes_in, size_t align, bool partial)
+      void* malloc(MemoryMonitorInterface* device, size_t& bytes_in, size_t align_, bool partial)
       {
         size_t bytes = bytes_in;
-        assert(align <= maxAlignment);
-        bytes = (bytes+(align-1)) & ~(align-1);
+        assert(align_ <= maxAlignment);
+        bytes = (bytes+(align_-1)) & ~(align_-1);
         if (unlikely(cur+bytes > reserveEnd && !partial)) return nullptr;
         const size_t i = cur.fetch_add(bytes);
         if (unlikely(i+bytes > reserveEnd && !partial)) return nullptr;
@@ -900,37 +900,37 @@ namespace embree
         else                           return atype_i == atype;
       }
 
-      size_t getUsedBytes(AllocationType atype, bool huge_pages = false) const {
+      size_t getUsedBytes(AllocationType atype_, bool huge_pages_ = false) const {
         size_t bytes = 0;
         for (const Block* block = this; block; block = block->next) {
-          if (!block->hasType(atype,huge_pages)) continue;
+          if (!block->hasType(atype_,huge_pages_)) continue;
           bytes += block->getBlockUsedBytes();
         }
         return bytes;
       }
 
-      size_t getFreeBytes(AllocationType atype, bool huge_pages = false) const {
+      size_t getFreeBytes(AllocationType atype_, bool huge_pages_ = false) const {
         size_t bytes = 0;
         for (const Block* block = this; block; block = block->next) {
-          if (!block->hasType(atype,huge_pages)) continue;
+          if (!block->hasType(atype_,huge_pages_)) continue;
           bytes += block->getBlockFreeBytes();
         }
         return bytes;
       }
 
-      size_t getWastedBytes(AllocationType atype, bool huge_pages = false) const {
+      size_t getWastedBytes(AllocationType atype_, bool huge_pages_ = false) const {
         size_t bytes = 0;
         for (const Block* block = this; block; block = block->next) {
-          if (!block->hasType(atype,huge_pages)) continue;
+          if (!block->hasType(atype_,huge_pages_)) continue;
           bytes += block->getBlockWastedBytes();
         }
         return bytes;
       }
 
-      size_t getAllocatedBytes(AllocationType atype, bool huge_pages = false) const {
+      size_t getAllocatedBytes(AllocationType atype_, bool huge_pages_ = false) const {
         size_t bytes = 0;
         for (const Block* block = this; block; block = block->next) {
-          if (!block->hasType(atype,huge_pages)) continue;
+          if (!block->hasType(atype_,huge_pages_)) continue;
           bytes += block->getBlockAllocatedBytes();
         }
         return bytes;

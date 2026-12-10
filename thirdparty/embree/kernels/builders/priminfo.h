@@ -27,8 +27,8 @@ namespace embree
       __forceinline CentGeom (EmptyTy) 
 	: geomBounds(empty), centBounds(empty) {}
       
-      __forceinline CentGeom (const BBox& geomBounds, const BBox3fa& centBounds) 
-	: geomBounds(geomBounds), centBounds(centBounds) {}
+      __forceinline CentGeom (const BBox& geomBounds_, const BBox3fa& centBounds_) 
+	: geomBounds(geomBounds_), centBounds(centBounds_) {}
       
       template<typename PrimRef> 
         __forceinline void extend_primref(const PrimRef& prim) 
@@ -89,8 +89,8 @@ namespace embree
       __forceinline PrimInfoT (size_t N) 
 	: CentGeom<BBox>(empty), begin(0), end(N) {}
 
-      __forceinline PrimInfoT (size_t begin, size_t end, const CentGeomBBox3fa& centGeomBounds) 
-        : CentGeom<BBox>(centGeomBounds), begin(begin), end(end) {}
+      __forceinline PrimInfoT (size_t begin_, size_t end_, const CentGeomBBox3fa& centGeomBounds) 
+        : CentGeom<BBox>(centGeomBounds), begin(begin_), end(end_) {}
 
       template<typename PrimRef> 
         __forceinline void add_primref(const PrimRef& prim) 

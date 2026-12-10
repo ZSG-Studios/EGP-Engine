@@ -20,13 +20,13 @@ namespace embree
   }
 
   /* build full tokenizer that takes list of valid characters and keywords */
-  TokenStream::TokenStream(const Ref<Stream<int> >& cin,            //< stream to read from
-                                   const std::string& alpha,                //< valid characters for identifiers
+  TokenStream::TokenStream(const Ref<Stream<int> >& cin_,            //< stream to read from
+                                   const std::string& alpha_,                //< valid characters for identifiers
                                    const std::string& seps,                 //< characters that act as separators
-                                   const std::vector<std::string>& symbols) //< symbols
-    : cin(cin), symbols(symbols)
+                                   const std::vector<std::string>& symbols_) //< symbols
+    : cin(cin_), symbols(symbols_)
   {
-    createCharMap(isAlphaMap,alpha);
+    createCharMap(isAlphaMap,alpha_);
     createCharMap(isSepMap,seps);
     createCharMap(isStringCharMap,stringChars);
   }

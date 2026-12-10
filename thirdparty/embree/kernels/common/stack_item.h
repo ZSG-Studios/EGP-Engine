@@ -16,7 +16,7 @@ namespace embree
 
     __forceinline StackItemT() {}
 
-    __forceinline StackItemT(T &ptr, unsigned &dist) : ptr(ptr), dist(dist) {}
+    __forceinline StackItemT(T &ptr_, unsigned &dist_) : ptr(ptr_), dist(dist_) {}
 
     /*! use SSE instructions to swap stack items */
     __forceinline static void xchg(StackItemT& a, StackItemT& b) 

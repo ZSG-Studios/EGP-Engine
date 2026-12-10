@@ -40,8 +40,8 @@ namespace embree
   void invalid_rtcIntersect16() { throw_RTCError(RTC_ERROR_INVALID_OPERATION,"rtcIntersect16 and rtcOccluded16 not enabled"); }
   void invalid_rtcIntersectN()  { throw_RTCError(RTC_ERROR_INVALID_OPERATION,"rtcIntersectN and rtcOccludedN not enabled"); }
 
-  Scene::Scene (Device* device)
-    : device(device),
+  Scene::Scene (Device* device_)
+    : device(device_),
       scene_device(nullptr),
       flags_modified(true), enabled_geometry_types(0),
       scene_flags(RTC_SCENE_FLAG_NONE),
@@ -60,21 +60,21 @@ namespace embree
       taskGroup(new TaskGroup()),
       progressInterface(this), progress_monitor_function(nullptr), progress_monitor_ptr(nullptr), progress_monitor_counter(0)
   {
-    device->refInc();
+    device_->refInc();
 
     intersectors = Accel::Intersectors(missing_rtcCommit);
 
     /* use proper device and context for SYCL allocations */
 #if defined(EMBREE_SYCL_SUPPORT)
-    if (dynamic_cast<DeviceGPU*>(device))
-      accelBuffer = AccelBuffer(device);
+    if (dynamic_cast<DeviceGPU*>(device_))
+      accelBuffer = AccelBuffer(device_);
 #endif
        
     /* one can overwrite flags through device for debugging */
-    if (device->quality_flags != -1)
-      quality_flags = (RTCBuildQuality) device->quality_flags;
-    if (device->scene_flags != -1)
-      scene_flags = (RTCSceneFlags) device->scene_flags;
+    if (device_->quality_flags != -1)
+      quality_flags = (RTCBuildQuality) device_->quality_flags;
+    if (device_->scene_flags != -1)
+      scene_flags = (RTCSceneFlags) device_->scene_flags;
   }
 
   Scene::~Scene() noexcept

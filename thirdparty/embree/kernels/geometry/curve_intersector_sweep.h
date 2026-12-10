@@ -26,11 +26,11 @@ namespace embree
     {
       __forceinline BezierCurveHit() {}
 
-      __forceinline BezierCurveHit(const float t, const float u, const Vec3fa& Ng)
-        : t(t), u(u), v(0.0f), Ng(Ng) {}
+      __forceinline BezierCurveHit(const float t_, const float u_, const Vec3fa& Ng_)
+        : t(t_), u(u_), v(0.0f), Ng(Ng_) {}
 
-      __forceinline BezierCurveHit(const float t, const float u, const float v, const Vec3fa& Ng)
-        : t(t), u(u), v(v), Ng(Ng) {}
+      __forceinline BezierCurveHit(const float t_, const float u_, const float v_, const Vec3fa& Ng_)
+        : t(t_), u(u_), v(v_), Ng(Ng_) {}
       
       __forceinline void finalize() {}
       
@@ -124,9 +124,9 @@ namespace embree
           t+=dt;
           if (!(ray.tnear() <= t && t <= ray.tfar)) return false; // rejects NaNs
           if (!(u >= 0.0f && u <= 1.0f)) return false; // rejects NaNs
-          const Vec3fa R = normalize(Q-P);
-          const Vec3fa U = madd(Vec3fa(dPdu.w),R,dPdu);
-          const Vec3fa V = cross(dPdu,R);
+          const Vec3fa R_ = normalize(Q-P);
+          const Vec3fa U = madd(Vec3fa(dPdu.w),R_,dPdu);
+          const Vec3fa V = cross(dPdu,R_);
           BezierCurveHit hit(t,u,cross(V,U));
           return epilog(hit);
         }

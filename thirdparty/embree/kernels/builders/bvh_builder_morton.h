@@ -35,10 +35,10 @@ namespace embree
           minLeafSize = min(minLeafSize,maxLeafSize);
         }
 
-        Settings (size_t branchingFactor, size_t maxDepth, size_t minLeafSize, size_t maxLeafSize, size_t singleThreadThreshold)
-        : branchingFactor(branchingFactor), maxDepth(maxDepth), minLeafSize(minLeafSize), maxLeafSize(maxLeafSize), singleThreadThreshold(singleThreadThreshold)
+        Settings (size_t branchingFactor_, size_t maxDepth_, size_t minLeafSize_, size_t maxLeafSize_, size_t singleThreadThreshold_)
+        : branchingFactor(branchingFactor_), maxDepth(maxDepth_), minLeafSize(minLeafSize_), maxLeafSize(maxLeafSize_), singleThreadThreshold(singleThreadThreshold_)
         {
-          minLeafSize = min(minLeafSize,maxLeafSize);
+          minLeafSize_ = min(minLeafSize_,maxLeafSize_);
         }
 
       public:
@@ -128,8 +128,8 @@ namespace embree
       /*! before AVX2 is it better to use the SSE version of bitInterleave */
       struct MortonCodeGenerator
       {
-        __forceinline MortonCodeGenerator(const MortonCodeMapping& mapping, BuildPrim* dest)
-          : mapping(mapping), dest(dest), currentID(0), slots(0), ax(0), ay(0), az(0), ai(0) {}
+        __forceinline MortonCodeGenerator(const MortonCodeMapping& mapping_, BuildPrim* dest_)
+          : mapping(mapping_), dest(dest_), currentID(0), slots(0), ax(0), ay(0), az(0), ai(0) {}
 
         __forceinline ~MortonCodeGenerator()
         {
@@ -188,21 +188,21 @@ namespace embree
 
       public:
 
-        BuilderT (CreateAllocator& createAllocator,
-                  CreateNodeFunc& createNode,
-                  SetNodeBoundsFunc& setBounds,
-                  CreateLeafFunc& createLeaf,
-                  CalculateBounds& calculateBounds,
-                  ProgressMonitor& progressMonitor,
+        BuilderT (CreateAllocator& createAllocator_,
+                  CreateNodeFunc& createNode_,
+                  SetNodeBoundsFunc& setBounds_,
+                  CreateLeafFunc& createLeaf_,
+                  CalculateBounds& calculateBounds_,
+                  ProgressMonitor& progressMonitor_,
                   const Settings& settings)
 
           : Settings(settings),
-          createAllocator(createAllocator),
-          createNode(createNode),
-          setBounds(setBounds),
-          createLeaf(createLeaf),
-          calculateBounds(calculateBounds),
-          progressMonitor(progressMonitor),
+          createAllocator(createAllocator_),
+          createNode(createNode_),
+          setBounds(setBounds_),
+          createLeaf(createLeaf_),
+          calculateBounds(calculateBounds_),
+          progressMonitor(progressMonitor_),
           morton(nullptr) {}
 
         ReductionTy createLargeLeaf(size_t depth, const range<unsigned>& current, Allocator alloc)
@@ -319,9 +319,9 @@ namespace embree
           if (unlikely(bitpos == 32))
           {
             recreateMortonCodes(current);
-            const unsigned int code_start = morton[current.begin()].code;
-            const unsigned int code_end   = morton[current.end()-1].code;
-            bitpos = lzcnt(code_start^code_end);
+            const unsigned int code_start_ = morton[current.begin()].code;
+            const unsigned int code_end_   = morton[current.end()-1].code;
+            bitpos = lzcnt(code_start_^code_end_);
 
             /* if the morton code is still the same, goto fall back split */
             if (unlikely(bitpos == 32)) {

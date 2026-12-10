@@ -14,8 +14,8 @@ namespace embree
   }
 
   /* simple tokenizer */
-  StringStream::StringStream(const Ref<Stream<int> >& cin, const std::string& seps, const std::string& endl, bool multiLine)
-    : cin(cin), endl(endl), multiLine(multiLine)
+  StringStream::StringStream(const Ref<Stream<int> >& cin_, const std::string& seps, const std::string& endl_, bool multiLine_)
+    : cin(cin_), endl(endl_), multiLine(multiLine_)
   {
     createCharMap(isSepMap,seps);
     createCharMap(isValidCharMap,stringChars);

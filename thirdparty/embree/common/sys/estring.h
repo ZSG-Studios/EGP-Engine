@@ -13,8 +13,8 @@ namespace embree
   class IOStreamStateRestorer 
   {
   public:
-    IOStreamStateRestorer(std::ostream& iostream)
-      : iostream(iostream), flags(iostream.flags()), precision(iostream.precision()) {
+    IOStreamStateRestorer(std::ostream& iostream_)
+      : iostream(iostream_), flags(iostream_.flags()), precision(iostream_.precision()) {
     }
 
     ~IOStreamStateRestorer() {

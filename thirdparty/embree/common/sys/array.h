@@ -117,13 +117,13 @@ namespace embree
   template<typename Ty, size_t max_stack_bytes>
     struct __aligned(64) StackArray
   {
-    __forceinline StackArray (const size_t N)
-      : N(N)
+    __forceinline StackArray (const size_t N_)
+      : N(N_)
     {
-      if (N*sizeof(Ty) <= max_stack_bytes) 
+      if (N_*sizeof(Ty) <= max_stack_bytes) 
         data = &arr[0];
       else
-        data = (Ty*) alignedMalloc(N*sizeof(Ty),64); 
+        data = (Ty*) alignedMalloc(N_*sizeof(Ty),64); 
     }
 
     __forceinline ~StackArray () {

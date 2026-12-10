@@ -137,8 +137,8 @@ namespace embree
     pool->thread_loop(threadIndex);
   }
 
-  TaskScheduler::ThreadPool::ThreadPool(bool set_affinity)
-    : numThreads(0), numThreadsRunning(0), set_affinity(set_affinity), running(false) {}
+  TaskScheduler::ThreadPool::ThreadPool(bool set_affinity_)
+    : numThreads(0), numThreadsRunning(0), set_affinity(set_affinity_), running(false) {}
 
   dll_export void TaskScheduler::ThreadPool::startThreads()
   {

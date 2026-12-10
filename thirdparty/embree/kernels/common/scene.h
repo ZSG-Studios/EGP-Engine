@@ -44,8 +44,8 @@ namespace embree
       public:
       Iterator ()  {}
       
-      Iterator (Scene* scene, bool all = false) 
-      : scene(scene), all(all) {}
+      Iterator (Scene* scene_, bool all_ = false) 
+      : scene(scene_), all(all_) {}
       
       __forceinline Ty* at(const size_t i)
       {
@@ -114,8 +114,8 @@ namespace embree
       public:
       Iterator2 () {}
       
-      Iterator2 (Scene* scene, Geometry::GTypeMask typemask, bool mblur) 
-      : scene(scene), typemask(typemask), mblur(mblur) {}
+      Iterator2 (Scene* scene_, Geometry::GTypeMask typemask_, bool mblur_) 
+      : scene(scene_), typemask(typemask_), mblur(mblur_) {}
       
       __forceinline Geometry* at(const size_t i)
       {
@@ -371,8 +371,8 @@ namespace embree
     
   public:
     struct BuildProgressMonitorInterface : public BuildProgressMonitor {
-      BuildProgressMonitorInterface(Scene* scene) 
-      : scene(scene) {}
+      BuildProgressMonitorInterface(Scene* scene_) 
+      : scene(scene_) {}
       void operator() (size_t dn) const { scene->progressMonitor(double(dn)); }
     private:
       Scene* scene;

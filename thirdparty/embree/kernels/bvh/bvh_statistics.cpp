@@ -7,10 +7,10 @@
 namespace embree
 {
   template<int N>
-  BVHNStatistics<N>::BVHNStatistics (BVH* bvh) : bvh(bvh)
+  BVHNStatistics<N>::BVHNStatistics (BVH* bvh_) : bvh(bvh_)
   {
-    double A = max(0.0f,bvh->getLinearBounds().expectedHalfArea());
-    stat = statistics(bvh->root,A,BBox1f(0.0f,1.0f));
+    double A = max(0.0f,bvh_->getLinearBounds().expectedHalfArea());
+    stat = statistics(bvh_->root,A,BBox1f(0.0f,1.0f));
   }
   
   template<int N>
@@ -48,9 +48,9 @@ namespace embree
       s = s + parallel_reduce(0,N,Statistics(),[&] ( const int i ) {
           if (n->child(i) == BVH::emptyNode) return Statistics();
           const double Ai = max(0.0f,halfArea(n->extend(i)));
-          Statistics s = statistics(n->child(i),Ai,t0t1); 
-          s.statAABBNodes.numChildren++;
-          return s;
+          Statistics s_ = statistics(n->child(i),Ai,t0t1); 
+          s_.statAABBNodes.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statAABBNodes.numNodes++;
       s.statAABBNodes.nodeSAH += dt*A;
@@ -62,9 +62,9 @@ namespace embree
       s = s + parallel_reduce(0,N,Statistics(),[&] ( const int i ) {
           if (n->child(i) == BVH::emptyNode) return Statistics();
           const double Ai = max(0.0f,halfArea(n->extent(i)));
-          Statistics s = statistics(n->child(i),Ai,t0t1); 
-          s.statOBBNodes.numChildren++;
-          return s;
+          Statistics s_ = statistics(n->child(i),Ai,t0t1); 
+          s_.statOBBNodes.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statOBBNodes.numNodes++;
       s.statOBBNodes.nodeSAH += dt*A;
@@ -76,9 +76,9 @@ namespace embree
       s = s + parallel_reduce(0,N,Statistics(),[&] ( const int i ) {
           if (n->child(i) == BVH::emptyNode) return Statistics();
           const double Ai = max(0.0f,n->expectedHalfArea(i,t0t1));
-          Statistics s = statistics(n->child(i),Ai,t0t1);
-          s.statAABBNodesMB.numChildren++;
-          return s;
+          Statistics s_ = statistics(n->child(i),Ai,t0t1);
+          s_.statAABBNodesMB.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statAABBNodesMB.numNodes++;
       s.statAABBNodesMB.nodeSAH += dt*A;
@@ -92,9 +92,9 @@ namespace embree
           const BBox1f t0t1i = intersect(t0t1,n->timeRange(i));
           assert(!t0t1i.empty());
           const double Ai = n->AABBNodeMB::expectedHalfArea(i,t0t1i);
-          Statistics s =  statistics(n->child(i),Ai,t0t1i);
-          s.statAABBNodesMB4D.numChildren++;
-          return s;
+          Statistics s_ =  statistics(n->child(i),Ai,t0t1i);
+          s_.statAABBNodesMB4D.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statAABBNodesMB4D.numNodes++;
       s.statAABBNodesMB4D.nodeSAH += dt*A;
@@ -106,9 +106,9 @@ namespace embree
       s = s + parallel_reduce(0,N,Statistics(),[&] ( const int i ) {
           if (n->child(i) == BVH::emptyNode) return Statistics();
           const double Ai = max(0.0f,halfArea(n->extent0(i)));
-          Statistics s = statistics(n->child(i),Ai,t0t1); 
-          s.statOBBNodesMB.numChildren++;
-          return s;
+          Statistics s_ = statistics(n->child(i),Ai,t0t1); 
+          s_.statOBBNodesMB.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statOBBNodesMB.numNodes++;
       s.statOBBNodesMB.nodeSAH += dt*A;
@@ -120,9 +120,9 @@ namespace embree
       s = s + parallel_reduce(0,N,Statistics(),[&] ( const int i ) {
           if (n->child(i) == BVH::emptyNode) return Statistics();
           const double Ai = max(0.0f,halfArea(n->extent(i)));
-          Statistics s = statistics(n->child(i),Ai,t0t1); 
-          s.statQuantizedNodes.numChildren++;
-          return s;
+          Statistics s_ = statistics(n->child(i),Ai,t0t1); 
+          s_.statQuantizedNodes.numChildren++;
+          return s_;
         }, Statistics::add);
       s.statQuantizedNodes.numNodes++;
       s.statQuantizedNodes.nodeSAH += dt*A;

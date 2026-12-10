@@ -31,7 +31,7 @@ namespace embree
 
     __forceinline Vec2( ) {}
     __forceinline explicit Vec2( const T& a             ) : x(a), y(a) {}
-    __forceinline          Vec2( const T& x, const T& y ) : x(x), y(y) {}
+    __forceinline          Vec2( const T& x_, const T& y_ ) : x(x_), y(y_) {}
 
     __forceinline Vec2( const Vec2& other ) { x = other.x; y = other.y; }
     Vec2( const Vec2fa& other );

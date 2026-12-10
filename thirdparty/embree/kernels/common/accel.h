@@ -20,8 +20,8 @@ namespace embree
     enum Type { TY_UNKNOWN = 0, TY_ACCELN = 1, TY_ACCEL_INSTANCE = 2, TY_BVH4 = 3, TY_BVH8 = 4, TY_GPU = 5 };
 
   public:
-    AccelData (const Type type) 
-      : bounds(empty), type(type) {}
+    AccelData (const Type type_) 
+      : bounds(empty), type(type_) {}
 
     /*! notifies the acceleration structure about the deletion of some geometry */
     virtual void deleteGeometry([[maybe_unused]] size_t geomID) {};
@@ -123,8 +123,8 @@ namespace embree
       Collider (ErrorFunc error = nullptr) 
       : collide((CollideFunc)error), name(nullptr) {}
 
-      Collider (CollideFunc collide, const char* name)
-      : collide(collide), name(name) {}
+      Collider (CollideFunc collide_, const char* name_)
+      : collide(collide_), name(name_) {}
 
       operator bool() const { return name; }
 
@@ -138,11 +138,11 @@ namespace embree
       Intersector1 (ErrorFunc error = nullptr)
       : intersect((IntersectFunc)error), occluded((OccludedFunc)error), name(nullptr) {}
       
-      Intersector1 (IntersectFunc intersect, OccludedFunc occluded, const char* name)
-      : intersect(intersect), occluded(occluded), pointQuery(nullptr), name(name) {}
+      Intersector1 (IntersectFunc intersect_, OccludedFunc occluded_, const char* name_)
+      : intersect(intersect_), occluded(occluded_), pointQuery(nullptr), name(name_) {}
       
-      Intersector1 (IntersectFunc intersect, OccludedFunc occluded, PointQueryFunc pointQuery, const char* name)
-      : intersect(intersect), occluded(occluded), pointQuery(pointQuery), name(name) {}
+      Intersector1 (IntersectFunc intersect_, OccludedFunc occluded_, PointQueryFunc pointQuery_, const char* name_)
+      : intersect(intersect_), occluded(occluded_), pointQuery(pointQuery_), name(name_) {}
 
       operator bool() const { return name; }
 
@@ -159,8 +159,8 @@ namespace embree
       Intersector4 (ErrorFunc error = nullptr)
       : intersect((IntersectFunc4)error), occluded((OccludedFunc4)error), name(nullptr) {}
 
-      Intersector4 (IntersectFunc4 intersect, OccludedFunc4 occluded, const char* name)
-      : intersect(intersect), occluded(occluded), name(name) {}
+      Intersector4 (IntersectFunc4 intersect_, OccludedFunc4 occluded_, const char* name_)
+      : intersect(intersect_), occluded(occluded_), name(name_) {}
 
       operator bool() const { return name; }
       
@@ -176,8 +176,8 @@ namespace embree
       Intersector8 (ErrorFunc error = nullptr)
       : intersect((IntersectFunc8)error), occluded((OccludedFunc8)error), name(nullptr) {}
 
-      Intersector8 (IntersectFunc8 intersect, OccludedFunc8 occluded, const char* name)
-      : intersect(intersect), occluded(occluded), name(name) {}
+      Intersector8 (IntersectFunc8 intersect_, OccludedFunc8 occluded_, const char* name_)
+      : intersect(intersect_), occluded(occluded_), name(name_) {}
 
       operator bool() const { return name; }
       
@@ -193,8 +193,8 @@ namespace embree
       Intersector16 (ErrorFunc error = nullptr)
       : intersect((IntersectFunc16)error), occluded((OccludedFunc16)error), name(nullptr) {}
 
-      Intersector16 (IntersectFunc16 intersect, OccludedFunc16 occluded, const char* name)
-      : intersect(intersect), occluded(occluded), name(name) {}
+      Intersector16 (IntersectFunc16 intersect_, OccludedFunc16 occluded_, const char* name_)
+      : intersect(intersect_), occluded(occluded_), name(name_) {}
 
       operator bool() const { return name; }
       
@@ -417,12 +417,12 @@ namespace embree
   public:
 
     /*! Construction */
-    Accel (const AccelData::Type type) 
-      : AccelData(type) {}
+    Accel (const AccelData::Type type_) 
+      : AccelData(type_) {}
     
     /*! Construction */
-    Accel (const AccelData::Type type, const Intersectors& intersectors) 
-      : AccelData(type), intersectors(intersectors) {}
+    Accel (const AccelData::Type type_, const Intersectors& intersectors_) 
+      : AccelData(type_), intersectors(intersectors_) {}
 
     /*! Virtual destructor */
     virtual ~Accel() {}

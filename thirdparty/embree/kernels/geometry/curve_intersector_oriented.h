@@ -25,10 +25,10 @@ namespace embree
         const Epilog& epilog;
         bool isHit;
 
-        __forceinline TensorLinearCubicBezierSurfaceIntersector (const LinearSpace3fa& ray_space, Ray& ray, const TensorLinearCubicBezierSurface3fa& curve3d, const Epilog& epilog)
-          : ray_space(ray_space), ray(ray), curve3d(curve3d), epilog(epilog), isHit(false)
+        __forceinline TensorLinearCubicBezierSurfaceIntersector (const LinearSpace3fa& ray_space_, Ray& ray_, const TensorLinearCubicBezierSurface3fa& curve3d_, const Epilog& epilog_)
+          : ray_space(ray_space_), ray(ray_), curve3d(curve3d_), epilog(epilog_), isHit(false)
         {
-          const TensorLinearCubicBezierSurface3fa curve3dray = curve3d.xfm(ray_space,ray.org);
+          const TensorLinearCubicBezierSurface3fa curve3dray = curve3d_.xfm(ray_space_,ray_.org);
           curve2d = TensorLinearCubicBezierSurface2fa(CubicBezierCurve2fa(curve3dray.L),CubicBezierCurve2fa(curve3dray.R));
           const BBox2fa b2 = curve2d.bounds();
           eps = 8.0f*float(ulp)*reduce_max(max(abs(b2.lower),abs(b2.upper)));

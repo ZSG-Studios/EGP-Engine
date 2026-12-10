@@ -116,7 +116,7 @@ namespace embree
     /*! allocator class */
     struct Allocator {
       BVHN* bvh;
-      Allocator (BVHN* bvh) : bvh(bvh) {}
+      Allocator (BVHN* bvh_) : bvh(bvh_) {}
       __forceinline void* operator() (size_t bytes) const { 
         return bvh->alloc._threadLocal()->malloc(&bvh->alloc,bytes); 
       }

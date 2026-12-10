@@ -152,7 +152,7 @@ namespace embree
         
         struct ray_tfar {
           Ray& ray;
-          __forceinline ray_tfar(Ray& ray) : ray(ray) {}
+          __forceinline ray_tfar(Ray& ray_) : ray(ray_) {}
           __forceinline vfloat<M> operator() () const { return ray.tfar; };
         };
 
@@ -183,7 +183,7 @@ namespace embree
         struct ray_tfar {
           RayK<K>& ray;
           size_t k;
-          __forceinline ray_tfar(RayK<K>& ray, size_t k) : ray(ray), k(k) {}
+          __forceinline ray_tfar(RayK<K>& ray_, size_t k_) : ray(ray_), k(k_) {}
           __forceinline vfloat<M> operator() () const { return ray.tfar[k]; };
         };
         

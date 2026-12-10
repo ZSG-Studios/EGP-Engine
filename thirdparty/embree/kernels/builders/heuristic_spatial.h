@@ -85,12 +85,12 @@ namespace embree
           : sah(inf), dim(-1), pos(0), left(-1), right(-1), factor(1.0f) {}
         
         /*! constructs specified split */
-        __forceinline SpatialBinSplit(float sah, int dim, int pos, const SpatialBinMapping<BINS>& mapping)
-          : sah(sah), dim(dim), pos(pos), left(-1), right(-1), factor(1.0f), mapping(mapping) {}
+        __forceinline SpatialBinSplit(float sah_, int dim_, int pos_, const SpatialBinMapping<BINS>& mapping_)
+          : sah(sah_), dim(dim_), pos(pos_), left(-1), right(-1), factor(1.0f), mapping(mapping_) {}
 
         /*! constructs specified split */
-        __forceinline SpatialBinSplit(float sah, int dim, int pos, int left, int right, float factor, const SpatialBinMapping<BINS>& mapping)
-          : sah(sah), dim(dim), pos(pos), left(left), right(right), factor(factor), mapping(mapping) {}
+        __forceinline SpatialBinSplit(float sah_, int dim_, int pos_, int left_, int right_, float factor_, const SpatialBinMapping<BINS>& mapping_)
+          : sah(sah_), dim(dim_), pos(pos_), left(left_), right(right_), factor(factor_), mapping(mapping_) {}
         
         /*! tests if this split is valid */
         __forceinline bool valid() const { return dim != -1; }

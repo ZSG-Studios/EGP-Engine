@@ -47,9 +47,9 @@ namespace embree
           minLeafSize = min(minLeafSize,maxLeafSize);
         }
 
-        Settings (size_t sahBlockSize, size_t minLeafSize, size_t maxLeafSize, float travCost, float intCost, size_t singleThreadThreshold, size_t primrefarrayalloc = inf)
-        : branchingFactor(2), maxDepth(32), logBlockSize(bsr(sahBlockSize)), minLeafSize(min(minLeafSize,maxLeafSize)), maxLeafSize(maxLeafSize),
-          travCost(travCost), intCost(intCost), singleThreadThreshold(singleThreadThreshold), primrefarrayalloc(primrefarrayalloc)
+        Settings (size_t sahBlockSize, size_t minLeafSize_, size_t maxLeafSize_, float travCost_, float intCost_, size_t singleThreadThreshold_, size_t primrefarrayalloc_ = inf)
+        : branchingFactor(2), maxDepth(32), logBlockSize(bsr(sahBlockSize)), minLeafSize(min(minLeafSize_,maxLeafSize_)), maxLeafSize(maxLeafSize_),
+          travCost(travCost_), intCost(intCost_), singleThreadThreshold(singleThreadThreshold_), primrefarrayalloc(primrefarrayalloc_)
         {
         }
 
@@ -72,11 +72,11 @@ namespace embree
         public:
           __forceinline BuildRecordT () {}
 
-          __forceinline BuildRecordT (size_t depth)
-            : depth(depth), alloc_barrier(false), prims(empty) {}
+          __forceinline BuildRecordT (size_t depth_)
+            : depth(depth_), alloc_barrier(false), prims(empty) {}
 
-          __forceinline BuildRecordT (size_t depth, const Set& prims)
-            : depth(depth), alloc_barrier(false), prims(prims) {}
+          __forceinline BuildRecordT (size_t depth_, const Set& prims_)
+            : depth(depth_), alloc_barrier(false), prims(prims_) {}
 
           __forceinline BBox3fa bounds() const { return prims.geomBounds; }
 
@@ -121,26 +121,26 @@ namespace embree
         {
           friend struct GeneralBVHBuilder;
 
-          BuilderT (PrimRef* prims,
-                    Heuristic& heuristic,
-                    const CreateAllocFunc& createAlloc,
-                    const CreateNodeFunc& createNode,
-                    const UpdateNodeFunc& updateNode,
-                    const CreateLeafFunc& createLeaf,
-                    const CanCreateLeafFunc& canCreateLeaf,
-                    const CanCreateLeafSplitFunc& canCreateLeafSplit,
-                    const ProgressMonitor& progressMonitor,
+          BuilderT (PrimRef* prims_,
+                    Heuristic& heuristic_,
+                    const CreateAllocFunc& createAlloc_,
+                    const CreateNodeFunc& createNode_,
+                    const UpdateNodeFunc& updateNode_,
+                    const CreateLeafFunc& createLeaf_,
+                    const CanCreateLeafFunc& canCreateLeaf_,
+                    const CanCreateLeafSplitFunc& canCreateLeafSplit_,
+                    const ProgressMonitor& progressMonitor_,
                     const Settings& settings) :
                     cfg(settings),
-                    prims(prims),
-                    heuristic(heuristic),
-                    createAlloc(createAlloc),
-                    createNode(createNode),
-                    updateNode(updateNode),
-                    createLeaf(createLeaf),
-                    canCreateLeaf(canCreateLeaf),
-                    canCreateLeafSplit(canCreateLeafSplit),
-                    progressMonitor(progressMonitor)
+                    prims(prims_),
+                    heuristic(heuristic_),
+                    createAlloc(createAlloc_),
+                    createNode(createNode_),
+                    updateNode(updateNode_),
+                    createLeaf(createLeaf_),
+                    canCreateLeaf(canCreateLeaf_),
+                    canCreateLeafSplit(canCreateLeafSplit_),
+                    progressMonitor(progressMonitor_)
           {
             if (cfg.branchingFactor > MAX_BRANCHING_FACTOR)
               throw_RTCError(RTC_ERROR_UNKNOWN,"bvh_builder: branching factor too large");
@@ -271,8 +271,8 @@ namespace embree
               BuildRecord& brecord = children[bestChild];
               BuildRecord lrecord(current.depth+1);
               BuildRecord rrecord(current.depth+1);
-              auto split = heuristic.find(brecord.prims,cfg.logBlockSize);
-              heuristic.split(split,brecord.prims,lrecord.prims,rrecord.prims);
+              auto split_ = heuristic.find(brecord.prims,cfg.logBlockSize);
+              heuristic.split(split_,brecord.prims,lrecord.prims,rrecord.prims);
               children[bestChild  ] = lrecord;
               children[numChildren] = rrecord;
               numChildren++;
@@ -529,8 +529,8 @@ namespace embree
       template<typename ReductionTy, typename UserCreateLeaf>
       struct CreateLeafExt
       {
-        __forceinline CreateLeafExt (const UserCreateLeaf userCreateLeaf)
-          : userCreateLeaf(userCreateLeaf) {}
+        __forceinline CreateLeafExt (const UserCreateLeaf userCreateLeaf_)
+          : userCreateLeaf(userCreateLeaf_) {}
 
         // __noinline is workaround for ICC2016 compiler bug
         template<typename Allocator>
@@ -572,13 +572,13 @@ namespace embree
           /* calculate total surface area */ // FIXME: this sum is not deterministic
           const float A = (float) parallel_reduce(size_t(0),pinfo.size(),0.0, [&] (const range<size_t>& r) -> double {
 
-              double A = 0.0f;
+              double A_ = 0.0f;
               for (size_t i=r.begin(); i<r.end(); i++)
               {
                 PrimRef& prim = prims[i];
-                A += area(prim.bounds());
+                A_ += area(prim.bounds());
               }
-              return A;
+              return A_;
             },std::plus<double>());
 
 

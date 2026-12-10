@@ -42,11 +42,11 @@ namespace embree
     "instance_expensive",
   };
      
-  Geometry::Geometry (Device* device, GType gtype, unsigned int numPrimitives, unsigned int numTimeSteps) 
-    : device(device), userPtr(nullptr),
-      numPrimitives(numPrimitives), numTimeSteps(unsigned(numTimeSteps)), fnumTimeSegments(float(numTimeSteps-1)), time_range(0.0f,1.0f),
+  Geometry::Geometry (Device* device_, GType gtype_, unsigned int numPrimitives_, unsigned int numTimeSteps_) 
+    : device(device_), userPtr(nullptr),
+      numPrimitives(numPrimitives_), numTimeSteps(unsigned(numTimeSteps_)), fnumTimeSegments(float(numTimeSteps_-1)), time_range(0.0f,1.0f),
       mask(1),
-      gtype(gtype),
+      gtype(gtype_),
       gsubtype(GTY_SUBTYPE_DEFAULT),
       quality(RTC_BUILD_QUALITY_MEDIUM),
       state((unsigned)State::MODIFIED),
@@ -54,7 +54,7 @@ namespace embree
       argumentFilterEnabled(false),
       intersectionFilterN(nullptr), occlusionFilterN(nullptr), pointQueryFunc(nullptr)
   {
-    device->refInc();
+    device_->refInc();
   }
 
   Geometry::~Geometry()

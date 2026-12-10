@@ -22,10 +22,10 @@ namespace embree
     template<int M, typename UVMapper>
     struct PlueckerHitM
     {
-      __forceinline PlueckerHitM(const UVMapper& mapUV) : mapUV(mapUV) {}
+      __forceinline PlueckerHitM(const UVMapper& mapUV_) : mapUV(mapUV_) {}
       
-      __forceinline PlueckerHitM(const vbool<M>& valid, const vfloat<M>& U, const vfloat<M>& V, const vfloat<M>& UVW, const vfloat<M>& t, const Vec3vf<M>& Ng, const UVMapper& mapUV)
-        :  U(U), V(V), UVW(UVW), mapUV(mapUV), valid(valid), vt(t), vNg(Ng) {}
+      __forceinline PlueckerHitM(const vbool<M>& valid_, const vfloat<M>& U_, const vfloat<M>& V_, const vfloat<M>& UVW_, const vfloat<M>& t, const Vec3vf<M>& Ng, const UVMapper& mapUV_)
+        :  U(U_), V(V_), UVW(UVW_), mapUV(mapUV_), valid(valid_), vt(t), vNg(Ng) {}
       
       __forceinline void finalize() 
       {
@@ -210,10 +210,10 @@ namespace embree
     template<int K, typename UVMapper>
     struct PlueckerHitK
     {
-      __forceinline PlueckerHitK(const UVMapper& mapUV) : mapUV(mapUV) {}
+      __forceinline PlueckerHitK(const UVMapper& mapUV_) : mapUV(mapUV_) {}
       
-      __forceinline PlueckerHitK(const vfloat<K>& U, const vfloat<K>& V, const vfloat<K>& UVW, const vfloat<K>& t, const Vec3vf<K>& Ng, const UVMapper& mapUV)
-        :  U(U), V(V), UVW(UVW), t(t), Ng(Ng), mapUV(mapUV) {}
+      __forceinline PlueckerHitK(const vfloat<K>& U_, const vfloat<K>& V_, const vfloat<K>& UVW_, const vfloat<K>& t_, const Vec3vf<K>& Ng_, const UVMapper& mapUV_)
+        :  U(U_), V(V_), UVW(UVW_), t(t_), Ng(Ng_), mapUV(mapUV_) {}
       
       __forceinline std::tuple<vfloat<K>,vfloat<K>,vfloat<K>,Vec3vf<K>> operator() () const
       {

@@ -43,7 +43,7 @@ namespace embree
     __forceinline Vec3fa& operator =( const Vec3fa& other ) { m128 = other.m128; return *this; }
 
     __forceinline explicit Vec3fa( const float a ) : m128(_mm_set1_ps(a)) {}
-    __forceinline          Vec3fa( const float x, const float y, const float z) : m128(_mm_set_ps(0, z, y, x)) {}
+    __forceinline          Vec3fa( const float x_, const float y_, const float z_) : m128(_mm_set_ps(0, z_, y_, x_)) {}
 
     __forceinline explicit Vec3fa( const __m128i a ) : m128(_mm_cvtepi32_ps(a)) {}
 
@@ -437,7 +437,7 @@ namespace embree
     ////////////////////////////////////////////////////////////////////////////////
 
     __forceinline Vec3fx( ) {}
-    __forceinline Vec3fx( const __m128 a ) : m128(a) {}
+    __forceinline Vec3fx( const __m128 a_ ) : m128(a_) {}
 
     __forceinline explicit Vec3fx(const Vec3fa& v) : m128(v.m128) {}
     __forceinline operator Vec3fa () const { return Vec3fa(m128); }
@@ -448,8 +448,8 @@ namespace embree
     __forceinline Vec3fx            ( const Vec3fx& other ) { m128 = other.m128; }
     __forceinline Vec3fx& operator =( const Vec3fx& other ) { m128 = other.m128; return *this; }
 
-    __forceinline explicit Vec3fx( const float a ) : m128(_mm_set1_ps(a)) {}
-    __forceinline          Vec3fx( const float x, const float y, const float z) : m128(_mm_set_ps(0, z, y, x)) {}
+    __forceinline explicit Vec3fx( const float a_ ) : m128(_mm_set1_ps(a_)) {}
+    __forceinline          Vec3fx( const float x_, const float y_, const float z_) : m128(_mm_set_ps(0, z_, y_, x_)) {}
 
     __forceinline Vec3fx( const Vec3fa& other, const int      a1) { m128 = other.m128; a = a1; }
     __forceinline Vec3fx( const Vec3fa& other, const unsigned a1) { m128 = other.m128; u = a1; }
@@ -465,7 +465,7 @@ namespace embree
     }
     //__forceinline Vec3fx( const float x, const float y, const float z, const int      a) : x(x), y(y), z(z), a(a) {} // not working properly!
     //__forceinline Vec3fx( const float x, const float y, const float z, const unsigned a) : x(x), y(y), z(z), u(a) {} // not working properly!
-    __forceinline Vec3fx( const float x, const float y, const float z, const float w) : m128(_mm_set_ps(w, z, y, x)) {}
+    __forceinline Vec3fx( const float x_, const float y_, const float z_, const float w_) : m128(_mm_set_ps(w_, z_, y_, x_)) {}
     
     //__forceinline explicit Vec3fx( const __m128i a ) : m128(_mm_cvtepi32_ps(a)) {}
 

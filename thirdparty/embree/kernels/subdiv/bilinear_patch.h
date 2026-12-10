@@ -83,21 +83,21 @@ namespace embree
         return cross(eval_du(uu,vv),eval_dv(uu,vv));
       }
       
-      __forceinline void eval(const float u, const float v, 
+      __forceinline void eval(const float u, const float v_, 
                               Vertex* P, Vertex* dPdu, Vertex* dPdv, Vertex* ddPdudu, Vertex* ddPdvdv, Vertex* ddPdudv,
                               const float dscale = 1.0f) const
       {
         if (P) {
-          *P = eval(u,v); 
+          *P = eval(u,v_); 
         }
         if (dPdu) {
-          assert(dPdu); *dPdu = eval_du(u,v)*dscale; 
-          assert(dPdv); *dPdv = eval_dv(u,v)*dscale; 
+          assert(dPdu); *dPdu = eval_du(u,v_)*dscale; 
+          assert(dPdv); *dPdv = eval_dv(u,v_)*dscale; 
         }
         if (ddPdudu) {
-          assert(ddPdudu); *ddPdudu = eval_dudu(u,v)*sqr(dscale); 
-          assert(ddPdvdv); *ddPdvdv = eval_dvdv(u,v)*sqr(dscale); 
-          assert(ddPdudv); *ddPdudv = eval_dudv(u,v)*sqr(dscale); 
+          assert(ddPdudu); *ddPdudu = eval_dudu(u,v_)*sqr(dscale); 
+          assert(ddPdvdv); *ddPdvdv = eval_dvdv(u,v_)*sqr(dscale); 
+          assert(ddPdudv); *ddPdudv = eval_dudv(u,v_)*sqr(dscale); 
         }
       }
 

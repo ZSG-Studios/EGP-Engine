@@ -29,8 +29,8 @@ namespace embree
         template<typename CreateLeafFunc>
         struct BVHNBuilderT : public BVHNBuilderV
         {
-          BVHNBuilderT (CreateLeafFunc createLeafFunc)
-            : createLeafFunc(createLeafFunc) {}
+          BVHNBuilderT (CreateLeafFunc createLeafFunc_)
+            : createLeafFunc(createLeafFunc_) {}
 
           NodeRef createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) {
             return createLeafFunc(prims,set,alloc);
@@ -61,8 +61,8 @@ namespace embree
         template<typename CreateLeafFunc>
         struct BVHNBuilderT : public BVHNBuilderV
         {
-          BVHNBuilderT (CreateLeafFunc createLeafFunc)
-            : createLeafFunc(createLeafFunc) {}
+          BVHNBuilderT (CreateLeafFunc createLeafFunc_)
+            : createLeafFunc(createLeafFunc_) {}
 
           NodeRef createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) {
             return createLeafFunc(prims,set,alloc);
@@ -95,8 +95,8 @@ namespace embree
         template<typename CreateLeafFunc>
         struct BVHNBuilderT : public BVHNBuilderV
         {
-          BVHNBuilderT (CreateLeafFunc createLeafFunc)
-            : createLeafFunc(createLeafFunc) {}
+          BVHNBuilderT (CreateLeafFunc createLeafFunc_)
+            : createLeafFunc(createLeafFunc_) {}
 
           NodeRecordMB createLeaf (const PrimRef* prims, const range<size_t>& set, const Allocator& alloc) {
             return createLeafFunc(prims,set,alloc);

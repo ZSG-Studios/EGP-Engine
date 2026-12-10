@@ -304,8 +304,8 @@ namespace embree
         unsigned int primID;
         
         __forceinline SubGridID() {}
-        __forceinline SubGridID(const unsigned int x, const unsigned int y, const unsigned int primID) :
-        x(x), y(y), primID(primID) {}
+        __forceinline SubGridID(const unsigned int x_, const unsigned int y_, const unsigned int primID_) :
+        x(x_), y(y_), primID(primID_) {}
         
       };
       

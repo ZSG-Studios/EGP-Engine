@@ -11,8 +11,8 @@ namespace embree
   extern MutexSys g_printMutex;
   struct RTCErrorMessage
   {
-    RTCErrorMessage(RTCError error, std::string const& msg)
-      : error(error), msg(msg) {}
+    RTCErrorMessage(RTCError error_, std::string const& msg_)
+      : error(error_), msg(msg_) {}
 
     RTCError error;
     std::string msg;

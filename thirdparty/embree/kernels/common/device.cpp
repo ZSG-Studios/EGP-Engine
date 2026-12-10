@@ -368,13 +368,13 @@ namespace embree
 #endif
   }
 
-  void Device::initTaskingSystem(size_t numThreads) 
+  void Device::initTaskingSystem(size_t numThreads_) 
   {
     Lock<MutexSys> lock(g_mutex);
-    if (numThreads == 0) 
+    if (numThreads_ == 0) 
       g_num_threads_map[this] = std::numeric_limits<size_t>::max();
     else 
-      g_num_threads_map[this] = numThreads;
+      g_num_threads_map[this] = numThreads_;
 
     /* create task scheduler */
     size_t maxNumThreads = getMaxNumThreads();

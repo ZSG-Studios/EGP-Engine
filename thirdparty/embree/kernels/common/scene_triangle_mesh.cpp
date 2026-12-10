@@ -8,22 +8,22 @@ namespace embree
 {
 #if defined(EMBREE_LOWEST_ISA)
 
-  TriangleMesh::TriangleMesh (Device* device)
-    : Geometry(device,GTY_TRIANGLE_MESH,0,1)
+  TriangleMesh::TriangleMesh (Device* device_)
+    : Geometry(device_,GTY_TRIANGLE_MESH,0,1)
   {
     vertices.resize(numTimeSteps);
   }
 
-  void TriangleMesh::setMask (unsigned mask) 
+  void TriangleMesh::setMask (unsigned mask_) 
   {
-    this->mask = mask; 
+    this->mask = mask_; 
     Geometry::update();
   }
 
-  void TriangleMesh::setNumTimeSteps (unsigned int numTimeSteps)
+  void TriangleMesh::setNumTimeSteps (unsigned int numTimeSteps_)
   {
-    vertices.resize(numTimeSteps);
-    Geometry::setNumTimeSteps(numTimeSteps);
+    vertices.resize(numTimeSteps_);
+    Geometry::setNumTimeSteps(numTimeSteps_);
   }
 
   void TriangleMesh::setVertexAttributeCount (unsigned int N)

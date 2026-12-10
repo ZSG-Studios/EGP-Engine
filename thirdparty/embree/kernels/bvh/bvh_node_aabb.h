@@ -62,8 +62,8 @@ namespace embree
     
     struct Set3
     {
-      Set3 (FastAllocator* allocator, PrimRef* prims)
-      : allocator(allocator), prims(prims) {}
+      Set3 (FastAllocator* allocator_, PrimRef* prims_)
+      : allocator(allocator_), prims(prims_) {}
       
       template<typename BuildRecord>
       __forceinline NodeRef operator() (const BuildRecord& precord, [[maybe_unused]] const BuildRecord* crecords, NodeRef ref, NodeRef* children, const size_t num) const

@@ -53,7 +53,7 @@ namespace embree
     
     struct SetTimeRange
     {
-      __forceinline SetTimeRange(BBox1f tbounds) : tbounds(tbounds) {}
+      __forceinline SetTimeRange(BBox1f tbounds_) : tbounds(tbounds_) {}
       
       template<typename BuildRecord>
       __forceinline NodeRecordMB operator() ([[maybe_unused]] const BuildRecord& precord, [[maybe_unused]] const BuildRecord* crecords, NodeRef ref, NodeRecordMB* children, const size_t num) const

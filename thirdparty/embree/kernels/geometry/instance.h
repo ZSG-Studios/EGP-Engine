@@ -32,8 +32,8 @@ namespace embree
 
   public:
 
-    InstancePrimitive (const Instance* instance, unsigned int instID) 
-    : instance(instance) 
+    InstancePrimitive (const Instance* instance_, unsigned int instID) 
+    : instance(instance_) 
     , instID_(instID)
     {}
 
@@ -42,8 +42,8 @@ namespace embree
       assert(end-i == 1);
       const PrimRef& prim = prims[i]; i++;
       const unsigned int geomID = prim.geomID();
-      const Instance* instance = scene->get<Instance>(geomID);
-      new (this) InstancePrimitive(instance, geomID);
+      const Instance* instance_ = scene->get<Instance>(geomID);
+      new (this) InstancePrimitive(instance_, geomID);
     }
 
     __forceinline LBBox3fa fillMB(const PrimRef* prims, size_t& i, [[maybe_unused]] size_t end, Scene* scene, size_t itime)
@@ -51,9 +51,9 @@ namespace embree
       assert(end-i == 1);
       const PrimRef& prim = prims[i]; i++;
       const unsigned int geomID = prim.geomID();
-      const Instance* instance = scene->get<Instance>(geomID);
-      new (this) InstancePrimitive(instance,geomID);
-      return instance->linearBounds(0,itime);
+      const Instance* instance_ = scene->get<Instance>(geomID);
+      new (this) InstancePrimitive(instance_,geomID);
+      return instance_->linearBounds(0,itime);
     }
 
     __forceinline LBBox3fa fillMB(const PrimRefMB* prims, size_t& i, [[maybe_unused]] size_t end, Scene* scene, const BBox1f time_range)
@@ -61,14 +61,14 @@ namespace embree
       assert(end-i == 1);
       const PrimRefMB& prim = prims[i]; i++;
       const unsigned int geomID = prim.geomID();
-      const Instance* instance = scene->get<Instance>(geomID);
-      new (this) InstancePrimitive(instance,geomID);
-      return instance->linearBounds(0,time_range);
+      const Instance* instance_ = scene->get<Instance>(geomID);
+      new (this) InstancePrimitive(instance_,geomID);
+      return instance_->linearBounds(0,time_range);
     }
 
     /* Updates the primitive */
-    __forceinline BBox3fa update(Instance* instance) {
-      return instance->bounds(0);
+    __forceinline BBox3fa update(Instance* instance_) {
+      return instance_->bounds(0);
     }
 
   public:

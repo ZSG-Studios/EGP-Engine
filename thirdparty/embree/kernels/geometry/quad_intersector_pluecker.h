@@ -21,14 +21,14 @@ namespace embree
     {
       __forceinline QuadHitPlueckerM() {}
 
-      __forceinline QuadHitPlueckerM(const vbool<M>& valid,
-                                     const vfloat<M>& U,
-                                     const vfloat<M>& V,
-                                     const vfloat<M>& UVW,
+      __forceinline QuadHitPlueckerM(const vbool<M>& valid_,
+                                     const vfloat<M>& U_,
+                                     const vfloat<M>& V_,
+                                     const vfloat<M>& UVW_,
                                      const vfloat<M>& t,
                                      const Vec3vf<M>& Ng,
-                                     const vbool<M>& flags)
-        : U(U), V(V), UVW(UVW), tri_Ng(Ng), valid(valid), vt(t), flags(flags) {}
+                                     const vbool<M>& flags_)
+        : U(U_), V(V_), UVW(UVW_), tri_Ng(Ng), valid(valid_), vt(t), flags(flags_) {}
 
       __forceinline void finalize()
       {
@@ -80,13 +80,13 @@ namespace embree
     template<int K>
     struct QuadHitPlueckerK
     {
-      __forceinline QuadHitPlueckerK(const vfloat<K>& U,
-                                     const vfloat<K>& V,
-                                     const vfloat<K>& UVW,
-                                     const vfloat<K>& t,
+      __forceinline QuadHitPlueckerK(const vfloat<K>& U_,
+                                     const vfloat<K>& V_,
+                                     const vfloat<K>& UVW_,
+                                     const vfloat<K>& t_,
                                      const Vec3vf<K>& Ng,
-                                     const vbool<K>& flags)
-        : U(U), V(V), UVW(UVW), t(t), flags(flags), tri_Ng(Ng) {}
+                                     const vbool<K>& flags_)
+        : U(U_), V(V_), UVW(UVW_), t(t_), flags(flags_), tri_Ng(Ng) {}
 
       __forceinline std::tuple<vfloat<K>,vfloat<K>,vfloat<K>,Vec3vf<K>> operator() () const
       {

@@ -19,9 +19,9 @@ namespace embree
     {
       __forceinline RibbonHit() {}
 
-      __forceinline RibbonHit(const vbool<M>& valid, const vfloat<M>& U, const vfloat<M>& V, const vfloat<M>& T, const int i, const int N,
-                              const NativeCurve3ff& curve3D)
-        : U(U), V(V), T(T), i(i), N(N), curve3D(curve3D), valid(valid) {}
+      __forceinline RibbonHit(const vbool<M>& valid_, const vfloat<M>& U_, const vfloat<M>& V_, const vfloat<M>& T_, const int i_, const int N_,
+                              const NativeCurve3ff& curve3D_)
+        : U(U_), V(V_), T(T_), i(i_), N(N_), curve3D(curve3D_), valid(valid_) {}
       
       __forceinline void finalize() 
       {
@@ -30,9 +30,9 @@ namespace embree
         vt = T;
       }
       
-      __forceinline Vec2f uv (const size_t i) const { return Vec2f(vu[i],vv[i]); }
-      __forceinline float t  (const size_t i) const { return vt[i]; }
-      __forceinline Vec3fa Ng(const size_t i) const { return curve3D.eval_du(vu[i]); }
+      __forceinline Vec2f uv (const size_t i_) const { return Vec2f(vu[i_],vv[i_]); }
+      __forceinline float t  (const size_t i_) const { return vt[i_]; }
+      __forceinline Vec3fa Ng(const size_t i_) const { return curve3D.eval_du(vu[i_]); }
 
       __forceinline Vec2vf<M> uv() const { return Vec2vf<M>(vu,vv); }
       __forceinline vfloat<M> t () const { return vt; }

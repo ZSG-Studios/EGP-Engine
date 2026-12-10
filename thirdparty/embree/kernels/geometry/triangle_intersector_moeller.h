@@ -21,10 +21,10 @@ namespace embree
     template<int M, typename UVMapper>
     struct MoellerTrumboreHitM
     {
-      __forceinline MoellerTrumboreHitM(const UVMapper& mapUV) : mapUV(mapUV) {}
+      __forceinline MoellerTrumboreHitM(const UVMapper& mapUV_) : mapUV(mapUV_) {}
 
-      __forceinline MoellerTrumboreHitM(const vbool<M>& valid, const vfloat<M>& U, const vfloat<M>& V, const vfloat<M>& T, const vfloat<M>& absDen, const Vec3vf<M>& Ng, const UVMapper& mapUV)
-        : U(U), V(V), T(T), absDen(absDen), mapUV(mapUV), valid(valid), vNg(Ng) {}
+      __forceinline MoellerTrumboreHitM(const vbool<M>& valid_, const vfloat<M>& U_, const vfloat<M>& V_, const vfloat<M>& T_, const vfloat<M>& absDen_, const Vec3vf<M>& Ng, const UVMapper& mapUV_)
+        : U(U_), V(V_), T(T_), absDen(absDen_), mapUV(mapUV_), valid(valid_), vNg(Ng) {}
       
       __forceinline void finalize() 
       {
@@ -220,9 +220,9 @@ namespace embree
     template<int K, typename UVMapper>
     struct MoellerTrumboreHitK
     {
-      __forceinline MoellerTrumboreHitK(const UVMapper& mapUV) : mapUV(mapUV) {}
-      __forceinline MoellerTrumboreHitK(const vfloat<K>& U, const vfloat<K>& V, const vfloat<K>& T, const vfloat<K>& absDen, const Vec3vf<K>& Ng, const UVMapper& mapUV)
-        : U(U), V(V), T(T), absDen(absDen), Ng(Ng), mapUV(mapUV) {}
+      __forceinline MoellerTrumboreHitK(const UVMapper& mapUV_) : mapUV(mapUV_) {}
+      __forceinline MoellerTrumboreHitK(const vfloat<K>& U_, const vfloat<K>& V_, const vfloat<K>& T_, const vfloat<K>& absDen_, const Vec3vf<K>& Ng_, const UVMapper& mapUV_)
+        : U(U_), V(V_), T(T_), absDen(absDen_), Ng(Ng_), mapUV(mapUV_) {}
       
       __forceinline std::tuple<vfloat<K>,vfloat<K>,vfloat<K>,Vec3vf<K>> operator() () const
       {

@@ -73,16 +73,16 @@ namespace embree
 
   public:
      
-    __forceinline parallel_partition_task(T* array, 
-                                          const size_t N, 
-                                          const Vi& identity, 
-                                          const IsLeft& is_left, 
-                                          const Reduction_T& reduction_t, 
-                                          const Reduction_V& reduction_v,
+    __forceinline parallel_partition_task(T* array_, 
+                                          const size_t N_, 
+                                          const Vi& identity_, 
+                                          const IsLeft& is_left_, 
+                                          const Reduction_T& reduction_t_, 
+                                          const Reduction_V& reduction_v_,
                                           const size_t BLOCK_SIZE) 
 
-      : array(array), N(N), is_left(is_left), reduction_t(reduction_t), reduction_v(reduction_v), identity(identity),
-      numTasks(min((N+BLOCK_SIZE-1)/BLOCK_SIZE,min(TaskScheduler::threadCount(),MAX_TASKS))) {}
+      : array(array_), N(N_), is_left(is_left_), reduction_t(reduction_t_), reduction_v(reduction_v_), identity(identity_),
+      numTasks(min((N_+BLOCK_SIZE-1)/BLOCK_SIZE,min(TaskScheduler::threadCount(),MAX_TASKS))) {}
 
     __forceinline const range<ssize_t>* findStartRange(size_t& index, const range<ssize_t>* const r, [[maybe_unused]] const size_t numRanges)
     {

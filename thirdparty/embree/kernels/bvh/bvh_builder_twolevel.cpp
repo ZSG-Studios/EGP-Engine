@@ -19,8 +19,8 @@ namespace embree
   namespace isa
   {
     template<int N, typename Mesh, typename Primitive>
-    BVHNBuilderTwoLevel<N,Mesh,Primitive>::BVHNBuilderTwoLevel (BVH* bvh, Scene* scene, Geometry::GTypeMask gtype, bool useMortonBuilder, const size_t singleThreadThreshold)
-      : bvh(bvh), scene(scene), refs(scene->device,0), prims(scene->device,0), singleThreadThreshold(singleThreadThreshold), gtype(gtype), useMortonBuilder_(useMortonBuilder) {}
+    BVHNBuilderTwoLevel<N,Mesh,Primitive>::BVHNBuilderTwoLevel (BVH* bvh_, Scene* scene_, Geometry::GTypeMask gtype_, bool useMortonBuilder, const size_t singleThreadThreshold_)
+      : bvh(bvh_), scene(scene_), refs(scene_->device,0), prims(scene_->device,0), singleThreadThreshold(singleThreadThreshold_), gtype(gtype_), useMortonBuilder_(useMortonBuilder) {}
     
     template<int N, typename Mesh, typename Primitive>
     BVHNBuilderTwoLevel<N,Mesh,Primitive>::~BVHNBuilderTwoLevel () {
@@ -138,11 +138,11 @@ namespace embree
 
           const PrimInfo pinfo = parallel_reduce(size_t(0), refs.size(),  PrimInfo(empty), [&] (const range<size_t>& r) -> PrimInfo {
 
-              PrimInfo pinfo(empty);
+              PrimInfo pinfo_(empty);
               for (size_t i=r.begin(); i<r.end(); i++) {
-                pinfo.add_center2(refs[i]);
+                pinfo_.add_center2(refs[i]);
               }
-              return pinfo;
+              return pinfo_;
             }, [] (const PrimInfo& a, const PrimInfo& b) { return PrimInfo::merge(a,b); });
           
 #else
@@ -184,12 +184,12 @@ namespace embree
               typename BVH::AABBNode::Create2(),
               typename BVH::AABBNode::Set2(),
               
-              [&] (const BuildRef* refs, const range<size_t>& range, const FastAllocator::CachedAllocator&) -> NodeRef  {
+              [&] (const BuildRef* refs_, const range<size_t>& range, const FastAllocator::CachedAllocator&) -> NodeRef  {
                 assert(range.size() == 1);
-                return (NodeRef) refs[range.begin()].node;
+                return (NodeRef) refs_[range.begin()].node;
               },
-              [&] (BuildRef &bref, BuildRef *refs) -> size_t { 
-                return openBuildRef(bref,refs);
+              [&] (BuildRef &bref, BuildRef *refs_) -> size_t { 
+                return openBuildRef(bref,refs_);
               },              
               [&] (size_t) { bvh->scene->progressMonitor(0); },
               refs.data(),extSize,pinfo,settings);

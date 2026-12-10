@@ -92,8 +92,8 @@ namespace embree
   /*! safe mutex lock and unlock helper */
   template<typename Mutex> class Lock {
   public:
-    Lock (Mutex& mutex) : mutex(mutex), locked(true) { mutex.lock(); }
-    Lock (Mutex& mutex, bool locked) : mutex(mutex), locked(locked) {}
+    Lock (Mutex& mutex_) : mutex(mutex_), locked(true) { mutex_.lock(); }
+    Lock (Mutex& mutex_, bool locked_) : mutex(mutex_), locked(locked_) {}
     ~Lock() { if (locked) mutex.unlock(); }
     __forceinline void lock() { assert(!locked); locked = true; mutex.lock(); }
     __forceinline bool isLocked() const { return locked; }

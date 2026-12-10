@@ -11,10 +11,10 @@ namespace embree
   class LineCommentFilter : public Stream<int>
   {
   public:
-    LineCommentFilter (const FileName& fileName, const std::string& lineComment)
-      : cin(new FileStream(fileName)), lineComment(lineComment) {}
-    LineCommentFilter (Ref<Stream<int> > cin, const std::string& lineComment)
-      : cin(cin), lineComment(lineComment) {}
+    LineCommentFilter (const FileName& fileName, const std::string& lineComment_)
+      : cin(new FileStream(fileName)), lineComment(lineComment_) {}
+    LineCommentFilter (Ref<Stream<int> > cin_, const std::string& lineComment_)
+      : cin(cin_), lineComment(lineComment_) {}
 
     ParseLocation location() { return cin->loc(); }
 

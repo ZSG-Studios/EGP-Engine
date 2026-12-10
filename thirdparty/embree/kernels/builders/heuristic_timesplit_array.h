@@ -24,8 +24,8 @@ namespace embree
         static const size_t PARALLEL_FIND_BLOCK_SIZE = 1024;
         static const size_t PARALLEL_PARTITION_BLOCK_SIZE = 128;
 
-        HeuristicMBlurTemporalSplit (MemoryMonitorInterface* device, const RecalculatePrimRef& recalculatePrimRef)
-          : device(device), recalculatePrimRef(recalculatePrimRef) {}
+        HeuristicMBlurTemporalSplit (MemoryMonitorInterface* device_, const RecalculatePrimRef& recalculatePrimRef_)
+          : device(device_), recalculatePrimRef(recalculatePrimRef_) {}
 
         struct TemporalBinInfo
         {

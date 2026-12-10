@@ -18,8 +18,8 @@ namespace embree
   struct BVHNodeRecord
   {
     __forceinline BVHNodeRecord() {}
-    __forceinline BVHNodeRecord(NodeRef ref, const BBox3fa& bounds) : ref(ref), bounds((BBox3fx)bounds) {}
-    __forceinline BVHNodeRecord(NodeRef ref, const BBox3fx& bounds) : ref(ref), bounds(bounds) {}
+    __forceinline BVHNodeRecord(NodeRef ref_, const BBox3fa& bounds_) : ref(ref_), bounds((BBox3fx)bounds_) {}
+    __forceinline BVHNodeRecord(NodeRef ref_, const BBox3fx& bounds_) : ref(ref_), bounds(bounds_) {}
 
     NodeRef ref;
     BBox3fx bounds;
@@ -29,7 +29,7 @@ namespace embree
   struct BVHNodeRecordMB
   {
     __forceinline BVHNodeRecordMB() {}
-    __forceinline BVHNodeRecordMB(NodeRef ref, const LBBox3fa& lbounds) : ref(ref), lbounds(lbounds) {}
+    __forceinline BVHNodeRecordMB(NodeRef ref_, const LBBox3fa& lbounds_) : ref(ref_), lbounds(lbounds_) {}
 
     NodeRef ref;
     LBBox3fa lbounds;
@@ -39,7 +39,7 @@ namespace embree
   struct BVHNodeRecordMB4D
   {
     __forceinline BVHNodeRecordMB4D() {}
-    __forceinline BVHNodeRecordMB4D(NodeRef ref, const LBBox3fa& lbounds, const BBox1f& dt) : ref(ref), lbounds(lbounds), dt(dt) {}
+    __forceinline BVHNodeRecordMB4D(NodeRef ref_, const LBBox3fa& lbounds_, const BBox1f& dt_) : ref(ref_), lbounds(lbounds_), dt(dt_) {}
 
     NodeRef ref;
     LBBox3fa lbounds;
@@ -95,7 +95,7 @@ namespace embree
     __forceinline NodeRefPtr () {}
     
     /*! Construction from integer */
-    __forceinline NodeRefPtr (size_t ptr) : ptr(ptr) {}
+    __forceinline NodeRefPtr (size_t ptr_) : ptr(ptr_) {}
     
     /*! Cast to size_t */
     __forceinline operator size_t() const { return ptr; }

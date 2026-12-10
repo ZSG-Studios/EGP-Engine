@@ -119,18 +119,18 @@ namespace embree
 
       __forceinline SetMB() {}
 
-       __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims)
-         : PrimInfoMB(pinfo_i), prims(prims) {}
+       __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims_)
+         : PrimInfoMB(pinfo_i), prims(prims_) {}
 
-      __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims, range<size_t> object_range_in, BBox1f time_range_in)
-        : PrimInfoMB(pinfo_i), prims(prims)
+      __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims_, range<size_t> object_range_in, BBox1f time_range_in)
+        : PrimInfoMB(pinfo_i), prims(prims_)
       {
         object_range = object_range_in;
         time_range = intersect(time_range,time_range_in);
       }
       
-      __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims, BBox1f time_range_in)
-        : PrimInfoMB(pinfo_i), prims(prims)
+      __forceinline SetMB(const PrimInfoMB& pinfo_i, PrimRefVector prims_, BBox1f time_range_in)
+        : PrimInfoMB(pinfo_i), prims(prims_)
       {
         time_range = intersect(time_range,time_range_in);
       }

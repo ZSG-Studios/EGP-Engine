@@ -70,7 +70,7 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecordMB4D NodeRecordMB4D;
 
-      __forceinline CreateMSMBlurLeaf (BVH* bvh) : bvh(bvh) {}
+      __forceinline CreateMSMBlurLeaf (BVH* bvh_) : bvh(bvh_) {}
 
       __forceinline const NodeRecordMB4D operator() (const BVHBuilderMSMBlur::BuildRecord& current, const FastAllocator::CachedAllocator& alloc) const
       {
@@ -106,8 +106,8 @@ namespace embree
       const size_t maxLeafSize;
       const Geometry::GTypeMask gtype_;
 
-      BVHNBuilderMBlurSAH (BVH* bvh, Scene* scene, const size_t sahBlockSize, const float intCost, const size_t minLeafSize, const size_t maxLeafSize, const Geometry::GTypeMask gtype)
-        : bvh(bvh), scene(scene), sahBlockSize(sahBlockSize), intCost(intCost), minLeafSize(minLeafSize), maxLeafSize(min(maxLeafSize,Primitive::max_size()*BVH::maxLeafBlocks)), gtype_(gtype) {}
+      BVHNBuilderMBlurSAH (BVH* bvh_, Scene* scene_, const size_t sahBlockSize_, const float intCost_, const size_t minLeafSize_, const size_t maxLeafSize_, const Geometry::GTypeMask gtype)
+        : bvh(bvh_), scene(scene_), sahBlockSize(sahBlockSize_), intCost(intCost_), minLeafSize(minLeafSize_), maxLeafSize(min(maxLeafSize_,Primitive::max_size()*BVH::maxLeafBlocks)), gtype_(gtype) {}
 
       void build()
       {
@@ -226,8 +226,8 @@ namespace embree
       Scene* scene;
       const SubGridBuildData * const sgrids;
 
-      __forceinline GridRecalculatePrimRef (Scene* scene, const SubGridBuildData * const sgrids)
-        : scene(scene), sgrids(sgrids) {}
+      __forceinline GridRecalculatePrimRef (Scene* scene_, const SubGridBuildData * const sgrids_)
+        : scene(scene_), sgrids(sgrids_) {}
 
         __forceinline PrimRefMB operator() (const PrimRefMB& prim, const BBox1f time_range) const
         {
@@ -264,7 +264,7 @@ namespace embree
       typedef typename BVH::NodeRef NodeRef;
       typedef typename BVH::NodeRecordMB4D NodeRecordMB4D;
 
-      __forceinline CreateMSMBlurLeafGrid (Scene* scene, BVH* bvh, const SubGridBuildData * const sgrids) : scene(scene), bvh(bvh), sgrids(sgrids) {}
+      __forceinline CreateMSMBlurLeafGrid (Scene* scene_, BVH* bvh_, const SubGridBuildData * const sgrids_) : scene(scene_), bvh(bvh_), sgrids(sgrids_) {}
 
       __forceinline const NodeRecordMB4D operator() (const BVHBuilderMSMBlur::BuildRecord& current, const FastAllocator::CachedAllocator& alloc) const
       {
@@ -312,9 +312,9 @@ namespace embree
             x[pos] = sgrid_bd.sx;
             y[pos] = sgrid_bd.sy;
             primID[pos] = sgrid_bd.primID;
-            const size_t x = sgrid_bd.x();
-            const size_t y = sgrid_bd.y();
-            LBBox3fa newBounds = mesh->linearBounds(mesh->grid(sgrid_bd.primID),x,y,current.prims.time_range);
+            const size_t x_ = sgrid_bd.x();
+            const size_t y_ = sgrid_bd.y();
+            LBBox3fa newBounds = mesh->linearBounds(mesh->grid(sgrid_bd.primID),x_,y_,current.prims.time_range);
             allBounds.extend(newBounds);
             bounds0[pos] = newBounds.bounds0;
             bounds1[pos] = newBounds.bounds1;
@@ -427,30 +427,30 @@ namespace embree
       mvector<SubGridBuildData> sgrids;
 
 
-      BVHNBuilderMBlurSAHGrid (BVH* bvh, Scene* scene, const size_t sahBlockSize, const float intCost, const size_t minLeafSize, const size_t maxLeafSize)
-        : bvh(bvh), scene(scene), sahBlockSize(sahBlockSize), intCost(intCost), minLeafSize(minLeafSize), maxLeafSize(min(maxLeafSize,BVH::maxLeafBlocks)), sgrids(scene->device,0) {}
+      BVHNBuilderMBlurSAHGrid (BVH* bvh_, Scene* scene_, const size_t sahBlockSize_, const float intCost_, const size_t minLeafSize_, const size_t maxLeafSize_)
+        : bvh(bvh_), scene(scene_), sahBlockSize(sahBlockSize_), intCost(intCost_), minLeafSize(minLeafSize_), maxLeafSize(min(maxLeafSize_,BVH::maxLeafBlocks)), sgrids(scene_->device,0) {}
 
 
-      PrimInfo createPrimRefArrayMBlurGrid(Scene* scene, mvector<PrimRef>& prims, BuildProgressMonitor& progressMonitor, size_t itime)
+      PrimInfo createPrimRefArrayMBlurGrid(Scene* scene_, mvector<PrimRef>& prims, BuildProgressMonitor& progressMonitor, size_t itime)
       {
         /* first run to get #primitives */
         ParallelForForPrefixSumState<PrimInfo> pstate;
-        Scene::Iterator<GridMesh,true> iter(scene);
+        Scene::Iterator<GridMesh,true> iter(scene_);
 
         pstate.init(iter,size_t(1024));
 
         /* iterate over all meshes in the scene */
         PrimInfo pinfo = parallel_for_for_prefix_sum0( pstate, iter, PrimInfo(empty), [&](GridMesh* mesh, const range<size_t>& r, size_t k, size_t geomID) -> PrimInfo {
             
-            PrimInfo pinfo(empty);
+            PrimInfo pinfo_(empty);
             for (size_t j=r.begin(); j<r.end(); j++)
             {
               if (!mesh->valid(j,range<size_t>(0,1))) continue;
               BBox3fa bounds = empty;
               const PrimRef prim(bounds,unsigned(geomID),unsigned(j));
-              pinfo.add_center2(prim,mesh->getNumSubGrids(j));
+              pinfo_.add_center2(prim,mesh->getNumSubGrids(j));
             }
-            return pinfo;
+            return pinfo_;
           }, [](const PrimInfo& a, const PrimInfo& b) -> PrimInfo { return PrimInfo::merge(a,b); });
         
         size_t numPrimitives = pinfo.size();
@@ -465,7 +465,7 @@ namespace embree
             
             k = base.size();
             size_t p_index = k;
-            PrimInfo pinfo(empty);
+            PrimInfo pinfo_(empty);
             for (size_t j=r.begin(); j<r.end(); j++)
             {
               const GridMesh::Grid &g = mesh->grid(j);
@@ -477,37 +477,37 @@ namespace embree
                   BBox3fa bounds = empty;
                   if (!mesh->buildBounds(g,x,y,itime,bounds)) continue; // get bounds of subgrid
                   const PrimRef prim(bounds,unsigned(geomID),unsigned(p_index));
-                  pinfo.add_center2(prim);
+                  pinfo_.add_center2(prim);
                   sgrids[p_index] = SubGridBuildData(x | g.get3x3FlagsX(x), y | g.get3x3FlagsY(y), unsigned(j));
                                                       prims[p_index++] = prim;                
                 }
             }
-            return pinfo;
+            return pinfo_;
           }, [](const PrimInfo& a, const PrimInfo& b) -> PrimInfo { return PrimInfo::merge(a,b); });
         
         assert(pinfo.size() == numPrimitives);
         return pinfo;
       }
 
-      PrimInfoMB createPrimRefArrayMSMBlurGrid(Scene* scene, mvector<PrimRefMB>& prims, BuildProgressMonitor& progressMonitor, BBox1f t0t1 = BBox1f(0.0f,1.0f))
+      PrimInfoMB createPrimRefArrayMSMBlurGrid(Scene* scene_, mvector<PrimRefMB>& prims, BuildProgressMonitor& progressMonitor, BBox1f t0t1 = BBox1f(0.0f,1.0f))
       {
         /* first run to get #primitives */
         ParallelForForPrefixSumState<PrimInfoMB> pstate;
-        Scene::Iterator<GridMesh,true> iter(scene);
+        Scene::Iterator<GridMesh,true> iter(scene_);
 
         pstate.init(iter,size_t(1024));
         /* iterate over all meshes in the scene */
         PrimInfoMB pinfoMB = parallel_for_for_prefix_sum0( pstate, iter, PrimInfoMB(empty), [&](GridMesh* mesh, const range<size_t>& r, size_t k, size_t /*geomID*/) -> PrimInfoMB {
             
-            PrimInfoMB pinfoMB(empty);
+            PrimInfoMB pinfoMB_(empty);
             for (size_t j=r.begin(); j<r.end(); j++)
             {
               if (!mesh->valid(j, mesh->timeSegmentRange(t0t1))) continue;
               LBBox3fa bounds(empty);
               PrimInfoMB gridMB(0,mesh->getNumSubGrids(j));
-              pinfoMB.merge(gridMB);
+              pinfoMB_.merge(gridMB);
             }
-            return pinfoMB;
+            return pinfoMB_;
           }, [](const PrimInfoMB& a, const PrimInfoMB& b) -> PrimInfoMB { return PrimInfoMB::merge2(a,b); });
         
         size_t numPrimitives = pinfoMB.size();
@@ -521,7 +521,7 @@ namespace embree
             
             k = base.size();
             size_t p_index = k;
-            PrimInfoMB pinfoMB(empty);
+            PrimInfoMB pinfoMB_(empty);
             for (size_t j=r.begin(); j<r.end(); j++)
             {
               if (!mesh->valid(j, mesh->timeSegmentRange(t0t1))) continue;
@@ -531,12 +531,12 @@ namespace embree
                 for (unsigned int x=0; x<g.resX-1u; x+=2)
                 {
                   const PrimRefMB prim(mesh->linearBounds(g,x,y,t0t1),mesh->numTimeSegments(),mesh->time_range,mesh->numTimeSegments(),unsigned(geomID),unsigned(p_index));
-                  pinfoMB.add_primref(prim);
+                  pinfoMB_.add_primref(prim);
                   sgrids[p_index] = SubGridBuildData(x | g.get3x3FlagsX(x), y | g.get3x3FlagsY(y), unsigned(j));
                   prims[p_index++] = prim;                
                 }
             }
-            return pinfoMB;
+            return pinfoMB_;
           }, [](const PrimInfoMB& a, const PrimInfoMB& b) -> PrimInfoMB { return PrimInfoMB::merge2(a,b); });
         
         assert(pinfoMB.size() == numPrimitives);

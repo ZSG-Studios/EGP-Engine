@@ -43,10 +43,10 @@ namespace embree
                          const vuint<M>& v1,
                          const vuint<M>& v2,
                          const vuint<M>& v3,
-                         const vuint<M>& geomIDs,
-                         const vuint<M>& primIDs)
+                         const vuint<M>& geomIDs_,
+                         const vuint<M>& primIDs_)
 #if defined(EMBREE_COMPACT_POLYS)
-      : geomIDs(geomIDs), primIDs(primIDs) {}
+      : geomIDs(geomIDs_), primIDs(primIDs_) {}
 #else
      : v0_(v0),v1_(v1), v2_(v2), v3_(v3), geomIDs(geomIDs), primIDs(primIDs) {}
 #endif
@@ -232,12 +232,12 @@ namespace embree
     }
 
     template<int vid, int K, typename T>
-    __forceinline Vec3<T> getVertex(const vbool<K>& valid, const size_t index, const Scene *const scene, const vint<K>& itime, const T& ftime) const
+    __forceinline Vec3<T> getVertex(const vbool<K>& valid_, const size_t index, const Scene *const scene, const vint<K>& itime, const T& ftime) const
     {
       Vec3<T> p0, p1;
       const QuadMesh* mesh = scene->get<QuadMesh>(geomID(index));
 
-      for (size_t mask=movemask(valid), i=bsf(mask); mask; mask=btc(mask,i), i=bsf(mask))
+      for (size_t mask=movemask(valid_), i=bsf(mask); mask; mask=btc(mask,i), i=bsf(mask))
       {
 #if defined(EMBREE_COMPACT_POLYS)
         const QuadMesh::Quad& quad = mesh->quad(primID(index));
@@ -304,8 +304,8 @@ namespace embree
 
     __forceinline Quad loadQuad(const int i, const int itime, const Scene* const scene) const 
     {
-      const unsigned int geomID = geomIDs[i];
-      const QuadMesh* mesh = scene->get<QuadMesh>(geomID);
+      const unsigned int geomID_ = geomIDs[i];
+      const QuadMesh* mesh = scene->get<QuadMesh>(geomID_);
       const float* vertices = (const float*) mesh->vertexPtr(0,itime);
       const vfloat4 v0 = vfloat4::loadu(vertices + v0_[i]);
       const vfloat4 v1 = vfloat4::loadu(vertices + v1_[i]);
@@ -337,7 +337,7 @@ namespace embree
 #else
     __forceinline
 #endif
-    void gather(const vbool<K>& valid,
+    void gather(const vbool<K>& valid_,
       Vec3vf<K>& p0,
       Vec3vf<K>& p1,
       Vec3vf<K>& p2,
@@ -351,8 +351,8 @@ namespace embree
       vfloat<K> ftime;
       const vint<K> itime = mesh->timeSegment<K>(time, ftime);
 
-      const size_t first = bsf(movemask(valid));
-      if (likely(all(valid,itime[first] == itime)))
+      const size_t first = bsf(movemask(valid_));
+      if (likely(all(valid_,itime[first] == itime)))
       {
         p0 = getVertex<0>(index, scene, itime[first], ftime);
         p1 = getVertex<1>(index, scene, itime[first], ftime);
@@ -361,10 +361,10 @@ namespace embree
       }
       else
       {
-        p0 = getVertex<0,K>(valid, index, scene, itime, ftime);
-        p1 = getVertex<1,K>(valid, index, scene, itime, ftime);
-        p2 = getVertex<2,K>(valid, index, scene, itime, ftime);
-        p3 = getVertex<3,K>(valid, index, scene, itime, ftime);
+        p0 = getVertex<0,K>(valid_, index, scene, itime, ftime);
+        p1 = getVertex<1,K>(valid_, index, scene, itime, ftime);
+        p2 = getVertex<2,K>(valid_, index, scene, itime, ftime);
+        p3 = getVertex<3,K>(valid_, index, scene, itime, ftime);
       }
     }
 

@@ -26,11 +26,11 @@ namespace embree
         : size_active(0), size_alloced(0), items(nullptr) { internal_resize_init(sz); }
     
       template<typename M>
-      __forceinline explicit vector_t (M alloc, size_t sz) 
-      : alloc(alloc), size_active(0), size_alloced(0), items(nullptr) { internal_resize_init(sz); }
+      __forceinline explicit vector_t (M alloc_, size_t sz) 
+      : alloc(alloc_), size_active(0), size_alloced(0), items(nullptr) { internal_resize_init(sz); }
 
-      __forceinline vector_t (Device* alloc)
-        : vector_t(alloc,0) {}
+      __forceinline vector_t (Device* alloc_)
+        : vector_t(alloc_,0) {}
 
       __forceinline vector_t(void* data, size_t bytes)
         : size_active(0), size_alloced(bytes/sizeof(T)), items((T*)data) {}

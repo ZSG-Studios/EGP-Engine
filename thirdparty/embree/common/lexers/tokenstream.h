@@ -16,11 +16,11 @@ namespace embree
 
     enum Type { TY_EOF, TY_CHAR, TY_INT, TY_FLOAT, TY_IDENTIFIER, TY_STRING, TY_SYMBOL };
 
-    Token (        const ParseLocation& loc = ParseLocation()) : ty(TY_EOF  ),       loc(loc) {}
-    Token (char c, const ParseLocation& loc = ParseLocation()) : ty(TY_CHAR ), c(c), loc(loc) {}
-    Token (int i,  const ParseLocation& loc = ParseLocation()) : ty(TY_INT  ), i(i), loc(loc) {}
-    Token (float f,const ParseLocation& loc = ParseLocation()) : ty(TY_FLOAT), f(f), loc(loc) {}
-    Token (std::string str, Type ty, const ParseLocation& loc = ParseLocation()) : ty(ty),   str(str), loc(loc) {}
+    Token (        const ParseLocation& loc_ = ParseLocation()) : ty(TY_EOF  ),       loc(loc_) {}
+    Token (char c_, const ParseLocation& loc_ = ParseLocation()) : ty(TY_CHAR ), c(c_), loc(loc_) {}
+    Token (int i_,  const ParseLocation& loc_ = ParseLocation()) : ty(TY_INT  ), i(i_), loc(loc_) {}
+    Token (float f_,const ParseLocation& loc_ = ParseLocation()) : ty(TY_FLOAT), f(f_), loc(loc_) {}
+    Token (std::string str_, Type ty_, const ParseLocation& loc_ = ParseLocation()) : ty(ty_),   str(str_), loc(loc_) {}
 
     static Token Eof()                { return Token(); }
     static Token Sym(std::string str) { return Token(str,TY_SYMBOL); }

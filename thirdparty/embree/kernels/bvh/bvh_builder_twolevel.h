@@ -41,21 +41,21 @@ namespace embree
       public:
         __forceinline BuildRef () {}
 
-        __forceinline BuildRef (const BBox3fa& bounds, NodeRef node)
-          : PrimRef(bounds,(size_t)node), node(node)
+        __forceinline BuildRef (const BBox3fa& bounds, NodeRef node_)
+          : PrimRef(bounds,(size_t)node_), node(node_)
         {
-          if (node.isLeaf())
+          if (node_.isLeaf())
             bounds_area = 0.0f;
           else
             bounds_area = area(this->bounds());
         }
 
         /* used by the open/merge bvh builder */
-        __forceinline BuildRef (const BBox3fa& bounds, NodeRef node, const unsigned int geomID, const unsigned int numPrimitives)
-          : PrimRef(bounds,geomID,numPrimitives), node(node)
+        __forceinline BuildRef (const BBox3fa& bounds, NodeRef node_, const unsigned int geomID, const unsigned int numPrimitives)
+          : PrimRef(bounds,geomID,numPrimitives), node(node_)
         {
           /* important for relative buildref ordering */
-          if (node.isLeaf())
+          if (node_.isLeaf())
             bounds_area = 0.0f;
           else
             bounds_area = area(this->bounds());
@@ -81,10 +81,10 @@ namespace embree
       };
 
 
-      __forceinline size_t openBuildRef(BuildRef &bref, BuildRef *const refs) {
+      __forceinline size_t openBuildRef(BuildRef &bref, BuildRef *const refs_) {
         if (bref.node.isLeaf())
         {
-          refs[0] = bref;
+          refs_[0] = bref;
           return 1;
         }
         NodeRef ref = bref.node;
@@ -94,7 +94,7 @@ namespace embree
         size_t n = 0;
         for (size_t i=0; i<N; i++) {
           if (node->child(i) == BVH::emptyNode) continue;
-          refs[i] = BuildRef(node->bounds(i),node->child(i),geomID,numPrims);
+          refs_[i] = BuildRef(node->bounds(i),node->child(i),geomID,numPrims);
           n++;
         }
         assert(n > 1);
