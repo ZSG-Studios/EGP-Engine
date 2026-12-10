@@ -33,8 +33,6 @@
 #include "core/os/memory.h"
 #include "core/templates/span.h"
 
-GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Warray-bounds")
-
 /**
  * The size field of a FixedVector followed by the bytes that align its element storage. The padding is a
  * named member, so no padding is implied by the alignment of the storage.
@@ -238,5 +236,3 @@ static_assert(sizeof(FixedVector<uint64_t, 32>) == 8 + 32 * 8);
 static_assert(sizeof(FixedVector<uint32_t, 3>) == 16);
 static_assert(sizeof(FixedVector<uint16_t, 1>) == 8);
 static_assert(sizeof(FixedVector<uint8_t, 1>) == 8);
-
-GODOT_GCC_WARNING_POP

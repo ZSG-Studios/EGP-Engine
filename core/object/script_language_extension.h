@@ -788,8 +788,6 @@ public:
 
 	GDExtensionScriptInstanceDataPtr instance = nullptr;
 
-	GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Wignored-qualifiers") // There should not be warnings on explicit casts.
-
 	virtual bool set(const StringName &p_name, const Variant &p_value) override {
 		if (native_info->set_func) {
 			return native_info->set_func(instance, (GDExtensionConstStringNamePtr)&p_name, (GDExtensionConstVariantPtr)&p_value);
@@ -1043,6 +1041,4 @@ public:
 		}
 #endif // DISABLE_DEPRECATED
 	}
-
-	GODOT_GCC_WARNING_POP
 };
