@@ -96,12 +96,17 @@ public:
 	U reserved_size() const { return list.size(); }
 
 	// EGP: the free list, and a restore of the pool's layout, for code that saves and restores a pool exactly (the Jolt 2D
-	// physics rollback). The caller sets every element in use afterwards.
+	// physics rollback). The caller sets every element in use afterwards. restore_layout returns false, and changes
+	// nothing, when the free list is longer than p_reserved_size or holds an id that is out of range or appears twice.
 	const LocalVector<U, U> &get_freelist() const { return freelist; }
-	void restore_layout(U p_reserved_size, const LocalVector<U, U> &p_freelist) {
-		ERR_FAIL_COND(p_freelist.size() > p_reserved_size);
+	bool restore_layout(U p_reserved_size, const LocalVector<U, U> &p_freelist) {
+		ERR_FAIL_COND_V(p_freelist.size() > p_reserved_size, false);
+		LocalVector<bool, U> on_freelist;
+		on_freelist.resize_initialized(p_reserved_size);
 		for (const U &id : p_freelist) {
-			ERR_FAIL_UNSIGNED_INDEX(id, p_reserved_size);
+			ERR_FAIL_UNSIGNED_INDEX_V(id, p_reserved_size, false);
+			ERR_FAIL_COND_V_MSG(on_freelist[id], false, "The free list holds an id twice.");
+			on_freelist[id] = true;
 		}
 		if constexpr (force_trivial || std::is_trivially_constructible_v<T>) {
 			list.resize_uninitialized(p_reserved_size);
@@ -110,6 +115,7 @@ public:
 		}
 		freelist = p_freelist;
 		_used_size = p_reserved_size - p_freelist.size();
+		return true;
 	}
 
 	T *request(U &r_id) {
