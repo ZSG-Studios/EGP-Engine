@@ -431,10 +431,6 @@ void call_with_validated_object_instance_args_static_retc(T *p_base, R (*p_metho
 	call_with_validated_variant_args_static_retc_helper<T, R, P...>(p_base, p_method, p_args, r_ret, BuildIndexSequence<sizeof...(P)>{});
 }
 
-// GCC raises "parameter 'p_args' set but not used" when P = {},
-// it's not clever enough to treat other P values as making this branch valid.
-GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Wunused-but-set-parameter")
-
 template <typename Q>
 void call_get_argument_type_helper(int p_arg, int &r_index, Variant::Type &r_type) {
 	if (p_arg == r_index) {
@@ -444,14 +440,13 @@ void call_get_argument_type_helper(int p_arg, int &r_index, Variant::Type &r_typ
 }
 
 template <typename... P>
-Variant::Type call_get_argument_type(int p_arg) {
+Variant::Type call_get_argument_type([[maybe_unused]] int p_arg) {
 	Variant::Type type = Variant::NIL;
-	int index = 0;
-	// I think rocket science is simpler than modern C++.
-	using expand_type = int[];
-	expand_type a{ 0, (call_get_argument_type_helper<P>(p_arg, index, type), 0)... };
-	(void)a; // Suppress (valid, but unavoidable) -Wunused-variable warning.
-	(void)index; // Suppress GCC warning.
+	// Visit the parameter types in order; the one at p_arg sets the result.
+	if constexpr (sizeof...(P) > 0) {
+		int index = 0;
+		(call_get_argument_type_helper<P>(p_arg, index, type), ...);
+	}
 	return type;
 }
 
@@ -464,13 +459,12 @@ void call_get_argument_type_info_helper(int p_arg, int &r_index, PropertyInfo &r
 }
 
 template <typename... P>
-void call_get_argument_type_info(int p_arg, PropertyInfo &r_info) {
-	int index = 0;
-	// I think rocket science is simpler than modern C++.
-	using expand_type = int[];
-	expand_type a{ 0, (call_get_argument_type_info_helper<P>(p_arg, index, r_info), 0)... };
-	(void)a; // Suppress (valid, but unavoidable) -Wunused-variable warning.
-	(void)index; // Suppress GCC warning.
+void call_get_argument_type_info([[maybe_unused]] int p_arg, [[maybe_unused]] PropertyInfo &r_info) {
+	// Visit the parameter types in order; the one at p_arg sets the result.
+	if constexpr (sizeof...(P) > 0) {
+		int index = 0;
+		(call_get_argument_type_info_helper<P>(p_arg, index, r_info), ...);
+	}
 }
 
 #ifdef DEBUG_ENABLED
@@ -483,15 +477,14 @@ void call_get_argument_metadata_helper(int p_arg, int &r_index, GodotTypeInfo::M
 }
 
 template <typename... P>
-GodotTypeInfo::Metadata call_get_argument_metadata(int p_arg) {
+GodotTypeInfo::Metadata call_get_argument_metadata([[maybe_unused]] int p_arg) {
 	GodotTypeInfo::Metadata md = GodotTypeInfo::METADATA_NONE;
 
-	int index = 0;
-	// I think rocket science is simpler than modern C++.
-	using expand_type = int[];
-	expand_type a{ 0, (call_get_argument_metadata_helper<P>(p_arg, index, md), 0)... };
-	(void)a; // Suppress (valid, but unavoidable) -Wunused-variable warning.
-	(void)index;
+	// Visit the parameter types in order; the one at p_arg sets the result.
+	if constexpr (sizeof...(P) > 0) {
+		int index = 0;
+		(call_get_argument_metadata_helper<P>(p_arg, index, md), ...);
+	}
 	return md;
 }
 
@@ -500,7 +493,7 @@ GodotTypeInfo::Metadata call_get_argument_metadata(int p_arg) {
 //////////////////////
 
 template <typename T, typename R, typename... P, size_t... Is>
-void call_with_variant_args_ret_helper(T *p_instance, R (T::*p_method)(P...), const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_ret_helper(T *p_instance, R (T::*p_method)(P...), [[maybe_unused]] const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -511,7 +504,7 @@ void call_with_variant_args_ret_helper(T *p_instance, R (T::*p_method)(P...), co
 }
 
 template <typename R, typename... P, size_t... Is>
-void call_with_variant_args_static_ret(R (*p_method)(P...), const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_static_ret(R (*p_method)(P...), [[maybe_unused]] const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -522,7 +515,7 @@ void call_with_variant_args_static_ret(R (*p_method)(P...), const Variant **p_ar
 }
 
 template <typename... P, size_t... Is>
-void call_with_variant_args_static(void (*p_method)(P...), const Variant **p_args, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_static(void (*p_method)(P...), [[maybe_unused]] const Variant **p_args, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -551,7 +544,7 @@ void call_with_variant_args_ret(T *p_instance, R (T::*p_method)(P...), const Var
 }
 
 template <typename T, typename R, typename... P, size_t... Is>
-void call_with_variant_args_retc_helper(T *p_instance, R (T::*p_method)(P...) const, const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_retc_helper(T *p_instance, R (T::*p_method)(P...) const, [[maybe_unused]] const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -617,7 +610,7 @@ void call_with_variant_args_retc(T *p_instance, R (T::*p_method)(P...) const, co
 }
 
 template <typename T, typename R, typename... P, size_t... Is>
-void call_with_variant_args_retc_static_helper(T *p_instance, R (*p_method)(T *, P...), const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_retc_static_helper(T *p_instance, R (*p_method)(T *, P...), [[maybe_unused]] const Variant **p_args, Variant &r_ret, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -663,7 +656,7 @@ void call_with_variant_args_retc_static_helper_dv(T *p_instance, R (*p_method)(T
 }
 
 template <typename T, typename... P, size_t... Is>
-void call_with_variant_args_static_helper(T *p_instance, void (*p_method)(T *, P...), const Variant **p_args, Callable::CallError &r_error, IndexSequence<Is...>) {
+void call_with_variant_args_static_helper(T *p_instance, void (*p_method)(T *, P...), [[maybe_unused]] const Variant **p_args, Callable::CallError &r_error, IndexSequence<Is...>) {
 	r_error.error = Callable::CallError::CALL_OK;
 
 #ifdef DEBUG_ENABLED
@@ -774,4 +767,3 @@ void call_with_variant_args_static_dv(void (*p_method)(P...), const Variant **p_
 	call_with_variant_args_static(p_method, args, r_error, BuildIndexSequence<sizeof...(P)>{});
 }
 
-GODOT_GCC_WARNING_POP
