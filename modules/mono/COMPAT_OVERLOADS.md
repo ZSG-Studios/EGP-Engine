@@ -38,6 +38,22 @@ C# is not affected: its `Vector2I`, `Vector3I`, `Vector4I` and `Rect2I` are plai
 
 A property the engine registers with `PROPERTY_USAGE_INTERNAL` is generated with `[EditorBrowsable(EditorBrowsableState.Never)]` and has no class reference entry of its own. When its getter or setter is deprecated, or its type or a type argument of it (the `T` of `Array<T>`) is a deprecated class, EGP marks the property `[Obsolete]` with that member's deprecation message. Code that uses such a property gets warning CS0618, the same warning it gets for calling the deprecated getter or setter directly; Godot hid the warning inside the generated code instead.
 
+### C#: `CasecmpTo` and `NocasecmpTo` compare like the engine (upstream defect fixed)
+
+`StringExtensions.CasecmpTo` and `NocasecmpTo` mirror the engine's `String.casecmp_to` and `nocasecmp_to`, which compare by Unicode code point, `nocasecmp_to` after converting both strings to upper case with the engine's case table. Godot's C# versions compared with the current culture instead, so `"a".CasecmpTo("B")` was `-1` under an English culture although the engine gives `1`. EGP calls the engine's functions, so the C# results equal the engine's for every string, characters above U+FFFF and the engine's case mappings (such as `ı` and `ſ` to `I` and `S`) included, and are `-1`, `0` or `1`. A `null` argument now compares as an empty string, as the engine has no null String: `null` and `""` are equal, where Godot's C# put `null` first. Against a non-empty string `null` still sorts first. The obsolete `CompareTo(string, string, bool)` keeps Godot's culture-sensitive comparison, now spelled `CultureInfo.CurrentCulture.CompareInfo.Compare`.
+
+### C#: `Md5Buffer` and `Sha1Buffer` use the engine's HashingContext
+
+`StringExtensions.Md5Buffer` and `Sha1Buffer` (and `Md5Text` and `Sha1Text`, which encode them) hash the string's UTF-8 bytes with the engine's `HashingContext`, as `String.md5_buffer` and `sha1_buffer` do, instead of `System.Security.Cryptography`. The digests are unchanged. The methods now need the engine to be running, like the rest of GodotSharp.
+
+### C#: `Array<T>` and `Dictionary<TKey, TValue>` are `IDisposable`
+
+The typed collections now implement `IDisposable`. `Dispose()` disposes the untyped `Array` or `Dictionary` they wrap. A typed collection built from an untyped one, or converted to one, shares that instance, so disposing either disposes both. `Dictionary<TKey, TValue>` is not sealed and also gets `protected virtual Dispose(bool)`.
+
+### C#: interop parameters are camelCase
+
+The public methods of `Godot.NativeInterop` (`NativeFuncs`, `VariantUtils`, `Marshaling`) took the engine's `p_`/`r_` parameter names, such as `p_var` and `r_dest`. They are now camelCase (`variant`, `dest`), with `nativeArray`, `nativeCallable`, `nativeString`, `managedString` and `godotObject` where the plain name would clash with a local or a type name. Only calls that name these arguments (`p_var: x`) need changing.
+
 ### PinJoint2D's motor and angular limits follow Chipmunk
 
 Godot's 2D pin joint takes its motor and angular limits from Chipmunk's simple motor and rotary limit joints, and upstream `GodotPinJoint2D` (`modules/godot_physics_2d/godot_joints_2d.cpp` at 1cf49f46f, `pre_solve` and `solve`) solves them with four bugs, which EGP's Jolt Physics 2D server does not copy:
@@ -82,6 +98,19 @@ In Godot's shading language an `int` or `uint` literal above 4294967295 was conv
 ### Movie Maker: a WAV file longer than 32-bit sizes allow is reported
 
 The PNG-and-WAV movie writer stores the audio size in 32-bit WAV header fields. In Godot, recording more than about 4 GB of audio wrapped those sizes, giving a header that describes only the remainder. EGP prints an error instead and leaves the sizes written at the start, those of an empty file, so a player does not read a wrong length. Code: `MovieWriterPNGWAV::write_end` (servers/movie_writer/movie_writer_pngwav.cpp).
+
+## C# names kept from Godot
+
+These .NET naming rules are not applied to the names below, because renaming them would break every Godot C# project. Everywhere else in the glue the rules are on. The generated Godot API (`**/Generated/**.cs`) is exempted in `glue/GodotSharp/.editorconfig`. Hand-written types are exempted by a `[SuppressMessage]` on the type itself, which also covers its members and nested types.
+
+- **CA1069 (enums should not have duplicate values):** generated Godot enums. The engine gives some values two names, an alias kept for compatibility or a combination of flags.
+- **CA1707 (identifiers should not contain underscores):** generated Godot API, such as the `_Ready` and `_Process` virtuals. Also the interop types named after the engine's C structs (`godot_bool`, `godot_variant`, `godot_string` and the other `godot_*` types in `InteropStructs.cs`) and the `godotsharp_*` functions of `NativeFuncs`, which generated code calls.
+- **CA1708 (identifiers should differ by more than case):** generated Godot API, where two engine names differ only by case once converted to PascalCase.
+- **CA1710 (identifiers should have correct suffix):** `Godot.Collections.Array` and `Array<T>`, Godot's name for its array type.
+- **CA1711 (identifiers should not have incorrect suffix):** generated Godot API, such as flag enums named `…Flags` and signal delegates named `…EventHandler`.
+- **CA1716 (identifiers should not match keywords):** generated Godot API whose names are keywords in other .NET languages.
+- **CA1720 (identifiers should not contain type names):** generated Godot API, such as `Variant.Type.Int`, `Float`, `String` and `Object`. Also the `godot_variant` members of the same names, which mirror the engine's Variant union.
+- **IDE1006 (naming rule violation):** the same generated and interop names, under the glue's own naming style. IDE1006 runs in the IDE only; the build does not enforce code style.
 
 ## Not offered: return type differs
 
