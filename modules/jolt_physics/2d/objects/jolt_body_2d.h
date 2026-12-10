@@ -247,8 +247,9 @@ public:
 	const LocalVector<RID> &get_collision_exceptions() const { return exceptions; }
 
 	// Areas overlapping this body, kept by the area code (WP4) for gravity and damping overrides.
-	void add_area(JoltArea2D *p_area);
-	void remove_area(JoltArea2D *p_area);
+	// p_wake false leaves the sleep state alone, for a rollback restore that has already restored it.
+	void add_area(JoltArea2D *p_area, bool p_wake = true);
+	void remove_area(JoltArea2D *p_area, bool p_wake = true);
 	void update_area(JoltArea2D *p_area, bool p_priority_changed = false);
 
 	void add_joint(JoltJoint2D *p_joint);

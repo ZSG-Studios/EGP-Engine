@@ -921,7 +921,7 @@ void JoltBody2D::_insert_area_by_priority(JoltArea2D *p_area, uint32_t p_ref_cou
 	area_ref_counts.insert(i, p_ref_count);
 }
 
-void JoltBody2D::add_area(JoltArea2D *p_area) {
+void JoltBody2D::add_area(JoltArea2D *p_area, bool p_wake) {
 	// Counted per call, as GodotBody2D::add_area: the area is listed once and dropped when its last overlap ends.
 	const int64_t index = areas.find(p_area);
 	if (index >= 0) {
@@ -931,12 +931,12 @@ void JoltBody2D::add_area(JoltArea2D *p_area) {
 
 	_insert_area_by_priority(p_area, 1);
 
-	if (jolt_area_has_override(*p_area)) {
+	if (p_wake && jolt_area_has_override(*p_area)) {
 		wake_up();
 	}
 }
 
-void JoltBody2D::remove_area(JoltArea2D *p_area) {
+void JoltBody2D::remove_area(JoltArea2D *p_area, bool p_wake) {
 	const int64_t index = areas.find(p_area);
 	if (index < 0) {
 		return;
@@ -950,7 +950,7 @@ void JoltBody2D::remove_area(JoltArea2D *p_area) {
 	areas.remove_at(area_index);
 	area_ref_counts.remove_at(area_index);
 
-	if (jolt_area_has_override(*p_area)) {
+	if (p_wake && jolt_area_has_override(*p_area)) {
 		wake_up();
 	}
 }
