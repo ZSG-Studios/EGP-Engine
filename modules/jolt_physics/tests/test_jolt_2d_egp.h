@@ -180,6 +180,40 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP1b A restore brings back the server's o
 	scope.server->free_rid(area);
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-EGP1c A restore across a scale change puts the body back where the snapshot had it") {
+	// Jolt restores the centre of mass, computed with the snapshot's shape; the body's shape is rebuilt for the
+	// restored scale afterwards, so an off-centre shape shows whether the origin moved with it.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = jolt_server();
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3), Vector2(100, 50)), scope.rectangle(Vector2(10, 5)));
+	scope.server->body_set_shape_transform(body, 0, Transform2D(real_t(0.0), Vector2(25, 0)));
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(30, 10));
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(0.5));
+	scope.step(5);
+
+	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	const Transform2D at_snapshot = scope.get_transform(body);
+
+	const Transform2D scaled(at_snapshot.get_rotation(), Size2(2, 2), real_t(0.0), at_snapshot.get_origin());
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, scaled);
+	scope.step(5);
+
+	REQUIRE(jolt->space_restore(scope.space, snapshot));
+
+	const Transform2D restored = scope.get_transform(body);
+	CHECK_MESSAGE(is_near(restored.get_origin(), at_snapshot.get_origin(), real_t(0.01)), vformat("origin %s, snapshot %s", restored.get_origin(), at_snapshot.get_origin()));
+	CHECK(is_near(restored.get_rotation(), at_snapshot.get_rotation(), real_t(0.0001)));
+	CHECK(is_near(restored.get_scale(), at_snapshot.get_scale(), real_t(0.0001)));
+
+	// Restoring again and stepping gives the same pose: the rebuild after a restore is deterministic.
+	scope.step(1);
+	const Transform2D after_restore = scope.get_transform(body);
+	CHECK(jolt->space_restore(scope.space, snapshot));
+	scope.step(1);
+	CHECK(is_near(scope.get_transform(body).get_origin(), after_restore.get_origin(), real_t(0.01)));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another topology and leaves the space as it is") {
 	ServerScope scope;
 	JoltPhysicsServer2D *jolt = jolt_server();
