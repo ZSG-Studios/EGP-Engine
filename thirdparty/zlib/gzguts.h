@@ -21,12 +21,9 @@
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
 #  endif
-#  ifndef _CRT_SECURE_NO_WARNINGS
-#    define _CRT_SECURE_NO_WARNINGS
-#  endif
-#  ifndef _CRT_NONSTDC_NO_DEPRECATE
-#    define _CRT_NONSTDC_NO_DEPRECATE
-#  endif
+/* EGP: _CRT_SECURE_NO_WARNINGS and _CRT_NONSTDC_NO_DEPRECATE are not defined. The CRT calls they
+   covered (open, read, write, close, strerror, vsnprintf) are in the gz*.c files, which EGP does
+   not vendor; zutil.c, the one EGP source that includes this header, calls none of them. */
 #endif
 
 #include <stdio.h>
