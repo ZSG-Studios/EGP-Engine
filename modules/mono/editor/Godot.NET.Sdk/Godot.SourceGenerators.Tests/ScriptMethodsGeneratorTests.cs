@@ -15,6 +15,16 @@ public class ScriptMethodsGeneratorTests
     }
 
     [Fact]
+    public async Task ObjectMemberNames()
+    {
+        // The cached name 'Equals' hides object.Equals in the generated MethodName class, so it takes 'new'.
+        await CSharpSourceGeneratorVerifier<ScriptMethodsGenerator>.Verify(
+            "ObjectMemberNames.cs",
+            "ObjectMemberNames_ScriptMethods.generated.cs"
+        );
+    }
+
+    [Fact]
     public async Task ScriptBoilerplate()
     {
         await CSharpSourceGeneratorVerifier<ScriptMethodsGenerator>.Verify(

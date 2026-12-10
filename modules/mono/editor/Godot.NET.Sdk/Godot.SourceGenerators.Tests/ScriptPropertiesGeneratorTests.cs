@@ -78,6 +78,17 @@ public class ScriptPropertiesGeneratorTests
     }
 
     [Fact]
+    public async Task GenericBase()
+    {
+        // IntBox derives from GenericBox<int>, but the generator runs on GenericBox<T>, which registers no
+        // properties and so declares no GetGodotPropertyList that IntBox's would hide.
+        await CSharpSourceGeneratorVerifier<ScriptPropertiesGenerator>.Verify(
+            new string[] { "GenericBase.cs" },
+            new string[] { "GenericBox(Of T)_ScriptProperties.generated.cs", "IntBox_ScriptProperties.generated.cs" }
+        );
+    }
+
+    [Fact]
     public async Task ExportedButtons()
     {
         await CSharpSourceGeneratorVerifier<ScriptPropertiesGenerator>.Verify(

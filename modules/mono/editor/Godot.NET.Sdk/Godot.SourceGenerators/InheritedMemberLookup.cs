@@ -52,7 +52,7 @@ namespace Godot.SourceGenerators
                     return true;
 
                 if (inSource && IsGeneratedScriptClass(baseType) &&
-                    GetPredicted(baseType).TopLevel.Contains(memberName))
+                    GetPredicted(baseType.OriginalDefinition).TopLevel.Contains(memberName))
                     return true;
             }
 
@@ -73,12 +73,15 @@ namespace Godot.SourceGenerators
                 }
 
                 if (inSource && IsGeneratedScriptClass(baseType) &&
-                    GetPredicted(baseType).Nested.TryGetValue(nestedTypeName, out var names) &&
+                    GetPredicted(baseType.OriginalDefinition).Nested.TryGetValue(nestedTypeName, out var names) &&
                     names.Contains(memberName))
                     return true;
             }
 
-            return false;
+            // Every nested name class derives in the end from System.Object, whose members (ToString,
+            // GetHashCode, ...) a cached name of the same spelling hides as well.
+            return _context.Compilation.GetSpecialType(SpecialType.System_Object)
+                .GetMembers(memberName).Any(m => IsAccessibleFromDerived(m, inSource: false));
         }
 
         private static bool IsInSource(INamedTypeSymbol type)
@@ -109,6 +112,8 @@ namespace Godot.SourceGenerators
                 .Any(cds => cds.IsPartial() && (!cds.IsNested() || cds.AreAllOuterTypesPartial(out _)));
         }
 
+        // Takes the generic definition (Box<T>), which is what the generators run on. A constructed base such as
+        // Box<int> would register members of type T that the definition does not, because T is not a Variant type.
         private GeneratedMembers GetPredicted(INamedTypeSymbol type)
         {
             if (_predicted.TryGetValue(type, out var predicted))
