@@ -78,6 +78,12 @@
 
 using CameraOverride = EditorDebuggerNode::CameraOverride;
 
+// Line number from a profiler signature sent by the running project; 0 (unknown) when it is out of range.
+static int _profiler_line_number(const String &p_text) {
+	const int64_t line = p_text.to_int();
+	return (line < 0 || line > INT32_MAX) ? 0 : static_cast<int>(line);
+}
+
 void ScriptEditorDebugger::_put_msg(const String &p_message, const Array &p_data, uint64_t p_thread_id) {
 	ERR_FAIL_COND(p_thread_id == Thread::UNASSIGNED_ID);
 	if (is_session_active()) {
@@ -887,11 +893,11 @@ void ScriptEditorDebugger::_msg_servers_profile_common(const Array &p_data, cons
 			if (strings.size() == 3) {
 				item.name = strings[2];
 				item.script = strings[0];
-				item.line = static_cast<int>(strings[1].to_int());
+				item.line = _profiler_line_number(strings[1]);
 			} else if (strings.size() == 4) { //Built-in scripts have an :: in their name
 				item.name = strings[3];
 				item.script = strings[0] + "::" + strings[1];
-				item.line = static_cast<int>(strings[2].to_int());
+				item.line = _profiler_line_number(strings[2]);
 			}
 
 		} else {
@@ -2043,7 +2049,9 @@ void ScriptEditorDebugger::_item_menu_id_pressed(int p_option) {
 			const Vector<String> file_line_number = ci->get_text(1).get_slicec('@', 0).strip_edges().split(":");
 			ERR_FAIL_COND_MSG(file_line_number.size() < 2, "Incorrect C++ source stack trace file:line format (please report).");
 			const String &file = file_line_number[0];
-			const int line_number = static_cast<int>(file_line_number[1].to_int());
+			const int64_t line_value = file_line_number[1].to_int();
+			ERR_FAIL_COND_MSG(line_value < 0 || line_value > INT32_MAX, "Incorrect C++ source stack trace line number (please report).");
+			const int line_number = static_cast<int>(line_value);
 
 			// Construct a GitHub repository URL and open it in the user's default web browser.
 			// If the commit hash is available, use it for greater accuracy. Otherwise fall back to tagged release.

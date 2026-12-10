@@ -210,9 +210,9 @@ void EditorLog::_meta_clicked(const String &p_meta) {
 	}
 	const PackedStringArray parts = p_meta.rsplit(":", true, 1);
 	String path = parts[0];
-	const int64_t line_number = parts[1].to_int() - 1;
-	ERR_FAIL_COND(line_number < INT32_MIN || line_number > INT32_MAX);
-	const int line = static_cast<int>(line_number);
+	const int64_t line_value = parts[1].to_int();
+	ERR_FAIL_COND(line_value <= INT32_MIN || line_value > INT32_MAX);
+	const int line = static_cast<int>(line_value - 1);
 
 	if (path.begins_with("res://")) {
 		if (ResourceLoader::exists(path)) {

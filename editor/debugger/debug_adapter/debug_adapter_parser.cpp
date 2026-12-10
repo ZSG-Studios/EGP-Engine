@@ -148,7 +148,9 @@ Dictionary DebugAdapterParser::req_initialize(const Dictionary &p_params) const 
 		ScriptEditor::get_singleton()->get_breakpoints(&breakpoints);
 		for (const String &breakpoint : breakpoints) {
 			String path = breakpoint.left(breakpoint.find_char(':', 6)); // Skip initial part of path, aka "res://"
-			int line = static_cast<int>(breakpoint.substr(path.size()).to_int());
+			const int64_t line_value = breakpoint.substr(path.size()).to_int();
+			ERR_CONTINUE(line_value < 0 || line_value > INT32_MAX);
+			const int line = static_cast<int>(line_value);
 
 			DebugAdapterProtocol::get_singleton()->on_debug_breakpoint_toggled(path, line, true);
 		}
