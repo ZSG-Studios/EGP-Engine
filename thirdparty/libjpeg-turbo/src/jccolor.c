@@ -537,7 +537,7 @@ null_convert(j_compress_ptr cinfo, _JSAMPARRAY input_buf,
  */
 
 METHODDEF(void)
-null_method(j_compress_ptr)
+null_method([[maybe_unused]] j_compress_ptr cinfo)
 {
   /* no work needed */
 }

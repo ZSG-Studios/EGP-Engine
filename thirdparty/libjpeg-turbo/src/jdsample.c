@@ -60,7 +60,7 @@ start_pass_upsample(j_decompress_ptr cinfo)
 
 METHODDEF(void)
 sep_upsample(j_decompress_ptr cinfo, _JSAMPIMAGE input_buf,
-             JDIMENSION *in_row_group_ctr, JDIMENSION,
+             JDIMENSION *in_row_group_ctr, [[maybe_unused]] JDIMENSION in_row_groups_avail,
              _JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
              JDIMENSION out_rows_avail)
 {
@@ -126,7 +126,7 @@ sep_upsample(j_decompress_ptr cinfo, _JSAMPIMAGE input_buf,
  */
 
 METHODDEF(void)
-fullsize_upsample(j_decompress_ptr, jpeg_component_info *,
+fullsize_upsample([[maybe_unused]] j_decompress_ptr cinfo, [[maybe_unused]] jpeg_component_info *compptr,
                   _JSAMPARRAY input_data, _JSAMPARRAY *output_data_ptr)
 {
   *output_data_ptr = input_data;
@@ -139,8 +139,8 @@ fullsize_upsample(j_decompress_ptr, jpeg_component_info *,
  */
 
 METHODDEF(void)
-noop_upsample(j_decompress_ptr, jpeg_component_info *,
-              _JSAMPARRAY, _JSAMPARRAY *output_data_ptr)
+noop_upsample([[maybe_unused]] j_decompress_ptr cinfo, [[maybe_unused]] jpeg_component_info *compptr,
+              [[maybe_unused]] _JSAMPARRAY input_data, _JSAMPARRAY *output_data_ptr)
 {
   *output_data_ptr = NULL;      /* safety check */
 }
@@ -202,7 +202,7 @@ int_upsample(j_decompress_ptr cinfo, jpeg_component_info *compptr,
  */
 
 METHODDEF(void)
-h2v1_upsample(j_decompress_ptr cinfo, jpeg_component_info *,
+h2v1_upsample(j_decompress_ptr cinfo, [[maybe_unused]] jpeg_component_info *compptr,
               _JSAMPARRAY input_data, _JSAMPARRAY *output_data_ptr)
 {
   _JSAMPARRAY output_data = *output_data_ptr;
@@ -230,7 +230,7 @@ h2v1_upsample(j_decompress_ptr cinfo, jpeg_component_info *,
  */
 
 METHODDEF(void)
-h2v2_upsample(j_decompress_ptr cinfo, jpeg_component_info *,
+h2v2_upsample(j_decompress_ptr cinfo, [[maybe_unused]] jpeg_component_info *compptr,
               _JSAMPARRAY input_data, _JSAMPARRAY *output_data_ptr)
 {
   _JSAMPARRAY output_data = *output_data_ptr;

@@ -29,13 +29,13 @@
  */
 
 GLOBAL(void *)
-jpeg_get_small(j_common_ptr, size_t sizeofobject)
+jpeg_get_small([[maybe_unused]] j_common_ptr cinfo, size_t sizeofobject)
 {
   return (void *)MALLOC(sizeofobject);
 }
 
 GLOBAL(void)
-jpeg_free_small(j_common_ptr, void *object, size_t)
+jpeg_free_small([[maybe_unused]] j_common_ptr cinfo, void *object, [[maybe_unused]] size_t sizeofobject)
 {
   free(object);
 }
@@ -46,13 +46,13 @@ jpeg_free_small(j_common_ptr, void *object, size_t)
  */
 
 GLOBAL(void *)
-jpeg_get_large(j_common_ptr, size_t sizeofobject)
+jpeg_get_large([[maybe_unused]] j_common_ptr cinfo, size_t sizeofobject)
 {
   return (void *)MALLOC(sizeofobject);
 }
 
 GLOBAL(void)
-jpeg_free_large(j_common_ptr, void *object, size_t)
+jpeg_free_large([[maybe_unused]] j_common_ptr cinfo, void *object, [[maybe_unused]] size_t sizeofobject)
 {
   free(object);
 }
@@ -63,7 +63,7 @@ jpeg_free_large(j_common_ptr, void *object, size_t)
  */
 
 GLOBAL(size_t)
-jpeg_mem_available(j_common_ptr cinfo, size_t,
+jpeg_mem_available(j_common_ptr cinfo, [[maybe_unused]] size_t min_bytes_needed,
                    size_t max_bytes_needed, size_t already_allocated)
 {
   if (cinfo->mem->max_memory_to_use) {
@@ -85,8 +85,8 @@ jpeg_mem_available(j_common_ptr cinfo, size_t,
  */
 
 GLOBAL(void)
-jpeg_open_backing_store(j_common_ptr cinfo, backing_store_ptr,
-                        long)
+jpeg_open_backing_store(j_common_ptr cinfo, [[maybe_unused]] backing_store_ptr info,
+                        [[maybe_unused]] long total_bytes_needed)
 {
   ERREXIT(cinfo, JERR_NO_BACKING_STORE);
 }
@@ -98,13 +98,13 @@ jpeg_open_backing_store(j_common_ptr cinfo, backing_store_ptr,
  */
 
 GLOBAL(long)
-jpeg_mem_init(j_common_ptr)
+jpeg_mem_init([[maybe_unused]] j_common_ptr cinfo)
 {
   return 0;                     /* just set max_memory_to_use to 0 */
 }
 
 GLOBAL(void)
-jpeg_mem_term(j_common_ptr)
+jpeg_mem_term([[maybe_unused]] j_common_ptr cinfo)
 {
   /* no work */
 }

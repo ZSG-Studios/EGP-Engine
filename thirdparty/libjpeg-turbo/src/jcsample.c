@@ -84,7 +84,7 @@ typedef my_downsampler *my_downsample_ptr;
  */
 
 METHODDEF(void)
-start_pass_downsample(j_compress_ptr)
+start_pass_downsample([[maybe_unused]] j_compress_ptr cinfo)
 {
   /* no work for now */
 }

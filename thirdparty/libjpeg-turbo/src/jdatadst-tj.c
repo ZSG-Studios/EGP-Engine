@@ -53,7 +53,7 @@ typedef my_mem_destination_mgr *my_mem_dest_ptr;
  */
 
 METHODDEF(void)
-init_mem_destination(j_compress_ptr)
+init_mem_destination([[maybe_unused]] j_compress_ptr cinfo)
 {
   /* no work necessary here */
 }

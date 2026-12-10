@@ -57,7 +57,7 @@ init_source(j_decompress_ptr cinfo)
 }
 
 METHODDEF(void)
-init_mem_source(j_decompress_ptr)
+init_mem_source([[maybe_unused]] j_decompress_ptr cinfo)
 {
   /* no work necessary here */
 }
@@ -197,7 +197,7 @@ skip_input_data(j_decompress_ptr cinfo, long num_bytes)
  */
 
 METHODDEF(void)
-term_source(j_decompress_ptr)
+term_source([[maybe_unused]] j_decompress_ptr cinfo)
 {
   /* no work necessary here */
 }

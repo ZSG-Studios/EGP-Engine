@@ -2461,7 +2461,7 @@ DLLEXPORT int tjDecompressToYUV(tjhandle handle, unsigned char *jpegBuf,
 }
 
 
-static void setDecodeDefaults(tjinstance *this, int)
+static void setDecodeDefaults(tjinstance *this, [[maybe_unused]] int pixelFormat)
 {
   int i;
 
@@ -2502,12 +2502,12 @@ static void setDecodeDefaults(tjinstance *this, int)
 }
 
 
-static int my_read_markers(j_decompress_ptr)
+static int my_read_markers([[maybe_unused]] j_decompress_ptr dinfo)
 {
   return JPEG_REACHED_SOS;
 }
 
-static void my_reset_marker_reader(j_decompress_ptr)
+static void my_reset_marker_reader([[maybe_unused]] j_decompress_ptr dinfo)
 {
 }
 

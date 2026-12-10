@@ -743,7 +743,7 @@ gray_rgb565D_convert(j_decompress_ptr cinfo, _JSAMPIMAGE input_buf,
  */
 
 METHODDEF(void)
-start_pass_dcolor(j_decompress_ptr)
+start_pass_dcolor([[maybe_unused]] j_decompress_ptr cinfo)
 {
   /* no work needed */
 }
