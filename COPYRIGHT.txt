@@ -72,10 +72,8 @@ Copyright: 2020-2022, Matias N. Goldberg
 License: Expat
 
 Files: modules/jolt_physics/2d/joints/jolt_damped_spring_constraint_2d.cpp
- modules/jolt_physics/2d/joints/jolt_damped_spring_constraint_2d.h
  modules/jolt_physics/2d/joints/jolt_groove_constraint_2d.cpp
  modules/jolt_physics/2d/joints/jolt_pin_constraint_2d.cpp
- modules/jolt_physics/2d/joints/jolt_pin_constraint_2d.h
 Comment: Chipmunk2D Joint Constraints
 Copyright: 2007, Scott Lembcke
 License: Expat
