@@ -51,11 +51,11 @@ void PhysicsServer2DManager::finalize_server_manager() {
 	singleton = nullptr;
 }
 
-void PhysicsServer2DManager::initialize_server() {
+void PhysicsServer2DManager::initialize_server([[maybe_unused]] const String &p_server_name) {
 #ifndef PHYSICS_2D_DISABLED
 	// 2D Physics server
-	physics_server_2d = PhysicsServer2DManager::get_singleton()->new_server(
-			GLOBAL_GET(PhysicsServer2DManager::get_singleton()->setting_property_name));
+	const String server_name = p_server_name.is_empty() ? String(GLOBAL_GET(PhysicsServer2DManager::get_singleton()->setting_property_name)) : p_server_name;
+	physics_server_2d = PhysicsServer2DManager::get_singleton()->new_server(server_name);
 	if (!physics_server_2d) {
 		// Physics server not found, Use the default physics
 		physics_server_2d = PhysicsServer2DManager::get_singleton()->new_default_server();

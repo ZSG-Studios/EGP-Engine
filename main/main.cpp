@@ -208,6 +208,9 @@ static bool single_window = false;
 static bool editor = false;
 static bool project_manager = false;
 static bool cmdline_tool = false;
+// A command-line tool that only reads ClassDB and exits (API dumps, class reference, C# glue).
+// It never steps physics, so it uses the dummy physics servers by name; see setup2().
+static bool classdb_only_tool = false;
 static String locale;
 static String log_file;
 static bool show_help = false;
@@ -1546,6 +1549,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface_header = true;
+			classdb_only_tool = true;
 			print_line("Dumping GDExtension interface header file");
 			// Hack. Not needed but otherwise we end up detecting that this should
 			// run the project instead of a cmdline tool.
@@ -1556,6 +1560,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 			dump_gdextension_interface = true;
+			classdb_only_tool = true;
 			print_line("Dumping GDExtension interface json file");
 			// Hack. Not needed but otherwise we end up detecting that this should
 			// run the project instead of a cmdline tool.
@@ -1566,6 +1571,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 			dump_extension_api = true;
+			classdb_only_tool = true;
 			print_line("Dumping Extension API");
 			// Hack. Not needed but otherwise we end up detecting that this should
 			// run the project instead of a cmdline tool.
@@ -1577,6 +1583,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			cmdline_tool = true;
 			dump_extension_api = true;
 			include_docs_in_extension_api_dump = true;
+			classdb_only_tool = true;
 			print_line("Dumping Extension API including documentation");
 			// Hack. Not needed but otherwise we end up detecting that this should
 			// run the project instead of a cmdline tool.
@@ -1587,6 +1594,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			editor = true;
 			cmdline_tool = true;
 			validate_extension_api = true;
+			classdb_only_tool = true;
 			// Hack. Not needed but otherwise we end up detecting that this should
 			// run the project instead of a cmdline tool.
 			// Needs full refactoring to fix properly.
@@ -1661,6 +1669,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "--doctool") {
 			// Actually handling is done in start().
 			cmdline_tool = true;
+			classdb_only_tool = true;
 
 			// `--doctool` implies `--headless` to avoid spawning an unnecessary window
 			// and speed up class reference generation.
@@ -3634,11 +3643,23 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 	MAIN_PRINT("Main: Load Physics");
 
+#if defined(MODULE_MONO_ENABLED) && defined(TOOLS_ENABLED)
+	// The C# glue generator is a module option that this parser does not handle; it runs from
+	// BindingsGenerator::handle_cmdline_args() below and exits.
+	if (OS::get_singleton()->get_cmdline_args().find("--generate-mono-glue")) {
+		classdb_only_tool = true;
+	}
+#endif
+
+	// ClassDB-only tools load no project extensions, so a project's physics server (for EGP,
+	// Box2D/Box3D from the GDE addons) is never registered. They still need the PhysicsServer2D/3D
+	// singletons, because the generated APIs list engine singletons, but they never simulate, so
+	// they select the dummy servers by name instead of reaching the fallback.
 #ifndef PHYSICS_2D_DISABLED
-	PhysicsServer2DManager::initialize_server();
+	PhysicsServer2DManager::initialize_server(classdb_only_tool ? String("Dummy") : String());
 #endif
 #ifndef PHYSICS_3D_DISABLED
-	PhysicsServer3DManager::initialize_server();
+	PhysicsServer3DManager::initialize_server(classdb_only_tool ? String("Dummy") : String());
 #endif
 
 	register_server_singletons();

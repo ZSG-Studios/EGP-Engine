@@ -81,7 +81,9 @@ public:
 	PhysicsServer3D *new_default_server();
 	PhysicsServer3D *new_server(const String &p_name);
 
-	static void initialize_server();
+	// Creates the PhysicsServer3D singleton: the server named `p_server_name`, or, when that is
+	// empty, the one the project setting names, then the default server, then the dummy server.
+	static void initialize_server(const String &p_server_name = String());
 	static void finalize_server();
 
 	static void initialize_server_manager();

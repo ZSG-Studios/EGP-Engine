@@ -51,11 +51,11 @@ void PhysicsServer3DManager::finalize_server_manager() {
 	singleton = nullptr;
 }
 
-void PhysicsServer3DManager::initialize_server() {
+void PhysicsServer3DManager::initialize_server([[maybe_unused]] const String &p_server_name) {
 #ifndef PHYSICS_3D_DISABLED
 	/// 3D Physics Server
-	physics_server_3d = PhysicsServer3DManager::get_singleton()->new_server(
-			GLOBAL_GET(PhysicsServer3DManager::setting_property_name));
+	const String server_name = p_server_name.is_empty() ? String(GLOBAL_GET(PhysicsServer3DManager::setting_property_name)) : p_server_name;
+	physics_server_3d = PhysicsServer3DManager::get_singleton()->new_server(server_name);
 	if (!physics_server_3d) {
 		// Physics server not found, Use the default physics
 		physics_server_3d = PhysicsServer3DManager::get_singleton()->new_default_server();
