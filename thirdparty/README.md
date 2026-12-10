@@ -608,6 +608,10 @@ Files extracted from upstream source:
 - `include/vorbis/` minus `Makefile.am`
 - `COPYING`
 
+Patches:
+
+- `0001-warning-set.patch` (EGP: GCC warning set, see the commit)
+
 
 ## libwebp
 
