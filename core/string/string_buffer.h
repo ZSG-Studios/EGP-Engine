@@ -140,7 +140,10 @@ StringBuffer<SHORT_BUFFER_SIZE> &StringBuffer<SHORT_BUFFER_SIZE>::reserve(int p_
 	}
 
 	bool need_copy = string_length > 0 && buffer.is_empty();
-	const Error err = buffer.resize_uninitialized(Math::next_power_of_2(static_cast<uint32_t>(p_size)));
+	// Grow to the next power of two, but at most INT32_MAX: rounding a request above 2^30 up to 2^31 would
+	// exceed what the buffer can hold and refuse a size that fits.
+	const int64_t capacity = MIN(static_cast<int64_t>(Math::next_power_of_2(static_cast<uint32_t>(p_size))), static_cast<int64_t>(INT32_MAX));
+	const Error err = buffer.resize_uninitialized(capacity);
 	ERR_FAIL_COND_V(err != OK, *this);
 	if (need_copy) {
 		memcpy(buffer.ptrw(), short_buffer, string_length * sizeof(char32_t));
