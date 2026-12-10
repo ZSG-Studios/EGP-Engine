@@ -998,7 +998,7 @@ exit:
 
 		bool status = false;
 
-		if (sizeof(size_t) == sizeof(uint32_t))
+		if constexpr (sizeof(size_t) == sizeof(uint32_t))
 		{
 			if ( ((sizeof(cl_pixel_cluster) * total_clusters) > UINT32_MAX) ||
 				 ((sizeof(color_rgba) * total_pixels) > UINT32_MAX) ||

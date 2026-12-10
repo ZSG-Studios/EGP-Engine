@@ -411,7 +411,7 @@ namespace basisu
 			return false;
 		}
 
-		if (sizeof(void *) == sizeof(uint32_t))
+		if constexpr (sizeof(void *) == sizeof(uint32_t))
 		{
 			if (((uint64_t)w * h * n_chans) > MAX_32BIT_ALLOC_SIZE)
 			{
@@ -840,7 +840,7 @@ namespace basisu
 		}
 		fseek(pFile, 0, SEEK_SET);
 
-		if (sizeof(size_t) == sizeof(uint32_t))
+		if constexpr (sizeof(size_t) == sizeof(uint32_t))
 		{
 			if (filesize > 0x70000000)
 			{
@@ -3283,7 +3283,7 @@ namespace basisu
 				}
 			}
 		}
-		else if (RGBE_FORCE_OLD_CRUNCH)
+		else if constexpr (RGBE_FORCE_OLD_CRUNCH)
 		{
 			for (uint32_t y = 0; y < height; y++)
 			{

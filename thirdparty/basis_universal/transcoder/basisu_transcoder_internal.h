@@ -16,10 +16,6 @@
 // limitations under the License.
 #pragma once
 
-#ifdef _MSC_VER
-#pragma warning (disable: 4127) //  conditional expression is constant
-#endif
-
 // v1.50: Added UASTC HDR 4x4 support
 // v1.60: Added RDO ASTC HDR 6x6 and intermediate support
 #define BASISD_LIB_VERSION 160

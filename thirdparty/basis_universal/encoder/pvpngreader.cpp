@@ -131,8 +131,11 @@ public:
 
 	virtual bool resize(uint64_t new_size)
 	{
-		if ((sizeof(size_t) == sizeof(uint32_t)) && (new_size >= 0x7FFFFFFF))
-			return false;
+		if constexpr (sizeof(size_t) == sizeof(uint32_t))
+		{
+			if (new_size >= 0x7FFFFFFF)
+				return false;
+		}
 
 		m_buf.resize((size_t)new_size);
 		m_ofs = m_buf.size();
@@ -161,8 +164,11 @@ public:
 		uint64_t new_size = m_ofs + len;
 		if (new_size > m_buf.size())
 		{
-			if ((sizeof(size_t) == sizeof(uint32_t)) && (new_size > 0x7FFFFFFFUL))
-				return 0;
+			if constexpr (sizeof(size_t) == sizeof(uint32_t))
+			{
+				if (new_size > 0x7FFFFFFFUL)
+					return 0;
+			}
 			m_buf.resize((size_t)new_size);
 		}
 

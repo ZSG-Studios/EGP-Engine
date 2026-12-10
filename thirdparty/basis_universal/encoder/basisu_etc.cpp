@@ -1178,7 +1178,9 @@ namespace basisu
 
 			const color_rgba* pSrc_pixels = m_pParams->m_pSrc_pixels;
 
+#if BASISU_SUPPORT_SSE
 			if (!g_cpu_supports_sse41)
+#endif
 			{
 				for (uint32_t c = 0; c < n; c++)
 				{
@@ -1225,9 +1227,9 @@ namespace basisu
 						break;
 				}
 			}
+#if BASISU_SUPPORT_SSE
 			else
 			{
-#if BASISU_SUPPORT_SSE
 				if (pSelectors_to_use)
 				{
 					if (m_pParams->m_perceptual)
@@ -1242,8 +1244,8 @@ namespace basisu
 					else
 						find_selectors_linear_rgb_4_N_sse41((int64_t*)&total_error, &m_temp_selectors[0], block_colors, pSrc_pixels, n, trial_solution.m_error);
 				}
-#endif
 			}
+#endif
 
 			if (total_error < trial_solution.m_error)
 			{
@@ -1363,7 +1365,9 @@ namespace basisu
 				}
 				else
 				{
+#if BASISU_SUPPORT_SSE
 					if (!g_cpu_supports_sse41)
+#endif
 					{
 						uint32_t cur_selector = 0, c;
 						for (c = 0; c < n; c++)
@@ -1385,9 +1389,9 @@ namespace basisu
 							++c;
 						}
 					}
+#if BASISU_SUPPORT_SSE
 					else
 					{
-#if BASISU_SUPPORT_SSE
 						uint32_t cur_selector = 0, c;
 
 						for (c = 0; c < n; c++)
@@ -1413,8 +1417,8 @@ namespace basisu
 						int64_t block_error;
 						perceptual_distance_rgb_4_N_sse41(&block_error, &m_temp_selectors[0], block_colors, pSrc_pixels, n, INT64_MAX);
 						total_error += block_error;
-#endif
 					}
+#endif
 				}
 			}
 			else

@@ -4,10 +4,6 @@
 #include <ctype.h>
 #include <exception>
 
-#ifdef _MSC_VER
-#pragma warning (disable:4127) // warning C4127: conditional expression is constant
-#endif
-
 namespace basisu
 {
 	// A container operation has internally panicked in an unrecoverable way.
@@ -56,7 +52,7 @@ namespace basisu
 		}
 
 		// Check for sane library limits
-		if (sizeof(void*) == sizeof(uint64_t))
+		if constexpr (sizeof(void*) == sizeof(uint64_t))
 		{
 			// 16 GB
 			assert(min_new_capacity < (0x400000000ULL / element_size));

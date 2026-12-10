@@ -1835,7 +1835,9 @@ namespace basisu
 #else
 							if (m_params.m_perceptual)
 							{
+#if BASISU_SUPPORT_SSE
 								if (!g_cpu_supports_sse41)
+#endif
 								{
 									for (uint32_t p = 0; p < num_subblock_pixels; p++)
 									{
@@ -1854,16 +1856,18 @@ namespace basisu
 											break;
 									} // p
 								}
+#if BASISU_SUPPORT_SSE
 								else
 								{
-#if BASISU_SUPPORT_SSE
 									find_lowest_error_perceptual_rgb_4_N_sse41((int64_t*)&total_err, subblock_colors, pSubblock_pixels, num_subblock_pixels, best_cluster_err);
-#endif
 								}
+#endif
 							}
 							else
 							{
+#if BASISU_SUPPORT_SSE
 								if (!g_cpu_supports_sse41)
+#endif
 								{
 									for (uint32_t p = 0; p < num_subblock_pixels; p++)
 									{
@@ -1882,12 +1886,12 @@ namespace basisu
 											break;
 									} // p
 								}
+#if BASISU_SUPPORT_SSE
 								else
 								{
-#if BASISU_SUPPORT_SSE
 									find_lowest_error_linear_rgb_4_N_sse41((int64_t*)&total_err, subblock_colors, pSubblock_pixels, num_subblock_pixels, best_cluster_err);
-#endif
 								}
+#endif
 							}
 #endif
 

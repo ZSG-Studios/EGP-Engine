@@ -851,7 +851,9 @@ namespace basisu
 								//const int MAX_ENDPOINT_SEARCH_DIST = (m_params.m_compression_level >= 2) ? 64 : 32;
 								const int MAX_ENDPOINT_SEARCH_DIST = (m_params.m_compression_level >= 2) ? 64 : 16;
 
+#if BASISU_SUPPORT_SSE
 								if (!g_cpu_supports_sse41)
+#endif
 								{
 									const uint64_t initial_best_trial_err = UINT64_MAX;
 									uint64_t best_trial_err = initial_best_trial_err;
@@ -914,9 +916,9 @@ namespace basisu
 										total_endpoint_indices_remapped++;
 									}
 								}
+#if BASISU_SUPPORT_SSE
 								else
 								{
-#if BASISU_SUPPORT_SSE
 									uint8_t block_selectors[16];
 									for (uint32_t i = 0; i < 16; i++)
 										block_selectors[i] = (uint8_t)etc_blk.get_selector(i & 3, i >> 2);
@@ -990,8 +992,8 @@ namespace basisu
 
 										total_endpoint_indices_remapped++;
 									}
-#endif // BASISU_SUPPORT_SSE
 								} // if (!g_cpu_supports_sse41)
+#endif // BASISU_SUPPORT_SSE
 															
 							} // if (cur_err)
 

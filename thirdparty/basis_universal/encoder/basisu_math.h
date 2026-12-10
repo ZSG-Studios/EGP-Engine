@@ -77,7 +77,7 @@ namespace bu_math
 
 		inline void clear()
 		{
-			if (N > 4)
+			if constexpr (N > 4)
 				memset(m_s, 0, sizeof(m_s));
 			else
 			{
@@ -123,7 +123,7 @@ namespace bu_math
 			T values[] = { static_cast<T>(args)... };
 
 			// Special case if setting with a scalar
-			if (sizeof...(args) == 1)
+			if constexpr (sizeof...(args) == 1)
 			{
 				set_all(values[0]);
 			}
@@ -136,7 +136,7 @@ namespace bu_math
 				}
 
 				// Zero-initialize the remaining elements (if any)
-				if (sizeof...(args) < N)
+				if constexpr (sizeof...(args) < N)
 				{
 					std::fill(m_s + sizeof...(args), m_s + N, T{});
 				}
@@ -243,11 +243,11 @@ namespace bu_math
 			static_assert(index < N);
 			static_assert((sizeof(T) == sizeof(uint16_t)) || (sizeof(T) == sizeof(uint32_t)) || (sizeof(T) == sizeof(uint64_t)), "Unsupported type");
 
-			if (sizeof(T) == sizeof(uint16_t))
+			if constexpr (sizeof(T) == sizeof(uint16_t))
 				return *reinterpret_cast<const uint16_t*>(&m_s[index]);
-			else if (sizeof(T) == sizeof(uint32_t))
+			else if constexpr (sizeof(T) == sizeof(uint32_t))
 				return *reinterpret_cast<const uint32_t*>(&m_s[index]);
-			else if (sizeof(T) == sizeof(uint64_t))
+			else if constexpr (sizeof(T) == sizeof(uint64_t))
 				return *reinterpret_cast<const uint64_t*>(&m_s[index]);
 			else
 			{
@@ -539,7 +539,7 @@ namespace bu_math
 		{
 			static_assert(N >= 2);
 
-			if (N == 2)
+			if constexpr (N == 2)
 				return cross2(a, b);
 			else
 				return cross3(a, b);
@@ -860,9 +860,9 @@ namespace bu_math
 			vec ret;
 
 			ret[0] = -m_s[0];
-			if (N >= 2)
+			if constexpr (N >= 2)
 				ret[1] = -m_s[1];
-			if (N >= 3)
+			if constexpr (N >= 3)
 				ret[2] = -m_s[2];
 
 			for (uint32_t i = 3; i < N; i++)
@@ -1279,7 +1279,7 @@ namespace bu_math
 			T val10, T val11)
 		{
 			m_rows[0].set(val00, val01);
-			if (R >= 2)
+			if constexpr (R >= 2)
 			{
 				m_rows[1].set(val10, val11);
 
@@ -1293,11 +1293,11 @@ namespace bu_math
 			T val20, T val21)
 		{
 			m_rows[0].set(val00, val01);
-			if (R >= 2)
+			if constexpr (R >= 2)
 			{
 				m_rows[1].set(val10, val11);
 
-				if (R >= 3)
+				if constexpr (R >= 3)
 				{
 					m_rows[2].set(val20, val21);
 
@@ -1312,10 +1312,10 @@ namespace bu_math
 			T val20, T val21, T val22)
 		{
 			m_rows[0].set(val00, val01, val02);
-			if (R >= 2)
+			if constexpr (R >= 2)
 			{
 				m_rows[1].set(val10, val11, val12);
-				if (R >= 3)
+				if constexpr (R >= 3)
 				{
 					m_rows[2].set(val20, val21, val22);
 
@@ -1331,14 +1331,14 @@ namespace bu_math
 			T val30, T val31, T val32, T val33)
 		{
 			m_rows[0].set(val00, val01, val02, val03);
-			if (R >= 2)
+			if constexpr (R >= 2)
 			{
 				m_rows[1].set(val10, val11, val12, val13);
-				if (R >= 3)
+				if constexpr (R >= 3)
 				{
 					m_rows[2].set(val20, val21, val22, val23);
 
-					if (R >= 4)
+					if constexpr (R >= 4)
 					{
 						m_rows[3].set(val30, val31, val32, val33);
 
@@ -1354,10 +1354,10 @@ namespace bu_math
 			T val20, T val21, T val22, T val23)
 		{
 			m_rows[0].set(val00, val01, val02, val03);
-			if (R >= 2)
+			if constexpr (R >= 2)
 			{
 				m_rows[1].set(val10, val11, val12, val13);
-				if (R >= 3)
+				if constexpr (R >= 3)
 				{
 					m_rows[2].set(val20, val21, val22, val23);
 

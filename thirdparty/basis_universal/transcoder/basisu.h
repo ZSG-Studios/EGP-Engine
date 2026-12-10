@@ -18,9 +18,6 @@
 #ifdef _MSC_VER
 
 	#pragma warning (disable : 4201)
-	#pragma warning (disable : 4127) // warning C4127: conditional expression is constant
-	#pragma warning (disable : 4530) // C++ exception handler used, but unwind semantics are not enabled.
-	
 #endif // _MSC_VER
 
 #include <stdlib.h>

@@ -46,19 +46,14 @@ typedef uint64_t deUint64;
 
 #define DE_ASSERT assert
 
-#ifdef _MSC_VER
-#pragma warning (disable:4505) // unreferenced local function has been removed
-#elif defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-function"
-#endif
-
 namespace basisu_astc
 {
     template <typename S> inline S maximum(S a, S b) { return (a > b) ? a : b; }
     template <typename S> inline S maximum(S a, S b, S c) { return maximum(maximum(a, b), c); }
     template <typename S> inline S maximum(S a, S b, S c, S d) { return maximum(maximum(maximum(a, b), c), d); }
 
+#ifndef NDEBUG
+    // Only DE_ASSERT (assert) uses these.
     static bool inBounds(int v, int l, int h)
     {
         return (v >= l) && (v < h);
@@ -68,6 +63,7 @@ namespace basisu_astc
     {
         return (v >= l) && (v <= h);
     }
+#endif
 
     template<typename T>
     static inline T max(T a, T b)
@@ -199,10 +195,13 @@ namespace basisu_astc
         return (a + b - 1) / b;
     }
 
+#ifndef NDEBUG
+    // Only DE_ASSERT (assert) uses this.
     static bool deInBounds32(uint32_t v, uint32_t l, uint32_t h)
     {
         return (v >= l) && (v < h);
     }
+#endif
 
 namespace astc 
 {
@@ -836,28 +835,17 @@ void decodeISETritBlock (ISEDecodedResult* dst, int numValues, BitAccessStream& 
     m[4]            = data.getNext(numBits);
     deUint32 T7     = data.getNext(1);
 
-#ifndef __EMSCRIPTEN__
-#ifdef __GNUC__
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wimplicit-fallthrough="            
-#endif  
-#endif
     switch (numValues)
     {
         // \note Fall-throughs.
-        case 1: T23     = 0;
-        case 2: T4      = 0;
-        case 3: T56     = 0;
-        case 4: T7      = 0;
+        case 1: T23     = 0; [[fallthrough]];
+        case 2: T4      = 0; [[fallthrough]];
+        case 3: T56     = 0; [[fallthrough]];
+        case 4: T7      = 0; [[fallthrough]];
         case 5: break;
         default:
             DE_ASSERT(false);
     }
-#ifndef __EMSCRIPTEN__
-#ifdef __GNUC__
-#pragma GCC diagnostic pop
-#endif 
-#endif
 
     const deUint32 T = (T7 << 7) | (T56 << 5) | (T4 << 4) | (T23 << 2) | (T01 << 0);
 
@@ -902,26 +890,15 @@ void decodeISEQuintBlock (ISEDecodedResult* dst, int numValues, BitAccessStream&
     m[2]            = data.getNext(numBits);
     deUint32 Q56    = data.getNext(2);
 
-#ifndef __EMSCRIPTEN__
-#ifdef __GNUC__
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wimplicit-fallthrough="            
-#endif  
-#endif
     switch (numValues)
     {
         // \note Fall-throughs.
-        case 1: Q34     = 0;
-        case 2: Q56     = 0;
+        case 1: Q34     = 0; [[fallthrough]];
+        case 2: Q56     = 0; [[fallthrough]];
         case 3: break;
         default:
             DE_ASSERT(false);
     }
-#ifndef __EMSCRIPTEN__
-#ifdef __GNUC__
-#pragma GCC diagnostic pop
-#endif 
-#endif
 
     const deUint32 Q = (Q56 << 5) | (Q34 << 3) | (Q012 << 0);
 
@@ -2054,7 +2031,3 @@ bool is_hdr(const uint8_t* data, int blockWidth, int blockHeight, bool &is_hdr)
 } // astc
 
 } // basisu_astc
-
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif

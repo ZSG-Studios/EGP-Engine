@@ -286,7 +286,7 @@ namespace basisu
 	inline bool mul_overflow_check(size_t a, size_t b)
 	{
 		// Avoid the division on 32-bit platforms
-		if (sizeof(size_t) == sizeof(uint32_t))
+		if constexpr (sizeof(size_t) == sizeof(uint32_t))
 			return !can_fit_into_size_t(static_cast<uint64_t>(a) * b);
 		else
 			return b && (a > (SIZE_MAX / b));
@@ -599,7 +599,7 @@ namespace basisu
 
 			const_pointer pS = m_p + src_ofs;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				const uint64_t num_bytes = (uint64_t)src_size * sizeof(T);
 
@@ -1010,7 +1010,7 @@ namespace basisu
 
 			T* pDst = m_p + ofs;
 
-			if ((sizeof(T) == sizeof(uint8_t)) && (BASISU_IS_BITWISE_COPYABLE(T)))
+			if constexpr ((sizeof(T) == sizeof(uint8_t)) && (BASISU_IS_BITWISE_COPYABLE(T)))
 			{
 				memset(pDst, (int)((uint8_t)val), size);
 			}
@@ -1094,7 +1094,7 @@ namespace basisu
 
 			const_pointer pS = m_p + src_ofs;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				const uint64_t num_bytes = (uint64_t)src_size * sizeof(T);
 
@@ -1151,7 +1151,7 @@ namespace basisu
 			const_pointer pS = pSrc + src_ofs;
 			T* pD = m_p + dst_ofs;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				const uint64_t num_bytes = (uint64_t)src_size * sizeof(T);
 
@@ -1501,7 +1501,7 @@ namespace basisu
 
 			m_size = other.m_size;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				if ((m_p) && (other.m_p))
 				{
@@ -1571,7 +1571,7 @@ namespace basisu
 			{
 				if (new_size < m_size)
 				{
-					if (BASISU_HAS_DESTRUCTOR(T))
+					if constexpr (BASISU_HAS_DESTRUCTOR(T))
 					{
 						scalar_type<T>::destruct_array(m_p + new_size, m_size - new_size);
 					}
@@ -1586,7 +1586,7 @@ namespace basisu
 				}
 
 				// Don't bother constructing trivial types, because we're going to memcpy() over them anyway.
-				if (!BASISU_IS_BITWISE_COPYABLE(T))
+				if constexpr (!BASISU_IS_BITWISE_COPYABLE(T))
 				{
 					scalar_type<T>::construct_array(m_p + m_size, new_size - m_size);
 				}
@@ -1613,7 +1613,7 @@ namespace basisu
 		{
 			if (m_p)
 			{
-				if (BASISU_HAS_DESTRUCTOR(T))
+				if constexpr (BASISU_HAS_DESTRUCTOR(T))
 				{
 					scalar_type<T>::destruct_array(m_p, m_size);
 				}
@@ -1635,7 +1635,7 @@ namespace basisu
 				increase_capacity(other.m_size, false);
 			}
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				if ((m_p) && (other.m_p))
 					memcpy((void *)m_p, other.m_p, other.m_size * sizeof(T));
@@ -1771,7 +1771,7 @@ namespace basisu
 		{
 			if (m_p)
 			{
-				if (BASISU_HAS_DESTRUCTOR(T))
+				if constexpr (BASISU_HAS_DESTRUCTOR(T))
 				{
 					scalar_type<T>::destruct_array(m_p, m_size);
 				}
@@ -1830,7 +1830,7 @@ namespace basisu
 			{
 				if (new_size < m_size)
 				{
-					if (BASISU_HAS_DESTRUCTOR(T))
+					if constexpr (BASISU_HAS_DESTRUCTOR(T))
 					{
 						scalar_type<T>::destruct_array(m_p + new_size, m_size - new_size);
 					}
@@ -2057,7 +2057,7 @@ namespace basisu
 
 			const size_t num_to_move = orig_size - index;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				// This overwrites the destination object bits, but bitwise copyable means we don't need to worry about destruction.
 				memmove(m_p + index + n, m_p + index, sizeof(T) * num_to_move);
@@ -2079,7 +2079,7 @@ namespace basisu
 
 			T* pDst = m_p + index;
 
-			if (BASISU_IS_BITWISE_COPYABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(T))
 			{
 				// This copies in the new bits, overwriting the existing objects, which is OK for copyable types that don't need destruction.
 				memcpy(pDst, p, sizeof(T) * n);
@@ -2199,10 +2199,10 @@ namespace basisu
 
 			const T* pSrc = m_p + start + n;
 
-			if (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(T))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE_OR_MOVABLE(T))
 			{
 				// This test is overly cautious.
-				if ((!BASISU_IS_BITWISE_COPYABLE(T)) || (BASISU_HAS_DESTRUCTOR(T)))
+				if constexpr ((!BASISU_IS_BITWISE_COPYABLE(T)) || (BASISU_HAS_DESTRUCTOR(T)))
 				{
 					// Type has been marked explictly as bitwise movable, which means we can move them around but they may need to be destructed.
 					// First destroy the erased objects.
@@ -2301,7 +2301,7 @@ namespace basisu
 				return false;
 			else if (m_size)
 			{
-				if (scalar_type<T>::cFlag)
+				if constexpr (scalar_type<T>::cFlag)
 					return memcmp(m_p, rhs.m_p, sizeof(T) * m_size) == 0;
 				else
 				{
@@ -2453,16 +2453,9 @@ namespace basisu
 
 		inline void set_all(const T& o)
 		{
-			if ((sizeof(T) == 1) && (scalar_type<T>::cFlag))
+			if constexpr ((sizeof(T) == 1) && (scalar_type<T>::cFlag))
 			{
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
 				memset(m_p, *reinterpret_cast<const uint8_t*>(&o), m_size);
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 			}
 			else
 			{
@@ -2717,7 +2710,7 @@ namespace basisu
 			if (m_values.empty())
 				return;
 
-			if (BASISU_HAS_DESTRUCTOR(Key) || BASISU_HAS_DESTRUCTOR(Value))
+			if constexpr (BASISU_HAS_DESTRUCTOR(Key) || BASISU_HAS_DESTRUCTOR(Value))
 			{
 				node* p = &get_node(0);
 				node* p_end = p + m_values.size();
@@ -2749,7 +2742,7 @@ namespace basisu
 			if (!m_num_valid)
 				return;
 
-			if (BASISU_HAS_DESTRUCTOR(Key) || BASISU_HAS_DESTRUCTOR(Value))
+			if constexpr (BASISU_HAS_DESTRUCTOR(Key) || BASISU_HAS_DESTRUCTOR(Value))
 			{
 				node* p = &get_node(0);
 				node* p_end = p + m_values.size();
@@ -2770,7 +2763,7 @@ namespace basisu
 					p++;
 				}
 			}
-			else if (sizeof(node) <= 16)
+			else if constexpr (sizeof(node) <= 16)
 			{
 				memset(&m_values[0], 0, m_values.size_in_bytes());
 			}
@@ -3310,7 +3303,7 @@ namespace basisu
 			assert((safe_shift_left(static_cast<uint64_t>(1), (SIZE_T_BITS - m_hash_shift))) == m_values.size());
 
 			// Fibonacci hashing
-			if (SIZE_T_BITS == 32)
+			if constexpr (SIZE_T_BITS == 32)
 			{
 				assert(m_hash_shift != 32);
 
@@ -3555,7 +3548,7 @@ namespace basisu
 		static inline void move_value_type(value_type* pDst, Key&& k, Value&& v)
 		{
 			// Not checking for is MOVABLE because the caller could later destruct k and/or v (what state do we set them to?)
-			if (BASISU_IS_BITWISE_COPYABLE(Key))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(Key))
 			{
 				memcpy(&pDst->first, &k, sizeof(Key));
 			}
@@ -3565,7 +3558,7 @@ namespace basisu
 				// No destruction - user will do that (we don't own k).
 			}
 
-			if (BASISU_IS_BITWISE_COPYABLE(Value))
+			if constexpr (BASISU_IS_BITWISE_COPYABLE(Value))
 			{
 				memcpy(&pDst->second, &v, sizeof(Value));
 			}

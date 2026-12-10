@@ -397,7 +397,7 @@ namespace basisu
 		inline vec &set(T v0, T v1)
 		{
 			m_v[0] = v0;
-			if (N >= 2)
+			if constexpr (N >= 2)
 			{
 				m_v[1] = v1;
 				clear_elements(2, N);
@@ -408,10 +408,10 @@ namespace basisu
 		inline vec &set(T v0, T v1, T v2)
 		{
 			m_v[0] = v0;
-			if (N >= 2)
+			if constexpr (N >= 2)
 			{
 				m_v[1] = v1;
-				if (N >= 3)
+				if constexpr (N >= 3)
 				{
 					m_v[2] = v2;
 					clear_elements(3, N);
@@ -423,17 +423,17 @@ namespace basisu
 		inline vec &set(T v0, T v1, T v2, T v3)
 		{
 			m_v[0] = v0;
-			if (N >= 2)
+			if constexpr (N >= 2)
 			{
 				m_v[1] = v1;
-				if (N >= 3)
+				if constexpr (N >= 3)
 				{
 					m_v[2] = v2;
 
-					if (N >= 4)
+					if constexpr (N >= 4)
 					{
 						m_v[3] = v3;
-						clear_elements(5, N);
+						clear_elements(4, N);
 					}
 				}
 			}
@@ -588,7 +588,7 @@ namespace basisu
 	inline VectorType compute_pca_from_covar(matrix<N, N, float> &cmatrix)
 	{
 		VectorType axis;
-		if (N == 1)
+		if constexpr (N == 1)
 			axis.set(1.0f);
 		else
 		{
@@ -1747,7 +1747,13 @@ namespace basisu
 
 			matrix<N, N, float> cmatrix;
 
-			if ((N != 16) || (!g_cpu_supports_sse41))
+#if BASISU_SUPPORT_SSE
+			bool use_sse41 = false;
+			if constexpr (N == 16)
+				use_sse41 = g_cpu_supports_sse41;
+
+			if (!use_sse41)
+#endif
 			{
 				cmatrix.set_zero();
 
@@ -1762,16 +1768,16 @@ namespace basisu
 							cmatrix[x][y] = cmatrix[x][y] + v[x] * w[y];
 				}
 			}
+#if BASISU_SUPPORT_SSE
 			else
 			{
-#if BASISU_SUPPORT_SSE
 				// Specialize the case with 16x16 matrices, which are quite expensive without SIMD.
 				// This SSE function takes pointers to void types, so do some sanity checks.
 				assert(sizeof(TrainingVectorType) == sizeof(float) * 16);
 				assert(sizeof(training_vec_with_weight) == sizeof(std::pair<vec16F, uint64_t>));
 				update_covar_matrix_16x16_sse41(node.m_training_vecs.size_u32(), m_training_vecs.data(), &node.m_origin, node.m_training_vecs.data(), &cmatrix);
-#endif
 			}
+#endif
 
 			const float renorm_scale = 1.0f / node.m_weight;
 
