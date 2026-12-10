@@ -318,4 +318,18 @@
 			Continuous collision detection enabled using shapecasting. This is the slowest CCD method and the most precise.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CCDMode">
+			Specifies whether and how continuous collision detection is performed, see [member continuous_cd].
+		</enum>
+		<enum name="CenterOfMassMode">
+			Specifies whether the center of mass is computed automatically or set by [member center_of_mass], see [member center_of_mass_mode].
+		</enum>
+		<enum name="DampMode">
+			Specifies whether the body's damping is added to or replaces the damping from areas and project settings, see [member linear_damp_mode] and [member angular_damp_mode].
+		</enum>
+		<enum name="FreezeMode">
+			Specifies how the body behaves while [member freeze] is enabled, see [member freeze_mode].
+		</enum>
+	</enums>
 </class>

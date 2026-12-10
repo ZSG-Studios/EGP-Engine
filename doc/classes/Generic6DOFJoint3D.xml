@@ -514,4 +514,12 @@
 			Represents the size of the [enum Flag] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Flag">
+			Identifies a feature of the joint, such as a limit, spring or motor, that can be enabled per axis, see [method set_flag_x], [method set_flag_y] and [method set_flag_z].
+		</enum>
+		<enum name="Param">
+			Identifies a per-axis joint parameter, such as a limit, softness or motor setting, see [method set_param_x], [method set_param_y] and [method set_param_z].
+		</enum>
+	</enums>
 </class>

@@ -534,4 +534,15 @@
 			Represents the size of the [enum CodeCompletionKind] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CodeCompletionKind">
+			Identifies the kind of a code completion option, such as a class, function or variable, see [method _complete_code].
+		</enum>
+		<enum name="CodeCompletionLocation">
+			Describes where a code completion option is declared relative to the edited code, used to sort the options, see [method _complete_code].
+		</enum>
+		<enum name="LookupResultType">
+			Identifies the kind of symbol found by a code lookup, such as a class, method or local variable, see [method _lookup_code].
+		</enum>
+	</enums>
 </class>

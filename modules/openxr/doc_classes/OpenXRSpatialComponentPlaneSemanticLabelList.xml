@@ -34,4 +34,9 @@
 			Plane represents the surface of a table.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PlaneSemanticLabel">
+			Identifies what kind of surface a detected plane is, such as a floor, wall or table, as returned by [method get_plane_semantic_label].
+		</enum>
+	</enums>
 </class>

@@ -286,4 +286,12 @@
 			If set, allows to process the all axes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AxisFlag">
+			Selects the axes a setting applies to. The values are flags that can be combined, see [method set_axis_flags] and [method set_invert_flags].
+		</enum>
+		<enum name="TransformFlag">
+			Selects which transform components (position, rotation and scale) are copied. The values are flags that can be combined, see [method set_copy_flags].
+		</enum>
+	</enums>
 </class>

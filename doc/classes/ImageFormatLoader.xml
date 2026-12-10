@@ -19,4 +19,9 @@
 			If set, a predefined color map is applied to the image. Used when [member ResourceImporterTexture.editor/convert_colors_with_editor_theme] is [code]true[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LoaderFlags">
+			Options passed to an image loader. The values are flags that can be combined, see [method ImageFormatLoaderExtension._load_image].
+		</enum>
+	</enums>
 </class>

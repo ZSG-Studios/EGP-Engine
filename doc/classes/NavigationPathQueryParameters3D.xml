@@ -89,4 +89,15 @@
 			Include all available metadata about the returned path.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PathMetadataFlags">
+			Selects which metadata is collected along the path. The values are flags that can be combined, see [member metadata_flags].
+		</enum>
+		<enum name="PathPostProcessing">
+			Specifies how the raw path corridor found by the pathfinding algorithm is turned into the final path, see [member path_postprocessing].
+		</enum>
+		<enum name="PathfindingAlgorithm">
+			Specifies the algorithm used to find a path through the navigation mesh, see [member pathfinding_algorithm].
+		</enum>
+	</enums>
 </class>

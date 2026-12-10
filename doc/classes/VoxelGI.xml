@@ -64,4 +64,9 @@
 			Represents the size of the [enum Subdiv] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Subdiv">
+			Specifies the number of subdivisions of the voxel grid, which sets the GI quality and baking cost, see [member subdiv].
+		</enum>
+	</enums>
 </class>

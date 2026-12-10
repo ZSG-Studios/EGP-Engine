@@ -26,4 +26,9 @@
 			Used by [member ProjectSettings.editor/naming/script_name_casing] to set the default script name casing to [code]camelCase[/code].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ScriptNameCasing">
+			Specifies the casing used for script file names, see [method ScriptLanguageExtension._preferred_file_name_casing].
+		</enum>
+	</enums>
 </class>

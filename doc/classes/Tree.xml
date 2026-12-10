@@ -526,6 +526,17 @@
 			Only the bottom scroll hint will be shown.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DropModeFlags">
+			Selects where dragged data can be dropped relative to an item. The values are flags that can be combined, see [member drop_mode_flags].
+		</enum>
+		<enum name="ScrollHintMode">
+			Specifies at which edges scroll hints are shown, see [member scroll_hint_mode].
+		</enum>
+		<enum name="SelectMode">
+			Specifies how cells and rows can be selected, see [member select_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="children_hl_line_color" data_type="color" type="Color" default="Color(0.27, 0.27, 0.27, 1)">
 			The [Color] of the relationship lines between the selected [TreeItem] and its children.

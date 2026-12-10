@@ -475,4 +475,27 @@
 			Use 100% scale for SDFGI on the Y (vertical) axis. SDFGI cells will be as tall as they are wide. This is usually the best choice for highly vertical scenes. The downside is that light leaking may become more noticeable with thin floors and ceilings.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AmbientSource">
+			Specifies where ambient light comes from, see [member ambient_light_source].
+		</enum>
+		<enum name="BGMode">
+			Specifies what is drawn as the background of the scene, see [member background_mode].
+		</enum>
+		<enum name="FogMode">
+			Specifies how fog density is calculated, see [member fog_mode].
+		</enum>
+		<enum name="GlowBlendMode">
+			Specifies how the glow is blended with the scene, see [member glow_blend_mode].
+		</enum>
+		<enum name="ReflectionSource">
+			Specifies where reflected (specular) light comes from, see [member reflected_light_source].
+		</enum>
+		<enum name="SDFGIYScale">
+			Specifies the vertical scale of the SDFGI cells relative to their horizontal size, see [member sdfgi_y_scale].
+		</enum>
+		<enum name="ToneMapper">
+			Specifies the tonemapping curve used to map HDR colors to the displayable range, see [member tonemap_mode].
+		</enum>
+	</enums>
 </class>

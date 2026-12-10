@@ -66,4 +66,18 @@
 			Maximum supported bone update mode.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BoneUpdate">
+			Specifies which parts of the bone transforms are updated from hand tracking, see [member bone_update].
+		</enum>
+		<enum name="Hands">
+			Specifies which hand is tracked, see [member hand].
+		</enum>
+		<enum name="MotionRange">
+			Specifies the range of motion of the tracked hand, for example whether it conforms to a held controller, see [member motion_range].
+		</enum>
+		<enum name="SkeletonRig">
+			Specifies the bone layout of the skeleton that the hand tracking data is applied to, see [member skeleton_rig].
+		</enum>
+	</enums>
 </class>

@@ -906,4 +906,30 @@
 			Hint to indicate that the low quality 8×8 ASTC compression format should be used.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ASTCFormat">
+			Hints which ASTC block size to use when compressing. Superseded by [enum CompressProfile], see [method compress].
+		</enum>
+		<enum name="AlphaMode">
+			Describes how the image uses its alpha channel, as returned by [method detect_alpha].
+		</enum>
+		<enum name="CompressMode">
+			Specifies the VRAM compression format, see [method compress] and [method compress_from_channels].
+		</enum>
+		<enum name="CompressProfile">
+			Specifies whether compression favors quality or a smaller size, see [method compress] and [method compress_from_channels].
+		</enum>
+		<enum name="CompressSource">
+			Describes the kind of data in the source image, which helps pick the best compression method, see [method compress] and [method detect_used_channels].
+		</enum>
+		<enum name="Format">
+			Specifies the pixel data format of an image, see [method get_format], [method convert] and [method create_from_data].
+		</enum>
+		<enum name="Interpolation">
+			Specifies the interpolation method used when resizing an image, see [method resize] and [method resize_to_po2].
+		</enum>
+		<enum name="UsedChannels">
+			Describes which color channels an image actually uses, as returned by [method detect_used_channels] and taken by [method compress_from_channels].
+		</enum>
+	</enums>
 </class>

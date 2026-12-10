@@ -222,4 +222,15 @@
 			Represents the size of the [enum SourceGeometryMode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ParsedGeometryType">
+			Specifies which kinds of nodes are parsed as source geometry when baking, see [member parsed_geometry_type].
+		</enum>
+		<enum name="SamplePartitionType">
+			Specifies how the baked outlines are partitioned into navigation polygons, see [member sample_partition_type].
+		</enum>
+		<enum name="SourceGeometryMode">
+			Specifies which nodes are searched for source geometry when baking, see [member source_geometry_mode].
+		</enum>
+	</enums>
 </class>

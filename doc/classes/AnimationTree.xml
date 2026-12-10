@@ -57,4 +57,9 @@
 			Do not process animation automatically; advance it manually. Equivalent to [constant AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AnimationProcessCallback">
+			Specifies when the [AnimationTree] updates its animations, see [method set_process_callback]. Superseded by [enum AnimationMixer.AnimationCallbackModeProcess] and [member AnimationMixer.callback_mode_process].
+		</enum>
+	</enums>
 </class>

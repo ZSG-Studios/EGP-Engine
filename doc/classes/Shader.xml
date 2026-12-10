@@ -85,4 +85,9 @@
 			Mode used for drawing to DrawableTexture resources via blit calls.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			Specifies the shader type, which determines what the shader is used for (3D, 2D, particles, sky, fog or texture blit), see [method get_mode].
+		</enum>
+	</enums>
 </class>

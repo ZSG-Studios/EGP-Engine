@@ -150,4 +150,9 @@
 			In other words, the reference target's coordinates are treated as if it was placed directly under the [Skeleton3D] parent of the [BoneConstraint3D].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ReferenceType">
+			Specifies whether a setting's reference target is a bone or a [Node3D], see [method set_reference_type].
+		</enum>
+	</enums>
 </class>

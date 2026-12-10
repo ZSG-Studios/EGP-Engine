@@ -73,4 +73,9 @@
 			7 by 7 pixel ArUco marker dictionary with 1000 IDs.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ArucoDict">
+			Specifies the ArUco marker dictionary used to detect markers, see [member aruco_dict].
+		</enum>
+	</enums>
 </class>

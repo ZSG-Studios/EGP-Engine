@@ -46,4 +46,9 @@
 			Cutting off at 24 dB per octave. One octave is twice the frequency above [member cutoff_hz], or half the frequency below [member cutoff_hz].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="FilterDB">
+			Specifies the steepness of the filter's cutoff slope in decibels per octave, see [member db].
+		</enum>
+	</enums>
 </class>

@@ -3254,4 +3254,72 @@
 			Represents the size of the [enum Variant.Operator] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ClockDirection">
+			Specifies a rotation direction, clockwise or counterclockwise, for example in [method Image.rotate_90].
+		</enum>
+		<enum name="Corner">
+			Identifies one of the four corners of a rectangle, for example in [method StyleBoxFlat.set_corner_radius].
+		</enum>
+		<enum name="Error">
+			Error codes returned by many engine methods, such as [method ResourceSaver.save] and [method FileAccess.get_open_error]. [constant OK] means success.
+		</enum>
+		<enum name="EulerOrder">
+			Specifies the order in which the axes of Euler angles are applied, see [member Node3D.rotation_order] and [method Basis.get_euler].
+		</enum>
+		<enum name="HorizontalAlignment">
+			Specifies how text or content is aligned horizontally, see [member Label.horizontal_alignment] and [method Font.draw_string].
+		</enum>
+		<enum name="InlineAlignment">
+			Specifies how an inline object, such as an image in [method RichTextLabel.add_image], is aligned vertically relative to the surrounding text line.
+		</enum>
+		<enum name="JoyAxis">
+			Identifies a game controller axis, see [member InputEventJoypadMotion.axis] and [method Input.get_joy_axis].
+		</enum>
+		<enum name="JoyButton">
+			Identifies a game controller button, see [member InputEventJoypadButton.button_index] and [method Input.is_joy_button_pressed].
+		</enum>
+		<enum name="Key">
+			Keyboard key codes, used by [member InputEventKey.keycode], [member InputEventKey.physical_keycode] and [method Input.is_key_pressed].
+		</enum>
+		<enum name="KeyLocation">
+			Specifies which physical side of the keyboard a key that appears twice (such as Shift or Ctrl) is on, see [member InputEventKey.location].
+		</enum>
+		<enum name="KeyModifierMask">
+			Masks for the modifier keys of a key code. The values are flags that can be combined with a [enum Key] value, see [method InputEventWithModifiers.get_modifiers_mask] and [method InputEventKey.get_keycode_with_modifiers].
+		</enum>
+		<enum name="MIDIMessage">
+			Identifies the type of a MIDI message, see [member InputEventMIDI.message].
+		</enum>
+		<enum name="MethodFlags">
+			Flags describing the properties of a method, such as being const, virtual or static. The values can be combined and appear in the [code]flags[/code] entry of [method Object.get_method_list].
+		</enum>
+		<enum name="MouseButton">
+			Identifies a mouse button or wheel direction, see [member InputEventMouseButton.button_index] and [method Input.is_mouse_button_pressed].
+		</enum>
+		<enum name="MouseButtonMask">
+			Masks for mouse buttons. The values are flags that can be combined, see [member InputEventMouse.button_mask] and [method Input.get_mouse_button_mask].
+		</enum>
+		<enum name="Orientation">
+			Represents a horizontal or vertical orientation.
+		</enum>
+		<enum name="PropertyHint">
+			Hints that tell the editor how to edit a property, used in the [code]hint[/code] entry of a property's information, see [method Object.get_property_list].
+		</enum>
+		<enum name="PropertyUsageFlags">
+			Flags that describe how a property is stored and shown in the editor. The values can be combined and are used in the [code]usage[/code] entry of a property's information, see [method Object.get_property_list].
+		</enum>
+		<enum name="Side">
+			Identifies one of the four sides of a rectangle, for example in [method Control.set_anchor] and [method Control.set_offset].
+		</enum>
+		<enum name="Variant.Operator">
+			Identifies the operators, such as comparison, arithmetic, bitwise and logical operators, that can be applied to [Variant] values.
+		</enum>
+		<enum name="Variant.Type">
+			Identifies the type of a [Variant] value, as returned by [method typeof].
+		</enum>
+		<enum name="VerticalAlignment">
+			Specifies how text or content is aligned vertically, see [member Label.vertical_alignment].
+		</enum>
+	</enums>
 </class>

@@ -210,4 +210,9 @@
 			Direction is not calculated.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TailDirection">
+			Specifies how the tail direction of a bone is determined, see [method set_tail_direction].
+		</enum>
+	</enums>
 </class>

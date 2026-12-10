@@ -53,4 +53,9 @@
 			Tracking information is considered accurate and up to date.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TrackingConfidence">
+			Describes how reliable the tracking data of a pose is, see [member tracking_confidence].
+		</enum>
+	</enums>
 </class>

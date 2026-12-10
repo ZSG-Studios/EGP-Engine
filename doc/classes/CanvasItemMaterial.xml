@@ -58,4 +58,12 @@
 			Render the material as if there were only light.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BlendMode">
+			Specifies how the colors of the object are blended with the background, see [member blend_mode].
+		</enum>
+		<enum name="LightMode">
+			Specifies how the object reacts to 2D lights, see [member light_mode].
+		</enum>
+	</enums>
 </class>

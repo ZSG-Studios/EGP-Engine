@@ -172,4 +172,12 @@
 			This mode draws cuts off all values below a spatially-deterministic threshold, the rest will remain opaque.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AlphaCutMode">
+			Specifies how transparency of the text is handled when rendering, see [member alpha_cut].
+		</enum>
+		<enum name="DrawFlags">
+			Identifies a drawing option of the label, such as shading or double-sided rendering, see [method set_draw_flag].
+		</enum>
+	</enums>
 </class>

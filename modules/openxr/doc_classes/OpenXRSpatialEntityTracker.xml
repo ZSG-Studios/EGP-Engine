@@ -78,4 +78,9 @@
 			This anchor is currently being tracked.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EntityTrackingState">
+			Describes whether a spatial entity is currently being tracked, see [member spatial_tracking_state].
+		</enum>
+	</enums>
 </class>

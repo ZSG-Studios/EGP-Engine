@@ -477,6 +477,11 @@
 			Unit vector pointing towards the rear side (back) of imported 3D assets.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Axis">
+			Identifies one of the three axes (X, Y or Z), as returned by [method max_axis_index] and [method min_axis_index].
+		</enum>
+	</enums>
 	<operators>
 		<operator name="operator !=">
 			<return type="bool" />

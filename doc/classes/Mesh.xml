@@ -380,4 +380,21 @@
 			Blend shapes are relative to base weight.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ArrayCustomFormat">
+			Specifies the data format of a custom channel ([constant ARRAY_CUSTOM0] to [constant ARRAY_CUSTOM3]). It is stored in the surface format, shifted by [constant ARRAY_FORMAT_CUSTOM0_SHIFT] and the following custom shift constants.
+		</enum>
+		<enum name="ArrayFormat">
+			Describes which vertex arrays a surface contains and how they are stored. The values are flags that can be combined, see [method ArrayMesh.add_surface_from_arrays] and [method ArrayMesh.surface_get_format].
+		</enum>
+		<enum name="ArrayType">
+			Identifies the index of each array in a surface's array list, as used by [method ArrayMesh.add_surface_from_arrays] and [method surface_get_arrays].
+		</enum>
+		<enum name="BlendShapeMode">
+			Specifies how blend shape data is interpreted, see [member ArrayMesh.blend_shape_mode].
+		</enum>
+		<enum name="PrimitiveType">
+			Specifies how the vertices of a surface are assembled into primitives (points, lines or triangles), see [method ArrayMesh.add_surface_from_arrays] and [method SurfaceTool.begin].
+		</enum>
+	</enums>
 </class>

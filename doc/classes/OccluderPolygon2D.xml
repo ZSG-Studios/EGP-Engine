@@ -30,4 +30,9 @@
 			Culling is performed in the counterclockwise direction. See [member cull_mode].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CullMode">
+			Specifies which winding direction of the polygon casts shadows, see [member cull_mode].
+		</enum>
+	</enums>
 </class>

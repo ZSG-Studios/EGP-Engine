@@ -174,4 +174,12 @@
 			Attempt to interpolate using Basis slerping (spherical linear interpolation) where possible, otherwise fall back to lerping.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PhysicsInterpolationQuality">
+			Specifies the quality of physics interpolation for the instances, see [member physics_interpolation_quality].
+		</enum>
+		<enum name="TransformFormat">
+			Specifies whether the instances use 2D or 3D transforms, see [member transform_format].
+		</enum>
+	</enums>
 </class>

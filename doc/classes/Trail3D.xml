@@ -113,4 +113,9 @@
 			Represents the size of the [enum LimitMode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="LimitMode">
+			Specifies whether the trail is limited by the lifetime of its points or by its length, see [member limit_mode].
+		</enum>
+	</enums>
 </class>

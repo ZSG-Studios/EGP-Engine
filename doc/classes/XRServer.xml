@@ -234,4 +234,12 @@
 			Does not reset the orientation of the HMD, only the position of the player gets centered.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="RotationMode">
+			Specifies which parts of the headset's rotation are reset when recentering, see [method center_on_hmd].
+		</enum>
+		<enum name="TrackerType">
+			Identifies the type of an XR tracker, see [member XRTracker.type]. The values are flags that can be combined to filter trackers in [method get_trackers].
+		</enum>
+	</enums>
 </class>

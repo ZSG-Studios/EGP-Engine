@@ -147,4 +147,18 @@
 			Enumerated value for an optional rotation axis.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BoneAxis">
+			Identifies a signed axis in a bone's local space, for example the forward axis in [member LookAtModifier3D.forward_axis].
+		</enum>
+		<enum name="BoneDirection">
+			Specifies the direction of the end bone of a chain, for example in [method SpringBoneSimulator3D.set_end_bone_direction] and [method ChainIK3D.set_end_bone_direction].
+		</enum>
+		<enum name="RotationAxis">
+			Specifies the axis a bone is allowed to rotate around, for example in [method SpringBoneSimulator3D.set_rotation_axis] and [method IterateIK3D.set_joint_rotation_axis].
+		</enum>
+		<enum name="SecondaryDirection">
+			Specifies an optional secondary direction, such as the pole direction in [method TwoBoneIK3D.set_pole_direction] or the limitation right axis in [method IterateIK3D.set_joint_limitation_right_axis].
+		</enum>
+	</enums>
 </class>

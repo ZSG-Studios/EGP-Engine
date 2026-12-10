@@ -30,4 +30,9 @@
 			If enabled, the particle starts with the [code]CUSTOM[/code] data defined by this node.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EmitFlags">
+			Selects which properties of the emitted particle are set by this node. The values are flags that can be combined, see [member flags].
+		</enum>
+	</enums>
 </class>

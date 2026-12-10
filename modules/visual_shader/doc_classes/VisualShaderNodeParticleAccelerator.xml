@@ -27,4 +27,9 @@
 			Represents the size of the [enum Mode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			Specifies the direction in which the particles are accelerated, see [member mode].
+		</enum>
+	</enums>
 </class>

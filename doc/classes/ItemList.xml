@@ -531,6 +531,17 @@
 			Only the bottom scroll hint will be shown.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="IconMode">
+			Specifies where an item's icon is placed relative to its text, see [member icon_mode].
+		</enum>
+		<enum name="ScrollHintMode">
+			Specifies at which edges scroll hints are shown, see [member scroll_hint_mode].
+		</enum>
+		<enum name="SelectMode">
+			Specifies how items can be selected, see [member select_mode].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="font_color" data_type="color" type="Color" default="Color(0.65, 0.65, 0.65, 1)">
 			Default text [Color] of the item.

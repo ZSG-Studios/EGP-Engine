@@ -155,4 +155,12 @@
 			Executes doppler tracking during physics frames (see [constant Node.NOTIFICATION_INTERNAL_PHYSICS_PROCESS]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AttenuationModel">
+			Specifies how the volume of the sound decreases with distance from the listener, see [member attenuation_model].
+		</enum>
+		<enum name="DopplerTracking">
+			Specifies in which process step the Doppler effect is calculated, if at all, see [member doppler_tracking].
+		</enum>
+	</enums>
 </class>

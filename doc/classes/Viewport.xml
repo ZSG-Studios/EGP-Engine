@@ -831,4 +831,48 @@
 			Represents the size of the [enum VRSUpdateMode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AnisotropicFiltering">
+			Specifies the maximum level of anisotropic texture filtering, see [member anisotropic_filtering_level].
+		</enum>
+		<enum name="DebugDraw">
+			Selects a debug visualization drawn instead of the normal rendering of the viewport, see [member debug_draw].
+		</enum>
+		<enum name="DefaultCanvasItemTextureFilter">
+			Specifies the default texture filter for [CanvasItem]s in the viewport, see [member canvas_item_default_texture_filter].
+		</enum>
+		<enum name="DefaultCanvasItemTextureRepeat">
+			Specifies the default texture repeat mode for [CanvasItem]s in the viewport, see [member canvas_item_default_texture_repeat].
+		</enum>
+		<enum name="MSAA">
+			Specifies the number of multisample antialiasing samples, see [member msaa_2d] and [member msaa_3d].
+		</enum>
+		<enum name="PositionalShadowAtlasQuadrantSubdiv">
+			Specifies into how many shadow maps a quadrant of the positional shadow atlas is subdivided, see [method set_positional_shadow_atlas_quadrant_subdiv].
+		</enum>
+		<enum name="RenderInfo">
+			Selects which rendering statistic is returned by [method get_render_info].
+		</enum>
+		<enum name="RenderInfoType">
+			Selects the rendering pass (visible, shadow or canvas) whose statistics are returned by [method get_render_info].
+		</enum>
+		<enum name="SDFOversize">
+			Specifies how far the 2D signed distance field extends beyond the viewport's edges, see [member sdf_oversize].
+		</enum>
+		<enum name="SDFScale">
+			Specifies the resolution scale of the 2D signed distance field, see [member sdf_scale].
+		</enum>
+		<enum name="Scaling3DMode">
+			Specifies the method used to scale the 3D rendering to the viewport size, see [member scaling_3d_mode].
+		</enum>
+		<enum name="ScreenSpaceAA">
+			Specifies the screen-space antialiasing method, see [member screen_space_aa].
+		</enum>
+		<enum name="VRSMode">
+			Specifies the source of the variable rate shading map, see [member vrs_mode].
+		</enum>
+		<enum name="VRSUpdateMode">
+			Specifies how often the variable rate shading texture is updated, see [member vrs_update_mode].
+		</enum>
+	</enums>
 </class>

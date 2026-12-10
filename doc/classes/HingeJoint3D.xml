@@ -110,4 +110,12 @@
 			Represents the size of the [enum Flag] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Flag">
+			Identifies a feature of the hinge that can be enabled, such as its angular limit or motor, see [method set_flag].
+		</enum>
+		<enum name="Param">
+			Identifies a hinge parameter, such as a limit, softness or motor setting, see [method set_param].
+		</enum>
+	</enums>
 </class>

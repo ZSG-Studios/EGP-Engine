@@ -81,4 +81,12 @@
 			Apply custom ambient lighting inside the [ReflectionProbe]'s box defined by its [member size]. See [member ambient_color] and [member ambient_color_energy].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AmbientMode">
+			Specifies the source of ambient light inside the probe's area, see [member ambient_mode].
+		</enum>
+		<enum name="UpdateMode">
+			Specifies how often the reflection probe is updated, see [member update_mode].
+		</enum>
+	</enums>
 </class>

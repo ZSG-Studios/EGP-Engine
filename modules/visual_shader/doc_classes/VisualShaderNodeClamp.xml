@@ -36,4 +36,9 @@
 			Represents the size of the [enum OpType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="OpType">
+			Specifies the type of the operands and the result, see [member op_type].
+		</enum>
+	</enums>
 </class>
