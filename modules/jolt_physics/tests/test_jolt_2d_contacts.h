@@ -182,4 +182,48 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact 
 	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two coplanar boxes does not catch") {
+	// Godot's 2D boxes have sharp corners, so two boxes side by side make one flat floor: a frictionless circle sliding
+	// over the seam between them keeps its speed and its height. A rounded corner at the seam would leave a notch that
+	// the circle dips into and is pushed back out of, slowing it or bouncing it up.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	// Floor top at y = 0, the seam at x = 0.
+	const RID floor_half = scope.rectangle(Vector2(100, 20));
+	const RID left = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(-100, 20)), floor_half);
+	const RID right = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(100, 20)), floor_half);
+	const RID circle = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-60, -10)), scope.circle(real_t(10.0)));
+	for (const RID &body : { left, right, circle }) {
+		scope.server->body_set_param(body, PS2DE::BODY_PARAM_FRICTION, real_t(0.0));
+	}
+	scope.server->body_set_state(circle, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	scope.server->body_set_state(circle, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(200, 0));
+
+	// 0.6 s at 200 px/s: the circle crosses the seam at about 0.3 s and ends near x = 60. y grows downwards, so the lowest
+	// point reached is the largest y and the highest the smallest.
+	real_t lowest = real_t(-10.0);
+	real_t highest = real_t(-10.0);
+	for (int i = 0; i < 36; i++) {
+		scope.step();
+		const real_t y = scope.get_transform(circle).get_origin().y;
+		lowest = MAX(lowest, y);
+		highest = MIN(highest, y);
+	}
+
+	const Vector2 position = scope.get_transform(circle).get_origin();
+	const Vector2 velocity = scope.get_linear_velocity(circle);
+	CAPTURE(position);
+	CAPTURE(velocity);
+	CAPTURE(lowest);
+	CAPTURE(highest);
+	REQUIRE_OR_RETURN(position.x > real_t(0.0), "The circle did not reach the seam.");
+	CHECK(is_near(velocity.x, real_t(200.0), real_t(1.0)));
+	CHECK(is_near(position.x, real_t(60.0), real_t(2.0)));
+	// The height stays within a contact slop of resting on the floor: no dip into a notch, no bounce out of it.
+	CHECK(lowest < real_t(-9.5));
+	CHECK(highest > real_t(-10.5));
+}
+
 } // namespace TestJolt2DContacts
