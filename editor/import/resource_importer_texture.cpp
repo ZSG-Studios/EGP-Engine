@@ -306,95 +306,129 @@ void ResourceImporterTexture::get_import_options(const String &p_path, List<Impo
 	}
 }
 
-void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<Image> &p_image, CompressMode p_compress_mode, Image::UsedChannels p_channels, Image::CompressMode p_compress_format, Image::CompressProfile p_compress_profile, float p_lossy_quality, const Image::BasisUniversalPackerParams &p_basisu_params, Image::BPTCFormat p_bptc_format) {
-	// The ctex header stores width and height as 16-bit values.
-	ERR_FAIL_COND_MSG(p_image->get_width() > UINT16_MAX || p_image->get_height() > UINT16_MAX, vformat("Can't save a %dx%d texture: the CompressedTexture2D format supports at most %d pixels per side.", p_image->get_width(), p_image->get_height(), UINT16_MAX));
+Error ResourceImporterTexture::make_ctex_image(const Ref<Image> &p_image, CompressMode p_compress_mode, Image::UsedChannels p_channels, Image::CompressMode p_compress_format, Image::CompressProfile p_compress_profile, float p_lossy_quality, const Image::BasisUniversalPackerParams &p_basisu_params, Image::BPTCFormat p_bptc_format, CtexImage &r_ctex) {
+	// The ctex header stores width and height as 16-bit values. Everything is checked here, before the caller writes any byte.
+	ERR_FAIL_COND_V_MSG(p_image->get_width() > UINT16_MAX || p_image->get_height() > UINT16_MAX, ERR_INVALID_PARAMETER, vformat("Can't save a %dx%d texture: the CompressedTexture2D format supports at most %d pixels per side.", p_image->get_width(), p_image->get_height(), UINT16_MAX));
+
+	Ref<Image> image = p_image;
+	r_ctex.sized_chunks = false;
+	r_ctex.chunks.clear();
 
 	switch (p_compress_mode) {
 		case COMPRESS_LOSSLESS: {
 			bool lossless_force_png = GLOBAL_GET("rendering/textures/lossless_compression/force_png") || !Image::_webp_mem_loader_func; // WebP module disabled or png is forced.
 			bool use_webp = !lossless_force_png && p_image->get_width() <= 16383 && p_image->get_height() <= 16383; // WebP has a size limit.
 
-			f->store_32(use_webp ? CompressedTexture2D::DATA_FORMAT_WEBP : CompressedTexture2D::DATA_FORMAT_PNG);
-			f->store_16(static_cast<uint16_t>(p_image->get_width()));
-			f->store_16(static_cast<uint16_t>(p_image->get_height()));
-			f->store_32(p_image->get_mipmap_count());
-			f->store_32(p_image->get_format());
-
+			r_ctex.data_format = use_webp ? CompressedTexture2D::DATA_FORMAT_WEBP : CompressedTexture2D::DATA_FORMAT_PNG;
+			r_ctex.sized_chunks = true;
 			for (int i = 0; i < p_image->get_mipmap_count() + 1; i++) {
-				Vector<uint8_t> data;
 				if (use_webp) {
-					data = Image::webp_lossless_packer(i ? p_image->get_image_from_mipmap(i) : p_image);
+					r_ctex.chunks.push_back(Image::webp_lossless_packer(i ? p_image->get_image_from_mipmap(i) : p_image));
 				} else {
-					data = Image::png_packer(i ? p_image->get_image_from_mipmap(i) : p_image);
+					r_ctex.chunks.push_back(Image::png_packer(i ? p_image->get_image_from_mipmap(i) : p_image));
 				}
-
-				const uint64_t data_size = data.size();
-
-				ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
-				f->store_32(static_cast<uint32_t>(data_size));
-				f->store_buffer(data.ptr(), data_size);
 			}
-
 		} break;
 		case COMPRESS_LOSSY: {
-			f->store_32(CompressedTexture2D::DATA_FORMAT_WEBP);
-			f->store_16(static_cast<uint16_t>(p_image->get_width()));
-			f->store_16(static_cast<uint16_t>(p_image->get_height()));
-			f->store_32(p_image->get_mipmap_count());
-			f->store_32(p_image->get_format());
-
+			r_ctex.data_format = CompressedTexture2D::DATA_FORMAT_WEBP;
+			r_ctex.sized_chunks = true;
 			for (int i = 0; i < p_image->get_mipmap_count() + 1; i++) {
-				Vector<uint8_t> data = Image::webp_lossy_packer(i ? p_image->get_image_from_mipmap(i) : p_image, p_lossy_quality);
-				const uint64_t data_size = data.size();
-
-				ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
-				f->store_32(static_cast<uint32_t>(data_size));
-				f->store_buffer(data.ptr(), data_size);
+				r_ctex.chunks.push_back(Image::webp_lossy_packer(i ? p_image->get_image_from_mipmap(i) : p_image, p_lossy_quality));
 			}
-
 		} break;
 		case COMPRESS_VRAM_COMPRESSED: {
-			Ref<Image> image = p_image->duplicate();
+			image = p_image->duplicate();
 			image->_compress_from_channels(p_compress_format, p_channels, p_compress_profile, p_bptc_format);
 
-			f->store_32(CompressedTexture2D::DATA_FORMAT_IMAGE);
-			f->store_16(static_cast<uint16_t>(image->get_width()));
-			f->store_16(static_cast<uint16_t>(image->get_height()));
-			f->store_32(image->get_mipmap_count());
-			f->store_32(image->get_format());
-			f->store_buffer(image->get_data());
-
+			r_ctex.data_format = CompressedTexture2D::DATA_FORMAT_IMAGE;
+			r_ctex.chunks.push_back(image->get_data());
 		} break;
 		case COMPRESS_VRAM_UNCOMPRESSED: {
-			f->store_32(CompressedTexture2D::DATA_FORMAT_IMAGE);
-			f->store_16(static_cast<uint16_t>(p_image->get_width()));
-			f->store_16(static_cast<uint16_t>(p_image->get_height()));
-			f->store_32(p_image->get_mipmap_count());
-			f->store_32(p_image->get_format());
-			f->store_buffer(p_image->get_data());
-
+			r_ctex.data_format = CompressedTexture2D::DATA_FORMAT_IMAGE;
+			r_ctex.chunks.push_back(p_image->get_data());
 		} break;
 		case COMPRESS_BASIS_UNIVERSAL: {
-			f->store_32(CompressedTexture2D::DATA_FORMAT_BASIS_UNIVERSAL);
-			f->store_16(static_cast<uint16_t>(p_image->get_width()));
-			f->store_16(static_cast<uint16_t>(p_image->get_height()));
-			f->store_32(p_image->get_mipmap_count());
-			f->store_32(p_image->get_format());
-
-			Vector<uint8_t> data = Image::basis_universal_packer(p_image, p_channels, p_basisu_params);
-			const uint64_t data_size = data.size();
-
-			ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
-			f->store_32(static_cast<uint32_t>(data_size));
-			f->store_buffer(data.ptr(), data_size);
+			r_ctex.data_format = CompressedTexture2D::DATA_FORMAT_BASIS_UNIVERSAL;
+			r_ctex.sized_chunks = true;
+			r_ctex.chunks.push_back(Image::basis_universal_packer(p_image, p_channels, p_basisu_params));
 		} break;
+	}
+
+	if (r_ctex.sized_chunks) {
+		for (const Vector<uint8_t> &chunk : r_ctex.chunks) {
+			ERR_FAIL_COND_V_MSG(static_cast<uint64_t>(chunk.size()) > UINT32_MAX, ERR_INVALID_DATA, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
+		}
+	}
+
+	r_ctex.width = static_cast<uint16_t>(image->get_width());
+	r_ctex.height = static_cast<uint16_t>(image->get_height());
+	r_ctex.mipmap_count = image->get_mipmap_count();
+	r_ctex.format = image->get_format();
+	return OK;
+}
+
+void ResourceImporterTexture::store_ctex_image(Ref<FileAccess> f, const CtexImage &p_ctex) {
+	f->store_32(p_ctex.data_format);
+	f->store_16(p_ctex.width);
+	f->store_16(p_ctex.height);
+	f->store_32(p_ctex.mipmap_count);
+	f->store_32(p_ctex.format);
+
+	for (const Vector<uint8_t> &chunk : p_ctex.chunks) {
+		if (p_ctex.sized_chunks) {
+			f->store_32(static_cast<uint32_t>(chunk.size())); // Checked by make_ctex_image().
+			f->store_buffer(chunk.ptr(), chunk.size());
+		} else {
+			f->store_buffer(chunk);
+		}
 	}
 }
 
-void ResourceImporterTexture::_save_ctex(const Ref<Image> &p_image, const String &p_to_path, CompressMode p_compress_mode, float p_lossy_quality, const Image::BasisUniversalPackerParams &p_basisu_params, Image::CompressMode p_vram_compression, Image::CompressProfile p_vram_compression_profile, bool p_mipmaps, bool p_detect_3d, bool p_detect_roughness, bool p_detect_normal, bool p_force_normal, bool p_srgb_friendly, uint32_t p_limit_mipmap, const Ref<Image> &p_normal, Image::RoughnessChannel p_roughness_channel, bool p_preserve_alpha_test_coverage, float p_alpha_test_coverage) {
+Error ResourceImporterTexture::_save_ctex(const Ref<Image> &p_image, const String &p_to_path, CompressMode p_compress_mode, float p_lossy_quality, const Image::BasisUniversalPackerParams &p_basisu_params, Image::CompressMode p_vram_compression, Image::CompressProfile p_vram_compression_profile, bool p_mipmaps, bool p_detect_3d, bool p_detect_roughness, bool p_detect_normal, bool p_force_normal, bool p_srgb_friendly, uint32_t p_limit_mipmap, const Ref<Image> &p_normal, Image::RoughnessChannel p_roughness_channel, bool p_preserve_alpha_test_coverage, float p_alpha_test_coverage) {
+	if ((p_compress_mode == COMPRESS_LOSSLESS || p_compress_mode == COMPRESS_LOSSY) && p_image->get_format() >= Image::FORMAT_RF) {
+		p_compress_mode = COMPRESS_VRAM_UNCOMPRESSED; //these can't go as lossy
+	}
+
+	Ref<Image> image = p_image->duplicate();
+
+	if (p_mipmaps) {
+		if (!image->has_mipmaps() || p_force_normal) {
+			image->generate_mipmaps(p_force_normal, p_preserve_alpha_test_coverage, p_alpha_test_coverage);
+		}
+
+	} else {
+		image->clear_mipmaps();
+	}
+
+	// Generate roughness mipmaps from normal texture.
+	if (image->has_mipmaps() && p_normal.is_valid()) {
+		image->generate_mipmap_roughness(p_roughness_channel, p_normal);
+	}
+
+	// Optimization: Only check for color channels when compressing as BasisU or VRAM.
+	Image::UsedChannels used_channels = Image::USED_CHANNELS_RGBA;
+
+	if (p_compress_mode == COMPRESS_BASIS_UNIVERSAL || p_compress_mode == COMPRESS_VRAM_COMPRESSED) {
+		Image::CompressSource comp_source = Image::COMPRESS_SOURCE_GENERIC;
+		if (p_force_normal) {
+			comp_source = Image::COMPRESS_SOURCE_NORMAL;
+		} else if (p_srgb_friendly) {
+			comp_source = Image::COMPRESS_SOURCE_SRGB;
+		}
+
+		used_channels = image->detect_used_channels(comp_source);
+	}
+
+	// Encode and check everything before the file is opened, so a texture the format can't hold fails the import
+	// instead of leaving a truncated file behind.
+	CtexImage ctex;
+	const Error err = make_ctex_image(image, p_compress_mode, used_channels, p_vram_compression, p_vram_compression_profile, p_lossy_quality, p_basisu_params, Image::BPTC_DETECT, ctex);
+	if (err != OK) {
+		return err;
+	}
+
 	Ref<FileAccess> f = FileAccess::open(p_to_path, FileAccess::WRITE);
-	ERR_FAIL_COND(f.is_null());
+	ERR_FAIL_COND_V(f.is_null(), ERR_FILE_CANT_OPEN);
 
 	// Godot Streamable Texture 2D.
 	f->store_8('G');
@@ -431,41 +465,8 @@ void ResourceImporterTexture::_save_ctex(const Ref<Image> &p_image, const String
 	f->store_32(0);
 	f->store_32(0);
 
-	if ((p_compress_mode == COMPRESS_LOSSLESS || p_compress_mode == COMPRESS_LOSSY) && p_image->get_format() >= Image::FORMAT_RF) {
-		p_compress_mode = COMPRESS_VRAM_UNCOMPRESSED; //these can't go as lossy
-	}
-
-	Ref<Image> image = p_image->duplicate();
-
-	if (p_mipmaps) {
-		if (!image->has_mipmaps() || p_force_normal) {
-			image->generate_mipmaps(p_force_normal, p_preserve_alpha_test_coverage, p_alpha_test_coverage);
-		}
-
-	} else {
-		image->clear_mipmaps();
-	}
-
-	// Generate roughness mipmaps from normal texture.
-	if (image->has_mipmaps() && p_normal.is_valid()) {
-		image->generate_mipmap_roughness(p_roughness_channel, p_normal);
-	}
-
-	// Optimization: Only check for color channels when compressing as BasisU or VRAM.
-	Image::UsedChannels used_channels = Image::USED_CHANNELS_RGBA;
-
-	if (p_compress_mode == COMPRESS_BASIS_UNIVERSAL || p_compress_mode == COMPRESS_VRAM_COMPRESSED) {
-		Image::CompressSource comp_source = Image::COMPRESS_SOURCE_GENERIC;
-		if (p_force_normal) {
-			comp_source = Image::COMPRESS_SOURCE_NORMAL;
-		} else if (p_srgb_friendly) {
-			comp_source = Image::COMPRESS_SOURCE_SRGB;
-		}
-
-		used_channels = image->detect_used_channels(comp_source);
-	}
-
-	save_to_ctex_format(f, image, p_compress_mode, used_channels, p_vram_compression, p_vram_compression_profile, p_lossy_quality, p_basisu_params, Image::BPTC_DETECT);
+	store_ctex_image(f, ctex);
+	return OK;
 }
 
 void ResourceImporterTexture::_save_editor_meta(const Dictionary &p_metadata, const String &p_to_path) {
@@ -959,8 +960,11 @@ Error ResourceImporterTexture::import(ResourceUID::ID, const String &p_source_fi
 		}
 
 		if (force_uncompressed) {
-			_save_ctex(image, p_save_path + ".ctex", COMPRESS_VRAM_UNCOMPRESSED, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
+			const Error save_err = _save_ctex(image, p_save_path + ".ctex", COMPRESS_VRAM_UNCOMPRESSED, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
 					mipmaps, detect_3d, detect_roughness, detect_normal, force_normal, srgb_friendly_pack, mipmap_limit, normal_image, roughness_channel, mipmaps_preserve_alpha_test_coverage, mipmaps_alpha_test_threshold);
+			if (save_err != OK) {
+				return save_err;
+			}
 		} else {
 			if (can_s3tc_bptc) {
 				Image::CompressMode image_compress_mode;
@@ -974,8 +978,11 @@ Error ResourceImporterTexture::import(ResourceUID::ID, const String &p_source_fi
 					image_compress_format = "s3tc";
 				}
 
-				_save_ctex(image, p_save_path + "." + image_compress_format + ".ctex", compress_mode, lossy, basisu_params, image_compress_mode, image_compress_profile, mipmaps,
+				const Error save_err = _save_ctex(image, p_save_path + "." + image_compress_format + ".ctex", compress_mode, lossy, basisu_params, image_compress_mode, image_compress_profile, mipmaps,
 						detect_3d, detect_roughness, detect_normal, force_normal, srgb_friendly_pack, mipmap_limit, normal_image, roughness_channel, mipmaps_preserve_alpha_test_coverage, mipmaps_alpha_test_threshold);
+				if (save_err != OK) {
+					return save_err;
+				}
 				r_platform_variants->push_back(image_compress_format);
 			}
 
@@ -991,20 +998,29 @@ Error ResourceImporterTexture::import(ResourceUID::ID, const String &p_source_fi
 					image_compress_format = "etc2";
 				}
 
-				_save_ctex(image, p_save_path + "." + image_compress_format + ".ctex", compress_mode, lossy, basisu_params, image_compress_mode, image_compress_profile, mipmaps, detect_3d,
+				const Error save_err = _save_ctex(image, p_save_path + "." + image_compress_format + ".ctex", compress_mode, lossy, basisu_params, image_compress_mode, image_compress_profile, mipmaps, detect_3d,
 						detect_roughness, detect_normal, force_normal, srgb_friendly_pack, mipmap_limit, normal_image, roughness_channel, mipmaps_preserve_alpha_test_coverage, mipmaps_alpha_test_threshold);
+				if (save_err != OK) {
+					return save_err;
+				}
 				r_platform_variants->push_back(image_compress_format);
 			}
 		}
 	} else {
 		// Import normally.
-		_save_ctex(image, p_save_path + ".ctex", compress_mode, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
+		const Error save_err = _save_ctex(image, p_save_path + ".ctex", compress_mode, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
 				mipmaps, detect_3d, detect_roughness, detect_normal, force_normal, srgb_friendly_pack, mipmap_limit, normal_image, roughness_channel, mipmaps_preserve_alpha_test_coverage, mipmaps_alpha_test_threshold);
+		if (save_err != OK) {
+			return save_err;
+		}
 	}
 
 	if (editor_image.is_valid()) {
-		_save_ctex(editor_image, p_save_path + ".editor.ctex", compress_mode, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
+		const Error save_err = _save_ctex(editor_image, p_save_path + ".editor.ctex", compress_mode, lossy, basisu_params, Image::COMPRESS_S3TC /* This is ignored. */, Image::COMPRESS_PROFILE_AUTOMATIC /* This is ignored. */,
 				mipmaps, detect_3d, detect_roughness, detect_normal, force_normal, srgb_friendly_pack, mipmap_limit, normal_image, roughness_channel, mipmaps_preserve_alpha_test_coverage, mipmaps_alpha_test_threshold);
+		if (save_err != OK) {
+			return save_err;
+		}
 
 		// Generate and save editor-specific metadata, which we cannot save to the .import file.
 		Dictionary editor_meta;
