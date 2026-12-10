@@ -52,7 +52,8 @@ TEST_CASE("[PooledList] restore_layout restores the reserved size, free list and
 	}
 	pool.free(1);
 	pool.free(3);
-	const LocalVector<uint32_t> saved = pool.get_freelist();
+	// LocalVector's copy constructor is explicit, so the copy is direct-initialized.
+	const LocalVector<uint32_t> saved(pool.get_freelist());
 	CHECK(saved.size() == 2);
 
 	PooledList<int> restored;
