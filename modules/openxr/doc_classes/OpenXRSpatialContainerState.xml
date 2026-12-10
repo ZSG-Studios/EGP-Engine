@@ -36,4 +36,9 @@
 			The spatial container is in immersive mode.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BoundsMode">
+			Specifies the bounds mode of the spatial container, as returned by [method get_bounds_mode] and requested with [method OpenXRSpatialContainerExtension.request_spatial_container_bounds_mode].
+		</enum>
+	</enums>
 </class>

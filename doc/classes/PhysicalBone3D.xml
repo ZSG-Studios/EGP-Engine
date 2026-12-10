@@ -142,4 +142,12 @@
 			A 6 degrees of freedom joint is applied to the PhysicsBone3D.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DampMode">
+			Specifies whether the bone's damping is added to or replaces the damping of the area or the default value, see [member linear_damp_mode] and [member angular_damp_mode].
+		</enum>
+		<enum name="JointType">
+			Specifies the type of joint that connects the bone to its parent bone, see [member joint_type].
+		</enum>
+	</enums>
 </class>

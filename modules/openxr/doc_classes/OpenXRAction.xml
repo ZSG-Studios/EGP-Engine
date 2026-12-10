@@ -36,4 +36,9 @@
 			This action provides a pose (position and orientation), such as the grip or aim pose of a controller. Each frame, the pose is set on the matching [XRControllerTracker] under the name of the action and can be read with [method XRPositionalTracker.get_pose].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ActionType">
+			Specifies the type of value the action provides, such as a boolean, float, [Vector2] or pose, see [member action_type].
+		</enum>
+	</enums>
 </class>

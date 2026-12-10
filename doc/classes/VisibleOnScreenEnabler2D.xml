@@ -29,4 +29,9 @@
 			Corresponds to [constant Node.PROCESS_MODE_WHEN_PAUSED].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EnableMode">
+			Specifies the process mode the target node gets when it becomes visible on screen, see [member enable_mode].
+		</enum>
+	</enums>
 </class>

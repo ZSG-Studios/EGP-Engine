@@ -1116,6 +1116,29 @@
 			Initial window position is the center of the screen containing the window with the keyboard focus.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ContentScaleAspect">
+			Specifies how the content's aspect ratio is kept when it is scaled to the window size, see [member content_scale_aspect].
+		</enum>
+		<enum name="ContentScaleMode">
+			Specifies how the content is scaled when the window is resized, see [member content_scale_mode].
+		</enum>
+		<enum name="ContentScaleStretch">
+			Specifies whether the content scale factor may be fractional or is rounded down to an integer, see [member content_scale_stretch].
+		</enum>
+		<enum name="Flags">
+			Identifies a window flag set with [method set_flag] and read with [method get_flag].
+		</enum>
+		<enum name="LayoutDirection">
+			Specifies the layout direction of the window's contents, see [method set_layout_direction].
+		</enum>
+		<enum name="Mode">
+			Specifies the display mode of the window, such as windowed, maximized or fullscreen, see [member mode].
+		</enum>
+		<enum name="WindowInitialPosition">
+			Specifies where the window is placed when it is first shown, see [member initial_position].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="title_color" data_type="color" type="Color" default="Color(0.875, 0.875, 0.875, 1)">
 			The color of the title's text.

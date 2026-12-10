@@ -370,4 +370,12 @@
 			Call methods of method tracks immediately when reached during playback. Equivalent to [constant AnimationMixer.ANIMATION_CALLBACK_MODE_METHOD_IMMEDIATE].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AnimationMethodCallMode">
+			Specifies when method call tracks are called, used by the deprecated [method set_method_call_mode]. Use [member AnimationMixer.callback_mode_method] instead.
+		</enum>
+		<enum name="AnimationProcessCallback">
+			Specifies the notification in which animations are updated, used by the deprecated [method set_process_callback]. Use [member AnimationMixer.callback_mode_process] instead.
+		</enum>
+	</enums>
 </class>

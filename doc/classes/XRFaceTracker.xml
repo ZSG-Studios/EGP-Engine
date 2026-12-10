@@ -467,4 +467,9 @@
 			Represents the size of the [enum BlendShapeEntry] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BlendShapeEntry">
+			Identifies a facial blend shape whose weight is set with [method set_blend_shape] and read with [method get_blend_shape].
+		</enum>
+	</enums>
 </class>

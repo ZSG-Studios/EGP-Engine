@@ -42,4 +42,12 @@
 			Represents the size of the [enum TextureType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Source">
+			Specifies where the cubemap to sample comes from, see [member source].
+		</enum>
+		<enum name="TextureType">
+			Specifies the type of data the cubemap holds, which sets its shader hint, see [member texture_type].
+		</enum>
+	</enums>
 </class>

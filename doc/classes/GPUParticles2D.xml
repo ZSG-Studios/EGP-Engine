@@ -187,4 +187,12 @@
 			Particle starts with specified [code]CUSTOM[/code] data.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DrawOrder">
+			Specifies the order in which particles are drawn, see [member draw_order].
+		</enum>
+		<enum name="EmitFlags">
+			Specifies which of the given values a particle emitted with [method emit_particle] uses. These are flags that can be combined.
+		</enum>
+	</enums>
 </class>

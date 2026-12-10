@@ -24,4 +24,9 @@
 			Represents the size of the [enum Function] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Function">
+			Specifies which special floating-point value the node checks for, see [member function].
+		</enum>
+	</enums>
 </class>

@@ -92,4 +92,9 @@
 			If [code]true[/code], mesh compression will not be used. Consider enabling if you notice blocky artifacts in your mesh normals or UVs, or if you have meshes that are larger than a few thousand meters in each direction.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ImportFlags">
+			Import options passed in the [code]flags[/code] argument of [method _import_scene]. These are flags that can be combined.
+		</enum>
+	</enums>
 </class>

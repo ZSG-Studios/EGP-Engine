@@ -925,6 +925,26 @@
 			Image size is given as a multiplier of the surrounding font size.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ImageUnit">
+			Specifies the unit in which an image's width or height is given, see [method add_image] and [method update_image].
+		</enum>
+		<enum name="ImageUpdateMask">
+			Selects which properties of an image [method update_image] changes. These are flags that can be combined.
+		</enum>
+		<enum name="ListType">
+			Specifies how the items of a list are marked, see [method push_list].
+		</enum>
+		<enum name="MenuItems">
+			Identifies an item of the context menu, which can be activated with [method menu_option].
+		</enum>
+		<enum name="MetaUnderline">
+			Specifies when meta tag text is underlined, see [method push_meta].
+		</enum>
+		<enum name="ResourceAccessFlag">
+			Locations BBCode is allowed to load resource files from, see [member resource_access_flags]. These are flags that can be combined.
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="default_color" data_type="color" type="Color" default="Color(1, 1, 1, 1)">
 			The default text color.

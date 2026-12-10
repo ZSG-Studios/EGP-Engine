@@ -240,4 +240,15 @@
 			Simulate [url=https://en.wikipedia.org/wiki/Doppler_effect]Doppler effect[/url] by tracking positions of objects that are changed in [code]_physics_process[/code]. Changes in the relative velocity of this camera compared to those objects affect how audio is perceived (changing the audio's [member AudioStreamPlayer3D.pitch_scale]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DopplerTracking">
+			Specifies whether and in which process step the camera's velocity is tracked for the Doppler effect, see [member doppler_tracking].
+		</enum>
+		<enum name="KeepAspect">
+			Specifies which axis keeps its field of view or size when the viewport's aspect ratio changes, see [member keep_aspect].
+		</enum>
+		<enum name="ProjectionType">
+			Specifies the projection the camera uses to render the scene, see [member projection].
+		</enum>
+	</enums>
 </class>

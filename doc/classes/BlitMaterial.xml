@@ -33,4 +33,9 @@
 			Mix blending mode. Colors are assumed to be premultiplied by the alpha (opacity) value.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BlendMode">
+			Specifies how the blitted result is blended with the destination, see [member blend_mode].
+		</enum>
+	</enums>
 </class>

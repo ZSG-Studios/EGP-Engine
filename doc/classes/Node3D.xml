@@ -400,4 +400,9 @@
 			The rotation is edited using a [Basis]. In this mode, the raw [member basis]'s axes can be freely modified, but the [member scale] property is not available.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="RotationEditMode">
+			Specifies how the node's rotation is shown and edited in the Inspector, see [member rotation_edit_mode].
+		</enum>
+	</enums>
 </class>

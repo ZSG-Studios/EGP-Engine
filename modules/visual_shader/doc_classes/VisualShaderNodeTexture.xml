@@ -60,4 +60,12 @@
 			Represents the size of the [enum TextureType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Source">
+			Specifies where the texture to sample comes from, such as a texture resource, the screen or the depth buffer, see [member source].
+		</enum>
+		<enum name="TextureType">
+			Specifies the type of data the texture holds, which sets its shader hint, see [member texture_type].
+		</enum>
+	</enums>
 </class>

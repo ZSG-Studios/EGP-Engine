@@ -51,4 +51,9 @@
 			Plays animation in backward direction.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PlayMode">
+			Specifies the direction in which the animation is played, see [member play_mode].
+		</enum>
+	</enums>
 </class>

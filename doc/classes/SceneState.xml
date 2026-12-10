@@ -192,4 +192,9 @@
 			[b]Note:[/b] Only available in editor builds.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="GenEditState">
+			Specifies how much editing state is generated when a scene is instantiated, see [method PackedScene.instantiate] and [enum PackedScene.GenEditState].
+		</enum>
+	</enums>
 </class>

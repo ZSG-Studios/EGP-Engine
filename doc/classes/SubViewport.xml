@@ -66,4 +66,12 @@
 			Always update the render target.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ClearMode">
+			Specifies when the render target is cleared before drawing, see [member render_target_clear_mode].
+		</enum>
+		<enum name="UpdateMode">
+			Specifies when the viewport's render target is updated, see [member render_target_update_mode].
+		</enum>
+	</enums>
 </class>

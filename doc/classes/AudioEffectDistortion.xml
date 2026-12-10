@@ -50,4 +50,9 @@
 			Flattens the waveform in a smooth manner, until it reaches a sharp peak at [code]drive = 1[/code], following a generic absolute sigmoid function.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Mode">
+			Specifies the distortion algorithm applied to the audio, see [member mode].
+		</enum>
+	</enums>
 </class>

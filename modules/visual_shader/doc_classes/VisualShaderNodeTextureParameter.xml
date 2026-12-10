@@ -109,4 +109,21 @@
 			Represents the size of the [enum TextureSource] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="ColorDefault">
+			Specifies the color sampled when no texture is assigned to the uniform, see [member color_default].
+		</enum>
+		<enum name="TextureFilter">
+			Specifies the filter mode used to sample the texture, see [member texture_filter].
+		</enum>
+		<enum name="TextureRepeat">
+			Specifies whether the texture repeats when sampled outside the 0-1 UV range, see [member texture_repeat].
+		</enum>
+		<enum name="TextureSource">
+			Specifies a built-in source, such as the screen or depth texture, that the uniform reads from, see [member texture_source].
+		</enum>
+		<enum name="TextureType">
+			Specifies the type of data the texture holds, which sets the uniform's hint, see [member texture_type].
+		</enum>
+	</enums>
 </class>

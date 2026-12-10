@@ -93,4 +93,9 @@
 			Represents the size of the [enum EffectCallbackType] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="EffectCallbackType">
+			Specifies the stage of the rendering pipeline at which the effect is run, see [member effect_callback_type].
+		</enum>
+	</enums>
 </class>

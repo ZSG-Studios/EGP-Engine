@@ -142,4 +142,18 @@
 			[b]Note:[/b] Only supported when using the Forward+ rendering method. When using the Compatibility rendering method, this mode acts like [constant VISIBILITY_RANGE_FADE_DISABLED] but with hysteresis disabled.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="GIMode">
+			Specifies how the instance contributes to and receives global illumination, see [member gi_mode].
+		</enum>
+		<enum name="LightmapScale">
+			Lightmap texel density multipliers used by the deprecated [member gi_lightmap_scale]. Use [member gi_lightmap_texel_scale] instead.
+		</enum>
+		<enum name="ShadowCastingSetting">
+			Specifies whether and how the instance casts shadows, see [member cast_shadow].
+		</enum>
+		<enum name="VisibilityRangeFadeMode">
+			Specifies how the instance fades in and out at the limits of its visibility range, see [member visibility_range_fade_mode].
+		</enum>
+	</enums>
 </class>

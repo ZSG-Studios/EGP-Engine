@@ -230,4 +230,18 @@
 			This constant describes that any clip is valid for a specific transition as either source or destination.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AutoAdvanceMode">
+			Specifies whether a clip advances to another clip when it finishes playing, see [method set_clip_auto_advance].
+		</enum>
+		<enum name="FadeMode">
+			Specifies how the clips fade during a transition, see [method add_transition].
+		</enum>
+		<enum name="TransitionFromTime">
+			Specifies when a transition starts relative to the playback of the current clip, see [method add_transition].
+		</enum>
+		<enum name="TransitionToTime">
+			Specifies the position the destination clip starts playing from in a transition, see [method add_transition].
+		</enum>
+	</enums>
 </class>

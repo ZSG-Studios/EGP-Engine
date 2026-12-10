@@ -857,4 +857,15 @@
 			Standard I/O device type is unknown.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="RenderingDriver">
+			Identifies a rendering driver. No method of this class uses it, and its constants are deprecated.
+		</enum>
+		<enum name="StdHandleType">
+			Describes what a standard I/O handle is connected to, as returned by [method get_stdin_type], [method get_stdout_type] and [method get_stderr_type].
+		</enum>
+		<enum name="SystemDir">
+			Identifies a common user directory whose path is returned by [method get_system_dir].
+		</enum>
+	</enums>
 </class>

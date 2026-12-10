@@ -2397,4 +2397,63 @@
 			Bitmap font is scaled to an arbitrary (fractional) size. This is the recommended option for non-pixel art fonts.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AutowrapMode">
+			Specifies how text is wrapped to fit its bounds, used by properties such as [member Label.autowrap_mode].
+		</enum>
+		<enum name="ContourPointTag">
+			Identifies whether a glyph contour point lies on the curve or is a Bézier control point, see [method font_get_glyph_contours].
+		</enum>
+		<enum name="Direction">
+			Specifies the base writing direction of text, see [method shaped_text_set_direction].
+		</enum>
+		<enum name="Feature">
+			Identifies an optional capability of a text server implementation, checked with [method has_feature].
+		</enum>
+		<enum name="FixedSizeScaleMode">
+			Specifies how bitmap fonts are scaled when drawn at a size other than their fixed size, see [method font_set_fixed_size_scale_mode].
+		</enum>
+		<enum name="FontAntialiasing">
+			Specifies the antialiasing method used to render font glyphs, see [method font_set_antialiasing].
+		</enum>
+		<enum name="FontLCDSubpixelLayout">
+			Specifies the subpixel layout used for LCD font antialiasing, see [member ProjectSettings.gui/theme/lcd_subpixel_layout].
+		</enum>
+		<enum name="FontStyle">
+			Style properties of a font, see [method font_set_style]. These are flags that can be combined.
+		</enum>
+		<enum name="GraphemeFlag">
+			Properties of a glyph or grapheme, stored in the [code]flags[/code] entry of glyph data such as that returned by [method shaped_text_get_glyphs]. These are flags that can be combined.
+		</enum>
+		<enum name="Hinting">
+			Specifies how strongly glyph outlines are hinted to the pixel grid, see [method font_set_hinting].
+		</enum>
+		<enum name="JustificationFlag">
+			Options that control how text is justified, see [method shaped_text_fit_to_width]. These are flags that can be combined.
+		</enum>
+		<enum name="LineBreakFlag">
+			Options that control where text is broken into lines and how line edges are trimmed, see [method shaped_text_get_line_breaks]. These are flags that can be combined.
+		</enum>
+		<enum name="Orientation">
+			Specifies whether text is laid out horizontally or vertically, see [method shaped_text_set_orientation].
+		</enum>
+		<enum name="OverrunBehavior">
+			Specifies how text that does not fit its bounds is trimmed, used by properties such as [member Label.text_overrun_behavior].
+		</enum>
+		<enum name="SpacingType">
+			Identifies the kind of extra spacing applied to a font or shaped text, see [method font_set_spacing] and [method shaped_text_set_spacing].
+		</enum>
+		<enum name="StructuredTextParser">
+			Specifies how structured text such as URIs, file paths or lists is split for bidirectional text override, see [method parse_structured_text].
+		</enum>
+		<enum name="SubpixelPositioning">
+			Specifies the precision of subpixel glyph positioning, see [method font_set_subpixel_positioning].
+		</enum>
+		<enum name="TextOverrunFlag">
+			Options that control how text is trimmed to fit a width, see [method shaped_text_overrun_trim_to_width]. These are flags that can be combined.
+		</enum>
+		<enum name="VisibleCharactersBehavior">
+			Specifies how the visible characters limit is applied to text, used by properties such as [member Label.visible_characters_behavior].
+		</enum>
+	</enums>
 </class>

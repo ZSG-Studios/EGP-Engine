@@ -84,4 +84,9 @@
 			Update the timer every process (rendered) frame (see [constant Node.NOTIFICATION_INTERNAL_PROCESS]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="TimerProcessCallback">
+			Specifies when the timer updates its countdown, see [member process_callback].
+		</enum>
+	</enums>
 </class>

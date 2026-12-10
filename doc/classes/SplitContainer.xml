@@ -113,6 +113,11 @@
 			The split dragger icon is not visible, and the split bar is collapsed to zero thickness.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DraggerVisibility">
+			Specifies whether the dragger is visible and whether it takes up space, see [member dragger_visibility].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="touch_dragger_color" data_type="color" type="Color" default="Color(1, 1, 1, 0.3)">
 			The color of the touch dragger.

@@ -86,4 +86,9 @@
 			A thread running with higher priority than normally.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Priority">
+			Specifies the scheduling priority of a thread, see [method start].
+		</enum>
+	</enums>
 </class>

@@ -184,4 +184,9 @@
 			This is a grouped state machine that can be controlled from a parent state machine. It does not work independently. There must be a state machine with [member state_machine_type] of [constant STATE_MACHINE_TYPE_ROOT] or [constant STATE_MACHINE_TYPE_NESTED] in the parent or ancestor.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="StateMachineType">
+			Specifies how the state machine handles its start and end states and transitions when nested, see [member state_machine_type].
+		</enum>
+	</enums>
 </class>

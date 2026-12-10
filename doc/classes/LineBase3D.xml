@@ -42,4 +42,15 @@
 			Represents the size of the [enum MaterialMode] enum.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="MaterialMode">
+			Specifies which material is used to draw the line, see [member Trail3D.material_mode].
+		</enum>
+		<enum name="MeshAlignment">
+			Specifies how the generated line mesh is oriented, see [member Trail3D.mesh_alignment].
+		</enum>
+		<enum name="TilingMode">
+			Specifies how the texture is mapped along the length of the line, see [member Trail3D.tiling_mode].
+		</enum>
+	</enums>
 </class>

@@ -47,4 +47,9 @@
 			If above 0, this value is the maximum value for an impulse that this Joint3D produces.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Param">
+			Identifies a joint parameter set with [method set_param] and read with [method get_param].
+		</enum>
+	</enums>
 </class>

@@ -208,6 +208,11 @@
 			Back unit vector. Represents the local direction of back, and the global direction of south.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="Axis">
+			Identifies an axis of the vector, as returned by [method max_axis_index] and [method min_axis_index].
+		</enum>
+	</enums>
 	<operators>
 		<operator name="operator !=">
 			<return type="bool" />

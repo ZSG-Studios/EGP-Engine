@@ -1969,4 +1969,63 @@
 			Bit flag for rotation around the Z axis, used with [method body_set_axis_lock] and [method body_is_axis_locked].
 		</constant>
 	</constants>
+	<enums>
+		<enum name="AreaBodyStatus">
+			Tells whether a body or area entered or exited an area, passed to the callbacks set with [method area_set_monitor_callback] and [method area_set_area_monitor_callback].
+		</enum>
+		<enum name="AreaParameter">
+			Identifies an area parameter set with [method area_set_param] and read with [method area_get_param].
+		</enum>
+		<enum name="AreaSpaceOverrideMode">
+			Specifies how an area's gravity or damping combines with that of the space and other areas. Used as the value of [constant AREA_PARAM_GRAVITY_OVERRIDE_MODE], [constant AREA_PARAM_LINEAR_DAMP_OVERRIDE_MODE] and [constant AREA_PARAM_ANGULAR_DAMP_OVERRIDE_MODE].
+		</enum>
+		<enum name="BodyAxis">
+			Identifies a linear or angular axis of a body that can be locked with [method body_set_axis_lock].
+		</enum>
+		<enum name="BodyDampMode">
+			Specifies whether a body's damping is added to or replaces the damping of the area or the default value. Used as the value of [constant BODY_PARAM_LINEAR_DAMP_MODE] and [constant BODY_PARAM_ANGULAR_DAMP_MODE].
+		</enum>
+		<enum name="BodyMode">
+			Specifies how a body is simulated, see [method body_set_mode].
+		</enum>
+		<enum name="BodyParameter">
+			Identifies a body parameter set with [method body_set_param] and read with [method body_get_param].
+		</enum>
+		<enum name="BodyState">
+			Identifies a body state set with [method body_set_state] and read with [method body_get_state].
+		</enum>
+		<enum name="ConeTwistJointParam">
+			Identifies a cone twist joint parameter set with [method cone_twist_joint_set_param] and read with [method cone_twist_joint_get_param].
+		</enum>
+		<enum name="G6DOFJointAxisFlag">
+			Identifies a per-axis flag of a 6DOF joint set with [method generic_6dof_joint_set_flag] and read with [method generic_6dof_joint_get_flag].
+		</enum>
+		<enum name="G6DOFJointAxisParam">
+			Identifies a per-axis parameter of a 6DOF joint set with [method generic_6dof_joint_set_param] and read with [method generic_6dof_joint_get_param].
+		</enum>
+		<enum name="HingeJointFlag">
+			Identifies a hinge joint flag set with [method hinge_joint_set_flag] and read with [method hinge_joint_get_flag].
+		</enum>
+		<enum name="HingeJointParam">
+			Identifies a hinge joint parameter set with [method hinge_joint_set_param] and read with [method hinge_joint_get_param].
+		</enum>
+		<enum name="JointType">
+			Identifies the type of a joint, as returned by [method joint_get_type].
+		</enum>
+		<enum name="PinJointParam">
+			Identifies a pin joint parameter set with [method pin_joint_set_param] and read with [method pin_joint_get_param].
+		</enum>
+		<enum name="ProcessInfo">
+			Identifies a physics engine statistic returned by [method get_process_info].
+		</enum>
+		<enum name="ShapeType">
+			Identifies the type of a shape, as returned by [method shape_get_type].
+		</enum>
+		<enum name="SliderJointParam">
+			Identifies a slider joint parameter set with [method slider_joint_set_param] and read with [method slider_joint_get_param].
+		</enum>
+		<enum name="SpaceParameter">
+			Identifies a space parameter set with [method space_set_param] and read with [method space_get_param].
+		</enum>
+	</enums>
 </class>

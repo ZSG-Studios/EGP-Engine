@@ -52,4 +52,9 @@
 			Simulate [url=https://en.wikipedia.org/wiki/Doppler_effect]Doppler effect[/url] by tracking positions of objects that are changed in [code]_physics_process[/code]. Changes in the relative velocity of this listener compared to those objects affect how audio is perceived (changing the audio's [member AudioStreamPlayer3D.pitch_scale]).
 		</constant>
 	</constants>
+	<enums>
+		<enum name="DopplerTracking">
+			Specifies whether and in which process step the listener's velocity is tracked for the Doppler effect, see [member doppler_tracking].
+		</enum>
+	</enums>
 </class>

@@ -42,4 +42,9 @@
 			This segment of the path goes through a link.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="PathSegmentType">
+			Specifies whether a path point belongs to a navigation region or a navigation link, as stored in [member path_types].
+		</enum>
+	</enums>
 </class>

@@ -687,6 +687,14 @@
 			The option is from other engine code, not covered by the other enum constants - e.g. built-in classes.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="CodeCompletionKind">
+			Specifies the kind of a code completion option, such as a class, function or constant, see [method add_code_completion_option].
+		</enum>
+		<enum name="CodeCompletionLocation">
+			Specifies where a code completion option is declared relative to the current code, used to sort options by relevance. Passed as the [code]location[/code] argument of [method add_code_completion_option].
+		</enum>
+	</enums>
 	<theme_items>
 		<theme_item name="bookmark_color" data_type="color" type="Color" default="Color(0.5, 0.64, 1, 0.8)">
 			[Color] of the bookmark icon for bookmarked lines.

@@ -338,4 +338,15 @@
 			The joint's position is actively tracked. May not be set if tracking has been temporarily lost.
 		</constant>
 	</constants>
+	<enums>
+		<enum name="BodyFlags">
+			Parts of the body the tracker supports, see [member body_flags]. These are flags that can be combined.
+		</enum>
+		<enum name="Joint">
+			Identifies a tracked body joint, see [method get_joint_transform] and [method get_joint_flags].
+		</enum>
+		<enum name="JointFlags">
+			Tracking state of a joint, see [method get_joint_flags] and [method set_joint_flags]. These are flags that can be combined.
+		</enum>
+	</enums>
 </class>
