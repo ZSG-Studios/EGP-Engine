@@ -440,7 +440,7 @@ namespace embree
   /*! Calls an intersector function through the exact function type Accel stores (Func), so no
       function is called through a pointer of another type. The intersector's own parameters differ
       only in constness and in the name of a layout-identical type (RTCRayHit/RayHit, RTCRay4/RayK<4>,
-      const void*/vint<K>*); each argument is converted to it. */
+      const void* or vint<K>*); each argument is converted to it. */
   template<auto F, typename Func> struct AccelThunk;
 
   template<auto F, typename R, typename... Args>
