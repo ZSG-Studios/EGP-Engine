@@ -455,7 +455,7 @@ void InputEventConfigurationDialog::_autoremap_command_or_control_toggled(bool p
 	}
 }
 
-void InputEventConfigurationDialog::_key_mode_selected(int p_mode) {
+void InputEventConfigurationDialog::_key_mode_selected(int) {
 	Ref<InputEventKey> k = event;
 	Ref<InputEventKey> ko = original_event;
 	if (k.is_null() || ko.is_null()) {

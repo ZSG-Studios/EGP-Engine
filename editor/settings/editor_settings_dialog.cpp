@@ -261,7 +261,7 @@ void EditorSettingsDialog::set_current_section(const String &p_section) {
 	inspector->set_current_section(p_section);
 }
 
-void EditorSettingsDialog::_undo_redo_callback(void *p_self, const String &p_name) {
+void EditorSettingsDialog::_undo_redo_callback(void *, const String &p_name) {
 	EditorNode::get_log()->add_message(p_name, EditorLog::MSG_TYPE_EDITOR);
 }
 
@@ -745,7 +745,7 @@ void EditorSettingsDialog::_update_shortcuts() {
 	}
 }
 
-void EditorSettingsDialog::_shortcut_button_pressed(Object *p_item, int p_column, int p_idx, MouseButton p_button) {
+void EditorSettingsDialog::_shortcut_button_pressed(Object *p_item, int, int p_idx, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -848,7 +848,7 @@ void EditorSettingsDialog::_shortcut_cell_double_clicked() {
 	}
 }
 
-Variant EditorSettingsDialog::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant EditorSettingsDialog::get_drag_data_fw(const Point2 &, Control *) {
 	TreeItem *selected = shortcuts->get_selected();
 
 	// Only allow drag for events
@@ -866,7 +866,7 @@ Variant EditorSettingsDialog::get_drag_data_fw(const Point2 &p_point, Control *p
 	return Dictionary(); // No data required
 }
 
-bool EditorSettingsDialog::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorSettingsDialog::can_drop_data_fw(const Point2 &p_point, const Variant &, Control *) const {
 	TreeItem *selected = shortcuts->get_selected();
 	TreeItem *item = (p_point == Vector2(Math::INF, Math::INF)) ? shortcuts->get_selected() : shortcuts->get_item_at_position(p_point);
 	if (!selected || !item || item == selected || (String)item->get_meta("type", "") != "event") {
@@ -910,7 +910,7 @@ void EditorSettingsDialog::drop_data_fw(const Point2 &p_point, const Variant &p_
 	}
 }
 
-void EditorSettingsDialog::_tabs_tab_changed(int p_tab) {
+void EditorSettingsDialog::_tabs_tab_changed(int) {
 	_focus_current_search_box();
 
 	// When tab has switched, shortcuts may have changed.

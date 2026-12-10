@@ -153,7 +153,7 @@ void ActionMapEditor::_action_edited() {
 	}
 }
 
-void ActionMapEditor::_tree_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void ActionMapEditor::_tree_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
@@ -253,7 +253,7 @@ void ActionMapEditor::_on_search_bar_value_changed() {
 	update_action_list();
 }
 
-Variant ActionMapEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant ActionMapEditor::get_drag_data_fw(const Point2 &, Control *) {
 	TreeItem *selected = action_tree->get_selected();
 	if (!selected) {
 		return Variant();
@@ -285,7 +285,7 @@ Variant ActionMapEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from
 	return drag_data;
 }
 
-bool ActionMapEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool ActionMapEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	if (!d.has("input_type")) {
 		return false;

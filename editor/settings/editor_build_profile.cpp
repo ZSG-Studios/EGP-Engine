@@ -1215,7 +1215,7 @@ void EditorBuildProfileManager::_update_edited_profile() {
 	_class_list_item_selected();
 }
 
-void EditorBuildProfileManager::_force_detect_classes_changed(const String &p_text) {
+void EditorBuildProfileManager::_force_detect_classes_changed(const String &) {
 	if (updating_build_options) {
 		return;
 	}

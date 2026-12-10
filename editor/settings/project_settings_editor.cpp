@@ -221,7 +221,7 @@ void ProjectSettingsEditor::_delete_setting() {
 	del_button->release_focus();
 }
 
-void ProjectSettingsEditor::_property_box_changed(const String &p_text) {
+void ProjectSettingsEditor::_property_box_changed(const String &) {
 	_update_property_box();
 }
 
@@ -400,7 +400,7 @@ void ProjectSettingsEditor::_add_feature_overrides() {
 	}
 }
 
-void ProjectSettingsEditor::_tabs_tab_changed(int p_tab) {
+void ProjectSettingsEditor::_tabs_tab_changed(int) {
 	_focus_current_search_box();
 }
 

@@ -517,7 +517,7 @@ void EditorFeatureProfileManager::_create_new_profile() {
 	}
 }
 
-void EditorFeatureProfileManager::_profile_selected(int p_what) {
+void EditorFeatureProfileManager::_profile_selected(int) {
 	_update_selected_profile();
 }
 

@@ -56,7 +56,7 @@ void ProjectSettingsGDExtension::_notification(int p_what) {
 	}
 }
 
-void ProjectSettingsGDExtension::_cell_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button) {
+void ProjectSettingsGDExtension::_cell_button_pressed(Object *p_item, int, int p_id, MouseButton p_button) {
 	if (p_button != MouseButton::LEFT) {
 		return;
 	}
