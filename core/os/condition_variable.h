@@ -35,14 +35,8 @@
 
 #ifdef THREADS_ENABLED
 
-#ifdef MINGW_ENABLED
-#define MINGW_STDTHREAD_REDUNDANCY_WARNING
-#include <thirdparty/mingw-std-threads/mingw.condition_variable.h>
-#define THREADING_NAMESPACE mingw_stdthread
-#else
 #include <condition_variable>
 #define THREADING_NAMESPACE std
-#endif
 
 // An object one or multiple threads can wait on a be notified by some other.
 // Normally, you want to use a semaphore for such scenarios, but when the

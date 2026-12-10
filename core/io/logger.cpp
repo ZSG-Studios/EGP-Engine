@@ -40,7 +40,7 @@
 
 #include <cstdio>
 
-#if defined(MINGW_ENABLED) || defined(_MSC_VER)
+#ifdef _MSC_VER
 #define sprintf sprintf_s
 #endif
 

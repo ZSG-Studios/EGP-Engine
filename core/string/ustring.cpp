@@ -51,7 +51,7 @@
 #define _CRT_SECURE_NO_WARNINGS // to disable build-time warning which suggested to use strcpy_s instead strcpy
 #endif
 
-#if defined(MINGW_ENABLED) || defined(_MSC_VER)
+#ifdef _MSC_VER
 #define snprintf _snprintf_s
 #endif
 

@@ -48,14 +48,8 @@
 
 #include "core/templates/safe_refcount.h"
 
-#ifdef MINGW_ENABLED
-#define MINGW_STDTHREAD_REDUNDANCY_WARNING
-#include <thirdparty/mingw-std-threads/mingw.thread.h>
-#define THREADING_NAMESPACE mingw_stdthread
-#else
 #include <thread>
 #define THREADING_NAMESPACE std
-#endif
 
 class String;
 

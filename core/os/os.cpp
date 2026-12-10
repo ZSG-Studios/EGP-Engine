@@ -40,14 +40,8 @@
 #include <cstdarg>
 #include <cstdio>
 
-#ifdef MINGW_ENABLED
-#define MINGW_STDTHREAD_REDUNDANCY_WARNING
-#include <thirdparty/mingw-std-threads/mingw.thread.h>
-#define THREADING_NAMESPACE mingw_stdthread
-#else
 #include <thread>
 #define THREADING_NAMESPACE std
-#endif
 
 OS *OS::singleton = nullptr;
 uint64_t OS::target_ticks = 0;

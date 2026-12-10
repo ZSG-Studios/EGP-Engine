@@ -179,13 +179,8 @@ String str_format(const char *p_format, ...) {
 	return res;
 }
 
-#if defined(MINGW_ENABLED)
-#define RSnprintf(m_buffer, m_count, m_format, m_args_copy) vsnprintf_s(m_buffer, m_count, _TRUNCATE, m_format, m_args_copy)
-#define RScprintf(m_format, m_args_copy) _vscprintf(m_format, m_args_copy)
-#else
 #define RSnprintf(m_buffer, m_count, m_format, m_args_copy) vsnprintf(m_buffer, m_count, m_format, m_args_copy)
 #define RScprintf(m_format, m_args_copy) vsnprintf(nullptr, 0, p_format, m_args_copy)
-#endif
 
 String str_format(const char *p_format, va_list p_list) {
 	char *buffer = str_format_new(p_format, p_list);
