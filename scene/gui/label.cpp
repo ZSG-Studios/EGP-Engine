@@ -802,7 +802,7 @@ void Label::_notification(int p_what) {
 			if (new_text != xl_text) {
 				xl_text = new_text;
 				if (visible_ratio < 1) {
-					visible_chars = static_cast<int>(get_total_character_count() * visible_ratio);
+					visible_chars = static_cast<int>(MAX(get_total_character_count() * visible_ratio, static_cast<float>(INT32_MIN))); // A large negative ratio would overflow int.
 				}
 			}
 			text_dirty = true; // Language update might change the appearance of some characters.
@@ -1210,7 +1210,7 @@ void Label::set_text(const String &p_string) {
 	xl_text = atr(p_string);
 	text_dirty = true;
 	if (visible_ratio < 1) {
-		visible_chars = static_cast<int>(get_total_character_count() * visible_ratio);
+		visible_chars = static_cast<int>(MAX(get_total_character_count() * visible_ratio, static_cast<float>(INT32_MIN))); // A large negative ratio would overflow int.
 	}
 	queue_accessibility_update();
 	queue_redraw();
