@@ -481,14 +481,6 @@ typedef ptrdiff_t  FT_PtrDist;
 #define FT_MAX_GRAY_SPANS  16
 
 
-#if defined( _MSC_VER )      /* Visual C++ (and Intel C++) */
-  /* We disable the warning `structure was padded due to   */
-  /* __declspec(align())' in order to compile cleanly with */
-  /* the maximum level of warnings.                        */
-#pragma warning( push )
-#pragma warning( disable : 4324 )
-#endif /* _MSC_VER */
-
   typedef struct  gray_TWorker_
   {
     TCoord  min_ex, min_ey;  /* min and max integer pixel coordinates */
@@ -512,10 +504,6 @@ typedef ptrdiff_t  FT_PtrDist;
     void*                render_span_data;
 
   } gray_TWorker, *gray_PWorker;
-
-#if defined( _MSC_VER )
-#pragma warning( pop )
-#endif
 
 #ifndef FT_STATIC_RASTER
 #define ras  (*worker)
