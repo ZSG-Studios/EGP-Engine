@@ -303,6 +303,10 @@ struct SimpleGlyph
 
       int cur_x = roundf (all_points.arrayZ[i].x);
       int cur_y = roundf (all_points.arrayZ[i].y);
+      /* Glyph coordinate deltas are stored as int16 at most. */
+      if (unlikely (cur_x - prev_x < INT16_MIN || cur_x - prev_x > INT16_MAX ||
+		    cur_y - prev_y < INT16_MIN || cur_y - prev_y > INT16_MAX))
+        return false;
       encode_coord (cur_x - prev_x, flag, FLAG_X_SHORT, FLAG_X_SAME, x_coords);
       encode_coord (cur_y - prev_y, flag, FLAG_Y_SHORT, FLAG_Y_SAME, y_coords);
       encode_flag (flag, repeat, lastflag, flags);

@@ -469,6 +469,7 @@ Patches:
 - `0001-warning-set-fixes.patch` (EGP: GCC warning set, see the commit)
 - `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0003-truncation-ot-tables.patch` (EGP: real bugs found by MSVC /W4, see the commit)
+- `0004-truncation-ot-graph.patch` (EGP: real bugs found by MSVC /W4, see the commit)
 
 ## icu4c
 

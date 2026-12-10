@@ -246,6 +246,9 @@ struct Lookup : public OT::Lookup
     unsigned new_subtable_count = 0;
     for (const auto& p : subtable_ids)
       new_subtable_count += p.second.length;
+    /* The lookup's subtable count is 16-bit. */
+    if (unlikely (new_subtable_count > 0xFFFFu - subTable.len))
+      return Err(LIMIT_EXCEEDED);
 
     size_t new_size = v->table_size ()
                       + new_subtable_count * OT::Offset16::static_size;

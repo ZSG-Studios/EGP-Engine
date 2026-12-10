@@ -53,7 +53,9 @@ struct PairValueRecord
     auto *out = s->start_embed (*this);
     if (unlikely (!s->extend_min (out))) return_trace (false);
 
-    out->secondGlyph = (*closure->glyph_map)[secondGlyph];
+    if (unlikely (!s->check_assign (out->secondGlyph, (*closure->glyph_map)[secondGlyph],
+				    HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
 
     closure->copy_values (s, values);
 

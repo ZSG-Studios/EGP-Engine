@@ -244,7 +244,8 @@ struct IndexSubtableFormat1Or3
   {
     TRACE_SERIALIZE (this);
     Offset<OffsetType> embedded_offset;
-    embedded_offset = offset;
+    if (unlikely (!c->check_assign (embedded_offset, offset, HB_SERIALIZE_ERROR_OFFSET_OVERFLOW)))
+      return_trace (false);
     *size += sizeof (OffsetType);
     auto *o = c->embed (embedded_offset);
     return_trace ((bool) o);
@@ -607,6 +608,13 @@ struct IndexSubtableArray
       // gap is that it has no image data.
       unsigned int offset, length, format;
       if (unlikely (!record->get_image_data (old_gid, this, &offset, &length, &format))) continue;
+
+      /* CBLC glyph ids are 16-bit. */
+      if (unlikely (new_gid > 0xFFFFu))
+      {
+	c->serializer->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
+	return;
+      }
 
       lookup->push (hb_pair_t<hb_codepoint_t, const IndexSubtableRecord*> (new_gid, record));
 

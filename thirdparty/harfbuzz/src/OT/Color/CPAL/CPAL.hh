@@ -253,7 +253,9 @@ struct CPAL
       hb_codepoint_t layer_index = first_color_to_layer_index[idx];
 
       HBUINT16 new_idx;
-      new_idx = layer_index * retained_color_indices.get_population ();
+      if (unlikely (!c->check_assign (new_idx, layer_index * retained_color_indices.get_population (),
+				      HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+	return_trace (false);
       if (!c->copy<HBUINT16> (new_idx)) return_trace (false);
     }
 
@@ -338,8 +340,11 @@ struct CPAL
       if (unlikely (!c->serializer->propagate_error (first_color_to_layer_index))) return_trace (false);
     }
 
-    out->numColorRecords = first_color_index_for_layer.length
-                           * retained_color_indices.get_population ();
+    if (unlikely (!c->serializer->check_assign (out->numColorRecords,
+						first_color_index_for_layer.length
+						* retained_color_indices.get_population (),
+						HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
 
     if (!out->serialize (c->serializer,
                          colorRecordIndices,

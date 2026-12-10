@@ -162,7 +162,9 @@ struct MarkBasePosFormat1_2
     Markclass_closure_and_remap_indexes (this+markCoverage, this+markArray, glyphset, &klass_mapping);
 
     if (!klass_mapping.get_population ()) return_trace (false);
-    out->classCount = klass_mapping.get_population ();
+    if (unlikely (!c->serializer->check_assign (out->classCount, klass_mapping.get_population (),
+						HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
 
     auto mark_iter =
     + hb_zip (this+markCoverage, this+markArray)

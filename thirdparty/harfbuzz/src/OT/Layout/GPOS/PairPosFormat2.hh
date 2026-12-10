@@ -385,11 +385,15 @@ struct PairPosFormat2_4 : ValueBase
 
     hb_map_t klass1_map;
     out->classDef1.serialize_subset (c, classDef1, this, &klass1_map, true, true, &(this + coverage));
-    out->class1Count = klass1_map.get_population ();
+    if (unlikely (!c->serializer->check_assign (out->class1Count, klass1_map.get_population (),
+						HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
 
     hb_map_t klass2_map;
     out->classDef2.serialize_subset (c, classDef2, this, &klass2_map, true, false);
-    out->class2Count = klass2_map.get_population ();
+    if (unlikely (!c->serializer->check_assign (out->class2Count, klass2_map.get_population (),
+						HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
 
     pair_pos_class_values_t class_values {this, values, valueFormat1, valueFormat2,
                                          class1Count, class2Count};

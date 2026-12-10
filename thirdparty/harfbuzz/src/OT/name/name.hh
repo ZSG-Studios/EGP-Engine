@@ -379,7 +379,9 @@ struct name
 
     if (unlikely (c->ran_out_of_room ())) return_trace (false);
 
-    this->stringOffset = c->length ();
+    /* More than 5460 records push the string pool past a 16-bit offset. */
+    if (unlikely (!c->check_assign (this->stringOffset, c->length (), HB_SERIALIZE_ERROR_OFFSET_OVERFLOW)))
+      return_trace (false);
 
     return_trace (true);
   }

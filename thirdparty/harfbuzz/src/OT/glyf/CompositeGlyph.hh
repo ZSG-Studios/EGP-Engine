@@ -168,13 +168,15 @@ struct CompositeGlyphRecord
       hb_memcpy (out, this, len);
 
       HBINT16 *o = reinterpret_cast<HBINT16 *> (out + len_before_val);
-      o[0] = roundf (point.x);
-      o[1] = roundf (point.y);
+      /* Saturate instead of overflowing the 16-bit arguments. */
+      o[0] = hb_clamp_to<int16_t> (roundf (point.x));
+      o[1] = hb_clamp_to<int16_t> (roundf (point.y));
     }
     else
     {
-      int new_x = roundf (point.x);
-      int new_y = roundf (point.y);
+      /* Saturate instead of overflowing the 16-bit arguments. */
+      int new_x = hb_clamp_to<int16_t> (roundf (point.x));
+      int new_y = hb_clamp_to<int16_t> (roundf (point.y));
       if (new_x <= 127 && new_x >= -128 &&
           new_y <= 127 && new_y >= -128)
       {
@@ -278,15 +280,19 @@ struct CompositeGlyphRecord
 #endif
       return StructAfter<const HBGlyphID16> (flags);
   }
-  void set_gid (hb_codepoint_t gid, bool extended)
+  /* Returns false, without writing, if gid does not fit a 16-bit glyph id. */
+  bool set_gid (hb_codepoint_t gid, bool extended)
   {
 #ifndef HB_NO_BEYOND_64K
     if (extended && (flags & GID_IS_24BIT))
+    {
       StructAfter<HBGlyphID24> (flags) = gid;
-    else
+      return true;
+    }
 #endif
-      /* TODO assert? */
-      StructAfter<HBGlyphID16> (flags) = gid;
+    if (unlikely (gid > 0xFFFFu)) return false;
+    StructAfter<HBGlyphID16> (flags) = gid;
+    return true;
   }
 
 #ifndef HB_NO_BEYOND_64K

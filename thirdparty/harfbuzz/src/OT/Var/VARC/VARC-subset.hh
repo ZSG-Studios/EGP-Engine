@@ -5,6 +5,16 @@
 
 namespace OT {
 
+/* Sizes here are unsigned and the callers test for UINT_MAX, so saturate at
+ * UINT_MAX; the size_t helpers in hb-algs.hh only saturate at SIZE_MAX. */
+static inline unsigned
+varc_unsigned_add_saturate (unsigned a, unsigned b)
+{ return b > UINT_MAX - a ? UINT_MAX : a + b; }
+
+static inline unsigned
+varc_unsigned_mul_saturate (unsigned a, unsigned b)
+{ return b && a > UINT_MAX / b ? UINT_MAX : a * b; }
+
 struct varc_subset_plan_t
 {
   varc_subset_plan_t (const VARC &source_,
@@ -39,7 +49,7 @@ struct varc_subset_plan_t
 	  return false;
 	old_indices.push (index);
 	new_gids.push (new_gid);
-	data_size = hb_unsigned_add_saturate (data_size,
+	data_size = varc_unsigned_add_saturate (data_size,
 					      source_records[index].length);
       }
     }
@@ -178,12 +188,12 @@ struct varc_subset_plan_t
 	}
 	auto &data = axis_indices_data[i];
 	/* One control byte and at most four data bytes per value. */
-	unsigned size = hb_unsigned_mul_saturate (indices.length, 5u);
+	unsigned size = varc_unsigned_mul_saturate (indices.length, 5u);
 	if (unlikely (size == UINT_MAX || !data.resize_dirty (size))) return false;
 	data.shrink (TupleValues::compile_unsafe (indices.as_array (), data.arrayZ));
 	bytes = data.as_array ();
       }
-      axis_indices_data_size = hb_unsigned_add_saturate (axis_indices_data_size,
+      axis_indices_data_size = varc_unsigned_add_saturate (axis_indices_data_size,
 							 bytes.length);
       selected_axis_indices.push (bytes);
     }
@@ -240,7 +250,7 @@ struct varc_subset_plan_t
   {
     unsigned size = HBUINT32VAR::get_size (value);
     unsigned offset = record_data.length;
-    unsigned new_length = hb_unsigned_add_saturate (offset, size);
+    unsigned new_length = varc_unsigned_add_saturate (offset, size);
     if (unlikely (new_length == UINT_MAX ||
 		  !record_data.resize_dirty (new_length)))
       return false;
@@ -256,7 +266,7 @@ struct varc_subset_plan_t
     if (unlikely (start > end || end > component_size)) return false;
     unsigned offset = record_data.length;
     unsigned size = end - start;
-    unsigned new_length = hb_unsigned_add_saturate (offset, size);
+    unsigned new_length = varc_unsigned_add_saturate (offset, size);
     if (unlikely (new_length == UINT_MAX ||
 		  !record_data.resize_dirty (new_length)))
       return false;
@@ -301,7 +311,7 @@ struct varc_subset_plan_t
 
     if (unlikely (!append_varint (flags))) return false;
     unsigned gid_offset = record_data.length;
-    unsigned gid_end = hb_unsigned_add_saturate (gid_offset, gid_size);
+    unsigned gid_end = varc_unsigned_add_saturate (gid_offset, gid_size);
     if (unlikely (gid_end == UINT_MAX ||
 		  !record_data.resize_dirty (gid_end)))
       return false;

@@ -200,7 +200,8 @@ struct Ligature
   {
     TRACE_SERIALIZE (this);
     if (unlikely (!c->extend_min (this))) return_trace (false);
-    ligGlyph = ligature;
+    if (unlikely (!c->check_assign (ligGlyph, ligature, HB_SERIALIZE_ERROR_INT_OVERFLOW)))
+      return_trace (false);
     if (unlikely (!component.serialize (c, components))) return_trace (false);
     return_trace (true);
   }

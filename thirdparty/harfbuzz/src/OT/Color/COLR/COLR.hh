@@ -2122,6 +2122,12 @@ struct ClipList
     if (gids.is_empty () ||
         gid_offset_map.get_population () != gids.get_population ())
       return_trace (0);
+    /* ClipRecord glyph ids are 16-bit. */
+    if (unlikely (gids.get_max () > 0xFFFFu))
+    {
+      c->serializer->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
+      return_trace (0);
+    }
 
     unsigned count  = 0;
 
@@ -2971,6 +2977,12 @@ struct COLR
 				const BaseGlyphRecord* old_record = get_base_glyph_record (old_gid);
 				if (unlikely (!old_record))
 				  return hb_pair_t<bool, BaseGlyphRecord> (false, Null (BaseGlyphRecord));
+				/* BaseGlyphRecord glyph ids are 16-bit. */
+				if (unlikely (new_gid > 0xFFFFu))
+				{
+				  c->serializer->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
+				  return hb_pair_t<bool, BaseGlyphRecord> (false, Null (BaseGlyphRecord));
+				}
 				BaseGlyphRecord new_record = {};
 				new_record.glyphId = new_gid;
 				new_record.numLayers = old_record->numLayers;
@@ -3002,6 +3014,12 @@ struct COLR
 				  hb_codepoint_t new_gid = 0;
 				  if (unlikely (!c->plan->new_gid_for_old_gid (out_layers[i].glyphId, &new_gid)))
 				    return hb_pair_t<bool, hb_vector_t<LayerRecord>> (false, out_layers);
+				  /* LayerRecord glyph ids are 16-bit. */
+				  if (unlikely (new_gid > 0xFFFFu))
+				  {
+				    c->serializer->err (HB_SERIALIZE_ERROR_INT_OVERFLOW);
+				    return hb_pair_t<bool, hb_vector_t<LayerRecord>> (false, out_layers);
+				  }
 				  out_layers[i].glyphId = new_gid;
 				  out_layers[i].colorIdx = c->plan->colr_palettes.get (layers[i].colorIdx);
 				}

@@ -66,6 +66,15 @@ _add_head_and_set_loca_version (hb_subset_plan_t *plan, bool use_short_loca)
   head_prime->indexToLocFormat = use_short_loca ? 0 : 1;
   if (plan->normalized_coords)
   {
+    /* Glyph::compile_header_bytes () clamps these to the int16 range, but
+     * other tables (CFF2) also feed head_maxp_info; reject anything else. */
+    const head_maxp_info_t &info = plan->head_maxp_info;
+    if (unlikely (hb_min (hb_min (info.xMin, info.xMax), hb_min (info.yMin, info.yMax)) < INT16_MIN ||
+		  hb_max (hb_max (info.xMin, info.xMax), hb_max (info.yMin, info.yMax)) > INT16_MAX))
+    {
+      hb_blob_destroy (head_prime_blob);
+      return false;
+    }
     head_prime->xMin = plan->head_maxp_info.xMin;
     head_prime->xMax = plan->head_maxp_info.xMax;
     head_prime->yMin = plan->head_maxp_info.yMin;

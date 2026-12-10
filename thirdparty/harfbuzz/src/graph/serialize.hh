@@ -249,6 +249,11 @@ inline graph_result_t<hb_blob_t*> serialize (const graph_t& graph)
 
   if (!size) return Ok(hb_blob_get_empty ());
 
+  /* The output buffer is an hb_vector_t, sized in unsigned. */
+  if (unlikely (size > UINT_MAX)) {
+    DEBUG_MSG (SUBSET_REPACK, nullptr, "Output too large.");
+    return Err(LIMIT_EXCEEDED);
+  }
   if (unlikely (!buffer.alloc (size))) {
     DEBUG_MSG (SUBSET_REPACK, nullptr, "Unable to allocate output buffer.");
     return Err(ALLOCATION_FAILURE);
