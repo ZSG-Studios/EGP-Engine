@@ -128,10 +128,15 @@ void JoltSpaceEgp2D::post_step(JoltSpace2D &p_space) {
 	// is the same on every run that makes and frees bodies in the same order (PLAN-B D9).
 	moved.sort();
 
+	// Two entries per body, in an Array indexed by int: more than INT32_MAX / 2 moved bodies cannot be listed.
+	if (moved.size() > static_cast<uint32_t>(INT32_MAX / 2)) {
+		move_events_by_space.erase(p_space.get_rid());
+		ERR_FAIL_MSG("Too many bodies moved in one step to list their move events.");
+	}
 	Array events;
-	events.resize(static_cast<int64_t>(moved.size()) * 2);
+	events.resize(static_cast<int>(moved.size()) * 2);
 
-	int64_t index = 0;
+	int index = 0;
 	for (const JPH::BodyID &id : moved) {
 		const JoltBody2D *body = p_space.try_get_body(id);
 		events[index++] = get_user_data(body->get_rid());
