@@ -450,6 +450,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-warning-set-fixes.patch` (EGP: GCC warning set, see the commit)
+- `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
 
 ## icu4c
 

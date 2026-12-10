@@ -1294,6 +1294,7 @@ struct VariationSelectorRecord
     return GLYPH_VARIANT_NOT_FOUND;
   }
 
+  VariationSelectorRecord () = default;
   VariationSelectorRecord(const VariationSelectorRecord& other)
   {
     *this = other;
