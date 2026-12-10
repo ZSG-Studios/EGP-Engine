@@ -292,9 +292,9 @@ void JoltBody2D::_shapes_committed() {
 	_update_mass_properties();
 
 	// Jolt constraints hold their points relative to the bodies' centres of mass, which a shape change can move, so the
-	// joints are made again from their stored anchors (as JoltBody3D does).
+	// joints take points recomputed from their stored anchors. They keep their constraints and wake nothing.
 	for (JoltJoint2D *joint : joints) {
-		joint->rebuild();
+		joint->refresh_anchors();
 	}
 
 	// A restore puts back the saved sleep state itself.

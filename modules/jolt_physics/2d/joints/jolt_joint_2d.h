@@ -100,4 +100,11 @@ public:
 	void body_freed(JoltBody2D *p_body);
 
 	virtual void rebuild() {}
+
+	// A body's shape changed (its centre of mass, scale or skew), including when a rollback restore rebuilds it: the
+	// existing Jolt constraint takes body-local points recomputed from the stored anchors. Like Godot, whose joints read
+	// the bodies each step, the joint keeps its constraint, solver state and sleep: it is not remade and wakes nothing,
+	// so a restore keeps what Jolt's RestoreState put back. Does nothing without a constraint. Until a joint overrides
+	// it, it is remade.
+	virtual void refresh_anchors() { rebuild(); }
 };
