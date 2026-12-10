@@ -226,4 +226,24 @@ TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two c
 	CHECK(highest > real_t(-10.5));
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] A rigid body held just above a floor reports no contacts") {
+	// Godot reports a contact only where its collision solver finds the shapes touching. A box 0.15 px above the floor,
+	// half the default 0.3 px contact max allowed penetration, does not touch it, so it reports none (da9d701d9; with
+	// only 01daef0e5 the adapter reported Jolt's speculative contacts here).
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+
+	// Floor top at y = 0; gravity stays 0, so the box stays where it is put.
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 20)), scope.rectangle(Vector2(200, 20)));
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, real_t(-20.15))), scope.rectangle(Vector2(20, 20)));
+	scope.server->body_set_max_contacts_reported(box, 4);
+	scope.step(2);
+
+	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
+	const Vector2 position = scope.get_transform(box).get_origin();
+	CAPTURE(position);
+	CHECK(state->get_contact_count() == 0);
+}
+
 } // namespace TestJolt2DContacts
