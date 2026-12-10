@@ -1,0 +1,164 @@
+diff --git a/thirdparty/jolt_physics/Jolt/Core/Core.h b/thirdparty/jolt_physics/Jolt/Core/Core.h
+index 9242088eb..157b73bac 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/Core.h
++++ b/thirdparty/jolt_physics/Jolt/Core/Core.h
+@@ -427,39 +427,7 @@
+ 	JPH_IF_NOT_SHARED_LIBRARY(JPH_CLANG_SUPPRESS_UNIQUE_OBJECT_DUPLICATION_WARNING)				\
+ 	JPH_CLANG_SUPPRESS_NRVO_WARNING																\
+ 																								\
+-	JPH_GCC_SUPPRESS_WARNING("-Wcomment")														\
+-	JPH_GCC_SUPPRESS_WARNING("-Winvalid-offsetof")												\
+-	JPH_GCC_SUPPRESS_WARNING("-Wclass-memaccess")												\
+-	JPH_GCC_SUPPRESS_WARNING("-Wpedantic")														\
+-	JPH_GCC_SUPPRESS_WARNING("-Wunused-parameter")												\
+-	JPH_GCC_SUPPRESS_WARNING("-Wmaybe-uninitialized")											\
+ 																								\
+-	JPH_MSVC_SUPPRESS_WARNING(4619) /* #pragma warning: there is no warning number 'XXXX' */	\
+-	JPH_MSVC_SUPPRESS_WARNING(4514) /* 'X' : unreferenced inline function has been removed */	\
+-	JPH_MSVC_SUPPRESS_WARNING(4710) /* 'X' : function not inlined */							\
+-	JPH_MSVC_SUPPRESS_WARNING(4711) /* function 'X' selected for automatic inline expansion */	\
+-	JPH_MSVC_SUPPRESS_WARNING(4714) /* function 'X' marked as __forceinline not inlined */		\
+-	JPH_MSVC_SUPPRESS_WARNING(4820) /* 'X': 'Y' bytes padding added after data member 'Z' */	\
+-	JPH_MSVC_SUPPRESS_WARNING(4100) /* 'X' : unreferenced formal parameter */					\
+-	JPH_MSVC_SUPPRESS_WARNING(4626) /* 'X' : assignment operator was implicitly defined as deleted because a base class assignment operator is inaccessible or deleted */ \
+-	JPH_MSVC_SUPPRESS_WARNING(5027) /* 'X' : move assignment operator was implicitly defined as deleted because a base class move assignment operator is inaccessible or deleted */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4365) /* 'argument' : conversion from 'X' to 'Y', signed / unsigned mismatch */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4324) /* 'X' : structure was padded due to alignment specifier */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4625) /* 'X' : copy constructor was implicitly defined as deleted because a base class copy constructor is inaccessible or deleted */ \
+-	JPH_MSVC_SUPPRESS_WARNING(5026) /* 'X': move constructor was implicitly defined as deleted because a base class move constructor is inaccessible or deleted */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4623) /* 'X' : default constructor was implicitly defined as deleted */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4201) /* nonstandard extension used: nameless struct/union */		\
+-	JPH_MSVC_SUPPRESS_WARNING(4371) /* 'X': layout of class may have changed from a previous version of the compiler due to better packing of member 'Y' */ \
+-	JPH_MSVC_SUPPRESS_WARNING(5045) /* Compiler will insert Spectre mitigation for memory load if /Qspectre switch specified */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4583) /* 'X': destructor is not implicitly called */				\
+-	JPH_MSVC_SUPPRESS_WARNING(4582) /* 'X': constructor is not implicitly called */				\
+-	JPH_MSVC_SUPPRESS_WARNING(5219) /* implicit conversion from 'X' to 'Y', possible loss of data  */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4826) /* Conversion from 'X *' to 'JPH::uint64' is sign-extended. This may cause unexpected runtime behavior. (32-bit) */ \
+-	JPH_MSVC_SUPPRESS_WARNING(5264) /* 'X': 'const' variable is not used */						\
+-	JPH_MSVC_SUPPRESS_WARNING(4251) /* class 'X' needs to have DLL-interface to be used by clients of class 'Y' */ \
+-	JPH_MSVC_SUPPRESS_WARNING(4738) /* storing 32-bit float result in memory, possible loss of performance */ \
+-	JPH_MSVC2019_SUPPRESS_WARNING(5246) /* the initialization of a subobject should be wrapped in braces */ \
+-	JPH_MSVC2026_PLUS_SUPPRESS_WARNING(5291) /* 'X': deriving from the base class 'Y' can cause potential runtime issues due to an ABI bug. Recommend adding a 4-byte data member to the base class for the padding at the end of it to work around this bug. */
+ 
+ // OS-specific includes
+ #if defined(JPH_PLATFORM_WINDOWS)
+@@ -499,16 +467,6 @@
+ #define JPH_SUPPRESS_WARNINGS_STD_BEGIN															\
+ 	JPH_SUPPRESS_WARNING_PUSH																	\
+ 	JPH_CLANG_SUPPRESS_WARNING("-Wpadded")														\
+-	JPH_MSVC_SUPPRESS_WARNING(4365)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4619)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4710)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4711)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4820)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4514)																\
+-	JPH_MSVC_SUPPRESS_WARNING(5262)																\
+-	JPH_MSVC_SUPPRESS_WARNING(5264)																\
+-	JPH_MSVC_SUPPRESS_WARNING(4738)																\
+-	JPH_MSVC_SUPPRESS_WARNING(5045)
+ 
+ #define JPH_SUPPRESS_WARNINGS_STD_END															\
+ 	JPH_SUPPRESS_WARNING_POP
+diff --git a/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h b/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h
+index fe1eb1887..2bec5e8b9 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h
++++ b/thirdparty/jolt_physics/Jolt/Core/IncludeWindows.h
+@@ -5,8 +5,6 @@
+ #ifdef JPH_PLATFORM_WINDOWS
+ 
+ JPH_SUPPRESS_WARNING_PUSH
+-JPH_MSVC_SUPPRESS_WARNING(5039) // winbase.h(13179): warning C5039: 'TpSetCallbackCleanupGroup': pointer or reference to potentially throwing function passed to 'extern "C"' function under -EHc. Undefined behavior may occur if this function throws an exception.
+-JPH_MSVC2026_PLUS_SUPPRESS_WARNING(4865) // wingdi.h(2806,1): '<unnamed-enum-DISPLAYCONFIG_OUTPUT_TECHNOLOGY_OTHER>': the underlying type will change from 'int' to '__int64' when '/Zc:enumTypes' is specified on the command line
+ JPH_CLANG_SUPPRESS_WARNING("-Wreserved-macro-identifier") // Complains about _WIN32_WINNT being reserved
+ 
+ #ifndef WINVER
+diff --git a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp b/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp
+index f6413cfb5..46e4922e8 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp
++++ b/thirdparty/jolt_physics/Jolt/Core/JobSystemThreadPool.cpp
+@@ -340,7 +340,6 @@ void JobSystemThreadPool::ExecuteJobs()
+ 		// Suppress casting warning, it's fine here as GetProcAddress doesn't really return a FARPROC
+ 		JPH_CLANG_SUPPRESS_WARNING("-Wcast-function-type") // error : cast from 'FARPROC' (aka 'long long (*)()') to 'SetThreadDescriptionFunc' (aka 'long (*)(void *, const wchar_t *)') converts to incompatible function type
+ 		JPH_CLANG_SUPPRESS_WARNING("-Wcast-function-type-strict") // error : cast from 'FARPROC' (aka 'long long (*)()') to 'SetThreadDescriptionFunc' (aka 'long (*)(void *, const wchar_t *)') converts to incompatible function type
+-		JPH_MSVC_SUPPRESS_WARNING(4191) // reinterpret_cast' : unsafe conversion from 'FARPROC' to 'SetThreadDescriptionFunc'. Calling this function through the result pointer may cause your program to fail
+ 
+ 		using SetThreadDescriptionFunc = HRESULT(WINAPI*)(HANDLE hThread, PCWSTR lpThreadDescription);
+ 		static SetThreadDescriptionFunc SetThreadDescription = reinterpret_cast<SetThreadDescriptionFunc>(GetProcAddress(GetModuleHandleW(L"Kernel32.dll"), "SetThreadDescription"));
+diff --git a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp b/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
+index 6e642c4ea..eed37d627 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
++++ b/thirdparty/jolt_physics/Jolt/Core/Memory.cpp
+@@ -45,11 +45,8 @@ JPH_ALLOC_SCOPE void *JPH_ALLOC_FN(AlignedAllocate)(size_t inSize, size_t inAlig
+ 	return _aligned_malloc(inSize, inAlignment);
+ #else
+ 	void *block = nullptr;
+-	JPH_SUPPRESS_WARNING_PUSH
+-	JPH_GCC_SUPPRESS_WARNING("-Wunused-result")
+-	JPH_CLANG_SUPPRESS_WARNING("-Wunused-result")
+-	posix_memalign(&block, inAlignment, inSize);
+-	JPH_SUPPRESS_WARNING_POP
++	if (posix_memalign(&block, inAlignment, inSize) != 0)
++		block = nullptr; // posix_memalign leaves the pointer unspecified on failure
+ 	return block;
+ #endif
+ }
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h
+index 21ba4b651..d795711cd 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/ConstraintPart/SpringPart.h
+@@ -7,9 +7,6 @@
+ #include <Jolt/Physics/Constraints/SpringSettings.h>
+ 
+ JPH_NAMESPACE_BEGIN
+-#ifndef JPH_PLATFORM_DOXYGEN // Somehow Doxygen gets confused and thinks the parameters to CalculateSpringProperties belong to this macro
+-JPH_MSVC_SUPPRESS_WARNING(4723) // potential divide by 0 - caused by line: outEffectiveMass = 1.0f / inInvEffectiveMass, note that JPH_NAMESPACE_BEGIN already pushes the warning state
+-#endif // !JPH_PLATFORM_DOXYGEN
+ 
+ /// Class used in other constraint parts to calculate the required bias factor in the lagrange multiplier for creating springs
+ class SpringPart
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
+index 8017b1d1c..3d1e808bc 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/Constraints/PathConstraint.h
+@@ -14,9 +14,6 @@
+ 
+ JPH_NAMESPACE_BEGIN
+ 
+-JPH_SUPPRESS_WARNING_PUSH
+-JPH_GCC_SUPPRESS_WARNING("-Wshadow") // GCC complains about the 'Free' value conflicting with the 'Free' method
+-
+ /// How to constrain the rotation of the body to a PathConstraint
+ enum class EPathRotationConstraintType
+ {
+@@ -28,8 +25,6 @@ enum class EPathRotationConstraintType
+ 	FullyConstrained,				///< Fully constrain the rotation of the body 2 to the rotation of body 1
+ };
+ 
+-JPH_SUPPRESS_WARNING_POP
+-
+ /// Path constraint settings, used to constrain the degrees of freedom between two bodies to a path
+ ///
+ /// The requirements of the path are that:
+diff --git a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h b/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
+index c3bd47710..cf5c0d624 100644
+--- a/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
++++ b/thirdparty/jolt_physics/Jolt/Physics/StateRecorder.h
+@@ -13,9 +13,6 @@ class Body;
+ class Constraint;
+ class BodyID;
+ 
+-JPH_SUPPRESS_WARNING_PUSH
+-JPH_GCC_SUPPRESS_WARNING("-Wshadow") // GCC complains about the 'Constraints' value conflicting with the 'Constraints' typedef
+-
+ /// A bit field that determines which aspects of the simulation to save
+ enum class EStateRecorderState : uint8
+ {
+@@ -27,8 +24,6 @@ enum class EStateRecorderState : uint8
+ 	All					= Global | Bodies | Contacts | Constraints					///< Save all state
+ };
+ 
+-JPH_SUPPRESS_WARNING_POP
+-
+ /// Bitwise OR operator for EStateRecorderState
+ constexpr EStateRecorderState operator | (EStateRecorderState inLHS, EStateRecorderState inRHS)
+ {

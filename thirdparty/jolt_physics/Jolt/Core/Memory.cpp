@@ -45,11 +45,8 @@ JPH_ALLOC_SCOPE void *JPH_ALLOC_FN(AlignedAllocate)(size_t inSize, size_t inAlig
 	return _aligned_malloc(inSize, inAlignment);
 #else
 	void *block = nullptr;
-	JPH_SUPPRESS_WARNING_PUSH
-	JPH_GCC_SUPPRESS_WARNING("-Wunused-result")
-	JPH_CLANG_SUPPRESS_WARNING("-Wunused-result")
-	posix_memalign(&block, inAlignment, inSize);
-	JPH_SUPPRESS_WARNING_POP
+	if (posix_memalign(&block, inAlignment, inSize) != 0)
+		block = nullptr; // posix_memalign leaves the pointer unspecified on failure
 	return block;
 #endif
 }
