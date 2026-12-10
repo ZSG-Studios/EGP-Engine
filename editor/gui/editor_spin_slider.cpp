@@ -630,7 +630,7 @@ void EditorSpinSlider::_evaluate_input_text() {
 	set_value(v);
 }
 
-void EditorSpinSlider::_value_input_submitted(const String &p_text) {
+void EditorSpinSlider::_value_input_submitted(const String &) {
 	value_input_closed_frame = Engine::get_singleton()->get_frames_drawn();
 	if (value_input) {
 		value_input_focus_visible = value_input->has_focus(true);

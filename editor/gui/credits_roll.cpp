@@ -101,7 +101,7 @@ void CreditsRoll::_visibility_changed() {
 	}
 }
 
-void CreditsRoll::input(const Ref<InputEvent> &p_event) {
+void CreditsRoll::input(const Ref<InputEvent> &) {
 	// Block inputs from going elsewhere while the credits roll.
 	get_tree()->get_root()->set_input_as_handled();
 }

@@ -153,7 +153,7 @@ bool CreateDialog::_is_type_preferred(const String &p_type) const {
 	return EditorNode::get_editor_data().script_class_is_parent(p_type, preferred_search_result_type);
 }
 
-void CreateDialog::_script_button_clicked(TreeItem *p_item, int p_column, int p_button_id, MouseButton p_mouse_button_index) {
+void CreateDialog::_script_button_clicked(TreeItem *p_item, int, int p_button_id, MouseButton p_mouse_button_index) {
 	if (p_mouse_button_index != MouseButton::LEFT) {
 		return;
 	}
@@ -604,7 +604,7 @@ void CreateDialog::_update_filter_button_state() {
 	reset_filters_button->set_visible(!is_searching && (!types_enabled[TYPE_BUILT_IN] || !types_enabled[TYPE_CUSTOM] || types_enabled[TYPE_EDITOR]));
 }
 
-void CreateDialog::_text_changed(const String &p_newtext) {
+void CreateDialog::_text_changed(const String &) {
 	_update_filter_button_state();
 	_update_search();
 }
@@ -849,7 +849,7 @@ void CreateDialog::_favorite_activated() {
 	_confirmed();
 }
 
-Variant CreateDialog::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant CreateDialog::get_drag_data_fw(const Point2 &p_point, Control *) {
 	TreeItem *ti = (p_point == Vector2(Math::INF, Math::INF)) ? favorites->get_selected() : favorites->get_item_at_position(p_point);
 	if (ti) {
 		Dictionary d;
@@ -869,7 +869,7 @@ Variant CreateDialog::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
 	return Variant();
 }
 
-bool CreateDialog::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool CreateDialog::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	Dictionary d = p_data;
 	if (d.has("type") && String(d["type"]) == "create_favorite_drag") {
 		favorites->set_drop_mode_flags(Tree::DROP_MODE_INBETWEEN);
@@ -879,7 +879,7 @@ bool CreateDialog::can_drop_data_fw(const Point2 &p_point, const Variant &p_data
 	return false;
 }
 
-void CreateDialog::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void CreateDialog::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	Dictionary d = p_data;
 
 	TreeItem *ti = (p_point == Vector2(Math::INF, Math::INF)) ? favorites->get_selected() : favorites->get_item_at_position(p_point);

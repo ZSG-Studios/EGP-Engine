@@ -238,7 +238,7 @@ EditorDock *EditorBottomPanel::_get_dock_from_control(Control *p_control) const 
 	return Object::cast_to<EditorDock>(p_control->get_parent());
 }
 
-Button *EditorBottomPanel::add_item(String p_text, Control *p_item, const Ref<Shortcut> &p_shortcut, bool p_at_front) {
+Button *EditorBottomPanel::add_item(String p_text, Control *p_item, const Ref<Shortcut> &p_shortcut, bool) {
 	EditorDock *dock = memnew(EditorDock);
 	dock->add_child(p_item);
 	dock->set_title(p_text);

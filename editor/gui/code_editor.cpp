@@ -653,7 +653,7 @@ void FindReplaceBar::popup_replace() {
 	_show_search(true, false);
 }
 
-void FindReplaceBar::_search_options_changed(bool p_pressed) {
+void FindReplaceBar::_search_options_changed(bool) {
 	results_count = -1;
 	results_count_to_current = -1;
 	needs_to_count_results = true;
@@ -671,14 +671,14 @@ void FindReplaceBar::_editor_text_changed() {
 	}
 }
 
-void FindReplaceBar::_search_text_changed(const String &p_text) {
+void FindReplaceBar::_search_text_changed(const String &) {
 	results_count = -1;
 	results_count_to_current = -1;
 	needs_to_count_results = true;
 	search_current();
 }
 
-void FindReplaceBar::_search_text_submitted(const String &p_text) {
+void FindReplaceBar::_search_text_submitted(const String &) {
 	if (Input::get_singleton()->is_key_pressed(Key::SHIFT)) {
 		search_prev();
 	} else {
@@ -686,7 +686,7 @@ void FindReplaceBar::_search_text_submitted(const String &p_text) {
 	}
 }
 
-void FindReplaceBar::_replace_text_submitted(const String &p_text) {
+void FindReplaceBar::_replace_text_submitted(const String &) {
 	if (selection_only->is_pressed() && text_editor->has_selection(0)) {
 		_replace_all();
 		_hide_bar();
