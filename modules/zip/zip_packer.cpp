@@ -102,8 +102,8 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 	zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUU UUUUUUUU 00000000 00ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 	zipfi.internal_fa = 0;
 
-	// zip64 = 1: a file entry can be 4 GiB or larger.
-	int err = zipOpenNewFileInZip4_64(zf,
+	// zip64 = 0, as upstream Godot writes entries: each entry must stay under 4 GiB, and close_file reports one that does not.
+	int err = zipOpenNewFileInZip4(zf,
 			p_path.utf8().get_data(),
 			&zipfi,
 			nullptr,
@@ -120,21 +120,24 @@ Error ZIPPacker::start_file(const String &p_path, BitField<FileAccess::UnixPermi
 			nullptr,
 			0,
 			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
-			1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
-			1);
+			1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 	return err == ZIP_OK ? OK : FAILED;
 }
 
 Error ZIPPacker::write_file(const Vector<uint8_t> &p_data) {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), FAILED, "ZIPPacker must be opened before use.");
 
-	return godot_zip_write_in_file(zf, p_data.ptr(), static_cast<uint64_t>(p_data.size())) == ZIP_OK ? OK : FAILED;
+	ERR_FAIL_COND_V_MSG(static_cast<uint64_t>(p_data.size()) >= UINT32_MAX, ERR_INVALID_PARAMETER, "ZIPPacker cannot write 4 GiB or more to one file: each file in a ZIP archive written by ZIPPacker must be smaller than 4 GiB.");
+	return zipWriteInFileInZip(zf, p_data.ptr(), static_cast<unsigned int>(p_data.size())) == ZIP_OK ? OK : FAILED;
 }
 
 Error ZIPPacker::close_file() {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), FAILED, "ZIPPacker must be opened before use.");
 
-	return zipCloseFileInZip(zf) == ZIP_OK ? OK : FAILED;
+	const int err = zipCloseFileInZip(zf);
+	// minizip returns ZIP_BADZIPFILE here when the entry needs Zip64 fields it was not opened with.
+	ERR_FAIL_COND_V_MSG(err == ZIP_BADZIPFILE, FAILED, "ZIPPacker could not close the file: each file in a ZIP archive written by ZIPPacker must be smaller than 4 GiB.");
+	return err == ZIP_OK ? OK : FAILED;
 }
 
 Error ZIPPacker::add_directory(const String &p_path, BitField<FileAccess::UnixPermissionFlags> p_permissions, uint64_t p_modified_time) {

@@ -48,6 +48,7 @@
 			<description>
 				Stops writing to a file within the archive.
 				It will fail if there is no open file.
+				It also fails if the file holds 4 GiB or more, the per-file limit described in [method start_file].
 			</description>
 		</method>
 		<method name="open">
@@ -67,7 +68,7 @@
 			<description>
 				Starts writing to a file within the archive. Only one file can be written at the same time. If [param modified_time] is set to [code]0[/code], current system time is used.
 				Must be called after [method open].
-				[b]Note:[/b] The file is always started as a Zip64 entry, because its final size is not known yet, so a single file can hold 4 GiB or more. Zip64 is part of the ZIP format and is read by current archive tools, but a ZIP reader without Zip64 support may not open these entries.
+				[b]Note:[/b] Each file in the archive must be smaller than 4 GiB. ZIPPacker does not write Zip64 entries, so [method write_file] refuses 4 GiB or more in one call, and [method close_file] fails if the file's data reached 4 GiB over several calls.
 			</description>
 		</method>
 		<method name="write_file">
@@ -76,6 +77,7 @@
 			<description>
 				Write the given [param data] to the file.
 				Needs to be called after [method start_file].
+				Returns [constant ERR_INVALID_PARAMETER] if [param data] is 4 GiB or larger; each file in the archive must be smaller than 4 GiB.
 			</description>
 		</method>
 	</methods>
