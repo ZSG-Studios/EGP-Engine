@@ -40,8 +40,115 @@
 #include "jolt_group_filter_2d.h"
 #include "jolt_physics_direct_body_state_2d.h"
 
-// WP1 version: the body joins its space, keeps its transform, velocities, mode, mass and material, and runs its
-// callbacks. WP3 adds force, gravity and damping integration, contact reporting depth, CCD and the full mass model.
+#include "core/os/rw_lock.h"
+#include "core/templates/hash_map.h"
+#include "servers/physics_2d/physics_server_2d_constants.h"
+
+#include <Jolt/Physics/Body/MotionProperties.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/CollisionDispatch.h>
+#include <Jolt/Physics/Collision/ShapeCast.h>
+
+// Bodies (PLAN-B 5.3, WP3). Gravity and damping come from the overlapping areas and the space's default area and are
+// integrated here before Jolt's step, the same way GodotBody2D::integrate_forces does it (PLAN-B D8).
+
+namespace {
+
+// Moment of inertia (kg m^2) that stands for Godot's zero inertia (inverse inertia 0): the body still turns with a set
+// angular velocity, but torques and contacts cannot turn it. Godot gets there when every shape has a zero-area bound.
+constexpr float JOLT_BODY_2D_INFINITE_INERTIA = 1.0e20f;
+
+// Surface velocity of static and kinematic bodies (Godot's constant linear and angular velocity, PLAN-B 5.3 and T-B13).
+// The contract header has no member for it, so it is kept here, keyed by the body's RID. It is written only between
+// steps and read by the contact listener on Jolt's threads during the step, hence the read-write lock.
+struct JoltSurfaceVelocity2D {
+	Vector2 linear;
+	real_t angular = real_t(0.0);
+
+	bool is_zero() const { return linear == Vector2() && angular == real_t(0.0); }
+};
+
+class JoltSurfaceVelocities2D {
+	HashMap<uint64_t, JoltSurfaceVelocity2D> velocities;
+	mutable RWLock lock;
+
+public:
+	JoltSurfaceVelocity2D get(const RID &p_rid) const {
+		RWLockRead read_lock(lock);
+		const JoltSurfaceVelocity2D *velocity = velocities.getptr(p_rid.get_id());
+		return velocity != nullptr ? *velocity : JoltSurfaceVelocity2D();
+	}
+
+	void set(const RID &p_rid, const JoltSurfaceVelocity2D &p_velocity) {
+		RWLockWrite write_lock(lock);
+		if (p_velocity.is_zero()) {
+			velocities.erase(p_rid.get_id());
+		} else {
+			velocities.insert(p_rid.get_id(), p_velocity);
+		}
+	}
+
+	void erase(const RID &p_rid) {
+		RWLockWrite write_lock(lock);
+		velocities.erase(p_rid.get_id());
+	}
+};
+
+JoltSurfaceVelocities2D &jolt_surface_velocities_2d() {
+	static JoltSurfaceVelocities2D surface_velocities;
+	return surface_velocities;
+}
+
+// Wakes the bodies around a static body that moved or started carrying things, as GodotBody2D::wakeup_neighbours does.
+// Static bodies are never active themselves, so Jolt does not do it.
+void jolt_wake_up_bodies_around(JoltSpace2D &p_space, const JPH::AABox &p_bounds) {
+	JPH::AABox bounds = p_bounds;
+	bounds.ExpandBy(JPH::Vec3::sReplicate(JoltUnits2D::margin_to_jolt(real_t(1.0))));
+	p_space.get_body_iface().ActivateBodiesInAABox(bounds, JPH::BroadPhaseLayerFilter(), JPH::ObjectLayerFilter());
+}
+
+bool jolt_area_has_override(const JoltArea2D &p_area) {
+	return p_area.get_gravity_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || p_area.get_linear_damp_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED || p_area.get_angular_damp_mode() != PS2DE::AREA_SPACE_OVERRIDE_DISABLED;
+}
+
+// The area that splits a body's mass between its shapes; the same weighting as
+// JoltShapedObject2D::calculate_center_of_mass_local, so the inertia is taken about the centre of mass Jolt uses.
+real_t jolt_mass_area(const JoltShapeInstance2D &p_instance) {
+	const Vector2 &scale = p_instance.get_scale();
+	return p_instance.get_shape()->get_area() * Math::abs(scale.x * scale.y);
+}
+
+void jolt_collide_never(const JPH::Shape *, const JPH::Shape *, JPH::Vec3Arg, JPH::Vec3Arg, JPH::Mat44Arg, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, const JPH::CollideShapeSettings &, JPH::CollideShapeCollector &, const JPH::ShapeFilter &) {
+}
+
+void jolt_cast_never(const JPH::ShapeCast &, const JPH::ShapeCastSettings &, const JPH::Shape *, JPH::Vec3Arg, const JPH::ShapeFilter &, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, JPH::CastShapeCollector &) {
+}
+
+// Godot never collides two concave shapes (ConcavePolygonShape2D and WorldBoundaryShape2D, built as Jolt meshes and
+// planes). Jolt has no collide or cast function for mesh/plane against mesh/plane and asserts on them in debug builds;
+// in release builds it reports nothing. Registering "no contact" for exactly these sub-shape pairs gives Godot's result
+// while the convex shapes of the same bodies still collide. The dispatch table is process-wide and this only replaces
+// Jolt's asserting placeholders, so the 3D server's results do not change.
+bool jolt_register_non_convex_pairs() {
+	static constexpr JPH::EShapeSubType non_convex_sub_types[] = { JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane };
+
+	for (const JPH::EShapeSubType sub_type1 : non_convex_sub_types) {
+		for (const JPH::EShapeSubType sub_type2 : non_convex_sub_types) {
+			JPH::CollisionDispatch::sRegisterCollideShape(sub_type1, sub_type2, jolt_collide_never);
+			JPH::CollisionDispatch::sRegisterCastShape(sub_type1, sub_type2, jolt_cast_never);
+		}
+	}
+
+	return true;
+}
+
+bool jolt_recorder_failed(JPH::StateRecorder &p_recorder) {
+	// StateRecorder inherits IsFailed from both StreamIn and StreamOut.
+	return static_cast<JPH::StreamIn &>(p_recorder).IsFailed();
+}
+
+} // namespace
 
 JPH::BroadPhaseLayer JoltBody2D::_get_broad_phase_layer() const {
 	switch (mode) {
@@ -101,12 +208,15 @@ void JoltBody2D::_add_to_space() {
 	jolt_settings->mMotionType = _get_motion_type();
 	jolt_settings->mAllowedDOFs = _calculate_allowed_dofs();
 	jolt_settings->mAllowDynamicOrKinematic = true;
+	jolt_settings->mEnhancedInternalEdgeRemoval = JoltProjectSettings2D::use_enhanced_internal_edge_removal_for_bodies;
+	jolt_settings->mCollideKinematicVsNonDynamic = reports_contacts() && JoltProjectSettings2D::generate_all_kinematic_contacts;
 	jolt_settings->mUseManifoldReduction = !reports_contacts();
 	jolt_settings->mAllowSleeping = is_sleep_actually_allowed();
 	jolt_settings->mLinearDamping = 0.0f;
 	jolt_settings->mAngularDamping = 0.0f;
 	jolt_settings->mGravityFactor = 0.0f;
-	jolt_settings->mMaxLinearVelocity = JoltUnits2D::length_to_jolt(JoltProjectSettings2D::max_linear_velocity);
+	// Both limits are project settings in metres and radians already.
+	jolt_settings->mMaxLinearVelocity = JoltProjectSettings2D::max_linear_velocity;
 	jolt_settings->mMaxAngularVelocity = JoltProjectSettings2D::max_angular_velocity;
 	jolt_settings->mMotionQuality = ccd_mode == PS2DE::CCD_MODE_DISABLED ? JPH::EMotionQuality::Discrete : JPH::EMotionQuality::LinearCast;
 
@@ -153,40 +263,44 @@ JPH::EAllowedDOFs JoltBody2D::_calculate_allowed_dofs() const {
 }
 
 JPH::MassProperties JoltBody2D::_calculate_mass_properties() const {
-	// Godot 2D mass model (PLAN-B D7): the mass is split between the enabled shapes by area, each shape adds its own
-	// moment of inertia plus the parallel-axis term about the centre of mass. A set inertia replaces the computed one.
-	// Jolt takes the inertia about the shape's centre of mass, which JoltShapedObject2D::_try_build_shape places at
-	// calculate_center_of_mass_local(), so the parallel-axis term uses that same point.
+	// Godot 2D mass model (GodotBody2D::update_mass_properties, PLAN-B D7): the enabled shapes share the mass by area,
+	// and each adds its own moment of inertia plus the parallel-axis term about the centre of mass. Jolt takes the
+	// inertia about the built shape's centre of mass, which JoltShapedObject2D::_try_build_shape places at
+	// calculate_center_of_mass_local(), so the parallel-axis term uses that same point. Shapes without area add nothing,
+	// as in Godot. A set inertia replaces the computed one.
 	real_t inertia_px = inertia;
 
-	if (inertia_px <= 0.0) {
+	if (inertia_px <= real_t(0.0)) {
 		real_t total_area = real_t(0.0);
-		uint32_t enabled_count = 0;
 		for (const JoltShapeInstance2D &instance : shapes) {
 			if (instance.is_enabled()) {
-				total_area += instance.get_shape()->get_area() * Math::abs(instance.get_scale().x * instance.get_scale().y);
-				enabled_count++;
+				total_area += jolt_mass_area(instance);
 			}
 		}
 
 		const Vector2 center_of_mass = calculate_center_of_mass_local();
 
 		inertia_px = real_t(0.0);
+
 		for (const JoltShapeInstance2D &instance : shapes) {
 			if (instance.is_disabled()) {
 				continue;
 			}
 
-			const real_t shape_area = instance.get_shape()->get_area() * Math::abs(instance.get_scale().x * instance.get_scale().y);
-			const real_t shape_mass = total_area > 0.0 ? mass * shape_area / total_area : mass / static_cast<real_t>(enabled_count);
-			const Vector2 offset = instance.get_transform_unscaled().get_origin() - center_of_mass;
+			const real_t shape_area = jolt_mass_area(instance);
+			if (shape_area <= real_t(0.0) || total_area <= real_t(0.0)) {
+				continue;
+			}
 
-			inertia_px += instance.get_shape()->get_moment_of_inertia(shape_mass, instance.get_scale()) + shape_mass * offset.length_squared();
+			const real_t shape_mass = mass * shape_area / total_area;
+			const Vector2 shape_offset = instance.get_transform_unscaled().get_origin() - center_of_mass;
+
+			inertia_px += instance.get_shape()->get_moment_of_inertia(shape_mass, instance.get_scale()) + shape_mass * shape_offset.length_squared();
 		}
 	}
 
-	// A shapeless or point-like body still needs a finite inertia in Jolt.
-	const float inertia_jolt = MAX(JoltUnits2D::area_to_jolt(inertia_px), 1.0e-6f);
+	// Godot's zero inertia (a shapeless body, or one whose shapes have no area) cannot be turned by forces.
+	const float inertia_jolt = inertia_px > real_t(0.0) ? JoltUnits2D::area_to_jolt(inertia_px) : JOLT_BODY_2D_INFINITE_INERTIA;
 
 	JPH::MassProperties mass_properties;
 	mass_properties.mMass = static_cast<float>(mass);
@@ -237,6 +351,13 @@ void JoltBody2D::_shapes_committed() {
 	JoltShapedObject2D::_shapes_committed();
 
 	_update_mass_properties();
+
+	// Jolt constraints hold their points relative to the bodies' centres of mass, which a shape change can move, so the
+	// joints are made again from their stored anchors (as JoltBody3D does).
+	for (JoltJoint2D *joint : joints) {
+		joint->rebuild();
+	}
+
 	wake_up();
 }
 
@@ -281,6 +402,9 @@ void JoltBody2D::_exceptions_changed() {
 JoltBody2D::JoltBody2D() :
 		JoltShapedObject2D(OBJECT_TYPE_BODY),
 		call_queries_element(this) {
+	// Once per process, after jolt_initialize() (servers create bodies only after it).
+	static const bool non_convex_pairs_registered = jolt_register_non_convex_pairs();
+	CRASH_COND(!non_convex_pairs_registered);
 }
 
 JoltBody2D::~JoltBody2D() {
@@ -290,6 +414,8 @@ JoltBody2D::~JoltBody2D() {
 	for (JoltJoint2D *joint : joints_to_detach) {
 		joint->body_freed(this);
 	}
+
+	jolt_surface_velocities_2d().erase(rid);
 
 	if (direct_state != nullptr) {
 		memdelete(direct_state);
@@ -309,9 +435,17 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 		jolt_settings->mPosition = position;
 		jolt_settings->mRotation = rotation;
 	} else if (is_kinematic()) {
+		// Reached in pre_step with MoveKinematic, so the body has the velocity of the move (PLAN-B 6.6, T-B4).
 		kinematic_transform = transform;
 	} else {
+		const JPH::AABox old_bounds = jolt_body->GetWorldSpaceBounds();
+
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), position, rotation, JPH::EActivation::DontActivate);
+
+		if (is_static()) {
+			jolt_wake_up_bodies_around(*space, old_bounds);
+			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
+		}
 	}
 
 	_transform_changed();
@@ -323,9 +457,16 @@ Variant JoltBody2D::get_state(PS2DE::BodyState p_state) const {
 			return get_transform();
 		}
 		case PS2DE::BODY_STATE_LINEAR_VELOCITY: {
+			// Static and kinematic bodies report their constant (surface) velocity on top of their own, as in Godot.
+			if (is_static() || is_kinematic()) {
+				return get_linear_velocity() + jolt_surface_velocities_2d().get(rid).linear;
+			}
 			return get_linear_velocity();
 		}
 		case PS2DE::BODY_STATE_ANGULAR_VELOCITY: {
+			if (is_static() || is_kinematic()) {
+				return get_angular_velocity() + jolt_surface_velocities_2d().get(rid).angular;
+			}
 			return get_angular_velocity();
 		}
 		case PS2DE::BODY_STATE_SLEEPING: {
@@ -352,7 +493,10 @@ void JoltBody2D::set_state(PS2DE::BodyState p_state, const Variant &p_value) {
 			set_angular_velocity(p_value);
 		} break;
 		case PS2DE::BODY_STATE_SLEEPING: {
-			set_is_sleeping(p_value);
+			// Godot ignores this for static and kinematic bodies.
+			if (is_rigid()) {
+				set_is_sleeping(p_value);
+			}
 		} break;
 		case PS2DE::BODY_STATE_CAN_SLEEP: {
 			set_is_sleep_allowed(p_value);
@@ -375,10 +519,16 @@ Variant JoltBody2D::get_param(PS2DE::BodyParameter p_param) const {
 			return get_mass();
 		}
 		case PS2DE::BODY_PARAM_INERTIA: {
-			return get_inertia();
+			// Godot reads back the computed inertia while it is automatic.
+			if (inertia > real_t(0.0)) {
+				return inertia;
+			}
+			const float inertia_jolt = _calculate_mass_properties().mInertia(2, 2);
+			return inertia_jolt >= JOLT_BODY_2D_INFINITE_INERTIA ? real_t(0.0) : JoltUnits2D::area_to_godot(inertia_jolt);
 		}
 		case PS2DE::BODY_PARAM_CENTER_OF_MASS: {
-			return get_center_of_mass_custom();
+			// Godot reads back the local centre of mass, computed or custom.
+			return calculate_center_of_mass_local();
 		}
 		case PS2DE::BODY_PARAM_GRAVITY_SCALE: {
 			return get_gravity_scale();
@@ -455,7 +605,7 @@ void JoltBody2D::set_custom_integrator(bool p_enabled) {
 
 	custom_integrator = p_enabled;
 
-	if (in_space()) {
+	if (in_space() && is_rigid()) {
 		jolt_body->ResetForce();
 		jolt_body->ResetTorque();
 	}
@@ -479,6 +629,7 @@ void JoltBody2D::set_is_sleeping(bool p_enabled) {
 	if (!in_space()) {
 		sleep_initially = p_enabled;
 	} else if (!is_static()) {
+		// Jolt clears the velocities of a body it deactivates, as Godot does when a body is put to sleep.
 		space->set_is_object_sleeping(jolt_body->GetID(), p_enabled);
 	}
 }
@@ -495,7 +646,7 @@ void JoltBody2D::set_is_sleep_allowed(bool p_enabled) {
 }
 
 real_t JoltBody2D::get_inverse_mass() const {
-	if (!in_space() || is_static() || is_kinematic()) {
+	if (!in_space() || !is_rigid()) {
 		return real_t(0.0);
 	}
 
@@ -503,19 +654,32 @@ real_t JoltBody2D::get_inverse_mass() const {
 }
 
 real_t JoltBody2D::get_inverse_inertia() const {
-	if (!in_space() || is_static() || is_kinematic() || is_rigid_linear()) {
+	if (!in_space() || !is_rigid_free()) {
 		return real_t(0.0);
 	}
 
 	// Jolt keeps 1 / (kg m^2); Godot wants 1 / (kg px^2).
 	const float inverse_inertia_jolt = jolt_body->GetMotionPropertiesUnchecked()->GetLocalSpaceInverseInertia()(2, 2);
+	if (inverse_inertia_jolt <= 2.0f / JOLT_BODY_2D_INFINITE_INERTIA) {
+		return real_t(0.0);
+	}
+
 	return static_cast<real_t>(inverse_inertia_jolt) / JoltUnits2D::area_to_godot(1.0f);
 }
 
 void JoltBody2D::set_linear_velocity(const Vector2 &p_velocity) {
-	if (!in_space()) {
+	if (is_static() || is_kinematic()) {
+		// Godot's constant linear velocity: the body itself does not move, but what touches it is carried along.
+		JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
+		surface_velocity.linear = p_velocity;
+		jolt_surface_velocities_2d().set(rid, surface_velocity);
+
+		if (in_space() && is_static()) {
+			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
+		}
+	} else if (!in_space()) {
 		jolt_settings->mLinearVelocity = JoltConv2D::vec_to_jolt(p_velocity);
-	} else if (is_rigid()) {
+	} else {
 		jolt_body->GetMotionPropertiesUnchecked()->SetLinearVelocityClamped(JoltConv2D::vec_to_jolt(p_velocity));
 	}
 
@@ -523,7 +687,15 @@ void JoltBody2D::set_linear_velocity(const Vector2 &p_velocity) {
 }
 
 void JoltBody2D::set_angular_velocity(real_t p_velocity) {
-	if (!in_space()) {
+	if (is_static() || is_kinematic()) {
+		JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
+		surface_velocity.angular = p_velocity;
+		jolt_surface_velocities_2d().set(rid, surface_velocity);
+
+		if (in_space() && is_static()) {
+			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
+		}
+	} else if (!in_space()) {
 		jolt_settings->mAngularVelocity = JoltConv2D::angular_velocity_to_jolt(p_velocity);
 	} else if (is_rigid_free()) {
 		jolt_body->GetMotionPropertiesUnchecked()->SetAngularVelocityClamped(JoltConv2D::angular_velocity_to_jolt(p_velocity));
@@ -535,7 +707,7 @@ void JoltBody2D::set_angular_velocity(real_t p_velocity) {
 void JoltBody2D::set_axis_velocity(const Vector2 &p_axis_velocity) {
 	const Vector2 axis = p_axis_velocity.normalized();
 
-	Vector2 linear_velocity = get_linear_velocity();
+	Vector2 linear_velocity = get_state(PS2DE::BODY_STATE_LINEAR_VELOCITY);
 	linear_velocity -= axis * axis.dot(linear_velocity);
 	linear_velocity += p_axis_velocity;
 	set_linear_velocity(linear_velocity);
@@ -546,8 +718,17 @@ Vector2 JoltBody2D::get_velocity_at_position(const Vector2 &p_position) const {
 		return Vector2();
 	}
 
-	const Vector2 linear_velocity = get_linear_velocity();
-	const real_t angular_velocity = get_angular_velocity();
+	Vector2 linear_velocity = get_linear_velocity();
+	real_t angular_velocity = get_angular_velocity();
+
+	// Static and kinematic bodies add their surface velocity, so the contact listener (WP4) and the motion queries'
+	// collider velocity (WP5) see what Godot reports.
+	if (is_static() || is_kinematic()) {
+		const JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
+		linear_velocity += surface_velocity.linear;
+		angular_velocity += surface_velocity.angular;
+	}
+
 	const Vector2 com_to_position = p_position - get_center_of_mass();
 
 	// The angular velocity crossed with the offset: w x r = (-w r.y, w r.x).
@@ -563,10 +744,11 @@ void JoltBody2D::set_center_of_mass_custom(const Vector2 &p_center_of_mass) {
 	center_of_mass_custom = p_center_of_mass;
 
 	_shapes_changed();
+	_update_mass_properties();
 }
 
 void JoltBody2D::set_max_contacts_reported(int p_count) {
-	ERR_FAIL_INDEX(p_count, MAX_CONTACTS_REPORTED_2D_MAX);
+	ERR_FAIL_INDEX(p_count, PS2DC::MAX_CONTACTS_REPORTED_2D_MAX);
 
 	if (static_cast<int>(contacts.size()) == p_count) {
 		return;
@@ -575,10 +757,14 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 	contacts.resize(static_cast<uint32_t>(p_count));
 	contact_count = MIN(contact_count, p_count);
 
+	const bool collide_kinematic_vs_non_dynamic = reports_contacts() && JoltProjectSettings2D::generate_all_kinematic_contacts;
+
 	if (!in_space()) {
 		jolt_settings->mUseManifoldReduction = !reports_contacts();
+		jolt_settings->mCollideKinematicVsNonDynamic = collide_kinematic_vs_non_dynamic;
 	} else {
 		space->get_body_iface().SetUseManifoldReduction(jolt_body->GetID(), !reports_contacts());
+		jolt_body->SetCollideKinematicVsNonDynamic(collide_kinematic_vs_non_dynamic);
 	}
 
 	_update_sleep_allowed();
@@ -587,18 +773,24 @@ void JoltBody2D::set_max_contacts_reported(int p_count) {
 
 void JoltBody2D::add_contact(const JoltBody2D *p_collider, real_t p_depth, int p_shape_index, int p_collider_shape_index, const Vector2 &p_normal, const Vector2 &p_position, const Vector2 &p_collider_position, const Vector2 &p_velocity, const Vector2 &p_collider_velocity, const Vector2 &p_impulse) {
 	const int max_contacts = get_max_contacts_reported();
-	if (max_contacts == 0) {
+	if (max_contacts == 0 || p_collider == nullptr) {
+		return;
+	}
+
+	// Contacts shallower than the threshold are not reported. The default threshold of 0 also drops speculative points
+	// (negative depth), as Box2D did (PLAN-B 6.6).
+	if (p_depth < contacts_reported_depth_threshold) {
 		return;
 	}
 
 	Contact *contact = nullptr;
 
 	if (contact_count < max_contacts) {
-		contact = &contacts[contact_count++];
+		contact = &contacts[static_cast<uint32_t>(contact_count++)];
 	} else {
 		// Keep the deepest contacts, as Godot does.
 		Contact *shallowest = &contacts[0];
-		for (int i = 1; i < static_cast<int>(contacts.size()); i++) {
+		for (uint32_t i = 1; i < contacts.size(); i++) {
 			if (contacts[i].depth < shallowest->depth) {
 				shallowest = &contacts[i];
 			}
@@ -626,23 +818,30 @@ void JoltBody2D::add_contact(const JoltBody2D *p_collider, real_t p_depth, int p
 
 void JoltBody2D::reset_mass_properties() {
 	inertia = real_t(0.0);
-	custom_center_of_mass = false;
-	center_of_mass_custom = Vector2();
 
-	_shapes_changed();
+	if (custom_center_of_mass) {
+		custom_center_of_mass = false;
+		center_of_mass_custom = Vector2();
+
+		_shapes_changed();
+	}
+
+	_update_mass_properties();
 }
 
 void JoltBody2D::apply_force(const Vector2 &p_force, const Vector2 &p_position) {
-	if (unlikely(!in_space()) || custom_integrator || !is_rigid()) {
+	if (unlikely(!in_space()) || custom_integrator || !is_rigid() || p_force == Vector2()) {
 		return;
 	}
 
+	// Godot's offset is from the body origin in global axes. Jolt takes the world point and measures the arm from the
+	// centre of mass, which is Godot's `p_position - center_of_mass` (PLAN-B 5.3).
 	jolt_body->AddForce(JoltConv2D::vec_to_jolt(p_force), jolt_body->GetPosition() + JoltConv2D::vec_to_jolt(p_position));
 	wake_up();
 }
 
 void JoltBody2D::apply_central_force(const Vector2 &p_force) {
-	if (unlikely(!in_space()) || custom_integrator || !is_rigid()) {
+	if (unlikely(!in_space()) || custom_integrator || !is_rigid() || p_force == Vector2()) {
 		return;
 	}
 
@@ -651,7 +850,7 @@ void JoltBody2D::apply_central_force(const Vector2 &p_force) {
 }
 
 void JoltBody2D::apply_impulse(const Vector2 &p_impulse, const Vector2 &p_position) {
-	if (unlikely(!in_space()) || !is_rigid()) {
+	if (unlikely(!in_space()) || !is_rigid() || p_impulse == Vector2()) {
 		return;
 	}
 
@@ -660,7 +859,7 @@ void JoltBody2D::apply_impulse(const Vector2 &p_impulse, const Vector2 &p_positi
 }
 
 void JoltBody2D::apply_central_impulse(const Vector2 &p_impulse) {
-	if (unlikely(!in_space()) || !is_rigid()) {
+	if (unlikely(!in_space()) || !is_rigid() || p_impulse == Vector2()) {
 		return;
 	}
 
@@ -669,7 +868,7 @@ void JoltBody2D::apply_central_impulse(const Vector2 &p_impulse) {
 }
 
 void JoltBody2D::apply_torque(real_t p_torque) {
-	if (unlikely(!in_space()) || custom_integrator || !is_rigid_free()) {
+	if (unlikely(!in_space()) || custom_integrator || !is_rigid_free() || p_torque == real_t(0.0)) {
 		return;
 	}
 
@@ -678,7 +877,7 @@ void JoltBody2D::apply_torque(real_t p_torque) {
 }
 
 void JoltBody2D::apply_torque_impulse(real_t p_impulse) {
-	if (unlikely(!in_space()) || !is_rigid_free()) {
+	if (unlikely(!in_space()) || !is_rigid_free() || p_impulse == real_t(0.0)) {
 		return;
 	}
 
@@ -692,8 +891,11 @@ void JoltBody2D::add_constant_central_force(const Vector2 &p_force) {
 }
 
 void JoltBody2D::add_constant_force(const Vector2 &p_force, const Vector2 &p_position) {
+	// As GodotBody2D: the arm runs from the centre of mass (relative to the body origin, in global axes) to the point.
+	const Vector2 center_of_mass_relative = get_transform().basis_xform(calculate_center_of_mass_local());
+
 	constant_force += p_force;
-	constant_torque += p_position.cross(p_force);
+	constant_torque += (p_position - center_of_mass_relative).cross(p_force);
 	wake_up();
 }
 
@@ -727,6 +929,7 @@ bool JoltBody2D::has_collision_exception(const RID &p_excepted_body) const {
 }
 
 void JoltBody2D::add_area(JoltArea2D *p_area) {
+	// Highest priority first: gravity and damping are folded in this order in pre_step.
 	uint32_t i = 0;
 	for (; i < areas.size(); i++) {
 		if (p_area->get_priority() > areas[i]->get_priority()) {
@@ -735,10 +938,18 @@ void JoltBody2D::add_area(JoltArea2D *p_area) {
 	}
 
 	areas.insert(i, p_area);
+
+	if (jolt_area_has_override(*p_area)) {
+		wake_up();
+	}
 }
 
 void JoltBody2D::remove_area(JoltArea2D *p_area) {
 	areas.erase(p_area);
+
+	if (jolt_area_has_override(*p_area)) {
+		wake_up();
+	}
 }
 
 void JoltBody2D::update_area(JoltArea2D *p_area, bool p_priority_changed) {
@@ -746,6 +957,9 @@ void JoltBody2D::update_area(JoltArea2D *p_area, bool p_priority_changed) {
 		areas.erase(p_area);
 		add_area(p_area);
 	}
+
+	// The totals are recomputed in every pre_step; a sleeping body must wake to see the change.
+	wake_up();
 }
 
 void JoltBody2D::add_joint(JoltJoint2D *p_joint) {
@@ -759,6 +973,7 @@ void JoltBody2D::remove_joint(JoltJoint2D *p_joint) {
 }
 
 void JoltBody2D::call_queries() {
+	// The force integration callback first, then the state sync callback, as GodotBody2D::call_queries.
 	if (!custom_integration_callback.is_null()) {
 		const Variant direct_state_variant = get_direct_state();
 		const Variant *args[2] = { &direct_state_variant, &custom_integration_userdata };
@@ -799,6 +1014,78 @@ void JoltBody2D::call_queries() {
 void JoltBody2D::pre_step(float p_step) {
 	JoltShapedObject2D::pre_step(p_step);
 
+	// Only active bodies get here, and static bodies are never active.
+	if (is_static()) {
+		return;
+	}
+
+	// Gravity and damping from the overlapping areas, highest priority first, then from the space's default area
+	// (GodotBody2D::integrate_forces). Recomputed every step: point gravity depends on the position.
+	total_gravity = Vector2();
+	total_linear_damp = real_t(0.0);
+	total_angular_damp = real_t(0.0);
+
+	const Vector2 position = get_position();
+
+	bool gravity_done = false;
+	bool linear_damp_done = linear_damp_mode == PS2DE::BODY_DAMP_MODE_REPLACE;
+	bool angular_damp_done = angular_damp_mode == PS2DE::BODY_DAMP_MODE_REPLACE;
+
+	for (const JoltArea2D *area : areas) {
+		if (!gravity_done) {
+			gravity_done = area->apply_override(total_gravity, area->get_gravity_mode(), [&]() {
+				return area->compute_gravity(position);
+			});
+		}
+
+		if (!linear_damp_done) {
+			linear_damp_done = area->apply_override(total_linear_damp, area->get_linear_damp_mode(), [&]() {
+				return area->get_linear_damp();
+			});
+		}
+
+		if (!angular_damp_done) {
+			angular_damp_done = area->apply_override(total_angular_damp, area->get_angular_damp_mode(), [&]() {
+				return area->get_angular_damp();
+			});
+		}
+
+		if (gravity_done && linear_damp_done && angular_damp_done) {
+			break;
+		}
+	}
+
+	const JoltArea2D *default_area = space->get_default_area();
+	if (default_area != nullptr) {
+		if (!gravity_done) {
+			total_gravity += default_area->compute_gravity(position);
+		}
+
+		if (!linear_damp_done) {
+			total_linear_damp += default_area->get_linear_damp();
+		}
+
+		if (!angular_damp_done) {
+			total_angular_damp += default_area->get_angular_damp();
+		}
+	}
+
+	total_gravity *= gravity_scale;
+
+	if (linear_damp_mode == PS2DE::BODY_DAMP_MODE_REPLACE) {
+		total_linear_damp = linear_damp;
+	} else {
+		total_linear_damp += linear_damp;
+	}
+
+	if (angular_damp_mode == PS2DE::BODY_DAMP_MODE_REPLACE) {
+		total_angular_damp = angular_damp;
+	} else {
+		total_angular_damp += angular_damp;
+	}
+
+	default_area_changed_count = space->get_default_area_changed_count();
+
 	if (is_kinematic()) {
 		jolt_body->SetLinearVelocity(JPH::Vec3::sZero());
 		jolt_body->SetAngularVelocity(JPH::Vec3::sZero());
@@ -809,6 +1096,22 @@ void JoltBody2D::pre_step(float p_step) {
 
 		if (new_position != jolt_body->GetPosition() || new_rotation != jolt_body->GetRotation()) {
 			jolt_body->MoveKinematic(new_position, new_rotation, p_step);
+		}
+	} else if (!custom_integrator) {
+		// Damping first, then the forces, as Godot does. Jolt's own damping and gravity are zero (PLAN-B D8), and Jolt
+		// clears the accumulated forces after the step, so `apply_force` lasts one step as in Godot.
+		JPH::MotionProperties &motion_properties = *jolt_body->GetMotionPropertiesUnchecked();
+
+		const float linear_damp_factor = MAX(1.0f - static_cast<float>(total_linear_damp) * p_step, 0.0f);
+		const float angular_damp_factor = MAX(1.0f - static_cast<float>(total_angular_damp) * p_step, 0.0f);
+
+		motion_properties.SetLinearVelocity(motion_properties.GetLinearVelocity() * linear_damp_factor);
+		motion_properties.SetAngularVelocity(motion_properties.GetAngularVelocity() * angular_damp_factor);
+
+		jolt_body->AddForce(JoltConv2D::vec_to_jolt(total_gravity * mass + constant_force));
+
+		if (constant_torque != real_t(0.0)) {
+			jolt_body->AddTorque(JPH::Vec3(0.0f, 0.0f, JoltUnits2D::area_to_jolt(constant_torque)));
 		}
 	}
 
@@ -846,20 +1149,15 @@ void JoltBody2D::set_mode(PS2DE::BodyMode p_mode) {
 		return;
 	}
 
+	// The body interface deactivates a body before it becomes static; Jolt then clears its velocities and forces.
 	const JPH::EMotionType motion_type = _get_motion_type();
+	space->get_body_iface().SetMotionType(jolt_body->GetID(), motion_type, JPH::EActivation::DontActivate);
 
-	if (motion_type == JPH::EMotionType::Static) {
-		put_to_sleep();
-	}
-
-	jolt_body->SetMotionType(motion_type);
-
-	if (motion_type != JPH::EMotionType::Static) {
-		wake_up();
-	}
-
+	// Godot stops a body that becomes kinematic, and a rigid-linear body does not turn.
 	if (motion_type == JPH::EMotionType::Kinematic) {
 		jolt_body->SetLinearVelocity(JPH::Vec3::sZero());
+		jolt_body->SetAngularVelocity(JPH::Vec3::sZero());
+	} else if (motion_type == JPH::EMotionType::Dynamic && is_rigid_linear()) {
 		jolt_body->SetAngularVelocity(JPH::Vec3::sZero());
 	}
 
@@ -869,6 +1167,7 @@ void JoltBody2D::set_mode(PS2DE::BodyMode p_mode) {
 void JoltBody2D::set_ccd_mode(PS2DE::CCDMode p_mode) {
 	ccd_mode = p_mode;
 
+	// CAST_RAY and CAST_SHAPE both sweep the body's shape (PLAN-B 5.3).
 	const JPH::EMotionQuality quality = ccd_mode == PS2DE::CCD_MODE_DISABLED ? JPH::EMotionQuality::Discrete : JPH::EMotionQuality::LinearCast;
 
 	if (!in_space()) {
@@ -883,18 +1182,20 @@ void JoltBody2D::set_mass(real_t p_mass) {
 		return;
 	}
 
-	ERR_FAIL_COND_MSG(p_mass <= 0.0, vformat("Mass of '%s' must be greater than zero.", to_string()));
+	ERR_FAIL_COND_MSG(p_mass <= real_t(0.0), vformat("Mass of '%s' must be greater than zero.", to_string()));
 
 	mass = p_mass;
 	_update_mass_properties();
 }
 
 void JoltBody2D::set_inertia(real_t p_inertia) {
-	if (p_inertia == inertia) {
+	// Zero or less means "computed from the shapes", as in Godot.
+	const real_t new_inertia = MAX(p_inertia, real_t(0.0));
+	if (new_inertia == inertia) {
 		return;
 	}
 
-	inertia = p_inertia;
+	inertia = new_inertia;
 	_update_mass_properties();
 }
 
@@ -936,29 +1237,33 @@ void JoltBody2D::set_gravity_scale(real_t p_scale) {
 }
 
 void JoltBody2D::set_linear_damp(real_t p_damp) {
-	if (p_damp < 0.0) {
+	if (p_damp < real_t(0.0)) {
 		WARN_PRINT(vformat("Invalid linear damp for '%s'. Linear damp values less than 0 are not supported. Values are clamped to 0.", to_string()));
 		p_damp = real_t(0.0);
 	}
 
 	linear_damp = p_damp;
+	wake_up();
 }
 
 void JoltBody2D::set_angular_damp(real_t p_damp) {
-	if (p_damp < 0.0) {
+	if (p_damp < real_t(0.0)) {
 		WARN_PRINT(vformat("Invalid angular damp for '%s'. Angular damp values less than 0 are not supported. Values are clamped to 0.", to_string()));
 		p_damp = real_t(0.0);
 	}
 
 	angular_damp = p_damp;
+	wake_up();
 }
 
 void JoltBody2D::set_linear_damp_mode(DampMode p_mode) {
 	linear_damp_mode = p_mode;
+	wake_up();
 }
 
 void JoltBody2D::set_angular_damp_mode(DampMode p_mode) {
 	angular_damp_mode = p_mode;
+	wake_up();
 }
 
 bool JoltBody2D::can_interact_with(const JoltBody2D &p_other) const {
@@ -969,15 +1274,124 @@ bool JoltBody2D::can_interact_with(const JoltArea2D &p_other) const {
 	return p_other.can_interact_with(*this);
 }
 
-// Defined with the body because it is the body's destructor that calls it (WP3 may move it to jolt_joint_2d.cpp).
-void JoltJoint2D::body_freed(JoltBody2D *p_body) {
-	destroy();
+void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
+	p_recorder.Write(constant_force.x);
+	p_recorder.Write(constant_force.y);
+	p_recorder.Write(constant_torque);
 
-	JoltBody2D *other_body = p_body == body_a ? body_b : body_a;
-	if (other_body != nullptr && other_body != p_body) {
-		other_body->remove_joint(this);
+	for (int i = 0; i < 3; i++) {
+		p_recorder.Write(kinematic_transform.columns[i].x);
+		p_recorder.Write(kinematic_transform.columns[i].y);
 	}
 
-	body_a = nullptr;
-	body_b = nullptr;
+	const JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
+	p_recorder.Write(surface_velocity.linear.x);
+	p_recorder.Write(surface_velocity.linear.y);
+	p_recorder.Write(surface_velocity.angular);
+
+	// Areas by Jolt body ID, sorted, so the bytes depend neither on pointers nor on the order the overlaps arrived in.
+	LocalVector<JPH::BodyID> area_ids;
+	for (const JoltArea2D *area : areas) {
+		if (area->in_space()) {
+			area_ids.push_back(area->get_jolt_id());
+		}
+	}
+	area_ids.sort();
+
+	p_recorder.Write(static_cast<JPH::uint32>(area_ids.size()));
+	for (const JPH::BodyID &area_id : area_ids) {
+		p_recorder.Write(area_id.GetIndexAndSequenceNumber());
+	}
+
+	p_recorder.Write(static_cast<JPH::uint8>(is_sleeping() ? 1 : 0));
+	p_recorder.Write(static_cast<JPH::uint8>(sleep_allowed ? 1 : 0));
+	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
+}
+
+bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
+	// Everything is read and checked first; the body changes only when the whole record is valid.
+	Vector2 new_constant_force;
+	real_t new_constant_torque = real_t(0.0);
+	p_recorder.Read(new_constant_force.x);
+	p_recorder.Read(new_constant_force.y);
+	p_recorder.Read(new_constant_torque);
+
+	Transform2D new_kinematic_transform;
+	for (int i = 0; i < 3; i++) {
+		p_recorder.Read(new_kinematic_transform.columns[i].x);
+		p_recorder.Read(new_kinematic_transform.columns[i].y);
+	}
+
+	JoltSurfaceVelocity2D new_surface_velocity;
+	p_recorder.Read(new_surface_velocity.linear.x);
+	p_recorder.Read(new_surface_velocity.linear.y);
+	p_recorder.Read(new_surface_velocity.angular);
+
+	JPH::uint32 area_count = 0;
+	p_recorder.Read(area_count);
+
+	// Far more than any body overlaps; a larger count means corrupt bytes.
+	constexpr JPH::uint32 MAX_AREA_COUNT = 65536;
+	if (jolt_recorder_failed(p_recorder) || area_count > MAX_AREA_COUNT) {
+		return false;
+	}
+
+	ERR_FAIL_NULL_V(space, false);
+
+	LocalVector<JoltArea2D *> new_areas;
+	new_areas.reserve(area_count);
+	for (JPH::uint32 i = 0; i < area_count; i++) {
+		JPH::uint32 area_id = 0;
+		p_recorder.Read(area_id);
+		if (jolt_recorder_failed(p_recorder)) {
+			return false;
+		}
+
+		JoltArea2D *area = space->try_get_area(JPH::BodyID(area_id));
+		if (area == nullptr) {
+			return false;
+		}
+		new_areas.push_back(area);
+	}
+
+	JPH::uint8 new_sleeping = 0;
+	JPH::uint8 new_sleep_allowed = 0;
+	JPH::uint8 new_custom_integrator = 0;
+	p_recorder.Read(new_sleeping);
+	p_recorder.Read(new_sleep_allowed);
+	p_recorder.Read(new_custom_integrator);
+	if (jolt_recorder_failed(p_recorder)) {
+		return false;
+	}
+
+	constant_force = new_constant_force;
+	constant_torque = new_constant_torque;
+	kinematic_transform = new_kinematic_transform;
+	jolt_surface_velocities_2d().set(rid, new_surface_velocity);
+
+	// Re-inserted by priority; equal priorities keep the sorted BodyID order, the same on every peer.
+	areas.clear();
+	for (JoltArea2D *area : new_areas) {
+		uint32_t i = 0;
+		for (; i < areas.size(); i++) {
+			if (area->get_priority() > areas[i]->get_priority()) {
+				break;
+			}
+		}
+		areas.insert(i, area);
+	}
+
+	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
+	sleep_allowed = new_sleep_allowed != 0;
+	custom_integrator = new_custom_integrator != 0;
+
+	// Between steps no activation listener is set, so this fires no callbacks.
+	const bool sleeping = new_sleeping != 0;
+	if (!in_space()) {
+		sleep_initially = sleeping;
+	} else if (!is_static() && is_sleeping() != sleeping) {
+		space->set_is_object_sleeping(jolt_body->GetID(), sleeping);
+	}
+
+	return true;
 }

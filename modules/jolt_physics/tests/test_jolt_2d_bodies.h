@@ -1,0 +1,537 @@
+/**************************************************************************/
+/*  test_jolt_2d_bodies.h                                                 */
+/**************************************************************************/
+/*                         This file is part of:                          */
+/*                             GODOT ENGINE                               */
+/*                        https://godotengine.org                         */
+/**************************************************************************/
+/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
+/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
+/*                                                                        */
+/* Permission is hereby granted, free of charge, to any person obtaining  */
+/* a copy of this software and associated documentation files (the        */
+/* "Software"), to deal in the Software without restriction, including    */
+/* without limitation the rights to use, copy, modify, merge, publish,    */
+/* distribute, sublicense, and/or sell copies of the Software, and to     */
+/* permit persons to whom the Software is furnished to do so, subject to  */
+/* the following conditions:                                              */
+/*                                                                        */
+/* The above copyright notice and this permission notice shall be         */
+/* included in all copies or substantial portions of the Software.        */
+/*                                                                        */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
+/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
+/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
+/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
+/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
+/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
+/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
+/**************************************************************************/
+
+#pragma once
+
+#include "test_jolt_2d_helpers.h"
+
+#include "core/object/callable_mp.h"
+#include "core/templates/local_vector.h"
+
+#include <initializer_list>
+
+// T-B1 … T-B13 (PLAN-B 9.1): bodies. Owned by WP3.
+// Gravity and damping start at zero (ServerScope); each test sets what it needs. Shapeless bodies are used where
+// nothing has to collide, with mass and inertia set directly.
+namespace TestJolt2DBodies {
+
+using namespace TestJolt2D;
+
+inline RID add_rigid(ServerScope &p_scope, const Transform2D &p_transform, real_t p_mass, real_t p_inertia, RID p_shape = RID()) {
+	const RID body = p_scope.add_body(PS2DE::BODY_MODE_RIGID, p_transform, p_shape);
+	p_scope.server->body_set_param(body, PS2DE::BODY_PARAM_MASS, p_mass);
+	p_scope.server->body_set_param(body, PS2DE::BODY_PARAM_INERTIA, p_inertia);
+	p_scope.server->body_set_state(body, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	return body;
+}
+
+inline void set_velocity(ServerScope &p_scope, RID p_body, const Vector2 &p_linear, real_t p_angular = real_t(0.0)) {
+	p_scope.server->body_set_state(p_body, PS2DE::BODY_STATE_LINEAR_VELOCITY, p_linear);
+	p_scope.server->body_set_state(p_body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, p_angular);
+}
+
+inline Vector2 get_position(const ServerScope &p_scope, RID p_body) {
+	return p_scope.get_transform(p_body).get_origin();
+}
+
+inline bool is_sleeping(const ServerScope &p_scope, RID p_body) {
+	return p_scope.server->body_get_state(p_body, PS2DE::BODY_STATE_SLEEPING);
+}
+
+inline RID make_concave(ServerScope &p_scope, std::initializer_list<Vector2> p_segment_points) {
+	PackedVector2Array points;
+	for (const Vector2 &point : p_segment_points) {
+		points.push_back(point);
+	}
+	const RID shape = p_scope.server->concave_polygon_shape_create();
+	p_scope.server->shape_set_data(shape, points);
+	p_scope.shapes.push_back(shape);
+	return shape;
+}
+
+inline RID make_world_boundary(ServerScope &p_scope, const Vector2 &p_normal, real_t p_distance) {
+	Array data;
+	data.push_back(p_normal);
+	data.push_back(p_distance);
+	const RID shape = p_scope.server->world_boundary_shape_create();
+	p_scope.server->shape_set_data(shape, data);
+	p_scope.shapes.push_back(shape);
+	return shape;
+}
+
+// Callback records: 1 is the force integration callback, 2 the state sync callback.
+inline LocalVector<int> callback_order;
+inline Variant integration_userdata;
+
+inline void record_integration(const Variant &p_state, const Variant &p_userdata) {
+	callback_order.push_back(1);
+	integration_userdata = p_userdata;
+
+	PhysicsDirectBodyState2D *state = Object::cast_to<PhysicsDirectBodyState2D>(p_state.get_validated_object());
+	REQUIRE(state != nullptr);
+	// A custom integrator: the callback decides the velocity, gravity is not applied.
+	state->set_linear_velocity(Vector2(50, 0));
+}
+
+inline void record_state_sync(const Variant &) {
+	callback_order.push_back(2);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B1 A body falls ½gt² under the default area's gravity") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+
+	constexpr int steps = 120;
+	scope.step(steps);
+
+	const real_t time = real_t(steps) * STEP;
+	const real_t analytic = real_t(0.5) * real_t(980.0) * time * time;
+	// Semi-implicit Euler, as Godot and Jolt integrate: v += g dt, then x += v dt.
+	const real_t discrete = real_t(980.0) * STEP * STEP * real_t(steps * (steps + 1)) / real_t(2.0);
+
+	const Vector2 position = get_position(scope, body);
+	CHECK(Math::abs(position.y - analytic) <= analytic * real_t(0.01));
+	CHECK(is_near(position.y, discrete, real_t(0.5)));
+	CHECK(is_near(position.x, real_t(0.0)));
+	CHECK(is_near(scope.get_linear_velocity(body), Vector2(0, real_t(980.0) * time), real_t(0.1)));
+
+	SUBCASE("The gravity scale multiplies it") {
+		const RID scaled = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+		scope.server->body_set_param(scaled, PS2DE::BODY_PARAM_GRAVITY_SCALE, real_t(0.5));
+		scope.step(steps);
+		CHECK(is_near(get_position(scope, scaled).y, discrete * real_t(0.5), real_t(0.5)));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B2 A pile of 50 boxes settles without drifting") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(400, 10)));
+
+	const RID box = scope.rectangle(Vector2(10, 10));
+	LocalVector<RID> boxes;
+	LocalVector<Vector2> starts;
+
+	for (int column = 0; column < 10; column++) {
+		for (int row = 0; row < 5; row++) {
+			const Vector2 start(real_t(-225 + column * 50), real_t(-20 - row * 20));
+			boxes.push_back(scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), start), box));
+			starts.push_back(start);
+		}
+	}
+
+	scope.step(300);
+
+	for (uint32_t i = 0; i < boxes.size(); i++) {
+		const Transform2D transform = scope.get_transform(boxes[i]);
+		CHECK(is_near(transform.get_origin().x, starts[i].x, real_t(1.0)));
+		CHECK(is_near(transform.get_origin().y, starts[i].y, real_t(2.0)));
+		CHECK(Math::abs(transform.get_rotation()) < real_t(0.02));
+		CHECK(scope.get_linear_velocity(boxes[i]).length() < real_t(1.0));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B3 A rigid-linear body never turns") {
+	ServerScope scope;
+
+	const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(10.0));
+	scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
+
+	scope.server->body_apply_impulse(body, Vector2(0, 100), Vector2(50, 0));
+	scope.server->body_apply_torque_impulse(body, real_t(100.0));
+	scope.server->body_add_constant_torque(body, real_t(100.0));
+	scope.step(30);
+
+	CHECK(scope.get_angular_velocity(body) == real_t(0.0));
+	CHECK(is_near(scope.get_transform(body).get_rotation(), real_t(0.0), real_t(1.0e-6)));
+	// The impulse still moves it: Δv = J / m.
+	CHECK(is_near(scope.get_linear_velocity(body), Vector2(0, 100), real_t(0.01)));
+	CHECK(scope.server->body_get_direct_state(body)->get_inverse_inertia() == real_t(0.0));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B4 A kinematic body moves to its target with the velocity of the move") {
+	ServerScope scope;
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+
+	SUBCASE("Its velocity is the move over the step") {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(2, 0)));
+		scope.step();
+
+		CHECK(is_near(get_position(scope, body), Vector2(2, 0)));
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(real_t(2.0) / STEP, 0), real_t(0.1)));
+		CHECK(is_near(scope.server->body_get_direct_state(body)->get_linear_velocity(), Vector2(real_t(2.0) / STEP, 0), real_t(0.1)));
+
+		// No new target: it stops.
+		scope.step();
+		CHECK(is_near(get_position(scope, body), Vector2(2, 0)));
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(), real_t(0.01)));
+	}
+
+	SUBCASE("It pushes a rigid box out of its way") {
+		const RID pushed = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(40, 0)), scope.rectangle(Vector2(10, 10)));
+
+		for (int i = 1; i <= 60; i++) {
+			scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(real_t(2 * i), 0)));
+			scope.step();
+		}
+
+		CHECK(is_near(get_position(scope, body), Vector2(120, 0)));
+		CHECK(get_position(scope, pushed).x >= real_t(120.0 + 19.0));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B5 Impulses at an offset use Godot's origin-relative position and the custom centre of mass") {
+	ServerScope scope;
+
+	const RID body = add_rigid(scope, Transform2D(), real_t(2.0), real_t(50.0), scope.circle(real_t(10.0)));
+	scope.server->body_set_param(body, PS2DE::BODY_PARAM_CENTER_OF_MASS, Vector2(5, 0));
+
+	CHECK(Vector2(scope.server->body_get_param(body, PS2DE::BODY_PARAM_CENTER_OF_MASS)) == Vector2(5, 0));
+	CHECK(real_t(scope.server->body_get_param(body, PS2DE::BODY_PARAM_INERTIA)) == real_t(50.0));
+
+	// The position is relative to the body origin; the arm runs from the centre of mass: (15, 0) - (5, 0) = (10, 0).
+	scope.server->body_apply_impulse(body, Vector2(0, 10), Vector2(15, 0));
+	scope.step();
+
+	// Δv = J / m = (0, 5); Δω = (r × J) / I = (10 × 10) / 50 = 2.
+	CHECK(is_near(scope.get_linear_velocity(body), Vector2(0, 5), real_t(0.01)));
+	CHECK(is_near(scope.get_angular_velocity(body), real_t(2.0), real_t(1.0e-3)));
+
+	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
+	REQUIRE(state != nullptr);
+	CHECK(state->get_inverse_mass() == doctest::Approx(0.5));
+	CHECK(state->get_inverse_inertia() == doctest::Approx(1.0 / 50.0).epsilon(1e-3));
+
+	SUBCASE("A torque impulse turns it by J / I") {
+		scope.server->body_apply_torque_impulse(body, real_t(100.0));
+		scope.step();
+		CHECK(is_near(scope.get_angular_velocity(body), real_t(4.0), real_t(1.0e-3)));
+	}
+
+	SUBCASE("Automatic inertia is read back once the set one is cleared") {
+		scope.server->body_reset_mass_properties(body);
+		// Circle of radius 10 and mass 2 about its centre: m r² / 2 = 100.
+		CHECK(real_t(scope.server->body_get_param(body, PS2DE::BODY_PARAM_INERTIA)) == doctest::Approx(100.0).epsilon(1e-3));
+		CHECK(Vector2(scope.server->body_get_param(body, PS2DE::BODY_PARAM_CENTER_OF_MASS)) == Vector2());
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B6 Constant forces last, applied forces last one step") {
+	ServerScope scope;
+
+	const RID constant = add_rigid(scope, Transform2D(), real_t(2.0), real_t(10.0));
+	scope.server->body_add_constant_central_force(constant, Vector2(20, 0));
+	scope.server->body_add_constant_torque(constant, real_t(5.0));
+	CHECK(Vector2(scope.server->body_get_constant_force(constant)) == Vector2(20, 0));
+	CHECK(real_t(scope.server->body_get_constant_torque(constant)) == real_t(5.0));
+
+	const RID once = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 100)), real_t(2.0), real_t(10.0));
+	scope.server->body_apply_central_force(once, Vector2(20, 0));
+	scope.server->body_apply_torque(once, real_t(5.0));
+
+	scope.step(60);
+
+	// a = F / m = 10 px/s² for 1 s; α = τ / I = 0.5 rad/s² for 1 s.
+	CHECK(is_near(scope.get_linear_velocity(constant), Vector2(10, 0), real_t(0.01)));
+	CHECK(is_near(scope.get_angular_velocity(constant), real_t(0.5), real_t(1.0e-4)));
+
+	// One step only.
+	CHECK(is_near(scope.get_linear_velocity(once), Vector2(real_t(10.0) * STEP, 0), real_t(0.01)));
+	CHECK(is_near(scope.get_angular_velocity(once), real_t(0.5) * STEP, real_t(1.0e-4)));
+
+	SUBCASE("A constant force at an offset adds the torque about the centre of mass") {
+		const RID offset = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 200)), real_t(2.0), real_t(10.0));
+		scope.server->body_add_constant_force(offset, Vector2(0, 2), Vector2(1, 0));
+		CHECK(real_t(scope.server->body_get_constant_torque(offset)) == real_t(2.0));
+	}
+
+	SUBCASE("Setting it to zero stops it") {
+		scope.server->body_set_constant_force(constant, Vector2());
+		scope.server->body_set_constant_torque(constant, real_t(0.0));
+		scope.step(30);
+		CHECK(is_near(scope.get_linear_velocity(constant), Vector2(10, 0), real_t(0.01)));
+		CHECK(is_near(scope.get_angular_velocity(constant), real_t(0.5), real_t(1.0e-4)));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B7 Damping combines with or replaces the area's, as v (1 - d dt) per step") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(1.0), real_t(1.0));
+
+	const RID combined = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+	scope.server->body_set_param(combined, PS2DE::BODY_PARAM_LINEAR_DAMP, real_t(2.0));
+	scope.server->body_set_param(combined, PS2DE::BODY_PARAM_ANGULAR_DAMP, real_t(2.0));
+
+	const RID replaced = add_rigid(scope, Transform2D(real_t(0.0), Vector2(0, 100)), real_t(1.0), real_t(1.0));
+	scope.server->body_set_param(replaced, PS2DE::BODY_PARAM_LINEAR_DAMP, real_t(2.0));
+	scope.server->body_set_param(replaced, PS2DE::BODY_PARAM_ANGULAR_DAMP, real_t(2.0));
+	scope.server->body_set_param(replaced, PS2DE::BODY_PARAM_LINEAR_DAMP_MODE, PS2DE::BODY_DAMP_MODE_REPLACE);
+	scope.server->body_set_param(replaced, PS2DE::BODY_PARAM_ANGULAR_DAMP_MODE, PS2DE::BODY_DAMP_MODE_REPLACE);
+
+	set_velocity(scope, combined, Vector2(100, 0), real_t(10.0));
+	set_velocity(scope, replaced, Vector2(100, 0), real_t(10.0));
+
+	constexpr int steps = 30;
+	scope.step(steps);
+
+	const real_t combined_factor = Math::pow(real_t(1.0) - real_t(3.0) * STEP, real_t(steps));
+	const real_t replaced_factor = Math::pow(real_t(1.0) - real_t(2.0) * STEP, real_t(steps));
+
+	CHECK(scope.get_linear_velocity(combined).x == doctest::Approx(100.0 * combined_factor).epsilon(1e-3));
+	CHECK(scope.get_angular_velocity(combined) == doctest::Approx(10.0 * combined_factor).epsilon(1e-3));
+	CHECK(scope.get_linear_velocity(replaced).x == doctest::Approx(100.0 * replaced_factor).epsilon(1e-3));
+	CHECK(scope.get_angular_velocity(replaced) == doctest::Approx(10.0 * replaced_factor).epsilon(1e-3));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B8 A body at rest sleeps unless it may not, and wakes when told") {
+	ServerScope scope;
+
+	const RID circle = scope.circle(real_t(10.0));
+	const RID sleeper = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), circle);
+	const RID insomniac = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(100, 0)), circle);
+	scope.server->body_set_state(insomniac, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
+	CHECK_FALSE(is_sleeping(scope, sleeper));
+
+	scope.step(120);
+
+	CHECK(is_sleeping(scope, sleeper));
+	CHECK_FALSE(is_sleeping(scope, insomniac));
+	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(insomniac, PS2DE::BODY_STATE_CAN_SLEEP)));
+
+	SUBCASE("SLEEPING false wakes it") {
+		scope.server->body_set_state(sleeper, PS2DE::BODY_STATE_SLEEPING, false);
+		CHECK_FALSE(is_sleeping(scope, sleeper));
+	}
+
+	SUBCASE("A new velocity wakes it") {
+		scope.server->body_set_state(sleeper, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(10, 0));
+		CHECK_FALSE(is_sleeping(scope, sleeper));
+		scope.step();
+		CHECK(get_position(scope, sleeper).x > real_t(0.0));
+	}
+
+	SUBCASE("SLEEPING true puts an awake body to sleep and stops it") {
+		set_velocity(scope, insomniac, Vector2(10, 0));
+		scope.server->body_set_state(insomniac, PS2DE::BODY_STATE_CAN_SLEEP, true);
+		scope.server->body_set_state(insomniac, PS2DE::BODY_STATE_SLEEPING, true);
+		CHECK(is_sleeping(scope, insomniac));
+		CHECK(is_near(scope.get_linear_velocity(insomniac), Vector2()));
+	}
+
+	SUBCASE("Static and kinematic bodies ignore SLEEPING") {
+		const RID kinematic = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), circle);
+		const bool before = is_sleeping(scope, kinematic);
+		scope.server->body_set_state(kinematic, PS2DE::BODY_STATE_SLEEPING, !before);
+		CHECK(is_sleeping(scope, kinematic) == before);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B9 Continuous collision stops a fast body at a thin wall") {
+	ServerScope scope;
+
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(150, 0)), scope.rectangle(Vector2(2, 100)));
+
+	// 6000 px/s moves 100 px per step; the wall is 4 px thick.
+	const RID bullet = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.circle(real_t(2.0)));
+	scope.server->body_set_continuous_collision_detection_mode(bullet, PS2DE::CCD_MODE_CAST_SHAPE);
+	CHECK(scope.server->body_get_continuous_collision_detection_mode(bullet) == PS2DE::CCD_MODE_CAST_SHAPE);
+	set_velocity(scope, bullet, Vector2(6000, 0));
+
+	scope.step(3);
+
+	CHECK(get_position(scope, bullet).x < real_t(150.0));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B10 A custom integrator replaces the integration, and the callbacks run in Godot's order") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	callback_order.clear();
+	integration_userdata = Variant();
+
+	const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
+	scope.server->body_set_omit_force_integration(body, true);
+	CHECK(scope.server->body_is_omitting_force_integration(body));
+	scope.server->body_set_force_integration_callback(body, callable_mp_static(&record_integration), 42);
+	scope.server->body_set_state_sync_callback(body, callable_mp_static(&record_state_sync));
+	scope.server->body_add_constant_central_force(body, Vector2(0, 1000));
+
+	constexpr int steps = 10;
+	scope.step(steps);
+
+	// Once per step each, the force integration callback first.
+	REQUIRE(callback_order.size() == static_cast<uint32_t>(2 * steps));
+	for (uint32_t i = 0; i < callback_order.size(); i++) {
+		CHECK(callback_order[i] == (i % 2 == 0 ? 1 : 2));
+	}
+	CHECK(static_cast<int>(integration_userdata) == 42);
+
+	// No gravity and no constant force: only the callback's velocity, set after each step.
+	const Vector2 position = get_position(scope, body);
+	CHECK(is_near(position.y, real_t(0.0)));
+	CHECK(is_near(position.x, real_t(50.0) * STEP * real_t(steps - 1), real_t(0.01)));
+	CHECK(is_near(scope.get_linear_velocity(body), Vector2(50, 0)));
+
+	scope.server->body_set_force_integration_callback(body, Callable());
+	scope.server->body_set_state_sync_callback(body, Callable());
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B11 Bodies with a collision exception pass through each other") {
+	ServerScope scope;
+
+	const RID circle = scope.circle(real_t(10.0));
+	const RID a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), circle);
+	const RID b = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(50, 0)), circle);
+
+	SUBCASE("With the exception") {
+		scope.server->body_add_collision_exception(a, b);
+		set_velocity(scope, a, Vector2(100, 0));
+		set_velocity(scope, b, Vector2(-100, 0));
+		scope.step(60);
+
+		CHECK(get_position(scope, a).x > get_position(scope, b).x);
+		CHECK(is_near(scope.get_linear_velocity(a), Vector2(100, 0), real_t(0.01)));
+		CHECK(is_near(scope.get_linear_velocity(b), Vector2(-100, 0), real_t(0.01)));
+	}
+
+	SUBCASE("Without it they collide") {
+		set_velocity(scope, a, Vector2(100, 0));
+		set_velocity(scope, b, Vector2(-100, 0));
+		scope.step(60);
+
+		CHECK(get_position(scope, a).x < get_position(scope, b).x);
+	}
+
+	SUBCASE("Removing the exception makes them collide again") {
+		scope.server->body_add_collision_exception(a, b);
+		scope.server->body_remove_collision_exception(a, b);
+		set_velocity(scope, a, Vector2(100, 0));
+		set_velocity(scope, b, Vector2(-100, 0));
+		scope.step(60);
+
+		CHECK(get_position(scope, a).x < get_position(scope, b).x);
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B11 Concave and boundary shapes never collide with each other, as in Godot") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	// The boundary is the line y = 100 with its solid side below.
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_world_boundary(scope, Vector2(0, -1), real_t(-100.0)));
+
+	// Jolt has no mesh-vs-plane or mesh-vs-mesh collision; Godot never collides two concave shapes.
+	const RID concave = make_concave(scope, { Vector2(-20, 0), Vector2(20, 0), Vector2(20, 0), Vector2(0, 20) });
+	const RID falling_concave = add_rigid(scope, Transform2D(), real_t(1.0), real_t(100.0), concave);
+
+	const RID falling_circle = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(200, 0)), scope.circle(real_t(10.0)));
+
+	scope.step(60);
+
+	CHECK(get_position(scope, falling_concave).y > real_t(150.0));
+	// The convex shape still rests on the boundary.
+	CHECK(is_near(get_position(scope, falling_circle).y, real_t(90.0), real_t(2.0)));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B12 Mode changes keep the transform and drop the velocity Godot drops") {
+	ServerScope scope;
+
+	const Transform2D start(real_t(0.5), Vector2(30, 40));
+	const RID body = add_rigid(scope, start, real_t(1.0), real_t(10.0), scope.circle(real_t(10.0)));
+	set_velocity(scope, body, Vector2(100, 0), real_t(2.0));
+
+	SUBCASE("Rigid to kinematic stops it") {
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_KINEMATIC);
+		CHECK(scope.server->body_get_mode(body) == PS2DE::BODY_MODE_KINEMATIC);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2()));
+		scope.step(10);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+	}
+
+	SUBCASE("Rigid to static and back") {
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_STATIC);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2()));
+		scope.step(10);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+		scope.step(10);
+		CHECK(scope.get_transform(body).is_equal_approx(start));
+	}
+
+	SUBCASE("Rigid to rigid-linear keeps the linear velocity and drops the angular one") {
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(100, 0), real_t(0.01)));
+		CHECK(scope.get_angular_velocity(body) == real_t(0.0));
+		scope.step(10);
+		CHECK(is_near(scope.get_transform(body).get_rotation(), real_t(0.5), real_t(1.0e-5)));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B13 A static body's constant velocity carries what rests on it") {
+	ServerScope scope;
+	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+
+	const RID belt = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(1000, 10)));
+	scope.server->body_set_state(belt, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(100, 0));
+
+	// The belt itself does not move, but reports its constant velocity, as Godot does.
+	CHECK(is_near(scope.get_linear_velocity(belt), Vector2(100, 0)));
+	CHECK(is_near(scope.server->body_get_direct_state(belt)->get_linear_velocity(), Vector2(100, 0)));
+	CHECK(is_near(scope.server->body_get_direct_state(belt)->get_velocity_at_local_position(Vector2(50, 0)), Vector2(100, 0)));
+
+	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -20)), scope.rectangle(Vector2(10, 10)));
+	scope.server->body_set_param(box, PS2DE::BODY_PARAM_FRICTION, real_t(1.0));
+
+	scope.step(120);
+
+	CHECK(is_near(get_position(scope, belt), Vector2()));
+	CHECK(get_position(scope, box).x > real_t(100.0));
+	CHECK(scope.get_linear_velocity(box).x == doctest::Approx(100.0).epsilon(0.05));
+
+	SUBCASE("A kinematic body's constant velocity is reported on top of its own") {
+		const RID kinematic = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 500)), scope.rectangle(Vector2(10, 10)));
+		scope.server->body_set_state(kinematic, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(1.5));
+		CHECK(is_near(scope.get_angular_velocity(kinematic), real_t(1.5)));
+		scope.step();
+		CHECK(is_near(scope.get_transform(kinematic).get_rotation(), real_t(0.0), real_t(1.0e-6)));
+		CHECK(is_near(scope.get_angular_velocity(kinematic), real_t(1.5)));
+	}
+}
+
+} // namespace TestJolt2DBodies

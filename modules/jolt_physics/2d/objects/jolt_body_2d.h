@@ -42,6 +42,7 @@
 
 #include <Jolt/Physics/Body/AllowedDOFs.h>
 #include <Jolt/Physics/Body/MassProperties.h>
+#include <Jolt/Physics/StateRecorder.h>
 
 class JoltArea2D;
 class JoltJoint2D;
@@ -295,4 +296,10 @@ public:
 
 	virtual bool can_interact_with(const JoltBody2D &p_other) const override;
 	virtual bool can_interact_with(const JoltArea2D &p_other) const override;
+
+	// Adapter state Jolt's SaveState does not hold (WP6 rollback): constant force and torque, the kinematic target, the
+	// surface velocity, the overlapping areas (by BodyID, sorted) and the sleep and integrator flags. Called only between
+	// steps; restoring fires no callbacks and changes nothing when the bytes cannot be read.
+	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
+	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
 };

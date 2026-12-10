@@ -41,6 +41,8 @@ class JoltPinJoint2D final : public JoltJoint2D {
 	real_t limit_lower = real_t(0.0);
 	real_t limit_upper = real_t(0.0);
 	real_t motor_target_velocity = real_t(0.0);
+	// B's rotation minus A's at `joint_make_pin`: the zero of the angular limits, kept across rebuilds.
+	real_t reference_angle = real_t(0.0);
 
 	bool angular_limit_enabled = false;
 	bool motor_enabled = false;

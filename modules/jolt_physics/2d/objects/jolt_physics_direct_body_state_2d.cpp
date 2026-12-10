@@ -71,7 +71,8 @@ void JoltPhysicsDirectBodyState2D::set_linear_velocity(const Vector2 &p_velocity
 }
 
 Vector2 JoltPhysicsDirectBodyState2D::get_linear_velocity() const {
-	return body->get_linear_velocity();
+	// Through the body state, so static and kinematic bodies include their constant velocity, as in Godot.
+	return body->get_state(PS2DE::BODY_STATE_LINEAR_VELOCITY);
 }
 
 void JoltPhysicsDirectBodyState2D::set_angular_velocity(real_t p_velocity) {
@@ -79,7 +80,7 @@ void JoltPhysicsDirectBodyState2D::set_angular_velocity(real_t p_velocity) {
 }
 
 real_t JoltPhysicsDirectBodyState2D::get_angular_velocity() const {
-	return body->get_angular_velocity();
+	return body->get_state(PS2DE::BODY_STATE_ANGULAR_VELOCITY);
 }
 
 void JoltPhysicsDirectBodyState2D::set_transform(const Transform2D &p_transform) {
