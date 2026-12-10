@@ -473,10 +473,18 @@ bool HTTPRequest::_update_connection() {
 			if (decompressor.is_null()) {
 				// Chunk can be read directly.
 				chunk = client->read_response_body_chunk();
+				if (chunk.size() > INT32_MAX - downloaded.get()) {
+					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
+					return true;
+				}
 				downloaded.add(static_cast<int>(chunk.size()));
 			} else {
 				// Chunk is the result of decompression.
 				PackedByteArray compressed = client->read_response_body_chunk();
+				if (compressed.size() > INT32_MAX - downloaded.get()) {
+					_defer_done(RESULT_BODY_SIZE_LIMIT_EXCEEDED, response_code, response_headers, PackedByteArray());
+					return true;
+				}
 				downloaded.add(static_cast<int>(compressed.size()));
 
 				int pos = 0;
