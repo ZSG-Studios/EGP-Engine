@@ -525,4 +525,69 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q12 collider_velocity is a kinematic platf
 	CHECK(is_near(result.travel.y, real_t(5.0), CAST_TOLERANCE));
 }
 
+// The prisms are 2 m (200 px) thick. Boxes of half extent 500 px that overlap by 300 px along X and 1000 px along Y
+// would be pulled apart along Z, through the prism caps, without JoltPlanarHit2D: one contact with no depth in the
+// plane. These check that collide_shape, rest_info and body_test_motion get the overlap in the plane.
+inline constexpr real_t DEEP_BOX_HALF_EXTENT = real_t(500.0);
+inline constexpr real_t DEEP_OVERLAP = real_t(300.0);
+inline constexpr real_t DEEP_TOLERANCE = real_t(1.0);
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q13a collide_shape keeps a deep overlap in the plane") {
+	QueryScope scope;
+
+	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
+	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
+
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = box;
+	parameters.transform = Transform2D(real_t(0.0), Vector2(2 * DEEP_BOX_HALF_EXTENT - DEEP_OVERLAP, 0));
+
+	Vector2 points[16];
+	int count = 0;
+	REQUIRE(scope.get_state()->collide_shape(parameters, points, 8, count));
+	REQUIRE(count > 0);
+	for (int i = 0; i < count; i++) {
+		const Vector2 separation = points[i * 2 + 1] - points[i * 2 + 0];
+		CHECK(is_near(Math::abs(separation.x), DEEP_OVERLAP, DEEP_TOLERANCE));
+		CHECK(is_near(separation.y, real_t(0.0), DEEP_TOLERANCE));
+	}
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q13b rest_info keeps a deep overlap in the plane") {
+	QueryScope scope;
+
+	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
+	const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
+
+	// The query box's left edge is 300 px inside the body's right edge at x = 500.
+	PS2DT::ShapeParameters parameters;
+	parameters.shape_rid = box;
+	parameters.transform = Transform2D(real_t(0.0), Vector2(2 * DEEP_BOX_HALF_EXTENT - DEEP_OVERLAP, 0));
+	parameters.margin = real_t(1.0);
+
+	PS2DT::ShapeRestInfo rest;
+	REQUIRE(scope.get_state()->rest_info(parameters, &rest));
+	CHECK(rest.rid == body);
+	CHECK(is_near(rest.normal, Vector2(1, 0), real_t(0.01)));
+	CHECK(is_near(rest.point.x, DEEP_BOX_HALF_EXTENT, DEEP_TOLERANCE));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-Q13c body_test_motion recovers from a deep overlap in the plane") {
+	QueryScope scope;
+
+	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
+	const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
+	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(2 * DEEP_BOX_HALF_EXTENT - DEEP_OVERLAP, 0)), box);
+
+	// Four recovery passes push the body out by 0.4 of the remaining depth each, about 261 of the 300 px, along +X; it
+	// is still inside, so the motion is stuck and the collision is the wall's face.
+	PS2DT::MotionResult result;
+	REQUIRE(scope.test_motion(body, Vector2(10, 0), result, true));
+	CHECK(result.collider == wall);
+	CHECK(is_near(result.collision_normal, Vector2(1, 0), real_t(0.01)));
+	CHECK(result.travel.x > real_t(200.0));
+	CHECK(is_near(result.travel.y, real_t(0.0), DEEP_TOLERANCE));
+	CHECK(result.collision_depth > real_t(1.0));
+}
+
 } // namespace TestJolt2DQueries

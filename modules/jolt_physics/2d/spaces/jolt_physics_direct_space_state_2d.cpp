@@ -39,6 +39,7 @@
 #include "../objects/jolt_body_2d.h"
 #include "../objects/jolt_shaped_object_2d.h"
 #include "../shapes/jolt_shape_2d.h"
+#include "../shapes/jolt_planar_hit_2d.h"
 #include "../shapes/jolt_shape_instance_2d.h"
 #include "jolt_motion_filter_2d.h"
 #include "jolt_query_filter_2d.h"
@@ -175,47 +176,115 @@ public:
 	}
 };
 
+// One side of a hit for JoltPlanarHit2D: the shape the hit's sub-shape ID leads to, with the number of ID bits that lead
+// to it, and its centre-of-mass transform relative to the query's base offset.
+struct HitSide2D {
+	const JPH::Shape *shape = nullptr;
+	JPH::uint sub_shape_id_bits = 0;
+	JPH::Mat44 transform_com = JPH::Mat44::sIdentity();
+	JPH::Vec3 scale = JPH::Vec3::sOne();
+
+	JPH::SubShapeID get_leaf_sub_shape_id(const JPH::SubShapeID &p_sub_shape_id) const {
+		JPH::SubShapeID remainder = p_sub_shape_id;
+		if (sub_shape_id_bits > 0) {
+			p_sub_shape_id.PopID(sub_shape_id_bits, remainder);
+		}
+		return remainder;
+	}
+};
+
+// Puts each hit back in the XY plane (JoltPlanarHit2D: a deep overlap in the plane otherwise resolves along Z through
+// the prism caps, with one contact of no depth) and passes it on; hits whose outlines do not overlap are dropped.
+class PlanarCollector2D final : public JPH::CollideShapeCollector {
+	const HitSide2D &side1;
+	const HitSide2D &side2;
+	JPH::CollideShapeCollector &target;
+
+public:
+	PlanarCollector2D(const HitSide2D &p_side1, const HitSide2D &p_side2, JPH::CollideShapeCollector &r_target) :
+			side1(p_side1),
+			side2(p_side2),
+			target(r_target) {}
+
+	virtual void AddHit(const JPH::CollideShapeResult &p_hit) override {
+		JPH::CollideShapeResult hit = p_hit;
+		if (!JoltPlanarHit2D::make_planar(*side1.shape, side1.get_leaf_sub_shape_id(hit.mSubShapeID1), side1.transform_com, side1.scale, *side2.shape, side2.get_leaf_sub_shape_id(hit.mSubShapeID2), side2.transform_com, side2.scale, hit)) {
+			return;
+		}
+
+		target.AddHit(hit);
+
+		if (target.ShouldEarlyOut()) {
+			ForceEarlyOut();
+		}
+	}
+};
+
+// The shape of a leaf without its instance-overrides decorator (JoltShape2D::with_instance_overrides), which passes
+// sub-shape IDs through unchanged.
+const JPH::Shape *get_leaf_inner_shape(const Leaf2D &p_leaf) {
+	const JPH::Shape *leaf_shape = p_leaf.transformed_shape.mShape;
+	if (leaf_shape->GetSubType() == JoltCustomShapeSubType::INSTANCE_OVERRIDES) {
+		leaf_shape = static_cast<const JPH::DecoratedShape *>(leaf_shape)->GetInnerShape();
+	}
+	return leaf_shape;
+}
+
 // Collides the query shape, swept by `p_motion` when it is not zero, with one leaf. Faces are collected only without
 // motion (the motion shape has no faces). Jolt sweeps convex shapes only, so a concave query shape is swept the other
 // way round: the leaf's convex shape moves by -p_motion against it, as GodotCollisionSolver2D swaps the shapes. Two
-// concave shapes never collide in a sweep, in Godot neither.
+// concave shapes never collide in a sweep, in Godot neither. Every hit is kept in the XY plane (PlanarCollector2D).
 void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, bool p_collect_faces, const Leaf2D &p_leaf, JPH::CollideShapeCollector &r_collector) {
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = p_margin;
+
+	const JPH::RVec3 base_offset = p_query.get_base_offset();
+	const JPH::Shape *leaf_shape = get_leaf_inner_shape(p_leaf);
+
+	HitSide2D query_side;
+	query_side.shape = p_query.shape;
+	query_side.transform_com = p_query.transform_com.PostTranslated(-base_offset).ToMat44();
+	query_side.scale = p_query.scale;
+
+	HitSide2D leaf_side;
+	leaf_side.shape = leaf_shape;
+	leaf_side.sub_shape_id_bits = p_leaf.transformed_shape.mSubShapeIDCreator.GetNumBitsWritten();
+	leaf_side.transform_com = p_leaf.transformed_shape.GetCenterOfMassTransform().PostTranslated(-base_offset).ToMat44();
+	leaf_side.scale = p_leaf.transformed_shape.GetShapeScale();
 
 	if (p_motion.IsNearZero()) {
 		if (p_collect_faces) {
 			settings.mCollectFacesMode = JPH::ECollectFacesMode::CollectFaces;
 		}
-		p_leaf.transformed_shape.CollideShape(p_query.shape, p_query.scale, p_query.transform_com, settings, p_query.get_base_offset(), r_collector);
+		PlanarCollector2D planar_collector(query_side, leaf_side, r_collector);
+		p_leaf.transformed_shape.CollideShape(p_query.shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
 		return;
 	}
 
 	if (p_query.convex) {
 		JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*p_query.shape));
 		motion_shape.set_motion(p_query.transform_com.Multiply3x3Transposed(p_motion));
-		p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, p_query.get_base_offset(), r_collector);
-		return;
-	}
+		query_side.shape = &motion_shape;
 
-	// The leaf is the instance-overrides decorator around the shape itself (JoltShape2D::with_instance_overrides).
-	const JPH::Shape *leaf_shape = p_leaf.transformed_shape.mShape;
-	if (leaf_shape->GetSubType() == JoltCustomShapeSubType::INSTANCE_OVERRIDES) {
-		leaf_shape = static_cast<const JPH::DecoratedShape *>(leaf_shape)->GetInnerShape();
+		PlanarCollector2D planar_collector(query_side, leaf_side, r_collector);
+		p_leaf.transformed_shape.CollideShape(&motion_shape, p_query.scale, p_query.transform_com, settings, base_offset, planar_collector);
+		return;
 	}
 
 	if (leaf_shape->GetType() != JPH::EShapeType::Convex) {
 		return;
 	}
 
-	const JPH::RVec3 base_offset = p_query.get_base_offset();
 	const JPH::RMat44 leaf_transform_com = p_leaf.transformed_shape.GetCenterOfMassTransform();
 
 	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(*leaf_shape));
 	motion_shape.set_motion(leaf_transform_com.Multiply3x3Transposed(-p_motion));
+	leaf_side.shape = &motion_shape;
 
+	// The hits are (leaf, query shape) here: made planar in that order, then reversed.
 	ReversedCollector2D reversed_collector(p_leaf.transformed_shape.mBodyID, r_collector);
-	JPH::CollisionDispatch::sCollideShapeVsShape(&motion_shape, p_query.shape, p_leaf.transformed_shape.GetShapeScale(), p_query.scale, leaf_transform_com.PostTranslated(-base_offset).ToMat44(), p_query.transform_com.PostTranslated(-base_offset).ToMat44(), p_leaf.transformed_shape.mSubShapeIDCreator, JPH::SubShapeIDCreator(), settings, reversed_collector);
+	PlanarCollector2D planar_collector(leaf_side, query_side, reversed_collector);
+	JPH::CollisionDispatch::sCollideShapeVsShape(&motion_shape, p_query.shape, leaf_side.scale, p_query.scale, leaf_side.transform_com, query_side.transform_com, p_leaf.transformed_shape.mSubShapeIDCreator, JPH::SubShapeIDCreator(), settings, planar_collector);
 }
 
 bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
