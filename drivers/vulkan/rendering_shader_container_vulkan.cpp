@@ -68,6 +68,7 @@ bool RenderingShaderContainerVulkan::_set_code_from_spirv(const ReflectShader &p
 
 			// Compress.
 			uint32_t compressed_size = 0;
+			ERR_FAIL_COND_V_MSG(code_bytes.size() > UINT32_MAX, false, vformat("SPIR-V #%d is too large to compress (4 GiB or more).", i));
 			shader.code_decompressed_size = static_cast<uint32_t>(code_bytes.size());
 			shader.code_compressed_bytes.resize(code_bytes.size());
 
@@ -93,8 +94,8 @@ RenderingShaderContainerVulkan::RenderingShaderContainerVulkan(bool p_debug_info
 // RenderingShaderContainerFormatVulkan
 
 Ref<RenderingShaderContainer> RenderingShaderContainerFormatVulkan::create_container() const {
-	RenderingShaderContainerVulkan *container = memnew(RenderingShaderContainerVulkan(debug_info_enabled));
-	_apply_code_settings(container);
+	Ref<RenderingShaderContainerVulkan> container = memnew(RenderingShaderContainerVulkan(debug_info_enabled));
+	_apply_code_settings(container.ptr());
 	return container;
 }
 
