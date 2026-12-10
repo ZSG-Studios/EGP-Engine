@@ -117,6 +117,13 @@ private:
 	// Seconds the body has been below the space's sleep thresholds (GodotBody2D::still_time).
 	real_t still_time = real_t(0.0);
 
+	// The velocities the body had when the space put it to sleep by Godot's rule (save_sleep_velocities). Godot keeps a
+	// sleeping body's velocities; Jolt zeroes them when it deactivates the body, so they are kept here, added to what the
+	// body reports while the flag is set, and added back to the body when it is next active.
+	Vector2 sleep_linear_velocity;
+	real_t sleep_angular_velocity = real_t(0.0);
+	bool has_sleep_velocities = false;
+
 	uint16_t default_area_changed_count = 0;
 
 	bool sleep_allowed = true;
@@ -142,6 +149,7 @@ private:
 
 	void _update_mass_properties();
 	void _update_sleep_allowed();
+	void _restore_sleep_velocities();
 	void _update_group_filter();
 	void _insert_area_by_priority(JoltArea2D *p_area, uint32_t p_ref_count);
 
@@ -178,6 +186,15 @@ public:
 	void set_is_sleeping(bool p_enabled);
 	void put_to_sleep() { set_is_sleeping(true); }
 	void wake_up() { set_is_sleeping(false); }
+
+	// Called by the space just before it puts the body to sleep by Godot's rule (JoltSpace2D::_update_sleep). Godot's
+	// GodotBody2D::set_active(false) keeps the velocities, which Jolt's deactivation clears: they are kept, reported
+	// while the body sleeps, and given back when it wakes, however it wakes.
+	void save_sleep_velocities();
+
+	// The body's velocities, with those it had when the space put it to sleep (they hide JoltShapedObject2D's).
+	Vector2 get_linear_velocity() const;
+	real_t get_angular_velocity() const;
 
 	bool is_sleep_allowed() const { return sleep_allowed; }
 

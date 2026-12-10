@@ -358,6 +358,50 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8 A body at rest sleeps unless it may not
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
+	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
+	// them aside, reports them while asleep and moves on with them when it wakes.
+	ServerScope scope;
+
+	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.circle(real_t(10.0)));
+	// Below the default linear sleep threshold (2 px/s), so it falls asleep after the default 0.5 s.
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(1, 0));
+	scope.server->body_set_state(body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(0.05));
+
+	scope.step(120);
+	REQUIRE(is_sleeping(scope, body));
+	CHECK(is_near(scope.get_linear_velocity(body), Vector2(1, 0), real_t(1.0e-4)));
+	CHECK(is_near(scope.get_angular_velocity(body), real_t(0.05), real_t(1.0e-5)));
+
+	const Vector2 asleep_at = get_position(scope, body);
+	scope.step(10);
+	CHECK(is_near(get_position(scope, body), asleep_at, real_t(1.0e-4)));
+
+	SUBCASE("Woken, it moves on at the same velocity") {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_SLEEPING, false);
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(1, 0), real_t(1.0e-4)));
+
+		scope.step();
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(1, 0), real_t(1.0e-4)));
+		CHECK(is_near(scope.get_angular_velocity(body), real_t(0.05), real_t(1.0e-5)));
+		CHECK(is_near(get_position(scope, body), asleep_at + Vector2(STEP, real_t(0.0)), real_t(1.0e-4)));
+	}
+
+	SUBCASE("A velocity set while asleep replaces the kept one, and only that one") {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(0, 5));
+		scope.step();
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(0, 5), real_t(1.0e-4)));
+		CHECK(is_near(scope.get_angular_velocity(body), real_t(0.05), real_t(1.0e-5)));
+	}
+
+	SUBCASE("Put to sleep through its state, it stops, as GodotBody2D::set_state does") {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_SLEEPING, false);
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_SLEEPING, true);
+		CHECK(is_near(scope.get_linear_velocity(body), Vector2(), real_t(1.0e-5)));
+		CHECK(is_near(scope.get_angular_velocity(body), real_t(0.0), real_t(1.0e-5)));
+	}
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B9 Continuous collision stops a fast body at a thin wall") {
 	ServerScope scope;
 

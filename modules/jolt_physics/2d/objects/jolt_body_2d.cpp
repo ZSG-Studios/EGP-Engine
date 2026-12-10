@@ -563,6 +563,44 @@ void JoltBody2D::set_custom_integrator(bool p_enabled) {
 	wake_up();
 }
 
+void JoltBody2D::save_sleep_velocities() {
+	if (!in_space() || !is_rigid()) {
+		return;
+	}
+
+	sleep_linear_velocity = get_linear_velocity();
+	sleep_angular_velocity = get_angular_velocity();
+	has_sleep_velocities = true;
+}
+
+void JoltBody2D::_restore_sleep_velocities() {
+	// Jolt's deactivation zeroed the velocities; anything set or applied since is on top of the kept ones.
+	if (!has_sleep_velocities) {
+		return;
+	}
+	has_sleep_velocities = false;
+
+	if (!in_space() || !is_rigid()) {
+		return;
+	}
+
+	JPH::MotionProperties *motion = jolt_body->GetMotionPropertiesUnchecked();
+	motion->SetLinearVelocityClamped(jolt_body->GetLinearVelocity() + JoltConv2D::vec_to_jolt(sleep_linear_velocity));
+	if (is_rigid_free()) {
+		motion->SetAngularVelocityClamped(jolt_body->GetAngularVelocity() + JoltConv2D::angular_velocity_to_jolt(sleep_angular_velocity));
+	}
+}
+
+Vector2 JoltBody2D::get_linear_velocity() const {
+	const Vector2 velocity = JoltShapedObject2D::get_linear_velocity();
+	return has_sleep_velocities ? velocity + sleep_linear_velocity : velocity;
+}
+
+real_t JoltBody2D::get_angular_velocity() const {
+	const real_t velocity = JoltShapedObject2D::get_angular_velocity();
+	return has_sleep_velocities ? velocity + sleep_angular_velocity : velocity;
+}
+
 bool JoltBody2D::is_sleeping() const {
 	if (!in_space()) {
 		return sleep_initially;
@@ -595,7 +633,11 @@ void JoltBody2D::set_is_sleeping(bool p_enabled) {
 	if (!in_space()) {
 		sleep_initially = p_enabled;
 	} else if (!is_static()) {
-		// Jolt clears the velocities of a body it deactivates, as Godot does when a body is put to sleep.
+		// Jolt clears the velocities of a body it deactivates, as Godot does when a body is put to sleep through its state;
+		// only the space's own sleep keeps them (save_sleep_velocities).
+		if (p_enabled) {
+			has_sleep_velocities = false;
+		}
 		space->set_is_object_sleeping(jolt_body->GetID(), p_enabled);
 	}
 }
@@ -644,6 +686,7 @@ void JoltBody2D::set_linear_velocity(const Vector2 &p_velocity) {
 	} else if (!in_space()) {
 		jolt_settings->mLinearVelocity = JoltConv2D::vec_to_jolt(p_velocity);
 	} else {
+		sleep_linear_velocity = Vector2();
 		jolt_body->GetMotionPropertiesUnchecked()->SetLinearVelocityClamped(JoltConv2D::vec_to_jolt(p_velocity));
 	}
 
@@ -660,6 +703,7 @@ void JoltBody2D::set_angular_velocity(real_t p_velocity) {
 	} else if (!in_space()) {
 		jolt_settings->mAngularVelocity = JoltConv2D::angular_velocity_to_jolt(p_velocity);
 	} else if (is_rigid_free()) {
+		sleep_angular_velocity = real_t(0.0);
 		jolt_body->GetMotionPropertiesUnchecked()->SetAngularVelocityClamped(JoltConv2D::angular_velocity_to_jolt(p_velocity));
 	}
 
@@ -1028,6 +1072,9 @@ void JoltBody2D::pre_step(float p_step) {
 		return;
 	}
 
+	// Woken since the last step: give back the velocities it had when the space put it to sleep.
+	_restore_sleep_velocities();
+
 	// Gravity and damping from the overlapping areas, highest priority first, then from the space's default area
 	// (GodotBody2D::integrate_forces). Recomputed every step: point gravity depends on the position.
 	total_gravity = Vector2();
@@ -1164,6 +1211,9 @@ void JoltBody2D::godot_shape_changed() {
 
 void JoltBody2D::on_wake_up() {
 	// Called from the body activation listener on multiple threads during the step.
+	// The body is locked by Jolt here, and only its own velocities change.
+	_restore_sleep_velocities();
+
 	if (_should_call_queries()) {
 		_enqueue_call_queries();
 	}
@@ -1341,6 +1391,10 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(kinematic_teleport_pending ? 1 : 0));
 	p_recorder.Write(still_time);
+	p_recorder.Write(sleep_linear_velocity.x);
+	p_recorder.Write(sleep_linear_velocity.y);
+	p_recorder.Write(sleep_angular_velocity);
+	p_recorder.Write(static_cast<JPH::uint8>(has_sleep_velocities ? 1 : 0));
 }
 
 bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -1379,6 +1433,13 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_kinematic_teleport_pending);
 	real_t new_still_time = real_t(0.0);
 	p_recorder.Read(new_still_time);
+	Vector2 new_sleep_linear_velocity;
+	real_t new_sleep_angular_velocity = real_t(0.0);
+	JPH::uint8 new_has_sleep_velocities = 0;
+	p_recorder.Read(new_sleep_linear_velocity.x);
+	p_recorder.Read(new_sleep_linear_velocity.y);
+	p_recorder.Read(new_sleep_angular_velocity);
+	p_recorder.Read(new_has_sleep_velocities);
 	if (jolt_recorder_failed(p_recorder)) {
 		return false;
 	}
@@ -1407,6 +1468,9 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	custom_integrator = new_custom_integrator != 0;
 	kinematic_teleport_pending = new_kinematic_teleport_pending != 0;
 	still_time = new_still_time;
+	sleep_linear_velocity = new_sleep_linear_velocity;
+	sleep_angular_velocity = new_sleep_angular_velocity;
+	has_sleep_velocities = new_has_sleep_velocities != 0;
 
 	// Between steps no activation listener is set, so this fires no callbacks.
 	const bool sleeping = new_sleeping != 0;
