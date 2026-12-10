@@ -36,25 +36,41 @@ namespace GodotTools
             public const string ProblemsLayout = "dotnet/build/problems_layout";
         }
 
-#nullable disable
-        private EditorSettings _editorSettings;
+        private EditorSettings? _editorSettings;
 
-        private PopupMenu _menuPopup;
+        private PopupMenu? _menuPopup;
 
-        private AcceptDialog _errorDialog;
-        private ConfirmationDialog _confirmCreateSlnDialog;
+        private AcceptDialog? _errorDialog;
+        private ConfirmationDialog? _confirmCreateSlnDialog;
 
-        private Button _bottomPanelBtn;
-        private Button _toolBarBuildButton;
+        private Button? _toolBarBuildButton;
 
         // TODO Use WeakReference once we have proper serialization.
-        private WeakRef _exportPluginWeak;
-        private WeakRef _inspectorPluginWeak;
+        private WeakRef? _exportPluginWeak;
+        private WeakRef? _inspectorPluginWeak;
 
-        public GodotIdeManager GodotIdeManager { get; private set; }
+        private GodotIdeManager? _godotIdeManager;
+        private MSBuildPanel? _msBuildPanel;
 
-        public MSBuildPanel MSBuildPanel { get; private set; }
-#nullable enable
+        // Created in _EnablePlugin.
+        private EditorSettings CurrentEditorSettings => _editorSettings ?? throw new InvalidOperationException("_editorSettings used before _EnablePlugin");
+        private AcceptDialog ErrorDialog => _errorDialog ?? throw new InvalidOperationException("_errorDialog used before _EnablePlugin");
+        private ConfirmationDialog ConfirmCreateSlnDialog => _confirmCreateSlnDialog ?? throw new InvalidOperationException("_confirmCreateSlnDialog used before _EnablePlugin");
+        private Button ToolBarBuildButton => _toolBarBuildButton ?? throw new InvalidOperationException("_toolBarBuildButton used before _EnablePlugin");
+
+        /// <summary>Starts IDE integrations and talks to connected IDEs. Created in <see cref="_EnablePlugin"/>.</summary>
+        public GodotIdeManager GodotIdeManager
+        {
+            get => _godotIdeManager ?? throw new InvalidOperationException("_godotIdeManager used before _EnablePlugin");
+            private set => _godotIdeManager = value;
+        }
+
+        /// <summary>The MSBuild dock with the build output and problems. Created in <see cref="_EnablePlugin"/>.</summary>
+        public MSBuildPanel MSBuildPanel
+        {
+            get => _msBuildPanel ?? throw new InvalidOperationException("_msBuildPanel used before _EnablePlugin");
+            private set => _msBuildPanel = value;
+        }
 
         public bool SkipBuildBeforePlaying { get; set; } = false;
 
@@ -119,7 +135,7 @@ namespace GodotTools
         private void _ShowDotnetFeatures()
         {
             MSBuildPanel.Open();
-            _toolBarBuildButton.Show();
+            ToolBarBuildButton.Show();
         }
 
         private void _MenuOptionPressed(long id)
@@ -161,16 +177,16 @@ namespace GodotTools
 
         public void ShowErrorDialog(string message, string title = "Error")
         {
-            _errorDialog.Title = title;
-            _errorDialog.DialogText = message;
-            EditorInterface.Singleton.PopupDialogCentered(_errorDialog);
+            ErrorDialog.Title = title;
+            ErrorDialog.DialogText = message;
+            EditorInterface.Singleton.PopupDialogCentered(ErrorDialog);
         }
 
         public void ShowConfirmCreateSlnDialog()
         {
-            _confirmCreateSlnDialog.Title = "Create C# solution".TTR();
-            _confirmCreateSlnDialog.DialogText = "C# solution already exists. This will override the existing C# project file, any manual changes will be lost.".TTR();
-            EditorInterface.Singleton.PopupDialogCentered(_confirmCreateSlnDialog);
+            ConfirmCreateSlnDialog.Title = "Create C# solution".TTR();
+            ConfirmCreateSlnDialog.DialogText = "C# solution already exists. This will override the existing C# project file, any manual changes will be lost.".TTR();
+            EditorInterface.Singleton.PopupDialogCentered(ConfirmCreateSlnDialog);
         }
 
         private static string _vsCodePath = string.Empty;
@@ -183,7 +199,7 @@ namespace GodotTools
         [UsedImplicitly]
         public Error OpenInExternalEditor(Script script, int line, int col)
         {
-            var editorId = _editorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>();
+            var editorId = CurrentEditorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>();
 
             switch (editorId)
             {
@@ -196,8 +212,8 @@ namespace GodotTools
                     string project = ProjectSettings.GlobalizePath("res://");
                     // Since ProjectSettings.GlobalizePath replaces only "res:/", leaving a trailing slash, it is removed here.
                     project = project[..^1];
-                    var execCommand = _editorSettings.GetSetting(Settings.CustomExecPath).As<string>();
-                    var execArgs = _editorSettings.GetSetting(Settings.CustomExecPathArgs).As<string>();
+                    var execCommand = CurrentEditorSettings.GetSetting(Settings.CustomExecPath).As<string>();
+                    var execArgs = CurrentEditorSettings.GetSetting(Settings.CustomExecPathArgs).As<string>();
                     var args = new List<string>();
                     var from = 0;
                     var numChars = 0;
@@ -360,7 +376,7 @@ namespace GodotTools
         [UsedImplicitly]
         public bool OverridesExternalEditor()
         {
-            return _editorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>() != ExternalEditorId.None;
+            return CurrentEditorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>() != ExternalEditorId.None;
         }
 
         public override bool _Build()
@@ -400,7 +416,7 @@ namespace GodotTools
 
             ProjectSettings.SettingsChanged += GodotSharpDirs.DetermineProjectLocation;
 
-            if (Instance != null)
+            if (_instance != null)
                 throw new InvalidOperationException();
             Instance = this;
 
@@ -565,7 +581,9 @@ namespace GodotTools
         {
             base._DisablePlugin();
 
-            _editorSettings.SettingsChanged -= OnSettingsChanged;
+            // _EnablePlugin returns before creating anything when no supported .NET SDK is found.
+            if (_editorSettings != null)
+                _editorSettings.SettingsChanged -= OnSettingsChanged;
         }
 
         public override void _ExitTree()
@@ -576,21 +594,21 @@ namespace GodotTools
 
         private void OnSettingsChanged()
         {
-            var changedSettings = _editorSettings.GetChangedSettings();
+            var changedSettings = CurrentEditorSettings.GetChangedSettings();
             if (changedSettings.Contains(Settings.VerbosityLevel))
             {
                 // We want to force NoConsoleLogging to true when the VerbosityLevel is at Detailed or above.
                 // At that point, there's so much info logged that it doesn't make sense to display it in
                 // the tiny editor window, and it'd make the editor hang or crash anyway.
-                var verbosityLevel = _editorSettings.GetSetting(Settings.VerbosityLevel).As<VerbosityLevelId>();
-                var hideConsoleLog = (bool)_editorSettings.GetSetting(Settings.NoConsoleLogging);
+                var verbosityLevel = CurrentEditorSettings.GetSetting(Settings.VerbosityLevel).As<VerbosityLevelId>();
+                var hideConsoleLog = (bool)CurrentEditorSettings.GetSetting(Settings.NoConsoleLogging);
                 if (verbosityLevel >= VerbosityLevelId.Detailed && !hideConsoleLog)
-                    _editorSettings.SetSetting(Settings.NoConsoleLogging, Variant.From(true));
+                    CurrentEditorSettings.SetSetting(Settings.NoConsoleLogging, Variant.From(true));
             }
 
             if (changedSettings.Contains(Settings.ExternalEditor) && !changedSettings.Contains(RiderPathManager.EditorPathSettingName))
             {
-                var editor = _editorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>();
+                var editor = CurrentEditorSettings.GetSetting(Settings.ExternalEditor).As<ExternalEditorId>();
                 if (editor != ExternalEditorId.Fleet && editor != ExternalEditorId.Rider)
                 {
                     return;
@@ -622,7 +640,7 @@ namespace GodotTools
                     _inspectorPluginWeak.Dispose();
                 }
 
-                GodotIdeManager?.Dispose();
+                _godotIdeManager?.Dispose();
             }
 
             base.Dispose(disposing);
@@ -638,9 +656,14 @@ namespace GodotTools
         }
 
         // Singleton
-#nullable disable
-        public static GodotSharpEditor Instance { get; private set; }
-#nullable enable
+        private static GodotSharpEditor? _instance;
+
+        /// <summary>The enabled .NET editor plugin. Set in <see cref="_EnablePlugin"/> and after an assembly reload.</summary>
+        public static GodotSharpEditor Instance
+        {
+            get => _instance ?? throw new InvalidOperationException("_instance used before _EnablePlugin");
+            private set => _instance = value;
+        }
 
         [UsedImplicitly]
         private static IntPtr InternalCreateInstance(IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
