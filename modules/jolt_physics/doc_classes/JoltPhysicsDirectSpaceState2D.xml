@@ -16,7 +16,7 @@
 				Moves the shape of [param parameters] along its motion and returns the first object it hits, or an empty dictionary. If several objects are reached at the same point of the motion, closer together than the cast can tell apart, the one created earliest is returned. The dictionary has these keys:
 				[code]point[/code]: the contact point, on the object hit.
 				[code]normal[/code]: the object's surface normal at the contact point.
-				[code]destination[/code]: where the shape's origin stops, just before it touches.
+				[code]destination[/code]: where the shape's origin stops, just before it touches (within about 0.01 units of the contact).
 				[code]rid[/code]: the [RID] of the object hit.
 				[code]shape[/code]: the index of the object's shape that was hit.
 				[code]collider_id[/code]: the object's instance ID.

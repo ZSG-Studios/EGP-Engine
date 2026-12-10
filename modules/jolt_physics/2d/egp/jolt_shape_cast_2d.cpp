@@ -49,6 +49,33 @@ constexpr int CAST_CANDIDATE_BATCH = 64;
 // How far past where a cast stops the overlapping objects are looked for, in world units.
 constexpr real_t CAST_PROBE_DISTANCE = real_t(0.1);
 
+// How close to the contact the returned stop is, in world units, and how many more casts may be made to get there.
+constexpr real_t CAST_STOP_PRECISION = real_t(0.01);
+constexpr int CAST_REFINE_LIMIT = 4;
+
+// cast_motion bisects the motion in 8 steps, as Godot's does, so its stop is only within 1/256 of the motion of the
+// contact (about 4 px short for a 1000 px cast). Narrows [r_safe, r_unsafe] by casting again over the part of the motion
+// between them, from the safe stop, which does not overlap what is ahead. Each cast divides the interval by 256 again.
+void refine_stop(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::ShapeParameters &p_parameters, real_t &r_safe, real_t &r_unsafe) {
+	const real_t motion_length = p_parameters.motion.length();
+	PS2DT::ShapeParameters rest = p_parameters;
+	for (int i = 0; i < CAST_REFINE_LIMIT && (r_unsafe - r_safe) * motion_length > CAST_STOP_PRECISION; i++) {
+		const real_t span = r_unsafe - r_safe;
+		rest.transform = p_parameters.transform;
+		rest.transform.columns[2] += p_parameters.motion * r_safe;
+		rest.motion = p_parameters.motion * span;
+
+		real_t safe = real_t(1.0);
+		real_t unsafe = real_t(1.0);
+		if (!p_state.cast_motion(rest, safe, unsafe) || unsafe >= real_t(1.0)) {
+			// Rounding can leave the contact just past the end: the interval stays as it is.
+			return;
+		}
+		r_unsafe = r_safe + span * unsafe;
+		r_safe = r_safe + span * safe;
+	}
+}
+
 // Orders candidates by RID, so of equal stops the earliest-created object wins, whatever order the queries list them
 // in. RIDs come from one counter shared by every RID owner: a restore keeps them, but an object freed and created
 // again (a respawn while resimulating, or peers that create objects in another order) gets a newer RID and can win
@@ -121,6 +148,11 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 
 	const PS2DT::ShapeResult &candidate = candidates[hit];
 
+	// The cast against that object alone, with its stop narrowed to CAST_STOP_PRECISION.
+	PS2DT::ShapeParameters alone = single;
+	alone.exclude.erase(candidate.rid);
+	refine_stop(p_state, alone, hit_safe, hit_unsafe);
+
 	Dictionary result;
 	result["destination"] = p_parameters.transform.get_origin() + p_parameters.motion * hit_safe;
 	result["shape"] = candidate.shape;
@@ -131,8 +163,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	}
 
 	// The contact with that object alone, where the cast reaches it.
-	PS2DT::ShapeParameters touching = single;
-	touching.exclude.erase(candidate.rid);
+	PS2DT::ShapeParameters touching = alone;
 	touching.transform.columns[2] += p_parameters.motion * hit_unsafe;
 	touching.motion = Vector2();
 
