@@ -47,7 +47,6 @@
 #include <Jolt/Physics/Body/MotionProperties.h>
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/CollideShape.h>
-#include <Jolt/Physics/Collision/CollisionDispatch.h>
 #include <Jolt/Physics/Collision/ShapeCast.h>
 
 // Bodies (PLAN-B 5.3, WP3). Gravity and damping come from the overlapping areas and the space's default area and are
@@ -76,30 +75,6 @@ bool jolt_area_has_override(const JoltArea2D &p_area) {
 real_t jolt_mass_area(const JoltShapeInstance2D &p_instance) {
 	const Vector2 &scale = p_instance.get_scale();
 	return p_instance.get_shape()->get_area() * Math::abs(scale.x * scale.y);
-}
-
-void jolt_collide_never(const JPH::Shape *, const JPH::Shape *, JPH::Vec3Arg, JPH::Vec3Arg, JPH::Mat44Arg, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, const JPH::CollideShapeSettings &, JPH::CollideShapeCollector &, const JPH::ShapeFilter &) {
-}
-
-void jolt_cast_never(const JPH::ShapeCast &, const JPH::ShapeCastSettings &, const JPH::Shape *, JPH::Vec3Arg, const JPH::ShapeFilter &, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, JPH::CastShapeCollector &) {
-}
-
-// Godot never collides two concave shapes (ConcavePolygonShape2D and WorldBoundaryShape2D, built as Jolt meshes and
-// planes). Jolt has no collide or cast function for mesh/plane against mesh/plane and asserts on them in debug builds;
-// in release builds it reports nothing. Registering "no contact" for exactly these sub-shape pairs gives Godot's result
-// while the convex shapes of the same bodies still collide. The dispatch table is process-wide and this only replaces
-// Jolt's asserting placeholders, so the 3D server's results do not change.
-bool jolt_register_non_convex_pairs() {
-	static constexpr JPH::EShapeSubType non_convex_sub_types[] = { JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane };
-
-	for (const JPH::EShapeSubType sub_type1 : non_convex_sub_types) {
-		for (const JPH::EShapeSubType sub_type2 : non_convex_sub_types) {
-			JPH::CollisionDispatch::sRegisterCollideShape(sub_type1, sub_type2, jolt_collide_never);
-			JPH::CollisionDispatch::sRegisterCastShape(sub_type1, sub_type2, jolt_cast_never);
-		}
-	}
-
-	return true;
 }
 
 bool jolt_recorder_failed(JPH::StateRecorder &p_recorder) {
@@ -362,11 +337,7 @@ void JoltBody2D::_exceptions_changed() {
 
 JoltBody2D::JoltBody2D() :
 		JoltShapedObject2D(OBJECT_TYPE_BODY),
-		call_queries_element(this) {
-	// Once per process, after jolt_initialize() (servers create bodies only after it).
-	static const bool non_convex_pairs_registered = jolt_register_non_convex_pairs();
-	CRASH_COND(!non_convex_pairs_registered);
-}
+		call_queries_element(this) {}
 
 JoltBody2D::~JoltBody2D() {
 	// Joints outlive their bodies: the server frees joint RIDs separately. Leave each joint inactive instead of pointing

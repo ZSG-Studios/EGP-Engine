@@ -41,6 +41,10 @@
 #include "servers/physics_2d/physics_server_2d_manager.h"
 #include "servers/physics_2d/physics_server_2d_wrap_mt.h"
 
+#include <Jolt/Jolt.h>
+
+#include <Jolt/Physics/Collision/CollisionDispatch.h>
+
 namespace {
 
 // The same name as the 3D server; PhysicsServer2DManager has no constant for it.
@@ -58,9 +62,33 @@ PhysicsServer2D *create_jolt_physics_server_2d() {
 	return memnew(PhysicsServer2DWrapMT(physics_server, run_on_separate_thread));
 }
 
+void jolt_collide_never(const JPH::Shape *, const JPH::Shape *, JPH::Vec3Arg, JPH::Vec3Arg, JPH::Mat44Arg, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, const JPH::CollideShapeSettings &, JPH::CollideShapeCollector &, const JPH::ShapeFilter &) {
+}
+
+void jolt_cast_never(const JPH::ShapeCast &, const JPH::ShapeCastSettings &, const JPH::Shape *, JPH::Vec3Arg, const JPH::ShapeFilter &, JPH::Mat44Arg, const JPH::SubShapeIDCreator &, const JPH::SubShapeIDCreator &, JPH::CastShapeCollector &) {
+}
+
+// Godot never collides two concave shapes (ConcavePolygonShape2D and WorldBoundaryShape2D, built as Jolt meshes and
+// planes). Jolt has no collide or cast function for mesh/plane against mesh/plane and asserts on them in debug builds;
+// in release builds it reports nothing. Registering "no contact" for exactly these sub-shape pairs gives Godot's result
+// while the convex shapes of the same bodies still collide. The dispatch table is process-wide and this only replaces
+// Jolt's asserting placeholders, so the 3D server's results do not change.
+void jolt_register_non_convex_pairs() {
+	static constexpr JPH::EShapeSubType non_convex_sub_types[] = { JPH::EShapeSubType::Mesh, JPH::EShapeSubType::Plane };
+
+	for (const JPH::EShapeSubType sub_type1 : non_convex_sub_types) {
+		for (const JPH::EShapeSubType sub_type2 : non_convex_sub_types) {
+			JPH::CollisionDispatch::sRegisterCollideShape(sub_type1, sub_type2, jolt_collide_never);
+			JPH::CollisionDispatch::sRegisterCastShape(sub_type1, sub_type2, jolt_cast_never);
+		}
+	}
+}
+
 } // namespace
 
 void jolt_physics_2d_initialize() {
+	jolt_register_non_convex_pairs();
+
 	JoltGroupFilter2D::instance = new JoltGroupFilter2D();
 	JoltGroupFilter2D::instance->SetEmbedded();
 
