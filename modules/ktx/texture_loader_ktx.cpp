@@ -572,7 +572,7 @@ static Ref<Image> load_from_file_access(Ref<FileAccess> f, Error *r_error) {
 	return img;
 }
 
-Ref<Resource> ResourceFormatKTX::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatKTX::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	if (r_error) {
 		*r_error = ERR_CANT_OPEN;
 	}
