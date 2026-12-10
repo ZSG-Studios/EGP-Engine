@@ -1490,6 +1490,7 @@ int Label::get_visible_characters() const {
 }
 
 void Label::set_visible_ratio(float p_ratio) {
+	ERR_FAIL_COND_MSG(Math::is_nan(p_ratio), "Label visible_ratio must not be NaN.");
 	if (visible_ratio != p_ratio) {
 		if (p_ratio >= 1.0) {
 			visible_chars = -1;
