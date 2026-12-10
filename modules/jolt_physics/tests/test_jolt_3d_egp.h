@@ -615,8 +615,13 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 	SUBCASE("A cast onto the seam between two rounded boxes of one body, as in upstream Jolt") {
 		// Upstream Godot's Jolt module rounds a box's edges: JoltBoxShape3D::_build (jolt_box_shape_3d.cpp:40) sets the
 		// convex radius to MIN(margin, min_half_extent * collision_margin_fraction), 0.04 m with the default Shape3D margin.
-		// The two rounded edges leave a notch at the seam, which the sphere sinks into, so the normal tilts. These are the
-		// values measured in round F1 (Linux and Windows alike); a change in upstream's rounding shows here.
+		// The two rounded edges leave a notch at the seam. Each is a cylinder of radius 0.04 around (9.04, +-0.04), so the
+		// 0.5 sphere first touches one when its centre is 0.54 from that axis: x = 9.04 - sqrt(0.54^2 - 0.04^2) = 8.501484,
+		// before the flat face (8.5016 where it starts, at y = 0.04). The normal points from the axis to the centre:
+		// (-0.538516, -+0.04) / 0.54 = (-0.997252, -+0.074074). Which edge is hit first is a tie broken by rounding, so the
+		// sign of y is not checked. The destination is the cast's safe position, which backs off the contact a little
+		// (8.4998 in round F1); it must not pass the contact and stays within 0.01 of it. A change in upstream's rounding
+		// shows here.
 		const RID half = scope.box(Vector3(1, 1, 3));
 		const RID body = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), half);
 		scope.server->body_set_shape_transform(body, 0, Transform3D(Basis(), Vector3(0, -1, 0)));
@@ -630,8 +635,11 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
 		CAPTURE(hit);
 		CHECK(RID(hit["rid"]) == body);
-		CHECK(is_near(Vector3(hit["destination"]).x, real_t(8.4998), real_t(1.0e-3)));
-		CHECK(is_near(Vector3(hit["normal"]), Vector3(real_t(-0.997252), real_t(-0.074088), 0), real_t(1.0e-3)));
+		const real_t destination_x = Vector3(hit["destination"]).x;
+		const Vector3 normal = hit["normal"];
+		CHECK(destination_x <= real_t(8.501484));
+		CHECK(destination_x > real_t(8.491484));
+		CHECK(is_near(Vector3(normal.x, Math::abs(normal.y), normal.z), Vector3(real_t(-0.997252), real_t(0.074074), 0), real_t(1.0e-4)));
 	}
 
 	SUBCASE("More than one batch of candidates where the cast stops") {

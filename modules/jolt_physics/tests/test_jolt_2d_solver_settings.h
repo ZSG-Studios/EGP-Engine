@@ -222,6 +222,15 @@ TEST_CASE("[Modules][JoltPhysics2D] Bodies share an island when Godot's broad-ph
 	}
 
 	scope.step(steps * 2);
+	const bool still_sleeping = is_sleeping(scope, still);
+	const bool turning_sleeping = is_sleeping(scope, turning);
+	const real_t turning_speed = scope.server->body_get_state(turning, PS2DE::BODY_STATE_ANGULAR_VELOCITY);
+	CAPTURE(gap);
+	CAPTURE(separate_layers);
+	CAPTURE(still_sleeping);
+	CAPTURE(turning_sleeping);
+	CAPTURE(turning_speed);
+	CAPTURE(angular_threshold);
 	CHECK(is_sleeping(scope, still) != shared_island);
 	CHECK_FALSE(is_sleeping(scope, turning));
 }
@@ -722,6 +731,20 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		CHECK_FALSE(shapeless_object->is_optimization_pending());
 	};
 
+	// For failure reports: Jolt vectors as Godot ones, and the first byte where two snapshots differ (-1 if none, the
+	// shorter size if one is a prefix of the other).
+	const auto to_vector3 = [](const JPH::RVec3 &p_vector) { return Vector3(real_t(p_vector.GetX()), real_t(p_vector.GetY()), real_t(p_vector.GetZ())); };
+	const auto to_vector4 = [](const JPH::Quat &p_quat) { return Vector4(real_t(p_quat.GetX()), real_t(p_quat.GetY()), real_t(p_quat.GetZ()), real_t(p_quat.GetW())); };
+	const auto first_difference = [](const PackedByteArray &p_a, const PackedByteArray &p_b) -> int64_t {
+		const int64_t size = MIN(p_a.size(), p_b.size());
+		for (int64_t i = 0; i < size; i++) {
+			if (p_a[i] != p_b[i]) {
+				return i;
+			}
+		}
+		return p_a.size() == p_b.size() ? -1 : size;
+	};
+
 	const Transform2D plank_scaled = Transform2D(real_t(0.0), plank_origin).scaled_local(Vector2(2, 1));
 	const Transform2D area_scaled = Transform2D(real_t(0.0), Vector2(100, 0)).scaled_local(Vector2(2, 1));
 	const auto change_scale = [&]() {
@@ -744,6 +767,23 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 
 		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		check_pending(true);
+		const Vector3 restored_position = to_vector3(plank_position());
+		const Vector3 expected_position = to_vector3(saved_position);
+		const Vector4 restored_rotation = to_vector4(plank_rotation());
+		const Vector4 expected_rotation = to_vector4(saved_rotation);
+		const Transform2D restored_transform = scope.get_transform(plank);
+		const PackedByteArray restored = jolt->space_snapshot(scope.space);
+		const int64_t snapshot_size = snapshot.size();
+		const int64_t restored_size = restored.size();
+		const int64_t differs_at = first_difference(snapshot, restored);
+		CAPTURE(restored_position);
+		CAPTURE(expected_position);
+		CAPTURE(restored_rotation);
+		CAPTURE(expected_rotation);
+		CAPTURE(restored_transform);
+		CAPTURE(snapshot_size);
+		CAPTURE(restored_size);
+		CAPTURE(differs_at);
 		CHECK(plank_position() == saved_position);
 		CHECK(plank_rotation() == saved_rotation);
 		CHECK(jolt->space_snapshot(scope.space) == snapshot);
@@ -761,6 +801,19 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 
 		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		check_pending(false);
+		const Vector3 restored_position = to_vector3(plank_position());
+		const Vector3 expected_position = to_vector3(saved_position);
+		const Vector4 restored_rotation = to_vector4(plank_rotation());
+		const Vector4 expected_rotation = to_vector4(saved_rotation);
+		const Transform2D restored_transform = scope.get_transform(plank);
+		const PackedByteArray restored = jolt->space_snapshot(scope.space);
+		const int64_t differs_at = first_difference(snapshot, restored);
+		CAPTURE(restored_position);
+		CAPTURE(expected_position);
+		CAPTURE(restored_rotation);
+		CAPTURE(expected_rotation);
+		CAPTURE(restored_transform);
+		CAPTURE(differs_at);
 		CHECK(plank_position() == saved_position);
 		CHECK(plank_rotation() == saved_rotation);
 		CHECK(scope.get_transform(plank).is_equal_approx(Transform2D(real_t(0.0), plank_origin)));

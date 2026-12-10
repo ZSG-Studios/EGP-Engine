@@ -908,11 +908,15 @@ enum AnchorJointKind {
 	ANCHOR_JOINT_SPRING,
 };
 
+// Their names, in the enum's order, for failure reports.
+inline const char *const ANCHOR_JOINT_NAMES[] = { "pin", "groove", "damped spring" };
+
 // T-J10 for one mode of body A, one joint kind and one change of A's transform (0: unchanged; 1: scale change; 2: skew
-// change).
-inline void check_anchors_follow(PS2DE::BodyMode p_mode, AnchorJointKind p_kind, int p_change) {
+// change). Returns false only when no server exists, so the caller stops; a failed check of one combination returns
+// true.
+inline bool check_anchors_follow(PS2DE::BodyMode p_mode, AnchorJointKind p_kind, int p_change) {
 	ServerScope scope;
-	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", false);
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
 
 	const PS2DE::BodyMode mode = p_mode;
@@ -973,6 +977,7 @@ inline void check_anchors_follow(PS2DE::BodyMode p_mode, AnchorJointKind p_kind,
 			CHECK(is_near(b, Vector2(110, 110), real_t(0.5)));
 		}
 	}
+	return true;
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-J10 Joint anchors on a scaled or skewed static or kinematic body follow it, as in GodotJoint2D") {
@@ -985,16 +990,21 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J10 Joint anchors on a scaled or skewed st
 	//   (120, 90) to (120, 130) goes to (130, 90) to (90, 130), the line through (110, 110) along (-1, 1).
 	// Every mode, kind and change runs, each in its own server: sibling SUBCASEs would run only one of them per pass.
 	const PS2DE::BodyMode modes[] = { PS2DE::BODY_MODE_STATIC, PS2DE::BODY_MODE_KINEMATIC };
+	const char *const mode_names[] = { "static", "kinematic" };
 	const AnchorJointKind kinds[] = { ANCHOR_JOINT_PIN, ANCHOR_JOINT_GROOVE, ANCHOR_JOINT_SPRING };
-	for (const PS2DE::BodyMode mode : modes) {
-		for (const AnchorJointKind kind : kinds) {
+	const char *const change_names[] = { "unchanged", "scale change", "skew change" };
+	for (int m = 0; m < 2; m++) {
+		for (int k = 0; k < 3; k++) {
 			for (int change = 0; change < 3; change++) {
-				const int mode_index = static_cast<int>(mode);
-				const int kind_index = static_cast<int>(kind);
-				CAPTURE(mode_index);
-				CAPTURE(kind_index);
-				CAPTURE(change);
-				check_anchors_follow(mode, kind, change);
+				const char *const mode_name = mode_names[m];
+				const char *const kind_name = ANCHOR_JOINT_NAMES[k];
+				const char *const change_name = change_names[change];
+				CAPTURE(mode_name);
+				CAPTURE(kind_name);
+				CAPTURE(change_name);
+				if (!check_anchors_follow(modes[m], kinds[k], change)) {
+					return;
+				}
 			}
 		}
 	}
@@ -1030,13 +1040,14 @@ inline LocalVector<JPH::Vec3> get_constraint_points(const JPH::Constraint *p_con
 	return points;
 }
 
-// T-J11 for one joint kind, after a shape change or after a restore.
-inline void check_refresh_anchors(AnchorJointKind p_kind, bool p_restore) {
+// T-J11 for one joint kind, after a shape change or after a restore. Returns false only when no server exists, so the
+// caller stops; a failed check of one combination returns true.
+inline bool check_refresh_anchors(AnchorJointKind p_kind, bool p_restore) {
 	ServerScope scope;
-	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", false);
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
+	REQUIRE_OR_RETURN_VALUE(jolt != nullptr, "No Jolt Physics 2D server exists.", false);
 
 	const Vector2 origin_a(100, 100);
 	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a), scope.rectangle(Vector2(5, 5)), Transform2D(real_t(0.0), Vector2(10, 5)));
@@ -1061,8 +1072,8 @@ inline void check_refresh_anchors(AnchorJointKind p_kind, bool p_restore) {
 	}
 
 	const JoltBody2D *object_a = jolt->get_body(body_a);
-	REQUIRE_OR_RETURN(object_a != nullptr, "The body has no Jolt object.");
-	REQUIRE_OR_RETURN(object_a->get_joints().size() == 1, "The body does not have exactly one joint.");
+	REQUIRE_OR_RETURN_VALUE(object_a != nullptr, "The body has no Jolt object.", true);
+	REQUIRE_OR_RETURN_VALUE(object_a->get_joints().size() == 1, "The body does not have exactly one joint.", true);
 	JoltJoint2D *jolt_joint = object_a->get_joints()[0];
 	const JPH::Constraint *before = jolt_joint->get_jolt_ref();
 
@@ -1078,22 +1089,23 @@ inline void check_refresh_anchors(AnchorJointKind p_kind, bool p_restore) {
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a));
 		scope.step();
-		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
+		REQUIRE_OR_RETURN_VALUE(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.", true);
 		CHECK(scope.server->body_get_state(body_a, PS2DE::BODY_STATE_TRANSFORM).operator Transform2D().is_equal_approx(rescaled));
 	}
 
 	// The same constraint, its points moved.
-	REQUIRE_OR_RETURN(jolt_joint->get_jolt_ref() == before, "The joint's constraint was replaced.");
+	REQUIRE_OR_RETURN_VALUE(jolt_joint->get_jolt_ref() == before, "The joint's constraint was replaced.", true);
 	const LocalVector<JPH::Vec3> refreshed = get_constraint_points(jolt_joint->get_jolt_ref());
 
 	jolt_joint->rebuild();
 	const LocalVector<JPH::Vec3> rebuilt = get_constraint_points(jolt_joint->get_jolt_ref());
 
-	REQUIRE_OR_RETURN(!refreshed.is_empty(), "The constraint has no points to compare.");
-	REQUIRE_OR_RETURN(refreshed.size() == rebuilt.size(), "The refreshed and rebuilt constraints have different point counts.");
+	REQUIRE_OR_RETURN_VALUE(!refreshed.is_empty(), "The constraint has no points to compare.", true);
+	REQUIRE_OR_RETURN_VALUE(refreshed.size() == rebuilt.size(), "The refreshed and rebuilt constraints have different point counts.", true);
 	for (uint32_t i = 0; i < refreshed.size(); i++) {
 		CHECK(refreshed[i] == rebuilt[i]);
 	}
+	return true;
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's points where a rebuild would") {
@@ -1104,12 +1116,15 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's po
 	// Every kind runs with both changes, each in its own server: sibling SUBCASEs would run only one of them per pass,
 	// leaving the changes without a joint.
 	const AnchorJointKind kinds[] = { ANCHOR_JOINT_PIN, ANCHOR_JOINT_GROOVE, ANCHOR_JOINT_SPRING };
-	for (const AnchorJointKind kind : kinds) {
+	for (int k = 0; k < 3; k++) {
 		for (int restore = 0; restore < 2; restore++) {
-			const int kind_index = static_cast<int>(kind);
-			CAPTURE(kind_index);
-			CAPTURE(restore);
-			check_refresh_anchors(kind, restore == 1);
+			const char *const kind_name = ANCHOR_JOINT_NAMES[k];
+			const char *const change_name = restore == 1 ? "rollback restore" : "shape change";
+			CAPTURE(kind_name);
+			CAPTURE(change_name);
+			if (!check_refresh_anchors(kinds[k], restore == 1)) {
+				return;
+			}
 		}
 	}
 }

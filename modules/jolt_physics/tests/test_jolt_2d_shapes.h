@@ -346,17 +346,32 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 		CHECK(is_near(scope.get_transform(body).get_origin().x, real_t(0.0), real_t(0.5)));
 	}
 
-	SUBCASE("A slide_on_slope ray within the contact margin of a slope does not push its body") {
-		// The ray ends 1 px above the slope, inside the speculative contact distance: a gap, not a penetration.
+	SUBCASE("A ray inside a slope pushes its body along the slope's normal with slide_on_slope, and back along the ray without") {
+		// GodotCollisionSolver2D::solve_separation_ray (godot_collision_solver_2d.cpp:79-128 before 858acc2f0): with
+		// slide_on_slope the contact runs along the surface normal, without it along the ray. With no gravity, the body
+		// moves out of the slope in that direction. The ray ends 2 px below the surface, 1.73 px deep along the normal,
+		// past the penetration slop.
 		const real_t surface_y = real_t(100.0) - real_t(20.0) / Math::cos(real_t(Math::PI / 6.0));
-		const Vector2 start(real_t(0.0), surface_y - real_t(51.0));
+		const Vector2 start(real_t(0.0), surface_y - real_t(48.0));
+		const Vector2 surface_normal = slope_transform.basis_xform(Vector2(0, -1)).normalized();
 		scope.add_body(PS2DE::BODY_MODE_STATIC, slope_transform, slope_shape);
-		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), start), make_ray(scope, real_t(50.0), true));
-		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
 
-		scope.step(60);
+		for (int slide = 0; slide < 2; slide++) {
+			const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), start), make_ray(scope, real_t(50.0), slide == 1));
+			scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
+			scope.step(60);
 
-		CHECK(is_near(scope.get_transform(body).get_origin(), start, real_t(0.05)));
+			const Vector2 moved = scope.get_transform(body).get_origin() - start;
+			const Vector2 expected = slide == 1 ? surface_normal : Vector2(0, -1);
+			CAPTURE(slide);
+			CAPTURE(moved);
+			CAPTURE(expected);
+			CHECK(moved.length() > real_t(0.25));
+			CHECK(is_near(moved.normalized(), expected, real_t(0.05)));
+
+			scope.server->free_rid(body);
+			scope.bodies.erase(body); // The scope would free it again.
+		}
 	}
 }
 

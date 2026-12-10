@@ -190,8 +190,15 @@ TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two c
 	//   resting 0.272 px deep. At 200 px/s from x = -60 this circle is sampled at -60 + 10k / 3: at -3.33 the corner is
 	//   10.28 px from its centre, outside it, and at 0 the corner normal is vertical. So it loses no speed and does not
 	//   lift (EGP-Review r104).
-	// - A box: the rectangle-against-rectangle test tries only the four box axes, so no normal tilts anywhere, at any
-	//   speed.
+	// - A box: the rectangle-against-rectangle test tries only the four box axes and takes the one with the least
+	//   overlap. Against the right box, that is its vertical face while the moving box's leading edge is less than the
+	//   resting depth (about 0.27 px in Godot, 0.3 px here) past the seam, which stops the box, and its top otherwise.
+	//   From x = -60 the leading edge reaches the seam exactly at step 3, so a few ulps decide it (EGP-Review r105). From
+	//   x = -58 at 1000 px/s it is sampled at -48 + 50k / 3: at -13.67 it does not reach the right box, and at 2.0 it
+	//   overlaps it 2 px across and only the resting depth down, so the top wins. The trailing edge leaves the left box
+	//   1.33 px past its corner, also wider than the resting depth. So Godot does not stop it.
+	//   Godot does stop a box whose leading edge is sampled within the resting depth past a seam; this subcase only
+	//   avoids those positions, and claims nothing for others.
 	// The bounds leave room only for rounding.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
@@ -214,9 +221,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A body sliding across the seam between two c
 	}
 	SUBCASE("A box at 1000 px/s") {
 		speed = real_t(1000.0);
-		steps = 12; // 200 px: from x = -60 to 140.
+		steps = 12; // 200 px: from x = -58 to 142.
 		resting_y = real_t(-10.0);
-		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-60, resting_y)), scope.rectangle(Vector2(10, 10)));
+		body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-58, resting_y)), scope.rectangle(Vector2(10, 10)));
 	}
 	for (const RID &each : { left, right, body }) {
 		scope.server->body_set_param(each, PS2DE::BODY_PARAM_FRICTION, real_t(0.0));

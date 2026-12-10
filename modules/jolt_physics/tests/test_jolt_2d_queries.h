@@ -353,6 +353,25 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	// One that starts 30 px inside the box is still inside it after recovery: it is stuck, as in Godot, and moves
 	// only by the recovery, to the right.
 	const RID stuck_body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(40, 0)), concave);
+	// What the queries see where it starts, printed with any failure below.
+	parameters.transform = Transform2D(real_t(0.0), Vector2(40, 0));
+	const bool rest_found = state->rest_info(parameters, &rest);
+	const int shapes_found = state->intersect_shape(parameters, shape_results, 4);
+	PS2DT::MotionResult recovery_result;
+	const bool recovery_hit = scope.test_motion(stuck_body, Vector2(-60, 0), recovery_result, true);
+	const Vector2 recovery_travel = recovery_result.travel;
+	CAPTURE(rest_found);
+	CAPTURE(rest.rid);
+	CAPTURE(rest.point);
+	CAPTURE(rest.normal);
+	CAPTURE(shapes_found);
+	CAPTURE(recovery_hit);
+	CAPTURE(recovery_travel);
+	result = PS2DT::MotionResult();
+	const bool hit = scope.test_motion(stuck_body, Vector2(-60, 0), result);
+	const Vector2 travel = result.travel;
+	CAPTURE(hit);
+	CAPTURE(travel);
 	REQUIRE_OR_RETURN(scope.test_motion(stuck_body, Vector2(-60, 0), result), "The motion test reported no collision.");
 	CHECK(result.collider == box);
 	CHECK(result.travel.x >= real_t(0.0));

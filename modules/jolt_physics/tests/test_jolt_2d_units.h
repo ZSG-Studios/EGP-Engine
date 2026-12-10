@@ -136,8 +136,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U3 An empty space steps and its settings a
 	}
 
 	SUBCASE("Space parameters map to Jolt and read back in pixels") {
-		scope.server->space_set_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION, real_t(1.5));
-		CHECK(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION) == doctest::Approx(1.5));
+		// contact_max_separation maps to no Jolt setting: without speculative contacts there are no separated contacts
+		// for it to limit (COMPAT_OVERLOADS.md, "contact_max_separation has no effect"). It is stored and read back. 2.5
+		// is not the default of 1.5, so the round trip shows.
+		scope.server->space_set_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION, real_t(2.5));
+		CHECK(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION) == doctest::Approx(2.5));
 
 		scope.server->space_set_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION, real_t(0.3));
 		CHECK(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION) == doctest::Approx(0.3));
