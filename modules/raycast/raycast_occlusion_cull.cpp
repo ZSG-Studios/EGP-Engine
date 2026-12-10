@@ -160,7 +160,7 @@ void RaycastOcclusionCull::RaycastHZBuffer::_generate_camera_rays(const CameraRa
 	}
 }
 
-void RaycastOcclusionCull::RaycastHZBuffer::sort_rays(const Vector3 &p_camera_dir, bool p_orthogonal) {
+void RaycastOcclusionCull::RaycastHZBuffer::sort_rays(const Vector3 &, bool) {
 	ERR_FAIL_COND(is_empty());
 
 	Size2i buffer_size = sizes[0];

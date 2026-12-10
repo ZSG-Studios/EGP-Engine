@@ -113,7 +113,7 @@ void StaticRaycasterEmbree::clear_mesh_filter() {
 	filter_meshes.clear();
 }
 
-void embree_error_handler(void *p_user_data, RTCError p_code, const char *p_str) {
+void embree_error_handler(void *, RTCError, const char *p_str) {
 	print_error("Embree error: " + String(p_str));
 }
 
