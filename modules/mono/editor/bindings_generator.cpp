@@ -96,6 +96,9 @@ StringBuilder &operator<<(StringBuilder &r_sb, const char *p_cstring) {
 #define CS_STATIC_FIELD_METHOD_BIND_PREFIX "MethodBind"
 #define CS_STATIC_FIELD_METHOD_PROXY_NAME_PREFIX "MethodProxyName_"
 #define CS_STATIC_FIELD_SIGNAL_PROXY_NAME_PREFIX "SignalProxyName_"
+#define CS_STATIC_FIELD_DEPRECATED_METHOD_CALLS "DeprecatedMethodCallsInstance"
+#define CS_TYPE_DEPRECATED_METHOD_CALLS "IDeprecatedMethodCalls"
+#define CS_TYPE_DEPRECATED_METHOD_CALLS_IMPL "DeprecatedMethodCalls"
 
 #define ICALL_PREFIX "godot_icall_"
 #define ICALL_CLASSDB_GET_METHOD "ClassDB_get_method"
@@ -1841,6 +1844,19 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 		cs_built_in_ctors_content.append(INDENT2 "return constructor(nativeObjectPtr);\n");
 		cs_built_in_ctors_content.append(INDENT1 CLOSE_BLOCK);
 
+		bool has_deprecated_core_type = false;
+		for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
+			if (E.value.api_type == ClassDB::API_CORE && !E.value.is_singleton_instance && E.value.is_deprecated) {
+				has_deprecated_core_type = true;
+				break;
+			}
+		}
+
+		// The static constructor must still register the wrappers of deprecated classes. Marking it
+		// obsolete lets it name those classes; nothing can call a static constructor from source.
+		if (has_deprecated_core_type) {
+			cs_built_in_ctors_content.append(MEMBER_BEGIN "[Obsolete]");
+		}
 		cs_built_in_ctors_content.append(MEMBER_BEGIN "static " BINDINGS_CLASS_CONSTRUCTOR "()\n");
 		cs_built_in_ctors_content.append(INDENT1 OPEN_BLOCK);
 		cs_built_in_ctors_content.append(INDENT2 BINDINGS_CLASS_CONSTRUCTOR_DICTIONARY " = new();\n");
@@ -1852,10 +1868,6 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 				continue;
 			}
 
-			if (itype.is_deprecated) {
-				cs_built_in_ctors_content.append("#pragma warning disable CS0618\n");
-			}
-
 			cs_built_in_ctors_content.append(INDENT2 BINDINGS_CLASS_CONSTRUCTOR_DICTIONARY ".Add(\"");
 			cs_built_in_ctors_content.append(itype.name);
 			cs_built_in_ctors_content.append("\", " CS_PARAM_INSTANCE " => new ");
@@ -1864,10 +1876,6 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 				cs_built_in_ctors_content.append("Instance");
 			}
 			cs_built_in_ctors_content.append("(" CS_PARAM_INSTANCE "));\n");
-
-			if (itype.is_deprecated) {
-				cs_built_in_ctors_content.append("#pragma warning restore CS0618\n");
-			}
 		}
 
 		cs_built_in_ctors_content.append(INDENT1 CLOSE_BLOCK);
@@ -1986,6 +1994,19 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 		cs_built_in_ctors_content.append("namespace " BINDINGS_NAMESPACE ";\n\n");
 		cs_built_in_ctors_content.append("internal static class " BINDINGS_CLASS_CONSTRUCTOR_EDITOR "\n{");
 
+		bool has_deprecated_editor_type = false;
+		for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
+			if (E.value.api_type == ClassDB::API_EDITOR && !E.value.is_singleton_instance && E.value.is_deprecated) {
+				has_deprecated_editor_type = true;
+				break;
+			}
+		}
+
+		// Only GodotSharpEditor calls this method, through reflection, so marking it obsolete
+		// lets it name deprecated editor classes without making any caller obsolete.
+		if (has_deprecated_editor_type) {
+			cs_built_in_ctors_content.append(MEMBER_BEGIN "[System.Obsolete]");
+		}
 		cs_built_in_ctors_content.append(MEMBER_BEGIN "private static void AddEditorConstructors()\n");
 		cs_built_in_ctors_content.append(INDENT1 OPEN_BLOCK);
 		cs_built_in_ctors_content.append(INDENT2 "var builtInMethodConstructors = " BINDINGS_CLASS_CONSTRUCTOR "." BINDINGS_CLASS_CONSTRUCTOR_DICTIONARY ";\n");
@@ -1997,10 +2018,6 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 				continue;
 			}
 
-			if (itype.is_deprecated) {
-				cs_built_in_ctors_content.append("#pragma warning disable CS0618\n");
-			}
-
 			cs_built_in_ctors_content.append(INDENT2 "builtInMethodConstructors.Add(\"");
 			cs_built_in_ctors_content.append(itype.name);
 			cs_built_in_ctors_content.append("\", " CS_PARAM_INSTANCE " => new ");
@@ -2009,10 +2026,6 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 				cs_built_in_ctors_content.append("Instance");
 			}
 			cs_built_in_ctors_content.append("(" CS_PARAM_INSTANCE "));\n");
-
-			if (itype.is_deprecated) {
-				cs_built_in_ctors_content.append("#pragma warning restore CS0618\n");
-			}
 		}
 
 		cs_built_in_ctors_content.append(INDENT1 CLOSE_BLOCK);
@@ -2453,8 +2466,75 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			   << INDENT1 "/// <param name=\"args\">Arguments to use with the invoked method.</param>\n"
 			   << INDENT1 "/// <param name=\"ret\">Value returned by the invoked method.</param>\n";
 
-		// Avoid raising diagnostics because of calls to obsolete methods.
-		output << "#pragma warning disable CS0618 // Member is obsolete\n";
+		auto is_type_deprecated = [&](const TypeReference &p_typeref) -> bool {
+			const TypeInterface *type = _get_type_or_null(p_typeref);
+			return type && type->is_deprecated;
+		};
+
+		// InvokeGodotClassMethod overrides a member that is not obsolete, so it cannot be marked obsolete itself.
+		// Calls that use obsolete members go through an explicit interface implementation marked obsolete instead.
+		auto needs_obsolete_context = [&](const MethodInterface &p_imethod) -> bool {
+			if (itype.is_deprecated) {
+				return false;
+			}
+			if (p_imethod.is_deprecated || is_type_deprecated(p_imethod.return_type)) {
+				return true;
+			}
+			for (const ArgumentInterface &iarg : p_imethod.arguments) {
+				if (is_type_deprecated(iarg.type)) {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		auto append_virtual_call = [&](const MethodInterface &p_imethod, const String &p_receiver, const String &p_indent) -> Error {
+			if (p_imethod.return_type.cname != name_cache.type_void) {
+				output << p_indent << "var callRet = ";
+			} else {
+				output << p_indent;
+			}
+
+			output << p_receiver << p_imethod.proxy_name << "(";
+
+			int i = 0;
+			for (List<BindingsGenerator::ArgumentInterface>::ConstIterator itr = p_imethod.arguments.begin(); itr != p_imethod.arguments.end(); ++itr, ++i) {
+				const ArgumentInterface &iarg = *itr;
+
+				const TypeInterface *arg_type = _get_type_or_null(iarg.type);
+				ERR_FAIL_NULL_V_MSG(arg_type, ERR_BUG, "Argument type '" + iarg.type.cname + "' was not found.");
+
+				if (i != 0) {
+					output << ", ";
+				}
+
+				if (arg_type->cname == name_cache.type_Array_generic || arg_type->cname == name_cache.type_Dictionary_generic) {
+					String arg_cs_type = arg_type->cs_type + _get_generic_type_parameters(*arg_type, iarg.type.generic_type_parameters);
+
+					output << "new " << arg_cs_type << "(" << sformat(arg_type->cs_variant_to_managed, "args[" + itos(i) + "]", arg_type->cs_type, arg_type->name) << ")";
+				} else {
+					output << sformat(arg_type->cs_variant_to_managed,
+							"args[" + itos(i) + "]", arg_type->cs_type, arg_type->name);
+				}
+			}
+
+			output << ");\n";
+
+			if (p_imethod.return_type.cname != name_cache.type_void) {
+				const TypeInterface *return_type = _get_type_or_null(p_imethod.return_type);
+				ERR_FAIL_NULL_V_MSG(return_type, ERR_BUG, "Return type '" + p_imethod.return_type.cname + "' was not found.");
+
+				output << p_indent << "ret = "
+					   << sformat(return_type->cs_managed_to_variant, "callRet", return_type->cs_type, return_type->name)
+					   << ";\n";
+			} else {
+				output << p_indent << "ret = default;\n";
+			}
+
+			return OK;
+		};
+
+		Vector<const MethodInterface *> obsolete_context_methods;
 
 		output << INDENT1 "protected internal " << (is_derived_type ? "override" : "virtual")
 			   << " bool " CS_METHOD_INVOKE_GODOT_CLASS_METHOD "(in godot_string_name method, "
@@ -2479,51 +2559,18 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 				   << CS_STATIC_FIELD_METHOD_PROXY_NAME_PREFIX << imethod.name << ".NativeValue))\n"
 				   << INDENT2 "{\n";
 
-			if (imethod.return_type.cname != name_cache.type_void) {
-				output << INDENT3 "var callRet = ";
+			if (needs_obsolete_context(imethod)) {
+				obsolete_context_methods.push_back(&imethod);
+				output << INDENT3 CS_STATIC_FIELD_DEPRECATED_METHOD_CALLS "." << imethod.proxy_name << "(this, args, out ret);\n";
 			} else {
-				output << INDENT3;
-			}
-
-			output << imethod.proxy_name << "(";
-
-			int i = 0;
-			for (List<BindingsGenerator::ArgumentInterface>::ConstIterator itr = imethod.arguments.begin(); itr != imethod.arguments.end(); ++itr, ++i) {
-				const ArgumentInterface &iarg = *itr;
-
-				const TypeInterface *arg_type = _get_type_or_null(iarg.type);
-				ERR_FAIL_NULL_V_MSG(arg_type, ERR_BUG, "Argument type '" + iarg.type.cname + "' was not found.");
-
-				if (i != 0) {
-					output << ", ";
-				}
-
-				if (arg_type->cname == name_cache.type_Array_generic || arg_type->cname == name_cache.type_Dictionary_generic) {
-					String arg_cs_type = arg_type->cs_type + _get_generic_type_parameters(*arg_type, iarg.type.generic_type_parameters);
-
-					output << "new " << arg_cs_type << "(" << sformat(arg_type->cs_variant_to_managed, "args[" + itos(i) + "]", arg_type->cs_type, arg_type->name) << ")";
-				} else {
-					output << sformat(arg_type->cs_variant_to_managed,
-							"args[" + itos(i) + "]", arg_type->cs_type, arg_type->name);
+				Error call_err = append_virtual_call(imethod, String(), INDENT3);
+				if (call_err != OK) {
+					return call_err;
 				}
 			}
 
-			output << ");\n";
-
-			if (imethod.return_type.cname != name_cache.type_void) {
-				const TypeInterface *return_type = _get_type_or_null(imethod.return_type);
-				ERR_FAIL_NULL_V_MSG(return_type, ERR_BUG, "Return type '" + imethod.return_type.cname + "' was not found.");
-
-				output << INDENT3 "ret = "
-					   << sformat(return_type->cs_managed_to_variant, "callRet", return_type->cs_type, return_type->name)
-					   << ";\n"
-					   << INDENT3 "return true;\n";
-			} else {
-				output << INDENT3 "ret = default;\n"
-					   << INDENT3 "return true;\n";
-			}
-
-			output << INDENT2 "}\n";
+			output << INDENT3 "return true;\n"
+				   << INDENT2 "}\n";
 		}
 
 		if (is_derived_type) {
@@ -2535,7 +2582,37 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 
 		output << INDENT1 "}\n";
 
-		output << "#pragma warning restore CS0618\n";
+		if (!obsolete_context_methods.is_empty()) {
+			output << MEMBER_BEGIN "private interface " CS_TYPE_DEPRECATED_METHOD_CALLS "\n"
+				   << INDENT1 "{\n";
+			for (const MethodInterface *imethod : obsolete_context_methods) {
+				output << INDENT2 "void " << imethod->proxy_name << "(" << itype.proxy_name
+					   << " self, NativeVariantPtrArgs args, out godot_variant ret);\n";
+			}
+			output << INDENT1 "}\n";
+
+			output << MEMBER_BEGIN "private sealed class " CS_TYPE_DEPRECATED_METHOD_CALLS_IMPL " : " CS_TYPE_DEPRECATED_METHOD_CALLS "\n"
+				   << INDENT1 "{\n";
+			for (int i = 0; i < obsolete_context_methods.size(); i++) {
+				const MethodInterface *imethod = obsolete_context_methods[i];
+				if (i != 0) {
+					output << "\n";
+				}
+				output << INDENT2 "[Obsolete]\n"
+					   << INDENT2 "void " CS_TYPE_DEPRECATED_METHOD_CALLS "." << imethod->proxy_name << "(" << itype.proxy_name
+					   << " self, NativeVariantPtrArgs args, out godot_variant ret)\n"
+					   << INDENT2 "{\n";
+				Error call_err = append_virtual_call(*imethod, "self.", INDENT3);
+				if (call_err != OK) {
+					return call_err;
+				}
+				output << INDENT2 "}\n";
+			}
+			output << INDENT1 "}\n";
+
+			output << MEMBER_BEGIN "private static readonly " CS_TYPE_DEPRECATED_METHOD_CALLS " " CS_STATIC_FIELD_DEPRECATED_METHOD_CALLS
+				   << " = new " CS_TYPE_DEPRECATED_METHOD_CALLS_IMPL "();\n";
+		}
 
 		// Generate HasGodotClassMethod
 
@@ -2752,16 +2829,33 @@ Error BindingsGenerator::_generate_cs_property(const BindingsGenerator::TypeInte
 		p_output.append(_make_summary_block(INDENT1, xml_summary, "\n"));
 	}
 
-	if (p_iprop.is_deprecated) {
+	bool is_deprecated = p_iprop.is_deprecated;
+	String deprecation_message = p_iprop.deprecation_message;
+
+	// PROPERTY_USAGE_INTERNAL properties are hidden from C# and have no class reference entry of their own,
+	// but they may forward to a deprecated getter or setter, or have a deprecated type. Such a property
+	// is deprecated for the same reason.
+	if (p_iprop.is_hidden && !is_deprecated && !p_itype.is_deprecated) {
+		if (getter && getter->is_deprecated) {
+			is_deprecated = true;
+			deprecation_message = getter->deprecation_message;
+		} else if (setter && setter->is_deprecated) {
+			is_deprecated = true;
+			deprecation_message = setter->deprecation_message;
+		} else if (prop_itype->is_deprecated) {
+			is_deprecated = true;
+			deprecation_message = prop_itype->deprecation_message;
+		}
+	}
+
+	if (is_deprecated) {
 		p_output.append(MEMBER_BEGIN "[Obsolete(\"");
-		p_output.append(bbcode_to_text(p_iprop.deprecation_message, &p_itype));
+		p_output.append(bbcode_to_text(deprecation_message, &p_itype));
 		p_output.append("\")]");
 	}
 
 	if (p_iprop.is_hidden) {
 		p_output.append(MEMBER_BEGIN "[EditorBrowsable(EditorBrowsableState.Never)]");
-		// Deprecated PROPERTY_USAGE_INTERNAL properties appear as hidden to C# and may call deprecated getter/setter functions.
-		p_output.append("\n#pragma warning disable CS0618 // Type or member is obsolete.");
 	}
 
 	p_output.append(MEMBER_BEGIN "public ");
@@ -2819,10 +2913,6 @@ Error BindingsGenerator::_generate_cs_property(const BindingsGenerator::TypeInte
 	}
 
 	p_output.append(CLOSE_BLOCK_L1);
-
-	if (p_iprop.is_hidden) {
-		p_output.append("#pragma warning restore CS0618 // Type or member is obsolete.\n");
-	}
 
 	return OK;
 }
