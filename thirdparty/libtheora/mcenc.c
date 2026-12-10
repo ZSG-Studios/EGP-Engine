@@ -312,7 +312,7 @@ void oc_mcenc_search_frame(oc_enc_ctx *_enc,oc_mv _accum,int _mbi,int _frame,
   /*Start with the median predictor.*/
   candx=OC_DIV2(mcenc.candidates[0][0]);
   candy=OC_DIV2(mcenc.candidates[0][1]);
-  hit_cache[candy+15]|=(ogg_int32_t)1<<candx+15;
+  hit_cache[candy+15]|=(ogg_int32_t)1<<(candx+15);
   frag_buf_offs=_enc->state.frag_buf_offs;
   fragis=_enc->state.mb_maps[_mbi][0];
   src=_enc->state.ref_frame_data[OC_FRAME_IO];
@@ -350,7 +350,7 @@ void oc_mcenc_search_frame(oc_enc_ctx *_enc,oc_mv _accum,int _mbi,int _frame,
       candy=OC_DIV2(mcenc.candidates[ci][1]);
       /*If we've already examined this vector, then we would be using it if it
          was better than what we are using.*/
-      hitbit=(ogg_int32_t)1<<candx+15;
+      hitbit=(ogg_int32_t)1<<(candx+15);
       if(hit_cache[candy+15]&hitbit)continue;
       hit_cache[candy+15]|=hitbit;
       err=oc_mcenc_ysad_check_mbcandidate_fullpel(_enc,
@@ -374,7 +374,7 @@ void oc_mcenc_search_frame(oc_enc_ctx *_enc,oc_mv _accum,int _mbi,int _frame,
       for(;ci<mcenc.ncandidates;ci++){
         candx=OC_DIV2(mcenc.candidates[ci][0]);
         candy=OC_DIV2(mcenc.candidates[ci][1]);
-        hitbit=(ogg_int32_t)1<<candx+15;
+        hitbit=(ogg_int32_t)1<<(candx+15);
         if(hit_cache[candy+15]&hitbit)continue;
         hit_cache[candy+15]|=hitbit;
         err=oc_mcenc_ysad_check_mbcandidate_fullpel(_enc,
@@ -410,7 +410,7 @@ void oc_mcenc_search_frame(oc_enc_ctx *_enc,oc_mv _accum,int _mbi,int _frame,
             site=OC_SQUARE_SITES[b][sitei];
             candx=best_vec[0]+OC_SQUARE_DX[site];
             candy=best_vec[1]+OC_SQUARE_DY[site];
-            hitbit=(ogg_int32_t)1<<candx+15;
+            hitbit=(ogg_int32_t)1<<(candx+15);
             if(hit_cache[candy+15]&hitbit)continue;
             hit_cache[candy+15]|=hitbit;
             err=oc_mcenc_ysad_check_mbcandidate_fullpel(_enc,
@@ -475,7 +475,7 @@ void oc_mcenc_search_frame(oc_enc_ctx *_enc,oc_mv _accum,int _mbi,int _frame,
                   site=OC_SQUARE_SITES[b][sitei];
                   candx=bestx+OC_SQUARE_DX[site];
                   candy=besty+OC_SQUARE_DY[site];
-                  hitbit=(ogg_int32_t)1<<candx+15;
+                  hitbit=(ogg_int32_t)1<<(candx+15);
                   if(hit_cache[candy+15]&hitbit)continue;
                   hit_cache[candy+15]|=hitbit;
                   err=oc_mcenc_ysad_check_mbcandidate_fullpel(_enc,

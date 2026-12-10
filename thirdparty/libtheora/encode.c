@@ -609,8 +609,8 @@ static void oc_enc_mb_modes_pack(oc_enc_ctx *_enc){
     }
   }
   mode_ranks=_enc->chooser.mode_ranks[scheme];
-  mode_bits=OC_MODE_BITS[scheme+1>>3];
-  mode_codes=OC_MODE_CODES[scheme+1>>3];
+  mode_bits=OC_MODE_BITS[(scheme+1)>>3];
+  mode_codes=OC_MODE_CODES[(scheme+1)>>3];
   coded_mbis=_enc->coded_mbis;
   ncoded_mbis=_enc->ncoded_mbis;
   mb_modes=_enc->state.mb_modes;
@@ -800,7 +800,7 @@ static void oc_enc_huff_group_pack(oc_enc_ctx *_enc,
       dct_tokens=_enc->dct_tokens[pli][zzi];
       extra_bits=_enc->extra_bits[pli][zzi];
       ndct_tokens=_enc->ndct_tokens[pli][zzi];
-      huff_codes=_enc->huff_codes[_huff_idxs[pli+1>>1]];
+      huff_codes=_enc->huff_codes[_huff_idxs[(pli+1)>>1]];
       for(ti=_enc->dct_token_offs[pli][zzi];ti<ndct_tokens;ti++){
         int token;
         int neb;
@@ -1020,10 +1020,10 @@ static void oc_enc_mb_info_init(oc_enc_ctx *_enc){
         int      nmbx;
         int      nmby;
         int      ni;
-        mbi=(sby*nhsbs+sbx<<2)+quadi;
+        mbi=((sby*nhsbs+sbx)<<2)+quadi;
         if(mb_modes[mbi]==OC_MODE_INVALID)continue;
         mbx=2*sbx+(quadi>>1);
-        mby=2*sby+(quadi+1>>1&1);
+        mby=2*sby+((quadi+1)>>1&1);
         /*Fill in the neighbors with current motion vectors available.*/
         for(ni=0;ni<NCNEIGHBORS[quadi];ni++){
           nmbx=mbx+CDX[quadi][ni];
@@ -1083,7 +1083,7 @@ static void oc_enc_enquant_tables_init(oc_enc_ctx *_enc,
   /*Set up storage for the quantization tables.*/
   etd=_enc->enquant_table_data;
   ets=_enc->opt_data.enquant_table_size;
-  align=-(etd-(unsigned char *)0)&_enc->opt_data.enquant_table_alignment-1;
+  align=-(etd-(unsigned char *)0)&(_enc->opt_data.enquant_table_alignment-1);
   etd+=align;
   /*Set up the main tables.*/
   for(qi=0;qi<64;qi++)for(pli=0;pli<3;pli++)for(qti=0;qti<2;qti++){
@@ -1169,7 +1169,7 @@ static int oc_enc_init(oc_enc_ctx *_enc,const th_info *_info){
      super block rows of Y' for each super block row of Cb and Cr.*/
   _enc->mcu_nvsbs=1<<vdec;
   mcu_nmbs=_enc->mcu_nvsbs*_enc->state.fplanes[0].nhsbs*(size_t)4;
-  mcu_ncfrags=mcu_nmbs<<3-(hdec+vdec);
+  mcu_ncfrags=mcu_nmbs<<(3-(hdec+vdec));
   mcu_nfrags=4*mcu_nmbs+mcu_ncfrags;
   _enc->mcu_skip_ssd=(unsigned *)_ogg_malloc(
    mcu_nfrags*sizeof(*_enc->mcu_skip_ssd));
@@ -1328,14 +1328,14 @@ static void oc_enc_set_granpos(oc_enc_ctx *_enc){
   dup_offs=_enc->prev_dup_count-_enc->nqueued_dups;
   /*If the current frame was a keyframe, use it for the high part.*/
   if(_enc->state.frame_type==OC_INTRA_FRAME){
-    _enc->state.granpos=(_enc->state.curframe_num+_enc->state.granpos_bias<<
+    _enc->state.granpos=((_enc->state.curframe_num+_enc->state.granpos_bias)<<
      _enc->state.info.keyframe_granule_shift)+dup_offs;
   }
   /*Otherwise use the last keyframe in the high part and put the current frame
      in the low part.*/
   else{
     _enc->state.granpos=
-     (_enc->state.keyframe_num+_enc->state.granpos_bias<<
+     ((_enc->state.keyframe_num+_enc->state.granpos_bias)<<
      _enc->state.info.keyframe_granule_shift)
      +_enc->state.curframe_num-_enc->state.keyframe_num+dup_offs;
   }
@@ -1363,15 +1363,15 @@ void th_encode_free(th_enc_ctx *_enc){
 int th_encode_ctl(th_enc_ctx *_enc,int _req,void *_buf,size_t _buf_sz){
   switch(_req){
     case TH_ENCCTL_SET_HUFFMAN_CODES:{
-      if(_buf==NULL&&_buf_sz!=0||
-       _buf!=NULL&&_buf_sz!=sizeof(th_huff_table)*TH_NHUFFMAN_TABLES){
+      if((_buf==NULL&&_buf_sz!=0)||
+       (_buf!=NULL&&_buf_sz!=sizeof(th_huff_table)*TH_NHUFFMAN_TABLES)){
         return TH_EINVAL;
       }
       return oc_enc_set_huffman_codes(_enc,(const th_huff_table *)_buf);
     }break;
     case TH_ENCCTL_SET_QUANT_PARAMS:{
-      if(_buf==NULL&&_buf_sz!=0||
-       _buf!=NULL&&_buf_sz!=sizeof(th_quant_info)){
+      if((_buf==NULL&&_buf_sz!=0)||
+       (_buf!=NULL&&_buf_sz!=sizeof(th_quant_info))){
         return TH_EINVAL;
       }
       return oc_enc_set_quant_params(_enc,(th_quant_info *)_buf);
@@ -1514,7 +1514,7 @@ int th_encode_ctl(th_enc_ctx *_enc,int _req,void *_buf,size_t _buf_sz){
     case TH_ENCCTL_2PASS_IN:{
       if(_enc==NULL)return TH_EFAULT;
       if(_enc->state.info.target_bitrate<=0||
-       _enc->state.curframe_num>=0&&_enc->rc.twopass!=2){
+       (_enc->state.curframe_num>=0&&_enc->rc.twopass!=2)){
         return TH_EINVAL;
       }
       return oc_enc_rc_2pass_in(_enc,_buf,_buf_sz);
@@ -1613,8 +1613,8 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
     for(x=_pic_x;x-->0;){
       dst=dst_data+_pic_y*(ptrdiff_t)dstride+x;
       for(y=0;y<_pic_height;y++){
-        dst[0]=(dst[1]<<1)+(dst-(dstride&-(y>0)))[1]
-         +(dst+(dstride&-(y+1<_pic_height)))[1]+2>>2;
+        dst[0]=((dst[1]<<1)+(dst-(dstride&-(y>0)))[1]
+         +(dst+(dstride&-(y+1<_pic_height)))[1]+2)>>2;
         dst+=dstride;
       }
     }
@@ -1622,8 +1622,8 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
     for(x=_pic_x+_pic_width;x<frame_width;x++){
       dst=dst_data+_pic_y*(ptrdiff_t)dstride+x-1;
       for(y=0;y<_pic_height;y++){
-        dst[1]=(dst[0]<<1)+(dst-(dstride&-(y>0)))[0]
-         +(dst+(dstride&-(y+1<_pic_height)))[0]+2>>2;
+        dst[1]=((dst[0]<<1)+(dst-(dstride&-(y>0)))[0]
+         +(dst+(dstride&-(y+1<_pic_height)))[0]+2)>>2;
         dst+=dstride;
       }
     }
@@ -1631,8 +1631,8 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
     dst=dst_data+_pic_y*(ptrdiff_t)dstride;
     for(y=_pic_y;y-->0;){
       for(x=0;x<frame_width;x++){
-        (dst-dstride)[x]=(dst[x]<<1)+dst[x-(x>0)]
-         +dst[x+(x+1<frame_width)]+2>>2;
+        (dst-dstride)[x]=((dst[x]<<1)+dst[x-(x>0)]
+         +dst[x+(x+1<frame_width)]+2)>>2;
       }
       dst-=dstride;
     }
@@ -1640,8 +1640,8 @@ static void oc_img_plane_copy_pad(th_img_plane *_dst,th_img_plane *_src,
     dst=dst_data+(_pic_y+_pic_height)*(ptrdiff_t)dstride;
     for(y=_pic_y+_pic_height;y<frame_height;y++){
       for(x=0;x<frame_width;x++){
-        dst[x]=((dst-dstride)[x]<<1)+(dst-dstride)[x-(x>0)]
-         +(dst-dstride)[x+(x+1<frame_width)]+2>>2;
+        dst[x]=(((dst-dstride)[x]<<1)+(dst-dstride)[x-(x>0)]
+         +(dst-dstride)[x+(x+1<frame_width)]+2)>>2;
       }
       dst+=dstride;
     }
@@ -1683,8 +1683,8 @@ int th_encode_ycbcr_in(th_enc_ctx *_enc,th_ycbcr_buffer _img){
   cframe_height=frame_height>>vdec;
   cpic_x=pic_x>>hdec;
   cpic_y=pic_y>>vdec;
-  cpic_width=(pic_x+pic_width+hdec>>hdec)-cpic_x;
-  cpic_height=(pic_y+pic_height+vdec>>vdec)-cpic_y;
+  cpic_width=((pic_x+pic_width+hdec)>>hdec)-cpic_x;
+  cpic_height=((pic_y+pic_height+vdec)>>vdec)-cpic_y;
   /*Flip the input buffer upside down.*/
   oc_ycbcr_buffer_flip(img,_img);
   if(img[0].width!=frame_width||img[0].height!=frame_height||

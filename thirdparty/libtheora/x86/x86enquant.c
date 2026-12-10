@@ -40,7 +40,7 @@ void oc_enc_enquant_table_init_x86(void *_enquant,
     m[zzi]=q.m;
     /*q.l must be at least 2 for this to work; fortunately, once all the scale
        factors are baked in, the minimum quantizer is much larger than that.*/
-    l[zzi]=1<<16-q.l;
+    l[zzi]=1<<(16-q.l);
   }
 }
 

@@ -34,16 +34,8 @@
 #  endif
 # endif
 
-# if defined(_MSC_VER)
-/*Disable missing EMMS warnings.*/
-#  pragma warning(disable:4799)
-/*Thank you Microsoft, I know the order of operations.*/
-#  pragma warning(disable:4554)
-# endif
-/*You, too, gcc.*/
-# if __GNUC_PREREQ(4,2)
-#  pragma GCC diagnostic ignored "-Wparentheses"
-# endif
+/*EGP: no MSVC or GCC warning is disabled here. The expressions -Wparentheses and C4554 flag are
+   parenthesized as C already groups them, and the MSVC x64 build has no MMX code for C4799.*/
 /*Et tu, clang.*/
 # if defined(__clang__)
 #  pragma clang diagnostic ignored "-Wparentheses"
@@ -83,9 +75,9 @@
 # define TH_VERSION_MINOR (2)
 # define TH_VERSION_SUB   (1)
 # define TH_VERSION_CHECK(_info,_maj,_min,_sub) \
- ((_info)->version_major>(_maj)||(_info)->version_major==(_maj)&& \
- ((_info)->version_minor>(_min)||(_info)->version_minor==(_min)&& \
- (_info)->version_subminor>=(_sub)))
+ ((_info)->version_major>(_maj)||((_info)->version_major==(_maj)&& \
+ ((_info)->version_minor>(_min)||((_info)->version_minor==(_min)&& \
+ (_info)->version_subminor>=(_sub)))))
 
 
 

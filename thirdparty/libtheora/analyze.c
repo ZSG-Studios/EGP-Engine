@@ -91,7 +91,7 @@ static int oc_mode_scheme_chooser_scheme_mb_cost(
  const oc_mode_scheme_chooser *_chooser,int _scheme,int _mb_mode){
   int codebook;
   int ri;
-  codebook=_scheme+1>>3;
+  codebook=(_scheme+1)>>3;
   /*For any scheme except 0, we can just use the bit cost of the mode's rank
      in that scheme.*/
   ri=_chooser->mode_ranks[_scheme][_mb_mode];
@@ -182,7 +182,7 @@ static void oc_mode_scheme_chooser_update(oc_mode_scheme_chooser *_chooser,
   /*Now add the bit cost for the mode to each scheme.*/
   for(si=0;si<8;si++){
     _chooser->scheme_bits[si]+=
-     OC_MODE_BITS[si+1>>3][_chooser->mode_ranks[si][_mb_mode]];
+     OC_MODE_BITS[(si+1)>>3][_chooser->mode_ranks[si][_mb_mode]];
   }
   /*Finally, re-order the list of schemes.*/
   for(si=1;si<8;si++){
@@ -470,7 +470,7 @@ static void oc_qii_state_advance(oc_qii_state *_qd,
   int       qi12;
   int       qi12_count;
   bits=_qs->bits;
-  qi01=_qii+1>>1;
+  qi01=(_qii+1)>>1;
   qi01_count=_qs->qi01_count;
   if(qi01==_qs->qi01){
     if(qi01_count>=4129){
@@ -530,7 +530,7 @@ static void oc_enc_pipeline_init(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe){
   vdec=!(_enc->state.info.pixel_fmt&2);
   _pipe->skip_ssd[0]=_enc->mcu_skip_ssd;
   _pipe->skip_ssd[1]=_pipe->skip_ssd[0]+mcu_nfrags;
-  _pipe->skip_ssd[2]=_pipe->skip_ssd[1]+(mcu_nfrags>>hdec+vdec);
+  _pipe->skip_ssd[2]=_pipe->skip_ssd[1]+(mcu_nfrags>>(hdec+vdec));
   /*Set up per-plane pointers to the coded and uncoded fragments lists.
     Unlike the decoder, each planes' coded and uncoded fragment list is kept
      separate during the analysis stage; we only make the coded list for all
@@ -595,12 +595,12 @@ static int oc_enc_pipeline_set_stripe(oc_enc_ctx *_enc,
   for(pli=0;pli<3;pli++){
     fplane=_enc->state.fplanes+pli;
     _pipe->sbi0[pli]=fplane->sboffset+(_sby>>vdec)*fplane->nhsbs;
-    _pipe->fragy0[pli]=_sby<<2-vdec;
+    _pipe->fragy0[pli]=_sby<<(2-vdec);
     _pipe->froffset[pli]=fplane->froffset
      +_pipe->fragy0[pli]*(ptrdiff_t)fplane->nhfrags;
     if(notdone){
       _pipe->sbi_end[pli]=fplane->sboffset+(sby_end>>vdec)*fplane->nhsbs;
-      _pipe->fragy_end[pli]=sby_end<<2-vdec;
+      _pipe->fragy_end[pli]=sby_end<<(2-vdec);
     }
     else{
       _pipe->sbi_end[pli]=fplane->sboffset+fplane->nsbs;
@@ -650,8 +650,8 @@ static void oc_enc_pipeline_finish_mcu_plane(oc_enc_ctx *_enc,
     But there's no reason to delay a full fragment between the two.*/
   oc_state_borders_fill_rows(&_enc->state,
    _enc->state.ref_frame_idx[OC_FRAME_SELF],_pli,
-   (_pipe->fragy0[_pli]-_sdelay<<3)-(_sdelay<<1),
-   (_pipe->fragy_end[_pli]-_edelay<<3)-(_edelay<<1));
+   ((_pipe->fragy0[_pli]-_sdelay)<<3)-(_sdelay<<1),
+   ((_pipe->fragy_end[_pli]-_edelay)<<3)-(_edelay<<1));
 }
 
 
@@ -800,7 +800,7 @@ static int oc_enc_block_transform_quantize(oc_enc_ctx *_enc,
     int         qi12;
     /*We round this dequant product (and not any of the others) because there's
        no iDCT rounding.*/
-    p=(ogg_int16_t)(dc*(ogg_int32_t)dequant_dc+15>>5);
+    p=(ogg_int16_t)((dc*(ogg_int32_t)dequant_dc+15)>>5);
     /*LOOP VECTORIZES.*/
     for(ci=0;ci<64;ci++)data[ci]=p;
     /*We didn't code any AC coefficients, so don't change the quantizer.*/
@@ -1068,8 +1068,8 @@ static void oc_enc_sb_transform_quantize_inter_chroma(oc_enc_ctx *_enc,
    overflow for large lambda values.*/
 #define OC_MODE_RD_COST(_ssd,_rate,_lambda) \
  ((_ssd)>>OC_BIT_SCALE)+((_rate)>>OC_BIT_SCALE)*(_lambda) \
- +(((_ssd)&(1<<OC_BIT_SCALE)-1)+((_rate)&(1<<OC_BIT_SCALE)-1)*(_lambda) \
- +((1<<OC_BIT_SCALE)>>1)>>OC_BIT_SCALE)
+ +((((_ssd)&((1<<OC_BIT_SCALE)-1))+((_rate)&((1<<OC_BIT_SCALE)-1))*(_lambda) \
+ +((1<<OC_BIT_SCALE)>>1))>>OC_BIT_SCALE)
 
 static void oc_enc_mode_rd_init(oc_enc_ctx *_enc){
 #if !defined(OC_COLLECT_METRICS)
@@ -1136,7 +1136,7 @@ static unsigned oc_dct_cost2(oc_enc_ctx *_enc,unsigned *_ssd,
   int      dz;
   /*SATD metrics for chroma planes vary much less than luma, so we scale them
      by 4 to distribute them into the mode decision bins more evenly.*/
-  _satd<<=_pli+1&2;
+  _satd<<=(_pli+1)&2;
   shift=_enc->sp_level<OC_SP_LEVEL_NOSATD?OC_SATD_SHIFT:OC_SAD_SHIFT;
   bin=OC_MINI(_satd>>shift,OC_COMP_BINS-2);
   dx=_satd-(bin<<shift);
@@ -1145,7 +1145,7 @@ static unsigned oc_dct_cost2(oc_enc_ctx *_enc,unsigned *_ssd,
   dy=_enc->mode_rd[_qii][_pli][_qti][bin+1].rate-y0;
   dz=_enc->mode_rd[_qii][_pli][_qti][bin+1].rmse-z0;
   rmse=OC_MAXI(z0+(dz*dx>>shift),0);
-  *_ssd=rmse*rmse>>2*OC_RMSE_SCALE-OC_BIT_SCALE;
+  *_ssd=rmse*rmse>>(2*OC_RMSE_SCALE-OC_BIT_SCALE);
   return OC_MAXI(y0+(dy*dx>>shift),0);
 }
 
@@ -1217,13 +1217,13 @@ static unsigned oc_mb_activity(oc_enc_ctx *_enc,unsigned _mbi,
       s=src+frag_offs-1;
       for(i=0;i<8;i++){
         for(j=0;j<8;j++){
-          e1+=abs((s[j+2]-s[j]<<1)+(s-ystride)[j+2]-(s-ystride)[j]
+          e1+=abs(((s[j+2]-s[j])<<1)+(s-ystride)[j+2]-(s-ystride)[j]
            +(s+ystride)[j+2]-(s+ystride)[j]);
-          e2+=abs(((s+ystride)[j+1]-(s-ystride)[j+1]<<1)
+          e2+=abs((((s+ystride)[j+1]-(s-ystride)[j+1])<<1)
            +(s+ystride)[j]-(s-ystride)[j]+(s+ystride)[j+2]-(s-ystride)[j+2]);
-          e3+=abs(((s+ystride)[j+2]-(s-ystride)[j]<<1)
+          e3+=abs((((s+ystride)[j+2]-(s-ystride)[j])<<1)
            +(s+ystride)[j+1]-s[j]+s[j+2]-(s-ystride)[j+1]);
-          e4+=abs(((s+ystride)[j]-(s-ystride)[j+2]<<1)
+          e4+=abs((((s+ystride)[j]-(s-ystride)[j+2])<<1)
            +(s+ystride)[j+1]-s[j+2]+s[j]-(s-ystride)[j+1]);
         }
         s+=ystride;
@@ -1748,7 +1748,7 @@ void oc_enc_analyze_intra(oc_enc_ctx *_enc,int _recode){
           frags[fragi].mb_mode=OC_MODE_INTRA;
         }
         /*Save masking scale factors for chroma blocks.*/
-        for(mapii=4;mapii<(nmap_idxs-4>>1)+4;mapii++){
+        for(mapii=4;mapii<((nmap_idxs-4)>>1)+4;mapii++){
           mapi=map_idxs[mapii];
           bi=mapi&3;
           fragi=mb_maps[mbi][1][bi];
@@ -1807,7 +1807,7 @@ static const unsigned OC_NOSKIP[12]={
   TODO: Currently this is just 0.5*log2(3) (estimating about 50% compression);
    measurements suggest this is in the right ballpark, but it varies somewhat
    with lambda.*/
-#define OC_CHROMA_QII_RATE ((0xCAE00D1DU>>31-OC_BIT_SCALE)+1>>1)
+#define OC_CHROMA_QII_RATE (((0xCAE00D1DU>>(31-OC_BIT_SCALE))+1)>>1)
 
 static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
  oc_mode_choice *_modec,const oc_fr_state *_fr,const oc_qii_state *_qs,
@@ -1864,7 +1864,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
     for(qii=1;qii<nqis;qii++){
       oc_qii_state_advance(qt+qii,&qs,qii);
       cur_rate=oc_dct_cost2(_enc,&cur_ssd,qii,0,_qti,satd)
-       +(cur_overhead+(int)(qt[qii].bits-qs.bits)<<OC_BIT_SCALE);
+       +((cur_overhead+(int)(qt[qii].bits-qs.bits))<<OC_BIT_SCALE);
       cur_ssd=OC_RD_SCALE(cur_ssd,_rd_scale[bi]);
       cur_cost=OC_MODE_RD_COST(ssd+cur_ssd,rate+cur_rate,lambda);
       if(cur_cost<best_cost){
@@ -1874,7 +1874,7 @@ static void oc_analyze_mb_mode_luma(oc_enc_ctx *_enc,
         best_qii=qii;
       }
     }
-    if(_skip_ssd[bi]<(UINT_MAX>>OC_BIT_SCALE+2)&&nskipped<3){
+    if(_skip_ssd[bi]<(UINT_MAX>>(OC_BIT_SCALE+2))&&nskipped<3){
       *(ft+1)=*&fr;
       oc_fr_skip_block(ft+1);
       cur_overhead=(int)(ft[1].bits-fr.bits)<<OC_BIT_SCALE;
@@ -1933,7 +1933,7 @@ static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
   /*Because (except in 4:4:4 mode) we aren't considering chroma blocks in coded
      order, we assume a constant overhead for coded block and qii flags.*/
   nblocks=OC_MB_MAP_NIDXS[_enc->state.info.pixel_fmt];
-  nblocks=(nblocks-4>>1)+4;
+  nblocks=((nblocks-4)>>1)+4;
   bi=4;
   for(pli=1;pli<3;pli++){
     for(;bi<nblocks;bi++){
@@ -1956,7 +1956,7 @@ static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
           best_qii=qii;
         }
       }
-      if(_skip_ssd[bi]<(UINT_MAX>>OC_BIT_SCALE+2)){
+      if(_skip_ssd[bi]<(UINT_MAX>>(OC_BIT_SCALE+2))){
         cur_ssd=_skip_ssd[bi]<<OC_BIT_SCALE;
         cur_cost=OC_MODE_RD_COST(ssd+cur_ssd,rate,lambda);
         if(cur_cost<=best_cost){
@@ -1969,7 +1969,7 @@ static void oc_analyze_mb_mode_chroma(oc_enc_ctx *_enc,
       ssd+=best_ssd;
       _modec->qii[bi]=(unsigned char)(best_qii);
     }
-    nblocks=(nblocks-4<<1)+4;
+    nblocks=((nblocks-4)<<1)+4;
   }
   _modec->ssd=ssd;
   _modec->rate=rate;
@@ -2025,7 +2025,7 @@ static void oc_skip_cost(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe,
   mb_map=(const oc_mb_map_plane *)_enc->state.mb_maps[_mbi];
   map_nidxs=OC_MB_MAP_NIDXS[_enc->state.info.pixel_fmt];
   map_idxs=OC_MB_MAP_IDXS[_enc->state.info.pixel_fmt];
-  map_nidxs=(map_nidxs-4>>1)+4;
+  map_nidxs=((map_nidxs-4)>>1)+4;
   mapii=4;
   mvs=_enc->mb_info[_mbi].unref_mv;
   for(pli=1;pli<3;pli++){
@@ -2052,7 +2052,7 @@ static void oc_skip_cost(oc_enc_ctx *_enc,oc_enc_pipeline_state *_pipe,
       if(mvs[OC_FRAME_PREV]!=0)uncoded_ssd*=2;
       _pipe->skip_ssd[pli][fragi-_pipe->froffset[pli]]=_ssd[mapii]=uncoded_ssd;
     }
-    map_nidxs=(map_nidxs-4<<1)+4;
+    map_nidxs=((map_nidxs-4)<<1)+4;
   }
 }
 
@@ -2665,7 +2665,7 @@ int oc_enc_analyze_inter(oc_enc_ctx *_enc,int _allow_keyframe,int _recode){
           }
         }
         /*Save masking scale factors for chroma blocks.*/
-        for(mapii=4;mapii<(nmap_idxs-4>>1)+4;mapii++){
+        for(mapii=4;mapii<((nmap_idxs-4)>>1)+4;mapii++){
           mapi=map_idxs[mapii];
           bi=mapi&3;
           fragi=mb_maps[mbi][1][bi];

@@ -55,7 +55,7 @@ static int oc_warp_alpha(int _alpha){
   t0=OC_ROUGH_TAN_LOOKUP[i];
   t1=OC_ROUGH_TAN_LOOKUP[i+1];
   d=_alpha*36-(i<<24);
-  return (int)(((ogg_int64_t)t0<<32)+(t1-t0<<8)*(ogg_int64_t)d>>32);
+  return (int)((((ogg_int64_t)t0<<32)+((t1-t0)<<8)*(ogg_int64_t)d)>>32);
 }
 
 /*Re-initialize the Bessel filter coefficients with the specified delay.
@@ -89,7 +89,7 @@ static void oc_iir_filter_reinit(oc_iir_filter *_f,int _delay){
   /*k2 is 16.24.*/
   k2=k1*warp;
   /*d is 16.15.*/
-  d=((1<<12)+k1<<12)+k2+256>>9;
+  d=((((1<<12)+k1)<<12)+k2+256)>>9;
   /*a is 0.32, since d is larger than both 1.0 and k2.*/
   a=(k2<<23)/d;
   /*ik2 is 25.24.*/
@@ -99,9 +99,9 @@ static void oc_iir_filter_reinit(oc_iir_filter *_f,int _delay){
   /*b2 is Q56; in practice, the integer ranges between -2 and 2.*/
   b2=(one48<<8)-(4*a<<24)-b1;
   /*All of the filter parameters are Q24.*/
-  _f->c[0]=(ogg_int32_t)(b1+((ogg_int64_t)1<<31)>>32);
-  _f->c[1]=(ogg_int32_t)(b2+((ogg_int64_t)1<<31)>>32);
-  _f->g=(ogg_int32_t)(a+128>>8);
+  _f->c[0]=(ogg_int32_t)((b1+((ogg_int64_t)1<<31))>>32);
+  _f->c[1]=(ogg_int32_t)((b2+((ogg_int64_t)1<<31))>>32);
+  _f->g=(ogg_int32_t)((a+128)>>8);
 }
 
 /*Initialize a 2nd order low-pass Bessel filter with the corresponding delay
@@ -128,7 +128,7 @@ static ogg_int64_t oc_iir_filter_update(oc_iir_filter *_f,ogg_int32_t _x){
   x1=_f->x[1];
   y0=_f->y[0];
   y1=_f->y[1];
-  ya=(_x+x0*2+x1)*g+y0*c0+y1*c1+(1<<23)>>24;
+  ya=((_x+x0*2+x1)*g+y0*c0+y1*c1+(1<<23))>>24;
   _f->x[1]=(ogg_int32_t)x0;
   _f->x[0]=_x;
   _f->y[1]=(ogg_int32_t)y0;
@@ -148,13 +148,13 @@ static int oc_enc_find_qi_for_target(oc_enc_ctx *_enc,int _qti,int _qi_old,
   int         qi;
   best_qi=_qi_min;
   best_qdiff=_enc->log_qavg[_qti][best_qi]-_log_qtarget;
-  best_qdiff=best_qdiff+OC_SIGNMASK(best_qdiff)^OC_SIGNMASK(best_qdiff);
+  best_qdiff=(best_qdiff+OC_SIGNMASK(best_qdiff))^OC_SIGNMASK(best_qdiff);
   for(qi=_qi_min+1;qi<64;qi++){
     ogg_int64_t qdiff;
     qdiff=_enc->log_qavg[_qti][qi]-_log_qtarget;
-    qdiff=qdiff+OC_SIGNMASK(qdiff)^OC_SIGNMASK(qdiff);
+    qdiff=(qdiff+OC_SIGNMASK(qdiff))^OC_SIGNMASK(qdiff);
     if(qdiff<best_qdiff||
-     qdiff==best_qdiff&&abs(qi-_qi_old)<abs(best_qi-_qi_old)){
+     (qdiff==best_qdiff&&abs(qi-_qi_old)<abs(best_qi-_qi_old))){
       best_qi=qi;
       best_qdiff=qdiff;
     }
@@ -237,7 +237,7 @@ static ogg_int64_t oc_bexp_q24(ogg_int32_t _log_scale){
   Return: same number in Q24 */
 static ogg_int32_t oc_q57_to_q24(ogg_int64_t _in){
   ogg_int64_t ret;
-  ret=_in+((ogg_int64_t)1<<32)>>33;
+  ret=(_in+((ogg_int64_t)1<<32))>>33;
   /*0x80000000 is automatically converted to unsigned on 32-bit systems.
     -0x7FFFFFFF-1 is needed to avoid "promoting" the whole expression to
     unsigned.*/
@@ -280,7 +280,7 @@ static void oc_enc_rc_reset(oc_enc_ctx *_enc){
     We can require fully half the bits in an interval for a keyframe, so this
      initial level gives us maximum flexibility for over/under-shooting in
      subsequent frames.*/
-  _enc->rc.target=(_enc->rc.max+1>>1)+(_enc->rc.bits_per_frame+2>>2)*
+  _enc->rc.target=((_enc->rc.max+1)>>1)+((_enc->rc.bits_per_frame+2)>>2)*
    oc_mini_u32(_enc->keyframe_frequency_force,_enc->rc.buf_delay);
   _enc->rc.fullness=_enc->rc.target;
   /*Pick exponents and initial scales for quantizer selection.*/
@@ -380,7 +380,7 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
     else if(_enc->rc.bits_per_frame<32)_enc->rc.bits_per_frame=32;
     _enc->rc.buf_delay=OC_MAXI(_enc->rc.buf_delay,12);
     _enc->rc.max=_enc->rc.bits_per_frame*_enc->rc.buf_delay;
-    _enc->rc.target=(_enc->rc.max+1>>1)+(_enc->rc.bits_per_frame+2>>2)*
+    _enc->rc.target=((_enc->rc.max+1)>>1)+((_enc->rc.bits_per_frame+2)>>2)*
      oc_mini_u32(_enc->keyframe_frequency_force,_enc->rc.buf_delay);
     /*Update the INTER-frame scale filter delay.
       We jump to it immediately if we've already seen enough frames; otherwise
@@ -472,8 +472,8 @@ void oc_enc_rc_resize(oc_enc_ctx *_enc){
 static int oc_rc_scale_drop(oc_rc_state *_rc,int _nframes){
   if(_rc->prev_drop_count>0||_rc->log_drop_scale>OC_Q57(0)){
     ogg_int64_t dup_scale;
-    dup_scale=oc_bexp64((_rc->log_drop_scale
-     +oc_blog64(_rc->prev_drop_count+1)>>1)+OC_Q57(8));
+    dup_scale=oc_bexp64(((_rc->log_drop_scale
+     +oc_blog64(_rc->prev_drop_count+1))>>1)+OC_Q57(8));
     if(dup_scale<_nframes<<8){
       int dup_scalei;
       dup_scalei=(int)dup_scale;
@@ -665,7 +665,7 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
       ogg_int64_t rdiff;
       ogg_int64_t log_rpow;
       ogg_int64_t rscale;
-      curr=rlo+rhi>>1;
+      curr=(rlo+rhi)>>1;
       log_rpow=oc_blog64(curr)-log_scale0;
       log_rpow=(log_rpow+(_enc->rc.exp[_qti]>>1))/_enc->rc.exp[_qti];
       if(_qti)log_rpow+=LOG_KEY_RATIO>>6;
@@ -693,15 +693,15 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
     /*Allow 3% of the buffer for prediction error.
       This should be plenty, and we don't mind if we go a bit over; we only
        want to keep these bits from being completely wasted.*/
-    margin=_enc->rc.max+31>>5;
+    margin=(_enc->rc.max+31)>>5;
     /*We want to use at least this many bits next frame.*/
     soft_limit=_enc->rc.fullness+_enc->rc.bits_per_frame-(_enc->rc.max-margin);
     log_soft_limit=oc_blog64(soft_limit);
     /*If we're predicting we won't use that many...*/
-    log_qexp=(log_qtarget-OC_Q57(2)>>6)*exp0;
+    log_qexp=((log_qtarget-OC_Q57(2))>>6)*exp0;
     if(log_scale0-log_qexp<log_soft_limit){
       /*Scale the adjustment based on how far into the margin we are.*/
-      log_qexp+=(log_scale0-log_soft_limit-log_qexp>>32)*
+      log_qexp+=((log_scale0-log_soft_limit-log_qexp)>>32)*
        ((OC_MINI(margin,soft_limit)<<32)/margin);
       log_qtarget=((log_qexp+(exp0>>1))/exp0<<6)+OC_Q57(2);
     }
@@ -734,7 +734,7 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
       This may not be enough for keyframes or sudden changes in complexity.*/
     log_hard_limit=oc_blog64(_enc->rc.fullness+(_enc->rc.bits_per_frame>>1));
     /*If we're predicting we'll use more than this...*/
-    log_qexp=(log_qtarget-OC_Q57(2)>>6)*exp0;
+    log_qexp=((log_qtarget-OC_Q57(2))>>6)*exp0;
     if(log_scale0-log_qexp>log_hard_limit){
       /*Force the target to hit our limit exactly.*/
       log_qexp=log_scale0-log_hard_limit;
@@ -744,7 +744,7 @@ int oc_enc_select_qi(oc_enc_ctx *_enc,int _qti,int _clamp){
     }
   }
   /*Compute a final estimate of the number of bits we plan to use.*/
-  log_qexp=(log_qtarget-OC_Q57(2)>>6)*_enc->rc.exp[_qti];
+  log_qexp=((log_qtarget-OC_Q57(2))>>6)*_enc->rc.exp[_qti];
   _enc->rc.rate_bias+=oc_bexp64(log_cur_scale+_enc->rc.log_npixels-log_qexp);
   qi=oc_enc_find_qi_for_target(_enc,_qti,old_qi,
    _enc->state.info.quality,log_qtarget);
@@ -761,7 +761,7 @@ int oc_enc_update_rc_state(oc_enc_ctx *_enc,
   dropped=0;
   /* Drop frames also disabled for now in the case of infinite-buffer
      two-pass mode */
-  if(!_enc->rc.drop_frames||_enc->rc.twopass&&_enc->rc.frame_metrics==NULL){
+  if(!_enc->rc.drop_frames||(_enc->rc.twopass&&_enc->rc.frame_metrics==NULL)){
     _droppable=0;
   }
   buf_delta=_enc->rc.bits_per_frame*(1+_enc->dup_count);

@@ -162,7 +162,7 @@ static const unsigned char OC_INTERNAL_DCT_TOKEN_EXTRA_BITS[15]={
   This assumes OC_DCT_CW_RLEN_SHIFT is zero, but could easily be reworked if
    you want to make one of the other shifts zero.*/
 #define OC_DCT_TOKEN_EB_POS(_token) \
- ((OC_DCT_CW_EOB_SHIFT-OC_DCT_CW_MAG_SHIFT&-((_token)<2)) \
+ (((OC_DCT_CW_EOB_SHIFT-OC_DCT_CW_MAG_SHIFT)&-((_token)<2)) \
  +(OC_DCT_CW_MAG_SHIFT&-((_token)<12)))
 
 /*The code words for each internal token.
@@ -311,16 +311,16 @@ static int oc_sb_run_unpack(oc_pack_buf *_opb){
      -(1<<8|1),-(1<<8|1),-(1<<8|1),-(1<<8|1),
      -(1<<8|1),-(1<<8|1),-(1<<8|1),-(1<<8|1),
      -(3<<8|2),-(3<<8|2),-(3<<8|3),-(3<<8|3),
-     -(4<<8|4),-(4<<8|5),-(4<<8|2<<4|6-6),17,
+     -(4<<8|4),-(4<<8|5),-(4<<8|2<<4|(6-6)),17,
       2,
-       -(2<<8|2<<4|10-6),-(2<<8|2<<4|14-6),-(2<<8|4<<4|18-6),-(2<<8|12<<4|34-6)
+       -(2<<8|2<<4|(10-6)),-(2<<8|2<<4|(14-6)),-(2<<8|4<<4|(18-6)),-(2<<8|12<<4|(34-6))
   };
   int ret;
   ret=oc_huff_token_decode(_opb,OC_SB_RUN_TREE);
   if(ret>=0x10){
     int offs;
     offs=ret&0x1F;
-    ret=6+offs+(int)oc_pack_read(_opb,ret-offs>>4);
+    ret=6+offs+(int)oc_pack_read(_opb,(ret-offs)>>4);
   }
   return ret;
 }
@@ -400,10 +400,10 @@ static int oc_dec_init(oc_dec_ctx *_dec,const th_info *_info,
     int qsum;
     qsum=0;
     for(qti=0;qti<2;qti++)for(pli=0;pli<3;pli++){
-      qsum+=_dec->state.dequant_tables[qi][pli][qti][12]+
+      qsum+=(_dec->state.dequant_tables[qi][pli][qti][12]+
        _dec->state.dequant_tables[qi][pli][qti][17]+
        _dec->state.dequant_tables[qi][pli][qti][18]+
-       _dec->state.dequant_tables[qi][pli][qti][24]<<(pli==0);
+       _dec->state.dequant_tables[qi][pli][qti][24])<<(pli==0);
     }
     _dec->pp_sharp_mod[qi]=-(qsum>>11);
   }
@@ -742,54 +742,54 @@ static void oc_dec_mb_modes_unpack(oc_dec_ctx *_dec){
 
 static const ogg_int16_t OC_VLC_MV_COMP_TREE[101]={
   5,
-   -(3<<8|32+0),-(3<<8|32+0),-(3<<8|32+0),-(3<<8|32+0),
-   -(3<<8|32+1),-(3<<8|32+1),-(3<<8|32+1),-(3<<8|32+1),
-   -(3<<8|32-1),-(3<<8|32-1),-(3<<8|32-1),-(3<<8|32-1),
-   -(4<<8|32+2),-(4<<8|32+2),-(4<<8|32-2),-(4<<8|32-2),
-   -(4<<8|32+3),-(4<<8|32+3),-(4<<8|32-3),-(4<<8|32-3),
+   -(3<<8|(32+0)),-(3<<8|(32+0)),-(3<<8|(32+0)),-(3<<8|(32+0)),
+   -(3<<8|(32+1)),-(3<<8|(32+1)),-(3<<8|(32+1)),-(3<<8|(32+1)),
+   -(3<<8|(32-1)),-(3<<8|(32-1)),-(3<<8|(32-1)),-(3<<8|(32-1)),
+   -(4<<8|(32+2)),-(4<<8|(32+2)),-(4<<8|(32-2)),-(4<<8|(32-2)),
+   -(4<<8|(32+3)),-(4<<8|(32+3)),-(4<<8|(32-3)),-(4<<8|(32-3)),
    33,          36,          39,          42,
    45,          50,          55,          60,
    65,          74,          83,          92,
-    1,-(1<<8|32+4),-(1<<8|32-4),
-    1,-(1<<8|32+5),-(1<<8|32-5),
-    1,-(1<<8|32+6),-(1<<8|32-6),
-    1,-(1<<8|32+7),-(1<<8|32-7),
-    2,-(2<<8|32+8),-(2<<8|32-8),-(2<<8|32+9),-(2<<8|32-9),
-    2,-(2<<8|32+10),-(2<<8|32-10),-(2<<8|32+11),-(2<<8|32-11),
-    2,-(2<<8|32+12),-(2<<8|32-12),-(2<<8|32+13),-(2<<8|32-13),
-    2,-(2<<8|32+14),-(2<<8|32-14),-(2<<8|32+15),-(2<<8|32-15),
+    1,-(1<<8|(32+4)),-(1<<8|(32-4)),
+    1,-(1<<8|(32+5)),-(1<<8|(32-5)),
+    1,-(1<<8|(32+6)),-(1<<8|(32-6)),
+    1,-(1<<8|(32+7)),-(1<<8|(32-7)),
+    2,-(2<<8|(32+8)),-(2<<8|(32-8)),-(2<<8|(32+9)),-(2<<8|(32-9)),
+    2,-(2<<8|(32+10)),-(2<<8|(32-10)),-(2<<8|(32+11)),-(2<<8|(32-11)),
+    2,-(2<<8|(32+12)),-(2<<8|(32-12)),-(2<<8|(32+13)),-(2<<8|(32-13)),
+    2,-(2<<8|(32+14)),-(2<<8|(32-14)),-(2<<8|(32+15)),-(2<<8|(32-15)),
     3,
-     -(3<<8|32+16),-(3<<8|32-16),-(3<<8|32+17),-(3<<8|32-17),
-     -(3<<8|32+18),-(3<<8|32-18),-(3<<8|32+19),-(3<<8|32-19),
+     -(3<<8|(32+16)),-(3<<8|(32-16)),-(3<<8|(32+17)),-(3<<8|(32-17)),
+     -(3<<8|(32+18)),-(3<<8|(32-18)),-(3<<8|(32+19)),-(3<<8|(32-19)),
     3,
-     -(3<<8|32+20),-(3<<8|32-20),-(3<<8|32+21),-(3<<8|32-21),
-     -(3<<8|32+22),-(3<<8|32-22),-(3<<8|32+23),-(3<<8|32-23),
+     -(3<<8|(32+20)),-(3<<8|(32-20)),-(3<<8|(32+21)),-(3<<8|(32-21)),
+     -(3<<8|(32+22)),-(3<<8|(32-22)),-(3<<8|(32+23)),-(3<<8|(32-23)),
     3,
-     -(3<<8|32+24),-(3<<8|32-24),-(3<<8|32+25),-(3<<8|32-25),
-     -(3<<8|32+26),-(3<<8|32-26),-(3<<8|32+27),-(3<<8|32-27),
+     -(3<<8|(32+24)),-(3<<8|(32-24)),-(3<<8|(32+25)),-(3<<8|(32-25)),
+     -(3<<8|(32+26)),-(3<<8|(32-26)),-(3<<8|(32+27)),-(3<<8|(32-27)),
     3,
-     -(3<<8|32+28),-(3<<8|32-28),-(3<<8|32+29),-(3<<8|32-29),
-     -(3<<8|32+30),-(3<<8|32-30),-(3<<8|32+31),-(3<<8|32-31)
+     -(3<<8|(32+28)),-(3<<8|(32-28)),-(3<<8|(32+29)),-(3<<8|(32-29)),
+     -(3<<8|(32+30)),-(3<<8|(32-30)),-(3<<8|(32+31)),-(3<<8|(32-31))
 };
 
 static const ogg_int16_t OC_CLC_MV_COMP_TREE[65]={
   6,
-   -(6<<8|32 +0),-(6<<8|32 -0),-(6<<8|32 +1),-(6<<8|32 -1),
-   -(6<<8|32 +2),-(6<<8|32 -2),-(6<<8|32 +3),-(6<<8|32 -3),
-   -(6<<8|32 +4),-(6<<8|32 -4),-(6<<8|32 +5),-(6<<8|32 -5),
-   -(6<<8|32 +6),-(6<<8|32 -6),-(6<<8|32 +7),-(6<<8|32 -7),
-   -(6<<8|32 +8),-(6<<8|32 -8),-(6<<8|32 +9),-(6<<8|32 -9),
-   -(6<<8|32+10),-(6<<8|32-10),-(6<<8|32+11),-(6<<8|32-11),
-   -(6<<8|32+12),-(6<<8|32-12),-(6<<8|32+13),-(6<<8|32-13),
-   -(6<<8|32+14),-(6<<8|32-14),-(6<<8|32+15),-(6<<8|32-15),
-   -(6<<8|32+16),-(6<<8|32-16),-(6<<8|32+17),-(6<<8|32-17),
-   -(6<<8|32+18),-(6<<8|32-18),-(6<<8|32+19),-(6<<8|32-19),
-   -(6<<8|32+20),-(6<<8|32-20),-(6<<8|32+21),-(6<<8|32-21),
-   -(6<<8|32+22),-(6<<8|32-22),-(6<<8|32+23),-(6<<8|32-23),
-   -(6<<8|32+24),-(6<<8|32-24),-(6<<8|32+25),-(6<<8|32-25),
-   -(6<<8|32+26),-(6<<8|32-26),-(6<<8|32+27),-(6<<8|32-27),
-   -(6<<8|32+28),-(6<<8|32-28),-(6<<8|32+29),-(6<<8|32-29),
-   -(6<<8|32+30),-(6<<8|32-30),-(6<<8|32+31),-(6<<8|32-31)
+   -(6<<8|(32 +0)),-(6<<8|(32 -0)),-(6<<8|(32 +1)),-(6<<8|(32 -1)),
+   -(6<<8|(32 +2)),-(6<<8|(32 -2)),-(6<<8|(32 +3)),-(6<<8|(32 -3)),
+   -(6<<8|(32 +4)),-(6<<8|(32 -4)),-(6<<8|(32 +5)),-(6<<8|(32 -5)),
+   -(6<<8|(32 +6)),-(6<<8|(32 -6)),-(6<<8|(32 +7)),-(6<<8|(32 -7)),
+   -(6<<8|(32 +8)),-(6<<8|(32 -8)),-(6<<8|(32 +9)),-(6<<8|(32 -9)),
+   -(6<<8|(32+10)),-(6<<8|(32-10)),-(6<<8|(32+11)),-(6<<8|(32-11)),
+   -(6<<8|(32+12)),-(6<<8|(32-12)),-(6<<8|(32+13)),-(6<<8|(32-13)),
+   -(6<<8|(32+14)),-(6<<8|(32-14)),-(6<<8|(32+15)),-(6<<8|(32-15)),
+   -(6<<8|(32+16)),-(6<<8|(32-16)),-(6<<8|(32+17)),-(6<<8|(32-17)),
+   -(6<<8|(32+18)),-(6<<8|(32-18)),-(6<<8|(32+19)),-(6<<8|(32-19)),
+   -(6<<8|(32+20)),-(6<<8|(32-20)),-(6<<8|(32+21)),-(6<<8|(32-21)),
+   -(6<<8|(32+22)),-(6<<8|(32-22)),-(6<<8|(32+23)),-(6<<8|(32-23)),
+   -(6<<8|(32+24)),-(6<<8|(32-24)),-(6<<8|(32+25)),-(6<<8|(32-25)),
+   -(6<<8|(32+26)),-(6<<8|(32-26)),-(6<<8|(32+27)),-(6<<8|(32-27)),
+   -(6<<8|(32+28)),-(6<<8|(32-28)),-(6<<8|(32+29)),-(6<<8|(32-29)),
+   -(6<<8|(32+30)),-(6<<8|(32-30)),-(6<<8|(32+31)),-(6<<8|(32-31))
 };
 
 
@@ -1025,7 +1025,7 @@ static ptrdiff_t oc_dec_dc_coeff_unpack(oc_dec_ctx *_dec,int _huff_idxs[2],
       int eb;
       int skip;
       token=oc_huff_token_decode(&_dec->opb,
-       _dec->huff_tables[_huff_idxs[pli+1>>1]]);
+       _dec->huff_tables[_huff_idxs[(pli+1)>>1]]);
       dct_tokens[ti++]=(unsigned char)token;
       if(OC_DCT_TOKEN_NEEDS_MORE(token)){
         eb=(int)oc_pack_read(&_dec->opb,
@@ -1103,7 +1103,7 @@ static ptrdiff_t oc_dec_ac_coeff_unpack(oc_dec_ctx *_dec,int _zzi,
       ntoks+=_eobs;
       eob_count+=_eobs;
       token=oc_huff_token_decode(&_dec->opb,
-       _dec->huff_tables[_huff_idxs[pli+1>>1]]);
+       _dec->huff_tables[_huff_idxs[(pli+1)>>1]]);
       dct_tokens[ti++]=(unsigned char)token;
       if(OC_DCT_TOKEN_NEEDS_MORE(token)){
         eb=(int)oc_pack_read(&_dec->opb,
@@ -1636,18 +1636,18 @@ static void oc_filter_hedge(unsigned char *_dst,int _dst_ystride,
     *_variance0+=OC_MINI(255,sum0);
     *_variance1+=OC_MINI(255,sum1);
     if(sum0<_flimit&&sum1<_flimit&&r[5]-r[4]<_qstep&&r[4]-r[5]<_qstep){
-      *cdst=(unsigned char)(r[0]*3+r[1]*2+r[2]+r[3]+r[4]+4>>3);
+      *cdst=(unsigned char)((r[0]*3+r[1]*2+r[2]+r[3]+r[4]+4)>>3);
       cdst+=_dst_ystride;
-      *cdst=(unsigned char)(r[0]*2+r[1]+r[2]*2+r[3]+r[4]+r[5]+4>>3);
+      *cdst=(unsigned char)((r[0]*2+r[1]+r[2]*2+r[3]+r[4]+r[5]+4)>>3);
       cdst+=_dst_ystride;
       for(by=0;by<4;by++){
-        *cdst=(unsigned char)(r[by]+r[by+1]+r[by+2]+r[by+3]*2+
-         r[by+4]+r[by+5]+r[by+6]+4>>3);
+        *cdst=(unsigned char)((r[by]+r[by+1]+r[by+2]+r[by+3]*2+
+         r[by+4]+r[by+5]+r[by+6]+4)>>3);
         cdst+=_dst_ystride;
       }
-      *cdst=(unsigned char)(r[4]+r[5]+r[6]+r[7]*2+r[8]+r[9]*2+4>>3);
+      *cdst=(unsigned char)((r[4]+r[5]+r[6]+r[7]*2+r[8]+r[9]*2+4)>>3);
       cdst+=_dst_ystride;
-      *cdst=(unsigned char)(r[5]+r[6]+r[7]+r[8]*2+r[9]*3+4>>3);
+      *cdst=(unsigned char)((r[5]+r[6]+r[7]+r[8]*2+r[9]*3+4)>>3);
     }
     else{
       for(by=1;by<=8;by++){
@@ -1684,14 +1684,14 @@ static void oc_filter_vedge(unsigned char *_dst,int _dst_ystride,
     _variances[0]+=OC_MINI(255,sum0);
     _variances[1]+=OC_MINI(255,sum1);
     if(sum0<_flimit&&sum1<_flimit&&r[5]-r[4]<_qstep&&r[4]-r[5]<_qstep){
-      *rdst++=(unsigned char)(r[0]*3+r[1]*2+r[2]+r[3]+r[4]+4>>3);
-      *rdst++=(unsigned char)(r[0]*2+r[1]+r[2]*2+r[3]+r[4]+r[5]+4>>3);
+      *rdst++=(unsigned char)((r[0]*3+r[1]*2+r[2]+r[3]+r[4]+4)>>3);
+      *rdst++=(unsigned char)((r[0]*2+r[1]+r[2]*2+r[3]+r[4]+r[5]+4)>>3);
       for(bx=0;bx<4;bx++){
-        *rdst++=(unsigned char)(r[bx]+r[bx+1]+r[bx+2]+r[bx+3]*2+
-         r[bx+4]+r[bx+5]+r[bx+6]+4>>3);
+        *rdst++=(unsigned char)((r[bx]+r[bx+1]+r[bx+2]+r[bx+3]*2+
+         r[bx+4]+r[bx+5]+r[bx+6]+4)>>3);
       }
-      *rdst++=(unsigned char)(r[4]+r[5]+r[6]+r[7]*2+r[8]+r[9]*2+4>>3);
-      *rdst=(unsigned char)(r[5]+r[6]+r[7]+r[8]*2+r[9]*3+4>>3);
+      *rdst++=(unsigned char)((r[4]+r[5]+r[6]+r[7]*2+r[8]+r[9]*2+4)>>3);
+      *rdst=(unsigned char)((r[5]+r[6]+r[7]+r[8]*2+r[9]*3+4)>>3);
     }
     cdst+=_dst_ystride;
   }
@@ -1742,7 +1742,7 @@ static void oc_dec_deblock_frag_rows(oc_dec_ctx *_dec,
     src+=src_ystride;
   }
   /*We also want to skip the last row in the frame for this loop.*/
-  y_end=_fragy_end-!notdone<<3;
+  y_end=(_fragy_end-!notdone)<<3;
   for(;y<y_end;y+=8){
     qstep=_dec->pp_dc_scale[*dc_qi];
     flimit=(qstep*3)>>2;
@@ -1807,7 +1807,7 @@ static void oc_dering_block(unsigned char *_idata,int _ystride,int _b,
       vmod[(by<<3)+bx]=mod<-64?_sharp_mod:OC_CLAMPI(0,mod,mod_hi);
     }
     psrc=src;
-    src+=_ystride&-(!(_b&8)|by<7);
+    src+=_ystride&-(!(_b&8)|(by<7));
   }
   nsrc=dst;
   psrc=dst-!(_b&1);
@@ -1821,7 +1821,7 @@ static void oc_dering_block(unsigned char *_idata,int _ystride,int _b,
       src+=_ystride;
     }
     psrc=nsrc;
-    nsrc+=!(_b&2)|bx<7;
+    nsrc+=!(_b&2)|(bx<7);
   }
   src=dst;
   psrc=src-(_ystride&-!(_b&4));
@@ -1838,13 +1838,13 @@ static void oc_dering_block(unsigned char *_idata,int _ystride,int _b,
     w=vmod[by<<3];
     a-=w;
     b+=w*psrc[0];
-    w=vmod[by+1<<3];
+    w=vmod[(by+1)<<3];
     a-=w;
     b+=w*nsrc[0];
     w=hmod[(1<<3)+by];
     a-=w;
     b+=w*src[1];
-    dst[0]=OC_CLAMP255(a*src[0]+b>>7);
+    dst[0]=OC_CLAMP255((a*src[0]+b)>>7);
     for(bx=1;bx<7;bx++){
       a=128;
       b=64;
@@ -1854,13 +1854,13 @@ static void oc_dering_block(unsigned char *_idata,int _ystride,int _b,
       w=vmod[(by<<3)+bx];
       a-=w;
       b+=w*psrc[bx];
-      w=vmod[(by+1<<3)+bx];
+      w=vmod[((by+1)<<3)+bx];
       a-=w;
       b+=w*nsrc[bx];
-      w=hmod[(bx+1<<3)+by];
+      w=hmod[((bx+1)<<3)+by];
       a-=w;
       b+=w*src[bx+1];
-      dst[bx]=OC_CLAMP255(a*src[bx]+b>>7);
+      dst[bx]=OC_CLAMP255((a*src[bx]+b)>>7);
     }
     a=128;
     b=64;
@@ -1870,17 +1870,17 @@ static void oc_dering_block(unsigned char *_idata,int _ystride,int _b,
     w=vmod[(by<<3)+7];
     a-=w;
     b+=w*psrc[7];
-    w=vmod[(by+1<<3)+7];
+    w=vmod[((by+1)<<3)+7];
     a-=w;
     b+=w*nsrc[7];
     w=hmod[(8<<3)+by];
     a-=w;
     b+=w*src[7+!(_b&2)];
-    dst[7]=OC_CLAMP255(a*src[7]+b>>7);
+    dst[7]=OC_CLAMP255((a*src[7]+b)>>7);
     dst+=_ystride;
     psrc=src;
     src=nsrc;
-    nsrc+=_ystride&-(!(_b&8)|by<6);
+    nsrc+=_ystride&-(!(_b&8)|(by<6));
   }
 }
 
@@ -1931,10 +1931,10 @@ static void oc_dec_dering_frag_rows(oc_dec_ctx *_dec,th_img_plane *_img,
       if(strong&&var>sthresh){
         oc_dering_block(idata+x,ystride,b,
          _dec->pp_dc_scale[qi],_dec->pp_sharp_mod[qi],1);
-        if(_pli||!(b&1)&&*(variance-1)>OC_DERING_THRESH4||
-         !(b&2)&&variance[1]>OC_DERING_THRESH4||
-         !(b&4)&&*(variance-nhfrags)>OC_DERING_THRESH4||
-         !(b&8)&&variance[nhfrags]>OC_DERING_THRESH4){
+        if(_pli||(!(b&1)&&*(variance-1)>OC_DERING_THRESH4)||
+         (!(b&2)&&variance[1]>OC_DERING_THRESH4)||
+         (!(b&4)&&*(variance-nhfrags)>OC_DERING_THRESH4)||
+         (!(b&8)&&variance[nhfrags]>OC_DERING_THRESH4)){
           oc_dering_block(idata+x,ystride,b,
            _dec->pp_dc_scale[qi],_dec->pp_sharp_mod[qi],1);
           oc_dering_block(idata+x,ystride,b,
@@ -2005,7 +2005,7 @@ int th_decode_ctl(th_dec_ctx *_dec,int _req,void *_buf,
     _dec->state.keyframe_num=(granpos>>_dec->state.info.keyframe_granule_shift)
      -_dec->state.granpos_bias;
     _dec->state.curframe_num=_dec->state.keyframe_num
-     +(granpos&(1<<_dec->state.info.keyframe_granule_shift)-1);
+     +(granpos&((1<<_dec->state.info.keyframe_granule_shift)-1));
     return 0;
   }break;
   case TH_DECCTL_SET_STRIPE_CB:{
@@ -2204,7 +2204,7 @@ static void oc_render_telemetry(th_dec_ctx *_dec,th_ycbcr_buffer _ycbcr,
       float x;
       float y;
       int   bi;
-      y=h-(row2+((col2+1>>1)&1))*16-16;
+      y=h-(row2+(((col2+1)>>1)&1))*16-16;
       x=(col2>>1)*16;
       cairo_set_line_width(c,1.);
       /*Keyframe (all intra) red box.*/
@@ -2763,7 +2763,7 @@ int th_decode_packetin(th_dec_ctx *_dec,const ogg_packet *_op,
   /*If this was an inter frame with no coded blocks...*/
   if(_dec->state.ntotal_coded_fragis<=0){
     /*Just update the granule position and return.*/
-    _dec->state.granpos=(_dec->state.keyframe_num+_dec->state.granpos_bias<<
+    _dec->state.granpos=((_dec->state.keyframe_num+_dec->state.granpos_bias)<<
      _dec->state.info.keyframe_granule_shift)
      +(_dec->state.curframe_num-_dec->state.keyframe_num);
     _dec->state.curframe_num++;
@@ -2824,7 +2824,7 @@ int th_decode_packetin(th_dec_ctx *_dec,const ogg_packet *_op,
     /*Update granule position.
       This must be done before the striped decode callbacks so that the
        application knows what to do with the frame data.*/
-    _dec->state.granpos=(_dec->state.keyframe_num+_dec->state.granpos_bias<<
+    _dec->state.granpos=((_dec->state.keyframe_num+_dec->state.granpos_bias)<<
      _dec->state.info.keyframe_granule_shift)
      +(_dec->state.curframe_num-_dec->state.keyframe_num);
     _dec->state.curframe_num++;
@@ -2888,8 +2888,8 @@ int th_decode_packetin(th_dec_ctx *_dec,const ogg_packet *_op,
            from a fragment in this row.
           But there's no reason to delay a full fragment between the two.*/
         oc_state_borders_fill_rows(&_dec->state,refi,pli,
-         (_dec->pipe.fragy0[pli]-sdelay<<3)-(sdelay<<1),
-         (_dec->pipe.fragy_end[pli]-edelay<<3)-(edelay<<1));
+         ((_dec->pipe.fragy0[pli]-sdelay)<<3)-(sdelay<<1),
+         ((_dec->pipe.fragy_end[pli]-edelay)<<3)-(edelay<<1));
         /*Out-of-loop post-processing.*/
         pp_offset=3*(pli!=0);
         if(_dec->pipe.pp_level>=OC_PP_LEVEL_DEBLOCKY+pp_offset){
@@ -2919,9 +2919,9 @@ int th_decode_packetin(th_dec_ctx *_dec,const ogg_packet *_op,
            than chroma, so we don't know up front which one is the limiting
            factor.*/
         avail_fragy0=OC_MINI(avail_fragy0,
-         _dec->pipe.fragy0[pli]-sdelay<<frag_shift);
+         (_dec->pipe.fragy0[pli]-sdelay)<<frag_shift);
         avail_fragy_end=OC_MINI(avail_fragy_end,
-         _dec->pipe.fragy_end[pli]-edelay<<frag_shift);
+         (_dec->pipe.fragy_end[pli]-edelay)<<frag_shift);
       }
 #ifdef HAVE_CAIRO
       if(_dec->stripe_cb.stripe_decoded!=NULL&&!telemetry){

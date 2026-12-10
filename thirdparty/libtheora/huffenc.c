@@ -863,7 +863,7 @@ int oc_huff_codes_pack(oggpack_buffer *_opb,
     /*It's improbable that a code with more than 32 bits could pass the
        validation below, but abort early in any case.*/
     if(maxlen>32)return TH_EINVAL;
-    mask=(1<<(maxlen>>1)<<(maxlen+1>>1))-1;
+    mask=(1<<(maxlen>>1)<<((maxlen+1)>>1))-1;
     /*Copy over the codes into our temporary workspace.
       The bit patterns are aligned, and the original entry each code is from
        is stored as well.*/
@@ -946,9 +946,9 @@ int oc_huff_codes_unpack(oc_pack_buf *_opb,
         /*The current encoder does not support codebooks that do not contain
            all of the tokens.*/
         if(_codes[i][bits].nbits>0)return TH_EINVAL;
-        _codes[i][bits].pattern=code>>32-len;
+        _codes[i][bits].pattern=code>>(32-len);
         _codes[i][bits].nbits=len;
-        code_bit=0x80000000U>>len-1;
+        code_bit=0x80000000U>>(len-1);
         while(len>0&&(code&code_bit)){
           code^=code_bit;
           code_bit<<=1;

@@ -186,7 +186,7 @@ void oc_iquant_init(oc_iquant *_this,ogg_uint16_t _d){
   int          l;
   _d<<=1;
   l=OC_ILOGNZ_32(_d)-1;
-  t=1+((ogg_uint32_t)1<<16+l)/_d;
+  t=1+((ogg_uint32_t)1<<(16+l))/_d;
   _this->m=(ogg_int16_t)(t-0x10000);
   /*l is a shift of 0...15.*/
   _this->l=(ogg_int16_t)(l);
@@ -237,10 +237,10 @@ int oc_enc_quantize_c(ogg_int16_t _qdct[64],const ogg_int16_t _dct[64],
       /*The bias added here rounds ties away from zero, since token
          optimization can only decrease the magnitude of the quantized
          value.*/
-      val+=d+s^s;
+      val+=(d+s)^s;
       /*Note the arithmetic right shift is not guaranteed by ANSI C.
         Hopefully no one still uses ones-complement architectures.*/
-      val=((enquant[zzi].m*(ogg_int32_t)val>>16)+val>>enquant[zzi].l)-s;
+      val=(((enquant[zzi].m*(ogg_int32_t)val>>16)+val)>>enquant[zzi].l)-s;
       _qdct[zzi]=(ogg_int16_t)val;
       nonzero=zzi;
     }
@@ -351,20 +351,20 @@ void oc_enquant_qavg_init(ogg_int64_t _log_qavg[2][64],
       q2+=OC_PCD[_pixel_fmt][pli]*(ogg_int64_t)qp[pli];
       /*plq=1.0/sqrt(qp)*/
       _log_plq[qi][pli][qti]=
-       (ogg_int16_t)(OC_Q10(32)-oc_blog32_q10(qp[pli])>>1);
+       (ogg_int16_t)((OC_Q10(32)-oc_blog32_q10(qp[pli]))>>1);
     }
     d=OC_PCD[_pixel_fmt][1]+OC_PCD[_pixel_fmt][2];
     cqp=(ogg_uint32_t)((OC_PCD[_pixel_fmt][1]*(ogg_int64_t)qp[1]+
      OC_PCD[_pixel_fmt][2]*(ogg_int64_t)qp[2]+(d>>1))/d);
     /*chroma_rd_scale=clamp(0.25,cqp/qp[0],4)*/
-    d=OC_MAXI(qp[0]+(1<<OC_RD_SCALE_BITS-1)>>OC_RD_SCALE_BITS,1);
-    d=OC_CLAMPI(1<<OC_RD_SCALE_BITS-2,(cqp+(d>>1))/d,4<<OC_RD_SCALE_BITS);
+    d=OC_MAXI((qp[0]+(1<<(OC_RD_SCALE_BITS-1)))>>OC_RD_SCALE_BITS,1);
+    d=OC_CLAMPI(1<<(OC_RD_SCALE_BITS-2),(cqp+(d>>1))/d,4<<OC_RD_SCALE_BITS);
     _chroma_rd_scale[qti][qi][0]=(ogg_int16_t)d;
     /*chroma_rd_iscale=clamp(0.25,qp[0]/cqp,4)*/
     d=OC_MAXI(OC_RD_ISCALE(cqp,1),1);
-    d=OC_CLAMPI(1<<OC_RD_ISCALE_BITS-2,(qp[0]+(d>>1))/d,4<<OC_RD_ISCALE_BITS);
+    d=OC_CLAMPI(1<<(OC_RD_ISCALE_BITS-2),(qp[0]+(d>>1))/d,4<<OC_RD_ISCALE_BITS);
     _chroma_rd_scale[qti][qi][1]=(ogg_int16_t)d;
     /*qavg=1.0/sqrt(q2).*/
-    _log_qavg[qti][qi]=OC_Q57(48)-oc_blog64(q2)>>1;
+    _log_qavg[qti][qi]=(OC_Q57(48)-oc_blog64(q2))>>1;
   }
 }

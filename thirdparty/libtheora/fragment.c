@@ -72,7 +72,7 @@ void oc_frag_recon_inter2_c(unsigned char *_dst,const unsigned char *_src1,
   int i;
   for(i=0;i<8;i++){
     int j;
-    for(j=0;j<8;j++)_dst[j]=OC_CLAMP255(_residue[i*8+j]+(_src1[j]+_src2[j]>>1));
+    for(j=0;j<8;j++)_dst[j]=OC_CLAMP255(_residue[i*8+j]+((_src1[j]+_src2[j])>>1));
     _dst+=_ystride;
     _src1+=_ystride;
     _src2+=_ystride;

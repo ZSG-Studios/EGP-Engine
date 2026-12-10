@@ -38,7 +38,7 @@ void oc_state_frag_recon_mmx(const oc_theora_state *_state,ptrdiff_t _fragi,
     int          i;
     /*We round this dequant product (and not any of the others) because there's
        no iDCT rounding.*/
-    p=(ogg_int16_t)(_dct_coeffs[0]*(ogg_int32_t)_dc_quant+15>>5);
+    p=(ogg_int16_t)((_dct_coeffs[0]*(ogg_int32_t)_dc_quant+15)>>5);
     /*Fill _dct_coeffs with p.*/
     __asm__ __volatile__(
       /*mm0=0000 0000 0000 AAAA*/

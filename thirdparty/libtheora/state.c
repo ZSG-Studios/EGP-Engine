@@ -364,11 +364,11 @@ static void oc_state_border_init(oc_theora_state *_state){
     if(pli>0){
       if(!(_state->info.pixel_fmt&1)){
         crop_x0=crop_x0>>1;
-        crop_xf=crop_xf+1>>1;
+        crop_xf=(crop_xf+1)>>1;
       }
       if(!(_state->info.pixel_fmt&2)){
         crop_y0=crop_y0>>1;
-        crop_yf=crop_yf+1>>1;
+        crop_yf=(crop_yf+1)>>1;
       }
     }
     y=0;
@@ -386,8 +386,8 @@ static void oc_state_border_init(oc_theora_state *_state){
           frag->invalid=1;
         }
         /*Otherwise, check to see if it straddles the border.*/
-        else if(x<crop_x0&&crop_x0<x+8||x<crop_xf&&crop_xf<x+8||
-         y<crop_y0&&crop_y0<y+8||y<crop_yf&&crop_yf<y+8){
+        else if((x<crop_x0&&crop_x0<x+8)||(x<crop_xf&&crop_xf<x+8)||
+         (y<crop_y0&&crop_y0<y+8)||(y<crop_yf&&crop_yf<y+8)){
           ogg_int64_t mask;
           int         npixels;
           int         i;
@@ -446,16 +446,16 @@ static int oc_state_frarray_init(oc_theora_state *_state){
   yvfrags=_state->info.frame_height>>3;
   hdec=!(_state->info.pixel_fmt&1);
   vdec=!(_state->info.pixel_fmt&2);
-  chfrags=yhfrags+hdec>>hdec;
-  cvfrags=yvfrags+vdec>>vdec;
+  chfrags=(yhfrags+hdec)>>hdec;
+  cvfrags=(yvfrags+vdec)>>vdec;
   yfrags=yhfrags*(ptrdiff_t)yvfrags;
   cfrags=chfrags*(ptrdiff_t)cvfrags;
   nfrags=yfrags+2*cfrags;
   /*Figure out the number of super blocks in each plane.*/
-  yhsbs=yhfrags+3>>2;
-  yvsbs=yvfrags+3>>2;
-  chsbs=chfrags+3>>2;
-  cvsbs=cvfrags+3>>2;
+  yhsbs=(yhfrags+3)>>2;
+  yvsbs=(yvfrags+3)>>2;
+  chsbs=(chfrags+3)>>2;
+  cvsbs=(cvfrags+3)>>2;
   ysbs=yhsbs*yvsbs;
   csbs=chsbs*cvsbs;
   nsbs=ysbs+2*csbs;
@@ -570,7 +570,7 @@ static int oc_state_ref_bufs_init(oc_theora_state *_state,int _nrefs){
   yhstride=info->frame_width+2*OC_UMV_PADDING;
   yheight=info->frame_height+2*OC_UMV_PADDING;
   /*Require 16-byte aligned rows in the chroma planes.*/
-  chstride=(yhstride>>hdec)+15&~15;
+  chstride=((yhstride>>hdec)+15)&~15;
   cheight=yheight>>vdec;
   yplane_sz=yhstride*(size_t)yheight;
   cplane_sz=chstride*(size_t)cheight;
@@ -969,7 +969,7 @@ void oc_state_frag_recon_c(const oc_theora_state *_state,ptrdiff_t _fragi,
     int         ci;
     /*We round this dequant product (and not any of the others) because there's
        no iDCT rounding.*/
-    p=(ogg_int16_t)(_dct_coeffs[0]*(ogg_int32_t)_dc_quant+15>>5);
+    p=(ogg_int16_t)((_dct_coeffs[0]*(ogg_int32_t)_dc_quant+15)>>5);
     /*LOOP VECTORIZES.*/
     for(ci=0;ci<64;ci++)_dct_coeffs[64+ci]=p;
   }
@@ -1008,7 +1008,7 @@ static void loop_filter_h(unsigned char *_pix,int _ystride,signed char *_bv){
     /*The _bv array is used to compute the function
       f=OC_CLAMPI(OC_MINI(-_2flimit-f,0),f,OC_MAXI(_2flimit-f,0));
       where _2flimit=_state->loop_filter_limits[_state->qis[0]]<<1;*/
-    f=*(_bv+(f+4>>3));
+    f=*(_bv+((f+4)>>3));
     _pix[1]=OC_CLAMP255(_pix[1]+f);
     _pix[2]=OC_CLAMP255(_pix[2]-f);
     _pix+=_ystride;
@@ -1024,7 +1024,7 @@ static void loop_filter_v(unsigned char *_pix,int _ystride,signed char *_bv){
     /*The _bv array is used to compute the function
       f=OC_CLAMPI(OC_MINI(-_2flimit-f,0),f,OC_MAXI(_2flimit-f,0));
       where _2flimit=_state->loop_filter_limits[_state->qis[0]]<<1;*/
-    f=*(_bv+(f+4>>3));
+    f=*(_bv+((f+4)>>3));
     _pix[_ystride+x]=OC_CLAMP255(_pix[_ystride+x]+f);
     _pix[_ystride*2+x]=OC_CLAMP255(_pix[_ystride*2+x]-f);
   }
@@ -1198,12 +1198,12 @@ int oc_state_dump_frame(const oc_theora_state *_state,int _frame,
       image[imgi][imgj++]=(unsigned char)(gval&0xFF);
       image[imgi][imgj++]=(unsigned char)(bval>>8);
       image[imgi][imgj++]=(unsigned char)(bval&0xFF);
-      dc=(y-y_row&1)|(_state->info.pixel_fmt&1);
+      dc=((y-y_row)&1)|(_state->info.pixel_fmt&1);
       y++;
       u+=dc;
       v+=dc;
     }
-    dc=-((height-1-imgi&1)|_state->info.pixel_fmt>>1);
+    dc=-(((height-1-imgi)&1)|_state->info.pixel_fmt>>1);
     y_row+=y_stride;
     u_row+=dc&u_stride;
     v_row+=dc&v_stride;

@@ -76,7 +76,7 @@ unsigned oc_enc_frag_sad2_thresh_c(const unsigned char *_src,
   sad=0;
   for(i=8;i-->0;){
     int j;
-    for(j=0;j<8;j++)sad+=abs(_src[j]-(_ref1[j]+_ref2[j]>>1));
+    for(j=0;j<8;j++)sad+=abs(_src[j]-((_ref1[j]+_ref2[j])>>1));
     if(sad>_thresh)break;
     _src+=_ystride;
     _ref1+=_ystride;
@@ -96,7 +96,7 @@ unsigned oc_enc_frag_intra_sad_c(const unsigned char *_src, int _ystride){
     for(j=0;j<8;j++)dc+=src[j];
     src+=_ystride;
   }
-  dc=dc+32>>6;
+  dc=(dc+32)>>6;
   sad=0;
   for(i=8;i-->0;){
     int j;
@@ -169,20 +169,20 @@ static void oc_diff_hadamard2(ogg_int16_t _buf[64],const unsigned char *_src,
     int t7;
     int r;
     /*Hadamard stage 1:*/
-    r=_ref1[0]+_ref2[0]>>1;
-    t4=_ref1[4]+_ref2[4]>>1;
+    r=(_ref1[0]+_ref2[0])>>1;
+    t4=(_ref1[4]+_ref2[4])>>1;
     t0=_src[0]-r+_src[4]-t4;
     t4=_src[0]-r-_src[4]+t4;
-    r=_ref1[1]+_ref2[1]>>1;
-    t5=_ref1[5]+_ref2[5]>>1;
+    r=(_ref1[1]+_ref2[1])>>1;
+    t5=(_ref1[5]+_ref2[5])>>1;
     t1=_src[1]-r+_src[5]-t5;
     t5=_src[1]-r-_src[5]+t5;
-    r=_ref1[2]+_ref2[2]>>1;
-    t6=_ref1[6]+_ref2[6]>>1;
+    r=(_ref1[2]+_ref2[2])>>1;
+    t6=(_ref1[6]+_ref2[6])>>1;
     t2=_src[2]-r+_src[6]-t6;
     t6=_src[2]-r-_src[6]+t6;
-    r=_ref1[3]+_ref2[3]>>1;
-    t7=_ref1[7]+_ref2[7]>>1;
+    r=(_ref1[3]+_ref2[3])>>1;
+    t7=(_ref1[7]+_ref2[7])>>1;
     t3=_src[3]-r+_src[7]-t7;
     t7=_src[3]-r-_src[7]+t7;
     /*Hadamard stage 2:*/
@@ -370,7 +370,7 @@ void oc_enc_frag_copy2_c(unsigned char *_dst,
   int i;
   int j;
   for(i=8;i-->0;){
-    for(j=0;j<8;j++)_dst[j]=_src1[j]+_src2[j]>>1;
+    for(j=0;j<8;j++)_dst[j]=(_src1[j]+_src2[j])>>1;
     _dst+=_ystride;
     _src1+=_ystride;
     _src2+=_ystride;

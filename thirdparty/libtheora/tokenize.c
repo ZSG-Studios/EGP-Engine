@@ -478,7 +478,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
   int                  ti;
   int                  zzj;
   int                  qc;
-  huffi=_enc->huff_idxs[_enc->state.frame_type][1][_pli+1>>1];
+  huffi=_enc->huff_idxs[_enc->state.frame_type][1][(_pli+1)>>1];
   eob_run=_enc->eob_run[_pli];
   memset(tokens[0],0,sizeof(tokens[0]));
   best_flags=nzflags=0;
@@ -501,7 +501,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
     int          tj;
     qc=_qdct[zzi];
     s=-(qc<0);
-    qc_m=qc+s^s;
+    qc_m=(qc+s)^s;
     c=_dct[zzi];
     /*The hard case: try a zero run.*/
     if(qc_m<=1){
@@ -524,7 +524,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
       }
       else{
         d2=c*(ogg_int32_t)c;
-        c=c+s^s;
+        c=(c+s)^s;
       }
       eob=eob_run[zzi];
       nzeros=zzj-zzi;
@@ -534,7 +534,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
       /*We reserve 1 spot for combo run tokens that start in the 1st AC stack
          to ensure they can be extended to include the DC coefficient if
          necessary; this greatly simplifies stack-rewriting later on.*/
-      dc_reserve=zzi+62>>6;
+      dc_reserve=(zzi+62)>>6;
       best_cost=0xFFFFFFFF;
       for(;;){
         if(nzflags>>zzj&1){
@@ -546,7 +546,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
           tk=next&1;
           zzk=next>>1;
           /*Try a pure zero run to this point.*/
-          token=OC_DCT_SHORT_ZRL_TOKEN+(nzeros+55>>6);
+          token=OC_DCT_SHORT_ZRL_TOKEN+((nzeros+55)>>6);
           bits=oc_token_bits(_enc,huffi,zzi,token);
           d2=sum_d2-d2_accum[zzj];
           cost=d2+_lambda*bits+tokens[zzj][1].cost;
@@ -561,12 +561,12 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
           if(nzeros<17+dc_reserve){
             val=_qdct[zzj];
             val_s=-(val<0);
-            val=val+val_s^val_s;
+            val=(val+val_s)^val_s;
             if(val<=2){
               /*Try a +/- 1 combo token.*/
               token=OC_DCT_RUN_CAT1_TOKEN[nzeros-1];
               eb=OC_DCT_RUN_CAT1_EB[nzeros-1][-val_s];
-              e=_dct[zzj]-(_dequant[zzj]+val_s^val_s);
+              e=_dct[zzj]-((_dequant[zzj]+val_s)^val_s);
               d2=e*(ogg_int32_t)e+sum_d2-d2_accum[zzj];
               bits=oc_token_bits(_enc,huffi,zzi,token);
               cost=d2+_lambda*bits+tokens[zzk][tk].cost;
@@ -576,7 +576,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
                 best_eb=eb;
                 best_cost=cost;
                 best_bits=bits+tokens[zzk][tk].bits;
-                best_qc=1+val_s^val_s;
+                best_qc=(1+val_s)^val_s;
               }
             }
             if(nzeros<3+dc_reserve&&2<=val&&val<=4){
@@ -585,7 +585,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
               token=OC_DCT_RUN_CAT2A+(nzeros>>1);
               bits=oc_token_bits(_enc,huffi,zzi,token);
               val=2+(val>2);
-              sval=val+val_s^val_s;
+              sval=(val+val_s)^val_s;
               e=_dct[zzj]-_dequant[zzj]*sval;
               d2=e*(ogg_int32_t)e+sum_d2-d2_accum[zzj];
               cost=d2+_lambda*bits+tokens[zzk][tk].cost;
@@ -606,7 +606,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
            if we already found a bunch of them not worth coding, it's fairly
            unlikely they would now be worth coding from this position; skipping
            them saves a lot of work.*/
-        zzj=(tokens[zzj][0].next>>1)-(tokens[zzj][0].qc!=0)&63;
+        zzj=((tokens[zzj][0].next>>1)-(tokens[zzj][0].qc!=0))&63;
         if(zzj==0){
           /*We made it all the way to the end of the block; try an EOB token.*/
           if(eob<4095){
@@ -620,7 +620,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
             Even if it's not optimal for this block, it has a good chance of
              getting combined with an EOB token from subsequent blocks, saving
              bits overall.*/
-          if(cost<=best_cost||best_token<=OC_DCT_ZRL_TOKEN&&zzi+best_eb==63){
+          if(cost<=best_cost||(best_token<=OC_DCT_ZRL_TOKEN&&zzi+best_eb==63)){
             best_next=0;
             /*This token is just a marker; in reality we may not emit any
                tokens, but update eob_run[] instead.*/
@@ -648,7 +648,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
         d2=e*(ogg_int32_t)e;
         token=OC_ONE_TOKEN-s;
         bits=oc_token_bits(_enc,huffi,zzi,token);
-        zzj=zzi+1&63;
+        zzj=(zzi+1)&63;
         tj=best_flags>>zzj&1;
         next=(zzj<<1)+tj;
         tokens[zzi][1].next=(unsigned char)next;
@@ -656,7 +656,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
         tokens[zzi][1].eb=0;
         tokens[zzi][1].cost=d2+_lambda*bits+tokens[zzj][tj].cost;
         tokens[zzi][1].bits=bits+tokens[zzj][tj].bits;
-        tokens[zzi][1].qc=1+s^s;
+        tokens[zzi][1].qc=(1+s)^s;
         nzflags|=(ogg_int64_t)1<<zzi;
         best_flags|=
          (ogg_int64_t)(tokens[zzi][1].cost<tokens[zzi][0].cost)<<zzi;
@@ -686,7 +686,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
         best_cost=cost;
         qc=alt_qc;
       }
-      zzj=zzi+1&63;
+      zzj=(zzi+1)&63;
       tj=best_flags>>zzj&1;
       next=(zzj<<1)+tj;
       tokens[zzi][1].next=(unsigned char)next;
@@ -733,7 +733,7 @@ int oc_enc_tokenize_ac(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t _fra
     oc_enc_token_log(_enc,_pli,zzi,tokens[zzi][ti].token,tokens[zzi][ti].eb);
     next=tokens[zzi][ti].next;
     qc=tokens[zzi][ti].qc;
-    zzj=(next>>1)-1&63;
+    zzj=((next>>1)-1)&63;
     /*TODO: It may be worth saving the dequantized coefficient in the trellis
        above; we had to compute it to measure the error anyway.*/
     _idct[dct_fzig_zag[zzj]]=(ogg_int16_t)(qc*(int)_dequant[zzj]);
@@ -776,7 +776,7 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t
   zr[3]=7*_lambda>>1;
   eob_run=_enc->eob_run[_pli];
   dct_fzig_zag=_enc->state.opt_data.dct_fzig_zag;
-  huffi=_enc->huff_idxs[_enc->state.frame_type][1][_pli+1>>1];
+  huffi=_enc->huff_idxs[_enc->state.frame_type][1][(_pli+1)>>1];
   for(zzj=zzi=1;zzj<_zzi&&!_qdct[zzj];zzj++);
   while(zzj<_zzi){
     int v;
@@ -797,13 +797,13 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t
     d0=_qdct[zzj];
     eob=eob_run[zzi];
     for(zzk=zzj+1;zzk<_zzi&&!_qdct[zzk];zzk++);
-    next_zero=zzk-zzj+62>>6;
+    next_zero=(zzk-zzj+62)>>6;
     dq0=d0*_dequant[zzj];
     dd0=dq0-v;
     dd0*=dd0;
     sign=-(d0<0);
-    k=d0+sign^sign;
-    d1=(k-(zzj>_acmin))+sign^sign;
+    k=(d0+sign)^sign;
+    d1=((k-(zzj>_acmin))+sign)^sign;
     dq1=d1*_dequant[zzj];
     dd1=dq1-v;
     dd1*=dd1;
@@ -875,9 +875,9 @@ int oc_enc_tokenize_ac_fast(oc_enc_ctx *_enc,int _pli,[[maybe_unused]] ptrdiff_t
       int token;
       int nzeros;
       nzeros=zzj-zzi;
-      dc_reserve=zzi+62>>6;
+      dc_reserve=(zzi+62)>>6;
       /*A zero run, followed by the value alone.*/
-      best_token=best_token1=OC_DCT_SHORT_ZRL_TOKEN+(nzeros+55>>6);
+      best_token=best_token1=OC_DCT_SHORT_ZRL_TOKEN+((nzeros+55)>>6);
       best_eb=best_eb1=nzeros-1;
       eob2=eob_run[zzj];
       eob_bits2=eob2>0?oc_token_bits(_enc,huffi,zzj,OC_DCT_EOB1_TOKEN):0;
@@ -1219,7 +1219,7 @@ void oc_enc_tokenize_dc_frag_list(oc_enc_ctx *_enc,int _pli,
           case OC_TWO_TOKEN:
           case OC_MINUS_TWO_TOKEN:{
             dct_tokens0[ti0]=OC_DCT_RUN_CAT2A;
-            extra_bits0[ti0]=(ogg_uint16_t)(token1-OC_TWO_TOKEN<<1);
+            extra_bits0[ti0]=(ogg_uint16_t)((token1-OC_TWO_TOKEN)<<1);
             ti0++;
             /*Don't write the AC coefficient back out.*/
           }continue;

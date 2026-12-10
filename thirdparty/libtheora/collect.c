@@ -467,7 +467,7 @@ void oc_mode_metrics_update(oc_mode_metrics (*_metrics)[3][2][OC_COMP_BINS],
             if(qi>0&&si>0){
               q0[n]=OC_MODE_LOGQ[qi-1][pli][qti];
               q1[n]=OC_MODE_LOGQ[qi][pli][qti];
-              s0[n]=si-1<<_shift;
+              s0[n]=(si-1)<<_shift;
               s1[n]=si<<_shift;
               ra[n]=ldexp(_table[qi-1][pli][qti][si-1].rate,-OC_BIT_SCALE);
               da[n]=ldexp(_table[qi-1][pli][qti][si-1].rmse,-OC_RMSE_SCALE);
@@ -481,7 +481,7 @@ void oc_mode_metrics_update(oc_mode_metrics (*_metrics)[3][2][OC_COMP_BINS],
               ds=si+1<OC_COMP_BINS?1:-1;
               q0[n]=OC_MODE_LOGQ[qi-1][pli][qti];
               q1[n]=OC_MODE_LOGQ[qi][pli][qti];
-              s0[n]=si+ds<<_shift;
+              s0[n]=(si+ds)<<_shift;
               s1[n]=si<<_shift;
               ra[n]=ldexp(_table[qi-1][pli][qti][si+ds].rate,-OC_BIT_SCALE);
               da[n]=
@@ -495,7 +495,7 @@ void oc_mode_metrics_update(oc_mode_metrics (*_metrics)[3][2][OC_COMP_BINS],
             if(qi+1<OC_LOGQ_BINS&&si>0){
               q0[n]=OC_MODE_LOGQ[qi+1][pli][qti];
               q1[n]=OC_MODE_LOGQ[qi][pli][qti];
-              s0[n]=si-1<<_shift;
+              s0[n]=(si-1)<<_shift;
               s1[n]=si<<_shift;
               ra[n]=ldexp(_table[qi+1][pli][qti][si-1].rate,-OC_BIT_SCALE);
               da[n]=ldexp(_table[qi+1][pli][qti][si-1].rmse,-OC_RMSE_SCALE);
@@ -509,7 +509,7 @@ void oc_mode_metrics_update(oc_mode_metrics (*_metrics)[3][2][OC_COMP_BINS],
               ds=si+1<OC_COMP_BINS?1:-1;
               q0[n]=OC_MODE_LOGQ[qi+1][pli][qti];
               q1[n]=OC_MODE_LOGQ[qi][pli][qti];
-              s0[n]=si+ds<<_shift;
+              s0[n]=(si+ds)<<_shift;
               s1[n]=si<<_shift;
               ra[n]=ldexp(_table[qi+1][pli][qti][si+ds].rate,-OC_BIT_SCALE);
               da[n]=
@@ -614,7 +614,7 @@ void oc_mode_metrics_print_rd(FILE *_fout,const char *_table_name,
         int qi;
         static const char *pl_names[3]={"Y'","Cb","Cr"};
         static const char *qti_names[2]={"INTRA","INTER"};
-        qi=(63*qii+(OC_LOGQ_BINS-1>>1))/(OC_LOGQ_BINS-1);
+        qi=(63*qii+((OC_LOGQ_BINS-1)>>1))/(OC_LOGQ_BINS-1);
         fprintf(_fout,"      /*%s  qi=%i  %s*/\n",
          pl_names[pli],qi,qti_names[qti]);
         fprintf(_fout,"      {\n");
@@ -701,7 +701,7 @@ void oc_enc_mode_metrics_load(oc_enc_ctx *_enc){
       int pli;
       int qti;
       for(qii=0;qii<OC_LOGQ_BINS;qii++){
-        qi=(63*qii+(OC_LOGQ_BINS-1>>1))/(OC_LOGQ_BINS-1);
+        qi=(63*qii+((OC_LOGQ_BINS-1)>>1))/(OC_LOGQ_BINS-1);
         for(pli=0;pli<3;pli++)for(qti=0;qti<2;qti++){
           OC_MODE_LOGQ[qii][pli][qti]=_enc->log_plq[qi][pli][qti];
         }
@@ -918,7 +918,7 @@ void oc_enc_mode_metrics_collect(oc_enc_ctx *_enc){
           eob_run[zzi]--;
           break;
         }
-        huffi=_enc->huff_idxs[qti][zzi>0][pli+1>>1]
+        huffi=_enc->huff_idxs[qti][zzi>0][(pli+1)>>1]
          +OC_ZZI_HUFF_OFFSET[zzi];
         if(eob_token[zzi]<OC_NDCT_EOB_TOKEN_MAX){
           /*This token caused an EOB run to be flushed.
@@ -945,8 +945,8 @@ void oc_enc_mode_metrics_collect(oc_enc_ctx *_enc){
       mb_mode=frags[fragi].mb_mode;
       qii=frags[fragi].qii;
       qi=_enc->state.qis[qii];
-      sad=frag_sad[fragi]<<(pli+1&2);
-      satd=frag_satd[fragi]<<(pli+1&2);
+      sad=frag_sad[fragi]<<((pli+1)&2);
+      satd=frag_satd[fragi]<<((pli+1)&2);
       sqrt_ssd=sqrt(frag_ssd[fragi]);
       qtj=mb_mode!=OC_MODE_INTRA;
       /*Accumulate statistics.

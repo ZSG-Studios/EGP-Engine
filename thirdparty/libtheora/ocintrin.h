@@ -47,8 +47,8 @@
    are just as fast, and do not require any special target architecture.
   Earlier gcc versions (3.x) compiled both code to the same assembly
    instructions, because of the way they represented ((_b)>(_a)) internally.*/
-#define OC_MAXI(_a,_b)      ((_a)-((_a)-(_b)&-((_b)>(_a))))
-#define OC_MINI(_a,_b)      ((_a)+((_b)-(_a)&-((_b)<(_a))))
+#define OC_MAXI(_a,_b)      ((_a)-(((_a)-(_b))&-((_b)>(_a))))
+#define OC_MINI(_a,_b)      ((_a)+(((_b)-(_a))&-((_b)<(_a))))
 /*Clamps an integer into the given range.
   If _a>_c, then the lower bound _a is respected over the upper bound _c (this
    behavior is required to meet our documented API behavior).
@@ -71,7 +71,7 @@
   _shift:    The non-negative power of two to divide by.
   _rmask:    (1<<_shift)-1*/
 #define OC_DIV_POW2(_dividend,_shift,_rmask)\
-  ((_dividend)+(OC_SIGNMASK(_dividend)&(_rmask))>>(_shift))
+  (((_dividend)+(OC_SIGNMASK(_dividend)&(_rmask)))>>(_shift))
 /*Divides _x by 65536, truncating towards 0.*/
 #define OC_DIV2_16(_x) OC_DIV_POW2(_x,16,0xFFFF)
 /*Divides _x by 2, truncating towards 0.*/
@@ -85,12 +85,12 @@
   When _rval is (1<<_shift-1), this is equivalent to division with rounding
    ties away from zero.*/
 #define OC_DIV_ROUND_POW2(_dividend,_shift,_rval)\
-  ((_dividend)+OC_SIGNMASK(_dividend)+(_rval)>>(_shift))
+  (((_dividend)+OC_SIGNMASK(_dividend)+(_rval))>>(_shift))
 /*Divides a _x by 2, rounding towards even numbers.*/
-#define OC_DIV2_RE(_x) ((_x)+((_x)>>1&1)>>1)
+#define OC_DIV2_RE(_x) (((_x)+((_x)>>1&1))>>1)
 /*Divides a _x by (1<<(_shift)), rounding towards even numbers.*/
 #define OC_DIV_POW2_RE(_x,_shift) \
-  ((_x)+((_x)>>(_shift)&1)+((1<<(_shift))-1>>1)>>(_shift))
+  (((_x)+((_x)>>(_shift)&1)+(((1<<(_shift))-1)>>1))>>(_shift))
 /*Swaps two integers _a and _b if _a>_b.*/
 #define OC_SORT2I(_a,_b) \
   do{ \
@@ -105,11 +105,11 @@
   This can be used to avoid small lookup tables.*/
 #define OC_BYTE_TABLE32(_a,_b,_c,_d,_i) \
   ((signed char) \
-   (((_a)&0xFF|((_b)&0xFF)<<8|((_c)&0xFF)<<16|((_d)&0xFF)<<24)>>(_i)*8))
+   ((((_a)&0xFF)|((_b)&0xFF)<<8|((_c)&0xFF)<<16|((_d)&0xFF)<<24)>>(_i)*8))
 /*Accesses one of eight (unsigned) nibbles given an index.
   This can be used to avoid small lookup tables.*/
 #define OC_UNIBBLE_TABLE32(_a,_b,_c,_d,_e,_f,_g,_h,_i) \
-  ((((_a)&0xF|((_b)&0xF)<<4|((_c)&0xF)<<8|((_d)&0xF)<<12| \
+  (((((_a)&0xF)|((_b)&0xF)<<4|((_c)&0xF)<<8|((_d)&0xF)<<12| \
    ((_e)&0xF)<<16|((_f)&0xF)<<20|((_g)&0xF)<<24|((_h)&0xF)<<28)>>(_i)*4)&0xF)
 
 

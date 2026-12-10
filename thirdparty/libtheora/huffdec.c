@@ -226,7 +226,7 @@ int oc_huff_tree_unpack(oc_pack_buf *_opb,unsigned char _tokens[256][2]){
         ntokens++;
       }
       if(len<=0)break;
-      code_bit=0x80000000U>>len-1;
+      code_bit=0x80000000U>>(len-1);
       while(len>0&&(code&code_bit)){
         code^=code_bit;
         code_bit<<=1;
@@ -250,7 +250,7 @@ static int oc_huff_subtree_tokens(unsigned char _tokens[][2],int _depth){
   code=0;
   ti=0;
   do{
-    if(_tokens[ti][1]-_depth<32)code+=0x80000000U>>_tokens[ti++][1]-_depth;
+    if(_tokens[ti][1]-_depth<32)code+=0x80000000U>>(_tokens[ti++][1]-_depth);
     else{
       /*Because of the expanded internal tokens, we can have codewords as long
          as 35 bits.
@@ -351,8 +351,8 @@ static size_t oc_huff_tree_collapse(ogg_int16_t *_tree,
         if(_tree!=NULL){
           ogg_int16_t leaf;
           int         nentries;
-          nentries=1<<depth[l]+nbits-_tokens[ti][1];
-          leaf=(ogg_int16_t)-(_tokens[ti][1]-depth[l]<<8|_tokens[ti][0]);
+          nentries=1<<(depth[l]+nbits-_tokens[ti][1]);
+          leaf=(ogg_int16_t)-((_tokens[ti][1]-depth[l])<<8|_tokens[ti][0]);
           while(nentries-->0)_tree[node[l]++]=leaf;
         }
         ti++;
@@ -423,7 +423,7 @@ static size_t oc_huff_tree_size(const ogg_int16_t *_tree,int _node){
   do{
     int child;
     child=_tree[_node+i+1];
-    if(child<=0)i+=1<<n-(-child>>8);
+    if(child<=0)i+=1<<(n-(-child>>8));
     else{
       size+=oc_huff_tree_size(_tree,child);
       i++;
@@ -497,7 +497,7 @@ int oc_huff_token_decode_c(oc_pack_buf *_opb,const ogg_int16_t *_tree){
          the last partial byte here.*/
       available=OC_PB_WINDOW_SIZE-shift;
     }
-    bits=window>>OC_PB_WINDOW_SIZE-n;
+    bits=window>>(OC_PB_WINDOW_SIZE-n);
     node=_tree[node+1+bits];
     if(node<=0)break;
     window<<=n;

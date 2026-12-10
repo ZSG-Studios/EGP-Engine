@@ -103,9 +103,9 @@ ogg_uint32_t oc_cpu_flags_get(void){
 # endif
   cpuid(0,eax,ebx,ecx,edx);
   /*         l e t n          I e n i          u n e G*/
-  if(ecx==0x6C65746E&&edx==0x49656E69&&ebx==0x756E6547||
+  if((ecx==0x6C65746E&&edx==0x49656E69&&ebx==0x756E6547)||
    /*      6 8 x M          T e n i          u n e G*/
-   ecx==0x3638784D&&edx==0x54656E69&&ebx==0x756E6547){
+   (ecx==0x3638784D&&edx==0x54656E69&&ebx==0x756E6547)){
     int family;
     int model;
     /*Intel, Transmeta (tested with Crusoe TM5800):*/
@@ -120,9 +120,9 @@ ogg_uint32_t oc_cpu_flags_get(void){
     }
   }
   /*              D M A c          i t n e          h t u A*/
-  else if(ecx==0x444D4163&&edx==0x69746E65&&ebx==0x68747541||
+  else if((ecx==0x444D4163&&edx==0x69746E65&&ebx==0x68747541)||
    /*      C S N            y b   e          d o e G*/
-   ecx==0x43534e20&&edx==0x79622065&&ebx==0x646f6547){
+   (ecx==0x43534e20&&edx==0x79622065&&ebx==0x646f6547)){
     /*AMD, Geode:*/
     cpuid(0x80000000,eax,ebx,ecx,edx);
     if(eax<0x80000001)flags=0;

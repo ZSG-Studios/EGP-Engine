@@ -82,40 +82,40 @@ static void oc_fdct8(ogg_int16_t _y[8],const ogg_int16_t *_x){
      enough that it is guaranteed to round to zero.*/
   /*Stage 3:*/
   /*4-5 butterfly.*/
-  s=(27146*t5+0xB500>>16)+t5+(t5!=0)>>1;
+  s=(((27146*t5+0xB500)>>16)+t5+(t5!=0))>>1;
   r=t4+s;
   t5=t4-s;
   t4=r;
   /*7-6 butterfly.*/
-  s=(27146*t6+0xB500>>16)+t6+(t6!=0)>>1;
+  s=(((27146*t6+0xB500)>>16)+t6+(t6!=0))>>1;
   r=t7+s;
   t6=t7-s;
   t7=r;
   /*Stage 4:*/
   /*0-1 butterfly.*/
-  r=(27146*t0+0x4000>>16)+t0+(t0!=0);
-  s=(27146*t1+0xB500>>16)+t1+(t1!=0);
-  u=r+s>>1;
+  r=((27146*t0+0x4000)>>16)+t0+(t0!=0);
+  s=((27146*t1+0xB500)>>16)+t1+(t1!=0);
+  u=(r+s)>>1;
   v=r-u;
   /*The transform is designed so every output fits in 16 bits.*/
   _y[0]=(ogg_int16_t)(u);
   _y[4]=(ogg_int16_t)(v);
   /*3-2 rotation by 6pi/16*/
-  u=(OC_C6S2*t2+OC_C2S6*t3+0x6CB7>>16)+(t3!=0);
+  u=((OC_C6S2*t2+OC_C2S6*t3+0x6CB7)>>16)+(t3!=0);
   s=(OC_C6S2*u>>16)-t2;
-  v=(s*21600+0x2800>>18)+s+(s!=0);
+  v=((s*21600+0x2800)>>18)+s+(s!=0);
   _y[2]=(ogg_int16_t)(u);
   _y[6]=(ogg_int16_t)(v);
   /*6-5 rotation by 3pi/16*/
-  u=(OC_C5S3*t6+OC_C3S5*t5+0x0E3D>>16)+(t5!=0);
+  u=((OC_C5S3*t6+OC_C3S5*t5+0x0E3D)>>16)+(t5!=0);
   s=t6-(OC_C5S3*u>>16);
-  v=(s*26568+0x3400>>17)+s+(s!=0);
+  v=((s*26568+0x3400)>>17)+s+(s!=0);
   _y[5]=(ogg_int16_t)(u);
   _y[3]=(ogg_int16_t)(v);
   /*7-4 rotation by 7pi/16*/
-  u=(OC_C7S1*t4+OC_C1S7*t7+0x7B1B>>16)+(t7!=0);
+  u=((OC_C7S1*t4+OC_C1S7*t7+0x7B1B)>>16)+(t7!=0);
   s=(OC_C7S1*u>>16)-t4;
-  v=(s*20539+0x3000>>20)+s+(s!=0);
+  v=((s*20539+0x3000)>>20)+s+(s!=0);
   _y[1]=(ogg_int16_t)(u);
   _y[7]=(ogg_int16_t)(v);
 }
@@ -147,7 +147,7 @@ void oc_enc_fdct8x8_c(ogg_int16_t _y[64],const ogg_int16_t _x[64]){
   /*Round the result back to the external working precision (which is still
      scaled by four relative to the orthogonal result).
     TODO: We should just update the external working precision.*/
-  for(i=0;i<64;i++)_y[i]=w[OC_FZIG_ZAG[i]]+2>>2;
+  for(i=0;i<64;i++)_y[i]=(w[OC_FZIG_ZAG[i]]+2)>>2;
 }
 
 
@@ -330,7 +330,7 @@ static void oc_fdct8_ext(ogg_int16_t _y[8],ogg_int16_t *_x,
       for(api=0;api<na;api++){
         v+=ext[zpi][api]*(ogg_int32_t)(_x[pi[api]<<3]<<1);
       }
-      _x[pi[na+zpi]<<3]=(ogg_int16_t)(v+0x8000>>16)+1>>1;
+      _x[pi[na+zpi]<<3]=((ogg_int16_t)((v+0x8000)>>16)+1)>>1;
     }
     oc_fdct8(_y,_x);
   }
@@ -412,6 +412,6 @@ void oc_fdct8x8_border(const oc_border_info *_border,
   /*Round the result back to the external working precision (which is still
      scaled by four relative to the orthogonal result).
     TODO: We should just update the external working precision.*/
-  for(ci=0;ci<64;ci++)_y[ci]=w[ci]+2>>2;
+  for(ci=0;ci<64;ci++)_y[ci]=(w[ci]+2)>>2;
 }
 #endif

@@ -257,18 +257,18 @@ typedef struct oc_token_checkpoint    oc_token_checkpoint;
    multiply.*/
 # if LONG_MAX>2147483647
 #  define OC_RD_SCALE(_ssd,_rd_scale) \
- ((unsigned)((unsigned long)(_ssd)*(_rd_scale) \
- +((1<<OC_RD_SCALE_BITS)>>1)>>OC_RD_SCALE_BITS))
+ ((unsigned)(((unsigned long)(_ssd)*(_rd_scale) \
+ +((1<<OC_RD_SCALE_BITS)>>1))>>OC_RD_SCALE_BITS))
 # else
 #  define OC_RD_SCALE(_ssd,_rd_scale) \
  (((_ssd)>>OC_RD_SCALE_BITS)*(_rd_scale) \
- +(((_ssd)&(1<<OC_RD_SCALE_BITS)-1)*(_rd_scale) \
- +((1<<OC_RD_SCALE_BITS)>>1)>>OC_RD_SCALE_BITS))
+ +((((_ssd)&((1<<OC_RD_SCALE_BITS)-1))*(_rd_scale) \
+ +((1<<OC_RD_SCALE_BITS)>>1))>>OC_RD_SCALE_BITS))
 # endif
 # define OC_RD_SKIP_SCALE(_ssd,_rd_scale) \
- ((_ssd)*(_rd_scale)+((1<<OC_RD_SCALE_BITS-4)>>1)>>OC_RD_SCALE_BITS-4)
+ (((_ssd)*(_rd_scale)+((1<<(OC_RD_SCALE_BITS-4))>>1))>>(OC_RD_SCALE_BITS-4))
 # define OC_RD_ISCALE(_lambda,_rd_iscale) \
- ((_lambda)*(_rd_iscale)+((1<<OC_RD_ISCALE_BITS)>>1)>>OC_RD_ISCALE_BITS)
+ (((_lambda)*(_rd_iscale)+((1<<OC_RD_ISCALE_BITS)>>1))>>OC_RD_ISCALE_BITS)
 
 
 /*The bits used for each of the MB mode codebooks.*/

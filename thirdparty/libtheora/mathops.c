@@ -75,9 +75,9 @@ int oc_ilog64(ogg_int64_t _v){
   m=(_v>0xFFFFFFFFU)<<5;
   v=(ogg_uint32_t)(_v>>m);
 #  if defined(OC_CLZ32)
-  ret=m+OC_CLZ32_OFFS-OC_CLZ32(v)&-!!v;
+  ret=(m+OC_CLZ32_OFFS-OC_CLZ32(v))&-!!v;
 #  elif defined(OC_ILOG_NODEBRUIJN)
-  ret=v>0|m;
+  ret=(v>0)|m;
   m=(v>0xFFFFU)<<4;
   v>>=m;
   ret|=m;
@@ -98,7 +98,7 @@ int oc_ilog64(ogg_int64_t _v){
   v|=v>>4;
   v|=v>>8;
   v|=v>>16;
-  ret=v&1|m;
+  ret=(v&1)|m;
   v=(v>>1)+1;
   ret+=OC_DEBRUIJN_IDX32[v*0x77CB531U>>27&0x1F];
 #  endif
@@ -171,24 +171,24 @@ ogg_int64_t oc_bexp64(ogg_int64_t _z){
     w=0x26A3D0E401DD846DLL;
     for(i=0;;i++){
       mask=-(z<0);
-      w+=(w>>i+1)+mask^mask;
-      z-=OC_ATANH_LOG2[i]+mask^mask;
+      w+=((w>>(i+1))+mask)^mask;
+      z-=(OC_ATANH_LOG2[i]+mask)^mask;
       /*Repeat iteration 4.*/
       if(i>=3)break;
       z*=2;
     }
     for(;;i++){
       mask=-(z<0);
-      w+=(w>>i+1)+mask^mask;
-      z-=OC_ATANH_LOG2[i]+mask^mask;
+      w+=((w>>(i+1))+mask)^mask;
+      z-=(OC_ATANH_LOG2[i]+mask)^mask;
       /*Repeat iteration 13.*/
       if(i>=12)break;
       z*=2;
     }
     for(;i<32;i++){
       mask=-(z<0);
-      w+=(w>>i+1)+mask^mask;
-      z=(z-(OC_ATANH_LOG2[i]+mask^mask))*2;
+      w+=((w>>(i+1))+mask)^mask;
+      z=(z-((OC_ATANH_LOG2[i]+mask)^mask))*2;
     }
     wlo=0;
     /*Skip the remaining iterations unless we really require that much
@@ -204,22 +204,22 @@ ogg_int64_t oc_bexp64(ogg_int64_t _z){
         w<2^62 and i>=32, so each term added to wlo is below 2^30.*/
       for(;;i++){
         mask=-(z<0);
-        wlo+=(long)((w>>i)+mask^mask);
-        z-=OC_ATANH_LOG2[31]+mask^mask;
+        wlo+=(long)(((w>>i)+mask)^mask);
+        z-=(OC_ATANH_LOG2[31]+mask)^mask;
         /*Repeat iteration 40.*/
         if(i>=39)break;
         z*=2;
       }
       for(;i<61;i++){
         mask=-(z<0);
-        wlo+=(long)((w>>i)+mask^mask);
-        z=(z-(OC_ATANH_LOG2[31]+mask^mask))*2;
+        wlo+=(long)(((w>>i)+mask)^mask);
+        z=(z-((OC_ATANH_LOG2[31]+mask)^mask))*2;
       }
     }
     w=(w<<1)+wlo;
   }
   else w=(ogg_int64_t)1<<62;
-  if(ipart<62)w=(w>>61-ipart)+1>>1;
+  if(ipart<62)w=((w>>(61-ipart))+1)>>1;
   return w;
 }
 
@@ -232,7 +232,7 @@ ogg_int64_t oc_blog64(ogg_int64_t _w){
   if(ipart>61)_w>>=ipart-61;
   else _w<<=61-ipart;
   z=0;
-  if(_w&_w-1){
+  if(_w&(_w-1)){
     ogg_int64_t x;
     ogg_int64_t y;
     ogg_int64_t u;
@@ -248,44 +248,44 @@ ogg_int64_t oc_blog64(ogg_int64_t _w){
     y=_w-((ogg_int64_t)1<<61);
     for(i=0;i<4;i++){
       mask=-(y<0);
-      z+=(OC_ATANH_LOG2[i]>>i)+mask^mask;
-      u=x>>i+1;
-      x-=(y>>i+1)+mask^mask;
-      y-=u+mask^mask;
+      z+=((OC_ATANH_LOG2[i]>>i)+mask)^mask;
+      u=x>>(i+1);
+      x-=((y>>(i+1))+mask)^mask;
+      y-=(u+mask)^mask;
     }
     /*Repeat iteration 4.*/
     for(i--;i<13;i++){
       mask=-(y<0);
-      z+=(OC_ATANH_LOG2[i]>>i)+mask^mask;
-      u=x>>i+1;
-      x-=(y>>i+1)+mask^mask;
-      y-=u+mask^mask;
+      z+=((OC_ATANH_LOG2[i]>>i)+mask)^mask;
+      u=x>>(i+1);
+      x-=((y>>(i+1))+mask)^mask;
+      y-=(u+mask)^mask;
     }
     /*Repeat iteration 13.*/
     for(i--;i<32;i++){
       mask=-(y<0);
-      z+=(OC_ATANH_LOG2[i]>>i)+mask^mask;
-      u=x>>i+1;
-      x-=(y>>i+1)+mask^mask;
-      y-=u+mask^mask;
+      z+=((OC_ATANH_LOG2[i]>>i)+mask)^mask;
+      u=x>>(i+1);
+      x-=((y>>(i+1))+mask)^mask;
+      y-=(u+mask)^mask;
     }
     /*OC_ATANH_LOG2 has converged.*/
     for(;i<40;i++){
       mask=-(y<0);
-      z+=(OC_ATANH_LOG2[31]>>i)+mask^mask;
-      u=x>>i+1;
-      x-=(y>>i+1)+mask^mask;
-      y-=u+mask^mask;
+      z+=((OC_ATANH_LOG2[31]>>i)+mask)^mask;
+      u=x>>(i+1);
+      x-=((y>>(i+1))+mask)^mask;
+      y-=(u+mask)^mask;
     }
     /*Repeat iteration 40.*/
     for(i--;i<62;i++){
       mask=-(y<0);
-      z+=(OC_ATANH_LOG2[31]>>i)+mask^mask;
-      u=x>>i+1;
-      x-=(y>>i+1)+mask^mask;
-      y-=u+mask^mask;
+      z+=((OC_ATANH_LOG2[31]>>i)+mask)^mask;
+      u=x>>(i+1);
+      x-=((y>>(i+1))+mask)^mask;
+      y-=(u+mask)^mask;
     }
-    z=z+8>>4;
+    z=(z+8)>>4;
   }
   return OC_Q57(ipart)+z;
 }
@@ -296,9 +296,9 @@ ogg_uint32_t oc_bexp32_q10(int _z){
   unsigned n;
   int      ipart;
   ipart=_z>>10;
-  n=(_z&(1<<10)-1)<<4;
+  n=(_z&((1<<10)-1))<<4;
   n=(n*((n*((n*((n*3548>>15)+6817)>>15)+15823)>>15)+22708)>>15)+16384;
-  return 14-ipart>0?n+(1<<13-ipart)>>14-ipart:n<<ipart-14;
+  return 14-ipart>0?(n+(1<<(13-ipart)))>>(14-ipart):n<<(ipart-14);
 }
 
 /*Polynomial approximation of a binary logarithm.
@@ -309,7 +309,7 @@ int oc_blog32_q10(ogg_uint32_t _w){
   int fpart;
   if(_w<=0)return -1;
   ipart=OC_ILOGNZ_32(_w);
-  n=(ipart-16>0?_w>>ipart-16:_w<<16-ipart)-32768-16384;
+  n=(ipart-16>0?_w>>(ipart-16):_w<<(16-ipart))-32768-16384;
   fpart=(n*((n*((n*((n*-1402>>15)+2546)>>15)-5216)>>15)+15745)>>15)-6793;
   return (ipart<<10)+(fpart>>4);
 }

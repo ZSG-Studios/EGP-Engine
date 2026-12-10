@@ -99,11 +99,11 @@ int oc_ilog(unsigned _v){
 
 void *oc_aligned_malloc(size_t _sz,size_t _align){
   unsigned char *p;
-  if(_align-1>UCHAR_MAX||(_align&_align-1)||_sz>~(size_t)0-_align)return NULL;
+  if(_align-1>UCHAR_MAX||(_align&(_align-1))||_sz>~(size_t)0-_align)return NULL;
   p=(unsigned char *)_ogg_malloc(_sz+_align);
   if(p!=NULL){
     size_t offs;
-    offs=((p-(unsigned char *)0)-1&_align-1);
+    offs=(((p-(unsigned char *)0)-1)&(_align-1));
     /*offs<_align<=UCHAR_MAX+1, so it fits in the byte before the result.*/
     p[offs]=(unsigned char)(offs);
     p+=offs+1;
