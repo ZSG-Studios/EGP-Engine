@@ -92,7 +92,7 @@ class HashTableD {
              uint32_t step = 1)
       : step_{step}, keys_{keys}, values_{values}, used_{used} {}
 
-  int Size() const { return keys_.size(); }
+  int Size() const { return static_cast<int>(keys_.size()); }
 
   bool Full() const {
     return used_.load(std::memory_order_relaxed) * 2 >
@@ -172,7 +172,7 @@ class HashTable {
 
   HashTableD<V, H> D() { return {keys_, values_, used_, step_}; }
 
-  int Entries() const { return used_.load(std::memory_order_relaxed); }
+  size_t Entries() const { return used_.load(std::memory_order_relaxed); }
 
   size_t Size() const { return keys_.size(); }
 

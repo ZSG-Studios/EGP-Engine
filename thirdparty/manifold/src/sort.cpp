@@ -66,7 +66,7 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
   std::vector<int> merge(mesh.NumVert());
   std::iota(merge.begin(), merge.end(), 0);
   for (size_t i = 0; i < mesh.mergeFromVert.size(); ++i) {
-    merge[mesh.mergeFromVert[i]] = mesh.mergeToVert[i];
+    merge[mesh.mergeFromVert[i]] = static_cast<int>(mesh.mergeToVert[i]);
   }
 
   const auto numVert = mesh.NumVert();
@@ -121,7 +121,7 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
                                          : kPrecision) *
                                         bBox.Scale());
 
-  auto policy = autoPolicy(numOpenVert, 1e5);
+  auto policy = autoPolicy(numOpenVert, 100000);
   Vec<Box> vertBox(numOpenVert);
   Vec<uint32_t> vertMorton(numOpenVert);
 
@@ -168,8 +168,8 @@ bool MergeMeshGLP(MeshGLP<Precision, I>& mesh) {
 
   mesh.mergeToVert.clear();
   mesh.mergeFromVert.clear();
-  for (size_t v = 0; v < numVert; ++v) {
-    const size_t mergeTo = uf.find(v);
+  for (I v = 0; v < numVert; ++v) {
+    const I mergeTo = static_cast<I>(uf.find(v));
     if (mergeTo != v) {
       mesh.mergeFromVert.push_back(v);
       mesh.mergeToVert.push_back(mergeTo);
@@ -266,7 +266,7 @@ void Manifold::Impl::SortVerts(ExecutionContext::Impl* ctx) {
   // keep partial output from feeding unconditional downstream consumers.
   const auto numVert = NumVert();
   Vec<uint32_t> vertMorton(numVert);
-  auto policy = autoPolicy(numVert, 1e5);
+  auto policy = autoPolicy(numVert, 100000);
   for_each_n(policy, countAt(0), numVert, ctx,
              [this, &vertMorton](const int vert) {
                vertMorton[vert] = MortonCode(vertPos_[vert], bBox_);
@@ -316,7 +316,7 @@ void Manifold::Impl::ReindexVerts(const Vec<int>& vertNew2Old,
   scatter(countAt(0), countAt(static_cast<int>(NumVert())), vertNew2Old.begin(),
           vertOld2New.begin());
   const bool hasProp = NumProp() > 0;
-  for_each_n(autoPolicy(oldNumVert, 1e5), countAt(0), halfedge_.size(), ctx,
+  for_each_n(autoPolicy(oldNumVert, 100000), countAt(0), halfedge_.size(), ctx,
              [this, &vertOld2New, hasProp](int idx) {
                const int startVert = halfedge_.Start(idx);
                if (startVert < 0) return;
@@ -338,10 +338,10 @@ void Manifold::Impl::CompactProps(ExecutionContext::Impl* ctx) {
   // Invariant: every ctx-passing parallel op is followed by IsCancelled to
   // keep partial output from feeding unconditional downstream consumers.
 
-  const int numProp = NumProp();
+  const size_t numProp = NumProp();
   const auto numVerts = properties_.size() / numProp;
   Vec<int> keep(numVerts, 0);
-  auto policy = autoPolicy(numVerts, 1e5);
+  auto policy = autoPolicy(numVerts, 100000);
 
   for_each_n(policy, countAt(0), halfedge_.size(), ctx, [this, &keep](int idx) {
     reinterpret_cast<std::atomic<int>*>(&keep[halfedge_.Prop(idx)])
@@ -359,7 +359,7 @@ void Manifold::Impl::CompactProps(ExecutionContext::Impl* ctx) {
       policy, countAt(0), numVerts, ctx,
       [&properties, &oldProp, &propOld2New, &keep, &numProp](const int oldIdx) {
         if (keep[oldIdx] == 0) return;
-        for (int p = 0; p < numProp; ++p) {
+        for (size_t p = 0; p < numProp; ++p) {
           properties[propOld2New[oldIdx] * numProp + p] =
               oldProp[oldIdx * numProp + p];
         }
@@ -386,7 +386,7 @@ void Manifold::Impl::GetFaceBoxMorton(Vec<Box>& faceBox,
   // faceBox should be initialized
   faceBox.resize(NumTri(), Box());
   faceMorton.resize_nofill(NumTri());
-  for_each_n(autoPolicy(NumTri(), 1e5), countAt(0), NumTri(), ctx,
+  for_each_n(autoPolicy(NumTri(), 100000), countAt(0), NumTri(), ctx,
              [this, &faceBox, &faceMorton](const int face) {
                // Removed tris are marked by all halfedges having pairedHalfedge
                // = -1, and this will sort them to the end (the Morton code only
@@ -429,7 +429,7 @@ void Manifold::Impl::SortFaces(Vec<Box>& faceBox, Vec<uint32_t>& faceMorton,
 
   // Tris were flagged for removal with pairedHalfedge = -1 and assigned kNoCode
   // to sort them to the end, which allows them to be removed.
-  const int newNumTri =
+  const auto newNumTri =
       std::lower_bound(faceNew2Old.begin(), faceNew2Old.end(), kNoCode,
                        [&faceMorton](const int face, const uint32_t val) {
                          return faceMorton[face] < val;
@@ -462,8 +462,8 @@ void Manifold::Impl::GatherFaces(const Vec<int>& faceNew2Old,
   halfedge_ = Halfedges();
   Vec<vec4> oldHalfedgeTangent(std::move(halfedgeTangent_));
   Vec<int> faceOld2New(oldHalfedge.size() / 3);
-  auto policy = autoPolicy(numTri, 1e5);
-  scatter(countAt(0_uz), countAt(numTri), faceNew2Old.begin(),
+  auto policy = autoPolicy(numTri, 100000);
+  scatter(countAt(0), countAt(static_cast<int>(numTri)), faceNew2Old.begin(),
           faceOld2New.begin());
 
   halfedge_.resize_nofill(3 * numTri);
@@ -502,13 +502,13 @@ void Manifold::Impl::GatherFaces(const Impl& old, const Vec<int>& faceNew2Old,
   }
 
   Vec<int> faceOld2New(old.NumTri());
-  scatter(countAt(0_uz), countAt(numTri), faceNew2Old.begin(),
+  scatter(countAt(0), countAt(static_cast<int>(numTri)), faceNew2Old.begin(),
           faceOld2New.begin());
 
   halfedge_.resize_nofill(3 * numTri);
   if (old.halfedgeTangent_.size() != 0)
     halfedgeTangent_.resize_nofill(3 * numTri);
-  for_each_n(autoPolicy(numTri, 1e5), countAt(0), numTri, ctx,
+  for_each_n(autoPolicy(numTri, 100000), countAt(0), numTri, ctx,
              ReindexFace{halfedge_, halfedgeTangent_, old.halfedge_,
                          old.halfedgeTangent_, faceNew2Old, faceOld2New});
   if (IsCancelled(ctx)) return;
@@ -523,8 +523,9 @@ void Manifold::Impl::ReorderHalfedges(ExecutionContext::Impl* ctx) {
 
   // step 1: reorder within the same face, such that the halfedge with the
   // smallest starting vertex is placed first
-  for_each(autoPolicy(halfedge_.size() / 3), countAt(0_uz),
-           countAt(halfedge_.size() / 3), ctx, [this](size_t tri) {
+  for_each(autoPolicy(halfedge_.size() / 3), countAt(0),
+           countAt(static_cast<int>(halfedge_.size() / 3)), ctx,
+           [this](int tri) {
              std::array<Halfedge, 3> face = {halfedge_.Get(tri * 3),
                                              halfedge_.Get(tri * 3 + 1),
                                              halfedge_.Get(tri * 3 + 2)};
@@ -540,8 +541,9 @@ void Manifold::Impl::ReorderHalfedges(ExecutionContext::Impl* ctx) {
            });
   if (IsCancelled(ctx)) return;
   // step 2: fix paired halfedge
-  for_each(autoPolicy(halfedge_.size() / 3), countAt(0_uz),
-           countAt(halfedge_.size() / 3), ctx, [this](size_t tri) {
+  for_each(autoPolicy(halfedge_.size() / 3), countAt(0),
+           countAt(static_cast<int>(halfedge_.size() / 3)), ctx,
+           [this](int tri) {
              for (int i : {0, 1, 2}) {
                const int currIdx = tri * 3 + i;
                const int startVert = halfedge_.Start(currIdx);

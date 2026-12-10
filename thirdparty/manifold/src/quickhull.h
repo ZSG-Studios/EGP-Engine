@@ -131,7 +131,7 @@ class MeshBuilder {
     std::uint8_t horizonEdgesOnCurrentIteration : 3;
     std::unique_ptr<Vec<size_t>> pointsOnPositiveSide;
 
-    Face(size_t he_)
+    Face(int he_)
         : he(he_),
           isVisibleFaceOnCurrentIteration(0),
           inFaceStack(0),

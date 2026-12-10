@@ -172,22 +172,22 @@ std::array<int, 3> MeshBuilder::getVertexIndicesOfFace(const Face& f) const {
 
 HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
                            const VecView<vec3>& vertexData) {
-  std::unordered_map<size_t, size_t> faceMapping;
-  std::unordered_map<size_t, size_t> halfEdgeMapping;
-  std::unordered_map<size_t, size_t> vertexMapping;
+  std::unordered_map<size_t, int> faceMapping;
+  std::unordered_map<size_t, int> halfEdgeMapping;
+  std::unordered_map<size_t, int> vertexMapping;
 
   size_t i = 0;
   for (const auto& face : builderObject.faces) {
     if (!face.isDisabled()) {
       halfEdgeIndexFaces.emplace_back(static_cast<size_t>(face.he));
-      faceMapping[i] = halfEdgeIndexFaces.size() - 1;
+      faceMapping[i] = static_cast<int>(halfEdgeIndexFaces.size()) - 1;
 
       const auto heIndices = builderObject.getHalfEdgeIndicesOfFace(face);
       for (const auto heIndex : heIndices) {
         const auto vertexIndex = builderObject.halfedges[heIndex].endVert;
         if (vertexMapping.count(vertexIndex) == 0) {
           vertices.push_back(vertexData[vertexIndex]);
-          vertexMapping[vertexIndex] = vertices.size() - 1;
+          vertexMapping[vertexIndex] = static_cast<int>(vertices.size()) - 1;
         }
       }
     }
@@ -201,7 +201,7 @@ HalfEdgeMesh::HalfEdgeMesh(const MeshBuilder& builderObject,
                            builderObject.halfedgeToFace[i], 0});
       halfedgeToFace.push_back(builderObject.halfedgeToFace[i]);
       halfedgeNext.push_back(builderObject.halfedgeNext[i]);
-      halfEdgeMapping[i] = halfedges.size() - 1;
+      halfEdgeMapping[i] = static_cast<int>(halfedges.size()) - 1;
     }
     i++;
   }
@@ -328,7 +328,7 @@ void QuickHull::createConvexHalfedgeMesh() {
 
   // Init face stack with those faces that have points assigned to them
   faceList.clear();
-  for (size_t i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++) {
     auto& f = mesh.faces[i];
     if (f.pointsOnPositiveSide && f.pointsOnPositiveSide->size() > 0) {
       faceList.push_back(i);
@@ -489,20 +489,20 @@ void QuickHull::createConvexHalfedgeMesh() {
 
     // Create new faces using the edgeloop
     for (size_t i = 0; i < horizonEdgeCount; i++) {
-      const size_t AB = horizonEdgesData[i];
+      const int AB = static_cast<int>(horizonEdgesData[i]);
 
       auto horizonEdgeVertexIndices =
           mesh.getVertexIndicesOfHalfEdge(mesh.halfedges[AB]);
-      size_t A, B, C;
+      int A, B, C;
       A = horizonEdgeVertexIndices[0];
       B = horizonEdgeVertexIndices[1];
-      C = activePointIndex;
+      C = static_cast<int>(activePointIndex);
 
-      const size_t newFaceIndex = mesh.addFace();
+      const int newFaceIndex = static_cast<int>(mesh.addFace());
       newFaceIndices.push_back(newFaceIndex);
 
-      const size_t CA = newHalfedgeIndices[2 * i + 0];
-      const size_t BC = newHalfedgeIndices[2 * i + 1];
+      const int CA = static_cast<int>(newHalfedgeIndices[2 * i + 0]);
+      const int BC = static_cast<int>(newHalfedgeIndices[2 * i + 1]);
 
       mesh.halfedgeNext[AB] = BC;
       mesh.halfedgeNext[BC] = CA;
@@ -522,10 +522,10 @@ void QuickHull::createConvexHalfedgeMesh() {
       newFace.P = Plane(planeNormal, activePoint);
       newFace.he = AB;
 
-      mesh.halfedges[CA].pairedHalfedge =
-          newHalfedgeIndices[i > 0 ? i * 2 - 1 : 2 * horizonEdgeCount - 1];
-      mesh.halfedges[BC].pairedHalfedge =
-          newHalfedgeIndices[((i + 1) * 2) % (horizonEdgeCount * 2)];
+      mesh.halfedges[CA].pairedHalfedge = static_cast<int>(
+          newHalfedgeIndices[i > 0 ? i * 2 - 1 : 2 * horizonEdgeCount - 1]);
+      mesh.halfedges[BC].pairedHalfedge = static_cast<int>(
+          newHalfedgeIndices[((i + 1) * 2) % (horizonEdgeCount * 2)]);
     }
 
     // Assign points that were on the positive side of the disabled faces to the
@@ -555,7 +555,7 @@ void QuickHull::createConvexHalfedgeMesh() {
         DEBUG_ASSERT(newFace.pointsOnPositiveSide->size() > 0, logicErr,
                      "there should be points on the positive side");
         if (!newFace.inFaceStack) {
-          faceList.push_back(newFaceIndex);
+          faceList.push_back(static_cast<int>(newFaceIndex));
           newFace.inFaceStack = 1;
         }
       }
@@ -655,7 +655,7 @@ void QuickHull::setupInitialTetrahedron() {
         planarPointCloudTemp.push_back(planarPointCloudTemp.back());
       originalVertexData = planarPointCloudTemp;
     }
-    size_t v[4] = {0, 1, 2, 3};
+    int v[4] = {0, 1, 2, 3};
     const vec3 N =
         getTriangleNormal(originalVertexData[v[0]], originalVertexData[v[1]],
                           originalVertexData[v[2]]);
@@ -715,7 +715,9 @@ void QuickHull::setupInitialTetrahedron() {
     size_t fourthPoint = thirdPoint + 1;
     while (fourthPoint == firstPoint || fourthPoint == secondPoint)
       fourthPoint++;
-    return mesh.setup(firstPoint, secondPoint, thirdPoint, fourthPoint);
+    return mesh.setup(
+        static_cast<int>(firstPoint), static_cast<int>(secondPoint),
+        static_cast<int>(thirdPoint), static_cast<int>(fourthPoint));
   }
 
   // These three points form the base triangle for our tetrahedron.
@@ -767,7 +769,9 @@ void QuickHull::setupInitialTetrahedron() {
 
   // Create a tetrahedron half edge mesh and compute planes defined by each
   // triangle
-  mesh.setup(baseTriangle[0], baseTriangle[1], baseTriangle[2], maxI);
+  mesh.setup(static_cast<int>(baseTriangle[0]),
+             static_cast<int>(baseTriangle[1]),
+             static_cast<int>(baseTriangle[2]), static_cast<int>(maxI));
   for (auto& f : mesh.faces) {
     auto v = mesh.getVertexIndicesOfFace(f);
     const vec3 N1 =

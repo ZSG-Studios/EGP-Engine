@@ -345,8 +345,8 @@ bool Manifold::Impl::IsMarkedInsideQuad(int halfedge) const {
 // meshRelation_.faceID, which temporarily holds the mapping.
 std::vector<Smoothness> Manifold::Impl::UpdateSharpenedEdges(
     const std::vector<Smoothness>& sharpenedEdges) const {
-  std::unordered_map<int, int> oldHalfedge2New;
-  for (size_t tri = 0; tri < NumTri(); ++tri) {
+  std::unordered_map<size_t, int> oldHalfedge2New;
+  for (int tri = 0; tri < static_cast<int>(NumTri()); ++tri) {
     int oldTri = meshRelation_.triRef[tri].faceID;
     for (int i : {0, 1, 2}) oldHalfedge2New[3 * oldTri + i] = 3 * tri + i;
   }
@@ -360,9 +360,9 @@ std::vector<Smoothness> Manifold::Impl::UpdateSharpenedEdges(
 // Find faces containing at least 3 triangles - these will not have
 // interpolated normals - all their vert normals must match their face normal.
 Vec<bool> Manifold::Impl::FlatFaces() const {
-  const int numTri = NumTri();
+  const int numTri = static_cast<int>(NumTri());
   Vec<bool> triIsFlatFace(numTri, false);
-  for_each_n(autoPolicy(numTri, 1e5), countAt(0), numTri,
+  for_each_n(autoPolicy(numTri, 100000), countAt(0), numTri,
              [this, &triIsFlatFace](const int tri) {
                const TriRef& ref = meshRelation_.triRef[tri];
                int faceNeighbors = 0;
@@ -393,7 +393,7 @@ Vec<bool> Manifold::Impl::FlatFaces() const {
 Vec<int> Manifold::Impl::VertFlatFace(const Vec<bool>& flatFaces) const {
   Vec<int> vertFlatFace(NumVert(), -1);
   Vec<TriRef> vertRef(NumVert(), {-1, -1, -1, -1});
-  for (size_t tri = 0; tri < NumTri(); ++tri) {
+  for (int tri = 0; tri < static_cast<int>(NumTri()); ++tri) {
     if (flatFaces[tri]) {
       for (const int j : {0, 1, 2}) {
         const int vert = halfedge_.Start(3 * tri + j);
@@ -409,7 +409,7 @@ Vec<int> Manifold::Impl::VertFlatFace(const Vec<bool>& flatFaces) const {
 Vec<int> Manifold::Impl::VertHalfedge() const {
   Vec<int> vertHalfedge(NumVert());
   Vec<uint8_t> counters(NumVert(), 0);
-  for_each_n(autoPolicy(halfedge_.size(), 1e5), countAt(0), halfedge_.size(),
+  for_each_n(autoPolicy(halfedge_.size(), 100000), countAt(0), halfedge_.size(),
              [&vertHalfedge, &counters, this](const int idx) {
                const int start = halfedge_.Start(idx);
                auto old = std::atomic_exchange(
@@ -428,8 +428,9 @@ std::vector<Smoothness> Manifold::Impl::SharpenEdges(
   minSharpAngle = std::max(minSharpAngle, kMinSharpAngle);
   const double minRadians = radians(minSharpAngle);
   for (size_t e = 0; e < halfedge_.size(); ++e) {
-    if (!halfedge_.IsForward(e)) continue;
-    const size_t pair = halfedge_.Pair(e);
+    const int edgeIdx = static_cast<int>(e);
+    if (!halfedge_.IsForward(edgeIdx)) continue;
+    const size_t pair = halfedge_.Pair(edgeIdx);
     const double dihedral =
         AngleBetween(faceNormal_[e / 3], faceNormal_[pair / 3]);
     if (dihedral > minRadians) {
@@ -464,10 +465,10 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
   minSharpAngle = std::max(minSharpAngle, kMinSharpAngle);
   halfedge_.MakeUnique();
 
-  const int oldNumProp = NumProp();
+  const int oldNumProp = numProp_;
 
   Vec<int> vertNumSharp(NumVert(), 0);
-  for (size_t e = 0; e < halfedge_.size(); ++e) {
+  for (int e = 0; e < static_cast<int>(halfedge_.size()); ++e) {
     if (!halfedge_.IsForward(e)) continue;
     const int pair = halfedge_.Pair(e);
     const int tri1 = e / 3;
@@ -486,7 +487,7 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
   numProp_ = numProp;
 
   Vec<int> oldHalfedgeProp(halfedge_.size());
-  for_each_n(autoPolicy(halfedge_.size(), 1e5), countAt(0), halfedge_.size(),
+  for_each_n(autoPolicy(halfedge_.size(), 100000), countAt(0), halfedge_.size(),
              [this, &oldHalfedgeProp](int i) {
                oldHalfedgeProp[i] = halfedge_.Prop(i);
                halfedge_.SetProp(i, -1);
@@ -506,7 +507,7 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
     return meshIDtoNormalTransform[meshID];
   };
 
-  const int numEdge = halfedge_.size();
+  const int numEdge = static_cast<int>(halfedge_.size());
   for (int startEdge = 0; startEdge < numEdge; ++startEdge) {
     if (halfedge_.Prop(startEdge) >= 0) continue;
     const int vert = halfedge_.Start(startEdge);
@@ -588,7 +589,7 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
             normals.push_back(vec3(0.0));
             meshIds.push_back(meshRelation_.triRef[next.face].meshID);
           }
-          groups.push_back(normals.size() - 1);
+          groups.push_back(static_cast<int>(normals.size()) - 1);
           if (std::isfinite(next.normalizedEdge.x)) {
             vec3 dir = SafeNormalize(
                 la::cross(next.normalizedEdge, here.normalizedEdge));
@@ -617,7 +618,7 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
       if (groups[idx] != lastGroup && groups[idx] != 0 && prop == lastProp) {
         // split property vertex, duplicating but with an updated normal
         lastGroup = groups[idx];
-        newProp = NumPropVert();
+        newProp = static_cast<int>(NumPropVert());
         properties_.resize(properties_.size() + numProp);
         std::copy(start, start + oldNumProp,
                   properties_.begin() + newProp * numProp);
@@ -653,8 +654,8 @@ void Manifold::Impl::SetNormals(int normalIdx, double minSharpAngle) {
  * curved.
  */
 void Manifold::Impl::LinearizeFlatTangents() {
-  const int n = halfedgeTangent_.size();
-  for_each_n(autoPolicy(n, 1e4), countAt(0), n, [this](const int halfedge) {
+  const size_t n = halfedgeTangent_.size();
+  for_each_n(autoPolicy(n, 10000), countAt(0), n, [this](const int halfedge) {
     vec4& tangent = halfedgeTangent_[halfedge];
     const int pair = halfedge_.Pair(halfedge);
     vec4& otherTangent = halfedgeTangent_[pair];
@@ -687,9 +688,9 @@ void Manifold::Impl::LinearizeFlatTangents() {
  * fixed, but the whole circle is turned to an average orientation.
  */
 void Manifold::Impl::DistributeTangents(const Vec<bool>& fixedHalfedges) {
-  const int numHalfedge = fixedHalfedges.size();
+  const size_t numHalfedge = fixedHalfedges.size();
   for_each_n(
-      autoPolicy(numHalfedge, 1e4), countAt(0), numHalfedge,
+      autoPolicy(numHalfedge, 10000), countAt(0), numHalfedge,
       [this, &fixedHalfedges](int halfedge) {
         if (!fixedHalfedges[halfedge] || IsMarkedInsideQuad(halfedge)) return;
 
@@ -780,8 +781,8 @@ void Manifold::Impl::DistributeTangents(const Vec<bool>& fixedHalfedges) {
  */
 void Manifold::Impl::CreateTangents(int normalIdx) {
   ZoneScoped;
-  const int numVert = NumVert();
-  const int numHalfedge = halfedge_.size();
+  const size_t numVert = NumVert();
+  const size_t numHalfedge = halfedge_.size();
   halfedgeTangent_.clear();
   Vec<vec4> tangent(numHalfedge);
   Vec<bool> fixedHalfedge(numHalfedge, false);
@@ -792,7 +793,7 @@ void Manifold::Impl::CreateTangents(int normalIdx) {
 
   Vec<int> vertHalfedge = VertHalfedge();
   for_each_n(
-      autoPolicy(numVert, 1e4), vertHalfedge.begin(), numVert, [&](int e) {
+      autoPolicy(numVert, 10000), vertHalfedge.begin(), numVert, [&](int e) {
         struct FlatNormal {
           bool isFlatFace;
           vec3 normal;
@@ -936,7 +937,7 @@ void Manifold::Impl::CreateTangents(int normalIdx) {
 void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
                                     ExecutionContext::Impl* ctx) {
   ZoneScoped;
-  const int numHalfedge = halfedge_.size();
+  const size_t numHalfedge = halfedge_.size();
   halfedgeTangent_.clear();
   Vec<vec4> tangent(numHalfedge);
   Vec<bool> fixedHalfedge(numHalfedge, false);
@@ -952,7 +953,7 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
   }
   ADVANCE_PHASE_OR_RETURN(ctx);
 
-  for_each_n(autoPolicy(numHalfedge, 1e4), countAt(0), numHalfedge, ctx,
+  for_each_n(autoPolicy(numHalfedge, 10000), countAt(0), numHalfedge, ctx,
              [&tangent, &vertNormal, this](const int edgeIdx) {
                tangent[edgeIdx] =
                    IsInsideQuad(edgeIdx)
@@ -968,7 +969,7 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
   for (size_t tri = 0; tri < NumTri(); ++tri) {
     if (!triIsFlatFace[tri]) continue;
     for (const int j : {0, 1, 2}) {
-      const int tri2 = halfedge_.Pair(3 * tri + j) / 3;
+      const int tri2 = halfedge_.Pair(static_cast<int>(3 * tri + j)) / 3;
       if (!triIsFlatFace[tri2] ||
           !meshRelation_.triRef[tri].SameFace(meshRelation_.triRef[tri2])) {
         sharpenedEdges.push_back({3 * tri + j, 0});
@@ -982,9 +983,10 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
   std::map<int, Pair> edges;
   for (Smoothness edge : sharpenedEdges) {
     if (edge.smoothness >= 1) continue;
-    const bool forward = halfedge_.IsForward(edge.halfedge);
-    const int pair = halfedge_.Pair(edge.halfedge);
-    const int idx = forward ? edge.halfedge : pair;
+    const int he = static_cast<int>(edge.halfedge);
+    const bool forward = halfedge_.IsForward(he);
+    const int pair = halfedge_.Pair(he);
+    const int idx = forward ? he : pair;
     if (edges.find(idx) == edges.end()) {
       edges[idx] = {edge, {static_cast<size_t>(pair), 1}};
       if (!forward) std::swap(edges[idx].first, edges[idx].second);
@@ -997,15 +999,16 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
   std::map<int, std::vector<Pair>> vertTangents;
   for (const auto& value : edges) {
     const Pair edge = value.second;
-    vertTangents[halfedge_.Start(edge.first.halfedge)].push_back(edge);
-    vertTangents[halfedge_.Start(edge.second.halfedge)].push_back(
-        {edge.second, edge.first});
+    vertTangents[halfedge_.Start(static_cast<int>(edge.first.halfedge))]
+        .push_back(edge);
+    vertTangents[halfedge_.Start(static_cast<int>(edge.second.halfedge))]
+        .push_back({edge.second, edge.first});
   }
   ADVANCE_PHASE_OR_RETURN(ctx);
 
-  const int numVert = NumVert();
+  const size_t numVert = NumVert();
   for_each_n(
-      autoPolicy(numVert, 1e4), countAt(0), numVert, ctx,
+      autoPolicy(numVert, 10000), countAt(0), numVert, ctx,
       [this, &vertTangents, &fixedHalfedge, &vertHalfedge,
        &triIsFlatFace](int v) {
         auto it = vertTangents.find(v);
@@ -1017,8 +1020,8 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
         // Sharp edges that end are smooth at their terminal vert.
         if (vert.size() == 1) return;
         if (vert.size() == 2) {  // Make continuous edge
-          const int first = vert[0].first.halfedge;
-          const int second = vert[1].first.halfedge;
+          const int first = static_cast<int>(vert[0].first.halfedge);
+          const int second = static_cast<int>(vert[1].first.halfedge);
           fixedHalfedge[first] = true;
           fixedHalfedge[second] = true;
           const vec3 newTangent = la::normalize(vec3(halfedgeTangent_[first]) -
@@ -1052,7 +1055,7 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
           }
           smoothness /= denom;
 
-          ForVert(vert[0].first.halfedge,
+          ForVert(static_cast<int>(vert[0].first.halfedge),
                   [this, &triIsFlatFace, smoothness](int current) {
                     if (!IsMarkedInsideQuad(current)) {
                       const int pair = halfedge_.Pair(current);
@@ -1074,11 +1077,11 @@ void Manifold::Impl::CreateTangents(std::vector<Smoothness> sharpenedEdges,
 }
 
 bool Manifold::Impl::ValidTangents() const {
-  const int numHalfedge = halfedge_.size();
-  return all_of(autoPolicy(numHalfedge, 1e4), countAt(0), countAt(numHalfedge),
-                [&](const size_t edgeIdx) {
+  const int numHalfedge = static_cast<int>(halfedge_.size());
+  return all_of(autoPolicy(numHalfedge, 10000), countAt(0), countAt(numHalfedge),
+                [&](const int edgeIdx) {
                   const bool inQuad = IsMarkedInsideQuad(edgeIdx);
-                  const size_t pair = halfedge_.Pair(edgeIdx);
+                  const int pair = halfedge_.Pair(edgeIdx);
                   if (inQuad != IsMarkedInsideQuad(pair)) return false;
                   if (!inQuad) return true;
                   // missing tangents cannot be adjacent
@@ -1113,7 +1116,7 @@ void Manifold::Impl::Refine(std::function<int(vec3, vec4, vec4)> edgeDivisions,
   if (vertBary.size() == 0) return;
 
   if (old.halfedgeTangent_.size() == old.halfedge_.size()) {
-    for_each_n(autoPolicy(NumTri(), 1e4), countAt(0), NumVert(),
+    for_each_n(autoPolicy(NumTri(), 10000), countAt(0), NumVert(),
                InterpTri({vertPos_, vertBary, &old}));
   }
 

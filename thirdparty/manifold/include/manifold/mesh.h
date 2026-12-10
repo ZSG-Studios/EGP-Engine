@@ -102,11 +102,11 @@ namespace manifold {
 template <typename Precision, typename I>
 struct MeshGLP {
   /// Number of property vertices
-  I NumVert() const { return vertProperties.size() / numProp; };
+  I NumVert() const { return static_cast<I>(vertProperties.size() / numProp); };
   /// Number of triangles
-  I NumTri() const { return triVerts.size() / 3; };
+  I NumTri() const { return static_cast<I>(triVerts.size() / 3); };
   /// Number of triangle runs
-  I NumRun() const { return runOriginalID.size(); };
+  I NumRun() const { return static_cast<I>(runOriginalID.size()); };
   /// Number of properties per vertex, always >= 3.
   I numProp = 3;
   /// Flat, GL-style interleaved list of all vertex properties: propVal =

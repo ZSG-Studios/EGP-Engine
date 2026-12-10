@@ -704,6 +704,7 @@ Patches:
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0004-meshgl64-index-width.patch` (EGP: bug fix, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 
 
 ## mbedtls

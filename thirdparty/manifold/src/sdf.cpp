@@ -556,7 +556,7 @@ void Manifold::Impl::CreateLevelSet(std::function<double(vec3)> sdf, Box bounds,
       if (ratio > 1000)  // do not trust the ratio if it is too large
         tableSize *= 2;
       else
-        tableSize *= ratio;
+        tableSize = static_cast<size_t>(static_cast<double>(tableSize) * ratio);
       gridVerts = HashTable<GridVert>(tableSize);
       vertPos = Vec<vec3>(gridVerts.Size() * 7);
     } else {  // Success

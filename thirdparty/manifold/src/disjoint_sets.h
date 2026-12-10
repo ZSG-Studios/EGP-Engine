@@ -115,7 +115,7 @@ class DisjointSets {
         components[i] = iter->second;
       }
     }
-    return toLabel.size() + lonelyNodes;
+    return static_cast<int>(toLabel.size()) + lonelyNodes;
   }
 
   mutable std::vector<std::atomic<uint64_t>> mData;

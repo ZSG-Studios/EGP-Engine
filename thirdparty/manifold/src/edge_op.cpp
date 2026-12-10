@@ -39,34 +39,34 @@ bool Is01Longest(vec2 v0, vec2 v1, vec2 v2) {
 
 struct FlagStore {
 #if MANIFOLD_PAR == 1
-  tbb::combinable<Vec<size_t>> store;
+  tbb::combinable<Vec<int>> store;
 #endif
-  Vec<size_t> s;
+  Vec<int> s;
 
   template <typename Pred, typename F>
-  void run_seq(size_t n, Pred pred, F f) {
-    for (size_t i = 0; i < n; ++i)
+  void run_seq(int n, Pred pred, F f) {
+    for (int i = 0; i < n; ++i)
       if (pred(i)) s.push_back(i);
-    for (size_t i : s) f(i);
+    for (int i : s) f(i);
     s.clear();
   }
 
 #if MANIFOLD_PAR == 1
   template <typename Pred, typename F>
-  void run_par(size_t n, Pred pred, F f) {
+  void run_par(int n, Pred pred, F f) {
     // Test pred in parallel, store i into thread-local vectors when pred(i) is
     // true. After testing pred, iterate and call f over the indices in
     // ascending order by using a heap in a single thread
     auto& store = this->store;
-    tbb::parallel_for(tbb::blocked_range<size_t>(0, n),
+    tbb::parallel_for(tbb::blocked_range<int>(0, n),
                       [&store, &pred](const auto& r) {
                         auto& local = store.local();
                         for (auto i = r.begin(); i < r.end(); i++)
                           if (pred(i)) local.push_back(i);
                       });
 
-    std::vector<Vec<size_t>> stores;
-    Vec<size_t> result;
+    std::vector<Vec<int>> stores;
+    Vec<int> result;
     store.combine_each(
         [&](auto& data) { stores.emplace_back(std::move(data)); });
     Vec<size_t> sizes;
@@ -80,12 +80,12 @@ struct FlagStore {
       std::copy(stores[i].begin(), stores[i].end(), result.begin() + sizes[i]);
     });
     stable_sort(autoPolicy(result.size()), result.begin(), result.end());
-    for (size_t x : result) f(x);
+    for (int x : result) f(x);
   }
 #endif
 
   template <typename Pred, typename F>
-  void run(size_t n, Pred pred, F f) {
+  void run(int n, Pred pred, F f) {
 #if MANIFOLD_PAR == 1
     if (n > 1e5) {
       run_par(n, pred, f);
@@ -165,7 +165,7 @@ void Manifold::Impl::CollapseShortEdges(int firstNewVert) {
   ZoneScopedN("CollapseShortEdge");
   FlagStore s;
   size_t numFlagged = 0;
-  const size_t nbEdges = halfedge_.size();
+  const int nbEdges = static_cast<int>(halfedge_.size());
 
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
@@ -194,7 +194,7 @@ void Manifold::Impl::CollapseShortEdges(int firstNewVert) {
     return lenSq < maxLen;
   };
 
-  s.run(nbEdges, shortEdge, [&](size_t i) {
+  s.run(nbEdges, shortEdge, [&](int i) {
     const bool didCollapse = CollapseEdge(i, scratchBuffer, tol, firstNewVert);
     if (didCollapse) numFlagged++;
     scratchBuffer.resize(0);
@@ -210,7 +210,7 @@ void Manifold::Impl::CollapseShortEdges(int firstNewVert) {
 void Manifold::Impl::CollapseColinearEdges(int firstNewVert) {
   FlagStore s;
   size_t numFlagged = 0;
-  const size_t nbEdges = halfedge_.size();
+  const int nbEdges = static_cast<int>(halfedge_.size());
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
   while (1) {
@@ -247,7 +247,7 @@ void Manifold::Impl::CollapseColinearEdges(int firstNewVert) {
       return true;
     };
 
-    s.run(nbEdges, colinearEdge, [&](size_t i) {
+    s.run(nbEdges, colinearEdge, [&](int i) {
       const bool didCollapse = CollapseEdge(i, scratchBuffer);
       if (didCollapse) numFlagged++;
       scratchBuffer.resize(0);
@@ -266,7 +266,7 @@ void Manifold::Impl::SwapDegenerates(int firstNewVert) {
   ZoneScopedN("RecursiveEdgeSwap");
   FlagStore s;
   size_t numFlagged = 0;
-  const size_t nbEdges = halfedge_.size();
+  const int nbEdges = static_cast<int>(halfedge_.size());
   Vec<int> scratchBuffer;
   scratchBuffer.reserve(10);
 
@@ -302,7 +302,7 @@ void Manifold::Impl::SwapDegenerates(int firstNewVert) {
   Vec<int> edgeSwapStack;
   Vec<int> visited(halfedge_.size(), -1);
   int tag = 0;
-  s.run(nbEdges, swappableEdge, [&](size_t i) {
+  s.run(nbEdges, swappableEdge, [&](int i) {
     numFlagged++;
     tag++;
     RecursiveEdgeSwap(i, tag, visited, edgeSwapStack, scratchBuffer);
@@ -333,7 +333,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
     const int vert = halfedge_.Start(current);
     if (vert == startVert) {
       // Single topological unit needs 2 faces added to be split
-      const int newVert = vertPos_.size();
+      const int newVert = static_cast<int>(vertPos_.size());
       vertPos_.push_back(vertPos_[endVert]);
       if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
       current = halfedge_.Pair(NextHalfedge(current));
@@ -341,7 +341,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
       UpdateVert(newVert, current, opposite);
 
-      int newHalfedge = halfedge_.size();
+      int newHalfedge = static_cast<int>(halfedge_.size());
       int oldFace = current / 3;
       int outsideVert = halfedge_.Start(current);
       halfedge_.push_back(endVert, -1, endProp);
@@ -374,7 +374,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
   if (current == edge) {
     // Separate topological unit needs no new faces to be split
-    const int newVert = vertPos_.size();
+    const int newVert = static_cast<int>(vertPos_.size());
     vertPos_.push_back(vertPos_[endVert]);
     if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
 
@@ -397,7 +397,7 @@ void Manifold::Impl::DedupeEdge(const int edge) {
 
   if (current == pair) {
     // Split the pinched vert the previous split created.
-    const int newVert = vertPos_.size();
+    const int newVert = static_cast<int>(vertPos_.size());
     vertPos_.push_back(vertPos_[endVert]);
     if (vertNormal_.size() > 0) vertNormal_.push_back(vertNormal_[endVert]);
 
@@ -431,9 +431,9 @@ void Manifold::Impl::UpdateVert(int vert, int startEdge, int endEdge) {
 // instead we duplicate the two verts and attach the manifolds the other way
 // across this edge.
 void Manifold::Impl::FormLoop(int current, int end) {
-  int startVert = vertPos_.size();
+  int startVert = static_cast<int>(vertPos_.size());
   vertPos_.push_back(vertPos_[halfedge_.Start(current)]);
-  int endVert = vertPos_.size();
+  int endVert = static_cast<int>(vertPos_.size());
   vertPos_.push_back(vertPos_[halfedge_.End(current)]);
 
   int oldMatch = halfedge_.Pair(current);
@@ -660,8 +660,8 @@ void Manifold::Impl::RecursiveEdgeSwap(const int edge, int& tag,
       halfedge_.SetProp(tri0edge[1], halfedge_.Prop(tri1edge[0]));
       halfedge_.SetProp(tri0edge[0], halfedge_.Prop(tri1edge[2]));
       halfedge_.SetProp(tri0edge[2], halfedge_.Prop(tri1edge[2]));
-      const int numProp = NumProp();
-      const int newProp = prop.size() / numProp;
+      const int numProp = numProp_;
+      const int newProp = static_cast<int>(prop.size() / numProp);
       const int propIdx0 = halfedge_.Prop(tri1edge[0]);
       const int propIdx1 = halfedge_.Prop(tri1edge[1]);
       for (int p = 0; p < numProp; ++p) {
@@ -798,13 +798,13 @@ void Manifold::Impl::SplitPinchedVerts() {
   {
     std::vector<bool> vertProcessed(NumVert(), false);
     std::vector<bool> halfedgeProcessed(nbEdges, false);
-    for (size_t i = 0; i < nbEdges; ++i) {
+    for (int i = 0; i < static_cast<int>(nbEdges); ++i) {
       if (halfedgeProcessed[i]) continue;
       int vert = halfedge_.Start(i);
       if (vert == -1) continue;
       if (vertProcessed[vert]) {
         vertPos_.push_back(vertPos_[vert]);
-        vert = NumVert() - 1;
+        vert = static_cast<int>(NumVert()) - 1;
         ForVert(i, [this, &halfedgeProcessed, vert](int current) {
           halfedgeProcessed[current] = true;
           halfedge_.SetStart(current, vert);
@@ -824,10 +824,10 @@ void Manifold::Impl::DedupeEdges() {
   while (1) {
     ZoneScopedN("DedupeEdge");
 
-    const size_t nbEdges = halfedge_.size();
-    std::vector<size_t> duplicates;
-    auto localLoop = [&](size_t start, size_t end, std::vector<bool>& local,
-                         std::vector<size_t>& results) {
+    const int nbEdges = static_cast<int>(halfedge_.size());
+    std::vector<int> duplicates;
+    auto localLoop = [&](int start, int end, std::vector<bool>& local,
+                         std::vector<int>& results) {
       // Iterate over all halfedges that start with the same vertex, and check
       // for halfedges with the same ending vertex.
       // Note: we use Vec and linear search when the number of neighbor is
@@ -906,10 +906,10 @@ void Manifold::Impl::DedupeEdges() {
       tbb::combinable<std::vector<bool>> store(
           [nbEdges]() { return std::vector<bool>(nbEdges, false); });
       tbb::parallel_for(
-          tbb::blocked_range<size_t>(0, nbEdges),
+          tbb::blocked_range<int>(0, nbEdges),
           [&store, &mutex, &duplicates, &localLoop](const auto& r) {
             auto& local = store.local();
-            std::vector<size_t> duplicatesLocal;
+            std::vector<int> duplicatesLocal;
             localLoop(r.begin(), r.end(), local, duplicatesLocal);
             if (!duplicatesLocal.empty()) {
               std::lock_guard<std::mutex> lock(mutex);
@@ -929,7 +929,7 @@ void Manifold::Impl::DedupeEdges() {
     }
 
     size_t numFlagged = 0;
-    for (size_t i : duplicates) {
+    for (int i : duplicates) {
       DedupeEdge(i);
       numFlagged++;
     }

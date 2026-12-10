@@ -133,7 +133,7 @@ struct Manifold::Impl {
                                         const MeshRelationD& meshRelation,
                                         const mat3& normalTransform,
                                         Vec<double>& properties,
-                                        int numPropVert, int stride,
+                                        size_t numPropVert, int stride,
                                         int offset = 0);
 
   void MakeEmpty(Error status);
@@ -363,12 +363,12 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
         MakeEmpty(Error::MergeIndexOutOfBounds);
         return;
       }
-      prop2vert[from] = to;
+      prop2vert[from] = static_cast<int>(to);
     }
   }
 
   const auto numProp = meshGL.numProp - 3;
-  numProp_ = numProp;
+  numProp_ = static_cast<int>(numProp);
   properties_.resize_nofill(meshGL.NumVert() * numProp);
   tolerance_ = meshGL.tolerance;
   // This will have unreferenced duplicate positions that will be removed by
@@ -393,9 +393,9 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
   triRef.resize_nofill(meshGL.NumTri());
 
   auto runIndex = meshGL.runIndex;
-  const auto runEnd = meshGL.triVerts.size();
+  const auto runEnd = static_cast<I>(meshGL.triVerts.size());
   if (runIndex.empty()) {
-    runIndex = {0, static_cast<I>(runEnd)};
+    runIndex = {0, runEnd};
   } else if (runIndex.size() == meshGL.runOriginalID.size()) {
     runIndex.push_back(runEnd);
   } else if (runIndex.size() == 1) {
@@ -403,13 +403,14 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
   }
 
   const auto startID =
-      Impl::ReserveIDs(std::max(1_uz, meshGL.runOriginalID.size()));
+      Impl::ReserveIDs(static_cast<uint32_t>(
+          std::max(1_uz, meshGL.runOriginalID.size())));
   auto runOriginalID = meshGL.runOriginalID;
   if (runOriginalID.empty()) {
     runOriginalID.push_back(startID);
   }
   for (size_t i = 0; i < runOriginalID.size(); ++i) {
-    const int meshID = startID + i;
+    const int meshID = static_cast<int>(startID + i);
     const int originalID = runOriginalID[i];
     const bool backside = meshGL.Backside(i);
     // Per-run hasNormals (runFlags bit 1). Defensively require numProp >= 3
@@ -420,8 +421,9 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
       TriRef& ref = triRef[tri];
       ref.meshID = meshID;
       ref.originalID = originalID;
-      ref.faceID = meshGL.faceID.empty() ? -1 : meshGL.faceID[tri];
-      ref.coplanarID = tri;
+      ref.faceID =
+          meshGL.faceID.empty() ? -1 : static_cast<int>(meshGL.faceID[tri]);
+      ref.coplanarID = static_cast<int>(tri);
     }
 
     if (meshGL.runTransform.empty()) {
@@ -447,14 +449,14 @@ Manifold::Impl::Impl(const MeshGLP<Precision, I>& meshGL,
   if (triRef.size() > 0) meshRelation_.triRef.reserve(numTri);
   for (size_t i = 0; i < numTri; ++i) {
     ivec3 triP, triV;
-    for (const size_t j : {0, 1, 2}) {
+    for (const int j : {0, 1, 2}) {
       const I vert = meshGL.triVerts[3 * i + j];
       if (vert >= numVert) {
         MakeEmpty(Error::VertexOutOfBounds);
         return;
       }
-      triP[j] = vert;
-      triV[j] = prop2vert.empty() ? vert : prop2vert[vert];
+      triP[j] = static_cast<int>(vert);
+      triV[j] = prop2vert.empty() ? static_cast<int>(vert) : prop2vert[vert];
     }
     if (triV[0] != triV[1] && triV[1] != triV[2] && triV[2] != triV[0]) {
       if (needsPropMap) {
@@ -515,16 +517,16 @@ template <typename Precision, typename I>
 inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
                                            int normalIdx) {
   ZoneScoped;
-  const int numProp = impl.NumProp();
-  const int numVert = impl.NumPropVert();
-  const int numTri = impl.NumTri();
+  const int numProp = impl.numProp_;
+  const int numVert = static_cast<int>(impl.NumPropVert());
+  const int numTri = static_cast<int>(impl.NumTri());
 
   const bool isOriginal = impl.meshRelation_.originalID >= 0;
   const bool updateNormals = !isOriginal && normalIdx >= 0;
 
   MeshGLP<Precision, I> out;
   out.numProp = 3 + numProp;
-  out.tolerance = impl.tolerance_;
+  out.tolerance = static_cast<Precision>(impl.tolerance_);
   if (std::is_same<Precision, float>::value)
     out.tolerance =
         std::max(out.tolerance,
@@ -532,14 +534,14 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
                                         impl.bBox_.Scale()));
   out.triVerts.resize(3 * numTri);
 
-  const int numHalfedge = impl.halfedgeTangent_.size();
+  const int numHalfedge = static_cast<int>(impl.halfedgeTangent_.size());
   out.halfedgeTangent.resize(4 * numHalfedge);
   for (int i = 0; i < numHalfedge; ++i) {
     const vec4 t = impl.halfedgeTangent_[i];
-    out.halfedgeTangent[4 * i] = t.x;
-    out.halfedgeTangent[4 * i + 1] = t.y;
-    out.halfedgeTangent[4 * i + 2] = t.z;
-    out.halfedgeTangent[4 * i + 3] = t.w;
+    out.halfedgeTangent[4 * i] = static_cast<Precision>(t.x);
+    out.halfedgeTangent[4 * i + 1] = static_cast<Precision>(t.y);
+    out.halfedgeTangent[4 * i + 2] = static_cast<Precision>(t.z);
+    out.halfedgeTangent[4 * i + 3] = static_cast<Precision>(t.w);
   }
   // Sort the triangles into runs
   out.faceID.resize(numTri);
@@ -571,7 +573,8 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
     if (!isOriginal) {
       for (const int col : {0, 1, 2, 3}) {
         for (const int row : {0, 1, 2}) {
-          mesh.runTransform.push_back(rel.transform[col][row]);
+          mesh.runTransform.push_back(
+              static_cast<Precision>(rel.transform[col][row]));
         }
       }
     }
@@ -608,9 +611,9 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
     out.vertProperties.resize(3 * numVert);
     for (int i = 0; i < numVert; ++i) {
       const vec3 v = impl.vertPos_[i];
-      out.vertProperties[3 * i] = v.x;
-      out.vertProperties[3 * i + 1] = v.y;
-      out.vertProperties[3 * i + 2] = v.z;
+      out.vertProperties[3 * i] = static_cast<Precision>(v.x);
+      out.vertProperties[3 * i + 1] = static_cast<Precision>(v.y);
+      out.vertProperties[3 * i + 2] = static_cast<Precision>(v.z);
     }
     return out;
   }
@@ -624,7 +627,7 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
          ++tri) {
       for (const int i : {0, 1, 2}) {
         const int prop = impl.halfedge_.Prop(3 * triNew2Old[tri] + i);
-        const int vert = out.triVerts[3 * tri + i];
+        const int vert = static_cast<int>(out.triVerts[3 * tri + i]);
 
         auto& bin = vertPropPair[vert];
         bool bFound = false;
@@ -636,15 +639,18 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
           }
         }
         if (bFound) continue;
-        const int idx = out.vertProperties.size() / out.numProp;
+        const int idx =
+            static_cast<int>(out.vertProperties.size() / out.numProp);
         out.triVerts[3 * tri + i] = idx;
         bin.push_back({prop, idx});
 
         for (int p : {0, 1, 2}) {
-          out.vertProperties.push_back(impl.vertPos_[vert][p]);
+          out.vertProperties.push_back(
+              static_cast<Precision>(impl.vertPos_[vert][p]));
         }
         for (int p = 0; p < numProp; ++p) {
-          out.vertProperties.push_back(impl.properties_[prop * numProp + p]);
+          out.vertProperties.push_back(
+              static_cast<Precision>(impl.properties_[prop * numProp + p]));
         }
 
         // Normalize the requested normal slot. For runs that already carry
@@ -656,7 +662,7 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
         // becomes implied by the hasNormals bit.
         if (updateNormals) {
           vec3 normal;
-          const int start = out.vertProperties.size() - out.numProp;
+          const size_t start = out.vertProperties.size() - out.numProp;
           for (int j : {0, 1, 2}) {
             normal[j] = out.vertProperties[start + 3 + normalIdx + j];
           }
@@ -670,7 +676,8 @@ inline MeshGLP<Precision, I> GetMeshGLImpl(const manifold::Manifold::Impl& impl,
           }
           normal = SafeNormalize(normal);
           for (int j : {0, 1, 2}) {
-            out.vertProperties[start + 3 + normalIdx + j] = normal[j];
+            out.vertProperties[start + 3 + normalIdx + j] =
+                static_cast<Precision>(normal[j]);
           }
         }
 
@@ -717,7 +724,8 @@ std::shared_ptr<Manifold::Impl> MakeSmoothImpl(
   for (size_t i = 0; i < numTri; ++i) {
     if (meshGL.faceID.size() == numTri) {
       impl->meshRelation_.triRef[i].faceID =
-          meshGL.faceID[impl->meshRelation_.triRef[i].faceID];
+          static_cast<int>(
+              meshGL.faceID[impl->meshRelation_.triRef[i].faceID]);
     } else {
       impl->meshRelation_.triRef[i].faceID = -1;
     }

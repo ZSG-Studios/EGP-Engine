@@ -56,7 +56,7 @@ struct UpdateMeshID {
 };
 
 int GetLabels(std::vector<int>& components,
-              const Vec<std::pair<int, int>>& edges, int numNodes) {
+              const Vec<std::pair<int, int>>& edges, size_t numNodes) {
   DisjointSets uf(numNodes);
   for (auto edge : edges) {
     if (edge.first == -1 || edge.second == -1) continue;
@@ -142,9 +142,9 @@ Manifold::Impl::Impl(Shape shape, const mat3x4 m) {
 
 void Manifold::Impl::RemoveUnreferencedVerts() {
   ZoneScoped;
-  const int numVert = NumVert();
+  const int numVert = static_cast<int>(NumVert());
   Vec<int> keep(numVert, 0);
-  auto policy = autoPolicy(numVert, 1e5);
+  auto policy = autoPolicy(numVert, 100000);
   for_each_n(policy, countAt(0), halfedge_.size(), [&keep, this](int edge) {
     const int startVert = halfedge_.Start(edge);
     if (startVert >= 0) {
@@ -162,7 +162,7 @@ void Manifold::Impl::RemoveUnreferencedVerts() {
 
 void Manifold::Impl::EagerTransformPropNormals(
     const Halfedges& halfedge, const MeshRelationD& meshRelation,
-    const mat3& normalTransform, Vec<double>& properties, int numPropVert,
+    const mat3& normalTransform, Vec<double>& properties, size_t numPropVert,
     int stride, int offset) {
   // Short-circuit when no meshID carries normals. OR semantics (any has
   // it), unlike AllHaveNormals() - mixed inputs still need the per-meshID
@@ -176,7 +176,7 @@ void Manifold::Impl::EagerTransformPropNormals(
   }
   if (!anyHasNormals) return;
   Vec<bool> propVisited(numPropVert, false);
-  for (size_t e = 0; e < halfedge.size(); ++e) {
+  for (int e = 0; e < static_cast<int>(halfedge.size()); ++e) {
     if (!TriHasNormals(meshRelation, e / 3)) continue;
     const int prop = halfedge.Prop(e);
     if (prop < 0 || propVisited[prop]) continue;
@@ -198,7 +198,7 @@ void Manifold::Impl::InitializeOriginal() {
   meshRelation_.originalID = meshID;
   auto& triRef = meshRelation_.triRef;
   triRef.resize_nofill(NumTri());
-  for_each_n(autoPolicy(NumTri(), 1e5), countAt(0), NumTri(),
+  for_each_n(autoPolicy(NumTri(), 100000), countAt(0), NumTri(),
              [meshID, &triRef](const int tri) {
                triRef[tri] = {meshID, meshID, -1, triRef[tri].coplanarID};
              });
@@ -213,7 +213,7 @@ void Manifold::Impl::InitializeOriginal() {
 
 void Manifold::Impl::SetNormalsAndCoplanar() {
   ZoneScoped;
-  const int numTri = NumTri();
+  const int numTri = static_cast<int>(NumTri());
   faceNormal_.resize(numTri);
   struct TriPriority {
     double area2;
@@ -287,7 +287,7 @@ void Manifold::Impl::DedupePropVerts() {
 
   halfedge_.MakeUnique();
   Vec<std::pair<int, int>> vert2vert(halfedge_.size(), {-1, -1});
-  for_each_n(autoPolicy(halfedge_.size(), 1e4), countAt(0), halfedge_.size(),
+  for_each_n(autoPolicy(halfedge_.size(), 10000), countAt(0), halfedge_.size(),
              [&vert2vert, numProp, this](const int edgeIdx) {
                const int pair = halfedge_.Pair(edgeIdx);
                if (pair < 0) return;
@@ -318,8 +318,9 @@ void Manifold::Impl::DedupePropVerts() {
   const int numLabels = GetLabels(vertLabels, vert2vert, numPropVert);
 
   std::vector<int> label2vert(numLabels);
-  for (size_t v = 0; v < numPropVert; ++v) label2vert[vertLabels[v]] = v;
-  for (size_t edge = 0; edge < halfedge_.size(); ++edge) {
+  for (size_t v = 0; v < numPropVert; ++v)
+    label2vert[vertLabels[v]] = static_cast<int>(v);
+  for (int edge = 0; edge < static_cast<int>(halfedge_.size()); ++edge) {
     halfedge_.SetProp(edge, label2vert[vertLabels[halfedge_.Prop(edge)]]);
   }
 }
@@ -373,9 +374,9 @@ void Manifold::Impl::CreateHalfedges(const Vec<ivec3>& triProp,
                                      const Vec<ivec3>& triVert) {
   ZoneScoped;
   const size_t numTri = triProp.size();
-  const int numHalfedge = 3 * numTri;
+  const int numHalfedge = static_cast<int>(3 * numTri);
   Vec<CreateHalfedge> halfedge(numHalfedge);
-  auto policy = autoPolicy(numTri, 1e5);
+  auto policy = autoPolicy(numTri, 100000);
 
   int vertCount = static_cast<int>(vertPos_.size());
   Vec<int> ids(numHalfedge);
@@ -753,7 +754,7 @@ void Manifold::Impl::IncrementMeshIDs() {
   // Update keys of the transform map
   std::map<int, Relation> oldTransforms;
   std::swap(meshRelation_.meshIDtransform, oldTransforms);
-  const int numMeshIDs = oldTransforms.size();
+  const uint32_t numMeshIDs = static_cast<uint32_t>(oldTransforms.size());
   int nextMeshID = ReserveIDs(numMeshIDs);
   for (const auto& pair : oldTransforms) {
     meshIDold2new.D().Insert(pair.first, nextMeshID);
@@ -761,7 +762,7 @@ void Manifold::Impl::IncrementMeshIDs() {
   }
 
   const size_t numTri = NumTri();
-  for_each_n(autoPolicy(numTri, 1e5), meshRelation_.triRef.begin(), numTri,
+  for_each_n(autoPolicy(numTri, 100000), meshRelation_.triRef.begin(), numTri,
              UpdateMeshID({meshIDold2new.D()}));
 }
 
@@ -770,11 +771,21 @@ static std::ostream& WriteOBJWithEpsilon(std::ostream& stream,
                                          const MeshGL64& mesh,
                                          std::optional<double> epsilon) {
   auto useHexFloat = []() {
+#ifdef _MSC_VER
+    char* v = nullptr;
+    size_t len = 0;
+    if (_dupenv_s(&v, &len, "MANIFOLD_OBJ_HEX_FLOAT") != 0) return false;
+#else
     const char* v = std::getenv("MANIFOLD_OBJ_HEX_FLOAT");
+#endif
     if (v == nullptr) return false;
-    return std::strcmp(v, "1") == 0 || std::strcmp(v, "true") == 0 ||
-           std::strcmp(v, "TRUE") == 0 || std::strcmp(v, "on") == 0 ||
-           std::strcmp(v, "ON") == 0;
+    const bool on = std::strcmp(v, "1") == 0 || std::strcmp(v, "true") == 0 ||
+                    std::strcmp(v, "TRUE") == 0 || std::strcmp(v, "on") == 0 ||
+                    std::strcmp(v, "ON") == 0;
+#ifdef _MSC_VER
+    std::free(v);
+#endif
+    return on;
   };
   const bool hexFloat = useHexFloat();
   auto writeValue = [&](double value) {
@@ -858,7 +869,10 @@ static std::pair<MeshGL64, std::optional<double>> ReadOBJWithEpsilon(
     // the size exceeds the limit, but we don't want exception related code
     size_t i = 0;
     char c;
-    while (!stream.eof() && (c = stream.get()) != '\n' && c != '\r')
+    while (!stream.eof() &&
+           (c = std::istream::traits_type::to_char_type(stream.get())) !=
+               '\n' &&
+           c != '\r')
       if (i < BUFFER_SIZE) buffer[i++] = c;
     if (i == BUFFER_SIZE) continue;
     buffer[i] = '\0';

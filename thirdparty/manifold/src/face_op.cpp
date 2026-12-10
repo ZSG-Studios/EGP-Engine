@@ -89,7 +89,7 @@ void WriteLocalTriangles(Halfedges& output, VecView<int> contour2Tri,
   DEBUG_ASSERT(numTri <= 2, logicErr,
                "local face path only handles tris/quads");
   std::array<ivec3, 6> localEdges;
-  const int firstOut = 3 * firstTri;
+  const int firstOut = static_cast<int>(3 * firstTri);
   int numEdge = 0;
   for (int tri = 0; tri < numTri; ++tri) {
     for (const int i : {0, 1, 2}) {
@@ -126,11 +126,11 @@ void WriteGeneralTriangulation(Halfedges& output, VecView<int> contour2Tri,
                                size_t firstTri,
                                const HalfedgeTriangulation& triangulation,
                                ExecutionContext::Impl* ctx) {
-  const int firstOut = 3 * firstTri;
+  const int firstOut = static_cast<int>(3 * firstTri);
   const size_t numTriHalfedge = 3 * triangulation.NumTri();
   for_each_n(
-      autoPolicy(numTriHalfedge, 1e5), countAt(0_uz), numTriHalfedge, ctx,
-      [&](size_t local) {
+      autoPolicy(numTriHalfedge, 100000), countAt(0), numTriHalfedge, ctx,
+      [&](int local) {
         const int out = firstOut + local;
         const Halfedge& edge =
             triangulation.halfedges[triangulation.contourEnd + local];
@@ -144,7 +144,7 @@ void WriteGeneralTriangulation(Halfedges& output, VecView<int> contour2Tri,
         }
       });
 
-  for_each_n(autoPolicy(triangulation.contourEnd, 1e5), countAt(0_uz),
+  for_each_n(autoPolicy(triangulation.contourEnd, 100000), countAt(0_uz),
              triangulation.contourEnd, ctx, [&](size_t contour) {
                const Halfedge& edge = triangulation.halfedges[contour];
                if (edge.pairedHalfedge < 0) return;
@@ -164,7 +164,7 @@ void WriteGeneralTriangulation(Halfedges& output, VecView<int> contour2Tri,
 void WriteTriRefs(VecView<vec3> triNormal, VecView<TriRef> triRef,
                   size_t firstTri, size_t numTri, vec3 normal, TriRef ref,
                   ExecutionContext::Impl* ctx) {
-  for_each_n(autoPolicy(numTri, 1e5), countAt(0_uz), numTri, ctx,
+  for_each_n(autoPolicy(numTri, 100000), countAt(0_uz), numTri, ctx,
              [&](size_t tri) {
                triNormal[firstTri + tri] = normal;
                triRef[firstTri + tri] = ref;
@@ -286,7 +286,7 @@ void Manifold::Impl::Face2Tri(const Vec<int>& faceEdge,
   tbb::concurrent_unordered_map<int, HalfedgeTriangulation> results;
   // precompute number of triangles per face, and launch async tasks to
   // triangulate complex faces
-  for_each(autoPolicy(faceEdge.size(), 1e5), countAt(0_uz),
+  for_each(autoPolicy(faceEdge.size(), 100000), countAt(0_uz),
            countAt(faceEdge.size() - 1), ctx, [&](size_t face) {
              const int numEdge = faceEdge[face + 1] - faceEdge[face];
              if (numEdge == 0) {
@@ -339,10 +339,10 @@ void Manifold::Impl::Face2Tri(const Vec<int>& faceEdge,
     outputFace(face, triOffset[face], resultPtr);
   };
   // set triangles in parallel
-  for_each(autoPolicy(faceEdge.size(), 1e4), countAt(0_uz),
+  for_each(autoPolicy(faceEdge.size(), 10000), countAt(0_uz),
            countAt(faceEdge.size() - 1), ctx, processFace2);
 #else
-  for (size_t face = 0; face < faceEdge.size() - 1; ++face) {
+  for (int face = 0; face < static_cast<int>(faceEdge.size()) - 1; ++face) {
     if (IsCancelled(ctx)) return;
     const HalfedgeTriangulation* resultPtr = nullptr;
     auto result = results.find(face);
@@ -352,7 +352,7 @@ void Manifold::Impl::Face2Tri(const Vec<int>& faceEdge,
 #endif
 
   if (IsCancelled(ctx)) return;
-  for_each(autoPolicy(faceHalfedge.size(), 1e5), countAt(0_uz),
+  for_each(autoPolicy(faceHalfedge.size(), 100000), countAt(0_uz),
            countAt(faceHalfedge.size()), ctx, [&](size_t edge) {
              const int triEdge = contour2Tri[edge];
              if (triEdge < 0) return;
@@ -434,7 +434,7 @@ Polygons Manifold::Impl::Project() const {
   const mat2x3 projection = GetAxisAlignedProjection({0, 0, 1});
   Vec<Halfedge> cusps(NumEdge());
   size_t numCusps = 0;
-  for (size_t i = 0; i < halfedge_.size(); ++i) {
+  for (int i = 0; i < static_cast<int>(halfedge_.size()); ++i) {
     const int pair = halfedge_.Pair(i);
     if (faceNormal_[halfedge_.Pair(pair) / 3].z >= 0 &&
         faceNormal_[pair / 3].z < 0) {

@@ -270,13 +270,13 @@ class Collider {
     DEBUG_ASSERT(leafBB.size() == leafMorton.size(), userErr,
                  "vectors must be the same length");
     if (leafBB.size() == 0) return;
-    int num_nodes = 2 * leafBB.size() - 1;
+    size_t num_nodes = 2 * leafBB.size() - 1;
     // assign and allocate members
     nodeBBox_.resize_nofill(num_nodes);
     nodeParent_.resize(num_nodes, -1);
     internalChildren_.resize(leafBB.size() - 1, std::make_pair(-1, -1));
     // organize tree
-    for_each_n(autoPolicy(NumInternal(), 1e4), countAt(0), NumInternal(),
+    for_each_n(autoPolicy(NumInternal(), 10000), countAt(0), NumInternal(),
                collider_internal::CreateRadixTree(
                    {nodeParent_, internalChildren_, leafMorton}));
     UpdateBoxes(leafBB);
@@ -297,7 +297,7 @@ class Collider {
     // create global counters
     Vec<int> counter(NumInternal(), 0);
     // kernel over leaves to save internal Boxes
-    for_each_n(autoPolicy(NumInternal(), 1e3), countAt(0), NumLeaves(),
+    for_each_n(autoPolicy(NumInternal(), 1000), countAt(0), NumLeaves(),
                collider_internal::BuildInternalBoxes(
                    {nodeBBox_, counter, nodeParent_, internalChildren_}));
   }
@@ -313,7 +313,7 @@ class Collider {
   }
 
   template <const bool selfCollision = false, typename F, typename Recorder>
-  void Collisions(Recorder& recorder, F f, int n, bool parallel = true,
+  void Collisions(Recorder& recorder, F f, size_t n, bool parallel = true,
                   ExecutionContext::Impl* ctx = nullptr) const {
     ZoneScoped;
     using collider_internal::FindCollision;

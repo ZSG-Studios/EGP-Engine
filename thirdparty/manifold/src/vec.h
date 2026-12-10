@@ -146,15 +146,15 @@ class Vec : public VecView<T> {
       this->ptr_ = other.ptr_;
       this->size_ = other.size_;
       this->capacity_ = other.capacity_;
-      return *this;
-    }
-    this->size_ = other.size_;
-    this->capacity_ = other.size_;
-    if (this->size_ != 0) {
-      this->ptr_ = reinterpret_cast<T*>(malloc(this->size_ * sizeof(T)));
-      ASSERT(this->ptr_ != nullptr, std::bad_alloc());
-      TracyAllocS(this->ptr_, this->size_ * sizeof(T), 3);
-      manifold::copy(other.begin(), other.end(), this->ptr_);
+    } else {
+      this->size_ = other.size_;
+      this->capacity_ = other.size_;
+      if (this->size_ != 0) {
+        this->ptr_ = reinterpret_cast<T*>(malloc(this->size_ * sizeof(T)));
+        ASSERT(this->ptr_ != nullptr, std::bad_alloc());
+        TracyAllocS(this->ptr_, this->size_ * sizeof(T), 3);
+        manifold::copy(other.begin(), other.end(), this->ptr_);
+      }
     }
     return *this;
   }

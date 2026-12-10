@@ -170,7 +170,7 @@ inline double acos(double x) {
   hx = xx >> 32;
   ix = hx & 0x7fffffff;
   if (ix >= 0x3ff00000) {
-    lx = xx;
+    lx = static_cast<uint32_t>(xx);
     if (((ix - 0x3ff00000) | lx) == 0) {
       if (hx >> 31) return 2 * pio2_hi + 0x1p-120f;
       return 0;

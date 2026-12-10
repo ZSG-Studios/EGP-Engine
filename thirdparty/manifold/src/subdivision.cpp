@@ -43,7 +43,9 @@ class Partition {
            sortedDivisions[3];
   }
 
-  int NumInterior() const { return vertBary.size() - InteriorOffset(); }
+  int NumInterior() const {
+    return static_cast<int>(vertBary.size()) - InteriorOffset();
+  }
 
   static Partition GetPartition(ivec4 divisions) {
     if (divisions[0] == 0) return Partition();  // skip wrong side of quad
@@ -117,7 +119,7 @@ class Partition {
     newVerts.resize_nofill(vertBary.size());
     std::iota(newVerts.begin() + old, newVerts.end(), interiorOffset);
 
-    const int numTri = triVert.size();
+    const size_t numTri = triVert.size();
     Vec<ivec3> newTriVert(numTri);
     for_each_n(autoPolicy(numTri), countAt(0), numTri,
                [&newTriVert, &outTri, &newVerts, this](const int tri) {
@@ -199,10 +201,10 @@ class Partition {
         const int ns =
             std::min(n[0] - 2, (int)std::round((f - n[1] * n[1]) / (2 * n[0])));
         // height from n[0]: nh <= n[2]
-        const int nh =
-            std::max(1., std::round(std::sqrt(n[2] * n[2] - ns * ns)));
+        const int nh = static_cast<int>(
+            std::max(1., std::round(std::sqrt(n[2] * n[2] - ns * ns))));
 
-        const int hOffset = partition.vertBary.size();
+        const int hOffset = static_cast<int>(partition.vertBary.size());
         const vec4 middleBary = partition.vertBary[edgeOffsets[0] + ns - 1];
         for (int j = 1; j < nh; ++j) {
           partition.vertBary.push_back(
@@ -335,15 +337,15 @@ class Partition {
           edgeAdded[3] - 1 - (edgeAdded[3] * i) / partitions;
       const int nextOffset1 = GetEdgeVert(1, cornerOffset1 + 1);
       const int nextOffset3 = GetEdgeVert(3, cornerOffset3 + 1);
-      const int added = std::round(la::lerp(
-          (double)edgeAdded[0], (double)edgeAdded[2], (double)i / partitions));
+      const int added = static_cast<int>(std::round(la::lerp(
+          (double)edgeAdded[0], (double)edgeAdded[2], (double)i / partitions)));
 
       newCornerVerts[1] = GetEdgeVert(1, cornerOffset1);
       newCornerVerts[2] = GetEdgeVert(3, cornerOffset3);
       newEdgeAdded[0] = std::abs(nextOffset1 - newEdgeOffsets[0]) - 1;
       newEdgeAdded[1] = added;
       newEdgeAdded[2] = std::abs(nextOffset3 - newEdgeOffsets[2]) - 1;
-      newEdgeOffsets[1] = vertBary.size();
+      newEdgeOffsets[1] = static_cast<int>(vertBary.size());
       newEdgeOffsets[2] = nextOffset3;
 
       for (int j = 0; j < added; ++j) {
@@ -457,7 +459,7 @@ Manifold::Impl::BaryIndices Manifold::Impl::GetIndices(int halfedge) const {
  * version if desired.
  */
 void Manifold::Impl::FillRetainedVerts(Vec<Barycentric>& vertBary) const {
-  const int numTri = halfedge_.size() / 3;
+  const int numTri = static_cast<int>(halfedge_.size() / 3);
   for (int tri = 0; tri < numTri; ++tri) {
     for (const int i : {0, 1, 2}) {
       const BaryIndices indices = GetIndices(3 * tri + i);
@@ -480,11 +482,11 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
     std::function<int(vec3, vec4, vec4)> edgeDivisions, bool keepInterior) {
   halfedge_.MakeUnique();
   Vec<TmpEdge> edges = CreateTmpEdges(halfedge_);
-  const int numVert = NumVert();
-  const int numEdge = edges.size();
-  const int numTri = NumTri();
+  const int numVert = static_cast<int>(NumVert());
+  const int numEdge = static_cast<int>(edges.size());
+  const int numTri = static_cast<int>(NumTri());
   Vec<int> half2Edge(2 * numEdge);
-  auto policy = autoPolicy(numEdge, 1e4);
+  auto policy = autoPolicy(numEdge, 10000);
   for_each_n(policy, countAt(0), numEdge,
              [&half2Edge, &edges, this](const int edge) {
                const int idx = edges[edge].halfedgeIdx;
@@ -536,7 +538,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
           auto Added = [&edgeAdded, &half2Edge, thisAdded, this](int he) {
             int longest = 0;
             int total = 0;
-            for (int _ : {0, 1, 2}) {
+            for (int count = 0; count < 3; ++count) {
               const int added = edgeAdded[half2Edge[he]];
               longest = la::max(longest, added);
               total += added;
@@ -548,7 +550,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                 break;
               }
             }
-            const int minExtra = longest * 0.2 + 1;
+            const int minExtra = static_cast<int>(longest * 0.2 + 1);
             const int extra = 2 * longest + minExtra - total;
             if (longest == 0) return 0;
             return extra > 0 ? (extra * (longest - thisAdded)) / longest : 0;
@@ -564,7 +566,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                  numVert);
 
   Vec<Barycentric> vertBary(edgeOffset.back() + edgeAdded.back());
-  const int totalEdgeAdded = vertBary.size() - numVert;
+  const int totalEdgeAdded = static_cast<int>(vertBary.size()) - numVert;
   FillRetainedVerts(vertBary);
   for_each_n(policy, countAt(0), numEdge,
              [&vertBary, &edges, &edgeAdded, &edgeOffset, this](const int i) {
@@ -690,8 +692,8 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
   vertPos_ = newVertPos;
 
   if (numProp_ > 0) {
-    const int numPropVert = NumPropVert();
-    const int addedVerts = NumVert() - numVert;
+    const int numPropVert = static_cast<int>(NumPropVert());
+    const int addedVerts = static_cast<int>(NumVert()) - numVert;
     const int propOffset = numPropVert - numVert;
     // duplicate the prop verts along all new edges even though this is
     // unnecessary for edges that share the same prop verts. The duplicates will
@@ -709,7 +711,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
           const int vert = numPropVert + i;
           const Barycentric bary = vertBary[numVert + i];
           const ivec4 halfedges = faceHalfedges[bary.tri];
-          const int numProp = NumProp();
+          const int numProp = numProp_;
 
           for (int p = 0; p < numProp; ++p) {
             if (halfedges[3] < 0) {
@@ -737,7 +739,7 @@ Vec<Barycentric> Manifold::Impl::Subdivide(
                 addedVerts](const int i) {
                  const int n = edgeAdded[i];
                  const int offset = edgeOffset[i] + propOffset + addedVerts;
-                 const int numProp = NumProp();
+                 const int numProp = numProp_;
 
                  const double frac = 1.0 / (n + 1);
                  const int halfedgeIdx = halfedge_.Pair(edges[i].halfedgeIdx);

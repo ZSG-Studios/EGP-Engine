@@ -34,7 +34,7 @@ struct CurvatureAngles {
   VecView<const vec3> vertPos;
   VecView<const vec3> triNormal;
 
-  void operator()(size_t tri) {
+  void operator()(int tri) {
     vec3 edge[3];
     vec3 edgeLength(0.0);
     for (int i : {0, 1, 2}) {
@@ -72,7 +72,7 @@ struct CurvatureAngles {
 struct CheckHalfedges {
   const Halfedges& halfedges;
 
-  bool operator()(size_t edge) const {
+  bool operator()(int edge) const {
     const int start = halfedges.Start(edge);
     const int end = halfedges.End(edge);
     const int pair = halfedges.Pair(edge);
@@ -84,7 +84,7 @@ struct CheckHalfedges {
     if (pair == -1) return false;
 
     bool good = true;
-    good &= halfedges.Pair(pair) == static_cast<int>(edge);
+    good &= halfedges.Pair(pair) == edge;
     good &= start != end;
     good &= start == halfedges.End(pair);
     good &= end == halfedges.Start(pair);
@@ -102,7 +102,7 @@ namespace manifold {
 bool Manifold::Impl::IsManifold() const {
   if (halfedge_.size() == 0) return true;
   if (halfedge_.size() % 3 != 0) return false;
-  return all_of(countAt(0_uz), countAt(halfedge_.size()),
+  return all_of(countAt(0), countAt(static_cast<int>(halfedge_.size())),
                 CheckHalfedges{halfedge_});
 }
 
@@ -195,7 +195,8 @@ bool Manifold::Impl::IsSelfIntersecting() const {
  */
 bool Manifold::Impl::MatchesTriNormals() const {
   if (halfedge_.size() == 0 || faceNormal_.size() != NumTri()) return true;
-  return all_of(countAt(0_uz), countAt(NumTri()), [this](size_t face) {
+  return all_of(countAt(0), countAt(static_cast<int>(NumTri())),
+                [this](int face) {
     if (halfedge_.Pair(3 * face) < 0) return true;
 
     const mat2x3 projection = GetAxisAlignedProjection(faceNormal_[face]);
@@ -222,7 +223,8 @@ bool Manifold::Impl::MatchesTriNormals() const {
  */
 int Manifold::Impl::NumDegenerateTris() const {
   if (halfedge_.size() == 0 || faceNormal_.size() != NumTri()) return true;
-  return count_if(countAt(0_uz), countAt(NumTri()), [this](size_t face) {
+  return static_cast<int>(count_if(
+      countAt(0), countAt(static_cast<int>(NumTri())), [this](int face) {
     if (halfedge_.Pair(3 * face) < 0) return true;
 
     const mat2x3 projection = GetAxisAlignedProjection(faceNormal_[face]);
@@ -232,7 +234,7 @@ int Manifold::Impl::NumDegenerateTris() const {
 
     const int ccw = CCW(v[0], v[1], v[2], tolerance_ / 2);
     return ccw == 0;
-  });
+  }));
 }
 
 /**
@@ -240,13 +242,15 @@ int Manifold::Impl::NumDegenerateTris() const {
  */
 bool Manifold::Impl::IsConvex() const {
   // Convex shape must have genus of 0
-  int chi = NumVert() - NumEdge() + NumTri();
-  int genus = 1 - chi / 2;
+  const int64_t chi = static_cast<int64_t>(NumVert()) -
+                      static_cast<int64_t>(NumEdge()) +
+                      static_cast<int64_t>(NumTri());
+  const int64_t genus = 1 - chi / 2;
   if (genus != 0) return false;
 
   // Iterate across all edges; return false if any edges are concave
-  const size_t nbEdges = halfedge_.size();
-  return all_of(countAt(0_uz), countAt(nbEdges), [this](size_t idx) {
+  const int nbEdges = static_cast<int>(halfedge_.size());
+  return all_of(countAt(0), countAt(nbEdges), [this](int idx) {
     if (!halfedge_.IsForward(idx)) return true;
 
     const vec3 normal0 = faceNormal_[idx / 3];
@@ -266,14 +270,14 @@ double Manifold::Impl::GetProperty(Property prop) const {
   ZoneScoped;
   if (IsEmpty()) return 0;
 
-  auto Volume = [this](size_t tri) {
+  auto Volume = [this](int tri) {
     const vec3 v = vertPos_[halfedge_.Start(3 * tri)];
     vec3 crossP = la::cross(vertPos_[halfedge_.Start(3 * tri + 1)] - v,
                             vertPos_[halfedge_.Start(3 * tri + 2)] - v);
     return la::dot(crossP, v) / 6.0;
   };
 
-  auto Area = [this](size_t tri) {
+  auto Area = [this](int tri) {
     const vec3 v = vertPos_[halfedge_.Start(3 * tri)];
     return la::length(la::cross(vertPos_[halfedge_.Start(3 * tri + 1)] - v,
                                 vertPos_[halfedge_.Start(3 * tri + 2)] - v)) /
@@ -283,7 +287,7 @@ double Manifold::Impl::GetProperty(Property prop) const {
   // Kahan summation
   double value = 0;
   double valueCompensation = 0;
-  for (size_t i = 0; i < NumTri(); ++i) {
+  for (int i = 0; i < static_cast<int>(NumTri()); ++i) {
     const double value1 = prop == Property::SurfaceArea ? Area(i) : Volume(i);
     const double t = value + value1;
     valueCompensation += (value - t) + value1;
@@ -301,10 +305,10 @@ void Manifold::Impl::CalculateCurvature(int gaussianIdx, int meanIdx) {
   Vec<double> vertGaussianCurvature(NumVert(), kTwoPi);
   Vec<double> vertArea(NumVert(), 0);
   Vec<double> degree(NumVert(), 0);
-  auto policy = autoPolicy(NumTri(), 1e4);
-  for_each(policy, countAt(0_uz), countAt(NumTri()),
-           CurvatureAngles{vertMeanCurvature, vertGaussianCurvature, vertArea,
-                           degree, halfedge_, vertPos_, faceNormal_});
+  auto policy = autoPolicy(NumTri(), 10000);
+  for_each_n(policy, countAt(0), NumTri(),
+             CurvatureAngles{vertMeanCurvature, vertGaussianCurvature, vertArea,
+                             degree, halfedge_, vertPos_, faceNormal_});
   for_each_n(policy, countAt(0), NumVert(),
              [&vertMeanCurvature, &vertGaussianCurvature, &vertArea,
               &degree](const int vert) {
@@ -313,14 +317,14 @@ void Manifold::Impl::CalculateCurvature(int gaussianIdx, int meanIdx) {
                vertGaussianCurvature[vert] *= factor;
              });
 
-  const int oldNumProp = NumProp();
+  const int oldNumProp = numProp_;
   const int numProp = std::max(oldNumProp, std::max(gaussianIdx, meanIdx) + 1);
   const Vec<double> oldProperties = properties_;
   properties_ = Vec<double>(numProp * NumPropVert(), 0);
   numProp_ = numProp;
 
   Vec<uint8_t> counters(NumPropVert(), 0);
-  for_each_n(policy, countAt(0_uz), NumTri(), [&](const size_t tri) {
+  for_each_n(policy, countAt(0), NumTri(), [&](const int tri) {
     for (const int i : {0, 1, 2}) {
       const int edge = 3 * tri + i;
       const int vert = halfedge_.Start(edge);

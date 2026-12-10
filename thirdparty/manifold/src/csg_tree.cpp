@@ -254,13 +254,15 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
     edgeIndices.push_back(numEdge * 2);
     triIndices.push_back(numTri);
     propVertIndices.push_back(numPropVert);
-    numVert += node->pImpl_->NumVert();
-    numEdge += node->pImpl_->NumEdge();
-    numTri += node->pImpl_->NumTri();
-    const int numProp = node->pImpl_->NumProp();
+    numVert += static_cast<int>(node->pImpl_->NumVert());
+    numEdge += static_cast<int>(node->pImpl_->NumEdge());
+    numTri += static_cast<int>(node->pImpl_->NumTri());
+    const int numProp = node->pImpl_->numProp_;
     numPropOut = std::max(numPropOut, numProp);
     numPropVert +=
-        numProp == 0 ? 1 : node->pImpl_->properties_.size() / numProp;
+        numProp == 0
+            ? 1
+            : static_cast<int>(node->pImpl_->properties_.size() / numProp);
   }
 
   Manifold::Impl combined;
@@ -315,7 +317,7 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
             });
 
         if (node->pImpl_->NumProp() > 0) {
-          const int numProp = node->pImpl_->NumProp();
+          const int numProp = node->pImpl_->numProp_;
           auto& oldProp = node->pImpl_->properties_;
           auto& newProp = combined.properties_;
           for (int p = 0; p < numProp; ++p) {
@@ -397,7 +399,7 @@ std::shared_ptr<CsgLeafNode> CsgLeafNode::Compose(
 
   for (size_t i = 0; i < nodes.size(); i++) {
     auto& node = nodes[i];
-    const int offset = i * meshIDCounterSnapshot;
+    const int offset = static_cast<int>(i * meshIDCounterSnapshot);
 
     for (const auto& pair : node->pImpl_->meshRelation_.meshIDtransform) {
       Manifold::Impl::Relation rel = pair.second;

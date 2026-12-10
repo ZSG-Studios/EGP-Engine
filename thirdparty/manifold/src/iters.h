@@ -242,7 +242,7 @@ struct StridedRange {
     using iterator_category = typename std::iterator_traits<
         std::remove_const_t<Iter>>::iterator_category;
 
-    constexpr StridedRangeIter(Iter iter_, int stride_)
+    constexpr StridedRangeIter(Iter iter_, size_t stride_)
         : iter(iter_), stride(stride_) {}
 
     constexpr reference operator*() { return *iter; }

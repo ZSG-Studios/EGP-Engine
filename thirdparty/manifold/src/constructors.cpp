@@ -176,7 +176,7 @@ Manifold Manifold::Sphere(double radius, int circularSegments) {
                                : Quality::GetCircularSegments(radius) / 4;
   auto pImpl_ = std::make_shared<Impl>(Impl::Shape::Octahedron);
   pImpl_->Subdivide([n](vec3, vec4, vec4) { return n - 1; });
-  for_each_n(autoPolicy(pImpl_->NumVert(), 1e5), pImpl_->vertPos_.begin(),
+  for_each_n(autoPolicy(pImpl_->NumVert(), 100000), pImpl_->vertPos_.begin(),
              pImpl_->NumVert(), [radius](vec3& v) {
                v = vec3(la::cos(kHalfPi * (1.0 - v.x)),
                         la::cos(kHalfPi * (1.0 - v.y)),
@@ -232,7 +232,7 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
   size_t idx = 0;
   PolygonsIdx polygonsIndexed;
   for (auto& poly : crossSection) {
-    nCrossSection += poly.size();
+    nCrossSection += static_cast<int>(poly.size());
     SimplePolygonIdx simpleIndexed;
     for (const vec2& polyVert : poly) {
       vertPos.push_back({polyVert.x, polyVert.y, 0.0});
@@ -246,13 +246,14 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
     vec2 scale = la::lerp(vec2(1.0), scaleTop, alpha);
     mat2 rotation({cosd(phi), sind(phi)}, {-sind(phi), cosd(phi)});
     mat2 transform = mat2({scale.x, 0.0}, {0.0, scale.y}) * rotation;
-    size_t j = 0;
-    size_t polyStart = 0;
+    int j = 0;
+    int polyStart = 0;
     for (const auto& poly : crossSection) {
-      for (size_t vert = 0; vert < poly.size(); ++vert) {
-        size_t offset = polyStart + nCrossSection * i;
-        size_t thisVert = vert + offset;
-        size_t lastVert = (vert == 0 ? poly.size() : vert) - 1 + offset;
+      const int polySize = static_cast<int>(poly.size());
+      for (int vert = 0; vert < polySize; ++vert) {
+        int offset = polyStart + nCrossSection * i;
+        int thisVert = vert + offset;
+        int lastVert = (vert == 0 ? polySize : vert) - 1 + offset;
         if (i == nDivisions && isCone) {
           triVerts.push_back(ivec3(nCrossSection * i + j,
                                    lastVert - nCrossSection,
@@ -267,7 +268,7 @@ Manifold Manifold::Extrude(const Polygons& crossSection, double height,
         }
       }
       ++j;
-      polyStart += poly.size();
+      polyStart += polySize;
     }
   }
   if (isCone)
@@ -345,7 +346,8 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
   const int nDivisions =
       circularSegments > 2
           ? circularSegments
-          : Quality::GetCircularSegments(radius) * revolveDegrees / 360;
+          : static_cast<int>(Quality::GetCircularSegments(radius) *
+                             revolveDegrees / 360);
 
   auto pImpl_ = std::make_shared<Impl>();
   auto& vertPos = pImpl_->vertPos_;
@@ -360,8 +362,8 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
   const int nSlices = isFullRevolution ? nDivisions : nDivisions + 1;
 
   for (const auto& poly : polygons) {
-    size_t nPosVerts = 0;
-    size_t nRevolveAxisVerts = 0;
+    int nPosVerts = 0;
+    int nRevolveAxisVerts = 0;
     for (auto& pt : poly) {
       if (pt.x > 0) {
         nPosVerts++;
@@ -371,7 +373,7 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
     }
 
     for (size_t polyVert = 0; polyVert < poly.size(); ++polyVert) {
-      const size_t startPosIndex = vertPos.size();
+      const int startPosIndex = static_cast<int>(vertPos.size());
 
       if (!isFullRevolution) startPoses.push_back(startPosIndex);
 
@@ -409,7 +411,8 @@ Manifold Manifold::Revolve(const Polygons& crossSection, int circularSegments,
           }
         }
       }
-      if (!isFullRevolution) endPoses.push_back(vertPos.size() - 1);
+      if (!isFullRevolution)
+        endPoses.push_back(static_cast<int>(vertPos.size()) - 1);
     }
   }
 
@@ -459,7 +462,8 @@ std::vector<Manifold> Manifold::Decompose() const {
     return {PropagateStatus(pImpl_->status_)};
   }
   DisjointSets uf(NumVert());
-  for (size_t edge = 0; edge < pImpl_->halfedge_.size(); ++edge) {
+  const int numHalfedge = static_cast<int>(pImpl_->halfedge_.size());
+  for (int edge = 0; edge < numHalfedge; ++edge) {
     if (pImpl_->halfedge_.IsForward(edge)) {
       uf.unite(pImpl_->halfedge_.Start(edge), pImpl_->halfedge_.End(edge));
     }
@@ -474,7 +478,7 @@ std::vector<Manifold> Manifold::Decompose() const {
   }
   Vec<int> vertLabel(componentIndices);
 
-  const int numVert = NumVert();
+  const int numVert = static_cast<int>(NumVert());
   std::vector<Manifold> meshes;
   for (int i = 0; i < numComponents; ++i) {
     auto impl = std::make_shared<Impl>();
@@ -483,7 +487,7 @@ std::vector<Manifold> Manifold::Decompose() const {
     impl->tolerance_ = pImpl_->tolerance_;
 
     Vec<int> vertNew2Old(numVert);
-    const int nVert =
+    const auto nVert =
         copy_if(countAt(0), countAt(numVert), vertNew2Old.begin(),
                 [i, &vertLabel](int v) { return vertLabel[v] == i; }) -
         vertNew2Old.begin();

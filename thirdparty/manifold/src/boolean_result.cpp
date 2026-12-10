@@ -72,7 +72,8 @@ struct CountVerts {
 
   void operator()(size_t i) {
     for (size_t j : {0, 1, 2})
-      count[i] += std::abs(inclusion[halfedges.Start(3 * i + j)]);
+      count[i] += std::abs(
+          inclusion[halfedges.Start(static_cast<int>(3 * i + j))]);
   }
 };
 
@@ -385,7 +386,7 @@ void AppendPartialEdges(Manifold::Impl& outR, Vec<Halfedge>& halfedgeR,
 void AppendNewEdges(
     Manifold::Impl& outR, Vec<Halfedge>& halfedgeR, Vec<int>& facePtrR,
     concurrent_map<std::pair<int, int>, std::vector<EdgePos>>& edgesNew,
-    Vec<TriRef>& halfedgeRef, const Vec<int>& facePQ2R, const int numFaceP,
+    Vec<TriRef>& halfedgeRef, const Vec<int>& facePQ2R, const size_t numFaceP,
     ExecutionContext::Impl* ctx) {
   ZoneScoped;
   // Pair up each edge's verts and distribute to faces based on indices in key.
@@ -522,7 +523,7 @@ void UpdateReference(Manifold::Impl& outR, const Manifold::Impl& inP,
   // keep partial output from feeding unconditional downstream consumers.
   const int offsetQ = Manifold::Impl::meshIDCounter_;
   for_each_n(
-      autoPolicy(outR.NumTri(), 1e5), outR.meshRelation_.triRef.begin(),
+      autoPolicy(outR.NumTri(), 100000), outR.meshRelation_.triRef.begin(),
       outR.NumTri(), ctx,
       MapTriRef({inP.meshRelation_.triRef, inQ.meshRelation_.triRef, offsetQ}));
   if (IsCancelled(ctx)) return;
@@ -574,22 +575,22 @@ void CreateProperties(Manifold::Impl& outR, const Manifold::Impl& inP,
   ZoneScoped;
   // Invariant: every ctx-passing parallel op is followed by IsCancelled to
   // keep partial output from feeding unconditional downstream consumers.
-  const int numPropP = inP.NumProp();
-  const int numPropQ = inQ.NumProp();
+  const int numPropP = inP.numProp_;
+  const int numPropQ = inQ.numProp_;
   const int numProp = std::max(numPropP, numPropQ);
   outR.numProp_ = numProp;
   if (numProp == 0) return;
 
-  const int numTri = outR.NumTri();
+  const int numTri = static_cast<int>(outR.NumTri());
   Vec<vec3> bary(outR.halfedge_.size());
-  for_each_n(autoPolicy(numTri, 1e4), countAt(0), numTri, ctx,
+  for_each_n(autoPolicy(numTri, 10000), countAt(0), numTri, ctx,
              Barycentric{bary, outR.meshRelation_.triRef, inP.vertPos_,
                          inQ.vertPos_, outR.vertPos_, inP.halfedge_,
                          inQ.halfedge_, outR.halfedge_, outR.epsilon_});
   if (IsCancelled(ctx)) return;
 
   using Entry = std::pair<ivec3, int>;
-  int idMissProp = outR.NumVert();
+  int idMissProp = static_cast<int>(outR.NumVert());
   std::vector<std::vector<Entry>> propIdx(outR.NumVert() + 1);
   std::vector<int> propMissIdx[2];
   propMissIdx[0].resize(inQ.NumPropVert(), -1);
@@ -835,14 +836,14 @@ Manifold::Impl Boolean3::Result(OpType op) const {
   outR.vertPos_.resize_nofill(numVertR);
   // Add vertices, duplicating for inclusion numbers not in [-1, 1].
   // Retained vertices from P and Q:
-  for_each_n(autoPolicy(inP_.NumVert(), 1e4), countAt(0), inP_.NumVert(), ctx_,
+  for_each_n(autoPolicy(inP_.NumVert(), 10000), countAt(0), inP_.NumVert(), ctx_,
              DuplicateVerts({outR.vertPos_, i03, vP2R, inP_.vertPos_}));
-  for_each_n(autoPolicy(inQ_.NumVert(), 1e4), countAt(0), inQ_.NumVert(), ctx_,
+  for_each_n(autoPolicy(inQ_.NumVert(), 10000), countAt(0), inQ_.NumVert(), ctx_,
              DuplicateVerts({outR.vertPos_, i30, vQ2R, inQ_.vertPos_}));
   // New vertices created from intersections:
-  for_each_n(autoPolicy(i12.size(), 1e4), countAt(0), i12.size(), ctx_,
+  for_each_n(autoPolicy(i12.size(), 10000), countAt(0), i12.size(), ctx_,
              DuplicateVerts({outR.vertPos_, i12, v12R, xv12_.v12}));
-  for_each_n(autoPolicy(i21.size(), 1e4), countAt(0), i21.size(), ctx_,
+  for_each_n(autoPolicy(i21.size(), 10000), countAt(0), i21.size(), ctx_,
              DuplicateVerts({outR.vertPos_, i21, v21R, xv21_.v12}));
   if (auto c = phase(__LINE__)) return *c;
 

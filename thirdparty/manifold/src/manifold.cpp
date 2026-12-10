@@ -96,9 +96,10 @@ void Quality::SetCircularSegments(int number) {
  */
 int Quality::GetCircularSegments(double radius) {
   if (circularSegments_ > 0) return circularSegments_;
-  int nSegA = 360.0 / circularAngle_;
-  int nSegL = 2.0 * std::abs(radius) * kPi / circularEdgeLength_;
-  int nSeg = fmin(nSegA, nSegL) + 3;
+  int nSegA = static_cast<int>(360.0 / circularAngle_);
+  int nSegL =
+      static_cast<int>(2.0 * std::abs(radius) * kPi / circularEdgeLength_);
+  int nSeg = std::min(nSegA, nSegL) + 3;
   nSeg -= nSeg % 4;
   return std::max(nSeg, 4);
 }
@@ -412,8 +413,10 @@ Manifold Manifold::Simplify(double tolerance) const {
  * mesh, so it is best to call Decompose() first.
  */
 int Manifold::Genus() const {
-  int chi = NumVert() - NumEdge() + NumTri();
-  return 1 - chi / 2;
+  const int64_t chi = static_cast<int64_t>(NumVert()) -
+                      static_cast<int64_t>(NumEdge()) +
+                      static_cast<int64_t>(NumTri());
+  return static_cast<int>(1 - chi / 2);
 }
 
 /**
@@ -626,7 +629,7 @@ Manifold Manifold::SetProperties(
   if (leafImpl->status_ != Error::NoError)
     return PropagateStatus(leafImpl->status_);
   auto pImpl = std::make_shared<Impl>(*leafImpl);
-  const int oldNumProp = NumProp();
+  const int oldNumProp = pImpl->numProp_;
   const Vec<double> oldProperties = pImpl->properties_;
 
   if (numProp == 0) {
