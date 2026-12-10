@@ -409,7 +409,7 @@ TEST_CASE("[BitMap] Convert to image") {
 	ERR_PRINT_OFF
 	img = bit_map.convert_to_image();
 	ERR_PRINT_ON
-	CHECK_MESSAGE(img.is_valid(), "We should receive a valid Image Object even if BitMap is not created yet");
+	REQUIRE_MESSAGE(img.is_valid(), "We should receive a valid Image Object even if BitMap is not created yet");
 	CHECK_MESSAGE(img->get_format() == Image::FORMAT_L8, "We should receive a valid Image Object even if BitMap is not created yet");
 	CHECK_MESSAGE(img->get_size() == (Size2i(0, 0)), "Image should have no width or height, because BitMap has not yet been created");
 

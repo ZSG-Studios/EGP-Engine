@@ -134,7 +134,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 	String oneup = TestUtils::get_temp_path("texture.png");
 	Error err;
 	Ref<FileAccess> output = FileAccess::open(oneup, FileAccess::WRITE, &err);
-	CHECK_MESSAGE(err == OK, "Unable to open texture file.");
+	REQUIRE_MESSAGE(err == OK, "Unable to open texture file.");
 	output->store_buffer(FileAccess::get_file_as_bytes("res://texture_source.png"));
 	output->close();
 

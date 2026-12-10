@@ -233,7 +233,7 @@ TEST_CASE("[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] DRIVE FLT_MAX after 
 TEST_CASE("[SceneTree][Generic6DOFJoint3D] Default joint configuration does not emit MOTOR_FORCE_LIMIT deprecation warning") {
 	// Instancing a node should be silent
 	Generic6DOFJoint3D *joint = memnew(Generic6DOFJoint3D);
-	CHECK(joint != nullptr);
+	REQUIRE(joint != nullptr);
 	memdelete(joint);
 }
 

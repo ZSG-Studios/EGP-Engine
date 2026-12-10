@@ -39,6 +39,10 @@ String TestUtils::get_data_path(const String &p_file) {
 	return get_executable_dir().path_join(data_path.path_join(p_file));
 }
 
+String TestUtils::get_module_data_path(const String &p_module, const String &p_file) {
+	return get_executable_dir().path_join("../modules").path_join(p_module).path_join("tests/data").path_join(p_file);
+}
+
 String TestUtils::get_executable_dir() {
 	return OS::get_singleton()->get_executable_path().get_base_dir();
 }

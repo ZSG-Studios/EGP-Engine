@@ -38,7 +38,7 @@ namespace TestVisualShader {
 
 TEST_CASE("[SceneTree][VisualShader] Object creation and parameter") {
 	Ref<VisualShader> vs = memnew(VisualShader);
-	CHECK(vs.is_valid());
+	REQUIRE(vs.is_valid());
 
 	CHECK(vs->get_mode() == Shader::MODE_SPATIAL);
 
@@ -51,7 +51,7 @@ TEST_CASE("[SceneTree][VisualShader] Object creation and parameter") {
 TEST_CASE("[SceneTree][VisualShader] Testing VisualShaderNodes") {
 	SUBCASE("Testing Node Creation") {
 		Ref<VisualShader> vs = memnew(VisualShader);
-		CHECK(vs.is_valid());
+		REQUIRE(vs.is_valid());
 
 		for (int i = 0; i < VisualShader::TYPE_MAX; i++) {
 			Ref<VisualShaderNode> vsn = memnew(VisualShaderNodeInput);
@@ -78,7 +78,7 @@ TEST_CASE("[SceneTree][VisualShader] Testing VisualShaderNodes") {
 
 	SUBCASE("Testing VisualShaderNode position getter and setter") {
 		Ref<VisualShader> vs = memnew(VisualShader);
-		CHECK(vs.is_valid());
+		REQUIRE(vs.is_valid());
 
 		Ref<VisualShaderNode> vsn1 = memnew(VisualShaderNodeInput);
 		CHECK(vsn1.is_valid());
@@ -97,7 +97,7 @@ TEST_CASE("[SceneTree][VisualShader] Testing VisualShaderNodes") {
 
 	SUBCASE("Testing VisualShaderNode ID") {
 		Ref<VisualShader> vs = memnew(VisualShader);
-		CHECK(vs.is_valid());
+		REQUIRE(vs.is_valid());
 
 		for (int i = 0; i < VisualShader::TYPE_MAX; i++) {
 			Ref<VisualShaderNode> vsn = memnew(VisualShaderNodeInput);
@@ -109,7 +109,7 @@ TEST_CASE("[SceneTree][VisualShader] Testing VisualShaderNodes") {
 
 	SUBCASE("Testing remove and replace VisualShaderNode") {
 		Ref<VisualShader> vs = memnew(VisualShader);
-		CHECK(vs.is_valid());
+		REQUIRE(vs.is_valid());
 
 		ERR_PRINT_OFF;
 

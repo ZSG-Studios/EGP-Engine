@@ -78,7 +78,7 @@ TEST_CASE("[ZIPPacker] no compression") {
 }
 
 TEST_CASE("[ZIPReader] read files") {
-	String test_data = String("modules/zip/tests/data/").path_join("test.zip");
+	String test_data = TestUtils::get_module_data_path("zip", "test.zip");
 	Ref<ZIPReader> reader;
 	reader.instantiate();
 	Error open_result = reader->open(test_data);

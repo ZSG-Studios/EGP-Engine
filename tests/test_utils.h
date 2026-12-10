@@ -35,6 +35,8 @@ class String;
 namespace TestUtils {
 
 String get_data_path(const String &p_file);
+// A file in a module's tests/data folder, found from the executable as get_data_path finds tests/data.
+String get_module_data_path(const String &p_module, const String &p_file);
 String get_executable_dir();
 String get_temp_path(const String &p_suffix);
 } // namespace TestUtils

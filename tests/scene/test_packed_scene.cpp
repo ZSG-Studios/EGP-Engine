@@ -49,7 +49,7 @@ TEST_CASE("[PackedScene] Pack Scene and Retrieve State") {
 
 	// Retrieve the packed state.
 	Ref<SceneState> state = packed_scene.get_state();
-	CHECK(state.is_valid());
+	REQUIRE(state.is_valid());
 	CHECK(state->get_node_count() == 1);
 	CHECK(state->get_node_name(0) == "TestScene");
 
@@ -168,7 +168,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene") {
 
 	// Instantiate the packed scene.
 	Node *instance = packed_scene.instantiate();
-	CHECK(instance != nullptr);
+	REQUIRE(instance != nullptr);
 	CHECK(instance->get_name() == "TestScene");
 
 	memdelete(scene);
@@ -202,7 +202,7 @@ TEST_CASE("[PackedScene] Instantiate Packed Scene With Children") {
 
 	// Instantiate the packed scene.
 	Node *instance = packed_scene.instantiate();
-	CHECK(instance != nullptr);
+	REQUIRE(instance != nullptr);
 	CHECK(instance->get_name() == "TestScene");
 
 	// Validate the child nodes of the instantiated scene.
@@ -231,7 +231,7 @@ TEST_CASE("[PackedScene] Set Path") {
 
 	// Check if the path has been set correctly.
 	Ref<SceneState> state = packed_scene.get_state();
-	CHECK(state.is_valid());
+	REQUIRE(state.is_valid());
 	CHECK(state->get_path() == new_path);
 
 	memdelete(scene);
@@ -276,7 +276,7 @@ TEST_CASE("[PackedScene] Recreate State") {
 
 	// Check if the state has been recreated.
 	Ref<SceneState> state = packed_scene->get_state();
-	CHECK(state.is_valid());
+	REQUIRE(state.is_valid());
 	CHECK(state->get_node_count() == 0); // Since the state was recreated, it should be empty.
 
 	memdelete(scene);

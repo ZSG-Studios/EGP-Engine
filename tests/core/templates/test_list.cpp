@@ -316,8 +316,8 @@ static void compare_lists(const List<T> &p_result, const List<T> &p_expected) {
 	const typename List<T>::Element *result_it = p_result.front();
 	const typename List<T>::Element *expected_it = p_expected.front();
 	for (int i = 0; i < p_result.size(); i++) {
-		CHECK(result_it);
-		CHECK(expected_it);
+		REQUIRE(result_it);
+		REQUIRE(expected_it);
 		CHECK_EQ(result_it->get(), expected_it->get());
 		result_it = result_it->next();
 		expected_it = expected_it->next();

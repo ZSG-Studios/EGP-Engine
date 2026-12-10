@@ -65,7 +65,7 @@ public:
 
 	void check_mip_and_color_ramp() {
 		const Ref<Image> noise_image = texture->get_image();
-		CHECK(noise_image.is_valid());
+		REQUIRE(noise_image.is_valid());
 		CHECK(noise_image->get_width() == texture->get_width());
 		CHECK(noise_image->get_height() == texture->get_height());
 
@@ -82,7 +82,7 @@ public:
 
 	void check_normal_map() {
 		const Ref<Image> noise_image = texture->get_image();
-		CHECK(noise_image.is_valid());
+		REQUIRE(noise_image.is_valid());
 		CHECK(noise_image->get_width() == texture->get_width());
 		CHECK(noise_image->get_height() == texture->get_height());
 
@@ -99,7 +99,7 @@ public:
 
 	void check_seamless_texture_grayscale() {
 		const Ref<Image> noise_image = texture->get_image();
-		CHECK(noise_image.is_valid());
+		REQUIRE(noise_image.is_valid());
 		CHECK(noise_image->get_width() == texture->get_width());
 		CHECK(noise_image->get_height() == texture->get_height());
 
@@ -114,7 +114,7 @@ public:
 
 	void check_seamless_texture_rgba() {
 		const Ref<Image> noise_image = texture->get_image();
-		CHECK(noise_image.is_valid());
+		REQUIRE(noise_image.is_valid());
 		CHECK(noise_image->get_width() == texture->get_width());
 		CHECK(noise_image->get_height() == texture->get_height());
 
