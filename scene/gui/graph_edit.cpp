@@ -1491,7 +1491,7 @@ bool GraphEdit::is_in_output_hotzone(GraphNode *p_graph_node, int p_port_idx, co
 bool GraphEdit::is_in_port_hotzone(const Vector2 &p_pos, const Vector2 &p_mouse_pos, const Vector2i &p_port_size, bool p_left) {
 	Rect2 hotzone = Rect2(
 			p_pos.x - (p_left ? theme_cache.port_hotzone_outer_extent : theme_cache.port_hotzone_inner_extent),
-			p_pos.y - p_port_size.height / real_t(2.0),
+			static_cast<real_t>(p_pos.y - p_port_size.height / 2.0),
 			theme_cache.port_hotzone_inner_extent + theme_cache.port_hotzone_outer_extent,
 			static_cast<real_t>(p_port_size.height));
 
@@ -1605,7 +1605,7 @@ void GraphEdit::_draw_minimap_connection_line(const Vector2 &p_from_graph_positi
 	colors.reserve(static_cast<uint32_t>(points.size()));
 	const Vector2 &from = points[0];
 	const Vector2 &to = points[points.size() - 1];
-	float length_inv = 1.0f / (from).distance_to(to);
+	float length_inv = static_cast<float>(1.0 / (from).distance_to(to));
 	for (const Vector2 &point : points) {
 		float normalized_curve_position = from.distance_to(point) * length_inv;
 		colors.push_back(p_from_color.lerp(p_to_color, normalized_curve_position));
@@ -1672,7 +1672,7 @@ void GraphEdit::_update_connections() {
 			for (int i = 0; i < line_points.size(); i++) {
 				conn->_cache.aabb.expand_to(line_points[i]);
 			}
-			conn->_cache.aabb.grow_by(lines_thickness * real_t(0.5));
+			conn->_cache.aabb.grow_by(static_cast<real_t>(lines_thickness * 0.5));
 
 			conn->_cache.dirty = false;
 		}
@@ -2636,7 +2636,7 @@ void GraphEdit::_invalidate_connection_line_cache() {
 }
 
 float GraphEdit::_get_shader_line_width() {
-	return lines_thickness * theme_cache.base_scale + 4.0f;
+	return static_cast<float>(lines_thickness * theme_cache.base_scale + 4.0);
 }
 
 void GraphEdit::add_valid_connection_type(int p_type, int p_with_type) {
