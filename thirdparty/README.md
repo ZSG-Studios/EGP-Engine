@@ -49,6 +49,7 @@ Patches:
 - `0003-storage-format-fix.patch` ([GH-119342](https://github.com/godotengine/godot/pull/119342))
 - `0004-remove-unused-srv-binding.patch` ([GH-84976](https://github.com/godotengine/godot/pull/84976))
 - `0005-missing-force16-includes.patch` ([GH-125150](https://github.com/godotengine/godot/pull/125150))
+- `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## astcenc
