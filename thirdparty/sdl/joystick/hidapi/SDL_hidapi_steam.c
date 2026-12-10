@@ -1038,7 +1038,7 @@ static bool HIDAPI_DriverSteam_IsEnabled(void)
     return SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI_STEAM, SDL_HINT_JOYSTICK_HIDAPI_STEAM_DEFAULT);
 }
 
-static bool HIDAPI_DriverSteam_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *, SDL_GamepadType, Uint16 vendor_id, Uint16 product_id, Uint16, int interface_number, int, int, int)
+static bool HIDAPI_DriverSteam_IsSupportedDevice(SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, [[maybe_unused]] SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, int interface_number, [[maybe_unused]] int interface_class, [[maybe_unused]] int interface_subclass, [[maybe_unused]] int interface_protocol)
 {
     if (!SDL_IsJoystickSteamController(vendor_id, product_id)) {
         return false;

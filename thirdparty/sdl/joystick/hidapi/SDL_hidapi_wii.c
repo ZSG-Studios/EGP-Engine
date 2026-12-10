@@ -179,7 +179,7 @@ static bool HIDAPI_DriverWii_IsEnabled(void)
 #endif
 }
 
-static bool HIDAPI_DriverWii_IsSupportedDevice(SDL_HIDAPI_Device *, const char *, SDL_GamepadType, Uint16 vendor_id, Uint16 product_id, Uint16, int, int, int, int)
+static bool HIDAPI_DriverWii_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, [[maybe_unused]] SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, [[maybe_unused]] int interface_number, [[maybe_unused]] int interface_class, [[maybe_unused]] int interface_subclass, [[maybe_unused]] int interface_protocol)
 {
     if (vendor_id == USB_VENDOR_NINTENDO &&
         (product_id == USB_PRODUCT_NINTENDO_WII_REMOTE ||

@@ -72,7 +72,7 @@ static bool HIDAPI_DriverGameCube_IsEnabled(void)
                                                  SDL_HIDAPI_DEFAULT));
 }
 
-static bool HIDAPI_DriverGameCube_IsSupportedDevice(SDL_HIDAPI_Device *, const char *, SDL_GamepadType, Uint16 vendor_id, Uint16 product_id, Uint16, int, int, int, int)
+static bool HIDAPI_DriverGameCube_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, [[maybe_unused]] SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, [[maybe_unused]] int interface_number, [[maybe_unused]] int interface_class, [[maybe_unused]] int interface_subclass, [[maybe_unused]] int interface_protocol)
 {
     if (vendor_id == USB_VENDOR_NINTENDO && product_id == USB_PRODUCT_NINTENDO_GAMECUBE_ADAPTER) {
         // Nintendo Co., Ltd.  Wii U GameCube Controller Adapter
@@ -292,7 +292,7 @@ static void HIDAPI_DriverGameCube_SetDevicePlayerIndex([[maybe_unused]] SDL_HIDA
 {
 }
 
-static void HIDAPI_DriverGameCube_HandleJoystickPacket(SDL_HIDAPI_Device *, SDL_DriverGameCube_Context *ctx, [[maybe_unused]] Uint8 slot, const Uint8 *packet, bool invert_c_stick)
+static void HIDAPI_DriverGameCube_HandleJoystickPacket([[maybe_unused]] SDL_HIDAPI_Device *device, SDL_DriverGameCube_Context *ctx, [[maybe_unused]] Uint8 slot, const Uint8 *packet, bool invert_c_stick)
 {
     SDL_Joystick *joystick;
     Uint8 i;

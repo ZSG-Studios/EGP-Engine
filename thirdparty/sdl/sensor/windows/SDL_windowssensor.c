@@ -124,7 +124,7 @@ static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_Release([[maybe_unused]] ISenso
     return 1;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged(ISensorEvents *, [[maybe_unused]] ISensor *pSensor, [[maybe_unused]] SensorState state)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged([[maybe_unused]] ISensorEvents *This, [[maybe_unused]] ISensor *pSensor, [[maybe_unused]] SensorState state)
 {
 #ifdef DEBUG_SENSORS
     int i;
@@ -211,7 +211,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated([[maybe_unused]
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent(ISensorEvents *, [[maybe_unused]] ISensor *pSensor, REFGUID, IPortableDeviceValues *)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent([[maybe_unused]] ISensorEvents *This, [[maybe_unused]] ISensor *pSensor, [[maybe_unused]] REFGUID eventID, [[maybe_unused]] IPortableDeviceValues *pEventData)
 {
 #ifdef DEBUG_SENSORS
     int i;

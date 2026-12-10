@@ -2762,7 +2762,7 @@ static bool HIDAPI_DriverGIP_IsEnabled(void)
                 SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI, SDL_HIDAPI_DEFAULT))));
 }
 
-static bool HIDAPI_DriverGIP_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *, SDL_GamepadType type, [[maybe_unused]] Uint16 vendor_id, [[maybe_unused]] Uint16 product_id, Uint16, int, int, int, int)
+static bool HIDAPI_DriverGIP_IsSupportedDevice(SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, SDL_GamepadType type, [[maybe_unused]] Uint16 vendor_id, [[maybe_unused]] Uint16 product_id, [[maybe_unused]] Uint16 version, [[maybe_unused]] int interface_number, [[maybe_unused]] int interface_class, [[maybe_unused]] int interface_subclass, [[maybe_unused]] int interface_protocol)
 {
     // Xbox One controllers speak HID over bluetooth instead of GIP
     if (device && device->is_bluetooth) {

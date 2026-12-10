@@ -83,7 +83,7 @@ static bool IsControlledBy360ControllerDriverMacOS(SDL_HIDAPI_Device *device)
 }
 #endif
 
-static bool HIDAPI_DriverXbox360_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, const char *, SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, int interface_number, int, int, int interface_protocol)
+static bool HIDAPI_DriverXbox360_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, SDL_GamepadType type, Uint16 vendor_id, Uint16 product_id, [[maybe_unused]] Uint16 version, int interface_number, [[maybe_unused]] int interface_class, [[maybe_unused]] int interface_subclass, int interface_protocol)
 {
     const int XB360W_IFACE_PROTOCOL = 129; // Wireless
 

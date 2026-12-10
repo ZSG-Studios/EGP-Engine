@@ -361,7 +361,7 @@ static bool HIDAPI_DriverXboxOne_IsEnabled(void)
                               SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI_XBOX, SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI, SDL_HIDAPI_DEFAULT)));
 }
 
-static bool HIDAPI_DriverXboxOne_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, const char *, SDL_GamepadType type, [[maybe_unused]] Uint16 vendor_id, [[maybe_unused]] Uint16 product_id, Uint16, int, int interface_class, int interface_subclass, int interface_protocol)
+static bool HIDAPI_DriverXboxOne_IsSupportedDevice([[maybe_unused]] SDL_HIDAPI_Device *device, [[maybe_unused]] const char *name, SDL_GamepadType type, [[maybe_unused]] Uint16 vendor_id, [[maybe_unused]] Uint16 product_id, [[maybe_unused]] Uint16 version, [[maybe_unused]] int interface_number, int interface_class, int interface_subclass, int interface_protocol)
 {
     static const int LIBUSB_CLASS_VENDOR_SPEC = 0xFF;
     static const int XBONE_IFACE_SUBCLASS = 71;

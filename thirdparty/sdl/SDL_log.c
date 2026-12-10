@@ -663,7 +663,7 @@ enum {
 static HANDLE stderrHandle = NULL;
 #endif
 
-static void SDLCALL SDL_LogOutput(void *, [[maybe_unused]] int category, SDL_LogPriority priority,
+static void SDLCALL SDL_LogOutput([[maybe_unused]] void *userdata, [[maybe_unused]] int category, SDL_LogPriority priority,
                                   const char *message)
 {
 #if defined(SDL_PLATFORM_WINDOWS)

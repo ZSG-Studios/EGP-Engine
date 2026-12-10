@@ -976,7 +976,7 @@ void SDL_EVDEV_kbd_set_muted([[maybe_unused]] SDL_EVDEV_keyboard_state *state, [
 {
 }
 
-void SDL_EVDEV_kbd_set_vt_switch_callbacks([[maybe_unused]] SDL_EVDEV_keyboard_state *state, void ([[maybe_unused]] *release_callback)(void *), [[maybe_unused]] void *release_callback_data, void ([[maybe_unused]] *acquire_callback)(void *), [[maybe_unused]] void *acquire_callback_data)
+void SDL_EVDEV_kbd_set_vt_switch_callbacks([[maybe_unused]] SDL_EVDEV_keyboard_state *state, [[maybe_unused]] void (*release_callback)(void *), [[maybe_unused]] void *release_callback_data, [[maybe_unused]] void (*acquire_callback)(void *), [[maybe_unused]] void *acquire_callback_data)
 {
 }
 
