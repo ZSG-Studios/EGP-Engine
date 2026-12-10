@@ -37,7 +37,8 @@ class JoltSpace2D;
 // EGP rollback for one 2D space (PLAN-B 6.9, PLAN-C D4). Owned by WP6.
 //
 // A snapshot is Jolt's saved state (PhysicsSystem::SaveState with EStateRecorderState::All), the adapter state Jolt
-// does not hold (each object's `save_rollback_state`) and a topology stamp, in this little-endian layout:
+// does not hold (each object's and the contact listener's `save_rollback_state`) and a topology stamp, in this
+// little-endian layout:
 //
 //   magic "EGPJ2D1\0" | uint32 format version | uint32 0 | uint64 topology stamp | uint64 Jolt size J |
 //   uint64 adapter size A | J bytes of Jolt state | A bytes of adapter state | uint64 checksum

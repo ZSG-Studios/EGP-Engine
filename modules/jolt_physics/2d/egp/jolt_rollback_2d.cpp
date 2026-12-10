@@ -34,6 +34,7 @@
 #include "../objects/jolt_shaped_object_2d.h"
 #include "../shapes/jolt_shape_2d.h"
 #include "../shapes/jolt_shape_instance_2d.h"
+#include "../spaces/jolt_contact_listener_2d.h"
 #include "../spaces/jolt_space_2d.h"
 
 #include "core/crypto/crypto_core.h"
@@ -240,6 +241,8 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 		}
 	}
 
+	p_space.get_contact_listener()->save_rollback_state(adapter_recorder);
+
 	r_state.adapter = adapter_recorder.GetData();
 }
 
@@ -326,6 +329,8 @@ bool JoltRollback2D::restore(JoltSpace2D &p_space, const PackedByteArray &p_byte
 			ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
 		}
 	}
+
+	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
 
 	return true;
 }
