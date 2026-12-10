@@ -298,7 +298,12 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 				list.push_back(end);
 			}
 
-			if (start < 0 || start > 0x10FFFF || end < 0 || end > 0x10FFFF) {
+			bool valid = start >= 0 && start <= 0x10FFFF && end >= 0 && end <= 0x10FFFF;
+			// Every code of a comma-separated list must be a code point too, not only its last one.
+			for (int32_t code : list) {
+				valid = valid && code >= 0 && code <= 0x10FFFF;
+			}
+			if (!valid) {
 				WARN_PRINT(vformat("Invalid range: \"%s\"", range));
 				continue;
 			}
