@@ -767,7 +767,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 				ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + vertex_ofs]), ERR_INVALID_DATA);
 				int vertex_index = static_cast<int>(p.indices[src + vertex_ofs]); //used for index field (later used by controllers)
-				int vertex_pos = (vertex_src->stride ? vertex_src->stride : 3) * vertex_index;
+				const int64_t vertex_pos = static_cast<int64_t>(vertex_src->stride ? vertex_src->stride : 3) * vertex_index;
 				ERR_FAIL_INDEX_V(vertex_pos + 0, vertex_src->array.size(), ERR_INVALID_DATA);
 				ERR_FAIL_INDEX_V(vertex_pos + 2, vertex_src->array.size(), ERR_INVALID_DATA);
 				vertex.vertex = Vector3(vertex_src->array[vertex_pos + 0], vertex_src->array[vertex_pos + 1], vertex_src->array[vertex_pos + 2]);
