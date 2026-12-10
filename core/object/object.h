@@ -525,28 +525,28 @@ protected:
 	_ALWAYS_INLINE_ const ObjectGDExtension *_get_extension() const { return _extension; }
 	_ALWAYS_INLINE_ GDExtensionClassInstancePtr _get_extension_instance() const { return _extension_instance; }
 	virtual void _initialize_classv() { initialize_class(); }
-	virtual bool _setv(const StringName &p_name, const Variant &p_property) { return false; }
-	virtual bool _getv(const StringName &p_name, Variant &r_property) const { return false; }
-	virtual void _get_property_listv(List<PropertyInfo> *p_list, bool p_reversed) const {}
-	virtual void _validate_propertyv(PropertyInfo &p_property) const {}
-	virtual bool _property_can_revertv(const StringName &p_name) const { return false; }
-	virtual bool _property_get_revertv(const StringName &p_name, Variant &r_property) const { return false; }
+	virtual bool _setv([[maybe_unused]] const StringName &p_name, [[maybe_unused]] const Variant &p_property) { return false; }
+	virtual bool _getv([[maybe_unused]] const StringName &p_name, [[maybe_unused]] Variant &r_property) const { return false; }
+	virtual void _get_property_listv([[maybe_unused]] List<PropertyInfo> *p_list, [[maybe_unused]] bool p_reversed) const {}
+	virtual void _validate_propertyv([[maybe_unused]] PropertyInfo &p_property) const {}
+	virtual bool _property_can_revertv([[maybe_unused]] const StringName &p_name) const { return false; }
+	virtual bool _property_get_revertv([[maybe_unused]] const StringName &p_name, [[maybe_unused]] Variant &r_property) const { return false; }
 
 	void _notification_forward(int p_notification);
 	void _notification_backward(int p_notification);
-	virtual void _notification_forwardv(int p_notification) {}
-	virtual void _notification_backwardv(int p_notification) {}
+	virtual void _notification_forwardv([[maybe_unused]] int p_notification) {}
+	virtual void _notification_backwardv([[maybe_unused]] int p_notification) {}
 	virtual String _to_string();
 
 	static void _bind_methods();
 	static void _bind_compatibility_methods();
-	bool _set(const StringName &p_name, const Variant &p_property) { return false; }
-	bool _get(const StringName &p_name, Variant &r_property) const { return false; }
-	void _get_property_list(List<PropertyInfo> *p_list) const {}
-	void _validate_property(PropertyInfo &p_property) const {}
-	bool _property_can_revert(const StringName &p_name) const { return false; }
-	bool _property_get_revert(const StringName &p_name, Variant &r_property) const { return false; }
-	void _notification(int p_notification) {}
+	bool _set([[maybe_unused]] const StringName &p_name, [[maybe_unused]] const Variant &p_property) { return false; }
+	bool _get([[maybe_unused]] const StringName &p_name, [[maybe_unused]] Variant &r_property) const { return false; }
+	void _get_property_list([[maybe_unused]] List<PropertyInfo> *p_list) const {}
+	void _validate_property([[maybe_unused]] PropertyInfo &p_property) const {}
+	bool _property_can_revert([[maybe_unused]] const StringName &p_name) const { return false; }
+	bool _property_get_revert([[maybe_unused]] const StringName &p_name, [[maybe_unused]] Variant &r_property) const { return false; }
+	void _notification([[maybe_unused]] int p_notification) {}
 
 	// Out-lined helper function to save on binary space.
 	_NO_INLINE_ void _get_property_list_inner(List<PropertyInfo> *p_list, const StringName &p_class_name) const;

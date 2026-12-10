@@ -797,7 +797,7 @@ String RTRN(const String &p_text, const String &p_text_plural, int p_n, const St
  * string it was given. The translation itself should be done internally by nodes
  * with `atr()` instead.
  */
-_FORCE_INLINE_ String ETR(const String &p_text, const String &p_context = "") {
+_FORCE_INLINE_ String ETR(const String &p_text, [[maybe_unused]] const String &p_context = "") {
 	return p_text;
 }
 
@@ -814,7 +814,7 @@ _FORCE_INLINE_ String ETR(const String &p_text, const String &p_context = "") {
  * string it was given. The translation itself should be done internally by nodes
  * with `atr()` instead.
  */
-_FORCE_INLINE_ String ETRN(const String &p_text, const String &p_text_plural, int p_n, const String &p_context = "") {
+_FORCE_INLINE_ String ETRN(const String &p_text, const String &p_text_plural, int p_n, [[maybe_unused]] const String &p_context = "") {
 	if (p_n == 1) {
 		return p_text;
 	}

@@ -87,7 +87,7 @@ public:
 		return Variant();
 	}
 
-	virtual void validated_call(Object *p_object, const Variant **p_args, Variant *r_ret) const override {
+	virtual void validated_call(Object *p_object, const Variant **p_args, [[maybe_unused]] Variant *r_ret) const override {
 #ifdef TOOLS_ENABLED
 		ERR_FAIL_COND_MSG(p_object && p_object->is_extension_placeholder() && p_object->get_class_name() == get_instance_class(), vformat("Cannot call method bind '%s' on placeholder instance.", MethodBind::get_name()));
 #endif
@@ -98,7 +98,7 @@ public:
 #endif
 	}
 
-	virtual void ptrcall(Object *p_object, const void **p_args, void *r_ret) const override {
+	virtual void ptrcall(Object *p_object, const void **p_args, [[maybe_unused]] void *r_ret) const override {
 #ifdef TOOLS_ENABLED
 		ERR_FAIL_COND_MSG(p_object && p_object->is_extension_placeholder() && p_object->get_class_name() == get_instance_class(), vformat("Cannot call method bind '%s' on placeholder instance.", MethodBind::get_name()));
 #endif
@@ -171,7 +171,7 @@ public:
 		return Variant();
 	}
 
-	virtual void validated_call(Object *p_object, const Variant **p_args, Variant *r_ret) const override {
+	virtual void validated_call(Object *p_object, const Variant **p_args, [[maybe_unused]] Variant *r_ret) const override {
 #ifdef TOOLS_ENABLED
 		ERR_FAIL_COND_MSG(p_object && p_object->is_extension_placeholder() && p_object->get_class_name() == get_instance_class(), vformat("Cannot call method bind '%s' on placeholder instance.", MethodBind::get_name()));
 #endif
@@ -182,7 +182,7 @@ public:
 #endif
 	}
 
-	virtual void ptrcall(Object *p_object, const void **p_args, void *r_ret) const override {
+	virtual void ptrcall(Object *p_object, const void **p_args, [[maybe_unused]] void *r_ret) const override {
 #ifdef TOOLS_ENABLED
 		ERR_FAIL_COND_MSG(p_object && p_object->is_extension_placeholder() && p_object->get_class_name() == get_instance_class(), vformat("Cannot call method bind '%s' on placeholder instance.", MethodBind::get_name()));
 #endif
@@ -438,7 +438,7 @@ public:
 		return Variant();
 	}
 
-	virtual void validated_call(Object *p_object, const Variant **p_args, Variant *r_ret) const override {
+	virtual void validated_call([[maybe_unused]] Object *p_object, const Variant **p_args, [[maybe_unused]] Variant *r_ret) const override {
 		call_with_validated_variant_args_static_method(function, p_args);
 	}
 
@@ -498,13 +498,13 @@ public:
 	}
 
 #endif // DEBUG_ENABLED
-	virtual Variant call(Object *p_object, const Variant **p_args, int p_arg_count, Callable::CallError &r_error) const override {
+	virtual Variant call([[maybe_unused]] Object *p_object, const Variant **p_args, int p_arg_count, Callable::CallError &r_error) const override {
 		Variant ret;
 		call_with_variant_args_static_ret_dv(function, p_args, p_arg_count, ret, r_error, get_default_arguments());
 		return ret;
 	}
 
-	virtual void validated_call(Object *p_object, const Variant **p_args, Variant *r_ret) const override {
+	virtual void validated_call([[maybe_unused]] Object *p_object, const Variant **p_args, Variant *r_ret) const override {
 		call_with_validated_variant_args_static_method_ret(function, p_args, r_ret);
 	}
 

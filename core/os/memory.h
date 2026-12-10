@@ -106,7 +106,7 @@ public:
 
 // Overload of new operator to use the Memory::alloc_static function.
 // The DefaultAllocator parameter is just a tag to select this overload.
-inline void *operator new(size_t p_size, DefaultAllocator p_allocator) {
+inline void *operator new(size_t p_size, [[maybe_unused]] DefaultAllocator p_allocator) {
 	return Memory::alloc_static(p_size);
 }
 // Overload of new operator to use a custom allocation function.
