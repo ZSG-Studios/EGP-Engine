@@ -841,7 +841,7 @@ ProjectList::Item ProjectList::load_project_data(const String &p_path, bool p_fa
 
 	uint64_t last_edited = 0;
 	if (cf_err == OK) {
-		int *cached_time = modified_time_cache.getptr(p_path);
+		uint64_t *cached_time = modified_time_cache.getptr(p_path);
 		if (cached_time) {
 			// Modified time may change as a result of Project Manager actions, which will affect sorting.
 			// For that reason, the time is read only once.
