@@ -33,6 +33,7 @@
 #include "../spaces/jolt_job_system.h"
 #include "test_jolt_2d_helpers.h"
 
+#include "core/config/engine.h"
 #include "core/os/os.h"
 
 #include <atomic>
@@ -203,6 +204,10 @@ TEST_CASE("[Modules][JoltPhysics2D] Servers made one after another step without 
 struct OwnedScope {
 	ServerScope *scope = memnew(ServerScope);
 
+	OwnedScope() = default;
+	OwnedScope(const OwnedScope &) = delete;
+	OwnedScope &operator=(const OwnedScope &) = delete;
+
 	void end() {
 		if (scope != nullptr) {
 			memdelete(scope);
@@ -265,25 +270,56 @@ TEST_CASE("[Modules][JoltPhysics2D] Two servers alive at once keep their spaces,
 	CHECK(found == body_b);
 	CHECK(count_at(b, a_position, found) == 0);
 
-	// A's shape grows from radius 10 to 30: after A's step a point 20 px beside A's body is inside it. B's body,
-	// stepped too, keeps its own radius 10.
+	// A's shape grows from radius 10 to 30, and only A steps: a shape update sent to B's server would wait for B's step,
+	// so A's queries must see the new radius before B steps. A point 20 px beside A's body is then inside it.
 	CHECK(count_at(a, a_position + Vector2(20, 0), found) == 0);
 	a.server->shape_set_data(a_shape, real_t(30.0));
 	a.step();
-	b.step();
 	const Vector2 a_grown = a.get_transform(body_a).get_origin();
-	const Vector2 b_after = b.get_transform(body_b).get_origin();
 	CHECK(count_at(a, a_grown + Vector2(20, 0), found) == 1);
 	CHECK(found == body_a);
+
+	// Queries that read a shape through the server (get_shape): A's shape RID resolves on A's server, while B lives.
+	PhysicsDirectSpaceState2D *a_state = a.server->space_get_direct_state(a.space);
+	REQUIRE_OR_RETURN(a_state != nullptr, "A's space has no direct state.");
+	PS2DT::ShapeParameters shape_query;
+	shape_query.shape_rid = a_shape;
+	shape_query.transform = Transform2D(real_t(0.0), a_grown);
+	PS2DT::ShapeResult shape_results[4];
+	CHECK(a_state->intersect_shape(shape_query, shape_results, 4) == 1);
+	CHECK(shape_results[0].rid == body_a);
+	// Cast away from A's body, which it starts in and so excludes: nothing stops it.
+	shape_query.exclude.insert(body_a);
+	shape_query.motion = Vector2(100, 0);
+	real_t safe = real_t(0.0);
+	real_t unsafe = real_t(0.0);
+	CHECK(a_state->cast_motion(shape_query, safe, unsafe));
+	CHECK(safe == doctest::Approx(1.0));
+
+	// B, stepped now, keeps its own radius 10.
+	b.step();
+	const Vector2 b_after = b.get_transform(body_b).get_origin();
 	CHECK(count_at(b, b_after + Vector2(20, 0), found) == 0);
+
+	// The script singleton belongs to the oldest live Jolt 2D server (503f2ae56): A, unless the engine made an older one.
+	Engine *engine = Engine::get_singleton();
+	constexpr const char *SCRIPT_SINGLETON = "JoltPhysicsServer2D";
+	REQUIRE_OR_RETURN(engine->has_singleton(SCRIPT_SINGLETON), "No Jolt Physics 2D script singleton is registered.");
+	Object *const holder = engine->get_singleton_object(SCRIPT_SINGLETON);
+	const bool a_holds = holder == a.server;
+	CHECK(holder != b.server);
 
 	SUBCASE("B destroyed first, then A steps and frees its objects") {
 		owned_b.end();
+		CHECK(engine->get_singleton_object(SCRIPT_SINGLETON) == holder);
 		a.step(5);
 		CHECK(a.get_transform(body_a).get_origin().y > a_grown.y);
 	}
 	SUBCASE("A destroyed first, then B steps and frees its objects") {
+		Object *const survivor = b.server;
 		owned_a.end();
+		// Handed to B if A held it; an older server keeps it.
+		CHECK(engine->get_singleton_object(SCRIPT_SINGLETON) == (a_holds ? survivor : holder));
 		b.step(5);
 		CHECK(b.get_transform(body_b).get_origin().y < b_after.y);
 	}
