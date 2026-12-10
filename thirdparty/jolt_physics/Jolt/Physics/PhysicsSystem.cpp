@@ -2884,7 +2884,7 @@ void PhysicsSystem::SaveState(StateRecorder &inStream, EStateRecorderState inSta
 	if (uint8(inState) & uint8(EStateRecorderState::Contacts))
 		mContactManager.SaveState(inStream, inFilter);
 
-	if (uint8(inState) & uint8(EStateRecorderState::Constraints))
+	if (uint8(inState) & uint8(EStateRecorderState::ConstraintStates))
 		mConstraintManager.SaveState(inStream, inFilter);
 }
 
@@ -2924,7 +2924,7 @@ bool PhysicsSystem::RestoreState(StateRecorder &inStream, const StateRecorderFil
 			return false;
 	}
 
-	if (uint8(state) & uint8(EStateRecorderState::Constraints))
+	if (uint8(state) & uint8(EStateRecorderState::ConstraintStates))
 	{
 		if (!mConstraintManager.RestoreState(inStream))
 			return false;

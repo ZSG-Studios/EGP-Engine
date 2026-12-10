@@ -170,7 +170,7 @@ void PathConstraint::CalculateConstraintProperties(float inDeltaTime)
 	// Prepare rotation constraint part
 	switch (mRotationConstraintType)
 	{
-	case EPathRotationConstraintType::Free:
+	case EPathRotationConstraintType::Unconstrained:
 		// No rotational limits
 		break;
 
@@ -252,7 +252,7 @@ void PathConstraint::WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
 
 	switch (mRotationConstraintType)
 	{
-	case EPathRotationConstraintType::Free:
+	case EPathRotationConstraintType::Unconstrained:
 		// No rotational limits
 		break;
 
@@ -315,7 +315,7 @@ bool PathConstraint::SolveVelocityConstraint(float inDeltaTime)
 	bool rot = false;
 	switch (mRotationConstraintType)
 	{
-	case EPathRotationConstraintType::Free:
+	case EPathRotationConstraintType::Unconstrained:
 		// No rotational limits
 		break;
 
@@ -359,7 +359,7 @@ bool PathConstraint::SolvePositionConstraint(float inDeltaTime, float inBaumgart
 	bool rot = false;
 	switch (mRotationConstraintType)
 	{
-	case EPathRotationConstraintType::Free:
+	case EPathRotationConstraintType::Unconstrained:
 		// No rotational limits
 		break;
 

@@ -17,7 +17,7 @@ JPH_NAMESPACE_BEGIN
 /// How to constrain the rotation of the body to a PathConstraint
 enum class EPathRotationConstraintType
 {
-	Free,							///< Do not constrain the rotation of the body at all
+	Unconstrained,					///< Do not constrain the rotation of the body at all
 	ConstrainAroundTangent,			///< Only allow rotation around the tangent vector (following the path)
 	ConstrainAroundNormal,			///< Only allow rotation around the normal vector (perpendicular to the path)
 	ConstrainAroundBinormal,		///< Only allow rotation around the binormal vector (perpendicular to the path)
@@ -63,7 +63,7 @@ public:
 	MotorSettings					mPositionMotorSettings;
 
 	/// How to constrain the rotation of the body to the path
-	EPathRotationConstraintType		mRotationConstraintType = EPathRotationConstraintType::Free;
+	EPathRotationConstraintType		mRotationConstraintType = EPathRotationConstraintType::Unconstrained;
 
 protected:
 	// See: ConstraintSettings::RestoreBinaryState

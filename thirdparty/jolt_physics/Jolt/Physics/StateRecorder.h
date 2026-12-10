@@ -20,8 +20,8 @@ enum class EStateRecorderState : uint8
 	Global				= 1,														///< Save global physics system state (delta time, gravity, etc.)
 	Bodies				= 2,														///< Save the state of bodies
 	Contacts			= 4,														///< Save the state of contacts
-	Constraints			= 8,														///< Save the state of constraints
-	All					= Global | Bodies | Contacts | Constraints					///< Save all state
+	ConstraintStates	= 8,														///< Save the state of constraints
+	All					= Global | Bodies | Contacts | ConstraintStates				///< Save all state
 };
 
 /// Bitwise OR operator for EStateRecorderState
