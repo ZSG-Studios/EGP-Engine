@@ -1114,6 +1114,8 @@ void SurfaceTool::generate_tangents(bool p_split) {
 
 	uint32_t corner_count = index_array.size() > 0 ? index_array.size() : vertex_array.size();
 	ERR_FAIL_COND(corner_count % 3 != 0);
+	// The tangent buffer below holds 4 floats per corner in a 32-bit sized LocalVector.
+	ERR_FAIL_COND_MSG(corner_count > UINT32_MAX / 4, "Too many corners to generate tangents.");
 
 	// We can't operate on SurfaceTool::Vertex directly because in double-precision builds, vectors use double components
 	// So we convert the inputs to single precision floats before generating tangents.
