@@ -33,7 +33,9 @@
 TEST_FORCE_LINK(test_project_settings)
 
 #include "core/config/project_settings.h"
+#include "core/io/compression.h"
 #include "core/io/dir_access.h"
+#include "core/io/file_access.h"
 #include "core/object/message_queue.h"
 #include "core/variant/variant.h"
 #include "tests/signal_watcher.h"
@@ -103,7 +105,7 @@ TEST_CASE("[ProjectSettings] Set value should be returned when retrieved") {
 }
 
 TEST_CASE("[ProjectSettings] localize_path") {
-	TestResourcePathGuard resource_path_guard;
+	TestProjectStateGuard project_state_guard;
 	TestProjectSettingsInternalsAccessor::resource_path() = DirAccess::create(DirAccess::ACCESS_FILESYSTEM)->get_current_dir();
 	String root_path = ProjectSettings::get_singleton()->get_resource_path();
 #ifdef WINDOWS_ENABLED
@@ -237,6 +239,59 @@ TEST_CASE("[ProjectSettings] No tracking when setting same value") {
 	int count_after = ProjectSettings::get_singleton()->get_changed_settings().size();
 
 	CHECK_EQ(count_before, count_after);
+}
+
+// Every setting's value, by name, as the public API reports them.
+static Dictionary get_all_settings() {
+	List<PropertyInfo> properties;
+	ProjectSettings::get_singleton()->get_property_list(&properties);
+	Dictionary settings;
+	for (const PropertyInfo &property : properties) {
+		if (property.usage & PROPERTY_USAGE_STORAGE) {
+			settings[property.name] = ProjectSettings::get_singleton()->get(property.name);
+		}
+	}
+	return settings;
+}
+
+TEST_CASE("[ProjectSettings] TestProjectStateGuard undoes ProjectSettings::setup() on a test folder") {
+	// GLTF's and DDS's init() point res:// at a temporary folder and call setup() there. A project.godot in that folder
+	// is loaded, with any settings it holds. The guard must put every setting, res:// and the Compression levels
+	// setup() reads back as they were.
+	const Dictionary settings_before = get_all_settings();
+	const String resource_path_before = TestProjectSettingsInternalsAccessor::resource_path();
+	const int zlib_level_before = Compression::zlib_level;
+
+	{
+		TestProjectStateGuard project_state_guard;
+
+		const String folder = TestUtils::get_temp_path("project_state_guard");
+		REQUIRE(DirAccess::make_dir_recursive_absolute(folder) == OK);
+		Ref<FileAccess> file = FileAccess::open(folder.path_join("project.godot"), FileAccess::WRITE);
+		REQUIRE(file.is_valid());
+		file->store_string("config_version=5\n\n[egp_test]\n\nleak_check=true\n\n[compression]\n\nformats/zlib/compression_level=7\n");
+		file->close();
+
+		TestProjectSettingsInternalsAccessor::resource_path() = folder;
+		REQUIRE(ProjectSettings::get_singleton()->setup(folder, String(), true) == OK);
+
+		// setup() did change them.
+		CHECK(ProjectSettings::get_singleton()->has_setting("egp_test/leak_check"));
+		CHECK(Compression::zlib_level == 7);
+		CHECK(TestProjectSettingsInternalsAccessor::resource_path() != resource_path_before);
+	}
+
+	CHECK_FALSE(ProjectSettings::get_singleton()->has_setting("egp_test/leak_check"));
+	CHECK(Compression::zlib_level == zlib_level_before);
+	CHECK(TestProjectSettingsInternalsAccessor::resource_path() == resource_path_before);
+	const Dictionary settings_after = get_all_settings();
+	CHECK(settings_after.size() == settings_before.size());
+	const Array names = settings_before.keys();
+	for (int i = 0; i < names.size(); i++) {
+		const String name = names[i];
+		REQUIRE_MESSAGE(settings_after.has(name), name);
+		CHECK_MESSAGE(settings_after[name] == settings_before[name], name);
+	}
 }
 
 } // namespace TestProjectSettings

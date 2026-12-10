@@ -74,7 +74,7 @@ void init(const String &p_test, const String &p_copy_target = String()) {
 }
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doctest::skip(true)) {
-	TestResourcePathGuard resource_path_guard;
+	TestProjectStateGuard project_state_guard;
 	init("save_dds_valid_image_with_mipmap");
 	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image->fill(Color(1, 0, 0)); // Fill with red color
@@ -97,7 +97,7 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap" * doct
 }
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression" * doctest::skip(true)) {
-	TestResourcePathGuard resource_path_guard;
+	TestProjectStateGuard project_state_guard;
 	init("save_dds_valid_image_bptc_s3tc");
 	Ref<Image> image_bptc = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image_bptc->fill(Color(0, 0, 1)); // Fill with blue color
@@ -139,7 +139,7 @@ TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC 
 }
 
 TEST_CASE("[SceneTree][DDSSaver] Save DDS - Save valid uncompressed image") {
-	TestResourcePathGuard resource_path_guard;
+	TestProjectStateGuard project_state_guard;
 	init("save_dds_valid_uncompressed");
 	Ref<Image> image = Image::create_empty(4, 4, false, Image::FORMAT_RGBA8);
 	image->fill(Color(0, 0, 1)); // Fill with blue color

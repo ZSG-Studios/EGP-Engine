@@ -47,19 +47,27 @@ String get_temp_path(const String &p_suffix);
 class TestProjectSettingsInternalsAccessor {
 public:
 	static String &resource_path();
+
+	// Everything ProjectSettings::setup() can change: every ProjectSettings member (the settings themselves, res://,
+	// features, autoloads, groups, ...) and the Compression levels it reads from them.
+	struct State;
+	static State *save_state();
+	static void restore_state(const State &p_state);
+	static void free_state(State *p_state);
 };
 
-// Puts back the resource path (res://) when it goes out of scope, even when a REQUIRE ends the test early, so a test
-// that points res:// at its own folder leaves no state for the cases after it (they all run in one process).
-class TestResourcePathGuard {
-	String resource_path;
+// Puts back all of ProjectSettings' state (TestProjectSettingsInternalsAccessor::State) when it goes out of scope,
+// even when a REQUIRE ends the test early. A test that points res:// at its own folder or calls ProjectSettings::setup()
+// there then leaves nothing for the cases after it (they all run in one process).
+class TestProjectStateGuard {
+	TestProjectSettingsInternalsAccessor::State *state = nullptr;
 
 public:
-	TestResourcePathGuard();
-	~TestResourcePathGuard();
+	TestProjectStateGuard();
+	~TestProjectStateGuard();
 
-	TestResourcePathGuard(const TestResourcePathGuard &) = delete;
-	TestResourcePathGuard &operator=(const TestResourcePathGuard &) = delete;
+	TestProjectStateGuard(const TestProjectStateGuard &) = delete;
+	TestProjectStateGuard &operator=(const TestProjectStateGuard &) = delete;
 };
 
 // Puts back one project setting when it goes out of scope: its value, or no setting at all if it had none.
