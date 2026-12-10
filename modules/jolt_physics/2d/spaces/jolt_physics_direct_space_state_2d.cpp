@@ -280,8 +280,9 @@ void collide_leaf(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_ma
 // polygon, in either role. Godot moves the polygon's support by the polygon's own margin and motion: the query's when
 // the polygon is the query, none when it is the leaf, so a world boundary query's margin and motion play no part. The
 // Jolt shapes have neither Godot's point order nor that rule. Returns false when the pair is not one of these; otherwise
-// r_hit says whether they touch, with the contact's points on the query and on the leaf in pixels.
-bool solve_boundary_pair(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, bool &r_hit, Vector2 &r_on_query, Vector2 &r_on_leaf) {
+// r_hit says whether they touch, with the contact's points on the query and on the leaf in pixels. The motion and margin are
+// Godot's, in pixels, so they reach the solver unrounded.
+bool solve_boundary_pair(const QueryShape2D &p_query, const Vector2 &p_motion, real_t p_margin, const Leaf2D &p_leaf, bool &r_hit, Vector2 &r_on_query, Vector2 &r_on_leaf) {
 	if (p_query.godot_shape == nullptr) {
 		return false;
 	}
@@ -292,7 +293,7 @@ bool solve_boundary_pair(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, flo
 	const Transform2D leaf_transform = p_leaf.object->get_transform_scaled() * p_leaf.object->get_shape_transform_scaled(p_leaf.shape_index);
 
 	if (query_type == PS2DE::SHAPE_CONCAVE_POLYGON && leaf_type == PS2DE::SHAPE_WORLD_BOUNDARY) {
-		r_hit = JoltCustomConcavePolygonShape2D::solve_world_boundary(*leaf_shape, leaf_transform, *p_query.godot_shape, p_query.godot_transform, JoltConv2D::vec_to_godot(p_motion), JoltUnits2D::length_to_godot(p_margin), r_on_leaf, r_on_query);
+		r_hit = JoltCustomConcavePolygonShape2D::solve_world_boundary(*leaf_shape, leaf_transform, *p_query.godot_shape, p_query.godot_transform, p_motion, p_margin, r_on_leaf, r_on_query);
 		return true;
 	}
 
@@ -304,11 +305,11 @@ bool solve_boundary_pair(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, flo
 	return false;
 }
 
-bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf) {
+bool leaf_collides(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Vector2 &p_godot_motion, real_t p_godot_margin, const Leaf2D &p_leaf) {
 	bool hit = false;
 	Vector2 on_query;
 	Vector2 on_leaf;
-	if (solve_boundary_pair(p_query, p_motion, p_margin, p_leaf, hit, on_query, on_leaf)) {
+	if (solve_boundary_pair(p_query, p_godot_motion, p_godot_margin, p_leaf, hit, on_query, on_leaf)) {
 		return hit;
 	}
 
@@ -456,11 +457,11 @@ struct RestCallback2D {
 
 // Feeds every point pair of the query shape against one leaf to a callback.
 template <typename TCallback>
-void add_leaf_point_pairs(const JoltSpace2D &p_space, const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, TCallback &r_callback) {
+void add_leaf_point_pairs(const JoltSpace2D &p_space, const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Vector2 &p_godot_motion, real_t p_godot_margin, const Leaf2D &p_leaf, TCallback &r_callback) {
 	bool hit = false;
 	Vector2 on_query;
 	Vector2 on_leaf;
-	if (solve_boundary_pair(p_query, p_motion, p_margin, p_leaf, hit, on_query, on_leaf)) {
+	if (solve_boundary_pair(p_query, p_godot_motion, p_godot_margin, p_leaf, hit, on_query, on_leaf)) {
 		if (hit) {
 			r_callback.add(on_query, on_leaf);
 		}
@@ -535,13 +536,13 @@ bool separation_ray_slides_on_slope(const JoltShape2D &p_shape) {
 }
 
 // Godot's binary search for the last free fraction of a motion: 8 steps, biased towards the end found so far.
-void binary_search_motion(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Leaf2D &p_leaf, real_t &r_low, real_t &r_high) {
+void binary_search_motion(const QueryShape2D &p_query, JPH::Vec3Arg p_motion, float p_margin, const Vector2 &p_godot_motion, real_t p_godot_margin, const Leaf2D &p_leaf, real_t &r_low, real_t &r_high) {
 	r_low = real_t(0.0);
 	r_high = real_t(1.0);
 	real_t fraction_coeff = real_t(0.5);
 	for (int step = 0; step < MOTION_CAST_STEPS; step++) {
 		const real_t fraction = r_low + (r_high - r_low) * fraction_coeff;
-		if (leaf_collides(p_query, p_motion * static_cast<float>(fraction), p_margin, p_leaf)) {
+		if (leaf_collides(p_query, p_motion * static_cast<float>(fraction), p_margin, p_godot_motion * fraction, p_godot_margin, p_leaf)) {
 			r_high = fraction;
 			fraction_coeff = (step == 0 || r_low > real_t(0.0)) ? real_t(0.5) : real_t(0.25);
 		} else {
@@ -705,7 +706,7 @@ int JoltPhysicsDirectSpaceState2D::intersect_shape(const PS2DT::ShapeParameters 
 			break;
 		}
 
-		if (!leaf_collides(query, motion, margin, leaf)) {
+		if (!leaf_collides(query, motion, margin, p_parameters.motion, p_parameters.margin, leaf)) {
 			continue;
 		}
 
@@ -745,13 +746,13 @@ bool JoltPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p_
 
 	for (const Leaf2D &leaf : leaves) {
 		// Does it collide going all the way? Objects the shape starts inside are ignored.
-		if (!leaf_collides(query, motion, margin, leaf) || leaf_collides(query, JPH::Vec3::sZero(), margin, leaf)) {
+		if (!leaf_collides(query, motion, margin, p_parameters.motion, p_parameters.margin, leaf) || leaf_collides(query, JPH::Vec3::sZero(), margin, Vector2(), p_parameters.margin, leaf)) {
 			continue;
 		}
 
 		real_t low = real_t(0.0);
 		real_t high = real_t(1.0);
-		binary_search_motion(query, motion, margin, leaf, low, high);
+		binary_search_motion(query, motion, margin, p_parameters.motion, p_parameters.margin, leaf, low, high);
 
 		if (low < r_closest_safe) {
 			r_closest_safe = low;
@@ -797,7 +798,7 @@ bool JoltPhysicsDirectSpaceState2D::collide_shape(const PS2DT::ShapeParameters &
 	bool collided = false;
 	for (const Leaf2D &leaf : leaves) {
 		const int passed_before = callback.passed;
-		add_leaf_point_pairs(*space, query, motion, margin, leaf, callback);
+		add_leaf_point_pairs(*space, query, motion, margin, p_parameters.motion, p_parameters.margin, leaf, callback);
 		if (callback.passed > passed_before) {
 			collided = callback.amount > 0;
 		}
@@ -824,6 +825,8 @@ bool JoltPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_pa
 	const JPH::Vec3 motion = JoltConv2D::vec_to_jolt(p_parameters.motion);
 	ERR_FAIL_COND_V_MSG(!p_parameters.motion.is_finite(), false, "get_rest_info was given a motion that is not finite.");
 
+	// Godot's margin, for solve_boundary_pair.
+	const real_t godot_margin = MAX(p_parameters.margin, TEST_MOTION_MARGIN_MIN_VALUE);
 	const float margin = JoltUnits2D::margin_to_jolt(MAX(p_parameters.margin, TEST_MOTION_MARGIN_MIN_VALUE));
 	const real_t margin_pixels = JoltUnits2D::length_to_godot(margin);
 	const JoltQueryFilter2D query_filter(*space, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
@@ -840,7 +843,7 @@ bool JoltPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_pa
 		callback.object = leaf.object;
 		callback.shape = leaf.shape_index;
 		callback.local_shape = 0;
-		add_leaf_point_pairs(*space, query, motion, margin, leaf, callback);
+		add_leaf_point_pairs(*space, query, motion, margin, p_parameters.motion, godot_margin, leaf, callback);
 	}
 
 	if (callback.best_len == real_t(0.0) || callback.best_object == nullptr) {
@@ -892,6 +895,8 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 		return false;
 	}
 
+	// Godot's margin, for solve_boundary_pair.
+	const real_t godot_margin = MAX(p_parameters.margin, TEST_MOTION_MARGIN_MIN_VALUE);
 	// Godot never lets the margin reach zero; Jolt's collision tolerance sets the lower bound here.
 	const float margin = JoltUnits2D::margin_to_jolt(MAX(p_parameters.margin, TEST_MOTION_MARGIN_MIN_VALUE));
 	const real_t margin_pixels = JoltUnits2D::length_to_godot(margin);
@@ -936,7 +941,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 				callback.invalid_by_dir = 0;
 
 				const int passed_before = callback.passed;
-				add_leaf_point_pairs(*space, query, JPH::Vec3::sZero(), margin, leaf, callback);
+				add_leaf_point_pairs(*space, query, JPH::Vec3::sZero(), margin, Vector2(), godot_margin, leaf, callback);
 				const bool did_collide = callback.passed > passed_before;
 
 				const JoltBody2D *other_body = leaf.object->as_body();
@@ -1021,7 +1026,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 			// Does it collide going all the way? A concave body shape is not swept (collide_leaf), so this is whether
 			// it overlaps where it is; then it is stuck, as in Godot. Against a world boundary it is swept, as Godot
 			// sweeps it there (solve_boundary_pair).
-			if (!leaf_collides(query, motion, 0.0f, leaf)) {
+			if (!leaf_collides(query, motion, 0.0f, p_parameters.motion, real_t(0.0), leaf)) {
 				continue;
 			}
 
@@ -1030,7 +1035,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 			const bool one_way = body_shape.shape->allows_one_way_collision() && get_one_way(leaf, one_way_direction, one_way_margin);
 
 			// Overlapping at the start: stuck, unless moving away from a one-way shape.
-			if (leaf_collides(query, JPH::Vec3::sZero(), 0.0f, leaf)) {
+			if (leaf_collides(query, JPH::Vec3::sZero(), 0.0f, Vector2(), real_t(0.0), leaf)) {
 				if (one_way && motion_normal.dot(one_way_direction) < real_t(0.0)) {
 					continue;
 				}
@@ -1041,7 +1046,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 
 			real_t low = real_t(0.0);
 			real_t high = real_t(1.0);
-			binary_search_motion(query, motion, 0.0f, leaf, low, high);
+			binary_search_motion(query, motion, 0.0f, p_parameters.motion, real_t(0.0), leaf, low, high);
 
 			if (one_way) {
 				// The pair only counts if a contact a little further along faces the one-way direction (Godot
@@ -1053,7 +1058,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 				direction_callback.valid_dir = one_way_direction;
 				direction_callback.valid_depth = ONE_WAY_DEPTH_UNLIMITED;
 
-				add_leaf_point_pairs(*space, query, motion * static_cast<float>(high + contact_max_allowed_penetration), 0.0f, leaf, direction_callback);
+				add_leaf_point_pairs(*space, query, motion * static_cast<float>(high + contact_max_allowed_penetration), 0.0f, p_parameters.motion * (high + contact_max_allowed_penetration), real_t(0.0), leaf, direction_callback);
 				if (direction_callback.passed == 0) {
 					continue;
 				}
@@ -1118,7 +1123,7 @@ bool JoltPhysicsDirectSpaceState2D::body_test_motion(const JoltBody2D &p_body, c
 				callback.object = leaf.object;
 				callback.shape = leaf.shape_index;
 				callback.local_shape = body_shape.index;
-				add_leaf_point_pairs(*space, query, JPH::Vec3::sZero(), margin, leaf, callback);
+				add_leaf_point_pairs(*space, query, JPH::Vec3::sZero(), margin, Vector2(), godot_margin, leaf, callback);
 			}
 		}
 
