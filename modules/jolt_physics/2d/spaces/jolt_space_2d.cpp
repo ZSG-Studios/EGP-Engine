@@ -179,7 +179,6 @@ JoltSpace2D::JoltSpace2D(JPH::JobSystem *p_job_system, JPH::TempAllocator *p_tem
 	settings.mPointVelocitySleepThreshold = JoltProjectSettings2D::sleep_velocity_threshold;
 	settings.mUseBodyPairContactCache = JoltProjectSettings2D::body_pair_contact_cache_enabled;
 	settings.mAllowSleeping = JoltProjectSettings2D::sleep_allowed;
-	settings.mDeterministicSimulation = true;
 
 	physics_system->SetPhysicsSettings(settings);
 	physics_system->SetGravity(JPH::Vec3::sZero());
