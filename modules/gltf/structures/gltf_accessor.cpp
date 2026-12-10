@@ -1232,7 +1232,7 @@ PackedFloat64Array GLTFAccessor::_encode_variants_as_floats(const Array &p_input
 	return numbers;
 }
 
-void GLTFAccessor::_store_sparse_indices_into_state(const Ref<GLTFState> &p_gltf_state, const PackedInt64Array &p_sparse_indices, const bool p_deduplicate) {
+Error GLTFAccessor::_store_sparse_indices_into_state(const Ref<GLTFState> &p_gltf_state, const PackedInt64Array &p_sparse_indices, const bool p_deduplicate) {
 	// The byte offset of a sparse accessor's indices buffer view MUST be a multiple of the indices primitive componentType.
 	// https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.indices.schema.json
 	const int64_t bytes_per_index = _get_bytes_per_component(sparse_indices_component_type);
@@ -1243,30 +1243,31 @@ void GLTFAccessor::_store_sparse_indices_into_state(const Ref<GLTFState> &p_gltf
 	for (int64_t i = 0; i < p_sparse_indices.size(); i++) {
 		switch (sparse_indices_component_type) {
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_BYTE: {
-				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint8_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint8_t>(p_sparse_indices[i]), ERR_INVALID_DATA, vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint8_t *)&ret_write[ret_byte_offset] = static_cast<uint8_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_SHORT: {
-				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint16_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint16_t>(p_sparse_indices[i]), ERR_INVALID_DATA, vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint16_t *)&ret_write[ret_byte_offset] = static_cast<uint16_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_INT: {
-				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint32_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint32_t>(p_sparse_indices[i]), ERR_INVALID_DATA, vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint32_t *)&ret_write[ret_byte_offset] = static_cast<uint32_t>(p_sparse_indices[i]);
 			} break;
 			case GLTFAccessor::COMPONENT_TYPE_UNSIGNED_LONG: {
-				ERR_FAIL_COND_MSG(!_gltf_int_fits<uint64_t>(p_sparse_indices[i]), vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
+				ERR_FAIL_COND_V_MSG(!_gltf_int_fits<uint64_t>(p_sparse_indices[i]), ERR_INVALID_DATA, vformat("glTF export: The sparse index %d does not fit the index component type '%s'.", p_sparse_indices[i], _get_component_type_name(sparse_indices_component_type)));
 				*(uint64_t *)&ret_write[ret_byte_offset] = static_cast<uint64_t>(p_sparse_indices[i]);
 			} break;
 			default: {
-				ERR_FAIL_MSG("glTF export: Invalid sparse indices component type '" + _get_component_type_name(sparse_indices_component_type) + "' for sparse accessor indices.");
+				ERR_FAIL_V_MSG(ERR_INVALID_DATA, "glTF export: Invalid sparse indices component type '" + _get_component_type_name(sparse_indices_component_type) + "' for sparse accessor indices.");
 			} break;
 		}
 		ret_byte_offset += bytes_per_index;
 	}
 	const GLTFBufferViewIndex buffer_view_index = GLTFBufferView::write_new_buffer_view_into_state(p_gltf_state, indices_bytes, bytes_per_index, GLTFBufferView::TARGET_NONE, -1, 0, p_deduplicate);
-	ERR_FAIL_COND_MSG(buffer_view_index == -1, "glTF export: Failed to write sparse indices into glTF state.");
+	ERR_FAIL_COND_V_MSG(buffer_view_index == -1, ERR_CANT_CREATE, "glTF export: Failed to write sparse indices into glTF state.");
 	set_sparse_indices_buffer_view(buffer_view_index);
+	return OK;
 }
 
 // Low-level encode functions.
@@ -1715,7 +1716,8 @@ GLTFAccessorIndex GLTFAccessor::encode_new_sparse_accessor_from_vec3s(const Ref<
 	if (sparse_count > 0) {
 		accessor->set_sparse_count(sparse_count);
 		accessor->set_sparse_indices_component_type(indices_component_type);
-		accessor->_store_sparse_indices_into_state(p_gltf_state, sparse_indices, p_deduplicate);
+		const Error sparse_indices_error = accessor->_store_sparse_indices_into_state(p_gltf_state, sparse_indices, p_deduplicate);
+		ERR_FAIL_COND_V_MSG(sparse_indices_error != OK, -1, "glTF export: Accessor failed to store its sparse indices.");
 		const PackedByteArray sparse_values_encoded_bytes = accessor->encode_floats_as_bytes(sparse_values);
 		ERR_FAIL_COND_V_MSG(sparse_values_encoded_bytes.is_empty(), -1, "glTF export: Accessor failed to encode sparse values as bytes.");
 		// Note: Sparse values always use TARGET_NONE, it does NOT match the target of the main buffer view.
