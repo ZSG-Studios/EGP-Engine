@@ -126,7 +126,7 @@ void JoltProjectSettings2D::remove_replaced_settings() {
 	static const ReplacedSetting replaced_settings[] = {
 		{ "physics/jolt_physics_2d/simulation/velocity_steps", "'physics/2d/solver/solver_iterations' is used instead" },
 		{ "physics/jolt_physics_2d/simulation/penetration_slop", "'physics/2d/solver/contact_max_allowed_penetration' is used instead" },
-		{ "physics/jolt_physics_2d/simulation/speculative_contact_distance", "'physics/2d/solver/contact_max_separation' is used instead" },
+		{ "physics/jolt_physics_2d/simulation/speculative_contact_distance", "contacts are solved only while shapes touch, as in Godot" },
 		{ "physics/jolt_physics_2d/simulation/baumgarte_stabilization_factor", "'physics/2d/solver/default_contact_bias' is used instead" },
 		{ "physics/jolt_physics_2d/simulation/allow_sleep", "each body's can_sleep decides, as in Godot" },
 		{ "physics/jolt_physics_2d/simulation/sleep_velocity_threshold", "'physics/2d/sleep_threshold_linear' and 'physics/2d/sleep_threshold_angular' are used instead" },

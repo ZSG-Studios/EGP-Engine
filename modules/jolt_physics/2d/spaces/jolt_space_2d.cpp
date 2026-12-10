@@ -390,7 +390,7 @@ JoltSpace2D::JoltSpace2D(JoltPhysicsServer2D *p_server, JPH::JobSystem *p_job_sy
 	// Godot's own 2D solver and sleep settings, read once here as GodotSpace2D does (PLAN-B 7).
 	const int solver_iterations = GLOBAL_GET("physics/2d/solver/solver_iterations");
 	contact_recycle_radius = GLOBAL_GET("physics/2d/solver/contact_recycle_radius");
-	const real_t contact_max_separation = GLOBAL_GET("physics/2d/solver/contact_max_separation");
+	contact_max_separation = GLOBAL_GET("physics/2d/solver/contact_max_separation");
 	const real_t contact_max_allowed_penetration = GLOBAL_GET("physics/2d/solver/contact_max_allowed_penetration");
 	contact_bias = GLOBAL_GET("physics/2d/solver/default_contact_bias");
 	constraint_default_bias = GLOBAL_GET("physics/2d/solver/default_constraint_bias");
@@ -400,7 +400,10 @@ JoltSpace2D::JoltSpace2D(JoltPhysicsServer2D *p_server, JPH::JobSystem *p_job_sy
 
 	settings.mNumPositionSteps = static_cast<JPH::uint>(JoltProjectSettings2D::simulation_position_steps);
 	settings.mNumVelocitySteps = static_cast<JPH::uint>(MAX(solver_iterations, 1));
-	settings.mSpeculativeContactDistance = JoltUnits2D::length_to_jolt(contact_max_separation);
+	// GodotBodyPair2D solves a contact only while its shapes overlap (godot_body_pair_2d.cpp, c.active needs depth > 0), so
+	// Jolt gets no speculative contacts: a solved contact that is not touching yet slows a body sliding past a corner it
+	// never reaches. Bodies rest at the penetration slop, as in Godot, and only continuous_cd stops tunnelling, as in Godot.
+	settings.mSpeculativeContactDistance = 0.0f;
 	settings.mPenetrationSlop = JoltUnits2D::length_to_jolt(contact_max_allowed_penetration);
 	settings.mContactPointPreserveLambdaMaxDistSq = JPH::Square(JoltUnits2D::length_to_jolt(contact_recycle_radius));
 	settings.mBaumgarte = calculate_baumgarte(contact_bias, settings.mNumPositionSteps);
@@ -527,7 +530,7 @@ real_t JoltSpace2D::get_param(PS2DE::SpaceParameter p_param) const {
 			return contact_recycle_radius;
 		}
 		case PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION: {
-			return JoltUnits2D::length_to_godot(settings.mSpeculativeContactDistance);
+			return contact_max_separation;
 		}
 		case PS2DE::SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION: {
 			return JoltUnits2D::length_to_godot(settings.mPenetrationSlop);
@@ -566,8 +569,8 @@ void JoltSpace2D::set_param(PS2DE::SpaceParameter p_param, real_t p_value) {
 			_update_physics_settings(settings);
 		} break;
 		case PS2DE::SPACE_PARAM_CONTACT_MAX_SEPARATION: {
-			settings.mSpeculativeContactDistance = JoltUnits2D::length_to_jolt(p_value);
-			_update_physics_settings(settings);
+			// Stored only: Jolt keeps no separated contacts (see the constructor).
+			contact_max_separation = p_value;
 		} break;
 		case PS2DE::SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION: {
 			settings.mPenetrationSlop = JoltUnits2D::length_to_jolt(p_value);

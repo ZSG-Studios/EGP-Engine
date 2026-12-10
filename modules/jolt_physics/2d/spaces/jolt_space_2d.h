@@ -100,6 +100,9 @@ class JoltSpace2D {
 	// Godot's space parameters in Godot's units, read from physics/2d/* when the space is made, as GodotSpace2D does
 	// (PLAN-B 7). The Jolt settings derived from them are kept in step by set_param().
 	real_t contact_recycle_radius = real_t(1.0);
+	// Stored and read back only. GodotBodyPair2D keeps a separated contact up to this distance for reuse but never solves
+	// it (it is active only with depth > 0); Jolt has no separated contacts to keep, as its speculative distance is 0.
+	real_t contact_max_separation = real_t(1.5);
 	real_t contact_bias = real_t(0.8);
 	real_t constraint_default_bias = real_t(0.2);
 	real_t linear_sleep_threshold = real_t(2.0);

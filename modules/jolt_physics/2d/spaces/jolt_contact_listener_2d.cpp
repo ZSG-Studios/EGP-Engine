@@ -467,12 +467,12 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 	const JPH::Vec3 friction_impulse = collision.mFrictionImpulse / static_cast<float>(contact_count);
 
 	// GodotBodyPair2D reports only points with depth > 0, and its bodies rest at the penetration slop, so a resting point is
-	// always reported. Jolt rests a body at separation zero instead (its contacts are speculative): a resting point's depth
-	// is about zero, and the error of finding it makes some slightly negative. Reporting them keeps Godot's behaviour, so
-	// this is not a departure. The error has two parts, both in metres and independent of pixels_per_meter: GJK and EPA
-	// stop within the collision tolerance on each shape, and the world positions carry float rounding that grows with
-	// their distance from the origin (some ulps of it). The sum stays far below the penetration slop (0.3 px by default),
-	// so a body that only approaches is not reported.
+	// always reported. The space has no speculative contacts, so Jolt's bodies rest at the slop too; a point whose depth
+	// is about zero (a body just touching) can still come out slightly negative from the error of finding it, and is
+	// reported as touching, which keeps Godot's behaviour, so this is not a departure. The error has two parts, both in
+	// metres and independent of pixels_per_meter: GJK and EPA stop within the collision tolerance on each shape, and the
+	// world positions carry float rounding that grows with their distance from the origin (some ulps of it). The sum stays
+	// far below the penetration slop (0.3 px by default), so a body that only approaches is not reported.
 	const float position_magnitude = JPH::Vec3(p_manifold.mBaseOffset).Length();
 	const float touching_tolerance = 2.0f * JPH::cDefaultCollisionTolerance + 8.0f * FLT_EPSILON * position_magnitude;
 
