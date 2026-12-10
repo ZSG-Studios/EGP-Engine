@@ -221,7 +221,7 @@ constexpr double abs(double p_value) {
 	return p_value == 0 ? 0.0 : (p_value < 0 ? -p_value : p_value);
 }
 constexpr float abs(float p_value) {
-	return p_value == 0 ? 0.0 : (p_value < 0 ? -p_value : p_value);
+	return p_value == 0 ? 0.0f : (p_value < 0 ? -p_value : p_value);
 }
 constexpr int8_t abs(int8_t p_value) {
 	return p_value > 0 ? p_value : -p_value;
@@ -720,7 +720,8 @@ int random(int p_from, int p_to);
 
 // This function should be as fast as possible and rounding mode should not matter.
 _ALWAYS_INLINE_ int fast_ftoi(float p_value) {
-	return std::rint(p_value);
+	// lrint rounds in the current mode like rint, and returns an integer type rather than a float.
+	return std::lrint(p_value);
 }
 
 constexpr uint32_t halfbits_to_floatbits(uint16_t p_half) {
@@ -814,13 +815,18 @@ _ALWAYS_INLINE_ uint16_t make_half_float(float p_value) {
 	return hf;
 }
 
+// The float counterpart of snapped() for the snap_scalar functions, which work in float throughout.
+_ALWAYS_INLINE_ float snapped_float(float p_value, float p_step) {
+	return p_step != 0 ? floor(p_value / p_step + 0.5f) * p_step : p_value;
+}
+
 _ALWAYS_INLINE_ float snap_scalar(float p_offset, float p_step, float p_target) {
-	return p_step != 0 ? snapped(p_target - p_offset, p_step) + p_offset : p_target;
+	return p_step != 0 ? snapped_float(p_target - p_offset, p_step) + p_offset : p_target;
 }
 
 _ALWAYS_INLINE_ float snap_scalar_separation(float p_offset, float p_step, float p_target, float p_separation) {
 	if (p_step != 0) {
-		float a = snapped(p_target - p_offset, p_step + p_separation) + p_offset;
+		float a = snapped_float(p_target - p_offset, p_step + p_separation) + p_offset;
 		float b = a;
 		if (p_target >= 0) {
 			b -= p_separation;
