@@ -373,22 +373,27 @@ namespace Godot
         }
 
         /// <summary>
-        /// Performs a case-sensitive comparison to another string and returns an integer that indicates their relative position in the sort order.
+        /// Performs a case-sensitive comparison to another string. The engine's <c>String.casecmp_to</c> does the
+        /// comparison, by Unicode code point, not by the current culture.
         /// </summary>
         /// <seealso cref="NocasecmpTo(string, string)"/>
         /// <seealso cref="CompareTo(string, string, bool)"/>
         /// <param name="instance">The string to compare.</param>
         /// <param name="to">The other string to compare.</param>
-        /// <returns>An integer that indicates the lexical relationship between the two comparands.</returns>
+        /// <returns>
+        /// <c>-1</c> if <paramref name="instance"/> sorts first, <c>1</c> if <paramref name="to"/> sorts first,
+        /// or <c>0</c> if they are equal.
+        /// </returns>
         public static int CasecmpTo(this string instance, string to)
         {
-#pragma warning disable CA1309 // Use ordinal string comparison
-            return string.Compare(instance, to, ignoreCase: false, null);
-#pragma warning restore CA1309
+            using godot_string instanceStr = Marshaling.ConvertStringToNative(instance);
+            using godot_string toStr = Marshaling.ConvertStringToNative(to);
+            return NativeFuncs.godotsharp_string_casecmp_to(instanceStr, toStr);
         }
 
         /// <summary>
-        /// Performs a comparison to another string and returns an integer that indicates their relative position in the sort order.
+        /// Performs a comparison to another string using the current culture's sort order,
+        /// and returns an integer that indicates their relative position in it.
         /// </summary>
         /// <param name="instance">The string to compare.</param>
         /// <param name="to">The other string to compare.</param>
@@ -399,9 +404,8 @@ namespace Godot
         [Obsolete("Use string.Compare instead.")]
         public static int CompareTo(this string instance, string to, bool caseSensitive = true)
         {
-#pragma warning disable CA1309 // Use ordinal string comparison
-            return string.Compare(instance, to, ignoreCase: !caseSensitive, null);
-#pragma warning restore CA1309
+            return CultureInfo.CurrentCulture.CompareInfo.Compare(instance, to,
+                caseSensitive ? CompareOptions.None : CompareOptions.IgnoreCase);
         }
 
         /// <summary>
@@ -1193,9 +1197,7 @@ namespace Godot
         /// <returns>The MD5 hash of the string.</returns>
         public static byte[] Md5Buffer(this string instance)
         {
-#pragma warning disable CA5351 // Do Not Use Broken Cryptographic Algorithms
-            return MD5.HashData(Encoding.UTF8.GetBytes(instance));
-#pragma warning restore CA5351
+            return HashUtf8(instance, HashingContext.HashType.Md5);
         }
 
         /// <summary>
@@ -1210,18 +1212,23 @@ namespace Godot
         }
 
         /// <summary>
-        /// Performs a case-insensitive comparison to another string and returns an integer that indicates their relative position in the sort order.
+        /// Performs a case-insensitive comparison to another string. The engine's <c>String.nocasecmp_to</c> does the
+        /// comparison: both strings are converted to upper case with the engine's case table, then compared by Unicode
+        /// code point, not by the current culture.
         /// </summary>
         /// <seealso cref="CasecmpTo(string, string)"/>
         /// <seealso cref="CompareTo(string, string, bool)"/>
         /// <param name="instance">The string to compare.</param>
         /// <param name="to">The other string to compare.</param>
-        /// <returns>An integer that indicates the lexical relationship between the two comparands.</returns>
+        /// <returns>
+        /// <c>-1</c> if <paramref name="instance"/> sorts first, <c>1</c> if <paramref name="to"/> sorts first,
+        /// or <c>0</c> if they are equal.
+        /// </returns>
         public static int NocasecmpTo(this string instance, string to)
         {
-#pragma warning disable CA1309 // Use ordinal string comparison
-            return string.Compare(instance, to, ignoreCase: true, null);
-#pragma warning restore CA1309
+            using godot_string instanceStr = Marshaling.ConvertStringToNative(instance);
+            using godot_string toStr = Marshaling.ConvertStringToNative(to);
+            return NativeFuncs.godotsharp_string_nocasecmp_to(instanceStr, toStr);
         }
 
         /// <summary>
@@ -1403,9 +1410,29 @@ namespace Godot
         /// <returns>The SHA-1 hash of the string.</returns>
         public static byte[] Sha1Buffer(this string instance)
         {
-#pragma warning disable CA5350 // Do Not Use Weak Cryptographic Algorithms
-            return SHA1.HashData(Encoding.UTF8.GetBytes(instance));
-#pragma warning restore CA5350
+            return HashUtf8(instance, HashingContext.HashType.Sha1);
+        }
+
+        // MD5 and SHA-1 are computed by the engine's HashingContext, like String.md5_buffer and
+        // String.sha1_buffer, so these legacy digests don't depend on System.Security.Cryptography.
+        private static byte[] HashUtf8(string instance, HashingContext.HashType hashType)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(instance);
+
+            using var context = new HashingContext();
+            Error error = context.Start(hashType);
+            if (error != Error.Ok)
+                throw new InvalidOperationException($"HashingContext could not start a {hashType} hash: {error}.");
+
+            // HashingContext.Update rejects an empty chunk; the digest of an empty string needs no update.
+            if (bytes.Length > 0)
+            {
+                error = context.Update(bytes);
+                if (error != Error.Ok)
+                    throw new InvalidOperationException($"HashingContext could not update the {hashType} hash: {error}.");
+            }
+
+            return context.Finish();
         }
 
         /// <summary>
