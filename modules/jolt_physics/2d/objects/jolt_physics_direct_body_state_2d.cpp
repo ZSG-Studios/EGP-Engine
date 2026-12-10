@@ -88,7 +88,7 @@ void JoltPhysicsDirectBodyState2D::set_transform(const Transform2D &p_transform)
 }
 
 Transform2D JoltPhysicsDirectBodyState2D::get_transform() const {
-	return body->get_transform();
+	return body->get_transform_scaled();
 }
 
 Vector2 JoltPhysicsDirectBodyState2D::get_velocity_at_local_position(const Vector2 &p_position) const {

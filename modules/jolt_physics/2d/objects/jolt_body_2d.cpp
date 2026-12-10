@@ -356,6 +356,7 @@ JoltBody2D::~JoltBody2D() {
 void JoltBody2D::set_transform(const Transform2D &p_transform) {
 	Vector2 body_scale;
 	const Transform2D transform = _decompose(p_transform, body_scale, vformat("An invalid transform was passed to physics body '%s'.", to_string()));
+	_set_transform_scale(body_scale);
 
 	JPH::RVec3 position;
 	JPH::Quat rotation;
@@ -394,7 +395,7 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 Variant JoltBody2D::get_state(PS2DE::BodyState p_state) const {
 	switch (p_state) {
 		case PS2DE::BODY_STATE_TRANSFORM: {
-			return get_transform();
+			return get_transform_scaled();
 		}
 		case PS2DE::BODY_STATE_LINEAR_VELOCITY: {
 			// Static and kinematic bodies report their constant (surface) velocity on top of their own, as in Godot.
@@ -827,7 +828,7 @@ void JoltBody2D::add_constant_central_force(const Vector2 &p_force) {
 
 void JoltBody2D::add_constant_force(const Vector2 &p_force, const Vector2 &p_position) {
 	// As GodotBody2D: the arm runs from the centre of mass (relative to the body origin, in global axes) to the point.
-	const Vector2 center_of_mass_relative = get_transform().basis_xform(calculate_center_of_mass_local());
+	const Vector2 center_of_mass_relative = get_transform().basis_xform(calculate_center_of_mass_local() * get_transform_scale());
 
 	constant_force += p_force;
 	constant_torque += (p_position - center_of_mass_relative).cross(p_force);
@@ -1252,6 +1253,10 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(surface_linear_velocity.y);
 	p_recorder.Write(surface_angular_velocity);
 
+	// The transform itself is Jolt's; the scale lives in the adapter and is baked into the shape.
+	p_recorder.Write(get_transform_scale().x);
+	p_recorder.Write(get_transform_scale().y);
+
 	p_recorder.Write(static_cast<JPH::uint8>(is_sleeping() ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(sleep_allowed ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
@@ -1278,6 +1283,10 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_surface_linear_velocity.y);
 	p_recorder.Read(new_surface_angular_velocity);
 
+	Vector2 new_transform_scale;
+	p_recorder.Read(new_transform_scale.x);
+	p_recorder.Read(new_transform_scale.y);
+
 	JPH::uint8 new_sleeping = 0;
 	JPH::uint8 new_sleep_allowed = 0;
 	JPH::uint8 new_custom_integrator = 0;
@@ -1295,6 +1304,7 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	kinematic_transform = new_kinematic_transform;
 	surface_linear_velocity = new_surface_linear_velocity;
 	surface_angular_velocity = new_surface_angular_velocity;
+	_set_transform_scale(new_transform_scale);
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;
