@@ -66,7 +66,10 @@
 namespace {
 
 constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' };
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 1;
+// Bump whenever the bytes any part writes change: the snapshot, an object's or the contact listener's
+// `save_rollback_state`. 2: bodies before areas (0daf85b5a), the body record's flags byte (37fe91c70) and transform
+// scale (502517e6a).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 2;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
