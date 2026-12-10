@@ -75,6 +75,17 @@ _FORCE_INLINE_ decltype(auto) variant_operator_scalar(const S &p_value) {
 	}
 }
 
+// True when p_value, the right operand of an operator on a V, fits V's integer scalar type (or needs no narrowing).
+template <typename V, typename S>
+_FORCE_INLINE_ bool variant_operator_scalar_fits(const S &p_value) {
+	using Scalar = typename VariantOperatorScalar<V>::Type;
+	if constexpr (!std::is_void_v<Scalar> && std::is_integral_v<Scalar> && std::is_integral_v<S> && !std::is_same_v<S, bool> && sizeof(Scalar) < sizeof(S)) {
+		return p_value >= std::numeric_limits<Scalar>::min() && p_value <= std::numeric_limits<Scalar>::max();
+	} else {
+		return true;
+	}
+}
+
 template <typename Evaluator>
 class CommonEvaluate {
 public:
@@ -175,8 +186,14 @@ class OperatorEvaluatorDivNZ {
 public:
 	static void evaluate(const Variant &p_left, const Variant &p_right, Variant *r_ret, bool &r_valid) {
 		const A &a = VariantInternalAccessor<A>::get(&p_left);
-		// Check the divisor in the type the operation uses: an int64_t such as 2^32 becomes 0 as an int32_t component.
-		const auto divisor = variant_operator_scalar<A>(VariantInternalAccessor<B>::get(&p_right));
+		const B &b = VariantInternalAccessor<B>::get(&p_right);
+		// The divisor is used in the operand's component type: an int64_t outside int32_t would be truncated.
+		if (!variant_operator_scalar_fits<A>(b)) {
+			r_valid = false;
+			*r_ret = "Division by a value outside the vector's integer range";
+			return;
+		}
+		const auto divisor = variant_operator_scalar<A>(b);
 		if (divisor == 0) {
 			r_valid = false;
 			*r_ret = "Division by zero error";
@@ -306,8 +323,14 @@ class OperatorEvaluatorModNZ {
 public:
 	static void evaluate(const Variant &p_left, const Variant &p_right, Variant *r_ret, bool &r_valid) {
 		const A &a = VariantInternalAccessor<A>::get(&p_left);
-		// Check the divisor in the type the operation uses: an int64_t such as 2^32 becomes 0 as an int32_t component.
-		const auto divisor = variant_operator_scalar<A>(VariantInternalAccessor<B>::get(&p_right));
+		const B &b = VariantInternalAccessor<B>::get(&p_right);
+		// The divisor is used in the operand's component type: an int64_t outside int32_t would be truncated.
+		if (!variant_operator_scalar_fits<A>(b)) {
+			r_valid = false;
+			*r_ret = "Modulo by a value outside the vector's integer range";
+			return;
+		}
+		const auto divisor = variant_operator_scalar<A>(b);
 		if (divisor == 0) {
 			r_valid = false;
 			*r_ret = "Modulo by zero error";
