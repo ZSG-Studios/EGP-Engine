@@ -713,6 +713,14 @@ void JoltBody2D::set_axis_velocity(const Vector2 &p_axis_velocity) {
 	set_linear_velocity(linear_velocity);
 }
 
+Vector2 JoltBody2D::get_linear_surface_velocity() const {
+	return is_static() || is_kinematic() ? jolt_surface_velocities_2d().get(rid).linear : Vector2();
+}
+
+real_t JoltBody2D::get_angular_surface_velocity() const {
+	return is_static() || is_kinematic() ? jolt_surface_velocities_2d().get(rid).angular : real_t(0.0);
+}
+
 Vector2 JoltBody2D::get_velocity_at_position(const Vector2 &p_position) const {
 	if (unlikely(!in_space())) {
 		return Vector2();
@@ -1289,20 +1297,6 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(surface_velocity.linear.y);
 	p_recorder.Write(surface_velocity.angular);
 
-	// Areas by Jolt body ID, sorted, so the bytes depend neither on pointers nor on the order the overlaps arrived in.
-	LocalVector<JPH::BodyID> area_ids;
-	for (const JoltArea2D *area : areas) {
-		if (area->in_space()) {
-			area_ids.push_back(area->get_jolt_id());
-		}
-	}
-	area_ids.sort();
-
-	p_recorder.Write(static_cast<JPH::uint32>(area_ids.size()));
-	for (const JPH::BodyID &area_id : area_ids) {
-		p_recorder.Write(area_id.GetIndexAndSequenceNumber());
-	}
-
 	p_recorder.Write(static_cast<JPH::uint8>(is_sleeping() ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(sleep_allowed ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
@@ -1327,33 +1321,6 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_surface_velocity.linear.y);
 	p_recorder.Read(new_surface_velocity.angular);
 
-	JPH::uint32 area_count = 0;
-	p_recorder.Read(area_count);
-
-	// Far more than any body overlaps; a larger count means corrupt bytes.
-	constexpr JPH::uint32 MAX_AREA_COUNT = 65536;
-	if (jolt_recorder_failed(p_recorder) || area_count > MAX_AREA_COUNT) {
-		return false;
-	}
-
-	ERR_FAIL_NULL_V(space, false);
-
-	LocalVector<JoltArea2D *> new_areas;
-	new_areas.reserve(area_count);
-	for (JPH::uint32 i = 0; i < area_count; i++) {
-		JPH::uint32 area_id = 0;
-		p_recorder.Read(area_id);
-		if (jolt_recorder_failed(p_recorder)) {
-			return false;
-		}
-
-		JoltArea2D *area = space->try_get_area(JPH::BodyID(area_id));
-		if (area == nullptr) {
-			return false;
-		}
-		new_areas.push_back(area);
-	}
-
 	JPH::uint8 new_sleeping = 0;
 	JPH::uint8 new_sleep_allowed = 0;
 	JPH::uint8 new_custom_integrator = 0;
@@ -1368,18 +1335,6 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	constant_torque = new_constant_torque;
 	kinematic_transform = new_kinematic_transform;
 	jolt_surface_velocities_2d().set(rid, new_surface_velocity);
-
-	// Re-inserted by priority; equal priorities keep the sorted BodyID order, the same on every peer.
-	areas.clear();
-	for (JoltArea2D *area : new_areas) {
-		uint32_t i = 0;
-		for (; i < areas.size(); i++) {
-			if (area->get_priority() > areas[i]->get_priority()) {
-				break;
-			}
-		}
-		areas.insert(i, area);
-	}
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;

@@ -183,6 +183,11 @@ public:
 
 	virtual Vector2 get_velocity_at_position(const Vector2 &p_position) const override;
 
+	// Surface velocity of a static or kinematic body (constant_linear_velocity, in px/s; constant_angular_velocity, in
+	// rad/s), which the contact listener applies to bodies touching it. Zero for rigid bodies.
+	Vector2 get_linear_surface_velocity() const;
+	real_t get_angular_surface_velocity() const;
+
 	virtual bool has_custom_center_of_mass() const override { return custom_center_of_mass; }
 	virtual Vector2 get_center_of_mass_custom() const override { return center_of_mass_custom; }
 	void set_center_of_mass_custom(const Vector2 &p_center_of_mass);
@@ -298,8 +303,8 @@ public:
 	virtual bool can_interact_with(const JoltArea2D &p_other) const override;
 
 	// Adapter state Jolt's SaveState does not hold (WP6 rollback): constant force and torque, the kinematic target, the
-	// surface velocity, the overlapping areas (by BodyID, sorted) and the sleep and integrator flags. Called only between
-	// steps; restoring fires no callbacks and changes nothing when the bytes cannot be read.
+	// surface velocity and the sleep and integrator flags. The areas own the overlap set and restore it after the bodies.
+	// Called only between steps; restoring fires no callbacks and changes nothing when the bytes cannot be read.
 	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
 	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
 };
