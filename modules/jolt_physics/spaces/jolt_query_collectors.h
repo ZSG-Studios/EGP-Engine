@@ -57,6 +57,8 @@ public:
 	}
 
 	int get_hit_count() const {
+		// This collector has no capacity: the count is bounded only by the hits one query can find in a space,
+		// which in practice stays far below INT_MAX.
 		return static_cast<int>(hits.size());
 	}
 
