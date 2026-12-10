@@ -39,6 +39,7 @@
 
 #include <Jolt/Physics/Collision/CollideShape.h>
 #include <Jolt/Physics/Collision/EstimateCollisionResponse.h>
+#include <Jolt/Physics/PhysicsSettings.h>
 
 // Contacts, area overlaps, one-way collision and debug contacts of one 2D space (PLAN-B 5.4, 5.5). The callbacks run
 // on Jolt's worker threads and only collect into thread-local lists; post_step merges them on the stepping thread, in
@@ -465,8 +466,9 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 
 	// Jolt rests a body at separation zero (its contacts are speculative), not at the penetration slop where GodotBodyPair2D
 	// leaves it, so a resting point's depth is about zero and float error makes some slightly negative. A point within
-	// the slop of touching counts as touching; one farther apart is speculative.
-	const float touching_tolerance = space->get_physics_system().GetPhysicsSettings().mPenetrationSlop;
+	// Jolt's collision tolerance of touching counts as touching. The tolerance is far below the speculative distance, so a
+	// body that only approaches, even within the penetration slop, is not reported.
+	constexpr float touching_tolerance = JPH::cDefaultCollisionTolerance;
 
 	Manifold manifold;
 	manifold.shape_pair = JPH::SubShapeIDPair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
