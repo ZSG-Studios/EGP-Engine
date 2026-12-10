@@ -372,7 +372,7 @@
 		<method name="_reload_all_scripts" qualifiers="virtual required">
 			<return type="void" />
 			<description>
-				Should reload all loaded scripts of this language. Called when the editor asks a running project, through the remote debugger, to reload all its scripts.
+				Should reload all loaded scripts of this language. Called when the editor asks a running project, through the remote debugger, to reload all its scripts, and, in editor builds, deferred after GDExtension libraries are hot-reloaded.
 			</description>
 		</method>
 		<method name="_reload_scripts" qualifiers="virtual required">

@@ -71,7 +71,7 @@
 			The index of the [GLTFSkeleton] in [method GLTFState.get_skeletons] that this skin is bound to, or [code]-1[/code] if it has not been determined yet.
 		</member>
 		<member name="skin_root" type="int" setter="set_skin_root" getter="get_skin_root" default="-1">
-			The node index stored in the [code]skeleton[/code] property of the glTF skin, which marks the common root of the joint hierarchy. [code]-1[/code] means the scene root.
+			The node index stored in the [code]skeleton[/code] property of the glTF skin, which marks the common root of the joint hierarchy. [code]-1[/code] if the glTF skin does not specify one.
 		</member>
 	</members>
 </class>
