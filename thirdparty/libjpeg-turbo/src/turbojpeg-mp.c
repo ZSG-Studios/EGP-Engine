@@ -69,13 +69,15 @@
 
 /* TurboJPEG 3.0+ */
 DLLEXPORT int GET_NAME(tj3Compress, BITS_IN_JSAMPLE)
-  (tjhandle handle, const _JSAMPLE *srcBuf, int width, int pitch, int height,
-   int pixelFormat, unsigned char **jpegBuf, size_t *jpegSize)
+  (tjhandle handle, const _JSAMPLE *srcBuf, int width, int pitchArg,
+   int height, int pixelFormat, unsigned char **jpegBuf, size_t *jpegSize)
 {
   static const char FUNCTION_NAME[] = GET_STRING(tj3Compress, BITS_IN_JSAMPLE);
-  int i, retval = 0;
-  boolean alloc = TRUE;
-  _JSAMPROW *row_pointer = NULL;
+  int i;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  volatile int pitch = pitchArg, retval = 0;
+  volatile boolean alloc = TRUE;
+  _JSAMPROW *volatile row_pointer = NULL;
 
   GET_CINSTANCE(handle)
   if ((this->init & COMPRESS) == 0)
@@ -147,12 +149,14 @@ bailout:
 /* TurboJPEG 3.0+ */
 DLLEXPORT int GET_NAME(tj3Decompress, BITS_IN_JSAMPLE)
   (tjhandle handle, const unsigned char *jpegBuf, size_t jpegSize,
-   _JSAMPLE *dstBuf, int pitch, int pixelFormat)
+   _JSAMPLE *dstBuf, int pitchArg, int pixelFormat)
 {
   static const char FUNCTION_NAME[] =
     GET_STRING(tj3Decompress, BITS_IN_JSAMPLE);
-  _JSAMPROW *row_pointer = NULL;
-  int croppedHeight, i, retval = 0;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  _JSAMPROW *volatile row_pointer = NULL;
+  volatile int pitch = pitchArg, croppedHeight, retval = 0;
+  int i;
 #if BITS_IN_JSAMPLE != 16
   int scaledWidth;
 #endif

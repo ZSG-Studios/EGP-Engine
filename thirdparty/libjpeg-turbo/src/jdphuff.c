@@ -200,8 +200,10 @@ start_pass_phuff_decoder(j_decompress_ptr cinfo)
 #ifdef AVOID_TABLES
 
 #define NEG_1  ((unsigned)-1)
+/* x - 2^s + 1 in int arithmetic, the value the unsigned form gave after
+   conversion back to int (s is at most 16, so 1 << s cannot overflow). */
 #define HUFF_EXTEND(x, s) \
-  ((x) < (1 << ((s) - 1)) ? (x) + (((NEG_1) << (s)) + 1) : (x))
+  ((x) < (1 << ((s) - 1)) ? (x) - (1 << (s)) + 1 : (x))
 
 #else
 

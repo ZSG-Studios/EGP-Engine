@@ -158,7 +158,7 @@ using_std_huff_tables(j_compress_ptr cinfo)
 
 
 LOCAL(void)
-initial_setup(j_compress_ptr cinfo, boolean transcode_only)
+initial_setup(j_compress_ptr cinfo, [[maybe_unused]] boolean transcode_only)
 /* Do computations that are needed before master selection phase */
 {
   int ci;

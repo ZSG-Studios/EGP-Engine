@@ -205,26 +205,6 @@ static J_COLOR_SPACE pf2cs[TJ_NUMPF] = {
   JCS_EXT_ARGB, JCS_CMYK
 };
 
-static int cs2pf[JPEG_NUMCS] = {
-  TJPF_UNKNOWN, TJPF_GRAY,
-#if RGB_RED == 0 && RGB_GREEN == 1 && RGB_BLUE == 2 && RGB_PIXELSIZE == 3
-  TJPF_RGB,
-#elif RGB_RED == 2 && RGB_GREEN == 1 && RGB_BLUE == 0 && RGB_PIXELSIZE == 3
-  TJPF_BGR,
-#elif RGB_RED == 0 && RGB_GREEN == 1 && RGB_BLUE == 2 && RGB_PIXELSIZE == 4
-  TJPF_RGBX,
-#elif RGB_RED == 2 && RGB_GREEN == 1 && RGB_BLUE == 0 && RGB_PIXELSIZE == 4
-  TJPF_BGRX,
-#elif RGB_RED == 3 && RGB_GREEN == 2 && RGB_BLUE == 1 && RGB_PIXELSIZE == 4
-  TJPF_XBGR,
-#elif RGB_RED == 1 && RGB_GREEN == 2 && RGB_BLUE == 3 && RGB_PIXELSIZE == 4
-  TJPF_XRGB,
-#endif
-  TJPF_UNKNOWN, TJPF_CMYK, TJPF_UNKNOWN, TJPF_RGB, TJPF_RGBX, TJPF_BGR,
-  TJPF_BGRX, TJPF_XBGR, TJPF_XRGB, TJPF_RGBA, TJPF_BGRA, TJPF_ABGR, TJPF_ARGB,
-  TJPF_UNKNOWN
-};
-
 #define THROWG(m, rv) { \
   SNPRINTF(errStr, JMSG_LENGTH_MAX, "%s(): %s", FUNCTION_NAME, m); \
   retval = rv;  goto bailout; \
@@ -1049,7 +1029,7 @@ DLLEXPORT unsigned long tjPlaneSizeYUV(int componentID, int width, int stride,
                                        int height, int subsamp)
 {
   size_t retval = tj3YUVPlaneSize(componentID, width, stride, height, subsamp);
-  return (retval == 0) ? -1 : (unsigned long)retval;
+  return (retval == 0) ? (unsigned long)-1 : (unsigned long)retval;
 }
 
 
@@ -1260,11 +1240,14 @@ DLLEXPORT int tj3CompressFromYUVPlanes8(tjhandle handle,
                                         size_t *jpegSize)
 {
   static const char FUNCTION_NAME[] = "tj3CompressFromYUVPlanes8";
-  int i, row, retval = 0;
-  boolean alloc = TRUE;
+  int i, row;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  volatile int retval = 0, tmpbufsize = 0;
+  volatile boolean alloc = TRUE;
   int pw[MAX_COMPONENTS], ph[MAX_COMPONENTS], iw[MAX_COMPONENTS],
-    tmpbufsize = 0, usetmpbuf = 0, th[MAX_COMPONENTS];
-  JSAMPLE *_tmpbuf = NULL, *ptr;
+    usetmpbuf = 0, th[MAX_COMPONENTS];
+  JSAMPLE *volatile _tmpbuf = NULL;
+  JSAMPLE *ptr;
   JSAMPROW *inbuf[MAX_COMPONENTS], *tmpbuf[MAX_COMPONENTS];
 
   GET_CINSTANCE(handle)
@@ -1503,16 +1486,18 @@ bailout:
 
 /* TurboJPEG 3.0+ */
 DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
-                                  int width, int pitch, int height,
+                                  int width, int pitchArg, int height,
                                   int pixelFormat, unsigned char **dstPlanes,
                                   int *strides)
 {
   static const char FUNCTION_NAME[] = "tj3EncodeYUVPlanes8";
-  JSAMPROW *row_pointer = NULL;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  JSAMPROW *volatile row_pointer = NULL;
+  volatile int pitch = pitchArg, retval = 0;
   JSAMPLE *_tmpbuf[MAX_COMPONENTS], *_tmpbuf2[MAX_COMPONENTS];
   JSAMPROW *tmpbuf[MAX_COMPONENTS], *tmpbuf2[MAX_COMPONENTS];
   JSAMPROW *outbuf[MAX_COMPONENTS];
-  int i, retval = 0, row, pw0, ph0, pw[MAX_COMPONENTS], ph[MAX_COMPONENTS];
+  int i, row, pw0, ph0, pw[MAX_COMPONENTS], ph[MAX_COMPONENTS];
   JSAMPLE *ptr;
   jpeg_component_info *compptr;
 
@@ -2055,11 +2040,13 @@ bailout:
 /* TurboJPEG 1.2+ */
 DLLEXPORT int tjDecompress2(tjhandle handle, const unsigned char *jpegBuf,
                             unsigned long jpegSize, unsigned char *dstBuf,
-                            int width, int pitch, int height, int pixelFormat,
-                            int flags)
+                            int widthArg, int pitch, int heightArg,
+                            int pixelFormat, int flags)
 {
   static const char FUNCTION_NAME[] = "tjDecompress2";
   int i, retval = 0, jpegwidth, jpegheight, scaledw, scaledh;
+  /* volatile: live across setjmp() */
+  volatile int width = widthArg, height = heightArg;
 
   GET_DINSTANCE(handle);
   if ((this->init & DECOMPRESS) == 0)
@@ -2123,10 +2110,13 @@ DLLEXPORT int tj3DecompressToYUVPlanes8(tjhandle handle,
                                         int *strides)
 {
   static const char FUNCTION_NAME[] = "tj3DecompressToYUVPlanes8";
-  int i, row, retval = 0;
+  int i, row;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  volatile int retval = 0, tmpbufsize = 0, usetmpbuf = 0;
   int pw[MAX_COMPONENTS], ph[MAX_COMPONENTS], iw[MAX_COMPONENTS],
-    tmpbufsize = 0, usetmpbuf = 0, th[MAX_COMPONENTS];
-  JSAMPLE *_tmpbuf = NULL, *ptr;
+    th[MAX_COMPONENTS];
+  JSAMPLE *volatile _tmpbuf = NULL;
+  JSAMPLE *ptr;
   JSAMPROW *outbuf[MAX_COMPONENTS], *tmpbuf[MAX_COMPONENTS];
   int dctsize;
   struct my_progress_mgr progress;
@@ -2285,11 +2275,13 @@ bailout:
 DLLEXPORT int tjDecompressToYUVPlanes(tjhandle handle,
                                       const unsigned char *jpegBuf,
                                       unsigned long jpegSize,
-                                      unsigned char **dstPlanes, int width,
-                                      int *strides, int height, int flags)
+                                      unsigned char **dstPlanes, int widthArg,
+                                      int *strides, int heightArg, int flags)
 {
   static const char FUNCTION_NAME[] = "tjDecompressToYUVPlanes";
   int i, retval = 0, jpegwidth, jpegheight, scaledw, scaledh;
+  /* volatile: live across setjmp() */
+  volatile int width = widthArg, height = heightArg;
 
   GET_DINSTANCE(handle);
   if ((this->init & DECOMPRESS) == 0)
@@ -2397,10 +2389,13 @@ bailout:
 /* TurboJPEG 1.4+ */
 DLLEXPORT int tjDecompressToYUV2(tjhandle handle, const unsigned char *jpegBuf,
                                  unsigned long jpegSize, unsigned char *dstBuf,
-                                 int width, int align, int height, int flags)
+                                 int widthArg, int align, int heightArg,
+                                 int flags)
 {
   static const char FUNCTION_NAME[] = "tjDecompressToYUV2";
   int i, retval = 0, jpegwidth, jpegheight, scaledw, scaledh;
+  /* volatile: live across setjmp() */
+  volatile int width = widthArg, height = heightArg;
 
   GET_DINSTANCE(handle);
   if ((this->init & DECOMPRESS) == 0)
@@ -2451,7 +2446,7 @@ DLLEXPORT int tjDecompressToYUV(tjhandle handle, unsigned char *jpegBuf,
 }
 
 
-static void setDecodeDefaults(tjinstance *this, int pixelFormat)
+static void setDecodeDefaults(tjinstance *this, int)
 {
   int i;
 
@@ -2492,12 +2487,12 @@ static void setDecodeDefaults(tjinstance *this, int pixelFormat)
 }
 
 
-static int my_read_markers(j_decompress_ptr dinfo)
+static int my_read_markers(j_decompress_ptr)
 {
   return JPEG_REACHED_SOS;
 }
 
-static void my_reset_marker_reader(j_decompress_ptr dinfo)
+static void my_reset_marker_reader(j_decompress_ptr)
 {
 }
 
@@ -2505,14 +2500,16 @@ static void my_reset_marker_reader(j_decompress_ptr dinfo)
 DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
                                   const unsigned char * const *srcPlanes,
                                   const int *strides, unsigned char *dstBuf,
-                                  int width, int pitch, int height,
+                                  int width, int pitchArg, int height,
                                   int pixelFormat)
 {
   static const char FUNCTION_NAME[] = "tj3DecodeYUVPlanes8";
-  JSAMPROW *row_pointer = NULL;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  JSAMPROW *volatile row_pointer = NULL;
+  volatile int pitch = pitchArg, retval = 0;
   JSAMPLE *_tmpbuf[MAX_COMPONENTS];
   JSAMPROW *tmpbuf[MAX_COMPONENTS], *inbuf[MAX_COMPONENTS];
-  int i, retval = 0, row, pw0, ph0, pw[MAX_COMPONENTS], ph[MAX_COMPONENTS];
+  int i, row, pw0, ph0, pw[MAX_COMPONENTS], ph[MAX_COMPONENTS];
   JSAMPLE *ptr;
   jpeg_component_info *compptr;
   int (*old_read_markers) (j_decompress_ptr);
@@ -2866,10 +2863,12 @@ DLLEXPORT int tj3Transform(tjhandle handle, const unsigned char *jpegBuf,
                            size_t *dstSizes, const tjtransform *t)
 {
   static const char FUNCTION_NAME[] = "tj3Transform";
-  jpeg_transform_info *xinfo = NULL;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  jpeg_transform_info *volatile xinfo = NULL;
   jvirt_barray_ptr *srccoefs, *dstcoefs;
-  int retval = 0, i, saveMarkers = 0, srcSubsamp;
-  boolean alloc = TRUE;
+  volatile int retval = 0, saveMarkers = 0;
+  int i, srcSubsamp;
+  volatile boolean alloc = TRUE;
   struct my_progress_mgr progress;
 
   GET_INSTANCE(handle);
@@ -3041,8 +3040,10 @@ DLLEXPORT int tjTransform(tjhandle handle, const unsigned char *jpegBuf,
                           tjtransform *t, int flags)
 {
   static const char FUNCTION_NAME[] = "tjTransform";
-  int i, retval = 0, srcSubsamp = -1;
-  size_t *sizes = NULL;
+  int i, retval = 0;
+  /* volatile: live across setjmp(), and read again after a longjmp() */
+  volatile int srcSubsamp = -1;
+  size_t *volatile sizes = NULL;
 
   GET_DINSTANCE(handle);
   if ((this->init & DECOMPRESS) == 0)

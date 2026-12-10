@@ -202,7 +202,7 @@ typedef my_cquantizer *my_cquantize_ptr;
 
 METHODDEF(void)
 prescan_quantize(j_decompress_ptr cinfo, _JSAMPARRAY input_buf,
-                 _JSAMPARRAY output_buf, int num_rows)
+                 _JSAMPARRAY, int num_rows)
 {
   my_cquantize_ptr cquantize = (my_cquantize_ptr)cinfo->cquantize;
   register _JSAMPROW ptr;
@@ -1131,7 +1131,7 @@ finish_pass1(j_decompress_ptr cinfo)
 
 
 METHODDEF(void)
-finish_pass2(j_decompress_ptr cinfo)
+finish_pass2([[maybe_unused]] j_decompress_ptr cinfo)
 {
   /* no work */
 }

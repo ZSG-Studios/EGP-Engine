@@ -73,7 +73,7 @@ init_destination(j_compress_ptr cinfo)
 }
 
 METHODDEF(void)
-init_mem_destination(j_compress_ptr cinfo)
+init_mem_destination(j_compress_ptr)
 {
   /* no work necessary here */
 }

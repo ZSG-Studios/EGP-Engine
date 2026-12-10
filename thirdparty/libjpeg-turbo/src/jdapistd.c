@@ -370,16 +370,16 @@ _jpeg_read_scanlines(j_decompress_ptr cinfo, _JSAMPARRAY scanlines,
 
 /* Dummy color convert function used by _jpeg_skip_scanlines() */
 LOCAL(void)
-noop_convert(j_decompress_ptr cinfo, _JSAMPIMAGE input_buf,
-             JDIMENSION input_row, _JSAMPARRAY output_buf, int num_rows)
+noop_convert(j_decompress_ptr, _JSAMPIMAGE,
+             JDIMENSION, _JSAMPARRAY, int)
 {
 }
 
 
 /* Dummy quantize function used by _jpeg_skip_scanlines() */
 LOCAL(void)
-noop_quantize(j_decompress_ptr cinfo, _JSAMPARRAY input_buf,
-              _JSAMPARRAY output_buf, int num_rows)
+noop_quantize(j_decompress_ptr, _JSAMPARRAY,
+              _JSAMPARRAY, int)
 {
 }
 
