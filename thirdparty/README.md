@@ -396,6 +396,7 @@ Patches:
 - `0008-tolower-unsigned-char.patch` (EGP: MSVC warning set, see the commit)
 - `0009-remove-warning-silencers.patch` (EGP: removes the obsolete or off-by-default C4786/C4514 pragmas and the preprocessor sources' `_CRT_SECURE_NO_WARNINGS` defines, which hid no deprecated calls, see the commit)
 - `0010-remove-c4201-pragma.patch` (EGP: removes the `#pragma warning(disable : 4201)` in `Include/Common.h`, which had no push/pop; glslang has no anonymous structs, only anonymous unions, which are standard C++, so no code changes, see the commit)
+- `0011-bison-initialized-yylval.patch` (EGP: removes the bison skeleton's GCC `_Pragma` silencers in `glslang_tab.cpp` (`-Wuninitialized`, `-Wmaybe-uninitialized`, `-Wuseless-cast`): `yylval` always starts from the zeroed `yyval_default`, which non-GCC compilers already did, so there is no uninitialized read to hide, see the commit)
 
 
 ## graphite
