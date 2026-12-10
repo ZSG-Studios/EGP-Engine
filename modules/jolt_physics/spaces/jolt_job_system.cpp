@@ -74,28 +74,6 @@ JoltJobSystem::Job::~Job() {
 	}
 }
 
-void JoltJobSystem::Job::push_completed(Job *p_job) {
-	Job *prev_head = nullptr;
-
-	do {
-		prev_head = completed_head.load(std::memory_order_relaxed);
-		p_job->completed_next = prev_head;
-	} while (!completed_head.compare_exchange_weak(prev_head, p_job, std::memory_order_release, std::memory_order_relaxed));
-}
-
-JoltJobSystem::Job *JoltJobSystem::Job::pop_completed() {
-	Job *prev_head = nullptr;
-
-	do {
-		prev_head = completed_head.load(std::memory_order_relaxed);
-		if (prev_head == nullptr) {
-			return nullptr;
-		}
-	} while (!completed_head.compare_exchange_weak(prev_head, prev_head->completed_next, std::memory_order_acquire, std::memory_order_relaxed));
-
-	return prev_head;
-}
-
 void JoltJobSystem::Job::queue() {
 	AddRef();
 
@@ -118,6 +96,7 @@ JoltJobSystem::Job *JoltJobSystem::_create_job(const char *p_name, JPH::ColorArg
 
 		if (job_index != JPH::FixedSizeFreeList<Job>::cInvalidObjectIndex) {
 			job = &jobs.Get(job_index);
+			live_jobs.fetch_add(1, std::memory_order_relaxed);
 			break;
 		}
 
@@ -168,12 +147,32 @@ void JoltJobSystem::QueueJobs(JPH::JobSystem::Job **p_jobs, JPH::uint p_job_coun
 }
 
 void JoltJobSystem::FreeJob(JPH::JobSystem::Job *p_job) {
-	Job::push_completed(static_cast<Job *>(p_job));
+	// Called by whichever thread drops the job's last reference, often a worker after the step.
+	_push_completed(static_cast<Job *>(p_job));
+}
+
+void JoltJobSystem::_push_completed(Job *p_job) {
+	Job *prev_head = completed_head.load(std::memory_order_relaxed);
+
+	do {
+		p_job->completed_next.store(prev_head, std::memory_order_relaxed);
+	} while (!completed_head.compare_exchange_weak(prev_head, p_job, std::memory_order_release, std::memory_order_relaxed));
+}
+
+JoltJobSystem::Job *JoltJobSystem::_pop_completed() {
+	// Takes the whole list at once, so a job destroyed and made again at the same address cannot be mistaken for the old
+	// head (no ABA), whatever the workers push meanwhile.
+	return completed_head.exchange(nullptr, std::memory_order_acquire);
 }
 
 void JoltJobSystem::_reclaim_jobs() {
-	while (Job *job = Job::pop_completed()) {
+	Job *job = _pop_completed();
+
+	while (job != nullptr) {
+		Job *next = job->completed_next.load(std::memory_order_relaxed);
 		jobs.DestructObject(job);
+		live_jobs.fetch_sub(1, std::memory_order_release);
+		job = next;
 	}
 }
 
@@ -181,6 +180,17 @@ JoltJobSystem::JoltJobSystem() :
 		JPH::JobSystemWithBarrier(JPH::cMaxPhysicsBarriers),
 		thread_count(MAX(1, WorkerThreadPool::get_singleton()->get_thread_count())) {
 	jobs.Init(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsJobs);
+}
+
+JoltJobSystem::~JoltJobSystem() {
+	// A job's last reference can be dropped on a worker after the last step, and FreeJob then pushes it here. Destroy
+	// every job this system made before its free list and its completed list go away.
+	_reclaim_jobs();
+
+	while (live_jobs.load(std::memory_order_acquire) > 0) {
+		OS::get_singleton()->delay_usec(100);
+		_reclaim_jobs();
+	}
 }
 
 void JoltJobSystem::pre_step() {

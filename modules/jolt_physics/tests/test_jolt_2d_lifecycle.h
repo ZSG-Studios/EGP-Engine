@@ -30,7 +30,12 @@
 
 #pragma once
 
+#include "../spaces/jolt_job_system.h"
 #include "test_jolt_2d_helpers.h"
+
+#include "core/os/os.h"
+
+#include <atomic>
 
 // Freeing objects in any order leaves nothing pointing at them (PLAN-B 12, lifecycle). Owned by WP1.
 namespace TestJolt2DLifecycle {
@@ -111,6 +116,76 @@ TEST_CASE("[Modules][JoltPhysics2D] Freeing a space before its bodies and joints
 	CHECK(scope.server->body_get_space(body_a) == scope.space);
 
 	scope.server->free_rid(joint);
+}
+
+// Runs p_count jobs on p_system and waits for them, then drops every handle. A job's last reference can still be held by
+// the worker that ran it, so the job may reach FreeJob after this returns.
+inline void run_jobs(JoltJobSystem &p_system, int p_count, std::atomic<int> &r_ran) {
+	JPH::JobSystem &base = p_system;
+	JPH::JobSystem::Barrier *barrier = base.CreateBarrier();
+	{
+		LocalVector<JPH::JobHandle> handles;
+		for (int i = 0; i < p_count; i++) {
+			handles.push_back(base.CreateJob("Test job", JPH::Color::sGreen, [&r_ran]() { r_ran.fetch_add(1); }));
+			barrier->AddJob(handles[handles.size() - 1]);
+		}
+		base.WaitForJobs(barrier);
+	}
+	base.DestroyBarrier(barrier);
+}
+
+// Reclaims until every job p_system made is destroyed; false if that never happens.
+inline bool reclaim_all(JoltJobSystem &p_system) {
+	for (int attempt = 0; attempt < 100000; attempt++) {
+		p_system.post_step();
+		if (p_system.get_live_job_count() == 0) {
+			return true;
+		}
+		OS::get_singleton()->delay_usec(10);
+	}
+	return false;
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Each job system reclaims only its own jobs, also after the last step") {
+	// The 2D and 3D servers each own a job system, and every test server makes one. A job freed after a system's last
+	// step used to stay on a list all job systems shared, and the next system destroyed it into a freed free list.
+	constexpr int JOBS = 64;
+	constexpr int ROUNDS = 200;
+	std::atomic<int> ran = 0;
+
+	JoltJobSystem *other = new JoltJobSystem();
+
+	for (int round = 0; round < ROUNDS; round++) {
+		JoltJobSystem *system = new JoltJobSystem();
+
+		run_jobs(*system, JOBS, ran);
+		run_jobs(*other, JOBS, ran);
+
+		// Every job other made stays its own until other reclaims it.
+		REQUIRE(reclaim_all(*system));
+		CHECK(other->get_live_job_count() > 0);
+		REQUIRE(reclaim_all(*other));
+
+		// Deleted straight after its jobs ran: the destructor waits for the jobs whose last reference is still held.
+		run_jobs(*system, JOBS, ran);
+		delete system;
+	}
+
+	delete other;
+	CHECK(ran.load() == ROUNDS * JOBS * 3);
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Servers made one after another step without touching each other's jobs") {
+	// The crash this guards against happened in a later test's step, after earlier servers were finished.
+	for (int server = 0; server < 20; server++) {
+		ServerScope scope;
+		for (int i = 0; i < 16; i++) {
+			scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(real_t(i * 30), real_t(0.0))), scope.circle(real_t(10.0)));
+		}
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(240, 40)), scope.rectangle(Vector2(400, 10)));
+		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
+		scope.step(30);
+	}
 }
 
 } // namespace TestJolt2DLifecycle

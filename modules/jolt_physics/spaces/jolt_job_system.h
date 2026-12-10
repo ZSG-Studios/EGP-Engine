@@ -42,7 +42,7 @@
 
 class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 	class Job : public JPH::JobSystem::Job {
-		inline static std::atomic<Job *> completed_head = nullptr;
+		friend class JoltJobSystem;
 
 #ifdef DEBUG_ENABLED
 		const char *name = nullptr;
@@ -59,9 +59,6 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 		Job(const Job &p_other) = delete;
 		Job(Job &&p_other) = delete;
 		~Job();
-
-		static void push_completed(Job *p_job);
-		static Job *pop_completed();
 
 		void queue();
 
@@ -80,6 +77,14 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 
 	JPH::FixedSizeFreeList<Job> jobs;
 
+	// The jobs Jolt has freed, waiting for this job system to destroy them. Each job system has its own list: a job can
+	// only go back to the free list it came from, and the 2D and 3D servers, and every server a test makes, each own one.
+	std::atomic<Job *> completed_head = nullptr;
+
+	// Jobs made and not yet destroyed. A job can be freed after the last step (its final reference is dropped on a worker
+	// thread), so the destructor waits for this to reach zero before the free list goes away.
+	std::atomic<uint32_t> live_jobs = 0;
+
 	int thread_count = 0;
 
 	virtual int GetMaxConcurrency() const override;
@@ -91,13 +96,19 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 	virtual void FreeJob(JPH::JobSystem::Job *p_job) override;
 
 	Job *_create_job(const char *p_name, JPH::ColorArg p_color, const JPH::JobSystem::JobFunction &p_job_function, JPH::uint32 p_dependency_count);
+	void _push_completed(Job *p_job);
+	Job *_pop_completed();
 	void _reclaim_jobs();
 
 public:
 	JoltJobSystem();
+	~JoltJobSystem();
 
 	void pre_step();
 	void post_step();
+
+	// Jobs made and not yet destroyed; zero after post_step once every job of the step has been released.
+	uint32_t get_live_job_count() const { return live_jobs.load(std::memory_order_acquire); }
 
 #ifdef DEBUG_ENABLED
 	void flush_timings();
