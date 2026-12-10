@@ -703,6 +703,7 @@ Patches:
 - `0001-missing-include.patch` ([GH-120018](https://github.com/godotengine/godot/pull/120018))
 - `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0003-warning-set.patch` (EGP: GCC warning set, see the commit)
+- `0004-meshgl64-index-width.patch` (EGP: bug fix, see the commit)
 
 
 ## mbedtls
