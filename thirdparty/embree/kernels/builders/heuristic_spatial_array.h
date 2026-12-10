@@ -262,7 +262,7 @@ namespace embree
 
 
         /*! subdivides primitives based on a spatial split */
-        __noinline void create_spatial_splits(PrimInfoExtRange& set, const SpatialSplit& split, [[maybe_unused]] const SpatialBinMapping<SPATIAL_BINS> &mapping)
+        __noinline void create_spatial_splits(PrimInfoExtRange& set, const SpatialSplit& split, const SpatialBinMapping<SPATIAL_BINS>&)
         {
           assert(set.has_ext_range());
           const size_t max_ext_range_size = set.ext_range_size();

@@ -109,6 +109,19 @@ index db72b43e7..988bb609e 100644
          return alignedFree(p);
        }
  
+diff --git a/thirdparty/embree/kernels/builders/heuristic_spatial_array.h b/thirdparty/embree/kernels/builders/heuristic_spatial_array.h
+index 61621da5f..131b2e7f8 100644
+--- a/thirdparty/embree/kernels/builders/heuristic_spatial_array.h
++++ b/thirdparty/embree/kernels/builders/heuristic_spatial_array.h
+@@ -262,7 +262,7 @@ namespace embree
+ 
+ 
+         /*! subdivides primitives based on a spatial split */
+-        __noinline void create_spatial_splits(PrimInfoExtRange& set, const SpatialSplit& split, [[maybe_unused]] const SpatialBinMapping<SPATIAL_BINS> &mapping)
++        __noinline void create_spatial_splits(PrimInfoExtRange& set, const SpatialSplit& split, const SpatialBinMapping<SPATIAL_BINS>&)
+         {
+           assert(set.has_ext_range());
+           const size_t max_ext_range_size = set.ext_range_size();
 diff --git a/thirdparty/embree/kernels/builders/primrefgen_presplit.h b/thirdparty/embree/kernels/builders/primrefgen_presplit.h
 index 4fdd35021..b99300d14 100644
 --- a/thirdparty/embree/kernels/builders/primrefgen_presplit.h
