@@ -66,7 +66,6 @@ static inline void* btAlignedAllocDefault(size_t size, int32_t alignment)
 {
     void* ret;
     char* real;
-    unsigned long offset;
 
     real = (char*)sAllocFunc(size + sizeof(void*) + (alignment - 1));
     if (real) {

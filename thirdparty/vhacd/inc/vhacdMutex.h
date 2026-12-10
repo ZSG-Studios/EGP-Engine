@@ -75,16 +75,26 @@
 #define PTHREAD_MUTEX_RECURSIVE_NP PTHREAD_MUTEX_RECURSIVE
 #endif
 
+#include <assert.h>
+
 #define VHACD_DEBUG
 
 //#define VHACD_NDEBUG
 #ifdef VHACD_NDEBUG
 #define VHACD_VERIFY(x) (x)
 #else
-#define VHACD_VERIFY(x) assert((x))
+#define VHACD_VERIFY(x) VHACD::VerifyResult((x))
 #endif
 
 namespace VHACD {
+// Checks a call that must run in every build: assert((x)) alone drops the call when NDEBUG is defined.
+inline void VerifyResult(bool ok)
+{
+    if (!ok) {
+        assert(ok);
+    }
+}
+
 class Mutex {
 public:
     Mutex(void)

@@ -33,6 +33,7 @@ public:
     void Initialize();
     TMMVertex(void);
     ~TMMVertex(void);
+    TMMVertex& operator=(const TMMVertex& rhs) = default; // used by CircularListElement(const T&)
 
 private:
     Vec3<double> m_pos;
@@ -54,6 +55,7 @@ public:
     void Initialize();
     TMMEdge(void);
     ~TMMEdge(void);
+    TMMEdge& operator=(const TMMEdge& rhs) = default; // used by CircularListElement(const T&)
 
 private:
     size_t m_id;
@@ -73,6 +75,7 @@ public:
     void Initialize();
     TMMTriangle(void);
     ~TMMTriangle(void);
+    TMMTriangle& operator=(const TMMTriangle& rhs) = default; // used by CircularListElement(const T&)
 
 private:
     size_t m_id;

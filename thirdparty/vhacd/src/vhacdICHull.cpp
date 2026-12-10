@@ -107,7 +107,6 @@ ICHullError ICHull::Process()
             vertices.Next();
             if (!GetMesh().CheckConsistancy()) {
                 size_t nV = m_mesh.GetNVertices();
-                CircularList<TMMVertex>& vertices = m_mesh.GetVertices();
                 for (size_t v = 0; v < nV; ++v) {
                     if (vertices.GetData().m_name == sc_dummyIndex) {
                         vertices.Delete();
@@ -149,7 +148,6 @@ ICHullError ICHull::Process()
             m_mesh.m_edges.Next();
         }
         size_t nV = m_mesh.GetNVertices();
-        CircularList<TMMVertex>& vertices = m_mesh.GetVertices();
         for (size_t v = 0; v < nV; ++v) {
             if (vertices.GetData().m_name == sc_dummyIndex) {
                 vertices.Delete();
@@ -228,7 +226,6 @@ ICHullError ICHull::Process(const uint32_t nPointsCH,
             CleanUp(addedPoints);
             if (!GetMesh().CheckConsistancy()) {
                 size_t nV = m_mesh.GetNVertices();
-                CircularList<TMMVertex>& vertices = m_mesh.GetVertices();
                 for (size_t v = 0; v < nV; ++v) {
                     if (vertices.GetData().m_name == sc_dummyIndex) {
                         vertices.Delete();
@@ -275,7 +272,6 @@ ICHullError ICHull::Process(const uint32_t nPointsCH,
             m_mesh.m_edges.Next();
         }
         size_t nV = m_mesh.GetNVertices();
-        CircularList<TMMVertex>& vertices = m_mesh.GetVertices();
         for (size_t v = 0; v < nV; ++v) {
             if (vertices.GetData().m_name == sc_dummyIndex) {
                 vertices.Delete();

@@ -1158,8 +1158,8 @@ inline bool TetrahedronSet::Add(Tetrahedron& tetrahedron)
 {
     double v = ComputeVolume4(tetrahedron.m_pts[0], tetrahedron.m_pts[1], tetrahedron.m_pts[2], tetrahedron.m_pts[3]);
 
-    const double EPS = 0.0000000001;
-    if (fabs(v) < EPS) {
+    const double addEps = 0.0000000001;
+    if (fabs(v) < addEps) {
         return false;
     }
     else if (v < 0.0) {
@@ -1170,8 +1170,8 @@ inline bool TetrahedronSet::Add(Tetrahedron& tetrahedron)
 
     for (int32_t a = 0; a < 4; ++a) {
         for (int32_t xx = 0; xx < 3; ++xx) {
-            assert(tetrahedron.m_pts[a][xx] + EPS >= m_minBB[xx]);
-            assert(tetrahedron.m_pts[a][xx] <= m_maxBB[xx] + EPS);
+            assert(tetrahedron.m_pts[a][xx] + addEps >= m_minBB[xx]);
+            assert(tetrahedron.m_pts[a][xx] <= m_maxBB[xx] + addEps);
         }
     }
     m_tetrahedra.PushBack(tetrahedron);
@@ -1481,7 +1481,6 @@ void TetrahedronSet::Clip(const Plane& plane,
             }
         }
         else {
-            int32_t nnew = 0;
             for (int32_t j = 0; j < 6; ++j) {
                 if (sign[edges[j][0]] * sign[edges[j][1]] == -1) {
                     P0 = tetrahedron.m_pts[edges[j][0]];
@@ -1496,7 +1495,6 @@ void TetrahedronSet::Clip(const Plane& plane,
                     }
                     posPts[npos++] = M;
                     negPts[nneg++] = M;
-                    ++nnew;
                 }
             }
             negativePart->AddClippedTetrahedra(negPts, nneg);
@@ -1524,7 +1522,7 @@ void TetrahedronSet::Convert(Mesh& mesh, const VOXEL_VALUE value) const
         }
     }
 }
-const double TetrahedronSet::ComputeVolume() const
+double TetrahedronSet::ComputeVolume() const
 {
     const size_t nTetrahedra = m_tetrahedra.Size();
     if (nTetrahedra == 0)
@@ -1536,7 +1534,7 @@ const double TetrahedronSet::ComputeVolume() const
     }
     return volume / 6.0;
 }
-const double TetrahedronSet::ComputeMaxVolumeError() const
+double TetrahedronSet::ComputeMaxVolumeError() const
 {
     const size_t nTetrahedra = m_tetrahedra.Size();
     if (nTetrahedra == 0)

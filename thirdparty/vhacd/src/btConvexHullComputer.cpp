@@ -61,10 +61,10 @@ public:
         int64_t y;
         int64_t z;
 
-        Point64(int64_t x, int64_t y, int64_t z)
-            : x(x)
-            , y(y)
-            , z(z)
+        Point64(int64_t p_x, int64_t p_y, int64_t p_z)
+            : x(p_x)
+            , y(p_y)
+            , z(p_z)
         {
         }
 
@@ -90,10 +90,10 @@ public:
         {
         }
 
-        Point32(int32_t x, int32_t y, int32_t z)
-            : x(x)
-            , y(y)
-            , z(z)
+        Point32(int32_t p_x, int32_t p_y, int32_t p_z)
+            : x(p_x)
+            , y(p_y)
+            , z(p_z)
             , index(-1)
         {
         }
@@ -153,14 +153,14 @@ public:
         {
         }
 
-        Int128(uint64_t low, uint64_t high)
-            : low(low)
-            , high(high)
+        Int128(uint64_t p_low, uint64_t p_high)
+            : low(p_low)
+            , high(p_high)
         {
         }
 
-        Int128(uint64_t low)
-            : low(low)
+        Int128(uint64_t p_low)
+            : low(p_low)
             , high(0)
         {
         }
@@ -351,22 +351,22 @@ public:
             isInt64 = true;
         }
 
-        Rational128(const Int128& numerator, const Int128& denominator)
+        Rational128(const Int128& p_numerator, const Int128& p_denominator)
         {
-            sign = numerator.getSign();
+            sign = p_numerator.getSign();
             if (sign >= 0) {
-                this->numerator = numerator;
+                this->numerator = p_numerator;
             }
             else {
-                this->numerator = -numerator;
+                this->numerator = -p_numerator;
             }
-            int32_t dsign = denominator.getSign();
+            int32_t dsign = p_denominator.getSign();
             if (dsign >= 0) {
-                this->denominator = denominator;
+                this->denominator = p_denominator;
             }
             else {
                 sign = -sign;
-                this->denominator = -denominator;
+                this->denominator = -p_denominator;
             }
             isInt64 = false;
         }
@@ -392,11 +392,11 @@ public:
         {
         }
 
-        PointR128(Int128 x, Int128 y, Int128 z, Int128 denominator)
-            : x(x)
-            , y(y)
-            , z(z)
-            , denominator(denominator)
+        PointR128(Int128 p_x, Int128 p_y, Int128 p_z, Int128 p_denominator)
+            : x(p_x)
+            , y(p_y)
+            , z(p_z)
+            , denominator(p_denominator)
         {
         }
 
@@ -663,8 +663,8 @@ private:
     public:
         PoolArray<T>* next;
 
-        PoolArray(int32_t size)
-            : size(size)
+        PoolArray(int32_t p_size)
+            : size(p_size)
             , next(NULL)
         {
             array = (T*)btAlignedAlloc(sizeof(T) * size, 16);
@@ -718,9 +718,9 @@ private:
             freeObjects = NULL;
         }
 
-        void setArraySize(int32_t arraySize)
+        void setArraySize(int32_t p_arraySize)
         {
-            this->arraySize = arraySize;
+            this->arraySize = p_arraySize;
         }
 
         T* newObject()
@@ -1211,7 +1211,7 @@ void btConvexHullInternal::computeInternal(int32_t start, int32_t end, Intermedi
             return;
         }
     }
-    // lint -fallthrough
+        [[fallthrough]]; // v and w are the same point: handle it as a single vertex
     case 1: {
         Vertex* v = originalVertices[start];
         v->edges = NULL;

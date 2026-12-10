@@ -1232,8 +1232,8 @@ void VHACD::ComputeACD(const Parameters& params)
     parts.Resize(0);
 
     if (GetCancel()) {
-        const size_t nConvexHulls = m_convexHulls.Size();
-        for (size_t p = 0; p < nConvexHulls; ++p) {
+        const size_t nGeneratedHulls = m_convexHulls.Size();
+        for (size_t p = 0; p < nGeneratedHulls; ++p) {
             delete m_convexHulls[p];
         }
         m_convexHulls.Clear();

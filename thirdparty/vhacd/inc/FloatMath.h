@@ -410,6 +410,8 @@ public:
   virtual uint32_t          getVcount(void) const = 0;
   virtual bool            isDouble(void) const = 0;
   virtual bool            saveAsObj(const char *fname,uint32_t tcount,uint32_t *indices) = 0;
+protected:
+  ~fm_VertexIndex(void) {} // released through fm_releaseVertexIndex, never deleted through this interface
 };
 
 fm_VertexIndex * fm_createVertexIndex(double granularity,bool snapToGrid); // create an indexed vertex system for doubles
@@ -433,6 +435,8 @@ public:
 											 uint32_t &tcount,
 											 bool consolidate,
 											 float epsilon) = 0;
+protected:
+  ~fm_Triangulate(void) {} // released through fm_releaseTriangulate, never deleted through this interface
 };
 
 fm_Triangulate * fm_createTriangulate(void);
@@ -494,6 +498,8 @@ class fm_Tesselate
 {
 public:
   virtual const uint32_t * tesselate(fm_VertexIndex *vindex,uint32_t tcount,const uint32_t *indices,float longEdge,uint32_t maxDepth,uint32_t &outcount) = 0;
+protected:
+  ~fm_Tesselate(void) {} // released through fm_releaseTesselate, never deleted through this interface
 };
 
 fm_Tesselate * fm_createTesselate(void);

@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 
 #define SARRAY_DEFAULT_MIN_SIZE 16
 
@@ -40,11 +41,11 @@ public:
     {
         return m_size;
     }
-    T* const Data()
+    T* Data()
     {
         return (m_maxSize == N) ? m_data0 : m_data;
     }
-    const T* const Data() const
+    const T* Data() const
     {
         return (m_maxSize == N) ? m_data0 : m_data;
     }
@@ -63,7 +64,7 @@ public:
     {
         if (size > m_maxSize) {
             T* temp = new T[size];
-            memcpy(temp, Data(), m_size * sizeof(T));
+            std::copy(Data(), Data() + m_size, temp);
             delete[] m_data;
             m_data = temp;
             m_maxSize = size;
@@ -80,7 +81,7 @@ public:
         if (m_size == m_maxSize) {
             size_t maxSize = (m_maxSize << 1);
             T* temp = new T[maxSize];
-            memcpy(temp, Data(), m_maxSize * sizeof(T));
+            std::copy(Data(), Data() + m_maxSize, temp);
             delete[] m_data;
             m_data = temp;
             m_maxSize = maxSize;
@@ -124,7 +125,7 @@ public:
             m_data = new T[m_maxSize];
         }
         m_size = rhs.m_size;
-        memcpy(Data(), rhs.Data(), m_size * sizeof(T));
+        std::copy(rhs.Data(), rhs.Data() + m_size, Data());
     }
     void Initialize()
     {

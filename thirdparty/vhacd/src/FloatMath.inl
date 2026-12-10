@@ -2275,6 +2275,8 @@ class KdTreeInterface
 public:
   virtual const double * getPositionDouble(uint32_t index) const = 0;
   virtual const float  * getPositionFloat(uint32_t index) const = 0;
+protected:
+  ~KdTreeInterface(void) {} // only KdTree implements it, and it is never deleted through this interface
 };
 
 class KdTreeNode
@@ -3685,8 +3687,6 @@ bool fm_computeSplitPlane(uint32_t vcount,
 
 }
 
-#pragma warning(disable:4100)
-
 void fm_nearestPointInTriangle(const REAL * /*nearestPoint*/,const REAL * /*p1*/,const REAL * /*p2*/,const REAL * /*p3*/,REAL * /*nearest*/)
 {
 
@@ -4000,7 +4000,7 @@ public:
 		else
 			edge = 2;
 
-			float splits[3];
+		float splits[3];
 
 		switch ( edge )
 		{
@@ -4071,7 +4071,7 @@ public:
 		else
 			edge = 2;
 
-			double splits[3];
+		double splits[3];
 
 		switch ( edge )
 		{
@@ -4254,8 +4254,6 @@ bool fm_intersectLineSegmentAABB(const float bmin[3],const float bmax[3],const f
 #ifndef OBB_TO_AABB
 
 #define OBB_TO_AABB
-
-#pragma warning(disable:4100)
 
 void    fm_OBBtoAABB(const float /*obmin*/[3],const float /*obmax*/[3],const float /*matrix*/[16],float /*abmin*/[3],float /*abmax*/[3])
 {
@@ -4777,7 +4775,7 @@ void CTriangulator::triangulate(TU32Vector &indices)
 ///     Processes the triangulation
 void CTriangulator::_process(TU32Vector &indices)
 {
-	const int32_t n = (const int32_t)mPoints.size();
+	const int32_t n = (int32_t)mPoints.size();
 	if (n < 3)
 		return;
 	int32_t *V = (int32_t *)malloc(sizeof(int32_t)*n);
@@ -4798,7 +4796,7 @@ void CTriangulator::_process(TU32Vector &indices)
 
 	int32_t nv = n;
 	int32_t count = 2 * nv;
-	for (int32_t m = 0, v = nv - 1; nv > 2;)
+	for (int32_t v = nv - 1; nv > 2;)
 	{
 		if (0 >= (count--))
 			return;
@@ -4831,7 +4829,6 @@ void CTriangulator::_process(TU32Vector &indices)
 				indices.push_back(b);
 				indices.push_back(a);
 			}
-			m++;
 			for (s = v, t = v + 1; t < nv; s++, t++)
 				V[s] = V[t];
 			nv--;
