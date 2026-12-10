@@ -117,7 +117,7 @@ bool Label::is_uppercase() const {
 int Label::get_line_height(int p_line) const {
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
+	int font_h = static_cast<int>(font->get_height(font_size));
 	if (p_line >= 0 && p_line < total_line_count) {
 		RID rid = get_line_rid(p_line);
 		double asc = TS->shaped_text_get_ascent(rid);
@@ -127,17 +127,17 @@ int Label::get_line_height(int p_line) const {
 			asc += diff / 2;
 			dsc += diff - (diff / 2);
 		}
-		return asc + dsc;
+		return static_cast<int>(asc + dsc);
 	} else if (total_line_count > 0) {
 		int h = font_h;
 		for (const Paragraph &para : paragraphs) {
 			for (const RID &line_rid : para.lines_rid) {
-				h = MAX(h, TS->shaped_text_get_size(line_rid).y);
+				h = static_cast<int>(MAX(h, TS->shaped_text_get_size(line_rid).y));
 			}
 		}
 		return h;
 	} else {
-		return font->get_height(font_size);
+		return static_cast<int>(font->get_height(font_size));
 	}
 }
 
@@ -145,8 +145,8 @@ void Label::_shape() const {
 	const String &lang = language.is_empty() ? _get_locale() : language;
 
 	Ref<StyleBox> style = theme_cache.normal_style;
-	int width = (get_size().width - style->get_minimum_size().width);
-	int height = (get_size().height - style->get_minimum_size().height);
+	int width = static_cast<int>(get_size().width - style->get_minimum_size().width);
+	int height = static_cast<int>(get_size().height - style->get_minimum_size().height);
 	float combined_maximum_width = get_combined_maximum_size().x;
 	bool wrap_with_max_width = autowrap_mode != TextServer::AUTOWRAP_OFF && combined_maximum_width > 0;
 	int maximum_width = -1;
@@ -222,7 +222,7 @@ void Label::_shape_internal() const {
 	const String &lang = language.is_empty() ? _get_locale() : language;
 
 	Ref<StyleBox> style = theme_cache.normal_style;
-	int width = (get_size().width - style->get_minimum_size().width);
+	int width = static_cast<int>(get_size().width - style->get_minimum_size().width);
 	float combined_maximum_width = get_combined_maximum_size().x;
 	bool wrap_with_max_width = autowrap_mode != TextServer::AUTOWRAP_OFF && combined_maximum_width > 0;
 	int maximum_width = -1;
@@ -256,8 +256,8 @@ void Label::_shape_internal() const {
 			if (para.dirty) {
 				TS->shaped_text_add_string(para.text_rid, para.text, font->get_rids(), font_size, font->get_opentype_features(), lang);
 			} else {
-				int spans = TS->shaped_get_span_count(para.text_rid);
-				for (int i = 0; i < spans; i++) {
+				int64_t spans = TS->shaped_get_span_count(para.text_rid);
+				for (int64_t i = 0; i < spans; i++) {
 					TS->shaped_set_span_update_font(para.text_rid, i, font->get_rids(), font_size, font->get_opentype_features());
 				}
 			}
@@ -300,13 +300,13 @@ void Label::_shape_internal() const {
 				para.lines_rid.push_back(line);
 			}
 		}
-		total_line_count += para.lines_rid.size();
+		total_line_count += static_cast<int>(para.lines_rid.size());
 	}
 	dirty = false;
 	font_dirty = false;
 
 	if (xl_text.length() == 0) {
-		minsize = Size2(1, get_line_height());
+		minsize = Size2(1, static_cast<real_t>(get_line_height()));
 		for (Paragraph &para : paragraphs) {
 			para.lines_dirty = false;
 		}
@@ -345,7 +345,7 @@ void Label::_shape_internal() const {
 					overrun_flags.set_flag(TextServer::OVERRUN_ENFORCE_ELLIPSIS);
 				}
 				if (horizontal_alignment == HORIZONTAL_ALIGNMENT_FILL) {
-					int jst_to_line = para.lines_rid.size();
+					int64_t jst_to_line = para.lines_rid.size();
 					if (para.lines_rid.size() == 1 && line_jst_flags.has_flag(TextServer::JUSTIFICATION_DO_NOT_SKIP_SINGLE_LINE)) {
 						jst_to_line = para.lines_rid.size();
 					} else {
@@ -353,7 +353,7 @@ void Label::_shape_internal() const {
 							jst_to_line = para.lines_rid.size() - 1;
 						}
 						if (line_jst_flags.has_flag(TextServer::JUSTIFICATION_SKIP_LAST_LINE_WITH_VISIBLE_CHARS)) {
-							for (int i = para.lines_rid.size() - 1; i >= 0; i--) {
+							for (int64_t i = para.lines_rid.size() - 1; i >= 0; i--) {
 								if (TS->shaped_text_has_visible_chars(para.lines_rid[i])) {
 									jst_to_line = i;
 									break;
@@ -375,7 +375,7 @@ void Label::_shape_internal() const {
 				}
 			} else {
 				// Autowrap disabled.
-				int jst_to_line = para.lines_rid.size();
+				int64_t jst_to_line = para.lines_rid.size();
 				if (para.lines_rid.size() == 1 && line_jst_flags.has_flag(TextServer::JUSTIFICATION_DO_NOT_SKIP_SINGLE_LINE)) {
 					jst_to_line = para.lines_rid.size();
 				} else {
@@ -383,7 +383,7 @@ void Label::_shape_internal() const {
 						jst_to_line = para.lines_rid.size() - 1;
 					}
 					if (line_jst_flags.has_flag(TextServer::JUSTIFICATION_SKIP_LAST_LINE_WITH_VISIBLE_CHARS)) {
-						for (int i = para.lines_rid.size() - 1; i >= 0; i--) {
+						for (int64_t i = para.lines_rid.size() - 1; i >= 0; i--) {
 							if (TS->shaped_text_has_visible_chars(para.lines_rid[i])) {
 								jst_to_line = i;
 								break;
@@ -406,7 +406,7 @@ void Label::_shape_internal() const {
 			}
 			para.lines_dirty = false;
 		}
-		line_index += para.lines_rid.size();
+		line_index += static_cast<int>(para.lines_rid.size());
 	}
 	if (wrap_with_max_width && maximum_width > 0) {
 		minsize.width = MIN(minsize.width, maximum_width);
@@ -434,12 +434,12 @@ bool Label::_shape_lines(int p_font_size, int p_width, int p_height) const {
 }
 
 void Label::_update_visible() const {
-	int line_spacing = settings.is_valid() ? settings->get_line_spacing() : theme_cache.line_spacing;
-	int paragraph_spacing = settings.is_valid() ? settings->get_paragraph_spacing() : theme_cache.paragraph_spacing;
+	int line_spacing = settings.is_valid() ? static_cast<int>(settings->get_line_spacing()) : theme_cache.line_spacing;
+	int paragraph_spacing = settings.is_valid() ? static_cast<int>(settings->get_paragraph_spacing()) : theme_cache.paragraph_spacing;
 	Ref<StyleBox> style = theme_cache.normal_style;
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
+	int font_h = static_cast<int>(font->get_height(font_size));
 	int lines_visible = total_line_count;
 
 	if (max_lines_visible >= 0 && lines_visible > max_lines_visible) {
@@ -452,10 +452,10 @@ void Label::_update_visible() const {
 	int line_index = 0;
 	for (const Paragraph &para : paragraphs) {
 		if (line_index + para.lines_rid.size() <= lines_skipped) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
-			int end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
+			int64_t end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
 			if (end <= 0) {
 				break;
 			}
@@ -467,10 +467,10 @@ void Label::_update_visible() const {
 					asc += diff / 2;
 					dsc += diff - (diff / 2);
 				}
-				minsize.height += asc + dsc + line_spacing;
+				minsize.height = static_cast<real_t>(minsize.height + (asc + dsc + line_spacing));
 			}
 			minsize.height += paragraph_spacing;
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		}
 	}
 
@@ -528,7 +528,7 @@ RID Label::get_line_rid(int p_line) const {
 	int line_index = 0;
 	for (const Paragraph &para : paragraphs) {
 		if (line_index + para.lines_rid.size() <= p_line) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			return para.lines_rid[p_line - line_index];
 		}
@@ -546,7 +546,7 @@ Rect2 Label::get_line_rect(int p_line) const {
 	for (int p = 0; p < paragraphs.size(); p++) {
 		const Paragraph &para = paragraphs[p];
 		if (line_index + para.lines_rid.size() <= p_line) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			return _get_line_rect(p, p_line - line_index);
 		}
@@ -563,7 +563,7 @@ Rect2 Label::_get_line_rect(int p_para, int p_line) const {
 	Ref<StyleBox> style = theme_cache.normal_style;
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
+	int font_h = static_cast<int>(font->get_height(font_size));
 	Size2 size = get_size();
 	RID rid = paragraphs[p_para].lines_rid[p_line];
 	Size2 line_size = TS->shaped_text_get_size(rid);
@@ -574,31 +574,31 @@ Rect2 Label::_get_line_rect(int p_para, int p_line) const {
 		asc += diff / 2;
 		dsc += diff - (diff / 2);
 	}
-	line_size.y = asc + dsc;
+	line_size.y = static_cast<real_t>(asc + dsc);
 	Vector2 offset;
 	switch (horizontal_alignment) {
 		case HORIZONTAL_ALIGNMENT_FILL:
 			if (rtl && autowrap_mode != TextServer::AUTOWRAP_OFF) {
-				offset.x = int(size.width - style->get_margin(SIDE_RIGHT) - line_size.width);
+				offset.x = static_cast<real_t>(static_cast<int>(size.width - style->get_margin(SIDE_RIGHT) - line_size.width));
 			} else {
 				offset.x = style->get_offset().x;
 			}
 			break;
 		case HORIZONTAL_ALIGNMENT_LEFT: {
 			if (rtl_layout) {
-				offset.x = int(size.width - style->get_margin(SIDE_RIGHT) - line_size.width);
+				offset.x = static_cast<real_t>(static_cast<int>(size.width - style->get_margin(SIDE_RIGHT) - line_size.width));
 			} else {
 				offset.x = style->get_offset().x;
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_CENTER: {
-			offset.x = int(size.width - line_size.width) / 2;
+			offset.x = static_cast<real_t>(static_cast<int>(size.width - line_size.width) / 2);
 		} break;
 		case HORIZONTAL_ALIGNMENT_RIGHT: {
 			if (rtl_layout) {
 				offset.x = style->get_offset().x;
 			} else {
-				offset.x = int(size.width - style->get_margin(SIDE_RIGHT) - line_size.width);
+				offset.x = static_cast<real_t>(static_cast<int>(size.width - style->get_margin(SIDE_RIGHT) - line_size.width));
 			}
 		} break;
 	}
@@ -613,9 +613,9 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 	Ref<StyleBox> style = theme_cache.normal_style;
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
-	int line_spacing = settings.is_valid() ? settings->get_line_spacing() : theme_cache.line_spacing;
-	int paragraph_spacing = settings.is_valid() ? settings->get_paragraph_spacing() : theme_cache.paragraph_spacing;
+	int font_h = static_cast<int>(font->get_height(font_size));
+	int line_spacing = settings.is_valid() ? static_cast<int>(settings->get_line_spacing()) : theme_cache.line_spacing;
+	int paragraph_spacing = settings.is_valid() ? static_cast<int>(settings->get_paragraph_spacing()) : theme_cache.paragraph_spacing;
 	float total_h = 0.0;
 	int lines_visible = 0;
 
@@ -623,7 +623,7 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 	int line_index = 0;
 	for (const Paragraph &para : paragraphs) {
 		if (line_index + para.lines_rid.size() <= lines_skipped) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
 			for (int i = start; i < para.lines_rid.size(); i++) {
@@ -634,14 +634,14 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 					asc += diff / 2;
 					dsc += diff - (diff / 2);
 				}
-				total_h += asc + dsc + line_spacing;
+				total_h = static_cast<float>(total_h + (asc + dsc + line_spacing));
 				if (total_h > Math::ceil(get_size().height - style->get_minimum_size().height + line_spacing)) {
 					break;
 				}
 				lines_visible++;
 			}
 			total_h += paragraph_spacing;
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		}
 	}
 
@@ -657,10 +657,10 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 	line_index = 0;
 	for (const Paragraph &para : paragraphs) {
 		if (line_index + para.lines_rid.size() <= lines_skipped) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
-			int end = (line_index + para.lines_rid.size() < r_last_line) ? para.lines_rid.size() : r_last_line - line_index;
+			int64_t end = (line_index + para.lines_rid.size() < r_last_line) ? para.lines_rid.size() : r_last_line - line_index;
 			if (end <= 0) {
 				break;
 			}
@@ -672,11 +672,11 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 					asc += diff / 2;
 					dsc += diff - (diff / 2);
 				}
-				total_h += asc + dsc + line_spacing;
-				total_glyphs += TS->shaped_text_get_glyph_count(para.lines_rid[i]) + TS->shaped_text_get_ellipsis_glyph_count(para.lines_rid[i]);
+				total_h = static_cast<float>(total_h + (asc + dsc + line_spacing));
+				total_glyphs += static_cast<int>(TS->shaped_text_get_glyph_count(para.lines_rid[i]) + TS->shaped_text_get_ellipsis_glyph_count(para.lines_rid[i]));
 			}
 			total_h += paragraph_spacing;
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		}
 	}
 	total_h += style->get_margin(SIDE_TOP) + style->get_margin(SIDE_BOTTOM);
@@ -687,17 +687,17 @@ int Label::get_layout_data(Vector2 &r_offset, int &r_last_line, int &r_line_spac
 				// Nothing.
 			} break;
 			case VERTICAL_ALIGNMENT_CENTER: {
-				vbegin = (size.y - (total_h - line_spacing - paragraph_spacing)) / 2;
+				vbegin = static_cast<int>((size.y - (total_h - line_spacing - paragraph_spacing)) / 2);
 				vsep = 0;
 			} break;
 			case VERTICAL_ALIGNMENT_BOTTOM: {
-				vbegin = size.y - (total_h - line_spacing - paragraph_spacing);
+				vbegin = static_cast<int>(size.y - (total_h - line_spacing - paragraph_spacing));
 				vsep = 0;
 			} break;
 			case VERTICAL_ALIGNMENT_FILL: {
 				vbegin = 0;
 				if (lines_visible > 1) {
-					vsep = (size.y - (total_h - line_spacing - paragraph_spacing)) / (lines_visible - 1);
+					vsep = static_cast<int>((size.y - (total_h - line_spacing - paragraph_spacing)) / (lines_visible - 1));
 				} else {
 					vsep = 0;
 				}
@@ -755,7 +755,7 @@ PackedStringArray Label::get_configuration_warnings() const {
 		Vector<LabelSettings::StackedShadowData> stacked_shadow_datas = has_settings ? settings->get_stacked_shadow_data() : Vector<LabelSettings::StackedShadowData>();
 		int max_outline_draw_size = outline_size;
 		if (stacked_outline_datas.size() != 0) {
-			int draw_iterations = stacked_outline_datas.size();
+			int draw_iterations = static_cast<int>(stacked_outline_datas.size());
 			for (int j = 0; j < draw_iterations; j++) {
 				int stacked_outline_size = stacked_outline_datas[j].size;
 				if (stacked_outline_size <= 0) {
@@ -765,7 +765,7 @@ PackedStringArray Label::get_configuration_warnings() const {
 			}
 		}
 		if (stacked_shadow_datas.size() != 0) {
-			int draw_iterations = stacked_shadow_datas.size();
+			int draw_iterations = static_cast<int>(stacked_shadow_datas.size());
 			for (int j = 0; j < draw_iterations; j++) {
 				LabelSettings::StackedShadowData stacked_shadow_data = stacked_shadow_datas[j];
 				if (stacked_shadow_data.outline_size > 0) {
@@ -774,9 +774,9 @@ PackedStringArray Label::get_configuration_warnings() const {
 			}
 		}
 		float scale = (float)font_size / (float)ff->get_msdf_size();
-		float ol = (float)max_outline_draw_size / scale / 4.0;
-		float pxr = (float)ff->get_msdf_pixel_range() / 2.0 - 1.0;
-		float r_pxr = (ol + 1.0) * 2.0;
+		float ol = static_cast<float>(max_outline_draw_size) / scale / 4.0f;
+		float pxr = static_cast<float>(ff->get_msdf_pixel_range()) / 2.0f - 1.0f;
+		float r_pxr = (ol + 1.0f) * 2.0f;
 
 		if (ol > pxr) {
 			warnings.push_back(vformat(RTR("MSDF font pixel range is too small, some outlines/shadows will not render. Set MSDF pixel range to be at least %d to render all outlines/shadows."), Math::ceil(r_pxr)));
@@ -802,7 +802,7 @@ void Label::_notification(int p_what) {
 			if (new_text != xl_text) {
 				xl_text = new_text;
 				if (visible_ratio < 1) {
-					visible_chars = get_total_character_count() * visible_ratio;
+					visible_chars = static_cast<int>(get_total_character_count() * visible_ratio);
 				}
 			}
 			text_dirty = true; // Language update might change the appearance of some characters.
@@ -844,11 +844,11 @@ void Label::_notification(int p_what) {
 			Ref<StyleBox> style = theme_cache.normal_style;
 			Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 			int font_size = get_rendered_font_size();
-			int font_h = font->get_height(font_size);
+			int font_h = static_cast<int>(font->get_height(font_size));
 			Color font_color = has_settings ? settings->get_font_color() : theme_cache.font_color;
 			Color font_shadow_color = has_settings ? settings->get_shadow_color() : theme_cache.font_shadow_color;
 			Point2 shadow_ofs = has_settings ? settings->get_shadow_offset() : theme_cache.font_shadow_offset;
-			int paragraph_spacing = has_settings ? settings->get_paragraph_spacing() : theme_cache.paragraph_spacing;
+			int paragraph_spacing = has_settings ? static_cast<int>(settings->get_paragraph_spacing()) : theme_cache.paragraph_spacing;
 			Color font_outline_color = has_settings ? settings->get_outline_color() : theme_cache.font_outline_color;
 			int outline_size = has_settings ? settings->get_outline_size() : theme_cache.font_outline_size;
 			int shadow_outline_size = has_settings ? settings->get_shadow_size() : theme_cache.font_shadow_outline_size;
@@ -871,16 +871,16 @@ void Label::_notification(int p_what) {
 			int last_line;
 			int total_glyphs = get_layout_data(ofs, last_line, line_spacing);
 			int processed_glyphs = 0;
-			int visible_glyphs = total_glyphs * visible_ratio;
+			int visible_glyphs = static_cast<int>(total_glyphs * visible_ratio);
 
 			int line_index = 0;
 			for (int p = 0; p < paragraphs.size(); p++) {
 				const Paragraph &para = paragraphs[p];
 				if (line_index + para.lines_rid.size() <= lines_skipped) {
-					line_index += para.lines_rid.size();
+					line_index += static_cast<int>(para.lines_rid.size());
 				} else {
 					int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
-					int end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
+					int64_t end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
 					if (end <= 0) {
 						break;
 					}
@@ -899,15 +899,15 @@ void Label::_notification(int p_what) {
 						}
 
 						const Glyph *glyphs = TS->shaped_text_get_glyphs(line_rid);
-						int gl_size = TS->shaped_text_get_glyph_count(line_rid);
+						int gl_size = static_cast<int>(TS->shaped_text_get_glyph_count(line_rid));
 
-						int ellipsis_pos = TS->shaped_text_get_ellipsis_pos(line_rid);
-						int trim_pos = TS->shaped_text_get_trim_pos(line_rid);
+						int ellipsis_pos = static_cast<int>(TS->shaped_text_get_ellipsis_pos(line_rid));
+						int trim_pos = static_cast<int>(TS->shaped_text_get_trim_pos(line_rid));
 
 						const Glyph *ellipsis_glyphs = TS->shaped_text_get_ellipsis_glyphs(line_rid);
-						int ellipsis_gl_size = TS->shaped_text_get_ellipsis_glyph_count(line_rid);
+						int ellipsis_gl_size = static_cast<int>(TS->shaped_text_get_ellipsis_glyph_count(line_rid));
 
-						ofs.y += asc;
+						ofs.y = static_cast<real_t>(ofs.y + asc);
 
 						// Draw text effects and main texts. Note: Do not merge this into the single loop iteration, to prevent overlaps.
 						int processed_glyphs_step = 0;
@@ -924,7 +924,7 @@ void Label::_notification(int p_what) {
 
 						// Draw stacked shadow.
 						if (stacked_shadow_datas.size() != 0) {
-							int draw_iterations = stacked_shadow_datas.size();
+							int draw_iterations = static_cast<int>(stacked_shadow_datas.size());
 
 							for (int draw_iteration_index = draw_iterations - 1; draw_iteration_index >= 0; --draw_iteration_index) {
 								LabelSettings::StackedShadowData stacked_shadow_data = stacked_shadow_datas[draw_iteration_index];
@@ -940,7 +940,7 @@ void Label::_notification(int p_what) {
 						if (stacked_outline_datas.size() != 0) {
 							int stacked_outline_draw_size = outline_size;
 
-							int draw_iterations = stacked_outline_datas.size();
+							int draw_iterations = static_cast<int>(stacked_outline_datas.size());
 
 							for (int j = 0; j < draw_iterations; j++) {
 								int stacked_outline_size = stacked_outline_datas[j].size;
@@ -971,10 +971,10 @@ void Label::_notification(int p_what) {
 						}
 
 						processed_glyphs = processed_glyphs_step;
-						ofs.y += dsc + line_spacing;
+						ofs.y = static_cast<real_t>(ofs.y + (dsc + line_spacing));
 					}
 					ofs.y += paragraph_spacing;
-					line_index += para.lines_rid.size();
+					line_index += static_cast<int>(para.lines_rid.size());
 				}
 			}
 		} break;
@@ -997,10 +997,10 @@ void Label::_notification(int p_what) {
 Rect2 Label::get_character_bounds(int p_pos) const {
 	_ensure_shaped();
 
-	int paragraph_spacing = settings.is_valid() ? settings->get_paragraph_spacing() : theme_cache.paragraph_spacing;
+	int paragraph_spacing = settings.is_valid() ? static_cast<int>(settings->get_paragraph_spacing()) : theme_cache.paragraph_spacing;
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
+	int font_h = static_cast<int>(font->get_height(font_size));
 
 	Vector2 ofs;
 	int line_spacing;
@@ -1011,10 +1011,10 @@ Rect2 Label::get_character_bounds(int p_pos) const {
 	for (int p = 0; p < paragraphs.size(); p++) {
 		const Paragraph &para = paragraphs[p];
 		if (line_index + para.lines_rid.size() <= lines_skipped) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
-			int end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
+			int64_t end = (line_index + para.lines_rid.size() < last_line) ? para.lines_rid.size() : last_line - line_index;
 			if (end <= 0) {
 				break;
 			}
@@ -1023,7 +1023,7 @@ Rect2 Label::get_character_bounds(int p_pos) const {
 				Rect2 line_rect = _get_line_rect(p, i);
 				ofs.x = line_rect.position.x;
 
-				int v_size = TS->shaped_text_get_glyph_count(line_rid);
+				int64_t v_size = TS->shaped_text_get_glyph_count(line_rid);
 				const Glyph *glyphs = TS->shaped_text_get_glyphs(line_rid);
 
 				float gl_off = 0.0f;
@@ -1049,10 +1049,10 @@ Rect2 Label::get_character_bounds(int p_pos) const {
 					asc += diff / 2;
 					dsc += diff - (diff / 2);
 				}
-				ofs.y += asc + dsc + line_spacing;
+				ofs.y = static_cast<real_t>(ofs.y + (asc + dsc + line_spacing));
 			}
 			ofs.y += paragraph_spacing;
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		}
 	}
 	return Rect2();
@@ -1074,7 +1074,7 @@ Size2 Label::get_minimum_size() const {
 	Size2 min_style = theme_cache.normal_style->get_minimum_size();
 	if (autowrap_mode != TextServer::AUTOWRAP_OFF) {
 		if (!clip && overrun_behavior != TextServer::OVERRUN_NO_TRIMMING && max_lines_visible > 0) {
-			int line_spacing = settings.is_valid() ? settings->get_line_spacing() : theme_cache.line_spacing;
+			int line_spacing = settings.is_valid() ? static_cast<int>(settings->get_line_spacing()) : theme_cache.line_spacing;
 			min_size.height = MIN(min_size.height, (font->get_height(font_size) + line_spacing) * max_lines_visible);
 		} else if (clip || overrun_behavior != TextServer::OVERRUN_NO_TRIMMING) {
 			min_size.height = 1;
@@ -1128,16 +1128,16 @@ int Label::get_visible_line_count() const {
 	Ref<StyleBox> style = theme_cache.normal_style;
 	Ref<Font> font = (settings.is_valid() && settings->get_font().is_valid()) ? settings->get_font() : theme_cache.font;
 	int font_size = get_rendered_font_size();
-	int font_h = font->get_height(font_size);
-	int line_spacing = settings.is_valid() ? settings->get_line_spacing() : theme_cache.line_spacing;
-	int paragraph_spacing = settings.is_valid() ? settings->get_paragraph_spacing() : theme_cache.paragraph_spacing;
+	int font_h = static_cast<int>(font->get_height(font_size));
+	int line_spacing = settings.is_valid() ? static_cast<int>(settings->get_line_spacing()) : theme_cache.line_spacing;
+	int paragraph_spacing = settings.is_valid() ? static_cast<int>(settings->get_paragraph_spacing()) : theme_cache.paragraph_spacing;
 	int lines_visible = 0;
 	float total_h = 0.0;
 
 	int line_index = 0;
 	for (const Paragraph &para : paragraphs) {
 		if (line_index + para.lines_rid.size() <= lines_skipped) {
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		} else {
 			int start = (line_index < lines_skipped) ? lines_skipped - line_index : 0;
 			for (int i = start; i < para.lines_rid.size(); i++) {
@@ -1148,14 +1148,14 @@ int Label::get_visible_line_count() const {
 					asc += diff / 2;
 					dsc += diff - (diff / 2);
 				}
-				total_h += asc + dsc + line_spacing;
+				total_h = static_cast<float>(total_h + (asc + dsc + line_spacing));
 				if (total_h > Math::ceil(get_size().height - style->get_minimum_size().height + line_spacing)) {
 					break;
 				}
 				lines_visible++;
 			}
 			total_h += paragraph_spacing;
-			line_index += para.lines_rid.size();
+			line_index += static_cast<int>(para.lines_rid.size());
 		}
 	}
 
@@ -1209,7 +1209,7 @@ void Label::set_text(const String &p_string) {
 	xl_text = atr(p_string);
 	text_dirty = true;
 	if (visible_ratio < 1) {
-		visible_chars = get_total_character_count() * visible_ratio;
+		visible_chars = static_cast<int>(get_total_character_count() * visible_ratio);
 	}
 	queue_accessibility_update();
 	queue_redraw();
@@ -1498,7 +1498,7 @@ void Label::set_visible_ratio(float p_ratio) {
 			visible_chars = 0;
 			visible_ratio = 0.0;
 		} else {
-			visible_chars = get_total_character_count() * p_ratio;
+			visible_chars = static_cast<int>(get_total_character_count() * p_ratio);
 			visible_ratio = p_ratio;
 		}
 
