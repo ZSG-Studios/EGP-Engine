@@ -511,7 +511,9 @@ class CSharpLanguage : public ScriptLanguage {
 public:
 	static void *get_instance_binding(Object *p_object);
 	static void *get_existing_instance_binding(Object *p_object);
+	// Null during and after `finalize`: no binding is made then.
 	static void *get_instance_binding_with_setup(Object *p_object);
+	static bool is_closed_for_bindings();
 	static bool has_instance_binding(Object *p_object);
 
 	const Mutex &get_language_bind_mutex() {

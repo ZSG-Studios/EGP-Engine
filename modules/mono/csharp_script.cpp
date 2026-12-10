@@ -154,7 +154,12 @@ void CSharpLanguage::finalize() {
 		GDMonoCache::managed_callbacks.DisposablesTracker_OnGodotShuttingDown();
 	}
 
-	finalizing = true;
+	{
+		// Set under the mutex that `_instance_binding_create_callback` holds: once this is set, no thread
+		// can add a binding to `script_bindings`, so the pass below and the `clear()` after it see them all.
+		MutexLock lock(language_bind_mutex);
+		finalizing = true;
+	}
 
 	// Make sure all script binding gchandles are released before finalizing GDMono.
 	for (KeyValue<Object *, CSharpScriptBinding> &E : script_bindings) {
@@ -1201,8 +1206,17 @@ RBMap<Object *, CSharpScriptBinding>::Element *CSharpLanguage::insert_script_bin
 
 void *CSharpLanguage::_instance_binding_create_callback(void *, void *p_instance) {
 	CSharpLanguage *csharp_lang = CSharpLanguage::get_singleton();
+	if (unlikely(csharp_lang == nullptr)) {
+		return nullptr;
+	}
 
 	MutexLock lock(csharp_lang->language_bind_mutex);
+
+	if (unlikely(csharp_lang->finalizing || csharp_lang->finalized)) {
+		// A managed thread asked for a binding during or after `finalize`. Nothing is added: an entry made now
+		// would be missed by `finalize` or outlive it. Every caller handles the null binding.
+		return nullptr;
+	}
 
 	RBMap<Object *, CSharpScriptBinding>::Element *match = csharp_lang->script_bindings.find((Object *)p_instance);
 	if (match) {
@@ -1259,7 +1273,8 @@ GDExtensionBool CSharpLanguage::_instance_binding_reference_callback(void *p_tok
 	// outlives `script_bindings`, so its data must not be read once the C# language has been finalized.
 	// There is no managed side left to keep alive; the native reference count alone decides.
 	CSharpLanguage *csharp_lang = CSharpLanguage::get_singleton();
-	if (unlikely(csharp_lang == nullptr || csharp_lang->finalized)) {
+	// A binding refused by `_instance_binding_create_callback` while finalizing is null and is treated the same.
+	if (unlikely(csharp_lang == nullptr || csharp_lang->finalized || (p_binding == nullptr && csharp_lang->finalizing))) {
 		return true;
 	}
 
@@ -1339,7 +1354,18 @@ void *CSharpLanguage::get_instance_binding(Object *p_object) {
 	return p_object->get_instance_binding(get_singleton(), &_instance_binding_callbacks);
 }
 
+bool CSharpLanguage::is_closed_for_bindings() {
+	CSharpLanguage *csharp_lang = get_singleton();
+	return csharp_lang == nullptr || csharp_lang->finalizing || csharp_lang->finalized;
+}
+
 void *CSharpLanguage::get_instance_binding_with_setup(Object *p_object) {
+	// Managed threads can still ask for a binding during and after `finalize`. They get none: the object is
+	// left untouched, and the callers treat null as "no managed side".
+	if (unlikely(is_closed_for_bindings())) {
+		return nullptr;
+	}
+
 	void *binding = get_instance_binding(p_object);
 
 	// Initially this was in `_instance_binding_create_callback`. However, after the new instance
@@ -1351,6 +1377,11 @@ void *CSharpLanguage::get_instance_binding_with_setup(Object *p_object) {
 
 		if (!script_binding.inited) {
 			MutexLock lock(CSharpLanguage::get_singleton()->get_language_bind_mutex());
+
+			if (unlikely(is_closed_for_bindings())) {
+				// `finalize` began after the binding was obtained; it releases this binding itself.
+				return nullptr;
+			}
 
 			if (!script_binding.inited) { // Another thread may have set it up
 				CSharpLanguage::get_singleton()->setup_csharp_script_binding(script_binding, p_object);
@@ -1410,6 +1441,12 @@ void CSharpLanguage::tie_native_managed_to_unmanaged(GCHandleIntPtr p_gchandle_i
 	CRASH_COND(CSharpLanguage::has_instance_binding(p_unmanaged));
 
 	void *binding = CSharpLanguage::get_singleton()->get_instance_binding(p_unmanaged);
+
+	if (unlikely(binding == nullptr)) {
+		// Created by a managed thread during or after `finalize`: there is no binding to record it in.
+		// The managed object keeps its native object, and both live until the process ends.
+		return;
+	}
 
 	CSharpScriptBinding &script_binding = ((RBMap<Object *, CSharpScriptBinding>::Element *)binding)->value();
 	script_binding.inited = true;
@@ -2167,14 +2204,19 @@ CSharpInstance::~CSharpInstance() {
 		CRASH_COND(die); // `owner_keep_alive` holds a reference, so it can't die
 
 		void *data = CSharpLanguage::get_instance_binding_with_setup(owner);
-		CRASH_COND(data == nullptr);
-		CSharpScriptBinding &script_binding = ((RBMap<Object *, CSharpScriptBinding>::Element *)data)->get();
-		CRASH_COND(!script_binding.inited);
+		if (data == nullptr) {
+			// Only while the C# language is finalizing or finalized: there is no managed side left to take the
+			// owner over, so it is released like any other object once `scope_keep_owner_alive` goes out of scope.
+			CRASH_COND(!CSharpLanguage::is_closed_for_bindings());
+		} else {
+			CSharpScriptBinding &script_binding = ((RBMap<Object *, CSharpScriptBinding>::Element *)data)->get();
+			CRASH_COND(!script_binding.inited);
 
 #ifdef DEBUG_ENABLED
-		// The "instance binding" holds a reference so the refcount should be at least 2 before `scope_keep_owner_alive` goes out of scope
-		CRASH_COND(rc_owner->get_reference_count() <= 1);
+			// The "instance binding" holds a reference so the refcount should be at least 2 before `scope_keep_owner_alive` goes out of scope
+			CRASH_COND(rc_owner->get_reference_count() <= 1);
 #endif // DEBUG_ENABLED
+		}
 	}
 
 	if (script.is_valid() && owner) {

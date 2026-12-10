@@ -248,6 +248,9 @@ GCHandleIntPtr godotsharp_internal_unmanaged_get_instance_binding_managed(Object
 #endif
 
 	void *data = CSharpLanguage::get_instance_binding_with_setup(p_unmanaged);
+	if (unlikely(data == nullptr && CSharpLanguage::is_closed_for_bindings())) {
+		return { nullptr }; // The engine is quitting: no managed side is given out, and that is not an error.
+	}
 	ERR_FAIL_NULL_V(data, { nullptr });
 	CSharpScriptBinding &script_binding = ((RBMap<Object *, CSharpScriptBinding>::Element *)data)->value();
 	ERR_FAIL_COND_V(!script_binding.inited, { nullptr });
@@ -261,6 +264,9 @@ GCHandleIntPtr godotsharp_internal_unmanaged_instance_binding_create_managed(Obj
 #endif
 
 	void *data = CSharpLanguage::get_instance_binding_with_setup(p_unmanaged);
+	if (unlikely(data == nullptr && CSharpLanguage::is_closed_for_bindings())) {
+		return { nullptr }; // The engine is quitting: no managed side is given out, and that is not an error.
+	}
 	ERR_FAIL_NULL_V(data, { nullptr });
 	CSharpScriptBinding &script_binding = ((RBMap<Object *, CSharpScriptBinding>::Element *)data)->value();
 	ERR_FAIL_COND_V(!script_binding.inited, { nullptr });
