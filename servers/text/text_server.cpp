@@ -1366,7 +1366,7 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 						cr.size.y = char_adv;
 					}
 				}
-				cr.position.x += MAX(real_t(0.0), obj_off); // Prevent split caret when on an inline object.
+				cr.position.x = static_cast<real_t>(cr.position.x + MAX(0.0, obj_off)); // Prevent split caret when on an inline object.
 				caret.l_caret = cr;
 			}
 			// Caret inside grapheme (middle).
