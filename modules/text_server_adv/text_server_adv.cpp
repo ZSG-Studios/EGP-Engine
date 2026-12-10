@@ -108,6 +108,21 @@ hb_bool_t TextServerAdvanced::_bmp_get_nominal_glyph(hb_font_t *, void *p_font_d
 	return true;
 }
 
+// HarfBuzz callbacks have no way to report a failure, so a bitmap font metric that does not fit an hb_position_t
+// (int32_t) saturates to its range, and NaN becomes 0. Metrics in range convert exactly as a plain cast would.
+static hb_position_t _bmp_to_hb_position(double p_value) {
+	if (Math::is_nan(p_value)) {
+		return 0;
+	}
+	if (p_value <= static_cast<double>(INT32_MIN)) {
+		return INT32_MIN;
+	}
+	if (p_value >= static_cast<double>(INT32_MAX)) {
+		return INT32_MAX;
+	}
+	return static_cast<hb_position_t>(p_value);
+}
+
 hb_position_t TextServerAdvanced::_bmp_get_glyph_h_advance(hb_font_t *, void *p_font_data, hb_codepoint_t p_glyph, void *) {
 	const bmp_font_t *bm_font = static_cast<const bmp_font_t *>(p_font_data);
 
@@ -120,7 +135,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_h_advance(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return static_cast<hb_position_t>(E->value.advance.x * 64);
+	return _bmp_to_hb_position(E->value.advance.x * 64);
 }
 
 hb_position_t TextServerAdvanced::_bmp_get_glyph_v_advance(hb_font_t *, void *p_font_data, hb_codepoint_t p_glyph, void *) {
@@ -135,7 +150,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_v_advance(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return static_cast<hb_position_t>(-E->value.advance.y * 64);
+	return _bmp_to_hb_position(-E->value.advance.y * 64);
 }
 
 hb_position_t TextServerAdvanced::_bmp_get_glyph_h_kerning(hb_font_t *, void *p_font_data, hb_codepoint_t p_left_glyph, hb_codepoint_t p_right_glyph, void *) {
@@ -149,7 +164,7 @@ hb_position_t TextServerAdvanced::_bmp_get_glyph_h_kerning(hb_font_t *, void *p_
 		return 0;
 	}
 
-	return static_cast<hb_position_t>(bm_font->face->kerning_map[Vector2i(p_left_glyph, p_right_glyph)].x * 64);
+	return _bmp_to_hb_position(bm_font->face->kerning_map[Vector2i(p_left_glyph, p_right_glyph)].x * 64);
 }
 
 hb_bool_t TextServerAdvanced::_bmp_get_glyph_v_origin(hb_font_t *, void *p_font_data, hb_codepoint_t p_glyph, hb_position_t *r_x, hb_position_t *r_y, void *) {
@@ -164,8 +179,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_glyph_v_origin(hb_font_t *, void *p_font_
 		return false;
 	}
 
-	*r_x = static_cast<hb_position_t>(E->value.advance.x * 32);
-	*r_y = static_cast<hb_position_t>(-bm_font->face->ascent * 64);
+	*r_x = _bmp_to_hb_position(E->value.advance.x * 32);
+	*r_y = _bmp_to_hb_position(-bm_font->face->ascent * 64);
 
 	return true;
 }
@@ -184,8 +199,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_glyph_extents(hb_font_t *, void *p_font_d
 
 	r_extents->x_bearing = 0;
 	r_extents->y_bearing = 0;
-	r_extents->width = static_cast<hb_position_t>(E->value.rect.size.x * 64);
-	r_extents->height = static_cast<hb_position_t>(E->value.rect.size.y * 64);
+	r_extents->width = _bmp_to_hb_position(E->value.rect.size.x * 64);
+	r_extents->height = _bmp_to_hb_position(E->value.rect.size.y * 64);
 
 	return true;
 }
@@ -197,8 +212,8 @@ hb_bool_t TextServerAdvanced::_bmp_get_font_h_extents(hb_font_t *, void *p_font_
 		return false;
 	}
 
-	r_metrics->ascender = static_cast<hb_position_t>(bm_font->face->ascent);
-	r_metrics->descender = static_cast<hb_position_t>(bm_font->face->descent);
+	r_metrics->ascender = _bmp_to_hb_position(bm_font->face->ascent);
+	r_metrics->descender = _bmp_to_hb_position(bm_font->face->descent);
 	r_metrics->line_gap = 0;
 
 	return true;
