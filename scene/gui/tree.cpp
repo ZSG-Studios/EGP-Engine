@@ -53,6 +53,12 @@
 
 #include <climits>
 
+// Range-cell option ids are parsed as int64_t; clamp them to the int range
+// before narrowing so out-of-range text cannot wrap to another id.
+static int _range_cell_id(int64_t p_value) {
+	return static_cast<int>(CLAMP(p_value, static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
+}
+
 Size2 TreeItem::Cell::get_icon_size() const {
 	if (icon.is_null()) {
 		return Size2();
@@ -380,7 +386,7 @@ void TreeItem::set_text(int p_column, String p_text) {
 		for (int i = 0; i < strings.size(); i++) {
 			int value = i;
 			if (!strings[i].get_slicec(':', 1).is_empty()) {
-				value = static_cast<int>(strings[i].get_slicec(':', 1).to_int());
+				value = _range_cell_id(strings[i].get_slicec(':', 1).to_int());
 			}
 			cells.write[p_column].min = MIN(cells[p_column].min, value);
 			cells.write[p_column].max = MAX(cells[p_column].max, value);
@@ -3630,7 +3636,7 @@ void Tree::_update_popup_menu(const TreeItem::Cell &p_cell) {
 	popup_menu->clear();
 	for (int i = 0; i < p_cell.text.get_slice_count(","); i++) {
 		String s = p_cell.text.get_slicec(',', i);
-		popup_menu->add_item(s.get_slicec(':', 0), s.get_slicec(':', 1).is_empty() ? i : static_cast<int>(s.get_slicec(':', 1).to_int()));
+		popup_menu->add_item(s.get_slicec(':', 0), s.get_slicec(':', 1).is_empty() ? i : _range_cell_id(s.get_slicec(':', 1).to_int()));
 	}
 }
 
@@ -3663,7 +3669,7 @@ String Tree::_get_range_cell_text(const TreeItem::Cell &p_cell) const {
 	for (int j = 0; j < strings.size(); j++) {
 		int value = j;
 		if (!strings[j].get_slicec(':', 1).is_empty()) {
-			value = static_cast<int>(strings[j].get_slicec(':', 1).to_int());
+			value = _range_cell_id(strings[j].get_slicec(':', 1).to_int());
 		}
 		if (option == value) {
 			valtext = strings[j].get_slicec(':', 0);
