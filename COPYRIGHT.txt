@@ -206,6 +206,11 @@ License: Zlib
 
 Files: thirdparty/accesskit/*
 Comment: AccessKit
+Copyright: The Rust Project Developers
+License: Expat or Apache-2.0
+
+Files: thirdparty/accesskit/*
+Comment: AccessKit
 Copyright: David Tolnay
  1991-2022, Unicode, Inc.
 License: (Expat or Apache-2.0) and Unicode-DFS-2016
