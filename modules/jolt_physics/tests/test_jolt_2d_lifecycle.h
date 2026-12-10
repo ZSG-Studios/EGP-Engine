@@ -92,10 +92,12 @@ TEST_CASE("[Modules][JoltPhysics2D] A collision exception added twice is one exc
 	CHECK(exceptions.is_empty());
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] Adding or removing a collision exception wakes a sleeping body") {
+TEST_CASE("[Modules][JoltPhysics2D] T-L3 Adding or removing a collision exception wakes a sleeping body; a call that changes nothing does not") {
 	// GodotPhysicsServer2D::body_add_collision_exception and body_remove_collision_exception (godot_physics_server_2d.cpp
 	// :906-919 before 858acc2f0) both call GodotBody2D::wakeup on the body (godot_body_2d.h:289-294), which wakes a rigid
-	// body in a space.
+	// body in a space, on every call. EGP wakes it only when the call changes its exceptions: a sleeping body given an
+	// exception it already has, or a removal of one it does not have, stays asleep (coordinator's ruling (c); see
+	// "Physics 2D: changing nothing in a body's collision exceptions does not wake it" in COMPAT_OVERLOADS.md).
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
@@ -116,8 +118,19 @@ TEST_CASE("[Modules][JoltPhysics2D] Adding or removing a collision exception wak
 	scope.step(60);
 	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep again.");
 
+	// The same exception again changes nothing.
+	scope.server->body_add_collision_exception(body, other);
+	CHECK(asleep());
+
 	scope.server->body_remove_collision_exception(body, other);
 	CHECK_FALSE(asleep());
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep a third time.");
+
+	// Removing an exception it no longer has changes nothing.
+	scope.server->body_remove_collision_exception(body, other);
+	CHECK(asleep());
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] Freeing a space before its bodies and joints leaves them usable") {

@@ -474,9 +474,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8e A sleeping body set to the transform i
 	CAPTURE(after);
 	CHECK(after.is_equal_approx(asleep));
 
-	// Its own pose with a skew and a power-of-two scale added: Godot orthonormalizes them away before comparing, so it
-	// stays asleep. Neither changes the x axis's angle; another scale, such as 3, can round it differently and wake the
-	// body, in Godot too.
+	// Its own pose with a skew and a power-of-two scale added stays asleep: EGP compares the origin, the x axis's angle
+	// and the reflection, which neither changes (COMPAT_OVERLOADS.md). Godot orthonormalizes and compares the bits,
+	// which this changes at most angles, so it wakes there; another scale, such as 3, can round the angle differently
+	// and wake the body.
 	// Built from its own axes (doubling is exact, and the skew leans only the y axis), not from get_rotation(), whose
 	// cosine and sine need not give back the same x axis bits.
 	Transform2D scaled = asleep;
@@ -489,6 +490,41 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8e A sleeping body set to the transform i
 	// A different position wakes it.
 	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(asleep.get_rotation(), asleep.get_origin() + Vector2(1, 0)));
 	CHECK_FALSE(is_sleeping(scope, body));
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B8f A sleeping body given its own pose with a scale and skew stays exactly where it is; a reflection wakes it") {
+	// JoltBody2D::set_transform compares the origin, the x axis's angle (JoltMath2D::get_rotation) and the reflection of
+	// the given transform with the body's own, read before orthonormalizing (COMPAT_OVERLOADS.md, "setting a sleeping body
+	// to its own pose does not wake it"). A scale or skew added to its own pose is that pose: nothing is rebuilt or moved.
+	// Godot compares the orthonormalized bits instead, so it wakes at most angles here. A flipped copy is another pose.
+	const real_t angles[] = { real_t(0.0311), real_t(0.3647) };
+	for (const real_t angle : angles) {
+		CAPTURE(angle);
+		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(angle, Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(20, 10)));
+		scope.step(180);
+		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+
+		const Transform2D asleep = scope.get_transform(body);
+		CAPTURE(asleep);
+
+		// Built from its own axes: doubling is exact, and the skew leans only the y axis.
+		Transform2D scaled = asleep;
+		scaled.columns[0] = asleep.columns[0] * real_t(2.0);
+		scaled.columns[1] = asleep.columns[1] * real_t(2.0) + asleep.columns[0] * real_t(0.6);
+		CAPTURE(scaled);
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, scaled);
+		CHECK(is_sleeping(scope, body));
+		const Transform2D after = scope.get_transform(body);
+		CAPTURE(after);
+		CHECK(after == asleep); // Bit for bit: not moved by an ulp.
+
+		Transform2D flipped = asleep;
+		flipped.columns[1] = -asleep.columns[1];
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, flipped);
+		CHECK_FALSE(is_sleeping(scope, body));
+	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
