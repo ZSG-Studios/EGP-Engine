@@ -55,7 +55,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 //    record without its area list (efe7b17ca), with a flags byte (37fe91c70) and the transform scale (502517e6a).
 // 3: each area overlap with its arrival number, in first-enter order, the pending added and removed lists and a
 //    queued byte; the contact listener's last arrival number (21955d6da).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 3;
+// 4: the body record with the full 2x2 linear part instead of the scale, and its still time (9e1c242bb).
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 4;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
