@@ -5786,8 +5786,8 @@ RenderingDevice::DrawListID RenderingDevice::draw_list_begin(RID p_framebuffer, 
 		} else if (texture->usage_flags & (TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | TEXTURE_USAGE_DEPTH_RESOLVE_ATTACHMENT_BIT)) {
 			if (p_draw_flags.has_flag(DRAW_CLEAR_DEPTH) || p_draw_flags.has_flag(DRAW_CLEAR_STENCIL)) {
 				operation = RDG::ATTACHMENT_OPERATION_CLEAR;
-				clear_value.depth = p_clear_depth_value;
-				clear_value.stencil = p_clear_stencil_value;
+				clear_value.depth_stencil.depth = p_clear_depth_value;
+				clear_value.depth_stencil.stencil = p_clear_stencil_value;
 			} else if (p_draw_flags.has_flag(DRAW_IGNORE_DEPTH) || p_draw_flags.has_flag(DRAW_IGNORE_STENCIL)) {
 				operation = RDG::ATTACHMENT_OPERATION_IGNORE;
 			}

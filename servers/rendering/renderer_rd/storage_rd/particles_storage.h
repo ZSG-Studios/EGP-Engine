@@ -316,10 +316,11 @@ private:
 			uint32_t lifetime_split;
 			uint32_t lifetime_reverse;
 			uint32_t motion_vectors_current_offset;
-			struct {
+			struct Flags {
 				uint32_t order_by_lifetime : 1;
 				uint32_t copy_mode_2d : 1;
 			};
+			Flags flags;
 
 			float inv_emission_transform[12];
 
@@ -328,6 +329,12 @@ private:
 			uint32_t pad1;
 			uint32_t pad2;
 		};
+		static_assert(sizeof(CopyPushConstant::Flags) == 4);
+		static_assert(sizeof(CopyPushConstant) == 128);
+		static_assert(offsetof(CopyPushConstant, motion_vectors_current_offset) == 56);
+		static_assert(offsetof(CopyPushConstant, flags) == 60);
+		static_assert(offsetof(CopyPushConstant, inv_emission_transform) == 64);
+		static_assert(offsetof(CopyPushConstant, align_src) == 112);
 
 		enum {
 			MAX_USERDATAS = 6

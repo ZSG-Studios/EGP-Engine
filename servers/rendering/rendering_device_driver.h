@@ -664,15 +664,23 @@ public:
 
 	// ----- COMMANDS -----
 
+	struct DepthStencilClearValue {
+		float depth;
+		uint32_t stencil;
+	};
+
 	union RenderPassClearValue {
 		Color color = {};
-		struct {
-			float depth;
-			uint32_t stencil;
-		};
+		DepthStencilClearValue depth_stencil;
 
 		RenderPassClearValue() {}
 	};
+	static_assert(sizeof(RenderPassClearValue) == sizeof(Color));
+	static_assert(offsetof(RenderPassClearValue, color) == 0);
+	static_assert(offsetof(RenderPassClearValue, depth_stencil) == 0);
+	static_assert(sizeof(DepthStencilClearValue) == 8);
+	static_assert(offsetof(DepthStencilClearValue, depth) == 0);
+	static_assert(offsetof(DepthStencilClearValue, stencil) == 4);
 
 	struct AttachmentClear {
 		BitField<TextureAspectBits> aspect = {};

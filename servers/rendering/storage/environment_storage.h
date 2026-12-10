@@ -35,28 +35,43 @@
 
 class RendererEnvironmentStorage {
 public:
+	// Reinhard:
+	struct ReinhardParameters {
+		float white_squared;
+	};
+
+	// Filmic and ACES:
+	struct FilmicParameters {
+		float white_tonemapped;
+	};
+
+	// AgX:
+	struct AgXParameters {
+		float awp_contrast;
+		float awp_toe_a;
+		float awp_slope;
+		float awp_w;
+	};
+
 	union TonemapParameters {
 		// Shader vec4:
 		float tonemapper_params[4];
 
-		// Reinhard:
-		struct {
-			float white_squared;
-		};
-
-		// Filmic and ACES:
-		struct {
-			float white_tonemapped;
-		};
-
-		// AgX:
-		struct {
-			float awp_contrast;
-			float awp_toe_a;
-			float awp_slope;
-			float awp_w;
-		};
+		ReinhardParameters reinhard;
+		FilmicParameters filmic;
+		AgXParameters agx;
 	};
+	static_assert(sizeof(TonemapParameters) == 16);
+	static_assert(offsetof(TonemapParameters, tonemapper_params) == 0);
+	static_assert(offsetof(TonemapParameters, reinhard) == 0);
+	static_assert(offsetof(TonemapParameters, filmic) == 0);
+	static_assert(offsetof(TonemapParameters, agx) == 0);
+	static_assert(offsetof(ReinhardParameters, white_squared) == 0);
+	static_assert(offsetof(FilmicParameters, white_tonemapped) == 0);
+	static_assert(offsetof(AgXParameters, awp_contrast) == 0);
+	static_assert(offsetof(AgXParameters, awp_toe_a) == 4);
+	static_assert(offsetof(AgXParameters, awp_slope) == 8);
+	static_assert(offsetof(AgXParameters, awp_w) == 12);
 
 private:
 	static RendererEnvironmentStorage *singleton;
