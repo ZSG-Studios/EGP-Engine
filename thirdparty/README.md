@@ -751,6 +751,7 @@ Patches:
 - `0013-mesh-id-transform-key.patch` (EGP: bug fix, see the commit)
 - `0014-merge-doc-empty-mesh.patch` (EGP: Merge documentation, see the commit)
 - `0015-merge-doc-no-whole-vertex.patch` (EGP: Merge documentation, see the commit)
+- `0016-msvc-w5d.patch` (EGP: MSVC warning set (W5d), see the commit)
 
 
 ## mbedtls

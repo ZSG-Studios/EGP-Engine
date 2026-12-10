@@ -1151,9 +1151,11 @@ template <typename InputIterator1, typename InputIterator2,
           typename OutputIterator>
 void scatter(ExecutionPolicy policy, InputIterator1 first, InputIterator1 last,
              InputIterator2 mapFirst, OutputIterator outputFirst) {
-  for_each(policy, countAt(0_uz),
-           countAt(static_cast<size_t>(std::distance(first, last))),
-           [first, mapFirst, outputFirst](size_t i) {
+  // Index with the input's own difference type: first may be a
+  // CountingIterator<int>, whose operator[] takes int.
+  using Diff = typename std::iterator_traits<InputIterator1>::difference_type;
+  for_each(policy, countAt(Diff(0)), countAt(std::distance(first, last)),
+           [first, mapFirst, outputFirst](Diff i) {
              outputFirst[mapFirst[i]] = first[i];
            });
 }
