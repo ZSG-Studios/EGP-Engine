@@ -68,5 +68,5 @@ void initialize_mp3_module(ModuleInitializationLevel p_level) {
 #endif
 }
 
-void uninitialize_mp3_module(ModuleInitializationLevel p_level) {
+void uninitialize_mp3_module(ModuleInitializationLevel) {
 }
