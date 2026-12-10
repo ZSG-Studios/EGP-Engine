@@ -389,13 +389,13 @@ void EditorHelp::_class_desc_resized(bool p_force_update_theme) {
 	// Add extra horizontal margins for better readability.
 	// The margins increase as the width of the editor help container increases.
 	real_t char_width = theme_cache.doc_code_font->get_char_size('x', theme_cache.doc_code_font_size).width;
-	const int new_display_margin = MAX(30 * EDSCALE, get_parent_anchorable_rect().size.width - char_width * 120 * EDSCALE) * 0.5;
+	const int new_display_margin = static_cast<int>(MAX(30 * EDSCALE, get_parent_anchorable_rect().size.width - char_width * 120 * EDSCALE) * 0.5f);
 	if (display_margin != new_display_margin || p_force_update_theme) {
 		display_margin = new_display_margin;
 
 		Ref<StyleBox> class_desc_stylebox = theme_cache.background_style->duplicate();
-		class_desc_stylebox->set_content_margin(SIDE_LEFT, display_margin);
-		class_desc_stylebox->set_content_margin(SIDE_RIGHT, display_margin);
+		class_desc_stylebox->set_content_margin(SIDE_LEFT, static_cast<float>(display_margin));
+		class_desc_stylebox->set_content_margin(SIDE_RIGHT, static_cast<float>(display_margin));
 		class_desc->add_theme_style_override(CoreStringName(normal), class_desc_stylebox);
 		class_desc->add_theme_style_override("focused", class_desc_stylebox);
 	}
@@ -497,11 +497,11 @@ void EditorHelp::_add_type_icon(const String &p_type, int p_size, const String &
 	if (p_size > 0) {
 		// Ensures icon scales proportionally on both axes, based on icon height.
 		float ratio = p_size / float(size.height);
-		size.width *= ratio;
-		size.height *= ratio;
+		size.width = static_cast<int>(size.width * ratio);
+		size.height = static_cast<int>(size.height * ratio);
 	}
 
-	class_desc->add_image(icon, size.width, size.height);
+	class_desc->add_image(icon, static_cast<float>(size.width), static_cast<float>(size.height));
 }
 
 // Macros for assigning the deprecated/experimental marks to class members in overview.
@@ -510,7 +510,7 @@ void EditorHelp::_add_type_icon(const String &p_type, int p_size, const String &
 	class_desc->push_font(theme_cache.doc_bold_font); \
 	class_desc->push_color(get_theme_color(SNAME("error_color"), EditorStringName(Editor))); \
 	Ref<Texture2D> error_icon = get_editor_theme_icon(SNAME("StatusError")); \
-	class_desc->add_image(error_icon, error_icon->get_width(), error_icon->get_height()); \
+	class_desc->add_image(error_icon, static_cast<float>(error_icon->get_width()), static_cast<float>(error_icon->get_height())); \
 	class_desc->add_text(String::chr(160) + TTR("Deprecated")); \
 	class_desc->pop(); \
 	class_desc->pop();
@@ -519,7 +519,7 @@ void EditorHelp::_add_type_icon(const String &p_type, int p_size, const String &
 	class_desc->push_font(theme_cache.doc_bold_font); \
 	class_desc->push_color(get_theme_color(SNAME("warning_color"), EditorStringName(Editor))); \
 	Ref<Texture2D> warning_icon = get_editor_theme_icon(SNAME("NodeWarning")); \
-	class_desc->add_image(warning_icon, warning_icon->get_width(), warning_icon->get_height()); \
+	class_desc->add_image(warning_icon, static_cast<float>(warning_icon->get_width()), static_cast<float>(warning_icon->get_height())); \
 	class_desc->add_text(String::chr(160) + TTR("Experimental")); \
 	class_desc->pop(); \
 	class_desc->pop();
@@ -528,7 +528,7 @@ void EditorHelp::_add_type_icon(const String &p_type, int p_size, const String &
 
 #define DEPRECATED_DOC_MSG(m_message, m_default_message) \
 	Ref<Texture2D> error_icon = get_editor_theme_icon(SNAME("StatusError")); \
-	class_desc->add_image(error_icon, error_icon->get_width(), error_icon->get_height()); \
+	class_desc->add_image(error_icon, static_cast<float>(error_icon->get_width()), static_cast<float>(error_icon->get_height())); \
 	class_desc->add_text(nbsp); \
 	class_desc->push_color(get_theme_color(SNAME("error_color"), EditorStringName(Editor))); \
 	class_desc->push_font(theme_cache.doc_bold_font); \
@@ -544,7 +544,7 @@ void EditorHelp::_add_type_icon(const String &p_type, int p_size, const String &
 
 #define EXPERIMENTAL_DOC_MSG(m_message, m_default_message) \
 	Ref<Texture2D> warning_icon = get_editor_theme_icon(SNAME("NodeWarning")); \
-	class_desc->add_image(warning_icon, warning_icon->get_width(), warning_icon->get_height()); \
+	class_desc->add_image(warning_icon, static_cast<float>(warning_icon->get_width()), static_cast<float>(warning_icon->get_height())); \
 	class_desc->add_text(nbsp); \
 	class_desc->push_color(get_theme_color(SNAME("warning_color"), EditorStringName(Editor))); \
 	class_desc->push_font(theme_cache.doc_bold_font); \
@@ -1910,7 +1910,7 @@ void EditorHelp::_update_doc() {
 					String stripped = constant.value.remove_char(' ').replace("Color(", "").remove_char(')');
 					PackedFloat64Array color = stripped.split_floats(",");
 					if (color.size() >= 3) {
-						class_desc->push_color(Color(color[0], color[1], color[2]));
+						class_desc->push_color(Color(static_cast<float>(color[0]), static_cast<float>(color[1]), static_cast<float>(color[2])));
 						_add_bulletpoint();
 						class_desc->pop(); // color
 					}
@@ -2493,7 +2493,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 	const Color type_color = p_owner_node->get_theme_color(SNAME("type_color"), SNAME("EditorHelp"));
 	const Color code_color = p_owner_node->get_theme_color(SNAME("code_color"), SNAME("EditorHelp"));
 	const Color kbd_color = p_owner_node->get_theme_color(SNAME("kbd_color"), SNAME("EditorHelp"));
-	const Color code_dark_color = Color(code_color, 0.8);
+	const Color code_dark_color = Color(code_color, 0.8f);
 	const Color note_color = p_owner_node->get_theme_color(SNAME("note_color"), SNAME("EditorHelp"));
 	const Color warning_color = p_owner_node->get_theme_color(SNAME("warning_color"), SNAME("EditorHelp"));
 	const Color important_color = p_owner_node->get_theme_color(SNAME("important_color"), SNAME("EditorHelp"));
@@ -2614,7 +2614,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 				p_rt->pop(); // meta
 				p_rt->pop(); // color
 				p_rt->add_text(nbsp);
-				p_rt->add_image(p_owner_node->get_editor_theme_icon(SNAME("ExternalLink")), 0, doc_font_size, link_color);
+				p_rt->add_image(p_owner_node->get_editor_theme_icon(SNAME("ExternalLink")), 0, static_cast<float>(doc_font_size), link_color);
 			} else {
 				p_rt->pop();
 			}
@@ -2734,7 +2734,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 			p_rt->push_font(doc_code_font);
 			p_rt->push_font_size(doc_code_font_size);
 			p_rt->push_bgcolor(code_bg_color);
-			p_rt->push_color(code_color.lerp(p_owner_node->get_theme_color(SNAME("error_color"), EditorStringName(Editor)), 0.6));
+			p_rt->push_color(code_color.lerp(p_owner_node->get_theme_color(SNAME("error_color"), EditorStringName(Editor)), 0.6f));
 
 			p_rt->add_text(_fix_newlines(bbcode.substr(brk_end + 1, end_pos - (brk_end + 1))));
 
@@ -2775,7 +2775,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 
 			String lang;
 			const PackedStringArray args = tag.trim_prefix("codeblock").split(" ", false);
-			for (int i = args.size() - 1; i >= 0; i--) {
+			for (int64_t i = args.size() - 1; i >= 0; i--) {
 				if (args[i].begins_with("lang=")) {
 					lang = args[i].trim_prefix("lang=");
 					break;
@@ -2791,7 +2791,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 			p_rt->set_table_column_expand(0, true, 1, false);
 
 			p_rt->push_cell();
-			p_rt->set_cell_row_background_color(code_bg_color, Color(code_bg_color, 0.99));
+			p_rt->set_cell_row_background_color(code_bg_color, Color(code_bg_color, 0.99f));
 			p_rt->set_cell_padding(Rect2(10 * EDSCALE, 10 * EDSCALE, 10 * EDSCALE, 10 * EDSCALE));
 			p_rt->push_color(code_dark_color);
 
@@ -2814,7 +2814,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 
 			// Copy codeblock button.
 			p_rt->push_cell();
-			p_rt->set_cell_row_background_color(code_bg_color, Color(code_bg_color, 0.99));
+			p_rt->set_cell_row_background_color(code_bg_color, Color(code_bg_color, 0.99f));
 			p_rt->set_cell_padding(Rect2(0, 10 * EDSCALE, 0, 10 * EDSCALE));
 			p_rt->set_cell_size_override(Vector2(1, 1), Vector2(10, 10) * EDSCALE);
 			p_rt->push_meta("^" + codeblock_copy_text, RichTextLabel::META_UNDERLINE_ON_HOVER);
@@ -2845,22 +2845,22 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 
 			if (tag == "note") {
 				// Note block.
-				p_rt->add_image(note_icon, note_icon->get_width(), note_icon->get_height(), note_color * (EditorThemeManager::is_dark_theme() ? Color(1, 1, 1) : Color(3.92, 3.92, 3.92)));
+				p_rt->add_image(note_icon, static_cast<float>(note_icon->get_width()), static_cast<float>(note_icon->get_height()), note_color * (EditorThemeManager::is_dark_theme() ? Color(1, 1, 1) : Color(3.92f, 3.92f, 3.92f)));
 				p_rt->add_text(nbsp + TTR("Note:") + " ");
 			} else if (tag == "warning") {
 				// Warning block.
 				// The source icon is already colored, so don't tint it further.
-				p_rt->add_image(warning_icon, warning_icon->get_width(), warning_icon->get_height());
+				p_rt->add_image(warning_icon, static_cast<float>(warning_icon->get_width()), static_cast<float>(warning_icon->get_height()));
 				p_rt->add_text(nbsp + TTR("Warning:") + " ");
 			} else if (tag == "important") {
 				// Important block.
 				// The source icon is already colored, adjust it to match text color.
-				p_rt->add_image(important_icon, important_icon->get_width(), important_icon->get_height(), important_color / warning_color);
+				p_rt->add_image(important_icon, static_cast<float>(important_icon->get_width()), static_cast<float>(important_icon->get_height()), important_color / warning_color);
 				p_rt->add_text(nbsp + TTR("Important:") + " ");
 			} else if (tag == "tip") {
 				// Tip block.
 				// The source icon is already colored, adjust it to match text color.
-				p_rt->add_image(tip_icon, tip_icon->get_width(), tip_icon->get_height(), Color(2.68, 1, 1.69) * tip_color);
+				p_rt->add_image(tip_icon, static_cast<float>(tip_icon->get_width()), static_cast<float>(tip_icon->get_height()), Color(2.68f, 1, 1.69f) * tip_color);
 				p_rt->add_text(nbsp + TTR("Tip:") + " ");
 			}
 
@@ -2930,8 +2930,8 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 			pos = brk_end + 1;
 			tag_stack.push_front("url");
 		} else if (tag.begins_with("img")) {
-			int width = 0;
-			int height = 0;
+			int64_t width = 0;
+			int64_t height = 0;
 			bool size_in_percent = false;
 			if (tag.length() > 4) {
 				Vector<String> subtags = tag.substr(4).split(" ");
@@ -2965,7 +2965,7 @@ static void _add_text_to_rt(const String &p_bbcode, RichTextLabel *p_rt, const C
 			}
 
 			String image_path = bbcode.substr(brk_end + 1, end - brk_end - 1);
-			p_rt->add_image(ResourceLoader::load(image_path, "Texture2D"), width, height, Color(1, 1, 1), INLINE_ALIGNMENT_CENTER, Rect2(), Variant(), false, String(), size_in_percent ? RichTextLabel::IMAGE_UNIT_PERCENT : RichTextLabel::IMAGE_UNIT_PIXEL);
+			p_rt->add_image(ResourceLoader::load(image_path, "Texture2D"), static_cast<float>(width), static_cast<float>(height), Color(1, 1, 1), INLINE_ALIGNMENT_CENTER, Rect2(), Variant(), false, String(), size_in_percent ? RichTextLabel::IMAGE_UNIT_PERCENT : RichTextLabel::IMAGE_UNIT_PIXEL);
 
 			pos = end;
 			tag_stack.push_front("img");
@@ -3481,7 +3481,7 @@ void EditorHelp::search_again(bool p_search_previous) {
 }
 
 int EditorHelp::get_scroll() const {
-	return class_desc->get_v_scroll_bar()->get_value();
+	return static_cast<int>(class_desc->get_v_scroll_bar()->get_value());
 }
 
 void EditorHelp::set_scroll(int p_scroll) {
@@ -4052,7 +4052,7 @@ void EditorHelpBit::_update_labels() {
 
 				if (!inherits.is_empty()) {
 					title->push_font(doc_source);
-					title->push_font_size(doc_source_size * 0.9);
+					title->push_font_size(static_cast<int>(doc_source_size * 0.9));
 
 					while (!inherits.is_empty()) {
 						title->push_color(symbol_color);
@@ -4075,7 +4075,7 @@ void EditorHelpBit::_update_labels() {
 
 				if (has_type || has_value) {
 					title->push_font(doc_source);
-					title->push_font_size(doc_source_size * 0.9);
+					title->push_font_size(static_cast<int>(doc_source_size * 0.9));
 
 					if (has_type) {
 						title->push_color(symbol_color);
@@ -4101,7 +4101,7 @@ void EditorHelpBit::_update_labels() {
 			} break;
 			case SYMBOL_HINT_SIGNATURE: {
 				title->push_font(doc_source);
-				title->push_font_size(doc_source_size * 0.9);
+				title->push_font_size(static_cast<int>(doc_source_size * 0.9));
 
 				title->push_color(symbol_color);
 				title->add_text("(");
@@ -4201,7 +4201,7 @@ void EditorHelpBit::_update_labels() {
 		has_prev_text = true;
 
 		Ref<Texture2D> error_icon = get_editor_theme_icon(SNAME("StatusError"));
-		content->add_image(error_icon, error_icon->get_width(), error_icon->get_height());
+		content->add_image(error_icon, static_cast<float>(error_icon->get_width()), static_cast<float>(error_icon->get_height()));
 		content->add_text(nbsp);
 		content->push_color(get_theme_color(SNAME("error_color"), EditorStringName(Editor)));
 		content->push_font(doc_bold_font);
@@ -4219,7 +4219,7 @@ void EditorHelpBit::_update_labels() {
 		has_prev_text = true;
 
 		Ref<Texture2D> warning_icon = get_editor_theme_icon(SNAME("NodeWarning"));
-		content->add_image(warning_icon, warning_icon->get_width(), warning_icon->get_height());
+		content->add_image(warning_icon, static_cast<float>(warning_icon->get_width()), static_cast<float>(warning_icon->get_height()));
 		content->add_text(nbsp);
 		content->push_color(get_theme_color(SNAME("warning_color"), EditorStringName(Editor)));
 		content->push_font(doc_bold_font);
@@ -4904,7 +4904,7 @@ void EditorHelpBit::set_content_height_limits(float p_min, float p_max) {
 }
 
 void EditorHelpBit::update_content_height() {
-	float content_height = content->get_content_height();
+	float content_height = static_cast<float>(content->get_content_height());
 	const Ref<StyleBox> style = content->get_theme_stylebox(CoreStringName(normal));
 	if (style.is_valid()) {
 		content_height += style->get_content_margin(SIDE_TOP) + style->get_content_margin(SIDE_BOTTOM);
@@ -5002,7 +5002,7 @@ void EditorHelpBitTooltip::_shortcut_pressed(Control *p_target) {
 	if (tx) {
 		popup_under_position(
 				tx->get_global_position() + tx->get_caret_draw_pos() +
-				Point2(0, tx->get_line_height()) + tx->get_window()->get_position_with_decorations());
+				Point2(0, static_cast<real_t>(tx->get_line_height())) + tx->get_window()->get_position_with_decorations());
 	}
 }
 
@@ -5116,7 +5116,7 @@ void EditorHelpBitTooltip::popup_under_position(const Point2 &p_point) {
 				r.position.x = vr.position.x + vr.size.x - r.size.x;
 			}
 		} else if (r.position.x < vr.position.x) {
-			r.position.x = vr.position.x;
+			r.position.x = static_cast<real_t>(vr.position.x);
 		}
 
 		if (r.size.y + r.position.y > vr.size.y + vr.position.y) {
@@ -5127,7 +5127,7 @@ void EditorHelpBitTooltip::popup_under_position(const Point2 &p_point) {
 				r.position.y = vr.position.y + vr.size.y - r.size.y;
 			}
 		} else if (r.position.y < vr.position.y) {
-			r.position.y = vr.position.y;
+			r.position.y = static_cast<real_t>(vr.position.y);
 		}
 	}
 

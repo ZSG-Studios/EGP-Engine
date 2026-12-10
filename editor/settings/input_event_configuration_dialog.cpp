@@ -399,7 +399,7 @@ void InputEventConfigurationDialog::_update_input_list() {
 			Ref<InputEventJoypadMotion> joym;
 			joym.instantiate();
 			joym->set_axis((JoyAxis)axis);
-			joym->set_axis_value(direction);
+			joym->set_axis_value(static_cast<float>(direction));
 			String desc = EventListenerLineEdit::get_event_text(joym, false);
 
 			if (!search_term.is_empty() && !desc.containsn(search_term)) {
@@ -582,7 +582,7 @@ void InputEventConfigurationDialog::_input_list_item_selected() {
 			Ref<InputEventJoypadMotion> jm;
 			jm.instantiate();
 			jm->set_axis(axis);
-			jm->set_axis_value(value);
+			jm->set_axis_value(static_cast<float>(value));
 
 			// Maintain selected device
 			jm->set_device(_get_current_device());
@@ -707,7 +707,7 @@ void InputEventConfigurationDialog::set_allowed_input_types(int p_type_masks) {
 InputEventConfigurationDialog::InputEventConfigurationDialog() {
 	allowed_input_types = INPUT_KEY | INPUT_MOUSE_BUTTON | INPUT_JOY_BUTTON | INPUT_JOY_MOTION;
 
-	set_min_size(Size2i(800, 0) * EDSCALE);
+	set_min_size(Size2i(800, 0) * static_cast<int32_t>(EDSCALE));
 
 	VBoxContainer *main_vbox = memnew(VBoxContainer);
 	add_child(main_vbox);
@@ -717,7 +717,7 @@ InputEventConfigurationDialog::InputEventConfigurationDialog() {
 	event_as_text->set_custom_minimum_size(Size2(500, 0) * EDSCALE);
 	event_as_text->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	event_as_text->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
-	event_as_text->add_theme_font_size_override(SceneStringName(font_size), 18 * EDSCALE);
+	event_as_text->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(18 * EDSCALE));
 	main_vbox->add_child(event_as_text);
 
 	event_listener = memnew(EventListenerLineEdit);

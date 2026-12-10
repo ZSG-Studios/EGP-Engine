@@ -74,10 +74,10 @@ void EditorFolding::save_resource_folding(const Ref<Resource> &p_resource, const
 }
 
 void EditorFolding::_set_unfolds(Object *p_object, const Vector<String> &p_unfolds) {
-	int uc = p_unfolds.size();
+	int64_t uc = p_unfolds.size();
 	const String *r = p_unfolds.ptr();
 	p_object->editor_clear_section_folding();
-	for (int i = 0; i < uc; i++) {
+	for (int64_t i = 0; i < uc; i++) {
 		p_object->editor_set_section_unfold(r[i], true, true);
 	}
 }

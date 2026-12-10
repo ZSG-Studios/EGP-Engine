@@ -244,9 +244,9 @@ void EditorSettingsDialog::popup_edit_settings() {
 	if (saved_size != Rect2()) {
 		popup(saved_size);
 	} else if (_is_in_project_manager()) {
-		popup_centered_clamped(Size2(800, 600) * EDSCALE, 0.8); // Make it smaller that the default Project Manager size.
+		popup_centered_clamped(Size2(800, 600) * EDSCALE, 0.8f); // Make it smaller that the default Project Manager size.
 	} else {
-		popup_centered_clamped(Size2(900, 700) * EDSCALE, 0.8);
+		popup_centered_clamped(Size2(900, 700) * EDSCALE, 0.8f);
 	}
 #endif
 

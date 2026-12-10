@@ -225,7 +225,7 @@ void FindInFilesSearch::_iterate() {
 
 			if (folders_stack.is_empty()) {
 				// All folders scanned.
-				initial_files_count = files_to_scan.size();
+				initial_files_count = static_cast<int>(files_to_scan.size());
 			}
 		}
 
@@ -597,7 +597,7 @@ void FindInFilesSearchPanel::_on_rename_apply(bool p_confirm) {
 			add_child(rename_confirm);
 			rename_confirm->connect(SceneStringName(confirmed), callable_mp(this, &FindInFilesSearchPanel::_on_rename_apply).bind(true));
 		}
-		rename_confirm->popup_centered(Vector2i(EDSCALE_RND(400), 0));
+		rename_confirm->popup_centered(Vector2i(static_cast<int>(EDSCALE_RND(400)), 0));
 		return;
 	}
 	emit_signal("replace_all_requested");
@@ -839,7 +839,7 @@ void FindInFilesResultsPanel::set_with_replace(bool p_with_replace) {
 		// Results show checkboxes on their left so they can be opted out.
 		results_display->set_columns(2);
 		results_display->set_column_expand(0, false);
-		results_display->set_column_custom_minimum_width(0, 48 * EDSCALE);
+		results_display->set_column_custom_minimum_width(0, static_cast<int>(48 * EDSCALE));
 	} else {
 		// Results are single-cell items.
 		results_display->set_column_expand(0, true);
@@ -880,8 +880,8 @@ void FindInFilesResultsPanel::start_search() {
 	search_text_label->set_text(finder->get_search_text());
 	search_text_label->set_tooltip_text(finder->get_search_text());
 
-	int label_min_width = search_text_label->get_minimum_size().x + search_text_label->get_character_bounds(0).size.x;
-	search_text_label->set_custom_minimum_size(Size2(label_min_width, 0));
+	int label_min_width = static_cast<int>(search_text_label->get_minimum_size().x + search_text_label->get_character_bounds(0).size.x);
+	search_text_label->set_custom_minimum_size(Size2(static_cast<real_t>(label_min_width), 0));
 
 	set_process(true);
 	progress_bar->set_visible(true);
@@ -1033,7 +1033,7 @@ void FindInFilesResultsPanel::_on_result_found(const String &p_fpath, int p_line
 		file_items_results_count[file_item]++;
 	}
 
-	Color file_item_color = results_display->get_theme_color(SceneStringName(font_color)) * Color(1, 1, 1, 0.67);
+	Color file_item_color = results_display->get_theme_color(SceneStringName(font_color)) * Color(1, 1, 1, 0.67f);
 	file_item->set_custom_color(0, file_item_color);
 	file_item->set_selectable(0, false);
 
@@ -1107,7 +1107,7 @@ void FindInFilesResultsPanel::_on_theme_changed() {
 	results_display->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("source"), EditorStringName(EditorFonts)));
 	results_display->add_theme_font_size_override(SceneStringName(font_size), get_theme_font_size(SNAME("source_size"), EditorStringName(EditorFonts)));
 
-	Color file_item_color = results_display->get_theme_color(SceneStringName(font_color)) * Color(1, 1, 1, 0.67);
+	Color file_item_color = results_display->get_theme_color(SceneStringName(font_color)) * Color(1, 1, 1, 0.67f);
 	Ref<Texture2D> remove_texture = get_editor_theme_icon(SNAME("Close"));
 	Ref<Texture2D> replace_texture = get_editor_theme_icon(SNAME("ReplaceText"));
 
@@ -1154,8 +1154,8 @@ void FindInFilesResultsPanel::_draw_result_text(Object *p_item_obj, const Rect2 
 	Ref<TextParagraph> item_text = item->_get_text_buf(with_replace ? 1 : 0);
 
 	RID ci = item->get_tree()->get_custom_drawing_canvas_item();
-	constexpr float fill_alpha = 0.17;
-	constexpr float outline_alpha = 0.17;
+	constexpr float fill_alpha = 0.17f;
+	constexpr float outline_alpha = 0.17f;
 
 	int search_start = r.begin_trimmed;
 	int search_end = search_start + finder->get_search_text().length();
@@ -1322,7 +1322,7 @@ void FindInFilesResultsPanel::_apply_replaces_in_file(const String &p_fpath, con
 	int repl_line_number = 0;
 
 	// Iterate backwards so changes don't affect the location of the next change in the same line.
-	for (int i = p_locations.size() - 1; i >= 0; i--) {
+	for (int64_t i = p_locations.size() - 1; i >= 0; i--) {
 		const Result &location = p_locations[i];
 		repl_line_number = location.line_number - 1;
 
@@ -1550,10 +1550,10 @@ void FindInFilesContainer::_on_theme_changed() {
 	const Ref<StyleBox> bottom_panel_style = EditorNode::get_singleton()->get_editor_theme()->get_stylebox(SNAME("BottomPanel"), EditorStringName(EditorStyles));
 	if (bottom_panel_style.is_valid()) {
 		begin_bulk_theme_override();
-		add_theme_constant_override("margin_top", -bottom_panel_style->get_margin(SIDE_TOP));
-		add_theme_constant_override("margin_left", -bottom_panel_style->get_margin(SIDE_LEFT));
-		add_theme_constant_override("margin_right", -bottom_panel_style->get_margin(SIDE_RIGHT));
-		add_theme_constant_override("margin_bottom", get_current_slot() == DOCK_SLOT_BOTTOM ? 0 : -bottom_panel_style->get_margin(SIDE_BOTTOM));
+		add_theme_constant_override("margin_top", static_cast<int>(-bottom_panel_style->get_margin(SIDE_TOP)));
+		add_theme_constant_override("margin_left", static_cast<int>(-bottom_panel_style->get_margin(SIDE_LEFT)));
+		add_theme_constant_override("margin_right", static_cast<int>(-bottom_panel_style->get_margin(SIDE_RIGHT)));
+		add_theme_constant_override("margin_bottom", static_cast<int>(get_current_slot() == DOCK_SLOT_BOTTOM ? 0 : -bottom_panel_style->get_margin(SIDE_BOTTOM)));
 		end_bulk_theme_override();
 	}
 	hsplit->add_theme_style_override("split_bar_background", get_theme_stylebox(SceneStringName(panel), "ItemListSecondary"));

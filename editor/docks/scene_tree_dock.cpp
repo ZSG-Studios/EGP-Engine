@@ -320,7 +320,7 @@ void SceneTreeDock::_scene_tree_draw() {
 	constexpr float shrink = 4;
 	rect.position.x += EDSCALE_RND(shrink);
 	rect.size.x -= EDSCALE_RND(shrink * 2);
-	theme_cache.item_highlight->set_border_color(Color(theme_cache.item_highlight->get_border_color(), MIN(highlight_timer, 1.0)));
+	theme_cache.item_highlight->set_border_color(Color(theme_cache.item_highlight->get_border_color(), MIN(highlight_timer, 1.0f)));
 	tree->draw_style_box(theme_cache.item_highlight, rect);
 }
 
@@ -1836,7 +1836,7 @@ void SceneTreeDock::_notification(int p_what) {
 			if (theme_cache.item_highlight.is_null()) {
 				theme_cache.item_highlight.instantiate();
 				theme_cache.item_highlight->set_draw_center(false);
-				theme_cache.item_highlight->set_border_width_all(EDSCALE_RND(2));
+				theme_cache.item_highlight->set_border_width_all(static_cast<int>(EDSCALE_RND(2)));
 				theme_cache.item_highlight->set_corner_radius_all(8);
 			}
 			theme_cache.item_highlight->set_border_color(get_theme_color(SNAME("accent_color"), EditorStringName(Editor)));
@@ -1887,7 +1887,7 @@ void SceneTreeDock::_notification(int p_what) {
 			if (!item) {
 				_cancel_highlight();
 			}
-			highlight_timer -= get_process_delta_time();
+			highlight_timer = static_cast<float>(highlight_timer - get_process_delta_time());
 			if (highlight_timer <= 0.0) {
 				_cancel_highlight();
 			} else if (highlight_timer < 1.0) {
@@ -3442,7 +3442,7 @@ void SceneTreeDock::_create() {
 				}
 
 				if (node_count > 0) {
-					parent_node_3d->set_global_position(position / node_count);
+					parent_node_3d->set_global_position(position / static_cast<real_t>(node_count));
 				}
 			}
 
@@ -4074,7 +4074,7 @@ void SceneTreeDock::_add_children_to_popup(Object *p_obj, int p_depth) {
 		if (menu->get_item_count() == 0) {
 			menu->add_submenu_node_item(TTRC("Sub-Resources"), menu_subresources);
 		}
-		menu_subresources->add_icon_item(icon, E.name.capitalize(), EDIT_SUBRESOURCE_BASE + subresources.size());
+		menu_subresources->add_icon_item(icon, E.name.capitalize(), EDIT_SUBRESOURCE_BASE + static_cast<int>(subresources.size()));
 		menu_subresources->set_item_indent(-1, p_depth);
 		subresources.push_back(obj->get_instance_id());
 

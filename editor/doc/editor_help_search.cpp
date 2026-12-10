@@ -377,7 +377,7 @@ EditorHelpSearch::EditorHelpSearch() {
 	results_tree->set_column_clip_content(0, true);
 	results_tree->set_column_title(1, TTR("Member Type"));
 	results_tree->set_column_expand(1, false);
-	results_tree->set_column_custom_minimum_width(1, 150 * EDSCALE);
+	results_tree->set_column_custom_minimum_width(1, static_cast<int>(150 * EDSCALE));
 	results_tree->set_column_clip_content(1, true);
 	results_tree->set_custom_minimum_size(Size2(0, 100) * EDSCALE);
 	results_tree->set_hide_root(true);

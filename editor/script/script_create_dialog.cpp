@@ -801,9 +801,9 @@ ScriptLanguage::ScriptTemplate ScriptCreateDialog::_parse_template(const ScriptL
 				} else if (line.begins_with("space-indent:")) {
 					String indent_value = line.substr(13).strip_edges();
 					if (indent_value.is_valid_int()) {
-						int indent_size = indent_value.to_int();
-						if (indent_size >= 0) {
-							space_indent_size = indent_size;
+						const int64_t indent_size = indent_value.to_int();
+						if (indent_size >= 0 && indent_size <= INT32_MAX) {
+							space_indent_size = static_cast<int>(indent_size);
 						} else {
 							WARN_PRINT(vformat("Template meta-space-indent need to be a non-negative integer value. Found %s.", indent_value));
 						}

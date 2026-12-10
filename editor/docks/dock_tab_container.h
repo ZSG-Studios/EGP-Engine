@@ -42,7 +42,7 @@ class StyleBoxFlat;
 class EditorDockDragHint : public Control {
 	GDCLASS(EditorDockDragHint, Control);
 
-	static constexpr float SIDE_DROP_MARGIN = 0.2;
+	static constexpr float SIDE_DROP_MARGIN = 0.2f;
 
 	DockTabContainer *dock_container = nullptr;
 	Control *drop_tabbar_parent = nullptr;

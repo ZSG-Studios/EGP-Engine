@@ -129,17 +129,17 @@ bool FileSystemList::edit_selected() {
 	Rect2 popup_rect;
 	Vector2 ofs;
 
-	Vector2 icon_size = get_fixed_icon_size() * get_icon_scale();
+	Vector2 icon_size = get_fixed_icon_size() * static_cast<int32_t>(get_icon_scale());
 
 	// Handles the different icon modes (TOP/LEFT).
 	switch (get_icon_mode()) {
 		case ItemList::ICON_MODE_LEFT:
 			rect = get_item_rect(s, true);
 			if (get_v_scroll_bar()->is_visible()) {
-				rect.position.y -= get_v_scroll_bar()->get_value();
+				rect.position.y = static_cast<real_t>(rect.position.y - get_v_scroll_bar()->get_value());
 			}
 			if (get_h_scroll_bar()->is_visible()) {
-				rect.position.x -= get_h_scroll_bar()->get_value();
+				rect.position.x = static_cast<real_t>(rect.position.x - get_h_scroll_bar()->get_value());
 			}
 			ofs = Vector2(0, Math::floor((MAX(line_editor->get_minimum_size().height, rect.size.height) - rect.size.height) / 2));
 			popup_rect.position = rect.position - ofs;
@@ -152,10 +152,10 @@ bool FileSystemList::edit_selected() {
 		case ItemList::ICON_MODE_TOP:
 			rect = get_item_rect(s, false);
 			if (get_v_scroll_bar()->is_visible()) {
-				rect.position.y -= get_v_scroll_bar()->get_value();
+				rect.position.y = static_cast<real_t>(rect.position.y - get_v_scroll_bar()->get_value());
 			}
 			if (get_h_scroll_bar()->is_visible()) {
-				rect.position.x -= get_h_scroll_bar()->get_value();
+				rect.position.x = static_cast<real_t>(rect.position.x - get_h_scroll_bar()->get_value());
 			}
 			popup_rect.position = rect.position;
 			popup_rect.size = rect.size;
@@ -257,14 +257,14 @@ void FileSystemDock::_create_tree(TreeItem *p_parent, EditorFileSystemDirectory 
 
 	if (has_custom_color) {
 		subdirectory_item->set_icon_modulate(0, editor_is_dark_icon_and_font ? custom_color : custom_color * ITEM_COLOR_SCALE);
-		subdirectory_item->set_custom_bg_color(0, Color(custom_color, editor_is_dark_icon_and_font ? ITEM_ALPHA_MIN : ITEM_ALPHA_MAX));
+		subdirectory_item->set_custom_bg_color(0, Color(custom_color, static_cast<float>(editor_is_dark_icon_and_font ? ITEM_ALPHA_MIN : ITEM_ALPHA_MAX)));
 	} else {
 		TreeItem *parent = subdirectory_item->get_parent();
 		if (parent) {
 			Color parent_bg_color = parent->get_custom_bg_color(0);
 			if (parent_bg_color != Color()) {
 				bool parent_has_custom_color = assigned_folder_colors.has(parent->get_metadata(0));
-				subdirectory_item->set_custom_bg_color(0, parent_has_custom_color ? parent_bg_color.darkened(ITEM_BG_DARK_SCALE) : parent_bg_color);
+				subdirectory_item->set_custom_bg_color(0, parent_has_custom_color ? parent_bg_color.darkened(static_cast<float>(ITEM_BG_DARK_SCALE)) : parent_bg_color);
 				subdirectory_item->set_icon_modulate(0, parent->get_icon_modulate(0));
 			} else {
 				subdirectory_item->set_icon_modulate(0, get_theme_color(SNAME("folder_icon_color"), SNAME("FileDialog")));
@@ -338,7 +338,7 @@ void FileSystemDock::_create_tree(TreeItem *p_parent, EditorFileSystemDirectory 
 			file_item->set_icon_max_width(0, icon_size);
 			Color parent_bg_color = subdirectory_item->get_custom_bg_color(0);
 			if (has_custom_color) {
-				file_item->set_custom_bg_color(0, parent_bg_color.darkened(ITEM_BG_DARK_SCALE));
+				file_item->set_custom_bg_color(0, parent_bg_color.darkened(static_cast<float>(ITEM_BG_DARK_SCALE)));
 			} else if (parent_bg_color != Color()) {
 				file_item->set_custom_bg_color(0, parent_bg_color);
 			}
@@ -412,7 +412,7 @@ void FileSystemDock::_update_tree(const Vector<String> &p_uncollapsed_paths, boo
 
 	Ref<DirAccess> da = DirAccess::create(DirAccess::ACCESS_RESOURCES);
 	bool fav_changed = false;
-	for (int i = favorite_paths.size() - 1; i >= 0; i--) {
+	for (int64_t i = favorite_paths.size() - 1; i >= 0; i--) {
 		if (da->dir_exists(favorite_paths[i]) || da->file_exists(favorite_paths[i])) {
 			continue;
 		}
@@ -1040,7 +1040,7 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 
 	String directory = current_path;
 
-	int thumbnail_size = thumbnail_size_setting * EDSCALE;
+	int thumbnail_size = static_cast<int>(thumbnail_size_setting * EDSCALE);
 	Ref<Texture2D> folder_thumbnail;
 	Ref<Texture2D> file_thumbnail;
 	Ref<Texture2D> file_thumbnail_broken;
@@ -1053,10 +1053,10 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 		files->set_icon_mode(ItemList::ICON_MODE_TOP);
 		files->set_fixed_column_width(thumbnail_size * 3 / 2);
 		files->set_max_text_lines(2);
-		files->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+		files->set_fixed_icon_size(Size2i(thumbnail_size, thumbnail_size));
 
 		const int icon_size = get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
-		files->set_fixed_tag_icon_size(Size2(icon_size, icon_size));
+		files->set_fixed_tag_icon_size(Size2i(icon_size, icon_size));
 
 		if (thumbnail_size < 64) {
 			folder_thumbnail = get_editor_theme_icon(SNAME("FolderMediumThumb"));
@@ -1074,7 +1074,7 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 		files->set_max_text_lines(1);
 		files->set_fixed_column_width(0);
 		const int icon_size = get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
-		files->set_fixed_icon_size(Size2(icon_size, icon_size));
+		files->set_fixed_icon_size(Size2i(icon_size, icon_size));
 	}
 
 	thumbnail_size_slider->set_visible(use_thumbnails);
@@ -2071,7 +2071,7 @@ void FileSystemDock::_move_operation_confirm(const String &p_to_path, bool p_cop
 			overwrite_dialog_footer->set_text(
 					p_copy ? TTRC("Do you wish to overwrite them or rename the copied files?")
 						   : TTRC("Do you wish to overwrite them or rename the moved files?"));
-			overwrite_dialog->popup_centered_ratio(0.6);
+			overwrite_dialog->popup_centered_ratio(0.6f);
 			return;
 		}
 	}
@@ -2617,7 +2617,7 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 			// Move or copy the files to a given location.
 			to_move.clear();
 			Vector<String> collapsed_paths = _remove_self_included_paths(p_selected);
-			for (int i = collapsed_paths.size() - 1; i >= 0; i--) {
+			for (int64_t i = collapsed_paths.size() - 1; i >= 0; i--) {
 				const String &fpath = collapsed_paths[i];
 				if (fpath != "res://") {
 					to_move.push_back(FileOrFolder(fpath, !fpath.ends_with("/")));
@@ -2625,7 +2625,7 @@ void FileSystemDock::_file_option(int p_option, const Vector<String> &p_selected
 			}
 			if (to_move.size() > 0) {
 				move_dialog->config(p_selected);
-				move_dialog->popup_centered(Vector2i(260 * EDSCALE, DisplayServer::get_singleton()->screen_get_size().y * 0.6));
+				move_dialog->popup_centered(Vector2i(static_cast<int>(260 * EDSCALE), static_cast<int>(DisplayServer::get_singleton()->screen_get_size().y * 0.6)));
 			}
 		} break;
 
@@ -3061,7 +3061,7 @@ void FileSystemDock::add_resource_tooltip_plugin(const Ref<EditorResourceTooltip
 }
 
 void FileSystemDock::remove_resource_tooltip_plugin(const Ref<EditorResourceTooltipPlugin> &p_plugin) {
-	int index = tooltip_plugins.find(p_plugin);
+	int64_t index = tooltip_plugins.find(p_plugin);
 	ERR_FAIL_COND_MSG(index == -1, "Can't remove plugin that wasn't registered.");
 	tooltip_plugins.remove_at(index);
 }
@@ -3241,7 +3241,7 @@ void FileSystemDock::drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 		}
 		int drop_section = (p_point == Vector2(Math::INF, Math::INF)) ? tree->get_drop_section_at_position(tree->get_item_rect(ti).position) : tree->get_drop_section_at_position(p_point);
 
-		int drop_position;
+		int64_t drop_position;
 		Vector<String> drag_files = drag_data["files"];
 		if (ti == favorites_item) {
 			// Drop on the favorite folder.
@@ -3258,10 +3258,10 @@ void FileSystemDock::drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 		}
 
 		// Remove dragged favorites.
-		Vector<int> to_remove;
+		Vector<int64_t> to_remove;
 		int offset = 0;
 		for (int i = 0; i < drag_files.size(); i++) {
-			int to_remove_pos = dirs.find(drag_files[i]);
+			int64_t to_remove_pos = dirs.find(drag_files[i]);
 			to_remove.push_back(to_remove_pos);
 			if (to_remove_pos < drop_position) {
 				offset++;
@@ -3331,9 +3331,9 @@ void FileSystemDock::drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 					_move_operation_confirm(to_dir, confirm_to_copy);
 				} else {
 					if (confirm_to_copy) {
-						move_confirm_text = vformat(TTRN("Copy %d selected item to \"%s\"?", "Copy %d selected items to \"%s\"?", to_move.size()), to_move.size(), target_dir);
+						move_confirm_text = vformat(TTRN("Copy %d selected item to \"%s\"?", "Copy %d selected items to \"%s\"?", static_cast<int>(to_move.size())), to_move.size(), target_dir);
 					} else {
-						move_confirm_text = vformat(TTRN("Move %d selected item to \"%s\"?", "Move %d selected items to \"%s\"?", to_move.size()), to_move.size(), target_dir);
+						move_confirm_text = vformat(TTRN("Move %d selected item to \"%s\"?", "Move %d selected items to \"%s\"?", static_cast<int>(to_move.size())), to_move.size(), target_dir);
 					}
 					move_confirm_dialog_label->set_text(move_confirm_text);
 					move_confirm_dialog->popup_centered();
@@ -3841,7 +3841,7 @@ void FileSystemDock::_tree_empty_selected() {
 }
 
 void FileSystemDock::_thumbnail_size_changed(float p_value) {
-	thumbnail_size_setting = p_value;
+	thumbnail_size_setting = static_cast<int>(p_value);
 	if (file_list_vb->is_visible()) {
 		_update_file_list(true);
 	}
@@ -4568,15 +4568,15 @@ FileSystemDock::FileSystemDock() {
 	// Allow both Cmd + L and Cmd + Shift + G to match Safari's and Finder's shortcuts respectively.
 
 	// Properly translating color names would require a separate HashMap, so for simplicity they are provided as comments.
-	folder_colors["red"] = Color(1.0, 0.271, 0.271); // TTR("Red")
-	folder_colors["orange"] = Color(1.0, 0.561, 0.271); // TTR("Orange")
-	folder_colors["yellow"] = Color(1.0, 0.890, 0.271); // TTR("Yellow")
-	folder_colors["green"] = Color(0.502, 1.0, 0.271); // TTR("Green")
-	folder_colors["teal"] = Color(0.271, 1.0, 0.635); // TTR("Teal")
-	folder_colors["blue"] = Color(0.271, 0.843, 1.0); // TTR("Blue")
-	folder_colors["purple"] = Color(0.502, 0.271, 1.0); // TTR("Purple")
-	folder_colors["pink"] = Color(1.0, 0.271, 0.588); // TTR("Pink")
-	folder_colors["gray"] = Color(0.616, 0.616, 0.616); // TTR("Gray")
+	folder_colors["red"] = Color(1.0f, 0.271f, 0.271f); // TTR("Red")
+	folder_colors["orange"] = Color(1.0f, 0.561f, 0.271f); // TTR("Orange")
+	folder_colors["yellow"] = Color(1.0f, 0.890f, 0.271f); // TTR("Yellow")
+	folder_colors["green"] = Color(0.502f, 1.0f, 0.271f); // TTR("Green")
+	folder_colors["teal"] = Color(0.271f, 1.0f, 0.635f); // TTR("Teal")
+	folder_colors["blue"] = Color(0.271f, 0.843f, 1.0f); // TTR("Blue")
+	folder_colors["purple"] = Color(0.502f, 0.271f, 1.0f); // TTR("Purple")
+	folder_colors["pink"] = Color(1.0f, 0.271f, 0.588f); // TTR("Pink")
+	folder_colors["gray"] = Color(0.616f, 0.616f, 0.616f); // TTR("Gray")
 
 	assigned_folder_colors = ProjectSettings::get_singleton()->get_setting("file_customization/folder_colors");
 
@@ -4647,7 +4647,7 @@ FileSystemDock::FileSystemDock() {
 	split_box = memnew(SplitContainer);
 	split_box->set_v_size_flags(SIZE_EXPAND_FILL);
 	split_box->connect("dragged", callable_mp(this, &FileSystemDock::_split_dragged));
-	split_box_offset_h = 240 * EDSCALE;
+	split_box_offset_h = static_cast<int>(240 * EDSCALE);
 	main_vb->add_child(split_box);
 
 	tree_mc = memnew(MarginContainer);

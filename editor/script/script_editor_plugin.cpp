@@ -86,7 +86,7 @@
 #include "servers/display/display_server.h"
 
 void ScriptEditorQuickOpen::popup_dialog(const Vector<String> &p_functions, bool p_dontclear) {
-	popup_centered_ratio(0.6);
+	popup_centered_ratio(0.6f);
 	if (p_dontclear) {
 		search_box->select_all();
 	} else {
@@ -124,7 +124,7 @@ void ScriptEditorQuickOpen::_confirmed() {
 	if (!ti) {
 		return;
 	}
-	int line = ti->get_text(0).get_slicec(':', 1).to_int();
+	int line = static_cast<int>(ti->get_text(0).get_slicec(':', 1).to_int());
 
 	emit_signal(SNAME("goto_line"), line - 1);
 	hide();
@@ -543,7 +543,7 @@ void DocumentList::_update_item_list() {
 	const int current_index = tab_container->get_current_tab();
 
 	Color tool_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-	tool_color.set_s(tool_color.get_s() * 1.5);
+	tool_color.set_s(tool_color.get_s() * 1.5f);
 	Color used_item_bg_color = Color(0.5, 0.5, 0.5, 0.125);
 	const Ref<Texture2D> &error_icon = get_editor_theme_icon(SNAME("Error"));
 
@@ -576,7 +576,7 @@ void DocumentList::_update_item_list() {
 	}
 
 	Color hot_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-	hot_color.set_s(hot_color.get_s() * 0.9);
+	hot_color.set_s(hot_color.get_s() * 0.9f);
 	Color cold_color = get_theme_color(SceneStringName(font_color), EditorStringName(Editor));
 
 	int edit_pass = document_editor_container->edit_pass;
@@ -598,7 +598,7 @@ void DocumentList::_update_item_list() {
 			continue;
 		}
 		int non_zero_hist_size = (temperature_history_size == 0) ? 1 : temperature_history_size;
-		float v = Math::ease(h / float(non_zero_hist_size), 0.4);
+		float v = static_cast<float>(Math::ease(h / float(non_zero_hist_size), 0.4));
 
 		item_list->set_item_custom_fg_color(i, hot_color.lerp(cold_color, v));
 	}
@@ -613,7 +613,7 @@ void DocumentList::goto_next_document(bool p_previous) {
 		return;
 	}
 	int next_tab = item_list->get_current() + (p_previous ? -1 : 1);
-	next_tab = Math::wrapi(next_tab, 0, item_list->get_item_count());
+	next_tab = static_cast<int>(Math::wrapi(next_tab, 0, item_list->get_item_count()));
 	document_editor_container->_go_to_tab(item_list->get_item_metadata(next_tab), true);
 }
 
@@ -722,7 +722,7 @@ void DocumentOutline::update_outline() {
 				// Organize functions inside subclasses.
 				Vector<String> subclasses = name.split(".");
 				if (!subclasses.is_empty()) {
-					int last = subclasses.size() - 1;
+					int64_t last = subclasses.size() - 1;
 					name = subclasses[last];
 					subclasses.remove_at(last); // Remove the function itself.
 
@@ -741,7 +741,7 @@ void DocumentOutline::update_outline() {
 
 				TreeItem *ti = tree->create_item(parent);
 				ti->set_text(0, name);
-				int line = function_name.get_slicec(':', 1).to_int() - 1;
+				int line = static_cast<int>(function_name.get_slicec(':', 1).to_int() - 1);
 				ti->set_metadata(0, line);
 				ti->set_meta("function", function_name);
 				if (selected == function_name) {
@@ -766,7 +766,7 @@ void DocumentOutline::update_outline() {
 				// Organize functions inside subclasses.
 				Vector<String> subclasses = name.split(".");
 				if (!subclasses.is_empty()) {
-					int last = subclasses.size() - 1;
+					int64_t last = subclasses.size() - 1;
 					name = subclasses[last];
 					subclasses.remove_at(last); // Remove the function itself.
 
@@ -785,7 +785,7 @@ void DocumentOutline::update_outline() {
 
 				TreeItem *ti = tree->create_item(parent);
 				ti->set_text(0, name);
-				int line = function_name.get_slicec(':', 1).to_int() - 1;
+				int line = static_cast<int>(function_name.get_slicec(':', 1).to_int() - 1);
 				ti->set_metadata(0, line);
 				ti->set_meta("function", function_name);
 				if (selected == function_name) {
@@ -1018,7 +1018,7 @@ void DocumentEditorContainer::_save_new_history(const Dictionary &p_state, Contr
 	history.push_back(sh);
 	_compress_history_patterns(true);
 
-	for (int i = history.size() - 1; i >= 0; i--) {
+	for (int i = static_cast<int>(history.size()) - 1; i >= 0; i--) {
 		if (history[i].control == tab_container->get_current_tab_control()) {
 			history_pos = i;
 			break;
@@ -1049,7 +1049,7 @@ void DocumentEditorContainer::_compress_history_patterns(bool p_once) {
 
 	while (!stop && changed && history.size() > 1 && iterations++ < 100) {
 		changed = false;
-		for (int end_idx = history.size() - 1; end_idx >= 1; end_idx--) {
+		for (int end_idx = static_cast<int>(history.size()) - 1; end_idx >= 1; end_idx--) {
 			bool found_duplicate = false;
 			int max_possible_len = (end_idx + 1) / 2;
 
@@ -1102,7 +1102,7 @@ void DocumentEditorContainer::_compress_history_patterns(bool p_once) {
 		history_pos = -1;
 	} else {
 		if (history_pos >= history.size()) {
-			history_pos = history.size() - 1;
+			history_pos = static_cast<int>(history.size()) - 1;
 		}
 		if (history_pos < -1) {
 			history_pos = -1;
@@ -3896,7 +3896,7 @@ void DocumentEditorContainer::_calculate_script_name_button_size() {
 	TextServer::Direction direction = TextServer::Direction(script_name_button->get_text_direction());
 	Vector2 text_size = font->get_string_size(text, alignment, -1, font_size, jst_flags, direction, TextServer::ORIENTATION_HORIZONTAL);
 
-	script_name_width = text_size.x + script_name_button->get_theme_stylebox(CoreStringName(normal))->get_content_margin(SIDE_LEFT) + script_name_button->get_theme_stylebox(CoreStringName(normal))->get_content_margin(SIDE_RIGHT);
+	script_name_width = static_cast<int>(text_size.x + script_name_button->get_theme_stylebox(CoreStringName(normal))->get_content_margin(SIDE_LEFT) + script_name_button->get_theme_stylebox(CoreStringName(normal))->get_content_margin(SIDE_RIGHT));
 	_calculate_script_name_button_ratio();
 }
 
@@ -4009,7 +4009,7 @@ DocumentEditorContainer::DocumentEditorContainer(bool p_is_main_editor, const St
 	document_list = memnew(DocumentList(this));
 
 	list_split->add_child(document_list);
-	script_split->set_split_offset(200 * EDSCALE);
+	script_split->set_split_offset(static_cast<int>(200 * EDSCALE));
 
 	document_outline = memnew(DocumentOutline(this));
 	document_outline->set_custom_minimum_size(Size2(0, 90));
@@ -4349,7 +4349,7 @@ void ScriptEditor::update_layout(EditorDock::DockLayout p_layout, int) {
 		remove_theme_constant_override("margin_right");
 		remove_theme_constant_override("margin_bottom");
 	} else {
-		int margin = EDSCALE_RND(EditorNode::get_singleton()->get_editor_theme()->get_constant("base_margin", EditorStringName(Editor)));
+		int margin = static_cast<int>(EDSCALE_RND(EditorNode::get_singleton()->get_editor_theme()->get_constant("base_margin", EditorStringName(Editor))));
 		add_theme_constant_override("margin_left", margin);
 		add_theme_constant_override("margin_right", margin);
 		add_theme_constant_override("margin_bottom", margin);
@@ -4415,7 +4415,7 @@ void ScriptEditor::_on_find_in_files_result_selected(const String &fpath, int li
 					if (ste) {
 						callable_mp(this, &ScriptEditor::focus_editor).call_deferred();
 						if (line_number == 0) {
-							const int source_len = strlen(source_header);
+							const int source_len = static_cast<int>(strlen(source_header));
 							ste->goto_line_selection(line_number, begin - source_len, end - source_len);
 						} else {
 							ste->goto_line_selection(line_number, begin, end);

@@ -363,7 +363,7 @@ bool ScriptTextEditor::_warning_clicked(const Variant &p_line) {
 		return true;
 	} else if (p_line.get_type() == Variant::DICTIONARY) {
 		Dictionary meta = p_line.operator Dictionary();
-		const int line = meta["line"].operator int64_t();
+		const int line = meta["line"].operator int();
 		const String code = meta["code"].operator String();
 		const String quote_style = EDITOR_GET("text_editor/completion/use_single_quotes") ? "'" : "\"";
 
@@ -392,12 +392,12 @@ bool ScriptTextEditor::_warning_clicked(const Variant &p_line) {
 
 void ScriptTextEditor::_error_clicked(const Variant &p_line) {
 	if (p_line.get_type() == Variant::INT) {
-		goto_line_centered(p_line.operator int64_t());
+		goto_line_centered(p_line.operator int());
 	} else if (p_line.get_type() == Variant::DICTIONARY) {
 		Dictionary meta = p_line.operator Dictionary();
 		const String path = meta["path"].operator String();
-		const int line = meta["line"].operator int64_t();
-		const int column = meta["column"].operator int64_t();
+		const int line = meta["line"].operator int();
+		const int column = meta["column"].operator int();
 		if (path.is_empty()) {
 			goto_line_centered(line, column);
 		} else {
@@ -572,16 +572,16 @@ static Array _parse_color(const String &p_text) {
 			if (valid_floats && params.size() == 4) {
 				has_added_color = true;
 				if (fn_name == ".from_ok_hsl") {
-					color_info["color"] = Color::from_ok_hsl(params[0], params[1], params[2], params[3]);
+					color_info["color"] = Color::from_ok_hsl(static_cast<float>(params[0]), static_cast<float>(params[1]), static_cast<float>(params[2]), static_cast<float>(params[3]));
 					color_info["color_mode"] = MODE_OKHSL;
 				} else if (fn_name == ".from_hsv") {
-					color_info["color"] = Color::from_hsv(params[0], params[1], params[2], params[3]);
+					color_info["color"] = Color::from_hsv(static_cast<float>(params[0]), static_cast<float>(params[1]), static_cast<float>(params[2]), static_cast<float>(params[3]));
 					color_info["color_mode"] = MODE_HSV;
 				} else if (fn_name == ".from_rgba8") {
 					color_info["color"] = Color::from_rgba8(int(params[0]), int(params[1]), int(params[2]), int(params[3]));
 					color_info["color_mode"] = MODE_RGB8;
 				} else if (fn_name.is_empty()) {
-					color_info["color"] = Color(params[0], params[1], params[2], params[3]);
+					color_info["color"] = Color(static_cast<float>(params[0]), static_cast<float>(params[1]), static_cast<float>(params[2]), static_cast<float>(params[3]));
 					color_info["color_mode"] = MODE_RGB;
 				} else {
 					has_added_color = false;
@@ -694,14 +694,14 @@ void ScriptTextEditor::_inline_object_handle_click(const Dictionary &p_info, con
 	float view_h = get_viewport_rect().size.y;
 	float pop_h = inline_color_popup->get_contents_minimum_size().y;
 	Point2i pos;
-	pos.y = p_rect.get_end().y;
-	pos.x = p_rect.position.x;
+	pos.y = static_cast<int32_t>(p_rect.get_end().y);
+	pos.x = static_cast<int32_t>(p_rect.position.x);
 	if (pos.y + pop_h > view_h) {
-		pos.y = p_rect.position.y - pop_h;
+		pos.y = static_cast<int32_t>(p_rect.position.y - pop_h);
 	}
 	// Move popup to the right if it's too high.
 	if (pos.y < 0) {
-		pos.x = p_rect.get_end().x;
+		pos.x = static_cast<int32_t>(p_rect.get_end().x);
 	}
 
 	inline_color_popup->set_position(pos);
@@ -1573,7 +1573,7 @@ void ScriptTextEditor::_update_connected_methods() {
 						Dictionary line_meta;
 						line_meta["type"] = "connection";
 						line_meta["method"] = method;
-						line = functions[j].get_slicec(':', 1).to_int() - 1;
+						line = static_cast<int>(functions[j].get_slicec(':', 1).to_int() - 1);
 						text_edit->set_line_gutter_metadata(line, connection_gutter, line_meta);
 						text_edit->set_line_gutter_icon(line, connection_gutter, get_parent_control()->get_editor_theme_icon(SNAME("Slot")));
 						text_edit->set_line_gutter_clickable(line, connection_gutter, true);
@@ -1674,7 +1674,7 @@ void ScriptTextEditor::_update_connected_methods() {
 		}
 
 		if (!found_base_class.is_empty()) {
-			int line = functions[i].get_slicec(':', 1).to_int() - 1;
+			int line = static_cast<int>(functions[i].get_slicec(':', 1).to_int() - 1);
 
 			Dictionary line_meta = text_edit->get_line_gutter_metadata(line, connection_gutter);
 			if (line_meta.is_empty()) {
@@ -2046,7 +2046,7 @@ void ScriptTextEditor::_set_drop_info_text(const Dictionary &p_info) const {
 	if (!text.is_empty()) {
 		drag_info_label->show();
 		drag_info_label->set_text(text);
-		drag_info_label->set_anchors_and_offsets_preset(Control::PRESET_BOTTOM_RIGHT, Control::PRESET_MODE_MINSIZE, 20 * EDSCALE);
+		drag_info_label->set_anchors_and_offsets_preset(Control::PRESET_BOTTOM_RIGHT, Control::PRESET_MODE_MINSIZE, static_cast<int>(20 * EDSCALE));
 	}
 }
 
@@ -2500,7 +2500,7 @@ void ScriptTextEditor::_text_edit_gui_input(const Ref<InputEvent> &p_ev) {
 	} else if (mm.is_valid() && p_ev->get_device() != InputEvent::DEVICE_ID_EMULATION) {
 		Vector2i mpos = mm->get_position();
 		if (tx->is_layout_rtl()) {
-			mpos.x = tx->get_size().x - mpos.x;
+			mpos.x = static_cast<int32_t>(tx->get_size().x - mpos.x);
 		}
 
 		Point2i last_hover_tooltip_pos = hover_tooltip_pos;
@@ -2761,8 +2761,8 @@ ScriptTextEditor::ScriptTextEditor() {
 
 	Ref<StyleBoxFlat> drag_info_sb;
 	drag_info_sb.instantiate();
-	drag_info_sb->set_border_width_all(2 * EDSCALE);
-	drag_info_sb->set_corner_radius_all(5 * EDSCALE);
+	drag_info_sb->set_border_width_all(static_cast<int>(2 * EDSCALE));
+	drag_info_sb->set_corner_radius_all(static_cast<int>(5 * EDSCALE));
 	drag_info_sb->set_corner_detail(5);
 	drag_info_sb->set_expand_margin_all(5);
 	drag_info_label->add_theme_style_override(CoreStringName(normal), drag_info_sb);

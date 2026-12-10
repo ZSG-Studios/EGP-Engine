@@ -114,7 +114,7 @@ void EditorCommandPalette::_update_command_search(const String &search_text) {
 		sorter.sort(entries.ptrw(), entries.size());
 	}
 
-	const int entry_limit = MIN(entries.size(), 300);
+	const int entry_limit = static_cast<int>(MIN(entries.size(), 300));
 	for (int i = 0; i < entry_limit; i++) {
 		String section_name = entries[i].key_name.get_slicec('/', 0);
 		TreeItem *section;
@@ -252,7 +252,7 @@ void EditorCommandPalette::_add_command(String p_command_name, String p_key_name
 
 void EditorCommandPalette::execute_command(const String &p_command_key) {
 	ERR_FAIL_COND_MSG(!commands.has(p_command_key), p_command_key + " not found.");
-	commands[p_command_key].last_used = OS::get_singleton()->get_unix_time();
+	commands[p_command_key].last_used = static_cast<int>(OS::get_singleton()->get_unix_time());
 	_save_history();
 
 	Variant ret;

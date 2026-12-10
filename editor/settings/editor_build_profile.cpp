@@ -1348,7 +1348,7 @@ EditorBuildProfileManager::EditorBuildProfileManager() {
 	add_child(confirm_dialog);
 	confirm_dialog->set_title(TTRC("Please Confirm:"));
 	confirm_dialog->set_autowrap(true);
-	confirm_dialog->set_min_size(Size2i(420 * EDSCALE, 0));
+	confirm_dialog->set_min_size(Size2i(static_cast<int>(420 * EDSCALE), 0));
 	confirm_dialog->connect(SceneStringName(confirmed), callable_mp(this, &EditorBuildProfileManager::_action_confirm));
 
 	import_profile = memnew(EditorFileDialog);

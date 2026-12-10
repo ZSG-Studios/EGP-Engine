@@ -136,9 +136,9 @@ ProjectSettingsGDExtension::ProjectSettingsGDExtension() {
 	extension_list->set_column_clip_content(COLUMN_MIN_VERSION, true);
 	extension_list->set_column_clip_content(COLUMN_MAX_VERSION, true);
 	extension_list->set_column_clip_content(COLUMN_RELOAD, true);
-	extension_list->set_column_custom_minimum_width(COLUMN_PATH, 300 * EDSCALE);
-	extension_list->set_column_custom_minimum_width(COLUMN_MIN_VERSION, 100 * EDSCALE);
-	extension_list->set_column_custom_minimum_width(COLUMN_MAX_VERSION, 100 * EDSCALE);
-	extension_list->set_column_custom_minimum_width(COLUMN_RELOAD, 40 * EDSCALE);
+	extension_list->set_column_custom_minimum_width(COLUMN_PATH, static_cast<int>(300 * EDSCALE));
+	extension_list->set_column_custom_minimum_width(COLUMN_MIN_VERSION, static_cast<int>(100 * EDSCALE));
+	extension_list->set_column_custom_minimum_width(COLUMN_MAX_VERSION, static_cast<int>(100 * EDSCALE));
+	extension_list->set_column_custom_minimum_width(COLUMN_RELOAD, static_cast<int>(40 * EDSCALE));
 	add_child(extension_list);
 }

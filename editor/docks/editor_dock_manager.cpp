@@ -314,7 +314,7 @@ void EditorDockManager::_open_dock_in_window(EditorDock *p_dock, bool p_show_win
 		_update_layout();
 		if (p_reset_size) {
 			// Use a default size of one third the current window size.
-			Size2i popup_size = EditorNode::get_singleton()->get_window()->get_size() / 3.0;
+			Size2i popup_size = EditorNode::get_singleton()->get_window()->get_size() / 3;
 			p_dock->get_window()->set_size(popup_size);
 			p_dock->get_window()->move_to_center();
 		}
@@ -516,7 +516,7 @@ void EditorDockManager::save_docks_to_config(Ref<ConfigFile> p_layout, const Str
 		for (int i = 0; i < vsplits.size(); i++) {
 			int value = 0;
 			if (vsplits[i]->is_visible() && index < split_offsets.size()) {
-				value = split_offsets[index] / EDSCALE;
+				value = static_cast<int>(split_offsets[index] / EDSCALE);
 				index++;
 			}
 			p_layout->set_value(p_section, "dock_hsplit_" + itos(i + 1), value);
@@ -558,7 +558,7 @@ void EditorDockManager::load_docks_from_config(Ref<ConfigFile> p_layout, const S
 		}
 
 		Vector<String> names = String(p_layout->get_value(p_section, key)).split(",");
-		for (int j = names.size() - 1; j >= 0; j--) {
+		for (int64_t j = names.size() - 1; j >= 0; j--) {
 			const String &name = names[j];
 			const String section_name = p_section + "/" + name;
 
@@ -616,7 +616,7 @@ void EditorDockManager::load_docks_from_config(Ref<ConfigFile> p_layout, const S
 		// Only visible ones need a split offset for the main hsplit, even though they all have a value saved.
 		if (vsplits[i]->is_visible() && p_layout->has_section_key(p_section, "dock_hsplit_" + itos(i + 1))) {
 			int offset = p_layout->get_value(p_section, "dock_hsplit_" + itos(i + 1));
-			offsets.push_back(offset * EDSCALE);
+			offsets.push_back(static_cast<int>(offset * EDSCALE));
 		}
 	}
 	main_hsplit->set_split_offsets(offsets);
@@ -860,7 +860,7 @@ void EditorDockManager::register_dock_slot(DockTabContainer *p_tab_container) {
 }
 
 int EditorDockManager::get_vsplit_count() const {
-	return vsplits.size();
+	return static_cast<int>(vsplits.size());
 }
 
 PopupMenu *EditorDockManager::get_docks_menu() {
@@ -1101,14 +1101,14 @@ void DockSlotGrid::_notification(int p_what) {
 				_update_rect_cache();
 				rect_cache_dirty = false;
 			}
-			Color used_dock_color = Color(0.6, 0.6, 0.6, 0.8);
-			Color hovered_dock_color = Color(0.8, 0.8, 0.8, 0.8);
+			Color used_dock_color = Color(0.6f, 0.6f, 0.6f, 0.8f);
+			Color hovered_dock_color = Color(0.8f, 0.8f, 0.8f, 0.8f);
 			Color tab_selected_color = get_theme_color(SNAME("mono_color"), EditorStringName(Editor));
 			Color tab_unselected_color = used_dock_color;
 			Color unused_dock_color = used_dock_color;
-			unused_dock_color.a = 0.4;
+			unused_dock_color.a = 0.4f;
 			Color unusable_dock_color = unused_dock_color;
-			unusable_dock_color.a = 0.1;
+			unusable_dock_color.a = 0.1f;
 			Color tab_unusable_color = unusable_dock_color;
 
 			TabContainer *context_tab_container = context_dock->get_parent_container();
@@ -1139,7 +1139,7 @@ void DockSlotGrid::_notification(int p_what) {
 				}
 
 				real_t tab_width = ((slot_rect.size.x - (max_tabs - 1) * TAB_MARGIN * EDSCALE) / max_tabs);
-				real_t initial_offset = (slot_rect.size.x - (max_tabs * tab_width + (max_tabs - 1) * TAB_MARGIN * EDSCALE)) * 0.5;
+				real_t initial_offset = (slot_rect.size.x - (max_tabs * tab_width + (max_tabs - 1) * TAB_MARGIN * EDSCALE)) * real_t(0.5);
 
 				for (int j = 0; j < tabs_to_draw; j++) {
 					real_t pos_x = is_layout_rtl()

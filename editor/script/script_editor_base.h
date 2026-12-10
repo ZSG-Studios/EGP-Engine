@@ -59,7 +59,7 @@ public:
 
 	struct EditedFileData {
 		String path;
-		uint64_t last_modified_time = -1;
+		uint64_t last_modified_time = UINT64_MAX;
 	} edited_file_data;
 
 	String get_document_name() const;

@@ -619,8 +619,8 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	EDITOR_SETTING_BASIC(Variant::STRING, PROPERTY_HINT_ENUM, "interface/theme/color_preset", "Default", "Default,Breeze Dark,Godot 2,Godot 3,Gray,Light,Solarized (Dark),Solarized (Light),Black (OLED),Custom")
 	EDITOR_SETTING_BASIC(Variant::STRING, PROPERTY_HINT_ENUM, "interface/theme/spacing_preset", "Default", "Compact,Default,Spacious,Custom")
 	EDITOR_SETTING(Variant::INT, PROPERTY_HINT_ENUM, "interface/theme/icon_and_font_color", 0, "Auto,Dark,Light")
-	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "interface/theme/base_color", Color(0.14, 0.14, 0.14), "")
-	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "interface/theme/accent_color", Color(0.34, 0.62, 1.0), "")
+	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "interface/theme/base_color", Color(0.14f, 0.14f, 0.14f), "")
+	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "interface/theme/accent_color", Color(0.34f, 0.62f, 1.0f), "")
 	EDITOR_SETTING_BASIC(Variant::BOOL, PROPERTY_HINT_NONE, "interface/theme/use_system_accent_color", false, "")
 	EDITOR_SETTING_BASIC(Variant::FLOAT, PROPERTY_HINT_RANGE, "interface/theme/contrast", 0.3, "-1,1,0.01")
 	EDITOR_SETTING(Variant::BOOL, PROPERTY_HINT_NONE, "interface/theme/draw_extra_borders", false, "")
@@ -921,39 +921,39 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	EDITOR_SETTING_BASIC(Variant::INT, PROPERTY_HINT_RANGE, "editors/grid_map/preview_size", 64, "16,128,1")
 
 	// 3D
-	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/primary_grid_color", Color(0.56, 0.56, 0.56, 0.5), "")
-	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/secondary_grid_color", Color(0.38, 0.38, 0.38, 0.5), "")
+	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/primary_grid_color", Color(0.56f, 0.56f, 0.56f, 0.5f), "")
+	EDITOR_SETTING_BASIC(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/secondary_grid_color", Color(0.38f, 0.38f, 0.38f, 0.5f), "")
 
 	// Use a similar color to the 2D editor selection.
 	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/selection_box_color", Color(1.0, 0.5, 0), "", PROPERTY_USAGE_DEFAULT)
 	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d/active_selection_box_color", Color(1.5, 0.75, 0, 1.0), "", PROPERTY_USAGE_DEFAULT)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/instantiated", Color(0.7, 0.7, 0.7, 0.6), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint", Color(0.5, 0.8, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/aabb", Color(0.28, 0.8, 0.82), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/stream_player_3d", Color(0.4, 0.8, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/camera", Color(0.8, 0.4, 0.8), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/decal", Color(0.6, 0.5, 1.0), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/fog_volume", Color(0.5, 0.7, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particles", Color(0.8, 0.7, 0.4), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particle_attractor", Color(1, 0.7, 0.5), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particle_collision", Color(0.5, 0.7, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint_body_a", Color(0.6, 0.8, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint_body_b", Color(0.6, 0.9, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/lightmap_lines", Color(0.5, 0.6, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/lightprobe_lines", Color(0.5, 0.6, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/occluder", Color(0.8, 0.5, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/reflection_probe", Color(0.6, 1, 0.5), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/visibility_notifier", Color(0.8, 0.5, 0.7), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/voxel_gi", Color(0.5, 1, 0.6), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/path_tilt", Color(1.0, 1.0, 0.4, 0.9), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/skeleton", Color(1, 0.8, 0.4), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/selected_bone", Color(0.8, 0.3, 0.0), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/csg", Color(0.0, 0.4, 1, 0.15), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/gridmap_grid", Color(0.8, 0.5, 0.1), "")
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_joint", Color(0.8, 0.9, 0.6), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_collision", Color(0.6, 0.8, 0.9), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_inside_collision", Color(0.9, 0.6, 0.8), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
-	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/ik_chain", Color(0.6, 0.9, 0.8), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/instantiated", Color(0.7f, 0.7f, 0.7f, 0.6f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint", Color(0.5f, 0.8f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/aabb", Color(0.28f, 0.8f, 0.82f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/stream_player_3d", Color(0.4f, 0.8f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/camera", Color(0.8f, 0.4f, 0.8f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/decal", Color(0.6f, 0.5f, 1.0f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/fog_volume", Color(0.5f, 0.7f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particles", Color(0.8f, 0.7f, 0.4f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particle_attractor", Color(1, 0.7f, 0.5f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/particle_collision", Color(0.5f, 0.7f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint_body_a", Color(0.6f, 0.8f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/joint_body_b", Color(0.6f, 0.9f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/lightmap_lines", Color(0.5f, 0.6f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/lightprobe_lines", Color(0.5f, 0.6f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/occluder", Color(0.8f, 0.5f, 1), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/reflection_probe", Color(0.6f, 1, 0.5f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/visibility_notifier", Color(0.8f, 0.5f, 0.7f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/voxel_gi", Color(0.5f, 1, 0.6f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/path_tilt", Color(1.0f, 1.0f, 0.4f, 0.9f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/skeleton", Color(1, 0.8f, 0.4f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/selected_bone", Color(0.8f, 0.3f, 0.0f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/csg", Color(0.0f, 0.4f, 1, 0.15f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/gridmap_grid", Color(0.8f, 0.5f, 0.1f), "")
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_joint", Color(0.8f, 0.9f, 0.6f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_collision", Color(0.6f, 0.8f, 0.9f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/spring_bone_inside_collision", Color(0.9f, 0.6f, 0.8f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
+	EDITOR_SETTING_USAGE(Variant::COLOR, PROPERTY_HINT_NONE, "editors/3d_gizmos/gizmo_colors/ik_chain", Color(0.6f, 0.9f, 0.8f), "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED)
 	_initial_set("editors/3d_gizmos/gizmo_settings/bone_axis_length", (float)0.1);
 	EDITOR_SETTING(Variant::INT, PROPERTY_HINT_ENUM, "editors/3d_gizmos/gizmo_settings/bone_shape", 1, "Wire,Octahedron");
 	EDITOR_SETTING_USAGE(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/3d_gizmos/gizmo_settings/path3d_tilt_disk_size", 0.8, "0.01,4.0,0.001,or_greater", PROPERTY_USAGE_DEFAULT)
@@ -1026,29 +1026,29 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	EDITOR_SETTING(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/3d/view_plane_rotation_gizmo_scale", 1.14, "1.0,2.0,0.01,or_greater");
 
 	// 2D
-	_initial_set("editors/2d/grid_color", Color(1.0, 1.0, 1.0, 0.07), true);
-	_initial_set("editors/2d/guides_color", Color(0.6, 0.0, 0.8), true);
-	_initial_set("editors/2d/smart_snapping_line_color", Color(0.9, 0.1, 0.1), true);
-	_initial_set("editors/2d/selection_rectangle_color", Color(1, 0.6, 0.4, 0.7), true);
-	_initial_set("editors/2d/locked_selection_rectangle_color", Color(0.7, 0.7, 0.7, 0.7), true);
+	_initial_set("editors/2d/grid_color", Color(1.0f, 1.0f, 1.0f, 0.07f), true);
+	_initial_set("editors/2d/guides_color", Color(0.6f, 0.0f, 0.8f), true);
+	_initial_set("editors/2d/smart_snapping_line_color", Color(0.9f, 0.1f, 0.1f), true);
+	_initial_set("editors/2d/selection_rectangle_color", Color(1, 0.6f, 0.4f, 0.7f), true);
+	_initial_set("editors/2d/locked_selection_rectangle_color", Color(0.7f, 0.7f, 0.7f, 0.7f), true);
 	EDITOR_SETTING(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/2d/bone_width", 5.0, "0.01,20,0.01,or_greater")
-	_initial_set("editors/2d/bone_color1", Color(1.0, 1.0, 1.0, 0.7));
-	_initial_set("editors/2d/bone_color2", Color(0.6, 0.6, 0.6, 0.7));
-	_initial_set("editors/2d/bone_selected_color", Color(0.9, 0.45, 0.45, 0.7));
-	_initial_set("editors/2d/bone_ik_color", Color(0.9, 0.9, 0.45, 0.7));
-	_initial_set("editors/2d/bone_outline_color", Color(0.35, 0.35, 0.35, 0.5));
+	_initial_set("editors/2d/bone_color1", Color(1.0f, 1.0f, 1.0f, 0.7f));
+	_initial_set("editors/2d/bone_color2", Color(0.6f, 0.6f, 0.6f, 0.7f));
+	_initial_set("editors/2d/bone_selected_color", Color(0.9f, 0.45f, 0.45f, 0.7f));
+	_initial_set("editors/2d/bone_ik_color", Color(0.9f, 0.9f, 0.45f, 0.7f));
+	_initial_set("editors/2d/bone_outline_color", Color(0.35f, 0.35f, 0.35f, 0.5f));
 	EDITOR_SETTING(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/2d/bone_outline_size", 2.0, "0.01,8,0.01,or_greater")
-	_initial_set("editors/2d/viewport_border_color", Color(0.4, 0.4, 1.0, 0.4), true);
+	_initial_set("editors/2d/viewport_border_color", Color(0.4f, 0.4f, 1.0f, 0.4f), true);
 	_initial_set("editors/2d/use_integer_zoom_by_default", false, true);
 	EDITOR_SETTING_BASIC(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/2d/zoom_speed_factor", 1.1, "1.01,2,0.01")
 	EDITOR_SETTING_BASIC(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/2d/ruler_width", 16.0, "12.0,30.0,1.0")
 	EDITOR_SETTING(Variant::FLOAT, PROPERTY_HINT_RANGE, "editors/2d/auto_resample_delay", 0.3, "0.1,2,0.1")
 
 	// Bone mapper (BoneMapEditorPlugin)
-	_initial_set("editors/bone_mapper/handle_colors/unset", Color(0.3, 0.3, 0.3));
-	_initial_set("editors/bone_mapper/handle_colors/set", Color(0.1, 0.6, 0.25));
-	_initial_set("editors/bone_mapper/handle_colors/missing", Color(0.8, 0.2, 0.8));
-	_initial_set("editors/bone_mapper/handle_colors/error", Color(0.8, 0.2, 0.2));
+	_initial_set("editors/bone_mapper/handle_colors/unset", Color(0.3f, 0.3f, 0.3f));
+	_initial_set("editors/bone_mapper/handle_colors/set", Color(0.1f, 0.6f, 0.25f));
+	_initial_set("editors/bone_mapper/handle_colors/missing", Color(0.8f, 0.2f, 0.8f));
+	_initial_set("editors/bone_mapper/handle_colors/error", Color(0.8f, 0.2f, 0.2f));
 
 	// Panning
 	// Enum should be in sync with ControlScheme in ViewPanner.
@@ -1063,7 +1063,7 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	// Tiles editor
 	_initial_set("editors/tiles_editor/display_grid", true);
 	_initial_set("editors/tiles_editor/highlight_selected_layer", true);
-	_initial_set("editors/tiles_editor/grid_color", Color(1.0, 0.5, 0.2, 0.5));
+	_initial_set("editors/tiles_editor/grid_color", Color(1.0f, 0.5f, 0.2f, 0.5f));
 
 	// Polygon editor
 	_initial_set("editors/polygon_editor/point_grab_radius", has_touchscreen_ui ? 32 : 8);
@@ -1084,13 +1084,13 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 
 	// Audio buses
 	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/active_max_db_color", Color(1.0, 0.0, 0.0), "")
-	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/active_min_db_color", Color(0.0, 1.0, 0.1), "")
-	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/active_normalized_db_color", Color(1.0, 1.0, 0.1), "")
+	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/active_min_db_color", Color(0.0f, 1.0f, 0.1f), "")
+	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/active_normalized_db_color", Color(1.0f, 1.0f, 0.1f), "")
 	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/inactive_max_db_color", Color(0.0, 0.5, 1.0), "")
 	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/inactive_min_db_color", Color(0.0, 1.0, 1.0), "")
 	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/inactive_normalized_db_color", Color(1.0, 1.0, 1.0), "")
-	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/tint_over_color", Color(0.15, 0.15, 0.15), "")
-	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/tint_under_color", Color(0.15, 0.15, 0.15), "")
+	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/tint_over_color", Color(0.15f, 0.15f, 0.15f), "")
+	EDITOR_SETTING(Variant::COLOR, PROPERTY_HINT_NONE, "editors/audio_buses/tint_under_color", Color(0.15f, 0.15f, 0.15f), "")
 
 	// Shader editor
 	_initial_set("editors/shader_editor/behavior/files/restore_shaders_on_load", true, true);
@@ -1230,26 +1230,26 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 
 void EditorSettings::_load_default_visual_shader_editor_theme() {
 	// Connection type colors
-	_initial_set("editors/visual_editors/connection_colors/scalar_color", Color(0.55, 0.55, 0.55));
-	_initial_set("editors/visual_editors/connection_colors/vector2_color", Color(0.44, 0.43, 0.64));
-	_initial_set("editors/visual_editors/connection_colors/vector3_color", Color(0.337, 0.314, 0.71));
-	_initial_set("editors/visual_editors/connection_colors/vector4_color", Color(0.7, 0.65, 0.147));
-	_initial_set("editors/visual_editors/connection_colors/boolean_color", Color(0.243, 0.612, 0.349));
-	_initial_set("editors/visual_editors/connection_colors/transform_color", Color(0.71, 0.357, 0.64));
-	_initial_set("editors/visual_editors/connection_colors/sampler_color", Color(0.659, 0.4, 0.137));
+	_initial_set("editors/visual_editors/connection_colors/scalar_color", Color(0.55f, 0.55f, 0.55f));
+	_initial_set("editors/visual_editors/connection_colors/vector2_color", Color(0.44f, 0.43f, 0.64f));
+	_initial_set("editors/visual_editors/connection_colors/vector3_color", Color(0.337f, 0.314f, 0.71f));
+	_initial_set("editors/visual_editors/connection_colors/vector4_color", Color(0.7f, 0.65f, 0.147f));
+	_initial_set("editors/visual_editors/connection_colors/boolean_color", Color(0.243f, 0.612f, 0.349f));
+	_initial_set("editors/visual_editors/connection_colors/transform_color", Color(0.71f, 0.357f, 0.64f));
+	_initial_set("editors/visual_editors/connection_colors/sampler_color", Color(0.659f, 0.4f, 0.137f));
 
 	// Node category colors (used for the node headers)
-	_initial_set("editors/visual_editors/category_colors/output_color", Color(0.26, 0.10, 0.15));
-	_initial_set("editors/visual_editors/category_colors/color_color", Color(0.5, 0.5, 0.1));
-	_initial_set("editors/visual_editors/category_colors/conditional_color", Color(0.208, 0.522, 0.298));
-	_initial_set("editors/visual_editors/category_colors/input_color", Color(0.502, 0.2, 0.204));
-	_initial_set("editors/visual_editors/category_colors/scalar_color", Color(0.1, 0.5, 0.6));
-	_initial_set("editors/visual_editors/category_colors/textures_color", Color(0.5, 0.3, 0.1));
-	_initial_set("editors/visual_editors/category_colors/transform_color", Color(0.5, 0.3, 0.5));
-	_initial_set("editors/visual_editors/category_colors/utility_color", Color(0.2, 0.2, 0.2));
-	_initial_set("editors/visual_editors/category_colors/vector_color", Color(0.2, 0.2, 0.5));
-	_initial_set("editors/visual_editors/category_colors/special_color", Color(0.098, 0.361, 0.294));
-	_initial_set("editors/visual_editors/category_colors/particle_color", Color(0.12, 0.358, 0.8));
+	_initial_set("editors/visual_editors/category_colors/output_color", Color(0.26f, 0.10f, 0.15f));
+	_initial_set("editors/visual_editors/category_colors/color_color", Color(0.5f, 0.5f, 0.1f));
+	_initial_set("editors/visual_editors/category_colors/conditional_color", Color(0.208f, 0.522f, 0.298f));
+	_initial_set("editors/visual_editors/category_colors/input_color", Color(0.502f, 0.2f, 0.204f));
+	_initial_set("editors/visual_editors/category_colors/scalar_color", Color(0.1f, 0.5f, 0.6f));
+	_initial_set("editors/visual_editors/category_colors/textures_color", Color(0.5f, 0.3f, 0.1f));
+	_initial_set("editors/visual_editors/category_colors/transform_color", Color(0.5f, 0.3f, 0.5f));
+	_initial_set("editors/visual_editors/category_colors/utility_color", Color(0.2f, 0.2f, 0.2f));
+	_initial_set("editors/visual_editors/category_colors/vector_color", Color(0.2f, 0.2f, 0.5f));
+	_initial_set("editors/visual_editors/category_colors/special_color", Color(0.098f, 0.361f, 0.294f));
+	_initial_set("editors/visual_editors/category_colors/particle_color", Color(0.12f, 0.358f, 0.8f));
 }
 
 String EditorSettings::_guess_exec_args_for_extenal_editor(const String &p_path) {
@@ -1910,51 +1910,51 @@ void EditorSettings::load_favorites_and_recent_dirs() {
 HashMap<StringName, Color> EditorSettings::get_godot2_text_editor_theme() {
 	// Godot 2 is only a dark theme; it doesn't have a light theme counterpart.
 	HashMap<StringName, Color> colors;
-	colors["text_editor/theme/highlighting/symbol_color"] = Color(0.73, 0.87, 1.0);
-	colors["text_editor/theme/highlighting/keyword_color"] = Color(1.0, 1.0, 0.7);
-	colors["text_editor/theme/highlighting/control_flow_keyword_color"] = Color(1.0, 0.85, 0.7);
-	colors["text_editor/theme/highlighting/base_type_color"] = Color(0.64, 1.0, 0.83);
-	colors["text_editor/theme/highlighting/engine_type_color"] = Color(0.51, 0.83, 1.0);
-	colors["text_editor/theme/highlighting/user_type_color"] = Color(0.42, 0.67, 0.93);
-	colors["text_editor/theme/highlighting/comment_color"] = Color(0.4, 0.4, 0.4);
-	colors["text_editor/theme/highlighting/doc_comment_color"] = Color(0.5, 0.6, 0.7);
-	colors["text_editor/theme/highlighting/string_color"] = Color(0.94, 0.43, 0.75);
-	colors["text_editor/theme/highlighting/string_placeholder_color"] = Color(1, 0.75, 0.4);
-	colors["text_editor/theme/highlighting/background_color"] = Color(0.13, 0.12, 0.15);
-	colors["text_editor/theme/highlighting/completion_background_color"] = Color(0.17, 0.16, 0.2);
-	colors["text_editor/theme/highlighting/completion_selected_color"] = Color(0.26, 0.26, 0.27);
-	colors["text_editor/theme/highlighting/completion_existing_color"] = Color(0.87, 0.87, 0.87, 0.13);
-	colors["text_editor/theme/highlighting/completion_scroll_color"] = Color(1, 1, 1, 0.29);
-	colors["text_editor/theme/highlighting/completion_scroll_hovered_color"] = Color(1, 1, 1, 0.4);
-	colors["text_editor/theme/highlighting/completion_font_color"] = Color(0.67, 0.67, 0.67);
-	colors["text_editor/theme/highlighting/text_color"] = Color(0.67, 0.67, 0.67);
-	colors["text_editor/theme/highlighting/line_number_color"] = Color(0.67, 0.67, 0.67, 0.4);
-	colors["text_editor/theme/highlighting/safe_line_number_color"] = Color(0.67, 0.78, 0.67, 0.6);
-	colors["text_editor/theme/highlighting/caret_color"] = Color(0.67, 0.67, 0.67);
+	colors["text_editor/theme/highlighting/symbol_color"] = Color(0.73f, 0.87f, 1.0f);
+	colors["text_editor/theme/highlighting/keyword_color"] = Color(1.0f, 1.0f, 0.7f);
+	colors["text_editor/theme/highlighting/control_flow_keyword_color"] = Color(1.0f, 0.85f, 0.7f);
+	colors["text_editor/theme/highlighting/base_type_color"] = Color(0.64f, 1.0f, 0.83f);
+	colors["text_editor/theme/highlighting/engine_type_color"] = Color(0.51f, 0.83f, 1.0f);
+	colors["text_editor/theme/highlighting/user_type_color"] = Color(0.42f, 0.67f, 0.93f);
+	colors["text_editor/theme/highlighting/comment_color"] = Color(0.4f, 0.4f, 0.4f);
+	colors["text_editor/theme/highlighting/doc_comment_color"] = Color(0.5f, 0.6f, 0.7f);
+	colors["text_editor/theme/highlighting/string_color"] = Color(0.94f, 0.43f, 0.75f);
+	colors["text_editor/theme/highlighting/string_placeholder_color"] = Color(1, 0.75f, 0.4f);
+	colors["text_editor/theme/highlighting/background_color"] = Color(0.13f, 0.12f, 0.15f);
+	colors["text_editor/theme/highlighting/completion_background_color"] = Color(0.17f, 0.16f, 0.2f);
+	colors["text_editor/theme/highlighting/completion_selected_color"] = Color(0.26f, 0.26f, 0.27f);
+	colors["text_editor/theme/highlighting/completion_existing_color"] = Color(0.87f, 0.87f, 0.87f, 0.13f);
+	colors["text_editor/theme/highlighting/completion_scroll_color"] = Color(1, 1, 1, 0.29f);
+	colors["text_editor/theme/highlighting/completion_scroll_hovered_color"] = Color(1, 1, 1, 0.4f);
+	colors["text_editor/theme/highlighting/completion_font_color"] = Color(0.67f, 0.67f, 0.67f);
+	colors["text_editor/theme/highlighting/text_color"] = Color(0.67f, 0.67f, 0.67f);
+	colors["text_editor/theme/highlighting/line_number_color"] = Color(0.67f, 0.67f, 0.67f, 0.4f);
+	colors["text_editor/theme/highlighting/safe_line_number_color"] = Color(0.67f, 0.78f, 0.67f, 0.6f);
+	colors["text_editor/theme/highlighting/caret_color"] = Color(0.67f, 0.67f, 0.67f);
 	colors["text_editor/theme/highlighting/caret_background_color"] = Color(0, 0, 0);
 	colors["text_editor/theme/highlighting/text_selected_color"] = Color(0, 0, 0, 0);
-	colors["text_editor/theme/highlighting/selection_color"] = Color(0.41, 0.61, 0.91, 0.35);
-	colors["text_editor/theme/highlighting/brace_mismatch_color"] = Color(1, 0.2, 0.2);
-	colors["text_editor/theme/highlighting/current_line_color"] = Color(0.3, 0.5, 0.8, 0.15);
-	colors["text_editor/theme/highlighting/line_length_guideline_color"] = Color(0.3, 0.5, 0.8, 0.1);
-	colors["text_editor/theme/highlighting/word_highlighted_color"] = Color(0.8, 0.9, 0.9, 0.15);
-	colors["text_editor/theme/highlighting/number_color"] = Color(0.92, 0.58, 0.2);
-	colors["text_editor/theme/highlighting/function_color"] = Color(0.4, 0.64, 0.81);
-	colors["text_editor/theme/highlighting/member_variable_color"] = Color(0.9, 0.31, 0.35);
-	colors["text_editor/theme/highlighting/mark_color"] = Color(1.0, 0.4, 0.4, 0.4);
-	colors["text_editor/theme/highlighting/warning_color"] = Color(1.0, 0.8, 0.4, 0.1);
-	colors["text_editor/theme/highlighting/bookmark_color"] = Color(0.08, 0.49, 0.98);
-	colors["text_editor/theme/highlighting/breakpoint_color"] = Color(0.9, 0.29, 0.3);
-	colors["text_editor/theme/highlighting/executing_line_color"] = Color(0.98, 0.89, 0.27);
-	colors["text_editor/theme/highlighting/code_folding_color"] = Color(0.8, 0.8, 0.8, 0.8);
-	colors["text_editor/theme/highlighting/folded_code_region_color"] = Color(0.68, 0.46, 0.77, 0.2);
-	colors["text_editor/theme/highlighting/search_result_color"] = Color(0.05, 0.25, 0.05, 1);
-	colors["text_editor/theme/highlighting/search_result_border_color"] = Color(0.41, 0.61, 0.91, 0.38);
-	colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77, 0.35, 0.35);
-	colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72, 0.61, 0.48);
-	colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56, 0.67, 0.51);
+	colors["text_editor/theme/highlighting/selection_color"] = Color(0.41f, 0.61f, 0.91f, 0.35f);
+	colors["text_editor/theme/highlighting/brace_mismatch_color"] = Color(1, 0.2f, 0.2f);
+	colors["text_editor/theme/highlighting/current_line_color"] = Color(0.3f, 0.5f, 0.8f, 0.15f);
+	colors["text_editor/theme/highlighting/line_length_guideline_color"] = Color(0.3f, 0.5f, 0.8f, 0.1f);
+	colors["text_editor/theme/highlighting/word_highlighted_color"] = Color(0.8f, 0.9f, 0.9f, 0.15f);
+	colors["text_editor/theme/highlighting/number_color"] = Color(0.92f, 0.58f, 0.2f);
+	colors["text_editor/theme/highlighting/function_color"] = Color(0.4f, 0.64f, 0.81f);
+	colors["text_editor/theme/highlighting/member_variable_color"] = Color(0.9f, 0.31f, 0.35f);
+	colors["text_editor/theme/highlighting/mark_color"] = Color(1.0f, 0.4f, 0.4f, 0.4f);
+	colors["text_editor/theme/highlighting/warning_color"] = Color(1.0f, 0.8f, 0.4f, 0.1f);
+	colors["text_editor/theme/highlighting/bookmark_color"] = Color(0.08f, 0.49f, 0.98f);
+	colors["text_editor/theme/highlighting/breakpoint_color"] = Color(0.9f, 0.29f, 0.3f);
+	colors["text_editor/theme/highlighting/executing_line_color"] = Color(0.98f, 0.89f, 0.27f);
+	colors["text_editor/theme/highlighting/code_folding_color"] = Color(0.8f, 0.8f, 0.8f, 0.8f);
+	colors["text_editor/theme/highlighting/folded_code_region_color"] = Color(0.68f, 0.46f, 0.77f, 0.2f);
+	colors["text_editor/theme/highlighting/search_result_color"] = Color(0.05f, 0.25f, 0.05f, 1);
+	colors["text_editor/theme/highlighting/search_result_border_color"] = Color(0.41f, 0.61f, 0.91f, 0.38f);
+	colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77f, 0.35f, 0.35f);
+	colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72f, 0.61f, 0.48f);
+	colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56f, 0.67f, 0.51f);
 
-	colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89, 0.7, 0.2);
+	colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89f, 0.7f, 0.2f);
 	colors["text_editor/theme/highlighting/error_underline_color"] = Color(1.0, 0.0, 0.0);
 	return colors;
 }

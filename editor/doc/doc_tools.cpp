@@ -917,7 +917,7 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 				DocData::argument_doc_from_arginfo(ad, arginfo);
 				ad.name = arginfo.name;
 
-				int darg_idx = mi.default_arguments.size() - mi.arguments.size() + j;
+				int64_t darg_idx = mi.default_arguments.size() - mi.arguments.size() + j;
 				if (darg_idx >= 0) {
 					ad.default_value = DocData::get_default_value_string(mi.default_arguments[darg_idx]);
 				}
@@ -1127,7 +1127,7 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 					DocData::ArgumentDoc ad;
 					DocData::argument_doc_from_arginfo(ad, mi.arguments[j]);
 
-					int darg_idx = j - (mi.arguments.size() - mi.default_arguments.size());
+					int64_t darg_idx = j - (mi.arguments.size() - mi.default_arguments.size());
 					if (darg_idx >= 0) {
 						ad.default_value = DocData::get_default_value_string(mi.default_arguments[darg_idx]);
 					}
@@ -1243,7 +1243,9 @@ static Error _parse_methods(Ref<XMLParser> &parser, Vector<DocData::MethodDoc> &
 							}
 						} else if (name == "returns_error") {
 							ERR_FAIL_COND_V(!parser->has_attribute("number"), ERR_FILE_CORRUPT);
-							method.errors_returned.push_back(parser->get_named_attribute_value("number").to_int());
+							const int64_t error_number = parser->get_named_attribute_value("number").to_int();
+							ERR_FAIL_COND_V(error_number < INT32_MIN || error_number > INT32_MAX, ERR_FILE_CORRUPT);
+							method.errors_returned.push_back(static_cast<int>(error_number));
 						} else if (name == "param") {
 							DocData::ArgumentDoc argument;
 							ERR_FAIL_COND_V(!parser->has_attribute("name"), ERR_FILE_CORRUPT);

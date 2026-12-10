@@ -462,7 +462,7 @@ void EditorAutoloadSettings::_try_add_autoload(const String &p_name, const Strin
 
 	name_edit->set_text(p_name);
 	name_validator->update();
-	name_dialog->popup_centered(Vector2i(600 * EDSCALE, 0));
+	name_dialog->popup_centered(Vector2i(static_cast<int>(600 * EDSCALE), 0));
 	name_edit->grab_focus();
 	name_edit->select_all();
 }
@@ -634,7 +634,7 @@ Variant EditorAutoloadSettings::get_drag_data_fw(const Point2 &, Control *) {
 
 	VBoxContainer *preview = memnew(VBoxContainer);
 
-	int max_size = MIN(PREVIEW_LIST_MAX_SIZE, autoloads.size());
+	int max_size = static_cast<int>(MIN(PREVIEW_LIST_MAX_SIZE, autoloads.size()));
 
 	for (int i = 0; i < max_size; i++) {
 		Label *label = memnew(Label(autoloads[i]));

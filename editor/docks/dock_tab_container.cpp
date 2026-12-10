@@ -133,7 +133,7 @@ void EditorDockDragHint::_notification(int p_what) {
 	switch (p_what) {
 		case EditorSettings::NOTIFICATION_EDITOR_SETTINGS_CHANGED: {
 			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/theme")) {
-				dock_drop_highlight->set_corner_radius_all(EDSCALE * EDITOR_GET("interface/theme/corner_radius").operator int());
+				dock_drop_highlight->set_corner_radius_all(static_cast<int>(EDSCALE * EDITOR_GET("interface/theme/corner_radius").operator int()));
 				if (mouse_inside) {
 					queue_redraw();
 				}
@@ -143,7 +143,7 @@ void EditorDockDragHint::_notification(int p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
 			const Color valid_drop_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 			dock_drop_highlight->set_border_color(valid_drop_color);
-			dock_drop_highlight->set_bg_color(valid_drop_color * Color(1, 1, 1, 0.1));
+			dock_drop_highlight->set_bg_color(valid_drop_color * Color(1, 1, 1, 0.1f));
 		} break;
 
 		case NOTIFICATION_MOUSE_ENTER:
@@ -180,13 +180,13 @@ void EditorDockDragHint::_notification(int p_what) {
 			if (mouse_margin_index == SIDE_LEFT) {
 				dock_rect.size.x = size.x * SIDE_DROP_MARGIN;
 			} else if (mouse_margin_index == SIDE_RIGHT) {
-				dock_rect.position.x = size.x * (1.0 - SIDE_DROP_MARGIN);
-				dock_rect.size.x = size.x * 0.2;
+				dock_rect.position.x = size.x * (real_t(1.0) - SIDE_DROP_MARGIN);
+				dock_rect.size.x = size.x * real_t(0.2);
 			} else if (mouse_margin_index == SIDE_TOP) {
 				dock_rect.size.y = size.y * SIDE_DROP_MARGIN;
 			} else if (mouse_margin_index == SIDE_BOTTOM) {
-				dock_rect.position.y = size.y * (1.0 - SIDE_DROP_MARGIN);
-				dock_rect.size.y = size.y * 0.2;
+				dock_rect.position.y = size.y * (real_t(1.0) - SIDE_DROP_MARGIN);
+				dock_rect.size.y = size.y * real_t(0.2);
 			}
 			// Draw highlights around docks that can be dropped.
 			dock_rect = dock_rect.grow(2 * EDSCALE);
@@ -206,8 +206,8 @@ EditorDockDragHint::EditorDockDragHint() {
 	hide();
 
 	dock_drop_highlight.instantiate();
-	dock_drop_highlight->set_corner_radius_all(EDSCALE * EDITOR_GET("interface/theme/corner_radius").operator int());
-	dock_drop_highlight->set_border_width_all(Math::round(2 * EDSCALE));
+	dock_drop_highlight->set_corner_radius_all(static_cast<int>(EDSCALE * EDITOR_GET("interface/theme/corner_radius").operator int()));
+	dock_drop_highlight->set_border_width_all(static_cast<int>(Math::round(2 * EDSCALE)));
 }
 
 void DockTabContainer::_pre_popup(const Size2i &) {

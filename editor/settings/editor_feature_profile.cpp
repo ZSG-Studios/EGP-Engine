@@ -1003,7 +1003,7 @@ EditorFeatureProfileManager::EditorFeatureProfileManager() {
 
 	h_split = memnew(HSplitContainer);
 	h_split->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	h_split->set_split_offset(260 * EDSCALE, 0);
+	h_split->set_split_offset(static_cast<int>(260 * EDSCALE), 0);
 	main_vbc->add_child(h_split);
 
 	class_list_vbc = memnew(VBoxContainer);

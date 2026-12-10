@@ -641,7 +641,7 @@ void TextEditorBase::reload_text() {
 	int column = te->get_caret_column();
 	int row = te->get_caret_line();
 	int h = te->get_h_scroll();
-	int v = te->get_v_scroll();
+	int v = static_cast<int>(te->get_v_scroll());
 
 	Ref<TextFile> text_file = edited_res;
 	if (text_file.is_valid()) {
@@ -829,7 +829,7 @@ void CodeEditorBase::_show_warnings_panel(bool p_show) {
 
 bool CodeEditorBase::_warning_clicked(const Variant &p_line) {
 	if (p_line.get_type() == Variant::INT) {
-		goto_line_centered(p_line.operator int64_t());
+		goto_line_centered(p_line.operator int());
 		return true;
 	}
 	return false;
@@ -924,7 +924,7 @@ bool CodeEditorBase::_edit_option(int p_option) {
 			}
 
 			int current_line = tx->get_caret_line();
-			int bpoint_idx = bpoints.size() - 1;
+			int64_t bpoint_idx = bpoints.size() - 1;
 			if (current_line > (int)bpoints[0]) {
 				while (bpoint_idx >= 0 && bpoints[bpoint_idx] >= current_line) {
 					bpoint_idx--;
