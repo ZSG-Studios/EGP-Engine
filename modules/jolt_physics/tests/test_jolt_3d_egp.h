@@ -181,6 +181,21 @@ inline JoltPhysicsServer3D *jolt_server() {
 	return server;
 }
 
+// Frees an area when its test ends, also when a requirement ends the test early. Made after the scope, so the area is
+// freed before the bodies, shapes and space the scope frees, as the tests did by hand.
+struct FreeAreaAtEnd {
+	PhysicsServer3D *server = nullptr;
+	const RID &area;
+
+	FreeAreaAtEnd(PhysicsServer3D *p_server, const RID &p_area) :
+			server(p_server), area(p_area) {}
+	~FreeAreaAtEnd() {
+		if (server != nullptr && area.is_valid()) {
+			server->free_rid(area);
+		}
+	}
+};
+
 // Counts of callbacks, reset by each test that reads them.
 inline int area_monitor_calls = 0;
 inline int state_sync_calls = 0;
@@ -255,6 +270,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly
 	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	RID area;
+	const FreeAreaAtEnd free_area(scope.server, area);
 	const LocalVector<RID> bodies = build_rollback_scene(scope, area, area_first);
 	for (const RID &body : bodies) {
 		scope.server->body_set_state_sync_callback(body, callable_mp_static(&count_state_sync));
@@ -288,7 +304,6 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_after_first_run);
 	CHECK(hash_body_states(scope, bodies) == bodies_after_first_run);
 
-	scope.server->free_rid(area);
 }
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of another topology and leaves the space as it is") {
@@ -298,10 +313,13 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of anoth
 	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	RID area;
+	const FreeAreaAtEnd free_area(scope.server, area);
 	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
 	scope.step(10);
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+	// The subcases below read and change its header (40 bytes) and checksum (the last 8).
+	REQUIRE_OR_RETURN(snapshot.size() >= 48, "The snapshot is shorter than its header and checksum.");
 	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 	scope.step(10);
 	const uint64_t hash_before = jolt->space_get_state_hash(scope.space);
@@ -390,7 +408,6 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of anoth
 		CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 	}
 
-	scope.server->free_rid(area);
 }
 
 inline JoltPhysicsServer3D *nested_step_server = nullptr;
@@ -469,7 +486,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP4 3D: user data survives a restore, and m
 	scope.step();
 
 	const Array events = jolt->space_get_body_move_events(scope.space);
-	REQUIRE_OR_RETURN(events.size() == 4, "The move events should list one body.");
+	REQUIRE_OR_RETURN(events.size() == 4, "The move events should list two bodies, two entries each.");
 	CHECK(int(events[0]) == 703);
 	CHECK(Transform3D(events[1]) == scope.get_transform(moving));
 	CHECK(String(events[2]) == "turning");
