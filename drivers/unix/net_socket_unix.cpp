@@ -256,7 +256,7 @@ void NetSocketUnix::_set_socket(int p_sock, IP::Type p_ip_type, bool p_is_stream
 	_set_close_exec_enabled(true);
 }
 
-void NetSocketUnix::_set_close_exec_enabled(bool p_enabled) {
+void NetSocketUnix::_set_close_exec_enabled(bool) {
 	// Enable close on exec to avoid sharing with subprocesses. Off by default on Windows.
 	int opts = fcntl(_sock, F_GETFD);
 	fcntl(_sock, F_SETFD, opts | FD_CLOEXEC);

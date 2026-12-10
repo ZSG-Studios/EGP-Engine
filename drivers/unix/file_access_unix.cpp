@@ -437,7 +437,7 @@ Error FileAccessUnix::_set_unix_permissions(const String &p_file, BitField<FileA
 	return FAILED;
 }
 
-bool FileAccessUnix::_get_hidden_attribute(const String &p_file) {
+bool FileAccessUnix::_get_hidden_attribute([[maybe_unused]] const String &p_file) {
 #if defined(__FreeBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
@@ -451,7 +451,7 @@ bool FileAccessUnix::_get_hidden_attribute(const String &p_file) {
 #endif
 }
 
-Error FileAccessUnix::_set_hidden_attribute(const String &p_file, bool p_hidden) {
+Error FileAccessUnix::_set_hidden_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_hidden) {
 #if defined(__FreeBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
@@ -471,7 +471,7 @@ Error FileAccessUnix::_set_hidden_attribute(const String &p_file, bool p_hidden)
 #endif
 }
 
-bool FileAccessUnix::_get_read_only_attribute(const String &p_file) {
+bool FileAccessUnix::_get_read_only_attribute([[maybe_unused]] const String &p_file) {
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
@@ -485,7 +485,7 @@ bool FileAccessUnix::_get_read_only_attribute(const String &p_file) {
 #endif
 }
 
-Error FileAccessUnix::_set_read_only_attribute(const String &p_file, bool p_ro) {
+Error FileAccessUnix::_set_read_only_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_ro) {
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
 	String file = fix_path(p_file);
 
