@@ -32,7 +32,7 @@
 
 #include "jolt_joint_2d.h"
 
-// GrooveJoint2D. Contract: WP1 owns this header, WP3 the .cpp (Jolt SliderConstraint along the groove, PLAN-B 5.8).
+// GrooveJoint2D. Contract: WP1 owns this header, WP3 the .cpp (JoltGrooveConstraint2D, Godot's groove solver, PLAN-B 5.8).
 class JoltGrooveJoint2D final : public JoltJoint2D {
 	Vector2 local_groove_a1;
 	Vector2 local_groove_a2;

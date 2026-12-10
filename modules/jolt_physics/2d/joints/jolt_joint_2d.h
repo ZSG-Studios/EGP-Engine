@@ -54,7 +54,8 @@ protected:
 
 	RID rid;
 
-	// PS2DE::JointParam values. Jolt has no per-joint bias or force limit; they are stored and read back (PLAN-B 5.8).
+	// PS2DE::JointParam values. Pin and groove apply bias, max_bias and max_force as Godot does (JoltGodotConstraint2D);
+	// the damped spring ignores them, as Godot's does (PLAN-B 5.8).
 	real_t bias = real_t(0.0);
 	real_t max_bias = real_t(3.40282e38);
 	real_t max_force = real_t(3.40282e38);
