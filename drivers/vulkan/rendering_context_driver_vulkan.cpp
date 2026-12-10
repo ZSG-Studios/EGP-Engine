@@ -752,6 +752,16 @@ Error RenderingContextDriverVulkan::_initialize_instance() {
 	volkLoadInstance(instance);
 #endif
 
+	// Name the instance layers the engine enabled (validation, with --gpu-validation), once, so a log
+	// shows validation was active; the loader's own notes on this print only with --verbose.
+	if (enabled_layer_names.size() > 0) {
+		String names;
+		for (uint32_t i = 0; i < enabled_layer_names.size(); i++) {
+			names += (i > 0 ? ", " : "") + String::utf8(enabled_layer_names[i]);
+		}
+		print_line("Vulkan: enabled instance layers: " + names);
+	}
+
 	// Physical device.
 	if (enabled_instance_extension_names.has(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME)) {
 		functions.GetPhysicalDeviceFeatures2 = PFN_vkGetPhysicalDeviceFeatures2(vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures2"));
