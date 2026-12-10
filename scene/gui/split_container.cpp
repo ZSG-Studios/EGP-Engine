@@ -674,7 +674,7 @@ void SplitContainer::_set_desired_sizes(const PackedInt32Array &p_desired_sizes,
 	}
 
 	if (stretch_total > 0.0) {
-		real_t desired_axis_size = static_cast<real_t>(sep * (MAX((int)stretch_data.size() - 1, 0)));
+		real_t desired_axis_size = static_cast<real_t>(sep * (MAX(static_cast<int>(stretch_data.size()) - 1, 0)));
 		for (const StretchData &sdata : stretch_data) {
 			desired_axis_size += sdata.final_size;
 		}
@@ -730,7 +730,7 @@ void SplitContainer::_update_default_dragger_positions() {
 	};
 
 	// First pass, determine the total stretch amount.
-	real_t stretchable_space = static_cast<real_t>(size - sep * ((int)valid_children.size() - 1));
+	real_t stretchable_space = static_cast<real_t>(size - sep * (static_cast<int>(valid_children.size()) - 1));
 	real_t stretch_total = 0;
 	int expand_count = 0;
 	LocalVector<StretchData> stretch_data;
