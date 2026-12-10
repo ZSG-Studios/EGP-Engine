@@ -2633,7 +2633,7 @@
 			[b]Note:[/b] This does not apply when enabling Jolt's enhanced internal edge removal, which supersedes this.
 		</member>
 		<member name="physics/jolt_physics_2d/collisions/collision_margin_fraction" type="float" setter="" getter="" default="0.08">
-			The amount of collision margin to use for convex collision shapes, such as [RectangleShape2D] and [ConvexPolygonShape2D], as a fraction of the shape's shortest axis. This is mainly used to speed up collision detection with convex shapes.
+			The amount of collision margin to use for convex collision shapes, such as [RectangleShape2D] and [ConvexPolygonShape2D], as a fraction of the shape's shortest axis, up to at most 1 pixel. This is mainly used to speed up collision detection with convex shapes.
 			[b]Note:[/b] Collision margins in Jolt do not add any extra size to the shape. Instead the shape is first shrunk by the margin and then expanded by the same amount, resulting in a shape with rounded corners.
 			[b]Note:[/b] Setting this value too close to [code]0.0[/code] may also negatively affect the accuracy of the collision detection with convex shapes.
 		</member>

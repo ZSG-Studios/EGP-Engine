@@ -121,8 +121,9 @@ public:
 	static JPH::ShapeRefC with_center_of_mass(const JPH::Shape *p_shape, const Vector2 &p_center_of_mass);
 	static JPH::ShapeRefC with_instance_overrides(const JPH::Shape *p_shape, uint64_t p_user_data);
 
-	// The 3D scale for a 2D scale: (sx, sy, 1) keeps the prism depth. Spheres and capsules take only a uniform scale, so
-	// they get the larger of |sx| and |sy| on every axis, signs kept (PLAN-B 5.1; Godot 2D has the same limit).
+	// The 3D scale for a 2D scale: (sx, sy, 1) keeps the prism depth. Jolt scales spheres and capsules only uniformly, so a
+	// circle or capsule under a non-uniform scale does not become an ellipse or a stretched capsule: it takes the larger
+	// of |sx| and |sy| on every axis, signs kept, and stays round (PLAN-B 5.1).
 	static JPH::Vec3 scale_to_jolt(const JPH::Shape *p_shape, const Vector2 &p_scale);
 	static Vector2 make_scale_valid(const JPH::Shape *p_shape, const Vector2 &p_scale);
 };
