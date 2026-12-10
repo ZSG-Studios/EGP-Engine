@@ -1275,7 +1275,7 @@ void TextEdit::_notification(int p_what) {
 					// Make non-default background colors more visible, such as error markers.
 					// If a line background color is being applied, like in an error marker, the alpha is set to 1.0.
 					// Else, it stays zero.
-					line_background_color.a = 1.0f * (line_background_color != Color(0, 0, 0, 0));
+					line_background_color.a = static_cast<float>(1.0 * (line_background_color != Color(0, 0, 0, 0)));
 
 					Color current_color = editable ? theme_cache.font_color : theme_cache.font_readonly_color;
 
@@ -1872,7 +1872,7 @@ void TextEdit::_notification(int p_what) {
 						PackedColorArray colors;
 
 						float squiggle_top_y = combined_rect.position.y;
-						float squiggle_center_y = combined_rect.position.y + (combined_rect.size.y / 2.0f);
+						float squiggle_center_y = static_cast<float>(combined_rect.position.y + (combined_rect.size.y / 2.0));
 						float squiggle_bottom_y = combined_rect.position.y + combined_rect.size.y;
 
 						float distance = combined_rect.position.x;
@@ -1883,7 +1883,7 @@ void TextEdit::_notification(int p_what) {
 						// Add first point.
 						if (distance >= xmargin_beg && distance <= xmargin_end) {
 							points.append(Vector2(distance, squiggle_center_y));
-							distance += char_w * 0.25f;
+							distance = static_cast<float>(distance + char_w * 0.25);
 						}
 
 						while (true) {
@@ -1907,7 +1907,7 @@ void TextEdit::_notification(int p_what) {
 							if (distance >= end_position) {
 								break;
 							}
-							distance += char_w * 0.5f;
+							distance = static_cast<float>(distance + char_w * 0.5);
 							use_top_squiggle = !use_top_squiggle;
 						}
 
@@ -2030,7 +2030,7 @@ void TextEdit::_notification(int p_what) {
 											// Normal caret.
 											if (ts_caret.l_caret != Rect2() && ts_caret.l_dir == TextServer::DIRECTION_AUTO) {
 												// Draw extra marker on top of mid caret.
-												Rect2 trect = Rect2(ts_caret.l_caret.position.x - real_t(2.5) * caret_width, ts_caret.l_caret.position.y, static_cast<real_t>(6 * caret_width), static_cast<real_t>(caret_width));
+												Rect2 trect = Rect2(static_cast<real_t>(ts_caret.l_caret.position.x - 2.5 * caret_width), ts_caret.l_caret.position.y, static_cast<real_t>(6 * caret_width), static_cast<real_t>(caret_width));
 												trect.position += Vector2(static_cast<real_t>(char_margin), static_cast<real_t>(ofs_y));
 												RS::get_singleton()->canvas_item_add_rect(text_ci, trect, theme_cache.caret_color);
 											} else if (ts_caret.l_caret != Rect2() && ts_caret.t_caret != Rect2() && ts_caret.l_dir != ts_caret.t_dir) {
@@ -4007,7 +4007,7 @@ void TextEdit::_update_theme_item_cache() {
 
 	// The value was chosen after trying a few different radii.
 	// 10.0 provided the best balance between being easy to grab without making the touch area feel too large.
-	selection_handle_radius = 10.0f * theme_cache.base_scale;
+	selection_handle_radius = static_cast<float>(10.0 * theme_cache.base_scale);
 }
 
 void TextEdit::_update_caches(bool p_invalidate_all) {
