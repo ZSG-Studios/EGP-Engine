@@ -616,7 +616,7 @@ void GDExtension::_register_extension_class_method(GDExtensionClassLibraryPtr p_
 	ClassDB::bind_method_custom(class_name, method, !is_from_old_extension);
 }
 
-void GDExtension::_register_extension_class_virtual_method(GDExtensionClassLibraryPtr p_library, GDExtensionConstStringNamePtr p_class_name, const GDExtensionClassVirtualMethodInfo *p_method_info) {
+void GDExtension::_register_extension_class_virtual_method(GDExtensionClassLibraryPtr, GDExtensionConstStringNamePtr p_class_name, const GDExtensionClassVirtualMethodInfo *p_method_info) {
 	StringName class_name = *reinterpret_cast<const StringName *>(p_class_name);
 	ClassDB::add_extension_class_virtual_method(class_name, p_method_info);
 }

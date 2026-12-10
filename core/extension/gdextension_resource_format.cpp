@@ -33,7 +33,7 @@
 #include "core/extension/gdextension_manager.h"
 #include "core/object/class_db.h"
 
-Ref<Resource> GDExtensionResourceLoader::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> GDExtensionResourceLoader::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	// We can't have two GDExtension resource object representing the same library, because
 	// loading (or unloading) a GDExtension affects global data. So, we need reuse the same
 	// object if one has already been loaded (even if caching is disabled at the resource

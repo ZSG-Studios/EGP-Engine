@@ -34,14 +34,14 @@
 
 #include "core/object/class_db.h"
 
-Error GDExtension::_open_library_bind_compat_88418(const String &p_path, const String &p_entry_symbol) {
+Error GDExtension::_open_library_bind_compat_88418([[maybe_unused]] const String &p_path, [[maybe_unused]] const String &p_entry_symbol) {
 	return ERR_UNAVAILABLE;
 }
 
 void GDExtension::_close_library_bind_compat_88418() {
 }
 
-void GDExtension::_initialize_library_bind_compat_88418(InitializationLevel p_level) {
+void GDExtension::_initialize_library_bind_compat_88418([[maybe_unused]] InitializationLevel p_level) {
 }
 
 void GDExtension::_bind_compatibility_methods() {
