@@ -63,6 +63,8 @@ servers/rendering/renderer_rd/shaders/forward_mobile/
 servers/rendering/renderer_rd/spirv-reflect/
 tests/python_build/fixtures/gles3/
 thirdparty/angle/
+thirdparty/basis_universal/encoder/jpgd.cpp
+thirdparty/basis_universal/encoder/jpgd.h
 thirdparty/d3d12ma/
 thirdparty/directx_headers/
 thirdparty/enet/

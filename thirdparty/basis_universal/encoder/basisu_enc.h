@@ -3773,11 +3773,8 @@ namespace basisu
 
 	bool load_qoi(const char* pFilename, image& img);
 
-	bool load_jpg(const char *pFilename, image& img);
-	bool load_jpg(const uint8_t* pBuf, size_t buf_size, image& img);
-	inline bool load_jpg(const std::string &filename, image &img) { return load_jpg(filename.c_str(), img); }
 	
-	// Currently loads .PNG, .TGA, or .JPG
+	// Currently loads .PNG, .TGA, or .QOI (EGP removes the .JPG decoder)
 	bool load_image(const char* pFilename, image& img);
 	inline bool load_image(const std::string &filename, image &img) { return load_image(filename.c_str(), img); }
 
