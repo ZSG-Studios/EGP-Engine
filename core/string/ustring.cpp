@@ -1076,8 +1076,8 @@ Vector<String> String::split(const char *p_splitter, bool p_allow_empty, int p_m
 
 	int from = 0;
 	int len = length();
-	// Only used after a match, where it is at most len.
-	const int splitter_length = static_cast<int>(MIN(strlen(p_splitter), static_cast<size_t>(len)));
+	// Only used after a match, where it is at most len. A null splitter splits every character, like an empty one.
+	const int splitter_length = p_splitter ? static_cast<int>(MIN(strlen(p_splitter), static_cast<size_t>(len))) : 0;
 
 	while (true) {
 		int end;
@@ -1159,7 +1159,8 @@ Vector<String> String::rsplit(const String &p_splitter, bool p_allow_empty, int 
 Vector<String> String::rsplit(const char *p_splitter, bool p_allow_empty, int p_maxsplit) const {
 	Vector<String> ret;
 	const int len = length();
-	const size_t splitter_size = strlen(p_splitter);
+	// A null splitter splits every character, like an empty one.
+	const size_t splitter_size = p_splitter ? strlen(p_splitter) : 0;
 	if (splitter_size > static_cast<size_t>(len)) {
 		// Longer than this string: nothing to split.
 		if (p_allow_empty || len > 0) {
