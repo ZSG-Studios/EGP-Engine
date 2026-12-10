@@ -36,6 +36,8 @@
 #include "core/variant/variant.h"
 #include "core/variant/variant_internal.h"
 
+#include <limits>
+
 // Scalar operand type of V's arithmetic operators (void when V has none).
 // Variant stores int as int64_t and float as double; converting the scalar operand to V's
 // component type is the operation (it happened implicitly at the operator call before).
@@ -1236,14 +1238,38 @@ class OperatorEvaluatorInArrayFind : public CommonEvaluate<OperatorEvaluatorInAr
 		}
 	}
 
+	// An integer element type only holds values it can represent exactly: 256 is not in PackedByteArray([0]) and
+	// 2.5 is not in PackedInt32Array([2]), although converting them gives 0 and 2.
+	static _FORCE_INLINE_ bool contains(const B &p_array, const A &p_value) {
+		if constexpr (std::is_integral_v<Element> && std::is_arithmetic_v<A>) {
+			if constexpr (std::is_floating_point_v<A>) {
+				// 2 * (max / 2 + 1) is the power of two above max, exact in floating point.
+				if (!(p_value >= static_cast<A>(std::numeric_limits<Element>::min()) && p_value < static_cast<A>(std::numeric_limits<Element>::max() / 2 + 1) * 2)) {
+					return false;
+				}
+			} else if constexpr (sizeof(Element) < sizeof(A)) {
+				if (p_value < std::numeric_limits<Element>::min() || p_value > std::numeric_limits<Element>::max()) {
+					return false;
+				}
+			}
+			const Element value = static_cast<Element>(p_value);
+			if (static_cast<A>(value) != p_value) {
+				return false;
+			}
+			return p_array.find(value) != -1;
+		} else {
+			return p_array.find(element(p_value)) != -1;
+		}
+	}
+
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
 		const A &a = VariantInternalAccessor<A>::get(p_left);
 		const B &b = VariantInternalAccessor<B>::get(p_right);
-		VariantInternalAccessor<bool>::get(r_ret) = b.find(element(a)) != -1;
+		VariantInternalAccessor<bool>::get(r_ret) = contains(b, a);
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<bool>::encode(PtrToArg<B>::convert(p_right).find(element(PtrToArg<A>::convert(p_left))) != -1, r_ret);
+		PtrToArg<bool>::encode(contains(PtrToArg<B>::convert(p_right), PtrToArg<A>::convert(p_left)), r_ret);
 	}
 	using ReturnType = bool;
 };
