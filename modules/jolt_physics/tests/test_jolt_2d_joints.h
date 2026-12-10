@@ -891,8 +891,9 @@ inline LocalVector<JPH::Vec3> get_constraint_points(const JPH::Constraint *p_con
 
 TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's points where a rebuild would") {
 	// A shape change moves the constraint's points in place (refresh_anchors) and keeps the constraint. Here they are
-	// checked against a constraint made again from the same anchors (rebuild), so the two can't drift apart. A's scale
-	// and B's shape offset both change, so both centres of mass move.
+	// checked against a constraint made again from the same anchors (rebuild): after a shape change (A's scale and B's
+	// shape offset, so both centres of mass move), and after a rollback restore that rebuilds A's shape for its saved
+	// scale. Both use the same expression on the same stored anchors and body state, so the points are bit-identical.
 	ServerScope scope;
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0));
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
@@ -924,9 +925,22 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's po
 	JoltJoint2D *jolt_joint = object_a->get_joints()[0];
 	const JPH::Constraint *before = jolt_joint->get_jolt_ref();
 
-	scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(3, real_t(1.5)), real_t(0.0), origin_a));
-	scope.server->body_set_shape_transform(body_b, 0, Transform2D(real_t(0.0), Vector2(-6, 3)));
-	scope.step();
+	const Transform2D rescaled(real_t(0.0), Size2(3, real_t(1.5)), real_t(0.0), origin_a);
+	SUBCASE("After a shape change") {
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, rescaled);
+		scope.server->body_set_shape_transform(body_b, 0, Transform2D(real_t(0.0), Vector2(-6, 3)));
+		scope.step();
+	}
+	SUBCASE("After a restore") {
+		// Snapshot at the new scale, go back to the old one, then restore the snapshot.
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, rescaled);
+		scope.step();
+		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
+		scope.server->body_set_state(body_a, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Size2(2, 1), real_t(0.0), origin_a));
+		scope.step();
+		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		CHECK(scope.server->body_get_state(body_a, PS2DE::BODY_STATE_TRANSFORM).operator Transform2D().is_equal_approx(rescaled));
+	}
 
 	// The same constraint, its points moved.
 	REQUIRE(jolt_joint->get_jolt_ref() == before);
@@ -937,7 +951,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J11 refresh_anchors puts a constraint's po
 
 	REQUIRE(refreshed.size() == rebuilt.size());
 	for (uint32_t i = 0; i < refreshed.size(); i++) {
-		CHECK(refreshed[i].IsClose(rebuilt[i], 1.0e-10f));
+		CHECK(refreshed[i] == rebuilt[i]);
 	}
 }
 
