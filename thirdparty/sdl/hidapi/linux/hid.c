@@ -43,22 +43,36 @@
 // #include <libudev.h>
 #include "SDL_udev.h"
 extern SDL_UDEV_PrivateData *SDL_UDEV_PrivateData_this;
+// The #undef lines replace the udev_ctx definitions of SDL_hidapi_linux.h, which includes this file.
 #define udev_device_get_action (SDL_UDEV_PrivateData_this->syms.udev_device_get_action)
+#undef udev_device_get_devnode
 #define udev_device_get_devnode (SDL_UDEV_PrivateData_this->syms.udev_device_get_devnode)
+#undef udev_device_get_syspath
 #define udev_device_get_syspath (SDL_UDEV_PrivateData_this->syms.udev_device_get_syspath)
 #define udev_device_get_subsystem (SDL_UDEV_PrivateData_this->syms.udev_device_get_subsystem)
+#undef udev_device_get_parent_with_subsystem_devtype
 #define udev_device_get_parent_with_subsystem_devtype (SDL_UDEV_PrivateData_this->syms.udev_device_get_parent_with_subsystem_devtype)
 #define udev_device_get_property_value (SDL_UDEV_PrivateData_this->syms.udev_device_get_property_value)
+#undef udev_device_get_sysattr_value
 #define udev_device_get_sysattr_value (SDL_UDEV_PrivateData_this->syms.udev_device_get_sysattr_value)
+#undef udev_device_new_from_syspath
 #define udev_device_new_from_syspath (SDL_UDEV_PrivateData_this->syms.udev_device_new_from_syspath)
+#undef udev_device_unref
 #define udev_device_unref (SDL_UDEV_PrivateData_this->syms.udev_device_unref)
 #define udev_enumerate_add_match_property (SDL_UDEV_PrivateData_this->syms.udev_enumerate_add_match_property)
+#undef udev_enumerate_add_match_subsystem
 #define udev_enumerate_add_match_subsystem (SDL_UDEV_PrivateData_this->syms.udev_enumerate_add_match_subsystem)
+#undef udev_enumerate_get_list_entry
 #define udev_enumerate_get_list_entry (SDL_UDEV_PrivateData_this->syms.udev_enumerate_get_list_entry)
+#undef udev_enumerate_new
 #define udev_enumerate_new (SDL_UDEV_PrivateData_this->syms.udev_enumerate_new)
+#undef udev_enumerate_scan_devices
 #define udev_enumerate_scan_devices (SDL_UDEV_PrivateData_this->syms.udev_enumerate_scan_devices)
+#undef udev_enumerate_unref
 #define udev_enumerate_unref (SDL_UDEV_PrivateData_this->syms.udev_enumerate_unref)
+#undef udev_list_entry_get_name
 #define udev_list_entry_get_name (SDL_UDEV_PrivateData_this->syms.udev_list_entry_get_name)
+#undef udev_list_entry_get_next
 #define udev_list_entry_get_next (SDL_UDEV_PrivateData_this->syms.udev_list_entry_get_next)
 #define udev_monitor_enable_receiving (SDL_UDEV_PrivateData_this->syms.udev_monitor_enable_receiving)
 #define udev_monitor_filter_add_match_subsystem_devtype (SDL_UDEV_PrivateData_this->syms.udev_monitor_filter_add_match_subsystem_devtype)
@@ -66,8 +80,11 @@ extern SDL_UDEV_PrivateData *SDL_UDEV_PrivateData_this;
 #define udev_monitor_new_from_netlink (SDL_UDEV_PrivateData_this->syms.udev_monitor_new_from_netlink)
 #define udev_monitor_receive_device (SDL_UDEV_PrivateData_this->syms.udev_monitor_receive_device)
 #define udev_monitor_unref (SDL_UDEV_PrivateData_this->syms.udev_monitor_unref)
+#undef udev_new
 #define udev_new (SDL_UDEV_PrivateData_this->syms.udev_new)
+#undef udev_unref
 #define udev_unref (SDL_UDEV_PrivateData_this->syms.udev_unref)
+#undef udev_device_new_from_devnum
 #define udev_device_new_from_devnum (SDL_UDEV_PrivateData_this->syms.udev_device_new_from_devnum)
 #define udev_device_get_devnum (SDL_UDEV_PrivateData_this->syms.udev_device_get_devnum)
 #undef SDL_UDEV_SYM
@@ -162,7 +179,7 @@ static wchar_t *utf8_to_wchar_t(const char *utf8)
  * currently locale) into the wide string pointer pointed by error_str.
  * The last stored error string is freed.
  * Use register_error_str(NULL) to free the error message completely. */
-static void register_error_str(wchar_t **error_str, const char *msg)
+static void register_error_str([[maybe_unused]] wchar_t **error_str, const char *msg)
 {
 #ifdef HIDAPI_USING_SDL_RUNTIME
 	/* Thread-safe error handling */

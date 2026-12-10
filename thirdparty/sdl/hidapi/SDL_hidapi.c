@@ -865,9 +865,9 @@ static const struct {
     { USB_VENDOR_NINTENDO, USB_PRODUCT_NINTENDO_SWITCH2_PRO },
 };
 
-static bool RequiresLibUSB(Uint16 vendor, Uint16 product, bool libusb_xbox)
+static bool RequiresLibUSB(Uint16 vendor, Uint16 product, [[maybe_unused]] bool libusb_xbox)
 {
-    for (int i = 0; i < SDL_arraysize(SDL_libusb_required); ++i) {
+    for (int i = 0; i < (int)SDL_arraysize(SDL_libusb_required); ++i) {
         if (vendor == SDL_libusb_required[i].vendor &&
             product == SDL_libusb_required[i].product) {
             return true;
@@ -1126,12 +1126,12 @@ static int SDL_hidapi_refcount = 0;
 static bool SDL_hidapi_only_controllers;
 static char *SDL_hidapi_ignored_devices = NULL;
 
-static void SDLCALL OnlyControllersChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL OnlyControllersChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_hidapi_only_controllers = SDL_GetStringBoolean(hint, true);
 }
 
-static void SDLCALL IgnoredDevicesChanged(void *userdata, const char *name, const char *oldValue, const char *hint)
+static void SDLCALL IgnoredDevicesChanged(void *, const char *, const char *, const char *hint)
 {
     SDL_free(SDL_hidapi_ignored_devices);
     if (hint && *hint) {
@@ -1687,7 +1687,7 @@ int SDL_hid_get_report_descriptor(SDL_hid_device *device, unsigned char *buf, si
     return device->backend->hid_get_report_descriptor(device->device, buf, buf_size);
 }
 
-void SDL_hid_ble_scan(bool active)
+void SDL_hid_ble_scan([[maybe_unused]] bool active)
 {
 #if !defined(SDL_HIDAPI_DISABLED) && (defined(SDL_PLATFORM_IOS) || defined(SDL_PLATFORM_TVOS))
     extern void hid_ble_scan(int bStart);
