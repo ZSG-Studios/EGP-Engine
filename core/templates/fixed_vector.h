@@ -87,8 +87,9 @@ public:
 	constexpr FixedVector(const FixedVector &p_from) :
 			Header() {
 		if constexpr (std::is_trivially_copyable_v<T>) {
-			// Copy size and all provided elements at once.
-			memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
+			// Copy the size, then the provided elements' bytes (each copy stays inside its own member).
+			_size = p_from._size;
+			memcpy(_data, p_from._data, p_from._size * sizeof(T));
 		} else {
 			for (const T &element : p_from) {
 				memnew_placement(ptr() + _size++, T(element));
@@ -98,16 +99,18 @@ public:
 
 	constexpr FixedVector(FixedVector &&p_from) :
 			Header() {
-		// Copy size and all provided elements at once.
+		// Copy the size, then relocate the elements' bytes (each copy stays inside its own member).
 		// Note: Assumes trivial relocatability.
-		memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
+		_size = p_from._size;
+		memcpy(_data, p_from._data, p_from._size * sizeof(T));
 		p_from._size = 0;
 	}
 
 	constexpr FixedVector &operator=(const FixedVector &p_from) {
 		if constexpr (std::is_trivially_copyable_v<T>) {
-			// Copy size and all provided elements at once.
-			memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
+			// Copy the size, then the provided elements' bytes (each copy stays inside its own member).
+			_size = p_from._size;
+			memcpy(_data, p_from._data, p_from._size * sizeof(T));
 		} else {
 			// Destruct extraneous elements.
 			if constexpr (!std::is_trivially_destructible_v<T>) {
@@ -132,9 +135,10 @@ public:
 			}
 		}
 
-		// Relocate elements (and size) into our buffer.
+		// Relocate the size and the elements' bytes into our buffer (each copy stays inside its own member).
 		// Assumes trivial relocatability (see GH-100509).
-		memcpy((void *)&_size, (void *)&p_from._size, sizeof(_size) + DATA_PADDING + p_from.size() * sizeof(T));
+		_size = p_from._size;
+		memcpy(_data, p_from._data, p_from._size * sizeof(T));
 		p_from._size = 0;
 
 		return *this;
