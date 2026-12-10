@@ -101,6 +101,10 @@ private:
 		LocalVector<ShapeIndexPair> pending_removed;
 		RID rid;
 		ObjectID instance_id;
+
+		// For a body: when this area last joined the body's area list (JoltContactListener2D::take_area_arrival), so
+		// the body can keep areas of equal priority in arrival order, also after a rollback restore.
+		uint64_t arrival = 0;
 	};
 
 	typedef HashMap<JPH::BodyID, Overlap, BodyIDHasher> OverlapsById;
@@ -224,8 +228,13 @@ public:
 
 	void call_queries();
 
-	// Rollback (WP6): the overlaps by Jolt body and sub-shape id, with their shape index pairs and reported counts.
-	// Restoring fires and queues no monitor events; queued, not yet reported events are dropped.
+	// When this area last joined the area list of the body, 0 if it never did. Areas of equal priority are listed by
+	// it, earliest first: the arrival order at runtime and after a rollback restore alike.
+	uint64_t get_body_arrival(const JPH::BodyID &p_body_id) const;
+
+	// Rollback (WP6): the overlaps by Jolt body and sub-shape id in first-enter order, with their shape index pairs,
+	// reported counts, arrival in the bodies' area lists and the queued, not yet reported events. Restoring fires no
+	// monitor callback; the restored queue is reported by the next flush.
 	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
 	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;
 

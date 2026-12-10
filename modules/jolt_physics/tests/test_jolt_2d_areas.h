@@ -30,12 +30,13 @@
 
 #pragma once
 
+#include "../2d/jolt_physics_server_2d.h"
 #include "test_jolt_2d_helpers.h"
 
 #include "core/object/callable_mp.h"
 #include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
 
-// T-AR1 … T-AR7 and T-CT1 … T-CT3 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
+// T-AR1 … T-AR8 and T-CT1 … T-CT4 (PLAN-B 9): area overlap events, overrides and point gravity, reported contacts and
 // debug contacts. Owned by WP4. Tests that read a body's total gravity, damping or contact impulse need WP3's force
 // integration and fail until WP3 lands; they are never skipped.
 namespace TestJolt2DAreas {
@@ -647,6 +648,154 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 
 		CHECK(is_near(scope.get_linear_velocity(box), velocity));
 		CHECK(scope.get_transform(box).get_origin().y > real_t(40.0));
+	}
+}
+
+// Monitor callbacks of the two areas of T-AR8, in call order: "area status rid other_shape self_shape".
+inline LocalVector<String> rollback_events;
+
+inline void log_rollback_event(int p_area, const Variant &p_status, const Variant &p_rid, const Variant &p_other_shape, const Variant &p_self_shape) {
+	const RID rid = p_rid;
+	rollback_events.push_back(vformat("%d %d %d %d %d", p_area, static_cast<int>(p_status), static_cast<int64_t>(rid.get_id()), static_cast<int>(p_other_shape), static_cast<int>(p_self_shape)));
+}
+
+inline void log_rollback_area1_event(const Variant &p_status, const Variant &p_rid, const Variant &, const Variant &p_other_shape, const Variant &p_self_shape) {
+	log_rollback_event(1, p_status, p_rid, p_other_shape, p_self_shape);
+}
+
+inline void log_rollback_area2_event(const Variant &p_status, const Variant &p_rid, const Variant &, const Variant &p_other_shape, const Variant &p_self_shape) {
+	log_rollback_event(2, p_status, p_rid, p_other_shape, p_self_shape);
+}
+
+inline LocalVector<String> rollback_events_from(uint32_t p_first) {
+	LocalVector<String> events;
+	for (uint32_t i = p_first; i < rollback_events.size(); i++) {
+		events.push_back(rollback_events[i]);
+	}
+	return events;
+}
+
+inline bool same_events(const LocalVector<String> &p_a, const LocalVector<String> &p_b) {
+	if (p_a.size() != p_b.size()) {
+		return false;
+	}
+	for (uint32_t i = 0; i < p_a.size(); i++) {
+		if (p_a[i] != p_b[i]) {
+			return false;
+		}
+	}
+	return true;
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order of monitor callbacks and of equal-priority areas") {
+	// Two bodies move right through two areas of equal priority. Body 2 is made second but enters first, and area 2
+	// is made second but is entered first, so first-enter and arrival order are the opposite of Jolt body id order.
+	// Area 2 REPLACEs the gravity and area 1 COMBINE_REPLACEs it: in arrival order (area 2 first) the bodies fall; in
+	// body id order (area 1 first) they would be pushed right. At step 25 area 2 is moved away, so both bodies leave it
+	// in the same flush and its two exits are reported in first-enter order (body 2, then body 1).
+	// The body hash of the first subcase needs JoltBody2D to list equal-priority areas by JoltArea2D::get_body_arrival
+	// (the restore re-adds both areas to both bodies); it fails until that lands.
+	ServerScope scope;
+	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
+	REQUIRE(jolt != nullptr);
+	rollback_events.clear();
+
+	const RID box_shape = scope.rectangle(Vector2(10, 10));
+	LocalVector<RID> bodies;
+	bodies.push_back(scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-200, 0)), box_shape));
+	bodies.push_back(scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(-180, 100)), box_shape));
+	for (const RID &body : bodies) {
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_CAN_SLEEP, false);
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(600, 0));
+	}
+
+	const RID area_shape = scope.rectangle(Vector2(150, 1000));
+
+	const RID area1 = make_area(scope, Transform2D(real_t(0.0), Vector2(100, 0)));
+	scope.server->area_add_shape(area1, area_shape);
+	scope.server->area_set_param(area1, PS2DE::AREA_PARAM_GRAVITY_OVERRIDE_MODE, PS2DE::AREA_SPACE_OVERRIDE_COMBINE_REPLACE);
+	scope.server->area_set_param(area1, PS2DE::AREA_PARAM_GRAVITY_VECTOR, Vector2(1, 0));
+	scope.server->area_set_param(area1, PS2DE::AREA_PARAM_GRAVITY, real_t(300.0));
+	scope.server->area_set_monitor_callback(area1, callable_mp_static(&log_rollback_area1_event));
+	scope.server->area_set_space(area1, scope.space);
+
+	const RID area2 = make_area(scope, Transform2D(real_t(0.0), Vector2(0, 0)));
+	scope.server->area_add_shape(area2, area_shape);
+	scope.server->area_set_param(area2, PS2DE::AREA_PARAM_GRAVITY_OVERRIDE_MODE, PS2DE::AREA_SPACE_OVERRIDE_REPLACE);
+	scope.server->area_set_param(area2, PS2DE::AREA_PARAM_GRAVITY_VECTOR, Vector2(0, 1));
+	scope.server->area_set_param(area2, PS2DE::AREA_PARAM_GRAVITY, real_t(500.0));
+	scope.server->area_set_monitor_callback(area2, callable_mp_static(&log_rollback_area2_event));
+	scope.server->area_set_space(area2, scope.space);
+
+	constexpr int MOVE_STEP = 25;
+	constexpr int LAST_STEP = 60;
+
+	// One step of the script: the same input on every run.
+	const auto advance = [&](int p_step) {
+		if (p_step == MOVE_STEP) {
+			scope.server->area_set_transform(area2, Transform2D(real_t(0.0), Vector2(0, 5000)));
+		}
+		scope.server->step(STEP);
+	};
+
+	const auto run = [&](int p_from, int p_to) {
+		for (int i = p_from; i < p_to; i++) {
+			advance(i);
+			scope.server->flush_queries();
+		}
+	};
+
+	run(0, 20);
+
+	// Both bodies are in both areas here.
+	const PackedByteArray snapshot_inside = jolt->space_snapshot(scope.space);
+	REQUIRE_FALSE(snapshot_inside.is_empty());
+
+	// First run, with a second snapshot between the step that moves area 2 and its flush: the exits are queued then.
+	rollback_events.clear();
+	run(20, MOVE_STEP);
+	advance(MOVE_STEP);
+	const PackedByteArray snapshot_queued = jolt->space_snapshot(scope.space);
+	REQUIRE_FALSE(snapshot_queued.is_empty());
+	const uint32_t events_before_flush = rollback_events.size();
+	scope.server->flush_queries();
+	run(MOVE_STEP + 1, LAST_STEP);
+
+	const LocalVector<String> first_run = rollback_events_from(0);
+	const LocalVector<String> first_run_after_queue = rollback_events_from(events_before_flush);
+	const uint32_t first_run_bodies = hash_body_states(scope, bodies);
+	const Vector2 first_run_position = scope.get_transform(bodies[0]).get_origin();
+
+	// The queued exits come first after the flush, body 2 (first in) before body 1.
+	const String removed = itos(static_cast<int>(PS2DE::AREA_BODY_REMOVED));
+	REQUIRE(first_run_after_queue.size() >= 2);
+	CHECK(first_run_after_queue[0] == vformat("2 %s %d 0 0", removed, static_cast<int64_t>(bodies[1].get_id())));
+	CHECK(first_run_after_queue[1] == vformat("2 %s %d 0 0", removed, static_cast<int64_t>(bodies[0].get_id())));
+
+	// Arrival order: area 2's REPLACE applied, so body 1 fell and was not pushed right beyond its own velocity.
+	CHECK(first_run_position.y > real_t(10.0));
+
+	SUBCASE("Restoring a snapshot taken between flushes replays the callbacks in the same order") {
+		rollback_events.clear();
+		REQUIRE(jolt->space_restore(scope.space, snapshot_inside));
+		CHECK(rollback_events.is_empty());
+
+		run(20, LAST_STEP);
+
+		CHECK(same_events(rollback_events, first_run));
+		CHECK(hash_body_states(scope, bodies) == first_run_bodies);
+	}
+
+	SUBCASE("Restoring a snapshot taken between a step and flush_queries reports the queued events at the next flush") {
+		rollback_events.clear();
+		REQUIRE(jolt->space_restore(scope.space, snapshot_queued));
+		CHECK(rollback_events.is_empty());
+
+		scope.server->flush_queries();
+		run(MOVE_STEP + 1, LAST_STEP);
+
+		CHECK(same_events(rollback_events, first_run_after_queue));
+		CHECK(hash_body_states(scope, bodies) == first_run_bodies);
 	}
 }
 

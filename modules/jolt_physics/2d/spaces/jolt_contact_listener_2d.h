@@ -152,6 +152,9 @@ class JoltContactListener2D final : public JPH::ContactListener {
 	// Manifolds whose normal pointed mostly along Z since the space was created (PLAN-B R1).
 	uint64_t out_of_plane_count = 0;
 
+	// The last arrival handed out by take_area_arrival. Rollback state.
+	uint64_t last_area_arrival = 0;
+
 	JoltSpace2D *space = nullptr;
 
 	// Debug contacts in pixels, filled while stepping when the editor or a game asks for them.
@@ -226,8 +229,13 @@ public:
 	// shapes the same way the solver did (PLAN-B 5.5).
 	bool is_one_way_pair_accepted(const JPH::BodyID &p_body_id1, const JPH::SubShapeID &p_sub_shape_id1, const JPH::BodyID &p_body_id2, const JPH::SubShapeID &p_sub_shape_id2) const;
 
-	// Rollback (WP6): the area overlap set and the one-way decisions, by Jolt ids only and in a fixed order. Called
-	// between steps only; restoring dispatches and queues no area events.
+	// The next arrival of an area in a body's area list, increasing within the space (JoltArea2D::get_body_arrival).
+	// Called between steps and from post_step, on one thread.
+	uint64_t take_area_arrival() { return ++last_area_arrival; }
+
+	// Rollback (WP6): the area overlap set, the one-way decisions and the last area arrival, by Jolt ids only and in a
+	// fixed order. Called between steps only (also between a step and flush_queries); restoring dispatches and queues
+	// no area events.
 	void save_rollback_state(JPH::StateRecorder &p_recorder) const;
 	bool restore_rollback_state(JPH::StateRecorder &p_recorder);
 };

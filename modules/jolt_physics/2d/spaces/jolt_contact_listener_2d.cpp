@@ -891,6 +891,8 @@ void JoltContactListener2D::save_rollback_state(JPH::StateRecorder &p_recorder) 
 		}
 		p_recorder.Write(accepted);
 	}
+
+	p_recorder.Write(last_area_arrival);
 }
 
 bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -934,6 +936,12 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 		new_one_way_pairs.insert(shape_pair, accepted == 1);
 	}
 
+	uint64_t new_last_area_arrival = 0;
+	p_recorder.Read(new_last_area_arrival);
+	if (p_recorder.IsFailed()) {
+		return false;
+	}
+
 	// Nothing collected during a step may survive into the restored state.
 	const MutexLock lock(ThreadLocals::instances_mutex);
 	for (ThreadLocals &tl : ThreadLocals::instances) {
@@ -948,6 +956,7 @@ bool JoltContactListener2D::restore_rollback_state(JPH::StateRecorder &p_recorde
 
 	area_overlaps = std::move(new_overlaps);
 	one_way_pairs = std::move(new_one_way_pairs);
+	last_area_arrival = new_last_area_arrival;
 
 	return true;
 }

@@ -32,6 +32,7 @@
 
 #include "../../spaces/jolt_broad_phase_layer.h"
 #include "../misc/jolt_2d_conversions.h"
+#include "../spaces/jolt_contact_listener_2d.h"
 #include "../spaces/jolt_space_2d.h"
 #include "jolt_body_2d.h"
 #include "jolt_group_filter_2d.h"
@@ -418,9 +419,16 @@ void JoltArea2D::set_priority(real_t p_priority) {
 
 	priority = p_priority;
 
-	// Bodies keep their areas sorted by priority (JoltBody2D::add_area).
+	// Bodies keep their areas sorted by priority (JoltBody2D::add_area). The area is moved behind the areas of its new
+	// priority, as if it had just arrived, so it takes a new arrival first.
 	if (in_space() && space->get_default_area() != this) {
-		for (const KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+		JoltContactListener2D *contact_listener = space->get_contact_listener();
+
+		for (KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			if (!E.value.shape_pairs.is_empty()) {
+				E.value.arrival = contact_listener->take_area_arrival();
+			}
+
 			if (JoltBody2D *body = space->try_get_body(E.key)) {
 				body->update_area(this, true);
 			}
@@ -494,6 +502,9 @@ void JoltArea2D::body_shape_entered(const JPH::BodyID &p_body_id, const JPH::Sub
 	Overlap &overlap = bodies_by_id[p_body_id];
 
 	if (overlap.shape_pairs.is_empty()) {
+		// The arrival first: the body reads it to place this area among the areas of equal priority.
+		overlap.arrival = space->get_contact_listener()->take_area_arrival();
+
 		if (JoltBody2D *body = space->try_get_body(p_body_id)) {
 			body->add_area(this);
 		}
@@ -546,6 +557,12 @@ bool JoltArea2D::area_shape_exited(const JPH::BodyID &p_body_id, const JPH::SubS
 	_events_changed();
 
 	return true;
+}
+
+uint64_t JoltArea2D::get_body_arrival(const JPH::BodyID &p_body_id) const {
+	// Set before the area joins the body's list (body_shape_entered), so the body can read it while inserting.
+	const Overlap *overlap = bodies_by_id.getptr(p_body_id);
+	return overlap != nullptr ? overlap->arrival : 0;
 }
 
 bool JoltArea2D::shape_exited(const JPH::BodyID &p_body_id, const JPH::SubShapeID &p_other_shape_id, const JPH::SubShapeID &p_self_shape_id) {
@@ -667,19 +684,6 @@ void JoltArea2D::call_queries() {
 }
 
 void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
-	struct SavedShapePair {
-		JPH::SubShapeID other;
-		JPH::SubShapeID self;
-		ShapeIndexPair indices;
-
-		bool operator<(const SavedShapePair &p_other) const {
-			if (other.GetValue() != p_other.other.GetValue()) {
-				return other.GetValue() < p_other.other.GetValue();
-			}
-			return self.GetValue() < p_other.self.GetValue();
-		}
-	};
-
 	struct SavedRefCount {
 		ShapeIndexPair indices;
 		int count = 0;
@@ -692,47 +696,40 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 		}
 	};
 
-	// Everything in a fixed order: bodies by id, shape pairs by sub-shape ids, counts by shape indices.
-	const auto save_overlaps = [&p_recorder](const OverlapsById &p_objects) {
-		LocalVector<JPH::BodyID> body_ids;
-		body_ids.reserve(p_objects.size());
-		for (const KeyValue<JPH::BodyID, Overlap> &E : p_objects) {
-			body_ids.push_back(E.key);
+	const auto save_shape_indices = [&p_recorder](const LocalVector<ShapeIndexPair> &p_list) {
+		p_recorder.Write(p_list.size());
+		for (const ShapeIndexPair &indices : p_list) {
+			write_int(p_recorder, indices.other);
+			write_int(p_recorder, indices.self);
 		}
-		body_ids.sort();
+	};
 
-		p_recorder.Write(body_ids.size());
+	// The objects and their shape pairs in map order, which is the order they first entered (the order the monitor
+	// callbacks follow); the queued events in queue order; the counts, which are only looked up, by shape indices. All
+	// of these orders come from the listener's sorted dispatch, so they are the same on every run.
+	const auto save_overlaps = [&p_recorder, &save_shape_indices](const OverlapsById &p_objects) {
+		p_recorder.Write(p_objects.size());
 
-		for (const JPH::BodyID &body_id : body_ids) {
-			const Overlap &overlap = p_objects[body_id];
+		for (const KeyValue<JPH::BodyID, Overlap> &E : p_objects) {
+			const Overlap &overlap = E.value;
 
-			write_body_id(p_recorder, body_id);
+			write_body_id(p_recorder, E.key);
+			p_recorder.Write(overlap.arrival);
 
-			LocalVector<SavedShapePair> shape_pairs;
-			shape_pairs.reserve(overlap.shape_pairs.size());
-			for (const KeyValue<ShapeIDPair, ShapeIndexPair> &E : overlap.shape_pairs) {
-				SavedShapePair saved;
-				saved.other = E.key.other;
-				saved.self = E.key.self;
-				saved.indices = E.value;
-				shape_pairs.push_back(saved);
-			}
-			shape_pairs.sort();
-
-			p_recorder.Write(shape_pairs.size());
-			for (const SavedShapePair &saved : shape_pairs) {
-				write_sub_shape_id(p_recorder, saved.other);
-				write_sub_shape_id(p_recorder, saved.self);
-				write_int(p_recorder, saved.indices.other);
-				write_int(p_recorder, saved.indices.self);
+			p_recorder.Write(overlap.shape_pairs.size());
+			for (const KeyValue<ShapeIDPair, ShapeIndexPair> &shape_pair : overlap.shape_pairs) {
+				write_sub_shape_id(p_recorder, shape_pair.key.other);
+				write_sub_shape_id(p_recorder, shape_pair.key.self);
+				write_int(p_recorder, shape_pair.value.other);
+				write_int(p_recorder, shape_pair.value.self);
 			}
 
 			LocalVector<SavedRefCount> ref_counts;
 			ref_counts.reserve(overlap.ref_counts.size());
-			for (const KeyValue<ShapeIndexPair, int> &E : overlap.ref_counts) {
+			for (const KeyValue<ShapeIndexPair, int> &ref_count : overlap.ref_counts) {
 				SavedRefCount saved;
-				saved.indices = E.key;
-				saved.count = E.value;
+				saved.indices = ref_count.key;
+				saved.count = ref_count.value;
 				ref_counts.push_back(saved);
 			}
 			ref_counts.sort();
@@ -743,17 +740,45 @@ void JoltArea2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 				write_int(p_recorder, saved.indices.self);
 				write_int(p_recorder, saved.count);
 			}
+
+			save_shape_indices(overlap.pending_added);
+			save_shape_indices(overlap.pending_removed);
 		}
 	};
 
 	save_overlaps(bodies_by_id);
 	save_overlaps(areas_by_id);
+
+	// Whether events wait for the next flush_queries (a snapshot taken between a step and the flush).
+	uint8_t queued = 0;
+	if (call_queries_element.in_list()) {
+		queued = 1;
+	}
+	p_recorder.Write(queued);
 }
 
 bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
-	// Reads one overlap list into `r_objects`. The other objects must exist: they give the RID and instance id that
-	// the monitor callbacks report (those are not in the stream).
-	const auto restore_overlaps = [this, &p_recorder](OverlapsById &r_objects) -> bool {
+	const auto restore_shape_indices = [&p_recorder](LocalVector<ShapeIndexPair> &r_list) -> bool {
+		uint32_t count = 0;
+		p_recorder.Read(count);
+		if (p_recorder.IsFailed()) {
+			return false;
+		}
+
+		for (uint32_t i = 0; i < count; i++) {
+			ShapeIndexPair indices;
+			if (!read_int(p_recorder, indices.other) || !read_int(p_recorder, indices.self)) {
+				return false;
+			}
+			r_list.push_back(indices);
+		}
+
+		return true;
+	};
+
+	// Reads one overlap list into `r_objects`, in the saved order. The other objects must exist: they give the RID and
+	// instance id that the monitor callbacks report (those are not in the stream).
+	const auto restore_overlaps = [this, &p_recorder, &restore_shape_indices](OverlapsById &r_objects) -> bool {
 		uint32_t object_count = 0;
 		p_recorder.Read(object_count);
 		if (p_recorder.IsFailed()) {
@@ -777,6 +802,8 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 			overlap.rid = other_object->get_rid();
 			overlap.instance_id = other_object->get_instance_id();
 
+			p_recorder.Read(overlap.arrival);
+
 			uint32_t shape_pair_count = 0;
 			p_recorder.Read(shape_pair_count);
 			if (p_recorder.IsFailed()) {
@@ -792,7 +819,12 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 					return false;
 				}
 
-				overlap.shape_pairs.insert(ShapeIDPair(other_shape_id, self_shape_id), indices);
+				const ShapeIDPair shape_ids(other_shape_id, self_shape_id);
+				if (overlap.shape_pairs.has(shape_ids)) {
+					return false;
+				}
+
+				overlap.shape_pairs.insert(shape_ids, indices);
 			}
 
 			uint32_t ref_count_count = 0;
@@ -805,11 +837,15 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 				ShapeIndexPair indices;
 				int count = 0;
 
-				if (!read_int(p_recorder, indices.other) || !read_int(p_recorder, indices.self) || !read_int(p_recorder, count) || count <= 0) {
+				if (!read_int(p_recorder, indices.other) || !read_int(p_recorder, indices.self) || !read_int(p_recorder, count) || count <= 0 || overlap.ref_counts.has(indices)) {
 					return false;
 				}
 
 				overlap.ref_counts.insert(indices, count);
+			}
+
+			if (!restore_shape_indices(overlap.pending_added) || !restore_shape_indices(overlap.pending_removed)) {
+				return false;
 			}
 
 			r_objects.insert(body_id, overlap);
@@ -825,24 +861,75 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		return false;
 	}
 
-	// The bodies' area lists follow the restored overlaps; the overrides come back with them.
+	uint8_t queued = 0;
+	p_recorder.Read(queued);
+	if (p_recorder.IsFailed() || queued > 1) {
+		return false;
+	}
+
+	// The area is in a body's area list exactly while it has a shape pair with the body. Only the bodies whose
+	// membership or arrival changes are touched: the others already hold this area in the right place.
+	const auto is_listed = [](const OverlapsById &p_objects, const JPH::BodyID &p_body_id, uint64_t *r_arrival) {
+		const Overlap *overlap = p_objects.getptr(p_body_id);
+		if (overlap == nullptr || overlap->shape_pairs.is_empty()) {
+			return false;
+		}
+
+		if (r_arrival != nullptr) {
+			*r_arrival = overlap->arrival;
+		}
+		return true;
+	};
+
+	LocalVector<JPH::BodyID> bodies_to_add;
+
 	if (space != nullptr) {
 		for (const KeyValue<JPH::BodyID, Overlap> &E : bodies_by_id) {
+			if (E.value.shape_pairs.is_empty()) {
+				continue;
+			}
+
+			uint64_t new_arrival = 0;
+			if (is_listed(new_bodies_by_id, E.key, &new_arrival) && new_arrival == E.value.arrival) {
+				continue;
+			}
+
 			if (JoltBody2D *body = space->try_get_body(E.key)) {
 				body->remove_area(this);
 			}
 		}
 
 		for (const KeyValue<JPH::BodyID, Overlap> &E : new_bodies_by_id) {
-			if (JoltBody2D *body = space->try_get_body(E.key)) {
-				body->add_area(this);
+			if (E.value.shape_pairs.is_empty()) {
+				continue;
 			}
+
+			uint64_t old_arrival = 0;
+			if (is_listed(bodies_by_id, E.key, &old_arrival) && old_arrival == E.value.arrival) {
+				continue;
+			}
+
+			bodies_to_add.push_back(E.key);
 		}
 	}
 
-	// The restored overlaps have no pending events, so nothing is reported for the restore itself.
+	// The restored overlaps first: a body reads the restored arrival (get_body_arrival) to place this area among the
+	// areas of equal priority, so the lists come out in arrival order whatever order the areas are restored in.
 	bodies_by_id = std::move(new_bodies_by_id);
 	areas_by_id = std::move(new_areas_by_id);
+
+	for (const JPH::BodyID &body_id : bodies_to_add) {
+		if (JoltBody2D *body = space->try_get_body(body_id)) {
+			body->add_area(this);
+		}
+	}
+
+	// The restored queue is reported by the next flush_queries; the restore itself reports nothing.
+	if (queued == 1) {
+		_enqueue_call_queries();
+	} else {
+		_dequeue_call_queries();
+	}
 
 	return true;
 }
