@@ -22,7 +22,7 @@
 		[b]Note:[/b] Arrays are always passed by [b]reference[/b]. To get a copy of an array that can be modified independently of the original array, use [method duplicate].
 		[b]Note:[/b] Erasing elements while iterating over arrays is [b]not[/b] supported and will result in unpredictable behavior.
 		[b]Note:[/b] In a boolean context, an array will evaluate to [code]false[/code] if it's empty ([code][][/code]). Otherwise, an array will always evaluate to [code]true[/code].
-		[b]Differences between packed arrays, typed arrays, and untyped arrays:[/b] Packed arrays are generally faster to iterate on and modify compared to a typed array of the same type (e.g. [PackedInt64Array] versus [code]Array[int][/code]). Also, packed arrays consume less memory. As a downside, packed arrays are less flexible as they don't offer as many convenience methods such as [method Array.map]. Typed arrays are in turn faster to iterate on and modify than untyped arrays.
+		[b]Differences between packed arrays, typed arrays, and untyped arrays:[/b] Packed arrays are generally faster to iterate on and modify compared to a typed array of the same type (e.g. [PackedInt64Array] versus [code]Godot.Collections.Array&lt;long&gt;[/code]). Also, packed arrays consume less memory. As a downside, packed arrays are less flexible as they don't offer as many convenience methods such as [method Array.map]. Typed arrays are in turn faster to iterate on and modify than untyped arrays.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -45,27 +45,14 @@
 				- [param class_name] is the built-in class name (see [method Object.get_class]).
 				- [param script] is the associated script. It must be a [Script] instance or [code]null[/code].
 				If [param type] is not [constant TYPE_OBJECT], [param class_name] must be an empty [StringName] and [param script] must be [code]null[/code].
-				[codeblock]
-				class_name Sword
-				extends Node
-
-				class Stats:
-					pass
-
-				func _ready():
-					var a = Array([], TYPE_INT, "", null)               # Array[int]
-					var b = Array([], TYPE_OBJECT, "Node", null)        # Array[Node]
-					var c = Array([], TYPE_OBJECT, "Node", Sword)       # Array[Sword]
-					var d = Array([], TYPE_OBJECT, "RefCounted", Stats) # Array[Stats]
-				[/codeblock]
 				The [param base] array's elements are converted when necessary. If this is not possible or [param base] is already typed, this constructor fails and returns an empty [Array].
-				In GDScript, this constructor is usually not necessary, as it is possible to create a typed array through static typing:
-				[codeblock]
-				var numbers: Array[float] = []
-				var children: Array[Node] = [$Node, $Sprite2D, $RigidBody3D]
+				In C#, this constructor is usually not necessary, as typed arrays are created with the generic [code]Godot.Collections.Array&lt;T&gt;[/code] type:
+				[codeblock lang=csharp]
+				Godot.Collections.Array&lt;float&gt; numbers = [];
+				Godot.Collections.Array&lt;Node&gt; children = [GetNode("Node"), GetNode("Sprite2D"), GetNode("RigidBody3D")];
 
-				var integers: Array[int] = [0.2, 4.5, -2.0]
-				print(integers) # Prints [0, 4, -2]
+				Godot.Collections.Array&lt;int&gt; integers = [0, 4, -2];
+				GD.Print(integers); // Prints [0, 4, -2]
 				[/codeblock]
 			</description>
 		</constructor>
@@ -186,18 +173,26 @@
 			<description>
 				Calls the given [Callable] on each element in the array and returns [code]true[/code] if the [Callable] returns [code]true[/code] for [i]one or more[/i] elements in the array. If the [Callable] returns [code]false[/code] for all elements in the array, this method returns [code]false[/code].
 				The [param callable] should take one [Variant] parameter (the current array element) and return a [bool].
-				[codeblock]
-				func greater_than_5(number):
-					return number &gt; 5
+				[codeblock lang=csharp]
+				private static bool GreaterThan5(int number)
+				{
+					return number &gt; 5;
+				}
 
-				func _ready():
-					print([6, 10, 6].any(greater_than_5)) # Prints true (3 elements evaluate to true).
-					print([4, 10, 4].any(greater_than_5)) # Prints true (1 elements evaluate to true).
-					print([4, 4, 4].any(greater_than_5))  # Prints false (0 elements evaluate to true).
-					print([].any(greater_than_5))         # Prints false (0 elements evaluate to true).
+				public override void _Ready()
+				{
+					// Prints True (3 elements evaluate to true).
+					GD.Print(new Godot.Collections.Array&lt;int&gt; { 6, 10, 6 }.Any(GreaterThan5));
+					// Prints True (1 elements evaluate to true).
+					GD.Print(new Godot.Collections.Array&lt;int&gt; { 4, 10, 4 }.Any(GreaterThan5));
+					// Prints False (0 elements evaluate to true).
+					GD.Print(new Godot.Collections.Array&lt;int&gt; { 4, 4, 4 }.Any(GreaterThan5));
+					// Prints False (0 elements evaluate to true).
+					GD.Print(new Godot.Collections.Array&lt;int&gt; { }.Any(GreaterThan5));
 
-					# Same as the first line above, but using a lambda function.
-					print([6, 10, 6].any(func(number): return number &gt; 5)) # Prints true
+					// Same as the first line above, but using a lambda function.
+					GD.Print(new Godot.Collections.Array&lt;int&gt; { 6, 10, 6 }.Any(number =&gt; number &gt; 5)); // Prints True
+				}
 				[/codeblock]
 				See also [method all], [method filter], [method map] and [method reduce].
 				[b]Note:[/b] Unlike relying on the size of an array returned by [method filter], this method will return as early as possible to improve performance (especially with large arrays).
@@ -216,11 +211,11 @@
 			<param index="0" name="array" type="Array" />
 			<description>
 				Appends another [param array] at the end of this array.
-				[codeblock]
-				var numbers = [1, 2, 3]
-				var extra = [4, 5, 6]
-				numbers.append_array(extra)
-				print(numbers) # Prints [1, 2, 3, 4, 5, 6]
+				[codeblock lang=csharp]
+				Godot.Collections.Array numbers = [1, 2, 3];
+				Godot.Collections.Array extra = [4, 5, 6];
+				numbers.AddRange(extra);
+				GD.Print(numbers); // Prints [1, 2, 3, 4, 5, 6]
 				[/codeblock]
 			</description>
 		</method>
@@ -245,16 +240,18 @@
 			<description>
 				Returns the index of [param value] in the sorted array. If it cannot be found, returns where [param value] should be inserted to keep the array sorted. The algorithm used is [url=https://en.wikipedia.org/wiki/Binary_search_algorithm]binary search[/url].
 				If [param before] is [code]true[/code] (as by default), the returned index comes before all existing elements equal to [param value] in the array.
-				[codeblock]
-				var numbers = [2, 4, 8, 10]
-				var idx = numbers.bsearch(7)
+				[codeblock lang=csharp]
+				Godot.Collections.Array numbers = [2, 4, 8, 10];
+				// By C# convention, this method is renamed to `BinarySearch`.
+				// If the value is not found, it returns the bitwise complement of the insertion index.
+				int idx = numbers.BinarySearch(7);
+				if (idx &lt; 0)
+				{
+					idx = ~idx;
+				}
 
-				numbers.insert(idx, 7)
-				print(numbers) # Prints [2, 4, 7, 8, 10]
-
-				var fruits = ["Apple", "Lemon", "Lemon", "Orange"]
-				print(fruits.bsearch("Lemon", true))  # Prints 1, points at the first "Lemon".
-				print(fruits.bsearch("Lemon", false)) # Prints 3, points at "Orange".
+				numbers.Insert(idx, 7);
+				GD.Print(numbers); // Prints [2, 4, 7, 8, 10]
 				[/codeblock]
 				[b]Note:[/b] Calling [method bsearch] on an [i]unsorted[/i] array will result in unexpected behavior. Use [method sort] before calling this method.
 			</description>
@@ -268,26 +265,7 @@
 				Returns the index of [param value] in the sorted array. If it cannot be found, returns where [param value] should be inserted to keep the array sorted (using [param func] for the comparisons). The algorithm used is [url=https://en.wikipedia.org/wiki/Binary_search_algorithm]binary search[/url].
 				Similar to [method sort_custom], [param func] is called as many times as necessary, receiving one array element and [param value] as arguments. The function should return [code]true[/code] if the array element should be [i]behind[/i] [param value], otherwise it should return [code]false[/code].
 				If [param before] is [code]true[/code] (as by default), the returned index comes before all existing elements equal to [param value] in the array.
-				[codeblock]
-				func sort_by_amount(a, b):
-					if a[1] &lt; b[1]:
-						return true
-					return false
-
-				func _ready():
-					var my_items = [["Tomato", 2], ["Kiwi", 5], ["Rice", 9]]
-
-					var apple = ["Apple", 5]
-					# "Apple" is inserted before "Kiwi".
-					my_items.insert(my_items.bsearch_custom(apple, sort_by_amount, true), apple)
-
-					var banana = ["Banana", 5]
-					# "Banana" is inserted after "Kiwi".
-					my_items.insert(my_items.bsearch_custom(banana, sort_by_amount, false), banana)
-
-					# Prints [["Tomato", 2], ["Apple", 5], ["Kiwi", 5], ["Banana", 5], ["Rice", 9]]
-					print(my_items)
-				[/codeblock]
+				[b]Note:[/b] In C#, this method is not supported.
 				[b]Note:[/b] Calling [method bsearch_custom] on an [i]unsorted[/i] array will result in unexpected behavior. Use [method sort_custom] with [param func] before calling this method.
 			</description>
 		</method>
@@ -352,15 +330,20 @@
 			<description>
 				Calls the given [Callable] on each element in the array and returns a new, filtered [Array].
 				The [param callable] receives one of the array elements as an argument, and should return [code]true[/code] to add the element to the filtered array, or [code]false[/code] to exclude it.
-				[codeblock]
-				func is_even(number):
-					return number % 2 == 0
+				[codeblock lang=csharp]
+				private static bool IsEven(int number)
+				{
+					return number % 2 == 0;
+				}
 
-				func _ready():
-					print([1, 4, 5, 8].filter(is_even)) # Prints [4, 8]
+				public override void _Ready()
+				{
+					// Prints [4, 8]
+					GD.Print(new Godot.Collections.Array&lt;int&gt;(new Godot.Collections.Array&lt;int&gt; { 1, 4, 5, 8 }.Where(IsEven)));
 
-					# Same as above, but using a lambda function.
-					print([1, 4, 5, 8].filter(func(number): return number % 2 == 0))
+					// Same as above, but using a lambda function.
+					GD.Print(new Godot.Collections.Array&lt;int&gt;(new Godot.Collections.Array&lt;int&gt; { 1, 4, 5, 8 }.Where(number =&gt; number % 2 == 0)));
+				}
 				[/codeblock]
 				See also [method any], [method all], [method map] and [method reduce].
 			</description>
@@ -371,7 +354,7 @@
 			<param index="1" name="from" type="int" default="0" />
 			<description>
 				Returns the index of the [b]first[/b] occurrence of [param what] in this array, or [code]-1[/code] if there are none. The search's start can be specified with [param from], continuing to the end of the array.
-				[b]Note:[/b] If you just want to know whether the array contains [param what], use [method has] ([code]Contains[/code] in C#). In GDScript, you may also use the [code]in[/code] operator.
+				[b]Note:[/b] If you just want to know whether the array contains [param what], use [method has] ([code]Contains[/code] in C#).
 				[b]Note:[/b] For performance reasons, the search is affected by [param what]'s [enum Variant.Type]. For example, [code]7[/code] ([int]) and [code]7.0[/code] ([float]) are not considered equal for this method.
 			</description>
 		</method>
@@ -383,22 +366,23 @@
 				Returns the index of the [b]first[/b] element in the array that causes [param callable] to return [code]true[/code], or [code]-1[/code] if there are none. The search's start can be specified with [param from], continuing to the end of the array.
 				[param callable] takes an element of the array and returns a [bool].
 				[b]Note:[/b] If you just want to know whether the array contains [i]anything[/i] that satisfies [param callable], use [method any].
-				[codeblocks]
-				[gdscript]
-				func is_even(number):
-					return number % 2 == 0
+				In C#, this method is not available; use [code]FindIndex[/code] from [code]System.Linq[/code] and [code]System.Collections.Generic[/code] instead:
+				[codeblock lang=csharp]
+				private static bool IsEven(int number)
+				{
+					return number % 2 == 0;
+				}
 
-				func _ready():
-					print([1, 3, 4, 7].find_custom(is_even.bind())) # Prints 2
+				public override void _Ready()
+				{
+					var numbers = new Godot.Collections.Array&lt;int&gt; { 1, 3, 4, 7 };
+					GD.Print(numbers.ToList().FindIndex(IsEven)); // Prints 2
 
-				# Another example using `bind()` to pass an additional parameter:
-				func is_specific_number(number, expected):
-					return number == expected
-
-				func _ready():
-					print([1, 3, 4, 7].find_custom(is_specific_number.bind(4))) # Prints 2
-				[/gdscript]
-				[/codeblocks]
+					// Another example using a lambda function to pass an additional parameter:
+					int expected = 4;
+					GD.Print(numbers.ToList().FindIndex(number =&gt; number == expected)); // Prints 2
+				}
+				[/codeblock]
 			</description>
 		</method>
 		<method name="front" qualifiers="const">
@@ -447,11 +431,6 @@
 				GD.Print(arr.Contains(7));         // Prints True
 				GD.Print(arr.Contains("7"));       // Prints False
 				[/codeblock]
-				In GDScript, this is equivalent to the [code]in[/code] operator:
-				[codeblock]
-				if 4 in [2, 4, 6, 8]:
-					print("4 is here!") # Will be printed.
-				[/codeblock]
 				[b]Note:[/b] For performance reasons, the search is affected by the [param value]'s [enum Variant.Type]. For example, [code]7[/code] ([int]) and [code]7.0[/code] ([float]) are not considered equal for this method.
 			</description>
 		</method>
@@ -482,7 +461,6 @@
 			<return type="bool" />
 			<description>
 				Returns [code]true[/code] if the array is read-only. See [method make_read_only].
-				In GDScript, arrays are automatically read-only if declared with the [code]const[/code] keyword.
 			</description>
 		</method>
 		<method name="is_same_typed" qualifiers="const">
@@ -496,18 +474,13 @@
 			<return type="bool" />
 			<description>
 				Returns [code]true[/code] if the array is typed. Typed arrays can only contain elements of a specific type, as defined by the typed array constructor. The methods of a typed array are still expected to return a generic [Variant].
-				In GDScript, it is possible to define a typed array with static typing:
-				[codeblock]
-				var numbers: Array[float] = [0.2, 4.2, -2.0]
-				print(numbers.is_typed()) # Prints true
-				[/codeblock]
+				In C#, a typed array is defined with the generic [code]Godot.Collections.Array&lt;T&gt;[/code] type.
 			</description>
 		</method>
 		<method name="make_read_only">
 			<return type="void" />
 			<description>
 				Makes the array read-only. The array's elements cannot be overridden with different values, and their order cannot change. Does not apply to nested elements, such as dictionaries.
-				In GDScript, arrays are automatically read-only if declared with the [code]const[/code] keyword.
 			</description>
 		</method>
 		<method name="map" qualifiers="const">
@@ -516,15 +489,20 @@
 			<description>
 				Calls the given [Callable] for each element in the array and returns a new array filled with values returned by the [param callable].
 				The [param callable] should take one [Variant] parameter (the current array element) and can return any [Variant].
-				[codeblock]
-				func double(number):
-					return number * 2
+				[codeblock lang=csharp]
+				private static int Double(int number)
+				{
+					return number * 2;
+				}
 
-				func _ready():
-					print([1, 2, 3].map(double)) # Prints [2, 4, 6]
+				public override void _Ready()
+				{
+					// Prints [2, 4, 6]
+					GD.Print(new Godot.Collections.Array&lt;int&gt;(new Godot.Collections.Array&lt;int&gt; { 1, 2, 3 }.Select(Double)));
 
-					# Same as above, but using a lambda function.
-					print([1, 2, 3].map(func(element): return element * 2))
+					// Same as above, but using a lambda function.
+					GD.Print(new Godot.Collections.Array&lt;int&gt;(new Godot.Collections.Array&lt;int&gt; { 1, 2, 3 }.Select(element =&gt; element * 2)));
+				}
 				[/codeblock]
 				See also [method filter], [method reduce], [method any] and [method all].
 			</description>
@@ -596,38 +574,52 @@
 			<description>
 				Calls the given [Callable] for each element in array, accumulates the result in [param accum], then returns it.
 				The [param callable] takes two arguments: the current value of [param accum] and the current array element. If [param accum] is [code]null[/code] (as by default), the iteration will start from the second element, with the first one used as initial value of [param accum].
-				[codeblock]
-				func sum(accum, number):
-					return accum + number
+				In C#, the equivalent is [code]Aggregate[/code] from [code]System.Linq[/code]:
+				[codeblock lang=csharp]
+				private static int Sum(int accum, int number)
+				{
+					return accum + number;
+				}
 
-				func _ready():
-					print([1, 2, 3].reduce(sum, 0))  # Prints 6
-					print([1, 2, 3].reduce(sum, 10)) # Prints 16
+				public override void _Ready()
+				{
+					var numbers = new Godot.Collections.Array&lt;int&gt; { 1, 2, 3 };
+					GD.Print(numbers.Aggregate(0, Sum));  // Prints 6
+					GD.Print(numbers.Aggregate(10, Sum)); // Prints 16
 
-					# Same as above, but using a lambda function.
-					print([1, 2, 3].reduce(func(accum, number): return accum + number, 10))
+					// Same as above, but using a lambda function.
+					GD.Print(numbers.Aggregate(10, (accum, number) =&gt; accum + number));
+				}
 				[/codeblock]
 				If [method max] is not desirable, this method may also be used to implement a custom comparator:
-				[codeblock]
-				func _ready():
-					var arr = [Vector2i(5, 0), Vector2i(3, 4), Vector2i(1, 2)]
+				[codeblock lang=csharp]
+				public override void _Ready()
+				{
+					var arr = new Godot.Collections.Array&lt;Vector2I&gt; { new Vector2I(5, 0), new Vector2I(3, 4), new Vector2I(1, 2) };
 
-					var longest_vec = arr.reduce(func(max, vec): return vec if is_length_greater(vec, max) else max)
-					print(longest_vec) # Prints (3, 4)
+					Vector2I longestVec = arr.Aggregate((max, vec) =&gt; IsLengthGreater(vec, max) ? vec : max);
+					GD.Print(longestVec); // Prints (3, 4)
+				}
 
-				func is_length_greater(a, b):
-					return a.length() &gt; b.length()
+				private static bool IsLengthGreater(Vector2I a, Vector2I b)
+				{
+					return a.Length() &gt; b.Length();
+				}
 				[/codeblock]
 				This method can also be used to count how many elements in an array satisfy a certain condition, similar to [method count]:
-				[codeblock]
-				func is_even(number):
-					return number % 2 == 0
+				[codeblock lang=csharp]
+				private static bool IsEven(int number)
+				{
+					return number % 2 == 0;
+				}
 
-				func _ready():
-					var arr = [1, 2, 3, 4, 5]
-					# If the current element is even, increment count, otherwise leave count the same.
-					var even_count = arr.reduce(func(count, next): return count + 1 if is_even(next) else count, 0)
-					print(even_count) # Prints 2
+				public override void _Ready()
+				{
+					var arr = new Godot.Collections.Array&lt;int&gt; { 1, 2, 3, 4, 5 };
+					// If the current element is even, increment count, otherwise leave count the same.
+					int evenCount = arr.Aggregate(0, (count, next) =&gt; IsEven(next) ? count + 1 : count);
+					GD.Print(evenCount); // Prints 2
+				}
 				[/codeblock]
 				See also [method map], [method filter], [method any], and [method all].
 			</description>
@@ -704,15 +696,16 @@
 				If either [param begin] or [param end] are negative, their value is relative to the end of the array.
 				If [param step] is negative, this method iterates through the array in reverse, returning a slice ordered backwards. For this to work, [param begin] must be greater than [param end].
 				If [param deep] is [code]true[/code], all nested [Array] and [Dictionary] elements in the slice are duplicated from the original, recursively. See also [method duplicate].
-				[codeblock]
-				var letters = ["A", "B", "C", "D", "E", "F"]
+				[codeblock lang=csharp]
+				Godot.Collections.Array letters = ["A", "B", "C", "D", "E", "F"];
 
-				print(letters.slice(0, 2))  # Prints ["A", "B"]
-				print(letters.slice(2, -2)) # Prints ["C", "D"]
-				print(letters.slice(-2, 6)) # Prints ["E", "F"]
+				// In C#, this method is renamed to `GetSliceRange`.
+				GD.Print(letters.GetSliceRange(0, 2));  // Prints ["A", "B"]
+				GD.Print(letters.GetSliceRange(2, -2)); // Prints ["C", "D"]
+				GD.Print(letters.GetSliceRange(-2, 6)); // Prints ["E", "F"]
 
-				print(letters.slice(0, 6, 2))  # Prints ["A", "C", "E"]
-				print(letters.slice(4, 1, -1)) # Prints ["E", "D", "C"]
+				GD.Print(letters.GetSliceRange(0, 6, 2));  // Prints ["A", "C", "E"]
+				GD.Print(letters.GetSliceRange(4, 1, -1)); // Prints ["E", "D", "C"]
 				[/codeblock]
 			</description>
 		</method>
@@ -734,28 +727,16 @@
 			<description>
 				Sorts the array using a custom [Callable].
 				[param func] is called as many times as necessary, receiving two array elements as arguments. The function should return [code]true[/code] if the first element should be moved [i]before[/i] the second one, otherwise it should return [code]false[/code].
-				[codeblock]
-				func sort_ascending(a, b):
-					if a[1] &lt; b[1]:
-						return true
-					return false
+				[b]Note:[/b] In C#, this method is not supported. Use [code]OrderBy[/code] from [code]System.Linq[/code] instead:
+				[codeblock lang=csharp]
+				Godot.Collections.Array myItems = [new Godot.Collections.Array { "Tomato", 5 }, new Godot.Collections.Array { "Apple", 9 }, new Godot.Collections.Array { "Rice", 4 }];
+				var sorted = new Godot.Collections.Array(myItems.OrderBy(item =&gt; item.AsGodotArray()[1].AsInt32()));
+				GD.Print(sorted); // Prints [["Rice", 4], ["Tomato", 5], ["Apple", 9]]
 
-				func _ready():
-					var my_items = [["Tomato", 5], ["Apple", 9], ["Rice", 4]]
-					my_items.sort_custom(sort_ascending)
-					print(my_items) # Prints [["Rice", 4], ["Tomato", 5], ["Apple", 9]]
-
-					# Sort descending, using a lambda function.
-					my_items.sort_custom(func(a, b): return a[1] &gt; b[1])
-					print(my_items) # Prints [["Apple", 9], ["Tomato", 5], ["Rice", 4]]
+				// Sort descending.
+				sorted = new Godot.Collections.Array(myItems.OrderByDescending(item =&gt; item.AsGodotArray()[1].AsInt32()));
+				GD.Print(sorted); // Prints [["Apple", 9], ["Tomato", 5], ["Rice", 4]]
 				[/codeblock]
-				It may also be necessary to use this method to sort strings by natural order, with [method String.naturalnocasecmp_to], as in the following example:
-				[codeblock]
-				var files = ["newfile1", "newfile2", "newfile10", "newfile11"]
-				files.sort_custom(func(a, b): return a.naturalnocasecmp_to(b) &lt; 0)
-				print(files) # Prints ["newfile1", "newfile2", "newfile10", "newfile11"]
-				[/codeblock]
-				[b]Note:[/b] In C#, this method is not supported.
 				[b]Note:[/b] The sorting algorithm used is not [url=https://en.wikipedia.org/wiki/Sorting_algorithm#Stability]stable[/url]. This means that values considered equal may have their order changed when calling this method.
 				[b]Note:[/b] You should not randomize the return value of [param func], as the heapsort algorithm expects a consistent result. Randomizing the return value will result in unexpected behavior.
 			</description>

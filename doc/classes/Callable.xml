@@ -21,33 +21,24 @@
 			callable.Call("invalid"); // Invalid call, should have 3 arguments.
 		}
 		[/codeblock]
-		In GDScript, it's possible to create lambda functions within a method. Lambda functions are custom callables that are not associated with an [Object] instance. Optionally, lambda functions can also be named. The name will be displayed in the debugger, or when calling [method get_method].
-		[codeblock]
-		func _init():
-			var my_lambda = func (message):
-				print(message)
+		In C#, lambda functions and other delegates can be wrapped in a [Callable] with [code]Callable.From[/code]. Such callables are custom callables that are not associated with an [Object] instance.
+		[codeblock lang=csharp]
+		public override void _Ready()
+		{
+			var myLambda = Callable.From((string message) =&gt; GD.Print(message));
 
-			# Prints "Hello everyone!"
-			my_lambda.call("Hello everyone!")
+			// Prints "Hello everyone!"
+			myLambda.Call("Hello everyone!");
 
-			# Prints "Attack!", when the button_pressed signal is emitted.
-			button_pressed.connect(func(): print("Attack!"))
+			// Prints "Attack!", when the ButtonPressed signal is emitted.
+			Connect(SignalName.ButtonPressed, Callable.From(() =&gt; GD.Print("Attack!")));
+		}
 		[/codeblock]
-		In GDScript, you can access methods and global functions as [Callable]s:
-		[codeblock]
-		tween.tween_callback(node.queue_free)  # Object methods.
-		tween.tween_callback(array.clear)  # Methods of built-in types.
-		tween.tween_callback(print.bind("Test"))  # Global functions.
-		[/codeblock]
-		[b]Note:[/b] [Dictionary] does not support the above due to ambiguity with keys.
-		[codeblock]
-		var dictionary = { "hello": "world" }
-
-		# This will not work, `clear` is treated as a key.
-		tween.tween_callback(dictionary.clear)
-
-		# This will work.
-		tween.tween_callback(Callable.create(dictionary, "clear"))
+		Methods of objects and other delegates can be passed as [Callable]s in the same way:
+		[codeblock lang=csharp]
+		tween.TweenCallback(Callable.From(node.QueueFree)); // Object methods.
+		tween.TweenCallback(Callable.From(array.Clear)); // Methods of built-in types.
+		tween.TweenCallback(Callable.From(() =&gt; GD.Print("Test"))); // Global functions.
 		[/codeblock]
 		[b]Note:[/b] In a boolean context, a callable will evaluate to [code]false[/code] if it's null (see [method is_null]). Otherwise, a callable will always evaluate to [code]true[/code].
 	</description>
@@ -126,7 +117,7 @@
 			<param index="1" name="method" type="StringName" />
 			<description>
 				Creates a new [Callable] for the method named [param method] in the specified [param variant]. To represent a method of a built-in [Variant] type, a custom callable is used (see [method is_custom]). If [param variant] is [Object], then a standard callable will be created instead.
-				[b]Note:[/b] This method is always necessary for the [Dictionary] type, as property syntax is used to access its entries. You may also use this method when [param variant]'s type is not known in advance (for polymorphism).
+				[b]Note:[/b] You may use this method when [param variant]'s type is not known in advance (for polymorphism).
 			</description>
 		</method>
 		<method name="get_argument_count" qualifiers="const">
@@ -139,13 +130,6 @@
 			<return type="Array" />
 			<description>
 				Returns the array of arguments bound via successive [method bind] or [method unbind] calls. These arguments will be added [i]after[/i] the arguments passed to the call, from which [method get_unbound_arguments_count] arguments on the right have been previously excluded.
-				[codeblock]
-				func get_effective_arguments(callable, call_args):
-					assert(call_args.size() - callable.get_unbound_arguments_count() &gt;= 0)
-					var result = call_args.slice(0, call_args.size() - callable.get_unbound_arguments_count())
-					result.append_array(callable.get_bound_arguments())
-					return result
-				[/codeblock]
 			</description>
 		</method>
 		<method name="get_bound_arguments_count" qualifiers="const">
@@ -158,7 +142,7 @@
 		<method name="get_method" qualifiers="const">
 			<return type="StringName" />
 			<description>
-				Returns the name of the method represented by this [Callable]. If the callable is a GDScript lambda function, returns the function's name or [code]"&lt;anonymous lambda&gt;"[/code].
+				Returns the name of the method represented by this [Callable].
 			</description>
 		</method>
 		<method name="get_object" qualifiers="const">
@@ -193,7 +177,6 @@
 				Returns [code]true[/code] if this [Callable] is a custom callable. Custom callables are used:
 				- for binding/unbinding arguments (see [method bind] and [method unbind]);
 				- for representing methods of built-in [Variant] types (see [method create]);
-				- for representing global and lambda functions in GDScript;
 				- for other purposes in the core, GDExtension, and C#.
 			</description>
 		</method>
@@ -222,11 +205,7 @@
 			<description>
 				Returns a copy of this [Callable] with a number of arguments unbound. In other words, when the new callable is called the last few arguments supplied by the user are ignored, according to [param argcount]. The remaining arguments are passed to the callable. This allows to use the original callable in a context that attempts to pass more arguments than this callable can handle, e.g. a signal with a fixed number of arguments. See also [method bind].
 				[b]Note:[/b] When this method is chained with other similar methods, the order in which the argument list is modified is read from right to left.
-				[codeblock]
-				func _ready():
-					foo.unbind(1).call(1, 2) # Calls foo(1).
-					foo.bind(3, 4).unbind(1).call(1, 2) # Calls foo(1, 3, 4), note that it does not change the arguments from bind.
-				[/codeblock]
+				For example, unbinding 1 argument from a callable [code]foo[/code] and calling it with [code](1, 2)[/code] calls [code]foo(1)[/code]. Binding [code](3, 4)[/code], then unbinding 1 argument and calling it with [code](1, 2)[/code] calls [code]foo(1, 3, 4)[/code]: unbinding does not change the arguments from bind.
 			</description>
 		</method>
 	</methods>

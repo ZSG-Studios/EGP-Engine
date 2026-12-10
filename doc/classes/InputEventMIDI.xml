@@ -36,7 +36,6 @@
 		}
 		[/codeblock]
 		[b]Note:[/b] Godot does not support MIDI output, so there is no way to emit MIDI messages from Godot. Only MIDI input is supported.
-		[b]Note:[/b] On the Web platform, using MIDI input requires a browser permission to be granted first. This permission request is performed when calling [method OS.open_midi_inputs]. MIDI input will not work until the user accepts the permission request.
 	</description>
 	<tutorials>
 		<link title="MIDI Message Status Byte List">https://www.midi.org/specifications-old/item/table-2-expanded-messages-list-status-bytes</link>
@@ -72,11 +71,17 @@
 		<member name="velocity" type="int" setter="set_velocity" getter="get_velocity" default="0">
 			The velocity of the MIDI message. This value ranges from [code]0[/code] to [code]127[/code]. For a musical keyboard, this corresponds to how quickly the key was pressed, and is rarely above [code]110[/code] in practice.
 			[b]Note:[/b] Some MIDI devices may send a [constant MIDI_MESSAGE_NOTE_ON] message with [code]0[/code] velocity and expect it to be treated the same as a [constant MIDI_MESSAGE_NOTE_OFF] message. If necessary, this can be handled with a few lines of code:
-			[codeblock]
-			func _input(event):
-				if event is InputEventMIDI:
-					if event.message == MIDI_MESSAGE_NOTE_ON and event.velocity &gt; 0:
-						print("Note pressed!")
+			[codeblock lang=csharp]
+			public override void _Input(InputEvent @event)
+			{
+				if (@event is InputEventMidi midiEvent)
+				{
+					if (midiEvent.Message == MidiMessage.NoteOn &amp;&amp; midiEvent.Velocity &gt; 0)
+					{
+						GD.Print("Note pressed!");
+					}
+				}
+			}
 			[/codeblock]
 		</member>
 	</members>

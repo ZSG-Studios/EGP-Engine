@@ -90,7 +90,6 @@
 		[b]Note:[/b] In a boolean context, a dictionary will evaluate to [code]false[/code] if it's empty ([code]{}[/code]). Otherwise, a dictionary will always evaluate to [code]true[/code].
 	</description>
 	<tutorials>
-		<link title="GDScript basics: Dictionary">$DOCS_URL/tutorials/scripting/gdscript/gdscript_basics.html#dictionary</link>
 		<link title="Voxel Game Demo">https://store.godotengine.org/asset/godot-foundation/voxel-game-demo/</link>
 		<link title="Operating System Testing Demo">https://store.godotengine.org/asset/godot-foundation/operating-system-testing-demo/</link>
 	</tutorials>
@@ -176,11 +175,9 @@
 			<description>
 				Returns the corresponding value for the given [param key] in the dictionary. If the [param key] does not exist, returns [param default], or [code]null[/code] if the parameter is omitted.
 				[b]Note:[/b] If the [param default] argument is computationally expensive or has unwanted side effects, consider using the [method has] method instead:
-				[codeblock]
-				# Always calls `expensive_function()`.
-				dict.get("key", expensive_function())
-				# Calls `expensive_function()` only if the key does not exist.
-				dict.get("key") if dict.has("key") else expensive_function()
+				[codeblock lang=csharp]
+				// Calls `ExpensiveFunction()` only if the key does not exist.
+				Variant value = dict.TryGetValue("key", out Variant found) ? found : ExpensiveFunction();
 				[/codeblock]
 			</description>
 		</method>
@@ -244,11 +241,6 @@
 				GD.Print(myDict.ContainsKey(210));     // Prints True
 				GD.Print(myDict.ContainsKey(4));       // Prints False
 				[/codeblock]
-				In GDScript, this is equivalent to the [code]in[/code] operator:
-				[codeblock]
-				if "Godot" in { "Godot": 4 }:
-					print("The key is here!") # Will be printed.
-				[/codeblock]
 				[b]Note:[/b] This method returns [code]true[/code] as long as the [param key] exists, even if its corresponding value is [code]null[/code].
 			</description>
 		</method>
@@ -257,9 +249,10 @@
 			<param index="0" name="keys" type="Array" />
 			<description>
 				Returns [code]true[/code] if the dictionary contains all keys in the given [param keys] array.
-				[codeblock]
-				var data = { "width": 10, "height": 20 }
-				data.has_all(["height", "width"]) # Returns true
+				[codeblock lang=csharp]
+				var data = new Godot.Collections.Dictionary { { "width", 10 }, { "height", 20 } };
+				// In C#, this method is not available. Use `ContainsKey()` for each key instead.
+				GD.Print(new[] { "height", "width" }.All(key =&gt; data.ContainsKey(key))); // Prints True
 				[/codeblock]
 			</description>
 		</method>
@@ -378,13 +371,18 @@
 			<description>
 				Returns a copy of this dictionary merged with the other [param dictionary]. By default, duplicate keys are not copied over, unless [param overwrite] is [code]true[/code]. See also [method merge].
 				This method is useful for quickly making dictionaries with default values:
-				[codeblock]
-				var base = { "fruit": "apple", "vegetable": "potato" }
-				var extra = { "fruit": "orange", "dressing": "vinegar" }
-				# Prints { "fruit": "orange", "vegetable": "potato", "dressing": "vinegar" }
-				print(extra.merged(base))
-				# Prints { "fruit": "apple", "vegetable": "potato", "dressing": "vinegar" }
-				print(extra.merged(base, true))
+				[codeblock lang=csharp]
+				var baseDict = new Godot.Collections.Dictionary { { "fruit", "apple" }, { "vegetable", "potato" } };
+				var extra = new Godot.Collections.Dictionary { { "fruit", "orange" }, { "dressing", "vinegar" } };
+
+				// In C#, this method is not available. Use `Duplicate()` and `Merge()` instead.
+				var merged = extra.Duplicate();
+				merged.Merge(baseDict);
+				GD.Print(merged); // Prints { "fruit": "orange", "dressing": "vinegar", "vegetable": "potato" }
+
+				merged = extra.Duplicate();
+				merged.Merge(baseDict, true);
+				GD.Print(merged); // Prints { "fruit": "apple", "dressing": "vinegar", "vegetable": "potato" }
 				[/codeblock]
 			</description>
 		</method>
@@ -414,13 +412,7 @@
 			<return type="void" />
 			<description>
 				Sorts the dictionary in ascending order, by key. The final order is dependent on the "less than" ([code]&lt;[/code]) comparison between keys.
-				[codeblocks]
-				[gdscript]
-				var numbers = { "c": 2, "a": 0, "b": 1 }
-				numbers.sort()
-				print(numbers) # Prints { "a": 0, "b": 1, "c": 2 }
-				[/gdscript]
-				[/codeblocks]
+				For example, sorting [code]{ "c": 2, "a": 0, "b": 1 }[/code] results in [code]{ "a": 0, "b": 1, "c": 2 }[/code].
 				This method ensures that the dictionary's entries are ordered consistently when [method keys] or [method values] are called, or when the dictionary needs to be converted to a string through [method @GlobalScope.str] or [method JSON.stringify].
 			</description>
 		</method>
