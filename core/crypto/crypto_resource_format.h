@@ -44,7 +44,7 @@ public:
 	virtual String get_resource_type(const String &p_path) const override;
 
 	// Treat certificates as text files, do not generate a `*.{crt,key,pub}.uid` file.
-	virtual ResourceUID::ID get_resource_uid(const String &p_path) const override { return ResourceUID::INVALID_ID; }
+	virtual ResourceUID::ID get_resource_uid([[maybe_unused]] const String &p_path) const override { return ResourceUID::INVALID_ID; }
 	virtual bool has_custom_uid_support() const override { return true; }
 };
 
