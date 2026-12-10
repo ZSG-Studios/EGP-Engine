@@ -32,6 +32,7 @@
 
 #include "jolt_joint_helpers_2d.h"
 
+#include "../misc/jolt_math_2d.h"
 #include "../objects/jolt_body_2d.h"
 #include "../spaces/jolt_space_2d.h"
 
@@ -63,7 +64,7 @@ JoltPinJoint2D::JoltPinJoint2D(const JoltJoint2D &p_old_joint, JoltBody2D *p_bod
 
 	// GodotPinJoint2D: A's origin .angle_to_point(B's origin), only with a body B.
 	if (body_b != nullptr) {
-		initial_angle = (body_b->get_transform().get_origin() - body_a->get_transform().get_origin()).angle();
+		initial_angle = JoltMath2D::angle(body_b->get_transform().get_origin() - body_a->get_transform().get_origin());
 	}
 
 	rebuild();

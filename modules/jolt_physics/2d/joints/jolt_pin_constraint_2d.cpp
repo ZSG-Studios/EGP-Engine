@@ -31,6 +31,7 @@
 #include "jolt_pin_constraint_2d.h"
 
 #include "../misc/jolt_2d_units.h"
+#include "../misc/jolt_math_2d.h"
 
 #include "core/math/math_funcs.h"
 
@@ -87,7 +88,7 @@ void JoltPinConstraint2D::set_motor(bool p_enabled, real_t p_target_velocity) {
 real_t JoltPinConstraint2D::get_line_angle() const {
 	const JPH::Vec3 line = JPH::Vec3(mBody2->GetPosition() - mBody1->GetPosition());
 	const Vector2 diff_vector(static_cast<real_t>(line.GetX()), static_cast<real_t>(line.GetY()));
-	return diff_vector.rotated(-initial_angle).angle();
+	return JoltMath2D::angle(JoltMath2D::rotated(diff_vector, -initial_angle));
 }
 
 void JoltPinConstraint2D::NotifyShapeChanged(const JPH::BodyID &p_body_id, JPH::Vec3Arg p_delta_com) {
@@ -198,9 +199,9 @@ void JoltPinConstraint2D::WarmStartVelocityConstraint(float p_warm_start_impulse
 		} else if (dist < limit_lower) {
 			pdist = dist - limit_lower;
 		}
-		const real_t error_bias = static_cast<real_t>(Math::pow(1.0 - 0.15, 60.0));
+		const real_t error_bias = static_cast<real_t>(JoltMath2D::pow(1.0 - 0.15, 60.0));
 		// Calculate bias velocity.
-		const real_t bias_coefficient = real_t(1.0) - Math::pow(error_bias, step);
+		const real_t bias_coefficient = real_t(1.0) - static_cast<real_t>(JoltMath2D::pow(static_cast<double>(error_bias), static_cast<double>(step)));
 		bias_velocity = CLAMP(bias_coefficient * pdist / step, -_get_max_bias(), _get_max_bias());
 	}
 	if (bias_velocity == real_t(0.0)) {

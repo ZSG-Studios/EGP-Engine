@@ -30,6 +30,8 @@
 
 #include "jolt_damped_spring_constraint_2d.h"
 
+#include "../misc/jolt_math_2d.h"
+
 #include "core/math/math_funcs.h"
 
 #include <Jolt/Physics/Body/Body.h>
@@ -132,7 +134,7 @@ void JoltDampedSpringConstraint2D::SetupVelocityConstraint(float p_delta_time) {
 	n_mass = 1.0f / k;
 
 	target_vrn = 0.0f;
-	v_coef = 1.0f - Math::exp(-damping * (p_step)*k);
+	v_coef = 1.0f - static_cast<real_t>(JoltMath2D::exp(static_cast<double>(-damping * (p_step)*k)));
 
 	// Calculate spring force.
 	const real_t f_spring = (rest_length - dist) * stiffness;
