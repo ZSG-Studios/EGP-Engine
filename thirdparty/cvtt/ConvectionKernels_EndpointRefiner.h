@@ -141,7 +141,7 @@ namespace cvtt
                 }
             }
 
-            void GetRefinedEndpointsLDR(MUInt15 endPoint[2][TVectorSize], int numRealChannels, const ParallelMath::RoundTowardNearestForScope *roundingMode)
+            void GetRefinedEndpointsLDR(MUInt15 endPoint[2][TVectorSize], [[maybe_unused]] int numRealChannels, const ParallelMath::RoundTowardNearestForScope *roundingMode)
             {
                 MFloat floatEndPoint[2][TVectorSize];
                 GetRefinedEndpoints(floatEndPoint);

@@ -22,7 +22,7 @@ namespace cvtt
             static int TweakRoundsForRange(int range);
 
             template<int TVectorSize>
-            static void ComputeErrorLDR(uint32_t flags, const MUInt15 reconstructed[TVectorSize], const MUInt15 original[TVectorSize], int numRealChannels, AggregatedError<TVectorSize> &aggError)
+            static void ComputeErrorLDR([[maybe_unused]] uint32_t flags, const MUInt15 reconstructed[TVectorSize], const MUInt15 original[TVectorSize], int numRealChannels, AggregatedError<TVectorSize> &aggError)
             {
                 for (int ch = 0; ch < numRealChannels; ch++)
                     aggError.Add(ParallelMath::SqDiffUInt8(reconstructed[ch], original[ch]), ch);

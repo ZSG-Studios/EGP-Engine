@@ -143,6 +143,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-revert-bc6h-reorg.patch` ([GH-73715](https://github.com/godotengine/godot/pull/73715))
+- `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## d3d12ma

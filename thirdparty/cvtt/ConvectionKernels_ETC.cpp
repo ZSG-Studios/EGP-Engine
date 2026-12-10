@@ -884,7 +884,7 @@ void cvtt::Internal::ETCComputer::EncodeHMode(uint8_t *outputBuffer, MFloat &bes
     }
 }
 
-void cvtt::Internal::ETCComputer::EncodeVirtualTModePunchthrough(uint8_t *outputBuffer, MFloat &bestError, const ParallelMath::Int16CompFlag isIsolatedBase[16], const MUInt15 pixels[16][3], const MFloat preWeightedPixels[16][3], const ParallelMath::Int16CompFlag isTransparent[16], const ParallelMath::Int16CompFlag& anyTransparent, const ParallelMath::Int16CompFlag& allTransparent, const Options &options)
+void cvtt::Internal::ETCComputer::EncodeVirtualTModePunchthrough(uint8_t *outputBuffer, MFloat &bestError, const ParallelMath::Int16CompFlag isIsolatedBase[16], const MUInt15 pixels[16][3], const MFloat preWeightedPixels[16][3], const ParallelMath::Int16CompFlag isTransparent[16], const ParallelMath::Int16CompFlag&, const ParallelMath::Int16CompFlag&, const Options &options)
 {
     // We treat T and H mode as the same mode ("Virtual T mode") with punchthrough, because of how the colors work:
     //
@@ -1899,7 +1899,7 @@ void cvtt::Internal::ETCComputer::CompressETC2AlphaBlock(uint8_t *outputBuffer, 
     CompressETC2AlphaBlockInternal(outputBuffer, pixels, false, false, options);
 }
 
-void cvtt::Internal::ETCComputer::CompressETC2AlphaBlockInternal(uint8_t *outputBuffer, const MUInt15 pixels[16], bool is11Bit, bool isSigned, const Options &options)
+void cvtt::Internal::ETCComputer::CompressETC2AlphaBlockInternal(uint8_t *outputBuffer, const MUInt15 pixels[16], bool is11Bit, bool isSigned, const Options &)
 {
     MUInt15 minAlpha = ParallelMath::MakeUInt15(is11Bit ? 2047 : 255);
     MUInt15 maxAlpha = ParallelMath::MakeUInt15(0);
