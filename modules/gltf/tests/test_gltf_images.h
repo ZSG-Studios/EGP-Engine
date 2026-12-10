@@ -61,6 +61,7 @@ Ref<Texture2D> _check_texture(Node *p_node) {
 }
 
 TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
+	TestResourcePathGuard resource_path_guard;
 	init("gltf_images_external_export_import");
 	// Setup scene.
 	Ref<ImageTexture> original_texture;
@@ -106,6 +107,7 @@ TEST_CASE("[SceneTree][Node] Export GLTF with external texture and import") {
 }
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder with external texture") {
+	TestResourcePathGuard resource_path_guard;
 	init("gltf_placed_in_dot_godot_imported", "res://.godot/imported");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
@@ -125,6 +127,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF from .godot/imported folder wit
 }
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// directory") {
+	TestResourcePathGuard resource_path_guard;
 	init("gltf_pointing_to_texture_outside_of_res_folder", "res://");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);
@@ -152,6 +155,7 @@ TEST_CASE("[SceneTree][Node][Editor] Import GLTF with texture outside of res:// 
 }
 
 TEST_CASE("[SceneTree][Node][Editor] Import GLTF with embedded texture, check how it got extracted") {
+	TestResourcePathGuard resource_path_guard;
 	init("gltf_embedded_texture", "res://");
 
 	EditorFileSystem *efs = memnew(EditorFileSystem);

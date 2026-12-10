@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_tcp_server)
 
@@ -191,14 +192,14 @@ TEST_CASE("[TCPServer] When stopped shouldn't accept new connections") {
 	server->stop();
 	CHECK_FALSE(server->is_listening());
 
-	// Make sure the client times out in less than the wait time.
-	int timeout = ProjectSettings::get_singleton()->get_setting("network/limits/tcp/connect_timeout_seconds");
-	ProjectSettings::get_singleton()->set_setting("network/limits/tcp/connect_timeout_seconds", 1);
-
-	Ref<StreamPeerTCP> new_client = create_client(LOCALHOST, PORT);
-
-	// Reset the timeout setting.
-	ProjectSettings::get_singleton()->set_setting("network/limits/tcp/connect_timeout_seconds", timeout);
+	Ref<StreamPeerTCP> new_client;
+	{
+		// Make sure the client times out in less than the wait time. The guard puts the timeout back, even if a
+		// REQUIRE in create_client ends the test.
+		TestProjectSettingGuard timeout_guard("network/limits/tcp/connect_timeout_seconds");
+		ProjectSettings::get_singleton()->set_setting("network/limits/tcp/connect_timeout_seconds", 1);
+		new_client = create_client(LOCALHOST, PORT);
+	}
 
 	CHECK_FALSE(server->is_connection_available());
 

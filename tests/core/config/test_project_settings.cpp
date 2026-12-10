@@ -84,6 +84,7 @@ TEST_CASE("[ProjectSettings] Non existing setting should return default value") 
 }
 
 TEST_CASE("[ProjectSettings] Set value should be returned when retrieved") {
+	TestProjectSettingGuard setting_guard("my_custom_setting");
 	CHECK_FALSE(ProjectSettings::get_singleton()->has_setting("my_custom_setting"));
 
 	Variant variant = ProjectSettings::get_singleton()->get_setting("my_custom_setting");
@@ -102,7 +103,7 @@ TEST_CASE("[ProjectSettings] Set value should be returned when retrieved") {
 }
 
 TEST_CASE("[ProjectSettings] localize_path") {
-	String old_resource_path = TestProjectSettingsInternalsAccessor::resource_path();
+	TestResourcePathGuard resource_path_guard;
 	TestProjectSettingsInternalsAccessor::resource_path() = DirAccess::create(DirAccess::ACCESS_FILESYSTEM)->get_current_dir();
 	String root_path = ProjectSettings::get_singleton()->get_resource_path();
 #ifdef WINDOWS_ENABLED
@@ -149,10 +150,10 @@ TEST_CASE("[ProjectSettings] localize_path") {
 	CHECK_EQ(ProjectSettings::get_singleton()->localize_path(root_path_win + "\\path\\.\\filename"), "res://path/filename");
 #endif
 
-	TestProjectSettingsInternalsAccessor::resource_path() = old_resource_path;
 }
 
 TEST_CASE("[SceneTree][ProjectSettings] settings_changed signal") {
+	TestProjectSettingGuard setting_guard("test_signal_setting");
 	SIGNAL_WATCH(ProjectSettings::get_singleton(), SNAME("settings_changed"));
 
 	ProjectSettings::get_singleton()->set_setting("test_signal_setting", "test_value");
@@ -165,6 +166,7 @@ TEST_CASE("[SceneTree][ProjectSettings] settings_changed signal") {
 
 TEST_CASE("[ProjectSettings] get_changed_settings basic functionality") {
 	String setting_name = "test_changed_setting";
+	TestProjectSettingGuard setting_guard(setting_name);
 	ProjectSettings::get_singleton()->set_setting(setting_name, "test_value");
 
 	PackedStringArray changes = ProjectSettings::get_singleton()->get_changed_settings();
@@ -172,6 +174,9 @@ TEST_CASE("[ProjectSettings] get_changed_settings basic functionality") {
 }
 
 TEST_CASE("[ProjectSettings] get_changed_settings multiple settings") {
+	TestProjectSettingGuard setting_guard_1("test_setting_1");
+	TestProjectSettingGuard setting_guard_2("test_setting_2");
+	TestProjectSettingGuard setting_guard_3("another_group/setting");
 	ProjectSettings::get_singleton()->set_setting("test_setting_1", "value1");
 	ProjectSettings::get_singleton()->set_setting("test_setting_2", "value2");
 	ProjectSettings::get_singleton()->set_setting("another_group/setting", "value3");
@@ -183,6 +188,10 @@ TEST_CASE("[ProjectSettings] get_changed_settings multiple settings") {
 }
 
 TEST_CASE("[ProjectSettings] check_changed_settings_in_group") {
+	TestProjectSettingGuard setting_guard_1("group1/setting1");
+	TestProjectSettingGuard setting_guard_2("group1/setting2");
+	TestProjectSettingGuard setting_guard_3("group2/setting1");
+	TestProjectSettingGuard setting_guard_4("other_setting");
 	ProjectSettings::get_singleton()->set_setting("group1/setting1", "value1");
 	ProjectSettings::get_singleton()->set_setting("group1/setting2", "value2");
 	ProjectSettings::get_singleton()->set_setting("group2/setting1", "value3");
@@ -197,6 +206,7 @@ TEST_CASE("[ProjectSettings] check_changed_settings_in_group") {
 }
 
 TEST_CASE("[SceneTree][ProjectSettings] Changes cleared after settings_changed signal") {
+	TestProjectSettingGuard setting_guard("signal_clear_test");
 	SIGNAL_WATCH(ProjectSettings::get_singleton(), SNAME("settings_changed"));
 
 	ProjectSettings::get_singleton()->set_setting("signal_clear_test", "value");
@@ -216,6 +226,7 @@ TEST_CASE("[SceneTree][ProjectSettings] Changes cleared after settings_changed s
 
 TEST_CASE("[ProjectSettings] No tracking when setting same value") {
 	String setting_name = "same_value_test";
+	TestProjectSettingGuard setting_guard(setting_name);
 	String test_value = "same_value";
 
 	ProjectSettings::get_singleton()->set_setting(setting_name, test_value);

@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "tests/test_macros.h"
+#include "tests/test_utils.h"
 
 TEST_FORCE_LINK(test_logger)
 
@@ -63,6 +64,7 @@ void cleanup_logs() {
 }
 
 TEST_CASE("[Logger][RotatedFileLogger] Creates the first log file and logs on it") {
+	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
 
 	String waiting_for_godot = "Waiting for Godot";
@@ -95,6 +97,7 @@ void get_log_files(Vector<String> &log_files) {
 
 // All things related to log file rotation are in the same test because testing it require some sleeps.
 TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
+	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
 
 	Vector<String> all_waiting_for_godot;
@@ -146,6 +149,7 @@ TEST_CASE("[Logger][RotatedFileLogger] Rotates logs files") {
 }
 
 TEST_CASE("[Logger][CompositeLogger] Logs the same into multiple loggers") {
+	TestProjectSettingGuard app_name_guard("application/config/name");
 	initialize_logs();
 
 	Vector<Logger *> all_loggers;

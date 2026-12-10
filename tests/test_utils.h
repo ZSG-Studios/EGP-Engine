@@ -30,7 +30,7 @@
 
 #pragma once
 
-class String;
+#include "core/variant/variant.h"
 
 namespace TestUtils {
 
@@ -47,4 +47,31 @@ String get_temp_path(const String &p_suffix);
 class TestProjectSettingsInternalsAccessor {
 public:
 	static String &resource_path();
+};
+
+// Puts back the resource path (res://) when it goes out of scope, even when a REQUIRE ends the test early, so a test
+// that points res:// at its own folder leaves no state for the cases after it (they all run in one process).
+class TestResourcePathGuard {
+	String resource_path;
+
+public:
+	TestResourcePathGuard();
+	~TestResourcePathGuard();
+
+	TestResourcePathGuard(const TestResourcePathGuard &) = delete;
+	TestResourcePathGuard &operator=(const TestResourcePathGuard &) = delete;
+};
+
+// Puts back one project setting when it goes out of scope: its value, or no setting at all if it had none.
+class TestProjectSettingGuard {
+	String name;
+	bool existed = false;
+	Variant value;
+
+public:
+	explicit TestProjectSettingGuard(const String &p_name);
+	~TestProjectSettingGuard();
+
+	TestProjectSettingGuard(const TestProjectSettingGuard &) = delete;
+	TestProjectSettingGuard &operator=(const TestProjectSettingGuard &) = delete;
 };

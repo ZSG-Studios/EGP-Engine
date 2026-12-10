@@ -56,3 +56,28 @@ String TestUtils::get_temp_path(const String &p_suffix) {
 String &TestProjectSettingsInternalsAccessor::resource_path() {
 	return ProjectSettings::get_singleton()->resource_path;
 }
+
+TestResourcePathGuard::TestResourcePathGuard() :
+		resource_path(TestProjectSettingsInternalsAccessor::resource_path()) {}
+
+TestResourcePathGuard::~TestResourcePathGuard() {
+	TestProjectSettingsInternalsAccessor::resource_path() = resource_path;
+}
+
+TestProjectSettingGuard::TestProjectSettingGuard(const String &p_name) :
+		name(p_name) {
+	ProjectSettings *ps = ProjectSettings::get_singleton();
+	existed = ps->has_setting(name);
+	if (existed) {
+		value = ps->get_setting(name);
+	}
+}
+
+TestProjectSettingGuard::~TestProjectSettingGuard() {
+	ProjectSettings *ps = ProjectSettings::get_singleton();
+	if (existed) {
+		ps->set_setting(name, value);
+	} else if (ps->has_setting(name)) {
+		ps->clear(name);
+	}
+}
