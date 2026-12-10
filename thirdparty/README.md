@@ -232,6 +232,7 @@ Patches:
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
 - `0007-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0008-shadowing.patch` (EGP: GCC warning set, see the commit)
+- `0009-defaulted-copy.patch` (EGP: GCC warning set, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.

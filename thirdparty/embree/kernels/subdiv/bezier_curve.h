@@ -155,9 +155,8 @@ namespace embree
       __forceinline CubicBezierCurve (const CubicBezierCurve<T1>& other)
       : v0(other.v0), v1(other.v1), v2(other.v2), v3(other.v3) {}
       
-      __forceinline CubicBezierCurve& operator= (const CubicBezierCurve& other) {
-        v0 = other.v0; v1 = other.v1; v2 = other.v2; v3 = other.v3; return *this;
-      }
+      CubicBezierCurve (const CubicBezierCurve& other) = default;
+      CubicBezierCurve& operator= (const CubicBezierCurve& other) = default;
       
       __forceinline CubicBezierCurve(const Vertex& v0_, const Vertex& v1_, const Vertex& v2_, const Vertex& v3_)
         : v0(v0_), v1(v1_), v2(v2_), v3(v3_) {}
