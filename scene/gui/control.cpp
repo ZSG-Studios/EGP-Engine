@@ -204,7 +204,7 @@ bool Control::_edit_use_rotation() const {
 
 void Control::_edit_set_pivot(const Point2 &p_pivot) {
 	Vector2 delta_pivot = p_pivot - get_pivot_offset();
-	Vector2 move = Vector2((std::cos(data.rotation) - 1.0) * delta_pivot.x - std::sin(data.rotation) * delta_pivot.y, std::sin(data.rotation) * delta_pivot.x + (std::cos(data.rotation) - 1.0) * delta_pivot.y);
+	Vector2 move = Vector2((std::cos(data.rotation) - real_t(1.0)) * delta_pivot.x - std::sin(data.rotation) * delta_pivot.y, std::sin(data.rotation) * delta_pivot.x + (std::cos(data.rotation) - real_t(1.0)) * delta_pivot.y);
 	set_position(get_position() + move);
 	set_pivot_offset(p_pivot);
 	set_pivot_offset_ratio(Vector2());
@@ -1376,21 +1376,21 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_LEFT_WIDE:
 		case PRESET_HCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[0] = x * (0.0 - data.anchor[0]) + p_margin;
+			data.offset[0] = x * (real_t(0.0) - data.anchor[0]) + p_margin;
 			break;
 
 		case PRESET_CENTER_TOP:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_CENTER:
 		case PRESET_VCENTER_WIDE:
-			data.offset[0] = x * (0.5 - data.anchor[0]) - new_size.x / 2;
+			data.offset[0] = x * (real_t(0.5) - data.anchor[0]) - new_size.x / 2;
 			break;
 
 		case PRESET_TOP_RIGHT:
 		case PRESET_BOTTOM_RIGHT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_RIGHT_WIDE:
-			data.offset[0] = x * (1.0 - data.anchor[0]) - new_size.x - p_margin;
+			data.offset[0] = x * (real_t(1.0) - data.anchor[0]) - new_size.x - p_margin;
 			break;
 	}
 
@@ -1404,21 +1404,21 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_TOP_WIDE:
 		case PRESET_VCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[1] = parent_rect.size.y * (0.0 - data.anchor[1]) + p_margin;
+			data.offset[1] = parent_rect.size.y * (real_t(0.0) - data.anchor[1]) + p_margin;
 			break;
 
 		case PRESET_CENTER_LEFT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_CENTER:
 		case PRESET_HCENTER_WIDE:
-			data.offset[1] = parent_rect.size.y * (0.5 - data.anchor[1]) - new_size.y / 2;
+			data.offset[1] = parent_rect.size.y * (real_t(0.5) - data.anchor[1]) - new_size.y / 2;
 			break;
 
 		case PRESET_BOTTOM_LEFT:
 		case PRESET_BOTTOM_RIGHT:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_BOTTOM_WIDE:
-			data.offset[1] = parent_rect.size.y * (1.0 - data.anchor[1]) - new_size.y - p_margin;
+			data.offset[1] = parent_rect.size.y * (real_t(1.0) - data.anchor[1]) - new_size.y - p_margin;
 			break;
 	}
 
@@ -1428,14 +1428,14 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_LEFT:
 		case PRESET_CENTER_LEFT:
 		case PRESET_LEFT_WIDE:
-			data.offset[2] = x * (0.0 - data.anchor[2]) + new_size.x + p_margin;
+			data.offset[2] = x * (real_t(0.0) - data.anchor[2]) + new_size.x + p_margin;
 			break;
 
 		case PRESET_CENTER_TOP:
 		case PRESET_CENTER_BOTTOM:
 		case PRESET_CENTER:
 		case PRESET_VCENTER_WIDE:
-			data.offset[2] = x * (0.5 - data.anchor[2]) + new_size.x / 2;
+			data.offset[2] = x * (real_t(0.5) - data.anchor[2]) + new_size.x / 2;
 			break;
 
 		case PRESET_TOP_RIGHT:
@@ -1446,7 +1446,7 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_WIDE:
 		case PRESET_HCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[2] = x * (1.0 - data.anchor[2]) - p_margin;
+			data.offset[2] = x * (real_t(1.0) - data.anchor[2]) - p_margin;
 			break;
 	}
 
@@ -1456,14 +1456,14 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_TOP_RIGHT:
 		case PRESET_CENTER_TOP:
 		case PRESET_TOP_WIDE:
-			data.offset[3] = parent_rect.size.y * (0.0 - data.anchor[3]) + new_size.y + p_margin;
+			data.offset[3] = parent_rect.size.y * (real_t(0.0) - data.anchor[3]) + new_size.y + p_margin;
 			break;
 
 		case PRESET_CENTER_LEFT:
 		case PRESET_CENTER_RIGHT:
 		case PRESET_CENTER:
 		case PRESET_HCENTER_WIDE:
-			data.offset[3] = parent_rect.size.y * (0.5 - data.anchor[3]) + new_size.y / 2;
+			data.offset[3] = parent_rect.size.y * (real_t(0.5) - data.anchor[3]) + new_size.y / 2;
 			break;
 
 		case PRESET_BOTTOM_LEFT:
@@ -1474,7 +1474,7 @@ void Control::set_offsets_preset(LayoutPreset p_preset, LayoutPresetMode p_resiz
 		case PRESET_BOTTOM_WIDE:
 		case PRESET_VCENTER_WIDE:
 		case PRESET_FULL_RECT:
-			data.offset[3] = parent_rect.size.y * (1.0 - data.anchor[3]) - p_margin;
+			data.offset[3] = parent_rect.size.y * (real_t(1.0) - data.anchor[3]) - p_margin;
 			break;
 	}
 
@@ -1693,10 +1693,10 @@ void Control::set_scale(const Vector2 &p_scale) {
 	data.scale = p_scale;
 	// Avoid having 0 scale values, can lead to errors in physics and rendering.
 	if (data.scale.x == 0) {
-		data.scale.x = CMP_EPSILON;
+		data.scale.x = real_t(CMP_EPSILON);
 	}
 	if (data.scale.y == 0) {
-		data.scale.y = CMP_EPSILON;
+		data.scale.y = real_t(CMP_EPSILON);
 	}
 	queue_redraw();
 	_notify_transform();
@@ -2280,7 +2280,7 @@ void Control::_size_changed() {
 		if (data.h_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.x += new_size_cache.width - minimum_size.width;
 		} else if (data.h_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.x += 0.5 * (new_size_cache.width - minimum_size.width);
+			new_pos_cache.x += real_t(0.5) * (new_size_cache.width - minimum_size.width);
 		}
 
 		new_size_cache.width = minimum_size.width;
@@ -2290,7 +2290,7 @@ void Control::_size_changed() {
 		if (data.h_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.x += new_size_cache.width - maximum_size.width;
 		} else if (data.h_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.x += 0.5 * (new_size_cache.width - maximum_size.width);
+			new_pos_cache.x += real_t(0.5) * (new_size_cache.width - maximum_size.width);
 		}
 
 		new_size_cache.width = maximum_size.width;
@@ -2304,7 +2304,7 @@ void Control::_size_changed() {
 		if (data.v_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.y += new_size_cache.height - minimum_size.height;
 		} else if (data.v_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.y += 0.5 * (new_size_cache.height - minimum_size.height);
+			new_pos_cache.y += real_t(0.5) * (new_size_cache.height - minimum_size.height);
 		}
 
 		new_size_cache.height = minimum_size.height;
@@ -2314,7 +2314,7 @@ void Control::_size_changed() {
 		if (data.v_grow == GROW_DIRECTION_BEGIN) {
 			new_pos_cache.y += new_size_cache.height - maximum_size.height;
 		} else if (data.v_grow == GROW_DIRECTION_BOTH) {
-			new_pos_cache.y += 0.5 * (new_size_cache.height - maximum_size.height);
+			new_pos_cache.y += real_t(0.5) * (new_size_cache.height - maximum_size.height);
 		}
 
 		new_size_cache.height = maximum_size.height;
@@ -3239,7 +3239,7 @@ Control *Control::find_next_valid_focus() const {
 					}
 
 					for (int i = 1; i < win->get_child_count() + 1; i++) {
-						int next = Math::wrapi(window_next + i, 0, win->get_child_count());
+						int next = static_cast<int>(Math::wrapi(window_next + i, 0, win->get_child_count()));
 						Control *c = Object::cast_to<Control>(win->get_child(next));
 						if (!c || !c->is_visible_in_tree() || c->is_set_as_top_level()) {
 							continue;
@@ -3323,7 +3323,7 @@ Control *Control::find_prev_valid_focus() const {
 				}
 
 				for (int i = 1; i < win->get_child_count() + 1; i++) {
-					int prev = Math::wrapi(window_prev - i, 0, win->get_child_count());
+					int prev = static_cast<int>(Math::wrapi(window_prev - i, 0, win->get_child_count()));
 					Control *c = Object::cast_to<Control>(win->get_child(prev));
 					if (!c || !c->is_visible_in_tree() || c->is_set_as_top_level()) {
 						continue;
@@ -4085,37 +4085,37 @@ Variant Control::get_theme_item(Theme::DataType p_data_type, const StringName &p
 
 Variant Control::get_used_theme_item(const String &p_full_name, const StringName &) const {
 	if (p_full_name.begins_with("theme_override_icons/")) {
-		String name = p_full_name.substr(strlen("theme_override_icons/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_icons/")));
 		if (has_theme_icon(name)) { // Exclude cached and default ones.
 			return get_theme_icon(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_styles/")) {
-		String name = p_full_name.substr(strlen("theme_override_styles/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_styles/")));
 		if (has_theme_stylebox(name)) {
 			return get_theme_stylebox(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_fonts/")) {
-		String name = p_full_name.substr(strlen("theme_override_fonts/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_fonts/")));
 		if (has_theme_font(name)) {
 			return get_theme_font(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_font_sizes/")) {
-		String name = p_full_name.substr(strlen("theme_override_font_sizes/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_font_sizes/")));
 		if (has_theme_font_size(name)) {
 			return get_theme_font_size(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_colors/")) {
-		String name = p_full_name.substr(strlen("theme_override_colors/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_colors/")));
 		if (has_theme_color(name)) {
 			return get_theme_color(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_constants/")) {
-		String name = p_full_name.substr(strlen("theme_override_constants/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_constants/")));
 		if (has_theme_constant(name)) {
 			return get_theme_constant(name);
 		}
 	} else if (p_full_name.begins_with("theme_override_sounds/")) {
-		String name = p_full_name.substr(strlen("theme_override_sounds/"));
+		String name = p_full_name.substr(static_cast<int>(strlen("theme_override_sounds/")));
 		if (has_theme_sound(name)) {
 			return get_theme_sound(name);
 		}

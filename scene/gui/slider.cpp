@@ -66,7 +66,7 @@ void Slider::gui_input(const Ref<InputEvent> &p_event) {
 					grabber = theme_cache.grabber_icon;
 				}
 
-				grab.pos = orientation == VERTICAL ? mb->get_position().y : mb->get_position().x;
+				grab.pos = static_cast<int>(orientation == VERTICAL ? mb->get_position().y : mb->get_position().x);
 				grab.value_before_dragging = get_as_ratio();
 				play_theme_sound(theme_cache.drag_started_sound);
 				emit_signal(SNAME("drag_started"));
@@ -226,7 +226,7 @@ void Slider::_notification(int p_what) {
 				return;
 			}
 
-			gamepad_event_delay_ms -= get_process_delta_time();
+			gamepad_event_delay_ms = static_cast<float>(gamepad_event_delay_ms - get_process_delta_time());
 			if (gamepad_event_delay_ms <= 0) {
 				gamepad_event_delay_ms = GAMEPAD_EVENT_REPEAT_RATE_MS + gamepad_event_delay_ms;
 				if (orientation == HORIZONTAL) {
@@ -316,19 +316,19 @@ void Slider::_notification(int p_what) {
 			Size2 tick_size = _fit_icon_size(tick->get_size(), theme_cache.tick_max_size).round();
 
 			if (orientation == VERTICAL) {
-				int widget_width = style->get_minimum_size().width;
+				int widget_width = static_cast<int>(style->get_minimum_size().width);
 				double areasize = size.height - (theme_cache.center_grabber ? 0 : grabber_size.height);
-				int grabber_shift = theme_cache.center_grabber ? grabber_size.height / 2 : 0;
+				int grabber_shift = static_cast<int>(theme_cache.center_grabber ? grabber_size.height / 2 : 0);
 				style->draw(ci, Rect2i(Point2i(size.width / 2 - widget_width / 2, 0), Size2i(widget_width, size.height)));
-				grabber_area->draw(ci, Rect2i(Point2i((size.width - widget_width) / 2, Math::round(size.height - areasize * ratio - grabber_size.height / 2 + grabber_shift)), Size2i(widget_width, Math::round(areasize * ratio + grabber_size.height / 2 - grabber_shift))));
+				grabber_area->draw(ci, Rect2i(Point2i((size.width - widget_width) / 2, static_cast<int>(Math::round(size.height - areasize * ratio - grabber_size.height / 2 + grabber_shift))), Size2i(widget_width, static_cast<int>(Math::round(areasize * ratio + grabber_size.height / 2 - grabber_shift)))));
 
 				if (ticks > 1) {
-					int grabber_offset = (grabber_size.height / 2 - tick_size.height / 2);
+					int grabber_offset = static_cast<int>(grabber_size.height / 2 - tick_size.height / 2);
 					for (int i = 0; i < ticks; i++) {
 						if (!ticks_on_borders && (i == 0 || i + 1 == ticks)) {
 							continue;
 						}
-						int ofs = (i * areasize / (ticks - 1)) + grabber_offset - grabber_shift;
+						int ofs = static_cast<int>((i * areasize / (ticks - 1)) + grabber_offset - grabber_shift);
 
 						if (ticks_position == TICK_POSITION_BOTTOM_RIGHT || ticks_position == TICK_POSITION_BOTH) {
 							Point2i pos = Point2i(widget_width + (size.width - widget_width) / 2 + theme_cache.tick_offset, ofs);
@@ -336,26 +336,26 @@ void Slider::_notification(int p_what) {
 						}
 
 						if (ticks_position == TICK_POSITION_TOP_LEFT || ticks_position == TICK_POSITION_BOTH) {
-							Point2i pos = Point2i((size.width - widget_width) / 2 - tick_size.width - theme_cache.tick_offset, ofs);
-							tick->draw_rect(ci, Rect2i(pos, Size2i(-tick_size.width, tick_size.height)));
+							Point2i pos = Point2i(static_cast<int>((size.width - widget_width) / 2 - tick_size.width - theme_cache.tick_offset), ofs);
+							tick->draw_rect(ci, Rect2i(pos, Size2i(static_cast<int>(-tick_size.width), static_cast<int>(tick_size.height))));
 						}
 
 						if (ticks_position == TICK_POSITION_CENTER) {
-							Point2i pos = Point2i((size.width - tick_size.width) / 2 + theme_cache.tick_offset, ofs);
+							Point2i pos = Point2i(static_cast<int>((size.width - tick_size.width) / 2 + theme_cache.tick_offset), ofs);
 							tick->draw_rect(ci, Rect2i(pos, tick_size));
 						}
 					}
 				}
-				Point2i pos = Point2i(size.width / 2 - grabber_size.width / 2 + theme_cache.grabber_offset, size.height - ratio * areasize - grabber_size.height + grabber_shift);
+				Point2i pos = Point2i(static_cast<int>(size.width / 2 - grabber_size.width / 2 + theme_cache.grabber_offset), static_cast<int>(size.height - ratio * areasize - grabber_size.height + grabber_shift));
 				grabber->draw_rect(ci, Rect2(pos, grabber_size));
 			} else {
-				int widget_height = style->get_minimum_size().height;
+				int widget_height = static_cast<int>(style->get_minimum_size().height);
 				double areasize = size.width - (theme_cache.center_grabber ? 0 : grabber_size.width);
-				int grabber_shift = theme_cache.center_grabber ? -grabber_size.width / 2 : 0;
+				int grabber_shift = static_cast<int>(theme_cache.center_grabber ? -grabber_size.width / 2 : 0);
 				bool rtl = is_layout_rtl();
 
 				style->draw(ci, Rect2i(Point2i(0, (size.height - widget_height) / 2), Size2i(size.width, widget_height)));
-				int p = areasize * (rtl ? 1 - ratio : ratio) + grabber_size.width / 2 + grabber_shift;
+				int p = static_cast<int>(areasize * (rtl ? 1 - ratio : ratio) + grabber_size.width / 2 + grabber_shift);
 				if (rtl) {
 					grabber_area->draw(ci, Rect2i(Point2i(p, (size.height - widget_height) / 2), Size2i(size.width - p, widget_height)));
 				} else {
@@ -363,12 +363,12 @@ void Slider::_notification(int p_what) {
 				}
 
 				if (ticks > 1) {
-					int grabber_offset = (grabber_size.width / 2 - tick_size.width / 2);
+					int grabber_offset = static_cast<int>(grabber_size.width / 2 - tick_size.width / 2);
 					for (int i = 0; i < ticks; i++) {
 						if ((!ticks_on_borders) && ((i == 0) || ((i + 1) == ticks))) {
 							continue;
 						}
-						int ofs = (i * areasize / (ticks - 1)) + grabber_offset + grabber_shift;
+						int ofs = static_cast<int>((i * areasize / (ticks - 1)) + grabber_offset + grabber_shift);
 
 						if (ticks_position == TICK_POSITION_BOTTOM_RIGHT || ticks_position == TICK_POSITION_BOTH) {
 							Point2i pos = Point2i(ofs, widget_height + (size.height - widget_height) / 2 + theme_cache.tick_offset);
@@ -376,17 +376,17 @@ void Slider::_notification(int p_what) {
 						}
 
 						if (ticks_position == TICK_POSITION_TOP_LEFT || ticks_position == TICK_POSITION_BOTH) {
-							Point2i pos = Point2i(ofs, (size.height - widget_height) / 2 - tick_size.height - theme_cache.tick_offset);
-							tick->draw_rect(ci, Rect2i(pos, Size2i(tick_size.width, -tick_size.height)));
+							Point2i pos = Point2i(ofs, static_cast<int>((size.height - widget_height) / 2 - tick_size.height - theme_cache.tick_offset));
+							tick->draw_rect(ci, Rect2i(pos, Size2i(static_cast<int>(tick_size.width), static_cast<int>(-tick_size.height))));
 						}
 
 						if (ticks_position == TICK_POSITION_CENTER) {
-							Point2i pos = Point2i(ofs, (size.height - tick_size.height) / 2 + theme_cache.tick_offset);
+							Point2i pos = Point2i(ofs, static_cast<int>((size.height - tick_size.height) / 2 + theme_cache.tick_offset));
 							tick->draw_rect(ci, Rect2i(pos, tick_size));
 						}
 					}
 				}
-				Point2 pos = Point2i((rtl ? 1 - ratio : ratio) * areasize + grabber_shift, size.height / 2 - grabber_size.height / 2 + theme_cache.grabber_offset);
+				Point2 pos = Point2i(static_cast<int>((rtl ? 1 - ratio : ratio) * areasize + grabber_shift), static_cast<int>(size.height / 2 - grabber_size.height / 2 + theme_cache.grabber_offset));
 				grabber->draw_rect(ci, Rect2(pos, grabber_size));
 			}
 		} break;
@@ -403,14 +403,14 @@ void Slider::_validate_property(PropertyInfo &p_property) const {
 }
 
 Size2 Slider::_fit_icon_size(const Size2 &p_size, int p_max_size) const {
-	int max_dimension = MAX(p_size.width, p_size.height);
+	int max_dimension = static_cast<int>(MAX(p_size.width, p_size.height));
 	if (p_max_size <= 0 || max_dimension <= p_max_size) {
 		return p_size;
 	}
 
 	double scale = (double)p_max_size / max_dimension;
 
-	return Size2((int)(p_size.width * scale), (int)(p_size.height * scale));
+	return Size2i(static_cast<int>(p_size.width * scale), static_cast<int>(p_size.height * scale));
 }
 
 void Slider::set_custom_step(double p_custom_step) {
