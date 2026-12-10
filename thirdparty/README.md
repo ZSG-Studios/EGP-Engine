@@ -205,6 +205,9 @@ Files extracted from upstream source:
 
 `dr_bridge.h` is a Godot file and should be preserved on updates.
 
+Patches:
+
+- `0001-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 ## embree
 
