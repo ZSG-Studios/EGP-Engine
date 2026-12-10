@@ -422,7 +422,7 @@ void EditorPlugin::get_breakpoints(List<String> *p_breakpoints) {
 	}
 }
 
-bool EditorPlugin::get_remove_list(List<Node *> *p_list) {
+bool EditorPlugin::get_remove_list(List<Node *> *) {
 	return false;
 }
 
