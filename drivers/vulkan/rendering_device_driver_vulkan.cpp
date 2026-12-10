@@ -4034,6 +4034,12 @@ RDD::FramebufferID RenderingDeviceDriverVulkan::swap_chain_acquire_framebuffer(C
 	} else if (err != VK_SUCCESS && err != VK_SUBOPTIMAL_KHR) {
 		// Swap chain failed to present but the reason is unknown.
 		// Refer to the comment in command_queue_present() as to why VK_SUBOPTIMAL_KHR is handled the same as VK_SUCCESS.
+		//
+		// No image was acquired, so the semaphore taken above will never be waited on. Give it back the same way as
+		// for out of date; otherwise a driver that refuses every acquire costs one more semaphore each frame.
+		bool semaphore_recreated = _recreate_image_semaphore(command_queue, semaphore_index, true);
+		ERR_FAIL_COND_V_MSG(!semaphore_recreated, FramebufferID(), "Couldn't recreate Vulkan semaphore after failing to acquire a swapchain image.");
+
 		return FramebufferID();
 	}
 
