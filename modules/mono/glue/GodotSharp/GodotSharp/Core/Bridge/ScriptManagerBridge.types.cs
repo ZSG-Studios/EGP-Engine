@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Threading;
 
 namespace Godot.Bridge;
 
@@ -12,9 +11,8 @@ namespace Godot.Bridge;
 
 public static partial class ScriptManagerBridge
 {
-    private sealed class ScriptTypeBiMap : IDisposable
+    private sealed class ScriptTypeBiMap
     {
-        public readonly ReaderWriterLockSlim ReadWriteLock = new(LockRecursionPolicy.SupportsRecursion);
         private System.Collections.Generic.Dictionary<IntPtr, Type> _scriptTypeMap = new();
         private System.Collections.Generic.Dictionary<Type, IntPtr> _typeScriptMap = new();
 
@@ -59,8 +57,6 @@ public static partial class ScriptManagerBridge
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsScriptRegistered(IntPtr scriptPtr) => _scriptTypeMap.ContainsKey(scriptPtr);
-
-        public void Dispose() => ReadWriteLock.Dispose();
     }
 
     private class PathScriptTypeBiMap

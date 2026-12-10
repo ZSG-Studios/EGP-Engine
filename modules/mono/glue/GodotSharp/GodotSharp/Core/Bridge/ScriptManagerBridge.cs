@@ -10,6 +10,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
+using System.Threading;
 using Godot.NativeInterop;
 
 namespace Godot.Bridge
@@ -75,6 +76,10 @@ namespace Godot.Bridge
                 });
         }
 
+        // Guards _scriptTypeBiMap. It lives as long as the process: script bridges are still added and removed
+        // after DisposablesTracker.OnGodotShuttingDown, as the engine frees the last scripts, so there is no point
+        // at which disposing it would be safe.
+        private static readonly ReaderWriterLockSlim _scriptTypeLock = new(LockRecursionPolicy.SupportsRecursion);
         private static ScriptTypeBiMap _scriptTypeBiMap = new();
         private static PathScriptTypeBiMap _pathTypeBiMap = new();
 
@@ -475,7 +480,7 @@ namespace Godot.Bridge
 
         private static bool AddScriptBridgeCore(IntPtr scriptPtr, string scriptPath)
         {
-            _scriptTypeBiMap.ReadWriteLock.EnterUpgradeableReadLock();
+            _scriptTypeLock.EnterUpgradeableReadLock();
             try
             {
                 if (!_scriptTypeBiMap.IsScriptRegistered(scriptPtr))
@@ -483,20 +488,20 @@ namespace Godot.Bridge
                     if (!_pathTypeBiMap.TryGetScriptType(scriptPath, out Type? scriptType))
                         return false;
 
-                    _scriptTypeBiMap.ReadWriteLock.EnterWriteLock();
+                    _scriptTypeLock.EnterWriteLock();
                     try
                     {
                         _scriptTypeBiMap.Add(scriptPtr, scriptType);
                     }
                     finally
                     {
-                        _scriptTypeBiMap.ReadWriteLock.ExitWriteLock();
+                        _scriptTypeLock.ExitWriteLock();
                     }
                 }
             }
             finally
             {
-                _scriptTypeBiMap.ReadWriteLock.ExitUpgradeableReadLock();
+                _scriptTypeLock.ExitUpgradeableReadLock();
             }
 
             return true;
@@ -521,7 +526,7 @@ namespace Godot.Bridge
 
         private static unsafe void GetOrCreateScriptBridgeForType(Type scriptType, godot_ref* outScript)
         {
-            _scriptTypeBiMap.ReadWriteLock.EnterUpgradeableReadLock();
+            _scriptTypeLock.EnterUpgradeableReadLock();
             try
             {
                 if (_scriptTypeBiMap.TryGetScriptPtr(scriptType, out IntPtr scriptPtr))
@@ -536,7 +541,7 @@ namespace Godot.Bridge
             }
             finally
             {
-                _scriptTypeBiMap.ReadWriteLock.ExitUpgradeableReadLock();
+                _scriptTypeLock.ExitUpgradeableReadLock();
             }
 
             NativeFuncs.godotsharp_internal_reload_registered_script(outScript->Reference);
@@ -547,7 +552,7 @@ namespace Godot.Bridge
             static bool GetPathOtherwiseGetOrCreateScript(Type scriptType, godot_ref* outScript,
                 [MaybeNullWhen(false)] out string scriptPath)
             {
-                _scriptTypeBiMap.ReadWriteLock.EnterUpgradeableReadLock();
+                _scriptTypeLock.EnterUpgradeableReadLock();
                 try
                 {
                     if (_scriptTypeBiMap.TryGetScriptPtr(scriptType, out IntPtr scriptPtr))
@@ -577,7 +582,7 @@ namespace Godot.Bridge
                 }
                 finally
                 {
-                    _scriptTypeBiMap.ReadWriteLock.ExitUpgradeableReadLock();
+                    _scriptTypeLock.ExitUpgradeableReadLock();
                 }
 
                 NativeFuncs.godotsharp_internal_reload_registered_script(outScript->Reference);
@@ -613,14 +618,14 @@ namespace Godot.Bridge
                     // load of the script, otherwise the loaded script won't be added to _scriptTypeBiMap.
                     scriptPath = GetVirtualConstructedGenericTypeScriptPath(scriptType, scriptPath);
 
-                    _scriptTypeBiMap.ReadWriteLock.EnterWriteLock();
+                    _scriptTypeLock.EnterWriteLock();
                     try
                     {
                         _pathTypeBiMap.Add(scriptPath, scriptType);
                     }
                     finally
                     {
-                        _scriptTypeBiMap.ReadWriteLock.ExitWriteLock();
+                        _scriptTypeLock.ExitWriteLock();
                     }
                 }
 
@@ -655,7 +660,7 @@ namespace Godot.Bridge
             Debug.Assert(!scriptType.IsGenericTypeDefinition,
                 $"Script type must be a constructed generic type or not generic at all. Type: {scriptType}.");
 
-            _scriptTypeBiMap.ReadWriteLock.EnterWriteLock();
+            _scriptTypeLock.EnterWriteLock();
             try
             {
                 NativeFuncs.godotsharp_internal_new_csharp_script(outScript);
@@ -665,14 +670,14 @@ namespace Godot.Bridge
             }
             finally
             {
-                _scriptTypeBiMap.ReadWriteLock.ExitWriteLock();
+                _scriptTypeLock.ExitWriteLock();
             }
         }
 
         [UnmanagedCallersOnly]
         internal static void RemoveScriptBridge(IntPtr scriptPtr)
         {
-            _scriptTypeBiMap.ReadWriteLock.EnterWriteLock();
+            _scriptTypeLock.EnterWriteLock();
             try
             {
                 _scriptTypeBiMap.Remove(scriptPtr);
@@ -683,14 +688,14 @@ namespace Godot.Bridge
             }
             finally
             {
-                _scriptTypeBiMap.ReadWriteLock.ExitWriteLock();
+                _scriptTypeLock.ExitWriteLock();
             }
         }
 
         [UnmanagedCallersOnly]
         internal static godot_bool TryReloadRegisteredScriptWithClass(IntPtr scriptPtr)
         {
-            _scriptTypeBiMap.ReadWriteLock.EnterUpgradeableReadLock();
+            _scriptTypeLock.EnterUpgradeableReadLock();
             try
             {
                 if (_scriptTypeBiMap.TryGetScriptType(scriptPtr, out _))
@@ -732,14 +737,14 @@ namespace Godot.Bridge
                     return godot_bool.False;
                 }
 
-                _scriptTypeBiMap.ReadWriteLock.EnterWriteLock();
+                _scriptTypeLock.EnterWriteLock();
                 try
                 {
                     _scriptTypeBiMap.Add(scriptPtr, scriptType);
                 }
                 finally
                 {
-                    _scriptTypeBiMap.ReadWriteLock.ExitWriteLock();
+                    _scriptTypeLock.ExitWriteLock();
                 }
 
                 NativeFuncs.godotsharp_internal_reload_registered_script(scriptPtr);
@@ -753,7 +758,7 @@ namespace Godot.Bridge
             }
             finally
             {
-                _scriptTypeBiMap.ReadWriteLock.ExitUpgradeableReadLock();
+                _scriptTypeLock.ExitUpgradeableReadLock();
             }
         }
 
