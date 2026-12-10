@@ -176,7 +176,7 @@ void GenericTilePolygonEditor::_base_control_draw() {
 		}
 	}
 	texture_rect.position -= texture_rect.size / 2; // Half-size offset must be applied after transposing.
-	base_control->draw_rect(texture_rect, Color(1, 1, 1, 0.3));
+	base_control->draw_rect(texture_rect, Color(1, 1, 1, 0.3f));
 
 	// Draw the background.
 	if (tile_data && background_atlas_source->get_texture().is_valid()) {
@@ -195,23 +195,23 @@ void GenericTilePolygonEditor::_base_control_draw() {
 	Rect2 grid_area = Rect2(-base_tile_size / 2, base_tile_size);
 	grid_area.expand_to(texture_rect.position);
 	grid_area.expand_to(texture_rect.get_end());
-	base_control->draw_rect(grid_area, Color(1, 1, 1, 0.3), false);
+	base_control->draw_rect(grid_area, Color(1, 1, 1, 0.3f), false);
 
 	// Draw grid.
 	if (current_snap_option == SNAP_GRID) {
-		Vector2 spacing = base_tile_size / snap_subdivision->get_value();
+		Vector2 spacing = base_tile_size / static_cast<real_t>(snap_subdivision->get_value());
 		Vector2 origin = -base_tile_size / 2;
 		for (real_t y = origin.y; y < grid_area.get_end().y; y += spacing.y) {
-			base_control->draw_line(Vector2(grid_area.get_position().x, y), Vector2(grid_area.get_end().x, y), Color(1, 1, 1, 0.33));
+			base_control->draw_line(Vector2(grid_area.get_position().x, y), Vector2(grid_area.get_end().x, y), Color(1, 1, 1, 0.33f));
 		}
 		for (real_t y = origin.y - spacing.y; y > grid_area.get_position().y; y -= spacing.y) {
-			base_control->draw_line(Vector2(grid_area.get_position().x, y), Vector2(grid_area.get_end().x, y), Color(1, 1, 1, 0.33));
+			base_control->draw_line(Vector2(grid_area.get_position().x, y), Vector2(grid_area.get_end().x, y), Color(1, 1, 1, 0.33f));
 		}
 		for (real_t x = origin.x; x < grid_area.get_end().x; x += spacing.x) {
-			base_control->draw_line(Vector2(x, grid_area.get_position().y), Vector2(x, grid_area.get_end().y), Color(1, 1, 1, 0.33));
+			base_control->draw_line(Vector2(x, grid_area.get_position().y), Vector2(x, grid_area.get_end().y), Color(1, 1, 1, 0.33f));
 		}
 		for (real_t x = origin.x - spacing.x; x > grid_area.get_position().x; x -= spacing.x) {
-			base_control->draw_line(Vector2(x, grid_area.get_position().y), Vector2(x, grid_area.get_end().y), Color(1, 1, 1, 0.33));
+			base_control->draw_line(Vector2(x, grid_area.get_position().y), Vector2(x, grid_area.get_end().y), Color(1, 1, 1, 0.33f));
 		}
 	}
 
@@ -219,14 +219,14 @@ void GenericTilePolygonEditor::_base_control_draw() {
 	for (const Vector<Vector2> &polygon : polygons) {
 		Color color = polygon_color;
 		if (!in_creation_polygon.is_empty()) {
-			color = color.darkened(0.3);
+			color = color.darkened(0.3f);
 		}
 		color.a = 0.5;
 		Vector<Color> v_color = { color };
 		base_control->draw_polygon(polygon, v_color);
 
-		color.a = 0.7;
-		const int polygon_size = polygon.size();
+		color.a = 0.7f;
+		const int64_t polygon_size = polygon.size();
 		for (int j = 0; j < polygon_size; j++) {
 			base_control->draw_line(polygon[j], polygon[(j + 1) % polygon_size], color);
 		}
@@ -240,7 +240,7 @@ void GenericTilePolygonEditor::_base_control_draw() {
 	}
 
 	Point2 in_creation_point = xform.affine_inverse().xform(base_control->get_local_mouse_position());
-	float in_creation_distance = grab_threshold * 2.0;
+	float in_creation_distance = static_cast<float>(grab_threshold * real_t(2.0));
 	_snap_to_tile_shape(in_creation_point, in_creation_distance, grab_threshold / editor_zoom_widget->get_zoom());
 	_snap_point(in_creation_point);
 
@@ -268,7 +268,7 @@ void GenericTilePolygonEditor::_base_control_draw() {
 		for (int i = 0; i < (int)polygons.size(); i++) {
 			const Vector<Vector2> &polygon = polygons[i];
 			for (int j = 0; j < polygon.size(); j++) {
-				const Color poly_modulate = (tinted_polygon_index == i && tinted_point_index == j) ? Color(0.4, 1, 1) : Color(1, 1, 1);
+				const Color poly_modulate = (tinted_polygon_index == i && tinted_point_index == j) ? Color(0.4f, 1, 1) : Color(1, 1, 1);
 				base_control->draw_texture(handle, xform.xform(polygon[j]) - handle->get_size() / 2, poly_modulate);
 			}
 		}
@@ -284,7 +284,7 @@ void GenericTilePolygonEditor::_base_control_draw() {
 	}
 
 	if (drag_type == DRAG_TYPE_CREATE_POINT) {
-		base_control->draw_texture(handle, xform.xform(in_creation_point) - handle->get_size() / 2, Color(0.4, 1, 1));
+		base_control->draw_texture(handle, xform.xform(in_creation_point) - handle->get_size() / 2, Color(0.4f, 1, 1));
 	}
 
 	// Draw the point creation preview in edit mode.
@@ -437,10 +437,10 @@ void GenericTilePolygonEditor::_grab_polygon_segment_point(Vector2 p_pos, const 
 	Point2 point = p_polygon_xform.affine_inverse().xform(p_pos);
 	r_polygon_index = -1;
 	r_segment_index = -1;
-	float closest_distance = grab_threshold * 2.0;
+	float closest_distance = static_cast<float>(grab_threshold * real_t(2.0));
 	for (unsigned int i = 0; i < polygons.size(); i++) {
 		const Vector<Vector2> &polygon = polygons[i];
-		const int polygon_size = polygon.size();
+		const int64_t polygon_size = polygon.size();
 		for (int j = 0; j < polygon_size; j++) {
 			const Vector2 segment_a = polygon[j];
 			const Vector2 segment_b = polygon[(j + 1) % polygon_size];
@@ -467,7 +467,7 @@ void GenericTilePolygonEditor::_snap_to_tile_shape(Point2 &r_point, float &r_cur
 
 	// Snap to polygon vertices.
 	bool snapped = false;
-	const int polygon_size = polygon.size();
+	const int64_t polygon_size = polygon.size();
 	for (int i = 0; i < polygon_size; i++) {
 		float distance = r_point.distance_to(polygon[i]);
 		if (distance < p_snap_dist && distance < r_current_snapped_dist) {
@@ -505,7 +505,7 @@ void GenericTilePolygonEditor::_snap_point(Point2 &r_point) {
 
 		case SNAP_GRID: {
 			const Vector2 tile_size = tile_set->get_tile_size();
-			r_point = (r_point + tile_size / 2).snapped(tile_size / snap_subdivision->get_value()) - tile_size / 2;
+			r_point = (r_point + tile_size / 2).snapped(tile_size / static_cast<real_t>(snap_subdivision->get_value())) - tile_size / 2;
 		} break;
 	}
 }
@@ -551,7 +551,7 @@ void GenericTilePolygonEditor::_base_control_gui_input(Ref<InputEvent> p_event) 
 			ERR_FAIL_INDEX(drag_polygon_index, (int)polygons.size());
 			ERR_FAIL_INDEX(drag_point_index, polygons[drag_polygon_index].size());
 			Point2 point = xform.affine_inverse().xform(mm->get_position());
-			float distance = grab_threshold * 2.0;
+			float distance = static_cast<float>(grab_threshold * real_t(2.0));
 			_snap_to_tile_shape(point, distance, grab_threshold / editor_zoom_widget->get_zoom());
 			_snap_point(point);
 			polygons[drag_polygon_index].write[drag_point_index] = point;
@@ -786,7 +786,7 @@ void GenericTilePolygonEditor::set_tile_set(Ref<TileSet> p_tile_set) {
 	}
 
 	// Set the default zoom value.
-	int default_control_y_size = 200 * EDSCALE;
+	int default_control_y_size = static_cast<int>(200 * EDSCALE);
 	Vector2 zoomed_tile = editor_zoom_widget->get_zoom() * tile_set->get_tile_size();
 	while (zoomed_tile.y < default_control_y_size) {
 		editor_zoom_widget->set_zoom_by_increments(6, false);
@@ -1081,7 +1081,7 @@ void TileDataDefaultEditor::_setup_undo_redo_action(TileSetAtlasSource *p_tile_s
 void TileDataDefaultEditor::forward_draw_over_atlas(TileAtlasView *p_tile_atlas_view, TileSetAtlasSource *p_tile_set_atlas_source, CanvasItem *p_canvas_item, Transform2D p_transform) {
 	if (drag_type == DRAG_TYPE_PAINT_RECT) {
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 
 		p_canvas_item->draw_set_transform_matrix(p_transform);
 
@@ -1219,7 +1219,7 @@ void TileDataDefaultEditor::forward_painting_alternatives_gui_input(TileAtlasVie
 				TileMapCell cell;
 				cell.source_id = 0;
 				cell.set_atlas_coords(coords);
-				cell.alternative_tile = alternative_tile;
+				cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 				if (!drag_modified.has(cell)) {
 					drag_modified[cell] = _get_value(p_tile_set_atlas_source, coords, alternative_tile);
 				}
@@ -1255,7 +1255,7 @@ void TileDataDefaultEditor::forward_painting_alternatives_gui_input(TileAtlasVie
 						TileMapCell cell;
 						cell.source_id = 0;
 						cell.set_atlas_coords(coords);
-						cell.alternative_tile = alternative_tile;
+						cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 						drag_modified[cell] = _get_value(p_tile_set_atlas_source, coords, alternative_tile);
 						_set_value(p_tile_set_atlas_source, coords, alternative_tile, drag_painted_value);
 					}
@@ -1286,11 +1286,11 @@ void TileDataDefaultEditor::draw_over_tile(CanvasItem *p_canvas_item, Transform2
 	if (value.get_type() == Variant::BOOL) {
 		Ref<Texture2D> texture = (bool)value ? tile_bool_checked : tile_bool_unchecked;
 		int size = MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y) / 3;
-		Rect2 rect = p_transform.xform(Rect2(Vector2(-size / 2, -size / 2) - texture_origin, Vector2(size, size)));
+		Rect2 rect = p_transform.xform(Rect2(Vector2(static_cast<real_t>(-size / 2), static_cast<real_t>(-size / 2)) - texture_origin, Vector2(static_cast<real_t>(size), static_cast<real_t>(size))));
 		p_canvas_item->draw_texture_rect(texture, rect);
 	} else if (value.get_type() == Variant::COLOR) {
 		int size = MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y) / 3;
-		Rect2 rect = p_transform.xform(Rect2(Vector2(-size / 2, -size / 2) - texture_origin, Vector2(size, size)));
+		Rect2 rect = p_transform.xform(Rect2(Vector2(static_cast<real_t>(-size / 2), static_cast<real_t>(-size / 2)) - texture_origin, Vector2(static_cast<real_t>(size), static_cast<real_t>(size))));
 		p_canvas_item->draw_rect(rect, value);
 	} else {
 		Ref<Font> font = TileSetEditor::get_singleton()->get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
@@ -1314,20 +1314,20 @@ void TileDataDefaultEditor::draw_over_tile(CanvasItem *p_canvas_item, Transform2
 		Color color = Color(1, 1, 1);
 		if (p_selected) {
 			Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-			Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
-			selection_color.set_v(0.9);
+			Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
+			selection_color.set_v(0.9f);
 			color = selection_color;
 		} else if (is_visible_in_tree()) {
 			Variant painted_value = _get_painted_value();
 			bool equal = (painted_value.get_type() == Variant::FLOAT && value.get_type() == Variant::FLOAT) ? Math::is_equal_approx(float(painted_value), float(value)) : painted_value == value;
 			if (equal) {
-				color = Color(0.7, 0.7, 0.7);
+				color = Color(0.7f, 0.7f, 0.7f);
 			}
 		}
 
 		Vector2 string_size = font->get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 4), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 3, Color(0, 0, 0));
-		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 4), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
+		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 4)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 3, Color(0, 0, 0));
+		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 4)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
 	}
 }
 
@@ -1408,7 +1408,7 @@ void TileDataTextureOriginEditor::draw_over_tile(CanvasItem *p_canvas_item, Tran
 	Color color = Color(1.0, 1.0, 1.0);
 	if (p_selected) {
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 		color = selection_color;
 	}
 
@@ -1427,8 +1427,8 @@ void TileDataTextureOriginEditor::draw_over_tile(CanvasItem *p_canvas_item, Tran
 		Vector2 texture_origin = tile_data->get_texture_origin();
 		String text = vformat("%s", texture_origin);
 		Vector2 string_size = font->get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
-		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
+		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
+		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
 	}
 }
 
@@ -1446,7 +1446,7 @@ void TileDataPositionEditor::draw_over_tile(CanvasItem *p_canvas_item, Transform
 	Color color = Color(1.0, 1.0, 1.0);
 	if (p_selected) {
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 		color = selection_color;
 	}
 	Ref<Texture2D> position_icon = TileSetEditor::get_singleton()->get_editor_theme_icon(SNAME("EditorPosition"));
@@ -1460,23 +1460,23 @@ void TileDataYSortEditor::draw_over_tile(CanvasItem *p_canvas_item, Transform2D 
 	Color color = Color(1.0, 1.0, 1.0);
 	if (p_selected) {
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 		color = selection_color;
 	}
 	Vector2 texture_origin = tile_data->get_texture_origin();
 	TileSetSource *source = *(tile_set->get_source(p_cell.source_id));
 	TileSetAtlasSource *atlas_source = Object::cast_to<TileSetAtlasSource>(source);
-	if (atlas_source->is_position_in_tile_texture_region(p_cell.get_atlas_coords(), p_cell.alternative_tile, Vector2(0, tile_data->get_y_sort_origin()))) {
+	if (atlas_source->is_position_in_tile_texture_region(p_cell.get_atlas_coords(), p_cell.alternative_tile, Vector2(0, static_cast<real_t>(tile_data->get_y_sort_origin())))) {
 		Ref<Texture2D> position_icon = TileSetEditor::get_singleton()->get_editor_theme_icon(SNAME("EditorPosition"));
-		p_canvas_item->draw_texture(position_icon, p_transform.xform(Vector2(0, tile_data->get_y_sort_origin())) - position_icon->get_size() / 2, color);
+		p_canvas_item->draw_texture(position_icon, p_transform.xform(Vector2(0, static_cast<real_t>(tile_data->get_y_sort_origin()))) - position_icon->get_size() / 2, color);
 	} else {
 		Ref<Font> font = TileSetEditor::get_singleton()->get_theme_font(SNAME("bold"), EditorStringName(EditorFonts));
 		int font_size = TileSetEditor::get_singleton()->get_theme_font_size(SNAME("bold_size"), EditorStringName(EditorFonts));
 		String text = vformat("%s", tile_data->get_y_sort_origin());
 
 		Vector2 string_size = font->get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
-		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
+		p_canvas_item->draw_string_outline(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
+		p_canvas_item->draw_string(font, p_transform.xform(-texture_origin) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
 	}
 }
 
@@ -1485,10 +1485,10 @@ void TileDataOcclusionShapeEditor::draw_over_tile(CanvasItem *p_canvas_item, Tra
 	ERR_FAIL_NULL(tile_data);
 
 	Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-	Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
-	Color color = grid_color.darkened(0.2);
+	Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
+	Color color = grid_color.darkened(0.2f);
 	if (p_selected) {
-		color = selection_color.darkened(0.2);
+		color = selection_color.darkened(0.2f);
 	}
 	color.a *= 0.5;
 
@@ -1842,8 +1842,8 @@ void TileDataCollisionEditor::draw_over_tile(CanvasItem *p_canvas_item, Transfor
 	Vector<Color> color;
 	if (p_selected) {
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
-		selection_color.a = 0.7;
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
+		selection_color.a = 0.7f;
 		color.push_back(selection_color);
 	} else {
 		Color debug_collision_color = p_canvas_item->get_tree()->get_debug_collisions_color();
@@ -1871,7 +1871,7 @@ void TileDataCollisionEditor::draw_over_tile(CanvasItem *p_canvas_item, Transfor
 			}
 
 			Vector<Color> color2;
-			color2.push_back(Color(1, 1, 1, 0.4));
+			color2.push_back(Color(1, 1, 1, 0.4f));
 			p_canvas_item->draw_polygon(polygon, color2, uvs, one_way_icon);
 		}
 	}
@@ -2013,7 +2013,7 @@ void TileDataTerrainsEditor::forward_draw_over_atlas(TileAtlasView *p_tile_atlas
 				// Dimming
 				p_canvas_item->draw_set_transform_matrix(p_transform);
 				Rect2i rect = p_tile_set_atlas_source->get_tile_texture_region(coords);
-				p_canvas_item->draw_rect(rect, Color(0.0, 0.0, 0.0, 0.3));
+				p_canvas_item->draw_rect(rect, Color(0.0f, 0.0f, 0.0f, 0.3f));
 
 				// Text
 				p_canvas_item->draw_set_transform_matrix(Transform2D());
@@ -2028,8 +2028,8 @@ void TileDataTerrainsEditor::forward_draw_over_atlas(TileAtlasView *p_tile_atlas
 					text = "-";
 				}
 				Vector2 string_size = font->get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-				p_canvas_item->draw_string_outline(font, p_transform.xform(position) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
-				p_canvas_item->draw_string(font, p_transform.xform(position) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
+				p_canvas_item->draw_string_outline(font, p_transform.xform(position) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
+				p_canvas_item->draw_string(font, p_transform.xform(position) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
 			}
 		}
 	}
@@ -2038,7 +2038,7 @@ void TileDataTerrainsEditor::forward_draw_over_atlas(TileAtlasView *p_tile_atlas
 	if (drag_type == DRAG_TYPE_PAINT_TERRAIN_SET_RECT) {
 		// Draw selection rectangle.
 		Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-		Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+		Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 
 		p_canvas_item->draw_set_transform_matrix(p_transform);
 
@@ -2202,7 +2202,7 @@ void TileDataTerrainsEditor::forward_draw_over_alternatives(TileAtlasView *p_til
 					// Dimming
 					p_canvas_item->draw_set_transform_matrix(p_transform);
 					Rect2i rect = p_tile_atlas_view->get_alternative_tile_rect(coords, alternative_tile);
-					p_canvas_item->draw_rect(rect, Color(0.0, 0.0, 0.0, 0.3));
+					p_canvas_item->draw_rect(rect, Color(0.0f, 0.0f, 0.0f, 0.3f));
 
 					// Text
 					p_canvas_item->draw_set_transform_matrix(Transform2D());
@@ -2217,8 +2217,8 @@ void TileDataTerrainsEditor::forward_draw_over_alternatives(TileAtlasView *p_til
 						text = "-";
 					}
 					Vector2 string_size = font->get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-					p_canvas_item->draw_string_outline(font, p_transform.xform(position) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
-					p_canvas_item->draw_string(font, p_transform.xform(position) + Vector2i(-string_size.x / 2, string_size.y / 2), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
+					p_canvas_item->draw_string_outline(font, p_transform.xform(position) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, 1, Color(0, 0, 0, 1));
+					p_canvas_item->draw_string(font, p_transform.xform(position) + Vector2i(static_cast<int32_t>(-string_size.x / 2), static_cast<int32_t>(string_size.y / 2)), text, HORIZONTAL_ALIGNMENT_CENTER, string_size.x, font_size, color);
 				}
 			}
 		}
@@ -2635,7 +2635,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 				TileMapCell cell;
 				cell.source_id = 0;
 				cell.set_atlas_coords(coords);
-				cell.alternative_tile = alternative_tile;
+				cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 				TileData *tile_data = p_tile_set_atlas_source->get_tile_data(coords, alternative_tile);
 				if (!drag_modified.has(cell)) {
 					Dictionary dict;
@@ -2667,7 +2667,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 				TileMapCell cell;
 				cell.source_id = 0;
 				cell.set_atlas_coords(coords);
-				cell.alternative_tile = alternative_tile;
+				cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 
 				// Save the old terrain_set and terrains bits.
 				TileData *tile_data = p_tile_set_atlas_source->get_tile_data(coords, alternative_tile);
@@ -2766,7 +2766,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 								TileMapCell cell;
 								cell.source_id = 0;
 								cell.set_atlas_coords(coords);
-								cell.alternative_tile = alternative_tile;
+								cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 								Dictionary dict;
 								dict["terrain_set"] = tile_data->get_terrain_set();
 								Array array;
@@ -2797,7 +2797,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 								TileMapCell cell;
 								cell.source_id = 0;
 								cell.set_atlas_coords(coords);
-								cell.alternative_tile = alternative_tile;
+								cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 
 								// Save the old terrain_set and terrains bits.
 								Dictionary dict;
@@ -3038,8 +3038,8 @@ void TileDataNavigationEditor::draw_over_tile(CanvasItem *p_canvas_item, Transfo
 #endif // DEBUG_ENABLED
 		if (p_selected) {
 			Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-			Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
-			selection_color.a = 0.7;
+			Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
+			selection_color.a = 0.7f;
 			color = selection_color;
 		}
 
@@ -3056,7 +3056,7 @@ void TileDataNavigationEditor::draw_over_tile(CanvasItem *p_canvas_item, Transfo
 
 			// Generate the polygon color, slightly randomly modified from the settings one.
 			Color random_variation_color;
-			random_variation_color.set_hsv(color.get_h() + rand.random(-1.0, 1.0) * 0.05, color.get_s(), color.get_v() + rand.random(-1.0, 1.0) * 0.1);
+			random_variation_color.set_hsv(static_cast<float>(color.get_h() + rand.random(-1.0, 1.0) * 0.05), color.get_s(), static_cast<float>(color.get_v() + rand.random(-1.0, 1.0) * 0.1));
 			random_variation_color.a = color.a;
 			Vector<Color> colors = { random_variation_color };
 

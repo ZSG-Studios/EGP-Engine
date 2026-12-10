@@ -40,8 +40,8 @@ NavigationRegion3DGizmoPlugin::NavigationRegion3DGizmoPlugin() {
 	create_material("edge_material", NavigationServer3D::get_singleton()->get_debug_navigation_geometry_edge_color());
 	create_material("edge_material_disabled", NavigationServer3D::get_singleton()->get_debug_navigation_geometry_edge_disabled_color());
 
-	Color baking_aabb_material_color = Color(0.8, 0.5, 0.7);
-	baking_aabb_material_color.a = 0.1;
+	Color baking_aabb_material_color = Color(0.8f, 0.5f, 0.7f);
+	baking_aabb_material_color.a = 0.1f;
 	create_material("baking_aabb_material", baking_aabb_material_color);
 }
 
@@ -108,8 +108,8 @@ void NavigationRegion3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 			for (int j = 0; j < 3; j++) {
 				tw[tidx++] = f.vertex[j];
 				_EdgeKey ek;
-				ek.from = f.vertex[j].snappedf(CMP_EPSILON);
-				ek.to = f.vertex[(j + 1) % 3].snappedf(CMP_EPSILON);
+				ek.from = f.vertex[j].snappedf(static_cast<real_t>(CMP_EPSILON));
+				ek.to = f.vertex[(j + 1) % 3].snappedf(static_cast<real_t>(CMP_EPSILON));
 				if (ek.from < ek.to) {
 					SWAP(ek.from, ek.to);
 				}
@@ -171,7 +171,7 @@ void NavigationRegion3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 
 		for (int i = 0; i < polygon_count; i++) {
 			// Generate the polygon color, slightly randomly modified from the settings one.
-			polygon_color.set_hsv(debug_navigation_geometry_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1, debug_navigation_geometry_face_color.get_s(), debug_navigation_geometry_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2);
+			polygon_color.set_hsv(static_cast<float>(debug_navigation_geometry_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1), debug_navigation_geometry_face_color.get_s(), static_cast<float>(debug_navigation_geometry_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2));
 			polygon_color.a = debug_navigation_geometry_face_color.a;
 
 			face_color_array.push_back(polygon_color);
@@ -188,13 +188,13 @@ void NavigationRegion3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 	if (navigationregion->is_enabled()) {
 		Color mat_color = NavigationServer3D::get_singleton()->get_debug_navigation_geometry_face_color();
 		if (!p_gizmo->is_selected()) {
-			mat_color.a *= 0.3;
+			mat_color.a = static_cast<float>(mat_color.a * 0.3);
 		}
 		face_material->set_albedo(mat_color);
 	} else {
 		Color mat_color = NavigationServer3D::get_singleton()->get_debug_navigation_geometry_face_disabled_color();
 		if (!p_gizmo->is_selected()) {
-			mat_color.a *= 0.3;
+			mat_color.a = static_cast<float>(mat_color.a * 0.3);
 		}
 		face_material->set_albedo(mat_color);
 	}
@@ -222,13 +222,13 @@ void NavigationRegion3DGizmoPlugin::redraw(EditorNode3DGizmo *p_gizmo) {
 		if (navigationregion->is_enabled()) {
 			Color mat_color = NavigationServer3D::get_singleton()->get_debug_navigation_geometry_edge_color();
 			if (!p_gizmo->is_selected()) {
-				mat_color.a *= 0.3;
+				mat_color.a = static_cast<float>(mat_color.a * 0.3);
 			}
 			line_material->set_albedo(mat_color);
 		} else {
 			Color mat_color = NavigationServer3D::get_singleton()->get_debug_navigation_geometry_edge_disabled_color();
 			if (!p_gizmo->is_selected()) {
-				mat_color.a *= 0.3;
+				mat_color.a = static_cast<float>(mat_color.a * 0.3);
 			}
 			line_material->set_albedo(mat_color);
 		}

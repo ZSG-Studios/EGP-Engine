@@ -290,7 +290,7 @@ public:
 			h = hash_murmur3_one_real(p_hash.linear_velocity.y, h);
 			h = hash_murmur3_one_real(p_hash.angular_velocity, h);
 			if (p_hash.one_way_collision) {
-				h = hash_murmur3_one_32(p_hash.y_origin, h);
+				h = hash_murmur3_one_32(static_cast<uint32_t>(p_hash.y_origin), h);
 			}
 			return h;
 		}
@@ -384,7 +384,7 @@ public:
 	};
 
 private:
-	static constexpr float FP_ADJUST = 0.00001;
+	static constexpr float FP_ADJUST = 0.00001f;
 
 	// Properties.
 	HashMap<Vector2i, CellData> tile_map_layer_data;

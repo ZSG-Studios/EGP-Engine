@@ -508,7 +508,7 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 	} else if (p_array_prefix == "terrain_set_") {
 		end = ed_tile_set->get_terrain_sets_count();
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = components[0].trim_prefix("terrain_set_").to_int();
+		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
 		end = ed_tile_set->get_terrains_count(terrain_set);
 	} else if (p_array_prefix == "navigation_layer_") {
 		end = ed_tile_set->get_navigation_layers_count();
@@ -549,7 +549,7 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 			undo_redo_man->add_undo_method(ed_tile_set, "remove_terrain_set", p_to_pos < 0 ? ed_tile_set->get_terrain_sets_count() : p_to_pos);
 		}
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = components[0].trim_prefix("terrain_set_").to_int();
+		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
 		if (p_from_index < 0) {
 			undo_redo_man->add_undo_method(ed_tile_set, "remove_terrain", terrain_set, p_to_pos < 0 ? ed_tile_set->get_terrains_count(terrain_set) : p_to_pos);
 		}
@@ -585,7 +585,7 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				int array_index = str.left(to_char_index).to_int();
+				int array_index = static_cast<int>(str.left(to_char_index).to_int());
 				if (array_index >= begin && array_index < end) {
 					ADD_UNDO(ed_tile_set, pi.name);
 				}
@@ -678,7 +678,7 @@ void TileSetEditor::_move_tile_set_array_element(Object *p_undo_redo, Object *p_
 			undo_redo_man->add_do_method(ed_tile_set, "move_terrain_set", p_from_index, p_to_pos);
 		}
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int() && components[1] == "terrain_") {
-		int terrain_set = components[0].trim_prefix("terrain_set_").to_int();
+		int terrain_set = static_cast<int>(components[0].trim_prefix("terrain_set_").to_int());
 		if (p_from_index < 0) {
 			undo_redo_man->add_do_method(ed_tile_set, "add_terrain", terrain_set, p_to_pos);
 		} else if (p_to_pos < 0) {
@@ -995,7 +995,7 @@ TileSetEditor::TileSetEditor() {
 	patterns_item_list->set_icon_mode(ItemList::ICON_MODE_TOP);
 	patterns_item_list->set_fixed_column_width(thumbnail_size * 3 / 2);
 	patterns_item_list->set_max_text_lines(2);
-	patterns_item_list->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+	patterns_item_list->set_fixed_icon_size(Size2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size)));
 	patterns_item_list->set_scroll_hint_mode(ItemList::SCROLL_HINT_MODE_BOTH);
 	patterns_item_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	patterns_item_list->connect(SceneStringName(gui_input), callable_mp(this, &TileSetEditor::_patterns_item_list_gui_input));
@@ -1042,7 +1042,7 @@ void TileSourceInspectorPlugin::_show_id_edit_dialog(Object *p_for_source) {
 	}
 	edited_source = p_for_source;
 	id_input->set_value(p_for_source->get("id"));
-	id_edit_dialog->popup_centered(Vector2i(400, 0) * EDSCALE);
+	id_edit_dialog->popup_centered(Vector2i(400, 0) * static_cast<int32_t>(EDSCALE));
 	callable_mp((Control *)id_input->get_line_edit(), &Control::grab_focus).call_deferred(false);
 }
 

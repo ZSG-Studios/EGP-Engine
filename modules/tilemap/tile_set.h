@@ -74,9 +74,9 @@ union TileMapCell {
 	}
 
 	TileMapCell(int p_source_id = -1, Vector2i p_atlas_coords = Vector2i(-1, -1), int p_alternative_tile = -1) { // default are INVALID_SOURCE, INVALID_ATLAS_COORDS, INVALID_TILE_ALTERNATIVE
-		source_id = p_source_id;
+		source_id = static_cast<int16_t>(p_source_id);
 		set_atlas_coords(p_atlas_coords);
-		alternative_tile = p_alternative_tile;
+		alternative_tile = static_cast<int16_t>(p_alternative_tile);
 	}
 
 	Vector2i get_atlas_coords() const {
@@ -84,8 +84,8 @@ union TileMapCell {
 	}
 
 	void set_atlas_coords(const Vector2i &r_coords) {
-		coord_x = r_coords.x;
-		coord_y = r_coords.y;
+		coord_x = static_cast<int16_t>(r_coords.x);
+		coord_y = static_cast<int16_t>(r_coords.y);
 	}
 
 	bool operator<(const TileMapCell &p_other) const {
@@ -880,7 +880,7 @@ private:
 		};
 
 		Vector2 linear_velocity;
-		double angular_velocity = 0.0;
+		real_t angular_velocity = real_t(0.0);
 		Vector<PolygonShapeTileData> polygons;
 	};
 	Vector<PhysicsLayerTileData> physics;
@@ -902,7 +902,7 @@ private:
 #endif // NAVIGATION_2D_DISABLED
 
 	// Misc
-	double probability = 1.0;
+	float probability = 1.0f;
 
 	// Custom data
 	Vector<Variant> custom_data;

@@ -98,7 +98,7 @@ void NavMap3D::set_merge_rasterizer_cell_scale(float p_value) {
 	if (merge_rasterizer_cell_scale == p_value) {
 		return;
 	}
-	merge_rasterizer_cell_scale = MAX(MIN(p_value, 0.1), NavigationDefaults3D::NAV_MESH_CELL_SIZE_MIN);
+	merge_rasterizer_cell_scale = MAX(MIN(p_value, 0.1f), NavigationDefaults3D::NAV_MESH_CELL_SIZE_MIN);
 	_update_merge_rasterizer_cell_dimensions();
 	map_settings_dirty = true;
 }
@@ -485,7 +485,7 @@ void NavMap3D::_sync_avoidance() {
 void NavMap3D::_update_rvo_obstacles_tree_2d() {
 	int obstacle_vertex_count = 0;
 	for (NavObstacle3D *obstacle : obstacles) {
-		obstacle_vertex_count += obstacle->get_vertices().size();
+		obstacle_vertex_count += static_cast<int>(obstacle->get_vertices().size());
 	}
 
 	// Cleaning old obstacles.

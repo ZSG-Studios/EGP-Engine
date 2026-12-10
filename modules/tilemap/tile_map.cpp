@@ -76,7 +76,7 @@ void TileMap::_set_tile_map_data_using_compatibility_format(int p_layer, TileMap
 #endif // DISABLE_DEPRECATED
 
 	// Set data for a given tile from raw data.
-	int c = p_data.size();
+	int64_t c = p_data.size();
 	const int *r = p_data.ptr();
 
 	int offset = (p_format >= TileMapDataFormat::TILE_MAP_DATA_FORMAT_2) ? 3 : 2;
@@ -84,7 +84,7 @@ void TileMap::_set_tile_map_data_using_compatibility_format(int p_layer, TileMap
 
 	layers[p_layer]->clear();
 
-	for (int i = 0; i < c; i += offset) {
+	for (int64_t i = 0; i < c; i += offset) {
 		const uint8_t *ptr = (const uint8_t *)&r[i];
 		uint8_t local[12];
 		const int buffer_size = (p_format >= TILE_MAP_DATA_FORMAT_2) ? 12 : 8;

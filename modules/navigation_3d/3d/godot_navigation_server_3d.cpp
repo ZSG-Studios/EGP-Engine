@@ -124,7 +124,7 @@ COMMAND_2(map_set_active, RID, p_map, bool, p_active) {
 			active_maps.push_back(map);
 		}
 	} else {
-		int map_index = active_maps.find(map);
+		int map_index = static_cast<int>(active_maps.find(map));
 		ERR_FAIL_COND(map_index < 0);
 		active_maps.remove_at(map_index);
 	}
@@ -1256,7 +1256,7 @@ COMMAND_1(free_rid, RID, p_object) {
 			obstacle->set_map(nullptr);
 		}
 
-		int map_index = active_maps.find(map);
+		int map_index = static_cast<int>(active_maps.find(map));
 		if (map_index >= 0) {
 			active_maps.remove_at(map_index);
 		}
@@ -1485,11 +1485,11 @@ Vector<Vector3> GodotNavigationServer3D::simplify_path(const Vector<Vector3> &p_
 		return p_path;
 	}
 
-	p_epsilon = MAX(0.0, p_epsilon);
+	p_epsilon = MAX(real_t(0.0), p_epsilon);
 
 	LocalVector<Vector3> source_path;
 	{
-		source_path.resize(p_path.size());
+		source_path.resize(static_cast<uint32_t>(p_path.size()));
 		const Vector3 *r = p_path.ptr();
 		for (uint32_t i = 0; i < p_path.size(); i++) {
 			source_path[i] = r[i];

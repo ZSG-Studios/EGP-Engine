@@ -140,16 +140,16 @@ void TileAtlasView::_update_zoom_and_panning(bool p_zoom_on_mouse_pos, const Vec
 		alternative_tiles_drawing_root->set_offset(SIDE_RIGHT, end);
 		alternative_tiles_drawing_root->set_offset(SIDE_LEFT, start);
 	} else {
-		base_tiles_drawing_root->set_offset(SIDE_RIGHT, base_tiles_control_size.x);
+		base_tiles_drawing_root->set_offset(SIDE_RIGHT, static_cast<real_t>(base_tiles_control_size.x));
 		base_tiles_drawing_root->set_offset(SIDE_LEFT, 0);
-		alternative_tiles_drawing_root->set_offset(SIDE_RIGHT, alternative_tiles_control_size.x);
+		alternative_tiles_drawing_root->set_offset(SIDE_RIGHT, static_cast<real_t>(alternative_tiles_control_size.x));
 		alternative_tiles_drawing_root->set_offset(SIDE_LEFT, 0);
 	}
 
 	// Update the margin container's margins.
 	const char *constants[] = { "margin_left", "margin_top", "margin_right", "margin_bottom" };
 	for (int i = 0; i < 4; i++) {
-		margin_container->add_theme_constant_override(constants[i], margin_container_paddings[i] * zoom);
+		margin_container->add_theme_constant_override(constants[i], static_cast<int>(margin_container_paddings[i] * zoom));
 	}
 
 	// Update the backgrounds.
@@ -250,7 +250,7 @@ void TileAtlasView::_draw_base_tiles() {
 
 		// Top.
 		rect.position = Vector2i();
-		rect.set_end(Vector2i(texture->get_size().x, margins.y));
+		rect.set_end(Vector2i(static_cast<int32_t>(texture->get_size().x), margins.y));
 		base_tiles_draw->draw_texture_rect_region(texture, rect, rect);
 		base_tiles_draw->draw_rect(rect, Color(0.0, 0.0, 0.0, 0.5));
 
@@ -273,7 +273,7 @@ void TileAtlasView::_draw_base_tiles() {
 		int right_border = margins.x + (grid_size.x * (texture_region_size.x + separation.x));
 		if (right_border < texture->get_size().x) {
 			rect.position = Vector2i(right_border, margins.y);
-			rect.set_end(Vector2i(texture->get_size().x, margins.y + (grid_size.y * (texture_region_size.y + separation.y))));
+			rect.set_end(Vector2i(static_cast<int32_t>(texture->get_size().x), margins.y + (grid_size.y * (texture_region_size.y + separation.y))));
 			base_tiles_draw->draw_texture_rect_region(texture, rect, rect);
 			base_tiles_draw->draw_rect(rect, Color(0.0, 0.0, 0.0, 0.5));
 		}
@@ -386,13 +386,13 @@ void TileAtlasView::_draw_base_tiles_texture_grid() {
 
 				if (base_tile_coords != TileSetSource::INVALID_ATLAS_COORDS) {
 					if (base_tile_coords == Vector2i(x, y)) {
-						tile_color = Color(1.0, 1.0, 1.0, 0.8);
+						tile_color = Color(1.0f, 1.0f, 1.0f, 0.8f);
 
 						Vector2i size_in_atlas = tile_set_atlas_source->get_tile_size_in_atlas(base_tile_coords);
 						region_size = texture_region_size * size_in_atlas + separation * (size_in_atlas - Vector2i(1, 1));
 					}
 				} else {
-					tile_color = Color(0.7, 0.7, 0.7, 0.1);
+					tile_color = Color(0.7f, 0.7f, 0.7f, 0.1f);
 					region_size = texture_region_size;
 				}
 
@@ -437,7 +437,7 @@ void TileAtlasView::_draw_base_tiles_shape_grid() {
 			for (int frame = 0; frame < tile_set_atlas_source->get_tile_animation_frames_count(tile_id); frame++) {
 				Color color = grid_color;
 				if (frame > 0) {
-					color.a *= 0.3;
+					color.a = static_cast<float>(color.a * 0.3);
 				}
 				Rect2i texture_region = tile_set_atlas_source->get_tile_texture_region(tile_id, frame);
 				Transform2D tile_xform;
@@ -489,7 +489,7 @@ void TileAtlasView::_draw_alternatives() {
 				// Update the y to max value.
 				Vector2i offset_pos;
 				if (transposed) {
-					offset_pos = (current_pos + Vector2(texture_region_size.y, texture_region_size.x) / 2 + tile_data->get_texture_origin());
+					offset_pos = (current_pos + Vector2(static_cast<real_t>(texture_region_size.y), static_cast<real_t>(texture_region_size.x)) / 2 + tile_data->get_texture_origin());
 					y_increment = MAX(y_increment, texture_region_size.x);
 				} else {
 					offset_pos = (current_pos + texture_region_size / 2 + tile_data->get_texture_origin());
@@ -635,7 +635,7 @@ Vector3i TileAtlasView::get_alternative_tile_at_pos(const Vector2 p_pos) const {
 	for (const KeyValue<Vector2, HashMap<int, Rect2i>> &E_coords : alternative_tiles_rect_cache) {
 		for (const KeyValue<int, Rect2i> &E_alternative : E_coords.value) {
 			if (E_alternative.value.has_point(p_pos)) {
-				return Vector3i(E_coords.key.x, E_coords.key.y, E_alternative.key);
+				return Vector3i(static_cast<int32_t>(E_coords.key.x), static_cast<int32_t>(E_coords.key.y), E_alternative.key);
 			}
 		}
 	}
@@ -702,7 +702,7 @@ TileAtlasView::TileAtlasView() {
 
 	zoom_widget = memnew(EditorZoomWidget);
 	add_child(zoom_widget);
-	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, 2 * EDSCALE);
+	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, static_cast<int>(2 * EDSCALE));
 	zoom_widget->connect("zoom_changed", callable_mp(this, &TileAtlasView::_zoom_widget_changed).unbind(1));
 	zoom_widget->set_shortcut_context(this);
 

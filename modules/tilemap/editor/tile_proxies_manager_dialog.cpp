@@ -124,15 +124,15 @@ void TileProxiesManagerDialog::_update_enabled_property_editors() {
 	if (from.source_id == TileSet::INVALID_SOURCE) {
 		from.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
 		to.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-		from.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
-		to.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		from.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
+		to.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 		coords_from_property_editor->hide();
 		coords_to_property_editor->hide();
 		alternative_from_property_editor->hide();
 		alternative_to_property_editor->hide();
 	} else if (from.get_atlas_coords().x == -1 || from.get_atlas_coords().y == -1) {
-		from.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
-		to.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		from.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
+		to.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 		coords_from_property_editor->show();
 		coords_to_property_editor->show();
 		alternative_from_property_editor->hide();
@@ -255,17 +255,25 @@ void TileProxiesManagerDialog::_clear_all_button_pressed() {
 
 bool TileProxiesManagerDialog::_set(const StringName &p_name, const Variant &p_value) {
 	if (p_name == "from_source") {
-		from.source_id = MAX(int(p_value), -1);
+		const int value = MAX(int(p_value), -1);
+		ERR_FAIL_COND_V(value > INT16_MAX, false);
+		from.source_id = static_cast<int16_t>(value);
 	} else if (p_name == "from_coords") {
 		from.set_atlas_coords(Vector2i(p_value).maxi(-1));
 	} else if (p_name == "from_alternative") {
-		from.alternative_tile = MAX(int(p_value), -1);
+		const int value = MAX(int(p_value), -1);
+		ERR_FAIL_COND_V(value > INT16_MAX, false);
+		from.alternative_tile = static_cast<int16_t>(value);
 	} else if (p_name == "to_source") {
-		to.source_id = MAX(int(p_value), 0);
+		const int value = MAX(int(p_value), 0);
+		ERR_FAIL_COND_V(value > INT16_MAX, false);
+		to.source_id = static_cast<int16_t>(value);
 	} else if (p_name == "to_coords") {
 		to.set_atlas_coords(Vector2i(p_value).maxi(0));
 	} else if (p_name == "to_alternative") {
-		to.alternative_tile = MAX(int(p_value), 0);
+		const int value = MAX(int(p_value), 0);
+		ERR_FAIL_COND_V(value > INT16_MAX, false);
+		to.alternative_tile = static_cast<int16_t>(value);
 	} else {
 		return false;
 	}

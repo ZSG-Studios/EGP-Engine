@@ -219,7 +219,7 @@ Color TileMapLayer::_highlight_color(const Color &p_modulate) const {
 	}
 	if (highlight_mode == HIGHLIGHT_MODE_ABOVE) {
 		Color c = p_modulate.darkened(0.5);
-		c.a *= 0.3;
+		c.a = static_cast<float>(c.a * 0.3);
 		return c;
 	}
 	return p_modulate;
@@ -732,16 +732,16 @@ void TileMapLayer::_rendering_draw_cell_debug(const RID &p_canvas_item, const Ve
 
 					Color color;
 					color = color.from_hsv(
-							(float)((hash >> 24) & 0xFF) / 256.0,
-							Math::lerp(0.5, 1.0, (float)((hash >> 16) & 0xFF) / 256.0),
-							Math::lerp(0.5, 1.0, (float)((hash >> 8) & 0xFF) / 256.0),
-							0.8);
+							static_cast<float>((hash >> 24) & 0xFF) / 256.0f,
+							static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 16) & 0xFF) / 256.0)),
+							static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 8) & 0xFF) / 256.0)),
+							0.8f);
 
 					// Draw a placeholder tile.
 					Transform2D cell_to_quadrant;
 					cell_to_quadrant.set_origin(tile_set->map_to_local(r_cell_data.coords) - p_quadrant_pos);
 					rs->canvas_item_add_set_transform(p_canvas_item, cell_to_quadrant);
-					rs->canvas_item_add_circle(p_canvas_item, Vector2(), MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y) / 4.0, color);
+					rs->canvas_item_add_circle(p_canvas_item, Vector2(), static_cast<float>(MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y)) / 4.0f, color);
 				}
 			}
 		}
@@ -876,7 +876,7 @@ void TileMapLayer::_physics_update(bool p_force_cleanup) {
 							physics_body_key.angular_velocity = angular_velocity;
 							physics_body_key.one_way_collision = tile_data->is_collision_polygon_one_way(tile_set_physics_layer, polygon_index);
 							physics_body_key.one_way_collision_margin = tile_data->get_collision_polygon_one_way_margin(tile_set_physics_layer, polygon_index);
-							physics_body_key.y_origin = map_to_local(cell_data.coords).y;
+							physics_body_key.y_origin = static_cast<int64_t>(map_to_local(cell_data.coords).y);
 
 							if (!physics_quadrant->bodies.has(physics_body_key)) {
 								RID body = ps->body_create();
@@ -1108,7 +1108,7 @@ void TileMapLayer::_physics_draw_quadrant_debug(const RID &p_canvas_item, DebugQ
 	const Color &debug_collision_color = get_tree()->get_debug_collisions_color();
 
 	RandomPCG rand;
-	rand.seed(hash_murmur3_one_real(r_debug_quadrant.quadrant_coords.y, hash_murmur3_one_real(r_debug_quadrant.quadrant_coords.x)));
+	rand.seed(hash_murmur3_one_real(static_cast<real_t>(r_debug_quadrant.quadrant_coords.y), hash_murmur3_one_real(static_cast<real_t>(r_debug_quadrant.quadrant_coords.x))));
 
 	// Create a mesh.
 	if (!r_debug_quadrant.physics_mesh.is_valid()) {
@@ -1164,11 +1164,11 @@ void TileMapLayer::_physics_draw_quadrant_debug(const RID &p_canvas_item, DebugQ
 
 				Color face_random_variation_color;
 				face_random_variation_color.set_hsv(
-						debug_collision_color.get_h() + rand.random(-1.0, 1.0) * 0.05,
+						static_cast<float>(debug_collision_color.get_h() + rand.random(-1.0, 1.0) * 0.05),
 						debug_collision_color.get_s(),
-						debug_collision_color.get_v() + rand.random(-1.0, 1.0) * 0.1,
+						static_cast<float>(debug_collision_color.get_v() + rand.random(-1.0, 1.0) * 0.1),
 						debug_collision_color.a);
-				const Color line_random_variation_color = face_random_variation_color.lightened(0.2);
+				const Color line_random_variation_color = face_random_variation_color.lightened(0.2f);
 
 				for (int shape_index = 0; shape_index < shape_count; shape_index++) {
 					const RID &shape = ps->body_get_shape(body, shape_index);
@@ -1177,7 +1177,7 @@ void TileMapLayer::_physics_draw_quadrant_debug(const RID &p_canvas_item, DebugQ
 
 					if (type == PS2DE::SHAPE_CONVEX_POLYGON) {
 						PackedVector2Array outline = ps->shape_get_data(shape);
-						const int outline_size = outline.size();
+						const int outline_size = static_cast<int>(outline.size());
 						if (outline_size < 3) {
 							continue;
 						}
@@ -1537,9 +1537,9 @@ void TileMapLayer::_navigation_draw_cell_debug(const RID &p_canvas_item, const V
 							Color random_variation_color = debug_face_color;
 							if (enabled_geometry_face_random_color) {
 								random_variation_color.set_hsv(
-										debug_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1,
+										static_cast<float>(debug_face_color.get_h() + rand.random(-1.0, 1.0) * 0.1),
 										debug_face_color.get_s(),
-										debug_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2);
+										static_cast<float>(debug_face_color.get_v() + rand.random(-1.0, 1.0) * 0.2));
 							}
 							random_variation_color.a = debug_face_color.a;
 
@@ -1685,16 +1685,16 @@ void TileMapLayer::_scenes_draw_cell_debug(const RID &p_canvas_item, const Vecto
 
 				Color color;
 				color = color.from_hsv(
-						(float)((hash >> 24) & 0xFF) / 256.0,
-						Math::lerp(0.5, 1.0, (float)((hash >> 16) & 0xFF) / 256.0),
-						Math::lerp(0.5, 1.0, (float)((hash >> 8) & 0xFF) / 256.0),
-						0.8);
+						static_cast<float>((hash >> 24) & 0xFF) / 256.0f,
+						static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 16) & 0xFF) / 256.0)),
+						static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 8) & 0xFF) / 256.0)),
+						0.8f);
 
 				// Draw a placeholder tile.
 				Transform2D cell_to_quadrant;
 				cell_to_quadrant.set_origin(tile_set->map_to_local(r_cell_data.coords) - p_quadrant_pos);
 				rs->canvas_item_add_set_transform(p_canvas_item, cell_to_quadrant);
-				rs->canvas_item_add_circle(p_canvas_item, Vector2(), MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y) / 4.0, color);
+				rs->canvas_item_add_circle(p_canvas_item, Vector2(), static_cast<float>(MIN(tile_set->get_tile_size().x, tile_set->get_tile_size().y)) / 4.0f, color);
 			}
 		}
 	}
@@ -2425,7 +2425,7 @@ HashMap<Vector2i, TileSet::TerrainsPattern> TileMapLayer::terrain_fill_connect(c
 	Vector<Vector2i> can_modify_list;
 	RBSet<Vector2i> can_modify_set;
 	RBSet<Vector2i> painted_set;
-	for (int i = p_coords_array.size() - 1; i >= 0; i--) {
+	for (int64_t i = p_coords_array.size() - 1; i >= 0; i--) {
 		const Vector2i &coords = p_coords_array[i];
 		can_modify_list.push_back(coords);
 		can_modify_set.insert(coords);
@@ -2547,7 +2547,7 @@ HashMap<Vector2i, TileSet::TerrainsPattern> TileMapLayer::terrain_fill_path(cons
 	Vector<Vector2i> can_modify_list;
 	RBSet<Vector2i> can_modify_set;
 	RBSet<Vector2i> painted_set;
-	for (int i = p_coords_array.size() - 1; i >= 0; i--) {
+	for (int64_t i = p_coords_array.size() - 1; i >= 0; i--) {
 		const Vector2i &coords = p_coords_array[i];
 		can_modify_list.push_back(coords);
 		can_modify_set.insert(coords);
@@ -2600,7 +2600,7 @@ HashMap<Vector2i, TileSet::TerrainsPattern> TileMapLayer::terrain_fill_pattern(c
 	Vector<Vector2i> can_modify_list;
 	RBSet<Vector2i> can_modify_set;
 	RBSet<Vector2i> painted_set;
-	for (int i = p_coords_array.size() - 1; i >= 0; i--) {
+	for (int64_t i = p_coords_array.size() - 1; i >= 0; i--) {
 		const Vector2i &coords = p_coords_array[i];
 		can_modify_list.push_back(coords);
 		can_modify_set.insert(coords);
@@ -2798,9 +2798,9 @@ void TileMapLayer::set_cell(const Vector2i &p_coords, int p_source_id, const Vec
 	}
 
 	TileMapCell &c = E->value.cell;
-	c.source_id = source_id;
+	c.source_id = static_cast<int16_t>(source_id);
 	c.set_atlas_coords(atlas_coords);
-	c.alternative_tile = alternative_tile;
+	c.alternative_tile = static_cast<int16_t>(alternative_tile);
 
 	// Make the given cell dirty.
 	if (!E->value.dirty_list_element.in_list()) {
@@ -3212,11 +3212,11 @@ void TileMapLayer::set_tile_map_data_from_array(const Vector<uint8_t> &p_data) {
 
 	const int cell_data_struct_size = 12;
 
-	int size = p_data.size();
+	int64_t size = p_data.size();
 	const uint8_t *ptr = p_data.ptr();
 
 	// Index in the array.
-	int index = 0;
+	int64_t index = 0;
 
 	// First extract the data version.
 	ERR_FAIL_COND_MSG(size < 2, "Corrupted tile map data: not enough bytes.");

@@ -83,8 +83,8 @@ void TilesEditorUtils::_thread() {
 			pattern_preview_mutex.unlock();
 
 			int thumbnail_size = EDITOR_GET("filesystem/file_dialog/thumbnail_size");
-			thumbnail_size *= EDSCALE;
-			Vector2 thumbnail_size2 = Vector2(thumbnail_size, thumbnail_size);
+			thumbnail_size = static_cast<int>(thumbnail_size * EDSCALE);
+			Vector2 thumbnail_size2 = Vector2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size));
 
 			if (item.pattern.is_valid() && !item.pattern->is_empty()) {
 				// Generate the pattern preview
@@ -287,7 +287,7 @@ void TilesEditorUtils::display_tile_set_editor_panel() {
 void TilesEditorUtils::draw_selection_rect(CanvasItem *p_ci, const Rect2 &p_rect, const Color &p_color) {
 	Ref<Texture2D> selection_texture = EditorNode::get_singleton()->get_editor_theme()->get_icon(SNAME("TileSelection"), EditorStringName(EditorIcons));
 
-	real_t scale = p_ci->get_global_transform().get_scale().x * 0.5;
+	real_t scale = p_ci->get_global_transform().get_scale().x * real_t(0.5);
 	p_ci->draw_set_transform(p_rect.position, 0, Vector2(1, 1) / scale);
 	RS::get_singleton()->canvas_item_add_nine_patch(
 			p_ci->get_canvas_item(), Rect2(Vector2(), p_rect.size * scale), Rect2(), selection_texture->get_rid(),

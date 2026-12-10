@@ -165,10 +165,10 @@ void NavObstacle2D::sync() {
 void NavObstacle2D::internal_update_agent() {
 	if (agent) {
 		agent->set_neighbor_distance(0.0);
-		agent->set_max_neighbors(0.0);
+		agent->set_max_neighbors(0);
 		agent->set_time_horizon_agents(0.0);
 		agent->set_time_horizon_obstacles(0.0);
-		agent->set_avoidance_mask(0.0);
+		agent->set_avoidance_mask(0);
 		agent->set_neighbor_distance(0.0);
 		agent->set_avoidance_priority(1.0);
 		agent->set_map(map);

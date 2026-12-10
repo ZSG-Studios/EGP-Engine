@@ -231,23 +231,23 @@ void NavMapBuilder2D::_build_step_edge_connection_margin_connections(NavMapItera
 			}
 
 			// Check if the two edges are close to each other enough and compute a pathway between the two regions.
-			Vector2 self1 = edge_vector * CLAMP(projected_p1_ratio, 0.0, 1.0) + edge_p1;
+			Vector2 self1 = edge_vector * CLAMP(projected_p1_ratio, real_t(0.0), real_t(1.0)) + edge_p1;
 			Vector2 other1;
 			if (projected_p1_ratio >= 0.0 && projected_p1_ratio <= 1.0) {
 				other1 = other_edge_p1;
 			} else {
-				other1 = other_edge_p1.lerp(other_edge_p2, (1.0 - projected_p1_ratio) / (projected_p2_ratio - projected_p1_ratio));
+				other1 = other_edge_p1.lerp(other_edge_p2, static_cast<real_t>((1.0 - projected_p1_ratio) / (projected_p2_ratio - projected_p1_ratio)));
 			}
 			if (other1.distance_squared_to(self1) > edge_connection_margin_squared) {
 				continue;
 			}
 
-			Vector2 self2 = edge_vector * CLAMP(projected_p2_ratio, 0.0, 1.0) + edge_p1;
+			Vector2 self2 = edge_vector * CLAMP(projected_p2_ratio, real_t(0.0), real_t(1.0)) + edge_p1;
 			Vector2 other2;
 			if (projected_p2_ratio >= 0.0 && projected_p2_ratio <= 1.0) {
 				other2 = other_edge_p2;
 			} else {
-				other2 = other_edge_p1.lerp(other_edge_p2, (0.0 - projected_p1_ratio) / (projected_p2_ratio - projected_p1_ratio));
+				other2 = other_edge_p1.lerp(other_edge_p2, static_cast<real_t>((0.0 - projected_p1_ratio) / (projected_p2_ratio - projected_p1_ratio)));
 			}
 			if (other2.distance_squared_to(self2) > edge_connection_margin_squared) {
 				continue;
@@ -402,7 +402,7 @@ void NavMapBuilder2D::_build_update_map_iteration(NavMapIterationBuild2D &r_buil
 	map_iteration->path_query_slots_mutex.lock();
 	for (NavMeshQueries2D::PathQuerySlot &p_path_query_slot : map_iteration->path_query_slots) {
 		p_path_query_slot.traversable_polys.clear();
-		p_path_query_slot.traversable_polys.reserve(navmesh_polygon_count * 0.25);
+		p_path_query_slot.traversable_polys.reserve(navmesh_polygon_count / 4);
 		p_path_query_slot.path_corridor.clear();
 
 		p_path_query_slot.path_corridor.resize(total_polygon_count);

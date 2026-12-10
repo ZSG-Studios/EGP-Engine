@@ -88,8 +88,8 @@ void TileMapLayerSubEditorPlugin::draw_tile_coords_over_viewport(Control *p_over
 	Ref<Font> font = p_overlay->get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = p_overlay->get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 
-	p_overlay->draw_string(font, msgpos + Point2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
-	p_overlay->draw_string(font, msgpos + Point2(-1, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
+	p_overlay->draw_string(font, msgpos + Point2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
+	p_overlay->draw_string(font, msgpos + Point2(-1, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
 	p_overlay->draw_string(font, msgpos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 1));
 }
 
@@ -105,7 +105,7 @@ void TileMapLayerEditorTilesPlugin::_on_random_tile_checkbox_toggled(bool p_pres
 }
 
 void TileMapLayerEditorTilesPlugin::_on_scattering_spinbox_changed(double p_value) {
-	scattering = p_value;
+	scattering = static_cast<float>(p_value);
 }
 
 void TileMapLayerEditorTilesPlugin::_update_toolbar() {
@@ -471,8 +471,8 @@ void TileMapLayerEditorTilesPlugin::_update_scenes_collection_view() {
 	}
 
 	// Icon size update.
-	int int_size = int(EDITOR_GET("filesystem/file_dialog/thumbnail_size")) * EDSCALE;
-	scene_tiles_list->set_fixed_icon_size(Vector2(int_size, int_size));
+	int int_size = static_cast<int>(int(EDITOR_GET("filesystem/file_dialog/thumbnail_size")) * EDSCALE);
+	scene_tiles_list->set_fixed_icon_size(Vector2(static_cast<real_t>(int_size), static_cast<real_t>(int_size)));
 }
 
 void TileMapLayerEditorTilesPlugin::_scene_thumbnail_done(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, int p_index) {
@@ -834,7 +834,7 @@ void TileMapLayerEditorTilesPlugin::forward_canvas_draw_over_viewport(Control *p
 			// Do nothing.
 		} else {
 			Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-			Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+			Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 			tile_set->draw_cells_outline(p_overlay, tile_map_selection, selection_color, xform);
 		}
 	}
@@ -869,7 +869,7 @@ void TileMapLayerEditorTilesPlugin::forward_canvas_draw_over_viewport(Control *p
 						to_draw.insert(coords);
 					}
 					Transform2D tile_xform(0, tile_shape_size, 0, tile_set->map_to_local(coords));
-					tile_set->draw_tile_shape(p_overlay, xform * tile_xform, Color(1.0, 1.0, 1.0, 0.2), true);
+					tile_set->draw_tile_shape(p_overlay, xform * tile_xform, Color(1.0f, 1.0f, 1.0f, 0.2f), true);
 				}
 			}
 			tile_set->draw_cells_outline(p_overlay, to_draw, Color(1.0, 1.0, 1.0), xform);
@@ -954,10 +954,10 @@ void TileMapLayerEditorTilesPlugin::forward_canvas_draw_over_viewport(Control *p
 							float right_opacity = CLAMP(Math::inverse_lerp((float)drawn_grid_rect.size.x, (float)(drawn_grid_rect.size.x - fading), (float)(pos_in_rect.x + 1)), 0.0f, 1.0f);
 							float top_opacity = CLAMP(Math::inverse_lerp(0.0f, (float)fading, (float)pos_in_rect.y), 0.0f, 1.0f);
 							float bottom_opacity = CLAMP(Math::inverse_lerp((float)drawn_grid_rect.size.y, (float)(drawn_grid_rect.size.y - fading), (float)(pos_in_rect.y + 1)), 0.0f, 1.0f);
-							float opacity = CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f);
+							float opacity = static_cast<float>(CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f));
 
 							Transform2D tile_xform;
-							tile_xform.set_origin(tile_set->map_to_local(Vector2(x, y)));
+							tile_xform.set_origin(tile_set->map_to_local(Vector2(static_cast<real_t>(x), static_cast<real_t>(y))));
 							tile_xform.set_scale(tile_shape_size);
 							Color color = grid_color;
 							color.a = color.a * opacity;
@@ -1099,7 +1099,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTilesPlugin::_draw_line(Vector2
 			Vector2i drag_start_cell = tile_set->local_to_map(p_start_drag_mouse_pos - mouse_offset);
 
 			TypedArray<Vector2i> used_cells = pattern->get_used_cells();
-			Vector2i offset = Vector2i(Math::posmod(drag_start_cell.x, pattern->get_size().x), Math::posmod(drag_start_cell.y, pattern->get_size().y)); // Note: no posmodv for Vector2i for now. Meh.s
+			Vector2i offset = Vector2i(static_cast<int32_t>(Math::posmod(drag_start_cell.x, pattern->get_size().x)), static_cast<int32_t>(Math::posmod(drag_start_cell.y, pattern->get_size().y))); // Note: no posmodv for Vector2i for now. Meh.s
 			Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, (last_hovered_cell - offset) / pattern->get_size(), (new_hovered_cell - offset) / pattern->get_size());
 			for (int i = 0; i < line.size(); i++) {
 				Vector2i top_left = line[i] * pattern->get_size() + offset;
@@ -1565,9 +1565,9 @@ int TileMapLayerEditorTilesPlugin::_get_transformed_alternative(int p_alternativ
 void TileMapLayerEditorTilesPlugin::_update_fix_selected_and_hovered() {
 	TileMapLayer *edited_layer = _get_edited_layer();
 	if (!edited_layer) {
-		hovered_tile.source_id = TileSet::INVALID_SOURCE;
+		hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 		hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-		hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 		tile_set_selection.clear();
 		patterns_item_list->deselect_all();
 		tile_map_selection.clear();
@@ -1576,9 +1576,9 @@ void TileMapLayerEditorTilesPlugin::_update_fix_selected_and_hovered() {
 	}
 	Ref<TileSet> tile_set = edited_layer->get_tile_set();
 	if (tile_set.is_null()) {
-		hovered_tile.source_id = TileSet::INVALID_SOURCE;
+		hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 		hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-		hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 		tile_set_selection.clear();
 		patterns_item_list->deselect_all();
 		tile_map_selection.clear();
@@ -1588,9 +1588,9 @@ void TileMapLayerEditorTilesPlugin::_update_fix_selected_and_hovered() {
 
 	int source_index = sources_list->get_current();
 	if (source_index < 0 || source_index >= sources_list->get_item_count()) {
-		hovered_tile.source_id = TileSet::INVALID_SOURCE;
+		hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 		hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-		hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 		tile_set_selection.clear();
 		patterns_item_list->deselect_all();
 		tile_map_selection.clear();
@@ -1605,9 +1605,9 @@ void TileMapLayerEditorTilesPlugin::_update_fix_selected_and_hovered() {
 			!tile_set->has_source(hovered_tile.source_id) ||
 			!tile_set->get_source(hovered_tile.source_id)->has_tile(hovered_tile.get_atlas_coords()) ||
 			!tile_set->get_source(hovered_tile.source_id)->has_alternative_tile(hovered_tile.get_atlas_coords(), hovered_tile.alternative_tile)) {
-		hovered_tile.source_id = TileSet::INVALID_SOURCE;
+		hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 		hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-		hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+		hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 	}
 
 	// Cleanup tile set selection.
@@ -1744,7 +1744,7 @@ void TileMapLayerEditorTilesPlugin::_update_selection_pattern_from_tileset_tiles
 		Vector2i organized_size = selection_pattern->get_size();
 		int unorganized_index = 0;
 		for (const TileMapCell *cell : unorganized) {
-			selection_pattern->set_cell(Vector2(organized_size.x + unorganized_index, vertical_offset), cell->source_id, cell->get_atlas_coords(), cell->alternative_tile);
+			selection_pattern->set_cell(Vector2(static_cast<real_t>(organized_size.x + unorganized_index), static_cast<real_t>(vertical_offset)), cell->source_id, cell->get_atlas_coords(), cell->alternative_tile);
 			unorganized_index++;
 		}
 		vertical_offset += MAX(organized_size.y, 1);
@@ -1820,14 +1820,14 @@ void TileMapLayerEditorTilesPlugin::_tile_atlas_control_draw() {
 
 	// Draw the selection.
 	Color grid_color = EDITOR_GET("editors/tiles_editor/grid_color");
-	Color selection_color = Color::from_hsv(Math::fposmod(grid_color.get_h() + 0.5, 1.0), grid_color.get_s(), grid_color.get_v(), 1.0);
+	Color selection_color = Color::from_hsv(static_cast<float>(Math::fposmod(grid_color.get_h() + 0.5, 1.0)), grid_color.get_s(), grid_color.get_v(), 1.0);
 	for (const TileMapCell &E : tile_set_selection) {
 		int16_t untransformed_alternative_id = E.alternative_tile & TileSetAtlasSource::UNTRANSFORM_MASK;
 		if (E.source_id == source_id && untransformed_alternative_id == 0) {
 			for (int frame = 0; frame < atlas->get_tile_animation_frames_count(E.get_atlas_coords()); frame++) {
 				Color color = selection_color;
 				if (frame > 0) {
-					color.a *= 0.3;
+					color.a = static_cast<float>(color.a * 0.3);
 				}
 				TilesEditorUtils::draw_selection_rect(tile_atlas_control, atlas->get_tile_texture_region(E.get_atlas_coords(), frame), color);
 			}
@@ -1837,7 +1837,7 @@ void TileMapLayerEditorTilesPlugin::_tile_atlas_control_draw() {
 	// Draw the hovered tile.
 	if (hovered_tile.get_atlas_coords() != TileSetSource::INVALID_ATLAS_COORDS && hovered_tile.alternative_tile == 0 && !tile_set_dragging_selection) {
 		for (int frame = 0; frame < atlas->get_tile_animation_frames_count(hovered_tile.get_atlas_coords()); frame++) {
-			Color color = Color(1.0, 0.8, 0.0, frame == 0 ? 0.6 : 0.3);
+			Color color = Color(1.0f, 0.8f, 0.0f, frame == 0 ? 0.6f : 0.3f);
 			TilesEditorUtils::draw_selection_rect(tile_atlas_control, atlas->get_tile_texture_region(hovered_tile.get_atlas_coords(), frame), color);
 		}
 	}
@@ -1866,9 +1866,9 @@ void TileMapLayerEditorTilesPlugin::_tile_atlas_control_draw() {
 }
 
 void TileMapLayerEditorTilesPlugin::_tile_atlas_control_mouse_exited() {
-	hovered_tile.source_id = TileSet::INVALID_SOURCE;
+	hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 	hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-	hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+	hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 	tile_atlas_control->queue_redraw();
 }
 
@@ -1899,9 +1899,9 @@ void TileMapLayerEditorTilesPlugin::_tile_atlas_control_gui_input(const Ref<Inpu
 	}
 
 	// Update the hovered tile
-	hovered_tile.source_id = source_id;
+	hovered_tile.source_id = static_cast<int16_t>(source_id);
 	hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-	hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+	hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 	Vector2i coords = tile_atlas_view->get_atlas_tile_coords_at_pos(tile_atlas_control->get_local_mouse_position());
 	if (coords != TileSetSource::INVALID_ATLAS_COORDS) {
 		coords = atlas->get_tile_at_coords(coords);
@@ -2019,15 +2019,15 @@ void TileMapLayerEditorTilesPlugin::_tile_alternatives_control_draw() {
 	if (hovered_tile.get_atlas_coords() != TileSetSource::INVALID_ATLAS_COORDS && hovered_tile.alternative_tile > 0) {
 		Rect2i rect = tile_atlas_view->get_alternative_tile_rect(hovered_tile.get_atlas_coords(), hovered_tile.alternative_tile);
 		if (rect != Rect2i()) {
-			TilesEditorUtils::draw_selection_rect(alternative_tiles_control, rect, Color(1.0, 0.8, 0.0, 0.5));
+			TilesEditorUtils::draw_selection_rect(alternative_tiles_control, rect, Color(1.0f, 0.8f, 0.0f, 0.5f));
 		}
 	}
 }
 
 void TileMapLayerEditorTilesPlugin::_tile_alternatives_control_mouse_exited() {
-	hovered_tile.source_id = TileSet::INVALID_SOURCE;
+	hovered_tile.source_id = static_cast<int16_t>(TileSet::INVALID_SOURCE);
 	hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-	hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+	hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 	alternative_tiles_control->queue_redraw();
 }
 
@@ -2058,15 +2058,15 @@ void TileMapLayerEditorTilesPlugin::_tile_alternatives_control_gui_input(const R
 	}
 
 	// Update the hovered tile
-	hovered_tile.source_id = source_id;
+	hovered_tile.source_id = static_cast<int16_t>(source_id);
 	hovered_tile.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-	hovered_tile.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+	hovered_tile.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 	Vector3i alternative_coords = tile_atlas_view->get_alternative_tile_at_pos(alternative_tiles_control->get_local_mouse_position());
 	Vector2i coords = Vector2i(alternative_coords.x, alternative_coords.y);
 	int alternative = alternative_coords.z;
 	if (coords != TileSetSource::INVALID_ATLAS_COORDS && alternative != TileSetSource::INVALID_TILE_ALTERNATIVE) {
 		hovered_tile.set_atlas_coords(coords);
-		hovered_tile.alternative_tile = alternative;
+		hovered_tile.alternative_tile = static_cast<int16_t>(alternative);
 	}
 
 	Ref<InputEventMouseMotion> mm = p_event;
@@ -2478,7 +2478,7 @@ TileMapLayerEditorTilesPlugin::TileMapLayerEditorTilesPlugin() {
 	patterns_item_list->set_icon_mode(ItemList::ICON_MODE_TOP);
 	patterns_item_list->set_fixed_column_width(thumbnail_size * 3 / 2);
 	patterns_item_list->set_max_text_lines(2);
-	patterns_item_list->set_fixed_icon_size(Size2(thumbnail_size, thumbnail_size));
+	patterns_item_list->set_fixed_icon_size(Size2(static_cast<real_t>(thumbnail_size), static_cast<real_t>(thumbnail_size)));
 	patterns_item_list->set_scroll_hint_mode(ItemList::SCROLL_HINT_MODE_BOTH);
 	patterns_item_list->connect(SceneStringName(gui_input), callable_mp(this, &TileMapLayerEditorTilesPlugin::_patterns_item_list_gui_input));
 	patterns_item_list->connect(SceneStringName(item_selected), callable_mp(this, &TileMapLayerEditorTilesPlugin::_update_selection_pattern_from_tileset_pattern_selection).unbind(1));
@@ -3265,10 +3265,10 @@ void TileMapLayerEditorTerrainsPlugin::forward_canvas_draw_over_viewport(Control
 							float right_opacity = CLAMP(Math::inverse_lerp((float)drawn_grid_rect.size.x, (float)(drawn_grid_rect.size.x - fading), (float)(pos_in_rect.x + 1)), 0.0f, 1.0f);
 							float top_opacity = CLAMP(Math::inverse_lerp(0.0f, (float)fading, (float)pos_in_rect.y), 0.0f, 1.0f);
 							float bottom_opacity = CLAMP(Math::inverse_lerp((float)drawn_grid_rect.size.y, (float)(drawn_grid_rect.size.y - fading), (float)(pos_in_rect.y + 1)), 0.0f, 1.0f);
-							float opacity = CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f);
+							float opacity = static_cast<float>(CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f));
 
 							Transform2D tile_xform;
-							tile_xform.set_origin(tile_set->map_to_local(Vector2(x, y)));
+							tile_xform.set_origin(tile_set->map_to_local(Vector2(static_cast<real_t>(x), static_cast<real_t>(y))));
 							tile_xform.set_scale(tile_shape_size);
 							Color color = grid_color;
 							color.a = color.a * opacity;
@@ -3332,9 +3332,9 @@ void TileMapLayerEditorTerrainsPlugin::_update_terrains_cache() {
 						ERR_FAIL_INDEX(terrain_set, (int)per_terrain_terrains_patterns.size());
 
 						TileMapCell cell;
-						cell.source_id = source_id;
+						cell.source_id = static_cast<int16_t>(source_id);
 						cell.set_atlas_coords(tile_id);
-						cell.alternative_tile = alternative_id;
+						cell.alternative_tile = static_cast<int16_t>(alternative_id);
 
 						TileSet::TerrainsPattern terrains_pattern = tile_data->get_terrains_pattern();
 
@@ -3398,7 +3398,7 @@ void TileMapLayerEditorTerrainsPlugin::_update_terrains_tree() {
 			// Add the item to the terrain list.
 			TreeItem *terrain_tree_item = terrains_tree->create_item(terrain_set_tree_item);
 			terrain_tree_item->set_text(0, tile_set->get_terrain_name(terrain_set_index, terrain_index));
-			terrain_tree_item->set_icon_max_width(0, 32 * EDSCALE);
+			terrain_tree_item->set_icon_max_width(0, static_cast<int>(32 * EDSCALE));
 			terrain_tree_item->set_icon(0, icons[terrain_set_index][terrain_index]);
 
 			Dictionary metadata_dict;
@@ -4116,9 +4116,9 @@ Vector<Vector2i> TileMapLayerEditor::get_line(const TileMapLayer *p_tile_map_lay
 				err += err_step.y;
 				if (err > Math::abs(delta.x)) {
 					if (sign.x == 0) {
-						current += Vector2(sign.y, 0);
+						current += Vector2(static_cast<real_t>(sign.y), 0);
 					} else {
-						current += Vector2(bool(current.y % 2) != (sign.x < 0) ? sign.x : 0, sign.y);
+						current += Vector2(static_cast<real_t>(bool(current.y % 2) != (sign.x < 0) ? sign.x : 0), static_cast<real_t>(sign.y));
 					}
 					err -= err_step.x;
 				} else {
@@ -4133,16 +4133,16 @@ Vector<Vector2i> TileMapLayerEditor::get_line(const TileMapLayer *p_tile_map_lay
 				err += err_step.x;
 				if (err > 0) {
 					if (sign.x == 0) {
-						current += Vector2(0, sign.y);
+						current += Vector2(0, static_cast<real_t>(sign.y));
 					} else {
-						current += Vector2(bool(current.y % 2) != (sign.x < 0) ? sign.x : 0, sign.y);
+						current += Vector2(static_cast<real_t>(bool(current.y % 2) != (sign.x < 0) ? sign.x : 0), static_cast<real_t>(sign.y));
 					}
 					err -= err_step.y;
 				} else {
 					if (sign.x == 0) {
-						current += Vector2(0, sign.y);
+						current += Vector2(0, static_cast<real_t>(sign.y));
 					} else {
-						current += Vector2(bool(current.y % 2) ^ (sign.x > 0) ? -sign.x : 0, sign.y);
+						current += Vector2(static_cast<real_t>(bool(current.y % 2) ^ (sign.x > 0) ? -sign.x : 0), static_cast<real_t>(sign.y));
 					}
 					err += err_step.y;
 				}
@@ -4208,7 +4208,7 @@ void TileMapLayerEditor::_layers_select_next_or_previous(bool p_next) {
 	if (edited_layer->get_index_in_tile_map() >= 0) {
 		// Part of a TileMap.
 		TileMap *tile_map = Object::cast_to<TileMap>(edited_layer->get_parent());
-		new_selected_layer = Object::cast_to<TileMapLayer>(tile_map->get_child(Math::posmod(edited_layer->get_index_in_tile_map() + inc, tile_map->get_layers_count())));
+		new_selected_layer = Object::cast_to<TileMapLayer>(tile_map->get_child(static_cast<int>(Math::posmod(edited_layer->get_index_in_tile_map() + inc, tile_map->get_layers_count()))));
 	} else {
 		// Individual layer.
 		_update_tile_map_layers_in_scene_list_cache();
@@ -4288,7 +4288,7 @@ void TileMapLayerEditor::_move_tile_map_array_element(Object *p_undo_redo, Objec
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				int array_index = str.left(to_char_index).to_int();
+				int64_t array_index = str.left(to_char_index).to_int();
 				if (array_index >= begin && array_index < end) {
 					ADD_UNDO(tile_map, pi.name);
 				}
@@ -4373,10 +4373,10 @@ void TileMapLayerEditor::_draw_overlay() {
 
 					Color color;
 					color = color.from_hsv(
-							(float)((hash >> 24) & 0xFF) / 256.0,
-							Math::lerp(0.5, 1.0, (float)((hash >> 16) & 0xFF) / 256.0),
-							Math::lerp(0.5, 1.0, (float)((hash >> 8) & 0xFF) / 256.0),
-							0.8 * scale_fading);
+							static_cast<float>((hash >> 24) & 0xFF) / 256.0f,
+							static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 16) & 0xFF) / 256.0)),
+							static_cast<float>(Math::lerp(0.5, 1.0, static_cast<float>((hash >> 8) & 0xFF) / 256.0)),
+							static_cast<float>(0.8 * scale_fading));
 
 					// Display the warning pattern.
 					Transform2D tile_xform;
@@ -4387,7 +4387,7 @@ void TileMapLayerEditor::_draw_overlay() {
 					// Draw the warning icon.
 					Vector2::Axis min_axis = missing_tile_texture->get_size().min_axis_index();
 					Vector2 icon_size;
-					icon_size[min_axis] = tile_set->get_tile_size()[min_axis] / 3;
+					icon_size[min_axis] = static_cast<real_t>(tile_set->get_tile_size()[min_axis] / 3);
 					icon_size[(min_axis + 1) % 2] = (icon_size[min_axis] * missing_tile_texture->get_size()[(min_axis + 1) % 2] / missing_tile_texture->get_size()[min_axis]);
 					Rect2 rect = Rect2(xform.xform(tile_set->map_to_local(coords)) - (icon_size * xform.get_scale() / 2), icon_size * xform.get_scale());
 					custom_overlay->draw_texture_rect(missing_tile_texture, rect, false, Color(1, 1, 1, scale_fading));
@@ -4434,10 +4434,10 @@ void TileMapLayerEditor::_draw_overlay() {
 					float right_opacity = CLAMP(Math::inverse_lerp((float)displayed_rect.size.x, (float)(displayed_rect.size.x - fading), (float)(pos_in_rect.x + 1)), 0.0f, 1.0f);
 					float top_opacity = CLAMP(Math::inverse_lerp(0.0f, (float)fading, (float)pos_in_rect.y), 0.0f, 1.0f);
 					float bottom_opacity = CLAMP(Math::inverse_lerp((float)displayed_rect.size.y, (float)(displayed_rect.size.y - fading), (float)(pos_in_rect.y + 1)), 0.0f, 1.0f);
-					float opacity = CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f);
+					float opacity = static_cast<float>(CLAMP(MIN(left_opacity, MIN(right_opacity, MIN(top_opacity, bottom_opacity))) + 0.1, 0.0f, 1.0f));
 
 					Transform2D tile_xform;
-					tile_xform.set_origin(tile_set->map_to_local(Vector2(x, y)));
+					tile_xform.set_origin(tile_set->map_to_local(Vector2(static_cast<real_t>(x), static_cast<real_t>(y))));
 					tile_xform.set_scale(tile_shape_size);
 					Color color = grid_color;
 					color.a = color.a * opacity * scale_fading;

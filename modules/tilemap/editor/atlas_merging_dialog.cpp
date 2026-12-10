@@ -109,7 +109,7 @@ void AtlasMergingDialog::_generate_merged(const Vector<Ref<TileSetAtlasSource>> 
 					Rect2 dst_rect_wide = Rect2i(new_position, new_tile_rect_in_atlas.size * new_texture_region_size);
 					// Enlarge image if the destination boundary falls outside its current dimensions.
 					if (dst_rect_wide.get_end().x > output_image->get_width() || dst_rect_wide.get_end().y > output_image->get_height()) {
-						output_image->crop(MAX(dst_rect_wide.get_end().x, output_image->get_width()), MAX(dst_rect_wide.get_end().y, output_image->get_height()));
+						output_image->crop(static_cast<int>(MAX(dst_rect_wide.get_end().x, output_image->get_width())), static_cast<int>(MAX(dst_rect_wide.get_end().y, output_image->get_height())));
 					}
 					output_image->blit_rect(input_image, src_rect, dst_rect_wide.get_center() - src_rect.size / 2);
 				}

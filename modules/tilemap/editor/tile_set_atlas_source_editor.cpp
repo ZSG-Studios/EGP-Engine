@@ -270,7 +270,7 @@ bool TileSetAtlasSourceEditor::AtlasTileProxyObject::_set(const StringName &p_na
 			return true;
 		} else if (components.size() == 2 && components[0].begins_with("animation_frame_") && components[0].trim_prefix("animation_frame_").is_valid_int()) {
 			for (TileSelection tile : tiles) {
-				int frame = components[0].trim_prefix("animation_frame_").to_int();
+				int frame = static_cast<int>(components[0].trim_prefix("animation_frame_").to_int());
 				if (frame < 0 || frame >= tile_set_atlas_source->get_tile_animation_frames_count(tile.tile)) {
 					ERR_PRINT(vformat("No tile animation frame with index %d", frame));
 				} else {
@@ -360,7 +360,7 @@ bool TileSetAtlasSourceEditor::AtlasTileProxyObject::_get(const StringName &p_na
 			r_ret = tile_set_atlas_source->get_tile_animation_frames_count(coords);
 			return true;
 		} else if (components.size() == 2 && components[0].begins_with("animation_frame_") && components[0].trim_prefix("animation_frame_").is_valid_int()) {
-			int frame = components[0].trim_prefix("animation_frame_").to_int();
+			int frame = static_cast<int>(components[0].trim_prefix("animation_frame_").to_int());
 			if (components[1] == "duration") {
 				if (frame < 0 || frame >= tile_set_atlas_source->get_tile_animation_frames_count(coords)) {
 					return false;
@@ -971,9 +971,9 @@ void TileSetAtlasSourceEditor::_tile_data_editor_dropdown_button_draw() {
 
 	Point2 ofs;
 	if (is_layout_rtl()) {
-		ofs = Point2(get_theme_constant(SNAME("arrow_margin"), SNAME("OptionButton")), int(Math::abs((size.height - arrow->get_height()) / 2)));
+		ofs = Point2(static_cast<real_t>(get_theme_constant(SNAME("arrow_margin"), SNAME("OptionButton"))), static_cast<real_t>(int(Math::abs((size.height - arrow->get_height()) / 2))));
 	} else {
-		ofs = Point2(size.width - arrow->get_width() - get_theme_constant(SNAME("arrow_margin"), SNAME("OptionButton")), int(Math::abs((size.height - arrow->get_height()) / 2)));
+		ofs = Point2(size.width - arrow->get_width() - get_theme_constant(SNAME("arrow_margin"), SNAME("OptionButton")), static_cast<real_t>(int(Math::abs((size.height - arrow->get_height()) / 2))));
 	}
 	arrow->draw(ci, ofs, clr);
 }
@@ -1035,7 +1035,7 @@ void TileSetAtlasSourceEditor::_update_atlas_view() {
 	if (tools_button_group->get_pressed_button() != tool_paint_button) {
 		Vector2i pos;
 		Vector2 texture_region_base_size = tile_set_atlas_source->get_texture_region_size();
-		int texture_region_base_size_min = MIN(texture_region_base_size.x, texture_region_base_size.y);
+		int texture_region_base_size_min = static_cast<int>(MIN(texture_region_base_size.x, texture_region_base_size.y));
 		for (int i = 0; i < tile_set_atlas_source->get_tiles_count(); i++) {
 			Vector2i tile_id = tile_set_atlas_source->get_tile_id(i);
 			int alternative_count = tile_set_atlas_source->get_alternative_tiles_count(tile_id);
@@ -1061,7 +1061,7 @@ void TileSetAtlasSourceEditor::_update_atlas_view() {
 				button->add_theme_constant_override("align_to_largest_stylebox", false);
 				button->set_mouse_filter(Control::MOUSE_FILTER_PASS);
 				button->connect(SceneStringName(pressed), callable_mp(this, &TileSetAtlasSourceEditor::_tile_alternatives_create_button_pressed).bind(tile_id));
-				button->set_rect(Rect2(Vector2(pos.x, pos.y + (y_increment - texture_region_base_size.y) / 2.0), Vector2(texture_region_base_size_min, texture_region_base_size_min)));
+				button->set_rect(Rect2(Vector2(static_cast<real_t>(pos.x), static_cast<real_t>(pos.y + (y_increment - texture_region_base_size.y) / 2.0)), Vector2(static_cast<real_t>(texture_region_base_size_min), static_cast<real_t>(texture_region_base_size_min))));
 				button->set_expand_icon(true);
 				alternative_tiles_control->add_child(button);
 
@@ -1639,7 +1639,7 @@ HashMap<Vector2i, List<const PropertyInfo *>> TileSetAtlasSourceEditor::_group_p
 		if (components.size() >= 1) {
 			Vector<String> coord_arr = components[0].split(":");
 			if (coord_arr.size() == 2 && coord_arr[0].is_valid_int() && coord_arr[1].is_valid_int()) {
-				Vector2i coords = Vector2i(coord_arr[0].to_int(), coord_arr[1].to_int());
+				Vector2i coords = Vector2i(static_cast<int32_t>(coord_arr[0].to_int()), static_cast<int32_t>(coord_arr[1].to_int()));
 				per_tile[coords].push_back(&(E_property->get()));
 			}
 		}
@@ -1785,7 +1785,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_draw() {
 			if (selected.alternative == 0) {
 				// Draw the rect.
 				for (int frame = 0; frame < tile_set_atlas_source->get_tile_animation_frames_count(selected.tile); frame++) {
-					Color color = Color(0.0, 1.0, 0.0, frame == 0 ? 1.0 : 0.3);
+					Color color = Color(0.0f, 1.0f, 0.0f, frame == 0 ? 1.0f : 0.3f);
 					Rect2 region = tile_set_atlas_source->get_tile_texture_region(selected.tile, frame);
 					TilesEditorUtils::draw_selection_rect(tile_atlas_control, region, color);
 				}
@@ -1899,7 +1899,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_draw() {
 			if (hovered_tile != TileSetSource::INVALID_ATLAS_COORDS) {
 				// Draw existing hovered tile.
 				for (int frame = 0; frame < tile_set_atlas_source->get_tile_animation_frames_count(hovered_tile); frame++) {
-					Color color = Color(1.0, 0.8, 0.0, frame == 0 ? 0.6 : 0.3);
+					Color color = Color(1.0f, 0.8f, 0.0f, frame == 0 ? 0.6f : 0.3f);
 					TilesEditorUtils::draw_selection_rect(tile_atlas_control, tile_set_atlas_source->get_tile_texture_region(hovered_tile, frame), color);
 				}
 			} else {
@@ -1932,7 +1932,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_unscaled_draw() {
 			}
 
 			TileMapCell cell;
-			cell.source_id = tile_set_atlas_source_id;
+			cell.source_id = static_cast<int16_t>(tile_set_atlas_source_id);
 			cell.set_atlas_coords(coords);
 			cell.alternative_tile = 0;
 			current_tile_data_editor->draw_over_tile(tile_atlas_control_unscaled, xform, cell);
@@ -1951,7 +1951,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_unscaled_draw() {
 				xform.translate_local(position);
 
 				TileMapCell cell;
-				cell.source_id = tile_set_atlas_source_id;
+				cell.source_id = static_cast<int16_t>(tile_set_atlas_source_id);
 				cell.set_atlas_coords(E.tile);
 				cell.alternative_tile = 0;
 				current_tile_data_editor->draw_over_tile(tile_atlas_control_unscaled, xform, cell, true);
@@ -2007,7 +2007,7 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_gui_input(const Ref<In
 					Vector3 tile = tile_atlas_view->get_alternative_tile_at_pos(mouse_local_pos);
 
 					selection.clear();
-					TileSelection selected = { Vector2i(tile.x, tile.y), int(tile.z) };
+					TileSelection selected = { Vector2i(static_cast<int32_t>(tile.x), static_cast<int32_t>(tile.y)), int(tile.z) };
 					if (selected.tile != TileSetSource::INVALID_ATLAS_COORDS) {
 						selection.insert(selected);
 					}
@@ -2026,7 +2026,7 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_gui_input(const Ref<In
 					Vector3 tile = tile_atlas_view->get_alternative_tile_at_pos(mouse_local_pos);
 
 					selection.clear();
-					TileSelection selected = { Vector2i(tile.x, tile.y), int(tile.z) };
+					TileSelection selected = { Vector2i(static_cast<int32_t>(tile.x), static_cast<int32_t>(tile.y)), int(tile.z) };
 					if (selected.tile != TileSetSource::INVALID_ATLAS_COORDS) {
 						selection.insert(selected);
 					}
@@ -2075,11 +2075,11 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_draw() {
 	// Update the hovered alternative tile.
 	if (tools_button_group->get_pressed_button() == tool_select_button) {
 		// Draw hovered tile.
-		Vector2i coords = Vector2(hovered_alternative_tile_coords.x, hovered_alternative_tile_coords.y);
+		Vector2i coords = Vector2(static_cast<real_t>(hovered_alternative_tile_coords.x), static_cast<real_t>(hovered_alternative_tile_coords.y));
 		if (coords != TileSetSource::INVALID_ATLAS_COORDS) {
 			Rect2i rect = tile_atlas_view->get_alternative_tile_rect(coords, hovered_alternative_tile_coords.z);
 			if (rect != Rect2i()) {
-				TilesEditorUtils::draw_selection_rect(alternative_tiles_control, rect, Color(1.0, 0.8, 0.0, 0.5));
+				TilesEditorUtils::draw_selection_rect(alternative_tiles_control, rect, Color(1.0f, 0.8f, 0.0f, 0.5f));
 			}
 		}
 
@@ -2118,9 +2118,9 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_unscaled_draw() {
 				}
 
 				TileMapCell cell;
-				cell.source_id = tile_set_atlas_source_id;
+				cell.source_id = static_cast<int16_t>(tile_set_atlas_source_id);
 				cell.set_atlas_coords(coords);
-				cell.alternative_tile = alternative_tile;
+				cell.alternative_tile = static_cast<int16_t>(alternative_tile);
 				current_tile_data_editor->draw_over_tile(alternative_tiles_control_unscaled, xform, cell);
 			}
 		}
@@ -2138,9 +2138,9 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_unscaled_draw() {
 				xform.translate_local(position);
 
 				TileMapCell cell;
-				cell.source_id = tile_set_atlas_source_id;
+				cell.source_id = static_cast<int16_t>(tile_set_atlas_source_id);
 				cell.set_atlas_coords(E.tile);
-				cell.alternative_tile = E.alternative;
+				cell.alternative_tile = static_cast<int16_t>(E.alternative);
 				current_tile_data_editor->draw_over_tile(alternative_tiles_control_unscaled, xform, cell, true);
 			}
 		}
@@ -2192,7 +2192,7 @@ void TileSetAtlasSourceEditor::_undo_redo_inspector_callback(Object *p_undo_redo
 
 		Vector<String> components = String(p_property).split("/", true, 2);
 		if (components.size() == 2 && components[1] == "polygons_count") {
-			int layer_index = components[0].trim_prefix("physics_layer_").to_int();
+			int layer_index = static_cast<int>(components[0].trim_prefix("physics_layer_").to_int());
 			int new_polygons_count = p_new_value;
 			int old_polygons_count = tile_data_proxy->get(vformat("physics_layer_%d/polygons_count", layer_index));
 			if (new_polygons_count < old_polygons_count) {
@@ -2956,7 +2956,7 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 	Vector<String> components = String(p_path).split("/", true, 2);
 	if (components.size() >= 2 && components[0].begins_with("occlusion_layer_") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 		// Occlusion layers.
-		int layer_index = components[0].trim_prefix("occlusion_layer_").to_int();
+		int layer_index = static_cast<int>(components[0].trim_prefix("occlusion_layer_").to_int());
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygons_count") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -2980,7 +2980,7 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}*/
 	} else if (components.size() >= 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 		// Physics layers.
-		int layer_index = components[0].trim_prefix("physics_layer_").to_int();
+		int layer_index = static_cast<int>(components[0].trim_prefix("physics_layer_").to_int());
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygons_count") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -2993,7 +2993,7 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 			add_property_editor_for_multiple_properties("Polygons", properties, ep);
 			return true;
 		} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
-			int polygon_index = components[1].trim_prefix("polygon_").to_int();
+			int polygon_index = static_cast<int>(components[1].trim_prefix("polygon_").to_int());
 			ERR_FAIL_COND_V(polygon_index < 0, false);
 			if (components[2] == "points") {
 				return true;
@@ -3001,7 +3001,7 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}
 	} else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 		// Navigation layers.
-		int layer_index = components[0].trim_prefix("navigation_layer_").to_int();
+		int layer_index = static_cast<int>(components[0].trim_prefix("navigation_layer_").to_int());
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygon") {
 			EditorPropertyTilePolygon *ep = memnew(EditorPropertyTilePolygon);
@@ -3011,7 +3011,7 @@ bool EditorInspectorPluginTileData::parse_property(Object *p_object, const Varia
 		}
 	} else if (p_path.begins_with("custom_data_") && p_path.trim_prefix("custom_data_").is_valid_int()) {
 		// Custom data layers.
-		int layer_index = components[0].trim_prefix("custom_data_").to_int();
+		int layer_index = static_cast<int>(components[0].trim_prefix("custom_data_").to_int());
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		EditorProperty *ep = EditorInspectorDefaultPlugin::get_editor_for_property(p_object, p_type, p_path, PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT);
 		const TileSetAtlasSourceEditor::AtlasTileProxyObject *proxy_obj = Object::cast_to<TileSetAtlasSourceEditor::AtlasTileProxyObject>(p_object);

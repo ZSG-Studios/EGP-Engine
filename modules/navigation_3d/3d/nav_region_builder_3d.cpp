@@ -68,12 +68,12 @@ void NavRegionBuilder3D::_build_step_process_navmesh_data(NavRegionIterationBuil
 	const Transform3D &region_transform = region_iteration->transform;
 	LocalVector<Nav3D::Polygon> &navmesh_polygons = region_iteration->navmesh_polygons;
 
-	const int vertex_count = _navmesh_vertices.size();
+	const int64_t vertex_count = _navmesh_vertices.size();
 
 	const Vector3 *vertices_ptr = _navmesh_vertices.ptr();
 	const Vector<int> *polygons_ptr = _navmesh_polygons.ptr();
 
-	navmesh_polygons.resize(_navmesh_polygons.size());
+	navmesh_polygons.resize(static_cast<uint32_t>(_navmesh_polygons.size()));
 
 	real_t _new_region_surface_area = 0.0;
 	AABB _new_region_bounds;
@@ -88,7 +88,7 @@ void NavRegionBuilder3D::_build_step_process_navmesh_data(NavRegionIterationBuil
 
 		Vector<int> polygon_indices = polygons_ptr[i];
 
-		int polygon_size = polygon_indices.size();
+		int polygon_size = static_cast<int>(polygon_indices.size());
 		if (polygon_size < 3) {
 			continue;
 		}

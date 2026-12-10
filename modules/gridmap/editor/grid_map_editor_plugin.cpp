@@ -109,13 +109,13 @@ void GridMapEditor::_menu_option(int p_option) {
 		case MENU_OPTION_CURSOR_BACK_ROTATE_Y:
 		case MENU_OPTION_CURSOR_BACK_ROTATE_Z: {
 			Vector3 rotation_axis;
-			float rotation_angle = -Math::PI / 2.0;
+			float rotation_angle = static_cast<float>(-Math::PI / 2.0);
 			if (p_option == MENU_OPTION_CURSOR_ROTATE_X || p_option == MENU_OPTION_CURSOR_BACK_ROTATE_X) {
-				rotation_axis.x = (p_option == MENU_OPTION_CURSOR_ROTATE_X) ? 1 : -1;
+				rotation_axis.x = (p_option == MENU_OPTION_CURSOR_ROTATE_X) ? real_t(1) : real_t(-1);
 			} else if (p_option == MENU_OPTION_CURSOR_ROTATE_Y || p_option == MENU_OPTION_CURSOR_BACK_ROTATE_Y) {
-				rotation_axis.y = (p_option == MENU_OPTION_CURSOR_ROTATE_Y) ? 1 : -1;
+				rotation_axis.y = (p_option == MENU_OPTION_CURSOR_ROTATE_Y) ? real_t(1) : real_t(-1);
 			} else if (p_option == MENU_OPTION_CURSOR_ROTATE_Z || p_option == MENU_OPTION_CURSOR_BACK_ROTATE_Z) {
-				rotation_axis.z = (p_option == MENU_OPTION_CURSOR_ROTATE_Z) ? 1 : -1;
+				rotation_axis.z = (p_option == MENU_OPTION_CURSOR_ROTATE_Z) ? real_t(1) : real_t(-1);
 			}
 
 			Basis r;
@@ -268,7 +268,7 @@ void GridMapEditor::_update_selection_transform() {
 			Vector3 scale = (selection.end - selection.begin + Vector3(1, 1, 1));
 			scale[edit_axis] = 1.0;
 			Vector3 position = selection.begin;
-			position[edit_axis] = edit_floor[edit_axis];
+			position[edit_axis] = static_cast<real_t>(edit_floor[edit_axis]);
 
 			scale *= node->get_cell_size();
 			position *= node->get_cell_size();
@@ -341,9 +341,9 @@ bool GridMapEditor::_has_selection() const {
 Array GridMapEditor::_get_selected_cells() const {
 	Array ret;
 	if (node != nullptr && selection.active) {
-		for (int i = selection.begin.x; i <= selection.end.x; i++) {
-			for (int j = selection.begin.y; j <= selection.end.y; j++) {
-				for (int k = selection.begin.z; k <= selection.end.z; k++) {
+		for (int i = static_cast<int>(selection.begin.x); i <= selection.end.x; i++) {
+			for (int j = static_cast<int>(selection.begin.y); j <= selection.end.y; j++) {
+				for (int k = static_cast<int>(selection.begin.z); k <= selection.end.z; k++) {
 					Vector3i selected = Vector3i(i, j, k);
 					int itm = node->get_cell_item(selected);
 					if (itm == GridMap::INVALID_CELL_ITEM) {
@@ -466,7 +466,7 @@ bool GridMapEditor::do_input_action(Camera3D *p_camera, const Point2 &p_point, b
 	p.d = edit_floor[edit_axis] * node->get_cell_size()[edit_axis];
 
 	Vector3 inters;
-	if (!p.intersects_segment(from, from + normal * settings_pick_distance->get_value(), &inters)) {
+	if (!p.intersects_segment(from, from + normal * static_cast<real_t>(settings_pick_distance->get_value()), &inters)) {
 		return false;
 	}
 
@@ -486,7 +486,9 @@ bool GridMapEditor::do_input_action(Camera3D *p_camera, const Point2 &p_point, b
 		if (i == edit_axis) {
 			cursor_gridpos[i] = edit_floor[i];
 		} else {
-			cursor_gridpos[i] = inters[i] / cell_size[i];
+			const real_t cell_pos = inters[i] / cell_size[i];
+			ERR_FAIL_COND_V(Math::abs(cell_pos) >= static_cast<real_t>(INT32_MAX), false);
+			cursor_gridpos[i] = static_cast<int32_t>(cell_pos);
 			if (inters[i] < 0) {
 				cursor_gridpos[i] -= 1; // Compensate negative.
 			}
@@ -501,7 +503,7 @@ bool GridMapEditor::do_input_action(Camera3D *p_camera, const Point2 &p_point, b
 	RS::get_singleton()->instance_set_transform(grid_instance[edit_axis], node->get_global_transform() * edit_grid_xform);
 
 	if (cursor_instance.is_valid()) {
-		cursor_origin = (Vector3(cursor_gridpos) + Vector3(0.5 * node->get_center_x(), 0.5 * node->get_center_y(), 0.5 * node->get_center_z())) * node->get_cell_size();
+		cursor_origin = (Vector3(cursor_gridpos) + Vector3(real_t(0.5) * node->get_center_x(), real_t(0.5) * node->get_center_y(), real_t(0.5) * node->get_center_z())) * node->get_cell_size();
 		cursor_visible = true;
 
 		if (input_action == INPUT_PASTE) {
@@ -617,9 +619,9 @@ void GridMapEditor::_delete_selection() {
 		return;
 	}
 
-	for (int i = selection.begin.x; i <= selection.end.x; i++) {
-		for (int j = selection.begin.y; j <= selection.end.y; j++) {
-			for (int k = selection.begin.z; k <= selection.end.z; k++) {
+	for (int i = static_cast<int>(selection.begin.x); i <= selection.end.x; i++) {
+		for (int j = static_cast<int>(selection.begin.y); j <= selection.end.y; j++) {
+			for (int k = static_cast<int>(selection.begin.z); k <= selection.end.z; k++) {
 				Vector3i selected = Vector3i(i, j, k);
 				node->set_cell_item(selected, GridMap::INVALID_CELL_ITEM);
 			}
@@ -634,9 +636,9 @@ void GridMapEditor::_delete_selection_with_undo() {
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(TTR("GridMap Delete Selection"));
-	for (int i = selection.begin.x; i <= selection.end.x; i++) {
-		for (int j = selection.begin.y; j <= selection.end.y; j++) {
-			for (int k = selection.begin.z; k <= selection.end.z; k++) {
+	for (int i = static_cast<int>(selection.begin.x); i <= selection.end.x; i++) {
+		for (int j = static_cast<int>(selection.begin.y); j <= selection.end.y; j++) {
+			for (int k = static_cast<int>(selection.begin.z); k <= selection.end.z; k++) {
 				Vector3i selected = Vector3i(i, j, k);
 				undo_redo->add_do_method(node, "set_cell_item", selected, GridMap::INVALID_CELL_ITEM);
 				undo_redo->add_undo_method(node, "set_cell_item", selected, node->get_cell_item(selected), node->get_cell_item_orientation(selected));
@@ -667,9 +669,9 @@ void GridMapEditor::_fill_selection() {
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(TTR("GridMap Fill Selection"));
-	for (int i = selection.begin.x; i <= selection.end.x; i++) {
-		for (int j = selection.begin.y; j <= selection.end.y; j++) {
-			for (int k = selection.begin.z; k <= selection.end.z; k++) {
+	for (int i = static_cast<int>(selection.begin.x); i <= selection.end.x; i++) {
+		for (int j = static_cast<int>(selection.begin.y); j <= selection.end.y; j++) {
+			for (int k = static_cast<int>(selection.begin.z); k <= selection.end.z; k++) {
 				Vector3i selected = Vector3i(i, j, k);
 				undo_redo->add_do_method(node, "set_cell_item", selected, selected_palette, cursor_rot);
 				undo_redo->add_undo_method(node, "set_cell_item", selected, node->get_cell_item(selected), node->get_cell_item_orientation(selected));
@@ -711,9 +713,9 @@ void GridMapEditor::_set_clipboard_data() {
 
 	const RID scenario = get_tree()->get_root()->get_world_3d()->get_scenario();
 
-	for (int i = selection.begin.x; i <= selection.end.x; i++) {
-		for (int j = selection.begin.y; j <= selection.end.y; j++) {
-			for (int k = selection.begin.z; k <= selection.end.z; k++) {
+	for (int i = static_cast<int>(selection.begin.x); i <= selection.end.x; i++) {
+		for (int j = static_cast<int>(selection.begin.y); j <= selection.end.y; j++) {
+			for (int k = static_cast<int>(selection.begin.z); k <= selection.end.z; k++) {
 				Vector3i selected = Vector3i(i, j, k);
 				int itm = node->get_cell_item(selected);
 				if (itm == GridMap::INVALID_CELL_ITEM) {
@@ -1069,11 +1071,11 @@ EditorPlugin::AfterGUIInput GridMapEditor::forward_spatial_input_event(Camera3D 
 	Ref<InputEventPanGesture> pan_gesture = p_event;
 	if (pan_gesture.is_valid()) {
 		if (pan_gesture->is_alt_pressed() && pan_gesture->is_command_or_control_pressed()) {
-			const real_t delta = pan_gesture->get_delta().y * 0.5;
+			const real_t delta = pan_gesture->get_delta().y * real_t(0.5);
 			accumulated_floor_delta += delta;
 			int step = 0;
 			if (Math::abs(accumulated_floor_delta) > 1.0) {
-				step = SIGN(accumulated_floor_delta);
+				step = static_cast<int>(SIGN(accumulated_floor_delta));
 				accumulated_floor_delta -= step;
 			}
 			if (step) {
@@ -1121,13 +1123,13 @@ void GridMapEditor::_mesh_library_palette_input(const Ref<InputEvent> &p_ie) {
 	// Zoom in/out using Ctrl + mouse wheel.
 	if (mb.is_valid() && mb->is_pressed() && mb->is_command_or_control_pressed()) {
 		if (mb->is_pressed() && mb->get_button_index() == MouseButton::WHEEL_UP) {
-			zoom_widget->set_zoom(zoom_widget->get_zoom() + 0.2);
+			zoom_widget->set_zoom(static_cast<float>(zoom_widget->get_zoom() + 0.2));
 			zoom_widget->emit_signal(SNAME("zoom_changed"), zoom_widget->get_zoom());
 			accept_event();
 		}
 
 		if (mb->is_pressed() && mb->get_button_index() == MouseButton::WHEEL_DOWN) {
-			zoom_widget->set_zoom(zoom_widget->get_zoom() - 0.2);
+			zoom_widget->set_zoom(static_cast<float>(zoom_widget->get_zoom() - 0.2));
 			zoom_widget->emit_signal(SNAME("zoom_changed"), zoom_widget->get_zoom());
 			accept_event();
 		}
@@ -1160,7 +1162,7 @@ void GridMapEditor::update_palette() {
 	if (display_mode == DISPLAY_THUMBNAIL) {
 		mesh_library_palette->set_max_columns(0);
 		mesh_library_palette->set_icon_mode(ItemList::ICON_MODE_TOP);
-		mesh_library_palette->set_fixed_column_width(min_size * MAX(zoom_widget->get_zoom(), 1.5));
+		mesh_library_palette->set_fixed_column_width(static_cast<int>(min_size * MAX(zoom_widget->get_zoom(), 1.5)));
 	} else if (display_mode == DISPLAY_LIST) {
 		mesh_library_palette->set_max_columns(0);
 		mesh_library_palette->set_icon_mode(ItemList::ICON_MODE_LEFT);
@@ -1448,7 +1450,7 @@ void GridMapEditor::edit(GridMap *p_gridmap) {
 	}
 
 	// Prevent the cursor from being at an incorrect position before any inputs happen.
-	cursor_origin = (Vector3(cursor_gridpos) + Vector3(0.5 * node->get_center_x(), 0.5 * node->get_center_y(), 0.5 * node->get_center_z())) * node->get_cell_size();
+	cursor_origin = (Vector3(cursor_gridpos) + Vector3(real_t(0.5) * node->get_center_x(), real_t(0.5) * node->get_center_y(), real_t(0.5) * node->get_center_z())) * node->get_cell_size();
 
 	update_palette();
 	_update_cursor_instance();
@@ -1490,7 +1492,7 @@ void GridMapEditor::_draw_grids(const Vector3 &cell_size) {
 
 	for (int i = 0; i < 3; i++) {
 		RS::get_singleton()->mesh_clear(grid[i]);
-		edit_floor[i] = edited_floor[i];
+		edit_floor[i] = static_cast<int>(edited_floor[i]);
 	}
 
 	Vector<Vector3> grid_points[3];
@@ -1506,14 +1508,14 @@ void GridMapEditor::_draw_grids(const Vector3 &cell_size) {
 
 		for (int j = -GRID_CURSOR_SIZE; j <= GRID_CURSOR_SIZE; j++) {
 			for (int k = -GRID_CURSOR_SIZE; k <= GRID_CURSOR_SIZE; k++) {
-				Vector3 p = axis_n1 * j + axis_n2 * k;
-				float trans = Math::pow(MAX(0, 1.0 - (Vector2(j, k).length() / GRID_CURSOR_SIZE)), 2);
+				Vector3 p = axis_n1 * static_cast<real_t>(j) + axis_n2 * static_cast<real_t>(k);
+				float trans = static_cast<float>(Math::pow(MAX(0.0, 1.0 - (Vector2(static_cast<real_t>(j), static_cast<real_t>(k)).length() / GRID_CURSOR_SIZE)), 2.0));
 
-				Vector3 pj = axis_n1 * (j + 1) + axis_n2 * k;
-				float transj = Math::pow(MAX(0, 1.0 - (Vector2(j + 1, k).length() / GRID_CURSOR_SIZE)), 2);
+				Vector3 pj = axis_n1 * static_cast<real_t>(j + 1) + axis_n2 * static_cast<real_t>(k);
+				float transj = static_cast<float>(Math::pow(MAX(0.0, 1.0 - (Vector2(static_cast<real_t>(j + 1), static_cast<real_t>(k)).length() / GRID_CURSOR_SIZE)), 2.0));
 
-				Vector3 pk = axis_n1 * j + axis_n2 * (k + 1);
-				float transk = Math::pow(MAX(0, 1.0 - (Vector2(j, k + 1).length() / GRID_CURSOR_SIZE)), 2);
+				Vector3 pk = axis_n1 * static_cast<real_t>(j) + axis_n2 * static_cast<real_t>(k + 1);
+				float transk = static_cast<float>(Math::pow(MAX(0.0, 1.0 - (Vector2(static_cast<real_t>(j), static_cast<real_t>(k + 1)).length() / GRID_CURSOR_SIZE)), 2.0));
 
 				grid_points[i].push_back(p);
 				grid_points[i].push_back(pk);
@@ -1663,16 +1665,16 @@ void GridMapEditor::_update_cursor_instance() {
 				}
 			}
 		} else if (mode_buttons_group->get_pressed_button() == select_mode_button) {
-			cursor_inner_mat->set_albedo(Color(default_color, 0.2));
-			cursor_outer_mat->set_albedo(Color(default_color, 0.8));
+			cursor_inner_mat->set_albedo(Color(default_color, 0.2f));
+			cursor_outer_mat->set_albedo(Color(default_color, 0.8f));
 			cursor_instance = RenderingServer::get_singleton()->instance_create2(cursor_mesh, scenario);
 		} else if (mode_buttons_group->get_pressed_button() == erase_mode_button) {
-			cursor_inner_mat->set_albedo(Color(erase_color, 0.2));
-			cursor_outer_mat->set_albedo(Color(erase_color, 0.8));
+			cursor_inner_mat->set_albedo(Color(erase_color, 0.2f));
+			cursor_outer_mat->set_albedo(Color(erase_color, 0.8f));
 			cursor_instance = RenderingServer::get_singleton()->instance_create2(cursor_mesh, scenario);
 		} else if (mode_buttons_group->get_pressed_button() == pick_mode_button) {
-			cursor_inner_mat->set_albedo(Color(pick_color, 0.2));
-			cursor_outer_mat->set_albedo(Color(pick_color, 0.8));
+			cursor_inner_mat->set_albedo(Color(pick_color, 0.2f));
+			cursor_outer_mat->set_albedo(Color(pick_color, 0.8f));
 			cursor_instance = RenderingServer::get_singleton()->instance_create2(cursor_mesh, scenario);
 		}
 	}
@@ -1710,8 +1712,8 @@ void GridMapEditor::_floor_changed(float p_value) {
 		return;
 	}
 
-	edit_floor[_get_edit_axis()] = p_value;
-	node->set_meta("_editor_floor_", Vector3(edit_floor[0], edit_floor[1], edit_floor[2]));
+	edit_floor[_get_edit_axis()] = static_cast<int>(p_value);
+	node->set_meta("_editor_floor_", Vector3(static_cast<real_t>(edit_floor[0]), static_cast<real_t>(edit_floor[1]), static_cast<real_t>(edit_floor[2])));
 	update_grid();
 	_update_selection_transform();
 }
@@ -1941,9 +1943,9 @@ GridMapEditor::GridMapEditor() {
 
 	zoom_widget = memnew(EditorZoomWidget);
 	toolbar->add_child(zoom_widget);
-	zoom_widget->setup_zoom_limits(0.2, 4);
+	zoom_widget->setup_zoom_limits(0.2f, 4);
 	zoom_widget->set_zoom(1.0);
-	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, 2 * EDSCALE);
+	zoom_widget->set_anchors_and_offsets_preset(Control::PRESET_TOP_LEFT, Control::PRESET_MODE_MINSIZE, static_cast<int>(2 * EDSCALE));
 	zoom_widget->connect("zoom_changed", callable_mp(this, &GridMapEditor::_icon_size_changed));
 	zoom_widget->set_shortcut_context(this);
 
@@ -1986,7 +1988,7 @@ GridMapEditor::GridMapEditor() {
 	toolbar->add_child(options);
 
 	HSplitContainer *hsplit = memnew(HSplitContainer);
-	hsplit->set_split_offset(256 * EDSCALE);
+	hsplit->set_split_offset(static_cast<int>(256 * EDSCALE));
 	hsplit->set_h_size_flags(SIZE_EXPAND_FILL);
 	hsplit->set_v_size_flags(SIZE_EXPAND_FILL);
 	main_vb->add_child(hsplit);
@@ -1996,7 +1998,7 @@ GridMapEditor::GridMapEditor() {
 	categories->set_columns(2);
 	categories->set_column_expand(0, true);
 	categories->set_column_expand(1, false);
-	categories->set_column_custom_minimum_width(1, 64 * EDSCALE);
+	categories->set_column_custom_minimum_width(1, static_cast<int>(64 * EDSCALE));
 	categories->set_hide_root(false);
 	categories->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 	categories->set_theme_type_variation("TreeSecondary");
@@ -2025,7 +2027,7 @@ GridMapEditor::GridMapEditor() {
 	info_message->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	info_message->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	info_message->set_custom_minimum_size(Size2(100 * EDSCALE, 0));
-	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, 8 * EDSCALE);
+	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, static_cast<int>(8 * EDSCALE));
 	mesh_library_palette->add_child(info_message);
 
 	edit_floor[0] = -1;
@@ -2049,7 +2051,7 @@ GridMapEditor::GridMapEditor() {
 			for (int j = 0; j < 4; j++) {
 				float v[3];
 				v[0] = 1.0;
-				v[1] = 1 - 2 * ((j >> 1) & 1);
+				v[1] = static_cast<float>(1 - 2 * ((j >> 1) & 1));
 				v[2] = v[1] * (1 - 2 * (j & 1));
 
 				for (int k = 0; k < 3; k++) {
@@ -2097,7 +2099,7 @@ GridMapEditor::GridMapEditor() {
 
 			for (int j = 0; j < 4; j++) {
 				Vector3 ofs;
-				ofs[i] += 0.01;
+				ofs[i] = static_cast<real_t>(ofs[i] + 0.01);
 				square[i].push_back(points[j] - ofs);
 				square[i].push_back(points[(j + 1) % 4] - ofs);
 				square[i].push_back(points[j] + ofs);
@@ -2108,38 +2110,38 @@ GridMapEditor::GridMapEditor() {
 		Array d;
 		d.resize(RSE::ARRAY_MAX);
 
-		default_color = Color(0.0, 0.565, 1.0); // blue 0.7, 0.7, 1.0
-		erase_color = Color(1.0, 0.2, 0.2); // red
-		pick_color = Color(1, 0.7, 0); // orange/yellow
+		default_color = Color(0.0f, 0.565f, 1.0f); // blue 0.7, 0.7, 1.0
+		erase_color = Color(1.0f, 0.2f, 0.2f); // red
+		pick_color = Color(1, 0.7f, 0); // orange/yellow
 
 		cursor_inner_mat.instantiate();
-		cursor_inner_mat->set_albedo(Color(default_color, 0.2));
+		cursor_inner_mat->set_albedo(Color(default_color, 0.2f));
 		cursor_inner_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		cursor_inner_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 		cursor_inner_mat->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 
 		cursor_outer_mat.instantiate();
-		cursor_outer_mat->set_albedo(Color(default_color, 0.8));
+		cursor_outer_mat->set_albedo(Color(default_color, 0.8f));
 		cursor_outer_mat->set_on_top_of_alpha();
 		cursor_outer_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		cursor_outer_mat->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 		cursor_outer_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 
 		inner_mat.instantiate();
-		inner_mat->set_albedo(Color(default_color, 0.2));
+		inner_mat->set_albedo(Color(default_color, 0.2f));
 		inner_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		inner_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 		inner_mat->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 
 		outer_mat.instantiate();
-		outer_mat->set_albedo(Color(default_color, 0.8));
+		outer_mat->set_albedo(Color(default_color, 0.8f));
 		outer_mat->set_on_top_of_alpha();
 		outer_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		outer_mat->set_transparency(StandardMaterial3D::TRANSPARENCY_ALPHA);
 		outer_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
 
 		selection_floor_mat.instantiate();
-		selection_floor_mat->set_albedo(Color(0.80, 0.80, 1.0, 1));
+		selection_floor_mat->set_albedo(Color(0.80f, 0.80f, 1.0f, 1));
 		selection_floor_mat->set_on_top_of_alpha();
 		selection_floor_mat->set_shading_mode(StandardMaterial3D::SHADING_MODE_UNSHADED);
 		selection_floor_mat->set_flag(StandardMaterial3D::FLAG_DISABLE_FOG, true);
@@ -2259,8 +2261,8 @@ void GridMapEditorPlugin::forward_3d_draw_over_viewport(Control *p_overlay) {
 	Ref<Font> font = p_overlay->get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = p_overlay->get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 
-	p_overlay->draw_string(font, msgpos + Point2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
-	p_overlay->draw_string(font, msgpos + Point2(-1, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8));
+	p_overlay->draw_string(font, msgpos + Point2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
+	p_overlay->draw_string(font, msgpos + Point2(-1, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.8f));
 	p_overlay->draw_string(font, msgpos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 1));
 }
 
@@ -2329,7 +2331,7 @@ void GridMapEditorPlugin::set_selected_palette_item(int p_item) const {
 		if (p_item < -1) {
 			p_item = -1;
 		} else if (p_item >= grid_map_editor->node->get_mesh_library()->get_item_list().size()) {
-			p_item = grid_map_editor->node->get_mesh_library()->get_item_list().size() - 1;
+			p_item = static_cast<int>(grid_map_editor->node->get_mesh_library()->get_item_list().size() - 1);
 		}
 		if (p_item != grid_map_editor->selected_palette) {
 			grid_map_editor->selected_palette = p_item;

@@ -46,7 +46,7 @@
 /////////////////////////////// TileMapPattern //////////////////////////////////////
 
 void TileMapPattern::_set_tile_data(const Vector<int> &p_data) {
-	int c = p_data.size();
+	int64_t c = p_data.size();
 	const int *r = p_data.ptr();
 
 	int offset = 3;
@@ -54,7 +54,7 @@ void TileMapPattern::_set_tile_data(const Vector<int> &p_data) {
 
 	clear();
 
-	for (int i = 0; i < c; i += offset) {
+	for (int64_t i = 0; i < c; i += offset) {
 		const uint8_t *ptr = (const uint8_t *)&r[i];
 		uint8_t local[12];
 		for (int j = 0; j < 12; j++) {
@@ -397,7 +397,7 @@ int TileSet::get_next_source_id() const {
 void TileSet::_update_terrains_cache() {
 	if (terrains_cache_dirty) {
 		// Organizes tiles into structures.
-		per_terrain_pattern_tiles.resize(terrain_sets.size());
+		per_terrain_pattern_tiles.resize(static_cast<uint32_t>(terrain_sets.size()));
 		for (RBMap<TileSet::TerrainsPattern, RBSet<TileMapCell>> &tiles : per_terrain_pattern_tiles) {
 			tiles.clear();
 		}
@@ -416,9 +416,9 @@ void TileSet::_update_terrains_cache() {
 						int terrain_set = tile_data->get_terrain_set();
 						if (terrain_set >= 0) {
 							TileMapCell cell;
-							cell.source_id = kv.key;
+							cell.source_id = static_cast<int16_t>(kv.key);
 							cell.set_atlas_coords(tile_id);
-							cell.alternative_tile = alternative_id;
+							cell.alternative_tile = static_cast<int16_t>(alternative_id);
 
 							TileSet::TerrainsPattern terrains_pattern = tile_data->get_terrains_pattern();
 
@@ -450,7 +450,7 @@ void TileSet::_update_terrains_cache() {
 			TileMapCell empty_cell;
 			empty_cell.source_id = TileSet::INVALID_SOURCE;
 			empty_cell.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
-			empty_cell.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
+			empty_cell.alternative_tile = static_cast<int16_t>(TileSetSource::INVALID_TILE_ALTERNATIVE);
 			per_terrain_pattern_tiles[i][empty_pattern].insert(empty_cell);
 		}
 		terrains_cache_dirty = false;
@@ -543,7 +543,7 @@ Ref<TileSetSource> TileSet::get_source(int p_source_id) const {
 }
 
 int TileSet::get_source_count() const {
-	return source_ids.size();
+	return static_cast<int>(source_ids.size());
 }
 
 int TileSet::get_source_id(int p_index) const {
@@ -565,12 +565,12 @@ bool TileSet::is_uv_clipping() const {
 }
 
 int TileSet::get_occlusion_layers_count() const {
-	return occlusion_layers.size();
+	return static_cast<int>(occlusion_layers.size());
 }
 
 void TileSet::add_occlusion_layer(int p_index) {
 	if (p_index < 0) {
-		p_index = occlusion_layers.size();
+		p_index = static_cast<int>(occlusion_layers.size());
 	}
 	ERR_FAIL_INDEX(p_index, occlusion_layers.size() + 1);
 	occlusion_layers.insert(p_index, OcclusionLayer());
@@ -629,12 +629,12 @@ bool TileSet::get_occlusion_layer_sdf_collision(int p_layer_index) const {
 
 #ifndef PHYSICS_2D_DISABLED
 int TileSet::get_physics_layers_count() const {
-	return physics_layers.size();
+	return static_cast<int>(physics_layers.size());
 }
 
 void TileSet::add_physics_layer(int p_index) {
 	if (p_index < 0) {
-		p_index = physics_layers.size();
+		p_index = static_cast<int>(physics_layers.size());
 	}
 	ERR_FAIL_INDEX(p_index, physics_layers.size() + 1);
 	physics_layers.insert(p_index, PhysicsLayer());
@@ -715,12 +715,12 @@ Ref<PhysicsMaterial> TileSet::get_physics_layer_physics_material(int p_layer_ind
 
 // Terrains
 int TileSet::get_terrain_sets_count() const {
-	return terrain_sets.size();
+	return static_cast<int>(terrain_sets.size());
 }
 
 void TileSet::add_terrain_set(int p_index) {
 	if (p_index < 0) {
-		p_index = terrain_sets.size();
+		p_index = static_cast<int>(terrain_sets.size());
 	}
 	ERR_FAIL_INDEX(p_index, terrain_sets.size() + 1);
 	terrain_sets.insert(p_index, TerrainSet());
@@ -777,20 +777,20 @@ TileSet::TerrainMode TileSet::get_terrain_set_mode(int p_terrain_set) const {
 
 int TileSet::get_terrains_count(int p_terrain_set) const {
 	ERR_FAIL_INDEX_V(p_terrain_set, terrain_sets.size(), -1);
-	return terrain_sets[p_terrain_set].terrains.size();
+	return static_cast<int>(terrain_sets[p_terrain_set].terrains.size());
 }
 
 void TileSet::add_terrain(int p_terrain_set, int p_index) {
 	ERR_FAIL_INDEX(p_terrain_set, terrain_sets.size());
 	Vector<Terrain> &terrains = terrain_sets.write[p_terrain_set].terrains;
 	if (p_index < 0) {
-		p_index = terrains.size();
+		p_index = static_cast<int>(terrains.size());
 	}
 	ERR_FAIL_INDEX(p_index, terrains.size() + 1);
 	terrains.insert(p_index, Terrain());
 
 	// Default name and color
-	float hue_rotate = (terrains.size() % 16) / 16.0;
+	float hue_rotate = static_cast<float>(terrains.size() % 16) / 16.0f;
 	Color c;
 	c.set_hsv(Math::fmod(float(hue_rotate), float(1.0)), 0.5, 0.5);
 	terrains.write[p_index].color = c;
@@ -839,7 +839,7 @@ void TileSet::clear_terrains(int p_terrain_set) {
 	ERR_FAIL_INDEX(p_terrain_set, terrain_sets.size());
 	Vector<Terrain> &terrains = terrain_sets.write[p_terrain_set].terrains;
 
-	int terrain_count = terrains.size();
+	int terrain_count = static_cast<int>(terrains.size());
 	for (KeyValue<int, Ref<TileSetSource>> source : sources) {
 		for (int i = terrain_count - 1; i >= 0; i--) {
 			source.value->remove_terrain(p_terrain_set, i);
@@ -976,12 +976,12 @@ bool TileSet::is_valid_terrain_peering_bit(int p_terrain_set, TileSet::CellNeigh
 #ifndef NAVIGATION_2D_DISABLED
 // Navigation
 int TileSet::get_navigation_layers_count() const {
-	return navigation_layers.size();
+	return static_cast<int>(navigation_layers.size());
 }
 
 void TileSet::add_navigation_layer(int p_index) {
 	if (p_index < 0) {
-		p_index = navigation_layers.size();
+		p_index = static_cast<int>(navigation_layers.size());
 	}
 	ERR_FAIL_INDEX(p_index, navigation_layers.size() + 1);
 	navigation_layers.insert(p_index, NavigationLayer());
@@ -1052,12 +1052,12 @@ bool TileSet::get_navigation_layer_layer_value(int p_layer_index, int p_layer_nu
 
 // Custom data.
 int TileSet::get_custom_data_layers_count() const {
-	return custom_data_layers.size();
+	return static_cast<int>(custom_data_layers.size());
 }
 
 void TileSet::add_custom_data_layer(int p_index) {
 	if (p_index < 0) {
-		p_index = custom_data_layers.size();
+		p_index = static_cast<int>(custom_data_layers.size());
 	}
 	ERR_FAIL_INDEX(p_index, custom_data_layers.size() + 1);
 	custom_data_layers.insert(p_index, CustomDataLayer());
@@ -1482,11 +1482,11 @@ Vector<Vector2> TileSet::get_tile_shape_polygon() const {
 		}
 
 		points.push_back(Vector2(0.0, -0.5));
-		points.push_back(Vector2(-0.5, overlap - 0.5));
-		points.push_back(Vector2(-0.5, 0.5 - overlap));
+		points.push_back(Vector2(-0.5, overlap - real_t(0.5)));
+		points.push_back(Vector2(-0.5, real_t(0.5) - overlap));
 		points.push_back(Vector2(0.0, 0.5));
-		points.push_back(Vector2(0.5, 0.5 - overlap));
-		points.push_back(Vector2(0.5, overlap - 0.5));
+		points.push_back(Vector2(0.5, real_t(0.5) - overlap));
+		points.push_back(Vector2(0.5, overlap - real_t(0.5)));
 
 		if (get_tile_offset_axis() == TileSet::TILE_OFFSET_AXIS_VERTICAL) {
 			for (int i = 0; i < points.size(); i++) {
@@ -1551,10 +1551,10 @@ Vector2 TileSet::map_to_local(const Vector2i &p_pos) const {
 		if (tile_offset_axis == TileSet::TILE_OFFSET_AXIS_HORIZONTAL) {
 			switch (tile_layout) {
 				case TileSet::TILE_LAYOUT_STACKED:
-					ret = Vector2(ret.x + (Math::posmod(ret.y, 2) == 0 ? 0.0 : 0.5), ret.y);
+					ret = Vector2(ret.x + (Math::posmod(static_cast<int64_t>(ret.y), 2) == 0 ? real_t(0.0) : real_t(0.5)), ret.y);
 					break;
 				case TileSet::TILE_LAYOUT_STACKED_OFFSET:
-					ret = Vector2(ret.x + (Math::posmod(ret.y, 2) == 1 ? 0.0 : 0.5), ret.y);
+					ret = Vector2(ret.x + (Math::posmod(static_cast<int64_t>(ret.y), 2) == 1 ? real_t(0.0) : real_t(0.5)), ret.y);
 					break;
 				case TileSet::TILE_LAYOUT_STAIRS_RIGHT:
 					ret = Vector2(ret.x + ret.y / 2, ret.y);
@@ -1572,10 +1572,10 @@ Vector2 TileSet::map_to_local(const Vector2i &p_pos) const {
 		} else { // TILE_OFFSET_AXIS_VERTICAL.
 			switch (tile_layout) {
 				case TileSet::TILE_LAYOUT_STACKED:
-					ret = Vector2(ret.x, ret.y + (Math::posmod(ret.x, 2) == 0 ? 0.0 : 0.5));
+					ret = Vector2(ret.x, ret.y + (Math::posmod(static_cast<int64_t>(ret.x), 2) == 0 ? real_t(0.0) : real_t(0.5)));
 					break;
 				case TileSet::TILE_LAYOUT_STACKED_OFFSET:
-					ret = Vector2(ret.x, ret.y + (Math::posmod(ret.x, 2) == 1 ? 0.0 : 0.5));
+					ret = Vector2(ret.x, ret.y + (Math::posmod(static_cast<int64_t>(ret.x), 2) == 1 ? real_t(0.0) : real_t(0.5)));
 					break;
 				case TileSet::TILE_LAYOUT_STAIRS_RIGHT:
 					ret = Vector2(ret.x * 2 + ret.y, ret.y / 2);
@@ -1594,19 +1594,19 @@ Vector2 TileSet::map_to_local(const Vector2i &p_pos) const {
 	}
 
 	// Multiply by the overlapping ratio.
-	double overlapping_ratio = 1.0;
+	real_t overlapping_ratio = real_t(1.0);
 	if (tile_offset_axis == TileSet::TILE_OFFSET_AXIS_HORIZONTAL) {
 		if (tile_shape == TileSet::TILE_SHAPE_ISOMETRIC) {
-			overlapping_ratio = 0.5;
+			overlapping_ratio = real_t(0.5);
 		} else if (tile_shape == TileSet::TILE_SHAPE_HEXAGON) {
-			overlapping_ratio = 0.75;
+			overlapping_ratio = real_t(0.75);
 		}
 		ret.y *= overlapping_ratio;
 	} else { // TILE_OFFSET_AXIS_VERTICAL.
 		if (tile_shape == TileSet::TILE_SHAPE_ISOMETRIC) {
-			overlapping_ratio = 0.5;
+			overlapping_ratio = real_t(0.5);
 		} else if (tile_shape == TileSet::TILE_SHAPE_HEXAGON) {
-			overlapping_ratio = 0.75;
+			overlapping_ratio = real_t(0.75);
 		}
 		ret.x *= overlapping_ratio;
 	}
@@ -1619,19 +1619,19 @@ Vector2i TileSet::local_to_map(const Vector2 &p_local_position) const {
 	ret /= tile_size;
 
 	// Divide by the overlapping ratio.
-	double overlapping_ratio = 1.0;
+	real_t overlapping_ratio = real_t(1.0);
 	if (tile_offset_axis == TileSet::TILE_OFFSET_AXIS_HORIZONTAL) {
 		if (tile_shape == TileSet::TILE_SHAPE_ISOMETRIC) {
-			overlapping_ratio = 0.5;
+			overlapping_ratio = real_t(0.5);
 		} else if (tile_shape == TileSet::TILE_SHAPE_HEXAGON) {
-			overlapping_ratio = 0.75;
+			overlapping_ratio = real_t(0.75);
 		}
 		ret.y /= overlapping_ratio;
 	} else { // TILE_OFFSET_AXIS_VERTICAL.
 		if (tile_shape == TileSet::TILE_SHAPE_ISOMETRIC) {
-			overlapping_ratio = 0.5;
+			overlapping_ratio = real_t(0.5);
 		} else if (tile_shape == TileSet::TILE_SHAPE_HEXAGON) {
-			overlapping_ratio = 0.75;
+			overlapping_ratio = real_t(0.75);
 		}
 		ret.x /= overlapping_ratio;
 	}
@@ -1643,32 +1643,32 @@ Vector2i TileSet::local_to_map(const Vector2 &p_local_position) const {
 		if (tile_offset_axis == TileSet::TILE_OFFSET_AXIS_HORIZONTAL) {
 			// Smart floor of the position
 			Vector2 raw_pos = ret;
-			if (Math::posmod(Math::floor(ret.y), 2) ^ (tile_layout == TileSet::TILE_LAYOUT_STACKED_OFFSET)) {
-				ret = Vector2(Math::floor(ret.x + 0.5) - 0.5, Math::floor(ret.y));
+			if (Math::posmod(static_cast<int64_t>(Math::floor(ret.y)), 2) ^ (tile_layout == TileSet::TILE_LAYOUT_STACKED_OFFSET)) {
+				ret = Vector2(static_cast<real_t>(Math::floor(ret.x + 0.5) - 0.5), Math::floor(ret.y));
 			} else {
 				ret = ret.floor();
 			}
 
 			// Compute the tile offset, and if we might the output for a neighbor top tile.
 			Vector2 in_tile_pos = raw_pos - ret;
-			bool in_top_left_triangle = (in_tile_pos - Vector2(0.5, 0.0)).cross(Vector2(-0.5, 1.0 / overlapping_ratio - 1)) <= 0;
-			bool in_top_right_triangle = (in_tile_pos - Vector2(0.5, 0.0)).cross(Vector2(0.5, 1.0 / overlapping_ratio - 1)) > 0;
+			bool in_top_left_triangle = (in_tile_pos - Vector2(0.5, 0.0)).cross(Vector2(-0.5, static_cast<real_t>(1.0 / overlapping_ratio - 1))) <= 0;
+			bool in_top_right_triangle = (in_tile_pos - Vector2(0.5, 0.0)).cross(Vector2(0.5, static_cast<real_t>(1.0 / overlapping_ratio - 1))) > 0;
 
 			switch (tile_layout) {
 				case TileSet::TILE_LAYOUT_STACKED:
 					ret = ret.floor();
 					if (in_top_left_triangle) {
-						ret += Vector2i(Math::posmod(Math::floor(ret.y), 2) ? 0 : -1, -1);
+						ret += Vector2i(Math::posmod(static_cast<int64_t>(Math::floor(ret.y)), 2) ? 0 : -1, -1);
 					} else if (in_top_right_triangle) {
-						ret += Vector2i(Math::posmod(Math::floor(ret.y), 2) ? 1 : 0, -1);
+						ret += Vector2i(Math::posmod(static_cast<int64_t>(Math::floor(ret.y)), 2) ? 1 : 0, -1);
 					}
 					break;
 				case TileSet::TILE_LAYOUT_STACKED_OFFSET:
 					ret = ret.floor();
 					if (in_top_left_triangle) {
-						ret += Vector2i(Math::posmod(Math::floor(ret.y), 2) ? -1 : 0, -1);
+						ret += Vector2i(Math::posmod(static_cast<int64_t>(Math::floor(ret.y)), 2) ? -1 : 0, -1);
 					} else if (in_top_right_triangle) {
-						ret += Vector2i(Math::posmod(Math::floor(ret.y), 2) ? 0 : 1, -1);
+						ret += Vector2i(Math::posmod(static_cast<int64_t>(Math::floor(ret.y)), 2) ? 0 : 1, -1);
 					}
 					break;
 				case TileSet::TILE_LAYOUT_STAIRS_RIGHT:
@@ -1707,32 +1707,32 @@ Vector2i TileSet::local_to_map(const Vector2 &p_local_position) const {
 		} else { // TILE_OFFSET_AXIS_VERTICAL.
 			// Smart floor of the position.
 			Vector2 raw_pos = ret;
-			if (Math::posmod(Math::floor(ret.x), 2) ^ (tile_layout == TileSet::TILE_LAYOUT_STACKED_OFFSET)) {
-				ret = Vector2(Math::floor(ret.x), Math::floor(ret.y + 0.5) - 0.5);
+			if (Math::posmod(static_cast<int64_t>(Math::floor(ret.x)), 2) ^ (tile_layout == TileSet::TILE_LAYOUT_STACKED_OFFSET)) {
+				ret = Vector2(Math::floor(ret.x), static_cast<real_t>(Math::floor(ret.y + 0.5) - 0.5));
 			} else {
 				ret = ret.floor();
 			}
 
 			// Compute the tile offset, and if we might the output for a neighbor top tile.
 			Vector2 in_tile_pos = raw_pos - ret;
-			bool in_top_left_triangle = (in_tile_pos - Vector2(0.0, 0.5)).cross(Vector2(1.0 / overlapping_ratio - 1, -0.5)) > 0;
-			bool in_bottom_left_triangle = (in_tile_pos - Vector2(0.0, 0.5)).cross(Vector2(1.0 / overlapping_ratio - 1, 0.5)) <= 0;
+			bool in_top_left_triangle = (in_tile_pos - Vector2(0.0, 0.5)).cross(Vector2(static_cast<real_t>(1.0 / overlapping_ratio - 1), -0.5)) > 0;
+			bool in_bottom_left_triangle = (in_tile_pos - Vector2(0.0, 0.5)).cross(Vector2(static_cast<real_t>(1.0 / overlapping_ratio - 1), 0.5)) <= 0;
 
 			switch (tile_layout) {
 				case TileSet::TILE_LAYOUT_STACKED:
 					ret = ret.floor();
 					if (in_top_left_triangle) {
-						ret += Vector2i(-1, Math::posmod(Math::floor(ret.x), 2) ? 0 : -1);
+						ret += Vector2i(-1, Math::posmod(static_cast<int64_t>(Math::floor(ret.x)), 2) ? 0 : -1);
 					} else if (in_bottom_left_triangle) {
-						ret += Vector2i(-1, Math::posmod(Math::floor(ret.x), 2) ? 1 : 0);
+						ret += Vector2i(-1, Math::posmod(static_cast<int64_t>(Math::floor(ret.x)), 2) ? 1 : 0);
 					}
 					break;
 				case TileSet::TILE_LAYOUT_STACKED_OFFSET:
 					ret = ret.floor();
 					if (in_top_left_triangle) {
-						ret += Vector2i(-1, Math::posmod(Math::floor(ret.x), 2) ? -1 : 0);
+						ret += Vector2i(-1, Math::posmod(static_cast<int64_t>(Math::floor(ret.x)), 2) ? -1 : 0);
 					} else if (in_bottom_left_triangle) {
-						ret += Vector2i(-1, Math::posmod(Math::floor(ret.x), 2) ? 0 : 1);
+						ret += Vector2i(-1, Math::posmod(static_cast<int64_t>(Math::floor(ret.x)), 2) ? 0 : 1);
 					}
 					break;
 				case TileSet::TILE_LAYOUT_STAIRS_RIGHT:
@@ -1770,7 +1770,7 @@ Vector2i TileSet::local_to_map(const Vector2 &p_local_position) const {
 			}
 		}
 	} else {
-		ret = (ret + Vector2(0.00005, 0.00005)).floor();
+		ret = (ret + Vector2(real_t(0.00005), real_t(0.00005))).floor();
 	}
 	return Vector2i(ret);
 }
@@ -2307,7 +2307,7 @@ Vector<Point2> TileSet::get_terrain_peering_bit_polygon(int p_terrain_set, TileS
 	}
 }
 
-#define TERRAIN_ALPHA 0.6
+#define TERRAIN_ALPHA 0.6f
 
 void TileSet::draw_terrains(CanvasItem *p_canvas_item, Transform2D p_transform, const TileData *p_tile_data) {
 	ERR_FAIL_NULL(p_tile_data);
@@ -2828,45 +2828,45 @@ Vector<Point2> TileSet::_get_half_offset_terrain_polygon(Vector2i p_size, float 
 	Vector2 unit = Vector2(p_size) / 6.0;
 	if (p_offset_axis == TileSet::TILE_OFFSET_AXIS_HORIZONTAL) {
 		return {
-			Vector2(1, 1.0 - p_overlap * 2.0) * unit,
+			Vector2(1, real_t(1.0) - p_overlap * real_t(2.0)) * unit,
 			Vector2(0, 1) * unit,
-			Vector2(-1, 1.0 - p_overlap * 2.0) * unit,
-			Vector2(-1, -1.0 + p_overlap * 2.0) * unit,
+			Vector2(-1, real_t(1.0) - p_overlap * real_t(2.0)) * unit,
+			Vector2(-1, -real_t(1.0) + p_overlap * real_t(2.0)) * unit,
 			Vector2(0, -1) * unit,
-			Vector2(1, -1.0 + p_overlap * 2.0) * unit,
+			Vector2(1, -real_t(1.0) + p_overlap * real_t(2.0)) * unit,
 		};
 	} else {
 		return {
 			Vector2(1, 0) * unit,
-			Vector2(1.0 - p_overlap * 2.0, -1) * unit,
-			Vector2(-1.0 + p_overlap * 2.0, -1) * unit,
+			Vector2(real_t(1.0) - p_overlap * real_t(2.0), -1) * unit,
+			Vector2(-real_t(1.0) + p_overlap * real_t(2.0), -1) * unit,
 			Vector2(-1, 0) * unit,
-			Vector2(-1.0 + p_overlap * 2.0, 1) * unit,
-			Vector2(1.0 - p_overlap * 2.0, 1) * unit,
+			Vector2(-real_t(1.0) + p_overlap * real_t(2.0), 1) * unit,
+			Vector2(real_t(1.0) - p_overlap * real_t(2.0), 1) * unit,
 		};
 	}
 }
 
 Vector<Point2> TileSet::_get_half_offset_corner_or_side_terrain_peering_bit_polygon(Vector2i p_size, float p_overlap, TileSet::TileOffsetAxis p_offset_axis, TileSet::CellNeighbor p_bit) {
 	Vector<Vector2> point_list = {
-		Vector2(3, (3.0 * (1.0 - p_overlap * 2.0)) / 2.0),
-		Vector2(3, 3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(2, 3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0)),
-		Vector2(1, 3.0 - p_overlap * 2.0),
+		Vector2(3, static_cast<real_t>((3.0 * (1.0 - p_overlap * 2.0)) / 2.0)),
+		Vector2(3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(2, static_cast<real_t>(3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0))),
+		Vector2(1, real_t(3.0) - p_overlap * real_t(2.0)),
 		Vector2(0, 3),
-		Vector2(-1, 3.0 - p_overlap * 2.0),
-		Vector2(-2, 3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0)),
-		Vector2(-3, 3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(-3, (3.0 * (1.0 - p_overlap * 2.0)) / 2.0),
-		Vector2(-3, -(3.0 * (1.0 - p_overlap * 2.0)) / 2.0),
-		Vector2(-3, -3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(-2, -3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0)),
-		Vector2(-1, -(3.0 - p_overlap * 2.0)),
+		Vector2(-1, real_t(3.0) - p_overlap * real_t(2.0)),
+		Vector2(-2, static_cast<real_t>(3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0))),
+		Vector2(-3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(-3, static_cast<real_t>((3.0 * (1.0 - p_overlap * 2.0)) / 2.0)),
+		Vector2(-3, static_cast<real_t>(-(3.0 * (1.0 - p_overlap * 2.0)) / 2.0)),
+		Vector2(-3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(-2, static_cast<real_t>(-3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0))),
+		Vector2(-1, -(real_t(3.0) - p_overlap * real_t(2.0))),
 		Vector2(0, -3),
-		Vector2(1, -(3.0 - p_overlap * 2.0)),
-		Vector2(2, -3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0)),
-		Vector2(3, -3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(3, -(3.0 * (1.0 - p_overlap * 2.0)) / 2.0)
+		Vector2(1, -(real_t(3.0) - p_overlap * real_t(2.0))),
+		Vector2(2, static_cast<real_t>(-3.0 * (1.0 - (p_overlap * 2.0) * 2.0 / 3.0))),
+		Vector2(3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(3, static_cast<real_t>(-(3.0 * (1.0 - p_overlap * 2.0)) / 2.0))
 	};
 
 	Vector2 unit = Vector2(p_size) / 6.0;
@@ -2997,7 +2997,7 @@ Vector<Point2> TileSet::_get_half_offset_corner_or_side_terrain_peering_bit_poly
 		}
 	}
 
-	int half_polygon_size = polygon.size();
+	int half_polygon_size = static_cast<int>(polygon.size());
 	for (int i = 0; i < half_polygon_size; i++) {
 		polygon.push_back(polygon[half_polygon_size - 1 - i] / 3.0);
 	}
@@ -3008,17 +3008,17 @@ Vector<Point2> TileSet::_get_half_offset_corner_or_side_terrain_peering_bit_poly
 Vector<Point2> TileSet::_get_half_offset_corner_terrain_peering_bit_polygon(Vector2i p_size, float p_overlap, TileSet::TileOffsetAxis p_offset_axis, TileSet::CellNeighbor p_bit) {
 	Vector<Vector2> point_list = {
 		Vector2(3, 0),
-		Vector2(3, 3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(1.5, (3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0),
+		Vector2(3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(1.5, static_cast<real_t>((3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0)),
 		Vector2(0, 3),
-		Vector2(-1.5, (3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0),
-		Vector2(-3, 3.0 * (1.0 - p_overlap * 2.0)),
+		Vector2(-1.5, static_cast<real_t>((3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0)),
+		Vector2(-3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
 		Vector2(-3, 0),
-		Vector2(-3, -3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(-1.5, -(3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0),
+		Vector2(-3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(-1.5, static_cast<real_t>(-(3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0)),
 		Vector2(0, -3),
-		Vector2(1.5, -(3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0),
-		Vector2(3, -3.0 * (1.0 - p_overlap * 2.0))
+		Vector2(1.5, static_cast<real_t>(-(3.0 * (1.0 - p_overlap * 2.0) + 3.0) / 2.0)),
+		Vector2(3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0)))
 	};
 
 	Vector2 unit = Vector2(p_size) / 6.0;
@@ -3101,7 +3101,7 @@ Vector<Point2> TileSet::_get_half_offset_corner_terrain_peering_bit_polygon(Vect
 		}
 	}
 
-	int half_polygon_size = polygon.size();
+	int half_polygon_size = static_cast<int>(polygon.size());
 	for (int i = 0; i < half_polygon_size; i++) {
 		polygon.push_back(polygon[half_polygon_size - 1 - i] / 3.0);
 	}
@@ -3111,12 +3111,12 @@ Vector<Point2> TileSet::_get_half_offset_corner_terrain_peering_bit_polygon(Vect
 
 Vector<Point2> TileSet::_get_half_offset_side_terrain_peering_bit_polygon(Vector2i p_size, float p_overlap, TileSet::TileOffsetAxis p_offset_axis, TileSet::CellNeighbor p_bit) {
 	Vector<Vector2> point_list = {
-		Vector2(3, 3.0 * (1.0 - p_overlap * 2.0)),
+		Vector2(3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
 		Vector2(0, 3),
-		Vector2(-3, 3.0 * (1.0 - p_overlap * 2.0)),
-		Vector2(-3, -3.0 * (1.0 - p_overlap * 2.0)),
+		Vector2(-3, static_cast<real_t>(3.0 * (1.0 - p_overlap * 2.0))),
+		Vector2(-3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0))),
 		Vector2(0, -3),
-		Vector2(3, -3.0 * (1.0 - p_overlap * 2.0))
+		Vector2(3, static_cast<real_t>(-3.0 * (1.0 - p_overlap * 2.0)))
 	};
 
 	Vector2 unit = Vector2(p_size) / 6.0;
@@ -3187,7 +3187,7 @@ Vector<Point2> TileSet::_get_half_offset_side_terrain_peering_bit_polygon(Vector
 		}
 	}
 
-	int half_polygon_size = polygon.size();
+	int half_polygon_size = static_cast<int>(polygon.size());
 	for (int i = 0; i < half_polygon_size; i++) {
 		polygon.push_back(polygon[half_polygon_size - 1 - i] / 3.0);
 	}
@@ -3549,7 +3549,7 @@ void TileSet::_compatibility_conversion() {
 							}
 #endif // NAVIGATION_2D_DISABLED
 							if (ctd->autotile_priority_map.has(coords)) {
-								tile_data->set_probability(ctd->autotile_priority_map[coords]);
+								tile_data->set_probability(static_cast<float>(ctd->autotile_priority_map[coords]));
 							}
 							if (ctd->autotile_z_index_map.has(coords)) {
 								tile_data->set_z_index(ctd->autotile_z_index_map[coords]);
@@ -3569,7 +3569,7 @@ void TileSet::_compatibility_conversion() {
 									if (convex_shape.is_valid()) {
 										Vector<Vector2> polygon = convex_shape->get_points();
 										for (int point_index = 0; point_index < polygon.size(); point_index++) {
-											polygon.write[point_index] = xform.xform(csd.transform.xform(polygon[point_index]) - ctd->autotile_tile_size / 2.0);
+											polygon.write[point_index] = xform.xform(csd.transform.xform(polygon[point_index]) - ctd->autotile_tile_size / 2);
 										}
 										tile_data->set_collision_polygons_count(0, tile_data->get_collision_polygons_count(0) + 1);
 										int index = tile_data->get_collision_polygons_count(0) - 1;
@@ -3673,7 +3673,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 #ifndef DISABLE_DEPRECATED
 	// TODO: This should be moved to a dedicated conversion system (see #50691)
 	if (components.size() >= 1 && components[0].is_valid_int()) {
-		int id = components[0].to_int();
+		const int64_t id_64 = components[0].to_int();
+		ERR_FAIL_COND_V(id_64 < INT32_MIN || id_64 > INT32_MAX, false);
+		int id = static_cast<int>(id_64);
 
 		// Get or create the compatibility object
 		CompatibilityTileData *ctd;
@@ -3843,7 +3845,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 		// This is now a new property.
 		if (components.size() == 2 && components[0].begins_with("occlusion_layer_") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 			// Occlusion layers.
-			int index = components[0].trim_prefix("occlusion_layer_").to_int();
+			const int64_t index_64 = components[0].trim_prefix("occlusion_layer_").to_int();
+			ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+			int index = static_cast<int>(index_64);
 			ERR_FAIL_COND_V(index < 0, false);
 			if (components[1] == "light_mask") {
 				ERR_FAIL_COND_V(p_value.get_type() != Variant::INT, false);
@@ -3863,7 +3867,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 #ifndef PHYSICS_2D_DISABLED
 		} else if (components.size() == 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 			// Physics layers.
-			int index = components[0].trim_prefix("physics_layer_").to_int();
+			const int64_t index_64 = components[0].trim_prefix("physics_layer_").to_int();
+			ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+			int index = static_cast<int>(index_64);
 			ERR_FAIL_COND_V(index < 0, false);
 			if (components[1] == "collision_layer") {
 				ERR_FAIL_COND_V(p_value.get_type() != Variant::INT, false);
@@ -3897,7 +3903,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 #endif // PHYSICS_2D_DISABLED
 		} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int()) {
 			// Terrains.
-			int terrain_set_index = components[0].trim_prefix("terrain_set_").to_int();
+			const int64_t terrain_set_index_64 = components[0].trim_prefix("terrain_set_").to_int();
+			ERR_FAIL_COND_V(terrain_set_index_64 < INT32_MIN || terrain_set_index_64 > INT32_MAX, false);
+			int terrain_set_index = static_cast<int>(terrain_set_index_64);
 			ERR_FAIL_COND_V(terrain_set_index < 0, false);
 			if (components[1] == "mode") {
 				ERR_FAIL_COND_V(p_value.get_type() != Variant::INT, false);
@@ -3906,7 +3914,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 				}
 				set_terrain_set_mode(terrain_set_index, TerrainMode(int(p_value)));
 			} else if (components.size() >= 3 && components[1].begins_with("terrain_") && components[1].trim_prefix("terrain_").is_valid_int()) {
-				int terrain_index = components[1].trim_prefix("terrain_").to_int();
+				const int64_t terrain_index_64 = components[1].trim_prefix("terrain_").to_int();
+				ERR_FAIL_COND_V(terrain_index_64 < INT32_MIN || terrain_index_64 > INT32_MAX, false);
+				int terrain_index = static_cast<int>(terrain_index_64);
 				ERR_FAIL_COND_V(terrain_index < 0, false);
 				if (components[2] == "name") {
 					ERR_FAIL_COND_V(!p_value.is_string(), false);
@@ -3933,7 +3943,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 		} else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 #ifndef NAVIGATION_2D_DISABLED
 			// Navigation layers.
-			int index = components[0].trim_prefix("navigation_layer_").to_int();
+			const int64_t index_64 = components[0].trim_prefix("navigation_layer_").to_int();
+			ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+			int index = static_cast<int>(index_64);
 			ERR_FAIL_COND_V(index < 0, false);
 			if (components[1] == "layers") {
 				ERR_FAIL_COND_V(p_value.get_type() != Variant::INT, false);
@@ -3946,7 +3958,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 #endif // NAVIGATION_2D_DISABLED
 		} else if (components.size() == 2 && components[0].begins_with("custom_data_layer_") && components[0].trim_prefix("custom_data_layer_").is_valid_int()) {
 			// Custom data layers.
-			int index = components[0].trim_prefix("custom_data_layer_").to_int();
+			const int64_t index_64 = components[0].trim_prefix("custom_data_layer_").to_int();
+			ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+			int index = static_cast<int>(index_64);
 			ERR_FAIL_COND_V(index < 0, false);
 			if (components[1] == "name") {
 				ERR_FAIL_COND_V(!p_value.is_string(), false);
@@ -3965,7 +3979,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 			}
 		} else if (components.size() == 2 && components[0] == "sources" && components[1].is_valid_int()) {
 			// Create source only if it does not exists.
-			int source_id = components[1].to_int();
+			const int64_t source_id_64 = components[1].to_int();
+			ERR_FAIL_COND_V(source_id_64 < INT32_MIN || source_id_64 > INT32_MAX, false);
+			int source_id = static_cast<int>(source_id_64);
 
 			if (has_source(source_id)) {
 				remove_source(source_id);
@@ -3998,7 +4014,9 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 			}
 			return false;
 		} else if (components.size() == 1 && components[0].begins_with("pattern_") && components[0].trim_prefix("pattern_").is_valid_int()) {
-			int pattern_index = components[0].trim_prefix("pattern_").to_int();
+			const int64_t pattern_index_64 = components[0].trim_prefix("pattern_").to_int();
+			ERR_FAIL_COND_V(pattern_index_64 < INT32_MIN || pattern_index_64 > INT32_MAX, false);
+			int pattern_index = static_cast<int>(pattern_index_64);
 			for (int i = patterns.size(); i <= pattern_index; i++) {
 				add_pattern(p_value);
 			}
@@ -4017,7 +4035,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 
 	if (components.size() == 2 && components[0].begins_with("occlusion_layer_") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 		// Occlusion layers.
-		int index = components[0].trim_prefix("occlusion_layer_").to_int();
+		const int64_t index_64 = components[0].trim_prefix("occlusion_layer_").to_int();
+		ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+		int index = static_cast<int>(index_64);
 		if (index < 0 || index >= occlusion_layers.size()) {
 			return false;
 		}
@@ -4031,7 +4051,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 #ifndef PHYSICS_2D_DISABLED
 	} else if (components.size() == 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 		// Physics layers.
-		int index = components[0].trim_prefix("physics_layer_").to_int();
+		const int64_t index_64 = components[0].trim_prefix("physics_layer_").to_int();
+		ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+		int index = static_cast<int>(index_64);
 		if (index < 0 || index >= physics_layers.size()) {
 			return false;
 		}
@@ -4051,7 +4073,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 #endif // PHYSICS_2D_DISABLED
 	} else if (components.size() >= 2 && components[0].begins_with("terrain_set_") && components[0].trim_prefix("terrain_set_").is_valid_int()) {
 		// Terrains.
-		int terrain_set_index = components[0].trim_prefix("terrain_set_").to_int();
+		const int64_t terrain_set_index_64 = components[0].trim_prefix("terrain_set_").to_int();
+		ERR_FAIL_COND_V(terrain_set_index_64 < INT32_MIN || terrain_set_index_64 > INT32_MAX, false);
+		int terrain_set_index = static_cast<int>(terrain_set_index_64);
 		if (terrain_set_index < 0 || terrain_set_index >= terrain_sets.size()) {
 			return false;
 		}
@@ -4059,7 +4083,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 			r_ret = get_terrain_set_mode(terrain_set_index);
 			return true;
 		} else if (components.size() >= 3 && components[1].begins_with("terrain_") && components[1].trim_prefix("terrain_").is_valid_int()) {
-			int terrain_index = components[1].trim_prefix("terrain_").to_int();
+			const int64_t terrain_index_64 = components[1].trim_prefix("terrain_").to_int();
+			ERR_FAIL_COND_V(terrain_index_64 < INT32_MIN || terrain_index_64 > INT32_MAX, false);
+			int terrain_index = static_cast<int>(terrain_index_64);
 			if (terrain_index < 0 || terrain_index >= terrain_sets[terrain_set_index].terrains.size()) {
 				return false;
 			}
@@ -4073,7 +4099,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 		}
 	} else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 		// navigation layers.
-		int index = components[0].trim_prefix("navigation_layer_").to_int();
+		const int64_t index_64 = components[0].trim_prefix("navigation_layer_").to_int();
+		ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+		int index = static_cast<int>(index_64);
 		if (index < 0 || index >= navigation_layers.size()) {
 			return false;
 		}
@@ -4085,7 +4113,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 #endif // NAVIGATION_2D_DISABLED
 	} else if (components.size() == 2 && components[0].begins_with("custom_data_layer_") && components[0].trim_prefix("custom_data_layer_").is_valid_int()) {
 		// Custom data layers.
-		int index = components[0].trim_prefix("custom_data_layer_").to_int();
+		const int64_t index_64 = components[0].trim_prefix("custom_data_layer_").to_int();
+		ERR_FAIL_COND_V(index_64 < INT32_MIN || index_64 > INT32_MAX, false);
+		int index = static_cast<int>(index_64);
 		if (index < 0 || index >= custom_data_layers.size()) {
 			return false;
 		}
@@ -4098,7 +4128,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 		}
 	} else if (components.size() == 2 && components[0] == "sources" && components[1].is_valid_int()) {
 		// Atlases data.
-		int source_id = components[1].to_int();
+		const int64_t source_id_64 = components[1].to_int();
+		ERR_FAIL_COND_V(source_id_64 < INT32_MIN || source_id_64 > INT32_MAX, false);
+		int source_id = static_cast<int>(source_id_64);
 
 		if (has_source(source_id)) {
 			r_ret = get_source(source_id);
@@ -4134,7 +4166,9 @@ bool TileSet::_get(const StringName &p_name, Variant &r_ret) const {
 		}
 		return false;
 	} else if (components.size() == 1 && components[0].begins_with("pattern_") && components[0].trim_prefix("pattern_").is_valid_int()) {
-		int pattern_index = components[0].trim_prefix("pattern_").to_int();
+		const int64_t pattern_index_64 = components[0].trim_prefix("pattern_").to_int();
+		ERR_FAIL_COND_V(pattern_index_64 < INT32_MIN || pattern_index_64 > INT32_MAX, false);
+		int pattern_index = static_cast<int>(pattern_index_64);
 		if (pattern_index < 0 || pattern_index >= (int)patterns.size()) {
 			return false;
 		}
@@ -4762,7 +4796,10 @@ bool TileSetAtlasSource::_set(const StringName &p_name, const Variant &p_value) 
 	Vector<String> coords_split = components[0].split(":");
 	Vector2i coords = TileSetSource::INVALID_ATLAS_COORDS;
 	if (coords_split.size() == 2 && coords_split[0].is_valid_int() && coords_split[1].is_valid_int()) {
-		coords = Vector2i(coords_split[0].to_int(), coords_split[1].to_int());
+		const int64_t coords_x_64 = coords_split[0].to_int();
+		const int64_t coords_y_64 = coords_split[1].to_int();
+		ERR_FAIL_COND_V(coords_x_64 < INT32_MIN || coords_x_64 > INT32_MAX || coords_y_64 < INT32_MIN || coords_y_64 > INT32_MAX, false);
+		coords = Vector2i(static_cast<int32_t>(coords_x_64), static_cast<int32_t>(coords_y_64));
 	}
 
 	// Properties.
@@ -4795,7 +4832,9 @@ bool TileSetAtlasSource::_set(const StringName &p_name, const Variant &p_value) 
 				set_tile_animation_frames_count(coords, p_value);
 				return true;
 			} else if (components.size() >= 3 && components[1].begins_with("animation_frame_") && components[1].trim_prefix("animation_frame_").is_valid_int()) {
-				int frame = components[1].trim_prefix("animation_frame_").to_int();
+				const int64_t frame_64 = components[1].trim_prefix("animation_frame_").to_int();
+				ERR_FAIL_COND_V(frame_64 < INT32_MIN || frame_64 > INT32_MAX, false);
+				int frame = static_cast<int>(frame_64);
 				if (components[2] == "duration") {
 					if (frame >= get_tile_animation_frames_count(coords)) {
 						set_tile_animation_frames_count(coords, frame + 1);
@@ -4805,7 +4844,9 @@ bool TileSetAtlasSource::_set(const StringName &p_name, const Variant &p_value) 
 				}
 				return false;
 			} else if (components[1].is_valid_int()) {
-				int alternative_id = components[1].to_int();
+				const int64_t alternative_id_64 = components[1].to_int();
+				ERR_FAIL_COND_V(alternative_id_64 < INT32_MIN || alternative_id_64 > INT32_MAX, false);
+				int alternative_id = static_cast<int>(alternative_id_64);
 				if (alternative_id != TileSetSource::INVALID_TILE_ALTERNATIVE) {
 					// Create the alternative if needed ?
 					if (!has_alternative_tile(coords, alternative_id)) {
@@ -4839,7 +4880,10 @@ bool TileSetAtlasSource::_get(const StringName &p_name, Variant &r_ret) const {
 	// Properties.
 	Vector<String> coords_split = components[0].split(":");
 	if (coords_split.size() == 2 && coords_split[0].is_valid_int() && coords_split[1].is_valid_int()) {
-		Vector2i coords = Vector2i(coords_split[0].to_int(), coords_split[1].to_int());
+		const int64_t coords_x_64 = coords_split[0].to_int();
+		const int64_t coords_y_64 = coords_split[1].to_int();
+		ERR_FAIL_COND_V(coords_x_64 < INT32_MIN || coords_x_64 > INT32_MAX || coords_y_64 < INT32_MIN || coords_y_64 > INT32_MAX, false);
+		Vector2i coords = Vector2i(static_cast<int32_t>(coords_x_64), static_cast<int32_t>(coords_y_64));
 		if (tiles.has(coords)) {
 			if (components.size() >= 2) {
 				// Properties.
@@ -4865,7 +4909,9 @@ bool TileSetAtlasSource::_get(const StringName &p_name, Variant &r_ret) const {
 					r_ret = get_tile_animation_frames_count(coords);
 					return true;
 				} else if (components.size() >= 3 && components[1].begins_with("animation_frame_") && components[1].trim_prefix("animation_frame_").is_valid_int()) {
-					int frame = components[1].trim_prefix("animation_frame_").to_int();
+					const int64_t frame_64 = components[1].trim_prefix("animation_frame_").to_int();
+					ERR_FAIL_COND_V(frame_64 < INT32_MIN || frame_64 > INT32_MAX, false);
+					int frame = static_cast<int>(frame_64);
 					if (frame < 0 || frame >= get_tile_animation_frames_count(coords)) {
 						return false;
 					}
@@ -4875,7 +4921,9 @@ bool TileSetAtlasSource::_get(const StringName &p_name, Variant &r_ret) const {
 					}
 					return false;
 				} else if (components[1].is_valid_int()) {
-					int alternative_id = components[1].to_int();
+					const int64_t alternative_id_64 = components[1].to_int();
+					ERR_FAIL_COND_V(alternative_id_64 < INT32_MIN || alternative_id_64 > INT32_MAX, false);
+					int alternative_id = static_cast<int>(alternative_id_64);
 					if (alternative_id != TileSetSource::INVALID_TILE_ALTERNATIVE && tiles[coords].alternatives.has(alternative_id)) {
 						if (components.size() >= 3) {
 							bool valid;
@@ -5187,7 +5235,7 @@ Vector2i TileSetAtlasSource::get_tile_size_in_atlas(Vector2i p_atlas_coords) con
 }
 
 int TileSetAtlasSource::get_tiles_count() const {
-	return tiles_ids.size();
+	return static_cast<int>(tiles_ids.size());
 }
 
 Vector2i TileSetAtlasSource::get_tile_id(int p_index) const {
@@ -5449,7 +5497,7 @@ int TileSetAtlasSource::get_next_alternative_tile_id(const Vector2i p_atlas_coor
 
 int TileSetAtlasSource::get_alternative_tiles_count(const Vector2i p_atlas_coords) const {
 	ERR_FAIL_COND_V_MSG(!tiles.has(p_atlas_coords), -1, vformat("The TileSetAtlasSource atlas has no tile at %s.", String(p_atlas_coords)));
-	return tiles[p_atlas_coords].alternatives_ids.size();
+	return static_cast<int>(tiles[p_atlas_coords].alternatives_ids.size());
 }
 
 int TileSetAtlasSource::get_alternative_tile_id(const Vector2i p_atlas_coords, int p_index) const {
@@ -5638,7 +5686,7 @@ Ref<ImageTexture> TileSetAtlasSource::_create_padded_image_texture(const Ref<Tex
 		ERR_FAIL_COND_V_MSG(err != OK, Ref<ImageTexture>(), "Unable to decompress image.");
 	}
 
-	Size2 size = get_atlas_grid_size() * (texture_region_size + Vector2i(2, 2));
+	Size2i size = get_atlas_grid_size() * (texture_region_size + Vector2i(2, 2));
 	Ref<Image> image = Image::create_empty(size.x, size.y, false, src_image->get_format());
 
 	for (KeyValue<Vector2i, TileAlternativesData> kv : tiles) {
@@ -5766,7 +5814,7 @@ bool TileSetScenesCollectionSource::has_tile(Vector2i p_atlas_coords) const {
 }
 
 int TileSetScenesCollectionSource::get_alternative_tiles_count(const Vector2i) const {
-	return scenes_ids.size();
+	return static_cast<int>(scenes_ids.size());
 }
 
 int TileSetScenesCollectionSource::get_alternative_tile_id(const Vector2i p_atlas_coords, int p_index) const {
@@ -5873,7 +5921,9 @@ bool TileSetScenesCollectionSource::_set(const StringName &p_name, const Variant
 	Vector<String> components = String(p_name).split("/", true, 2);
 
 	if (components.size() >= 2 && components[0] == "scenes" && components[1].is_valid_int()) {
-		int scene_id = components[1].to_int();
+		const int64_t scene_id_64 = components[1].to_int();
+		ERR_FAIL_COND_V(scene_id_64 < INT32_MIN || scene_id_64 > INT32_MAX, false);
+		int scene_id = static_cast<int>(scene_id_64);
 		if (components.size() >= 3 && components[2] == "scene") {
 			if (has_scene_tile_id(scene_id)) {
 				set_scene_tile_scene(scene_id, p_value);
@@ -5897,12 +5947,18 @@ bool TileSetScenesCollectionSource::_set(const StringName &p_name, const Variant
 bool TileSetScenesCollectionSource::_get(const StringName &p_name, Variant &r_ret) const {
 	Vector<String> components = String(p_name).split("/", true, 2);
 
-	if (components.size() >= 2 && components[0] == "scenes" && components[1].is_valid_int() && scenes.has(components[1].to_int())) {
+	if (components.size() >= 2 && components[0] == "scenes" && components[1].is_valid_int()) {
+		const int64_t scene_id_64 = components[1].to_int();
+		ERR_FAIL_COND_V(scene_id_64 < INT32_MIN || scene_id_64 > INT32_MAX, false);
+		const int scene_id = static_cast<int>(scene_id_64);
+		if (!scenes.has(scene_id)) {
+			return false;
+		}
 		if (components.size() >= 3 && components[2] == "scene") {
-			r_ret = scenes[components[1].to_int()].scene;
+			r_ret = scenes[scene_id].scene;
 			return true;
 		} else if (components.size() >= 3 && components[2] == "display_placeholder") {
-			r_ret = scenes[components[1].to_int()].display_placeholder;
+			r_ret = scenes[scene_id].display_placeholder;
 			return true;
 		}
 	}
@@ -5989,7 +6045,7 @@ void TileData::notify_tile_data_properties_should_change() {
 
 void TileData::add_occlusion_layer(int p_to_pos) {
 	if (p_to_pos < 0) {
-		p_to_pos = occluders.size();
+		p_to_pos = static_cast<int>(occluders.size());
 	}
 	ERR_FAIL_INDEX(p_to_pos, occluders.size() + 1);
 	occluders.insert(p_to_pos, OcclusionLayerTileData());
@@ -6010,7 +6066,7 @@ void TileData::remove_occlusion_layer(int p_index) {
 #ifndef PHYSICS_2D_DISABLED
 void TileData::add_physics_layer(int p_to_pos) {
 	if (p_to_pos < 0) {
-		p_to_pos = physics.size();
+		p_to_pos = static_cast<int>(physics.size());
 	}
 	ERR_FAIL_INDEX(p_to_pos, physics.size() + 1);
 	physics.insert(p_to_pos, PhysicsLayerTileData());
@@ -6107,7 +6163,7 @@ void TileData::remove_terrain(int p_terrain_set, int p_index) {
 #ifndef NAVIGATION_2D_DISABLED
 void TileData::add_navigation_layer(int p_to_pos) {
 	if (p_to_pos < 0) {
-		p_to_pos = navigation.size();
+		p_to_pos = static_cast<int>(navigation.size());
 	}
 	ERR_FAIL_INDEX(p_to_pos, navigation.size() + 1);
 	navigation.insert(p_to_pos, NavigationLayerTileData());
@@ -6128,7 +6184,7 @@ void TileData::remove_navigation_layer(int p_index) {
 
 void TileData::add_custom_data_layer(int p_to_pos) {
 	if (p_to_pos < 0) {
-		p_to_pos = custom_data.size();
+		p_to_pos = static_cast<int>(custom_data.size());
 	}
 	ERR_FAIL_INDEX(p_to_pos, custom_data.size() + 1);
 	custom_data.insert(p_to_pos, Variant());
@@ -6291,7 +6347,7 @@ void TileData::set_occluder_polygons_count(int p_layer_id, int p_polygons_count)
 
 int TileData::get_occluder_polygons_count(int p_layer_id) const {
 	ERR_FAIL_INDEX_V(p_layer_id, occluders.size(), 0);
-	return occluders[p_layer_id].polygons.size();
+	return static_cast<int>(occluders[p_layer_id].polygons.size());
 }
 
 void TileData::add_occluder_polygon(int p_layer_id) {
@@ -6382,7 +6438,7 @@ void TileData::set_collision_polygons_count(int p_layer_id, int p_polygons_count
 
 int TileData::get_collision_polygons_count(int p_layer_id) const {
 	ERR_FAIL_INDEX_V(p_layer_id, physics.size(), 0);
-	return physics[p_layer_id].polygons.size();
+	return static_cast<int>(physics[p_layer_id].polygons.size());
 }
 
 void TileData::add_collision_polygon(int p_layer_id) {
@@ -6412,7 +6468,7 @@ void TileData::set_collision_polygon_points(int p_layer_id, int p_polygon_index,
 		Vector<Vector<Vector2>> decomp = Geometry2D::decompose_polygon_in_convex(p_polygon);
 		ERR_FAIL_COND_MSG(decomp.is_empty(), "Could not decompose the polygon into convex shapes.");
 
-		polygon_shape_tile_data.shapes.resize(decomp.size());
+		polygon_shape_tile_data.shapes.resize(static_cast<uint32_t>(decomp.size()));
 		for (int i = 0; i < decomp.size(); i++) {
 			Ref<ConvexPolygonShape2D> shape;
 			shape.instantiate();
@@ -6611,12 +6667,12 @@ Ref<NavigationPolygon> TileData::get_navigation_polygon(int p_layer_id, bool p_f
 		PackedVector2Array new_points = get_transformed_vertices(layer_tile_data.navigation_polygon->get_vertices(), p_flip_h, p_flip_v, p_transpose, new_polygons.is_empty());
 
 		const Vector<Vector<Vector2>> outlines = layer_tile_data.navigation_polygon->get_outlines();
-		int outline_count = outlines.size();
+		int64_t outline_count = outlines.size();
 
 		Vector<Vector<Vector2>> new_outlines;
 		new_outlines.resize(outline_count);
 
-		for (int i = 0; i < outline_count; i++) {
+		for (int64_t i = 0; i < outline_count; i++) {
 			new_outlines.write[i] = get_transformed_vertices(outlines[i], p_flip_h, p_flip_v, p_transpose, true);
 		}
 
@@ -6673,14 +6729,14 @@ Variant TileData::get_custom_data_by_layer_id(int p_layer_id) const {
 
 PackedVector2Array TileData::get_transformed_vertices(const PackedVector2Array &p_vertices, bool p_flip_h, bool p_flip_v, bool p_transpose, bool p_preserve_winding_order) {
 	const Vector2 *r = p_vertices.ptr();
-	int size = p_vertices.size();
+	int64_t size = p_vertices.size();
 
 	PackedVector2Array new_points;
 	new_points.resize_uninitialized(size);
 	Vector2 *w = new_points.ptrw();
 
 	bool reverse_vertex_order = p_preserve_winding_order && ((p_flip_h != p_flip_v) != p_transpose);
-	for (int i = 0; i < size; i++) {
+	for (int64_t i = 0; i < size; i++) {
 		Vector2 v;
 		if (p_transpose) {
 			v = Vector2(r[i].y, r[i].x);
@@ -6710,7 +6766,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 	Vector<String> components = String(p_name).split("/", true, 2);
 	if (components.size() >= 2 && components[0].begins_with("occlusion_layer_") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 		// Occlusion layers.
-		int layer_index = components[0].trim_prefix("occlusion_layer_").to_int();
+		const int64_t layer_index_64 = components[0].trim_prefix("occlusion_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_64);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components.size() == 2) {
 			if (components[1] == "polygon") {
@@ -6737,7 +6795,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 			}
 		} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
 			// Polygons.
-			int polygon_index = components[1].trim_prefix("polygon_").to_int();
+			const int64_t polygon_index_64 = components[1].trim_prefix("polygon_").to_int();
+			ERR_FAIL_COND_V(polygon_index_64 < INT32_MIN || polygon_index_64 > INT32_MAX, false);
+			int polygon_index = static_cast<int>(polygon_index_64);
 			ERR_FAIL_COND_V(polygon_index < 0, false);
 
 			if (layer_index >= occluders.size()) {
@@ -6762,7 +6822,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 #ifndef PHYSICS_2D_DISABLED
 	else if (components.size() >= 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 		// Physics layers.
-		int layer_index = components[0].trim_prefix("physics_layer_").to_int();
+		const int64_t layer_index_64 = components[0].trim_prefix("physics_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_64);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components.size() == 2) {
 			if (layer_index >= physics.size()) {
@@ -6787,7 +6849,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 			}
 		} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
 			// Polygons.
-			int polygon_index = components[1].trim_prefix("polygon_").to_int();
+			const int64_t polygon_index_64 = components[1].trim_prefix("polygon_").to_int();
+			ERR_FAIL_COND_V(polygon_index_64 < INT32_MIN || polygon_index_64 > INT32_MAX, false);
+			int polygon_index = static_cast<int>(polygon_index_64);
 			ERR_FAIL_COND_V(polygon_index < 0, false);
 
 			if (components[2] == "points" || components[2] == "one_way" || components[2] == "one_way_margin") {
@@ -6820,7 +6884,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 #ifndef NAVIGATION_2D_DISABLED
 	else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 		// Navigation layers.
-		int layer_index = components[0].trim_prefix("navigation_layer_").to_int();
+		const int64_t layer_index_64 = components[0].trim_prefix("navigation_layer_").to_int();
+		ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_64);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 		if (components[1] == "polygon") {
 			Ref<NavigationPolygon> polygon = p_value;
@@ -6849,7 +6915,9 @@ bool TileData::_set(const StringName &p_name, const Variant &p_value) {
 		return false;
 	} else if (components.size() == 1 && components[0].begins_with("custom_data_") && components[0].trim_prefix("custom_data_").is_valid_int()) {
 		// Custom data layers.
-		int layer_index = components[0].trim_prefix("custom_data_").to_int();
+		const int64_t layer_index_64 = components[0].trim_prefix("custom_data_").to_int();
+		ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+		int layer_index = static_cast<int>(layer_index_64);
 		ERR_FAIL_COND_V(layer_index < 0, false);
 
 		if (layer_index >= custom_data.size()) {
@@ -6880,7 +6948,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 	if (tile_set) {
 		if (components.size() >= 2 && components[0].begins_with("occlusion_layer") && components[0].trim_prefix("occlusion_layer_").is_valid_int()) {
 			// Occlusion layers.
-			int layer_index = components[0].trim_prefix("occlusion_layer_").to_int();
+			const int64_t layer_index_64 = components[0].trim_prefix("occlusion_layer_").to_int();
+			ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+			int layer_index = static_cast<int>(layer_index_64);
 			ERR_FAIL_COND_V(layer_index < 0, false);
 			if (layer_index >= occluders.size()) {
 				return false;
@@ -6899,7 +6969,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 				}
 			} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
 				// Polygons.
-				int polygon_index = components[1].trim_prefix("polygon_").to_int();
+				const int64_t polygon_index_64 = components[1].trim_prefix("polygon_").to_int();
+				ERR_FAIL_COND_V(polygon_index_64 < INT32_MIN || polygon_index_64 > INT32_MAX, false);
+				int polygon_index = static_cast<int>(polygon_index_64);
 				ERR_FAIL_COND_V(polygon_index < 0, false);
 				if (polygon_index >= occluders[layer_index].polygons.size()) {
 					return false;
@@ -6913,7 +6985,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 #ifndef PHYSICS_2D_DISABLED
 		else if (components.size() >= 2 && components[0].begins_with("physics_layer_") && components[0].trim_prefix("physics_layer_").is_valid_int()) {
 			// Physics layers.
-			int layer_index = components[0].trim_prefix("physics_layer_").to_int();
+			const int64_t layer_index_64 = components[0].trim_prefix("physics_layer_").to_int();
+			ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+			int layer_index = static_cast<int>(layer_index_64);
 			ERR_FAIL_COND_V(layer_index < 0, false);
 			if (layer_index >= physics.size()) {
 				return false;
@@ -6931,7 +7005,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 					return true;
 				}
 			} else if (components.size() == 3 && components[1].begins_with("polygon_") && components[1].trim_prefix("polygon_").is_valid_int()) {
-				int polygon_index = components[1].trim_prefix("polygon_").to_int();
+				const int64_t polygon_index_64 = components[1].trim_prefix("polygon_").to_int();
+				ERR_FAIL_COND_V(polygon_index_64 < INT32_MIN || polygon_index_64 > INT32_MAX, false);
+				int polygon_index = static_cast<int>(polygon_index_64);
 				ERR_FAIL_COND_V(polygon_index < 0, false);
 				if (polygon_index >= physics[layer_index].polygons.size()) {
 					return false;
@@ -6962,7 +7038,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 #ifndef NAVIGATION_2D_DISABLED
 		else if (components.size() == 2 && components[0].begins_with("navigation_layer_") && components[0].trim_prefix("navigation_layer_").is_valid_int()) {
 			// Occlusion layers.
-			int layer_index = components[0].trim_prefix("navigation_layer_").to_int();
+			const int64_t layer_index_64 = components[0].trim_prefix("navigation_layer_").to_int();
+			ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+			int layer_index = static_cast<int>(layer_index_64);
 			ERR_FAIL_COND_V(layer_index < 0, false);
 			if (layer_index >= navigation.size()) {
 				return false;
@@ -6975,7 +7053,9 @@ bool TileData::_get(const StringName &p_name, Variant &r_ret) const {
 #endif // NAVIGATION_2D_DISABLED
 		else if (components.size() == 1 && components[0].begins_with("custom_data_") && components[0].trim_prefix("custom_data_").is_valid_int()) {
 			// Custom data layers.
-			int layer_index = components[0].trim_prefix("custom_data_").to_int();
+			const int64_t layer_index_64 = components[0].trim_prefix("custom_data_").to_int();
+			ERR_FAIL_COND_V(layer_index_64 < INT32_MIN || layer_index_64 > INT32_MAX, false);
+			int layer_index = static_cast<int>(layer_index_64);
 			ERR_FAIL_COND_V(layer_index < 0, false);
 			if (layer_index >= custom_data.size()) {
 				return false;

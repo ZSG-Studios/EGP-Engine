@@ -196,7 +196,7 @@ class GridMap : public Node3D {
 	};
 
 	_FORCE_INLINE_ Vector3 _octant_get_offset(const OctantKey &p_key) const {
-		return Vector3(p_key.x, p_key.y, p_key.z) * cell_size * octant_size;
+		return Vector3(static_cast<real_t>(p_key.x), static_cast<real_t>(p_key.y), static_cast<real_t>(p_key.z)) * cell_size * static_cast<real_t>(octant_size);
 	}
 
 #ifndef PHYSICS_3D_DISABLED

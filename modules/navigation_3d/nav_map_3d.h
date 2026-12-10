@@ -63,7 +63,7 @@ class NavMap3D : public NavRid3D {
 	Vector3 merge_rasterizer_cell_size = Vector3(cell_size, cell_height, cell_size);
 
 	// This value is used to control sensitivity of internal rasterizer.
-	float merge_rasterizer_cell_scale = 0.1;
+	float merge_rasterizer_cell_scale = 0.1f;
 
 	bool use_edge_connections = true;
 	/// This value is used to detect the near edges to connect.

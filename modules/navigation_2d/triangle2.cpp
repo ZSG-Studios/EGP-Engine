@@ -31,8 +31,8 @@
 #include "triangle2.h"
 
 Vector2 Triangle2::get_random_point_inside() const {
-	real_t a = Math::random(0.0, 1.0);
-	real_t b = Math::random(0.0, 1.0);
+	real_t a = static_cast<real_t>(Math::random(0.0, 1.0));
+	real_t b = static_cast<real_t>(Math::random(0.0, 1.0));
 	if (a > b) {
 		SWAP(a, b);
 	}

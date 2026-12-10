@@ -1330,7 +1330,7 @@ bool NavMeshQueries3D::_query_task_is_connection_owner_usable(const NavMeshPathQ
 }
 
 LocalVector<uint32_t> NavMeshQueries3D::get_simplified_path_indices(const LocalVector<Vector3> &p_path, real_t p_epsilon) {
-	p_epsilon = MAX(0.0, p_epsilon);
+	p_epsilon = MAX(real_t(0.0), p_epsilon);
 	real_t squared_epsilon = p_epsilon * p_epsilon;
 
 	LocalVector<uint32_t> simplified_path_indices;

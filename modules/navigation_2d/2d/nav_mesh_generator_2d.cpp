@@ -276,7 +276,7 @@ static void generator_recursive_process_polytree_items(List<TPPLPoly> &p_tppl_in
 	using namespace Clipper2Lib;
 
 	TPPLPoly tp;
-	int size = p_polypath_item->Polygon().size();
+	int size = static_cast<int>(p_polypath_item->Polygon().size());
 	tp.Init(size);
 
 	int j = 0;
@@ -389,10 +389,10 @@ void NavMeshGenerator2D::generator_bake_from_source_geometry_data(Ref<Navigation
 	if (baking_rect.has_area()) {
 		Vector2 baking_rect_offset = p_navigation_mesh->get_baking_rect_offset();
 
-		const int rect_begin_x = baking_rect.position[0] + baking_rect_offset.x;
-		const int rect_begin_y = baking_rect.position[1] + baking_rect_offset.y;
-		const int rect_end_x = baking_rect.position[0] + baking_rect.size[0] + baking_rect_offset.x;
-		const int rect_end_y = baking_rect.position[1] + baking_rect.size[1] + baking_rect_offset.y;
+		const int rect_begin_x = static_cast<int>(baking_rect.position[0] + baking_rect_offset.x);
+		const int rect_begin_y = static_cast<int>(baking_rect.position[1] + baking_rect_offset.y);
+		const int rect_end_x = static_cast<int>(baking_rect.position[0] + baking_rect.size[0] + baking_rect_offset.x);
+		const int rect_end_y = static_cast<int>(baking_rect.position[1] + baking_rect.size[1] + baking_rect_offset.y);
 
 		RectD clipper_rect = RectD(rect_begin_x, rect_begin_y, rect_end_x, rect_end_y);
 
@@ -513,10 +513,10 @@ void NavMeshGenerator2D::generator_bake_from_source_geometry_data(Ref<Navigation
 	for (const TPPLPoly &tp : tppl_out_polygon) {
 		Vector<int> new_polygon;
 
-		for (int64_t i = 0; i < tp.GetNumPoints(); i++) {
+		for (int i = 0; i < tp.GetNumPoints(); i++) {
 			HashMap<Vector2, int>::Iterator E = points.find(tp[i]);
 			if (!E) {
-				E = points.insert(tp[i], new_vertices.size());
+				E = points.insert(tp[i], static_cast<int>(new_vertices.size()));
 				new_vertices.push_back(tp[i]);
 			}
 			new_polygon.push_back(E->value);
