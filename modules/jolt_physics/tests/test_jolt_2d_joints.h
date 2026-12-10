@@ -574,6 +574,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J5b Bodies joined with collisions disabled
 	const RID body_a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), circle);
 	const RID body_b = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(10, 0)), circle);
 
+	// The bodies stay still for the first 30 steps, which is Godot's default time before sleep. As in GodotBody2D, the
+	// still time is not reset when a body wakes, so a body that could sleep would be pushed for one step after
+	// collisions return and then sleep again. This test is about the collisions, so the bodies stay awake.
+	scope.server->body_set_state(body_a, PS2DE::BODY_STATE_CAN_SLEEP, false);
+	scope.server->body_set_state(body_b, PS2DE::BODY_STATE_CAN_SLEEP, false);
+
 	JointScope joint(scope.server);
 	scope.server->joint_make_damped_spring(joint.rid, Vector2(0, 0), Vector2(10, 0), body_a, body_b);
 	scope.server->damped_spring_joint_set_param(joint.rid, PS2DE::DAMPED_SPRING_STIFFNESS, real_t(0.0));
