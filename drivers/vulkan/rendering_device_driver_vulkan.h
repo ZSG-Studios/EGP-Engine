@@ -435,7 +435,12 @@ private:
 		RenderPassID render_pass;
 		int pre_transform_rotation_degrees = 0;
 		uint32_t image_index = 0;
+		// Presents that failed in a row, other than out of date. Zero again after a present that worked.
+		uint32_t consecutive_present_failures = 0;
 	};
+
+	// A swap chain is recreated after a failed present at most this many times in a row.
+	static const uint32_t PRESENT_FAILURE_RECREATE_LIMIT = 3;
 
 	bool _determine_swap_chain_format(RenderingContextDriver::SurfaceID p_surface, VkFormat &r_format, VkColorSpaceKHR &r_color_space, RDD::ColorSpace &r_rdd_color_space);
 	void _swap_chain_release(SwapChain *p_swap_chain);

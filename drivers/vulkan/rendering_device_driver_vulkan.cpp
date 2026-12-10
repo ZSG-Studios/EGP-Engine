@@ -3329,6 +3329,9 @@ Error RenderingDeviceDriverVulkan::command_queue_execute_and_present(CommandQueu
 		for (uint32_t i = 0; i < p_swap_chains.size(); i++) {
 			SwapChain *swap_chain = (SwapChain *)(p_swap_chains[i].id);
 			swap_chain->image_index = UINT_MAX;
+			if (results[i] == VK_SUCCESS || results[i] == VK_SUBOPTIMAL_KHR) {
+				swap_chain->consecutive_present_failures = 0;
+			}
 			if (results[i] == VK_ERROR_OUT_OF_DATE_KHR) {
 				context_driver->surface_set_needs_resize(swap_chain->surface, true);
 				any_result_is_out_of_date = true;
@@ -3357,18 +3360,40 @@ Error RenderingDeviceDriverVulkan::command_queue_execute_and_present(CommandQueu
 			// Any other failure leaves the swap chain in an unknown state, and callers do not act on the returned error.
 			// Indicate that every swap chain that failed should be recreated the next time it's acquired, the same
 			// recovery used for out of date, instead of presenting to it again as if nothing had happened.
+			//
+			// A driver that fails every present must not cause a recreation and an error line every frame, so both
+			// stop after PRESENT_FAILURE_RECREATE_LIMIT failures in a row and start again after a present that worked.
+			bool any_swap_chain_failed = false;
+			bool will_recreate = false;
+			bool report = false;
 			for (uint32_t i = 0; i < p_swap_chains.size(); i++) {
 				if (results[i] != VK_SUCCESS && results[i] != VK_SUBOPTIMAL_KHR) {
 					SwapChain *swap_chain = (SwapChain *)(p_swap_chains[i].id);
-					context_driver->surface_set_needs_resize(swap_chain->surface, true);
+					any_swap_chain_failed = true;
+					if (swap_chain->consecutive_present_failures <= PRESENT_FAILURE_RECREATE_LIMIT) {
+						swap_chain->consecutive_present_failures++;
+						// The failure after the last recreation is still reported, once, to say that it stops here.
+						report = true;
+					}
+					if (swap_chain->consecutive_present_failures <= PRESENT_FAILURE_RECREATE_LIMIT) {
+						context_driver->surface_set_needs_resize(swap_chain->surface, true);
+						will_recreate = true;
+					}
 				}
 			}
-		}
 
-		ERR_FAIL_COND_V_MSG(
-				err != VK_SUCCESS && err != VK_SUBOPTIMAL_KHR,
-				FAILED,
-				"Couldn't present to Vulkan queue (VkResult error " + get_vulkan_result(err) + "). The swap chain will be recreated.");
+			if (any_swap_chain_failed && !report) {
+				return FAILED;
+			}
+
+			const char *what_follows = "The swap chain will be recreated.";
+			if (!any_swap_chain_failed) {
+				what_follows = "No swap chain reported the failure.";
+			} else if (!will_recreate) {
+				what_follows = "It failed several times in a row: the swap chain is not recreated or reported again until a present works.";
+			}
+			ERR_FAIL_V_MSG(FAILED, vformat("Couldn't present to Vulkan queue (VkResult error %s). %s", get_vulkan_result(err), what_follows));
+		}
 	}
 
 	return OK;
