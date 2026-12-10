@@ -7179,6 +7179,24 @@ _FORCE_INLINE_ int TextServerAdvanced::_find_span(ShapedTextDataAdvanced *p_sd, 
 	return static_cast<int>(p_span_start);
 }
 
+// Marks the glyphs [p_head, p_end) of one cluster as its grapheme. Glyph::count is 8-bit and part of the extension ABI, so a cluster
+// of more than 255 glyphs (for example a base character with hundreds of combining marks) is split into consecutive graphemes of at
+// most 255 glyphs, each a head with the cluster's start, end and flags. The count can then never wrap to 0, which would stall every
+// loop that steps by it. EGP departs from upstream here: the caret can stop inside such a cluster.
+static void _set_grapheme_heads(Glyph *p_glyphs, unsigned int p_head, unsigned int p_end, bool p_rtl, bool p_valid) {
+	constexpr unsigned int MAX_GRAPHEME_GLYPHS = UINT8_MAX;
+	for (unsigned int head = p_head; head < p_end; head += MAX_GRAPHEME_GLYPHS) {
+		const unsigned int left = p_end - head;
+		p_glyphs[head].count = static_cast<uint8_t>(left < MAX_GRAPHEME_GLYPHS ? left : MAX_GRAPHEME_GLYPHS);
+		if (p_rtl) {
+			p_glyphs[head].flags |= TextServer::GRAPHEME_IS_RTL;
+		}
+		if (p_valid) {
+			p_glyphs[head].flags |= TextServer::GRAPHEME_IS_VALID;
+		}
+	}
+}
+
 void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_start, int64_t p_end, const String &p_language, hb_script_t p_script, hb_direction_t p_direction, FontPriorityList &p_fonts, int64_t p_span_start, int64_t p_span_end, int64_t p_fb_index, int64_t p_prev_start, int64_t, RID p_prev_font) {
 	RID f;
 	int fs = p_sd->spans[p_span_start].font_size;
@@ -7386,13 +7404,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 						w[j].end = glyph_info[i].cluster;
 					}
 				}
-				if (p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT) {
-					w[last_cluster_index].flags |= GRAPHEME_IS_RTL;
-				}
-				if (last_cluster_valid) {
-					w[last_cluster_index].flags |= GRAPHEME_IS_VALID;
-				}
-				w[last_cluster_index].count = i - last_cluster_index;
+				_set_grapheme_heads(w, last_cluster_index, i, p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT, last_cluster_valid);
 				last_cluster_index = i;
 				last_cluster_valid = true;
 			}
@@ -7493,13 +7505,7 @@ void TextServerAdvanced::_shape_run(ShapedTextDataAdvanced *p_sd, int64_t p_star
 				w[j].end = static_cast<int>(p_end);
 			}
 		}
-		w[last_cluster_index].count = glyph_count - last_cluster_index;
-		if (p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT) {
-			w[last_cluster_index].flags |= GRAPHEME_IS_RTL;
-		}
-		if (last_cluster_valid) {
-			w[last_cluster_index].flags |= GRAPHEME_IS_VALID;
-		}
+		_set_grapheme_heads(w, last_cluster_index, glyph_count, p_direction == HB_DIRECTION_RTL || p_direction == HB_DIRECTION_BTT, last_cluster_valid);
 
 		// Fallback.
 		int failed_subrun_start = static_cast<int>(p_end + 1);

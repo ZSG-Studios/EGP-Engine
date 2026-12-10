@@ -6183,17 +6183,28 @@ ShaderLanguage::Node *ShaderLanguage::_parse_expression(BlockNode *p_block, cons
 			expr = constant;
 
 		} else if (tk.type == TK_INT_CONSTANT) {
+			// The token holds the literal, never negative, as a double. As in GLSL, an int literal has 32 bits and one from 2^31
+			// up is the bit pattern of a negative int (so -2147483648 can be written); a larger one has no value.
+			if (tk.constant > static_cast<double>(UINT32_MAX)) {
+				_set_error(RTR("Integer constant is too large for 32 bits."));
+				return nullptr;
+			}
+			const uint32_t bits = static_cast<uint32_t>(tk.constant);
 			ConstantNode *constant = alloc_node<ConstantNode>();
 			Scalar v;
-			v.sint = tk.constant;
+			v.sint = bits > static_cast<uint32_t>(INT32_MAX) ? static_cast<int32_t>(static_cast<int64_t>(bits) - (static_cast<int64_t>(1) << 32)) : static_cast<int32_t>(bits);
 			constant->values.push_back(v);
 			constant->datatype = TYPE_INT;
 			expr = constant;
 
 		} else if (tk.type == TK_UINT_CONSTANT) {
+			if (tk.constant > static_cast<double>(UINT32_MAX)) {
+				_set_error(RTR("Unsigned integer constant is too large for 32 bits."));
+				return nullptr;
+			}
 			ConstantNode *constant = alloc_node<ConstantNode>();
 			Scalar v;
-			v.uint = tk.constant;
+			v.uint = static_cast<uint32_t>(tk.constant);
 			constant->values.push_back(v);
 			constant->datatype = TYPE_UINT;
 			expr = constant;

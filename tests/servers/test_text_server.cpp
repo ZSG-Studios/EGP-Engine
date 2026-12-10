@@ -976,6 +976,67 @@ TEST_SUITE("[TextServer]") {
 			}
 		}
 
+		SUBCASE("[TextServer] Text layout: Cluster longer than 255 glyphs") {
+			for (int i = 0; i < TextServerManager::get_singleton()->get_interface_count(); i++) {
+				Ref<TextServer> ts = TextServerManager::get_singleton()->get_interface(i);
+				CHECK_FALSE_MESSAGE(ts.is_null(), "Invalid TS interface.");
+
+				if (!ts->has_feature(TextServer::FEATURE_FONT_DYNAMIC) || !ts->has_feature(TextServer::FEATURE_SHAPING)) {
+					continue;
+				}
+
+				RID font1 = ts->create_font();
+				ts->font_set_data_ptr(font1, _font_Inter_Regular, _font_Inter_Regular_size);
+				Array font = { font1 };
+
+				// One base character with 300 combining acute accents: a single cluster of about 300 glyphs, more than Glyph::count's
+				// 8 bits hold. It must be split into graphemes of at most 255 glyphs, or a count wraps and loops stepping by it stall.
+				String test = U"a";
+				for (int j = 0; j < 300; j++) {
+					test += U"́";
+				}
+
+				RID ctx = ts->create_shaped_text();
+				CHECK_FALSE_MESSAGE(ctx == RID(), "Creating text buffer failed.");
+				bool ok = ts->shaped_text_add_string(ctx, test, font, 16);
+				CHECK_FALSE_MESSAGE(!ok, "Adding text to the buffer failed.");
+
+				const Glyph *glyphs = ts->shaped_text_get_glyphs(ctx);
+				const int gl_size = static_cast<int>(ts->shaped_text_get_glyph_count(ctx));
+				CHECK_MESSAGE(gl_size > 255, "The cluster should shape to more than 255 glyphs.");
+
+				// Walking by count reaches the end in at most gl_size steps, and every head counts 1 to 255 glyphs.
+				int cluster_glyphs = 0;
+				int head_sum = 0;
+				int heads = 0;
+				int pos = 0;
+				for (int steps = 0; pos < gl_size && steps < gl_size; steps++) {
+					CHECK_MESSAGE(glyphs[pos].count >= 1, "A grapheme head counts no glyphs.");
+					CHECK_MESSAGE(glyphs[pos].count <= 255, "A grapheme head counts more than 255 glyphs.");
+					if (glyphs[pos].count == 0) {
+						break;
+					}
+					if (glyphs[pos].start == 0) {
+						head_sum += glyphs[pos].count;
+						heads++;
+					}
+					pos += glyphs[pos].count;
+				}
+				CHECK_MESSAGE(pos == gl_size, "Walking the graphemes by count did not reach the end.");
+				for (int j = 0; j < gl_size; j++) {
+					if (glyphs[j].start == 0) {
+						cluster_glyphs++;
+					}
+				}
+				CHECK_MESSAGE(cluster_glyphs > 255, "The base character's cluster should hold more than 255 glyphs.");
+				CHECK_MESSAGE(heads >= 2, "The long cluster should be split into several graphemes.");
+				CHECK_MESSAGE(head_sum == cluster_glyphs, "The graphemes' counts should sum to the cluster's glyph count.");
+
+				ts->free_rid(ctx);
+				ts->free_rid(font1);
+			}
+		}
+
 		SUBCASE("[TextServer] Buffer invalidation") {
 			for (int i = 0; i < TextServerManager::get_singleton()->get_interface_count(); i++) {
 				Ref<TextServer> ts = TextServerManager::get_singleton()->get_interface(i);

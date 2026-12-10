@@ -59,6 +59,14 @@ Godot also wakes only the bodies in the changed object's constraint list, so a p
 
 In Godot's 2D physics, `PhysicsServer2D.shape_collide` (also used by `body_collide_shape`) gets two upstream bugs from its separating axis test for two segments that lie on one line. It reports them as colliding even when they are apart along the line, and it returns no contact points for them. Both segment normals show no gap, and the edge-to-edge contact step then drops every point, because neither point has depth along the normal. EGP's Jolt Physics 2D server uses the same test, ported line for line. For collinear segments it reports a collision only when they overlap or touch: one contact point at each end of the overlap, or one point where they touch. Segments that are apart along the line do not collide. The normal is the one Godot's test picks for that axis. Every other segment pair gets Godot's answer and points unchanged. Code: `GodotSegmentPair2D::_contacts_edge_edge` (modules/jolt_physics/2d/shapes/jolt_shape_collide_2d.cpp). Test: "Two segments give GodotPhysics2D's answer" (modules/jolt_physics/tests/test_jolt_2d_shapes.h).
 
+### Text: a cluster of more than 255 glyphs is split into several graphemes
+
+`Glyph.count`, the number of glyphs in a grapheme, is 8-bit and part of the extension API. In Godot's advanced text server a cluster of more than 255 glyphs, such as one base character with hundreds of combining marks, wraps its count: at 256 glyphs it becomes 0, and loops that step through the glyphs by count stop advancing and hang. EGP's text server splits such a cluster into consecutive graphemes of at most 255 glyphs, each a head with the cluster's start, end and flags, so the counts always step to the end. The caret and line breaking can stop between these graphemes, inside the one cluster. Clusters of 255 glyphs or fewer are unchanged. Code: `_set_grapheme_heads` (modules/text_server_adv/text_server_adv.cpp). Test: "Text layout: Cluster longer than 255 glyphs" (tests/servers/test_text_server.cpp).
+
+### Shaders: an integer literal larger than 32 bits is an error
+
+In Godot's shading language an `int` or `uint` literal above 4294967295 was converted from the tokenizer's double without a range check, which is undefined behaviour. EGP reports "Integer constant is too large for 32 bits." (or the unsigned form) instead. Literals up to 4294967295 keep Godot's values: an `int` literal from 2147483648 up is the bit pattern of a negative int, so `-2147483648` still works. Code: `ShaderLanguage::_parse_expression` (servers/rendering/shader_language.cpp).
+
 ## Not offered: return type differs
 
 | Method | Old return type | Current return type |
