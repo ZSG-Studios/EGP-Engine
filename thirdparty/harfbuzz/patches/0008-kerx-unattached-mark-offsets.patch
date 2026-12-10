@@ -1,0 +1,38 @@
+diff --git a/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh b/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
+index 257a3fe3c..766933a35 100644
+--- a/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
++++ b/thirdparty/harfbuzz/src/hb-aat-layout-kerx-table.hh
+@@ -557,7 +557,10 @@ struct KerxSubTableFormat4
+ 		     StateTableDriver<Types, EntryData, Flags> *driver,
+ 		     const Entry<EntryData> &entry)
+     {
+-      if (mark_set && entry.data.ankrActionIndex != 0xFFFF && buffer->idx < buffer->len)
++      int chain = static_cast<int> (mark) - static_cast<int> (buffer->idx);
++      /* attach_chain is 16-bit; a mark farther away than that is neither moved nor attached. */
++      if (mark_set && entry.data.ankrActionIndex != 0xFFFF && buffer->idx < buffer->len &&
++	  likely (chain == static_cast<int16_t> (chain)))
+       {
+ 	hb_glyph_position_t &o = buffer->cur_pos();
+ 	switch (action_type)
+@@ -632,16 +635,11 @@ struct KerxSubTableFormat4
+ 	  }
+ 	  break;
+ 	}
+-	int chain = static_cast<int> (mark) - static_cast<int> (buffer->idx);
+-	/* attach_chain is 16-bit; a mark farther away than that stays unattached. */
+-	if (likely (chain == static_cast<int16_t> (chain)))
+-	{
+-	  o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
+-	  o.attach_chain() = static_cast<int16_t> (chain);
+-	  if (c->buffer_is_reversed)
+-	    o.attach_chain() = -o.attach_chain();
+-	  buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
+-	}
++	o.attach_type() = OT::Layout::GPOS_impl::ATTACH_TYPE_MARK;
++	o.attach_chain() = static_cast<int16_t> (chain);
++	if (c->buffer_is_reversed)
++	  o.attach_chain() = -o.attach_chain();
++	buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_GPOS_ATTACHMENT;
+       }
+ 
+       if (entry.flags & Mark)
