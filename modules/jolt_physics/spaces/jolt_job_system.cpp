@@ -53,9 +53,9 @@ void JoltJobSystem::Job::_execute(void *p_user_data) {
 	const uint64_t time_end = Time::get_singleton()->get_ticks_usec();
 	const uint64_t time_elapsed = time_end - time_start;
 
-	timings_lock.lock();
-	timings_by_job[job->name] += time_elapsed;
-	timings_lock.unlock();
+	system->timings_lock.lock();
+	system->timings_by_job[job->name] += time_elapsed;
+	system->timings_lock.unlock();
 #endif
 
 	job->Release();
@@ -225,21 +225,27 @@ void JoltJobSystem::flush_timings() {
 
 	EngineDebugger *engine_debugger = EngineDebugger::get_singleton();
 
-	if (engine_debugger->is_profiling(profiler_name)) {
-		Array timings;
+	const bool profiling = engine_debugger->is_profiling(profiler_name);
+	Array timings;
 
-		for (const KeyValue<const void *, uint64_t> &E : timings_by_job) {
+	// A worker whose job finished after the step's barrier can still be adding its time, so read and reset under the lock.
+	timings_lock.lock();
+
+	for (KeyValue<const void *, uint64_t> &E : timings_by_job) {
+		if (profiling) {
 			timings.push_back(static_cast<const char *>(E.key));
 			timings.push_back(USEC_TO_SEC(E.value));
 		}
 
+		E.value = 0;
+	}
+
+	timings_lock.unlock();
+
+	if (profiling) {
 		timings.push_front("physics_3d");
 
 		engine_debugger->profiler_add_frame_data(profiler_name, timings);
-	}
-
-	for (KeyValue<const void *, uint64_t> &E : timings_by_job) {
-		E.value = 0;
 	}
 }
 

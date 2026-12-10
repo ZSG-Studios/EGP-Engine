@@ -69,10 +69,11 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 #ifdef DEBUG_ENABLED
 	// We use `const void*` here to avoid the cost of hashing the actual string, since the job names
 	// are always literals and as such will point to the same address every time.
-	inline static HashMap<const void *, uint64_t> timings_by_job;
+	// Each job system has its own, as the 2D and 3D servers each own one; workers add to it under timings_lock.
+	HashMap<const void *, uint64_t> timings_by_job;
 
 	// TODO: Check whether the usage of SpinLock is justified or if this should be a mutex instead.
-	inline static SpinLock timings_lock;
+	SpinLock timings_lock;
 #endif
 
 	// Held by pointer so that a job system with leaked jobs can leave their memory allocated (see the destructor).
