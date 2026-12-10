@@ -233,13 +233,13 @@ void FoldableContainer::remove_title_bar_control(Control *p_control) {
 	int64_t index = title_controls.find(p_control);
 	ERR_FAIL_COND_MSG(index == -1, "Can't remove control from title bar.");
 
-	title_controls.remove_at(index);
+	title_controls.remove_at(static_cast<uint32_t>(index));
 	remove_child(p_control);
 }
 
 Control *FoldableContainer::get_title_bar_control(int64_t p_index) const {
 	ERR_FAIL_INDEX_V(p_index, title_controls.size(), nullptr);
-	return title_controls[p_index];
+	return title_controls[static_cast<uint32_t>(p_index)];
 }
 
 int FoldableContainer::get_title_bar_control_count() const {
@@ -322,14 +322,14 @@ void FoldableContainer::_notification(int p_what) {
 			_draw_flippable_stylebox(title_style, title_rect);
 
 			Size2 title_ms = title_style->get_minimum_size();
-			int title_text_width = size.width - title_ms.width;
+			int title_text_width = static_cast<int>(size.width - title_ms.width);
 
-			int title_style_ofs = (title_position == POSITION_TOP) ? title_style->get_margin(SIDE_TOP) : title_style->get_margin(SIDE_BOTTOM);
-			Point2 title_text_pos(title_style->get_margin(SIDE_LEFT), title_style_ofs);
-			title_text_pos.y += MAX((title_minimum_size.height - title_ms.height - text_buf->get_size().height) * 0.5, 0);
+			int title_style_ofs = static_cast<int>((title_position == POSITION_TOP) ? title_style->get_margin(SIDE_TOP) : title_style->get_margin(SIDE_BOTTOM));
+			Point2 title_text_pos(title_style->get_margin(SIDE_LEFT), static_cast<real_t>(title_style_ofs));
+			title_text_pos.y += MAX((title_minimum_size.height - title_ms.height - text_buf->get_size().height) * real_t(0.5), real_t(0));
 
-			title_text_width -= icon_size.width + h_separation + title_controls_width;
-			Point2 icon_pos(0, MAX((title_minimum_size.height - title_ms.height - icon_size.height) * 0.5, 0) + title_style_ofs);
+			title_text_width = static_cast<int>(title_text_width - (icon_size.width + h_separation + title_controls_width));
+			Point2 icon_pos(0, MAX((title_minimum_size.height - title_ms.height - icon_size.height) * real_t(0.5), real_t(0)) + title_style_ofs);
 
 			bool rtl = is_layout_rtl();
 			if (rtl) {
@@ -345,7 +345,7 @@ void FoldableContainer::_notification(int p_what) {
 			if (is_hovering) {
 				font_color = theme_cache.title_hovered_font_color;
 			}
-			text_buf->set_width(title_text_width);
+			text_buf->set_width(static_cast<float>(title_text_width));
 
 			if (title_text_width > 0) {
 				if (theme_cache.title_font_outline_size > 0 && theme_cache.title_font_outline_color.a > 0) {
@@ -383,11 +383,11 @@ void FoldableContainer::_notification(int p_what) {
 					offset = size.x - title_style->get_margin(SIDE_RIGHT) - offset;
 				}
 
-				real_t v_center = title_minimum_size.y * 0.5;
+				real_t v_center = title_minimum_size.y * real_t(0.5);
 				if (title_position == POSITION_BOTTOM) {
-					v_center = size.y - v_center + (title_style->get_margin(SIDE_BOTTOM) - title_style->get_margin(SIDE_TOP)) * 0.5;
+					v_center = size.y - v_center + (title_style->get_margin(SIDE_BOTTOM) - title_style->get_margin(SIDE_TOP)) * real_t(0.5);
 				} else {
-					v_center += (title_style->get_margin(SIDE_TOP) - title_style->get_margin(SIDE_BOTTOM)) * 0.5;
+					v_center += (title_style->get_margin(SIDE_TOP) - title_style->get_margin(SIDE_BOTTOM)) * real_t(0.5);
 				}
 
 				for (uint32_t i = 0; i < title_count; i++) {
@@ -397,7 +397,7 @@ void FoldableContainer::_notification(int p_what) {
 					}
 					Rect2 rect(Vector2(), control->get_bound_minimum_size());
 					rect.position.x = offset;
-					rect.position.y = v_center - rect.size.y * 0.5;
+					rect.position.y = v_center - rect.size.y * real_t(0.5);
 					fit_child_in_rect(control, rect);
 
 					offset += rect.size.x + h_separation;
@@ -450,7 +450,7 @@ Size2 FoldableContainer::_fit_icon_size(const Size2 &p_size) const {
 
 	if (max_width > 0 && icon_size.width > max_width) {
 		icon_size.height = icon_size.height * max_width / icon_size.width;
-		icon_size.width = max_width;
+		icon_size.width = static_cast<real_t>(max_width);
 	}
 
 	return icon_size;

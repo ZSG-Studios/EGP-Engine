@@ -65,11 +65,11 @@ void TextureRect::_notification(int p_what) {
 				case STRETCH_KEEP_ASPECT_CENTERED:
 				case STRETCH_KEEP_ASPECT: {
 					size = get_size();
-					int tex_width = texture->get_width() * size.height / texture->get_height();
-					int tex_height = size.height;
+					int tex_width = static_cast<int>(texture->get_width() * size.height / texture->get_height());
+					int tex_height = static_cast<int>(size.height);
 
 					if (tex_width > size.width) {
-						tex_width = size.width;
+						tex_width = static_cast<int>(size.width);
 						tex_height = texture->get_height() * tex_width / texture->get_width();
 					}
 
@@ -78,8 +78,8 @@ void TextureRect::_notification(int p_what) {
 						offset.y += (size.height - tex_height) / 2;
 					}
 
-					size.width = tex_width;
-					size.height = tex_height;
+					size.width = static_cast<real_t>(tex_width);
+					size.height = static_cast<real_t>(tex_height);
 				} break;
 				case STRETCH_KEEP_ASPECT_COVERED: {
 					size = get_size();

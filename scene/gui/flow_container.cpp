@@ -67,7 +67,7 @@ void FlowContainer::_resort() {
 	int line_height = 0;
 	int line_length = 0;
 	float line_stretch_ratio_total = 0;
-	int current_container_size = vertical ? get_size().y : get_size().x;
+	int current_container_size = static_cast<int>(vertical ? get_size().y : get_size().x);
 	int children_in_current_line = 0;
 	Control *last_child = nullptr;
 
@@ -223,7 +223,7 @@ void FlowContainer::_resort() {
 					Control *line_child = stretch_children[j];
 					_ChildData &line_child_data = children_data[line_child];
 					float stretch_ratio = line_child_data.stretch_ratio;
-					int child_stretch = line_remaining_stretch * stretch_ratio / line_stretch_ratio_total;
+					int child_stretch = static_cast<int>(line_remaining_stretch * stretch_ratio / line_stretch_ratio_total);
 
 					const Size2i &child_min_size = line_child_data.min_size;
 					const Size2i &child_max_size = line_child_data.max_size;
@@ -249,7 +249,7 @@ void FlowContainer::_resort() {
 
 						Control *line_child = stretch_children[j];
 						_ChildData &line_child_data = children_data[line_child];
-						line_child_data.stretch_size = line_remaining_stretch * line_child_data.stretch_ratio / line_stretch_ratio_total;
+						line_child_data.stretch_size = static_cast<int>(line_remaining_stretch * line_child_data.stretch_ratio / line_stretch_ratio_total);
 					}
 					break;
 				}
@@ -268,34 +268,34 @@ void FlowContainer::_resort() {
 		if (child_idx_in_line == 0 && line_data.stretch_avail > 0) {
 			int alignment_ofs = 0;
 			bool is_not_first_line_and_not_filled = current_line_idx != 0 && !line_data.is_filled;
-			float prior_stretch_avail = is_not_first_line_and_not_filled ? lines_data[current_line_idx - 1].stretch_avail : 0.0;
+			float prior_stretch_avail = is_not_first_line_and_not_filled ? lines_data[current_line_idx - 1].stretch_avail : 0.0f;
 			switch (alignment) {
 				case ALIGNMENT_BEGIN: {
 					if (last_wrap_alignment != LAST_WRAP_ALIGNMENT_INHERIT && is_not_first_line_and_not_filled) {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_END) {
-							alignment_ofs = line_data.stretch_avail - prior_stretch_avail;
+							alignment_ofs = static_cast<int>(line_data.stretch_avail - prior_stretch_avail);
 						} else if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_CENTER) {
-							alignment_ofs = (line_data.stretch_avail - prior_stretch_avail) * 0.5;
+							alignment_ofs = static_cast<int>((line_data.stretch_avail - prior_stretch_avail) * 0.5f);
 						}
 					}
 				} break;
 				case ALIGNMENT_CENTER: {
 					if (last_wrap_alignment != LAST_WRAP_ALIGNMENT_INHERIT && last_wrap_alignment != LAST_WRAP_ALIGNMENT_CENTER && is_not_first_line_and_not_filled) {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_END) {
-							alignment_ofs = line_data.stretch_avail - (prior_stretch_avail * 0.5);
+							alignment_ofs = static_cast<int>(line_data.stretch_avail - (prior_stretch_avail * 0.5f));
 						} else { // Is LAST_WRAP_ALIGNMENT_BEGIN
-							alignment_ofs = prior_stretch_avail * 0.5;
+							alignment_ofs = static_cast<int>(prior_stretch_avail * 0.5f);
 						}
 					} else {
-						alignment_ofs = line_data.stretch_avail * 0.5;
+						alignment_ofs = static_cast<int>(line_data.stretch_avail * 0.5);
 					}
 				} break;
 				case ALIGNMENT_END: {
 					if (last_wrap_alignment != LAST_WRAP_ALIGNMENT_INHERIT && last_wrap_alignment != LAST_WRAP_ALIGNMENT_END && is_not_first_line_and_not_filled) {
 						if (last_wrap_alignment == LAST_WRAP_ALIGNMENT_BEGIN) {
-							alignment_ofs = prior_stretch_avail;
+							alignment_ofs = static_cast<int>(prior_stretch_avail);
 						} else { // Is LAST_WRAP_ALIGNMENT_CENTER
-							alignment_ofs = prior_stretch_avail + (line_data.stretch_avail - prior_stretch_avail) * 0.5;
+							alignment_ofs = static_cast<int>(prior_stretch_avail + (line_data.stretch_avail - prior_stretch_avail) * 0.5f);
 						}
 					} else {
 						alignment_ofs = line_data.stretch_avail;
@@ -376,7 +376,7 @@ void FlowContainer::_resort() {
 		child_idx_in_line++;
 	}
 	cached_size = (vertical ? ofs.x : ofs.y) + line_height;
-	cached_line_count = lines_data.size();
+	cached_line_count = static_cast<int>(lines_data.size());
 	cached_line_max_child_count = lines_data.size() > 0 ? lines_data[0].child_count : 0;
 }
 
@@ -403,10 +403,10 @@ Size2 FlowContainer::_get_minimum_size(bool p_use_desired_sizes) const {
 	}
 
 	if (vertical) { /* VERTICAL */
-		minimum.width = cached_size;
+		minimum.width = static_cast<real_t>(cached_size);
 
 	} else { /* HORIZONTAL */
-		minimum.height = cached_size;
+		minimum.height = static_cast<real_t>(cached_size);
 	}
 
 	return minimum;

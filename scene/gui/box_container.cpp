@@ -68,7 +68,7 @@ void BoxContainer::_resort() {
 
 		Rect2 child_rect = c->get_rect();
 		if (child_rect.size[cross_axis] > new_size[cross_axis]) {
-			child_rect.size[cross_axis] = new_size[cross_axis];
+			child_rect.size[cross_axis] = static_cast<real_t>(new_size[cross_axis]);
 			fit_child_in_rect(c, child_rect);
 		}
 
@@ -132,7 +132,7 @@ void BoxContainer::_resort() {
 
 	// First, allocate extra space to Controls which have a desired size larger than their minimum size, up to their desired size, in proportion to how much extra space they want.
 	if (stretch_diff > 0 && desired_extra_space > 0) {
-		real_t space_available_ratio = MIN(real_t(stretch_diff) / real_t(desired_extra_space), 1.0);
+		real_t space_available_ratio = MIN(real_t(stretch_diff) / real_t(desired_extra_space), real_t(1.0));
 
 		for (Node *child : iterate_children()) {
 			Control *c = as_sortable_control(child, SortableVisibilityMode::VISIBLE);
@@ -143,7 +143,7 @@ void BoxContainer::_resort() {
 			_MinSizeCache &msc = min_size_cache[c];
 
 			if (msc.desired_size > msc.min_size) {
-				int desired_size_increase = floor((msc.desired_size - msc.min_size) * space_available_ratio);
+				int desired_size_increase = static_cast<int>(floor((msc.desired_size - msc.min_size) * space_available_ratio));
 
 				if (msc.will_stretch) {
 					// Increase the minimum size to reflect the desired size allocation, so that the SIZE_EXPAND allocation does not shrink them back down.
@@ -200,7 +200,7 @@ void BoxContainer::_resort() {
 					msc.final_size = msc.max_size;
 					break;
 				} else {
-					msc.final_size = final_pixel_size;
+					msc.final_size = static_cast<int>(final_pixel_size);
 				}
 			}
 		}
@@ -304,9 +304,9 @@ void BoxContainer::_resort() {
 		Rect2 rect;
 
 		if (vertical) {
-			rect = Rect2(0, from, new_size.width, size);
+			rect = Rect2(0, static_cast<real_t>(from), static_cast<real_t>(new_size.width), static_cast<real_t>(size));
 		} else {
-			rect = Rect2(from, 0, size, new_size.height);
+			rect = Rect2(static_cast<real_t>(from), 0, static_cast<real_t>(size), static_cast<real_t>(new_size.height));
 		}
 
 		fit_child_in_rect(c, rect);

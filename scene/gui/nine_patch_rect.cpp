@@ -47,13 +47,13 @@ void NinePatchRect::_notification(int p_what) {
 			texture->get_rect_region(rect, src_rect, rect, src_rect);
 
 			RID ci = get_canvas_item();
-			RS::get_singleton()->canvas_item_add_nine_patch(ci, rect, src_rect, texture->get_scaled_rid(), Vector2(margin[SIDE_LEFT], margin[SIDE_TOP]), Vector2(margin[SIDE_RIGHT], margin[SIDE_BOTTOM]), RSE::NinePatchAxisMode(axis_h), RSE::NinePatchAxisMode(axis_v), draw_center);
+			RS::get_singleton()->canvas_item_add_nine_patch(ci, rect, src_rect, texture->get_scaled_rid(), Vector2(static_cast<real_t>(margin[SIDE_LEFT]), static_cast<real_t>(margin[SIDE_TOP])), Vector2(static_cast<real_t>(margin[SIDE_RIGHT]), static_cast<real_t>(margin[SIDE_BOTTOM])), RSE::NinePatchAxisMode(axis_h), RSE::NinePatchAxisMode(axis_v), draw_center);
 		} break;
 	}
 }
 
 Size2 NinePatchRect::get_minimum_size() const {
-	return Size2(margin[SIDE_LEFT] + margin[SIDE_RIGHT], margin[SIDE_TOP] + margin[SIDE_BOTTOM]);
+	return Size2(static_cast<real_t>(margin[SIDE_LEFT] + margin[SIDE_RIGHT]), static_cast<real_t>(margin[SIDE_TOP] + margin[SIDE_BOTTOM]));
 }
 
 void NinePatchRect::_bind_methods() {

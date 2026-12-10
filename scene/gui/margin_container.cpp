@@ -117,9 +117,9 @@ void MarginContainer::_notification(int p_what) {
 					continue;
 				}
 
-				int w = s.width - theme_cache.margin_left - theme_cache.margin_right;
-				int h = s.height - theme_cache.margin_top - theme_cache.margin_bottom;
-				fit_child_in_rect(c, Rect2(theme_cache.margin_left, theme_cache.margin_top, w, h));
+				int w = static_cast<int>(s.width - theme_cache.margin_left - theme_cache.margin_right);
+				int h = static_cast<int>(s.height - theme_cache.margin_top - theme_cache.margin_bottom);
+				fit_child_in_rect(c, Rect2(static_cast<real_t>(theme_cache.margin_left), static_cast<real_t>(theme_cache.margin_top), static_cast<real_t>(w), static_cast<real_t>(h)));
 			}
 		} break;
 

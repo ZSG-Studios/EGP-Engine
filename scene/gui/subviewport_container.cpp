@@ -92,7 +92,7 @@ void SubViewportContainer::recalc_force_viewport_sizes() {
 			continue;
 		}
 
-		c->set_size_force(get_size() / shrink);
+		c->set_size_force(get_size() / static_cast<real_t>(shrink));
 	}
 }
 
@@ -224,7 +224,7 @@ void SubViewportContainer::gui_input(const Ref<InputEvent> &p_event) {
 
 	if (stretch && shrink > 1) {
 		Transform2D xform;
-		xform.scale(Vector2(1, 1) / shrink);
+		xform.scale(Vector2(1, 1) / static_cast<real_t>(shrink));
 		_send_event_to_viewports(p_event->xformed_by(xform));
 	} else {
 		_send_event_to_viewports(p_event);
