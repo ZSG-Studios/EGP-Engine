@@ -180,9 +180,10 @@ void RenderingServerDefault::_draw(bool p_swap_buffers, double frame_step) {
 			double time = frame_profile[i + 1].gpu_msec - frame_profile[i].gpu_msec;
 
 			if (print_gpu_profile_task_time.has(name)) {
-				print_gpu_profile_task_time[name] += time;
+				float &task_time = print_gpu_profile_task_time[name];
+				task_time = static_cast<float>(task_time + time);
 			} else {
-				print_gpu_profile_task_time[name] = time;
+				print_gpu_profile_task_time[name] = static_cast<float>(time);
 			}
 		}
 
@@ -195,7 +196,7 @@ void RenderingServerDefault::_draw(bool p_swap_buffers, double frame_step) {
 		if (ticks_elapsed > 1000000) {
 			print_line("GPU PROFILE (total " + rtos(total_time) + "ms): ");
 
-			float print_threshold = 0.01;
+			float print_threshold = 0.01f;
 			for (const KeyValue<String, float> &E : print_gpu_profile_task_time) {
 				double time = E.value / double(print_frame_profile_frame_count);
 				if (time > print_threshold) {

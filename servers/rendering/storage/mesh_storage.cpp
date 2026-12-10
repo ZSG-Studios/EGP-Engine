@@ -429,7 +429,7 @@ void RendererMeshStorage::update_interpolation_tick(bool p_process) {
 void RendererMeshStorage::update_interpolation_frame(bool p_process) {
 	if (p_process) {
 		// Only need 32 bits for interpolation, don't use real_t.
-		float f = Engine::get_singleton()->get_physics_interpolation_fraction();
+		float f = static_cast<float>(Engine::get_singleton()->get_physics_interpolation_fraction());
 
 		for (unsigned int c = 0; c < _interpolation_data.multimesh_interpolate_update_list.size(); c++) {
 			const RID &rid = _interpolation_data.multimesh_interpolate_update_list[c];
@@ -447,7 +447,7 @@ void RendererMeshStorage::update_interpolation_frame(bool p_process) {
 				DEV_ASSERT(mmi->_data_interpolated.size() >= mmi->_data_curr.size());
 
 				DEV_ASSERT((mmi->_data_curr.size() % mmi->_stride) == 0);
-				int num = mmi->_data_curr.size() / mmi->_stride;
+				int64_t num = mmi->_data_curr.size() / mmi->_stride;
 
 				const float *pf_prev = mmi->_data_prev.ptr();
 				const float *pf_curr = mmi->_data_curr.ptr();
@@ -459,7 +459,7 @@ void RendererMeshStorage::update_interpolation_frame(bool p_process) {
 				Transform3D tp, tc, tr; // (transform prev, curr and result)
 
 				// Test for cache friendliness versus doing branchless.
-				for (int n = 0; n < num; n++) {
+				for (int64_t n = 0; n < num; n++) {
 					// Transform.
 					if (use_lerp) {
 						for (int i = 0; i < mmi->_vf_size_xform; i++) {

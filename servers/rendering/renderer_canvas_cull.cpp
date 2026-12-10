@@ -109,7 +109,7 @@ void RendererCanvasCull::_render_canvas_item_tree(RID p_to_render_target, Canvas
 }
 
 void RendererCanvasCull::_collect_ysort_children(RendererCanvasCull::Item *p_canvas_item, RendererCanvasCull::Item *p_material_owner, const Color &p_modulate, RendererCanvasCull::Item **r_items, int &r_index, int &r_ysort_children_count, int p_z, uint32_t p_canvas_cull_mask) {
-	int child_item_count = p_canvas_item->child_items.size();
+	int child_item_count = static_cast<int>(p_canvas_item->child_items.size());
 	RendererCanvasCull::Item **child_items = p_canvas_item->child_items.ptrw();
 	for (int i = 0; i < child_item_count; i++) {
 		if (child_items[i]->visible) {
@@ -120,7 +120,7 @@ void RendererCanvasCull::_collect_ysort_children(RendererCanvasCull::Item *p_can
 				if (!_interpolation_data.interpolation_enabled || !child_items[i]->interpolated || !child_items[i]->on_interpolate_transform_list) {
 					child_xform = child_items[i]->xform_curr;
 				} else {
-					real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+					real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 					TransformInterpolator::interpolate_transform_2d(child_items[i]->xform_prev, child_items[i]->xform_curr, child_xform, f);
 				}
 
@@ -166,7 +166,7 @@ void RendererCanvasCull::_collect_ysort_children(RendererCanvasCull::Item *p_can
 
 int RendererCanvasCull::_count_ysort_children(RendererCanvasCull::Item *p_canvas_item) {
 	int ysort_children_count = 0;
-	int child_item_count = p_canvas_item->child_items.size();
+	int child_item_count = static_cast<int>(p_canvas_item->child_items.size());
 	RendererCanvasCull::Item *const *child_items = p_canvas_item->child_items.ptr();
 	for (int i = 0; i < child_item_count; i++) {
 		if (child_items[i]->visible) {
@@ -352,7 +352,7 @@ void RendererCanvasCull::_cull_canvas_item(Item *p_canvas_item, const Transform2
 		if (!_interpolation_data.interpolation_enabled || !ci->interpolated || !ci->on_interpolate_transform_list) {
 			self_xform = ci->xform_curr;
 		} else {
-			real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+			real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 			TransformInterpolator::interpolate_transform_2d(ci->xform_prev, ci->xform_curr, self_xform, f);
 		}
 
@@ -407,7 +407,7 @@ void RendererCanvasCull::_cull_canvas_item(Item *p_canvas_item, const Transform2
 	}
 	global_rect.position += p_clip_rect.position;
 
-	int child_item_count = ci->child_items.size();
+	int child_item_count = static_cast<int>(ci->child_items.size());
 	Item **child_items = ci->child_items.ptrw();
 
 	if (ci->clip) {
@@ -501,7 +501,7 @@ void RendererCanvasCull::render_canvas(RID p_render_target, Canvas *p_canvas, co
 		p_canvas->children_order_dirty = false;
 	}
 
-	int l = p_canvas->child_items.size();
+	int l = static_cast<int>(p_canvas->child_items.size());
 	Canvas::ChildItem *ci = p_canvas->child_items.ptrw();
 
 	_render_canvas_item_tree(p_render_target, ci, l, p_transform, p_clip_rect, p_canvas->modulate, p_lights, p_directional_lights, p_default_filter, p_default_repeat, p_snap_2d_vertices_to_pixel, canvas_cull_mask, r_render_info);
@@ -935,7 +935,7 @@ void RendererCanvasCull::canvas_item_add_line(RID p_item, const Point2 &p_from, 
 }
 
 static Vector2 compute_polyline_segment_dir(const Vector<Point2> &p_points, int p_index, const Vector2 &p_prev_segment_dir) {
-	int point_count = p_points.size();
+	int point_count = static_cast<int>(p_points.size());
 
 	bool is_last_point = (p_index == point_count - 1);
 
@@ -985,7 +985,7 @@ void RendererCanvasCull::canvas_item_add_polyline(RID p_item, const Vector<Point
 	Color color = Color(1, 1, 1, 1);
 
 	Vector<int> indices;
-	int point_count = p_points.size();
+	int point_count = static_cast<int>(p_points.size());
 
 	Item::CommandPolygon *pline = canvas_item->alloc_command<Item::CommandPolygon>();
 	ERR_FAIL_NULL(pline);
@@ -1493,7 +1493,7 @@ void RendererCanvasCull::canvas_item_add_ellipse(RID p_item, const Point2 &p_pos
 		// Store ellipse center in the last point.
 		points_ptr[ellipse_segments + 1] = p_pos;
 
-		const real_t ellipse_point_step = Math::TAU / ellipse_segments;
+		const real_t ellipse_point_step = static_cast<real_t>(Math::TAU / ellipse_segments);
 
 		for (int i = 0; i < ellipse_segments + 1; i++) {
 			float angle = i * ellipse_point_step;
@@ -1537,7 +1537,7 @@ void RendererCanvasCull::canvas_item_add_ellipse(RID p_item, const Point2 &p_pos
 		points.resize(2 * ellipse_segments + 2);
 		colors.resize(2 * ellipse_segments + 2);
 
-		const real_t ellipse_point_step = Math::TAU / ellipse_segments;
+		const real_t ellipse_point_step = static_cast<real_t>(Math::TAU / ellipse_segments);
 
 		Vector2 *points_ptr = points.ptrw();
 		Color *colors_ptr = colors.ptrw();
@@ -1628,7 +1628,7 @@ void RendererCanvasCull::canvas_item_add_msdf_texture_rect_region(RID p_item, co
 		rect->flags ^= RendererCanvasRender::CANVAS_RECT_FLIP_V;
 		rect->source.size.y = -rect->source.size.y;
 	}
-	rect->outline = (float)p_outline_size / p_scale / 4.0;
+	rect->outline = static_cast<float>((float)p_outline_size / p_scale / 4.0);
 	rect->px_range = p_px_range;
 }
 
@@ -1727,7 +1727,7 @@ void RendererCanvasCull::canvas_item_add_nine_patch(RID p_item, const Rect2 &p_r
 }
 
 void RendererCanvasCull::canvas_item_add_primitive(RID p_item, const Vector<Point2> &p_points, const Vector<Color> &p_colors, const Vector<Point2> &p_uvs, RID p_texture) {
-	uint32_t pc = p_points.size();
+	int64_t pc = p_points.size();
 	ERR_FAIL_COND(pc == 0 || pc > 4);
 
 	Item *canvas_item = canvas_item_owner.get_or_null(p_item);
@@ -1750,7 +1750,7 @@ void RendererCanvasCull::canvas_item_add_primitive(RID p_item, const Vector<Poin
 		}
 	}
 
-	prim->point_count = p_points.size();
+	prim->point_count = static_cast<uint32_t>(p_points.size());
 
 	prim->texture = p_texture;
 }
@@ -1759,10 +1759,10 @@ void RendererCanvasCull::canvas_item_add_polygon(RID p_item, const Vector<Point2
 	Item *canvas_item = canvas_item_owner.get_or_null(p_item);
 	ERR_FAIL_NULL(canvas_item);
 #ifdef DEBUG_ENABLED
-	int pointcount = p_points.size();
+	int64_t pointcount = p_points.size();
 	ERR_FAIL_COND(pointcount < 3);
-	int color_size = p_colors.size();
-	int uv_size = p_uvs.size();
+	int64_t color_size = p_colors.size();
+	int64_t uv_size = p_uvs.size();
 	ERR_FAIL_COND(color_size != 0 && color_size != 1 && color_size != pointcount);
 	ERR_FAIL_COND(uv_size != 0 && (uv_size != pointcount));
 #endif
@@ -1780,7 +1780,7 @@ void RendererCanvasCull::canvas_item_add_triangle_array(RID p_item, const Vector
 	Item *canvas_item = canvas_item_owner.get_or_null(p_item);
 	ERR_FAIL_NULL(canvas_item);
 
-	int vertex_count = p_points.size();
+	int64_t vertex_count = p_points.size();
 	ERR_FAIL_COND(vertex_count == 0);
 	ERR_FAIL_COND(!p_colors.is_empty() && p_colors.size() != vertex_count && p_colors.size() != 1);
 	ERR_FAIL_COND(!p_uvs.is_empty() && p_uvs.size() != vertex_count);
@@ -2439,7 +2439,7 @@ void RendererCanvasCull::canvas_occluder_polygon_set_shape(RID p_occluder_polygo
 	LightOccluderPolygon *occluder_poly = canvas_light_occluder_polygon_owner.get_or_null(p_occluder_polygon);
 	ERR_FAIL_NULL(occluder_poly);
 
-	uint32_t pc = p_shape.size();
+	int64_t pc = p_shape.size();
 	ERR_FAIL_COND(pc < 2);
 
 	occluder_poly->aabb = Rect2();
@@ -2832,7 +2832,7 @@ RendererCanvasCull::RendererCanvasCull() {
 	disable_scale = false;
 
 	debug_redraw_time = GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "debug/canvas_items/debug_redraw_time", PROPERTY_HINT_RANGE, "0.1,2,0.001,or_greater"), 1.0);
-	debug_redraw_color = GLOBAL_DEF(PropertyInfo(Variant::COLOR, "debug/canvas_items/debug_redraw_color"), Color(1.0, 0.2, 0.2, 0.5));
+	debug_redraw_color = GLOBAL_DEF(PropertyInfo(Variant::COLOR, "debug/canvas_items/debug_redraw_color"), Color(1.0f, 0.2f, 0.2f, 0.5f));
 }
 
 RendererCanvasCull::~RendererCanvasCull() {

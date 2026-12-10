@@ -97,7 +97,7 @@ public:
 			visible_layers = 0xFFFFFFFF;
 			fov = 75;
 			type = PERSPECTIVE;
-			znear = 0.05;
+			znear = 0.05f;
 			zfar = 4000;
 			size = 1.0;
 			offset = Vector2();
@@ -189,7 +189,7 @@ public:
 		_ALWAYS_INLINE_ Frustum(const Vector<Plane> &p_planes) {
 			planes = p_planes;
 			planes_ptr = planes.ptrw();
-			plane_count = planes.size();
+			plane_count = static_cast<uint32_t>(planes.size());
 			for (int i = 0; i < planes.size(); i++) {
 				PlaneSign ps(p_planes[i]);
 				plane_signs.push_back(ps);
@@ -320,9 +320,9 @@ public:
 
 	class VisibilityArray : public BinSortedArray<InstanceVisibilityData> {
 		_FORCE_INLINE_ virtual void _update_idx(InstanceVisibilityData &r_element, uint64_t p_idx) {
-			r_element.instance->visibility_index = p_idx;
+			r_element.instance->visibility_index = static_cast<int32_t>(p_idx);
 			if (r_element.instance->scenario && r_element.instance->array_index != -1) {
-				r_element.instance->scenario->instance_data[r_element.instance->array_index].visibility_index = p_idx;
+				r_element.instance->scenario->instance_data[r_element.instance->array_index].visibility_index = static_cast<int32_t>(p_idx);
 			}
 		}
 	};

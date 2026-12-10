@@ -74,7 +74,7 @@ public:
 
 			// Force distance calculation to use double precision to avoid floating-point overflow for distant objects.
 			closest_point = closest_point - p_cam_position;
-			float min_depth = Math::sqrt((double)closest_point.x * (double)closest_point.x + (double)closest_point.y * (double)closest_point.y + (double)closest_point.z * (double)closest_point.z);
+			float min_depth = static_cast<float>(Math::sqrt((double)closest_point.x * (double)closest_point.x + (double)closest_point.y * (double)closest_point.y + (double)closest_point.z * (double)closest_point.z));
 
 			Vector2 rect_min = Vector2(FLT_MAX, FLT_MAX);
 			Vector2 rect_max = Vector2(FLT_MIN, FLT_MIN);
@@ -113,7 +113,7 @@ public:
 			Vector2 screen_diagonal = (rect_max - rect_min) * sizes[0];
 			float size = MAX(screen_diagonal.x, screen_diagonal.y);
 			float l = Math::ceil(Math::log2(size));
-			int lod = CLAMP(l, 0, mip_count - 1);
+			int lod = static_cast<int>(CLAMP(l, 0, mip_count - 1));
 
 			const int max_samples = 512;
 			int sample_count = 0;
@@ -123,11 +123,11 @@ public:
 				int w = sizes[lod].x;
 				int h = sizes[lod].y;
 
-				int minx = CLAMP(rect_min.x * w - 1, 0, w - 1);
-				int maxx = CLAMP(rect_max.x * w + 1, 0, w - 1);
+				int minx = static_cast<int>(CLAMP(rect_min.x * w - 1, 0, w - 1));
+				int maxx = static_cast<int>(CLAMP(rect_max.x * w + 1, 0, w - 1));
 
-				int miny = CLAMP(rect_min.y * h - 1, 0, h - 1);
-				int maxy = CLAMP(rect_max.y * h + 1, 0, h - 1);
+				int miny = static_cast<int>(CLAMP(rect_min.y * h - 1, 0, h - 1));
+				int maxy = static_cast<int>(CLAMP(rect_max.y * h + 1, 0, h - 1));
 
 				sample_count += (maxx - minx + 1) * (maxy - miny + 1);
 

@@ -308,7 +308,7 @@ Error RenderingDevice::_acceleration_structure_scratch_buffer_create(Acceleratio
 			Buffer to_dispose = Buffer();
 			to_dispose.driver_id = p_acceleration_structure->scratch_buffer;
 			DEV_ASSERT(scratch_buffer_size <= UINT32_MAX);
-			to_dispose.size = scratch_buffer_size;
+			to_dispose.size = static_cast<uint32_t>(scratch_buffer_size);
 			frames[frame].buffers_to_dispose_of.push_back(to_dispose);
 			p_acceleration_structure->scratch_buffer = RDD::BufferID();
 		}
@@ -352,13 +352,14 @@ void RenderingDevice::_tlas_remove_blas_dependencies(AccelerationStructure *p_tl
 RID RenderingDevice::blas_create(Span<AccelerationStructureGeometry> p_geometries, BitField<AccelerationStructureFlagBits> p_flags) {
 	ERR_FAIL_COND_V_MSG(!has_feature(SUPPORTS_RAYTRACING_PIPELINE) && !has_feature(SUPPORTS_RAY_QUERY), RID(), "The current rendering device has neither raytracing pipeline nor ray query support.");
 
+	ERR_FAIL_COND_V(p_geometries.size() > UINT32_MAX, RID());
 	thread_local LocalVector<RDD::AccelerationStructureGeometry> rdd_geometries;
-	rdd_geometries.resize(p_geometries.size());
+	rdd_geometries.resize(static_cast<uint32_t>(p_geometries.size()));
 
 	Vector<RDG::ResourceTracker *> draw_trackers;
 	HashSet<RID> untracked_buffers;
 
-	for (uint64_t i = 0; i < p_geometries.size(); i++) {
+	for (uint32_t i = 0; i < p_geometries.size(); i++) {
 		const AccelerationStructureGeometry &rd_geometry = p_geometries[i];
 		if (rd_geometry.index_buffer.is_valid()) {
 			ERR_FAIL_COND_V_MSG((rd_geometry.index_count % 3) != 0, RID(), "An indexed geometry must have an index count that is a multiple of 3.");
@@ -527,11 +528,11 @@ Error RenderingDevice::tlas_build(RID p_tlas, Span<AccelerationStructureInstance
 	Error err = _acceleration_structure_scratch_buffer_create(tlas);
 	ERR_FAIL_COND_V(err != OK, err);
 
-	uint32_t instance_size = driver->api_trait_get(RDD::API_TRAIT_ACCELERATION_STRUCTURE_INSTANCE_SIZE);
+	uint32_t instance_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_ACCELERATION_STRUCTURE_INSTANCE_SIZE));
 	uint32_t instance_buffer_size = instance_size * tlas->max_instance_count;
 
 	uint32_t instance_buffer_offset = 0;
-	uint32_t instance_buffer_used_size = instance_size * p_instances.size();
+	uint32_t instance_buffer_used_size = static_cast<uint32_t>(instance_size * p_instances.size());
 
 	uint32_t instance_buffer_index = UINT32_MAX;
 	for (uint32_t i = 0; i < tlas->instance_buffers.size(); i++) {
@@ -611,7 +612,7 @@ Error RenderingDevice::tlas_build(RID p_tlas, Span<AccelerationStructureInstance
 		driver->acceleration_structure_instance_write(instance_buffer.data_ptr + instance_buffer_offset + (instance_size * i), rdd_instance);
 	}
 
-	draw_graph.add_tlas_build(tlas->driver_id, tlas->scratch_buffer, instance_buffer.driver_id, instance_buffer_offset, p_instances.size(), tlas->draw_tracker, draw_trackers);
+	draw_graph.add_tlas_build(tlas->driver_id, tlas->scratch_buffer, instance_buffer.driver_id, instance_buffer_offset, static_cast<uint32_t>(p_instances.size()), tlas->draw_tracker, draw_trackers);
 
 	tlas->invalidated = false;
 
@@ -632,11 +633,11 @@ RDD::BufferID RenderingDevice::_hit_sbt_buffer_create(uint32_t p_buffer_size) {
 }
 
 Error RenderingDevice::_hit_sbt_buffer_update(HitShaderBindingTable *p_hit_sbt, RID p_hit_sbt_id, RDD::ShaderBindingTable &r_sbt) {
-	uint32_t shader_group_handle_size = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE);
-	uint32_t shader_group_handle_alignment = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT);
+	uint32_t shader_group_handle_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE));
+	uint32_t shader_group_handle_alignment = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT));
 	uint32_t shader_group_stride = STEPIFY(shader_group_handle_size, shader_group_handle_alignment);
 
-	uint32_t buffer_size = p_hit_sbt->hit_group_indices.size() * shader_group_stride;
+	uint32_t buffer_size = static_cast<uint32_t>(p_hit_sbt->hit_group_indices.size() * shader_group_stride);
 
 	if (p_hit_sbt->size != buffer_size) {
 		RDD::BufferID buffer = _hit_sbt_buffer_create(buffer_size);
@@ -696,7 +697,7 @@ RID RenderingDevice::hit_sbt_create(RID p_raytracing_pipeline, uint32_t p_initia
 	ERR_FAIL_NULL_V(raytracing_pipeline, RID());
 	ERR_FAIL_COND_V(p_initial_hit_group_capacity == 0, RID());
 
-	uint32_t shader_group_size = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE);
+	uint32_t shader_group_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE));
 
 	HitShaderBindingTable hit_sbt;
 	hit_sbt.size = p_initial_hit_group_capacity * shader_group_size;
@@ -875,7 +876,7 @@ Error RenderingDevice::hit_sbt_range_update(RID p_hit_sbt, HitShaderBindingTable
 
 	memcpy(hit_sbt->hit_group_indices.ptrw() + (offset + p_offset), p_hit_group_indices.ptr(), sizeof(uint32_t) * p_hit_group_indices.size());
 
-	_hit_sbt_add_dirty_range(hit_sbt, offset + p_offset, p_hit_group_indices.size());
+	_hit_sbt_add_dirty_range(hit_sbt, offset + p_offset, static_cast<uint32_t>(p_hit_group_indices.size()));
 
 	return OK;
 }
@@ -931,7 +932,7 @@ Error RenderingDevice::_buffer_initialize(Buffer *p_buffer, Span<uint8_t> p_data
 	} else {
 		// Otherwise, use a transfer worker.
 		uint32_t transfer_worker_offset;
-		TransferWorker *transfer_worker = _acquire_transfer_worker(p_data.size(), p_required_align, transfer_worker_offset);
+		TransferWorker *transfer_worker = _acquire_transfer_worker(static_cast<uint32_t>(p_data.size()), p_required_align, transfer_worker_offset);
 		p_buffer->transfer_worker_index = transfer_worker->index;
 
 		{
@@ -1188,7 +1189,7 @@ Error RenderingDevice::_buffer_update(Buffer *p_buffer, RID p_buffer_id, uint32_
 		uint32_t block_write_amount;
 		StagingRequiredAction required_action;
 
-		RETURN_IF_ERROR(_staging_buffer_allocate(upload_staging_buffers, MIN(to_submit, upload_staging_buffers.block_size), required_align, block_write_offset, block_write_amount, required_action));
+		RETURN_IF_ERROR(_staging_buffer_allocate(upload_staging_buffers, static_cast<uint32_t>(MIN(to_submit, upload_staging_buffers.block_size)), required_align, block_write_offset, block_write_amount, required_action));
 
 		if (!command_buffer_copies_vector.is_empty() && required_action == STAGING_REQUIRED_ACTION_FLUSH_AND_STALL_ALL) {
 			if (_buffer_make_mutable(p_buffer, p_buffer_id)) {
@@ -1581,9 +1582,10 @@ RID RenderingDevice::texture_buffer_create(uint32_t p_size_elements, DataFormat 
 	uint64_t size_bytes = uint64_t(element_size) * p_size_elements;
 
 	ERR_FAIL_COND_V(p_data.size() && (uint32_t)p_data.size() != size_bytes, RID());
+	ERR_FAIL_COND_V_MSG(size_bytes > UINT32_MAX, RID(), "Texture buffer size exceeds 4 GiB.");
 
 	Buffer texture_buffer;
-	texture_buffer.size = size_bytes;
+	texture_buffer.size = static_cast<uint32_t>(size_bytes);
 	BitField<RDD::BufferUsageBits> usage = (RDD::BUFFER_USAGE_TRANSFER_FROM_BIT | RDD::BUFFER_USAGE_TRANSFER_TO_BIT | RDD::BUFFER_USAGE_TEXEL_BIT);
 	texture_buffer.driver_id = driver->buffer_create(size_bytes, usage, RDD::MEMORY_ALLOCATION_TYPE_GPU, frames_drawn);
 	ERR_FAIL_COND_V(!texture_buffer.driver_id, RID());
@@ -1928,16 +1930,17 @@ RID RenderingDevice::texture_create_shared(const TextureView &p_view, RID p_with
 
 RID RenderingDevice::texture_create_from_extension(TextureType p_type, DataFormat p_format, TextureSamples p_samples, BitField<RenderingDevice::TextureUsageBits> p_usage, uint64_t p_image, uint64_t p_width, uint64_t p_height, uint64_t p_depth, uint64_t p_layers, uint64_t p_mipmaps) {
 	// This method creates a texture object using a VkImage created by an extension, module or other external source (OpenXR uses this).
+	ERR_FAIL_COND_V(p_width > UINT32_MAX || p_height > UINT32_MAX || p_depth > UINT32_MAX || p_layers > UINT32_MAX || p_mipmaps > UINT32_MAX, RID());
 
 	Texture texture;
 	texture.type = p_type;
 	texture.format = p_format;
 	texture.samples = p_samples;
-	texture.width = p_width;
-	texture.height = p_height;
-	texture.depth = p_depth;
-	texture.layers = p_layers;
-	texture.mipmaps = p_mipmaps;
+	texture.width = static_cast<uint32_t>(p_width);
+	texture.height = static_cast<uint32_t>(p_height);
+	texture.depth = static_cast<uint32_t>(p_depth);
+	texture.layers = static_cast<uint32_t>(p_layers);
+	texture.mipmaps = static_cast<uint32_t>(p_mipmaps);
 	texture.usage_flags = p_usage;
 	texture.base_mipmap = 0;
 	texture.base_layer = 0;
@@ -1955,7 +1958,7 @@ RID RenderingDevice::texture_create_from_extension(TextureType p_type, DataForma
 		texture.barrier_aspect_flags.set_flag(RDD::TEXTURE_ASPECT_COLOR_BIT);
 	}
 
-	texture.driver_id = driver->texture_create_from_extension(p_image, p_type, p_format, p_layers, (texture.usage_flags & (TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | TEXTURE_USAGE_DEPTH_RESOLVE_ATTACHMENT_BIT)), p_mipmaps);
+	texture.driver_id = driver->texture_create_from_extension(p_image, p_type, p_format, static_cast<uint32_t>(p_layers), (texture.usage_flags & (TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | TEXTURE_USAGE_DEPTH_RESOLVE_ATTACHMENT_BIT)), static_cast<uint32_t>(p_mipmaps));
 	ERR_FAIL_COND_V(!texture.driver_id, RID());
 
 	_texture_make_mutable(&texture, RID());
@@ -2175,7 +2178,7 @@ uint32_t RenderingDevice::_texture_alignment(Texture *p_texture) const {
 		alignment = get_image_format_pixel_size(p_texture->format);
 	}
 
-	return least_common_multiple(alignment, driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT));
+	return least_common_multiple(alignment, static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT)));
 }
 
 Error RenderingDevice::_texture_initialize(RID p_texture, uint32_t p_layer, const Vector<uint8_t> &p_data, RDD::TextureLayout p_dst_layout, bool p_immediate_flush) {
@@ -2261,7 +2264,7 @@ Error RenderingDevice::_texture_initialize(RID p_texture, uint32_t p_layer, cons
 				}
 
 				uint32_t pitch = get_compressed_image_format_pixels_shifted(texture->format, width * pixel_size * block_w);
-				uint32_t pitch_step = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP);
+				uint32_t pitch_step = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP));
 				pitch = STEPIFY(pitch, pitch_step);
 				uint32_t to_allocate = get_compressed_image_format_pixels_shifted(texture->format, pitch * height);
 
@@ -2396,7 +2399,7 @@ Error RenderingDevice::texture_update(RID p_texture, uint32_t p_layer, const Vec
 					uint32_t region_logic_h = MIN(region_size, logic_height - y);
 
 					uint32_t region_pitch = get_compressed_image_format_pixels_shifted(texture->format, region_w * pixel_size * block_w);
-					uint32_t pitch_step = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP);
+					uint32_t pitch_step = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP));
 					region_pitch = STEPIFY(region_pitch, pitch_step);
 					uint32_t to_allocate = region_pitch * region_h;
 					uint32_t alloc_offset = 0, alloc_size = 0;
@@ -2557,8 +2560,8 @@ void RenderingDevice::_texture_copy_shared(RID p_src_texture_rid, Texture *p_src
 		get_data_vector.clear();
 		update_vector.clear();
 
-		uint32_t buffer_size = 0;
-		uint32_t transfer_alignment = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
+		uint64_t buffer_size = 0;
+		uint64_t transfer_alignment = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
 
 		for (uint32_t i = 0; i < p_dst_texture->layers; i++) {
 			for (uint32_t j = 0; j < p_dst_texture->mipmaps; j++) {
@@ -2635,7 +2638,7 @@ void RenderingDevice::_texture_create_reinterpret_buffer(Texture *p_texture) {
 	uint64_t row_pitch_step = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP);
 	uint64_t transfer_alignment = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
 	uint32_t pixel_bytes = get_image_format_pixel_size(p_texture->format);
-	uint32_t row_pitch = STEPIFY(p_texture->width * pixel_bytes, row_pitch_step);
+	uint32_t row_pitch = static_cast<uint32_t>(STEPIFY(p_texture->width * pixel_bytes, row_pitch_step));
 	uint64_t buffer_size = STEPIFY(pixel_bytes * row_pitch * p_texture->height * p_texture->depth, transfer_alignment);
 	p_texture->shared_fallback->buffer = driver->buffer_create(buffer_size, RDD::BUFFER_USAGE_TRANSFER_FROM_BIT | RDD::BUFFER_USAGE_TRANSFER_TO_BIT, RDD::MEMORY_ALLOCATION_TYPE_GPU, frames_drawn);
 	buffer_memory.add(driver->buffer_get_allocation_size(p_texture->shared_fallback->buffer));
@@ -2764,8 +2767,8 @@ Vector<uint8_t> RenderingDevice::texture_get_data(RID p_texture, uint32_t p_laye
 		return driver->texture_get_data(tex->driver_id, p_layer);
 	} else {
 		RDD::TextureAspect aspect = tex->read_aspect_flags.has_flag(RDD::TEXTURE_ASPECT_DEPTH_BIT) ? RDD::TEXTURE_ASPECT_DEPTH : RDD::TEXTURE_ASPECT_COLOR;
-		uint32_t mip_alignment = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
-		uint32_t buffer_size = 0;
+		uint64_t mip_alignment = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
+		uint64_t buffer_size = 0;
 
 		thread_local LocalVector<RDD::TextureCopyableLayout> mip_layouts;
 		thread_local LocalVector<RDD::BufferTextureCopyRegion> copy_regions;
@@ -2781,7 +2784,7 @@ Vector<uint8_t> RenderingDevice::texture_get_data(RID p_texture, uint32_t p_laye
 			RDD::TextureCopyableLayout &mip_layout = mip_layouts[i];
 			driver->texture_get_copyable_layout(tex->driver_id, subres, &mip_layout);
 
-			uint32_t mip_offset = STEPIFY(buffer_size, mip_alignment);
+			uint64_t mip_offset = STEPIFY(buffer_size, mip_alignment);
 			buffer_size = mip_offset + mip_layout.size;
 
 			RDD::BufferTextureCopyRegion &copy_region = copy_regions[i];
@@ -2838,7 +2841,7 @@ Vector<uint8_t> RenderingDevice::texture_get_data(RID p_texture, uint32_t p_laye
 			uint32_t tight_row_pitch = tight_mip_size / row_count;
 
 			const uint8_t *rp = read_ptr + copy_regions[i].buffer_offset;
-			uint32_t row_pitch = mip_layouts[i].row_pitch;
+			uint64_t row_pitch = mip_layouts[i].row_pitch;
 
 			if (tight_row_pitch == row_pitch) {
 				// Same row pitch, we can copy directly.
@@ -2896,8 +2899,8 @@ Error RenderingDevice::texture_get_data_async(RID p_texture, uint32_t p_layer, c
 
 	uint32_t w, h, d;
 	uint32_t pixel_size = get_image_format_pixel_size(tex->format);
-	uint32_t required_align = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT);
-	uint32_t pitch_step = driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP);
+	uint32_t required_align = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_TEXTURE_TRANSFER_ALIGNMENT));
+	uint32_t pitch_step = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_TEXTURE_DATA_ROW_PITCH_STEP));
 	uint32_t region_size = texture_download_region_size_px;
 	uint32_t logic_w = tex->width;
 	uint32_t logic_h = tex->height;
@@ -3241,7 +3244,7 @@ RDD::RenderPassID RenderingDevice::_render_pass_create(RenderingDeviceDriver *p_
 	// to the new architecture.
 
 	LocalVector<int32_t> attachment_last_pass;
-	attachment_last_pass.resize(p_attachments.size());
+	attachment_last_pass.resize(static_cast<uint32_t>(p_attachments.size()));
 
 	if (p_view_count > 1) {
 		const RDD::MultiviewCapabilities &capabilities = p_driver->get_multiview_capabilities();
@@ -3320,7 +3323,7 @@ RDD::RenderPassID RenderingDevice::_render_pass_create(RenderingDeviceDriver *p_
 	}
 
 	LocalVector<RDD::Subpass> subpasses;
-	subpasses.resize(p_passes.size());
+	subpasses.resize(static_cast<uint32_t>(p_passes.size()));
 	LocalVector<RDD::SubpassDependency> subpass_dependencies;
 
 	for (int i = 0; i < p_passes.size(); i++) {
@@ -4057,7 +4060,7 @@ RID RenderingDevice::vertex_array_create(uint32_t p_vertex_count, VertexFormatID
 	vertex_array.buffers.resize(p_src_buffers.size());
 
 	HashSet<RID> unique_buffers;
-	unique_buffers.reserve(p_src_buffers.size());
+	unique_buffers.reserve(static_cast<uint32_t>(p_src_buffers.size()));
 
 	for (const VertexAttribute &atf : vd.vertex_formats) {
 		ERR_FAIL_COND_V_MSG(atf.binding >= p_src_buffers.size(), RID(), vformat("Vertex attribute location (%d) is missing a buffer for binding (%d).", atf.location, atf.binding));
@@ -4083,7 +4086,7 @@ RID RenderingDevice::vertex_array_create(uint32_t p_vertex_count, VertexFormatID
 				ERR_FAIL_COND_V_MSG(available < element_size, RID(),
 						vformat("Vertex attribute (%d) uses instancing, but it's just too small.", atf.location));
 
-				uint32_t instances_allowed = available / atf.stride;
+				uint32_t instances_allowed = static_cast<uint32_t>(available / atf.stride);
 
 				// The remaining space might be able to fit another instance.
 				if ((available % atf.stride) >= element_size) {
@@ -4502,7 +4505,7 @@ RID RenderingDevice::uniform_set_create(const VectorView<RD::Uniform> &p_uniform
 	uint32_t uniform_count = p_uniforms.size();
 	const Uniform *uniforms = p_uniforms.ptr();
 
-	uint32_t set_uniform_count = set.size();
+	uint32_t set_uniform_count = static_cast<uint32_t>(set.size());
 	const ShaderUniform *set_uniforms = set.ptr();
 
 	LocalVector<RDD::BoundUniform> driver_uniforms;
@@ -5232,9 +5235,9 @@ bool RenderingDevice::compute_pipeline_is_valid(RID p_pipeline) {
 Error RenderingDevice::_raytracing_pipeline_create_sbt_buffer(RDD::RaytracingPipelineID p_raytracing_pipeline, uint32_t p_raygen_shader_count, uint32_t p_miss_shader_count, Buffer &r_sbt_buffer) {
 	// Ray generation and miss shader group handles are placed next to each other in the same buffer.
 
-	uint32_t shader_group_handle_size = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE);
-	uint32_t shader_group_handle_alignment = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT);
-	uint32_t shader_group_base_alignment = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_BASE_ALIGNMENT);
+	uint32_t shader_group_handle_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE));
+	uint32_t shader_group_handle_alignment = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT));
+	uint32_t shader_group_base_alignment = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_BASE_ALIGNMENT));
 
 	uint32_t shader_group_stride = STEPIFY(shader_group_handle_size, shader_group_handle_alignment);
 	uint32_t raygen_shader_group_stride = STEPIFY(shader_group_stride, shader_group_base_alignment);
@@ -5431,8 +5434,8 @@ RID RenderingDevice::raytracing_pipeline_create(Span<PipelineShader> p_raygen_sh
 	RaytracingPipeline pipeline;
 	pipeline.driver_id = driver->raytracing_pipeline_create(
 			shaders,
-			VectorView(raygen_and_miss_shader_indices.ptr(), p_raygen_shaders.size()),
-			VectorView(raygen_and_miss_shader_indices.ptr() + p_raygen_shaders.size(), p_miss_shaders.size()),
+			VectorView(raygen_and_miss_shader_indices.ptr(), static_cast<uint32_t>(p_raygen_shaders.size())),
+			VectorView(raygen_and_miss_shader_indices.ptr() + p_raygen_shaders.size(), static_cast<uint32_t>(p_miss_shaders.size())),
 			hit_groups,
 			p_max_trace_recursion_depth,
 			layout_defining_shader->driver_id);
@@ -5449,15 +5452,15 @@ RID RenderingDevice::raytracing_pipeline_create(Span<PipelineShader> p_raygen_sh
 	pipeline.set_formats = layout_defining_shader->set_formats;
 	pipeline.push_constant_size = layout_defining_shader->push_constant_size;
 
-	Error err = _raytracing_pipeline_create_sbt_buffer(pipeline.driver_id, p_raygen_shaders.size(), p_miss_shaders.size(), pipeline.sbt_buffer);
+	Error err = _raytracing_pipeline_create_sbt_buffer(pipeline.driver_id, static_cast<uint32_t>(p_raygen_shaders.size()), static_cast<uint32_t>(p_miss_shaders.size()), pipeline.sbt_buffer);
 	if (unlikely(err != OK)) {
 		driver->raytracing_pipeline_free(pipeline.driver_id);
 		ERR_FAIL_V(RID());
 	}
 
-	pipeline.raygen_shader_count = p_raygen_shaders.size();
-	pipeline.miss_shader_count = p_miss_shaders.size();
-	pipeline.hit_group_count = p_hit_groups.size();
+	pipeline.raygen_shader_count = static_cast<uint32_t>(p_raygen_shaders.size());
+	pipeline.miss_shader_count = static_cast<uint32_t>(p_miss_shaders.size());
+	pipeline.hit_group_count = static_cast<uint32_t>(p_hit_groups.size());
 
 	// Create ID to associate with this pipeline.
 	RID id = raytracing_pipeline_owner.make_rid(pipeline);
@@ -5728,8 +5731,8 @@ RenderingDevice::DrawListID RenderingDevice::draw_list_begin(RID p_framebuffer, 
 	thread_local LocalVector<RDG::ResourceTracker *> resource_trackers;
 	thread_local LocalVector<RDG::ResourceUsage> resource_usages;
 	BitField<RDD::PipelineStageBits> stages = {};
-	operations.resize(framebuffer->texture_ids.size());
-	clear_values.resize(framebuffer->texture_ids.size());
+	operations.resize(static_cast<uint32_t>(framebuffer->texture_ids.size()));
+	clear_values.resize(static_cast<uint32_t>(framebuffer->texture_ids.size()));
 	resource_trackers.clear();
 	resource_usages.clear();
 	stages.clear();
@@ -5809,7 +5812,7 @@ RenderingDevice::DrawListID RenderingDevice::draw_list_begin(RID p_framebuffer, 
 	draw_list_framebuffer_format = framebuffer->format_id;
 #endif
 	draw_list_current_subpass = 0;
-	draw_list_subpass_count = framebuffer_key->passes.size();
+	draw_list_subpass_count = static_cast<uint32_t>(framebuffer_key->passes.size());
 
 	Rect2i viewport_rect(viewport_offset, viewport_size);
 	draw_graph.add_draw_list_set_viewport(viewport_rect);
@@ -5854,7 +5857,7 @@ void RenderingDevice::draw_list_bind_render_pipeline(DrawListID, RID p_render_pi
 	if (draw_list.state.pipeline_shader != pipeline->shader) {
 		// Shader changed, so descriptor sets may become incompatible.
 
-		uint32_t pcount = pipeline->set_formats.size(); // Formats count in this pipeline.
+		uint32_t pcount = static_cast<uint32_t>(pipeline->set_formats.size()); // Formats count in this pipeline.
 		draw_list.state.set_count = MAX(draw_list.state.set_count, pcount);
 		const uint32_t *pformats = pipeline->set_formats.ptr(); // Pipeline set formats.
 
@@ -6001,7 +6004,7 @@ void RenderingDevice::draw_list_bind_vertex_buffers_format(DrawListID, VertexFor
 	Span<uint64_t> offsets_span = p_offsets;
 	FixedVector<uint64_t, 32> offsets;
 	if (offsets_span.is_empty()) {
-		offsets.resize_initialized(p_vertex_buffers.size());
+		offsets.resize_initialized(static_cast<uint32_t>(p_vertex_buffers.size()));
 		offsets_span = offsets;
 	} else {
 		ERR_FAIL_COND_MSG(offsets_span.size() != p_vertex_buffers.size(),
@@ -6009,7 +6012,7 @@ void RenderingDevice::draw_list_bind_vertex_buffers_format(DrawListID, VertexFor
 	}
 
 	FixedVector<RDD::BufferID, 32> driver_buffers;
-	driver_buffers.resize_initialized(p_vertex_buffers.size());
+	driver_buffers.resize_initialized(static_cast<uint32_t>(p_vertex_buffers.size()));
 
 	FixedVector<RDG::ResourceTracker *, 32> draw_trackers;
 
@@ -6107,7 +6110,7 @@ void RenderingDevice::draw_list_bind_index_array(DrawListID, RID p_index_array) 
 	draw_list.validation.index_array_count = index_array->indices;
 
 	const uint64_t offset_bytes = index_array->offset * (index_array->format == INDEX_BUFFER_FORMAT_UINT16 ? sizeof(uint16_t) : sizeof(uint32_t));
-	draw_graph.add_draw_list_bind_index_buffer(index_array->driver_id, index_array->format, offset_bytes);
+	draw_graph.add_draw_list_bind_index_buffer(index_array->driver_id, index_array->format, static_cast<uint32_t>(offset_bytes));
 
 	if (index_array->draw_tracker != nullptr) {
 		draw_graph.add_draw_list_usage(index_array->draw_tracker, RDG::RESOURCE_USAGE_INDEX_BUFFER_READ);
@@ -6562,7 +6565,7 @@ void RenderingDevice::raytracing_list_bind_raytracing_pipeline(RaytracingListID 
 	if (raytracing_list.state.layout_defining_shader != pipeline->layout_defining_shader) {
 		// Shader changed, so descriptor sets may become incompatible.
 
-		uint32_t pcount = pipeline->set_formats.size(); // Formats count in this pipeline.
+		uint32_t pcount = static_cast<uint32_t>(pipeline->set_formats.size()); // Formats count in this pipeline.
 		raytracing_list.state.set_count = MAX(raytracing_list.state.set_count, pcount);
 		const uint32_t *pformats = pipeline->set_formats.ptr(); // Pipeline set formats.
 
@@ -6746,9 +6749,9 @@ void RenderingDevice::raytracing_list_trace_rays(RaytracingListID p_list, uint32
 		}
 	}
 
-	uint32_t shader_group_handle_size = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE);
-	uint32_t shader_group_handle_alignment = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT);
-	uint32_t shader_group_base_alignment = driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_BASE_ALIGNMENT);
+	uint32_t shader_group_handle_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_SIZE));
+	uint32_t shader_group_handle_alignment = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_HANDLE_ALIGNMENT));
+	uint32_t shader_group_base_alignment = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_SHADER_GROUP_BASE_ALIGNMENT));
 
 	uint32_t shader_group_stride = STEPIFY(shader_group_handle_size, shader_group_handle_alignment);
 	uint32_t raygen_shader_group_stride = STEPIFY(shader_group_stride, shader_group_base_alignment);
@@ -6830,7 +6833,7 @@ void RenderingDevice::compute_list_bind_compute_pipeline(ComputeListID p_list, R
 	if (compute_list.state.pipeline_shader != pipeline->shader) {
 		// Shader changed, so descriptor sets may become incompatible.
 
-		uint32_t pcount = pipeline->set_formats.size(); // Formats count in this pipeline.
+		uint32_t pcount = static_cast<uint32_t>(pipeline->set_formats.size()); // Formats count in this pipeline.
 		compute_list.state.set_count = MAX(compute_list.state.set_count, pcount);
 		const uint32_t *pformats = pipeline->set_formats.ptr(); // Pipeline set formats.
 
@@ -8217,7 +8220,7 @@ void RenderingDevice::_free_pending_resources(int p_frame) {
 		}
 
 		if (!acceleration_structure.instance_buffers.is_empty()) {
-			uint32_t instance_buffer_size = driver->api_trait_get(RDD::API_TRAIT_ACCELERATION_STRUCTURE_INSTANCE_SIZE) * acceleration_structure.max_instance_count;
+			uint32_t instance_buffer_size = static_cast<uint32_t>(driver->api_trait_get(RDD::API_TRAIT_ACCELERATION_STRUCTURE_INSTANCE_SIZE) * acceleration_structure.max_instance_count);
 			for (AccelerationStructure::InstanceBuffer &instance_buffer : acceleration_structure.instance_buffers) {
 				driver->buffer_unmap(instance_buffer.driver_id);
 				driver->buffer_free(instance_buffer.driver_id);
@@ -8333,7 +8336,7 @@ void RenderingDevice::_begin_frame(bool p_presented) {
 
 	// Begin recording on the frame's command buffers.
 	GodotProfileZoneGrouped(_profile_zone, "driver->begin_segment");
-	driver->begin_segment(frame, frames_drawn++);
+	driver->begin_segment(frame, static_cast<uint32_t>(frames_drawn++));
 	GodotProfileZoneGrouped(_profile_zone, "driver->command_buffer_begin");
 	driver->command_buffer_begin(frames[frame].command_buffer);
 
@@ -8509,7 +8512,7 @@ void RenderingDevice::_stall_for_frame(uint32_t p_frame) {
 					uint8_t *buffer_data = driver->buffer_map(frames[p_frame].download_buffer_staging_buffers[local_index]);
 					memcpy(&packed_byte_array.write[array_offset], &buffer_data[region.dst_offset], region.size);
 					driver->buffer_unmap(frames[p_frame].download_buffer_staging_buffers[local_index]);
-					array_offset += region.size;
+					array_offset += static_cast<uint32_t>(region.size);
 				}
 
 				request.data->offset = array_offset;
@@ -8799,7 +8802,7 @@ Error RenderingDevice::initialize(RenderingContextDriver *p_context, DisplayServ
 	frames_drawn = frames.size();
 
 	// Initialize recording on the first frame.
-	driver->begin_segment(frame, frames_drawn++);
+	driver->begin_segment(frame, static_cast<uint32_t>(frames_drawn++));
 	driver->command_buffer_begin(frames[0].command_buffer);
 
 	// Create draw graph and start it initialized as well.
@@ -10523,7 +10526,7 @@ RID RenderingDevice::_render_pipeline_create(RID p_shader, FramebufferFormatID p
 		multisample_state = p_multisample_state->base;
 		for (int i = 0; i < p_multisample_state->sample_masks.size(); i++) {
 			int64_t mask = p_multisample_state->sample_masks[i];
-			multisample_state.sample_mask.push_back(mask);
+			multisample_state.sample_mask.push_back(static_cast<uint32_t>(mask));
 		}
 	}
 

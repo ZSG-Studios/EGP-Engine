@@ -126,14 +126,14 @@ RID RenderingServer::get_test_texture() {
 				int r = 255 - (x + y) / 2;
 
 				if ((x % (TEST_TEXTURE_SIZE / 8)) < 2 || (y % (TEST_TEXTURE_SIZE / 8)) < 2) {
-					c.r = y;
-					c.g = r;
-					c.b = x;
+					c.r = static_cast<float>(y);
+					c.g = static_cast<float>(r);
+					c.b = static_cast<float>(x);
 
 				} else {
-					c.r = r;
-					c.g = x;
-					c.b = y;
+					c.r = static_cast<float>(r);
+					c.g = static_cast<float>(x);
+					c.b = static_cast<float>(y);
 				}
 
 				w[(y * TEST_TEXTURE_SIZE + x) * 3 + 0] = uint8_t(CLAMP(c.r, 0, 255));
@@ -185,7 +185,7 @@ RID RenderingServer::_make_test_cube() {
 		for (int j = 0; j < 4; j++) {
 			float v[3];
 			v[0] = 1.0;
-			v[1] = 1 - 2 * ((j >> 1) & 1);
+			v[1] = static_cast<float>(1 - 2 * ((j >> 1) & 1));
 			v[2] = v[1] * (1 - 2 * (j & 1));
 
 			for (int k = 0; k < 3; k++) {
@@ -196,7 +196,7 @@ RID RenderingServer::_make_test_cube() {
 				}
 			}
 			normal_points[j] = Vector3();
-			normal_points[j][i % 3] = (i >= 3 ? -1 : 1);
+			normal_points[j][i % 3] = static_cast<real_t>(i >= 3 ? -1 : 1);
 		}
 
 		// Tri 1
@@ -267,10 +267,10 @@ RID RenderingServer::make_sphere_mesh(int p_lats, int p_lons, real_t p_radius) {
 			double y1 = Math::sin(lng1);
 
 			Vector3 v[4] = {
-				Vector3(x1 * zr0, z0, y1 * zr0),
-				Vector3(x1 * zr1, z1, y1 * zr1),
-				Vector3(x0 * zr1, z1, y0 * zr1),
-				Vector3(x0 * zr0, z0, y0 * zr0)
+				Vector3(static_cast<real_t>(x1 * zr0), static_cast<real_t>(z0), static_cast<real_t>(y1 * zr0)),
+				Vector3(static_cast<real_t>(x1 * zr1), static_cast<real_t>(z1), static_cast<real_t>(y1 * zr1)),
+				Vector3(static_cast<real_t>(x0 * zr1), static_cast<real_t>(z1), static_cast<real_t>(y0 * zr1)),
+				Vector3(static_cast<real_t>(x0 * zr0), static_cast<real_t>(z0), static_cast<real_t>(y0 * zr0))
 			};
 
 #define ADD_POINT(m_idx) \
@@ -332,17 +332,17 @@ void _get_axis_angle(const Vector3 &p_normal, const Vector4 &p_tangent, float &r
 	r_angle = float(angle);
 
 	if (d < 0.0) {
-		r_angle = CLAMP((1.0 - r_angle / Math::PI) * 0.5, 0.0, 0.49999);
+		r_angle = static_cast<float>(CLAMP((1.0 - r_angle / Math::PI) * 0.5, 0.0, 0.49999));
 	} else {
-		r_angle = CLAMP((r_angle / Math::PI) * 0.5 + 0.5, 0.500008, 1.0);
+		r_angle = static_cast<float>(CLAMP((r_angle / Math::PI) * 0.5 + 0.5, 0.500008, 1.0));
 	}
 }
 
 // The inputs to this function should match the outputs of _get_axis_angle. I.e. p_axis is a normalized vector
 // and p_angle includes the binormal direction.
 void _get_tbn_from_axis_angle(const Vector3 &p_axis, float p_angle, Vector3 &r_normal, Vector4 &r_tangent) {
-	float binormal_sign = p_angle > 0.5 ? 1.0 : -1.0;
-	float angle = Math::abs(p_angle * 2.0 - 1.0) * Math::PI;
+	float binormal_sign = p_angle > 0.5 ? 1.0f : -1.0f;
+	float angle = static_cast<float>(Math::abs(p_angle * 2.0 - 1.0) * Math::PI);
 
 	Basis tbn = Basis(p_axis, angle);
 	Vector3 tan = tbn.rows[0];
@@ -535,7 +535,7 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 							for (int i = 0; i < p_vertex_array_len; i++) {
 								float angle;
 								Vector3 axis;
-								Vector4 tangent = Vector4(tangent_src[i * 4 + 0], tangent_src[i * 4 + 1], tangent_src[i * 4 + 2], tangent_src[i * 4 + 3]);
+								Vector4 tangent = Vector4(static_cast<real_t>(tangent_src[i * 4 + 0]), static_cast<real_t>(tangent_src[i * 4 + 1]), static_cast<real_t>(tangent_src[i * 4 + 2]), static_cast<real_t>(tangent_src[i * 4 + 3]));
 								_get_axis_angle(normal_src[i], tangent, angle, axis);
 
 								// Store axis.
@@ -662,8 +662,8 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 						const double *src_ptr = array.ptr();
 
 						for (int i = 0; i < p_vertex_array_len; i++) {
-							const Vector3 src(src_ptr[i * 4 + 0], src_ptr[i * 4 + 1], src_ptr[i * 4 + 2]);
-							Vector2 res = src.octahedron_tangent_encode(src_ptr[i * 4 + 3]);
+							const Vector3 src(static_cast<real_t>(src_ptr[i * 4 + 0]), static_cast<real_t>(src_ptr[i * 4 + 1]), static_cast<real_t>(src_ptr[i * 4 + 2]));
+							Vector2 res = src.octahedron_tangent_encode(static_cast<float>(src_ptr[i * 4 + 3]));
 							uint16_t vector[2] = {
 								(uint16_t)CLAMP(res.x * 65535, 0, 65535),
 								(uint16_t)CLAMP(res.y * 65535, 0, 65535),
@@ -848,7 +848,7 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 						uint16_t data[8];
 						for (int i = 0; i < p_vertex_array_len; i++) {
 							for (uint32_t j = 0; j < bone_count; j++) {
-								data[j] = CLAMP(src[i * bone_count + j] * 65535, 0, 65535);
+								data[j] = static_cast<uint16_t>(CLAMP(src[i * bone_count + j] * 65535, 0, 65535));
 							}
 
 							memcpy(&sw[p_offsets[ai] + i * p_skin_stride], data, 2 * bone_count);
@@ -862,7 +862,7 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 						uint16_t data[8];
 						for (int i = 0; i < p_vertex_array_len; i++) {
 							for (uint32_t j = 0; j < bone_count; j++) {
-								data[j] = CLAMP(src[i * bone_count + j] * 65535, 0, 65535);
+								data[j] = static_cast<uint16_t>(CLAMP(src[i * bone_count + j] * 65535, 0, 65535));
 							}
 
 							memcpy(&sw[p_offsets[ai] + i * p_skin_stride], data, 2 * bone_count);
@@ -885,7 +885,9 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 
 				for (int i = 0; i < p_vertex_array_len; i++) {
 					for (uint32_t j = 0; j < bone_count; j++) {
-						data[j] = src[i * bone_count + j];
+						const int bone = src[i * bone_count + j];
+						ERR_FAIL_COND_V_MSG(bone < 0 || bone > UINT16_MAX, ERR_INVALID_PARAMETER, "Bone index out of the 16-bit range.");
+						data[j] = static_cast<uint16_t>(bone);
 						max_bone = MAX(data[j], max_bone);
 					}
 
@@ -909,7 +911,8 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 
 				for (int i = 0; i < p_index_array_len; i++) {
 					if (p_vertex_array_len <= (1 << 16) && p_vertex_array_len > 0) {
-						uint16_t v = src[i];
+						ERR_FAIL_COND_V_MSG(src[i] < 0 || src[i] > UINT16_MAX, ERR_INVALID_PARAMETER, "Index out of the 16-bit range.");
+						uint16_t v = static_cast<uint16_t>(src[i]);
 
 						memcpy(&iw[i * 2], &v, 2);
 					} else {
@@ -948,7 +951,7 @@ Error RenderingServer::_surface_set_data(Array p_arrays, uint64_t p_format, uint
 		bool any_valid = false;
 
 		if (vertices.size() && bones.size() == vertices.size() * weight_count && weights.size() == bones.size()) {
-			int vs = vertices.size();
+			int vs = static_cast<int>(vertices.size());
 			const Vector3 *rv = vertices.ptr();
 			const int *rb = bones.ptr();
 			const float *rw = weights.ptr();
@@ -1197,13 +1200,13 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 			switch (p_arrays[i].get_type()) {
 				case Variant::PACKED_VECTOR2_ARRAY: {
 					Vector<Vector2> v2 = p_arrays[i];
-					array_len = v2.size();
+					array_len = static_cast<int>(v2.size());
 					format |= RSE::ARRAY_FLAG_USE_2D_VERTICES;
 				} break;
 				case Variant::PACKED_VECTOR3_ARRAY: {
 					ERR_FAIL_COND_V(p_compress_format & RSE::ARRAY_FLAG_USE_2D_VERTICES, ERR_INVALID_PARAMETER);
 					Vector<Vector3> v3 = p_arrays[i];
-					array_len = v3.size();
+					array_len = static_cast<int>(v3.size());
 				} break;
 				default: {
 					ERR_FAIL_V_MSG(ERR_INVALID_DATA, "Vertex array must be a PackedVector2Array or PackedVector3Array.");
@@ -1220,8 +1223,8 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 				case Variant::PACKED_INT32_ARRAY: {
 					Vector<Vector3> vertices = p_arrays[RSE::ARRAY_VERTEX];
 					Vector<int32_t> bones = p_arrays[i];
-					int32_t bone_8_group_count = bones.size() / (RSE::ARRAY_WEIGHTS_SIZE * 2);
-					int32_t vertex_count = vertices.size();
+					int32_t bone_8_group_count = static_cast<int32_t>(bones.size() / (RSE::ARRAY_WEIGHTS_SIZE * 2));
+					int32_t vertex_count = static_cast<int32_t>(vertices.size());
 					if (vertex_count == bone_8_group_count) {
 						format |= RSE::ARRAY_FLAG_USE_8_BONE_WEIGHTS;
 					}
@@ -1231,7 +1234,7 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 				} break;
 			}
 		} else if (i == RSE::ARRAY_INDEX) {
-			index_array_len = PackedInt32Array(p_arrays[i]).size();
+			index_array_len = static_cast<int>(PackedInt32Array(p_arrays[i]).size());
 		}
 	}
 
@@ -1343,7 +1346,7 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 			ERR_CONTINUE(distance <= 0.0);
 			Vector<int> indices = p_lods[E];
 			ERR_CONTINUE(indices.is_empty());
-			uint32_t index_count = indices.size();
+			uint32_t index_count = static_cast<uint32_t>(indices.size());
 			ERR_CONTINUE(index_count >= (uint32_t)index_array_len); // Should be smaller..
 
 			const int *r = indices.ptr();
@@ -1355,7 +1358,8 @@ Error RenderingServer::mesh_create_surface_data_from_arrays(RenderingServerTypes
 				uint8_t *w = data.ptrw();
 				uint16_t *index_ptr = (uint16_t *)w;
 				for (uint32_t i = 0; i < index_count; i++) {
-					index_ptr[i] = r[i];
+					ERR_FAIL_COND_V_MSG(r[i] < 0 || r[i] > UINT16_MAX, ERR_INVALID_PARAMETER, "LOD index out of the 16-bit range.");
+					index_ptr[i] = static_cast<uint16_t>(r[i]);
 				}
 			} else {
 				// 32 bits indices
@@ -1450,7 +1454,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 							if (!(p_format & RSE::ARRAY_FORMAT_NORMAL)) {
 								for (int j = 0; j < p_vertex_len; j++) {
 									const uint16_t *v = reinterpret_cast<const uint16_t *>(&r[j * vertex_elem_size + offsets[i]]);
-									Vector3 vec = Vector3(float(v[0]) / 65535.0, float(v[1]) / 65535.0, float(v[2]) / 65535.0);
+									Vector3 vec = Vector3(static_cast<real_t>(float(v[0]) / 65535.0), static_cast<real_t>(float(v[1]) / 65535.0), static_cast<real_t>(float(v[2]) / 65535.0));
 									w[j] = (vec * p_aabb.size) + p_aabb.position;
 								}
 								ret[i] = arr_3d;
@@ -1467,11 +1471,11 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 
 							for (int j = 0; j < p_vertex_len; j++) {
 								const uint32_t n = *(const uint32_t *)&r[j * normal_elem_size + offsets[RSE::ARRAY_NORMAL]];
-								Vector3 axis = Vector3::octahedron_decode(Vector2((n & 0xFFFF) / 65535.0, ((n >> 16) & 0xFFFF) / 65535.0));
+								Vector3 axis = Vector3::octahedron_decode(Vector2(static_cast<real_t>((n & 0xFFFF) / 65535.0), static_cast<real_t>(((n >> 16) & 0xFFFF) / 65535.0)));
 
 								const uint16_t *v = reinterpret_cast<const uint16_t *>(&r[j * vertex_elem_size + offsets[i]]);
-								Vector3 vec = Vector3(float(v[0]) / 65535.0, float(v[1]) / 65535.0, float(v[2]) / 65535.0);
-								float angle = float(v[3]) / 65535.0;
+								Vector3 vec = Vector3(static_cast<real_t>(float(v[0]) / 65535.0), static_cast<real_t>(float(v[1]) / 65535.0), static_cast<real_t>(float(v[2]) / 65535.0));
+								float angle = static_cast<float>(float(v[3]) / 65535.0);
 								w[j] = (vec * p_aabb.size) + p_aabb.position;
 
 								Vector3 normal;
@@ -1509,7 +1513,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 					for (int j = 0; j < p_vertex_len; j++) {
 						const uint32_t v = *(const uint32_t *)&r[j * normal_elem_size + offsets[i]];
 
-						w[j] = Vector3::octahedron_decode(Vector2((v & 0xFFFF) / 65535.0, ((v >> 16) & 0xFFFF) / 65535.0));
+						w[j] = Vector3::octahedron_decode(Vector2(static_cast<real_t>((v & 0xFFFF) / 65535.0), static_cast<real_t>(((v >> 16) & 0xFFFF) / 65535.0)));
 					}
 
 					ret[i] = arr;
@@ -1526,7 +1530,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 					for (int j = 0; j < p_vertex_len; j++) {
 						const uint32_t v = *(const uint32_t *)&r[j * normal_elem_size + offsets[i]];
 						float tangent_sign;
-						Vector3 res = Vector3::octahedron_tangent_decode(Vector2((v & 0xFFFF) / 65535.0, ((v >> 16) & 0xFFFF) / 65535.0), &tangent_sign);
+						Vector3 res = Vector3::octahedron_tangent_decode(Vector2(static_cast<real_t>((v & 0xFFFF) / 65535.0), static_cast<real_t>(((v >> 16) & 0xFFFF) / 65535.0)), &tangent_sign);
 						w[j * 4 + 0] = res.x;
 						w[j * 4 + 1] = res.y;
 						w[j * 4 + 2] = res.z;
@@ -1545,7 +1549,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 				for (int32_t j = 0; j < p_vertex_len; j++) {
 					const uint8_t *v = reinterpret_cast<const uint8_t *>(&ar[j * attrib_elem_size + offsets[i]]);
 
-					w[j] = Color(v[0] / 255.0, v[1] / 255.0, v[2] / 255.0, v[3] / 255.0);
+					w[j] = Color(static_cast<float>(v[0] / 255.0), static_cast<float>(v[1] / 255.0), static_cast<float>(v[2] / 255.0), static_cast<float>(v[3] / 255.0));
 				}
 
 				ret[i] = arr;
@@ -1558,7 +1562,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 				if (p_format & RSE::ARRAY_FLAG_COMPRESS_ATTRIBUTES) {
 					for (int j = 0; j < p_vertex_len; j++) {
 						const uint16_t *v = reinterpret_cast<const uint16_t *>(&ar[j * attrib_elem_size + offsets[i]]);
-						Vector2 vec = Vector2(float(v[0]) / 65535.0, float(v[1]) / 65535.0);
+						Vector2 vec = Vector2(static_cast<real_t>(float(v[0]) / 65535.0), static_cast<real_t>(float(v[1]) / 65535.0));
 						if (!p_uv_scale.is_zero_approx()) {
 							vec = (vec - Vector2(0.5, 0.5)) * Vector2(p_uv_scale.x, p_uv_scale.y);
 						}
@@ -1583,7 +1587,7 @@ Array RenderingServer::_get_array_from_surface(uint64_t p_format, Vector<uint8_t
 				if (p_format & RSE::ARRAY_FLAG_COMPRESS_ATTRIBUTES) {
 					for (int j = 0; j < p_vertex_len; j++) {
 						const uint16_t *v = reinterpret_cast<const uint16_t *>(&ar[j * attrib_elem_size + offsets[i]]);
-						Vector2 vec = Vector2(float(v[0]) / 65535.0, float(v[1]) / 65535.0);
+						Vector2 vec = Vector2(static_cast<real_t>(float(v[0]) / 65535.0), static_cast<real_t>(float(v[1]) / 65535.0));
 						if (!p_uv_scale.is_zero_approx()) {
 							vec = (vec - Vector2(0.5, 0.5)) * Vector2(p_uv_scale.z, p_uv_scale.w);
 						}
@@ -1731,7 +1735,7 @@ Dictionary RenderingServer::mesh_surface_get_lods(RID p_mesh, int p_surface) con
 	for (int i = 0; i < sd.lods.size(); i++) {
 		Vector<int> lods;
 		if (sd.vertex_count <= 65536) {
-			uint32_t lc = sd.lods[i].index_data.size() / 2;
+			uint32_t lc = static_cast<uint32_t>(sd.lods[i].index_data.size() / 2);
 			lods.resize(lc);
 			const uint8_t *r = sd.lods[i].index_data.ptr();
 			const uint16_t *rptr = (const uint16_t *)r;
@@ -1740,7 +1744,7 @@ Dictionary RenderingServer::mesh_surface_get_lods(RID p_mesh, int p_surface) con
 				w[j] = rptr[j];
 			}
 		} else {
-			uint32_t lc = sd.lods[i].index_data.size() / 4;
+			uint32_t lc = static_cast<uint32_t>(sd.lods[i].index_data.size() / 4);
 			lods.resize(lc);
 			const uint8_t *r = sd.lods[i].index_data.ptr();
 			const uint32_t *rptr = (const uint32_t *)r;
@@ -1775,7 +1779,7 @@ TypedArray<Array> RenderingServer::mesh_surface_get_blend_shape_arrays(RID p_mes
 		int divisor = (vertex_elem_size + normal_elem_size) * sd.vertex_count;
 		ERR_FAIL_COND_V((blend_shape_data.size() % divisor) != 0, Array());
 
-		uint32_t blend_shape_count = blend_shape_data.size() / divisor;
+		uint32_t blend_shape_count = static_cast<uint32_t>(blend_shape_data.size() / divisor);
 
 		ERR_FAIL_COND_V(blend_shape_count != (uint32_t)mesh_get_blend_shape_count(p_mesh), Array());
 
@@ -1920,7 +1924,7 @@ void RenderingServer::_texture_3d_update(RID p_texture, const TypedArray<Image> 
 TypedArray<Image> RenderingServer::_texture_3d_get(RID p_texture) const {
 	Vector<Ref<Image>> images = texture_3d_get(p_texture);
 	TypedArray<Image> ret;
-	ret.resize(images.size());
+	ret.resize(static_cast<int>(images.size()));
 	for (int i = 0; i < images.size(); i++) {
 		ret[i] = images[i];
 	}
@@ -2201,7 +2205,7 @@ void RenderingServer::fix_surface_compatibility(RenderingServerTypes::SurfaceDat
 			if (p_surface.format & RSE::ARRAY_FORMAT_TANGENT) {
 				tangent_size = sizeof(uint16_t) * 2;
 			}
-			int stride = p_surface.vertex_data.size() / p_surface.vertex_count;
+			int stride = static_cast<int>(p_surface.vertex_data.size() / p_surface.vertex_count);
 			int position_stride = vertex_size;
 			int normal_tangent_stride = normal_size + tangent_size;
 
@@ -2212,7 +2216,7 @@ void RenderingServer::fix_surface_compatibility(RenderingServerTypes::SurfaceDat
 				int divisor = (vertex_size + normal_size + tangent_size) * p_surface.vertex_count;
 				ERR_FAIL_COND((p_surface.blend_shape_data.size() % divisor) != 0);
 
-				uint32_t blend_shape_count = p_surface.blend_shape_data.size() / divisor;
+				uint32_t blend_shape_count = static_cast<uint32_t>(p_surface.blend_shape_data.size() / divisor);
 
 				Vector<uint8_t> new_blend_shape_data;
 				for (uint32_t i = 0; i < blend_shape_count; i++) {
@@ -3659,7 +3663,7 @@ RenderingServer::RenderingServer() {
 TypedArray<StringName> RenderingServer::_global_shader_parameter_get_list() const {
 	TypedArray<StringName> gsp;
 	Vector<StringName> gsp_sn = global_shader_parameter_get_list();
-	gsp.resize(gsp_sn.size());
+	gsp.resize(static_cast<int>(gsp_sn.size()));
 	for (int i = 0; i < gsp_sn.size(); i++) {
 		gsp[i] = gsp_sn[i];
 	}

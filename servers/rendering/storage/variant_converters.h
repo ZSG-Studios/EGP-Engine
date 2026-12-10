@@ -182,7 +182,7 @@ T construct_vector(const std::initializer_list<P> &values) {
 	T vector{};
 	int index = 0;
 	for (P v : values) {
-		vector[index++] = v;
+		vector[index++] = static_cast<std::remove_reference_t<decltype(vector[0])>>(v);
 		if (index >= T::AXIS_COUNT) {
 			break;
 		}
@@ -297,7 +297,7 @@ Vector<P> convert_array_std140(const Variant &p_variant, [[maybe_unused]] bool p
 template <typename T, typename From, typename To>
 void write_array_std140(const Vector<From> &p_values, To *p_write, int p_array_size, int p_stride) {
 	constexpr int elements = VariantConverterStd140<T>::Elements;
-	const int src_count = p_values.size();
+	const int64_t src_count = p_values.size();
 	const int dst_count = elements * p_array_size;
 	const int stride_count = p_stride * p_array_size;
 	const From *read = p_values.ptr();

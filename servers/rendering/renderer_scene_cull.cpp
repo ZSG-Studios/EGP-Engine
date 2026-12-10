@@ -1253,7 +1253,7 @@ Vector<ObjectID> RendererSceneCull::instances_cull_convex(const Vector<Plane> &p
 	ERR_FAIL_NULL_V(scenario, instances);
 	update_dirty_instances(); // check dirty instances before culling
 
-	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&p_convex[0], p_convex.size());
+	Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&p_convex[0], static_cast<int>(p_convex.size()));
 
 	struct CullConvex {
 		Vector<ObjectID> instances;
@@ -1267,8 +1267,8 @@ Vector<ObjectID> RendererSceneCull::instances_cull_convex(const Vector<Plane> &p
 	};
 
 	CullConvex cull_convex;
-	scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(p_convex.ptr(), p_convex.size(), points.ptr(), points.size(), cull_convex);
-	scenario->indexers[Scenario::INDEXER_VOLUMES].convex_query(p_convex.ptr(), p_convex.size(), points.ptr(), points.size(), cull_convex);
+	scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(p_convex.ptr(), static_cast<int>(p_convex.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
+	scenario->indexers[Scenario::INDEXER_VOLUMES].convex_query(p_convex.ptr(), static_cast<int>(p_convex.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
 	return cull_convex.instances;
 }
 
@@ -1784,7 +1784,7 @@ void RendererSceneCull::_update_instance(Instance *p_instance) const {
 
 		if (motion_longest_axis < longest_axis * 2) {
 			//moved but not a lot, use motion aabb quantizing
-			float quantize_size = Math::pow(2.0, Math::ceil(Math::log(motion_longest_axis) / Math::log(2.0))) * 0.5; //one fifth
+			float quantize_size = static_cast<float>(Math::pow(2.0, Math::ceil(Math::log(motion_longest_axis) / Math::log(2.0))) * 0.5); //one fifth
 			bvh_aabb.quantize(quantize_size);
 		}
 	}
@@ -1796,7 +1796,7 @@ void RendererSceneCull::_update_instance(Instance *p_instance) const {
 			p_instance->indexer_id = p_instance->scenario->indexers[Scenario::INDEXER_VOLUMES].insert(bvh_aabb, p_instance);
 		}
 
-		p_instance->array_index = p_instance->scenario->instance_data.size();
+		p_instance->array_index = static_cast<int32_t>(p_instance->scenario->instance_data.size());
 		InstanceData idata;
 		idata.instance = p_instance;
 		idata.layer_mask = p_instance->layer_mask;
@@ -1966,7 +1966,7 @@ void RendererSceneCull::_unpair_instance(Instance *p_instance) {
 	p_instance->indexer_id = DynamicBVH::ID();
 
 	//replace this by last
-	int32_t swap_with_index = p_instance->scenario->instance_data.size() - 1;
+	int32_t swap_with_index = static_cast<int32_t>(p_instance->scenario->instance_data.size() - 1);
 	if (swap_with_index != p_instance->array_index) {
 		Instance *swapped_instance = p_instance->scenario->instance_data[swap_with_index].instance;
 		swapped_instance->array_index = p_instance->array_index; //swap
@@ -2144,7 +2144,7 @@ void RendererSceneCull::_update_instance_lightmap_captures(Instance *p_instance)
 			// Make blend more rounded.
 			blend = Math::lerp(inner_pos.length(), blend, blend);
 			blend *= blend;
-			blend = MAX(0.0, 1.0 - blend);
+			blend = static_cast<real_t>(MAX(0.0, 1.0 - blend));
 		}
 
 		if (interior && !inside) {
@@ -2189,7 +2189,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 	if (shadow_max > 0 && !p_cam_orthogonal) { //its impractical (and leads to unwanted behaviors) to set max distance in orthogonal camera
 		max_distance = MIN(shadow_max, max_distance);
 	}
-	max_distance = MAX(max_distance, p_cam_projection.get_z_near() + 0.001);
+	max_distance = static_cast<real_t>(MAX(max_distance, p_cam_projection.get_z_near() + 0.001));
 	real_t min_distance = MIN(p_cam_projection.get_z_near(), max_distance);
 
 	real_t pancake_size = RSG::light_storage->light_get_param(p_instance->base, RSE::LIGHT_PARAM_SHADOW_PANCAKE_SIZE);
@@ -2218,7 +2218,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 
 	distances[splits] = max_distance;
 
-	real_t texture_size = RSG::light_storage->get_directional_light_shadow_size(light->instance);
+	real_t texture_size = static_cast<real_t>(RSG::light_storage->get_directional_light_shadow_size(light->instance));
 
 	bool overlap = RSG::light_storage->light_directional_get_blend_splits(p_instance->base);
 
@@ -2238,7 +2238,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 		if (p_cam_orthogonal) {
 			Vector2 vp_he = p_cam_projection.get_viewport_half_extents();
 
-			camera_matrix.set_orthogonal(vp_he.y * 2.0, aspect, distances[(i == 0 || !overlap) ? i : i - 1], distances[i + 1], false);
+			camera_matrix.set_orthogonal(static_cast<real_t>(vp_he.y * 2.0), aspect, distances[(i == 0 || !overlap) ? i : i - 1], distances[i + 1], false);
 		} else {
 			real_t fov = p_cam_projection.get_fov(); //this is actually yfov, because set aspect tries to keep it
 			camera_matrix.set_perspective(fov, aspect, distances[(i == 0 || !overlap) ? i : i - 1], distances[i + 1], true);
@@ -2326,7 +2326,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 				}
 			}
 
-			radius *= texture_size / (texture_size - 2.0); //add a texel by each side
+			radius = static_cast<real_t>(radius * (texture_size / (texture_size - 2.0))); //add a texel by each side
 
 			z_min_cam = z_vec.dot(center) - radius;
 
@@ -2347,11 +2347,11 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 
 			// This trick here is what stabilizes the shadow (make potential jaggies to not move)
 			// at the cost of some wasted resolution. Still, the quality increase is very well worth it.
-			const real_t unit = (radius + soft_shadow_expand) * 4.0 / texture_size;
-			x_max_cam = Math::snapped(x_vec.dot(center) + radius + soft_shadow_expand, unit);
-			x_min_cam = Math::snapped(x_vec.dot(center) - radius - soft_shadow_expand, unit);
-			y_max_cam = Math::snapped(y_vec.dot(center) + radius + soft_shadow_expand, unit);
-			y_min_cam = Math::snapped(y_vec.dot(center) - radius - soft_shadow_expand, unit);
+			const real_t unit = static_cast<real_t>((radius + soft_shadow_expand) * 4.0 / texture_size);
+			x_max_cam = static_cast<real_t>(Math::snapped(x_vec.dot(center) + radius + soft_shadow_expand, unit));
+			x_min_cam = static_cast<real_t>(Math::snapped(x_vec.dot(center) - radius - soft_shadow_expand, unit));
+			y_max_cam = static_cast<real_t>(Math::snapped(y_vec.dot(center) + radius + soft_shadow_expand, unit));
+			y_min_cam = static_cast<real_t>(Math::snapped(y_vec.dot(center) - radius - soft_shadow_expand, unit));
 		}
 
 		//now that we know all ranges, we can proceed to make the light frustum planes, for culling octree
@@ -2366,7 +2366,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 		light_frustum_planes.write[2] = Plane(y_vec, y_max);
 		light_frustum_planes.write[3] = Plane(-y_vec, -y_min);
 		//near/far
-		light_frustum_planes.write[4] = Plane(z_vec, z_max + 1e6);
+		light_frustum_planes.write[4] = Plane(z_vec, static_cast<real_t>(z_max + 1e6));
 		light_frustum_planes.write[5] = Plane(-z_vec, -z_min); // z_min is ok, since casters further than far-light plane are not needed
 
 		// a pre pass will need to be needed to determine the actual z-near to be used
@@ -2375,12 +2375,12 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 
 		{
 			Projection ortho_camera;
-			real_t half_x = (x_max_cam - x_min_cam) * 0.5;
-			real_t half_y = (y_max_cam - y_min_cam) * 0.5;
+			real_t half_x = static_cast<real_t>((x_max_cam - x_min_cam) * 0.5);
+			real_t half_y = static_cast<real_t>((y_max_cam - y_min_cam) * 0.5);
 
 			ortho_camera.set_orthogonal(-half_x, half_x, -half_y, half_y, 0, (z_max - z_min_cam));
 
-			Vector2 uv_scale(1.0 / (x_max_cam - x_min_cam), 1.0 / (y_max_cam - y_min_cam));
+			Vector2 uv_scale(static_cast<real_t>(1.0 / (x_max_cam - x_min_cam)), static_cast<real_t>(1.0 / (y_max_cam - y_min_cam)));
 
 			Transform3D ortho_transform;
 			ortho_transform.basis = transform.basis;
@@ -2391,7 +2391,7 @@ void RendererSceneCull::_light_instance_setup_directional_shadow(int p_shadow_in
 			cull.shadows[p_shadow_index].cascades[i].transform = ortho_transform;
 			cull.shadows[p_shadow_index].cascades[i].zfar = z_max - z_min_cam;
 			cull.shadows[p_shadow_index].cascades[i].split = distances[i + 1];
-			cull.shadows[p_shadow_index].cascades[i].shadow_texel_size = radius * 2.0 / texture_size;
+			cull.shadows[p_shadow_index].cascades[i].shadow_texel_size = static_cast<real_t>(radius * 2.0 / texture_size);
 			cull.shadows[p_shadow_index].cascades[i].bias_scale = (z_max - z_min_cam);
 			cull.shadows[p_shadow_index].cascades[i].range_begin = z_max - z_vec.dot(p_cam_transform.origin);
 			cull.shadows[p_shadow_index].cascades[i].uv_scale = uv_scale;
@@ -2423,7 +2423,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 
 					real_t radius = RSG::light_storage->light_get_param(p_instance->base, RSE::LIGHT_PARAM_RANGE);
 
-					real_t z = i == 0 ? -1 : 1;
+					real_t z = i == 0 ? real_t(-1) : real_t(1);
 					Vector<Plane> planes;
 					planes.resize(6);
 					planes.write[0] = light_transform.xform(Plane(Vector3(0, 0, z), radius));
@@ -2435,7 +2435,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 
 					instance_shadow_cull_result.clear();
 
-					Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], planes.size());
+					Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], static_cast<int>(planes.size()));
 
 					struct CullConvex {
 						PagedArray<Instance *> *result;
@@ -2449,7 +2449,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 					CullConvex cull_convex;
 					cull_convex.result = &instance_shadow_cull_result;
 
-					p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), planes.size(), points.ptr(), points.size(), cull_convex);
+					p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), static_cast<int>(planes.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
 
 					RendererSceneRender::RenderShadowData &shadow_data = render_shadow_data[max_shadows_used++];
 
@@ -2519,7 +2519,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 
 					instance_shadow_cull_result.clear();
 
-					Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], planes.size());
+					Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], static_cast<int>(planes.size()));
 
 					struct CullConvex {
 						PagedArray<Instance *> *result;
@@ -2533,7 +2533,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 					CullConvex cull_convex;
 					cull_convex.result = &instance_shadow_cull_result;
 
-					p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), planes.size(), points.ptr(), points.size(), cull_convex);
+					p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), static_cast<int>(planes.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
 
 					RendererSceneRender::RenderShadowData &shadow_data = render_shadow_data[max_shadows_used++];
 
@@ -2582,13 +2582,13 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 			real_t z_near = MIN(0.025f, radius);
 
 			Projection cm;
-			cm.set_perspective(angle * 2.0, 1.0, z_near, radius);
+			cm.set_perspective(static_cast<real_t>(angle * 2.0), real_t(1.0), z_near, radius);
 
 			Vector<Plane> planes = cm.get_projection_planes(light_transform);
 
 			instance_shadow_cull_result.clear();
 
-			Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], planes.size());
+			Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], static_cast<int>(planes.size()));
 
 			struct CullConvex {
 				PagedArray<Instance *> *result;
@@ -2602,7 +2602,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 			CullConvex cull_convex;
 			cull_convex.result = &instance_shadow_cull_result;
 
-			p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), planes.size(), points.ptr(), points.size(), cull_convex);
+			p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), static_cast<int>(planes.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
 
 			RendererSceneRender::RenderShadowData &shadow_data = render_shadow_data[max_shadows_used++];
 
@@ -2655,7 +2655,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 
 			instance_shadow_cull_result.clear();
 
-			Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], planes.size());
+			Vector<Vector3> points = Geometry3D::compute_convex_mesh_points(&planes[0], static_cast<int>(planes.size()));
 
 			struct CullConvex {
 				PagedArray<Instance *> *result;
@@ -2669,7 +2669,7 @@ bool RendererSceneCull::_light_instance_update_shadow(Instance *p_instance, cons
 			CullConvex cull_convex;
 			cull_convex.result = &instance_shadow_cull_result;
 
-			p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), planes.size(), points.ptr(), points.size(), cull_convex);
+			p_scenario->indexers[Scenario::INDEXER_GEOMETRY].convex_query(planes.ptr(), static_cast<int>(planes.size()), points.ptr(), static_cast<int>(points.size()), cull_convex);
 
 			RendererSceneRender::RenderShadowData &shadow_data = render_shadow_data[max_shadows_used++];
 
@@ -2821,7 +2821,7 @@ void RendererSceneCull::_visibility_cull_threaded(uint32_t p_thread, VisibilityC
 
 void RendererSceneCull::_visibility_cull(const VisibilityCullData &cull_data, uint64_t p_from, uint64_t p_to) {
 	Scenario *scenario = cull_data.scenario;
-	for (unsigned int i = p_from; i < p_to; i++) {
+	for (uint64_t i = p_from; i < p_to; i++) {
 		InstanceVisibilityData &vd = scenario->instance_visibility[i];
 		InstanceData &idata = scenario->instance_data[vd.array_index];
 
@@ -2889,7 +2889,7 @@ int RendererSceneCull::_visibility_range_check(InstanceVisibilityData &r_vis_dat
 					return 2;
 				} else if (r_vis_data.range_begin > 0.0f && dist < r_vis_data.range_begin - begin_offset) {
 					if (fade_mode == RSE::VISIBILITY_RANGE_FADE_DEPENDENCIES) {
-						r_vis_data.children_fade_alpha = MIN(1.0f, 1.0 - (dist - (r_vis_data.range_begin + begin_offset)) / (2.0f * r_vis_data.range_begin_margin));
+						r_vis_data.children_fade_alpha = static_cast<float>(MIN(1.0f, 1.0 - (dist - (r_vis_data.range_begin + begin_offset)) / (2.0f * r_vis_data.range_begin_margin)));
 					}
 					return 2;
 				}
@@ -2908,7 +2908,7 @@ bool RendererSceneCull::_visibility_parent_check(const CullData &p_cull_data, co
 }
 
 void RendererSceneCull::_scene_cull_threaded(uint32_t p_thread, CullData *cull_data) {
-	uint32_t cull_total = cull_data->scenario->instance_data.size();
+	uint32_t cull_total = static_cast<uint32_t>(cull_data->scenario->instance_data.size());
 	uint32_t total_threads = WorkerThreadPool::get_singleton()->get_thread_count();
 	uint32_t cull_from = p_thread * cull_total / total_threads;
 	uint32_t cull_to = (p_thread + 1 == total_threads) ? cull_total : ((p_thread + 1) * cull_total / total_threads);
@@ -2918,9 +2918,9 @@ void RendererSceneCull::_scene_cull_threaded(uint32_t p_thread, CullData *cull_d
 
 void RendererSceneCull::_scene_cull(CullData &cull_data, InstanceCullResult &cull_result, uint64_t p_from, uint64_t p_to) {
 	uint64_t frame_number = RSG::rasterizer->get_frame_number();
-	float lightmap_probe_update_speed = RSG::light_storage->lightmap_get_probe_capture_update_speed() * RSG::rasterizer->get_frame_delta_time();
+	float lightmap_probe_update_speed = static_cast<float>(RSG::light_storage->lightmap_get_probe_capture_update_speed() * RSG::rasterizer->get_frame_delta_time());
 
-	uint32_t sdfgi_last_light_index = 0xFFFFFFFF;
+	uint64_t sdfgi_last_light_index = UINT64_MAX;
 	uint32_t sdfgi_last_light_cascade = 0xFFFFFFFF;
 
 	RID instance_pair_buffer[MAX_INSTANCE_PAIRS];
@@ -3249,7 +3249,7 @@ void RendererSceneCull::_scene_cull(CullData &cull_data, InstanceCullResult &cul
 						Color *sh = idata.instance->lightmap_sh.ptrw();
 						const Color *target_sh = idata.instance->lightmap_target_sh.ptr();
 						for (uint32_t j = 0; j < 9; j++) {
-							sh[j] = sh[j].lerp(target_sh[j], MIN(1.0, lightmap_probe_update_speed));
+							sh[j] = sh[j].lerp(target_sh[j], static_cast<float>(MIN(1.0, lightmap_probe_update_speed)));
 						}
 						ERR_FAIL_NULL(geom->geometry_instance);
 						cull_data.cull->lock.lock();
@@ -3409,7 +3409,7 @@ void RendererSceneCull::_render_scene(const RendererSceneRender::CameraData *p_c
 			}
 		}
 
-		RSG::light_storage->set_directional_shadow_count(lights_with_shadow.size());
+		RSG::light_storage->set_directional_shadow_count(static_cast<int>(lights_with_shadow.size()));
 
 		for (int i = 0; i < lights_with_shadow.size(); i++) {
 			_light_instance_setup_directional_shadow(i, lights_with_shadow[i], p_camera_data->main_transform, p_camera_data->main_projection, p_camera_data->is_orthogonal, p_camera_data->vaspect);
@@ -3630,7 +3630,7 @@ void RendererSceneCull::_render_scene(const RendererSceneRender::CameraData *p_c
 
 			// We can detect whether multiple cameras are hitting this light, whether or not the shadow is dirty,
 			// so that we can turn off tighter caster culling.
-			light->detect_light_intersects_multiple_cameras(Engine::get_singleton()->get_frames_drawn());
+			light->detect_light_intersects_multiple_cameras(static_cast<uint32_t>(Engine::get_singleton()->get_frames_drawn()));
 
 			if (light->is_shadow_dirty()) {
 				// Dirty shadows have no need to be drawn if
@@ -3841,7 +3841,7 @@ bool RendererSceneCull::_render_reflection_probe_step(Instance *p_instance, int 
 		Vector3 probe_size = RSG::light_storage->reflection_probe_get_size(p_instance->base);
 		Vector3 origin_offset = RSG::light_storage->reflection_probe_get_origin_offset(p_instance->base);
 		float max_distance = RSG::light_storage->reflection_probe_get_origin_max_distance(p_instance->base);
-		float atlas_size = RSG::light_storage->reflection_atlas_get_size(scenario->reflection_atlas);
+		float atlas_size = static_cast<float>(RSG::light_storage->reflection_atlas_get_size(scenario->reflection_atlas));
 		float mesh_lod_threshold = RSG::light_storage->reflection_probe_get_mesh_lod_threshold(p_instance->base) / atlas_size;
 		bool use_shadows = RSG::light_storage->reflection_probe_renders_shadows(p_instance->base);
 		RID shadow_atlas = use_shadows ? scenario->reflection_probe_shadow_atlas : RID();
@@ -3855,7 +3855,7 @@ bool RendererSceneCull::_render_reflection_probe_step(Instance *p_instance, int 
 
 			// Render cubemap side.
 			Projection cm;
-			cm.set_perspective(90, 1, 0.01, max_distance);
+			cm.set_perspective(90, 1, real_t(0.01), max_distance);
 
 			Transform3D local_view;
 			local_view.set_look_at(origin_offset, origin_offset + view_normals[face], view_up[face]);
@@ -3948,7 +3948,7 @@ void RendererSceneCull::render_probes() {
 		bool cache_dirty = false;
 		int cache_count = 0;
 		{
-			int light_cache_size = probe->light_cache.size();
+			int light_cache_size = static_cast<int>(probe->light_cache.size());
 			const InstanceVoxelGIData::LightCache *caches = probe->light_cache.ptr();
 			const RID *instance_caches = probe->light_instances.ptr();
 

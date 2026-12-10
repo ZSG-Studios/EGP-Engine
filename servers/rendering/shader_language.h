@@ -499,7 +499,7 @@ public:
 
 		virtual DataType get_datatype() const override { return datatype; }
 		virtual String get_datatype_name() const override { return struct_name; }
-		virtual int get_array_size() const override { return initializer.size(); }
+		virtual int get_array_size() const override { return static_cast<int>(initializer.size()); }
 
 		ArrayConstructNode() :
 				Node(NODE_TYPE_ARRAY_CONSTRUCT) {}
@@ -830,7 +830,7 @@ public:
 		TokenType type;
 		StringName text;
 		double constant;
-		uint16_t line;
+		int line;
 		bool is_integer_constant() const {
 			return type == TK_INT_CONSTANT || type == TK_UINT_CONSTANT;
 		}

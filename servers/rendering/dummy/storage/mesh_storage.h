@@ -154,7 +154,7 @@ public:
 	virtual int mesh_get_surface_count(RID p_mesh) const override {
 		DummyMesh *m = mesh_owner.get_or_null(p_mesh);
 		ERR_FAIL_NULL_V(m, 0);
-		return m->surfaces.size();
+		return static_cast<int>(m->surfaces.size());
 	}
 
 	virtual void mesh_set_custom_aabb([[maybe_unused]] RID p_mesh, [[maybe_unused]] const AABB &p_aabb) override {}

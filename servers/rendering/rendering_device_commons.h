@@ -58,7 +58,7 @@ public:
 	VectorView(const T *p_ptr, uint32_t p_size) :
 			_ptr(p_ptr), _size(p_size) {}
 	VectorView(const Vector<T> &p_lv) :
-			_ptr(p_lv.ptr()), _size(p_lv.size()) {}
+			_ptr(p_lv.ptr()), _size(static_cast<uint32_t>(p_lv.size())) {}
 	VectorView(const LocalVector<T> &p_lv) :
 			_ptr(p_lv.ptr()), _size(p_lv.size()) {}
 };
@@ -536,7 +536,7 @@ public:
 		bool enable_compare = false;
 		CompareOperator compare_op = COMPARE_OP_ALWAYS;
 		float min_lod = 0.0f;
-		float max_lod = 1e20; // Something very large should do.
+		float max_lod = 1e20f; // Something very large should do.
 		SamplerBorderColor border_color = SAMPLER_BORDER_COLOR_FLOAT_OPAQUE_BLACK;
 		bool unnormalized_uvw = false;
 	};

@@ -807,7 +807,7 @@ void RenderingDeviceGraph::_add_buffer_barrier_to_command(RDD::BufferID p_buffer
 	buffer_barrier.src_access = p_src_access;
 	buffer_barrier.dst_access = p_dst_access;
 	buffer_barrier.offset = 0;
-	buffer_barrier.size = RDD::BUFFER_WHOLE_SIZE;
+	buffer_barrier.size = UINT64_MAX; // RDD::BUFFER_WHOLE_SIZE, written in the field's type.
 	command_buffer_barriers.push_back(buffer_barrier);
 	r_barrier_count++;
 }
@@ -827,7 +827,7 @@ void RenderingDeviceGraph::_add_acceleration_structure_barrier_to_command(RDD::A
 	accel_barrier.src_access = p_src_access;
 	accel_barrier.dst_access = p_dst_access;
 	accel_barrier.offset = 0;
-	accel_barrier.size = RDD::BUFFER_WHOLE_SIZE;
+	accel_barrier.size = UINT64_MAX; // RDD::BUFFER_WHOLE_SIZE, written in the field's type.
 	r_barrier_vector.push_back(accel_barrier);
 	r_barrier_count++;
 }
@@ -1950,7 +1950,7 @@ void RenderingDeviceGraph::add_buffer_update(RDD::BufferID p_dst, ResourceTracke
 	size_t buffer_copies_size = p_buffer_copies.size() * sizeof(RecordedBufferCopy);
 	uint64_t command_size = sizeof(RecordedBufferUpdateCommand) + buffer_copies_size;
 	int32_t command_index;
-	RecordedBufferUpdateCommand *command = static_cast<RecordedBufferUpdateCommand *>(_allocate_command(command_size, command_index));
+	RecordedBufferUpdateCommand *command = static_cast<RecordedBufferUpdateCommand *>(_allocate_command(static_cast<uint32_t>(command_size), command_index));
 	command->type = RecordedCommand::TYPE_BUFFER_UPDATE;
 	command->self_stages = RDD::PIPELINE_STAGE_COPY_BIT;
 	command->destination = p_dst;
@@ -2221,10 +2221,10 @@ void RenderingDeviceGraph::add_draw_list_bind_uniform_sets(RDD::ShaderID p_shade
 void RenderingDeviceGraph::add_draw_list_bind_vertex_buffers(Span<RDD::BufferID> p_vertex_buffers, Span<uint64_t> p_vertex_buffer_offsets) {
 	DEV_ASSERT(p_vertex_buffers.size() == p_vertex_buffer_offsets.size());
 
-	uint32_t instruction_size = sizeof(DrawListBindVertexBuffersInstruction) + sizeof(RDD::BufferID) * p_vertex_buffers.size() + sizeof(uint64_t) * p_vertex_buffer_offsets.size();
+	uint32_t instruction_size = static_cast<uint32_t>(sizeof(DrawListBindVertexBuffersInstruction) + sizeof(RDD::BufferID) * p_vertex_buffers.size() + sizeof(uint64_t) * p_vertex_buffer_offsets.size());
 	DrawListBindVertexBuffersInstruction *instruction = reinterpret_cast<DrawListBindVertexBuffersInstruction *>(_allocate_draw_list_instruction(instruction_size));
 	instruction->type = DrawListInstruction::TYPE_BIND_VERTEX_BUFFERS;
-	instruction->vertex_buffers_count = p_vertex_buffers.size();
+	instruction->vertex_buffers_count = static_cast<uint32_t>(p_vertex_buffers.size());
 	instruction->dynamic_offsets_mask = driver->buffer_get_dynamic_offsets(p_vertex_buffers);
 
 	RDD::BufferID *vertex_buffers = instruction->vertex_buffers();
@@ -2498,7 +2498,7 @@ void RenderingDeviceGraph::add_texture_copy(RDD::TextureID p_src, ResourceTracke
 
 	int32_t command_index;
 	uint64_t command_size = sizeof(RecordedTextureCopyCommand) + p_texture_copy_regions.size() * sizeof(RDD::TextureCopyRegion);
-	RecordedTextureCopyCommand *command = static_cast<RecordedTextureCopyCommand *>(_allocate_command(command_size, command_index));
+	RecordedTextureCopyCommand *command = static_cast<RecordedTextureCopyCommand *>(_allocate_command(static_cast<uint32_t>(command_size), command_index));
 	command->type = RecordedCommand::TYPE_TEXTURE_COPY;
 	command->self_stages = RDD::PIPELINE_STAGE_COPY_BIT;
 	command->from_texture = p_src;
@@ -2520,7 +2520,7 @@ void RenderingDeviceGraph::add_texture_get_data(RDD::TextureID p_src, ResourceTr
 
 	int32_t command_index;
 	uint64_t command_size = sizeof(RecordedTextureGetDataCommand) + p_buffer_texture_copy_regions.size() * sizeof(RDD::BufferTextureCopyRegion);
-	RecordedTextureGetDataCommand *command = static_cast<RecordedTextureGetDataCommand *>(_allocate_command(command_size, command_index));
+	RecordedTextureGetDataCommand *command = static_cast<RecordedTextureGetDataCommand *>(_allocate_command(static_cast<uint32_t>(command_size), command_index));
 	command->type = RecordedCommand::TYPE_TEXTURE_GET_DATA;
 	command->self_stages = RDD::PIPELINE_STAGE_COPY_BIT;
 	command->from_texture = p_src;
@@ -2568,7 +2568,7 @@ void RenderingDeviceGraph::add_texture_update(RDD::TextureID p_dst, ResourceTrac
 
 	int32_t command_index;
 	uint64_t command_size = sizeof(RecordedTextureUpdateCommand) + p_buffer_copies.size() * sizeof(RecordedBufferToTextureCopy);
-	RecordedTextureUpdateCommand *command = static_cast<RecordedTextureUpdateCommand *>(_allocate_command(command_size, command_index));
+	RecordedTextureUpdateCommand *command = static_cast<RecordedTextureUpdateCommand *>(_allocate_command(static_cast<uint32_t>(command_size), command_index));
 	command->type = RecordedCommand::TYPE_TEXTURE_UPDATE;
 	command->self_stages = RDD::PIPELINE_STAGE_COPY_BIT;
 	command->to_texture = p_dst;
@@ -2619,7 +2619,7 @@ void RenderingDeviceGraph::add_synchronization() {
 
 void RenderingDeviceGraph::begin_label(const Span<char> &p_label_name, const Color &p_color) {
 	uint32_t command_label_offset = command_label_chars.size();
-	int command_label_size = p_label_name.size();
+	int command_label_size = static_cast<int>(p_label_name.size());
 	command_label_chars.resize(command_label_offset + command_label_size + 1);
 	memcpy(&command_label_chars[command_label_offset], p_label_name.ptr(), command_label_size);
 	command_label_chars[command_label_offset + command_label_size] = '\0';
@@ -2641,7 +2641,7 @@ void RenderingDeviceGraph::end(bool p_reorder_commands, bool p_full_barriers, RD
 
 	thread_local LocalVector<RecordedCommandSort> commands_sorted;
 	if (p_reorder_commands) {
-		thread_local LocalVector<int64_t> command_stack;
+		thread_local LocalVector<int32_t> command_stack;
 		thread_local LocalVector<int32_t> sorted_command_indices;
 		thread_local LocalVector<uint32_t> command_degrees;
 		int32_t adjacency_list_index = 0;

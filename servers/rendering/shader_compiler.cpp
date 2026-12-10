@@ -884,7 +884,7 @@ String ShaderCompiler::_dump_node_code(const SL::Node *p_node, int p_level, Gene
 						declaration += _dump_node_code(vdnode->declarations[i].initializer[0], p_level, r_gen_code, p_actions, p_default_actions, p_assigning);
 					}
 				} else {
-					int size = vdnode->declarations[i].initializer.size();
+					int64_t size = vdnode->declarations[i].initializer.size();
 					if (size > 0) {
 						declaration += "=";
 						if (vdnode->datatype == SL::TYPE_STRUCT) {
@@ -1021,7 +1021,7 @@ String ShaderCompiler::_dump_node_code(const SL::Node *p_node, int p_level, Gene
 		} break;
 		case SL::Node::NODE_TYPE_ARRAY_CONSTRUCT: {
 			SL::ArrayConstructNode *acnode = (SL::ArrayConstructNode *)p_node;
-			int sz = acnode->initializer.size();
+			int64_t sz = acnode->initializer.size();
 			if (acnode->datatype == SL::TYPE_STRUCT) {
 				code += _mkid(acnode->struct_name);
 			} else {

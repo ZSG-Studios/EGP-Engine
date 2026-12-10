@@ -74,8 +74,8 @@ String ShaderIncludeDB::parse_include_files(const String &p_code) {
 	String parsed_code;
 
 	Vector<String> lines = p_code.split("\n");
-	int line_count = lines.size();
-	for (int i = 0; i < line_count; i++) {
+	int64_t line_count = lines.size();
+	for (int64_t i = 0; i < line_count; i++) {
 		const String &l = lines[i];
 
 		if (l.begins_with(include)) {
@@ -90,7 +90,7 @@ String ShaderIncludeDB::parse_include_files(const String &p_code) {
 						// Add these lines into our parse list so we parse them as well.
 						Vector<String> include_lines = include_code.split("\n");
 
-						for (int j = include_lines.size() - 1; j >= 0; j--) {
+						for (int64_t j = include_lines.size() - 1; j >= 0; j--) {
 							lines.insert(i + 1, include_lines[j]);
 						}
 

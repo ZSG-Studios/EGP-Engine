@@ -590,8 +590,8 @@ private:
 				return view_count < p_key.view_count;
 			}
 
-			uint32_t pass_size = passes.size();
-			uint32_t key_pass_size = p_key.passes.size();
+			uint32_t pass_size = static_cast<uint32_t>(passes.size());
+			uint32_t key_pass_size = static_cast<uint32_t>(p_key.passes.size());
 			if (pass_size != key_pass_size) {
 				return pass_size < key_pass_size;
 			}
@@ -600,8 +600,8 @@ private:
 
 			for (uint32_t i = 0; i < pass_size; i++) {
 				{ // Compare color attachments.
-					uint32_t attachment_size = pass_ptr[i].color_attachments.size();
-					uint32_t key_attachment_size = key_pass_ptr[i].color_attachments.size();
+					uint32_t attachment_size = static_cast<uint32_t>(pass_ptr[i].color_attachments.size());
+					uint32_t key_attachment_size = static_cast<uint32_t>(key_pass_ptr[i].color_attachments.size());
 					if (attachment_size != key_attachment_size) {
 						return attachment_size < key_attachment_size;
 					}
@@ -615,8 +615,8 @@ private:
 					}
 				}
 				{ // Compare input attachments.
-					uint32_t attachment_size = pass_ptr[i].input_attachments.size();
-					uint32_t key_attachment_size = key_pass_ptr[i].input_attachments.size();
+					uint32_t attachment_size = static_cast<uint32_t>(pass_ptr[i].input_attachments.size());
+					uint32_t key_attachment_size = static_cast<uint32_t>(key_pass_ptr[i].input_attachments.size());
 					if (attachment_size != key_attachment_size) {
 						return attachment_size < key_attachment_size;
 					}
@@ -630,8 +630,8 @@ private:
 					}
 				}
 				{ // Compare resolve attachments.
-					uint32_t attachment_size = pass_ptr[i].resolve_attachments.size();
-					uint32_t key_attachment_size = key_pass_ptr[i].resolve_attachments.size();
+					uint32_t attachment_size = static_cast<uint32_t>(pass_ptr[i].resolve_attachments.size());
+					uint32_t key_attachment_size = static_cast<uint32_t>(key_pass_ptr[i].resolve_attachments.size());
 					if (attachment_size != key_attachment_size) {
 						return attachment_size < key_attachment_size;
 					}
@@ -645,8 +645,8 @@ private:
 					}
 				}
 				{ // Compare preserve attachments.
-					uint32_t attachment_size = pass_ptr[i].preserve_attachments.size();
-					uint32_t key_attachment_size = key_pass_ptr[i].preserve_attachments.size();
+					uint32_t attachment_size = static_cast<uint32_t>(pass_ptr[i].preserve_attachments.size());
+					uint32_t key_attachment_size = static_cast<uint32_t>(key_pass_ptr[i].preserve_attachments.size());
 					if (attachment_size != key_attachment_size) {
 						return attachment_size < key_attachment_size;
 					}
@@ -664,8 +664,8 @@ private:
 				}
 			}
 
-			int as = attachments.size();
-			int bs = p_key.attachments.size();
+			int as = static_cast<int>(attachments.size());
+			int bs = static_cast<int>(p_key.attachments.size());
 			if (as != bs) {
 				return as < bs;
 			}
@@ -766,8 +766,8 @@ private:
 		Vector<VertexAttribute> vertex_formats;
 
 		bool operator==(const VertexDescriptionKey &p_key) const {
-			int vdc = vertex_formats.size();
-			int vdck = p_key.vertex_formats.size();
+			int vdc = static_cast<int>(vertex_formats.size());
+			int vdck = static_cast<int>(p_key.vertex_formats.size());
 
 			if (vdc != vdck) {
 				return false;
@@ -799,7 +799,7 @@ private:
 		}
 
 		uint32_t hash() const {
-			int vdc = vertex_formats.size();
+			int vdc = static_cast<int>(vertex_formats.size());
 			uint32_t h = hash_murmur3_one_32(vdc);
 			const VertexAttribute *ptr = vertex_formats.ptr();
 			for (int i = 0; i < vdc; i++) {
@@ -1095,7 +1095,7 @@ public:
 
 	public:
 		_FORCE_INLINE_ uint32_t get_id_count() const {
-			return (id.is_valid() ? 1 : ids.size());
+			return (id.is_valid() ? 1 : static_cast<uint32_t>(ids.size()));
 		}
 
 		_FORCE_INLINE_ RID get_id(uint32_t p_idx) const {

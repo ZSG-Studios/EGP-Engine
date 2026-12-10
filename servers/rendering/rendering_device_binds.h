@@ -391,7 +391,7 @@ public:
 		}
 		vnames.sort_custom<StringName::AlphCompare>();
 		TypedArray<StringName> ret;
-		ret.resize(vnames.size());
+		ret.resize(static_cast<int>(vnames.size()));
 		for (int i = 0; i < vnames.size(); i++) {
 			ret[i] = vnames[i];
 		}

@@ -35,7 +35,7 @@
 
 #include <thirdparty/spirv-reflect/spirv_reflect.h>
 
-static inline uint32_t aligned_to(uint32_t p_size, uint32_t p_alignment) {
+static inline uint64_t aligned_to(uint64_t p_size, uint64_t p_alignment) {
 	if (p_size % p_alignment) {
 		return p_size + (p_alignment - (p_size % p_alignment));
 	} else {
@@ -252,7 +252,7 @@ Error RenderingShaderContainer::reflect_spirv(const String &p_shader_name, Span<
 
 	shader_name = p_shader_name.utf8();
 
-	const uint32_t spirv_size = p_spirv.size() + 0;
+	const uint32_t spirv_size = static_cast<uint32_t>(p_spirv.size() + 0);
 
 	LocalVector<ReflectShaderStage> &r_refl = r_shader.shader_stages;
 	r_refl.resize(spirv_size);
@@ -732,7 +732,7 @@ void RenderingShaderContainer::set_from_shader_reflection(const ReflectShader &p
 		}
 	}
 
-	reflection_data.stage_count = reflection_shader_stages.size();
+	reflection_data.stage_count = static_cast<uint32_t>(reflection_shader_stages.size());
 
 	_set_from_shader_reflection_post(p_reflection);
 }
@@ -876,7 +876,7 @@ bool RenderingShaderContainer::from_bytes(const PackedByteArray &p_bytes) {
 	}
 
 	// Read shaders.
-	for (int64_t i = 0; i < shaders.size(); i++) {
+	for (uint32_t i = 0; i < shaders.size(); i++) {
 		ERR_FAIL_COND_V_MSG(int64_t(bytes_offset + sizeof(ShaderHeader)) > p_bytes.size(), false, "Not enough bytes for shader header in shader container.");
 		const ShaderHeader &header = *(const ShaderHeader *)(&bytes_ptr[bytes_offset]);
 		bytes_offset += sizeof(ShaderHeader);
@@ -939,7 +939,7 @@ PackedByteArray RenderingShaderContainer::to_bytes() const {
 	out_header.version = CONTAINER_VERSION;
 	out_header.format = _format();
 	out_header.format_version = _format_version();
-	out_header.shader_count = shaders.size();
+	out_header.shader_count = static_cast<uint32_t>(shaders.size());
 	bytes_offset += sizeof(ContainerHeader);
 	bytes_offset += _to_bytes_header_extra_data(&bytes_ptr[bytes_offset]);
 
@@ -972,7 +972,7 @@ PackedByteArray RenderingShaderContainer::to_bytes() const {
 	}
 
 	if (!reflection_shader_stages.is_empty()) {
-		uint32_t stage_count = reflection_shader_stages.size();
+		uint32_t stage_count = static_cast<uint32_t>(reflection_shader_stages.size());
 		memcpy(&bytes_ptr[bytes_offset], reflection_shader_stages.ptr(), stage_count * sizeof(RDC::ShaderStage));
 		bytes_offset += stage_count * sizeof(RDC::ShaderStage);
 	}
@@ -1019,7 +1019,7 @@ bool RenderingShaderContainer::compress_code(const uint8_t *p_decompressed_bytes
 	if (zstd_size > 0 && (uint32_t)(zstd_size) < p_decompressed_size) {
 		// Only choose Zstd if it results in actual compression.
 		memcpy(p_compressed_bytes, zstd_bytes.ptr(), zstd_size);
-		*r_compressed_size = zstd_size;
+		*r_compressed_size = static_cast<uint32_t>(zstd_size);
 		*r_compressed_flags |= COMPRESSION_FLAG_ZSTD;
 	} else {
 		// Just copy the input to the output directly.

@@ -107,7 +107,7 @@ void RenderGeometryInstanceBase::set_parent_fade_alpha(float p_alpha) {
 }
 
 void RenderGeometryInstanceBase::set_transparency(float p_transparency) {
-	force_alpha = CLAMP(1.0 - p_transparency, 0, 1);
+	force_alpha = static_cast<float>(CLAMP(1.0 - p_transparency, 0, 1));
 }
 
 void RenderGeometryInstanceBase::set_use_baked_light(bool p_enable) {

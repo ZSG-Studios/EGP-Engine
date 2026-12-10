@@ -70,13 +70,13 @@ ShaderTypes::ShaderTypes() {
 	/*************** SPATIAL ***********************/
 
 	ShaderLanguage::Scalar pi_scalar;
-	pi_scalar.real = Math::PI;
+	pi_scalar.real = static_cast<float>(Math::PI);
 
 	ShaderLanguage::Scalar tau_scalar;
-	tau_scalar.real = Math::TAU;
+	tau_scalar.real = static_cast<float>(Math::TAU);
 
 	ShaderLanguage::Scalar e_scalar;
-	e_scalar.real = Math::E;
+	e_scalar.real = static_cast<float>(Math::E);
 
 	shader_modes[RSE::SHADER_SPATIAL].functions["global"].built_ins["TIME"] = constt(ShaderLanguage::TYPE_FLOAT);
 	shader_modes[RSE::SHADER_SPATIAL].functions["global"].built_ins["EXPOSURE"] = constt(ShaderLanguage::TYPE_FLOAT);

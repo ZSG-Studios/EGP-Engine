@@ -60,8 +60,8 @@ static Transform2D _canvas_get_transform(RendererViewport::Viewport *p_viewport,
 		// to the camera transform. Also, if the viewport size is not divisible
 		// by 2, the center point is offset by 0.5 px and we need to add 0.5
 		// before rounding to cancel it out.
-		pixel_snap_offset.x = (p_viewport->size.width % 2) ? 0.0 : -0.5;
-		pixel_snap_offset.y = (p_viewport->size.height % 2) ? 0.0 : -0.5;
+		pixel_snap_offset.x = (p_viewport->size.width % 2) ? real_t(0.0) : real_t(-0.5);
+		pixel_snap_offset.y = (p_viewport->size.height % 2) ? real_t(0.0) : real_t(-0.5);
 	}
 
 	float scale = 1.0;
@@ -103,7 +103,7 @@ Vector<RendererViewport::Viewport *> RendererViewport::_sort_active_viewports() 
 	Vector<Viewport *> result;
 	List<Viewport *> nodes;
 
-	for (int i = active_viewports.size() - 1; i >= 0; --i) {
+	for (int i = static_cast<int>(active_viewports.size() - 1); i >= 0; --i) {
 		Viewport *viewport = active_viewports[i];
 		if (viewport->parent.is_valid()) {
 			continue;
@@ -117,7 +117,7 @@ Vector<RendererViewport::Viewport *> RendererViewport::_sort_active_viewports() 
 		const Viewport *node = nodes.front()->get();
 		nodes.pop_front();
 
-		for (int i = active_viewports.size() - 1; i >= 0; --i) {
+		for (int i = static_cast<int>(active_viewports.size() - 1); i >= 0; --i) {
 			Viewport *child = active_viewports[i];
 			if (child->parent != node->self) {
 				continue;
@@ -138,7 +138,7 @@ void RendererViewport::_configure_3d_render_buffers(Viewport *p_viewport) {
 		if (p_viewport->size.width == 0 || p_viewport->size.height == 0) {
 			p_viewport->render_buffers.unref();
 		} else {
-			const float EPSILON = 0.0001;
+			const float EPSILON = 0.0001f;
 			float scaling_3d_scale = p_viewport->scaling_3d_scale;
 			RSE::ViewportScaling3DMode scaling_3d_mode = p_viewport->scaling_3d_mode;
 			bool upscaler_available = p_viewport->fsr_enabled;
@@ -194,15 +194,15 @@ void RendererViewport::_configure_3d_render_buffers(Viewport *p_viewport) {
 					// This prevents freezing the engine or outright crashing on lower-end GPUs.
 					target_width = p_viewport->size.width;
 					target_height = p_viewport->size.height;
-					render_width = CLAMP(target_width * scaling_3d_scale, 1, 16384);
-					render_height = CLAMP(target_height * scaling_3d_scale, 1, 16384);
+					render_width = static_cast<int>(CLAMP(target_width * scaling_3d_scale, 1, 16384));
+					render_height = static_cast<int>(CLAMP(target_height * scaling_3d_scale, 1, 16384));
 					break;
 				case RSE::VIEWPORT_SCALING_3D_MODE_FSR:
 				case RSE::VIEWPORT_SCALING_3D_MODE_FSR2:
 					target_width = p_viewport->size.width;
 					target_height = p_viewport->size.height;
-					render_width = MAX(target_width * scaling_3d_scale, 1.0); // target_width / (target_width * scaling)
-					render_height = MAX(target_height * scaling_3d_scale, 1.0);
+					render_width = static_cast<int>(MAX(target_width * scaling_3d_scale, 1.0)); // target_width / (target_width * scaling)
+					render_height = static_cast<int>(MAX(target_height * scaling_3d_scale, 1.0));
 					break;
 				case RSE::VIEWPORT_SCALING_3D_MODE_OFF:
 					target_width = p_viewport->size.width;
@@ -231,17 +231,17 @@ void RendererViewport::_configure_3d_render_buffers(Viewport *p_viewport) {
 				jitter_phase_count = 16;
 			}
 
-			p_viewport->internal_size = Size2(render_width, render_height);
+			p_viewport->internal_size = Size2(static_cast<real_t>(render_width), static_cast<real_t>(render_height));
 			p_viewport->jitter_phase_count = jitter_phase_count;
 
 			// At resolution scales lower than 1.0, use negative texture mipmap bias
 			// to compensate for the loss of sharpness.
-			const float texture_mipmap_bias = std::log2(MIN(scaling_3d_scale, 1.0)) + p_viewport->texture_mipmap_bias;
+			const float texture_mipmap_bias = static_cast<float>(std::log2(MIN(scaling_3d_scale, 1.0)) + p_viewport->texture_mipmap_bias);
 
 			RenderSceneBuffersConfiguration rb_config;
 			rb_config.set_render_target(p_viewport->render_target);
 			rb_config.set_internal_size(Size2i(render_width, render_height));
-			rb_config.set_target_size(Size2(target_width, target_height));
+			rb_config.set_target_size(Size2(static_cast<real_t>(target_width), static_cast<real_t>(target_height)));
 			rb_config.set_view_count(p_viewport->view_count);
 			rb_config.set_scaling_3d_mode(scaling_3d_mode);
 			rb_config.set_msaa_3d(msaa_3d);
@@ -270,7 +270,7 @@ void RendererViewport::_draw_3d(Viewport *p_viewport) {
 			max_size = CLAMP(max_size, viewport_size / (32 * 32), viewport_size / (2 * 2)); // At least one depth pixel for every 16x16 region. At most one depth pixel for every 2x2 region.
 
 			float height = Math::sqrt(max_size / aspect);
-			Size2i new_size = Size2i(height * aspect, height);
+			Size2i new_size = Size2i(static_cast<int32_t>(height * aspect), static_cast<int32_t>(height));
 			RendererSceneOcclusionCull::get_singleton()->buffer_set_size(p_viewport->self, new_size);
 			p_viewport->occlusion_buffer_dirty = false;
 		}
@@ -363,7 +363,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 	if (can_draw_2d) {
 		RBMap<Viewport::CanvasKey, Viewport::CanvasData *> canvas_map;
 
-		Rect2 clip_rect(0, 0, p_viewport->size.x, p_viewport->size.y);
+		Rect2 clip_rect(0, 0, static_cast<real_t>(p_viewport->size.x), static_cast<real_t>(p_viewport->size.y));
 		RendererCanvasRender::Light *lights = nullptr;
 		RendererCanvasRender::Light *lights_with_shadow = nullptr;
 
@@ -390,7 +390,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 					if (!RSG::canvas->_interpolation_data.interpolation_enabled || !F->interpolated) {
 						F->xform_cache = xf * F->xform_curr;
 					} else {
-						real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+						real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 						TransformInterpolator::interpolate_transform_2d(F->xform_prev, F->xform_curr, F->xform_cache, f);
 						F->xform_cache = xf * F->xform_cache;
 					}
@@ -436,7 +436,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 					if (!RSG::canvas->_interpolation_data.interpolation_enabled || !cl->interpolated) {
 						cl->xform_cache = xf * cl->xform_curr;
 					} else {
-						real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+						real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 						TransformInterpolator::interpolate_transform_2d(cl->xform_prev, cl->xform_curr, cl->xform_cache, f);
 						cl->xform_cache = xf * cl->xform_cache;
 					}
@@ -472,7 +472,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 					if (!RSG::canvas->_interpolation_data.interpolation_enabled || !cl->interpolated) {
 						cl->xform_cache = xf * cl->xform_curr;
 					} else {
-						real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+						real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 						TransformInterpolator::interpolate_transform_2d(cl->xform_prev, cl->xform_curr, cl->xform_cache, f);
 						cl->xform_cache = xf * cl->xform_cache;
 					}
@@ -513,7 +513,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 					if (!RSG::canvas->_interpolation_data.interpolation_enabled || !F->interpolated) {
 						F->xform_cache = xf * F->xform_curr;
 					} else {
-						real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+						real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 						TransformInterpolator::interpolate_transform_2d(F->xform_prev, F->xform_curr, F->xform_cache, f);
 						F->xform_cache = xf * F->xform_cache;
 					}
@@ -529,7 +529,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 			while (light) {
 				RENDER_TIMESTAMP("Render PointLight2D Shadow");
 
-				RSG::canvas_render->light_update_shadow(light->light_internal, shadow_count++, light->xform_cache.affine_inverse(), light->item_shadow_mask, light->radius_cache / 1000.0, light->radius_cache * 1.1, occluders, light->rect_cache);
+				RSG::canvas_render->light_update_shadow(light->light_internal, shadow_count++, light->xform_cache.affine_inverse(), light->item_shadow_mask, static_cast<float>(light->radius_cache / 1000.0), static_cast<float>(light->radius_cache * 1.1), occluders, light->rect_cache);
 				light = light->shadows_next_ptr;
 			}
 
@@ -544,8 +544,8 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 				float cull_distance = light->directional_distance;
 
 				Vector2 light_dir_sign;
-				light_dir_sign.x = (Math::abs(light_dir.x) < CMP_EPSILON) ? 0.0 : ((light_dir.x > 0.0) ? 1.0 : -1.0);
-				light_dir_sign.y = (Math::abs(light_dir.y) < CMP_EPSILON) ? 0.0 : ((light_dir.y > 0.0) ? 1.0 : -1.0);
+				light_dir_sign.x = (Math::abs(light_dir.x) < CMP_EPSILON) ? real_t(0.0) : ((light_dir.x > 0.0) ? real_t(1.0) : real_t(-1.0));
+				light_dir_sign.y = (Math::abs(light_dir.y) < CMP_EPSILON) ? real_t(0.0) : ((light_dir.y > 0.0) ? real_t(1.0) : real_t(-1.0));
 
 				Vector2 points[6];
 				int point_count = 0;
@@ -599,7 +599,7 @@ void RendererViewport::_draw_viewport(Viewport *p_viewport) {
 						if (!RSG::canvas->_interpolation_data.interpolation_enabled || !F->interpolated) {
 							F->xform_cache = xf * F->xform_curr;
 						} else {
-							real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+							real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 							TransformInterpolator::interpolate_transform_2d(F->xform_prev, F->xform_curr, F->xform_cache, f);
 							F->xform_cache = xf * F->xform_cache;
 						}
@@ -765,7 +765,7 @@ void RendererViewport::draw_viewports(bool p_swap_buffers) {
 	//determine what is visible
 	draw_viewports_pass++;
 
-	for (int i = sorted_active_viewports.size() - 1; i >= 0; i--) { //to compute parent dependency, must go in reverse draw order
+	for (int i = static_cast<int>(sorted_active_viewports.size() - 1); i >= 0; i--) { //to compute parent dependency, must go in reverse draw order
 		Viewport *vp = sorted_active_viewports[i];
 
 		if (vp->update_mode == RSE::VIEWPORT_UPDATE_DISABLED) {
@@ -849,10 +849,10 @@ void RendererViewport::draw_viewports(bool p_swap_buffers) {
 				Rect2i region = xr_interface->get_render_region();
 
 				if (vp->size != vp->internal_size) {
-					region.size.width = region.size.width / double(vp->size.width) * double(vp->internal_size.width);
-					region.size.height = region.size.height / double(vp->size.height) * double(vp->internal_size.height);
-					region.position.x = region.position.x / double(vp->size.width) * double(vp->internal_size.width);
-					region.position.y = region.position.y / double(vp->size.height) * double(vp->internal_size.height);
+					region.size.width = static_cast<int32_t>(region.size.width / double(vp->size.width) * double(vp->internal_size.width));
+					region.size.height = static_cast<int32_t>(region.size.height / double(vp->size.height) * double(vp->internal_size.height));
+					region.position.x = static_cast<int32_t>(region.position.x / double(vp->size.width) * double(vp->internal_size.width));
+					region.position.y = static_cast<int32_t>(region.position.y / double(vp->size.height) * double(vp->internal_size.height));
 				}
 
 				// Sometimes the openxr swapchain has been recreated but the viewport has not been
@@ -873,7 +873,7 @@ void RendererViewport::draw_viewports(bool p_swap_buffers) {
 				if (vp->viewport_to_screen != DisplayServerEnums::INVALID_WINDOW_ID) {
 					if (RSG::rasterizer->is_opengl()) {
 						if (blits.size() > 0) {
-							RSG::rasterizer->blit_render_targets_to_screen(vp->viewport_to_screen, blits.ptr(), blits.size());
+							RSG::rasterizer->blit_render_targets_to_screen(vp->viewport_to_screen, blits.ptr(), static_cast<int>(blits.size()));
 							RSG::rasterizer->gl_end_frame(p_swap_buffers);
 						}
 					} else if (blits.size() > 0) {
@@ -946,7 +946,7 @@ void RendererViewport::draw_viewports(bool p_swap_buffers) {
 	GodotProfileZoneGrouped(_profile_zone, "rasterizer->blit_render_targets_to_screen");
 	if (p_swap_buffers && !blit_to_screen_list.is_empty()) {
 		for (const KeyValue<int, Vector<RenderingServerTypes::BlitToScreen>> &E : blit_to_screen_list) {
-			RSG::rasterizer->blit_render_targets_to_screen(E.key, E.value.ptr(), E.value.size());
+			RSG::rasterizer->blit_render_targets_to_screen(E.key, E.value.ptr(), static_cast<int>(E.value.size()));
 		}
 	}
 }
@@ -1056,7 +1056,7 @@ void RendererViewport::viewport_set_scaling_3d_scale(RID p_viewport, float p_sca
 		return;
 	}
 
-	viewport->scaling_3d_scale = CLAMP(p_scaling_3d_scale, 0.1, 2.0);
+	viewport->scaling_3d_scale = static_cast<float>(CLAMP(p_scaling_3d_scale, 0.1, 2.0));
 	_configure_3d_render_buffers(viewport);
 }
 
@@ -1125,8 +1125,8 @@ void RendererViewport::viewport_attach_to_screen(RID p_viewport, const Rect2 &p_
 		// If using OpenGL we can optimize this operation by rendering directly to system_fbo
 		// instead of rendering to fbo and copying to system_fbo after
 		if (RSG::rasterizer->is_low_end() && viewport->viewport_render_direct_to_screen) {
-			RSG::texture_storage->render_target_set_size(viewport->render_target, p_rect.size.x, p_rect.size.y, viewport->view_count);
-			RSG::texture_storage->render_target_set_position(viewport->render_target, p_rect.position.x, p_rect.position.y);
+			RSG::texture_storage->render_target_set_size(viewport->render_target, static_cast<int>(p_rect.size.x), static_cast<int>(p_rect.size.y), viewport->view_count);
+			RSG::texture_storage->render_target_set_position(viewport->render_target, static_cast<int>(p_rect.position.x), static_cast<int>(p_rect.position.y));
 		}
 
 		viewport->viewport_to_screen_rect = p_rect;
@@ -1162,8 +1162,8 @@ void RendererViewport::viewport_set_render_direct_to_screen(RID p_viewport, bool
 
 	// if attached to screen already, setup screen size and position, this needs to happen after setting flag to avoid an unnecessary buffer allocation
 	if (RSG::rasterizer->is_low_end() && viewport->viewport_to_screen_rect != Rect2() && p_enable) {
-		RSG::texture_storage->render_target_set_size(viewport->render_target, viewport->viewport_to_screen_rect.size.x, viewport->viewport_to_screen_rect.size.y, viewport->view_count);
-		RSG::texture_storage->render_target_set_position(viewport->render_target, viewport->viewport_to_screen_rect.position.x, viewport->viewport_to_screen_rect.position.y);
+		RSG::texture_storage->render_target_set_size(viewport->render_target, static_cast<int>(viewport->viewport_to_screen_rect.size.x), static_cast<int>(viewport->viewport_to_screen_rect.size.y), viewport->view_count);
+		RSG::texture_storage->render_target_set_position(viewport->render_target, static_cast<int>(viewport->viewport_to_screen_rect.position.x), static_cast<int>(viewport->viewport_to_screen_rect.position.y));
 	}
 }
 
@@ -1539,14 +1539,14 @@ float RendererViewport::viewport_get_measured_render_time_cpu(RID p_viewport) co
 	Viewport *viewport = viewport_owner.get_or_null(p_viewport);
 	ERR_FAIL_NULL_V(viewport, 0);
 
-	return double(viewport->time_cpu_end - viewport->time_cpu_begin) / 1000.0;
+	return static_cast<float>(double(viewport->time_cpu_end - viewport->time_cpu_begin) / 1000.0);
 }
 
 float RendererViewport::viewport_get_measured_render_time_gpu(RID p_viewport) const {
 	Viewport *viewport = viewport_owner.get_or_null(p_viewport);
 	ERR_FAIL_NULL_V(viewport, 0);
 
-	return double((viewport->time_gpu_end - viewport->time_gpu_begin) / 1000) / 1000.0;
+	return static_cast<float>(double((viewport->time_gpu_end - viewport->time_gpu_begin) / 1000) / 1000.0);
 }
 
 void RendererViewport::viewport_set_snap_2d_transforms_to_pixel(RID p_viewport, bool p_enabled) {

@@ -55,7 +55,7 @@ private:
 		bool dof_blur_near_enabled = false;
 		float dof_blur_near_distance = 2;
 		float dof_blur_near_transition = 1;
-		float dof_blur_amount = 0.1;
+		float dof_blur_amount = 0.1f;
 	};
 
 	RSE::DOFBlurQuality dof_blur_quality = RSE::DOF_BLUR_QUALITY_MEDIUM;

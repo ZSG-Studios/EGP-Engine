@@ -3661,7 +3661,7 @@ bool ShaderLanguage::_validate_function_call(BlockNode *p_block, const FunctionI
 		args3.push_back(p_func->arguments[i]->get_array_size());
 	}
 
-	int argcount = args.size();
+	int64_t argcount = args.size();
 
 	if (stages) {
 		// Stage functions can be used in custom functions as well, that why need to check them all.
@@ -3993,7 +3993,7 @@ bool ShaderLanguage::_validate_function_call(BlockNode *p_block, const FunctionI
 		return false;
 	}
 
-	int last_arg_count = 0;
+	int64_t last_arg_count = 0;
 	bool exists = false;
 	String arg_list = "";
 	bool overload_fail = false;
@@ -4199,7 +4199,7 @@ bool ShaderLanguage::_parse_function_arguments(BlockNode *p_block, const Functio
 			tk = _get_token();
 
 			if (tk.type == TK_CURSOR) {
-				*r_complete_arg = p_func->arguments.size() - 1;
+				*r_complete_arg = static_cast<int>(p_func->arguments.size() - 1);
 			} else {
 				_set_tkpos(pos);
 			}
@@ -4348,12 +4348,12 @@ bool ShaderLanguage::convert_constant(const ConstantNode *p_constant, DataType p
 bool ShaderLanguage::convert_scalar(DataType p_from_type, DataType p_to_type, const Scalar *p_scalar, Scalar *p_value) {
 	if (p_from_type == TYPE_INT && p_to_type == TYPE_FLOAT) {
 		if (p_scalar && p_value) {
-			p_value->real = p_scalar->sint;
+			p_value->real = static_cast<float>(p_scalar->sint);
 		}
 		return true;
 	} else if (p_from_type == TYPE_UINT && p_to_type == TYPE_FLOAT) {
 		if (p_scalar && p_value) {
-			p_value->real = p_scalar->uint;
+			p_value->real = static_cast<float>(p_scalar->uint);
 		}
 		return true;
 	} else if (p_from_type == TYPE_INT && p_to_type == TYPE_UINT) {
@@ -6177,7 +6177,7 @@ ShaderLanguage::Node *ShaderLanguage::_parse_expression(BlockNode *p_block, cons
 		} else if (tk.type == TK_FLOAT_CONSTANT) {
 			ConstantNode *constant = alloc_node<ConstantNode>();
 			Scalar v;
-			v.real = tk.constant;
+			v.real = static_cast<float>(tk.constant);
 			constant->values.push_back(v);
 			constant->datatype = TYPE_FLOAT;
 			expr = constant;
@@ -7034,9 +7034,9 @@ ShaderLanguage::Node *ShaderLanguage::_parse_expression(BlockNode *p_block, cons
 				StringName member_struct_name = "";
 				int array_size = 0;
 
-				RBSet<char> position_symbols;
-				RBSet<char> color_symbols;
-				RBSet<char> texture_symbols;
+				RBSet<char32_t> position_symbols;
+				RBSet<char32_t> color_symbols;
+				RBSet<char32_t> texture_symbols;
 
 				bool mix_error = false;
 
@@ -8522,8 +8522,8 @@ Error ShaderLanguage::_parse_block(BlockNode *p_block, const FunctionInfo &p_fun
 									}
 								}
 								if (unknown_size) {
-									decl.size = decl.initializer.size();
-									var.array_size = decl.initializer.size();
+									decl.size = static_cast<uint32_t>(decl.initializer.size());
+									var.array_size = static_cast<int>(decl.initializer.size());
 								} else if (decl.initializer.size() != var.array_size) {
 									_set_error(vformat(RTR("Array size mismatch. Expected %d elements (found %d)."), var.array_size, decl.initializer.size()));
 									return ERR_PARSE_ERROR;
@@ -9413,7 +9413,13 @@ Error ShaderLanguage::_parse_shader(const HashMap<StringName, FunctionInfo> &p_f
 					tk = _get_token();
 
 					if (tk.is_integer_constant()) {
-						const int reference_value = tk.constant;
+						// Check the constant before converting it: a value past the int range would not convert to a valid int.
+						if (tk.constant > INT32_MAX) {
+							_set_error(vformat(RTR("Stencil mode reference value cannot be greater than 255: '%s'."), String::num(tk.constant, 0)));
+							return ERR_PARSE_ERROR;
+						}
+
+						const int reference_value = static_cast<int>(tk.constant);
 
 						if (shader->stencil_reference != -1) {
 							_set_error(vformat(RTR("Duplicated stencil mode reference value: '%s'."), reference_value));
@@ -10048,7 +10054,7 @@ Error ShaderLanguage::_parse_shader(const HashMap<StringName, FunctionInfo> &p_f
 										if (type == TYPE_INT) {
 											uniform.hint_range[2] = 1;
 										} else {
-											uniform.hint_range[2] = 0.001;
+											uniform.hint_range[2] = 0.001f;
 										}
 									}
 
@@ -10123,13 +10129,14 @@ Error ShaderLanguage::_parse_shader(const HashMap<StringName, FunctionInfo> &p_f
 										return ERR_PARSE_ERROR;
 									}
 
-									custom_instance_index = tk.constant;
 									current_uniform_instance_index_defined = true;
 
-									if (custom_instance_index >= MAX_INSTANCE_UNIFORM_INDICES) {
+									// Check the constant before converting it: a value past the int range would not convert to a valid index.
+									if (tk.constant >= MAX_INSTANCE_UNIFORM_INDICES) {
 										_set_error(vformat(RTR("Allowed instance uniform indices must be within [0..%d] range."), MAX_INSTANCE_UNIFORM_INDICES - 1));
 										return ERR_PARSE_ERROR;
 									}
+									custom_instance_index = static_cast<int>(tk.constant);
 
 									tk = _get_token();
 
@@ -10700,8 +10707,8 @@ Error ShaderLanguage::_parse_shader(const HashMap<StringName, FunctionInfo> &p_f
 										}
 									}
 									if (unknown_size) {
-										decl.size = decl.initializer.size();
-										constant.array_size = decl.initializer.size();
+										decl.size = static_cast<uint32_t>(decl.initializer.size());
+										constant.array_size = static_cast<int>(decl.initializer.size());
 									} else if (decl.initializer.size() != constant.array_size) {
 										_set_error(vformat(RTR("Array size mismatch. Expected %d elements (found %d)."), constant.array_size, decl.initializer.size()));
 										return ERR_PARSE_ERROR;
@@ -11235,7 +11242,7 @@ bool ShaderLanguage::has_builtin(const HashMap<StringName, ShaderLanguage::Funct
 Error ShaderLanguage::_find_last_flow_op_in_op(ControlFlowNode *p_flow, FlowOperation p_op) {
 	bool found = false;
 
-	for (int i = p_flow->blocks.size() - 1; i >= 0; i--) {
+	for (int64_t i = p_flow->blocks.size() - 1; i >= 0; i--) {
 		if (p_flow->blocks[i]->type == Node::NODE_TYPE_BLOCK) {
 			BlockNode *last_block = static_cast<BlockNode *>(p_flow->blocks[i]);
 			if (_find_last_flow_op_in_block(last_block, p_op) == OK) {
@@ -11575,8 +11582,8 @@ Error ShaderLanguage::complete(const String &p_code, const ShaderCompileInfo &p_
 
 	// Adds context keywords.
 	if (keyword_completion_context != CF_UNSPECIFIED) {
-		constexpr int sz = std_size(keyword_list);
-		for (int i = 0; i < sz; i++) {
+		constexpr size_t sz = std_size(keyword_list);
+		for (size_t i = 0; i < sz; i++) {
 			if (keyword_list[i].flags == CF_UNSPECIFIED) {
 				break; // Ignore hint keywords (parsed below).
 			}
