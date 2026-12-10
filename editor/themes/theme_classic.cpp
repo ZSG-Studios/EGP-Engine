@@ -57,11 +57,11 @@ void ThemeClassic::populate_shared_styles(const Ref<EditorTheme> &p_theme, Edito
 		// Ensure base colors are in the 0..1 luminance range to avoid 8-bit integer overflow or text rendering issues.
 		// Some places in the editor use 8-bit integer colors.
 		p_config.dark_color_1 = p_config.base_color.lerp(Color(0, 0, 0, 1), p_config.contrast).clamp();
-		p_config.dark_color_2 = p_config.base_color.lerp(Color(0, 0, 0, 1), p_config.contrast * 1.5f).clamp();
+		p_config.dark_color_2 = p_config.base_color.lerp(Color(0, 0, 0, 1), static_cast<float>(p_config.contrast * 1.5)).clamp();
 		p_config.dark_color_3 = p_config.base_color.lerp(Color(0, 0, 0, 1), p_config.contrast * 2).clamp();
 
 		p_config.contrast_color_1 = p_config.base_color.lerp(p_config.mono_color, MAX(p_config.contrast, p_config.default_contrast));
-		p_config.contrast_color_2 = p_config.base_color.lerp(p_config.mono_color, MAX(p_config.contrast * 1.5f, p_config.default_contrast * 1.5f));
+		p_config.contrast_color_2 = p_config.base_color.lerp(p_config.mono_color, static_cast<float>(MAX(p_config.contrast * 1.5, p_config.default_contrast * 1.5)));
 
 		p_config.highlight_color = Color(p_config.accent_color.r, p_config.accent_color.g, p_config.accent_color.b, 0.275f);
 		p_config.highlight_disabled_color = p_config.highlight_color.lerp(p_config.dark_icon_and_font ? Color(0, 0, 0) : Color(1, 1, 1), 0.5);
@@ -202,7 +202,7 @@ void ThemeClassic::populate_shared_styles(const Ref<EditorTheme> &p_theme, Edito
 		p_theme->set_color("axis_w_color", EditorStringName(Editor), Color(0.55f, 0.55f, 0.55f));
 		p_theme->set_color("axis_view_plane_color", EditorStringName(Editor), Color(0.75f, 0.75f, 0.75f, 0.33f));
 
-		const float prop_color_saturation = p_config.accent_color.get_s() * 0.75f;
+		const float prop_color_saturation = static_cast<float>(p_config.accent_color.get_s() * 0.75);
 		const float prop_color_value = p_config.accent_color.get_v();
 
 		p_theme->set_color("property_color_x", EditorStringName(Editor), Color::from_hsv(static_cast<float>(0.0 / 3.0 + 0.05), prop_color_saturation, prop_color_value));
@@ -298,7 +298,7 @@ void ThemeClassic::populate_shared_styles(const Ref<EditorTheme> &p_theme, Edito
 			p_config.popup_style->set_corner_radius_all(0);
 
 			p_config.popup_border_style = p_config.popup_style->duplicate();
-			p_config.popup_border_style->set_content_margin_all(MAX(EDSCALE_RND(1), p_config.border_width) + 2 + EDSCALE_RND(p_config.base_margin * 1.5f));
+			p_config.popup_border_style->set_content_margin_all(static_cast<float>(MAX(EDSCALE_RND(1), p_config.border_width) + 2 + EDSCALE_RND(p_config.base_margin * 1.5)));
 			// Always display a border for popups like PopupMenus so they can be distinguished from their background.
 			p_config.popup_border_style->set_border_width_all(static_cast<int>(MAX(EDSCALE_RND(1), p_config.border_width)));
 			if (p_config.draw_extra_borders) {
@@ -376,7 +376,7 @@ void ThemeClassic::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edi
 
 			Ref<StyleBoxFlat> style_tooltip = p_config.popup_style->duplicate();
 			style_tooltip->set_shadow_size(0);
-			style_tooltip->set_content_margin_all(EDSCALE_RND(p_config.base_margin * 0.5f));
+			style_tooltip->set_content_margin_all(static_cast<float>(EDSCALE_RND(p_config.base_margin * 0.5)));
 			style_tooltip->set_bg_color(p_config.dark_color_3 * Color(0.8f, 0.8f, 0.8f, 0.9f));
 			if (p_config.draw_extra_borders) {
 				style_tooltip->set_border_width_all(static_cast<int>(EDSCALE_RND(1)));
@@ -626,8 +626,8 @@ void ThemeClassic::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edi
 			p_theme->set_constant("h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.increased_margin + 2)));
 			p_theme->set_constant("guide_width", "Tree", p_config.border_width);
 			p_theme->set_constant("item_margin", "Tree", static_cast<int>(EDSCALE_RND(MAX(3 * p_config.increased_margin, 12))));
-			p_theme->set_constant("inner_item_margin_top", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
-			p_theme->set_constant("inner_item_margin_bottom", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75f)));
+			p_theme->set_constant("inner_item_margin_top", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
+			p_theme->set_constant("inner_item_margin_bottom", "Tree", static_cast<int>(EDSCALE_RND(p_config.base_margin * 0.75)));
 			p_theme->set_constant("inner_item_margin_left", "Tree", static_cast<int>(EDSCALE_RND(p_config.increased_margin)));
 			p_theme->set_constant("inner_item_margin_right", "Tree", static_cast<int>(EDSCALE_RND(p_config.increased_margin)));
 			p_theme->set_constant("check_h_separation", "Tree", static_cast<int>(EDSCALE_RND(p_config.increased_margin + 2)));
@@ -660,8 +660,8 @@ void ThemeClassic::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edi
 			p_theme->set_constant("draw_guides", "Tree", !draw_relationship_lines || p_config.relationship_line_opacity < 0.01);
 			p_theme->set_color("guide_color", "Tree", guide_color);
 
-			Color parent_line_color = p_config.mono_color * Color(1, 1, 1, CLAMP(p_config.relationship_line_opacity + 0.45f, 0.0f, 1.0f));
-			Color children_line_color = p_config.mono_color * Color(1, 1, 1, CLAMP(p_config.relationship_line_opacity + 0.25f, 0.0f, 1.0f));
+			Color parent_line_color = p_config.mono_color * Color(1, 1, 1, static_cast<float>(CLAMP(p_config.relationship_line_opacity + 0.45, 0.0, 1.0)));
+			Color children_line_color = p_config.mono_color * Color(1, 1, 1, static_cast<float>(CLAMP(p_config.relationship_line_opacity + 0.25, 0.0, 1.0)));
 
 			p_theme->set_constant("draw_relationship_lines", "Tree", draw_relationship_lines && p_config.relationship_line_opacity >= 0.01);
 			p_theme->set_constant("relationship_line_width", "Tree", relationship_line_width);
@@ -1486,7 +1486,7 @@ void ThemeClassic::populate_standard_styles(const Ref<EditorTheme> &p_theme, Edi
 			graphframe_sb->set_border_width_all(gf_border_width);
 			graphframe_sb->set_border_color(high_contrast_borders ? gn_bg_color.lightened(0.2f) : gn_bg_color.darkened(0.3f));
 			graphframe_sb->set_shadow_size(static_cast<int>(EDSCALE_RND(8)));
-			graphframe_sb->set_shadow_color(Color(p_config.shadow_color, p_config.shadow_color.a * 0.25f));
+			graphframe_sb->set_shadow_color(Color(p_config.shadow_color, static_cast<float>(p_config.shadow_color.a * 0.25)));
 			graphframe_sb->set_anti_aliased(true);
 
 			Ref<StyleBoxFlat> graphframe_sb_selected = graphframe_sb->duplicate();
@@ -2203,10 +2203,10 @@ void ThemeClassic::populate_editor_styles(const Ref<EditorTheme> &p_theme, Edito
 
 		Color inspector_indent_color = p_config.accent_color;
 		inspector_indent_color.a = 0.2f;
-		Ref<StyleBoxFlat> inspector_indent_style = EditorThemeManager::make_flat_stylebox(inspector_indent_color, EDSCALE_RND(2.0f), 0, EDSCALE_RND(2.0f), 0);
+		Ref<StyleBoxFlat> inspector_indent_style = EditorThemeManager::make_flat_stylebox(inspector_indent_color, static_cast<float>(EDSCALE_RND(2.0)), 0, static_cast<float>(EDSCALE_RND(2.0)), 0);
 		p_theme->set_stylebox("indent_box", "EditorInspectorSection", inspector_indent_style);
-		p_theme->set_constant("indent_size", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(6.0f)));
-		p_theme->set_constant("h_separation", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(2.0f)));
+		p_theme->set_constant("indent_size", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(6.0)));
+		p_theme->set_constant("h_separation", "EditorInspectorSection", static_cast<int>(EDSCALE_RND(2.0)));
 
 		Color prop_subsection_stylebox_color = Color(1, 1, 1, 0);
 		p_theme->set_color("prop_subsection_stylebox_color", EditorStringName(Editor), prop_subsection_stylebox_color);
@@ -2241,7 +2241,7 @@ void ThemeClassic::populate_editor_styles(const Ref<EditorTheme> &p_theme, Edito
 		for (int i = 0; i < 16; i++) {
 			Color si_base_color = p_config.accent_color;
 
-			float hue_rotate = (i * 2 % 16) / 16.0f;
+			float hue_rotate = static_cast<float>((i * 2 % 16) / 16.0);
 			si_base_color.set_hsv(Math::fmod(float(si_base_color.get_h() + hue_rotate), float(1.0)), si_base_color.get_s(), si_base_color.get_v());
 			si_base_color = p_config.accent_color.lerp(si_base_color, p_config.subresource_hue_tint);
 
@@ -2519,7 +2519,7 @@ void ThemeClassic::populate_editor_styles(const Ref<EditorTheme> &p_theme, Edito
 			theme_preview_picker_bg_color.a = 0.2f;
 			Ref<StyleBoxFlat> theme_preview_picker_sb = EditorThemeManager::make_flat_stylebox(theme_preview_picker_bg_color, 0, 0, 0, 0);
 			theme_preview_picker_sb->set_border_color(p_config.accent_color);
-			theme_preview_picker_sb->set_border_width_all(static_cast<int>(EDSCALE_RND(1.0f)));
+			theme_preview_picker_sb->set_border_width_all(static_cast<int>(EDSCALE_RND(1.0)));
 			p_theme->set_stylebox("preview_picker_overlay", "ThemeEditor", theme_preview_picker_sb);
 
 			Color theme_preview_picker_label_bg_color = p_config.accent_color;
