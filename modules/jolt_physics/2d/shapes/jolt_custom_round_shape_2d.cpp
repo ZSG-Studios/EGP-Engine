@@ -241,14 +241,16 @@ void JoltCustomRoundShape2D::Draw(JPH::DebugRenderer *p_renderer, JPH::RMat44Arg
 	const JPH::Mat44 to_capsule = to_shape.Transposed3x3();
 	const JPH::Color color = p_use_material_colors ? GetMaterial()->GetDebugColor() : p_color;
 
-	JPH::RVec3 previous;
-	for (int i = 0; i <= SEGMENTS; i++) {
-		const float angle = static_cast<float>(i) * (2.0f * JPH::JPH_PI / static_cast<float>(SEGMENTS));
+	const auto outline_point = [&](int p_index) -> JPH::RVec3 {
+		const float angle = static_cast<float>(p_index) * (2.0f * JPH::JPH_PI / static_cast<float>(SEGMENTS));
 		const JPH::Vec3 direction(JPH::Cos(angle), JPH::Sin(angle), 0.0f);
-		const JPH::RVec3 point = p_center_of_mass_transform * to_shape.Multiply3x3(get_capsule_support(to_capsule.Multiply3x3(direction), radius, half_height));
-		if (i > 0) {
-			p_renderer->DrawLine(previous, point, color);
-		}
+		return p_center_of_mass_transform * to_shape.Multiply3x3(get_capsule_support(to_capsule.Multiply3x3(direction), radius, half_height));
+	};
+
+	JPH::RVec3 previous = outline_point(0);
+	for (int i = 1; i <= SEGMENTS; i++) {
+		const JPH::RVec3 point = outline_point(i);
+		p_renderer->DrawLine(previous, point, color);
 		previous = point;
 	}
 }
