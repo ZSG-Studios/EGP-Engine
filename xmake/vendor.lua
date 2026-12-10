@@ -55,19 +55,15 @@ function groups(p, plat, arch, mode)
         assert(not result[group.name], "Duplicate engine vendor group: " .. group.name)
         result[group.name] = mapped
     end
-    -- Jolt Physics is engine-local (modules/jolt_physics): every .cpp of the extract, with the ABI
-    -- defines the module uses too (graph.jolt_defines) and the qualified x86-64 baseline.
-    local jolt_root = path.join(p.original,"thirdparty/jolt_physics")
-    if os.isdir(jolt_root) then
-        local defines = graph.jolt_defines()
-        local files = {}
-        for _, file in ipairs(os.files(path.join(jolt_root,"Jolt/**.cpp"))) do table.insert(files,remap(file)) end
-        table.sort(files)
-        assert(not result["jolt-physics"], "Duplicate engine vendor group: jolt-physics")
-        result["jolt-physics"] = {name = "jolt-physics", files = files, includedirs = {remap(jolt_root)},
-            defines = table.copy(defines), cflags = {}, cxxflags = {},
-            cxflags = plat == "windows" and {"/d2archSSE42"} or {"-msse4.2", "-mpopcnt"},
-            exports = {includedirs = {remap(jolt_root)}, defines = table.copy(defines)}}
+    -- The jolt-physics group comes from egp-tools engine-modules.json. Jolt aborts at start-up when
+    -- its feature bits differ, so the group must export exactly the module's defines (graph.jolt_defines).
+    local jolt = result["jolt-physics"]
+    if jolt then
+        local expected, exported = table.copy(graph.jolt_defines()), table.copy(jolt.exports.defines)
+        table.sort(expected)
+        table.sort(exported)
+        assert(table.concat(expected, " ") == table.concat(exported, " "),
+            "jolt-physics exports " .. table.concat(exported, " ") .. " but modules/jolt_physics uses " .. table.concat(expected, " "))
     end
     cache[key]=result
     return result
