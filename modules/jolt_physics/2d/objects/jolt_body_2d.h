@@ -77,6 +77,7 @@ private:
 	LocalVector<RID> exceptions;
 	LocalVector<Contact> contacts;
 	LocalVector<JoltArea2D *> areas;
+	LocalVector<uint32_t> area_ref_counts; // Parallel to areas: add_area calls not yet matched by remove_area, as GodotBody2D counts.
 	LocalVector<JoltJoint2D *> joints;
 
 	Variant custom_integration_userdata;
@@ -85,6 +86,7 @@ private:
 
 	Vector2 center_of_mass_custom;
 	Vector2 constant_force;
+	Vector2 surface_linear_velocity; // Static and kinematic bodies: Godot's constant linear velocity, in px/s.
 	Vector2 total_gravity;
 
 	Callable state_sync_callback;
@@ -101,6 +103,7 @@ private:
 	real_t mass = real_t(1.0);
 	real_t inertia = real_t(0.0); // Zero means computed from the shapes (Godot 2D formulas, PLAN-B D7).
 	real_t constant_torque = real_t(0.0);
+	real_t surface_angular_velocity = real_t(0.0); // Static and kinematic bodies: Godot's constant angular velocity.
 	real_t gravity_scale = real_t(1.0);
 	real_t linear_damp = real_t(0.0);
 	real_t angular_damp = real_t(0.0);
@@ -117,6 +120,7 @@ private:
 	bool sleep_initially = false;
 	bool custom_center_of_mass = false;
 	bool custom_integrator = false;
+	bool kinematic_teleport_pending = true; // The first transform after becoming kinematic teleports, as in Godot.
 
 	virtual JPH::BroadPhaseLayer _get_broad_phase_layer() const override;
 	virtual JPH::ObjectLayer _get_object_layer() const override;
@@ -136,6 +140,7 @@ private:
 	void _update_mass_properties();
 	void _update_sleep_allowed();
 	void _update_group_filter();
+	void _insert_area_by_priority(JoltArea2D *p_area, uint32_t p_ref_count);
 
 	void _mode_changed();
 	virtual void _shapes_committed() override;
@@ -185,8 +190,8 @@ public:
 
 	// Surface velocity of a static or kinematic body (constant_linear_velocity, in px/s; constant_angular_velocity, in
 	// rad/s), which the contact listener applies to bodies touching it. Zero for rigid bodies.
-	Vector2 get_linear_surface_velocity() const;
-	real_t get_angular_surface_velocity() const;
+	Vector2 get_linear_surface_velocity() const { return is_static() || is_kinematic() ? surface_linear_velocity : Vector2(); }
+	real_t get_angular_surface_velocity() const { return is_static() || is_kinematic() ? surface_angular_velocity : real_t(0.0); }
 
 	virtual bool has_custom_center_of_mass() const override { return custom_center_of_mass; }
 	virtual Vector2 get_center_of_mass_custom() const override { return center_of_mass_custom; }
@@ -303,7 +308,7 @@ public:
 	virtual bool can_interact_with(const JoltArea2D &p_other) const override;
 
 	// Adapter state Jolt's SaveState does not hold (WP6 rollback): constant force and torque, the kinematic target, the
-	// surface velocity and the sleep and integrator flags. The areas own the overlap set and restore it after the bodies.
+	// surface velocity and the sleep, integrator and first-kinematic-teleport flags. The areas own the overlap set and restore it after the bodies.
 	// Called only between steps; restoring fires no callbacks and changes nothing when the bytes cannot be read.
 	virtual void save_rollback_state(JPH::StateRecorder &p_recorder) const override;
 	virtual bool restore_rollback_state(JPH::StateRecorder &p_recorder) override;

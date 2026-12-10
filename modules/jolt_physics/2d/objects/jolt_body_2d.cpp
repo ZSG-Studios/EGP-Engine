@@ -59,47 +59,6 @@ namespace {
 // angular velocity, but torques and contacts cannot turn it. Godot gets there when every shape has a zero-area bound.
 constexpr float JOLT_BODY_2D_INFINITE_INERTIA = 1.0e20f;
 
-// Surface velocity of static and kinematic bodies (Godot's constant linear and angular velocity, PLAN-B 5.3 and T-B13).
-// The contract header has no member for it, so it is kept here, keyed by the body's RID. It is written only between
-// steps and read by the contact listener on Jolt's threads during the step, hence the read-write lock.
-struct JoltSurfaceVelocity2D {
-	Vector2 linear;
-	real_t angular = real_t(0.0);
-
-	bool is_zero() const { return linear == Vector2() && angular == real_t(0.0); }
-};
-
-class JoltSurfaceVelocities2D {
-	HashMap<uint64_t, JoltSurfaceVelocity2D> velocities;
-	mutable RWLock lock;
-
-public:
-	JoltSurfaceVelocity2D get(const RID &p_rid) const {
-		RWLockRead read_lock(lock);
-		const JoltSurfaceVelocity2D *velocity = velocities.getptr(p_rid.get_id());
-		return velocity != nullptr ? *velocity : JoltSurfaceVelocity2D();
-	}
-
-	void set(const RID &p_rid, const JoltSurfaceVelocity2D &p_velocity) {
-		RWLockWrite write_lock(lock);
-		if (p_velocity.is_zero()) {
-			velocities.erase(p_rid.get_id());
-		} else {
-			velocities.insert(p_rid.get_id(), p_velocity);
-		}
-	}
-
-	void erase(const RID &p_rid) {
-		RWLockWrite write_lock(lock);
-		velocities.erase(p_rid.get_id());
-	}
-};
-
-JoltSurfaceVelocities2D &jolt_surface_velocities_2d() {
-	static JoltSurfaceVelocities2D surface_velocities;
-	return surface_velocities;
-}
-
 // Wakes the bodies around a static body that moved or started carrying things, as GodotBody2D::wakeup_neighbours does.
 // Static bodies are never active themselves, so Jolt does not do it.
 void jolt_wake_up_bodies_around(JoltSpace2D &p_space, const JPH::AABox &p_bounds) {
@@ -340,6 +299,7 @@ void JoltBody2D::_mode_changed() {
 
 	if (is_kinematic()) {
 		kinematic_transform = get_transform();
+		kinematic_teleport_pending = true;
 	}
 
 	_update_mass_properties();
@@ -373,6 +333,7 @@ void JoltBody2D::_space_changing() {
 	sleep_initially = is_sleeping();
 
 	areas.clear();
+	area_ref_counts.clear();
 	_dequeue_call_queries();
 }
 
@@ -415,8 +376,6 @@ JoltBody2D::~JoltBody2D() {
 		joint->body_freed(this);
 	}
 
-	jolt_surface_velocities_2d().erase(rid);
-
 	if (direct_state != nullptr) {
 		memdelete(direct_state);
 		direct_state = nullptr;
@@ -434,10 +393,20 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 	if (!in_space()) {
 		jolt_settings->mPosition = position;
 		jolt_settings->mRotation = rotation;
-	} else if (is_kinematic()) {
+		if (is_kinematic()) {
+			kinematic_teleport_pending = false;
+		}
+	} else if (is_kinematic() && !kinematic_teleport_pending) {
 		// Reached in pre_step with MoveKinematic, so the body has the velocity of the move (PLAN-B 6.6, T-B4).
 		kinematic_transform = transform;
 	} else {
+		// The first transform a kinematic body gets after becoming kinematic is a teleport, as GodotBody2D's
+		// first_time_kinematic: placing it must not give it the velocity of the jump.
+		if (is_kinematic()) {
+			kinematic_transform = transform;
+			kinematic_teleport_pending = false;
+		}
+
 		const JPH::AABox old_bounds = jolt_body->GetWorldSpaceBounds();
 
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), position, rotation, JPH::EActivation::DontActivate);
@@ -459,13 +428,13 @@ Variant JoltBody2D::get_state(PS2DE::BodyState p_state) const {
 		case PS2DE::BODY_STATE_LINEAR_VELOCITY: {
 			// Static and kinematic bodies report their constant (surface) velocity on top of their own, as in Godot.
 			if (is_static() || is_kinematic()) {
-				return get_linear_velocity() + jolt_surface_velocities_2d().get(rid).linear;
+				return get_linear_velocity() + surface_linear_velocity;
 			}
 			return get_linear_velocity();
 		}
 		case PS2DE::BODY_STATE_ANGULAR_VELOCITY: {
 			if (is_static() || is_kinematic()) {
-				return get_angular_velocity() + jolt_surface_velocities_2d().get(rid).angular;
+				return get_angular_velocity() + surface_angular_velocity;
 			}
 			return get_angular_velocity();
 		}
@@ -670,9 +639,7 @@ real_t JoltBody2D::get_inverse_inertia() const {
 void JoltBody2D::set_linear_velocity(const Vector2 &p_velocity) {
 	if (is_static() || is_kinematic()) {
 		// Godot's constant linear velocity: the body itself does not move, but what touches it is carried along.
-		JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
-		surface_velocity.linear = p_velocity;
-		jolt_surface_velocities_2d().set(rid, surface_velocity);
+		surface_linear_velocity = p_velocity;
 
 		if (in_space() && is_static()) {
 			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
@@ -688,9 +655,7 @@ void JoltBody2D::set_linear_velocity(const Vector2 &p_velocity) {
 
 void JoltBody2D::set_angular_velocity(real_t p_velocity) {
 	if (is_static() || is_kinematic()) {
-		JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
-		surface_velocity.angular = p_velocity;
-		jolt_surface_velocities_2d().set(rid, surface_velocity);
+		surface_angular_velocity = p_velocity;
 
 		if (in_space() && is_static()) {
 			jolt_wake_up_bodies_around(*space, jolt_body->GetWorldSpaceBounds());
@@ -713,14 +678,6 @@ void JoltBody2D::set_axis_velocity(const Vector2 &p_axis_velocity) {
 	set_linear_velocity(linear_velocity);
 }
 
-Vector2 JoltBody2D::get_linear_surface_velocity() const {
-	return is_static() || is_kinematic() ? jolt_surface_velocities_2d().get(rid).linear : Vector2();
-}
-
-real_t JoltBody2D::get_angular_surface_velocity() const {
-	return is_static() || is_kinematic() ? jolt_surface_velocities_2d().get(rid).angular : real_t(0.0);
-}
-
 Vector2 JoltBody2D::get_velocity_at_position(const Vector2 &p_position) const {
 	if (unlikely(!in_space())) {
 		return Vector2();
@@ -732,9 +689,8 @@ Vector2 JoltBody2D::get_velocity_at_position(const Vector2 &p_position) const {
 	// Static and kinematic bodies add their surface velocity, so the contact listener (WP4) and the motion queries'
 	// collider velocity (WP5) see what Godot reports.
 	if (is_static() || is_kinematic()) {
-		const JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
-		linear_velocity += surface_velocity.linear;
-		angular_velocity += surface_velocity.angular;
+		linear_velocity += surface_linear_velocity;
+		angular_velocity += surface_angular_velocity;
 	}
 
 	const Vector2 com_to_position = p_position - get_center_of_mass();
@@ -936,7 +892,7 @@ bool JoltBody2D::has_collision_exception(const RID &p_excepted_body) const {
 	return exceptions.find(p_excepted_body) >= 0;
 }
 
-void JoltBody2D::add_area(JoltArea2D *p_area) {
+void JoltBody2D::_insert_area_by_priority(JoltArea2D *p_area, uint32_t p_ref_count) {
 	// Highest priority first: gravity and damping are folded in this order in pre_step.
 	uint32_t i = 0;
 	for (; i < areas.size(); i++) {
@@ -946,6 +902,18 @@ void JoltBody2D::add_area(JoltArea2D *p_area) {
 	}
 
 	areas.insert(i, p_area);
+	area_ref_counts.insert(i, p_ref_count);
+}
+
+void JoltBody2D::add_area(JoltArea2D *p_area) {
+	// Counted per call, as GodotBody2D::add_area: the area is listed once and dropped when its last overlap ends.
+	const int64_t index = areas.find(p_area);
+	if (index >= 0) {
+		area_ref_counts[static_cast<uint32_t>(index)]++;
+		return;
+	}
+
+	_insert_area_by_priority(p_area, 1);
 
 	if (jolt_area_has_override(*p_area)) {
 		wake_up();
@@ -953,7 +921,18 @@ void JoltBody2D::add_area(JoltArea2D *p_area) {
 }
 
 void JoltBody2D::remove_area(JoltArea2D *p_area) {
-	areas.erase(p_area);
+	const int64_t index = areas.find(p_area);
+	if (index < 0) {
+		return;
+	}
+
+	const uint32_t area_index = static_cast<uint32_t>(index);
+	if (--area_ref_counts[area_index] > 0) {
+		return;
+	}
+
+	areas.remove_at(area_index);
+	area_ref_counts.remove_at(area_index);
 
 	if (jolt_area_has_override(*p_area)) {
 		wake_up();
@@ -962,8 +941,14 @@ void JoltBody2D::remove_area(JoltArea2D *p_area) {
 
 void JoltBody2D::update_area(JoltArea2D *p_area, bool p_priority_changed) {
 	if (p_priority_changed) {
-		areas.erase(p_area);
-		add_area(p_area);
+		const int64_t index = areas.find(p_area);
+		if (index >= 0) {
+			const uint32_t area_index = static_cast<uint32_t>(index);
+			const uint32_t ref_count = area_ref_counts[area_index];
+			areas.remove_at(area_index);
+			area_ref_counts.remove_at(area_index);
+			_insert_area_by_priority(p_area, ref_count);
+		}
 	}
 
 	// The totals are recomputed in every pre_step; a sleeping body must wake to see the change.
@@ -1292,14 +1277,14 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 		p_recorder.Write(kinematic_transform.columns[i].y);
 	}
 
-	const JoltSurfaceVelocity2D surface_velocity = jolt_surface_velocities_2d().get(rid);
-	p_recorder.Write(surface_velocity.linear.x);
-	p_recorder.Write(surface_velocity.linear.y);
-	p_recorder.Write(surface_velocity.angular);
+	p_recorder.Write(surface_linear_velocity.x);
+	p_recorder.Write(surface_linear_velocity.y);
+	p_recorder.Write(surface_angular_velocity);
 
 	p_recorder.Write(static_cast<JPH::uint8>(is_sleeping() ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(sleep_allowed ? 1 : 0));
 	p_recorder.Write(static_cast<JPH::uint8>(custom_integrator ? 1 : 0));
+	p_recorder.Write(static_cast<JPH::uint8>(kinematic_teleport_pending ? 1 : 0));
 }
 
 bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -1316,17 +1301,20 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		p_recorder.Read(new_kinematic_transform.columns[i].y);
 	}
 
-	JoltSurfaceVelocity2D new_surface_velocity;
-	p_recorder.Read(new_surface_velocity.linear.x);
-	p_recorder.Read(new_surface_velocity.linear.y);
-	p_recorder.Read(new_surface_velocity.angular);
+	Vector2 new_surface_linear_velocity;
+	real_t new_surface_angular_velocity = real_t(0.0);
+	p_recorder.Read(new_surface_linear_velocity.x);
+	p_recorder.Read(new_surface_linear_velocity.y);
+	p_recorder.Read(new_surface_angular_velocity);
 
 	JPH::uint8 new_sleeping = 0;
 	JPH::uint8 new_sleep_allowed = 0;
 	JPH::uint8 new_custom_integrator = 0;
+	JPH::uint8 new_kinematic_teleport_pending = 0;
 	p_recorder.Read(new_sleeping);
 	p_recorder.Read(new_sleep_allowed);
 	p_recorder.Read(new_custom_integrator);
+	p_recorder.Read(new_kinematic_teleport_pending);
 	if (jolt_recorder_failed(p_recorder)) {
 		return false;
 	}
@@ -1334,11 +1322,13 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	constant_force = new_constant_force;
 	constant_torque = new_constant_torque;
 	kinematic_transform = new_kinematic_transform;
-	jolt_surface_velocities_2d().set(rid, new_surface_velocity);
+	surface_linear_velocity = new_surface_linear_velocity;
+	surface_angular_velocity = new_surface_angular_velocity;
 
 	// Jolt restores its own allow-sleeping flag and the accumulated forces; these are the adapter's copies.
 	sleep_allowed = new_sleep_allowed != 0;
 	custom_integrator = new_custom_integrator != 0;
+	kinematic_teleport_pending = new_kinematic_teleport_pending != 0;
 
 	// Between steps no activation listener is set, so this fires no callbacks.
 	const bool sleeping = new_sleeping != 0;
