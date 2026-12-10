@@ -193,7 +193,7 @@ class EditorBuildProfileManager : public AcceptDialog {
 	void _force_detect_classes_changed(const String &p_text);
 
 	struct DetectedFile {
-		uint32_t timestamp = 0;
+		uint64_t timestamp = 0;
 		String md5;
 		Vector<String> classes;
 		Vector<String> build_deps;
