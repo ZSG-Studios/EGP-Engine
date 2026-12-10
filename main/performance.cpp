@@ -163,7 +163,7 @@ int Performance::_get_node_count() const {
 
 int Performance::_get_orphan_node_count() const {
 #ifdef DEBUG_ENABLED
-	const int total_node_count = Node::total_node_count.get();
+	const int total_node_count = static_cast<int>(Node::total_node_count.get());
 	const int orphan_node_count = total_node_count - _get_node_count();
 	return orphan_node_count;
 #else
@@ -261,9 +261,9 @@ double Performance::get_monitor(Monitor p_monitor) const {
 		case TIME_NAVIGATION_PROCESS:
 			return _navigation_process_time;
 		case MEMORY_STATIC:
-			return Memory::get_mem_usage();
+			return static_cast<double>(Memory::get_mem_usage());
 		case MEMORY_STATIC_MAX:
-			return Memory::get_mem_max_usage();
+			return static_cast<double>(Memory::get_mem_max_usage());
 		case MEMORY_MESSAGE_BUFFER_MAX:
 			return MessageQueue::get_singleton()->get_max_buffer_usage();
 		case OBJECT_COUNT:
@@ -275,27 +275,27 @@ double Performance::get_monitor(Monitor p_monitor) const {
 		case OBJECT_ORPHAN_NODE_COUNT:
 			return _get_orphan_node_count();
 		case RENDER_TOTAL_OBJECTS_IN_FRAME:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME));
 		case RENDER_TOTAL_PRIMITIVES_IN_FRAME:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME));
 		case RENDER_TOTAL_DRAW_CALLS_IN_FRAME:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME));
 		case RENDER_VIDEO_MEM_USED:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_VIDEO_MEM_USED);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_VIDEO_MEM_USED));
 		case RENDER_TEXTURE_MEM_USED:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TEXTURE_MEM_USED);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_TEXTURE_MEM_USED));
 		case RENDER_BUFFER_MEM_USED:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_BUFFER_MEM_USED);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_BUFFER_MEM_USED));
 		case PIPELINE_COMPILATIONS_CANVAS:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS));
 		case PIPELINE_COMPILATIONS_MESH:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_MESH);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_MESH));
 		case PIPELINE_COMPILATIONS_SURFACE:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE));
 		case PIPELINE_COMPILATIONS_DRAW:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW));
 		case PIPELINE_COMPILATIONS_SPECIALIZATION:
-			return RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION);
+			return static_cast<double>(RS::get_singleton()->get_rendering_info(RSE::RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION));
 #ifndef PHYSICS_2D_DISABLED
 		case PHYSICS_2D_ACTIVE_OBJECTS:
 			return PhysicsServer2D::get_singleton()->get_process_info(PS2DE::INFO_ACTIVE_OBJECTS);
@@ -469,7 +469,7 @@ double Performance::get_monitor(Monitor p_monitor) const {
 #ifdef MODULE_TEXTURE_STREAMING_ENABLED
 		case RENDER_STREAMING_TEXTURE_MEM_USED: {
 			TextureStreaming *texture_streaming = TextureStreaming::get_singleton();
-			return texture_streaming ? texture_streaming->get_memory_budget_bytes_used() : 0;
+			return static_cast<double>(texture_streaming ? texture_streaming->get_memory_budget_bytes_used() : 0);
 		}
 #endif // MODULE_TEXTURE_STREAMING_ENABLED
 		default: {
@@ -646,7 +646,7 @@ Variant Performance::MonitorCall::call(bool &r_error, String &r_error_message) {
 		arguments_mem.write[i] = &_arguments[i];
 	}
 	const Variant **args = (const Variant **)arguments_mem.ptr();
-	int argc = _arguments.size();
+	int argc = static_cast<int>(_arguments.size());
 	Variant return_value;
 	Callable::CallError error;
 	_callable.callp(args, argc, return_value, error);

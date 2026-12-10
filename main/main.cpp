@@ -1421,7 +1421,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				int x = _cmdline_to_int(vm.get_slicec(',', 0));
 				int y = _cmdline_to_int(vm.get_slicec(',', 1));
 
-				init_custom_pos = Point2(x, y);
+				init_custom_pos = Point2(static_cast<real_t>(x), static_cast<real_t>(y));
 				init_use_custom_pos = true;
 
 				N = N->next();
@@ -3535,7 +3535,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 			/* If not selected, use one with the most features available. */
 			int max_features = 0;
 			for (int i = 0; i < TextServerManager::get_singleton()->get_interface_count(); i++) {
-				uint32_t features = TextServerManager::get_singleton()->get_interface(i)->get_features();
+				uint32_t features = static_cast<uint32_t>(TextServerManager::get_singleton()->get_interface(i)->get_features());
 				int feature_number = 0;
 				while (features) {
 					feature_number += features & 1;
@@ -4682,7 +4682,7 @@ bool Main::iteration() {
 	uint64_t navigation_process_ticks = 0;
 #endif
 
-	frame += ticks_elapsed;
+	frame = static_cast<uint32_t>(frame + ticks_elapsed);
 
 	last_ticks = ticks;
 
@@ -4766,13 +4766,13 @@ bool Main::iteration() {
 #ifndef PHYSICS_3D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "3D physics");
 		PhysicsServer3D::get_singleton()->end_sync();
-		PhysicsServer3D::get_singleton()->step(physics_step * time_scale);
+		PhysicsServer3D::get_singleton()->step(static_cast<real_t>(physics_step * time_scale));
 #endif
 
 #ifndef PHYSICS_2D_DISABLED
 		GodotProfileZoneGrouped(_profile_zone, "2D physics");
 		PhysicsServer2D::get_singleton()->end_sync();
-		PhysicsServer2D::get_singleton()->step(physics_step * time_scale);
+		PhysicsServer2D::get_singleton()->step(static_cast<real_t>(physics_step * time_scale));
 #endif
 
 		message_queue->flush();

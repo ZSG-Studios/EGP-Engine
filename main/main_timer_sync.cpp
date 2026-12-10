@@ -95,7 +95,7 @@ void MainTimerSync::DeltaSmoother::update_refresh_rate_estimator(int64_t p_delta
 
 	///////////////////////////////
 
-	int fps = Math::round(1000000.0 / p_delta);
+	int fps = static_cast<int>(Math::round(1000000.0 / p_delta));
 
 	// initial estimation, to speed up converging, special case we will estimate the refresh rate
 	// from the first average FPS reading
@@ -353,7 +353,7 @@ MainFrameTime MainTimerSync::advance_core(double p_physics_step, int p_physics_t
 
 	// simple determination of number of physics iteration
 	time_accum += ret.process_step;
-	ret.physics_steps = std::floor(time_accum * p_physics_ticks_per_second);
+	ret.physics_steps = static_cast<int>(std::floor(time_accum * p_physics_ticks_per_second));
 
 	int min_typical_steps = typical_physics_steps[0];
 	int max_typical_steps = min_typical_steps + 1;
@@ -386,7 +386,7 @@ MainFrameTime MainTimerSync::advance_core(double p_physics_step, int p_physics_t
 
 	// try to keep it consistent with previous iterations
 	if (ret.physics_steps < min_typical_steps) {
-		const int max_possible_steps = std::floor((time_accum)*p_physics_ticks_per_second + get_physics_jitter_fix());
+		const int max_possible_steps = static_cast<int>(std::floor((time_accum)*p_physics_ticks_per_second + get_physics_jitter_fix()));
 		if (max_possible_steps < min_typical_steps) {
 			ret.physics_steps = max_possible_steps;
 			update_typical = true;
@@ -394,7 +394,7 @@ MainFrameTime MainTimerSync::advance_core(double p_physics_step, int p_physics_t
 			ret.physics_steps = min_typical_steps;
 		}
 	} else if (ret.physics_steps > max_typical_steps) {
-		const int min_possible_steps = std::floor((time_accum)*p_physics_ticks_per_second - get_physics_jitter_fix());
+		const int min_possible_steps = static_cast<int>(std::floor((time_accum)*p_physics_ticks_per_second - get_physics_jitter_fix()));
 		if (min_possible_steps > max_typical_steps) {
 			ret.physics_steps = min_possible_steps;
 			update_typical = true;
@@ -434,8 +434,8 @@ MainFrameTime MainTimerSync::advance_checked(double p_physics_step, int p_physic
 		p_process_step = 1.0 / fixed_fps;
 	}
 
-	float min_output_step = p_process_step / 8;
-	min_output_step = MAX(min_output_step, 1E-6);
+	float min_output_step = static_cast<float>(p_process_step / 8);
+	min_output_step = static_cast<float>(MAX(min_output_step, 1E-6));
 
 	// compensate for last deficit
 	p_process_step += time_deficit;
@@ -480,7 +480,7 @@ MainFrameTime MainTimerSync::advance_checked(double p_physics_step, int p_physic
 #endif
 
 	if (time_accum > p_physics_step) {
-		const int extra_physics_steps = std::floor(time_accum * p_physics_ticks_per_second);
+		const int extra_physics_steps = static_cast<int>(std::floor(time_accum * p_physics_ticks_per_second));
 		time_accum -= extra_physics_steps * p_physics_step;
 		ret.physics_steps += extra_physics_steps;
 	}
