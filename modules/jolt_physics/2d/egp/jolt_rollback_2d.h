@@ -52,14 +52,16 @@ namespace JoltRollback2D {
 // Empty if the space is stepping.
 PackedByteArray snapshot(JoltSpace2D &p_space);
 
-// Puts the space back into the state of `p_bytes`. Returns false and changes nothing if the bytes are not a snapshot of
-// this space's current topology (another space, an object or joint added or removed, a shape, mode or layer changed),
-// are damaged, or the space is stepping. No callback runs during the restore.
+// Puts the space back into the state of `p_bytes`. Returns false and leaves the space as it was if the bytes are not a
+// snapshot of this space's current topology (another space, an object or joint added or removed, a shape, mode or
+// layer changed), are damaged, or the space is stepping, and also if an object refuses its part (the state from before
+// is written back). No callback runs during the restore.
 bool restore(JoltSpace2D &p_space, const PackedByteArray &p_bytes);
 
 // First 8 bytes (little-endian) of the SHA-256 of the Jolt and adapter state, without the topology stamp. It holds no
 // RIDs, pointers or object IDs, so two runs of the same simulation give the same hash, also between Windows and Linux
-// (PLAN-B D9).
+// (PLAN-B D9), when they make the same server calls in the same order. Objects are ordered by Jolt body ID, and Jolt
+// reuses the IDs of freed bodies, so the frees must match as well as the creations.
 uint64_t state_hash(JoltSpace2D &p_space);
 
 } // namespace JoltRollback2D

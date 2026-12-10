@@ -257,6 +257,42 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 	r_state.adapter = adapter_recorder.GetData();
 }
 
+// Writes saved state back into the space: Jolt's part first, then the objects (bodies before areas, in the order
+// `save_state` wrote them) and the contact listener. Returns false if a part refuses it; the space may then be partly
+// written, so the caller puts the state it had back.
+bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies, const void *p_jolt, uint64_t p_jolt_size, const void *p_adapter, uint64_t p_adapter_size) {
+	JPH::StateRecorderImpl jolt_recorder;
+	jolt_recorder.WriteBytes(p_jolt, p_jolt_size);
+	jolt_recorder.Rewind();
+
+	ERR_FAIL_COND_V_MSG(!p_space.get_physics_system().RestoreState(jolt_recorder) || jolt_recorder.IsFailed(), false, "Jolt Physics refused the 2D snapshot.");
+
+	JPH::StateRecorderImpl adapter_recorder;
+	adapter_recorder.WriteBytes(p_adapter, p_adapter_size);
+	adapter_recorder.Rewind();
+
+	for (const bool areas : { false, true }) {
+		for (const JPH::BodyID &id : p_bodies) {
+			JoltObject2D *object = p_space.try_get_object(id);
+			if ((object != nullptr && object->is_area()) != areas) {
+				continue;
+			}
+
+			JPH::BodyID saved_id;
+			adapter_recorder.Read(saved_id);
+			ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
+
+			if (object != nullptr) {
+				ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
+			}
+		}
+	}
+
+	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
+
+	return true;
+}
+
 } // namespace
 
 PackedByteArray JoltRollback2D::snapshot(JoltSpace2D &p_space) {
@@ -320,41 +356,21 @@ bool JoltRollback2D::restore(JoltSpace2D &p_space, const PackedByteArray &p_byte
 		return false;
 	}
 
-	JPH::StateRecorderImpl jolt_recorder;
-	jolt_recorder.WriteBytes(data + SNAPSHOT_HEADER_SIZE, jolt_size);
-	jolt_recorder.Rewind();
+	// Jolt's RestoreState writes the space before the object state is read, so the current state is kept and put back
+	// if any part refuses the snapshot: a failed restore leaves the space as it was.
+	SavedState current;
+	save_state(p_space, current);
 
-	// The checksum and the stamp make this a snapshot Jolt wrote for these very bodies and constraints.
-	ERR_FAIL_COND_V_MSG(!p_space.get_physics_system().RestoreState(jolt_recorder) || jolt_recorder.IsFailed(), false, "Jolt Physics refused the 2D snapshot.");
-
-	JPH::StateRecorderImpl adapter_recorder;
-	adapter_recorder.WriteBytes(data + SNAPSHOT_HEADER_SIZE + jolt_size, adapter_size);
-	adapter_recorder.Rewind();
-
-	// Bodies before areas, in the order `save_state` wrote them.
-	for (const bool areas : { false, true }) {
-		for (const JPH::BodyID &id : bodies) {
-			JoltObject2D *object = p_space.try_get_object(id);
-			if ((object != nullptr && object->is_area()) != areas) {
-				continue;
-			}
-
-			JPH::BodyID saved_id;
-			adapter_recorder.Read(saved_id);
-			ERR_FAIL_COND_V_MSG(adapter_recorder.IsFailed() || saved_id != id, false, "Damaged Jolt Physics 2D snapshot: its object state is out of order.");
-
-			if (object != nullptr) {
-				ERR_FAIL_COND_V_MSG(!object->restore_rollback_state(adapter_recorder), false, vformat("Failed to restore the Jolt Physics 2D state of %s.", object->to_string()));
-			}
-		}
+	if (apply_state(p_space, bodies, data + SNAPSHOT_HEADER_SIZE, jolt_size, data + SNAPSHOT_HEADER_SIZE + jolt_size, adapter_size)) {
+		return true;
 	}
 
-	ERR_FAIL_COND_V_MSG(!p_space.get_contact_listener()->restore_rollback_state(adapter_recorder) || adapter_recorder.IsFailed(), false, "Failed to restore the Jolt Physics 2D contact listener state.");
-
-	return true;
+	ERR_FAIL_COND_V_MSG(!apply_state(p_space, current.bodies, current.jolt.data(), current.jolt.size(), current.adapter.data(), current.adapter.size()), false, "Could not put the Jolt Physics 2D space back after a refused restore.");
+	return false;
 }
 
-uint64_t JoltRollback2D::state_hash(JoltSpace2D &p_space) {
+uint64_t JoltRollback2D::state_hash
+(JoltSpace2D &p_space) {
 	ERR_FAIL_COND_V_MSG(p_space.is_stepping(), 0, "The Jolt Physics 2D state hash cannot be taken while the space is stepping.");
 
 	p_space.flush_pending_objects();

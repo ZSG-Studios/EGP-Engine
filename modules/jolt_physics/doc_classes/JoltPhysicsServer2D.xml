@@ -37,7 +37,7 @@
 			<return type="int" />
 			<param index="0" name="space" type="RID" />
 			<description>
-				Returns a hash of the simulated state of [param space]: the first 8 bytes of the SHA-256 of the state a snapshot holds, without the parts that only make sense in this process. Two runs of the same simulation, with the same objects created in the same order and the same inputs, give the same hash, also between Windows and Linux. Compare it between peers to check that their simulations have not diverged.
+				Returns a hash of the simulated state of [param space]: the first 8 bytes of the SHA-256 of the state a snapshot holds, without the parts that only make sense in this process. Two runs of the same simulation give the same hash, also between Windows and Linux, when they make the same server calls in the same order: the same objects created and freed in the same order (Jolt reuses the body IDs of freed objects, and the hash follows body IDs) and the same inputs. Compare it between peers to check that their simulations have not diverged.
 			</description>
 		</method>
 		<method name="space_restore">
@@ -46,7 +46,7 @@
 			<param index="1" name="snapshot" type="PackedByteArray" />
 			<description>
 				Puts [param space] back into the state saved by [method space_snapshot]. No callback runs during the restore.
-				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode or a collision layer has changed, or if the bytes fail their checksum. If an object cannot read back its own part of a snapshot that passed those checks, the restore prints an error and returns [code]false[/code] with the space partly restored; restore a good snapshot before stepping again. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
+				Returns [code]false[/code] and changes nothing if [param snapshot] was taken from another space, if a body, area or joint has since been added or removed, if a shape, a body mode or a collision layer has changed, or if the bytes fail their checksum. If an object cannot read back its own part of a snapshot that passed those checks, the restore prints an error, puts the space back as it was and returns [code]false[/code]. A body with several shapes is rebuilt by the first step after its shapes change, so a snapshot taken before that step is refused after it.
 			</description>
 		</method>
 		<method name="space_snapshot">
