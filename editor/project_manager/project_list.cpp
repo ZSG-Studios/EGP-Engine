@@ -293,7 +293,7 @@ void ProjectListItemControl::set_unsupported_features(PackedStringArray p_featur
 		for (int i = 0; i < p_features.size(); i++) {
 			if (ProjectList::project_feature_looks_like_version(p_features[i])) {
 				PackedStringArray project_version_split = p_features[i].split(".");
-				int project_version_major = 0, project_version_minor = 0;
+				int64_t project_version_major = 0, project_version_minor = 0;
 				if (project_version_split.size() >= 2) {
 					project_version_major = project_version_split[0].to_int();
 					project_version_minor = project_version_split[1].to_int();

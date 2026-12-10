@@ -2664,7 +2664,7 @@ void ProjectConverter3To4::rename_input_map_scancode(Vector<SourceLine> &source_
 			for (int i = 0; i < reg_match.size(); ++i) {
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
-				int key = strings[3].to_int();
+				int64_t key = strings[3].to_int();
 
 				if (key & old_spkey) {
 					// Create new key, clearing old Special Key and setting new one.
@@ -2690,7 +2690,7 @@ void ProjectConverter3To4::rename_joypad_buttons_and_axes(Vector<SourceLine> &so
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
 				const String &button_index_entry = strings[0];
-				int button_index_value = strings[1].to_int();
+				int64_t button_index_value = strings[1].to_int();
 				if (button_index_value == 6) { // L2 and R2 are mapped to joypad axes in Godot 4.
 					line = line.replace("InputEventJoypadButton", "InputEventJoypadMotion");
 					line = line.replace(button_index_entry, ",\"axis\":4,\"axis_value\":1.0");
@@ -2708,7 +2708,7 @@ void ProjectConverter3To4::rename_joypad_buttons_and_axes(Vector<SourceLine> &so
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
 				const String &axis_entry = strings[0];
-				int axis_value = strings[1].to_int();
+				int64_t axis_value = strings[1].to_int();
 				if (axis_value == 6) {
 					line = line.replace(axis_entry, ",\"axis\":4");
 				} else if (axis_value == 7) {
@@ -2730,7 +2730,7 @@ Vector<String> ProjectConverter3To4::check_for_rename_joypad_buttons_and_axes(Ve
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
 				const String &button_index_entry = strings[0];
-				int button_index_value = strings[1].to_int();
+				int64_t button_index_value = strings[1].to_int();
 				if (button_index_value == 6) { // L2 and R2 are mapped to joypad axes in Godot 4.
 					found_renames.append(line_formatter(current_line, "InputEventJoypadButton", "InputEventJoypadMotion", line));
 					found_renames.append(line_formatter(current_line, button_index_entry, ",\"axis\":4", line));
@@ -2747,7 +2747,7 @@ Vector<String> ProjectConverter3To4::check_for_rename_joypad_buttons_and_axes(Ve
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
 				const String &axis_entry = strings[0];
-				int axis_value = strings[1].to_int();
+				int64_t axis_value = strings[1].to_int();
 				if (axis_value == 6) {
 					found_renames.append(line_formatter(current_line, axis_entry, ",\"axis\":4", line));
 				} else if (axis_value == 7) {
@@ -2774,7 +2774,7 @@ Vector<String> ProjectConverter3To4::check_for_rename_input_map_scancode(Vector<
 			for (int i = 0; i < reg_match.size(); ++i) {
 				Ref<RegExMatch> match = reg_match[i];
 				PackedStringArray strings = match->get_strings();
-				int key = strings[3].to_int();
+				int64_t key = strings[3].to_int();
 
 				if (key & old_spkey) {
 					// Create new key, clearing old Special Key and setting new one.

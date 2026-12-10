@@ -102,12 +102,12 @@ void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_cod
 			continue;
 		}
 
-		int minor = version_bits[1].to_int();
+		int64_t minor = version_bits[1].to_int();
 		if (version_bits[0].to_int() != GODOT_VERSION_MAJOR || minor < GODOT_VERSION_MINOR) {
 			continue;
 		}
 
-		int patch = 0;
+		int64_t patch = 0;
 		if (version_bits.size() >= 3) {
 			patch = version_bits[2].to_int();
 		}

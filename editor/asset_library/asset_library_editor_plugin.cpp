@@ -2048,7 +2048,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 					version.resize_initialized(3);
 
 					for (int j = 0; j < version.size(); j++) {
-						const int number = version[j].to_int();
+						const int64_t number = version[j].to_int();
 						if (number != engine_version[j]) {
 							if (number > engine_version[j]) {
 								is_compat = false;
@@ -2072,7 +2072,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 					version.resize_initialized(3);
 
 					for (int j = 0; j < version.size(); j++) {
-						const int number = version[j].to_int();
+						const int64_t number = version[j].to_int();
 						if (number != engine_version[j]) {
 							if (number < engine_version[j]) {
 								is_compat = false;
