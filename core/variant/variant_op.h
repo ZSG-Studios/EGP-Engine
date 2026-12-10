@@ -75,6 +75,20 @@ _FORCE_INLINE_ decltype(auto) variant_operator_scalar(const S &p_value) {
 	}
 }
 
+// Converts the left operand p_value for an operator on a right operand of type V, when V's scalar
+// type is floating point. This is the conversion V's left-scalar operator* performs (or that happened
+// implicitly at its call before). Integer scalars pass through unchanged, so their range-checked
+// overloads still apply.
+template <typename V, typename S>
+_FORCE_INLINE_ decltype(auto) variant_operator_left_scalar(const S &p_value) {
+	using Scalar = typename VariantOperatorScalar<V>::Type;
+	if constexpr (!std::is_void_v<Scalar> && std::is_floating_point_v<Scalar> && std::is_arithmetic_v<S> && !std::is_same_v<S, bool>) {
+		return static_cast<Scalar>(p_value);
+	} else {
+		return static_cast<const S &>(p_value);
+	}
+}
+
 // True when p_value, the right operand of an operator on a V, fits V's integer scalar type (or needs no narrowing).
 template <typename V, typename S>
 _FORCE_INLINE_ bool variant_operator_scalar_fits(const S &p_value) {
@@ -125,10 +139,10 @@ template <typename R, typename A, typename B>
 class OperatorEvaluatorMul : public CommonEvaluate<OperatorEvaluatorMul<R, A, B>> {
 public:
 	static inline void validated_evaluate(const Variant *p_left, const Variant *p_right, Variant *r_ret) {
-		VariantInternalAccessor<R>::get(r_ret) = VariantInternalAccessor<A>::get(p_left) * variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
+		VariantInternalAccessor<R>::get(r_ret) = variant_operator_left_scalar<B>(VariantInternalAccessor<A>::get(p_left)) * variant_operator_scalar<A>(VariantInternalAccessor<B>::get(p_right));
 	}
 	static void ptr_evaluate(const void *p_left, const void *p_right, void *r_ret) {
-		PtrToArg<R>::encode(PtrToArg<A>::convert(p_left) * variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
+		PtrToArg<R>::encode(variant_operator_left_scalar<B>(PtrToArg<A>::convert(p_left)) * variant_operator_scalar<A>(PtrToArg<B>::convert(p_right)), r_ret);
 	}
 	using ReturnType = R;
 };

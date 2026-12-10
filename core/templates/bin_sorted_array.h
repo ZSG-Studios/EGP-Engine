@@ -143,7 +143,8 @@ public:
 		if (array.size() == 0) {
 			return 0;
 		}
-		return bin_limits.size();
+		ERR_FAIL_COND_V(bin_limits.size() > static_cast<uint64_t>(INT32_MAX), 0);
+		return static_cast<int>(bin_limits.size());
 	}
 
 	int get_bin_start(int p_bin) {
