@@ -1823,7 +1823,7 @@ void AnimationBezierTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 			// Select by clicking on curve.
 			int track_count = animation->get_track_count();
 
-			real_t animation_length = animation->get_length();
+			double animation_length = animation->get_length();
 			animation->set_length(real_t(INT_MAX)); // bezier_track_interpolate doesn't find keys if they exist beyond anim length.
 
 			real_t time = ((mb->get_position().x - limit) / timeline->get_zoom_scale()) + timeline->get_value();
@@ -1923,7 +1923,7 @@ void AnimationBezierTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 				// 5 - (undo) Reinsert keys.
 				for (SelectionSet::Element *E = selection.back(); E; E = E->prev()) {
-					real_t oldpos = animation->track_get_key_time(E->get().first, E->get().second);
+					double oldpos = animation->track_get_key_time(E->get().first, E->get().second);
 					Array key = animation->track_get_key_value(E->get().first, E->get().second);
 					undo_redo->add_undo_method(
 							this,
@@ -2059,7 +2059,7 @@ void AnimationBezierTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 			// 5 - (undo) Reinsert keys.
 			for (SelectionSet::Element *E = selection.back(); E; E = E->prev()) {
-				real_t oldpos = animation->track_get_key_time(E->get().first, E->get().second);
+				double oldpos = animation->track_get_key_time(E->get().first, E->get().second);
 				Array key = animation->track_get_key_value(E->get().first, E->get().second);
 				undo_redo->add_undo_method(
 						this,

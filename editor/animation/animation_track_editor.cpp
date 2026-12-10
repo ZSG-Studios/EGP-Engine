@@ -1133,7 +1133,7 @@ void AnimationMultiTrackKeyEdit::_get_property_list(List<PropertyInfo> *p_list) 
 	}
 
 	int first_track = -1;
-	float first_key = -1.0;
+	int first_key = -1;
 
 	bool same_track_type = true;
 	bool same_key_type = true;
@@ -2985,7 +2985,7 @@ String AnimationTrackEdit::get_tooltip(const Point2 &p_pos) const {
 				} break;
 				case Animation::TYPE_BLEND_SHAPE: {
 					float t = animation->track_get_key_value(track, key_idx);
-					text += TTR("Blend Shape:") + " " + itos(t);
+					text += TTR("Blend Shape:") + " " + rtos(t);
 				} break;
 				case Animation::TYPE_VALUE: {
 					const Variant &v = animation->track_get_key_value(track, key_idx);
@@ -9758,7 +9758,7 @@ void AnimationMarkerEdit::_insert_marker(float p_ofs) {
 }
 
 void AnimationMarkerEdit::_rename_marker(const StringName &p_name) {
-	marker_rename_confirm->popup_centered(Size2i(200, 0) * EDSCALE);
+	marker_rename_confirm->popup_centered(Size2(200, 0) * EDSCALE);
 	marker_rename_prev_name = p_name;
 	marker_rename_new_name->set_text(p_name);
 }

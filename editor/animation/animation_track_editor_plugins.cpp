@@ -448,6 +448,9 @@ Rect2 AnimationTrackEditSpriteFrame::get_key_rect(int p_index, float p_pixels_se
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	int height = int(font->get_height(font_size) * 2);
+	if (size.height <= 0) {
+		return AnimationTrackEdit::get_key_rect(p_index, p_pixels_sec);
+	}
 	int width = height * size.width / size.height;
 
 	return Rect2(0, 0, width, get_size().height);
@@ -548,7 +551,12 @@ void AnimationTrackEditSpriteFrame::draw_key(int p_index, float p_pixels_sec, in
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	int height = int(font->get_height(font_size) * 2);
 
-	int width = height * region.size.width / region.size.height;
+	// A region under one pixel high would give an unbounded key width.
+	if (region.size.height < 1) {
+		AnimationTrackEdit::draw_key(p_index, p_pixels_sec, p_x, p_selected, p_clip_left, p_clip_right);
+		return;
+	}
+	int width = static_cast<int>(height * region.size.width / region.size.height);
 
 	Rect2 rect(p_x, int(get_size().height - height) / 2, width, height);
 
@@ -1138,9 +1146,9 @@ void AnimationTrackEditTypeAudio::gui_input(const Ref<InputEvent> &p_event) {
 		if (len_resizing_start) {
 			float ofs_local = len_resizing_rel / get_timeline()->get_zoom_scale();
 			float prev_ofs = get_animation()->audio_track_get_key_start_offset(get_track(), len_resizing_index);
-			float prev_time = get_animation()->track_get_key_time(get_track(), len_resizing_index);
+			double prev_time = get_animation()->track_get_key_time(get_track(), len_resizing_index);
 			float new_ofs = prev_ofs + ofs_local;
-			float new_time = prev_time + ofs_local;
+			double new_time = prev_time + ofs_local;
 			if (prev_time != new_time) {
 				undo_redo->create_action(TTR("Change Audio Track Clip Start Offset"));
 

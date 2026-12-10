@@ -879,8 +879,8 @@ void AnimationPlayerEditor::_blend_edited() {
 
 	updating_blends = true;
 	String to = selected->get_text(0);
-	float blend_time = selected->get_range(1);
-	float prev_blend_time = player->get_blend_time(current, to);
+	double blend_time = selected->get_range(1);
+	double prev_blend_time = player->get_blend_time(current, to);
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(TTR("Change Blend Time"));
