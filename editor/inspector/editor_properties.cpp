@@ -1058,7 +1058,9 @@ void EditorPropertyFlags::setup(const Vector<String> &p_options) {
 		// Value for a flag can be explicitly overridden.
 		Vector<String> text_split = option.split(":");
 		if (text_split.size() != 1) {
-			current_val = text_split[1].to_int();
+			const int64_t flag_value = text_split[1].to_int();
+			ERR_CONTINUE_MSG(flag_value < 0 || flag_value > UINT32_MAX, vformat("Flag value %d of \"%s\" does not fit in 32 bits.", flag_value, text_split[0]));
+			current_val = static_cast<uint32_t>(flag_value);
 			// Skip entries like "None:0" (it's not an actual flag).
 			if (current_val == 0) {
 				continue;
@@ -2131,6 +2133,9 @@ void EditorPropertyRect2i::_set_read_only(bool p_read_only) {
 }
 
 void EditorPropertyRect2i::_value_changed(double, const String &p_name) {
+	for (int i = 0; i < 4; i++) {
+		ERR_FAIL_COND_MSG(spin[i]->get_value() < INT32_MIN || spin[i]->get_value() > INT32_MAX, "Rect2i component is out of the 32-bit integer range.");
+	}
 	Rect2i r2;
 	r2.position.x = spin[0]->get_value();
 	r2.position.y = spin[1]->get_value();

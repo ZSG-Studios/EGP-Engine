@@ -276,7 +276,7 @@ void Input::get_argument_options(const StringName &p_function, int p_idx, List<S
 void Input::VelocityTrack::update(const Vector2 &p_delta_p, const Vector2 &p_screen_delta_p) {
 	uint64_t tick = OS::get_singleton()->get_ticks_usec();
 	uint32_t tdiff = tick - last_tick;
-	float delta_t = static_cast<float>(tdiff / 1000000.0);
+	float delta_t = tdiff / 1000000.0f;
 	last_tick = tick;
 
 	if (delta_t > max_ref_frame) {
@@ -1225,7 +1225,7 @@ Vector3 Input::get_joy_gyroscope(int p_device) const {
 	motion->gamepad_motion->GetCalibratedGyro(joy_gyro_data[0], joy_gyro_data[1], joy_gyro_data[2]);
 	Vector3 joy_gyro(joy_gyro_data[0], joy_gyro_data[1], joy_gyro_data[2]);
 
-	return joy_gyro * static_cast<real_t>(Math::PI) / real_t(180);
+	return joy_gyro * real_t(Math::PI / 180.0);
 }
 
 void Input::set_joy_motion_sensors_enabled(int p_device, bool p_enable) {
@@ -1324,7 +1324,7 @@ Dictionary Input::get_joy_motion_sensors_calibration(int p_device) const {
 	Vector3 joy_gyro_offset(joy_gyro_offset_data[0], joy_gyro_offset_data[1], joy_gyro_offset_data[2]);
 
 	Dictionary result;
-	result["gyroscope_offset"] = joy_gyro_offset * static_cast<real_t>(Math::PI) / real_t(180);
+	result["gyroscope_offset"] = joy_gyro_offset * real_t(Math::PI / 180.0);
 	return result;
 }
 
@@ -1337,7 +1337,7 @@ void Input::set_joy_motion_sensors_calibration(int p_device, const Dictionary &p
 
 	ERR_FAIL_COND_MSG(motion->calibrating, "Calibration is currently in progress.");
 
-	Vector3 gyro_offset = p_calibration_info.get("gyroscope_offset", Vector3()).operator Vector3() * real_t(180) / static_cast<real_t>(Math::PI);
+	Vector3 gyro_offset = p_calibration_info.get("gyroscope_offset", Vector3()).operator Vector3() * real_t(180.0 / Math::PI);
 
 	motion->gamepad_motion->SetCalibrationOffset(gyro_offset.x, gyro_offset.y, gyro_offset.z, 1);
 	motion->calibrating = false;
@@ -1785,7 +1785,7 @@ void Input::joy_button(int p_device, JoyButton p_button, bool p_pressed) {
 	}
 
 	if (map.type == TYPE_AXIS) {
-		_axis_event(p_device, static_cast<JoyAxis>(map.index), p_pressed ? map.value : 0.0f);
+		_axis_event(p_device, (JoyAxis)map.index, p_pressed ? map.value : 0.0f);
 	}
 	// no event?
 }
@@ -1903,7 +1903,7 @@ void Input::joy_hat(int p_device, BitField<HatMask> p_val) {
 				_button_event(p_device, (JoyButton)map[hat_direction].index, (int)p_val & hat_mask);
 			}
 			if (map[hat_direction].type == TYPE_AXIS) {
-				_axis_event(p_device, static_cast<JoyAxis>(map[hat_direction].index), (static_cast<int>(p_val) & hat_mask) ? map[hat_direction].value : 0.0f);
+				_axis_event(p_device, (JoyAxis)map[hat_direction].index, ((int)p_val & hat_mask) ? map[hat_direction].value : 0.0f);
 			}
 		}
 	}
@@ -1924,7 +1924,7 @@ void Input::joy_motion_sensors(int p_device, const Vector3 &p_accelerometer, con
 		return;
 	}
 
-	Vector3 gyro_degrees = p_gyroscope * real_t(180) / static_cast<real_t>(Math::PI);
+	Vector3 gyro_degrees = p_gyroscope * real_t(180.0 / Math::PI);
 	Vector3 accel_g = -p_accelerometer / STANDARD_GRAVITY;
 	uint64_t new_timestamp = OS::get_singleton()->get_ticks_msec();
 	float delta_time = (new_timestamp - motion->last_timestamp) / 1000.0f;

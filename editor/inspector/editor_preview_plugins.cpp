@@ -671,7 +671,9 @@ Ref<Texture2D> EditorAudioStreamPreviewPlugin::generate(const Ref<Resource> &p_f
 	if (len_s == 0) {
 		len_s = 60; //one minute audio if no length specified
 	}
-	int frame_length = AudioServer::get_singleton()->get_mix_rate() * len_s;
+	const real_t frame_count = AudioServer::get_singleton()->get_mix_rate() * len_s;
+	ERR_FAIL_COND_V_MSG(frame_count >= real_t(INT32_MAX), Ref<Texture2D>(), "Audio stream is too long to generate a preview.");
+	int frame_length = static_cast<int>(frame_count);
 
 	Vector<AudioFrame> frames;
 	frames.resize(frame_length);

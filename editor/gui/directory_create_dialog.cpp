@@ -152,7 +152,7 @@ void DirectoryCreateDialog::config(const String &p_base_dir, const Callable &p_a
 }
 
 DirectoryCreateDialog::DirectoryCreateDialog() {
-	set_min_size(Size2i(Size2(480, 0) * EDSCALE));
+	set_min_size(Size2i(480, 0) * static_cast<int32_t>(EDSCALE));
 
 	VBoxContainer *vb = memnew(VBoxContainer);
 	add_child(vb);

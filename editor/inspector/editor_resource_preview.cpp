@@ -414,12 +414,15 @@ void EditorResourcePreview::_write_preview_cache(Ref<FileAccess> p_file, int p_t
 }
 
 void EditorResourcePreview::_read_preview_cache(Ref<FileAccess> p_file, int *r_thumbnail_size, bool *r_has_small_texture, uint64_t *r_modified_time, String *r_hash, Dictionary *r_metadata, bool *r_outdated) {
-	*r_thumbnail_size = p_file->get_line().to_int();
+	const int64_t thumbnail_size = p_file->get_line().to_int();
+	// A size outside int is a corrupt cache entry: report it as outdated instead of truncating it.
+	const bool thumbnail_size_valid = thumbnail_size >= 0 && thumbnail_size <= INT32_MAX;
+	*r_thumbnail_size = thumbnail_size_valid ? static_cast<int>(thumbnail_size) : 0;
 	*r_has_small_texture = p_file->get_line().to_int();
 	*r_modified_time = p_file->get_line().to_int();
 	*r_hash = p_file->get_line();
 	*r_metadata = VariantUtilityFunctions::str_to_var(p_file->get_line());
-	*r_outdated = p_file->get_line().to_int() < CURRENT_METADATA_VERSION;
+	*r_outdated = p_file->get_line().to_int() < CURRENT_METADATA_VERSION || !thumbnail_size_valid;
 }
 
 void EditorResourcePreview::_thread() {

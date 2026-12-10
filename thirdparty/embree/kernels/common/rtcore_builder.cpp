@@ -372,16 +372,15 @@ RTC_NAMESPACE_BEGIN
       bvh->allocator.reset();
 
       /* switch between different builders based on quality level */
-      void* root = nullptr;
       if (arguments->buildQuality == RTC_BUILD_QUALITY_LOW)
-        root = rtcBuildBVHMorton(arguments);
+        return rtcBuildBVHMorton(arguments);
       else if (arguments->buildQuality == RTC_BUILD_QUALITY_MEDIUM)
-        root = rtcBuildBVHBinnedSAH(arguments);
+        return rtcBuildBVHBinnedSAH(arguments);
       else if (arguments->buildQuality == RTC_BUILD_QUALITY_HIGH) {
         if (arguments->splitPrimitive == nullptr || arguments->primitiveArrayCapacity <= arguments->primitiveCount)
-          root = rtcBuildBVHBinnedSAH(arguments);
+          return rtcBuildBVHBinnedSAH(arguments);
         else
-          root = rtcBuildBVHSpatialSAH(arguments);
+          return rtcBuildBVHSpatialSAH(arguments);
       }
       else
         throw_RTCError(RTC_ERROR_INVALID_OPERATION,"invalid build quality");
@@ -392,7 +391,6 @@ RTC_NAMESPACE_BEGIN
         bvh->morton_src.clear();
         bvh->morton_tmp.clear();
       }
-      return root;
 
       RTC_CATCH_END(bvh->device);
       return nullptr;

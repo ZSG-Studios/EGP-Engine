@@ -349,7 +349,7 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 
 					// Check UVs before faces as we may need to generate dummy tangents if there are no UVs.
 					if (face[idx].size() >= 2 && !face[idx][1].is_empty()) {
-						int uv = face[idx][1].to_int() - 1;
+						int64_t uv = face[idx][1].to_int() - 1;
 						if (uv < 0) {
 							uv += uvs.size() + 1;
 						}
@@ -359,7 +359,7 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 					}
 
 					if (face[idx].size() == 3) {
-						int norm = face[idx][2].to_int() - 1;
+						int64_t norm = face[idx][2].to_int() - 1;
 						if (norm < 0) {
 							norm += normals.size() + 1;
 						}
@@ -378,7 +378,7 @@ static Error _parse_obj(const String &p_path, List<Ref<ImporterMesh>> &r_meshes,
 						}
 					}
 
-					int vtx = face[idx][0].to_int() - 1;
+					int64_t vtx = face[idx][0].to_int() - 1;
 					if (vtx < 0) {
 						vtx += vertices.size() + 1;
 					}

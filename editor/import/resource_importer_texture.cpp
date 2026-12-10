@@ -307,6 +307,9 @@ void ResourceImporterTexture::get_import_options(const String &p_path, List<Impo
 }
 
 void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<Image> &p_image, CompressMode p_compress_mode, Image::UsedChannels p_channels, Image::CompressMode p_compress_format, Image::CompressProfile p_compress_profile, float p_lossy_quality, const Image::BasisUniversalPackerParams &p_basisu_params, Image::BPTCFormat p_bptc_format) {
+	// The ctex header stores width and height as 16-bit values.
+	ERR_FAIL_COND_MSG(p_image->get_width() > UINT16_MAX || p_image->get_height() > UINT16_MAX, vformat("Can't save a %dx%d texture: the CompressedTexture2D format supports at most %d pixels per side.", p_image->get_width(), p_image->get_height(), UINT16_MAX));
+
 	switch (p_compress_mode) {
 		case COMPRESS_LOSSLESS: {
 			bool lossless_force_png = GLOBAL_GET("rendering/textures/lossless_compression/force_png") || !Image::_webp_mem_loader_func; // WebP module disabled or png is forced.
@@ -328,7 +331,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 
 				const uint64_t data_size = data.size();
 
-				f->store_32(data_size);
+				ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
+				f->store_32(static_cast<uint32_t>(data_size));
 				f->store_buffer(data.ptr(), data_size);
 			}
 
@@ -344,7 +348,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 				Vector<uint8_t> data = Image::webp_lossy_packer(i ? p_image->get_image_from_mipmap(i) : p_image, p_lossy_quality);
 				const uint64_t data_size = data.size();
 
-				f->store_32(data_size);
+				ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
+				f->store_32(static_cast<uint32_t>(data_size));
 				f->store_buffer(data.ptr(), data_size);
 			}
 
@@ -380,7 +385,8 @@ void ResourceImporterTexture::save_to_ctex_format(Ref<FileAccess> f, const Ref<I
 			Vector<uint8_t> data = Image::basis_universal_packer(p_image, p_channels, p_basisu_params);
 			const uint64_t data_size = data.size();
 
-			f->store_32(data_size);
+			ERR_FAIL_COND_MSG(data_size > UINT32_MAX, "Compressed texture data exceeds the 4 GiB limit of the CompressedTexture2D format.");
+			f->store_32(static_cast<uint32_t>(data_size));
 			f->store_buffer(data.ptr(), data_size);
 		} break;
 	}

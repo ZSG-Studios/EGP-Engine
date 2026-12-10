@@ -3470,7 +3470,9 @@ Array EditorInspectorArray::_extract_properties_as_array(const List<PropertyInfo
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				int array_index = str.left(to_char_index).to_int();
+				const int64_t parsed_index = str.left(to_char_index).to_int();
+				ERR_CONTINUE_MSG(parsed_index > INT32_MAX, vformat("Array element index out of range in property \"%s\".", pi.name));
+				int array_index = static_cast<int>(parsed_index);
 				Error error = OK;
 				if (array_index >= output.size()) {
 					error = output.resize(array_index + 1);
@@ -3911,8 +3913,7 @@ void EditorPaginator::_prev_page_button_pressed() {
 
 void EditorPaginator::_page_line_edit_text_submitted(const String &p_text) {
 	if (p_text.is_valid_int()) {
-		int new_page = p_text.to_int() - 1;
-		new_page = MIN(MAX(0, new_page), max_page);
+		const int64_t new_page = MIN(MAX(int64_t(0), p_text.to_int() - 1), int64_t(max_page));
 		page_line_edit->set_text(Variant(new_page));
 		emit_signal("page_changed", new_page);
 	} else {
@@ -4537,7 +4538,9 @@ void EditorInspector::update_tree() {
 
 			subgroup_base = p.hint_string.get_slicec(',', 0);
 			if (p.hint_string.get_slice_count(",") > 1) {
-				section_depth = p.hint_string.get_slicec(',', 1).to_int();
+				const int64_t parsed_depth = p.hint_string.get_slicec(',', 1).to_int();
+				ERR_CONTINUE_MSG(parsed_depth < INT32_MIN || parsed_depth > INT32_MAX, vformat("Section depth out of range in property \"%s\".", p.name));
+				section_depth = static_cast<int>(parsed_depth);
 			} else {
 				section_depth = 0;
 			}
@@ -4551,7 +4554,9 @@ void EditorInspector::update_tree() {
 
 			group_base = p.hint_string.get_slicec(',', 0);
 			if (p.hint_string.get_slice_count(",") > 1) {
-				section_depth = p.hint_string.get_slicec(',', 1).to_int();
+				const int64_t parsed_depth = p.hint_string.get_slicec(',', 1).to_int();
+				ERR_CONTINUE_MSG(parsed_depth < INT32_MIN || parsed_depth > INT32_MAX, vformat("Section depth out of range in property \"%s\".", p.name));
+				section_depth = static_cast<int>(parsed_depth);
 			} else {
 				section_depth = 0;
 			}
@@ -4706,7 +4711,9 @@ void EditorInspector::update_tree() {
 				to_char_index++;
 			}
 			if (to_char_index > 0) {
-				array_index = str.left(to_char_index).to_int();
+				const int64_t parsed_index = str.left(to_char_index).to_int();
+				ERR_CONTINUE_MSG(parsed_index > INT32_MAX, vformat("Array element index out of range in property \"%s\".", p.name));
+				array_index = static_cast<int>(parsed_index);
 			} else {
 				array_prefix = "";
 			}
@@ -4919,7 +4926,9 @@ void EditorInspector::update_tree() {
 			String swap_method;
 			for (int i = (p.type == Variant::NIL ? 1 : 2); i < class_name_components.size(); i++) {
 				if (class_name_components[i].begins_with("page_size") && class_name_components[i].get_slice_count("=") == 2) {
-					page_size = class_name_components[i].get_slicec('=', 1).to_int();
+					const int64_t parsed_page_size = class_name_components[i].get_slicec('=', 1).to_int();
+					ERR_CONTINUE_MSG(parsed_page_size < INT32_MIN || parsed_page_size > INT32_MAX, vformat("Page size out of range in property \"%s\".", p.name));
+					page_size = static_cast<int>(parsed_page_size);
 				} else if (class_name_components[i].begins_with("add_button_text") && class_name_components[i].get_slice_count("=") == 2) {
 					add_button_text = class_name_components[i].get_slicec('=', 1).strip_edges();
 				} else if (class_name_components[i] == "static") {

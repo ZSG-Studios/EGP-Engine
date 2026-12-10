@@ -2171,11 +2171,11 @@ void Image::normalize() {
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			Color c = get_pixel(x, y);
-			Vector3 v(static_cast<real_t>(c.r * 2.0 - 1.0), static_cast<real_t>(c.g * 2.0 - 1.0), static_cast<real_t>(c.b * 2.0 - 1.0));
+			Vector3 v(c.r * 2.0f - 1.0f, c.g * 2.0f - 1.0f, c.b * 2.0f - 1.0f);
 			v.normalize();
-			c.r = static_cast<float>(v.x * 0.5 + 0.5);
-			c.g = static_cast<float>(v.y * 0.5 + 0.5);
-			c.b = static_cast<float>(v.z * 0.5 + 0.5);
+			c.r = v.x * 0.5f + 0.5f;
+			c.g = v.y * 0.5f + 0.5f;
+			c.b = v.z * 0.5f + 0.5f;
 			set_pixel(x, y, c);
 		}
 	}

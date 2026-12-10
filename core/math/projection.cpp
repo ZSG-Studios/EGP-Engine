@@ -367,7 +367,7 @@ void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t 
 	}
 
 	real_t sine, cotangent, deltaZ;
-	real_t radians = static_cast<real_t>(Math::deg_to_rad(p_fovy_degrees / 2.0));
+	real_t radians = Math::deg_to_rad(p_fovy_degrees / 2);
 
 	deltaZ = p_z_far - p_z_near;
 	sine = Math::sin(radians);
@@ -394,9 +394,9 @@ void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t 
 
 	real_t left, right, modeltranslation, ymax, xmax, frustumshift;
 
-	ymax = static_cast<real_t>(p_z_near * std::tan(Math::deg_to_rad(p_fovy_degrees / 2.0)));
+	ymax = p_z_near * std::tan(Math::deg_to_rad(p_fovy_degrees / 2));
 	xmax = ymax * p_aspect;
-	frustumshift = static_cast<real_t>((p_intraocular_dist / 2.0) * p_z_near / p_convergence_dist);
+	frustumshift = (p_intraocular_dist / 2) * p_z_near / p_convergence_dist;
 
 	switch (p_eye) {
 		case 1: { // left eye
@@ -427,13 +427,13 @@ void Projection::set_perspective(real_t p_fovy_degrees, real_t p_aspect, real_t 
 
 void Projection::set_for_hmd(int p_eye, real_t p_aspect, real_t p_intraocular_dist, real_t p_display_width, real_t p_display_to_lens, real_t p_oversample, real_t p_z_near, real_t p_z_far) {
 	// we first calculate our base frustum on our values without taking our lens magnification into account.
-	real_t f1 = static_cast<real_t>((p_intraocular_dist * 0.5) / p_display_to_lens);
-	real_t f2 = static_cast<real_t>(((p_display_width - p_intraocular_dist) * 0.5) / p_display_to_lens);
-	real_t f3 = static_cast<real_t>((p_display_width / 4.0) / p_display_to_lens);
+	real_t f1 = (p_intraocular_dist / 2) / p_display_to_lens;
+	real_t f2 = ((p_display_width - p_intraocular_dist) / 2) / p_display_to_lens;
+	real_t f3 = (p_display_width / 4) / p_display_to_lens;
 
 	// now we apply our oversample factor to increase our FOV. how much we oversample is always a balance we strike between performance and how much
 	// we're willing to sacrifice in FOV.
-	real_t add = static_cast<real_t>(((f1 + f2) * (p_oversample - 1.0)) / 2.0);
+	real_t add = ((f1 + f2) * (p_oversample - 1)) / 2;
 	f1 += add;
 	f2 += add;
 	f3 *= p_oversample;

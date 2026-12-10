@@ -77,6 +77,12 @@ void ResourceImporterImageFont::get_import_options(const String &, List<ImportOp
 	r_options->push_back(ImportOption(PropertyInfo(Variant::INT, "scaling_mode", PROPERTY_HINT_ENUM, "Disabled,Enabled (Integer),Enabled (Fractional)"), TextServer::FIXED_SIZE_SCALE_ENABLED));
 }
 
+// Character codes are parsed as int64_t. A value outside int32_t is not a code point: map it to one the
+// range check rejects instead of letting it wrap around to a valid character.
+static int32_t _char_code_from_token(int64_t p_value) {
+	return (p_value < 0 || p_value > INT32_MAX) ? INT32_MAX : static_cast<int32_t>(p_value);
+}
+
 Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *, List<String> *, Variant *) {
 	print_verbose("Importing image font from: " + p_source_file);
 
@@ -128,7 +134,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 		Vector<int32_t> list;
 		int32_t start = -1;
 		int32_t end = -1;
-		int chr_adv = 0;
+		int64_t chr_adv = 0;
 		Vector2i chr_off;
 
 		{
@@ -213,10 +219,12 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 								next = range.length();
 							}
 							if (step == STEP_OFF_X_BEGIN) {
-								chr_off.x = range.substr(c + 1, next - (c + 1)).to_int();
+								ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, ERR_PARSE_ERROR, vformat("Character offset out of range in the range: \"%s\"", range));
+								chr_off.x = static_cast<int32_t>(value);
 								step = STEP_OFF_Y_BEGIN;
 							} else if (step == STEP_OFF_Y_BEGIN) {
-								chr_off.y = range.substr(c + 1, next - (c + 1)).to_int();
+								ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, ERR_PARSE_ERROR, vformat("Character offset out of range in the range: \"%s\"", range));
+								chr_off.y = static_cast<int32_t>(value);
 								step = STEP_FINISHED;
 							} else {
 								chr_adv = range.substr(c + 1, next - (c + 1)).to_int();
@@ -233,7 +241,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 							token += range[c];
 						} else {
 							if (step == STEP_START_READ_HEX) {
-								start = token.hex_to_int();
+								start = _char_code_from_token(token.hex_to_int());
 								if (range[c] == ',') {
 									list.push_back(start);
 									step = STEP_START_BEGIN;
@@ -241,7 +249,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 									step = STEP_END_BEGIN;
 								}
 							} else {
-								end = token.hex_to_int();
+								end = _char_code_from_token(token.hex_to_int());
 								step = STEP_ADVANCE_BEGIN;
 								c--;
 							}
@@ -254,7 +262,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 							token += range[c];
 						} else {
 							if (step == STEP_START_READ_DEC) {
-								start = token.to_int();
+								start = _char_code_from_token(token.to_int());
 								if (range[c] == ',') {
 									list.push_back(start);
 									step = STEP_START_BEGIN;
@@ -262,7 +270,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 									step = STEP_END_BEGIN;
 								}
 							} else {
-								end = token.to_int();
+								end = _char_code_from_token(token.to_int());
 								step = STEP_ADVANCE_BEGIN;
 								c--;
 							}
@@ -274,13 +282,13 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 				}
 			}
 			if (step == STEP_START_READ_HEX) {
-				start = token.hex_to_int();
+				start = _char_code_from_token(token.hex_to_int());
 			} else if (step == STEP_START_READ_DEC) {
-				start = token.to_int();
+				start = _char_code_from_token(token.to_int());
 			} else if (step == STEP_END_READ_HEX) {
-				end = token.hex_to_int();
+				end = _char_code_from_token(token.hex_to_int());
 			} else if (step == STEP_END_READ_DEC) {
-				end = token.to_int();
+				end = _char_code_from_token(token.to_int());
 			}
 			if (end == -1) {
 				end = start;
@@ -349,7 +357,7 @@ Error ResourceImporterImageFont::import(ResourceUID::ID, const String &p_source_
 				to_tokens += kp_tokens[1][i];
 			}
 		}
-		int offset = kp_tokens[2].to_int();
+		const int64_t offset = kp_tokens[2].to_int();
 
 		for (int a = 0; a < from_tokens.length(); a++) {
 			for (int b = 0; b < to_tokens.length(); b++) {

@@ -400,6 +400,7 @@ Vector<Ref<Shape3D>> ResourceImporterScene::get_collision_shapes(const Ref<Impor
 			if (p_options.has(SNAME("decomposition/precision"))) {
 				precision_level = p_options[SNAME("decomposition/precision")];
 			}
+			ERR_FAIL_COND_V_MSG(precision_level < 1 || precision_level > 10, Vector<Ref<Shape3D>>(), vformat("Convex decomposition precision must be between 1 and 10, got %d.", precision_level));
 
 			const real_t precision = real_t(precision_level - 1) / 9.0;
 

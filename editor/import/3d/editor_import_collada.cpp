@@ -45,6 +45,12 @@
 #include "scene/resources/animation.h"
 #include "scene/resources/surface_tool.h"
 
+// COLLADA stores counts and indices in float arrays. A value outside the int range is
+// malformed input and must be rejected before it is converted to int.
+static bool _collada_float_fits_int(float p_value) {
+	return p_value >= -2147483648.0f && p_value < 2147483648.0f;
+}
+
 struct ColladaImport {
 	Collada collada;
 	Node3D *scene = nullptr;
@@ -766,18 +772,21 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 				}
 
 				if (normal_src) {
-					int normal_pos = (normal_src->stride ? normal_src->stride : 3) * p.indices[src + normal_ofs];
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + normal_ofs]), ERR_INVALID_DATA);
+					int64_t normal_pos = static_cast<int64_t>(normal_src->stride ? normal_src->stride : 3) * static_cast<int>(p.indices[src + normal_ofs]);
 					ERR_FAIL_INDEX_V(normal_pos + 0, normal_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(normal_pos + 2, normal_src->array.size(), ERR_INVALID_DATA);
 					vertex.normal = Vector3(normal_src->array[normal_pos + 0], normal_src->array[normal_pos + 1], normal_src->array[normal_pos + 2]);
 
 					if (tangent_src && binormal_src) {
-						int binormal_pos = (binormal_src->stride ? binormal_src->stride : 3) * p.indices[src + binormal_ofs];
+						ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + binormal_ofs]), ERR_INVALID_DATA);
+						int64_t binormal_pos = static_cast<int64_t>(binormal_src->stride ? binormal_src->stride : 3) * static_cast<int>(p.indices[src + binormal_ofs]);
 						ERR_FAIL_INDEX_V(binormal_pos + 0, binormal_src->array.size(), ERR_INVALID_DATA);
 						ERR_FAIL_INDEX_V(binormal_pos + 2, binormal_src->array.size(), ERR_INVALID_DATA);
 						Vector3 binormal = Vector3(binormal_src->array[binormal_pos + 0], binormal_src->array[binormal_pos + 1], binormal_src->array[binormal_pos + 2]);
 
-						int tangent_pos = (tangent_src->stride ? tangent_src->stride : 3) * p.indices[src + tangent_ofs];
+						ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + tangent_ofs]), ERR_INVALID_DATA);
+						int64_t tangent_pos = static_cast<int64_t>(tangent_src->stride ? tangent_src->stride : 3) * static_cast<int>(p.indices[src + tangent_ofs]);
 						ERR_FAIL_INDEX_V(tangent_pos + 0, tangent_src->array.size(), ERR_INVALID_DATA);
 						ERR_FAIL_INDEX_V(tangent_pos + 2, tangent_src->array.size(), ERR_INVALID_DATA);
 						Vector3 tangent = Vector3(tangent_src->array[tangent_pos + 0], tangent_src->array[tangent_pos + 1], tangent_src->array[tangent_pos + 2]);
@@ -788,21 +797,24 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 				}
 
 				if (uv_src) {
-					int uv_pos = (uv_src->stride ? uv_src->stride : 2) * p.indices[src + uv_ofs];
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + uv_ofs]), ERR_INVALID_DATA);
+					int64_t uv_pos = static_cast<int64_t>(uv_src->stride ? uv_src->stride : 2) * static_cast<int>(p.indices[src + uv_ofs]);
 					ERR_FAIL_INDEX_V(uv_pos + 0, uv_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(uv_pos + 1, uv_src->array.size(), ERR_INVALID_DATA);
 					vertex.uv = Vector3(uv_src->array[uv_pos + 0], 1.0 - uv_src->array[uv_pos + 1], 0);
 				}
 
 				if (uv2_src) {
-					int uv2_pos = (uv2_src->stride ? uv2_src->stride : 2) * p.indices[src + uv2_ofs];
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + uv2_ofs]), ERR_INVALID_DATA);
+					int64_t uv2_pos = static_cast<int64_t>(uv2_src->stride ? uv2_src->stride : 2) * static_cast<int>(p.indices[src + uv2_ofs]);
 					ERR_FAIL_INDEX_V(uv2_pos + 0, uv2_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(uv2_pos + 1, uv2_src->array.size(), ERR_INVALID_DATA);
 					vertex.uv2 = Vector3(uv2_src->array[uv2_pos + 0], 1.0 - uv2_src->array[uv2_pos + 1], 0);
 				}
 
 				if (color_src) {
-					int color_pos = (color_src->stride ? color_src->stride : 3) * p.indices[src + color_ofs]; // colors are RGB in collada..
+					ERR_FAIL_COND_V(!_collada_float_fits_int(p.indices[src + color_ofs]), ERR_INVALID_DATA);
+					int64_t color_pos = static_cast<int64_t>(color_src->stride ? color_src->stride : 3) * static_cast<int>(p.indices[src + color_ofs]); // colors are RGB in collada..
 					ERR_FAIL_INDEX_V(color_pos + 0, color_src->array.size(), ERR_INVALID_DATA);
 					ERR_FAIL_INDEX_V(color_pos + ((color_src->stride > 3) ? 3 : 2), color_src->array.size(), ERR_INVALID_DATA);
 					vertex.color = Color(color_src->array[color_pos + 0], color_src->array[color_pos + 1], color_src->array[color_pos + 2], (color_src->stride > 3) ? color_src->array[color_pos + 3] : 1.0);
