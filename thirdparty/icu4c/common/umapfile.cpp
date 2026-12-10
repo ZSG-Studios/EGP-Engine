@@ -93,7 +93,7 @@ typedef HANDLE MemoryMap;
  *----------------------------------------------------------------------------*/
 #if MAP_IMPLEMENTATION==MAP_NONE
     U_CFUNC UBool
-    uprv_mapFile(UDataMemory *pData, const char *path, UErrorCode *status) {
+    uprv_mapFile(UDataMemory *pData, const char *, UErrorCode *status) {
         if (U_FAILURE(*status)) {
             return false;
         }
@@ -101,7 +101,7 @@ typedef HANDLE MemoryMap;
         return false;            /* no file access */
     }
 
-    U_CFUNC void uprv_unmapFile(UDataMemory *pData) {
+    U_CFUNC void uprv_unmapFile(UDataMemory *) {
         /* nothing to do */
     }
 #elif MAP_IMPLEMENTATION==MAP_WIN32

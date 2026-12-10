@@ -1052,7 +1052,7 @@ static void
 ures_swapResource(const UDataSwapper *ds,
                   const Resource *inBundle, Resource *outBundle,
                   Resource res, /* caller swaps res itself */
-                  const char *key,
+                  [[maybe_unused]] const char *key,
                   TempTable *pTempTable,
                   UErrorCode *pErrorCode) {
     const Resource *p;

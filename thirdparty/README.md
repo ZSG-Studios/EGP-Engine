@@ -470,6 +470,7 @@ Patches:
 
 - `0001-ustr-literals.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
 - `0002-tuple-include.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
+- `0003-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## libbacktrace
