@@ -6656,7 +6656,7 @@ void AnimationTrackEditor::_bezier_track_set_key_handle_mode(Animation *p_anim, 
 	p_anim->bezier_track_set_key_handle_mode(p_track, p_index, p_mode, p_set_mode);
 }
 
-void AnimationTrackEditor::_bezier_track_set_key_handle_mode_at_time(Animation *p_anim, int p_track, float p_time, Animation::HandleMode p_mode, Animation::HandleSetMode p_set_mode) {
+void AnimationTrackEditor::_bezier_track_set_key_handle_mode_at_time(Animation *p_anim, int p_track, double p_time, Animation::HandleMode p_mode, Animation::HandleSetMode p_set_mode) {
 	ERR_FAIL_NULL(p_anim);
 	int index = p_anim->track_find_key(p_track, p_time, Animation::FIND_MODE_APPROX);
 	ERR_FAIL_COND(index < 0);
