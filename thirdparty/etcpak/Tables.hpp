@@ -18,7 +18,7 @@ extern const int64_t g_table256[8][4];
 
 extern const uint32_t g_id[4][16];
 
-extern const uint32_t g_avg2[16];
+extern const uint8_t g_avg2[16];
 
 extern const uint32_t g_flags[64];
 

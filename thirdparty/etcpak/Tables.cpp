@@ -29,7 +29,7 @@ const uint32_t g_id[4][16] = {
     { 7, 7, 6, 6, 7, 7, 6, 6, 7, 7, 6, 6, 7, 7, 6, 6 }
 };
 
-const uint32_t g_avg2[16] = {
+const uint8_t g_avg2[16] = {
     0x00,
     0x11,
     0x22,

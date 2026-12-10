@@ -73,7 +73,7 @@ static etcpak_force_inline T SmoothStep( T x )
 
 static etcpak_force_inline uint8_t clampu8( int32_t val )
 {
-    if( ( val & ~0xFF ) == 0 ) return val;
+    if( ( val & ~0xFF ) == 0 ) return static_cast<uint8_t>( val );
     return ( ( ~val ) >> 31 ) & 0xFF;
 }
 

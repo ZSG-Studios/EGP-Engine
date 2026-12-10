@@ -84,17 +84,17 @@ namespace
 {
 static etcpak_force_inline uint8_t clamp( uint8_t min, int16_t val, uint8_t max )
 {
-    return val < min ? min : ( val > max ? max : val );
+    return static_cast<uint8_t>( val < min ? min : ( val > max ? max : val ) );
 }
 
 static etcpak_force_inline uint8_t clampMin( uint8_t min, int16_t val )
 {
-    return val < min ? min : val;
+    return static_cast<uint8_t>( val < min ? min : val );
 }
 
 static etcpak_force_inline uint8_t clampMax( int16_t val, uint8_t max )
 {
-    return val > max ? max : val;
+    return static_cast<uint8_t>( val > max ? max : val );
 }
 
 // slightly faster than std::sort
@@ -1401,8 +1401,8 @@ static etcpak_force_inline void ProcessAverages( v4i* a )
 
             int32_t co = c1 + diff;
 
-            a[5+i*2][j] = ( c1 << 3 ) | ( c1 >> 2 );
-            a[4+i*2][j] = ( co << 3 ) | ( co >> 2 );
+            a[5+i*2][j] = static_cast<uint16_t>( ( c1 << 3 ) | ( c1 >> 2 ) );
+            a[4+i*2][j] = static_cast<uint16_t>( ( co << 3 ) | ( co >> 2 ) );
         }
     }
 
@@ -1663,7 +1663,7 @@ static etcpak_force_inline void FindBestFit( uint64_t terr[2][8], uint16_t tsel[
                     idx = j;
                 }
             }
-            *sel++ = idx;
+            *sel++ = static_cast<uint16_t>( idx );
             *ter++ += err;
         }
 #endif
@@ -1755,13 +1755,13 @@ static etcpak_force_inline void FindBestFit( uint32_t terr[2][8], uint16_t tsel[
 static etcpak_force_inline uint8_t convert6(float f)
 {
     int i = (std::min(std::max(static_cast<int>(f), 0), 1023) - 15) >> 1;
-    return (i + 11 - ((i + 11) >> 7) - ((i + 4) >> 7)) >> 3;
+    return static_cast<uint8_t>( (i + 11 - ((i + 11) >> 7) - ((i + 4) >> 7)) >> 3 );
 }
 
 static etcpak_force_inline uint8_t convert7(float f)
 {
     int i = (std::min(std::max(static_cast<int>(f), 0), 1023) - 15) >> 1;
-    return (i + 9 - ((i + 9) >> 8) - ((i + 6) >> 8)) >> 2;
+    return static_cast<uint8_t>( (i + 9 - ((i + 9) >> 8) - ((i + 6) >> 8)) >> 2 );
 }
 
 static etcpak_force_inline std::pair<uint64_t, uint64_t> Planar( const uint8_t* src, const uint8_t mode, bool useHeuristics )
@@ -2345,9 +2345,9 @@ uint32_t compressBlockTH( uint8_t *src, Luma& l, uint32_t& compressed1, uint32_t
     uint8_t mid_rgb[2][3];
     if( swap )
     {
-        mid_rgb[1][B] = ( b[0] + b[1] ) / 2;
-        mid_rgb[1][G] = ( g[0] + g[1] ) / 2;
-        mid_rgb[1][R] = ( r[0] + r[1] ) / 2;
+        mid_rgb[1][B] = static_cast<uint8_t>( ( b[0] + b[1] ) / 2 );
+        mid_rgb[1][G] = static_cast<uint8_t>( ( g[0] + g[1] ) / 2 );
+        mid_rgb[1][R] = static_cast<uint8_t>( ( r[0] + r[1] ) / 2 );
 
         uint16_t sum_rgb[3] = { 0, 0, 0 };
         for( uint8_t i = minSumRangeIdx + 1; i < 16; i++ )
@@ -2358,15 +2358,15 @@ uint32_t compressBlockTH( uint8_t *src, Luma& l, uint32_t& compressed1, uint32_t
             sum_rgb[R] += src[idx + 2];
         }
         const uint8_t restCount = 15 - minSumRangeIdx;
-        mid_rgb[0][B] = sum_rgb[B] / restCount;
-        mid_rgb[0][G] = sum_rgb[G] / restCount;
-        mid_rgb[0][R] = sum_rgb[R] / restCount;
+        mid_rgb[0][B] = static_cast<uint8_t>( sum_rgb[B] / restCount );
+        mid_rgb[0][G] = static_cast<uint8_t>( sum_rgb[G] / restCount );
+        mid_rgb[0][R] = static_cast<uint8_t>( sum_rgb[R] / restCount );
     }
     else
     {
-        mid_rgb[0][B] = (b[0] + b[1]) / 2;
-        mid_rgb[0][G] = (g[0] + g[1]) / 2;
-        mid_rgb[0][R] = (r[0] + r[1]) / 2;
+        mid_rgb[0][B] = static_cast<uint8_t>( (b[0] + b[1]) / 2 );
+        mid_rgb[0][G] = static_cast<uint8_t>( (g[0] + g[1]) / 2 );
+        mid_rgb[0][R] = static_cast<uint8_t>( (r[0] + r[1]) / 2 );
         if( tMode )
         {
             uint16_t sum_rgb[3] = { 0, 0, 0 };
@@ -2378,20 +2378,20 @@ uint32_t compressBlockTH( uint8_t *src, Luma& l, uint32_t& compressed1, uint32_t
                 sum_rgb[R] += src[idx + 2];
             }
             const uint8_t restCount = 15 - minSumRangeIdx;
-            mid_rgb[1][B] = sum_rgb[B] / restCount;
-            mid_rgb[1][G] = sum_rgb[G] / restCount;
-            mid_rgb[1][R] = sum_rgb[R] / restCount;
+            mid_rgb[1][B] = static_cast<uint8_t>( sum_rgb[B] / restCount );
+            mid_rgb[1][G] = static_cast<uint8_t>( sum_rgb[G] / restCount );
+            mid_rgb[1][R] = static_cast<uint8_t>( sum_rgb[R] / restCount );
         }
         else
         {
-            mid_rgb[1][B] = (b[2] + b[3]) / 2;
-            mid_rgb[1][G] = (g[2] + g[3]) / 2;
-            mid_rgb[1][R] = (r[2] + r[3]) / 2;
+            mid_rgb[1][B] = static_cast<uint8_t>( (b[2] + b[3]) / 2 );
+            mid_rgb[1][G] = static_cast<uint8_t>( (g[2] + g[3]) / 2 );
+            mid_rgb[1][R] = static_cast<uint8_t>( (r[2] + r[3]) / 2 );
         }
     }
 
     // 5) sets the start distance index
-    uint32_t startDistCandidate;
+    uint8_t startDistCandidate;
     uint32_t avgDist;
     if( tMode )
     {
@@ -2917,7 +2917,7 @@ static etcpak_force_inline void CalculateLuma( const uint8_t* src, Luma& luma )
     luma.min = hMin( luma.luma8, luma.minIdx ) * 0.00392156f;
     luma.max = hMax( luma.luma8, luma.maxIdx ) * 0.00392156f;
 #else
-    for( int i = 0; i < 16; ++i )
+    for( uint8_t i = 0; i < 16; ++i )
     {
         luma.val[i] = ( src[i * 4 + 2] * 76 + src[i * 4 + 1] * 150 + src[i * 4] * 28 ) / 254; // luma calculation
         if( luma.min > luma.val[i] )
@@ -3799,8 +3799,8 @@ static etcpak_force_inline uint64_t ProcessAlpha_ETC2( const uint8_t* src )
 
     uint8_t buf[16][16];
     int err = std::numeric_limits<int>::max();
-    int sel;
-    int selmul;
+    int sel = 0;
+    int selmul = 0;
     for( int r=0; r<16; r++ )
     {
         int mul = ( ( srcRange * g_alphaRange[r] ) >> 16 ) + 1;
@@ -3810,18 +3810,18 @@ static etcpak_force_inline uint64_t ProcessAlpha_ETC2( const uint8_t* src )
         {
             const auto srcVal = src[i];
 
-            int idx = 0;
+            uint8_t idx = 0;
             const auto modVal = g_alpha[r][0] * mul;
             const auto recVal = clampu8( srcMid + modVal );
             int localErr = sq( srcVal - recVal );
 
             if( localErr != 0 )
             {
-                for( int j=1; j<8; j++ )
+                for( uint8_t j=1; j<8; j++ )
                 {
-                    const auto modVal = g_alpha[r][j] * mul;
-                    const auto recVal = clampu8( srcMid + modVal );
-                    const auto errProbe = sq( srcVal - recVal );
+                    const auto modValProbe = g_alpha[r][j] * mul;
+                    const auto recValProbe = clampu8( srcMid + modValProbe );
+                    const auto errProbe = sq( srcVal - recValProbe );
                     if( errProbe < localErr )
                     {
                         localErr = errProbe;
@@ -4108,16 +4108,16 @@ void CompressEacR( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t w
         for( int x=0; x<4; x++ )
         {
             auto v = *src;
-            *ptr8++ = (v & 0xff0000) >> 16;
+            *ptr8++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             src += width;
             v = *src;
-            *ptr8++ = (v & 0xff0000) >> 16;
+            *ptr8++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             src += width;
             v = *src;
-            *ptr8++ = (v & 0xff0000) >> 16;
+            *ptr8++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             src += width;
             v = *src;
-            *ptr8++ = (v & 0xff0000) >> 16;
+            *ptr8++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             src -= width * 3 - 1;
         }
 #endif
@@ -4182,19 +4182,19 @@ void CompressEacRg( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t 
         for( int x=0; x<4; x++ )
         {
             auto v = *src;
-            *ptrr++ = (v & 0xff0000) >> 16;
+            *ptrr++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             *ptrg++ = (v & 0xff00) >> 8;
             src += width;
             v = *src;
-            *ptrr++ = (v & 0xff0000) >> 16;
+            *ptrr++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             *ptrg++ = (v & 0xff00) >> 8;
             src += width;
             v = *src;
-            *ptrr++ = (v & 0xff0000) >> 16;
+            *ptrr++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             *ptrg++ = (v & 0xff00) >> 8;
             src += width;
             v = *src;
-            *ptrr++ = (v & 0xff0000) >> 16;
+            *ptrr++ = static_cast<uint8_t>( ( v & 0xff0000 ) >> 16 );
             *ptrg++ = (v & 0xff00) >> 8;
             src -= width * 3 - 1;
         }

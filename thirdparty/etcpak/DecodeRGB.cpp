@@ -39,7 +39,7 @@ static etcpak_force_inline int32_t expand7(uint32_t value)
     return (value << 1) | (value >> 6);
 }
 
-static etcpak_force_inline void DecodeT( uint64_t block, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeT( uint64_t block, uint32_t* dst, size_t w )
 {
     const auto r0 = ( block >> 24 ) & 0x1B;
     const auto rh0 = ( r0 >> 3 ) & 0x3;
@@ -55,9 +55,9 @@ static etcpak_force_inline void DecodeT( uint64_t block, uint32_t* dst, uint32_t
     const auto cg0 = ( g0 << 4 ) | g0;
     const auto cb0 = ( b0 << 4 ) | b0;
 
-    const auto cr1 = ( r1 << 4 ) | r1;
-    const auto cg1 = ( g1 << 4 ) | g1;
-    const auto cb1 = ( b1 << 4 ) | b1;
+    const auto cr1 = static_cast<int32_t>( ( r1 << 4 ) | r1 );
+    const auto cg1 = static_cast<int32_t>( ( g1 << 4 ) | g1 );
+    const auto cb1 = static_cast<int32_t>( ( b1 << 4 ) | b1 );
 
     const auto codeword_hi = ( block >> 2 ) & 0x3;
     const auto codeword_lo = block & 0x1;
@@ -90,7 +90,7 @@ static etcpak_force_inline void DecodeT( uint64_t block, uint32_t* dst, uint32_t
     }
 }
 
-static etcpak_force_inline void DecodeTAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeTAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, size_t w )
 {
     const auto r0 = ( block >> 24 ) & 0x1B;
     const auto rh0 = ( r0 >> 3 ) & 0x3;
@@ -106,9 +106,9 @@ static etcpak_force_inline void DecodeTAlpha( uint64_t block, uint64_t alpha, ui
     const auto cg0 = ( g0 << 4 ) | g0;
     const auto cb0 = ( b0 << 4 ) | b0;
 
-    const auto cr1 = ( r1 << 4 ) | r1;
-    const auto cg1 = ( g1 << 4 ) | g1;
-    const auto cb1 = ( b1 << 4 ) | b1;
+    const auto cr1 = static_cast<int32_t>( ( r1 << 4 ) | r1 );
+    const auto cg1 = static_cast<int32_t>( ( g1 << 4 ) | g1 );
+    const auto cb1 = static_cast<int32_t>( ( b1 << 4 ) | b1 );
 
     const auto codeword_hi = ( block >> 2 ) & 0x3;
     const auto codeword_lo = block & 0x1;
@@ -147,7 +147,7 @@ static etcpak_force_inline void DecodeTAlpha( uint64_t block, uint64_t alpha, ui
     }
 }
 
-static etcpak_force_inline void DecodeH( uint64_t block, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeH( uint64_t block, uint32_t* dst, size_t w )
 {
     const uint32_t indexes = ( block >> 32 ) & 0xFFFFFFFF;
 
@@ -159,13 +159,13 @@ static etcpak_force_inline void DecodeH( uint64_t block, uint32_t* dst, uint32_t
     const auto g1444 = ( block >> 7 ) & 0xF;
     const auto b1444 = ( block >> 3 ) & 0xF;
 
-    const auto r0 = ( r0444 << 4 ) | r0444;
-    const auto g0 = ( g0444 << 4 ) | g0444;
-    const auto b0 = ( b0444 << 4 ) | b0444;
+    const auto r0 = static_cast<int32_t>( ( r0444 << 4 ) | r0444 );
+    const auto g0 = static_cast<int32_t>( ( g0444 << 4 ) | g0444 );
+    const auto b0 = static_cast<int32_t>( ( b0444 << 4 ) | b0444 );
 
-    const auto r1 = ( r1444 << 4 ) | r1444;
-    const auto g1 = ( g1444 << 4 ) | g1444;
-    const auto b1 = ( b1444 << 4 ) | b1444;
+    const auto r1 = static_cast<int32_t>( ( r1444 << 4 ) | r1444 );
+    const auto g1 = static_cast<int32_t>( ( g1444 << 4 ) | g1444 );
+    const auto b1 = static_cast<int32_t>( ( b1444 << 4 ) | b1444 );
 
     const auto codeword_hi = ( ( block & 0x1 ) << 1 ) | ( ( block & 0x4 ) );
     const auto c0 = ( r0444 << 8 ) | ( g0444 << 4 ) | ( b0444 << 0 );
@@ -190,7 +190,7 @@ static etcpak_force_inline void DecodeH( uint64_t block, uint32_t* dst, uint32_t
     }
 }
 
-static etcpak_force_inline void DecodeHAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeHAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, size_t w )
 {
     const uint32_t indexes = ( block >> 32 ) & 0xFFFFFFFF;
 
@@ -202,13 +202,13 @@ static etcpak_force_inline void DecodeHAlpha( uint64_t block, uint64_t alpha, ui
     const auto g1444 = ( block >> 7 ) & 0xF;
     const auto b1444 = ( block >> 3 ) & 0xF;
 
-    const auto r0 = ( r0444 << 4 ) | r0444;
-    const auto g0 = ( g0444 << 4 ) | g0444;
-    const auto b0 = ( b0444 << 4 ) | b0444;
+    const auto r0 = static_cast<int32_t>( ( r0444 << 4 ) | r0444 );
+    const auto g0 = static_cast<int32_t>( ( g0444 << 4 ) | g0444 );
+    const auto b0 = static_cast<int32_t>( ( b0444 << 4 ) | b0444 );
 
-    const auto r1 = ( r1444 << 4 ) | r1444;
-    const auto g1 = ( g1444 << 4 ) | g1444;
-    const auto b1 = ( b1444 << 4 ) | b1444;
+    const auto r1 = static_cast<int32_t>( ( r1444 << 4 ) | r1444 );
+    const auto g1 = static_cast<int32_t>( ( g1444 << 4 ) | g1444 );
+    const auto b1 = static_cast<int32_t>( ( b1444 << 4 ) | b1444 );
 
     const auto codeword_hi = ( ( block & 0x1 ) << 1 ) | ( ( block & 0x4 ) );
     const auto c0 = ( r0444 << 8 ) | ( g0444 << 4 ) | ( b0444 << 0 );
@@ -239,7 +239,7 @@ static etcpak_force_inline void DecodeHAlpha( uint64_t block, uint64_t alpha, ui
     }
 }
 
-static etcpak_force_inline void DecodePlanar( uint64_t block, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodePlanar( uint64_t block, uint32_t* dst, size_t w )
 {
     const auto bv = expand6((block >> ( 0 + 32)) & 0x3F);
     const auto gv = expand7((block >> ( 6 + 32)) & 0x7F);
@@ -250,15 +250,15 @@ static etcpak_force_inline void DecodePlanar( uint64_t block, uint32_t* dst, uin
 
     const auto rh0 = (block >> (32 - 32)) & 0x01;
     const auto rh1 = ((block >> (34 - 32)) & 0x1F) << 1;
-    const auto rh = expand6(rh0 | rh1);
+    const auto rh = expand6( static_cast<uint32_t>( rh0 | rh1 ) );
 
     const auto bo0 = (block >> (39 - 32)) & 0x07;
     const auto bo1 = ((block >> (43 - 32)) & 0x3) << 3;
     const auto bo2 = ((block >> (48 - 32)) & 0x1) << 5;
-    const auto bo = expand6(bo0 | bo1 | bo2);
+    const auto bo = expand6( static_cast<uint32_t>( bo0 | bo1 | bo2 ) );
     const auto go0 = (block >> (49 - 32)) & 0x3F;
     const auto go1 = ((block >> (56 - 32)) & 0x01) << 6;
-    const auto go = expand7(go0 | go1);
+    const auto go = expand7( static_cast<uint32_t>( go0 | go1 ) );
     const auto ro = expand6((block >> (57 - 32)) & 0x3F);
 
 #ifdef __ARM_NEON
@@ -337,7 +337,7 @@ static etcpak_force_inline void DecodePlanar( uint64_t block, uint32_t* dst, uin
 #endif
 }
 
-static etcpak_force_inline void DecodePlanarAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodePlanarAlpha( uint64_t block, uint64_t alpha, uint32_t* dst, size_t w )
 {
     const auto bv = expand6((block >> ( 0 + 32)) & 0x3F);
     const auto gv = expand7((block >> ( 6 + 32)) & 0x7F);
@@ -348,15 +348,15 @@ static etcpak_force_inline void DecodePlanarAlpha( uint64_t block, uint64_t alph
 
     const auto rh0 = (block >> (32 - 32)) & 0x01;
     const auto rh1 = ((block >> (34 - 32)) & 0x1F) << 1;
-    const auto rh = expand6(rh0 | rh1);
+    const auto rh = expand6( static_cast<uint32_t>( rh0 | rh1 ) );
 
     const auto bo0 = (block >> (39 - 32)) & 0x07;
     const auto bo1 = ((block >> (43 - 32)) & 0x3) << 3;
     const auto bo2 = ((block >> (48 - 32)) & 0x1) << 5;
-    const auto bo = expand6(bo0 | bo1 | bo2);
+    const auto bo = expand6( static_cast<uint32_t>( bo0 | bo1 | bo2 ) );
     const auto go0 = (block >> (49 - 32)) & 0x3F;
     const auto go1 = ((block >> (56 - 32)) & 0x01) << 6;
-    const auto go = expand7(go0 | go1);
+    const auto go = expand7( static_cast<uint32_t>( go0 | go1 ) );
     const auto ro = expand6((block >> (57 - 32)) & 0x3F);
 
     const int32_t base = alpha >> 56;
@@ -438,7 +438,7 @@ static etcpak_force_inline uint64_t ConvertByteOrder( uint64_t d )
     return d;
 }
 
-static etcpak_force_inline void DecodeRGBPart( uint64_t d, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeRGBPart( uint64_t d, uint32_t* dst, size_t w )
 {
     d = ConvertByteOrder( d );
 
@@ -574,7 +574,7 @@ static etcpak_force_inline void DecodeRGBPart( uint64_t d, uint32_t* dst, uint32
     }
 }
 
-static etcpak_force_inline void DecodeRGBAPart( uint64_t d, uint64_t alpha, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeRGBAPart( uint64_t d, uint64_t alpha, uint32_t* dst, size_t w )
 {
     d = ConvertByteOrder( d );
     alpha = _bswap64( alpha );
@@ -719,7 +719,7 @@ static etcpak_force_inline void DecodeRGBAPart( uint64_t d, uint64_t alpha, uint
     }
 }
 
-static etcpak_force_inline void DecodeRPart( uint64_t r, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeRPart( uint64_t r, uint32_t* dst, size_t w )
 {
     r = _bswap64( r );
 
@@ -738,7 +738,7 @@ static etcpak_force_inline void DecodeRPart( uint64_t r, uint32_t* dst, uint32_t
     }
 }
 
-static etcpak_force_inline void DecodeRGPart( uint64_t r, uint64_t g, uint32_t* dst, uint32_t w )
+static etcpak_force_inline void DecodeRGPart( uint64_t r, uint64_t g, uint32_t* dst, size_t w )
 {
     r = _bswap64( r );
     g = _bswap64( g );

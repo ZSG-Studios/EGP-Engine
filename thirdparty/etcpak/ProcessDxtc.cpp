@@ -490,7 +490,7 @@ static etcpak_force_inline uint64_t ProcessRGB( const uint8_t* src )
     for( int i=0; i<16; i++ )
     {
         const uint32_t c = src[0] + src[1] + src[2] - rmin;
-        const uint8_t idx = ( c * range ) >> 16;
+        const uint32_t idx = ( c * range ) >> 16;
         data |= idx << (i*2);
         src += 4;
     }
@@ -949,10 +949,10 @@ void CompressBc3( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
             i = 0;
         }
 
-        for( int i=0; i<16; i++ )
+        for( int k=0; k<16; k++ )
         {
-            alpha[i] = rgba[i] >> 24;
-            rgba[i] &= 0xFFFFFF;
+            alpha[k] = rgba[k] >> 24;
+            rgba[k] &= 0xFFFFFF;
         }
         *ptr++ = ProcessAlpha( alpha );
 
@@ -999,12 +999,12 @@ void CompressBc4( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 #else
         uint8_t r[4*4];
         auto rgba = src;
-        for( int i=0; i<4; i++ )
+        for( int k=0; k<4; k++ )
         {
-            r[i*4] = rgba[0] & 0xff;
-            r[i*4+1] = rgba[1] & 0xff;
-            r[i*4+2] = rgba[2] & 0xff;
-            r[i*4+3] = rgba[3] & 0xff;
+            r[k*4] = rgba[0] & 0xff;
+            r[k*4+1] = rgba[1] & 0xff;
+            r[k*4+2] = rgba[2] & 0xff;
+            r[k*4+3] = rgba[3] & 0xff;
 
             rgba += width;
         }
@@ -1064,17 +1064,17 @@ void CompressBc5( const uint32_t* src, uint64_t* dst, uint32_t blocks, size_t wi
 #else
         uint8_t rg[4*4*2];
         auto rgba = src;
-        for( int i=0; i<4; i++ )
+        for( int k=0; k<4; k++ )
         {
-            rg[i*4] = rgba[0] & 0xff;
-            rg[i*4+1] = rgba[1] & 0xff;
-            rg[i*4+2] = rgba[2] & 0xff;
-            rg[i*4+3] = rgba[3] & 0xff;
+            rg[k*4] = rgba[0] & 0xff;
+            rg[k*4+1] = rgba[1] & 0xff;
+            rg[k*4+2] = rgba[2] & 0xff;
+            rg[k*4+3] = rgba[3] & 0xff;
 
-            rg[16+i*4] = (rgba[0] & 0xff00) >> 8;
-            rg[16+i*4+1] = (rgba[1] & 0xff00) >> 8;
-            rg[16+i*4+2] = (rgba[2] & 0xff00) >> 8;
-            rg[16+i*4+3] = (rgba[3] & 0xff00) >> 8;
+            rg[16+k*4] = (rgba[0] & 0xff00) >> 8;
+            rg[16+k*4+1] = (rgba[1] & 0xff00) >> 8;
+            rg[16+k*4+2] = (rgba[2] & 0xff00) >> 8;
+            rg[16+k*4+3] = (rgba[3] & 0xff00) >> 8;
 
             rgba += width;
         }
