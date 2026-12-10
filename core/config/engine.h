@@ -109,6 +109,9 @@ private:
 	bool freeze_time_scale = false;
 
 protected:
+	// Computes the physics tick rate and maximum steps per frame scaled by p_user_time_scale. Returns false,
+	// leaving the results unset, when either doesn't fit in an int (or is NaN).
+	static bool _scale_physics_rates(int p_ips, int p_max_physics_steps, double p_user_time_scale, int &r_user_ips, int &r_max_user_physics_steps);
 	void _update_time_scale();
 
 public:

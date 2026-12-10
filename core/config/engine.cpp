@@ -42,17 +42,33 @@
 #include "servers/rendering/rendering_device.h"
 #endif // RD_ENABLED
 
+bool Engine::_scale_physics_rates(int p_ips, int p_max_physics_steps, double p_user_time_scale, int &r_user_ips, int &r_max_user_physics_steps) {
+	const double scaled_ips = MAX(1.0, p_ips * p_user_time_scale);
+	const double scaled_max_steps = MAX(static_cast<double>(p_max_physics_steps), p_max_physics_steps * p_user_time_scale);
+	// Written so that NaN fails too.
+	if (!(scaled_ips <= INT32_MAX && scaled_max_steps <= INT32_MAX)) {
+		return false;
+	}
+	r_user_ips = static_cast<int>(scaled_ips);
+	r_max_user_physics_steps = static_cast<int>(scaled_max_steps);
+	return true;
+}
+
 void Engine::_update_time_scale() {
+	int scaled_ips = 0;
+	int scaled_max_steps = 0;
+	// The setters check that the scaled rates fit before they change anything, so this doesn't fail.
+	ERR_FAIL_COND(!_scale_physics_rates(ips, max_physics_steps_per_frame, _user_time_scale, scaled_ips, scaled_max_steps));
 	_time_scale = _user_time_scale * _game_time_scale;
-	const double scaled_ips = MAX(1.0, ips * _user_time_scale);
-	const double scaled_max_steps = MAX(static_cast<double>(max_physics_steps_per_frame), max_physics_steps_per_frame * _user_time_scale);
-	ERR_FAIL_COND_MSG(scaled_ips > INT32_MAX || scaled_max_steps > INT32_MAX, "User time scale is too large for the physics tick rate.");
-	user_ips = static_cast<int>(scaled_ips);
-	max_user_physics_steps_per_frame = static_cast<int>(scaled_max_steps);
+	user_ips = scaled_ips;
+	max_user_physics_steps_per_frame = scaled_max_steps;
 }
 
 void Engine::set_physics_ticks_per_second(int p_ips) {
 	ERR_FAIL_COND_MSG(p_ips <= 0, "Engine iterations per second must be greater than 0.");
+	int scaled_ips = 0;
+	int scaled_max_steps = 0;
+	ERR_FAIL_COND_MSG(!_scale_physics_rates(p_ips, max_physics_steps_per_frame, _user_time_scale, scaled_ips, scaled_max_steps), "The physics tick rate is too large for the user time scale.");
 	ips = p_ips;
 	_update_time_scale();
 }
@@ -67,6 +83,9 @@ int Engine::get_user_physics_ticks_per_second() const {
 
 void Engine::set_max_physics_steps_per_frame(int p_max_physics_steps) {
 	ERR_FAIL_COND_MSG(p_max_physics_steps <= 0, "Maximum number of physics steps per frame must be greater than 0.");
+	int scaled_ips = 0;
+	int scaled_max_steps = 0;
+	ERR_FAIL_COND_MSG(!_scale_physics_rates(ips, p_max_physics_steps, _user_time_scale, scaled_ips, scaled_max_steps), "The maximum physics steps per frame are too large for the user time scale.");
 	max_physics_steps_per_frame = p_max_physics_steps;
 	_update_time_scale();
 }
@@ -146,6 +165,9 @@ double Engine::get_time_scale() const {
 }
 
 void Engine::set_user_time_scale(double p_scale) {
+	int scaled_ips = 0;
+	int scaled_max_steps = 0;
+	ERR_FAIL_COND_MSG(!_scale_physics_rates(ips, max_physics_steps_per_frame, p_scale, scaled_ips, scaled_max_steps), "User time scale is too large for the physics tick rate.");
 	_user_time_scale = p_scale;
 	_update_time_scale();
 }
