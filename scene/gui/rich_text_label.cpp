@@ -96,6 +96,11 @@ RichTextLabel::ItemCustomFX::~ItemCustomFX() {
 	custom_effect.unref();
 }
 
+// BBCode integer values are parsed as int64_t; clamp them to the int range the tag parameters use.
+static int _bbcode_int(int64_t p_value) {
+	return static_cast<int>(CLAMP(p_value, static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
+}
+
 Rect2i _merge_or_copy_rect(const Rect2i &p_a, const Rect2i &p_b) {
 	if (!p_a.has_area()) {
 		return p_b;
@@ -5846,7 +5851,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			Vector<String> subtag = _split_unquoted(_get_tag_value(tag), U',');
 			_normalize_subtags(subtag);
 
-			int columns = (subtag.is_empty()) ? 1 : subtag[0].to_int();
+			int columns = (subtag.is_empty()) ? 1 : _bbcode_int(subtag[0].to_int());
 			if (columns < 1) {
 				columns = 1;
 			}
@@ -5882,7 +5887,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			}
 			int row = -1;
 			if (subtag.size() > 3) {
-				row = subtag[3].to_int();
+				row = _bbcode_int(subtag[3].to_int());
 			}
 
 			OptionMap::Iterator alt_text_option = bbcode_options.find("name");
@@ -5899,7 +5904,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			pos = brk_end + 1;
 			tag_stack.push_front(tag);
 		} else if (tag.begins_with("cell=")) {
-			int ratio = _get_tag_value(tag).to_int();
+			int ratio = _bbcode_int(_get_tag_value(tag).to_int());
 			if (ratio < 1) {
 				ratio = 1;
 			}
@@ -5918,7 +5923,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 
 			OptionMap::Iterator expand_option = bbcode_options.find("expand");
 			if (expand_option) {
-				int ratio = expand_option->value.to_int();
+				int ratio = _bbcode_int(expand_option->value.to_int());
 				if (ratio < 1) {
 					ratio = 1;
 				}
@@ -5989,7 +5994,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			pos = brk_end + 1;
 			tag_stack.push_front("s");
 		} else if (tag.begins_with("char=")) {
-			int32_t char_code = _get_tag_value(tag).hex_to_int();
+			int32_t char_code = _bbcode_int(_get_tag_value(tag).hex_to_int());
 			add_text(String::chr(char_code));
 			pos = brk_end + 1;
 		} else if (tag == "lb") {
@@ -6279,7 +6284,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			}
 			OptionMap::Iterator font_size_option = bbcode_options.find("font_size");
 			if (font_size_option) {
-				fs = font_size_option->value.to_int();
+				fs = _bbcode_int(font_size_option->value.to_int());
 			}
 			OptionMap::Iterator margins_option = bbcode_options.find("margins");
 			if (margins_option) {
@@ -6295,7 +6300,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			}
 			OptionMap::Iterator outline_size_option = bbcode_options.find("outline_size");
 			if (outline_size_option) {
-				outline_size = outline_size_option->value.to_int();
+				outline_size = _bbcode_int(outline_size_option->value.to_int());
 			}
 			OptionMap::Iterator color_option = bbcode_options.find("color");
 			if (color_option) {
@@ -6339,7 +6344,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			bool width_in_percent = true;
 			OptionMap::Iterator width_option = bbcode_options.find("width");
 			if (width_option) {
-				width = width_option->value.to_int();
+				width = _bbcode_int(width_option->value.to_int());
 				width_in_percent = (width_option->value.ends_with("%"));
 			}
 
@@ -6347,7 +6352,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			bool height_in_percent = false;
 			OptionMap::Iterator height_option = bbcode_options.find("height");
 			if (height_option) {
-				height = height_option->value.to_int();
+				height = _bbcode_int(height_option->value.to_int());
 				height_in_percent = (height_option->value.ends_with("%"));
 			}
 
@@ -6539,7 +6544,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			tag_stack.push_front("outline_color");
 
 		} else if (tag.begins_with("font_size=")) {
-			int fnt_size = _get_tag_value(tag).to_int();
+			int fnt_size = _bbcode_int(_get_tag_value(tag).to_int());
 			push_font_size(fnt_size);
 			pos = brk_end + 1;
 			tag_stack.push_front("font_size");
@@ -6640,14 +6645,14 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				size_option = bbcode_options.find("s");
 			}
 			if (size_option) {
-				fnt_size = size_option->value.to_int();
+				fnt_size = _bbcode_int(size_option->value.to_int());
 			}
 			OptionMap::Iterator glyph_spacing_option = bbcode_options.find("glyph_spacing");
 			if (!glyph_spacing_option) {
 				glyph_spacing_option = bbcode_options.find("gl");
 			}
 			if (glyph_spacing_option) {
-				int spacing = glyph_spacing_option->value.to_int();
+				int spacing = _bbcode_int(glyph_spacing_option->value.to_int());
 				fc->set_spacing(TextServer::SPACING_GLYPH, spacing);
 			}
 			OptionMap::Iterator space_spacing_option = bbcode_options.find("space_spacing");
@@ -6655,7 +6660,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				space_spacing_option = bbcode_options.find("sp");
 			}
 			if (space_spacing_option) {
-				int spacing = space_spacing_option->value.to_int();
+				int spacing = _bbcode_int(space_spacing_option->value.to_int());
 				fc->set_spacing(TextServer::SPACING_SPACE, spacing);
 			}
 			OptionMap::Iterator top_spacing_option = bbcode_options.find("top_spacing");
@@ -6663,7 +6668,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				top_spacing_option = bbcode_options.find("top");
 			}
 			if (top_spacing_option) {
-				int spacing = top_spacing_option->value.to_int();
+				int spacing = _bbcode_int(top_spacing_option->value.to_int());
 				fc->set_spacing(TextServer::SPACING_TOP, spacing);
 			}
 			OptionMap::Iterator bottom_spacing_option = bbcode_options.find("bottom_spacing");
@@ -6671,7 +6676,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				bottom_spacing_option = bbcode_options.find("bt");
 			}
 			if (bottom_spacing_option) {
-				int spacing = bottom_spacing_option->value.to_int();
+				int spacing = _bbcode_int(bottom_spacing_option->value.to_int());
 				fc->set_spacing(TextServer::SPACING_BOTTOM, spacing);
 			}
 			OptionMap::Iterator embolden_option = bbcode_options.find("embolden");
@@ -6687,7 +6692,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 				face_index_option = bbcode_options.find("fi");
 			}
 			if (face_index_option) {
-				int fi = face_index_option->value.to_int();
+				int fi = _bbcode_int(face_index_option->value.to_int());
 				fc->set_variation_face_index(fi);
 			}
 			OptionMap::Iterator slant_option = bbcode_options.find("slant");
@@ -6751,7 +6756,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			tag_stack.push_front("font");
 
 		} else if (tag.begins_with("outline_size=")) {
-			int fnt_size = _get_tag_value(tag).to_int();
+			int fnt_size = _bbcode_int(_get_tag_value(tag).to_int());
 			push_outline_size(MAX(0, fnt_size));
 			pos = brk_end + 1;
 			tag_stack.push_front("outline_size");
@@ -6760,13 +6765,13 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			int start_index = 0;
 			OptionMap::Iterator start_option = bbcode_options.find("start");
 			if (start_option) {
-				start_index = start_option->value.to_int();
+				start_index = _bbcode_int(start_option->value.to_int());
 			}
 
 			int length = 10;
 			OptionMap::Iterator length_option = bbcode_options.find("length");
 			if (length_option) {
-				length = length_option->value.to_int();
+				length = _bbcode_int(length_option->value.to_int());
 			}
 
 			push_fade(start_index, length);
@@ -6776,7 +6781,7 @@ void RichTextLabel::append_text(const String &p_bbcode) {
 			int strength = 5;
 			OptionMap::Iterator strength_option = bbcode_options.find("level");
 			if (strength_option) {
-				strength = strength_option->value.to_int();
+				strength = _bbcode_int(strength_option->value.to_int());
 			}
 
 			float rate = 20.0f;
