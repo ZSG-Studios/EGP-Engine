@@ -33,6 +33,14 @@
 #include "core/templates/hash_map.h"
 #include "core/templates/list.h"
 
+// Whether an LRUCache has a BeforeEvict callback. Matching the null pointer by partial specialization
+// avoids comparing a function's address with nullptr, which is always true when a function is given.
+template <typename TKey, typename TData, void (*F)(TKey &, TData &)>
+struct LRUCacheHasBeforeEvict : std::true_type {};
+
+template <typename TKey, typename TData>
+struct LRUCacheHasBeforeEvict<TKey, TData, nullptr> : std::false_type {};
+
 template <typename TKey, typename TData, typename Hasher = HashMapHasherDefault, typename Comparator = HashMapComparatorDefault<TKey>, void (*BeforeEvict)(TKey &, TData &) = nullptr>
 class _WARN_UNUSED_ LRUCache {
 public:
@@ -60,11 +68,9 @@ public:
 		Element n = _list.push_front(Pair(p_key, p_value));
 
 		if (e) {
-			GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Waddress")
-			if constexpr (BeforeEvict != nullptr) {
+			if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
 				BeforeEvict((*e)->get().key, (*e)->get().data);
 			}
-			GODOT_GCC_WARNING_POP
 			_list.erase(*e);
 			_map.erase(p_key);
 		}
@@ -72,11 +78,9 @@ public:
 
 		while (_map.size() > capacity) {
 			Element d = _list.back();
-			GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Waddress")
-			if constexpr (BeforeEvict != nullptr) {
+			if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
 				BeforeEvict(d->get().key, d->get().data);
 			}
-			GODOT_GCC_WARNING_POP
 			_map.erase(d->get().key);
 			_list.pop_back();
 		}
@@ -129,11 +133,9 @@ public:
 			capacity = p_capacity;
 			while (_map.size() > capacity) {
 				Element d = _list.back();
-				GODOT_GCC_WARNING_PUSH_AND_IGNORE("-Waddress")
-				if constexpr (BeforeEvict != nullptr) {
+				if constexpr (LRUCacheHasBeforeEvict<TKey, TData, BeforeEvict>::value) {
 					BeforeEvict(d->get().key, d->get().data);
 				}
-				GODOT_GCC_WARNING_POP
 				_map.erase(d->get().key);
 				_list.pop_back();
 			}
