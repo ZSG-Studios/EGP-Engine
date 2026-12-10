@@ -438,17 +438,17 @@ static inline uint8_t IA(uint32_t c)
 
 static inline uint8_t C1(uint32_t c)
 {
-    return ((c) >> 16);
+    return static_cast<uint8_t>((c) >> 16);  //takes the byte
 }
 
 static inline uint8_t C2(uint32_t c)
 {
-    return ((c) >> 8);
+    return static_cast<uint8_t>((c) >> 8);  //takes the byte
 }
 
 static inline uint8_t C3(uint32_t c)
 {
-    return (c);
+    return static_cast<uint8_t>(c);  //takes the byte
 }
 
 static inline uint32_t PREMULTIPLY(uint32_t c, uint8_t a)
@@ -461,9 +461,9 @@ static inline uint32_t UNPREMULTIPLY(uint32_t data)
     auto a = A(data);
     if (a == 255 || a == 0) return data;
 
-    uint8_t r = std::min(C1(data) * 255u / a, 255u);
-    uint8_t g = std::min(C2(data) * 255u / a, 255u);
-    uint8_t b = std::min(C3(data) * 255u / a, 255u);
+    auto r = static_cast<uint8_t>(std::min(C1(data) * 255u / a, 255u));
+    auto g = static_cast<uint8_t>(std::min(C2(data) * 255u / a, 255u));
+    auto b = static_cast<uint8_t>(std::min(C3(data) * 255u / a, 255u));
 
     return JOIN(a, r, g, b);
 }
@@ -479,12 +479,12 @@ static inline uint32_t opBlendNormal(uint32_t s, uint32_t d, uint8_t a)
     return t + ALPHA_BLEND(d, IA(t));
 }
 
-static inline uint32_t opBlendPreNormal(uint32_t s, uint32_t d, TVG_UNUSED uint8_t a)
+static inline uint32_t opBlendPreNormal(uint32_t s, uint32_t d, uint8_t)
 {
     return s + ALPHA_BLEND(d, IA(s));
 }
 
-static inline uint32_t opBlendSrcOver(uint32_t s, TVG_UNUSED uint32_t d, TVG_UNUSED uint8_t a)
+static inline uint32_t opBlendSrcOver(uint32_t s, uint32_t, uint8_t)
 {
     return s;
 }

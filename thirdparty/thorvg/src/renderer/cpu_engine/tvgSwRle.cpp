@@ -751,7 +751,12 @@ SwRle* rleRender(SwRle* rle, const SwOutline* outline, const RenderRegion& bbox,
 
     // grow by 1.25x and align to multiple of sizeof(SwCell)
     if (reqSize > cellPool->size) {
-        cellPool->size = ((reqSize + (reqSize >> 2)) / sizeof(SwCell)) * sizeof(SwCell);
+        auto poolSize = ((reqSize + (reqSize >> 2)) / sizeof(SwCell)) * sizeof(SwCell);
+        if (poolSize > UINT32_MAX) {  //the pool size is 32-bit
+            rleFree(rle);
+            return nullptr;
+        }
+        cellPool->size = static_cast<uint32_t>(poolSize);
         tvg::free(cellPool->buffer);
         cellPool->buffer = tvg::malloc<SwCell>(cellPool->size);
     }

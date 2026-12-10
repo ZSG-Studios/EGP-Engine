@@ -30,7 +30,7 @@
 /* Internal Class Implementation                                        */
 /************************************************************************/
 
-bool _unsupported(TVG_UNUSED const char* tagAttribute, TVG_UNUSED const char* tagValue)
+bool _unsupported([[maybe_unused]] const char* tagAttribute, [[maybe_unused]] const char* tagValue)
 {
 #ifdef THORVG_LOG_ENABLED
     const auto attributesNum = 6;
@@ -107,7 +107,7 @@ static unsigned _xmlDecodeEntities(const char* itr, const char* itrEnd, char* de
         }
     }
     *dst = '\0';
-    return dst - decoded;
+    return static_cast<unsigned>(dst - decoded);  //no longer than the unsigned-sized input range
 }
 
 static const char* _xmlFindStartTag(const char* itr, const char* itrEnd)
@@ -190,7 +190,7 @@ static XMLType _getXMLType(const char* itr, const char* itrEnd, size_t &toff)
 /* External Class Implementation                                        */
 /************************************************************************/
 
-const char* xmlNodeTypeToString(TVG_UNUSED SvgNodeType type)
+const char* xmlNodeTypeToString([[maybe_unused]] SvgNodeType type)
 {
 #ifdef THORVG_LOG_ENABLED
     static const char* TYPE_NAMES[] = {
@@ -226,7 +226,7 @@ const char* xmlNodeTypeToString(TVG_UNUSED SvgNodeType type)
 }
 
 
-bool isIgnoreUnsupportedLogElements(TVG_UNUSED const char* tagName)
+bool isIgnoreUnsupportedLogElements([[maybe_unused]] const char* tagName)
 {
 #ifdef THORVG_LOG_ENABLED
     const auto elementsNum = 1;
@@ -511,7 +511,7 @@ const char* xmlParseCSSAttribute(const char* buf, unsigned bufLength, char** tag
     if (!nextElement) return nullptr;
 
     *attrs = itrEnd + 1;
-    *attrsLength = nextElement - *attrs;
+    *attrsLength = static_cast<unsigned>(nextElement - *attrs);  //inside buf, shorter than bufLength
 
     const char *p;
 

@@ -83,7 +83,7 @@ struct SceneImpl : Scene
         return false;
     }
 
-    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t p_opacity, RenderUpdateFlag flag, TVG_UNUSED bool clipper)
+    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t p_opacity, RenderUpdateFlag flag, bool)
     {
         if (paints.empty()) return true;
 

@@ -110,7 +110,7 @@ void cRasterPremultiply(uint32_t* buffer, uint32_t width)
     }
 }
 
-uint32_t cRasterDownScaler(const uint32_t* img, uint32_t stride, uint32_t w, TVG_UNUSED uint32_t h, float sx, TVG_UNUSED float sy, int32_t miny, int32_t maxy, int32_t n)
+uint32_t cRasterDownScaler(const uint32_t* img, uint32_t stride, uint32_t w, uint32_t, float sx, float, int32_t miny, int32_t maxy, int32_t n)
 {
     size_t c[4] = {0, 0, 0, 0};
 
@@ -142,7 +142,7 @@ uint32_t cRasterDownScaler(const uint32_t* img, uint32_t stride, uint32_t w, TVG
     c[2] /= n;
     c[3] /= n;
 
-    return (c[0] << 24) | (c[1] << 16) | (c[2] << 8) | c[3];
+    return static_cast<uint32_t>((c[0] << 24) | (c[1] << 16) | (c[2] << 8) | c[3]);  //each channel is an average of bytes
 }
 
 void cRasterTranslucentPixels(uint32_t* dst, uint32_t* src, uint32_t len, uint8_t opacity)
@@ -198,7 +198,7 @@ bool cRasterTranslucentRle(SwSurface* surface, const SwRle* rle, const RenderReg
             auto dst = &surface->buf8[span->y * surface->stride + x];
             if (span->coverage < 255) src = MULTIPLY(span->coverage, c.a);
             else src = c.a;
-            auto ialpha = ~c.a;
+            auto ialpha = static_cast<uint8_t>(~c.a);  //255 - c.a
             for (auto px = 0; px < len; ++px, ++dst) {
                 *dst = src + MULTIPLY(*dst, ialpha);
             }
@@ -223,7 +223,7 @@ bool cRasterTranslucentRect(SwSurface* surface, const RenderRegion& bbox, const 
     //8bit grayscale
     } else if (surface->channelSize == sizeof(uint8_t)) {
         auto buffer = surface->buf8 + (bbox.yMin * surface->stride) + bbox.xMin;
-        auto ialpha = ~c.a;
+        auto ialpha = static_cast<uint8_t>(~c.a);  //255 - c.a
         for (uint32_t y = 0; y < bbox.h(); ++y) {
             auto dst = &buffer[y * surface->stride];
             for (uint32_t x = 0; x < bbox.w(); ++x, ++dst) {

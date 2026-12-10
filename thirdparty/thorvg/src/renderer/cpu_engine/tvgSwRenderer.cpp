@@ -604,7 +604,7 @@ const RenderSurface* SwRenderer::mainSurface()
 }
 
 
-SwSurface* SwRenderer::request(int channelSize, bool square)
+SwSurface* SwRenderer::request(uint8_t channelSize, bool square)
 {
     SwSurface* cmp = nullptr;
     uint32_t w, h;

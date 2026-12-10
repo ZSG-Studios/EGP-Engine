@@ -99,7 +99,7 @@ namespace tvg
         return static_cast<T*>(const_cast<Paint*>(p));
     }
 
-    uint16_t THORVG_VERSION_NUMBER();
+    uint32_t THORVG_VERSION_NUMBER();
 
     extern int engineInit;
 }

@@ -338,7 +338,7 @@ tvg::Loader* LoaderMgr::loader(const uint32_t* data, uint32_t w, uint32_t h, Col
 }
 
 // Loads fonts from memory. The loader is always cached so it remains available while setting the font.
-tvg::Loader* LoaderMgr::loader([[maybe_unused]] const char* name, [[maybe_unused]] const char* data, [[maybe_unused]] uint32_t size, TVG_UNUSED const char* mimeType, [[maybe_unused]] const LoaderOps& ops)
+tvg::Loader* LoaderMgr::loader([[maybe_unused]] const char* name, [[maybe_unused]] const char* data, [[maybe_unused]] uint32_t size, const char*, [[maybe_unused]] const LoaderOps& ops)
 {
 #ifdef THORVG_SFNT_LOADER_SUPPORT
     if (auto loader = font(name)) {

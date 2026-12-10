@@ -60,7 +60,7 @@ struct PictureImpl : Picture
         return !loader || (flag == RenderUpdateFlag::None && loader->type != FileType::Media);
     }
 
-    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t opacity, RenderUpdateFlag flag, TVG_UNUSED bool clipper)
+    bool update(RenderMethod* renderer, const Matrix& transform, Array<RenderData>& clips, uint8_t opacity, RenderUpdateFlag flag, bool)
     {
         flag |= load();
         if (flag == RenderUpdateFlag::None) return true;
@@ -124,7 +124,7 @@ struct PictureImpl : Picture
         return false;
     }
 
-    bool bounds(Point* pt4, const Matrix& m, TVG_UNUSED bool obb)
+    bool bounds(Point* pt4, const Matrix& m, bool)
     {
         pt4[0] = Point{0.0f, 0.0f} * m;
         pt4[1] = Point{w, 0.0f} * m;
@@ -272,7 +272,7 @@ struct PictureImpl : Picture
         impl.mark(CompositionFlag::Opacity);
     }
 
-    bool render(RenderMethod* renderer, TVG_UNUSED CompositionFlag flag)
+    bool render(RenderMethod* renderer, CompositionFlag)
     {
         auto ret = true;
 

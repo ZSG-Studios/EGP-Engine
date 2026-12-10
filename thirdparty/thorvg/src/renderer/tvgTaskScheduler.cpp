@@ -128,7 +128,7 @@ struct TaskSchedulerImpl
 
     void run(unsigned i)
     {
-        Task* task;
+        Task* task = nullptr;
 
         //Thread Loop
         while (true) {

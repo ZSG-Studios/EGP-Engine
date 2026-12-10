@@ -24,6 +24,9 @@
 #define _TVG_LOADER_H_
 
 #include <atomic>
+#ifdef _MSC_VER
+    #include <share.h>
+#endif
 #include "tvgCommon.h"
 #include "tvgRender.h"
 #include "tvgInlist.h"
@@ -129,10 +132,14 @@ struct Loader
         return false;
     }
 
-    char* open(const char* path, uint32_t& size, bool text = false)
+    char* open([[maybe_unused]] const char* path, [[maybe_unused]] uint32_t& size, [[maybe_unused]] bool text = false)
     {
 #ifdef THORVG_FILE_IO_SUPPORT
+#ifdef _MSC_VER
+        auto f = _fsopen(path, text ? "r" : "rb", _SH_DENYNO);  // what fopen does on MSVC, without the C4996 deprecation
+#else
         auto f = fopen(path, text ? "r" : "rb");
+#endif
         if (!f) return nullptr;
 
         fseek(f, 0, SEEK_END);
@@ -145,14 +152,15 @@ struct Loader
 
         auto content = tvg::malloc<char>(sizeof(char) * (text ? size + 1 : size));
         fseek(f, 0, SEEK_SET);
-        size = fread(content, sizeof(char), size, f);
+        size = static_cast<uint32_t>(fread(content, sizeof(char), size, f));  // at most the requested uint32_t size
         if (text) content[size] = '\0';
 
         fclose(f);
 
         return content;
-#endif
+#else
         return nullptr;
+#endif
     }
 };
 

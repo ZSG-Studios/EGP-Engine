@@ -47,23 +47,23 @@ struct TexmapCtx
     float xa, xb, ua, va;
 };
 
-static inline int32_t _modf(float v)
+static inline uint8_t _modf(float v)
 {
-    return 255 - ((int(v * 256.0f)) & 255);
+    return static_cast<uint8_t>(255 - ((int(v * 256.0f)) & 255));  //masked to a byte
 }
 
-static uint8_t _feathering(int iru, int irv, int ar, int ab, int sw, int sh)
+static uint8_t _feathering(int iru, int irv, uint8_t ar, uint8_t ab, int sw, int sh)
 {
     if (irv == 1) {
-        if (iru == 1) return 255 - MULTIPLY(ar, ab);
-        else if (iru == sw) return MULTIPLY(ar, 255 - ab);
-        return 255 - ab;
+        if (iru == 1) return static_cast<uint8_t>(255 - MULTIPLY(ar, ab));
+        else if (iru == sw) return MULTIPLY(ar, static_cast<uint8_t>(255 - ab));
+        return static_cast<uint8_t>(255 - ab);
     } else if (irv == sh) {
-        if (iru == 1) return MULTIPLY(255 - ar, ab);
+        if (iru == 1) return MULTIPLY(static_cast<uint8_t>(255 - ar), ab);
         else if (iru == sw) return MULTIPLY(ar, ab);
         return ab;
     } else {
-        if (iru == 1) return 255 - ar;
+        if (iru == 1) return static_cast<uint8_t>(255 - ar);
         else if (iru == sw) return ar;
     }
     return 255;
@@ -89,7 +89,8 @@ static void _rasterBlendingPolygonImageSegment(TexmapCtx& ctx, int yStart, int y
     auto dbuf = ctx.surface->buf32;
     auto sw = static_cast<int32_t>(ctx.image.w);
     auto sh = static_cast<int32_t>(ctx.image.h);
-    int32_t x1, x2, x, y, ar, ab, iru, irv, px;
+    int32_t x1, x2, x, y, iru, irv, px;
+    uint8_t ar, ab;
     int32_t vv = 0, uu = 0;
     float dx, u, v;
     uint32_t* buf;
@@ -182,7 +183,8 @@ static void _rasterPolygonImageSegment32(TexmapCtx& ctx, int yStart, int yEnd, b
     auto dbuf = ctx.surface->buf32;
     auto sw = static_cast<int32_t>(ctx.image.w);
     auto sh = static_cast<int32_t>(ctx.image.h);
-    int32_t x1, x2, x, y, ar, ab, iru, irv, px;
+    int32_t x1, x2, x, y, iru, irv, px;
+    uint8_t ar, ab;
     int32_t vv = 0, uu = 0;
     float dx, u, v;
     uint32_t* buf;
@@ -284,7 +286,7 @@ static void _rasterPolygonImageSegment32(TexmapCtx& ctx, int yStart, int yEnd, b
 }
 
 // no anti-aliasing, no interpolation for the fastest cheap masking
-static void _rasterPolygonImageSegment8(TexmapCtx& ctx, int yStart, int yEnd, TVG_UNUSED bool needAA)
+static void _rasterPolygonImageSegment8(TexmapCtx& ctx, int yStart, int yEnd, bool)
 {
     auto _dudx = ctx.dudx, _dvdx = ctx.dvdx;
     auto _dxdya = ctx.dxdya, _dxdyb = ctx.dxdyb, _dudya = ctx.dudya, _dvdya = ctx.dvdya;

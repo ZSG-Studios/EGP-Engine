@@ -772,13 +772,13 @@ static Paint* _imageBuildHelper(SvgParserContext& ctx, SvgNode* node, const Box&
         char *decoded = nullptr;
         if (encoding == imageMimeTypeEncoding::base64) {
             auto size = b64Decode(href, strlen(href), &decoded);
-            if (picture->load(decoded, size, mimetype) != Result::Success) {
+            if (size > UINT32_MAX || picture->load(decoded, static_cast<uint32_t>(size), mimetype) != Result::Success) {
                 tvg::free(decoded);
                 return nullptr;
             }
         } else {
             auto size = svgUtilURLDecode(href, &decoded);
-            if (picture->load(decoded, size, mimetype) != Result::Success) {
+            if (size > UINT32_MAX || picture->load(decoded, static_cast<uint32_t>(size), mimetype) != Result::Success) {
                 tvg::free(decoded);
                 return nullptr;
             }
@@ -1452,7 +1452,7 @@ static void _loadFonts(Array<FontFace>& fonts)
         }
         if (type) {
             auto size = b64Decode(p->src + shift, p->srcLen - shift, &p->decoded);
-            Text::load(p->name, p->decoded, size, type);
+            if (size <= UINT32_MAX) Text::load(p->name, p->decoded, static_cast<uint32_t>(size), type);
         }
     }
 }

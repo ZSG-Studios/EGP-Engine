@@ -215,11 +215,12 @@ char* duplicate(const char* str, size_t max, uint32_t* size)
 
     auto len = strlen(str);
     if (len < max) max = len;
+    if (size && max > UINT32_MAX) max = UINT32_MAX;  // the reported length is 32-bit: copy no more than it can describe
 
     auto ret = tvg::malloc<char>(max + 1);
     ret[max] = '\0';
 
-    if (size) *size = max;
+    if (size) *size = static_cast<uint32_t>(max);
 
     return (char*)memcpy(ret, str, max);
 }
@@ -228,8 +229,14 @@ char* append(char* lhs, const char* rhs, size_t n)
 {
     if (!rhs) return lhs;
     if (!lhs) return duplicate(rhs, n);
-    lhs = tvg::realloc<char>(lhs, strlen(lhs) + n + 1);
-    return strncat(lhs, rhs, n);
+    auto len = strlen(lhs);
+    lhs = tvg::realloc<char>(lhs, len + n + 1);
+    //strncat: append at most n characters of rhs, stopping at its terminator
+    auto end = static_cast<const char*>(memchr(rhs, '\0', n));
+    auto cnt = end ? size_t(end - rhs) : n;
+    memcpy(lhs + len, rhs, cnt);
+    lhs[len + cnt] = '\0';
+    return lhs;
 }
 
 
@@ -274,10 +281,11 @@ const char* fileext(const char* path)
 
 char* concat(const char* a, const char* b)
 {
-    auto len = strlen(a) + strlen(b) + 1;
-    auto ret = tvg::malloc<char>(len * sizeof(char));
-    strcpy(ret, a);
-    strcat(ret, b);
+    auto alen = strlen(a);
+    auto blen = strlen(b);
+    auto ret = tvg::malloc<char>((alen + blen + 1) * sizeof(char));
+    memcpy(ret, a, alen);
+    memcpy(ret + alen, b, blen + 1);
     return ret;
 }
 

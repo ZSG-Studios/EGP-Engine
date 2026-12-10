@@ -118,7 +118,7 @@ bool JpgLoader::read()
         return false;
     }
 
-    surface.setup((pixel_t*)image, w, w, h, sizeof(uint32_t), decodedCs);
+    surface.setup((pixel_t*)image, static_cast<uint32_t>(w), static_cast<uint32_t>(w), static_cast<uint32_t>(h), sizeof(uint32_t), decodedCs);  //whole pixel sizes, bounded above
     clear();
     return true;
 }

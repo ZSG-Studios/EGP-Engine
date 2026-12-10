@@ -230,14 +230,14 @@ struct RenderRegion : Region
 
         void init([[maybe_unused]] uint32_t w, [[maybe_unused]] uint32_t h) {}
         void commit() {}
-        bool add(TVG_UNUSED const RenderRegion& bbox) { return true; }
-        bool add(TVG_UNUSED const RenderRegion& prv, TVG_UNUSED const RenderRegion& cur) { return true; }
+        bool add(const RenderRegion&) { return true; }
+        bool add(const RenderRegion&, const RenderRegion&) { return true; }
         void clear() {}
         uint32_t count() const { return 0; }
-        bool deactivate(TVG_UNUSED bool on) { return true; }
+        bool deactivate(bool) { return true; }
         bool deactivated() const { return true; }
-        const RenderRegion& partition(TVG_UNUSED int idx) { static RenderRegion tmp{}; return tmp; }
-        const Array<RenderRegion>& get(TVG_UNUSED int idx) const
+        const RenderRegion& partition(int) { static RenderRegion tmp{}; return tmp; }
+        const Array<RenderRegion>& get(int) const
         {
             static Array<RenderRegion> tmp;
             return tmp;
@@ -490,6 +490,12 @@ struct RenderShape
     }
 };
 
+//Reads a variadic int effect argument into a byte, clamped to [lo, hi] so out-of-range values do not wrap
+static inline uint8_t _vaByte(va_list& args, int lo = 0, int hi = 255)
+{
+    return static_cast<uint8_t>(tvg::clamp(va_arg(args, int), lo, hi));
+}
+
 struct RenderEffect
 {
     RenderData rd = nullptr;
@@ -511,9 +517,9 @@ struct RenderEffectGaussianBlur : RenderEffect
     {
         auto inst = new RenderEffectGaussianBlur;
         inst->sigma = std::max((float) va_arg(args, double), 0.0f);
-        inst->direction = tvg::clamp(va_arg(args, int), 0, 2);
-        inst->border = std::min(va_arg(args, int), 1);
-        inst->quality = std::min(va_arg(args, int), 100);
+        inst->direction = _vaByte(args, 0, 2);
+        inst->border = _vaByte(args, 0, 1);
+        inst->quality = _vaByte(args, 0, 100);
         inst->type = SceneEffect::GaussianBlur;
         return inst;
     }
@@ -554,7 +560,7 @@ struct RenderEffectMotionBlur : RenderEffect
         auto inst = new RenderEffectMotionBlur;
         inst->distance = std::max(0.0f, float(va_arg(args, double)));
         inst->angle = fmod((float)va_arg(args, double), 180.0f);
-        inst->quality = std::min(va_arg(args, int), 100);
+        inst->quality = _vaByte(args, 0, 100);
         inst->type = SceneEffect::MotionBlur;
         return inst;
     }
@@ -584,14 +590,14 @@ struct RenderEffectDropShadow : RenderEffect
     static RenderEffectDropShadow* gen(va_list& args)
     {
         auto inst = new RenderEffectDropShadow;
-        inst->color[0] = va_arg(args, int);
-        inst->color[1] = va_arg(args, int);
-        inst->color[2] = va_arg(args, int);
-        inst->color[3] = va_arg(args, int);
+        inst->color[0] = _vaByte(args);
+        inst->color[1] = _vaByte(args);
+        inst->color[2] = _vaByte(args);
+        inst->color[3] = _vaByte(args);
         inst->angle = (float) va_arg(args, double);
         inst->distance = (float) va_arg(args, double);
         inst->sigma = std::max((float) va_arg(args, double), 0.0f);
-        inst->quality = std::min(va_arg(args, int), 100);
+        inst->quality = _vaByte(args, 0, 100);
         inst->type = SceneEffect::DropShadow;
         return inst;
     }
@@ -604,10 +610,10 @@ struct RenderEffectFill : RenderEffect
     static RenderEffectFill* gen(va_list& args)
     {
         auto inst = new RenderEffectFill;
-        inst->color[0] = va_arg(args, int);
-        inst->color[1] = va_arg(args, int);
-        inst->color[2] = va_arg(args, int);
-        inst->color[3] = va_arg(args, int);
+        inst->color[0] = _vaByte(args);
+        inst->color[1] = _vaByte(args);
+        inst->color[2] = _vaByte(args);
+        inst->color[3] = _vaByte(args);
         inst->type = SceneEffect::Fill;
         return inst;
     }
@@ -622,12 +628,12 @@ struct RenderEffectTint : RenderEffect
     static RenderEffectTint* gen(va_list& args)
     {
         auto inst = new RenderEffectTint;
-        inst->black[0] = va_arg(args, int);
-        inst->black[1] = va_arg(args, int);
-        inst->black[2] = va_arg(args, int);
-        inst->white[0] = va_arg(args, int);
-        inst->white[1] = va_arg(args, int);
-        inst->white[2] = va_arg(args, int);
+        inst->black[0] = _vaByte(args);
+        inst->black[1] = _vaByte(args);
+        inst->black[2] = _vaByte(args);
+        inst->white[0] = _vaByte(args);
+        inst->white[1] = _vaByte(args);
+        inst->white[2] = _vaByte(args);
         inst->intensity = (uint8_t)(static_cast<float>(va_arg(args, double)) * 2.55f);
         inst->type = SceneEffect::Tint;
         return inst;
@@ -644,16 +650,16 @@ struct RenderEffectTritone : RenderEffect
     static RenderEffectTritone* gen(va_list& args)
     {
         auto inst = new RenderEffectTritone;
-        inst->shadow[0] = va_arg(args, int);
-        inst->shadow[1] = va_arg(args, int);
-        inst->shadow[2] = va_arg(args, int);
-        inst->midtone[0] = va_arg(args, int);
-        inst->midtone[1] = va_arg(args, int);
-        inst->midtone[2] = va_arg(args, int);
-        inst->highlight[0] = va_arg(args, int);
-        inst->highlight[1] = va_arg(args, int);
-        inst->highlight[2] = va_arg(args, int);
-        inst->blender = va_arg(args, int);
+        inst->shadow[0] = _vaByte(args);
+        inst->shadow[1] = _vaByte(args);
+        inst->shadow[2] = _vaByte(args);
+        inst->midtone[0] = _vaByte(args);
+        inst->midtone[1] = _vaByte(args);
+        inst->midtone[2] = _vaByte(args);
+        inst->highlight[0] = _vaByte(args);
+        inst->highlight[1] = _vaByte(args);
+        inst->highlight[2] = _vaByte(args);
+        inst->blender = _vaByte(args);
         inst->type = SceneEffect::Tritone;
         return inst;
     }

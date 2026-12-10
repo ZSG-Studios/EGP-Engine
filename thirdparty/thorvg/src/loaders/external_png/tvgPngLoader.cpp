@@ -50,7 +50,7 @@ PngLoader::~PngLoader()
     tvg::free(surface.buf32);
 }
 
-Result PngLoader::open(const char* path, TVG_UNUSED const LoaderOps& ops)
+Result PngLoader::open(const char* path, const LoaderOps&)
 {
 #ifdef THORVG_FILE_IO_SUPPORT
     image->opaque = nullptr;
@@ -66,7 +66,7 @@ Result PngLoader::open(const char* path, TVG_UNUSED const LoaderOps& ops)
 #endif
 }
 
-Result PngLoader::open(const char* data, uint32_t size, TVG_UNUSED const LoaderOps& ops)
+Result PngLoader::open(const char* data, uint32_t size, const LoaderOps&)
 {
     image->opaque = nullptr;
 

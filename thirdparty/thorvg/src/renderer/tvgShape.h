@@ -40,7 +40,7 @@ struct ShapeImpl : Shape
     {
     }
 
-    bool render(RenderMethod* renderer, TVG_UNUSED CompositionFlag flag)
+    bool render(RenderMethod* renderer, CompositionFlag)
     {
         if (!impl.rd) return false;
 
@@ -240,7 +240,7 @@ struct ShapeImpl : Shape
         return Result::Success;
     }
 
-    bool intersects(const RenderRegion& region, TVG_UNUSED bool visibleOnly)
+    bool intersects(const RenderRegion& region, bool)
     {
         if (!impl.rd || !impl.renderer) return false;
         return impl.renderer->intersectsShape(impl.rd, region);

@@ -508,7 +508,7 @@ struct SvgStyleGradient
 struct SvgStyleFill
 {
     SvgPaint paint;
-    int opacity;
+    uint8_t opacity;
     SvgFillFlags flags;
     FillRule fillRule;
 };
@@ -517,7 +517,7 @@ struct SvgStyleStroke
 {
     SvgStrokeFlags flags;
     SvgPaint paint;
-    int opacity;
+    uint8_t opacity;
     float scale;
     float width;
     float centered;
@@ -569,7 +569,7 @@ struct SvgStyleProperty
     SvgComposite clipPath;
     SvgComposite mask;
     SvgFilter filter;
-    int opacity;
+    uint8_t opacity;
     tvg::RGBA color;
     char* cssClass;
     float textAnchor;  // 0=start, 0.5=middle, 1=end

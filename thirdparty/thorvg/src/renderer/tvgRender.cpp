@@ -584,7 +584,7 @@ static void _add(const PathCommand* cmds, const Point* pts, const Point& moveTo,
 }
 
 
-static void _trimPath(const PathCommand* inCmds, uint32_t inCmdsCnt, const Point* inPts, TVG_UNUSED uint32_t inPtsCnt, float trimStart, float trimEnd, RenderPath& out, bool connect = false)
+static void _trimPath(const PathCommand* inCmds, uint32_t inCmdsCnt, const Point* inPts, uint32_t, float trimStart, float trimEnd, RenderPath& out, bool connect = false)
 {
     auto cmds = const_cast<PathCommand*>(inCmds);
     auto pts = const_cast<Point*>(inPts);
@@ -707,7 +707,7 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
         while (i < in.cmds.count) {
             switch (in.cmds[i]) {
                 case PathCommand::MoveTo: {
-                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
+                    if (startCmds != cmds) _trim(startCmds, static_cast<uint32_t>(cmds - startCmds), startPts, static_cast<uint32_t>(pts - startPts), trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
                     startPts = pts;
                     startCmds = cmds;
                     ++pts;
@@ -726,7 +726,7 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
                 }
                 case PathCommand::Close: {
                     ++cmds;
-                    if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
+                    if (startCmds != cmds) _trim(startCmds, static_cast<uint32_t>(cmds - startCmds), startPts, static_cast<uint32_t>(pts - startPts), trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
                     startPts = pts;
                     startCmds = cmds;
                     break;
@@ -734,7 +734,7 @@ bool RenderTrimPath::trim(const RenderPath& in, RenderPath& out) const
             }
             i++;
         }
-        if (startCmds != cmds) _trim(startCmds, cmds - startCmds, startPts, pts - startPts, trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
+        if (startCmds != cmds) _trim(startCmds, static_cast<uint32_t>(cmds - startCmds), startPts, static_cast<uint32_t>(pts - startPts), trimBegin, trimEnd, *(cmds - 1) == PathCommand::Close, out);
     } else {
         _trim(in.cmds.data, in.cmds.count, in.pts.data, in.pts.count, trimBegin, trimEnd, false, out);
     }

@@ -46,7 +46,7 @@ namespace tvg {
     int engineInit = 0;
 }
 
-static uint16_t _version = 0;
+static uint32_t _version = 0;
 static StrictKey _key;
 
 static bool _buildVersionInfo(uint32_t* major, uint32_t* minor, uint32_t* micro)
@@ -132,7 +132,7 @@ const char* Initializer::version(uint32_t* major, uint32_t* minor, uint32_t* mic
 }
 
 
-uint16_t THORVG_VERSION_NUMBER()
+uint32_t THORVG_VERSION_NUMBER()
 {
     return _version;
 }

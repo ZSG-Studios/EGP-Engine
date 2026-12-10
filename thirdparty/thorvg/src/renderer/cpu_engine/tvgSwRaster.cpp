@@ -90,12 +90,12 @@ static inline uint8_t _opMaskAdd(uint8_t s, uint8_t d, uint8_t a)
     return s + MULTIPLY(d, a);
 }
 
-static inline uint8_t _opMaskSubtract(uint8_t s, uint8_t d, TVG_UNUSED uint8_t a)
+static inline uint8_t _opMaskSubtract(uint8_t s, uint8_t d, uint8_t)
 {
    return MULTIPLY(s, 255 - d);
 }
 
-static inline uint8_t _opMaskIntersect(uint8_t s, uint8_t d, TVG_UNUSED uint8_t a)
+static inline uint8_t _opMaskIntersect(uint8_t s, uint8_t d, uint8_t)
 {
    return MULTIPLY(s, d);
 }
@@ -169,14 +169,14 @@ static inline uint32_t _sampleSize(float scale)
 }
 
 //Nearest Interpolation
-static uint32_t _interpNoScaler(const uint32_t *img, uint32_t stride, TVG_UNUSED uint32_t w, TVG_UNUSED uint32_t h, float sx, float sy, TVG_UNUSED int32_t miny, TVG_UNUSED int32_t maxy, TVG_UNUSED int32_t n)
+static uint32_t _interpNoScaler(const uint32_t *img, uint32_t stride, uint32_t, uint32_t, float sx, float sy, int32_t, int32_t, int32_t)
 {
     return img[uint32_t(sx) + uint32_t(sy) * stride];
 }
 
 //Bilinear Interpolation
 //OPTIMIZE_ME: Skip the function pointer access
-static uint32_t _interpUpScaler(const uint32_t *img, uint32_t stride, uint32_t w, uint32_t h, float sx, float sy, TVG_UNUSED int32_t miny, TVG_UNUSED int32_t maxy, TVG_UNUSED int32_t n)
+static uint32_t _interpUpScaler(const uint32_t *img, uint32_t stride, uint32_t w, uint32_t h, float sx, float sy, int32_t, int32_t, int32_t)
 {
     auto rx = (size_t)(sx);
     auto ry = (size_t)(sy);
@@ -185,8 +185,8 @@ static uint32_t _interpUpScaler(const uint32_t *img, uint32_t stride, uint32_t w
     auto ry2 = ry + 1;
     if (ry2 >= h) ry2 = h - 1;
 
-    auto dx = (sx > 0.0f) ? static_cast<uint8_t>((sx - rx) * 255.0f) : 0;
-    auto dy = (sy > 0.0f) ? static_cast<uint8_t>((sy - ry) * 255.0f) : 0;
+    auto dx = static_cast<uint8_t>((sx > 0.0f) ? (sx - rx) * 255.0f : 0.0f);
+    auto dy = static_cast<uint8_t>((sy > 0.0f) ? (sy - ry) * 255.0f : 0.0f);
 
     auto c1 = img[rx + ry * stride];
     auto c2 = img[rx2 + ry * stride];
@@ -212,7 +212,7 @@ static bool _rasterCompositeMaskedRect(SwSurface* surface, const RenderRegion& b
 {
     auto cstride = surface->compositor->image.stride;
     auto cbuffer = surface->compositor->image.buf8 + (bbox.yMin * cstride + bbox.xMin);  // compositor buffer
-    auto ialpha = 255 - a;
+    auto ialpha = static_cast<uint8_t>(255 - a);
 
     for (uint32_t y = 0; y < bbox.h(); ++y) {
         auto cmp = cbuffer;
@@ -253,7 +253,6 @@ static bool _rasterMaskedRect(SwSurface* surface, const RenderRegion& bbox, cons
     auto maskOp = _getMaskOp(surface->compositor->method);
     if (_direct(surface->compositor->method)) return _rasterDirectMaskedRect(surface, bbox, maskOp, c.a);
     else return _rasterCompositeMaskedRect(surface, bbox, maskOp, c.a);
-    return false;
 }
 
 static bool _rasterMattedRect(SwSurface* surface, const RenderRegion& bbox, const RenderColor& c)
@@ -356,7 +355,7 @@ static bool _rasterCompositeMaskedRle(SwSurface* surface, SwRle* rle, const Rend
         auto cmp = &cbuffer[span->y * cstride + x];
         if (span->coverage == 255) src = a;
         else src = MULTIPLY(a, span->coverage);
-        auto ialpha = 255 - src;
+        auto ialpha = static_cast<uint8_t>(255 - src);
         for (auto px = 0; px < len; ++px, ++cmp) {
             *cmp = maskOp(src, *cmp, ialpha);
         }
@@ -397,7 +396,6 @@ static bool _rasterMaskedRle(SwSurface* surface, SwRle* rle, const RenderRegion&
     auto maskOp = _getMaskOp(surface->compositor->method);
     if (_direct(surface->compositor->method)) return _rasterDirectMaskedRle(surface, rle, bbox, maskOp, c.a);
     else return _rasterCompositeMaskedRle(surface, rle, bbox, maskOp, c.a);
-    return false;
 }
 
 static bool _rasterMattedRle(SwSurface* surface, SwRle* rle, const RenderRegion& bbox, const RenderColor& c)
@@ -494,7 +492,7 @@ static bool _rasterSolidRle(SwSurface* surface, const SwRle* rle, const RenderRe
             if (span->coverage == 255) _rasterPixel8(surface->buf8, span->coverage, span->y * surface->stride + x, len);
             else {
                 auto dst = &surface->buf8[span->y * surface->stride + x];
-                auto ialpha = 255 - span->coverage;
+                auto ialpha = static_cast<uint8_t>(255 - span->coverage);
                 for (auto px = 0; px < len; ++px, ++dst) {
                     *dst = span->coverage + MULTIPLY(*dst, ialpha);
                 }
@@ -1044,8 +1042,6 @@ static bool _rasterGradientMaskedRect(SwSurface* surface, const RenderRegion& bb
 
     if (_direct(method)) return _rasterDirectGradientMaskedRect(surface, bbox, fill, maskOp);
     else return _rasterCompositeGradientMaskedRect(surface, bbox, fill, maskOp);
-
-    return false;
 }
 
 static bool _rasterGradientMattedRect(SwSurface* surface, const RenderRegion& bbox, const SwFill* fill)
@@ -1170,7 +1166,6 @@ static bool _rasterGradientMaskedRle(SwSurface* surface, const SwRle* rle, const
 
     if (_direct(method)) return _rasterDirectGradientMaskedRle(surface, rle, fill, maskOp);
     else return _rasterCompositeGradientMaskedRle(surface, rle, fill, maskOp);
-    return false;
 }
 
 static bool _rasterGradientMattedRle(SwSurface* surface, const SwRle* rle, const SwFill* fill)

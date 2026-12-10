@@ -127,7 +127,7 @@ SwCanvas::~SwCanvas()
 }
 
 
-Result SwCanvas::target(uint32_t* buffer, uint32_t stride, uint32_t w, uint32_t h, ColorSpace cs) noexcept
+Result SwCanvas::target([[maybe_unused]] uint32_t* buffer, [[maybe_unused]] uint32_t stride, [[maybe_unused]] uint32_t w, [[maybe_unused]] uint32_t h, [[maybe_unused]] ColorSpace cs) noexcept
 {
 #ifdef THORVG_CPU_ENGINE_SUPPORT
     if (pImpl->status == Status::Updating || pImpl->status == Status::Drawing) return Result::InsufficientCondition;
@@ -143,8 +143,9 @@ Result SwCanvas::target(uint32_t* buffer, uint32_t stride, uint32_t w, uint32_t 
     BitmapLoader::cs = static_cast<ColorSpace>(cs);
 
     return Result::Success;
-#endif
+#else
     return Result::NonSupport;
+#endif
 }
 
 

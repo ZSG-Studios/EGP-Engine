@@ -57,7 +57,7 @@ struct SwRenderer : RenderMethod
     Result target(pixel_t* data, uint32_t stride, uint32_t w, uint32_t h, ColorSpace cs);
 
     //composition
-    SwSurface* request(int channelSize, bool square);
+    SwSurface* request(uint8_t channelSize, bool square);
     RenderCompositor* target(const RenderRegion& region, ColorSpace cs, CompositionFlag flags) override;
     bool beginComposite(RenderCompositor* cmp, MaskMethod method, uint8_t opacity) override;
     bool endComposite(RenderCompositor* cmp) override;

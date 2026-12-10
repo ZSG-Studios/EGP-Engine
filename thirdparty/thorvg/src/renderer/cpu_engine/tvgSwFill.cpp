@@ -76,7 +76,7 @@ static void _applyRepeatAA(SwFill* fill, const Fill::ColorStop* colors, uint32_t
     auto dt = 1.0f / (begin + end + 1.0f);
     float t = dt;
     while (i != begin) {
-        auto dist = 255 - static_cast<int32_t>(255 * t);
+        auto dist = static_cast<uint8_t>(255 - static_cast<int32_t>(255 * t));  //t stays in (0, 1)
         auto color = INTERPOLATE(rgbaEnd, rgbaBegin, dist);
         fill->ctable[i++] = ALPHA_BLEND((color | 0xff000000), (color >> 24));
 
@@ -122,7 +122,7 @@ static void _genColorTable(SwFill* fill, const Fill::ColorStop* colors, uint32_t
         while (i < end && pos < next->offset) {
             auto t = (pos - curr->offset) * delta;
             auto dist = static_cast<int32_t>(255 * t);
-            auto dist2 = 255 - dist;
+            auto dist2 = static_cast<uint8_t>(255 - dist);  //t is in [0, 1) here
             auto color = INTERPOLATE(rgba, rgba2, dist2);
             fill->ctable[i] = ALPHA_BLEND((color | 0xff000000), (color >> 24));
             ++i;
