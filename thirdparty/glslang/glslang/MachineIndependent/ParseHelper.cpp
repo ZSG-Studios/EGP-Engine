@@ -43,6 +43,7 @@
 #include "Scan.h"
 
 #include <algorithm>
+#include <limits>
 #include <sys/types.h>
 
 #include "Versions.h"
@@ -618,6 +619,10 @@ TIntermTyped* TParseContext::handleBracketDereference(const TSourceLoc& loc, TIn
 
     if (index->getQualifier().isFrontEndConstant()) {
         if (base->getType().isUnsizedArray()) {
+            if (indexValue >= std::numeric_limits<int>::max()) {
+                error(loc, "", "[", "array index out of range '%lld'", static_cast<long long>(indexValue));
+                indexValue = std::numeric_limits<int>::max() - 1;
+            }
             base->getWritableType().updateImplicitArraySize(indexValue + 1);
             base->getWritableType().setImplicitlySized(true);
             if (base->getQualifier().builtIn == EbvClipDistance &&

@@ -405,6 +405,7 @@ Patches:
 - `0002-apple-m1-msaa-fix.patch` ([GH-116225](https://github.com/godotengine/godot/pull/116225))
 - `0003-preprocessor-token-name-memcpy.patch` ([GH-123319](https://github.com/godotengine/godot/pull/123319))
 - `0004-warning-set-shadowing.patch` (EGP: GCC warning set, see the commit)
+- `0005-implicit-array-size-bound.patch` (EGP: bug fix, see the commit)
 
 
 ## graphite
