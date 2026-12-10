@@ -1736,7 +1736,7 @@ int64_t TextServer::shaped_text_closest_character_pos(const RID &p_shaped, int64
 	return prev;
 }
 
-PackedInt32Array TextServer::string_get_character_breaks(const String &p_string, const String &p_language) const {
+PackedInt32Array TextServer::string_get_character_breaks(const String &p_string, const String &) const {
 	PackedInt32Array ret;
 	if (!p_string.is_empty()) {
 		ret.resize(p_string.size() - 1);

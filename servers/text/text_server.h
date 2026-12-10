@@ -262,7 +262,7 @@ public:
 	virtual String get_support_data_info() const = 0;
 	virtual bool save_support_data(const String &p_filename) const = 0;
 	virtual PackedByteArray get_support_data() const = 0;
-	virtual bool is_locale_using_support_data(const String &p_locale) const { return false; }
+	virtual bool is_locale_using_support_data([[maybe_unused]] const String &p_locale) const { return false; }
 
 	virtual bool is_locale_right_to_left(const String &p_locale) const = 0;
 
@@ -288,7 +288,7 @@ public:
 
 	virtual void font_set_name(const RID &p_font_rid, const String &p_name) = 0;
 	virtual String font_get_name(const RID &p_font_rid) const = 0;
-	virtual Dictionary font_get_ot_name_strings(const RID &p_font_rid) const { return Dictionary(); }
+	virtual Dictionary font_get_ot_name_strings([[maybe_unused]] const RID &p_font_rid) const { return Dictionary(); }
 
 	virtual void font_set_style_name(const RID &p_font_rid, const String &p_name) = 0;
 	virtual String font_get_style_name(const RID &p_font_rid) const = 0;
@@ -462,10 +462,10 @@ public:
 
 #ifndef DISABLE_DEPRECATED
 	virtual double font_get_global_oversampling() const { return 1.0; }
-	virtual void font_set_global_oversampling(double p_oversampling) {}
+	virtual void font_set_global_oversampling([[maybe_unused]] double p_oversampling) {}
 #endif
-	virtual void reference_oversampling_level(double p_oversampling) {}
-	virtual void unreference_oversampling_level(double p_oversampling) {}
+	virtual void reference_oversampling_level([[maybe_unused]] double p_oversampling) {}
+	virtual void unreference_oversampling_level([[maybe_unused]] double p_oversampling) {}
 
 	virtual Vector2 get_hex_code_box_size(int64_t p_size, int64_t p_index) const;
 	virtual void draw_hex_code_box(const RID &p_canvas, int64_t p_size, const Vector2 &p_pos, int64_t p_index, const Color &p_color) const;
@@ -608,8 +608,8 @@ public:
 	virtual PackedInt32Array string_get_word_breaks(const String &p_string, const String &p_language = "", int64_t p_chars_per_line = 0) const = 0;
 	virtual PackedInt32Array string_get_character_breaks(const String &p_string, const String &p_language = "") const;
 
-	virtual int64_t is_confusable(const String &p_string, const PackedStringArray &p_dict) const { return -1; }
-	virtual bool spoof_check(const String &p_string) const { return false; }
+	virtual int64_t is_confusable([[maybe_unused]] const String &p_string, [[maybe_unused]] const PackedStringArray &p_dict) const { return -1; }
+	virtual bool spoof_check([[maybe_unused]] const String &p_string) const { return false; }
 
 	virtual String strip_diacritics(const String &p_string) const;
 	virtual bool is_valid_identifier(const String &p_string) const;

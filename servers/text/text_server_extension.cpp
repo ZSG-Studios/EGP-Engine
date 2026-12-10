@@ -1184,7 +1184,7 @@ double TextServerExtension::font_get_global_oversampling() const {
 	return 1.0;
 }
 
-void TextServerExtension::font_set_global_oversampling(double p_oversampling) {
+void TextServerExtension::font_set_global_oversampling(double) {
 	// NOP
 }
 #endif
