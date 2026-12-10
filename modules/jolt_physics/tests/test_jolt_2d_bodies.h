@@ -526,6 +526,90 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 		CHECK_FALSE(scope.server->shape_collide(concave, Transform2D(), Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
 	}
 
+	SUBCASE("Equally deep vertices: the contact is the first in Godot's point order") {
+		// GodotConcavePolygonShape2D numbers each distinct point where it first appears in the segments, and get_supports
+		// keeps the first of equally deep points. Both bottom corners are 5 px below the boundary.
+		const RID boundary = make_world_boundary(scope, Vector2(0, -1), real_t(-100.0));
+		const RID left_first = make_concave(scope, { Vector2(-20, 20), Vector2(20, 20), Vector2(20, 20), Vector2(0, -10) });
+		const RID right_first = make_concave(scope, { Vector2(20, 20), Vector2(-20, 20), Vector2(-20, 20), Vector2(0, -10) });
+		const Transform2D sunk(real_t(0.0), Vector2(0, 85));
+
+		Vector2 results[8];
+		int count = 0;
+		REQUIRE(scope.server->shape_collide(left_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[0], Vector2(-20, 105)));
+		CHECK(is_near(results[1], Vector2(-20, 100)));
+
+		count = 0;
+		REQUIRE(scope.server->shape_collide(right_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[0], Vector2(20, 105)));
+
+		// The same in the step: the body's one contact is at the first corner.
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), boundary);
+		const RID body = add_rigid(scope, sunk, real_t(1.0), real_t(100.0), right_first);
+		scope.server->body_set_max_contacts_reported(body, 4);
+		scope.step();
+
+		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
+		REQUIRE(state != nullptr);
+		REQUIRE(state->get_contact_count() == 1);
+		CHECK(is_near(state->get_contact_local_position(0).x, real_t(20.0), real_t(1.0)));
+	}
+
+	SUBCASE("Under a skew or a non-uniform scale, the support is Godot's, not the deepest vertex") {
+		// solve_static_world_boundary looks for the support along the boundary's normal mapped by the polygon's inverse
+		// transform, which under a skew or a non-uniform scale is not the direction in which the polygon is deepest.
+		const RID boundary = make_world_boundary(scope, Vector2(0, -1), real_t(-100.0));
+		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), boundary);
+
+		// Skew: x stays, y = (1, 1). (0, 10) goes to (10, 105), 5 px deep; (-5, 8) to (3, 103), 3 px deep. Along the
+		// mapped normal (-1, 1), (-5, 8) is further (13 > 10), so Godot's contact is at x = 3.
+		const RID skewed = make_concave(scope, { Vector2(0, 10), Vector2(-5, 8) });
+		const Transform2D skew(Vector2(1, 0), Vector2(1, 1), Vector2());
+		const Transform2D skewed_place(real_t(0.0), Vector2(0, 95));
+
+		Vector2 results[8];
+		int count = 0;
+		REQUIRE(scope.server->shape_collide(skewed, skewed_place * skew, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[0], Vector2(3, 103)));
+		CHECK(is_near(results[1], Vector2(3, 100)));
+
+		const RID skewed_body = add_rigid(scope, skewed_place, real_t(1.0), real_t(100.0));
+		scope.server->body_add_shape(skewed_body, skewed, skew);
+		scope.server->body_set_max_contacts_reported(skewed_body, 4);
+
+		// Non-uniform scale (2, 1) under a 30 degree rotation. (10, 0) goes to (17.32, 107), 7 px deep; (0, 5) to
+		// (-2.5, 101.33), 1.33 px deep. Along the mapped normal (0.25, 0.866), (0, 5) is further (4.33 > 2.5), so Godot's
+		// contact is at x = -2.5.
+		const RID scaled = make_concave(scope, { Vector2(10, 0), Vector2(0, 5) });
+		const Transform2D scale(Vector2(2, 0), Vector2(0, 1), Vector2());
+		const Transform2D scaled_place(real_t(Math::PI / 6.0), Vector2(200, 97));
+
+		count = 0;
+		REQUIRE(scope.server->shape_collide(scaled, scaled_place * scale, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		CHECK(count == 1);
+		CHECK(is_near(results[0], Vector2(real_t(197.5), real_t(97.0) + real_t(5.0) * Math::cos(real_t(Math::PI / 6.0))), real_t(0.01)));
+
+		const RID scaled_body = add_rigid(scope, scaled_place, real_t(1.0), real_t(100.0));
+		scope.server->body_add_shape(scaled_body, scaled, scale);
+		scope.server->body_set_max_contacts_reported(scaled_body, 4);
+
+		scope.step();
+
+		PhysicsDirectBodyState2D *skewed_state = scope.server->body_get_direct_state(skewed_body);
+		REQUIRE(skewed_state != nullptr);
+		REQUIRE(skewed_state->get_contact_count() == 1);
+		CHECK(is_near(skewed_state->get_contact_local_position(0).x, real_t(3.0), real_t(1.0)));
+
+		PhysicsDirectBodyState2D *scaled_state = scope.server->body_get_direct_state(scaled_body);
+		REQUIRE(scaled_state != nullptr);
+		REQUIRE(scaled_state->get_contact_count() == 1);
+		CHECK(is_near(scaled_state->get_contact_local_position(0).x, real_t(197.5), real_t(1.0)));
+	}
+
 	SUBCASE("A separation ray stands on a concave shape") {
 		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), make_concave(scope, { Vector2(-200, 100), Vector2(200, 100) }));
 

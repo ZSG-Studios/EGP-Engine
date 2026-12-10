@@ -70,6 +70,14 @@ public:
 				transform = p_center_of_mass_transform;
 				return true;
 			}
+			case JPH::EShapeType::Decorated: {
+				// A concave polygon's mesh under JoltCustomConcavePolygonShape2D, which passes its faces through.
+				if (p_leaf.GetSubType() != JoltCustomShapeSubType::CONCAVE_POLYGON_2D) {
+					return false;
+				}
+				p_leaf.GetSupportingFace(p_leaf_sub_shape_id, JPH::Vec3::sAxisX(), p_scale, p_center_of_mass_transform, triangle);
+				return triangle.size() == 3;
+			}
 			case JPH::EShapeType::Mesh: {
 				p_leaf.GetSupportingFace(p_leaf_sub_shape_id, JPH::Vec3::sAxisX(), p_scale, p_center_of_mass_transform, triangle);
 				return triangle.size() == 3;

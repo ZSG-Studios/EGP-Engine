@@ -33,6 +33,7 @@
 #include "../../misc/jolt_type_conversions.h"
 #include "../jolt_project_settings_2d.h"
 #include "../misc/jolt_2d_conversions.h"
+#include "jolt_custom_concave_polygon_shape_2d.h"
 
 #include <Jolt/Geometry/Triangle.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
@@ -84,7 +85,16 @@ JPH::ShapeRefC JoltConcavePolygonShape2D::_build_mesh(const Transform2D &p_linea
 	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D concave polygon shape with %d segments. It returned the following error: '%s'. This shape belongs to %s.", segments.size() / 2, to_godot(shape_result.GetError()), _owners_to_string()));
 
-	return shape_result.Get();
+	// GodotCollisionSolver2D collides the polygon with a world boundary by its points in Godot's order, which the mesh
+	// does not keep (JoltCustomConcavePolygonShape2D).
+	JoltCustomConcavePolygonShape2DSettings polygon_settings(shape_result.Get());
+	polygon_settings.points = JoltCustomConcavePolygonShape2D::get_godot_points(segments);
+	polygon_settings.linear = p_linear;
+
+	const JPH::ShapeSettings::ShapeResult polygon_result = polygon_settings.Create();
+	ERR_FAIL_COND_V_MSG(polygon_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D concave polygon shape with %d segments. It returned the following error: '%s'. This shape belongs to %s.", segments.size() / 2, to_godot(polygon_result.GetError()), _owners_to_string()));
+
+	return polygon_result.Get();
 }
 
 void JoltConcavePolygonShape2D::set_data(const Variant &p_data) {

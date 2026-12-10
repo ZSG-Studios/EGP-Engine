@@ -37,6 +37,7 @@
 namespace JoltCustomShapeSubType {
 
 constexpr JPH::EShapeSubType INSTANCE_OVERRIDES = JPH::EShapeSubType::User1;
+constexpr JPH::EShapeSubType CONCAVE_POLYGON_2D = JPH::EShapeSubType::User2; // A 2D concave polygon: its mesh with Godot's points.
 constexpr JPH::EShapeSubType RAY = JPH::EShapeSubType::UserConvex1;
 constexpr JPH::EShapeSubType MOTION = JPH::EShapeSubType::UserConvex2;
 constexpr JPH::EShapeSubType RAY_2D = JPH::EShapeSubType::UserConvex3; // Reserved for the 2D separation ray.
