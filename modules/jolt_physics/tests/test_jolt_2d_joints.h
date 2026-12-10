@@ -304,19 +304,46 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J2 Pin angular limits leave the rotation f
 	}
 }
 
+// How far an anchor sliding at `p_speed` towards a groove end `p_distance` away travels in `p_steps` steps under
+// GodotGrooveJoint2D. The groove limits the anchor only from the step after the one that takes it past the end, so it
+// overshoots by up to one step's travel. The next step's bias velocity, bias * overshoot / dt, sends it back, and the
+// anchor keeps that speed: at an end the groove's impulse can push the anchor back but not pull it, and inside the
+// groove nothing acts along it. Returns the furthest and the final distance travelled.
+struct GrooveSlide {
+	real_t furthest = real_t(0.0);
+	real_t end = real_t(0.0);
+};
+
+inline GrooveSlide godot_groove_slide(real_t p_distance, real_t p_speed, real_t p_bias, int p_steps) {
+	const double per_step = static_cast<double>(p_speed) * static_cast<double>(STEP);
+	const int hit_step = static_cast<int>(Math::ceil(static_cast<double>(p_distance) / per_step));
+	if (hit_step > p_steps) {
+		const real_t travel = static_cast<real_t>(per_step * p_steps);
+		return { travel, travel };
+	}
+	const double furthest = per_step * hit_step;
+	const double overshoot = furthest - static_cast<double>(p_distance);
+	return { static_cast<real_t>(furthest), static_cast<real_t>(furthest - static_cast<double>(p_bias) * overshoot * (p_steps - hit_step)) };
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-J3 A groove keeps B's anchor on the segment, clamps at its ends and lets B rotate") {
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	const real_t bias = scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_CONSTRAINT_DEFAULT_BIAS);
+	REQUIRE_OR_RETURN(bias > real_t(0.0), "The space has no default constraint bias.");
 
 	const RID body_a = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)));
 
+	// The starts are chosen so that no step ends exactly on a groove end, where rounding would decide whether the anchor
+	// stops there or overshoots.
 	SUBCASE("Horizontal groove") {
-		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(50, 0)), real_t(1.0), real_t(1.0));
+		const Vector2 start(52, 0);
+		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), start), real_t(1.0), real_t(1.0));
 
 		JointScope joint(scope.server);
-		scope.server->joint_make_groove(joint.rid, Vector2(0, 0), Vector2(200, 0), Vector2(50, 0), body_a, body_b);
+		scope.server->joint_make_groove(joint.rid, Vector2(0, 0), Vector2(200, 0), start, body_a, body_b);
 
-		SUBCASE("Sliding forward stops at the far end while B spins freely") {
+		SUBCASE("Sliding forward is limited at the far end, as in GodotGrooveJoint2D, while B spins freely") {
 			set_velocity(scope, body_b, Vector2(300, 0), real_t(2.0));
 
 			real_t max_x = real_t(0.0);
@@ -328,33 +355,38 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J3 A groove keeps B's anchor on the segmen
 				max_abs_y = MAX(max_abs_y, Math::abs(position.y));
 			}
 
-			CHECK(max_x < real_t(201.0));
-			CHECK(scope.get_transform(body_b).get_origin().x == doctest::Approx(200.0).epsilon(0.005));
+			// 148 px at 5 px per step: B reaches 202 in step 30, is sent back at bias * 2 px per step and keeps that speed.
+			const GrooveSlide slide = godot_groove_slide(real_t(148.0), real_t(300.0), bias, 60);
+			CHECK(is_near(max_x, start.x + slide.furthest, real_t(0.05)));
+			CHECK(is_near(scope.get_transform(body_b).get_origin().x, start.x + slide.end, real_t(0.05)));
 			CHECK(max_abs_y < real_t(0.5));
 			CHECK(is_near(scope.get_transform(body_b).get_rotation(), real_t(2.0), real_t(0.05)));
 		}
 
-		SUBCASE("Sliding back stops at the start") {
+		SUBCASE("Sliding back is limited at the start, as in GodotGrooveJoint2D") {
 			set_velocity(scope, body_b, Vector2(-300, 0), real_t(0.0));
 			scope.step(60);
 
-			CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(0, 0), real_t(1.0)));
+			const GrooveSlide slide = godot_groove_slide(start.x, real_t(300.0), bias, 60);
+			CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(start.x - slide.end, 0), real_t(0.05)));
 		}
 
 		SUBCASE("A push across the groove does not move the anchor off it") {
 			set_velocity(scope, body_b, Vector2(0, 300), real_t(0.0));
 			scope.step(30);
 
-			CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(50, 0), real_t(0.5)));
+			CHECK(is_near(scope.get_transform(body_b).get_origin(), start, real_t(0.5)));
 		}
 	}
 
 	SUBCASE("Diagonal groove") {
-		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), Vector2(25, 25)), real_t(1.0), real_t(1.0));
+		const Vector2 start(24, 24);
+		const RID body_b = add_rigid(scope, Transform2D(real_t(0.0), start), real_t(1.0), real_t(1.0));
 
 		JointScope joint(scope.server);
-		scope.server->joint_make_groove(joint.rid, Vector2(0, 0), Vector2(100, 100), Vector2(25, 25), body_a, body_b);
+		scope.server->joint_make_groove(joint.rid, Vector2(0, 0), Vector2(100, 100), start, body_a, body_b);
 
+		// The groove takes away the velocity across it in the first step, leaving 300 * cos(45°) along it.
 		set_velocity(scope, body_b, Vector2(300, 0), real_t(0.0));
 
 		real_t max_off_line = real_t(0.0);
@@ -364,8 +396,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-J3 A groove keeps B's anchor on the segmen
 			max_off_line = MAX(max_off_line, Math::abs(position.x - position.y) * static_cast<real_t>(Math::SQRT12));
 		}
 
+		const real_t sqrt12 = static_cast<real_t>(Math::SQRT12);
+		const GrooveSlide slide = godot_groove_slide(real_t(76.0) / sqrt12, real_t(300.0) * sqrt12, bias, 60);
 		CHECK(max_off_line < real_t(0.5));
-		CHECK(is_near(scope.get_transform(body_b).get_origin(), Vector2(100, 100), real_t(1.0)));
+		CHECK(is_near(scope.get_transform(body_b).get_origin(), start + Vector2(sqrt12, sqrt12) * slide.end, real_t(0.1)));
 	}
 }
 
