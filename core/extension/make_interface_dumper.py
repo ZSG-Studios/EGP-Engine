@@ -25,7 +25,7 @@ class GDExtensionInterfaceDump {{
 		static Vector<uint8_t> load_gdextension_interface_file() {{
 			Vector<uint8_t> data;
 			data.resize(_gdextension_interface_data_uncompressed_size);
-			int ret = Compression::decompress(data.ptrw(), _gdextension_interface_data_uncompressed_size, _gdextension_interface_data_compressed, _gdextension_interface_data_compressed_size, Compression::MODE_ZSTD);
+			int64_t ret = Compression::decompress(data.ptrw(), _gdextension_interface_data_uncompressed_size, _gdextension_interface_data_compressed, _gdextension_interface_data_compressed_size, Compression::MODE_ZSTD);
 			ERR_FAIL_COND_V_MSG(ret == -1, Vector<uint8_t>(), "Compressed file is corrupt.");
 			return data;
 		}}
