@@ -47,7 +47,7 @@ static void populate_integers(List<int> &p_list, List<int>::Element *r_elements[
 TEST_CASE("[List] List initialization") {
 	List<int> list{ 0, 1, 2, 3, 4 };
 
-	CHECK(list.size() == 5);
+	REQUIRE_OR_RETURN(list.size() == 5, vformat("list has %d elements.", list.size()));
 	CHECK(list.get(0) == 0);
 	CHECK(list.get(1) == 1);
 	CHECK(list.get(2) == 2);
@@ -66,7 +66,7 @@ TEST_CASE("[List] Push/pop back") {
 	n = list.push_back("C");
 	CHECK(n->get() == "C");
 
-	CHECK(list.size() == 3);
+	REQUIRE_OR_RETURN(list.size() == 3, vformat("list has %d elements.", list.size()));
 	CHECK(!list.is_empty());
 
 	String v;
@@ -98,7 +98,7 @@ TEST_CASE("[List] Push/pop front") {
 	n = list.push_front("C");
 	CHECK(n->get() == "C");
 
-	CHECK(list.size() == 3);
+	REQUIRE_OR_RETURN(list.size() == 3, vformat("list has %d elements.", list.size()));
 	CHECK(!list.is_empty());
 
 	String v;

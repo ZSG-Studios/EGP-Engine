@@ -90,10 +90,10 @@ TEST_CASE("[FixedVector] Basic Checks") {
 	CHECK_EQ(vector_variant.size(), 0);
 	CHECK_EQ(vector_variant.capacity(), 3);
 	vector_variant.resize_initialized(3);
+	REQUIRE_OR_RETURN(vector_variant.size() == 3, vformat("vector_variant has %d elements.", vector_variant.size()));
 	vector_variant[0] = "Test";
 	vector_variant[1] = 1;
 	CHECK_EQ(vector_variant.capacity(), 3);
-	REQUIRE_OR_RETURN(vector_variant.size() == 3, vformat("vector_variant has %d elements.", vector_variant.size()));
 	CHECK_EQ(vector_variant[0], "Test");
 	CHECK_EQ(vector_variant[1], Variant(1));
 	CHECK_EQ(vector_variant[2].get_type(), Variant::NIL);

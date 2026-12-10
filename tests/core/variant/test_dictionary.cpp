@@ -86,7 +86,9 @@ TEST_CASE("[Dictionary] List init") {
 	};
 	CHECK(dict.size() == 4);
 	CHECK(dict[0] == "int");
-	CHECK(PackedStringArray(dict["packed_string_array"])[2] == "values");
+	const PackedStringArray packed_strings = dict["packed_string_array"];
+	REQUIRE_OR_RETURN(packed_strings.size() == 3, vformat("packed_strings has %d elements.", packed_strings.size()));
+	CHECK(packed_strings[2] == "values");
 	CHECK(Dictionary(dict["key"])["nested"] == Variant(200));
 	CHECK(dict[Vector2()] == "v2");
 
@@ -201,6 +203,8 @@ TEST_CASE("[Dictionary] keys() and values()") {
 	map[1] = 3;
 	keys = map.keys();
 	values = map.values();
+	REQUIRE_OR_RETURN(keys.size() == 1, vformat("keys has %d elements.", keys.size()));
+	REQUIRE_OR_RETURN(values.size() == 1, vformat("values has %d elements.", values.size()));
 	CHECK(int(keys[0]) == 1);
 	CHECK(int(values[0]) == 3);
 }

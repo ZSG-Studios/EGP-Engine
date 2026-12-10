@@ -231,6 +231,7 @@ TEST_CASE("[FileAccess] Get/Store floating point half precision values") {
 		const String file_path = TestUtils::get_data_path("exactly_4096_bytes_fastlz.bin");
 
 		Ref<FileAccess> f = FileAccess::open_compressed(file_path, FileAccess::READ, FileAccess::COMPRESSION_FASTLZ);
+		REQUIRE_OR_RETURN(f.is_valid(), "The compressed file opened.");
 		const Vector<uint8_t> full_data = f->get_buffer(4096 * 2);
 		CHECK(full_data.size() == 4096);
 		CHECK(f->eof_reached());

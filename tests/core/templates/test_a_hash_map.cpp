@@ -186,6 +186,7 @@ TEST_CASE("[AHashMap] Get") {
 	map.insert(123, 12385);
 	map.insert(0, 12934);
 
+	REQUIRE_OR_RETURN(map.has(123) && map.has(0) && map.has(42), "The map holds keys 123, 0 and 42.");
 	CHECK(map.get(123) == 12385);
 	map.get(123) = 10;
 	CHECK(map.get(123) == 10);

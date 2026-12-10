@@ -133,8 +133,8 @@ TEST_CASE("[Vector] Fill large array and modify it") {
 	vector.resize(1'000'000);
 	vector.fill(0x60d07);
 
-	vector.write[200] = 0;
 	REQUIRE_OR_RETURN(vector.size() == 1'000'000, vformat("vector has %d elements.", vector.size()));
+	vector.write[200] = 0;
 	CHECK(vector[0] == 0x60d07);
 	CHECK(vector[200] == 0);
 	CHECK(vector[499'999] == 0x60d07);

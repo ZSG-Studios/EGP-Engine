@@ -143,7 +143,7 @@ TEST_CASE("[Array] append_array()") {
 TEST_CASE("[Array] resize(), insert(), and erase()") {
 	Array arr;
 	arr.resize(2);
-	REQUIRE_OR_RETURN(arr.size() == 2, vformat("arr has %d elements.", arr.size()));
+	CHECK(arr.size() == 2);
 	arr.insert(0, 1);
 	CHECK(int(arr[0]) == 1);
 	arr.insert(0, 2);
