@@ -33,6 +33,9 @@ namespace Godot
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>
+        /// Releases the native value. Called by <see cref="Dispose()"/> with <paramref name="disposing"/> <see langword="true"/> and by the finalizer with <see langword="false"/>; the native value is released either way.
+        /// </summary>
         public void Dispose(bool disposing)
         {
             // Always dispose `NativeValue` even if disposing is true
@@ -109,6 +112,9 @@ namespace Godot
         /// <returns>If the <see cref="StringName"/> is empty.</returns>
         public bool IsEmpty => NativeValue.DangerousSelfRef.IsEmpty;
 
+        /// <summary>
+        /// Returns whether both are <see langword="null"/> or refer to the same name.
+        /// </summary>
         public static bool operator ==(StringName? left, StringName? right)
         {
             if (left is null)
@@ -116,11 +122,17 @@ namespace Godot
             return left.Equals(right);
         }
 
+        /// <summary>
+        /// Returns whether the two differ, as the opposite of <c>==</c>.
+        /// </summary>
         public static bool operator !=(StringName? left, StringName? right)
         {
             return !(left == right);
         }
 
+        /// <summary>
+        /// Returns whether <paramref name="other"/> is not <see langword="null"/> and refers to the same name.
+        /// </summary>
         public bool Equals([NotNullWhen(true)] StringName? other)
         {
             if (other is null)
@@ -128,6 +140,9 @@ namespace Godot
             return NativeValue.DangerousSelfRef == other.NativeValue.DangerousSelfRef;
         }
 
+        /// <summary>
+        /// Returns whether <paramref name="left"/> refers to the same name as the native <paramref name="right"/>; a <see langword="null"/> <paramref name="left"/> equals an empty native name.
+        /// </summary>
         public static bool operator ==(StringName? left, in godot_string_name right)
         {
             if (left is null)
@@ -135,31 +150,49 @@ namespace Godot
             return left.Equals(right);
         }
 
+        /// <summary>
+        /// Returns the opposite of <c>==</c>.
+        /// </summary>
         public static bool operator !=(StringName? left, in godot_string_name right)
         {
             return !(left == right);
         }
 
+        /// <summary>
+        /// Returns whether the native <paramref name="left"/> refers to the same name as <paramref name="right"/>; an empty native name equals a <see langword="null"/> <paramref name="right"/>.
+        /// </summary>
         public static bool operator ==(in godot_string_name left, StringName? right)
         {
             return right == left;
         }
 
+        /// <summary>
+        /// Returns the opposite of <c>==</c>.
+        /// </summary>
         public static bool operator !=(in godot_string_name left, StringName? right)
         {
             return !(right == left);
         }
 
+        /// <summary>
+        /// Returns whether this refers to the same name as the native <paramref name="other"/>.
+        /// </summary>
         public bool Equals(in godot_string_name other)
         {
             return NativeValue.DangerousSelfRef == other;
         }
 
+        /// <summary>
+        /// Returns whether <paramref name="obj"/> is a <see cref="StringName"/> that refers to the same name.
+        /// </summary>
         public override bool Equals([NotNullWhen(true)] object? obj)
         {
             return ReferenceEquals(this, obj) || (obj is StringName other && Equals(other));
         }
 
+        /// <summary>
+        /// Returns a hash of the name, equal for equal names.
+        /// </summary>
         public override int GetHashCode()
         {
             return NativeValue.DangerousSelfRef.GetHashCode();

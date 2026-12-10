@@ -31,6 +31,9 @@ namespace Godot
             SynchronizationContext.SetSynchronizationContext(Context);
         }
 
+        /// <summary>
+        /// Adds <paramref name="task"/> to the end of the queue.
+        /// </summary>
         protected sealed override void QueueTask(Task task)
         {
             lock (_tasks)
@@ -39,6 +42,9 @@ namespace Godot
             }
         }
 
+        /// <summary>
+        /// Runs <paramref name="task"/> now if the caller is on this scheduler's context, removing it from the queue first if <paramref name="taskWasPreviouslyQueued"/>; returns whether it ran.
+        /// </summary>
         protected sealed override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued)
         {
             if (SynchronizationContext.Current != Context)
@@ -50,6 +56,9 @@ namespace Godot
             return TryExecuteTask(task);
         }
 
+        /// <summary>
+        /// Removes <paramref name="task"/> from the queue; returns whether it was there.
+        /// </summary>
         protected sealed override bool TryDequeue(Task task)
         {
             lock (_tasks)
@@ -58,6 +67,9 @@ namespace Godot
             }
         }
 
+        /// <summary>
+        /// Returns the queued tasks, for debuggers; the queue stays locked while they are enumerated.
+        /// </summary>
         protected sealed override IEnumerable<Task> GetScheduledTasks()
         {
             lock (_tasks)
@@ -109,6 +121,9 @@ namespace Godot
             }
         }
 
+        /// <summary>
+        /// Releases the synchronization context of this scheduler.
+        /// </summary>
         public void Dispose()
         {
             Context.Dispose();

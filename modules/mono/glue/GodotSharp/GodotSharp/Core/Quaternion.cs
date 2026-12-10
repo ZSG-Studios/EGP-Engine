@@ -260,6 +260,11 @@ namespace Godot
             return (X * b.X) + (Y * b.Y) + (Z * b.Z) + (W * b.W);
         }
 
+        /// <summary>
+        /// Returns the exponential of this quaternion. The rotation axis of the result is the normalized vector part of
+        /// this quaternion, and its angle is the length of the vector part.
+        /// </summary>
+        /// <returns>The exponential quaternion.</returns>
         public readonly Quaternion Exp()
         {
             Vector3 v = new Vector3(X, Y, Z);
@@ -272,11 +277,20 @@ namespace Godot
             return new Quaternion(v, theta);
         }
 
+        /// <summary>
+        /// Returns the angle of the rotation this quaternion represents.
+        /// Note: the quaternion must be normalized.
+        /// </summary>
+        /// <returns>The angle, in radians.</returns>
         public readonly real_t GetAngle()
         {
             return 2 * Mathf.Acos(W);
         }
 
+        /// <summary>
+        /// Returns the rotation axis of the rotation this quaternion represents.
+        /// </summary>
+        /// <returns>The rotation axis.</returns>
         public readonly Vector3 GetAxis()
         {
             if (Mathf.Abs(W) > 1 - Mathf.Epsilon)
@@ -341,6 +355,11 @@ namespace Godot
             return Mathf.IsEqualApprox(LengthSquared(), 1, Mathf.Epsilon);
         }
 
+        /// <summary>
+        /// Returns the logarithm of this quaternion: its rotation axis multiplied by its rotation angle, in the vector
+        /// part (X, Y, Z). The real part (W) of the result is always 0.
+        /// </summary>
+        /// <returns>The logarithm quaternion.</returns>
         public readonly Quaternion Log()
         {
             Vector3 v = GetAxis() * GetAngle();
@@ -556,6 +575,12 @@ namespace Godot
             }
         }
 
+        /// <summary>
+        /// Constructs a <see cref="Quaternion"/> representing the shortest arc between <paramref name="arcFrom"/> and
+        /// <paramref name="arcTo"/>. These can be imagined as two points on the surface of a sphere with a radius of 1.
+        /// </summary>
+        /// <param name="arcFrom">The start of the arc.</param>
+        /// <param name="arcTo">The end of the arc.</param>
         public Quaternion(Vector3 arcFrom, Vector3 arcTo)
         {
 #if DEBUG

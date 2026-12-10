@@ -62,6 +62,9 @@ namespace Godot
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>
+        /// Releases the native value. Called by <see cref="Dispose()"/> with <paramref name="disposing"/> <see langword="true"/> and by the finalizer with <see langword="false"/>; the native value is released either way.
+        /// </summary>
         public void Dispose(bool disposing)
         {
             // Always dispose `NativeValue` even if disposing is true
@@ -294,6 +297,9 @@ namespace Godot
         /// <returns>If the <see cref="NodePath"/> is empty.</returns>
         public bool IsEmpty => NativeValue.DangerousSelfRef.IsEmpty;
 
+        /// <summary>
+        /// Returns whether both are <see langword="null"/> or are equal paths.
+        /// </summary>
         public static bool operator ==(NodePath? left, NodePath? right)
         {
             if (left is null)
@@ -301,11 +307,17 @@ namespace Godot
             return left.Equals(right);
         }
 
+        /// <summary>
+        /// Returns the opposite of <c>==</c>.
+        /// </summary>
         public static bool operator !=(NodePath? left, NodePath? right)
         {
             return !(left == right);
         }
 
+        /// <summary>
+        /// Returns whether <paramref name="other"/> is not <see langword="null"/> and is the same path (same names, subnames and absoluteness).
+        /// </summary>
         public bool Equals([NotNullWhen(true)] NodePath? other)
         {
             if (other is null)
@@ -315,11 +327,17 @@ namespace Godot
             return NativeFuncs.godotsharp_node_path_equals(self, otherNative).ToBool();
         }
 
+        /// <summary>
+        /// Returns whether <paramref name="obj"/> is a <see cref="NodePath"/> equal to this one.
+        /// </summary>
         public override bool Equals([NotNullWhen(true)] object? obj)
         {
             return ReferenceEquals(this, obj) || (obj is NodePath other && Equals(other));
         }
 
+        /// <summary>
+        /// Returns a hash of the path, equal for equal paths.
+        /// </summary>
         public override int GetHashCode()
         {
             var self = (godot_node_path)NativeValue;

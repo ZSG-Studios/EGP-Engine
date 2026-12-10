@@ -30,6 +30,11 @@ namespace Godot
             _signalName = name;
         }
 
+        /// <summary>
+        /// Returns an awaiter that completes the next time this signal is emitted, with the signal arguments as the result.
+        /// Lets a signal be used with <see langword="await"/>.
+        /// </summary>
+        /// <returns>The awaiter.</returns>
         public IAwaiter<Variant[]> GetAwaiter()
         {
             return new SignalAwaiter(_owner, _signalName, _owner);

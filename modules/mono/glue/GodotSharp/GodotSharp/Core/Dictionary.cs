@@ -61,6 +61,9 @@ namespace Godot.Collections
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>
+        /// Releases the native value. Called by <see cref="Dispose()"/> with <paramref name="disposing"/> <see langword="true"/> and by the finalizer with <see langword="false"/>; the native value is released either way.
+        /// </summary>
         public void Dispose(bool disposing)
         {
             // Always dispose `NativeValue` even if disposing is true
@@ -952,9 +955,15 @@ namespace Godot.Collections
         /// <returns>A string representation of this dictionary.</returns>
         public override string ToString() => _underlyingDict.ToString();
 
+        /// <summary>
+        /// Converts <paramref name="from"/> to a <see cref="Variant"/> that refers to the same dictionary.
+        /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static implicit operator Variant(Dictionary<TKey, TValue> from) => Variant.CreateFrom(from);
 
+        /// <summary>
+        /// Converts <paramref name="from"/> to a typed dictionary that refers to the dictionary it holds; the same as <see cref="Variant.AsGodotDictionary{TKey, TValue}"/>.
+        /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static explicit operator Dictionary<TKey, TValue>(Variant from) =>
             from.AsGodotDictionary<TKey, TValue>();

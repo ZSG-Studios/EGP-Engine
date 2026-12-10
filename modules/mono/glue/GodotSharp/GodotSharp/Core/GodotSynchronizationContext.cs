@@ -5,10 +5,16 @@ using System.Threading.Tasks;
 
 namespace Godot
 {
+    /// <summary>
+    /// A synchronization context that queues callbacks and runs them on the main thread when <see cref="ExecutePendingContinuations"/> is called.
+    /// </summary>
     public sealed class GodotSynchronizationContext : SynchronizationContext, IDisposable
     {
         private readonly BlockingCollection<(SendOrPostCallback Callback, object State)> _queue = new();
 
+        /// <summary>
+        /// Runs <paramref name="d"/> with <paramref name="state"/> on this context and waits for it to finish. On this context it runs at once; from another thread it is queued and the caller blocks.
+        /// </summary>
         public override void Send(SendOrPostCallback d, object state)
         {
             // Shortcut if we're already on this context
@@ -36,6 +42,9 @@ namespace Godot
             source.Task.Wait();
         }
 
+        /// <summary>
+        /// Queues <paramref name="d"/> with <paramref name="state"/> to run on this context, without waiting.
+        /// </summary>
         public override void Post(SendOrPostCallback d, object state)
         {
             _queue.Add((d, state));
@@ -52,6 +61,9 @@ namespace Godot
             }
         }
 
+        /// <summary>
+        /// Releases the queue. Callbacks still queued are not run.
+        /// </summary>
         public void Dispose()
         {
             _queue.Dispose();
