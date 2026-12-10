@@ -1372,7 +1372,7 @@ void GodotNavigationServer3D::sync() {
 	}
 }
 
-void GodotNavigationServer3D::process(double p_delta_time) {
+void GodotNavigationServer3D::process(double) {
 	// Called for each main loop iteration AFTER node and user script process() and BEFORE RenderingServer sync.
 	// Will run reliably every rendered frame independent of the physics tick rate.
 	// Use for things that (only) need to update once per main loop iteration and rendered frame or is visible to the user.
