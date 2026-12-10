@@ -1043,9 +1043,10 @@ void JoltPhysicsServer2D::joint_disable_collisions_between_bodies(RID p_joint, c
 	joint->set_collision_disabled(p_disable);
 
 	// As GodotPhysicsServer2D: each call, even one that repeats the setting, adds or removes the two bodies' mutual collision
-	// exceptions, as body_add_collision_exception does (tracked, and waking what they touch). This is the only place a
-	// joint changes them: making, re-making, clearing and freeing a joint leave them as they are, so a joint's bodies
-	// collide until this is called (Joint2D calls it). A world joint has nothing to except.
+	// exceptions through body_add/remove_collision_exception, which track them. A change wakes what it touches; a call
+	// that changes nothing wakes nothing, a deliberate difference from Godot, whose calls always wake (see COMPAT).
+	// This is the only place a joint changes them: making, re-making, clearing and freeing a joint leave them as they
+	// are, so a joint's bodies collide until this is called (Joint2D calls it). A world joint has nothing to except.
 	JoltBody2D *body_a = joint->get_body_a();
 	JoltBody2D *body_b = joint->get_body_b();
 	if (body_a == nullptr || body_b == nullptr) {

@@ -375,16 +375,25 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 		godot_transform.orthonormalize();
 	}
 
-	// GodotBody2D::set_state wakes a rigid body it moves. Setting the pose it already has, its origin and rotation, never
-	// wakes it (a skew or a power-of-two scale keeps the angle exactly; another scale can round it and wake the body, as
-	// upstream's own comparison can), which fixes an upstream defect (see COMPAT). Both sides are read the same
+	// GodotBody2D::set_state wakes a rigid body it moves, and changes nothing at all for the pose it already has (it breaks
+	// out before _set_transform). Here the pose is the origin, the x axis's angle and whether the basis is a reflection, so
+	// a scale or skew added to the body's own pose is that pose; upstream compares orthonormalized transforms, which
+	// rounding makes differ at about one angle in five, and that defect is fixed (see COMPAT). Both sides are read the same
 	// way, from the given transform before orthonormalize (which can change the bits) and from the transform
 	// body_get_state reports, never from Jolt, whose position goes through the centre of mass and is not exact in float.
-	// The angle is JoltMath2D's, not libm's, so the decision is the same on every platform (PLAN-C D1).
+	// The angle is JoltMath2D's, not libm's, so the decision is the same on every platform (PLAN-C D1). A scale that is not
+	// a power of two can round the angle and count as a move, as upstream's comparison can.
 	bool rigid_moved = false;
 	if (is_rigid() && in_space()) {
 		const Transform2D current = get_transform_scaled();
-		rigid_moved = p_transform.get_origin() != current.get_origin() || JoltMath2D::get_rotation(p_transform) != JoltMath2D::get_rotation(current);
+		// A zero scale counts as a move, so _decompose below still warns about it.
+		const real_t determinant = p_transform.determinant();
+		rigid_moved = Math::is_zero_approx(determinant) || p_transform.get_origin() != current.get_origin() || JoltMath2D::get_rotation(p_transform) != JoltMath2D::get_rotation(current) || (determinant < real_t(0.0)) != (current.determinant() < real_t(0.0));
+		if (!rigid_moved) {
+			// Nothing is rebuilt or moved: a rebuilt shape would wake the body, and the pose put back through the centre of
+			// mass could move it by an ulp.
+			return;
+		}
 	}
 
 	Transform2D body_linear;
@@ -970,7 +979,9 @@ void JoltBody2D::set_constant_torque(real_t p_torque) {
 }
 
 void JoltBody2D::add_collision_exception(const RID &p_excepted_body) {
-	// A set, as in Godot: adding twice and removing once leaves no exception.
+	// A set, as in Godot: adding twice and removing once leaves no exception. A change wakes the bodies around (T-L3); a
+	// call that changes nothing wakes nothing. This differs from GodotPhysicsServer2D, which wakes the body on every call
+	// (godot_physics_server_2d.cpp:906-919 before 858acc2f0); coordinator ruling, see COMPAT.
 	if (exceptions.has(p_excepted_body)) {
 		return;
 	}
@@ -980,6 +991,11 @@ void JoltBody2D::add_collision_exception(const RID &p_excepted_body) {
 }
 
 void JoltBody2D::remove_collision_exception(const RID &p_excepted_body) {
+	// As add_collision_exception: removing an exception the body does not have changes nothing and wakes nothing.
+	if (!exceptions.has(p_excepted_body)) {
+		return;
+	}
+
 	exceptions.erase(p_excepted_body);
 	_exceptions_changed();
 }
