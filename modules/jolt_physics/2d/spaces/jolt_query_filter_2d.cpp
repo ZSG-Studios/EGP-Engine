@@ -34,6 +34,8 @@
 #include "../objects/jolt_object_2d.h"
 #include "jolt_space_2d.h"
 
+#include "core/variant/variant.h"
+
 #include <Jolt/Physics/Body/Body.h>
 
 JoltQueryFilter2D::JoltQueryFilter2D(const JoltSpace2D &p_space, uint32_t p_collision_mask, bool p_collide_with_bodies, bool p_collide_with_areas, const HashSet<RID> &p_excluded) :
