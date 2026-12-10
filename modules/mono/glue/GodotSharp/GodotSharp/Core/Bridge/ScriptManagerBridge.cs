@@ -14,6 +14,9 @@ using Godot.NativeInterop;
 
 namespace Godot.Bridge
 {
+    /// <summary>
+    /// Connects C# script types with the engine: finds script classes in assemblies, creates script instances and reloads scripts. The engine calls most of it through <see cref="ManagedCallbacks"/>.
+    /// </summary>
     // TODO: Make class internal once we replace LookupScriptsInAssembly (the only public member) with source generators
     public static partial class ScriptManagerBridge
     {
@@ -57,6 +60,10 @@ namespace Godot.Bridge
             typesInAlc.TryAdd(type, 0);
         }
 
+        /// <summary>
+        /// Registers <paramref name="alc"/> so that, when it unloads, the script types from its assemblies are unregistered
+        /// and the names needed to reload their scripts are kept.
+        /// </summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void TrackAlcForUnloading(AssemblyLoadContext alc)
         {
@@ -297,6 +304,9 @@ namespace Godot.Bridge
             }
         }
 
+        /// <summary>
+        /// Registers the script classes of <paramref name="assembly"/> with the engine. GodotPlugins calls it for the project assembly.
+        /// </summary>
         // Called from GodotPlugins
         // ReSharper disable once UnusedMember.Local
         public static void LookupScriptsInAssembly(Assembly assembly)

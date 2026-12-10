@@ -149,8 +149,17 @@ public class TrampolineCollectors(
     PropertyTrampolineCollector propertyTrampolineCollector,
     RaiseSignalTrampolineCollector raiseSignalTrampolineCollector)
 {
+    /// <summary>
+    /// Collects the method trampolines of the script.
+    /// </summary>
     public MethodTrampolineCollector MethodTrampolineCollector { get; } = methodTrampolineCollector;
+    /// <summary>
+    /// Collects the property getter and setter trampolines of the script.
+    /// </summary>
     public PropertyTrampolineCollector PropertyTrampolineCollector { get; } = propertyTrampolineCollector;
+    /// <summary>
+    /// Collects the signal raiser trampolines of the script.
+    /// </summary>
     public RaiseSignalTrampolineCollector RaiseSignalTrampolineCollector { get; } = raiseSignalTrampolineCollector;
 
     internal unsafe void UpdateCollectors(IntPtr scriptPtr,
@@ -174,5 +183,8 @@ public class TrampolineCollectors(
 /// </param>
 public class TrampolineCollectionOptions(bool includeAncestors)
 {
+    /// <summary>
+    /// Whether trampolines from ancestor classes are collected too.
+    /// </summary>
     public bool IncludeAncestors { get; } = includeAncestors;
 }
