@@ -56,7 +56,9 @@ constexpr int CAST_REFINE_LIMIT = 4;
 // cast_motion bisects the motion in 8 steps, as Godot's does, so its stop is only within 1/256 of the motion of the
 // contact (about 4 px short for a 1000 px cast). Narrows [r_safe, r_unsafe] by casting again over the part of the motion
 // between them, from the safe stop, which does not overlap what is ahead. Each cast divides the interval by 256 again.
-void refine_stop(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::ShapeParameters &p_parameters, real_t &r_safe, real_t &r_unsafe) {
+// r_safe_origin is the safe stop as the last cast that narrowed it computed it, so it is a position found free.
+void refine_stop(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::ShapeParameters &p_parameters, real_t &r_safe, real_t &r_unsafe, Vector2 &r_safe_origin) {
+	r_safe_origin = p_parameters.transform.get_origin() + p_parameters.motion * r_safe;
 	const real_t motion_length = p_parameters.motion.length();
 	PS2DT::ShapeParameters rest = p_parameters;
 	for (int i = 0; i < CAST_REFINE_LIMIT && (r_unsafe - r_safe) * motion_length > CAST_STOP_PRECISION; i++) {
@@ -71,6 +73,7 @@ void refine_stop(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::ShapeParam
 			// Rounding can leave the contact just past the end: the interval stays as it is.
 			return;
 		}
+		r_safe_origin = rest.transform.get_origin() + rest.motion * safe;
 		r_unsafe = r_safe + span * unsafe;
 		r_safe = r_safe + span * safe;
 	}
@@ -148,13 +151,17 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 
 	const PS2DT::ShapeResult &candidate = candidates[hit];
 
-	// The cast against that object alone, with its stop narrowed to CAST_STOP_PRECISION.
+	// The cast against that object alone, with its stop narrowed to CAST_STOP_PRECISION. The contact is looked up where
+	// the first cast reached the object: the refined unsafe stop overlaps it far less deeply, and rest_info finds no
+	// contact more often there, which gives the fallback point and normal below instead of the surface's.
 	PS2DT::ShapeParameters alone = single;
 	alone.exclude.erase(candidate.rid);
-	refine_stop(p_state, alone, hit_safe, hit_unsafe);
+	const real_t contact_unsafe = hit_unsafe;
+	Vector2 destination;
+	refine_stop(p_state, alone, hit_safe, hit_unsafe, destination);
 
 	Dictionary result;
-	result["destination"] = p_parameters.transform.get_origin() + p_parameters.motion * hit_safe;
+	result["destination"] = destination;
 	result["shape"] = candidate.shape;
 	result["rid"] = candidate.rid;
 	result["collider_id"] = candidate.collider_id;
@@ -164,7 +171,7 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 
 	// The contact with that object alone, where the cast reaches it.
 	PS2DT::ShapeParameters touching = alone;
-	touching.transform.columns[2] += p_parameters.motion * hit_unsafe;
+	touching.transform.columns[2] += p_parameters.motion * contact_unsafe;
 	touching.motion = Vector2();
 
 	PS2DT::ShapeRestInfo rest_info;
