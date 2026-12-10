@@ -823,18 +823,15 @@ _ALWAYS_INLINE_ uint16_t make_half_float(float p_value) {
 	return hf;
 }
 
-// The float counterpart of snapped() for the snap_scalar functions, which work in float throughout.
-_ALWAYS_INLINE_ float snapped_float(float p_value, float p_step) {
-	return p_step != 0 ? floor(p_value / p_step + 0.5f) * p_step : p_value;
-}
-
 _ALWAYS_INLINE_ float snap_scalar(float p_offset, float p_step, float p_target) {
-	return p_step != 0 ? snapped_float(p_target - p_offset, p_step) + p_offset : p_target;
+	// Snapped in double, as before, and converted to float once at the end.
+	return p_step != 0 ? static_cast<float>(snapped(p_target - p_offset, p_step) + p_offset) : p_target;
 }
 
 _ALWAYS_INLINE_ float snap_scalar_separation(float p_offset, float p_step, float p_target, float p_separation) {
 	if (p_step != 0) {
-		float a = snapped_float(p_target - p_offset, p_step + p_separation) + p_offset;
+		// Snapped in double, as before, and converted to float once at the end.
+		float a = static_cast<float>(snapped(p_target - p_offset, p_step + p_separation) + p_offset);
 		float b = a;
 		if (p_target >= 0) {
 			b -= p_separation;
