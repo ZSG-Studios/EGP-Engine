@@ -312,9 +312,10 @@ void JoltSpace2D::_update_sleep(float p_step) {
 			body->update_godot_shapes();
 		}
 
-		// GodotBody2D::integrate_velocities: a kinematic body that reports no contacts and did not move this step stopped
-		// moving, and is deactivated. Moving it (set_transform) or giving it a contact count wakes it.
-		if (body->is_kinematic() && !body->reports_contacts() && body->get_linear_velocity() == Vector2() && body->get_angular_velocity() == real_t(0.0)) {
+		// GodotBody2D::integrate_velocities: a kinematic body that reports no contacts and has no velocity, neither from
+		// moving this step nor a constant one (body_set_state of a velocity, which Godot adds every step), stopped moving and
+		// is deactivated. Moving it, setting a velocity or giving it a contact count wakes it.
+		if (body->is_kinematic() && !body->reports_contacts() && body->get_linear_velocity() == Vector2() && body->get_angular_velocity() == real_t(0.0) && body->get_linear_surface_velocity() == Vector2() && body->get_angular_surface_velocity() == real_t(0.0)) {
 			set_is_object_sleeping(body->get_jolt_id(), true);
 		}
 	}
@@ -742,6 +743,12 @@ void JoltSpace2D::flush_pending_objects() {
 		body_iface.AddBodiesFinalize(pending_objects_awake.ptr(), count, add_state, JPH::EActivation::Activate);
 		pending_objects_awake.reset();
 	}
+}
+
+bool JoltSpace2D::is_object_pending_sleeping(const JPH::BodyID &p_jolt_id) {
+	// Under the lock flush_pending_objects takes, since a query on another thread may flush the lists.
+	MutexLock pending_objects_lock(pending_objects_mutex);
+	return pending_objects_sleeping.has(p_jolt_id);
 }
 
 void JoltSpace2D::set_is_object_sleeping(const JPH::BodyID &p_jolt_id, bool p_enable) {
