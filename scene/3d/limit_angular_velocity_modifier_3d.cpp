@@ -37,9 +37,10 @@ bool LimitAngularVelocityModifier3D::_set(const StringName &p_path, const Varian
 	String path = p_path;
 
 	if (path.begins_with("chains/")) {
-		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)chains.size(), false);
+		ERR_FAIL_INDEX_V(which_index, chains.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "root_bone_name") {
 			set_root_bone_name(which, p_value);
@@ -60,8 +61,9 @@ bool LimitAngularVelocityModifier3D::_get(const StringName &p_path, Variant &r_r
 	String path = p_path;
 
 	if (path.begins_with("chains/")) {
-		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
-		ERR_FAIL_INDEX_V(which, (int)chains.size(), false);
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
+		ERR_FAIL_INDEX_V(which_index, chains.size(), false);
+		int which = static_cast<int>(which_index);
 		String what = path.get_slicec('/', 2);
 		if (what == "root_bone_name") {
 			r_ret = get_root_bone_name(which);
@@ -76,8 +78,9 @@ bool LimitAngularVelocityModifier3D::_get(const StringName &p_path, Variant &r_r
 		}
 	}
 	if (path.begins_with("joints/")) {
-		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
-		ERR_FAIL_INDEX_V(which, (int)joints.size(), false);
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
+		ERR_FAIL_INDEX_V(which_index, joints.size(), false);
+		int which = static_cast<int>(which_index);
 		String what = path.get_slicec('/', 2);
 		if (what == "bone_name") {
 			r_ret = get_joint_bone_name(which);

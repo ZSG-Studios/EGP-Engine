@@ -82,15 +82,16 @@ bool Skeleton3D::_set(const StringName &p_path, const Variant &p_value) {
 		return false;
 	}
 
-	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
+	const int64_t which_index = path.get_slicec('/', 1).to_int();
 	String what = path.get_slicec('/', 2);
 
-	if (which == bones.size() && what == "name") {
+	if (which_index == bones.size() && what == "name") {
 		add_bone(p_value);
 		return true;
 	}
 
-	ERR_FAIL_UNSIGNED_INDEX_V(which, bones.size(), false);
+	ERR_FAIL_INDEX_V(which_index, bones.size(), false);
+	uint32_t which = static_cast<uint32_t>(which_index);
 
 	if (what == "parent") {
 		set_bone_parent(which, p_value);
@@ -156,10 +157,11 @@ bool Skeleton3D::_get(const StringName &p_path, Variant &r_ret) const {
 		return false;
 	}
 
-	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
+	const int64_t which_index = path.get_slicec('/', 1).to_int();
 	String what = path.get_slicec('/', 2);
 
-	ERR_FAIL_UNSIGNED_INDEX_V(which, bones.size(), false);
+	ERR_FAIL_INDEX_V(which_index, bones.size(), false);
+	uint32_t which = static_cast<uint32_t>(which_index);
 
 	if (what == "name") {
 		r_ret = get_bone_name(which);
@@ -191,10 +193,11 @@ bool Skeleton3D::_property_can_revert(const StringName &p_name) const {
 	if (!path.begins_with("bones/")) {
 		return false;
 	}
-	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
-	if (which >= bones.size()) {
+	const int64_t which_index = path.get_slicec('/', 1).to_int();
+	if (which_index < 0 || which_index >= bones.size()) {
 		return false;
 	}
+	uint32_t which = static_cast<uint32_t>(which_index);
 	String what = path.get_slicec('/', 2);
 	if (what == "skin_scale") {
 		return bones[which].skin_scale != DEFAULT_SKIN_SCALE;
@@ -207,10 +210,11 @@ bool Skeleton3D::_property_get_revert(const StringName &p_name, Variant &r_prope
 	if (!path.begins_with("bones/")) {
 		return false;
 	}
-	uint32_t which = static_cast<uint32_t>(path.get_slicec('/', 1).to_int());
-	if (which >= bones.size()) {
+	const int64_t which_index = path.get_slicec('/', 1).to_int();
+	if (which_index < 0 || which_index >= bones.size()) {
 		return false;
 	}
+	uint32_t which = static_cast<uint32_t>(which_index);
 	String what = path.get_slicec('/', 2);
 	if (what == "skin_scale") {
 		r_property = DEFAULT_SKIN_SCALE;

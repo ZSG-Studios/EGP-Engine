@@ -607,7 +607,7 @@ void Label3D::_shape() {
 			aabb.expand_to(Vector3(offset.x, offset.y, 0));
 			aabb.expand_to(Vector3(offset.x + line_width, offset.y - (TS->shaped_text_get_size(lines_rid[i]).y + line_spacing) * pixel_size, 0));
 		}
-		offset.y -= static_cast<real_t>(TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - TS->shaped_text_get_ascent(lines_rid[i]) * pixel_size);
 
 		if (outline_modulate.a != 0.0 && outline_size > 0) {
 			// Outline surfaces.
@@ -621,7 +621,7 @@ void Label3D::_shape() {
 		for (int j = 0; j < gl_size; j++) {
 			_generate_glyph_surfaces(glyphs[j], offset, modulate, render_priority);
 		}
-		offset.y -= static_cast<real_t>((TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
+		offset.y = static_cast<real_t>(offset.y - (TS->shaped_text_get_descent(lines_rid[i]) + line_spacing) * pixel_size);
 	}
 
 	switch (get_billboard_mode()) {

@@ -696,7 +696,7 @@ void Trail3D::_process_trail() {
 	Vector3 fw = tf.basis.get_column(2).normalized();
 	real_t delta = static_cast<real_t>(get_process_delta_time());
 	_time += delta;
-	real_t head_velocity = (get_global_position() - _previous_position).length() / MAX(delta, static_cast<real_t>(CMP_EPSILON));
+	real_t head_velocity = static_cast<real_t>((get_global_position() - _previous_position).length() / MAX(delta, CMP_EPSILON));
 
 	if (points.size() < 2) {
 		while (points.size() < 2) {

@@ -46,8 +46,8 @@ bool IterateIK3D::_set(const StringName &p_path, const Variant &p_value) {
 			set_target_node(which, p_value);
 		} else if (what == "joints") {
 			const int64_t joint_index = path.get_slicec('/', 3).to_int();
-			ERR_FAIL_INDEX_V(joint_index, iterate_settings[which]->joint_settings.size(), false);
-			int idx = static_cast<int>(joint_index);
+			// Out-of-int-range indexes take the accessors' own invalid-index path.
+			const int idx = (joint_index < 0 || joint_index > INT32_MAX) ? -1 : static_cast<int>(joint_index);
 			String prop = path.get_slicec('/', 4);
 			if (prop == "rotation_axis") {
 				set_joint_rotation_axis(which, idx, static_cast<RotationAxis>((int)p_value));
@@ -91,8 +91,8 @@ bool IterateIK3D::_get(const StringName &p_path, Variant &r_ret) const {
 			r_ret = get_target_node(which);
 		} else if (what == "joints") {
 			const int64_t joint_index = path.get_slicec('/', 3).to_int();
-			ERR_FAIL_INDEX_V(joint_index, iterate_settings[which]->joint_settings.size(), false);
-			int idx = static_cast<int>(joint_index);
+			// Out-of-int-range indexes take the accessors' own invalid-index path.
+			const int idx = (joint_index < 0 || joint_index > INT32_MAX) ? -1 : static_cast<int>(joint_index);
 			String prop = path.get_slicec('/', 4);
 			if (prop == "rotation_axis") {
 				r_ret = (int)get_joint_rotation_axis(which, idx);

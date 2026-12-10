@@ -77,7 +77,7 @@ public:
 		angvela += angvelb;
 		angvela += linrel;
 		real_t rel_vel2 = angvela[0] + angvela[1] + angvela[2];
-		return rel_vel2 + static_cast<real_t>(CMP_EPSILON);
+		return static_cast<real_t>(rel_vel2 + CMP_EPSILON);
 	}
 };
 
@@ -657,7 +657,7 @@ void VehicleBody3D::_resolve_single_bilateral(PhysicsDirectBodyState3D *s, const
 
 #define ONLY_USE_LINEAR_MASS
 #ifdef ONLY_USE_LINEAR_MASS
-	real_t massTerm = real_t(1.) / ((real_t(1.0) / get_mass()) + b2invmass);
+	real_t massTerm = static_cast<real_t>(real_t(1.) / ((1.0 / get_mass()) + b2invmass));
 	impulse = -contactDamping * rel_vel * massTerm;
 #else
 	real_t velocityImpulse = -contactDamping * rel_vel * jacDiagABInv;
@@ -998,7 +998,7 @@ void VehicleBody3D::_body_state_changed(PhysicsDirectBodyState3D *p_state) {
 		if (use_fti) {
 			wheel.fti_data.rotate(wheel.m_deltaRotation);
 		}
-		wheel.m_rpm = ((wheel.m_deltaRotation / step) * 60) / static_cast<real_t>(Math::TAU);
+		wheel.m_rpm = static_cast<real_t>(((wheel.m_deltaRotation / step) * 60) / Math::TAU);
 
 		wheel.m_deltaRotation *= real_t(0.99); //damping of rotation when not in contact
 	}

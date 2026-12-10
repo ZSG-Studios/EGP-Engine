@@ -469,7 +469,7 @@ void NavigationObstacle3D::navmesh_parse_source_geometry(const Ref<NavigationMes
 
 		obstruction_circle_vertices.resize(circle_points);
 		Vector3 *circle_vertices_ptrw = obstruction_circle_vertices.ptrw();
-		const real_t circle_point_step = real_t(Math::TAU) / circle_points;
+		const real_t circle_point_step = static_cast<real_t>(Math::TAU / circle_points);
 
 		for (int i = 0; i < circle_points; i++) {
 			const float angle = i * circle_point_step;
@@ -586,15 +586,15 @@ void NavigationObstacle3D::_update_fake_agent_radius_debug() {
 		float w;
 
 		v /= (rings + 1);
-		w = std::sin(static_cast<float>(Math::PI) * v);
-		y = (radius)*std::cos(static_cast<float>(Math::PI) * v);
+		w = static_cast<float>(std::sin(Math::PI * v));
+		y = static_cast<float>((radius)*std::cos(Math::PI * v));
 
 		for (i = 0; i <= radial_segments; i++) {
 			float u = static_cast<float>(i);
 			u /= radial_segments;
 
-			x = std::sin(u * static_cast<float>(Math::TAU));
-			z = std::cos(u * static_cast<float>(Math::TAU));
+			x = static_cast<float>(std::sin(u * Math::TAU));
+			z = static_cast<float>(std::cos(u * Math::TAU));
 
 			Vector3 p = Vector3(x * radius * w, y, z * radius * w);
 			face_vertex_array.push_back(p);

@@ -86,7 +86,7 @@ bool SpringBoneCollisionCapsule3D::is_inside() const {
 
 Pair<Vector3, Vector3> SpringBoneCollisionCapsule3D::get_head_and_tail(const Transform3D &p_center) const {
 	Transform3D tr = get_transform_from_skeleton(p_center);
-	return Pair<Vector3, Vector3>(tr.origin + tr.basis.xform(Vector3::UP * (height * 0.5f - radius)), tr.origin + tr.basis.xform(Vector3::DOWN * (height * 0.5f - radius)));
+	return Pair<Vector3, Vector3>(tr.origin + tr.basis.xform(Vector3::UP * static_cast<real_t>(height * 0.5 - radius)), tr.origin + tr.basis.xform(Vector3::DOWN * static_cast<real_t>(height * 0.5 - radius)));
 }
 
 void SpringBoneCollisionCapsule3D::_bind_methods() {

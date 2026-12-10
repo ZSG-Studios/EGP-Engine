@@ -70,7 +70,7 @@ public:
 		}
 		for (unsigned int speaker_num = 0; speaker_num < speaker_count; speaker_num++) {
 			for (unsigned int other_speaker_num = 0; other_speaker_num < speaker_count; other_speaker_num++) {
-				w[speaker_num].effective_number_of_speakers += real_t(0.5) * (real_t(1.0) + w[speaker_num].direction.dot(w[other_speaker_num].direction));
+				w[speaker_num].effective_number_of_speakers = static_cast<real_t>(w[speaker_num].effective_number_of_speakers + 0.5 * (1.0 + w[speaker_num].direction.dot(w[other_speaker_num].direction)));
 			}
 		}
 	}
@@ -87,7 +87,7 @@ public:
 		const Speaker *r = speakers.ptr();
 		real_t sum_squared_gains = 0.0;
 		for (unsigned int speaker_num = 0; speaker_num < (unsigned int)speakers.size(); speaker_num++) {
-			real_t initial_gain = real_t(0.5) * Math::pow(real_t(1.0) + r[speaker_num].direction.dot(source_direction), tightness) / r[speaker_num].effective_number_of_speakers;
+			real_t initial_gain = static_cast<real_t>(0.5 * std::pow(1.0 + r[speaker_num].direction.dot(source_direction), tightness) / r[speaker_num].effective_number_of_speakers);
 			r[speaker_num].squared_gain = initial_gain * initial_gain;
 			sum_squared_gains += r[speaker_num].squared_gain;
 		}
@@ -236,15 +236,15 @@ float AudioStreamPlayer3D::_get_attenuation_db(float p_distance) const {
 	float att = 0;
 	switch (attenuation_model) {
 		case ATTENUATION_INVERSE_DISTANCE: {
-			att = Math::linear_to_db(1.0f / ((p_distance / unit_size) + static_cast<float>(CMP_EPSILON)));
+			att = static_cast<float>(Math::linear_to_db(1.0 / ((p_distance / unit_size) + CMP_EPSILON)));
 		} break;
 		case ATTENUATION_INVERSE_SQUARE_DISTANCE: {
 			float d = (p_distance / unit_size);
 			d *= d;
-			att = Math::linear_to_db(1.0f / (d + static_cast<float>(CMP_EPSILON)));
+			att = static_cast<float>(Math::linear_to_db(1.0 / (d + CMP_EPSILON)));
 		} break;
 		case ATTENUATION_LOGARITHMIC: {
-			att = -20 * Math::log(p_distance / unit_size + static_cast<float>(CMP_EPSILON));
+			att = static_cast<float>(-20 * Math::log(p_distance / unit_size + CMP_EPSILON));
 		} break;
 		case ATTENUATION_DISABLED:
 			break;
@@ -473,10 +473,10 @@ Vector<AudioFrame> AudioStreamPlayer3D::_update_panning() {
 
 		float multiplier = Math::db_to_linear(_get_attenuation_db(dist));
 		if (max_distance > 0) {
-			multiplier *= MAX(0.0f, 1.0f - (dist / max_distance));
+			multiplier = static_cast<float>(multiplier * MAX(0, 1.0 - (dist / max_distance)));
 		}
 
-		float db_att = (1.0f - MIN(1.0f, multiplier)) * attenuation_filter_db;
+		float db_att = static_cast<float>((1.0 - MIN(1.0, multiplier)) * attenuation_filter_db);
 
 		if (emission_angle_enabled) {
 			Vector3 listenertopos = global_pos - listener_node->get_global_transform().origin;

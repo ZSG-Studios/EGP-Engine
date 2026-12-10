@@ -37,9 +37,10 @@ bool AimModifier3D::_set(const StringName &p_path, const Variant &p_value) {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "forward_axis") {
 			set_forward_axis(which, static_cast<BoneAxis>((int)p_value));
@@ -62,9 +63,10 @@ bool AimModifier3D::_get(const StringName &p_path, Variant &r_ret) const {
 	String path = p_path;
 
 	if (path.begins_with("settings/")) {
-		int which = static_cast<int>(path.get_slicec('/', 1).to_int());
+		const int64_t which_index = path.get_slicec('/', 1).to_int();
 		String what = path.get_slicec('/', 2);
-		ERR_FAIL_INDEX_V(which, (int)settings.size(), false);
+		ERR_FAIL_INDEX_V(which_index, settings.size(), false);
+		int which = static_cast<int>(which_index);
 
 		if (what == "forward_axis") {
 			r_ret = (int)get_forward_axis(which);

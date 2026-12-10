@@ -120,10 +120,10 @@ public:
 			// If use_rest_for_limitation is enabled, reference pose is bone_rest instead of the bone_pose immediately before processing IK.
 			Quaternion offset = p_offset * limitation_offset_delta;
 			Vector3 local_vector = offset.xform_inv(p_vector);
-			real_t length = local_vector.length();
+			double length = local_vector.length();
 			Vector3 projected = snap_vector_to_plane(axis, local_vector.normalized());
 			if (!Math::is_zero_approx(length)) {
-				projected = projected.normalized() * length;
+				projected = projected.normalized() * static_cast<real_t>(length);
 			}
 			if (Math::abs(local_vector.normalized().dot(axis)) > ALMOST_ONE) {
 				return p_vector;

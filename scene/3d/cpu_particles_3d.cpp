@@ -881,7 +881,7 @@ void CPUParticles3D::_particles_process(double p_delta) {
 			}
 
 			if (particle_flags[PARTICLE_FLAG_DISABLE_Z]) {
-				real_t angle1_rad = Math::atan2(direction.y, direction.x) + Math::deg_to_rad((rng->randf() * real_t(2.0) - real_t(1.0)) * spread);
+				real_t angle1_rad = static_cast<real_t>(Math::atan2(direction.y, direction.x) + Math::deg_to_rad((rng->randf() * 2.0 - 1.0) * spread));
 				Vector3 rot = Vector3(Math::cos(angle1_rad), Math::sin(angle1_rad), 0.0);
 				p.velocity = rot * Math::lerp(parameters_min[PARAM_INITIAL_LINEAR_VELOCITY], parameters_max[PARAM_INITIAL_LINEAR_VELOCITY], rng->randf());
 			} else {
@@ -926,15 +926,15 @@ void CPUParticles3D::_particles_process(double p_delta) {
 				} break;
 				case EMISSION_SHAPE_SPHERE: {
 					real_t s = real_t(2.0) * rng->randf() - real_t(1.0);
-					real_t t = real_t(Math::TAU) * rng->randf();
+					real_t t = static_cast<real_t>(Math::TAU * rng->randf());
 					real_t x = rng->randf();
-					real_t radius = emission_sphere_radius * Math::sqrt(real_t(1.0) - s * s);
+					real_t radius = static_cast<real_t>(emission_sphere_radius * Math::sqrt(1.0 - s * s));
 					p.transform.origin = Vector3(0, 0, 0).lerp(Vector3(radius * Math::cos(t), radius * Math::sin(t), emission_sphere_radius * s), x);
 				} break;
 				case EMISSION_SHAPE_SPHERE_SURFACE: {
 					real_t s = real_t(2.0) * rng->randf() - real_t(1.0);
-					real_t t = real_t(Math::TAU) * rng->randf();
-					real_t radius = emission_sphere_radius * Math::sqrt(real_t(1.0) - s * s);
+					real_t t = static_cast<real_t>(Math::TAU * rng->randf());
+					real_t radius = static_cast<real_t>(emission_sphere_radius * Math::sqrt(1.0 - s * s));
 					p.transform.origin = Vector3(radius * Math::cos(t), radius * Math::sin(t), emission_sphere_radius * s);
 				} break;
 				case EMISSION_SHAPE_BOX: {
@@ -981,11 +981,11 @@ void CPUParticles3D::_particles_process(double p_delta) {
 				} break;
 				case EMISSION_SHAPE_RING: {
 					real_t radius_clamped = MAX(real_t(0.001), emission_ring_radius);
-					real_t top_radius = MAX(radius_clamped - Math::tan(Math::deg_to_rad(real_t(90.0) - emission_ring_cone_angle)) * emission_ring_height, real_t(0.0));
+					real_t top_radius = static_cast<real_t>(MAX(radius_clamped - Math::tan(Math::deg_to_rad(90.0 - emission_ring_cone_angle)) * emission_ring_height, 0.0));
 					real_t y_pos = rng->randf();
 					real_t skew = MAX(MIN(radius_clamped, top_radius) / MAX(radius_clamped, top_radius), real_t(0.5));
 					y_pos = radius_clamped < top_radius ? Math::pow(y_pos, skew) : real_t(1.0) - Math::pow(y_pos, skew);
-					real_t ring_random_angle = rng->randf() * real_t(Math::TAU);
+					real_t ring_random_angle = static_cast<real_t>(rng->randf() * Math::TAU);
 					real_t ring_random_radius = Math::sqrt(rng->randf() * (radius_clamped * radius_clamped - emission_ring_inner_radius * emission_ring_inner_radius) + emission_ring_inner_radius * emission_ring_inner_radius);
 					ring_random_radius = Math::lerp(ring_random_radius, ring_random_radius * (top_radius / radius_clamped), y_pos);
 					Vector3 axis = emission_ring_axis == Vector3(0.0, 0.0, 0.0) ? Vector3(0.0, 0.0, 1.0) : emission_ring_axis.normalized();
@@ -1166,7 +1166,7 @@ void CPUParticles3D::_particles_process(double p_delta) {
 			tex_hue_variation = curve_parameters[PARAM_HUE_VARIATION]->sample(tv);
 		}
 
-		real_t hue_rot_angle = (tex_hue_variation)*real_t(Math::TAU) * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand);
+		real_t hue_rot_angle = static_cast<real_t>((tex_hue_variation)*Math::TAU * Math::lerp(parameters_min[PARAM_HUE_VARIATION], parameters_max[PARAM_HUE_VARIATION], p.hue_rot_rand));
 		real_t hue_rot_c = Math::cos(hue_rot_angle);
 		real_t hue_rot_s = Math::sin(hue_rot_angle);
 

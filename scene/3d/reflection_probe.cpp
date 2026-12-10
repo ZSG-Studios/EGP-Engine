@@ -110,7 +110,7 @@ void ReflectionProbe::set_size(const Vector3 &p_size) {
 		}
 
 		if (half_size - 0.01 < Math::abs(origin_offset[i])) {
-			origin_offset[i] = SIGN(origin_offset[i]) * (half_size - 0.01f);
+			origin_offset[i] = static_cast<real_t>(SIGN(origin_offset[i]) * (half_size - 0.01));
 		}
 	}
 
@@ -130,7 +130,7 @@ void ReflectionProbe::set_origin_offset(const Vector3 &p_offset) {
 	for (int i = 0; i < 3; i++) {
 		float half_size = size[i] / 2;
 		if (half_size - 0.01 < Math::abs(origin_offset[i])) {
-			origin_offset[i] = SIGN(origin_offset[i]) * (half_size - 0.01f);
+			origin_offset[i] = static_cast<real_t>(SIGN(origin_offset[i]) * (half_size - 0.01));
 		}
 	}
 	RS::get_singleton()->reflection_probe_set_size(get_base(), size);
