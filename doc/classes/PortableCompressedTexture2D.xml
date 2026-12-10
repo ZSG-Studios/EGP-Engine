@@ -66,18 +66,25 @@
 	</members>
 	<constants>
 		<constant name="COMPRESSION_MODE_LOSSLESS" value="0" enum="CompressionMode">
+			Stores each mipmap with lossless WebP compression, or PNG if [member ProjectSettings.rendering/textures/lossless_compression/force_png] is [code]true[/code] or the image is larger than 16383 pixels on either axis. The texture is decompressed when loaded, so it is uncompressed in VRAM.
 		</constant>
 		<constant name="COMPRESSION_MODE_LOSSY" value="1" enum="CompressionMode">
+			Stores each mipmap with lossy WebP compression, using the [code]lossy_quality[/code] passed to [method create_from_image]. The texture is decompressed when loaded, so it is uncompressed in VRAM.
 		</constant>
 		<constant name="COMPRESSION_MODE_BASIS_UNIVERSAL" value="2" enum="CompressionMode">
+			Stores the image with Basis Universal compression, which is transcoded to a GPU-supported compressed format when loaded. Compressing is only possible in editor builds, and the source image must not already be compressed.
 		</constant>
 		<constant name="COMPRESSION_MODE_S3TC" value="3" enum="CompressionMode">
+			Stores the image in S3TC (BCn) VRAM-compressed format. An uncompressed source image is compressed with [constant Image.COMPRESS_S3TC]; an already compressed source must use an S3TC format.
 		</constant>
 		<constant name="COMPRESSION_MODE_ETC2" value="4" enum="CompressionMode">
+			Stores the image in ETC2 VRAM-compressed format. An uncompressed source image is compressed with [constant Image.COMPRESS_ETC2]; an already compressed source must use an ETC or ETC2 format.
 		</constant>
 		<constant name="COMPRESSION_MODE_BPTC" value="5" enum="CompressionMode">
+			Stores the image in BPTC (BC6H/BC7) VRAM-compressed format. An uncompressed source image is compressed with [constant Image.COMPRESS_BPTC]; an already compressed source must use a BPTC format.
 		</constant>
 		<constant name="COMPRESSION_MODE_ASTC" value="6" enum="CompressionMode">
+			Stores the image in ASTC VRAM-compressed format. An uncompressed source image is compressed with [constant Image.COMPRESS_ASTC]; an already compressed source must use an ASTC format.
 		</constant>
 	</constants>
 </class>

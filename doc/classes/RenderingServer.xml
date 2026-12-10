@@ -1533,6 +1533,7 @@
 			<return type="void" />
 			<param index="0" name="quality" type="int" enum="RenderingServer.EnvironmentSSRRoughnessQuality" />
 			<description>
+				Formerly set the quality of the roughness filter used by screen-space reflections. It is kept for compatibility and has no effect other than printing a deprecation warning once; [param quality] is ignored.
 			</description>
 		</method>
 		<method name="environment_set_tonemap">
@@ -4785,6 +4786,7 @@
 			The maximum number of glow levels that can be used with the glow post-processing effect.
 		</constant>
 		<constant name="MAX_CURSORS" value="8" deprecated="This constant is not used by the engine.">
+			Formerly the maximum number of cursors. It is kept for compatibility and is not used by the engine.
 		</constant>
 		<constant name="MAX_2D_DIRECTIONAL_LIGHTS" value="8">
 			The maximum number of directional lights that can be rendered at a given time in 2D.
@@ -5166,6 +5168,7 @@
 			Blurs the edges of the shadow. Can be used to hide pixel artifacts in low resolution shadow maps. A high value can make shadows appear grainy and can cause other unwanted artifacts. Try to keep as near default as possible.
 		</constant>
 		<constant name="LIGHT_PARAM_TRANSMITTANCE_BIAS" value="19" enum="LightParam">
+			The bias used when sampling the light's shadow map to compute subsurface scattering transmittance. The shaded position is offset against its normal by this amount before the shadow lookup. Defaults to [code]0.05[/code].
 		</constant>
 		<constant name="LIGHT_PARAM_INTENSITY" value="20" enum="LightParam">
 			Constant representing the intensity of the light, measured in Lumens when dealing with a [SpotLight3D] or [OmniLight3D], or measured in Lux with a [DirectionalLight3D]. Only used when [member ProjectSettings.rendering/lights_and_shadows/use_physical_light_units] is [code]true[/code].
@@ -5746,6 +5749,7 @@
 			The callback is called after our transparent rendering pass, but before any built-in post-processing effects and output to our render target.
 		</constant>
 		<constant name="COMPOSITOR_EFFECT_CALLBACK_TYPE_ANY" value="-1" enum="CompositorEffectCallbackType">
+			Matches every callback type. Used by the renderer when querying a compositor's effects without filtering by callback stage; it is not a valid callback type for a single effect.
 		</constant>
 		<constant name="ENV_BG_CLEAR_COLOR" value="0" enum="EnvironmentBG">
 			Use the clear color as background.
@@ -6141,6 +6145,7 @@
 			Parent is used for clipping child, but parent is also drawn underneath child as normal before clipping child to its visible area.
 		</constant>
 		<constant name="CANVAS_GROUP_MODE_TRANSPARENT" value="3" enum="CanvasGroupMode">
+			The canvas group's children are rendered into a back buffer cleared to transparent, which is then drawn as a single item using the group's material. This is the mode used by [CanvasGroup].
 		</constant>
 		<constant name="CANVAS_LIGHT_MODE_POINT" value="0" enum="CanvasLightMode">
 			2D point light (see [PointLight2D]).
@@ -6338,8 +6343,10 @@
 			Stretches the image to cover the entire screen but doesn't preserve aspect ratio.
 		</constant>
 		<constant name="FEATURE_SHADERS" value="0" enum="Features" deprecated="This constant has not been used since Godot 3.0.">
+			Formerly indicated shader support. It is kept for compatibility and is not used by the engine.
 		</constant>
 		<constant name="FEATURE_MULTITHREADED" value="1" enum="Features" deprecated="This constant has not been used since Godot 3.0.">
+			Formerly indicated multithreaded rendering support. It is kept for compatibility and is not used by the engine.
 		</constant>
 	</constants>
 </class>

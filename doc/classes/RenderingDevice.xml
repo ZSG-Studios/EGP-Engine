@@ -1451,30 +1451,43 @@
 			- Metal: [code]MTLRenderPipelineState[/code].
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_DEVICE" value="0" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_LOGICAL_DEVICE] instead.">
+			Alias of [constant DRIVER_RESOURCE_LOGICAL_DEVICE]: the Vulkan logical device ([code]VkDevice[/code]).
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_PHYSICAL_DEVICE" value="1" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_PHYSICAL_DEVICE] instead.">
+			Alias of [constant DRIVER_RESOURCE_PHYSICAL_DEVICE]: the Vulkan physical device ([code]VkPhysicalDevice[/code]).
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_INSTANCE" value="2" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_TOPMOST_OBJECT] instead.">
+			Alias of [constant DRIVER_RESOURCE_TOPMOST_OBJECT]: the Vulkan instance ([code]VkInstance[/code]).
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_QUEUE" value="3" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_COMMAND_QUEUE] instead.">
+			Alias of [constant DRIVER_RESOURCE_COMMAND_QUEUE]: the main graphics-compute queue ([code]VkQueue[/code]).
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_QUEUE_FAMILY_INDEX" value="4" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_QUEUE_FAMILY] instead.">
+			Alias of [constant DRIVER_RESOURCE_QUEUE_FAMILY]: the index of the queue family the main queue belongs to.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_IMAGE" value="5" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_TEXTURE] instead.">
+			Alias of [constant DRIVER_RESOURCE_TEXTURE]: the [code]VkImage[/code] of a texture.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_IMAGE_VIEW" value="6" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_TEXTURE_VIEW] instead.">
+			Alias of [constant DRIVER_RESOURCE_TEXTURE_VIEW]: the [code]VkImageView[/code] of a texture.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_IMAGE_NATIVE_TEXTURE_FORMAT" value="7" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_TEXTURE_DATA_FORMAT] instead.">
+			Alias of [constant DRIVER_RESOURCE_TEXTURE_DATA_FORMAT]: the [code]VkFormat[/code] of a texture.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_SAMPLER" value="8" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_SAMPLER] instead.">
+			Alias of [constant DRIVER_RESOURCE_SAMPLER]: the [code]VkSampler[/code] of a sampler.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_DESCRIPTOR_SET" value="9" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_UNIFORM_SET] instead.">
+			Alias of [constant DRIVER_RESOURCE_UNIFORM_SET]: the [code]VkDescriptorSet[/code] of a uniform set.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_BUFFER" value="10" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_BUFFER] instead.">
+			Alias of [constant DRIVER_RESOURCE_BUFFER]: the [code]VkBuffer[/code] of a buffer.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_COMPUTE_PIPELINE" value="11" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_COMPUTE_PIPELINE] instead.">
+			Alias of [constant DRIVER_RESOURCE_COMPUTE_PIPELINE]: the [code]VkPipeline[/code] of a compute pipeline.
 		</constant>
 		<constant name="DRIVER_RESOURCE_VULKAN_RENDER_PIPELINE" value="12" enum="DriverResource" deprecated="Use [constant DRIVER_RESOURCE_RENDER_PIPELINE] instead.">
+			Alias of [constant DRIVER_RESOURCE_RENDER_PIPELINE]: the [code]VkPipeline[/code] of a render pipeline.
 		</constant>
 		<constant name="DATA_FORMAT_R4G4_UNORM_PACK8" value="0" enum="DataFormat">
 			4-bit-per-channel red/green channel data format, packed into 8 bits. Values are in the [code][0.0, 1.0][/code] range.
@@ -2132,32 +2145,46 @@
 			16-bit-per-channel unsigned floating-point green/blue/red channel data with normalized value, plus 6 unused bits after each channel. Stored across 3 separate planes (green + blue + red). Values are in the [code][0.0, 1.0][/code] range.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_4x4_SFLOAT_BLOCK" value="218" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 4×4 blocks (highest quality). Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_5x4_SFLOAT_BLOCK" value="219" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 5×4 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_5x5_SFLOAT_BLOCK" value="220" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 5×5 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_6x5_SFLOAT_BLOCK" value="221" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 6×5 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_6x6_SFLOAT_BLOCK" value="222" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 6×6 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_8x5_SFLOAT_BLOCK" value="223" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 8×5 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_8x6_SFLOAT_BLOCK" value="224" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 8×6 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_8x8_SFLOAT_BLOCK" value="225" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 8×8 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_10x5_SFLOAT_BLOCK" value="226" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 10×5 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_10x6_SFLOAT_BLOCK" value="227" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 10×6 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_10x8_SFLOAT_BLOCK" value="228" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 10×8 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_10x10_SFLOAT_BLOCK" value="229" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 10×10 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_12x10_SFLOAT_BLOCK" value="230" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 12×10 blocks. Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_ASTC_12x12_SFLOAT_BLOCK" value="231" enum="DataFormat">
+			VRAM-compressed signed floating-point HDR data format, packed in 12×12 blocks (lowest quality). Using ASTC compression.
 		</constant>
 		<constant name="DATA_FORMAT_MAX" value="232" enum="DataFormat">
 			Represents the size of the [enum DataFormat] enum.
@@ -2358,6 +2385,7 @@
 			Index buffer in 32-bit unsigned integer format. This limits the maximum index that can be specified to [code]4294967295[/code].
 		</constant>
 		<constant name="STORAGE_BUFFER_USAGE_DISPATCH_INDIRECT" value="1" enum="StorageBufferUsage" is_bitfield="true">
+			Allows the storage buffer to be used as the source of indirect parameters, as required by [method compute_list_dispatch_indirect] and [method draw_list_draw_indirect].
 		</constant>
 		<constant name="BUFFER_CREATION_DEVICE_ADDRESS_BIT" value="1" enum="BufferCreationBits" is_bitfield="true">
 			Optionally, set this flag if you wish to use [method buffer_get_device_address] functionality. You must first check the GPU supports it:
@@ -2710,14 +2738,19 @@
 			Allows dynamically changing the depth bias.
 		</constant>
 		<constant name="DYNAMIC_STATE_BLEND_CONSTANTS" value="4" enum="PipelineDynamicStateFlags" is_bitfield="true">
+			Allows dynamically changing the blend constant color with [method draw_list_set_blend_constants].
 		</constant>
 		<constant name="DYNAMIC_STATE_DEPTH_BOUNDS" value="8" enum="PipelineDynamicStateFlags" is_bitfield="true">
+			Allows dynamically changing the depth bounds used by the depth bounds test.
 		</constant>
 		<constant name="DYNAMIC_STATE_STENCIL_COMPARE_MASK" value="16" enum="PipelineDynamicStateFlags" is_bitfield="true">
+			Allows dynamically changing the stencil compare mask.
 		</constant>
 		<constant name="DYNAMIC_STATE_STENCIL_WRITE_MASK" value="32" enum="PipelineDynamicStateFlags" is_bitfield="true">
+			Allows dynamically changing the stencil write mask.
 		</constant>
 		<constant name="DYNAMIC_STATE_STENCIL_REFERENCE" value="64" enum="PipelineDynamicStateFlags" is_bitfield="true">
+			Allows dynamically changing the stencil reference value.
 		</constant>
 		<constant name="INITIAL_ACTION_LOAD" value="0" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
 			Load the previous contents of the framebuffer.
@@ -2732,14 +2765,19 @@
 			Represents the size of the [enum InitialAction] enum.
 		</constant>
 		<constant name="INITIAL_ACTION_CLEAR_REGION" value="1" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
+			Alias of [constant INITIAL_ACTION_CLEAR], kept for compatibility.
 		</constant>
 		<constant name="INITIAL_ACTION_CLEAR_REGION_CONTINUE" value="1" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
+			Alias of [constant INITIAL_ACTION_CLEAR], kept for compatibility.
 		</constant>
 		<constant name="INITIAL_ACTION_KEEP" value="0" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
+			Alias of [constant INITIAL_ACTION_LOAD], kept for compatibility.
 		</constant>
 		<constant name="INITIAL_ACTION_DROP" value="2" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
+			Alias of [constant INITIAL_ACTION_DISCARD], kept for compatibility.
 		</constant>
 		<constant name="INITIAL_ACTION_CONTINUE" value="0" enum="InitialAction" deprecated="Initial actions are solved automatically by RenderingDevice.">
+			Alias of [constant INITIAL_ACTION_LOAD], kept for compatibility.
 		</constant>
 		<constant name="FINAL_ACTION_STORE" value="0" enum="FinalAction" deprecated="Final actions are solved automatically by RenderingDevice.">
 			Store the result of the draw list in the framebuffer. This is generally what you want to do.
@@ -2751,8 +2789,10 @@
 			Represents the size of the [enum FinalAction] enum.
 		</constant>
 		<constant name="FINAL_ACTION_READ" value="0" enum="FinalAction" deprecated="Final actions are solved automatically by RenderingDevice.">
+			Alias of [constant FINAL_ACTION_STORE], kept for compatibility.
 		</constant>
 		<constant name="FINAL_ACTION_CONTINUE" value="0" enum="FinalAction" deprecated="Final actions are solved automatically by RenderingDevice.">
+			Alias of [constant FINAL_ACTION_STORE], kept for compatibility.
 		</constant>
 		<constant name="SHADER_STAGE_VERTEX" value="0" enum="ShaderStage">
 			Vertex shader stage. This can be used to manipulate vertices from a shader (but not create new vertices).

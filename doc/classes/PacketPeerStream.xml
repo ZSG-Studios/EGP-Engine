@@ -11,8 +11,10 @@
 	</tutorials>
 	<members>
 		<member name="input_buffer_max_size" type="int" setter="set_input_buffer_max_size" getter="get_input_buffer_max_size" default="65532">
+			The size, in bytes, of the buffer that holds data received from [member stream_peer] until it is read as packets. This limits the size of a single received packet. The value is rounded up so that it plus the 4-byte packet length header is a power of two. It cannot be changed while received data is still buffered.
 		</member>
 		<member name="output_buffer_max_size" type="int" setter="set_output_buffer_max_size" getter="get_output_buffer_max_size" default="65532">
+			The maximum size, in bytes, of a single packet that can be sent. [method PacketPeer.put_packet] fails with [constant ERR_INVALID_PARAMETER] for larger packets. The value is rounded up so that it plus the 4-byte packet length header is a power of two.
 		</member>
 		<member name="stream_peer" type="StreamPeer" setter="set_stream_peer" getter="get_stream_peer">
 			The wrapped [StreamPeer] object.

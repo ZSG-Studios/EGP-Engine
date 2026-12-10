@@ -15,12 +15,14 @@
 			<param index="0" name="to_canvas_item" type="RID" />
 			<param index="1" name="rect" type="Rect2" />
 			<description>
+				Virtual method to be implemented by the user. Called by [method draw] to draw the stylebox into the canvas item identified by [param to_canvas_item], filling the area given by [param rect]. Use the [code]canvas_item_*[/code] methods of [RenderingServer] with [param to_canvas_item] to issue the draw commands.
 			</description>
 		</method>
 		<method name="_get_draw_rect" qualifiers="virtual const">
 			<return type="Rect2" />
 			<param index="0" name="rect" type="Rect2" />
 			<description>
+				Virtual method to be implemented by the user. Returns the area actually covered when the stylebox is drawn into [param rect], for example [param rect] grown by expand margins or shadows. The engine uses it where it needs the drawn extent, such as when mirroring a stylebox in [TabBar] or [FoldableContainer] and in the editor's stylebox preview. If not overridden, [param rect] is used unchanged.
 			</description>
 		</method>
 		<method name="_get_minimum_size" qualifiers="virtual const">
@@ -34,6 +36,7 @@
 			<param index="0" name="point" type="Vector2" />
 			<param index="1" name="rect" type="Rect2" />
 			<description>
+				Virtual method to be implemented by the user. Called by [method test_mask] to check whether [param point] passes the stylebox's mask test when the stylebox is drawn in [param rect]. Return [code]true[/code] if [param point] should be treated as covered by the stylebox. If not overridden, every point passes.
 			</description>
 		</method>
 		<method name="draw" qualifiers="const">
