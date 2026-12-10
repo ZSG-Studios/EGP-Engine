@@ -166,7 +166,7 @@ TEST_CASE("[Modules][JoltPhysics] T-B6 3D: constant forces last, applied forces 
 	CHECK(is_near(scope.get_linear_velocity(once), Vector3(real_t(10.0) * STEP, real_t(0.0), real_t(0.0)), real_t(1.0e-4)));
 	CHECK(is_near(scope.get_angular_velocity(once), Vector3(real_t(0.0), real_t(0.0), real_t(0.5) * STEP), real_t(1.0e-4)));
 
-	SUBCASE("Setting it to zero stops it") {
+	SUBCASE("Setting it to zero stops the push, and the body keeps the velocity it has") {
 		scope.server->body_set_constant_force(constant, Vector3());
 		scope.server->body_set_constant_torque(constant, Vector3());
 		scope.step(30);
@@ -421,7 +421,9 @@ TEST_CASE("[Modules][JoltPhysics] T-C1 3D: a rigid body whose mask leaves out a 
 	SUBCASE("Layer 1, mask 1, the floor's mask 0: the body's mask has the floor's layer, so it lands") {
 		scope.server->body_set_collision_mask(scope.bodies[0], 0);
 		scope.step(steps);
-		CHECK(is_near(get_position(scope, body).y, real_t(0.5), real_t(0.05)));
+		// It rests at most the penetration slop deep and at most the speculative contact distance apart, 0.02 m each
+		// (jolt_space_3d.cpp:124-125, the project settings' defaults), with 0.005 for rounding.
+		CHECK(is_near(get_position(scope, body).y, real_t(0.5), real_t(0.025)));
 	}
 }
 
@@ -454,7 +456,9 @@ TEST_CASE("[Modules][JoltPhysics] T-C2 3D: a box resting on a floor reports cont
 		CAPTURE(position);
 		CHECK(state->get_contact_collider(i) == floor_body);
 		CHECK(is_near(normal, Vector3(0, 1, 0), real_t(1.0e-3)));
-		CHECK(is_near(position.y, real_t(0.0), real_t(0.05)));
+		// The box rests at most the penetration slop deep and at most the speculative contact distance apart, 0.02 m each
+		// (jolt_space_3d.cpp:124-125), so a point on either surface is within 0.02 of y = 0, with 0.005 for rounding.
+		CHECK(is_near(position.y, real_t(0.0), real_t(0.025)));
 	}
 }
 
