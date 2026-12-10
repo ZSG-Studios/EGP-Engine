@@ -48,19 +48,19 @@ protected:
 public:
 	NavigationEnums2D::PathSegmentType get_type() const { return type; }
 
-	virtual void set_use_edge_connections(bool p_enabled) {}
+	virtual void set_use_edge_connections([[maybe_unused]] bool p_enabled) {}
 	virtual bool get_use_edge_connections() const { return false; }
 
-	virtual void set_navigation_layers(uint32_t p_navigation_layers) {}
+	virtual void set_navigation_layers([[maybe_unused]] uint32_t p_navigation_layers) {}
 	uint32_t get_navigation_layers() const { return navigation_layers; }
 
-	virtual void set_enter_cost(real_t p_enter_cost) {}
+	virtual void set_enter_cost([[maybe_unused]] real_t p_enter_cost) {}
 	real_t get_enter_cost() const { return enter_cost; }
 
-	virtual void set_travel_cost(real_t p_travel_cost) {}
+	virtual void set_travel_cost([[maybe_unused]] real_t p_travel_cost) {}
 	real_t get_travel_cost() const { return travel_cost; }
 
-	virtual void set_owner_id(ObjectID p_owner_id) {}
+	virtual void set_owner_id([[maybe_unused]] ObjectID p_owner_id) {}
 	ObjectID get_owner_id() const { return owner_id; }
 
 	virtual ~NavBase2D() {}
