@@ -38,7 +38,7 @@ void EditorShaderLanguagePlugin::register_shader_language(const Ref<EditorShader
 	// the language selection menu. For example, ShaderInclude is handled this way.
 	// X is the plugin index, and Y is the language variation index.
 	for (int i = 0; i < p_shader_language->get_language_variations().size(); i++) {
-		language_variation_map.push_back(Vector2i(shader_languages.size(), i));
+		language_variation_map.push_back(Vector2i(static_cast<int32_t>(shader_languages.size()), i));
 	}
 	shader_languages.push_back(p_shader_language);
 }
@@ -53,7 +53,7 @@ const Vector<Ref<EditorShaderLanguagePlugin>> EditorShaderLanguagePlugin::get_sh
 }
 
 int EditorShaderLanguagePlugin::get_shader_language_variation_count() {
-	return language_variation_map.size();
+	return static_cast<int>(language_variation_map.size());
 }
 
 Ref<EditorShaderLanguagePlugin> EditorShaderLanguagePlugin::get_shader_language_for_index(int p_index) {

@@ -255,16 +255,16 @@ EditorRun::WindowPlacement EditorRun::get_window_placement() {
 		placement.screen = DisplayServer::get_singleton()->window_get_current_screen();
 	} else if (placement.screen == -4) {
 		// Previous monitor (wrap to the other end if needed)
-		placement.screen = Math::wrapi(
+		placement.screen = static_cast<int>(Math::wrapi(
 				DisplayServer::get_singleton()->window_get_current_screen() - 1,
 				0,
-				DisplayServer::get_singleton()->get_screen_count());
+				DisplayServer::get_singleton()->get_screen_count()));
 	} else if (placement.screen == -3) {
 		// Next monitor (wrap to the other end if needed)
-		placement.screen = Math::wrapi(
+		placement.screen = static_cast<int>(Math::wrapi(
 				DisplayServer::get_singleton()->window_get_current_screen() + 1,
 				0,
-				DisplayServer::get_singleton()->get_screen_count());
+				DisplayServer::get_singleton()->get_screen_count()));
 	} else if (placement.screen == -2) {
 		// Primary screen
 		placement.screen = DisplayServer::get_singleton()->get_primary_screen();

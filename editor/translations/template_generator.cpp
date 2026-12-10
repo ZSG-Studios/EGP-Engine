@@ -54,7 +54,7 @@ TranslationTemplateGenerator::MessageMap TranslationTemplateGenerator::parse(con
 			const String &msgctxt = (entry.size() > 1) ? entry[1] : String();
 			const String &msgid_plural = (entry.size() > 2) ? entry[2] : String();
 			const String &comment = (entry.size() > 3) ? entry[3] : String();
-			const int source_line = (entry.size() > 4) ? entry[4].to_int() : 0;
+			const int64_t source_line = (entry.size() > 4) ? entry[4].to_int() : 0;
 			const String &location = source_line > 0 ? vformat("%s:%d", path, source_line) : path;
 
 			raw.push_back({ entry[0], msgctxt, msgid_plural, comment, location });
@@ -140,7 +140,7 @@ static void _write_pot_field(Ref<FileAccess> p_file, const String &p_name, const
 	DEV_ASSERT(lines.size() > 0);
 
 	const String &last_line = lines[lines.size() - 1];
-	const int pot_line_count = last_line.is_empty() ? lines.size() - 1 : lines.size();
+	const int pot_line_count = static_cast<int>(last_line.is_empty() ? lines.size() - 1 : lines.size());
 
 	if (pot_line_count > 1) {
 		p_file->store_line("\"\"");

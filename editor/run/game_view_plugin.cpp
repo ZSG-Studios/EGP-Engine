@@ -1422,8 +1422,8 @@ void GameView::_update_arguments_for_instance(int p_idx, List<String> &r_argumen
 		rect = container->get_global_rect();
 
 		Size2 wrapped_min_size = window_wrapper->get_minimum_size();
-		rect.position.y += wrapped_min_size.y;
-		rect.size.y -= wrapped_min_size.y;
+		rect.position.y = static_cast<int32_t>(rect.position.y + wrapped_min_size.y);
+		rect.size.y = static_cast<int32_t>(rect.size.y - wrapped_min_size.y);
 
 		rect = embedded_process->get_adjusted_embedded_window_rect(rect);
 
@@ -1884,8 +1884,8 @@ GameView::GameView(Ref<GameViewDebugger> p_debugger, EmbeddedProcessBase *p_embe
 	embedded_process->set_custom_minimum_size(Size2i(100, 100));
 
 	MarginContainer *state_container = memnew(MarginContainer);
-	state_container->add_theme_constant_override("margin_left", 8 * EDSCALE);
-	state_container->add_theme_constant_override("margin_right", 8 * EDSCALE);
+	state_container->add_theme_constant_override("margin_left", static_cast<int>(8 * EDSCALE));
+	state_container->add_theme_constant_override("margin_right", static_cast<int>(8 * EDSCALE));
 	state_container->set_anchors_and_offsets_preset(PRESET_FULL_RECT);
 
 	panel->add_child(state_container);

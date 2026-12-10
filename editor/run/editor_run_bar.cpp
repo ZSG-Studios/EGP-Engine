@@ -81,14 +81,14 @@ void EditorRunBar::_notification(int p_what) {
 				recovery_mode_reload_button->set_button_icon(get_editor_theme_icon(SNAME("Reload")));
 
 				recovery_mode_button->begin_bulk_theme_override();
-				recovery_mode_button->add_theme_color_override("icon_normal_color", Color(0.3, 0.3, 0.3, 1));
-				recovery_mode_button->add_theme_color_override("icon_pressed_color", Color(0.4, 0.4, 0.4, 1));
-				recovery_mode_button->add_theme_color_override("icon_hover_color", Color(0.6, 0.6, 0.6, 1));
+				recovery_mode_button->add_theme_color_override("icon_normal_color", Color(0.3f, 0.3f, 0.3f, 1));
+				recovery_mode_button->add_theme_color_override("icon_pressed_color", Color(0.4f, 0.4f, 0.4f, 1));
+				recovery_mode_button->add_theme_color_override("icon_hover_color", Color(0.6f, 0.6f, 0.6f, 1));
 				Color dark_color = get_theme_color("recovery_mode_text_color", EditorStringName(Editor));
 				recovery_mode_button->add_theme_color_override(SceneStringName(font_color), dark_color);
-				recovery_mode_button->add_theme_color_override("font_pressed_color", dark_color.lightened(0.2));
-				recovery_mode_button->add_theme_color_override("font_hover_color", dark_color.lightened(0.4));
-				recovery_mode_button->add_theme_color_override("font_hover_pressed_color", dark_color.lightened(0.2));
+				recovery_mode_button->add_theme_color_override("font_pressed_color", dark_color.lightened(0.2f));
+				recovery_mode_button->add_theme_color_override("font_hover_color", dark_color.lightened(0.4f));
+				recovery_mode_button->add_theme_color_override("font_hover_pressed_color", dark_color.lightened(0.2f));
 				recovery_mode_button->end_bulk_theme_override();
 
 				return;

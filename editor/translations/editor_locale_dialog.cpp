@@ -398,7 +398,7 @@ void EditorLocaleDialog::set_locale(const String &p_locale) {
 }
 
 void EditorLocaleDialog::popup_locale_dialog() {
-	popup_centered_clamped(Size2(1050, 700) * EDSCALE, 0.8);
+	popup_centered_clamped(Size2(1050, 700) * EDSCALE, 0.8f);
 }
 
 EditorLocaleDialog::EditorLocaleDialog() {

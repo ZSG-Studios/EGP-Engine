@@ -68,7 +68,7 @@ void RunInstancesDialog::_refresh_argument_count() {
 		stored_data.append(Dictionary());
 	}
 
-	instances_data.resize(instance_count->get_value());
+	instances_data.resize(static_cast<int64_t>(instance_count->get_value()));
 	InstanceData *instances_write = instances_data.ptrw();
 
 	for (int i = 0; i < instances_data.size(); i++) {
@@ -168,7 +168,7 @@ void RunInstancesDialog::_instance_menu_id_pressed(int p_option) {
 		} break;
 		case CLEAR_ALL: {
 			stored_data.clear();
-			stored_data.resize(instance_count->get_value());
+			stored_data.resize(static_cast<int>(instance_count->get_value()));
 		} break;
 	}
 
@@ -198,12 +198,12 @@ void RunInstancesDialog::_instance_tree_rmb(const Vector2 &p_pos, MouseButton p_
 }
 
 void RunInstancesDialog::popup_dialog() {
-	popup_centered_clamped(Size2(1200, 600) * EDSCALE, 0.8);
+	popup_centered_clamped(Size2(1200, 600) * EDSCALE, 0.8f);
 }
 
 int RunInstancesDialog::get_instance_count() const {
 	if (enable_multiple_instances_checkbox->is_pressed()) {
-		return instance_count->get_value();
+		return static_cast<int>(instance_count->get_value());
 	} else {
 		return 1;
 	}
@@ -246,7 +246,7 @@ void RunInstancesDialog::get_argument_list_for_instance(int p_idx, List<String> 
 				r_list.push_front(OS::get_singleton()->get_executable_path());
 			}
 
-			for (int i = exec_args.size() - 1; i >= 0; i--) {
+			for (int i = static_cast<int>(exec_args.size()) - 1; i >= 0; i--) {
 				// Iterate backwards as we're pushing items in the reverse order.
 				r_list.push_front(exec_args[i].replace(" ", "%20"));
 			}

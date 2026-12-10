@@ -62,8 +62,8 @@ void EmbeddedProcessBase::_notification(int p_what) {
 				margin_top_left = Point2i(focus_style_box_flat->get_border_width(SIDE_LEFT), focus_style_box_flat->get_border_width(SIDE_TOP));
 				margin_bottom_right = Point2i(focus_style_box_flat->get_border_width(SIDE_RIGHT), focus_style_box_flat->get_border_width(SIDE_BOTTOM));
 			} else if (focus_style_box.is_valid()) {
-				margin_top_left = Point2i(focus_style_box->get_margin(SIDE_LEFT), focus_style_box->get_margin(SIDE_TOP));
-				margin_bottom_right = Point2i(focus_style_box->get_margin(SIDE_RIGHT), focus_style_box->get_margin(SIDE_BOTTOM));
+				margin_top_left = Point2i(static_cast<int32_t>(focus_style_box->get_margin(SIDE_LEFT)), static_cast<int32_t>(focus_style_box->get_margin(SIDE_TOP)));
+				margin_bottom_right = Point2i(static_cast<int32_t>(focus_style_box->get_margin(SIDE_RIGHT)), static_cast<int32_t>(focus_style_box->get_margin(SIDE_BOTTOM)));
 			} else {
 				margin_top_left = Point2i();
 				margin_bottom_right = Point2i();
@@ -161,7 +161,7 @@ Rect2i EmbeddedProcess::get_adjusted_embedded_window_rect(const Rect2i &p_rect) 
 			desired_rect.size = window_size;
 		} else {
 			float ratio = MIN((float)control_rect.size.x / window_size.x, (float)control_rect.size.y / window_size.y);
-			desired_rect.size = Size2i(window_size.x * ratio, window_size.y * ratio).maxi(1);
+			desired_rect.size = Size2i(static_cast<int32_t>(window_size.x * ratio), static_cast<int32_t>(window_size.y * ratio)).maxi(1);
 		}
 		desired_rect.position = Size2i(control_rect.position.x + ((control_rect.size.x - desired_rect.size.x) / 2), control_rect.position.y + ((control_rect.size.y - desired_rect.size.y) / 2));
 		return desired_rect;
@@ -184,7 +184,7 @@ bool EmbeddedProcess::is_process_focused() const {
 }
 
 int EmbeddedProcess::get_embedded_pid() const {
-	return current_process_id;
+	return static_cast<int>(current_process_id);
 }
 
 void EmbeddedProcess::embed_process(ProcessID p_pid) {

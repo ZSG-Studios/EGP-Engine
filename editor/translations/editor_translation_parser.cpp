@@ -91,7 +91,7 @@ void EditorTranslationParserPlugin::customize_strings(Vector<Vector<String>> &r_
 	}
 
 	TypedArray<PackedStringArray> new_strings;
-	new_strings.resize(r_strings.size());
+	new_strings.resize(static_cast<int>(r_strings.size()));
 	int i = 0;
 	for (const PackedStringArray &translation : r_strings) {
 		new_strings[i] = translation;

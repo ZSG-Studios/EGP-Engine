@@ -62,7 +62,7 @@
 void TextShaderPreviewLineLayer::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
-			line_color = Color(EditorNode::get_singleton()->get_editor_theme()->get_color(SceneStringName(font_color), EditorStringName(Editor)), 0.7);
+			line_color = Color(EditorNode::get_singleton()->get_editor_theme()->get_color(SceneStringName(font_color), EditorStringName(Editor)), 0.7f);
 		} break;
 		case NOTIFICATION_DRAW: {
 			int total_gutter_width = code_editor->get_line_start_margin();
@@ -75,7 +75,7 @@ void TextShaderPreviewLineLayer::_notification(int p_what) {
 			const Rect2i visible_rect = scroll_container->get_global_rect();
 			RenderingServer::get_singleton()->canvas_item_set_custom_rect(
 					get_canvas_item(), true,
-					Rect2(get_global_transform().affine_inverse().xform(Vector2(visible_rect.position)), visible_rect.size + Vector2(code_editor->get_total_gutter_width(), 0)));
+					Rect2(get_global_transform().affine_inverse().xform(Vector2(visible_rect.position)), visible_rect.size + Vector2(static_cast<real_t>(code_editor->get_total_gutter_width()), 0)));
 			RenderingServer::get_singleton()->canvas_item_set_clip(get_canvas_item(), true);
 
 			int current_caret_line = code_editor->get_caret_line();
@@ -84,7 +84,7 @@ void TextShaderPreviewLineLayer::_notification(int p_what) {
 				idx++;
 
 				const Control *panel_container = E.value->get_panel_container();
-				float alpha = (E.key == current_caret_line) ? 0.2 : (E.value->is_hovered() ? 0.15 : (idx % 2 == 0 ? 0.1 : 0.05));
+				float alpha = (E.key == current_caret_line) ? 0.2f : (E.value->is_hovered() ? 0.15f : (idx % 2 == 0 ? 0.1f : 0.05f));
 				const Color polygon_color = Color(line_color, alpha);
 				E.value->update_panel_color(polygon_color);
 
@@ -96,10 +96,10 @@ void TextShaderPreviewLineLayer::_notification(int p_what) {
 				Point2 preview_size = panel_container->get_size();
 				const Point2 preview_bottom = panel_container->get_global_position() + preview_size;
 				const Point2 preview_top = preview_bottom - Point2(0, preview_size.y);
-				const Point2 line_bottom = code_editor->get_global_position() + Point2(0, end_pos.y);
-				const Point2 line_top = line_bottom - Point2(0, code_editor->get_line_height());
-				const Point2 line_bottom_gutter = line_bottom + Point2(total_gutter_width, 0);
-				const Point2 line_top_gutter = line_top + Point2(total_gutter_width, 0);
+				const Point2 line_bottom = code_editor->get_global_position() + Point2(0, static_cast<real_t>(end_pos.y));
+				const Point2 line_top = line_bottom - Point2(0, static_cast<real_t>(code_editor->get_line_height()));
+				const Point2 line_bottom_gutter = line_bottom + Point2(static_cast<real_t>(total_gutter_width), 0);
+				const Point2 line_top_gutter = line_top + Point2(static_cast<real_t>(total_gutter_width), 0);
 
 				draw_polygon({ preview_top, line_top, line_top_gutter, line_bottom_gutter, line_bottom, preview_bottom }, { polygon_color, polygon_color, polygon_color, polygon_color, polygon_color, polygon_color });
 			}
@@ -325,7 +325,7 @@ void TextShaderPreview::_notification(int p_what) {
 			delete_button->set_button_icon(get_editor_theme_icon(SNAME("GuiClose")));
 
 			goto_button->add_theme_font_override(SceneStringName(font), get_theme_font(SNAME("source"), EditorStringName(EditorFonts)));
-			goto_button->add_theme_font_size_override(SceneStringName(font_size), Math::round(12 * EDSCALE));
+			goto_button->add_theme_font_size_override(SceneStringName(font_size), static_cast<int>(Math::round(12 * EDSCALE)));
 
 			Ref<StyleBoxFlat> sq_hover = get_theme_stylebox(SceneStringName(hover), "FlatMenuButton")->duplicate();
 			sq_hover->set_corner_radius_all(0);
@@ -340,15 +340,15 @@ void TextShaderPreview::_notification(int p_what) {
 				btn->add_theme_style_override("hover_pressed", sq_hover_pressed);
 			}
 
-			surface_container->add_theme_constant_override("margin_left", 0 * EDSCALE);
-			surface_container->add_theme_constant_override("margin_right", 0 * EDSCALE);
-			surface_container->add_theme_constant_override("margin_top", 0 * EDSCALE);
-			surface_container->add_theme_constant_override("margin_bottom", 0 * EDSCALE);
+			surface_container->add_theme_constant_override("margin_left", static_cast<int>(0 * EDSCALE));
+			surface_container->add_theme_constant_override("margin_right", static_cast<int>(0 * EDSCALE));
+			surface_container->add_theme_constant_override("margin_top", static_cast<int>(0 * EDSCALE));
+			surface_container->add_theme_constant_override("margin_bottom", static_cast<int>(0 * EDSCALE));
 
-			error_container->add_theme_constant_override("margin_left", 12 * EDSCALE);
-			error_container->add_theme_constant_override("margin_right", 12 * EDSCALE);
-			error_container->add_theme_constant_override("margin_top", 12 * EDSCALE);
-			error_container->add_theme_constant_override("margin_bottom", 12 * EDSCALE);
+			error_container->add_theme_constant_override("margin_left", static_cast<int>(12 * EDSCALE));
+			error_container->add_theme_constant_override("margin_right", static_cast<int>(12 * EDSCALE));
+			error_container->add_theme_constant_override("margin_top", static_cast<int>(12 * EDSCALE));
+			error_container->add_theme_constant_override("margin_bottom", static_cast<int>(12 * EDSCALE));
 		} break;
 	}
 }
@@ -461,7 +461,7 @@ bool TextShaderPreview::_find_statement(const PackedStringArray &p_lines, int p_
 	}
 
 	int end = start;
-	int max_scan = MIN(start + 20, p_lines.size() - 1);
+	int max_scan = static_cast<int>(MIN(start + 20, p_lines.size() - 1));
 	while (end < max_scan && !p_lines[end].strip_edges().ends_with(";")) {
 		end += 1;
 	}
@@ -1186,7 +1186,7 @@ void ShaderTextEditor::_validate_script() {
 				const String message = sl.get_error_text().replace("[", "[lb]");
 
 				err_text = vformat(TTR("Error at line %d in include %s:%d:"), err_line, inc_file, inc_line) + " " + message;
-				code_editor->set_error_count(include_positions.size() - 1);
+				code_editor->set_error_count(static_cast<int>(include_positions.size()) - 1);
 			} else {
 				// Error in the main file.
 				err_line = sl.get_error_line();
@@ -1438,7 +1438,7 @@ ShaderTextEditor::ShaderTextEditor() {
 	preview_hsplit->set_v_size_flags(SIZE_EXPAND_FILL);
 	preview_hsplit->set_h_size_flags(SIZE_EXPAND_FILL);
 	preview_hsplit->set_dragger_visibility(SplitContainer::DRAGGER_HIDDEN_COLLAPSED);
-	preview_hsplit->add_theme_constant_override("minimum_grab_thickness", 8 * EDSCALE);
+	preview_hsplit->add_theme_constant_override("minimum_grab_thickness", static_cast<int>(8 * EDSCALE));
 	preview_sbox->add_child(preview_hsplit);
 
 	preview_vbox = memnew(VBoxContainer);
