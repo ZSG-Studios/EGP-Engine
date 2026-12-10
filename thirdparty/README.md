@@ -726,6 +726,7 @@ Patches:
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0006-index-range-checks.patch` (EGP: index and ID range checks, see the commit)
 - `0007-property-buffer-size.patch` (EGP: bug fix, see the commit)
+- `0008-compose-total-overflow.patch` (EGP: bug fix, see the commit)
 
 
 ## mbedtls
