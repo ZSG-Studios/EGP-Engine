@@ -718,6 +718,14 @@ double random(double p_from, double p_to);
 float random(float p_from, float p_to);
 int random(int p_from, int p_to);
 
+// Truncates p_value toward zero to an int32_t, as a plain conversion does. The truncation fits
+// for every value in (INT32_MIN - 1, INT32_MAX + 1); NaN, infinities and other values are an
+// error and give 0. A float argument converts to double exactly, so the bounds hold for both.
+_ALWAYS_INLINE_ int32_t truncate_to_int32(double p_value) {
+	ERR_FAIL_COND_V_MSG(!(p_value > -2147483649.0 && p_value < 2147483648.0), 0, "Value is outside the int32_t range.");
+	return static_cast<int32_t>(p_value);
+}
+
 // This function should be as fast as possible and rounding mode should not matter.
 _ALWAYS_INLINE_ int fast_ftoi(float p_value) {
 	// lrint rounds in the current mode like rint, and returns an integer type rather than a float.

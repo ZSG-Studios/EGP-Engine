@@ -1850,11 +1850,11 @@ Variant::operator Vector3i() const {
 	} else if (type == VECTOR3) {
 		return *reinterpret_cast<const Vector3 *>(_data._mem);
 	} else if (type == VECTOR2) {
-		return Vector3i(static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0);
+		return Vector3i(Math::truncate_to_int32(reinterpret_cast<const Vector2 *>(_data._mem)->x), Math::truncate_to_int32(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0);
 	} else if (type == VECTOR2I) {
 		return Vector3i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0);
 	} else if (type == VECTOR4) {
-		return Vector3i(static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->y), static_cast<int32_t>(reinterpret_cast<const Vector4 *>(_data._mem)->z));
+		return Vector3i(Math::truncate_to_int32(reinterpret_cast<const Vector4 *>(_data._mem)->x), Math::truncate_to_int32(reinterpret_cast<const Vector4 *>(_data._mem)->y), Math::truncate_to_int32(reinterpret_cast<const Vector4 *>(_data._mem)->z));
 	} else if (type == VECTOR4I) {
 		return Vector3i(reinterpret_cast<const Vector4i *>(_data._mem)->x, reinterpret_cast<const Vector4i *>(_data._mem)->y, reinterpret_cast<const Vector4i *>(_data._mem)->z);
 	} else {
@@ -1885,13 +1885,13 @@ Variant::operator Vector4i() const {
 		return *reinterpret_cast<const Vector4i *>(_data._mem);
 	} else if (type == VECTOR4) {
 		const Vector4 &v4 = *reinterpret_cast<const Vector4 *>(_data._mem);
-		return Vector4i(static_cast<int32_t>(v4.x), static_cast<int32_t>(v4.y), static_cast<int32_t>(v4.z), static_cast<int32_t>(v4.w));
+		return Vector4i(Math::truncate_to_int32(v4.x), Math::truncate_to_int32(v4.y), Math::truncate_to_int32(v4.z), Math::truncate_to_int32(v4.w));
 	} else if (type == VECTOR2) {
-		return Vector4i(static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0, 0);
+		return Vector4i(Math::truncate_to_int32(reinterpret_cast<const Vector2 *>(_data._mem)->x), Math::truncate_to_int32(reinterpret_cast<const Vector2 *>(_data._mem)->y), 0, 0);
 	} else if (type == VECTOR2I) {
 		return Vector4i(reinterpret_cast<const Vector2i *>(_data._mem)->x, reinterpret_cast<const Vector2i *>(_data._mem)->y, 0, 0);
 	} else if (type == VECTOR3) {
-		return Vector4i(static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->x), static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->y), static_cast<int32_t>(reinterpret_cast<const Vector3 *>(_data._mem)->z), 0);
+		return Vector4i(Math::truncate_to_int32(reinterpret_cast<const Vector3 *>(_data._mem)->x), Math::truncate_to_int32(reinterpret_cast<const Vector3 *>(_data._mem)->y), Math::truncate_to_int32(reinterpret_cast<const Vector3 *>(_data._mem)->z), 0);
 	} else if (type == VECTOR3I) {
 		return Vector4i(reinterpret_cast<const Vector3i *>(_data._mem)->x, reinterpret_cast<const Vector3i *>(_data._mem)->y, reinterpret_cast<const Vector3i *>(_data._mem)->z, 0);
 	} else {
