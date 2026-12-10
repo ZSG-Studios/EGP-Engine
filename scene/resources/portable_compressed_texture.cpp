@@ -59,6 +59,7 @@ void PortableCompressedTexture2D::_set_data(const Vector<uint8_t> &p_data) {
 	}
 
 	const uint8_t *data = p_data.ptr();
+	ERR_FAIL_COND(p_data.size() > UINT32_MAX);
 	uint32_t data_size = static_cast<uint32_t>(p_data.size());
 	ERR_FAIL_COND(data_size < 20);
 	compression_mode = CompressionMode(decode_uint16(data));

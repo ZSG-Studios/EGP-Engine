@@ -370,7 +370,7 @@ inline void draw_rounded_rectangle(Vector<Vector2> &verts, Vector<int> &indices,
 				idx_ofs *= 2;
 			}
 
-			const real_t pt_angle = static_cast<real_t>((corner_idx + detail / (double)adapted_corner_detail) * quarter_arc_rad + Math::PI);
+			const real_t pt_angle = static_cast<real_t>((corner_idx + detail / static_cast<double>(adapted_corner_detail)) * quarter_arc_rad + Math::PI);
 			const real_t angle_cosine = Math::cos(pt_angle);
 			const real_t angle_sine = Math::sin(pt_angle);
 

@@ -1103,6 +1103,14 @@ void FontFile::_validate_property(PropertyInfo &p_property) const {
 	}
 }
 
+// Parses an integer property-name token; fails when the value does not fit in int.
+static bool _font_file_token_to_int(const String &p_token, int &r_value) {
+	const int64_t value = p_token.to_int();
+	ERR_FAIL_COND_V_MSG(value < INT32_MIN || value > INT32_MAX, false, vformat("FontFile property index %d is out of range.", value));
+	r_value = static_cast<int>(value);
+	return true;
+}
+
 bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 	Vector<String> tokens = p_name.string().split("/");
 
@@ -1198,7 +1206,10 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 		set_script_support_override(script_code, p_value);
 		return true;
 	} else if (tokens.size() >= 3 && tokens[0] == "cache") {
-		int cache_index = static_cast<int>(tokens[1].to_int());
+		int cache_index = 0;
+		if (!_font_file_token_to_int(tokens[1], cache_index)) {
+			return false;
+		}
 		if (tokens.size() == 3 && tokens[2] == "variation_coordinates") {
 			set_variation_coordinates(cache_index, p_value);
 			return true;
@@ -1228,7 +1239,10 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 			return true;
 		}
 		if (tokens.size() >= 5) {
-			Vector2i sz = Vector2i(static_cast<int>(tokens[2].to_int()), static_cast<int>(tokens[3].to_int()));
+			Vector2i sz;
+			if (!_font_file_token_to_int(tokens[2], sz.x) || !_font_file_token_to_int(tokens[3], sz.y)) {
+				return false;
+			}
 			if (tokens[4] == "ascent") {
 				set_cache_ascent(cache_index, sz.x, p_value);
 				return true;
@@ -1245,7 +1259,10 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 				set_cache_scale(cache_index, sz.x, p_value);
 				return true;
 			} else if (tokens.size() == 7 && tokens[4] == "textures") {
-				int texture_index = static_cast<int>(tokens[5].to_int());
+				int texture_index = 0;
+				if (!_font_file_token_to_int(tokens[5], texture_index)) {
+					return false;
+				}
 				if (tokens[6] == "image") {
 					set_texture_image(cache_index, sz, texture_index, p_value);
 					return true;
@@ -1254,7 +1271,10 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "glyphs") {
-				int32_t glyph_index = static_cast<int32_t>(tokens[5].to_int());
+				int32_t glyph_index = 0;
+				if (!_font_file_token_to_int(tokens[5], glyph_index)) {
+					return false;
+				}
 				if (tokens[6] == "advance") {
 					set_glyph_advance(cache_index, sz.x, glyph_index, p_value);
 					return true;
@@ -1272,7 +1292,10 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "kerning_overrides") {
-				Vector2i gp = Vector2i(static_cast<int>(tokens[5].to_int()), static_cast<int>(tokens[6].to_int()));
+				Vector2i gp;
+				if (!_font_file_token_to_int(tokens[5], gp.x) || !_font_file_token_to_int(tokens[6], gp.y)) {
+					return false;
+				}
 				set_kerning(cache_index, sz.x, gp, p_value);
 				return true;
 			}
@@ -1292,7 +1315,10 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 		r_ret = get_script_support_override(script_code);
 		return true;
 	} else if (tokens.size() >= 3 && tokens[0] == "cache") {
-		int cache_index = static_cast<int>(tokens[1].to_int());
+		int cache_index = 0;
+		if (!_font_file_token_to_int(tokens[1], cache_index)) {
+			return false;
+		}
 		if (tokens.size() == 3 && tokens[2] == "variation_coordinates") {
 			r_ret = get_variation_coordinates(cache_index);
 			return true;
@@ -1322,7 +1348,10 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 			return true;
 		}
 		if (tokens.size() >= 5) {
-			Vector2i sz = Vector2i(static_cast<int>(tokens[2].to_int()), static_cast<int>(tokens[3].to_int()));
+			Vector2i sz;
+			if (!_font_file_token_to_int(tokens[2], sz.x) || !_font_file_token_to_int(tokens[3], sz.y)) {
+				return false;
+			}
 			if (tokens[4] == "ascent") {
 				r_ret = get_cache_ascent(cache_index, sz.x);
 				return true;
@@ -1339,7 +1368,10 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 				r_ret = get_cache_scale(cache_index, sz.x);
 				return true;
 			} else if (tokens.size() == 7 && tokens[4] == "textures") {
-				int texture_index = static_cast<int>(tokens[5].to_int());
+				int texture_index = 0;
+				if (!_font_file_token_to_int(tokens[5], texture_index)) {
+					return false;
+				}
 				if (tokens[6] == "image") {
 					r_ret = get_texture_image(cache_index, sz, texture_index);
 					return true;
@@ -1348,7 +1380,10 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "glyphs") {
-				int32_t glyph_index = static_cast<int32_t>(tokens[5].to_int());
+				int32_t glyph_index = 0;
+				if (!_font_file_token_to_int(tokens[5], glyph_index)) {
+					return false;
+				}
 				if (tokens[6] == "advance") {
 					r_ret = get_glyph_advance(cache_index, sz.x, glyph_index);
 					return true;
@@ -1366,7 +1401,10 @@ bool FontFile::_get(const StringName &p_name, Variant &r_ret) const {
 					return true;
 				}
 			} else if (tokens.size() == 7 && tokens[4] == "kerning_overrides") {
-				Vector2i gp = Vector2i(static_cast<int>(tokens[5].to_int()), static_cast<int>(tokens[6].to_int()));
+				Vector2i gp;
+				if (!_font_file_token_to_int(tokens[5], gp.x) || !_font_file_token_to_int(tokens[6], gp.y)) {
+					return false;
+				}
 				r_ret = get_kerning(cache_index, sz.x, gp);
 				return true;
 			}
@@ -1584,7 +1622,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 					name_data.resize(block_size - 14);
 					int64_t name_sz = f->get_buffer(name_data.ptrw(), block_size - 14);
 					ERR_FAIL_COND_V_MSG(name_sz > INT32_MAX, ERR_FILE_CORRUPT, "Invalid BMFont font name size.");
-					font_name = String::utf8((const char *)name_data.ptr(), static_cast<int>(name_sz));
+					font_name = String::utf8(reinterpret_cast<const char *>(name_data.ptr()), static_cast<int>(name_sz));
 					set_fixed_size(base_size);
 				} break;
 				case 2: /* common */ {
@@ -1699,7 +1737,7 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 						uv_rect.size.height = (int16_t)f->get_16();
 						size.height = uv_rect.size.height;
 						offset.x = (int16_t)f->get_16();
-						offset.y = static_cast<real_t>((int16_t)f->get_16() - ascent);
+						offset.y = static_cast<real_t>(static_cast<int16_t>(f->get_16()) - ascent);
 						advance.x = (int16_t)f->get_16();
 						if (advance.x < 0) {
 							advance.x = size.width + 1;
@@ -1790,6 +1828,11 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 		f->seek(0);
 		bool unicode = false;
 		uint8_t encoding = 9;
+		// Reads a file-provided integer and reports whether it lies in [p_min, p_max].
+		const auto parse_int_in_range = [](const String &p_value, int64_t p_min, int64_t p_max, int64_t &r_value) -> bool {
+			r_value = p_value.to_int();
+			return r_value >= p_min && r_value <= p_max;
+		};
 		while (true) {
 			String line = f->get_line();
 
@@ -1835,13 +1878,17 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 
 			if (type == "info") {
 				if (keys.has("size")) {
-					base_size = static_cast<int>(Math::abs(keys["size"].to_int()));
+					int64_t size_value = 0;
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["size"], -INT32_MAX, INT32_MAX, size_value), ERR_FILE_CORRUPT, "Invalid BMFont font size.");
+					base_size = static_cast<int>(Math::abs(size_value));
 					if (base_size == 0) {
 						base_size = 16;
 					}
 				}
 				if (keys.has("outline")) {
-					outline = static_cast<int>(keys["outline"].to_int());
+					int64_t outline_value = 0;
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["outline"], INT32_MIN, INT32_MAX, outline_value), ERR_FILE_CORRUPT, "Invalid BMFont outline size.");
+					outline = static_cast<int>(outline_value);
 				}
 				if (keys.has("bold")) {
 					if (keys["bold"].to_int()) {
@@ -1890,10 +1937,14 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				set_fixed_size(base_size);
 			} else if (type == "common") {
 				if (keys.has("lineHeight")) {
-					height = static_cast<int>(keys["lineHeight"].to_int());
+					int64_t height_value = 0;
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["lineHeight"], INT32_MIN, INT32_MAX, height_value), ERR_FILE_CORRUPT, "Invalid BMFont line height.");
+					height = static_cast<int>(height_value);
 				}
 				if (keys.has("base")) {
-					ascent = static_cast<int>(keys["base"].to_int());
+					int64_t ascent_value = 0;
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["base"], INT32_MIN, INT32_MAX, ascent_value), ERR_FILE_CORRUPT, "Invalid BMFont base.");
+					ascent = static_cast<int>(ascent_value);
 				}
 				if (keys.has("pages")) {
 					page_count = static_cast<int>(CLAMP(keys["pages"].to_int(), 0, 32768));
@@ -1901,17 +1952,13 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				if (keys.has("packed")) {
 					packed = (keys["packed"].to_int() == 1);
 				}
-				if (keys.has("alphaChnl")) {
-					ch[3] = static_cast<uint8_t>(keys["alphaChnl"].to_int());
-				}
-				if (keys.has("redChnl")) {
-					ch[0] = static_cast<uint8_t>(keys["redChnl"].to_int());
-				}
-				if (keys.has("greenChnl")) {
-					ch[1] = static_cast<uint8_t>(keys["greenChnl"].to_int());
-				}
-				if (keys.has("blueChnl")) {
-					ch[2] = static_cast<uint8_t>(keys["blueChnl"].to_int());
+				const char *channel_keys[4] = { "redChnl", "greenChnl", "blueChnl", "alphaChnl" };
+				for (int i = 0; i < 4; i++) {
+					if (keys.has(channel_keys[i])) {
+						int64_t channel_value = 0;
+						ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys[channel_keys[i]], 0, UINT8_MAX, channel_value), ERR_FILE_CORRUPT, vformat("Invalid BMFont %s value.", channel_keys[i]));
+						ch[i] = static_cast<uint8_t>(channel_value);
+					}
 				}
 				for (int i = 0; i < 4; i++) {
 					if (ch[i] == 0 && first_gl_ch == -1) {
@@ -1930,7 +1977,9 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 			} else if (type == "page") {
 				int page = 0;
 				if (keys.has("id")) {
-					page = static_cast<int>(keys["id"].to_int());
+					int64_t page_value = 0;
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["id"], INT32_MIN, INT32_MAX, page_value), ERR_FILE_CORRUPT, "Invalid BMFont page index.");
+					page = static_cast<int>(page_value);
 				}
 				ERR_FAIL_COND_V_MSG(page >= page_count, ERR_CANT_CREATE, "Invalid BMFont page index.");
 				if (keys.has("file")) {
@@ -1994,7 +2043,10 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				uint8_t channel = 15;
 
 				if (keys.has("id")) {
-					idx = static_cast<char32_t>(keys["id"].to_int());
+					int64_t id_value = 0;
+					// Any 32-bit value is accepted here (a negative id wraps as before and is rejected as an invalid character below).
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["id"], INT32_MIN, UINT32_MAX, id_value), ERR_FILE_CORRUPT, "Invalid BMFont character id.");
+					idx = static_cast<char32_t>(id_value);
 					if (!unicode && encoding < 9) {
 						if (idx >= 0x80 && idx <= 0xFF) {
 							idx = _oem_to_unicode[encoding][idx - 0x80];
@@ -2008,37 +2060,47 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 					WARN_PRINT(vformat("Invalid character code: \"%x\"", idx));
 					continue;
 				}
+				int64_t char_value = 0;
 				if (keys.has("x")) {
-					uv_rect.position.x = static_cast<real_t>(keys["x"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["x"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character x.");
+					uv_rect.position.x = static_cast<real_t>(char_value);
 				}
 				if (keys.has("y")) {
-					uv_rect.position.y = static_cast<real_t>(keys["y"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["y"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character y.");
+					uv_rect.position.y = static_cast<real_t>(char_value);
 				}
 				if (keys.has("width")) {
-					uv_rect.size.width = static_cast<real_t>(keys["width"].to_int());
-					size.width = static_cast<real_t>(keys["width"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["width"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character width.");
+					uv_rect.size.width = static_cast<real_t>(char_value);
+					size.width = static_cast<real_t>(char_value);
 				}
 				if (keys.has("height")) {
-					uv_rect.size.height = static_cast<real_t>(keys["height"].to_int());
-					size.height = static_cast<real_t>(keys["height"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["height"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character height.");
+					uv_rect.size.height = static_cast<real_t>(char_value);
+					size.height = static_cast<real_t>(char_value);
 				}
 				if (keys.has("xoffset")) {
-					offset.x = static_cast<real_t>(keys["xoffset"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["xoffset"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character xoffset.");
+					offset.x = static_cast<real_t>(char_value);
 				}
 				if (keys.has("yoffset")) {
-					offset.y = static_cast<real_t>(keys["yoffset"].to_int() - ascent);
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["yoffset"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character yoffset.");
+					offset.y = static_cast<real_t>(char_value - ascent);
 				}
 				if (keys.has("page")) {
-					texture_idx = static_cast<int>(keys["page"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["page"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character page.");
+					texture_idx = static_cast<int>(char_value);
 				}
 				if (keys.has("xadvance")) {
-					advance.x = static_cast<real_t>(keys["xadvance"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["xadvance"], INT32_MIN, INT32_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character xadvance.");
+					advance.x = static_cast<real_t>(char_value);
 				}
 				if (advance.x < 0) {
 					advance.x = size.width + 1;
 				}
 				if (keys.has("chnl")) {
-					channel = static_cast<uint8_t>(keys["chnl"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["chnl"], 0, UINT8_MAX, char_value), ERR_FILE_CORRUPT, "Invalid BMFont character channel.");
+					channel = static_cast<uint8_t>(char_value);
 				}
 
 				int ch_off = 0;
@@ -2074,11 +2136,14 @@ Error FontFile::_load_bitmap_font(const String &p_path, List<String> *r_image_fi
 				}
 			} else if (type == "kerning") {
 				Vector2i kpk;
+				int64_t kerning_value = 0;
 				if (keys.has("first")) {
-					kpk.x = static_cast<int32_t>(keys["first"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["first"], INT32_MIN, INT32_MAX, kerning_value), ERR_FILE_CORRUPT, "Invalid BMFont kerning first character.");
+					kpk.x = static_cast<int32_t>(kerning_value);
 				}
 				if (keys.has("second")) {
-					kpk.y = static_cast<int32_t>(keys["second"].to_int());
+					ERR_FAIL_COND_V_MSG(!parse_int_in_range(keys["second"], INT32_MIN, INT32_MAX, kerning_value), ERR_FILE_CORRUPT, "Invalid BMFont kerning second character.");
+					kpk.y = static_cast<int32_t>(kerning_value);
 				}
 				if (!unicode && encoding < 9) {
 					if (kpk.x >= 0x80 && kpk.x <= 0xFF) {

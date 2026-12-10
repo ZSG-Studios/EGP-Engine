@@ -81,7 +81,9 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 
 		return true;
 	} else if (prop_name.begins_with("tracks/")) {
-		int track = static_cast<int>(prop_name.get_slicec('/', 1).to_int());
+		const int64_t track_index = prop_name.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(track_index < INT32_MIN || track_index > INT32_MAX, false);
+		int track = static_cast<int>(track_index);
 		String what = prop_name.get_slicec('/', 2);
 
 		if (tracks.size() == (uint32_t)track && what == "type") {
@@ -508,7 +510,9 @@ bool Animation::_get(const StringName &p_name, Variant &r_ret) const {
 	} else if (prop_name == "step") {
 		r_ret = step;
 	} else if (prop_name.begins_with("tracks/")) {
-		int track = static_cast<int>(prop_name.get_slicec('/', 1).to_int());
+		const int64_t track_index = prop_name.get_slicec('/', 1).to_int();
+		ERR_FAIL_COND_V(track_index < INT32_MIN || track_index > INT32_MAX, false);
+		int track = static_cast<int>(track_index);
 		String what = prop_name.get_slicec('/', 2);
 		ERR_FAIL_UNSIGNED_INDEX_V((uint32_t)track, tracks.size(), false);
 		if (what == "type") {
@@ -6380,7 +6384,7 @@ Variant Animation::interpolate_variant(const Variant &a, const Variant &b, float
 		case Variant::PLANE: {
 			const Plane pa = a.operator Plane();
 			const Plane pb = b.operator Plane();
-			return Plane(pa.normal.lerp(pb.normal, c), static_cast<real_t>(Math::lerp((double)pa.d, (double)pb.d, (double)c)));
+			return Plane(pa.normal.lerp(pb.normal, c), static_cast<real_t>(Math::lerp(static_cast<double>(pa.d), static_cast<double>(pb.d), static_cast<double>(c))));
 		} break;
 		case Variant::COLOR: {
 			return (a.operator Color()).lerp(b.operator Color(), c);
@@ -6531,7 +6535,7 @@ Variant Animation::cubic_interpolate_in_time_variant(const Variant &pre_a, const
 			const Plane ppb = post_b.operator Plane();
 			return Plane(
 					pa.normal.cubic_interpolate_in_time(pb.normal, ppa.normal, ppb.normal, c, p_b_t, p_pre_a_t, p_post_b_t),
-					static_cast<real_t>(Math::cubic_interpolate_in_time((double)pa.d, (double)pb.d, (double)ppa.d, (double)ppb.d, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t)));
+					static_cast<real_t>(Math::cubic_interpolate_in_time(static_cast<double>(pa.d), static_cast<double>(pb.d), static_cast<double>(ppa.d), static_cast<double>(ppb.d), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t))));
 		} break;
 		case Variant::COLOR: {
 			const Color cpa = pre_a.operator Color();
@@ -6539,10 +6543,10 @@ Variant Animation::cubic_interpolate_in_time_variant(const Variant &pre_a, const
 			const Color cb = b.operator Color();
 			const Color cpb = post_b.operator Color();
 			return Color(
-					static_cast<float>(Math::cubic_interpolate_in_time((double)ca.r, (double)cb.r, (double)cpa.r, (double)cpb.r, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t)),
-					static_cast<float>(Math::cubic_interpolate_in_time((double)ca.g, (double)cb.g, (double)cpa.g, (double)cpb.g, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t)),
-					static_cast<float>(Math::cubic_interpolate_in_time((double)ca.b, (double)cb.b, (double)cpa.b, (double)cpb.b, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t)),
-					static_cast<float>(Math::cubic_interpolate_in_time((double)ca.a, (double)cb.a, (double)cpa.a, (double)cpb.a, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t)));
+					static_cast<float>(Math::cubic_interpolate_in_time(static_cast<double>(ca.r), static_cast<double>(cb.r), static_cast<double>(cpa.r), static_cast<double>(cpb.r), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t))),
+					static_cast<float>(Math::cubic_interpolate_in_time(static_cast<double>(ca.g), static_cast<double>(cb.g), static_cast<double>(cpa.g), static_cast<double>(cpb.g), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t))),
+					static_cast<float>(Math::cubic_interpolate_in_time(static_cast<double>(ca.b), static_cast<double>(cb.b), static_cast<double>(cpa.b), static_cast<double>(cpb.b), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t))),
+					static_cast<float>(Math::cubic_interpolate_in_time(static_cast<double>(ca.a), static_cast<double>(cb.a), static_cast<double>(cpa.a), static_cast<double>(cpb.a), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t))));
 		} break;
 		case Variant::AABB: {
 			const ::AABB apa = pre_a.operator ::AABB();
@@ -6723,7 +6727,7 @@ Variant Animation::makima_interpolate_in_time_variant(const Variant &pre_pre_a, 
 			const Plane pppb = post_post_b.operator Plane();
 			return Plane(
 					makima_interpolate_in_time(pa.normal, pb.normal, ppa.normal, ppb.normal, pppa.normal, pppb.normal, c, p_b_t, p_pre_a_t, p_post_b_t, p_pre_pre_a_t, p_post_post_b_t),
-					static_cast<real_t>(makima_interpolate_in_time((double)pa.d, (double)pb.d, (double)ppa.d, (double)ppb.d, (double)pppa.d, (double)pppb.d, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t, (double)p_pre_pre_a_t, (double)p_post_post_b_t)));
+					static_cast<real_t>(makima_interpolate_in_time(static_cast<double>(pa.d), static_cast<double>(pb.d), static_cast<double>(ppa.d), static_cast<double>(ppb.d), static_cast<double>(pppa.d), static_cast<double>(pppb.d), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t), static_cast<double>(p_pre_pre_a_t), static_cast<double>(p_post_post_b_t))));
 		} break;
 		case Variant::COLOR: {
 			const Color cppa = pre_pre_a.operator Color();
@@ -6733,10 +6737,10 @@ Variant Animation::makima_interpolate_in_time_variant(const Variant &pre_pre_a, 
 			const Color cpb = post_b.operator Color();
 			const Color cppb = post_post_b.operator Color();
 			return Color(
-					static_cast<float>(makima_interpolate_in_time((double)ca.r, (double)cb.r, (double)cpa.r, (double)cpb.r, (double)cppa.r, (double)cppb.r, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t, (double)p_pre_pre_a_t, (double)p_post_post_b_t)),
-					static_cast<float>(makima_interpolate_in_time((double)ca.g, (double)cb.g, (double)cpa.g, (double)cpb.g, (double)cppa.g, (double)cppb.g, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t, (double)p_pre_pre_a_t, (double)p_post_post_b_t)),
-					static_cast<float>(makima_interpolate_in_time((double)ca.b, (double)cb.b, (double)cpa.b, (double)cpb.b, (double)cppa.b, (double)cppb.b, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t, (double)p_pre_pre_a_t, (double)p_post_post_b_t)),
-					static_cast<float>(makima_interpolate_in_time((double)ca.a, (double)cb.a, (double)cpa.a, (double)cpb.a, (double)cppa.a, (double)cppb.a, (double)c, (double)p_b_t, (double)p_pre_a_t, (double)p_post_b_t, (double)p_pre_pre_a_t, (double)p_post_post_b_t)));
+					static_cast<float>(makima_interpolate_in_time(static_cast<double>(ca.r), static_cast<double>(cb.r), static_cast<double>(cpa.r), static_cast<double>(cpb.r), static_cast<double>(cppa.r), static_cast<double>(cppb.r), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t), static_cast<double>(p_pre_pre_a_t), static_cast<double>(p_post_post_b_t))),
+					static_cast<float>(makima_interpolate_in_time(static_cast<double>(ca.g), static_cast<double>(cb.g), static_cast<double>(cpa.g), static_cast<double>(cpb.g), static_cast<double>(cppa.g), static_cast<double>(cppb.g), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t), static_cast<double>(p_pre_pre_a_t), static_cast<double>(p_post_post_b_t))),
+					static_cast<float>(makima_interpolate_in_time(static_cast<double>(ca.b), static_cast<double>(cb.b), static_cast<double>(cpa.b), static_cast<double>(cpb.b), static_cast<double>(cppa.b), static_cast<double>(cppb.b), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t), static_cast<double>(p_pre_pre_a_t), static_cast<double>(p_post_post_b_t))),
+					static_cast<float>(makima_interpolate_in_time(static_cast<double>(ca.a), static_cast<double>(cb.a), static_cast<double>(cpa.a), static_cast<double>(cpb.a), static_cast<double>(cppa.a), static_cast<double>(cppb.a), static_cast<double>(c), static_cast<double>(p_b_t), static_cast<double>(p_pre_a_t), static_cast<double>(p_post_b_t), static_cast<double>(p_pre_pre_a_t), static_cast<double>(p_post_post_b_t))));
 		} break;
 		case Variant::AABB: {
 			const ::AABB appa = pre_pre_a.operator ::AABB();

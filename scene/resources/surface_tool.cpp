@@ -50,7 +50,7 @@ void SurfaceTool::strip_mesh_arrays(PackedVector3Array &r_vertices, PackedInt32A
 
 	Vector<uint32_t> remap;
 	remap.resize(r_vertices.size());
-	const size_t new_vertex_count = generate_remap_func(remap.ptrw(), (unsigned int *)r_indices.ptr(), r_indices.size(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3));
+	const size_t new_vertex_count = generate_remap_func(remap.ptrw(), reinterpret_cast<const unsigned int *>(r_indices.ptr()), r_indices.size(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3));
 	remap_vertex_func(r_vertices.ptrw(), r_vertices.ptr(), r_vertices.size(), sizeof(Vector3), remap.ptr());
 	r_vertices.resize(new_vertex_count);
 	remap_index_func((unsigned int *)r_indices.ptrw(), (unsigned int *)r_indices.ptr(), r_indices.size(), remap.ptr());
@@ -135,8 +135,8 @@ bool SurfaceTool::Vertex::operator==(const Vertex &p_vertex) const {
 }
 
 uint32_t SurfaceTool::VertexHasher::hash(const Vertex &p_vtx) {
-	uint32_t h = hash_djb2_buffer((const uint8_t *)p_vtx.bones.ptr(), static_cast<int>(p_vtx.bones.size() * sizeof(int)));
-	h = hash_djb2_buffer((const uint8_t *)p_vtx.weights.ptr(), static_cast<int>(p_vtx.weights.size() * sizeof(float)), h);
+	uint32_t h = hash_djb2_buffer(reinterpret_cast<const uint8_t *>(p_vtx.bones.ptr()), static_cast<int>(p_vtx.bones.size() * sizeof(int)));
+	h = hash_djb2_buffer(reinterpret_cast<const uint8_t *>(p_vtx.weights.ptr()), static_cast<int>(p_vtx.weights.size() * sizeof(float)), h);
 
 	const int64_t length = (int64_t)&p_vtx.vertex - (int64_t)&p_vtx.smooth_group + sizeof(p_vtx.vertex);
 	const void *key = &p_vtx.smooth_group;
@@ -1062,8 +1062,9 @@ struct TangentVertex {
 static void _propagate_tangents_or_split(LocalVector<SurfaceTool::Vertex> &r_vertex_array, LocalVector<int> &r_index_array, const float *p_tangents, bool p_split) {
 	// Seed each vertex with one of its corner tangents; the loop below fixes any mismatches.
 	for (uint32_t i = 0; i < r_index_array.size(); i++) {
-		Vector4 tangent(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
-		r_vertex_array[r_index_array[i]].tangent = Vector4(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
+		const float *corner_tangent = p_tangents + static_cast<size_t>(i) * 4;
+		Vector4 tangent(corner_tangent[0], corner_tangent[1], corner_tangent[2], corner_tangent[3]);
+		r_vertex_array[r_index_array[i]].tangent = Vector4(corner_tangent[0], corner_tangent[1], corner_tangent[2], corner_tangent[3]);
 	}
 
 	if (!p_split) {
@@ -1076,7 +1077,8 @@ static void _propagate_tangents_or_split(LocalVector<SurfaceTool::Vertex> &r_ver
 
 	for (uint32_t i = 0; i < r_index_array.size(); i++) {
 		// Walk the chain of split copies looking for a vertex whose tangent matches.
-		Vector4 tangent(p_tangents[i * 4 + 0], p_tangents[i * 4 + 1], p_tangents[i * 4 + 2], p_tangents[i * 4 + 3]);
+		const float *corner_tangent = p_tangents + static_cast<size_t>(i) * 4;
+		Vector4 tangent(corner_tangent[0], corner_tangent[1], corner_tangent[2], corner_tangent[3]);
 		uint32_t v = r_index_array[i];
 		while (v != ~0u && r_vertex_array[v].tangent != tangent) {
 			v = splits[v];
@@ -1147,7 +1149,8 @@ void SurfaceTool::generate_tangents(bool p_split) {
 		_propagate_tangents_or_split(vertex_array, index_array, tangents.ptr(), p_split);
 	} else {
 		for (uint32_t i = 0; i < corner_count; i++) {
-			Vector4 tangent(tangents[i * 4 + 0], tangents[i * 4 + 1], tangents[i * 4 + 2], tangents[i * 4 + 3]);
+			const float *corner_tangent = tangents.ptr() + static_cast<size_t>(i) * 4;
+			Vector4 tangent(corner_tangent[0], corner_tangent[1], corner_tangent[2], corner_tangent[3]);
 			vertex_array[i].tangent = tangent;
 		}
 	}
@@ -1303,7 +1306,7 @@ Vector<int> SurfaceTool::generate_lod(float p_threshold, int p_target_index_coun
 
 	float error;
 	const int simplify_options = SIMPLIFY_LOCK_BORDER;
-	const size_t index_count = simplify_func((unsigned int *)lod.ptrw(), (unsigned int *)index_array.ptr(), index_array.size(), vertices.ptr(), vertex_array.size(), sizeof(float) * 3, p_target_index_count, p_threshold, simplify_options, &error);
+	const size_t index_count = simplify_func(reinterpret_cast<unsigned int *>(lod.ptrw()), reinterpret_cast<const unsigned int *>(index_array.ptr()), index_array.size(), vertices.ptr(), vertex_array.size(), sizeof(float) * 3, p_target_index_count, p_threshold, simplify_options, &error);
 	ERR_FAIL_COND_V(index_count == 0, lod);
 	lod.resize(index_count);
 
