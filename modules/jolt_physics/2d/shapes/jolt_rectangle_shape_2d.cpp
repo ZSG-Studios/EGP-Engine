@@ -39,9 +39,9 @@ JPH::ShapeRefC JoltRectangleShape2D::_build() const {
 	ERR_FAIL_COND_V_MSG(half_extents.x <= real_t(0.0) || half_extents.y <= real_t(0.0), nullptr, vformat("Failed to build Jolt Physics 2D rectangle shape with half extents %v. Both must be greater than 0. This shape belongs to %s.", half_extents, _owners_to_string()));
 
 	const JPH::Vec3 jolt_half_extents(JoltUnits2D::length_to_jolt(half_extents.x), JoltUnits2D::length_to_jolt(half_extents.y), _get_half_depth());
-	const float convex_radius = _get_convex_radius(jolt_half_extents.ReduceMin());
-
-	const JPH::BoxShapeSettings shape_settings(jolt_half_extents, convex_radius);
+	// Sharp corners, as GodotRectangleShape2D: a convex radius would round them, leaving a notch at the seam between two
+	// boxes side by side that a sliding body catches on.
+	const JPH::BoxShapeSettings shape_settings(jolt_half_extents, 0.0f);
 	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D rectangle shape with half extents %v. It returned the following error: '%s'. This shape belongs to %s.", half_extents, to_godot(shape_result.GetError()), _owners_to_string()));
 

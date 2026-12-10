@@ -52,7 +52,6 @@ public:
 	inline static int motion_query_recovery_iterations = 4;
 	inline static float motion_query_recovery_amount = 0.4f;
 
-	inline static float collision_margin_fraction = 0.08f;
 	inline static float active_edge_threshold_cos = 0.64278760968653932632264340990726f;
 
 	enum MixingRule : int {

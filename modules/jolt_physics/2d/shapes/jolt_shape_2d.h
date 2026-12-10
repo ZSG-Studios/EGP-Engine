@@ -67,7 +67,7 @@ protected:
 	// True when `p_linear`, as _build_linear gets it, is a scale without a skew.
 	static bool _is_scale(const Transform2D &p_linear);
 
-	// A convex prism over 2D points in pixels mapped by `p_linear`, with corners rounded as _get_convex_radius says;
+	// A convex prism over 2D points in pixels mapped by `p_linear`, with sharp corners;
 	// nullptr when the points do not span an area. `p_kind` names the shape in errors.
 	JPH::ShapeRefC _build_prism_hull(const Vector<Vector2> &p_points, const Transform2D &p_linear, const char *p_kind) const;
 
@@ -79,10 +79,6 @@ protected:
 
 	// Half depth of every prism in metres (PLAN-B D6).
 	static float _get_half_depth();
-
-	// Convex radius of a box or hull whose smallest half extent is `p_min_half_extent` metres: a fraction of it, as in 3D,
-	// and never more than 1 px, so corners are rounded by less than half a pixel (PLAN-B 5.1, R2).
-	static float _get_convex_radius(float p_min_half_extent);
 
 public:
 	JoltShape2D() = default;

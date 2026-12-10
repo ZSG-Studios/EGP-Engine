@@ -64,10 +64,6 @@ float JoltShape2D::_get_half_depth() {
 	return JoltProjectSettings2D::shape_half_depth;
 }
 
-float JoltShape2D::_get_convex_radius(float p_min_half_extent) {
-	return MIN(p_min_half_extent * JoltProjectSettings2D::collision_margin_fraction, JoltUnits2D::length_to_jolt(real_t(1.0)));
-}
-
 void JoltShape2D::add_owner(JoltShapedObject2D *p_owner) {
 	ref_counts_by_owner[p_owner]++;
 }
@@ -134,19 +130,15 @@ JPH::ShapeRefC JoltShape2D::_build_prism_hull(const Vector<Vector2> &p_points, c
 	JPH::Array<JPH::Vec3> jolt_points;
 	jolt_points.reserve(static_cast<size_t>(p_points.size()) * 2);
 
-	Rect2 bounds(p_linear.basis_xform(p_points[0]), Size2());
 	for (const Vector2 &point : p_points) {
 		const Vector2 mapped = p_linear.basis_xform(point);
-		bounds.expand_to(mapped);
-
 		const JPH::Vec3 jolt_point = JoltConv2D::vec_to_jolt(mapped);
 		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), -half_depth);
 		jolt_points.emplace_back(jolt_point.GetX(), jolt_point.GetY(), half_depth);
 	}
 
-	// Jolt makes the radius smaller where the hull is thinner than these bounds suggest.
-	const float min_half_extent = MIN(JoltUnits2D::length_to_jolt(MIN(bounds.size.x, bounds.size.y) * real_t(0.5)), half_depth);
-	const JPH::ConvexHullShapeSettings shape_settings(jolt_points, _get_convex_radius(min_half_extent));
+	// Sharp corners, as Godot's convex shapes (see JoltRectangleShape2D::_build).
+	const JPH::ConvexHullShapeSettings shape_settings(jolt_points, 0.0f);
 	const JPH::ShapeSettings::ShapeResult shape_result = shape_settings.Create();
 	// Collinear points give a flat hull, which Jolt rejects: the shape stays empty, as in Godot.
 	ERR_FAIL_COND_V_MSG(shape_result.HasError(), nullptr, vformat("Failed to build Jolt Physics 2D %s shape with %d points. It returned the following error: '%s'. This shape belongs to %s.", p_kind, p_points.size(), to_godot(shape_result.GetError()), _owners_to_string()));

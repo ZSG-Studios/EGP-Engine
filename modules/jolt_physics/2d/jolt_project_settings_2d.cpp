@@ -169,7 +169,6 @@ void JoltProjectSettings2D::register_settings() {
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/motion_queries/recovery_iterations", PROPERTY_HINT_RANGE, U"1,8,or_greater"), 4);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/motion_queries/recovery_amount", PROPERTY_HINT_RANGE, U"0,1,0.01"), 0.4f);
 
-	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/collisions/collision_margin_fraction", PROPERTY_HINT_RANGE, U"0,1,0.00001"), 0.08f);
 	GLOBAL_DEF(PropertyInfo(Variant::FLOAT, "physics/jolt_physics_2d/collisions/active_edge_threshold", PROPERTY_HINT_RANGE, U"0,90,0.01,radians_as_degrees"), Math::deg_to_rad(50.0f));
 
 	GLOBAL_DEF(PropertyInfo(Variant::INT, "physics/jolt_physics_2d/joints/world_node", PROPERTY_HINT_ENUM, U"Node A,Node B"), 0);
@@ -208,7 +207,6 @@ void JoltProjectSettings2D::read_settings() {
 	motion_query_recovery_iterations = read_int_setting("physics/jolt_physics_2d/motion_queries/recovery_iterations", 1, INT32_MAX, motion_query_recovery_iterations);
 	motion_query_recovery_amount = GLOBAL_GET("physics/jolt_physics_2d/motion_queries/recovery_amount");
 
-	collision_margin_fraction = GLOBAL_GET("physics/jolt_physics_2d/collisions/collision_margin_fraction");
 	const float active_edge_threshold = GLOBAL_GET("physics/jolt_physics_2d/collisions/active_edge_threshold");
 	active_edge_threshold_cos = JPH::Cos(active_edge_threshold);
 
