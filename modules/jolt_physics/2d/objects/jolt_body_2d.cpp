@@ -372,6 +372,11 @@ JoltBody2D::~JoltBody2D() {
 }
 
 void JoltBody2D::set_transform(const Transform2D &p_transform) {
+	// GodotBody2D::set_state wakes a rigid body it moves; setting the transform it already reports changes nothing. Compared
+	// as Godot transforms, the one body_get_state returns: Jolt's position goes through the centre of mass and is not
+	// exact in float, so comparing in Jolt would wake a body set to the transform it reports.
+	const bool rigid_moved = is_rigid() && in_space() && p_transform != get_transform_scaled();
+
 	// GodotBody2D::set_state orthonormalizes a rigid body's transform: the scale goes, and a negative scale stays only as
 	// a reflection until the body is next integrated (integrate_transform).
 	Transform2D godot_transform = p_transform;
@@ -408,8 +413,6 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 		}
 
 		const JPH::AABox old_bounds = jolt_body->GetWorldSpaceBounds();
-		// GodotBody2D::set_state wakes a rigid body it moves; setting the transform it already has changes nothing.
-		const bool rigid_moved = is_rigid() && (position != jolt_body->GetPosition() || rotation != jolt_body->GetRotation());
 
 		space->get_body_iface().SetPositionAndRotation(jolt_body->GetID(), position, rotation, JPH::EActivation::DontActivate);
 
