@@ -910,6 +910,13 @@ int Main::test_entrypoint(int argc, char *argv[], bool &tests_need_run) {
 			if (test_setup() != OK) {
 				return EXIT_FAILURE;
 			}
+			// Same switch as the editor's: tests that create a RenderingDevice get the
+			// validation layers from the engine, not from VK_INSTANCE_LAYERS.
+			for (int i = 0; i < argc; i++) {
+				if (strcmp(argv[i], "--gpu-validation") == 0) {
+					Engine::get_singleton()->use_validation_layers = true;
+				}
+			}
 			int status = test_main(argc, argv);
 			test_cleanup();
 			return status;
