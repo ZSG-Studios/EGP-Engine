@@ -49,13 +49,14 @@ struct RayParameters {
 	bool hit_from_inside = false;
 };
 
-GODOT_PUSH_IGNORE_DEPRECATION() // For implicit constructors etc.
 struct RayResult {
 	Vector2 position;
 	Vector2 normal;
 	RID rid;
 	ObjectID collider_id;
-	[[deprecated("Use `collider_id` instead.")]] Object *collider = nullptr;
+	// Deprecated: use `collider_id` instead. EGP: no C++ [[deprecated]] attribute, as this struct's own
+	// get_collider() and implicit constructors must use it (see COMPAT_OVERLOADS.md).
+	Object *collider = nullptr;
 	int shape = 0;
 
 	_FORCE_INLINE_ Object *get_collider() const {
@@ -72,13 +73,13 @@ struct RayResult {
 		}
 	}
 };
-GODOT_POP_IGNORE_DEPRECATION()
 
-GODOT_PUSH_IGNORE_DEPRECATION() // For implicit constructors etc.
 struct ShapeResult {
 	RID rid;
 	ObjectID collider_id;
-	[[deprecated("Use `collider_id` instead.")]] Object *collider = nullptr;
+	// Deprecated: use `collider_id` instead. EGP: no C++ [[deprecated]] attribute, as this struct's own
+	// get_collider() and implicit constructors must use it (see COMPAT_OVERLOADS.md).
+	Object *collider = nullptr;
 	int shape = 0;
 
 	_FORCE_INLINE_ Object *get_collider() const {
@@ -95,7 +96,6 @@ struct ShapeResult {
 		}
 	}
 };
-GODOT_POP_IGNORE_DEPRECATION()
 
 struct PointParameters {
 	Vector2 position;

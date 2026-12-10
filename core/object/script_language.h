@@ -199,7 +199,12 @@ public:
 	}
 
 #ifndef DISABLE_DEPRECATED
-	[[deprecated("Use Object::get_script instead.")]] bool instance_has(const Object *p_this) const { return p_this != nullptr && Object::cast_to<Script>(p_this->get_script()) == this; }
+private:
+	// EGP: the script API's deprecated instance_has is bound to this, so the binding names no deprecated symbol.
+	bool _instance_has_bind(const Object *p_this) const { return p_this != nullptr && Object::cast_to<Script>(p_this->get_script()) == this; }
+
+public:
+	[[deprecated("Use Object::get_script instead.")]] bool instance_has(const Object *p_this) const { return _instance_has_bind(p_this); }
 #endif // !DISABLE_DEPRECATED
 };
 

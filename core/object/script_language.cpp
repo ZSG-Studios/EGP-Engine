@@ -186,11 +186,7 @@ void Script::_bind_methods() {
 
 
 #ifndef DISABLE_DEPRECATED
-	GODOT_PUSH_IGNORE_DEPRECATION();
-
-	ClassDB::bind_method(D_METHOD("instance_has", "base_object"), &Script::instance_has);
-
-	GODOT_POP_IGNORE_DEPRECATION();
+	ClassDB::bind_method(D_METHOD("instance_has", "base_object"), &Script::_instance_has_bind);
 #endif // !DISABLE_DEPRECATED
 
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "source_code", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "set_source_code", "get_source_code");

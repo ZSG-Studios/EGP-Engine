@@ -132,7 +132,10 @@ public:
 			CLASS_METHOD,
 			CLASS_SIGNAL,
 			CLASS_ENUM,
-			CLASS_TBD_GLOBALSCOPE [[deprecated]], // Don't bind to ClassDB.
+			// EGP: the value of the deprecated CLASS_TBD_GLOBALSCOPE, for engine code that must still handle a language
+			// returning it. Both names have the same value, so the values after them are unchanged.
+			CLASS_GLOBAL_SCOPE_MEMBER,
+			CLASS_TBD_GLOBALSCOPE [[deprecated]] = CLASS_GLOBAL_SCOPE_MEMBER, // Don't bind to ClassDB.
 			CLASS_ANNOTATION,
 			LOCAL_CONSTANT,
 			LOCAL_VARIABLE,
