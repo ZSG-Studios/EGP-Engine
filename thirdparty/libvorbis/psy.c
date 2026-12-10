@@ -235,14 +235,14 @@ static float ***setup_tone_curves(float curveatt_dB[P_BANDS],float binHz,int n,
 
 
       for(j=0;j<EHMER_MAX;j++){
-        int bin=fromOC(j*.125+i*.5-2.)/binHz;
-        if(bin<0){
+        int obin=fromOC(j*.125+i*.5-2.)/binHz;
+        if(obin<0){
           ret[i][m][j+2]=-999.;
         }else{
-          if(bin>=n){
+          if(obin>=n){
             ret[i][m][j+2]=-999.;
           }else{
-            ret[i][m][j+2]=brute_buffer[bin];
+            ret[i][m][j+2]=brute_buffer[obin];
           }
         }
       }
@@ -704,12 +704,17 @@ void _vp_noisemask(vorbis_look_psy *p,
                    float *logmask){
 
   int i,n=p->n;
+  /* bark_noise_hybridmp reads element 0; an empty block has none */
+  if(n<=0)return;
   float *work=alloca(n*sizeof(*work));
 
   bark_noise_hybridmp(n,p->bark,logmdct,logmask,
                       140.,-1);
 
-  for(i=0;i<n;i++)work[i]=logmdct[i]-logmask[i];
+  i=0;
+  do{
+    work[i]=logmdct[i]-logmask[i];
+  }while(++i<n);
 
   bark_noise_hybridmp(n,p->bark,work,logmask,0.,
                       p->vi->noisewindowfixed);

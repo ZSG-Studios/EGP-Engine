@@ -455,7 +455,7 @@ static int accumulate_fit(const float *flr,const float *mdct,
 
 static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
                     vorbis_info_floor1 *info){
-  double xb=0,yb=0,x2b=0,y2b=0,xyb=0,bn=0;
+  double xb=0,yb=0,x2b=0,xyb=0,bn=0;
   int i;
   int x0=a[0].x0;
   int x1=a[fits-1].x1;
@@ -466,7 +466,6 @@ static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
     xb+=a[i].xb + a[i].xa * weight;
     yb+=a[i].yb + a[i].ya * weight;
     x2b+=a[i].x2b + a[i].x2a * weight;
-    y2b+=a[i].y2b + a[i].y2a * weight;
     xyb+=a[i].xyb + a[i].xya * weight;
     bn+=a[i].bn + a[i].an * weight;
   }
@@ -475,7 +474,6 @@ static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
     xb+=   x0;
     yb+=  *y0;
     x2b+=  x0 *  x0;
-    y2b+= *y0 * *y0;
     xyb+= *y0 *  x0;
     bn++;
   }
@@ -484,7 +482,6 @@ static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
     xb+=   x1;
     yb+=  *y1;
     x2b+=  x1 *  x1;
-    y2b+= *y1 * *y1;
     xyb+= *y1 *  x1;
     bn++;
   }
@@ -493,10 +490,10 @@ static int fit_line(lsfit_acc *a,int fits,int *y0,int *y1,
     double denom=(bn*x2b-xb*xb);
 
     if(denom>0.){
-      double a=(yb*x2b-xyb*xb)/denom;
+      double intercept=(yb*x2b-xyb*xb)/denom;
       double b=(bn*xyb-xb*yb)/denom;
-      *y0=rint(a+b*x0);
-      *y1=rint(a+b*x1);
+      *y0=rint(intercept+b*x0);
+      *y1=rint(intercept+b*x1);
 
       /* limit to our range! */
       if(*y0>1023)*y0=1023;
@@ -710,10 +707,10 @@ int *floor1_fit(vorbis_block *vb,vorbis_look_floor1 *look,
       int hn=look->hineighbor[i-2];
       int x0=info->postlist[ln];
       int x1=info->postlist[hn];
-      int y0=output[ln];
-      int y1=output[hn];
+      int yln=output[ln];
+      int yhn=output[hn];
 
-      int predicted=render_point(x0,x1,y0,y1,info->postlist[i]);
+      int predicted=render_point(x0,x1,yln,yhn,info->postlist[i]);
       int vx=post_Y(fit_valueA,fit_valueB,i);
 
       if(vx>=0 && predicted!=vx){

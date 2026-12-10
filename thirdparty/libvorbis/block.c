@@ -252,9 +252,9 @@ static int _vds_shared_init(vorbis_dsp_state *v,vorbis_info *vi,int encp){
   v->pcm=_ogg_malloc(vi->channels*sizeof(*v->pcm));
   v->pcmret=_ogg_malloc(vi->channels*sizeof(*v->pcmret));
   {
-    int i;
-    for(i=0;i<vi->channels;i++)
-      v->pcm[i]=_ogg_calloc(v->pcm_storage,sizeof(*v->pcm[i]));
+    int ch;
+    for(ch=0;ch<vi->channels;ch++)
+      v->pcm[ch]=_ogg_calloc(v->pcm_storage,sizeof(*v->pcm[ch]));
   }
 
   /* all 1 (large block) or 0 (small block) */
@@ -392,9 +392,12 @@ float **vorbis_analysis_buffer(vorbis_dsp_state *v, int vals){
   private_state *b=v->backend_state;
 
   /* free header, header1, header2 */
-  if(b->header)_ogg_free(b->header);b->header=NULL;
-  if(b->header1)_ogg_free(b->header1);b->header1=NULL;
-  if(b->header2)_ogg_free(b->header2);b->header2=NULL;
+  if(b->header)_ogg_free(b->header);
+  b->header=NULL;
+  if(b->header1)_ogg_free(b->header1);
+  b->header1=NULL;
+  if(b->header2)_ogg_free(b->header2);
+  b->header2=NULL;
 
   /* Do we have enough storage space for the requested buffer? If not,
      expand the PCM (and envelope) storage */
@@ -1025,9 +1028,9 @@ int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm){
   }
 
   if(pcm){
-    int i;
-    for(i=0;i<vi->channels;i++)
-      v->pcmret[i]=v->pcm[i]+v->pcm_returned;
+    int ch;
+    for(ch=0;ch<vi->channels;ch++)
+      v->pcmret[ch]=v->pcm[ch]+v->pcm_returned;
     *pcm=v->pcmret;
   }
 

@@ -58,6 +58,8 @@ Carsten Bormann
    Output: m lpc coefficients, excitation energy */
 
 float vorbis_lpc_from_data(float *data,float *lpci,int n,int m){
+  /* a negative order has no aut[0] to compute; it was undefined before */
+  if(m<0)return 0.f;
   double *aut=alloca(sizeof(*aut)*(m+1));
   double *lpc=alloca(sizeof(*lpc)*(m));
   double error;
@@ -65,12 +67,12 @@ float vorbis_lpc_from_data(float *data,float *lpci,int n,int m){
   int i,j;
 
   /* autocorrelation, p+1 lag coefficients */
-  j=m+1;
-  while(j--){
+  j=m;
+  do{
     double d=0; /* double needed for accumulator depth */
     for(i=j;i<n;i++)d+=(double)data[i]*data[i-j];
     aut[j]=d;
-  }
+  }while(j--);
 
   /* Generate lpc coefficients from autocorr values */
 
