@@ -104,6 +104,11 @@ public:
 	virtual bool has_custom_center_of_mass() const = 0;
 	virtual Vector2 get_center_of_mass_custom() const = 0;
 
+	// Godot 2D's centre of mass in the local frame (PLAN-B D7): the custom one if set, otherwise the shape origins weighted
+	// by shape area. The built Jolt shape is offset so that Jolt's centre of mass is exactly this point, and the body's
+	// inertia is taken about it.
+	Vector2 calculate_center_of_mass_local() const;
+
 	JPH::ShapeRefC build_shapes(bool p_optimize_compound);
 
 	void commit_shapes(bool p_optimize_compound);

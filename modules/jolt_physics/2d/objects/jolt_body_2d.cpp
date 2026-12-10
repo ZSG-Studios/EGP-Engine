@@ -155,25 +155,21 @@ JPH::EAllowedDOFs JoltBody2D::_calculate_allowed_dofs() const {
 JPH::MassProperties JoltBody2D::_calculate_mass_properties() const {
 	// Godot 2D mass model (PLAN-B D7): the mass is split between the enabled shapes by area, each shape adds its own
 	// moment of inertia plus the parallel-axis term about the centre of mass. A set inertia replaces the computed one.
+	// Jolt takes the inertia about the shape's centre of mass, which JoltShapedObject2D::_try_build_shape places at
+	// calculate_center_of_mass_local(), so the parallel-axis term uses that same point.
 	real_t inertia_px = inertia;
 
 	if (inertia_px <= 0.0) {
 		real_t total_area = real_t(0.0);
 		uint32_t enabled_count = 0;
-		Vector2 weighted_center;
 		for (const JoltShapeInstance2D &instance : shapes) {
 			if (instance.is_enabled()) {
-				const real_t shape_area = instance.get_shape()->get_area() * Math::abs(instance.get_scale().x * instance.get_scale().y);
-				total_area += shape_area;
-				weighted_center += instance.get_transform_unscaled().get_origin() * shape_area;
+				total_area += instance.get_shape()->get_area() * Math::abs(instance.get_scale().x * instance.get_scale().y);
 				enabled_count++;
 			}
 		}
 
-		Vector2 center_of_mass = total_area > 0.0 ? weighted_center / total_area : Vector2();
-		if (custom_center_of_mass) {
-			center_of_mass = center_of_mass_custom;
-		}
+		const Vector2 center_of_mass = calculate_center_of_mass_local();
 
 		inertia_px = real_t(0.0);
 		for (const JoltShapeInstance2D &instance : shapes) {

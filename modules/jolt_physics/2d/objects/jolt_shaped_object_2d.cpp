@@ -64,11 +64,7 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_shape(bool p_optimize_compound) {
 		return nullptr;
 	}
 
-	if (has_custom_center_of_mass()) {
-		result = JoltShape2D::with_center_of_mass(result, get_center_of_mass_custom());
-	}
-
-	return result;
+	return JoltShape2D::with_center_of_mass(result, calculate_center_of_mass_local());
 }
 
 JPH::ShapeRefC JoltShapedObject2D::_try_build_single_shape() {
@@ -246,6 +242,28 @@ Vector2 JoltShapedObject2D::get_center_of_mass() const {
 	return JoltConv2D::vec_to_godot(jolt_body->GetCenterOfMassPosition());
 }
 
+Vector2 JoltShapedObject2D::calculate_center_of_mass_local() const {
+	if (has_custom_center_of_mass()) {
+		return get_center_of_mass_custom();
+	}
+
+	real_t total_area = real_t(0.0);
+	Vector2 weighted_origin;
+
+	for (const JoltShapeInstance2D &instance : shapes) {
+		if (instance.is_disabled()) {
+			continue;
+		}
+
+		const Vector2 scale = instance.get_scale();
+		const real_t shape_area = instance.get_shape()->get_area() * Math::abs(scale.x * scale.y);
+		total_area += shape_area;
+		weighted_origin += instance.get_transform_unscaled().get_origin() * shape_area;
+	}
+
+	return total_area > real_t(0.0) ? weighted_origin / total_area : Vector2();
+}
+
 Vector2 JoltShapedObject2D::get_center_of_mass_relative() const {
 	return get_center_of_mass() - get_position();
 }
@@ -296,7 +314,7 @@ JPH::ShapeRefC JoltShapedObject2D::build_shapes(bool p_optimize_compound) {
 
 	if (new_shape == nullptr) {
 		if (has_custom_center_of_mass()) {
-			new_shape = new JPH::EmptyShape(JoltConv2D::vec_to_jolt(get_center_of_mass_custom()));
+			new_shape = new JPH::EmptyShape(JoltConv2D::vec_to_jolt(calculate_center_of_mass_local()));
 		} else {
 			new_shape = new JPH::EmptyShape();
 		}
