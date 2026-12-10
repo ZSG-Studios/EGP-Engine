@@ -396,12 +396,15 @@ void JoltBody2D::set_transform(const Transform2D &p_transform) {
 	} else if (is_kinematic() && !kinematic_teleport_pending) {
 		// Reached in pre_step with MoveKinematic, so the body has the velocity of the move (PLAN-B 6.6, T-B4).
 		kinematic_transform = transform;
+		// GodotBody2D::set_state wakes a kinematic body it moves; one that stopped moving sleeps (JoltSpace2D::_update_sleep).
+		wake_up();
 	} else {
 		// The first transform a kinematic body gets after becoming kinematic is a teleport, as GodotBody2D's
 		// first_time_kinematic: placing it must not give it the velocity of the jump.
 		if (is_kinematic()) {
 			kinematic_transform = transform;
 			kinematic_teleport_pending = false;
+			wake_up();
 		}
 
 		const JPH::AABox old_bounds = jolt_body->GetWorldSpaceBounds();

@@ -311,6 +311,12 @@ void JoltSpace2D::_update_sleep(float p_step) {
 		if (body->get_ccd_mode() == PS2DE::CCD_MODE_DISABLED) {
 			body->update_godot_shapes();
 		}
+
+		// GodotBody2D::integrate_velocities: a kinematic body that reports no contacts and did not move this step stopped
+		// moving, and is deactivated. Moving it (set_transform) or giving it a contact count wakes it.
+		if (body->is_kinematic() && !body->reports_contacts() && body->get_linear_velocity() == Vector2() && body->get_angular_velocity() == real_t(0.0)) {
+			set_is_object_sleeping(body->get_jolt_id(), true);
+		}
 	}
 }
 

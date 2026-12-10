@@ -366,6 +366,41 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8 A body at rest sleeps unless it may not
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-B8c A kinematic body sleeps once it stops moving, unless it reports contacts") {
+	// GodotBody2D::integrate_velocities deactivates a kinematic body with no reported contacts and no velocity; its
+	// set_state wakes it when it is moved, and set_max_contacts_reported when it is given a count.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+
+	const RID kinematic = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+
+	scope.step(2);
+	REQUIRE_OR_RETURN(is_sleeping(scope, kinematic), "The still kinematic body did not fall asleep.");
+
+	// Moved: awake, and it moves at the next step.
+	scope.server->body_set_state(kinematic, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(10, 0)));
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+	scope.step();
+	CHECK(is_near(get_position(scope, kinematic), Vector2(10, 0)));
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+
+	// Still again: asleep after the next step.
+	scope.step(2);
+	CHECK(is_sleeping(scope, kinematic));
+
+	// Given a contact count: awake, and it stays awake while it reports contacts.
+	scope.server->body_set_max_contacts_reported(kinematic, 4);
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+	scope.step(5);
+	CHECK_FALSE(is_sleeping(scope, kinematic));
+
+	// No count: it sleeps again.
+	scope.server->body_set_max_contacts_reported(kinematic, 0);
+	scope.step(2);
+	CHECK(is_sleeping(scope, kinematic));
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.
