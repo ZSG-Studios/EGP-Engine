@@ -2195,7 +2195,7 @@ void Tree::draw_item_rect(const TreeItem::Cell &p_cell, const Rect2i &p_rect, co
 	if (rtl) {
 		if (ts.width > 0) {
 			Point2 draw_pos = rect.position;
-			draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * real_t(0.5));
+			draw_pos.y = static_cast<real_t>(draw_pos.y + Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * 0.5));
 			if (p_ol_size > 0 && p_ol_color.a > 0) {
 				p_cell.text_buf->draw_outline(ci, draw_pos, p_ol_size, p_ol_color);
 			}
@@ -2217,7 +2217,7 @@ void Tree::draw_item_rect(const TreeItem::Cell &p_cell, const Rect2i &p_rect, co
 
 	if (!rtl && ts.width > 0) {
 		Point2 draw_pos = rect.position;
-		draw_pos.y += Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * real_t(0.5));
+		draw_pos.y = static_cast<real_t>(draw_pos.y + Math::floor((rect.size.y - p_cell.text_buf->get_size().y) * 0.5));
 		if (p_ol_size > 0 && p_ol_color.a > 0) {
 			p_cell.text_buf->draw_outline(ci, draw_pos, p_ol_size, p_ol_color);
 		}
@@ -2570,7 +2570,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 			item_rect = item_rect.grow_individual(-theme_cache.inner_item_margin_left, -theme_cache.inner_item_margin_top, -theme_cache.inner_item_margin_right, -theme_cache.inner_item_margin_bottom);
 
 			Point2i text_pos = item_rect.position;
-			text_pos.y += static_cast<int32_t>(Math::floor((item_rect.size.y - p_item->cells[i].text_buf->get_size().y) * real_t(0.5)));
+			text_pos.y = static_cast<int32_t>(text_pos.y + Math::floor((item_rect.size.y - p_item->cells[i].text_buf->get_size().y) * 0.5));
 
 			switch (p_item->cells[i].mode) {
 				case TreeItem::CELL_MODE_STRING: {
@@ -2864,7 +2864,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 				int v_hl_margin = 0;
 
 				if (root_pos.y + line_width >= 0) {
-					float parent_bottom_y = root_pos.y + parent_line_width * 0.5f + parent_line_pixel_shift;
+					float parent_bottom_y = static_cast<float>(root_pos.y + parent_line_width * 0.5 + parent_line_pixel_shift);
 
 					// Order of parts on this bend: the horizontal line first, then the vertical line.
 					if (_is_branch_selected(c)) {
@@ -2872,7 +2872,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 						if (!is_no_space) {
 							if (htotal >= 0) {
 								Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + parent_line_pixel_shift));
-								Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * real_t(0.5) + parent_line_pixel_shift, root_pos.y + parent_line_pixel_shift));
+								Point2 h_p_2 = convert_rtl_position(Point2(static_cast<real_t>(parent_pos.x + parent_line_width * 0.5 + parent_line_pixel_shift), root_pos.y + parent_line_pixel_shift));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.parent_hl_line_color, parent_line_width);
 							}
 							Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + parent_line_pixel_shift, parent_bottom_y));
@@ -2890,7 +2890,7 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 							if (!is_no_space) {
 								if (htotal >= 0) {
 									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + children_line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + parent_line_width * real_t(0.5) + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(static_cast<real_t>(parent_pos.x + parent_line_width * 0.5 + children_line_pixel_shift), root_pos.y + children_line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.children_hl_line_color, children_line_width);
 								}
 								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + parent_line_pixel_shift, parent_bottom_y));
@@ -2903,11 +2903,11 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 							if (!is_no_space) {
 								if (htotal >= 0) {
 									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + children_line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_width * real_t(0.5) + children_line_pixel_shift, root_pos.y + children_line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(static_cast<real_t>(parent_pos.x + children_line_width * 0.5 + children_line_pixel_shift), root_pos.y + children_line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.children_hl_line_color, children_line_width);
 								}
-								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, root_pos.y + children_line_width * real_t(0.5) + children_line_pixel_shift));
-								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, prev_ofs + children_line_width * real_t(0.5)));
+								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, static_cast<real_t>(root_pos.y + children_line_width * 0.5 + children_line_pixel_shift)));
+								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + children_line_pixel_shift, static_cast<real_t>(prev_ofs + children_line_width * 0.5)));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, v_p_1, v_p_2, theme_cache.children_hl_line_color, children_line_width);
 							}
 						}
@@ -2931,11 +2931,11 @@ int Tree::draw_item(const Point2i &p_pos, const Point2 &p_draw_ofs, const Size2 
 							if (!is_no_space) {
 								if (htotal >= 0) {
 									Point2 h_p_1 = convert_rtl_position(Point2(static_cast<real_t>(root_pos.x), root_pos.y + line_pixel_shift));
-									Point2 h_p_2 = convert_rtl_position(Point2(parent_pos.x + line_width * real_t(0.5) + line_pixel_shift, root_pos.y + line_pixel_shift));
+									Point2 h_p_2 = convert_rtl_position(Point2(static_cast<real_t>(parent_pos.x + line_width * 0.5 + line_pixel_shift), root_pos.y + line_pixel_shift));
 									RenderingServer::get_singleton()->canvas_item_add_line(ci, h_p_1, h_p_2, theme_cache.relationship_line_color, line_width);
 								}
-								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, root_pos.y + line_width * real_t(0.5) + line_pixel_shift));
-								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, prev_ofs + line_width * real_t(0.5)));
+								Point2 v_p_1 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, static_cast<real_t>(root_pos.y + line_width * 0.5 + line_pixel_shift)));
+								Point2 v_p_2 = convert_rtl_position(Point2(parent_pos.x + line_pixel_shift, static_cast<real_t>(prev_ofs + line_width * 0.5)));
 								RenderingServer::get_singleton()->canvas_item_add_line(ci, v_p_1, v_p_2, theme_cache.relationship_line_color, line_width);
 							}
 						}
@@ -5457,9 +5457,9 @@ void Tree::_notification(int p_what) {
 
 					float line_width = theme_cache.parent_hl_line_width * Math::round(theme_cache.base_scale);
 					float line_pixel_shift = int(Math::round(line_width * content_scale_factor)) % 2 == 0 ? 0.0f : 0.5f;
-					float line_join_nudge = line_width * 0.5f - line_pixel_shift;
+					float line_join_nudge = static_cast<float>(line_width * 0.5 - line_pixel_shift);
 
-					float stub_height = theme_cache.arrow->get_height() * 0.5f;
+					float stub_height = static_cast<float>(theme_cache.arrow->get_height() * 0.5);
 
 					int item_x = theme_cache.item_margin * depth;
 
@@ -5500,7 +5500,7 @@ void Tree::_notification(int p_what) {
 						float parent_x = selected_r.position.x;
 						if (target_parent) {
 							float parent_pos_x = static_cast<float>(selected_item_pos_x - theme_cache.item_margin);
-							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5f);
+							parent_x = static_cast<float>(parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5));
 							parent_x = parent_x - theme_cache.offset.x + draw_ofs.x;
 						}
 
@@ -5508,7 +5508,7 @@ void Tree::_notification(int p_what) {
 						selected_root_ofs = static_cast<int>(MIN(selected_root_ofs, get_column_width(0) + draw_ofs.x));
 						float line_end_x = selected_root_ofs - theme_cache.offset.x + draw_ofs.x;
 
-						float horizontal_y = selected_y - theme_cache.offset.y + draw_ofs.y + selected_h * 0.5f;
+						float horizontal_y = static_cast<float>(selected_y - theme_cache.offset.y + draw_ofs.y + selected_h * 0.5);
 						// Horizontal line.
 						RenderingServer::get_singleton()->canvas_item_add_line(drop_indicator_ci, Point2(parent_x - line_join_nudge, horizontal_y + line_pixel_shift), Point2(line_end_x, horizontal_y + line_pixel_shift), theme_cache.drop_position_color, line_width);
 
@@ -5530,7 +5530,7 @@ void Tree::_notification(int p_what) {
 						float parent_x = r.position.x;
 						if (target_parent) {
 							float parent_pos_x = item_pos.x - theme_cache.item_margin;
-							parent_x = parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5f);
+							parent_x = static_cast<float>(parent_pos_x + ((target_parent->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - theme_cache.arrow->get_width() * 0.5));
 							parent_x = parent_x - theme_cache.offset.x + draw_ofs.x;
 						}
 
@@ -5573,7 +5573,7 @@ void Tree::_notification(int p_what) {
 							Ref<Texture2D> arrow = theme_cache.arrow;
 							Size2 arrow_full_size = arrow->get_size();
 
-							float item_line_x = item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - arrow_full_size.width * 0.5f);
+							float item_line_x = static_cast<float>(item_pos.x + ((drop_mode_over->disable_folding || hide_folding) ? theme_cache.h_separation : theme_cache.item_margin - arrow_full_size.width * 0.5));
 							item_line_x = item_line_x - theme_cache.offset.x + draw_ofs.x;
 
 							// Section 0 with visible children: use descendants_height to insert as last child.
@@ -5587,7 +5587,7 @@ void Tree::_notification(int p_what) {
 
 							// Vertical line to parent or stub.
 							if (drop_mode_section == 0) {
-								Point2 apos = Point2(item_line_x - arrow_full_size.width * real_t(0.5), r.position.y + (r.size.y - arrow_full_size.height) / 2);
+								Point2 apos = Point2(static_cast<real_t>(item_line_x - arrow_full_size.width * 0.5), r.position.y + (r.size.y - arrow_full_size.height) / 2);
 
 								// Only draw the dropdown arrow if the item doesn't already have children and the folding arrow isn't hidden entirely.
 								if (!drop_mode_over->first_child && !hide_folding) {
