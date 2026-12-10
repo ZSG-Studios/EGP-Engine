@@ -36,7 +36,21 @@ TEST_FORCE_LINK(test_bvh)
 
 namespace TestBVH {
 
-typedef BVH_Manager<int> TestBVHManager;
+// BVH_Manager compiles its pairing and cull-filter calls whatever USE_PAIRS is, and the default BVH_Dummy*
+// functions do not match those calls, so every user supplies its own (as the physics and rendering trees do).
+template <typename T>
+class TestPairFunction {
+public:
+	static bool user_pair_check(const T *, const T *) { return true; }
+};
+
+template <typename T>
+class TestCullFunction {
+public:
+	static bool user_cull_check(const T *, const T *) { return true; }
+};
+
+typedef BVH_Manager<int, 1, false, 32, TestPairFunction<int>, TestCullFunction<int>> TestBVHManager;
 
 static int cull_box(TestBVHManager &p_bvh, const Vector3 &p_position, int **r_results, int p_max) {
 	return p_bvh.cull_aabb(AABB(p_position - Vector3(0.5, 0.5, 0.5), Vector3(2, 2, 2)), r_results, p_max, nullptr);
