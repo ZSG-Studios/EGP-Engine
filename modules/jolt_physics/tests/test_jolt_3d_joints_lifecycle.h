@@ -735,6 +735,45 @@ TEST_CASE("[Modules][JoltPhysics] T-L3 3D: adding or removing a collision except
 	CHECK(asleep(other));
 }
 
+TEST_CASE("[Modules][JoltPhysics] T-L3b 3D: an exception change does not wake a kinematic body") {
+	// GodotBody3D::wakeup leaves static and kinematic bodies alone (godot_body_3d.h:287-292 at 858acc2f0^), and so does
+	// JoltPhysicsServer3D::_wake_exception_pair: waking a kinematic body would activate it in Jolt. The rigid body on the
+	// other side of the exception still wakes.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
+
+	const RID mover = scope.add_body(PS3DE::BODY_MODE_KINEMATIC, Transform3D(), scope.sphere(real_t(0.5)));
+	const RID other = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(10, 0, 0)), scope.sphere(real_t(0.5)));
+	const auto asleep = [&](const RID &p_body) {
+		return static_cast<bool>(scope.server->body_get_state(p_body, PS3DE::BODY_STATE_SLEEPING));
+	};
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(mover) && asleep(other), "The still bodies did not fall asleep.");
+
+	scope.server->body_add_collision_exception(mover, other);
+	CHECK(asleep(mover));
+	CHECK_FALSE(asleep(other));
+}
+
+TEST_CASE("[Modules][JoltPhysics] T-L3c 3D: an exception change leaves a body out of a space as it was") {
+	// Out of a space, GodotBody3D::wakeup does nothing (godot_body_3d.h:287-292 at 858acc2f0^). EGP keeps such a body's
+	// initial sleep state the same way, so it enters a space asleep.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
+
+	const RID loose = scope.server->body_create();
+	scope.bodies.push_back(loose); // The scope frees it.
+	scope.server->body_set_mode(loose, PS3DE::BODY_MODE_RIGID);
+	scope.server->body_add_shape(loose, scope.sphere(real_t(0.5)));
+	scope.server->body_set_state(loose, PS3DE::BODY_STATE_SLEEPING, true);
+	const RID other = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(10, 0, 0)), scope.sphere(real_t(0.5)));
+
+	scope.server->body_add_collision_exception(loose, other);
+	scope.server->body_set_space(loose, scope.space);
+	CHECK(static_cast<bool>(scope.server->body_get_state(loose, PS3DE::BODY_STATE_SLEEPING)));
+}
+
 TEST_CASE("[Modules][JoltPhysics] T-L4 3D: freeing a space before its bodies and joints leaves them usable") {
 	// Godot Physics 3D's free_rid takes every object out of a freed space first (godot_physics_server_3d.cpp:1660-1673),
 	// so its bodies have no space and can join another. Upstream Jolt's free_space (jolt_physics_server_3d.cpp:1691-1698)

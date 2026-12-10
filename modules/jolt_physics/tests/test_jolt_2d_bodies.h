@@ -527,6 +527,68 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8f A sleeping body given its own pose wit
 	}
 }
 
+TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it was rigid drops it when given a transform; a small scale is the same pose") {
+	// JoltBody2D::set_transform (COMPAT_OVERLOADS.md, "setting a sleeping body to its own pose does not wake it"): a body
+	// still holding a scale, kept through set_mode from a static pose, drops it and wakes when given any transform, as in
+	// Godot, whose rigid bodies hold no scale. A small scale such as 0.003 is the same pose: only a zero column or
+	// parallel columns count as a move.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+	// No gravity; damping lets the bodies fall asleep where they are.
+	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(5.0), real_t(5.0));
+
+	// How many objects in the space contain p_point.
+	const auto count_at = [&scope](const Vector2 &p_point) {
+		PhysicsDirectSpaceState2D *state = scope.server->space_get_direct_state(scope.space);
+		if (state == nullptr) {
+			return -1;
+		}
+		PS2DT::PointParameters parameters;
+		parameters.position = p_point;
+		PS2DT::ShapeResult results[4];
+		return state->intersect_point(parameters, results, 4);
+	};
+
+	SUBCASE("A scale held from a static pose: the body wakes, and its shape is 1x again") {
+		const Vector2 origin(real_t(10.0), real_t(-7.0));
+		const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), origin), scope.rectangle(Vector2(20, 10)));
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(2, 2), real_t(0.0), origin));
+		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID);
+		scope.step(180);
+		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+		// The rectangle reaches 40 px to the side at scale 2 and 20 px at scale 1.
+		REQUIRE_OR_RETURN(count_at(origin + Vector2(30, 0)) == 1, "The held scale does not show in the shape.");
+
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), origin));
+		CHECK_FALSE(is_sleeping(scope, body));
+		scope.step();
+		const int beyond = count_at(origin + Vector2(30, 0));
+		const int inside = count_at(origin + Vector2(15, 0));
+		CAPTURE(beyond);
+		CAPTURE(inside);
+		CHECK(beyond == 0);
+		CHECK(inside == 1);
+	}
+
+	SUBCASE("Its own pose times 0.003: it stays asleep, bit for bit where it was") {
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3647), Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(20, 10)));
+		scope.step(180);
+		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+
+		const Transform2D asleep = scope.get_transform(body);
+		Transform2D small = asleep;
+		small.columns[0] = asleep.columns[0] * real_t(0.003);
+		small.columns[1] = asleep.columns[1] * real_t(0.003);
+		CAPTURE(asleep);
+		CAPTURE(small);
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, small);
+		CHECK(is_sleeping(scope, body));
+		const Transform2D after = scope.get_transform(body);
+		CAPTURE(after);
+		CHECK(after == asleep);
+	}
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.
