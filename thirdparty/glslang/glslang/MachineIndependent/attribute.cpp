@@ -38,6 +38,9 @@
 #include "../Include/intermediate.h"
 #include "ParseHelper.h"
 
+#include <algorithm>
+#include <cctype>
+
 namespace glslang {
 
 // extract integers out of attribute arguments stored in attribute aggregate
@@ -66,7 +69,8 @@ bool TAttributeArgs::getString(TString& value, int argNum, bool convertToLower) 
 
     // Convenience.
     if (convertToLower)
-        std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+        std::transform(value.begin(), value.end(), value.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
     return true;
 }
