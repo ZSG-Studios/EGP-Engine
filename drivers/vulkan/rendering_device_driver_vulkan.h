@@ -711,7 +711,7 @@ public:
 		// Alignment of the scratch buffer for building the structure
 		uint32_t scratch_alignment;
 		// Size of the scratch buffer for building the structure
-		uint32_t scratch_size;
+		uint64_t scratch_size = 0;
 
 		// Required for building
 		TightLocalVector<VkAccelerationStructureGeometryKHR> geometries;
@@ -723,7 +723,7 @@ public:
 	virtual AccelerationStructureID tlas_create(uint32_t p_max_instance_count, BitField<AccelerationStructureFlagBits> p_flags) override final;
 	virtual void acceleration_structure_instance_write(uint8_t *r_driver_instance, const AccelerationStructureInstance &p_instance) override final;
 	virtual void acceleration_structure_free(AccelerationStructureID p_acceleration_structure) override final;
-	virtual uint32_t acceleration_structure_get_scratch_size_bytes(AccelerationStructureID p_acceleration_structure) override final;
+	virtual uint64_t acceleration_structure_get_scratch_size_bytes(AccelerationStructureID p_acceleration_structure) override final;
 
 private:
 	void _acceleration_structure_create(VkAccelerationStructureTypeKHR p_type, VkAccelerationStructureBuildSizesInfoKHR p_size_info, AccelerationStructureInfo *r_accel_info);

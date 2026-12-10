@@ -6448,8 +6448,8 @@ void RenderingDeviceDriverVulkan::_acceleration_structure_create(VkAccelerationS
 
 	// Scratch address must be a multiple of minAccelerationStructureScratchOffsetAlignment.
 	r_accel_info->scratch_alignment = acceleration_structure_capabilities.min_acceleration_structure_scratch_offset_alignment;
-	ERR_FAIL_COND_MSG(p_size_info.buildScratchSize > UINT32_MAX - r_accel_info->scratch_alignment, "Vulkan raytracing acceleration structure scratch size exceeds 4 GiB.");
-	r_accel_info->scratch_size = static_cast<uint32_t>(p_size_info.buildScratchSize + r_accel_info->scratch_alignment);
+	ERR_FAIL_COND_MSG(p_size_info.buildScratchSize > UINT64_MAX - r_accel_info->scratch_alignment, "Vulkan raytracing acceleration structure scratch size is too large.");
+	r_accel_info->scratch_size = p_size_info.buildScratchSize + r_accel_info->scratch_alignment;
 
 	VkAccelerationStructureCreateInfoKHR accel_create_info = {};
 	accel_create_info.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
@@ -6480,7 +6480,7 @@ void RenderingDeviceDriverVulkan::acceleration_structure_free(AccelerationStruct
 #endif
 }
 
-uint32_t RenderingDeviceDriverVulkan::acceleration_structure_get_scratch_size_bytes(AccelerationStructureID p_acceleration_structure) {
+uint64_t RenderingDeviceDriverVulkan::acceleration_structure_get_scratch_size_bytes(AccelerationStructureID p_acceleration_structure) {
 	AccelerationStructureInfo *accel_info = (AccelerationStructureInfo *)p_acceleration_structure.id;
 	ERR_FAIL_NULL_V_MSG(accel_info, 0, "Vulkan raytracing acceleration structure input parameter is not valid.");
 	return accel_info->scratch_size;
