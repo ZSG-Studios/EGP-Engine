@@ -69,7 +69,7 @@ public:
 
 	ServerScope() {
 		server = PhysicsServer2DManager::get_singleton()->new_server(SERVER_NAME);
-		REQUIRE_MESSAGE(server != nullptr, "The Jolt Physics 2D server is not registered.");
+		REQUIRE_OR_RETURN(server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		server->init();
 		space = server->space_create();
@@ -79,6 +79,9 @@ public:
 	}
 
 	~ServerScope() {
+		if (server == nullptr) {
+			return;
+		}
 		for (uint32_t i = bodies.size(); i > 0; i--) {
 			server->free_rid(bodies[i - 1]);
 		}

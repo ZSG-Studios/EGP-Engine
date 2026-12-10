@@ -72,7 +72,7 @@ public:
 
 	ServerScope() {
 		server = PhysicsServer3DManager::get_singleton()->new_server(PhysicsServer3DManager::JOLT_PHYSICS_NAME);
-		REQUIRE_MESSAGE(server != nullptr, "The Jolt Physics 3D server is not registered.");
+		REQUIRE_OR_RETURN(server != nullptr, "The Jolt Physics 3D server is not registered.");
 
 		server->init();
 		space = server->space_create();
@@ -82,6 +82,9 @@ public:
 	}
 
 	~ServerScope() {
+		if (server == nullptr) {
+			return;
+		}
 		for (uint32_t i = bodies.size(); i > 0; i--) {
 			server->free_rid(bodies[i - 1]);
 		}
@@ -174,7 +177,7 @@ inline uint32_t hash_body_states(const ServerScope &p_scope, const LocalVector<R
 
 inline JoltPhysicsServer3D *jolt_server() {
 	JoltPhysicsServer3D *server = JoltPhysicsServer3D::get_singleton();
-	REQUIRE_MESSAGE(server != nullptr, "No Jolt Physics 3D server exists.");
+	REQUIRE_OR_RETURN_VALUE(server != nullptr, "No Jolt Physics 3D server exists.", nullptr);
 	return server;
 }
 
@@ -247,7 +250,9 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly
 	}
 
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	RID area;
 	const LocalVector<RID> bodies = build_rollback_scene(scope, area, area_first);
@@ -260,7 +265,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly
 	CHECK_MESSAGE(area_monitor_calls > 0, "The spheres are in the area when the snapshot is taken.");
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
-	REQUIRE_FALSE(snapshot.is_empty());
+	REQUIRE_OR_RETURN(!snapshot.is_empty(), "The snapshot was not taken.");
 	const uint64_t hash_at_snapshot = jolt->space_get_state_hash(scope.space);
 
 	scope.step(120);
@@ -288,7 +293,9 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP1 3D: a restored snapshot replays exactly
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of another topology and leaves the space as it is") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	RID area;
 	const LocalVector<RID> bodies = build_rollback_scene(scope, area);
@@ -363,12 +370,12 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP2 3D: restore refuses a snapshot of anoth
 
 		uint64_t jolt_size = 0;
 		memcpy(&jolt_size, data + 24, sizeof(jolt_size));
-		REQUIRE(HEADER_SIZE + static_cast<int64_t>(jolt_size) + 4 <= tampered.size() - CHECKSUM_SIZE);
+		REQUIRE_OR_RETURN(HEADER_SIZE + static_cast<int64_t>(jolt_size) + 4 <= tampered.size() - CHECKSUM_SIZE, "The snapshot is too short to hold an object's part.");
 		data[HEADER_SIZE + static_cast<int64_t>(jolt_size)] ^= 0x01;
 
 		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
 		unsigned char digest[32];
-		REQUIRE(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK);
+		REQUIRE_OR_RETURN(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK, "The checksum could not be made again.");
 		memcpy(data + checksum_at, digest, CHECKSUM_SIZE);
 
 		ERR_PRINT_OFF;
@@ -400,7 +407,9 @@ inline void try_nested_step(const Variant &) {
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP3 3D: space_step runs one full tick and refuses nesting and bad steps") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	// An inactive space: only space_step moves it.
 	scope.server->space_set_active(scope.space, false);
@@ -437,7 +446,9 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP3 3D: space_step runs one full tick and r
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP4 3D: user data survives a restore, and move events list exactly the bodies that moved") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	const RID shape = scope.sphere(real_t(0.5));
 	const RID moving = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(0, 0, 0)), shape);
@@ -458,7 +469,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP4 3D: user data survives a restore, and m
 	scope.step();
 
 	const Array events = jolt->space_get_body_move_events(scope.space);
-	REQUIRE(events.size() == 4);
+	REQUIRE_OR_RETURN(events.size() == 4, "The move events should list one body.");
 	CHECK(int(events[0]) == 703);
 	CHECK(Transform3D(events[1]) == scope.get_transform(moving));
 	CHECK(String(events[2]) == "turning");
@@ -482,6 +493,7 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP4 3D: user data survives a restore, and m
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP5 3D: cast_shape and cast_shape_all report the nearest hits in order and honour exclusion") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 
 	const RID box = scope.box(Vector3(1, 3, 3));
 	const RID first = scope.add_body(PS3DE::BODY_MODE_STATIC, Transform3D(Basis(), Vector3(10, 0, 0)), box);
@@ -490,8 +502,8 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5 3D: cast_shape and cast_shape_all repor
 
 	// The space state's class is not visible here (its header includes Jolt), so the casts go through ClassDB.
 	PhysicsDirectSpaceState3D *state = scope.server->space_get_direct_state(scope.space);
-	REQUIRE(state != nullptr);
-	REQUIRE(state->is_class("JoltPhysicsDirectSpaceState3D"));
+	REQUIRE_OR_RETURN(state != nullptr, "The space has no direct state.");
+	REQUIRE_OR_RETURN(state->is_class("JoltPhysicsDirectSpaceState3D"), "The direct state is not Jolt's.");
 
 	Ref<PhysicsShapeQueryParameters3D> query;
 	query.instantiate();
@@ -499,13 +511,13 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5 3D: cast_shape and cast_shape_all repor
 	query->set_motion(Vector3(30, 0, 0));
 
 	const Dictionary closest = state->call("cast_shape", query);
-	REQUIRE(closest.has("rid"));
+	REQUIRE_OR_RETURN(closest.has("rid"), "The cast found no hit.");
 	CHECK(RID(closest["rid"]) == first);
 	CHECK(is_near(Vector3(closest["destination"]).x, real_t(8.2), real_t(0.05)));
 	CHECK(is_near(Vector3(closest["normal"]), Vector3(-1, 0, 0), real_t(0.01)));
 
 	const Array all = state->call("cast_shape_all", query, 4);
-	REQUIRE(all.size() == 2);
+	REQUIRE_OR_RETURN(all.size() == 2, "cast_shape_all returned the wrong number of hits.");
 	CHECK(RID(Dictionary(all[0])["rid"]) == first);
 	CHECK(RID(Dictionary(all[1])["rid"]) == second);
 
@@ -514,11 +526,11 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5 3D: cast_shape and cast_shape_all repor
 	query->set_exclude(exclude);
 
 	const Dictionary excluded = state->call("cast_shape", query);
-	REQUIRE(excluded.has("rid"));
+	REQUIRE_OR_RETURN(excluded.has("rid"), "The cast found no hit.");
 	CHECK(RID(excluded["rid"]) == second);
 
 	const Array filtered = state->call("cast_shape_all", query, 4);
-	REQUIRE(filtered.size() == 1);
+	REQUIRE_OR_RETURN(filtered.size() == 1, "cast_shape_all returned the wrong number of hits.");
 	CHECK(RID(Dictionary(filtered[0])["rid"]) == second);
 
 	CHECK(Array(state->call("cast_shape_all", query, 0)).is_empty());
@@ -529,9 +541,10 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5 3D: cast_shape and cast_shape_all repor
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast stops at: thin walls, multi-shape bodies, crowds") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 
 	PhysicsDirectSpaceState3D *state = scope.server->space_get_direct_state(scope.space);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The space has no direct state.");
 
 	Ref<PhysicsShapeQueryParameters3D> query;
 	query.instantiate();
@@ -545,12 +558,12 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 		query->set_motion(Vector3(1000, 0, 0));
 
 		const Dictionary hit = state->call("cast_shape", query);
-		REQUIRE(hit.has("rid"));
+		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
 		CHECK(RID(hit["rid"]) == wall);
 		CHECK(is_near(Vector3(hit["destination"]).x, real_t(499.49), real_t(0.05)));
 
 		const Array all = state->call("cast_shape_all", query, 4);
-		REQUIRE(all.size() == 1);
+		REQUIRE_OR_RETURN(all.size() == 1, "cast_shape_all returned the wrong number of hits.");
 		CHECK(RID(Dictionary(all[0])["rid"]) == wall);
 	}
 
@@ -566,13 +579,13 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 		query->set_motion(Vector3(30, 0, 0));
 
 		const Dictionary hit = state->call("cast_shape", query);
-		REQUIRE(hit.has("rid"));
+		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
 		CHECK(RID(hit["rid"]) == body);
 		CHECK(is_near(Vector3(hit["destination"]).x, real_t(8.5), real_t(0.05)));
 		CHECK(is_near(Vector3(hit["normal"]), Vector3(-1, 0, 0), real_t(0.05)));
 
 		const Array all = state->call("cast_shape_all", query, 4);
-		REQUIRE(all.size() == 1);
+		REQUIRE_OR_RETURN(all.size() == 1, "cast_shape_all returned the wrong number of hits.");
 		CHECK(RID(Dictionary(all[0])["rid"]) == body);
 	}
 
@@ -593,12 +606,12 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP5b 3D: cast_shape finds the object a cast
 		query->set_motion(Vector3(30, 0, 0));
 
 		const Dictionary hit = state->call("cast_shape", query);
-		REQUIRE(hit.has("rid"));
+		REQUIRE_OR_RETURN(hit.has("rid"), "The cast found no hit.");
 		CHECK(RID(hit["rid"]) == wall);
 		CHECK(is_near(Vector3(hit["destination"]).x, real_t(9.4), real_t(0.05)));
 
 		const Array all = state->call("cast_shape_all", query, 1);
-		REQUIRE(all.size() == 1);
+		REQUIRE_OR_RETURN(all.size() == 1, "cast_shape_all returned the wrong number of hits.");
 		CHECK(RID(Dictionary(all[0])["rid"]) == wall);
 	}
 }
@@ -618,7 +631,9 @@ inline void free_from_callback(const Variant &) {
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP6 3D: free_rid from a worker thread or a callback waits for the next flush") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 	free_server = jolt;
 
 	// Made outside the scope's lists: the test frees them itself.
@@ -668,7 +683,9 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP6 3D: free_rid from a worker thread or a 
 
 TEST_CASE("[Modules][JoltPhysics] T-EGP7 3D: a restore puts back constant forces and kinematic targets") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 	JoltPhysicsServer3D *jolt = jolt_server();
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
 
 	const RID platform = scope.add_body(PS3DE::BODY_MODE_KINEMATIC, Transform3D(), scope.box(Vector3(1, real_t(0.2), 1)));
 	const RID pushed = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(0, 5, 0)), scope.sphere(real_t(0.5)));
@@ -684,14 +701,14 @@ TEST_CASE("[Modules][JoltPhysics] T-EGP7 3D: a restore puts back constant forces
 	scope.step(10);
 	const uint32_t reference = hash_body_states(scope, bodies);
 
-	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 
 	scope.server->body_set_constant_force(pushed, Vector3(0, 0, 5));
 	scope.server->body_set_state(platform, PS3DE::BODY_STATE_TRANSFORM, Transform3D(Basis(), Vector3(-3, 0, 0)));
 	CHECK(jolt->space_get_state_hash(scope.space) != hash_at_snapshot);
 
-	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(jolt->space_get_state_hash(scope.space) == hash_at_snapshot);
 	CHECK(Vector3(scope.server->body_get_constant_force(pushed)) == Vector3(1, 0, 0));
 
@@ -727,9 +744,12 @@ TEST_CASE("[Modules][JoltPhysics] T-DET 3D gate: the state hash repeats run afte
 
 	for (uint64_t &hash : hashes) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
 		build_determinism_scene(scope);
 		scope.step(300);
-		hash = jolt_server()->space_get_state_hash(scope.space);
+		JoltPhysicsServer3D *jolt = jolt_server();
+		REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 3D server exists.");
+		hash = jolt->space_get_state_hash(scope.space);
 	}
 
 	CHECK(hashes[0] == hashes[1]);

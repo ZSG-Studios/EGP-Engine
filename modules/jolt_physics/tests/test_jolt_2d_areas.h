@@ -93,12 +93,13 @@ inline RID make_area(ServerScope &p_scope, const Transform2D &p_transform) {
 
 inline Vector2 total_gravity(ServerScope &p_scope, RID p_body) {
 	const PhysicsDirectBodyState2D *state = p_scope.server->body_get_direct_state(p_body);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN_VALUE(state != nullptr, "The body has no direct state.", Vector2());
 	return state->get_total_gravity();
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] Area parameters read back and an empty area steps quietly") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	clear_events();
 
 	const RID area = make_area(scope, Transform2D(real_t(0.0), Vector2(10, 20)));
@@ -136,6 +137,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Area parameters read back and an empty area 
 
 TEST_CASE("[Modules][JoltPhysics2D] T-AR1 Body enter and exit callbacks carry the right shape indices, exits first") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 	clear_events();
 
@@ -153,7 +155,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR1 Body enter and exit callbacks carry th
 
 		scope.step(60);
 
-		REQUIRE(body_events.size() == 4);
+		REQUIRE_OR_RETURN(body_events.size() == 4, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_ADDED, body, 0, 0));
 		CHECK(is_event(body_events[1], PS2DE::AREA_BODY_REMOVED, body, 0, 0));
 		CHECK(is_event(body_events[2], PS2DE::AREA_BODY_ADDED, body, 0, 1));
@@ -169,14 +171,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR1 Body enter and exit callbacks carry th
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_CAN_SLEEP, false);
 
 		scope.step(2);
-		REQUIRE(body_events.size() == 1);
+		REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_ADDED, body, 0, 0));
 
 		clear_events();
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(100, 0)));
 		scope.step(1);
 
-		REQUIRE(body_events.size() == 2);
+		REQUIRE_OR_RETURN(body_events.size() == 2, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_REMOVED, body, 0, 0));
 		CHECK(is_event(body_events[1], PS2DE::AREA_BODY_ADDED, body, 0, 1));
 	}
@@ -184,6 +186,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR1 Body enter and exit callbacks carry th
 
 TEST_CASE("[Modules][JoltPhysics2D] T-AR2 Area-area monitoring respects monitorable") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	clear_events();
 
 	const RID area_shape = scope.rectangle(Vector2(50, 50));
@@ -205,14 +208,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR2 Area-area monitoring respects monitora
 	scope.server->area_set_monitorable(other, true);
 	scope.step(5);
 
-	REQUIRE(area_events.size() == 1);
+	REQUIRE_OR_RETURN(area_events.size() == 1, "The wrong number of events was reported.");
 	CHECK(is_event(area_events[0], PS2DE::AREA_BODY_ADDED, other, 0, 0));
 
 	clear_events();
 	scope.server->area_set_monitorable(other, false);
 	scope.step(5);
 
-	REQUIRE(area_events.size() == 1);
+	REQUIRE_OR_RETURN(area_events.size() == 1, "The wrong number of events was reported.");
 	CHECK(is_event(area_events[0], PS2DE::AREA_BODY_REMOVED, other, 0, 0));
 
 	SUBCASE("The monitored area does not see the monitoring one, which is not monitorable") {
@@ -244,6 +247,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR3 Gravity override modes and priority gi
 
 	for (const Expected &expected : cases) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 		const RID area_shape = scope.rectangle(Vector2(200, 200));
@@ -274,6 +278,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR3 Gravity override modes and priority gi
 
 	SUBCASE("The higher priority decides, whatever the creation order") {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 		const RID area_shape = scope.rectangle(Vector2(200, 200));
@@ -318,6 +323,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's fo
 
 	for (const bool with_unit_distance : { true, false }) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		const RID area = make_area(scope, Transform2D(real_t(0.0), Vector2(0, 0)));
 		scope.server->area_add_shape(area, scope.circle(real_t(1000.0)));
@@ -351,6 +357,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR4 Point gravity follows GodotArea2D's fo
 TEST_CASE("[Modules][JoltPhysics2D] T-AR5 Damp overrides combine and replace") {
 	// The body's total damping comes from WP3's force integration.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.5), real_t(0.25));
 
 	const RID area = make_area(scope, Transform2D());
@@ -366,7 +373,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR5 Damp overrides combine and replace") {
 
 	const auto damping = [&scope, body](real_t &r_linear, real_t &r_angular) {
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		r_linear = state->get_total_linear_damp();
 		r_angular = state->get_total_angular_damp();
 	};
@@ -398,6 +405,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR5 Damp overrides combine and replace") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-AR6 A disabled area shape stops reporting and re-enters when enabled") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	clear_events();
 
 	const RID area = make_area(scope, Transform2D());
@@ -408,13 +416,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR6 A disabled area shape stops reporting 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.circle(real_t(10.0)));
 
 	scope.step(2);
-	REQUIRE(body_events.size() == 1);
+	REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 	CHECK(is_event(body_events[0], PS2DE::AREA_BODY_ADDED, body, 0, 0));
 
 	clear_events();
 	scope.server->area_set_shape_disabled(area, 0, true);
 	scope.step(2);
-	REQUIRE(body_events.size() == 1);
+	REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 	CHECK(is_event(body_events[0], PS2DE::AREA_BODY_REMOVED, body, 0, 0));
 
 	clear_events();
@@ -423,7 +431,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR6 A disabled area shape stops reporting 
 
 	scope.server->area_set_shape_disabled(area, 0, false);
 	scope.step(2);
-	REQUIRE(body_events.size() == 1);
+	REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 	CHECK(is_event(body_events[0], PS2DE::AREA_BODY_ADDED, body, 0, 0));
 }
 
@@ -431,6 +439,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR6 A disabled area shape stops reporting 
 // while a body is inside reports only the index pairs that really changed.
 TEST_CASE("[Modules][JoltPhysics2D] T-AR7 Changing an area's shapes with a body inside reports only the changed shapes") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	clear_events();
 
 	const RID area_shape = scope.rectangle(Vector2(40, 40));
@@ -445,7 +454,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR7 Changing an area's shapes with a body 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.circle(real_t(150.0)));
 
 	scope.step(2);
-	REQUIRE(body_events.size() == 2);
+	REQUIRE_OR_RETURN(body_events.size() == 2, "The wrong number of events was reported.");
 	CHECK(is_event(body_events[0], PS2DE::AREA_BODY_ADDED, body, 0, 0));
 	CHECK(is_event(body_events[1], PS2DE::AREA_BODY_ADDED, body, 0, 1));
 
@@ -455,7 +464,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR7 Changing an area's shapes with a body 
 		scope.server->area_set_shape_transform(area, 1, Transform2D(real_t(0.0), Vector2(1000, 0)));
 		scope.step(2);
 
-		REQUIRE(body_events.size() == 1);
+		REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_REMOVED, body, 0, 1));
 	}
 
@@ -463,7 +472,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR7 Changing an area's shapes with a body 
 		scope.server->area_remove_shape(area, 0);
 		scope.step(2);
 
-		REQUIRE(body_events.size() == 1);
+		REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_REMOVED, body, 0, 1));
 
 		// The mapping was refreshed: moving the shape left away now reports it as index 0.
@@ -471,7 +480,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR7 Changing an area's shapes with a body 
 		scope.server->area_set_shape_transform(area, 0, Transform2D(real_t(0.0), Vector2(1000, 0)));
 		scope.step(2);
 
-		REQUIRE(body_events.size() == 1);
+		REQUIRE_OR_RETURN(body_events.size() == 1, "The wrong number of events was reported.");
 		CHECK(is_event(body_events[0], PS2DE::AREA_BODY_REMOVED, body, 0, 0));
 	}
 
@@ -494,6 +503,7 @@ inline RID make_overlapping_box(ServerScope &p_scope, RID &r_ground) {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT1 Reported contacts respect max_contacts_reported and carry positions, normals and shapes") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 
 	RID ground;
@@ -503,7 +513,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT1 Reported contacts respect max_contacts
 	scope.step(1);
 
 	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 
 	const int count = state->get_contact_count();
 	CHECK(count >= 1);
@@ -526,20 +536,21 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT1 Reported contacts respect max_contacts
 	scope.step(1);
 
 	state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 	CHECK(state->get_contact_count() <= 1);
 
 	scope.server->body_set_max_contacts_reported(box, 0);
 	scope.step(1);
 
 	state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 	CHECK(state->get_contact_count() == 0);
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT2 The contact impulse of a resting body is about m g dt") {
 	// The box rests on the floor through WP3's gravity integration.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	const RID ground = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(200, 20)));
@@ -551,8 +562,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT2 The contact impulse of a resting body 
 	scope.step(60);
 
 	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
-	REQUIRE(state->get_contact_count() > 0);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
+	REQUIRE_OR_RETURN(state->get_contact_count() > 0, "The body should report a contact.");
 
 	Vector2 total_impulse;
 	for (int i = 0; i < state->get_contact_count(); i++) {
@@ -567,6 +578,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT2 The contact impulse of a resting body 
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT3 Debug contacts are returned in pixels") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 	scope.server->space_set_debug_contacts(scope.space, 32);
 
@@ -595,6 +607,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 	// The floor's mask holds the box's layer, but a static body never responds (collide_A needs a rigid body), and the
 	// box's mask excludes the floor: neither side collides.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 	scope.server->space_set_debug_contacts(scope.space, 32);
 
@@ -616,7 +629,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 		CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
 
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		CHECK(state->get_contact_count() == 0);
 
 		// 30 steps at 10 px per step take the box from y = -25 well past the floor's bottom at y = 20.
@@ -633,7 +646,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 		scope.step(1);
 
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		const int count = state->get_contact_count();
 		CHECK(count >= 1);
 
@@ -654,6 +667,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT4 A rigid body whose mask excludes a sta
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts broad-phase shape pairs, as GodotSpace2D") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 
 	// A floor of two shapes that meet under the box, which overlaps both by 5 px. Godot counts one broad-phase pair per
@@ -670,7 +684,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT5 INFO_COLLISION_PAIRS counts broad-phas
 	scope.step(1);
 
 	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 	bool touches_shape0 = false;
 	bool touches_shape1 = false;
 	for (int i = 0; i < state->get_contact_count(); i++) {
@@ -728,8 +742,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 	// The body hash of the first subcase relies on JoltBody2D listing equal-priority areas by JoltArea2D::get_body_arrival
 	// (the restore re-adds both areas to both bodies).
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 	rollback_events.clear();
 
 	const RID box_shape = scope.rectangle(Vector2(10, 10));
@@ -781,14 +796,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 
 	// Both bodies are in both areas here.
 	const PackedByteArray snapshot_inside = jolt->space_snapshot(scope.space);
-	REQUIRE_FALSE(snapshot_inside.is_empty());
+	REQUIRE_OR_RETURN(!snapshot_inside.is_empty(), "The snapshot was not taken.");
 
 	// First run, with a second snapshot between the step that moves area 2 and its flush: the exits are queued then.
 	rollback_events.clear();
 	run(20, MOVE_STEP);
 	advance(MOVE_STEP);
 	const PackedByteArray snapshot_queued = jolt->space_snapshot(scope.space);
-	REQUIRE_FALSE(snapshot_queued.is_empty());
+	REQUIRE_OR_RETURN(!snapshot_queued.is_empty(), "The snapshot was not taken.");
 	const uint32_t events_before_flush = rollback_events.size();
 	scope.server->flush_queries();
 	run(MOVE_STEP + 1, LAST_STEP);
@@ -800,7 +815,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 
 	// The queued exits come first after the flush, body 2 (first in) before body 1.
 	const String removed = itos(static_cast<int>(PS2DE::AREA_BODY_REMOVED));
-	REQUIRE(first_run_after_queue.size() >= 2);
+	REQUIRE_OR_RETURN(first_run_after_queue.size() >= 2, "The wrong number of events was reported.");
 	CHECK(first_run_after_queue[0] == vformat("2 %s %d 0 0", removed, static_cast<int64_t>(bodies[1].get_id())));
 	CHECK(first_run_after_queue[1] == vformat("2 %s %d 0 0", removed, static_cast<int64_t>(bodies[0].get_id())));
 
@@ -809,7 +824,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 
 	SUBCASE("Restoring a snapshot taken between flushes replays the callbacks in the same order") {
 		rollback_events.clear();
-		REQUIRE(jolt->space_restore(scope.space, snapshot_inside));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot_inside), "The snapshot was refused.");
 		CHECK(rollback_events.is_empty());
 
 		run(20, LAST_STEP);
@@ -820,7 +835,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore replays the order o
 
 	SUBCASE("Restoring a snapshot taken between a step and flush_queries reports the queued events at the next flush") {
 		rollback_events.clear();
-		REQUIRE(jolt->space_restore(scope.space, snapshot_queued));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot_queued), "The snapshot was refused.");
 		CHECK(rollback_events.is_empty());
 
 		scope.server->flush_queries();
@@ -836,8 +851,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	// and ends the overlap. The restore puts the body back asleep first, then re-adds the area to it; adding an
 	// overriding area outside a restore wakes the body (JoltBody2D::add_area), so this checks the restore does not.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	const RID area = make_area(scope, Transform2D());
 	scope.server->area_add_shape(area, scope.rectangle(Vector2(50, 50)));
@@ -848,17 +864,17 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.rectangle(Vector2(10, 10)));
 
 	scope.step(120);
-	REQUIRE(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)), "The body should be asleep.");
 
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
-	REQUIRE_FALSE(snapshot.is_empty());
+	REQUIRE_OR_RETURN(!snapshot.is_empty(), "The snapshot was not taken.");
 	const Vector2 asleep_position = scope.get_transform(body).get_origin();
 
 	scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(1000, 0)));
 	scope.step(2);
-	REQUIRE_FALSE(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+	REQUIRE_OR_RETURN(!static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)), "The body should be awake.");
 
-	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
 
 	// Still asleep in place after a step: nothing woke it during the restore.
@@ -871,6 +887,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT7 Bounce applies at any speed and a rest
 	// GodotBodyPair2D::pre_solve sets c.bounce = combine_bounce(A, B) * dv.n from the bodies' previous velocities with no
 	// speed threshold, and combine_bounce is clamp(a + b, 0, 1). The 2D restitution threshold is therefore 0.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const RID ground = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(200, 20))); // Top at y = -20.
 
 	SUBCASE("A box hitting the floor at 5 px/s with bounce 0.5 rebounds at 2.5 px/s") {

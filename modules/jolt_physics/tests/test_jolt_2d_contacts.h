@@ -41,6 +41,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Bodies overlapping deeper than the shape thi
 	// Shapes are prisms 2 * shape_half_depth = 2 m = 200 px thick. These 300 px boxes overlap by 250 px in the plane, so
 	// Jolt alone would resolve the overlap along Z, where the bodies cannot move, and they would stay inside each other.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box_shape = scope.rectangle(Vector2(150, 150));
 	const RID left = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), box_shape);
@@ -62,6 +63,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A pair that starts colliding is pushed apart
 	// pair starts to collide. Godot pushes the box out on the following steps; a cached "no collision" or a sleeping
 	// box would leave it inside.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
 	const Transform2D box_start(real_t(0.0), Vector2(0, -30));
@@ -117,6 +119,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A pair that starts colliding is pushed apart
 
 TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contacts reports them once it wakes, as in Godot") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
@@ -125,7 +128,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contac
 	// Settle and fall asleep without reporting, so Jolt has a cached pair from before reporting was on.
 	scope.step(120);
 
-	REQUIRE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
+	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)), "The body should be asleep.");
 
 	// GodotBody2D::set_max_contacts_reported wakes only a kinematic body: a sleeping rigid one stays asleep and reports
 	// nothing.
@@ -134,7 +137,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contac
 	CHECK(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
 
 	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 	CHECK(state->get_contact_count() == 0);
 
 	// Woken, it reports its contacts on the next step.
@@ -146,6 +149,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A sleeping body that starts reporting contac
 TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reported contacts, even to the same count") {
 	// GodotBody2D::set_max_contacts_reported always clears the contacts until the next step.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
@@ -154,8 +158,8 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reporte
 	scope.step(5);
 
 	PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(box);
-	REQUIRE(state != nullptr);
-	REQUIRE(state->get_contact_count() > 0);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
+	REQUIRE_OR_RETURN(state->get_contact_count() > 0, "The body should report a contact.");
 
 	scope.server->body_set_max_contacts_reported(box, 4);
 	CHECK(state->get_contact_count() == 0);
@@ -167,12 +171,13 @@ TEST_CASE("[Modules][JoltPhysics2D] Setting the contact count clears the reporte
 TEST_CASE("[Modules][JoltPhysics2D] Setting a sleeping kinematic body's contact count wakes it, even to the same count") {
 	// GodotBody2D::set_max_contacts_reported wakes a kinematic body for any non-zero count.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
 	scope.server->body_set_max_contacts_reported(box, 4);
 	scope.step();
 
 	scope.server->body_set_state(box, PS2DE::BODY_STATE_SLEEPING, true);
-	REQUIRE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
+	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)), "The body should be asleep.");
 
 	scope.server->body_set_max_contacts_reported(box, 4);
 	CHECK_FALSE(static_cast<bool>(scope.server->body_get_state(box, PS2DE::BODY_STATE_SLEEPING)));
