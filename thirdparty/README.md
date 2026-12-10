@@ -94,6 +94,7 @@ Patches:
 - `0009-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0010-remove-warning-silencers.patch` (EGP: removes the C4127, C4204, C4505, C4530 and GCC fallthrough/unused-function/class-memaccess silencers and fixes their causes: constant conditions use `if constexpr` or `#if BASISU_SUPPORT_SSE`, `[[fallthrough]]`, assert-only helpers under `#ifndef NDEBUG`; also fixes `vec::set(v0, v1, v2, v3)`, which cleared from element 5 instead of 4, see the commit)
 - `0011-remove-jpgd.patch` (EGP: removes the jpgd JPEG decoder (`encoder/jpgd.cpp`, `jpgd.h`) and basisu's `load_jpg`; EGP never reads source images through basisu's loaders, so `load_image` and `load_image_hdr` now return false for JPEG input like any other unsupported format. Removing it also removes jpgd's setjmp/longjmp error handling and its C4611 pragma, see the commit)
+- `0012-named-color-channels.patch` (EGP: removes the `#pragma warning(disable : 4201)` from `basisu.h` and names the three nameless r/g/b/a structs (`color32`, `color_rgba`, `color_rgba_i16`) `ch`, so accesses read `.ch.r`; layout unchanged, with size static_asserts, see the commit)
 
 
 ## brotli

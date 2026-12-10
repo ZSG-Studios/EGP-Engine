@@ -362,7 +362,7 @@ namespace basisu
 
 	uint16_t etc_block::pack_color5(const color_rgba& color, bool scaled, uint32_t bias)
 	{
-		return pack_color5(color.r, color.g, color.b, scaled, bias);
+		return pack_color5(color.ch.r, color.ch.g, color.ch.b, scaled, bias);
 	}
 
 	uint16_t etc_block::pack_color5(uint32_t r, uint32_t g, uint32_t b, bool scaled, uint32_t bias)
@@ -405,18 +405,18 @@ namespace basisu
 	void etc_block::unpack_color5(uint32_t& r, uint32_t& g, uint32_t& b, uint16_t packed_color5, bool scaled)
 	{
 		color_rgba c(unpack_color5(packed_color5, scaled, 0));
-		r = c.r;
-		g = c.g;
-		b = c.b;
+		r = c.ch.r;
+		g = c.ch.g;
+		b = c.ch.b;
 	}
 
 	bool etc_block::unpack_color5(color_rgba& result, uint16_t packed_color5, uint16_t packed_delta3, bool scaled, uint32_t alpha)
 	{
 		color_rgba_i16 dc(unpack_delta3(packed_delta3));
 
-		int b = (packed_color5 & 31U) + dc.b;
-		int g = ((packed_color5 >> 5U) & 31U) + dc.g;
-		int r = ((packed_color5 >> 10U) & 31U) + dc.r;
+		int b = (packed_color5 & 31U) + dc.ch.b;
+		int g = ((packed_color5 >> 5U) & 31U) + dc.ch.g;
+		int r = ((packed_color5 >> 10U) & 31U) + dc.ch.r;
 
 		bool success = true;
 		if (static_cast<uint32_t>(r | g | b) > 31U)
@@ -442,15 +442,15 @@ namespace basisu
 	{
 		color_rgba result;
 		const bool success = unpack_color5(result, packed_color5, packed_delta3, scaled, alpha);
-		r = result.r;
-		g = result.g;
-		b = result.b;
+		r = result.ch.r;
+		g = result.ch.g;
+		b = result.ch.b;
 		return success;
 	}
 
 	uint16_t etc_block::pack_delta3(const color_rgba_i16& color)
 	{
-		return pack_delta3(color.r, color.g, color.b);
+		return pack_delta3(color.ch.r, color.ch.g, color.ch.b);
 	}
 
 	uint16_t etc_block::pack_delta3(int r, int g, int b)
@@ -487,7 +487,7 @@ namespace basisu
 
 	uint16_t etc_block::pack_color4(const color_rgba& color, bool scaled, uint32_t bias)
 	{
-		return pack_color4(color.r, color.g, color.b, scaled, bias);
+		return pack_color4(color.ch.r, color.ch.g, color.ch.b, scaled, bias);
 	}
 
 	uint16_t etc_block::pack_color4(uint32_t r, uint32_t g, uint32_t b, bool scaled, uint32_t bias)
@@ -525,9 +525,9 @@ namespace basisu
 	void etc_block::unpack_color4(uint32_t& r, uint32_t& g, uint32_t& b, uint16_t packed_color4, bool scaled)
 	{
 		color_rgba c(unpack_color4(packed_color4, scaled, 0));
-		r = c.r;
-		g = c.g;
-		b = c.b;
+		r = c.ch.r;
+		g = c.ch.g;
+		b = c.ch.b;
 	}
 
 	void etc_block::get_diff_subblock_colors(color_rgba* pDst, uint16_t packed_color5, uint32_t table_idx)
@@ -876,9 +876,9 @@ namespace basisu
 				const uint32_t s = *pSelectors++;
 				const int yd_temp = pInten_table[s];
 				// Compute actual delta being applied to each pixel, taking into account clamping.
-				delta_sum_r += clamp<int>(base_color.r + yd_temp, 0, 255) - base_color.r;
-				delta_sum_g += clamp<int>(base_color.g + yd_temp, 0, 255) - base_color.g;
-				delta_sum_b += clamp<int>(base_color.b + yd_temp, 0, 255) - base_color.b;
+				delta_sum_r += clamp<int>(base_color.ch.r + yd_temp, 0, 255) - base_color.ch.r;
+				delta_sum_g += clamp<int>(base_color.ch.g + yd_temp, 0, 255) - base_color.ch.g;
+				delta_sum_b += clamp<int>(base_color.ch.b + yd_temp, 0, 255) - base_color.ch.b;
 			}
 
 			if ((!delta_sum_r) && (!delta_sum_g) && (!delta_sum_b))
@@ -946,7 +946,7 @@ namespace basisu
 
 	void etc1_optimizer::compute_internal_cluster_fit(uint32_t total_perms_to_try)
 	{
-		if ((!m_best_solution.m_valid) || ((m_br != m_best_solution.m_coords.m_unscaled_color.r) || (m_bg != m_best_solution.m_coords.m_unscaled_color.g) || (m_bb != m_best_solution.m_coords.m_unscaled_color.b)))
+		if ((!m_best_solution.m_valid) || ((m_br != m_best_solution.m_coords.m_unscaled_color.ch.r) || (m_bg != m_best_solution.m_coords.m_unscaled_color.ch.g) || (m_bb != m_best_solution.m_coords.m_unscaled_color.ch.b)))
 		{
 			evaluate_solution(etc1_solution_coordinates(m_br, m_bg, m_bb, 0, m_pParams->m_use_color4), m_trial_solution, &m_best_solution);
 		}
@@ -967,9 +967,9 @@ namespace basisu
 			{
 				const int yd_temp = pInten_table[q];
 
-				delta_sum_r += pNum_selectors[q] * (clamp<int>(base_color.r + yd_temp, 0, 255) - base_color.r);
-				delta_sum_g += pNum_selectors[q] * (clamp<int>(base_color.g + yd_temp, 0, 255) - base_color.g);
-				delta_sum_b += pNum_selectors[q] * (clamp<int>(base_color.b + yd_temp, 0, 255) - base_color.b);
+				delta_sum_r += pNum_selectors[q] * (clamp<int>(base_color.ch.r + yd_temp, 0, 255) - base_color.ch.r);
+				delta_sum_g += pNum_selectors[q] * (clamp<int>(base_color.ch.g + yd_temp, 0, 255) - base_color.ch.g);
+				delta_sum_b += pNum_selectors[q] * (clamp<int>(base_color.ch.b + yd_temp, 0, 255) - base_color.ch.b);
 			}
 
 			if ((!delta_sum_r) && (!delta_sum_g) && (!delta_sum_b))
@@ -1022,19 +1022,19 @@ namespace basisu
 		{
 			const color_rgba& c = m_pParams->m_pSrc_pixels[i];
 
-			min_r = basisu::minimum<int>(min_r, c.r);
-			min_g = basisu::minimum<int>(min_g, c.g);
-			min_b = basisu::minimum<int>(min_b, c.b);
+			min_r = basisu::minimum<int>(min_r, c.ch.r);
+			min_g = basisu::minimum<int>(min_g, c.ch.g);
+			min_b = basisu::minimum<int>(min_b, c.ch.b);
 
-			max_r = basisu::maximum<int>(max_r, c.r);
-			max_g = basisu::maximum<int>(max_g, c.g);
-			max_b = basisu::maximum<int>(max_b, c.b);
+			max_r = basisu::maximum<int>(max_r, c.ch.r);
+			max_g = basisu::maximum<int>(max_g, c.ch.g);
+			max_b = basisu::maximum<int>(max_b, c.ch.b);
 
-			const vec3F fc(c.r, c.g, c.b);
+			const vec3F fc(c.ch.r, c.ch.g, c.ch.b);
 
 			avg_color += fc;
 
-			m_luma[i] = static_cast<uint16_t>(c.r + c.g + c.b);
+			m_luma[i] = static_cast<uint16_t>(c.ch.r + c.ch.g + c.ch.b);
 			m_sorted_luma_indices[i] = i;
 		}
 		avg_color /= static_cast<float>(n);
@@ -1071,7 +1071,7 @@ namespace basisu
 	bool etc1_optimizer::check_for_redundant_solution(const etc1_solution_coordinates& coords)
 	{
 		// Hash first 3 bytes of color (RGB)
-		uint32_t kh = hash_hsieh((uint8_t*)&coords.m_unscaled_color.r, 3);
+		uint32_t kh = hash_hsieh((uint8_t*)&coords.m_unscaled_color.ch.r, 3);
 
 		uint32_t h0 = kh & cSolutionsTriedHashMask;
 		uint32_t h1 = (kh >> cSolutionsTriedHashBits) & cSolutionsTriedHashMask;
@@ -1106,21 +1106,21 @@ namespace basisu
 			return false;
 
 #if BASISU_DEBUG_ETC_ENCODER_DEEPER
-		printf("Eval solution: %u %u %u\n", coords.m_unscaled_color.r, coords.m_unscaled_color.g, coords.m_unscaled_color.b);
+		printf("Eval solution: %u %u %u\n", coords.m_unscaled_color.ch.r, coords.m_unscaled_color.ch.g, coords.m_unscaled_color.ch.b);
 #endif
 
 		trial_solution.m_valid = false;
 
 		if (m_pParams->m_constrain_against_base_color5)
 		{
-			const int dr = (int)coords.m_unscaled_color.r - (int)m_pParams->m_base_color5.r;
-			const int dg = (int)coords.m_unscaled_color.g - (int)m_pParams->m_base_color5.g;
-			const int db = (int)coords.m_unscaled_color.b - (int)m_pParams->m_base_color5.b;
+			const int dr = (int)coords.m_unscaled_color.ch.r - (int)m_pParams->m_base_color5.ch.r;
+			const int dg = (int)coords.m_unscaled_color.ch.g - (int)m_pParams->m_base_color5.ch.g;
+			const int db = (int)coords.m_unscaled_color.ch.b - (int)m_pParams->m_base_color5.ch.b;
 
 			if ((minimum(dr, dg, db) < cETC1ColorDeltaMin) || (maximum(dr, dg, db) > cETC1ColorDeltaMax))
 			{
 #if BASISU_DEBUG_ETC_ENCODER_DEEPER
-				printf("Eval failed due to constraint from %u %u %u\n", m_pParams->m_base_color5.r, m_pParams->m_base_color5.g, m_pParams->m_base_color5.b);
+				printf("Eval failed due to constraint from %u %u %u\n", m_pParams->m_base_color5.ch.r, m_pParams->m_base_color5.ch.g, m_pParams->m_base_color5.ch.b);
 #endif
 				return false;
 			}
@@ -1171,7 +1171,7 @@ namespace basisu
 			for (uint32_t s = 0; s < 4; s++)
 			{
 				const int yd = pInten_table[s];
-				block_colors[s].set(base_color.r + yd, base_color.g + yd, base_color.b + yd, 255);
+				block_colors[s].set(base_color.ch.r + yd, base_color.ch.g + yd, base_color.ch.b + yd, 255);
 			}
 
 			uint64_t total_error = 0;
@@ -1281,21 +1281,21 @@ namespace basisu
 			return false;
 
 #if BASISU_DEBUG_ETC_ENCODER_DEEPER
-		printf("Eval solution fast: %u %u %u\n", coords.m_unscaled_color.r, coords.m_unscaled_color.g, coords.m_unscaled_color.b);
+		printf("Eval solution fast: %u %u %u\n", coords.m_unscaled_color.ch.r, coords.m_unscaled_color.ch.g, coords.m_unscaled_color.ch.b);
 #endif
 
 		if (m_pParams->m_constrain_against_base_color5)
 		{
-			const int dr = (int)coords.m_unscaled_color.r - (int)m_pParams->m_base_color5.r;
-			const int dg = (int)coords.m_unscaled_color.g - (int)m_pParams->m_base_color5.g;
-			const int db = (int)coords.m_unscaled_color.b - (int)m_pParams->m_base_color5.b;
+			const int dr = (int)coords.m_unscaled_color.ch.r - (int)m_pParams->m_base_color5.ch.r;
+			const int dg = (int)coords.m_unscaled_color.ch.g - (int)m_pParams->m_base_color5.ch.g;
+			const int db = (int)coords.m_unscaled_color.ch.b - (int)m_pParams->m_base_color5.ch.b;
 
 			if ((minimum(dr, dg, db) < cETC1ColorDeltaMin) || (maximum(dr, dg, db) > cETC1ColorDeltaMax))
 			{
 				trial_solution.m_valid = false;
 
 #if BASISU_DEBUG_ETC_ENCODER_DEEPER
-				printf("Eval failed due to constraint from %u %u %u\n", m_pParams->m_base_color5.r, m_pParams->m_base_color5.g, m_pParams->m_base_color5.b);
+				printf("Eval failed due to constraint from %u %u %u\n", m_pParams->m_base_color5.ch.r, m_pParams->m_base_color5.ch.g, m_pParams->m_base_color5.ch.b);
 #endif
 				return false;
 			}
@@ -1319,9 +1319,9 @@ namespace basisu
 			for (uint32_t s = 0; s < 4; s++)
 			{
 				const int yd = pInten_table[s];
-				color_rgba block_color(base_color.r + yd, base_color.g + yd, base_color.b + yd, 255);
+				color_rgba block_color(base_color.ch.r + yd, base_color.ch.g + yd, base_color.ch.b + yd, 255);
 				block_colors[s] = block_color;
-				block_inten[s] = block_color.r + block_color.g + block_color.b;
+				block_inten[s] = block_color.ch.r + block_color.ch.g + block_color.ch.b;
 			}
 
 			// evaluate_solution_fast() enforces/assumes a total ordering of the input colors along the intensity (1,1,1) axis to more quickly classify the inputs to selectors.

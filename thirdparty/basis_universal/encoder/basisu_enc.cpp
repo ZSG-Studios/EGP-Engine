@@ -432,10 +432,10 @@ namespace basisu
 
 			for (int x = 0; x < w; x++)
 			{
-				pDst->r = pSrc[0];
-				pDst->g = pSrc[1];
-				pDst->b = pSrc[2];
-				pDst->a = (n_chans == 3) ? 255 : pSrc[3];
+				pDst->ch.r = pSrc[0];
+				pDst->ch.g = pSrc[1];
+				pDst->ch.b = pSrc[2];
+				pDst->ch.a = (n_chans == 3) ? 255 : pSrc[3];
 
 				pSrc += n_chans;
 				++pDst;
@@ -739,9 +739,9 @@ namespace basisu
 					const color_rgba* pSrc = &img(0, y);
 					for (uint32_t x = 0; x < img.get_width(); x++)
 					{
-						pDst[0] = pSrc->r;
-						pDst[1] = pSrc->g;
-						pDst[2] = pSrc->b;
+						pDst[0] = pSrc->ch.r;
+						pDst[1] = pSrc->ch.g;
+						pDst[2] = pSrc->ch.b;
 						
 						pSrc++;
 						pDst += 3;
@@ -2485,10 +2485,10 @@ namespace basisu
 
 					for (uint32_t i = 0; i < hdr.m_cmap_len; i++)
 					{
-						pal[i].r = pSrc[i * 4 + 2];
-						pal[i].g = pSrc[i * 4 + 1];
-						pal[i].b = pSrc[i * 4 + 0];
-						pal[i].a = pSrc[i * 4 + 3];
+						pal[i].ch.r = pSrc[i * 4 + 2];
+						pal[i].ch.g = pSrc[i * 4 + 1];
+						pal[i].ch.b = pSrc[i * 4 + 0];
+						pal[i].ch.a = pSrc[i * 4 + 3];
 					}
 
 					bytes_remaining -= pal_size;
@@ -2502,10 +2502,10 @@ namespace basisu
 
 					for (uint32_t i = 0; i < hdr.m_cmap_len; i++)
 					{
-						pal[i].r = pSrc[i * 3 + 2];
-						pal[i].g = pSrc[i * 3 + 1];
-						pal[i].b = pSrc[i * 3 + 0];
-						pal[i].a = 255;
+						pal[i].ch.r = pSrc[i * 3 + 2];
+						pal[i].ch.g = pSrc[i * 3 + 1];
+						pal[i].ch.b = pSrc[i * 3 + 0];
+						pal[i].ch.a = 255;
 					}
 
 					bytes_remaining -= pal_size;
@@ -2521,10 +2521,10 @@ namespace basisu
 					{
 						const uint32_t v = pSrc[i * 2 + 0] | (pSrc[i * 2 + 1] << 8);
 
-						pal[i].r = (((v >> 10) & 31) * 255 + 15) / 31;
-						pal[i].g = (((v >> 5) & 31) * 255 + 15) / 31;
-						pal[i].b = ((v & 31) * 255 + 15) / 31;
-						pal[i].a = 255;
+						pal[i].ch.r = (((v >> 10) & 31) * 255 + 15) / 31;
+						pal[i].ch.g = (((v >> 5) & 31) * 255 + 15) / 31;
+						pal[i].ch.b = ((v & 31) * 255 + 15) / 31;
+						pal[i].ch.a = 255;
 					}
 
 					bytes_remaining -= pal_size;
@@ -2704,10 +2704,10 @@ namespace basisu
 						for (int i = 0; i < width; i++, pLine_data++, pDst += dst_stride)
 						{
 							const uint32_t c = *pLine_data;
-							pDst[0] = pal[c].r;
-							pDst[1] = pal[c].g;
-							pDst[2] = pal[c].b;
-							pDst[3] = pal[c].a;
+							pDst[0] = pal[c].ch.r;
+							pDst[1] = pal[c].ch.g;
+							pDst[2] = pal[c].ch.b;
+							pDst[3] = pal[c].ch.a;
 						}
 					}
 					else
@@ -2716,9 +2716,9 @@ namespace basisu
 						for (int i = 0; i < width; i++, pLine_data++, pDst += dst_stride)
 						{
 							const uint32_t c = *pLine_data;
-							pDst[0] = pal[c].r;
-							pDst[1] = pal[c].g;
-							pDst[2] = pal[c].b;
+							pDst[0] = pal[c].ch.r;
+							pDst[1] = pal[c].ch.g;
+							pDst[2] = pal[c].ch.b;
 						}
 					}
 				}

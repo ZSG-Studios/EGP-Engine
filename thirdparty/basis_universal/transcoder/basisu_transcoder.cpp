@@ -609,9 +609,9 @@ namespace basist
 
 			set_base5_color(pack_color5(c0_unscaled, false));
 
-			int dr = c1_unscaled.r - c0_unscaled.r;
-			int dg = c1_unscaled.g - c0_unscaled.g;
-			int db = c1_unscaled.b - c0_unscaled.b;
+			int dr = c1_unscaled.ch.r - c0_unscaled.ch.r;
+			int dg = c1_unscaled.ch.g - c0_unscaled.ch.g;
+			int db = c1_unscaled.ch.b - c0_unscaled.ch.b;
 
 			set_delta3_color(pack_delta3(dr, dg, db));
 		}
@@ -622,9 +622,9 @@ namespace basist
 
 			set_base5_color(pack_color5(c0_unscaled, false));
 
-			int dr = c1_unscaled.r - c0_unscaled.r;
-			int dg = c1_unscaled.g - c0_unscaled.g;
-			int db = c1_unscaled.b - c0_unscaled.b;
+			int dr = c1_unscaled.ch.r - c0_unscaled.ch.r;
+			int dg = c1_unscaled.ch.g - c0_unscaled.ch.g;
+			int db = c1_unscaled.ch.b - c0_unscaled.ch.b;
 
 			if (((dr < cETC1ColorDeltaMin) || (dr > cETC1ColorDeltaMax)) ||
 				((dg < cETC1ColorDeltaMin) || (dg > cETC1ColorDeltaMax)) ||
@@ -720,15 +720,15 @@ namespace basist
 
 			const int* pInten_table = g_etc1_inten_tables[get_inten_table(subblock_index)];
 
-			pBlock_colors[0].set_noclamp_rgba(clamp255(b.r + pInten_table[0]), clamp255(b.g + pInten_table[0]), clamp255(b.b + pInten_table[0]), 255);
-			pBlock_colors[1].set_noclamp_rgba(clamp255(b.r + pInten_table[1]), clamp255(b.g + pInten_table[1]), clamp255(b.b + pInten_table[1]), 255);
-			pBlock_colors[2].set_noclamp_rgba(clamp255(b.r + pInten_table[2]), clamp255(b.g + pInten_table[2]), clamp255(b.b + pInten_table[2]), 255);
-			pBlock_colors[3].set_noclamp_rgba(clamp255(b.r + pInten_table[3]), clamp255(b.g + pInten_table[3]), clamp255(b.b + pInten_table[3]), 255);
+			pBlock_colors[0].set_noclamp_rgba(clamp255(b.ch.r + pInten_table[0]), clamp255(b.ch.g + pInten_table[0]), clamp255(b.ch.b + pInten_table[0]), 255);
+			pBlock_colors[1].set_noclamp_rgba(clamp255(b.ch.r + pInten_table[1]), clamp255(b.ch.g + pInten_table[1]), clamp255(b.ch.b + pInten_table[1]), 255);
+			pBlock_colors[2].set_noclamp_rgba(clamp255(b.ch.r + pInten_table[2]), clamp255(b.ch.g + pInten_table[2]), clamp255(b.ch.b + pInten_table[2]), 255);
+			pBlock_colors[3].set_noclamp_rgba(clamp255(b.ch.r + pInten_table[3]), clamp255(b.ch.g + pInten_table[3]), clamp255(b.ch.b + pInten_table[3]), 255);
 		}
 
 		static uint16_t pack_color4(const color32& color, bool scaled, uint32_t bias = 127U)
 		{
-			return pack_color4(color.r, color.g, color.b, scaled, bias);
+			return pack_color4(color.ch.r, color.ch.g, color.ch.b, scaled, bias);
 		}
 
 		static uint16_t pack_color4(uint32_t r, uint32_t g, uint32_t b, bool scaled, uint32_t bias = 127U)
@@ -749,7 +749,7 @@ namespace basist
 
 		static uint16_t pack_color5(const color32& color, bool scaled, uint32_t bias = 127U)
 		{
-			return pack_color5(color.r, color.g, color.b, scaled, bias);
+			return pack_color5(color.ch.r, color.ch.g, color.ch.b, scaled, bias);
 		}
 
 		static uint16_t pack_color5(uint32_t r, uint32_t g, uint32_t b, bool scaled, uint32_t bias = 127U)
@@ -770,7 +770,7 @@ namespace basist
 
 		uint16_t pack_delta3(const color32& color)
 		{
-			return pack_delta3(color.r, color.g, color.b);
+			return pack_delta3(color.ch.r, color.ch.g, color.ch.b);
 		}
 
 		uint16_t pack_delta3(int r, int g, int b)
@@ -815,9 +815,9 @@ namespace basist
 		static void unpack_color5(uint32_t& r, uint32_t& g, uint32_t& b, uint16_t packed_color5, bool scaled)
 		{
 			color32 c(unpack_color5(packed_color5, scaled, 0));
-			r = c.r;
-			g = c.g;
-			b = c.b;
+			r = c.ch.r;
+			g = c.ch.g;
+			b = c.ch.b;
 		}
 				
 		static void unpack_color5(color32& result, uint16_t packed_color5, bool scaled)
@@ -873,9 +873,9 @@ namespace basist
 		static void unpack_color4(uint32_t& r, uint32_t& g, uint32_t& b, uint16_t packed_color4, bool scaled)
 		{
 			color32 c(unpack_color4(packed_color4, scaled, 0));
-			r = c.r;
-			g = c.g;
-			b = c.b;
+			r = c.ch.r;
+			g = c.ch.g;
+			b = c.ch.b;
 		}
 
 		static void get_diff_subblock_colors(color32* pDst, uint16_t packed_color5, uint32_t table_idx)
@@ -918,25 +918,25 @@ namespace basist
 		{
 			color32 b(base_color5);
 
-			b.r = (b.r << 3) | (b.r >> 2);
-			b.g = (b.g << 3) | (b.g >> 2);
-			b.b = (b.b << 3) | (b.b >> 2);
+			b.ch.r = (b.ch.r << 3) | (b.ch.r >> 2);
+			b.ch.g = (b.ch.g << 3) | (b.ch.g >> 2);
+			b.ch.b = (b.ch.b << 3) | (b.ch.b >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
-			pBlock_colors[0].set(clamp255(b.r + pInten_table[0]), clamp255(b.g + pInten_table[0]), clamp255(b.b + pInten_table[0]), 255);
-			pBlock_colors[1].set(clamp255(b.r + pInten_table[1]), clamp255(b.g + pInten_table[1]), clamp255(b.b + pInten_table[1]), 255);
-			pBlock_colors[2].set(clamp255(b.r + pInten_table[2]), clamp255(b.g + pInten_table[2]), clamp255(b.b + pInten_table[2]), 255);
-			pBlock_colors[3].set(clamp255(b.r + pInten_table[3]), clamp255(b.g + pInten_table[3]), clamp255(b.b + pInten_table[3]), 255);
+			pBlock_colors[0].set(clamp255(b.ch.r + pInten_table[0]), clamp255(b.ch.g + pInten_table[0]), clamp255(b.ch.b + pInten_table[0]), 255);
+			pBlock_colors[1].set(clamp255(b.ch.r + pInten_table[1]), clamp255(b.ch.g + pInten_table[1]), clamp255(b.ch.b + pInten_table[1]), 255);
+			pBlock_colors[2].set(clamp255(b.ch.r + pInten_table[2]), clamp255(b.ch.g + pInten_table[2]), clamp255(b.ch.b + pInten_table[2]), 255);
+			pBlock_colors[3].set(clamp255(b.ch.r + pInten_table[3]), clamp255(b.ch.g + pInten_table[3]), clamp255(b.ch.b + pInten_table[3]), 255);
 		}
 
 		static void get_block_color5(const color32& base_color5, uint32_t inten_table, uint32_t index, uint32_t& r, uint32_t &g, uint32_t &b)
 		{
 			assert(index < 4);
 
-			uint32_t br = (base_color5.r << 3) | (base_color5.r >> 2);
-			uint32_t bg = (base_color5.g << 3) | (base_color5.g >> 2);
-			uint32_t bb = (base_color5.b << 3) | (base_color5.b >> 2);
+			uint32_t br = (base_color5.ch.r << 3) | (base_color5.ch.r >> 2);
+			uint32_t bg = (base_color5.ch.g << 3) | (base_color5.ch.g >> 2);
+			uint32_t bb = (base_color5.ch.b << 3) | (base_color5.ch.b >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
@@ -949,7 +949,7 @@ namespace basist
 		{
 			assert(index < 4);
 						
-			uint32_t br = (base_color5.r << 3) | (base_color5.r >> 2);
+			uint32_t br = (base_color5.ch.r << 3) | (base_color5.ch.r >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
@@ -958,7 +958,7 @@ namespace basist
 
 		static void get_block_colors5_g(int* pBlock_colors, const color32& base_color5, uint32_t inten_table)
 		{
-			const int g = (base_color5.g << 3) | (base_color5.g >> 2);
+			const int g = (base_color5.ch.g << 3) | (base_color5.ch.g >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
@@ -972,26 +972,26 @@ namespace basist
 		{
 			color32 b(base_color5);
 
-			b.r = (b.r << 3) | (b.r >> 2);
-			b.g = (b.g << 3) | (b.g >> 2);
-			b.b = (b.b << 3) | (b.b >> 2);
+			b.ch.r = (b.ch.r << 3) | (b.ch.r >> 2);
+			b.ch.g = (b.ch.g << 3) | (b.ch.g >> 2);
+			b.ch.b = (b.ch.b << 3) | (b.ch.b >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
-			pBlock_colors[0].set(clamp255(b.r + pInten_table[l]), clamp255(b.g + pInten_table[l]), clamp255(b.b + pInten_table[l]), 255);
-			pBlock_colors[1].set(clamp255(b.r + pInten_table[h]), clamp255(b.g + pInten_table[h]), clamp255(b.b + pInten_table[h]), 255);
+			pBlock_colors[0].set(clamp255(b.ch.r + pInten_table[l]), clamp255(b.ch.g + pInten_table[l]), clamp255(b.ch.b + pInten_table[l]), 255);
+			pBlock_colors[1].set(clamp255(b.ch.r + pInten_table[h]), clamp255(b.ch.g + pInten_table[h]), clamp255(b.ch.b + pInten_table[h]), 255);
 		}
 
 		static void get_block_colors5_bounds_g(uint32_t* pBlock_colors, const color32& base_color5, uint32_t inten_table, uint32_t l = 0, uint32_t h = 3)
 		{
 			color32 b(base_color5);
 
-			b.g = (b.g << 3) | (b.g >> 2);
+			b.ch.g = (b.ch.g << 3) | (b.ch.g >> 2);
 
 			const int* pInten_table = g_etc1_inten_tables[inten_table];
 
-			pBlock_colors[0] = clamp255(b.g + pInten_table[l]);
-			pBlock_colors[1] = clamp255(b.g + pInten_table[h]);
+			pBlock_colors[0] = clamp255(b.ch.g + pInten_table[l]);
+			pBlock_colors[1] = clamp255(b.ch.g + pInten_table[h]);
 		}
 	};
 
@@ -1066,7 +1066,7 @@ namespace basist
 
 		static uint16_t pack_color(const color32& color, bool scaled, uint32_t bias = 127U)
 		{
-			uint32_t r = color.r, g = color.g, b = color.b;
+			uint32_t r = color.ch.r, g = color.ch.g, b = color.ch.b;
 			if (scaled)
 			{
 				r = (r * 31U + bias) / 255U;
@@ -1231,7 +1231,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1_to_dxt1_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1_to_dxt1_selector_mappings[m][s]];
 
 									total_err += err * err;
 								}
@@ -1307,7 +1307,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1_to_dxt1_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1_to_dxt1_selector_mappings[m][s]];
 
 									total_err += err * err;
 								}
@@ -1806,7 +1806,7 @@ namespace basist
 					uint8_t pixels[4];
 					uint32_t num_pixels = 0;
 					for (uint32_t s = low_selector; s <= high_selector; s++)
-						pixels[num_pixels++] = block_colors[s].g;
+						pixels[num_pixels++] = block_colors[s].ch.g;
 
 					pack_eac_a8_results pack_results;
 					pack_eac_a8_exhaustive(pack_results, pixels, num_pixels);
@@ -1938,7 +1938,7 @@ namespace basist
 					uint8_t pixels[4];
 					uint32_t num_pixels = 0;
 					for (uint32_t s = low_selector; s <= high_selector; s++)
-						pixels[num_pixels++] = block_colors[s].g;
+						pixels[num_pixels++] = block_colors[s].ch.g;
 
 					pack_eac_r11_results pack_results;
 					pack_eac_r11_exhaustive(pack_results, pixels, num_pixels);
@@ -2229,13 +2229,13 @@ namespace basist
 
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r0 = block_colors[0].r;
-			const uint32_t g0 = block_colors[0].g;
-			const uint32_t b0 = block_colors[0].b;
+			const uint32_t r0 = block_colors[0].ch.r;
+			const uint32_t g0 = block_colors[0].ch.g;
+			const uint32_t b0 = block_colors[0].ch.b;
 
-			const uint32_t r1 = block_colors[3].r;
-			const uint32_t g1 = block_colors[3].g;
-			const uint32_t b1 = block_colors[3].b;
+			const uint32_t r1 = block_colors[3].ch.r;
+			const uint32_t g1 = block_colors[3].ch.g;
+			const uint32_t b1 = block_colors[3].ch.b;
 
 			uint32_t max16 = (g_bc1_match5_equals_0[r0].m_hi << 11) | (g_bc1_match6_equals_0[g0].m_hi << 5) | g_bc1_match5_equals_0[b0].m_hi;
 			uint32_t min16 = (g_bc1_match5_equals_0[r1].m_hi << 11) | (g_bc1_match6_equals_0[g1].m_hi << 5) | g_bc1_match5_equals_0[b1].m_hi;
@@ -2292,9 +2292,9 @@ namespace basist
 		const uint32_t selector_range_table = g_etc1_to_dxt1_selector_range_index[low_selector][high_selector];
 
 		//[32][8][RANGES][MAPPING]
-		const etc1_to_dxt1_56_solution* pTable_r = &g_etc1_to_dxt_5[(inten_table * 32 + base_color.r) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
-		const etc1_to_dxt1_56_solution* pTable_g = &g_etc1_to_dxt_6[(inten_table * 32 + base_color.g) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
-		const etc1_to_dxt1_56_solution* pTable_b = &g_etc1_to_dxt_5[(inten_table * 32 + base_color.b) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
+		const etc1_to_dxt1_56_solution* pTable_r = &g_etc1_to_dxt_5[(inten_table * 32 + base_color.ch.r) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
+		const etc1_to_dxt1_56_solution* pTable_g = &g_etc1_to_dxt_6[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
+		const etc1_to_dxt1_56_solution* pTable_b = &g_etc1_to_dxt_5[(inten_table * 32 + base_color.ch.b) * (NUM_ETC1_TO_DXT1_SELECTOR_RANGES * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_DXT1_SELECTOR_MAPPINGS];
 
 		uint32_t best_err = UINT_MAX;
 		uint32_t best_mapping = 0;
@@ -2486,11 +2486,11 @@ namespace basist
 		color32 color0((l >> 11) & 31, (l >> 5) & 63, l & 31, 255);
 		color32 color1((h >> 11) & 31, (h >> 5) & 63, h & 31, 255);
 
-		uint32_t g0 = color0.g & 1;
-		uint32_t g1 = color1.g & 1;
+		uint32_t g0 = color0.ch.g & 1;
+		uint32_t g1 = color1.ch.g & 1;
 		
-		color0.g >>= 1;
-		color1.g >>= 1;
+		color0.ch.g >>= 1;
+		color1.ch.g >>= 1;
 
 		blk.m_selectors[0] = conv_dxt1_to_fxt1_sels(blk.m_selectors[0]);
 		blk.m_selectors[1] = conv_dxt1_to_fxt1_sels(blk.m_selectors[1]);
@@ -2513,18 +2513,18 @@ namespace basist
 			pBlock->m_hi.m_mode = 1; 
 			pBlock->m_hi.m_alpha = 0;
 			pBlock->m_hi.m_glsb = g1 | (g1 << 1);
-			pBlock->m_hi.m_r0 = color0.r;
-			pBlock->m_hi.m_g0 = color0.g;
-			pBlock->m_hi.m_b0 = color0.b;
-			pBlock->m_hi.m_r1 = color1.r;
-			pBlock->m_hi.m_g1 = color1.g;
-			pBlock->m_hi.m_b1 = color1.b;
-			pBlock->m_hi.m_r2 = color0.r;
-			pBlock->m_hi.m_g2 = color0.g;
-			pBlock->m_hi.m_b2 = color0.b;
-			pBlock->m_hi.m_r3 = color1.r;
-			pBlock->m_hi.m_g3 = color1.g;
-			pBlock->m_hi.m_b3 = color1.b;
+			pBlock->m_hi.m_r0 = color0.ch.r;
+			pBlock->m_hi.m_g0 = color0.ch.g;
+			pBlock->m_hi.m_b0 = color0.ch.b;
+			pBlock->m_hi.m_r1 = color1.ch.r;
+			pBlock->m_hi.m_g1 = color1.ch.g;
+			pBlock->m_hi.m_b1 = color1.ch.b;
+			pBlock->m_hi.m_r2 = color0.ch.r;
+			pBlock->m_hi.m_g2 = color0.ch.g;
+			pBlock->m_hi.m_b2 = color0.ch.b;
+			pBlock->m_hi.m_r3 = color1.ch.r;
+			pBlock->m_hi.m_g3 = color1.ch.g;
+			pBlock->m_hi.m_b3 = color1.ch.b;
 			pBlock->m_sels[0] = blk.m_selectors[0];
 			pBlock->m_sels[1] = blk.m_selectors[1];
 			pBlock->m_sels[2] = blk.m_selectors[2];
@@ -2539,12 +2539,12 @@ namespace basist
 		else
 		{
 			pBlock->m_hi.m_glsb = (pBlock->m_hi.m_glsb & 1) | (g1 << 1);
-			pBlock->m_hi.m_r2 = color0.r;
-			pBlock->m_hi.m_g2 = color0.g;
-			pBlock->m_hi.m_b2 = color0.b;
-			pBlock->m_hi.m_r3 = color1.r;
-			pBlock->m_hi.m_g3 = color1.g;
-			pBlock->m_hi.m_b3 = color1.b;
+			pBlock->m_hi.m_r2 = color0.ch.r;
+			pBlock->m_hi.m_g2 = color0.ch.g;
+			pBlock->m_hi.m_b2 = color0.ch.b;
+			pBlock->m_hi.m_r3 = color1.ch.r;
+			pBlock->m_hi.m_g3 = color1.ch.g;
+			pBlock->m_hi.m_b3 = color1.ch.b;
 			pBlock->m_sels[4] = blk.m_selectors[0];
 			pBlock->m_sels[5] = blk.m_selectors[1];
 			pBlock->m_sels[6] = blk.m_selectors[2];
@@ -2786,27 +2786,27 @@ namespace basist
 
 		static uint32_t get_block_values6(color32* pDst, uint32_t l, uint32_t h)
 		{
-			pDst[0].a = static_cast<uint8_t>(l);
-			pDst[1].a = static_cast<uint8_t>(h);
-			pDst[2].a = static_cast<uint8_t>((l * 4 + h) / 5);
-			pDst[3].a = static_cast<uint8_t>((l * 3 + h * 2) / 5);
-			pDst[4].a = static_cast<uint8_t>((l * 2 + h * 3) / 5);
-			pDst[5].a = static_cast<uint8_t>((l + h * 4) / 5);
-			pDst[6].a = 0;
-			pDst[7].a = 255;
+			pDst[0].ch.a = static_cast<uint8_t>(l);
+			pDst[1].ch.a = static_cast<uint8_t>(h);
+			pDst[2].ch.a = static_cast<uint8_t>((l * 4 + h) / 5);
+			pDst[3].ch.a = static_cast<uint8_t>((l * 3 + h * 2) / 5);
+			pDst[4].ch.a = static_cast<uint8_t>((l * 2 + h * 3) / 5);
+			pDst[5].ch.a = static_cast<uint8_t>((l + h * 4) / 5);
+			pDst[6].ch.a = 0;
+			pDst[7].ch.a = 255;
 			return 6;
 		}
 
 		static uint32_t get_block_values8(color32* pDst, uint32_t l, uint32_t h)
 		{
-			pDst[0].a = static_cast<uint8_t>(l);
-			pDst[1].a = static_cast<uint8_t>(h);
-			pDst[2].a = static_cast<uint8_t>((l * 6 + h) / 7);
-			pDst[3].a = static_cast<uint8_t>((l * 5 + h * 2) / 7);
-			pDst[4].a = static_cast<uint8_t>((l * 4 + h * 3) / 7);
-			pDst[5].a = static_cast<uint8_t>((l * 3 + h * 4) / 7);
-			pDst[6].a = static_cast<uint8_t>((l * 2 + h * 5) / 7);
-			pDst[7].a = static_cast<uint8_t>((l + h * 6) / 7);
+			pDst[0].ch.a = static_cast<uint8_t>(l);
+			pDst[1].ch.a = static_cast<uint8_t>(h);
+			pDst[2].ch.a = static_cast<uint8_t>((l * 6 + h) / 7);
+			pDst[3].ch.a = static_cast<uint8_t>((l * 5 + h * 2) / 7);
+			pDst[4].ch.a = static_cast<uint8_t>((l * 4 + h * 3) / 7);
+			pDst[5].ch.a = static_cast<uint8_t>((l * 3 + h * 4) / 7);
+			pDst[6].ch.a = static_cast<uint8_t>((l * 2 + h * 5) / 7);
+			pDst[7].ch.a = static_cast<uint8_t>((l + h * 6) / 7);
 			return 8;
 		}
 
@@ -2848,8 +2848,8 @@ namespace basist
 
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r0 = block_colors[low_selector].r;
-			const uint32_t r1 = block_colors[high_selector].r;
+			const uint32_t r0 = block_colors[low_selector].ch.r;
+			const uint32_t r1 = block_colors[high_selector].ch.r;
 
 			pDst_block->set_low_alpha(r0);
 			pDst_block->set_high_alpha(r1);
@@ -2874,7 +2874,7 @@ namespace basist
 		if (selector_range_table >= NUM_DXT5A_SELECTOR_RANGES)
 			selector_range_table = 0;
 
-		const etc1_g_to_dxt5a_conversion* pTable_entry = &g_etc1_g_to_dxt5a[base_color.r + inten_table * 32][selector_range_table];
+		const etc1_g_to_dxt5a_conversion* pTable_entry = &g_etc1_g_to_dxt5a[base_color.ch.r + inten_table * 32][selector_range_table];
 
 		pDst_block->set_low_alpha(pTable_entry->m_lo);
 		pDst_block->set_high_alpha(pTable_entry->m_hi);
@@ -3150,7 +3150,7 @@ namespace basist
 		inline uint32_t get_endpoint_l8(uint32_t endpoint_index) const
 		{
 			color32 c(get_endpoint_8888(endpoint_index));
-			return c.r + c.g + c.b + c.a;
+			return c.ch.r + c.ch.g + c.ch.b + c.ch.a;
 		}
 				
 		inline uint32_t get_opaque_endpoint_l0() const
@@ -3325,7 +3325,7 @@ namespace basist
 		{
 			assert(endpoint_index < 2);
 
-			int a = g_pvrtc_alpha_floor[c.a];
+			int a = g_pvrtc_alpha_floor[c.ch.a];
 			if (a == 8)
 			{
 				// 554 or 555
@@ -3356,7 +3356,7 @@ namespace basist
 		{
 			assert(endpoint_index < 2);
 
-			int a = g_pvrtc_alpha_ceil[c.a];
+			int a = g_pvrtc_alpha_ceil[c.ch.a];
 			if (a == 8)
 			{
 				// 554 or 555
@@ -3518,7 +3518,7 @@ namespace basist
 	static uint32_t get_endpoint_l8(uint32_t endpoints, uint32_t endpoint_index)
 	{
 		color32 c(get_endpoint_8888(endpoints, endpoint_index));
-		return c.r + c.g + c.b + c.a;
+		return c.ch.r + c.ch.g + c.ch.b + c.ch.a;
 	}
 #endif
 
@@ -3781,7 +3781,7 @@ namespace basist
 				block_colors_y_x16[2] = basisu::clamp<int>(by + pInten_table48[2], 0, 48 * 255);
 				block_colors_y_x16[3] = basisu::clamp<int>(by + pInten_table48[3], 0, 48 * 255);
 
-				uint32_t alpha_base_g = g_etc_5_to_8[pAlpha_endpoints->m_color5.g] * 16;
+				uint32_t alpha_base_g = g_etc_5_to_8[pAlpha_endpoints->m_color5.ch.g] * 16;
 				const int* pInten_table16 = g_etc1_inten_tables16[pAlpha_endpoints->m_inten5];
 				int alpha_block_colors_x16[4];
 				alpha_block_colors_x16[0] = basisu::clamp<int>(alpha_base_g + pInten_table16[0], 0, 16 * 255);
@@ -4092,7 +4092,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1_to_bc7_m5_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1_to_bc7_m5_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -4171,7 +4171,7 @@ namespace basist
 								int best_k = 0;
 								for (int k = 0; k < 4; k++)
 								{
-									int mapping_err = block_colors[s].g - colors[k];
+									int mapping_err = block_colors[s].ch.g - colors[k];
 									mapping_err *= mapping_err;
 
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -4307,9 +4307,9 @@ namespace basist
 		const uint32_t low_selector = pSelector->m_lo_selector;
 		const uint32_t high_selector = pSelector->m_hi_selector;
 
-		const uint32_t base_color_r = pEndpoints->m_color5.r;
-		const uint32_t base_color_g = pEndpoints->m_color5.g;
-		const uint32_t base_color_b = pEndpoints->m_color5.b;
+		const uint32_t base_color_r = pEndpoints->m_color5.ch.r;
+		const uint32_t base_color_g = pEndpoints->m_color5.ch.g;
+		const uint32_t base_color_b = pEndpoints->m_color5.ch.b;
 		const uint32_t inten_table = pEndpoints->m_inten5;
 
 		if (pSelector->m_num_unique_selectors == 1)
@@ -4336,13 +4336,13 @@ namespace basist
 
 			decoder_etc_block::get_block_colors5(block_colors, color32(base_color_r, base_color_g, base_color_b, 255), inten_table);
 
-			const uint32_t r0 = block_colors[low_selector].r;
-			const uint32_t g0 = block_colors[low_selector].g;
-			const uint32_t b0 = block_colors[low_selector].b;
+			const uint32_t r0 = block_colors[low_selector].ch.r;
+			const uint32_t g0 = block_colors[low_selector].ch.g;
+			const uint32_t b0 = block_colors[low_selector].ch.b;
 
-			const uint32_t r1 = block_colors[high_selector].r;
-			const uint32_t g1 = block_colors[high_selector].g;
-			const uint32_t b1 = block_colors[high_selector].b;
+			const uint32_t r1 = block_colors[high_selector].ch.r;
+			const uint32_t g1 = block_colors[high_selector].ch.g;
+			const uint32_t b1 = block_colors[high_selector].ch.b;
 
 			pDst_block->m_lo.m_r0 = r0 >> 1;
 			pDst_block->m_lo.m_g0 = g0 >> 1;
@@ -4459,7 +4459,7 @@ namespace basist
 		const uint32_t low_selector = pSelector->m_lo_selector;
 		const uint32_t high_selector = pSelector->m_hi_selector;
 
-		const uint32_t base_color_r = pEndpoints->m_color5.r;
+		const uint32_t base_color_r = pEndpoints->m_color5.ch.r;
 		const uint32_t inten_table = pEndpoints->m_inten5;
 
 		if (pSelector->m_num_unique_selectors == 1)
@@ -4578,7 +4578,7 @@ namespace basist
 
 	static inline vec3F color32_to_vec3F(const color32& c)
 	{
-		return vec3F(c.r, c.g, c.b);
+		return vec3F(c.ch.r, c.ch.g, c.ch.b);
 	}
 
 	static inline vec3F color5_to_ycocg(const endpoint& e)
@@ -4792,7 +4792,7 @@ namespace basist
 		if (selector_range_table >= NUM_ETC2_EAC_SELECTOR_RANGES)
 			selector_range_table = 0;
 
-		const etc1_g_to_eac_conversion* pTable_entry = &s_etc1_g_to_etc2_a8[base_color.r + inten_table * 32][selector_range_table];
+		const etc1_g_to_eac_conversion* pTable_entry = &s_etc1_g_to_etc2_a8[base_color.ch.r + inten_table * 32][selector_range_table];
 
 		pDst_block->m_base = pTable_entry->m_base;
 		pDst_block->m_table = pTable_entry->m_table_mul >> 4;
@@ -5111,7 +5111,7 @@ namespace basist
 		if (selector_range_table >= NUM_ETC2_EAC_SELECTOR_RANGES)
 			selector_range_table = 0;
 
-		const etc1_g_to_eac_conversion* pTable_entry = &s_etc1_g_to_etc2_r11[base_color.r + inten_table * 32][selector_range_table];
+		const etc1_g_to_eac_conversion* pTable_entry = &s_etc1_g_to_etc2_r11[base_color.ch.r + inten_table * 32][selector_range_table];
 
 		pDst_block->m_base = pTable_entry->m_base;
 		pDst_block->m_table = pTable_entry->m_table_mul >> 4;
@@ -5245,7 +5245,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1_to_astc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1_to_astc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -5343,7 +5343,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1_to_astc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1_to_astc_selector_mappings[m][s]];
 
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
 									// the low/high selectors which are clamping to either 0 or 255.
@@ -5790,13 +5790,13 @@ namespace basist
 			color32 block_colors[4];
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			blk.m_endpoints[0] = block_colors[low_selector].r;
-			blk.m_endpoints[2] = block_colors[low_selector].g;
-			blk.m_endpoints[4] = block_colors[low_selector].b;
+			blk.m_endpoints[0] = block_colors[low_selector].ch.r;
+			blk.m_endpoints[2] = block_colors[low_selector].ch.g;
+			blk.m_endpoints[4] = block_colors[low_selector].ch.b;
 
-			blk.m_endpoints[1] = block_colors[high_selector].r;
-			blk.m_endpoints[3] = block_colors[high_selector].g;
-			blk.m_endpoints[5] = block_colors[high_selector].b;
+			blk.m_endpoints[1] = block_colors[high_selector].ch.r;
+			blk.m_endpoints[3] = block_colors[high_selector].ch.g;
+			blk.m_endpoints[5] = block_colors[high_selector].ch.b;
 
 			int s0 = blk.m_endpoints[0] + blk.m_endpoints[2] + blk.m_endpoints[4];
 			int s1 = blk.m_endpoints[1] + blk.m_endpoints[3] + blk.m_endpoints[5];
@@ -5872,7 +5872,7 @@ namespace basist
 		// The optional higher quality modes use 8-bits endpoints vs. [0,47] endpoints.
 		
 		// If the block's base color is grayscale, all pixels are grayscale, so encode the block as Luminance+Alpha.
-		if ((base_color.r == base_color.g) && (base_color.r == base_color.b))
+		if ((base_color.ch.r == base_color.ch.g) && (base_color.ch.r == base_color.ch.b))
 		{
 			if (transcode_alpha)
 			{
@@ -5906,9 +5906,9 @@ namespace basist
 					const uint32_t alpha_selector_range_table = g_etc1_to_astc_selector_range_index[alpha_low_selector][alpha_high_selector];
 										
 					//[32][8][RANGES][MAPPING]
-					const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(alpha_inten_table * 32 + alpha_base_color.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + alpha_selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+					const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(alpha_inten_table * 32 + alpha_base_color.ch.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + alpha_selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
 
-					const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping_0_255[alpha_base_color.g][alpha_inten_table][alpha_selector_range_table];
+					const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping_0_255[alpha_base_color.ch.g][alpha_inten_table][alpha_selector_range_table];
 
 					blk.m_endpoints[2] = pTable_g[best_mapping].m_lo;
 					blk.m_endpoints[3] = pTable_g[best_mapping].m_hi;
@@ -5958,9 +5958,9 @@ namespace basist
 				const uint32_t selector_range_table = g_etc1_to_astc_selector_range_index[low_selector][high_selector];
 								
 				//[32][8][RANGES][MAPPING]
-				const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+				const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
 								
-				const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping_0_255[base_color.g][inten_table][selector_range_table];
+				const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping_0_255[base_color.ch.g][inten_table][selector_range_table];
 
 				blk.m_endpoints[0] = pTable_g[best_mapping].m_lo;
 				blk.m_endpoints[1] = pTable_g[best_mapping].m_hi;
@@ -5991,9 +5991,9 @@ namespace basist
 			const uint32_t selector_range_table = g_etc1_to_astc_selector_range_index[low_selector][high_selector];
 
 			//[32][8][RANGES][MAPPING]
-			const etc1_to_astc_solution* pTable_r = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.r) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
-			const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
-			const etc1_to_astc_solution* pTable_b = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.b) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_r = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.ch.r) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_b = &g_etc1_to_astc_0_255[(inten_table * 32 + base_color.ch.b) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
 
 			uint32_t best_err = UINT_MAX;
 			uint32_t best_mapping = 0;
@@ -6080,8 +6080,8 @@ namespace basist
 
 				decoder_etc_block::get_block_colors5(alpha_block_colors, alpha_base_color, alpha_inten_table);
 
-				const uint32_t g0 = alpha_block_colors[0].g;
-				const uint32_t g1 = alpha_block_colors[3].g;
+				const uint32_t g0 = alpha_block_colors[0].ch.g;
+				const uint32_t g1 = alpha_block_colors[3].ch.g;
 
 				blk.m_endpoints[6] = g_astc_single_color_encoding_0[g0];
 				blk.m_endpoints[7] = g_astc_single_color_encoding_0[g1];
@@ -6103,9 +6103,9 @@ namespace basist
 				const uint32_t alpha_selector_range_table = g_etc1_to_astc_selector_range_index[alpha_low_selector][alpha_high_selector];
 								
 				//[32][8][RANGES][MAPPING]
-				const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc[(alpha_inten_table * 32 + alpha_base_color.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + alpha_selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+				const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc[(alpha_inten_table * 32 + alpha_base_color.ch.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + alpha_selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
 
-				const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping[alpha_base_color.g][alpha_inten_table][alpha_selector_range_table];
+				const uint32_t best_mapping = g_etc1_to_astc_best_grayscale_mapping[alpha_base_color.ch.g][alpha_inten_table][alpha_selector_range_table];
 
 				blk.m_endpoints[6] = pTable_g[best_mapping].m_lo;
 				blk.m_endpoints[7] = pTable_g[best_mapping].m_hi;
@@ -6142,9 +6142,9 @@ namespace basist
 
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r = block_colors[low_selector].r;
-			const uint32_t g = block_colors[low_selector].g;
-			const uint32_t b = block_colors[low_selector].b;
+			const uint32_t r = block_colors[low_selector].ch.r;
+			const uint32_t g = block_colors[low_selector].ch.g;
+			const uint32_t b = block_colors[low_selector].ch.b;
 						
 			blk.m_endpoints[0] = g_astc_single_color_encoding_1[r].m_lo;
 			blk.m_endpoints[1] = g_astc_single_color_encoding_1[r].m_hi;
@@ -6177,13 +6177,13 @@ namespace basist
 
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r0 = block_colors[0].r;
-			const uint32_t g0 = block_colors[0].g;
-			const uint32_t b0 = block_colors[0].b;
+			const uint32_t r0 = block_colors[0].ch.r;
+			const uint32_t g0 = block_colors[0].ch.g;
+			const uint32_t b0 = block_colors[0].ch.b;
 
-			const uint32_t r1 = block_colors[3].r;
-			const uint32_t g1 = block_colors[3].g;
-			const uint32_t b1 = block_colors[3].b;
+			const uint32_t r1 = block_colors[3].ch.r;
+			const uint32_t g1 = block_colors[3].ch.g;
+			const uint32_t b1 = block_colors[3].ch.b;
 
 			blk.m_endpoints[0] = g_astc_single_color_encoding_0[r0];
 			blk.m_endpoints[1] = g_astc_single_color_encoding_0[r1];
@@ -6226,9 +6226,9 @@ namespace basist
 			const uint32_t selector_range_table = g_etc1_to_astc_selector_range_index[low_selector][high_selector];
 
 			//[32][8][RANGES][MAPPING]
-			const etc1_to_astc_solution* pTable_r = &g_etc1_to_astc[(inten_table * 32 + base_color.r) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
-			const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc[(inten_table * 32 + base_color.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
-			const etc1_to_astc_solution* pTable_b = &g_etc1_to_astc[(inten_table * 32 + base_color.b) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_r = &g_etc1_to_astc[(inten_table * 32 + base_color.ch.r) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_g = &g_etc1_to_astc[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
+			const etc1_to_astc_solution* pTable_b = &g_etc1_to_astc[(inten_table * 32 + base_color.ch.b) * (NUM_ETC1_TO_ASTC_SELECTOR_RANGES * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1_TO_ASTC_SELECTOR_MAPPINGS];
 
 			uint32_t best_err = UINT_MAX;
 			uint32_t best_mapping = 0;
@@ -6480,13 +6480,13 @@ namespace basist
 			color32 block_colors[4];
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r0 = block_colors[0].r;
-			const uint32_t g0 = block_colors[0].g;
-			const uint32_t b0 = block_colors[0].b;
+			const uint32_t r0 = block_colors[0].ch.r;
+			const uint32_t g0 = block_colors[0].ch.g;
+			const uint32_t b0 = block_colors[0].ch.b;
 
-			const uint32_t r1 = block_colors[3].r;
-			const uint32_t g1 = block_colors[3].g;
-			const uint32_t b1 = block_colors[3].b;
+			const uint32_t r1 = block_colors[3].ch.r;
+			const uint32_t g1 = block_colors[3].ch.g;
+			const uint32_t b1 = block_colors[3].ch.b;
 
 			pBlock->set_low_color(g_atc_match5[r0].m_hi, g_atc_match5[g0].m_hi, g_atc_match5[b0].m_hi);
 			pBlock->set_high_color(g_atc_match5[r1].m_hi, g_atc_match6[g1].m_hi, g_atc_match5[b1].m_hi);
@@ -6502,9 +6502,9 @@ namespace basist
 		const uint32_t selector_range_table = g_etc1s_to_atc_selector_range_index[low_selector][high_selector];
 
 		//[32][8][RANGES][MAPPING]
-		const etc1s_to_atc_solution* pTable_r = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.r) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
-		const etc1s_to_atc_solution* pTable_g = &g_etc1s_to_atc_56[(inten_table * 32 + base_color.g) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
-		const etc1s_to_atc_solution* pTable_b = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.b) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_r = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.ch.r) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_g = &g_etc1s_to_atc_56[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_b = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.ch.b) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
 
 		uint32_t best_err = UINT_MAX;
 		uint32_t best_mapping = 0;
@@ -6599,7 +6599,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -6673,7 +6673,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -6748,7 +6748,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -6825,7 +6825,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -6902,7 +6902,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -6979,7 +6979,7 @@ namespace basist
 
 								for (uint32_t s = low_selector; s <= high_selector; s++)
 								{
-									int err = block_colors[s].g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
+									int err = block_colors[s].ch.g - colors[g_etc1s_to_atc_selector_mappings[m][s]];
 
 									int err_scale = 1;
 									// Special case when the intensity table is 7, low_selector is 0, and high_selector is 3. In this extreme case, it's likely the encoder is trying to strongly favor 
@@ -7161,13 +7161,13 @@ namespace basist
 			color32 block_colors[4];
 			decoder_etc_block::get_block_colors5(block_colors, base_color, inten_table);
 
-			const uint32_t r0 = block_colors[0].r;
-			const uint32_t g0 = block_colors[0].g;
-			const uint32_t b0 = block_colors[0].b;
+			const uint32_t r0 = block_colors[0].ch.r;
+			const uint32_t g0 = block_colors[0].ch.g;
+			const uint32_t b0 = block_colors[0].ch.b;
 
-			const uint32_t r1 = block_colors[3].r;
-			const uint32_t g1 = block_colors[3].g;
-			const uint32_t b1 = block_colors[3].b;
+			const uint32_t r1 = block_colors[3].ch.r;
+			const uint32_t g1 = block_colors[3].ch.g;
+			const uint32_t b1 = block_colors[3].ch.b;
 
 			pBlock->set_low_color(g_atc_match5[r0].m_hi, g_atc_match5[g0].m_hi, g_pvrtc2_match4[b0].m_hi);
 			pBlock->set_high_color(g_atc_match5[r1].m_hi, g_atc_match5[g1].m_hi, g_atc_match5[b1].m_hi);
@@ -7183,9 +7183,9 @@ namespace basist
 		const uint32_t selector_range_table = g_etc1s_to_atc_selector_range_index[low_selector][high_selector];
 
 		//[32][8][RANGES][MAPPING]
-		const etc1s_to_atc_solution* pTable_r = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.r) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
-		const etc1s_to_atc_solution* pTable_g = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.g) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
-		const etc1s_to_atc_solution* pTable_b = &g_etc1s_to_pvrtc2_45[(inten_table * 32 + base_color.b) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_r = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.ch.r) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_g = &g_etc1s_to_atc_55[(inten_table * 32 + base_color.ch.g) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
+		const etc1s_to_atc_solution* pTable_b = &g_etc1s_to_pvrtc2_45[(inten_table * 32 + base_color.ch.b) * (NUM_ETC1S_TO_ATC_SELECTOR_RANGES * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS) + selector_range_table * NUM_ETC1S_TO_ATC_SELECTOR_MAPPINGS];
 
 		uint32_t best_err = UINT_MAX;
 		uint32_t best_mapping = 0;
@@ -7315,9 +7315,9 @@ namespace basist
 				
 		// We need to reencode the block at the pixel level, unfortunately, from two ETC1S planes.
 		// Do 4D incremental PCA, project all pixels to this hyperline, then quantize to packed endpoints and compute the modulation values.
-		const int br = (base_color.r << 3) | (base_color.r >> 2);
-		const int bg = (base_color.g << 3) | (base_color.g >> 2);
-		const int bb = (base_color.b << 3) | (base_color.b >> 2);
+		const int br = (base_color.ch.r << 3) | (base_color.ch.r >> 2);
+		const int bg = (base_color.ch.g << 3) | (base_color.ch.g >> 2);
+		const int bb = (base_color.ch.b << 3) | (base_color.ch.b >> 2);
 		
 		color32 block_cols[4];
 		for (uint32_t i = 0; i < 4; i++)
@@ -7331,7 +7331,7 @@ namespace basist
 		{
 			for (uint32_t i = low_selector + 1; i <= high_selector; i++)
 			{
-				if ((block_cols[low_selector].r != block_cols[i].r) || (block_cols[low_selector].g != block_cols[i].g) || (block_cols[low_selector].b != block_cols[i].b))
+				if ((block_cols[low_selector].ch.r != block_cols[i].ch.r) || (block_cols[low_selector].ch.g != block_cols[i].ch.g) || (block_cols[low_selector].ch.b != block_cols[i].ch.b))
 				{
 					solid_color_block = false;
 					break;
@@ -7463,19 +7463,19 @@ namespace basist
 		if (solid_color_block)
 		{
 			// It's a solid color block.
-			uint32_t low_a = block_cols[alpha_selectors.m_lo_selector].a;
-			uint32_t high_a = block_cols[alpha_selectors.m_hi_selector].a;
+			uint32_t low_a = block_cols[alpha_selectors.m_lo_selector].ch.a;
+			uint32_t high_a = block_cols[alpha_selectors.m_hi_selector].ch.a;
 			
 			const float S = 1.0f / 255.0f;
-			vec4F_set(&minColor, block_cols[low_selector].r * S, block_cols[low_selector].g * S, block_cols[low_selector].b * S, low_a * S);
-			vec4F_set(&maxColor, block_cols[low_selector].r * S, block_cols[low_selector].g * S, block_cols[low_selector].b * S, high_a * S);
+			vec4F_set(&minColor, block_cols[low_selector].ch.r * S, block_cols[low_selector].ch.g * S, block_cols[low_selector].ch.b * S, low_a * S);
+			vec4F_set(&maxColor, block_cols[low_selector].ch.r * S, block_cols[low_selector].ch.g * S, block_cols[low_selector].ch.b * S, high_a * S);
 		}
 		else if (constant_alpha_val >= 0)
 		{
 			// It's a solid alpha block.
 			const float S = 1.0f / 255.0f;
-			vec4F_set(&minColor, block_cols[low_selector].r * S, block_cols[low_selector].g * S, block_cols[low_selector].b * S, constant_alpha_val * S);
-			vec4F_set(&maxColor, block_cols[high_selector].r * S, block_cols[high_selector].g * S, block_cols[high_selector].b * S, constant_alpha_val * S);
+			vec4F_set(&minColor, block_cols[low_selector].ch.r * S, block_cols[low_selector].ch.g * S, block_cols[low_selector].ch.b * S, constant_alpha_val * S);
+			vec4F_set(&maxColor, block_cols[high_selector].ch.r * S, block_cols[high_selector].ch.g * S, block_cols[high_selector].ch.b * S, constant_alpha_val * S);
 	   }
 		// See if any of the block colors got clamped - if so the principle axis got distorted (it's no longer just the ETC1S luma axis). 
 		// To keep quality up we need to use full 4D PCA in this case.
@@ -7491,13 +7491,13 @@ namespace basist
 			for (uint32_t i = 0; i < 16; i++)
 			{
 				color32 rgb(block_cols[pSelector->get_selector(i & 3, i >> 2)]);
-				uint32_t a = block_cols[alpha_selectors.get_selector(i & 3, i >> 2)].a;
+				uint32_t a = block_cols[alpha_selectors.get_selector(i & 3, i >> 2)].ch.a;
 
-				pixels[i].set(rgb.r, rgb.g, rgb.b, a);
+				pixels[i].set(rgb.ch.r, rgb.ch.g, rgb.ch.b, a);
 
-				sum_r += rgb.r;
-				sum_g += rgb.g;
-				sum_b += rgb.b;
+				sum_r += rgb.ch.r;
+				sum_g += rgb.ch.g;
+				sum_b += rgb.ch.b;
 				sum_a += a;
 			}
 
@@ -7572,8 +7572,8 @@ namespace basist
 			uint32_t block_cols_l[4], block_cols_a[4];
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				block_cols_l[i] = block_cols[i].r + block_cols[i].g + block_cols[i].b;
-				block_cols_a[i] = block_cols[i].a * 3;
+				block_cols_l[i] = block_cols[i].ch.r + block_cols[i].ch.g + block_cols[i].ch.b;
+				block_cols_a[i] = block_cols[i].ch.a * 3;
 			}
 
 			int p0_min = INT_MAX, p0_max = INT_MIN;
@@ -7614,8 +7614,8 @@ namespace basist
 
 			const float S = 1.0f / 255.0f;
 
-			vec4F_set(&minColor, block_cols[low_selector].r * S, block_cols[low_selector].g * S, block_cols[low_selector].b * S, block_cols[alpha_selectors.m_lo_selector].a * S);
-			vec4F_set(&maxColor, block_cols[high_selector].r * S, block_cols[high_selector].g * S, block_cols[high_selector].b * S, block_cols[alpha_selectors.m_hi_selector].a * S);
+			vec4F_set(&minColor, block_cols[low_selector].ch.r * S, block_cols[low_selector].ch.g * S, block_cols[low_selector].ch.b * S, block_cols[alpha_selectors.m_lo_selector].ch.a * S);
+			vec4F_set(&maxColor, block_cols[high_selector].ch.r * S, block_cols[high_selector].ch.g * S, block_cols[high_selector].ch.b * S, block_cols[alpha_selectors.m_hi_selector].ch.a * S);
 
 			// See if the A component of the principle axis is flipped relative to L. If so, we need to flip either RGB or A bounds.
 			if (dist1 > dist0)
@@ -7632,24 +7632,24 @@ namespace basist
 		trialMinColor.set_clamped((int)(minColor.c[0] * 15.0f + .5f), (int)(minColor.c[1] * 15.0f + .5f), (int)(minColor.c[2] * 7.0f + .5f), (int)(minColor.c[3] * 7.0f + .5f));
 		trialMaxColor.set_clamped((int)(maxColor.c[0] * 15.0f + .5f), (int)(maxColor.c[1] * 15.0f + .5f), (int)(maxColor.c[2] * 15.0f + .5f), (int)(maxColor.c[3] * 7.0f + .5f));
 				
-		pBlock->set_trans_low_color(trialMinColor.r, trialMinColor.g, trialMinColor.b, trialMinColor.a);
-		pBlock->set_trans_high_color(trialMaxColor.r, trialMaxColor.g, trialMaxColor.b, trialMaxColor.a);
+		pBlock->set_trans_low_color(trialMinColor.ch.r, trialMinColor.ch.g, trialMinColor.ch.b, trialMinColor.ch.a);
+		pBlock->set_trans_high_color(trialMaxColor.ch.r, trialMaxColor.ch.g, trialMaxColor.ch.b, trialMaxColor.ch.a);
 
-		color32 color_a((trialMinColor.r << 1) | (trialMinColor.r >> 3), (trialMinColor.g << 1) | (trialMinColor.g >> 3), (trialMinColor.b << 2) | (trialMinColor.b >> 1), trialMinColor.a << 1);
-		color32 color_b((trialMaxColor.r << 1) | (trialMaxColor.r >> 3), (trialMaxColor.g << 1) | (trialMaxColor.g >> 3), (trialMaxColor.b << 1) | (trialMaxColor.b >> 3), (trialMaxColor.a << 1) | 1);
+		color32 color_a((trialMinColor.ch.r << 1) | (trialMinColor.ch.r >> 3), (trialMinColor.ch.g << 1) | (trialMinColor.ch.g >> 3), (trialMinColor.ch.b << 2) | (trialMinColor.ch.b >> 1), trialMinColor.ch.a << 1);
+		color32 color_b((trialMaxColor.ch.r << 1) | (trialMaxColor.ch.r >> 3), (trialMaxColor.ch.g << 1) | (trialMaxColor.ch.g >> 3), (trialMaxColor.ch.b << 1) | (trialMaxColor.ch.b >> 3), (trialMaxColor.ch.a << 1) | 1);
 
 		color32 color0(convert_rgba_5554_to_8888(color_a));
 		color32 color3(convert_rgba_5554_to_8888(color_b));
 
-		const int lr = color0.r;
-		const int lg = color0.g;
-		const int lb = color0.b;
-		const int la = color0.a;
+		const int lr = color0.ch.r;
+		const int lg = color0.ch.g;
+		const int lb = color0.ch.b;
+		const int la = color0.ch.a;
 
-		const int axis_r = color3.r - lr;
-		const int axis_g = color3.g - lg;
-		const int axis_b = color3.b - lb;
-		const int axis_a = color3.a - la;
+		const int axis_r = color3.ch.r - lr;
+		const int axis_g = color3.ch.g - lg;
+		const int axis_b = color3.ch.b - lb;
+		const int axis_a = color3.ch.a - la;
 		const int len_a = (axis_r * axis_r) + (axis_g * axis_g) + (axis_b * axis_b) + (axis_a * axis_a);
 
 		const int thresh01 = (len_a * 3) / 16;
@@ -7662,7 +7662,7 @@ namespace basist
 
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				int ca = (block_cols[i].a - la) * axis_a;
+				int ca = (block_cols[i].ch.a - la) * axis_a;
 				ca_sel[i] = (ca >= thresh23) + (ca >= thresh12) + (ca >= thresh01);
 			}
 
@@ -7681,8 +7681,8 @@ namespace basist
 
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				cy[i] = (block_cols[i].r - lr) * axis_r + (block_cols[i].g - lg) * axis_g + (block_cols[i].b - lb) * axis_b;
-				ca[i] = (block_cols[i].a - la) * axis_a;
+				cy[i] = (block_cols[i].ch.r - lr) * axis_r + (block_cols[i].ch.g - lg) * axis_g + (block_cols[i].ch.b - lb) * axis_b;
+				ca[i] = (block_cols[i].ch.a - la) * axis_a;
 			}
 
 			for (uint32_t y = 0; y < 4; y++)
@@ -7924,7 +7924,7 @@ namespace basist
 #if 0
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				const int pr = pPixels[i].r, pg = pPixels[i].g, pb = pPixels[i].b;
+				const int pr = pPixels[i].ch.r, pg = pPixels[i].ch.g, pb = pPixels[i].ch.b;
 
 				uint32_t best_err = UINT32_MAX;
 				uint32_t best_idx = 0;
@@ -7958,10 +7958,10 @@ namespace basist
 
 			for (uint32_t i = 0; i < 16; i += 4)
 			{
-				const int d0 = pPixels[i + 0].r * ar + pPixels[i + 0].g * ag + pPixels[i + 0].b * ab;
-				const int d1 = pPixels[i + 1].r * ar + pPixels[i + 1].g * ag + pPixels[i + 1].b * ab;
-				const int d2 = pPixels[i + 2].r * ar + pPixels[i + 2].g * ag + pPixels[i + 2].b * ab;
-				const int d3 = pPixels[i + 3].r * ar + pPixels[i + 3].g * ag + pPixels[i + 3].b * ab;
+				const int d0 = pPixels[i + 0].ch.r * ar + pPixels[i + 0].ch.g * ag + pPixels[i + 0].ch.b * ab;
+				const int d1 = pPixels[i + 1].ch.r * ar + pPixels[i + 1].ch.g * ag + pPixels[i + 1].ch.b * ab;
+				const int d2 = pPixels[i + 2].ch.r * ar + pPixels[i + 2].ch.g * ag + pPixels[i + 2].ch.b * ab;
+				const int d3 = pPixels[i + 3].ch.r * ar + pPixels[i + 3].ch.g * ag + pPixels[i + 3].ch.b * ab;
 
 				pWeights[i + 0] = (d0 > t0) + (d0 >= t1) + (d0 >= t2);
 				pWeights[i + 1] = (d1 > t0) + (d1 >= t1) + (d1 >= t2);
@@ -8031,7 +8031,7 @@ namespace basist
 			uint32_t weight_accum = 0;
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				const uint8_t r = pColors[i].r, g = pColors[i].g, b = pColors[i].b;
+				const uint8_t r = pColors[i].ch.r, g = pColors[i].ch.g, b = pColors[i].ch.b;
 				const uint8_t sel = pSelectors[i];
 
 				weight_accum += g_weight_vals4[sel];
@@ -8087,7 +8087,7 @@ namespace basist
 
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				int r = pPixels[i].r, g = pPixels[i].g, b = pPixels[i].b;
+				int r = pPixels[i].ch.r, g = pPixels[i].ch.g, b = pPixels[i].ch.b;
 
 				total_r += r; total_g += g; total_b += b;
 
@@ -8115,9 +8115,9 @@ namespace basist
 
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				int r = (int)pPixels[i].r - mean_r;
-				int g = (int)pPixels[i].g - mean_g;
-				int b = (int)pPixels[i].b - mean_b;
+				int r = (int)pPixels[i].ch.r - mean_r;
+				int g = (int)pPixels[i].ch.g - mean_g;
+				int b = (int)pPixels[i].ch.b - mean_b;
 				icov[0] += r * r; icov[1] += r * g; icov[2] += r * b;
 				icov[3] += g * g; icov[4] += g * b;
 				icov[5] += b * b;
@@ -8177,10 +8177,10 @@ namespace basist
 
 			for (uint32_t i = 0; i < 16; i += 4)
 			{
-				int dot0 = ((pPixels[i].r * saxis_r + pPixels[i].g * saxis_g + pPixels[i].b * saxis_b) & ~0xF) + i;
-				int dot1 = ((pPixels[i + 1].r * saxis_r + pPixels[i + 1].g * saxis_g + pPixels[i + 1].b * saxis_b) & ~0xF) + i + 1;
-				int dot2 = ((pPixels[i + 2].r * saxis_r + pPixels[i + 2].g * saxis_g + pPixels[i + 2].b * saxis_b) & ~0xF) + i + 2;
-				int dot3 = ((pPixels[i + 3].r * saxis_r + pPixels[i + 3].g * saxis_g + pPixels[i + 3].b * saxis_b) & ~0xF) + i + 3;
+				int dot0 = ((pPixels[i].ch.r * saxis_r + pPixels[i].ch.g * saxis_g + pPixels[i].ch.b * saxis_b) & ~0xF) + i;
+				int dot1 = ((pPixels[i + 1].ch.r * saxis_r + pPixels[i + 1].ch.g * saxis_g + pPixels[i + 1].ch.b * saxis_b) & ~0xF) + i + 1;
+				int dot2 = ((pPixels[i + 2].ch.r * saxis_r + pPixels[i + 2].ch.g * saxis_g + pPixels[i + 2].ch.b * saxis_b) & ~0xF) + i + 2;
+				int dot3 = ((pPixels[i + 3].ch.r * saxis_r + pPixels[i + 3].ch.g * saxis_g + pPixels[i + 3].ch.b * saxis_b) & ~0xF) + i + 3;
 
 				int min_d01 = basisu::minimum(dot0, dot1);
 				int max_d01 = basisu::maximum(dot0, dot1);
@@ -8197,8 +8197,8 @@ namespace basist
 			int low_c = low_dot & 15;
 			int high_c = high_dot & 15;
 
-			int lr = to_7(pPixels[low_c].r), lg = to_7(pPixels[low_c].g), lb = to_7(pPixels[low_c].b);
-			int hr = to_7(pPixels[high_c].r), hg = to_7(pPixels[high_c].g), hb = to_7(pPixels[high_c].b);
+			int lr = to_7(pPixels[low_c].ch.r), lg = to_7(pPixels[low_c].ch.g), lb = to_7(pPixels[low_c].ch.b);
+			int hr = to_7(pPixels[high_c].ch.r), hg = to_7(pPixels[high_c].ch.g), hb = to_7(pPixels[high_c].ch.b);
 
 			uint8_t cur_weights[16];
 			eval_weights(pPixels, cur_weights, lr, lg, lb, hr, hg, hb);
@@ -8938,8 +8938,8 @@ namespace basist
 					uint32_t alpha_block_colors[2];
 					decoder_etc_block::get_block_colors5_bounds_g(alpha_block_colors, alpha_base_color, alpha_inten_table, alpha_low_selector, alpha_high_selector);
 					assert(alpha_block_colors[0] <= alpha_block_colors[1]);
-					block_colors[0].a = (uint8_t)alpha_block_colors[0];
-					block_colors[1].a = (uint8_t)alpha_block_colors[1];
+					block_colors[0].ch.a = (uint8_t)alpha_block_colors[0];
+					block_colors[1].ch.a = (uint8_t)alpha_block_colors[1];
 
 					// Set PVRTC1 endpoints to floor/ceil of bounding box's coordinates.
 					pvrtc4_block temp;
@@ -9110,9 +9110,9 @@ namespace basist
 						{
 							const color32& c = colors[(s >> (x * 2)) & 3];
 
-							pDst_pixels[0 + 4 * x] = c.r;
-							pDst_pixels[1 + 4 * x] = c.g;
-							pDst_pixels[2 + 4 * x] = c.b;
+							pDst_pixels[0 + 4 * x] = c.ch.r;
+							pDst_pixels[1 + 4 * x] = c.ch.g;
+							pDst_pixels[2 + 4 * x] = c.ch.b;
 						}
 
 						pDst_pixels += output_row_pitch_in_blocks_or_pixels * sizeof(uint32_t);
@@ -9139,9 +9139,9 @@ namespace basist
 						{
 							const color32& c = colors[(s >> (x * 2)) & 3];
 
-							pDst_pixels[0 + 4 * x] = c.r;
-							pDst_pixels[1 + 4 * x] = c.g;
-							pDst_pixels[2 + 4 * x] = c.b;
+							pDst_pixels[0 + 4 * x] = c.ch.r;
+							pDst_pixels[1 + 4 * x] = c.ch.g;
+							pDst_pixels[2 + 4 * x] = c.ch.b;
 							pDst_pixels[3 + 4 * x] = 255;
 						}
 
@@ -9167,7 +9167,7 @@ namespace basist
 					{
 						for (uint32_t i = 0; i < 4; i++)
 						{
-							packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].r, 31) << 11) | (mul_8(colors[i].g, 63) << 5) | mul_8(colors[i].b, 31));
+							packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].ch.r, 31) << 11) | (mul_8(colors[i].ch.g, 63) << 5) | mul_8(colors[i].ch.b, 31));
 							if constexpr (BASISD_IS_BIG_ENDIAN)
 								packed_colors[i] = byteswap_uint16(packed_colors[i]);
 						}
@@ -9176,7 +9176,7 @@ namespace basist
 					{
 						for (uint32_t i = 0; i < 4; i++)
 						{
-							packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].b, 31) << 11) | (mul_8(colors[i].g, 63) << 5) | mul_8(colors[i].r, 31));
+							packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].ch.b, 31) << 11) | (mul_8(colors[i].ch.g, 63) << 5) | mul_8(colors[i].ch.r, 31));
 							if constexpr (BASISD_IS_BIG_ENDIAN)
 								packed_colors[i] = byteswap_uint16(packed_colors[i]);
 						}
@@ -9208,7 +9208,7 @@ namespace basist
 					uint16_t packed_colors[4];
 					for (uint32_t i = 0; i < 4; i++)
 					{
-						packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].r, 15) << 12) | (mul_8(colors[i].g, 15) << 8) | (mul_8(colors[i].b, 15) << 4));
+						packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].ch.r, 15) << 12) | (mul_8(colors[i].ch.g, 15) << 8) | (mul_8(colors[i].ch.b, 15) << 4));
 					}
 
 					for (uint32_t y = 0; y < max_y; y++)
@@ -9248,7 +9248,7 @@ namespace basist
 					uint16_t packed_colors[4];
 					for (uint32_t i = 0; i < 4; i++)
 					{
-						packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].r, 15) << 12) | (mul_8(colors[i].g, 15) << 8) | (mul_8(colors[i].b, 15) << 4) | 0xF);
+						packed_colors[i] = static_cast<uint16_t>((mul_8(colors[i].ch.r, 15) << 12) | (mul_8(colors[i].ch.g, 15) << 8) | (mul_8(colors[i].ch.b, 15) << 4) | 0xF);
 						if constexpr (BASISD_IS_BIG_ENDIAN)
 							packed_colors[i] = byteswap_uint16(packed_colors[i]);
 					}
@@ -9279,7 +9279,7 @@ namespace basist
 					uint16_t packed_colors[4];
 					for (uint32_t i = 0; i < 4; i++)
 					{
-						packed_colors[i] = mul_8(colors[i].g, 15);
+						packed_colors[i] = mul_8(colors[i].ch.g, 15);
 						if constexpr (BASISD_IS_BIG_ENDIAN)
 							packed_colors[i] = byteswap_uint16(packed_colors[i]);
 					}
@@ -10201,10 +10201,10 @@ namespace basist
 							{
 								const color32& c = block_pixels[y][x];
 
-								pDst_pixels[0 + 4 * x] = c.r;
-								pDst_pixels[1 + 4 * x] = c.g;
-								pDst_pixels[2 + 4 * x] = c.b;
-								pDst_pixels[3 + 4 * x] = c.a;
+								pDst_pixels[0 + 4 * x] = c.ch.r;
+								pDst_pixels[1 + 4 * x] = c.ch.g;
+								pDst_pixels[2 + 4 * x] = c.ch.b;
+								pDst_pixels[3 + 4 * x] = c.ch.a;
 							}
 
 							pDst_pixels += output_row_pitch_in_blocks_or_pixels * sizeof(uint32_t);
@@ -10230,8 +10230,8 @@ namespace basist
 							{
 								const color32& c = block_pixels[y][x];
 
-								const uint16_t packed = (fmt == block_format::cRGB565) ? static_cast<uint16_t>((mul_8(c.r, 31) << 11) | (mul_8(c.g, 63) << 5) | mul_8(c.b, 31)) :
-									static_cast<uint16_t>((mul_8(c.b, 31) << 11) | (mul_8(c.g, 63) << 5) | mul_8(c.r, 31));
+								const uint16_t packed = (fmt == block_format::cRGB565) ? static_cast<uint16_t>((mul_8(c.ch.r, 31) << 11) | (mul_8(c.ch.g, 63) << 5) | mul_8(c.ch.b, 31)) :
+									static_cast<uint16_t>((mul_8(c.ch.b, 31) << 11) | (mul_8(c.ch.g, 63) << 5) | mul_8(c.ch.r, 31));
 
 								pDst_pixels[x * 2 + 0] = (uint8_t)(packed & 0xFF);
 								pDst_pixels[x * 2 + 1] = (uint8_t)((packed >> 8) & 0xFF);
@@ -10259,7 +10259,7 @@ namespace basist
 							{
 								const color32& c = block_pixels[y][x];
 
-								const uint16_t packed = static_cast<uint16_t>((mul_8(c.r, 15) << 12) | (mul_8(c.g, 15) << 8) | (mul_8(c.b, 15) << 4) | mul_8(c.a, 15));
+								const uint16_t packed = static_cast<uint16_t>((mul_8(c.ch.r, 15) << 12) | (mul_8(c.ch.g, 15) << 8) | (mul_8(c.ch.b, 15) << 4) | mul_8(c.ch.a, 15));
 
 								pDst_pixels[x * 2 + 0] = (uint8_t)(packed & 0xFF);
 								pDst_pixels[x * 2 + 1] = (uint8_t)((packed >> 8) & 0xFF);
@@ -14415,10 +14415,10 @@ namespace basist
 
 		if (mode == UASTC_MODE_INDEX_SOLID_COLOR)
 		{
-			unpacked.m_solid_color.r = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
-			unpacked.m_solid_color.g = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
-			unpacked.m_solid_color.b = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
-			unpacked.m_solid_color.a = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
+			unpacked.m_solid_color.ch.r = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
+			unpacked.m_solid_color.ch.g = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
+			unpacked.m_solid_color.ch.b = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
+			unpacked.m_solid_color.ch.a = (uint8_t)read_bits1_to_9_fst(blk.m_bytes, bit_ofs, 8);
 
 			if (read_hints)
 			{
@@ -15507,11 +15507,11 @@ namespace basist
 			// Void-Extent: Solid Color RGBA (BC7 MODE5 or MODE6)
 			const color32& solid_color = unpacked_src_blk.m_solid_color;
 
-			uint32_t best_err0 = g_bc7_mode_6_optimal_endpoints[solid_color.r][0].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.g][0].m_error +
-				g_bc7_mode_6_optimal_endpoints[solid_color.b][0].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.a][0].m_error;
+			uint32_t best_err0 = g_bc7_mode_6_optimal_endpoints[solid_color.ch.r][0].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.ch.g][0].m_error +
+				g_bc7_mode_6_optimal_endpoints[solid_color.ch.b][0].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.ch.a][0].m_error;
 
-			uint32_t best_err1 = g_bc7_mode_6_optimal_endpoints[solid_color.r][1].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.g][1].m_error +
-				g_bc7_mode_6_optimal_endpoints[solid_color.b][1].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.a][1].m_error;
+			uint32_t best_err1 = g_bc7_mode_6_optimal_endpoints[solid_color.ch.r][1].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.ch.g][1].m_error +
+				g_bc7_mode_6_optimal_endpoints[solid_color.ch.b][1].m_error + g_bc7_mode_6_optimal_endpoints[solid_color.ch.a][1].m_error;
 
 			if (best_err0 > 0 && best_err1 > 0)
 			{
@@ -15856,9 +15856,9 @@ namespace basist
 			{
 				const etc_coord2& c = g_etc1_pixel_coords[flip][subset][j];
 
-				avg_color[0] += block_pixels[c.m_y][c.m_x].r;
-				avg_color[1] += block_pixels[c.m_y][c.m_x].g;
-				avg_color[2] += block_pixels[c.m_y][c.m_x].b;
+				avg_color[0] += block_pixels[c.m_y][c.m_x].ch.r;
+				avg_color[1] += block_pixels[c.m_y][c.m_x].ch.g;
+				avg_color[2] += block_pixels[c.m_y][c.m_x].ch.b;
 			} // j
 
 			block_colors[subset][0] = (uint8_t)((avg_color[0] * limit + 1020) / (8 * 255));
@@ -15875,9 +15875,9 @@ namespace basist
 
 		if (diff)
 		{
-			int dr = block_colors[1].r - block_colors[0].r;
-			int dg = block_colors[1].g - block_colors[0].g;
-			int db = block_colors[1].b - block_colors[0].b;
+			int dr = block_colors[1].ch.r - block_colors[0].ch.r;
+			int dg = block_colors[1].ch.g - block_colors[0].ch.g;
+			int db = block_colors[1].ch.b - block_colors[0].ch.b;
 
 			dr = basisu::clamp<int>(dr, cETC1ColorDeltaMin, cETC1ColorDeltaMax);
 			dg = basisu::clamp<int>(dg, cETC1ColorDeltaMin, cETC1ColorDeltaMax);
@@ -15887,15 +15887,15 @@ namespace basist
 			if (dg < 0) dg += 8;
 			if (db < 0) db += 8;
 
-			dst_blk.m_bytes[0] = (uint8_t)((block_colors[0].r << 3) | dr);
-			dst_blk.m_bytes[1] = (uint8_t)((block_colors[0].g << 3) | dg);
-			dst_blk.m_bytes[2] = (uint8_t)((block_colors[0].b << 3) | db);
+			dst_blk.m_bytes[0] = (uint8_t)((block_colors[0].ch.r << 3) | dr);
+			dst_blk.m_bytes[1] = (uint8_t)((block_colors[0].ch.g << 3) | dg);
+			dst_blk.m_bytes[2] = (uint8_t)((block_colors[0].ch.b << 3) | db);
 		}
 		else
 		{
-			dst_blk.m_bytes[0] = (uint8_t)(block_colors[1].r | (block_colors[0].r << 4));
-			dst_blk.m_bytes[1] = (uint8_t)(block_colors[1].g | (block_colors[0].g << 4));
-			dst_blk.m_bytes[2] = (uint8_t)(block_colors[1].b | (block_colors[0].b << 4));
+			dst_blk.m_bytes[0] = (uint8_t)(block_colors[1].ch.r | (block_colors[0].ch.r << 4));
+			dst_blk.m_bytes[1] = (uint8_t)(block_colors[1].ch.g | (block_colors[0].ch.g << 4));
+			dst_blk.m_bytes[2] = (uint8_t)(block_colors[1].ch.b | (block_colors[0].ch.b << 4));
 		}
 
 		etc1_determine_selectors(dst_blk, &block_pixels[0][0], 0, 2);
@@ -16742,8 +16742,8 @@ namespace basist
 		uint32_t min_a = 255, max_a = 0;
 		for (uint32_t i = 0; i < 16; i++)
 		{
-			min_a = basisu::minimum<uint32_t>(min_a, pSrc_pixels[i].a);
-			max_a = basisu::maximum<uint32_t>(max_a, pSrc_pixels[i].a);
+			min_a = basisu::minimum<uint32_t>(min_a, pSrc_pixels[i].ch.a);
+			max_a = basisu::maximum<uint32_t>(max_a, pSrc_pixels[i].ch.a);
 		}
 
 		if (min_a == max_a)
@@ -16778,7 +16778,7 @@ namespace basist
 		uint64_t sels = 0;
 		for (uint32_t i = 0; i < 16; i++)
 		{
-			const uint32_t a = block_pixels[i & 3][i >> 2].a;
+			const uint32_t a = block_pixels[i & 3][i >> 2].ch.a;
 
 			const uint32_t err0 = (basisu::iabs(vals[0] - a) << 3) | 0;
 			const uint32_t err1 = (basisu::iabs(vals[1] - a) << 3) | 1;
@@ -16970,7 +16970,7 @@ namespace basist
 
 		for (uint32_t i = 0; i < 16; i++)
 		{
-			const int d = pSrc_pixels[i].r * ar + pSrc_pixels[i].g * ag + pSrc_pixels[i].b * ab;
+			const int d = pSrc_pixels[i].ch.r * ar + pSrc_pixels[i].ch.g * ag + pSrc_pixels[i].ch.b * ab;
 			static const uint8_t s_sels[4] = { 3, 2, 1, 0 };
 		
 			// Rounding matters here!
@@ -17002,10 +17002,10 @@ namespace basist
 
 		for (uint32_t i = 0; i < 16; i += 4)
 		{
-			const int d0 = pSrc_pixels[i+0].r * ar + pSrc_pixels[i+0].g * ag + pSrc_pixels[i+0].b * ab;
-			const int d1 = pSrc_pixels[i+1].r * ar + pSrc_pixels[i+1].g * ag + pSrc_pixels[i+1].b * ab;
-			const int d2 = pSrc_pixels[i+2].r * ar + pSrc_pixels[i+2].g * ag + pSrc_pixels[i+2].b * ab;
-			const int d3 = pSrc_pixels[i+3].r * ar + pSrc_pixels[i+3].g * ag + pSrc_pixels[i+3].b * ab;
+			const int d0 = pSrc_pixels[i+0].ch.r * ar + pSrc_pixels[i+0].ch.g * ag + pSrc_pixels[i+0].ch.b * ab;
+			const int d1 = pSrc_pixels[i+1].ch.r * ar + pSrc_pixels[i+1].ch.g * ag + pSrc_pixels[i+1].ch.b * ab;
+			const int d2 = pSrc_pixels[i+2].ch.r * ar + pSrc_pixels[i+2].ch.g * ag + pSrc_pixels[i+2].ch.b * ab;
+			const int d3 = pSrc_pixels[i+3].ch.r * ar + pSrc_pixels[i+3].ch.g * ag + pSrc_pixels[i+3].ch.b * ab;
 
 			sels[i+0] = s_sels[(d0 <= t0) + (d0 < t1) + (d0 < t2)];
 			sels[i+1] = s_sels[(d1 <= t0) + (d1 < t1) + (d1 < t2)];
@@ -17161,11 +17161,11 @@ namespace basist
 		}
 		else
 		{
-			const uint32_t fr = pSrc_pixels[0].r, fg = pSrc_pixels[0].g, fb = pSrc_pixels[0].b;
+			const uint32_t fr = pSrc_pixels[0].ch.r, fg = pSrc_pixels[0].ch.g, fb = pSrc_pixels[0].ch.b;
 
 			uint32_t j;
 			for (j = 1; j < 16; j++)
-				if ((pSrc_pixels[j].r != fr) || (pSrc_pixels[j].g != fg) || (pSrc_pixels[j].b != fb))
+				if ((pSrc_pixels[j].ch.r != fr) || (pSrc_pixels[j].ch.g != fg) || (pSrc_pixels[j].ch.b != fb))
 					break;
 						
 			if (j == 16)
@@ -17180,7 +17180,7 @@ namespace basist
 			int min_r = fr, min_g = fg, min_b = fb;
 			for (uint32_t i = 1; i < 16; i++)
 			{
-				const int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+				const int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 				max_r = basisu::maximum(max_r, r); max_g = basisu::maximum(max_g, g); max_b = basisu::maximum(max_b, b);
 				min_r = basisu::minimum(min_r, r); min_g = basisu::minimum(min_g, g); min_b = basisu::minimum(min_b, b);
 				total_r += r; total_g += g; total_b += b;
@@ -17193,9 +17193,9 @@ namespace basist
 			int icov[6] = { 0, 0, 0, 0, 0, 0 };
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				int r = (int)pSrc_pixels[i].r - avg_r;
-				int g = (int)pSrc_pixels[i].g - avg_g;
-				int b = (int)pSrc_pixels[i].b - avg_b;
+				int r = (int)pSrc_pixels[i].ch.r - avg_r;
+				int g = (int)pSrc_pixels[i].ch.g - avg_g;
+				int b = (int)pSrc_pixels[i].ch.b - avg_b;
 				icov[0] += r * r;
 				icov[1] += r * g;
 				icov[2] += r * b;
@@ -17243,7 +17243,7 @@ namespace basist
 			int low_dot = INT_MAX, high_dot = INT_MIN, low_c = 0, high_c = 0;
 			for (uint32_t i = 0; i < 16; i++)
 			{
-				int dot = pSrc_pixels[i].r * saxis_r + pSrc_pixels[i].g * saxis_g + pSrc_pixels[i].b * saxis_b;
+				int dot = pSrc_pixels[i].ch.r * saxis_r + pSrc_pixels[i].ch.g * saxis_g + pSrc_pixels[i].ch.b * saxis_b;
 				if (dot < low_dot)
 				{
 					low_dot = dot;
@@ -17256,13 +17256,13 @@ namespace basist
 				}
 			}
 
-			lr = to_5(pSrc_pixels[low_c].r);
-			lg = to_6(pSrc_pixels[low_c].g);
-			lb = to_5(pSrc_pixels[low_c].b);
+			lr = to_5(pSrc_pixels[low_c].ch.r);
+			lg = to_6(pSrc_pixels[low_c].ch.g);
+			lb = to_5(pSrc_pixels[low_c].ch.b);
 
-			hr = to_5(pSrc_pixels[high_c].r);
-			hg = to_6(pSrc_pixels[high_c].g);
-			hb = to_5(pSrc_pixels[high_c].b);
+			hr = to_5(pSrc_pixels[high_c].ch.r);
+			hg = to_6(pSrc_pixels[high_c].ch.g);
+			hb = to_5(pSrc_pixels[high_c].ch.b);
 						
 			bc1_find_sels(pSrc_pixels, lr, lg, lb, hr, hg, hb, sels);
 		} // if (use_sels)
@@ -17279,9 +17279,9 @@ namespace basist
 					int total_r = 0, total_g = 0, total_b = 0;
 					for (uint32_t i = 0; i < 16; i++)
 					{
-						total_r += pSrc_pixels[i].r;
-						total_g += pSrc_pixels[i].g;
-						total_b += pSrc_pixels[i].b;
+						total_r += pSrc_pixels[i].ch.r;
+						total_g += pSrc_pixels[i].ch.g;
+						total_b += pSrc_pixels[i].ch.b;
 					}
 
 					avg_r = (total_r + 8) >> 4;
@@ -17391,11 +17391,11 @@ namespace basist
 		}
 		else
 		{
-			const uint32_t fr = pSrc_pixels[0].r, fg = pSrc_pixels[0].g, fb = pSrc_pixels[0].b;
+			const uint32_t fr = pSrc_pixels[0].ch.r, fg = pSrc_pixels[0].ch.g, fb = pSrc_pixels[0].ch.b;
 
 			uint32_t j;
 			for (j = 1; j < 16; j++)
-				if ((pSrc_pixels[j].r != fr) || (pSrc_pixels[j].g != fg) || (pSrc_pixels[j].b != fb))
+				if ((pSrc_pixels[j].ch.r != fr) || (pSrc_pixels[j].ch.g != fg) || (pSrc_pixels[j].ch.b != fb))
 					break;
 
 			if (j == 16)
@@ -17411,7 +17411,7 @@ namespace basist
 			uint32_t grayscale_flag = (fr == fg) && (fr == fb);
 			for (uint32_t i = 1; i < 16; i++)
 			{
-				const int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+				const int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 				grayscale_flag &= ((r == g) && (r == b));
 				max_r = basisu::maximum(max_r, r); max_g = basisu::maximum(max_g, g); max_b = basisu::maximum(max_b, b);
 				min_r = basisu::minimum(min_r, r); min_g = basisu::minimum(min_g, g); min_b = basisu::minimum(min_b, b);
@@ -17495,9 +17495,9 @@ namespace basist
 
 					for (uint32_t i = 0; i < 16; i++)
 					{
-						const int dotx = pSrc_pixels[i].r * saxis0_r;
-						const int doty = pSrc_pixels[i].g * saxis0_g;
-						const int dotz = pSrc_pixels[i].b * saxis0_b;
+						const int dotx = pSrc_pixels[i].ch.r * saxis0_r;
+						const int doty = pSrc_pixels[i].ch.g * saxis0_g;
+						const int dotz = pSrc_pixels[i].ch.b * saxis0_b;
 
 						const int dot0 = ((dotz + dotx + doty) << 4) + i;
 						const int dot1 = ((dotz - dotx - doty) << 4) + i;
@@ -17574,13 +17574,13 @@ namespace basist
 					}
 				}
 
-				lr = to_5(pSrc_pixels[low_c].r);
-				lg = to_6(pSrc_pixels[low_c].g);
-				lb = to_5(pSrc_pixels[low_c].b);
+				lr = to_5(pSrc_pixels[low_c].ch.r);
+				lg = to_6(pSrc_pixels[low_c].ch.g);
+				lb = to_5(pSrc_pixels[low_c].ch.b);
 
-				hr = to_5(pSrc_pixels[high_c].r);
-				hg = to_6(pSrc_pixels[high_c].g);
-				hb = to_5(pSrc_pixels[high_c].b);
+				hr = to_5(pSrc_pixels[high_c].ch.r);
+				hg = to_6(pSrc_pixels[high_c].ch.g);
+				hb = to_5(pSrc_pixels[high_c].ch.b);
 			}
 
 			bc1_find_sels_2(pSrc_pixels, lr, lg, lb, hr, hg, hb, sels);
@@ -17600,9 +17600,9 @@ namespace basist
 					int total_r = 0, total_g = 0, total_b = 0;
 					for (uint32_t i = 0; i < 16; i++)
 					{
-						total_r += pSrc_pixels[i].r;
-						total_g += pSrc_pixels[i].g;
-						total_b += pSrc_pixels[i].b;
+						total_r += pSrc_pixels[i].ch.r;
+						total_g += pSrc_pixels[i].ch.g;
+						total_b += pSrc_pixels[i].ch.b;
 					}
 
 					avg_r = (total_r + 8) >> 4;
@@ -17832,7 +17832,7 @@ namespace basist
 
 		if (mode == UASTC_MODE_INDEX_SOLID_COLOR)
 		{
-			encode_bc1_solid_block(pDst, unpacked_src_blk.m_solid_color.r, unpacked_src_blk.m_solid_color.g, unpacked_src_blk.m_solid_color.b);
+			encode_bc1_solid_block(pDst, unpacked_src_blk.m_solid_color.ch.r, unpacked_src_blk.m_solid_color.ch.g, unpacked_src_blk.m_solid_color.ch.b);
 			return true;
 		}
 
@@ -17848,7 +17848,7 @@ namespace basist
 			if (unpacked_src_blk.m_bc1_hint1)
 				transcode_uastc_to_bc1_hint1(unpacked_src_blk, block_pixels, pDst, high_quality);
 			else
-				encode_bc1(pDst, &block_pixels[0][0].r, high_quality ? cEncodeBC1HighQuality : 0);
+				encode_bc1(pDst, &block_pixels[0][0].ch.r, high_quality ? cEncodeBC1HighQuality : 0);
 		}
 
 		return true;
@@ -17874,8 +17874,8 @@ namespace basist
 
 		if (mode == UASTC_MODE_INDEX_SOLID_COLOR)
 		{
-			write_bc4_solid_block(static_cast<uint8_t*>(pBC4_block), unpacked_src_blk.m_solid_color.a);
-			encode_bc1_solid_block(pBC1_block, unpacked_src_blk.m_solid_color.r, unpacked_src_blk.m_solid_color.g, unpacked_src_blk.m_solid_color.b);
+			write_bc4_solid_block(static_cast<uint8_t*>(pBC4_block), unpacked_src_blk.m_solid_color.ch.a);
+			encode_bc1_solid_block(pBC1_block, unpacked_src_blk.m_solid_color.ch.r, unpacked_src_blk.m_solid_color.ch.g, unpacked_src_blk.m_solid_color.ch.b);
 			return true;
 		}
 
@@ -17884,7 +17884,7 @@ namespace basist
 		if (!unpack_uastc(unpacked_src_blk, &block_pixels[0][0], unpack_srgb))
 			return false;
 
-		basist::encode_bc4(pBC4_block, &block_pixels[0][0].a, sizeof(color32));
+		basist::encode_bc4(pBC4_block, &block_pixels[0][0].ch.a, sizeof(color32));
 
 		if ((!high_quality) && (unpacked_src_blk.m_bc1_hint0))
 			transcode_uastc_to_bc1_hint0(unpacked_src_blk, pBC1_block);
@@ -17893,7 +17893,7 @@ namespace basist
 			if (unpacked_src_blk.m_bc1_hint1)
 				transcode_uastc_to_bc1_hint1(unpacked_src_blk, block_pixels, pBC1_block, high_quality);
 			else
-				encode_bc1(pBC1_block, &block_pixels[0][0].r, high_quality ? cEncodeBC1HighQuality : 0);
+				encode_bc1(pBC1_block, &block_pixels[0][0].ch.r, high_quality ? cEncodeBC1HighQuality : 0);
 		}
 
 		return true;
@@ -18364,7 +18364,7 @@ namespace basist
 					// Just set RGB to alpha to avoid adding complexity below.
 					for (uint32_t i = 0; i < 16; i++)
 					{
-						const uint8_t a = ((color32*)block_pixels)[i].a;
+						const uint8_t a = ((color32*)block_pixels)[i].ch.a;
 						((color32*)block_pixels)[i].set(a, a, a, 255);
 					}
 				}
@@ -18409,7 +18409,7 @@ namespace basist
 				{ \
 					int ca_l = a0 * w0 + a1 * w1 + a2 * w2 + a3 * w3; \
 					int cb_l = b0 * w0 + b1 * w1 + b2 * w2 + b3 * w3; \
-					int cl = (block_pixels[ly][lx].r + block_pixels[ly][lx].g + block_pixels[ly][lx].b) * 16; \
+					int cl = (block_pixels[ly][lx].ch.r + block_pixels[ly][lx].ch.g + block_pixels[ly][lx].ch.b) * 16; \
 					int dl = cb_l - ca_l; \
 					int vl = cl - ca_l; \
 					int p = vl * 16; \
@@ -18566,7 +18566,7 @@ namespace basist
 				{ \
 					int ca_l = a0 * w0 + a1 * w1 + a2 * w2 + a3 * w3; \
 					int cb_l = b0 * w0 + b1 * w1 + b2 * w2 + b3 * w3; \
-					int cl = 16 * (block_pixels[ly][lx].r + block_pixels[ly][lx].g + block_pixels[ly][lx].b + block_pixels[ly][lx].a); \
+					int cl = 16 * (block_pixels[ly][lx].ch.r + block_pixels[ly][lx].ch.g + block_pixels[ly][lx].ch.b + block_pixels[ly][lx].ch.a); \
 					int dl = cb_l - ca_l; \
 					int vl = cl - ca_l; \
 					int p = vl * 16; \
@@ -18663,8 +18663,8 @@ namespace basist
 					uint32_t low_a = 255, high_a = 0;
 					for (uint32_t i = 0; i < 16; i++)
 					{
-						low_a = basisu::minimum<uint32_t>(low_a, block_pixels[i].a);
-						high_a = basisu::maximum<uint32_t>(high_a, block_pixels[i].a);
+						low_a = basisu::minimum<uint32_t>(low_a, block_pixels[i].ch.a);
+						high_a = basisu::maximum<uint32_t>(high_a, block_pixels[i].ch.a);
 					}
 					low_color.set(low_a, low_a, low_a, 255);
 					high_color.set(high_a, high_a, high_a, 255);

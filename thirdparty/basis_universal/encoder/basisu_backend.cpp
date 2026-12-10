@@ -884,9 +884,9 @@ namespace basisu
 											if (p.m_inten5 > cur_inten5)
 												continue;
 
-											int delta_r = iabs(cur_endpoints.m_color5.r - p.m_color5.r);
-											int delta_g = iabs(cur_endpoints.m_color5.g - p.m_color5.g);
-											int delta_b = iabs(cur_endpoints.m_color5.b - p.m_color5.b);
+											int delta_r = iabs(cur_endpoints.m_color5.ch.r - p.m_color5.ch.r);
+											int delta_g = iabs(cur_endpoints.m_color5.ch.g - p.m_color5.ch.g);
+											int delta_b = iabs(cur_endpoints.m_color5.ch.b - p.m_color5.ch.b);
 											int color_delta = delta_r + delta_g + delta_b;
 																						
 											if (color_delta > COLOR_DELTA_THRESH)
@@ -950,9 +950,9 @@ namespace basisu
 											if (p.m_inten5 > cur_inten5)
 												continue;
 
-											int delta_r = iabs(cur_endpoints.m_color5.r - p.m_color5.r);
-											int delta_g = iabs(cur_endpoints.m_color5.g - p.m_color5.g);
-											int delta_b = iabs(cur_endpoints.m_color5.b - p.m_color5.b);
+											int delta_r = iabs(cur_endpoints.m_color5.ch.r - p.m_color5.ch.r);
+											int delta_g = iabs(cur_endpoints.m_color5.ch.g - p.m_color5.ch.g);
+											int delta_b = iabs(cur_endpoints.m_color5.ch.b - p.m_color5.ch.b);
 											int color_delta = delta_r + delta_g + delta_b;
 											
 											if (color_delta > COLOR_DELTA_THRESH)

@@ -393,8 +393,8 @@ namespace basisu
 			{
 				for (uint32_t x = 0; x < ta.get_width(); x++)
 				{
-					ta(x, y).set(ta(x, y).get_luma(luma_601), ta(x, y).a);
-					tb(x, y).set(tb(x, y).get_luma(luma_601), tb(x, y).a);
+					ta(x, y).set(ta(x, y).get_luma(luma_601), ta(x, y).ch.a);
+					tb(x, y).set(tb(x, y).get_luma(luma_601), tb(x, y).ch.a);
 				}
 			}
 		}

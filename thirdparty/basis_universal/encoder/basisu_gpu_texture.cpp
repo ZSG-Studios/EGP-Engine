@@ -39,25 +39,25 @@ namespace basisu
 		const int32_t base = pBlock->m_base;
 		const int32_t mul = pBlock->m_multiplier;
 
-		pPixels[0].a = clamp255(base + pTable[pBlock->get_selector(0, 0, selector_bits)] * mul);
-		pPixels[1].a = clamp255(base + pTable[pBlock->get_selector(1, 0, selector_bits)] * mul);
-		pPixels[2].a = clamp255(base + pTable[pBlock->get_selector(2, 0, selector_bits)] * mul);
-		pPixels[3].a = clamp255(base + pTable[pBlock->get_selector(3, 0, selector_bits)] * mul);
+		pPixels[0].ch.a = clamp255(base + pTable[pBlock->get_selector(0, 0, selector_bits)] * mul);
+		pPixels[1].ch.a = clamp255(base + pTable[pBlock->get_selector(1, 0, selector_bits)] * mul);
+		pPixels[2].ch.a = clamp255(base + pTable[pBlock->get_selector(2, 0, selector_bits)] * mul);
+		pPixels[3].ch.a = clamp255(base + pTable[pBlock->get_selector(3, 0, selector_bits)] * mul);
 
-		pPixels[4].a = clamp255(base + pTable[pBlock->get_selector(0, 1, selector_bits)] * mul);
-		pPixels[5].a = clamp255(base + pTable[pBlock->get_selector(1, 1, selector_bits)] * mul);
-		pPixels[6].a = clamp255(base + pTable[pBlock->get_selector(2, 1, selector_bits)] * mul);
-		pPixels[7].a = clamp255(base + pTable[pBlock->get_selector(3, 1, selector_bits)] * mul);
+		pPixels[4].ch.a = clamp255(base + pTable[pBlock->get_selector(0, 1, selector_bits)] * mul);
+		pPixels[5].ch.a = clamp255(base + pTable[pBlock->get_selector(1, 1, selector_bits)] * mul);
+		pPixels[6].ch.a = clamp255(base + pTable[pBlock->get_selector(2, 1, selector_bits)] * mul);
+		pPixels[7].ch.a = clamp255(base + pTable[pBlock->get_selector(3, 1, selector_bits)] * mul);
 
-		pPixels[8].a = clamp255(base + pTable[pBlock->get_selector(0, 2, selector_bits)] * mul);
-		pPixels[9].a = clamp255(base + pTable[pBlock->get_selector(1, 2, selector_bits)] * mul);
-		pPixels[10].a = clamp255(base + pTable[pBlock->get_selector(2, 2, selector_bits)] * mul);
-		pPixels[11].a = clamp255(base + pTable[pBlock->get_selector(3, 2, selector_bits)] * mul);
+		pPixels[8].ch.a = clamp255(base + pTable[pBlock->get_selector(0, 2, selector_bits)] * mul);
+		pPixels[9].ch.a = clamp255(base + pTable[pBlock->get_selector(1, 2, selector_bits)] * mul);
+		pPixels[10].ch.a = clamp255(base + pTable[pBlock->get_selector(2, 2, selector_bits)] * mul);
+		pPixels[11].ch.a = clamp255(base + pTable[pBlock->get_selector(3, 2, selector_bits)] * mul);
 
-		pPixels[12].a = clamp255(base + pTable[pBlock->get_selector(0, 3, selector_bits)] * mul);
-		pPixels[13].a = clamp255(base + pTable[pBlock->get_selector(1, 3, selector_bits)] * mul);
-		pPixels[14].a = clamp255(base + pTable[pBlock->get_selector(2, 3, selector_bits)] * mul);
-		pPixels[15].a = clamp255(base + pTable[pBlock->get_selector(3, 3, selector_bits)] * mul);
+		pPixels[12].ch.a = clamp255(base + pTable[pBlock->get_selector(0, 3, selector_bits)] * mul);
+		pPixels[13].ch.a = clamp255(base + pTable[pBlock->get_selector(1, 3, selector_bits)] * mul);
+		pPixels[14].ch.a = clamp255(base + pTable[pBlock->get_selector(2, 3, selector_bits)] * mul);
+		pPixels[15].ch.a = clamp255(base + pTable[pBlock->get_selector(3, 3, selector_bits)] * mul);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -162,38 +162,38 @@ namespace basisu
 		int g1 = (h >> 5) & 63;
 		int b1 = h & 31;
 
-		c[0].b = (uint8_t)((3 * b0 * 22) / 8);
-		c[0].g = (uint8_t)((g0 << 2) | (g0 >> 4));
-		c[0].r = (uint8_t)((3 * r0 * 22) / 8);
-		c[0].a = 0xFF;
+		c[0].ch.b = (uint8_t)((3 * b0 * 22) / 8);
+		c[0].ch.g = (uint8_t)((g0 << 2) | (g0 >> 4));
+		c[0].ch.r = (uint8_t)((3 * r0 * 22) / 8);
+		c[0].ch.a = 0xFF;
 
-		c[1].r = (uint8_t)((3 * r1 * 22) / 8);
-		c[1].g = (uint8_t)((g1 << 2) | (g1 >> 4));
-		c[1].b = (uint8_t)((3 * b1 * 22) / 8);
-		c[1].a = 0xFF;
+		c[1].ch.r = (uint8_t)((3 * r1 * 22) / 8);
+		c[1].ch.g = (uint8_t)((g1 << 2) | (g1 >> 4));
+		c[1].ch.b = (uint8_t)((3 * b1 * 22) / 8);
+		c[1].ch.a = 0xFF;
 
-		int gdiff = c[1].g - c[0].g;
+		int gdiff = c[1].ch.g - c[0].ch.g;
 
 		bool used_punchthrough = false;
 
 		if (l > h)
 		{
-			c[2].r = (uint8_t)(((2 * r0 + r1) * 22) / 8);
-			c[2].g = (uint8_t)(((256 * c[0].g + gdiff/4 + 128 + gdiff * 80) / 256));
-			c[2].b = (uint8_t)(((2 * b0 + b1) * 22) / 8);
-			c[2].a = 0xFF;
+			c[2].ch.r = (uint8_t)(((2 * r0 + r1) * 22) / 8);
+			c[2].ch.g = (uint8_t)(((256 * c[0].ch.g + gdiff/4 + 128 + gdiff * 80) / 256));
+			c[2].ch.b = (uint8_t)(((2 * b0 + b1) * 22) / 8);
+			c[2].ch.a = 0xFF;
 
-			c[3].r = (uint8_t)(((2 * r1 + r0) * 22) / 8);
-			c[3].g = (uint8_t)((256 * c[1].g - gdiff/4 + 128 - gdiff * 80) / 256);
-			c[3].b = (uint8_t)(((2 * b1 + b0) * 22) / 8);
-			c[3].a = 0xFF;
+			c[3].ch.r = (uint8_t)(((2 * r1 + r0) * 22) / 8);
+			c[3].ch.g = (uint8_t)((256 * c[1].ch.g - gdiff/4 + 128 - gdiff * 80) / 256);
+			c[3].ch.b = (uint8_t)(((2 * b1 + b0) * 22) / 8);
+			c[3].ch.a = 0xFF;
 		}
 		else
 		{
-			c[2].r = (uint8_t)(((r0 + r1) * 33) / 8);
-			c[2].g = (uint8_t)((256 * c[0].g + gdiff/4 + 128 + gdiff * 128) / 256);
-			c[2].b = (uint8_t)(((b0 + b1) * 33) / 8);
-			c[2].a = 0xFF;
+			c[2].ch.r = (uint8_t)(((r0 + r1) * 33) / 8);
+			c[2].ch.g = (uint8_t)((256 * c[0].ch.g + gdiff/4 + 128 + gdiff * 128) / 256);
+			c[2].ch.b = (uint8_t)(((b0 + b1) * 33) / 8);
+			c[2].ch.a = 0xFF;
 
 			c[3].set_noclamp_rgba(0, 0, 0, 0);
 			used_punchthrough = true;
@@ -370,7 +370,7 @@ namespace basisu
 		if (unpack_bc1((const uint8_t *)pBlock_bits + sizeof(bc4_block), pPixels, true))
 			success = false;
 
-		unpack_bc4(pBlock_bits, &pPixels[0].a, sizeof(color_rgba));
+		unpack_bc4(pBlock_bits, &pPixels[0].ch.a, sizeof(color_rgba));
 		
 		return success;
 	}
@@ -378,8 +378,8 @@ namespace basisu
 	// writes RG
 	void unpack_bc5(const void *pBlock_bits, color_rgba *pPixels)
 	{
-		unpack_bc4(pBlock_bits, &pPixels[0].r, sizeof(color_rgba));
-		unpack_bc4((const uint8_t *)pBlock_bits + sizeof(bc4_block), &pPixels[0].g, sizeof(color_rgba));
+		unpack_bc4(pBlock_bits, &pPixels[0].ch.r, sizeof(color_rgba));
+		unpack_bc4((const uint8_t *)pBlock_bits + sizeof(bc4_block), &pPixels[0].ch.g, sizeof(color_rgba));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -400,30 +400,30 @@ namespace basisu
 		color_rgba c[4];
 
 		c[0].set((color0 >> 10) & 31, (color0 >> 5) & 31, color0 & 31, 255);
-		c[0].r = (c[0].r << 3) | (c[0].r >> 2);
-		c[0].g = (c[0].g << 3) | (c[0].g >> 2);
-		c[0].b = (c[0].b << 3) | (c[0].b >> 2);
+		c[0].ch.r = (c[0].ch.r << 3) | (c[0].ch.r >> 2);
+		c[0].ch.g = (c[0].ch.g << 3) | (c[0].ch.g >> 2);
+		c[0].ch.b = (c[0].ch.b << 3) | (c[0].ch.b >> 2);
 
 		c[3].set((color1 >> 11) & 31, (color1 >> 5) & 63, color1 & 31, 255);
-		c[3].r = (c[3].r << 3) | (c[3].r >> 2);
-		c[3].g = (c[3].g << 2) | (c[3].g >> 4);
-		c[3].b = (c[3].b << 3) | (c[3].b >> 2);
+		c[3].ch.r = (c[3].ch.r << 3) | (c[3].ch.r >> 2);
+		c[3].ch.g = (c[3].ch.g << 2) | (c[3].ch.g >> 4);
+		c[3].ch.b = (c[3].ch.b << 3) | (c[3].ch.b >> 2);
 
 		if (mode)
 		{
-			c[1].set(basisu::maximum(0, c[0].r - (c[3].r >> 2)), basisu::maximum(0, c[0].g - (c[3].g >> 2)), basisu::maximum(0, c[0].b - (c[3].b >> 2)), 255);
+			c[1].set(basisu::maximum(0, c[0].ch.r - (c[3].ch.r >> 2)), basisu::maximum(0, c[0].ch.g - (c[3].ch.g >> 2)), basisu::maximum(0, c[0].ch.b - (c[3].ch.b >> 2)), 255);
 			c[2] = c[0];
 			c[0].set(0, 0, 0, 255);
 		}
 		else
 		{
-			c[1].r = (c[0].r * 5 + c[3].r * 3) >> 3;
-			c[1].g = (c[0].g * 5 + c[3].g * 3) >> 3;
-			c[1].b = (c[0].b * 5 + c[3].b * 3) >> 3;
+			c[1].ch.r = (c[0].ch.r * 5 + c[3].ch.r * 3) >> 3;
+			c[1].ch.g = (c[0].ch.g * 5 + c[3].ch.g * 3) >> 3;
+			c[1].ch.b = (c[0].ch.b * 5 + c[3].ch.b * 3) >> 3;
 
-			c[2].r = (c[0].r * 3 + c[3].r * 5) >> 3;
-			c[2].g = (c[0].g * 3 + c[3].g * 5) >> 3;
-			c[2].b = (c[0].b * 3 + c[3].b * 5) >> 3;
+			c[2].ch.r = (c[0].ch.r * 3 + c[3].ch.r * 5) >> 3;
+			c[2].ch.g = (c[0].ch.g * 3 + c[3].ch.g * 5) >> 3;
+			c[2].ch.b = (c[0].ch.b * 3 + c[3].ch.b * 5) >> 3;
 		}
 
 		for (uint32_t i = 0; i < 16; i++)
@@ -614,9 +614,9 @@ namespace basisu
 		for (uint32_t i = 0; i < 16; i++)
 		{
 			pPixels[i] = block_colors[weights[i]];
-			pPixels[i].a = block_colors[a_weights[i]].a;
+			pPixels[i].ch.a = block_colors[a_weights[i]].ch.a;
 			if (comp_rot >= 1)
-				std::swap(pPixels[i].a, pPixels[i].m_comps[comp_rot - 1]);
+				std::swap(pPixels[i].ch.a, pPixels[i].m_comps[comp_rot - 1]);
 		}
 
 		return true;
@@ -1090,7 +1090,7 @@ namespace basisu
 
 	static color_rgba expand_565(const color_rgba& c)
 	{
-		return color_rgba((c.r << 3) | (c.r >> 2), (c.g << 2) | (c.g >> 4), (c.b << 3) | (c.b >> 2), 255);
+		return color_rgba((c.ch.r << 3) | (c.ch.r >> 2), (c.ch.g << 2) | (c.ch.g >> 4), (c.ch.b << 3) | (c.ch.b >> 2), 255);
 	}
 
 	// We only support CC_MIXED non-alpha blocks here because that's the only mode the transcoder uses at the moment.
@@ -1105,33 +1105,33 @@ namespace basisu
 				
 		color_rgba colors[4];
 
-		colors[0].r = pBlock->m_hi.m_r0;
-		colors[0].g = (uint8_t)((pBlock->m_hi.m_g0 << 1) | ((pBlock->m_lo.m_t00 >> 1) ^ (pBlock->m_hi.m_glsb & 1)));
-		colors[0].b = pBlock->m_hi.m_b0;
-		colors[0].a = 255;
+		colors[0].ch.r = pBlock->m_hi.m_r0;
+		colors[0].ch.g = (uint8_t)((pBlock->m_hi.m_g0 << 1) | ((pBlock->m_lo.m_t00 >> 1) ^ (pBlock->m_hi.m_glsb & 1)));
+		colors[0].ch.b = pBlock->m_hi.m_b0;
+		colors[0].ch.a = 255;
 
-		colors[1].r = pBlock->m_hi.m_r1;
-		colors[1].g = (uint8_t)((pBlock->m_hi.m_g1 << 1) | (pBlock->m_hi.m_glsb & 1));
-		colors[1].b = pBlock->m_hi.m_b1;
-		colors[1].a = 255;
+		colors[1].ch.r = pBlock->m_hi.m_r1;
+		colors[1].ch.g = (uint8_t)((pBlock->m_hi.m_g1 << 1) | (pBlock->m_hi.m_glsb & 1));
+		colors[1].ch.b = pBlock->m_hi.m_b1;
+		colors[1].ch.a = 255;
 
-		colors[2].r = pBlock->m_hi.m_r2;
-		colors[2].g = (uint8_t)((pBlock->m_hi.m_g2 << 1) | ((pBlock->m_lo.m_t16 >> 1) ^ (pBlock->m_hi.m_glsb >> 1)));
-		colors[2].b = pBlock->m_hi.m_b2;
-		colors[2].a = 255;
+		colors[2].ch.r = pBlock->m_hi.m_r2;
+		colors[2].ch.g = (uint8_t)((pBlock->m_hi.m_g2 << 1) | ((pBlock->m_lo.m_t16 >> 1) ^ (pBlock->m_hi.m_glsb >> 1)));
+		colors[2].ch.b = pBlock->m_hi.m_b2;
+		colors[2].ch.a = 255;
 
-		colors[3].r = pBlock->m_hi.m_r3;
-		colors[3].g = (uint8_t)((pBlock->m_hi.m_g3 << 1) | (pBlock->m_hi.m_glsb >> 1));
-		colors[3].b = pBlock->m_hi.m_b3;
-		colors[3].a = 255;
+		colors[3].ch.r = pBlock->m_hi.m_r3;
+		colors[3].ch.g = (uint8_t)((pBlock->m_hi.m_g3 << 1) | (pBlock->m_hi.m_glsb >> 1));
+		colors[3].ch.b = pBlock->m_hi.m_b3;
+		colors[3].ch.a = 255;
 
 		for (uint32_t i = 0; i < 4; i++)
 			colors[i] = expand_565(colors[i]);
 
 		color_rgba block0_colors[4];
 		block0_colors[0] = colors[0];
-		block0_colors[1] = color_rgba((colors[0].r * 2 + colors[1].r + 1) / 3, (colors[0].g * 2 + colors[1].g + 1) / 3, (colors[0].b * 2 + colors[1].b + 1) / 3, 255);
-		block0_colors[2] = color_rgba((colors[1].r * 2 + colors[0].r + 1) / 3, (colors[1].g * 2 + colors[0].g + 1) / 3, (colors[1].b * 2 + colors[0].b + 1) / 3, 255);
+		block0_colors[1] = color_rgba((colors[0].ch.r * 2 + colors[1].ch.r + 1) / 3, (colors[0].ch.g * 2 + colors[1].ch.g + 1) / 3, (colors[0].ch.b * 2 + colors[1].ch.b + 1) / 3, 255);
+		block0_colors[2] = color_rgba((colors[1].ch.r * 2 + colors[0].ch.r + 1) / 3, (colors[1].ch.g * 2 + colors[0].ch.g + 1) / 3, (colors[1].ch.b * 2 + colors[0].ch.b + 1) / 3, 255);
 		block0_colors[3] = colors[1];
 
 		for (uint32_t i = 0; i < 16; i++)
@@ -1145,8 +1145,8 @@ namespace basisu
 
 		color_rgba block1_colors[4];
 		block1_colors[0] = colors[2];
-		block1_colors[1] = color_rgba((colors[2].r * 2 + colors[3].r + 1) / 3, (colors[2].g * 2 + colors[3].g + 1) / 3, (colors[2].b * 2 + colors[3].b + 1) / 3, 255);
-		block1_colors[2] = color_rgba((colors[3].r * 2 + colors[2].r + 1) / 3, (colors[3].g * 2 + colors[2].g + 1) / 3, (colors[3].b * 2 + colors[2].b + 1) / 3, 255);
+		block1_colors[1] = color_rgba((colors[2].ch.r * 2 + colors[3].ch.r + 1) / 3, (colors[2].ch.g * 2 + colors[3].ch.g + 1) / 3, (colors[2].ch.b * 2 + colors[3].ch.b + 1) / 3, 255);
+		block1_colors[2] = color_rgba((colors[3].ch.r * 2 + colors[2].ch.r + 1) / 3, (colors[3].ch.g * 2 + colors[2].ch.g + 1) / 3, (colors[3].ch.b * 2 + colors[2].ch.b + 1) / 3, 255);
 		block1_colors[3] = colors[3];
 
 		for (uint32_t i = 0; i < 16; i++)
@@ -1243,8 +1243,8 @@ namespace basisu
 			colors[0] = convert_rgb_555_to_888(color_a);
 			colors[3] = convert_rgb_555_to_888(color_b);
 
-			colors[1].set((colors[0].r * 5 + colors[3].r * 3) / 8, (colors[0].g * 5 + colors[3].g * 3) / 8, (colors[0].b * 5 + colors[3].b * 3) / 8, 255);
-			colors[2].set((colors[0].r * 3 + colors[3].r * 5) / 8, (colors[0].g * 3 + colors[3].g * 5) / 8, (colors[0].b * 3 + colors[3].b * 5) / 8, 255);
+			colors[1].set((colors[0].ch.r * 5 + colors[3].ch.r * 3) / 8, (colors[0].ch.g * 5 + colors[3].ch.g * 3) / 8, (colors[0].ch.b * 5 + colors[3].ch.b * 3) / 8, 255);
+			colors[2].set((colors[0].ch.r * 3 + colors[3].ch.r * 5) / 8, (colors[0].ch.g * 3 + colors[3].ch.g * 5) / 8, (colors[0].ch.b * 3 + colors[3].ch.b * 5) / 8, 255);
 		}
 		else
 		{
@@ -1266,8 +1266,8 @@ namespace basisu
 			colors[3] = convert_rgba_5554_to_8888(color_b);
 		}
 
-		colors[1].set((colors[0].r * 5 + colors[3].r * 3) / 8, (colors[0].g * 5 + colors[3].g * 3) / 8, (colors[0].b * 5 + colors[3].b * 3) / 8, (colors[0].a * 5 + colors[3].a * 3) / 8);
-		colors[2].set((colors[0].r * 3 + colors[3].r * 5) / 8, (colors[0].g * 3 + colors[3].g * 5) / 8, (colors[0].b * 3 + colors[3].b * 5) / 8, (colors[0].a * 3 + colors[3].a * 5) / 8);
+		colors[1].set((colors[0].ch.r * 5 + colors[3].ch.r * 3) / 8, (colors[0].ch.g * 5 + colors[3].ch.g * 3) / 8, (colors[0].ch.b * 5 + colors[3].ch.b * 3) / 8, (colors[0].ch.a * 5 + colors[3].ch.a * 3) / 8);
+		colors[2].set((colors[0].ch.r * 3 + colors[3].ch.r * 5) / 8, (colors[0].ch.g * 3 + colors[3].ch.g * 5) / 8, (colors[0].ch.b * 3 + colors[3].ch.b * 5) / 8, (colors[0].ch.a * 3 + colors[3].ch.a * 5) / 8);
 
 		for (uint32_t i = 0; i < 16; i++)
 		{
@@ -1387,7 +1387,7 @@ namespace basisu
 		case texture_format::cBC4:
 		{
 			// Unpack to R
-			unpack_bc4(pBlock, &pPixels[0].r, sizeof(color_rgba));
+			unpack_bc4(pBlock, &pPixels[0].ch.r, sizeof(color_rgba));
 			break;
 		}
 		case texture_format::cBC5:
@@ -1448,7 +1448,7 @@ namespace basisu
 		case texture_format::cATC_RGBA_INTERPOLATED_ALPHA:
 		{
 			unpack_atc(static_cast<const uint8_t*>(pBlock) + 8, pPixels);
-			unpack_bc4(pBlock, &pPixels[0].a, sizeof(color_rgba));
+			unpack_bc4(pBlock, &pPixels[0].ch.a, sizeof(color_rgba));
 			break;
 		}
 		case texture_format::cFXT1_RGB:

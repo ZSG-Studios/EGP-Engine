@@ -701,7 +701,7 @@ namespace basist
 				uint8_t g;
 				uint8_t b;
 				uint8_t a;
-			};
+			} ch;
 
 			uint8_t c[4];
 			
@@ -728,6 +728,8 @@ namespace basist
 		static color32 comp_min(const color32& a, const color32& b) { return color32(cNoClamp, basisu::minimum(a[0], b[0]), basisu::minimum(a[1], b[1]), basisu::minimum(a[2], b[2]), basisu::minimum(a[3], b[3])); }
 		static color32 comp_max(const color32& a, const color32& b) { return color32(cNoClamp, basisu::maximum(a[0], b[0]), basisu::maximum(a[1], b[1]), basisu::maximum(a[2], b[2]), basisu::maximum(a[3], b[3])); }
 	};
+	static_assert(sizeof(color32) == 4, "sizeof(color32) != 4");
+	static_assert(sizeof(color32::ch) == sizeof(color32::c), "color32 channels must alias c[4]");
 
 	struct endpoint
 	{
@@ -735,7 +737,7 @@ namespace basist
 		uint8_t m_inten5;
 		bool operator== (const endpoint& rhs) const
 		{
-			return (m_color5.r == rhs.m_color5.r) && (m_color5.g == rhs.m_color5.g) && (m_color5.b == rhs.m_color5.b) && (m_inten5 == rhs.m_inten5);
+			return (m_color5.ch.r == rhs.m_color5.ch.r) && (m_color5.ch.g == rhs.m_color5.ch.g) && (m_color5.ch.b == rhs.m_color5.ch.b) && (m_inten5 == rhs.m_inten5);
 		}
 		bool operator!= (const endpoint& rhs) const { return !(*this == rhs); }
 	};

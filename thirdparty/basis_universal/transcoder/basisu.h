@@ -15,11 +15,6 @@
 // limitations under the License.
 #pragma once
 
-#ifdef _MSC_VER
-
-	#pragma warning (disable : 4201)
-#endif // _MSC_VER
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>

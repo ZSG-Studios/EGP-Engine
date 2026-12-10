@@ -34,9 +34,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          for (uint32_t i = 0; i < 4; i++)
          {
             block_colors[i] = load_rgba32(&pBlock_colors[i]);
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          uint32_t i;
@@ -81,10 +81,10 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int sel = pSelectors[i];
-            int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+            int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
             int dr = base_r - r;
             int dg = base_g - g;
@@ -122,9 +122,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          for (uint32_t i = 0; i < 4; i++)
          {
             block_colors[i] = load_rgba32(&pBlock_colors[i]);
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          uint32_t i;
@@ -163,10 +163,10 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int sel = pSelectors[i];
-            int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+            int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
             int dr = base_r - r;
             int dg = base_g - g;
@@ -215,9 +215,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          vint block_colors_r[4], block_colors_g[4], block_colors_b[4];
          for (uint32_t i = 0; i < 4; i++)
          {
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          const __m128i shuf = _mm_set_epi8(-128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, 12, 8, 4, 0);
@@ -250,12 +250,12 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int best_err = INT_MAX, best_sel = 0;
             for (int sel = 0; sel < 4; sel++)
             {
-               int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+               int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
                int dr = base_r - r;
                int dg = base_g - g;
@@ -311,9 +311,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          vint block_colors_r[4], block_colors_g[4], block_colors_b[4];
          for (uint32_t i = 0; i < 4; i++)
          {
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          const __m128i shuf = _mm_set_epi8(-128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, 12, 8, 4, 0);
@@ -346,12 +346,12 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int best_err = INT_MAX, best_sel = 0;
             for (int sel = 0; sel < 4; sel++)
             {
-               int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+               int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
                int dr = base_r - r;
                int dg = base_g - g;
@@ -407,9 +407,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          vint block_colors_r[4], block_colors_g[4], block_colors_b[4];
          for (uint32_t i = 0; i < 4; i++)
          {
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          uint32_t i;
@@ -435,12 +435,12 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int best_err = INT_MAX;
             for (int sel = 0; sel < 4; sel++)
             {
-               int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+               int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
                int dr = base_r - r;
                int dg = base_g - g;
@@ -494,9 +494,9 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
          vint block_colors_r[4], block_colors_g[4], block_colors_b[4];
          for (uint32_t i = 0; i < 4; i++)
          {
-            store_all(block_colors_r[i], (int)pBlock_colors[i].r);
-            store_all(block_colors_g[i], (int)pBlock_colors[i].g);
-            store_all(block_colors_b[i], (int)pBlock_colors[i].b);
+            store_all(block_colors_r[i], (int)pBlock_colors[i].ch.r);
+            store_all(block_colors_g[i], (int)pBlock_colors[i].ch.g);
+            store_all(block_colors_b[i], (int)pBlock_colors[i].ch.b);
          }
 
          uint32_t i;
@@ -522,12 +522,12 @@ namespace CPPSPMD_NAME(basisu_kernels_namespace)
 
          for (; i < n; i++)
          {
-            int r = pSrc_pixels[i].r, g = pSrc_pixels[i].g, b = pSrc_pixels[i].b;
+            int r = pSrc_pixels[i].ch.r, g = pSrc_pixels[i].ch.g, b = pSrc_pixels[i].ch.b;
 
             int best_err = INT_MAX;
             for (int sel = 0; sel < 4; sel++)
             {
-               int base_r = pBlock_colors[sel].r, base_g = pBlock_colors[sel].g, base_b = pBlock_colors[sel].b;
+               int base_r = pBlock_colors[sel].ch.r, base_g = pBlock_colors[sel].ch.g, base_b = pBlock_colors[sel].ch.b;
 
                int dr = base_r - r;
                int dg = base_g - g;

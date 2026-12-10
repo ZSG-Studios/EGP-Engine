@@ -849,7 +849,7 @@ namespace basisu
 				int16_t g;
 				int16_t b;
 				int16_t a;
-			};
+			} ch;
 		};
 
 		inline color_rgba_i16()
@@ -871,6 +871,7 @@ namespace basisu
 			return *this;
 		}
 	};
+	static_assert(sizeof(color_rgba_i16::ch) == sizeof(color_rgba_i16::m_comps), "color_rgba_i16 channels must alias m_comps[4]");
 				
 	class color_rgba
 	{
@@ -885,7 +886,7 @@ namespace basisu
 				uint8_t g;
 				uint8_t b;
 				uint8_t a;
-			};
+			} ch;
 		};
 
 		inline color_rgba()
@@ -896,19 +897,16 @@ namespace basisu
 
 		// Not too hot about this idea.
 		inline color_rgba(const basist::color32& other) :
-			r(other.r),
-			g(other.g),
-			b(other.b),
-			a(other.a)
+			ch{ other.ch.r, other.ch.g, other.ch.b, other.ch.a }
 		{
 		}
 
 		color_rgba& operator= (const basist::color32& rhs)
 		{
-			r = rhs.r;
-			g = rhs.g;
-			b = rhs.b;
-			a = rhs.a;
+			ch.r = rhs.ch.r;
+			ch.g = rhs.ch.g;
+			ch.b = rhs.ch.b;
+			ch.a = rhs.ch.a;
 			return *this;
 		}
 
@@ -987,9 +985,9 @@ namespace basisu
 
 		inline color_rgba &set_rgb(const color_rgba &other)
 		{
-			r = other.r;
-			g = other.g;
-			b = other.b;
+			ch.r = other.ch.r;
+			ch.g = other.ch.g;
+			ch.b = other.ch.b;
 			return *this;
 		}
 
@@ -1034,17 +1032,19 @@ namespace basisu
 		inline int get_709_luma() const { return (13938U * m_comps[0] + 46869U * m_comps[1] + 4729U * m_comps[2] + 32768U) >> 16U; } 
 		inline int get_luma(bool luma_601) const { return luma_601 ? get_601_luma() : get_709_luma(); }
 
-		inline uint32_t get_bgra_uint32() const { return b | (g << 8) | (r << 16) | (a << 24); }
-		inline uint32_t get_rgba_uint32() const { return r | (g << 8) | (b << 16) | (a << 24); }
+		inline uint32_t get_bgra_uint32() const { return ch.b | (ch.g << 8) | (ch.r << 16) | (ch.a << 24); }
+		inline uint32_t get_rgba_uint32() const { return ch.r | (ch.g << 8) | (ch.b << 16) | (ch.a << 24); }
 
 		inline basist::color32 get_color32() const
 		{
-			return basist::color32(r, g, b, a);
+			return basist::color32(ch.r, ch.g, ch.b, ch.a);
 		}
 
 		static color_rgba comp_min(const color_rgba& a, const color_rgba& b) { return color_rgba(basisu::minimum(a[0], b[0]), basisu::minimum(a[1], b[1]), basisu::minimum(a[2], b[2]), basisu::minimum(a[3], b[3])); }
 		static color_rgba comp_max(const color_rgba& a, const color_rgba& b) { return color_rgba(basisu::maximum(a[0], b[0]), basisu::maximum(a[1], b[1]), basisu::maximum(a[2], b[2]), basisu::maximum(a[3], b[3])); }
 	};
+
+	static_assert(sizeof(color_rgba::ch) == sizeof(color_rgba::m_comps), "color_rgba channels must alias m_comps[4]");
 
 	typedef basisu::vector<color_rgba> color_rgba_vec;
 
@@ -1067,9 +1067,9 @@ namespace basisu
 	inline int color_distance(const color_rgba &c0, const color_rgba &c1, bool alpha)
 	{
 		if (alpha)
-			return color_distance(c0.r, c0.g, c0.b, c0.a, c1.r, c1.g, c1.b, c1.a);
+			return color_distance(c0.ch.r, c0.ch.g, c0.ch.b, c0.ch.a, c1.ch.r, c1.ch.g, c1.ch.b, c1.ch.a);
 		else
-			return color_distance(c0.r, c0.g, c0.b, c1.r, c1.g, c1.b);
+			return color_distance(c0.ch.r, c0.ch.g, c0.ch.b, c1.ch.r, c1.ch.g, c1.ch.b);
 	}
 		
 	// TODO: Allow user to control channel weightings.
@@ -1078,14 +1078,14 @@ namespace basisu
 		if (perceptual)
 		{
 #if BASISU_USE_HIGH_PRECISION_COLOR_DISTANCE
-			const float l1 = e1.r * .2126f + e1.g * .715f + e1.b * .0722f;
-			const float l2 = e2.r * .2126f + e2.g * .715f + e2.b * .0722f;
+			const float l1 = e1.ch.r * .2126f + e1.ch.g * .715f + e1.ch.b * .0722f;
+			const float l2 = e2.ch.r * .2126f + e2.ch.g * .715f + e2.ch.b * .0722f;
 
-			const float cr1 = e1.r - l1;
-			const float cr2 = e2.r - l2;
+			const float cr1 = e1.ch.r - l1;
+			const float cr2 = e2.ch.r - l2;
 
-			const float cb1 = e1.b - l1;
-			const float cb2 = e2.b - l2;
+			const float cb1 = e1.ch.b - l1;
+			const float cb2 = e2.ch.b - l2;
 
 			const float dl = l1 - l2;
 			const float dcr = cr1 - cr2;
@@ -1095,15 +1095,15 @@ namespace basisu
 			
 			if (alpha)
 			{
-				int da = static_cast<int>(e1.a) - static_cast<int>(e2.a);
+				int da = static_cast<int>(e1.ch.a) - static_cast<int>(e2.ch.a);
 				d += static_cast<uint32_t>(128.0f*da*da);
 			}
 
 			return d;
 #elif 1
-			int dr = e1.r - e2.r;
-			int dg = e1.g - e2.g;
-			int db = e1.b - e2.b;
+			int dr = e1.ch.r - e2.ch.r;
+			int dg = e1.ch.g - e2.ch.g;
+			int db = e1.ch.b - e2.ch.b;
 
 #if 0
 			int delta_l = dr * 27 + dg * 92 + db * 9;
@@ -1125,16 +1125,16 @@ namespace basisu
 
 			if (alpha)
 			{
-				int da = (e1.a - e2.a) << 7;
+				int da = (e1.ch.a - e2.ch.a) << 7;
 				// This shouldn't overflow if da is 255 or -255: 29.99 bits after squaring.
 				id += ((uint32_t)(da * da) >> 7U);
 			}
 
 			return id;
 #else
-			int dr = e1.r - e2.r;
-			int dg = e1.g - e2.g;
-			int db = e1.b - e2.b;
+			int dr = e1.ch.r - e2.ch.r;
+			int dg = e1.ch.g - e2.ch.g;
+			int db = e1.ch.b - e2.ch.b;
 
 			int64_t delta_l = dr * 27 + dg * 92 + db * 9;
 			int64_t delta_cr = dr * 128 - delta_l;
@@ -1146,7 +1146,7 @@ namespace basisu
 
 			if (alpha)
 			{
-				int64_t da = (e1.a - e2.a);
+				int64_t da = (e1.ch.a - e2.ch.a);
 				id += (da * da) * 128;
 			}
 
@@ -1161,8 +1161,8 @@ namespace basisu
 
 	static inline uint32_t color_distance_la(const color_rgba& a, const color_rgba& b)
 	{
-		const int dl = a.r - b.r;
-		const int da = a.a - b.a;
+		const int dl = a.ch.r - b.ch.r;
+		const int da = a.ch.a - b.ch.a;
 		return dl * dl + da * da;
 	}
 
@@ -2883,27 +2883,27 @@ namespace basisu
 
 					if (comps == 1)
 					{
-						dst.r = pSrc[0];
-						dst.g = pSrc[0];
-						dst.b = pSrc[0];
-						dst.a = 255;
+						dst.ch.r = pSrc[0];
+						dst.ch.g = pSrc[0];
+						dst.ch.b = pSrc[0];
+						dst.ch.a = 255;
 					}
 					else if (comps == 2)
 					{
-						dst.r = pSrc[0];
-						dst.g = pSrc[0];
-						dst.b = pSrc[0];
-						dst.a = pSrc[1];
+						dst.ch.r = pSrc[0];
+						dst.ch.g = pSrc[0];
+						dst.ch.b = pSrc[0];
+						dst.ch.a = pSrc[1];
 					}
 					else
 					{
-						dst.r = pSrc[0];
-						dst.g = pSrc[1];
-						dst.b = pSrc[2];
+						dst.ch.r = pSrc[0];
+						dst.ch.g = pSrc[1];
+						dst.ch.b = pSrc[2];
 						if (comps == 4)
-							dst.a = pSrc[3];
+							dst.ch.a = pSrc[3];
 						else
-							dst.a = 255;
+							dst.ch.a = 255;
 					}
 				}
 			}
@@ -3140,7 +3140,7 @@ namespace basisu
 		{
 			for (uint32_t y = 0; y < m_height; ++y)
 				for (uint32_t x = 0; x < m_width; ++x)
-					(*this)(x, y).a = a;
+					(*this)(x, y).ch.a = a;
 			return *this;
 		}
 
@@ -3160,10 +3160,10 @@ namespace basisu
 				for (uint32_t x = 0; x < m_width; x++)
 				{
 					color_rgba &c = (*this)(x, y);
-					if ((c.r == 128) && (c.g == 128) && (c.b == 128))
+					if ((c.ch.r == 128) && (c.ch.g == 128) && (c.ch.b == 128))
 						continue;
 
-					vec3F v(c.r, c.g, c.b);
+					vec3F v(c.ch.r, c.ch.g, c.ch.b);
 					v = (v * (2.0f / 255.0f)) - vec3F(1.0f);
 					v.clamp(-1.0f, 1.0f);
 
@@ -3171,7 +3171,7 @@ namespace basisu
 					const float cValidThresh = .077f;
 					if (length < cValidThresh)
 					{
-						c.set(128, 128, 128, c.a);
+						c.set(128, 128, 128, c.ch.a);
 					}
 					else if (fabs(length - 1.0f) > cValidThresh)
 					{
@@ -3181,12 +3181,12 @@ namespace basisu
 						for (uint32_t i = 0; i < 3; i++)
 							c[i] = static_cast<uint8_t>(clamp<float>(floor((v[i] + 1.0f) * 255.0f * .5f + .5f), 0.0f, 255.0f));
 
-						if ((c.g == 128) && (c.r == 128))
+						if ((c.ch.g == 128) && (c.ch.r == 128))
 						{
-							if (c.b < 128)
-								c.b = 0;
+							if (c.ch.b < 128)
+								c.ch.b = 0;
 							else
-								c.b = 255;
+								c.ch.b = 255;
 						}
 					}
 				}
@@ -3197,7 +3197,7 @@ namespace basisu
 		void swap_rb()
 		{
 			for (auto& v : m_pixels)
-				std::swap(v.r, v.b);
+				std::swap(v.ch.r, v.ch.b);
 		}
 
 		void debug_text(uint32_t x_ofs, uint32_t y_ofs, uint32_t x_scale, uint32_t y_scale, const color_rgba &fg, const color_rgba *pBG, bool alpha_only, const char* p, ...);
@@ -3340,7 +3340,7 @@ namespace basisu
 				for (uint32_t x = 0; x < width; x++)
 				{
 					const color_rgba &src_pixel = src(x, y);
-					(*this)(x, y).set((float)src_pixel.r * scale[0] + bias[0], (float)src_pixel.g * scale[1] + bias[1], (float)src_pixel.b * scale[2] + bias[2], (float)src_pixel.a * scale[3] + bias[3]);
+					(*this)(x, y).set((float)src_pixel.ch.r * scale[0] + bias[0], (float)src_pixel.ch.g * scale[1] + bias[1], (float)src_pixel.ch.b * scale[2] + bias[2], (float)src_pixel.ch.a * scale[3] + bias[3]);
 				}
 			}
 

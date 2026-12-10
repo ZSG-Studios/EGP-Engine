@@ -978,7 +978,7 @@ namespace basisu
 
 							basist::uastc_block& dest_block = *(basist::uastc_block*)tex.get_block_ptr(block_x, block_y);
 
-							encode_uastc(&block_pixels[0][0].r, dest_block, uastc_flags);
+							encode_uastc(&block_pixels[0][0].ch.r, dest_block, uastc_flags);
 
 							total_blocks_processed++;
 							
@@ -1478,7 +1478,7 @@ namespace basisu
 
 						for (uint32_t y = 0; y < height; y++)
 							for (uint32_t x = 0; x < width; x++)
-								file_image(x, y).a = (uint8_t)alpha_data(x, y).get_709_luma();
+								file_image(x, y).ch.a = (uint8_t)alpha_data(x, y).get_709_luma();
 					}
 				}
 			}
@@ -1818,7 +1818,7 @@ namespace basisu
 					{
 						for (uint32_t x = 0; x < lvl_a.get_width(); x++)
 						{
-							uint8_t a = lvl_a(x, y).a;
+							uint8_t a = lvl_a(x, y).ch.a;
 							lvl_a(x, y).set_noclamp_rgba(a, a, a, 255);
 						}
 					}
@@ -2203,10 +2203,10 @@ namespace basisu
 			pack_etc1_block(blk, m_source_blocks[i].get_ptr(), pack_params, pack_context);
 
 			const color_rgba c0(blk.get_block_color(0, false));
-			endpoint_hash.insert((c0.r | (c0.g << 5) | (c0.b << 10)) | (blk.get_inten_table(0) << 16));
+			endpoint_hash.insert((c0.ch.r | (c0.ch.g << 5) | (c0.ch.b << 10)) | (blk.get_inten_table(0) << 16));
 
 			const color_rgba c1(blk.get_block_color(1, false));
-			endpoint_hash.insert((c1.r | (c1.g << 5) | (c1.b << 10)) | (blk.get_inten_table(1) << 16));
+			endpoint_hash.insert((c1.ch.r | (c1.ch.g << 5) | (c1.ch.b << 10)) | (blk.get_inten_table(1) << 16));
 
 			selector_hash.insert(blk.get_raw_selector_bits());
 		}
