@@ -200,7 +200,7 @@ uint32_t split_leaf_complex(uint32_t p_node_id, const BVHABB_CLASS &p_added_item
 	BVH_ASSERT(_nodes[p_node_id].is_leaf());
 
 	// first create child leaf nodes
-	uint32_t *child_ids = (uint32_t *)alloca(sizeof(uint32_t) * MAX_CHILDREN);
+	uint32_t *child_ids = static_cast<uint32_t *>(alloca(sizeof(uint32_t) * MAX_CHILDREN));
 
 	for (int n = 0; n < MAX_CHILDREN; n++) {
 		// create node children
@@ -237,7 +237,7 @@ uint32_t split_leaf_complex(uint32_t p_node_id, const BVHABB_CLASS &p_added_item
 	uint32_t *group_b = static_cast<uint32_t *>(alloca(sizeof(uint32_t) * max_children));
 
 	// we are copying the ABBs. This is ugly, but we need one extra for the inserted item...
-	BVHABB_CLASS *temp_bounds = (BVHABB_CLASS *)alloca(sizeof(BVHABB_CLASS) * max_children);
+	BVHABB_CLASS *temp_bounds = static_cast<BVHABB_CLASS *>(alloca(sizeof(BVHABB_CLASS) * max_children));
 
 	int num_a = max_children;
 	int num_b = 0;
