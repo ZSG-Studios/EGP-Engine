@@ -479,7 +479,7 @@
 	</constants>
 	<enums>
 		<enum name="Axis">
-			Identifies one of the three axes (X, Y or Z), as returned by [method max_axis_index] and [method min_axis_index].
+			Identifies one of the vector's axes, as returned by [method max_axis_index] and [method min_axis_index].
 		</enum>
 	</enums>
 	<operators>

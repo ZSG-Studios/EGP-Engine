@@ -44,7 +44,7 @@
 	</constants>
 	<enums>
 		<enum name="PathSegmentType">
-			Specifies whether a path segment goes through a navigation region or a navigation link, as stored in [member path_types].
+			Specifies whether the path segment at a path point goes through a navigation region or a navigation link, as stored in [member path_types].
 		</enum>
 	</enums>
 </class>

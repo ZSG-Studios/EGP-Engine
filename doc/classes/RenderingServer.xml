@@ -6458,8 +6458,8 @@
 		<enum name="EnvironmentToneMapper">
 			Tonemapping curve of an environment, see [method environment_set_tonemap].
 		</enum>
-		<enum name="Features">
-			Rendering features that can be checked with [method has_feature].
+		<enum name="Features" deprecated="This enum has not been used since Godot 3.0.">
+			Formerly listed rendering features to check with [method has_feature]. It is kept for compatibility and is not used by the engine.
 		</enum>
 		<enum name="FogVolumeShape">
 			Shape of a fog volume, see [method fog_volume_set_shape].
