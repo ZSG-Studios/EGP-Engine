@@ -68,7 +68,9 @@ class JoltSpace2D {
 	SelfList<JoltShapedObject2D>::List shapes_changed_list;
 	SelfList<JoltShapedObject2D>::List needs_optimization_list;
 
-	// Kept in creation order: bodies are added to Jolt in RID creation order for determinism (PLAN-B D9).
+	// Bodies waiting to join Jolt, each list in the order the bodies joined the space; a body that falls asleep or wakes
+	// moves to the end of the other list. flush_pending_objects() adds the sleeping list, then the awake one. The order is
+	// not RID creation order, but the same calls give the same order every run (PLAN-B D9).
 	LocalVector<JPH::BodyID> pending_objects_sleeping;
 	LocalVector<JPH::BodyID> pending_objects_awake;
 

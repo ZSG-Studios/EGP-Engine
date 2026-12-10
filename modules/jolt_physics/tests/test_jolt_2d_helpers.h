@@ -170,7 +170,8 @@ inline uint32_t hash_body_states(const ServerScope &p_scope, const LocalVector<R
 }
 
 // The T-DET scene: a static floor and a grid of circles and boxes thrown at it with fixed, varied velocities.
-// Gravity and damping are Godot's defaults. Bodies are created in a fixed order (PLAN-B D9).
+// Gravity (980 px/s² down) and damping (linear 0.1, angular 1.0) are Godot's 2D defaults, set explicitly because the
+// test scope starts with none. Bodies are created and join the space in a fixed order (PLAN-B D9).
 inline LocalVector<RID> build_determinism_scene(ServerScope &p_scope, int p_columns = 6, int p_rows = 5) {
 	LocalVector<RID> bodies;
 

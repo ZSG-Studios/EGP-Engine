@@ -35,10 +35,10 @@
 #include "core/string/print_string.h"
 #include "core/variant/variant.h"
 
-// T-DET harness (PLAN-B 9, D9): the same scene, stepped the same way, gives bit-identical body states run after run.
-// WP1 owns the harness; WP6 owns the gate (three runs, and the Windows hash equal to the Linux hash, which needs
-// JPH_CROSS_PLATFORM_DETERMINISTIC, PLAN-C D1). Until WP2 lands, the scene's shapes build nothing and the bodies
-// only fly; the test becomes a collision test without changes once shapes are real.
+// T-DET harness (PLAN-B 9, D9): the same scene, stepped the same way, gives bit-identical body states run after run
+// in one process. The scene has gravity, damping and real shapes: bodies fall, collide with the floor and each other,
+// and come to rest. This test checks repeatability on one platform only. WP6 owns the cross-platform gate: the Windows
+// hash printed below must equal the Linux one, which needs JPH_CROSS_PLATFORM_DETERMINISTIC (PLAN-C D1).
 namespace TestJolt2DDeterminism {
 
 using namespace TestJolt2D;

@@ -527,7 +527,7 @@ JPH::Body *JoltSpace2D::add_object(const JoltObject2D &p_object, const JPH::Body
 void JoltSpace2D::remove_object(const JPH::BodyID &p_jolt_id) {
 	JPH::BodyInterface &body_iface = get_body_iface();
 
-	// Ordered erase keeps the creation order of the bodies still pending (PLAN-B D9).
+	// Ordered erase keeps the join order of the bodies still pending (PLAN-B D9).
 	const int64_t sleeping_index = pending_objects_sleeping.find(p_jolt_id);
 	const int64_t awake_index = pending_objects_awake.find(p_jolt_id);
 
