@@ -17,7 +17,8 @@ public class ScriptMethodsGeneratorTests
     [Fact]
     public async Task ObjectMemberNames()
     {
-        // The cached name 'Equals' hides object.Equals in the generated MethodName class, so it takes 'new'.
+        // The cached names 'Equals', 'ToString' and 'GetHashCode' hide the System.Object members the generated
+        // MethodName class inherits, so they take 'new'. ToString and GetHashCode are overrides.
         await CSharpSourceGeneratorVerifier<ScriptMethodsGenerator>.Verify(
             "ObjectMemberNames.cs",
             "ObjectMemberNames_ScriptMethods.generated.cs"
