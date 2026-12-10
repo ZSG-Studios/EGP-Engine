@@ -36,13 +36,7 @@
 #define KBTS_MEMCPY hb_memcpy
 #define KBTS_MEMSET hb_memset
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
-#pragma GCC diagnostic ignored "-Wunused-function"
-#pragma GCC diagnostic ignored "-Wextra-semi-stmt"
-#pragma GCC diagnostic ignored "-Wstringop-overflow"
 #include "kb_text_shape.h"
-#pragma GCC diagnostic pop
 
 static hb_user_data_key_t hb_kbts_shape_plan_data_key = {0};
 

@@ -51,18 +51,12 @@ static inline Type& StructAtOffset(void *P, size_t offset)
 template<typename Type>
 static inline const Type& StructAtOffsetUnaligned(const void *P, size_t offset)
 {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
   return * reinterpret_cast<const Type*> ((const char *) P + offset);
-#pragma GCC diagnostic pop
 }
 template<typename Type>
 static inline Type& StructAtOffsetUnaligned(void *P, size_t offset)
 {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
   return * reinterpret_cast<Type*> ((char *) P + offset);
-#pragma GCC diagnostic pop
 }
 
 /* StructAfter<T>(X) returns the struct T& that is placed after X.

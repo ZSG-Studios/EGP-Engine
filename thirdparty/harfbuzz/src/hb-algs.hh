@@ -63,10 +63,6 @@ hb_realloc2 (void *ptr, size_t nmemb, size_t size)
  *
  * For MSVC warnings, see: https://github.com/harfbuzz/harfbuzz/pull/163
  */
-#ifdef _MSC_VER
-# pragma warning(disable:4200)
-# pragma warning(disable:4800)
-#endif
 #define HB_MARK_AS_FLAG_T(T) \
 	extern "C++" { \
 	  static inline constexpr T operator | (T l, T r) { return T ((unsigned) l | (unsigned) r); } \
@@ -466,10 +462,7 @@ static inline uint64_t fasthash64(const void *buf, size_t len, uint64_t seed)
 	{
 	  while (pos != end)
 	  {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
 	    v  = * (const uint64_t *) (pos++);
-#pragma GCC diagnostic pop
 	    h ^= fasthash_mix(v);
 	    h *= m;
 	  }
@@ -1414,10 +1407,7 @@ hb_bsearch_impl (unsigned *pos, /* Out */
   while (min <= max)
   {
     int mid = ((unsigned int) min + (unsigned int) max) / 2;
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
     V* p = (V*) (((const char *) base) + (mid * stride));
-#pragma GCC diagnostic pop
     int c = compar ((const void *) std::addressof (key), (const void *) p, ds...);
     if (c < 0)
       max = mid - 1;
@@ -1440,11 +1430,8 @@ hb_bsearch (const K& key, V* base,
 	    int (*compar)(const void *_key, const void *_item) = _hb_cmp_method<K, V>)
 {
   unsigned pos;
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
   return hb_bsearch_impl (&pos, key, base, nmemb, stride, compar) ?
 	 (V*) (((const char *) base) + (pos * stride)) : nullptr;
-#pragma GCC diagnostic pop
 }
 template <typename V, typename K, typename ...Ts>
 static inline V*
@@ -1454,11 +1441,8 @@ hb_bsearch (const K& key, V* base,
 	    Ts... ds)
 {
   unsigned pos;
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-align"
   return hb_bsearch_impl (&pos, key, base, nmemb, stride, compar, ds...) ?
 	 (V*) (((const char *) base) + (pos * stride)) : nullptr;
-#pragma GCC diagnostic pop
 }
 
 

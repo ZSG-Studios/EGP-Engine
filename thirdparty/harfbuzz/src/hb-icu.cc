@@ -31,11 +31,6 @@
 
 #ifdef HAVE_ICU
 
-#pragma GCC diagnostic push
-
-// https://github.com/harfbuzz/harfbuzz/issues/4915
-#pragma GCC diagnostic ignored "-Wredundant-decls"
-
 #include "hb-icu.h"
 
 #include "hb-machinery.hh"
@@ -46,11 +41,8 @@
 #include <unicode/utf16.h>
 #include <unicode/uversion.h>
 
-/* ICU extra semicolon, fixed since 65, https://github.com/unicode-org/icu/commit/480bec3 */
-#if U_ICU_VERSION_MAJOR_NUM < 65 && (defined(__GNUC__) || defined(__clang__))
-#define HB_ICU_EXTRA_SEMI_IGNORED
-#pragma GCC diagnostic ignored "-Wextra-semi-stmt"
-#endif
+/* EGP: upstream silenced ICU's extra semicolon (clang -Wextra-semi-stmt) for ICU before 65 here;
+ * the bundled ICU is newer and has the fix. */
 
 /**
  * SECTION:hb-icu
@@ -287,7 +279,5 @@ hb_icu_get_unicode_funcs ()
 {
   return static_icu_funcs.get_unconst ();
 }
-
-#pragma GCC diagnostic pop
 
 #endif

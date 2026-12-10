@@ -54,8 +54,6 @@
 
 #include "hb-ot-shaper-use-machine.hh"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-macros"
 #define B	USE(B)	/* BASE */
 #define CGJ	USE(CGJ)	/* CGJ */
 #define CS	USE(CS)	/* CONS_WITH_STACKER */
@@ -100,7 +98,6 @@
 #define VMBlw	USE(VMBlw)
 #define VMPst	USE(VMPst)
 #define VMPre	USE(VMPre)
-#pragma GCC diagnostic pop
 
 
 #ifndef HB_OPTIMIZE_SIZE

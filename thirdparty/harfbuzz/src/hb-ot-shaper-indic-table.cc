@@ -20,8 +20,6 @@
 
 #include "hb-ot-shaper-indic.hh"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-macros"
 
 #include "hb-ot-shaper-indic-machine.hh"
 #include "hb-ot-shaper-khmer-machine.hh"
@@ -123,7 +121,6 @@ static_assert (OT_VPst == M_Cat(VPst), "");
 #define _POS_LM  POS_PRE_M       /*  14 chars; PRE_M */
 #define _POS_SM  POS_SMVD        /* 130 chars; SMVD */
 
-#pragma GCC diagnostic pop
 
 #define INDIC_COMBINE_CATEGORIES(S,M) ((S) | ((M) << 8))
 

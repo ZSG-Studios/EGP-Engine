@@ -220,12 +220,11 @@ struct hb_uniscribe_shaper_funcs_t
     hinstLib = GetModuleHandle (TEXT ("usp10.dll"));
     if (hinstLib)
     {
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-function-type"
-      this->ScriptItemizeOpenType = (SIOT) GetProcAddress (hinstLib, "ScriptItemizeOpenType");
-      this->ScriptShapeOpenType   = (SSOT) GetProcAddress (hinstLib, "ScriptShapeOpenType");
-      this->ScriptPlaceOpenType   = (SPOT) GetProcAddress (hinstLib, "ScriptPlaceOpenType");
-#pragma GCC diagnostic pop
+      /* EGP: through void (*) (), the function type that matches any other, instead of silencing
+       * -Wcast-function-type. */
+      this->ScriptItemizeOpenType = reinterpret_cast<SIOT> (reinterpret_cast<void (*) ()> (GetProcAddress (hinstLib, "ScriptItemizeOpenType")));
+      this->ScriptShapeOpenType   = reinterpret_cast<SSOT> (reinterpret_cast<void (*) ()> (GetProcAddress (hinstLib, "ScriptShapeOpenType")));
+      this->ScriptPlaceOpenType   = reinterpret_cast<SPOT> (reinterpret_cast<void (*) ()> (GetProcAddress (hinstLib, "ScriptPlaceOpenType")));
     }
     if (!this->ScriptItemizeOpenType ||
 	!this->ScriptShapeOpenType   ||
