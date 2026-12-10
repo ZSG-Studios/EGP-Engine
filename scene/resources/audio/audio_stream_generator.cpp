@@ -193,7 +193,7 @@ float AudioStreamGeneratorPlayback::get_stream_sampling_rate() {
 	return generator->_get_target_rate();
 }
 
-void AudioStreamGeneratorPlayback::start(double p_from_pos) {
+void AudioStreamGeneratorPlayback::start(double) {
 	if (mixed == 0.0) {
 		begin_resample();
 	}
@@ -218,7 +218,7 @@ double AudioStreamGeneratorPlayback::get_playback_position() const {
 	return mixed;
 }
 
-void AudioStreamGeneratorPlayback::seek(double p_time) {
+void AudioStreamGeneratorPlayback::seek(double) {
 	//no seek possible
 }
 

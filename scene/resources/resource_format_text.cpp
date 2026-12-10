@@ -1440,7 +1440,7 @@ void ResourceFormatLoaderText::get_recognized_extensions(List<String> *p_extensi
 	p_extensions->push_back("tres");
 }
 
-bool ResourceFormatLoaderText::handles_type(const String &p_type) const {
+bool ResourceFormatLoaderText::handles_type(const String &) const {
 	return true;
 }
 
@@ -2174,7 +2174,7 @@ Error ResourceFormatSaverText::set_uid(const String &p_path, ResourceUID::ID p_u
 	return err;
 }
 
-bool ResourceFormatSaverText::recognize(const Ref<Resource> &p_resource) const {
+bool ResourceFormatSaverText::recognize(const Ref<Resource> &) const {
 	return true; // All resources recognized!
 }
 

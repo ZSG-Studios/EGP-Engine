@@ -124,7 +124,7 @@ public:
 	virtual TypedArray<Font> get_fallbacks() const;
 
 	// Output.
-	virtual RID find_variation(const Dictionary &p_variation_coordinates, int p_face_index = 0, float p_strength = 0.0, Transform2D p_transform = Transform2D(), int p_spacing_top = 0, int p_spacing_bottom = 0, int p_spacing_space = 0, int p_spacing_glyph = 0, float p_baseline_offset = 0.0, int64_t p_palette_index = 0, const Vector<Color> &p_custom_colors = Vector<Color>()) const { return RID(); }
+	virtual RID find_variation([[maybe_unused]] const Dictionary &p_variation_coordinates, [[maybe_unused]] int p_face_index = 0, [[maybe_unused]] float p_strength = 0.0, [[maybe_unused]] Transform2D p_transform = Transform2D(), [[maybe_unused]] int p_spacing_top = 0, [[maybe_unused]] int p_spacing_bottom = 0, [[maybe_unused]] int p_spacing_space = 0, [[maybe_unused]] int p_spacing_glyph = 0, [[maybe_unused]] float p_baseline_offset = 0.0, [[maybe_unused]] int64_t p_palette_index = 0, [[maybe_unused]] const Vector<Color> &p_custom_colors = Vector<Color>()) const { return RID(); }
 	virtual RID _get_rid() const { return RID(); }
 	virtual TypedArray<RID> get_rids() const;
 
@@ -146,7 +146,7 @@ public:
 	virtual String get_palette_name(int64_t p_index) const;
 	virtual Vector<Color> get_palette_colors(int64_t p_index) const;
 
-	virtual int get_spacing(TextServer::SpacingType p_spacing) const { return 0; }
+	virtual int get_spacing([[maybe_unused]] TextServer::SpacingType p_spacing) const { return 0; }
 	virtual Dictionary get_opentype_features() const;
 
 	// Drawing string.

@@ -347,17 +347,17 @@ int ImmediateMesh::surface_get_array_len(int p_idx) const {
 	ERR_FAIL_INDEX_V(p_idx, int(surfaces.size()), -1);
 	return surfaces[p_idx].array_len;
 }
-int ImmediateMesh::surface_get_array_index_len(int p_idx) const {
+int ImmediateMesh::surface_get_array_index_len(int) const {
 	return 0;
 }
 Array ImmediateMesh::surface_get_arrays(int p_surface) const {
 	ERR_FAIL_INDEX_V(p_surface, int(surfaces.size()), Array());
 	return RS::get_singleton()->mesh_surface_get_arrays(mesh, p_surface);
 }
-TypedArray<Array> ImmediateMesh::surface_get_blend_shape_arrays(int p_surface) const {
+TypedArray<Array> ImmediateMesh::surface_get_blend_shape_arrays(int) const {
 	return TypedArray<Array>();
 }
-Dictionary ImmediateMesh::surface_get_lods(int p_surface) const {
+Dictionary ImmediateMesh::surface_get_lods(int) const {
 	return Dictionary();
 }
 BitField<Mesh::ArrayFormat> ImmediateMesh::surface_get_format(int p_idx) const {
@@ -384,10 +384,10 @@ Ref<Material> ImmediateMesh::surface_get_material(int p_idx) const {
 int ImmediateMesh::get_blend_shape_count() const {
 	return 0;
 }
-StringName ImmediateMesh::get_blend_shape_name(int p_index) const {
+StringName ImmediateMesh::get_blend_shape_name(int) const {
 	return StringName();
 }
-void ImmediateMesh::set_blend_shape_name(int p_index, const StringName &p_name) {
+void ImmediateMesh::set_blend_shape_name(int, const StringName &) {
 }
 
 AABB ImmediateMesh::get_aabb() const {

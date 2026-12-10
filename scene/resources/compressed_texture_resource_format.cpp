@@ -32,7 +32,7 @@
 
 #include "scene/resources/compressed_texture.h"
 
-Ref<Resource> ResourceFormatLoaderCompressedTexture2D::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatLoaderCompressedTexture2D::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	Ref<CompressedTexture2D> st;
 	st.instantiate();
 	Error err = st->load(p_path);
@@ -61,7 +61,7 @@ String ResourceFormatLoaderCompressedTexture2D::get_resource_type(const String &
 	return "";
 }
 
-Ref<Resource> ResourceFormatLoaderCompressedTextureLayered::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatLoaderCompressedTextureLayered::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	Ref<CompressedTextureLayered> ct;
 	if (p_path.has_extension("ctexarray")) {
 		Ref<CompressedTexture2DArray> c;
@@ -115,7 +115,7 @@ String ResourceFormatLoaderCompressedTextureLayered::get_resource_type(const Str
 	return "";
 }
 
-Ref<Resource> ResourceFormatLoaderCompressedTexture3D::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatLoaderCompressedTexture3D::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	Ref<CompressedTexture3D> st;
 	st.instantiate();
 	Error err = st->load(p_path);

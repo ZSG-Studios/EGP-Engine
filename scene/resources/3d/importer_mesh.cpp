@@ -847,7 +847,7 @@ void ImporterMesh::generate_lods(float p_normal_merge_angle, Array p_bone_transf
 	}
 }
 
-void ImporterMesh::_generate_lods_bind(float p_normal_merge_angle, float p_normal_split_angle, Array p_skin_pose_transform_array) {
+void ImporterMesh::_generate_lods_bind(float p_normal_merge_angle, float, Array p_skin_pose_transform_array) {
 	// p_normal_split_angle is unused, but kept for compatibility
 	generate_lods(p_normal_merge_angle, p_skin_pose_transform_array);
 }

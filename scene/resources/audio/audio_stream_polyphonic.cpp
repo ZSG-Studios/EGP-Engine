@@ -68,7 +68,7 @@ AudioStreamPolyphonic::AudioStreamPolyphonic() {
 
 ////////////////////////
 
-void AudioStreamPlaybackPolyphonic::start(double p_from_pos) {
+void AudioStreamPlaybackPolyphonic::start(double) {
 	if (active) {
 		stop();
 	}
@@ -111,7 +111,7 @@ int AudioStreamPlaybackPolyphonic::get_loop_count() const {
 double AudioStreamPlaybackPolyphonic::get_playback_position() const {
 	return 0;
 }
-void AudioStreamPlaybackPolyphonic::seek(double p_time) {
+void AudioStreamPlaybackPolyphonic::seek(double) {
 	// Ignored.
 }
 

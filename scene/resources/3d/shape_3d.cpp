@@ -144,7 +144,7 @@ void Shape3D::_update_shape() {
 	debug_mesh_cache.unref();
 }
 
-void Shape3D::_validate_property(PropertyInfo &p_property) const {
+void Shape3D::_validate_property(PropertyInfo &) const {
 }
 
 void Shape3D::_bind_methods() {

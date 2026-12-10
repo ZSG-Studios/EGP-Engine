@@ -87,7 +87,7 @@ void MeshTexture::draw(RID p_canvas_item, const Point2 &p_pos, const Color &p_mo
 	RenderingServer::get_singleton()->canvas_item_add_mesh(p_canvas_item, mesh->get_rid(), xform, p_modulate, base_texture->get_rid());
 }
 
-void MeshTexture::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile, const Color &p_modulate, bool p_transpose) const {
+void MeshTexture::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool, const Color &p_modulate, bool p_transpose) const {
 	if (mesh.is_null() || base_texture.is_null()) {
 		return;
 	}
@@ -109,7 +109,7 @@ void MeshTexture::draw_rect(RID p_canvas_item, const Rect2 &p_rect, bool p_tile,
 	RenderingServer::get_singleton()->canvas_item_add_mesh(p_canvas_item, mesh->get_rid(), xform, p_modulate, base_texture->get_rid());
 }
 
-void MeshTexture::draw_rect_region(RID p_canvas_item, const Rect2 &p_rect, const Rect2 &p_src_rect, const Color &p_modulate, bool p_transpose, bool p_clip_uv) const {
+void MeshTexture::draw_rect_region(RID p_canvas_item, const Rect2 &p_rect, const Rect2 &, const Color &p_modulate, bool p_transpose, bool) const {
 	if (mesh.is_null() || base_texture.is_null()) {
 		return;
 	}
@@ -137,7 +137,7 @@ bool MeshTexture::get_rect_region(const Rect2 &p_rect, const Rect2 &p_src_rect, 
 	return true;
 }
 
-bool MeshTexture::is_pixel_opaque(int p_x, int p_y) const {
+bool MeshTexture::is_pixel_opaque(int, int) const {
 	return true;
 }
 

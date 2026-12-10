@@ -108,10 +108,10 @@ public:
 
 	virtual int mix(AudioFrame *p_buffer, float p_rate_scale, int p_frames);
 
-	virtual void set_is_sample(bool p_is_sample) {}
+	virtual void set_is_sample([[maybe_unused]] bool p_is_sample) {}
 	virtual bool get_is_sample() const { return false; }
 	virtual Ref<AudioSamplePlayback> get_sample_playback() const;
-	virtual void set_sample_playback(const Ref<AudioSamplePlayback> &p_playback) {}
+	virtual void set_sample_playback([[maybe_unused]] const Ref<AudioSamplePlayback> &p_playback) {}
 
 	AudioStreamPlayback();
 	~AudioStreamPlayback();

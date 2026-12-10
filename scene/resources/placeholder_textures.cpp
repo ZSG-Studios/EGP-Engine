@@ -173,7 +173,7 @@ bool PlaceholderTextureLayered::has_mipmaps() const {
 	return false;
 }
 
-Ref<Image> PlaceholderTextureLayered::get_layer_data(int p_layer) const {
+Ref<Image> PlaceholderTextureLayered::get_layer_data(int) const {
 	return Ref<Image>();
 }
 

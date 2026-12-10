@@ -65,7 +65,7 @@ Rect2 NavigationPolygon::_edit_get_rect() const {
 	return item_rect;
 }
 
-bool NavigationPolygon::_edit_is_selected_on_click(const Point2 &p_point, double p_tolerance) const {
+bool NavigationPolygon::_edit_is_selected_on_click(const Point2 &p_point, double) const {
 	RWLockRead read_lock(rwlock);
 	for (int i = 0; i < outlines.size(); i++) {
 		const Vector<Vector2> &outline = outlines[i];

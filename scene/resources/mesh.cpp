@@ -970,7 +970,7 @@ int Mesh::get_builtin_bind_pose_count() const {
 	return 0;
 }
 
-Transform3D Mesh::get_builtin_bind_pose(int p_index) const {
+Transform3D Mesh::get_builtin_bind_pose(int) const {
 	return Transform3D();
 }
 

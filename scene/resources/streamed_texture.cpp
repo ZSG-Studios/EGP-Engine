@@ -608,7 +608,7 @@ StreamedTexture2D::~StreamedTexture2D() {
 	}
 }
 
-Ref<Resource> ResourceFormatLoaderStreamedTexture2D::load(const String &p_path, const String &p_original_path, Error *r_error, bool p_use_sub_threads, float *r_progress, CacheMode p_cache_mode) {
+Ref<Resource> ResourceFormatLoaderStreamedTexture2D::load(const String &p_path, const String &, Error *r_error, bool, float *, CacheMode) {
 	Ref<StreamedTexture2D> st;
 	st.instantiate();
 

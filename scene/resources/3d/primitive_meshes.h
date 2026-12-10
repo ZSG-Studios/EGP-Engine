@@ -72,7 +72,7 @@ protected:
 
 	static void _bind_methods();
 
-	virtual void _create_mesh_array(Array &p_arr) const {}
+	virtual void _create_mesh_array([[maybe_unused]] Array &p_arr) const {}
 	GDVIRTUAL0RC(Array, _create_mesh_array)
 
 	Vector2 get_uv2_scale(Vector2 p_margin_scale = Vector2(1.0, 1.0)) const;

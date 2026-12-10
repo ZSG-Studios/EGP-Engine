@@ -177,11 +177,11 @@ Array PrimitiveMesh::surface_get_arrays(int p_surface) const {
 	return RenderingServer::get_singleton()->mesh_surface_get_arrays(mesh, 0);
 }
 
-Dictionary PrimitiveMesh::surface_get_lods(int p_surface) const {
+Dictionary PrimitiveMesh::surface_get_lods(int) const {
 	return Dictionary(); //not really supported
 }
 
-TypedArray<Array> PrimitiveMesh::surface_get_blend_shape_arrays(int p_surface) const {
+TypedArray<Array> PrimitiveMesh::surface_get_blend_shape_arrays(int) const {
 	return TypedArray<Array>(); //not really supported
 }
 
@@ -196,7 +196,7 @@ BitField<Mesh::ArrayFormat> PrimitiveMesh::surface_get_format(int p_idx) const {
 	return mesh_format;
 }
 
-Mesh::PrimitiveType PrimitiveMesh::surface_get_primitive_type(int p_idx) const {
+Mesh::PrimitiveType PrimitiveMesh::surface_get_primitive_type(int) const {
 	return primitive_type;
 }
 
@@ -216,11 +216,11 @@ int PrimitiveMesh::get_blend_shape_count() const {
 	return 0;
 }
 
-StringName PrimitiveMesh::get_blend_shape_name(int p_index) const {
+StringName PrimitiveMesh::get_blend_shape_name(int) const {
 	return StringName();
 }
 
-void PrimitiveMesh::set_blend_shape_name(int p_index, const StringName &p_name) {
+void PrimitiveMesh::set_blend_shape_name(int, const StringName &) {
 }
 
 AABB PrimitiveMesh::get_aabb() const {

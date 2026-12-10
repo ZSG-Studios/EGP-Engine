@@ -109,7 +109,7 @@ float AudioStreamPlaybackMicrophone::get_stream_sampling_rate() {
 	return AudioDriver::get_singleton()->get_input_mix_rate();
 }
 
-void AudioStreamPlaybackMicrophone::start(double p_from_pos) {
+void AudioStreamPlaybackMicrophone::start(double) {
 	if (active) {
 		return;
 	}
@@ -141,7 +141,7 @@ double AudioStreamPlaybackMicrophone::get_playback_position() const {
 	return 0;
 }
 
-void AudioStreamPlaybackMicrophone::seek(double p_time) {
+void AudioStreamPlaybackMicrophone::seek(double) {
 	// Can't seek a microphone input
 }
 
