@@ -1421,6 +1421,8 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 	ProgressDialog::get_singleton()->add_task("uncompress_src", TTR("Uncompressing Android Build Sources"), total_files);
 
 	HashSet<String> dirs_tested;
+	Vector<String> written_files; // Removed again if an entry cannot be read.
+	String failed_path;
 	int idx = 0;
 	while (ret == UNZ_OK) {
 		// Get file path.
@@ -1441,7 +1443,10 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 			unzOpenCurrentFile(pkg);
 			const int read_err = godot_unzip_read_current_file(pkg, info.uncompressed_size, uncomp_data);
 			unzCloseCurrentFile(pkg);
-			ERR_BREAK_MSG(read_err != UNZ_OK, vformat("An error occurred while attempting to read from file: %s.", path));
+			if (read_err != UNZ_OK) {
+				failed_path = path;
+				break;
+			}
 
 			if (!dirs_tested.has(base_dir)) {
 				da->make_dir_recursive(build_dir.path_join(base_dir));
@@ -1451,6 +1456,7 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 			String to_write = build_dir.path_join(path);
 			Ref<FileAccess> f = FileAccess::open(to_write, FileAccess::WRITE);
 			if (f.is_valid()) {
+				written_files.push_back(to_write);
 				f->store_buffer(uncomp_data.ptr(), uncomp_data.size());
 				f.unref(); // close file.
 #ifndef WINDOWS_ENABLED
@@ -1469,6 +1475,17 @@ Error ExportTemplateManager::install_android_template_from_file(const String &p_
 
 	ProgressDialog::get_singleton()->end_task("uncompress_src");
 	unzClose(pkg);
+
+	if (!failed_path.is_empty()) {
+		// Do not leave a half-installed template: remove what this run extracted, and the version
+		// identifier that would mark the build directory as matching the current template.
+		for (const String &written : written_files) {
+			da->remove(written);
+		}
+		da->remove(parent_dir.path_join(".build_version"));
+		ERR_FAIL_V_MSG(ERR_FILE_CORRUPT, vformat("An error occurred while attempting to read from file: %s. The Android build template was not installed.", failed_path));
+	}
+
 	EditorFileSystem::get_singleton()->scan_changes();
 	return OK;
 }
